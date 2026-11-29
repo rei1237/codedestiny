@@ -8,7 +8,7 @@ next: "격리 작업트리에서 원격 main을 포함한 배포 후보를 검�
 
 ## 첫 행동
 
-아래 경로에서 `docs/yeoni-beauty/IMPLEMENTATION_STATUS.md`를 읽고 `git status --short --branch`와 `git log -2 --oneline`으로 위치를 확인한다. 공유 `main`의 미커밋 작업은 보존한다. 저장소 지침에 따라 안전하게 정리된 것이 확인되면 원격을 조회한 뒤 변경을 병합한다.
+아래 경로에서 `docs/yeoni-beauty/IMPLEMENTATION_STATUS.md`를 읽고 `git status --short --branch`와 `git log -2 --oneline`으로 위치를 확인한다. 배포 후보는 이 작업트리에서 원격 main을 포함하도록 이미 병합했다. 공유 `main`의 미커밋 파일은 보존한다.
 
 ```powershell
 Set-Location -LiteralPath 'D:/Development/code-destiny/.tmp/worktrees/yeoni-beauty-20261129-131907'
@@ -32,6 +32,7 @@ git log -2 --oneline
 - 2026-11-29 사용자 승인 `Please implement the plan.` 범위는 1단계 상품 골격·가상 미리보기·검증·문서다.
 - 사용자가 2단계의 데이터 구조, 최소 수집, 구매자 접근·삭제, 모의 응답과 외부 처리자 확인표를 구현하라고 추가 요청했다.
 - 사용자가 3단계 출처 기반 카탈로그와 생성·검증 흐름을 요청하고 단건 가격을 20,000원으로 지정했다. 운영 배포, 실결제·환급, 외부 AI 실호출, 운영 DB 쓰기는 승인 범위 밖이다. 결제수단·공급자 처리·보관 기간은 상태 문서의 미확인 항목을 따른다.
+- 2026-11-29 후속 지시로 이번 후보의 운영 코드 승격을 승인했다. 판매 전 계약·제공 및 보관 설정은 미확정이며 외부 AI 실호출, 운영 실결제·환급·임의 DB 변경 승인은 없다.
 
 ## 작업 규칙과 함정
 
