@@ -3,9 +3,9 @@
  *
  * 사주 AI 상담이 "결제는 됐는데 결과가 안 나오는" 상태로 굳지 않게 하는 계약을 고정한다.
  *
- * 생성은 동기라 요청이 끊기면(엣지 데드라인/탭 종료/isolate 회수) 레코드가 generating 으로 남는다.
- * 그러면 /status 가 영원히 202 를 답해 클라이언트는 3분 폴링 후 타임아웃하고, 결과도 환불도 없다.
- * 읽기 시점의 stale 판정과 그 뒤 상태 매핑이 이 회수 경로의 전부다.
+ * 서버 생성이 중단되면 레코드가 generating 으로 남을 수 있다.
+ * 정상적인 백그라운드 생성과 저장 여유 시간을 보호한 뒤, 만료된 잠금만 회수한다.
+ * 읽기 시점의 stale 판정과 그 뒤 상태 매핑을 검사한다.
  *
  * requestId 우선순위도 함께 고정한다 — 클라이언트 폴링 키가 이 순서를 그대로 따라야 한다.
  * 이 함수는 6개 AI 상담 핸들러가 공유하는 쓰기 키라 바뀌면 재접속이 다른 멱등키로 돌아 이중 차감이 된다.
@@ -17,11 +17,12 @@ let mapSajuAIExecutionStatus;
 let buildSajuAIStatusPayload;
 let readAIPromptRequestId;
 
-// worker/routes/fortune.js 의 SAJU_AI_PROMPT_STALE_GENERATING_MS = EDGE_RESPONSE_DEADLINE_MS(100s) + 20s
-const STALE_MS = 120000;
+// 백그라운드 생성과 체크포인트 저장을 보호하는 공용 잠금 계약을 사용한다.
+let STALE_MS, GENERATION_MS;
 
 beforeAll(async () => {
   const mod = await import("../../worker/routes/fortune.js");
+  ({ GGUL_LEASE_MS: STALE_MS, GGUL_GENERATION_MS: GENERATION_MS } = await import("../../worker/lib/ggul-delivery-context.js"));
   ({
     isSajuAIPromptStaleGeneratingExecution,
     resolveSajuAIPromptFailureBilling,
@@ -35,12 +36,17 @@ describe("끊긴 생성 레코드 판정", () => {
   const now = new Date("2026-08-13T00:10:00.000Z");
   const at = (msAgo) => new Date(now.getTime() - msAgo).toISOString();
 
-  test("엣지 데드라인을 넘겨 갱신이 멈춘 generating 은 stale 이다", () => {
+  test("서버 잠금이 만료된 뒤에도 갱신이 멈춘 generating 은 stale 이다", () => {
     expect(isSajuAIPromptStaleGeneratingExecution({ status: "generating", updatedAt: at(STALE_MS + 1000) }, now)).toBe(true);
   });
 
   test("아직 생성 중일 수 있는 레코드는 건드리지 않는다", () => {
     expect(isSajuAIPromptStaleGeneratingExecution({ status: "generating", updatedAt: at(STALE_MS - 1000) }, now)).toBe(false);
+  });
+
+  test("백그라운드 생성 예산과 잠금 만료 시점까지는 정상 생성을 보호한다", () => {
+    expect(isSajuAIPromptStaleGeneratingExecution({ status: "generating", updatedAt: at(GENERATION_MS) }, now)).toBe(false);
+    expect(isSajuAIPromptStaleGeneratingExecution({ status: "generating", updatedAt: at(STALE_MS) }, now)).toBe(false);
   });
 
   test("generating 이 아닌 레코드는 대상이 아니다", () => {
