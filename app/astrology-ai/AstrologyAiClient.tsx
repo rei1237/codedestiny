@@ -1627,16 +1627,20 @@ export default function AstrologyAiClient({paymentSurface = "web", ProfilePicker
   useEffect(() => {
     const sameOwner = captureOwner();
     let alive = true;
+    let checking = false;
     const resume = async () => {
-      if (lockRef.current || document.visibilityState === "hidden") return;
+      if (!alive || checking || lockRef.current || document.visibilityState === "hidden") return;
+      checking = true;
       try {
         const response = await authFetch("/api/astrology-ai/pending");
+        if (!response.ok) return;
         const payload = await response.json();
-        if (!alive || !sameOwner() || !response.ok || !payload.sessionId || lockRef.current) return;
+        if (!alive || !sameOwner() || document.visibilityState === "hidden" || !payload.sessionId || lockRef.current) return;
         const url = resultPath(payload.sessionId);
         setResultUrl(url);
         openResultPage(url);
       } catch { /* 다음 온라인·계정 복귀 때 서버 기록을 다시 확인한다. */ }
+      finally { checking = false; }
     };
     void resume();
     window.addEventListener("online", resume);

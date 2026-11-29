@@ -49,7 +49,7 @@
 
   window.addEventListener("error", function (event) {
     // event.error 없는 케이스(리소스 로드 실패, cross-origin "Script error.")는 제외
-    if (!event || !event.error) return;
+    if (!event || !event.error || event.error.name === "AbortError") return;
     showFriendlyToast();
   });
 

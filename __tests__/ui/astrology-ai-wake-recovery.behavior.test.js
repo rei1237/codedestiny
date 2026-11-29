@@ -41,6 +41,20 @@ test('actual astrology-ai start-screen pending-check effect resumes on every for
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(opens.length, 1, 'mount should resume the abandoned session once');
 
+  const originalFetch = context.authFetch;
+  let finish, count = 0;
+  context.authFetch = () => { count++; return new Promise(resolve => { finish = resolve; }); };
+  const first = handlers.get('window:focus')();
+  await handlers.get('window:pageshow')();
+  await handlers.get('document:visibilitychange')();
+  assert.equal(count, 1, 'overlapping foreground events must share one in-flight check');
+  context.document.visibilityState = 'hidden';
+  finish({ ok: true, json: async () => ({sessionId:'background'}) });
+  await first;
+  assert.equal(opens.length, 1, 'a late response must not open a result in the background');
+  context.authFetch = originalFetch;
+  context.document.visibilityState = 'visible';
+
   for (const key of ['window:pageshow', 'window:focus', 'window:online', 'document:visibilitychange']) {
     assert.equal(typeof handlers.get(key), 'function', `${key} handler must be registered`);
     lockRef.current = false;
