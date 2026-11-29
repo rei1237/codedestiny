@@ -1,0 +1,13 @@
+{
+  "failure": {
+    "error": 4,
+    "status": "영상을 재생하지 못했어요. 재생 버튼을 눌러 다시 시도해 주세요.",
+    "retryVisible": true
+  },
+  "recovery": {
+    "error": null,
+    "ready": 4,
+    "paused": false,
+    "status": ""
+  }
+}
