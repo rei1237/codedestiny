@@ -144,3 +144,16 @@
 .cd-review-page button:disabled,.cd-review-history button:disabled{cursor:not-allowed;opacity:.55}
 @media(max-width:540px){.cd-review-page .cd-review-invite{grid-template-columns:1fr;padding:24px 20px;gap:12px}.cd-review-page .cd-review-invite__image{width:150px;height:150px}.cd-review-page .cd-review-invite h2{max-width:none;text-align:center}.cd-review-empty{flex-direction:column;gap:12px;text-align:center;padding:24px 8px}.cd-review-empty img{width:130px;height:130px}.cd-review-empty .cd-review-invite__action{width:100%}.cd-review-empty p{max-width:none}.cd-review-letter{padding:20px 16px}.cd-review-history .cd-review-invite__action{width:100%;padding-inline:12px;font-size:.9rem}}
 @media(prefers-reduced-motion:reduce){.cd-review-page .animate-spin{animation:none}}
+
+/* 오류 안전망은 하단 내비게이션 위의 연이 메모로 표시한다. */
+.cd-error-note{position:fixed;inset:auto 16px calc(88px + env(safe-area-inset-bottom,0px));z-index:2147483000;display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;width:min(440px,calc(100% - 32px));box-sizing:border-box;margin-inline:auto;padding:20px;border:3px double var(--cd-yehwa-line);border-radius:var(--cd-r-card);background:var(--cd-yehwa-ivory);color:var(--cd-yehwa-night);box-shadow:0 12px 32px color-mix(in srgb,var(--cd-yehwa-night) 22%,transparent);text-align:left;font-size:14px;line-height:1.6}
+.cd-error-note[hidden]{display:none}
+.cd-error-note img{width:64px;height:64px;object-fit:contain}
+.cd-error-note strong{display:block;font-family:var(--font-brand-title,var(--font-sans));font-size:17px;line-height:1.5;word-break:keep-all}
+.cd-error-note p{margin:8px 0 12px;font-size:14px;color:inherit}
+.cd-error-note__actions{display:flex;gap:8px;flex-wrap:wrap}
+.cd-error-note__actions button{min-height:44px;padding:8px 14px;border:1px solid var(--cd-yehwa-line-deep);border-radius:var(--cd-r-control);background:var(--cd-yehwa-pearl);color:var(--cd-yehwa-night);font:inherit;font-weight:700;cursor:pointer}
+.cd-error-note__actions button:first-child{background:var(--cd-yehwa-night);color:var(--cd-yehwa-pearl)}
+.cd-error-note__actions button:focus-visible{outline:3px solid var(--cd-yehwa-line-deep);outline-offset:3px}
+.cd-error-note__actions button:hover{filter:brightness(.96)}
+@media(max-width:390px){.cd-error-note{grid-template-columns:48px minmax(0,1fr);padding:16px;gap:8px}.cd-error-note img{width:48px;height:48px}}
