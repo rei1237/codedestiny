@@ -78,6 +78,30 @@ test('HTTP success without a completed stored record never delivers', async () =
   await consumeGgulDeliveryQueue({ messages: [msg] }, env, { model, read: async () => ({ status: 'pending' }), resume: async () => ({ status: 200 }) });
   expect(job.status).toBe('pending'); expect(job.completedAt).toBeUndefined();
 });
+
+test.each([
+  'sections', 'metadata.chapters', 'metadata.celestialDelivery.delivery.parts',
+  'llmMeta.delivery.parts', 'llmMeta.refinement.sections', 'llmMeta.checkpoints', 'llmMeta.drafts', 'generationCheckpoint.parts',
+])('saved %s checkpoints promptly continue instead of accumulating stall backoff', async path => {
+  const { model, env, job } = await setup(); job.stalls = 6;
+  const row = { status: 'pending' };
+  await consumeGgulDeliveryQueue({ messages: [message(job._id)] }, env, { model, read: async () => structuredClone(row), resume: async () => {
+    const keys = path.split('.'), last = keys.pop(); let part = row;
+    for (const key of keys) part = part[key] ||= {};
+    part[last] = [{ body: 'saved customer narrative' }]; return { status: 202 };
+  } });
+  expect(job.stalls).toBe(0); expect(Number.isFinite(+new Date(job.firstSavedAt))).toBe(true);
+  expect(+job.nextAttemptAt - Date.now()).toBeLessThanOrEqual(1000);
+});
+
+test('attempt counters and status changes without saved content are not progress', async () => {
+  const { model, env, job } = await setup();
+  const row = { status: 'pending', sections: [{ body: '', attempts: 0, status: 'pending' }] };
+  await consumeGgulDeliveryQueue({ messages: [message(job._id)] }, env, { model, read: async () => structuredClone(row), resume: async () => {
+    row.sections[0].attempts++; row.sections[0].status = 'failed'; return { status: 202 };
+  } });
+  expect(job.stalls).toBe(1); expect(job.firstSavedAt).toBeUndefined();
+});
 test.each(['completed', 'cancelled', 'review_required'])('stored %s is terminal and never calls LLM', async status => {
   const { model, env, job } = await setup(), msg = message(job._id), resume = jest.fn();
   await consumeGgulDeliveryQueue({ messages: [msg] }, env, { model, read: async () => ({ status }), resume });

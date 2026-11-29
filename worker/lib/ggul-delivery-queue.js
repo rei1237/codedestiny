@@ -10,10 +10,15 @@ const idFor = (service, userId, recordId) => createHash('sha256').update(JSON.st
 const messageBody = job => ({ version: 1, jobId: job._id, dispatchToken: job.dispatchToken });
 const codeOf = error => String(error?.code || 'DELIVERY_UNAVAILABLE').replace(/[^A-Z0-9_:-]/gi, '').slice(0, 80);
 const delay = date => Math.min(MAX_DELAY_SECONDS, Math.max(1, Math.ceil((new Date(date).getTime() - Date.now()) / 1000)));
+// Compare persisted content, not attempt counters or status-only transitions.
+// Native services keep their checkpoints in different existing fields.
+const progressVolatile = new Set(['status', 'attempts', 'updatedAt', 'createdAt', 'generatedAt', 'savedAt', 'lastError', 'errors', 'issues', 'qualityIssues', 'usage', 'latencyMs']);
 const progress = row => createHash('sha256').update(JSON.stringify([
-  row?.status, row?.premiumStatus, row?.metadata?.paidNarrative?.parts,
-  row?.llmMeta?.savedSections, row?.llmMeta?.sections, row?.result, row?.chapters, row?.messages,
-])).digest('hex');
+  row?.metadata?.paidNarrative?.parts, row?.metadata?.chapters, row?.metadata?.celestialDelivery?.delivery?.parts,
+  row?.llmMeta?.savedSections, row?.llmMeta?.sections, row?.llmMeta?.delivery?.parts, row?.llmMeta?.refinement?.sections,
+  row?.llmMeta?.checkpoints, row?.llmMeta?.drafts, row?.generationCheckpoint?.parts,
+  row?.result, row?.chapters, row?.messages, row?.sections,
+], (key, value) => progressVolatile.has(key) ? undefined : value)).digest('hex');
 
 export async function enqueueGgulDelivery(env, { service, userId, recordId }, options = {}) {
   if (!env.GGUL_DELIVERY_QUEUE || inGgulDeliveryWorker()) return false;
