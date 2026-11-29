@@ -7845,6 +7845,7 @@ function _sajuPromptPostWithPaidEvidence(requestNonce, question, privacyOptions,
     payment: evidence.payment,
     _paymentContext: evidence._paymentContext
   };
+  if (opts.preparedBody) body = Object.assign({}, body, opts.preparedBody);
   var pending = _sajuPromptReadPendingJob(profileId);
   if (pending && pending.requestBody && pending.requestId === String(body.idempotencyKey || body.requestId)) body = pending.requestBody;
   if (typeof opts.onJobRequestReady === 'function') {
@@ -7946,9 +7947,13 @@ function _requestSajuQuestionPrompt(question, privacyOptions, domain, options) {
     return result;
   }
   if (savedEvidence) {
-    return _sajuPromptPostWithPaidEvidence(requestNonce, question, privacyOptions, domain, savedEvidence, options).then(attachEvidence);
+    return _sajuPromptPostWithPaidEvidence(requestNonce, question, privacyOptions, domain, savedEvidence, opts).then(attachEvidence);
   }
-  return _cdAIPromptGate({
+  var preparedBody = { question: question, domain: String(domain || ''), sajuResult: _buildSajuAIPromptPayload(privacyOptions), calibration: _sajuPromptActiveCalibration || undefined, requestId: 'saju-ai-prompt:' + requestNonce, profileId: String(opts.profileId || _sajuPromptResolveProfileId() || '') || undefined, selectedProfileId: String(opts.profileId || _sajuPromptResolveProfileId() || '') || undefined };
+  return _cdAIPromptRequestJson(_sajuPromptApiUrls('/api/fortune/saju-ai-consultation/prepare')[0], { method: 'POST', body: JSON.stringify(preparedBody) }).then(function(prepared) {
+    if (!prepared.ok || !prepared.payload || prepared.payload.ok !== true) return _cdAIPromptFailureResult(prepared);
+    opts.preparedBody = preparedBody;
+    return _cdAIPromptGate({
     featureKey: 'saju_ai_prompt_generator',
     reason: '사주 AI 상담 결과 생성',
     cost: 50,
@@ -7969,8 +7974,9 @@ function _requestSajuQuestionPrompt(question, privacyOptions, domain, options) {
     if (typeof opts.onPaidEvidence === 'function') {
       try { opts.onPaidEvidence(savedEvidence); } catch (_) {}
     }
-    return _sajuPromptPostWithPaidEvidence(requestNonce, question, privacyOptions, domain, savedEvidence, options);
+    return _sajuPromptPostWithPaidEvidence(requestNonce, question, privacyOptions, domain, savedEvidence, opts);
   }).then(attachEvidence);
+  });
 }
 
 function _buildSajuQuestionPromptHtml() {

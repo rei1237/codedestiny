@@ -1,3 +1,4 @@
+import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
 import { deferStoredGgulDelivery, ggulNativeLeaseMs } from '../lib/ggul-native-delivery.js';
 import { appendAnswerVoice, pinAnswerVoice, selectAnswerVoice } from "../lib/consultation-answer-contract.js";
 import { runWithAiLocale, storedAiLocale } from '../lib/ai-locale-context.js';
@@ -24,7 +25,7 @@ import { findMoonstoneSpendEvidence } from "../lib/moonstone-spend-proof.js";
 import { getBillingFeaturePricing } from "../lib/billing-feature-registry.js";
 import { calculateMembershipCreditCost } from "../lib/billing-policy.js";
 import { normalizeConsultAccessType, resolveCanonicalEntitlement, resolveFeatureAccessPolicy } from "../lib/entitlement-policy.js";
-import { consumePassForFeature, passDenialCode, refundPassUseEvidence } from "../lib/pass-consumption.js";
+import { consumePassForFeature, hasConsumedPassFeature, passDenialCode, refundPassUseEvidence } from "../lib/pass-consumption.js";
 import { lateAccessDenialSettlement, lateUsageSettlementFailure } from "../lib/late-usage-settlement.js";
 import { callGeminiText } from "../lib/gemini.js";
 import { deliverExpertFollowUp, recoverSavedExpertFollowUps, expertFollowUpNarrativeAdapter } from '../lib/expert-follow-up-delivery.js';
@@ -2675,6 +2676,7 @@ async function handleEnsureAccess(request, env) {
 
   const auth = await getOptionalUserFromRequest(request, env, { surfaceDbInfraError: true });
   if (!auth) return loginRequired();
+  await registerPreparedGgulDelivery(env, { service: 'karma-destiny-ai', userId: auth.userId, featureKey: FEATURE_KEY, requestId: idempotencyKey, inputHash: normalized.inputHash, body });
 
   const pricing = getPricing();
   logKarmaAi("LLM Access Check Start", safeLogPayload({ route, requestId: idempotencyKey, body, normalized, access: "checking", env }));
@@ -2753,7 +2755,10 @@ async function resolveStartAccess({ request, env, auth, body, normalized, pricin
   ]);
   if (blocked.some(Boolean)) return { ok: false, reason: "PAYMENT_REQUIRED" };
   const billing = await findBillingGateEvidence({ env, userId: auth.userId, idempotencyKey, body });
-  if (billing?.ok) return billing;
+  if (billing?.ok) return auth.requireExisting ? { ...billing, deferredUsage: false, usageAlreadyApplied: true } : billing;
+  if (auth.requireExisting) return await hasConsumedPassFeature({ _id: auth.userId }, FEATURE_KEY, idempotencyKey)
+    ? { ok: true, accessType: 'pass', usageAlreadyApplied: true, source: 'pass-receipt' }
+    : { ok: false, reason: 'PAYMENT_REQUIRED' };
   const user = await loadBillingUser(auth.userId);
   if (isAdmin(auth) || clean(user?.role).toLowerCase() === "admin") return { ok: true, accessType: "admin", usageAlreadyApplied: true };
   const featureAccess = resolveFeatureAccessPolicy({ user: user || {}, pricing, coinCost: pricing.coinPrice });
@@ -2815,6 +2820,7 @@ async function handleStart(request, env, recoveryAuth = null, options = {}) {
   // 위임이 users 를 다시 읽지 않고 이 인증 결과를 그대로 재사용한다(preverifiedAuth).
   const auth = nativeTossContext(request) ? nativeTossContext(request).auth : recoveryAuth || await getOptionalUserFromRequest(request, env, { surfaceDbInfraError: true, userProjection: BILLING_SNAPSHOT_USER_PROJECTION });
   if (!auth) return loginRequired();
+  if (!nativeTossContext(request)) await assertPreparedGgulInput(env, { userId: auth.userId, featureKey: FEATURE_KEY, requestId: idempotencyKey, inputHash: normalized.inputHash });
 
   await connectDb(env);
   const pricing = getPricing();
@@ -3610,4 +3616,9 @@ export function serverExpertFollowUpAdapter(env) {
     if (!await bindNativeKarmaRecovery(request, env, stored)) throw Object.assign(new Error('TOSS_RECOVERY_INTENT_MISSING'), { code: 'TOSS_RECOVERY_INTENT_MISSING' });
   };
   return { featureKey, reportType, produce, render, verifyRecovery };
+}
+
+export async function startPreparedConsultationOnServer(env, intent) {
+  if (intent?.service !== 'karma-destiny-ai' || !intent.userId) throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
+  return handleStart(preparedGgulRequest(env, intent, '/api/karma-destiny-ai/start'), env, { userId: intent.userId, requireExisting: true });
 }

@@ -315,6 +315,10 @@ export function useCompassReport(
     const isCurrent = captureOwner();
     const originalRequestId = makeGateRequestId(FEATURE_KEY);
     try {
+      const prepared = await postJson('/api/destiny-compass-ai/prepare', { ...compassReportPayload(input, field, question, originalRequestId), requestId: originalRequestId }, WAVE_A_TIMEOUT_MS, locale);
+      if (!isCurrent()) return;
+      if (prepared.status === 401) { redirectToLoginOnAuthRequired('LOGIN_REQUIRED'); return; }
+      if (prepared.status !== 200 || prepared.data?.ok !== true) { setState(prev => ({ ...prev, phase: 'locked', error: copy.paymentIncompleteMessage })); return; }
       const gate = await ensurePaidAccess({
         featureKey: FEATURE_KEY,
         coinPrice: COIN_PRICE,

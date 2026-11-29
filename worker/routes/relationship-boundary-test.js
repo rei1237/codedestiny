@@ -1,3 +1,4 @@
+import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
 import { buildSajuRelationshipEvidence } from '../lib/saju-relationship-evidence.js';
 import { createHash } from "node:crypto";
 import { getRoutePath, json, methodNotAllowed, notFound, readJson } from "../lib/http.js";
@@ -207,6 +208,7 @@ async function handlePrepare(request, env) {
   try { calculateLoveSecretAiSaju(input.normalized, { mode: "validate" }); } catch { return json({ ok: false, reason: "CALCULATION_FAILED", message: "사주 계산을 준비하지 못했어요. 입력값을 확인해 주세요." }, { status: 422 }); }
   const auth = await getOptionalUserFromRequest(request, env, { surfaceDbInfraError: true });
   if (!auth) return json({ ok: false, reason: "LOGIN_REQUIRED", message: "로그인 후 이용해 주세요." }, { status: 401 });
+  await registerPreparedGgulDelivery(env, { service: 'relationship-boundary-test', userId: auth.userId, featureKey: FEATURE_KEY, requestId, inputHash: input.inputHash, body });
   return json({ ok: false, reason: "PAYMENT_REQUIRED", paymentPayload: paymentPayload(requestId) }, { status: 402 });
 }
 
@@ -252,6 +254,10 @@ async function handleStart(request, env, recoveryAuth = null) {
   if (!auth) return json({ ok: false, reason: "LOGIN_REQUIRED" }, { status: 401 });
   const supplied = { ...body, idempotencyKey: body.idempotencyKey || request.headers.get("Idempotency-Key") || "" };
   if (!supplied.resumeSessionId && supplied.idempotencyKey.length < 12) return json({ ok: false, reason: "INVALID_INPUT" }, { status: 422 });
+  if (!native && !supplied.resumeSessionId) {
+    const input = normalize(supplied);
+    if (input.ok) await assertPreparedGgulInput(env, { userId: auth.userId, featureKey: FEATURE_KEY, requestId: supplied.idempotencyKey, inputHash: input.inputHash });
+  }
   return runRelationshipDelivery(env, auth, supplied, {
     normalize,
     ...(native ? { native: true, assertStored: doc => native.assertStored(doc), revoked: async doc => { await native.assertStored(doc); return false; } } : {}),
@@ -363,4 +369,9 @@ export async function resumeConsultationOnServer(env, doc) {
 export async function recoverUnstartedNativeConsultations(env,options){
   const {bootstrapNativeRelationshipOrders}=await import('../toss/native-relationship.js');
   return bootstrapNativeRelationshipOrders(env,options);
+}
+
+export async function startPreparedConsultationOnServer(env, intent) {
+  if (intent?.service !== 'relationship-boundary-test' || !intent.userId) throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
+  return handleStart(preparedGgulRequest(env, intent, '/api/relationship-boundary-test/generate'), env, { userId: intent.userId, requireExisting: true });
 }

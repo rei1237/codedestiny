@@ -1,3 +1,4 @@
+import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
 import { deferStoredGgulDelivery, ggulNativeLeaseMs } from '../lib/ggul-native-delivery.js';
 import {nativeTossContext} from '../toss/native-context.js';
 import { FEATURE_KEY_PRICE_TABLE } from "../lib/paid-feature-registry.js";
@@ -352,9 +353,9 @@ function toStoredSection(spec, locale, result) {
 
 // ── 라우트 ───────────────────────────────────────────────────────────────────
 
-async function handleStart(request, env) {
+async function handleStart(request, env, recoveryAuth = null) {
   const native = nativeTossContext(request);
-  const auth = native?.auth || await requireAuth(request, env);
+  const auth = native?.auth || recoveryAuth || await requireAuth(request, env);
   const body = await readJson(request);
   const input = normalizeBirthBody(body);
   if (!isValidBirth(input)) {
@@ -365,6 +366,7 @@ async function handleStart(request, env) {
   const requestId = clean(body?.requestId || body?.idempotencyKey, 180);
   const inputHash = await computeInputHash(input);
   const reportKey = (native ? "toss:" : "") + reportKeyOf(inputHash, locale);
+  if (!native) await assertPreparedGgulInput(env, { userId: auth.userId, featureKey: FEATURE_KEY, requestId, inputHash });
 
   // 🔴 이미 만든 리포트면 결제 검사 없이 그대로 돌려준다. 본인이 이미 결제해 받은 것을
   //    다시 여는 길이다(fusion-fortune.js 의 재열람 계약과 같다).
@@ -385,6 +387,7 @@ async function handleStart(request, env) {
       featureKey: FEATURE_KEY,
       coinPrice: COIN_PRICE,
       requestId,
+      requireExisting: Boolean(recoveryAuth?.requireExisting),
     })).catch((error) => {
       console.error("[human-design-report] payment verify threw", clean(error?.message || error, 200));
       return { proven: null, source: "", reason: "VERIFY_THREW" };
@@ -833,6 +836,7 @@ export async function handleHumanDesignReportRoutes(request, env = {}) {
   const path = getRoutePath(request, "/api/human-design-report");
   try {
     if (method === "OPTIONS") return new Response(null, { status: 204 });
+    if (method === "POST" && path === "/prepare") return await handlePreparedInput(request, env);
     if (method === "POST" && path === "/start") return await handleStart(request, env);
     if (method === "POST" && path === "/generate") return await handleGenerate(request, env);
     if (method === "GET" && path === "/result") return await handleResult(request, env);
@@ -924,3 +928,16 @@ export async function resumeConsultationOnServer(env, doc) {
 }
 
 export const nativeHumanDesignStoredState = (env,userId,requestId)=>findReport(env,userId,{billingRequestId:requestId,accessSource:"toss"});
+
+async function handlePreparedInput(request, env) {
+  const auth = await requireAuth(request, env), body = await readJson(request);
+  const input = normalizeBirthBody(body);
+  if (!isValidBirth(input)) return json({ ok: false, reason: 'INVALID_INPUT' }, { status: 400 });
+  const requestId = clean(body.requestId || body.idempotencyKey, 180), inputHash = await computeInputHash(input);
+  await registerPreparedGgulDelivery(env, { service: 'human-design-report', userId: auth.userId, featureKey: FEATURE_KEY, requestId, inputHash, body });
+  return json({ ok: true, requestId });
+}
+export async function startPreparedConsultationOnServer(env, intent) {
+  if (intent?.service !== 'human-design-report' || !intent.userId) throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
+  return handleStart(preparedGgulRequest(env, intent, '/api/human-design-report/start'), env, { userId: intent.userId, requireExisting: true });
+}

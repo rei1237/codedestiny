@@ -1,3 +1,4 @@
+import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
 import { deferStoredGgulDelivery } from '../lib/ggul-native-delivery.js';
 import { appendAnswerVoice, pinAnswerVoice, selectAnswerVoice } from "../lib/consultation-answer-contract.js";
 import { HONEY_LETTER_COST, TAROT_ALBUM_UNLOCK_COST, isHoneySpendProduct, HONEY_SCOPE_MESSAGE } from '../lib/honey-unlock-catalog.js';
@@ -1663,6 +1664,14 @@ async function verifyFortuneTeaHouseConsultAccess(request, env, body, consultReq
       ok: false,
       response: json({ ok: false, message: "상담 방식과 결제 기능 키를 다시 확인해 주세요.", featureKey }, { status: 400 }),
     };
+  }
+  if (auth.requireExisting) {
+    const { verifyPerUsePayment } = await loadPerUsePaidAccess();
+    const proof = await verifyPerUsePayment(env, { userId: auth.userId, featureKey, requestId: readFortuneTeaRequestId(body, consultRequest), requireExisting: true });
+    if (proof.proven === null) return { ok: false, response: buildFortuneTeaAccessDegradedResponse() };
+    if (proof.proven && proof.source !== 'admin') return { ok: true, auth, featureKey, pricing: pricingResult.pricing,
+      accessDecision: { allowed: true, reason: 'PER_USE_SETTLED', userId: auth.userId, featureKey, accessSource: proof.source, pricing: pricingResult.pricing }, deferredUsage: false };
+    return { ok: false, response: json({ ok: false, reason: 'PAYMENT_REQUIRED' }, { status: 402 }) };
   }
   if (billingEvidenceAccess?.ok) {
     return {
@@ -6547,6 +6556,11 @@ async function handleEnsureAccess(request, env) {
   }
   const body = await readJson(request);
   const consultRequest = normalizeRequest(body);
+  if (!nativeTossContext(request)) {
+    const auth = await getOptionalUserFromRequest(request, env, { surfaceDbInfraError: true });
+    if (!auth) return json({ ok: false, reason: 'LOGIN_REQUIRED' }, { status: 401 });
+    await registerPreparedGgulDelivery(env, { service: 'fortune-tea-house', userId: auth.userId, featureKey: resolveFortuneTeaHouseFeatureKey(body, consultRequest), requestId: readFortuneTeaRequestId(body, consultRequest), inputHash: fortuneTeaRequestHash(consultRequest), body });
+  }
   const access = await verifyFortuneTeaHouseConsultAccess(request, env, body, consultRequest);
   if (!access.ok) return access.response;
   return json({
@@ -6661,6 +6675,11 @@ async function handleConsult(request, env, ctx = null, recoveryAuth = null) {
   const body = await readJson(request);
   const consultRequest = normalizeRequest(body);
   const requestHash = fortuneTeaRequestHash(consultRequest);
+  if (!nativeTossContext(request)) {
+    const auth = recoveryAuth || await getOptionalUserFromRequest(request, env, { surfaceDbInfraError: true });
+    if (!auth) return json({ ok: false, reason: 'LOGIN_REQUIRED' }, { status: 401 });
+    await assertPreparedGgulInput(env, { userId: auth.userId, featureKey: resolveFortuneTeaHouseFeatureKey(body, consultRequest), requestId: readFortuneTeaRequestId(body, consultRequest), inputHash: requestHash });
+  }
   await prepareFortuneTeaSukuyoAstronomy(consultRequest, env, request.url);
   const access = await verifyFortuneTeaHouseConsultAccess(request, env, body, consultRequest, recoveryAuth);
   if (!access.ok) return access.response;
@@ -7161,3 +7180,8 @@ export const __fortuneTeaHouseTestUtils = {
   resolveSajuCategoryRule,
   teaLengthFloor,
 };
+
+export async function startPreparedConsultationOnServer(env, intent) {
+  if (intent?.service !== 'fortune-tea-house' || !intent.userId) throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
+  return handleConsult(preparedGgulRequest(env, intent, '/api/fortune-tea-house/consult'), env, null, { userId: intent.userId, requireExisting: true });
+}

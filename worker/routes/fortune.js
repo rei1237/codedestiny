@@ -1,3 +1,4 @@
+import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
 import { deferStoredGgulDelivery, ggulNativeBudgetMs } from '../lib/ggul-native-delivery.js';
 import { isFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
 import { appendBasicFortunePersona } from '../lib/expert-character-personas.js';
@@ -4959,7 +4960,7 @@ async function handleVedicAIPrompt(request, auth, env) {
   }
 }
 
-async function handleSajuAIPrompt(request, auth, env, ctx = null) {
+async function handleSajuAIPrompt(request, auth, env, ctx = null, prepareOnly = false) {
   // LLM 예산의 기산점. 인증·결제·명식 검증에 쓴 시간만큼 생성 시간이 줄어든다.
   const startedAt = Date.now();
   let body = await readJson(request);
@@ -5027,6 +5028,11 @@ async function handleSajuAIPrompt(request, auth, env, ctx = null) {
   const payloadHash = ((await sha256Hex(builtPrompt.digestSource)) || digestHex).slice(0, 120);
   const fallbackRequestId = `${String(auth?.userId || "").trim()}:${SAJU_AI_PROMPT_FEATURE_KEY}:${digestHex}`.slice(0, 120);
   const requestId = readAIPromptRequestId(body, fallbackRequestId);
+  if (prepareOnly) {
+    await registerPreparedGgulDelivery(env, { service: 'fortune', userId: auth.userId, featureKey: 'saju_ai_question_prompt', requestId, inputHash: payloadHash, body });
+    return json({ ok: true, prepared: true, requestId });
+  }
+  await assertPreparedGgulInput(env, { userId: auth.userId, featureKey: 'saju_ai_question_prompt', requestId, inputHash: payloadHash });
   let promptDigest = ((await sha256Hex(builtPrompt.prompt || builtPrompt.generatedPrompt || builtPrompt.digestSource)) || payloadHash).slice(0, 64);
   let resultId = buildSajuAIResultId(requestId, promptDigest);
 
@@ -7326,6 +7332,11 @@ export async function handleFortuneRoutes(request, env, ctx = null) {
       return await handleSajuAIConsultationBasis(request, env);
     }
 
+    if (method === 'POST' && path === '/saju-ai-consultation/prepare') {
+      const auth = await resolvePaidRouteAuth(request, env, { userProjection: AI_PROMPT_CONSUME_USER_PROJECTION });
+      if (!auth) return buildSajuAIPromptError('AUTH_REQUIRED', '로그인이 필요합니다.', 401);
+      return await handleSajuAIPrompt(request, auth, env, null, true);
+    }
     if (method === "POST" && (path === "/saju/ai-prompt" || path === "/saju/question-prompt" || path === "/saju-ai-consultation/create")) {
       const auth = await resolvePaidRouteAuth(request, env, { userProjection: AI_PROMPT_CONSUME_USER_PROJECTION });
       if (!auth) {
@@ -7609,4 +7620,9 @@ export function resumeConsultationOnServer(env, doc) {
   if (!doc?.userId || !doc.executionId) throw new Error("RECOVERY_IDENTITY_REQUIRED");
   const request = new Request("https://internal.invalid/api/saju-ai-prompt", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ resumeJobId: String(doc.executionId) }) });
   return handleSajuAIPrompt(request, { userId: String(doc.userId) }, env);
+}
+
+export async function startPreparedConsultationOnServer(env, intent) {
+  if (intent?.service !== 'fortune' || !intent.userId) throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
+  return handleSajuAIPrompt(preparedGgulRequest(env, intent, '/api/fortune/saju-ai-consultation/create'), { userId: intent.userId, requireExisting: true }, env);
 }

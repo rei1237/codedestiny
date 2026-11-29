@@ -150,7 +150,7 @@ export async function consumeGgulDeliveryDeadLetters(batch, env, options = {}) {
     if (message.body?.version === 1 && /^[a-f0-9]{64}$/.test(message.body?.intentId || '')) {
       try {
         const { markPreparedGgulDeadLetter } = await import('./ggul-prepared-delivery.js');
-        await markPreparedGgulDeadLetter(env, message.body.intentId, { messageTimestamp: message.timestamp }); message.ack();
+        await markPreparedGgulDeadLetter(env, message.body.intentId, { messageTimestamp: message.timestamp, dispatchToken: message.body.dispatchToken }); message.ack();
       } catch { message.retry({ delaySeconds: 60 }); }
       continue;
     }

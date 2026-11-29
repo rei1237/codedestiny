@@ -178,7 +178,7 @@ const PREMIUM_PASS_GATE_FEATURE_KEYS = Object.freeze({ geomancy: "openGeomancyOr
  * 기능 키·가격은 서버 규칙에서만 정한다(본문 값 미사용). requestId 가 없으면 거부한다(fail-closed).
  * 영구 해금형(FPTI 등)은 여기서 차감하지 않는다 — 게이트가 출생 신원 해금 행을 남기고 위쪽 해금 분기가 그 행으로 연다.
  */
-async function settlePremiumPassReportAccess(env, { userId, profileId, normalizedReportType, requestBody = {}, alternativeRules = [], unlockPolicy = [] } = {}) {
+async function settlePremiumPassReportAccess(env, { userId, profileId, normalizedReportType, requestBody = {}, alternativeRules = [], unlockPolicy = [], requireExisting = false } = {}) {
   const ruleKeys = uniqueStrings(alternativeRules.map((item) => String(item?.featureKey || "").trim()));
   const routeKey = ruleKeys.find((key) => key !== "coin-gate-per-use") || String(unlockPolicy[0] || normalizedReportType || "").trim();
   const featureKey = PREMIUM_PASS_GATE_FEATURE_KEYS[routeKey] || routeKey;
@@ -204,7 +204,7 @@ async function settlePremiumPassReportAccess(env, { userId, profileId, normalize
     if (replay.allowed === null) return { ...base, ...replay };
     if (replay.allowed) return { ...base, ...replay, featureKey: replayKey };
   }
-  const settled = await settlePerUseAccessDecision(env, { ...common, featureKey, decision: { allowed: true, accessSource: "license_pass" } });
+  const settled = await settlePerUseAccessDecision(env, { ...common, featureKey, decision: { allowed: !requireExisting, accessSource: "license_pass" }, acceptSettled: requireExisting });
   return { ...base, ...settled };
 }
 
@@ -1192,6 +1192,7 @@ export async function requirePremiumReportAccess(env, userId, reportType, reques
       requestBody,
       alternativeRules,
       unlockPolicy,
+      requireExisting: options.requireExisting === true,
     });
     if (settled.allowed === null) {
       const degraded = {

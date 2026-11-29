@@ -4,18 +4,18 @@ jest.unstable_mockModule('../../worker/lib/ggul-prepared-model.js', () => ({ Ggu
 jest.unstable_mockModule('../../worker/lib/paid-narrative-delivery.js', () => ({ cleanPaidNarrativeBody: ({ accessToken, ...body }) => body }));
 jest.unstable_mockModule('../../worker/lib/nakshatra-paid-access.js', () => ({ verifyPerUsePayment: () => { throw new Error('test must inject proof'); } }));
 jest.unstable_mockModule('../../worker/lib/paid-result-revocation.js', () => ({ isPaidResultRevoked: () => { throw new Error('test must inject revocation'); } }));
-let register, assertInput, processIntent, enqueue, hasPrepared, markDead;
+let register, assertInput, processIntent, enqueue, hasPrepared, markDead, supports, listStatuses;
 beforeAll(async () => {
   const api = await import('../../worker/lib/ggul-prepared-delivery.js');
   ({ registerPreparedGgulDelivery: register, assertPreparedGgulInput: assertInput, processPreparedGgulDelivery: processIntent,
-    enqueuePreparedGgulPurchase: enqueue, hasPreparedGgulPurchase: hasPrepared, markPreparedGgulDeadLetter: markDead } = api);
+    enqueuePreparedGgulPurchase: enqueue, hasPreparedGgulPurchase: hasPrepared, markPreparedGgulDeadLetter: markDead, supportsPreparedGgulFeature: supports, listPreparedGgulStatuses: listStatuses } = api);
 });
 const q = value => ({ lean: async () => structuredClone(value), sort() { return this; }, select() { return this; }, limit() { return this; } });
 function matches(doc, filter) {
   return Object.entries(filter).every(([key, value]) => {
     if (key === '$or') return value.some(f => matches(doc, f));
     if (value && typeof value === 'object' && !(value instanceof Date)) return Object.entries(value).every(([op, arg]) =>
-      op === '$in' ? arg.includes(doc[key]) : op === '$lte' ? doc[key] != null && +new Date(doc[key]) <= +new Date(arg)
+      op === '$ne' ? (arg == null ? doc[key] != null : doc[key] !== arg) : op === '$in' ? arg.includes(doc[key]) : op === '$lte' ? doc[key] != null && +new Date(doc[key]) <= +new Date(arg)
         : op === '$gte' ? doc[key] != null && +new Date(doc[key]) >= +new Date(arg) : false);
     return value == null ? doc[key] == null : String(value) === String(doc[key]);
   });
@@ -66,7 +66,7 @@ test('owner and feature are part of preparation identity', async () => {
 test('paid callback enqueues only immutable identifier and outbox survives failed publish', async () => {
   const { model, env, send, intentId, row } = await setup(); send.mockRejectedValueOnce(new Error('queue down'));
   expect(await enqueue(env, input, { model })).toBe(false); expect(row.queuedUntil).toBeNull();
-  expect(await enqueue(env, input, { model })).toBe(true); expect(send).toHaveBeenLastCalledWith({ version: 1, intentId });
+  expect(await enqueue(env, input, { model })).toBe(true); expect(send).toHaveBeenLastCalledWith({ version: 1, intentId, dispatchToken: row.dispatchToken });
 });
 test.each([false, null])('missing or uncertain proof (%s) never starts a provider', async proven => {
   const { model, env, intentId, row } = await setup(), starter = jest.fn();
@@ -76,7 +76,7 @@ test.each([false, null])('missing or uncertain proof (%s) never starts a provide
 });
 test('server bootstrap rechecks exact existing payment and admits once', async () => {
   const { model, env, intentId, row } = await setup(), prove = jest.fn(async () => ({ proven: true, source: 'payment' }));
-  const starter = jest.fn(async (_env, intent) => { expect(intent.body.question).toBe('original'); return { status: 202 }; });
+  const starter = jest.fn(async (_env, intent) => { expect(intent.body.question).toBe('original'); return new Response(JSON.stringify({ ok: true, sessionId: "stored-session" }), { status: 202 }); });
   const opts = { model, prove, revoked: async () => false, adapter: { startPreparedConsultationOnServer: starter } };
   expect(await processIntent(env, intentId, opts)).toBe('admitted'); expect(await processIntent(env, intentId, opts)).toBe('admitted');
   expect(starter).toHaveBeenCalledTimes(1); expect(prove).toHaveBeenCalledWith(env, { userId: input.userId, featureKey: input.featureKey, requestId: input.requestId, requireExisting: true });
@@ -97,7 +97,63 @@ test('failed bootstrap preserves original input and may safely retry', async () 
 });
 test('dead-letter is an operational hold and never a refund or body deletion', async () => {
   const { model, env, intentId, row } = await setup();
-  await markDead(env, intentId, { model });
+  await enqueue(env, input, { model });
+  await markDead(env, intentId, { model, dispatchToken: row.dispatchToken, messageTimestamp: new Date() });
   expect(row.state).toBe('review_required'); expect(row.alertPending).toBe(true); expect(row.body.question).toBe('original');
   expect(row.refundStatus).toBeUndefined();
+});
+
+test('unpaid rechecks back off up to one day and paid callback wakes immediately', async () => {
+  const { model, env, intentId, row } = await setup();
+  const opts = { model, prove: async () => ({ proven: false }) };
+  for (let i = 0; i < 12; i++) {
+    const before = Date.now();
+    await processIntent(env, intentId, opts);
+    const expected = Math.min(86400000, 600000 * 2 ** Math.min(i, 8));
+    expect(+row.nextAttemptAt - before).toBeGreaterThanOrEqual(expected);
+    expect(+row.nextAttemptAt - before).toBeLessThan(expected + 2000);
+  }
+  expect(row.unpaidAttempts).toBe(12);
+  await enqueue(env, input, { model });
+  expect(+row.nextAttemptAt).toBeLessThanOrEqual(Date.now());
+  expect(row.body.question).toBe('original');
+});
+test('unpaid null timestamp is never displayed as a paid pending result', async () => {
+  const { model, env, row } = await setup(); row.paidConfirmedAt = null;
+  expect(await listStatuses(env, input.userId, { model })).toEqual([]);
+  row.paidConfirmedAt = new Date();
+  expect(await listStatuses(env, input.userId, { model })).toHaveLength(1);
+});
+test.each(['sukuyo-compatibility-ai','nakshatra-ai-consultation','human-design-report','destiny-compass-deep-report','relationship-boundary-test','premium-naming-prompt','heukwol-warning-consultation','tarot-celestial-harmony','saju_ai_question_prompt','karma-destiny-ai-consultation','fortune-tea-house-tarot-consultation','fortune-tea-house-saju-joint-consultation','master-love-codex','master-love-codex-compat','fusion-fortune-consultation','ziwei-deep-pdf'])('registered native product %s requires immutable preparation', feature => { expect(supports(feature)).toBe(true); });
+
+test.each([new Response(JSON.stringify({ ok: false }), { status: 200 }), new Response('not json', { status: 202 }), new Response(null, { status: 202 })])('HTTP success without explicit saved admission stays retryable', async response => {
+  const { model, env, intentId, row } = await setup();
+  await expect(processIntent(env, intentId, { model, prove: async () => ({ proven: true, source: 'payment' }), revoked: async () => false,
+    adapter: { startPreparedConsultationOnServer: async () => response } })).rejects.toMatchObject({ code: 'ADMISSION_PENDING' });
+  expect(row.state).toBe('awaiting_payment'); expect(row.body.question).toBe('original'); expect(row.leaseUntil).toBeNull();
+});
+
+
+test.each(['republished', 'payment-confirmed', 'backoff-progress', 'live-lease', 'legacy', 'invalid-time', 'admitted'])('stale prepared dead letter preserves %s', async kind => {
+  const { model, env, intentId, row } = await setup();
+  await enqueue(env, input, { model });
+  const messageTimestamp = new Date(), dispatchToken = row.dispatchToken;
+  if (kind === 'republished') row.dispatchToken = 'new-publication';
+  if (kind === 'payment-confirmed') row.paidConfirmedAt = new Date(+messageTimestamp + 1000);
+  if (kind === 'backoff-progress') row.updatedAt = new Date(+messageTimestamp + 1000);
+  if (kind === 'live-lease') row.leaseUntil = new Date(Date.now() + 60000);
+  if (kind === 'admitted') row.state = 'admitted';
+  await markDead(env, intentId, { model, dispatchToken: kind === 'legacy' ? undefined : dispatchToken,
+    messageTimestamp: kind === 'invalid-time' ? 'bad-date' : messageTimestamp });
+  expect(row.state).toBe(kind === 'admitted' ? 'admitted' : 'awaiting_payment');
+  expect(row.alertPending).toBeUndefined(); expect(row.body.question).toBe('original');
+});
+
+test('prepared DLQ compare-and-set preserves payment confirmed after the snapshot', async () => {
+  const { model, env, intentId, row } = await setup();
+  await enqueue(env, input, { model });
+  const update = model.updateOne;
+  model.updateOne = async (...args) => { row.paidConfirmedAt = new Date(Date.now() + 1000); return update(...args); };
+  await markDead(env, intentId, { model, dispatchToken: row.dispatchToken, messageTimestamp: new Date() });
+  expect(row.state).toBe('awaiting_payment'); expect(row.alertPending).toBeUndefined();
 });

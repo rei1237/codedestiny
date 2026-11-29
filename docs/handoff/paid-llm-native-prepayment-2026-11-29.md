@@ -1,7 +1,7 @@
 ---
-status: in-progress
+status: done
 updated: 2026-11-29
-next: native 19개 중 primary8 외 11개의 결제 전 입력 저장·첫 시작 계약을 조사하고 서비스별 준비 등록과 서버 시작 어댑터를 구현·검증·커밋한다.
+next: root가 sync:public과 check:fast를 실행한 뒤 전체 변경을 main에 전달하고 CI 및 승인된 운영 배포를 완료한다.
 ---
 
 # 첫 행동
@@ -103,13 +103,13 @@ native agent가 11개 route 생성직전 defer+lease 변경은 이미 해두었�
 - [x] narrative 기본11 저장 실패 차단/불변/TTL 보존/구매 후 scoped promote (90769b2ea4)
 - [x] narrative 추가7 prepayment seed/producer·alias·신규환불 검증 (0e46c7b8b8)
 - [x] primary8 prepare·starter·모듈 (native agent b2d375871b)
-- [ ] native11별 producer/prepare/start/결제 키/입력 완성 단계 표 작성
-- [ ] dedicated3의 이용권/월정석 차감 직후 최초 start 이전 입력 보호 확인·필요한 연결
-- [ ] 첫 원문 준비 등록·start 원문 검증·trusted starter·PRODUCTS/LOADERS 연결
-- [ ] 결제 후 입력 서비스의 입력 대기·저장단계 재개 연결, root 보관함 상태 협의
-- [ ] prepared unpaid backoff, 결제확정 즉시 깨움 회귀
-- [ ] 관련 mock 회귀·targeted ESLint/check:fast 협의·자기 변경 커밋
-- [ ] root에게 범위/파일/검증/남은 확인 보고, 이 문서 done으로 닫고 커밋
+- [x] native11별 producer/prepare/start/결제 키/입력 완성 단계 표 작성
+- [x] dedicated3의 이용권/월정석 차감 직후 최초 start 이전 입력 보호 확인·필요한 연결
+- [x] 첫 원문 준비 등록·start 원문 검증·trusted starter·PRODUCTS/LOADERS 연결
+- [x] 결제 후 입력 서비스의 입력 대기·저장단계 재개 연결, root 보관함 상태 협의
+- [x] prepared unpaid backoff, 결제확정 즉시 깨움 회귀
+- [x] 관련 mock 회귀·targeted ESLint/check:fast 협의·자기 변경 커밋
+- [x] root에게 범위/파일/검증/남은 확인 보고, 이 문서 done으로 닫고 커밋
 
 # 이미 실행한 검증과 남은 확인
 
@@ -121,3 +121,55 @@ native agent가 11개 route 생성직전 defer+lease 변경은 이미 해두었�
 - targeted ESLint 오류0. guardian-paid-delivery 기존 lengthDraft 미사용 경고1.
 - `node --check` 사주 engine 두 파일, `git diff --check` PASS.
 - 실제 UI 시각 검수/운영 배포/종합 CI는 아직 root 단계. 여기서 실 LLM/실결제/운영 DB 테스트하지 않음.
+
+
+# native11 준비 구현 완료 (2026-11-29)
+
+- 구현 담당: /root/intent_handoff/native_preparation. dedicated3 서버는 /root/native_delivery_handoff가 183e977088에 완료했다. primary8 existing-only 권한은 76d65df4d3에 별도 완료했다.
+- native11의 원본 저장·start hash 대조·trusted starter·PRODUCTS/LOADERS 등록을 완료했다. 서버 starter는 HTTP본문이 아닌 내부 auth.requireExisting 인자로 기존 결제만 재검증한다. 조회 실패 시 새로운 이용권 차감으로 폴백하지 않는다.
+- 공통 prepared consumer는 200/202와 JSON ok:true를 모두 확인한다. 실패·빈본문·비JSON은 admitted로 표시하지 않고 원본을 남긴다.
+- prepared DLQ도 dispatchToken과 메시지 시각, 최근 결제확정/미결제 재검사 진척, 활성 lease를 비교한다. CAS 시점까지 일치할 때만 확인필요로 전환하며 과거/legacy 실패 메시지가 새 재시도를 중단하지 않는다. queue 호출부의 token 전달1줄은 root와 협의하여 이 단위에 포함했다.
+- 미결제 재검사는 10분부터 지수 증가해 최대1일이며, 결제확정 enqueue는 nextAttemptAt을 즉시 깨운다. TTL·삭제 없음. paidConfirmedAt null은 고객의 유료 진행목록에서 제외한다.
+- 흑월은 prepare에서 서버가 읽고 검증한 profile birth를 저장한다. start는 원래 birth를 사용하므로 결제 후 프로필 변경/삭제가 입력을 바꾸지 않는다. 클라이언트 preparedBirth는 신뢰하지 않는다.
+- 작명은 checkout에 최초 requestId/locale을 보내고 generate에도 동일 requestId를 전달한다. 월정석 원장 증빙은 현재 구독상태와 별개로 재사용한다.
+- 사주 질문 준비 키는 실제 과금 정본 saju_ai_question_prompt다(UI 별칭 saju_ai_prompt_generator와 혼동 금지). prepare와 생성의 원래 명식 snapshot을 동일하게 유지한다.
+- shared access-control의 새 options.requireExisting는 내부 auth에서만 전달된다(compass/celestial). 마지막 pass 정산은 기존 증빙 재생만 허용한다. 일반 사용자의 기존 완료 시 정산 정책은 유지한다.
+
+## producer → prepare → start 및 입력 완료 시점
+
+| service | 실제 producer | 준비 → 시작 | 입력 상태/결제 키 |
+|---|---|---|---|
+| sukuyo-compatibility-ai | app/sukuyo-compatibility-ai/SukuyoCompatibilityAiClient.tsx | /prepare → /start | 양쪽 출생·질문 완성 / sukuyo-compatibility-ai |
+| nakshatra-ai | app/nakshatra/ai/NakshatraAiClient.tsx | /ensure-access → /start | 출생·질문 완성 / nakshatra-ai-consultation |
+| human-design-report | app/human-design/report/_lib/useReportGeneration.ts | 새 /prepare → /start | birth와locale 완성 / human-design-report |
+| destiny-compass-ai | app/destiny-compass/_hooks/useCompassReport.ts | 새 /prepare → /report | field/evidencePack/question 완성 / destiny-compass-deep-report |
+| relationship-boundary-test | app/relationship-boundary-test/RelationshipBoundaryTestClient.tsx | /prepare → /generate | 대상/커플 출생정보 완성 / relationship-boundary-test |
+| naming-prompt | app/naming-ai/NamingAiClient.tsx | /checkout → /generate | 작명 입력+서버 사주 hash 확정 / premium-naming-prompt |
+| heukwol | app/heukwol/HeukwolClient.tsx | /prepare → /start | 프로필 birth snapshot/연도/질문 완성 / heukwol-warning-consultation |
+| celestial-harmony | celestial-harmony.html | 새 /prepare → POST /api/celestial-harmony | 11장 배열·황금카드를 먼저 선택 / tarot-celestial-harmony |
+| fortune | js/saju-engine.js | 새 /saju-ai-consultation/prepare → /create | 명식/분야/질문/보정 완성 / saju_ai_question_prompt |
+| karma-destiny-ai | app/karma-destiny-ai/KarmaDestinyAiClient.tsx | /ensure-access → /start | 출생·질문 완성 / karma-destiny-ai-consultation |
+| fortune-tea-house | src/features/fortune-tea-house/FortuneTeaHousePage.tsx | /ensure-access → /consult | 타로는 TeaConsultConfirmation에서 /tarot/prepare·draw 저장 완료 후 결제, 나머지도 질문·출생 완성 / 기존6키 |
+| master-love-codex | src/features/master-love-codex/MasterLoveCodexPage.tsx | /ensure-access → /start | 최초 full body 완성 / master-love-codex, master-love-codex-compat |
+| fusion-fortune | app/fusion-fortune/FusionFortuneClient.tsx | 새 /prepare → /generate/stream | 출생/장소/질문/locale 완성 / fusion-fortune-consultation |
+| ziwei-deep-report | app/components/ziwei/ZiweiDeepPdfPanel.tsx | /prepare → /generate | 최초 full body 완성 / ziwei-deep-pdf |
+
+결제 뒤 추가 카드나 입력이 필요한 경로는 이14개에 없다. 임의 선택/추론을 추가하지 않았고 awaiting_input 상태 확장도 하지 않았다(root와 합의). 찻집 카드초안은 기존 서버 저장본을 그대로 사용한다.
+
+## 추가 검증
+
+- npm run test:jest -- --runInBand --runTestsByPath [ggul-prepared-delivery, ggul-native-preparation, nakshatra-paid-delivery, sukuyo-compatibility-ai.duplicate-generation, karma-paid-delivery, fortune-tea-house-delivery-billing, saju-paid-delivery-recovery, naming-paid-delivery, human-design-report.start-charge-window, destiny-compass-paid-delivery, celestial-paid-delivery]: 11 suites 427 tests PASS.
+- 마지막 prepared stale DLQ 보호 및 CAS 경쟁 회귀: ggul-prepared-delivery 39 tests PASS.
+- ggul-native-preparation에 권한 fallback 소비0회, 기존증빙전용 auth, 흑월 birth pin, 휴먼디자인 requireExisting 추가 후 단독36 tests PASS.
+- premium-access-control.rules + destiny-compass-report.basis-and-charge-window: 2 suites 39 tests PASS.
+- heukwol + saju + naming + ggul-prepared 당시4 suites157 PASS. 이후 사주prepare 무차감2개는 위427에 포함.
+- node --test UI saju-paid-delivery, destiny-compass-paid-resume, human-design-paid-resume, naming-paid-reader, celestial-paid-reader, heukwol-paid-resume, ggul-native-preparation-client: 51 tests PASS. 기존 React fetchPriority 경고1.
+- 변경 worker/app 범위 targeted ESLint --quiet: 오류0(exit0). 이전 full lint 출력의 기존 warning은61개였으며 원문/기존품질코드는 건드리지 않음.
+- node --check js/saju-engine.js, worker/routes/fortune.js, worker/lib/ggul-prepared-delivery.js 및 git diff --check PASS.
+- 초기에 heukwol DB mock withMongoRetry 누락과 사주 VM의 prepared import 누락을 수정했다. 실패를 실제 DB로 폴백하지 않았음.
+- 실제 UI 화면/모바일 검수, sync:public, 전체 check:fast·CI·운영 배포는 root 전달 단계다. 이 단계는 화면 스타일/본문/SEO를 변경하지 않았다. 비공개 구매 처리 API의 준비 경로만 추가했으며 공개 URL 색인/메타데이터 영향 없음.
+- 부모의 후속 0b923ea66c: 질문 승격결과의 표시금액 부재를 null로 유지하여 Vedic UI가 0원·잔액0으로 덮어쓰지 않도록 수정(별도 커밋).
+
+## 유지한 범위
+
+가격·이용권·월정석·단건결제 정책, 리포트 본문/품질 하한, 기존 완료 결과 재열람을 유지했다. 결제 API나 운영 DB를 개발 검증에 사용하지 않았고 실 LLM 호출도 없다. 기존 모델 전체/DB 원장 구조·가격 상수·인증 정책은 바꾸지 않았다. 준비전용 schema에는 unpaidAttempts만 추가했다. 내 임시 산출물은 없다. shared worktree 정리는 root만 수행한다.

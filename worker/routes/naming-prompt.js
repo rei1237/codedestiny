@@ -1,3 +1,4 @@
+import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
 import { deferStoredGgulDelivery, ggulNativeLeaseMs } from '../lib/ggul-native-delivery.js';
 import { requireAuth } from "../lib/auth.js";
 import { generateNamingWave, namingChaptersText, namingReportComplete, confirmedEmptyNamingFailure } from "../lib/naming-report-delivery.js";
@@ -1255,6 +1256,19 @@ async function verifyNamingAccess(env, auth, body = {}, inputHash = "") {
     };
   }
 
+  // A committed moonstone ledger remains valid after the subscription expires.
+  // Restore the same request from server evidence without requiring a browser token.
+  const originalRequestId = firstClean(body.requestId, ctx.accessGrant.requestId, ctx.consume.requestId, ctx.payload.requestId);
+  const monthlyEvidence = originalRequestId ? await verifyMonthlyEvidence(env, auth, { ...ctx, payload: { ...ctx.payload, requestId: originalRequestId } }) : null;
+  if (monthlyEvidence) return { accessMethod: 'monthly', accessType: 'membership_credit', evidenceId: monthlyEvidence.evidenceId,
+    paymentId: '', requestId: originalRequestId, profileId: firstClean(body.profileId, 'default'), evidence: monthlyEvidence, raw: ctx };
+  if (auth.requireExisting) {
+    const { verifyPerUsePayment } = await import('../lib/nakshatra-paid-access.js');
+    const proof = await verifyPerUsePayment(env, { userId: auth.userId, featureKey: FEATURE_KEY, requestId: originalRequestId, requireExisting: true });
+    if (proof.proven === null) throw createHttpError(503, '결제 확인이 지연되고 있어요.', { code: 'PAYMENT_VERIFY_UNAVAILABLE' });
+    if (proof.proven && proof.source === 'pass') return { accessMethod: 'pass', accessType: 'membership_pass', evidenceId: proof.transactionId || originalRequestId, paymentId: '', requestId: originalRequestId, profileId: 'default', raw: ctx };
+    throw createHttpError(402, '기존 이용 내역을 확인하지 못했어요.', { code: 'NAMING_ACCESS_REQUIRED' });
+  }
   const decision = await canAccessPaidFeature(auth.userId, FEATURE_KEY, { env, userDoc: auth.authUserDoc });
   if (!decision.allowed) {
     throw pendingPaymentMiss || createHttpError(402, "결제 또는 이용권 확인 후에만 프롬프트를 생성할 수 있습니다.", {
@@ -1644,7 +1658,9 @@ export async function prepareNamingInput(body) {
 
 async function handleCheckout(request, env) {
   const auth = await requireAuth(request, env, { userProjection: PAID_FEATURE_ACCESS_USER_PROJECTION });
-  const { inputHash, sajuEvidence, engineVersion } = await prepareNamingInput(await readJson(request));
+  const body = await readJson(request);
+  const { inputHash, sajuEvidence, engineVersion } = await prepareNamingInput(body);
+  await registerPreparedGgulDelivery(env, { service: 'naming-prompt', userId: auth.userId, featureKey: FEATURE_KEY, requestId: clean(body.requestId || body.idempotencyKey, 160), inputHash, body: { ...body, inputHash } });
   return json({
     ok: true,
     ...(engineVersion ? { engineVersion } : {}),
@@ -1728,6 +1744,7 @@ async function handleGenerate(request, env, _routeContext = null, recoveryAuth =
   const expectedInputHash = await buildNamingOrderHash(input, sajuEvidence.evidenceHash);
   const inputHash = clean(body.inputHash, 160) || original?.inputHash || expectedInputHash;
   if (inputHash !== expectedInputHash) throw createHttpError(409, "입력값과 사주 계산 기준이 결제 전 스냅샷과 일치하지 않습니다.", { code: "INPUT_HASH_MISMATCH" });
+  if (!nativeAccess && !original) await assertPreparedGgulInput(env, { userId: auth.userId, featureKey: FEATURE_KEY, requestId: clean(body.requestId || body.idempotencyKey, 160), inputHash });
   const access = nativeAccess ? nativeAccess.access : original?.access || await verifyNamingAccess(env, auth, body, inputHash);
   if (await isPaidResultRevoked(auth.userId, FEATURE_KEY, [access.requestId, access.evidenceId, access.paymentId])) throw createHttpError(403, "취소·환불된 작명 결과입니다.", { code: "PAYMENT_REVOKED" });
   const payment = access.payment || null;
@@ -2081,4 +2098,11 @@ export async function resumeConsultationOnServer(env, doc) {
   const request = new Request("https://internal.invalid/api/naming-prompt/resume", { method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({ resumeExecutionId: String(doc.executionId) }) });
   return handleGenerate(request, env, undefined, { userId: String(doc.userId) });
+}
+
+export async function startPreparedConsultationOnServer(env, intent) {
+  if (intent?.service !== 'naming-prompt' || !intent.userId) throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
+  const payment = await Payment.findOne({ userId: intent.userId, featureKey: FEATURE_KEY, requestId: intent.requestId, status: { $in: Array.from(PAYMENT_SUCCESS_STATUSES) } }).lean();
+  const body = { ...intent.body, ...(payment ? { paymentId: String(payment.merchantUid || payment._id) } : {}) };
+  return handleGenerate(preparedGgulRequest(env, { ...intent, body }, '/api/naming-prompt/generate'), env, null, { userId: intent.userId, requireExisting: true });
 }

@@ -1,3 +1,4 @@
+import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
 import { deferStoredGgulDelivery, ggulNativeLeaseMs } from '../lib/ggul-native-delivery.js';
 import { pinAnswerVoice, selectAnswerVoice } from "../lib/consultation-answer-contract.js";
 import { buildNakshatraBirthEvidence, validNakshatraBirth } from '../lib/nakshatra-birth-evidence.js';
@@ -499,6 +500,7 @@ async function resolveStartAccess({ request, env, auth, body, normalized, pricin
       };
     }
   }
+  if (auth.requireExisting) return { ok: false, reason: 'PAYMENT_REQUIRED' };
   const user = await withMongoRetry(env, () => loadUser(auth.userId));
   if (!user) return { ok: false, reason: "LOGIN_REQUIRED" };
   if (clean(user.role).toLowerCase() === "admin") return { ok: true, accessType: "admin", paymentId: "", source: "server" };
@@ -523,7 +525,7 @@ async function applyUsageOnce({ userId, sessionId, accessType, pricing, source }
   const existing = await NakshatraAiConsultation.findOne({ id: sessionId, userId }).select("usageAppliedAt idempotencyKey").lean();
   if (existing?.usageAppliedAt) return true;
   if (!existing?.idempotencyKey) throw resultStorageUnavailable(sessionId);
-  if (accessType === "pass") {
+  if (accessType === "pass" && source !== "pass-receipt") {
     const user = await User.findById(userId).select("profileSubscription recentConsumeRequestIds").lean();
     const consumed = await consumePassForFeature({ user: user || {}, entitlement: resolveCanonicalEntitlement(user || {}),
       userId, featureKey: FEATURE_KEY, requestId: existing.idempotencyKey, coinCost: pricing.coinPrice });
@@ -861,6 +863,7 @@ async function handleEnsureAccess(request, env) {
     userProjection: PAID_FEATURE_ACCESS_USER_PROJECTION,
   });
   if (!auth) return loginRequired();
+  await registerPreparedGgulDelivery(env, { service: 'nakshatra-ai', userId: auth.userId, featureKey: FEATURE_KEY, requestId: idempotencyKey, inputHash: normalized.inputHash, body });
   const pricing = getPricing();
   const access = await resolveEnsureAccess(env, auth, pricing, idempotencyKey, normalized.inputHash);
   if (access.ok) {
@@ -882,16 +885,17 @@ async function handleEnsureAccess(request, env) {
   return paymentRequired(pricing, idempotencyKey);
 }
 
-async function handleStart(request, env) {
+async function handleStart(request, env, recoveryAuth = null) {
   const received = await readJson(request);
   const body = { ...received, locale: toAiLocale(getAmbientAiLocale() || received?.locale) };
   const normalized = normalizeInput(body);
   if (!normalized.ok) return invalidInput(normalized.message);
   const idempotencyKey = readIdempotencyKey(request, body);
   if (idempotencyKey.length < 12) return invalidInput(INVALID_INPUT_MESSAGE);
-  const auth = await getOptionalUserFromRequest(request, env, { surfaceDbInfraError: true });
+  const auth = recoveryAuth || await getOptionalUserFromRequest(request, env, { surfaceDbInfraError: true });
   if (!auth) return loginRequired();
 
+  if (!nativeTossContext(request)) await assertPreparedGgulInput(env, { userId: auth.userId, featureKey: FEATURE_KEY, requestId: idempotencyKey, inputHash: normalized.inputHash });
   await connectDb(env);
   const pricing = getPricing();
   const access = await resolveStartAccess({ request, env, auth, body, normalized, pricing, idempotencyKey });
@@ -1289,4 +1293,9 @@ export function nativeNakshatraContract(body){
 export async function nativeNakshatraStored(env,userId,value,by='request'){
   const filter={userId:String(userId),[by==='id'?'id':'idempotencyKey']:value};
   return withMongoRetry(env,()=>NakshatraAiConsultation.findOne(filter).lean());
+}
+
+export async function startPreparedConsultationOnServer(env, intent) {
+  if (intent?.service !== 'nakshatra-ai' || !intent.userId) throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
+  return handleStart(preparedGgulRequest(env, intent, '/api/nakshatra-ai/start'), env, { userId: intent.userId, requireExisting: true });
 }
