@@ -11,6 +11,13 @@ const report = buildPaidDeliveryInventory();
 const source = (file) => readFileSync(file, "utf8").replace(/\r/g, "");
 const rowOf = (featureKey) => report.products.find((row) => row.featureKey === featureKey);
 
+test('네오 성장 리포트의 서버 생성·복구는 실서비스 검증과 구분한다', () => {
+  expect(rowOf('neo-education-career')).toMatchObject({
+    deliveryKind: 'route-delivery', generation: 'worker/neo-education/generation.ts',
+    serverRecovery: 'worker/neo-education/work.js', liveValidation: 'UNVERIFIED',
+  });
+});
+
 test("카탈로그의 모든 유료 상품은 정확히 하나의 전달 분류를 가진다", () => {
   expect(report.catalogCount).toBe(listProducts().length);
   expect(report.missingDeliveryMappings).toEqual([]);
