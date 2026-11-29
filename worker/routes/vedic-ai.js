@@ -1,3 +1,5 @@
+import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
+import { deferStoredGgulDelivery, ggulNativeLeaseMs, ggulNativeTimeoutMs } from '../lib/ggul-native-delivery.js';
 import { resolveExpertCalculation } from '../lib/expert-consumer-facts.js';
 import { appendExpertPersona } from '../lib/expert-character-personas.js';
 import { jsonSchemaFromExample } from "../lib/json-text-repair.js";
@@ -1361,6 +1363,7 @@ async function handleEnsureAccess(request, env) {
   const auth = await getOptionalUserFromRequest(request, env, { surfaceDbInfraError: true });
   if (!auth?.userId) return loginRequired();
   const requestId = idempotencyKey || `vedic-ai-${auth.userId}-${normalized.inputHash.slice(0, 16)}-${Date.now()}-${randomSuffix()}`;
+  if (!nativeTossContext(request)) await registerPreparedGgulDelivery(env, { service: 'vedic-ai', userId: auth.userId, featureKey: FEATURE_KEY, requestId: requestId, inputHash: normalized.inputHash, body });
   const pricing = getPricing();
   logVedicAi("LLM Access Check Start", { ...context, requestId });
 
@@ -1471,7 +1474,7 @@ async function resolveStartAccess({ request, env, auth, body, normalized, idempo
 async function generateVedicGroup(env, input, chart, group, context, repairLines = [], options = {}) {
   // 동기 생성이라 엣지가 100초에 요청을 끊는다. clamp 를 걸어야 라우트가 먼저 판정해
   // 짧아진 결과라도 degrade 경로로 전달하고, 생성 실패 기록·선차감 복원이 실행된다.
-  const vedicTimeoutMs = clampSyncLlmTimeoutMs(Math.min(45000, Number(env?.VEDIC_AI_TIMEOUT_MS) || 45000), 45000);
+  const vedicTimeoutMs = ggulNativeTimeoutMs(env?.VEDIC_AI_TIMEOUT_MS, clampSyncLlmTimeoutMs(Math.min(45000, Number(env?.VEDIC_AI_TIMEOUT_MS) || 45000), 45000));
   // CMS 오버라이드는 이 그룹의 계약 하한과 코드 기본값 사이에서만 움직인다(clampPromptModelConfig 주석).
   const modelConfig = await cmsPromptModelConfig(env, "vedic-ai", {
     minTokens: tokensRequiredForChars(group.minChars),
@@ -1701,6 +1704,7 @@ async function saveVedicDelivery(filter, fields, resultId) {
 
 async function generateConsultation({ request, env, auth, body, normalized, idempotencyKey }) {
   const pricing = getPricing();
+  if (!nativeTossContext(request)) await assertPreparedGgulInput(env, { service: 'vedic-ai', userId: auth.userId, featureKey: FEATURE_KEY, requestId: idempotencyKey, inputHash: normalized.inputHash });
   const context = routeLogContext(request, body, normalized, idempotencyKey);
   await connectDb(env);
   const existing = await VedicAiConsultation.findOne({ userId: String(auth.userId), idempotencyKey }).lean();
@@ -1731,11 +1735,11 @@ async function generateConsultation({ request, env, auth, body, normalized, idem
   const lease = randomUUID();
   const now = new Date();
   const pendingResponse = doc => json({ ok: true, sessionId, status: doc.status, retryable: true, consultation: consultationPayload(doc) }, { status: 202 });
-  if (existing?.status === "generating" && !existing.llmMeta?.resumeBody && Date.now() - new Date(existing.updatedAt || existing.createdAt).getTime() < 120000) return pendingResponse(existing);
+  if (existing?.status === "generating" && !existing.llmMeta?.resumeBody && Date.now() - new Date(existing.updatedAt || existing.createdAt).getTime() < ggulNativeLeaseMs(env, 120000)) return pendingResponse(existing);
   let doc;
   try {
     if (existing) {
-      doc = await VedicAiConsultation.findOneAndUpdate({ ...owner, status: nativeTossContext(request)?{$ne:'completed'}:{ $nin: ["completed", "generation_failed"] }, $or: [{ generationLease: "" }, { generationLease: { $exists: false } }, { updatedAt: { $lt: new Date(Date.now() - 120000) } }] }, { $set: { generationLease: lease,...(nativeTossContext(request)&&existing.status==='generation_failed'?{status:'generating',generationError:null}:{}) } }, { new: true }).lean();
+      doc = await VedicAiConsultation.findOneAndUpdate({ ...owner, status: nativeTossContext(request)?{$ne:'completed'}:{ $nin: ["completed", "generation_failed"] }, $or: [{ generationLease: "" }, { generationLease: { $exists: false } }, { updatedAt: { $lt: new Date(Date.now() - ggulNativeLeaseMs(env, 120000)) } }] }, { $set: { generationLease: lease,...(nativeTossContext(request)&&existing.status==='generation_failed'?{status:'generating',generationError:null}:{}) } }, { new: true }).lean();
       if (!doc) return pendingResponse(existing);
     } else {
       const resumeBody = { ...body, idempotencyKey, locale: normalized.locale };
@@ -1759,6 +1763,7 @@ async function generateConsultation({ request, env, auth, body, normalized, idem
   // 계산(차트)까지 끝난 뒤의 생성 실패만 다시 시도 보류 대상이다. 계산 실패는 기존 즉시 환불을 유지한다.
   let calculated = false;
   try {
+    if (await deferStoredGgulDelivery(env, 'vedic-ai', auth.userId, sessionId, access.accessType)) return pendingResponse(doc);
     if (doc.status !== "delivery_pending") {
       const basis = await resolveExpertCalculation('vedic', doc.llmMeta?.chartSnapshot, () => calculateVedicAiChart(env, normalized.input, { requestUrl: request.url }), { env, snapshot: doc.llmMeta?.engineFacts, existing: Boolean(existing), input: normalized.input });
       const chart = basis.value;
@@ -2140,4 +2145,11 @@ export async function resumeConsultationOnServer(env, doc) {
 }
 export async function recoverUnstartedNativeConsultations(env,options){
   const {bootstrapNativeVedicOrders}=await import('../toss/native-vedic.js');return bootstrapNativeVedicOrders(env,options);
+}
+
+// Trusted server entry: input and owner come from the immutable preparation, never queue claims.
+export async function startPreparedConsultationOnServer(env, intent) {
+  if (intent?.service !== 'vedic-ai' || !intent.userId) throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
+  const request = preparedGgulRequest(env, intent, '/api/vedic-ai/start');
+  return handleStart(request, env, { userId: intent.userId });
 }

@@ -1,3 +1,5 @@
+import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
+import { deferStoredGgulDelivery, ggulNativeLeaseMs, ggulNativeBudgetMs, ggulNativeTimeoutMs } from '../lib/ggul-native-delivery.js';
 import { pinRepresentativeFacts, readRepresentativeFacts } from '../lib/representative-consumer-facts.js';
 import { createHash } from "node:crypto";
 import { resultStorageUnavailable, resultStorageFailurePayload } from "../lib/result-storage.js";
@@ -847,7 +849,7 @@ async function generateLoveSecretGroup(env, {
       attempts: 1,
       baseTokens: maxTokens,
       capTokens: maxTokens,
-      timeoutMs: clampSyncLlmTimeoutMs(timeoutMs),
+      timeoutMs: ggulNativeTimeoutMs(timeoutMs, clampSyncLlmTimeoutMs(timeoutMs)),
       taskType: "fortune",
       // 그룹 최소 분량 × 0.3. 단일 호출 시절의 3,000은 2만자 목표에서 도달 불가능해 무용지물이었다.
       fallbackMinChars: Math.round(LOVE_SECRET_AI_GROUP_MIN_CHARS * 0.3),
@@ -942,7 +944,7 @@ async function generateFirstConsultation(env, input, sajuResult, logContext = {}
   const systemPromptBase = await cmsPromptText(env, "love-secret-ai", LOVE_SECRET_AI_SYSTEM_PROMPT);
   const groupTimeoutCap = Number(env?.LOVE_SECRET_AI_TIMEOUT_MS) > 0
     ? Number(env.LOVE_SECRET_AI_TIMEOUT_MS)
-    : LOVE_SECRET_AI_GROUP_TIMEOUT_MS;
+    : ggulNativeBudgetMs(LOVE_SECRET_AI_GROUP_TIMEOUT_MS);
 
   // 저장 세션의 그룹 계획(V1 6개 / V2 7개). 넘기지 않으면 현재 계획.
   const planGroups = Array.isArray(options.groups) && options.groups.length ? options.groups : LOVE_SECRET_AI_GROUPS;
@@ -1592,6 +1594,7 @@ async function handleEnsureAccess(request, env, route = "/api/love-secret-ai/pre
 
   const auth = await getOptionalUserFromRequest(request, env, { surfaceDbInfraError: true });
   if (!auth) return loginRequired();
+  if (!nativeTossContext(request)) await registerPreparedGgulDelivery(env, { service: 'love-secret-ai', userId: auth.userId, featureKey: FEATURE_KEY, requestId: idempotencyKey, inputHash: normalized.inputHash, body });
 
   const pricing = getPricing();
   logLoveSecretAi("LLM Access Check Start", safeLogPayload({ route, requestId: idempotencyKey, body, normalized, access: "checking", env }));
@@ -1759,6 +1762,7 @@ async function handleStart(request, env, route = "/api/love-secret-ai/generate",
 
   const auth = recoveryAuth || await getOptionalUserFromRequest(request, env, { surfaceDbInfraError: true });
   if (!auth) return loginRequired();
+  if (!nativeTossContext(request)) await assertPreparedGgulInput(env, { service: 'love-secret-ai', userId: auth.userId, featureKey: FEATURE_KEY, requestId: idempotencyKey, inputHash: normalized.inputHash });
 
   await connectDb(env);
   const pricing = getPricing();
@@ -1797,7 +1801,7 @@ async function handleStart(request, env, route = "/api/love-secret-ai/generate",
   }
   // 생성은 이 요청 안에서 끝난다. 엣지 컷 + 마진보다 오래된 "generating"은 진행 중이 아니라
   // 잘려 죽은 세션이므로 재시도를 막지 않는다(예전 360초 창은 4분간 재시도를 봉쇄했다).
-  if (existing?.status === "generating" && Date.now() - new Date(existing.updatedAt || existing.createdAt).getTime() < LOVE_SECRET_AI_GENERATING_FRESH_MS) {
+  if (existing?.status === "generating" && Date.now() - new Date(existing.updatedAt || existing.createdAt).getTime() < ggulNativeLeaseMs(env, LOVE_SECRET_AI_GENERATING_FRESH_MS)) {
     return json({ ok: true, sessionId: existing.id, status: "generating", message: "연애 비책 상담을 준비하고 있습니다" }, { status: 202 });
   }
   // 결제 증빙 1건 = 상담 1건. 이용권은 정산 때 이번 키로 차감하므로 claim 할 ID 가 없다.
@@ -1896,13 +1900,18 @@ async function handleStart(request, env, route = "/api/love-secret-ai/generate",
     }
   }
 
+  if (await deferStoredGgulDelivery(env, 'love-secret-ai', auth.userId, sessionId, access.accessType)) {
+    await withMongoRetry(env, () => LoveSecretAiConsultation.updateOne({ id: sessionId, userId: clean(auth.userId), 'llmMeta.delivery.lease': seed.llmMeta.delivery.lease }, { $set: { status: 'partial', 'llmMeta.delivery.lease': '' } }), { retries: 0 });
+    return json({ ...publicSession(seed), status: 'partial', retryable: true }, { status: 202 });
+  }
+
   // 결제/이용권 확인·"생성중" 문서 기록이 끝난 이 시점에 즉시 202를 돌려주고, LLM 생성은 백그라운드(waitUntil)에서 완주한다.
   // 클라는 /result 폴링으로 수렴한다(ziwei·찻집과 동일). 실패 시 환불·generation_failed 기록은 아래 catch가 백그라운드에서도 수행한다.
   const runGeneration = async () => {
   try {
     const logContext = safeLogPayload({ route, requestId: idempotencyKey, body, normalized, access: access.accessType, env });
     const generated = await runWithAiLocale(storedAiLocale(seed), () => generateFirstConsultation(env, normalized.input, sajuResult, logContext, {
-      deadlineAt: requestStartedAt + LOVE_SECRET_AI_LLM_DEADLINE_MS,
+      deadlineAt: requestStartedAt + ggulNativeBudgetMs(LOVE_SECRET_AI_LLM_DEADLINE_MS),
       savedGroups: seed.llmMeta.delivery.groups,
       groups: loveSecretGroupsForPlan(seed.llmMeta.delivery.groupPlanVersion),
       attempts: seed.llmMeta.delivery.attempts,
@@ -2430,4 +2439,11 @@ export function serverExpertFollowUpAdapter(env) {
     if (!await bindNativeLoveSecretRecovery(request,env,stored)) throw Object.assign(new Error('TOSS_RECOVERY_INTENT_MISSING'), {code:'TOSS_RECOVERY_INTENT_MISSING'});
   };
   return { featureKey, reportType, produce, render, verifyRecovery };
+}
+
+// Trusted server entry: input and owner come from the immutable preparation, never queue claims.
+export async function startPreparedConsultationOnServer(env, intent) {
+  if (intent?.service !== 'love-secret-ai' || !intent.userId) throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
+  const request = preparedGgulRequest(env, intent, '/api/love-secret-ai/start');
+  return handleStart(request, env, undefined, undefined, { userId: intent.userId });
 }

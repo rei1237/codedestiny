@@ -1,3 +1,5 @@
+import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
+import { deferStoredGgulDelivery, ggulNativeLeaseMs, ggulNativeTimeoutMs } from '../lib/ggul-native-delivery.js';
 import { resolveExpertCalculation } from '../lib/expert-consumer-facts.js';
 import { runWithAiLocale, storedAiLocale } from '../lib/ai-locale-context.js';
 import { normalizeNarrativeBody } from '../lib/paid-narrative-candidate.js';
@@ -1219,7 +1221,7 @@ function buildSectionPrompt(input, chart, section, repairLines = []) {
 async function generateSectionedConsultation(env, input, chart, options = {}) {
   const minLength = Math.max(0, Math.floor(Number(options.minLength || 0)));
   const maxLength = Math.max(0, Math.floor(Number(options.maxLength || 0)));
-  const timeoutMs = Math.min(45000, clampSyncLlmTimeoutMs(Number(env.ASTROLOGY_AI_TIMEOUT_MS)));
+  const timeoutMs = ggulNativeTimeoutMs(env.ASTROLOGY_AI_TIMEOUT_MS, Math.min(45000, clampSyncLlmTimeoutMs(Number(env.ASTROLOGY_AI_TIMEOUT_MS))));
   const sectionMaxOutputTokens = Number(options.sectionMaxOutputTokens || env.ASTROLOGY_AI_SECTION_MAX_OUTPUT_TOKENS || ASTROLOGY_AI_SECTION_MAX_OUTPUT_TOKENS);
   const astrologyLlmCache = {
     store: createLlmCacheStore(env),
@@ -1806,6 +1808,7 @@ async function handleEnsureAccess(request, env) {
     return loginRequired();
   }
   const pricing = getPricing();
+  if (!nativeTossContext(request)) await registerPreparedGgulDelivery(env, { service: 'astrology-ai', userId: auth.userId, featureKey: FEATURE_KEY, requestId: idempotencyKey, inputHash: normalized.inputHash, body });
   const access = nativeTossContext(request) ? await nativeTossContext(request).access(body,normalized,idempotencyKey) : await resolveEnsureAccess(env, auth, pricing, idempotencyKey, normalized.inputHash);
   if (access.ok) {
     console.info("[AstrologyAI] access check success", { route: "/api/astrology-ai/ensure-access", requestId: idempotencyKey, accessType: access.accessType });
@@ -1859,6 +1862,7 @@ async function handleStart(request, env, _routeContext = null, recoveryAuth = nu
   if (!normalized.ok) return invalidInput(normalized.message);
   const idempotencyKey = existing?.idempotencyKey || readIdempotencyKey(request, body);
   if (idempotencyKey.length < 12) return invalidInput(INVALID_INPUT_MESSAGE);
+  if (!nativeTossContext(request)) await assertPreparedGgulInput(env, { service: 'astrology-ai', userId: auth.userId, featureKey: FEATURE_KEY, requestId: idempotencyKey, inputHash: normalized.inputHash });
   existing ||= await AstrologyAiConsultation.findOne({ userId: auth.userId, idempotencyKey }).lean();
   if(existing?.accessSource === 'toss' && !nativeTossContext(request)) return invalidInput(RESULT_NOT_FOUND_MESSAGE, 404);
   if(existing && nativeTossContext(request)) await nativeTossContext(request).assertStored(existing);
@@ -1868,7 +1872,7 @@ async function handleStart(request, env, _routeContext = null, recoveryAuth = nu
     const retry = astrologyRetryPayload(request, existing);
     return json({ ok: false, reason: "GENERATION_FAILED", message: retry.retry ? LLM_RETRY_MESSAGE : LLM_ERROR_MESSAGE, ...retry }, { status: 409 });
   }
-  if (existing?.status === "generating" && !existing.llmMeta?.resumeBody && Date.now() - new Date(existing.updatedAt || existing.createdAt).getTime() < 120000) return json({ ...publicSession(existing), retryable: true }, { status: 202 });
+  if (existing?.status === "generating" && !existing.llmMeta?.resumeBody && Date.now() - new Date(existing.updatedAt || existing.createdAt).getTime() < ggulNativeLeaseMs(env, 120000)) return json({ ...publicSession(existing), retryable: true }, { status: 202 });
   const pricing = getPricing();
   const settlementModels = { User, Payment, PaidExecutionRecord, PointHistory, MonthlyCreditLedger };
   const startAccess = await resolveStartAccess({ request, env, auth, body, normalized, pricing, idempotencyKey });
@@ -1889,7 +1893,7 @@ async function handleStart(request, env, _routeContext = null, recoveryAuth = nu
   let doc;
   try {
     if (existing) {
-      doc = await AstrologyAiConsultation.findOneAndUpdate({ ...owner, status: nativeTossContext(request) ? { $ne: "completed" } : { $nin: ["completed", "generation_failed"] }, $or: [{ generationLease: "" }, { generationLease: { $exists: false } }, { updatedAt: { $lt: new Date(Date.now() - 120000) } }] }, { $set: { generationLease: lease, ...(nativeTossContext(request) && existing.status === "generation_failed" ? {status:"generating",generationError:null} : {}) } }, { new: true }).lean();
+      doc = await AstrologyAiConsultation.findOneAndUpdate({ ...owner, status: nativeTossContext(request) ? { $ne: "completed" } : { $nin: ["completed", "generation_failed"] }, $or: [{ generationLease: "" }, { generationLease: { $exists: false } }, { updatedAt: { $lt: new Date(Date.now() - ggulNativeLeaseMs(env, 120000)) } }] }, { $set: { generationLease: lease, ...(nativeTossContext(request) && existing.status === "generation_failed" ? {status:"generating",generationError:null} : {}) } }, { new: true }).lean();
       if (!doc) return json({ ...publicSession(existing), status: "generating", retryable: true }, { status: 202 });
     } else {
       const resumeBody = { ...body, idempotencyKey };
@@ -1913,6 +1917,7 @@ async function handleStart(request, env, _routeContext = null, recoveryAuth = nu
   // 차트 계산까지 끝난 뒤의 생성 실패만 다시 시도 보류 대상이다. 계산 실패는 기존 즉시 환불을 유지한다.
   let calculated = false;
   try {
+    if (await deferStoredGgulDelivery(env, 'astrology-ai', auth.userId, sessionId, access.accessType)) return json({ ...publicSession(doc), retryable: true }, { status: 202 });
     if(!nativeTossContext(request))await startRefundableExecution(env, auth, access, idempotencyKey, sessionId, pricing);
     if (doc.status !== "delivery_pending") {
       if (!doc.llmMeta?.resumeBody) {
@@ -2298,4 +2303,11 @@ export async function resumeConsultationOnServer(env, doc) {
 export async function recoverUnstartedNativeConsultations(env, options) {
   const { bootstrapNativeAstrologyOrders } = await import("../toss/native-astrology.js");
   return bootstrapNativeAstrologyOrders(env, options);
+}
+
+// Trusted server entry: input and owner come from the immutable preparation, never queue claims.
+export async function startPreparedConsultationOnServer(env, intent) {
+  if (intent?.service !== 'astrology-ai' || !intent.userId) throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
+  const request = preparedGgulRequest(env, intent, '/api/astrology-ai/start');
+  return handleStart(request, env, undefined, { userId: intent.userId });
 }

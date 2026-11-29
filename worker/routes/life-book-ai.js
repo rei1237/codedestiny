@@ -1,3 +1,5 @@
+import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
+import { deferStoredGgulDelivery, ggulNativeLeaseMs, ggulNativeTimeoutMs } from '../lib/ggul-native-delivery.js';
 import { runWithAiLocale, storedAiLocale } from '../lib/ai-locale-context.js';
 import { jsonSchemaFromExample } from "../lib/json-text-repair.js";
 import { salvageTruncatedJsonObject } from "../../lib/llm-text.js";
@@ -1791,7 +1793,7 @@ async function runWithConcurrency(items, limit, worker) {
 function resolveSectionTimeoutMs(env = {}) {
   // 🔴 clampSyncLlmTimeoutMs 는 0/음수/NaN 을 받으면 상한 85s 로 되돌아간다 — 하한 가드가 반드시 앞에 있어야 한다.
   const requested = Number(env.LIFE_BOOK_AI_TIMEOUT_MS) || SECTION_TIMEOUT_MS;
-  return clampSyncLlmTimeoutMs(Math.min(SECTION_TIMEOUT_MS, Math.max(15000, requested)));
+  return ggulNativeTimeoutMs(env.LIFE_BOOK_AI_TIMEOUT_MS, clampSyncLlmTimeoutMs(Math.min(SECTION_TIMEOUT_MS, Math.max(15000, requested))));
 }
 
 // 🔴 절대 throw 하지 않는다. 한 섹션의 실패가 같은 웨이브의 나머지를 죽이면 안 된다.
@@ -2640,6 +2642,7 @@ async function handleEnsureAccess(request, env, route = "/api/life-book-ai/prepa
 
   const auth = await getOptionalUserFromRequest(request, env, { surfaceDbInfraError: true, userProjection: PAID_FEATURE_ACCESS_USER_PROJECTION });
   if (!auth) return loginRequired();
+  if (!nativeTossContext(request)) await registerPreparedGgulDelivery(env, { service: 'life-book-ai', userId: auth.userId, featureKey: getConsultationFeatureKey(normalized.input), requestId: idempotencyKey, inputHash: normalized.inputHash, body });
   logLifeBookAction("entitlement_check", {
     route,
     requestId: idempotencyKey,
@@ -2834,10 +2837,10 @@ async function restoreAccessBeforeGenerationFailure({ request, env, auth, userId
 // 웨이브 단일비행. 인메모리 startLocks 는 아이솔레이트 단위라 다중 아이솔레이트에서 무효 —
 // 진짜 방어선은 이 DB 락이다(계층이 다르므로 중첩이 아니다).
 // 획득 실패는 PROVIDER_DUPLICATE_BLOCKED 로 남긴다(기존 클라 처리·회귀 가드 핀 보존).
-async function reserveProviderCallOnce({ userId, sessionId, idempotencyKey, route, maxWaves = MAX_GENERATION_WAVES }) {
+async function reserveProviderCallOnce({ env = {}, userId, sessionId, idempotencyKey, route, maxWaves = MAX_GENERATION_WAVES }) {
   const now = Date.now();
   const lockToken = randomToken(12);
-  const staleBefore = new Date(now - SECTION_LOCK_TTL_MS).toISOString();
+  const staleBefore = new Date(now - ggulNativeLeaseMs(env, SECTION_LOCK_TTL_MS)).toISOString();
   const updated = await LifeBookAiConsultation.findOneAndUpdate(
     {
       id: sessionId,
@@ -3069,7 +3072,7 @@ async function handleResult(request, env, pathId = "") {
       if (!access.ok) return paymentVerifyFailed();
     }
     const busy = consultation.status === "generating" && consultation.llmMeta?.lockedAt
-      && Date.now() - new Date(consultation.llmMeta.lockedAt).getTime() < SECTION_LOCK_TTL_MS;
+      && Date.now() - new Date(consultation.llmMeta.lockedAt).getTime() < ggulNativeLeaseMs(env, SECTION_LOCK_TTL_MS);
     return json({ ...publicSession(consultation), status: busy ? "generating" : consultation.status === "delivery_pending" ? "delivery_pending" : "partial", retryable: true }, { status: 202 });
   }
   if (consultation.status === "generation_failed") {
@@ -3183,6 +3186,7 @@ async function handleStart(request, env, route = "/api/life-book-ai/generate", r
     if (!access.ok) return paymentVerifyFailed();
   }
   const lockKey = `${clean(auth.userId)}:${idempotencyKey}`;
+  if (!nativeTossContext(request)) await assertPreparedGgulInput(env, { service: 'life-book-ai', userId: auth.userId, featureKey: getConsultationFeatureKey(normalized.input), requestId: idempotencyKey, inputHash: normalized.inputHash });
   if (startLocks.has(lockKey)) {
     logLifeBookAction("generate_reused", {
       route,
@@ -3221,7 +3225,7 @@ async function handleStart(request, env, route = "/api/life-book-ai/generate", r
       return json(publicSession(existing));
     }
     if (existing?.status === "generating" && existing.llmMeta?.lockedAt
-      && Date.now() - new Date(existing.llmMeta.lockedAt).getTime() < SECTION_LOCK_TTL_MS) {
+      && Date.now() - new Date(existing.llmMeta.lockedAt).getTime() < ggulNativeLeaseMs(env, SECTION_LOCK_TTL_MS)) {
       return json({ ...publicSession(existing), status: "generating", retryable: true }, { status: 202 });
     }
     if (existing?.status === "generation_failed") {
@@ -3432,6 +3436,8 @@ async function handleStart(request, env, route = "/api/life-book-ai/generate", r
       }
     }
 
+    if (await deferStoredGgulDelivery(env, 'life-book-ai', auth.userId, sessionId, access.accessType)) return json({ ...publicSession(seed), status: 'generating', retryable: true }, { status: 202 });
+
     // 🔴 waitUntil 백그라운드 금지(요청 간 I/O 격리 + 예외 소실). 대신 한 요청 = 동시성 4 웨이브 하나만
     //    돌려 엣지 100초 안에서 끝내고, 남은 섹션이 있으면 202 + progress 를 돌려준다.
     //    클라(master-love-codex 의 runBatches 패턴)가 /generate 를 반복 호출해 진행을 이어받는다.
@@ -3451,7 +3457,7 @@ async function handleStart(request, env, route = "/api/life-book-ai/generate", r
         throw error;
       }
 
-      const lock = await reserveProviderCallOnce({ userId: auth.userId, sessionId, idempotencyKey, route, maxWaves: waveCap }).catch(error => {
+      const lock = await reserveProviderCallOnce({ env, userId: auth.userId, sessionId, idempotencyKey, route, maxWaves: waveCap }).catch(error => {
         if (error?.code === "PROVIDER_DUPLICATE_BLOCKED") throw error;
         throw resultStorageUnavailable(sessionId);
       });
@@ -4021,4 +4027,11 @@ export async function nativeLifeBookStoredState(env, userId, resultId, lookup = 
 export async function recoverUnstartedNativeConsultations(env, options) {
   const { bootstrapNativeLifeBookOrders } = await import('../toss/native-life-book.js');
   return bootstrapNativeLifeBookOrders(env, options);
+}
+
+// Trusted server entry: input and owner come from the immutable preparation, never queue claims.
+export async function startPreparedConsultationOnServer(env, intent) {
+  if (intent?.service !== 'life-book-ai' || !intent.userId) throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
+  const request = preparedGgulRequest(env, intent, '/api/life-book-ai/start');
+  return handleStart(request, env, undefined, { userId: intent.userId });
 }

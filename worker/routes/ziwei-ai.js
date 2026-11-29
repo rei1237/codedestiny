@@ -1,3 +1,5 @@
+import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
+import { deferStoredGgulDelivery, ggulNativeLeaseMs, ggulNativeTimeoutMs } from '../lib/ggul-native-delivery.js';
 import { pinAnswerVoice, selectAnswerVoice } from "../lib/consultation-answer-contract.js";
 import { runWithAiLocale, storedAiLocale } from '../lib/ai-locale-context.js';
 import { jsonSchemaFromExample } from "../lib/json-text-repair.js";
@@ -1948,7 +1950,7 @@ async function generateCheckpointedZiwei(env, { input, chart, logContext, checkp
       ].join("\n"), remedyFacts), {
         systemPrompt, taskType: "fortune", responseMimeType: "application/json",
         responseSchema: jsonSchemaFromExample({ sections: buildSectionSchemaFor(group.sections) }),
-        temperature: config.temperature ?? 0.72, attempts: 1, timeoutMs: 45000,
+        temperature: config.temperature ?? 0.72, attempts: 1, timeoutMs: ggulNativeTimeoutMs(env?.ZIWEI_AI_TIMEOUT_MS, 45000),
         baseTokens: Math.max(groupTokens, Math.floor(Number(config.maxOutputTokens || INITIAL_CONSULTATION_MAX_OUTPUT_TOKENS) / SECTION_GROUP_SPECS.length)),
         capTokens: groupTokens, fallbackToWorkersAI: false,
         cache: { store: createLlmCacheStore(env), deterministic: true, keyExtra: `ziwei-delivery-v1-${group.id}`, skipRead: attempts[group.id] > 1 },
@@ -1992,7 +1994,7 @@ async function generateCheckpointedZiwei(env, { input, chart, logContext, checkp
     attempts.meta = 1;
     await checkpoint({ groups, attempts, meta, rawResponses });
     const generated = await callGeminiJsonWithRetry(env, buildMetaPrompt(input, chart), {
-      systemPrompt: await resolveSystemPrompt(env, input.locale, answerVoice), attempts: 1, timeoutMs: 45000,
+      systemPrompt: await resolveSystemPrompt(env, input.locale, answerVoice), attempts: 1, timeoutMs: ggulNativeTimeoutMs(env?.ZIWEI_AI_TIMEOUT_MS, 45000),
       baseTokens: 2600, capTokens: 2600, fallbackToWorkersAI: false,
       responseMimeType: "application/json", responseSchema: jsonSchemaFromExample({ meta: buildMetaOutputExample(input).meta }), logContext: { ...logContext, sectionGroup: "meta" },
     }).catch(() => null); // Optional meta failure keeps the saved body deliverable.
@@ -2079,7 +2081,7 @@ async function generateCheckpointedZiweiV2(env, { input, chart, logContext, chec
       ].join("\n"), remedyFacts), {
         systemPrompt, taskType: "fortune", responseMimeType: "application/json",
         responseSchema: jsonSchemaFromExample({ sections: buildSectionSchemaFor(generationGroup.sections) }),
-        temperature: config.temperature ?? 0.72, attempts: 1, timeoutMs: 45000,
+        temperature: config.temperature ?? 0.72, attempts: 1, timeoutMs: ggulNativeTimeoutMs(env?.ZIWEI_AI_TIMEOUT_MS, 45000),
         baseTokens: Math.max(groupTokens, Math.floor(Number(config.maxOutputTokens || INITIAL_CONSULTATION_MAX_OUTPUT_TOKENS) / specs.length)),
         capTokens: groupTokens, fallbackToWorkersAI: false,
         cache: { store: createLlmCacheStore(env), deterministic: true, keyExtra: `ziwei-delivery-v2-${group.id}`, skipRead: attempts[group.id] > 1 },
@@ -2122,7 +2124,7 @@ async function generateCheckpointedZiweiV2(env, { input, chart, logContext, chec
     attempts.meta = Number(attempts.meta || 0) + 1;
     await checkpoint({ groups, attempts, meta, rawResponses });
     const generated = await callGeminiJsonWithRetry(env, buildMetaPrompt(input, chart, { omitQuestion: true }), {
-      systemPrompt: await resolveSystemPrompt(env, input.locale, answerVoice), attempts: 1, timeoutMs: 45000,
+      systemPrompt: await resolveSystemPrompt(env, input.locale, answerVoice), attempts: 1, timeoutMs: ggulNativeTimeoutMs(env?.ZIWEI_AI_TIMEOUT_MS, 45000),
       baseTokens: 2600, capTokens: 2600, fallbackToWorkersAI: false,
       responseMimeType: "application/json", responseSchema: jsonSchemaFromExample({ meta: buildMetaOutputExample(input).meta }), logContext: { ...logContext, sectionGroup: "meta", groupPlanVersion: ZIWEI_AI_GROUP_PLAN_VERSION },
     }).catch(() => null);
@@ -2673,6 +2675,7 @@ async function handleEnsureAccess(request, env, route = "/api/ziwei-ai/prepare")
 
   const auth = await getOptionalUserFromRequest(request, env, { surfaceDbInfraError: true });
   if (!auth) return loginRequired();
+  if (!nativeTossContext(request)) await registerPreparedGgulDelivery(env, { service: 'ziwei-ai', userId: auth.userId, featureKey: FEATURE_KEY, requestId: idempotencyKey, inputHash: normalized.inputHash, body });
 
   try {
     await connectDb(env);
@@ -2819,6 +2822,7 @@ async function handleStart(request, env, route = "/api/ziwei-ai/generate", recov
   if (!normalized.ok) return invalidInput(normalized.message);
   if (idempotencyKey.length < 12) return invalidInput();
   const pricing = getPricing();
+  if (!nativeTossContext(request)) await assertPreparedGgulInput(env, { service: 'ziwei-ai', userId: auth.userId, featureKey: FEATURE_KEY, requestId: idempotencyKey, inputHash: normalized.inputHash });
   const existing = await ZiweiAiConsultation.findOne({ userId: clean(auth.userId), idempotencyKey }).lean();
   if (existing && nativeTossContext(request)) await nativeTossContext(request).assertStored(existing);
   else if (existing?.accessSource === 'toss') return notFound();
@@ -2850,7 +2854,7 @@ async function handleStart(request, env, route = "/api/ziwei-ai/generate", recov
   const lease = randomUUID();
   const now = new Date();
   const pending = doc => json({ ...publicConsultation(doc), status: doc.status, retryable: true }, { status: 202 });
-  if (existing?.status === "generating" && !existing.llmMeta?.resumeBody && Date.now() - new Date(existing.updatedAt || existing.createdAt).getTime() < GENERATING_FRESHNESS_MS) return pending(existing);
+  if (existing?.status === "generating" && !existing.llmMeta?.resumeBody && Date.now() - new Date(existing.updatedAt || existing.createdAt).getTime() < ggulNativeLeaseMs(env, GENERATING_FRESHNESS_MS)) return pending(existing);
   // 결제창 증빙 1건 = 상담 1건. 카드 직접 결제(verifyPaymentForStart)는 이미 이번 키에 묶여 있고, 이용권은 전달 때 이번 키로 차감한다.
   const evidenceIds = access.claimEvidenceIds;
   if (!nativeTossContext(request)) {
@@ -2860,7 +2864,7 @@ async function handleStart(request, env, route = "/api/ziwei-ai/generate", recov
   let doc;
   try {
     if (existing) {
-      doc = await ZiweiAiConsultation.findOneAndUpdate({ ...owner, status: nativeTossContext(request) ? { $ne: "completed" } : { $nin: ["completed", "generation_failed"] }, $or: [{ generationLease: "" }, { generationLease: { $exists: false } }, { updatedAt: { $lt: new Date(Date.now() - 120000) } }] }, { $set: { generationLease: lease, ...(nativeTossContext(request) && existing.status === 'generation_failed' ? { status: 'generating', generationError: null } : {}) } }, { new: true }).lean();
+      doc = await ZiweiAiConsultation.findOneAndUpdate({ ...owner, status: nativeTossContext(request) ? { $ne: "completed" } : { $nin: ["completed", "generation_failed"] }, $or: [{ generationLease: "" }, { generationLease: { $exists: false } }, { updatedAt: { $lt: new Date(Date.now() - ggulNativeLeaseMs(env, 120000)) } }] }, { $set: { generationLease: lease, ...(nativeTossContext(request) && existing.status === 'generation_failed' ? { status: 'generating', generationError: null } : {}) } }, { new: true }).lean();
       if (!doc) return pending(existing);
     } else {
       const resumeBody = { ...body, idempotencyKey, accessType: access.accessType };
@@ -2887,6 +2891,7 @@ async function handleStart(request, env, route = "/api/ziwei-ai/generate", recov
   // 명반(계산)까지 확보한 뒤의 실패만 다시 시도로 보류한다. 계산·준비 실패는 기존 즉시 환불·안내.
   let calculated = doc.status === "delivery_pending";
   try {
+    if (await deferStoredGgulDelivery(env, 'ziwei-ai', auth.userId, sessionId, access.accessType)) return pending(doc);
     if (doc.status !== "delivery_pending") {
       // A concurrent lease holder's persisted snapshot wins over our preflight candidate.
       const chart = doc.llmMeta?.calculationPreparationId
@@ -3402,4 +3407,11 @@ export async function resumeConsultationOnServer(env, doc) {
 export async function recoverUnstartedNativeConsultations(env, options) {
   const { bootstrapNativeZiweiOrders } = await import('../toss/native-ziwei.js');
   return bootstrapNativeZiweiOrders(env, options);
+}
+
+// Trusted server entry: input and owner come from the immutable preparation, never queue claims.
+export async function startPreparedConsultationOnServer(env, intent) {
+  if (intent?.service !== 'ziwei-ai' || !intent.userId) throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
+  const request = preparedGgulRequest(env, intent, '/api/ziwei-ai/start');
+  return handleStart(request, env, undefined, { userId: intent.userId });
 }

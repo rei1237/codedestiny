@@ -1,3 +1,5 @@
+import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
+import { deferStoredGgulDelivery, ggulNativeLeaseMs, ggulNativeBudgetMs } from '../lib/ggul-native-delivery.js';
 import { pinAnswerVoice, selectAnswerVoice } from "../lib/consultation-answer-contract.js";
 import {neoRefinementHistory,neoRefinementAllowance} from '../lib/neo-refinement-contract.js';
 import { jsonSchemaFromExample } from "../lib/json-text-repair.js";
@@ -1098,7 +1100,7 @@ async function generateNeoSectionOnce(env, section, prompt, cacheConfig, deadlin
         maxOutputTokens: attempt === 0 && !retry ? NEO_SECTION_BASE_TOKENS : Math.min(32768, NEO_SECTION_BASE_TOKENS * 2),
         temperature: 0.65,
         thinkingBudget: 0,
-        timeoutMs: Math.min(NEO_SECTION_TIMEOUT_MS, remaining),
+        timeoutMs: Math.min(ggulNativeBudgetMs(NEO_SECTION_TIMEOUT_MS), remaining),
         // 순수 JSON 을 강제해 코드펜스·서론으로 토큰을 낭비하지 않게 한다. 이것만으로 충분하지는
         // 않다 — 긴 한국어 본문에서 문자열 안 raw 개행이 섞여 오므로 파서가 복구까지 한다
         // (neo-operation-room-prompt.js 의 extractJsonObject).
@@ -1697,6 +1699,7 @@ async function handleEnsureAccess(request, env) {
     userProjection: PAID_FEATURE_ACCESS_USER_PROJECTION,
   });
   if (!auth) return loginRequired();
+  if (!nativeTossContext(request)) await registerPreparedGgulDelivery(env, { service: 'neo-operation-room', userId: auth.userId, featureKey: FEATURE_KEY, requestId: idempotencyKey, inputHash: normalized.inputHash, body });
   const pricing = getPricing();
   if(nativeTossContext(request)){
     const access=await nativeTossContext(request).access(body,normalized,idempotencyKey);
@@ -1819,6 +1822,7 @@ async function handleStart(request, env, ctx = null, recoveryAuth = null) {
   if (!normalized.ok) return invalidInput(normalized.message);
   const idempotencyKey = existing?.idempotencyKey || readIdempotencyKey(request, body);
   if (idempotencyKey.length < 12) return invalidInput(INVALID_INPUT_MESSAGE);
+  if (!nativeTossContext(request)) await assertPreparedGgulInput(env, { service: 'neo-operation-room', userId: auth.userId, featureKey: FEATURE_KEY, requestId: idempotencyKey, inputHash: normalized.inputHash });
   existing ||= await NeoOperationRoomConsultation.findOne({ userId: auth.userId, idempotencyKey }).lean();
   if (existing && clean(existing.inputHash) !== normalized.inputHash) return invalidInput(INVALID_INPUT_MESSAGE, 409);
   if(existing&&nativeTossContext(request))await nativeTossContext(request).assertStored(existing);
@@ -1860,11 +1864,12 @@ async function handleStart(request, env, ctx = null, recoveryAuth = null) {
       throw resultStorageUnavailable(sessionId);
     }
   }
+  if (await deferStoredGgulDelivery(env, 'neo-operation-room', auth.userId, sessionId, access.accessType)) return pendingNeo(existing);
   const lockToken = crypto.randomUUID();
   let doc;
   try {
     doc = await NeoOperationRoomConsultation.findOneAndUpdate({ id: sessionId, userId: auth.userId, status: { $nin: ["completed", "generation_failed"] },
-      $or: [{ "llmMeta.lockedAt": { $exists: false } }, { "llmMeta.lockedAt": null }, { "llmMeta.lockedAt": { $lt: new Date(Date.now() - GENERATION_FRESHNESS_MS) } }] },
+      $or: [{ "llmMeta.lockedAt": { $exists: false } }, { "llmMeta.lockedAt": null }, { "llmMeta.lockedAt": { $lt: new Date(Date.now() - ggulNativeLeaseMs(env, GENERATION_FRESHNESS_MS)) } }] },
       { $set: { "llmMeta.lockToken": lockToken, "llmMeta.lockedAt": new Date() } }, { new: true }).lean();
   } catch { throw resultStorageUnavailable(sessionId); }
   if (!doc) return pendingNeo(existing);
@@ -1914,7 +1919,7 @@ async function handleStart(request, env, ctx = null, recoveryAuth = null) {
           drifted(previousDraft) ? "\n[어조 보강] 이전 초안이 존댓말(습니다·세요·당신)로 쓰였다. 처음부터 끝까지 해라체 반말로 쓰고, 사용자는 너로 부른다." : "",
         ].join("") : "";
         const prompt = buildNeoInitialSectionPrompt(section, context) + repairNotes + `\n[완료 기준] 제목·목차·공백을 제외한 본문 최소 ${section.minChars}자, 목표 ${Math.ceil(section.minChars / 0.8)}자. 계산값 → 생활 패턴 → 반대 조건 → 행동 조언으로 전개한다. 반복으로 채우지 않는다.`;
-        let row = await runWithAiLocale(locale, () => generateNeoSectionOnce(env, section, prompt, null, Date.now() + 45000, true, attempts[section.id] > 1, neoFinalRoundAttempt(attempts[section.id])));
+        let row = await runWithAiLocale(locale, () => generateNeoSectionOnce(env, section, prompt, null, Date.now() + ggulNativeBudgetMs(45000), true, attempts[section.id] > 1, neoFinalRoundAttempt(attempts[section.id])));
         // 2회째 시도부터 초안은 되풀이 문장만 걸러 살린다(S16 scrub) — 반려·재생성보다 걸러 받는 쪽이 전달에 낫다.
         const finalAttempt = Number(attempts[section.id]) >= 2;
         if (row.unbilled) {
@@ -2101,7 +2106,7 @@ async function handleRefine(request, env) {
   let doc;
   try {
     doc = await NeoOperationRoomConsultation.findOneAndUpdate({ id: sessionId, userId: auth.userId, status: "completed", $or: [
-      { "llmMeta.refineLockedAt": { $exists: false } }, { "llmMeta.refineLockedAt": null }, { "llmMeta.refineLockedAt": { $lt: new Date(Date.now() - GENERATION_FRESHNESS_MS) } },
+      { "llmMeta.refineLockedAt": { $exists: false } }, { "llmMeta.refineLockedAt": null }, { "llmMeta.refineLockedAt": { $lt: new Date(Date.now() - ggulNativeLeaseMs(env, GENERATION_FRESHNESS_MS)) } },
     ] }, { $set: { "llmMeta.refineLockToken": lockToken, "llmMeta.refineLockedAt": new Date() } }, { new: true }).lean();
   } catch { throw resultStorageUnavailable(sessionId); }
   if (!doc) return pendingNeoRefinement(existing);
@@ -2138,7 +2143,7 @@ async function handleRefine(request, env) {
       const outcomes = await Promise.allSettled(selected.map(async section => {
         const prompt = buildNeoRefinedSectionPrompt(section, context) + (attempts[`${section.id}:lengthRepair`] ? "\n[분량 보강] 기존 계산 근거를 유지하고 새로운 장면과 행동 조언을 더해 완결된 JSON으로 다시 작성한다. 반복으로 채우지 않는다." : "") + `\n[완료 기준] 제목·공백을 제외한 본문 최소 ${section.minChars}자, 목표 ${Math.ceil(section.minChars / 0.8)}자. 현실 점검 답변과 계산값에 근거하고 앞 영역을 반복하지 않는다.`;
         const locale = toAiLocale(doc.llmMeta?.locale || doc.llmMeta?.resumeBody?.locale || "ko");
-        let row = await runWithAiLocale(locale, () => generateNeoSectionOnce(env, section, prompt, null, Date.now() + 45000, true, attempts[section.id] > 1, neoFinalRoundAttempt(attempts[section.id])));
+        let row = await runWithAiLocale(locale, () => generateNeoSectionOnce(env, section, prompt, null, Date.now() + ggulNativeBudgetMs(45000), true, attempts[section.id] > 1, neoFinalRoundAttempt(attempts[section.id])));
         // 2회째 시도부터 되풀이 문장은 걸러 받는다(S16 scrub). 금칙어·빈 필드·형식은 그대로 반려한다.
         const scrubAttempt = Number(attempts[section.id]) >= 2;
         if (scrubAttempt && row.ok && !neoRefinedSectionReady(section, row, doc, true)) row = dedupeNeoSectionRow(row);
@@ -2443,4 +2448,11 @@ export async function nativeNeoStoredState(env, userId, resultId, lookup = 'eith
   const filter = lookup === 'request' ? {...owner,idempotencyKey:resultId} : lookup === 'id' ? {...owner,id:resultId} : {...owner,$or:[{id:resultId},{idempotencyKey:resultId}]};
   await connectDb(env);
   return NeoOperationRoomConsultation.findOne(filter).lean();
+}
+
+// Trusted server entry: input and owner come from the immutable preparation, never queue claims.
+export async function startPreparedConsultationOnServer(env, intent) {
+  if (intent?.service !== 'neo-operation-room' || !intent.userId) throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
+  const request = preparedGgulRequest(env, intent, '/api/neo-operation-room/start');
+  return handleStart(request, env, undefined, { userId: intent.userId });
 }

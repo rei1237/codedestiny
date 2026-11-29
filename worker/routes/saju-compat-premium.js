@@ -1,3 +1,5 @@
+import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
+import { deferStoredGgulDelivery, ggulNativeLeaseMs, ggulNativeBudgetMs, ggulNativeTimeoutMs } from '../lib/ggul-native-delivery.js';
 // 사주 고급 궁합(10,000원, featureKey saju-compat-premium) 유료 전달 라우트.
 //
 // 수명 주기는 신년운세(new-year-ai.js)의 공용 다시 시도 우선 경로를 따른다:
@@ -500,7 +502,7 @@ function repairLinesFor(row) {
 export async function generateSajuCompatPremiumGroup(env, facts, group, { deadlineAt, finalAttempt, previous }) {
   const remaining = deadlineAt - deps.now();
   if (!(remaining > 5000)) return { key: group.key, ok: false, reason: "BUDGET_EXHAUSTED", issues: ["BUDGET_EXHAUSTED"] };
-  const timeoutMs = clampSyncLlmTimeoutMs(remaining - 4000);
+  const timeoutMs = ggulNativeTimeoutMs(remaining - 4000, clampSyncLlmTimeoutMs(remaining - 4000));
   const call = deps.callLlm(env, buildSajuCompatPremiumGroupPrompt(facts, group, { repairLines: repairLinesFor(previous) }), {
     systemPrompt: SAJU_COMPAT_PREMIUM_SYSTEM_PROMPT,
     responseSchema: buildSajuCompatPremiumResponseSchema(group),
@@ -589,6 +591,7 @@ async function handlePrepare(request, env) {
   if (idempotencyKey.length < 12) return invalidInput("요청 키가 누락되었습니다. 화면을 새로고침한 뒤 다시 시도해 주세요.", 400, { validation });
   const auth = await deps.getUser(request, env, { surfaceDbInfraError: true });
   if (!auth) return loginRequired();
+  await registerPreparedGgulDelivery(env, { service: 'saju-compat-premium', userId: auth.userId, featureKey: FEATURE_KEY, requestId: idempotencyKey, inputHash: inputHashOf(normalized.input), body });
   const pricing = getPricing();
   await deps.connectDb(env);
   const user = await deps.withMongoRetry(env, () => loadBillingUser(auth.userId));
@@ -617,6 +620,7 @@ async function handleStart(request, env, recoveryAuth = null) {
   const normalizedInput = normalizeSajuCompatPremiumInput(body);
   if (!normalizedInput.ok || idempotencyKey.length < 12) return invalidInput(normalizedInput.message || "요청 키를 확인하지 못했습니다.");
   const normalized = { ...normalizedInput, inputHash: inputHashOf(normalizedInput.input) };
+  await assertPreparedGgulInput(env, { service: 'saju-compat-premium', userId: auth.userId, featureKey: FEATURE_KEY, requestId: idempotencyKey, inputHash: normalized.inputHash });
   const existing = await deps.Model.findOne({ userId: clean(auth.userId), idempotencyKey }).lean();
   const refund = consultationRefundResponse(existing);
   if (refund) return json(refund.body, { status: refund.status });
@@ -642,7 +646,7 @@ async function handleStart(request, env, recoveryAuth = null) {
 
   const sessionId = existing?.id || `scp_${clean(auth.userId).slice(-8)}_${startedAt.toString(36)}_${randomToken(8)}`;
   if (existing?.status === "delivery_pending") return json(publicSession(await finishDelivery({ request, env, auth, access, pending: existing })));
-  if (existing?.status === "generating" && existing.llmMeta?.lockedAt && startedAt - new Date(existing.llmMeta.lockedAt).getTime() < GENERATING_FRESH_MS) {
+  if (existing?.status === "generating" && existing.llmMeta?.lockedAt && startedAt - new Date(existing.llmMeta.lockedAt).getTime() < ggulNativeLeaseMs(env, GENERATING_FRESH_MS)) {
     return json({ ...publicSession(existing), status: "generating" }, { status: 202 });
   }
   let facts = existing?.llmMeta?.facts;
@@ -674,8 +678,9 @@ async function handleStart(request, env, recoveryAuth = null) {
     }
   }
 
+  if (await deferStoredGgulDelivery(env, 'saju-compat-premium', auth.userId, sessionId, access.accessType)) return json({ ok: true, sessionId, status: 'generating', retryable: true }, { status: 202 });
   const lockToken = randomToken(16);
-  const staleBefore = new Date(startedAt - GENERATING_FRESH_MS).toISOString();
+  const staleBefore = new Date(startedAt - ggulNativeLeaseMs(env, GENERATING_FRESH_MS)).toISOString();
   const claimed = await deps.Model.findOneAndUpdate({ id: sessionId, userId: clean(auth.userId), status: { $in: ["generating", "partial"] },
     $or: [{ "llmMeta.lockedAt": null }, { "llmMeta.lockedAt": { $exists: false } }, { "llmMeta.lockedAt": { $lt: staleBefore } }] },
   { $set: { status: "generating", "llmMeta.lockedAt": new Date(startedAt).toISOString(), "llmMeta.lockToken": lockToken,
@@ -701,7 +706,7 @@ async function handleStart(request, env, recoveryAuth = null) {
     if (next) {
       attempts[next.key] = Number(attempts[next.key] || 0) + 1;
       await saveState({ id: sessionId, userId: auth.userId, lockToken, values: { "llmMeta.attempts": attempts } });
-      const row = await generateSajuCompatPremiumGroup(env, facts, next, { deadlineAt: startedAt + LLM_BUDGET_MS,
+      const row = await generateSajuCompatPremiumGroup(env, facts, next, { deadlineAt: startedAt + ggulNativeBudgetMs(LLM_BUDGET_MS),
         finalAttempt: attempts[next.key] >= GROUP_MAX_ATTEMPTS, previous: groups[next.key] });
       groups[next.key] = row;
       await saveState({ id: sessionId, userId: auth.userId, lockToken, values: { [`llmMeta.groups.${next.key}`]: row } });
@@ -773,7 +778,7 @@ async function handleResult(request, env) {
   const refund = consultationRefundResponse(doc);
   if (refund) return json(refund.body, { status: refund.status });
   if (["generating", "partial", "delivery_pending"].includes(doc.status)) {
-    const busy = doc.status === "generating" && doc.llmMeta?.lockedAt && deps.now() - new Date(doc.llmMeta.lockedAt).getTime() < GENERATING_FRESH_MS;
+    const busy = doc.status === "generating" && doc.llmMeta?.lockedAt && deps.now() - new Date(doc.llmMeta.lockedAt).getTime() < ggulNativeLeaseMs(env, GENERATING_FRESH_MS);
     return json({ ...publicSession(doc), status: busy ? "generating" : doc.status, continue: !busy }, { status: 202 });
   }
   if (doc.status !== "completed") {
@@ -869,3 +874,10 @@ export const __sajuCompatPremiumTestUtils = {
   setDeps(overrides = {}) { deps = { ...DEFAULT_DEPS, ...overrides }; },
   resetDeps() { deps = { ...DEFAULT_DEPS }; },
 };
+
+// Trusted server entry: input and owner come from the immutable preparation, never queue claims.
+export async function startPreparedConsultationOnServer(env, intent) {
+  if (intent?.service !== 'saju-compat-premium' || !intent.userId) throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
+  const request = preparedGgulRequest(env, intent, '/api/saju-compat-premium/start');
+  return handleStart(request, env, { userId: intent.userId });
+}

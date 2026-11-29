@@ -1,3 +1,5 @@
+import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
+import { deferStoredGgulDelivery, ggulNativeLeaseMs, ggulNativeBudgetMs } from '../lib/ggul-native-delivery.js';
 import { connectNewYearTiming, readRepresentativeFacts } from '../lib/representative-consumer-facts.js';
 import { runWithAiLocale, storedAiLocale } from '../lib/ai-locale-context.js';
 import {calculateNatalSaju} from "../../lib/korean-calendar/index.js";
@@ -2657,6 +2659,7 @@ async function handleEnsureAccess(request, env) {
 
   const auth = await getOptionalUserFromRequest(request, env, { surfaceDbInfraError: true });
   if (!auth) return loginRequired();
+  if (!nativeTossContext(request)) await registerPreparedGgulDelivery(env, { service: 'new-year-ai', userId: auth.userId, featureKey: FEATURE_KEY, requestId: idempotencyKey, inputHash: normalized.inputHash, body });
 
   const pricing = getPricing();
   logNewYearAi("Access Check Start", safeLogPayload({ route, requestId: idempotencyKey, body, normalized, access: "checking", env }));
@@ -2837,7 +2840,7 @@ async function generateNewYearWave(env, input, fortuneData, options) {
         traitFirst: options.traitFirst ?? null, traitSeed: options.traitSeed || "", shinsalFacts: options.shinsalFacts || "", remedyFacts: options.remedyFacts || "",
         supportRecovery: recovery,
         priorSections: results.filter(row => row.key !== candidate.key && row.ok && !row.truncated && !row.isMock),
-        timeoutMs: Math.min(NEW_YEAR_AI_SECTION_TIMEOUT_MS, remaining),
+        timeoutMs: Math.min(ggulNativeBudgetMs(NEW_YEAR_AI_SECTION_TIMEOUT_MS), remaining),
         cache: null, logContext: options.logContext,
         repairLines: lengthBoost ? [
           `앞 초안은 본문이 ${boostChars.toLocaleString("ko-KR")}자로 이 장의 목표보다 짧았습니다. 앞 초안의 결론·근거·달 지목은 모두 살리고, 항목마다 계산 근거의 쉬운 뜻과 생활 장면, 실천 조언을 새 문단으로 더해 다시 씁니다.`,
@@ -3024,6 +3027,7 @@ async function handleStart(request, env, _routeContext = null, recoveryAuth = nu
   const idempotencyKey = readIdempotencyKey(request, body);
   const normalized = normalizeConsultationInput(body);
   if (!normalized.ok || idempotencyKey.length < 12) return invalidInput(normalized.message || '요청 키를 확인하지 못했습니다.');
+  if (!nativeTossContext(request)) await assertPreparedGgulInput(env, { service: 'new-year-ai', userId: auth.userId, featureKey: FEATURE_KEY, requestId: idempotencyKey, inputHash: normalized.inputHash });
   const existing = await NewYearAiConsultation.findOne({ userId: clean(auth.userId), idempotencyKey }).lean();
   if (existing && nativeTossContext(request)) await nativeTossContext(request).assertStored(existing);
   else if (existing?.accessSource === 'toss') return notFound();
@@ -3048,7 +3052,7 @@ async function handleStart(request, env, _routeContext = null, recoveryAuth = nu
   }
   const sessionId = existing?.id || `nyai_${clean(auth.userId).slice(-8)}_${Date.now().toString(36)}_${randomToken(8)}`;
   if (existing?.status === 'delivery_pending') return json(publicSession(await finishNewYearDelivery({ request, env, auth, access, pending: existing })));
-  if (existing?.status === 'generating' && existing.llmMeta?.lockedAt && Date.now() - new Date(existing.llmMeta.lockedAt).getTime() < NEW_YEAR_AI_GENERATING_FRESH_MS) {
+  if (existing?.status === 'generating' && existing.llmMeta?.lockedAt && Date.now() - new Date(existing.llmMeta.lockedAt).getTime() < ggulNativeLeaseMs(env, NEW_YEAR_AI_GENERATING_FRESH_MS)) {
     return json({ ...publicSession(existing), status: 'generating' }, { status: 202 });
   }
   let fortuneData;
@@ -3093,8 +3097,9 @@ async function handleStart(request, env, _routeContext = null, recoveryAuth = nu
       return json({ ok: true, sessionId: duplicate?.id, status: 'generating' }, { status: 202 });
     }
   }
+  if (await deferStoredGgulDelivery(env, 'new-year-ai', auth.userId, sessionId, access.accessType)) return json({ ok: true, sessionId, status: 'generating', retryable: true }, { status: 202 });
   const lockToken = randomToken(16);
-  const staleBefore = new Date(Date.now() - NEW_YEAR_AI_GENERATING_FRESH_MS).toISOString();
+  const staleBefore = new Date(Date.now() - ggulNativeLeaseMs(env, NEW_YEAR_AI_GENERATING_FRESH_MS)).toISOString();
   const claimed = await NewYearAiConsultation.findOneAndUpdate({ id: sessionId, userId: clean(auth.userId), status: { $in: ['generating', 'partial'] },
     $or: [{ 'llmMeta.lockedAt': null }, { 'llmMeta.lockedAt': { $exists: false } }, { 'llmMeta.lockedAt': { $lt: staleBefore } }] },
     { $set: { status: 'generating', 'llmMeta.lockedAt': new Date().toISOString(), 'llmMeta.lockToken': lockToken,
@@ -3113,7 +3118,7 @@ async function handleStart(request, env, _routeContext = null, recoveryAuth = nu
   try {
     const attempts = { ...(claimed.llmMeta?.attempts || {}) };
     const generated = await runWithAiLocale(storedAiLocale(claimed), async () => generateConsultationText(env, normalized.input, fortuneData, {
-      hasCustomQuestion: clean(normalized.input.question).length >= 2, deadlineAt: startedAt + NEW_YEAR_AI_LLM_BUDGET_MS,
+      hasCustomQuestion: clean(normalized.input.question).length >= 2, deadlineAt: startedAt + ggulNativeBudgetMs(NEW_YEAR_AI_LLM_BUDGET_MS),
       savedSections: claimed.llmMeta?.savedSections || [], attempts,
       // 생성을 시작한 구성 그대로 이어 간다. 버전 없는 예전 세션은 V1.
       sections: newYearSectionsForPlan(claimed.llmMeta?.sectionPlanVersion),
@@ -3258,7 +3263,7 @@ async function handleResult(request, env) {
       const access = normalized.ok && await resolveStartAccess({ request, env, auth, body, normalized, pricing: getPricing(), idempotencyKey: doc.idempotencyKey });
       if (!access?.ok) return paymentVerifyFailed();
     }
-    const busy = doc.status === "generating" && doc.llmMeta?.lockedAt && Date.now() - new Date(doc.llmMeta.lockedAt).getTime() < NEW_YEAR_AI_GENERATING_FRESH_MS;
+    const busy = doc.status === "generating" && doc.llmMeta?.lockedAt && Date.now() - new Date(doc.llmMeta.lockedAt).getTime() < ggulNativeLeaseMs(env, NEW_YEAR_AI_GENERATING_FRESH_MS);
     return json({ ...publicSession(doc), status: busy ? "generating" : doc.status === "delivery_pending" ? "delivery_pending" : "partial", retryable: true }, { status: 202 });
   }
   if (doc.status !== "completed") {
@@ -3331,7 +3336,7 @@ async function handleTossNewYearResult(request, env) {
   const refund = consultationRefundResponse(doc);
   if (refund) return json(refund.body,{status:refund.status});
   if (['generating','partial','delivery_pending'].includes(doc.status)) {
-    const busy = doc.status === 'generating' && doc.llmMeta?.lockedAt && Date.now() - new Date(doc.llmMeta.lockedAt).getTime() < NEW_YEAR_AI_GENERATING_FRESH_MS;
+    const busy = doc.status === 'generating' && doc.llmMeta?.lockedAt && Date.now() - new Date(doc.llmMeta.lockedAt).getTime() < ggulNativeLeaseMs(env, NEW_YEAR_AI_GENERATING_FRESH_MS);
     return json({...publicSession(doc),status:busy?'generating':doc.status==='delivery_pending'?'delivery_pending':'partial',retryable:true},{status:202});
   }
   if (doc.status !== 'completed') return json({ok:false,reason:'GENERATION_FAILED',message:LLM_ERROR_MESSAGE},{status:409});
@@ -3449,4 +3454,11 @@ export async function resumeConsultationOnServer(env, doc) {
 export async function recoverUnstartedNativeConsultations(env,options) {
   const {bootstrapNativeNewYearOrders} = await import('../toss/native-new-year.js');
   return bootstrapNativeNewYearOrders(env,options);
+}
+
+// Trusted server entry: input and owner come from the immutable preparation, never queue claims.
+export async function startPreparedConsultationOnServer(env, intent) {
+  if (intent?.service !== 'new-year-ai' || !intent.userId) throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
+  const request = preparedGgulRequest(env, intent, '/api/new-year-ai/start');
+  return handleStart(request, env, undefined, { userId: intent.userId });
 }

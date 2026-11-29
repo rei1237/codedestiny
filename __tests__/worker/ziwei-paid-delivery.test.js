@@ -270,7 +270,7 @@ it("keeps the claim and the marker unsettled when the card refund fails, so the 
 it("settles an expired retry window through the refund cron and restores a checkout pass", async () => {
   await exhaust();
   expect(passRefund).not.toHaveBeenCalled();
-  docs[0].updatedAt = new Date(Date.now() - 300000);
+  docs[0].updatedAt = new Date(Date.now() - 360000);
   expect(await settleDue({}, { model, now: Date.now() + 8 * 86400000 })).toEqual([{ service: "ziwei-ai", refundStatus: "refunded" }]);
   expect(passRefund).toHaveBeenCalledTimes(1);
   expect(passRefund.mock.calls[0][0]).toMatchObject({ userId: uid, featureKey: "ziwei-ai-consultation", requestId: "original-paid-request" });
@@ -280,7 +280,7 @@ it("settles an expired retry window through the refund cron and restores a check
 // 2026-11-24 승인 수선: 이용권·월정석·코인 복원이 예외로 끝나면 삼키지 않고 경보를 남기며, 보류 환불을 not_required 로 닫지 않는다.
 it("alerts and keeps the retry refund open when restoring the checkout pass throws", async () => {
   await exhaust();
-  docs[0].updatedAt = new Date(Date.now() - 300000);
+  docs[0].updatedAt = new Date(Date.now() - 360000);
   const later = Date.now() + 8 * 86400000;
   passRefund.mockRejectedValueOnce(new Error("pass store down"));
   const alert = jest.spyOn(console, "error").mockImplementation(() => {});
@@ -518,7 +518,7 @@ it("V2: register drift gets one hinted repair and never reaches the delivered te
 describe("settleStuckDelivery", () => {
   const stuckDoc = () => ({ id: docs[0].id, userId: docs[0].userId });
   const quiet = async work => { const warn = jest.spyOn(console, "warn").mockImplementation(() => {}); try { return await work(); } finally { warn.mockRestore(); } };
-  async function stalled() { mode = "paid"; expect((await start()).status).toBe(202); docs[0].updatedAt = new Date(Date.now() - 300000); return clone(docs[0].llmMeta.rawResponses); }
+  async function stalled() { mode = "paid"; expect((await start()).status).toBe(202); docs[0].updatedAt = new Date(Date.now() - 360000); return clone(docs[0].llmMeta.rawResponses); }
   it("holds a stalled card payment for a free retry and keeps the saved groups", async () => {
     const groups = await stalled();
     expect((await quiet(() => settleStuck({}, { doc: stuckDoc(), now: Date.now() }))).outcome).toBe("retryable");
@@ -534,18 +534,18 @@ describe("settleStuckDelivery", () => {
   });
   // 2026-11-22 감사 B1: 재판정이 거절된 이용권 건(결제창이 이미 차감)도 창이 지나면 요청 키로 이용권을 되돌린다.
   it("keeps a pass refund possible when the pass recheck is denied for a stalled report", async () => {
-    expect((await start()).status).toBe(202); docs[0].updatedAt = new Date(Date.now() - 300000); mode = "none";
+    expect((await start()).status).toBe(202); docs[0].updatedAt = new Date(Date.now() - 360000); mode = "none";
     expect((await quiet(() => settleStuck({}, { doc: stuckDoc(), now: Date.now() }))).outcome).toBe("retryable");
     expect(docs[0].llmMeta.retryable.access).toMatchObject({ accessType: "pass", prepaid: true, evidenceType: "pass" });
     expect(passRefund).not.toHaveBeenCalled();
-    docs[0].updatedAt = new Date(Date.now() - 300000);
+    docs[0].updatedAt = new Date(Date.now() - 360000);
     expect(await settleDue({}, { model, now: Date.now() + 8 * 86400000 })).toEqual([{ service: "ziwei-ai", refundStatus: "refunded" }]);
     expect(passRefund).toHaveBeenCalledTimes(1); expect(passRefund.mock.calls[0][0]).toMatchObject({ requestId: "original-paid-request" });
   });
   it("leaves a live generation, a Toss native session, missing paid evidence and a finished result alone", async () => {
     mode = "paid"; expect((await start()).status).toBe(202);
     expect((await settleStuck({}, { doc: stuckDoc(), now: Date.now() })).outcome).toBe("leased");
-    docs[0].updatedAt = new Date(Date.now() - 300000); docs[0].accessSource = "toss";
+    docs[0].updatedAt = new Date(Date.now() - 360000); docs[0].accessSource = "toss";
     expect((await quiet(() => settleStuck({}, { doc: stuckDoc(), now: Date.now() }))).outcome).toBe("unsettled");
     docs[0].accessSource = ""; mode = "none";
     expect((await settleStuck({}, { doc: stuckDoc(), now: Date.now() })).outcome).toBe("pending");

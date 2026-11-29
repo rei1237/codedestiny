@@ -31,6 +31,7 @@ function matches(doc, filter) {
   });
 }
 function load(ctx, file, names) {
+  Object.assign(ctx, require('../../worker/lib/ggul-native-delivery.js'), require('../../worker/lib/ggul-prepared-delivery.js'));
   const ast = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
   for (const name of names) {
     const fn = ast.statements.find(row => ts.isFunctionDeclaration(row) && row.name?.text === name);
