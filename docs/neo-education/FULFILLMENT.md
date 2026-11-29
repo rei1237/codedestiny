@@ -105,3 +105,11 @@
 
 - `npm run test:jest -- --runInBand --silent __tests__/worker/payments-v2.prepare-compat.test.js` → **20/20 통과**, 2.253초.
 - `npm run test:jest -- --runInBand --silent __tests__/worker/payments-v2.staging-test-amount.test.js __tests__/worker/payments-v2.error-exposure.test.js __tests__/worker/payments-v2.prepare-conflict.test.js __tests__/worker/payments-v2.legacy-pricing.test.js __tests__/worker/payments-v2.paypal.test.js` → **5 suites, 44 tests 통과**, 7.703초.
+
+## 2026-11-30 공통 전달 계약 등록
+
+최신 main 통합 후 `verify:paid-llm-delivery`가 네오의 공통 전달 계약 누락을 잡았다. 기존 delivery inventory만 등록돼 있던 상태를 보완했다. `worker/lib/consultation-recovery-registry.js`에 실제 생성·주문·환급 파일과 전달 테스트를 등록했다. 공통 환급 근거는 기존 `cancelPortOnePayment`, `restoreMonthly`, `restorePass`이며 실행 로직·가격·환급 정책은 바꾸지 않았다.
+
+네오의 실제 정책은 제한된 무차감 재시도와 제공 전 취소, 원 증빙 기반 환급 크론이다. 기존 상담의 생성+7일 정책을 구현한 것처럼 분류하지 않는다. 검증기에 `BOUNDED_ORDER_RECOVERY`를 추가하여 라우트·시도 한도·원 결제 확인·취소 예약·환급 크론 배선10개 근거를 검사하고 하나씩 지우는 변이를 모두 거부한다. 미등록/중복 정책 분류도 실패한다. 알려진 환급 구멍이나 재시도 대기 목록은 늘리지 않았다.
+
+`npm run verify:paid-llm-delivery` 통과: 계약38/LLM판매키83/기존계약변이38·기존재시도변이100·주문복구변이10 확인. `npm run test:jest -- --runInBand __tests__/worker/paid-llm-delivery-contract.test.js __tests__/worker/neo-education-fulfillment.test.js` → **2 suites76/76 통과**. 실 과금·운영 환급 아님.

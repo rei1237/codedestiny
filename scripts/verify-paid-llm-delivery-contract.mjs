@@ -182,7 +182,7 @@ export function checkRetryFirst({ contract, src, genericStuckSettlers, signature
   const errors = checkBoundedOrderRecovery({ contract, src }, bounded);
   if (!Array.isArray(signatureFeatureKeys) || !signatureFeatureKeys.length) errors.push("대표 상담(saju-signature) 판매 키를 읽지 못했다 — lib/saju/saju-service-catalog.mjs");
   const byId = new Map((contract || []).map(e => [e?.service, e]));
-  // 분류: 계약 서비스는 다시 시도 우선 또는 알려진 대기 목록 중 하나에 정확히 있어야 한다(미분류·이중 분류는 실패).
+  // 분류: 7일 재시도·주문 기반 복구·기존 대기 중 정확히 하나여야 한다(미분류·중복은 실패).
   for (const id of byId.keys()) {
     const first = Object.hasOwn(policy, id), wait = pending.includes(id), order = Object.hasOwn(bounded, id);
     if (!first && !wait && !order) errors.push(`${id}: 다시 시도 정책 미분류 — 실제 복구 정책 근거를 등록한다`);
