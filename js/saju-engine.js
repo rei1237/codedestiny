@@ -12582,7 +12582,7 @@ function renderAstroInsightLegacyNeon() {
       return headers;
     }
 
-    function _astroRequestAIPrompt(body, requestId, savedEvidence) {
+    async function _astroRequestAIPrompt(body, requestId, savedEvidence) {
       var path = '/api/fortune/astrology/ai-prompt';
       var urls = [path];
       try {
@@ -12629,6 +12629,9 @@ function renderAstroInsightLegacyNeon() {
       // 이미 결제가 확인된 재시도면 게이트를 다시 열지 않는다(재결제 차단).
       if (savedEvidence) return postWithEvidence(savedEvidence);
 
+      var prepare = await import('/js/core/paid-narrative-intent.mjs');
+      var stored = await prepare.preparePaidNarrativeIntent('astrology_ai_prompt_generator', Object.assign({}, body, { requestId: requestId }), { headers: _astroBuildPromptHeaders() });
+      if (stored.alreadyPaid) return postWithEvidence({ requestId: requestId });
       return _cdAIPromptGate({
         featureKey: 'astrology_ai_prompt_generator',
         reason: '점성술 AI 질문 프롬프트 생성',
@@ -19312,7 +19315,9 @@ function renderZiwei(p, natal, targetId) {
             data: _cdAIPromptPayloadData(paidPayload),
             requestId: zwRequestId
           }))
-          : _cdAIPromptGate({
+          : import('/js/core/paid-narrative-intent.mjs').then(function(prepare) {
+            return prepare.preparePaidNarrativeIntent(_ZW_AI_PROMPT_FEATURE_KEY, { question: question, domain: domain, chartResult: chartResult, requestId: zwRequestId }, { headers: buildHeaders() });
+          }).then(function(stored) { return stored.alreadyPaid ? { ok: true, requestId: zwRequestId } : _cdAIPromptGate({
             featureKey: _ZW_AI_PROMPT_FEATURE_KEY,
             reason: _ZW_AI_PROMPT_REASON,
             cost: _ZW_AI_PROMPT_COST,
@@ -19320,7 +19325,7 @@ function renderZiwei(p, natal, targetId) {
             categoryKey: 'ziwei',
             action: 'openZiweiModal',
             resume: { kind: _SE_ZIWEI_AI_RESUME_KIND, action: 'openZiweiModal', args: { question: question, domain: domain } }
-          }).then(function(gateResult) {
+          }); }).then(function(gateResult) {
             if (!gateResult.ok) return _cdAIPromptFailureResult(gateResult);
             return postWithEvidence(_cdAIPromptGateEvidence(gateResult));
           }));

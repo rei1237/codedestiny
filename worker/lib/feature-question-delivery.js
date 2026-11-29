@@ -34,6 +34,50 @@ const HEADINGS = [
 // Today in Korea, so "내년" is computed instead of guessed from a chart year.
 const referenceDate = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
 
+export function seedFeatureQuestionNarrative(env, prepared, proof) {
+  const { built, factsInput } = prepared;
+  const facts = questionFacts(factsInput);
+  if (!facts.length) throw Object.assign(Error('상담의 계산 근거가 필요합니다.'), { status: 422, code: 'MISSING_CALCULATED_FACTS' });
+  return { built: JSON.parse(JSON.stringify(built)), facts, ...(proof === undefined ? {} : { paymentProof: proof }),
+    prompt: String(built.generatedPrompt || built.prompt || ''),
+    systemPrompt: '각 점술 체계를 섞지 말고 제공된 계산값만 해설합니다. 시기 정보가 없으면 날짜를 지어내지 않습니다. 확률이나 타인의 마음을 단정하지 않고 근거와 반대 조건, 실행 가능한 선택을 제시합니다. 호칭은 처음부터 끝까지 \'당신\'으로 통일하고 HTML 태그를 쓰지 않습니다.',
+    asOf: referenceDate(), minBodyChars: 9600, answerVoice: selectAnswerVoice(env),
+    tasks: HEADINGS.map(([title, scope], index) => ({ id: `part-${index + 1}`, title, prompt: `${title}: ${scope}`, minChars: 960 })),
+  };
+}
+
+// The same question builders as fortune.js, without its paid consumption call.
+// Pin their validated calculation and chapter plan before checkout.
+export async function prepareFeatureQuestionIntent(env, featureKey, body) {
+  const question = String(body.question || '').trim(), domain = String(body.domain || '').trim();
+  if (question.length < 5 || question.length > 1000) throw Object.assign(Error('INVALID_QUESTION'), { status: 400 });
+  const { primePromptTemplateOverrides } = await import('./cms-prompts.js');
+  await primePromptTemplateOverrides(env);
+  let prepared;
+  if (featureKey === 'astrology_ai_prompt_generator') {
+    const { buildAstrologyAIPrompt, buildAstrologyAIPromptWithDomain } = await import('./astrology-ai-prompt.js');
+    const { enrichAstrologyPromptResultWithSwiss } = await import('../routes/fortune.js');
+    const astrologyResult = await enrichAstrologyPromptResultWithSwiss(body.astrologyResult, env, 'https://internal.invalid/api/fortune/astrology/ai-prompt');
+    const input = { question, domain, astrologyResult, compatibilityResult: body.compatibilityResult };
+    prepared = { built: domain ? buildAstrologyAIPromptWithDomain(input) : buildAstrologyAIPrompt(input), factsInput: { astrologyResult, compatibilityResult: body.compatibilityResult } };
+  } else if (featureKey === 'ziwei_ai_prompt_generator') {
+    const { buildZiweiAIPrompt, buildZiweiAIPromptWithDomain } = await import('./ziwei-ai-prompt.js');
+    const input = { question, domain, chartResult: body.chartResult };
+    const built = domain ? buildZiweiAIPromptWithDomain(input) : buildZiweiAIPrompt(input);
+    if (String(built.generatedPrompt || built.prompt || '').trim().length < 120) throw Object.assign(Error('PROMPT_GENERATION_FAILED'), { status: 422 });
+    prepared = { built, factsInput: body.chartResult };
+  } else if (featureKey === 'sukuyo_ai_prompt_generator') {
+    const { buildSukuyoAIPrompt, buildSukuyoAIPromptWithDomain } = await import('./sukuyo-ai-prompt.js');
+    const input = { question, domain, basicResult: body.basicResult, compatibilityResult: body.compatibilityResult };
+    prepared = { built: domain ? buildSukuyoAIPromptWithDomain(input) : buildSukuyoAIPrompt(input), factsInput: { basicResult: { ...body.basicResult, daily: undefined }, compatibilityResult: body.compatibilityResult } };
+  } else if (featureKey === 'vedic_ai_prompt_generator') {
+    const { buildVedicAIPrompt } = await import('./vedic-ai-prompt.js');
+    const built = buildVedicAIPrompt({ question, vedicResult: body.vedicResult, compatibilityResult: body.compatibilityResult });
+    prepared = { built, factsInput: { houseRulers: built.houseRulers, vedicResult: body.vedicResult, compatibilityResult: body.compatibilityResult } };
+  } else throw Object.assign(Error('FEATURE_NOT_SUPPORTED'), { status: 422 });
+  return seedFeatureQuestionNarrative(env, prepared);
+}
+
 export function questionFacts(value, path = 'chart', rows = []) {
   if (rows.length >= 100) return rows;
   if (value && typeof value === 'object') {
@@ -53,28 +97,24 @@ export async function deliverFeatureQuestion(request, env, auth, supplied, { fea
   try {
     const body = { ...supplied };
     if (request.method !== 'GET' && !body.resumeResultId && !body.requestId) body.requestId = `question:${hash([String(auth.userId), featureKey, body])}`;
+    if (env.GGUL_DELIVERY_QUEUE && request.method !== 'GET' && !body.resumeResultId) {
+      const { promotePaidIntentForPurchase } = await import('./paid-narrative-intent.js');
+      const result = await promotePaidIntentForPurchase(env, { userId: auth.userId, featureKey, requestId: body.requestId });
+      if (!['promoted', 'execution_exists', 'not_found'].includes(result.outcome)) throw Object.assign(Error('Prepared delivery unavailable'), { code: 'RESULT_STORAGE_UNAVAILABLE' });
+    }
     let proof;
     return await runPaidNarrativeDelivery(request, env, auth, body, {
       ...featureQuestionNarrativeAdapter(env, featureKey), featureKey,
       verify: async original => { proof = await verify(original); },
       seed: async original => {
-        let built, facts;
         try {
           const prepared = await prepare(original);
-          built = prepared.built;
-          facts = questionFacts(prepared.factsInput);
-          if (!facts.length) throw Object.assign(Error('상담의 계산 근거가 필요합니다.'), { status: 422, code: 'MISSING_CALCULATED_FACTS' });
+          return seedFeatureQuestionNarrative(env, prepared, proof);
         } catch (error) {
           // 결제 확인 뒤, 기록을 만들기 전에 입력 오류로 끝나면 같은 요청을 다시 해도 똑같이 실패한다. 결제를 되돌린다.
           if (error?.status >= 400 && error.status < 500 && proof !== undefined) error.refunded = await refundBeforeRecord(refund, proof, original);
           throw error;
         }
-        return { built: JSON.parse(JSON.stringify(built)), facts, paymentProof: proof,
-          prompt: String(built.generatedPrompt || built.prompt || ''),
-          systemPrompt: '각 점술 체계를 섞지 말고 제공된 계산값만 해설합니다. 시기 정보가 없으면 날짜를 지어내지 않습니다. 확률이나 타인의 마음을 단정하지 않고 근거와 반대 조건, 실행 가능한 선택을 제시합니다. 호칭은 처음부터 끝까지 \'당신\'으로 통일하고 HTML 태그를 쓰지 않습니다.',
-          asOf: referenceDate(), minBodyChars: 9600, answerVoice: selectAnswerVoice(env),
-          tasks: HEADINGS.map(([title, scope], index) => ({ id: `part-${index + 1}`, title, prompt: `${title}: ${scope}`, minChars: 960 })),
-        };
       },
       onExhausted: async state => {
         const response = await refund(state.paymentProof, state.body);

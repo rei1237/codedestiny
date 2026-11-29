@@ -47,9 +47,13 @@ beforeAll(async()=>{
  jest.unstable_mockModule('../../worker/lib/security/index.js',()=>({enforceSensitiveEndpointSecurity:async input=>{security.push(input);return {ok:true};},enforceAiRouteSecurity:async()=>({ok:true}),writeSecurityLog:async()=>{},getSecuritySubjectHash:()=>''}));
  jest.unstable_mockModule('../../worker/lib/paid-feature-access.js',()=>({PAID_FEATURE_ACCESS_USER_PROJECTION:{},canAccessPaidFeature:async()=>({allowed:false,reason:'PAYMENT_REQUIRED'}),canAccessPaidFeaturesBatch:async()=>({})}));
  jest.unstable_mockModule('../../worker/lib/nakshatra-paid-access.js',()=>withSettle({logPerUsePaymentProof:()=>{},verifyPerUsePayment:async(_env,input)=>{proofs.push(input);
-  return paid===null?{proven:null}:paid==='admin'?{proven:true,source:'admin',transactionId:''}:paid?{proven:true,source:'single',transactionId:'pay-1'}:{proven:false,reason:'NO_EXISTING_CONSUMPTION'};}}));
+  return paid==='geomancy-alias'?{proven:input.featureKey==='openGeomancyOracle',source:'single',transactionId:'pay-1'}:paid===null?{proven:null}:paid==='admin'?{proven:true,source:'admin',transactionId:''}:paid?{proven:true,source:'single',transactionId:'pay-1'}:{proven:false,reason:'NO_EXISTING_CONSUMPTION'};}}));
  jest.unstable_mockModule('../../worker/lib/cms-prompts.js',()=>({cmsPromptText:async(_env,_key,fallback)=>fallback,cmsPromptModelConfig:async()=>null,primePromptTemplateOverrides:async()=>{}}));
- jest.unstable_mockModule('../../worker/lib/models.js',()=>({...models,ServiceExecutionTransaction:model,PaidExecutionRecord:{findOne:()=>query(revoked?{}:null)},Payment:{findOne:()=>query(null)},PointHistory:{findOne:()=>query(null)},MonthlyCreditLedger:{findOne:()=>query(null)}}));
+ for(const [moduleName,prefix] of [['astrology','Astrology'],['ziwei','Ziwei'],['sukuyo','Sukuyo']])jest.unstable_mockModule('../../worker/lib/'+moduleName+'-ai-prompt.js',()=>({
+  ['build'+prefix+'AIPrompt']:input=>({generatedPrompt:JSON.stringify(input).repeat(3)}),['build'+prefix+'AIPromptWithDomain']:input=>({generatedPrompt:JSON.stringify(input).repeat(3)})}));
+ jest.unstable_mockModule('../../worker/lib/vedic-ai-prompt.js',()=>({buildVedicAIPrompt:input=>({generatedPrompt:JSON.stringify(input),houseRulers:{Sun:'5H'}})}));
+ jest.unstable_mockModule('../../worker/routes/fortune.js',()=>({enrichAstrologyPromptResultWithSwiss:async value=>value}));
+ jest.unstable_mockModule('../../worker/lib/models.js',()=>({...models,ServiceExecutionTransaction:model,PaidExecutionRecord:{findOne:filter=>query(revoked===true||revoked===filter.featureId?{}:null)},Payment:{findOne:()=>query(null)},PointHistory:{findOne:()=>query(null)},MonthlyCreditLedger:{findOne:()=>query(null)}}));
  jest.unstable_mockModule('../../worker/lib/gemini.js',()=>({...gemini,callGeminiText:(...args)=>provider(...args)}));
  ({handlePaidNarrativeIntentRoutes:intentRoute}=await import('../../worker/routes/paid-narrative-intent.js'));
  ({handleDreamRoutes:dreamRoute}=await import('../../worker/routes/dream.js'));
@@ -83,7 +87,7 @@ const oracle={requestId:'original-paid-oracle',spreadTitle:'세 카드의 흐름
 
 test('registration stores only the exact route body and stays invisible to delivery reads',async()=>{
  expect((await register(dream,original(),'GET')).status).toBe(405);expect((await intentRoute(new Request('https://mock.test/api/paid-narrative/other',{method:'POST'}),{})).status).toBe(404);expect(security).toEqual([]);
- for(const [featureKey,body,expected] of [[null,original(),[422,'FEATURE_NOT_SUPPORTED']],['geomancy',original(),[422,'FEATURE_NOT_SUPPORTED']],[dream,[original()],[422,'INVALID_BODY']],
+ for(const [featureKey,body,expected] of [[null,original(),[422,'FEATURE_NOT_SUPPORTED']],['unsupported-product',original(),[422,'FEATURE_NOT_SUPPORTED']],[dream,[original()],[422,'INVALID_BODY']],
   [dream,{...original(),resumeResultId:'paid-narrative:earlier'},[422,'INVALID_BODY']],[dream,{...original(),requestId:'short'},[422,'REQUEST_ID_REQUIRED']],[dream,{...original(),dreamText:''},[400,'INVALID_INPUT']]])
   expect(await reason(await register(featureKey,body))).toEqual(expected);
  expect(docs).toEqual([]);expect(proofs).toEqual([]);
@@ -226,4 +230,47 @@ test('every registered client sends its intent right before it opens checkout',(
   const source=readFileSync(join(process.cwd(),file),'utf8'),at=source.indexOf(call),distance=source.indexOf(gate,at)-at;
   expect([file,at>=0&&source.indexOf(call,at+1)<0,distance>0&&distance<1200]).toEqual([file,true,true]);
  }
+});
+
+test.each(['astrology','ziwei','sukuyo','vedic'])('%s expert question freezes its original calculation and ten-part plan before payment',async system=>{
+ const featureKey=system+'_ai_prompt_generator',body={requestId,question:'현재 선택을 어떻게 준비하면 좋을까요?',domain:'career',astrologyResult:{planet:'Sun'},chartResult:{palace:'명궁'},basicResult:{nakshatra:'Ashwini'},vedicResult:{lagna:'Aries'}};
+ expect((await register(featureKey,body)).status).toBe(200);expect(docs[0].metadata.paidIntent.seeded.tasks).toHaveLength(10);expect(provider).not.toHaveBeenCalled();
+ const seeded=clone(docs[0].metadata.paidIntent.seeded);paid=true;const enqueue=jest.fn(async()=>true);
+ expect((await intent.promotePaidIntentForPurchase({}, {userId:owner,featureKey,requestId},{enqueue})).outcome).toBe('promoted');
+ expect(docs[0].metadata.paidNarrative.built).toEqual(seeded.built);expect(docs[0].metadata.paidNarrativeProof.deliveryVersion).toBe(2);expect(docs[0].sourceTransactionId).toBe('pay-1');expect(enqueue).toHaveBeenCalledTimes(1);
+ expect(await intent.checkPaidNarrativeIntentInput({}, {userId:owner,featureKey,body:{...body,freeBySubscription:false,accessMethod:'PASS'}})).toBe(true);
+});
+
+test('geomancy admits the documented checkout alias and retains the actual payment key',async()=>{
+ const body={requestId,question:'어떤 선택을 준비할까요?',theme:'sultan',cards:{judge:{english:'Fortuna Major',korean:'대길'}}};
+ expect((await register('openGeomancyOracle',body)).status).toBe(200);expect(docs[0].featureKey).toBe('geomancy');
+ expect(await intent.hasPaidNarrativeIntent({}, {userId:owner,featureKey:'openGeomancyOracle',requestId})).toBe(true);
+ paid='geomancy-alias';expect((await intent.promotePaidIntentForPurchase({}, {userId:owner,featureKey:'openGeomancyOracle',requestId},{enqueue:async()=>true})).outcome).toBe('promoted');
+ expect(docs[0].metadata.paidNarrativeProof.featureKey).toBe('openGeomancyOracle');expect(docs[0].metadata.paidNarrative.body).toEqual(body);expect(provider).not.toHaveBeenCalled();expect(proofs.every(p=>p.requireExisting)).toBe(true);
+});
+
+test('yoga stores the exact chosen course and rejects a changed duration',async()=>{
+ const body={requestId,systemPrompt:'원래 시스템 프롬프트',userPrompt:'편안한 수련을 안내해 주세요.',duration:30};
+ expect((await register('yoga-guru-per-use',body)).status).toBe(200);
+ expect(await reason(await register('yoga-guru-per-use',{...body,duration:60}))).toEqual([409,'INPUT_MISMATCH']);
+ expect(docs[0].metadata.paidIntent.seeded.input.duration).toBe(30);expect(provider).not.toHaveBeenCalled();
+});
+
+test('geomancy checks revocation on the actual alias before promotion and every server resume',async()=>{
+ const body={requestId,question:'어떤 선택을 준비할까요?',cards:{judge:{english:'Via'}}},purchase={userId:owner,featureKey:'geomancy',requestId};
+ await register('geomancy',body);paid='geomancy-alias';const enqueue=jest.fn(async()=>true);revoked='openGeomancyOracle';
+ expect((await intent.promotePaidIntentForPurchase({},purchase,{enqueue})).outcome).toBe('revoked');expect(enqueue).not.toHaveBeenCalled();
+ paid=false;revoked=false;await register('geomancy',body);paid='geomancy-alias';await intent.promotePaidIntentForPurchase({},purchase,{enqueue});revoked='openGeomancyOracle';
+ const {resumePaidNarrativeOnServer}=await import('../../worker/lib/paid-narrative-delivery.js');
+ const result=await resumePaidNarrativeOnServer({},docs[0],{reportType:'geomancyOracle',produce:provider,render:()=>({})});
+ expect(result.status).toBe(403);expect(provider).not.toHaveBeenCalled();
+});
+
+test('guardian paid input freezes its calculation before purchase without calling the model',async()=>{
+ const featureKey='fortune-chat-consultation',body={requestId,birthDate:'1990-01-01',category:'saju',topic:'daily',mode:'yeoni',locale:'ko',concern:'어떤 선택을 준비할까요?'};
+ const registered=await intent.registerPaidNarrativeIntent({NODE_ENV:'test'},{userId:owner,featureKey,body});
+ expect(registered).toMatchObject({status:200,body:{registered:true}});const seeded=clone(docs[0].metadata.paidIntent.seeded);
+ expect(seeded.context.availableSystems).toEqual(['saju']);expect(seeded.input).toEqual(body);expect(provider).not.toHaveBeenCalled();
+ paid=true;expect((await intent.promotePaidIntentForPurchase({NODE_ENV:'test'},{userId:owner,featureKey,requestId},{enqueue:async()=>true})).outcome).toBe('promoted');
+ expect(docs[0].metadata.paidNarrative.context).toEqual(seeded.context);expect(docs[0].metadata.paidNarrative.body).toEqual(body);expect(provider).not.toHaveBeenCalled();
 });

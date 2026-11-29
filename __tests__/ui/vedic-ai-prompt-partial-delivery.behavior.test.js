@@ -60,7 +60,7 @@ function run(responses, options = {}) {
   };
   context.window = { cdStandaloneAiLocale: { current: () => 'ko' }, addEventListener: (type, handler) => listeners.push({ type, handler }), removeEventListener: () => {} };
   vm.createContext(context);
-  for (const name of NAMES) vm.runInContext(extractFunction('vedic-astrology.html', name), context);
+  for (const name of NAMES) vm.runInContext(extractFunction('vedic-astrology.html', name).replaceAll("import('/js/core/paid-narrative-intent.mjs')", 'Promise.resolve({preparePaidNarrativeIntent:async()=>({registered:true})})'), context);
   const fire = (type, event) => Promise.all(listeners.filter(entry => entry.type === type).map(entry => entry.handler(event)));
   return { state, calls, listeners, fire, context, core: context.vedicAiGeneratePromptCore, mount: context.vedicAiMountWakeRecovery };
 }

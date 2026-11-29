@@ -35,22 +35,24 @@ const INTENT_PRODUCTS = Object.freeze({
   "animal-totem-basic": "animal-totem",
   "animal-totem-deep": "animal-totem",
   "dream-psycho-analysis": "dreamPsychoAnalysis",
+  astrology_ai_prompt_generator: "featureQuestionConsultation",
+  ziwei_ai_prompt_generator: "featureQuestionConsultation",
+  sukuyo_ai_prompt_generator: "featureQuestionConsultation",
+  vedic_ai_prompt_generator: "featureQuestionConsultation",
+  geomancy: "geomancyOracle",
+  "yoga-guru-per-use": "yogaGuruCourse",
+  "fortune-chat-consultation": "guardianPaidTurn",
 });
 export const PAID_INTENT_FEATURE_KEYS = Object.freeze(Object.keys(INTENT_PRODUCTS));
 export { INTENT_PRODUCTS as PAID_INTENT_PRODUCTS };
+export const canonicalPaidIntentFeatureKey = featureKey => featureKey === "openGeomancyOracle" ? "geomancy" : featureKey;
+export const isPaidNarrativeIntentFeature = featureKey => Object.hasOwn(INTENT_PRODUCTS, canonicalPaidIntentFeatureKey(featureKey));
 
 // Server-resumable products that stay out, and why. They keep 1A browser resume.
 export const PAID_INTENT_EXCLUSIONS = Object.freeze({
   "karma-destiny-ai-consultation": "follow-up reuses the original paid report; it has no new checkout intent",
   "love-secret-ai-consultation": "follow-up reuses the original paid report; it has no new checkout intent",
-  astrology_ai_prompt_generator: "seed calls the route's prepare(); refund is bound to the route's own payment proof",
-  ziwei_ai_prompt_generator: "seed calls the route's prepare(); refund is bound to the route's own payment proof",
-  sukuyo_ai_prompt_generator: "seed calls the route's prepare(); refund is bound to the route's own payment proof",
-  vedic_ai_prompt_generator: "seed calls the route's prepare(); refund is bound to the route's own payment proof",
-  "fortune-chat-consultation": "free-slot and usage accounting live in the route; result GET reuses the newest record without a status filter",
-  geomancy: "the gate records openGeomancyOracle while the route key is geomancy, so no consumption proves this key",
-  "yoga-guru-per-use": "the route body takes sessionId from checkout evidence, so a pre-checkout body cannot match it",
-  "compat-saju-compatibility": "the route body carries the engine facts and the gate evidence from the finished checkout, so a pre-checkout intent cannot seed it",
+  "compat-saju-compatibility": "legacy purchases resume only; since 2026-11-26 new sales are non-LLM saju-compat-light or the separate premium consultation",
 });
 
 export const paidIntentKey = (userId, featureKey, requestId) =>
@@ -63,6 +65,22 @@ const invalid = reason => Object.assign(new Error("Paid intent input rejected"),
 // that would land under another key is rejected here.
 async function seedIntent(env, featureKey, body, userId) {
   switch (INTENT_PRODUCTS[featureKey]) {
+    case "guardianPaidTurn": {
+      const { seedGuardianPaidNarrative } = await import("./guardian-paid-delivery.js");
+      return seedGuardianPaidNarrative(env, body, userId);
+    }
+    case "featureQuestionConsultation": {
+      const { prepareFeatureQuestionIntent } = await import("./feature-question-delivery.js");
+      return prepareFeatureQuestionIntent(env, featureKey, body);
+    }
+    case "geomancyOracle": {
+      const { seedGeomancyNarrative } = await import("../routes/oracle.js");
+      return seedGeomancyNarrative(body);
+    }
+    case "yogaGuruCourse": {
+      const { seedYogaCourse } = await import("../routes/yoga-guru.js");
+      return seedYogaCourse(body);
+    }
     case "loveTarot": {
       const { seedLoveTarot } = await import("./love-tarot-delivery.js");
       const { buildLoveTarotBase } = await import("../routes/tarot.js");
@@ -103,6 +121,7 @@ const reply = (status, body) => ({ status, body });
 // Checkout guard: only a persisted, owner/request-bound input or an existing
 // delivery can admit a new charge attempt. Read failures propagate fail-closed.
 export async function hasPaidNarrativeIntent(env, { userId, featureKey, requestId }) {
+  featureKey = canonicalPaidIntentFeatureKey(featureKey);
   if (!INTENT_PRODUCTS[featureKey] || !userId || typeof requestId !== "string" || requestId.length < 8 || requestId.length > 180) return false;
   const executionKey = paidNarrativeExecutionKey(String(userId), featureKey, requestId);
   if (await withMongoRetry(env, () => ServiceExecutionTransaction.exists({ userId, featureKey, executionKey,
@@ -124,6 +143,7 @@ export async function checkPaidNarrativeIntentInput(env, { userId, featureKey, b
 // Registration is a checkout prerequisite. The first validated input wins, even
 // when requests race or a successful write loses its reply. No consumption here.
 export async function registerPaidNarrativeIntent(env, { userId, featureKey, body, now }) {
+  featureKey = canonicalPaidIntentFeatureKey(featureKey);
   if (!INTENT_PRODUCTS[featureKey]) return reply(422, { ok: false, reason: "FEATURE_NOT_SUPPORTED" });
   if (!body || typeof body !== "object" || Array.isArray(body) || body.resumeResultId != null) return reply(422, { ok: false, reason: "INVALID_BODY" });
   const requestId = body.requestId;
@@ -146,7 +166,7 @@ export async function registerPaidNarrativeIntent(env, { userId, featureKey, bod
     console.warn("[paid-narrative-intent] input rejected", JSON.stringify({ featureKey, name: error?.name, reason: error?.reason || error?.payload?.reason || "" }));
     return reply(400, { ok: false, reason: "INVALID_INPUT" });
   }
-  const proof = await verifyPerUsePayment(env, { userId, featureKey, requestId, requireExisting: true });
+  const proof = await verifyIntentPurchase(env, { userId, featureKey, requestId });
   if (proof.proven === null) return reply(503, { ok: false, retryable: true, reason: "VERIFY_UNAVAILABLE" });
   // Admin access is not a purchase: the intent is stored but never promoted.
   const alreadyPaid = proof.proven && proof.source !== "admin";
@@ -196,6 +216,20 @@ async function enqueueExecution(env, userId, executionKey, options) {
   await enqueue(env, { service: "paid-narrative", userId, recordId: executionKey });
 }
 
+async function verifyIntentPurchase(env, { userId, featureKey, requestId }) {
+  // Geomancy's checkout/pass marker has a documented alias; never manufacture
+  // new evidence or consume either feature while resolving that old contract.
+  const keys = featureKey === "geomancy" ? ["geomancy", "openGeomancyOracle"] : [featureKey];
+  let unverified = null;
+  for (const key of keys) {
+    const proof = await verifyPerUsePayment(env, { userId, featureKey: key, requestId, requireExisting: true });
+    if (proof.proven && proof.source !== "admin") return { ...proof, featureKey: key };
+    if (proof.proven === null) return proof;
+    unverified = proof;
+  }
+  return unverified;
+}
+
 async function promoteOne(env, intent, options = {}) {
   const state = intent.metadata?.paidIntent || {};
   const userId = String(intent.userId), featureKey = intent.featureKey, body = state.body || {};
@@ -211,7 +245,7 @@ async function promoteOne(env, intent, options = {}) {
       await close(env, intent);
       return "execution_exists";
     }
-    const proof = await verifyPerUsePayment(env, { userId, featureKey, requestId: state.requestId, requireExisting: true });
+    const proof = await verifyIntentPurchase(env, { userId, featureKey, requestId: state.requestId });
     if (proof.proven === null) {
       await mark(env, intent, { code: "VERIFY_UNAVAILABLE", nextAttemptAt: new Date((options.now ?? Date.now()) + BACKOFF_MS) });
       return "degraded";
@@ -221,7 +255,10 @@ async function promoteOne(env, intent, options = {}) {
       await mark(env, intent, { attempts, nextAttemptAt: new Date((options.now ?? Date.now()) + Math.min(MAX_BACKOFF_MS, BACKOFF_MS * 2 ** Math.min(attempts - 1, 10))) });
       return "unpaid";
     }
-    if (await withMongoRetry(env, () => isPaidResultRevoked(userId, featureKey, [executionKey, state.requestId, proof.transactionId, body.sessionId]))) {
+    const proofKeys = [...new Set([featureKey, proof.featureKey].filter(Boolean))];
+    let revoked = false;
+    for (const key of proofKeys) if (await withMongoRetry(env, () => isPaidResultRevoked(userId, key, [executionKey, state.requestId, proof.transactionId, body.sessionId]))) revoked = true;
+    if (revoked) {
       await close(env, intent);
       return "revoked";
     }
@@ -233,7 +270,7 @@ async function promoteOne(env, intent, options = {}) {
     const insert = paidNarrativeInsert({ userId, executionKey, featureKey, reportType: INTENT_PRODUCTS[featureKey],
       original: body, seeded, locale, lock: { token: "", until: null }, now: promotedAt, timeoutAt: new Date(promotedAt.getTime() + 600000),
       refundEvidence: proof.transactionId ? { transactionId: String(proof.transactionId) } : null,
-      metadata: { paidNarrativeProof: { source: proof.source, transactionId: proof.transactionId || "", requestId: state.requestId, provenAt: promotedAt } } });
+      metadata: { paidNarrativeProof: { source: proof.source, featureKey: proof.featureKey || featureKey, transactionId: proof.transactionId || "", requestId: state.requestId, provenAt: promotedAt, deliveryVersion: 2 } } });
     try {
       await withMongoRetry(env, () => ServiceExecutionTransaction.updateOne({ userId, executionKey }, { $setOnInsert: insert }, { upsert: true }), { retries: 0 });
     } catch (error) {
@@ -260,7 +297,7 @@ async function promoteOne(env, intent, options = {}) {
 // Confirmation, webhook and reconciliation use the same owner-bound entry. The
 // purchase arguments select a draft; only server evidence can promote it.
 export async function promotePaidIntentForPurchase(env, purchase, options = {}) {
-  const { userId, featureKey, requestId } = purchase || {};
+  const { userId, requestId } = purchase || {}, featureKey = canonicalPaidIntentFeatureKey(purchase?.featureKey);
   if (!INTENT_PRODUCTS[featureKey]) return { outcome: "unsupported" };
   if (!userId || typeof requestId !== "string" || requestId.length < 8 || requestId.length > 180) return { outcome: "invalid_purchase" };
   const executionKey = paidNarrativeExecutionKey(String(userId), featureKey, requestId);

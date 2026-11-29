@@ -3845,7 +3845,9 @@ async function vedicAiGeneratePromptCore(resumeGate, resumeRequestId){
     const requestId=String(resumeRequestId||'').trim()||vedicAiCreateRequestId(G.chart,question,G.vedicCompatibilityResult||null,state.requestEpoch);
     // 이미 결제가 확인된 재시도면 게이트를 다시 열지 않는다(재결제 차단).
     const reuse=(state.paidRequestId===requestId&&state.paidEvidence)?state.paidEvidence:null;
-    const gate=reuse||resumeGate||await vedicAiPaidGate(requestId,buildVedicAiResumeDescriptor(requestId,question));
+    const preparedBody={requestId,question,vedicResult:snapshot,compatibilityResult:G.vedicCompatibilityResult||null};
+    const stored=!reuse&&!resumeGate ? await (await import('/js/core/paid-narrative-intent.mjs')).preparePaidNarrativeIntent('vedic_ai_prompt_generator',preparedBody,{headers}) : null;
+    const gate=reuse||resumeGate||(stored?.alreadyPaid?{ok:true,requestId}:await vedicAiPaidGate(requestId,buildVedicAiResumeDescriptor(requestId,question)));
 
     if(!reuse&&(!gate||gate.ok!==true)){
       const code=String(gate&&gate.code||'PAYMENT_REQUIRED').trim();
@@ -3871,10 +3873,8 @@ async function vedicAiGeneratePromptCore(resumeGate, resumeRequestId){
 
     // 게이트(결제)는 위에서 1회만. 생성 POST만 일시 503/네트워크 시 동일 requestId로 자동 재시도.
     const vedicAiBody=JSON.stringify({
+      ...preparedBody,
       requestId:gate.requestId||requestId,
-      question:question,
-      vedicResult:snapshot,
-      compatibilityResult:G.vedicCompatibilityResult||null,
       accessGrant:gate.accessGrant,
       accessDecision:gate.accessDecision,
       freeBySubscription:gate.freeBySubscription===true,

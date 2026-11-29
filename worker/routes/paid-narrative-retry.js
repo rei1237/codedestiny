@@ -30,7 +30,12 @@ export const PAID_NARRATIVE_RETRY_FEATURES = Object.freeze(["tarot-prompt-maker"
   "tarot-prompt-maker-master", "tarot-love-relationship", "tarot-mindscan", "dream-psycho-analysis", "yoga-guru-per-use",
   "compat-saju-compatibility", "pet-saju-ai-consultation", "pet-compatibility-ai", "openGeomancyOracle", "geomancy",
   "animal-totem-basic", "animal-totem-deep", "fortune-chat-consultation"]);
-const inScope = doc => PAID_NARRATIVE_RETRY_FEATURES.includes(doc?.featureKey);
+// Only the new pre-checkout admission owns the durable refund proof for these
+// products. Historical question records keep their original refund contract.
+export const PREPARED_QUESTION_RETRY_FEATURES = Object.freeze(['astrology_ai_prompt_generator', 'ziwei_ai_prompt_generator', 'sukuyo_ai_prompt_generator', 'vedic_ai_prompt_generator']);
+const preparedQuestionScope = { featureKey: { $in: [...PREPARED_QUESTION_RETRY_FEATURES] }, 'metadata.paidNarrativeProof.deliveryVersion': 2 };
+const inScope = doc => PAID_NARRATIVE_RETRY_FEATURES.includes(doc?.featureKey) ||
+  (doc?.metadata?.paidNarrativeProof?.deliveryVersion === 2 && PREPARED_QUESTION_RETRY_FEATURES.includes(doc.featureKey));
 const allSaved = state => Array.isArray(state?.tasks) && state.tasks.length > 0 && state.tasks.every(task => state.parts?.[task.id]);
 const live = (doc, now) => Boolean(doc?.lock?.until && new Date(doc.lock.until).getTime() > now);
 const notStarted = doc => !doc.refundStatus || doc.refundStatus === "none";
@@ -157,7 +162,7 @@ export async function settleDuePaidNarrativeRetryRefunds(env, { now = Date.now()
   const dueBefore = new Date(now - RETRY_REFUND_AFTER_MS);
   const due = await withMongoRetry(env, () => model.find({ status: "pending", reasonCode: { $in: [...SETTLE_CODES] },
     "metadata.paidNarrative": { $exists: true }, refundStatus: { $in: [null, "none"] },
-    $and: [{ $or: [{ featureKey: { $in: [...PAID_NARRATIVE_RETRY_FEATURES] } }, { reasonCode: "PAID_NARRATIVE_EXHAUSTION_CLAIMED" }] },
+    $and: [{ $or: [{ featureKey: { $in: [...PAID_NARRATIVE_RETRY_FEATURES] } }, preparedQuestionScope, { reasonCode: "PAID_NARRATIVE_EXHAUSTION_CLAIMED" }] },
       { $or: [{ createdAt: { $lte: dueBefore } }, { reasonCode: "PAID_NARRATIVE_CLOSE_REQUESTED" }] }] })
     .sort({ createdAt: 1 }).limit(limit).lean());
   const outcomes = [];

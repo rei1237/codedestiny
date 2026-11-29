@@ -4553,7 +4553,7 @@ function buildAstrologyCoreSignsFromSwiss(swissChart) {
   };
 }
 
-async function enrichAstrologyPromptResultWithSwiss(astrologyResult, env, requestUrl) {
+export async function enrichAstrologyPromptResultWithSwiss(astrologyResult, env, requestUrl) {
   if (!astrologyResult || typeof astrologyResult !== "object") return astrologyResult;
 
   const needsPlacements = !hasValidAstrologyPlacements(astrologyResult);
