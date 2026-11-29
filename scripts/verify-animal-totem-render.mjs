@@ -82,7 +82,10 @@ window.confirm = () => false;
 
 // 결제 게이트 mock — 인자 계약을 캡처해서 뒤에서 단언한다.
 const gateCalls = [];
+const intentCalls = [];
+let intentMode = "saved";
 window._cdCoinGatePerUse = function mockGate(cost, reason, onOk, _onFail, opts) {
+  assert.equal(intentCalls.at(-1)?.body.requestId, opts.requestId, "결제 전에 같은 요청의 입력 저장이 끝나야 함");
   gateCalls.push({ cost, reason, opts });
   // 🔴 즉시 resolve 하지 않는다. 0 지연이면 in-flight 가드가 무력화돼 오탐이 난다.
   return new Promise((resolvePromise) => {
@@ -97,6 +100,14 @@ window._cdCoinGatePerUse = function mockGate(cost, reason, onOk, _onFail, opts) 
 let narrativeMode = "llm";
 const fetchCalls = [];
 window.fetch = function mockFetch(url, init) {
+  if (String(url).startsWith("/api/paid-narrative/intent?")) {
+    const featureKey = new URL(String(url), window.location.origin).searchParams.get("featureKey");
+    assert.ok(["animal-totem-basic", "animal-totem-deep"].includes(featureKey));
+    assert.equal(init?.method, "POST");
+    assert.equal(init?.credentials, "include");
+    intentCalls.push({ featureKey, body: JSON.parse(init.body) });
+    return Promise.resolve({ status: intentMode === "saved" ? 200 : 503, json: async () => ({ ok: intentMode === "saved", registered: intentMode === "saved" }) });
+  }
   assert.ok(String(url).startsWith("/api/animal-totem/"), "외부 fetch 금지");
   if (init?.method === "GET") return Promise.resolve({ status: 404, json: async () => ({ ok: false }) });
   const original = JSON.parse(String(init?.body || "{}"));
@@ -201,6 +212,7 @@ console.log("\n[4] AI 해설은 결제 직후 백그라운드로 발사");
 check("리딩 요청 1회 발사", fetchCalls.length === 1);
 check("엔드포인트 정확", fetchCalls[0]?.url === "/api/animal-totem/reading");
 const sent = fetchCalls[0]?.body || {};
+check("결제 전 저장한 입력과 생성 입력 일치", JSON.stringify(intentCalls[0]?.body) === JSON.stringify(sent));
 check("질문 전달", sent.question === QUESTION);
 check("requestId 전달 (결제 증빙 열쇠)", sent.requestId === gateCalls[0]?.opts?.requestId);
 check("카드 3장 서술 전달", Array.isArray(sent.cards) && sent.cards.length === 3);
@@ -320,6 +332,25 @@ console.log("\n[10] 시길 결정론 (같은 동물 = 같은 문양)");
   host.remove();
   void sigilOf; void before;
 }
+
+console.log("\n[11] 입력 저장 실패는 결제·생성을 열지 않음");
+// 앞 케이스의 미완료 구매는 원래 계정에 보존하고, 신규 구매자의 저장 실패를 검증한다.
+window.localStorage.setItem("fortune_auth_user", JSON.stringify({ id: "intent-failure-owner" }));
+window.resetAnimalTotemFlow();
+intentMode = "fail";
+gateCalls.length = 0;
+fetchCalls.length = 0;
+const alerts = [];
+window.alert = (message) => alerts.push(message);
+window.startAnimalTotemRitual();
+$("[data-totem-focus-skip]").dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+await sleep(0);
+window.setAnimalTotemSpreadMode("three");
+window.drawAnimalTotemSpread();
+await sleep(60);
+check("입력 저장 실패 후 결제 호출 없음", gateCalls.length === 0);
+check("입력 저장 실패 후 생성 호출 없음", fetchCalls.length === 0);
+check("입력 저장 실패 재시도 안내", alerts.some(message => message.includes("상담 내용을 저장하지 못했어요")));
 
 console.log("");
 window.closeAnimalTotemModal();
