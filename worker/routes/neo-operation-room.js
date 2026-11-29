@@ -1,5 +1,5 @@
 import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
-import { deferStoredGgulDelivery, ggulNativeLeaseMs, ggulNativeBudgetMs } from '../lib/ggul-native-delivery.js';
+import { existingGgulPassAccess, deferStoredGgulDelivery, ggulNativeLeaseMs, ggulNativeBudgetMs } from '../lib/ggul-native-delivery.js';
 import { pinAnswerVoice, selectAnswerVoice } from "../lib/consultation-answer-contract.js";
 import {neoRefinementHistory,neoRefinementAllowance} from '../lib/neo-refinement-contract.js';
 import { jsonSchemaFromExample } from "../lib/json-text-repair.js";
@@ -590,6 +590,8 @@ async function resolveStartAccess({ request, env, auth, body, normalized, pricin
   const user = await withMongoRetry(env, () => loadUser(auth.userId));
   if (!user) return { ok: false, reason: "LOGIN_REQUIRED" };
   if (clean(user.role).toLowerCase() === "admin") return { ok: true, accessType: "admin", paymentId: "", source: "server" };
+  if (auth.requireExisting) return existingGgulPassAccess({ userId: auth.userId, user: user, featureKey: FEATURE_KEY, requestId: idempotencyKey });
+
   const decision = await canAccessPaidFeature(auth.userId, FEATURE_KEY, { env, reason: TITLE, userDoc: user });
   if (isReusablePaidFeatureAccess(decision) && mapPaidFeatureAccessType(decision) === "pass") {
     if ((!ctx.featureKey || ctx.featureKey === FEATURE_KEY) && (!ctx.requestId || ctx.requestId === idempotencyKey)) {
@@ -2454,5 +2456,5 @@ export async function nativeNeoStoredState(env, userId, resultId, lookup = 'eith
 export async function startPreparedConsultationOnServer(env, intent) {
   if (intent?.service !== 'neo-operation-room' || !intent.userId) throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
   const request = preparedGgulRequest(env, intent, '/api/neo-operation-room/start');
-  return handleStart(request, env, undefined, { userId: intent.userId });
+  return handleStart(request, env, undefined, { userId: intent.userId, requireExisting: true });
 }

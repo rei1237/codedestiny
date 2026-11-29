@@ -1,5 +1,5 @@
 import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
-import { deferStoredGgulDelivery, ggulNativeLeaseMs, ggulNativeTimeoutMs } from '../lib/ggul-native-delivery.js';
+import { existingGgulPassAccess, deferStoredGgulDelivery, ggulNativeLeaseMs, ggulNativeTimeoutMs } from '../lib/ggul-native-delivery.js';
 import { runWithAiLocale, storedAiLocale } from '../lib/ai-locale-context.js';
 import { jsonSchemaFromExample } from "../lib/json-text-repair.js";
 import { salvageTruncatedJsonObject } from "../../lib/llm-text.js";
@@ -665,6 +665,8 @@ async function resolveServerAccess({ auth, user, pricing, idempotencyKey, inputH
     // 🔴 실제로 결제된 SKU 를 그대로 들고 간다(구 SKU 결제 세션이 신규 키로 정산되면 대사가 어긋난다).
     return { ok: true, accessType: "paid", accessSource: "single_purchase", paymentId: clean(paidPayment.merchantUid || paidPayment.impUid || paymentId, 160), claimEvidenceId: String(paidPayment._id || ""), featureKey: clean(paidPayment.featureKey, 80) || featureKey };
   }
+
+  if (auth.requireExisting) return existingGgulPassAccess({ userId: auth.userId, user: user, featureKey: featureKey, requestId: idempotencyKey });
 
   const featureAccess = resolveFeatureAccessPolicy({ user: user || {}, pricing, coinCost: pricing.coinPrice });
   if (featureAccess.allowed) return { ok: true, accessType: normalizeConsultAccessType(featureAccess.accessType), accessSource: "license_pass", paymentId: "", featureKey };
@@ -4033,5 +4035,5 @@ export async function recoverUnstartedNativeConsultations(env, options) {
 export async function startPreparedConsultationOnServer(env, intent) {
   if (intent?.service !== 'life-book-ai' || !intent.userId) throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
   const request = preparedGgulRequest(env, intent, '/api/life-book-ai/start');
-  return handleStart(request, env, undefined, { userId: intent.userId });
+  return handleStart(request, env, undefined, { userId: intent.userId, requireExisting: true });
 }

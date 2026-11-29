@@ -1,5 +1,5 @@
 import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
-import { deferStoredGgulDelivery, ggulNativeLeaseMs, ggulNativeTimeoutMs } from '../lib/ggul-native-delivery.js';
+import { existingGgulPassAccess, deferStoredGgulDelivery, ggulNativeLeaseMs, ggulNativeTimeoutMs } from '../lib/ggul-native-delivery.js';
 import { resolveExpertCalculation } from '../lib/expert-consumer-facts.js';
 import { runWithAiLocale, storedAiLocale } from '../lib/ai-locale-context.js';
 import { normalizeNarrativeBody } from '../lib/paid-narrative-candidate.js';
@@ -638,6 +638,8 @@ async function resolveStartAccess({ request, env, auth, body, normalized, pricin
       };
     }
   }
+
+  if (auth.requireExisting) return existingGgulPassAccess({ userId: auth.userId, user: null, featureKey: FEATURE_KEY, requestId: idempotencyKey });
 
   if (ctx.accessType === "membership_pass" || ctx.accessType === "family" || ctx.accessMethod === "PASS") {
     const decision = await canAccessPaidFeature(auth.userId, FEATURE_KEY, { env, reason: TITLE, userDoc: auth.authUserDoc, requestId: idempotencyKey });
@@ -2309,5 +2311,5 @@ export async function recoverUnstartedNativeConsultations(env, options) {
 export async function startPreparedConsultationOnServer(env, intent) {
   if (intent?.service !== 'astrology-ai' || !intent.userId) throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
   const request = preparedGgulRequest(env, intent, '/api/astrology-ai/start');
-  return handleStart(request, env, undefined, { userId: intent.userId });
+  return handleStart(request, env, undefined, { userId: intent.userId, requireExisting: true });
 }

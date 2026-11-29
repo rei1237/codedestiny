@@ -1,5 +1,5 @@
 import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
-import { deferStoredGgulDelivery, ggulNativeLeaseMs, ggulNativeBudgetMs } from '../lib/ggul-native-delivery.js';
+import { existingGgulPassAccess, deferStoredGgulDelivery, ggulNativeLeaseMs, ggulNativeBudgetMs } from '../lib/ggul-native-delivery.js';
 import { connectNewYearTiming, readRepresentativeFacts } from '../lib/representative-consumer-facts.js';
 import { runWithAiLocale, storedAiLocale } from '../lib/ai-locale-context.js';
 import {calculateNatalSaju} from "../../lib/korean-calendar/index.js";
@@ -1489,6 +1489,8 @@ async function resolveServerAccess({ env, auth, user, pricing, idempotencyKey = 
       usageAlreadyApplied: billing.usageAlreadyApplied === true,
     };
   }
+
+  if (auth.requireExisting) return existingGgulPassAccess({ userId: auth.userId, user: user, featureKey: FEATURE_KEY, requestId: idempotencyKey });
 
   const featureAccess = resolveFeatureAccessPolicy({ user: user || {}, pricing, coinCost: pricing.coinPrice });
   if (featureAccess.allowed) {
@@ -3460,5 +3462,5 @@ export async function recoverUnstartedNativeConsultations(env,options) {
 export async function startPreparedConsultationOnServer(env, intent) {
   if (intent?.service !== 'new-year-ai' || !intent.userId) throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
   const request = preparedGgulRequest(env, intent, '/api/new-year-ai/start');
-  return handleStart(request, env, undefined, { userId: intent.userId });
+  return handleStart(request, env, undefined, { userId: intent.userId, requireExisting: true });
 }

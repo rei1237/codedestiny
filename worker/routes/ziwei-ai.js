@@ -1,5 +1,5 @@
 import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
-import { deferStoredGgulDelivery, ggulNativeLeaseMs, ggulNativeTimeoutMs } from '../lib/ggul-native-delivery.js';
+import { existingGgulPassAccess, deferStoredGgulDelivery, ggulNativeLeaseMs, ggulNativeTimeoutMs } from '../lib/ggul-native-delivery.js';
 import { pinAnswerVoice, selectAnswerVoice } from "../lib/consultation-answer-contract.js";
 import { runWithAiLocale, storedAiLocale } from '../lib/ai-locale-context.js';
 import { jsonSchemaFromExample } from "../lib/json-text-repair.js";
@@ -740,7 +740,7 @@ async function resolveBillingGateAccess({ env, auth, user, body, pricing, idempo
 
   if (/usage[-_]pass/.test(signal)) return null;
 
-  if (signal.includes("pass") || signal.includes("membership_pass")) {
+  if (!auth.requireExisting && (signal.includes("pass") || signal.includes("membership_pass"))) {
     const featureAccess = resolveFeatureAccessPolicy({ user: user || {}, pricing, coinCost: pricing.coinPrice });
     if (featureAccess.allowed) {
       return {
@@ -821,6 +821,7 @@ async function resolveBillingGateAccess({ env, auth, user, body, pricing, idempo
     };
   }
 
+  if (auth.requireExisting) return existingGgulPassAccess({ userId: auth.userId, user, featureKey: FEATURE_KEY, requestId: idempotencyKey });
   return null;
 }
 
@@ -3413,5 +3414,5 @@ export async function recoverUnstartedNativeConsultations(env, options) {
 export async function startPreparedConsultationOnServer(env, intent) {
   if (intent?.service !== 'ziwei-ai' || !intent.userId) throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
   const request = preparedGgulRequest(env, intent, '/api/ziwei-ai/start');
-  return handleStart(request, env, undefined, { userId: intent.userId });
+  return handleStart(request, env, undefined, { userId: intent.userId, requireExisting: true });
 }

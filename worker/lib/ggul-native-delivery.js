@@ -12,3 +12,12 @@ export async function deferStoredGgulDelivery(env, service, userId, recordId, ac
   try { return await enqueueGgulDelivery(env, { service, userId: String(userId), recordId: String(recordId) }); }
   catch { throw Object.assign(new Error('Result storage unavailable'), { code: 'RESULT_STORAGE_UNAVAILABLE', resultId: String(recordId) }); }
 }
+
+// Only trusted server admission supplies requireExisting. A vanished receipt must
+// never turn admission into a new pass purchase based on current entitlement.
+export async function existingGgulPassAccess({ userId, user, featureKey, requestId }, options = {}) {
+  const receipt = options.receipt || (await import('./pass-consumption.js')).hasConsumedPassFeature;
+  if (!await receipt(user || { _id: userId }, featureKey, requestId)) return { ok: false, reason: 'PAYMENT_REQUIRED' };
+  return { ok: true, accessType: 'pass', accessSource: 'license_pass', source: 'pass-receipt',
+    paymentId: '', featureKey, usageAlreadyApplied: true, prepaid: true };
+}

@@ -1,5 +1,5 @@
 import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
-import { deferStoredGgulDelivery, ggulNativeLeaseMs, ggulNativeBudgetMs, ggulNativeTimeoutMs } from '../lib/ggul-native-delivery.js';
+import { existingGgulPassAccess, deferStoredGgulDelivery, ggulNativeLeaseMs, ggulNativeBudgetMs, ggulNativeTimeoutMs } from '../lib/ggul-native-delivery.js';
 // 사주 고급 궁합(10,000원, featureKey saju-compat-premium) 유료 전달 라우트.
 //
 // 수명 주기는 신년운세(new-year-ai.js)의 공용 다시 시도 우선 경로를 따른다:
@@ -347,6 +347,8 @@ async function resolveServerAccess({ env, auth, user, pricing, idempotencyKey = 
   }
   const billing = await resolveBillingGateAccess({ env, auth, body, idempotencyKey });
   if (billing?.ok) return { ...billing, usageAlreadyApplied: billing.usageAlreadyApplied === true };
+  if (auth.requireExisting) return existingGgulPassAccess({ userId: auth.userId, user: user, featureKey: FEATURE_KEY, requestId: idempotencyKey });
+
   const featureAccess = deps.resolveFeatureAccessPolicy({ user: user || {}, pricing, coinCost: pricing.coinPrice });
   if (featureAccess?.allowed) {
     return { ok: true, accessType: normalizeConsultAccessType(featureAccess.accessType), paymentId: "", usageAlreadyApplied: false };
@@ -879,5 +881,5 @@ export const __sajuCompatPremiumTestUtils = {
 export async function startPreparedConsultationOnServer(env, intent) {
   if (intent?.service !== 'saju-compat-premium' || !intent.userId) throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
   const request = preparedGgulRequest(env, intent, '/api/saju-compat-premium/start');
-  return handleStart(request, env, { userId: intent.userId });
+  return handleStart(request, env, { userId: intent.userId, requireExisting: true });
 }

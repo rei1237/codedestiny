@@ -646,7 +646,7 @@ async function findMonthlyEvidence(env, userObjectId, ids, idempotencyKey, prici
   };
 }
 
-async function resolveBillingEvidence({ env, userId, body, idempotencyKey, pricing }) {
+async function resolveBillingEvidence({ env, userId, body, idempotencyKey, pricing, requireExisting = false }) {
   const userObjectId = objectId(userId);
   if (!userObjectId) return null;
   const evidence = flattenEvidence(body);
@@ -698,6 +698,7 @@ async function resolveBillingEvidence({ env, userId, body, idempotencyKey, prici
 
   // Access tokens and a resumed session need no client-supplied pass label.
   // Confirm current entitlement on the server after looking for this request's paid evidence.
+  if (requireExisting) return null;
   const featureAccess = resolveFeatureAccessPolicy({ user: user || {}, pricing, coinCost: pricing.coinPrice });
   if (featureAccess.allowed) return {
     accessType: normalizeConsultAccessType(featureAccess.accessType), paymentId: "",
@@ -1464,6 +1465,7 @@ async function resolveStartAccess({ request, env, auth, body, normalized, idempo
     body,
     idempotencyKey,
     pricing,
+    requireExisting: auth.requireExisting === true,
   });
 }
 
@@ -2151,5 +2153,5 @@ export async function recoverUnstartedNativeConsultations(env,options){
 export async function startPreparedConsultationOnServer(env, intent) {
   if (intent?.service !== 'vedic-ai' || !intent.userId) throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
   const request = preparedGgulRequest(env, intent, '/api/vedic-ai/start');
-  return handleStart(request, env, { userId: intent.userId });
+  return handleStart(request, env, { userId: intent.userId, requireExisting: true });
 }

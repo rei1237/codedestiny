@@ -1,5 +1,5 @@
 import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
-import { deferStoredGgulDelivery, ggulNativeLeaseMs, ggulNativeBudgetMs, ggulNativeTimeoutMs } from '../lib/ggul-native-delivery.js';
+import { existingGgulPassAccess, deferStoredGgulDelivery, ggulNativeLeaseMs, ggulNativeBudgetMs, ggulNativeTimeoutMs } from '../lib/ggul-native-delivery.js';
 import { pinRepresentativeFacts, readRepresentativeFacts } from '../lib/representative-consumer-facts.js';
 import { createHash } from "node:crypto";
 import { resultStorageUnavailable, resultStorageFailurePayload } from "../lib/result-storage.js";
@@ -478,6 +478,8 @@ async function resolveServerAccess({ auth, user, pricing, idempotencyKey, inputH
     }
     return { ok: true, accessType: "paid", paymentId: clean(paidPayment.merchantUid || paidPayment.impUid || paymentId, 160), claimEvidenceIds: [String(paidPayment._id || ""), clean(paidPayment.requestId || paidPayment.idempotencyKey, 180)] };
   }
+
+  if (auth.requireExisting) return existingGgulPassAccess({ userId: auth.userId, user: user, featureKey: FEATURE_KEY, requestId: idempotencyKey });
 
   const featureAccess = resolveFeatureAccessPolicy({ user: user || {}, pricing, coinCost: pricing.coinPrice });
   if (featureAccess.allowed) {
@@ -2445,5 +2447,5 @@ export function serverExpertFollowUpAdapter(env) {
 export async function startPreparedConsultationOnServer(env, intent) {
   if (intent?.service !== 'love-secret-ai' || !intent.userId) throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
   const request = preparedGgulRequest(env, intent, '/api/love-secret-ai/start');
-  return handleStart(request, env, undefined, undefined, { userId: intent.userId });
+  return handleStart(request, env, undefined, undefined, { userId: intent.userId, requireExisting: true });
 }
