@@ -91,6 +91,14 @@ describe("봉투", () => {
 });
 
 describe("값 변환", () => {
+  test("주문 상세의 상담 링크는 올바른 연이 뷰티 주문에만 생긴다", () => {
+    const requestId = "yb-" + "a".repeat(32);
+    expect(toLegacyOrderDetail({ ...ORDER, requestId }).consultationHref).toBe("");
+    expect(toLegacyOrderDetail({ ...ORDER, featureKey: "yeoni-beauty-recipe", requestId: "../etc" }).consultationHref).toBe("");
+    expect(toLegacyOrderDetail({ ...ORDER, featureKey: "yeoni-beauty-recipe", requestId }).consultationHref)
+      .toBe("/yeoni-beauty/?orderId=" + requestId);
+  });
+
   test("식별자 마스킹은 구 구현과 같다 — 끝 4자만", () => {
     expect(maskIdentifier("imp_0123456789")).toBe("••••6789");
     expect(maskIdentifier("ab")).toBe("••••ab");

@@ -13,13 +13,17 @@
 | 화장품 유형과 선택 기준 | `label-purpose`, `texture-light`, `texture-rich`, `fragrance-label`, `budget-first` | 사용 부위와 용도, 가벼운 로션과 풍부한 크림 설명, 향료 표시와 지출 기준. 사용감 선택으로 피부 타입을 해석하지 않는다. [AAD · 간단한 피부 관리](https://www.aad.org/public/everyday-care/skin-care-basics/care/skin-care-budget) · [AAD · 제형과 표시](https://www.aad.org/public/everyday-care/skin-care-basics/dry/dermatologists-tips-relieve-dry-skin) · [CeraVe 미국 · 제형 비교](https://www.cerave.com/skincare/moisturizers/moisturizing-cream) |
 | 공식 정보가 확인된 완제품 | `cerave-us-moisturizing-cream` | 미국 제조사 안내의 얼굴·몸 사용, 사용감, 향료 표시와 사용법. 국내 유통·판매가·지역별 제품 표시의 일치 여부는 미확인이다. [CeraVe 미국 · Moisturizing Cream](https://www.cerave.com/skincare/moisturizers/moisturizing-cream) |
 | 공용 팩·홈케어 레시피 | `diy-review-pending` | 얼굴 적용 조건과 검토 증빙 미확인. 제공 후보는 0개이며 기본 홈케어를 안내한다. |
-| 기존 먹는 레시피 연결 | `lemon-chickpea-salad`, `chicory-chicken-salad`, `pumpkin-mushroom-risotto`, `ginger-scallion-tofu`, `seaweed-mushroom-soup` | `lib/lifestyle/recipes.mjs`의 기존 조리용 데이터 및 경로. 해당 항목은 식사 구역에만 노출된다. |
+| 오행 테마에 어울리는 음식 | `lemon-chickpea-salad`, `chicory-chicken-salad`, `pumpkin-mushroom-risotto`, `ginger-scallion-tofu`, `seaweed-mushroom-soup` | `lib/lifestyle/recipes.mjs`의 이름과 요리 경로를 사용한다. 한 테마에 실제 메뉴 두 가지와 그 맛이 어울리는 이유를 보여 준다. |
 
 `source_pending`은 출처 확인 전, `official_use_verified`는 공식 안내 또는 기존 서비스 정의에서 항목에 적은 범위 확인, `operator_reviewed`는 운영자 검토, `expert_reviewed`는 실제 전문가 검수를 뜻한다. 운영자·전문가 검토 완료로 표시된 항목은 없다. 두 검토 상태의 공용 팩을 추가하려면 검토자·검토 범위·일시와 함께 얼굴 사용 부위·재료·분량·시간·빈도·세안·보관 또는 폐기 각각을 뒷받침하는 출처가 필요하다. 제한 재료가 있는 팩과 자외선 차단제 제조·혼합은 배제한다.
 
-`BEAUTY_THEMES`는 목·화·토·금·수의 전통 오미와 디자인 모티프를 각각 저장한다. 먹는 레시피는 기존 분류를 연결한다. 피부 관리는 `use.purpose`, `use.limits`, `use.steps`와 선호 입력에서 결정한다. 녹차 색이나 한방 원료 일괄 분류로 용도나 적합성을 판단하지 않는다.
+`BEAUTY_THEMES`는 목·화·토·금·수의 전통 오미와 디자인 모티프를 각각 저장한다. 피부 관리는 `use.purpose`, `use.limits`, `use.steps`와 선호 입력에서 결정한다. 녹차 색이나 한방 원료 일괄 분류로 용도나 적합성을 판단하지 않는다.
+
+`yeoni-beauty-suggestions.mjs`는 오행별 색조 제품 유형, 바르는 부위와 방법, 색이 테마에 어울리는 이유, 음식 두 가지를 관리한다. 짧은 시간에는 색조 하나만 안내한다. 수(水)의 예시는 입술에 장밋빛 립스틱 한 겹과, 미역 버섯 두부 맑은국 또는 김 두부 참깨 주먹밥이다. 이 부분은 운영 초안 문구로 서버가 결합하며 LLM에 전송하지 않는다. 눈가에는 눈 화장용 제품을 사용하라는 안내는 FDA의 용도 구분을 참고했다. [화장품 사용 시 주의할 점](https://www.fda.gov/cosmetics/resources-consumers-cosmetics/using-cosmetics-safely)
 
 ## 생성과 저장
+
+새로 생성한 결과에 화장법과 추천 음식이 함께 저장된다. 두 항목을 추가하기 전의 버전 2 결과는 기존 본문과 참고 자료 기준으로 계속 검증·열람한다.
 
 1. `selectBeautyContent`는 2단계에서 투영한 승인 오행 후보와 최소 선택값을 검증한다. 목표에 따른 첫 우선순위, 관리 시간별 아침 순서, 사용감·향·예산별 선택 기준을 적용한다. 가격이 확인되지 않은 완제품 예시는 구매 예산 상한이 있거나 예산을 모를 때는 제외한다.
 2. 모델 입력은 오행 코드·선택값·예산 구간, 허용 후보 ID와 유형 코드, 허용 순서와 이유 코드다. 출처 문장, URL, 공식 사용법, 제품 라벨, 새 텍스트 작성용 자유 입력은 모델에 주지 않는다.

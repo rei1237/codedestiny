@@ -46,12 +46,12 @@ export default function RecipesPage() {
         <div>
           <p className={beautyStyles.badge}>가꾸는 레시피 · 모의 미리보기</p>
           <h2 id="recipes-beauty-title">{YEONI_BEAUTY_PRODUCT.title}</h2>
-          <p>오행 테마와 선호를 바탕으로 아침·저녁 관리 순서와 화장품 선택 기준을 함께 살펴봐요.</p>
+          <p>오행에서 고른 화장 색과 방법, 아침·저녁 관리 순서, 어울리는 음식을 살펴봐요.</p>
           <Link href={YEONI_BEAUTY_PRODUCT.path} prefetch={false} className={beautyStyles.link}>뷰티 레시피 보기</Link>
         </div>
       </aside>
     )}
-    <section id="recipes" className="mt-14 scroll-mt-6" aria-labelledby="recipe-list"><h2 id="recipe-list" className={headingClass}>먹는 레시피 · 오행 요리 웹툰</h2>
+    <section id="recipes" className="mt-14 scroll-mt-6" aria-labelledby="recipe-list"><h2 id="recipe-list" className={headingClass}>오행별로 어울리는 음식</h2>
       <nav aria-label="오행의 맛별 레시피" className="mt-4 flex flex-wrap gap-x-6">{flavours.map(([element, taste], i) => <a key={element} className={linkClass} href={`#flavour-${i}`}>{element} · {taste}</a>)}<a className={linkClass} href="#fire-brewing">화(火) 번외 · 발효주</a></nav>
       {flavours.map(([element, taste], i) => <section key={element} id={`flavour-${i}`} className="mt-10 scroll-mt-6" aria-labelledby={`flavour-title-${i}`}><h3 id={`flavour-title-${i}`} className="text-2xl font-semibold text-[var(--ia-ink)]">{element} · {taste}을 즐기는 다양한 방법</h3>{element === "화(火)" && <p className="mt-3 max-w-[55ch] leading-8">커피 한 숟갈의 쌉쌀함부터 카카오, 여주, 루콜라까지. 다른 재료로 네 가지 쓴맛을 만나 보세요.</p>}<div className={styles.shelf}>{recipesFor(element).map((r) => <article key={r.slug} className={styles.cover}>
         <Link prefetch={false} href={recipePath(r)} aria-label={`${r.name} 레시피 보기`} className="block focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ia-accent)]"><Image src={recipeImage(r)} alt={r.ingredientTheme ? `${r.name} 완성 요리 일러스트` : `${r.host ?? '연이'}의 ${r.name} 요리 장면 일러스트`} width={720} height={480} loading="lazy" sizes="(min-width:640px) 420px, 100vw" className="aspect-[3/2] w-full rounded-xl object-cover" /></Link>

@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { YEONI_BEAUTY_PRODUCT } from '@/lib/lifestyle/yeoni-beauty-contract.mjs';
 import { YEONI_BEAUTY_POLICY } from '@/lib/lifestyle/yeoni-beauty-policy.mjs';
 import { beautyContent } from '@/lib/lifestyle/yeoni-beauty-catalog.mjs';
+import { buildBeautySuggestions } from '@/lib/lifestyle/yeoni-beauty-suggestions.mjs';
 import BeautyInputPreview from '../dev/yeoni-beauty/BeautyInputPreview';
 import styles from '../dev/yeoni-beauty/preview.module.css';
 
@@ -17,10 +18,11 @@ export const metadata: Metadata = {
 
 const portrait = '/images/master-profiles/yeoni-love-portrait.webp';
 const amount = new Intl.NumberFormat('ko-KR').format(YEONI_BEAUTY_PRODUCT.priceKRW);
+const example = buildBeautySuggestions('water', 3);
 const sample = [
-  { heading: '오행 테마', item: null, caption: '수(水) · 잔잔한 물결. 부드러운 청색을 오늘 관리의 테마로 골라요.' },
-  { heading: '아침 순서', item: beautyContent('morning-water'), caption: '관리 시간이 짧을 때 시작할 수 있는 세안 순서예요.' },
-  { heading: '보유 제품부터', item: beautyContent('budget-first'), caption: '이미 가지고 있는 제품의 표시를 먼저 읽는 선택이에요.' },
+  { heading: example.makeup.product, caption: example.makeup.step, detail: example.makeup.why },
+  { heading: '아침 관리', caption: beautyContent('morning-water')?.summary },
+  { heading: example.foodSuggestions.items[0].title, caption: example.foodSuggestions.items[0].reason },
 ];
 
 export default function YeoniBeautyPage() {
@@ -30,7 +32,7 @@ export default function YeoniBeautyPage() {
       <nav className={styles.crumb} aria-label="이전 메뉴">
         <Link href="/ggulggul/#cdSignatureConsult" prefetch={false}>대표 상담</Link>
         <span aria-hidden="true">·</span>
-        <Link href="/recipes/" prefetch={false}>먹는 레시피</Link>
+        <Link href="/recipes/" prefetch={false}>오행 요리</Link>
       </nav>
       <header className={styles.hero}>
         <div className={styles.heroArt}>
@@ -42,7 +44,7 @@ export default function YeoniBeautyPage() {
           <p className={styles.tag}>연이 · 가상 뷰티 가이드</p>
           <h1>{YEONI_BEAUTY_PRODUCT.title}</h1>
           <p className={styles.subtitle}>나를 가꾸는 시간, 내게 맞는 루틴부터</p>
-          <p>전통 오행 테마와 일반적인 미용 정보를 바탕으로 화장품 선택 기준과 홈케어를 정리해 드려요.</p>
+          <p>어떤 색으로 화장할지, 어떤 화장품을 고를지 함께 살펴봐요. 오행 테마에 어울리는 음식도 추천해 드려요.</p>
           <div className={styles.actions}>
             <a className={styles.primary} href="#beauty-order">연이의 뷰티 레시피 받기</a>
             <a className={styles.secondary} href="#beauty-sample">결과 예시 보기</a>
@@ -55,14 +57,14 @@ export default function YeoniBeautyPage() {
         <div className={styles.sectionLead}>
           <p className={styles.tag}>가상 결과 예시</p>
           <h2 id="sample-heading">연이가 정리한 아침의 한 장</h2>
-          <p>가상 프로필의 수 테마와 3분 선택을 사용한 예시예요.</p>
+          <p>수(水) 테마가 나온 가상 프로필로 만든 예시예요. 관리 시간은 3분을 골랐어요.</p>
         </div>
         <Image className={styles.scene} src="/images/yeoni-beauty/moonlit-vanity-v1-900.webp" width={900} height={600}
           loading="lazy" alt="달빛이 드는 화장대에서 브러시를 든 인간형 연이와 꽃돼지 연이"
           sizes="(max-width: 720px) 90vw, 820px" />
         <dl className={styles.previewCards}>
-          {sample.map(({ heading, item, caption }) => <div key={heading}><dt>{heading}</dt><dd>
-            <p>{caption}</p>{item && <p>{item.summary}</p>}
+          {sample.map(({ heading, caption, detail }) => <div key={heading}><dt>{heading}</dt><dd>
+            <p>{caption}</p>{detail && <p>{detail}</p>}
           </dd></div>)}
         </dl>
       </section>

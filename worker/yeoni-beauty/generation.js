@@ -6,6 +6,7 @@ import {
 import {
   BEAUTY_CATALOG, BEAUTY_CATALOG_VERSION, BEAUTY_THEMES, beautyContent, canUseBeautyDiy,
 } from '../../lib/lifestyle/yeoni-beauty-catalog.mjs';
+import { buildBeautySuggestions, MAKEUP_USE_REFERENCE } from '../../lib/lifestyle/yeoni-beauty-suggestions.mjs';
 
 const LEADS = {
   familiar: '이미 잘 쓰고 있는 제품부터 살펴봐요. 연이가 아침과 저녁에 이어갈 순서를 정리했어요.',
@@ -71,7 +72,7 @@ export function selectBeautyContent(choices, theme) {
     && preferences.texturePreference === 'rich' && preferences.fragrancePreference === 'fragrance_free'
     ? 'cerave-us-moisturizing-cream' : null;
 
-  return { firstPriority, priorityIds, reasonChoices, morning, evening, criteria, homeOptions, foodRecipe, product,
+  return { firstPriority, priorityIds, reasonChoices, morning, evening, criteria, homeOptions, foodRecipe, product, routineMinutes: preferences.routineMinutes,
     leads: compact ? ['simple'] : ['familiar', 'simple'] };
 }
 
@@ -119,7 +120,7 @@ export function mockBeautyPlanner({ options }) {
   });
 }
 
-function assemble(plan, selection, theme) {
+function assemble(plan, selection, theme, withSuggestions = true) {
   const references = new Map();
   const card = id => {
     const item = beautyContent(id);
@@ -152,7 +153,16 @@ function assemble(plan, selection, theme) {
     limitations: ['선호를 바탕으로 정리한 일반적인 관리 정보예요. 피부 상태나 질환을 판정하지 않아요.',
       '피부의 변화 시점, 개인의 안전과 알레르기 위험 제거를 보장할 수 없어요.'],
   };
-  return { ...result, references: [...references.values()] };
+  if (!withSuggestions) return { ...result, references: [...references.values()] };
+  return {
+    ...result,
+    finishedProducts: result.finishedProducts.map(product => ({
+      ...product,
+      reason: '크림처럼 풍부한 사용감을 고르고 향을 피하고 싶다고 답해 주셨어요. 이 크림은 미국 제조사 페이지에서 제형과 향료 무첨가 표시를 확인했어요.',
+    })),
+    ...buildBeautySuggestions(theme.candidates[0], selection.routineMinutes),
+    references: [...references.values(), { ...MAKEUP_USE_REFERENCE }],
+  };
 }
 
 function matchesResult(actual, expected) {
@@ -166,7 +176,8 @@ export function isSavedBeautyResult(result, { preferences, theme, plan } = {}) {
   if (result?.version !== 2 || result.contentVersion !== BEAUTY_CATALOG_VERSION || !theme) return false;
   const selection = selectBeautyContent(preferences, theme);
   const valid = parseBeautyPlan(JSON.stringify(plan), selection);
-  return Boolean(valid && matchesResult(result, assemble(valid, selection, theme)));
+  const hasSuggestions = Object.hasOwn(result, 'makeup') || Object.hasOwn(result, 'foodSuggestions');
+  return Boolean(valid && matchesResult(result, assemble(valid, selection, theme, hasSuggestions)));
 }
 
 export async function generateBeautyResult({ choices, theme, planner, clock, singleAttempt = false }) {

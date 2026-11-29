@@ -36,6 +36,7 @@ test('time, budget, texture, fragrance and goal change the actual approved outpu
   expect(rich.result.selectionCriteria.map(item => item.candidateId)).toEqual(['label-purpose', 'texture-rich', 'fragrance-label']);
   expect(rich.result.routine.morning[0].candidateId).toBe('gentle-cleanse');
   expect(rich.result.finishedProducts[0].candidateId).toBe('cerave-us-moisturizing-cream');
+  expect(rich.result.finishedProducts[0].reason).toContain('향료 무첨가 표시');
   expect(rich.result.routine.morning.some(item => item.candidateId === 'cerave-us-moisturizing-cream')).toBe(false);
   const choices = { goal: 'moisturizing', budgetKRW: null, routineMinutes: 10, texturePreference: 'rich', fragrancePreference: 'fragrance_free' };
   const reversed = { ...rich.plan, priorities: [...rich.plan.priorities].reverse() };
@@ -47,12 +48,31 @@ test('the five themes change cultural motifs and food links while skincare eligi
   for (const [element, definition] of Object.entries(BEAUTY_THEMES)) {
     const data = await planFor(choices, { ...theme, candidates: [element] });
     expect(data.result.foodRecipe.id).toBe(definition.recipeId);
+    expect(data.result.foodSuggestions.items[0].id).toBe(definition.recipeId);
+    expect(data.result.foodSuggestions.items).toHaveLength(2);
+    expect(data.result.foodSuggestions.items.every(item => item.reason && item.path.startsWith('/recipes/'))).toBe(true);
+    expect(data.result.references.some(ref => ref.id === data.result.makeup.sourceId)).toBe(true);
+    expect(data.result.makeup.why).toContain(definition.traditional.slice(0, 1));
     expect(data.result.foodRecipe.path).toBe('/recipes/' + definition.recipeId + '/');
     expect(data.result.theme.motifs[0]).toMatchObject({ traditional: definition.traditional, design: definition.design });
     expect(data.result.routine.morning.map(item => item.candidateId)).toEqual(['gentle-cleanse', 'familiar-moisturizer', 'day-protection']);
     expect(data.result.homeCare.recommendation).toBeNull();
     expect(data.result.homeCare.alternative.candidateId).toBe('basic-homecare');
   }
+});
+
+test('quick makeup has one step and saved reports retain their original presentation', async () => {
+  const choices = { routineMinutes: 3 };
+  const { result, plan } = await planFor(choices);
+  expect(result.makeup).toMatchObject({ product: '차분한 장밋빛 립스틱', optional: null });
+  expect((await planFor({ routineMinutes: 10 })).result.makeup.optional).toContain('아이섀도');
+  const oldResult = { ...result, references: result.references.filter(ref => ref.id !== result.makeup.sourceId) };
+  delete oldResult.makeup;
+  delete oldResult.foodSuggestions;
+  const context = { preferences: choices, theme, plan };
+  expect(isSavedBeautyResult(oldResult, context)).toBe(true);
+  expect(isSavedBeautyResult({ ...result, makeup: { ...result.makeup, step: '레몬즙을 발라보세요.' } }, context)).toBe(false);
+  expect(isSavedBeautyResult({ ...result, foodSuggestions: { taste: '', items: [] } }, context)).toBe(false);
 });
 
 test('DIY requires named review and evidence for every use condition and gates prohibited materials', () => {
@@ -93,7 +113,7 @@ test('retries invalid model output only once, ships no static completion and sen
   const recovered = await planFor({ goal: 'moisturizing' }, theme, planner);
   expect(recovered.attempts.map(item => item.state)).toEqual(['failed', 'completed']);
   expect(planner.mock.calls.map(([, options]) => options.retry)).toEqual([false, true]);
-  expect(JSON.stringify(planner.mock.calls[0][0])).not.toMatch(/https:|2026-11-29|calculationVersion|CeraVe|profileId/);
+  expect(JSON.stringify(planner.mock.calls[0][0])).not.toMatch(/https:|2026-11-29|calculationVersion|CeraVe|profileId|아이섀도|foodSuggestions/);
   const bad = jest.fn().mockResolvedValue('{"diagnosis":"mock","recipe":"new formula"}');
   expect(await planFor({}, theme, bad)).not.toHaveProperty('result');
   expect(bad).toHaveBeenCalledTimes(2);
