@@ -1,16 +1,16 @@
 ---
 status: in-progress
 updated: 2026-11-29
-next: 후기 작성 공개 동의 UI와 두 서비스 홈 공개 후기 구현, 검증 후 운영 배포
+next: 기존 main의 토스 번들 용량 CI 실패 수정 범위 답변 확인 후 main 통합·검사·push·운영 배포
 ---
 # 첫 행동
-이 문서와 CLAUDE.md를 읽고 git status를 확인한다. worker 후기 회귀 검사 결과를 확인한 뒤 UI를 연결한다.
+이 문서와 CLAUDE.md를 읽고 이 격리 워크트리의 git status를 확인한다. 후기 구현·로컬 검증은 완료됐다. 아래 기존 main CI 차단 기록부터 확인한다.
 
 # 지금 상태
 - 브랜치 wt/public-reviews-20261129-211247, 워크트리 D:/Development/code-destiny/.worktrees/public-reviews-20261129-211247
-- 기반 7fb6022655942d1d1c3aaac2238eb9011577474b, 마지막 커밋 20a6a12709 (꽃 관리자 링크와 오류 안내). 아직 push 안 함.
+- 기반 7fb6022655942d1d1c3aaac2238eb9011577474b, 마지막 구현 커밋 7b6f4a01ef (두 홈 후기와 공개 동의 UI). 아직 push·배포 안 함.
 - main에는 타 세션 미커밋 변경이 다수 있어 공식 safe-worktree로 격리했다. 섞거나 지우지 않는다.
-- 서버 후기 변경은 현재 이 워크트리의 미커밋 변경이며 모두 이 작업 소유.
+- 구현 세 커밋: 20a6a12709 관리자 꽃/오류 UI, ea96e40401 서버 동의/공개/캐시, 7b6f4a01ef 두 홈·작성·목록 UI. 모두 이 작업 소유이며 커밋 완료.
 
 # 승인 상태
 2026-11-29 사용자 원문: “영냥이, 꿀꿀운세 사이트 모두에 공개 후기 파트를 뛰어난 디자인으로 설계해서 단계별로 구현해줘 운영에도 반영이 되어야해”, 이후 “Please implement the plan.” 운영 배포 1회 승인됨. 다시 묻지 않는다.
@@ -28,7 +28,8 @@ next: 후기 작성 공개 동의 UI와 두 서비스 홈 공개 후기 구현, 
 - 공개 Cache-Control은 응답 래퍼가 no-store, no-cache, must-revalidate로 강화하므로 no-store 포함 여부 검사.
 - check:fast 계획은 critical로 승격됨. 최종 변경 후 한 번 실행하고 개별 전체 빌드/테스트 중복하지 않는다.
 - impeccable context/craft-floor 읽음. 실제 화면 데스크톱/모바일 검수 후 디자인 reviewer 사용.
-- ego-browser 기존 taskSpace 25 사라짐. 필요하면 새 taskSpace 생성, 지침 재확인.
+- ego-browser taskSpace31 종료 및 mock 서버 중지 완료. 새 검수가 필요하면 스킬 지침에 따라 새 taskSpace 생성.
+- delivery-and-ci.md 정본: production dispatch 뒤 배포 런을 폴링하지 않고 URL을 보고한다. 배포 완료/운영 SHA 일치는 실제 확인 전 단정하지 않는다.
 
 # 설계
 - footer 꽃은 /admin/login/ 네이티브 링크로 JS 오류와 분리.
@@ -41,8 +42,8 @@ next: 후기 작성 공개 동의 UI와 두 서비스 홈 공개 후기 구현, 
 # 단계
 - [x] 꽃 링크/오류 UI 복구, jsdom 3개 통과, 20a6a12709 커밋
 - [x] 서버 동의/공개/캐시: 45개 테스트 통과, ea96e40401 커밋
-- [x] 작성자 동의/미리보기, 두 홈/전체 후기 UI (후속 변경 미커밋)
-- [ ] mock QA, 모바일/데스크톱 시각 검수, check:fast, 커밋
+- [x] 작성자 동의/미리보기, 두 홈/전체 후기 UI, 7b6f4a01ef 커밋
+- [x] mock QA, 모바일/데스크톱 시각 검수, check:fast 계획 전 단계 완료, 커밋
 - [ ] main 통합/사전 push 검사/push/CI 확인
 - [ ] 승인된 운영 배포 및 Pages/Worker 버전 확인
 - [ ] 문서 done, 자신의 임시 파일 및 워크트리 정리
@@ -59,6 +60,16 @@ next: 후기 작성 공개 동의 UI와 두 서비스 홈 공개 후기 구현, 
 - TypeScript와 lint 통과. Node 전체 6059개 중 6056 통과, 3개 실패는 오류 안내 inline display 기대값 1개와 새 CSS 캐시 키 누락 2개. 원인 수정 후 해당 3개 및 인접 3개 모두 통과. 전체 재실행은 반복하지 않음.
 - public-reviews 4개: 마스킹/이스케이프/빈 상태/재시도/탭 복귀/리사이즈/펼침·포커스 보존 통과.
 - 독립 디자인 detector 경고 0. 대비 검증 통과. 미동의 상태 안내와 탭 복귀 펼침 소실 P2 두 건 수정 후 관련 테스트 통과.
-- 후속 official 계획 검사는 .tmp/review-qa/final-checks.txt에서 실행 중. Worker 빌드/Jest 완료 확인 필요.
+- 후속 official 계획 검사 완료: Worker dry-run 빌드/인코딩 검사 통과. 전체 Jest 514 suites passed, 1 suite skipped; 8954 tests passed, 1 skipped; 853.519초. 최종 ALL PASSED.
 - origin/main이 f84d74f960으로 갱신됨(별도 연이뷰티 작업). UI 커밋 후 이 SHA를 워크트리에 merge하고 생성물을 동기화할 것.
 - 기본 main 체크아웃은 원격보다 535커밋 뒤이고 다수 타 세션 미커밋이 겹친다. 거기에 merge/reset/stash 금지. 격리 워크트리의 최신 원격 통합 후 fast-forward push HEAD:main으로 원격 main에 직접 전달하고, 공식 worktree:remove는 origin/main 기준으로 병합을 확인하므로 기본 체크아웃을 보존한 채 정리 가능하다.
+
+## 현재 차단과 다음 행동
+- 2026-11-29 기존 원격 main f84d74f960c728c80791ea0a46fced2b359f47bd의 CI https://github.com/rei1237/codedestiny/actions/runs/46263478647 가 실패했다. 아직 이 워크트리 변경은 하나도 원격에 없다.
+- Critical checks → Verify Toss miniapp and offline platform contracts: `expanded bundle exceeds 100000000 bytes: 110116205`. 이번 후기와 무관한 기존 토스 번들 크기 초과. 타입/린트·Pages/Worker 빌드·static guards는 해당 main CI에서 통과했다.
+- CLAUDE.md 및 delivery-and-ci.md의 “기존 main이 타 변경 때문에 빨간 상태면 그 위에 push하지 않는다” 규칙에 따라 push/배포 보류. 사용자에게 토스 크기 초과 수정까지 범위 확장할지 async 질문했고 답변 대기 중. 기존 운영 배포 승인은 유효하므로 다시 묻지 않는다. CI 게이트 우회·제한 상향·실패 무시 금지.
+- 후기 변경은 최신 원격 main과 아직 merge하지 않았다. 범위 확장 답변이나 기존 CI 복구 확인 후, 격리 워크트리에서 origin/main을 통합한다. 사이트맵 ledger 충돌은 정본 생성기로 재생성한다.
+- 7b6f4a01ef에서 `npm run check:pre-push` exit 0: home registry64, public mirror fresh, sitemap1118, llms, SEO entity77, repo hygiene 모두 통과. 통합 뒤에는 새 커밋 트리에서 다시 실행한다.
+- 질문 답변 후 기존 실패를 복구하는 경우 최소 수정·관련 검증·독립 커밋한다. 후기 구현을 반복하거나 이미 통과한 전체 검사를 불필요하게 다시 실행하지 않는다.
+- 이후 clean 확인 → check:pre-push → `git push origin HEAD:main` → 승인된 `gh workflow run cloudflare-pages-deploy.yml --ref main -f mode=production`. 릴리스 Actions가 Pages/Worker SHA·스모크·롤백을 수행한다. CI는 다음 push 또는 최종 보고 직전 1회 확인하고 폴링하지 않는다.
+- 배포 미완료이므로 문서는 in-progress, 미푸시 워크트리는 보존한다. 완료 후 이 문서를 done으로 닫고 push한 뒤 공식 remove-worktree로 자신의 워크트리만 정리한다.
