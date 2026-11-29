@@ -1,0 +1,42 @@
+---
+status: in-progress
+updated: 2026-11-29
+next: "공유 main의 기존 변경이 안전하게 정리되면 갱신하고, 보류된 검증·병합·전달부터 이어간다."
+---
+
+# 연이의 오행 뷰티 레시피 1단계 전달
+
+## 첫 행동
+
+아래 경로에서 `docs/yeoni-beauty/IMPLEMENTATION_STATUS.md`를 읽고 `git status --short --branch`와 `git log -2 --oneline`으로 위치를 확인한다. 공유 `main`의 미커밋 작업은 보존한다. 저장소 지침에 따라 안전하게 정리된 것이 확인되면 원격을 조회한 뒤 변경을 병합한다.
+
+```powershell
+Set-Location -LiteralPath 'D:/Development/code-destiny/.tmp/worktrees/yeoni-beauty-20261129-131907'
+Get-Content -LiteralPath 'D:/Development/code-destiny/.tmp/worktrees/yeoni-beauty-20261129-131907/docs/yeoni-beauty/IMPLEMENTATION_STATUS.md'
+git status --short --branch
+git log -2 --oneline
+```
+
+## 지금 상태
+
+- 공유 `main`은 조사 시점 `591c651138`, 원격 기준은 `0d073d8d03`이다. 격리 브랜치는 `wt/yeoni-beauty-20261129-131907`이다. 1단계 골격의 커밋은 `52b4d65f55`이다.
+- `git read-tree -m -u -n HEAD 52b4d65f55`는 공유 `main`의 미추적 `__tests__/ui/legacy-home-head.test.mjs`가 병합에서 덮어써질 수 있다고 반환했다. 파일과 인덱스를 바꾸지 않은 확인이다. 이 범위 때문에 병합과 푸시는 보류했다.
+
+## 승인 상태
+
+- 2026-11-29 사용자 승인 `Please implement the plan.` 범위는 1단계 상품 골격·가상 미리보기·검증·문서다.
+- 운영 배포, 실결제·환급, 외부 AI 실호출, 운영 DB 쓰기는 승인 범위 밖이다. 가격·결제수단·공급자 처리·보관 기간은 상태 문서의 미확인 항목을 따른다.
+
+## 작업 규칙과 함정
+
+- 공유 체크아웃에서 병합을 강행하거나 저장소의 기존 변경을 정리하는 명령을 실행하지 않는다. 검증·병합 뒤에만 워크트리를 배수한다. 공유 `node_modules`는 정션이다.
+- 서버 호출은 저장소의 mock 기본 설정을 사용한다. 제한 환경에서 기존 Git 훅의 임시 로컬 Git 전송이 실패했다. 개별 테스트를 로컬 전송이 가능한 환경에서 재실행해 통과했다. 기존 운세 테스트도 모의 네트워크 차단 환경에서 실패가 관측됐다.
+
+## 설계와 단계
+
+- [상품 계약과 실제 연결표](../yeoni-beauty/IMPLEMENTATION_STATUS.md)가 후속 단계의 기준이다. 공개 진입·신규 판매의 두 값은 모두 비활성이고 기존 주문 규칙은 별도 함수다.
+- [x] 골격, 개발 미리보기, 상품·개인정보 명세 구현
+- [x] 관련 Jest 7개 스위트·134개 통과, 브라우저 4개 너비 및 핵심 상호작용 검수
+- [ ] 전체 `check:fast`의 기존 테스트 실패를 해소하거나 기준선에서 재현해 결과 확정
+- [ ] 공유 `main`에 병합 → `check:pre-push` → push → main CI 1회 확인 → 워크트리 배수
+- [ ] 2단계의 검토 후보 콘텐츠와 서버 사주 연결을 가상 프로필로 검증
