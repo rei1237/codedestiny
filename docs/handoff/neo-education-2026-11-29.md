@@ -1,10 +1,26 @@
 ---
 status: in-progress
-updated: 2026-11-29
-next: 기존 main CI 실패 복구 여부를 1회 확인한다. 해결됐을 때만 origin/main을 통합하고 pre-push·정상 FF push·CI 1회 확인·worktree 정리를 진행한다.
+updated: 2026-11-30
+next: 최신 main 통합 완료. 진행 중인 최종 critical 검사와 Toss 빌드 결과를 확인하고 문서 종료·pre-push·정상 push·CI 확인·두 worktree 정리를 진행한다.
 ---
 
 # 네오의 별빛 진로 지도 · 구현 및 전달 기록
+
+## 2026-11-30 재개 정본 — 아래 이전 기록보다 우선
+
+- 사용자 추가 승인: Toss 용량 CI 원인 수정·복구, 이후 네오 최신 main 통합·검증·푸시·worktree 정리. 운영 배포/신규 판매 off 유지.
+- CI 복구 확인: `29c6779a4ddabb2a59689cfad71e151731240942`의 https://github.com/rei1237/codedestiny/actions/runs/46321009450 전체 성공(critical/Toss 포함). 후속 문서 `01124de4db5570491454e0b7c2b0d0151a954477`도 https://github.com/rei1237/codedestiny/actions/runs/46321579657 성공. 그 뒤 뷰티 문서만 추가된 `9b20e0675e1af414aff80509000dfda8b0c22943`까지 통합했다.
+- 현재 네오 HEAD `f832785f46a95087cf92b024b8900cddcd39f892` (원격 미전달). `e193c56b31` 최신 main merge, `9557abdfb6` CI 가드 추가 merge, `f832785f46` 커밋 범위 diff 검사에서 발견한 파일 끝 공백만 제거.
+- 충돌: 홈 picker/가격 registry의 양쪽 import·네오 카드/기존 뷰티 판매 조건을 보존했다. 주문 자동 병합은 양쪽 검증/returnPath를 확인했다. 사이트맵은 최신 원장을 기준으로 정본 생성기를 돌려 해결했다. 공개 후기의 네오 제외도 유지했다.
+- 통합 targeted: Node58/58, Jest7 suites102/102 통과. 네오 명리/입력/동의/삭제/analytics, 결제/자녀 고정/복구, 기존 뷰티 checkout, 공개 후기 경계를 포함한다.
+- Toss 작업 `a2911e0b2c`는 이미 main에 전달됨. 초기 CI의 숙요 화면 검사 경합은 `414d8128da`로 별도 수정하여 네오에 포함했다. 실제 화면·애니메이션은 그대로, DOM에서 제거된 장식 이미지 노드를 다시 읽지 않도록 검증 스냅샷을 원자적으로 얻는다. 로컬 동일 실패 재현 후 4너비·27숙·25글 브라우저 검사 통과.
+- Toss worktree 공식 critical 완료: Node6053/6053, Jest513 suites8950 tests 통과/기존skip1, 결제78검사·lint·typecheck·정책·Worker dry-run 통과. 세부는 Toss handoff.
+- 현재 네오 공식 검사: `npm run check:fast -- --base=9b20e0675e1af414aff80509000dfda8b0c22943 --committed-head`, exec session81756, `.tmp/neo-final-check.log`. 최초 실행은 끝 공백 검사에서 즉시 멈췄고 수정 후 같은 계획을 재개했다.
+- 통합 Toss `npm run build --prefix apps/toss`, exec session49559, `.tmp/neo-toss-build.log`. 완료 여부/실측은 로그에서 확인한다. 업로드 아님.
+- 정리: Toss worktree를 먼저 제거하고 네오를 나중에 제거한다. **두 worktree 모두 `apps/toss/node_modules` junction을 root 설치본으로 만들었다.** 공통 제거기는 중첩 junction을 처리하지 않으므로 정확한 절대경로·LinkType 확인 후 junction 자체만 먼저 해제한다. root node_modules는 공통 제거기가 처리한다. `.tmp`/숙요 검사 `.impeccable/basic-fortune/house`도 자기 산출물이다.
+- 원래 main checkout의 타 세션 dirty 변경은 보존한다. 다른 세션의 배포 기록이 main 문서에 있어도 이 작업은 배포를 실행하지 않으며, 네오 판매 false/fulfillmentReady false/정책 draft를 유지한다.
+
+## 이전 구현 기록 (2026-11-29)
 
 ## 첫 행동
 

@@ -1,7 +1,7 @@
 ---
 status: in-progress
-updated: 2026-11-29
-next: 기존 원격 main CI 실패가 해결되면 최신 main을 통합하고 전달 게이트를 재확인한 뒤 push한다. 운영 판매와 배포는 별도 승인 전까지 유지한다.
+updated: 2026-11-30
+next: CI 복구 및 최신 main 통합 완료. 통합 critical 검사·Toss 패키지 용량 확인 후 전달하고 자기 worktree를 정리한다. 운영 배포와 신규 판매는 비활성 유지한다.
 ---
 
 # 네오의 별빛 진로 지도 구현 상태
@@ -72,8 +72,18 @@ awaiting_payment → funding_pending → queued → generating → validating �
 
 실제 변경파일 목록은 git commit과 각 상세문서에 기록한다. 타 세션 변경이 있는 원래 main을 보존한 격리 worktree에서 수행하며 원래 main reset/stash 금지.
 
-## 원격 전달 조건
+## 2026-11-29 원격 전달 보류 기록 (원인 복구됨)
 
 2026-11-29 확인한 원격 main `f84d74f960c728c80791ea0a46fced2b359f47bd`는 [기존 CI](https://github.com/rei1237/codedestiny/actions/runs/46263478647)가 실패했다. Toss miniapp expanded bundle 110116205 bytes가 한도100000000을 초과했다. 이번 네오 커밋은 아직 원격에 없으므로 이 실패의 원인으로 보지 않는다. 저장소 규칙에 따라 빨간 main 위에 push를 추가하지 않는다. 로컬 검증/커밋은 진행하며 전달 전 기존 실패 해결과 최신 main 통합이 필요하다. 운영 배포와 별개의 전달 보류다.
 
 로컬 구현 커밋: `a554a0f036` (입력/정책/생성/결제/UI), `abad81a075` (앱 결제·공개후기 제외 및 회귀), `495fe99444` (유료 생성/복구 점검 등록). 구현은 보존하고 아직 전달되지 않은 worktree를 강제로 지우지 않는다. 로컬 mock 서버·브라우저는 종료했다. 재개 정본: `docs/handoff/neo-education-2026-11-29.md`.
+
+## 2026-11-30 CI 복구와 통합 검증
+
+Toss 반응 atlas8개의 중복 패키징 원인을 수정한 `a2911e0b2c`가 main에 전달됐다. 한도100000000 유지, 로컬 expanded110121497→98686048, AIT85500932. 원본 URL·프레임·정적 폴백 유지, offline 모드는 원본 로컬 경로 유지. Toss1811/1811 통과. 이후 최신 main `29c6779a4d`의 [전체 CI](https://github.com/rei1237/codedestiny/actions/runs/46321009450)가 통과해 전달 차단이 해소됐다. 후속 문서 변경까지 `9b20e0675e`를 네오에 통합했다.
+
+홈 카드/가격 registry의 충돌은 두 상품을 모두 보존했고, 주문의 자녀 연결과 뷰티의 새 결제 조건을 함께 확인했다. 최신 공개 후기 변경의 개인정보 경계도 보존했다. 정본 홈·미러·사이트맵 생성 완료. 통합 targeted Node58/58 및 Jest7 suites102/102 통과. 전체 통합 critical 및 Toss 패키지 빌드는 진행 중이며 결과를 별도로 기록한다. 최초 커밋 범위 공백 검사는 파일 끝 빈줄14개를 제거한 뒤 재개했다. 동작 변경은 없다.
+
+Toss 복구 worktree의 전체 critical은 Node6053/6053, Jest8950통과/1skip 및 정책·lint·typecheck·Worker build 통과. 초기 복구 CI에서 발견된 숙요 화면 가드의 애니메이션 제거 경합도 로컬 재현 후 수정했다. 같은 브라우저 실행에서 이미지 상태·투명 배경 스냅샷을 반환하며 시각 조건은 그대로다. 4너비/27숙/25글/오류0 확인.
+
+운영 배포·실결제·실LLM·운영DB 쓰기를 실행하지 않았다. 신규 판매 false, fulfillmentReady false, 정책 draft/시행일null, 보관기간 미정은 유지한다. 다른 세션의 원래 main 변경과 배포 기록은 이 작업에서 변경하지 않는다.
