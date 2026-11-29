@@ -56,9 +56,9 @@ function retryHeld(doc, status, now) {
 }
 export function recordStatus(doc, source, now = Date.now()) {
   // 라이트 사주 풀이는 해금 행이다. 목록 조건이 ACTIVE 만 고르므로 열람 가능한 저장 상태다.
-  if (source.id === 'yeoni-beauty') {
+  if (['yeoni-beauty', 'neo-education'].includes(source.id)) {
     if (['refund_pending','refund_review'].includes(doc.status)) return 'refund_pending';
-    if (doc.status === 'queued') return 'generating';
+    if (['queued', 'validating', 'persisted'].includes(doc.status)) return 'generating';
   }
   if (source.id === 'saju-bundle') return doc.status === 'ACTIVE' ? 'saved' : 'revoked';
   const refund = doc.llmMeta?.deliveryRefund?.status;
@@ -109,7 +109,7 @@ export function recordMetadata(source, doc) {
   return { id, source: source.id, key: `${source.id}:${id}`, serviceId: featureKey || source.id, serviceName: name,
     // 후기 작성 링크(/reviews/?write=1&product=…)가 쓰는 카탈로그 slug. 콘텐츠 ID 가 아니다.
     reviewProductId: product?.productId || '',
-    title: titleFields.map(field => clean(readRecordField(doc, field), 200)).find(Boolean) || bundleTitle || name,
+    title: source.id === 'neo-education' ? `${clean(doc.subject?.nickname, 30) || '아이'}의 성장 기록` : titleFields.map(field => clean(readRecordField(doc, field), 200)).find(Boolean) || bundleTitle || name,
     question: bundleTitle ? '' : questionFields.map(field => clean(readRecordField(doc, field))).find(Boolean) || clean(doc.questionExcerpt) || clean(doc.summaryExcerpt) || (clean(doc.profileName, 80) ? `${clean(doc.profileName, 80)} 프로필` : ''),
     createdAt: doc.createdAt && Number.isFinite(Date.parse(doc.createdAt)) ? new Date(doc.createdAt).toISOString() : null,
     status, group: source.dynamic ? variant?.group || source.group : source.group, character: clean(doc.persona || doc.characterId || source.character, 30),
@@ -201,6 +201,7 @@ export async function listRecords(userId, params, readPage = async (source, quer
     ...(source.id === 'chat-consultation' ? { refundStatus:'$generationCheckpoint.deliveryRefund.status',manifestCount: { $size: { $ifNull: ['$snapshot.manifest', []] } } } : {}),
     ...(source.id === 'executions' ? { partCount: { $size: { $objectToArray: { $ifNull: ['$metadata.paidNarrative.parts', {}] } } } } : {}),
     ...(source.id === 'saju-bundle' ? { profileName: 1, profileCardId: 1 } : {}),
+    ...(source.id === 'neo-education' ? { 'subject.nickname': 1 } : {}),
     ...(source.id === 'tea' ? { partCount: { $size: { $objectToArray: { $ifNull: ['$generationCheckpoint.parts', {}] } } } } : {}),
   };
   // A Payment mirror is the same naming delivery as its paid execution. Resolve
@@ -287,6 +288,14 @@ export async function readRecord(userId, sourceId, id, env, { getCollection = co
   if (source.id === 'codex' && record.status === 'completed') {
     const { isCodexArchiveComplete } = await import('../routes/master-love-codex.js');
     if (!isCodexArchiveComplete(doc)) { record.status = 'partial'; record.nativeHref = ''; }
+  }
+  if (source.id === 'neo-education') {
+    if (record.status === 'revoked') throw createHttpError(403, '취소·환급된 결과예요.', { code: 'RESULT_REVOKED' });
+    if (record.status !== 'completed') return { record, content: {} };
+    const { createNeoEducationOrderService } = await import('../neo-education/work.js');
+    const result = await createNeoEducationOrderService(env).read(userId, id);
+    if (result.status !== 200 || !result.data.result) throw createHttpError(403, '현재 열 수 있는 결과가 없어요.', { code: 'RESULT_REVOKED' });
+    return { record, content: result.data.result };
   }
   if (source.id === 'yeoni-beauty') {
     if (record.status === 'revoked') throw createHttpError(403, '취소·환급된 결과예요.', { code: 'RESULT_REVOKED' });

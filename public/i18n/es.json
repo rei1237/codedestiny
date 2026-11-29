@@ -2776,6 +2776,15 @@
       "topics": "Lecturas por tema",
       "storiesGuides": "Historias y guías",
       "media": "Webcómics · Novelas · Música"
+    },
+    "neoEducation": {
+      "alt": "Neo en forma humana abre un libro en una biblioteca iluminada por estrellas",
+      "title": "Mapa estelar de aprendizaje y futuro de Neo",
+      "description": "Explora formas de aprender y posibilidades de futuro para tu hijo desde la perspectiva tradicional del Saju.",
+      "learning": "Temas de estudio y formas de aprender · Explorar estudios y profesiones",
+      "roadmap": "Una hoja de ruta de crecimiento por etapas · Orientación para padres",
+      "price": "{amount} KRW · Aún no está a la venta",
+      "cta": "Abrir el mapa del futuro de mi hijo"
     }
   },
   "terms": {

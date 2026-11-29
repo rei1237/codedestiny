@@ -1504,7 +1504,8 @@ async function handleDeleteProfile(request, auth, profileIdRaw, trace, env) {
   if (!claim.ok) return claim.response;
 
   if (trace) trace.stage = "delete_mutation";
-  const deleted = await withMongoRetry(env, () => ProfileCard.findOneAndDelete({ userId: auth.userId, profileId }).lean());
+  const { deleteNeoEducationProfileWithConsent } = await import('../neo-education/privacy-cleanup.js');
+  const deleted = await deleteNeoEducationProfileWithConsent(env, { userId: auth.userId, profileId });
   if (!deleted) {
     await refundProfileMutationCreditIfNeeded(auth, {
       action: PROFILE_CARD_MUTATION_ACTIONS.DELETE,

@@ -2776,6 +2776,15 @@
       "topics": "Deutungen nach Thema",
       "storiesGuides": "Geschichten und Ratgeber",
       "media": "Webtoons · Romane · Musik"
+    },
+    "neoEducation": {
+      "alt": "Neo in menschlicher Gestalt öffnet ein Buch in einer sternenhellen Bibliothek",
+      "title": "Neos Sternenkarte für Lernen und Beruf",
+      "description": "Entdecken Sie Lernwege und Zukunftsmöglichkeiten Ihres Kindes aus der traditionellen Perspektive des Saju.",
+      "learning": "Lernthemen und Lernmuster · Studienfächer und Berufe erkunden",
+      "roadmap": "Entwicklungsschritte im Zeitverlauf · Orientierung für Eltern",
+      "price": "{amount} KRW · Verkauf noch nicht gestartet",
+      "cta": "Zukunftskarte meines Kindes öffnen"
     }
   },
   "terms": {

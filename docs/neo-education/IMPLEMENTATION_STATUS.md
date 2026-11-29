@@ -1,76 +1,65 @@
 ---
 status: in-progress
 updated: 2026-11-29
-next: 보호자 동의 증빙·소유 프로필 해석과 저장 주문을 연결한 뒤 영냥이 큐의 독립 상품 디스패치를 구현한다.
+next: 공통 회귀검사·전달 게이트를 마치고 커밋·전달 결과를 기록한다.
 ---
 
 # 네오의 별빛 진로 지도 구현 상태
 
-## 이번 단계와 승인 범위
+## 범위와 출시 상태
 
-### 후속 요청 누적 (2026-11-29)
+사용자 1~8단계 누적 요청을 실제 코드로 구현했다. 식별자 neo-education-career, 인간형 네오, **30,000 KRW**(4단계 사용자 지정). 가격/보관 설정은 lib/neo-education/product.mjs에 집중한다. 신규 판매 false, fulfillmentReady false, 부속정책 draft/effectiveAt:null. 공개 소개/일반 예시는 열되 새 개인화 구매는 차단한다. 기존 구매 열람·복구·취소·환급은 판매 설정과 분리한다.
 
-기본 골격 이후 사용자 지시가 2~6단계로 확대됐다. 가족/자녀 별명 프로필, 연령별 동의와 성인 구매자, 세 단계 선택형 입력, 18분야 진로 카탈로그 및 공식 커리어넷 검토, 고급 십성 상호작용, 3~5년 로드맵, 8장 구조화 LLM 리포트, 별빛 도서관 전용 이미지/대표 카드/입력/생성/결과/PDF, 서버 결제·큐·복구·환급·보관함·운영 지표까지 계속 구현한다. **4단계에서 가격을 30,000원으로 명시 승인했으므로 아래 기본 골격의 미정 가격은 후속 구현에서 30,000원으로 갱신한다.** 신규 판매 비활성화는 유지한다. 실 LLM 테스트·실결제·운영 DB/환급/배포 승인은 여전히 없다. 이미지 생성은 승인 원본을 참조한 기존 내장 도구로 요청됐다.
+운영 배포·실결제·운영 DB 쓰기·실 LLM 테스트·운영 환급은 실행하지 않았다. 동의 확인 제공자·국외 이전 계약·보관기간을 임의로 승인하지 않는다. 법적 문제가 완전히 해결되었다고 선언하지 않는다.
 
-2026-11-29 사용자 요청: 기존 시스템 분석, 명리 컨텍스트, 기본 상품 골격, 데이터·개인정보 처리 명세를 실제 코드와 함께 완성한다. 전체 제품 목표는 유지하되 이번 단계 완료를 운영 판매 완료로 표시하지 않는다.
+## 단계별 실제 구현
 
-상품: **네오의 별빛 진로 지도** / 사주로 살펴보는 내 아이의 학업운과 미래의 가능성. 식별자 `neo-education-career`, 인간형 `neo`, 회당 상담 `per_use`, 꿀꿀운세 보관함 `/records/`.
+| 단계 | 구현 파일과 결과 | 근거·한계 |
+|---|---|---|
+| 1 엔진/상품 | worker/neo-education/context.ts, lib/neo-education/product.mjs, paid registry | calculateScreenSaju/projectApprovedGyeokguk 재사용. 미평가 용희신·특수격 보존. 실제 목록 SYSTEM_ANALYSIS.md |
+| 2 입력/개인정보 | intake.mjs, worker intake*/privacy*, ProfileCard·삭제·탈퇴 연결 | 6학령/선택형/skip/부모관찰·아이표현·부모질문 구별. 확인 인프라 부재로 새 자녀 생일 저장 차단 |
+| 3 큐레이션 | catalog.mjs, curation.mjs | 18분야·5개 서로 다른 후보, 관심연결/일반탐색 분리. 구조는 근거+미확정 조건 후보. API 승인 미확인으로 공식 링크만 |
+| 4 생성 | report.mjs, sample.mjs, worker generation.ts | 8장 v2/catalogVersion/근거ID/basis/독립 의미검토. 최대2생성/4provider호출. 예시는 유료 저장검증 불가 |
+| 5 UI/이미지 | app/neo-education/, public/images/neo-education/, 메인 picker/AppChrome | 원본 참조 5용도 아트/WebP11개/3단계입력/실제상태/전자책/공통PDF. ASSETS.md·QA_VISUAL.md |
+| 6 결제/제공 | worker models/billing/work/refund/routes/operations, checkout.ts, 공통payments/queue/records/admin | 서버 원견적·주체/동의 고정·원PG/원장·CAS/lease·무차감재시도·원수단환급. 13시나리오 FULFILLMENT.md |
+| 7 정책 | policy.mjs, /neo-education/policy/, 기존약관/개인정보 준비안내 | 국가법령정보센터 현행법 검토, before/after·불소급·미시행 초안. POLICY_REVIEW.md |
+| 8 QA/준비 | 전용 node/Jest·실제 로컬 모의 브라우저·check:fast | 실PG/실LLM/운영DB와 구분. 활성화 조건 아래 참조 |
 
-실 LLM·실결제·운영 DB·환급 실행·운영 배포 승인은 없다. 새로운 외부 유료 서비스도 사용하지 않는다. 다른 세션의 변경이 있는 main에서 분리한 워크트리로 작업했다. 조사 기준 커밋은 `036a7d4073221650a5b485678860253e4abb61c5`이며 처음 읽은 main보다 최신이다. 특히 사주 일 스타일은 최신 기준 무료이므로 이전 문서의 유료 상태를 복사하지 않는다.
+## 서버 제공과 개인정보 경계
 
-## 단계별 상태
+주문/입력을 서버에 먼저 저장하고 opaque orderId만 복귀 URL에 사용한다. 구매자·자녀 subject/receipt·입력/상품/정책버전·금액/통화/수단·bindingDigest 고정. PG 성공 이벤트만으로 권한 부여하지 않는다. 공통 서버 확인/서명 웹훅·구매권한·원장 증빙을 사용한다. 일반 차감 API를 통한 네오 우회는 차단한다.
 
-- [x] 엔진·생성·결제·프로필·보관함의 실제 코드와 한계 확인: [SYSTEM_ANALYSIS.md](SYSTEM_ANALYSIS.md)
-- [x] 가격 미설정·판매 차단 상품을 기존 유료 등록소에 독립 등록
-- [x] 인간형 네오 마스터와 기존 이미지 매핑, 입력·결과 스키마 및 실행 가능한 파서
-- [x] 기존 화면/영냥이 사주 엔진을 호출하는 서버 컨텍스트 어댑터와 저장 스냅샷 검증
-- [x] 생시 불확실 시 시주 및 시기 해석 제외, 미평가 명리 기능 보존
-- [x] 수집·전송·보관·삭제·동의 명세: [DATA_PRIVACY_SPEC.md](DATA_PRIVACY_SPEC.md)
-- [x] mock 경계 테스트 7개 통과
-- [ ] 공통 check:fast 검증 및 전달 기록 확정
-- [ ] 보호자·자녀 동의 처리와 검증된 소유 프로필 로더, 탈퇴·삭제 처리 실제 연결
-- [ ] 독립 주문 저장·서버 결제 증빙·큐·복구·환급·보관함 연결
-- [ ] 검수된 학습/직업 정보 출처 목록·장별 생성 프롬프트·의미 검증
-- [ ] 구매/입력/리포트 화면과 모바일 시각 검수
-- [ ] 가격·보관 설정 및 정책 검토, 승인된 품질 평가, 판매 활성화 전 회귀 검증
+awaiting_payment → funding_pending → queued → generating → validating → persisted → completed(delivery.available). firstViewedAt 별도. 저장한 결과는 재생성하지 않는다. 최대3 작업시도, 10분 lease/token/CAS로 늦은 결과 거부. 큐 유실·정지 lease·저장 후 응답유실은 cron/원문으로 복구한다. 결과 접근 가능 전 취소가 기본이며 생성 시작이 자동 환급불가 시점은 아니다. 원 PG·이용권·월정석 복원은 멱등 처리한다.
 
-## 구현한 파일과 경계
+통합 보관함/구매내역/상세에서 별명·생성일로 구분한다. 조회·재시도·취소 owner 검사, noindex/nofollow/noarchive, API private/no-store. analytics 시작/event 경계에서 본 상품 수집 차단. 공개 결과공유 없음. PDF는 계정/생일/별명을 표지·파일명에 넣지 않고 AI 고지·한계·출처 유지.
 
-| 파일 | 구현 내용 |
-|---|---|
-| `lib/neo-education/product.mjs` | 상품/마스터/이미지, 운영 설정, 신규 판매 가능 여부, 기존 주문 접근의 순수 정책 함수 |
-| `lib/neo-education/contract.mjs` | 입력·결과 JSON 스키마, 엄격한 필드 파서, 장 순서, 전통/학습 근거 ID 분리 |
-| `worker/neo-education/context.ts` | `calculateScreenSaju` + 승인 격국·용신 투영 + `engine-fact-snapshot` 재사용 |
-| `worker/lib/paid-feature-registry.js` | 기존 등록소에 상품 키·회당 결제 분류 추가. 기존 가격과 정책 변경 없음 |
-| `__tests__/saju/neo-education.test.mjs` | 판매 차단·기존 주문 권리·입력 최소화·엔진 일치·생시 불확실·스냅샷 변조·출처 구분 |
+생일은 내부 엔진에서 계산한다. 외부 LLM에는 계산 근거와 학령/선택 관찰만 전달한다. 명식이 완전 익명이라는 주장은 하지 않는다. 출생시간 불확실 시 시주/시기 확정정보를 만들지 않는다. 부모 결제·프로필 소유·User.guardianConsent를 자녀 동의로 대체하지 않는다. 동의 receipt/대상/버전/만료/fence를 생성·저장·열람에서 재확인한다.
 
-`priceKRW: null`은 미정이다. 공통 가격 정규화 결과 0이 되어도 무료 상품이 아니며 `resolveProduct`가 거부한다. `saleEnabled: false`도 함께 등록한다. 임의 양수 가격을 임시로 넣지 않는다. `fulfillmentReady: false`이므로 설정만 켜도 판매되지 않는다. 가격·입력 및 동의 보관 일수는 운영 설정으로 분리했지만 실 운영 설정 로더나 관리 UI는 아직 연결하지 않았다.
+철회/프로필 삭제는 해당 자녀 입력·결과·검증원생일을 삭제하고 다른 자녀는 보존한다. 탈퇴는 자녀 원문처리를 먼저 중단/삭제한다. 환급 원장의 최소 소유참조를 잃지 않도록 미결 정산은 ACCOUNT_SETTLEMENT_PENDING으로 정확히 안내하고 정산 후 탈퇴한다. 보류가 자녀 원문을 보존할 근거가 되지는 않는다.
 
-공개 목록/라우트는 아직 만들지 않아 미완성 상품 링크를 노출하지 않는다. 신규 판매 차단 함수는 기존 주문 열람/복구/환급 정책 함수에 사용하지 않는다. **이 접근 정책 함수는 실제 인증·결제 검증을 대체하지 않으며 아직 API에 연결되지 않았다.** 기존 타 상품의 열람과 환급 경로는 수정하지 않았다.
+## 검증
 
-## 컨텍스트 계약
+- 큐레이션9/9, 개인정보/삭제24/24, mock API4/4, checkout9/9 통과.
+- 전용 결제/경계/PG의도 Jest3 suites/41 tests, 기존 탈퇴/프로필43/43 통과.
+- 기본 엔진/가격/시간불확실/근거7개는 최종 전체 node에 포함.
+- check:fast critical 결제78검사 중76통과, profile 삭제 guard/freeze drift2개를 수정 후 각각 통과(profile22/22). 이미 통과한 검사를 반복하지 않고 동일 plan 중단점부터 재개.
+- changed/full lint·sitemap drift·typecheck 통과. 전체 node/Worker/Jest는 현재 진행 중, 최종 결과는 전달 전 기록한다.
+- 실제 localhost mock: desktop1920/1440·mobile390 시각판독,360px overflow없음/summary 키보드 Enter 열고닫기. 메인 신규1/기존대표4/href 확인. 입력3단계/미확인차단/자녀2별명·날짜/저장예시/failed→retry queued→cancelled 확인. 실제 결제/동의검증이 아니다.
 
-서버에서 인증·동의·소유권을 확인한 `BirthProfile`과 최초 주문 시각 `asOf`를 받는다. 계산 함수에 날짜를 명시하여 재시도 때 현재 연도로 내용이 바뀌지 않게 설계했다. 재시도와 열람에서는 이 함수를 다시 호출하지 않고 저장된 결과/스냅샷을 읽어야 한다.
+## 활성화 전 필요한 운영 확인
 
-원국·일간·월령·표면 오행 수·지장간·십성·원국 관계·통근·강약 상태·조후·격국·용신 축·대운·세운·월운을 별도 근거 ID로 구성한다. 승인 판정의 후보/보류/미평가를 그대로 전달하며 기존 일반형 강약/용신 결론과 섞지 않는다. 버전에는 원국 엔진·시각 정책·달력 fingerprint·대운 정책·승인 격국 버전·규칙 프로필·분석 ID를 기록한다.
+1. 법정대리인·14세 이상·성인 자녀별 처리 근거, 확인 제공자·증빙 발급, 성인 구매자 확인.
+2. 실제 AI 업체·국가·학습 이용·재위탁·보관 계약, 국외 이전 근거. 기존 provider 설정만으로 허용을 추정하지 않는다.
+3. 입력/동의/결과 보관기간·삭제주기·거래증빙 최소보존 확정. 현재 미정값은 null.
+4. 현행 아동수집 제한 약관과 신규범위 조정, 사전공지/시행일/필수고지 검토. 초안 자동시행/기존구매 불리한 소급 금지.
+5. 법정 환급 기한 프로세스와 경보 담당자. 지표30/60분은 운영적체 기준으로 법정기한 아님.
+6. 승인 환경에서 실제 provider 품질·PG sandbox·DB transaction/index/queue/cron·환급 검증. mock 통과를 실결제 검증으로 대신하지 않는다.
+7. 별도 배포 승인 후 fulfillmentReady·정책 activation·보관설정·newSalesEnabled 검토. 기존 가격/혜택은 불변.
 
-출생 시각 `unknown`, `approximate`, 값 누락 또는 서버 프로필 `birthTimeUnknown`이면 시각을 엔진에 넘기지 않는다. `hour: null`, `provisional-natal-only`이며 대운·세운·월운은 payload에서 제외한다. 날짜/절입 경계의 다른 기둥도 잠정임을 명시한다. LLM에 원 생년월일·주소·계정 ID·프로필 ID·동의 ID를 보내지 않는다. 명식 자체도 개인정보에서 제외되는 것은 아니다.
+## 환경·롤백
 
-학습 정보는 `learning-information` + 검수된 source ID, 명리 해석은 `traditional` + 저장된 fact ID를 참조한다. 지금은 source 목록이 없으므로 실 학습 정보 생성을 열 수 없다. 파서는 구조/참조만 검증하며 본문의 IQ·진단·합격 예언 등을 의미적으로 완전히 차단한다고 주장하지 않는다. 안전한 장별 생성/의미 검증은 다음 단계다.
+새 유료 API 키 없음. 기존 Mongo transaction, YEONGNYANGI_QUEUE, 공통PG/provider 설정 재사용. 새 index 선언은 있지만 운영 생성 확인은 하지 않았다. /api/admin/neo-education/operations는 기존 관리자 인증 뒤 개인정보 없는 집계만 제공한다. 평균은 실제 관측 생성시간, 중복은 현재paid PG 행 범위이며 원장 전체 교차검증은 unavailable 표시.
 
-## 검증 기록
+문제 발생 시 먼저 신규판매만 중단한다. 구매 건이 있는 동안 order/read/retry/cancel/refund/queue/cron/record handler·정책/카탈로그 구버전 유지. 구매데이터/큐/collection 삭제 rollback 금지. 운영 배포는 별도 지시가 필요하다.
 
-- `node --require ./scripts/lib/mock-network-guard.cjs --test __tests__/saju/neo-education.test.mjs`: 7개 통과, 실패 0. 실제 엔진 계산 사용, 외부 요청 차단. 1월 1일/입춘 이후의 세운과 소한 이전 월운 경계도 확인.
-- `npm run check:fast -- --plan`: critical 자동 승격 확인. 결제 등록소 변경으로 공통 결제 게이트 포함.
-- `npm run check:fast`: 첫 실행은 결제 가드 76/78 통과 후 로컬 mock 서버 `127.0.0.1`의 EACCES로 2개 중단. 외부 통신 차단을 유지하고 권한을 조정한 재실행에서 결제 가드 78/78 통과. 이후 공통 검사 진행 중.
-- 재실행에서 lint 통과 후 사이트맵 원장 서명 드리프트 발견. `npm run sitemap:generate`로 `config/sitemap-lastmod.json`의 공유 import 서명만 갱신했다(공개 URL·sitemap.xml 변경 없음). 동일 check:fast 계획을 중단 지점부터 `.tmp/neo-verification.mjs`로 재개: sitemap 검사·typecheck 통과, test:node 진행 중. 임시 재개 도구는 전달 때 삭제한다.
-- 화면·실 LLM·PG·운영 DB·운영 개인정보 삭제: 미검증. 화면/라우트를 추가하지 않았으므로 이번 단계의 시각 검수와 공개 URL SEO 변경은 해당 없음.
-
-## 다음 단계에서 지킬 사항
-
-1. 새 구매는 서버 검증한 동의 증빙과 본인 계정의 자녀 프로필에만 연결한다. receipt ID 문자열만으로 승인하지 않는다.
-2. 영냥이 주문 타입/생선 가격을 위장해 호출하지 않는다. 공통 provider·큐 인프라·결제 증빙·lease/checkpoint 패턴을 사용하되 독립 상품으로 분기한다.
-3. 브라우저 poll/waitUntil에 전체 생성의 생존을 맡기지 않는다. 확정 결제와 저장된 작업을 먼저 연결하고 큐 전송 실패는 정기 복구가 회수한다.
-4. 기존 주문 금액/정책 버전/동의 범위/원 스냅샷을 고정한다. 신규 판매 중지/가격 변경/이용권 만료로 결과를 숨기지 않는다.
-5. 개인정보 삭제와 환급은 생성 lease·큐 재실행·모델 응답 저장과 경합하는 테스트까지 통과해야 판매한다.
-6. 롤백은 이번 상품 추가 커밋만 되돌린다. 다른 세션의 main 변경과 삭제 파일은 보존한다.
+실제 변경파일 목록은 git commit과 각 상세문서에 기록한다. 타 세션 변경이 있는 원래 main을 보존한 격리 worktree에서 수행하며 원래 main reset/stash 금지.

@@ -2776,6 +2776,15 @@
       "topics": "Readings by topic",
       "storiesGuides": "Stories and guides",
       "media": "Webtoons · Novels · Music"
+    },
+    "neoEducation": {
+      "alt": "Neo in human form opening a book in a starlit library",
+      "title": "Neo’s Starlight Learning & Career Map",
+      "description": "Explore learning approaches and future possibilities for your child through the traditional lens of Saju.",
+      "learning": "Study themes and learning patterns · Explore subjects and careers",
+      "roadmap": "A growth roadmap over time · Guidance for parents",
+      "price": "KRW {amount} · Sales not yet open",
+      "cta": "Open my child’s future map"
     }
   },
   "terms": {

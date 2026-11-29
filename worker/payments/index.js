@@ -970,6 +970,9 @@ async function confirmOrder(env, ctx, { orderId, actorUserId = "", systemActor =
     if (begun.granted && begun.order.featureKey === YEONI_BEAUTY_PRODUCT.key) {
       await (await import('../yeoni-beauty/work.js')).enqueueBeautyPayment(env, begun.order);
     }
+    if (begun.granted && begun.order.featureKey === 'neo-education-career') {
+      await (await import('../neo-education/work.js')).enqueueNeoEducationPayment(env, begun.order);
+    }
     return begun;
   }
 
@@ -1003,6 +1006,9 @@ async function confirmOrder(env, ctx, { orderId, actorUserId = "", systemActor =
   }
   if (settled.granted && settled.order.featureKey === YEONI_BEAUTY_PRODUCT.key) {
     await (await import('../yeoni-beauty/work.js')).enqueueBeautyPayment(env, settled.order);
+  }
+  if (settled.granted && settled.order.featureKey === 'neo-education-career') {
+    await (await import('../neo-education/work.js')).enqueueNeoEducationPayment(env, settled.order);
   }
   return settled;
 }
@@ -1738,6 +1744,8 @@ const ROUTES = {
       const requestId = String(body.requestId || body.purchaseId || "").trim();
       if (!requestId) throw paymentError("IDEMPOTENCY_KEY_REQUIRED", "requestId 가 필요합니다.");
       const product = resolveLegacyProduct(body);
+      // Dedicated consent/child/price binding must exist before any debit.
+      if (product.featureKey === 'neo-education-career') throw paymentError('INVALID_REQUEST', '진로 지도 화면에서 준비한 주문으로 결제를 진행해 주세요.');
       ctx.productId = product.productId;
       ctx.orderId = requestId;
       const profileId = String(body.profileId || body.selectedProfileId || "").trim();
@@ -1879,6 +1887,8 @@ const ROUTES = {
     activeUser: true,
     async handle({ request, env, ctx, userId, body, withDb }) {
       const product = resolveLegacyProduct(body);
+      // Dedicated consent/child/price binding must exist before any debit.
+      if (product.featureKey === 'neo-education-career') throw paymentError('INVALID_REQUEST', '진로 지도 화면에서 준비한 주문으로 결제를 진행해 주세요.');
       ctx.productId = product.productId;
       const requestId = String(body.requestId || body.idempotencyKey || body.purchaseId || "").trim()
         || `pass-${crypto.randomUUID()}`;
@@ -2076,6 +2086,8 @@ const ROUTES = {
     activeUser: true,
     async handle({ request, env, ctx, userId, body, withDb }) {
       const product = resolveProduct({ productId: body.productId, featureKey: body.featureKey, reason: body.reason });
+      // Dedicated consent/child/price binding must exist before any debit.
+      if (product.featureKey === 'neo-education-career') throw paymentError('INVALID_REQUEST', '진로 지도 화면에서 준비한 주문으로 결제를 진행해 주세요.');
       // 직접 차감 입구다. 판매 종료 키는 보유 확인이 먼저(보유자는 차감·지급 없이 "이미 보유"), 미보유자는 월정석 제외 402 보다 판매 종료 409 가 먼저 읽히게 한다.
       if (await guardSaleClosedEntry({ env, ctx, userId, product, body, withDb })) {
         ctx.productId = product.productId;

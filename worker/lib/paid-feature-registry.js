@@ -238,7 +238,7 @@ const CHAT_QUESTION_PRICES = Object.fromEntries(CHAT_QUESTION_FISH.map(fish => {
 }));
 // 2026-10-07 사용자 승인: 확인된 정적 저가 상품의 신규 결제는 1,000원. 과거 주문 스냅샷은 유지.
 const RAW_FEATURE_KEY_PRICE_TABLE = Object.freeze({
-  [NEO_EDUCATION_PRODUCT.key]: { amountKRW: NEO_EDUCATION_SETTINGS.priceKRW, reason: NEO_EDUCATION_PRODUCT.title, saleEnabled: canStartNeoEducationPurchase(), pricingStatus: 'unconfigured' },
+  [NEO_EDUCATION_PRODUCT.key]: { cost: NEO_EDUCATION_SETTINGS.priceKRW / 100, amountKRW: NEO_EDUCATION_SETTINGS.priceKRW, reason: NEO_EDUCATION_PRODUCT.title, saleEnabled: canStartNeoEducationPurchase(), pricingStatus: 'configured' },
   "vedic-ai-consultation": { cost: 300, amountKRW: 30000, reason: "베다점 전문가 상담" },
   "physiognomy-compatibility": { cost: 50, reason: "관상 궁합 분석" },
   "physiognomy-pastlife-compatibility": { cost: 50, reason: "전생 관상 궁합 분석" },

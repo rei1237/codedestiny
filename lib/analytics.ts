@@ -38,8 +38,15 @@ declare global {
 // 태그 초기화와 동의 판정은 기존 analytics.js 한 곳에서 수행한다.
 const pending: Array<() => void> = [];
 let expiry: ReturnType<typeof setTimeout> | undefined;
+function privateEducationLocation(): boolean {
+  return /^\/neo-education(?:\/|$)/.test(window.location.pathname)
+    || (/^\/records\/view\/?$/.test(window.location.pathname)
+      && new URLSearchParams(window.location.search).get("source") === "neo-education");
+}
 function whenReady(send: () => void): void {
   if (typeof window === "undefined") return;
+  // Do not retain private-page payloads for a later flush after navigation.
+  if (privateEducationLocation()) return;
   if (window.cdTrack) { send(); return; }
   if (pending.length >= 32) return;
   pending.push(send);
@@ -47,7 +54,8 @@ function whenReady(send: () => void): void {
   window.cdAnalyticsReady = () => {
     if (expiry) clearTimeout(expiry);
     expiry = undefined;
-    pending.splice(0).forEach(deliver => deliver());
+    const queued = pending.splice(0);
+    if (!privateEducationLocation()) queued.forEach(deliver => deliver());
   };
 }
 export function trackFortuneDelivery(record: unknown): void {

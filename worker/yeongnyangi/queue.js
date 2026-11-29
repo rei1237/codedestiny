@@ -74,6 +74,16 @@ export async function consumeConsultationQueue(batch, env, dependencies = {}) {
   });
   const enqueue = dependencies.enqueue || enqueueConsultation;
   for (const message of batch.messages) {
+    if (message.body?.neoEducationRequestId) {
+      const { neoEducationRequestId, userId } = message.body;
+      if (!/^ne-[a-f0-9]{32}$/.test(neoEducationRequestId) || !/^[a-f0-9]{24}$/.test(userId || '')) { message.ack(); continue; }
+      try {
+        const processNeo = dependencies.processNeoEducation || (await import('../neo-education/work.js')).processNeoEducationOrder;
+        await processNeo(env, userId, neoEducationRequestId);
+        message.ack();
+      } catch { message.retry({ delaySeconds: 30 }); }
+      continue;
+    }
     if (message.body?.beautyRequestId) {
       const { beautyOrderId } = await import('../yeoni-beauty/billing.js');
       const { beautyRequestId, userId } = message.body;

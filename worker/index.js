@@ -1957,6 +1957,16 @@ const app = {
         return withCorsHeaders(request, env, await handleAccessStateRoutes(request, env));
       }
 
+      if (url.pathname.startsWith('/api/neo-education/intake/')) {
+        const { handleNeoEducationIntakeRoutes } = await import('./neo-education/intake-routes.js');
+        return withCorsHeaders(request, env, await handleNeoEducationIntakeRoutes(request, env, {
+          onRevoked: async ({ userId, receiptId }) => (await import('./neo-education/work.js')).stopNeoEducationSubjectOrders(env, userId, receiptId),
+        }));
+      }
+      if (url.pathname.startsWith('/api/neo-education/')) {
+        const { handleNeoEducationRoutes } = await import('./neo-education/routes.js');
+        return withCorsHeaders(request, env, await handleNeoEducationRoutes(request, env));
+      }
       if (url.pathname.startsWith('/api/yeoni-beauty/')) {
         const { handleYeoniBeautyRoutes } = await import('./routes/yeoni-beauty.js');
         return withCorsHeaders(request, env, await handleYeoniBeautyRoutes(request, env));
@@ -2113,6 +2123,10 @@ const app = {
       }));
       ctx.waitUntil(import('./yeoni-beauty/work.js').then(({ recoverBeautyOrders }) => recoverBeautyOrders(env))
         .catch(() => console.error('[yeoni-beauty-recovery] unavailable')));
+      ctx.waitUntil(import('./neo-education/work.js').then(({ recoverNeoEducationOrders }) => recoverNeoEducationOrders(env))
+        .catch(() => console.error('[neo-education-recovery] unavailable')));
+      ctx.waitUntil(import('./neo-education/privacy-cleanup.js').then(({ recoverNeoEducationPrivacy }) => recoverNeoEducationPrivacy(env))
+        .catch(() => console.error('[neo-education-privacy-cleanup] unavailable')));
       const { runYeongnyangiRecovery } = await import("./yeongnyangi/recovery.js");
       ctx.waitUntil(runYeongnyangiRecovery(env).catch((error) => {
         console.error("[yeongnyangi-recovery] task failed:", error?.code || 'RECOVERY_FAILED');

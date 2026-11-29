@@ -17,6 +17,11 @@ const mockUserFindOne = jest.fn();
 const mockUserUpdateOne = jest.fn(async () => ({ modifiedCount: 1 }));
 const mockVerifyPassword = jest.fn(async () => true);
 const mockRevokeSessions = jest.fn(async () => ({}));
+const mockPrepareNeoWithdrawal = jest.fn(async () => ({ ok: true }));
+jest.unstable_mockModule('../../worker/neo-education/privacy-cleanup.js', () => ({
+  prepareNeoEducationAccountWithdrawal: mockPrepareNeoWithdrawal,
+  completeNeoEducationAccountWithdrawal: async (_env, _userId, anonymize) => anonymize({ updateOne: (_model, ...args) => mockUserUpdateOne(...args) }),
+}));
 
 // User.db.collection(name) 이 돌려주는 컬렉션 핸들을 이름별로 기록해 호출을 검사한다.
 const collectionCalls = new Map();
@@ -196,6 +201,7 @@ beforeEach(() => {
     options?.projection?.socialAccounts ? handlerStageUser : authStageUser
   ));
   mockVerifyPassword.mockResolvedValue(true);
+  mockPrepareNeoWithdrawal.mockResolvedValue({ ok: true });
 });
 
 describe("탈퇴 거부 조건", () => {
@@ -299,6 +305,14 @@ describe("탈퇴 거부 조건", () => {
 });
 
 describe("탈퇴 처리 — 비식별화 범위", () => {
+  test('네오 미결 정산은 계정과 환급 원증빙을 보존하고 문의 경로를 반환한다', async () => {
+    mockPrepareNeoWithdrawal.mockResolvedValue({ ok: false, code: 'ACCOUNT_SETTLEMENT_PENDING', contactPath: '/contact/' });
+    const { status, payload } = await callWithdraw();
+    expect(status).toBe(409); expect(payload.code).toBe('ACCOUNT_SETTLEMENT_PENDING');
+    expect(payload.contactPath).toBe('/contact/'); expect(mockUserUpdateOne).not.toHaveBeenCalled();
+    expect(collectionCalls.has('payments')).toBe(false); expect(collectionCalls.has('pointhistories')).toBe(false);
+    expect(mockRevokeSessions).not.toHaveBeenCalled();
+  });
   test('학교 인증 메일·토큰·출생 연결과 보상 프로필 증빙을 비식별화한다',async()=>{
     expect((await callWithdraw()).status).toBe(200);
     const school=collectionCalls.get('snu_campus_members').updateMany.mock.calls[0];

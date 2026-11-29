@@ -321,6 +321,12 @@ export default function PrivacyPolicyContent() {
         시행일: {PRIVACY_POLICY_EFFECTIVE_DATE} / Effective Date: {PRIVACY_POLICY_EFFECTIVE_DATE}
       </p>
 
+      <aside className="policy-doc__note" aria-label="신규 상품 개인정보 처리 준비 안내">
+        <strong>네오의 별빛 진로 지도 · 개인정보 처리 준비 중</strong>
+        <p>현재 이 상품을 위한 미성년 자녀 정보의 신규 수집·개인화 처리와 판매는 시작하지 않습니다. 자녀별 연령·동의 확인, 외부 처리 조건과 보관기간의 검토가 끝나기 전까지 일반 예시만 제공하며, 아래 현행 방침을 부속정책 초안으로 대체하지 않습니다.</p>
+        <Link href="/neo-education/policy/">자녀 정보 처리 부속정책 초안 보기</Link>
+      </aside>
+
       {PRIVACY_POLICY_SECTIONS.map((section) => (
         <section key={section.id} id={section.id} className="policy-embed-section">
           <h2 className="policy-embed-heading">{section.heading}</h2>

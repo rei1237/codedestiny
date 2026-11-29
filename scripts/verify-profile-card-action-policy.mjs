@@ -9,6 +9,7 @@ const files = {
   policy: "worker/lib/profile-card-mutation-policy.js",
   profileLimits: "worker/lib/profile-limits.js",
   profileRoute: "worker/routes/profile.js",
+  profileDeletion: "worker/neo-education/privacy-cleanup.js",
   billingRoute: "worker/routes/billing.js",
   paymentsRoute: "worker/routes/payments.js",
   // 단건 확정은 2026-09-06 에 V2 로 컷오버했고 구 handleConfirm 은 같은 날 지웠다.
@@ -66,9 +67,20 @@ const cases = [
       ["profileRoute", "ProfileCard.findOne({ userId: auth.userId, profileId }).lean()"],
       ["profileRoute", "ProfileCard.findOneAndUpdate("],
       ["profileRoute", "{ userId: auth.userId, profileId }"],
-      ["profileRoute", "ProfileCard.findOneAndDelete({ userId: auth.userId, profileId })"],
+      // 프로필 삭제와 자녀 동의 철회는 같은 트랜잭션에서 처리한다. 호출부와 실제 소유자 필터를 함께 검사한다.
+      ["profileRoute", "const { deleteNeoEducationProfileWithConsent } = await import('../neo-education/privacy-cleanup.js')"],
+      ["profileRoute", "deleteNeoEducationProfileWithConsent(env, { userId: auth.userId, profileId })"],
+      ["profileDeletion", "export async function deleteNeoEducationProfileWithConsent"],
+      ["profileDeletion", "return run(db => db.transaction(async tx => {"],
+      ["profileDeletion", "tx.findOne(ProfileCard, { userId: toObjectId(userId), profileId })"],
+      ["profileDeletion", "await invalidateNeoEducationSubjects(tx, { userId, profileId, now })"],
+      ["profileDeletion", "tx.deleteOne(ProfileCard, { userId: toObjectId(userId), profileId })"],
+      ["profileDeletion", "if (result.deletedCount !== 1) throw new Error('PROFILE_DELETE_STATE_CHANGED')"],
       ["profileRoute", "userId: String(doc.userId || \"\")"],
       ["profileRoute", "profiles: markCurrentProfile"],
+    ],
+    ordered: [
+      ["profileDeletion", "await invalidateNeoEducationSubjects(tx, { userId, profileId, now })", "const result = await tx.deleteOne(ProfileCard, { userId: toObjectId(userId), profileId })"],
     ],
   },
   {

@@ -2776,6 +2776,15 @@
       "topics": "Luận giải theo chủ đề",
       "storiesGuides": "Câu chuyện và hướng dẫn",
       "media": "Truyện tranh · Tiểu thuyết · Âm nhạc"
+    },
+    "neoEducation": {
+      "alt": "Neo trong hình dạng con người mở sách trong thư viện đầy ánh sao",
+      "title": "Bản đồ học tập và hướng nghiệp ánh sao của Neo",
+      "description": "Cùng khám phá cách học và những khả năng tương lai của con qua góc nhìn truyền thống của Saju.",
+      "learning": "Chủ đề học tập và cách học · Khám phá ngành học và nghề nghiệp",
+      "roadmap": "Lộ trình phát triển theo từng giai đoạn · Hướng dẫn dành cho cha mẹ",
+      "price": "{amount} KRW · Chưa mở bán",
+      "cta": "Mở bản đồ tương lai của con"
     }
   },
   "terms": {

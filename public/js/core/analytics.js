@@ -17,7 +17,11 @@
  */
 (function () {
   "use strict";
-  if (typeof location !== "undefined" && /^\/gift(?:\/|$)/.test(location.pathname)) return;
+  function privateEducationLocation() {
+    return typeof location !== "undefined" && (/^\/neo-education(?:\/|$)/.test(location.pathname)
+      || (/^\/records\/view\/?$/.test(location.pathname) && new URLSearchParams(location.search).get('source') === 'neo-education'));
+  }
+  if (privateEducationLocation() || (typeof location !== "undefined" && /^\/gift(?:\/|$)/.test(location.pathname))) return;
 
   var global = typeof window !== "undefined" ? window : null;
   if (!global) return;
@@ -118,6 +122,7 @@
   var TAG_FALLBACK_MS = 3000;
   var tagInjected = false;
   function injectTag() {
+    if (privateEducationLocation()) return;
     if (tagInjected) return;
     tagInjected = true;
     var script = document.createElement("script");
@@ -354,6 +359,7 @@
       attribution.keyword ? {campaign_term:attribution.keyword} : {});
   }
   global.cdTrack = function cdTrack(eventName, params) {
+    if (privateEducationLocation()) return false;
     if (!eventName) return false;
     try {
       // Existing AuthShell emits signup only after successful registration.
