@@ -238,6 +238,8 @@ test.each(['astrology','ziwei','sukuyo','vedic'])('%s expert question freezes it
  const seeded=clone(docs[0].metadata.paidIntent.seeded);paid=true;const enqueue=jest.fn(async()=>true);
  expect((await intent.promotePaidIntentForPurchase({}, {userId:owner,featureKey,requestId},{enqueue})).outcome).toBe('promoted');
  expect(docs[0].metadata.paidNarrative.built).toEqual(seeded.built);expect(docs[0].metadata.paidNarrativeProof.deliveryVersion).toBe(2);expect(docs[0].sourceTransactionId).toBe('pay-1');expect(enqueue).toHaveBeenCalledTimes(1);
+ const adapter=await adapters.loadPaidNarrativeAdapter({},featureKey,'featureQuestionConsultation',owner);
+ expect(adapter.render(docs[0].metadata.paidNarrative)).toMatchObject({chargedCoins:null,balanceAfter:null});
  expect(await intent.checkPaidNarrativeIntentInput({}, {userId:owner,featureKey,body:{...body,freeBySubscription:false,accessMethod:'PASS'}})).toBe(true);
 });
 

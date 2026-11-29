@@ -159,7 +159,9 @@ export function featureQuestionNarrativeAdapter(env, featureKey) {
       caution: state.built.caution, questionType: state.built.questionType,
       compatibilityUsed: Boolean(state.built.compatibilityUsed), compatibilityHint: state.built.compatibilityHint || '',
       featureKey, requestId: state.body.requestId, locale: state.locale,
-      chargedCoins: state.paymentProof?.chargedCoins || 0, balanceAfter: state.paymentProof?.balanceAfter ?? null,
+      // Server admission proves the purchase but may have no display amount.
+      // Missing financial fields are unknown, never a zero charge or balance.
+      chargedCoins: state.paymentProof ? state.paymentProof.chargedCoins || 0 : null, balanceAfter: state.paymentProof?.balanceAfter ?? null,
       paymentRetainedForRetry: true, resumeInputs: state.body,
       sections: state.tasks.filter(task => state.parts[task.id]).map(task => ({ key: task.id, title: task.title, body: state.parts[task.id] })),
     })),

@@ -91,6 +91,13 @@ test('202 부분 응답을 완성으로 확정하지 않고 저장된 본문이 
   assert.equal(state.paidEvidence, null, '완성 후에는 결제 증거를 비워 재결제 없는 무한 재생성이 열리지 않게 한다');
 });
 
+test('서버 재개 결과에 표시용 금액이 없으면 0원 결제나 잔액 0으로 바꾸지 않는다', async () => {
+  const {state,context,core}=run([{status:200,payload:{...completedPayload,chargedCoins:null,balanceAfter:null}}]);
+  let synced=false;context.vedicAiSyncBalance=()=>{synced=true;};
+  assert.equal(await core(null,''),true);assert.equal(state.lastChargedCoins,null);assert.equal(state.balanceAfter,null);
+  assert.equal(synced,false);assert.match(state.statusMessage,/결제 내역 확인 완료/);assert.doesNotMatch(state.statusMessage,/0원|잔여/);
+});
+
 /* 모바일에서 생성 도중 탭이 내려가면 진행 중이던 요청이 끊긴다. 결제와 저장은 서버에 남아 있으므로
    전경 복귀 신호마다 저장본을 다시 붙여야 한다 — 붙이지 않으면 결제한 상담을 영영 못 본다. */
 test('잠들었다 깨어나면 저장된 상담을 다시 붙이고 남은 부분을 이어받는다', async () => {

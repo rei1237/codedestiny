@@ -3721,10 +3721,10 @@ function vedicAiRefreshUi(){
   if(metaEl){
     if(state.prompt){
       const qLabel=VEDIC_AI_QUESTION_TYPE_LABELS[state.questionType]||VEDIC_AI_QUESTION_TYPE_LABELS.general;
-      const charged=Number(state.lastChargedCoins||0);
+      const charged=Number.isFinite(state.lastChargedCoins)?Number(state.lastChargedCoins):null;
       const remain=Number.isFinite(state.balanceAfter)?' · 잔여 가치 '+Number(state.balanceAfter).toLocaleString('ko-KR'):'';
       const compat=state.compatibilityHint?(' · '+state.compatibilityHint):'';
-      metaEl.textContent='유형: '+qLabel+' · 승인: '+charged+remain+compat;
+      metaEl.textContent='유형: '+qLabel+(charged===null?' · 결제 내역 확인 완료':' · 승인: '+charged)+remain+compat;
     }else{
       metaEl.textContent='';
     }
@@ -3908,15 +3908,15 @@ async function vedicAiGeneratePromptCore(resumeGate, resumeRequestId){
     // 프롬프트는 무료 동봉(generatedPrompt) — 답변과 함께 접이식으로 제공.
     state.prompt=String(data&&data.generatedPrompt||data&&data.prompt||'').trim();
     state.questionType=String(data&&data.questionType||'general');
-    state.lastChargedCoins=Math.max(0, Number(data&&data.chargedCoins||0));
-    state.balanceAfter=Number.isFinite(Number(data&&data.balanceAfter))?Number(data.balanceAfter):null;
+    state.lastChargedCoins=data?.chargedCoins!=null&&Number.isFinite(Number(data.chargedCoins))?Math.max(0,Number(data.chargedCoins)):null;
+    state.balanceAfter=data?.balanceAfter!=null&&Number.isFinite(Number(data.balanceAfter))?Number(data.balanceAfter):null;
     state.compatibilityHint=String(data&&data.compatibilityHint||'').trim();
     // 성공했으므로 이 결제 증거는 소진됐다. epoch를 올려 같은 질문 재요청이 정상 결제로 가게 한다.
     state.paidEvidence=null;
     state.paidRequestId='';
     state.requestEpoch=Number(state.requestEpoch||0)+1;
     state.statusError=false;
-    state.statusMessage='AI 상담 완성: '+(Number(state.lastChargedCoins||0)*100).toLocaleString('ko-KR')+'원 결제 확인'+(Number.isFinite(state.balanceAfter)?(' · 잔여 원화 가치 '+(Number(state.balanceAfter)*100).toLocaleString('ko-KR')+'원'):'');
+    state.statusMessage='AI 상담 완성: '+(state.lastChargedCoins===null?'결제 내역 확인 완료':(state.lastChargedCoins*100).toLocaleString('ko-KR')+'원 결제 확인')+(Number.isFinite(state.balanceAfter)?(' · 잔여 원화 가치 '+(Number(state.balanceAfter)*100).toLocaleString('ko-KR')+'원'):'');
     if(Number.isFinite(state.balanceAfter)) vedicAiSyncBalance(state.balanceAfter);
     vedicAiRefreshUi();
     return true;
