@@ -1,7 +1,7 @@
 ---
 status: in-progress
-updated: 2026-11-29
-next: 기존 main CI의 Toss 번들 용량 초과에 대한 수정 범위 답변 또는 해소를 확인한 뒤, main 전달과 승인된 production 배포를 완료한다. 로컬 구현 검증은 완료했다.
+updated: 2026-11-30
+next: 승인된 Toss 번들 용량 수정을 구현·검증하고, CI 통과를 확인한 뒤 production 배포를 완료한다.
 ---
 
 # 꿀꿀운세 유료 LLM 전달 안정화
@@ -24,6 +24,7 @@ next: 기존 main CI의 Toss 번들 용량 초과에 대한 수정 범위 답변
 - 같은 날 계획 선택: 서버 자동 생성, 기존 실패 건은 조사 후 선별 복구(대상·비용 제시 후 승인), 완료 보관함과 기존 이메일.
 - 같은 날 최종 계획 구현 승인: “Please implement the plan.”
 - 구현·main 전달·GitHub Actions production 배포 승인됨. 실결제/실LLM 테스트 및 기존 고객 일괄 재생성·환불은 미승인.
+- 2026-11-30 추가 승인 원문: “응, 100MB 제한과 기존 기능은 유지하면서 토스 번들 용량 문제도 수정하고, CI 통과 확인 후 운영 배포까지 마무리해줘.” 기존 main CI를 고치는 변경과 CI 완료 확인이 승인되었다. 이전 미응답 기록은 이 승인으로 해소되었다. 실호출·기존 고객 일괄 복구 승인은 추가되지 않았다.
 
 ## 작업 규칙과 함정
 
@@ -140,3 +141,15 @@ next: 기존 main CI의 Toss 번들 용량 초과에 대한 수정 범위 답변
 - mock dev94926 종료, 전체Jest62491 종료. task35 브라우저 검수도 finish했다. 자기 `.tmp/ggul-*` 로그·스크립트·캡처는 요약을 문서로 옮긴 후 정리한다. 이 문서와 미전달 커밋이 있는 워크트리는 배포까지 보존한다.
 - **외부 차단 유지:** origin/main f84d74f960c728c80791ea0a46fced2b359f47bd / CI46263478647의 기존 Toss 번들 초과 실패. 질문 미응답, 수정 범위 승인이나 CI 해소를 가정하지 않는다. CI 반복 폴링, push, production dispatch는 하지 않았다. 로컬 구현 완료를 운영 전달 완료로 보고하지 않는다.
 - 다음 단계는 CI 수정 범위 답변 또는 다른 작업의 해소 확인이다. 승인되면100MB 제한을 유지하고 기능 누락 없이 별도 수정·검증한다. main이 정상화된 뒤 최신 main을 안전하게 통합하고 pre-push→원격 main fast-forward→CI 단회 확인→승인된 production workflow→동일 SHA/스모크/큐 소비자 확인을 진행한다. 주 main 체크아웃의 다른 세션 작업은 건드리지 않는다. 실LLM/실결제 및 기존 실패 고객 재생성·환불은 별도 승인 경계를 유지한다.
+
+## 2026-11-30 승인 후 재개 — 최신 상태
+
+- 승인 질문은 해소됐다(위 승인 상태 참조). 100MB·기능 유지, CI 통과 확인 후 production 완료까지 승인. 사용자가 CI 완료를 명시적으로 요구했으므로 push 뒤 한 실행을 완료까지 확인한다. 권한/비용 검증의 나머지 경계는 동일하다.
+- 재개 fetch 결과 origin/main은 여전히 f84d74f960c728c80791ea0a46fced2b359f47bd. 기본 워크트리 clean, HEAD53860a291e921e525bea05126e051279376f4227에서 시작했다. 그 SHA 최종 pre-push는 전 턴에서 PASS였다.
+- 용량 원인: `RoomPresence`가 공용 PetMascot 선택기를 가져오며 사용하지 않는 웹 홈16프레임 sprite8개(11,435,472bytes)까지 포함. `RoomPetMascot` named export와 직접 import 두 줄로 해결, `e3037b08d7` 커밋. 웹 홈 전용 애니메이션·방4반응·원본파일·해상도·네트워크 의존성 모두 유지. 동작/번들경계10 tests PASS.
+- 실제 Windows Toss build: expanded110,124,696 →98,686,501bytes, AIT85,500,878bytes, source2043개.100MB 검사 변경 없음. Windows 경로 경고는 기존 상태; Linux CI 패키징을 확인할 것. 상세 `apps/toss/service/artwork.md`.
+- ego-browser task38에서 외부 요청 차단·mock dev4329로 방의4반응/대사 및360/390/430/1280 가로 넘침 없음 확인,390px 캡처 직접 검수. task38 finish 완료; dev session98507 종료. 새 브라우저 작업을 시작하지 않고 운영 확인은 읽기 명령으로 한다.
+- npm test --prefix apps/toss 최초1,809 tests 중1,799 PASS/10 FAIL. 신규 helper/컴포넌트를 누락한7개 fixture를 보완. 실패7파일 함께32/32 PASS. 실제 결제권한·중복·취소 검증은 유지.
+- 검토 중 실제 Toss 경계 보완: fusion의 native onDeferred는 false 반환. 웹 큐 접수는 원본을 소유자 범위로 다시 읽고 Toss 표지 또는 fusion의 immutable Toss 구매 연결이 있으면 false를 반환해 기존 native 처리/cron을 보존한다. 원본 없음·읽기 실패는 큐에 접수하지 않는다. 신규 adapter/queue/fusion Jest3 suites151 PASS, 관련 lint/paid-delivery 계약 PASS.
+- 추가 check:fast 계획은 `.tmp/toss-check-plan.log`. 실제 `.tmp/toss-check-fast.log`는 paid-gate78/78·변경/전체lint 통과 후 sitemap 원장 드리프트로 중단. npm run sitemap:generate 실행(시그니처5, 기존 기간운세 날짜순환501 변경). generator 산출물은 남아 있으며 임의 날짜 조작 아님. 이후 같은 계획 verify:sitemap-drift부터 이어 `.tmp/toss-remaining-checks.log` 실행 중(session18292), sitemap/typecheck PASS, 전체Node 진행 중. 끝까지 결과와 뒤이어 Jest/Worker 검사 확인할 것. 통과 단계를 다시 전부 반복하지 않는다.
+- 임시 파일은 이번 `.tmp/toss-*`만 소유. 기준 build30580/fixed40022 종료, native tests95417/queue151 tests48498/lint44557 종료. `apps/toss/node_modules`는 이번 워크트리에 npm ci로 설치한 독립 디렉터리. 원래 공유 root node_modules junction은 그대로다. 배포 후 워크트리 배수 시 주의.
