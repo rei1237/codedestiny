@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import styles from './preview.module.css';
 
@@ -112,10 +113,16 @@ export default function BeautyResultPreview({ result, mock = true }: { result: B
           <h3 id="result-food">이 테마에 어울리는 음식</h3>
           {result.foodSuggestions ? <>
             <p>{result.foodSuggestions.taste}이 좋다면 마음에 드는 메뉴를 골라보세요.</p>
-            <ul className={styles.cards}>{result.foodSuggestions.items.map(item => <li key={item.id}>
-              <strong>{item.title}</strong>
-              <p>{item.reason}</p>
-              <Link className={styles.refLink} href={item.path} prefetch={false} aria-label={`${item.title} 만드는 법`}>만드는 법 보기</Link>
+            <Image className={styles.foodBanner} src="/images/yeoni-beauty/moonlit-table-v1.webp" alt=""
+              width={1040} height={400} loading="lazy" sizes="(max-width: 720px) 90vw, 900px" />
+            <ul className={styles.foodCards} role="list">{result.foodSuggestions.items.map(item => <li key={item.id}>
+              <Image className={styles.foodCover} src={`/images/yeoni-beauty/food/${item.id}.webp`} alt=""
+                width={384} height={256} loading="lazy" sizes="(max-width: 660px) 96px, (max-width: 900px) 40vw, 384px" />
+              <div className={styles.foodCopy}>
+                <h4>{item.title}</h4>
+                <p>{item.reason}</p>
+                <Link className={styles.refLink} href={item.path} prefetch={false} aria-label={`${item.title} 만드는 법`}>만드는 법 보기</Link>
+              </div>
             </li>)}</ul>
           </> : <p><Link className={styles.refLink} href={result.foodRecipe.path} prefetch={false}>{result.foodRecipe.title}</Link></p>}
         </section>

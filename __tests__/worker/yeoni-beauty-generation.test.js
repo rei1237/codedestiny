@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import { existsSync } from 'node:fs';
 import {
   BEAUTY_CATALOG, BEAUTY_REVIEW, BEAUTY_THEMES, beautyContent, canUseBeautyDiy,
 } from '../../lib/lifestyle/yeoni-beauty-catalog.mjs';
@@ -51,6 +52,9 @@ test('the five themes change cultural motifs and food links while skincare eligi
     expect(data.result.foodSuggestions.items[0].id).toBe(definition.recipeId);
     expect(data.result.foodSuggestions.items).toHaveLength(2);
     expect(data.result.foodSuggestions.items.every(item => item.reason && item.path.startsWith('/recipes/'))).toBe(true);
+    expect(data.result.foodSuggestions.items.every(item => existsSync(new URL(
+      `../../public/images/yeoni-beauty/food/${item.id}.webp`, import.meta.url,
+    )))).toBe(true);
     expect(data.result.references.some(ref => ref.id === data.result.makeup.sourceId)).toBe(true);
     expect(data.result.makeup.why).toContain(definition.traditional.slice(0, 1));
     expect(data.result.foodRecipe.path).toBe('/recipes/' + definition.recipeId + '/');

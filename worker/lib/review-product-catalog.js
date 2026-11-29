@@ -9,6 +9,7 @@
 
 import { YEONGNYANGI_PAID_FEATURE_KEYS, normalizePaidFeatureKey } from "./paid-feature-registry.js";
 import { CHAT_FEATURE_KEYS } from '../../lib/fortune/chat-products.js';
+import { YEONI_BEAUTY_PRODUCT } from '../../lib/lifestyle/yeoni-beauty-contract.mjs';
 
 // featureKeys는 normalizePaidFeatureKey를 통과한 정본 키만 적는다.
 // 별칭(gotoZiweiPremium 등)은 조회 시점에 정규화되므로 여기 나열하지 않는다.
@@ -428,6 +429,8 @@ export const REVIEW_PRODUCTS = Object.freeze([
 export const REVIEW_EXCLUDED_FEATURE_KEYS = Object.freeze([
   // 판매 차단 mock 상품. 실제 상담 완료·후기 정책은 출시 전에 연결한다.
   "neo-email-consultation",
+  // 비공개 주문용. 출시 전에는 공개 후기 모음이나 후기 작성과 연결하지 않는다.
+  YEONI_BEAUTY_PRODUCT.key,
   // 레거시 호환 전용 — Fortune Planner가 이 키를 읽거나 과금하지 않는다(paid-feature-registry.js 주석).
   "sajuDiary",
   // 프로필 카드 추가/수정/삭제라는 UI 조작 과금이라 "상담·리포트 후기" 성격과 맞지 않는다.

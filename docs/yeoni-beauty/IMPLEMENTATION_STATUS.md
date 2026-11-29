@@ -121,3 +121,10 @@
 - 같은 날 추가 요청으로 결과의 첫 오행에서 화장품 유형과 색, 바르는 위치와 방법, 테마 설명을 결합했다. 음식 추천은 기존 조리 목록에서 맛이 어울리는 메뉴 두 가지를 제시한다. 피부 관리 후보는 사용감·용도·예산·시간을 고려하며 화장법·음식 설명을 담은 데이터는 외부 AI로 보내지 않는다.
 - 세 가지 Jest 스위트에서 다섯 오행, 짧은 시간의 한 단계 화장, 변조 차단, 이전 저장본 열람을 확인했다. 390px 모의 결과에서 수(水) 테마의 장밋빛 립스틱과 음식 두 가지, 실제 조리 경로를 확인했다.
 - 공개 판매를 닫은 첫 운영 릴리스 커밋 `53ec3c3977`은 공통 결제 상세의 `consultationHref` 호환 검사에서 멈췄다. Pages와 Worker는 직전 버전 `9e6352e9ef`을 그대로 제공했다. 일반 주문에는 빈 링크 값을 반환하도록 호환 계약을 바로잡고, 유효한 연이 주문에만 전용 링크를 보이는 테스트를 추가했다. [첫 운영 릴리스](https://github.com/rei1237/codedestiny/actions/runs/46250626278)
+- 수정한 후보 `81b25f7754`는 운영 승격을 요청했으나, 전체 Jest의 공개 후기 카탈로그 미분류를 확인하고 이전 Pages·Worker 버전이 제공되는 상태에서 취소했다. 판매 전 상품을 공개 후기 목록에서 명시적으로 제외했다. [운영 재시도](https://github.com/rei1237/codedestiny/actions/runs/46252175456)
+
+## 음식 결과 이미지
+
+- 새 삽화는 `public/images/yeoni-beauty/moonlit-table-v1.webp`다. 내장 ImageGen으로 제작했다. 사용 프롬프트는 “Use case: stylized-concept. Create a wide landscape editorial illustration for the food-recommendation chapter of a refined Korean moonlit beauty guide. A pale ivory porcelain bowl with a delicately scalloped rim (empty), celadon saucer, slender dark walnut chopsticks on a ceramic rest and tea on an ivory linen table, with a tiny lotus sprig and a quietly textured deep-indigo window behind. Warm low gold lantern light meets soft cool moonlight. Subtle brushwork like a contemporary Korean illustrated food magazine, crisp tactile materials, sophisticated, calm, believable still life. Wide horizontal composition for a short mobile banner with the still life in the central horizontal band, calm side margins, subject readable in a 2.6:1 crop. No people, no text, no letters, no logo, no watermark, no specific meal or plated dish, no props that look like cosmetics or medicine.”
+- 각 음식은 해당 요리 웹툰의 표지를 384×256 WebP로 변환해 `public/images/yeoni-beauty/food/`에 둔다. 삽화 1장과 음식 표지 10장은 모두 272,274바이트다. 실제 결과에는 해당 음식 두 장과 삽화만 지연 로딩한다. 구매자 ID나 선택값은 이미지 URL에 넣지 않는다.
+- 360px·390px에서는 그림과 내용을 한 줄에 배치하고 1366px에서는 카드를 두 열로 놓았다. 세 화면에서 이미지 세 장의 로딩, 가로 넘침 없음, 두 요리 링크의 이름과 높이 44px를 확인했다. 모의 브라우저에는 가상 주문만 사용했다.
