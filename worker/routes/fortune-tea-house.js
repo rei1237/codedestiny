@@ -1,3 +1,5 @@
+import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
+import { deferStoredGgulDelivery } from '../lib/ggul-native-delivery.js';
 import { appendAnswerVoice, pinAnswerVoice, selectAnswerVoice } from "../lib/consultation-answer-contract.js";
 import { HONEY_LETTER_COST, TAROT_ALBUM_UNLOCK_COST, isHoneySpendProduct, HONEY_SCOPE_MESSAGE } from '../lib/honey-unlock-catalog.js';
 import { canonicalTeaSaju, withTeaSajuLongitude } from "../lib/tea-saju-facts.js";
@@ -1662,6 +1664,14 @@ async function verifyFortuneTeaHouseConsultAccess(request, env, body, consultReq
       ok: false,
       response: json({ ok: false, message: "상담 방식과 결제 기능 키를 다시 확인해 주세요.", featureKey }, { status: 400 }),
     };
+  }
+  if (auth.requireExisting) {
+    const { verifyPerUsePayment } = await loadPerUsePaidAccess();
+    const proof = await verifyPerUsePayment(env, { userId: auth.userId, featureKey, requestId: readFortuneTeaRequestId(body, consultRequest), requireExisting: true });
+    if (proof.proven === null) return { ok: false, response: buildFortuneTeaAccessDegradedResponse() };
+    if (proof.proven && proof.source !== 'admin') return { ok: true, auth, featureKey, pricing: pricingResult.pricing,
+      accessDecision: { allowed: true, reason: 'PER_USE_SETTLED', userId: auth.userId, featureKey, accessSource: proof.source, pricing: pricingResult.pricing }, deferredUsage: false };
+    return { ok: false, response: json({ ok: false, reason: 'PAYMENT_REQUIRED' }, { status: 402 }) };
   }
   if (billingEvidenceAccess?.ok) {
     return {
@@ -5032,7 +5042,7 @@ function buildFortuneTeaResultStorageId(userId, resultId) {
 // 재시도가 그만큼 막힌다. 섹션 병렬 전환(2026-08-15) 이후 생성은 FORTUNE_TEA_LLM_DEADLINE_MS
 // 안에서 끝나고 엣지도 그 전에 끊으므로, 엣지 한계 + 마진으로 창을 잡는다(구 390s는 통짜
 // 재시도 3회 × 모드별 120s 를 전제한 값이라 이제 4배 과하다).
-const FORTUNE_TEA_GENERATION_LOCK_TTL_MS = EDGE_RESPONSE_DEADLINE_MS + 50000;
+const FORTUNE_TEA_GENERATION_LOCK_TTL_MS = Math.max(330000, EDGE_RESPONSE_DEADLINE_MS + 50000);
 
 function isFreshFortuneTeaGeneration(doc, now = Date.now()) {
   if (!doc || !["generating", "delivery_pending"].includes(doc.status) || !doc.generationLock) return false;
@@ -6546,6 +6556,12 @@ async function handleEnsureAccess(request, env) {
   }
   const body = await readJson(request);
   const consultRequest = normalizeRequest(body);
+  if (!nativeTossContext(request)) {
+    let auth;
+    try { auth = await getOptionalUserFromRequest(request, env, { surfaceDbInfraError: true }); }
+    catch (error) { if (isTransientMongoError(error)) return buildFortuneTeaAccessDegradedResponse(); throw error; }
+    if (auth?.userId) await registerPreparedGgulDelivery(env, { service: 'fortune-tea-house', userId: auth.userId, featureKey: resolveFortuneTeaHouseFeatureKey(body, consultRequest), requestId: readFortuneTeaRequestId(body, consultRequest), inputHash: fortuneTeaRequestHash(consultRequest), body });
+  }
   const access = await verifyFortuneTeaHouseConsultAccess(request, env, body, consultRequest);
   if (!access.ok) return access.response;
   return json({
@@ -6660,6 +6676,12 @@ async function handleConsult(request, env, ctx = null, recoveryAuth = null) {
   const body = await readJson(request);
   const consultRequest = normalizeRequest(body);
   const requestHash = fortuneTeaRequestHash(consultRequest);
+  if (!nativeTossContext(request)) {
+    let auth;
+    try { auth = recoveryAuth || await getOptionalUserFromRequest(request, env, { surfaceDbInfraError: true }); }
+    catch (error) { if (isTransientMongoError(error)) return buildFortuneTeaAccessDegradedResponse(); throw error; }
+    if (auth?.userId) await assertPreparedGgulInput(env, { userId: auth.userId, featureKey: resolveFortuneTeaHouseFeatureKey(body, consultRequest), requestId: readFortuneTeaRequestId(body, consultRequest), inputHash: requestHash });
+  }
   await prepareFortuneTeaSukuyoAstronomy(consultRequest, env, request.url);
   const access = await verifyFortuneTeaHouseConsultAccess(request, env, body, consultRequest, recoveryAuth);
   if (!access.ok) return access.response;
@@ -6803,6 +6825,10 @@ async function handleConsult(request, env, ctx = null, recoveryAuth = null) {
       }
       if (!settlement.ok) return settlement.response;
     }
+  }
+  if (access.auth?.userId && await deferStoredGgulDelivery(env, 'fortune-tea-house', access.auth.userId, resultId, access.accessType)) {
+    await releaseFortuneTeaDelivery({ auth: access.auth, resultId, lockToken: generation.lockToken });
+    return json({ ok: true, ...teaCheckpointProgress(generation.checkpoint || generation.doc?.generationCheckpoint || {}, resultId), status: 'generating', retryable: true, resultId }, { status: 202 });
   }
   // 생성 결과 보존 → 기존 증빙 apply → 완료 저장 → 리워드 순서로 전달한다.
   const runGeneration = async () => {
@@ -7038,6 +7064,9 @@ export async function findRecoverableConsultations(env, filter) {
   // shouldSettleStuck 가 deliveryWatch·createdAt·재개방 시각을 본다.
   }).sort({ updatedAt: 1 }).limit(1).project({ _id: 1, userId: 1, resultId: 1, status: 1, createdAt: 1, updatedAt: 1, deliveryWatch: 1, 'llmMeta.retryable.reopenedAt': 1 }).toArray());
 }
+export async function readQueuedConsultation(env, userId, resultId) {
+  return withMongoRetry(env, () => honeyCollections().results.findOne({ userId, resultId, serviceScope: FORTUNE_TEA_HOUSE_SCOPE }));
+}
 export async function resumeConsultationOnServer(env, doc) {
   if (!doc?.userId || !doc.resultId) throw new Error("RECOVERY_IDENTITY_REQUIRED");
   const stored = await withMongoRetry(env, () => honeyCollections().results.findOne({ userId: String(doc.userId), resultId: doc.resultId, serviceScope: FORTUNE_TEA_HOUSE_SCOPE }));
@@ -7153,3 +7182,8 @@ export const __fortuneTeaHouseTestUtils = {
   resolveSajuCategoryRule,
   teaLengthFloor,
 };
+
+export async function startPreparedConsultationOnServer(env, intent) {
+  if (intent?.service !== 'fortune-tea-house' || !intent.userId) throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
+  return handleConsult(preparedGgulRequest(env, intent, '/api/fortune-tea-house/consult'), env, null, { userId: intent.userId, requireExisting: true });
+}

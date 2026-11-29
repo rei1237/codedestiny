@@ -1,3 +1,7 @@
+import { createHash } from 'node:crypto';
+import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
+import { deferStoredGgulDelivery, ggulNativeLeaseMs } from '../lib/ggul-native-delivery.js';
+import { inGgulDeliveryWorker } from '../lib/ggul-delivery-context.js';
 import { TossError } from "../toss/policy.js";
 import { nativeTossContext } from "../toss/native-context.js";
 import { connectDb, withMongoRetry } from "../lib/db.js";
@@ -8,6 +12,8 @@ import { getOptionalUserFromRequest, requireUserFromRequest } from "../lib/auth.
 import { getRoutePath, handleRouteError, json, methodNotAllowed, notFound, readJson } from "../lib/http.js";
 import {
   buildFusionFortuneStatus,
+  validateFusionFortuneInput,
+  buildFusionFortuneContext,
   createMongoFusionFortuneStore,
   generateFusionFortuneRequest,
   getFusionFortuneDateKey,
@@ -194,14 +200,17 @@ async function loadFusionPriorConsultation({ userId, requestId }) {
 /** A browser or scheduled recovery executes exactly one original paid stage. */
 export async function runFusionFortuneDeliveryStage(env, { userId, requestId, body, stage, prior, ctx = null, requireExisting = false, native = null, budget = "interactive" }) {
   if (!native && requireExisting) native = await (await import("../toss/native-fusion.js")).nativeFusionRecoveryContext(env, userId, requestId);
+  if (env.GGUL_DELIVERY_QUEUE && !native && !prior?.generationSnapshot?.input) await assertPreparedGgulInput(env, { service: 'fusion-fortune', userId, featureKey: FUSION_FORTUNE_PAID_FEATURE_KEY, requestId, inputHash: preparedFusionHash(body) });
   if (native && (await native.access(body, requestId)).ok) await native.assertDelivery(requestId, body);
   let consultationId = "";
+  if (inGgulDeliveryWorker()) budget = "queue";
   const result = await generateFusionFortuneRequest({
     input: body, userId, requestId, dateKey: getFusionFortuneDateKey(),
     store: createMongoFusionFortuneStore(env), resolvePaidAccess: buildFusionFortunePaidAccessResolver(env, requireExisting, native, body), env, ctx, stage,
     priorResult: prior?.result || null, priorGenerationSource: prior?.generationSource || "", priorSnapshot: prior?.generationSnapshot || null, budget,
+    onDeferred: () => native ? false : deferFusionDelivery(env, userId, requestId),
     onSnapshot: snapshot => withMongoRetry(env, () => saveFusionGenerationSnapshot({ ...snapshot, userId }), { retries: 0 }),
-    onReserved: () => withMongoRetry(env, () => claimFusionDeliveryLease({ userId, requestId, ttlMs: fusionBudgetProfile(budget).leaseMs }), { retries: 0 }),
+    onReserved: () => withMongoRetry(env, () => claimFusionDeliveryLease({ userId, requestId, ttlMs: ggulNativeLeaseMs(env, fusionBudgetProfile(budget).leaseMs) }), { retries: 0 }),
     onRecoveryRequested: body?.resumeGeneration === true ? lease => requestFusionRecovery({ userId, requestId, lease }) : undefined,
     onReleased: lease => withMongoRetry(env, () => releaseFusionDeliveryLease({ userId, requestId, lease }), { retries: 0 }),
     onAttempt: (groupId, lease, attemptOptions) => withMongoRetry(env, () => reserveFusionGroupAttempt({ userId, requestId, groupId, lease, ...attemptOptions }), { retries: 0 }),
@@ -324,6 +333,7 @@ async function handleFusionFortuneStreamRoute(request, env, ctx) {
   await connectDb(env);
   const streamRequestId = String(body?.requestId || request.headers.get("idempotency-key") || request.headers.get("x-idempotency-key") || "").slice(0, 120);
   const priorConsultation = await loadFusionPriorConsultation({ userId: String(auth.userId), requestId: streamRequestId });
+  if (env.GGUL_DELIVERY_QUEUE && !native && !priorConsultation?.generationSnapshot?.input) await assertPreparedGgulInput(env, { service: 'fusion-fortune', userId: auth.userId, featureKey: FUSION_FORTUNE_PAID_FEATURE_KEY, requestId: streamRequestId, inputHash: preparedFusionHash(body) });
   const completed = await replayCompletedFusion(priorConsultation, native);
   if (completed) return completed;
   const refunded = fusionRefundResponse(priorConsultation);
@@ -404,8 +414,9 @@ async function handleFusionFortuneStreamRoute(request, env, ctx) {
         priorResult: priorConsultation?.result || null,
         priorGenerationSource: priorConsultation?.generationSource || "",
         priorSnapshot: priorConsultation?.generationSnapshot || null,
+        onDeferred: () => native ? false : deferFusionDelivery(env, String(auth.userId), streamRequestId),
         onSnapshot: snapshot => saveFusionGenerationSnapshot({ ...snapshot, userId: String(auth.userId) }),
-        onReserved: () => claimFusionDeliveryLease({ userId: String(auth.userId), requestId: streamRequestId }),
+        onReserved: () => claimFusionDeliveryLease({ userId: String(auth.userId), requestId: streamRequestId, ttlMs: ggulNativeLeaseMs(env, 150000) }),
         onRecoveryRequested: body?.resumeGeneration === true ? lease => requestFusionRecovery({ userId: String(auth.userId), requestId: streamRequestId, lease }) : undefined,
         onReleased: lease => releaseFusionDeliveryLease({ userId: String(auth.userId), requestId: streamRequestId, lease }),
         onAttempt: (groupId, lease, attemptOptions) => reserveFusionGroupAttempt({ userId: String(auth.userId), requestId: streamRequestId, groupId, lease, ...attemptOptions }),
@@ -525,6 +536,7 @@ export async function handleFusionFortuneRoutes(request, env, ctx = null) {
       return respond({ ok: true, ...status });
     }
 
+    if (method === "POST" && path === "/prepare") return await handleFusionPrepare(request, env);
     if (method === "POST" && path === "/generate") {
       if (!isFusionFortuneMockFlowEnabled(env) && !isFusionFortuneRealLlmAllowed(env)) {
         return respond({ ok: false, status: 503, error: FUSION_FORTUNE_ERROR_CODES.FEATURE_DISABLED, message: "초융합 운세 생성은 아직 준비 중입니다." });
@@ -557,7 +569,7 @@ export async function handleFusionFortuneRoutes(request, env, ctx = null) {
     if (method === "POST" && path === "/retry") return await handleFusionRetryRoute(request, env, false);
     if (method === "POST" && path === "/refund-request") return await handleFusionRetryRoute(request, env, true);
 
-    if (["/status", "/generate", "/generate/stream", "/result", "/retry", "/refund-request"].includes(path)) return methodNotAllowed();
+    if (["/status", "/prepare", "/generate", "/generate/stream", "/result", "/retry", "/refund-request"].includes(path)) return methodNotAllowed();
     return notFound();
   } catch (error) {
     if (native && error instanceof TossError) return json({ok:false,error:error.code,retryable:error.status >= 500 || error.status === 429}, {status:error.status});
@@ -568,3 +580,40 @@ export async function handleFusionFortuneRoutes(request, env, ctx = null) {
 }
 
 export const __fusionFortuneRouteTestUtils = { disabledStatus, formatFusionFortuneSseEvent };
+
+async function deferFusionDelivery(env, userId, requestId) {
+  if (!env.GGUL_DELIVERY_QUEUE || inGgulDeliveryWorker()) return false;
+  const saved = await getFusionFortuneConsultationByRequestId({ userId, requestId });
+  if (!saved?.generationSnapshot?.input) throw resultStorageUnavailable(requestId);
+  return deferStoredGgulDelivery(env, 'fusion-fortune', userId, saved.id, saved.accessType);
+}
+export async function resumeConsultationOnServer(env, row) {
+  const stage = row.nextStage === 1 || !hasFusionStageOneResult(row.result) ? 1 : 2;
+  const result = await runFusionFortuneDeliveryStage(env, { userId: String(row.userId), requestId: row.idempotencyKey,
+    body: row.generationSnapshot.input, stage, prior: row, requireExisting: true });
+  return respond(result);
+}
+
+function preparedFusionHash(body) {
+  return createHash('sha256').update(JSON.stringify(validateFusionFortuneInput(body))).digest('hex');
+}
+async function handleFusionPrepare(request, env) {
+  const auth = await requireUserFromRequest(request, env, { allowDbFallback: true });
+  const body = await readJson(request), requestId = String(body.requestId || body.idempotencyKey || '');
+  if (!/^[a-zA-Z0-9:_-]{12,120}$/.test(requestId)) return respond({ ok:false, status:400, error:'INVALID_INPUT' });
+  const input = validateFusionFortuneInput(body), inputHash = preparedFusionHash(body);
+  const context = await buildFusionFortuneContext(input, { env, now:new Date() });
+  if (!context?.ok) return respond({ ok:false, status:422, error:'CALCULATION_FAILED' });
+  await registerPreparedGgulDelivery(env, { service:'fusion-fortune', userId:auth.userId, featureKey:FUSION_FORTUNE_PAID_FEATURE_KEY, requestId, inputHash, body });
+  return json({ ok:true, prepared:true, requestId });
+}
+export async function startPreparedConsultationOnServer(env, intent) {
+  if (intent.service !== 'fusion-fortune' || !intent.userId) throw new Error('PREPARED_OWNER_REQUIRED');
+  const request = preparedGgulRequest(env, intent, '/api/fusion-fortune/generate');
+  const body = await request.json(), prior = await loadFusionPriorConsultation({ userId:intent.userId, requestId:intent.requestId });
+  if (prior?.status === 'completed') return respondFusionConsultation(prior);
+  if (prior?.generationSnapshot?.input && await deferStoredGgulDelivery(env, 'fusion-fortune', intent.userId, prior.id, prior.accessType)) return json({ok:true,status:'partial',retryable:true},{status:202});
+  const stage = prior && hasFusionStageOneResult(prior.result) ? 2 : 1;
+  const result = await runFusionFortuneDeliveryStage(env, { userId:intent.userId, requestId:intent.requestId, body, stage, prior, requireExisting:true });
+  return respond(result);
+}

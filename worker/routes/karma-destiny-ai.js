@@ -1,3 +1,5 @@
+import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
+import { deferStoredGgulDelivery, ggulNativeLeaseMs } from '../lib/ggul-native-delivery.js';
 import { appendAnswerVoice, pinAnswerVoice, selectAnswerVoice } from "../lib/consultation-answer-contract.js";
 import { runWithAiLocale, storedAiLocale } from '../lib/ai-locale-context.js';
 import { sajuTemperamentPromptLines } from '../lib/saju-temperament.js';
@@ -23,7 +25,7 @@ import { findMoonstoneSpendEvidence } from "../lib/moonstone-spend-proof.js";
 import { getBillingFeaturePricing } from "../lib/billing-feature-registry.js";
 import { calculateMembershipCreditCost } from "../lib/billing-policy.js";
 import { normalizeConsultAccessType, resolveCanonicalEntitlement, resolveFeatureAccessPolicy } from "../lib/entitlement-policy.js";
-import { consumePassForFeature, passDenialCode, refundPassUseEvidence } from "../lib/pass-consumption.js";
+import { consumePassForFeature, hasConsumedPassFeature, passDenialCode, refundPassUseEvidence } from "../lib/pass-consumption.js";
 import { lateAccessDenialSettlement, lateUsageSettlementFailure } from "../lib/late-usage-settlement.js";
 import { callGeminiText } from "../lib/gemini.js";
 import { deliverExpertFollowUp, recoverSavedExpertFollowUps, expertFollowUpNarrativeAdapter } from '../lib/expert-follow-up-delivery.js';
@@ -2674,6 +2676,7 @@ async function handleEnsureAccess(request, env) {
 
   const auth = await getOptionalUserFromRequest(request, env, { surfaceDbInfraError: true });
   if (!auth) return loginRequired();
+  await registerPreparedGgulDelivery(env, { service: 'karma-destiny-ai', userId: auth.userId, featureKey: FEATURE_KEY, requestId: idempotencyKey, inputHash: normalized.inputHash, body });
 
   const pricing = getPricing();
   logKarmaAi("LLM Access Check Start", safeLogPayload({ route, requestId: idempotencyKey, body, normalized, access: "checking", env }));
@@ -2752,7 +2755,10 @@ async function resolveStartAccess({ request, env, auth, body, normalized, pricin
   ]);
   if (blocked.some(Boolean)) return { ok: false, reason: "PAYMENT_REQUIRED" };
   const billing = await findBillingGateEvidence({ env, userId: auth.userId, idempotencyKey, body });
-  if (billing?.ok) return billing;
+  if (billing?.ok) return auth.requireExisting ? { ...billing, deferredUsage: false, usageAlreadyApplied: true } : billing;
+  if (auth.requireExisting) return await hasConsumedPassFeature({ _id: auth.userId }, FEATURE_KEY, idempotencyKey)
+    ? { ok: true, accessType: 'pass', usageAlreadyApplied: true, source: 'pass-receipt' }
+    : { ok: false, reason: 'PAYMENT_REQUIRED' };
   const user = await loadBillingUser(auth.userId);
   if (isAdmin(auth) || clean(user?.role).toLowerCase() === "admin") return { ok: true, accessType: "admin", usageAlreadyApplied: true };
   const featureAccess = resolveFeatureAccessPolicy({ user: user || {}, pricing, coinCost: pricing.coinPrice });
@@ -2814,6 +2820,7 @@ async function handleStart(request, env, recoveryAuth = null, options = {}) {
   // 위임이 users 를 다시 읽지 않고 이 인증 결과를 그대로 재사용한다(preverifiedAuth).
   const auth = nativeTossContext(request) ? nativeTossContext(request).auth : recoveryAuth || await getOptionalUserFromRequest(request, env, { surfaceDbInfraError: true, userProjection: BILLING_SNAPSHOT_USER_PROJECTION });
   if (!auth) return loginRequired();
+  if (!nativeTossContext(request)) await assertPreparedGgulInput(env, { userId: auth.userId, featureKey: FEATURE_KEY, requestId: idempotencyKey, inputHash: normalized.inputHash });
 
   await connectDb(env);
   const pricing = getPricing();
@@ -2947,6 +2954,7 @@ async function handleStart(request, env, recoveryAuth = null, options = {}) {
       status: "generating", integratedResult, summaryCards, schemaVersion: REPORT_SCHEMA_VERSION, lensContribution,
       lensAvailability: integratedResult?.lensAvailability || null, generationProgress: buildGenerationProgress({ ...seed, integratedResult, summaryCards }), generationError: null,
     }, sessionId);
+    await deferStoredGgulDelivery(env, 'karma-destiny-ai', auth.userId, sessionId, access.accessType);
     return json(publicSession(prepared), { status: 202 });
   } catch (error) {
     if (savingSeed || error?.code === "RESULT_STORAGE_UNAVAILABLE") return json(resultStorageFailurePayload(resultStorageUnavailable(sessionId)), { status: 503 });
@@ -3040,7 +3048,7 @@ async function handleGenerateBatch(request, env, recoveryAuth = null) {
   if (consultation.status === "completed") return json(publicSession(consultation));
   if (consultation.status === "generation_failed") return json({ ok: false, reason: "LLM_ERROR", message: LLM_ERROR_MESSAGE, ...karmaRetryPayload(request, consultation) }, { status: 409 });
   if (!consultation.integratedResult) {
-    if (consultation.llmMeta?.resumeBody && Date.now() - new Date(consultation.updatedAt || consultation.createdAt).getTime() >= PREMIUM_BATCH_LOCK_TTL_MS) {
+    if (consultation.llmMeta?.resumeBody && Date.now() - new Date(consultation.updatedAt || consultation.createdAt).getTime() >= ggulNativeLeaseMs(env,PREMIUM_BATCH_LOCK_TTL_MS)) {
       const url = new URL(request.url); url.pathname = "/api/karma-destiny-ai/start";
       const headers = cloneBillingHeaders(request); headers.set("Idempotency-Key", consultation.idempotencyKey);
       const resumed = new Request(url, { method: "POST", headers, body: JSON.stringify(consultation.llmMeta.resumeBody) });
@@ -3062,11 +3070,12 @@ async function handleGenerateBatch(request, env, recoveryAuth = null) {
   const entryAccess = await checkAccess();
   let accessSettlement = await settleDenied(entryAccess);
   if (!entryAccess.ok && !accessSettlement) return paymentVerifyFailed();
+  if (await deferStoredGgulDelivery(env, 'karma-destiny-ai', auth.userId, consultation.id, entryAccess.accessType)) return json(publicSession(consultation), { status: 202 });
   const owner = { id: consultation.id, userId: clean(auth.userId) };
   const lockToken = randomToken(12);
   const pending = doc => json(publicSession(doc), { status: 202 });
   try {
-    const locked = await KarmaDestinyAiConsultation.findOneAndUpdate({ ...owner, status: { $nin: ["completed", "generation_failed"] }, $or: [{ "generationProgress.lockToken": "" }, { "generationProgress.lockToken": { $exists: false } }, { "generationProgress.lockedAt": { $lt: new Date(Date.now() - PREMIUM_BATCH_LOCK_TTL_MS) } }] }, { $set: { generationProgress: buildGenerationProgress(consultation, { lockToken, lockedAt: new Date() }) } }, { new: true }).lean();
+    const locked = await KarmaDestinyAiConsultation.findOneAndUpdate({ ...owner, status: { $nin: ["completed", "generation_failed"] }, $or: [{ "generationProgress.lockToken": "" }, { "generationProgress.lockToken": { $exists: false } }, { "generationProgress.lockedAt": { $lt: new Date(Date.now() - ggulNativeLeaseMs(env,PREMIUM_BATCH_LOCK_TTL_MS)) } }] }, { $set: { generationProgress: buildGenerationProgress(consultation, { lockToken, lockedAt: new Date() }) } }, { new: true }).lean();
     if (!locked) return pending(consultation);
     consultation = locked;
   } catch { return json(resultStorageFailurePayload(resultStorageUnavailable(consultation.id)), { status: 503 }); }
@@ -3458,7 +3467,7 @@ export async function settleStuckDelivery(env, { doc, now = Date.now(), model } 
   return settleStuckRetryFirst({ service: "karma-destiny-ai", model: target, doc, now,
     failedFields: { "generationProgress.lockToken": "", "generationProgress.lockedAt": null },
     isLive: (fresh, at) => at - new Date(fresh.updatedAt || 0).getTime() < STUCK_LIVE_LEASE_MS
-      || at - new Date(fresh.generationProgress?.lockedAt || 0).getTime() < PREMIUM_BATCH_LOCK_TTL_MS,
+      || at - new Date(fresh.generationProgress?.lockedAt || 0).getTime() < ggulNativeLeaseMs(env,PREMIUM_BATCH_LOCK_TTL_MS),
     hold: fresh => fresh.accessSource !== "toss",
     settleRefund: owner => settleKarmaRetryRefund(env, owner, target, now) });
 }
@@ -3607,4 +3616,9 @@ export function serverExpertFollowUpAdapter(env) {
     if (!await bindNativeKarmaRecovery(request, env, stored)) throw Object.assign(new Error('TOSS_RECOVERY_INTENT_MISSING'), { code: 'TOSS_RECOVERY_INTENT_MISSING' });
   };
   return { featureKey, reportType, produce, render, verifyRecovery };
+}
+
+export async function startPreparedConsultationOnServer(env, intent) {
+  if (intent?.service !== 'karma-destiny-ai' || !intent.userId) throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
+  return handleStart(preparedGgulRequest(env, intent, '/api/karma-destiny-ai/start'), env, { userId: intent.userId, requireExisting: true });
 }

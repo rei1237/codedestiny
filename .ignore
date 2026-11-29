@@ -177,6 +177,7 @@
 /public/js/core/naver-conversion-frame.js
 /public/js/core/oracle/crafted-details.mjs
 /public/js/core/paid-editorial-report.mjs
+/public/js/core/paid-narrative-intent.mjs
 /public/js/core/paid-narrative-reader.js
 /public/js/core/paid-narrative-retry.d.ts
 /public/js/core/paid-narrative-retry.js

@@ -241,7 +241,7 @@ it("keeps the claim and the marker unsettled when the card refund fails, so the 
 it("settles an expired retry window through the refund cron and restores a checkout pass", async () => {
   passReceipt = true; await exhaust();
   expect(passRefund).not.toHaveBeenCalled();
-  docs[0].updatedAt = new Date(Date.now() - 300000);
+  docs[0].updatedAt = new Date(Date.now() - 360000);
   expect(await settleDue({}, { model, now: Date.now() + 8 * 86400000 })).toEqual([{ service: "astrology-ai", refundStatus: "refunded" }]);
   expect(passRefund).toHaveBeenCalledTimes(1);
   expect(passRefund.mock.calls[0][0]).toMatchObject({ userId: uid, featureKey: "astrology-ai-consultation", requestId: "original-paid-request" });
@@ -481,7 +481,7 @@ for (const [label, deny] of [["a refunded pass order", () => { passOrder = { mer
 describe("settleStuckDelivery", () => {
   const stuckDoc = () => ({ id: docs[0].id, userId: docs[0].userId });
   const quiet = async work => { const warn = jest.spyOn(console, "warn").mockImplementation(() => {}); try { return await work(); } finally { warn.mockRestore(); } };
-  async function stalled() { mode = "paid"; expect((await start()).status).toBe(202); docs[0].updatedAt = new Date(Date.now() - 300000); return clone(docs[0].llmMeta.sections); }
+  async function stalled() { mode = "paid"; expect((await start()).status).toBe(202); docs[0].updatedAt = new Date(Date.now() - 360000); return clone(docs[0].llmMeta.sections); }
   it("holds a stalled card payment for a free retry and keeps the saved sections", async () => {
     const sections = await stalled();
     expect((await quiet(() => settleStuck({}, { doc: stuckDoc(), now: Date.now() }))).outcome).toBe("retryable");
@@ -497,18 +497,18 @@ describe("settleStuckDelivery", () => {
   });
   // 2026-11-22 감사 B1: 재판정이 거절된 이용권 건(결제창이 이미 차감)도 창이 지나면 요청 키로 이용권을 되돌린다.
   it("keeps a pass refund possible when the pass recheck is denied for a stalled report", async () => {
-    expect((await start()).status).toBe(202); docs[0].updatedAt = new Date(Date.now() - 300000); mode = "none";
+    expect((await start()).status).toBe(202); docs[0].updatedAt = new Date(Date.now() - 360000); mode = "none";
     expect((await quiet(() => settleStuck({}, { doc: stuckDoc(), now: Date.now() }))).outcome).toBe("retryable");
     expect(docs[0].llmMeta.retryable.access).toMatchObject({ accessType: "pass", source: "pass-receipt" });
     expect(passRefund).not.toHaveBeenCalled();
-    docs[0].updatedAt = new Date(Date.now() - 300000);
+    docs[0].updatedAt = new Date(Date.now() - 360000);
     expect(await quiet(() => settleDue({}, { model, now: Date.now() + 8 * 86400000 }))).toEqual([{ service: "astrology-ai", refundStatus: "refunded" }]);
     expect(passRefund).toHaveBeenCalledTimes(1); expect(passRefund.mock.calls[0][0]).toMatchObject({ requestId: "original-paid-request" });
   });
   it("leaves a live generation, a Toss native session, missing paid evidence and a finished result alone", async () => {
     mode = "paid"; expect((await start()).status).toBe(202);
     expect((await settleStuck({}, { doc: stuckDoc(), now: Date.now() })).outcome).toBe("leased");
-    docs[0].updatedAt = new Date(Date.now() - 300000); docs[0].accessSource = "toss";
+    docs[0].updatedAt = new Date(Date.now() - 360000); docs[0].accessSource = "toss";
     expect((await quiet(() => settleStuck({}, { doc: stuckDoc(), now: Date.now() }))).outcome).toBe("unsettled");
     docs[0].accessSource = ""; mode = "none";
     expect((await settleStuck({}, { doc: stuckDoc(), now: Date.now() })).outcome).toBe("pending");

@@ -15,6 +15,10 @@
  *       엣지에 잘려 클라이언트가 JSON 대신 게이트웨이 HTML 을 받는다.
  */
 
+import { deliveryBudgetIssues } from './lib/ggul-delivery-budget-contract.mjs';
+import { GGUL_GENERATION_MS, GGUL_LEASE_MS, runWithGgulDeliveryWorker } from '../worker/lib/ggul-delivery-context.js';
+import { ggulNativeBudgetMs } from '../worker/lib/ggul-native-delivery.js';
+
 const failures = [];
 function assert(condition, message) {
   if (!condition) failures.push(message);
@@ -39,10 +43,10 @@ assert(
   BATCH_LOCK_TTL_MS > BATCH_BUDGET_MS,
   `락 TTL(${BATCH_LOCK_TTL_MS}ms)이 배치 예산(${BATCH_BUDGET_MS}ms)보다 짧으면 생성 중인 배치가 중복 기동됩니다`,
 );
-assert(
-  BATCH_LOCK_TTL_MS <= 150_000,
-  `락 TTL(${BATCH_LOCK_TTL_MS}ms)이 길면 엣지 컷으로 락 해제 코드가 못 돌았을 때 그만큼 재시도가 막힙니다`,
-);
+for (const issue of deliveryBudgetIssues({ httpBudgetMs: BATCH_BUDGET_MS, edgeDeadlineMs: EDGE_RESPONSE_DEADLINE_MS,
+  lockTtlMs: BATCH_LOCK_TTL_MS, queueBudgetMs: GGUL_GENERATION_MS, queueLeaseMs: GGUL_LEASE_MS })) assert(false, issue);
+assert(ggulNativeBudgetMs(BATCH_BUDGET_MS) === BATCH_BUDGET_MS, 'HTTP must retain its original batch budget');
+await runWithGgulDeliveryWorker(() => assert(ggulNativeBudgetMs(BATCH_BUDGET_MS) === GGUL_GENERATION_MS, 'Only a queue wave receives the 240 second budget'));
 assert(
   CHAPTER_MIN_BUDGET_MS > 0 && CHAPTER_MIN_BUDGET_MS < BATCH_BUDGET_MS,
   `장 최소 예산(${CHAPTER_MIN_BUDGET_MS}ms)은 0보다 크고 배치 예산보다 작아야 합니다`,

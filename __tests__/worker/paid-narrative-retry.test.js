@@ -232,3 +232,20 @@ test('only an approved retry-first refund releases its own saved parts, another 
   expect(await findProtected({ userId: UID, ids: ['tx-1'], executionId: 'exec-1', releasedExecutionId: 'exec-1' }, findOne)).toBeNull();
   expect(await findProtected({ userId: UID, ids: ['tx-1'], executionId: 'exec-other', releasedExecutionId: 'exec-other' }, findOne)).toBe(run);
 });
+
+test('only versioned prepared expert questions enter the existing deadline refund sweep', async () => {
+  const prepared = narrative({ _id: 'new-question', featureKey: 'vedic_ai_prompt_generator', reportType: 'featureQuestionConsultation', createdAt: new Date(NOW - 8 * DAY) });
+  prepared.metadata.paidNarrativeProof = { deliveryVersion: 2, transactionId: 'paid-question' };
+  const historical = structuredClone(prepared); historical._id = 'old-question'; delete historical.metadata.paidNarrativeProof;
+  const model = store([prepared, historical]), evidence = jest.fn(async()=>({ok:true,kind:'moonstone'})), settle = jest.fn(async()=>({status:'refunded'}));
+  expect(await settleDue({}, {now:NOW,model,evidence,settle})).toEqual([{service:'paid-narrative',featureKey:'vedic_ai_prompt_generator',refundStatus:'refunded'}]);
+  expect(settle).toHaveBeenCalledTimes(1); expect(settle.mock.calls[0][1]).toBe('new-question');
+  expect(await settleRefund({}, historical, 'expired', {now:NOW,model,evidence,settle})).toBe('skipped');
+});
+
+test('versioned expert questions with missing refund proof are held without financial action', async () => {
+  const doc=narrative({featureKey:'ziwei_ai_prompt_generator',reportType:'featureQuestionConsultation'});
+  doc.metadata.paidNarrativeProof={deliveryVersion:2};const model=store([doc]),settle=jest.fn();
+  expect(await settleRefund({},doc,'requested',{now:NOW,model,evidence:async()=>({ok:false}),settle})).toBe('admin_review');
+  expect(settle).not.toHaveBeenCalled();expect(doc.metadata.paidNarrativeRetry.alertPending).toBe(true);
+});

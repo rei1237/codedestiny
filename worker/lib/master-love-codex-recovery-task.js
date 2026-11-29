@@ -1,3 +1,4 @@
+import { deferStoredGgulDelivery } from './ggul-native-delivery.js';
 import { connectDb } from "./db.js";
 import { MasterLoveCodexSession } from "./models.js";
 import { recoverCodexDeliverySession } from "./master-love-codex-session-access.js";
@@ -291,6 +292,7 @@ export async function runMasterLoveCodexRecovery(env, options = {}) {
         continue;
       }
 
+      if (await deferStoredGgulDelivery(env, 'master-love-codex', userId, sessionId, candidate.accessType)) { outcomes.push({ sessionId, outcome: 'queued' }); continue; }
       const lock = await lockFn(sessionId, userId);
       if (!lock.ok) {
         // 그 사이 브라우저가 집었거나 완료됐다. 정상 상태다.

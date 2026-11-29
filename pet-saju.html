@@ -1239,14 +1239,17 @@ function runPaidGate(spec, buildResume, extra){
 }
 
 /* 결제창을 열기 전에 결제 뒤 보낼 본문을 서버에 의도로 맡긴다 — 결제 뒤 창이 닫혀도 서버가 결제를
-   확인하면 이 본문으로 생성을 이어 간다(worker/lib/paid-narrative-intent.js). 응답은 쓰지 않고
-   1.5초 넘게 기다리지 않는다(keepalive 라 요청은 계속 간다). */
-function registerPetPaidIntent(featureKey, body){
-  var sent;
+   확인하면 이 본문으로 생성을 이어 간다(worker/lib/paid-narrative-intent.js). 저장이 확인되지
+   않으면 결제를 열지 않는다. */
+async function registerPetPaidIntent(featureKey, body){
+  var controller = new AbortController(), timer = setTimeout(function(){ controller.abort(); }, 15000);
   try {
-    sent = apiFetch("/api/paid-narrative/intent?featureKey=" + encodeURIComponent(featureKey), { method: "POST", body: JSON.stringify(body), keepalive: true }).catch(function(){});
-  } catch (_error) { return Promise.resolve(); }
-  return Promise.race([sent, new Promise(function(resolve){ setTimeout(resolve, 1500); })]);
+    var response = await apiFetch("/api/paid-narrative/intent?featureKey=" + encodeURIComponent(featureKey), { method: "POST", body: JSON.stringify(body), signal: controller.signal });
+    var data = response.payload;
+    if (response.status !== 200 || !data || data.ok !== true || (data.registered !== true && data.reason !== "EXECUTION_EXISTS")) throw new Error("INTENT_STORAGE_UNAVAILABLE");
+    return { alreadyPaid: data.alreadyPaid === true };
+  } catch (_error) { throw new Error("상담 내용을 저장하지 못했어요. 잠시 후 다시 시도해 주세요."); }
+  finally { clearTimeout(timer); }
 }
 
 function runPaidGateOnce(spec, buildResume, extra){
@@ -1282,7 +1285,11 @@ function runPaidGateOnce(spec, buildResume, extra){
     return Promise.reject(new Error("GATE_UNAVAILABLE"));
   }
   var intentBody = paidRequestBody({ requestId: requestId, date: date, evidence: {} }, extra || {});
-  return registerPetPaidIntent(spec.key, intentBody).then(function(){ return new Promise(function(resolve, reject){
+  var preparedOwner = petAccount();
+  return registerPetPaidIntent(spec.key, intentBody).then(function(prepared){
+    if (petAccount() !== preparedOwner) throw new Error("PAYMENT_CANCELLED");
+    if (prepared.alreadyPaid) return { requestId: requestId, date: date, evidence: {} };
+    return new Promise(function(resolve, reject){
     var settled = false;
     function finish(payload){
       if (settled) return;

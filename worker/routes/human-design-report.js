@@ -1,3 +1,5 @@
+import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
+import { deferStoredGgulDelivery, ggulNativeLeaseMs } from '../lib/ggul-native-delivery.js';
 import {nativeTossContext} from '../toss/native-context.js';
 import { FEATURE_KEY_PRICE_TABLE } from "../lib/paid-feature-registry.js";
 // 휴먼 디자인 프리미엄 리포트 — 회당 결제(human-design-report, 100코인 = ₩10,000).
@@ -163,7 +165,7 @@ async function findArchivedChart(env, userId, inputHash) {
  */
 async function claimWave(env, userId, reportId) {
   await connectDb(env);
-  const staleBefore = new Date(Date.now() - HD_REPORT_LOCK_TTL_MS);
+  const staleBefore = new Date(Date.now() - ggulNativeLeaseMs(env, HD_REPORT_LOCK_TTL_MS));
   return withMongoRetry(env, () => HumanDesignReport.findOneAndUpdate(
     {
       id: reportId,
@@ -351,9 +353,9 @@ function toStoredSection(spec, locale, result) {
 
 // ── 라우트 ───────────────────────────────────────────────────────────────────
 
-async function handleStart(request, env) {
+async function handleStart(request, env, recoveryAuth = null) {
   const native = nativeTossContext(request);
-  const auth = native?.auth || await requireAuth(request, env);
+  const auth = native?.auth || recoveryAuth || await requireAuth(request, env);
   const body = await readJson(request);
   const input = normalizeBirthBody(body);
   if (!isValidBirth(input)) {
@@ -364,6 +366,7 @@ async function handleStart(request, env) {
   const requestId = clean(body?.requestId || body?.idempotencyKey, 180);
   const inputHash = await computeInputHash(input);
   const reportKey = (native ? "toss:" : "") + reportKeyOf(inputHash, locale);
+  if (!native) await assertPreparedGgulInput(env, { userId: auth.userId, featureKey: FEATURE_KEY, requestId, inputHash });
 
   // 🔴 이미 만든 리포트면 결제 검사 없이 그대로 돌려준다. 본인이 이미 결제해 받은 것을
   //    다시 여는 길이다(fusion-fortune.js 의 재열람 계약과 같다).
@@ -384,6 +387,7 @@ async function handleStart(request, env) {
       featureKey: FEATURE_KEY,
       coinPrice: COIN_PRICE,
       requestId,
+      requireExisting: Boolean(recoveryAuth?.requireExisting),
     })).catch((error) => {
       console.error("[human-design-report] payment verify threw", clean(error?.message || error, 200));
       return { proven: null, source: "", reason: "VERIFY_THREW" };
@@ -512,6 +516,7 @@ async function handleStart(request, env) {
   const saved = await findReport(env, auth.userId, { id: reportId });
   if (!saved || saved.status !== "generating" || saved.billingRequestId !== requestId || !saved.basis?.snapshot) throw resultStorageUnavailable(reportId);
   } catch { throw resultStorageUnavailable(reportId); }
+  await deferStoredGgulDelivery(env, 'human-design-report', auth.userId, reportId, doc.accessType);
   // 🔴 저장 실패 창은 여기서 즉시 환불하지 않는다 — 쓰기가 들어갔는지 확인할 수 없는 창이라
   //    (재읽기 실패 포함) 환불과 동시에 문서가 살아 있으면 무료 리포트가 된다. 대신 실행 기록이
   //    위에서 이미 열려 있으므로, 완주하지 못하면 만료 스윕이 되돌린다.
@@ -654,12 +659,13 @@ async function handleGenerate(request, env, recoveryAuth = null) {
 
   if (current.status === "partial") return json({ ok: true, ...publicReport(current), retryable: true }, { status: 202, headers: noStore });
   if (current.status === "generation_failed") return json({ ok: false, reason: "GENERATION_ALREADY_FAILED", refunded: current.generationError?.refunded === true, message: MESSAGES.failed }, { status: 409 });
+  if (await deferStoredGgulDelivery(env, 'human-design-report', auth.userId, reportId, current.accessType)) return json({ ok: true, ...publicReport(current), retryable: true }, { status: 202, headers: noStore });
   const completeParts = current.sections.every(row => row.status === "ok");
   const waveBudgetExhausted = Number(current.waveCount || 0) >= HD_REPORT_MAX_WAVES;
   // 저장만 남은 회차는 생성 웨이브 예산을 소비하지 않고 같은 lease를 잡는다.
   const claimed = completeParts || waveBudgetExhausted
     ? await HumanDesignReport.findOneAndUpdate({ id: reportId, userId: auth.userId, status: { $in: ["generating", "delivery_pending"] },
-      $or: [{ lock: null }, { "lock.at": { $lt: new Date(Date.now() - HD_REPORT_LOCK_TTL_MS) } }] },
+      $or: [{ lock: null }, { "lock.at": { $lt: new Date(Date.now() - ggulNativeLeaseMs(env, HD_REPORT_LOCK_TTL_MS)) } }] },
       { $set: { lock: { token: crypto.randomUUID(), at: new Date() } } }, { new: true }).lean()
     : await claimWave(env, auth.userId, reportId);
   if (!claimed) return json({ ok: false, reason: "GENERATION_IN_PROGRESS", message: MESSAGES.busy }, { status: 409, headers: { ...noStore, "Retry-After": "4" } });
@@ -830,6 +836,7 @@ export async function handleHumanDesignReportRoutes(request, env = {}) {
   const path = getRoutePath(request, "/api/human-design-report");
   try {
     if (method === "OPTIONS") return new Response(null, { status: 204 });
+    if (method === "POST" && path === "/prepare") return await handlePreparedInput(request, env);
     if (method === "POST" && path === "/start") return await handleStart(request, env);
     if (method === "POST" && path === "/generate") return await handleGenerate(request, env);
     if (method === "GET" && path === "/result") return await handleResult(request, env);
@@ -873,7 +880,7 @@ export async function settleStuckDelivery(env, { doc, now = Date.now(), model } 
   const fresh = await target.findOne(owner).lean();
   if (!fresh || !["generating", "delivery_pending", "partial"].includes(fresh.status)) return { outcome: "progressed" };
   if (now - new Date(fresh.updatedAt || 0).getTime() < STUCK_LIVE_LEASE_MS
-    || now - new Date(fresh.lock?.at || 0).getTime() < HD_REPORT_LOCK_TTL_MS) return { outcome: "leased" };
+    || now - new Date(fresh.lock?.at || 0).getTime() < ggulNativeLeaseMs(env, HD_REPORT_LOCK_TTL_MS)) return { outcome: "leased" };
   if (fresh.accessSource === "toss") { logStuckUnsettled(FEATURE_KEY, fresh); return { outcome: "unsettled" }; }
   const requestId = clean(fresh.billingRequestId, 160);
   if (!requestId) return { outcome: "unsupported" };
@@ -921,3 +928,16 @@ export async function resumeConsultationOnServer(env, doc) {
 }
 
 export const nativeHumanDesignStoredState = (env,userId,requestId)=>findReport(env,userId,{billingRequestId:requestId,accessSource:"toss"});
+
+async function handlePreparedInput(request, env) {
+  const auth = await requireAuth(request, env), body = await readJson(request);
+  const input = normalizeBirthBody(body);
+  if (!isValidBirth(input)) return json({ ok: false, reason: 'INVALID_INPUT' }, { status: 400 });
+  const requestId = clean(body.requestId || body.idempotencyKey, 180), inputHash = await computeInputHash(input);
+  await registerPreparedGgulDelivery(env, { service: 'human-design-report', userId: auth.userId, featureKey: FEATURE_KEY, requestId, inputHash, body });
+  return json({ ok: true, requestId });
+}
+export async function startPreparedConsultationOnServer(env, intent) {
+  if (intent?.service !== 'human-design-report' || !intent.userId) throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
+  return handleStart(preparedGgulRequest(env, intent, '/api/human-design-report/start'), env, { userId: intent.userId, requireExisting: true });
+}

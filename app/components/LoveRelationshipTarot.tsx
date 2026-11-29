@@ -636,7 +636,10 @@ export default function LoveRelationshipTarot() {
         return;
       }
 
-      if (recoveryRef.current?.body.requestId === requestIdRef.current) await registerPaidNarrativeIntent("tarot-love-relationship", recoveryRef.current.body);
+      if (!recoveryRef.current || recoveryRef.current.body.requestId !== requestIdRef.current) throw new Error(copy.readingError);
+      const prepared = await registerPaidNarrativeIntent("tarot-love-relationship", recoveryRef.current.body);
+      if (loveOwner() !== requestOwner) return;
+      if (prepared.alreadyPaid) { await executeReading(); return; }
       const paymentResult = await ensurePaidAccess({
         featureKey: "tarot-love-relationship",
         cost: lookupServerCoinPrice("tarot-love-relationship"),

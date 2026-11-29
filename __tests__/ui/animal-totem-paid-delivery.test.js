@@ -82,3 +82,16 @@ test('draw ticket passes the real resume sanitizer and re-sends the exact in-pag
   // 결제창 전에 맡긴 본문이 결제 뒤 풀이 본문과 달라지면 서버가 승격한 기록과 409 로 충돌한다.
   assert.deepEqual(intents, [inPage[0]]); back.dom.window.close();
 });
+
+test('a rejected prepayment snapshot never reaches the totem gate or generation', async () => {
+  const alerts = [], posts = [], env = setup(async (url, options) => {
+    if (options.method === 'GET') return reply(404, {});
+    posts.push(url); assert.match(url, /^\/api\/paid-narrative\/intent\?/);
+    return reply(503, {ok:false,reason:'INTENT_STORAGE_UNAVAILABLE'});
+  });
+  env.win.alert = message => alerts.push(message); env.win.console.error = () => {};
+  let gates = 0; env.win._cdCoinGatePerUse = () => { gates++; return {ok:true}; };
+  await pause(); await env.win.drawAnimalTotemSpread();
+  for (let i=0; i<50 && !alerts.length; i++) await pause();
+  assert.equal(gates, 0); assert.equal(posts.length, 1); assert.match(alerts[0], /상담 내용을 저장하지 못했어요/); env.dom.window.close();
+});

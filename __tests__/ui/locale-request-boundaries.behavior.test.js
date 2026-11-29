@@ -253,7 +253,8 @@ test('compass preserves original paid request and stops stale locale delivery', 
     AI_LOCALE_HEADER: 'x-code-destiny-locale',
     useCoinGate: () => ({ ensurePaidAccess: async () => ({ ok: true, transactionId: 'paid-1' }), isPaying: false }),
     useDestinyCompassCopy: () => ({}), makeGateRequestId: () => 'unchanged-key', collectDeepEvidence: () => ({}),
-    authFetch: (_path, init) => { if (init.method === 'GET') return Promise.resolve({ json: async () => ({ reports: [] }) }); requests.push(init); return response.promise; },
+    authFetch: (path, init) => { if (init.method === 'GET') return Promise.resolve({ json: async () => ({ reports: [] }) }); requests.push(init);
+      return path.endsWith('/prepare') ? Promise.resolve({ status: 200, json: async () => ({ ok: true }) }) : response.promise; },
   });
   load(f.ctx, 'app/destiny-compass/_lib/report-payload.ts', ['compassReportPayload']);
   load(f.ctx, compassFile, ['FEATURE_KEY', 'COIN_PRICE', 'AMOUNT_KRW', 'WAVE_A_TIMEOUT_MS', 'WAVE_B_TIMEOUT_MS', 'INITIAL',
@@ -264,14 +265,48 @@ test('compass preserves original paid request and stops stale locale delivery', 
   f.change('en'); const count = f.changes.length;
   response.resolve({ status: 202, json: async () => ({ ok: true, reportId: 'report', sections: [{ key: 'a', body: '한국어 A' }] }) });
   await pending;
-  assert.equal(requests.length, 1);
+  assert.equal(requests.length, 2);
   assert.equal(f.changes.length, count);
   assert.equal(requests[0].headers['x-code-destiny-locale'], 'ko');
   assert.equal(JSON.parse(requests[0].body).idempotencyKey, 'unchanged-key');
+  assert.equal(JSON.parse(requests[1].body).idempotencyKey, 'unchanged-key');
   const stored = JSON.parse([...cache.values()][0]);
   assert.equal(stored.requestId, 'unchanged-key'); assert.equal(stored.transactionId, 'paid-1');
   assert.equal([...cache.keys()].every(key => key.includes(':owner:') && key.endsWith(':ko:request')), true);
 });
+
+for (const boundary of ['prepare', 'gate']) {
+  test('compass stops stale locale checkout after ' + boundary, async () => {
+    const { FEATURE_KEY_PRICE_TABLE } = await import('../../worker/lib/paid-feature-registry.js');
+    const delayed = deferred(), requests = [], cache = new Map(); let gateCalls = 0;
+    const storage = { getItem: key => cache.get(key), setItem: (key, value) => cache.set(key, value), removeItem: key => cache.delete(key) };
+    const f = fixture({
+      lookupServerCoinPrice: key => FEATURE_KEY_PRICE_TABLE[key]?.cost,
+      sessionStorage: storage, localStorage: storage, document: { hidden: false, addEventListener() {}, removeEventListener() {} }, navigator: { onLine: true },
+      getAuthState: () => ({ user: { id: 'owner' } }), usePaidDeliveryScope: () => () => () => true,
+      AI_LOCALE_HEADER: 'x-code-destiny-locale',
+      useCoinGate: () => ({ ensurePaidAccess: () => { gateCalls++; return delayed.promise; }, isPaying: false }),
+      useDestinyCompassCopy: () => ({}), makeGateRequestId: () => 'original-key', collectDeepEvidence: () => ({}),
+      authFetch: (path, init) => {
+        if (init.method === 'GET') return Promise.resolve({ json: async () => ({ reports: [] }) });
+        requests.push(path);
+        return boundary === 'prepare' ? delayed.promise : Promise.resolve({ status: 200, json: async () => ({ ok: true }) });
+      },
+    });
+    load(f.ctx, 'app/destiny-compass/_lib/report-payload.ts', ['compassReportPayload']);
+    load(f.ctx, compassFile, ['FEATURE_KEY', 'COIN_PRICE', 'AMOUNT_KRW', 'WAVE_A_TIMEOUT_MS', 'WAVE_B_TIMEOUT_MS', 'INITIAL',
+      'sessionKeyFor', 'readCache', 'writeCache', 'postJson', 'mergeSections', 'useCompassReport']);
+    const field = { seed: 1, sources: [], directions: [], primary: {}, strongArea: {}, blockedArea: {} };
+    const hook = f.ctx.useCompassReport({ emotion: 'calm' }, field, 'question'); f.mount(); await flush();
+    const pending = hook.unlock(); await flush();
+    f.change('en'); const count = f.changes.length;
+    delayed.resolve(boundary === 'prepare' ? { status: 200, json: async () => ({ ok: true }) } : { ok: true, transactionId: 'paid-original' });
+    await pending;
+    assert.equal(f.changes.length, count);
+    assert.equal(gateCalls, boundary === 'prepare' ? 0 : 1);
+    assert.deepEqual(requests, ['/api/destiny-compass-ai/prepare']);
+  });
+}
 
 test('compass leaves unscoped legacy cache intact but reads only exact owner and locale keys', () => {
   const cache = new Map([['key', JSON.stringify({ sections: { a: { body: '한국어' } } })], ['key:owner:ko', JSON.stringify({ sections: { a: { body: '소유 결과' } } })]]);

@@ -1,5 +1,6 @@
 /** @jest-environment node */
 import { jest } from "@jest/globals";
+import { STUCK_LIVE_LEASE_MS } from "../../worker/lib/paid-delivery-stuck.js";
 // 작명 v2 라우트 배선(설계서 §10). 엔진·서술 로직은 __tests__/ui/naming-engine*.test.mjs 가 실제 모듈로 검사한다 —
 // jest 는 TS 를 못 읽으므로 여기서는 service.ts 를 손 가짜로 바꾸고, 라우트의 판 선택·저장·직렬화·무료 경로만 본다.
 
@@ -254,7 +255,7 @@ it('환불 크론은 생성 + 7일이 지난 보류만 닫아 정산하고, 창 
 });
 
 // 2026-11-22 D2: 복구 크론의 정체 확정. 창 안은 다시 시도 가능(장·접근 증빙 보존, 환불 없음), 창이 지나면 기존 보류 환불(settleNamingRetryRefund).
-const stalledDoc=(opts={})=>{const doc=heldDoc(PASS_ACCESS,opts);doc.status='partial';delete doc.result.namingPrompt.retryable;doc.updatedAt=new Date(Date.now()-300000);return doc;};
+const stalledDoc=(opts={})=>{const doc=heldDoc(PASS_ACCESS,opts);doc.status='partial';delete doc.result.namingPrompt.retryable;doc.updatedAt=new Date(Date.now()-STUCK_LIVE_LEASE_MS-1000);return doc;};
 const quietWarn=async work=>{const warn=jest.spyOn(console,'warn').mockImplementation(()=>{});try{return await work();}finally{warn.mockRestore();}};
 it('정체 확정은 창 안의 작명 회차를 환불 없이 다시 시도 가능으로 둔다',async()=>{
  docs.push(stalledDoc());
@@ -280,7 +281,7 @@ it('정체 확정은 살아 있는 생성·토스 회차·완성 회차를 건�
  docs.push(stalledDoc());docs[0].updatedAt=new Date();
  const doc={executionId:'exec-held',userId:uid};
  expect((await settleStuck({},{doc,now:Date.now()})).outcome).toBe('leased');
- docs[0].updatedAt=new Date(Date.now()-300000);docs[0].result.namingPrompt.tossIntentId='t'.repeat(64);
+ docs[0].updatedAt=new Date(Date.now()-STUCK_LIVE_LEASE_MS-1000);docs[0].result.namingPrompt.tossIntentId='t'.repeat(64);
  expect((await quietWarn(()=>settleStuck({},{doc,now:Date.now()}))).outcome).toBe('unsettled');
  expect(docs[0].status).toBe('partial');
  delete docs[0].result.namingPrompt.tossIntentId;docs[0].status='completed';

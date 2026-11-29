@@ -1,7 +1,7 @@
 // POST /api/paid-narrative/intent?featureKey=… — a page sends the exact route body it
 // will send after checkout, through the same fetch helper, so wrapper rewrites (the
 // React authFetch aligns a body locale) apply to both. Registration never proves,
-// consumes or charges anything; the page ignores the reply
+// consumes or charges anything; checkout requires its confirmed successful reply
 // (worker/lib/paid-narrative-intent.js).
 import { isAuthDbInfraError, requireAuth } from "../lib/auth.js";
 import { getRoutePath, handleRouteError, json, methodNotAllowed, notFound, readJson } from "../lib/http.js";

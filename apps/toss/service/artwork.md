@@ -30,3 +30,20 @@ character-room-art.ts는 네오 본문·배경과 찻집 배경도 기존 번들
 - miniapp 상담 예시는 기존 fallback과 원본960 responsive 후보를 유지한다. 찻집은 공유 hero의320/480/640/960 후보를 유지한다. 같은 장면의 중복320/640 후보를 별도 포함하지 않는다.
 - Bias/연이 꽃안내/달빛 배경과 진로 표지는 같은 바이트의 canonical 원본 경로로 통합했다. 같은 그림 복제 파일126,078bytes와 Vite 이중 emit254,742bytes를 제거했다. 디자인·해상도 변경 없음.
 - private build9의 확장 크기99,519,144bytes. 새 Linux artifact와 실제 휴대폰 검증은 별도다.
+
+## 2026-11-30 사용하지 않는 웹 홈 애니메이션 분리
+
+`RoomPresence`는 방 전용 `RoomPetMascot`을 직접 가져온다. 이전 공용 선택기는 웹 홈의
+`useLandingPetMotion`까지 참조하여, 토스 방에서 쓰지 않는 `original/pet-v2` 이미지8개
+(11,435,472bytes)를 포함했다. 기존 방의1024px atlas와 네 반응, 웹 홈의16프레임 애니메이션은
+그대로 유지한다. 원본 파일 삭제·재압축·해상도 변경·외부 통신 추가는 없다.
+
+동일 Windows 환경의 실제 `npm run build --prefix apps/toss` 결과:
+expanded110,124,696 →98,686,501bytes, AIT85,500,878bytes, 소스파일2043개.
+100,000,000bytes 제한은 그대로이며, 패키지 전체 감소량은11,438,195bytes다.
+Windows 경로 형식 경고는 기존 상태이므로 배포 전 Linux CI 빌드도 확인한다.
+
+공유 마스코트 동작 테스트와 `apps/toss/test/room-bundle-boundary.test.mjs`는
+방의 네 반응·접근성 안내·원본 atlas를 유지하고 웹 홈 애니메이션을 제거하지 않았음을 검사한다.
+외부 요청을 차단한 토스 mock 화면에서 네 반응과 대사를 직접 확인했고,
+360/390/430/1280px에서 가로 넘침이 없었다.390px 캡처를 직접 검수했다.

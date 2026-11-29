@@ -1,3 +1,5 @@
+import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
+import { createHash } from 'node:crypto';
 import { FEATURE_KEY_PRICE_TABLE } from "../lib/paid-feature-registry.js";
 import { getRoutePath, handleRouteError, json, methodNotAllowed, notFound, readJson, cookieValue } from "../lib/http.js";
 import { runCelestialDelivery, restoreCelestialDelivery, settleStuckCelestialDelivery } from "../lib/celestial-delivery-store.js";
@@ -267,7 +269,7 @@ async function verifyCelestialAccess({ request, env, auth, body, reportId = "", 
     _accessRoute: "/api/celestial-harmony",
   };
 
-  return requirePremiumReportAccess(withPdfFastDbEnv(env), auth.userId, CELESTIAL_REPORT_TYPE, accessPayload);
+  return requirePremiumReportAccess(withPdfFastDbEnv(env), auth.userId, CELESTIAL_REPORT_TYPE, accessPayload, { requireExisting: Boolean(auth.requireExisting) });
 }
 
 export function buildCelestialHarmonyPrompt(reading = {}, goldenCard = null) {
@@ -385,6 +387,7 @@ export function buildCelestialHarmonyPrompt(reading = {}, goldenCard = null) {
 async function handleGenerate(request, env, recoveryAuth = null) {
   const auth=recoveryAuth || await requireAuth(request,env);
   const body=await readJson(request);
+  if (!body.resumeResultId) await assertPreparedGgulInput(env, { userId: auth.userId, featureKey: CELESTIAL_FEATURE_KEY, requestId: text(body.requestId), inputHash: celestialPreparedHash(body) });
   return runCelestialDelivery(request,env,auth,body,{
     verify: original => verifyCelestialAccess({request,env,auth,body:original,reportId:original.reportId,transactionId:original.transactionId}),
     legacy: original => readCelestialArchive(env,auth.userId,original),
@@ -488,6 +491,7 @@ export async function handleCelestialHarmonyRoutes(request, env = {}) {
     if (!["GET", "POST"].includes(method)) return methodNotAllowed();
 
     const path = getRoutePath(request, "/api/celestial-harmony");
+    if (path === "/prepare" && method === "POST") return await handlePreparedInput(request, env);
     if (path !== "/") return notFound();
 
     if (method === "GET") return await handleRestore(request, env);
@@ -511,4 +515,20 @@ export function settleStuckDelivery(env, { doc, now = Date.now() } = {}) {
   const request = new Request("https://internal.invalid/api/celestial-harmony/resume", { method: "POST" });
   return settleStuckCelestialDelivery(env, { doc, now, cost: CELESTIAL_COST,
     verify: (original, auth) => verifyCelestialAccess({ request, env, auth, body: original, reportId: original.reportId, transactionId: original.transactionId }) });
+}
+
+function celestialPreparedHash(body) {
+  return createHash('sha256').update(JSON.stringify([body.cards, body.goldenCard || null, body.spreadOrder || []])).digest('hex');
+}
+async function handlePreparedInput(request, env) {
+  const auth = await requireAuth(request, env), body = await readJson(request);
+  if (!Array.isArray(body.cards) || body.cards.length !== 11 || body.cards.some(card => !card || typeof card !== 'object')) return json({ ok: false, reason: 'INVALID_CARDS' }, { status: 422 });
+  const reading = buildCelestialMelodyReading({ cards: body.cards, version: CELESTIAL_RESULT_VERSION });
+  if (!reading?.reading) return json({ ok: false, reason: 'INVALID_CARDS' }, { status: 422 });
+  await registerPreparedGgulDelivery(env, { service: 'celestial-harmony', userId: auth.userId, featureKey: CELESTIAL_FEATURE_KEY, requestId: text(body.requestId), inputHash: celestialPreparedHash(body), body });
+  return json({ ok: true, requestId: body.requestId });
+}
+export async function startPreparedConsultationOnServer(env, intent) {
+  if (intent?.service !== 'celestial-harmony' || !intent.userId) throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
+  return handleGenerate(preparedGgulRequest(env, intent, '/api/celestial-harmony'), env, { userId: intent.userId, requireExisting: true });
 }

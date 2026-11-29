@@ -43,7 +43,7 @@ function Portrait({alt,sizes,priority,hidden}:Pick<Props,'alt'|'sizes'|'priority
   sizes={sizes} width={800} height={800} alt={alt} {...(priority?{fetchPriority:'high' as const}:{})}/>;
 }
 
-function RoomPetMascot({atlasSize=1024,className,alt,onReact,priority=false,sizes='(min-width: 900px) 410px, 285px'}:Props){
+export function RoomPetMascot({atlasSize=1024,className,alt,onReact,priority=false,sizes='(min-width: 900px) 410px, 285px'}:Props){
  const [press,setPress]=useState<Press|null>(null);
  const [atlas,setAtlas]=useState<LoadState>('idle');
  const [announcement,setAnnouncement]=useState('');

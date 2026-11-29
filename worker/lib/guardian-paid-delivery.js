@@ -15,6 +15,18 @@ const featureKey = GUARDIAN_FORTUNE_PAID_FEATURE_KEY;
 const executionId = (userId, requestId) => 'paid-narrative:' + createHash('sha256').update(JSON.stringify([String(userId), featureKey, requestId])).digest('hex');
 const unavailable = requestId => ({ ok: false, status: 503, error: 'RESULT_STORAGE_UNAVAILABLE', message: '저장된 상담을 확인하고 있어요. 같은 상담으로 다시 시도해 주세요.', requestId, retryable: true, paymentRetainedForRetry: true });
 
+export async function seedGuardianPaidNarrative(env, original, userId, contextBuilder = buildGuardianFortuneContext, contextOptions = {}) {
+  if (String(env.NODE_ENV).toLowerCase() !== 'test' && !shouldUseRealGuardianFortuneLLM({ env, userId })) throw Object.assign(Error('LLM_NOT_CONFIGURED'), { accessStatus: 503 });
+  const calculated = await contextBuilder(original, { ...contextOptions,
+    gyeokgukAuthorityV2: original.category === 'saju' && env?.SAJU_GYEOKGUK_AUTHORITY_V2 === 'true',
+    calendarAuthorityV2: original.category === 'ziwei' && env?.ZIWEI_CALENDAR_AUTHORITY_V2 === 'true',
+    captureEngineFacts: ['ziwei', 'tarot', 'saju'].includes(original.category) && env?.[original.category.toUpperCase() + '_CONSUMER_FACTS_V1'] === 'true' });
+  if (!calculated?.ok || calculated.context?.availableSystems?.length !== 1 || calculated.context.availableSystems[0] !== original.category) throw Object.assign(Error('계산 근거를 확인하지 못했어요.'), { accessStatus: 422 });
+  const shinsalFacts = original.category === 'saju' ? selectShinsalFacts(env, 'guardian') : null;
+  return { input: original, context: calculated.context, prompt: '', minBodyChars: GUARDIAN_FORTUNE_RESULT_LENGTH.min,
+    tasks: [{ id: 'answer', prompt: '', minChars: GUARDIAN_FORTUNE_RESULT_LENGTH.min }], ...(shinsalFacts ? { shinsalFacts } : {}) };
+}
+
 // Paid conversation turns use the same existing private execution collection as
 // reports. Free conversations retain their own usage and generation contract.
 export async function deliverGuardianPaid({ env, input, userId, requestId, resolvePaidAccess, resumeOnly = false, readOnly = false,
@@ -22,7 +34,16 @@ export async function deliverGuardianPaid({ env, input, userId, requestId, resol
   if (!userId) return null;
   try {
     await connectDb(env);
-    const found = await ServiceExecutionTransaction.findOne({ userId, featureKey, ...(requestId ? { executionKey: executionId(userId, requestId) } : {}) }).sort({ createdAt: -1 }).lean();
+    // Promotion also pins the pre-checkout date/context before the route adds
+    // today's targetDate. It never consumes a free slot or another purchase.
+    const draft = requestId && !readOnly ? await ServiceExecutionTransaction.findOne({ userId, featureKey, status: 'awaiting_payment', 'metadata.paidIntent.requestId': requestId }).lean() : null;
+    if (draft) {
+      const { promotePaidIntentForPurchase } = await import('./paid-narrative-intent.js');
+      const result = await promotePaidIntentForPurchase(env, { userId, featureKey, requestId });
+      if (!['promoted', 'execution_exists', 'not_found', 'unpaid'].includes(result.outcome)) return unavailable(requestId);
+    }
+    // An unpaid input draft is never a result and cannot shadow a prior turn.
+    const found = await ServiceExecutionTransaction.findOne({ userId, featureKey, 'metadata.paidNarrative': { $exists: true }, ...(requestId ? { executionKey: executionId(userId, requestId) } : {}) }).sort({ createdAt: -1 }).lean();
     if (resumeOnly && !found) return null;
     if (readOnly && !found) return { ok: false, status: 404, error: 'RESULT_NOT_FOUND' };
     if (!found?.metadata?.paidNarrative?.parts?.answer && String(env.NODE_ENV).toLowerCase() !== 'test' && !shouldUseRealGuardianFortuneLLM({ env, userId })) {
@@ -36,20 +57,7 @@ export async function deliverGuardianPaid({ env, input, userId, requestId, resol
         if (!proof?.ok) throw Object.assign(Error('결제 내역을 확인하지 못했어요.'), { accessStatus: proof?.degraded ? 503 : 403 });
         return { transactionId: proof.transactionId || proof.sourceTransactionId, passRefund: proof.passRefund };
       },
-      seed: async original => {
-        const calculated = await contextBuilder(original, { ...contextOptions,
-          // seed runs only for a new paid narrative; resume reads its stored context.
-          gyeokgukAuthorityV2: original.category === 'saju' && env?.SAJU_GYEOKGUK_AUTHORITY_V2 === 'true',
-          calendarAuthorityV2: original.category === 'ziwei' && env?.ZIWEI_CALENDAR_AUTHORITY_V2 === 'true',
-          captureEngineFacts: ['ziwei', 'tarot', 'saju'].includes(original.category) && env?.[original.category.toUpperCase() + '_CONSUMER_FACTS_V1'] === 'true' });
-        if (!calculated?.ok || calculated.context?.availableSystems?.length !== 1 || calculated.context.availableSystems[0] !== original.category) throw Object.assign(Error('계산 근거를 확인하지 못했어요.'), { accessStatus: 422 });
-        // The answer's visible text is both the part target and the total floor, so a
-        // short final answer is preserved for review rather than completed.
-        // A new paid saju turn pins the shinsal block (state, not evidence); the block itself is built per call.
-        const shinsalFacts = original.category === 'saju' ? selectShinsalFacts(env, 'guardian') : null;
-        return { input: original, context: calculated.context, prompt: '', minBodyChars: GUARDIAN_FORTUNE_RESULT_LENGTH.min,
-          tasks: [{ id: 'answer', prompt: '', minChars: GUARDIAN_FORTUNE_RESULT_LENGTH.min }], ...(shinsalFacts ? { shinsalFacts } : {}) };
-      },
+      seed: original => seedGuardianPaidNarrative(env, original, userId, contextBuilder, contextOptions),
     });
     const payload = await response.json();
     if (response.status === 202) return { ...payload, ok: false, status: 202, error: 'DELIVERY_PENDING', message: payload.retryable === false ? '상담 생성을 완료하지 못했어요. 기존 결제 내역을 기준으로 확인이 필요합니다.' : '같은 상담의 저장된 답변을 이어서 확인하고 있어요.', paymentRetainedForRetry: true };

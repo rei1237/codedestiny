@@ -50,6 +50,10 @@ const MUST_DIFFER_KEYS = new Set([
   "vars.TOSS_RELEASE_READY",
   'queues.producers.YEONGNYANGI_QUEUE.queue',
   'queues.consumers.consultation.queue',
+  'queues.producers.GGUL_DELIVERY_QUEUE.queue',
+  'queues.consumers.ggul.queue',
+  'queues.consumers.ggul.dead_letter_queue',
+  'queues.consumers.ggul-dlq.queue',
   "name",
   "routes",
   "triggers.crons",
@@ -266,7 +270,10 @@ function flatten(text) {
 
   for (const [name, entries] of Object.entries(arrays)) {
     for (const entry of entries) {
-      const binding = entry.binding || (name==='queues.consumers' && /^yeongnyangi-consultation-(production|staging)$/.test(entry.queue) ? 'consultation' : null);
+      const queueBinding = /^yeongnyangi-consultation-(production|staging)$/.test(entry.queue) ? 'consultation'
+        : /^ggul-delivery-(production|staging)$/.test(entry.queue) ? 'ggul'
+          : /^ggul-delivery-dlq-(production|staging)$/.test(entry.queue) ? 'ggul-dlq' : null;
+      const binding = entry.binding || (name === 'queues.consumers' ? queueBinding : null);
       if (!binding) throw new Error(`[[${name}]] entry without a binding`);
       for (const [child, childValue] of Object.entries(entry)) {
         flat.set(`${name}.${binding}.${child}`, childValue);

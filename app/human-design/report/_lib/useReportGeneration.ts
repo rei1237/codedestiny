@@ -435,6 +435,9 @@ export function useReportGeneration({ inputHash, locale, birth, uiLocale }: Opti
     const isCurrent = captureOwner();
     void guarded(async () => {
       const requestId = stableRequestId(inputHash, locale);
+      const prepared = await postPaidBody('/api/human-design-report/prepare', { birth, locale, requestId });
+      if (!isCurrent()) return;
+      if (prepared.status !== 200 || prepared.data?.ok !== true) { fail(say(prepared.status === 401 ? 'loginRequired' : 'paymentFailed', uiLocale)); return; }
       const gate = await ensurePaidAccess({
         featureKey: FEATURE_KEY,
         coinPrice: COIN_PRICE,

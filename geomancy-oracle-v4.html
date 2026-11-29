@@ -960,7 +960,17 @@ async function submitQ(){
     qBtn.innerHTML = '<span>✦</span><span>결제를 확인하고 있습니다…</span><span>✦</span>';
   }
   const paymentEpoch=geomancyEpoch;
-  const paid = await consumeGeomancyPerUseCoin(buildGeomancyResumeDescriptor(v));
+  let paid=false;
+  try {
+    geomancySaved.preparedBody=buildGeomancyInput(v);
+    const headers={'x-code-destiny-locale':geomancySaved.preparedBody.locale};
+    const token=localStorage.getItem('fortune_auth_token');if(token)headers.Authorization='Bearer '+token;
+    const stored=await (await import('/js/core/paid-narrative-intent.mjs')).preparePaidNarrativeIntent('geomancy',geomancySaved.preparedBody,{headers});
+    if(paymentEpoch===geomancyEpoch&&geomancyOwner===geomancyAccount()){
+      storeGeomancy();
+      paid=stored.alreadyPaid||await consumeGeomancyPerUseCoin(buildGeomancyResumeDescriptor(v));
+    }
+  } catch(error) { window.alert(error.message||'상담 입력을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.'); }
   geomancyPayingInFlight = false;
   if (qBtn) {
     qBtn.removeAttribute('disabled');
@@ -971,19 +981,24 @@ async function submitQ(){
   return geomancyEnterActivation(v);
 }
 
+function buildGeomancyInput(text){
+  rowData=geomancySaved.counts.map(count=>({count,odd:count%2===1}));
+  const chart=calcChart();
+  return {requestId:geomancySaved.requestId,sessionId:geomancySaved.requestId,question:text,theme:geomancySaved.theme,
+    chart,locale:window.cdStandaloneAiLocale.current(),cards:{
+      cause:toOracleCardPayload(findFig(chart.witnesses[0]),geomancySaved.theme,'원인'),
+      flow:toOracleCardPayload(findFig(chart.witnesses[1]),geomancySaved.theme,'흐름'),
+      judge:toOracleCardPayload(findFig(chart.judge),geomancySaved.theme,'신탁')}};
+}
+
 /* 🔴 결제 게이트가 없는 코어다. 재개 핸들러는 이쪽을 부른다 — 게이트를 다시 타는 submitQ 를
    부르면 이미 낸 결제가 또 일어난다(배선 레시피 4번). */
 function geomancyEnterActivation(text){
   question=text;
   document.getElementById('q-screen').classList.remove('show');
   if (geomancySaved && geomancySaved.counts) {
-    rowData = geomancySaved.counts.map(count=>({count,odd:count%2===1}));
-    const chart = calcChart();
-    geomancySaved.body = Object.assign({requestId:geomancySaved.requestId,question:text,theme:geomancySaved.theme,
-      chart:chart,locale:window.cdStandaloneAiLocale.current(),cards:{
-        cause:toOracleCardPayload(findFig(chart.witnesses[0]),geomancySaved.theme,'원인'),
-        flow:toOracleCardPayload(findFig(chart.witnesses[1]),geomancySaved.theme,'흐름'),
-        judge:toOracleCardPayload(findFig(chart.judge),geomancySaved.theme,'신탁')}},geomancyPayEvidence,{requestId:geomancySaved.requestId});
+    const prepared=geomancySaved.preparedBody||buildGeomancyInput(text);
+    geomancySaved.body = Object.assign({},prepared,geomancyPayEvidence,{requestId:geomancySaved.requestId,sessionId:geomancySaved.requestId});
     storeGeomancy();
   }
   doActivation();
@@ -1020,7 +1035,10 @@ function runGeomancyResume(descriptor, grant){
   const asked = String(args.question || '').trim();
   syncGeomancyOwner();
   if (!geomancyOwner) return false;
-  if (geomancySaved && geomancySaved.requestId === (args.requestId || grant?.requestId)) return recoverGeomancy();
+  if (geomancySaved && geomancySaved.requestId === (args.requestId || grant?.requestId)) {
+    if(geomancySaved.body||geomancySaved.resultId)return recoverGeomancy();
+    if(geomancySaved.preparedBody)return geomancyEnterActivation(geomancySaved.question);
+  }
   // 🔴 유효성 판정을 전역 대입보다 앞에 둔다 — 빈 질문으로 덮으면 질문 표시가 빈 채로 점괘만 돈다.
   // false 를 돌려주면 복귀 처리가 '지금 열기' 카드로 떨어뜨린다(영수증이 남아 재클릭은 무료다).
   if (!asked) return false;
@@ -1035,8 +1053,9 @@ function runGeomancyResume(descriptor, grant){
     const input = document.getElementById('q-input');
     if (input) input.value = asked;
   } catch (_e) {}
-  geomancySaved = {requestId:args.requestId || grant.requestId,question:asked,theme:args.theme || theme,
-    counts:parseGeomancyResumeCounts(args.counts)||Array.from({length:16},()=>8+Math.floor(Math.random()*22))};
+  const counts=parseGeomancyResumeCounts(args.counts);
+  if(!counts){window.alert('저장된 점괘 입력을 확인하고 있어요. 결제 내역에서 결과를 이어서 확인해 주세요.');return false;}
+  geomancySaved = {requestId:args.requestId || grant.requestId,question:asked,theme:args.theme || theme,counts};
   if (!geomancySaved.requestId) return false;
   theme=geomancySaved.theme;
   return geomancyEnterActivation(asked);

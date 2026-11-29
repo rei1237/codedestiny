@@ -3021,7 +3021,10 @@ export default function TarotPromptMakerPage() {
       const paidInputs = { spread: selectedSpread, category: selectedQuestionCategory, question: effectiveQuestion, cards: drawnCards };
       const prepared = prepareOracle(requestId, paidInputs);
       rememberOracle(prepared);
-      await registerPaidNarrativeIntent(oracleTierFeatureKey, prepared.body);
+      const preparedOwner = oracleOwner();
+      const preparation = await registerPaidNarrativeIntent(oracleTierFeatureKey, prepared.body);
+      if (oracleOwner() !== preparedOwner) return;
+      if (preparation.alreadyPaid) { await generate(); await requestOracleConsultation(requestId, paidInputs); return; }
       const paymentResult = await ensurePaidAccess({
         featureKey: oracleTierFeatureKey,
         cost: oracleTierCost,

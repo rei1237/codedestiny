@@ -1,0 +1,166 @@
+---
+status: in-progress
+updated: 2026-11-30
+next: 남은 Jest 결과 확인 후 최신 main 통합·pre-push·push, 해당 SHA의 CI 통과 뒤 production 배포와 런타임·큐 연결을 확인한다.
+---
+
+# 꿀꿀운세 유료 LLM 전달 안정화
+
+## 첫 행동
+
+이 문서를 정본으로 읽고 현재 워크트리의 git status와 마지막 커밋을 확인한다. 구현을 계속하며 승인된 운영 배포까지 마친다. 과거 고객 건의 실제 재생성·환불은 선별 목록 승인 전 실행하지 않는다.
+
+## 지금 상태
+
+- 작업 디렉터리: `D:\Development\code-destiny\.worktrees\paid-llm-delivery-20261129-215211`
+- 브랜치: `wt/paid-llm-delivery-20261129-215211`
+- 시작 SHA: `f84d74f960c728c80791ea0a46fced2b359f47bd` (최신 origin/main에서 생성)
+- main 작업 폴더에는 다른 세션의 게임 삭제·홈 수정 등이 많다. 보존하고 커밋에 섞지 않는다.
+- 계획 당시 운영 Pages/Worker: `ef4863a763fbecfcb9604b562cb9ec1dfa8ed173` 양쪽 일치. 예전 로컬 `41f4d00269`는 운영보다 기능이 뒤처져 있으므로 그 코드로 되돌리지 않는다.
+
+## 승인 상태
+
+- 2026-11-29 원문: “꿀꿀 운세와 영냥이 서비스의 서버라든지 llm 설정 등의 차이점을 분석해서 … 결제 이후에 고객이 결과를 못받는 일이 없도록 … 계획을 세우고 … 구현 후 운영에 배포해줘”.
+- 같은 날 계획 선택: 서버 자동 생성, 기존 실패 건은 조사 후 선별 복구(대상·비용 제시 후 승인), 완료 보관함과 기존 이메일.
+- 같은 날 최종 계획 구현 승인: “Please implement the plan.”
+- 구현·main 전달·GitHub Actions production 배포 승인됨. 실결제/실LLM 테스트 및 기존 고객 일괄 재생성·환불은 미승인.
+- 2026-11-30 추가 승인 원문: “응, 100MB 제한과 기존 기능은 유지하면서 토스 번들 용량 문제도 수정하고, CI 통과 확인 후 운영 배포까지 마무리해줘.” 기존 main CI를 고치는 변경과 CI 완료 확인이 승인되었다. 이전 미응답 기록은 이 승인으로 해소되었다. 실호출·기존 고객 일괄 복구 승인은 추가되지 않았다.
+
+## 작업 규칙과 함정
+
+- 한국어 보고. 가격·이용권·월정석·단건 정책과 기존 환불 기한을 유지한다.
+- mock 검증만. 네트워크 막힌 운영 읽기는 승인 검토를 거친 require_escalated로 성공했다. 비밀값·고객 본문을 출력하지 않는다.
+- 관련 검사 check:fast → 작은 커밋 → pre-push → main push. CI 반복 폴링 금지. 운영은 cloudflare-pages-deploy.yml mode=production만.
+- 기존 공용 복구는 7일 이내만 조회하고, 만료 정산은 retryable.refundAt이 있는 문서만 조회한다. 두 조건에 걸리지 않는 구형 partial이 방치된다.
+- 과거 기록을 새 cron이 갑자기 자동 환불/재생성하지 않게 한다. 먼저 운영 검토 탐지; 실제 조치는 승인 목록만.
+- 영냥이 큐에는 최신 main에서 연이 뷰티 작업도 연결되어 있다. 지우거나 라우팅을 빼앗지 않는다.
+- 자동환불 예외 13개는 오래된 로컬 결과. 운영 최신은 다수가 해결되어 fortune-chat-question과 toss-native 제약만 레지스트리에 남아 있었다.
+- 기본 ROOT 전체 rg, 과거 스냅샷 경로 탐색 금지. 검색은 worker/lib, worker/routes 등 범위 제한. PowerShell에서 rg 인자에 경로 와일드카드 대신 -g를 쓴다.
+
+## 실측
+
+- 운영 읽기 감사: 최근 30일 payment 52, execution 6, transaction 8, 관련 결과 23. 이 감사의 영냥이 결과 저장소 미포함 evidenceNotFound는 장애가 아니다.
+- 영냥이 전용: 결제 연결 120, 완료107, 환불13, 1시간 초과 정체0. 전기간 집계라 위 30일 표본과 성공률 비교 금지.
+- 신년운세: 결제 해시70ddbcfa109e / 결과 해시4f7367335640. paid, 2026-11-05 생성, 11-12 마지막 갱신, partial, 저장부분1. retryable/refundEligibleAt/환불표지 없음. 원본/소유자/요청 키로 대조 완료.
+- 베다질문: 실행 해시35f99ca465c7. 11-10 생성, pending/generating, PAID_NARRATIVE_REVIEW_REQUIRED. 금융 증빙 추가 확인 필요.
+- 계획 전 구 로컬 검사: verify:paid-llm-delivery 통과; yeongnyangi-queue/consultation-recovery-task/paid-delivery-stuck Jest 3 suites 60 tests 통과. 최신 워크트리 변경 검증은 별도.
+
+## 설계
+
+- 기존 생성기/결제/결과 저장소를 유지하고 서버 작업 실행을 연결한다. 구매 입력은 차감 전에 저장, 결제 확인과 웹훅/대사가 동일 멱등 발행 경로를 사용한다.
+- 꿀꿀 전용 큐(초기 동시성1)+실패 큐. 메시지는 버전/서비스/식별자만, 소유자·원본입력·결제는 DB 재조회. 저장 단위마다 확정 후 재발행. 영냥이 큐는 보존한다.
+- 기존 native lease/CAS와 공급자 예산을 재사용. 큐 LLM 최대240초+저장여유90초. 동일 저장 부분의 재생성 및 중복 차감/환불 방지. 전달 전에 완성본 판정 유지.
+- 생성 기한과 처리 의무 추적을 분리. 기존 오래된 건은 자동 수선 없이 검토. 새로운 작업은 최초 기한과 처리버전을 저장해 만료 검사가 놓치지 않게 한다.
+- 준비/접수202/상태조회(LLM 없음)/원본 재열람. 새로고침·재로그인·탭종료 복구, 구매중복 금지. 두 서비스 보관함 분리 유지.
+- 완료 이메일은 기존 Resend·멱등 기반, 본문/출생정보 없음. 실패가 결과를 훼손하지 않게 독립 처리, 기존 완료건 일괄메일 금지.
+- 통합 검증: 결제직후 이탈, 큐 중복/발행실패, 워커종료, 공급자429/5xx/timeout, 저장오류, 만료표지없는partial, 환불경쟁, 소유권, 이메일오류, 모바일360/390/430.
+
+## 단계
+
+## 구현 중 인터페이스 (2026-11-29 연속 작업)
+
+- 탐지 수정 커밋 `60f17c616f`. check:fast는 lint/typecheck 통과 뒤 node mock HTTP 테스트의 샌드박스 `127.0.0.1 EACCES`로 실패. 실호출 실패가 아님. 최종 검사에서는 로컬 mock 서버 접속이 가능한 권한으로 실행할 것.
+- 새 `worker/lib/ggul-delivery-queue.js`: `enqueueGgulDelivery(env,{service,userId,recordId})`, `consumeGgulDeliveryQueue`, `dispatchGgulDeliveryOutbox`. 아직 바인딩이 없어 운영 동작은 비활성. GgulDeliveryJob은 별도 outbox, 본문·결제 원장 아님, TTL 없음. 서비스 원본을 다시 읽고 완료를 판정. 큐 메시지는 version/jobId만.
+- `ggul-delivery-context.js`: 큐에서만 AsyncLocalStorage true. enqueue는 큐 안에서 false를 반환해 기존 생성기가 1회 실행되고, HTTP에서는 저장한 뒤202로 반환하도록 연결. lease330초; 실제 provider timeout 확대는 해당 native lease와 함께 구현해야 함.
+- `consultation-recovery-task.js`의 adapter loader export, 기존 cron은 바인딩 있을 때 enqueue. `paid-narrative-recovery-task.js`도 같은 방식. 영냥이 큐는 보존.
+- 새 큐 테스트 12개 통과. 기존 recovery 회귀도 확인 중. 모델별 완료 판정·추가 전용어댑터(master-love/fusion/ziwei-deep)는 아직 세밀한 검토 필요.
+- 인수인계 subagent `intent_handoff`는 기존 paid-narrative-intent 및 React/static producer를 담당 중. 원본 불변·저장 확인·TTL 무삭제·즉시 승격 export `promotePaidIntentForPurchase(env,{userId,featureKey,requestId})`; 원본 일치 검사 `checkPaidNarrativeIntentInput`를 공용 엔진에서 사용. 이 에이전트 변경과 겹치지 말 것.
+- 남은 핵심: native prepare에서 입력 저장, 결제 후 최초 접수, native 시작→enqueue(생성 이전), 240초/330초 예산 정합, 결제confirm/webhook/reconcile/pass/moonstone hook, 큐/DLQ 설정·프로비저닝, status/보관함/메일/운영 경보, 전체 검증·배포.
+
+## 완료 체크
+
+- [x] 구조/정책/운영 읽기 조사 및 사용자 선택
+- [x] 최신 원격 main 기반 격리 워크트리 생성
+- [x] 오래된 미전달 누락 탐지·회귀 (paid-delivery-review-alert Jest 8 tests 통과)
+- [x] 결제 전 입력 저장·결제 승인 발행·전용 큐
+- [x] 손금의 결과 선저장 및 별도 영냥이/Toss 경로를 보존하며 꿀꿀 narrative18·native19·dedicated3 연결
+- [x] 보관함/진행 상태/완료 이메일/운영 경보
+- [x] mock 및 모바일 검증, 작은 커밋
+- [ ] main 반영·pre-push·push·CI 확인
+- [ ] 승인된 운영 배포·SHA/smoke 확인
+- [ ] 기존 고객 선별 복구안 제시(실행 승인 별도)
+- [ ] 문서 done·자기 임시파일/워크트리 정리
+
+## 22:45 KST 이후 진행 상태
+
+- 커밋: `60f17c616f` 탐지, `324819f2e8` core queue, `90769b2ea4` narrative 원본 저장. 아직 main push/배포 전.
+- root 변경: 결제 orders/prepare/pass/moonstone 전 입력검사, confirm(웹훅/대사 포함) 후 공통 발행, 큐/DLQ 설정, status+viewed API, 보관함 DeliveryProgress, 완료메일/운영알림, 탈퇴 시 새 입력 삭제. 이미 결제된 주문은 발행오류로 결제실패를 반환하지 않음.
+- root 큐: 메시지 중복·원본/소유권재조회·저장후 reread·330초 lease·6/7일 처리기한·outbox 재발행·DLQ 보존·서버가 승인한 manual retry만 reopen. 미결제 준비 대기는 큐 실패횟수를 소비하지 않음.
+- intent_handoff: 질문4/geomancy/yoga/guardian 확장 마무리. 이어서 primary8 외 native11개 prepare 원본저장+starter+상품registry를 담당. 일부 기존 미러는 아직 sync 필요.
+- native_delivery_handoff: primary8의 준비/서버start와 native19 생성직전 defer/lease. 별도 master-love-codex/fusion-fortune/ziwei-deep-report 연결 중. native 상태 판정에서 환불대기/실패를 cancelled로 숨기지 않고 review로 유지하도록 요청함.
+- 에이전트들은 같은 워크트리를 사용한다. 공유 git index를 커밋 전에 협의하고, 서로 파일을 덮어쓰지 않음.
+- root 테스트: queue18 + status/privacy4 =22 통과, 결제10/메일6/탐지9 통과. queue provision2/index provision2 통과. worker config parity/payment freeze 통과. Worker dry-run bundle 통과. root lint 오류0(기존파일 경고57).
+- 최초 check:fast는 mock localhost 샌드박스 EACCES로 중단했으므로 최종 관련검사는 require_escalated로 실행. 실제 LLM/결제/운영데이터 생성 테스트 금지.
+- ego-browser task35에서 로컬 mock 보관함 로그인/새로고침/로그아웃, 360/390/430/1280 화면 확인. overflow 없음, 360/1280 캡처 직접 검수. task35 finish 완료. mock dev process94926(31032/31033)은 종료 시 정리 필요. 캡처와스크립트는 작업 .tmp/ggul-*.
+- 승인된 인프라 실제 생성 완료: production/staging 각각 ggul-delivery + ggul-delivery-dlq 2큐씩(총4). 두 DB(code_destiny/code_destiny_staging) 각각 새컬렉션2개에 조회인덱스4개씩 추가. 기존 원장/고객결과 변경 없음. 운영 읽기 재확인: 2큐 exists,4인덱스 exists.
+- 프로비저닝 명령: `node scripts/provision-ggul-delivery-queues.mjs --target production --apply` (staging도 동일); `node scripts/provision-ggul-delivery-indexes.mjs --db code_destiny --apply` (staging도 동일). --apply 없으면 읽기만.
+- 아직 남은 일: 서비스 누락 없이 prepare/큐 연결, 최종 mock 검사와 sync:public, validated commit, 최신 main 및 CI 읽기, 안전한 main 병합→pre-push→push→production workflow, workflow 결과와 양쪽 SHA 확인. 기존 실패 고객의 실재생성/환불은 별도승인 유지.
+
+## 23:00 KST 이후 진행 및 배포 전 장애
+
+- 추가 커밋: `b2d375871b` primary8 준비/저장, `8ac76018ff` root 결제확정·큐운영·보관함/메일/탈퇴, `0e46c7b8b8` narrative7 확장(총18 intent), `0b87b1954e` native19 저장 후 큐 및 dedicated3 복구, `0b923ea66c` 미확인 잔액/금액을0으로 표시하지 않는 보정.
+- `/root/intent_handoff` 구현은 완료했고 `/root/intent_handoff/native_preparation`이 native11 최초 입력 저장·producer를 이어 작업한다. 해당 인수인계 `docs/handoff/paid-llm-native-prepayment-2026-11-29.md`는7b8963de16으로 커밋됨.
+- `/root/native_delivery_handoff`는 dedicated3 최초입력 준비·server starter를 추가 중. 양쪽이 PRODUCTS/LOADERS 변경을 조율한다.
+- root 후속 변경: 중간 저장 후30분 정체 경보, ISO 문자열인 오래된잠금 탐지, 메일8초 시간제한·90초claim복구, 운영알림 최대10건만 성공표식, 새 읽기 감사 스크립트 및 비교/운영문서. root 테스트 메일8/status4/과거탐지10/큐18 통과, 기존 결제5 suites174 통과.
+- native11 및 dedicated3를 끝까지 추적한 결과 카드선택은 결제 전에 끝난다. 처음 검토 때 제기된 awaiting_input은 불필요하여 root의 임시 UI 지원을 제거했다. 기존 선택순서를 유지하고 선택내용을 저장한다.
+- 새 운영 감사 `node scripts/audit-ggul-delivery-health.mjs --db code_destiny` 읽기 성공. 아직 배포 전이라jobs/prepared 빈집계이며 이것을 운영 전달 성공 증거로 해석하지 않는다.
+- **기존 main CI 빨간불**: origin/main `f84d74f960c728c80791ea0a46fced2b359f47bd`, run46263478647, Critical job141348233153. Toss 빌드 성공 뒤 expanded bundle110116205bytes >100000000bytes로 실패. 나머지type/lint/build/static 성공. 이번 변경 이전에 발생한 실패다.
+- 사용자에게 async 질문을 보냄: "기존 main의 토스 앱 번들 용량 초과로 CI가 실패해 배포가 막힙니다. 100MB 제한을 유지하면서 이 문제도 함께 수정해 배포까지 진행할까요?" 선택은 "용량 초과도 함께 수정하고 배포" / "다른 작업의 CI 수정 후 배포". **현재 응답 미수신**. 승인이나해소를가정하지 않는다. 이번 전달 구현·검증은 계속한다.
+- CLAUDE 규칙상 이미빨간main위에그대로push금지. 배포명시승인은유효하지만 기존CI실패를숨기거나검사한도를올려통과시키지않는다.
+- 주 main 체크아웃은 `41f4d00269`, origin/main 대비5개 로컬커밋/535개 원격커밋으로 갈라져 있고 다른세션 dirty게임/홈수정 다수. 기존변경을 reset/stash하지 않는다. 작업전용워크트리는origin/main기반. 최종 전달은원격main에안전하게 fast-forward하고, 주체크아웃의타인커밋/미커밋을섞지않아야한다. remove-worktree.mjs는origin/main포함여부로배수를판정한다.
+- Cloudflare 배포경로 검토: deploy-safe.mjs가 versions deploy 후 triggers deploy를 실행하며 설치된Wrangler의trigger경로가updateQueueConsumers도적용한다. 소비자추가를위해별도수동Worker배포를할필요없음.
+
+## 구현 통합 및 최종 검증 진행
+
+- native11 준비·producer 연결은 `730630f202`, primary8 기존 증빙 전용 재개는 `76d65df4d3`으로 완료했다. native 인수인계 문서는 담당 범위를 done으로 닫았다. 전체 배포 문서는 미완료이므로 이 문서는 in-progress다.
+- 검토 보완: `73b8ae716e`는 발행 token/시각/활성 lease/CAS로 오래된 DLQ를 무시하며 원본 완료·취소를 우선한다. 마스터 수동 재시도의 deliveryMeta.retryable.reopenedAt을 반영했다. 완료 상태에서만 열람 영수증을 기록한다.
+- `c3ee88c2f4`: 완료 전 부분 열람은 완료 메일을 생략하지 않는다. 메일 실패 backoff와 lastAttemptAt 순서로 일부 영구 실패가 다른 고객을 가로막지 않게 했다(메일12 tests PASS).
+- `3e8ce94949`: sections, metadata.chapters, celestial/relationship parts, tea generationCheckpoint.parts, neo refinement.sections, ziwei-deep checkpoints/drafts도 실제 저장 진척으로 비교한다. 상태/시도횟수만 바뀐 것은 진척으로 취급하지 않는다(큐35 tests PASS). fusion 본문은 기존 result에 저장되어 포함돼 있다.
+- `sync:public` 완료. public 미러와 root의 캐시 해시 변경이 남아 있다. `.ignore` 새 미러1줄은 sync가 만든 정상 변경이다.
+- 첫 최종 check:fast는 paid-gate78개 중4개에서 실패했다. 기존 HTTP 상한만 보는 예산 가드3개와 새 공용 접수기의 계약 분류1개였다. `acfd81729e`로 HTTP85초·큐240초·공유잠금330초를 별도 검증하고 변이4개를 추가했다. resilience1397 checks PASS. 공용 접수기는 각 native 생성기로 위임하는 이유를 명시해 분류했으며 계약37/판매키82/변이37+100+5를 모두 통과했다.
+- 두 번째 `npm run check:fast -- --base=f84d74f960c728c80791ea0a46fced2b359f47bd`를 mock-network-guard 유지 상태로 실행 중이다. paid-gate78/78 PASS 후 나머지 lint/type/Node/Jest/Worker 단계가 남았다. 실행 session1153, 로그 `.tmp/ggul-final-check-fast-2.log`.
+- 보관함 mock dev session94926은 종료했다. `.tmp/ggul-*`는 자기 검수 산출물이며 최종 기록 후 정리한다. 다른 세션 파일은 건드리지 않는다.
+- 기존 main CI 용량 초과 수정 범위 질문은 아직 답이 없다. 승인이나 CI 해소를 가정하지 않으며 현재 코드 push·운영 배포 모두 미실행이다.
+- 최종 공급자 문서 확인에서 별도 중요 사항 발견: Google 공식 https://aistudio.google.com/docs/deprecations 는2026-12-01부터 gemini-2.5-flash→3.5-flash-lite, 2.5-pro→3.8-flash 자동 연결을 명시한다. 두 서비스 공통 정책에 영향. 이번 승인 계획대로 모델 이름은 변경하지 않았고 실LLM도 실행하지 않았다. 공통 llm-client.ts는 user턴만 보내 prefill제한은 해당없지만 thinkingBudget/temperature/구조화출력/캐시 호환·품질 검증이 남는다. 이 모델전환 검증은 완료로 주장하지 않는다. 상세와 공식 링크는 비교문서에 기록했다.
+- 두 번째check:fast는78개결제가드/변경lint/전체lint를 통과한 뒤 sitemap 원장 signature5개에서 중단했다. npm run sitemap:generate로 원장을 갱신했다(날짜·URL변경없음). 이미 통과한 검사는 반복하지 않고 저장된 `.tmp/ggul-final-plan.log`의 verify:sitemap-drift부터 나머지 npm step을 순서대로 실행 중(session66617, `.tmp/ggul-remaining-checks.log`). sitemap/typecheck PASS, 전체Node실행에서 fixture실패가 있어 해당파일만보완중이다. 아직 전체검증완료로보고하면안된다.
+- 생성미러·운영문서 커밋 `a901c242df`. 그 커밋으로 check:pre-push PASS(홈레지스트리64, 미러일치, sitemap1118, llms, SEO77, hygiene). 이후 테스트만수정하면prepush결과기술시SHA차이를명시할것.
+- Node 실패 조치: ai-prompt-pass-recovery.behavior는 실제prepared모듈을 VM에주입해19/19 PASS(`ea6e47635d`); love-secret-rejection-repair는 /root/native_delivery_handoff가 실제 ggulNative helper VM주입1줄로14/14 PASS 후커밋중. root는fortune-chat.static에서 분리된guardianTurnBody를검사하도록수정하여16/16 PASS(미커밋). 나머지compass/paid-report-partial/saju-authority fixtures는 /root/intent_handoff/native_preparation 담당중. 전체Node는다른실패수집위해끝까지실행한다.
+- 마지막 원격 확인: origin/main은여전히f84d74f960c728c80791ea0a46fced2b359f47bd, CI46263478647 completed/failure. 반복폴링금지. main반영·push·production미실행. 기존Toss번들CI수정질문미응답.
+- 전체 Node 완료: 6,080 PASS /34 FAIL(381.8초). 실패한7파일은공용helper VM주입/분리된serializer검증/나침반locale취소반영으로보완했고, 함께재실행한105개전부PASS(`.tmp/ggul-node-failed-rerun.log`). 전체Node를다시전부돌린것은아니다.
+- 나침반제품보완 `f40a52f2ea`: prepare·gate await뒤기존locale scope검사로언어전환후새결제/생성을막음. 남은fixture커밋 `7e8cce9beb`, `8975bf5f3a`, `853edd8f6b`.
+- 남은공식계획은 env-parity부터 `.tmp/ggul-remaining-critical.log`로이어실행하다 ai-prompt-billing-policy의이전handler signature가드에서멈췄다. `e80499e1c6`으로정책가드의새구조인식만수정해PASS. 가격/증빙/멱등가드유지. 이후pass-snapshot부터계속한 `.tmp/ggul-final-critical.log`(session62491)는 모든 static/Worker build/encoding을통과한뒤전체Jest실행중.
+- Jest 발견: 찻집guest응답필드회귀는`c35a8f1275`에서기존401 paymentRequired/pricing/paymentPayload·transient503보존으로수정. naming fixture300초는새330초정본에서만료되지않으므로정본상수+1초로수정. love-secret length recovery는VMhelper주입(`7475a0e1aa`). auth.withdraw는새준비의도삭제 mock누락으로partialFailure가되던fixture를수정하고계정범위삭제회귀1개추가(root미커밋).
+- 최신제품소스Worker dry-run build PASS, 위실패4 suites함께178/178 PASS(`.tmp/ggul-worker-final.log`, `.tmp/ggul-jest-failed-rerun.log`, session15273완료). 사주stale guard2개는옛시간fixture라native_preparation담당보완중. 전체Jest나머지실패여부를끝까지확인할것.
+
+## 로컬 구현 검증 완료 — 이 절이 위 진행 기록보다 우선한다
+
+- 구현·테스트 마지막 커밋은 `8558f61a3b7c5d8e7eb5b151683a1ff61a5bc9d9`. auth 삭제 fixture와 계정 범위 회귀는 `d911bc8c97`, 사주 잠금 경계는 `8558f61a3b`으로 커밋했다. 제품 코드 변경은 그 전에 끝났다. 공유 워크트리의 다른 담당자들도 완료 상태다.
+- 전체 Jest session62491은 종료했다. 522 suites 중516 PASS/5 FAIL/1 skipped, 9,126 tests 중9,109 PASS/16 FAIL/1 skipped. 실패 파일은 fortune-tea-house-honey-drops, naming-prompt-v2.route, paid-report-length-recovery, auth.withdraw, saju-ai-consultation-stale.guard 5개뿐이다. 앞의4개 함께178 PASS, 마지막 사주16 PASS로 모두 재검증했다. 전체 명령을 다시 실행한 것은 아니다.
+- check:fast가 선택한 나머지 명령은 모두 실행했다. paid-gate78/78, lint/typecheck, Node 실패 파일105/105, Jest 실패 파일194/194, 정적 계약·예산·설정·인코딩, 최신제품소스Worker dry-run build PASS. 검증 중 실LLM·실결제·운영 고객 데이터 쓰기는 없었다. 실행 이력 요약은 `docs/paid-llm-delivery-reliability-2026-11-29.md`에도 보존했다.
+- 앞선 pre-push는 a901c242df에서 통과했다. 최종 문서 커밋 뒤 `npm run check:pre-push`로 커밋된 최신 트리를 검사하고 실제 출력은 최종 보고한다. 추가 소스 수정이 없다면 이미 통과한 전체 검사를 반복하지 않는다.
+- mock dev94926 종료, 전체Jest62491 종료. task35 브라우저 검수도 finish했다. 자기 `.tmp/ggul-*` 로그·스크립트·캡처는 요약을 문서로 옮긴 후 정리한다. 이 문서와 미전달 커밋이 있는 워크트리는 배포까지 보존한다.
+- **외부 차단 유지:** origin/main f84d74f960c728c80791ea0a46fced2b359f47bd / CI46263478647의 기존 Toss 번들 초과 실패. 질문 미응답, 수정 범위 승인이나 CI 해소를 가정하지 않는다. CI 반복 폴링, push, production dispatch는 하지 않았다. 로컬 구현 완료를 운영 전달 완료로 보고하지 않는다.
+- 다음 단계는 CI 수정 범위 답변 또는 다른 작업의 해소 확인이다. 승인되면100MB 제한을 유지하고 기능 누락 없이 별도 수정·검증한다. main이 정상화된 뒤 최신 main을 안전하게 통합하고 pre-push→원격 main fast-forward→CI 단회 확인→승인된 production workflow→동일 SHA/스모크/큐 소비자 확인을 진행한다. 주 main 체크아웃의 다른 세션 작업은 건드리지 않는다. 실LLM/실결제 및 기존 실패 고객 재생성·환불은 별도 승인 경계를 유지한다.
+
+## 2026-11-30 승인 후 재개 — 최신 상태
+
+- 승인 질문은 해소됐다(위 승인 상태 참조). 100MB·기능 유지, CI 통과 확인 후 production 완료까지 승인. 사용자가 CI 완료를 명시적으로 요구했으므로 push 뒤 한 실행을 완료까지 확인한다. 권한/비용 검증의 나머지 경계는 동일하다.
+- 재개 fetch 결과 origin/main은 여전히 f84d74f960c728c80791ea0a46fced2b359f47bd. 기본 워크트리 clean, HEAD53860a291e921e525bea05126e051279376f4227에서 시작했다. 그 SHA 최종 pre-push는 전 턴에서 PASS였다.
+- 용량 원인: `RoomPresence`가 공용 PetMascot 선택기를 가져오며 사용하지 않는 웹 홈16프레임 sprite8개(11,435,472bytes)까지 포함. `RoomPetMascot` named export와 직접 import 두 줄로 해결, `e3037b08d7` 커밋. 웹 홈 전용 애니메이션·방4반응·원본파일·해상도·네트워크 의존성 모두 유지. 동작/번들경계10 tests PASS.
+- 실제 Windows Toss build: expanded110,124,696 →98,686,501bytes, AIT85,500,878bytes, source2043개.100MB 검사 변경 없음. Windows 경로 경고는 기존 상태; Linux CI 패키징을 확인할 것. 상세 `apps/toss/service/artwork.md`.
+- ego-browser task38에서 외부 요청 차단·mock dev4329로 방의4반응/대사 및360/390/430/1280 가로 넘침 없음 확인,390px 캡처 직접 검수. task38 finish 완료; dev session98507 종료. 새 브라우저 작업을 시작하지 않고 운영 확인은 읽기 명령으로 한다.
+- npm test --prefix apps/toss 최초1,809 tests 중1,799 PASS/10 FAIL. 신규 helper/컴포넌트를 누락한7개 fixture를 보완. 실패7파일 함께32/32 PASS. 실제 결제권한·중복·취소 검증은 유지.
+- 검토 중 실제 Toss 경계 보완: fusion의 native onDeferred는 false 반환. 웹 큐 접수는 원본을 소유자 범위로 다시 읽고 Toss 표지 또는 fusion의 immutable Toss 구매 연결이 있으면 false를 반환해 기존 native 처리/cron을 보존한다. 원본 없음·읽기 실패는 큐에 접수하지 않는다. 신규 adapter/queue/fusion Jest3 suites151 PASS, 관련 lint/paid-delivery 계약 PASS.
+- 추가 check:fast 계획은 `.tmp/toss-check-plan.log`. 실제 `.tmp/toss-check-fast.log`는 paid-gate78/78·변경/전체lint 통과 후 sitemap 원장 드리프트로 중단. npm run sitemap:generate 실행(시그니처5, 기존 기간운세 날짜순환501 변경). generator 산출물은 남아 있으며 임의 날짜 조작 아님. 이후 같은 계획 verify:sitemap-drift부터 이어 `.tmp/toss-remaining-checks.log` 실행 중(session18292), sitemap/typecheck PASS, 전체Node 진행 중. 끝까지 결과와 뒤이어 Jest/Worker 검사 확인할 것. 통과 단계를 다시 전부 반복하지 않는다.
+- 임시 파일은 이번 `.tmp/toss-*`만 소유. 기준 build30580/fixed40022 종료, native tests95417/queue151 tests48498/lint44557 종료. `apps/toss/node_modules`는 이번 워크트리에 npm ci로 설치한 독립 디렉터리. 원래 공유 root node_modules junction은 그대로다. 배포 후 워크트리 배수 시 주의.
+
+## 2026-11-30 최종 전달 직전
+
+- 로컬 HEAD `ab134d857e38c7e50a9238e9e86b503f1ba15148`. 이번 후속 구현은 `e3037b08d7`(방 번들), `86b7321171`(Toss 실행 경계)로 커밋했다. sitemap 산출물도 ab134d857e에 포함되어 작업 폴더는 clean이었다.
+- 이어 실행한 공식 계획에서 전체 Node **6,117/6,117 PASS**, 정적 결제·AI·복구·설정 가드 PASS, Worker dry-run build PASS(gzip6,651.51KiB), entry encoding PASS. 현재 마지막 전체 Jest 실행 중(session18292, `.tmp/toss-remaining-checks.log`). 파일별 worker 교체 경고가 출력되며 아직 최종 결과는 없다.
+- fetch 후 origin/main이 `01124de4db5570491454e0b7c2b0d0151a954477`로10커밋 전진했다. 다른 작업의 후기 기능·Toss 이미지 경로 수정은 보존한다. 그 tip의 CI46321579657은 success였고, 운영 릴리스46321084942는 확인 시 진행 중이었다. 이번 작업의 CI/배포 성공으로 간주하지 않는다.
+- 읽기 merge-tree 결과 충돌은 `config/sitemap-lastmod.json`의 시그니처뿐이다. 실제 merge는 검사 종료 후 실행하고 병합한 소스 기준 generator로 원장을 재생성한다. 자동 병합된 index/public 미러도 sync:public 정합 검사를 한다. 결제·큐 소스 충돌 없음.
+- 다른 세션의 `a2911e0b2c` Toss URL 변환은 이번 직접 import와 공존 가능하다. 이미지 원본·기능을 보존하며 최종 Linux CI에서 실제 패키지 크기를 확인한다. 다른 세션 문서/워크트리는 닫거나 삭제하지 않는다.
+- 배포 후 읽기 큐 probe `.tmp/toss-live-queues.mjs` 준비(아직 실행 전). production ggul/dlq 및 기존 영냥이 consumer가 `code-destiny-web`인지 확인한다. credential은 기존 환경 파일에서 읽고 출력하지 않는다. 건강 집계는 기존 `audit-ggul-delivery-health.mjs --db code_destiny`, SHA는 `verify-deployed-sha.mjs --sha=<배포 SHA>`를 사용한다.
+- 전체 Jest session18292 완료: **521 suites PASS /1 skipped,9,137 tests PASS /1 skipped**,567.309초. 남은 공식 계획 전체 exit0. 이전 실패 파일만 재실행한 이력과 달리 이번에는 전체 Node와 전체 Jest가 한 실행에서 통과했다.
+- 최종 통합 대상은 추가 문서3커밋을 포함한 origin/main `9b20e0675e1af414aff80509000dfda8b0c22943`. 충돌8개는 시그니처만으로 확인한 뒤 generator로 재계산했다(원장895개 중8갱신,URL1118개). sync:public 완료, git diff --check PASS. 통합 회귀7파일34/34 PASS(방 번들/원본 경로/100MB 가드/공유 마스코트/후기 공개·동의·증빙).

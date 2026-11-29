@@ -2,7 +2,7 @@
 import {useState} from 'react';
 import {Moon} from 'lucide-react';
 import NightBloomMotion from '../_components/NightBloomMotion';
-import PetMascot from '../_components/PetMascot';
+import {RoomPetMascot as PetMascot} from '../_components/PetMascot';
 
 const asset=(name:string)=>`/assets/yeongnyangi/original/${name}.webp`;
 const petLines=[

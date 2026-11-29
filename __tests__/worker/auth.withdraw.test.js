@@ -22,6 +22,7 @@ jest.unstable_mockModule('../../worker/neo-education/privacy-cleanup.js', () => 
   prepareNeoEducationAccountWithdrawal: mockPrepareNeoWithdrawal,
   completeNeoEducationAccountWithdrawal: async (_env, _userId, anonymize) => anonymize({ updateOne: (_model, ...args) => mockUserUpdateOne(...args) }),
 }));
+const mockDeletePreparedIntents = jest.fn(async () => ({ deletedCount: 1 }));
 
 // User.db.collection(name) 이 돌려주는 컬렉션 핸들을 이름별로 기록해 호출을 검사한다.
 const collectionCalls = new Map();
@@ -74,7 +75,7 @@ jest.unstable_mockModule("../../worker/lib/models.js", () => ({
   Payment: {},
   ProfileCard: {},
   RECENT_CONSUME_REQUEST_ID_CAP: 200,
-  ServiceExecutionTransaction: {},
+  ServiceExecutionTransaction: { deleteMany: mockDeletePreparedIntents },
   SukuyoCompatibilityAiConsultation: {},
   ZiweiAiConsultation: {},
   MonthlyCreditLedger: {},
@@ -349,6 +350,17 @@ describe("탈퇴 처리 — 비식별화 범위", () => {
     const setCookie = String(headers.get("set-cookie") || "");
     expect(setCookie).toContain("fortune_auth_token=");
     expect(setCookie).toMatch(/Max-Age=0/i);
+  });
+
+  test("꿀꿀 전달 입력은 본인 것만 삭제하고 결제 원장과 완료 결과는 삭제하지 않는다", async () => {
+    expect((await callWithdraw()).payload.partialFailure).toBe(false);
+    for (const name of ['ggul_delivery_jobs', 'ggul_prepared_deliveries']) {
+      expect(collectionCalls.get(name).deleteMany).toHaveBeenCalledWith({ userId: USER_ID }, { maxTimeMS: 8000 });
+    }
+    expect(mockDeletePreparedIntents).toHaveBeenCalledWith({
+      userId: expect.anything(), status: 'awaiting_payment', executionKey: /^paid-intent:/, 'metadata.paidIntent': { $exists: true },
+    });
+    expect(String(mockDeletePreparedIntents.mock.calls[0][0].userId)).toBe(USER_ID);
   });
 
   test("User 문서가 비식별화된다 — 이름·이메일·비밀번호·상태", async () => {

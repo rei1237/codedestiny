@@ -1,3 +1,5 @@
+import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
+import { deferStoredGgulDelivery, ggulNativeBudgetMs } from '../lib/ggul-native-delivery.js';
 import { isFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
 import { appendBasicFortunePersona } from '../lib/expert-character-personas.js';
 import { getAmbientAiLocale } from '../lib/ai-locale-context.js';
@@ -201,7 +203,7 @@ const SAJU_AI_PROMPT_ACCESS_MODE = "per_use";
 // 구 390s 는 아무도 생성하지 않는 6.5분 동안 재-POST 를 202로만 돌려보내 재시도를 통째로 막았다.
 // 🔴 이 값은 FEATURE_AI_LLM_BUDGET_MS 예산화와 한 세트다. 예산화 없이 이것만 내리면 살아 있는
 //    생성을 stale 로 오판해 이중 생성이 난다.
-const SAJU_AI_PROMPT_STALE_GENERATING_MS = EDGE_RESPONSE_DEADLINE_MS + 20000;
+const SAJU_AI_PROMPT_STALE_GENERATING_MS = Math.max(330000, EDGE_RESPONSE_DEADLINE_MS + 20000);
 const SAJU_AI_PROMPT_TITLE = "사주 전문가 상담 결과";
 const SAJU_AI_PROMPT_AMOUNT_KRW = calculateKrwAmountFromCoins(SAJU_AI_PROMPT_PRICE);
 /** 관리자 CMS 기본값 노출용(worker/lib/cms-prompt-defaults.js). */
@@ -4553,7 +4555,7 @@ function buildAstrologyCoreSignsFromSwiss(swissChart) {
   };
 }
 
-async function enrichAstrologyPromptResultWithSwiss(astrologyResult, env, requestUrl) {
+export async function enrichAstrologyPromptResultWithSwiss(astrologyResult, env, requestUrl) {
   if (!astrologyResult || typeof astrologyResult !== "object") return astrologyResult;
 
   const needsPlacements = !hasValidAstrologyPlacements(astrologyResult);
@@ -4958,7 +4960,7 @@ async function handleVedicAIPrompt(request, auth, env) {
   }
 }
 
-async function handleSajuAIPrompt(request, auth, env, ctx = null) {
+async function handleSajuAIPrompt(request, auth, env, ctx = null, prepareOnly = false) {
   // LLM 예산의 기산점. 인증·결제·명식 검증에 쓴 시간만큼 생성 시간이 줄어든다.
   const startedAt = Date.now();
   let body = await readJson(request);
@@ -5026,6 +5028,11 @@ async function handleSajuAIPrompt(request, auth, env, ctx = null) {
   const payloadHash = ((await sha256Hex(builtPrompt.digestSource)) || digestHex).slice(0, 120);
   const fallbackRequestId = `${String(auth?.userId || "").trim()}:${SAJU_AI_PROMPT_FEATURE_KEY}:${digestHex}`.slice(0, 120);
   const requestId = readAIPromptRequestId(body, fallbackRequestId);
+  if (prepareOnly) {
+    await registerPreparedGgulDelivery(env, { service: 'fortune', userId: auth.userId, featureKey: 'saju_ai_question_prompt', requestId, inputHash: payloadHash, body });
+    return json({ ok: true, prepared: true, requestId });
+  }
+  await assertPreparedGgulInput(env, { userId: auth.userId, featureKey: 'saju_ai_question_prompt', requestId, inputHash: payloadHash });
   let promptDigest = ((await sha256Hex(builtPrompt.prompt || builtPrompt.generatedPrompt || builtPrompt.digestSource)) || payloadHash).slice(0, 64);
   let resultId = buildSajuAIResultId(requestId, promptDigest);
 
@@ -5185,6 +5192,10 @@ async function handleSajuAIPrompt(request, auth, env, ctx = null) {
     if (current?.status === "generating") return json(buildSajuAIStatusPayload(current), { status: 202 });
     return buildSajuAIPromptError("RESULT_STORAGE_UNAVAILABLE", "상담 시작 상태를 확인하고 있습니다. 추가 결제 없이 잠시 후 다시 시도해 주세요.", 503, { retryable: true, reason: "RESULT_STORAGE_UNAVAILABLE", resultId });
   }
+  if (await deferStoredGgulDelivery(env, 'fortune', auth.userId, sajuExecutionId, consumePayload?.accessType)) {
+    const pending = await saveSajuAISectionCheckpoint({ executionId: sajuExecutionId, leaseToken, sections: existingExecution?.result?.sections || [], status: 'partial' });
+    return json(buildSajuAIStatusPayload(pending), { status: 202 });
+  }
   // 🔴 payloadHash·promptDigest 계산과 기록 선점 뒤에 붙인다. shinsalBlock 은 해시에 들어가지 않는 필드라
   // 플래그를 바꿔 재시도·재개해도 409(REQUEST_CONFLICT)가 나지 않는다.
   builtPrompt = await attachSajuAIShinsalBlock(builtPrompt, { env, existingExecution, sajuResult });
@@ -5217,7 +5228,7 @@ async function handleSajuAIPrompt(request, auth, env, ctx = null) {
   };
 
   // 한 요청은 미완료 묶음 하나와 그 보완까지만 담당한다. 서버 체크포인트로 다음 요청에 인계한다.
-  const sajuDeadlineAt = startedAt + FEATURE_AI_LLM_BUDGET_MS;
+  const sajuDeadlineAt = startedAt + ggulNativeBudgetMs(FEATURE_AI_LLM_BUDGET_MS);
   // beginSajuAIConsultationGeneratingRecord 와 같은 판정이다(새 기록만 스위치를 따른다).
   const sajuDeliveryV2 = existingExecution ? isSajuAIDeliveryV2(existingExecution.result) : sajuAIDeliveryV2Enabled(env);
   let sajuBillingSections = null;
@@ -7321,6 +7332,11 @@ export async function handleFortuneRoutes(request, env, ctx = null) {
       return await handleSajuAIConsultationBasis(request, env);
     }
 
+    if (method === 'POST' && path === '/saju-ai-consultation/prepare') {
+      const auth = await resolvePaidRouteAuth(request, env, { userProjection: AI_PROMPT_CONSUME_USER_PROJECTION });
+      if (!auth) return buildSajuAIPromptError('AUTH_REQUIRED', '로그인이 필요합니다.', 401);
+      return await handleSajuAIPrompt(request, auth, env, null, true);
+    }
     if (method === "POST" && (path === "/saju/ai-prompt" || path === "/saju/question-prompt" || path === "/saju-ai-consultation/create")) {
       const auth = await resolvePaidRouteAuth(request, env, { userProjection: AI_PROMPT_CONSUME_USER_PROJECTION });
       if (!auth) {
@@ -7604,4 +7620,9 @@ export function resumeConsultationOnServer(env, doc) {
   if (!doc?.userId || !doc.executionId) throw new Error("RECOVERY_IDENTITY_REQUIRED");
   const request = new Request("https://internal.invalid/api/saju-ai-prompt", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ resumeJobId: String(doc.executionId) }) });
   return handleSajuAIPrompt(request, { userId: String(doc.userId) }, env);
+}
+
+export async function startPreparedConsultationOnServer(env, intent) {
+  if (intent?.service !== 'fortune' || !intent.userId) throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
+  return handleSajuAIPrompt(preparedGgulRequest(env, intent, '/api/fortune/saju-ai-consultation/create'), { userId: intent.userId, requireExisting: true }, env);
 }

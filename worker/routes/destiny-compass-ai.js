@@ -1,3 +1,5 @@
+import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
+import { deferStoredGgulDelivery, ggulNativeLeaseMs } from '../lib/ggul-native-delivery.js';
 import { trimPaidReportText } from "../lib/paid-report-length.js";
 import { FEATURE_KEY_PRICE_TABLE } from "../lib/paid-feature-registry.js";
 // 운명의 지도 — 심층 리포트(유료, 회당 결제). 9섹션을 두 웨이브로 나눠 '동기' 생성한다.
@@ -201,10 +203,10 @@ function buildInputHash(input) {
 
 // ── 접근 권한 ──────────────────────────────────────────────────
 
-async function resolveAccess(request, env, body, route) {
+async function resolveAccess(request, env, body, route, recoveryAuth = null) {
   let auth;
   try {
-    auth = await requireAuth(request, env);
+    auth = recoveryAuth || await requireAuth(request, env);
   } catch (error) {
     if (Number(error?.status) === 401) throw new HttpError(401, "로그인 후 이용해 주세요.", { error: "LOGIN_REQUIRED" });
     throw error;
@@ -225,7 +227,7 @@ async function resolveAccess(request, env, body, route) {
       || "",
     ) || undefined,
     _accessRoute: route,
-  });
+  }, { requireExisting: Boolean(auth.requireExisting) });
 
   if (!access?.ok) {
     const status = Number(access?.status || 402);
@@ -359,8 +361,9 @@ async function runCompassDeliveryInLocale(env, auth, initial) {
   }
   if (!await compassAccessCurrent(initial,auth)) return json({ ok: false, reason: "PAYMENT_VERIFY_FAILED" }, { status: 402 });
   if (initial.status === "generation_failed") return json({ ok: false, reason: "GENERATION_FAILED", refunded: initial.generationError?.refunded === true }, { status: 409 });
+  if (await deferStoredGgulDelivery(env, 'destiny-compass-ai', auth.userId, reportId, initial.accessType)) return json(publicStoredReport(initial), { status: 202 });
   const claimed = await DestinyCompassReport.findOneAndUpdate({ id: reportId, userId: String(auth.userId), status: { $in: ["generating", "partial", "delivery_pending"] },
-    $or: [{ lock: null }, { "lock.at": { $lt: new Date(Date.now() - COMPASS_LOCK_TTL_MS) } }] },
+    $or: [{ lock: null }, { "lock.at": { $lt: new Date(Date.now() - ggulNativeLeaseMs(env, COMPASS_LOCK_TTL_MS)) } }] },
     { $set: { lock: { token: crypto.randomUUID(), at: new Date() } } }, { new: true }).lean();
   if (!claimed) return json({ ok: false, reason: "GENERATION_IN_PROGRESS", retryable: true, resultId: reportId }, { status: 409 });
   const filter = { id: reportId, userId: String(auth.userId), "lock.token": claimed.lock.token, status: { $ne: "completed" } };
@@ -740,13 +743,14 @@ async function readContinuationToken(env, auth, token, input) {
 
 // ── 핸들러 ─────────────────────────────────────────────────────
 
-async function handleReport(request, env) {
+async function handleReport(request, env, recoveryAuth = null) {
   const body = await readJson(request);
   const input = normalizeCompassReportInput(body);
-  const auth = await requireAuth(request, env);
+  const auth = recoveryAuth || await requireAuth(request, env);
+  await assertPreparedGgulInput(env, { userId: auth.userId, featureKey: FEATURE_KEY, requestId: input.idempotencyKey, inputHash: buildInputHash(input) });
   const stored = await loadStoredReport(env, auth.userId, { idempotencyKey: input.idempotencyKey });
   if (stored) return runCompassDelivery(env, auth, stored);
-  const { access } = await resolveAccess(request, env, body, "/api/destiny-compass-ai/report");
+  const { access } = await resolveAccess(request, env, body, "/api/destiny-compass-ai/report", auth);
   return startCompassReport(request,env,body,input,auth,access);
 }
 
@@ -848,6 +852,7 @@ export async function handleDestinyCompassAiRoutes(request, env) {
     const method = request.method.toUpperCase();
     if (method === "OPTIONS") return new Response(null, { status: 204 });
 
+    if (path === "/prepare" && method === "POST") return await handlePreparedInput(request, env);
     if (path === "/report") {
       if (method !== "POST") return methodNotAllowed();
       return await handleReport(request, env);
@@ -888,7 +893,7 @@ export async function settleStuckDelivery(env, { doc, now = Date.now(), model } 
   const fresh = await target.findOne(owner).lean();
   if (!fresh || !["generating", "partial", "delivery_pending"].includes(fresh.status)) return { outcome: "progressed" };
   if (now - new Date(fresh.updatedAt || 0).getTime() < STUCK_LIVE_LEASE_MS
-    || now - new Date(fresh.lock?.at || 0).getTime() < COMPASS_LOCK_TTL_MS) return { outcome: "leased" };
+    || now - new Date(fresh.lock?.at || 0).getTime() < ggulNativeLeaseMs(env, COMPASS_LOCK_TTL_MS)) return { outcome: "leased" };
   if (fresh.accessType === "toss") { logStuckUnsettled(STUCK_ROUTE_KEY, fresh); return { outcome: "unsettled" }; }
   const idempotencyKey = clean(fresh.idempotencyKey, 160);
   if (!idempotencyKey) return { outcome: "unsupported" };
@@ -944,4 +949,14 @@ export async function deliverNativeCompassReport(env, auth, input, orderId, gene
   }
   if (!generate) return json({ok:true,status:"pending",sections:[],progress:{completed:0,total:COMPASS_SECTIONS.length}},{status:202});
   return startCompassReport(new Request("https://internal.invalid/toss-compass"),env,{},input,auth,{accessType:"toss",matchedTransactionId:orderId});
+}
+
+async function handlePreparedInput(request, env) {
+  const auth = await requireAuth(request, env), body = await readJson(request), input = normalizeCompassReportInput(body);
+  await registerPreparedGgulDelivery(env, { service: 'destiny-compass-ai', userId: auth.userId, featureKey: FEATURE_KEY, requestId: input.idempotencyKey, inputHash: buildInputHash(input), body });
+  return json({ ok: true, requestId: input.idempotencyKey });
+}
+export async function startPreparedConsultationOnServer(env, intent) {
+  if (intent?.service !== 'destiny-compass-ai' || !intent.userId) throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
+  return handleReport(preparedGgulRequest(env, intent, '/api/destiny-compass-ai/report'), env, { userId: intent.userId, requireExisting: true });
 }

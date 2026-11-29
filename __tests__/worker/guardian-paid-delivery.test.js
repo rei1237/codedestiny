@@ -42,6 +42,19 @@ const input={birthDate:'1990-01-01',category:'saju',topic:'daily',mode:'yeoni',l
 const access=async()=>mode==='denied'?{ok:false}:{ok:true};
 const start=(extra={})=>delivery({env:{NODE_ENV:'test'},input,userId,requestId:'paid-guardian-original',resolvePaidAccess:access,contextBuilder:async()=>({ok:true,context:{availableSystems:['saju'],dayMaster:'갑목'}}),generator:(...args)=>provider(...args),...extra});
 test('completed paid response survives response loss and process recreation',async()=>{expect(await start()).toMatchObject({ok:true,status:200,saved:true,generationSource:'paid'});expect(await start({resumeOnly:true,input:{...input,concern:'수정된 입력'}})).toMatchObject({ok:true,status:200,saved:true});expect(provider).toHaveBeenCalledTimes(1);expect(docs[0].metadata.paidNarrative.input.concern).toBe(input.concern);});
+
+test('a prepayment draft cannot shadow the latest paid answer or become a result',async()=>{
+ docs.push({_id:'draft',userId,featureKey:'fortune-chat-consultation',executionKey:'paid-intent:draft',status:'awaiting_payment',metadata:{paidIntent:{body:input}}});
+ expect(await start({requestId:'',readOnly:true})).toMatchObject({status:404,error:'RESULT_NOT_FOUND'});expect(provider).not.toHaveBeenCalled();
+});
+
+test('guardian preparation freezes one calculated system without generation or usage reservation',async()=>{
+ const {seedGuardianPaidNarrative}=await import('../../worker/lib/guardian-paid-delivery.js');
+ const calculate=jest.fn(async original=>({ok:true,context:{availableSystems:['saju'],targetDate:original.targetDate,dayMaster:'갑'}}));
+ const seeded=await seedGuardianPaidNarrative({NODE_ENV:'test'},input,userId,calculate);
+ expect(seeded.input).toEqual(input);expect(seeded.context.targetDate).toBe(input.targetDate);expect(seeded.tasks).toHaveLength(1);expect(calculate).toHaveBeenCalledTimes(1);expect(provider).not.toHaveBeenCalled();
+ await expect(seedGuardianPaidNarrative({NODE_ENV:'test'},input,userId,async()=>({ok:true,context:{availableSystems:['saju','tarot']}}))).rejects.toThrow('계산 근거');
+});
 test.each(['throw','null','confirm'])('final save %s preserves generated answer',async kind=>{fault={kind};expect(await start()).toMatchObject({ok:false,status:503,paymentRetainedForRetry:true});expect(await start({resumeOnly:true})).toMatchObject({ok:true,saved:true});expect(provider).toHaveBeenCalledTimes(1);});
 test.each(['throw','null','confirm'])('checkpoint %s stops generation and can retry the original turn',async kind=>{fault={kind,metadata:true};expect(await start()).toMatchObject({ok:false,status:503});expect(provider).not.toHaveBeenCalled();expect(await start()).toMatchObject({ok:true,saved:true});});
 test('payment rejection, cancellation and foreign user cannot read the answer',async()=>{await start();mode='denied';expect(await start({resumeOnly:true})).toMatchObject({status:403});mode='paid';revoked=true;expect(await start()).toMatchObject({status:403});userId='other';expect(await start({resumeOnly:true})).toBeNull();expect(provider).toHaveBeenCalledTimes(1);});
