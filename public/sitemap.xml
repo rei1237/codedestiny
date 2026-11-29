@@ -7381,7 +7381,7 @@
   </url>
   <url>
     <loc>https://code-destiny.com/recipes/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.80</priority>
   </url>
@@ -7418,6 +7418,24 @@
   <url>
     <loc>https://code-destiny.com/recipes/black-pepper-shiitake-tteok/</loc>
     <lastmod>2026-11-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.70</priority>
+  </url>
+  <url>
+    <loc>https://code-destiny.com/recipes/brewing/apple-cider/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.70</priority>
+  </url>
+  <url>
+    <loc>https://code-destiny.com/recipes/brewing/makgeolli/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.70</priority>
+  </url>
+  <url>
+    <loc>https://code-destiny.com/recipes/brewing/malt-ale/</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.70</priority>
   </url>
