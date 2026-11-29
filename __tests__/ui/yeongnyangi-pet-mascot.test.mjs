@@ -12,20 +12,25 @@ const require=createRequire(import.meta.url);
 const root='app/yeongnyangi/_components';
 const source=fs.readFileSync(root+'/PetMascot.tsx','utf8');
 const css=fs.readFileSync(root+'/pet-mascot.module.css','utf8');
-const js=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText;
-const mod={exports:{}};
 // 깜빡임 부분 시트(MasterMotionPatch, .tsx)는 이 하네스에서 그리지 않는다 — 계약은 master-motion-assets.test.mjs, 화면은 실측(F7).
 const stubs={'@/app/components/master-motion/MasterMotion':{MasterMotionPatch:()=>null}};
-vm.runInThisContext('(function(require,module,exports){'+js+'\n})')((id)=>id.endsWith('.css')?new Proxy({},{get:(_,key)=>key==='__esModule'?false:key}):stubs[id]??require(id.startsWith('@/')?'../../'+id.slice(2):id),mod,mod.exports);
-const PetMascot=mod.exports.default;
-async function harness(run){
+function loadTs(input){
+ const js=ts.transpileModule(input,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText;
+ const mod={exports:{}};
+ vm.runInThisContext('(function(require,module,exports){'+js+'\n})')((id)=>id.endsWith('.css')?new Proxy({},{get:(_,key)=>key==='__esModule'?false:key}):stubs[id]??require(id.startsWith('@/')?'../../'+id.slice(2):id),mod,mod.exports);
+ return mod.exports;
+}
+stubs['./useLandingPetMotion']=loadTs(fs.readFileSync(root+'/useLandingPetMotion.ts','utf8'));
+const PetMascot=loadTs(source).default;
+async function harness(run,{variant,reducedMotion=false}={}){
  const dom=new JSDOM('<div id="root"></div>',{url:'https://test.invalid'});
+ dom.window.matchMedia=query=>({matches:reducedMotion&&query==='(prefers-reduced-motion: reduce)'});
  const saved=Object.fromEntries(['window','document','IS_REACT_ACT_ENVIRONMENT'].map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]));
  Object.assign(globalThis,{window:dom.window,document:dom.window.document,IS_REACT_ACT_ENVIRONMENT:true});
  const host=document.getElementById('root'),root=createRoot(host);
  const calls=[];
  try{
-  await act(async()=>root.render(React.createElement(PetMascot,{alt:'기다리는 영냥이',onReact:row=>calls.push(row)})));
+  await act(async()=>root.render(React.createElement(PetMascot,{variant,alt:'기다리는 영냥이',onReact:row=>calls.push(row)})));
   const btn=host.querySelector('button');
   const image=()=>btn.querySelector('[data-pet-sprite] img');
   const event=(type,w=0,h=0)=>act(async()=>{
@@ -84,3 +89,14 @@ test('reduced motion renders a static existing face without relying on CSS motio
  assert.match(css,/\.atlas \{ transform:translate\(-50%,var\(--pet-row\)\); \}/);
  assert.match(css,/focus-visible/);
 });
+
+test('landing keeps the original picture and announces reactions when motion is reduced',()=>harness(async({btn,host,calls,press})=>{
+ const sprite=btn.querySelector('canvas');
+ assert.equal(sprite.dataset.petSprite,'idle');
+ await press();
+ await press();
+ assert.equal(sprite.dataset.petSprite,'idle');
+ assert.ok(btn.querySelector('img:not(.inactive)'));
+ assert.match(host.querySelector('[role=status]').textContent,/앞발을 들어 인사/);
+ assert.deepEqual(calls,[0,1]);
+},{variant:'landing',reducedMotion:true}));

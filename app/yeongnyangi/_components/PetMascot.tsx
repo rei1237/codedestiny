@@ -4,6 +4,7 @@ import {useEffect,useRef,useState,type CSSProperties} from 'react';
 import {MasterMotionPatch} from '@/app/components/master-motion/MasterMotion';
 import {masterMotionPatch} from '@/lib/master-motion/sheets.mjs';
 import styles from './pet-mascot.module.css';
+import {useLandingPetMotion} from './useLandingPetMotion';
 
 const ORIGINAL='/assets/yeongnyangi/original/hero-800.webp';
 const ATLAS='/assets/yeongnyangi/original/mascot-reactions.webp';
@@ -15,7 +16,34 @@ type Props={atlasSize?:number;className?:string;alt:string;onReact?:(reaction:nu
 type Press={row:number;turn:number};
 type LoadState='idle'|'loading'|'ready'|'failed';
 
-export default function PetMascot({atlasSize=1024,className,alt,onReact,priority=false,sizes='(min-width: 900px) 410px, 285px',variant='room'}:Props){
+export default function PetMascot(props:Props){
+ return props.variant==='landing'?<LandingPetMascot {...props}/>:<RoomPetMascot {...props}/>;
+}
+
+function LandingPetMascot({className,alt,onReact,priority,sizes}:Props){
+ const {canvas,active,feedback,pet}=useLandingPetMotion(row=>onReact?.(row));
+ return <>
+  <button type="button" className={[styles.button,className].filter(Boolean).join(' ')} aria-label="영냥이 쓰다듬기"
+   onClick={pet} data-reaction={feedback?.row} data-pet-placement="landing">
+   <span className={styles.canvas}>
+    <Portrait alt={alt} sizes={sizes} priority={priority} hidden={active}/>
+    <MasterMotionPatch patch={BLINK} paused={active}/>
+    <canvas ref={canvas} aria-hidden="true" className={styles.landingSprite} width={1} height={1}
+     data-pet-sprite={active?'active':'idle'}/>
+   </span>
+   <span aria-hidden="true" className={styles.invitation}>✧ 한 번 쓰다듬어 봐</span>
+  </button>
+  <span className={styles.status} role="status">{feedback&&'영냥이가 '+REACTIONS[feedback.row]}</span>
+ </>;
+}
+
+function Portrait({alt,sizes,priority,hidden}:Pick<Props,'alt'|'sizes'|'priority'>&{hidden:boolean}){
+ return <img className={hidden?styles.inactive:undefined} src={ORIGINAL}
+  srcSet="/assets/yeongnyangi/original/hero-480.webp 480w, /assets/yeongnyangi/original/hero-800.webp 800w"
+  sizes={sizes} width={800} height={800} alt={alt} {...(priority?{fetchPriority:'high' as const}:{})}/>;
+}
+
+function RoomPetMascot({atlasSize=1024,className,alt,onReact,priority=false,sizes='(min-width: 900px) 410px, 285px'}:Props){
  const [press,setPress]=useState<Press|null>(null);
  const [atlas,setAtlas]=useState<LoadState>('idle');
  const [announcement,setAnnouncement]=useState('');
@@ -41,9 +69,9 @@ export default function PetMascot({atlasSize=1024,className,alt,onReact,priority
  }
  const painted=press&&atlas==='ready';
  return <>
-  <button type="button" className={[styles.button,className].filter(Boolean).join(' ')} aria-label="영냥이 쓰다듬기" onClick={pet} data-reaction={press?.row} data-pet-placement={variant}>
+  <button type="button" className={[styles.button,className].filter(Boolean).join(' ')} aria-label="영냥이 쓰다듬기" onClick={pet} data-reaction={press?.row} data-pet-placement="room">
    <span className={styles.canvas}>
-    <img className={painted?styles.inactive:undefined} src={ORIGINAL} srcSet="/assets/yeongnyangi/original/hero-480.webp 480w, /assets/yeongnyangi/original/hero-800.webp 800w" sizes={sizes} width={800} height={800} alt={alt} {...(priority?{fetchPriority:'high' as const}:{})}/>
+    <Portrait alt={alt} sizes={sizes} priority={priority} hidden={Boolean(painted)}/>
     <MasterMotionPatch patch={BLINK} paused={Boolean(press)}/>
     {(atlas==='loading'||atlas==='ready')&&<span aria-hidden="true" className={styles.spriteWindow} data-pet-sprite={painted?'active':'idle'}>
      <img src={ATLAS} alt="" width={1024} height={1024} className={styles.atlas}
