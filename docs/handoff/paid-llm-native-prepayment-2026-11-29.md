@@ -172,4 +172,4 @@ native agent가 11개 route 생성직전 defer+lease 변경은 이미 해두었�
 
 ## 유지한 범위
 
-가격·이용권·월정석·단건결제 정책, 리포트 본문/품질 하한, 기존 완료 결과 재열람을 유지했다. 결제 API나 운영 DB를 개발 검증에 사용하지 않았고 실 LLM 호출도 없다. 기존 모델 전체/DB 원장 구조·가격 상수·인증 정책은 바꾸지 않았다. 준비전용 schema에는 unpaidAttempts만 추가했다. 내 임시 산출물은 없다. shared worktree 정리는 root만 수행한다.
+가격·이용권·월정석·단건결제 정책, 리포트 본문/품질 하한, 기존 완료 결과 재열람을 유지했다. 결제 API나 운영 DB를 개발 검증에 사용하지 않았고 실 LLM 호출도 없다. 기존 모델 전체/DB 원장 구조·가격 상수·인증 정책은 바꾸지 않았다. 준비전용 schema에는 unpaidAttempts와 dispatchToken을 추가했다. 내 임시 산출물은 없다. shared worktree 정리는 root만 수행한다.

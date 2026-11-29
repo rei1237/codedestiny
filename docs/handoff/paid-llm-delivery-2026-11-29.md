@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-11-29
-next: native 나머지 최초입력 저장과 전용3 연결을 마친 뒤 통합 check:fast, main 전달과 승인된 production 배포를 완료한다.
+next: 통합 check:fast의 HTTP/큐 예산 가드 보완을 검증하고, 기존 main CI 차단이 해소되면 main 전달과 승인된 production 배포를 완료한다.
 ---
 
 # 꿀꿀운세 유료 LLM 전달 안정화
@@ -71,9 +71,9 @@ next: native 나머지 최초입력 저장과 전용3 연결을 마친 뒤 통�
 - [x] 구조/정책/운영 읽기 조사 및 사용자 선택
 - [x] 최신 원격 main 기반 격리 워크트리 생성
 - [x] 오래된 미전달 누락 탐지·회귀 (paid-delivery-review-alert Jest 8 tests 통과)
-- [ ] 결제 전 입력 저장·결제 승인 발행·전용 큐
-- [ ] 전체 판매중 꿀꿀 유료 LLM 어댑터 연결·실패/만료/저장 보호
-- [ ] 보관함/진행 상태/완료 이메일/운영 경보
+- [x] 결제 전 입력 저장·결제 승인 발행·전용 큐
+- [x] 손금의 결과 선저장 및 별도 영냥이/Toss 경로를 보존하며 꿀꿀 narrative18·native19·dedicated3 연결
+- [x] 보관함/진행 상태/완료 이메일/운영 경보
 - [ ] mock 및 모바일 검증, 작은 커밋
 - [ ] main 반영·pre-push·push·CI 확인
 - [ ] 승인된 운영 배포·SHA/smoke 확인
@@ -108,3 +108,16 @@ next: native 나머지 최초입력 저장과 전용3 연결을 마친 뒤 통�
 - CLAUDE 규칙상 이미빨간main위에그대로push금지. 배포명시승인은유효하지만 기존CI실패를숨기거나검사한도를올려통과시키지않는다.
 - 주 main 체크아웃은 `41f4d00269`, origin/main 대비5개 로컬커밋/535개 원격커밋으로 갈라져 있고 다른세션 dirty게임/홈수정 다수. 기존변경을 reset/stash하지 않는다. 작업전용워크트리는origin/main기반. 최종 전달은원격main에안전하게 fast-forward하고, 주체크아웃의타인커밋/미커밋을섞지않아야한다. remove-worktree.mjs는origin/main포함여부로배수를판정한다.
 - Cloudflare 배포경로 검토: deploy-safe.mjs가 versions deploy 후 triggers deploy를 실행하며 설치된Wrangler의trigger경로가updateQueueConsumers도적용한다. 소비자추가를위해별도수동Worker배포를할필요없음.
+
+## 구현 통합 및 최종 검증 진행
+
+- native11 준비·producer 연결은 `730630f202`, primary8 기존 증빙 전용 재개는 `76d65df4d3`으로 완료했다. native 인수인계 문서는 담당 범위를 done으로 닫았다. 전체 배포 문서는 미완료이므로 이 문서는 in-progress다.
+- 검토 보완: `73b8ae716e`는 발행 token/시각/활성 lease/CAS로 오래된 DLQ를 무시하며 원본 완료·취소를 우선한다. 마스터 수동 재시도의 deliveryMeta.retryable.reopenedAt을 반영했다. 완료 상태에서만 열람 영수증을 기록한다.
+- `c3ee88c2f4`: 완료 전 부분 열람은 완료 메일을 생략하지 않는다. 메일 실패 backoff와 lastAttemptAt 순서로 일부 영구 실패가 다른 고객을 가로막지 않게 했다(메일12 tests PASS).
+- `3e8ce94949`: sections, metadata.chapters, celestial/relationship parts, tea generationCheckpoint.parts, neo refinement.sections, ziwei-deep checkpoints/drafts도 실제 저장 진척으로 비교한다. 상태/시도횟수만 바뀐 것은 진척으로 취급하지 않는다(큐35 tests PASS). fusion 본문은 기존 result에 저장되어 포함돼 있다.
+- `sync:public` 완료. public 미러와 root의 캐시 해시 변경이 남아 있다. `.ignore` 새 미러1줄은 sync가 만든 정상 변경이다.
+- 첫 최종 check:fast는 paid-gate78개 중4개에서 실패했다. 기존 HTTP 상한만 보는 예산 가드3개와 새 공용 접수기의 계약 분류1개였다. `acfd81729e`로 HTTP85초·큐240초·공유잠금330초를 별도 검증하고 변이4개를 추가했다. resilience1397 checks PASS. 공용 접수기는 각 native 생성기로 위임하는 이유를 명시해 분류했으며 계약37/판매키82/변이37+100+5를 모두 통과했다.
+- 두 번째 `npm run check:fast -- --base=f84d74f960c728c80791ea0a46fced2b359f47bd`를 mock-network-guard 유지 상태로 실행 중이다. paid-gate78/78 PASS 후 나머지 lint/type/Node/Jest/Worker 단계가 남았다. 실행 session1153, 로그 `.tmp/ggul-final-check-fast-2.log`.
+- 보관함 mock dev session94926은 종료했다. `.tmp/ggul-*`는 자기 검수 산출물이며 최종 기록 후 정리한다. 다른 세션 파일은 건드리지 않는다.
+- 기존 main CI 용량 초과 수정 범위 질문은 아직 답이 없다. 승인이나 CI 해소를 가정하지 않으며 현재 코드 push·운영 배포 모두 미실행이다.
+- 최종 공급자 문서 확인에서 별도 중요 사항 발견: Google 공식 https://aistudio.google.com/docs/deprecations 는2026-12-01부터 gemini-2.5-flash→3.5-flash-lite, 2.5-pro→3.8-flash 자동 연결을 명시한다. 두 서비스 공통 정책에 영향. 이번 승인 계획대로 모델 이름은 변경하지 않았고 실LLM도 실행하지 않았다. 공통 llm-client.ts는 user턴만 보내 prefill제한은 해당없지만 thinkingBudget/temperature/구조화출력/캐시 호환·품질 검증이 남는다. 이 모델전환 검증은 완료로 주장하지 않는다. 상세와 공식 링크는 비교문서에 기록했다.
