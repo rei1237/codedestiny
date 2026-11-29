@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-11-30
-next: 동시 진행 중인 Toss 번들 수정 커밋을 main에서 통합하고 후기 변경까지 검증·push·운영 배포
+next: a2911e0b2c 통합 번들 빌드 결과 확인 후 check:pre-push·main push·승인된 운영 배포
 ---
 # 첫 행동
 이 문서와 CLAUDE.md를 읽고 이 격리 워크트리의 git status를 확인한다. 후기 구현·로컬 검증은 완료됐다. 아래 기존 main CI 차단 기록부터 확인한다.
@@ -83,3 +83,5 @@ next: 동시 진행 중인 Toss 번들 수정 커밋을 main에서 통합하고 
 - 직접 소스 확인: RoomPresence가 PetMascot 선택기를 가져오며 사용하지 않는 landing variant와 useLandingPetMotion까지 번들에 남는다. 방 반응은 기존 mascot-reactions.webp를 사용한다.
 - 별도 사용자 대화에서도 같은 Toss 오류를 수정 중이다. “구현 네오의 별빛 진로 지도”는 hook URL 변환, “꿀꿀운세 결과 전달 문제 분석”은 RoomPetMascot 직접 import 접근을 각각 검증 중이다. 다른 워크트리를 수정하거나 타 대화에 메시지를 보내지 않았다. 이 작업은 이미 승인된 기능을 보존하며 main에 올라오는 검증된 수정과 통합한다.
 - 이번 QA 로그는 .tmp/toss-bundle-qa/에 있다. 자신의 전체 빌드/테스트는 종료됐고 서버는 띄우지 않았다. 최종 정리 때 이 폴더만 삭제한다.
+- main에 먼저 전달된 a2911e0b2c를 이 작업에 merge했다. 실제 적용된 수정은 useLandingPetMotion의 8개 이미지 URL을 기존 방 이미지처럼 웹 원본으로 변환하는 Toss 빌드 전용 처리다. 웹 소스/스프라이트 바이트/프레임/동작/오프라인 원본은 그대로다. 방 전용 직접 import안은 아직 다른 작업에서 검증 중이며 이 배포의 전제는 아니다.
+- a2911e0b2c 작업에서 Toss 전체 1811개 테스트 및 압축 해제 약 98.7MB 실측 통과. 이 작업에서는 merge 뒤 room-pet-art/bundle-size/bundle-art 8개 테스트를 다시 통과했고, 관리자·후기 포함 최종 토스 빌드를 .tmp/toss-bundle-qa/build-integrated.log로 실행 중이다.
