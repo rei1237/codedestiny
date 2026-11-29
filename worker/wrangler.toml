@@ -324,3 +324,25 @@ max_batch_timeout = 1
 max_concurrency = 2
 max_retries = 5
 retry_delay = 30
+
+# Independent paid delivery lane; existing Yeongnyangi throughput stays unchanged.
+[[queues.producers]]
+binding = "GGUL_DELIVERY_QUEUE"
+queue = "ggul-delivery-production"
+
+[[queues.consumers]]
+queue = "ggul-delivery-production"
+max_batch_size = 1
+max_batch_timeout = 1
+max_concurrency = 1
+max_retries = 5
+retry_delay = 30
+dead_letter_queue = "ggul-delivery-dlq-production"
+
+[[queues.consumers]]
+queue = "ggul-delivery-dlq-production"
+max_batch_size = 1
+max_batch_timeout = 1
+max_concurrency = 1
+max_retries = 5
+retry_delay = 60

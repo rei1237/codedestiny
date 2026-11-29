@@ -1,0 +1,50 @@
+"use client";
+import { useEffect, useState } from 'react';
+import { authFetch } from '@/app/_lib/auth-client';
+import { recordButton } from './RecordFrame';
+
+type Delivery = { id: string; serviceName: string; status: 'pending' | 'completed' | 'review_required'; href: string };
+
+export default function DeliveryProgress({ userId }: { userId: string }) {
+  const [snapshot, setSnapshot] = useState<{ owner: string; items: Delivery[]; error: boolean }>({ owner: '', items: [], error: false });
+  const [revision, setRevision] = useState(0);
+  useEffect(() => {
+    if (!userId) return;
+    let controller: AbortController | null = null;
+    let disposed = false, inFlight = false, timer: ReturnType<typeof setTimeout>;
+    const refresh = async () => {
+      clearTimeout(timer);
+      if (inFlight || document.hidden || !navigator.onLine) return;
+      inFlight = true; controller = new AbortController();
+      const active = controller, deadline = setTimeout(() => active.abort(), 25000);
+      try {
+        const response = await authFetch('/api/records/delivery', { cache: 'no-store', signal: active.signal });
+        const data = await response.json();
+        if (!response.ok || data?.ok !== true || !Array.isArray(data.items)) throw new Error('DELIVERY_STATUS_UNAVAILABLE');
+        if (!disposed) setSnapshot({ owner: userId, items: data.items, error: false });
+      } catch {
+        if (!disposed) setSnapshot(previous => ({ owner: userId, items: previous.owner === userId ? previous.items : [], error: true }));
+      } finally {
+        clearTimeout(deadline); inFlight = false;
+        if (!disposed) timer = setTimeout(() => void refresh(), 15000);
+      }
+    };
+    const wake = () => { void refresh(); };
+    void refresh();
+    document.addEventListener('visibilitychange', wake); window.addEventListener('online', wake);
+    return () => { disposed = true; controller?.abort(); clearTimeout(timer); document.removeEventListener('visibilitychange', wake); window.removeEventListener('online', wake); };
+  }, [userId, revision]);
+  const current = snapshot.owner === userId ? snapshot : { items: [], error: false };
+  const viewed = (id: string) => { void authFetch('/api/records/delivery/viewed', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }), keepalive: true }).catch(() => {}); };
+  if (!current.items.length && !current.error) return null;
+  return <section aria-labelledby="delivery-progress-title" className="mb-6 space-y-3 border-b border-[var(--cd-border)] pb-6">
+    <h2 id="delivery-progress-title" className="text-lg font-semibold">상담 진행 상태</h2>
+    <p className="text-sm leading-relaxed">접수된 상담은 화면을 닫아도 이어서 준비합니다. 완성된 결과는 이 보관함에서 확인할 수 있어요.</p>
+    {current.error && <p role="status" className="text-sm">진행 상태를 확인하지 못했어요. 잠시 후 다시 확인해 주세요.</p>}
+    <ul className="space-y-4">{current.items.map(item => <li key={item.id} className="flex flex-wrap items-center justify-between gap-3">
+      <div className="min-w-0"><strong>{item.serviceName}</strong><p className="text-sm">{item.status === 'completed' ? '결과가 준비되었어요.' : item.status === 'review_required' ? '결제 내역과 상담 상태를 확인하고 있어요. 다시 결제하지 않아도 됩니다.' : '상담 결과를 준비하고 있어요.'}</p></div>
+      <a className={recordButton} onClick={() => viewed(item.id)} href={item.status === 'review_required' ? '/points/history/' : item.href}>{item.status === 'completed' ? '결과 확인하기' : item.status === 'review_required' ? '결제 내역 확인하기' : '저장된 내용 확인하기'}</a>
+    </li>)}</ul>
+    <button className={recordButton} type="button" onClick={() => setRevision(value => value + 1)}>진행 상태 새로고침</button>
+  </section>;
+}

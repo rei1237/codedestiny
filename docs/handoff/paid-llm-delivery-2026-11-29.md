@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-11-29
-next: 결제 전 입력 저장을 fail-closed로 만들고 전용 큐와 결제 승인 발행을 연결한다.
+next: native 나머지 최초입력 저장과 전용3 연결을 마친 뒤 통합 check:fast, main 전달과 승인된 production 배포를 완료한다.
 ---
 
 # 꿀꿀운세 유료 LLM 전달 안정화
@@ -79,3 +79,18 @@ next: 결제 전 입력 저장을 fail-closed로 만들고 전용 큐와 결제 
 - [ ] 승인된 운영 배포·SHA/smoke 확인
 - [ ] 기존 고객 선별 복구안 제시(실행 승인 별도)
 - [ ] 문서 done·자기 임시파일/워크트리 정리
+
+## 22:45 KST 이후 진행 상태
+
+- 커밋: `60f17c616f` 탐지, `324819f2e8` core queue, `90769b2ea4` narrative 원본 저장. 아직 main push/배포 전.
+- root 변경: 결제 orders/prepare/pass/moonstone 전 입력검사, confirm(웹훅/대사 포함) 후 공통 발행, 큐/DLQ 설정, status+viewed API, 보관함 DeliveryProgress, 완료메일/운영알림, 탈퇴 시 새 입력 삭제. 이미 결제된 주문은 발행오류로 결제실패를 반환하지 않음.
+- root 큐: 메시지 중복·원본/소유권재조회·저장후 reread·330초 lease·6/7일 처리기한·outbox 재발행·DLQ 보존·서버가 승인한 manual retry만 reopen. 미결제 준비 대기는 큐 실패횟수를 소비하지 않음.
+- intent_handoff: 질문4/geomancy/yoga/guardian 확장 마무리. 이어서 primary8 외 native11개 prepare 원본저장+starter+상품registry를 담당. 일부 기존 미러는 아직 sync 필요.
+- native_delivery_handoff: primary8의 준비/서버start와 native19 생성직전 defer/lease. 별도 master-love-codex/fusion-fortune/ziwei-deep-report 연결 중. native 상태 판정에서 환불대기/실패를 cancelled로 숨기지 않고 review로 유지하도록 요청함.
+- 에이전트들은 같은 워크트리를 사용한다. 공유 git index를 커밋 전에 협의하고, 서로 파일을 덮어쓰지 않음.
+- root 테스트: queue18 + status/privacy4 =22 통과, 결제10/메일6/탐지9 통과. queue provision2/index provision2 통과. worker config parity/payment freeze 통과. Worker dry-run bundle 통과. root lint 오류0(기존파일 경고57).
+- 최초 check:fast는 mock localhost 샌드박스 EACCES로 중단했으므로 최종 관련검사는 require_escalated로 실행. 실제 LLM/결제/운영데이터 생성 테스트 금지.
+- ego-browser task35에서 로컬 mock 보관함 로그인/새로고침/로그아웃, 360/390/430/1280 화면 확인. overflow 없음, 360/1280 캡처 직접 검수. task35 finish 완료. mock dev process94926(31032/31033)은 종료 시 정리 필요. 캡처와스크립트는 작업 .tmp/ggul-*.
+- 승인된 인프라 실제 생성 완료: production/staging 각각 ggul-delivery + ggul-delivery-dlq 2큐씩(총4). 두 DB(code_destiny/code_destiny_staging) 각각 새컬렉션2개에 조회인덱스4개씩 추가. 기존 원장/고객결과 변경 없음. 운영 읽기 재확인: 2큐 exists,4인덱스 exists.
+- 프로비저닝 명령: `node scripts/provision-ggul-delivery-queues.mjs --target production --apply` (staging도 동일); `node scripts/provision-ggul-delivery-indexes.mjs --db code_destiny --apply` (staging도 동일). --apply 없으면 읽기만.
+- 아직 남은 일: 서비스 누락 없이 prepare/큐 연결, 최종 mock 검사와 sync:public, validated commit, 최신 main 및 CI 읽기, 안전한 main 병합→pre-push→push→production workflow, workflow 결과와 양쪽 SHA 확인. 기존 실패 고객의 실재생성/환불은 별도승인 유지.

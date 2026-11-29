@@ -105,3 +105,25 @@ test('another owner cannot share a delivery id', async () => {
   await enqueueGgulDelivery(env, { ...reference, userId: 'other' }, { model });
   expect(model.docs).toHaveLength(2); expect(model.docs[1]._id).not.toBe(job._id);
 });
+
+test.each(['unpaid', 'admitted', 'review_required', 'busy'])('prepared %s admission does not consume transport retries', async outcome => {
+  const send = jest.fn(), processPrepared = jest.fn().mockResolvedValue(outcome);
+  const msg = {body:{version:1,intentId:'a'.repeat(64)},ack:jest.fn(),retry:jest.fn()};
+  await consumeGgulDeliveryQueue({messages:[msg]},{GGUL_DELIVERY_QUEUE:{send}},{processPrepared});
+  expect(msg.ack).toHaveBeenCalled(); expect(msg.retry).not.toHaveBeenCalled();
+  expect(send).toHaveBeenCalledTimes(outcome==='busy'?1:0);
+});
+
+test('prepared admission outage retries without acknowledging an unconfirmed result', async () => {
+  const msg = {body:{version:1,intentId:'a'.repeat(64)},ack:jest.fn(),retry:jest.fn()};
+  await consumeGgulDeliveryQueue({messages:[msg]},{},{processPrepared:async()=>{throw Error('db');}});
+  expect(msg.ack).not.toHaveBeenCalled(); expect(msg.retry).toHaveBeenCalled();
+});
+
+test('a held job reopens only after the existing service explicitly accepts a later manual retry', async () => {
+  const { model, env, job, send } = await setup(); job.status = 'review_required'; job.updatedAt = new Date(Date.now() - 10000);
+  await enqueueGgulDelivery(env, reference, { model, read: async () => ({ status: 'pending' }) });
+  expect(job.status).toBe('review_required'); expect(send).toHaveBeenCalledTimes(1);
+  await enqueueGgulDelivery(env, reference, { model, read: async () => ({ status: 'pending', llmMeta: { retryable: { reopenedAt: new Date() } } }) });
+  expect(job.status).toBe('pending'); expect(send).toHaveBeenCalledTimes(2);
+});

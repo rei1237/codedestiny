@@ -4329,6 +4329,14 @@ async function handleWithdraw(request, env) {
 
   // Consultation and free-reading snapshots contain birth data and private questions.
   try {
+    const { deleteGgulDeliveryAccountData } = await import('../lib/ggul-delivery-privacy.js');
+    await deleteGgulDeliveryAccountData(User.db, userId);
+  } catch {
+    partialFailure = true;
+    console.error('[auth/withdraw] ggul delivery data delete failed');
+  }
+
+  try {
     for (const collection of [
       "yeongnyangi_requests",
       "yeongnyangi_free_readings",

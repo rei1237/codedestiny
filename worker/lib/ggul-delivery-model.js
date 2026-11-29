@@ -10,8 +10,9 @@ const schema = new mongoose.Schema({
   createdAt: Date, updatedAt: Date, expiresAt: Date, nextAttemptAt: Date,
   queuedUntil: Date, leaseUntil: Date, leaseToken: String,
   firstSavedAt: Date, completedAt: Date, lastViewedAt: Date,
+  alertedAt: Date, alertedCode: String,
   code: String, stalls: { type: Number, default: 0 },
-  mail: { type: mongoose.Schema.Types.Mixed, default: null },
+  mail: { type: mongoose.Schema.Types.Mixed, default: () => ({}) },
 }, { collection: 'ggul_delivery_jobs', versionKey: false });
 // No TTL: a processing deadline must never erase an unresolved paid obligation.
 schema.index({ status: 1, nextAttemptAt: 1 });

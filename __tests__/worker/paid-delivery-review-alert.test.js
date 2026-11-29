@@ -51,6 +51,17 @@ beforeAll(async () => {
   ({ alertPaidDeliveryReviews: alertReviews } = await import('../../worker/lib/paid-delivery-review-alert.js'));
 });
 
+test('입력 승격이 보류된 결제 의도도 원본을 보존한 채 운영자에게 한 번 알린다', async () => {
+  const doc = { _id: 'intent-held-123456', userId: UID, featureKey: 'tarot-mindscan', status: 'awaiting_payment',
+    metadata: { paidIntent: { reviewRequired: true, code: 'PROMOTION_UNCONFIRMED', body: { question: 'private-question' } } } };
+  const model = store([doc]), notify = jest.fn(async () => ({ delivered: true }));
+  await alertReviews({}, { notify, now: NOW, executionModel: model, consultationModels: {} });
+  expect(notify).toHaveBeenCalledTimes(1); expect(notify.mock.calls[0][0].text).not.toContain('private-question');
+  expect(doc.metadata.paidIntent.body.question).toBe('private-question'); expect(doc.status).toBe('awaiting_payment');
+  await alertReviews({}, { notify, now: NOW, executionModel: model, consultationModels: {} });
+  expect(notify).toHaveBeenCalledTimes(1);
+});
+
 test('증빙 없는 보류는 표식을 세우고, 전달 성공 뒤에만 표식을 내린다', async () => {
   const model = store([narrative()]);
   expect(await settleRefund({}, model.docs[0], 'r', { now: NOW, model, settle: jest.fn(), evidence: async () => ({ ok: false }) })).toBe('admin_review');

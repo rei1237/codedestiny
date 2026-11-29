@@ -19,7 +19,10 @@ const short = value => String(value ?? "").slice(0, 12);
 const code = value => String(value ?? "").replace(/[^A-Za-z0-9_:-]/g, "").slice(0, 60) || "-";
 const day = value => { const t = new Date(value ?? NaN); return Number.isFinite(t.getTime()) ? t.toISOString().slice(0, 10) : "-"; };
 
-export const heldNarrativeFilter = () => ({ "metadata.paidNarrativeRetry.alertPending": true });
+export const heldNarrativeFilter = () => ({ $or: [
+  { "metadata.paidNarrativeRetry.alertPending": true },
+  { status: 'awaiting_payment', 'metadata.paidIntent.reviewRequired': true, 'metadata.paidIntent.alertedAt': null },
+] });
 // Old partial records can predate retryable.refundAt. Neither the seven-day generation
 // scan nor the retry-expiry sweep sees them. Discover them without generating/refunding
 // anything: historical repairs still require a reviewed, owner-scoped recovery list.
@@ -37,6 +40,7 @@ export const consultationReviewFilter = (now = Date.now()) => ({ "llmMeta.operat
   ] });
 
 function narrativeLine(doc) {
+  if (doc.status === 'awaiting_payment') return `- 입력 준비 ${short(doc._id)} ${code(doc.featureKey)} ${code(doc.metadata?.paidIntent?.code)} → 결제 증빙·접수 상태 확인(자동 재결제 없음)`;
   const retry = doc.metadata?.paidNarrativeRetry || {}, toss = doc.metadata?.tossPaidNarrative === true;
   const cause = retry.refundFailedAt ? "REFUND_FAILED" : code(retry.holdCode || doc.reasonCode);
   const hint = toss ? "토스 콘솔 환불 요청 승인·고객 안내" : retry.refundFailedAt ? "PG·이용권 환불 수동 확인" : "결제 근거 수동 확인";
@@ -55,7 +59,7 @@ export async function alertPaidDeliveryReviews(env, { notify, now = Date.now(), 
   executionModel = ServiceExecutionTransaction, consultationModels = CONSULTATION_MODELS } = {}) {
   if (typeof notify !== "function") return { alerted: 0, reason: "no_notify" };
   const held = await withMongoRetry(env, () => executionModel.find(heldNarrativeFilter()).sort({ createdAt: 1 }).limit(limit)
-    .select("_id featureKey reasonCode createdAt metadata.tossPaidNarrative metadata.paidNarrativeRetry").lean());
+    .select("_id status featureKey reasonCode createdAt metadata.tossPaidNarrative metadata.paidNarrativeRetry metadata.paidIntent.code metadata.paidIntent.reviewRequired").lean());
   const reviews = [];
   for (const [service, model] of Object.entries(consultationModels)) {
     if (reviews.length >= limit) break;
@@ -70,6 +74,12 @@ export async function alertPaidDeliveryReviews(env, { notify, now = Date.now(), 
   if (!sent?.delivered) return { alerted: 0, reason: sent?.reason || "not_delivered" };
   const at = new Date(now);
   for (const doc of held) {
+    if (doc.status === 'awaiting_payment') {
+      await withMongoRetry(env, () => executionModel.updateOne({ _id: doc._id, status: 'awaiting_payment',
+        'metadata.paidIntent.reviewRequired': true, 'metadata.paidIntent.code': doc.metadata?.paidIntent?.code, 'metadata.paidIntent.alertedAt': null },
+      { $set: { 'metadata.paidIntent.alertedAt': at } }), { retries: 0 });
+      continue;
+    }
     await withMongoRetry(env, () => executionModel.updateOne({ _id: doc._id, "metadata.paidNarrativeRetry.alertPending": true },
       { $set: { "metadata.paidNarrativeRetry.alertPending": false, "metadata.paidNarrativeRetry.alertedAt": at } }), { retries: 0 });
   }

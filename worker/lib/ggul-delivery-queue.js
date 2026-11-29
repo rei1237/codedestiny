@@ -22,10 +22,24 @@ export async function enqueueGgulDelivery(env, { service, userId, recordId }, op
   const _id = idFor(service, userId, recordId);
   await withMongoRetry(env, () => model.updateOne({ _id }, { $setOnInsert: {
     service, userId: String(userId), recordId: String(recordId), status: 'pending', createdAt: now, updatedAt: now,
-    expiresAt: new Date(now.getTime() + 6 * 86400000), nextAttemptAt: now, queuedUntil: null, leaseUntil: null,
+    expiresAt: new Date(now.getTime() + (service === 'paid-narrative' ? 6 : 7) * 86400000), nextAttemptAt: now, queuedUntil: null, leaseUntil: null,
   } }, { upsert: true }), { retries: 0 });
-  const job = await withMongoRetry(env, () => model.findById(_id).lean());
+  let job = await withMongoRetry(env, () => model.findById(_id).lean());
   if (!job || job.service !== service || job.userId !== String(userId) || job.recordId !== String(recordId)) throw new Error('DELIVERY_SAVE_UNCONFIRMED');
+  if (job.status === 'review_required') {
+    const row = await (options.read || readGgulDelivery)(env, job);
+    const reopened = Math.max(...[row?.llmMeta?.retryable?.reopenedAt, row?.metadata?.retryReopenedAt,
+      row?.metadata?.paidNarrativeRetry?.reopenedAt, row?.result?.namingPrompt?.retryable?.reopenedAt].map(at => +new Date(at || 0)));
+    // Only a native, server-validated manual reopen can release a held job.
+    // Merely polling an old paid result never grants another provider attempt.
+    if (reopened > +new Date(job.updatedAt) && ggulDeliveryState(row) === 'pending') {
+      const resumed = await withMongoRetry(env, () => model.findOneAndUpdate({ _id, status: 'review_required', updatedAt: job.updatedAt }, {
+        $set: { status: 'pending', updatedAt: now, nextAttemptAt: now, queuedUntil: null, leaseUntil: null, leaseToken: '',
+          expiresAt: new Date(reopened + (service === 'paid-narrative' ? 6 : 7) * 86400000), alertedAt: null, code: '' },
+      }, { new: true }).lean(), { retries: 0 });
+      if (resumed) job = resumed;
+    }
+  }
   if (job.status === 'pending') await publish(env, job, model);
   return true; // a failed publish is still admitted: the persisted outbox is authoritative
 }
@@ -52,6 +66,20 @@ export async function consumeGgulDeliveryQueue(batch, env, options = {}) {
   const model = options.model || GgulDeliveryJob, read = options.read || readGgulDelivery;
   await (options.connectDb || connectDb)(env);
   for (const message of batch.messages) {
+    if (message.body?.version === 1 && /^[a-f0-9]{64}$/.test(message.body?.intentId || '')) {
+      try {
+        const process = options.processPrepared || (await import('./ggul-prepared-delivery.js')).processPreparedGgulDelivery;
+        const outcome = await process(env, message.body.intentId);
+        // An unpaid intent is not a failed delivery. Its durable nextAttemptAt
+        // is checked by the outbox; transport retries would exhaust the DLQ
+        // while a customer is still choosing a payment method.
+        if (outcome === 'busy') {
+          await env.GGUL_DELIVERY_QUEUE.send(message.body, { delaySeconds: 60 });
+        }
+        message.ack();
+      } catch { message.retry({ delaySeconds: 30 }); }
+      continue;
+    }
     const id = message.body?.jobId;
     if (message.body?.version !== 1 || !/^[a-f0-9]{64}$/.test(id || '')) { message.ack(); continue; }
     let job, token;
@@ -82,6 +110,7 @@ export async function consumeGgulDeliveryQueue(batch, env, options = {}) {
       const stalls = advanced ? 0 : (job.stalls || 0) + 1;
       if (state === 'pending' && new Date(job.expiresAt).getTime() <= Date.now()) state = 'review_required';
       const fields = { status: state, leaseUntil: null, leaseToken: '', updatedAt: new Date(), stalls,
+        ...(state !== job.status || advanced ? { alertedAt: null, alertedCode: '' } : {}),
         nextAttemptAt: new Date(Date.now() + (advanced ? 1000 : Math.min(3600000, 30000 * 2 ** Math.min(stalls, 7)))),
         ...(advanced && !job.firstSavedAt ? { firstSavedAt: new Date() } : {}),
         ...(state === 'completed' ? { completedAt: new Date(), code: '' } : {}),
@@ -93,6 +122,15 @@ export async function consumeGgulDeliveryQueue(batch, env, options = {}) {
       console.info('[ggul-delivery]', JSON.stringify({ jobId: id, service: job.service, state, advanced, response: response?.status }));
       if (state === 'pending' && !await publish(env, confirmed, model)) { message.retry({ delaySeconds: 30 }); continue; }
       message.ack();
+      if (state === 'completed') {
+        const notify = options.notifyCompleted || (async () => {
+          const { sendGgulCompletionMail } = await import('./ggul-delivery-notifications.js');
+          await sendGgulCompletionMail(env, confirmed);
+        });
+        const task = Promise.resolve().then(notify).catch(() => {});
+        if (options.ctx?.waitUntil) options.ctx.waitUntil(task);
+        else await task;
+      }
     } catch (error) {
       if (token) await withMongoRetry(env, () => model.updateOne({ _id: id, leaseToken: token }, {
         $set: { leaseToken: '', leaseUntil: null, queuedUntil: null, code: codeOf(error), nextAttemptAt: new Date(Date.now() + 30000) },
@@ -100,6 +138,28 @@ export async function consumeGgulDeliveryQueue(batch, env, options = {}) {
       console.warn('[ggul-delivery]', JSON.stringify({ jobId: id, code: codeOf(error) }));
       message.retry({ delaySeconds: 30 });
     }
+  }
+}
+
+export async function consumeGgulDeliveryDeadLetters(batch, env, options = {}) {
+  const model = options.model || GgulDeliveryJob;
+  await (options.connectDb || connectDb)(env);
+  for (const message of batch.messages) {
+    if (message.body?.version === 1 && /^[a-f0-9]{64}$/.test(message.body?.intentId || '')) {
+      try {
+        const { markPreparedGgulDeadLetter } = await import('./ggul-prepared-delivery.js');
+        await markPreparedGgulDeadLetter(env, message.body.intentId); message.ack();
+      } catch { message.retry({ delaySeconds: 60 }); }
+      continue;
+    }
+    const id = message.body?.jobId;
+    if (message.body?.version !== 1 || !/^[a-f0-9]{64}$/.test(id || '')) { message.ack(); continue; }
+    try {
+      await withMongoRetry(env, () => model.updateOne({ _id: id, status: 'pending' }, {
+        $set: { status: 'review_required', code: 'QUEUE_RETRIES_EXHAUSTED', updatedAt: new Date() },
+      }), { retries: 0 });
+      message.ack();
+    } catch { message.retry({ delaySeconds: 60 }); }
   }
 }
 
