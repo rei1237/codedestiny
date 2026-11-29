@@ -96,7 +96,17 @@ window._cdCoinGatePerUse = function mockGate(cost, reason, onOk, _onFail, opts) 
 // AI 해설 fetch mock. narrativeMode 로 케이스를 갈아끼운다.
 let narrativeMode = "llm";
 const fetchCalls = [];
+const intentCalls = [];
 window.fetch = function mockFetch(url, init) {
+  if (String(url).startsWith("/api/paid-narrative/intent?")) {
+    const endpoint = new URL(url, window.location.origin);
+    assert.equal(endpoint.pathname, "/api/paid-narrative/intent");
+    const featureKey = endpoint.searchParams.get("featureKey");
+    assert.ok(["animal-totem-basic", "animal-totem-deep"].includes(featureKey));
+    assert.equal(init?.method, "POST");
+    intentCalls.push({ featureKey, body: JSON.parse(String(init?.body || "{}")) });
+    return Promise.resolve({ status: 200, ok: true, json: async () => ({ ok: true, registered: true }) });
+  }
   assert.ok(String(url).startsWith("/api/animal-totem/"), "외부 fetch 금지");
   if (init?.method === "GET") return Promise.resolve({ status: 404, json: async () => ({ ok: false }) });
   const original = JSON.parse(String(init?.body || "{}"));
@@ -184,6 +194,9 @@ window.drawAnimalTotemSpread();
 await sleep(60);
 
 check("결제 게이트 1회 호출", gateCalls.length === 1);
+check("결제 전 입력 저장 1회", intentCalls.length === 1);
+check("저장 입력과 결제 상품 일치", intentCalls[0]?.featureKey === gateCalls[0]?.opts?.featureKey);
+check("저장 입력과 결제 요청 일치", intentCalls[0]?.body?.requestId === gateCalls[0]?.opts?.requestId);
 check("featureKey = animal-totem-basic", gateCalls[0]?.opts?.featureKey === "animal-totem-basic");
 check("cost = 50", gateCalls[0]?.cost === 50);
 check("categoryKey = animal-totem", gateCalls[0]?.opts?.categoryKey === "animal-totem");
@@ -201,6 +214,7 @@ console.log("\n[4] AI 해설은 결제 직후 백그라운드로 발사");
 check("리딩 요청 1회 발사", fetchCalls.length === 1);
 check("엔드포인트 정확", fetchCalls[0]?.url === "/api/animal-totem/reading");
 const sent = fetchCalls[0]?.body || {};
+assert.deepEqual(intentCalls[0]?.body, sent, "저장한 입력과 생성 입력이 같아야 함");
 check("질문 전달", sent.question === QUESTION);
 check("requestId 전달 (결제 증빙 열쇠)", sent.requestId === gateCalls[0]?.opts?.requestId);
 check("카드 3장 서술 전달", Array.isArray(sent.cards) && sent.cards.length === 3);
@@ -279,6 +293,7 @@ console.log("\n[9] LLM 실패 → 정적 리딩과 같은 요청 재개 안내 �
 narrativeMode = "fail";
 gateCalls.length = 0;
 fetchCalls.length = 0;
+intentCalls.length = 0;
 window.startAnimalTotemRitual();
 $("[data-totem-focus-skip]").dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
 await sleep(0);
