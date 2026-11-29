@@ -8,8 +8,8 @@ next: 사용자에게 수정된 미리보기를 보여주고 운영 적용 승�
 최종 승인 여부부터 확인한다. 승인 전 운영 HTML/CSS/자산을 저장하거나 적용하지 않는다.
 
 ## 지금 상태
-- 작업 워크트리: D:/Development/code-destiny/.worktrees/tistory-moonlight-20261129-185512
-- 브랜치: wt/tistory-moonlight-20261129-185512 (main 전달 후 배수 예정)
+- 작업 산출물은 주 체크아웃 D:/Development/code-destiny/templates/tistory/moonlight에도 보존했다.
+- 격리 브랜치 wt/tistory-moonlight-20261129-185512는 원격 main 전달 후 배수한다.
 - 구현 커밋: 144f57d285. 자막 검사 분류 수정: 626a15cf77.
 - 산출물: templates/tistory/moonlight/ (skin.html, additive CSS/JS, 원화/WebP, 실제 화면 캡처, 적용 ZIP, README).
 - 관리자 읽기와 원본 다운로드만 수행했다. 운영 변경 없음.
@@ -45,6 +45,8 @@ next: 사용자에게 수정된 미리보기를 보여주고 운영 적용 승�
 - check:fast는 새 경로 미분류로 critical 자동 승격. elevated 실행에서 paid gate 78/78, lint/typecheck 통과. Node 6048개 중 6047 통과, VTT 미분류 1개 실패.
 - 자막 .vtt와 확장자 없는 라이선스를 TEXT, ZIP을 BINARY로 분류. 실패한 no-political-trust-copy.static.test.mjs 단독 재검사 1/1 통과. 전체 check:fast 재완주로 보고하지 않는다.
 - 운영 적용 후 댓글/광고/RSS/태그 검수는 미실행.
+- 격리 체크아웃 check:pre-push 통과. 공유 main에서는 다른 세션의 미커밋 변경으로 미러 판정이 차단됐다. 이 변경을 stash/reset하지 않았다.
+- 공유 main은 원격보다 크게 뒤처져 일반 병합이 다른 세션 파일과 충돌하므로 이번 세 커밋만 cherry-pick했다(5a86ed08c8, 172ebcb6da, 2ac7162f66). 원격 전달은 최신 origin/main을 병합한 깨끗한 격리 체크아웃에서 수행한다.
 
 ## 단계
 - [x] 공식 캐릭터 확인과 새 원화 제작
