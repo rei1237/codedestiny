@@ -28,6 +28,9 @@ state.transaction=async fn=>fn({assertIdentity:async()=>assert.ok(state.identity
 globalThis.__fusionNative=state;
 const root=path.resolve(import.meta.dirname,'../../..');
 const stubs={
+ 'worker/lib/ggul-native-delivery.js':'export const ggulNativeLeaseMs=(_env,ordinary)=>ordinary;export const deferStoredGgulDelivery=()=>{throw Error("WEB_QUEUE_FORBIDDEN")};',
+ 'worker/lib/ggul-prepared-delivery.js':'export const registerPreparedGgulDelivery=()=>{throw Error("WEB_PREPARE_FORBIDDEN")};export const assertPreparedGgulInput=registerPreparedGgulDelivery;export const preparedGgulRequest=registerPreparedGgulDelivery;',
+ 'worker/lib/ggul-delivery-queue.js':'export const enqueueGgulDelivery=()=>{throw Error("WEB_QUEUE_FORBIDDEN")};',
  'lib/toss-release.mjs':'export const NEW_PURCHASES_AVAILABLE=true;',
  'worker/toss/native-life-book.js':'export const nativeLifeBookLibraryItem=()=>{throw Error("LIFE_OUTSIDE_TEST")};',
  'worker/toss/native-love-secret.js':'export const nativeLoveSecretLibraryItem=()=>{throw Error("LOVE_OUTSIDE_TEST")};',
@@ -61,6 +64,7 @@ const stubs={
  export const FUSION_FORTUNE_PAID_FEATURE_KEY='fusion-fortune-consultation',FUSION_GENERATION_DEADLINE_MS=120000,FUSION_FORTUNE_ERROR_CODES={};
  export const normalizeFusionFortuneInput=({requestId,stage,resumeGeneration,...input})=>input;
  export const validateFusionFortuneInput=normalizeFusionFortuneInput;
+ export const buildFusionFortuneContext=()=>{throw Error("WEB_PREPARE_FORBIDDEN")};
  export const isFusionFortuneApiEnabled=()=>true,isFusionFortuneUiEnabled=()=>true,isFusionFortuneMockFlowEnabled=()=>true,isFusionFortuneRealLlmAllowed=()=>false;
  export const hasFusionStageOneResult=x=>!!x?.sajuSection,buildFusionFortuneStatus=async()=>({canGenerate:true}),createMongoFusionFortuneStore=()=>({}),getFusionFortuneDateKey=()=> '2026-10-29';
  export const fusionBudgetProfile=()=>({leaseMs:120000});
@@ -69,6 +73,7 @@ const stubs={
   const s=globalThis.__fusionNative;s.generated++;
   await args.onReserved();
   if(!s.doc)await args.onSnapshot({userId:args.userId,requestId:args.requestId,input:normalizeFusionFortuneInput(args.input)});
+  if(await args.onDeferred())throw Error('NATIVE_FUSION_MUST_NOT_ENTER_WEB_QUEUE');
   if(s.refundAtDelivery)s.order={...s.order,status:'REFUNDED'};
   const delivery={requestId:args.requestId,result:{sajuSection:{content:'원본 목'},stage:args.stage},stage:args.stage,nextStage:args.stage===1?2:null,status:args.stage===1?'partial':'completed'};
   await args.onCheckpoint(delivery);await args.onDelivery(delivery);
@@ -78,7 +83,7 @@ const stubs={
 };
 const bundle=await build({stdin:{contents:"export * from './worker/toss/native-fusion.js';export * from './worker/toss/native-consultation.js';",resolveDir:root},bundle:true,platform:'node',format:'cjs',write:false,plugins:[{name:'offline',setup(b){b.onLoad({filter:/\.(mjs|js)$/},args=>{const contents=stubs[path.relative(root,args.path).replaceAll('\\','/')];if(contents)return {contents,loader:'js'}})}}]});
 const loaded=new Module(path.join(root,'fusion-native-test.cjs'));loaded.paths=Module._nodeModulePaths(root);loaded._compile(bundle.outputFiles[0].text,loaded.id);const api=loaded.exports;
-const call=(suffix,body,who=auth)=>api.handleNativeFusion(new Request('https://example.invalid'+suffix,{method:body?'POST':'GET',headers:{Cookie:'forbidden',Authorization:'forbidden'},...(body?{body:JSON.stringify(body)}:{})}),{},who,suffix.split('?')[0]);
+const call=(suffix,body,who=auth)=>api.handleNativeFusion(new Request('https://example.invalid'+suffix,{method:body?'POST':'GET',headers:{Cookie:'forbidden',Authorization:'forbidden'},...(body?{body:JSON.stringify(body)}:{})}),{GGUL_DELIVERY_QUEUE:{send(){throw Error('WEB_QUEUE_FORBIDDEN');}}},who,suffix.split('?')[0]);
 
 test('original Fusion handler: immutable purchase, first checkpoint recovery, two SSE stages, durable reread and refund fences',async()=>{
  const prepared=await api.prepareNativeFusion({},auth,input);

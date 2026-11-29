@@ -13,6 +13,21 @@ const DEDICATED = {
 };
 export const GGUL_QUEUE_SERVICES = Object.freeze(['paid-narrative', ...Object.keys(DEDICATED), ...CONSULTATION_RECOVERY_ADAPTERS.map(([service]) => service)]);
 
+// Shared result collections also contain Toss purchases. Keep their existing
+// server-bound purchase checks and recovery runners outside the web outbox.
+export async function isTossGgulDelivery(env, job, row) {
+  if (row.accessSource === 'toss' || row.accessType === 'toss' || row.tossNative === true ||
+      row.deliveryMeta?.tossIntentId || row.result?.namingPrompt?.tossIntentId ||
+      row.metadata?.tossPaidNarrative === true || row.metadata?.paidNarrative?.input?.accessSource === 'toss') return true;
+  // Fusion keeps provenance in its immutable native purchase, not the shared report.
+  if (job.service !== 'fusion-fortune') return false;
+  if (!row.idempotencyKey) throw new Error('DELIVERY_SOURCE_REQUEST_REQUIRED');
+  const { TossNativeConsultation } = await import('../toss/models.js');
+  return Boolean(await withMongoRetry(env, () => TossNativeConsultation.findOne({
+    nativeService: 'fusion', ownerId: String(job.userId), requestId: row.idempotencyKey,
+  }).select('_id').lean()));
+}
+
 export async function readGgulDelivery(env, job) {
   if (job.service === 'paid-narrative') return withMongoRetry(env, () => models.ServiceExecutionTransaction.findOne({
     userId: job.userId, executionKey: job.recordId, 'metadata.paidNarrative': { $exists: true },

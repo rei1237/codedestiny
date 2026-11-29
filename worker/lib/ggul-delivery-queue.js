@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { connectDb, withMongoRetry } from './db.js';
 import { GgulDeliveryJob } from './ggul-delivery-model.js';
 import { GGUL_LEASE_MS, inGgulDeliveryWorker, runWithGgulDeliveryWorker } from './ggul-delivery-context.js';
-import { GGUL_QUEUE_SERVICES, readGgulDelivery, resumeGgulDelivery, ggulDeliveryState } from './ggul-delivery-adapters.js';
+import { GGUL_QUEUE_SERVICES, readGgulDelivery, resumeGgulDelivery, ggulDeliveryState, isTossGgulDelivery } from './ggul-delivery-adapters.js';
 import { stagingLlmEnvForUser } from './staging-real-llm.js';
 
 const MAX_DELAY_SECONDS = 43200;
@@ -23,6 +23,10 @@ const progress = row => createHash('sha256').update(JSON.stringify([
 export async function enqueueGgulDelivery(env, { service, userId, recordId }, options = {}) {
   if (!env.GGUL_DELIVERY_QUEUE || inGgulDeliveryWorker()) return false;
   if (!GGUL_QUEUE_SERVICES.includes(service) || !userId || !recordId) throw new Error('DELIVERY_ID_REQUIRED');
+  const reference = { service, userId: String(userId), recordId: String(recordId) };
+  const original = await (options.read || readGgulDelivery)(env, reference);
+  if (!original) throw new Error('DELIVERY_SOURCE_MISSING');
+  if (await isTossGgulDelivery(env, reference, original)) return false;
   const model = options.model || GgulDeliveryJob, now = new Date(options.now ?? Date.now());
   const _id = idFor(service, userId, recordId);
   await withMongoRetry(env, () => model.updateOne({ _id }, { $setOnInsert: {

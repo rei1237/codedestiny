@@ -2,7 +2,8 @@ import { jest } from '@jest/globals';
 jest.unstable_mockModule('../../worker/lib/db.js', () => ({ connectDb: async () => {}, withMongoRetry: async (_env, run) => run() }));
 jest.unstable_mockModule('../../worker/lib/ggul-delivery-model.js', () => ({ GgulDeliveryJob: {} }));
 jest.unstable_mockModule('../../worker/lib/ggul-delivery-adapters.js', () => ({
-  GGUL_QUEUE_SERVICES: ['new-year-ai', 'paid-narrative'], readGgulDelivery: jest.fn(), resumeGgulDelivery: jest.fn(),
+  GGUL_QUEUE_SERVICES: ['new-year-ai', 'paid-narrative'], readGgulDelivery: jest.fn(async () => ({ status: 'pending' })), resumeGgulDelivery: jest.fn(),
+  isTossGgulDelivery: async (_env, _job, row) => row.accessSource === 'toss',
   ggulDeliveryState: row => row?.status || 'missing',
 }));
 let enqueueGgulDelivery, consumeGgulDeliveryQueue, consumeGgulDeliveryDeadLetters, dispatchGgulDeliveryOutbox, inGgulDeliveryWorker;
@@ -38,6 +39,13 @@ function store() {
   };
 }
 const reference = { service: 'new-year-ai', userId: 'owner', recordId: 'stored-result' };
+test('Toss originals never create web jobs; missing or unreadable originals fail before publication', async () => {
+  const model = store(), send = jest.fn(), env = { GGUL_DELIVERY_QUEUE: { send } };
+  expect(await enqueueGgulDelivery(env, reference, { model, read: async () => ({accessSource:'toss'}) })).toBe(false);
+  await expect(enqueueGgulDelivery(env, reference, { model, read: async () => null })).rejects.toThrow('DELIVERY_SOURCE_MISSING');
+  await expect(enqueueGgulDelivery(env, reference, { model, read: async () => { throw new Error('unavailable'); } })).rejects.toThrow('unavailable');
+  expect(model.docs).toHaveLength(0); expect(send).not.toHaveBeenCalled();
+});
 const message = id => ({ body: { version: 1, jobId: id }, ack: jest.fn(), retry: jest.fn() });
 async function setup(send = jest.fn().mockResolvedValue(undefined)) {
   const model = store(), env = { GGUL_DELIVERY_QUEUE: { send } };
