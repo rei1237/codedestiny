@@ -7,8 +7,9 @@ import { trustStoriesCopy } from '../../lib/brand/trust-stories.mjs';
 // 신뢰·마케팅의 정치 주장은 제한한다. 2026-10-04 사용자 요청으로 날짜·원문을 갖춘 기존 기록 3건만 복원한다.
 const ROOTS = ['app', 'templates', 'lib/brand', 'lib/seo/public-record-copy.mjs', 'lib/marketing/trust-record.mjs', 'js/core/saju/bundle-offer.js', 'js/feature-detail-panels.mjs', 'i18n/authored', 'store-assets'];
 const POLITICAL = /대통령|탄핵|윤석열|이재명|대선|president/gi;
-const TEXT = new Set(['.css', '.csv', '.html', '.js', '.json', '.jsx', '.md', '.mjs', '.ts', '.tsx', '.txt']);
-const BINARY = new Set(['.png', '.webp', '.jpg', '.jpeg', '.svg', '.ico', '.gif', '.avif']);
+// 티스토리 자막과 확장자 없는 라이선스도 본문 검사에 포함한다. ZIP의 원본은 같은 폴더에서 검사한다.
+const TEXT = new Set(['', '.css', '.csv', '.html', '.js', '.json', '.jsx', '.md', '.mjs', '.ts', '.tsx', '.txt', '.vtt']);
+const BINARY = new Set(['.png', '.webp', '.jpg', '.jpeg', '.svg', '.ico', '.gif', '.avif', '.zip']);
 // 유명인 사주 데이터 속 정치인은 신뢰 문구가 아니라 인물 데이터라 유지한다(2026-10-01 사용자 결정). 숫자는 정확히 맞아야 해서, 새 문구는 허용목록에 묻히지 않는다.
 const ALLOWED = {
   'app/neo-consultation/NeoConsultationClient.tsx': { count: 7, reason: '2026-10-28 사용자 승인: 2025년 공개 기록 두 건과 한계를 함께 설명하고 원문 비교에 연결' },
