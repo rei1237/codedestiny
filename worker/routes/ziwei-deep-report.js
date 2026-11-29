@@ -1,3 +1,4 @@
+import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
 import { deferStoredGgulDelivery, ggulNativeLeaseMs } from '../lib/ggul-native-delivery.js';
 import { PAID_LLM_PARTS_PER_REQUEST } from "../lib/sync-llm-timeout.js";
 /**
@@ -613,6 +614,7 @@ async function handlePrepare(request, env) {
 
   const auth = await getOptionalUserFromRequest(request, env, { surfaceDbInfraError: true, userProjection: PAID_FEATURE_ACCESS_USER_PROJECTION });
   if (!auth) return loginRequired();
+  await registerPreparedGgulDelivery(env, { service: 'ziwei-deep-report', userId: auth.userId, featureKey: FEATURE_KEY, requestId: idempotencyKey, inputHash: normalized.inputHash, body });
   const pricing = getPricing();
 
   if (isAdmin(auth)) {
@@ -748,6 +750,7 @@ export async function runZiweiDeepReportDeliveryBatch(request, env, body, auth, 
   if (idempotencyKey.length < 12) return invalidInput();
   const normalized = normalizeInput(body);
   if (!normalized.ok) return invalidInput(normalized.message);
+  if (!auth.assertTossReport) await assertPreparedGgulInput(env, { service: 'ziwei-deep-report', userId: auth.userId, featureKey: FEATURE_KEY, requestId: idempotencyKey, inputHash: normalized.inputHash });
   normalized.idempotencyKey = idempotencyKey;
   normalized.locale = resolveAiLocaleFromRequest(request, body);
   let stored = await loadStoredReport(env, auth.userId, { idempotencyKey });
@@ -1047,4 +1050,10 @@ export async function resumeConsultationOnServer(env, row) {
   if (row.accessType === 'toss') return (await import('../toss/native-ziwei-deep.js')).resumeNativeZiweiDeep(env, row);
   return runZiweiDeepReportDeliveryBatch(new Request('https://internal.invalid/api/ziwei-deep-report/generate'), env,
     { resumeReportId: String(row.id) }, { userId: String(row.userId) }, { requireExisting: true });
+}
+
+export async function startPreparedConsultationOnServer(env, intent) {
+  if (intent.service !== 'ziwei-deep-report' || !intent.userId) throw new Error('PREPARED_OWNER_REQUIRED');
+  const request = preparedGgulRequest(env, intent, '/api/ziwei-deep-report/generate');
+  return runZiweiDeepReportDeliveryBatch(request, env, await request.json(), { userId: intent.userId }, { requireExisting: true });
 }

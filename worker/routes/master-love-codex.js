@@ -1,3 +1,4 @@
+import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
 import { deferStoredGgulDelivery, ggulNativeBudgetMs } from '../lib/ggul-native-delivery.js';
 import { appendAnswerVoice, pinAnswerVoice, selectAnswerVoice } from "../lib/consultation-answer-contract.js";
 import { pinTraitFirst, sajuTraitFirstLines, selectTraitFirst, TRAIT_FIRST_META, traitFirstShadowCheck } from "../lib/trait-profile/index.js";
@@ -1212,6 +1213,7 @@ async function handleEnsureAccess(request, env) {
   const auth = await getOptionalUserFromRequest(request, env, { surfaceDbInfraError: true });
   if (!auth) return loginRequired();
 
+  await registerPreparedGgulDelivery(env, { service: 'master-love-codex', userId: auth.userId, featureKey: resolveMode(normalized.mode).featureKey, requestId: idempotencyKey, inputHash: normalized.inputHash, body });
   const pricing = getPricing(normalized.mode);
   const grant = async (accessType, passRefund) => json({
     ok: true,
@@ -1270,7 +1272,7 @@ function sessionMode(doc) {
   return resolveMode(asObject(doc).mode).mode;
 }
 
-async function resolveStartAccess(request, env, auth, body, normalized, idempotencyKey) {
+async function resolveStartAccess(request, env, auth, body, normalized, idempotencyKey, requireExisting = false) {
   const token = clean(asObject(body).accessToken || request.headers.get("x-master-love-codex-token"));
   if (token) {
     try {
@@ -1303,6 +1305,7 @@ async function resolveStartAccess(request, env, auth, body, normalized, idempote
   if (await hasConsumedPassFeature(user, resolveMode(normalized.mode).featureKey, idempotencyKey)) {
     return { ok: true, accessType: "pass", paymentId: "", billingRequestId: idempotencyKey };
   }
+  if (requireExisting) return { ok: false };
   const startCoinCost = getPricing(normalized.mode).coinPrice;
   {
     const canonicalEntitlement = resolveCanonicalEntitlement(user || {});
@@ -1338,11 +1341,12 @@ async function handleStart(request, env) {
 }
 
 // Only authenticated HTTP and trusted, encrypted paid-order recovery call this core.
-export async function startCodexSession(request, env, auth, body, nativeAccess = null) {
+export async function startCodexSession(request, env, auth, body, nativeAccess = null, requireExisting = false) {
   const idempotencyKey = clean(body?.idempotencyKey || body?.requestId, 120) || sha256(String(Date.now()));
   const normalized = normalizeInput(body);
   if (!normalized.ok) return invalidInput(normalized.message);
 
+  if (!nativeAccess) await assertPreparedGgulInput(env, { service: 'master-love-codex', userId: auth.userId, featureKey: resolveMode(normalized.mode).featureKey, requestId: idempotencyKey, inputHash: normalized.inputHash });
   await connectDb(env);
   const recovered = await recoverCodexSession({
     userId: auth.userId, requestId: idempotencyKey,
@@ -1361,7 +1365,7 @@ export async function startCodexSession(request, env, auth, body, nativeAccess =
   }
 
   if(nativeAccess)await nativeAccess.verify();
-  const access = nativeAccess?.access || await resolveStartAccess(request, env, auth, body, normalized, idempotencyKey);
+  const access = nativeAccess?.access || await resolveStartAccess(request, env, auth, body, normalized, idempotencyKey, requireExisting);
   if (!access.ok) return paymentVerifyFailed();
 
   if (access.paymentId) {
@@ -2163,4 +2167,10 @@ export async function resumeConsultationOnServer(env, row) {
   if (!lock.ok) return json({ ...waiting, retryable: true }, { status: 202 });
   const wave = await runCodexWave(env, { sessionId, userId, doc: lock.doc, lockToken: lock.lockToken, deadlineAt: Date.now() + ggulNativeBudgetMs(BATCH_BUDGET_MS) });
   return json({ ok: wave.outcome !== 'denied', ...publicSession(wave.session || lock.doc) }, { status: wave.done ? 200 : 202 });
+}
+
+export async function startPreparedConsultationOnServer(env, intent) {
+  if (intent.service !== 'master-love-codex' || !intent.userId) throw new Error('PREPARED_OWNER_REQUIRED');
+  const request = preparedGgulRequest(env, intent, '/api/master-love-codex/start');
+  return startCodexSession(request, env, { userId: intent.userId }, await request.json(), null, true);
 }
