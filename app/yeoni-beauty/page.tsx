@@ -7,6 +7,7 @@ import MockBeautyPage from './MockBeautyPage';
 
 export const metadata: Metadata = {
   title: YEONI_BEAUTY_PRODUCT.title,
+  description: '연이의 오행 뷰티 레시피 구매자가 주문 상태와 저장된 결과를 확인하는 화면입니다.',
   robots: { index: false, follow: false, noarchive: true },
   referrer: 'no-referrer',
 };
