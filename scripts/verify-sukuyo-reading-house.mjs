@@ -90,13 +90,18 @@ try {
       await page.setViewportSize({width,height:900});
       await page.locator('.cdh-honey').scrollIntoViewIfNeeded();
       // Image decoding does not guarantee that the async shell CSS has settled.
-      // Wait for the same strict visual condition; missing CSS still times out.
-      await page.waitForFunction(() => {
+      // Read the validated snapshot in the same browser task: the attendance
+      // animation removes its four decorative images after 950ms, so resolving
+      // a second locator can hand evaluateAll already-detached image nodes.
+      // Missing images or CSS still time out under the same strict condition.
+      const imageSnapshot = await page.waitForFunction(() => {
         const images = Array.from(document.querySelectorAll('.cdh-honey img'));
-        return images.length >= 2 && images.every(img => img.complete && img.naturalWidth
-          && getComputedStyle(img).backgroundColor === 'rgba(0, 0, 0, 0)');
+        const backgrounds = images.map(img => getComputedStyle(img).backgroundColor);
+        return images.length >= 2 && images.every(img => img.complete && img.naturalWidth)
+          && backgrounds.every(color => color === 'rgba(0, 0, 0, 0)') ? backgrounds : false;
       });
-      const imageBackgrounds = await page.locator('.cdh-honey img').evaluateAll(images => images.map(img => getComputedStyle(img).backgroundColor));
+      const imageBackgrounds = await imageSnapshot.jsonValue();
+      await imageSnapshot.dispose();
       assert.ok(imageBackgrounds.length >= 2 && imageBackgrounds.every(color => color === 'rgba(0, 0, 0, 0)'), `Honey image backgrounds: ${JSON.stringify(imageBackgrounds)}`);
       await page.locator('.cdh-honey').screenshot({path:path.join(output,`honey-${width}.png`)});
     }
