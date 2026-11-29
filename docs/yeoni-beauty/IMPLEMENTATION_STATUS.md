@@ -1,0 +1,75 @@
+# 연이의 오행 뷰티 레시피 구현 상태
+
+기준일 2026-11-29 · 코드 기준 `0d073d8d03ea36bbee147dbd7573e431dc17e2be` (`origin/main`)
+
+**다음 작업**은 이 문서와 `lib/lifestyle/yeoni-beauty-contract.mjs`를 읽고, 검토된 후보 콘텐츠와 서버 사주 연결을 가상 프로필로 검증하는 것이다.
+
+| 단계 | 상태 | 산출물 |
+| --- | --- | --- |
+| 1. 구조 조사·상품 계약·기본 골격 | 구현 | 공용 계약 모듈, 가상 데이터 개발 미리보기, 계약 회귀 테스트, 이 문서 |
+| 2. 후보 콘텐츠와 서버 사주 연결 | 예정 | 출처·사용 조건이 확인된 목록, 계정 소유 프로필에서 엔진 후보로 이어지는 서버 어댑터 |
+| 3. 소개·대표 상담·레시피 진입·입력 | 예정 | 홈과 레시피의 공통 상세 경로, 무료 결과 예시, 한국어 선호 입력 |
+| 4. 주문·지급·큐 생성 | 예정 | 기존 결제 의도 및 권한·큐 어댑터, 검증된 AI 요청·응답 계약 |
+| 5. 결과 저장·보관함·실패 복구 | 예정 | 결과 렌더러, `/records/` 연결, 동일 주문 재시도 |
+| 6. 취소·환급·고지 | 예정 | 제공 전 취소, 원 결제수단별 환급·복원, 공급자·보관·AI 고지 |
+| 7. 통합 검증·미리보기 | 예정 | 모의 결제·생성·복구·환급과 교차 계정 회귀, 모바일 검수 |
+
+## 실제 코드 연결
+
+| 영역 | 확인한 파일·함수 | 재사용과 확장 |
+| --- | --- | --- |
+| 사주 프로필 | `worker/routes/profile.js`의 `handleProfileRoutes`, `handleGetProfileDetail`. `worker/yeongnyangi/service.ts`의 `prepareFortune`은 `ProfileCard`를 소유자와 `profileId`로 조회해 `birthFromProfile`로 변환한다. | 기존 조회·선택을 사용하고 프로필 변환을 공유한다. 저장된 자료를 바탕으로 계산한다. |
+| 유리한 오행 | `lib/korean-calendar/natal.js`의 `calculateNatalSaju`, `lib/saju/gyeokguk-authority.mjs`의 `projectApprovedGyeokguk`. `worker/yeongnyangi/fortune/saju/index.ts`는 `approvedSajuLabels`를 사용하는 분기가 있다. | 승인 판정의 `yongshinAnalysis`만 좁혀서 `resolveYeoniBeautyTheme`으로 투영한다. |
+| 대표 상담·무료 요리 | `index.html`의 `#cdSignatureConsult`, `app/recipes/page.jsx`의 `RecipesPage`, `lib/lifestyle/recipes.mjs`의 `RECIPES`. | 홈과 요리 목록에서 동일 상품으로 연결한다. 요리 `ItemList`와 `Recipe` 구조화 데이터는 요리에만 사용한다. 정적 셸의 public 미러는 원본 변경 시 기존 생성 절차를 따른다. |
+| 마스터·공용 화면 | `src/features/expert-characters/index.ts`의 `getExpertCharacter('yeoni')`, `yeoni.ts`의 `moods.idle`. `app/components/expert-consulting/ExpertConsultationFrame.tsx`의 `ExpertHero`, `GuidedFlowShell`, `app/yeongnyangi/_lib/use-profiles.ts`의 `useProfiles`. | 개발 화면에 승인된 인간형 기본 인물 컷을 썼다. 실제 입력은 공용 단계형 셸·프로필 선택으로 연결하고 결과는 뷰티 구조에 맞춰 렌더링한다. |
+| 상품·가격 | `worker/lib/paid-feature-registry.js`가 가격 정본. `worker/payments/catalog.js`의 `resolveProduct`, `assertProductSaleOpen`, `assertProductSaleNotPaused`. | 개발 상품 `yeoni-beauty-recipe`의 가격은 `null`. 운영 가격 승인 후 정본에 등록하고 신규 주문 검사에 상품 판매 상태를 연결한다. |
+| 결제수단 | `worker/lib/portone.js`의 `getPortOneConfig`에서 PortOne V2 KG이니시스·카카오페이 채널 확인. `worker/payments/passes.js`, `worker/payments/moonstone.js`와 `worker/yeongnyangi/per-use-access.js`에 이용권·월정석 관련 경로가 있다. | 이 상품에서 실제 이용할 수단과 한도 적용은 미확정. 승인된 수단만 공통 체크아웃에 연결한다. |
+| 요청·결제 확인 | `worker/routes/yeongnyangi.js`의 `handleYeongnyangiRoutes` → `prepareFortune` → `worker/yeongnyangi/payment-intent.js`의 `assertFortunePaymentIntent` → `worker/payments/orders.js`의 `createOrder` → `worker/payments/index.js`의 `confirmOrder`·`settleVerifiedOrder` → `claimFortunePayment`·회차 권한 지급. | 주문 발급·공급자 재조회·권한 증빙·중복 처리 원리를 재사용한다. 현재 영냥이 전용 상품 접두사와 요청 ID 계약은 새 상품에 맞는 분기가 필요하다. |
+| 큐·결과 저장 | `worker/yeongnyangi/queue.js`의 `enqueuePaidConsultation` → `consumeConsultationQueue` → `activateFortune`·`generateNextChapter` → `repository.js`의 `claimChapter`·`finishChapter`. | 기존 큐와 주문 증빙을 바탕으로 한 생성 잠금·검증 결과 저장을 재사용한다. 뷰티 분기에는 선호와 허용 후보만 넘기고, 검증된 결과만 보관한다. |
+| 복구·취소 | `worker/yeongnyangi/retry.js`의 `retryFortune`, `recovery.js`의 `runYeongnyangiRecovery`, `runPaymentsV2Reconcile`, `orders.js`의 `markOrderCancelled`. | 결제 확인 지연이나 큐 발행 실패 시 기존 주문을 대사해 이어간다. 제공 전 고객 취소는 신규 어댑터에서 완료 저장과 경합하지 않게 예약한다. |
+| 환급·복원 | `worker/yeongnyangi/terminal-refund.js`의 `reserveDeliveryRefund`·`settlePendingDeliveryRefund`, `worker/lib/payment-refund.js`의 `refundPaymentAsOperator`, `repository.js`의 `refundReservedDelivery`, `moonstone-refund.js`의 `refundTerminalMoonstone`. | 원 결제 취소와 이용권 한도·월정석 원장 복원을 원 거래 증빙별로 처리한다. 취소 대기와 최종 성공을 구분한다. |
+| 보관함 | 영냥이 목록은 `worker/routes/yeongnyangi.js`에서 `persona:null`로 제한한다. 꿀꿀운세 `/records/`는 `worker/routes/records.js` → `worker/lib/record-library.js`의 `listRecords`·`readRecord`로 읽고, `lib/records/service-registry.js`에서 서비스별 조회를 정한다. | 공유 컬렉션을 쓰는 경우에도 전용 `featureKey`와 `persona: 'yeoni'`를 함께 제한한다. 완료 결과는 저장본으로 열어준다. |
+| 인프라·관측 | Next.js 정적 내보내기, Cloudflare Pages·Workers·Queues, `worker/lib/db.js`의 MongoDB Atlas 연결, `providers/code-destiny.ts`·`lib/llm-client.ts`의 Gemini와 Workers AI 폴백. Worker 로그, `llm-usage-meter.js`·`provider-outage-alert.js`, `js/core/analytics.js`의 GA4. | 상태·소요 시간·오류·재시도·환급만 관측한다. 실제 운영에 배포된 채널, 모델, 지역, 공급자 계약과 로그 보관 조건은 미확인이다. |
+
+## 상품 계약
+
+- 무료 소개는 로그인 없이 열리는 설명과 가상 결과 예시, AI 사용과 거래조건 안내로 구성한다. 유료 결과는 요약, 사주 후보의 문화 해설, 관리 순서, 제품 선택 기준, 주의점과 대안을 제공한다. 1단계 예시는 개발 전용이며 공개 진입과 신규 판매 상태는 모두 비활성이다.
+- 사주 프로필이 없으면 기존 등록 동선으로, 필수 출생정보가 불충분하거나 시각이 모호하면 기존 프로필 확인 동선으로 안내한다. 승인 엔진이 후보를 보류하거나 빈 후보를 반환하면 계속 미리보기만 제공한다. 복수 후보는 그대로 보여준다. 저장한 결과는 프로필 수정과 엔진 갱신 후에도 현재 주문의 승인 근거와 본문을 사용한다.
+- 후보를 고를 때 제품 용도·사용 조건·선호·예산·시간을 적용한다. 오행은 선택된 결과를 풀어주는 문화적 테마다. 구체적인 얼굴 사용 안내는 출처와 검토 상태가 확인된 공용 콘텐츠만 사용한다. 적합한 팩 안내가 없으면 제품 표시에서 확인할 수 있는 완제품 정보나 기본 홈케어로 대체한다. 일반 피부 관리 정보와 화장품 선택을 다루며, 질환 평가·치료, 개별 팩 배합, 실물 판매는 범위 밖이다.
+- 판매가와 이용권·월정석 적용은 미확정이다. 제공 시간은 모의 흐름의 동작 확인에 이어 승인된 측정에서 결제 확인부터 검증된 결과 저장까지 성공·복구 구간을 실측한 뒤 정한다. 1단계에는 약속 시간을 표시하지 않는다. 지원 언어는 한국어다.
+- 보관함 정책에 따라 서비스 유지 기간 동안 구매한 정상 결과를 재열람한다. 가격 변경·이용권 한도 변화와 독립적으로 저장본을 읽고 정상 탈퇴·환급의 접근 회수를 적용한다. 입력·미결제 주문·로그·공급자 기록의 상품별 보관 기간은 운영 확인 대상으로 남긴다.
+- 취소 운영안은 전체 결과가 검증·저장되어 열람 가능해지기 전까지다. 생성 완료와 취소 예약 중 하나만 성공하게 한다. 단건 결제는 원 결제수단 취소가 확인된 후 환급 완료로 표시한다. 이용권은 원 차감 한도, 월정석은 원 차감 원장에 각각 한 번 복원한다. 재시도는 같은 주문의 증빙과 고정 입력을 사용한다. 정상 결과 제공 후에는 기존 약관과 고객지원 절차로 연결한다. 고객 취소의 운영 적용과 적용 결제수단별 문구는 검토 대기다.
+
+## 최소 입력·외부 전송
+
+1단계는 가상 데이터로 계약만 검증한다. 후속 단계에서는 계정 소유 프로필 조회 → 사주 계산·승인 후보 고정 → 선호에 맞는 검토 후보 선택 → 최소 AI 요청 → 고정 테마와 검토된 사용 정보로 결과 조립 → 검증 후 저장 흐름을 사용한다.
+
+| 필드 | 수집·이용 목적 | 저장 위치 | 외부 AI 전송 | 보관·삭제 | 고지·동의 근거 |
+| --- | --- | --- | --- | --- | --- |
+| `profileId` | 기존 프로필 선택 및 소유 확인 | 서버 요청에 참조 | 없음 | 참조 보관 기간 미확정 | 프로필 재사용 목적과 조회 안내 |
+| 출생정보 | 기존 프로필에서 명식 산출에 필요한 항목만 읽음 | 원본 `ProfileCard` | 없음 | 기존 프로필 정책 | 출생정보 조회 목적 안내 |
+| `goal` | 기본 관리·보습·낮 관리 목표 | 주문 확정에 사용한 고정 서버 입력 | 열거값 | 입력 보관 기간 미확정 | 개인화와 복구 목적·전송 항목 사전 고지 |
+| `texturePreference` | 사용감 반영 | 동일 | 열거값 | 동일 | 동일 |
+| `fragrancePreference` | 향 선호 반영 | 동일 | 열거값 | 동일 | 동일 |
+| `budgetKRW` | 화장품 예산 반영 | 동일 | 예산 구간 | 동일 | 동일 |
+| `routineMinutes` | 관리 시간 반영 | 동일 | 열거값 | 동일 | 동일 |
+| 사주 후보·계산 버전 | 문화적 테마와 주문 재현 | 고정 서버 파생값 | 없음 | 입력과 결과 보관 기준을 구분해 확정 | 사주 활용 목적 안내 |
+| 검토 후보·결과 | 후보 설명 정리, 계정의 결과 열람 | 요청의 후보 참조와 검증된 결과 | 후보 ID와 공개 가능한 검토 문구만 입력 | 결과는 보관함 정책 적용. 공급자 처리 기간 미확인 | 생성형 AI 사용 및 공급자 처리 안내 |
+| 피부 타입, 상세 건강, 알레르기·병력·복용약·치료·시술·사진, 기존 상담 | 수집 제외 | 없음 | 없음 | 해당 없음 | 피부 타입은 질문·목적·근거·고지 확인 전 비활성 |
+
+외부 AI 요청 객체에는 이름, 계정·주문·프로필 식별자, 생년월일·출생 시각·위치, 명식·오행, 건강운·기존 대화, 사용자 자유 입력이 들어가지 않는다. AI는 이미 골라진 후보와 허용 설명을 정리한다. 근거나 사용 조건을 새로 만들 수 없는 응답 형태로 제한하며, 서버가 동일한 방식으로 검증하고 조립한다. 입력·프롬프트·결과·원본 공급자 응답은 분석 이벤트와 로그에 넣지 않는다.
+
+## 정책 버전과 출시 조건
+
+- 내부 요청·결과 스키마 버전은 `1`. 가상 데이터의 `mock-*` 버전과 실제 상품에서 고정할 계산·콘텐츠 버전을 구분한다.
+- 기준 커밋 `worker/payments/policy-versions.js`의 주문 증빙은 약관 `2026-11-05`, 개인정보처리방침 `2026-11-28`이다. 주문 당시 게시 버전과 고지·동의 기록은 별개다. 실제 출시 직전 현행 문서와 상품의 절차를 대조한다.
+- 상품 가격, 적용 수단, 취소 운영안, 실측 제공 시간, 개인정보 처리 근거·고지·국외 이전, 세부 보관 기간과 공급자 조건을 출시 전에 확인한다. 생성형 AI 사용은 입력·결제 전 안내와 결과 화면에 반영한다. [전자상거래법 제17조·제18조](https://www.law.go.kr/법령/전자상거래법/제17조) · [개인정보 보호법 제15조·제16조](https://www.law.go.kr/LSW/lsLinkCommonInfo.do?lsJoLnkSeq=1029334879) · [개인정보 보호법 제28조의8](https://www.law.go.kr/LSW/lsLinkCommonInfo.do?lsJoLnkSeq=1029334743) · [인공지능기본법 제31조](https://www.law.go.kr/LSW/lsLinkCommonInfo.do?lsJoLnkSeq=1031810717)
+
+## 1단계 골격과 검증
+
+- `lib/lifestyle/yeoni-beauty-contract.mjs`에 상품 키, 승인 마스터, 예정 상세 경로, 입력·결과 검증, 최소 AI 입력 투영, 신규 판매 조건과 서버가 확인한 기존 주문 상태의 접근 규칙을 둔다. 이 모듈은 운영 경로에 연결하지 않았다.
+- `app/dev/yeoni-beauty/page.dev.tsx`와 `preview.module.css`는 기존 인간형 연이 기본 컷을 쓰는 개발 전용 예시다. `next.config.mjs`의 개발 전용 페이지 확장자, `noindex`, 고정 가상 자료를 사용한다. 운영 공개 URL, 사이트맵, 구조화 데이터에는 추가하지 않았다.
+- `npm run test:jest -- --runInBand --runTestsByPath ...`로 계약·영냥이 결제 의도·큐·이행·복구·환급·보관함 7개 스위트, 134개 테스트가 통과했다. 실제 결제, 실 LLM, 운영 DB 쓰기와 배포는 실행하지 않았다.
+- `npm run dev`의 모의 서버에서 개발 경로 200과 예정 공개 경로 404를 확인했다. 360·390·430·1280px에서 가로 넘침, 이미지와 제목 겹침, 44px 버튼, 미리보기의 `noindex`, 키보드로 결과 예시 이동 및 두 상태 안내 열기를 확인했다.
+- `npm run check:fast -- --plan`은 변경 5개를 `critical`로 분류했다. `npm run check:fast`에서 변경 파일·전체 린트, 사이트맵 1,115개 일치, 타입 검사를 통과했다.
+- 제한 환경에서 Node 스위트의 기존 `sync-main-freshness` 테스트가 임시 로컬 원격으로의 Git 전송 단계에서 실패했다. 같은 테스트 한 건을 로컬 Git 전송이 가능한 환경에서 다시 실행해 통과를 확인했다. 전체 재검사는 같은 모의 검증 설정으로 진행한다.

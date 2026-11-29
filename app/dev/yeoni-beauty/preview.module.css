@@ -1,0 +1,177 @@
+.page {
+  width: min(100% - 2rem, 58rem);
+  margin-inline: auto;
+  padding-block: clamp(1.25rem, 4vw, 3rem) 4rem;
+  color: var(--cd-text);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 15rem);
+  align-items: end;
+  gap: 1rem;
+  padding: clamp(1.25rem, 5vw, 3rem) clamp(1rem, 5vw, 2.75rem) 0;
+  background: var(--cd-surface-2);
+  border: 1px solid var(--cd-border);
+  border-radius: var(--cd-r-section);
+  overflow: hidden;
+}
+
+.heroCopy {
+  align-self: center;
+  padding-block-end: clamp(1.5rem, 4vw, 2.75rem);
+}
+
+.heroCopy h1 {
+  max-width: 12ch;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 5vw, 3.6rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  word-break: keep-all;
+}
+
+.heroCopy p {
+  max-width: 34ch;
+  margin-block: 1rem 0;
+  color: var(--cd-text-muted);
+  line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.portrait {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.previewLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  margin-block-start: 1rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--cd-accent);
+  border-radius: var(--cd-r-control);
+  background: var(--cd-bg);
+  color: var(--cd-accent);
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.previewLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.heroCopy .previewNotice,
+.conditions {
+  color: var(--cd-text-muted);
+  font-size: 0.875rem;
+}
+
+.reading, .profileStates, .terms {
+  max-width: 43rem;
+  margin: 2.5rem auto 0;
+  line-height: 1.75;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.reading {
+  scroll-margin-top: 5rem;
+  padding: clamp(1rem, 4vw, 2rem);
+  background: var(--cd-surface);
+  border: 1px solid var(--cd-border);
+  border-radius: var(--cd-r-card);
+}
+
+.page h2 {
+  margin: 0;
+  font-size: clamp(1.35rem, 3vw, 1.7rem);
+  font-weight: 750;
+}
+
+.reading h3 {
+  margin: 1.2rem 0 0.25rem;
+  font-size: 1rem;
+  font-weight: 750;
+}
+
+.reading p, .reading ol, .reading ul, .terms p {
+  margin: 0.25rem 0 0;
+}
+
+.reading .lead {
+  margin-block-start: 1.15rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--cd-border);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.reading ol, .reading ul {
+  padding-inline-start: 1.45rem;
+}
+
+.reading ol {
+  list-style: decimal;
+}
+
+.reading ul {
+  list-style: disc;
+}
+
+.profileStates details {
+  margin-block-start: 0.5rem;
+  border-block-end: 1px solid var(--cd-border);
+}
+
+.profileStates summary {
+  min-height: 44px;
+  padding-block: 0.55rem;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.profileStates details p {
+  margin: 0 0 0.75rem;
+  color: var(--cd-text-muted);
+}
+
+.previewLink:focus-visible, .profileStates summary:focus-visible {
+  outline: 2px solid var(--cd-focus-ring);
+  outline-offset: 3px;
+}
+
+@media (max-width: 37.5rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 30%);
+    gap: 0.25rem;
+  }
+
+  .heroCopy {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    padding-block-end: 1rem;
+  }
+
+  .heroCopy h1, .heroCopy p {
+    max-width: 68%;
+  }
+
+  .heroCopy h1 {
+    font-size: clamp(1.85rem, 7.8vw, 2.5rem);
+  }
+
+  .portrait {
+    grid-column: 2;
+    grid-row: 1;
+    pointer-events: none;
+  }
+}
