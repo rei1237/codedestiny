@@ -23,6 +23,12 @@
 - 공통 거래 원장을 참조하는 후보 코드와 탈퇴 훅은 가짜 DB로 검증하고, 브라우저 끝단 검증은 루프백 서버의 메모리 저장소에서 실행한다. 운영 계정 탈퇴와 생성의 경합, 백업 만료와 복원 시 삭제 적용, 탈퇴 계정의 미해결 이용권·월정석 복원은 운영에서 추가 확인한다. [결제·복구 및 운영 점검표](PAYMENT_AND_RECOVERY.md)
 - 입력과 결과는 고정 경로의 JSON 본문으로만 처리한다. 쿼리 요청은 거절한다. 응답은 `private, no-store`, `noindex, nofollow, noarchive`, `no-referrer`를 사용한다. 원문, 선택값, 결과를 쓰는 로그·분석 이벤트·브라우저 영속 저장·공유 경로가 없다. 개발 CSP는 외부 요청을 차단한다. 운영 페이지 계측 설정·오류 추적·세션 리플레이는 출시 경로가 생긴 뒤 실제 환경에서 별도 대조한다.
 
+## 운영 인덱스와 재열람 기준 · 2026-11-30 KST
+
+- 운영 배포 설정과 호스트·DB 이름이 일치하는 Atlas 연결에서 `listCollections`와 `listIndexes`만 실행했다. `yeoni_beauty_deliveries`는 아직 생성되지 않았다. 공용 `serviceexecutiontransactions`의 TTL 1개는 `retentionUntil`에 적용되며, 대상은 상태가 `awaiting_payment`인 미결제 의도다. `payments`에는 TTL 인덱스가 없었다. 문서 원문·계정·개인 결과는 읽지 않았다.
+- 서비스 운영 중에는 소유자와 유효한 구매 증빙으로 저장 원문을 재열람한다. 이용권 만료나 가격 변경으로 이미 받은 원문 삭제를 적용하지 않는다. 본인이 결과를 삭제하면 입력·계획·본문을 지우고, 탈퇴·취소·환급으로 권리가 끝난 결과는 열람을 막는다. 거래 확인에 필요한 기록은 분리한다. 이는 공용 구매 결과 보존 원칙과 상품 코드에서 확인한 기준이며, 상품 컬렉션이 만들어진 뒤 완료 문서에 TTL이 생기지 않았는지 별도로 확인한다. [공용 결과 보존 기준](../context/library-preservation.md) · [현재 공개 개인정보처리방침](https://code-destiny.com/privacy/)
+- Atlas 관리 API는 403을 반환했고 브라우저는 로그인 화면을 표시했다. 스냅샷 주기·보관 기한, 시점 복구 기간, 별도 백업 내보내기와 삭제 반영 절차는 미확정이다. 운영 프로젝트의 읽기 권한으로 백업 정책 및 스냅샷 목록을 확인하고, 격리 복원에서 현재의 삭제·탈퇴·환급 이력을 적용한 뒤 보호된 결과만 열리는지 검증한다. 백업에 남는 사본의 기간은 이 확인 뒤 고지에 반영한다. [Atlas 백업 정책 조회](https://www.mongodb.com/docs/atlas/cli/current/command/atlas-backups-schedule-describe/)
+
 ## 외부 처리자 확인표
 
 기준은 `app/privacy-policy/PrivacyPolicyContent.jsx`, `worker/wrangler.toml`, `worker/lib/db.js`, `worker/lib/portone.js`, `lib/llm-client.ts`, `js/core/analytics.js`의 현재 저장소 자료다. 아래 국가와 기간 중 공개 고지에만 있는 값은 고지라고 표시했다. 회사별 실계약과 운영 대시보드는 범위 내에서 확인되지 않았다.
