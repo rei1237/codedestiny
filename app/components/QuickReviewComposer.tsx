@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import ReviewAuthorFields, { EMPTY_AUTHOR_PREVIEW, reviewAuthorPayload, type ReviewAuthorPreview } from "./review/ReviewAuthorFields";
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { authFetch } from "@/app/_lib/auth-client";
@@ -49,6 +50,8 @@ export default function QuickReviewComposer({ brand = "ggulggul", rewardLabel, r
   const [notice, setNotice] = useState("");
   const [reviewId, setReviewId] = useState("");
   const [publicConsent, setPublicConsent] = useState(false);
+  const [authorPreview, setAuthorPreview] = useState<ReviewAuthorPreview>(EMPTY_AUTHOR_PREVIEW);
+  const [authorProfileId, setAuthorProfileId] = useState("");
   const [shareOpen, setShareOpen] = useState(false);
   const [inView, setInView] = useState(false);
   const [socialProof, setSocialProof] = useState<ReviewSocialProof>({ platform: "", url: "", disclosed: false });
@@ -75,6 +78,7 @@ export default function QuickReviewComposer({ brand = "ggulggul", rewardLabel, r
       if (!response.ok) { setStage("error"); return; }
       const items: EligibleProduct[] = Array.isArray(data.items) ? data.items : [];
       const preferred = items.find((item) => item.productId === preferredProductId);
+      setAuthorPreview(data.authorPreview || EMPTY_AUTHOR_PREVIEW);
       setEligible(items); setProductId(preferred?.productId || items[0]?.productId || ""); setStage(items.length ? "ready" : "empty");
     }).catch(() => { if (!controller.signal.aborted) setStage("error"); });
     return () => controller.abort();
@@ -151,7 +155,7 @@ export default function QuickReviewComposer({ brand = "ggulggul", rewardLabel, r
     if (!productId || rating < 1 || submitLock.current) return;
     submitLock.current = true;
     setBusy(true); setNotice("");
-    const payload = JSON.stringify({ productId, rating, quickTags: tags, body: body.trim(), publicConsent, socialProof: { platform: "", url: "", disclosed: false } });
+    const payload = JSON.stringify({ productId, rating, quickTags: tags, body: body.trim(), publicConsent, ...reviewAuthorPayload(publicConsent, authorPreview, authorProfileId), socialProof: { platform: "", url: "", disclosed: false } });
     if (!submissionRef.current || submissionRef.current.payload !== payload) submissionRef.current = { id: crypto.randomUUID().replaceAll("-", "").slice(0, 24), payload };
     trackEvent("review_submit_attempt", s00("eligible"));
     try {
@@ -165,7 +169,7 @@ export default function QuickReviewComposer({ brand = "ggulggul", rewardLabel, r
       trackEvent("review_submit_success", { ...s00("eligible"), review_status: "pending" });
       draftStore.clear(); delete drafts.current[productId]; setRestored(false);
       setReviewId(String(data.id || submissionRef.current.id)); setPublicConsent(data.publicConsent === true && !data.privacyHold); setStage("submitted");
-      setNotice(data.privacyHold ? "개인정보로 보이는 내용이 있어 비공개로 접수했어요." : data.publicConsent === true ? "익명 공개 검토 대기 중이에요. 아직 공개되지 않았어요." : data.publicConsent === false ? "비공개로 접수했어요. 내 후기에서 나중에 공개 동의를 선택할 수 있어요." : "접수됐어요. 공개 여부는 내 후기에서 확인해 주세요.");
+      setNotice(data.privacyHold ? "개인정보로 보이는 내용이 있어 비공개로 접수했어요." : data.publicConsent === true ? "공개 검토 대기 중이에요. 아직 공개되지 않았어요." : data.publicConsent === false ? "비공개로 접수했어요. 내 후기에서 나중에 공개 동의를 선택할 수 있어요." : "접수됐어요. 공개 여부는 내 후기에서 확인해 주세요.");
       trackEvent("review_submit", { surface: "result_inline", brand, rating, quick_tag_count: tags.length, has_comment: Boolean(body.trim()), duration_ms: Math.max(0, Date.now() - startedAt.current), reward_status: data.rewardStatus || "pending_review" });
     } catch {
       trackEvent("review_submit_failed", { ...s00("eligible"), reason: "network" });
@@ -203,8 +207,7 @@ export default function QuickReviewComposer({ brand = "ggulggul", rewardLabel, r
       <div className="cd-quick-review__tags" aria-label="빠른 후기 선택">{TAG_GROUPS.map((group) => <div key={group.title} role="group" aria-label={group.title} className="cd-quick-review__tag-group"><span>{group.title}</span>{group.tags.map((tag) => <button key={tag} type="button" aria-pressed={tags.includes(tag)} onClick={() => toggleTag(tag)}>{tags.includes(tag) && <Check size={15} aria-hidden="true" />}{tag}</button>)}</div>)}</div>
       <label className="cd-quick-review__comment">한 줄 후기 <span>(선택)</span><textarea value={body} onChange={(event) => changeBody(event.target.value)} maxLength={1000} rows={2} placeholder="마음에 남은 점을 짧게 적어주세요." /></label>
       {restored && <p role="status" className="cd-quick-review__privacy">이 기기에 저장해 둔 작성 내용을 불러왔어요.</p>}
-      <label className="cd-review-consent"><input type="checkbox" checked={publicConsent} disabled={busy} onChange={(event) => setPublicConsent(event.target.checked)} /><span>익명으로 공개하는 데 동의해요 <small>(선택)</small></span></label>
-      <p className="cd-review-preview">공개 작성자: 익명의 운세손님<br />별점·선택한 태그·작성한 글이 공개될 수 있어요. 이름, 연락처, 생년월일 등 개인정보는 쓰지 마세요.</p>
+      <ReviewAuthorFields preview={authorPreview} profileId={authorProfileId} onProfileChange={setAuthorProfileId} checked={publicConsent} onChange={setPublicConsent} disabled={busy} />
       <button type="button" className="cd-quick-review__submit" disabled={rating < 1 || busy} onClick={() => void submit()}>{busy ? "후기 등록 중" : "후기 등록하기"}</button>
       <p className="cd-quick-review__privacy">공개 동의 없이도 등록할 수 있어요. 동의한 후기만 관리자 검토 후 공개될 수 있어요. 작성 중인 내용은 이 기기에만 7일 동안 보관돼요. 이용권 구매·현금 교환에는 사용할 수 없어요.</p>
       {notice && <p role="alert" className="cd-quick-review__notice">{notice}</p>}
@@ -214,7 +217,7 @@ export default function QuickReviewComposer({ brand = "ggulggul", rewardLabel, r
       <ol className="cd-quick-review__timeline" aria-label="후기 처리 순서">
         <li data-state="done"><strong>접수</strong><span>방금 접수됐어요</span></li>
         <li data-state="current" aria-current="step"><strong>관리자 검토</strong><span>운영진이 내용을 확인해요</span></li>
-        <li data-state="next"><strong>{publicConsent ? "익명 공개·월정석 지급" : "지급 상태 갱신"}</strong><span>{publicConsent ? "승인되면 익명으로 공개되고 월정석이 지급돼요" : "검토가 끝나면 내 후기에서 지급 상태를 확인할 수 있어요. 공개 동의한 후기만 공개돼요"}</span></li>
+        <li data-state="next"><strong>{publicConsent ? "후기 공개·월정석 지급" : "지급 상태 갱신"}</strong><span>{publicConsent ? "승인되면 동의한 정보와 함께 공개되고 월정석이 지급돼요" : "검토가 끝나면 내 후기에서 지급 상태를 확인할 수 있어요. 공개 동의한 후기만 공개돼요"}</span></li>
       </ol>
       <div className="cd-quick-review__next"><button type="button" onClick={() => setStage("empty")}>여기서 마치기</button><a href="/reviews/#my-reviews">내 후기 확인하기</a><button type="button" onClick={() => { setShareOpen(true); trackEvent("review_share_select", { surface: "result_inline", brand }); }}>SNS에 후기 공유하기</button></div>
       {shareOpen && <div className="cd-quick-review__share"><ReviewSocialFields body={body || tags.join(", ")} productName={selectedProduct?.productName || ""} value={socialProof} onChange={setSocialProof} /><button type="button" className="cd-quick-review__submit" disabled={busy || !socialProof.url || !socialProof.disclosed} onClick={() => void saveSocialProof()}>SNS 후기 인증 접수하기</button></div>}

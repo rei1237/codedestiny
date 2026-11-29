@@ -157,3 +157,17 @@
 .cd-error-note__actions button:focus-visible{outline:3px solid var(--cd-yehwa-line-deep);outline-offset:3px}
 .cd-error-note__actions button:hover{filter:brightness(.96)}
 @media(max-width:390px){.cd-error-note{grid-template-columns:48px minmax(0,1fr);padding:16px;gap:8px}.cd-error-note img{width:48px;height:48px}}
+
+/* Explicit author consent: shared by the quick and full review composers. */
+.cd-review-author{margin:18px 0;padding:16px;border:1px solid var(--cd-border);border-radius:var(--cd-r-control);color:inherit;min-width:0}
+.cd-review-author legend{padding:0 6px;font-size:14px;font-weight:700}
+.cd-review-author__profile{display:grid;gap:8px;font-size:14px;line-height:1.6}
+.cd-review-author__profile select{width:100%;min-height:44px;padding:8px 10px;font-size:16px;border:1px solid var(--cd-border);border-radius:8px;background:var(--cd-surface);color:var(--cd-text)}
+.cd-review-author__profile small{font-size:12px;line-height:1.7}
+.cd-review-author__preview{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:14px 0;font-size:14px;line-height:1.5}
+.cd-review-author__preview>span:first-child{font-size:12px}
+.cd-review-pillar{display:inline-block;padding:3px 7px;border:1px solid currentColor;border-radius:6px;font-size:12px;line-height:1.4}
+.cd-review-service-filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.cd-review-service-filter button{min-height:44px;border-radius:10px;border:1px solid var(--cd-border);padding:8px 16px;color:var(--cd-text);background:var(--cd-surface);font-size:14px}
+.cd-review-service-filter button[aria-pressed="true"]{border-color:var(--cd-accent);background:var(--cd-accent-soft);font-weight:700}
+.cd-review-service-filter button:focus-visible,.cd-review-author :is(select,input):focus-visible{outline:2px solid var(--cd-focus-ring);outline-offset:3px}

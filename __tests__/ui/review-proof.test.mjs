@@ -91,3 +91,9 @@ test('copy stays factual: no guarantees, pressure, structured data or analytics'
  const source=readFileSync(SOURCE,'utf8').replace(/\/\/.*$/gm,'');
  assert.doesNotMatch(source,/AggregateRating|application\/ld\+json|trackEvent|analytics/);
 });
+
+test('a new proof read sees an approval after a previous completed empty read',async()=>{
+ const {loadReviewProof}=await load();let approved=false;const prev=globalThis.fetch;
+ globalThis.fetch=async(url,options)=>{assert.equal(options.cache,'no-store');return {ok:true,json:async()=>String(url).includes('/summary')?{ok:true,total:approved?1:0,average:approved?5:0}:{ok:true,items:approved?[{...card('fresh'),authorName:'mi***@***',dayPillar:'甲子',isVerifiedPurchase:true}]:[]}}};
+ try{assert.equal((await loadReviewProof('new-year')).total,0);approved=true;const data=await loadReviewProof('new-year');assert.equal(data.items[0].authorName,'mi***@***');assert.equal(data.items[0].dayPillar,'甲子');}finally{globalThis.fetch=prev;}
+});

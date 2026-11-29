@@ -11,6 +11,9 @@ test('cancellation does not spend the warning budget, but real errors still show
     w.dispatchEvent(new w.ErrorEvent('error', {error:new w.DOMException('Navigation cancelled','AbortError')}));
     assert.equal(w.document.querySelector('[role=alert]'), null);
     w.dispatchEvent(new w.ErrorEvent('error', {error:new w.TypeError('Unable to render result')}));
-    assert.equal(w.document.querySelector('[role=alert]')?.style.display, 'block');
+    const alert = w.document.querySelector('[role=alert]');
+    assert.ok(alert);
+    assert.equal(alert.hidden, false);
+    assert.notEqual(w.getComputedStyle(alert).display, 'none');
   } finally { w.close(); }
 });
