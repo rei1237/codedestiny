@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-11-29
-next: 공통 회귀검사·전달 게이트를 마치고 커밋·전달 결과를 기록한다.
+next: 기존 원격 main CI 실패가 해결되면 최신 main을 통합하고 전달 게이트를 재확인한 뒤 push한다. 운영 판매와 배포는 별도 승인 전까지 유지한다.
 ---
 
 # 네오의 별빛 진로 지도 구현 상태
@@ -46,7 +46,10 @@ awaiting_payment → funding_pending → queued → generating → validating �
 - changed/full lint·sitemap drift·typecheck 통과. 최종 보관함/analytics 수정 후 targeted lint·typecheck도 통과.
 - 전체 Node 초기 6106 중6092 통과/14실패. 신규카드 실제 번역누락11건과 기존4카드 selector2건 수정 후 3suite 13/13; 보관함 표시등록 수정 후 해당 suite 7/7. 실패를 숨기거나 전체를 재실행했다고 보고하지 않는다.
 - analytics 개인정보 신규5/5·기존 consent/purchase/naver57/57·verify:analytics-events 통과. 큐 적재 전/flush 시점과 지연태그 주입에서 전용·legacy 자녀결과 경로 제외.
-- 전체 Jest에서 판매중지 상품을 일반 영수증 fixture로 선택한 문제를 발견하여 실제판매상품만 선택하도록 수정. 새교육의 generic Play SKU 우회차단 포함 해당 suite126/126 통과. 전체 회귀의 나머지 결과는 완료 후 기록한다.
+- 전체 Jest 초기 결과: 509 suites 통과/7실패/1skip, 8930 tests 통과/61실패/1skip. 실패 묶음은 일반판매 fixture 5개 suite, 후기분류1, 전달분류1이었다. fixture에서 신규판매off 상품이 선택되지 않게 했으며 테스트가 검증하는 결제·인증 조건은 완화하지 않았다.
+- 수정 후 AppStore126/126, prepare-compat20/20, staging/error-exposure/prepare-conflict/legacy-pricing/paypal44/44, 후기16/16, 전달목록6/6 통과. 잠재적으로 같은 fixture를 사용하던 error-exposure/legacy-pricing도 포함했다. 모든 실패 묶음을 재검증했지만 전체 Jest를 다시 돌려 exit0을 받은 것으로 보고하지 않는다. skip1은 미실행이다.
+- Worker dry-run 빌드 및 critical 계획의 정책/인증/결제/복구/entry-encoding 검사 통과. 마지막 앱 결제·후기 변경 후 Worker 빌드와 해당 파일 lint도 통과. 실배포 아님.
+- `npm run check:pre-push` 커밋 트리 검사 통과: 홈64개 정합, 생성미러, sitemap, llms, SEO registry, 저장소 위생. 최종 문서 커밋 뒤 동일 전달 게이트를 다시 확인한다.
 - 실제 localhost mock: desktop1920/1440·mobile390 시각판독,360px overflow없음/summary 키보드 Enter 열고닫기. 메인 신규1/기존대표4/href 확인. 입력3단계/미확인차단/자녀2별명·날짜/저장예시/failed→retry queued→cancelled 확인. 실제 결제/동의검증이 아니다.
 
 ## 활성화 전 필요한 운영 확인
@@ -72,3 +75,5 @@ awaiting_payment → funding_pending → queued → generating → validating �
 ## 원격 전달 조건
 
 2026-11-29 확인한 원격 main `f84d74f960c728c80791ea0a46fced2b359f47bd`는 [기존 CI](https://github.com/rei1237/codedestiny/actions/runs/46263478647)가 실패했다. Toss miniapp expanded bundle 110116205 bytes가 한도100000000을 초과했다. 이번 네오 커밋은 아직 원격에 없으므로 이 실패의 원인으로 보지 않는다. 저장소 규칙에 따라 빨간 main 위에 push를 추가하지 않는다. 로컬 검증/커밋은 진행하며 전달 전 기존 실패 해결과 최신 main 통합이 필요하다. 운영 배포와 별개의 전달 보류다.
+
+로컬 구현 커밋: `a554a0f036` (입력/정책/생성/결제/UI), `abad81a075` (앱 결제·공개후기 제외 및 회귀), `495fe99444` (유료 생성/복구 점검 등록). 구현은 보존하고 아직 전달되지 않은 worktree를 강제로 지우지 않는다. 로컬 mock 서버·브라우저는 종료했다. 재개 정본: `docs/handoff/neo-education-2026-11-29.md`.
