@@ -7,6 +7,7 @@ const specialist = require("../../worker/lib/tea-saju-specialist.js");
 const lovePrompt = require("../../worker/lib/love-secret-ai-prompt.js");
 const clone = value => JSON.parse(JSON.stringify(value));
 function load(ctx, path, names) {
+  Object.assign(ctx, require("../../worker/lib/ggul-native-delivery.js"));
   const source = fs.readFileSync(require.resolve(path), "utf8");
   const ast = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
   vm.createContext(ctx);
