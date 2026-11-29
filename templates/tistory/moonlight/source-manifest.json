@@ -1,0 +1,25 @@
+{
+  "blog": "https://myblog0895.tistory.com/",
+  "skin": "Poster",
+  "captured": "2026-11-29",
+  "sourceHtmlSha256": "822cd3f36b6ce671a6ad6584606c1dbf27ae4d88f4c9d30301a5fe34a1a0dd5d",
+  "sourceCssSha256": "ac4ca389274d91c0df2c50aaf4e234681f58970722308faa59d486aa38be01b6",
+  "tokenCount": 111,
+  "deployment": "awaiting-preview-approval",
+  "preservation": [
+    "all Tistory substitution tokens",
+    "original CSS bytes",
+    "search",
+    "comments",
+    "categories",
+    "RSS",
+    "advertising placeholders",
+    "verification tags"
+  ],
+  "references": [
+    "docs/design/character-references/yeoni-profile-v1.png",
+    "public/assets/yeongnyangi/original/hero-800.webp"
+  ],
+  "cover": "New original illustration made with imagegen from identity references; desktop/mobile are crops of this one source.",
+  "video": "lib/marketing/moonlight-video.mjs"
+}
