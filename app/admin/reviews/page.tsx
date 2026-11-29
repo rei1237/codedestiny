@@ -1,5 +1,6 @@
 "use client";
 
+import { reviewDayPillarLabel } from "@/js/review-public-contract.mjs";
 import { Check, Plus, RefreshCw, Save, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getApiBaseUrl } from "../../_lib/api-config";
@@ -47,6 +48,8 @@ interface ReviewItem {
   adminNote: string;
   reviewedBy: string;
   socialProof?: { platform: string; url: string; disclosed: boolean };
+  publicDisplay?: {authorName: string; dayPillar: string};
+  publicationState?: string;
   publicConsent: boolean;
   privacyHold: boolean;
   reviewReward?: { granted: boolean; amount: number; grantedAt?: string | null };
@@ -269,7 +272,9 @@ export default function AdminReviewsPage() {
   const updateStatus = useCallback(async (id: string, status: ReviewStatus) => {
     const result = await mutate(`/api/admin/reviews/${id}/status`, "POST", { status });
     if (!result) return;
-    setMessage(`리뷰를 ${statusLabel(status)} 처리했습니다.${describeRewardOutcome(result.reward)}`);
+    const item = result.item as ReviewItem | undefined;
+    const visibility = item?.publicationState === "published" ? " 공개 후기에 반영됐습니다." : item?.publicationState === "privacy_hold" ? " 개인정보 보호 확인 전까지 비공개입니다." : item?.publicationState === "consent_required" ? " 작성자의 공개 동의가 없어 비공개입니다." : " 공개되지 않습니다.";
+    setMessage(`리뷰를 ${statusLabel(status)} 처리했습니다.${visibility}${describeRewardOutcome(result.reward)}`);
     await loadList();
   }, [loadList, mutate]);
 
@@ -621,6 +626,7 @@ export default function AdminReviewsPage() {
           ) : (
             <div className="mx-auto max-w-3xl space-y-4 p-4">
               <div className="rounded-xl border border-slate-800 bg-[#13131f] p-4 text-xs leading-5 text-slate-400">
+                <p>공개 작성자: {draft.publicDisplay?.authorName || "익명의 운세손님"} {reviewDayPillarLabel(draft.publicDisplay?.dayPillar)}</p>
                 <p>작성자 ID: <span className="text-slate-200">{draft.userId || "(익명 시딩)"}</span></p>
                 <p>featureKey: <span className="text-slate-200">{draft.featureKey || "-"}</span> · 주문: <span className="text-slate-200">{draft.orderId || "-"}</span></p>
                 <p>작성일: <span className="text-slate-200">{formatDate(draft.createdAt)}</span> · 승인일: <span className="text-slate-200">{formatDate(draft.approvedAt)}</span></p>

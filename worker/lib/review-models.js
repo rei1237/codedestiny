@@ -27,6 +27,14 @@ const reviewSchema = new mongoose.Schema({
   // 깨지지 않도록 작성 시점 값을 박아둔다(Insight.authorName 선례).
   authorName: { type: String, required: true, trim: true, maxlength: 40 },
   authorImage: { type: String, default: "", trim: true, maxlength: 500 },
+  // 새 표시 항목에 동의한 후기만 사용한다. 이메일·생년월일 원문은 복제하지 않는다.
+  publicAuthor: {
+    maskedEmail: { type: String, default: "", maxlength: 20 },
+    dayPillar: { type: String, default: "", maxlength: 2 },
+    profileId: { type: String, default: "", maxlength: 80 },
+    consentVersion: { type: String, default: "", maxlength: 60 },
+    consentedAt: { type: Date, default: null },
+  },
 
   // 상품 — 리뷰는 그룹(productId) 단위로 모으고, 실제 결제된 세부 키는 따로 남긴다.
   productId: { type: String, required: true, trim: true, maxlength: 80 },

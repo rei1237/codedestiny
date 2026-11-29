@@ -4,7 +4,7 @@
 // 관리자 승인(worker/routes/admin.js의 /reviews/:id/status)을 거쳐야 보인다.
 
 import { connectDb, withMongoRetry } from "../lib/db.js";
-import { readCmsThroughCache } from "../lib/cms-cache.js";
+import { publicReviewAuthor, REVIEW_AUTHOR_CONSENT_VERSION } from "../../js/review-public-contract.mjs";
 import { isAuthDbInfraError, requireUserFromRequest } from "../lib/auth.js";
 import { User } from "../lib/models.js";
 import {
@@ -38,14 +38,14 @@ import { normalizeReviewSocialProof } from "../../js/review-sharing.mjs";
 
 const DEFAULT_PAGE_SIZE = 20;
 const MAX_PAGE_SIZE = 50;
-const PUBLIC_CACHE_HEADERS = Object.freeze({ "Cache-Control": "public, max-age=60" });
+const PUBLIC_CACHE_HEADERS = Object.freeze({ "Cache-Control": "no-store", "X-CD-Cache": "bypass" });
 const REVIEW_BASE_FIELDS = "productId productName rating title body quickTags locale isVerifiedPurchase usageSource displayedAt";
 // 공개 응답은 보상 지급 여부(boolean)만 쓴다 — 금액·지급자·원장 id 는 읽지도 않는다.
-const PUBLIC_REVIEW_PROJECTION = `${REVIEW_BASE_FIELDS} reviewReward.granted`;
+const PUBLIC_REVIEW_PROJECTION = `${REVIEW_BASE_FIELDS} reviewReward.granted publicConsent publicAuthor.maskedEmail publicAuthor.dayPillar publicAuthor.consentVersion`;
 // 🔴 본인 응답은 reviewReward 전체를 읽는다. 여기에 reviewReward.granted 를 함께 넣으면 Mongo 가
 //    path collision 으로 쿼리를 거부하므로 공개 프로젝션을 그대로 이어 붙이지 않는다.
-const OWN_REVIEW_PROJECTION = `${REVIEW_BASE_FIELDS} authorName status adminNote createdAt socialProof reviewReward publicConsent publicConsentAt privacyHold`;
-const ANONYMOUS_REVIEW_AUTHOR = "익명의 운세손님";
+const OWN_REVIEW_PROJECTION = `${REVIEW_BASE_FIELDS} authorName status adminNote createdAt socialProof reviewReward publicConsent publicConsentAt privacyHold publicAuthor`;
+
 // 작성기(app/components/review/review-ui.ts)는 이 목록의 부분집합만 보여 준다
 // (__tests__/ui/review-consent-flow.test.mjs 가 정적으로 맞춰 본다). 기존 태그는 지우지 않는다 —
 // 이미 저장된 후기의 태그가 공개 응답에서 사라진다.
@@ -61,18 +61,7 @@ const REVIEW_QUICK_TAGS = new Set([
   "더 구체적이면 좋겠어요",
 ]);
 
-// 공개 조회(목록·요약)는 엣지 캐시를 지난다. TTL 은 위 Cache-Control 과 같은 60초라 클라이언트가
-// 보던 신선도 계약은 그대로다. 바뀌는 것은 "그 60초를 누가 지키느냐" 뿐이다 — 지금까지는 아무도
-// 지키지 않았다. Workers 라우트 응답은 Cloudflare 가 기본적으로 캐시하지 않는다(실측 2026-08-21:
-// code-destiny.com/api/reviews 응답에 cf-cache-status 헤더 자체가 없고, 빈 배열 82바이트를
-// 돌려주는 데 매번 3.8~5.5초가 걸렸다).
-//
-// 🔴 캐시 조회는 반드시 connectDb 보다 **앞**이어야 한다. 이 캐시의 목적은 쿼리 시간이 아니라
-//    콜드 아이솔레이트의 Mongo 핸드셰이크(워커 실측 833ms)와 왕복(415ms/건)을 통째로 건너뛰는
-//    것이기 때문이다. 그래서 connectDb 를 load() 안으로 옮겼다 — 위로 되돌리면 효과가 사라진다.
-const PUBLIC_CACHE_TTL_SECONDS = 60;
-// 실패했을 때만 쓰는 여유분. DB 가 흔들려도 마지막 성공 응답으로 화면을 살린다.
-const PUBLIC_CACHE_STALE_TTL_SECONDS = 900;
+// 승인·동의 철회는 다음 조회부터 반영한다. 후기에는 엣지·stale 캐시를 사용하지 않는다.
 const SUPPORTED_LOCALES = new Set(["ko", "ja", "zh", "en"]);
 
 function toText(value) {
@@ -83,19 +72,6 @@ function parsePositiveInt(value, fallback, max) {
   const parsed = Number.parseInt(String(value || ""), 10);
   if (!Number.isFinite(parsed) || parsed < 1) return fallback;
   return max ? Math.min(parsed, max) : parsed;
-}
-
-// 🔴 캐시 키에는 쿼리 파라미터만 들어간다. userId·쿠키·Authorization 이 섞이면 그 순간
-//    공개 캐시가 아니라 남의 응답을 나눠주는 장치가 된다(verify:public-api-edge-cache 가 막는다).
-function publicCacheHeaders(state) {
-  return { ...PUBLIC_CACHE_HEADERS, "X-CD-Cache": state };
-}
-
-// stale 은 "DB 가 실패해 옛 값을 내보냈다" 는 뜻이다. 헤더로 구분해 두지 않으면 엣지 캐시가
-// 장애를 정상처럼 가린다.
-function cacheState(loaded, stale) {
-  if (loaded) return "miss";
-  return stale ? "stale" : "hit";
 }
 
 function buildSort(sortKey) {
@@ -111,9 +87,7 @@ function buildSort(sortKey) {
 export function toPublicReview(doc) {
   return {
     id: String(doc?._id || ""),
-    // 공개 후기에는 이름의 일부나 프로필 이미지도 내보내지 않는다. 길이·첫 글자·이미지 URL도
-    // 계정 단서가 될 수 있으므로 모든 작성자를 같은 비식별 표기로 고정한다.
-    authorName: ANONYMOUS_REVIEW_AUTHOR,
+    ...publicReviewAuthor(doc),
     productId: toText(doc?.productId),
     productName: toText(doc?.productName),
     rating: Number(doc?.rating || 0),
@@ -140,6 +114,7 @@ export function toOwnReview(doc) {
     publicConsent: doc?.publicConsent === true,
     publicConsentAt: doc?.publicConsentAt || null,
     privacyHold: Boolean(doc?.privacyHold),
+    publicAuthor: doc?.publicAuthor || null,
     socialProof: normalizeReviewSocialProof(doc?.socialProof?.platform, doc?.socialProof?.url),
     reviewReward: { granted: Boolean(doc?.reviewReward?.granted), amount: Number(doc?.reviewReward?.amount || 0), grantedAt: doc?.reviewReward?.grantedAt || null },
     status: toText(doc?.status),
@@ -174,91 +149,39 @@ async function aggregateSummary(env, matchStage) {
   };
 }
 
+// 상품 카탈로그로 두 서비스의 경계를 정한다. 알 수 없는 필터를 전체 조회로 바꾸지 않는다.
+function reviewProductFilter(url) {
+  const productId = toText(url.searchParams.get("productId"));
+  const service = toText(url.searchParams.get("service"));
+  if (service && !["ggulggul", "yeongnyangi"].includes(service)) throw createHttpError(400, "서비스를 다시 선택해 주세요.", {code:"UNKNOWN_SERVICE"});
+  if (productId && !getReviewProduct(productId)) throw createHttpError(400, "존재하지 않는 상품입니다.", {code:"UNKNOWN_PRODUCT"});
+  const ids = listReviewProductSummaries().filter(product => !service || (product.productId === "yeongnyangi" ? "yeongnyangi" : "ggulggul") === service).map(product => product.productId);
+  return productId ? {productId: ids.includes(productId) ? productId : {$in:[]}} : service ? {productId:{$in:ids}} : {};
+}
+
 async function handleList(request, env) {
   const url = new URL(request.url);
-  const productId = toText(url.searchParams.get("productId"));
   const sortKey = toText(url.searchParams.get("sort")) || "latest";
   const verifiedOnly = ["1", "true", "yes"].includes(toText(url.searchParams.get("verifiedOnly")).toLowerCase());
   const page = parsePositiveInt(url.searchParams.get("page"), 1);
   const limit = parsePositiveInt(url.searchParams.get("limit"), DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE);
-
-  if (productId && !getReviewProduct(productId)) {
-    throw createHttpError(400, "존재하지 않는 상품입니다.", { code: "UNKNOWN_PRODUCT" });
-  }
-
-  const filter = { status: PUBLIC_REVIEW_STATUS, publicConsent: { $ne: false }, privacyHold: { $ne: true } };
-  if (productId) filter.productId = productId;
+  const filter = {status: PUBLIC_REVIEW_STATUS, publicConsent: {$ne:false}, privacyHold: {$ne:true}, ...reviewProductFilter(url)};
   if (verifiedOnly) filter.isVerifiedPurchase = true;
-
-  let loaded = false;
-  const { value, stale } = await readCmsThroughCache({
-    // v2: toPublicReview 에 usageSource 가 생겼다. 키를 올리지 않으면 배포 직후 최대
-    // stale 창(15분) 동안 그 필드가 빠진 옛 응답이 나간다.
-    // 🔴 v3: authorName 을 마스킹했다. 여기를 안 올리면 배포 직후 stale 창 동안
-    //    **마스킹 안 된 원본 이름이 그대로 서빙된다** — 캐시가 개인정보 조치를 무효화한다.
-    // v5: toPublicReview 에 rewarded 가 생겼다. 안 올리면 stale 창 동안 보상 표시가 빠진 카드가 나간다.
-    key: `reviews:list:v5:${productId}:${sortKey}:${verifiedOnly ? "verified" : "all"}:${page}:${limit}`,
-    ttlSeconds: PUBLIC_CACHE_TTL_SECONDS,
-    staleTtlSeconds: PUBLIC_CACHE_STALE_TTL_SECONDS,
-    load: async () => {
-      loaded = true;
-      await connectDb(env);
-      // 이 요청 하나가 공유 admission 슬롯을 2개 동시에 먹는다(withMongoRetry 가 두 번 불린다).
-      // 캐시 히트면 슬롯을 아예 건드리지 않는다.
-      const [items, total] = await Promise.all([
-        withMongoRetry(env, () => Review.find(filter)
-          .select(PUBLIC_REVIEW_PROJECTION)
-          .sort(buildSort(sortKey))
-          .skip((page - 1) * limit)
-          .limit(limit)
-          .lean()),
-        withMongoRetry(env, () => Review.countDocuments(filter)),
-      ]);
-
-      return {
-        ok: true,
-        items: (Array.isArray(items) ? items : []).map(toPublicReview),
-        pagination: {
-          page,
-          limit,
-          total,
-          totalPages: Math.max(1, Math.ceil(total / limit)),
-        },
-      };
-    },
-  });
-
-  return json(value, { headers: publicCacheHeaders(cacheState(loaded, stale)) });
+  await connectDb(env);
+  const [items, total] = await Promise.all([
+    withMongoRetry(env, () => Review.find(filter).select(PUBLIC_REVIEW_PROJECTION).sort(buildSort(sortKey)).skip((page - 1) * limit).limit(limit).lean()),
+    withMongoRetry(env, () => Review.countDocuments(filter)),
+  ]);
+  return json({ok:true, items:(items || []).map(toPublicReview), pagination:{page,limit,total,totalPages:Math.max(1,Math.ceil(total / limit))}}, {headers: PUBLIC_CACHE_HEADERS});
 }
 
 async function handleSummary(request, env) {
   const url = new URL(request.url);
-  const productId = toText(url.searchParams.get("productId"));
-  // 결정 지점 신뢰 블록은 구매 인증 후기만 센다. 운영진 등록 후기는 isVerifiedPurchase:false 로
-  // 저장되므로(admin.js) 이 조건 하나로 빠진다. 목록(handleList)의 verifiedOnly 와 같은 뜻이다.
   const verifiedOnly = ["1", "true", "yes"].includes(toText(url.searchParams.get("verifiedOnly")).toLowerCase());
-  if (productId && !getReviewProduct(productId)) {
-    throw createHttpError(400, "존재하지 않는 상품입니다.", { code: "UNKNOWN_PRODUCT" });
-  }
-
-  let loaded = false;
-  const { value, stale } = await readCmsThroughCache({
-    // v3: verifiedOnly 가 생겼다. 키에 넣지 않으면 전체 집계와 인증 집계가 서로의 캐시를 덮는다.
-    key: `reviews:summary:v3:${productId}:${verifiedOnly ? 1 : 0}`,
-    ttlSeconds: PUBLIC_CACHE_TTL_SECONDS,
-    staleTtlSeconds: PUBLIC_CACHE_STALE_TTL_SECONDS,
-    load: async () => {
-      loaded = true;
-      await connectDb(env);
-      const summary = await aggregateSummary(env, {
-        ...(productId ? { productId } : {}),
-        ...(verifiedOnly ? { isVerifiedPurchase: true } : {}),
-      });
-      return { ok: true, productId, verifiedOnly, ...summary };
-    },
-  });
-
-  return json(value, { headers: publicCacheHeaders(cacheState(loaded, stale)) });
+  const filter = reviewProductFilter(url);
+  await connectDb(env);
+  const summary = await aggregateSummary(env, {...filter, ...(verifiedOnly ? {isVerifiedPurchase:true} : {})});
+  return json({ok:true,productId:toText(url.searchParams.get("productId")),verifiedOnly,...summary}, {headers: PUBLIC_CACHE_HEADERS});
 }
 
 async function handleProducts(env) {
@@ -289,6 +212,7 @@ async function handleProducts(env) {
     rewardPolicy: { amount: REVIEW_REWARD_AMOUNT, valueKRW: REVIEW_REWARD_KRW, currency: "moonstone", trigger: "approved" },
     items: products.map((product) => ({
       ...product,
+      service: product.productId === "yeongnyangi" ? "yeongnyangi" : "ggulggul",
       total: statsByProduct.get(product.productId)?.total || 0,
       average: statsByProduct.get(product.productId)?.average || 0,
     })),
@@ -307,7 +231,9 @@ async function handleEligibility(request, env) {
   await connectDb(env);
 
   const items = await listReviewableProducts({ userId: auth.userId, env });
-  return json({ ok: true, items });
+  const { loadReviewAuthorPreview } = await import("../lib/review-author.js");
+  const authorPreview = await loadReviewAuthorPreview(auth.userId, env).catch(() => ({available:false,maskedEmail:"",profiles:[]}));
+  return json({ ok: true, items, authorPreview }, {headers:{"Cache-Control":"private, no-store"}});
 }
 
 async function handleMine(request, env) {
@@ -376,10 +302,13 @@ async function handleCreate(request, env) {
   const requestedPublicConsent = body?.publicConsent === true;
   const privacyHold = screening.flags.includes("personal_info");
   const publicConsent = requestedPublicConsent && !privacyHold;
+  const publicAuthor = publicConsent && body.authorConsentVersion === REVIEW_AUTHOR_CONSENT_VERSION
+    ? await (await import("../lib/review-author.js")).buildReviewPublicAuthor(auth.userId, body, env) : undefined;
 
   try {
     const doc = await Review.create({
       ...(submissionId ? { _id: submissionId } : {}),
+      ...(publicAuthor ? {publicAuthor} : {}),
       socialProof: { ...socialProof, disclosed: Boolean(socialProof.url && body?.socialProof?.disclosed === true) },
       userId: String(auth.userId),
       authorName: authorName.slice(0, 40),
@@ -416,8 +345,8 @@ async function handleCreate(request, env) {
   } catch (error) {
     if (Number(error?.code) === 11000) {
       if (submissionId) {
-        const existing = await Review.findOne({ _id: submissionId, userId: String(auth.userId) }).select("productId rating title body quickTags publicConsent status socialProof").lean();
-        if (existing && existing.productId === productId && existing.rating === rating && existing.title === title && existing.body === reviewBody && JSON.stringify(existing.quickTags || []) === JSON.stringify(quickTags) && Boolean(existing.publicConsent) === publicConsent && (existing.socialProof?.url || "") === socialProof.url && (existing.socialProof?.platform || "") === socialProof.platform) {
+        const existing = await Review.findOne({ _id: submissionId, userId: String(auth.userId) }).select("productId rating title body quickTags publicConsent status socialProof publicAuthor").lean();
+        if (existing && (existing.publicAuthor?.consentVersion || "") === (publicAuthor?.consentVersion || "") && (existing.publicAuthor?.profileId || "") === (publicAuthor?.profileId || "") && existing.productId === productId && existing.rating === rating && existing.title === title && existing.body === reviewBody && JSON.stringify(existing.quickTags || []) === JSON.stringify(quickTags) && Boolean(existing.publicConsent) === publicConsent && (existing.socialProof?.url || "") === socialProof.url && (existing.socialProof?.platform || "") === socialProof.platform) {
           return json({ ok: true, id: submissionId, status: existing.status, idempotent: true });
         }
       }
@@ -478,6 +407,12 @@ async function handleOwnUpdate(path, request, env) {
       update.publicConsent = false; update.publicConsentAt = null;
     }
   }
+
+  if (body.authorConsentVersion === REVIEW_AUTHOR_CONSENT_VERSION && update.publicConsent === true) {
+    update.publicAuthor = await (await import("../lib/review-author.js")).buildReviewPublicAuthor(auth.userId, body, env);
+    if (current.status === PUBLIC_REVIEW_STATUS) update.status = "pending";
+  }
+  if (update.publicConsent === false) update.publicAuthor = null;
 
   if (contentChanged) {
     const screening = screenReviewText({ title: current.title, body: update.body ?? current.body, isVerifiedPurchase: Boolean(current.isVerifiedPurchase) });
