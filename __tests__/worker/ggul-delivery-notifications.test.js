@@ -3,9 +3,9 @@ jest.unstable_mockModule('../../worker/lib/db.js', () => ({ connectDb: async () 
 jest.unstable_mockModule('../../worker/lib/ggul-delivery-model.js', () => ({ GgulDeliveryJob: {} }));
 jest.unstable_mockModule('../../worker/lib/models.js', () => ({ User: {} }));
 jest.unstable_mockModule('../../worker/lib/resend.js', () => ({ sendEmail: () => { throw new Error('Real mail forbidden'); } }));
-let sendMail, alertCode, link;
+let sendMail, alertCode, link, notifyRun;
 beforeAll(async () => {
-  ({ sendGgulCompletionMail: sendMail, ggulDeliveryAlertCode: alertCode } = await import('../../worker/lib/ggul-delivery-notifications.js'));
+  ({ sendGgulCompletionMail: sendMail, ggulDeliveryAlertCode: alertCode, runGgulDeliveryNotifications: notifyRun } = await import('../../worker/lib/ggul-delivery-notifications.js'));
   ({ ggulDeliveryLink: link } = await import('../../worker/lib/ggul-delivery-status.js'));
 });
 const get = (row, path) => path.split('.').reduce((value, key) => value?.[key], row);
@@ -50,6 +50,15 @@ test('mailer failure never changes saved delivery and next attempt uses the same
   expect(await sendMail({}, row, options)).toBe('sent');
   expect(send.mock.calls[0][1].idempotencyKey).toBe(send.mock.calls[1][1].idempotencyKey);
 });
+
+test('a hung mail provider is bounded and leaves a recoverable claim plus alert', async () => {
+  const { row, options, send } = setup();
+  send.mockImplementation(() => new Promise(() => {}));
+  expect(await sendMail({}, row, {...options,sendTimeoutMs:1})).toBe('pending');
+  expect(row.status).toBe('completed'); expect(row.mail.code).toBe('MAIL_PENDING');
+  expect(+new Date(row.mail.leaseUntil)).toBeGreaterThan(now);
+  expect(row.mail.sentAt).toBeUndefined();
+});
 test('old results, unfinished work, watched results and absent email are not mailed', async () => {
   for (const kind of ['old', 'pending', 'viewed', 'no-email']) {
     const { row, options, send } = setup();
@@ -64,8 +73,27 @@ test('generation expiry, paid-without-save and stale lease remain operational ob
   expect(alertCode({ status: 'review_required', code: 'QUEUE_RETRIES_EXHAUSTED' }, now)).toBe('QUEUE_RETRIES_EXHAUSTED');
   expect(alertCode({ status: 'pending', createdAt: new Date(now - 301000) }, now)).toBe('PAID_WITHOUT_FIRST_SAVE');
   expect(alertCode({ status: 'pending', firstSavedAt: new Date(now - 1000000), leaseUntil: new Date(now - 301000) }, now)).toBe('STALE_DELIVERY_LEASE');
+  expect(alertCode({ status: 'pending', firstSavedAt: new Date(now - 1900000), lastProgressAt: new Date(now - 1800001) }, now)).toBe('DELIVERY_PROGRESS_STALLED');
+  expect(alertCode({ status: 'pending', firstSavedAt: new Date(now - 1900000), lastProgressAt: new Date(now - 1000) }, now)).toBe('');
 });
 test('original narrative and new-year links use the existing library without creating another result', () => {
   expect(link({ service: 'paid-narrative', recordId: 'paid-narrative:abc' }).href).toBe('/records/view/?source=executions&id=paid-narrative%3Aabc');
   expect(link({ service: 'new-year-ai', recordId: 'saved' }).serviceName).toBe('신년운세 상담');
+});
+
+test('operator notification marks only successfully delivered, bounded review rows', async () => {
+  const q = rows => ({sort(){return this;},limit(){return this;},select(){return this;},lean:async()=>rows});
+  const jobs = Array.from({length:10},(_,i)=>({_id:String(i).padStart(64,'a'),service:'new-year-ai',status:'review_required',
+    updatedAt:new Date(now),code:'QUEUE_RETRIES_EXHAUSTED',question:'private-question'}));
+  const model = {find:query=>q(query.status==='completed'?[]:jobs),updateOne:jest.fn().mockResolvedValue({})};
+  const preparedModel = {find:()=>q([{_id:'b'.repeat(64),service:'vedic-ai',code:'ADMISSION_DEAD_LETTER'}]),updateOne:jest.fn()};
+  const notify = jest.fn().mockResolvedValueOnce({delivered:false}).mockResolvedValue({delivered:true});
+  expect(await notifyRun({}, {model,preparedModel,notify,now})).toEqual({mailed:0,alerted:0});
+  expect(model.updateOne).not.toHaveBeenCalled();
+  expect(await notifyRun({}, {model,preparedModel,notify,now})).toEqual({mailed:0,alerted:10});
+  expect(model.updateOne).toHaveBeenCalledTimes(10);
+  // The held row omitted from this bounded message must remain for a later tick.
+  expect(preparedModel.updateOne).not.toHaveBeenCalled();
+  expect(notify.mock.calls[1][0].text.length).toBeLessThan(1900);
+  expect(notify.mock.calls[1][0].text).not.toContain('private-question');
 });

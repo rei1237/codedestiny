@@ -113,6 +113,7 @@ export async function consumeGgulDeliveryQueue(batch, env, options = {}) {
         ...(state !== job.status || advanced ? { alertedAt: null, alertedCode: '' } : {}),
         nextAttemptAt: new Date(Date.now() + (advanced ? 1000 : Math.min(3600000, 30000 * 2 ** Math.min(stalls, 7)))),
         ...(advanced && !job.firstSavedAt ? { firstSavedAt: new Date() } : {}),
+        ...(advanced ? { lastProgressAt: new Date() } : {}),
         ...(state === 'completed' ? { completedAt: new Date(), code: '' } : {}),
         ...(state === 'review_required' ? { code: 'DELIVERY_REVIEW_REQUIRED' } : {}),
       };

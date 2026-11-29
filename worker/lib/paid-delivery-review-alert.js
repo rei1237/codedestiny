@@ -31,7 +31,8 @@ export const overdueConsultationFilter = now => ({
   createdAt: { $lte: new Date(now - RECOVERY_WINDOW_MS) },
   accessType: { $ne: "admin" },
   "llmMeta.refundEligibleAt": null, "llmMeta.deliveryRefund": null,
-  $or: [{ "llmMeta.lockedAt": null }, { "llmMeta.lockedAt": { $lte: new Date(now - 330000) } }],
+  $or: [{ "llmMeta.lockedAt": null }, { "llmMeta.lockedAt": { $lte: new Date(now - 330000) } },
+    { "llmMeta.lockedAt": { $lte: new Date(now - 330000).toISOString() } }],
 });
 export const consultationReviewFilter = (now = Date.now()) => ({ "llmMeta.operatorAlertedAt": { $exists: false },
   $or: [

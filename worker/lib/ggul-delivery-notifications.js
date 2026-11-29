@@ -7,6 +7,13 @@ import { ggulDeliveryLink } from './ggul-delivery-status.js';
 import { BRAND_FACTS } from '../../lib/brand/brand-facts.mjs';
 
 const DAY = 86400000;
+function withMailTimeout(promise, ms) {
+  let timer;
+  return Promise.race([
+    Promise.resolve(promise).finally(() => clearTimeout(timer)),
+    new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('MAIL_TIMEOUT')), ms); }),
+  ]);
+}
 export async function sendGgulCompletionMail(env, job, options = {}) {
   const model = options.model || GgulDeliveryJob, send = options.send || sendEmail, now = options.now ?? Date.now();
   if (job?.status !== 'completed' || !job.completedAt || now - new Date(job.completedAt).getTime() >= DAY) return 'ineligible';
@@ -31,19 +38,25 @@ export async function sendGgulCompletionMail(env, job, options = {}) {
     const { serviceName, href } = ggulDeliveryLink(claimed);
     const url = new URL(href, BRAND_FACTS.service.siteUrl).href;
     const text = `${serviceName} 결과가 준비되었어요.\n\n결제하신 계정으로 로그인해 결과를 확인해 주세요.\n${url}\n\n보관함: ${BRAND_FACTS.service.siteUrl}/records/`;
-    const result = await send(env, { to: user.email, subject: '[꿀꿀 운세] 상담 결과가 준비되었어요', text,
-      idempotencyKey: `ggul-complete:${job._id}` });
+    const result = await withMailTimeout(send(env, { to: user.email, subject: '[꿀꿀 운세] 상담 결과가 준비되었어요', text,
+      idempotencyKey: `ggul-complete:${job._id}` }), options.sendTimeoutMs ?? 8000);
     await withMongoRetry(env, () => model.updateOne(owner, { $set: { 'mail.leaseUntil': null,
       ...(result?.ok ? { 'mail.sentAt': new Date(now), 'mail.code': '' } : { 'mail.code': result?.configError ? 'MAIL_CONFIG_ERROR' : 'MAIL_PENDING' }),
     } }), { retries: 0 });
     return result?.ok ? 'sent' : 'pending';
-  } catch { return 'pending'; } // lease expiry retries a crash; result state is never changed
+  } catch {
+    await withMongoRetry(env, () => model.updateOne({ _id: job._id, 'mail.token': token },
+      { $set: { 'mail.code': 'MAIL_PENDING' } }), { retries: 0 }).catch(() => {});
+    return 'pending'; // lease expiry retries a crash; result state is never changed
+  }
 }
 
 export function ggulDeliveryAlertCode(job, now = Date.now()) {
   if (job.status === 'review_required') return job.code || 'DELIVERY_REVIEW_REQUIRED';
   if (job.status === 'pending' && !job.firstSavedAt && now - +new Date(job.createdAt) >= 300000) return 'PAID_WITHOUT_FIRST_SAVE';
   if (job.status === 'pending' && job.leaseUntil && now - +new Date(job.leaseUntil) >= 300000) return 'STALE_DELIVERY_LEASE';
+  if (job.status === 'pending' && job.firstSavedAt && now - +new Date(job.lastProgressAt || job.firstSavedAt) >= 1800000
+    && (!job.leaseUntil || +new Date(job.leaseUntil) <= now)) return 'DELIVERY_PROGRESS_STALLED';
   if (job.status === 'completed' && job.mail?.code && !job.mail?.sentAt && now - +new Date(job.completedAt) >= 300000) return job.mail.code;
   return '';
 }
@@ -63,8 +76,8 @@ export async function runGgulDeliveryNotifications(env, options = {}) {
   }).sort({ createdAt: 1 }).limit(40).lean());
   const alerts = jobs.map(job => ({ job, code: ggulDeliveryAlertCode(job, now) })).filter(row => row.code).slice(0, 10);
   const preparedModel = options.preparedModel || (await import('./ggul-prepared-model.js')).GgulPreparedDelivery;
-  const held = await withMongoRetry(env, () => preparedModel.find({ alertPending: true, alertedAt: null })
-    .select('_id service code updatedAt').sort({ createdAt: 1 }).limit(10).lean());
+  const held = (await withMongoRetry(env, () => preparedModel.find({ alertPending: true, alertedAt: null })
+    .select('_id service code updatedAt').sort({ createdAt: 1 }).limit(10).lean())).slice(0, 10 - alerts.length);
   if (!alerts.length && !held.length) return { mailed: mail.length, alerted: 0 };
   const notify = options.notify || (await import('../payments/fulfillment-alert.js')).createOperatorAlertSender(env);
   const sent = await notify({ subject: `[결제 전달] 확인 필요 ${alerts.length + held.length}건`,

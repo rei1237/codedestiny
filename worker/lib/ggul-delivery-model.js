@@ -9,7 +9,7 @@ const schema = new mongoose.Schema({
   status: { type: String, enum: ['pending', 'completed', 'review_required', 'cancelled'], default: 'pending' },
   createdAt: Date, updatedAt: Date, expiresAt: Date, nextAttemptAt: Date,
   queuedUntil: Date, leaseUntil: Date, leaseToken: String,
-  firstSavedAt: Date, completedAt: Date, lastViewedAt: Date,
+  firstSavedAt: Date, lastProgressAt: Date, completedAt: Date, lastViewedAt: Date,
   alertedAt: Date, alertedCode: String,
   code: String, stalls: { type: Number, default: 0 },
   mail: { type: mongoose.Schema.Types.Mixed, default: () => ({}) },

@@ -23,6 +23,7 @@ export async function listGgulDeliveryStatuses(env, userId, options = {}) {
   const prepared = await (options.listPrepared || (await import('./ggul-prepared-delivery.js')).listPreparedGgulStatuses)(env, userId);
   return [...jobs.map(job => ({ id: job._id, service: job.service, status: job.status,
     createdAt: job.createdAt, completedAt: job.completedAt || null, ...ggulDeliveryLink(job) })),
-    ...prepared.map(row => ({ ...row, serviceName: ggulDeliveryLink(row).serviceName, href: '/records/' }))]
+    ...prepared.map(row => ({ id: row.id, service: row.service, status: row.status, createdAt: row.createdAt,
+      serviceName: ggulDeliveryLink(row).serviceName, href: '/records/' }))]
     .sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)).slice(0, 20);
 }

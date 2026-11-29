@@ -16,7 +16,7 @@ function matches(doc, filter) {
         if (op === '$in') return arg.some(a => (a === null ? value == null : String(a) === String(value)));
         if (op === '$exists') return arg ? value !== undefined : value === undefined;
         if (op === '$ne') return String(value) !== String(arg);
-        if (op === '$lte') return value != null && new Date(value).getTime() <= new Date(arg).getTime();
+        if (op === '$lte') return value != null && (value instanceof Date) === (arg instanceof Date) && new Date(value).getTime() <= new Date(arg).getTime();
         throw Error(`op ${op}`);
       });
     }
@@ -163,4 +163,11 @@ test('알림 중 완료된 상담에는 오래된 검토 표식을 쓰지 않는
   const notify = jest.fn(async () => { model.docs[0].status = 'completed'; return { delivered: true }; });
   await alertReviews({}, { notify, now: NOW, executionModel: store([]), consultationModels: { 'new-year-ai': model } });
   expect(model.docs[0].llmMeta.operatorAlertedAt).toBeUndefined();
+});
+
+test('Mixed 메타데이터의 ISO 문자열 잠금도 오래된 미전달 조회에서 놓치지 않는다', async () => {
+  const model = store([consult({ id: 'iso-lease', status: 'partial', createdAt: new Date(NOW - 24 * DAY),
+    llmMeta: { lockedAt: new Date(NOW - DAY).toISOString() } })]);
+  const notify = jest.fn(async () => ({delivered:true}));
+  expect(await alertReviews({}, {notify,now:NOW,executionModel:store([]),consultationModels:{'new-year-ai':model}})).toEqual({alerted:1});
 });

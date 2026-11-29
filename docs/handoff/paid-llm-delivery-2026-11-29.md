@@ -94,3 +94,17 @@ next: native 나머지 최초입력 저장과 전용3 연결을 마친 뒤 통�
 - 승인된 인프라 실제 생성 완료: production/staging 각각 ggul-delivery + ggul-delivery-dlq 2큐씩(총4). 두 DB(code_destiny/code_destiny_staging) 각각 새컬렉션2개에 조회인덱스4개씩 추가. 기존 원장/고객결과 변경 없음. 운영 읽기 재확인: 2큐 exists,4인덱스 exists.
 - 프로비저닝 명령: `node scripts/provision-ggul-delivery-queues.mjs --target production --apply` (staging도 동일); `node scripts/provision-ggul-delivery-indexes.mjs --db code_destiny --apply` (staging도 동일). --apply 없으면 읽기만.
 - 아직 남은 일: 서비스 누락 없이 prepare/큐 연결, 최종 mock 검사와 sync:public, validated commit, 최신 main 및 CI 읽기, 안전한 main 병합→pre-push→push→production workflow, workflow 결과와 양쪽 SHA 확인. 기존 실패 고객의 실재생성/환불은 별도승인 유지.
+
+## 23:00 KST 이후 진행 및 배포 전 장애
+
+- 추가 커밋: `b2d375871b` primary8 준비/저장, `8ac76018ff` root 결제확정·큐운영·보관함/메일/탈퇴, `0e46c7b8b8` narrative7 확장(총18 intent), `0b87b1954e` native19 저장 후 큐 및 dedicated3 복구, `0b923ea66c` 미확인 잔액/금액을0으로 표시하지 않는 보정.
+- `/root/intent_handoff` 구현은 완료했고 `/root/intent_handoff/native_preparation`이 native11 최초 입력 저장·producer를 이어 작업한다. 해당 인수인계 `docs/handoff/paid-llm-native-prepayment-2026-11-29.md`는7b8963de16으로 커밋됨.
+- `/root/native_delivery_handoff`는 dedicated3 최초입력 준비·server starter를 추가 중. 양쪽이 PRODUCTS/LOADERS 변경을 조율한다.
+- root 후속 변경: 중간 저장 후30분 정체 경보, ISO 문자열인 오래된잠금 탐지, 메일8초 시간제한·90초claim복구, 운영알림 최대10건만 성공표식, 새 읽기 감사 스크립트 및 비교/운영문서. root 테스트 메일8/status4/과거탐지10/큐18 통과, 기존 결제5 suites174 통과.
+- native11 및 dedicated3를 끝까지 추적한 결과 카드선택은 결제 전에 끝난다. 처음 검토 때 제기된 awaiting_input은 불필요하여 root의 임시 UI 지원을 제거했다. 기존 선택순서를 유지하고 선택내용을 저장한다.
+- 새 운영 감사 `node scripts/audit-ggul-delivery-health.mjs --db code_destiny` 읽기 성공. 아직 배포 전이라jobs/prepared 빈집계이며 이것을 운영 전달 성공 증거로 해석하지 않는다.
+- **기존 main CI 빨간불**: origin/main `f84d74f960c728c80791ea0a46fced2b359f47bd`, run46263478647, Critical job141348233153. Toss 빌드 성공 뒤 expanded bundle110116205bytes >100000000bytes로 실패. 나머지type/lint/build/static 성공. 이번 변경 이전에 발생한 실패다.
+- 사용자에게 async 질문을 보냄: "기존 main의 토스 앱 번들 용량 초과로 CI가 실패해 배포가 막힙니다. 100MB 제한을 유지하면서 이 문제도 함께 수정해 배포까지 진행할까요?" 선택은 "용량 초과도 함께 수정하고 배포" / "다른 작업의 CI 수정 후 배포". **현재 응답 미수신**. 승인이나해소를가정하지 않는다. 이번 전달 구현·검증은 계속한다.
+- CLAUDE 규칙상 이미빨간main위에그대로push금지. 배포명시승인은유효하지만 기존CI실패를숨기거나검사한도를올려통과시키지않는다.
+- 주 main 체크아웃은 `41f4d00269`, origin/main 대비5개 로컬커밋/535개 원격커밋으로 갈라져 있고 다른세션 dirty게임/홈수정 다수. 기존변경을 reset/stash하지 않는다. 작업전용워크트리는origin/main기반. 최종 전달은원격main에안전하게 fast-forward하고, 주체크아웃의타인커밋/미커밋을섞지않아야한다. remove-worktree.mjs는origin/main포함여부로배수를판정한다.
+- Cloudflare 배포경로 검토: deploy-safe.mjs가 versions deploy 후 triggers deploy를 실행하며 설치된Wrangler의trigger경로가updateQueueConsumers도적용한다. 소비자추가를위해별도수동Worker배포를할필요없음.
