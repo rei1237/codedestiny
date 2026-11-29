@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-11-30
-next: 실행 중인 critical 검사를 마치고 숙요 브라우저 가드 경합 수정을 최신 main에 전달한다. CI 복구 뒤 네오를 통합한다.
+next: CI 복구 및 네오 통합 완료. 네오 worktree의 최종 critical 검사(session78134)를 확인하고 전달·두 worktree 정리를 마친다.
 ---
 
 # Toss 용량 CI 복구와 네오 전달
@@ -13,8 +13,8 @@ next: 실행 중인 critical 검사를 마치고 숙요 브라우저 가드 경�
 ## 지금 상태
 
 - 수정 worktree: `D:\Development\code-destiny\.worktrees\toss-bundle-repair-20261130-074028`
-- 브랜치: `wt/toss-bundle-repair-20261130-074028`, 기반/현재 main `f84d74f960c728c80791ea0a46fced2b359f47bd`.
-- 네오 worktree: `D:\Development\code-destiny\.worktrees\neo-education-20261129-210233`, 마지막 커밋 `506db2b1e4887dbc9ae282f9da71150fe7c5454b`.
+- 브랜치: `wt/toss-bundle-repair-20261130-074028`, HEAD `414d8128da` (네오 브랜치에 병합됨). 기반 main `f84d74f960c728c80791ea0a46fced2b359f47bd`.
+- 현재 전달 작업은 네오 worktree: `D:\Development\code-destiny\.worktrees\neo-education-20261129-210233`, 코드 HEAD `80d83969b9805f608d4ba6de01fba144ddb6e36d`. 정본은 네오 handoff 최신 절이다.
 - 기존 실패 CI: https://github.com/rei1237/codedestiny/actions/runs/46263478647
 
 ## 승인 상태
@@ -39,9 +39,9 @@ next: 실행 중인 critical 검사를 마치고 숙요 브라우저 가드 경�
 - [x] 원인과 실제 파일 크기 확인, 기존 실패 로컬 재현
 - [x] Toss 전용 URL 변환 및 4개 관련 테스트 통과
 - [x] 수정 후 실제 번들 크기/전체 Toss test 기록
-- [ ] 공식 check:fast 완료
-- [ ] fix commit·pre-push·main 전달 및 CI 복구 확인
-- [ ] 네오 worktree에서 최신 main 통합, 충돌 양쪽 보존, targeted 검증
+- [x] 공식 check:fast 완료
+- [x] fix commit·pre-push·main 전달 및 CI 복구 확인
+- [x] 네오 worktree에서 최신 main 통합, 충돌 양쪽 보존, targeted 검증
 - [ ] 네오 commit·pre-push·main 전달, 최종 CI 확인
 - [ ] 두 handoff done·임시파일/워크트리 정리
 
@@ -64,3 +64,10 @@ next: 실행 중인 critical 검사를 마치고 숙요 브라우저 가드 경�
 - 수정 후 같은 mock 브라우저 검사 통과: 360/390/430/1280, 27숙·25글, 원국/원 제어 보존, page errors 0. 출력은 `.impeccable/basic-fortune/house`에 생성되며 종료 시 자기 산출물만 정리한다.
 - 실행 중인 critical 계획에서 전체 Node 6053/6053, skip0 통과. 이후 정책가드/Jest 완료 여부는 마지막 로그로 확인한다. 같은 계획의 통과 단계는 반복하지 않고 추가 변경 파일 lint/직접 브라우저 검사를 수행했다.
 - 다른 세션의 공개 후기 변경 `29c6779a4ddabb2a59689cfad71e151731240942`가 main에 전달됨. 이를 보존해 통합하며 네오 공개후기 제외 경계를 재검증한다.
+
+## 복구 확인 및 통합 실측
+
+- 위 공개 후기 main의 CI https://github.com/rei1237/codedestiny/actions/runs/46321009450 **success** (Toss 포함 critical·정적가드·빌드·타입lint). 문서 후속 https://github.com/rei1237/codedestiny/actions/runs/46321579657 도 success. 네오는 이 확인 이후 통합했다.
+- Toss worktree check:fast 최종 exit0: Node6053/6053, Jest513 suites8950 tests 통과/기존skip1, paid gate78/78, 정책·lint·typecheck·Worker dry-run 통과.
+- 최신 main+네오를 합친 실제 Toss 패키지: AIT85654877/expanded98845278 bytes, source2045,100000000 제한 통과. `npm run build --prefix apps/toss` exit0. 배포하지 않았다.
+- 정리 대상 둘 모두 중첩 apps/toss/node_modules junction이 있다. 공통 제거기 실행 전 각 절대경로와 LinkType을 확인하고 연결 자체만 해제한다. Toss 먼저, 네오 나중. 다른 worktree는 손대지 않는다.

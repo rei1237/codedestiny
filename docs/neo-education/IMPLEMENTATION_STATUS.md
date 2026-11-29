@@ -87,3 +87,7 @@ Toss 반응 atlas8개의 중복 패키징 원인을 수정한 `a2911e0b2c`가 ma
 Toss 복구 worktree의 전체 critical은 Node6053/6053, Jest8950통과/1skip 및 정책·lint·typecheck·Worker build 통과. 초기 복구 CI에서 발견된 숙요 화면 가드의 애니메이션 제거 경합도 로컬 재현 후 수정했다. 같은 브라우저 실행에서 이미지 상태·투명 배경 스냅샷을 반환하며 시각 조건은 그대로다. 4너비/27숙/25글/오류0 확인.
 
 운영 배포·실결제·실LLM·운영DB 쓰기를 실행하지 않았다. 신규 판매 false, fulfillmentReady false, 정책 draft/시행일null, 보관기간 미정은 유지한다. 다른 세션의 원래 main 변경과 배포 기록은 이 작업에서 변경하지 않는다.
+
+통합 Toss 패키지 검증도 완료: `npm run build --prefix apps/toss` exit0, AIT85654877 bytes / expanded98845278 bytes / source2045, 한도100000000 유지. 기존 Windows 경로 경고2044개는 디바이스 실검증이나 Linux 제출 결과로 대체해 보고하지 않는다.
+
+최종 critical에서 공통 LLM 전달 계약과 그 파일의 결제 CI 트리거 누락을 발견해 각각 등록했다(`4796e10bae`, `80d83969b9`). 등록 후 계약 가드/10개 근거 삭제 변이와 Jest76/76, trigger self-test34/34 통과. 기존 재시도/환급 정책이나 알려진 gap 목록은 바꾸지 않았다. 세부는 FULFILLMENT.md. 전체 계획은 수정 후 계속 검증 중이다.
