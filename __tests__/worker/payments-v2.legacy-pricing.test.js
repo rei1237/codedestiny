@@ -59,7 +59,8 @@ test("판매를 닫은 명리 타로 세 장은 레거시 결제 경로에서도
 });
 
 test("featureKey 가 일반 키여도 후보(serviceKey·productId)로 해석된다 — 구 폴백 체인 승계", () => {
-  const anchor = listProducts()[0];
+  const anchor = listProducts().find((item) => item.billingType === 'per_use' && assertFeatureEnabled(item).ok);
+  expect(anchor).toBeDefined();
   const viaService = resolveLegacyProduct({ featureKey: "paid-service", serviceKey: anchor.featureKey });
   expect(viaService.featureKey).toBe(anchor.featureKey);
   const viaProductId = resolveLegacyProduct({ productId: anchor.featureKey });

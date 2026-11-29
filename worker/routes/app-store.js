@@ -155,7 +155,7 @@ function appStoreSaleClosedFailure(featureKey) {
     bundleFeatureKey: SAJU_BUNDLE_FEATURE_KEY,
   }, { status: 409 });
 }
-export const __appStoreTestUtils = { appStoreSaleClosedFailure };
+export const __appStoreTestUtils = { appStoreSaleClosedFailure, resolveProduct };
 
 // New acquisition only. Never use this response as receipt evidence or a permanent grant.
 function publicFortuneProduct(featureKey) {
@@ -204,7 +204,7 @@ function resolveProductCoinPrice(pricing) {
  */
 function resolveProduct(pricing, env, body = {}) {
   const featureKey = cleanText(pricing?.featureKey || body.featureKey);
-  if (featureKey === 'neo-email-consultation') throw Object.assign(new Error('이 상담은 앱 내 결제를 지원하지 않습니다.'), {status:409,code:'APP_PRODUCT_UNAVAILABLE'});
+  if (featureKey === 'neo-email-consultation' || featureKey === 'neo-education-career') throw Object.assign(new Error('이 상담은 앱 내 결제를 지원하지 않습니다.'), {status:409,code:'APP_PRODUCT_UNAVAILABLE'});
   const billingType = getPaidFeatureBillingType(featureKey);
   const coinPrice = resolveProductCoinPrice(pricing);
 

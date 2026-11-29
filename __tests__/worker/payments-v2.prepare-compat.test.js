@@ -13,6 +13,7 @@
  */
 import { handlePaymentsContext } from "../../worker/payments/index.js";
 import { listProducts } from "../../worker/payments/catalog.js";
+import { assertFeatureEnabled } from "../../worker/lib/billing-feature-registry.js";
 import { deriveOrderId } from "../../worker/payments/orders.js";
 import { FOREIGN_CARD_POLICY_VERSION } from "../../worker/payments/foreign-card-policy.js";
 import { ORDER_POLICY_VERSIONS } from "../../worker/payments/policy-versions.js";
@@ -27,7 +28,10 @@ const ENV = {
   PORTONE_API_SECRET: "portone-secret-test",
 };
 
-const PRODUCT = listProducts()[0]; // 레지스트리 정본에서 뽑는다 — 가격 개정에도 테스트가 흔들리지 않게.
+// Generic checkout compatibility needs a currently sellable per-use product, not the first
+// registry entry (new independent products can be registered with new sales disabled).
+const PRODUCT = listProducts().find(product => product.billingType === 'per_use' && assertFeatureEnabled(product).ok);
+if (!PRODUCT) throw new Error('판매 중인 회당 결제 fixture를 찾을 수 없습니다.');
 
 async function tokenFor(userId) {
   const { signAuthToken } = await import("../../worker/lib/auth.js");
@@ -387,4 +391,16 @@ test("🔴 해외카드: 닫힌 채 만든 주문은 나중에 켜도 ORDER_SNAP
   expect(turnedOff.payload.order.merchantUid).toBe(await deriveOrderId(USER, "fc-open-then-off"));
   expect(turnedOff.payload.order.foreignCard).toEqual(closed("FLAG_OFF"));
   expect(storedForeignCard(db, turnedOff.payload.order.merchantUid)).toMatchObject(OPEN); // 스냅숏은 덮어쓰지 않는다
+});
+
+test('generic prepare fixture is sellable; sale-off neo education is rejected without creating a PG order', async () => {
+  expect(assertFeatureEnabled(PRODUCT).ok).toBe(true);
+  expect(PRODUCT.featureKey).not.toBe('neo-education-career');
+  const db = makeFakePaymentDb(); seedUser(db);
+  const { response, payload } = await postPrepare(db, { featureKey: 'neo-education-career',
+    requestId: 'ne-' + 'b'.repeat(32), paymentMethod: 'card_general' });
+  expect(response.status).toBe(409);
+  expect(payload.code).toBe('PRODUCT_SALE_DISABLED');
+  expect(db.rows.filter(row => row.merchantUid)).toHaveLength(0);
+  expect(payload.order).toBeUndefined();
 });

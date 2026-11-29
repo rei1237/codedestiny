@@ -37,6 +37,7 @@ let handlePaymentsContext;
 import { resolveChargeAmountKRW, resolveTestChargeAmountKRW } from "../../worker/lib/portone.js";
 import { applyTestChargeAmount } from "../../worker/lib/billing-policy.js";
 import { listProducts } from "../../worker/payments/catalog.js";
+import { assertFeatureEnabled } from "../../worker/lib/billing-feature-registry.js";
 import { resolveLegacyProduct } from "../../worker/payments/legacy-pricing.js";
 import { makeFakePaymentDb } from "../fixtures/fake-payment-db.mjs";
 
@@ -52,7 +53,9 @@ const PROD_ENV = { ...BASE_ENV, NODE_ENV: "production" };
 /** 스테이징 워커의 env 모양 — worker/wrangler.staging.toml [vars] 가 주는 두 값. */
 const STAGING_ENV = { ...BASE_ENV, NODE_ENV: "production", APP_ENV: "staging", PAYMENT_TEST_AMOUNT_KRW: "1000" };
 
-const PRODUCT = listProducts()[0]; // 레지스트리 정본에서 뽑는다 — 가격 개정에도 테스트가 흔들리지 않게.
+// 청구 금액 검증은 판매 중인 회당 상품을 사용한다. 등록 순서에는 판매 중지 상품도 포함된다.
+const PRODUCT = listProducts().find((item) => item.billingType === 'per_use' && assertFeatureEnabled(item).ok);
+if (!PRODUCT) throw new Error('판매 중인 회당 결제 fixture를 찾을 수 없습니다.');
 const TEST_CHARGE = 1000;
 
 async function tokenFor(userId) {

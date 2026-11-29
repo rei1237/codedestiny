@@ -94,3 +94,14 @@
 - `npm run test:jest -- --runInBand --silent __tests__/worker/neo-education-order-intent.test.js __tests__/worker/neo-education-fulfillment.test.js __tests__/worker/neo-education-payment-boundaries.test.js` → **3 suites, 41 tests 통과**, 19.531초.
 
 실제 SDK 결제창·PG 과금·운영 Mongo aggregation·실 LLM은 실행하지 않았다. 타입/전체 회귀 검증과 전달 절차는 root 담당이다.
+
+## 전체 Jest에서 발견한 AppStore 회귀 수정
+
+신규 30,000원 등록으로 Google Play 테스트의 동적 PER_USE 후보가 판매 중지 상품을 먼저 선택했다. `pickFeatureKey`가 실제 서버 `assertFeatureEnabled` 판정을 통과한 상품만 선택하도록 수정했다. 결제 정책을 완화하지 않았다. 별도로 향후 판매 활성화 후에도 개인정보 확인 없는 일반 Play SKU로 우회할 수 없도록 neo 교육을 기존 native 미지원 상품 해석 경계에서 차단했다. 기존 영수증 복구·환급 경로는 바꾸지 않았다.
+
+`npm run test:jest -- --runInBand --silent __tests__/worker/app-store.google-billing.test.js` → **126/126 통과**, 2.526초. 신규 차단·fixture 회귀 5개 포함. 실 Google API·실결제를 사용하지 않았다.
+
+공통 결제 테스트의 `listProducts()[0]`도 같은 판매 중지 상품을 선택했다. 일반 판매 경로를 검증하는 prepare-compat/staging-test-amount/error-exposure/prepare-conflict/legacy-pricing/paypal의 표본만 `billingType:per_use` 및 실제 서버 판매 허용 판정으로 선택하도록 수정했다. 전체 상품의 실행권을 검증하는 execution-grants 범위는 줄이지 않았다. prepare-compat에는 판매 중지 네오 prepare가 PG 주문을 생성하지 않고 거절되는 검증을 별도로 유지한다. 기존 auth mock fallback의 Mongo URI 진단 로그는 판매 중인 표본에서도 성공하므로 인증 로직을 수정하지 않았다.
+
+- `npm run test:jest -- --runInBand --silent __tests__/worker/payments-v2.prepare-compat.test.js` → **20/20 통과**, 2.253초.
+- `npm run test:jest -- --runInBand --silent __tests__/worker/payments-v2.staging-test-amount.test.js __tests__/worker/payments-v2.error-exposure.test.js __tests__/worker/payments-v2.prepare-conflict.test.js __tests__/worker/payments-v2.legacy-pricing.test.js __tests__/worker/payments-v2.paypal.test.js` → **5 suites, 44 tests 통과**, 7.703초.

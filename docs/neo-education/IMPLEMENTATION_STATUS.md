@@ -43,7 +43,10 @@ awaiting_payment → funding_pending → queued → generating → validating �
 - 전용 결제/경계/PG의도 Jest3 suites/41 tests, 기존 탈퇴/프로필43/43 통과.
 - 기본 엔진/가격/시간불확실/근거7개는 최종 전체 node에 포함.
 - check:fast critical 결제78검사 중76통과, profile 삭제 guard/freeze drift2개를 수정 후 각각 통과(profile22/22). 이미 통과한 검사를 반복하지 않고 동일 plan 중단점부터 재개.
-- changed/full lint·sitemap drift·typecheck 통과. 전체 node/Worker/Jest는 현재 진행 중, 최종 결과는 전달 전 기록한다.
+- changed/full lint·sitemap drift·typecheck 통과. 최종 보관함/analytics 수정 후 targeted lint·typecheck도 통과.
+- 전체 Node 초기 6106 중6092 통과/14실패. 신규카드 실제 번역누락11건과 기존4카드 selector2건 수정 후 3suite 13/13; 보관함 표시등록 수정 후 해당 suite 7/7. 실패를 숨기거나 전체를 재실행했다고 보고하지 않는다.
+- analytics 개인정보 신규5/5·기존 consent/purchase/naver57/57·verify:analytics-events 통과. 큐 적재 전/flush 시점과 지연태그 주입에서 전용·legacy 자녀결과 경로 제외.
+- 전체 Jest에서 판매중지 상품을 일반 영수증 fixture로 선택한 문제를 발견하여 실제판매상품만 선택하도록 수정. 새교육의 generic Play SKU 우회차단 포함 해당 suite126/126 통과. 전체 회귀의 나머지 결과는 완료 후 기록한다.
 - 실제 localhost mock: desktop1920/1440·mobile390 시각판독,360px overflow없음/summary 키보드 Enter 열고닫기. 메인 신규1/기존대표4/href 확인. 입력3단계/미확인차단/자녀2별명·날짜/저장예시/failed→retry queued→cancelled 확인. 실제 결제/동의검증이 아니다.
 
 ## 활성화 전 필요한 운영 확인
@@ -60,6 +63,12 @@ awaiting_payment → funding_pending → queued → generating → validating �
 
 새 유료 API 키 없음. 기존 Mongo transaction, YEONGNYANGI_QUEUE, 공통PG/provider 설정 재사용. 새 index 선언은 있지만 운영 생성 확인은 하지 않았다. /api/admin/neo-education/operations는 기존 관리자 인증 뒤 개인정보 없는 집계만 제공한다. 평균은 실제 관측 생성시간, 중복은 현재paid PG 행 범위이며 원장 전체 교차검증은 unavailable 표시.
 
+필수 환경은 기존 설정 정본을 사용한다. `YEONGNYANGI_QUEUE` 바인딩/기존 consumer·cron, `MONGO_URI`와 DB명 설정(`MONGO_DB_NAME`/기존 허용 alias), 공통 PG 서버 검증·웹훅 설정이 필요하다. 실제 생성기는 영냥이 `CodeDestinyProvider`의 `GEMINIF_API_KEY`를 재사용하며 `LLM_DRY_RUN=true`이면 실생성을 거부한다. 새 `NEO_*` secret이나 가격 env를 만들지 않았다. 가격·보관·준비상태는 product.mjs, 처리근거 검토는 policy.mjs를 함께 검토한다. 값이나 비밀키를 이 문서에 복사하지 않는다.
+
 문제 발생 시 먼저 신규판매만 중단한다. 구매 건이 있는 동안 order/read/retry/cancel/refund/queue/cron/record handler·정책/카탈로그 구버전 유지. 구매데이터/큐/collection 삭제 rollback 금지. 운영 배포는 별도 지시가 필요하다.
 
 실제 변경파일 목록은 git commit과 각 상세문서에 기록한다. 타 세션 변경이 있는 원래 main을 보존한 격리 worktree에서 수행하며 원래 main reset/stash 금지.
+
+## 원격 전달 조건
+
+2026-11-29 확인한 원격 main `f84d74f960c728c80791ea0a46fced2b359f47bd`는 [기존 CI](https://github.com/rei1237/codedestiny/actions/runs/46263478647)가 실패했다. Toss miniapp expanded bundle 110116205 bytes가 한도100000000을 초과했다. 이번 네오 커밋은 아직 원격에 없으므로 이 실패의 원인으로 보지 않는다. 저장소 규칙에 따라 빨간 main 위에 push를 추가하지 않는다. 로컬 검증/커밋은 진행하며 전달 전 기존 실패 해결과 최신 main 통합이 필요하다. 운영 배포와 별개의 전달 보류다.

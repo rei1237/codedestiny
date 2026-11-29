@@ -88,6 +88,11 @@ describe("review product catalog", () => {
     expect(getReviewProduct("no-such-product")).toBeNull();
   });
 
+  test("자녀 성장 리포트는 공개 후기 상품에 자동 등록하지 않는다", () => {
+    expect(REVIEW_EXCLUDED_FEATURE_KEYS).toContain('neo-education-career');
+    expect(resolveReviewProductByFeatureKey('neo-education-career')).toBeNull();
+  });
+
   test("초기 시딩 목표 상품 5종이 카탈로그에 있다", () => {
     for (const productId of ["saju-ai", "tarot", "ziwei", "destiny-island", "love-coach"]) {
       expect(getReviewProduct(productId)).not.toBeNull();

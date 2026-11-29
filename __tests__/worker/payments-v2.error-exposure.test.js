@@ -12,6 +12,7 @@ import { jest } from "@jest/globals";
 import { handlePaymentsContext } from "../../worker/payments/index.js";
 import { paymentError } from "../../worker/payments/errors.js";
 import { listProducts } from "../../worker/payments/catalog.js";
+import { assertFeatureEnabled } from "../../worker/lib/billing-feature-registry.js";
 
 const USER = "64b000000000000000000001";
 const ENV = {
@@ -20,7 +21,8 @@ const ENV = {
   PORTONE_CHANNEL_KEY: "channel-test-1",
   PORTONE_API_SECRET: "portone-secret-test",
 };
-const PRODUCT = listProducts()[0];
+const PRODUCT = listProducts().find((item) => item.billingType === 'per_use' && assertFeatureEnabled(item).ok);
+if (!PRODUCT) throw new Error('판매 중인 회당 결제 fixture를 찾을 수 없습니다.');
 
 async function postPrepareWithFailingDb(error) {
   const { signAuthToken } = await import("../../worker/lib/auth.js");

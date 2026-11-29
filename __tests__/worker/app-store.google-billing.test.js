@@ -148,6 +148,8 @@ function pickFeatureKey(billingType, { excludeTierId } = {}) {
     if (registry.getPaidFeatureBillingType(key) !== billingType) continue;
     const result = billingRegistry.getBillingFeaturePricing({ featureKey: key });
     if (!result?.ok || !result.pricing) continue;
+    // A newly registered sale-off SKU must not replace this suite's sellable receipt fixture.
+    if (!billingRegistry.assertFeatureEnabled(result.pricing).ok) continue;
     const coin = Math.floor(Number(result.pricing.coinPrice ?? result.pricing.cost ?? 0));
     if (!coin || appPricing.isAppFreeCoinPrice(coin)) continue;
     const tier = appPricing.resolveAppContentTier(coin);
@@ -1231,4 +1233,34 @@ test('historical restore for a newly free key retains receipt-bound feature and 
  mockIntentFindOne.mockImplementation(()=>({sort:()=>({lean:async()=>({_id:id,status:'OPEN',featureKey,requestId:'historical-restored-request'})})}));
  const r=await callRoute(postJson('/google/restore',{purchases:[{productId:tier.productId,purchaseToken:'historical-free-key-restore'}]}));
  expect(r.status).toBe(200);expect(r.payload.data.failedPurchases).toEqual([]);expect(mockPaymentCreate.mock.calls[0][0]).toMatchObject({featureKey,requestId:'historical-restored-request'});
+});
+
+describe('neo education — unsupported native acquisition remains closed', () => {
+  test.each(['/google/intent', '/google/verify', '/free-grant'])('%s rejects new sale-off education before external verification or grant', async path => {
+    const { status, payload } = await callRoute(postJson(path, { featureKey: 'neo-education-career',
+      productId: appPricing.resolveAppContentTier(300).productId, purchaseToken: 'must-not-contact-google',
+      requestId: 'ne-' + 'f'.repeat(32) }));
+    expect(status).toBe(409);
+    expect(payload.code).toBe('PRODUCT_SALE_DISABLED');
+    expect(mockIntentCreate).not.toHaveBeenCalled();
+    expect(mockPaymentCreate).not.toHaveBeenCalled();
+    expect(mockUserFindByIdAndUpdate).not.toHaveBeenCalled();
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  test('even a future sale-enabled education price cannot map to a generic Play SKU', () => {
+    let failure;
+    try { appStore.__appStoreTestUtils.resolveProduct({ featureKey: 'neo-education-career', coinPrice: 300 }, ENV); }
+    catch (error) { failure = error; }
+    expect(failure).toMatchObject({ status: 409, code: 'APP_PRODUCT_UNAVAILABLE' });
+    expect(mockIntentCreate).not.toHaveBeenCalled();
+    expect(mockPaymentCreate).not.toHaveBeenCalled();
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  test('receipt fixtures select currently enabled products rather than registry insertion order', () => {
+    expect(perUse.key).not.toBe('neo-education-career');
+    expect(billingRegistry.assertFeatureEnabled(billingRegistry.getBillingFeaturePricing({ featureKey: perUse.key }).pricing).ok).toBe(true);
+    expect(billingRegistry.assertFeatureEnabled(billingRegistry.getBillingFeaturePricing({ featureKey: unlock.key }).pricing).ok).toBe(true);
+  });
 });

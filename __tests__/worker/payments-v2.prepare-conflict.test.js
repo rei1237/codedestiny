@@ -18,6 +18,7 @@
  */
 import { handlePaymentsContext } from "../../worker/payments/index.js";
 import { listProducts } from "../../worker/payments/catalog.js";
+import { assertFeatureEnabled } from "../../worker/lib/billing-feature-registry.js";
 import { MAX_ORDER_GENERATIONS } from "../../worker/payments/orders.js";
 import { makeFakePaymentDb } from "../fixtures/fake-payment-db.mjs";
 
@@ -29,8 +30,9 @@ const ENV = {
   PORTONE_API_SECRET: "portone-secret-test",
 };
 
-const PRODUCT = listProducts()[0];
-const OTHER_PRODUCT = listProducts().find((p) => p.featureKey !== PRODUCT.featureKey);
+const SALEABLE_PRODUCTS = listProducts().filter((item) => item.billingType === 'per_use' && assertFeatureEnabled(item).ok);
+const [PRODUCT, OTHER_PRODUCT] = SALEABLE_PRODUCTS;
+if (!PRODUCT || !OTHER_PRODUCT) throw new Error('서로 다른 판매 중 회당 결제 fixture가 필요합니다.');
 
 async function tokenFor(userId) {
   const { signAuthToken } = await import("../../worker/lib/auth.js");
