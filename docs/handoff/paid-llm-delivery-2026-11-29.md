@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-11-29
-next: 통합 Node 테스트의 누락된 fixture 의존성을 보완하고 남은 검사 계획을 마친 뒤, 기존 main CI 차단이 해소되면 main 전달과 승인된 production 배포를 완료한다.
+next: 전체 Jest 실행 결과와 수정한 실패 스위트를 확인해 검증을 마치고, 기존 main CI 차단이 해소되면 main 전달과 승인된 production 배포를 완료한다.
 ---
 
 # 꿀꿀운세 유료 LLM 전달 안정화
@@ -125,3 +125,8 @@ next: 통합 Node 테스트의 누락된 fixture 의존성을 보완하고 남�
 - 생성미러·운영문서 커밋 `a901c242df`. 그 커밋으로 check:pre-push PASS(홈레지스트리64, 미러일치, sitemap1118, llms, SEO77, hygiene). 이후 테스트만수정하면prepush결과기술시SHA차이를명시할것.
 - Node 실패 조치: ai-prompt-pass-recovery.behavior는 실제prepared모듈을 VM에주입해19/19 PASS(`ea6e47635d`); love-secret-rejection-repair는 /root/native_delivery_handoff가 실제 ggulNative helper VM주입1줄로14/14 PASS 후커밋중. root는fortune-chat.static에서 분리된guardianTurnBody를검사하도록수정하여16/16 PASS(미커밋). 나머지compass/paid-report-partial/saju-authority fixtures는 /root/intent_handoff/native_preparation 담당중. 전체Node는다른실패수집위해끝까지실행한다.
 - 마지막 원격 확인: origin/main은여전히f84d74f960c728c80791ea0a46fced2b359f47bd, CI46263478647 completed/failure. 반복폴링금지. main반영·push·production미실행. 기존Toss번들CI수정질문미응답.
+- 전체 Node 완료: 6,080 PASS /34 FAIL(381.8초). 실패한7파일은공용helper VM주입/분리된serializer검증/나침반locale취소반영으로보완했고, 함께재실행한105개전부PASS(`.tmp/ggul-node-failed-rerun.log`). 전체Node를다시전부돌린것은아니다.
+- 나침반제품보완 `f40a52f2ea`: prepare·gate await뒤기존locale scope검사로언어전환후새결제/생성을막음. 남은fixture커밋 `7e8cce9beb`, `8975bf5f3a`, `853edd8f6b`.
+- 남은공식계획은 env-parity부터 `.tmp/ggul-remaining-critical.log`로이어실행하다 ai-prompt-billing-policy의이전handler signature가드에서멈췄다. `e80499e1c6`으로정책가드의새구조인식만수정해PASS. 가격/증빙/멱등가드유지. 이후pass-snapshot부터계속한 `.tmp/ggul-final-critical.log`(session62491)는 모든 static/Worker build/encoding을통과한뒤전체Jest실행중.
+- Jest 발견: 찻집guest응답필드회귀는`c35a8f1275`에서기존401 paymentRequired/pricing/paymentPayload·transient503보존으로수정. naming fixture300초는새330초정본에서만료되지않으므로정본상수+1초로수정. love-secret length recovery는VMhelper주입(`7475a0e1aa`). auth.withdraw는새준비의도삭제 mock누락으로partialFailure가되던fixture를수정하고계정범위삭제회귀1개추가(root미커밋).
+- 최신제품소스Worker dry-run build PASS, 위실패4 suites함께178/178 PASS(`.tmp/ggul-worker-final.log`, `.tmp/ggul-jest-failed-rerun.log`, session15273완료). 사주stale guard2개는옛시간fixture라native_preparation담당보완중. 전체Jest나머지실패여부를끝까지확인할것.
