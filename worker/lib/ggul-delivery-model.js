@@ -8,7 +8,7 @@ const schema = new mongoose.Schema({
   _id: String, service: String, recordId: String, userId: String,
   status: { type: String, enum: ['pending', 'completed', 'review_required', 'cancelled'], default: 'pending' },
   createdAt: Date, updatedAt: Date, expiresAt: Date, nextAttemptAt: Date,
-  queuedUntil: Date, leaseUntil: Date, leaseToken: String,
+  queuedUntil: Date, dispatchToken: String, leaseUntil: Date, leaseToken: String,
   firstSavedAt: Date, lastProgressAt: Date, completedAt: Date, lastViewedAt: Date,
   alertedAt: Date, alertedCode: String,
   code: String, stalls: { type: Number, default: 0 },

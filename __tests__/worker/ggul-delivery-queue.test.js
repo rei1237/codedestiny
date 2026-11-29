@@ -5,9 +5,9 @@ jest.unstable_mockModule('../../worker/lib/ggul-delivery-adapters.js', () => ({
   GGUL_QUEUE_SERVICES: ['new-year-ai', 'paid-narrative'], readGgulDelivery: jest.fn(), resumeGgulDelivery: jest.fn(),
   ggulDeliveryState: row => row?.status || 'missing',
 }));
-let enqueueGgulDelivery, consumeGgulDeliveryQueue, dispatchGgulDeliveryOutbox, inGgulDeliveryWorker;
+let enqueueGgulDelivery, consumeGgulDeliveryQueue, consumeGgulDeliveryDeadLetters, dispatchGgulDeliveryOutbox, inGgulDeliveryWorker;
 beforeAll(async () => {
-  ({ enqueueGgulDelivery, consumeGgulDeliveryQueue, dispatchGgulDeliveryOutbox } = await import('../../worker/lib/ggul-delivery-queue.js'));
+  ({ enqueueGgulDelivery, consumeGgulDeliveryQueue, consumeGgulDeliveryDeadLetters, dispatchGgulDeliveryOutbox } = await import('../../worker/lib/ggul-delivery-queue.js'));
   ({ inGgulDeliveryWorker } = await import('../../worker/lib/ggul-delivery-context.js'));
 });
 function matches(doc, filter) {
@@ -48,7 +48,7 @@ test('duplicate admission retains one original job; message carries no owner or 
   const { model, env, send, job } = await setup();
   await enqueueGgulDelivery(env, reference, { model });
   expect(model.docs).toHaveLength(1); expect(send).toHaveBeenCalledTimes(1);
-  expect(send.mock.calls[0][0]).toEqual({ version: 1, jobId: job._id });
+  expect(send.mock.calls[0][0]).toEqual({ version: 1, jobId: job._id, dispatchToken: job.dispatchToken });
 });
 test('publish outage retains confirmed outbox and the next dispatch repairs it', async () => {
   const { model, env, send, job } = await setup(jest.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(undefined));
@@ -126,4 +126,34 @@ test('a held job reopens only after the existing service explicitly accepts a la
   expect(job.status).toBe('review_required'); expect(send).toHaveBeenCalledTimes(1);
   await enqueueGgulDelivery(env, reference, { model, read: async () => ({ status: 'pending', llmMeta: { retryable: { reopenedAt: new Date() } } }) });
   expect(job.status).toBe('pending'); expect(send).toHaveBeenCalledTimes(2);
+});
+
+test('a server accepted master-love retry releases its held queue job', async () => {
+  const { model, env, job, send } = await setup(); job.status = 'review_required'; job.updatedAt = new Date(Date.now() - 10000);
+  await enqueueGgulDelivery(env, reference, { model, read: async () => ({ status: 'pending', deliveryMeta: { retryable: { reopenedAt: new Date() } } }) });
+  expect(job.status).toBe('pending'); expect(send).toHaveBeenCalledTimes(2);
+});
+
+test.each(['active', 'progressed', 'republished', 'legacy'])('late dead letter preserves %s work for the durable outbox', async kind => {
+  const { model, env, job } = await setup();
+  const msg = { ...message(job._id), timestamp: new Date(Date.now() - 600000) };
+  msg.body.dispatchToken = job.dispatchToken;
+  job.updatedAt = new Date(Date.now() - 1200000);
+  if (kind === 'active') job.leaseUntil = new Date(Date.now() + 300000);
+  if (kind === 'progressed') job.lastProgressAt = new Date();
+  if (kind === 'republished') msg.body.dispatchToken = 'old-publication';
+  if (kind === 'legacy') delete msg.body.dispatchToken;
+  const read = jest.fn();
+  await consumeGgulDeliveryDeadLetters({ messages: [msg] }, env, { model, read });
+  expect(job.status).toBe('pending'); expect(read).not.toHaveBeenCalled(); expect(msg.ack).toHaveBeenCalled();
+});
+
+test.each(['pending','completed','cancelled'])('current dead letter retains the original %s outcome', async status => {
+  const { model, env, job } = await setup();
+  job.updatedAt = new Date(Date.now() - 1200000);
+  const msg = { ...message(job._id), timestamp: new Date(Date.now() - 600000) };
+  msg.body.dispatchToken = job.dispatchToken;
+  await consumeGgulDeliveryDeadLetters({ messages: [msg] }, env, { model, read: async () => ({ status }) });
+  expect(job.status).toBe(status === 'pending' ? 'review_required' : status);
+  expect(msg.ack).toHaveBeenCalled();
 });

@@ -29,7 +29,7 @@ test('view receipt updates only the authenticated owner and does not expose exis
     headers:{'Content-Type':'application/json'}, body:JSON.stringify({id,userId:'another-owner'})}), {});
   expect(response.status).toBe(200);
   expect(response.headers.get('Cache-Control')).toContain('no-store');
-  expect(updateOne.mock.calls[0][0]).toEqual({_id:id,userId:'signed-in-owner'});
+  expect(updateOne.mock.calls[0][0]).toEqual({_id:id,userId:'signed-in-owner',status:'completed'});
   expect(Object.keys(updateOne.mock.calls[0][1].$set)).toEqual(['lastViewedAt']);
 });
 test('invalid view receipt cannot modify storage', async () => {

@@ -21,6 +21,7 @@ test('original native seven day and narrative six day windows stop automatically
   expect(state({status:'partial',metadata:{paidNarrative:{}},createdAt:new Date(now-6.5*day)},now)).toBe('review_required');
   expect(state({status:'partial',createdAt:new Date(now-8*day)},now)).toBe('review_required');
   expect(state({status:'partial',createdAt:new Date(now-8*day),llmMeta:{retryable:{reopenedAt:new Date(now-day)}}},now)).toBe('pending');
+  expect(state({status:'partial',createdAt:new Date(now-8*day),deliveryMeta:{retryable:{reopenedAt:new Date(now-day)}}},now)).toBe('pending');
   expect(state({status:'completed',createdAt:new Date(now-100*day)},now)).toBe('completed');
 });
 test('Sukuyo original lookup uses Mongo id and owner; review-only records remain readable', async () => {

@@ -38,7 +38,7 @@ export function ggulDeliveryState(row, now = Date.now()) {
   if (row.status === 'completed' || row.premiumStatus === 'completed' || row.deliveryStatus === 'delivered') return 'completed';
   if (['generation_failed', 'failed'].includes(row.status) || row.metadata?.paidNarrative?.exhaustionClaimed ||
       row.metadata?.paidNarrativeRecovery?.reviewRequired || row.deliveryMeta?.reviewRequired || row.generationSnapshot?.recovery?.reviewRequired || row.llmMeta?.recovery?.reviewRequired || row.metadata?.retryable || (row.status === 'partial' && row.basis?.snapshot && row.contractVersion)) return 'review_required';
-  const created = Math.max(...[row.createdAt, row.llmMeta?.retryable?.reopenedAt, row.metadata?.retryReopenedAt, row.metadata?.paidNarrativeRetry?.reopenedAt, row.result?.namingPrompt?.retryable?.reopenedAt].map(value => new Date(value || 0).getTime() || 0));
+  const created = Math.max(...[row.createdAt, row.llmMeta?.retryable?.reopenedAt, row.metadata?.retryReopenedAt, row.metadata?.paidNarrativeRetry?.reopenedAt, row.result?.namingPrompt?.retryable?.reopenedAt, row.deliveryMeta?.retryable?.reopenedAt].map(value => new Date(value || 0).getTime() || 0));
   if (created && now - created >= (row.metadata?.paidNarrative ? 6 : 7) * 86400000) return 'review_required';
   return 'pending';
 }

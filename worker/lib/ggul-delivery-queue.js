@@ -7,7 +7,7 @@ import { stagingLlmEnvForUser } from './staging-real-llm.js';
 
 const MAX_DELAY_SECONDS = 43200;
 const idFor = (service, userId, recordId) => createHash('sha256').update(JSON.stringify([service, String(userId), String(recordId)])).digest('hex');
-const messageBody = job => ({ version: 1, jobId: job._id });
+const messageBody = job => ({ version: 1, jobId: job._id, dispatchToken: job.dispatchToken });
 const codeOf = error => String(error?.code || 'DELIVERY_UNAVAILABLE').replace(/[^A-Z0-9_:-]/gi, '').slice(0, 80);
 const delay = date => Math.min(MAX_DELAY_SECONDS, Math.max(1, Math.ceil((new Date(date).getTime() - Date.now()) / 1000)));
 const progress = row => createHash('sha256').update(JSON.stringify([
@@ -29,7 +29,8 @@ export async function enqueueGgulDelivery(env, { service, userId, recordId }, op
   if (job.status === 'review_required') {
     const row = await (options.read || readGgulDelivery)(env, job);
     const reopened = Math.max(...[row?.llmMeta?.retryable?.reopenedAt, row?.metadata?.retryReopenedAt,
-      row?.metadata?.paidNarrativeRetry?.reopenedAt, row?.result?.namingPrompt?.retryable?.reopenedAt].map(at => +new Date(at || 0)));
+      row?.metadata?.paidNarrativeRetry?.reopenedAt, row?.result?.namingPrompt?.retryable?.reopenedAt,
+      row?.deliveryMeta?.retryable?.reopenedAt].map(at => +new Date(at || 0)));
     // Only a native, server-validated manual reopen can release a held job.
     // Merely polling an old paid result never grants another provider attempt.
     if (reopened > +new Date(job.updatedAt) && ggulDeliveryState(row) === 'pending') {
@@ -45,13 +46,13 @@ export async function enqueueGgulDelivery(env, { service, userId, recordId }, op
 }
 
 async function publish(env, job, model = GgulDeliveryJob) {
-  const at = new Date();
+  const at = new Date(), dispatchToken = randomUUID();
   const claim = await withMongoRetry(env, () => model.findOneAndUpdate({ _id: job._id, status: 'pending',
     $or: [{ queuedUntil: null }, { queuedUntil: { $lte: at } }],
-  }, { $set: { queuedUntil: new Date(at.getTime() + GGUL_LEASE_MS) } }, { new: true }).lean(), { retries: 0 });
+  }, { $set: { queuedUntil: new Date(at.getTime() + GGUL_LEASE_MS), dispatchToken } }, { new: true }).lean(), { retries: 0 });
   if (!claim) return true;
   try {
-    await env.GGUL_DELIVERY_QUEUE.send(messageBody(job), { delaySeconds: Math.max(0, delay(job.nextAttemptAt) - 1) });
+    await env.GGUL_DELIVERY_QUEUE.send(messageBody(claim), { delaySeconds: Math.max(0, delay(job.nextAttemptAt) - 1) });
     return true;
   } catch {
     await withMongoRetry(env, () => model.updateOne({ _id: job._id, queuedUntil: claim.queuedUntil }, { $set: { queuedUntil: null } }), { retries: 0 });
@@ -149,15 +150,31 @@ export async function consumeGgulDeliveryDeadLetters(batch, env, options = {}) {
     if (message.body?.version === 1 && /^[a-f0-9]{64}$/.test(message.body?.intentId || '')) {
       try {
         const { markPreparedGgulDeadLetter } = await import('./ggul-prepared-delivery.js');
-        await markPreparedGgulDeadLetter(env, message.body.intentId); message.ack();
+        await markPreparedGgulDeadLetter(env, message.body.intentId, { messageTimestamp: message.timestamp }); message.ack();
       } catch { message.retry({ delaySeconds: 60 }); }
       continue;
     }
     const id = message.body?.jobId;
     if (message.body?.version !== 1 || !/^[a-f0-9]{64}$/.test(id || '')) { message.ack(); continue; }
     try {
-      await withMongoRetry(env, () => model.updateOne({ _id: id, status: 'pending' }, {
-        $set: { status: 'review_required', code: 'QUEUE_RETRIES_EXHAUSTED', updatedAt: new Date() },
+      const job = await withMongoRetry(env, () => model.findById(id).lean());
+      const sentAt = +new Date(message.timestamp || 0), now = Date.now();
+      // A delayed failure from an older publication must not stop a newer wave.
+      // Unknown/legacy messages leave recovery to the durable outbox.
+      if (!job || job.status !== 'pending' || !message.body.dispatchToken || job.dispatchToken !== message.body.dispatchToken
+        || !sentAt || +new Date(job.leaseUntil || 0) > now
+        || Math.max(+new Date(job.lastProgressAt || 0), +new Date(job.updatedAt || 0)) > sentAt) {
+        message.ack(); continue;
+      }
+      const row = await (options.read || readGgulDelivery)(env, job);
+      const stored = ggulDeliveryState(row);
+      if (stored === 'missing') throw new Error('RESULT_STORAGE_UNAVAILABLE');
+      const status = ['completed', 'cancelled'].includes(stored) ? stored : 'review_required';
+      await withMongoRetry(env, () => model.updateOne({ _id: id, status: 'pending', dispatchToken: job.dispatchToken,
+        updatedAt: job.updatedAt, leaseUntil: job.leaseUntil, lastProgressAt: job.lastProgressAt,
+      }, {
+        $set: { status, code: status === 'review_required' ? 'QUEUE_RETRIES_EXHAUSTED' : '', updatedAt: new Date(now),
+          leaseUntil: null, leaseToken: '', ...(status === 'completed' ? { completedAt: new Date(now) } : {}) },
       }), { retries: 0 });
       message.ack();
     } catch { message.retry({ delaySeconds: 60 }); }

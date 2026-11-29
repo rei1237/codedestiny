@@ -19,7 +19,7 @@ export async function handleRecordRoutes(request, env) {
       const body = await readJson(request);
       if (!/^[a-f0-9]{64}$/.test(body?.id || '')) return json({ ok: false }, { status: 400, headers });
       const { GgulDeliveryJob } = await import('../lib/ggul-delivery-model.js');
-      await withMongoRetry(env, () => GgulDeliveryJob.updateOne({ _id: body.id, userId: String(auth.userId) }, { $set: { lastViewedAt: new Date() } }), { retries: 0 });
+      await withMongoRetry(env, () => GgulDeliveryJob.updateOne({ _id: body.id, userId: String(auth.userId), status: 'completed' }, { $set: { lastViewedAt: new Date() } }), { retries: 0 });
       return json({ ok: true }, { headers });
     }
     if (path === '/delivery') {

@@ -43,7 +43,7 @@ export default function DeliveryProgress({ userId }: { userId: string }) {
     {current.error && <p role="status" className="text-sm">진행 상태를 확인하지 못했어요. 잠시 후 다시 확인해 주세요.</p>}
     <ul className="space-y-4">{current.items.map(item => <li key={item.id} className="flex flex-wrap items-center justify-between gap-3">
       <div className="min-w-0"><strong>{item.serviceName}</strong><p className="text-sm">{item.status === 'completed' ? '결과가 준비되었어요.' : item.status === 'review_required' ? '결제 내역과 상담 상태를 확인하고 있어요. 다시 결제하지 않아도 됩니다.' : '상담 결과를 준비하고 있어요.'}</p></div>
-      <a className={recordButton} onClick={() => viewed(item.id)} href={item.status === 'review_required' ? '/points/history/' : item.href}>{item.status === 'completed' ? '결과 확인하기' : item.status === 'review_required' ? '결제 내역 확인하기' : '저장된 내용 확인하기'}</a>
+      <a className={recordButton} onClick={() => { if (item.status === 'completed') viewed(item.id); }} href={item.status === 'review_required' ? '/points/history/' : item.href}>{item.status === 'completed' ? '결과 확인하기' : item.status === 'review_required' ? '결제 내역 확인하기' : '저장된 내용 확인하기'}</a>
     </li>)}</ul>
     <button className={recordButton} type="button" onClick={() => setRevision(value => value + 1)}>진행 상태 새로고침</button>
   </section>;
