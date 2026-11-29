@@ -58,7 +58,7 @@ export default function SavedRecordClient() {
   // 열람 1회당 fortune_result_view 1건. 기록 메타데이터만 싣고 본문·질문·기록 ID 는 보내지 않는다.
   const viewed = useRef('');
   useEffect(() => {
-    if (!detail || detail.record.source !== source || detail.record.id !== id || viewed.current === `${source}:${id}`) return;
+    if (source === 'yeoni-beauty' || !detail || detail.record.source !== source || detail.record.id !== id || viewed.current === `${source}:${id}`) return;
     const event = savedRecordViewEvent(detail.record);
     if (!event) return;
     viewed.current = `${source}:${id}`;

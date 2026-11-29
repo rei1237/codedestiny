@@ -53,8 +53,10 @@ export function toLegacyOrderDetail(order) {
   if (!order) return null;
   const merchantUid = String(order.merchantUid || "");
   return {
-    // adaptOrderToViewModel 이 읽는 16개.
+    // adaptOrderToViewModel 이 읽는 필드.
     id: merchantUid,
+    consultationHref: order.featureKey === 'yeoni-beauty-recipe' && /^yb-[a-f0-9]{32}$/.test(order.requestId || '')
+      ? '/yeoni-beauty/?orderId=' + order.requestId : "",
     paymentAmount: Number(order.paymentAmount || 0),
     membershipCreditCost: Number(order.membershipCreditCost || 0),
     chargedPoints: Number(order.chargedPoints || 0),
@@ -381,6 +383,7 @@ export function legacyPassCheckEnvelope({
 export const LEGACY_ORDER_DETAIL_KEYS = Object.freeze([
   "approvalNumberMasked",
   "chargedPoints",
+  "consultationHref",
   "createdAt",
   "featureKey",
   "id",

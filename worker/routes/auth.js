@@ -4343,6 +4343,14 @@ async function handleWithdraw(request, env) {
   }
 
   try {
+    const { deleteYeoniBeautyAccountData } = await import("../yeoni-beauty/repository.js");
+    await deleteYeoniBeautyAccountData(User.db, objectId);
+  } catch {
+    partialFailure = true;
+    console.error("[auth/withdraw] yeoni beauty data delete failed");
+  }
+
+  try {
     await User.db.collection("deleted_account_logs").insertOne({
       userId,
       emailHash,

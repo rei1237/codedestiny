@@ -2,6 +2,7 @@ import { createHeukwolMock, HEUKWOL_MOCK_PROFILE, HEUKWOL_MOCK_SUBSCRIPTION } fr
 import http from 'node:http';
 import { createRecommendationMock, MOCK_RECOMMENDATION_TOKEN } from './fixtures/mock-recommendations.mjs';
 import { createTeaMock } from './fixtures/mock-tea-house.mjs';
+import { createYeoniBeautyMockHandler } from './fixtures/mock-yeoni-beauty.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sajuResponse, ziweiResponse, tarotResponse, nakshatraAiResponse } from './fixtures/mock-dev-responses.mjs';
 
@@ -40,6 +41,7 @@ export function createMockApiServer() {
   const profiles = new Map();
   const teaMock = createTeaMock();
   const recommendationMock = createRecommendationMock();
+  const yeoniBeautyMock = createYeoniBeautyMockHandler();
   let workshop;
   const heukwolEnabled=process.env.CD_MOCK_HEUKWOL_FLOW==='1' && process.env.NODE_ENV!=='production';
   const heukwolMock=createHeukwolMock();
@@ -54,6 +56,7 @@ export function createMockApiServer() {
     try {
       const url = new URL(req.url, 'http://127.0.0.1');
       const path = url.pathname.replace(/\/$/, '');
+      if (await yeoniBeautyMock(req, res, url, path)) return;
       const scenario = url.searchParams.get('mockScenario') || req.headers['x-mock-scenario'] || 'normal';
       if (!['normal', 'error', 'delay'].includes(scenario)) return send(400, { ok: false, error: 'INVALID_MOCK_SCENARIO' });
       if (scenario === 'error') return send(503, { ok: false, error: 'MOCK_TEMPORARY_FAILURE', message: '잠시 후 다시 시도해 주세요.' });

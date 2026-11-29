@@ -24,6 +24,7 @@ import biasStyles from '@/app/saju/destiny-bias/destiny-bias.module.css';
 import ResultReference from '@/components/fortune/ResultReference';
 import { ANSWER_FIRST_LAYOUT_V1 } from '@/lib/result-layout';
 
+const BeautyReading = dynamic(() => import('@/app/dev/yeoni-beauty/BeautyResultPreview'));
 const AiConsultDecks = dynamic(() => import('@/app/nakshatra/ai/AiConsultDecks'));
 const CodexReader = dynamic(() => import('@/src/features/master-love-codex/components/CodexReader'));
 const SavedNeoDocuments = dynamic(() => import('@/src/features/neo-war-room/NeoOperationRoomResultPage').then(module => module.SavedNeoDocuments));
@@ -57,6 +58,7 @@ export default function StoredReading({ source, serviceId, value, status }: { so
     return <><div className={`${biasStyles.page} space-y-6 rounded-[var(--cd-r-card)] p-4`} style={{background:'var(--dbk-cream)'}}><BiasDestinyMainCard vm={snapshot} />{ANSWER_FIRST_LAYOUT_V1 ? <><BiasDestinyFiveSections vm={snapshot} /><ResultReference label={reader.evidence}><BiasDestinyElementChart vm={snapshot} /></ResultReference></> : <><BiasDestinyElementChart vm={snapshot} /><BiasDestinyFiveSections vm={snapshot} /></>}</div></>;
   }
   if (source === 'destiny-bias') return <IncompleteBiasReading row={row} notice={c.formatUnavailable} noBody={c.noBody} />;
+  if (source === 'yeoni-beauty' && row.version === 2) return <div className="rounded-2xl bg-[#fffaf5] p-4 text-[#28243a]"><BeautyReading result={row as unknown as import('@/app/dev/yeoni-beauty/BeautyResultPreview').BeautyPreviewResult} mock={false} /></div>;
   if (source === 'chat-consultation' && Array.isArray(row.chapters) && Array.isArray(row.manifest)) return <div data-saved-consultation className={`${chatTheme.room} ${row.persona === 'neo' ? consultationTheme.starlight : ''}`} style={{height:'auto',display:'block',overflow:'visible',padding:20,borderRadius:20}}><ConsultationResult row={row as ChatConsultation} readOnly onNew={() => window.location.assign('/fortune-chat/')} /></div>;
   if (source === 'fusion' && Object.keys(object(row.result)).some(key => key.endsWith('Section'))) return <SavedFusionReading result={row.result as FusionResult} locale={locale} />;
   if (source === 'neo' && row.initialBriefing) return <div className={styles.night}><SavedNeoDocuments session={row as NeoResultSession} locale={locale as LoadingLocale} /><SavedChapters showEmpty={false} value={Object.fromEntries(Object.entries(row).filter(([key]) => !['initialBriefing','refinedOrder','question','selectedMethod','topic','compatSummary'].includes(key)))} /></div>;

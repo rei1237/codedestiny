@@ -369,6 +369,15 @@ describe("탈퇴 처리 — 비식별화 범위", () => {
     expect(collectionCalls.get("pointhistories").deleteMany).toHaveBeenCalledTimes(1);
   });
 
+  test("연이 뷰티 입력과 결과는 계정 범위에서 지우고 거래 원장은 기존 방식으로 보존한다", async () => {
+    expect((await callWithdraw()).payload.partialFailure).toBe(false);
+    const [filter, options] = collectionCalls.get("yeoni_beauty_deliveries").deleteMany.mock.calls[0];
+    expect(String(filter.userId)).toBe(USER_ID);
+    expect(filter._id).toEqual({ $gte: `${USER_ID}:`, $lt: `${USER_ID};` });
+    expect(options).toEqual({ maxTimeMS: 8000 });
+    expect(collectionCalls.get("payments").deleteMany).not.toHaveBeenCalled();
+  });
+
   // 🔴 프로필 카드는 생년월일·출생시각·출생지 좌표를 담고 TTL 이 없다. 익명화로는 남는다.
   test("ProfileCard 는 삭제된다 — 탈퇴 후 생년월일·출생지가 서버에 남지 않는다", async () => {
     await callWithdraw();

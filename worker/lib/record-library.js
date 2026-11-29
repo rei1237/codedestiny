@@ -56,6 +56,10 @@ function retryHeld(doc, status, now) {
 }
 export function recordStatus(doc, source, now = Date.now()) {
   // 라이트 사주 풀이는 해금 행이다. 목록 조건이 ACTIVE 만 고르므로 열람 가능한 저장 상태다.
+  if (source.id === 'yeoni-beauty') {
+    if (['refund_pending','refund_review'].includes(doc.status)) return 'refund_pending';
+    if (doc.status === 'queued') return 'generating';
+  }
   if (source.id === 'saju-bundle') return doc.status === 'ACTIVE' ? 'saved' : 'revoked';
   const refund = doc.llmMeta?.deliveryRefund?.status;
   if (refund === 'refunded') return 'revoked';
@@ -257,13 +261,13 @@ function withoutSecrets(value) {
   if (typeof value.toHexString === 'function') return value.toHexString();
   return Object.fromEntries(Object.entries(value).filter(([key]) => !/token|authorization|password|secret|^(?:lease.*|lock|llmMeta|generationCheckpoint|providerResponse|resumeInputs|resumeBody|prompt|systemPrompt|tasks|internalBasis|source|provider|engineMeta)$/i.test(key)).map(([key, item]) => [key, withoutSecrets(item)]));
 }
-export async function readRecord(userId, sourceId, id) {
+export async function readRecord(userId, sourceId, id, env, { getCollection = collectionFor, beautyService } = {}) {
   const source = RECORD_SERVICES.find(item => item.id === sourceId);
   if (!source || !id || id.length > 240) return null;
   let recordId = id;
   if (source.idField === '_id' && source.id !== 'chat-consultation' && mongoose.Types.ObjectId.isValid(id)) recordId = new mongoose.Types.ObjectId(id);
   const identity = source.idField !== '_id' && mongoose.Types.ObjectId.isValid(id) ? { $or: [{ [source.idField]: id }, { _id: new mongoose.Types.ObjectId(id) }] } : { [source.idField]: recordId };
-  const doc = await collectionFor(source).findOne({ $and: [ownerQuery(userId), sourceCondition(source), identity] });
+  const doc = await getCollection(source).findOne({ $and: [ownerQuery(userId), sourceCondition(source), identity] });
   if (!doc) return null;
   if (source.id === 'chat-consultation') doc.manifestCount = doc.snapshot?.manifest?.length || 0;
   doc.partCount = Object.keys(doc.metadata?.paidNarrative?.parts || doc.generationCheckpoint?.parts || {}).length;
@@ -283,6 +287,14 @@ export async function readRecord(userId, sourceId, id) {
   if (source.id === 'codex' && record.status === 'completed') {
     const { isCodexArchiveComplete } = await import('../routes/master-love-codex.js');
     if (!isCodexArchiveComplete(doc)) { record.status = 'partial'; record.nativeHref = ''; }
+  }
+  if (source.id === 'yeoni-beauty') {
+    if (record.status === 'revoked') throw createHttpError(403, '취소·환급된 결과예요.', { code: 'RESULT_REVOKED' });
+    if (record.status !== 'completed') return { record, content: {} };
+    const { createBeautyOrderService } = await import('../yeoni-beauty/work.js');
+    const result = await (beautyService || createBeautyOrderService(env)).read(userId, id);
+    if (result.status !== 200 || !result.data.result) throw createHttpError(403, '현재 열 수 있는 결과가 없어요.', { code: 'RESULT_REVOKED' });
+    return { record, content: result.data.result };
   }
   if (record.status === 'revoked' || (record.serviceId && source.featureKey !== '' && await isStoredPaidResultRevoked(userId, record.serviceId, doc)) ||
       (source.dynamic && (doc.featureKey || doc.featureId) && await isStoredPaidResultRevoked(userId, doc.featureKey || doc.featureId, doc))) {

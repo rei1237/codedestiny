@@ -23,7 +23,7 @@ const SITE_SEO_NOINDEX_PREFIXES_BEFORE = [
   "/saju/love-simulation", "/secret-house_real", "/destiny-poker", "/mini-games", "/fortune/date",
   "/saju/crystals/start", // 2026-11-11 사주 원석 추천 질문·결과 화면
   "/saju/compatibility/premium", // 2026-11-20 사주 고급 궁합 입력·결과 화면
-  "/neo-operation-room/strategy-books", "/records", "/consultations", "/api", "/api-hello-test", "/admin", "/auth",
+  "/neo-operation-room/strategy-books", "/records", "/yeoni-beauty", "/consultations", "/api", "/api-hello-test", "/admin", "/auth",
   "/login", "/signup", "/profile", "/payment", "/payments", "/checkout", "/success", "/fail", "/debug", "/test",
   "/dev-status", "/me", "/my", "/points", "/account/delete", "/premium-unlock", "/result", "/results",
   "/report/progress", "/diary", "/animal/physio", "/maya", "/oracle/royal-tea", "/oracle/sikojen-povailu",
@@ -48,6 +48,7 @@ const SITEMAP_NOINDEX_PREFIXES_BEFORE = [
   "/oracle/juyuk", "/oracle/hwatu", "/blog", "/fortune/sikojen-povailu", "/guides/category", "/flower",
 ];
 const SITEMAP_PRIVATE_PATTERNS_BEFORE = [
+  /^\/yeoni-beauty(?:\/|$)/,
   /^\/api(?:\/|$)/, /^\/admin(?:\/|$)/, /^\/auth(?:\/|$)/, /^\/login(?:\/|$)/, /^\/signup(?:\/|$)/,
   /^\/me(?:\/|$)/, /^\/my(?:\/|$)/, /^\/points(?:\/|$)/, /^\/profile(?:\/|$)/, /^\/payment(?:\/|$)/,
   /^\/payments(?:\/|$)/, /^\/checkout(?:\/|$)/, /^\/premium-unlock(?:\/|$)/, /^\/account\/password(?:\/|$)/,
@@ -64,6 +65,12 @@ test("derived lists equal the literals they replace", () => {
   assert.equal(SITEMAP_NOINDEX_PREFIXES.length, SITEMAP_NOINDEX_PREFIXES_BEFORE.length);
   assert.deepEqual(sorted(SITEMAP_PRIVATE_ROUTE_PATTERNS.map(String)), sorted(SITEMAP_PRIVATE_PATTERNS_BEFORE.map(String)));
   assert.equal(SITEMAP_PRIVATE_ROUTE_PATTERNS.length, SITEMAP_PRIVATE_PATTERNS_BEFORE.length);
+});
+
+test("beauty results and their API stay out of search", () => {
+  assert.equal(isMetaNoindexPath("/yeoni-beauty/?orderId=sample"), true);
+  assert.equal(isSitemapExcludedPath("/yeoni-beauty/"), true);
+  assert.equal(isSitemapExcludedPath("/api/yeoni-beauty/read"), true);
 });
 
 test("ledger entries are well formed and unique", () => {
