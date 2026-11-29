@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-11-29
-next: 전체 Jest 실행 결과와 수정한 실패 스위트를 확인해 검증을 마치고, 기존 main CI 차단이 해소되면 main 전달과 승인된 production 배포를 완료한다.
+next: 기존 main CI의 Toss 번들 용량 초과에 대한 수정 범위 답변 또는 해소를 확인한 뒤, main 전달과 승인된 production 배포를 완료한다. 로컬 구현 검증은 완료했다.
 ---
 
 # 꿀꿀운세 유료 LLM 전달 안정화
@@ -74,7 +74,7 @@ next: 전체 Jest 실행 결과와 수정한 실패 스위트를 확인해 검�
 - [x] 결제 전 입력 저장·결제 승인 발행·전용 큐
 - [x] 손금의 결과 선저장 및 별도 영냥이/Toss 경로를 보존하며 꿀꿀 narrative18·native19·dedicated3 연결
 - [x] 보관함/진행 상태/완료 이메일/운영 경보
-- [ ] mock 및 모바일 검증, 작은 커밋
+- [x] mock 및 모바일 검증, 작은 커밋
 - [ ] main 반영·pre-push·push·CI 확인
 - [ ] 승인된 운영 배포·SHA/smoke 확인
 - [ ] 기존 고객 선별 복구안 제시(실행 승인 별도)
@@ -130,3 +130,13 @@ next: 전체 Jest 실행 결과와 수정한 실패 스위트를 확인해 검�
 - 남은공식계획은 env-parity부터 `.tmp/ggul-remaining-critical.log`로이어실행하다 ai-prompt-billing-policy의이전handler signature가드에서멈췄다. `e80499e1c6`으로정책가드의새구조인식만수정해PASS. 가격/증빙/멱등가드유지. 이후pass-snapshot부터계속한 `.tmp/ggul-final-critical.log`(session62491)는 모든 static/Worker build/encoding을통과한뒤전체Jest실행중.
 - Jest 발견: 찻집guest응답필드회귀는`c35a8f1275`에서기존401 paymentRequired/pricing/paymentPayload·transient503보존으로수정. naming fixture300초는새330초정본에서만료되지않으므로정본상수+1초로수정. love-secret length recovery는VMhelper주입(`7475a0e1aa`). auth.withdraw는새준비의도삭제 mock누락으로partialFailure가되던fixture를수정하고계정범위삭제회귀1개추가(root미커밋).
 - 최신제품소스Worker dry-run build PASS, 위실패4 suites함께178/178 PASS(`.tmp/ggul-worker-final.log`, `.tmp/ggul-jest-failed-rerun.log`, session15273완료). 사주stale guard2개는옛시간fixture라native_preparation담당보완중. 전체Jest나머지실패여부를끝까지확인할것.
+
+## 로컬 구현 검증 완료 — 이 절이 위 진행 기록보다 우선한다
+
+- 구현·테스트 마지막 커밋은 `8558f61a3b7c5d8e7eb5b151683a1ff61a5bc9d9`. auth 삭제 fixture와 계정 범위 회귀는 `d911bc8c97`, 사주 잠금 경계는 `8558f61a3b`으로 커밋했다. 제품 코드 변경은 그 전에 끝났다. 공유 워크트리의 다른 담당자들도 완료 상태다.
+- 전체 Jest session62491은 종료했다. 522 suites 중516 PASS/5 FAIL/1 skipped, 9,126 tests 중9,109 PASS/16 FAIL/1 skipped. 실패 파일은 fortune-tea-house-honey-drops, naming-prompt-v2.route, paid-report-length-recovery, auth.withdraw, saju-ai-consultation-stale.guard 5개뿐이다. 앞의4개 함께178 PASS, 마지막 사주16 PASS로 모두 재검증했다. 전체 명령을 다시 실행한 것은 아니다.
+- check:fast가 선택한 나머지 명령은 모두 실행했다. paid-gate78/78, lint/typecheck, Node 실패 파일105/105, Jest 실패 파일194/194, 정적 계약·예산·설정·인코딩, 최신제품소스Worker dry-run build PASS. 검증 중 실LLM·실결제·운영 고객 데이터 쓰기는 없었다. 실행 이력 요약은 `docs/paid-llm-delivery-reliability-2026-11-29.md`에도 보존했다.
+- 앞선 pre-push는 a901c242df에서 통과했다. 최종 문서 커밋 뒤 `npm run check:pre-push`로 커밋된 최신 트리를 검사하고 실제 출력은 최종 보고한다. 추가 소스 수정이 없다면 이미 통과한 전체 검사를 반복하지 않는다.
+- mock dev94926 종료, 전체Jest62491 종료. task35 브라우저 검수도 finish했다. 자기 `.tmp/ggul-*` 로그·스크립트·캡처는 요약을 문서로 옮긴 후 정리한다. 이 문서와 미전달 커밋이 있는 워크트리는 배포까지 보존한다.
+- **외부 차단 유지:** origin/main f84d74f960c728c80791ea0a46fced2b359f47bd / CI46263478647의 기존 Toss 번들 초과 실패. 질문 미응답, 수정 범위 승인이나 CI 해소를 가정하지 않는다. CI 반복 폴링, push, production dispatch는 하지 않았다. 로컬 구현 완료를 운영 전달 완료로 보고하지 않는다.
+- 다음 단계는 CI 수정 범위 답변 또는 다른 작업의 해소 확인이다. 승인되면100MB 제한을 유지하고 기능 누락 없이 별도 수정·검증한다. main이 정상화된 뒤 최신 main을 안전하게 통합하고 pre-push→원격 main fast-forward→CI 단회 확인→승인된 production workflow→동일 SHA/스모크/큐 소비자 확인을 진행한다. 주 main 체크아웃의 다른 세션 작업은 건드리지 않는다. 실LLM/실결제 및 기존 실패 고객 재생성·환불은 별도 승인 경계를 유지한다.
