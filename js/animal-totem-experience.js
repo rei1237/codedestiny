@@ -867,7 +867,10 @@
       var requestId = state.requestId;
       state.requestId = requestId;
 
-      await registerTotemPaidIntent(spec.featureKey);
+      var preparedOwner = currentDeliveryOwner();
+      var prepared = await registerTotemPaidIntent(spec.featureKey);
+      if (currentDeliveryOwner() !== preparedOwner) return false;
+      if (prepared.alreadyPaid) return true;
       var immediate = global._cdCoinGatePerUse(
         spec.cost,
         spec.reason,
@@ -920,7 +923,7 @@
       return true;
     } catch (error) {
       console.error("[animal-totem][common-coin-gate]", error);
-      global.alert(animalTotemText("payment.processError"));
+      global.alert(error && error.code === "INTENT_STORAGE_UNAVAILABLE" ? error.message : animalTotemText("payment.processError"));
       return false;
     } finally {
       togglePaymentOverlay(false);
@@ -1130,13 +1133,20 @@
     return payload;
   }
   // 결제창 전에 결제 뒤 보낼 본문을 서버에 맡긴다(worker/lib/paid-narrative-intent.js) — 결제 뒤 창이 닫혀도
-  // 서버가 결제를 확인하면 이 본문으로 생성을 이어 간다. 응답은 쓰지 않고 1.5초 넘게 기다리지 않는다.
-  function registerTotemPaidIntent(featureKey) {
-    var engine = global.AnimalTotemContentEngine, sent;
-    if (!engine || !state.spread || !featureKey) return Promise.resolve();
+  // 서버가 저장을 확인한 경우에만 결제를 연다. 실패한 저장으로 결제를 계속하지 않는다.
+  async function registerTotemPaidIntent(featureKey) {
+    var engine = global.AnimalTotemContentEngine;
+    var failure = function() { return Object.assign(new Error("상담 내용을 저장하지 못했어요. 잠시 후 다시 시도해 주세요."), { code: "INTENT_STORAGE_UNAVAILABLE" }); };
+    if (!engine || !state.spread || !featureKey) throw failure();
     var headers = { "Content-Type": "application/json" }, token = getAuthToken(); if (token) headers.Authorization = "Bearer " + token;
-    try { sent = fetch("/api/paid-narrative/intent?featureKey=" + encodeURIComponent(featureKey), { method: "POST", headers: headers, credentials: "include", keepalive: true, body: JSON.stringify(buildTotemNarrativeBody(engine)) }).catch(function() {}); } catch (_) { return Promise.resolve(); }
-    return Promise.race([sent, new Promise(function(resolve) { setTimeout(resolve, 1500); })]);
+    var controller = new AbortController(), timer = setTimeout(function() { controller.abort(); }, 15000);
+    try {
+      var response = await fetch("/api/paid-narrative/intent?featureKey=" + encodeURIComponent(featureKey), { method: "POST", headers: headers, credentials: "include", signal: controller.signal, body: JSON.stringify(buildTotemNarrativeBody(engine)) });
+      var data = await response.json();
+      if (response.status !== 200 || data?.ok !== true || (data.registered !== true && data.reason !== "EXECUTION_EXISTS")) throw failure();
+      return { alreadyPaid: data.alreadyPaid === true };
+    } catch (_) { throw failure(); }
+    finally { clearTimeout(timer); }
   }
   function requestYeoniNarrative() {
     var engine = global.AnimalTotemContentEngine;

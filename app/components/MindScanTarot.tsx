@@ -1741,7 +1741,11 @@ export default function MindScanTarot() {
         return;
       }
 
-      if (recoveryRef.current?.body.requestId === paidRequestIdRef.current) await registerPaidNarrativeIntent("tarot-mindscan", recoveryRef.current.body);
+      if (!recoveryRef.current || recoveryRef.current.body.requestId !== paidRequestIdRef.current) throw new Error(copy.paymentNotConfirmedError);
+      const preparedOwner = mindscanOwner();
+      const prepared = await registerPaidNarrativeIntent("tarot-mindscan", recoveryRef.current.body);
+      if (mindscanOwner() !== preparedOwner) return;
+      if (prepared.alreadyPaid) { await executeReading(); return; }
       const paymentResult = await ensurePaidAccess({
         featureKey: "tarot-mindscan",
         cost: lookupServerCoinPrice("tarot-mindscan"),

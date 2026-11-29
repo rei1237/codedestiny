@@ -5,8 +5,12 @@ const vm = require('node:vm');
 const ts = require('typescript');
 const source = fs.readFileSync(require('node:path').join(__dirname, '../../app/_lib/oracle-delivery.ts'), 'utf8');
 const exportsMock = {};
-vm.runInNewContext(ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText, { exports: exportsMock, setTimeout });
-const { continueOracleDelivery } = exportsMock;
+let intentFetcher;
+vm.runInNewContext(ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText, {
+  exports: exportsMock, setTimeout, clearTimeout, AbortController,
+  require: name => { assert.equal(name, './auth-client'); return { authFetch: (...args) => intentFetcher(...args) }; },
+});
+const { continueOracleDelivery, registerPaidNarrativeIntent } = exportsMock;
 const original = { requestId: 'original-paid-request', cards: [{ cardId: 'M00' }], transactionId: 'original-evidence' };
 const pending = { ok: true, status: 'partial', saved: false, resultId: 'saved-result', sections: [{ key: 'first', body: 'saved part' }] };
 const complete = { ...pending, status: 'completed', saved: true, consultation: { coreQuestion: 'complete' } };
@@ -54,4 +58,24 @@ test('mindscan uses its own route and waits for confirmed reading storage', asyn
       return new Response(JSON.stringify({ ...pending, status: calls === 1 ? 'partial' : 'completed', saved: calls > 1, reading: { sections: [] } }), { status: calls === 1 ? 202 : 200 });
     } });
   assert.equal(result.saved, true); assert.equal(calls, 2);
+});
+
+test('checkout preparation waits for the confirmed input and returns an existing purchase without a new gate', async () => {
+  let release; const pendingSave = new Promise(resolve => { release = resolve; }), events = [];
+  intentFetcher = async (url, init) => { events.push('save'); assert.match(url, /featureKey=tarot-mindscan$/); assert.deepEqual(JSON.parse(init.body), original); await pendingSave; return new Response(JSON.stringify({ok:true,registered:true})); };
+  const prepared = registerPaidNarrativeIntent('tarot-mindscan', original).then(value => { events.push('confirmed'); return value; });
+  await new Promise(resolve => setTimeout(resolve, 5)); assert.deepEqual(events, ['save']);
+  release(); assert.equal((await prepared).alreadyPaid, false); assert.deepEqual(events, ['save','confirmed']);
+  intentFetcher = async () => new Response(JSON.stringify({ok:true,registered:false,reason:'EXECUTION_EXISTS',alreadyPaid:true}));
+  assert.equal((await registerPaidNarrativeIntent('tarot-mindscan', original)).alreadyPaid, true);
+});
+
+test('rejected, malformed and disconnected input saves never permit checkout', async () => {
+  let gates = 0;
+  for (const fetcher of [async () => new Response(JSON.stringify({ok:false}), {status:503}), async () => new Response(JSON.stringify({ok:true}), {status:200}),
+    async () => new Response('not json'), async () => { throw Error('offline'); }]) {
+    intentFetcher = fetcher;
+    await assert.rejects(async () => { await registerPaidNarrativeIntent('tarot-mindscan', original); gates++; }, /상담 내용을 저장하지 못했어요/);
+  }
+  assert.equal(gates, 0);
 });

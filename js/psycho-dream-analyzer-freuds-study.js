@@ -784,11 +784,17 @@
     finally { clearTimeout(timer); }
   }
   // 결제창 전에 결제 뒤 보낼 본문을 서버에 맡긴다(worker/lib/paid-narrative-intent.js) — 결제 뒤 창이 닫혀도
-  // 서버가 결제를 확인하면 이 본문으로 생성을 이어 간다. 응답은 쓰지 않고 1.5초 넘게 기다리지 않는다.
-  function registerPaidIntent(body) {
+  // 서버가 저장을 확인한 경우에만 결제를 연다. 실패한 저장으로 결제를 계속하지 않는다.
+  async function registerPaidIntent(body) {
     var headers = { "Content-Type": "application/json" }, token = getAuthToken(); if (token) headers.Authorization = "Bearer " + token;
-    var sent; try { sent = fetch(getPsychoApiBase() + "/api/paid-narrative/intent?featureKey=dream-psycho-analysis", { method: "POST", headers: headers, credentials: "include", keepalive: true, body: JSON.stringify(body) }).catch(function() {}); } catch (_) { return Promise.resolve(); }
-    return Promise.race([sent, new Promise(function(resolve) { setTimeout(resolve, 1500); })]);
+    var controller = new AbortController(), timer = setTimeout(function() { controller.abort(); }, 15000);
+    try {
+      var response = await fetch(getPsychoApiBase() + "/api/paid-narrative/intent?featureKey=dream-psycho-analysis", { method: "POST", headers: headers, credentials: "include", signal: controller.signal, body: JSON.stringify(body) });
+      var data = await response.json();
+      if (response.status !== 200 || data?.ok !== true || (data.registered !== true && data.reason !== "EXECUTION_EXISTS")) throw new Error("INTENT_STORAGE_UNAVAILABLE");
+      return { alreadyPaid: data.alreadyPaid === true };
+    } catch (_) { throw new Error("상담 내용을 저장하지 못했어요. 잠시 후 다시 시도해 주세요."); }
+    finally { clearTimeout(timer); }
   }
   function showPaidProgress(message, canRetry) {
     var host = $(RESULT_SCREEN_ID); if (!host) return;
@@ -853,14 +859,17 @@
     var body = { requestId: "psycho-dream:" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 9), dreamText: dreamText };
     var epoch = paidEpoch, granted = false; state.uiLocked = true;
     try {
-      await registerPaidIntent(body);
+      var prepared = await registerPaidIntent(body);
+      if (epoch !== paidEpoch) return false;
+      if (prepared.alreadyPaid) { setScreen("loading"); startLoading(); return await runPaidDream(body); }
       var result = await window._cdCoinGatePerUse(cost, psychoDreamText("reportMeta"), function() { granted = true; }, function() { granted = false; }, {
         featureKey: "dream-psycho-analysis", serviceKey: "dream-psycho-analysis", requestId: body.requestId,
         resume: { kind: "psycho-dream-analysis", action: "openPsychoDreamModal", args: body }
       });
       if (epoch !== paidEpoch || (!granted && result?.ok !== true)) return false;
       setScreen("loading"); startLoading(); return await runPaidDream(body);
-    } finally { if (epoch === paidEpoch) state.uiLocked = false; }
+    } catch (error) { if (epoch === paidEpoch) setError(error.message || psychoDreamText("analysisFailed")); return false; }
+    finally { if (epoch === paidEpoch) state.uiLocked = false; }
   }
   async function resumePaidDream(descriptor) {
     if (!syncPaidOwner()) return false;

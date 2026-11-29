@@ -10,6 +10,7 @@ import { isPaidResultRevoked } from "./paid-result-revocation.js";
 import { countPaidReportBodyChars, dropRepeatedReportSentences, hasRepeatedReportPassage } from "./paid-report-quality.js";
 import { selectNarrativeCandidate, narrativeRepairTask, narrativePriorDigest, normalizeNarrativeBody, narrativeTextFromJson, NARRATIVE_RESPONSE_SCHEMA } from "./paid-narrative-candidate.js";
 import { runWithPaidGenerationContext, getPaidGenerationRaw } from "./paid-generation-context.js";
+import { paidDeliveryLeaseMs } from './ggul-delivery-context.js';
 
 const hash = value => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const failure = resultId => Object.assign(new Error("Result storage unavailable"), { code: "RESULT_STORAGE_UNAVAILABLE", resultId });
@@ -132,6 +133,10 @@ export async function runPaidNarrativeDelivery(request, env, auth, body, { featu
     await verifyRecovery(doc);
   };
   await verifyNativeRecovery();
+  if (!doc && request.method !== 'GET' && !resumeId && !nativeOrigin) {
+    const { checkPaidNarrativeIntentInput } = await import('./paid-narrative-intent.js');
+    if (!await checkPaidNarrativeIntentInput(env, { userId, featureKey, body })) return json({ ok: false, reason: 'INPUT_MISMATCH' }, { status: 409 });
+  }
   const original = doc?.metadata?.paidNarrative?.body || body;
   // C3b: once a refund is requested, approved or settled, a POST must not re-verify (re-settle a pass) or
   // generate missing parts for free. GET, a completed result and a held (exhausted) partial still deliver.
@@ -160,7 +165,7 @@ export async function runPaidNarrativeDelivery(request, env, auth, body, { featu
   };
   if (doc?.premiumStatus === "completed" || doc?.metadata?.paidNarrative?.exhaustionClaimed || request.method === "GET") return deliver();
   const now = new Date(), token = randomUUID();
-  const lock = { token, until: new Date(now.getTime() + 120000) };
+  const lock = { token, until: new Date(now.getTime() + paidDeliveryLeaseMs(120000)) };
   if (doc?.lock?.token && new Date(doc.lock.until) > now) return deliver(true);
   if (!doc) {
     const baseSeed = await seed(original);
@@ -203,6 +208,10 @@ export async function runPaidNarrativeDelivery(request, env, auth, body, { featu
     timeoutAt: new Date(Date.now() + 600000) }); };
   try {
     if (nativeOrigin) await verify(original, doc);
+    if (env.GGUL_DELIVERY_QUEUE) {
+      const { enqueueGgulDelivery } = await import('./ggul-delivery-queue.js');
+      if (await enqueueGgulDelivery(env, { service: 'paid-narrative', userId: String(userId), recordId: executionKey })) return deliver(true);
+    }
     for (const task of state.tasks) {
       const draft = state.drafts?.[task.id] || (!state.parts[task.id] && recoverSavedPart?.(task, state));
       if (!state.parts[task.id] && draft && v2) {

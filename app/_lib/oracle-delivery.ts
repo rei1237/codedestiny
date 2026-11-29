@@ -13,12 +13,23 @@ export const needsTarotRedraw = (data?: { reason?: string } | null) => Boolean(d
 
 // Before checkout, send the exact first POST body through the same authFetch (its locale rewrite included) so
 // the server keeps it as a payment intent (worker/lib/paid-narrative-intent.js): a page that dies after payment
-// still leaves the server its input. The reply is unused and checkout never waits more than 1.5 s for it.
-export function registerPaidNarrativeIntent(featureKey: string, body: Record<string, unknown>): Promise<void> {
-  const sent = import('./auth-client').then(({ authFetch }) => authFetch(`/api/paid-narrative/intent?featureKey=${encodeURIComponent(featureKey)}`, {
-    method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-  })).then(() => undefined, () => undefined);
-  return Promise.race([sent, new Promise<void>(resolve => setTimeout(resolve, 1500))]);
+// still leaves the server its input. A timeout or rejected save must not open checkout.
+export async function registerPaidNarrativeIntent(featureKey: string, body: Record<string, unknown>): Promise<{ alreadyPaid: boolean }> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  try {
+    const { authFetch } = await import('./auth-client');
+    const response = await authFetch(`/api/paid-narrative/intent?featureKey=${encodeURIComponent(featureKey)}`, {
+      method: 'POST', signal: controller.signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+    const data = await response.json();
+    if (response.status !== 200 || data?.ok !== true || (data.registered !== true && data.reason !== 'EXECUTION_EXISTS')) {
+      throw Object.assign(new Error('상담 내용을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.'), { code: data?.reason || 'INTENT_STORAGE_UNAVAILABLE' });
+    }
+    return { alreadyPaid: data.alreadyPaid === true };
+  } catch (error) {
+    throw Object.assign(new Error('상담 내용을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.'), { code: (error as { code?: string })?.code || 'INTENT_STORAGE_UNAVAILABLE' });
+  } finally { clearTimeout(timer); }
 }
 
 // Each request saves one bounded part; transport retries keep the same identity.

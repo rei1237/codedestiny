@@ -29,6 +29,7 @@ const model={find:filter=>{const rows=docs.filter(doc=>matches(doc,filter));let 
  countDocuments:async filter=>docs.filter(doc=>matches(doc,filter)).length,
  findOneAndUpdate:(filter,update,options={})=>{writes.push(clone(update));let doc=docs.find(doc=>matches(doc,filter));if(doc)patch(doc,update.$set||{});else if(options.upsert)doc=insert(filter,update);return query(doc||null);},
  updateOne:async(filter,update,options={})=>{writes.push(clone(update));const doc=docs.find(doc=>matches(doc,filter));
+  if(fault==='unwritten')throw Error('storage unavailable');if(fault==='unconfirmed')return {acknowledged:true};
   if(doc){patch(doc,update.$set||{});return {matchedCount:1};}if(!options.upsert)return {matchedCount:0};insert(filter,update);
   // The write lands and only its reply fails: a duplicate-key race or a lost connection.
   if(fault==='duplicate'||fault==='lost'){const failure=fault;fault=null;throw failure==='duplicate'?Object.assign(Error('E11000'),{code:11000}):Error('network lost');}
@@ -96,7 +97,7 @@ test('registration stores only the exact route body and stays invisible to deliv
 });
 test('a paid, unverifiable or crowded request is not registered',async()=>{
  paid=true;expect(await reason(await register(dream,original()))).toEqual([409,'ALREADY_PAID']);paid=null;expect(await reason(await register(dream,original()))).toEqual([503,'VERIFY_UNAVAILABLE']);
- paid=false;for(let i=0;i<20;i++)docs.push({_id:'other-'+i,userId:owner,executionKey:'paid-intent:other-'+i,featureKey:dream,status:'awaiting_payment'});
+ paid=false;for(let i=0;i<20;i++)docs.push({_id:'other-'+i,userId:owner,executionKey:'paid-intent:other-'+i,featureKey:dream,status:'awaiting_payment',timeoutAt:new Date(Date.now()+86400000)});
  expect(await reason(await register(dream,original()))).toEqual([429,'TOO_MANY_INTENTS']);expect(docs).toHaveLength(20);
 });
 test('totem and oracle bodies register only under the key their route derives',async()=>{
@@ -127,7 +128,7 @@ test('a page that returns after promotion continues the same record and keeps th
 });
 test('a page that reaches the route first owns the delivery and the intent closes',async()=>{
  await register(dream,original());paid=true;expect((await post({...original(),transactionId:'pay-1'})).status).toBe(202);
- expect(await (await register(dream,original())).json()).toEqual({ok:true,registered:false,reason:'EXECUTION_EXISTS'});
+ expect(await (await register(dream,original())).json()).toEqual({ok:true,registered:false,alreadyPaid:true,reason:'EXECUTION_EXISTS'});
  expect(outcomes(await tick(360000))).toEqual(['execution_exists']);
  expect(docs.map(doc=>doc.executionKey)).toEqual([key()]);expect(docs[0].metadata).not.toHaveProperty('paidNarrativeProof');expect(proofs.map(proof=>proof.requireExisting===true)).toEqual([true,false]);
 });
@@ -144,9 +145,62 @@ test('a run reopened by the free retry resumes without a second payment check',a
 test('refunds, admin access and verification outages never create a delivery',async()=>{
  await register(dream,original());paid=true;revoked=true;expect(outcomes(await tick(360000))).toEqual(['revoked']);expect(docs).toEqual([]);
  revoked=false;paid='admin';expect((await register(dream,original())).status).toBe(200);expect(outcomes(await tick(360000))).toEqual(['unpaid']);
- paid=null;expect(outcomes(await tick(3600000))).toEqual(['degraded']);expect(outcomes(await tick(3600000))).toEqual(['degraded']);
+ paid=null;expect(outcomes(await tick(3600000))).toEqual(['degraded']);expect(outcomes(await tick(3600000))).toEqual([]);
  expect(docs).toHaveLength(1);expect(docs[0]).toMatchObject({status:'awaiting_payment',metadata:{paidIntent:{attempts:1,errors:0}}});
- expect((await tick(90000000)).intents).toMatchObject({expired:1,scanned:0});expect(docs).toEqual([]);expect(provider).not.toHaveBeenCalled();
+ expect((await tick(90000000)).intents).toMatchObject({expired:0,scanned:1});expect(docs).toHaveLength(1);expect(docs[0].retentionUntil).toBeNull();expect(provider).not.toHaveBeenCalled();
+});
+
+test('registration confirms writes, preserves original inputs and never refreshes their recovery budget',async()=>{
+ for(const failure of ['unwritten','unconfirmed']){
+  fault=failure;expect(await reason(await register(dream,original()))).toEqual([503,'INTENT_STORAGE_UNAVAILABLE']);expect(docs).toEqual([]);
+ }
+ fault='lost';expect((await register(dream,original())).status).toBe(200);expect(docs).toHaveLength(1);
+ const stored=clone(docs[0]);docs[0].metadata.paidIntent.errors=2;
+ expect((await register(dream,{...original(),transactionId:'checkout-evidence'})).status).toBe(200);
+ expect(docs[0].metadata.paidIntent.body).toEqual(original());expect(docs[0].metadata.paidIntent.errors).toBe(2);
+ expect(docs[0].timeoutAt).toEqual(stored.timeoutAt);expect(docs[0].retentionUntil).toBeNull();expect(docs[0].metadata.paidIntent.seeded.tasks.length).toBeGreaterThan(0);
+ expect(await reason(await register(dream,{...original(),dreamText:'다른 꿈을 입력한 내용입니다.'}))).toEqual([409,'INPUT_MISMATCH']);
+ paid=true;expect((await register(dream,original())).status).toBe(200);expect(await (await register(dream,original())).json()).toMatchObject({alreadyPaid:true});
+ expect(await intent.checkPaidNarrativeIntentInput({}, {userId:owner,featureKey:dream,body:{...original(),...evidence}})).toBe(true);
+ expect(await intent.checkPaidNarrativeIntentInput({}, {userId:owner,featureKey:dream,body:{...original(),dreamText:'다른 입력입니다.'}})).toBe(false);
+ expect(await reason(await post({...original(),...evidence,dreamText:'다른 입력입니다.'}))).toEqual([409,'INPUT_MISMATCH']);expect(provider).not.toHaveBeenCalled();
+});
+
+test('competing registrations keep the first input instead of overwriting the paid snapshot',async()=>{
+ const responses=await Promise.all([register(dream,original()),register(dream,{...original(),dreamText:'서로 다른 꿈의 내용을 입력합니다.'})]);
+ expect(responses.map(response=>response.status).sort()).toEqual([200,409]);expect(docs).toHaveLength(1);
+ expect(docs[0].metadata.paidIntent.body).toEqual(original());expect(provider).not.toHaveBeenCalled();
+});
+
+test('expired and unverifiable intent is retained and a later purchase can promote it immediately',async()=>{
+ await register(dream,original());const draft=docs[0];draft.timeoutAt=new Date(Date.now()-86400000);draft.retentionUntil=new Date(Date.now()-1000);
+ paid=null;expect(outcomes(await promote(90000000))).toEqual(['degraded']);expect(docs).toHaveLength(1);expect(docs[0].retentionUntil).toBeNull();
+ paid=true;const enqueue=jest.fn(async()=>true),purchase={userId:owner,featureKey:dream,requestId};
+ expect((await intent.promotePaidIntentForPurchase({}, {...purchase,userId:'64b7f2a1c3d4e5f601234568'},{enqueue})).outcome).toBe('not_found');expect(enqueue).not.toHaveBeenCalled();
+ expect(await intent.promotePaidIntentForPurchase({},purchase,{enqueue})).toEqual({executionKey:key(),featureKey:dream,outcome:'promoted'});
+ expect(enqueue).toHaveBeenCalledWith({}, {service:'paid-narrative',userId:owner,recordId:key()});expect(docs).toHaveLength(1);
+ expect((await intent.promotePaidIntentForPurchase({},purchase,{enqueue})).outcome).toBe('execution_exists');expect(docs).toHaveLength(1);expect(provider).not.toHaveBeenCalled();
+});
+
+test('an outbox storage failure keeps the prepared input until the same execution is queued',async()=>{
+ await fresh();const purchase={userId:owner,featureKey:dream,requestId},enqueue=jest.fn(async()=>{throw Object.assign(Error('outbox unavailable'),{code:'OUTBOX_STORAGE_UNAVAILABLE'});});
+ expect((await intent.promotePaidIntentForPurchase({},purchase,{enqueue})).outcome).toBe('OUTBOX_STORAGE_UNAVAILABLE');
+ expect(docs.map(doc=>doc.status).sort()).toEqual(['awaiting_payment','pending']);
+ enqueue.mockImplementation(async()=>true);expect((await intent.promotePaidIntentForPurchase({},purchase,{enqueue})).outcome).toBe('execution_exists');expect(docs.map(doc=>doc.status)).toEqual(['pending']);
+ expect(provider).not.toHaveBeenCalled();expect(proofs.every(proof=>proof.requireExisting===true)).toBe(true);
+});
+
+test('server checkout guard requires the same owner, feature, request and confirmed durable input',async()=>{
+ const purchase={userId:owner,featureKey:dream,requestId};
+ expect(await intent.hasPaidNarrativeIntent({},purchase)).toBe(false);
+ await register(dream,original());expect(await intent.hasPaidNarrativeIntent({},purchase)).toBe(true);
+ expect(await intent.hasPaidNarrativeIntent({}, {...purchase,userId:'64b7f2a1c3d4e5f601234568'})).toBe(false);
+ expect(await intent.hasPaidNarrativeIntent({}, {...purchase,featureKey:'tarot-mindscan'})).toBe(false);
+ expect(await intent.hasPaidNarrativeIntent({}, {...purchase,requestId:'different-request'})).toBe(false);
+ docs[0].retentionUntil=new Date();expect(await intent.hasPaidNarrativeIntent({},purchase)).toBe(false);docs[0].retentionUntil=null;
+ paid=true;await intent.promotePaidIntentForPurchase({},purchase);expect(await intent.hasPaidNarrativeIntent({},purchase)).toBe(true);
+ docs[0].status='refunded';expect(await intent.hasPaidNarrativeIntent({},purchase)).toBe(false);
+ fault='exists';await expect(intent.hasPaidNarrativeIntent({},purchase)).rejects.toThrow('storage');
 });
 test('lost replies, duplicate keys and concurrent ticks settle on one record; repeated faults stop for review',async()=>{
  await register(dream,original());paid=true;fault='lost';expect(outcomes(await promote(360000))).toEqual(['PROMOTION_FAILED']);
