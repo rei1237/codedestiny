@@ -21,8 +21,8 @@ function loadTs(input){
  return mod.exports;
 }
 stubs['./useLandingPetMotion']=loadTs(fs.readFileSync(root+'/useLandingPetMotion.ts','utf8'));
-const PetMascot=loadTs(source).default;
-async function harness(run,{variant,reducedMotion=false}={}){
+const {default:PetMascot,RoomPetMascot}=loadTs(source);
+async function harness(run,{variant,reducedMotion=false,component=PetMascot}={}){
  const dom=new JSDOM('<div id="root"></div>',{url:'https://test.invalid'});
  dom.window.matchMedia=query=>({matches:reducedMotion&&query==='(prefers-reduced-motion: reduce)'});
  const saved=Object.fromEntries(['window','document','IS_REACT_ACT_ENVIRONMENT'].map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]));
@@ -30,7 +30,7 @@ async function harness(run,{variant,reducedMotion=false}={}){
  const host=document.getElementById('root'),root=createRoot(host);
  const calls=[];
  try{
-  await act(async()=>root.render(React.createElement(PetMascot,{variant,alt:'기다리는 영냥이',onReact:row=>calls.push(row)})));
+  await act(async()=>root.render(React.createElement(component,{variant,alt:'기다리는 영냥이',onReact:row=>calls.push(row)})));
   const btn=host.querySelector('button');
   const image=()=>btn.querySelector('[data-pet-sprite] img');
   const event=(type,w=0,h=0)=>act(async()=>{
@@ -83,6 +83,21 @@ test('missing and incorrect sprite metadata keep the original image with no retr
   });
  }
 });
+
+test('direct room entry preserves all four original atlas reactions and accessibility feedback',()=>harness(async({btn,host,calls,press,load,image})=>{
+ await press();await load(1024,1024);
+ for(let row=0;row<4;row++){
+  if(row)await press();
+  assert.equal(btn.dataset.petPlacement,'room');
+  assert.equal(btn.dataset.reaction,String(row));
+  assert.equal(btn.querySelector('[data-pet-sprite]').dataset.petSprite,'active');
+  assert.equal(image().style.getPropertyValue('--pet-row'),`${-row*25}%`);
+  assert.ok(host.querySelector('[role=status]').textContent);
+ }
+ assert.deepEqual(calls,[0,1,2,3]);
+ assert.match(image().getAttribute('src'),/mascot-reactions\.webp$/);
+ assert.equal(btn.querySelector('canvas'),null);
+},{component:RoomPetMascot}));
 test('reduced motion renders a static existing face without relying on CSS motion',()=>{
  assert.match(css,/@media\(prefers-reduced-motion:reduce\)[\s\S]*?animation:none!important/);
  assert.match(css,/width:400%; height:400%/);
