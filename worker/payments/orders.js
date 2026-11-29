@@ -1,4 +1,5 @@
 import { YEONI_BEAUTY_PRODUCT } from '../../lib/lifestyle/yeoni-beauty-contract.mjs';
+import { YEONI_BEAUTY_SALE_TERMS } from '../../lib/lifestyle/yeoni-beauty-sale.mjs';
 import { isChatFeatureKey } from '../../lib/fortune/chat-products.js';
 import { assertFeatureEnabled } from '../lib/billing-feature-registry.js';
 import { paymentOrderName, productNameForSnapshot } from '../lib/payment-product-name.js';
@@ -187,12 +188,13 @@ export async function createOrder(db, {
   if (birth) { profileId = birth.profileId; scope = birth.scope; }
   let beautyQuote;
   if (product.featureKey === YEONI_BEAUTY_PRODUCT.key) {
-    if (!YEONI_BEAUTY_PRODUCT.externalAiEnabled) throw paymentError('PRODUCT_SALE_DISABLED','새 주문을 준비 중이에요.');
+    if (!YEONI_BEAUTY_SALE_TERMS?.methods.includes('single_purchase')) throw paymentError('PRODUCT_SALE_DISABLED','새 주문을 준비 중이에요.');
+    if (paymentMethod !== 'card_general') throw paymentError('INVALID_REQUEST','이 상품의 단건 결제 수단을 확인해 주세요.');
     const { assertBeautyCheckout } = await import('../yeoni-beauty/billing.js');
     beautyQuote = await assertBeautyCheckout(db, { userId, requestId, product, paymentMethod, moonstoneDiscount, paypalCharge });
     idempotencyKey = requestId;
     profileId = partnerProfileId = contentKey = scope = '';
-    returnPath = YEONI_BEAUTY_PRODUCT.path;
+    returnPath = `${YEONI_BEAUTY_PRODUCT.path}?orderId=${requestId}`;
     ga4PurchaseContext = growthAttribution = paidResume = null;
   }
   let fortunePaymentGeneration;

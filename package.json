@@ -463,6 +463,7 @@
     "saju:images": "node scripts/fetch-saju-images.mjs",
     "smoke:pexels": "node scripts/smoke-pexels-images.mjs",
     "qa:destiny-bias-touch": "node scripts/qa-destiny-bias-touch-check.mjs",
+    "qa:yeoni-beauty": "npm run test:jest -- --runInBand --runTestsByPath __tests__/worker/yeoni-beauty-checkout.test.js __tests__/worker/yeoni-beauty-integration.test.js __tests__/worker/yeoni-beauty-contract.test.js __tests__/worker/yeoni-beauty-data.test.js __tests__/worker/yeoni-beauty-generation.test.js && node --test __tests__/ui/yeoni-beauty-flow.test.mjs __tests__/ui/mock-dev.test.mjs",
     "audit:files": "node scripts/audit-unused-files.mjs",
     "audit:duplicates": "node scripts/audit-unused-files.mjs --duplicates",
     "audit:cleanup": "node scripts/audit-unused-files.mjs --all",

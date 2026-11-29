@@ -5,6 +5,7 @@ import brewingStyles from './brewing-comic.module.css';
 import { BRAND_FACTS } from '../../lib/brand/brand-facts.mjs';
 import Image from 'next/image';
 import { YEONI_BEAUTY_PRODUCT } from '../../lib/lifestyle/yeoni-beauty-contract.mjs';
+import { YEONI_BEAUTY_SALE_TERMS } from '../../lib/lifestyle/yeoni-beauty-sale.mjs';
 import { buildSeoMetadata } from '../../lib/seo';
 import { siteSeo } from '../../lib/seo/siteSeo';
 import { RECIPES, recipePath, recipeImage } from '../../lib/lifestyle/recipes.mjs';
@@ -39,12 +40,12 @@ export default function RecipesPage() {
       <YeoniTip introduction>불 없이 만드는 샐러드, 바삭한 토스트, 따뜻한 국수까지 준비했어요. 각 레시피의 재료와 조리 시간을 먼저 살펴보고, 오늘의 여유에 맞춰 골라 보세요.</YeoniTip>
       <a className={linkClass} href="#recipes">레시피 고르기</a>
     </section>
-    {process.env.CD_MOCK_DEV === '1' && (
+    {(process.env.CD_MOCK_DEV === '1' || (YEONI_BEAUTY_PRODUCT.publicEntryEnabled && YEONI_BEAUTY_SALE_TERMS)) && (
       <aside className={beautyStyles.beautyEntry} aria-labelledby="recipes-beauty-title" data-cd-no-trans>
         <Image src="/images/master-profiles/yeoni-love-portrait-360.webp" width={360} height={432}
           alt="" loading="lazy" sizes="(max-width: 580px) 88px, 112px" />
         <div>
-          <p className={beautyStyles.badge}>가꾸는 레시피 · 모의 미리보기</p>
+          <p className={beautyStyles.badge}>{process.env.CD_MOCK_DEV === '1' ? '가꾸는 레시피 · 모의 미리보기' : '가꾸는 레시피'}</p>
           <h2 id="recipes-beauty-title">{YEONI_BEAUTY_PRODUCT.title}</h2>
           <p>오행에서 고른 화장 색과 방법, 아침·저녁 관리 순서, 어울리는 음식을 살펴봐요.</p>
           <Link href={YEONI_BEAUTY_PRODUCT.path} prefetch={false} className={beautyStyles.link}>뷰티 레시피 보기</Link>

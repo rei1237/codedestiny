@@ -1,7 +1,8 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { authFetch } from '@/app/_lib/auth-client';
 import { getAuthState, refreshAuth, useAuthStore } from '@/app/_lib/auth-store';
+import { YEONI_BEAUTY_ORDER_ID } from '@/lib/lifestyle/yeoni-beauty-contract.mjs';
 import BeautyResultPreview, { type BeautyPreviewResult } from '../dev/yeoni-beauty/BeautyResultPreview';
 import styles from '../dev/yeoni-beauty/preview.module.css';
 
@@ -14,34 +15,68 @@ const labels: Record<string, string> = {
   refunded: '환급 또는 원 차감 복원이 확인됐어요.', unavailable: '현재 이 결과를 열 수 없어요.',
   content_deleted: '개인화 결과를 삭제했어요.',
 };
+const accountId = (user: ReturnType<typeof getAuthState>['user']) => String(user?.id || user?._id || user?.userId || '');
+
+async function request(name: string, id?: string, signal?: AbortSignal) {
+  const response = await authFetch(`/api/yeoni-beauty/${name}`, { method: 'POST', cache: 'no-store', signal,
+    headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(id ? { orderId: id } : {}) });
+  return response.json();
+}
 
 export default function BeautyOrderPanel() {
   const auth = useAuthStore();
-  const [initial, setInitial] = useState('');
+  const [initial, setInitial] = useState<{ id: string; paymentId: string } | null>(null);
   const [record, setRecord] = useState<State | null>(null);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const owner = String(auth.user?.id || auth.user?.userId || '');
+  const owner = accountId(auth.user);
+  const manual = useRef(false);
   useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get('orderId') || '';
-    if (/^yb-[a-f0-9]{32}$/.test(id)) setInitial(id);
+    const query = new URLSearchParams(window.location.search);
+    const id = query.get('orderId') || '';
+    const paymentId = query.get('paymentId') || '';
+    if (YEONI_BEAUTY_ORDER_ID.test(id)) setInitial({ id, paymentId: /^cd[a-f0-9]{38}$/.test(paymentId) ? paymentId : '' });
     void refreshAuth({ silent: true }).catch(() => {});
   }, []);
   useEffect(() => { setRecord(null); setMessage(''); setConfirmDelete(false); }, [owner]);
+  useEffect(() => {
+    if (!initial || !owner || !auth.isAuthenticated) return;
+    const { id, paymentId } = initial;
+    manual.current = false;
+    const controller = new AbortController();
+    let timeout: ReturnType<typeof setTimeout>;
+    let attempts = 0;
+    async function poll() {
+      try {
+        const result = await request('status', id, controller.signal);
+        if (controller.signal.aborted || manual.current || owner !== accountId(getAuthState().user) || !result.ok) return;
+        setRecord(result);
+        if (['awaiting_payment', 'funding_pending', 'queued', 'generating'].includes(result.state) && ++attempts < 12)
+          timeout = setTimeout(() => void poll(), 5000);
+      } catch { /* The manual status action remains available. */ }
+    }
+    async function resume() {
+      if (paymentId) {
+        // A redirect identifier is a lookup hint. The common handler still checks the owner and PG facts.
+        await authFetch(`/api/payments/orders/${paymentId}/confirm`, {
+          method: 'POST', signal: controller.signal, headers: { 'Content-Type': 'application/json' }, body: '{}',
+        }).catch(() => {});
+      }
+      if (!controller.signal.aborted) await poll();
+    }
+    void resume();
+    return () => { controller.abort(); clearTimeout(timeout); };
+  }, [initial, owner, auth.isAuthenticated]);
   async function action(op: string, orderId?: string) {
     if (busy || !auth.isAuthenticated) return;
+    manual.current = true;
     setBusy(true);
     setMessage('');
     try {
-      const request = async (name: string, id?: string) => {
-        const response = await authFetch(`/api/yeoni-beauty/${name}`, { method: 'POST', cache: 'no-store',
-          headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(id ? { orderId: id } : {}) });
-        return response.json();
-      };
       let result = await request(op, orderId);
       if (result.ok && (op === 'latest' || op === 'status') && result.state === 'completed') result = await request('read', result.orderId);
-      if (String(getAuthState().user?.id || getAuthState().user?.userId || '') !== owner) return;
+      if (accountId(getAuthState().user) !== owner) return;
       if (result.ok) {
         setRecord(result);
         setConfirmDelete(false);
@@ -53,7 +88,7 @@ export default function BeautyOrderPanel() {
     finally { setBusy(false); }
   }
 
-  const id = record?.orderId || initial;
+  const id = record?.orderId || initial?.id;
   return <section className={styles.panel} aria-labelledby="beauty-owned">
     <h2 id="beauty-owned">내 뷰티 레시피</h2>
     {auth.authReady && !auth.isAuthenticated ? <a className={styles.primary} href="/login/?next=%2Fyeoni-beauty%2F">로그인하고 결과 보기</a>

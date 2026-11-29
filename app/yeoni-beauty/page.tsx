@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import { YEONI_BEAUTY_PRODUCT } from '@/lib/lifestyle/yeoni-beauty-contract.mjs';
 import { YEONI_BEAUTY_POLICY } from '@/lib/lifestyle/yeoni-beauty-policy.mjs';
+import { YEONI_BEAUTY_SALE_TERMS } from '@/lib/lifestyle/yeoni-beauty-sale.mjs';
+import BeautyCheckout from './BeautyCheckout';
 import BeautyOrderPanel from './BeautyOrderPanel';
 import styles from '../dev/yeoni-beauty/preview.module.css';
-import MockBeautyPage from './MockBeautyPage';
+import MockBeautyPage, { BeautyIntroduction } from './MockBeautyPage';
 
 export const metadata: Metadata = {
   title: YEONI_BEAUTY_PRODUCT.title,
@@ -14,6 +16,10 @@ export const metadata: Metadata = {
 
 export default function BeautyPage() {
   if (process.env.CD_MOCK_DEV === '1') return <MockBeautyPage />;
+  if (YEONI_BEAUTY_SALE_TERMS) return <BeautyIntroduction terms={YEONI_BEAUTY_SALE_TERMS}>
+    <BeautyCheckout terms={YEONI_BEAUTY_SALE_TERMS} />
+    <BeautyOrderPanel />
+  </BeautyIntroduction>;
   return <main lang="ko" className={styles.page} data-cd-no-trans translate="no">
     <section className={styles.panel}>
       <p className={styles.tag}>연이 · 가상 뷰티 가이드</p>
