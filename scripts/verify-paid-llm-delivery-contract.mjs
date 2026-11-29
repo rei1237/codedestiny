@@ -27,6 +27,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 // 공용 환불 경로: 기호 → 정의 파일. 라우트 파일이 이 기호를 참조해야 "공용 경로로 환불한다"로 본다.
 export const SHARED_REFUND_PATHS = Object.freeze({
+  cancelPortOnePayment: "worker/lib/portone.js",
+  restoreMonthly: "worker/lib/consultation-delivery-refund.js",
+  restorePass: "worker/lib/consultation-delivery-refund.js",
   autoRefundSinglePaymentDeliveryFailure: "worker/lib/payment-refund.js",
   refundPaymentAsOperator: "worker/lib/payment-refund.js",
   settleFailedConsultationRefund: "worker/lib/consultation-delivery-refund.js",
@@ -122,6 +125,47 @@ export const RETRY_CRON_CHAIN = Object.freeze({
   [CODEX_RECOVERY_CRON]: ["worker/index.js", "runMasterLoveCodexRecovery"],
 });
 const STUCK_LIB = "worker/lib/paid-delivery-stuck.js";
+// Order-based delivery has its own bounded retry and immediate cancellation
+// contract. Verify its actual routes, original funding and scheduled settlement
+// instead of pretending it uses the legacy seven-day policy or adding a gap.
+export const BOUNDED_ORDER_RECOVERY = Object.freeze({
+  'neo-education': Object.freeze([
+    ['retry-route', 'worker/neo-education/routes.js', "'retry', 'cancel'"],
+    ['dispatch', 'worker/neo-education/routes.js', 'createNeoEducationOrderService(env, deps)[op](owner, body.orderId)'],
+    ['retry', 'worker/neo-education/work.js', 'async retry(owner, id)'],
+    ['budget', 'worker/neo-education/work.js', 'current.generation.attempts >= MAX_ATTEMPTS'],
+    ['funding', 'worker/neo-education/work.js', 'if (!await readNeoEducationFunding(tx, current, deps)) return current;'],
+    ['cancel', 'worker/neo-education/work.js', 'async cancel(owner, id)'],
+    ['reservation', 'worker/neo-education/work.js', "status: proof ? 'refund_pending' : 'cancelled_unpaid'"],
+    ['recovery', 'worker/neo-education/work.js', 'export async function recoverNeoEducationOrders('],
+    ['settlement', 'worker/neo-education/work.js', 'for (const row of refunds) await settleNeoEducationRefund(env, row, deps);'],
+    ['cron', 'worker/index.js', "import('./neo-education/work.js').then(({ recoverNeoEducationOrders }) => recoverNeoEducationOrders(env))"],
+  ]),
+});
+
+export function checkBoundedOrderRecovery({ contract, src }, policy = BOUNDED_ORDER_RECOVERY) {
+  const errors = [];
+  for (const [id, rules] of Object.entries(policy)) {
+    const entry = contract?.find(item => item.service === id);
+    if (!entry) errors.push(`${id}: 주문 기반 복구 계약이 없다`);
+    for (const [name, file, marker] of rules) {
+      if (file !== 'worker/index.js' && !entry?.files.includes(file)) errors.push(`${id}: ${name} 파일이 전달 계약에 없다`);
+      if (!src[file]?.includes(marker)) errors.push(`${id}: 주문 기반 복구 근거 ${name} 누락 — ${file}`);
+    }
+  }
+  return errors;
+}
+
+export function boundedOrderMutationCheck(input) {
+  const survivors = [];
+  for (const [id, rules] of Object.entries(BOUNDED_ORDER_RECOVERY)) {
+    for (const [name, file, marker] of rules) {
+      const src = { ...input.src, [file]: (input.src[file] || '').replaceAll(marker, '__bounded_mutated__') };
+      if (!checkBoundedOrderRecovery({ ...input, src }).some(error => error.startsWith(`${id}:`))) survivors.push(`${id}/${name}`);
+    }
+  }
+  return survivors;
+}
 // 아직 즉시 환불(다시 시도 우선 전) 서비스 — 정확히 일치해야 한다. R10 에서 서비스별로 RETRY_FIRST_POLICY 로 옮긴다.
 export const KNOWN_RETRY_PENDING = Object.freeze([
   "nakshatra-ai", "human-design-report", "destiny-compass-ai",
@@ -134,22 +178,22 @@ const importsFrom = (symbol, lib) => new RegExp(`import\\s*\\{[^}]*\\b${escapeRe
 const exportsFn = symbol => new RegExp(`export\\s+(?:async\\s+)?function\\s+${escapeRe(symbol)}\\b|export\\s+const\\s+${escapeRe(symbol)}\\b`);
 const countWord = (symbol, text) => (text.match(new RegExp(`\\b${escapeRe(symbol)}\\b`, "g")) || []).length;
 
-export function checkRetryFirst({ contract, src, genericStuckSettlers, signatureFeatureKeys, policy = RETRY_FIRST_POLICY, pending = KNOWN_RETRY_PENDING, cronChain = RETRY_CRON_CHAIN }) {
-  const errors = [];
+export function checkRetryFirst({ contract, src, genericStuckSettlers, signatureFeatureKeys, policy = RETRY_FIRST_POLICY, pending = KNOWN_RETRY_PENDING, cronChain = RETRY_CRON_CHAIN, bounded = BOUNDED_ORDER_RECOVERY }) {
+  const errors = checkBoundedOrderRecovery({ contract, src }, bounded);
   if (!Array.isArray(signatureFeatureKeys) || !signatureFeatureKeys.length) errors.push("대표 상담(saju-signature) 판매 키를 읽지 못했다 — lib/saju/saju-service-catalog.mjs");
   const byId = new Map((contract || []).map(e => [e?.service, e]));
   // 분류: 계약 서비스는 다시 시도 우선 또는 알려진 대기 목록 중 하나에 정확히 있어야 한다(미분류·이중 분류는 실패).
   for (const id of byId.keys()) {
-    const first = Object.hasOwn(policy, id), wait = pending.includes(id);
-    if (!first && !wait) errors.push(`${id}: 다시 시도 정책 미분류 — RETRY_FIRST_POLICY 에 근거를 붙이거나 KNOWN_RETRY_PENDING 에 올린다`);
-    if (first && wait) errors.push(`${id}: RETRY_FIRST_POLICY 와 KNOWN_RETRY_PENDING 에 동시에 있다 — 다시 시도 우선으로 옮겼다면 대기 목록에서 지운다`);
+    const first = Object.hasOwn(policy, id), wait = pending.includes(id), order = Object.hasOwn(bounded, id);
+    if (!first && !wait && !order) errors.push(`${id}: 다시 시도 정책 미분류 — 실제 복구 정책 근거를 등록한다`);
+    if (Number(first) + Number(wait) + Number(order) > 1) errors.push(`${id}: 다시 시도 정책에 중복 등록됐다`);
   }
   for (const id of pending) if (!byId.has(id)) errors.push(`KNOWN_RETRY_PENDING 의 '${id}' 가 전달 계약에 없다(낡은 항목)`);
   // 대표 상담은 전부 다시 시도 우선이어야 한다.
   for (const key of signatureFeatureKeys || []) {
     const owner = (contract || []).find(e => e?.featureKeys?.some(p => keyMatches(p, key)));
     if (!owner) errors.push(`대표 상담 판매 키 '${key}' 가 전달 계약에 없다`);
-    else if (!Object.hasOwn(policy, owner.service)) errors.push(`대표 상담 '${owner.service}'(${key}) 가 다시 시도 우선(RETRY_FIRST_POLICY) 이 아니다`);
+    else if (!Object.hasOwn(policy, owner.service) && !Object.hasOwn(bounded, owner.service)) errors.push(`대표 상담 '${owner.service}'(${key}) 가 다시 시도 우선 정책이 아니다`);
   }
   for (const [id, rule] of Object.entries(policy)) {
     const entry = byId.get(id);
@@ -438,6 +482,7 @@ async function main() {
   for (const s of saveBeforeChargeMutationCheck(input)) errors.push(`변이 검사(저장 후 결제): '${s}' 근거를 깨도 검증이 통과한다 — 그 검사는 아무것도 지키지 않는다`);
   errors.push(...checkRetryFirst(input));
   for (const s of retryFirstMutationCheck(input)) errors.push(`변이 검사(다시 시도 우선): '${s}' 근거를 지워도 검증이 통과한다 — 그 검사는 아무것도 지키지 않는다`);
+  for (const s of boundedOrderMutationCheck(input)) errors.push(`변이 검사(주문 복구): '${s}' 근거를 지워도 검증이 통과한다`);
   if (errors.length) {
     console.error(`verify:paid-llm-delivery FAIL (${errors.length})`);
     for (const e of errors) console.error(`  - ${e}`);
@@ -447,6 +492,7 @@ async function main() {
   console.log(`verify:paid-llm-delivery ok — 계약 ${input.contract.length}개, LLM 판매 키 ${input.llmFeatureKeys.length}개, 결제+LLM 파일 ${input.discovered.length}개, 전달 테스트 ${Object.keys(input.tests).length}개, 정체 자동 확정 ${input.stuckSettlers.length}개(경보만 ${KNOWN_STUCK_SETTLE_GAPS.length}개), 변이 ${input.contract.length}/${input.contract.length} 탐지`);
   const retryFirstCount = Object.keys(RETRY_FIRST_POLICY).length;
   console.log(`  다시 시도 우선 ${retryFirstCount}개(대표 상담 ${input.signatureFeatureKeys.length}종 — 실패 표지·/retry·/refund-request·7일 정산 크론), 대기 ${KNOWN_RETRY_PENDING.length}개, 변이 ${retryFirstCount * 4}/${retryFirstCount * 4} 탐지`);
+  console.log(`  주문 기반 복구 ${Object.keys(BOUNDED_ORDER_RECOVERY).length}개 — 제한 재시도·원결제 확인·제공 전 취소·환급 정산 크론 변이 확인`);
   const sbc = Object.keys(SAVE_BEFORE_CHARGE);
   console.log(`  저장 후 결제 ${sbc.length}개(${sbc.join(", ")}) — 생성 경로 결제 없음·저장 호출·기존 결제 확인 열람, 변이 ${sbc.length * 5}/${sbc.length * 5} 탐지`);
   if (gaps.length) console.log(`  알려진 자동 환불 구멍 ${gaps.length}개: ${gaps.map(e => e.service).join(", ")}`);
