@@ -60,12 +60,14 @@ test('DIY requires named review and evidence for every use condition and gates p
   const stub = {
     ...beautyContent('diy-review-pending'),
     title: '검증용 가상 후보',
-    review: { state: BEAUTY_REVIEW.expert, reviewer: 'mock reviewer', scope: 'mock scope', reviewedAt: '2026-11-29' },
-    use: { limits: ['검증 전 제공 금지'], steps: ['가상 데이터'], diy: Object.fromEntries(keys.map(key => [key, 'mock'])) },
-    sources: [{ url: 'https://example.test/evidence', checkedAt: '2026-11-29', covers: keys }],
+    review: { state: BEAUTY_REVIEW.expert, reviewer: 'mock reviewer', scope: 'mock scope', reviewedAt: '2026-11-29T09:00:00+09:00' },
+    use: { purpose: '가상 검증', limits: ['검증 전 제공 금지'], steps: ['가상 데이터'], diy: Object.fromEntries(keys.map(key => [key, 'mock'])) },
+    sources: [{ id: 'mock-evidence', title: '검증용 가상 출처', url: 'https://example.test/evidence', checkedAt: '2026-11-29', covers: keys }],
   };
   expect(canUseBeautyDiy(stub)).toBe(true);
   expect(canUseBeautyDiy({ ...stub, review: { ...stub.review, reviewer: '' } })).toBe(false);
+  expect(canUseBeautyDiy({ ...stub, review: { ...stub.review, reviewedAt: '2026-11-29' } })).toBe(false);
+  expect(canUseBeautyDiy({ ...stub, sources: [{ ...stub.sources[0], url: 'https://' }] })).toBe(false);
   expect(canUseBeautyDiy({ ...stub, sources: [{ ...stub.sources[0], covers: keys.slice(1) }] })).toBe(false);
   for (const materials of ['생레몬즙', '라임', '식초', '매운 고추', '고농도 소금', '원액 에센셜오일', '임의 생약', '자외선 차단제']) {
     expect(canUseBeautyDiy({ ...stub, use: { ...stub.use, diy: { ...stub.use.diy, materials } } })).toBe(false);

@@ -1,12 +1,18 @@
 import Link from 'next/link';
 import styles from './preview.module.css';
 
+const diyLabels = {
+  area: '사용 부위', materials: '재료', amount: '분량', duration: '사용 시간',
+  frequency: '사용 빈도', rinse: '세안', storageOrDisposal: '보관 또는 폐기',
+};
+
 type Card = {
   candidateId: string;
   title: string;
   summary: string;
   reason?: string;
-  use: { limits: string[]; steps: string[] };
+  use: { limits: string[]; steps: string[]; diy?: Record<keyof typeof diyLabels, string> };
+  sourceIds: string[];
 };
 
 type Report = {
@@ -31,9 +37,18 @@ function Cards({ cards }: { cards: Card[] }) {
     <li key={card.candidateId}>
       <strong>{card.title}</strong>
       <p>{card.reason || card.summary}</p>
+      <DiyConditions conditions={card.use.diy} />
       {[...card.use.steps, ...card.use.limits].map(line => <p key={line}>{line}</p>)}
+      {card.sourceIds.length > 0 && <p><a href={`#beauty-ref-${card.sourceIds[0]}`} aria-label={`${card.title}의 참고 자료`}>참고 자료</a></p>}
     </li>
   ))}</ol>;
+}
+
+function DiyConditions({ conditions }: { conditions?: NonNullable<Card['use']['diy']> }) {
+  if (!conditions) return null;
+  return <dl>{Object.entries(diyLabels).map(([key, label]) => (
+    <div key={key}><dt>{label}</dt><dd>{conditions[key as keyof typeof diyLabels]}</dd></div>
+  ))}</dl>;
 }
 
 export default function BeautyResultPreview({ result }: { result: BeautyPreviewResult }) {
@@ -64,7 +79,7 @@ export default function BeautyResultPreview({ result }: { result: BeautyPreviewR
       <p><Link href={result.foodRecipe.path} prefetch={false}>{result.foodRecipe.title}</Link></p>
       <h3>안내의 한계와 참고 자료</h3>
       {result.limitations.map(line => <p key={line}>{line}</p>)}
-      <ul>{result.references.map(ref => <li key={ref.id}><a href={ref.url}>{ref.title}</a> · {ref.checkedAt} 확인</li>)}</ul>
+      <ul>{result.references.map(ref => <li key={ref.id} id={`beauty-ref-${ref.id}`}><a href={ref.url}>{ref.title}</a> · {ref.checkedAt} 확인</li>)}</ul>
     </article>
   );
 }
