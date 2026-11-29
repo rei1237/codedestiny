@@ -32,11 +32,13 @@ test("compass storage errors cannot become a completed response", async () => {
 });
 
 test("human design quality pause preserves result and never closes or refunds execution", async () => {
+  const nativeDelivery = await import("../../worker/lib/ggul-native-delivery.js");
   const events = [];
   const section = { key: "a", status: "degraded", body: "읽을 수 있는 미완성 본문".repeat(50), attempts: 3, chars: 650 };
   let doc = { id: "owned", locale: "ko", status: "generating", sections: [section], waveCount: 1,
     lock: { token: "mine" }, basis: { snapshot: {}, allowed: {} } };
   const generate = runFunction("worker/routes/human-design-report.js", "handleGenerate", {
+    ...nativeDelivery,
     nativeTossContext: () => null,
     requireAuth: async () => ({ userId: "owner" }), readJson: async () => ({ reportId: "owned" }),
     verifyStoredHdAccess: async () => true, HD_REPORT_MAX_WAVES: 10, isHdPlan2: () => false,

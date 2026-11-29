@@ -11,6 +11,8 @@ import ts from 'typescript';
 import { expertSubchapterPromptLines } from '../../worker/lib/expert-subchapter-prompt.js';
 import { selectShinsalFacts, shinsalFactsPinned, selectLifeCalibration, lifeCalibrationPinned } from '../../worker/lib/engine-rollout.js';
 import { buildShinsalFactsBlock } from '../../lib/saju/shinsal-facts-block.mjs';
+import * as preparedDelivery from '../../worker/lib/ggul-prepared-delivery.js';
+import * as nativeDelivery from '../../worker/lib/ggul-native-delivery.js';
 import { GEMINI_INPUT_TOKEN_HARD_LIMIT } from '../../lib/gemini-input-token-limit.mjs';
 
 const root = process.cwd(), baseline = '692080c4e';
@@ -212,7 +214,7 @@ test('actual atomic claim and completion functions: 16 races, OFF retry, stale l
 test('actual saju handler: new ON request, mock payment/LLM, OFF partial resume, final delivery and reread retain one pin', async () => {
   const f = executionFixture(), consumed = new Set(), seen = [];
   const json = (body, init) => new Response(JSON.stringify(body), init);
-  Object.assign(f.ctx, { Request, Response, Headers, crypto: webcrypto,
+  Object.assign(f.ctx, { ...preparedDelivery, ...nativeDelivery, Request, Response, Headers, crypto: webcrypto,
     toAiLocale: () => 'ko', getAmbientAiLocale: () => 'ko', readJson: request => request.json(), json,
     console: { info() {}, warn() {}, error(...a) { throw Error(a.map(String).join(' ')); } },
     primePromptTemplateOverrides: async () => {}, buildSajuAIPrompt: api.buildSajuAIPrompt, buildSajuAIPromptWithDomain: api.buildSajuAIPromptWithDomain,
@@ -277,14 +279,14 @@ test('actual guardian paid seed selects only new saju; stored context resumes OF
   let seed, saved = null, generated = 0;
   const ctx = vm.createContext({ Request, Response, JSON, featureKey: 'guardian', executionId: () => 'turn', unavailable: () => ({ status: 503 }),
     connectDb: async () => {}, GUARDIAN_FORTUNE_RESULT_LENGTH: { min: 1 }, selectShinsalFacts,
-    ServiceExecutionTransaction: { findOne: () => ({ sort: () => ({ lean: async () => saved }) }) },
+    ServiceExecutionTransaction: { findOne: filter => ({ lean: async () => filter.status === 'awaiting_payment' ? null : saved, sort() { return this; } }) },
     guardianNarrativeAdapter: () => ({}),
     runPaidNarrativeDelivery: async (_request, _env, _auth, body, options) => {
       if (!saved) { await options.verify(body); seed = await options.seed(body); saved = { executionKey: 'turn' }; }
       generated++; return new Response(JSON.stringify({ ok: true, result: seed.context }));
     },
   });
-  load(ctx, 'worker/lib/guardian-paid-delivery.js', ['deliverGuardianPaid']);
+  load(ctx, 'worker/lib/guardian-paid-delivery.js', ['seedGuardianPaidNarrative', 'deliverGuardianPaid']);
   const env = { NODE_ENV: 'test', SAJU_GYEOKGUK_AUTHORITY_V2: 'true' }, optionsSeen = [];
   const request = { env, userId: 'owner', requestId: 'turn', input: { ...sample, category: 'saju', hasBirthTime: true },
     resolvePaidAccess: async () => ({ ok: true }), generator: () => { throw Error('REAL_LLM_FORBIDDEN'); },

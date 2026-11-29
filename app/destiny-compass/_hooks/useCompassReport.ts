@@ -313,10 +313,11 @@ export function useCompassReport(
     setState((prev) => ({ ...prev, phase: "paying", error: null }));
 
     const isCurrent = captureOwner();
+    const scope = captureLocaleScope();
     const originalRequestId = makeGateRequestId(FEATURE_KEY);
     try {
-      const prepared = await postJson('/api/destiny-compass-ai/prepare', { ...compassReportPayload(input, field, question, originalRequestId), requestId: originalRequestId }, WAVE_A_TIMEOUT_MS, locale);
-      if (!isCurrent()) return;
+      const prepared = await postJson('/api/destiny-compass-ai/prepare', { ...compassReportPayload(input, field, question, originalRequestId), requestId: originalRequestId }, WAVE_A_TIMEOUT_MS, scope.locale);
+      if (!isCurrent() || !scope.isCurrent()) return;
       if (prepared.status === 401) { redirectToLoginOnAuthRequired('LOGIN_REQUIRED'); return; }
       if (prepared.status !== 200 || prepared.data?.ok !== true) { setState(prev => ({ ...prev, phase: 'locked', error: copy.paymentIncompleteMessage })); return; }
       const gate = await ensurePaidAccess({
@@ -328,7 +329,7 @@ export function useCompassReport(
         resume: resumeWiring?.buildResume?.({ requestId: originalRequestId }),
       });
 
-      if (!isCurrent()) return;
+      if (!isCurrent() || !scope.isCurrent()) return;
       if (!gate.ok) {
         if (redirectToLoginOnAuthRequired(gate.code)) {
           setState((prev) => ({ ...prev, phase: "locked", error: copy.loginRedirectMessage }));
@@ -346,7 +347,7 @@ export function useCompassReport(
     } finally {
       if (isCurrent()) inFlight.current = false;
     }
-  }, [captureOwner, input, field, question, isPaying, ensurePaidAccess, generate, runWaveB, copy, resumeWiring]);
+  }, [captureOwner, captureLocaleScope, input, field, question, isPaying, ensurePaidAccess, generate, runWaveB, copy, resumeWiring]);
 
   /**
    * 결제 복귀 재개 — CompassApp 이 세션을 되살리고 증빙을 내려 주면 게이트를 건너뛰고 생성만 돈다.
