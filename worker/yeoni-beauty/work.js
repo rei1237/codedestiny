@@ -1,4 +1,5 @@
 import { YEONI_BEAUTY_PRODUCT as PRODUCT } from '../../lib/lifestyle/yeoni-beauty-contract.mjs';
+import { matchesYeoniBeautySaleTerms, YEONI_BEAUTY_SALE_TERMS } from '../../lib/lifestyle/yeoni-beauty-sale.mjs';
 import { Payment, User } from '../lib/models.js';
 import { createPaymentContext, withPaymentDb } from '../payments/db.js';
 import { findPassUsageEvidence } from '../payments/passes.js';
@@ -56,7 +57,8 @@ async function attachFunding(db, row, now, deps) {
   const proof = await readBeautyFunding(db, row, deps);
   if (!proof) return row;
   const attached = await db.findOneAndUpdate(BeautyOrder, { ...beautyIdentity(row.userId, row.id), ...spec, status: row.status },
-    { $set: { status: 'queued', payment: { ref: proof.ref, confirmedAt: now }, generation: { state: 'queued', attempts: 0, nextAt: now }, updatedAt: now } },
+    { $set: { status: 'queued', payment: { ref: proof.ref, confirmedAt: proof.payment?.paidAt || proof.pass?.createdAt || now },
+      generation: { state: 'queued', attempts: 0, nextAt: now }, updatedAt: now } },
     { returnDocument: 'after' });
   if (attached && proof.payment) {
     await db.updateOne(Payment, { _id: proof.payment._id }, { $set: { 'metadata.yeoniBeautyLinkedAt': now } });
@@ -266,7 +268,8 @@ export async function fundBeautyOrder(env, owner, id, deps = {}) {
     await publish(env, owner, id);
     return createBeautyOrderService(env, deps).status(owner, id);
   }
-  if (!enabled.ok || !PRODUCT.newSalesEnabled || !PRODUCT.externalAiEnabled) return bad(409, 'PRODUCT_SALE_DISABLED');
+  if (!enabled.ok || !YEONI_BEAUTY_SALE_TERMS) return bad(409, 'PRODUCT_SALE_DISABLED');
+  if (!matchesYeoniBeautySaleTerms(row.purchase)) return bad(409, 'ORDER_TERMS_CHANGED');
   assertProductSaleNotPaused(PRODUCT.key, env);
   const product = resolveProduct(spec);
   if (row.purchase.passCost !== product.priceCoins || row.purchase.monthlyCost !== product.monthlyCost)

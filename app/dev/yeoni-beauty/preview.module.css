@@ -19,7 +19,8 @@
   outline: 3px solid #ab536f;
   outline-offset: 3px;
 }
-.page section[id] { scroll-margin-block-start: 5rem; }
+.page :is(a, button, select) { scroll-margin-block-end: calc(var(--cd-mnav-offset, 92px) + 12px); }
+.page :is(section, h2)[id] { scroll-margin-block-start: 5rem; }
 .crumb {
   display: flex; gap: .4rem; align-items: center; width: fit-content; padding-inline: .65rem;
   margin-block-end: .35rem; color: #fffaf5; background: var(--beauty-night); border-radius: 1rem; font-size: .9rem;
