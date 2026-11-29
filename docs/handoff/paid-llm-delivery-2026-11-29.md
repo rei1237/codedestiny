@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-11-30
-next: 승인된 Toss 번들 용량 수정을 구현·검증하고, CI 통과를 확인한 뒤 production 배포를 완료한다.
+next: 남은 Jest 결과 확인 후 최신 main 통합·pre-push·push, 해당 SHA의 CI 통과 뒤 production 배포와 런타임·큐 연결을 확인한다.
 ---
 
 # 꿀꿀운세 유료 LLM 전달 안정화
@@ -153,3 +153,12 @@ next: 승인된 Toss 번들 용량 수정을 구현·검증하고, CI 통과를 
 - 검토 중 실제 Toss 경계 보완: fusion의 native onDeferred는 false 반환. 웹 큐 접수는 원본을 소유자 범위로 다시 읽고 Toss 표지 또는 fusion의 immutable Toss 구매 연결이 있으면 false를 반환해 기존 native 처리/cron을 보존한다. 원본 없음·읽기 실패는 큐에 접수하지 않는다. 신규 adapter/queue/fusion Jest3 suites151 PASS, 관련 lint/paid-delivery 계약 PASS.
 - 추가 check:fast 계획은 `.tmp/toss-check-plan.log`. 실제 `.tmp/toss-check-fast.log`는 paid-gate78/78·변경/전체lint 통과 후 sitemap 원장 드리프트로 중단. npm run sitemap:generate 실행(시그니처5, 기존 기간운세 날짜순환501 변경). generator 산출물은 남아 있으며 임의 날짜 조작 아님. 이후 같은 계획 verify:sitemap-drift부터 이어 `.tmp/toss-remaining-checks.log` 실행 중(session18292), sitemap/typecheck PASS, 전체Node 진행 중. 끝까지 결과와 뒤이어 Jest/Worker 검사 확인할 것. 통과 단계를 다시 전부 반복하지 않는다.
 - 임시 파일은 이번 `.tmp/toss-*`만 소유. 기준 build30580/fixed40022 종료, native tests95417/queue151 tests48498/lint44557 종료. `apps/toss/node_modules`는 이번 워크트리에 npm ci로 설치한 독립 디렉터리. 원래 공유 root node_modules junction은 그대로다. 배포 후 워크트리 배수 시 주의.
+
+## 2026-11-30 최종 전달 직전
+
+- 로컬 HEAD `ab134d857e38c7e50a9238e9e86b503f1ba15148`. 이번 후속 구현은 `e3037b08d7`(방 번들), `86b7321171`(Toss 실행 경계)로 커밋했다. sitemap 산출물도 ab134d857e에 포함되어 작업 폴더는 clean이었다.
+- 이어 실행한 공식 계획에서 전체 Node **6,117/6,117 PASS**, 정적 결제·AI·복구·설정 가드 PASS, Worker dry-run build PASS(gzip6,651.51KiB), entry encoding PASS. 현재 마지막 전체 Jest 실행 중(session18292, `.tmp/toss-remaining-checks.log`). 파일별 worker 교체 경고가 출력되며 아직 최종 결과는 없다.
+- fetch 후 origin/main이 `01124de4db5570491454e0b7c2b0d0151a954477`로10커밋 전진했다. 다른 작업의 후기 기능·Toss 이미지 경로 수정은 보존한다. 그 tip의 CI46321579657은 success였고, 운영 릴리스46321084942는 확인 시 진행 중이었다. 이번 작업의 CI/배포 성공으로 간주하지 않는다.
+- 읽기 merge-tree 결과 충돌은 `config/sitemap-lastmod.json`의 시그니처뿐이다. 실제 merge는 검사 종료 후 실행하고 병합한 소스 기준 generator로 원장을 재생성한다. 자동 병합된 index/public 미러도 sync:public 정합 검사를 한다. 결제·큐 소스 충돌 없음.
+- 다른 세션의 `a2911e0b2c` Toss URL 변환은 이번 직접 import와 공존 가능하다. 이미지 원본·기능을 보존하며 최종 Linux CI에서 실제 패키지 크기를 확인한다. 다른 세션 문서/워크트리는 닫거나 삭제하지 않는다.
+- 배포 후 읽기 큐 probe `.tmp/toss-live-queues.mjs` 준비(아직 실행 전). production ggul/dlq 및 기존 영냥이 consumer가 `code-destiny-web`인지 확인한다. credential은 기존 환경 파일에서 읽고 출력하지 않는다. 건강 집계는 기존 `audit-ggul-delivery-health.mjs --db code_destiny`, SHA는 `verify-deployed-sha.mjs --sha=<배포 SHA>`를 사용한다.
