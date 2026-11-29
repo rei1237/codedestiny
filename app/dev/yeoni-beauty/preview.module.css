@@ -85,6 +85,9 @@
 
 .reading {
   scroll-margin-top: 5rem;
+}
+
+.reading, .profileStates, .terms {
   padding: clamp(1rem, 4vw, 2rem);
   background: var(--cd-surface);
   border: 1px solid var(--cd-border);
@@ -144,9 +147,43 @@
   color: var(--cd-text-muted);
 }
 
-.previewLink:focus-visible, .profileStates summary:focus-visible {
+.previewLink:focus-visible, .profileStates summary:focus-visible, .inputPreview select:focus-visible {
   outline: 2px solid var(--cd-focus-ring);
   outline-offset: 3px;
+}
+
+.inputPreview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.85rem 1rem;
+  align-items: end;
+  margin-block: 1rem;
+}
+
+.inputPreview label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.inputPreview select {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--cd-border);
+  border-radius: var(--cd-r-control);
+  background: var(--cd-surface);
+  color: var(--cd-text);
+}
+
+.inputPreview button {
+  justify-self: start;
+  margin-block-start: 0;
+}
+
+.resultActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 @media (max-width: 37.5rem) {

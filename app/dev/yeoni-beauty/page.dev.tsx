@@ -7,10 +7,12 @@ import {
 } from '@/lib/lifestyle/yeoni-beauty-contract.mjs';
 import { getExpertCharacter } from '@/src/features/expert-characters';
 import styles from './preview.module.css';
+import BeautyInputPreview from './BeautyInputPreview';
 
 export const metadata: Metadata = {
   title: `${YEONI_BEAUTY_PRODUCT.title} 개발 미리보기`,
   robots: { index: false, follow: false },
+  referrer: 'no-referrer',
 };
 
 const sampleTheme = {
@@ -62,7 +64,7 @@ export default function YeoniBeautyPreviewPage() {
   const ready = isYeoniBeautyResult(sample, { theme, candidateIds: ['mock-label', 'mock-familiar'] });
 
   return (
-    <main className={styles.page} lang="ko">
+    <main className={styles.page} lang="ko" translate="no" data-cd-no-trans>
       <header className={styles.hero}>
         <div className={styles.heroCopy}>
           <h1>{YEONI_BEAUTY_PRODUCT.title}</h1>
@@ -113,10 +115,12 @@ export default function YeoniBeautyPreviewPage() {
         ))}
       </section>
 
+      {process.env.NEXT_PUBLIC_MOCK_DEV === '1' && <BeautyInputPreview />}
+
       <section className={styles.terms} aria-labelledby="terms-heading">
         <h2 id="terms-heading">이용 안내</h2>
         <p>제공 예정인 개인화 결과는 생성형 AI가 검토된 뷰티 정보와 선택한 선호 항목을 바탕으로 정리해요. 오행은 문화적 테마로 풀어드려요.</p>
-        <p>가격과 제공 시간은 확정되면 안내해요. 이 개발 화면에서는 입력과 결제를 받지 않아요.</p>
+        <p>가격과 제공 시간은 확정되면 안내해요. 개발 화면은 가상 프로필과 선택값으로 검수할 수 있어요.</p>
       </section>
     </main>
   );

@@ -1,0 +1,41 @@
+import { calculateNatalSaju } from '../../lib/korean-calendar/natal.js';
+import { projectApprovedGyeokguk } from '../../lib/saju/gyeokguk-authority.mjs';
+import { resolveYeoniBeautyTheme } from '../../lib/lifestyle/yeoni-beauty-contract.mjs';
+
+const PROFILE_PROJECTION = 'birth.year birth.month birth.day birth.hour birth.minute birth.timeUnknown birth.calType location.label location.tz location.lng -_id';
+
+export async function readYeoniBeautyProfile(ProfileCard, userId, profileId) {
+  return ProfileCard.findOne({ userId, profileId }).select(PROFILE_PROJECTION).lean();
+}
+
+export function deriveYeoniBeautyTheme(profile) {
+  const { birth, location } = profile ?? {};
+  const birthParts = [birth?.year, birth?.month, birth?.day, birth?.hour, birth?.minute];
+  // Legacy profiles can have default coordinates even when a city was never selected.
+  if (birth?.timeUnknown !== false || !birthParts.every(Number.isInteger)
+    || !['solar', 'lunar', 'lunar_leap'].includes(birth.calType)
+    || typeof location?.label !== 'string' || !location.label.trim()
+    || !location.tz || !Number.isFinite(location.lng)
+    || birth.hour < 0 || birth.hour > 23 || birth.minute < 0 || birth.minute > 59) return null;
+
+  const pad = value => String(value).padStart(2, '0');
+  try {
+    const { pillars, calculationMeta } = calculateNatalSaju({
+      birthDate: `${birth.year}-${pad(birth.month)}-${pad(birth.day)}`,
+      birthTime: `${pad(birth.hour)}:${pad(birth.minute)}`,
+      calendarType: birth.calType,
+      birthPlace: { timezone: location.tz, longitude: location.lng },
+    });
+    const rows = Object.fromEntries(Object.entries(pillars).map(([position, [stem, branch]]) => [
+      position, { stem, branch },
+    ]));
+    const { yongshinAnalysis } = projectApprovedGyeokguk(rows);
+    return resolveYeoniBeautyTheme({
+      status: yongshinAnalysis.status,
+      usefulCandidates: yongshinAnalysis.usefulCandidates,
+      calculationVersion: `${calculationMeta.engineVersion}:${calculationMeta.policyVersion}:${yongshinAnalysis.calculationVersion}`,
+    });
+  } catch {
+    return null;
+  }
+}

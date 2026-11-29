@@ -6,6 +6,7 @@ import {
   parseYeoniBeautyInput,
   resolveYeoniBeautyOrderAccess,
   resolveYeoniBeautyTheme,
+  YEONI_BEAUTY_GENERATION_RULE,
   YEONI_BEAUTY_PRODUCT,
 } from '../../lib/lifestyle/yeoni-beauty-contract.mjs';
 
@@ -78,8 +79,12 @@ test('the new sales pause leaves verified owner orders serviceable', () => {
 test('accepts only declared preference values and a profile reference', () => {
   expect(parseYeoniBeautyInput(preferences)).toStrictEqual(preferences);
   expect(parseYeoniBeautyInput({ ...preferences, budgetKRW: null })).not.toBeNull();
+  expect(parseYeoniBeautyInput({ profileId: '프로필_1', goal: 'any' })).toStrictEqual({
+    profileId: '프로필_1', goal: 'any', texturePreference: 'unknown',
+    fragrancePreference: 'unknown', budgetKRW: 'unknown', routineMinutes: 'unknown',
+  });
   for (const value of [
-    { profileId: '' }, { profileId: 'x'.repeat(81) }, { goal: 'diagnosis' },
+    { profileId: '' }, { profileId: 'x'.repeat(81) }, { profileId: 'profile?name=secret' }, { goal: 'diagnosis' },
     { budgetKRW: '30000' }, { routineMinutes: 20 }, { birthDate: 'mock' },
     { skinType: 'dry' }, { allergies: [] }, { medications: [] }, { diseaseHistory: [] },
     { treatmentHistory: [] }, { photo: 'mock' }, { question: 'mock' }, { consultation: {} },
@@ -100,7 +105,11 @@ test('preserves multiple approved candidates and leaves uncertain data without a
 
 test('projects a minimal AI payload from preferences and server-selected copy', () => {
   const candidate = { id: candidateIds[0], reviewedText: '선정된 예시 자료', birthDate: 'mock', element: 'wood' };
-  expect(buildYeoniBeautyAiInput(preferences, [candidate])).toStrictEqual({
+  const choices = { ...preferences };
+  delete choices.profileId;
+  expect(buildYeoniBeautyAiInput(choices, [candidate], theme)).toStrictEqual({
+    instructions: YEONI_BEAUTY_GENERATION_RULE,
+    theme: ['wood', 'water'],
     goal: 'moisturizing',
     texturePreference: 'light',
     fragrancePreference: 'fragrance_free',
@@ -108,9 +117,14 @@ test('projects a minimal AI payload from preferences and server-selected copy', 
     routineMinutes: 5,
     candidates: [{ id: candidateIds[0], reviewedText: '선정된 예시 자료' }],
   });
-  expect(buildYeoniBeautyAiInput({ ...preferences, health: 'mock' }, [candidate])).toBeNull();
-  expect(buildYeoniBeautyAiInput(preferences, [])).toBeNull();
-  expect(buildYeoniBeautyAiInput(preferences, [candidate, candidate])).toBeNull();
+  expect(buildYeoniBeautyAiInput(preferences, [candidate], theme)).toBeNull();
+  expect(buildYeoniBeautyAiInput({ ...choices, health: 'mock' }, [candidate], theme)).toBeNull();
+  expect(buildYeoniBeautyAiInput(choices, [], theme)).toBeNull();
+  expect(buildYeoniBeautyAiInput(choices, [candidate, candidate], theme)).toBeNull();
+  expect(buildYeoniBeautyAiInput({}, [candidate], theme)).toMatchObject({
+    goal: 'unknown', texturePreference: 'unknown', fragrancePreference: 'unknown',
+    budgetBand: 'unknown', routineMinutes: 'unknown',
+  });
 });
 
 test('requires the full result and references to the pinned theme and selected candidates', () => {
