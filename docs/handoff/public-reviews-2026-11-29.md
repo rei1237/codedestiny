@@ -1,14 +1,14 @@
 ---
-status: in-progress
+status: done
 updated: 2026-11-30
-next: a2911e0b2c 통합 번들 빌드 결과 확인 후 check:pre-push·main push·승인된 운영 배포
+next: 구현·검증·main 전달·운영 배포 실행 완료. 배포 최종 성공 여부는 Actions 런 46321084942에서 확인
 ---
 # 첫 행동
-이 문서와 CLAUDE.md를 읽고 이 격리 워크트리의 git status를 확인한다. 후기 구현·로컬 검증은 완료됐다. 아래 기존 main CI 차단 기록부터 확인한다.
+구현·로컬 검증·main 전달 및 승인된 운영 배포 실행을 마쳤다. 최종 전달 기록을 먼저 읽는다. 기본 main 체크아웃의 타 세션 미커밋 변경은 그대로 보존한다.
 
 # 지금 상태
 - 브랜치 wt/public-reviews-20261129-211247, 워크트리 D:/Development/code-destiny/.worktrees/public-reviews-20261129-211247
-- 기반 7fb6022655942d1d1c3aaac2238eb9011577474b, 마지막 구현 커밋 7b6f4a01ef (두 홈 후기와 공개 동의 UI). 아직 push·배포 안 함.
+- 기반 7fb6022655942d1d1c3aaac2238eb9011577474b, 후기 구현 커밋 7b6f4a01ef. 최종 통합 29c6779a4ddabb2a59689cfad71e151731240942를 origin/main에 push하고 같은 SHA의 운영 배포를 실행했다.
 - main에는 타 세션 미커밋 변경이 다수 있어 공식 safe-worktree로 격리했다. 섞거나 지우지 않는다.
 - 구현 세 커밋: 20a6a12709 관리자 꽃/오류 UI, ea96e40401 서버 동의/공개/캐시, 7b6f4a01ef 두 홈·작성·목록 UI. 모두 이 작업 소유이며 커밋 완료.
 
@@ -45,9 +45,9 @@ next: a2911e0b2c 통합 번들 빌드 결과 확인 후 check:pre-push·main pus
 - [x] 서버 동의/공개/캐시: 45개 테스트 통과, ea96e40401 커밋
 - [x] 작성자 동의/미리보기, 두 홈/전체 후기 UI, 7b6f4a01ef 커밋
 - [x] mock QA, 모바일/데스크톱 시각 검수, check:fast 계획 전 단계 완료, 커밋
-- [ ] main 통합/사전 push 검사/push/CI 확인
-- [ ] 승인된 운영 배포 및 Pages/Worker 버전 확인
-- [ ] 문서 done, 자신의 임시 파일 및 워크트리 정리
+- [x] main 통합/사전 push 검사/push, CI 결과 조회(진행 중)
+- [x] 승인된 운영 배포 실행. Pages/Worker 버전 확인은 릴리스 Actions가 자동 수행하며 최종 성공은 아직 단정하지 않음
+- [x] 문서 done 및 자신의 임시 파일 정리. main 전달 뒤 공식 remove-worktree로 이 작업의 워크트리를 배수
 
 ## 2차 진행 기록
 - 실제 mock 화면: 꽃 클릭 후 /admin/login/ 진입, 오류 닫기, 후기 오류 재시도/빈 상태/탭 복귀, 서비스 필터와 일주 선택 확인.
@@ -65,7 +65,7 @@ next: a2911e0b2c 통합 번들 빌드 결과 확인 후 check:pre-push·main pus
 - origin/main이 f84d74f960으로 갱신됨(별도 연이뷰티 작업). UI 커밋 후 이 SHA를 워크트리에 merge하고 생성물을 동기화할 것.
 - 기본 main 체크아웃은 원격보다 535커밋 뒤이고 다수 타 세션 미커밋이 겹친다. 거기에 merge/reset/stash 금지. 격리 워크트리의 최신 원격 통합 후 fast-forward push HEAD:main으로 원격 main에 직접 전달하고, 공식 worktree:remove는 origin/main 기준으로 병합을 확인하므로 기본 체크아웃을 보존한 채 정리 가능하다.
 
-## 현재 차단과 다음 행동
+## 2026-11-29 전달 보류 기록 (해결됨)
 - 2026-11-29 기존 원격 main f84d74f960c728c80791ea0a46fced2b359f47bd의 CI https://github.com/rei1237/codedestiny/actions/runs/46263478647 가 실패했다. 아직 이 워크트리 변경은 하나도 원격에 없다.
 - Critical checks → Verify Toss miniapp and offline platform contracts: `expanded bundle exceeds 100000000 bytes: 110116205`. 이번 후기와 무관한 기존 토스 번들 크기 초과. 타입/린트·Pages/Worker 빌드·static guards는 해당 main CI에서 통과했다.
 - CLAUDE.md 및 delivery-and-ci.md의 “기존 main이 타 변경 때문에 빨간 상태면 그 위에 push하지 않는다” 규칙에 따라 push/배포 보류. 사용자에게 토스 크기 초과 수정까지 범위 확장할지 async 질문했고 답변 대기 중. 기존 운영 배포 승인은 유효하므로 다시 묻지 않는다. CI 게이트 우회·제한 상향·실패 무시 금지.
@@ -85,3 +85,12 @@ next: a2911e0b2c 통합 번들 빌드 결과 확인 후 check:pre-push·main pus
 - 이번 QA 로그는 .tmp/toss-bundle-qa/에 있다. 자신의 전체 빌드/테스트는 종료됐고 서버는 띄우지 않았다. 최종 정리 때 이 폴더만 삭제한다.
 - main에 먼저 전달된 a2911e0b2c를 이 작업에 merge했다. 실제 적용된 수정은 useLandingPetMotion의 8개 이미지 URL을 기존 방 이미지처럼 웹 원본으로 변환하는 Toss 빌드 전용 처리다. 웹 소스/스프라이트 바이트/프레임/동작/오프라인 원본은 그대로다. 방 전용 직접 import안은 아직 다른 작업에서 검증 중이며 이 배포의 전제는 아니다.
 - a2911e0b2c 작업에서 Toss 전체 1811개 테스트 및 압축 해제 약 98.7MB 실측 통과. 이 작업에서는 merge 뒤 room-pet-art/bundle-size/bundle-art 8개 테스트를 다시 통과했고, 관리자·후기 포함 최종 토스 빌드를 .tmp/toss-bundle-qa/build-integrated.log로 실행 중이다.
+
+## 최종 전달 기록
+- 2026-11-30 최종 통합 토스 빌드 exit 0: AIT 85501067 bytes, expanded 98686805 bytes, 2043 files. 기존 100000000 bytes 제한 유지. 수정 전 대비 11435449 bytes 감소.
+- `npm run build --prefix apps/toss`, 후기 Worker 45 tests, 토스 이미지/번들 관련 8 tests, `npm run check:pre-push` 모두 통과. 이전 전체 Jest 8954 tests 및 모바일/데스크톱 시각 검수 결과도 위에 보존했다.
+- Windows 로컬 AIT의 경로 경고는 기존 패키저 특성이다. 로컬 파일을 토스 콘솔에 올리지 않았고, 공식 Linux CI에서 출시 패키지를 만든다. 이번 요청은 웹 운영 반영이며 토스 콘솔 출시 요청이 아니다.
+- `git push origin HEAD:main` 성공: a2911e0b2c → 29c6779a4d. 기본 main 체크아웃은 건드리지 않았다.
+- `gh workflow run cloudflare-pages-deploy.yml --ref main -f mode=production` 성공. https://github.com/rei1237/codedestiny/actions/runs/46321084942 — 대상 SHA 29c6779a4ddabb2a59689cfad71e151731240942, 조회 당시 in_progress.
+- 저장소 전달 규칙에 따라 배포·CI 완료를 폴링하지 않는다. 배포 성공·운영 화면 전환을 아직 확인했다고 보고하지 않는다. 릴리스가 Pages/Worker 동일 SHA와 스모크, 실패 시 롤백을 수행한다.
+- 구현/전달 작업은 완료했다. 실제 결제·유료 LLM·운영 DB 쓰기·운영 후기 승인 테스트는 하지 않았으며 기존 결제 정책과 인증 로직을 유지했다.
