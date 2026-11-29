@@ -7422,6 +7422,24 @@
     <priority>0.70</priority>
   </url>
   <url>
+    <loc>https://code-destiny.com/recipes/brewing/apple-cider/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.70</priority>
+  </url>
+  <url>
+    <loc>https://code-destiny.com/recipes/brewing/makgeolli/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.70</priority>
+  </url>
+  <url>
+    <loc>https://code-destiny.com/recipes/brewing/malt-ale/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.70</priority>
+  </url>
+  <url>
     <loc>https://code-destiny.com/recipes/carrot-corn-porridge/</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
