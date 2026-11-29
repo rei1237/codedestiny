@@ -15,6 +15,7 @@ function matches(doc, filter) {
       return Object.entries(cond).every(([op, arg]) => {
         if (op === '$in') return arg.some(a => (a === null ? value == null : String(a) === String(value)));
         if (op === '$exists') return arg ? value !== undefined : value === undefined;
+        if (op === '$ne') return String(value) !== String(arg);
         if (op === '$lte') return value != null && new Date(value).getTime() <= new Date(arg).getTime();
         throw Error(`op ${op}`);
       });
@@ -113,4 +114,42 @@ test('대상이 없으면 보내지 않는다', async () => {
   const notify = jest.fn();
   expect(await alertReviews({}, { notify, now: NOW, executionModel: store([narrative()]), consultationModels: {} })).toEqual({ alerted: 0 });
   expect(notify).not.toHaveBeenCalled();
+});
+
+test('7일이 지난 구형 partial은 재시도 표지가 없어도 탐지하고 원본·결제 상태는 바꾸지 않는다', async () => {
+  const doc = consult({ id: 'legacy-partial', status: 'partial', createdAt: new Date(NOW - 24 * DAY),
+    updatedAt: new Date(NOW - 17 * DAY), accessType: 'paid',
+    llmMeta: { savedSections: [{ text: 'private saved chapter', ok: true }], resumeBody: { question: 'private question' } } });
+  const original = structuredClone(doc), model = store([doc]);
+  const notify = jest.fn(async () => ({ delivered: true }));
+  expect(await alertReviews({}, { notify, now: NOW, executionModel: store([]), consultationModels: { 'new-year-ai': model } })).toEqual({ alerted: 1 });
+  expect(notify.mock.calls[0][0].text).toContain('DELIVERY_WINDOW_EXPIRED_UNSETTLED');
+  expect(notify.mock.calls[0][0].text).toContain('자동 재생성·환불 없음');
+  for (const secret of [UID, 'private saved chapter', 'private question']) expect(notify.mock.calls[0][0].text).not.toContain(secret);
+  const { operatorAlertedAt, ...meta } = model.docs[0].llmMeta;
+  expect(operatorAlertedAt).toEqual(new Date(NOW));
+  expect({ ...model.docs[0], llmMeta: meta }).toEqual(original);
+  expect(await alertReviews({}, { notify, now: NOW, executionModel: store([]), consultationModels: { 'new-year-ai': model } })).toEqual({ alerted: 0 });
+});
+
+test('오래돼도 완료·환불 대기·관리자·유효한 생성 잠금은 구형 누락으로 오인하지 않는다', async () => {
+  const old = { createdAt: new Date(NOW - 24 * DAY), llmMeta: {} };
+  const model = store([
+    consult({ ...old, id: 'done', status: 'completed' }),
+    consult({ ...old, id: 'refund', status: 'partial', llmMeta: { refundEligibleAt: new Date(NOW - DAY) } }),
+    consult({ ...old, id: 'refunded', status: 'partial', llmMeta: { deliveryRefund: { status: 'refunded' } } }),
+    consult({ ...old, id: 'admin', status: 'partial', accessType: 'admin' }),
+    consult({ ...old, id: 'leased', status: 'generating', llmMeta: { lockedAt: new Date(NOW - 60000) } }),
+    consult({ ...old, id: 'recent', status: 'partial', createdAt: new Date(NOW - 6 * DAY) }),
+  ]);
+  const notify = jest.fn();
+  expect(await alertReviews({}, { notify, now: NOW, executionModel: store([]), consultationModels: { 'new-year-ai': model } })).toEqual({ alerted: 0 });
+  expect(notify).not.toHaveBeenCalled();
+});
+
+test('알림 중 완료된 상담에는 오래된 검토 표식을 쓰지 않는다', async () => {
+  const model = store([consult({ id: 'racing', status: 'partial', createdAt: new Date(NOW - 24 * DAY), llmMeta: {} })]);
+  const notify = jest.fn(async () => { model.docs[0].status = 'completed'; return { delivered: true }; });
+  await alertReviews({}, { notify, now: NOW, executionModel: store([]), consultationModels: { 'new-year-ai': model } });
+  expect(model.docs[0].llmMeta.operatorAlertedAt).toBeUndefined();
 });
