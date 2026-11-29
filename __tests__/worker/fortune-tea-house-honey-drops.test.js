@@ -660,9 +660,9 @@ describe("fortune tea house honey drops", () => {
     expect(ledgers).toHaveLength(1);
   });
 
-  test("비로그인 상담에는 전용 꿀방울을 지급하지 않는다", async () => {
+  test.each(["consult", "ensure-access"])("비로그인 %s는 기존 결제 안내를 반환하고 전용 꿀방울을 지급하지 않는다", async endpoint => {
     authState = null;
-    const response = await handleFortuneTeaHouseRoutes(new Request("https://example.com/api/fortune-tea-house/consult", {
+    const response = await handleFortuneTeaHouseRoutes(new Request(`https://example.com/api/fortune-tea-house/${endpoint}`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(validConsultBody("guest-result")),

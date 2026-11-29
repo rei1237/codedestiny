@@ -6557,9 +6557,10 @@ async function handleEnsureAccess(request, env) {
   const body = await readJson(request);
   const consultRequest = normalizeRequest(body);
   if (!nativeTossContext(request)) {
-    const auth = await getOptionalUserFromRequest(request, env, { surfaceDbInfraError: true });
-    if (!auth) return json({ ok: false, reason: 'LOGIN_REQUIRED' }, { status: 401 });
-    await registerPreparedGgulDelivery(env, { service: 'fortune-tea-house', userId: auth.userId, featureKey: resolveFortuneTeaHouseFeatureKey(body, consultRequest), requestId: readFortuneTeaRequestId(body, consultRequest), inputHash: fortuneTeaRequestHash(consultRequest), body });
+    let auth;
+    try { auth = await getOptionalUserFromRequest(request, env, { surfaceDbInfraError: true }); }
+    catch (error) { if (isTransientMongoError(error)) return buildFortuneTeaAccessDegradedResponse(); throw error; }
+    if (auth?.userId) await registerPreparedGgulDelivery(env, { service: 'fortune-tea-house', userId: auth.userId, featureKey: resolveFortuneTeaHouseFeatureKey(body, consultRequest), requestId: readFortuneTeaRequestId(body, consultRequest), inputHash: fortuneTeaRequestHash(consultRequest), body });
   }
   const access = await verifyFortuneTeaHouseConsultAccess(request, env, body, consultRequest);
   if (!access.ok) return access.response;
@@ -6676,9 +6677,10 @@ async function handleConsult(request, env, ctx = null, recoveryAuth = null) {
   const consultRequest = normalizeRequest(body);
   const requestHash = fortuneTeaRequestHash(consultRequest);
   if (!nativeTossContext(request)) {
-    const auth = recoveryAuth || await getOptionalUserFromRequest(request, env, { surfaceDbInfraError: true });
-    if (!auth) return json({ ok: false, reason: 'LOGIN_REQUIRED' }, { status: 401 });
-    await assertPreparedGgulInput(env, { userId: auth.userId, featureKey: resolveFortuneTeaHouseFeatureKey(body, consultRequest), requestId: readFortuneTeaRequestId(body, consultRequest), inputHash: requestHash });
+    let auth;
+    try { auth = recoveryAuth || await getOptionalUserFromRequest(request, env, { surfaceDbInfraError: true }); }
+    catch (error) { if (isTransientMongoError(error)) return buildFortuneTeaAccessDegradedResponse(); throw error; }
+    if (auth?.userId) await assertPreparedGgulInput(env, { userId: auth.userId, featureKey: resolveFortuneTeaHouseFeatureKey(body, consultRequest), requestId: readFortuneTeaRequestId(body, consultRequest), inputHash: requestHash });
   }
   await prepareFortuneTeaSukuyoAstronomy(consultRequest, env, request.url);
   const access = await verifyFortuneTeaHouseConsultAccess(request, env, body, consultRequest, recoveryAuth);

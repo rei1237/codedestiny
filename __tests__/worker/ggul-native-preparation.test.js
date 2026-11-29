@@ -114,3 +114,16 @@ test('human design trusted starter passes existing-only to the payment verifier'
   expect(response.status).toBe(402);
   expect(proof).toHaveBeenCalledWith({}, expect.objectContaining({ requestId: body.requestId, requireExisting: true }));
 });
+
+
+test.each(['handleEnsureAccess', 'handleConsult'])('tea %s keeps transient auth failure retryable before preparation', async name => {
+  const h = handler('fortune-tea-house', name, {
+    getOptionalUserFromRequest: async () => { throw Error('temporary database error'); },
+    isTransientMongoError: () => true,
+    buildFortuneTeaAccessDegradedResponse: () => Response.json({ ok: false, retryable: true, reason: 'ACCESS_CHECK_DEGRADED' }, { status: 503 }),
+  });
+  const response = await h.invoke(new Request('https://test.invalid/api/fortune-tea-house', { method: 'POST', body: JSON.stringify(body) }), { GGUL_DELIVERY_QUEUE: {} });
+  expect(response.status).toBe(503);
+  expect(await response.json()).toMatchObject({ retryable: true, reason: 'ACCESS_CHECK_DEGRADED' });
+  expect(h.denied).not.toHaveBeenCalled(); expect(h.paid).not.toHaveBeenCalled();
+});
