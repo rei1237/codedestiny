@@ -142,6 +142,7 @@ export default function OrderDetailModal({ locale, order, loading, error, onRetr
               </div>
             ) : null}
             <div className={styles.modalActions}>
+              {order.consultationHref ? <a href={order.consultationHref} className={styles.modalButton}>{locale === 'ko' ? '뷰티 레시피 주문 보기' : 'Open consultation order'}</a> : null}
               {order.receiptAvailable && order.receiptUrl ? <a href={order.receiptUrl} target="_blank" rel="noreferrer" className={styles.receiptLink}>{copy.receipt}</a> : null}
               {order.status === "pending" || order.status === "unknown" ? <button type="button" onClick={onRetry} className={styles.modalButton}>{copy.retry}</button> : null}
               <a href="mailto:admin@code-destiny.com" className={styles.supportLink}>{copy.support}</a>

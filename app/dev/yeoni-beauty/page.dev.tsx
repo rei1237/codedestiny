@@ -1,1 +1,1 @@
-export { default, metadata } from '../../yeoni-beauty/page.dev';
+export { default, metadata } from '../../yeoni-beauty/MockBeautyPage';

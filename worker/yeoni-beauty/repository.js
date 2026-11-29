@@ -1,12 +1,19 @@
+import { YEONI_BEAUTY_PRODUCT } from '../../lib/lifestyle/yeoni-beauty-contract.mjs';
+
 export const YEONI_BEAUTY_COLLECTION = 'yeoni_beauty_deliveries';
 
-export function deleteYeoniBeautyAccountData(db, ownerId) {
+export async function deleteYeoniBeautyAccountData(db, ownerId) {
   // The composite _id starts with the normalized owner and a colon. Restrict the indexed range as well.
   const owner = String(ownerId);
-  return db.collection(YEONI_BEAUTY_COLLECTION).deleteMany({
-    userId: ownerId,
-    _id: { $gte: `${owner}:`, $lt: `${owner};` },
-  }, { maxTimeMS: 8000 });
+  const filter = { userId: ownerId, _id: { $gte: `${owner}:`, $lt: `${owner};` } };
+  const orders = db.collection(YEONI_BEAUTY_COLLECTION);
+  const anchored = { ...filter, featureKey: YEONI_BEAUTY_PRODUCT.key };
+  const purge = { input: '', result: '', 'generation.plan': '', 'generation.token': '', 'generation.leaseUntil': '' };
+  await orders.updateMany({ ...anchored, status: { $nin: ['refund_pending','refund_review','refunded'] } },
+    { $unset: purge, $set: { status: 'withdrawn_review', withdrawnAt: new Date() } }, { maxTimeMS: 8000 });
+  await orders.updateMany({ ...anchored, status: { $in: ['refund_pending','refund_review','refunded'] } },
+    { $unset: purge }, { maxTimeMS: 8000 });
+  return orders.deleteMany({ ...filter, featureKey: { $exists: false } }, { maxTimeMS: 8000 });
 }
 
 // Use the scoped DB and the existing ObjectId conversion at the composition root.

@@ -1,3 +1,4 @@
+import { YEONI_BEAUTY_PRODUCT } from '../../lib/lifestyle/yeoni-beauty-contract.mjs';
 import { isFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
 /**
  * 결제 컨텍스트의 **유일한 진입점이자 합성 루트**.
@@ -966,6 +967,9 @@ async function confirmOrder(env, ctx, { orderId, actorUserId = "", systemActor =
       const {enqueuePaidConsultation}=await import('../yeongnyangi/queue.js');
       await enqueuePaidConsultation(env,begun.order);
     }
+    if (begun.granted && begun.order.featureKey === YEONI_BEAUTY_PRODUCT.key) {
+      await (await import('../yeoni-beauty/work.js')).enqueueBeautyPayment(env, begun.order);
+    }
     return begun;
   }
 
@@ -996,6 +1000,9 @@ async function confirmOrder(env, ctx, { orderId, actorUserId = "", systemActor =
   if(env.YEONGNYANGI_QUEUE && /^yn-[a-f0-9]{64}$/.test(settled.order?.requestId || '')) {
     const {enqueuePaidConsultation}=await import('../yeongnyangi/queue.js');
     await enqueuePaidConsultation(env,settled.order);
+  }
+  if (settled.granted && settled.order.featureKey === YEONI_BEAUTY_PRODUCT.key) {
+    await (await import('../yeoni-beauty/work.js')).enqueueBeautyPayment(env, settled.order);
   }
   return settled;
 }
@@ -1901,6 +1908,7 @@ const ROUTES = {
       }
 
       const profileId = String(body.profileId || body.selectedProfileId || "").trim();
+      if (product.featureKey === YEONI_BEAUTY_PRODUCT.key) throw paymentError('INVALID_REQUEST','뷰티 레시피 주문에서 이용권을 확인해 주세요.');
       const marker = buildPassConsumeMarker(product.featureKey, requestId);
       const unlock = billingType !== "per_use";
 
@@ -2079,6 +2087,7 @@ const ROUTES = {
       if (product.passExcluded) {
         throw paymentError("PASS_NOT_APPLICABLE", "이 기능은 월정석으로 결제할 수 없습니다.");
       }
+      if (product.featureKey === YEONI_BEAUTY_PRODUCT.key) throw paymentError('INVALID_REQUEST','뷰티 레시피 주문에서 월정석을 확인해 주세요.');
       ctx.productId = product.productId;
       const purchaseId = String(body.idempotencyKey || "").trim();
       const result = await withDb(env, ctx, async (db) => {

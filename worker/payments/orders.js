@@ -1,3 +1,4 @@
+import { YEONI_BEAUTY_PRODUCT } from '../../lib/lifestyle/yeoni-beauty-contract.mjs';
 import { isChatFeatureKey } from '../../lib/fortune/chat-products.js';
 import { assertFeatureEnabled } from '../lib/billing-feature-registry.js';
 import { paymentOrderName, productNameForSnapshot } from '../lib/payment-product-name.js';
@@ -184,6 +185,16 @@ export async function createOrder(db, {
     ? (birthIdentity || await resolvePaymentBirthIdentity(db, { userId, profileId, partnerProfileId, featureKey: product.featureKey }))
     : null;
   if (birth) { profileId = birth.profileId; scope = birth.scope; }
+  let beautyQuote;
+  if (product.featureKey === YEONI_BEAUTY_PRODUCT.key) {
+    if (!YEONI_BEAUTY_PRODUCT.externalAiEnabled) throw paymentError('PRODUCT_SALE_DISABLED','새 주문을 준비 중이에요.');
+    const { assertBeautyCheckout } = await import('../yeoni-beauty/billing.js');
+    beautyQuote = await assertBeautyCheckout(db, { userId, requestId, product, paymentMethod, moonstoneDiscount, paypalCharge });
+    idempotencyKey = requestId;
+    profileId = partnerProfileId = contentKey = scope = '';
+    returnPath = YEONI_BEAUTY_PRODUCT.path;
+    ga4PurchaseContext = growthAttribution = paidResume = null;
+  }
   let fortunePaymentGeneration;
   if (product.fulfillmentType!=='service_pack' && String(product.featureKey || '').startsWith('yeongnyangi-')) {
     const {assertFortunePaymentIntent}=await import('../yeongnyangi/payment-intent.js');
@@ -249,6 +260,7 @@ export async function createOrder(db, {
             productName: productNameForSnapshot(product, purchaseType),
             orderName: paymentOrderName(productNameForSnapshot(product, purchaseType)),
             ...(product.consultationSnapshot ? { consultation: product.consultationSnapshot } : {}),
+            ...(beautyQuote ? { currency: 'KRW', beauty: beautyQuote } : {}),
             priceKRW: moonstoneDiscount?.payableKRW ?? product.priceKRW,
             ...(moonstoneDiscount ? {moonstoneDiscount} : {}),
             priceCoins: product.priceCoins,
@@ -263,7 +275,7 @@ export async function createOrder(db, {
           // 해외 발급 카드 결제창 노출 판정(foreign-card-policy.js)을 주문 시점에 박는다. prepare 응답은 지금 판정과 좁혀 낸다.
           foreignCard: foreignCard ? toForeignCardSnapshot(foreignCard, now) : null,
           // 주문 시점 게시 약관·개인정보처리방침 버전(policy-versions.js). 동의 기록이 아니다.
-          policyVersions: { ...ORDER_POLICY_VERSIONS },
+          policyVersions: { ...(beautyQuote?.policyVersions || ORDER_POLICY_VERSIONS) },
           // 주문 시점 환불·청약철회 동의 기록(단건 결제창). 동의가 없으면 null 이다 — 거절하지 않는
           // 이유는 policy-versions.js buildRefundConsentRecord 머리주석(구버전 앱·옛 셸 보호).
           // 🔴 $setOnInsert 다: 같은 키로 재전송해도 **첫 기록이 이긴다**(이용권 passes.js 와 같은 계약) —
@@ -303,6 +315,8 @@ export async function createOrder(db, {
     }));
   }
   if (!order) throw paymentError("INTERNAL_ERROR", "주문을 생성하지 못했습니다.", { orderId });
+  if (beautyQuote && (order.featureKey !== product.featureKey || order.requestId !== requestId || order.paymentMethod !== paymentMethod))
+    throw paymentError('IDEMPOTENCY_CONFLICT','이미 발급된 결제 정보를 확인해 주세요.');
   if (Number(order.pricingSnapshot?.moonstoneDiscount?.quantity || 0) !== Number(moonstoneDiscount?.quantity || 0))
     throw paymentError('IDEMPOTENCY_CONFLICT','진행 중인 주문의 월정석 수량은 바꿀 수 없어요. 기존 결제 상태를 먼저 확인해 주세요.');
   assertPaypalOrderMatches(order, { paymentMethod, priceKRW: product.priceKRW });
@@ -466,6 +480,12 @@ export async function createPayableOrder(db, input) {
       await advanceFortunePaymentGeneration(db,input.userId,input.requestId,Number(order.metadata?.fortunePaymentGeneration||0),order.merchantUid);
     }
     throw paymentError('IDEMPOTENCY_CONFLICT','결제 상태를 다시 확인한 뒤 시도해 주세요.');
+  }
+  if (input?.product?.featureKey === YEONI_BEAUTY_PRODUCT.key) {
+    const order = await createOrder(db, input);
+    if (isPayableOrder(order) && order.requestId === input.requestId && order.featureKey === input.product.featureKey
+      && order.paymentMethod === input.paymentMethod && !hasPriceDrift(order, input.product)) return order;
+    throw paymentError('ORDER_NOT_CONFIRMABLE','기존 결제 상태를 확인해 주세요.');
   }
   const baseKey = String(input?.idempotencyKey || "").trim();
   if (!baseKey) throw paymentError("IDEMPOTENCY_KEY_REQUIRED", "결제 요청 식별자가 필요합니다.");

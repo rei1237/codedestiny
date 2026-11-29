@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { YEONI_BEAUTY_PRODUCT } from '@/lib/lifestyle/yeoni-beauty-contract.mjs';
+import { YEONI_BEAUTY_POLICY } from '@/lib/lifestyle/yeoni-beauty-policy.mjs';
 import { beautyContent } from '@/lib/lifestyle/yeoni-beauty-catalog.mjs';
 import BeautyInputPreview from '../dev/yeoni-beauty/BeautyInputPreview';
 import styles from '../dev/yeoni-beauty/preview.module.css';
@@ -69,11 +70,12 @@ export default function YeoniBeautyPage() {
       <section className={styles.panel} aria-labelledby="guide-heading">
         <div className={styles.sectionLead}><h2 id="guide-heading">레시피를 받기 전에</h2></div>
         <dl className={styles.terms}>
-          <div><dt>제공 항목</dt><dd>오행 테마, 아침·저녁 루틴, 화장품 선택 기준, 출처가 확인된 관리법과 대체 방법을 담아요.</dd></div>
-          <div><dt>AI 활용과 범위</dt><dd>AI가 안내의 이유와 순서를 정리해요. 제품 사용법과 주의사항은 확인된 자료를 사용해요. 일반적인 미용 정보예요.</dd></div>
-          <div><dt>제공 시간</dt><dd>운영 제공 시간은 측정 후 안내할 예정이에요. 미리보기에서는 서버에서 확인된 상태를 볼 수 있어요.</dd></div>
+          <div><dt>제공 항목</dt><dd>{YEONI_BEAUTY_POLICY.includes}</dd></div>
+          <div><dt>AI 활용과 범위</dt><dd>{YEONI_BEAUTY_POLICY.scope}</dd></div>
+          <div><dt>제공 시기</dt><dd>{YEONI_BEAUTY_POLICY.delivery}</dd></div>
           <div><dt>재열람</dt><dd>이 브라우저의 같은 모의 세션에서 저장된 결과를 다시 볼 수 있어요. 모의 서버를 재시작하면 테스트 기록이 초기화돼요. 운영 재열람 세부 조건은 확인 중이에요.</dd></div>
-          <div><dt>취소·환불</dt><dd>모의 주문은 결과가 준비되기 전에 취소할 수 있어요. 운영 환불 조건은 판매 전 안내할 예정이에요.</dd></div>
+          <div><dt>취소·환급</dt><dd>{YEONI_BEAUTY_POLICY.cancellation} {YEONI_BEAUTY_POLICY.remedies} <Link href="/contact/" prefetch={false}>고객센터</Link></dd></div>
+          <div><dt>개인정보</dt><dd>{YEONI_BEAUTY_POLICY.privacy}</dd></div>
         </dl>
       </section>
 

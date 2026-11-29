@@ -169,12 +169,12 @@ export function isSavedBeautyResult(result, { preferences, theme, plan } = {}) {
   return Boolean(valid && matchesResult(result, assemble(valid, selection, theme)));
 }
 
-export async function generateBeautyResult({ choices, theme, planner, clock }) {
+export async function generateBeautyResult({ choices, theme, planner, clock, singleAttempt = false }) {
   const attempts = [];
   const selection = selectBeautyContent(choices, theme);
   const input = selection && modelInput(choices, theme, selection);
   if (!input || typeof planner !== 'function') return { attempts };
-  for (let number = 1; number <= MAX_ATTEMPTS; number += 1) {
+  for (let number = 1; number <= (singleAttempt ? 1 : MAX_ATTEMPTS); number += 1) {
     const startedAt = clock();
     let plan = null;
     try {

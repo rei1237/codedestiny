@@ -50,6 +50,7 @@ function fixture(planner = mockBeautyPlanner) {
       if (row && update.$set && !update.$unset) Object.assign(row, structuredClone(update.$set));
       return structuredClone(row);
     }),
+    updateMany: jest.fn(),
     deleteMany: jest.fn(async ({ userId }) => {
       for (const [id, row] of rows) if (row.userId === userId) rows.delete(id);
     }),
@@ -180,7 +181,7 @@ test('withdrawal removes only the owner’s delivery data and never writes the p
   await deleteYeoniBeautyAccountData(f.db, buyer);
   expect(f.db.collection).toHaveBeenLastCalledWith(YEONI_BEAUTY_COLLECTION);
   expect(f.collection.deleteMany).toHaveBeenCalledWith({
-    userId: buyer, _id: { $gte: `${buyer}:`, $lt: `${buyer};` },
+    userId: buyer, _id: { $gte: `${buyer}:`, $lt: `${buyer};` }, featureKey: { $exists: false },
   }, { maxTimeMS: 8000 });
   expect(f.rows.has(`${other}:${orderId}`)).toBe(true);
   expect((await f.service.read(buyer, orderId)).status).toBe(404);

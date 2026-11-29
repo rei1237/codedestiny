@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
   YEONI_BEAUTY_INPUT_OPTIONS, YEONI_BEAUTY_PREFERENCE_KEYS, parseYeoniBeautyInput,
 } from '@/lib/lifestyle/yeoni-beauty-contract.mjs';
+import { YEONI_BEAUTY_POLICY } from '@/lib/lifestyle/yeoni-beauty-policy.mjs';
 import BeautyResultPreview, { type BeautyPreviewResult } from './BeautyResultPreview';
 import styles from './preview.module.css';
 
@@ -170,7 +171,12 @@ export default function BeautyInputPreview() {
             <div><dt>결제 수단</dt><dd>단건 결제 · 모의</dd></div>
             <div><dt>설정 가격</dt><dd className={styles.price}>{new Intl.NumberFormat('ko-KR').format(order.amount)}원</dd></div></dl>
           <p>테스트 주문이에요. 결제 정보를 받지 않으며 실제 청구는 없어요.</p>
-          <p>선택하신 선호와 사주 오행 후보를 바탕으로 AI가 안내의 순서와 이유를 구성해요. 제공 시간과 운영 환불 조건은 확인 중이에요.</p>
+          <p>{YEONI_BEAUTY_POLICY.scope}</p>
+          <p>{YEONI_BEAUTY_POLICY.delivery}</p>
+          <details><summary>취소·환급 및 개인정보 안내</summary>
+            <p>{YEONI_BEAUTY_POLICY.cancellation}</p><p>{YEONI_BEAUTY_POLICY.remedies}</p>
+            <p>{YEONI_BEAUTY_POLICY.restoration}</p><p>{YEONI_BEAUTY_POLICY.privacy}</p>
+          </details>
           <div className={styles.actions}>
             <button type="button" className={styles.primary} disabled={busy} onClick={() => void act('confirm', { orderId })}>모의 결제하고 결과 받기</button>
             <button type="button" className={styles.secondary} disabled={busy} onClick={() => void act('cancel', { orderId }, true)}>선택 수정하기</button>

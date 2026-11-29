@@ -53,14 +53,14 @@ function DiyConditions({ conditions }: { conditions?: NonNullable<Card['use']['d
   ))}</dl>;
 }
 
-export default function BeautyResultPreview({ result }: { result: BeautyPreviewResult }) {
+export default function BeautyResultPreview({ result, mock = true }: { result: BeautyPreviewResult; mock?: boolean }) {
   return (
     <article className={styles.reading} aria-labelledby="beauty-generated-heading">
       <header>
-        <p className={styles.tag}>모의 AI 생성 결과</p>
+        <p className={styles.tag}>{mock ? '모의 AI 생성 결과' : 'AI 생성 결과'}</p>
         <h3 id="beauty-generated-heading">연이가 정리한 오늘의 루틴</h3>
         <p className={styles.lead}>{result.summary}</p>
-        <p>AI가 안내의 이유와 순서를 구성하는 흐름을 모의 응답으로 재현한 결과예요.</p>
+        <p>{mock ? 'AI가 안내의 이유와 순서를 구성하는 흐름을 모의 응답으로 재현한 결과예요.' : 'AI가 안내의 이유와 순서를 구성하고, 확인된 사용법과 출처는 서버가 연결했어요.'}</p>
       </header>
       {result.version === 2 && <>
         <section aria-labelledby="result-theme">

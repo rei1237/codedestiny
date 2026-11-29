@@ -1,3 +1,4 @@
+import { YEONI_BEAUTY_PRODUCT } from '../../lib/lifestyle/yeoni-beauty-contract.mjs';
 import { isFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
 /**
  * 단계 ① 상품. **순수 함수, I/O 0.**
@@ -196,7 +197,7 @@ export function listProducts() {
   const seen = new Set();
   const items = [];
   for (const key of Object.keys(FEATURE_KEY_PRICE_TABLE)) {
-    if (seen.has(key)) continue;
+    if (seen.has(key) || (key === YEONI_BEAUTY_PRODUCT.key && !YEONI_BEAUTY_PRODUCT.publicEntryEnabled)) continue;
     seen.add(key);
     try {
       items.push(resolveProduct({ featureKey: key }));

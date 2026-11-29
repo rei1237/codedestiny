@@ -74,6 +74,17 @@ export async function consumeConsultationQueue(batch, env, dependencies = {}) {
   });
   const enqueue = dependencies.enqueue || enqueueConsultation;
   for (const message of batch.messages) {
+    if (message.body?.beautyRequestId) {
+      const { beautyOrderId } = await import('../yeoni-beauty/billing.js');
+      const { beautyRequestId, userId } = message.body;
+      if (!beautyOrderId.test(beautyRequestId) || !/^[a-f0-9]{24}$/.test(userId || '')) { message.ack(); continue; }
+      try {
+        const processBeauty = dependencies.processBeauty || (await import('../yeoni-beauty/work.js')).processBeautyOrder;
+        await processBeauty(env, userId, beautyRequestId);
+        message.ack();
+      } catch { message.retry({ delaySeconds: 30 }); }
+      continue;
+    }
     const id = message.body?.requestId;
     if (!/^[a-f0-9]{64}$/.test(id || '')) { message.ack(); continue; }
     try {

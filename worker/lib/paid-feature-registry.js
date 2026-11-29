@@ -1,3 +1,4 @@
+import { YEONI_BEAUTY_PRODUCT } from '../../lib/lifestyle/yeoni-beauty-contract.mjs';
 import { CHAT_QUESTION_FISH, chatQuestionFeatureKey } from '../../lib/fortune/chat-products.js';
 import { calculateMembershipCreditCost, normalizePaidFeaturePricingShape } from "./billing-policy.js";
 import { isMusicTrackFeatureKey } from "../../lib/music-access-policy.js";
@@ -342,6 +343,7 @@ const RAW_FEATURE_KEY_PRICE_TABLE = Object.freeze({
   "astrology-ai-consultation": { cost: 300, amountKRW: 30000, reason: "점성술 전문가 상담" },
   "neo-operation-room-consultation": { cost: 300, amountKRW: 30000, reason: "네오의 팩폭 작전실" },
   "heukwol-warning-consultation": { cost: 500, amountKRW: 50000, reason: "흑월의 경고" },
+  [YEONI_BEAUTY_PRODUCT.key]: { cost: YEONI_BEAUTY_PRODUCT.priceKRW / 100, amountKRW: YEONI_BEAUTY_PRODUCT.priceKRW, reason: YEONI_BEAUTY_PRODUCT.title, paymentScope: 'direct_or_pass', membershipCreditAllowed: true, saleEnabled: YEONI_BEAUTY_PRODUCT.newSalesEnabled },
   "neo-email-consultation": { cost: 300, amountKRW: 30000, sajuAddonKRW: 10000, ziweiAddonKRW: 20000, chartAddonKRW: 20000, reason: "네오에게 물어봐 · 질문 1개", paymentScope: "direct_only", saleEnabled: true },
   "saju_ai_question_prompt": { cost: 50, reason: "사주 전문가 상담 결과 생성" },
   "ziwei_ai_prompt_generator": { cost: 50, reason: "자미두수 AI 질문 프롬프트 생성" },
@@ -607,6 +609,7 @@ export const PAID_FEATURE_BILLING_TYPES = Object.freeze({
 });
 
 const PER_USE_PAID_FEATURE_KEY_LIST = Object.freeze([
+  YEONI_BEAUTY_PRODUCT.key,
   "physiognomy-compatibility",
   "physiognomy-pastlife-compatibility",
   "physiognomy-ogwan-mole-deep",

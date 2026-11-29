@@ -55,6 +55,8 @@ export function toLegacyOrderDetail(order) {
   return {
     // adaptOrderToViewModel 이 읽는 16개.
     id: merchantUid,
+    ...(order.featureKey === 'yeoni-beauty-recipe' && /^yb-[a-f0-9]{32}$/.test(order.requestId || '')
+      ? { consultationHref: '/yeoni-beauty/?orderId=' + order.requestId } : {}),
     paymentAmount: Number(order.paymentAmount || 0),
     membershipCreditCost: Number(order.membershipCreditCost || 0),
     chargedPoints: Number(order.chargedPoints || 0),

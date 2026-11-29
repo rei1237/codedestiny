@@ -4,6 +4,8 @@ import { resolveYeoniBeautyTheme } from '../../lib/lifestyle/yeoni-beauty-contra
 
 const PROFILE_PROJECTION = 'birth.year birth.month birth.day birth.hour birth.minute birth.timeUnknown birth.calType location.label location.tz location.lng -_id';
 
+export const YEONI_BEAUTY_PROFILE_FIELDS = { 'birth.year': 1, 'birth.month': 1, 'birth.day': 1, 'birth.hour': 1, 'birth.minute': 1, 'birth.timeUnknown': 1, 'birth.calType': 1, 'location.label': 1, 'location.tz': 1, 'location.lng': 1, _id: 0 };
+
 export async function readYeoniBeautyProfile(ProfileCard, userId, profileId) {
   return ProfileCard.findOne({ userId, profileId }).select(PROFILE_PROJECTION).lean();
 }

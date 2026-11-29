@@ -31,7 +31,7 @@ const pending = () => ({ ok: false, refundStatus: 'pending', retryable: true });
 const error = code => Object.assign(new Error(code), { code });
 const unwrap = value => value && 'value' in value && !('_id' in value) ? value.value : value;
 
-function assertPgAmount(pg, payment, cancelled = false) {
+export function assertPgAmount(pg, payment, cancelled = false) {
   const raw = pg?.rawV2 || {}, amount = raw.amount || {};
   const paid = Number(amount.paid ?? amount.total ?? pg?.amount), expected = Number(payment.paymentAmount);
   if (!(expected > 0) || paid !== expected || clean(raw.currency || pg?.currency).toUpperCase() !== 'KRW') throw error('REFUND_AMOUNT_REVIEW');
@@ -140,7 +140,7 @@ async function setRefund(db, model, doc, values) {
   return result;
 }
 
-async function restoreMonthly(db, doc, proof, feature, now, restore = restoreMonthlyCreditLot) {
+export async function restoreMonthly(db, doc, proof, feature, now, restore = restoreMonthlyCreditLot) {
   if (!proof) return;
   const uid = toObjectId(doc.userId), sourceId = `consultation-refund:${doc.id}`;
   await db.transaction(async tx => {
@@ -160,7 +160,7 @@ async function restoreMonthly(db, doc, proof, feature, now, restore = restoreMon
   });
 }
 
-async function restorePass(db, doc, proof, restore = refundPassCoverage) {
+export async function restorePass(db, doc, proof, restore = refundPassCoverage) {
   if (!proof) return;
   const meta = proof.metadata || {};
   const result = await restore({ db, userId: doc.userId, cycleKey: meta.passCycleKey, sourcePointHistoryId: proof._id,

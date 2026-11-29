@@ -15,7 +15,7 @@ export async function handleRecordRoutes(request, env) {
       return json(result, { status: result.ok ? 200 : 503, headers });
     }
     if (path === '/detail') {
-      const result = await readRecord(auth.userId, url.searchParams.get('source'), url.searchParams.get('id'));
+      const result = await readRecord(auth.userId, url.searchParams.get('source'), url.searchParams.get('id'), env);
       return result ? json({ ok: true, ...result }, { headers }) : notFound();
     }
     return notFound();

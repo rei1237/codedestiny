@@ -24,6 +24,7 @@ export type PaymentOrderRecord = {
   approvalNumberMasked?: string | null;
   receiptUrl?: string | null;
   receiptAvailable?: boolean;
+  consultationHref?: string;
 };
 
 export type OrderAction = "view" | "receipt" | "retry-status";
@@ -45,6 +46,7 @@ export type OrderDetailViewModel = {
   approvalNumberMasked?: string;
   receiptAvailable: boolean;
   receiptUrl?: string;
+  consultationHref?: string;
   entitlements: Array<{ label: string; quantity: number }>;
   actions: OrderAction[];
 };
@@ -169,6 +171,7 @@ export function adaptOrderToViewModel(order: PaymentOrderRecord, locale: Loading
     approvalNumberMasked: order.approvalNumberMasked || undefined,
     receiptAvailable,
     receiptUrl: order.receiptUrl || undefined,
+    consultationHref: /^\/yeoni-beauty\/\?orderId=yb-[a-f0-9]{32}$/.test(order.consultationHref || '') ? order.consultationHref : undefined,
     entitlements: quantity > 0 ? [{ label: copy.entitlement, quantity }] : [],
     actions: ["view", ...(receiptAvailable ? ["receipt" as const] : []), ...(status === "pending" || status === "unknown" ? ["retry-status" as const] : [])],
   };
