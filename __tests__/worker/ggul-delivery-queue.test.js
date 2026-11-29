@@ -1,0 +1,107 @@
+import { jest } from '@jest/globals';
+jest.unstable_mockModule('../../worker/lib/db.js', () => ({ connectDb: async () => {}, withMongoRetry: async (_env, run) => run() }));
+jest.unstable_mockModule('../../worker/lib/ggul-delivery-model.js', () => ({ GgulDeliveryJob: {} }));
+jest.unstable_mockModule('../../worker/lib/ggul-delivery-adapters.js', () => ({
+  GGUL_QUEUE_SERVICES: ['new-year-ai', 'paid-narrative'], readGgulDelivery: jest.fn(), resumeGgulDelivery: jest.fn(),
+  ggulDeliveryState: row => row?.status || 'missing',
+}));
+let enqueueGgulDelivery, consumeGgulDeliveryQueue, dispatchGgulDeliveryOutbox, inGgulDeliveryWorker;
+beforeAll(async () => {
+  ({ enqueueGgulDelivery, consumeGgulDeliveryQueue, dispatchGgulDeliveryOutbox } = await import('../../worker/lib/ggul-delivery-queue.js'));
+  ({ inGgulDeliveryWorker } = await import('../../worker/lib/ggul-delivery-context.js'));
+});
+function matches(doc, filter) {
+  return Object.entries(filter).every(([key, value]) => {
+    if (key === '$or') return value.some(part => matches(doc, part));
+    if (key === '$and') return value.every(part => matches(doc, part));
+    if (value && typeof value === 'object' && '$lte' in value) return doc[key] != null && +new Date(doc[key]) <= +new Date(value.$lte);
+    return value == null ? doc[key] == null : String(doc[key]) === String(value);
+  });
+}
+const query = value => ({ lean: async () => structuredClone(value), sort() { return this; }, limit() { return this; } });
+function store() {
+  const docs = [];
+  return { docs,
+    findById: id => query(docs.find(row => row._id === id)),
+    find: filter => query(docs.filter(row => matches(row, filter))),
+    updateOne: async (filter, update, options = {}) => {
+      let row = docs.find(doc => matches(doc, filter));
+      if (!row && options.upsert) { row = { ...filter, ...structuredClone(update.$setOnInsert) }; docs.push(row); }
+      if (row) Object.assign(row, structuredClone(update.$set || {}));
+      return { modifiedCount: row ? 1 : 0 };
+    },
+    findOneAndUpdate: (filter, update) => {
+      const row = docs.find(doc => matches(doc, filter));
+      if (row) Object.assign(row, structuredClone(update.$set));
+      return query(row || null);
+    },
+  };
+}
+const reference = { service: 'new-year-ai', userId: 'owner', recordId: 'stored-result' };
+const message = id => ({ body: { version: 1, jobId: id }, ack: jest.fn(), retry: jest.fn() });
+async function setup(send = jest.fn().mockResolvedValue(undefined)) {
+  const model = store(), env = { GGUL_DELIVERY_QUEUE: { send } };
+  await enqueueGgulDelivery(env, reference, { model });
+  return { model, env, send, job: model.docs[0] };
+}
+test('duplicate admission retains one original job; message carries no owner or input', async () => {
+  const { model, env, send, job } = await setup();
+  await enqueueGgulDelivery(env, reference, { model });
+  expect(model.docs).toHaveLength(1); expect(send).toHaveBeenCalledTimes(1);
+  expect(send.mock.calls[0][0]).toEqual({ version: 1, jobId: job._id });
+});
+test('publish outage retains confirmed outbox and the next dispatch repairs it', async () => {
+  const { model, env, send, job } = await setup(jest.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(undefined));
+  expect(job.status).toBe('pending'); expect(job.queuedUntil).toBeNull();
+  expect(await dispatchGgulDeliveryOutbox(env, { model })).toEqual({ queued: 1 });
+  expect(send).toHaveBeenCalledTimes(2);
+});
+test('admission storage failure fails closed', async () => {
+  const model = store(), send = jest.fn(); model.updateOne = async () => { throw new Error('db'); };
+  await expect(enqueueGgulDelivery({ GGUL_DELIVERY_QUEUE: { send } }, reference, { model })).rejects.toThrow('db');
+  expect(send).not.toHaveBeenCalled();
+});
+test('one saved wave requeues; duplicated delivery resumes only after its due time', async () => {
+  const { model, env, job, send } = await setup();
+  let row = { status: 'pending', messages: [] };
+  const read = async () => structuredClone(row);
+  const resume = jest.fn(async () => { expect(inGgulDeliveryWorker()).toBe(true); row.messages = ['saved']; return { status: 202 }; });
+  const first = message(job._id);
+  await consumeGgulDeliveryQueue({ messages: [first] }, env, { model, read, resume });
+  expect(first.ack).toHaveBeenCalled(); expect(Number.isFinite(+new Date(job.firstSavedAt))).toBe(true); expect(send).toHaveBeenCalledTimes(2);
+  const duplicate = message(job._id);
+  await consumeGgulDeliveryQueue({ messages: [duplicate] }, env, { model, read, resume });
+  expect(resume).toHaveBeenCalledTimes(1); expect(duplicate.ack).toHaveBeenCalled();
+});
+test('HTTP success without a completed stored record never delivers', async () => {
+  const { model, env, job } = await setup(), msg = message(job._id);
+  await consumeGgulDeliveryQueue({ messages: [msg] }, env, { model, read: async () => ({ status: 'pending' }), resume: async () => ({ status: 200 }) });
+  expect(job.status).toBe('pending'); expect(job.completedAt).toBeUndefined();
+});
+test.each(['completed', 'cancelled', 'review_required'])('stored %s is terminal and never calls LLM', async status => {
+  const { model, env, job } = await setup(), msg = message(job._id), resume = jest.fn();
+  await consumeGgulDeliveryQueue({ messages: [msg] }, env, { model, read: async () => ({ status }), resume });
+  expect(resume).not.toHaveBeenCalled(); expect(job.status).toBe(status); expect(msg.ack).toHaveBeenCalled();
+});
+test('expired generation retains an operational review job without calling provider', async () => {
+  const { model, env, job } = await setup(); job.expiresAt = new Date(0); const resume = jest.fn();
+  await consumeGgulDeliveryQueue({ messages: [message(job._id)] }, env, { model, read: async () => ({ status: 'pending' }), resume });
+  expect(resume).not.toHaveBeenCalled(); expect(job.status).toBe('review_required'); expect(model.docs).toHaveLength(1);
+});
+test('live lease delays delivery without spending transport retries', async () => {
+  const { model, env, job } = await setup(); job.leaseUntil = new Date(Date.now() + 300000);
+  const msg = message(job._id), read = jest.fn();
+  await consumeGgulDeliveryQueue({ messages: [msg] }, env, { model, read });
+  expect(read).not.toHaveBeenCalled(); expect(msg.ack).toHaveBeenCalled(); expect(msg.retry).not.toHaveBeenCalled();
+});
+test('checkpoint reread failure keeps transport retry and releases only its own lease', async () => {
+  const { model, env, job } = await setup(), msg = message(job._id);
+  const read = jest.fn().mockResolvedValueOnce({ status: 'pending' }).mockRejectedValueOnce(new Error('storage'));
+  await consumeGgulDeliveryQueue({ messages: [msg] }, env, { model, read, resume: async () => ({ status: 200 }) });
+  expect(msg.ack).not.toHaveBeenCalled(); expect(msg.retry).toHaveBeenCalled(); expect(job.leaseToken).toBe(''); expect(job.completedAt).toBeUndefined();
+});
+test('another owner cannot share a delivery id', async () => {
+  const { model, env, job } = await setup();
+  await enqueueGgulDelivery(env, { ...reference, userId: 'other' }, { model });
+  expect(model.docs).toHaveLength(2); expect(model.docs[1]._id).not.toBe(job._id);
+});

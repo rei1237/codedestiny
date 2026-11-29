@@ -7038,6 +7038,9 @@ export async function findRecoverableConsultations(env, filter) {
   // shouldSettleStuck 가 deliveryWatch·createdAt·재개방 시각을 본다.
   }).sort({ updatedAt: 1 }).limit(1).project({ _id: 1, userId: 1, resultId: 1, status: 1, createdAt: 1, updatedAt: 1, deliveryWatch: 1, 'llmMeta.retryable.reopenedAt': 1 }).toArray());
 }
+export async function readQueuedConsultation(env, userId, resultId) {
+  return withMongoRetry(env, () => honeyCollections().results.findOne({ userId, resultId, serviceScope: FORTUNE_TEA_HOUSE_SCOPE }));
+}
 export async function resumeConsultationOnServer(env, doc) {
   if (!doc?.userId || !doc.resultId) throw new Error("RECOVERY_IDENTITY_REQUIRED");
   const stored = await withMongoRetry(env, () => honeyCollections().results.findOne({ userId: String(doc.userId), resultId: doc.resultId, serviceScope: FORTUNE_TEA_HOUSE_SCOPE }));

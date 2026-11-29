@@ -56,6 +56,18 @@ next: 결제 전 입력 저장을 fail-closed로 만들고 전용 큐와 결제 
 
 ## 단계
 
+## 구현 중 인터페이스 (2026-11-29 연속 작업)
+
+- 탐지 수정 커밋 `60f17c616f`. check:fast는 lint/typecheck 통과 뒤 node mock HTTP 테스트의 샌드박스 `127.0.0.1 EACCES`로 실패. 실호출 실패가 아님. 최종 검사에서는 로컬 mock 서버 접속이 가능한 권한으로 실행할 것.
+- 새 `worker/lib/ggul-delivery-queue.js`: `enqueueGgulDelivery(env,{service,userId,recordId})`, `consumeGgulDeliveryQueue`, `dispatchGgulDeliveryOutbox`. 아직 바인딩이 없어 운영 동작은 비활성. GgulDeliveryJob은 별도 outbox, 본문·결제 원장 아님, TTL 없음. 서비스 원본을 다시 읽고 완료를 판정. 큐 메시지는 version/jobId만.
+- `ggul-delivery-context.js`: 큐에서만 AsyncLocalStorage true. enqueue는 큐 안에서 false를 반환해 기존 생성기가 1회 실행되고, HTTP에서는 저장한 뒤202로 반환하도록 연결. lease330초; 실제 provider timeout 확대는 해당 native lease와 함께 구현해야 함.
+- `consultation-recovery-task.js`의 adapter loader export, 기존 cron은 바인딩 있을 때 enqueue. `paid-narrative-recovery-task.js`도 같은 방식. 영냥이 큐는 보존.
+- 새 큐 테스트 12개 통과. 기존 recovery 회귀도 확인 중. 모델별 완료 판정·추가 전용어댑터(master-love/fusion/ziwei-deep)는 아직 세밀한 검토 필요.
+- 인수인계 subagent `intent_handoff`는 기존 paid-narrative-intent 및 React/static producer를 담당 중. 원본 불변·저장 확인·TTL 무삭제·즉시 승격 export `promotePaidIntentForPurchase(env,{userId,featureKey,requestId})`; 원본 일치 검사 `checkPaidNarrativeIntentInput`를 공용 엔진에서 사용. 이 에이전트 변경과 겹치지 말 것.
+- 남은 핵심: native prepare에서 입력 저장, 결제 후 최초 접수, native 시작→enqueue(생성 이전), 240초/330초 예산 정합, 결제confirm/webhook/reconcile/pass/moonstone hook, 큐/DLQ 설정·프로비저닝, status/보관함/메일/운영 경보, 전체 검증·배포.
+
+## 완료 체크
+
 - [x] 구조/정책/운영 읽기 조사 및 사용자 선택
 - [x] 최신 원격 main 기반 격리 워크트리 생성
 - [x] 오래된 미전달 누락 탐지·회귀 (paid-delivery-review-alert Jest 8 tests 통과)

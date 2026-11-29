@@ -2021,6 +2021,11 @@ const app = {
   // 10분마다 돌아 중복 지급이 난다. 알 수 없는 cron 값은 일일 세트로 폴백한다(스케줄을 추가했는데
   // 분기를 빠뜨렸을 때 태스크가 통째로 멈추는 것보다 낫다).
   async queue(batch, env, ctx) {
+    if (String(batch.queue || '').startsWith('ggul-delivery-')) {
+      const { consumeGgulDeliveryQueue } = await import('./lib/ggul-delivery-queue.js');
+      await consumeGgulDeliveryQueue(batch, env, { ctx });
+      return;
+    }
     const { consumeConsultationQueue } = await import('./yeongnyangi/queue.js');
     await consumeConsultationQueue(batch, env, { ctx });
   },
@@ -2028,6 +2033,8 @@ const app = {
     const cron = String(event?.cron || "").trim();
 
     if (cron === PAYMENT_RECONCILE_CRON) {
+      const { dispatchGgulDeliveryOutbox } = await import('./lib/ggul-delivery-queue.js');
+      ctx.waitUntil(dispatchGgulDeliveryOutbox(env).catch(() => console.error('[ggul-delivery] outbox dispatch failed')));
       const { runTossOrderReconciliation } = await import('./toss/order-reconciliation.js');
       ctx.waitUntil(runTossOrderReconciliation(env).catch(() => {
         console.error('[toss-order-reconciliation] task failed');

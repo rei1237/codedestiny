@@ -32,6 +32,10 @@ const loadAdapters = {
   'karma-destiny-ai': () => import('../routes/karma-destiny-ai.js'),
   'fortune-tea-house': () => import('../routes/fortune-tea-house.js'),
 };
+export const loadConsultationRecoveryAdapter = route => {
+  if (!loadAdapters[route]) throw new Error('DELIVERY_ADAPTER_UNAVAILABLE');
+  return loadAdapters[route]();
+};
 const IDLE_MS = 300000, MAX_AGE_MS = RECOVERY_WINDOW_MS, TASK_MS = 240000, WAVE_MS = 65000;
 export function consultationRecoveryFilter(now, extra) {
   return { ...extra, _id: { $gte: Types.ObjectId.createFromTime(Math.floor((now - MAX_AGE_MS) / 1000)) },
@@ -93,6 +97,15 @@ export async function runConsultationRecovery(env, options = {}) {
           } else logStuckUnsettled(route, doc);
         }
         try {
+        if (env.GGUL_DELIVERY_QUEUE) {
+          const { enqueueGgulDelivery } = await import('./ggul-delivery-queue.js');
+          const recordId = modelName === 'PaidExecutionRecord' ? doc.executionId
+            : modelName === 'ServiceExecutionTransaction' ? doc.executionKey : doc.id || doc.resultId;
+          if (recordId && await enqueueGgulDelivery(env, { service: route, userId: String(doc.userId), recordId })) {
+            outcomes.push({ service: route, status: 202 });
+            continue;
+          }
+        }
         const response = await runWithAiLocale(storedAiLocale(doc),
           () => adapter.resumeConsultationOnServer(env, doc));
         // Never log body/raw, payment IDs or birth inputs.

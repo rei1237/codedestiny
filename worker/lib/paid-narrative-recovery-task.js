@@ -114,6 +114,12 @@ export async function runPaidNarrativeRecovery(env, options = {}) {
   const outcomes = [];
   for (const doc of candidates) {
     if (Date.now() + WAVE_BUDGET_MS > deadline) break;
+    if (env.GGUL_DELIVERY_QUEUE) {
+      const { enqueueGgulDelivery } = await import('./ggul-delivery-queue.js');
+      await enqueueGgulDelivery(env, { service: 'paid-narrative', userId: String(doc.userId), recordId: doc.executionKey });
+      outcomes.push({ executionKey: doc.executionKey, featureKey: doc.featureKey, outcome: 'queued' });
+      continue;
+    }
     outcomes.push({ executionKey: doc.executionKey, featureKey: doc.featureKey, outcome: await recoverOne(env, doc, now, deadline) });
   }
   console.log('[paid-narrative-recovery]', JSON.stringify({ scanned: candidates.length, outcomes }));
