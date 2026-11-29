@@ -1628,14 +1628,15 @@ export default function AstrologyAiClient({paymentSurface = "web", ProfilePicker
     const sameOwner = captureOwner();
     let alive = true;
     let checking = false;
+    const isHidden = () => document.visibilityState === "hidden";
     const resume = async () => {
-      if (!alive || checking || lockRef.current || document.visibilityState === "hidden") return;
+      if (!alive || checking || lockRef.current || isHidden()) return;
       checking = true;
       try {
         const response = await authFetch("/api/astrology-ai/pending");
         if (!response.ok) return;
         const payload = await response.json();
-        if (!alive || !sameOwner() || document.visibilityState === "hidden" || !payload.sessionId || lockRef.current) return;
+        if (!alive || !sameOwner() || isHidden() || !payload.sessionId || lockRef.current) return;
         const url = resultPath(payload.sessionId);
         setResultUrl(url);
         openResultPage(url);
