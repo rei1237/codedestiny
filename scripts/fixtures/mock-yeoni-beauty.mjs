@@ -3,6 +3,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { YEONI_BEAUTY_PRODUCT } from '../../lib/lifestyle/yeoni-beauty-contract.mjs';
 import { createYeoniBeautyDataService, handleYeoniBeautyDataRequest, YEONI_BEAUTY_PRIVATE_HEADERS } from '../../worker/yeoni-beauty/data.js';
 import { ORDER_POLICY_VERSIONS } from '../../worker/payments/policy-versions.js';
+import { mockBeautyPlanner } from '../../worker/yeoni-beauty/generation.js';
 
 const MOCK_PATH = '/api/mock/yeoni-beauty';
 const SESSION_COOKIE = 'cd_mock_yeoni_beauty';
@@ -23,6 +24,8 @@ export function createYeoniBeautyMockHandler() {
   const orders = new Map();
   const key = (owner, order) => `${owner}:${order}`;
   const service = createYeoniBeautyDataService({
+    planner: mockBeautyPlanner,
+    provider: 'mock',
     loadProfile: (_owner, profileId) => Object.hasOwn(profiles, profileId) ? profiles[profileId] : null,
     readReceipt: (owner, orderId) => receipts.get(key(owner, orderId)),
     store: {
@@ -32,12 +35,21 @@ export function createYeoniBeautyMockHandler() {
         if (!orders.has(id)) orders.set(id, record);
         return orders.get(id);
       },
+      finishGeneration(owner, orderId, runId, changes) {
+        const id = key(owner, orderId);
+        const record = orders.get(id);
+        if (record?.generation.runId !== runId || record.delivery.state !== 'generating') return null;
+        const written = { ...record, ...changes };
+        orders.set(id, written);
+        return written;
+      },
       deleteContent(owner, orderId, now) {
         const record = orders.get(key(owner, orderId));
         if (!record) return false;
         if (record.delivery.state !== 'deleted') {
           delete record.input;
           delete record.result;
+          delete record.generation.plan;
           record.delivery = { ...record.delivery, state: 'deleted', deletedAt: now };
         }
         return true;
@@ -64,7 +76,7 @@ export function createYeoniBeautyMockHandler() {
       featureKey: YEONI_BEAUTY_PRODUCT.key,
       productVersion: YEONI_BEAUTY_PRODUCT.productVersion,
       inputVersion: YEONI_BEAUTY_PRODUCT.inputVersion,
-      amount: 1,
+      amount: YEONI_BEAUTY_PRODUCT.priceKRW,
       currency: 'KRW',
       method: 'single_purchase',
       state: 'verified',
@@ -79,8 +91,9 @@ export function createYeoniBeautyMockHandler() {
     });
     const result = await handleYeoniBeautyDataRequest(request, { service, userId: owner, operation, orderId });
     const headers = { ...Object.fromEntries(result.headers), 'X-Code-Destiny-Mock': '1' };
-    if (orderId && !result.ok) receipts.delete(key(owner, orderId));
-    if (orderId && result.ok && !existingSession) {
+    const hasOrder = orderId && orders.has(key(owner, orderId));
+    if (orderId && !hasOrder) receipts.delete(key(owner, orderId));
+    if (hasOrder && !existingSession) {
       sessions.add(owner);
       headers['Set-Cookie'] = `${SESSION_COOKIE}=${owner}; Path=${MOCK_PATH}; HttpOnly; SameSite=Strict`;
     }

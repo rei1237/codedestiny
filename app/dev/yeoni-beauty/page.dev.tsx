@@ -22,7 +22,7 @@ const sampleTheme = {
 };
 
 const sample = {
-  version: YEONI_BEAUTY_PRODUCT.schemaVersion,
+  version: 1,
   summary: '새 제품을 고르기 전에, 가지고 있는 제품으로 5분 관리 순서를 정해 보세요.',
   theme: {
     candidates: sampleTheme.usefulCandidates,
@@ -120,7 +120,7 @@ export default function YeoniBeautyPreviewPage() {
       <section className={styles.terms} aria-labelledby="terms-heading">
         <h2 id="terms-heading">이용 안내</h2>
         <p>제공 예정인 개인화 결과는 생성형 AI가 검토된 뷰티 정보와 선택한 선호 항목을 바탕으로 정리해요. 오행은 문화적 테마로 풀어드려요.</p>
-        <p>가격과 제공 시간은 확정되면 안내해요. 개발 화면은 가상 프로필과 선택값으로 검수할 수 있어요.</p>
+        <p>상품가 {YEONI_BEAUTY_PRODUCT.priceKRW.toLocaleString('ko-KR')}원. 제공 시간은 확정 후 안내해요.</p>
       </section>
     </main>
   );

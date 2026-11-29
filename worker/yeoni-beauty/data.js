@@ -1,11 +1,11 @@
 import {
-  buildYeoniBeautyAiInput,
   isYeoniBeautyResult,
   parseYeoniBeautyInput,
   YEONI_BEAUTY_PRODUCT,
 } from '../../lib/lifestyle/yeoni-beauty-contract.mjs';
 import { readBoundedText } from '../lib/request-body.js';
 import { deriveYeoniBeautyTheme } from './profile.js';
+import { generateBeautyResult, isSavedBeautyResult } from './generation.js';
 
 const PRODUCT = YEONI_BEAUTY_PRODUCT;
 const ORDER_ID = /^[a-z0-9_-]{1,120}$/i;
@@ -34,40 +34,26 @@ function purchaseSnapshot(receipt, owner, orderId) {
   return { orderId, featureKey: PRODUCT.key, productVersion, inputVersion, amount, currency, method, policyVersions: { terms, privacy } };
 }
 
-const CONTENT_VERSION = 'mock-beauty-content-v1';
-const candidate = Object.freeze({
-  id: 'mock-product-label',
-  reviewedText: '보유 제품의 표시에서 용도와 사용법을 확인해요.',
-});
-
-// The local fixture takes only the wire payload, with no provider or network dependency.
-function mockReading(wire, theme) {
-  return {
-    version: PRODUCT.schemaVersion,
-    summary: '가지고 있는 제품의 표시를 살펴보고, 오늘 이어갈 관리 순서를 정해 보세요.',
-    theme: { ...theme, explanation: '오행은 관리 순서를 떠올리는 문화적 테마로 풀어요.' },
-    routine: [{ candidateId: wire.candidates[0].id, guidance: wire.candidates[0].reviewedText }],
-    selectionCriteria: ['제품 표시의 용도와 선택한 사용감·향 선호를 확인해요.'],
-    precautions: ['제품에 표시된 사용 부위와 사용법을 확인해요.'],
-    alternative: { candidateId: candidate.id, guidance: '시간이나 선호를 정하지 않았다면 익숙한 관리 순서 한 가지만 골라요.' },
-    contentVersion: CONTENT_VERSION,
-  };
-}
-
-// Stage 2 exercises the same owner-scoped storage contract with an explicitly mock generator.
-// No production route, provider adapter, charge, or refund call is wired here.
-export function createYeoniBeautyDataService({ store, loadProfile, readReceipt, readTheme = deriveYeoniBeautyTheme, clock = () => new Date() }) {
+// The composition root supplies a planner. There is no implicit delivery fallback.
+export function createYeoniBeautyDataService({ store, loadProfile, readReceipt, planner, provider, readTheme = deriveYeoniBeautyTheme, clock = () => new Date() }) {
   async function present(record, userId, orderId) {
     if (!record) return notFound();
     if (record.delivery.state === 'deleted') return response(200, { ok: true, orderId, state: 'deleted' });
     const receipt = await readReceipt(userId, orderId);
     const purchase = purchaseSnapshot(receipt, userId, orderId);
     if (!purchase || purchase.productVersion !== record.purchase.productVersion
-      || purchase.inputVersion !== record.purchase.inputVersion || receipt.ref !== record.payment.receiptRef
-      || record.delivery.state !== 'delivered'
-      || !isYeoniBeautyResult(record.result, { theme: record.input?.theme, candidateIds: [candidate.id] })) {
+      || purchase.inputVersion !== record.purchase.inputVersion || purchase.amount !== record.purchase.amount
+      || purchase.currency !== record.purchase.currency || purchase.method !== record.purchase.method
+      || receipt.ref !== record.payment.receiptRef) {
       return response(200, { ok: true, orderId, state: 'unavailable' });
     }
+    if (record.delivery.state === 'generating') return response(202, { ok: true, orderId, state: 'generating' });
+    if (record.delivery.state === 'failed') return response(503, { ok: false, orderId, state: 'failed', code: 'RESULT_UNAVAILABLE' });
+    const oldMockResult = record.result?.contentVersion === 'mock-beauty-content-v1'
+      && isYeoniBeautyResult(record.result, { theme: record.input?.theme, candidateIds: ['mock-product-label'] });
+    if (record.delivery.state !== 'delivered' || !(oldMockResult || isSavedBeautyResult(record.result, {
+      ...record.input, plan: record.generation?.plan,
+    }))) return response(200, { ok: true, orderId, state: 'unavailable' });
     return response(200, { ok: true, orderId, state: 'delivered', result: record.result });
   }
 
@@ -80,27 +66,35 @@ export function createYeoniBeautyDataService({ store, loadProfile, readReceipt, 
       const receipt = await readReceipt(userId, orderId);
       const purchase = purchaseSnapshot(receipt, userId, orderId);
       if (!purchase || purchase.productVersion !== PRODUCT.productVersion || purchase.inputVersion !== PRODUCT.inputVersion) return notFound();
+      if (typeof planner !== 'function') return failure(503, 'GENERATION_DISABLED');
       const { profileId, ...preferences } = input;
       const profile = await loadProfile(userId, profileId);
       if (!profile) return failure(404, 'PROFILE_NOT_FOUND');
       const theme = await readTheme(profile);
       if (!theme) return failure(409, 'THEME_PENDING');
-      const wire = buildYeoniBeautyAiInput(preferences, [candidate], theme);
-      const startedAt = clock();
-      if (!wire) return failure(503, 'RESULT_UNAVAILABLE');
-      const result = mockReading(wire, theme);
-      if (!isYeoniBeautyResult(result, { theme, candidateIds: [candidate.id] })) return failure(503, 'RESULT_UNAVAILABLE');
-      const finishedAt = clock();
+      const runId = crypto.randomUUID();
       const record = {
         purchase,
         input: { version: PRODUCT.inputVersion, preferences, theme },
         payment: { stateAtPurchase: receipt.state, receiptRef: receipt.ref },
-        generation: { state: 'completed', provider: 'mock', attempts: [{ number: 1, state: 'completed', startedAt, finishedAt }] },
-        result,
-        delivery: { state: 'delivered', deliveredAt: finishedAt },
+        generation: { state: 'running', provider, runId, startedAt: clock(), attempts: [] },
+        delivery: { state: 'generating' },
         settlement: { historyRef: receipt.ref },
       };
-      return present(await store.insertOnce(userId, orderId, record), userId, orderId);
+      const reservation = await store.insertOnce(userId, orderId, record);
+      if (reservation.generation?.runId !== runId) return present(reservation, userId, orderId);
+      const { result, plan, attempts } = await generateBeautyResult({ choices: preferences, theme, planner, clock });
+      const finishedAt = clock();
+      const finished = result ? {
+        generation: { state: 'completed', provider, attempts, plan },
+        delivery: { state: 'delivered', deliveredAt: finishedAt },
+        result,
+      } : {
+        generation: { state: 'failed', provider, attempts },
+        delivery: { state: 'failed', failedAt: finishedAt },
+      };
+      const stored = await store.finishGeneration(userId, orderId, runId, finished);
+      return present(stored || await store.read(userId, orderId), userId, orderId);
     },
     async read(userId, orderId) {
       return present(await store.read(userId, orderId), userId, orderId);

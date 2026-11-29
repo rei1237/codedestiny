@@ -43,7 +43,7 @@ test('defaults to a hidden product without a price or a new sale', () => {
     path: '/yeoni-beauty/',
     publicEntryEnabled: false,
     newSalesEnabled: false,
-    priceKRW: null,
+    priceKRW: 20000,
   });
   expect(canStartYeoniBeautyPurchase()).toBe(false);
   expect(canStartYeoniBeautyPurchase({ newSalesEnabled: true, priceKRW: null })).toBe(false);

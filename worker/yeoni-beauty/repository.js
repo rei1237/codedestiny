@@ -30,11 +30,18 @@ export function createYeoniBeautyMongoStore(db, toOwnerId) {
         return existing;
       }
     },
+    finishGeneration(userId, orderId, runId, changes) {
+      return rows.findOneAndUpdate(
+        { ...owned(userId, orderId), 'generation.runId': runId, 'delivery.state': 'generating' },
+        { $set: changes },
+        { returnDocument: 'after' },
+      );
+    },
     async deleteContent(userId, orderId, now) {
       const filter = owned(userId, orderId);
       const updated = await rows.findOneAndUpdate(
         { ...filter, 'delivery.state': { $ne: 'deleted' } },
-        { $unset: { input: '', result: '' }, $set: { 'delivery.state': 'deleted', 'delivery.deletedAt': now } },
+        { $unset: { input: '', result: '', 'generation.plan': '' }, $set: { 'delivery.state': 'deleted', 'delivery.deletedAt': now } },
         { returnDocument: 'after', projection: { _id: 1 } },
       );
       return Boolean(updated || await rows.findOne({ ...filter, 'delivery.state': 'deleted' }, { projection: { _id: 1 } }));

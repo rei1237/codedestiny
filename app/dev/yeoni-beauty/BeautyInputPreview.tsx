@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import { YEONI_BEAUTY_INPUT_OPTIONS, YEONI_BEAUTY_PREFERENCE_KEYS, parseYeoniBeautyInput } from '@/lib/lifestyle/yeoni-beauty-contract.mjs';
 import styles from './preview.module.css';
+import BeautyResultPreview, { type BeautyPreviewResult } from './BeautyResultPreview';
 
 const API = '/api/mock/yeoni-beauty';
 const keys = YEONI_BEAUTY_PREFERENCE_KEYS as readonly (keyof typeof YEONI_BEAUTY_INPUT_OPTIONS)[];
@@ -24,9 +25,10 @@ const feedback: Record<string, string> = {
   THEME_PENDING: '가상 프로필의 출생 시간이 없어 오행 후보를 보류했어요.',
   PROFILE_NOT_FOUND: '가상 프로필을 찾지 못했어요.',
   NOT_FOUND: '이 세션에서 결과를 찾지 못했어요.',
+  RESULT_UNAVAILABLE: '개인화 결과 검증을 마치지 못했어요. 완료된 결과가 없어요.',
 };
 
-type Saved = { orderId: string; state: 'delivered' | 'deleted' | 'unavailable'; result?: { summary: string } };
+type Saved = { orderId: string; state: 'delivered' | 'deleted' | 'unavailable' | 'generating' | 'failed'; result?: BeautyPreviewResult };
 
 export default function BeautyInputPreview() {
   const [record, setRecord] = useState<Saved | null>(null);
@@ -43,12 +45,15 @@ export default function BeautyInputPreview() {
       });
       const data = await response.json();
       if (!response.ok || !data.ok) {
+        if (data.state === 'failed') setRecord(data);
+        else if (!operation) setRecord(null);
         setMessage(feedback[data.code] || '잠시 후 가상 데이터로 다시 시도해 주세요.');
         return;
       }
       setRecord(data);
       setMessage(data.state === 'deleted' ? '입력과 결과를 삭제했어요.'
-        : data.state === 'delivered' ? '이 세션에서 결과를 확인했어요.' : '결과를 열 수 없어요.');
+        : data.state === 'delivered' ? '이 세션에서 결과를 확인했어요.'
+          : data.state === 'generating' ? '결과를 만드는 중이에요.' : '결과를 열 수 없어요.');
     } catch {
       setMessage('잠시 후 가상 데이터로 다시 시도해 주세요.');
     } finally {
@@ -93,7 +98,7 @@ export default function BeautyInputPreview() {
         <button className={styles.previewLink} disabled={pending}>가상 결과 만들기</button>
       </form>
       <p role="status">{pending ? '가상 데이터를 처리하고 있어요.' : message}</p>
-      {record?.result && <p>{record.result.summary}</p>}
+      {record?.result && <BeautyResultPreview result={record.result} />}
       {record && record.state !== 'deleted' && (
         <div className={styles.resultActions}>
           <button type="button" className={styles.previewLink} disabled={pending} onClick={() => void changeRecord('/read', { orderId: record.orderId })}>결과 다시 보기</button>

@@ -7,6 +7,7 @@ import {
 import { deriveYeoniBeautyTheme, readYeoniBeautyProfile } from '../../worker/yeoni-beauty/profile.js';
 import { createYeoniBeautyMongoStore, deleteYeoniBeautyAccountData, YEONI_BEAUTY_COLLECTION } from '../../worker/yeoni-beauty/repository.js';
 import { YEONI_BEAUTY_PRODUCT } from '../../lib/lifestyle/yeoni-beauty-contract.mjs';
+import { mockBeautyPlanner } from '../../worker/yeoni-beauty/generation.js';
 
 const buyer = '000000000000000000000001';
 const other = '000000000000000000000002';
@@ -18,12 +19,13 @@ const profile = {
   location: { label: 'private-location', tz: 'Asia/Seoul', lng: 126.978 },
 };
 
-function fixture() {
+function fixture(planner = mockBeautyPlanner) {
   const rows = new Map();
   const values = (filter) => {
     const row = rows.get(filter._id);
     if (!row || row.userId !== filter.userId) return null;
     const state = filter['delivery.state'];
+    if (filter['generation.runId'] && row.generation.runId !== filter['generation.runId']) return null;
     if (typeof state === 'string' && row.delivery.state !== state) return null;
     if (state?.$ne === row.delivery.state) return null;
     return row;
@@ -37,10 +39,15 @@ function fixture() {
         rows.set(row._id, row);
       }
       if (row && update.$unset) {
-        for (const key of Object.keys(update.$unset)) delete row[key];
+        for (const key of Object.keys(update.$unset)) {
+          const [field, child] = key.split('.');
+          if (child) delete row[field]?.[child];
+          else delete row[field];
+        }
         row.delivery.state = update.$set['delivery.state'];
         row.delivery.deletedAt = update.$set['delivery.deletedAt'];
       }
+      if (row && update.$set && !update.$unset) Object.assign(row, structuredClone(update.$set));
       return structuredClone(row);
     }),
     deleteMany: jest.fn(async ({ userId }) => {
@@ -50,13 +57,14 @@ function fixture() {
   const db = { collection: jest.fn(() => collection) };
   const payment = {
     userId: buyer, orderId, featureKey: YEONI_BEAUTY_PRODUCT.key, ref: 'mock-receipt',
-    productVersion: 1, inputVersion: 1, state: 'verified', amount: 1,
+    productVersion: 1, inputVersion: 1, state: 'verified', amount: YEONI_BEAUTY_PRODUCT.priceKRW,
     currency: 'KRW', method: 'single_purchase', policyVersions: { terms: '2026-11-05', privacy: '2026-11-28' },
     phone: 'private-phone', email: 'private-email', address: 'private-address',
   };
   const loadProfile = jest.fn((user, id) => user === buyer && id === inputs.profileId ? profile : null);
   const readReceipt = jest.fn((user, id) => user === buyer && id === orderId ? payment : null);
   const service = createYeoniBeautyDataService({
+    planner, provider: 'mock',
     store: createYeoniBeautyMongoStore(db, user => user), loadProfile, readReceipt,
     clock: () => new Date('2026-11-29T00:00:00.000Z'),
   });
@@ -122,7 +130,7 @@ test('stores only the pinned order and minimum content, and never returns the pr
   const stored = f.rows.get(`${buyer}:${orderId}`);
   expect(stored).toMatchObject({
     purchase: { orderId, featureKey: YEONI_BEAUTY_PRODUCT.key, productVersion: 1, inputVersion: 1,
-      amount: 1, currency: 'KRW', method: 'single_purchase', policyVersions: f.payment.policyVersions },
+      amount: 20000, currency: 'KRW', method: 'single_purchase', policyVersions: f.payment.policyVersions },
     input: { version: 1, preferences: { goal: 'moisturizing', texturePreference: 'unknown', routineMinutes: 'unknown' } },
     payment: { receiptRef: 'mock-receipt', stateAtPurchase: 'verified' },
     generation: { state: 'completed', provider: 'mock', attempts: [{ number: 1, state: 'completed' }] },
@@ -132,7 +140,7 @@ test('stores only the pinned order and minimum content, and never returns the pr
   expect(JSON.stringify(stored)).not.toMatch(/private-|1992|location|birth|profileId|historyText/);
   expect((await f.service.submit(buyer, orderId, { profileId: 'gone-profile', goal: 'daytime' })).data).toEqual(first.data);
   expect(f.loadProfile).toHaveBeenCalledTimes(1);
-  expect(f.collection.findOneAndUpdate).toHaveBeenCalledTimes(1);
+  expect(f.collection.findOneAndUpdate).toHaveBeenCalledTimes(2);
 });
 
 test('requires a verified purchase, rejects a foreign profile, and leaves pending analysis unsaved', async () => {
@@ -158,6 +166,7 @@ test('protects access by owner and current purchase proof, and erases content wi
   const stored = f.rows.get(`${buyer}:${orderId}`);
   expect(stored).not.toHaveProperty('input');
   expect(stored).not.toHaveProperty('result');
+  expect(stored.generation).not.toHaveProperty('plan');
   expect(stored.purchase.orderId).toBe(orderId);
   expect(stored.settlement.historyRef).toBe(f.payment.ref);
   expect(f.loadProfile).toHaveBeenCalledTimes(1);
@@ -176,4 +185,64 @@ test('withdrawal removes only the owner’s delivery data and never writes the p
   expect(f.rows.has(`${other}:${orderId}`)).toBe(true);
   expect((await f.service.read(buyer, orderId)).status).toBe(404);
   expect(f.payment).toEqual(originalPayment);
+});
+
+test('failed validation records two attempts without a result and does not restart that order', async () => {
+  const planner = jest.fn(() => '{"summary":"무조건 안전"}');
+  const f = fixture(planner);
+  expect((await f.service.submit(buyer, orderId, inputs)).data).toEqual({
+    ok: false, orderId, state: 'failed', code: 'RESULT_UNAVAILABLE',
+  });
+  expect((await f.service.read(buyer, orderId)).status).toBe(503);
+  expect((await f.service.submit(buyer, orderId, inputs)).status).toBe(503);
+  expect(planner).toHaveBeenCalledTimes(2);
+  expect(f.rows.get(`${buyer}:${orderId}`)).toMatchObject({
+    delivery: { state: 'failed' }, generation: { state: 'failed', attempts: [{ state: 'failed' }, { state: 'failed' }] },
+  });
+  expect(f.rows.get(`${buyer}:${orderId}`)).not.toHaveProperty('result');
+});
+
+test('competing submits share one generation, and deletion prevents a late result write', async () => {
+  let release;
+  let started;
+  const ready = new Promise(resolve => { started = resolve; });
+  const wait = new Promise(resolve => { release = resolve; });
+  const planner = jest.fn(async wire => {
+    started();
+    await wait;
+    return mockBeautyPlanner(wire);
+  });
+  const f = fixture(planner);
+  const first = f.service.submit(buyer, orderId, inputs);
+  await ready;
+  expect((await f.service.submit(buyer, orderId, inputs)).data.state).toBe('generating');
+  await f.service.delete(buyer, orderId);
+  release();
+  expect((await first).data.state).toBe('deleted');
+  expect(planner).toHaveBeenCalledTimes(1);
+  expect(f.rows.get(`${buyer}:${orderId}`)).not.toHaveProperty('result');
+});
+
+test('preserves the verified price of existing purchases and continues to read stored v1 results', async () => {
+  const f = fixture();
+  f.payment.amount = 1;
+  const previousOrder = await f.service.submit(buyer, orderId, inputs);
+  expect(previousOrder.data.state).toBe('delivered');
+  expect(f.rows.get(`${buyer}:${orderId}`).purchase.amount).toBe(1);
+  f.payment.amount = 20000;
+  expect((await f.service.read(buyer, orderId)).data.state).toBe('unavailable');
+  f.payment.amount = 1;
+  const theme = { candidates: ['wood'], calculationVersion: 'mock-v1' };
+  const guidance = { candidateId: 'mock-product-label', guidance: '가상 예시' };
+  const legacy = {
+    version: 1, summary: '이전 버전', theme: { ...theme, explanation: '전통 테마' },
+    routine: [guidance], selectionCriteria: ['기준'], precautions: ['주의'], alternative: guidance,
+    contentVersion: 'mock-beauty-content-v1',
+  };
+  f.rows.set(`${buyer}:${orderId}`, {
+    userId: buyer, purchase: { productVersion: 1, inputVersion: 1, amount: 1, currency: 'KRW', method: 'single_purchase' },
+    payment: { receiptRef: f.payment.ref },
+    delivery: { state: 'delivered' }, input: { theme }, result: legacy,
+  });
+  expect((await f.service.read(buyer, orderId)).data.result).toEqual(legacy);
 });
