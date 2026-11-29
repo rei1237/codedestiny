@@ -12,4 +12,3 @@ schema.index({ userId: 1, 'consent.receiptId': 1, status: 1 });
 // No TTL: confirmed purchases and results remain recoverable after sale closure.
 export const NeoEducationOrder = scopedModel(mongoose.models.NeoEducationOrder || mongoose.model('NeoEducationOrder', schema));
 export const neoEducationIdentity = (owner, id) => ({ _id: `${owner}:${id}`, userId: toObjectId(owner) });
-

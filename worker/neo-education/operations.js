@@ -90,4 +90,3 @@ async function readDuplicatePayments(db) {
     duplicateOrderGroups: Number.isFinite(row.duplicateOrderGroups) ? row.duplicateOrderGroups : null,
     additionalPaidTransactions: Number.isFinite(row.additionalPaidTransactions) ? row.additionalPaidTransactions : null };
 }
-

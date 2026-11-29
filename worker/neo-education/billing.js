@@ -86,7 +86,3 @@ export async function readNeoEducationDirectProof(db, row, { allowRefund = false
   if (entitlement?.status !== 'granted' || entitlement.requestId !== row.id || entitlement.orderId !== payment.merchantUid) return null;
   return { payment, ref: payment.merchantUid };
 }
-
-
-
-
