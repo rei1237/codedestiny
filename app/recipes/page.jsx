@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import styles from './recipe-comic.module.css';
+import beautyStyles from './beauty-entry.module.css';
 import { BRAND_FACTS } from '../../lib/brand/brand-facts.mjs';
 import Image from 'next/image';
+import { YEONI_BEAUTY_PRODUCT } from '../../lib/lifestyle/yeoni-beauty-contract.mjs';
 import { buildSeoMetadata } from '../../lib/seo';
 import { siteSeo } from '../../lib/seo/siteSeo';
 import { RECIPES, recipePath, recipeImage } from '../../lib/lifestyle/recipes.mjs';
@@ -23,7 +25,19 @@ export default function RecipesPage() {
       <YeoniTip introduction>불 없이 만드는 샐러드, 바삭한 토스트, 따뜻한 국수까지 준비했어요. 각 레시피의 재료와 조리 시간을 먼저 살펴보고, 오늘의 여유에 맞춰 골라 보세요.</YeoniTip>
       <a className={linkClass} href="#recipes">레시피 고르기</a>
     </section>
-    <section id="recipes" className="mt-14 scroll-mt-6" aria-labelledby="recipe-list"><h2 id="recipe-list" className={headingClass}>오행 요리 웹툰 모아보기</h2>
+    {process.env.CD_MOCK_DEV === '1' && (
+      <aside className={beautyStyles.beautyEntry} aria-labelledby="recipes-beauty-title" data-cd-no-trans>
+        <Image src="/images/master-profiles/yeoni-love-portrait-360.webp" width={360} height={432}
+          alt="" loading="lazy" sizes="(max-width: 580px) 88px, 112px" />
+        <div>
+          <p className={beautyStyles.badge}>가꾸는 레시피 · 모의 미리보기</p>
+          <h2 id="recipes-beauty-title">{YEONI_BEAUTY_PRODUCT.title}</h2>
+          <p>오행 테마와 선호를 바탕으로 아침·저녁 관리 순서와 화장품 선택 기준을 함께 살펴봐요.</p>
+          <Link href={YEONI_BEAUTY_PRODUCT.path} prefetch={false} className={beautyStyles.link}>뷰티 레시피 보기</Link>
+        </div>
+      </aside>
+    )}
+    <section id="recipes" className="mt-14 scroll-mt-6" aria-labelledby="recipe-list"><h2 id="recipe-list" className={headingClass}>먹는 레시피 · 오행 요리 웹툰</h2>
       <nav aria-label="오행의 맛별 레시피" className="mt-4 flex flex-wrap gap-x-6">{flavours.map(([element, taste], i) => <a key={element} className={linkClass} href={`#flavour-${i}`}>{element} · {taste}</a>)}</nav>
       {flavours.map(([element, taste], i) => <section key={element} id={`flavour-${i}`} className="mt-10 scroll-mt-6" aria-labelledby={`flavour-title-${i}`}><h3 id={`flavour-title-${i}`} className="text-2xl font-semibold text-[var(--ia-ink)]">{element} · {taste}을 즐기는 다양한 방법</h3>{element === "화(火)" && <p className="mt-3 max-w-[55ch] leading-8">커피 한 숟갈의 쌉쌀함부터 카카오, 여주, 루콜라까지. 다른 재료로 네 가지 쓴맛을 만나 보세요.</p>}<div className={styles.shelf}>{recipesFor(element).map((r) => <article key={r.slug} className={styles.cover}>
         <Link prefetch={false} href={recipePath(r)} aria-label={`${r.name} 레시피 보기`} className="block focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ia-accent)]"><Image src={recipeImage(r)} alt={r.ingredientTheme ? `${r.name} 완성 요리 일러스트` : `${r.host ?? '연이'}의 ${r.name} 요리 장면 일러스트`} width={720} height={480} loading="lazy" sizes="(min-width:640px) 420px, 100vw" className="aspect-[3/2] w-full rounded-xl object-cover" /></Link>
