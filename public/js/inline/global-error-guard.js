@@ -21,19 +21,37 @@
         el = document.createElement("div");
         el.id = "cdGlobalErrorToast";
         el.setAttribute("role", "alert");
-        el.style.cssText =
-          "position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));" +
-          "transform:translateX(-50%);z-index:2147483000;max-width:92vw;padding:12px 18px;" +
-          "border-radius:12px;background:rgba(22,17,44,0.95);color:#f4f1ff;font-size:14px;" +
-          "line-height:1.5;box-shadow:0 8px 30px rgba(0,0,0,0.35);text-align:center;";
-        el.textContent = "일시적인 오류가 발생했어요. 화면이 이상하게 보이면 새로고침해 주세요.";
+        el.className = "cd-error-note";
+        var portrait = document.createElement("img");
+        portrait.src = "/images/home/yeoni-pass-mascot-240.webp";
+        portrait.alt = "";
+        portrait.width = 64;
+        portrait.height = 64;
+        var content = document.createElement("div");
+        var title = document.createElement("strong");
+        title.textContent = "화면을 불러오는 중 문제가 생겼어요";
+        var message = document.createElement("p");
+        message.textContent = "잠시 후 다시 확인해 주세요. 작성 중인 내용이 있다면 먼저 복사해 두세요.";
+        var actions = document.createElement("div");
+        actions.className = "cd-error-note__actions";
+        var retry = document.createElement("button");
+        retry.type = "button";
+        retry.textContent = "새로고침";
+        retry.addEventListener("click", function () { window.location.reload(); });
+        var close = document.createElement("button");
+        close.type = "button";
+        close.textContent = "닫기";
+        close.addEventListener("click", function () { el.hidden = true; });
+        actions.appendChild(retry);
+        actions.appendChild(close);
+        content.appendChild(title);
+        content.appendChild(message);
+        content.appendChild(actions);
+        el.appendChild(portrait);
+        el.appendChild(content);
         (document.body || document.documentElement).appendChild(el);
       }
-      el.style.display = "block";
-      clearTimeout(el.__cdHideTimer);
-      el.__cdHideTimer = setTimeout(function () {
-        el.style.display = "none";
-      }, 6000);
+      el.hidden = false;
     } catch (e) {
       /* 안전망 자체가 죽으면 조용히 무시 */
     }

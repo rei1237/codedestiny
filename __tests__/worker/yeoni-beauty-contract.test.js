@@ -9,6 +9,7 @@ import {
   YEONI_BEAUTY_GENERATION_RULE,
   YEONI_BEAUTY_PRODUCT,
 } from '../../lib/lifestyle/yeoni-beauty-contract.mjs';
+import { resolveYeoniBeautySaleTerms, YEONI_BEAUTY_SALE_TERMS } from '../../lib/lifestyle/yeoni-beauty-sale.mjs';
 
 const preferences = {
   profileId: 'mock-profile',
@@ -74,6 +75,23 @@ test('the new sales pause leaves verified owner orders serviceable', () => {
   expect(resolveYeoniBeautyOrderAccess({ ...base, state: 'completed', hasVerifiedAccess: false }, 'owner').readResult).toBe(false);
   expect(resolveYeoniBeautyOrderAccess({ ...base, state: 'completed' }, 'other').readStatus).toBe(false);
   expect(resolveYeoniBeautyOrderAccess({ ...base, featureKey: 'other', state: 'paid' }, 'owner').fulfill).toBe(false);
+});
+
+test('a launch requires a published matching policy, provider notice, measured promise, supported retention and valid rails', () => {
+  const policy = { version: 'qa-policy-v1', published: true };
+  const saleTerms = { policyVersion: policy.version, processorNoticeVersion: 'qa-processor-v1',
+    providedWithinMinutes: 12, retention: 'service_lifetime', methods: ['single_purchase'] };
+  const settings = { ...YEONI_BEAUTY_PRODUCT, newSalesEnabled: true, externalAiEnabled: true, saleTerms };
+  expect(YEONI_BEAUTY_SALE_TERMS).toBeNull();
+  expect(resolveYeoniBeautySaleTerms(settings, policy)).toEqual(saleTerms);
+  for (const replacement of [{ policyVersion: 'old' }, { processorNoticeVersion: '' }, { providedWithinMinutes: null },
+    { providedWithinMinutes: 0 }, { retention: 'one_year' }, { methods: [] }, { methods: ['paypal'] },
+    { methods: ['membership_pass', 'membership_pass'] }]) {
+    expect(resolveYeoniBeautySaleTerms({ ...settings, saleTerms: { ...saleTerms, ...replacement } }, policy)).toBeNull();
+  }
+  expect(resolveYeoniBeautySaleTerms(settings, { ...policy, published: false })).toBeNull();
+  expect(resolveYeoniBeautySaleTerms({ ...settings, externalAiEnabled: false }, policy)).toBeNull();
+  expect(resolveYeoniBeautySaleTerms({ ...settings, newSalesEnabled: false }, policy)).toBeNull();
 });
 
 test('accepts only declared preference values and a profile reference', () => {

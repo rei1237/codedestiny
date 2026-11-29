@@ -42,6 +42,14 @@ export default function yeongnyangiRoomArt(){
     if(!source.includes(clip))throw Error('Yeongnyangi room film contract changed');
     return offline?source:source.replace(clip,'clip={"'+webPrefix.slice(0,-'/assets/yeongnyangi/'.length)+'" + base + ".mp4"');
    }
+   if(filename.endsWith('/app/yeongnyangi/_components/useLandingPetMotion.ts')){
+    // The motion hook owns its URLs separately from PetMascot. Keep the same
+    // original sprite sheets on the web origin, as with the other room artwork.
+    // Offline previews still package the local sheets and retain every frame.
+    const directory="const ASSET_DIR = '/assets/yeongnyangi/original/pet-v2';";
+    if(!source.includes(directory))throw Error('Yeongnyangi pet motion asset contract changed');
+    return offline?source:source.replace(directory,`const ASSET_DIR = '${webPrefix}original/pet-v2';`);
+   }
    if(!['/_home/RoomPresence.tsx','/_home/RoomInteractions.tsx','/_home/StoryPanel.tsx','/_components/PetMascot.tsx'].some(suffix=>filename.endsWith('/app/yeongnyangi'+suffix)))return;
    let code=source.replaceAll('/assets/yeongnyangi/',offline?offlinePrefix:webPrefix);
    if(offline)code=code.replaceAll('room-1440','room-780').replaceAll('hero-800','hero-480');

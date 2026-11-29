@@ -2,6 +2,7 @@ import { getEnv } from "../lib/env.js";
 import { isExplicitLocalDevEnv, isPlaceholderSecret } from "../lib/auth-secret.js";
 import { buildConfigErrorBody, buildRuntimeKeyMatrix } from "../lib/key-health.js";
 import { connectDb, mongoose, withMongoRetry } from "../lib/db.js";
+import { publicReviewAuthor, reviewPublicationState } from "../../js/review-public-contract.mjs";
 import { purgeCmsCache, readCmsThroughCache } from "../lib/cms-cache.js";
 import { purgeInsightPublicCache } from "../lib/insight-public-cache.js";
 import { requireAuth } from "../lib/auth.js";
@@ -4558,6 +4559,8 @@ function toAdminReviewItem(doc) {
     title: reviewText(doc?.title),
     body: reviewText(doc?.body),
     quickTags: Array.isArray(doc?.quickTags) ? doc.quickTags : [],
+    publicDisplay: publicReviewAuthor(doc),
+    publicationState: reviewPublicationState(doc),
     publicConsent: doc?.publicConsent !== false,
     publicConsentAt: doc?.publicConsentAt || null,
     privacyHold: Boolean(doc?.privacyHold),

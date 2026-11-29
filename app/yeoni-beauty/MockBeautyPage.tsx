@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { YEONI_BEAUTY_PRODUCT } from '@/lib/lifestyle/yeoni-beauty-contract.mjs';
 import { YEONI_BEAUTY_POLICY } from '@/lib/lifestyle/yeoni-beauty-policy.mjs';
+import type { resolveYeoniBeautySaleTerms } from '@/lib/lifestyle/yeoni-beauty-sale.mjs';
 import { beautyContent } from '@/lib/lifestyle/yeoni-beauty-catalog.mjs';
 import { buildBeautySuggestions } from '@/lib/lifestyle/yeoni-beauty-suggestions.mjs';
 import BeautyInputPreview from '../dev/yeoni-beauty/BeautyInputPreview';
@@ -27,6 +29,14 @@ const sample = [
 
 export default function YeoniBeautyPage() {
   if (process.env.CD_MOCK_DEV !== '1') notFound();
+  return <BeautyIntroduction preview><BeautyInputPreview /></BeautyIntroduction>;
+}
+
+export function BeautyIntroduction({ children, preview = false, terms }: {
+  children: ReactNode;
+  preview?: boolean;
+  terms?: NonNullable<ReturnType<typeof resolveYeoniBeautySaleTerms>>;
+}) {
   return (
     <main className={styles.page} lang="ko" translate="no" data-cd-no-trans>
       <nav className={styles.crumb} aria-label="이전 메뉴">
@@ -49,7 +59,8 @@ export default function YeoniBeautyPage() {
             <a className={styles.primary} href="#beauty-order">연이의 뷰티 레시피 받기</a>
             <a className={styles.secondary} href="#beauty-sample">결과 예시 보기</a>
           </div>
-          <p className={styles.previewNote}>모의 미리보기 · 단건 설정 가격 {amount}원 · 실제 청구 없음</p>
+          {preview ? <p className={styles.previewNote}>모의 미리보기 · 단건 설정 가격 {amount}원 · 실제 청구 없음</p>
+            : terms?.methods.includes('single_purchase') && <p className={styles.previewNote}>단건 결제 {amount}원</p>}
         </div>
       </header>
 
@@ -74,14 +85,15 @@ export default function YeoniBeautyPage() {
         <dl className={styles.terms}>
           <div><dt>제공 항목</dt><dd>{YEONI_BEAUTY_POLICY.includes}</dd></div>
           <div><dt>AI 활용과 범위</dt><dd>{YEONI_BEAUTY_POLICY.scope}</dd></div>
-          <div><dt>제공 시기</dt><dd>{YEONI_BEAUTY_POLICY.delivery}</dd></div>
-          <div><dt>재열람</dt><dd>이 브라우저의 같은 모의 세션에서 저장된 결과를 다시 볼 수 있어요. 모의 서버를 재시작하면 테스트 기록이 초기화돼요. 운영 재열람 세부 조건은 확인 중이에요.</dd></div>
+          <div><dt>제공 시기</dt><dd>{terms ? `결제 확인 후 ${terms.providedWithinMinutes}분 이내에 열 수 있어요.` : YEONI_BEAUTY_POLICY.delivery}</dd></div>
+          <div><dt>재열람</dt><dd>{terms ? '서비스 운영 기간 동안 구매자 계정의 보관함에서 다시 볼 수 있어요.'
+            : '이 브라우저의 같은 모의 세션에서 저장된 결과를 다시 볼 수 있어요. 모의 서버를 재시작하면 테스트 기록이 초기화돼요. 운영 재열람 세부 조건은 확인 중이에요.'}</dd></div>
           <div><dt>취소·환급</dt><dd>{YEONI_BEAUTY_POLICY.cancellation} {YEONI_BEAUTY_POLICY.remedies} <Link href="/contact/" prefetch={false}>고객센터</Link></dd></div>
-          <div><dt>개인정보</dt><dd>{YEONI_BEAUTY_POLICY.privacy}</dd></div>
+          <div><dt>개인정보</dt><dd>{YEONI_BEAUTY_POLICY.privacy} <Link href="/privacy/" prefetch={false}>개인정보처리방침</Link></dd></div>
         </dl>
       </section>
 
-      <BeautyInputPreview />
+      {children}
     </main>
   );
 }
