@@ -1,3 +1,4 @@
+import { deferStoredGgulDelivery, ggulNativeLeaseMs } from '../lib/ggul-native-delivery.js';
 import { appendAnswerVoice, pinAnswerVoice, selectAnswerVoice } from "../lib/consultation-answer-contract.js";
 import { runWithAiLocale, storedAiLocale } from '../lib/ai-locale-context.js';
 import { sajuTemperamentPromptLines } from '../lib/saju-temperament.js';
@@ -2947,6 +2948,7 @@ async function handleStart(request, env, recoveryAuth = null, options = {}) {
       status: "generating", integratedResult, summaryCards, schemaVersion: REPORT_SCHEMA_VERSION, lensContribution,
       lensAvailability: integratedResult?.lensAvailability || null, generationProgress: buildGenerationProgress({ ...seed, integratedResult, summaryCards }), generationError: null,
     }, sessionId);
+    await deferStoredGgulDelivery(env, 'karma-destiny-ai', auth.userId, sessionId, access.accessType);
     return json(publicSession(prepared), { status: 202 });
   } catch (error) {
     if (savingSeed || error?.code === "RESULT_STORAGE_UNAVAILABLE") return json(resultStorageFailurePayload(resultStorageUnavailable(sessionId)), { status: 503 });
@@ -3040,7 +3042,7 @@ async function handleGenerateBatch(request, env, recoveryAuth = null) {
   if (consultation.status === "completed") return json(publicSession(consultation));
   if (consultation.status === "generation_failed") return json({ ok: false, reason: "LLM_ERROR", message: LLM_ERROR_MESSAGE, ...karmaRetryPayload(request, consultation) }, { status: 409 });
   if (!consultation.integratedResult) {
-    if (consultation.llmMeta?.resumeBody && Date.now() - new Date(consultation.updatedAt || consultation.createdAt).getTime() >= PREMIUM_BATCH_LOCK_TTL_MS) {
+    if (consultation.llmMeta?.resumeBody && Date.now() - new Date(consultation.updatedAt || consultation.createdAt).getTime() >= ggulNativeLeaseMs(env,PREMIUM_BATCH_LOCK_TTL_MS)) {
       const url = new URL(request.url); url.pathname = "/api/karma-destiny-ai/start";
       const headers = cloneBillingHeaders(request); headers.set("Idempotency-Key", consultation.idempotencyKey);
       const resumed = new Request(url, { method: "POST", headers, body: JSON.stringify(consultation.llmMeta.resumeBody) });
@@ -3062,11 +3064,12 @@ async function handleGenerateBatch(request, env, recoveryAuth = null) {
   const entryAccess = await checkAccess();
   let accessSettlement = await settleDenied(entryAccess);
   if (!entryAccess.ok && !accessSettlement) return paymentVerifyFailed();
+  if (await deferStoredGgulDelivery(env, 'karma-destiny-ai', auth.userId, consultation.id, entryAccess.accessType)) return json(publicSession(consultation), { status: 202 });
   const owner = { id: consultation.id, userId: clean(auth.userId) };
   const lockToken = randomToken(12);
   const pending = doc => json(publicSession(doc), { status: 202 });
   try {
-    const locked = await KarmaDestinyAiConsultation.findOneAndUpdate({ ...owner, status: { $nin: ["completed", "generation_failed"] }, $or: [{ "generationProgress.lockToken": "" }, { "generationProgress.lockToken": { $exists: false } }, { "generationProgress.lockedAt": { $lt: new Date(Date.now() - PREMIUM_BATCH_LOCK_TTL_MS) } }] }, { $set: { generationProgress: buildGenerationProgress(consultation, { lockToken, lockedAt: new Date() }) } }, { new: true }).lean();
+    const locked = await KarmaDestinyAiConsultation.findOneAndUpdate({ ...owner, status: { $nin: ["completed", "generation_failed"] }, $or: [{ "generationProgress.lockToken": "" }, { "generationProgress.lockToken": { $exists: false } }, { "generationProgress.lockedAt": { $lt: new Date(Date.now() - ggulNativeLeaseMs(env,PREMIUM_BATCH_LOCK_TTL_MS)) } }] }, { $set: { generationProgress: buildGenerationProgress(consultation, { lockToken, lockedAt: new Date() }) } }, { new: true }).lean();
     if (!locked) return pending(consultation);
     consultation = locked;
   } catch { return json(resultStorageFailurePayload(resultStorageUnavailable(consultation.id)), { status: 503 }); }
@@ -3458,7 +3461,7 @@ export async function settleStuckDelivery(env, { doc, now = Date.now(), model } 
   return settleStuckRetryFirst({ service: "karma-destiny-ai", model: target, doc, now,
     failedFields: { "generationProgress.lockToken": "", "generationProgress.lockedAt": null },
     isLive: (fresh, at) => at - new Date(fresh.updatedAt || 0).getTime() < STUCK_LIVE_LEASE_MS
-      || at - new Date(fresh.generationProgress?.lockedAt || 0).getTime() < PREMIUM_BATCH_LOCK_TTL_MS,
+      || at - new Date(fresh.generationProgress?.lockedAt || 0).getTime() < ggulNativeLeaseMs(env,PREMIUM_BATCH_LOCK_TTL_MS),
     hold: fresh => fresh.accessSource !== "toss",
     settleRefund: owner => settleKarmaRetryRefund(env, owner, target, now) });
 }

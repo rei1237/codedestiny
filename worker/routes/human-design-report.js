@@ -1,3 +1,4 @@
+import { deferStoredGgulDelivery, ggulNativeLeaseMs } from '../lib/ggul-native-delivery.js';
 import {nativeTossContext} from '../toss/native-context.js';
 import { FEATURE_KEY_PRICE_TABLE } from "../lib/paid-feature-registry.js";
 // 휴먼 디자인 프리미엄 리포트 — 회당 결제(human-design-report, 100코인 = ₩10,000).
@@ -163,7 +164,7 @@ async function findArchivedChart(env, userId, inputHash) {
  */
 async function claimWave(env, userId, reportId) {
   await connectDb(env);
-  const staleBefore = new Date(Date.now() - HD_REPORT_LOCK_TTL_MS);
+  const staleBefore = new Date(Date.now() - ggulNativeLeaseMs(env, HD_REPORT_LOCK_TTL_MS));
   return withMongoRetry(env, () => HumanDesignReport.findOneAndUpdate(
     {
       id: reportId,
@@ -512,6 +513,7 @@ async function handleStart(request, env) {
   const saved = await findReport(env, auth.userId, { id: reportId });
   if (!saved || saved.status !== "generating" || saved.billingRequestId !== requestId || !saved.basis?.snapshot) throw resultStorageUnavailable(reportId);
   } catch { throw resultStorageUnavailable(reportId); }
+  await deferStoredGgulDelivery(env, 'human-design-report', auth.userId, reportId, doc.accessType);
   // 🔴 저장 실패 창은 여기서 즉시 환불하지 않는다 — 쓰기가 들어갔는지 확인할 수 없는 창이라
   //    (재읽기 실패 포함) 환불과 동시에 문서가 살아 있으면 무료 리포트가 된다. 대신 실행 기록이
   //    위에서 이미 열려 있으므로, 완주하지 못하면 만료 스윕이 되돌린다.
@@ -654,12 +656,13 @@ async function handleGenerate(request, env, recoveryAuth = null) {
 
   if (current.status === "partial") return json({ ok: true, ...publicReport(current), retryable: true }, { status: 202, headers: noStore });
   if (current.status === "generation_failed") return json({ ok: false, reason: "GENERATION_ALREADY_FAILED", refunded: current.generationError?.refunded === true, message: MESSAGES.failed }, { status: 409 });
+  if (await deferStoredGgulDelivery(env, 'human-design-report', auth.userId, reportId, current.accessType)) return json({ ok: true, ...publicReport(current), retryable: true }, { status: 202, headers: noStore });
   const completeParts = current.sections.every(row => row.status === "ok");
   const waveBudgetExhausted = Number(current.waveCount || 0) >= HD_REPORT_MAX_WAVES;
   // 저장만 남은 회차는 생성 웨이브 예산을 소비하지 않고 같은 lease를 잡는다.
   const claimed = completeParts || waveBudgetExhausted
     ? await HumanDesignReport.findOneAndUpdate({ id: reportId, userId: auth.userId, status: { $in: ["generating", "delivery_pending"] },
-      $or: [{ lock: null }, { "lock.at": { $lt: new Date(Date.now() - HD_REPORT_LOCK_TTL_MS) } }] },
+      $or: [{ lock: null }, { "lock.at": { $lt: new Date(Date.now() - ggulNativeLeaseMs(env, HD_REPORT_LOCK_TTL_MS)) } }] },
       { $set: { lock: { token: crypto.randomUUID(), at: new Date() } } }, { new: true }).lean()
     : await claimWave(env, auth.userId, reportId);
   if (!claimed) return json({ ok: false, reason: "GENERATION_IN_PROGRESS", message: MESSAGES.busy }, { status: 409, headers: { ...noStore, "Retry-After": "4" } });
@@ -873,7 +876,7 @@ export async function settleStuckDelivery(env, { doc, now = Date.now(), model } 
   const fresh = await target.findOne(owner).lean();
   if (!fresh || !["generating", "delivery_pending", "partial"].includes(fresh.status)) return { outcome: "progressed" };
   if (now - new Date(fresh.updatedAt || 0).getTime() < STUCK_LIVE_LEASE_MS
-    || now - new Date(fresh.lock?.at || 0).getTime() < HD_REPORT_LOCK_TTL_MS) return { outcome: "leased" };
+    || now - new Date(fresh.lock?.at || 0).getTime() < ggulNativeLeaseMs(env, HD_REPORT_LOCK_TTL_MS)) return { outcome: "leased" };
   if (fresh.accessSource === "toss") { logStuckUnsettled(FEATURE_KEY, fresh); return { outcome: "unsettled" }; }
   const requestId = clean(fresh.billingRequestId, 160);
   if (!requestId) return { outcome: "unsupported" };

@@ -20,7 +20,7 @@ export const STUCK_PROGRESS_CHARS = 1000;        // 장 하나는 수천 자, �
 // 복구 크론이 문서를 보는 창과 다시 시도 창은 같은 7일이고, 둘 다 생성(결제·생성 시작) 시각부터 센다(2026-11-19 사용자 결정).
 export const RECOVERY_WINDOW_MS = 7 * 86400000;
 export const RETRY_REFUND_AFTER_MS = RECOVERY_WINDOW_MS;
-const LIVE_LEASE_MS = 120000;
+const LIVE_LEASE_MS = 330000; // background LLM (240s) plus checkpoint/validation headroom (90s)
 const STUCK_STATUSES = ['generating', 'partial', 'delivery_pending'];
 // 진전 기록은 결제 뒤 시작 전 대기(pending: 흑월·천상 화합)도 센다 — 확정 여부는 설정자가 판단한다.
 const WATCH_STATUSES = [...STUCK_STATUSES, 'pending'];

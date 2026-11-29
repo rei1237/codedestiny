@@ -1,3 +1,4 @@
+import { deferStoredGgulDelivery, ggulNativeLeaseMs } from './ggul-native-delivery.js';
 import { createHash, randomUUID } from "node:crypto";
 import { ServiceExecutionTransaction } from "./models.js";
 import { connectDb } from "./db.js";
@@ -87,7 +88,7 @@ export async function runCelestialDelivery(request,env,auth,supplied,{verify,leg
     const reading=buildReading(body,access);
     const snapshot={body:originalBody(body),reading,locale:getAmbientAiLocale()||"ko",prompt:buildPrompt(reading,body.goldenCard),delivery:{version:1,parts:{},attempts:{},invalidAttempts:{}},limited:false};
     try {
-      const inserted=await ServiceExecutionTransaction.findOneAndUpdate({userId:auth.userId,executionKey:id},{$setOnInsert:{userId:auth.userId,executionKey:id,featureKey:FEATURE,reportType:"celestialHarmony",reportId:body.reportId||"",sessionId:body.sessionId||"",idempotencyKey:body.requestId||"",status:"pending",premiumStatus:"generating",timeoutAt:new Date(now.getTime()+600000),retentionUntil:null,metadata:{celestialDelivery:snapshot},lock:{token,until:new Date(now.getTime()+120000)},createdAt:now}},{upsert:true,returnDocument:"after"}).lean();
+      const inserted=await ServiceExecutionTransaction.findOneAndUpdate({userId:auth.userId,executionKey:id},{$setOnInsert:{userId:auth.userId,executionKey:id,featureKey:FEATURE,reportType:"celestialHarmony",reportId:body.reportId||"",sessionId:body.sessionId||"",idempotencyKey:body.requestId||"",status:"pending",premiumStatus:"generating",timeoutAt:new Date(now.getTime()+600000),retentionUntil:null,metadata:{celestialDelivery:snapshot},lock:{token,until:new Date(now.getTime()+ggulNativeLeaseMs(env,120000))},createdAt:now}},{upsert:true,returnDocument:"after"}).lean();
       if(!inserted)throw failure(id);
       stored=await findCelestialDelivery(env,auth.userId,id);
       if(!stored)throw failure(id);
@@ -95,7 +96,7 @@ export async function runCelestialDelivery(request,env,auth,supplied,{verify,leg
   } else {
     if(stored.lock?.token && new Date(stored.lock.until).getTime()>Date.now())return celestialPending(stored);
     try {
-      const claim=await ServiceExecutionTransaction.findOneAndUpdate({userId:auth.userId,executionKey:id,status:"pending",updatedAt:stored.updatedAt,"lock.token":stored.lock?.token??null},{$set:{lock:{token,until:new Date(now.getTime()+120000)}}},{returnDocument:"after"}).lean();
+      const claim=await ServiceExecutionTransaction.findOneAndUpdate({userId:auth.userId,executionKey:id,status:"pending",updatedAt:stored.updatedAt,"lock.token":stored.lock?.token??null},{$set:{lock:{token,until:new Date(now.getTime()+ggulNativeLeaseMs(env,120000))}}},{returnDocument:"after"}).lean();
       if(!claim)return celestialPending(stored);
       stored=claim;
     } catch { throw failure(id); }
@@ -104,6 +105,7 @@ export async function runCelestialDelivery(request,env,auth,supplied,{verify,leg
   const filter={userId:auth.userId,executionKey:id,status:"pending","lock.token":token};
   let snapshot=stored.metadata.celestialDelivery;
   try {
+    if(await deferStoredGgulDelivery(env, 'celestial-harmony', auth.userId, id, access.accessType))return celestialPending(stored);
     if(!celestialDeliveryComplete(snapshot.delivery)) {
       const wave=await generateCelestialWave(env,snapshot,async delivery=>{
         snapshot={...snapshot,delivery};stored=await save(filter,{metadata:{...stored.metadata,celestialDelivery:snapshot}});

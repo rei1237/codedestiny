@@ -1,3 +1,4 @@
+import { deferStoredGgulDelivery, ggulNativeLeaseMs } from '../lib/ggul-native-delivery.js';
 import { requireAuth } from "../lib/auth.js";
 import { generateNamingWave, namingChaptersText, namingReportComplete, confirmedEmptyNamingFailure } from "../lib/naming-report-delivery.js";
 import { getAmbientAiLocale } from "../lib/ai-locale-context.js";
@@ -1445,7 +1446,7 @@ async function beginNamingGeneration(env, auth, access, inputHash, input, sajuSn
   if (before.status === "completed") return { state: "completed", result: serializeExecutionResult(before) };
   const snapshot = before.result?.namingPrompt || seed;
   if (before.status === "generation_failed" && snapshot.delivery) throw createHttpError(409, "저장된 작명 회차의 생성 한도를 확인해야 합니다.", { code: "GENERATION_LIMIT_REACHED" });
-  const fresh = Date.now() - new Date(before.updatedAt || before.createdAt || 0).getTime() < NAMING_GENERATION_FRESHNESS_MS;
+  const fresh = Date.now() - new Date(before.updatedAt || before.createdAt || 0).getTime() < ggulNativeLeaseMs(env,NAMING_GENERATION_FRESHNESS_MS);
   if (fresh && (snapshot.deliveryLease || (before.status === "generating" && snapshot.deliveryLease === undefined))) return { state: "in_flight", executionId };
   const pending = Boolean(snapshot.generatedResult) && (!snapshot.delivery || namingReportComplete(snapshot.delivery));
   const claimed = await PaidExecutionRecord.findOneAndUpdate({ ...owner, status: before.status, updatedAt: before.updatedAt || null }, {
@@ -1805,7 +1806,8 @@ async function handleGenerate(request, env, _routeContext = null, recoveryAuth =
   if (recoverCalculation) snapshot.evidenceHash = details.evidenceHash;
   try {
     if (snapshot.sajuSnapshot?.source === "input-fallback") throw createHttpError(422, "사주 계산 근거 확인이 필요합니다.", { code: "CALCULATION_UNAVAILABLE" });
-    await saveNamingDelivery(filter, { result: { namingPrompt: snapshot } });
+    const queuedSnapshot = await saveNamingDelivery(filter, { result: { namingPrompt: snapshot } });
+    if (await deferStoredGgulDelivery(env, 'naming-prompt', auth.userId, claim.executionId, access.accessType)) return namingPendingResponse(queuedSnapshot);
     // Old delivery_pending bodies already passed their original generation contract; store them without regenerating.
     if (!(claim.state === "delivery_pending" && !claim.snapshot?.delivery)) {
       const wave = await delivery.generateNamingWave(env, snapshot, async state => {

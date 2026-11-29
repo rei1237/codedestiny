@@ -358,7 +358,7 @@ describe("settleStuckDelivery", () => {
   const stuckDoc = () => ({ id: docs[0].id, userId: docs[0].userId });
   const post = (path, sessionId) => route(new Request(`https://mock.test/api/karma-destiny-ai${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sessionId }) }), {});
   const quiet = async work => { const warn = jest.spyOn(console, "warn").mockImplementation(() => {}); try { return await work(); } finally { warn.mockRestore(); } };
-  async function stalled() { await start(); expect((await batch()).status).toBe(202); docs[0].updatedAt = new Date(Date.now() - 300000); return clone(docs[0].chapters); }
+  async function stalled() { await start(); expect((await batch()).status).toBe(202); docs[0].updatedAt = new Date(Date.now() - 360000); return clone(docs[0].chapters); }
   it("holds a stalled pass report for a free retry and keeps the saved chapters", async () => {
     const chapters = await stalled(); expect(chapters.length).toBeGreaterThan(0);
     expect((await quiet(() => settleStuck({}, { doc: stuckDoc(), now: Date.now() }))).outcome).toBe("retryable");
@@ -375,7 +375,7 @@ describe("settleStuckDelivery", () => {
   it("leaves a live generation, a Toss native session and a finished result alone", async () => {
     await start(); expect((await batch()).status).toBe(202);
     expect((await settleStuck({}, { doc: stuckDoc(), now: Date.now() })).outcome).toBe("leased");
-    docs[0].updatedAt = new Date(Date.now() - 300000); docs[0].generationProgress.lockedAt = new Date();
+    docs[0].updatedAt = new Date(Date.now() - 360000); docs[0].generationProgress.lockedAt = new Date();
     expect((await settleStuck({}, { doc: stuckDoc(), now: Date.now() })).outcome).toBe("leased");
     docs[0].generationProgress.lockedAt = null; docs[0].accessSource = "toss";
     expect((await quiet(() => settleStuck({}, { doc: stuckDoc(), now: Date.now() }))).outcome).toBe("unsettled");

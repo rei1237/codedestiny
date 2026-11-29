@@ -1,3 +1,4 @@
+import { deferStoredGgulDelivery, ggulNativeLeaseMs } from '../lib/ggul-native-delivery.js';
 import { pinAnswerVoice, selectAnswerVoice } from "../lib/consultation-answer-contract.js";
 import { buildNakshatraBirthEvidence, validNakshatraBirth } from '../lib/nakshatra-birth-evidence.js';
 import { jsonSchemaFromExample } from "../lib/json-text-repair.js";
@@ -837,7 +838,7 @@ async function acquireBatchLock(env, sessionId, userId) {
       $or: [
         { "generationProgress.lockedAt": { $exists: false } },
         { "generationProgress.lockedAt": null },
-        { "generationProgress.lockedAt": { $lt: new Date(now - BATCH_LOCK_TTL_MS) } },
+        { "generationProgress.lockedAt": { $lt: new Date(now - ggulNativeLeaseMs(env, BATCH_LOCK_TTL_MS)) } },
       ],
     },
     // Legacy rows can have generationProgress:null; dotted writes fail with Mongo code 28.
@@ -991,6 +992,11 @@ async function saveNakshatraDelivery(filter, fields, resultId) {
   } catch { throw resultStorageUnavailable(resultId); }
 }
 async function advanceGeneration({ request, env, auth, sessionId, idempotencyKey, access, pricing, settlement = null }) {
+  if (await deferStoredGgulDelivery(env, 'nakshatra-ai', auth.userId, sessionId, access.accessType)) {
+    const stored = await NakshatraAiConsultation.findOne({ id: sessionId, userId: auth.userId }).lean();
+    if (!stored) throw resultStorageUnavailable(sessionId);
+    return json(publicSession(stored), { status: 202 });
+  }
   let lock;
   try { lock = await acquireBatchLock(env, sessionId, auth.userId); } catch { throw resultStorageUnavailable(sessionId); }
   if (!lock.ok) {
@@ -1221,7 +1227,7 @@ export async function settleStuckDelivery(env, { doc, now = Date.now(), model } 
   const fresh = await target.findOne(owner).lean();
   if (!fresh || !["generating", "delivery_pending"].includes(fresh.status)) return { outcome: "progressed" };
   if (now - new Date(fresh.updatedAt || 0).getTime() < STUCK_LIVE_LEASE_MS
-    || now - new Date(fresh.generationProgress?.lockedAt || 0).getTime() < BATCH_LOCK_TTL_MS) return { outcome: "leased" };
+    || now - new Date(fresh.generationProgress?.lockedAt || 0).getTime() < ggulNativeLeaseMs(env, BATCH_LOCK_TTL_MS)) return { outcome: "leased" };
   if (fresh.accessSource === "toss") { logStuckUnsettled(SERVICE_KEY, fresh); return { outcome: "unsettled" }; }
   const idempotencyKey = clean(fresh.idempotencyKey, 160);
   if (!idempotencyKey) return { outcome: "unsupported" };

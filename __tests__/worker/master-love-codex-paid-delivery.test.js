@@ -220,7 +220,7 @@ it('ambiguous provider timeouts stay capped at four attempts a chapter and then 
 });
 
 it('expired batch lock resumes without repeating accepted chapters', async () => {
-  await generate(); docs[0].generationProgress.lockedAt = new Date(Date.now() - 120001);
+  await generate(); docs[0].generationProgress.lockedAt = new Date(Date.now() - 330001);
   docs[0].generationProgress.lockToken = 'dead-document';
   expect((await generate()).status).toBe(202); expect(provider).toHaveBeenCalledTimes(8);
 });

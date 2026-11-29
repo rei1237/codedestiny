@@ -1,3 +1,4 @@
+import { deferStoredGgulDelivery } from '../lib/ggul-native-delivery.js';
 import { appendAnswerVoice, pinAnswerVoice, selectAnswerVoice } from "../lib/consultation-answer-contract.js";
 import { HONEY_LETTER_COST, TAROT_ALBUM_UNLOCK_COST, isHoneySpendProduct, HONEY_SCOPE_MESSAGE } from '../lib/honey-unlock-catalog.js';
 import { canonicalTeaSaju, withTeaSajuLongitude } from "../lib/tea-saju-facts.js";
@@ -5032,7 +5033,7 @@ function buildFortuneTeaResultStorageId(userId, resultId) {
 // 재시도가 그만큼 막힌다. 섹션 병렬 전환(2026-08-15) 이후 생성은 FORTUNE_TEA_LLM_DEADLINE_MS
 // 안에서 끝나고 엣지도 그 전에 끊으므로, 엣지 한계 + 마진으로 창을 잡는다(구 390s는 통짜
 // 재시도 3회 × 모드별 120s 를 전제한 값이라 이제 4배 과하다).
-const FORTUNE_TEA_GENERATION_LOCK_TTL_MS = EDGE_RESPONSE_DEADLINE_MS + 50000;
+const FORTUNE_TEA_GENERATION_LOCK_TTL_MS = Math.max(330000, EDGE_RESPONSE_DEADLINE_MS + 50000);
 
 function isFreshFortuneTeaGeneration(doc, now = Date.now()) {
   if (!doc || !["generating", "delivery_pending"].includes(doc.status) || !doc.generationLock) return false;
@@ -6803,6 +6804,10 @@ async function handleConsult(request, env, ctx = null, recoveryAuth = null) {
       }
       if (!settlement.ok) return settlement.response;
     }
+  }
+  if (access.auth?.userId && await deferStoredGgulDelivery(env, 'fortune-tea-house', access.auth.userId, resultId, access.accessType)) {
+    await releaseFortuneTeaDelivery({ auth: access.auth, resultId, lockToken: generation.lockToken });
+    return json({ ok: true, ...teaCheckpointProgress(generation.checkpoint || generation.doc?.generationCheckpoint || {}, resultId), status: 'generating', retryable: true, resultId }, { status: 202 });
   }
   // 생성 결과 보존 → 기존 증빙 apply → 완료 저장 → 리워드 순서로 전달한다.
   const runGeneration = async () => {

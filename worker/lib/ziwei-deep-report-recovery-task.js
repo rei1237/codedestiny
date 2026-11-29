@@ -1,3 +1,4 @@
+import { deferStoredGgulDelivery } from './ggul-native-delivery.js';
 import { connectDb, withMongoRetry } from './db.js';
 import { ZiweiDeepReport, Payment } from './models.js';
 import { readOrderResumeContext, RESUME_APPROVED_TTL_MS } from '../payments/resume-context.js';
@@ -91,6 +92,7 @@ export async function runZiweiDeepReportRecovery(env, options = {}) {
       outcomes.push({ requestId, outcome: 'budget_exhausted' }); continue;
     }
     try {
+      if (await deferStoredGgulDelivery(env, 'ziwei-deep-report', userId, candidate.id, candidate.accessType)) { outcomes.push({ requestId, outcome: 'queued' }); continue; }
       const response = candidate.accessType==='toss' ? await (await import('../toss/native-ziwei-deep.js')).resumeNativeZiweiDeep(env,candidate) : await runBatch(new Request('https://internal.invalid/api/ziwei-deep-report/generate'), env,
         { resumeReportId: candidate.id }, { userId }, { requireExisting: true });
       const result = await response.json();

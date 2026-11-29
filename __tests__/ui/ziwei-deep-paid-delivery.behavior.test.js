@@ -28,6 +28,7 @@ function matches(doc, filter) {
   });
 }
 function load(ctx, file, names) {
+  Object.assign(ctx, require('../../worker/lib/ggul-native-delivery.js'));
   const ast = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
   for (const name of names) {
     const fn = ast.statements.find(row => ts.isFunctionDeclaration(row) && row.name?.text === name);
@@ -144,7 +145,7 @@ test('실제 scheduled tick은 첫 네 장 저장 후 닫힌 문서를 원래 �
         load(ctx, 'worker/lib/ziwei-deep-report-recovery-task.js', ['buildAbandonedZiweiDeepFilter', 'bootstrapApprovedZiweiDeepOrders', 'runZiweiDeepReportRecovery']);
         return { runZiweiDeepReportRecovery: ctx.runZiweiDeepReportRecovery };
       }
-      return { runConsultationRecovery: async () => {}, monitorPaidNarratives: async () => {}, checkProviderRecovery: async () => {}, checkLlmBudget: async () => {}, runPaidNarrativeRecovery: async () => {}, runYeongnyangiRecovery: async () => {}, runTossOrderReconciliation: async () => {}, runTossUnlinkRecovery: async () => {}, runPaymentReconcileTask: async () => {}, runPaymentsV2Reconcile: async () => {}, runSnsDailyPostRecovery: async () => {}, runThreadsDailyJobs: async () => {}, runMasterLoveCodexRecovery: async () => {}, runFusionFortuneRecovery: async () => {} };
+      return { dispatchGgulDeliveryOutbox: async()=>{}, dispatchPreparedGgulOutbox: async()=>{}, runGgulDeliveryNotifications: async()=>{}, runConsultationRecovery: async () => {}, monitorPaidNarratives: async () => {}, checkProviderRecovery: async () => {}, checkLlmBudget: async () => {}, runPaidNarrativeRecovery: async () => {}, runYeongnyangiRecovery: async () => {}, runTossOrderReconciliation: async () => {}, runTossUnlinkRecovery: async () => {}, runPaymentReconcileTask: async () => {}, runPaymentsV2Reconcile: async () => {}, runSnsDailyPostRecovery: async () => {}, runThreadsDailyJobs: async () => {}, runMasterLoveCodexRecovery: async () => {}, runFusionFortuneRecovery: async () => {} };
     },
   });
   const ast = ts.createSourceFile('worker/index.js', fs.readFileSync('worker/index.js', 'utf8'), ts.ScriptTarget.Latest, true);

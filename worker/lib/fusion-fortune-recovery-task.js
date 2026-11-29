@@ -1,3 +1,4 @@
+import { deferStoredGgulDelivery } from './ggul-native-delivery.js';
 import { connectDb, withMongoRetry } from './db.js';
 import { FusionFortuneConsultation, Payment } from './models.js';
 import { fusionGroupsForStage } from './fusion-fortune-prompt.js';
@@ -206,6 +207,7 @@ export async function runFusionFortuneRecovery(env, options = {}) {
       continue;
     }
     try {
+      if (await deferStoredGgulDelivery(env, 'fusion-fortune', userId, candidate.id, candidate.accessType)) { outcomes.push({ requestId, stage, outcome: 'queued' }); continue; }
       const result = await runStage(env, {
         userId, requestId, body: candidate.generationSnapshot.input, stage, prior: candidate, requireExisting: true,
       });

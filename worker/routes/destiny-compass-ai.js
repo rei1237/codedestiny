@@ -1,3 +1,4 @@
+import { deferStoredGgulDelivery, ggulNativeLeaseMs } from '../lib/ggul-native-delivery.js';
 import { trimPaidReportText } from "../lib/paid-report-length.js";
 import { FEATURE_KEY_PRICE_TABLE } from "../lib/paid-feature-registry.js";
 // 운명의 지도 — 심층 리포트(유료, 회당 결제). 9섹션을 두 웨이브로 나눠 '동기' 생성한다.
@@ -359,8 +360,9 @@ async function runCompassDeliveryInLocale(env, auth, initial) {
   }
   if (!await compassAccessCurrent(initial,auth)) return json({ ok: false, reason: "PAYMENT_VERIFY_FAILED" }, { status: 402 });
   if (initial.status === "generation_failed") return json({ ok: false, reason: "GENERATION_FAILED", refunded: initial.generationError?.refunded === true }, { status: 409 });
+  if (await deferStoredGgulDelivery(env, 'destiny-compass-ai', auth.userId, reportId, initial.accessType)) return json(publicStoredReport(initial), { status: 202 });
   const claimed = await DestinyCompassReport.findOneAndUpdate({ id: reportId, userId: String(auth.userId), status: { $in: ["generating", "partial", "delivery_pending"] },
-    $or: [{ lock: null }, { "lock.at": { $lt: new Date(Date.now() - COMPASS_LOCK_TTL_MS) } }] },
+    $or: [{ lock: null }, { "lock.at": { $lt: new Date(Date.now() - ggulNativeLeaseMs(env, COMPASS_LOCK_TTL_MS)) } }] },
     { $set: { lock: { token: crypto.randomUUID(), at: new Date() } } }, { new: true }).lean();
   if (!claimed) return json({ ok: false, reason: "GENERATION_IN_PROGRESS", retryable: true, resultId: reportId }, { status: 409 });
   const filter = { id: reportId, userId: String(auth.userId), "lock.token": claimed.lock.token, status: { $ne: "completed" } };
@@ -888,7 +890,7 @@ export async function settleStuckDelivery(env, { doc, now = Date.now(), model } 
   const fresh = await target.findOne(owner).lean();
   if (!fresh || !["generating", "partial", "delivery_pending"].includes(fresh.status)) return { outcome: "progressed" };
   if (now - new Date(fresh.updatedAt || 0).getTime() < STUCK_LIVE_LEASE_MS
-    || now - new Date(fresh.lock?.at || 0).getTime() < COMPASS_LOCK_TTL_MS) return { outcome: "leased" };
+    || now - new Date(fresh.lock?.at || 0).getTime() < ggulNativeLeaseMs(env, COMPASS_LOCK_TTL_MS)) return { outcome: "leased" };
   if (fresh.accessType === "toss") { logStuckUnsettled(STUCK_ROUTE_KEY, fresh); return { outcome: "unsettled" }; }
   const idempotencyKey = clean(fresh.idempotencyKey, 160);
   if (!idempotencyKey) return { outcome: "unsupported" };

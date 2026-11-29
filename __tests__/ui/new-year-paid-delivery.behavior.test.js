@@ -1027,3 +1027,17 @@ test('신년 화면은 생성이 시작되면 생성 중 패널로, 생성이 �
   assert.match(source, /<p ref=\{errorRef\} role="alert" className="nyai-error">/);
   assert.match(source, /newYearScrollTarget\(shownStatusRef\.current, status, paymentSurface\)/);
 });
+
+
+test('server queue admission happens after durable original and before every provider call', async () => {
+  const f = fixture('paid'); let admitted = 0;
+  f.ctx.deferStoredGgulDelivery = async (_env, service, userId, recordId) => {
+    assert.equal(service, 'new-year-ai'); assert.equal(recordId, f.doc.id); assert.equal(userId, f.doc.userId);
+    assert.ok(f.doc.llmMeta.resumeBody); assert.equal(f.calls, 0); admitted++; return true;
+  };
+  const response = await f.post(); assert.equal(response.status, 202); assert.equal(admitted, 1);
+  assert.equal(f.calls, 0); assert.equal(f.doc.status, 'partial');
+  f.ctx.deferStoredGgulDelivery = async () => false;
+  assert.equal((await f.post({ sessionId: f.doc.id })).status, 202);
+  assert.ok(f.calls > 0); assert.equal(f.charges, 0); // This fixture settles usage only at completed delivery.
+});

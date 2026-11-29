@@ -1,3 +1,4 @@
+import { deferStoredGgulDelivery, ggulNativeBudgetMs } from '../lib/ggul-native-delivery.js';
 import { isFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
 import { appendBasicFortunePersona } from '../lib/expert-character-personas.js';
 import { getAmbientAiLocale } from '../lib/ai-locale-context.js';
@@ -201,7 +202,7 @@ const SAJU_AI_PROMPT_ACCESS_MODE = "per_use";
 // 구 390s 는 아무도 생성하지 않는 6.5분 동안 재-POST 를 202로만 돌려보내 재시도를 통째로 막았다.
 // 🔴 이 값은 FEATURE_AI_LLM_BUDGET_MS 예산화와 한 세트다. 예산화 없이 이것만 내리면 살아 있는
 //    생성을 stale 로 오판해 이중 생성이 난다.
-const SAJU_AI_PROMPT_STALE_GENERATING_MS = EDGE_RESPONSE_DEADLINE_MS + 20000;
+const SAJU_AI_PROMPT_STALE_GENERATING_MS = Math.max(330000, EDGE_RESPONSE_DEADLINE_MS + 20000);
 const SAJU_AI_PROMPT_TITLE = "사주 전문가 상담 결과";
 const SAJU_AI_PROMPT_AMOUNT_KRW = calculateKrwAmountFromCoins(SAJU_AI_PROMPT_PRICE);
 /** 관리자 CMS 기본값 노출용(worker/lib/cms-prompt-defaults.js). */
@@ -5185,6 +5186,10 @@ async function handleSajuAIPrompt(request, auth, env, ctx = null) {
     if (current?.status === "generating") return json(buildSajuAIStatusPayload(current), { status: 202 });
     return buildSajuAIPromptError("RESULT_STORAGE_UNAVAILABLE", "상담 시작 상태를 확인하고 있습니다. 추가 결제 없이 잠시 후 다시 시도해 주세요.", 503, { retryable: true, reason: "RESULT_STORAGE_UNAVAILABLE", resultId });
   }
+  if (await deferStoredGgulDelivery(env, 'fortune', auth.userId, sajuExecutionId, consumePayload?.accessType)) {
+    const pending = await saveSajuAISectionCheckpoint({ executionId: sajuExecutionId, leaseToken, sections: existingExecution?.result?.sections || [], status: 'partial' });
+    return json(buildSajuAIStatusPayload(pending), { status: 202 });
+  }
   // 🔴 payloadHash·promptDigest 계산과 기록 선점 뒤에 붙인다. shinsalBlock 은 해시에 들어가지 않는 필드라
   // 플래그를 바꿔 재시도·재개해도 409(REQUEST_CONFLICT)가 나지 않는다.
   builtPrompt = await attachSajuAIShinsalBlock(builtPrompt, { env, existingExecution, sajuResult });
@@ -5217,7 +5222,7 @@ async function handleSajuAIPrompt(request, auth, env, ctx = null) {
   };
 
   // 한 요청은 미완료 묶음 하나와 그 보완까지만 담당한다. 서버 체크포인트로 다음 요청에 인계한다.
-  const sajuDeadlineAt = startedAt + FEATURE_AI_LLM_BUDGET_MS;
+  const sajuDeadlineAt = startedAt + ggulNativeBudgetMs(FEATURE_AI_LLM_BUDGET_MS);
   // beginSajuAIConsultationGeneratingRecord 와 같은 판정이다(새 기록만 스위치를 따른다).
   const sajuDeliveryV2 = existingExecution ? isSajuAIDeliveryV2(existingExecution.result) : sajuAIDeliveryV2Enabled(env);
   let sajuBillingSections = null;

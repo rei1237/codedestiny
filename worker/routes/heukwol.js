@@ -1,3 +1,4 @@
+import { deferStoredGgulDelivery, ggulNativeLeaseMs } from '../lib/ggul-native-delivery.js';
 import { createHash } from 'node:crypto';
 import { requireAuth } from '../lib/auth.js';
 import { connectDb } from '../lib/db.js';
@@ -109,10 +110,11 @@ export async function advanceHeukwol(env,userId,id) {
   const doc=await readOwned(env,userId,id);
   if(!doc)return closedFailure(userId,id,'리포트를 찾을 수 없어요.');
   if(!mayGenerate(doc))return json(visible(doc));
+  if(await deferStoredGgulDelivery(env, 'heukwol', userId, id, doc.metadata?.accessType))return json(visible(doc),{status:202});
   const now=new Date(),token=crypto.randomUUID();
   const owned={userId,executionKey:id,featureKey:HEUKWOL_FEATURE_KEY,status:'pending','lock.token':token};
   const claimed=await ServiceExecutionTransaction.findOneAndUpdate({userId,executionKey:id,featureKey:HEUKWOL_FEATURE_KEY,status:'pending',refundStatus:{$in:[null,'none']},'metadata.attempts':{$lt:MAX_ATTEMPTS},
-    $or:[{'lock.until':null},{'lock.until':{$lt:now}}]},{$set:{'lock.token':token,'lock.until':new Date(+now+180000),heartbeatAt:now,
+    $or:[{'lock.until':null},{'lock.until':{$lt:now}}]},{$set:{'lock.token':token,'lock.until':new Date(+now+ggulNativeLeaseMs(env,180000)),heartbeatAt:now,
       timeoutAt:new Date(+now+3600000)}},{returnDocument:'after'}).lean();
   if(!claimed)return json(visible(doc),{status:202});
   try {

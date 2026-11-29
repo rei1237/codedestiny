@@ -1,3 +1,5 @@
+import { deferStoredGgulDelivery, ggulNativeLeaseMs } from '../lib/ggul-native-delivery.js';
+import { inGgulDeliveryWorker } from '../lib/ggul-delivery-context.js';
 import { TossError } from "../toss/policy.js";
 import { nativeTossContext } from "../toss/native-context.js";
 import { connectDb, withMongoRetry } from "../lib/db.js";
@@ -196,12 +198,14 @@ export async function runFusionFortuneDeliveryStage(env, { userId, requestId, bo
   if (!native && requireExisting) native = await (await import("../toss/native-fusion.js")).nativeFusionRecoveryContext(env, userId, requestId);
   if (native && (await native.access(body, requestId)).ok) await native.assertDelivery(requestId, body);
   let consultationId = "";
+  if (inGgulDeliveryWorker()) budget = "queue";
   const result = await generateFusionFortuneRequest({
     input: body, userId, requestId, dateKey: getFusionFortuneDateKey(),
     store: createMongoFusionFortuneStore(env), resolvePaidAccess: buildFusionFortunePaidAccessResolver(env, requireExisting, native, body), env, ctx, stage,
     priorResult: prior?.result || null, priorGenerationSource: prior?.generationSource || "", priorSnapshot: prior?.generationSnapshot || null, budget,
+    onDeferred: () => deferFusionDelivery(env, userId, requestId),
     onSnapshot: snapshot => withMongoRetry(env, () => saveFusionGenerationSnapshot({ ...snapshot, userId }), { retries: 0 }),
-    onReserved: () => withMongoRetry(env, () => claimFusionDeliveryLease({ userId, requestId, ttlMs: fusionBudgetProfile(budget).leaseMs }), { retries: 0 }),
+    onReserved: () => withMongoRetry(env, () => claimFusionDeliveryLease({ userId, requestId, ttlMs: ggulNativeLeaseMs(env, fusionBudgetProfile(budget).leaseMs) }), { retries: 0 }),
     onRecoveryRequested: body?.resumeGeneration === true ? lease => requestFusionRecovery({ userId, requestId, lease }) : undefined,
     onReleased: lease => withMongoRetry(env, () => releaseFusionDeliveryLease({ userId, requestId, lease }), { retries: 0 }),
     onAttempt: (groupId, lease, attemptOptions) => withMongoRetry(env, () => reserveFusionGroupAttempt({ userId, requestId, groupId, lease, ...attemptOptions }), { retries: 0 }),
@@ -404,8 +408,9 @@ async function handleFusionFortuneStreamRoute(request, env, ctx) {
         priorResult: priorConsultation?.result || null,
         priorGenerationSource: priorConsultation?.generationSource || "",
         priorSnapshot: priorConsultation?.generationSnapshot || null,
+        onDeferred: () => deferFusionDelivery(env, String(auth.userId), streamRequestId),
         onSnapshot: snapshot => saveFusionGenerationSnapshot({ ...snapshot, userId: String(auth.userId) }),
-        onReserved: () => claimFusionDeliveryLease({ userId: String(auth.userId), requestId: streamRequestId }),
+        onReserved: () => claimFusionDeliveryLease({ userId: String(auth.userId), requestId: streamRequestId, ttlMs: ggulNativeLeaseMs(env, 150000) }),
         onRecoveryRequested: body?.resumeGeneration === true ? lease => requestFusionRecovery({ userId: String(auth.userId), requestId: streamRequestId, lease }) : undefined,
         onReleased: lease => releaseFusionDeliveryLease({ userId: String(auth.userId), requestId: streamRequestId, lease }),
         onAttempt: (groupId, lease, attemptOptions) => reserveFusionGroupAttempt({ userId: String(auth.userId), requestId: streamRequestId, groupId, lease, ...attemptOptions }),
@@ -568,3 +573,16 @@ export async function handleFusionFortuneRoutes(request, env, ctx = null) {
 }
 
 export const __fusionFortuneRouteTestUtils = { disabledStatus, formatFusionFortuneSseEvent };
+
+async function deferFusionDelivery(env, userId, requestId) {
+  if (!env.GGUL_DELIVERY_QUEUE || inGgulDeliveryWorker()) return false;
+  const saved = await getFusionFortuneConsultationByRequestId({ userId, requestId });
+  if (!saved?.generationSnapshot?.input) throw resultStorageUnavailable(requestId);
+  return deferStoredGgulDelivery(env, 'fusion-fortune', userId, saved.id, saved.accessType);
+}
+export async function resumeConsultationOnServer(env, row) {
+  const stage = row.nextStage === 1 || !hasFusionStageOneResult(row.result) ? 1 : 2;
+  const result = await runFusionFortuneDeliveryStage(env, { userId: String(row.userId), requestId: row.idempotencyKey,
+    body: row.generationSnapshot.input, stage, prior: row, requireExisting: true });
+  return respond(result);
+}

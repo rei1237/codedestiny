@@ -94,6 +94,7 @@ function harness(mode = "single", env = V1_ENV) {
   const charges = new Set();
   const calls = [];
   const ctx = {
+    deferStoredGgulDelivery: async () => false, ggulNativeBudgetMs: value => value,
     toAiLocale, getAmbientAiLocale: () => 'ko',
     ...prompt, ...quality, ...gyeokgukGuard, NATAL_CORE_VERSION, isCompleteLlmResponse,
     selectShinsalFacts: rollout.selectShinsalFacts, shinsalFactsPinned: rollout.shinsalFactsPinned, selectLifeCalibration: rollout.selectLifeCalibration, lifeCalibrationPinned: rollout.lifeCalibrationPinned, ...lifeHistory, buildShinsalFactsBlock, GEMINI_INPUT_TOKEN_HARD_LIMIT, Request, Response, Headers, Date, crypto: webcrypto,

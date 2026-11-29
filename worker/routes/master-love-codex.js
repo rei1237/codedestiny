@@ -1,3 +1,4 @@
+import { deferStoredGgulDelivery, ggulNativeBudgetMs } from '../lib/ggul-native-delivery.js';
 import { appendAnswerVoice, pinAnswerVoice, selectAnswerVoice } from "../lib/consultation-answer-contract.js";
 import { pinTraitFirst, sajuTraitFirstLines, selectTraitFirst, TRAIT_FIRST_META, traitFirstShadowCheck } from "../lib/trait-profile/index.js";
 import { selectShinsalFacts, shinsalFactsPinned } from "../lib/engine-rollout.js";
@@ -180,7 +181,7 @@ const CHAPTER_MIN_BUDGET_MS = 12_000;
  *    세션이 6분 반 동안 409(GENERATION_IN_PROGRESS)만 뱉어 재시도가 통째로 막혔다.
  *    이제 배치가 BATCH_BUDGET_MS 안에서 반드시 반환하므로 이 값을 그에 맞춰 좁힌다.
  */
-const BATCH_LOCK_TTL_MS = 120_000;
+const BATCH_LOCK_TTL_MS = 330_000;
 
 const MESSAGES = {
   loginRequired: "마스터 인연의 서를 열려면 로그인이 필요합니다.",
@@ -1418,6 +1419,7 @@ export async function startCodexSession(request, env, auth, body, nativeAccess =
     return json({ ok: false, reason: "PURCHASE_RUN_MISMATCH", message: "구매한 회차와 입력이 일치하지 않습니다." }, { status: 409 });
   }
 
+  await deferStoredGgulDelivery(env, 'master-love-codex', auth.userId, sessionId, access.accessType);
   if(nativeAccess)return sessionWithAccessToken(env,confirmed,nativeAccess);
   return json({
     ...publicSession(doc.toObject ? doc.toObject() : doc),
@@ -1693,6 +1695,7 @@ async function handleGenerate(request, env, dependencies = {}) {
   const waiting = publicSession(recovered.session);
   if (waiting.retryable === false || waiting.retryAfterMs > 0) return json({ ...waiting, ok: false,
     reason: waiting.retryable === false ? (waiting.reason || "GENERATION_BUDGET_EXCEEDED") : "LLM_PROVIDER_UNAVAILABLE" }, { status: 503 });
+  if (await deferStoredGgulDelivery(env, 'master-love-codex', auth.userId, sessionId, recovered.session.accessType)) return json({ ...waiting, retryable: true }, { status: 202 });
   const lock = await acquireBatchLock(sessionId, clean(auth.userId));
   if (!lock.ok) {
     const current = await MasterLoveCodexSession.findOne({ id: sessionId, userId: clean(auth.userId) }).lean();
@@ -2146,3 +2149,18 @@ export const __masterLoveCodexTestUtils = {
   passRefundFor, refundSessionPassIfNeeded, refundSessionBillingIfNeeded, retryCodexFinalRefund, settleCodexFinalFailure,
   CODEX_RETRY_REASON, codexRetryState, codexRetryDue, closeCodexRetryHold,
 };
+
+// Queue uses the same owner-scoped payment authority and native wave lease.
+export async function resumeConsultationOnServer(env, row) {
+  const userId = String(row.userId), sessionId = String(row.id);
+  const { recoverCodexDeliverySession } = await import('../lib/master-love-codex-session-access.js');
+  const recovered = await recoverCodexDeliverySession(env, { userId, sessionId });
+  if (!recovered || recovered.denied) return paymentVerifyFailed();
+  const waiting = publicSession(recovered.session);
+  if (recovered.session.status === 'completed') return json(waiting);
+  if (waiting.retryable === false || waiting.retryAfterMs > 0) return json(waiting, { status: 503 });
+  const lock = await acquireBatchLock(sessionId, userId);
+  if (!lock.ok) return json({ ...waiting, retryable: true }, { status: 202 });
+  const wave = await runCodexWave(env, { sessionId, userId, doc: lock.doc, lockToken: lock.lockToken, deadlineAt: Date.now() + ggulNativeBudgetMs(BATCH_BUDGET_MS) });
+  return json({ ok: wave.outcome !== 'denied', ...publicSession(wave.session || lock.doc) }, { status: wave.done ? 200 : 202 });
+}

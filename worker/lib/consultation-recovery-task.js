@@ -99,7 +99,7 @@ export async function runConsultationRecovery(env, options = {}) {
         try {
         if (env.GGUL_DELIVERY_QUEUE) {
           const { enqueueGgulDelivery } = await import('./ggul-delivery-queue.js');
-          const recordId = modelName === 'PaidExecutionRecord' ? doc.executionId
+          const recordId = modelName === 'SukuyoCompatibilityAiConsultation' ? String(doc._id) : modelName === 'PaidExecutionRecord' ? doc.executionId
             : modelName === 'ServiceExecutionTransaction' ? doc.executionKey : doc.id || doc.resultId;
           if (recordId && await enqueueGgulDelivery(env, { service: route, userId: String(doc.userId), recordId })) {
             outcomes.push({ service: route, status: 202 });

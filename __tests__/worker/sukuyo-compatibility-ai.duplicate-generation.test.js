@@ -778,7 +778,7 @@ describe("settleStuckDelivery", () => {
   const stuckDoc = () => ({ _id: store.docs[0]._id, userId: store.docs[0].userId });
   const quiet = async work => { const warn = jest.spyOn(console, "warn").mockImplementation(() => {}); try { return await work(); } finally { warn.mockRestore(); } };
   const saved = () => JSON.parse(JSON.stringify({ messages: store.docs[0].messages, sections: store.docs[0].llmMeta?.sections, raw: store.docs[0].llmMeta?.rawResponses }));
-  async function stalled() { mockSectionsResolvedImmediately(); expect((await runWave()).status).toBe(202); store.docs[0].updatedAt = new Date(Date.now() - 300000); return saved(); }
+  async function stalled() { mockSectionsResolvedImmediately(); expect((await runWave()).status).toBe(202); store.docs[0].updatedAt = new Date(Date.now() - 360000); return saved(); }
   test("멈춘 이용권 상담은 저장된 묶음을 지킨 채 다시 시도 가능으로 두고 환불하지 않는다", async () => {
     const before = await stalled(); expect(JSON.stringify(before).length).toBeGreaterThan(200);
     expect((await quiet(() => settleStuck(ENV, { doc: stuckDoc(), now: Date.now() }))).outcome).toBe("retryable");
@@ -797,7 +797,7 @@ describe("settleStuckDelivery", () => {
   test("살아 있는 생성·토스 네이티브·증빙 없는 선결제·완료본은 건드리지 않는다", async () => {
     mockSectionsResolvedImmediately(); expect((await runWave()).status).toBe(202);
     expect((await settleStuck(ENV, { doc: stuckDoc(), now: Date.now() })).outcome).toBe("leased");
-    store.docs[0].updatedAt = new Date(Date.now() - 300000); store.docs[0].accessSource = "toss";
+    store.docs[0].updatedAt = new Date(Date.now() - 360000); store.docs[0].accessSource = "toss";
     expect((await quiet(() => settleStuck(ENV, { doc: stuckDoc(), now: Date.now() }))).outcome).toBe("unsettled");
     store.docs[0].accessSource = ""; store.docs[0].accessType = "subscription";
     expect((await settleStuck(ENV, { doc: stuckDoc(), now: Date.now() })).outcome).toBe("pending");
