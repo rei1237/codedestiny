@@ -29,8 +29,10 @@ function extractSourceBlock(source, startMarker, endMarker) {
 const sajuAIGateSource = extractSourceBlock(sajuEngineSource, "function _cdAIPromptGate(input) {", "function _sajuPromptClone(value) {");
 const sajuPromptRequestSource = extractSourceBlock(sajuEngineSource, "function _requestSajuQuestionPrompt(question, privacyOptions, domain, options)", "function _buildSajuQuestionPromptHtml() {");
 const astrologyPromptRouteSource = extractSourceBlock(fortuneSource, "async function handleAstrologyAIPrompt(request, auth, env) {", "async function handleVedicAIPrompt(request, auth, env) {");
-const vedicPromptRouteSource = extractSourceBlock(fortuneSource, "async function handleVedicAIPrompt(request, auth, env) {", "async function handleSajuAIPrompt(request, auth, env, ctx = null) {");
-const sajuPromptRouteSource = extractSourceBlock(fortuneSource, "async function handleSajuAIPrompt(request, auth, env, ctx = null) {", "async function handleZiweiAIPrompt(request, auth, env) {");
+// The saju prepare wrapper adds an internal prepareOnly argument; select the
+// named handler without coupling these billing guards to its parameter list.
+const vedicPromptRouteSource = extractSourceBlock(fortuneSource, "async function handleVedicAIPrompt(request, auth, env) {", "async function handleSajuAIPrompt(");
+const sajuPromptRouteSource = extractSourceBlock(fortuneSource, "async function handleSajuAIPrompt(", "async function handleZiweiAIPrompt(request, auth, env) {");
 const ziweiPromptRouteSource = extractSourceBlock(fortuneSource, "async function handleZiweiAIPrompt(request, auth, env) {", "function buildSukuyoAIPromptError(code, message, status = 400, details = {}) {");
 const sukuyoPromptRouteSource = extractSourceBlock(fortuneSource, "async function handleSukuyoAIPrompt(request, auth, env) {", "async function handleSubscriptionStatus(request, env, auth) {");
 const allPromptRouteSource = [
@@ -174,9 +176,12 @@ for (const promptFeatureKey of promptFeatures) {
 }
 assert.doesNotMatch(sajuPromptRequestSource, /allowedPaymentModes:\s*\['direct'\]/, "saju prompt must not be restricted to direct-only payment");
 assert.doesNotMatch(sajuPromptRequestSource, /disablePassChoice|forceDirectPayment|disablePassFirst/, "saju prompt must keep pass and monthly choices available");
-assert.match(sajuPromptRequestSource, /_sajuPromptPostWithPaidEvidence\(requestNonce,\s*question,\s*privacyOptions,\s*domain,\s*savedEvidence,\s*options\)/, "saju prompt must post with reusable paid evidence");
+assert.match(sajuPromptRequestSource, /var opts = options && typeof options === 'object' \? options : \{\}/, "saju prompt must retain the caller's paid evidence and preparation options");
+assert.match(sajuPromptRequestSource, /_sajuPromptPostWithPaidEvidence\(requestNonce,\s*question,\s*privacyOptions,\s*domain,\s*savedEvidence,\s*opts\)/, "saju prompt must post with reusable paid evidence");
 assert.match(sajuEngineSource, /sajuResult:\s*_buildSajuAIPromptPayload\(privacyOptions\)/, "saju prompt must forward the current saju engine context payload");
-assert.doesNotMatch(sajuPromptRequestSource, /MISSING_PROFILE_ID|profileId/, "saju prompt request must not block generation on profile execution state");
+// Preparation may preserve a selected profile, but absence must stay optional.
+assert.doesNotMatch(sajuPromptRequestSource, /MISSING_PROFILE_ID|if\s*\([^)]*(?:profileId|_sajuPromptResolveProfileId)/, "saju prompt request must not block generation on profile execution state");
+assert.match(sajuPromptRequestSource, /profileId:\s*String\(opts\.profileId \|\| _sajuPromptResolveProfileId\(\) \|\| ''\) \|\| undefined/, "saju prompt preparation must allow a missing profile id");
 assert.match(sajuPromptRouteSource, /findAIPromptPaidAccessEvidence/, "saju prompt route must verify standard paid access evidence");
 assert.doesNotMatch(sajuPromptRouteSource, /findAIPromptDirectPaymentEvidence/, "saju prompt route must not be direct-only");
 assert.match(sajuPromptRouteSource, /requireExistingPaidAccess:\s*true/, "saju prompt route must delegate paid access confirmation to consume");
