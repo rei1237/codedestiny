@@ -20,6 +20,7 @@ git log -2 --oneline
 ## 지금 상태
 
 - 공유 `main`은 조사 시점 `591c651138`, 원격 기준은 `0d073d8d03`이다. 격리 브랜치는 `wt/yeoni-beauty-20261129-131907`이다. 1단계 골격의 커밋은 `52b4d65f55`이다.
+- 2단계 데이터·개인정보 구현 커밋은 `bca57718f0`이다. 운영 외부 처리자 조건과 백업은 [데이터 명세](../yeoni-beauty/DATA_PRIVACY.md)에 미확인으로 남겼다.
 - `git read-tree -m -u -n HEAD 52b4d65f55`는 공유 `main`의 미추적 `__tests__/ui/legacy-home-head.test.mjs`가 병합에서 덮어써질 수 있다고 반환했다. 파일과 인덱스를 바꾸지 않은 확인이다. 이 범위 때문에 병합과 푸시는 보류했다.
 
 ## 승인 상태

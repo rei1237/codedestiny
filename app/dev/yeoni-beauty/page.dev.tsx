@@ -115,7 +115,7 @@ export default function YeoniBeautyPreviewPage() {
         ))}
       </section>
 
-      {process.env.NEXT_PUBLIC_MOCK_DEV === '1' && <BeautyInputPreview />}
+      {process.env.CD_MOCK_DEV === '1' && <BeautyInputPreview />}
 
       <section className={styles.terms} aria-labelledby="terms-heading">
         <h2 id="terms-heading">이용 안내</h2>
