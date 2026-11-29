@@ -83,6 +83,8 @@ next: native 19개 중 primary8 외 11개의 결제 전 입력 저장·첫 시�
 
 native agent가 11개 route 생성직전 defer+lease 변경은 이미 해두었고 이 파일들을 더 편집하지 않겠다고 알렸다. 최초 prepare 등록·starter·PRODUCTS/LOADERS는 아직 없음. 서비스마다 로그인/입력 검증 완료 전 body를 저장하지 않고, 차감 후 저장하는 실수를 피한다. 기존 prepare 요청이 충분한 입력을 보내는지 실제 client 호출자까지 확인한다.
 
+추가 조사: dedicated3 `master-love-codex`, `fusion-fortune`, `ziwei-deep-report`는 카드결제의 기존 암호화 resumeContext bootstrap과 큐 연결은 native agent가 확인·구현했다. 그러나 이용권/월정석 차감 직후 최초 start 이전에 창이 닫히는 구간도 같은 입력 보호를 받는지는 불명확하다. 이3의 최초입력 보호도 확인하고 빈 구간은 기존 결제 정책을 유지하며 연결한다. native agent의 queue/bootstrap 소유 파일과 편집 범위를 먼저 조율한다.
+
 ## root의 추가 요청
 
 - 현재 prepared unpaid 재검사는 10분 고정으로 무기한이라 포기 주문이 큐 비용을 만들 수 있다. 삭제/TTL 대신 attempts 기반 지수 backoff 최대1일을 추가. 결제확정 이벤트는 nextAttemptAt을 즉시 깨워 enqueue하도록 유지.
@@ -102,6 +104,7 @@ native agent가 11개 route 생성직전 defer+lease 변경은 이미 해두었�
 - [x] narrative 추가7 prepayment seed/producer·alias·신규환불 검증 (0e46c7b8b8)
 - [x] primary8 prepare·starter·모듈 (native agent b2d375871b)
 - [ ] native11별 producer/prepare/start/결제 키/입력 완성 단계 표 작성
+- [ ] dedicated3의 이용권/월정석 차감 직후 최초 start 이전 입력 보호 확인·필요한 연결
 - [ ] 첫 원문 준비 등록·start 원문 검증·trusted starter·PRODUCTS/LOADERS 연결
 - [ ] 결제 후 입력 서비스의 입력 대기·저장단계 재개 연결, root 보관함 상태 협의
 - [ ] prepared unpaid backoff, 결제확정 즉시 깨움 회귀
