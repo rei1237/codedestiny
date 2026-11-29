@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from "react";
 import { getApiBaseUrl } from "@/app/_lib/api-config";
 import { reviewCardRewardLabel } from "@/js/review-reward-copy.mjs";
+import { reviewDayPillarLabel } from "@/js/review-public-contract.mjs";
 import styles from "./ReviewProof.module.css";
 
 // 결정 지점 신뢰 블록: 가격·시작 버튼 근처에 구매 인증 후기만 보여 준다(운영진 등록 후기 제외).
@@ -19,6 +20,8 @@ export type ReviewProofItem = {
   quickTags: string[];
   displayedAt: string;
   rewarded: boolean;
+  authorName?: string;
+  dayPillar?: string;
 };
 export type ReviewProofData = { total: number; average: number | null; items: ReviewProofItem[] };
 export type ReviewProofState = { status: "loading" } | { status: "error" } | ({ status: "ready" } & ReviewProofData);
@@ -98,6 +101,8 @@ export function normalizeReviewProof(summary: any, list: any): ReviewProofData {
       quickTags: Array.isArray(item.quickTags) ? item.quickTags.map(text).filter(Boolean) : [],
       displayedAt: text(item.displayedAt),
       rewarded: item.rewarded === true,
+      authorName: text(item.authorName) || "익명의 운세손님",
+      dayPillar: text(item.dayPillar),
     }))
     .filter((item: ReviewProofItem) => item.id && (item.body || item.title || item.quickTags.length));
   const total = Math.max(0, Math.floor(Number(summary?.total) || 0));
@@ -105,7 +110,6 @@ export function normalizeReviewProof(summary: any, list: any): ReviewProofData {
   return { total, average: Number.isFinite(average) && average > 0 ? average : null, items };
 }
 
-const resolved = new Map<string, ReviewProofData>();
 const pending = new Map<string, Promise<ReviewProofData>>();
 
 export function loadReviewProof(productId: string): Promise<ReviewProofData> {
@@ -114,21 +118,18 @@ export function loadReviewProof(productId: string): Promise<ReviewProofData> {
   const base = getApiBaseUrl() || "";
   const query = `productId=${encodeURIComponent(productId)}&verifiedOnly=1`;
   const request = Promise.all([
-    fetch(`${base}/api/reviews/summary?${query}`, { method: "GET" }),
-    fetch(`${base}/api/reviews?${query}&sort=latest&page=1&limit=${CARD_LIMIT}`, { method: "GET" }),
+    fetch(`${base}/api/reviews/summary?${query}`, { method: "GET", cache: "no-store" }),
+    fetch(`${base}/api/reviews?${query}&sort=latest&page=1&limit=${CARD_LIMIT}`, { method: "GET", cache: "no-store" }),
   ])
     .then(async ([summaryRes, listRes]) => {
       if (!summaryRes.ok || !listRes.ok) throw new Error("REVIEW_PROOF_UNAVAILABLE");
       const [summary, list] = await Promise.all([summaryRes.json(), listRes.json()]);
       if (!summary?.ok || !list?.ok) throw new Error("REVIEW_PROOF_UNAVAILABLE");
       const data = normalizeReviewProof(summary, list);
-      resolved.set(productId, data);
+
       return data;
     })
-    .catch((error) => {
-      pending.delete(productId);
-      throw error;
-    });
+    .finally(() => { pending.delete(productId); });
   pending.set(productId, request);
   return request;
 }
@@ -176,6 +177,7 @@ export function ReviewProofView({ brand, productId, state, sampleHref, headingLe
       <ul className={styles.cards}>
         {items.map((item) => (
           <li key={item.id} className={styles.card}>
+            <p className={styles.meta}><strong>{item.authorName || "익명의 운세손님"}</strong>{reviewDayPillarLabel(item.dayPillar) && <span>{reviewDayPillarLabel(item.dayPillar)}</span>}</p>
             <p className={styles.meta}>
               <span className={styles.stars} aria-hidden="true">{"★".repeat(item.rating) + "☆".repeat(5 - item.rating)}</span>
               <span className={styles.srOnly}>{REVIEW_PROOF_COPY.starsLabel(item.rating)}</span>
@@ -202,24 +204,19 @@ type Props = { brand: ReviewProofBrand; productId: string; sampleHref?: string; 
 
 export default function ReviewProof({ brand, productId, sampleHref, headingLevel }: Props) {
   const headingId = `review-proof-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const [state, setState] = useState<ReviewProofState>(() => {
-    const cached = resolved.get(productId);
-    return cached ? { status: "ready", ...cached } : { status: "loading" };
-  });
-
+  const [state, setState] = useState<ReviewProofState>({ status: "loading" });
   useEffect(() => {
-    const cached = resolved.get(productId);
-    if (cached) {
-      setState({ status: "ready", ...cached });
-      return;
-    }
     let alive = true;
-    setState({ status: "loading" });
-    loadReviewProof(productId).then(
-      (data) => { if (alive) setState({ status: "ready", ...data }); },
-      () => { if (alive) setState({ status: "error" }); },
-    );
-    return () => { alive = false; };
+    const refresh = () => {
+      loadReviewProof(productId).then(
+        data => { if (alive) setState({ status: "ready", ...data }); },
+        () => { if (alive) setState({ status: "error" }); },
+      );
+    };
+    const onReturn = () => { if (document.visibilityState === "visible") refresh(); };
+    setState({ status: "loading" }); refresh();
+    window.addEventListener("focus", onReturn); document.addEventListener("visibilitychange", onReturn);
+    return () => { alive = false; window.removeEventListener("focus", onReturn); document.removeEventListener("visibilitychange", onReturn); };
   }, [productId]);
 
   return <ReviewProofView brand={brand} productId={productId} state={state} sampleHref={sampleHref} headingLevel={headingLevel} headingId={headingId} />;

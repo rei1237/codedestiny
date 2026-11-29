@@ -162,3 +162,5 @@ next: 남은 Jest 결과 확인 후 최신 main 통합·pre-push·push, 해당 S
 - 읽기 merge-tree 결과 충돌은 `config/sitemap-lastmod.json`의 시그니처뿐이다. 실제 merge는 검사 종료 후 실행하고 병합한 소스 기준 generator로 원장을 재생성한다. 자동 병합된 index/public 미러도 sync:public 정합 검사를 한다. 결제·큐 소스 충돌 없음.
 - 다른 세션의 `a2911e0b2c` Toss URL 변환은 이번 직접 import와 공존 가능하다. 이미지 원본·기능을 보존하며 최종 Linux CI에서 실제 패키지 크기를 확인한다. 다른 세션 문서/워크트리는 닫거나 삭제하지 않는다.
 - 배포 후 읽기 큐 probe `.tmp/toss-live-queues.mjs` 준비(아직 실행 전). production ggul/dlq 및 기존 영냥이 consumer가 `code-destiny-web`인지 확인한다. credential은 기존 환경 파일에서 읽고 출력하지 않는다. 건강 집계는 기존 `audit-ggul-delivery-health.mjs --db code_destiny`, SHA는 `verify-deployed-sha.mjs --sha=<배포 SHA>`를 사용한다.
+- 전체 Jest session18292 완료: **521 suites PASS /1 skipped,9,137 tests PASS /1 skipped**,567.309초. 남은 공식 계획 전체 exit0. 이전 실패 파일만 재실행한 이력과 달리 이번에는 전체 Node와 전체 Jest가 한 실행에서 통과했다.
+- 최종 통합 대상은 추가 문서3커밋을 포함한 origin/main `9b20e0675e1af414aff80509000dfda8b0c22943`. 충돌8개는 시그니처만으로 확인한 뒤 generator로 재계산했다(원장895개 중8갱신,URL1118개). sync:public 완료, git diff --check PASS. 통합 회귀7파일34/34 PASS(방 번들/원본 경로/100MB 가드/공유 마스코트/후기 공개·동의·증빙).

@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import ReviewAuthorFields, { EMPTY_AUTHOR_PREVIEW, reviewAuthorPayload, type ReviewAuthorPreview } from "../components/review/ReviewAuthorFields";
+import { reviewDayPillarLabel } from "@/js/review-public-contract.mjs";
 import Link from "next/link";
 import { ArrowLeft, BadgeCheck, PenLine, RefreshCw, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -19,6 +21,7 @@ type SortKey = "latest" | "rating_desc" | "rating_asc";
 interface ReviewCard {
   id: string;
   authorName: string;
+  dayPillar?: string;
   authorImage: string;
   productId: string;
   productName: string;
@@ -35,6 +38,7 @@ interface ReviewCard {
 }
 
 interface ProductOption {
+  service: "ggulggul" | "yeongnyangi";
   productId: string;
   name: string;
   summary: string;
@@ -150,7 +154,7 @@ const REVIEWS_COPY_EN: ReviewsCopy = {
   loadErrorMessage: "Couldn't load reviews. Please try again in a moment.",
   emptyStateMessage: "No reviews yet. Be the first to leave one.",
   reviewListAriaLabel: "Review list",
-  maskedNameNotice: "All reviews use an anonymous author name. Your name and profile photo are not published.",
+  maskedNameNotice: "With consent, reviews show a masked email and an optional day pillar. Names and profile photos remain private.",
   viewAllButton: (total) => `See all reviews (${total}) ›`,
   loadMoreButton: "Load more",
   writerDialogAriaLabel: "Write a review",
@@ -188,7 +192,7 @@ const REVIEWS_COPY: Partial<Record<LoadingLocale, ReviewsCopy>> = {
     timeDaysAgo: (days) => `${days}일 전`,
     timeMonthsAgo: (months) => `${months}개월 전`,
     timeYearsAgo: (years) => `${years}년 전`,
-    starsAriaLabel: (rating) => `별점 ${rating}점 만점 5점`,
+    starsAriaLabel: (rating) => `별점 5점 만점에 ${rating}점`,
     avatarAlt: (name) => `${name} 프로필 이미지`,
     productPrefix: "상품: ",
     verifiedBadge: "구매 인증",
@@ -208,7 +212,7 @@ const REVIEWS_COPY: Partial<Record<LoadingLocale, ReviewsCopy>> = {
     loadErrorMessage: "리뷰를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
     emptyStateMessage: "아직 공개된 후기가 없어요. 좋았던 점도 아쉬웠던 점도, 연이가 기다리고 있어요.",
     reviewListAriaLabel: "리뷰 목록",
-    maskedNameNotice: "공개 후기는 ‘익명의 운세손님’으로 표시돼요. 이름과 프로필 사진은 공개하지 않아요.",
+    maskedNameNotice: "동의한 후기에는 가린 이메일과 선택한 일주를 표시해요. 이름·프로필 사진은 공개하지 않으며, 기존 후기는 익명을 유지해요.",
     viewAllButton: (total) => `리뷰 전체보기 (${total}) ›`,
     loadMoreButton: "더 보기",
     writerDialogAriaLabel: "리뷰 작성",
@@ -265,7 +269,7 @@ const REVIEWS_COPY: Partial<Record<LoadingLocale, ReviewsCopy>> = {
     loadErrorMessage: "レビューを読み込めませんでした。しばらくしてから再度お試しください。",
     emptyStateMessage: "まだレビューがありません。最初のレビューを投稿してみてください。",
     reviewListAriaLabel: "レビュー一覧",
-    maskedNameNotice: "投稿者名はプライバシー保護のため一部のみ表示されます。",
+    maskedNameNotice: "同意した口コミには一部を伏せたメールアドレスと任意の日柱を表示します。氏名・写真は公開しません。",
     viewAllButton: (total) => `すべてのレビューを見る (${total}) ›`,
     loadMoreButton: "もっと見る",
     writerDialogAriaLabel: "レビューを書く",
@@ -321,7 +325,7 @@ const REVIEWS_COPY: Partial<Record<LoadingLocale, ReviewsCopy>> = {
     loadErrorMessage: "无法加载评价，请稍后重试。",
     emptyStateMessage: "还没有评价，快来写下第一条吧。",
     reviewListAriaLabel: "评价列表",
-    maskedNameNotice: "为保护隐私，评价者姓名仅部分显示。",
+    maskedNameNotice: "经同意的评价会显示遮蔽后的邮箱及可选的日柱，不公开姓名和头像。",
     viewAllButton: (total) => `查看全部评价 (${total}) ›`,
     loadMoreButton: "加载更多",
     writerDialogAriaLabel: "写评价",
@@ -377,7 +381,7 @@ const REVIEWS_COPY: Partial<Record<LoadingLocale, ReviewsCopy>> = {
     loadErrorMessage: "無法載入評價，請稍後再試。",
     emptyStateMessage: "尚無評價，快來寫下第一則吧。",
     reviewListAriaLabel: "評價列表",
-    maskedNameNotice: "為保護隱私，評價者姓名僅部分顯示。",
+    maskedNameNotice: "經同意的評價會顯示遮蔽後的信箱及可選的日柱，不公開姓名和頭像。",
     viewAllButton: (total) => `查看全部評價 (${total}) ›`,
     loadMoreButton: "載入更多",
     writerDialogAriaLabel: "寫評價",
@@ -433,7 +437,7 @@ const REVIEWS_COPY: Partial<Record<LoadingLocale, ReviewsCopy>> = {
     loadErrorMessage: "Không thể tải đánh giá. Vui lòng thử lại sau.",
     emptyStateMessage: "Chưa có đánh giá nào. Hãy là người đầu tiên để lại đánh giá.",
     reviewListAriaLabel: "Danh sách đánh giá",
-    maskedNameNotice: "Tên người đánh giá được ẩn một phần để bảo vệ quyền riêng tư.",
+    maskedNameNotice: "Khi được đồng ý, đánh giá hiển thị email đã che và trụ ngày tùy chọn. Tên và ảnh đại diện không được công khai.",
     viewAllButton: (total) => `Xem tất cả đánh giá (${total}) ›`,
     loadMoreButton: "Xem thêm",
     writerDialogAriaLabel: "Viết đánh giá",
@@ -489,7 +493,7 @@ const REVIEWS_COPY: Partial<Record<LoadingLocale, ReviewsCopy>> = {
     loadErrorMessage: "रिव्यू लोड नहीं हो सके। कृपया कुछ देर बाद फिर कोशिश करें।",
     emptyStateMessage: "अभी तक कोई रिव्यू नहीं है। सबसे पहले रिव्यू लिखें।",
     reviewListAriaLabel: "रिव्यू सूची",
-    maskedNameNotice: "निजता की सुरक्षा के लिए समीक्षक का नाम आंशिक रूप से ही दिखाया जाता है।",
+    maskedNameNotice: "सहमति मिलने पर समीक्षा में छिपाया गया ईमेल और वैकल्पिक दिन स्तंभ दिखता है। नाम और प्रोफ़ाइल फ़ोटो निजी रहते हैं।",
     viewAllButton: (total) => `सभी रिव्यू देखें (${total}) ›`,
     loadMoreButton: "और देखें",
     writerDialogAriaLabel: "रिव्यू लिखें",
@@ -545,7 +549,7 @@ const REVIEWS_COPY: Partial<Record<LoadingLocale, ReviewsCopy>> = {
     loadErrorMessage: "No se pudieron cargar las reseñas. Inténtalo de nuevo en un momento.",
     emptyStateMessage: "Aún no hay reseñas. Sé el primero en dejar una.",
     reviewListAriaLabel: "Lista de reseñas",
-    maskedNameNotice: "Los nombres de los reseñadores se muestran parcialmente para proteger su privacidad.",
+    maskedNameNotice: "Con consentimiento, mostramos el correo oculto y el pilar del día opcional. El nombre y la foto siguen siendo privados.",
     viewAllButton: (total) => `Ver todas las reseñas (${total}) ›`,
     loadMoreButton: "Ver más",
     writerDialogAriaLabel: "Escribir reseña",
@@ -601,7 +605,7 @@ const REVIEWS_COPY: Partial<Record<LoadingLocale, ReviewsCopy>> = {
     loadErrorMessage: "Impossible de charger les avis. Réessayez dans un instant.",
     emptyStateMessage: "Pas encore d'avis. Soyez le premier à en laisser un.",
     reviewListAriaLabel: "Liste des avis",
-    maskedNameNotice: "Les noms des auteurs d'avis sont partiellement masqués pour protéger leur vie privée.",
+    maskedNameNotice: "Avec accord, les avis affichent un e-mail masqué et, au choix, le pilier du jour. Le nom et la photo restent privés.",
     viewAllButton: (total) => `Voir tous les avis (${total}) ›`,
     loadMoreButton: "Voir plus",
     writerDialogAriaLabel: "Écrire un avis",
@@ -657,7 +661,7 @@ const REVIEWS_COPY: Partial<Record<LoadingLocale, ReviewsCopy>> = {
     loadErrorMessage: "Bewertungen konnten nicht geladen werden. Bitte versuchen Sie es gleich noch einmal.",
     emptyStateMessage: "Noch keine Bewertungen. Seien Sie die/der Erste.",
     reviewListAriaLabel: "Bewertungsliste",
-    maskedNameNotice: "Die Namen der Bewertenden werden zum Schutz der Privatsphäre nur teilweise angezeigt.",
+    maskedNameNotice: "Mit Zustimmung zeigen Bewertungen eine maskierte E-Mail und optional die Tagessäule. Name und Profilfoto bleiben privat.",
     viewAllButton: (total) => `Alle Bewertungen ansehen (${total}) ›`,
     loadMoreButton: "Mehr anzeigen",
     writerDialogAriaLabel: "Bewertung schreiben",
@@ -713,7 +717,7 @@ const REVIEWS_COPY: Partial<Record<LoadingLocale, ReviewsCopy>> = {
     loadErrorMessage: "Reviews konden niet worden geladen. Probeer het over een moment opnieuw.",
     emptyStateMessage: "Nog geen reviews. Wees de eerste die er een achterlaat.",
     reviewListAriaLabel: "Reviewlijst",
-    maskedNameNotice: "Namen van reviewers worden gedeeltelijk verborgen om de privacy te beschermen.",
+    maskedNameNotice: "Met toestemming tonen reviews een afgeschermd e-mailadres en optioneel de dagpijler. Naam en profielfoto blijven privé.",
     viewAllButton: (total) => `Alle reviews bekijken (${total}) ›`,
     loadMoreButton: "Meer laden",
     writerDialogAriaLabel: "Review schrijven",
@@ -769,7 +773,7 @@ const REVIEWS_COPY: Partial<Record<LoadingLocale, ReviewsCopy>> = {
     loadErrorMessage: "Tidak dapat memuatkan ulasan. Sila cuba lagi sebentar lagi.",
     emptyStateMessage: "Belum ada ulasan. Jadilah yang pertama meninggalkan ulasan.",
     reviewListAriaLabel: "Senarai ulasan",
-    maskedNameNotice: "Nama pengulas dipaparkan sebahagian sahaja untuk melindungi privasi.",
+    maskedNameNotice: "Dengan persetujuan, ulasan memaparkan e-mel terlindung dan tiang hari pilihan. Nama dan foto profil kekal peribadi.",
     viewAllButton: (total) => `Lihat semua ulasan (${total}) ›`,
     loadMoreButton: "Muatkan lagi",
     writerDialogAriaLabel: "Tulis ulasan",
@@ -883,6 +887,7 @@ function ReviewCardView({ review, copy, rewardedLabel }: { review: ReviewCard; c
         <Avatar name={review.authorName} image={review.authorImage} copy={copy} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-[#3c1830] dark:text-[#fff1f7]">{review.authorName}</p>
+          {reviewDayPillarLabel(review.dayPillar) && <span className="cd-review-pillar">{reviewDayPillarLabel(review.dayPillar)}</span>}
           <div className="mt-0.5 flex items-center gap-2">
             <Stars rating={review.rating} label={copy.starsAriaLabel(review.rating)} />
             <span className="text-xs text-[#8a6478] dark:text-[#c99cb2]">{formatRelativeTime(review.displayedAt, copy)}</span>
@@ -930,6 +935,8 @@ export default function ReviewsClient() {
   const apiBase = useMemo(() => getApiBaseUrl(), []);
 
   const [productFilter, setProductFilter] = useState("");
+  const [serviceFilter, setServiceFilter] = useState(() => { const service = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("service"); return service === "ggulggul" || service === "yeongnyangi" ? service : ""; });
+  const listRequest = useRef(0);
   // /reviews/?product=<카탈로그 slug>(ReviewProof "후기 더 보기"): 후기 카탈로그에 있는 상품이면
   // 그 상품으로 거른 목록부터 연다. 모르는 값은 무시한다. 확인 전에는 목록·요약을 부르지 않는다.
   const [urlProduct] = useState(() => safeReviewProductId(new URLSearchParams(window.location.search).get("product")));
@@ -964,6 +971,8 @@ export default function ReviewsClient() {
   const [formTitle, setFormTitle] = useState("");
   const [formBody, setFormBody] = useState("");
   const [publicConsent, setPublicConsent] = useState(false);
+  const [authorPreview, setAuthorPreview] = useState<ReviewAuthorPreview>(EMPTY_AUTHOR_PREVIEW);
+  const [authorProfileId, setAuthorProfileId] = useState("");
   const [socialOpen, setSocialOpen] = useState(false);
   const [socialProof, setSocialProof] = useState<ReviewSocialProof>({ platform: "", url: "", disclosed: false });
   const submissionRef = useRef<{ id: string; payload: string } | null>(null);
@@ -977,7 +986,7 @@ export default function ReviewsClient() {
   const loadProducts = useCallback(async () => {
     let items: ProductOption[] = [];
     try {
-      const res = await fetch(`${apiBase || ""}/api/reviews/products`, { method: "GET" });
+      const res = await fetch(`${apiBase || ""}/api/reviews/products`, { method: "GET", cache: "no-store" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) return;
       items = Array.isArray(data?.items) ? data.items : [];
@@ -996,8 +1005,10 @@ export default function ReviewsClient() {
     setSummaryState("loading");
     try {
       const params = new URLSearchParams();
+      if (verifiedOnly) params.set("verifiedOnly", "1");
       if (productFilter) params.set("productId", productFilter);
-      const res = await fetch(`${apiBase || ""}/api/reviews/summary?${params.toString()}`, { method: "GET" });
+      if (serviceFilter) params.set("service", serviceFilter);
+      const res = await fetch(`${apiBase || ""}/api/reviews/summary?${params.toString()}`, { method: "GET", cache: "no-store" });
       const data = await res.json();
       if (!res.ok || typeof data?.total !== "number" || !Number.isSafeInteger(data.total) || data.total < 0 || (data.total > 0 && (typeof data.average !== "number" || !Number.isFinite(data.average) || data.average < 1 || data.average > 5))) throw new Error("summary unavailable");
       if (requestId !== summaryRequest.current) return;
@@ -1010,18 +1021,21 @@ export default function ReviewsClient() {
     } catch {
       if (requestId === summaryRequest.current) setSummaryState("error");
     }
-  }, [apiBase, productFilter]);
+  }, [apiBase, productFilter, serviceFilter, verifiedOnly]);
 
   const loadReviews = useCallback(async (targetPage: number, append: boolean) => {
+    const requestId = ++listRequest.current;
     setLoading(true);
     setListError("");
     try {
       const params = new URLSearchParams({ page: String(targetPage), limit: String(PAGE_SIZE), sort: sortKey });
       if (productFilter) params.set("productId", productFilter);
+      if (serviceFilter) params.set("service", serviceFilter);
       if (verifiedOnly) params.set("verifiedOnly", "1");
 
-      const res = await fetch(`${apiBase || ""}/api/reviews?${params.toString()}`, { method: "GET" });
+      const res = await fetch(`${apiBase || ""}/api/reviews?${params.toString()}`, { method: "GET", cache: "no-store" });
       const data = await res.json().catch(() => ({}));
+      if (requestId !== listRequest.current) return;
       if (!res.ok) {
         setListError(copy.loadErrorMessage);
         return;
@@ -1032,11 +1046,11 @@ export default function ReviewsClient() {
       setTotalPages(Number(data?.pagination?.totalPages || 1));
       setPage(targetPage);
     } catch {
-      setListError(copy.loadErrorMessage);
+      if (requestId === listRequest.current) setListError(copy.loadErrorMessage);
     } finally {
-      setLoading(false);
+      if (requestId === listRequest.current) setLoading(false);
     }
-  }, [apiBase, productFilter, sortKey, verifiedOnly, copy]);
+  }, [apiBase, productFilter, serviceFilter, sortKey, verifiedOnly, copy]);
 
   useEffect(() => { void loadProducts(); }, [loadProducts]);
   useEffect(() => { if (filterReady) void loadSummary(); }, [loadSummary, filterReady]);
@@ -1046,6 +1060,12 @@ export default function ReviewsClient() {
     void loadReviews(1, false);
   }, [loadReviews, filterReady]);
 
+  useEffect(() => {
+    const refresh = () => { if (filterReady && document.visibilityState === "visible") { void loadSummary(); void loadReviews(1, false); } };
+    window.addEventListener("focus", refresh); document.addEventListener("visibilitychange", refresh);
+    return () => { window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", refresh); ++listRequest.current; ++summaryRequest.current; };
+  }, [filterReady, loadReviews, loadSummary]);
+
   const openWriter = useCallback(async () => {
     setWriterOpen(true);
     setFormError("");
@@ -1054,7 +1074,7 @@ export default function ReviewsClient() {
     const requestId = ++eligibilityRequest.current;
 
     try {
-      const res = await authFetch("/api/reviews/eligibility", { method: "GET" });
+      const res = await authFetch("/api/reviews/eligibility", { method: "GET", cache: "no-store" });
       if (requestId !== eligibilityRequest.current) return;
       if (res.status === 401) {
         setEligibleState("guest");
@@ -1067,6 +1087,7 @@ export default function ReviewsClient() {
       }
       if (requestId !== eligibilityRequest.current) return;
       const items: EligibleProduct[] = Array.isArray(data?.items) ? data.items : [];
+      setAuthorPreview(data.authorPreview || EMPTY_AUTHOR_PREVIEW);
       setEligible(items);
       setFormProductId((current) => items.some((item) => item.productId === current) ? current
         : items.find((item) => item.productId === requestedProductRef.current)?.productId || items[0]?.productId || "");
@@ -1115,7 +1136,7 @@ export default function ReviewsClient() {
       setFormError("SNS 후기 주소와 보상 참여 표시를 확인해 주세요."); return;
     }
     if (formRating < 1) { setFormError("별점을 선택해 주세요."); return; }
-    const payload = JSON.stringify({ productId: formProductId, rating: formRating, title: formTitle.trim(), body: formBody.trim(), quickTags: formTags, socialProof: activeProof, publicConsent });
+    const payload = JSON.stringify({ productId: formProductId, rating: formRating, title: formTitle.trim(), body: formBody.trim(), quickTags: formTags, socialProof: activeProof, publicConsent, ...reviewAuthorPayload(publicConsent, authorPreview, authorProfileId) });
     if (!submissionRef.current || submissionRef.current.payload !== payload) submissionRef.current = { id: crypto.randomUUID().replaceAll("-", "").slice(0, 24), payload };
     submitLock.current = true;
     setSubmitting(true);
@@ -1133,6 +1154,7 @@ export default function ReviewsClient() {
           body: formBody.trim(),
           quickTags: formTags,
           publicConsent,
+          ...reviewAuthorPayload(publicConsent, authorPreview, authorProfileId),
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -1142,7 +1164,7 @@ export default function ReviewsClient() {
       }
 
       setSubmittedReviewId(String(data.id || submissionRef.current.id));
-      setFormNotice(data.privacyHold ? "개인정보로 보이는 내용이 있어 비공개로 접수했어요." : data.publicConsent === true ? "익명 공개 검토 대기 중이에요. 아직 공개되지 않았어요." : data.publicConsent === false ? "비공개로 접수했어요. 내 후기에서 나중에 공개 동의를 선택할 수 있어요." : "접수됐어요. 공개 여부는 내 후기에서 확인해 주세요.");
+      setFormNotice(data.privacyHold ? "개인정보로 보이는 내용이 있어 비공개로 접수했어요." : data.publicConsent === true ? "공개 검토 대기 중이에요. 아직 공개되지 않았어요." : data.publicConsent === false ? "비공개로 접수했어요. 내 후기에서 나중에 공개 동의를 선택할 수 있어요." : "접수됐어요. 공개 여부는 내 후기에서 확인해 주세요.");
       setPublicConsent(false);
       setFormTitle("");
       setFormBody("");
@@ -1159,7 +1181,7 @@ export default function ReviewsClient() {
       submitLock.current = false;
       setSubmitting(false);
     }
-  }, [formBody, formProductId, formRating, formTags, formTitle, socialProof, socialOpen, publicConsent, submittedReviewId, eligible, copy]);
+  }, [formBody, formProductId, formRating, formTags, formTitle, socialProof, socialOpen, publicConsent, authorPreview, authorProfileId, submittedReviewId, eligible, copy]);
 
 
 
@@ -1230,6 +1252,7 @@ export default function ReviewsClient() {
         </section>
 
         <section className="mt-6 space-y-3" aria-label={copy.filterSectionAriaLabel}>
+          <div className="cd-review-service-filter" role="group" aria-label="서비스 선택">{[["", "전체 후기"], ["ggulggul", "꿀꿀 운세"], ["yeongnyangi", "영냥이"]].map(([value, label]) => <button key={value} type="button" aria-pressed={serviceFilter === value} onClick={() => { setServiceFilter(value); setProductFilter(""); }}>{label}</button>)}</div>
           <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
             <button
               type="button"
@@ -1242,7 +1265,7 @@ export default function ReviewsClient() {
             >
               {copy.allProductsLabel}
             </button>
-            {products.filter((product) => product.total > 0).map((product) => (
+            {products.filter((product) => product.total > 0 && (!serviceFilter || product.service === serviceFilter)).map((product) => (
               <button
                 key={product.productId}
                 type="button"
@@ -1476,9 +1499,8 @@ export default function ReviewsClient() {
                   <p className="text-right text-xs text-[#8a6478] dark:text-[#c99cb2]">{formBody.trim().length} / 1000</p>
                 </div>
 
-                <label className="cd-review-consent"><input type="checkbox" checked={publicConsent} disabled={submitting} onChange={(event) => setPublicConsent(event.target.checked)} /><span>익명으로 공개하는 데 동의해요 <small>(선택)</small></span></label>
-                <p className="cd-review-preview">공개 작성자: 익명의 운세손님<br />별점·태그·제목·본문이 공개될 수 있어요. 이름, 연락처, 생년월일 등 개인정보는 쓰지 마세요. 미동의 후기는 비공개로 접수돼요.</p>
-                {publicConsent && <div className="cd-review-letter-preview" aria-label="익명 후기 미리보기"><strong>익명의 운세손님</strong><p>{formTitle}</p><p>{formBody || formTags.join(" · ") || "별점만 남겨도 괜찮아요."}</p></div>}
+                <ReviewAuthorFields preview={authorPreview} profileId={authorProfileId} onProfileChange={setAuthorProfileId} checked={publicConsent} onChange={setPublicConsent} disabled={submitting} />
+                {publicConsent && <div className="cd-review-letter-preview" aria-label="후기 미리보기"><strong>{authorPreview.maskedEmail || "익명의 운세손님"}</strong><p>{formTitle}</p><p>{formBody || formTags.join(" · ") || "별점만 남겨도 괜찮아요."}</p></div>}
                 <button type="button" className="cd-review-extra-toggle" aria-expanded={socialOpen} onClick={() => { setSocialOpen(!socialOpen); setSocialProof({ platform: "", url: "", disclosed: false }); }}>SNS 후기 인증 {socialOpen ? "닫기" : "추가하기 (선택)"}</button>
                 {socialOpen && <ReviewSocialFields body={formBody} productName={eligible.find((item) => item.productId === formProductId)?.productName || ""} value={socialProof} onChange={setSocialProof} />}
 
