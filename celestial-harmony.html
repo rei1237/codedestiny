@@ -1953,6 +1953,12 @@ button,input,select,textarea{font-family:var(--font-body)!important}
         if(!currentSessionId) currentSessionId = 'celestial-harmony:'+currentReportId;
 
         if(!hasAccess || resumeGate){
+          if (!resumeGate) {
+            var preparedResponse = await fetch('/api/celestial-harmony/prepare', { method:'POST', credentials:'include', headers:buildAuthHeaders(), body:JSON.stringify({ cards:buildCardsPayload(), goldenCard:goldenCard || null, spreadOrder:SPREAD_ORDER.slice(), featureKey:FEATURE_KEY, reportType:'celestialHarmony', reportId:currentReportId, requestId:currentRequestId, sessionId:currentSessionId, reportSessionId:currentSessionId }) });
+            var preparedBody = await preparedResponse.json();
+            if (!preparedResponse.ok || !preparedBody.ok) throw new Error('상담 정보를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.');
+            if(readingOwner!==deliveryAccount||readingEpoch!==deliveryEpoch)return false;
+          }
           var gate = resumeGate || await callCoinGate(currentReportId);
           if(readingOwner!==deliveryAccount||readingEpoch!==deliveryEpoch)return false;
           currentTransactionId = gate.transactionId || currentTransactionId;

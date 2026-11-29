@@ -2266,6 +2266,7 @@ export default function NamingAiClient({native}:{native?:NamingPlatform}={}) {
       //    같은 리딩에 30,000원이 다시 청구된다. 작명 문화 분기는 프롬프트에서만 쓴다.
       locale: getCurrentLoadingLocale(),
       paymentId: access.paymentId,
+      requestId: String(access.raw?.requestId || access.accessGrant?.requestId || access.consume?.requestId || access.payment?.requestId || ''),
       accessType: access.accessType,
       accessMethod: access.accessMethod,
       inputHash,
@@ -2376,7 +2377,7 @@ export default function NamingAiClient({native}:{native?:NamingPlatform}={}) {
         code?: string;
         inputHash: string;
         checkoutPayload?: Record<string, unknown>;
-      }>("/api/naming-prompt/checkout", { input });
+      }>("/api/naming-prompt/checkout", { input, requestId, locale: getCurrentLoadingLocale() });
       if (!active()) return;
       assertAuthorized(checkoutRes.status);
       if (!checkoutRes.data?.ok) throw new Error(String(checkoutRes.data?.code || "CHECKOUT_FAILED"));

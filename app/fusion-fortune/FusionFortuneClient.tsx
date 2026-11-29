@@ -2549,6 +2549,13 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
     };
     if (!requestId) {
       requestId = `${PAID_FEATURE_KEY}:${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+      const sameOwner = captureOwner();
+      try {
+        const prepared = await authFetch(`${apiBase}/api/fusion-fortune/prepare`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...formRequestBody, requestId }) }, { retryOn401: true, apiBase });
+        const payload = await prepared.json();
+        if (!sameOwner()) return;
+        if (!prepared.ok || payload.ok !== true) { setError(payload.message || copy.paymentFailedMessage); return; }
+      } catch { if (sameOwner()) setError(copy.paymentFailedMessage); return; }
       const gate = await ensurePaidAccess({
         featureKey: PAID_FEATURE_KEY,
         coinPrice: PAID_COIN_PRICE,

@@ -7,7 +7,8 @@ import Link from "next/link";
 import salon from "./yeoni-salon.module.css";
 import YeoniWelcome from "./YeoniWelcome";
 
-import { readPendingTurn, readRecentTurns, recentTurnsOf, requestGuardianTurn, type RecentTurn } from "./paid-turn-recovery";
+import { guardianTurnBody, readPendingTurn, readRecentTurns, recentTurnsOf, requestGuardianTurn, type RecentTurn } from "./paid-turn-recovery";
+import { registerPaidNarrativeIntent } from "../_lib/oracle-delivery";
 
 import { birthDateTextInputProps } from "@/lib/birthDateInputProps";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -457,19 +458,7 @@ export default function FortuneChatClient() {
         signal: controller.signal,
         active: () => localeRequestEpochRef.current === localeEpoch && toAiLocale(detectLocale()) === aiLocale,
         headers: { "Content-Type": "application/json", "Idempotency-Key": requestId, [AI_LOCALE_HEADER]: aiLocale },
-        body: {
-          requestId,
-          birthDate: ctx ? ctx.birthDate : birth.birthDate,
-          ...((ctx ? ctx.birthTime : birth.birthTime) ? { birthTime: ctx ? ctx.birthTime : birth.birthTime } : {}),
-          calendarType: ctx ? ctx.calendarType : birth.calendarType,
-          gender: ctx ? ctx.gender : birth.gender,
-          category: ctx ? ctx.category : activeCategory,
-          topic: ctx ? ctx.topic : topicKey,
-          mode: (ctx ? ctx.mode : character) === "neo" ? "neo" : "yeoni",
-          locale: aiLocale,
-          ...(concern ? { concern } : {}),
-          ...(recentTurns.length ? { recentTurns } : {}),
-        },
+        body: guardianTurnBody(requestId, concern, ctx || { ...birth, category: activeCategory, topic: topicKey, mode: character }, aiLocale, recentTurns),
       });
     } catch (reason) {
       if (localeRequestEpochRef.current !== localeEpoch) {
@@ -659,7 +648,10 @@ export default function FortuneChatClient() {
 
       // 무료가 남지 않은 게 이미 확실하면 서버를 한 번 헛돌리지 않고 바로 결제창을 연다.
       if (needsPayment) {
-        const gate = await openPaymentGate(requestId, buildResume({ ...resumeArgs, requestId }));
+        const epoch = localeRequestEpochRef.current;
+        const stored = await registerPaidNarrativeIntent(PAID_FEATURE_KEY, guardianTurnBody(requestId, concern, resumeArgs, toAiLocale(detectLocale()), recentTurns));
+        if (epoch !== localeRequestEpochRef.current) return;
+        const gate = stored.alreadyPaid ? { ok: true, message: "" } : await openPaymentGate(requestId, buildResume({ ...resumeArgs, requestId }));
         if (!gate.ok) { if (gate.message) setError(gate.message); return; }
       }
 
@@ -669,7 +661,10 @@ export default function FortuneChatClient() {
       // (앞선 requestId 는 결제 증빙이 없어 재사용할 수 없다).
       if (attempt.status === 402) {
         requestId = makeRequestId();
-        const gate = await openPaymentGate(requestId, buildResume({ ...resumeArgs, requestId }));
+        const epoch = localeRequestEpochRef.current;
+        const stored = await registerPaidNarrativeIntent(PAID_FEATURE_KEY, guardianTurnBody(requestId, concern, resumeArgs, toAiLocale(detectLocale()), recentTurns));
+        if (epoch !== localeRequestEpochRef.current) return;
+        const gate = stored.alreadyPaid ? { ok: true, message: "" } : await openPaymentGate(requestId, buildResume({ ...resumeArgs, requestId }));
         if (!gate.ok) { if (gate.message) setError(gate.message); return; }
         attempt = await requestReading(requestId, concern, undefined, recentTurns);
       }

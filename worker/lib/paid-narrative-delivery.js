@@ -10,6 +10,7 @@ import { isPaidResultRevoked } from "./paid-result-revocation.js";
 import { countPaidReportBodyChars, dropRepeatedReportSentences, hasRepeatedReportPassage } from "./paid-report-quality.js";
 import { selectNarrativeCandidate, narrativeRepairTask, narrativePriorDigest, normalizeNarrativeBody, narrativeTextFromJson, NARRATIVE_RESPONSE_SCHEMA } from "./paid-narrative-candidate.js";
 import { runWithPaidGenerationContext, getPaidGenerationRaw } from "./paid-generation-context.js";
+import { paidDeliveryLeaseMs, inGgulDeliveryWorker, GGUL_GENERATION_MS } from './ggul-delivery-context.js';
 
 const hash = value => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const failure = resultId => Object.assign(new Error("Result storage unavailable"), { code: "RESULT_STORAGE_UNAVAILABLE", resultId });
@@ -18,7 +19,8 @@ const cleanBody = body => JSON.parse(JSON.stringify(body, (key, value) => /^(?:p
 // executionKey already binds the purchase (user, feature, requestId), so these keys
 // never make a different input; a key missing from this list still does.
 const EVIDENCE_KEYS = new Set(["transactionId", "purchaseId", "paymentId", "orderId", "merchantUid", "impUid", "idempotencyKey", "ledgerId",
-  "accessGrant", "consume", "payment", "paymentContext", "_paymentContext", "accessDecision", "paidAccess"]);
+  "accessGrant", "consume", "payment", "paymentContext", "_paymentContext", "accessDecision", "paidAccess",
+  "freeBySubscription", "accessType", "accessMethod", "paymentMode"]);
 const stable = value => Array.isArray(value) ? value.map(stable)
   : value && typeof value === "object" ? Object.fromEntries(Object.keys(value).sort().map(key => [key, stable(value[key])])) : value;
 export const paidNarrativeInputHash = body => hash(stable(Object.fromEntries(Object.entries(cleanBody(body)).filter(([key]) => !EVIDENCE_KEYS.has(key)))));
@@ -87,7 +89,12 @@ async function save(env, filter, fields) {
   } catch { throw failure(filter.executionKey); }
 }
 async function revoked(env, doc, featureKey, body) {
-  return ["refunded", "cancelled"].includes(doc?.status) || await withMongoRetry(env, () => isPaidResultRevoked(doc.userId, featureKey, [doc.executionKey, body.requestId, body.transactionId, body.purchaseId, body.paymentId, body.sessionId, doc.metadata?.paidNarrativeProof?.transactionId]));
+  if (["refunded", "cancelled"].includes(doc?.status)) return true;
+  const proof = doc.metadata?.paidNarrativeProof;
+  const keys = [...new Set([featureKey, proof?.featureKey].filter(Boolean))];
+  for (const key of keys) if (await withMongoRetry(env, () => isPaidResultRevoked(doc.userId, key,
+    [doc.executionKey, body.requestId, body.transactionId, body.purchaseId, body.paymentId, body.sessionId, proof?.transactionId]))) return true;
+  return false;
 }
 function respond(doc, render, busy = false, measure, deliveryV2 = false) {
   const state = doc.metadata.paidNarrative;
@@ -132,6 +139,10 @@ export async function runPaidNarrativeDelivery(request, env, auth, body, { featu
     await verifyRecovery(doc);
   };
   await verifyNativeRecovery();
+  if (!doc && request.method !== 'GET' && !resumeId && !nativeOrigin) {
+    const { checkPaidNarrativeIntentInput } = await import('./paid-narrative-intent.js');
+    if (!await checkPaidNarrativeIntentInput(env, { userId, featureKey, body })) return json({ ok: false, reason: 'INPUT_MISMATCH' }, { status: 409 });
+  }
   const original = doc?.metadata?.paidNarrative?.body || body;
   // C3b: once a refund is requested, approved or settled, a POST must not re-verify (re-settle a pass) or
   // generate missing parts for free. GET, a completed result and a held (exhausted) partial still deliver.
@@ -160,7 +171,7 @@ export async function runPaidNarrativeDelivery(request, env, auth, body, { featu
   };
   if (doc?.premiumStatus === "completed" || doc?.metadata?.paidNarrative?.exhaustionClaimed || request.method === "GET") return deliver();
   const now = new Date(), token = randomUUID();
-  const lock = { token, until: new Date(now.getTime() + 120000) };
+  const lock = { token, until: new Date(now.getTime() + paidDeliveryLeaseMs(120000)) };
   if (doc?.lock?.token && new Date(doc.lock.until) > now) return deliver(true);
   if (!doc) {
     const baseSeed = await seed(original);
@@ -203,6 +214,10 @@ export async function runPaidNarrativeDelivery(request, env, auth, body, { featu
     timeoutAt: new Date(Date.now() + 600000) }); };
   try {
     if (nativeOrigin) await verify(original, doc);
+    if (env.GGUL_DELIVERY_QUEUE) {
+      const { enqueueGgulDelivery } = await import('./ggul-delivery-queue.js');
+      if (await enqueueGgulDelivery(env, { service: 'paid-narrative', userId: String(userId), recordId: executionKey })) return deliver(true);
+    }
     for (const task of state.tasks) {
       const draft = state.drafts?.[task.id] || (!state.parts[task.id] && recoverSavedPart?.(task, state));
       if (!state.parts[task.id] && draft && v2) {
@@ -248,7 +263,7 @@ export async function runPaidNarrativeDelivery(request, env, auth, body, { featu
           ai = await runWithAiLocale(state.locale, () => callGeminiJsonWithRetry(env, prompt, {
             systemPrompt: state.systemPrompt, taskType: "fortune", temperature: 0.55, attempts: 1,
             responseSchema: NARRATIVE_RESPONSE_SCHEMA,
-            timeoutMs: Math.min(45000, Math.max(15000, Number(timeoutMs) || 45000)), baseTokens: 9500, capTokens: 9500, fallbackToWorkersAI: false,
+            timeoutMs: inGgulDeliveryWorker() ? GGUL_GENERATION_MS : Math.min(45000, Math.max(15000, Number(timeoutMs) || 45000)), baseTokens: 9500, capTokens: 9500, fallbackToWorkersAI: false,
           }));
           try { value = JSON.parse(ai?.text || ""); } catch { value = salvageTruncatedJsonObject(ai?.text || ""); }
           if (value && !value.evidenceHash) value.evidenceHash = state.evidenceHash;
@@ -300,7 +315,7 @@ export async function runPaidNarrativeDelivery(request, env, auth, body, { featu
     })));
     const rejected = calls.find(call => call.status === "rejected"); if (rejected) throw rejected.reason;
     if (!ready(state, measureBody)) {
-      if (!savedOnly && (v2 ? v2Exhausted(state) : limited(state)) && onExhausted && !nativeRecord(doc) && Object.keys(state.parts).length === 0) {
+      if (!savedOnly && (v2 ? v2Exhausted(state) : limited(state)) && onExhausted && !nativeRecord(doc) && doc.metadata?.paidNarrativeProof?.deliveryVersion !== 2 && Object.keys(state.parts).length === 0) {
         // Persist a single refund claim before any external side effect. An
         // uncertain refund response is for reconciliation, never another refund.
         state = { ...state, exhaustionClaimed: true };

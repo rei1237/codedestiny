@@ -1,3 +1,5 @@
+import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
+import { deferStoredGgulDelivery, ggulNativeLeaseMs } from '../lib/ggul-native-delivery.js';
 import { PAID_LLM_PARTS_PER_REQUEST } from "../lib/sync-llm-timeout.js";
 /**
  * ═══════════════════════════════════════════════════════════════════════════
@@ -612,6 +614,7 @@ async function handlePrepare(request, env) {
 
   const auth = await getOptionalUserFromRequest(request, env, { surfaceDbInfraError: true, userProjection: PAID_FEATURE_ACCESS_USER_PROJECTION });
   if (!auth) return loginRequired();
+  await registerPreparedGgulDelivery(env, { service: 'ziwei-deep-report', userId: auth.userId, featureKey: FEATURE_KEY, requestId: idempotencyKey, inputHash: normalized.inputHash, body });
   const pricing = getPricing();
 
   if (isAdmin(auth)) {
@@ -747,6 +750,7 @@ export async function runZiweiDeepReportDeliveryBatch(request, env, body, auth, 
   if (idempotencyKey.length < 12) return invalidInput();
   const normalized = normalizeInput(body);
   if (!normalized.ok) return invalidInput(normalized.message);
+  if (!auth.assertTossReport) await assertPreparedGgulInput(env, { service: 'ziwei-deep-report', userId: auth.userId, featureKey: FEATURE_KEY, requestId: idempotencyKey, inputHash: normalized.inputHash });
   normalized.idempotencyKey = idempotencyKey;
   normalized.locale = resolveAiLocaleFromRequest(request, body);
   let stored = await loadStoredReport(env, auth.userId, { idempotencyKey });
@@ -768,7 +772,7 @@ export async function runZiweiDeepReportDeliveryBatch(request, env, body, auth, 
   const reportId = stored?.id || buildReportId(auth.userId, normalized.inputHash, idempotencyKey);
   normalized.locale = stored?.locale || normalized.locale;
   if (stored?.status === 'delivery_pending') return json(publicStoredReport(await finishDeepDelivery(env, auth, stored)));
-  if (stored?.llmMeta?.lockedAt && Date.now() - new Date(stored.llmMeta.lockedAt).getTime() < GENERATING_FRESHNESS_MS) return json({ ...publicStoredReport(stored), status: 'generating' }, { status: 202 });
+  if (stored?.llmMeta?.lockedAt && Date.now() - new Date(stored.llmMeta.lockedAt).getTime() < ggulNativeLeaseMs(env,GENERATING_FRESHNESS_MS)) return json({ ...publicStoredReport(stored), status: 'generating' }, { status: 202 });
   let chart;
   try { chart = calculateZiweiConsumerChart(normalized.input, { env, existing: stored, year: new Date().getFullYear() }); }
   catch (error) {
@@ -797,9 +801,14 @@ export async function runZiweiDeepReportDeliveryBatch(request, env, body, auth, 
     }
     if(!auth.assertTossReport)await startRefundableExecution(env, auth.userId, resolveSourceTransactionId(body) || access.transactionId, idempotencyKey, reportId, getPricing(), access.passRefund);
   }
+  if (await deferStoredGgulDelivery(env, 'ziwei-deep-report', auth.userId, reportId, access.accessType)) {
+    const pending = stored || await loadStoredReport(env, auth.userId, { reportId });
+    if (!pending) throw resultStorageUnavailable(reportId);
+    return json(publicStoredReport(pending), { status: 202 });
+  }
   const lockToken = sha256(`${reportId}|${Date.now()}|${Math.random()}`);
   const claimed = await withMongoRetry(env, () => ZiweiDeepReport.findOneAndUpdate({ id: reportId, userId: clean(auth.userId), status: { $in: ['partial', 'generating'] },
-    $or: [{ 'llmMeta.lockedAt': null }, { 'llmMeta.lockedAt': { $exists: false } }, { 'llmMeta.lockedAt': { $lt: new Date(Date.now() - GENERATING_FRESHNESS_MS).toISOString() } }] },
+    $or: [{ 'llmMeta.lockedAt': null }, { 'llmMeta.lockedAt': { $exists: false } }, { 'llmMeta.lockedAt': { $lt: new Date(Date.now() - ggulNativeLeaseMs(env,GENERATING_FRESHNESS_MS)).toISOString() } }] },
     { $set: { status: 'generating', 'llmMeta.lockToken': lockToken, 'llmMeta.lockedAt': new Date().toISOString(),
       'llmMeta.resumeBody': stored?.llmMeta?.resumeBody || { ...body, accessToken: undefined }, 'llmMeta.chartSnapshot': chart } }, { new: true }).lean(), { retries: 0 }).catch(() => { throw resultStorageUnavailable(reportId); });
   if (!claimed) {
@@ -966,7 +975,7 @@ async function handleResult(request, env) {
         const normalized = normalizeInput(body); normalized.locale = doc.locale || "ko";
         if (!normalized.ok || !(await resolveGenerateAccess(request, env, auth, body, normalized, doc.idempotencyKey)).ok) return paymentVerifyFailed();
       }
-      const busy = doc.llmMeta?.lockedAt && Date.now() - new Date(doc.llmMeta.lockedAt).getTime() < GENERATING_FRESHNESS_MS;
+      const busy = doc.llmMeta?.lockedAt && Date.now() - new Date(doc.llmMeta.lockedAt).getTime() < ggulNativeLeaseMs(env,GENERATING_FRESHNESS_MS);
       return json({ ...publicStoredReport(doc), status: busy ? "generating" : doc.status === "delivery_pending" ? "delivery_pending" : "partial" }, { status: 202 });
     }
     return replayCompletedDeepReport(env, auth, doc);
@@ -1036,3 +1045,15 @@ export function validateNativeZiweiDeepBirth(env,normalized){
 }
 
 export {normalizeInput as normalizeZiweiDeepInput};
+
+export async function resumeConsultationOnServer(env, row) {
+  if (row.accessType === 'toss') return (await import('../toss/native-ziwei-deep.js')).resumeNativeZiweiDeep(env, row);
+  return runZiweiDeepReportDeliveryBatch(new Request('https://internal.invalid/api/ziwei-deep-report/generate'), env,
+    { resumeReportId: String(row.id) }, { userId: String(row.userId) }, { requireExisting: true });
+}
+
+export async function startPreparedConsultationOnServer(env, intent) {
+  if (intent.service !== 'ziwei-deep-report' || !intent.userId) throw new Error('PREPARED_OWNER_REQUIRED');
+  const request = preparedGgulRequest(env, intent, '/api/ziwei-deep-report/generate');
+  return runZiweiDeepReportDeliveryBatch(request, env, await request.json(), { userId: intent.userId }, { requireExisting: true });
+}

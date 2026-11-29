@@ -7,6 +7,8 @@ import ts from 'typescript';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import * as answerContract from '../../worker/lib/consultation-answer-contract.js';
+import * as nativeDelivery from '../../worker/lib/ggul-native-delivery.js';
+import * as preparedDelivery from '../../worker/lib/ggul-prepared-delivery.js';
 import { selectRemedyFacts, remedyFactsPinned } from '../../worker/lib/engine-rollout.js';
 
 // Execute actual orchestration functions, never import the payment/Swiss route graph.
@@ -31,7 +33,7 @@ function setup({ old = false, on = false } = {}) {
   const storageError = () => Object.assign(new Error('storage unavailable'), { code: 'RESULT_STORAGE_UNAVAILABLE' });
   const update = (q, fields) => { const d = state.docs.find(d => matching(d, q)); if (!d) throw storageError(); Object.assign(d, clone(fields)); return clone(d); };
   const context = {
-    ...answerContract,
+    ...answerContract, ...nativeDelivery, ...preparedDelivery,
     structuredClone, createHash, console: { log() {}, warn() {}, error() {} },
     Date: class extends Date { constructor(...args) { super(...(args.length ? args : [epoch])); } static now() { return epoch; } getFullYear() { return state.year; } },
     readJson: async request => clone(request.body), clean: x => String(x || ''),

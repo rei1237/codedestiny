@@ -13,6 +13,14 @@ export function readRecentTurns(value: unknown): RecentTurn[] | undefined {
   return Array.isArray(value) && value.every((turn) => (turn?.speaker === 'user' || turn?.speaker === 'assistant') && typeof turn.text === 'string') ? value : undefined;
 }
 
+export function guardianTurnBody(requestId: string, concern: string, context: {
+  birthDate: string; birthTime: string; calendarType: string; gender: string; category: string; topic: string; mode: string;
+}, locale: string, recentTurns: RecentTurn[]) {
+  return { requestId, birthDate: context.birthDate, ...(context.birthTime ? { birthTime: context.birthTime } : {}),
+    calendarType: context.calendarType, gender: context.gender, category: context.category, topic: context.topic,
+    mode: context.mode === 'neo' ? 'neo' : 'yeoni', locale, ...(concern ? { concern } : {}), ...(recentTurns.length ? { recentTurns } : {}) };
+}
+
 export function readPendingTurn(sessionId: string, includeCompleted = false): PendingTurn | null {
   if (!sessionId) return null;
   try {

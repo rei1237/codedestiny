@@ -19,6 +19,7 @@ const data={ok:true,resultId:'paid-narrative:dream-preview',requestId:'original-
 test('one payment starts the original dream, storage retry preserves it, and result is shown immediately then reopened',async()=>{
  const posts=[];let completed=false;
  const env=setup(async(url,options)=>{
+  if(url.includes('/api/paid-narrative/intent?'))return reply(200,{ok:true,registered:true});
   assert.match(url,/\/api\/dream\/(psycho-analysis|psycho-result)/);
   if(options.method==='GET')return completed?reply(200,data):reply(404,{});
   const body=JSON.parse(options.body);posts.push(body);data.requestId=posts[0].requestId;
@@ -35,6 +36,21 @@ test('one payment starts the original dream, storage retry preserves it, and res
  const key='cd:psycho-dream:v2:owner-a',saved=env.win.localStorage.getItem(key);env.dom.window.close();
  const again=setup(async(_url,options)=>{assert.equal(options.method,'GET');return reply(200,data);},{[key]:saved});await pause();
  assert.match(again.win.document.getElementById('psychoDreamResultMarkdown').textContent,/마지막 본문/);assert.match(again.win.document.getElementById('psychoPaidContents').textContent,/읽던 장/);assert.equal(again.gates.length,0);again.dom.window.close();
+});
+
+test('failed intent storage leaves the input visible and never opens the payment gate',async()=>{
+ for(const failure of ['rejected','network','invalid']){
+  const env=setup(async(url,options)=>{
+   if(options.method==='GET')return reply(404,{});
+   assert.match(url,/\/api\/paid-narrative\/intent\?/);
+   if(failure==='network')throw Error('offline');
+   return failure==='rejected'?reply(503,{ok:false,reason:'INTENT_STORAGE_UNAVAILABLE'}):reply(200,{ok:true});
+  });
+  await pause();env.win.document.getElementById('psychoDreamInput').value=data.dreamText;
+  assert.equal(await env.win.psychoDreamStartAnalysis(),false);assert.equal(env.gates.length,0);
+  assert.equal(env.win.document.getElementById('psychoDreamInput').value,data.dreamText);
+  assert.match(env.win.document.body.textContent,/상담 내용을 저장하지 못했어요/);env.dom.window.close();
+ }
 });
 test('a paid redirect preserves dream input and account changes reject its late response',async()=>{
  let release,started=false;const waiting=new Promise(resolve=>{release=resolve;});

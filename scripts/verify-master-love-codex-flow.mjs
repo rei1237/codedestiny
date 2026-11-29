@@ -18,6 +18,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
+import { deliveryBudgetIssues } from './lib/ggul-delivery-budget-contract.mjs';
+import { GGUL_GENERATION_MS, GGUL_LEASE_MS } from '../worker/lib/ggul-delivery-context.js';
 
 const root = process.cwd();
 const failures = [];
@@ -420,7 +422,7 @@ assert(
 
 // 🔴 락 TTL 은 배치 예산과 한 세트다. 예전 390초는 엣지 컷(100초)의 4배라, 엣지가 요청을
 //    끊어 락 해제 코드가 돌지 못하면 세션이 6분 반 동안 409 만 뱉어 재시도가 통째로 막혔다.
-//    리터럴을 핀으로 박는 대신 불변식(예산 < 락 TTL ≤ 150초)을 강제한다.
+//    HTTP 생성 예산은 유지하되 공유 락은 큐 생성240초+저장90초를 함께 보호한다.
 {
   const budgetMs = Number(
     (routeSource.match(/EDGE_RESPONSE_DEADLINE_MS\s*-\s*([\d_]+)/) || [])[1]?.replace(/_/g, ""),
@@ -433,10 +435,12 @@ assert(
     edgeDeadlineMs - budgetMs < edgeDeadlineMs && edgeDeadlineMs - budgetMs >= 15_000,
     `${routeFile}: 배치 예산은 엣지 컷보다 최소 15초 짧아야 합니다(인증·DB·병합 몫)`,
   );
-  assert(
-    lockTtlMs > edgeDeadlineMs - budgetMs && lockTtlMs <= 150_000,
-    `${routeFile}: 배치 락 TTL 은 배치 예산보다 크고 150초 이하여야 합니다 (현재 ${lockTtlMs}ms) — 길면 엣지 컷 뒤 재시도가 그만큼 막힙니다`,
-  );
+  for (const issue of deliveryBudgetIssues({ httpBudgetMs: edgeDeadlineMs - budgetMs, edgeDeadlineMs,
+    lockTtlMs, queueBudgetMs: GGUL_GENERATION_MS, queueLeaseMs: GGUL_LEASE_MS })) assert(false, issue);
+  const routeAst = ts.createSourceFile(routeFile, routeSource, ts.ScriptTarget.Latest, true);
+  const httpHandler = routeAst.statements.find(node => ts.isFunctionDeclaration(node) && node.name?.text === 'handleGenerate');
+  assert(/const deadlineAt = Date.now\(\) \+ BATCH_BUDGET_MS;/.test(httpHandler?.getText(routeAst) || ''),
+    'HTTP generate must retain its edge-bounded deadline');
 }
 
 // ── 5-1e. 클라이언트: 일시적 실패를 하드 종료로 굳히지 않을 것 ────────────────

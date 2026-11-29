@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import HomePublicReviews from "@/app/components/HomePublicReviews";
 import { IS_APP_BUILD } from "@/lib/app-build-target";
 import HomeDisclosure from "@/app/components/HomeDisclosure";
 import QuestionJourney from "@/app/components/QuestionJourney";
@@ -152,6 +153,7 @@ export default function FortuneHome({offers,guide,passBenefits}:{offers:ProductO
             </details>
             <NightPriceDetails/>
           </div>}
+          <HomePublicReviews service="yeongnyangi" />
           <div className={homeStyle.reference}>
             {passBenefits}
             <HomeDisclosure className={homeStyle.homeFold} label="상담 가격과 이용 안내">{guide}</HomeDisclosure>

@@ -94,6 +94,7 @@ function harness(mode = "single", env = V1_ENV) {
   const charges = new Set();
   const calls = [];
   const ctx = {
+    deferStoredGgulDelivery: async () => false, ggulNativeBudgetMs: value => value,
     toAiLocale, getAmbientAiLocale: () => 'ko',
     ...prompt, ...quality, ...gyeokgukGuard, NATAL_CORE_VERSION, isCompleteLlmResponse,
     selectShinsalFacts: rollout.selectShinsalFacts, shinsalFactsPinned: rollout.shinsalFactsPinned, selectLifeCalibration: rollout.selectLifeCalibration, lifeCalibrationPinned: rollout.lifeCalibrationPinned, ...lifeHistory, buildShinsalFactsBlock, GEMINI_INPUT_TOKEN_HARD_LIMIT, Request, Response, Headers, Date, crypto: webcrypto,
@@ -125,6 +126,7 @@ function harness(mode = "single", env = V1_ENV) {
     refundSajuAIPromptMonthlyCredit: jest.fn(async () => ({ attempted: false, refundOk: false })),
     readSajuAIPromptPointRefundContext: () => ({}),
     reapStaleSajuAIExecution: async (row) => row,
+    ...require('../../worker/lib/ggul-prepared-delivery.js'),
     fetch: () => { throw new Error("External network forbidden"); },
   };
   ctx.callGeminiText = jest.fn(async (_env, text) => {
@@ -877,4 +879,15 @@ describe("stuck delivery settlement", () => {
     for (const fn of [...refundFns, "refundSajuAIPromptMonthlyCredit"]) expect(h.ctx[fn]).not.toHaveBeenCalled();
     expect(h.record().status).toBe(record.status);
   });
+});
+
+test.each([false, true])('saju preparation storage failure=%s never charges or starts a provider', async fails => {
+  const h = harness('pass');
+  h.ctx.registerPreparedGgulDelivery = jest.fn(async () => { if (fails) throw Object.assign(new Error('storage'), { code: 'DELIVERY_INPUT_STORAGE_UNAVAILABLE' }); });
+  const request = new Request('https://mock.invalid/prepare', { method: 'POST', body: JSON.stringify({ question: '원래 상담 질문입니다', domain: 'life_direction', sajuResult: {}, requestId: 'prepare-saju-001' }) });
+  const run = h.ctx.handleSajuAIPrompt(request, { userId: 'owner' }, {}, null, true);
+  if (fails) await expect(run).rejects.toMatchObject({ code: 'DELIVERY_INPUT_STORAGE_UNAVAILABLE' });
+  else expect((await run).status).toBe(200);
+  expect(h.ctx.registerPreparedGgulDelivery).toHaveBeenCalledTimes(1);
+  expect(h.charges.size).toBe(0); expect(h.calls).toHaveLength(0); expect(h.record()).toBeNull();
 });

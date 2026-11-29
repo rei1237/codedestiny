@@ -270,7 +270,7 @@ it('reuses the original nine chapters for an authenticated Toss order and keeps 
 describe("settleStuckDelivery", () => {
   const stuckDoc = () => ({ id: docs[0].id, userId: docs[0].userId });
   const quiet = async work => { const warn = jest.spyOn(console, "warn").mockImplementation(() => {}); try { return await work(); } finally { warn.mockRestore(); } };
-  async function stalled() { await start(); expect(docs[0].status).toBe("generating"); docs[0].updatedAt = new Date(Date.now() - 300000); return clone(docs[0].sections); }
+  async function stalled() { await start(); expect(docs[0].status).toBe("generating"); docs[0].updatedAt = new Date(Date.now() - 360000); return clone(docs[0].sections); }
   it("revoked payment is only alerted and never refunded again", async () => {
     await stalled(); blocked = 0;
     expect(await quiet(() => settleStuck({}, { doc: stuckDoc(), now: Date.now() }))).toEqual({ outcome: "unsettled" });
@@ -302,7 +302,7 @@ describe("settleStuckDelivery", () => {
   it("leaves a live generation, a Toss native session and a finished result alone", async () => {
     await start();
     expect((await settleStuck({}, { doc: stuckDoc(), now: Date.now() })).outcome).toBe("leased");
-    docs[0].updatedAt = new Date(Date.now() - 300000); docs[0].generationProgress.lockedAt = new Date();
+    docs[0].updatedAt = new Date(Date.now() - 360000); docs[0].generationProgress.lockedAt = new Date();
     expect((await settleStuck({}, { doc: stuckDoc(), now: Date.now() })).outcome).toBe("leased");
     docs[0].generationProgress.lockedAt = null; docs[0].accessSource = "toss";
     expect((await quiet(() => settleStuck({}, { doc: stuckDoc(), now: Date.now() }))).outcome).toBe("unsettled");

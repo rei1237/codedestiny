@@ -13525,7 +13525,9 @@ function renderSukuyo(p, natal, bazi, lunarObj, canonicalPayload, sourceProfile)
 
     if (savedEvidence) return postWithEvidence(savedEvidence);
 
-    return syPromptGate({
+    return import('/js/core/paid-narrative-intent.mjs').then(function(prepare) {
+      return prepare.preparePaidNarrativeIntent('sukuyo_ai_prompt_generator', { question: question, domain: domain, basicResult: basicResult, compatibilityResult: compatibilityResult, requestId: requestId }, { headers: syBuildFortuneAuthHeaders({}) });
+    }).then(function(stored) { return stored.alreadyPaid ? { ok: true, requestId: requestId } : syPromptGate({
       featureKey: 'sukuyo_ai_prompt_generator',
       reason: '숙요점 AI 상담',
       cost: 50,
@@ -13533,7 +13535,7 @@ function renderSukuyo(p, natal, bazi, lunarObj, canonicalPayload, sourceProfile)
       categoryKey: 'sukuyo',
       action: opts.action || 'openSukuyoModal',
       resume: opts.resume || null
-    }).then(function(gateResult) {
+    }); }).then(function(gateResult) {
       if (!gateResult.ok) return syPromptGateFailureResult(gateResult);
       return postWithEvidence(syPromptGateEvidence(gateResult));
     }).catch(function(error) {

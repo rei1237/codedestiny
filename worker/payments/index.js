@@ -970,6 +970,7 @@ async function confirmOrder(env, ctx, { orderId, actorUserId = "", systemActor =
     if (begun.granted && begun.order.featureKey === YEONI_BEAUTY_PRODUCT.key) {
       await (await import('../yeoni-beauty/work.js')).enqueueBeautyPayment(env, begun.order);
     }
+    await (await import('./ggul-delivery.js')).dispatchPaidGgulPurchase(env, begun.order);
     return begun;
   }
 
@@ -1004,6 +1005,7 @@ async function confirmOrder(env, ctx, { orderId, actorUserId = "", systemActor =
   if (settled.granted && settled.order.featureKey === YEONI_BEAUTY_PRODUCT.key) {
     await (await import('../yeoni-beauty/work.js')).enqueueBeautyPayment(env, settled.order);
   }
+  await (await import('./ggul-delivery.js')).dispatchPaidGgulPurchase(env, settled.order);
   return settled;
 }
 
@@ -1442,6 +1444,7 @@ const ROUTES = {
       const availability = assertFeatureEnabled(unitProduct);
       if (!availability.ok) throw paymentError(availability.code, availability.message);
       const product = withChargeAmount(env, unitProduct);
+      await (await import('./ggul-delivery.js')).assertGgulDeliveryPrepared(env, { userId, featureKey: product.featureKey, requestId: body.requestId || body.idempotencyKey });
       ctx.productId = product.productId;
       const paymentMethod = String(body.paymentMethod || "card_general");
       assertRegionalPaymentMethod(request, paymentMethod);
@@ -1529,6 +1532,7 @@ const ROUTES = {
         || headerKey
         || String(body.orderId || body.requestId || "").trim();
       if (!idempotencyKey) idempotencyKey = `legacy-${crypto.randomUUID()}`;
+      await (await import('./ggul-delivery.js')).assertGgulDeliveryPrepared(env, { userId, featureKey: product.featureKey, requestId: body.requestId || idempotencyKey, purchaseType: preparedPurchaseType });
       // 해외 발급 카드 결제창 노출 판정(I/O 없음). 결제수단은 클라이언트 신고값이라 판정은 "보내도 되는 상한"일 뿐이다.
       const paymentMethod = String(body.paymentMethod || body.payMethod || "card_general");
       assertRegionalPaymentMethod(request, paymentMethod);
@@ -1742,6 +1746,7 @@ const ROUTES = {
       ctx.orderId = requestId;
       const profileId = String(body.profileId || body.selectedProfileId || "").trim();
       let billingType = "per_use";
+      await (await import('./ggul-delivery.js')).assertGgulDeliveryPrepared(env, { userId, featureKey: product.featureKey, requestId });
       let directOnly = false;
       let familyPassOnly = false;
       try {
@@ -1831,6 +1836,7 @@ const ROUTES = {
       }
 
       ctx.paymentStatus = alreadyUnlocked ? "ALREADY_UNLOCKED" : "MONTHLY";
+      if (!alreadyUnlocked) await (await import('./ggul-delivery.js')).dispatchPaidGgulPurchase(env, { userId, featureKey: product.featureKey, requestId });
       // 재열람은 잔액을 바꾸지 않는다 — 스냅샷을 굳이 비우면 다음 조회가 Mongo 를 다시 탄다.
       // GET /api/auth/me 의 entitlement/accessGateResult 엣지 캐시도 같은 이유로 같이 건너뛴다
       // (근거는 handlePassConfirm 의 같은 주석, worker/lib/credential-scoped-cache.js).
@@ -1885,6 +1891,7 @@ const ROUTES = {
       ctx.orderId = requestId;
 
       // 이용권으로 결제할 수 없는 상품(프로필 카드 관리·음악 등)은 등급과 무관하게 즉시 인계한다.
+      await (await import('./ggul-delivery.js')).assertGgulDeliveryPrepared(env, { userId, featureKey: product.featureKey, requestId });
       // 정본은 카탈로그의 passExcluded 하나다 — featureKey 별 예외 분기를 두지 말 것.
       let billingType = "per_use";
       let passExcluded = false;
@@ -2013,6 +2020,7 @@ const ROUTES = {
       }
 
       ctx.paymentStatus = "PASS";
+      if (!outcome.alreadyUnlocked) await (await import('./ggul-delivery.js')).dispatchPaidGgulPurchase(env, { userId, featureKey: product.featureKey, requestId });
       // 표시용 잔액 스냅샷에 이용권 커버 사용량이 반영된다 — 45s TTL 이라 무효화가 필수다.
       // GET /api/auth/me 의 entitlement/accessGateResult 엣지 캐시도 같은 이유로 같이 지운다
       // (근거는 handlePassConfirm 의 같은 주석, worker/lib/credential-scoped-cache.js).
@@ -2090,6 +2098,7 @@ const ROUTES = {
       if (product.featureKey === YEONI_BEAUTY_PRODUCT.key) throw paymentError('INVALID_REQUEST','뷰티 레시피 주문에서 월정석을 확인해 주세요.');
       ctx.productId = product.productId;
       const purchaseId = String(body.idempotencyKey || "").trim();
+      await (await import('./ggul-delivery.js')).assertGgulDeliveryPrepared(env, { userId, featureKey: product.featureKey, requestId: purchaseId });
       const result = await withDb(env, ctx, async (db) => {
         // 출생 기반 해금은 차감 **전에** 신원을 확정한다 — 차감 뒤 지급이 거절되면 돈만 빠진다.
         const birthIdentity = isBirthScopedProduct(product)
@@ -2107,6 +2116,7 @@ const ROUTES = {
         return spend;
       });
       invalidateBalanceSnapshot(userId); // 월정석 차감 반영
+      await (await import('./ggul-delivery.js')).dispatchPaidGgulPurchase(env, { userId, featureKey: product.featureKey, requestId: purchaseId });
       // GET /api/auth/me 의 entitlement/accessGateResult 엣지 캐시도 같은 이유로 같이 지운다
       // (근거는 handlePassConfirm 의 같은 주석, worker/lib/credential-scoped-cache.js).
       await purgeCredentialCache(request, CREDENTIAL_CACHE_PREFIXES);

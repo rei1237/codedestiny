@@ -1,3 +1,4 @@
+import { deferStoredGgulDelivery, ggulNativeLeaseMs } from './ggul-native-delivery.js';
 import { randomUUID, createHash } from "node:crypto";
 import { RelationshipBoundaryTest } from "./models.js";
 import { connectDb } from "./db.js";
@@ -59,7 +60,7 @@ export async function runRelationshipDelivery(env, auth, supplied, callbacks) {
   if (stored?.status === "completed") return json(relationshipPublicResult(stored));
   if (stored?.status === "generation_failed") return json({ ok: false, reason: "GENERATION_FAILED", retryable: false, sessionId: stored.id }, { status: 503 });
   const now = new Date(), token = randomUUID();
-  const lease = { token, until: new Date(now.getTime() + 120000).toISOString() };
+  const lease = { token, until: new Date(now.getTime() + ggulNativeLeaseMs(env,120000)).toISOString() };
   if (stored?.llmMeta?.lease?.token && new Date(stored.llmMeta.lease.until) > now) return pending(stored);
   const sessionId = stored?.id || `rbt_${randomUUID()}`;
   if (!stored?.llmMeta?.delivery) {
@@ -89,6 +90,7 @@ export async function runRelationshipDelivery(env, auth, supplied, callbacks) {
   if (stored.llmMeta.lease.token !== token) return pending(stored);
   const filter = { userId, id: sessionId, status: { $in: ["generating", "partial", "delivery_pending"] }, "llmMeta.lease.token": token };
   try {
+    if (await deferStoredGgulDelivery(env, 'relationship-boundary-test', userId, sessionId, access.source)) return pending(stored);
     await callbacks.open(userId, body.idempotencyKey, sessionId, stored.paymentId, stored.llmMeta.passRefund);
     if (!relationshipDeliveryComplete(stored.llmMeta.delivery)) {
       const wave = await generateRelationshipWave(env, stored.llmMeta, async delivery => {

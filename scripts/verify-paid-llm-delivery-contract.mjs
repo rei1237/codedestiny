@@ -53,6 +53,7 @@ export const EXEMPT_FILES = Object.freeze({
   "worker/routes/prompt-hub.js": "프롬프트 허브 라우터 — 찻집 import 를 거친 거짓 양성",
   "worker/lib/paid-narrative-delivery.js": "공용 paid-narrative 엔진 — 각 서비스 항목이 계약을 진다",
   "worker/lib/paid-narrative-intent.js": "paid-narrative 결제 의도 승격 — 생성은 각 서비스 어댑터",
+  "worker/lib/ggul-prepared-delivery.js": "기존 결제 증빙만 확인하는 준비 입력 접수기 — 차감·생성·환불은 계약에 등록된 각 native 서비스 어댑터가 담당",
   "worker/lib/paid-narrative-adapters.js": "paid-narrative 복구 어댑터 목록 — 생성은 각 서비스 파일",
   "worker/lib/expert-follow-up-delivery.js": "전문가 후속 질문 — paid-narrative 엔진, 판매 키는 각 상담 항목에 포함",
 });

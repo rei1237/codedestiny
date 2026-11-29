@@ -1,3 +1,5 @@
+import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
+import { deferStoredGgulDelivery, ggulNativeLeaseMs } from '../lib/ggul-native-delivery.js';
 import { resolveExpertCalculation } from '../lib/expert-consumer-facts.js';
 import { runWithAiLocale, storedAiLocale } from '../lib/ai-locale-context.js';
 import { jsonSchemaFromExample } from "../lib/json-text-repair.js";
@@ -1240,6 +1242,7 @@ async function handleEnsureAccess(request, env) {
   }
   const user = await resolveUser(auth, env);
   const accessHash = await inputHash(normalized);
+  await registerPreparedGgulDelivery(env, { service: 'sukuyo-compatibility-ai', userId: auth.userId, featureKey: FEATURE_KEY, requestId: idempotencyKey, inputHash: accessHash, body });
   if (clean(user?.role).toLowerCase() === "admin") {
     logSukyoAi("[Sukyo AI LLM Access Check Success]", {
       route: "/api/sukuyo-compatibility-ai/prepare",
@@ -1303,6 +1306,13 @@ async function resolveStartAccess(request, env, auth, body, normalized, accessHa
   const user = await resolveUser(auth, env);
   const billingEvidence = await withMongoRetry(env, () => resolveBillingUsageEvidence(env, auth, { ...body, idempotencyKey }));
   if (billingEvidence?.ok) return billingEvidence;
+  if (auth.requireExisting) {
+    const { verifyPerUsePayment } = await loadPerUsePaidAccess();
+    const proof = await verifyPerUsePayment(env, { userId: auth.userId, featureKey: FEATURE_KEY, requestId: idempotencyKey, requireExisting: true });
+    if (proof.proven === null) throw resultStorageUnavailable(idempotencyKey);
+    if (!proof.proven || proof.source === 'admin') return { ok: false };
+    return { ok: true, accessType: proof.source === 'payment' ? 'paid' : proof.source === 'monthly' ? 'subscription' : 'pass', paymentId: proof.transactionId || '', claimEvidenceId: proof.source === 'pass' ? undefined : proof.transactionId };
+  }
   const decision = await canAccessPaidFeature(auth.userId, FEATURE_KEY, { env, reason: TITLE, userDoc: auth.authUserDoc, requestId: idempotencyKey });
   // 🔴 이용권·라이선스·월구독 허용은 읽기 전용이다(2026-10-16). 이번 키로 결제를 찾거나 이용권을 실제로 차감해야 연다.
   //    재확인·재개는 같은 키라 이미 차감한 기록을 인정한다(acceptSettled).
@@ -2185,6 +2195,7 @@ async function handleStart(request, env, recoveryAuth = null) {
     personB: normalized.consultationType === "compatibility" ? normalized.personB : null,
   });
   if (!normalized.ok) return json({ ok: false, reason: "INVALID_INPUT", message: MESSAGES.invalidInput, errors: normalized.errors }, { status: 422 });
+  if (!nativeTossContext(request)) await assertPreparedGgulInput(env, { userId: auth.userId, featureKey: FEATURE_KEY, requestId: idempotencyKey, inputHash: await inputHash(normalized) });
   const tossAuth = nativeTossContext(request)?.auth;
   const lockKey = `${tossAuth ? `toss:${tossAuth.identityId}:${tossAuth.environment}:` : ""}${auth.userId}:${idempotencyKey}`;
   if (startLocks.has(lockKey)) {
@@ -2355,7 +2366,7 @@ async function handleStart(request, env, recoveryAuth = null) {
       // 재시드(실패했거나 창을 넘긴 문서). 조건부 갱신이라, 그 사이 다른 isolate 가 먼저 재시드했으면
       // matchedCount 가 0 이 되어 이중 생성 대신 202 로 합류한다. modifiedCount 는 $set 이 no-op 일 때
       // 거짓 신호가 되므로 쓰지 않는다.
-      const staleCutoff = new Date(Date.now() - SUKUYO_COMPAT_AI_GENERATING_FRESH_MS);
+      const staleCutoff = new Date(Date.now() - ggulNativeLeaseMs(env,SUKUYO_COMPAT_AI_GENERATING_FRESH_MS));
       const claimed = await SukuyoCompatibilityAiConsultation.updateOne(
         {
           _id: existing._id,
@@ -2394,6 +2405,10 @@ async function handleStart(request, env, recoveryAuth = null) {
           { status: 202 },
         );
       }
+    }
+    if (await deferStoredGgulDelivery(env, 'sukuyo-compatibility-ai', auth.userId, sessionId, access.accessType)) {
+      await saveSukuyoCheckpoint(sessionId, auth.userId, seedFields.generationLease, { status: 'partial', generationLease: '' });
+      return json({ ok: true, sessionId, status: 'generating', retryable: true, message: MESSAGES.generating }, { status: 202 });
     }
     let firstAnswer;
     const planV2 = isSukuyoCompatPlanV2(seedFields.llmMeta.groupPlanVersion);
@@ -2868,4 +2883,9 @@ export async function resumeConsultationOnServer(env, doc) {
 export async function recoverUnstartedNativeConsultations(env, options) {
   const { bootstrapNativeSukuyoOrders } = await import("../toss/native-sukuyo.js");
   return bootstrapNativeSukuyoOrders(env, options);
+}
+
+export async function startPreparedConsultationOnServer(env, intent) {
+  if (intent?.service !== 'sukuyo-compatibility-ai' || !intent.userId) throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
+  return handleStart(preparedGgulRequest(env, intent, '/api/sukuyo-compatibility-ai/start'), env, { userId: intent.userId, requireExisting: true });
 }

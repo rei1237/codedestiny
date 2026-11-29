@@ -29,6 +29,7 @@ const model={find:filter=>{const rows=docs.filter(doc=>matches(doc,filter));let 
  countDocuments:async filter=>docs.filter(doc=>matches(doc,filter)).length,
  findOneAndUpdate:(filter,update,options={})=>{writes.push(clone(update));let doc=docs.find(doc=>matches(doc,filter));if(doc)patch(doc,update.$set||{});else if(options.upsert)doc=insert(filter,update);return query(doc||null);},
  updateOne:async(filter,update,options={})=>{writes.push(clone(update));const doc=docs.find(doc=>matches(doc,filter));
+  if(fault==='unwritten')throw Error('storage unavailable');if(fault==='unconfirmed')return {acknowledged:true};
   if(doc){patch(doc,update.$set||{});return {matchedCount:1};}if(!options.upsert)return {matchedCount:0};insert(filter,update);
   // The write lands and only its reply fails: a duplicate-key race or a lost connection.
   if(fault==='duplicate'||fault==='lost'){const failure=fault;fault=null;throw failure==='duplicate'?Object.assign(Error('E11000'),{code:11000}):Error('network lost');}
@@ -46,9 +47,13 @@ beforeAll(async()=>{
  jest.unstable_mockModule('../../worker/lib/security/index.js',()=>({enforceSensitiveEndpointSecurity:async input=>{security.push(input);return {ok:true};},enforceAiRouteSecurity:async()=>({ok:true}),writeSecurityLog:async()=>{},getSecuritySubjectHash:()=>''}));
  jest.unstable_mockModule('../../worker/lib/paid-feature-access.js',()=>({PAID_FEATURE_ACCESS_USER_PROJECTION:{},canAccessPaidFeature:async()=>({allowed:false,reason:'PAYMENT_REQUIRED'}),canAccessPaidFeaturesBatch:async()=>({})}));
  jest.unstable_mockModule('../../worker/lib/nakshatra-paid-access.js',()=>withSettle({logPerUsePaymentProof:()=>{},verifyPerUsePayment:async(_env,input)=>{proofs.push(input);
-  return paid===null?{proven:null}:paid==='admin'?{proven:true,source:'admin',transactionId:''}:paid?{proven:true,source:'single',transactionId:'pay-1'}:{proven:false,reason:'NO_EXISTING_CONSUMPTION'};}}));
+  return paid==='geomancy-alias'?{proven:input.featureKey==='openGeomancyOracle',source:'single',transactionId:'pay-1'}:paid===null?{proven:null}:paid==='admin'?{proven:true,source:'admin',transactionId:''}:paid?{proven:true,source:'single',transactionId:'pay-1'}:{proven:false,reason:'NO_EXISTING_CONSUMPTION'};}}));
  jest.unstable_mockModule('../../worker/lib/cms-prompts.js',()=>({cmsPromptText:async(_env,_key,fallback)=>fallback,cmsPromptModelConfig:async()=>null,primePromptTemplateOverrides:async()=>{}}));
- jest.unstable_mockModule('../../worker/lib/models.js',()=>({...models,ServiceExecutionTransaction:model,PaidExecutionRecord:{findOne:()=>query(revoked?{}:null)},Payment:{findOne:()=>query(null)},PointHistory:{findOne:()=>query(null)},MonthlyCreditLedger:{findOne:()=>query(null)}}));
+ for(const [moduleName,prefix] of [['astrology','Astrology'],['ziwei','Ziwei'],['sukuyo','Sukuyo']])jest.unstable_mockModule('../../worker/lib/'+moduleName+'-ai-prompt.js',()=>({
+  ['build'+prefix+'AIPrompt']:input=>({generatedPrompt:JSON.stringify(input).repeat(3)}),['build'+prefix+'AIPromptWithDomain']:input=>({generatedPrompt:JSON.stringify(input).repeat(3)})}));
+ jest.unstable_mockModule('../../worker/lib/vedic-ai-prompt.js',()=>({buildVedicAIPrompt:input=>({generatedPrompt:JSON.stringify(input),houseRulers:{Sun:'5H'}})}));
+ jest.unstable_mockModule('../../worker/routes/fortune.js',()=>({enrichAstrologyPromptResultWithSwiss:async value=>value}));
+ jest.unstable_mockModule('../../worker/lib/models.js',()=>({...models,ServiceExecutionTransaction:model,PaidExecutionRecord:{findOne:filter=>query(revoked===true||revoked===filter.featureId?{}:null)},Payment:{findOne:()=>query(null)},PointHistory:{findOne:()=>query(null)},MonthlyCreditLedger:{findOne:()=>query(null)}}));
  jest.unstable_mockModule('../../worker/lib/gemini.js',()=>({...gemini,callGeminiText:(...args)=>provider(...args)}));
  ({handlePaidNarrativeIntentRoutes:intentRoute}=await import('../../worker/routes/paid-narrative-intent.js'));
  ({handleDreamRoutes:dreamRoute}=await import('../../worker/routes/dream.js'));
@@ -82,7 +87,7 @@ const oracle={requestId:'original-paid-oracle',spreadTitle:'세 카드의 흐름
 
 test('registration stores only the exact route body and stays invisible to delivery reads',async()=>{
  expect((await register(dream,original(),'GET')).status).toBe(405);expect((await intentRoute(new Request('https://mock.test/api/paid-narrative/other',{method:'POST'}),{})).status).toBe(404);expect(security).toEqual([]);
- for(const [featureKey,body,expected] of [[null,original(),[422,'FEATURE_NOT_SUPPORTED']],['geomancy',original(),[422,'FEATURE_NOT_SUPPORTED']],[dream,[original()],[422,'INVALID_BODY']],
+ for(const [featureKey,body,expected] of [[null,original(),[422,'FEATURE_NOT_SUPPORTED']],['unsupported-product',original(),[422,'FEATURE_NOT_SUPPORTED']],[dream,[original()],[422,'INVALID_BODY']],
   [dream,{...original(),resumeResultId:'paid-narrative:earlier'},[422,'INVALID_BODY']],[dream,{...original(),requestId:'short'},[422,'REQUEST_ID_REQUIRED']],[dream,{...original(),dreamText:''},[400,'INVALID_INPUT']]])
   expect(await reason(await register(featureKey,body))).toEqual(expected);
  expect(docs).toEqual([]);expect(proofs).toEqual([]);
@@ -96,7 +101,7 @@ test('registration stores only the exact route body and stays invisible to deliv
 });
 test('a paid, unverifiable or crowded request is not registered',async()=>{
  paid=true;expect(await reason(await register(dream,original()))).toEqual([409,'ALREADY_PAID']);paid=null;expect(await reason(await register(dream,original()))).toEqual([503,'VERIFY_UNAVAILABLE']);
- paid=false;for(let i=0;i<20;i++)docs.push({_id:'other-'+i,userId:owner,executionKey:'paid-intent:other-'+i,featureKey:dream,status:'awaiting_payment'});
+ paid=false;for(let i=0;i<20;i++)docs.push({_id:'other-'+i,userId:owner,executionKey:'paid-intent:other-'+i,featureKey:dream,status:'awaiting_payment',timeoutAt:new Date(Date.now()+86400000)});
  expect(await reason(await register(dream,original()))).toEqual([429,'TOO_MANY_INTENTS']);expect(docs).toHaveLength(20);
 });
 test('totem and oracle bodies register only under the key their route derives',async()=>{
@@ -127,7 +132,7 @@ test('a page that returns after promotion continues the same record and keeps th
 });
 test('a page that reaches the route first owns the delivery and the intent closes',async()=>{
  await register(dream,original());paid=true;expect((await post({...original(),transactionId:'pay-1'})).status).toBe(202);
- expect(await (await register(dream,original())).json()).toEqual({ok:true,registered:false,reason:'EXECUTION_EXISTS'});
+ expect(await (await register(dream,original())).json()).toEqual({ok:true,registered:false,alreadyPaid:true,reason:'EXECUTION_EXISTS'});
  expect(outcomes(await tick(360000))).toEqual(['execution_exists']);
  expect(docs.map(doc=>doc.executionKey)).toEqual([key()]);expect(docs[0].metadata).not.toHaveProperty('paidNarrativeProof');expect(proofs.map(proof=>proof.requireExisting===true)).toEqual([true,false]);
 });
@@ -144,9 +149,62 @@ test('a run reopened by the free retry resumes without a second payment check',a
 test('refunds, admin access and verification outages never create a delivery',async()=>{
  await register(dream,original());paid=true;revoked=true;expect(outcomes(await tick(360000))).toEqual(['revoked']);expect(docs).toEqual([]);
  revoked=false;paid='admin';expect((await register(dream,original())).status).toBe(200);expect(outcomes(await tick(360000))).toEqual(['unpaid']);
- paid=null;expect(outcomes(await tick(3600000))).toEqual(['degraded']);expect(outcomes(await tick(3600000))).toEqual(['degraded']);
+ paid=null;expect(outcomes(await tick(3600000))).toEqual(['degraded']);expect(outcomes(await tick(3600000))).toEqual([]);
  expect(docs).toHaveLength(1);expect(docs[0]).toMatchObject({status:'awaiting_payment',metadata:{paidIntent:{attempts:1,errors:0}}});
- expect((await tick(90000000)).intents).toMatchObject({expired:1,scanned:0});expect(docs).toEqual([]);expect(provider).not.toHaveBeenCalled();
+ expect((await tick(90000000)).intents).toMatchObject({expired:0,scanned:1});expect(docs).toHaveLength(1);expect(docs[0].retentionUntil).toBeNull();expect(provider).not.toHaveBeenCalled();
+});
+
+test('registration confirms writes, preserves original inputs and never refreshes their recovery budget',async()=>{
+ for(const failure of ['unwritten','unconfirmed']){
+  fault=failure;expect(await reason(await register(dream,original()))).toEqual([503,'INTENT_STORAGE_UNAVAILABLE']);expect(docs).toEqual([]);
+ }
+ fault='lost';expect((await register(dream,original())).status).toBe(200);expect(docs).toHaveLength(1);
+ const stored=clone(docs[0]);docs[0].metadata.paidIntent.errors=2;
+ expect((await register(dream,{...original(),transactionId:'checkout-evidence'})).status).toBe(200);
+ expect(docs[0].metadata.paidIntent.body).toEqual(original());expect(docs[0].metadata.paidIntent.errors).toBe(2);
+ expect(docs[0].timeoutAt).toEqual(stored.timeoutAt);expect(docs[0].retentionUntil).toBeNull();expect(docs[0].metadata.paidIntent.seeded.tasks.length).toBeGreaterThan(0);
+ expect(await reason(await register(dream,{...original(),dreamText:'다른 꿈을 입력한 내용입니다.'}))).toEqual([409,'INPUT_MISMATCH']);
+ paid=true;expect((await register(dream,original())).status).toBe(200);expect(await (await register(dream,original())).json()).toMatchObject({alreadyPaid:true});
+ expect(await intent.checkPaidNarrativeIntentInput({}, {userId:owner,featureKey:dream,body:{...original(),...evidence}})).toBe(true);
+ expect(await intent.checkPaidNarrativeIntentInput({}, {userId:owner,featureKey:dream,body:{...original(),dreamText:'다른 입력입니다.'}})).toBe(false);
+ expect(await reason(await post({...original(),...evidence,dreamText:'다른 입력입니다.'}))).toEqual([409,'INPUT_MISMATCH']);expect(provider).not.toHaveBeenCalled();
+});
+
+test('competing registrations keep the first input instead of overwriting the paid snapshot',async()=>{
+ const responses=await Promise.all([register(dream,original()),register(dream,{...original(),dreamText:'서로 다른 꿈의 내용을 입력합니다.'})]);
+ expect(responses.map(response=>response.status).sort()).toEqual([200,409]);expect(docs).toHaveLength(1);
+ expect(docs[0].metadata.paidIntent.body).toEqual(original());expect(provider).not.toHaveBeenCalled();
+});
+
+test('expired and unverifiable intent is retained and a later purchase can promote it immediately',async()=>{
+ await register(dream,original());const draft=docs[0];draft.timeoutAt=new Date(Date.now()-86400000);draft.retentionUntil=new Date(Date.now()-1000);
+ paid=null;expect(outcomes(await promote(90000000))).toEqual(['degraded']);expect(docs).toHaveLength(1);expect(docs[0].retentionUntil).toBeNull();
+ paid=true;const enqueue=jest.fn(async()=>true),purchase={userId:owner,featureKey:dream,requestId};
+ expect((await intent.promotePaidIntentForPurchase({}, {...purchase,userId:'64b7f2a1c3d4e5f601234568'},{enqueue})).outcome).toBe('not_found');expect(enqueue).not.toHaveBeenCalled();
+ expect(await intent.promotePaidIntentForPurchase({},purchase,{enqueue})).toEqual({executionKey:key(),featureKey:dream,outcome:'promoted'});
+ expect(enqueue).toHaveBeenCalledWith({}, {service:'paid-narrative',userId:owner,recordId:key()});expect(docs).toHaveLength(1);
+ expect((await intent.promotePaidIntentForPurchase({},purchase,{enqueue})).outcome).toBe('execution_exists');expect(docs).toHaveLength(1);expect(provider).not.toHaveBeenCalled();
+});
+
+test('an outbox storage failure keeps the prepared input until the same execution is queued',async()=>{
+ await fresh();const purchase={userId:owner,featureKey:dream,requestId},enqueue=jest.fn(async()=>{throw Object.assign(Error('outbox unavailable'),{code:'OUTBOX_STORAGE_UNAVAILABLE'});});
+ expect((await intent.promotePaidIntentForPurchase({},purchase,{enqueue})).outcome).toBe('OUTBOX_STORAGE_UNAVAILABLE');
+ expect(docs.map(doc=>doc.status).sort()).toEqual(['awaiting_payment','pending']);
+ enqueue.mockImplementation(async()=>true);expect((await intent.promotePaidIntentForPurchase({},purchase,{enqueue})).outcome).toBe('execution_exists');expect(docs.map(doc=>doc.status)).toEqual(['pending']);
+ expect(provider).not.toHaveBeenCalled();expect(proofs.every(proof=>proof.requireExisting===true)).toBe(true);
+});
+
+test('server checkout guard requires the same owner, feature, request and confirmed durable input',async()=>{
+ const purchase={userId:owner,featureKey:dream,requestId};
+ expect(await intent.hasPaidNarrativeIntent({},purchase)).toBe(false);
+ await register(dream,original());expect(await intent.hasPaidNarrativeIntent({},purchase)).toBe(true);
+ expect(await intent.hasPaidNarrativeIntent({}, {...purchase,userId:'64b7f2a1c3d4e5f601234568'})).toBe(false);
+ expect(await intent.hasPaidNarrativeIntent({}, {...purchase,featureKey:'tarot-mindscan'})).toBe(false);
+ expect(await intent.hasPaidNarrativeIntent({}, {...purchase,requestId:'different-request'})).toBe(false);
+ docs[0].retentionUntil=new Date();expect(await intent.hasPaidNarrativeIntent({},purchase)).toBe(false);docs[0].retentionUntil=null;
+ paid=true;await intent.promotePaidIntentForPurchase({},purchase);expect(await intent.hasPaidNarrativeIntent({},purchase)).toBe(true);
+ docs[0].status='refunded';expect(await intent.hasPaidNarrativeIntent({},purchase)).toBe(false);
+ fault='exists';await expect(intent.hasPaidNarrativeIntent({},purchase)).rejects.toThrow('storage');
 });
 test('lost replies, duplicate keys and concurrent ticks settle on one record; repeated faults stop for review',async()=>{
  await register(dream,original());paid=true;fault='lost';expect(outcomes(await promote(360000))).toEqual(['PROMOTION_FAILED']);
@@ -172,4 +230,49 @@ test('every registered client sends its intent right before it opens checkout',(
   const source=readFileSync(join(process.cwd(),file),'utf8'),at=source.indexOf(call),distance=source.indexOf(gate,at)-at;
   expect([file,at>=0&&source.indexOf(call,at+1)<0,distance>0&&distance<1200]).toEqual([file,true,true]);
  }
+});
+
+test.each(['astrology','ziwei','sukuyo','vedic'])('%s expert question freezes its original calculation and ten-part plan before payment',async system=>{
+ const featureKey=system+'_ai_prompt_generator',body={requestId,question:'현재 선택을 어떻게 준비하면 좋을까요?',domain:'career',astrologyResult:{planet:'Sun'},chartResult:{palace:'명궁'},basicResult:{nakshatra:'Ashwini'},vedicResult:{lagna:'Aries'}};
+ expect((await register(featureKey,body)).status).toBe(200);expect(docs[0].metadata.paidIntent.seeded.tasks).toHaveLength(10);expect(provider).not.toHaveBeenCalled();
+ const seeded=clone(docs[0].metadata.paidIntent.seeded);paid=true;const enqueue=jest.fn(async()=>true);
+ expect((await intent.promotePaidIntentForPurchase({}, {userId:owner,featureKey,requestId},{enqueue})).outcome).toBe('promoted');
+ expect(docs[0].metadata.paidNarrative.built).toEqual(seeded.built);expect(docs[0].metadata.paidNarrativeProof.deliveryVersion).toBe(2);expect(docs[0].sourceTransactionId).toBe('pay-1');expect(enqueue).toHaveBeenCalledTimes(1);
+ const adapter=await adapters.loadPaidNarrativeAdapter({},featureKey,'featureQuestionConsultation',owner);
+ expect(adapter.render(docs[0].metadata.paidNarrative)).toMatchObject({chargedCoins:null,balanceAfter:null});
+ expect(await intent.checkPaidNarrativeIntentInput({}, {userId:owner,featureKey,body:{...body,freeBySubscription:false,accessMethod:'PASS'}})).toBe(true);
+});
+
+test('geomancy admits the documented checkout alias and retains the actual payment key',async()=>{
+ const body={requestId,question:'어떤 선택을 준비할까요?',theme:'sultan',cards:{judge:{english:'Fortuna Major',korean:'대길'}}};
+ expect((await register('openGeomancyOracle',body)).status).toBe(200);expect(docs[0].featureKey).toBe('geomancy');
+ expect(await intent.hasPaidNarrativeIntent({}, {userId:owner,featureKey:'openGeomancyOracle',requestId})).toBe(true);
+ paid='geomancy-alias';expect((await intent.promotePaidIntentForPurchase({}, {userId:owner,featureKey:'openGeomancyOracle',requestId},{enqueue:async()=>true})).outcome).toBe('promoted');
+ expect(docs[0].metadata.paidNarrativeProof.featureKey).toBe('openGeomancyOracle');expect(docs[0].metadata.paidNarrative.body).toEqual(body);expect(provider).not.toHaveBeenCalled();expect(proofs.every(p=>p.requireExisting)).toBe(true);
+});
+
+test('yoga stores the exact chosen course and rejects a changed duration',async()=>{
+ const body={requestId,systemPrompt:'원래 시스템 프롬프트',userPrompt:'편안한 수련을 안내해 주세요.',duration:30};
+ expect((await register('yoga-guru-per-use',body)).status).toBe(200);
+ expect(await reason(await register('yoga-guru-per-use',{...body,duration:60}))).toEqual([409,'INPUT_MISMATCH']);
+ expect(docs[0].metadata.paidIntent.seeded.input.duration).toBe(30);expect(provider).not.toHaveBeenCalled();
+});
+
+test('geomancy checks revocation on the actual alias before promotion and every server resume',async()=>{
+ const body={requestId,question:'어떤 선택을 준비할까요?',cards:{judge:{english:'Via'}}},purchase={userId:owner,featureKey:'geomancy',requestId};
+ await register('geomancy',body);paid='geomancy-alias';const enqueue=jest.fn(async()=>true);revoked='openGeomancyOracle';
+ expect((await intent.promotePaidIntentForPurchase({},purchase,{enqueue})).outcome).toBe('revoked');expect(enqueue).not.toHaveBeenCalled();
+ paid=false;revoked=false;await register('geomancy',body);paid='geomancy-alias';await intent.promotePaidIntentForPurchase({},purchase,{enqueue});revoked='openGeomancyOracle';
+ const {resumePaidNarrativeOnServer}=await import('../../worker/lib/paid-narrative-delivery.js');
+ const result=await resumePaidNarrativeOnServer({},docs[0],{reportType:'geomancyOracle',produce:provider,render:()=>({})});
+ expect(result.status).toBe(403);expect(provider).not.toHaveBeenCalled();
+});
+
+test('guardian paid input freezes its calculation before purchase without calling the model',async()=>{
+ const featureKey='fortune-chat-consultation',body={requestId,birthDate:'1990-01-01',category:'saju',topic:'daily',mode:'yeoni',locale:'ko',concern:'어떤 선택을 준비할까요?'};
+ const registered=await intent.registerPaidNarrativeIntent({NODE_ENV:'test'},{userId:owner,featureKey,body});
+ expect(registered).toMatchObject({status:200,body:{registered:true}});const seeded=clone(docs[0].metadata.paidIntent.seeded);
+ expect(seeded.context.availableSystems).toEqual(['saju']);expect(seeded.input).toEqual(body);expect(provider).not.toHaveBeenCalled();
+ paid=true;expect((await intent.promotePaidIntentForPurchase({NODE_ENV:'test'},{userId:owner,featureKey,requestId},{enqueue:async()=>true})).outcome).toBe('promoted');
+ expect(docs[0].metadata.paidNarrative.context).toEqual(seeded.context);expect(docs[0].metadata.paidNarrative.body).toEqual(body);expect(provider).not.toHaveBeenCalled();
 });

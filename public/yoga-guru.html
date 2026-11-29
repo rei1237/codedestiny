@@ -2117,9 +2117,16 @@ async function invokeGuru() {
   const sessionCost = 50;
   yogaPaying=true;if(invokeBtn)invokeBtn.disabled=true;
   try{
-    const paid=await _consumeMeditationCoin(sessionCost,'openYogaGuru '+pickedDuration+'분 코스',buildYogaResumeDescriptor(mood,pickedDuration));
+    const headers={'x-code-destiny-locale':window.cdStandaloneAiLocale.current()};
+    const token=localStorage.getItem('fortune_auth_token');if(token)headers.Authorization='Bearer '+token;
+    yogaSaved.preparedBody={requestId:yogaSaved.requestId,sessionId:yogaSaved.requestId,systemPrompt:window.cdYogaGuruPrompts.buildSystemPrompt(),userPrompt:window.cdYogaGuruPrompts.buildUserPrompt(mood,pickedDuration),duration:pickedDuration};
+    const stored=await (await import('/js/core/paid-narrative-intent.mjs')).preparePaidNarrativeIntent('yoga-guru-per-use',yogaSaved.preparedBody,{headers,baseUrl:resolveApiBase()});
+    if(billingEpoch!==yogaEpoch||yogaOwner!==yogaAccount())return false;
+    storeYoga();
+    const paid=stored.alreadyPaid||await _consumeMeditationCoin(sessionCost,'openYogaGuru '+pickedDuration+'분 코스',buildYogaResumeDescriptor(mood,pickedDuration));
     if(!paid||billingEpoch!==yogaEpoch)return false;
     return await invokeGuruCore(mood,pickedDuration);
+  }catch(error){yogaProgress(error.message||'상담 입력을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.',false);return false;
   }finally{yogaPaying=false;if(invokeBtn)invokeBtn.disabled=false;}
 }
 
@@ -2130,7 +2137,7 @@ async function invokeGuruCore(mood, duration) {
   if(yogaSaved?.body||yogaSaved?.resultId)return recoverYoga();
   if(!yogaSaved?.requestId)yogaSaved={requestId:yogaPayEvidence.requestId};
   if(!yogaSaved.requestId)return false;
-  yogaSaved.body=Object.assign({systemPrompt:window.cdYogaGuruPrompts.buildSystemPrompt(),userPrompt:window.cdYogaGuruPrompts.buildUserPrompt(mood,duration),duration},yogaPayEvidence,{requestId:yogaSaved.requestId});
+  yogaSaved.body=Object.assign(yogaSaved.preparedBody||{systemPrompt:window.cdYogaGuruPrompts.buildSystemPrompt(),userPrompt:window.cdYogaGuruPrompts.buildUserPrompt(mood,duration),duration},yogaPayEvidence,{requestId:yogaSaved.requestId},yogaSaved.preparedBody?{sessionId:yogaSaved.requestId}:{});
   storeYoga();document.getElementById('inputSection').style.display='none';document.getElementById('loadingState').classList.add('active');
   return runSavedYoga(yogaSaved.body);
 }
@@ -2159,8 +2166,8 @@ function runYogaResume(descriptor, grant) {
   if (!asked || !Number.isFinite(picked) || picked <= 0) return false;
   if (!grant || !syncYogaOwner()) return false;
   const originalId=args.requestId||grant.requestId;
-  if(yogaSaved?.requestId===originalId)return recoverYoga();
-  yogaSaved={requestId:originalId};
+  if(yogaSaved?.requestId===originalId&&(yogaSaved.body||yogaSaved.resultId))return recoverYoga();
+  if(yogaSaved?.requestId!==originalId)yogaSaved={requestId:originalId};
 
   // 인페이지 경로와 **같은 조립기**를 쓴다(원칙 6) — 서버가 읽는 키가 갈라지지 않는다.
   _captureYogaEvidence(grant.merchantUid || grant.requestId, grant.payload || {});

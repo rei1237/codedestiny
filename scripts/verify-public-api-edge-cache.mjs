@@ -79,38 +79,16 @@ function cacheComesBeforeConnect(fnBody) {
 
 export function auditReviews(source) {
   const failures = [];
-  const need = (ok, message) => { if (!ok) failures.push(`${REL.reviews}: ${message}`); };
-
-  // ① 전수 발견 — 분류된 두 곳(handleList·handleSummary) 말고 다른 호출이 생기면 실패한다.
-  const total = countOccurrences(source, CACHE_CALL);
-  need(total === 2, `readCmsThroughCache 호출이 ${total}곳이다. 분류된 것은 handleList·handleSummary 2곳뿐이므로, 새로 붙였다면 이 가드에 분류를 추가할 것.`);
-
-  for (const [marker, label] of [
-    ["async function handleList(request, env) {", "handleList"],
-    ["async function handleSummary(request, env) {", "handleSummary"],
-  ]) {
+  const need = (ok, message) => { if (!ok) failures.push(REL.reviews + ": " + message); };
+  // 승인·동의 철회는 다음 조회부터 반영한다(2026-11-29 사용자 결정).
+  need(!source.includes("readCmsThroughCache"), "후기에 엣지/stale 캐시가 다시 추가됐다.");
+  need(source.includes('"Cache-Control": "no-store"'), "후기 no-store 헤더가 없다.");
+  for (const name of ["handleList", "handleSummary", "handleProducts"]) {
+    const marker = name === "handleProducts" ? "async function handleProducts(env) {" : "async function " + name + "(request, env) {";
     let body = "";
-    try {
-      body = sliceFunction(source, marker, label);
-    } catch (error) {
-      need(false, `${label} 을 잘라내지 못했다 — ${String(error?.message || error)}`);
-      continue;
-    }
-    need(body.includes(CACHE_CALL), `${label} 이 엣지 캐시를 지나지 않는다. 공개 응답이 매번 Mongo 왕복(워커 실측 415ms/건)을 문다.`);
-    need(
-      cacheComesBeforeConnect(body),
-      `${label}: connectDb 가 캐시 조회보다 앞에 있다. 캐시가 맞아도 핸드셰이크(실측 833ms)를 그대로 물어 효과가 사라진다 — connectDb 는 load() 안에 둘 것.`,
-    );
-    need(body.includes("publicCacheHeaders("), `${label}: X-CD-Cache 헤더가 빠졌다. stale(=DB 실패로 옛 값을 냄)을 구분할 수 없으면 캐시가 장애를 가린다.`);
+    try { body = sliceFunction(source, marker, name); } catch { need(false, name + " 함수를 찾지 못했다."); }
+    need(body.includes("PUBLIC_CACHE_HEADERS"), name + " 응답에 즉시 반영 헤더가 없다.");
   }
-
-  for (const key of collectCacheKeys(source)) {
-    need(key.length > 0, "readCmsThroughCache 호출에 key: 가 없다.");
-    for (const token of FORBIDDEN_KEY_TOKENS) {
-      need(!key.includes(token), `캐시 키에 '${token}' 이 들어갔다 — 공개 캐시가 아니라 남의 응답을 나눠주는 장치가 된다. (${key})`);
-    }
-  }
-
   return failures;
 }
 
@@ -305,22 +283,19 @@ function runSelfTest() {
 
   const mutations = [
     [
-      "reviews: 캐시 제거",
-      () => auditReviews(base.reviews.split(CACHE_CALL).join("noCache({")),
-      /엣지 캐시를 지나지 않는다|호출이 0곳이다/,
+      "reviews: 캐시 재도입",
+      () => auditReviews(base.reviews + "\nreadCmsThroughCache({})"),
+      /캐시가 다시 추가/,
     ],
     [
-      "reviews: connectDb 를 캐시보다 앞으로 되돌림",
-      () => auditReviews(base.reviews.replace(
-        "async function handleList(request, env) {\n  const url",
-        "async function handleList(request, env) {\n  await connectDb(env);\n  const url",
-      )),
-      /캐시 조회보다 앞에 있다/,
+      "reviews: no-store 제거",
+      () => auditReviews(base.reviews.replace('"Cache-Control": "no-store"', '"Cache-Control": "public, max-age=60"')),
+      /no-store 헤더가 없다/,
     ],
     [
-      "reviews: 캐시 키에 userId 를 섞음",
-      () => auditReviews(base.reviews.replace(/key: `(reviews:summary:v\d+:)/, "key: `$1${userId}:")),
-      /캐시 키에 'userId' 이 들어갔다/,
+      "reviews: 목록 헤더 누락",
+      () => auditReviews(base.reviews.replace("headers: PUBLIC_CACHE_HEADERS", "headers: {}")),
+      /즉시 반영 헤더가 없다/,
     ],
     [
       "today: 개인화 조기 반환 제거",
@@ -437,7 +412,7 @@ function main() {
     process.exitCode = 1;
     return;
   }
-  console.log("  ✓ worker/routes/reviews.js — handleList·handleSummary 가 캐시를 먼저 본다");
+  console.log("  ✓ worker/routes/reviews.js — 공개 후기는 다음 조회 즉시 반영(no-store)");
   console.log("  ✓ worker/routes/fortune-today.js — 공개 모드만 캐시하고 개인화는 앞에서 반환한다");
   console.log("  ✓ worker/routes/insights.js — 목록은 DB 집계, 상세만 캐시하며 404 는 캐시하지 않는다");
   console.log("  ✓ worker/routes/content.js — sitemap·rss 피드만 캐시한다");

@@ -60,7 +60,7 @@ function run(responses, options = {}) {
   };
   context.window = { cdStandaloneAiLocale: { current: () => 'ko' }, addEventListener: (type, handler) => listeners.push({ type, handler }), removeEventListener: () => {} };
   vm.createContext(context);
-  for (const name of NAMES) vm.runInContext(extractFunction('vedic-astrology.html', name), context);
+  for (const name of NAMES) vm.runInContext(extractFunction('vedic-astrology.html', name).replaceAll("import('/js/core/paid-narrative-intent.mjs')", 'Promise.resolve({preparePaidNarrativeIntent:async()=>({registered:true})})'), context);
   const fire = (type, event) => Promise.all(listeners.filter(entry => entry.type === type).map(entry => entry.handler(event)));
   return { state, calls, listeners, fire, context, core: context.vedicAiGeneratePromptCore, mount: context.vedicAiMountWakeRecovery };
 }
@@ -89,6 +89,13 @@ test('202 부분 응답을 완성으로 확정하지 않고 저장된 본문이 
   assert.deepEqual(calls[1].body, { resumeResultId: 'vedic-result' }, '재요청은 서버가 준 resumeBody 를 그대로 보내야 같은 결제에 이어 붙는다');
   assert.equal(state.resultText, completedPayload.resultText, '부분 본문을 최종 결과로 남기면 결제 후 잘린 상담이 확정된다');
   assert.equal(state.paidEvidence, null, '완성 후에는 결제 증거를 비워 재결제 없는 무한 재생성이 열리지 않게 한다');
+});
+
+test('서버 재개 결과에 표시용 금액이 없으면 0원 결제나 잔액 0으로 바꾸지 않는다', async () => {
+  const {state,context,core}=run([{status:200,payload:{...completedPayload,chargedCoins:null,balanceAfter:null}}]);
+  let synced=false;context.vedicAiSyncBalance=()=>{synced=true;};
+  assert.equal(await core(null,''),true);assert.equal(state.lastChargedCoins,null);assert.equal(state.balanceAfter,null);
+  assert.equal(synced,false);assert.match(state.statusMessage,/결제 내역 확인 완료/);assert.doesNotMatch(state.statusMessage,/0원|잔여/);
 });
 
 /* 모바일에서 생성 도중 탭이 내려가면 진행 중이던 요청이 끊긴다. 결제와 저장은 서버에 남아 있으므로

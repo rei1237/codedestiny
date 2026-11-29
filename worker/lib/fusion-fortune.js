@@ -857,6 +857,7 @@ export const FUSION_RESERVATION_FRESHNESS_MS = FUSION_GENERATION_DEADLINE_MS + 6
 // leaseMs 는 마감 + 여유라 같은 주문의 브라우저 요청이 그 사이 끼어들어 겹쳐 돌지 않는다.
 export const FUSION_BUDGET_PROFILES = Object.freeze({
   interactive: Object.freeze({ name: "interactive", deadlineMs: FUSION_GENERATION_DEADLINE_MS, tailReserveMs: FUSION_TAIL_RESERVE_MS, leaseMs: 150000 }),
+  queue: Object.freeze({ name: "queue", deadlineMs: 240000, tailReserveMs: 15000, leaseMs: 330000, proTimeoutMs: 225000, flashTimeoutMs: 225000, contextCache: false }),
   background: Object.freeze({ name: "background", deadlineMs: 540000, tailReserveMs: 30000, leaseMs: 600000, proTimeoutMs: 300000, flashTimeoutMs: 180000, contextCache: false }),
 });
 export function fusionBudgetProfile(name) {
@@ -1839,7 +1840,7 @@ export async function buildFusionFortuneStatus({ userId = "", enabled = true } =
  * STAGE_ONE_MISSING(409, retryable) 로 돌려보내 클라이언트가 1단계부터 다시 잇게 한다.
  * 결제 증빙은 두 단계 모두 같은 requestId 로 조회만 한다(재과금·쓰기 없음).
  */
-export async function generateFusionFortuneRequest({ input = {}, userId = "", requestId, dateKey, store, resolvePaidAccess, now = new Date(), contextBuilder = buildFusionFortuneContext, generator = generateFusionFortuneWithConfiguredLLM, env = {}, onStage, abortSignal, onDelivery, onCheckpoint, stage = 1, priorResult = null, priorGenerationSource = "", priorSnapshot = null, onSnapshot, onAttempt, onReserved, onReleased, onRecoveryRequested, budget = "interactive" } = {}) {
+export async function generateFusionFortuneRequest({ input = {}, userId = "", requestId, dateKey, store, resolvePaidAccess, now = new Date(), contextBuilder = buildFusionFortuneContext, generator = generateFusionFortuneWithConfiguredLLM, env = {}, onStage, abortSignal, onDelivery, onCheckpoint, stage = 1, priorResult = null, priorGenerationSource = "", priorSnapshot = null, onSnapshot, onAttempt, onReserved, onReleased, onRecoveryRequested, onDeferred, budget = "interactive" } = {}) {
   if (!text(userId)) return { ok: false, status: 401, error: FUSION_FORTUNE_ERROR_CODES.AUTH_REQUIRED, message: "로그인이 필요합니다." };
   const stageNumber = Number(stage) || 1;
   if (stageNumber !== 1 && stageNumber !== 2) return { ok: false, status: 400, error: FUSION_FORTUNE_ERROR_CODES.INVALID_INPUT, message: "입력 정보를 확인해 주세요." };
@@ -1896,6 +1897,10 @@ export async function generateFusionFortuneRequest({ input = {}, userId = "", re
     // 핀은 비공개 스냅샷 컨텍스트에만 남고 입력 식별자·캐시 접두사·프롬프트 투영에는 들어가지 않는다.
     if (!priorSnapshot?.context && !priorResult && contextResult.context?.version === FUSION_EXPERT_VERSION && selectShinsalFacts(env, "fusion")) contextResult.context = { ...contextResult.context, shinsalFacts: selectShinsalFacts(env, "fusion") };
     if (!priorSnapshot?.context && typeof onSnapshot === "function") await onSnapshot({ requestId: safeId, input: normalized, context: contextResult.context, calculatedAt: calculationDate.toISOString(), lease: deliveryLease });
+    if (typeof onDeferred === 'function' && await onDeferred()) {
+      await store.release(reservation, now);
+      return { ok: true, status: 202, requestId: safeId, stage: stageNumber, nextStage: stageNumber, stageStatus: 'partial', result: priorResult || {}, retryable: true, automaticRetryAllowed: true };
+    }
     throwIfFusionFortuneAborted(abortSignal);
     // 🔴 데드라인 시계를 요청 시작 시점(결제 증빙 직후)으로 고정해 넘긴다. 컨텍스트 빌드(6개
     //    계산기)가 LLM 그룹보다 먼저 같은 120초 예산을 소모하므로, 생성기가 시계를 새로 시작하면

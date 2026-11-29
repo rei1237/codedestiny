@@ -10,6 +10,9 @@
 //   3) 동기 라우트의 LLM 타임아웃 ≤ 엣지가 요청을 끊기 전 한계
 
 import { readFileSync } from "node:fs";
+import { timeoutAssignmentIssues } from './lib/ggul-delivery-budget-contract.mjs';
+import { ggulNativeTimeoutMs } from '../worker/lib/ggul-native-delivery.js';
+import { GGUL_GENERATION_MS, runWithGgulDeliveryWorker } from '../worker/lib/ggul-delivery-context.js';
 import { hasRenderableLlmText } from "../worker/lib/llm-result-delivery.js";
 import { extractReadableTextFromJsonLike } from "../lib/llm-text.js";
 import {
@@ -18,7 +21,7 @@ import {
   tokenHeadroomChars,
   tokensRequiredForChars,
 } from "../worker/lib/llm-budget.js";
-import { EDGE_RESPONSE_DEADLINE_MS, SYNC_LLM_TIMEOUT_CEILING_MS } from "../worker/lib/sync-llm-timeout.js";
+import { clampSyncLlmTimeoutMs, EDGE_RESPONSE_DEADLINE_MS, SYNC_LLM_TIMEOUT_CEILING_MS } from "../worker/lib/sync-llm-timeout.js";
 // 5천 원 상품(그룹·섹션 3,000자 미만)은 판정 하한과 프롬프트 상한의 간격도 짧다. 토큰 여유 1,500자는 그대로 요구한다.
 const SHORT_PRODUCT_LENGTH_HEADROOM_CHARS = 500;
 
@@ -479,13 +482,21 @@ for (const [feature, path, timeoutVar] of [
   ["destiny-compass-report", "worker/routes/destiny-compass-ai.js", "timeoutMs"],
 ]) {
   const source = read(path);
-  // 파일 어딘가에 clamp가 있는지가 아니라, 그 라우트가 실제로 쓰는 타임아웃 변수의 할당을 감싸는지 본다.
-  const assignment = new RegExp(`const\\s+${timeoutVar}\\s*=\\s*clampSyncLlmTimeoutMs\\(`);
-  assert(
-    assignment.test(source),
-    `${feature}: ${timeoutVar} 할당이 clampSyncLlmTimeoutMs로 감싸여 있지 않다 — `
-    + `엣지 ${SYNC_LLM_TIMEOUT_CEILING_MS}ms 한계를 넘기면 라우트가 실패 처리를 못 한 채 잘린다 (${path})`,
-  );
+  const issues = timeoutAssignmentIssues(source, timeoutVar);
+  assert(issues.length === 0, feature + ': ' + issues.join('; ') + ' (' + path + ')');
+}
+
+
+// Exercise the actual context helper: a long override must never escape into HTTP.
+for (const configured of [undefined, 0, -1, 30000, 85000, 240000, 999999]) {
+  const ordinary = clampSyncLlmTimeoutMs(configured);
+  assert(ordinary > 0 && ordinary <= 85000, 'HTTP clamp exceeded 85 seconds');
+  assert(ggulNativeTimeoutMs(configured, ordinary) === ordinary, 'Queue budget leaked into HTTP');
+  await runWithGgulDeliveryWorker(() => {
+    const queued = ggulNativeTimeoutMs(configured, ordinary);
+    assert(queued > 0 && queued <= GGUL_GENERATION_MS && GGUL_GENERATION_MS === 240000, 'Queue timeout exceeded 240 seconds');
+    assert(queued === (Number(configured) > 0 ? Math.min(Number(configured), GGUL_GENERATION_MS) : GGUL_GENERATION_MS), 'Queue timeout lost the configured shorter limit');
+  });
 }
 
 // ── 7. 신년운세 · 인생의 책: 섹션/챕터 예산 ─────────────────────────────────
@@ -763,7 +774,7 @@ const SINGLE_CALL_FLOOR_CEILING = 6000;
 
   checks += 1;
   assert(
-    /timeoutMs: clampSyncLlmTimeoutMs\(timeoutMs\)/.test(source),
+    timeoutAssignmentIssues(source, 'timeoutMs', { functionName: 'generateLoveSecretGroup', property: true }).length === 0,
     `${feature}: 그룹 호출 타임아웃이 clampSyncLlmTimeoutMs로 깎이지 않는다`,
   );
 

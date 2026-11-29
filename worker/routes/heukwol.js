@@ -1,3 +1,5 @@
+import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
+import { deferStoredGgulDelivery, ggulNativeLeaseMs } from '../lib/ggul-native-delivery.js';
 import { createHash } from 'node:crypto';
 import { requireAuth } from '../lib/auth.js';
 import { connectDb } from '../lib/db.js';
@@ -109,10 +111,11 @@ export async function advanceHeukwol(env,userId,id) {
   const doc=await readOwned(env,userId,id);
   if(!doc)return closedFailure(userId,id,'리포트를 찾을 수 없어요.');
   if(!mayGenerate(doc))return json(visible(doc));
+  if(await deferStoredGgulDelivery(env, 'heukwol', userId, id, doc.metadata?.accessType))return json(visible(doc),{status:202});
   const now=new Date(),token=crypto.randomUUID();
   const owned={userId,executionKey:id,featureKey:HEUKWOL_FEATURE_KEY,status:'pending','lock.token':token};
   const claimed=await ServiceExecutionTransaction.findOneAndUpdate({userId,executionKey:id,featureKey:HEUKWOL_FEATURE_KEY,status:'pending',refundStatus:{$in:[null,'none']},'metadata.attempts':{$lt:MAX_ATTEMPTS},
-    $or:[{'lock.until':null},{'lock.until':{$lt:now}}]},{$set:{'lock.token':token,'lock.until':new Date(+now+180000),heartbeatAt:now,
+    $or:[{'lock.until':null},{'lock.until':{$lt:now}}]},{$set:{'lock.token':token,'lock.until':new Date(+now+ggulNativeLeaseMs(env,180000)),heartbeatAt:now,
       timeoutAt:new Date(+now+3600000)}},{returnDocument:'after'}).lean();
   if(!claimed)return json(visible(doc),{status:202});
   try {
@@ -310,11 +313,11 @@ export async function settleDueHeukwolRetryRefunds(env,{now=Date.now(),limit=5,m
   }
   return outcomes;
 }
-export async function handleHeukwolRoutes(request,env) {
+export async function handleHeukwolRoutes(request,env,recoveryAuth=null) {
   try {
     const path=new URL(request.url).pathname;
     if(path==='/api/heukwol/pricing' && request.method==='GET')return json({ok:true,pricing:getBillingFeaturePricing({featureKey:HEUKWOL_FEATURE_KEY}).pricing});
-    const auth=await requireAuth(request,env); const userId=String(auth.userId);
+    const auth=recoveryAuth || await requireAuth(request,env); const userId=String(auth.userId);
     if(path==='/api/heukwol/result' && request.method==='GET') {
       const id=new URL(request.url).searchParams.get('id')||'';
       const doc=await readOwned(env,userId,id);
@@ -338,15 +341,19 @@ export async function handleHeukwolRoutes(request,env) {
       if(existing.metadata.inputHash!==inputHash)return error(409,'INPUT_CHANGED','이미 시작한 상담의 프로필·연도·질문은 바꿀 수 없어요.');
       return path.endsWith('/prepare')?json({...visible(existing),pricing:getBillingFeaturePricing({featureKey:HEUKWOL_FEATURE_KEY}).pricing}):advanceHeukwol(env,userId,id);
     }
-    const card=await ProfileCard.findOne({userId,profileId:input.profileId}).lean();
-    if(!card)return error(400,'PROFILE_REQUIRED','저장한 프로필을 선택해 주세요.');
-    const birth=heukwolProfileBirth(card);
+    const prepared=path.endsWith('/start')?await assertPreparedGgulInput(env,{userId,featureKey:HEUKWOL_FEATURE_KEY,requestId,inputHash}):null;
+    const card=prepared?.body?.preparedBirth?null:await ProfileCard.findOne({userId,profileId:input.profileId}).lean();
+    if(!card&&!prepared?.body?.preparedBirth)return error(400,'PROFILE_REQUIRED','저장한 프로필을 선택해 주세요.');
+    const birth=prepared?.body?.preparedBirth||heukwolProfileBirth(card);
     const analysis=buildHeukwolAnalysis(birth,input.year,undefined,{env});
     // 액땜 케이스는 시작 때 한 번 핀과 카드 데이터를 정한다. 계산 실패는 카드만 빠지고 상담은 그대로 시작한다.
     const remedyPin=selectRemedyFacts(env,'heukwol');
     const remedyCases=remedyPin?heukwolRemedyCases(analysis):null;
     const pricing=getBillingFeaturePricing({featureKey:HEUKWOL_FEATURE_KEY}).pricing;
-    if(path.endsWith('/prepare'))return json({ok:true,pricing,year:analysis.year,method:analysis.method});
+    if(path.endsWith('/prepare')) {
+      await registerPreparedGgulDelivery(env,{service:'heukwol',userId,featureKey:HEUKWOL_FEATURE_KEY,requestId,inputHash,body:{...body,preparedBirth:birth}});
+      return json({ok:true,pricing,year:analysis.year,method:analysis.method});
+    }
     const proof=await verifyPerUsePayment(env,{userId,featureKey:HEUKWOL_FEATURE_KEY,coinPrice:pricing.cost,requestId,requireExisting:true,profileId:input.profileId});
     if(proof.proven!==true)return error(proof.proven===null?503:402,'PAYMENT_REQUIRED','결제 또는 이용권 확인이 필요해요.');
     const claim=await claimRequestBillingEvidence(env,{userId,featureKey:HEUKWOL_FEATURE_KEY,requestId:id,evidenceIds:[requestId,proof.transactionId].filter(Boolean)});
@@ -375,3 +382,8 @@ export async function handleHeukwolRoutes(request,env) {
   }
 }
 export async function resumeConsultationOnServer(env,doc) { return advanceHeukwol(env,String(doc.userId),doc.executionKey); }
+
+export async function startPreparedConsultationOnServer(env,intent) {
+  if(intent?.service!=='heukwol'||!intent.userId)throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
+  return handleHeukwolRoutes(preparedGgulRequest(env,intent,'/api/heukwol/start'),env,{userId:intent.userId,requireExisting:true});
+}

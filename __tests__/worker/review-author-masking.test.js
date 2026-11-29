@@ -82,6 +82,7 @@ describe("공개 후기 응답(GET /api/reviews)", () => {
     expect(Object.keys(toPublicReview(reviewDoc("seongbae555"))).sort()).toEqual([
       "authorName",
       "body",
+      "dayPillar",
       "displayedAt",
       "id",
       "isVerifiedPurchase",

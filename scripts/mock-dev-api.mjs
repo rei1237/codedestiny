@@ -92,6 +92,16 @@ export function createMockApiServer() {
         return send(200, { ok: true, offers: listCurrentPassOffers(url.searchParams.get('channel') === 'googlePlay' ? 'googlePlay' : 'web') });
       }
       if (route === 'GET /api/health') return send(200, { ok: true, mode: 'mock' });
+      if (route === 'GET /api/records/delivery') {
+        if (!loggedIn) return send(401, { ok: false, reason: 'LOGIN_REQUIRED' });
+        return send(200, { ok: true, items: [
+          { id: 'a'.repeat(64), serviceName: '신년운세 상담', status: 'pending', href: '/records/view/?source=new-year&id=mock-pending' },
+          { id: 'b'.repeat(64), serviceName: '인생의 책', status: 'completed', href: '/records/view/?source=life-book&id=mock-completed' },
+          { id: 'c'.repeat(64), serviceName: '서양 점성술 상담', status: 'review_required', href: '/points/history/' },
+        ] });
+      }
+      if (route === 'POST /api/records/delivery/viewed') return send(loggedIn ? 200 : 401, { ok: loggedIn });
+      if (route === 'GET /api/records') return send(loggedIn ? 200 : 401, { ok: loggedIn, items: [], failures: [], nextCursor: null });
       if (route === 'POST /api/rpg/character-preview') {
         const { profileCharacterPreview } = await import('../worker/lib/profile-character-preview.js');
         try { return send(200, { ok: true, ...profileCharacterPreview(body) }); }
