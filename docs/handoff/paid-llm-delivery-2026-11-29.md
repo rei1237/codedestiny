@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-11-29
-next: 통합 check:fast의 HTTP/큐 예산 가드 보완을 검증하고, 기존 main CI 차단이 해소되면 main 전달과 승인된 production 배포를 완료한다.
+next: 통합 Node 테스트의 누락된 fixture 의존성을 보완하고 남은 검사 계획을 마친 뒤, 기존 main CI 차단이 해소되면 main 전달과 승인된 production 배포를 완료한다.
 ---
 
 # 꿀꿀운세 유료 LLM 전달 안정화
@@ -121,3 +121,7 @@ next: 통합 check:fast의 HTTP/큐 예산 가드 보완을 검증하고, 기존
 - 보관함 mock dev session94926은 종료했다. `.tmp/ggul-*`는 자기 검수 산출물이며 최종 기록 후 정리한다. 다른 세션 파일은 건드리지 않는다.
 - 기존 main CI 용량 초과 수정 범위 질문은 아직 답이 없다. 승인이나 CI 해소를 가정하지 않으며 현재 코드 push·운영 배포 모두 미실행이다.
 - 최종 공급자 문서 확인에서 별도 중요 사항 발견: Google 공식 https://aistudio.google.com/docs/deprecations 는2026-12-01부터 gemini-2.5-flash→3.5-flash-lite, 2.5-pro→3.8-flash 자동 연결을 명시한다. 두 서비스 공통 정책에 영향. 이번 승인 계획대로 모델 이름은 변경하지 않았고 실LLM도 실행하지 않았다. 공통 llm-client.ts는 user턴만 보내 prefill제한은 해당없지만 thinkingBudget/temperature/구조화출력/캐시 호환·품질 검증이 남는다. 이 모델전환 검증은 완료로 주장하지 않는다. 상세와 공식 링크는 비교문서에 기록했다.
+- 두 번째check:fast는78개결제가드/변경lint/전체lint를 통과한 뒤 sitemap 원장 signature5개에서 중단했다. npm run sitemap:generate로 원장을 갱신했다(날짜·URL변경없음). 이미 통과한 검사는 반복하지 않고 저장된 `.tmp/ggul-final-plan.log`의 verify:sitemap-drift부터 나머지 npm step을 순서대로 실행 중(session66617, `.tmp/ggul-remaining-checks.log`). sitemap/typecheck PASS, 전체Node실행에서 fixture실패가 있어 해당파일만보완중이다. 아직 전체검증완료로보고하면안된다.
+- 생성미러·운영문서 커밋 `a901c242df`. 그 커밋으로 check:pre-push PASS(홈레지스트리64, 미러일치, sitemap1118, llms, SEO77, hygiene). 이후 테스트만수정하면prepush결과기술시SHA차이를명시할것.
+- Node 실패 조치: ai-prompt-pass-recovery.behavior는 실제prepared모듈을 VM에주입해19/19 PASS(`ea6e47635d`); love-secret-rejection-repair는 /root/native_delivery_handoff가 실제 ggulNative helper VM주입1줄로14/14 PASS 후커밋중. root는fortune-chat.static에서 분리된guardianTurnBody를검사하도록수정하여16/16 PASS(미커밋). 나머지compass/paid-report-partial/saju-authority fixtures는 /root/intent_handoff/native_preparation 담당중. 전체Node는다른실패수집위해끝까지실행한다.
+- 마지막 원격 확인: origin/main은여전히f84d74f960c728c80791ea0a46fced2b359f47bd, CI46263478647 completed/failure. 반복폴링금지. main반영·push·production미실행. 기존Toss번들CI수정질문미응답.

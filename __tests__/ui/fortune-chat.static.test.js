@@ -114,15 +114,18 @@ test("Yeoni chat sends everything the server requires to build a reading", () =>
   // 이 화면은 birthDate·category 를 빼고 보내서 매 요청이 400 INVALID_INPUT 으로 죽어 있었다.
   // 서버는 둘 다 필수로 검증한다(worker/lib/guardian-fortune-context.js).
   const client = read("app/fortune-chat/FortuneChatClient.tsx");
+  const body = read("app/fortune-chat/paid-turn-recovery.ts");
 
-  assert.match(client, /birthDate: birth\.birthDate/);
+  assert.match(body, /birthDate: context\.birthDate/);
   assert.match(client, /category: activeCategory/);
   assert.match(client, /AI_LOCALE_HEADER, toAiLocale/);
   assert.match(client, /const aiLocale = toAiLocale\(detectLocale\(\)\)/);
   assert.match(client, /\[AI_LOCALE_HEADER\]: aiLocale/);
-  assert.match(client, /locale: aiLocale/);
-  assert.match(client, /calendarType: birth\.calendarType/);
-  assert.match(client, /gender: birth\.gender/);
+  assert.match(client, /body: guardianTurnBody\(requestId, concern, ctx \|\| \{ \.\.\.birth, category: activeCategory, topic: topicKey, mode: character \}, aiLocale, recentTurns\)/);
+  assert.match(body, /calendarType: context\.calendarType/);
+  assert.match(body, /gender: context\.gender/);
+  assert.match(body, /category: context\.category/);
+  assert.match(body, /locale, \.\.\.\(concern/);
   // 고민 원문은 서버가 120자로 자른다. 넘겨 보내면 400 이다.
   assert.match(client, /CONCERN_MAX_LENGTH = 120/);
   // 생년 정보는 공용 훅으로만 채운다 — 조회 로직을 새로 만들지 않는다.
