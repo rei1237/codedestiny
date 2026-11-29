@@ -7,6 +7,11 @@ import { ggulDeliveryLink } from './ggul-delivery-status.js';
 import { BRAND_FACTS } from '../../lib/brand/brand-facts.mjs';
 
 const DAY = 86400000;
+const mailDue = now => ({ $and: [
+  { $or: [{ 'mail.leaseUntil': null }, { 'mail.leaseUntil': { $lte: new Date(now) } }] },
+  { $or: [{ 'mail.nextAttemptAt': null }, { 'mail.nextAttemptAt': { $lte: new Date(now) } }] },
+] });
+const retryAt = (now, attempts) => new Date(now + Math.min(3600000, 60000 * 2 ** Math.min(Math.max(0, attempts - 1), 6)));
 function withMailTimeout(promise, ms) {
   let timer;
   return Promise.race([
@@ -18,14 +23,19 @@ export async function sendGgulCompletionMail(env, job, options = {}) {
   const model = options.model || GgulDeliveryJob, send = options.send || sendEmail, now = options.now ?? Date.now();
   if (job?.status !== 'completed' || !job.completedAt || now - new Date(job.completedAt).getTime() >= DAY) return 'ineligible';
   const token = randomUUID();
+  let nextAttemptAt = retryAt(now, 1);
   try {
     const claimed = await withMongoRetry(env, () => model.findOneAndUpdate({ _id: job._id, status: 'completed',
       'mail.sentAt': null, 'mail.skipped': null,
-      $or: [{ 'mail.leaseUntil': null }, { 'mail.leaseUntil': { $lte: new Date(now) } }],
-    }, { $set: { 'mail.token': token, 'mail.leaseUntil': new Date(now + 90000) } }, { new: true }).lean(), { retries: 0 });
+      ...mailDue(now),
+    }, { $set: { 'mail.token': token, 'mail.leaseUntil': new Date(now + 90000),
+      'mail.lastAttemptAt': new Date(now), 'mail.nextAttemptAt': new Date(now + 90000) },
+      $inc: { 'mail.attempts': 1 },
+    }, { new: true }).lean(), { retries: 0 });
     if (!claimed) return 'taken';
+    nextAttemptAt = retryAt(now, Number(claimed.mail?.attempts) || 1);
     const owner = { _id: job._id, 'mail.token': token };
-    if (claimed.lastViewedAt && +new Date(claimed.lastViewedAt) >= +new Date(claimed.completedAt) - 60000) {
+    if (claimed.lastViewedAt && +new Date(claimed.lastViewedAt) >= +new Date(claimed.completedAt)) {
       await withMongoRetry(env, () => model.updateOne(owner, { $set: { 'mail.skipped': 'viewed', 'mail.leaseUntil': null } }), { retries: 0 });
       return 'viewed';
     }
@@ -41,12 +51,13 @@ export async function sendGgulCompletionMail(env, job, options = {}) {
     const result = await withMailTimeout(send(env, { to: user.email, subject: '[꿀꿀 운세] 상담 결과가 준비되었어요', text,
       idempotencyKey: `ggul-complete:${job._id}` }), options.sendTimeoutMs ?? 8000);
     await withMongoRetry(env, () => model.updateOne(owner, { $set: { 'mail.leaseUntil': null,
-      ...(result?.ok ? { 'mail.sentAt': new Date(now), 'mail.code': '' } : { 'mail.code': result?.configError ? 'MAIL_CONFIG_ERROR' : 'MAIL_PENDING' }),
+      ...(result?.ok ? { 'mail.sentAt': new Date(now), 'mail.code': '', 'mail.nextAttemptAt': null }
+        : { 'mail.code': result?.configError ? 'MAIL_CONFIG_ERROR' : 'MAIL_PENDING', 'mail.nextAttemptAt': nextAttemptAt }),
     } }), { retries: 0 });
     return result?.ok ? 'sent' : 'pending';
   } catch {
     await withMongoRetry(env, () => model.updateOne({ _id: job._id, 'mail.token': token },
-      { $set: { 'mail.code': 'MAIL_PENDING' } }), { retries: 0 }).catch(() => {});
+      { $set: { 'mail.code': 'MAIL_PENDING', 'mail.nextAttemptAt': nextAttemptAt } }), { retries: 0 }).catch(() => {});
     return 'pending'; // lease expiry retries a crash; result state is never changed
   }
 }
@@ -65,8 +76,10 @@ export async function runGgulDeliveryNotifications(env, options = {}) {
   const model = options.model || GgulDeliveryJob, now = options.now ?? Date.now();
   await (options.connectDb || connectDb)(env);
   const mail = await withMongoRetry(env, () => model.find({ status: 'completed', completedAt: { $gte: new Date(now - DAY) },
-    'mail.sentAt': null, 'mail.skipped': null,
-  }).sort({ completedAt: 1 }).limit(5).lean());
+    'mail.sentAt': null, 'mail.skipped': null, ...mailDue(now),
+  // Untouched and least recently attempted jobs go first. A few permanent
+  // recipient failures must not monopolize every sweep until the 24h cutoff.
+  }).sort({ 'mail.lastAttemptAt': 1, completedAt: 1 }).limit(5).lean());
   for (const job of mail) await sendGgulCompletionMail(env, job, { ...options, now, model });
   const jobs = await withMongoRetry(env, () => model.find({ $or: [
     { status: { $in: ['pending', 'review_required'] } },
