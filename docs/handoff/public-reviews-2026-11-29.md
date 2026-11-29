@@ -1,7 +1,7 @@
 ---
 status: in-progress
-updated: 2026-11-29
-next: 기존 main의 토스 번들 용량 CI 실패 수정 범위 답변 확인 후 main 통합·검사·push·운영 배포
+updated: 2026-11-30
+next: 동시 진행 중인 Toss 번들 수정 커밋을 main에서 통합하고 후기 변경까지 검증·push·운영 배포
 ---
 # 첫 행동
 이 문서와 CLAUDE.md를 읽고 이 격리 워크트리의 git status를 확인한다. 후기 구현·로컬 검증은 완료됐다. 아래 기존 main CI 차단 기록부터 확인한다.
@@ -14,6 +14,7 @@ next: 기존 main의 토스 번들 용량 CI 실패 수정 범위 답변 확인 
 
 # 승인 상태
 2026-11-29 사용자 원문: “영냥이, 꿀꿀운세 사이트 모두에 공개 후기 파트를 뛰어난 디자인으로 설계해서 단계별로 구현해줘 운영에도 반영이 되어야해”, 이후 “Please implement the plan.” 운영 배포 1회 승인됨. 다시 묻지 않는다.
+2026-11-30 추가 승인 원문: “토스 번들 용량 초과 문제도 같이 해결하고, 이번에 수정한 관리자 접속과 후기 기능까지 운영에 반영해줘.” Toss 수정 범위와 이번 운영 배포 승인 모두 유효하다.
 - 이메일 최대 두 글자만 보이고 도메인 가림(mi***@***).
 - 각 홈은 해당 서비스, 전체 후기에서 두 서비스 필터.
 - 기존 후기는 새 공개 동의가 없으면 완전 익명. 재동의 캠페인 없음.
@@ -73,3 +74,12 @@ next: 기존 main의 토스 번들 용량 CI 실패 수정 범위 답변 확인 
 - 질문 답변 후 기존 실패를 복구하는 경우 최소 수정·관련 검증·독립 커밋한다. 후기 구현을 반복하거나 이미 통과한 전체 검사를 불필요하게 다시 실행하지 않는다.
 - 이후 clean 확인 → check:pre-push → `git push origin HEAD:main` → 승인된 `gh workflow run cloudflare-pages-deploy.yml --ref main -f mode=production`. 릴리스 Actions가 Pages/Worker SHA·스모크·롤백을 수행한다. CI는 다음 push 또는 최종 보고 직전 1회 확인하고 폴링하지 않는다.
 - 배포 미완료이므로 문서는 in-progress, 미푸시 워크트리는 보존한다. 완료 후 이 문서를 done으로 닫고 push한 뒤 공식 remove-worktree로 자신의 워크트리만 정리한다.
+
+## 2026-11-30 재개 기록
+- 기존 CI 차단 수정 범위가 승인되어 위 답변 대기는 해제됐다. root main의 다른 세션 변경을 계속 보존한다.
+- origin/main f84d74f960을 merge하고 sitemap ledger를 생성기로 해결했다. 통합 커밋 5214ab6172. sync:public·sitemap:generate 완료. 통합 트리 check:pre-push exit 0.
+- 통합 후 후기 Worker 4 suites, 45 tests 통과. 기존 구현의 전체 Jest 8954개 통과 결과는 유효하며 반복하지 않는다.
+- Toss npm ci(잠금 파일 불변) 후 mock-network-guard로 외부 호출을 차단하고 실제 build를 재현했다. expanded 110122254 bytes 실패. pet-v2 스프라이트 8개 합계 11435472 bytes가 포함된다.
+- 직접 소스 확인: RoomPresence가 PetMascot 선택기를 가져오며 사용하지 않는 landing variant와 useLandingPetMotion까지 번들에 남는다. 방 반응은 기존 mascot-reactions.webp를 사용한다.
+- 별도 사용자 대화에서도 같은 Toss 오류를 수정 중이다. “구현 네오의 별빛 진로 지도”는 hook URL 변환, “꿀꿀운세 결과 전달 문제 분석”은 RoomPetMascot 직접 import 접근을 각각 검증 중이다. 다른 워크트리를 수정하거나 타 대화에 메시지를 보내지 않았다. 이 작업은 이미 승인된 기능을 보존하며 main에 올라오는 검증된 수정과 통합한다.
+- 이번 QA 로그는 .tmp/toss-bundle-qa/에 있다. 자신의 전체 빌드/테스트는 종료됐고 서버는 띄우지 않았다. 최종 정리 때 이 폴더만 삭제한다.
