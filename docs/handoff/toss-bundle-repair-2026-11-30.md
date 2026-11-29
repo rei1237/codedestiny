@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-11-30
-next: 수정 후 Toss 패키지 크기와 공식 검사를 확인하고 CI 복구 커밋을 main에 전달한다. 복구 확인 뒤 네오 작업을 통합한다.
+next: 실행 중인 critical 검사를 마치고 숙요 브라우저 가드 경합 수정을 최신 main에 전달한다. CI 복구 뒤 네오를 통합한다.
 ---
 
 # Toss 용량 CI 복구와 네오 전달
@@ -54,3 +54,13 @@ next: 수정 후 Toss 패키지 크기와 공식 검사를 확인하고 CI 복�
 - 공개 원본8개에 HEAD만 요청:모두200/image/webp,각 Content-Length가 로컬 원본과 일치. 외부 API/운영DB/결제 호출 없음.
 - `npm run check:fast -- --plan`은 미분류 소스 변경을 critical로 선택했다. `npm run check:fast`는 mock 가드 유지하며 실행 중. 단계를 완화하지 않았다.
 - SEO·제목·본문·공개 URL·원본 웹 이미지·결제정책 변경 없음. Toss 프로덕션 빌드의 이미지 운반 경로만 변경했다.
+
+## 2026-11-30 후속 CI 경합 수정
+
+- Toss 수정 `a2911e0b2cf9e1ffd2ec10f37b2e164524a355b7`은 main에 전달했고 커밋트리 pre-push도 통과했다. 최초 pre-push는 Windows 파일 열기 UNKNOWN으로 중단됐으나 같은 파일을 쓰지 않고 열고 닫는 확인 뒤 재실행이 통과했다.
+- CI https://github.com/rei1237/codedestiny/actions/runs/46320230679 : Pages/Worker build와 lint/typecheck 통과, Static guards의 숙요 화면 검사 실패. Toss 검사는 이 standard lane에서 실행되지 않았으므로 로컬 실제 AIT 패키지 검증과 구분한다.
+- `verify:sukuyo-reading-house`가 출석 애니메이션 도중 얻은 이미지 노드를 다시 평가할 때, 950ms 후 제거되는 장식 4개가 detached 상태가 되어 backgroundColor가 빈 문자열이었다. 동일 배열 `[transparent,transparent,"","","",""]`을 로컬에서 재현했다.
+- 이미지 존재/디코드/배경 투명 조건과 반환 스냅샷을 같은 브라우저 task에서 읽도록 변경했다. CSS/애니메이션/출석 차감은 그대로이며 검사 조건을 완화하지 않았다.
+- 수정 후 같은 mock 브라우저 검사 통과: 360/390/430/1280, 27숙·25글, 원국/원 제어 보존, page errors 0. 출력은 `.impeccable/basic-fortune/house`에 생성되며 종료 시 자기 산출물만 정리한다.
+- 실행 중인 critical 계획에서 전체 Node 6053/6053, skip0 통과. 이후 정책가드/Jest 완료 여부는 마지막 로그로 확인한다. 같은 계획의 통과 단계는 반복하지 않고 추가 변경 파일 lint/직접 브라우저 검사를 수행했다.
+- 다른 세션의 공개 후기 변경 `29c6779a4ddabb2a59689cfad71e151731240942`가 main에 전달됨. 이를 보존해 통합하며 네오 공개후기 제외 경계를 재검증한다.
