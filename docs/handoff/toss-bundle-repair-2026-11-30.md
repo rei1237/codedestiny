@@ -1,12 +1,14 @@
 ---
-status: in-progress
+status: done
 updated: 2026-11-30
-next: Toss 복구 worktree는 main 전달·제거 완료. 네오 handoff 최신 절의 session30068 검증·최종 전달·남은 worktree 정리를 마친다.
+next: Toss 복구 및 worktree 제거 완료. 네오 최종 전달 기록을 참고하며 운영 배포와 신규 판매는 비활성 유지한다.
 ---
 
 # Toss 용량 CI 복구와 네오 전달
 
 ## 최신 상태
+
+main fd40be6b2e의 필수 CI success: https://github.com/rei1237/codedestiny/actions/runs/46327154985 . 네오 전체 통합 critical도 exit0(Node6182, Jest9196/기존skip1), Toss1813/1813 및 expanded98845731 bytes 통과. 별도 Secret Scan의 합성 fixture 오탐2개는 네오 최종 전달본에서 정확한 이력 지문으로만 기록했다. 전체 로컬 이력 스캔 중단·원격 후속 검증 구분은 네오 handoff 완료 절 참조.
 
 Toss 복구 커밋 a2911e0b2c 및 후속 렌더 경합414d8128da는 main에 보존됐다. main88의 모의 사전저장 누락은 동시 전달된1f84f839e9 버전을 보존했다. 로케일 트리거33fb3b3e30 및 큐 관리 REST 목록fd40be6b2e도 검증 후 전달했다. provider/브라우저12언어 mock·14불변식·71파일 목록 검증 통과. 큐 관리 스크립트는 읽기만 했으며 실행하지 않았다.
 

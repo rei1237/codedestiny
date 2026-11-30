@@ -1,10 +1,19 @@
 ---
-status: in-progress
+status: done
 updated: 2026-11-30
-next: CI 복구 및 최신 main 통합 완료. 통합 critical 검사·Toss 패키지 용량 확인 후 전달하고 자기 worktree를 정리한다. 운영 배포와 신규 판매는 비활성 유지한다.
+next: 구현·통합 검증 완료. 운영 배포와 신규 판매는 별도 승인 및 아래 활성화 조건 충족 전까지 비활성 유지한다.
 ---
 
 # 네오의 별빛 진로 지도 구현 상태
+
+## 최종 검증 및 전달 기준 (2026-11-30)
+
+- 최신 기준 main fd40be6b2e의 [필수 CI](https://github.com/rei1237/codedestiny/actions/runs/46327154985)와 [AI Locale Gate](https://github.com/rei1237/codedestiny/actions/runs/46327155010) success 확인. 원래 Toss 용량 실패와 후속 렌더/로케일 가드 실패를 복구했다.
+- `npm run check:fast -- --base=88ce8c8c7ed7f220d81c5630732901cb96edb4c2 --committed-head` exit0: Node6182/6182, Jest525 suites9196 tests 통과/기존skip1, 결제78검사·lint·typecheck·정책·Worker dry-run 통과. 후속 메타데이터/fixture 변경은 로케일14불변식·목록71파일·토템 실렌더·큐 분리29/29로 검증했다.
+- `npm test --prefix apps/toss`:1813/1813,skip0. `npm run build --prefix apps/toss`:AIT85655188/expanded98845731 bytes, 한도100000000 유지. Windows 경로 경고2044는 남고 디바이스 검증은 미실행.
+- `npm run check:pre-push` 통과. 최종 문서 커밋 후 전달 직전 재확인한다. 최종 push CI는 이 기준 main의 성공과 별개로 상태/URL을 보고한다.
+- Secret Scan의 원격 뷰티1건/네오 이력1건은 원 커밋에서 공개 합성 웹훅 fixture로 확인했다. .gitleaksignore의 정확한 지문2개만 추가, 검사 규칙 유지. 설정5/5 및 미전달13커밋 Gitleaks8.24.2 탐지0. 중복 로컬 전체 이력 스캔은 Windows 읽기 지연으로 중단했고 전체 통과로 보고하지 않는다. 최종 원격 Secret Scan 결과는 별도 확인 대상이다.
+- 판매false·fulfillmentReadyfalse·정책허용false·기존구매열람true 실행 확인. 가격30000KRW, 동의/보관 계약 활성화 조건 유지. 운영 배포/실PG·LLM·DB·큐 생성 없음. Toss 작업 worktree 제거 완료; 최종 전달 확인 후 네오 worktree도 공유 junction을 안전하게 해제해 정리한다.
 
 ## 2026-11-30 후속 main 통합 기록
 

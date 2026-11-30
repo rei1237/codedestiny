@@ -1,10 +1,18 @@
 ---
-status: in-progress
+status: done
 updated: 2026-11-30
-next: main88 통합 critical session30068의 남은 정책·Jest 완료를 확인하고 CI 복구 fd40be6b2e 상태 확인 후 문서 종료·pre-push·네오 push·남은 worktree 정리를 진행한다.
+next: 구현·통합 검증 완료. 운영 배포 및 신규 판매는 별도 승인과 IMPLEMENTATION_STATUS.md의 활성화 조건 충족 전까지 비활성 유지한다.
 ---
 
 # 네오의 별빛 진로 지도 · 구현 및 전달 기록
+
+## 완료 기준 기록 — 이전 진행 중 기록보다 우선
+
+- 기준 main `fd40be6b2e157b6434f8f821b22e354a8e0795c9`의 필수 CI **success**: https://github.com/rei1237/codedestiny/actions/runs/46327154985 . AI Locale Gate도 success: https://github.com/rei1237/codedestiny/actions/runs/46327155010 . 이 복구를 확인한 후 네오 최종 전달을 진행한다.
+- main88 통합 critical session30068 최종 **exit0**: Node6182/6182, Jest525 suites9196 tests 통과/기존skip1(741.543초), 결제78검사·lint·typecheck·정책·Worker dry-run 통과. 후속 CI fixture/목록/트리거와 큐 경계29/29도 별도 확인했다. Toss1813/1813, AIT85655188/expanded98845731 bytes.
+- 최종 코드 `4ddaa61f35`: 원격 Secret Scan의 뷰티 이력1건과 네오 미전달 이력1건은 같은 공개 합성 웹훅 fixture임을 원 커밋에서 확인했다. 정확한 지문2개만 기존 .gitleaksignore에 등록했다. 기본/추가 탐지 규칙은 변경하지 않았다. 설정검사5/5, Gitleaks8.24.2의 미전달13커밋 범위 탐지0. Windows 전체 이력 스캔은 장시간 읽기 때문에 **중단**했으며 통과로 보고하지 않는다. 전체 이력의 최종 검증은 push 후 Secret Scan이 담당한다.
+- 커밋트리 pre-push 통과. 이 문서를 닫는 최종 문서 커밋 뒤에도 pre-push 종료를 확인하고 정상 push한다. force push·배포 dispatch·새 판매 활성화 없음. 최종 push CI가 진행 중이면 저장소 규칙대로 그 상태와 URL을 보고한다.
+- Toss 작업 worktree/브랜치 제거 완료. 네오 worktree는 원격 포함·clean 확인 후 중첩 junction 자체를 해제하고 원래 checkout에서 공통 제거기로 배수한다. 원래 main의 다른 세션 변경은 보존한다. 실제 제거 확인은 최종 전달 보고에 남긴다.
 
 ## 최신 전달 상태 (앞선 실행 중 기록보다 우선)
 
