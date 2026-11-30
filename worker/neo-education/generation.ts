@@ -1,6 +1,7 @@
 import { CodeDestinyProvider } from '../yeongnyangi/providers/code-destiny';
 import type { FortuneLLMRequest, LLMProvider } from '../yeongnyangi/fortune/shared/contracts';
 import { neoEducationPromptContext } from './context';
+import { engineFactDigest } from '../lib/engine-fact-snapshot.js';
 import { toNeoEducationLearningContext } from '../../lib/neo-education/intake.mjs';
 import { buildNeoEducationCuration } from '../../lib/neo-education/curation.mjs';
 import { NEO_EDUCATION_NARRATIVE_SCHEMA, NEO_EDUCATION_SEMANTIC_SCHEMA, NEO_EDUCATION_REPORT_CHAPTERS,
@@ -123,6 +124,19 @@ export async function generateNeoEducationReport(env: Record<string, unknown>, i
 }
 
 /** Read-time consistency check only. Never causes a model call or a second payment. */
-export function isSavedNeoEducationReport(report: unknown, input: Pick<GenerationInput, 'snapshot' | 'intake'>): boolean {
-  try { return validateNeoEducationReport(report, prepareNeoEducationGeneration(input)).ok; } catch { return false; }
+export function prepareNeoEducationReadBasis(input: Pick<GenerationInput, 'snapshot' | 'intake'>) {
+  const { context, learning } = prepareNeoEducationGeneration(input);
+  // Retain only the protected interpretation/observation basis used to validate the purchased report.
+  // Original snapshot envelope, profile/receipt IDs and unanswered intake fields are not retained here.
+  const basis = { version: 'neo-education-read-basis-v1', context, learning };
+  return { ...basis, digest: engineFactDigest(basis) };
+}
+export function isSavedNeoEducationReport(report: unknown, input: Pick<GenerationInput, 'snapshot' | 'intake'>,
+  basis?: ReturnType<typeof prepareNeoEducationReadBasis>): boolean {
+  try {
+    if (input?.snapshot || input?.intake) return validateNeoEducationReport(report, prepareNeoEducationGeneration(input)).ok;
+    if (!basis || basis.version !== 'neo-education-read-basis-v1') return false;
+    const { digest, ...payload } = basis;
+    return digest === engineFactDigest(payload) && validateNeoEducationReport(report, basis).ok;
+  } catch { return false; }
 }

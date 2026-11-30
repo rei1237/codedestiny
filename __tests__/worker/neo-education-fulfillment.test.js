@@ -131,6 +131,20 @@ test('normal mock PG confirm and duplicate signed webhook grant one immutable or
   for (const op of ['status', 'read', 'retry', 'cancel', 'erase', 'fund']) expect((await f.http(op, { orderId: f.id }, other)).status).toBe(404);
 });
 
+test('completed retained report uses server read basis without a second generation or weaker ownership/consent checks', async () => {
+  const f = await fixture(); await f.paid(); await f.work();
+  const basis = { version: 'fixture-read-basis', checked: true };
+  await f.db.updateOne(NeoEducationOrder, { id: f.id }, { $unset: { input: '' }, $set: { readBasis: basis } });
+  f.deps.isSavedReport = jest.fn((result, input, readBasis) => result?.verified === true && !input.snapshot && readBasis?.checked === true);
+  const reader = createNeoEducationOrderService(f.env, f.deps);
+  expect((await reader.read(owner, f.id)).data.result.content).toBe('보관된 원문');
+  expect(f.deps.isSavedReport).toHaveBeenCalledWith(f.row().result, {}, basis);
+  expect((await reader.read(other, f.id)).status).toBe(404);
+  f.revoke();
+  await expect(reader.read(owner, f.id)).rejects.toThrow('NEO_EDUCATION_CONSENT_REQUIRED');
+  expect(f.deps.generate).toHaveBeenCalledTimes(1);
+});
+
 test.each([{ amount: 1 }, { currency: 'USD' }, { status: 'ready' }, { status: 'cancelled' }])('unverified PG fact cannot fund (%j)', async fact => {
   const f = await fixture();
   expect((await f.confirm(fact)).ok).toBe(false);

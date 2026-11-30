@@ -31,7 +31,7 @@ async function fixture() {
 test('profile deletion commits receipt fence and only the selected child card atomically', async () => {
   const { db, deps } = await fixture();
   for (const key of ['a', 'b']) await db.insertOne(NeoEducationOrder, { _id: `order-${key}`, userId: oid, featureKey,
-    subject: { profileId: `profile-${key}` }, status: 'queued', input: { private: true } });
+    subject: { profileId: `profile-${key}` }, status: 'queued', input: { private: true }, readBasis: { private: true } });
   assert.ok(await deleteNeoEducationProfileWithConsent({}, { userId: owner, profileId: 'profile-a' }, deps));
   assert.equal(await db.findOne(ProfileCard, { profileId: 'profile-a' }), null);
   assert.ok(await db.findOne(ProfileCard, { profileId: 'profile-b' }));
@@ -39,6 +39,8 @@ test('profile deletion commits receipt fence and only the selected child card at
   assert.equal((await db.findOne(NeoEducationConsent, { receiptId: 'receipt-b' })).status, 'verified');
   assert.equal((await db.findOne(NeoEducationVerification, { subjectId: 'subject-a' })).solarBirthDate, undefined);
   assert.equal((await db.findOne(NeoEducationOrder, { _id: 'order-a' })).input, undefined);
+  assert.equal((await db.findOne(NeoEducationOrder, { _id: 'order-a' })).readBasis, undefined);
+  assert.ok((await db.findOne(NeoEducationOrder, { _id: 'order-b' })).readBasis);
   assert.deepEqual((await db.findOne(NeoEducationOrder, { _id: 'order-b' })).input, { private: true });
   assert.equal(await deleteNeoEducationProfileWithConsent({}, { userId: other, profileId: 'profile-b' }, deps), null);
 });

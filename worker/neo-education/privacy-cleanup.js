@@ -4,6 +4,7 @@ import { revivableClosedOrderFilter } from '../payments/orders.js';
 import { NeoEducationOrder } from './models.js';
 import { NeoEducationConsent, NeoEducationSubject } from './privacy-models.js';
 import { createNeoEducationPrivacyDependencies, invalidateNeoEducationSubjects } from './privacy-db.js';
+import { minimizeNeoEducationCompletedInputs } from './retention.js';
 
 const featureKey = 'neo-education-career';
 const settled = ['refunded', 'content_deleted', 'cancelled_unpaid', 'consent_withdrawn'];
@@ -43,7 +44,7 @@ export async function deleteNeoEducationProfileWithConsent(env, { userId, profil
     if (!profile) return null;
     await invalidateNeoEducationSubjects(tx, { userId, profileId, now });
     await tx.updateMany(NeoEducationOrder, { userId: toObjectId(userId), featureKey, 'subject.profileId': profileId }, {
-      $unset: { input: '', result: '', 'subject.nickname': '', 'generation.token': '', 'generation.leaseUntil': '' },
+      $unset: { input: '', result: '', readBasis: '', 'subject.nickname': '', 'generation.token': '', 'generation.leaseUntil': '' },
       $set: { 'generation.state': 'stopped-for-withdrawal', updatedAt: now },
     });
     const result = await tx.deleteOne(ProfileCard, { userId: toObjectId(userId), profileId });
@@ -65,6 +66,8 @@ export async function recoverNeoEducationPrivacy(env, deps = {}) {
       summary.processed++;
     } catch { summary.failed++; } // No subject IDs, proofs or private content in logs/metrics.
   }
+  const retention = await minimizeNeoEducationCompletedInputs(env, deps);
+  if (retention.enabled) summary.inputRetention = retention;
   return summary;
 }
 
@@ -78,7 +81,7 @@ export async function prepareNeoEducationAccountWithdrawal(env, userId, deps = {
     await invalidateNeoEducationSubjects(tx, { userId, now });
     // Privacy erasure never waits for PG or funding proof. Monetary evidence stays separate.
     await tx.updateMany(NeoEducationOrder, { userId: toObjectId(userId), featureKey }, {
-      $unset: { input: '', result: '', 'subject.nickname': '', 'generation.token': '', 'generation.leaseUntil': '' },
+      $unset: { input: '', result: '', readBasis: '', 'subject.nickname': '', 'generation.token': '', 'generation.leaseUntil': '' },
       $set: { 'generation.state': 'stopped-for-withdrawal', updatedAt: now },
     });
     await deleteProfiles(tx, userId);

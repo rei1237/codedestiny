@@ -1,4 +1,4 @@
-import { NEO_EDUCATION_PRODUCT } from '../../lib/neo-education/product.mjs';
+import { NEO_EDUCATION_PRODUCT, getNeoEducationSaleReadiness } from '../../lib/neo-education/product.mjs';
 import { createPaymentContext, withPaymentDb } from '../payments/db.js';
 import { Payment } from '../lib/models.js';
 import { NeoEducationOrder } from './models.js';
@@ -37,6 +37,7 @@ export async function readNeoEducationOperations(env, deps = {}) {
     ]);
     const stateCounts = Object.fromEntries(counts);
     return { ok: true, product: NEO_EDUCATION_PRODUCT.key, observedAt: now.toISOString(), source: 'persisted-order-state',
+      saleReadiness: getNeoEducationSaleReadiness(undefined, { now }),
       total, confirmed, stateCounts, generationMetrics, duplicatePayments, available: stateCounts.completed, viewed,
       unprovided: unprovided.reduce((sum, state) => sum + stateCounts[state], 0),
       refundPending: stateCounts.refund_pending + stateCounts.refund_review,

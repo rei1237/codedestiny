@@ -7,6 +7,7 @@ export const neoEducationOrderId = /^ne-[a-f0-9]{32}$/;
 export const neoEducationPaidStatuses = ['paid', 'success', 'fulfilled'];
 const schema = new mongoose.Schema({ _id: String }, { collection: NEO_EDUCATION_COLLECTION, strict: false });
 schema.index({ featureKey: 1, status: 1, updatedAt: 1 });
+schema.index({ featureKey: 1, status: 1, 'delivery.availableAt': 1 });
 schema.index({ userId: 1, featureKey: 1, createdAt: -1 });
 schema.index({ userId: 1, 'consent.receiptId': 1, status: 1 });
 // No TTL: confirmed purchases and results remain recoverable after sale closure.

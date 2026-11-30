@@ -20,14 +20,15 @@ const newView = (env, deps, route) => {
   const ctx = createPaymentContext({ route });
   return fn => (deps.withDb || withPaymentDb)(env, ctx, fn);
 };
-const savedReport = (row, deps) => (deps.isSavedReport || isSavedNeoEducationReport)(row.result, row.input || {});
+const savedReport = (row, deps) => (deps.isSavedReport || isSavedNeoEducationReport)(row.result, row.input || {},
+  row.status === 'completed' ? row.readBasis : undefined);
 const stateOf = row => ({ orderId: row.id, state: row.status, stage: row.generation?.state || row.status,
   paymentConfirmed: Boolean(row.payment), quote: { amount: row.purchase?.amount, currency: row.purchase?.currency,
     method: row.purchase?.method, productVersion: row.purchase?.productVersion, inputVersion: row.purchase?.inputVersion }, nickname: row.subject?.nickname || '', createdAt: row.createdAt,
   availableAt: row.delivery?.availableAt || null, firstViewedAt: row.delivery?.firstViewedAt || null,
   retryAllowed: row.status === 'failed' && Number(row.generation?.attempts) < MAX_ATTEMPTS,
   failure: row.generation?.failure || null, cancel: row.cancellation?.state || '', refund: row.cancellation?.refund || null });
-const clearedContent = { input: '', result: '', 'generation.token': '', 'generation.leaseUntil': '' };
+const clearedContent = { input: '', result: '', readBasis: '', 'generation.token': '', 'generation.leaseUntil': '' };
 
 export async function readNeoEducationFunding(db, row, deps = {}) {
   if (!row || row.featureKey !== PRODUCT.key) return null;
