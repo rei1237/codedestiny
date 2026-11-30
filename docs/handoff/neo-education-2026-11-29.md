@@ -1,10 +1,20 @@
 ---
 status: in-progress
 updated: 2026-11-30
-next: 최신 main 통합 완료. 진행 중인 최종 critical 검사와 Toss 빌드 결과를 확인하고 문서 종료·pre-push·정상 push·CI 확인·두 worktree 정리를 진행한다.
+next: main88 통합 critical session30068의 남은 정책·Jest 완료를 확인하고 CI 복구 fd40be6b2e 상태 확인 후 문서 종료·pre-push·네오 push·남은 worktree 정리를 진행한다.
 ---
 
 # 네오의 별빛 진로 지도 · 구현 및 전달 기록
+
+## 최신 전달 상태 (앞선 실행 중 기록보다 우선)
+
+- 네오 HEAD `bec75a845d9b424fc74434ff8dfb114dc137c370`. main88의 결제·탈퇴 충돌을 양쪽 보존한 `b018e90d45`, 공통 큐가 켜져도 네오 큐만 사용하는 회귀 `c4d18e2780` 포함. 해당 fulfillment 29/29 통과.
+- 기존 통합 critical session78134는 exit0: Node6118/6118, Jest517 suites9009통과/1skip. 이후 main88 소스를 합친 별도 critical session30068은 Node6182/6182 통과, 남은 정책·Jest 진행 중. `.tmp/neo-main88-check.log`.
+- 최신 Toss build exit0: AIT85655188, expanded98845731, source2045, limit100000000. 최신 Toss test1813/1813,skip0. Windows 경로 경고2044. 실배포/디바이스 검증 아님.
+- main 후속 실패: 동물 토템 사전저장 fixture를 재현·수정했으나 동시 원격 `1f84f839e9`의 실패 차단 검사까지 있는 버전을 보존했다. 로케일 trigger33fb3b3e30 및 관리 REST 목록fd40be6b2e를 main에 별도 전달하고 네오에도 통합했다. 마지막 원격은fd40be6b2e (전달 전 fetch/CI 재확인).
+- 최종 네오 소스의 AI locale14불변식·호출 목록71files182근거·동물 토템 렌더 통과. 기존 토템 결제4/4·로케일 browser/provider12언어 mock 통과.
+- Toss 복구 worktree와 wt 브랜치는 공통 제거기로 제거 완료, 공유 modules 보존 확인. 남은 것은 네오 worktree뿐이다. 중첩 apps/toss/node_modules junction 자체를 먼저 해제하고 원래 root에서 공통 제거한다.
+- 원래 main의 타 작업 미커밋/5개 로컬 커밋은 보존. 이 작업은 push만 수행하며 배포 dispatch·큐 생성·실 PG/LLM/DB는 실행하지 않는다. 신규판매false·fulfillmentReadyfalse·정책불허·기존구매열람true 실행 확인.
 
 ## 2026-11-30 재개 정본 — 아래 이전 기록보다 우선
 

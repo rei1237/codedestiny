@@ -1,10 +1,16 @@
 ---
 status: in-progress
 updated: 2026-11-30
-next: CI 복구 및 네오 통합 완료. 네오 worktree의 최종 critical 검사(session78134)를 확인하고 전달·두 worktree 정리를 마친다.
+next: Toss 복구 worktree는 main 전달·제거 완료. 네오 handoff 최신 절의 session30068 검증·최종 전달·남은 worktree 정리를 마친다.
 ---
 
 # Toss 용량 CI 복구와 네오 전달
+
+## 최신 상태
+
+Toss 복구 커밋 a2911e0b2c 및 후속 렌더 경합414d8128da는 main에 보존됐다. main88의 모의 사전저장 누락은 동시 전달된1f84f839e9 버전을 보존했다. 로케일 트리거33fb3b3e30 및 큐 관리 REST 목록fd40be6b2e도 검증 후 전달했다. provider/브라우저12언어 mock·14불변식·71파일 목록 검증 통과. 큐 관리 스크립트는 읽기만 했으며 실행하지 않았다.
+
+이 문서의 Toss worktree와 브랜치는 **제거 완료**했다. 중첩 modules junction만 먼저 해제 후 공통 worktree 제거기를 사용했고 공유 설치본이 남아 있음을 확인했다. 네오 worktree의 최신 상태·남은 검증은 네오 handoff 최신 절을 따른다. 아래 경로·실행 중 기록은 당시 이력이다.
 
 ## 첫 행동
 
