@@ -53,7 +53,8 @@ export function readingLanguageInstruction(locale: ReadingLocale,preserveSymboli
 // questions and calculated proper names can retain their original script.
 export function validateReadingLanguage(body: ChapterBody, locale: ReadingLocale) {
   if(locale==='ko')return; // Keep legacy validation unchanged.
-  const prose=[body.title,body.summary,body.persona,...(body.analysis||[]),body.example,body.advice,...(body.highlights||[]),...(body.topics||[]),...(body.blocks||[]).flatMap(b=>[b.title,...b.paragraphs]),...(body.questionAnswers||[]).flatMap(a=>[a.answer,a.reason,a.timing,a.action])].join(' ');
+  const readerTopics=(body.topics||[]).filter(topic=>!/^(?:scene|action|avoid|conclusion):/u.test(topic));
+  const prose=[body.title,body.summary,body.persona,...(body.analysis||[]),body.example,body.advice,...(body.highlights||[]),...readerTopics,...(body.blocks||[]).flatMap(b=>[b.title,...b.paragraphs]),...(body.questionAnswers||[]).flatMap(a=>[a.answer,a.reason,a.timing,a.action])].join(' ');
   const letters=prose.match(/\p{L}/gu)||[];
   const hangul=(prose.match(/\p{Script=Hangul}/gu)||[]).length;
   const latin=(prose.match(/\p{Script=Latin}/gu)||[]).length;

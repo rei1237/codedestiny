@@ -10,6 +10,9 @@ import {conversationView} from './fortune/ask/conversation';
 import {questionSkyReading} from './fortune/question-sky-preparation';
 import {CONSULTATION_BUDGET_VERSION,consultationBudget,fusionPremiumManifest,allocateConsultationBudget,withRequestedPeriodScope} from './fortune/consultation-budget';
 import {QUESTION_POLICY_VERSION,questionDecision,questionTopic,assertQuestionOrder,questionManifest,LONG_QUESTION_BACKGROUND,type QuestionFish} from './fortune/ask/question-policy';
+import {lifeConsultationManifest,withLifeEditorial} from './fortune/life-consultation';
+import {LIFE_CONSULTATION_VERSION} from './fortune/life-consultation-contract';
+import {editorialOverlap} from './fortune/editorial-review';
 import {COUNSEL_VERSION,counselManifest} from './fortune/counsel-purpose';
 import {withSajuCycleEvidence} from './fortune/saju/cycle-evidence';
 import {experienceCheckApplies} from './fortune/saju/experience-policy';
@@ -298,6 +301,13 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
     manifest=questionManifest(product.domain,product.fishId as QuestionFish,decision,tarotOrder?.spread,body.question||'',!persona&&!body.mode);
     product.manifestVersion=READING_V6_VERSION;product.chapterCount=manifest.length;
   }
+  // New preparation only. The generator and recovery always use the saved
+  // manifest, so earlier paid books keep their chapter identities and budgets.
+  const lifePlan=!spiritInput&&!body.mode&&(Boolean(decision)||product.readingKind!=='single');
+  if(lifePlan){
+    manifest=lifeConsultationManifest(product,manifest,{decision,question:body.question||'',compact:Boolean(persona),spread:tarotOrder?.spread});
+    product.chapterCount=manifest.length;product.manifestVersion=READING_V6_VERSION;
+  }
   analysis.consultation=createConsultation(body.question || '',analysis.topicId || 'general',clock,manifest,kind?.id==='ask');
   if(decision){
     analysis.consultation.questionDecision=decision;
@@ -312,10 +322,10 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
   if(kind){analysis.consultation.consultationKind=kind.id;analysis.consultation.kindVersion=1;analysis.consultation.kindLabel=tarotV3?tarotOrder!.spread.title:kind.label;if(!kind.question)analysis.consultation.period={kind:'default',label:kind.professional?(product.domain==='saju'?'계산된 과거·현재·미래 대운의 흐름':'저장된 계산 기준의 현재 시기와 다음 전환'):'출생 성향과 선택한 상담의 조건'};}
   if(!decision&&(!kind||kind.question)&&!relationship&&!tarotQuestion){
   // Questions are answered before the fixed outline, without reducing paid depth.
-  manifest[0].focus=(manifest[0].consultationLayout===FUSION_BOOK_VERSION?DIRECT_FUSION_ANSWER+' ':'')+'사용자가 입력한 모든 질문에 먼저 직접 답하고 선택 주제와 연결해 해석한다. 질문이 없으면 선택 주제의 핵심 흐름부터 설명한다.';
+  if(!lifePlan)manifest[0].focus=(manifest[0].consultationLayout===FUSION_BOOK_VERSION?DIRECT_FUSION_ANSWER+' ':'')+'사용자가 입력한 모든 질문에 먼저 직접 답하고 선택 주제와 연결해 해석한다. 질문이 없으면 선택 주제의 핵심 흐름부터 설명한다.';
   // Each split question keeps its own answer slot, so a long input only drops the backstory, never a question.
   if(String(body.question||'').trim().length>120)manifest[0].focus+=' '+LONG_QUESTION_BACKGROUND;
-  manifest[0].excludes=[];
+  if(!lifePlan)manifest[0].excludes=[];
   manifest[0].systems=product.systems;
   const cross=await crossDaily;
   contexts[product.domain]!.facts.push(...cross);
@@ -324,14 +334,15 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
   if(!manifest[0].sections)manifest[0].requiredSections=[...(manifest[0].requiredSections || []),'관련 시기'];
   // The question chapter may cross every area, so it keeps only the system-forbidden subjects and drops the
   // sibling-chapter titles the catalog excluded. Ownership is untouched: the other chapters still own their facts.
-  if(v7){const titles=new Set(manifest.map(c=>c.title));const first=manifest[0] as ChapterSpecV7;first.mustNotCover=first.mustNotCover.filter(t=>!titles.has(t));}
+  if(v7&&!lifePlan){const titles=new Set(manifest.map(c=>c.title));const first=manifest[0] as ChapterSpecV7;first.mustNotCover=first.mustNotCover.filter(t=>!titles.has(t));}
   // 12: the fusion opening now answers the question across every system, so the catalog title (첫 체계의 성향) misnames
   // it. It stays distinct from the later '질문에 대한 답' chapter, which goes deeper on the same question.
-  if(manifest[0].consultationLayout===FUSION_LAYOUT_VERSION&&kind?.question){
+  if(!lifePlan&&manifest[0].consultationLayout===FUSION_LAYOUT_VERSION&&kind?.question){
    const prefix=manifest.find(c=>c.layoutRole==='answer')?.title.split(' · ')[0]||'지금의 고민';
    manifest[0].title=`${prefix} · 먼저 짚어 보는 답과 그 바탕`;
   }
   }
+  if(!lifePlan&&!spiritInput&&!body.mode)manifest=withLifeEditorial(manifest);
   manifest=withRequestedPeriodScope(manifest,analysis.consultation.period);
   if(spiritInput){
     spiritEvidence(contexts.saju!);
@@ -557,6 +568,10 @@ export async function generateNextChapter(env: Record<string, unknown>, userId: 
         if(reviewed){generated=reviewed.raw;result=reviewed.body;}
       }
       stage='storage';
+      if(input.chapter.editorialVersion===LIFE_CONSULTATION_VERSION){
+        const warnings=editorialOverlap(result,row.chapters);
+        if(Object.values(warnings).some(Boolean))console.info('[yeongnyangi-editorial]',JSON.stringify({chapter:ordinal,...warnings}));
+      }
       await saveChapterDraft(env,userId,requestId,token,ordinal,{raw:generated,body:result,receipt:sharedProvider.receipt});
     }
     stage='storage';

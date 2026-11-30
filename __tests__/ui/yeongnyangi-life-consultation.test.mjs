@@ -1,0 +1,95 @@
+import '../../scripts/lib/mock-network-guard.cjs';
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+import {createRequire} from 'node:module';
+import path from 'node:path';
+const Module=createRequire(import.meta.url)('node:module');
+const auditBundle=await build({stdin:{contents:`export {editorialOverlap} from './worker/yeongnyangi/fortune/editorial-review';export {validateReadingLanguage} from './worker/yeongnyangi/fortune/reading-locale';`,resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false});
+const auditModule=new Module(path.resolve('life-editorial-test.cjs'));auditModule.paths=Module._nodeModulePaths(process.cwd());auditModule._compile(auditBundle.outputFiles[0].text,auditModule.id);
+const bundle=await build({stdin:{contents:`export * from './worker/yeongnyangi/fortune/life-consultation'; export {products} from './worker/yeongnyangi/payments/catalog'; export {questionManifest,QUESTION_POLICY_VERSION} from './worker/yeongnyangi/fortune/ask/question-policy'; export {consultationBudget,fusionPremiumManifest} from './worker/yeongnyangi/fortune/consultation-budget'; export {StructuredChapterProvider} from './worker/yeongnyangi/providers/chapter';export {deliverChapter} from './worker/yeongnyangi/providers/delivery'; export {CHAPTER_DELIVERY_VERSION,chapterDeliveryFailure} from './worker/yeongnyangi/chapter-delivery-contract';`,resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false});
+const loaded=new Module(path.resolve('life-consultation-test.cjs'));loaded.paths=Module._nodeModulePaths(process.cwd());loaded._compile(bundle.outputFiles[0].text,loaded.id);
+const m=loaded.exports;
+const decision={version:m.QUESTION_POLICY_VERSION,category:'money',target:'self',horizon:'current',situation:'수입을 늘리고 싶어요',options:'현재 일 또는 부업',period:'올해',constraints:'시간이 부족해요',confirmed:true};
+const counts={mackerel:8,salmon:14,flounder:19,tuna:30,assorted:35,omakase:45};
+const base=p=>p.readingKind==='single'?m.questionManifest(p.domain,p.fishId,decision):m.fusionPremiumManifest(p);
+test('all 28 products retain price, paid total budget and distinct life roles without cyclic expansion',()=>{
+ for(const p of m.products){
+  const old=base(p),before=JSON.stringify(old),product=JSON.stringify(p);
+  const rows=m.lifeConsultationManifest(p,old,{decision,question:'수입을 늘리려면 어떻게 해야 할까요?'});
+  assert.equal(rows.length,counts[p.fishId]);assert.equal(new Set(rows.map(r=>r.id)).size,rows.length);
+  assert.equal(new Set(rows.map(r=>r.title)).size,rows.length);
+  assert.deepEqual(rows.slice(0,7).map(r=>r.key),['life-nature','life-answer','life-work','life-money','life-relationships','life-health','life-current']);
+  assert.equal(rows.at(-1).key,'life-priorities');
+  assert.ok(rows.every(r=>r.editorialVersion===m.LIFE_CONSULTATION_VERSION&&r.minimumChars===0));
+  for(let i=0;i<2;i++)assert.ok(Math.abs(rows.reduce((sum,r)=>sum+r.targetChars[i],0)-m.consultationBudget(p.fishId).initial[i])<=rows.length);
+  assert.ok(rows.every(r=>r.sections.length<=20&&r.sections.every(s=>s.minimumChars===0)));
+  assert.equal(JSON.stringify(old),before);assert.equal(JSON.stringify(p),product);
+ }
+});
+test('life areas receive native scoped facts; no health or timing engine is invented for symbolic readings',()=>{
+ for(const domain of ['saju','ziwei','vedic','astrology','sukuyo','tarot']){
+  const p=m.products.find(p=>p.id===domain+'_tuna'),rows=m.lifeConsultationManifest(p,base(p),{decision});
+  for(const row of rows){assert.deepEqual(Object.keys(row.factSelectors),[domain]);assert.match(row.focus,/근거 없는 영역은 개인 운세로 꾸미지/);}
+  const health=rows.find(r=>r.key==='life-health');assert.match(health.focus,/질병.*진단/);
+  if(['sukuyo','tarot'].includes(domain))assert.ok(!JSON.stringify(health.factSelectors).includes('healthBasis'));
+  assert.match(rows.find(r=>r.key==='life-roadmap').focus,/예측과 생활 계획을 구분/);
+ }
+});
+test('chat remains one paid call and its original budget, while gaining eight distinct sections',()=>{
+ const p=m.products.find(p=>p.id==='saju_mackerel'),old=m.questionManifest(p.domain,p.fishId,decision,undefined,'',false);
+ const rows=m.lifeConsultationManifest(p,old,{decision,compact:true});
+ assert.equal(rows.length,1);assert.equal(rows[0].id,old[0].id);assert.deepEqual(rows[0].targetChars,old[0].targetChars);
+ assert.equal(rows[0].sections.length,8);assert.equal(rows[0].sections[1].id,'meaning');
+ assert.equal(rows[0].editorialShape,'sections');assert.deepEqual(rows[0].excludes,[]);
+ assert.ok(rows[0].factSelectors.saju.includes('majorLuck'));
+ assert.match(rows[0].focus,/별도 답변 장이나 다음 장은 없다/);
+});
+test('tarot positions keep one owner and original labels without inventing extra cards',()=>{
+ const p=m.products.find(p=>p.id==='tarot_salmon');
+ const spread={positions:['현재','선택','다음 행동'].map((label,i)=>({id:'p'+i,label,question:label,role:label,readOrder:i}))};
+ const rows=m.lifeConsultationManifest(p,base(p),{decision,spread});
+ assert.match(rows[0].title,/지금의 마음/);
+ for(const position of spread.positions)assert.equal(rows.flatMap(r=>r.sections).filter(s=>s.title===position.label).length,1);
+});
+test('paid short complete chapters pass on the first call, including repeated editorial prose',async()=>{
+ const p=m.products.find(p=>p.id==='saju_mackerel'),rows=m.lifeConsultationManifest(p,base(p),{decision});
+ const context={domain:'saju',engineVersion:'fixture',calculatedAt:'2026-11-30',limitations:[],facts:[{id:'saju.dayMaster',label:'dayMaster',value:'甲'}]};
+ let calls=0;const previous=[];
+ for(const chapter of rows){
+  const body={chapterId:chapter.id,title:chapter.title,summary:'확인할 선택을 정리해 봐요.',analysis:[],example:'',advice:'',persona:'',highlights:[],topics:[],sources:['saju.dayMaster'],blocks:chapter.sections.map(s=>({id:s.id,title:s.title,paragraphs:['지금 맡은 일의 범위를 확인해 봐요.'],sources:['saju.dayMaster']}))};
+  const provider=new m.StructuredChapterProvider({generate:async()=>{calls++;return {result:body,provider:'mock',model:'fixture'};}});
+  const input={deliveryContract:m.CHAPTER_DELIVERY_VERSION,chapter,analysis:{contexts:{saju:context},signals:[],themes:[]},previous};
+  const result=m.deliverChapter(await provider.generateChapter(input),input);
+  assert.equal(result.complete,true);assert.equal(m.chapterDeliveryFailure(result,chapter),'');previous.push(result);
+ }
+ assert.equal(calls,8);assert.equal(previous.length,8);
+});
+test('the same roles and bounded prior conclusions reach prompts in every supported language',async()=>{
+ const p=m.products.find(p=>p.id==='saju_mackerel'),chapter=m.lifeConsultationManifest(p,base(p),{decision})[2];
+ for(const locale of ['ko','en','ja','zh-CN','zh-TW','vi','hi','es','fr','de','nl','ms']){
+  let sent;await new m.StructuredChapterProvider({generate:async value=>{sent=value;return {result:{},provider:'mock',model:'fixture'};}}).generateChapter({chapter,locale,analysis:{contexts:{saju:{domain:'saju',engineVersion:'fixture',calculatedAt:'2026-11-30',limitations:[],facts:[{id:'saju.dayMaster',label:'dayMaster',value:'甲'}]}},signals:[],themes:[]},previous:[{summary:'이전 결론',example:'',topics:['action:ask-scope'],highlights:['이전 결론']}]});
+  assert.match(sent.system,/Each chapter owns one distinct life question/);
+  assert.deepEqual(JSON.parse(sent.domainRules).lifeChapterCarry.usedActions,['ask-scope']);
+ }
+});
+
+test('editorial diagnostics flag paraphrased concepts and opposing actions without mutating output',()=>{
+ const before={highlights:['범위를 합의하라'],topics:['conclusion:agree-scope','action:ask-manager','scene:team-meeting','avoid:quit-now']};
+ const current={highlights:['담당할 일을 먼저 정하세요'],topics:['conclusion:agree-scope','action:ask-manager','scene:team-meeting','action:quit-now']};
+ const original=JSON.stringify(current);
+ assert.deepEqual(auditModule.exports.editorialOverlap(current,[before]),{conclusions:1,scenes:1,actions:1,opposingActions:1});
+ assert.equal(JSON.stringify(current),original);
+ assert.doesNotThrow(()=>auditModule.exports.validateReadingLanguage({title:'今日',summary:'まず相談しましょう。',analysis:['役割を確認してみましょう。'],topics:['action:ask-manager-to-clarify-scope','conclusion:agree-scope-before-changing-career'],highlights:[]},'ja'));
+});
+
+test('compact tarot preserves every stored position in its answer task',()=>{
+ const p=m.products.find(p=>p.id==='tarot_salmon');
+ const spread={positions:Array.from({length:24},(_,i)=>({id:'p'+i,label:'자리 '+i,question:'질문 '+i,role:'해석',readOrder:i}))};
+ for(const compact of [true,false]){
+  const rows=m.lifeConsultationManifest(p,base(p),{decision,spread,compact});
+  assert.ok(rows.every(r=>r.sections.length<=20));
+  const instructions=rows.flatMap(r=>r.sections).map(s=>s.instruction).join('\n');
+  for(const position of spread.positions)assert.ok(instructions.includes(position.label+' ('+position.id+')'));
+ }
+});

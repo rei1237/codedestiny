@@ -18,6 +18,9 @@ export interface ReadingSectionSpec {
   targetChars: [number, number];
 }
 export interface ChapterSpec {
+  /** New preparation only; stored manifests retain their own editorial contract. */
+  editorialVersion?: string;
+  editorialShape?: 'chapters'|'sections';
   questionPolicy?: string;
   // QUESTION_LAYOUT_VERSION / FUSION_LAYOUT_VERSION and the chapter's role in that layout (foundation, question, bonus, life, synthesis).
   consultationLayout?: string;

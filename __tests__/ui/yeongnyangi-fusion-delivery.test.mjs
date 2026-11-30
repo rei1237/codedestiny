@@ -40,11 +40,13 @@ for(const productId of ids)test(`${productId}: engine -> snapshot -> every promp
  const snapshot=structuredClone(row.snapshot),product=row.snapshot.product;
  assert.deepEqual(Object.keys(snapshot.analysis.contexts).sort(),[...product.systems].sort());
  for(const system of product.systems){const c=snapshot.analysis.contexts[system];assert.equal(c.domain,system);assert.ok(c.engineVersion);assert.ok(c.facts.length);assert.ok(c.facts.every(f=>f.id.startsWith(system+'.')));}
- // fusion-book-v3: 30/44 chapters; prevention stands in for the life row '주의 시기' and synthesis stays last.
+ // New preparation stores the fixed life contract; saved snapshots remain authoritative on resume.
  assert.equal(snapshot.manifest.length,productId==='fusion_all'?45:35);
- assert.equal(snapshot.manifest.at(-3).key,'prevention');
- assert.deepEqual(snapshot.manifest.slice(-2).map(chapter=>chapter.layoutRole),['synthesis','synthesis']);
- assert.equal(product.manifestVersion,'destiny-book-v5');
+ assert.equal(snapshot.manifest[0].key,'life-nature');
+ assert.equal(snapshot.manifest[1].key,'life-answer');
+ assert.equal(snapshot.manifest.at(-1).key,'life-priorities');
+ assert.ok(snapshot.manifest.every(chapter=>chapter.editorialVersion==='life-consultation-20261130'));
+ assert.equal(product.manifestVersion,'destiny-book-v6');
  assert.equal(snapshot.questionContract.followups,productId==='fusion_all'?7:5);
  assert.ok(snapshot.questionContract.readingBudget.initial[0]>40000);
  assert.ok(snapshot.manifest.every(chapter=>chapter.systems.length>0));
@@ -64,7 +66,8 @@ for(const productId of ids)test(`${productId}: engine -> snapshot -> every promp
   }
   seen.push(chapter.id);
   const input={chapter,analysis:row.snapshot.analysis,previous:row.chapters};
-  const body=await new m.MockChapterProvider().generateChapter(input);
+  // The fixture supplies provider output. Repeat checks belong to the real delivery path below.
+  const body=await new m.MockChapterProvider().generateChapter({...input,previous:[]});
   outputs.push(body);
   return {provider:'mock',model:'fixture',result:{...body,chapterId:chapter.id,complete:true}};
  };
@@ -111,5 +114,24 @@ for(const productId of ids)test(`${productId}: ask retry keeps the original snap
  if(snapshot.analysis.contexts.tarot){
   const cards=snapshot.analysis.contexts.tarot.facts.find(f=>f.label==='cards');
   assert.ok(cards.value.length);assert.deepEqual(repeated.snapshot.analysis.contexts.tarot.facts.find(f=>f.label==='cards'),cards);
+ }
+});
+
+test('single question preparation fixes life roles for paraphrases, multiple concerns, unknown birth time and every locale',async()=>{
+ const decision={version:'question-consultation-20261007',category:'money',target:'self',horizon:'current',period:'올해',situation:'일과 수입을 살펴보고 싶어요',options:'현재 역할 또는 다른 일',constraints:'생활비',confirmed:true};
+ for(const locale of ['ko','en','ja','zh-CN','zh-TW','vi','hi','es','fr','de','nl','ms']){
+  globalThis.__invariance.rows=new Map();
+  for(const question of ['수입을 늘리려면 어떻게 할까요?','돈과 일, 관계가 함께 고민이에요. 무엇부터 정리할까요?']){
+   const body={productId:'saju_mackerel',profileId:'notime',locale,question,questionDecision:decision};
+   const row=await m.prepareFortune(env,'owner',body),snapshot=structuredClone(row.snapshot);
+   assert.equal(snapshot.manifest.length,8);assert.equal(snapshot.manifest[0].key,'life-nature');
+   assert.equal(snapshot.manifest[1].key,'life-answer');assert.equal(snapshot.manifest.at(-1).key,'life-priorities');
+   assert.equal(snapshot.locale,locale);assert.equal(snapshot.product.priceKRW,10000);
+   assert.equal(snapshot.questionContract.followups,0);
+   // A retry must use a saved historical outline too; it never upgrades that order in place.
+   row.snapshot.manifest=[{...snapshot.manifest[0],id:'historical-first',editorialVersion:undefined}];
+   const historical=structuredClone(row.snapshot);
+   const resumed=await m.prepareFortune(env,'owner',body);assert.deepEqual(resumed.snapshot,historical);
+  }
  }
 });

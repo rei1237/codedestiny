@@ -1,4 +1,5 @@
 import {NATAL_PROFILE_RULE} from '../fortune/shared/natal-profile';
+import {LIFE_CONSULTATION_VERSION,LIFE_CHAPTER_RULE} from '../fortune/life-consultation';
 import {SAJU_LUCK_JUDGEMENT_RULE} from '../../lib/saju-temperament.js';
 import {answerVoiceBlock} from '../../lib/consultation-answer-contract.js';
 import {isFusionBookLayout,isPremiumFusionBookLayout,DIRECT_FUSION_ANSWER} from '../fortune/fusion-book';
@@ -17,7 +18,7 @@ import {systemNames} from '../payments/catalog';
 import {fitChapterFacts} from './input-budget';
 import {READING_V6_VERSION,READING_V7_VERSION,QUESTION_SKY_TWO_STAGE_VERSION,QUESTION_LAYOUT_VERSION,hasReadingSections,isStructuredReading,PROMPT_VERSION,readingPolicies} from '../fortune/reading-policy';
 import {sanitizeQuestionSkyBody,validateQuestionSkyTwoStage} from '../fortune/question-sky-reading';
-import {buildV7ChapterPrompt,v7TimeTheme,type V7PromptChapter,type V7Previous} from '../fortune/reading-v7-prompt';
+import {buildV7ChapterPrompt,v7TimeTheme,v7Carry,type V7PromptChapter,type V7Previous} from '../fortune/reading-v7-prompt';
 import {LENGTH_FAILURES,SENTENCE_BOUNDARY,bodyCharacterCount,normalizeSectionParagraphs,splitSectionParagraph,validateReadingQuality} from '../fortune/reading-quality';
 import {auditV7Chapter,pruneV7Chapter} from '../fortune/reading-v7-quality';
 import {REPEAT_POLICY,pruneRestatements} from '../fortune/reading-restatement';
@@ -582,7 +583,10 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
     const languageContract=readingLanguageInstruction(locale,Boolean(sky||spirit));
     const persona=personaPrompt(input.persona,input.voiceStyle);
     // Placed after the persona; the register stays with the persona and voiceStyle.
-    const voiceBlock=answerVoiceBlock(input.answerVoice??null,{master:input.persona||'yeongnyangi',locale});
+    const voiceBlock=[answerVoiceBlock(input.answerVoice??null,{master:input.persona||'yeongnyangi',locale}),
+      ...(input.chapter.editorialVersion===LIFE_CONSULTATION_VERSION?[LIFE_CHAPTER_RULE,
+        'Write all reader-facing prose in the selected output language. Each chapter owns one distinct life question; do not answer the original question again in every chapter. Keep the provided output schema. In topics use short stable English concept tags: scene: for the concrete example, action: for the proposed action, avoid: for an action advised against, conclusion: for a new conclusion. Reuse an existing concept tag when paraphrasing the same idea. Compare them with lifeChapterCarry: do not repeat a conclusion, scene or action. If advice changes, explain the changed condition; do not quietly contradict earlier advice. In highlights record only this chapter\'s new conclusions.',
+        input.chapter.editorialShape==='sections'?'questionAnswers는 짧은 핵심 답이다. 이 한 장의 nature 소절에서 성향·현재 태도를, meaning 소절에서 상세한 질문 판단을, 나머지 소절에서 각 생활 영역을 다룬다. 다른 장은 없다.':input.chapter.key==='life-nature'?'questionAnswers에는 핵심 답을 간결하게 쓰고 본문은 성향·현재 태도부터 설명한다. 같은 질문의 상세 판단은 답변 장에 맡긴다.':'이번 장의 focus를 첫 문단부터 다룬다. 앞 장의 요약·질문 답·기질 설명으로 시작하지 않는다.']:[])].filter(Boolean).join('\n');
     // combined는 fact만 합치므로 승인 판정 규칙은 원래 context에서 읽는다.
     const approvedSajuRules=contexts.flatMap(c=>c.approvedSajuRules||[]);
     const buildRequest=(facts:DomainContext)=>({
@@ -636,7 +640,7 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
         citationContract: '최상위 sources에는 모든 blocks[].sources의 합집합을 빠짐없이 넣는다. sources는 CALCULATED_DATA.facts의 id를 그대로 사용한다. label이나 새 ID를 만들지 않는다.',
         blockContract: hasReadingSections(input.chapter.version)?'sections의 각 ID에 대응하는 blocks를 순서대로 생성한다. title은 구매 언어로 된 자연스러운 소제목. paragraphs는 각각 500자 이하, 보통 150~350자. 소절 목표 분량이 500자를 넘으면 문장 단위로 끊어 여러 문단으로 나눈다. 본문은 blocks에만 쓰고 analysis는 빈 배열, example과 advice는 빈 문자열이다. 각 block의 sources에 실제 사용한 제공 근거 ID를 넣는다. evidence 소절에는 근거가 제공된 각 체계의 출처를 포함하고 모든 생선에서 서로 다른 실제 근거를 교차 검토하고 근거가 부족하면 개수를 채우기 위해 만들지 않는다. 소절별 minimumChars와 역할을 충족한다.':isStructuredReading(input.chapter.version)?'blocks는 requiredSections의 모든 제목을 그대로 사용하고 문단당 500자 이하의 짧은 해설 문단을 담는다. analysis는 빈 배열. example과 advice는 blocks를 반복하지 않는 사례와 실행이다.':undefined,
         expertSubchapterContract: isStructuredReading(input.chapter.version)?expertSubchapterPromptLines({feature:'전문가 상담',compact:true}):undefined,
-        narrativeTask: !isStructuredReading(input.chapter.version)&&tier==='mackerel'?[
+        narrativeTask: input.chapter.editorialVersion===LIFE_CONSULTATION_VERSION?input.chapter.focus:!isStructuredReading(input.chapter.version)&&tier==='mackerel'?[
           '첫인상만 다룬다. 말이나 일을 시작하기 전에 무엇을 관찰하는 사람인지 한 가지 장면으로 보여준다. 책임 분배 조언은 하지 않는다.',
           '내면의 선택 기준만 다룬다. 두 선택지 사이에서 마음이 움직이는 기준과 그 반대 가능성을 설명한다. 첫인상과 책임 분배를 재설명하지 않는다.',
           '강점이 유용해지는 조건만 다룬다. 막연한 칭찬 대신 어떤 방식으로 강점을 써볼지 보여준다. 앞선 성격 소개를 반복하지 않는다.',
@@ -662,6 +666,7 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
         task: taskRules[input.chapter.theme],
         chapter: input.chapter,
         previousTopics: input.previous.flatMap((p) => p.topics),
+        ...(input.chapter.editorialVersion===LIFE_CONSULTATION_VERSION?{lifeChapterCarry:v7Carry(input.previous as V7Previous[],6000)}:{}),
         previousConclusions: input.previous.map((p) => p.summary.slice(0, 150)),
         previousExamples: input.previous.map((p) => p.example.slice(0, 100)),
         fixedConclusions: fixedConclusions(input.previous),

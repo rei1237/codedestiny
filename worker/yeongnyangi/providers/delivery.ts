@@ -21,8 +21,7 @@ const prose=(value:unknown)=>typeof value==='string'&&!/<\/?[a-z][^>]*>/i.test(v
 const list=(value:unknown)=>Array.isArray(value)?value.map(prose).filter(Boolean):[];
 // A heading over the locale check's 160 characters is cut at a word boundary instead of failing the chapter.
 const clipTitle=(title:string)=>title.length<=160?title:(title.slice(0,160).replace(/\s+\S*$/u,'')||title.slice(0,160)).trim();
-// A length-only failure carries the edited chapter (shortCandidate) so the service can keep it as the
-// best draft or deliver it on the last attempt instead of holding the order (D8).
+// Normalize and deliver complete provider text on the first attempt, including short chapters.
 export function deliverChapter(raw:unknown,input:ChapterRequest):ChapterBody {
   const contracted=input.deliveryContract===CHAPTER_DELIVERY_VERSION;
   let candidate:any=raw;

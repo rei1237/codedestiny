@@ -15,12 +15,10 @@ export const chapterLeaseMs = row => chapterTimeoutMs(row) + 90000;
 export const hasChapterDeliveryContract = row => row?.snapshot?.deliveryContract === CHAPTER_DELIVERY_VERSION ||
   row?.generationCheckpoint?.recoveryPolicy === CHAPTER_DELIVERY_VERSION;
 
-// A truncation and empty-response guard, not the quality length bar: validateChapter keeps the single length
-// repair (reading-quality.ts chapterFloor), and a paid chapter is never withheld for length alone (principle 17).
+// Diagnostic only. A paid chapter is never withheld or retried for length alone.
 export const CHAPTER_DELIVERY_FLOOR_RATIO = 0.3;
 export const chapterDeliveryFloor = chapter => Math.max(120, Math.ceil((Number(chapter?.minimumChars) || 0) * CHAPTER_DELIVERY_FLOOR_RATIO));
-// The server marks a chapter delivered short on its last attempt (or kept over a worse repair); such a chapter
-// keeps only the empty-response guard. Model output never carries this flag (delivery.ts strips it).
+// The server can mark a complete chapter short on its first attempt. Model output cannot set this flag.
 // Length targets are editorial diagnostics, never a paid-delivery barrier.
 // Completeness is checked by section identity and non-empty provider text below.
 
@@ -51,9 +49,5 @@ export function chapterDeliveryFailure(body, chapter, requireEnvelope = true) {
     /"\s*(?:계속됩니다|계속|아직 작성 중입니다|작성 중|generating|loading)[.…]*\s*"/iu.test(text)) return 'CHAPTER_INCOMPLETE';
   return '';
 }
-
-// A body that fails only the length floor: every shape, cutoff and empty-response guard still passes.
-export const shortOnlyChapter = (body, chapter, requireEnvelope = true) => chapterDeliveryFailure(body, chapter, requireEnvelope) === 'CHAPTER_TOO_SHORT' &&
-  !chapterDeliveryFailure({...body, shortDelivery: true}, chapter, requireEnvelope);
 
 export const chapterQualityFailure = code => /^(?:INVALID_CHAPTER|CHAPTER_|DUPLICATE_CHAPTER|QUESTION_ANSWER_INCOMPLETE)/u.test(code || '');
