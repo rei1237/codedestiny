@@ -46,6 +46,29 @@
 - 검수 상점, 카드 테스트 채널, 서버 조회, 테스트 웹훅 목적지와 대상 DB가 같은 격리 환경을 가리킬 때 실행한다. 웹훅은 운영 주문으로 전달되지 않게 하고, 공개 판매가 닫힌 격리 검수 경로에서 가상 계정으로만 주문한다. 주문 금액과 승인 응답의 통화·상점·채널 유형·PG를 대조하고, 임의 카드정보 대신 공급자가 지정한 테스트 수단을 사용한다.
 - 정상 주문은 승인·검증·큐 지연 및 재시도·저장·보관함 재열람까지 재고, 별도 주문은 제공 전에 같은 주문의 전액 취소를 확인한다. 서명된 테스트 웹훅과 포트원 서버 재조회에서 `PAID`·`CANCELLED` 및 누적 취소금액을 각각 대조한다. 검수 상점 거래 결과와 실제 운영 계약 조건은 각각 기록한다.
 
+## 전용 토스페이먼츠 V2 카드 검수
+
+2026-11-30 대표상점의 **테스트** 환경에 일반결제 채널 `연이 검수 토스페이먼츠 V2 테스트 카드`를 생성했다. 토스페이먼츠 신모듈의 공용 테스트 MID는 `iamporttest_3`이고 카드 테스트는 실제 출금 없이 처리된다. 콘솔에서 테스트 채널 3개와 실연동 채널 3개를 확인했다. [포트원 출금 여부 안내](https://help.portone.io/content/test-mode-cancel) · [토스페이먼츠 V2 일반결제](https://developers.portone.io/opi/ko/integration/pg/v2/tosspayments?v=v2)
+
+1. 검수 PC의 `.tmp/yeoni-v2-card/public-channel.json`에 해당 상점의 공개 `storeId`와 해당 채널의 공개 `channelKey`를 저장한다. 검수 도구는 콘솔에서 확인한 두 값의 지문을 검사한다. 동일 상점의 결제 조회·취소용 V2 API secret은 로컬 프로세스 환경변수 `YEONI_QA_PORTONE_API_SECRET`으로 주입한다.
+2. Node 24에서 `node scripts/qa/yeoni-portone-card.mjs serve`를 실행한다. 주문 생성 화면은 `http://127.0.0.1:9417/`이고 외부 수신 전용 포트는 `127.0.0.1:9418`이다. 임의 경로는 404로 응답한다. 전용 HTTPS 터널을 수신 전용 포트에 연결하고 그 origin을 `.tmp/yeoni-v2-card/webhook-origin.txt`에 한 줄로 기록한다. 허용하는 호스트는 `yeoni-card-qa.code-destiny.com`과 Cloudflare Quick Tunnel 호스트다. 수신 경로의 일회성 난수 응답이 일치할 때만 결제창을 연다.
+3. 로컬 화면의 **테스트할 카드사**에서 카드사를 고르고 **테스트 결제창 열기**를 누른다. SDK에 전용 채널·상품 가격·검수 주문 번호·주문별 `noticeUrls`와 `card.cardCompany`를 전달해 카드사 자체 인증창을 연다. 결과는 이 작업트리의 `.tmp/yeoni-v2-card/orders.sqlite`에만 저장한다. 웹훅 알림을 받으면 인증한 PortOne API에서 해당 주문을 재조회한다. 상점·채널·MID·카드수단·전액이 일치해야 mock 결과를 생성한다. [토스페이먼츠 카드사 다이렉트](https://developers.portone.io/opi/ko/integration/pg/v2/tosspayments?v=v2) · [주문별 웹훅과 서버 재조회](https://developers.portone.io/opi/ko/integration/webhook/readme-v2?v=v2)
+4. `node scripts/qa/yeoni-portone-card.mjs status`로 검수 주문 번호를 확인한다. `refresh <주문번호>`와 `cancel <주문번호>`도 같은 도구로 실행한다. 전액 취소 후 조회 표의 승인·수신·생성·취소 시각과 결과 삭제를 확인한다. 이 도구가 측정하는 시간에는 배포된 Worker 큐 대기나 실제 모델 응답 시간이 포함되지 않는다. 서명 웹훅 검수에는 별도 테스트 서명 키가 필요하다.
+
+독립 회귀 검사는 `node --test scripts/qa/yeoni-portone-card.test.mjs`이고 기존 상품의 모의 주문·큐·UI 검사는 `npm run qa:yeoni-beauty`다. 검수가 끝나면 검수 터널과 로컬 서버를 종료한다. 운영 판매 조건은 공통 상품 계약의 `saleTerms: null`이다.
+
+### 현대카드 검수 실측
+
+2026-11-30 KST에 카드사 자체창에서 인증한 무출금 테스트 주문의 V2 조회 결과는 `TEST / TOSSPAYMENTS / PaymentMethodCard / HYUNDAI_CARD`였다. 상품 금액 20,000원과 검수 상점·채널·MID를 대조했다.
+
+| 확인 항목 | 결과 |
+|---|---|
+| 승인 및 mock 결과 | PG 승인 시각 15:28:22. 서버가 승인 상태를 검증한 시각은 15:28:23.021, 결과 저장 후 PG가 204 응답을 기록한 시각은 15:28:23.059였다. 당시 생성 시각 칼럼에는 생성 직전의 검증 시각을 기록해 저장 완료 시각은 이 두 시각 사이로 확인된다. 별도 재조회에서 결과 해시와 생성 시각이 일치했다. |
+| 전액 취소 | PG 15:29:14, `CANCELLED`, 취소 내역 `SUCCEEDED`, 20,000원 전액. 취소 웹훅 204 응답 15:29:14.864. 카드사 테스트와 앞선 간편결제 테스트 두 주문 모두 최종 취소됐고 격리 DB에 남은 결과 원문은 0건이다. |
+| 웹훅 검증 | PG 발송 내역의 `Transaction.Ready`, `Transaction.Paid`, `Transaction.Cancelled` 모두 전용 호스트에서 204 성공. PortOne 콘솔의 기존 V2 테스트 전용 시크릿을 메모리에서 사용해 세 발송 원문 모두 HMAC과 발송 시각을 대조했다. 실시간 검수 수신기는 인증된 REST 재조회로 상태를 확정한다. |
+
+전용 터널과 서버 프로세스는 검수 후 종료했다. 재사용 시 Cloudflare **Networking → Tunnels → yeoni-card-qa**에서 이 커넥터의 토큰을 프로세스 환경 `TUNNEL_TOKEN`으로만 전달하고 `cloudflared tunnel --no-autoupdate --protocol http2 run`을 실행한다. 작업트리에서 위의 `serve` 명령을 실행하면 새로운 임시 수신 경로를 만든다. 이 수치는 격리한 단일 mock 결과의 관측치이며 배포된 큐의 시간 표본은 별도다.
+
 ## 7단계 검수 증거
 
 | 시나리오 | 확인한 동작 |
