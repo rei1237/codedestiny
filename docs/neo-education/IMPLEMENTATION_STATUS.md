@@ -12,7 +12,7 @@ next: 신규 판매 조건 정본은 LAUNCH_READINESS.md. 계약·동의 발급�
 - 후속 `765c762a7a`: 구매 당시 정책/운영 버전과 같은 주문에만 입력 최소화를 적용. 기간 변경의 과거 구매 소급 적용 방지.
 - 변경 목록·설정·외부 결정/실검증 구분·롤백 주의점: [LAUNCH_READINESS.md](LAUNCH_READINESS.md). 과거 DATA_PRIVACY_SPEC의 “환급 API 없음”을 실제 주문/환급 구현 상태로 정정했다.
 - targeted Node15/15, 네오 주문/결제 모의 Jest30/30 통과. 보관 버전 추가 검사4/4 통과. `node scripts/neo-education-readiness.mjs --require-ready`는 예상대로 exit1(미승인 판매 차단).
-- `npm run check:fast -- --plan`: critical. 최초 실행은 공통 인증/결제78가드·lint 통과 후 sitemap lastmod 의존 서명 드리프트로 중단. 공식 `npm run sitemap:generate`로 URL1118개를 유지하며 서명/수정일을 갱신했다. 최신 main 기준 `check:fast -- --base=4caaa6ec8dd248e2b840258cf6cc121dd07327fe` 재검증 중이며 완료 결과는 아래에 추가한다.
+- `npm run check:fast -- --plan`: critical. 최초 실행은 공통 인증/결제78가드·lint 통과 후 sitemap lastmod 의존 서명 드리프트로 중단. 공식 `npm run sitemap:generate`로 URL1118개를 유지하며 서명/수정일을 갱신했다. 최신 main 기준 `check:fast -- --base=4caaa6ec8dd248e2b840258cf6cc121dd07327fe` 재실행 exit0: 결제78가드·lint·typecheck·Node6198/6198·정책 회귀·Worker dry-run build·Jest525스위트9197테스트 통과, 기존1skip 유지. 실서비스 확인을 대신하는 결과가 아니다.
 - 원격 main `4caaa6ec8dd248e2b840258cf6cc121dd07327fe` [CI 성공](https://github.com/rei1237/codedestiny/actions/runs/46359034456) 확인 후 문서 변경4개를 충돌 없이 통합했다.
 - 이번 작업의 실 PG·실 LLM·운영 DB 접근·운영 배포·판매 활성화는 미실시. UI/공개 URL/SEO 화면 변경 없음.
 

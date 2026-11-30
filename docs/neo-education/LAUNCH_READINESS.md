@@ -51,6 +51,6 @@
 
 - targeted Node: 15/15 통과(정책 날짜·증빙, 입력 정리·경합·재열람, 기존 삭제/철회).
 - targeted Jest: 네오 실제 상태 머신+모의 외부 연동 30/30 통과. 기존 구매 소유권·동의 확인 및 재생성 없음 포함.
-- check:fast 계획: critical 자동 승격. 전체 결과와 전달 SHA는 IMPLEMENTATION_STATUS에 기록한다.
+- check:fast: critical 자동 승격, 최신 main 기준 전체 재실행 exit0. 공통 결제78가드·lint·typecheck·Node6198/6198·정책/Worker build·Jest525스위트9197테스트 통과(기존1skip). 전달 근거는 IMPLEMENTATION_STATUS와 Git 이력을 따른다.
 - UI/SEO 공개 화면·URL·가격·본문·robots/색인 정책 변경 없음. 공통 설정의 의존 서명이 바뀌어 필수 생성기로 sitemap-lastmod 원장과 사이트맵 수정일을 갱신했다(URL1118개 동일). 이번 변경의 모바일/데스크톱 신규 시각 검수는 하지 않았으며 관리자 JSON·서버 로직을 변경했다.
 - 실결제·실 LLM·운영 DB 읽기/쓰기·운영 배포/신규 판매 활성화는 실행하지 않았다.

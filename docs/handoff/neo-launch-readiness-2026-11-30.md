@@ -1,7 +1,7 @@
 ---
-status: in-progress
+status: done
 updated: 2026-11-30
-next: 판매 준비·입력 최소화 변경을 mock 검증하고 문서 갱신 후 커밋·main 전달·자기 워크트리 정리
+next: LAUNCH_READINESS.md의 미확인 계약·동의 발급·보관 정책·실환경 검수 조건을 운영자가 확정한 뒤 후속 연동. 신규 판매 비활성 유지.
 ---
 
 ## 첫 행동
@@ -12,8 +12,9 @@ next: 판매 준비·입력 최소화 변경을 mock 검증하고 문서 갱신 
 - 워크트리: `D:\Development\code-destiny\.worktrees\neo-launch-readiness-20261130-140944`
 - 브랜치: `wt/neo-launch-readiness-20261130-140944`, 시작 SHA `33148b0d5ebb02c292741e9a9eb30cee87838446`.
 - 원래 main에는 다른 세션의 미커밋 변경 123개가 있었다. 원래 main 파일을 수정·reset·stash하지 않는다.
-- 구현 `cea7541e1a`, 구매 버전 보존 `765c762a7a` 커밋. CI 성공한 원격 `4caaa6ec8d`의 문서4개를 통합했다. 아직 push 전이다.
-- targeted Node15/15·Jest30/30·보관 버전 회귀4/4 통과. 첫 check:fast는 결제78가드·lint 통과 후 sitemap-lastmod 드리프트로 중단. 공식 생성기로 갱신 후 `.tmp/neo-readiness-check-fast-rerun.log`에 최신 main 기준 critical 재실행 중(세션48204). 결과를 확인하고 전달한다.
+- 구현 `cea7541e1a`, 구매 버전 보존 `765c762a7a`, 문서/생성물 `626272807f`. CI 성공한 원격 `4caaa6ec8d`의 문서4개를 통합했다. 원격 전달 SHA·최종 CI 상태·정리 결과는 이 문서 갱신 후 실행하는 Git 전달 기록과 최종 보고를 따른다.
+- targeted Node15/15·Jest30/30·보관 버전 회귀4/4 통과. 첫 check:fast는 결제78가드·lint 통과 후 sitemap-lastmod 드리프트로 중단. 공식 생성기로 갱신했다.
+- 최신 main 기준 critical 재실행 exit0: 결제78가드·lint·사이트맵·typecheck·Node6198/6198·결제/상담 회귀·Worker dry-run build·Jest525스위트9197테스트 통과(기존1skip). 로그는 자기 워크트리 정리 시 삭제하며 실측은 이 문서와 구현 상태에 보존한다.
 
 ## 승인 상태
 - 2026-11-30 요청: “네오의 신규 판매 활성화에 필요한 남은 조건을 확인하고, 구현 가능한 부분은 마무리해줘. 실제 확인이나 승인이 필요한 항목은 구분해서 알려줘.”
@@ -39,7 +40,7 @@ next: 판매 준비·입력 최소화 변경을 mock 검증하고 문서 갱신 
 - [x] 사용자 계약/확인 수단 없음 반영
 - [x] 준비 상태·정책 날짜 검증 코드
 - [x] 완료 입력 최소화·재열람 보존 코드
-- [ ] targeted mock 및 check:fast 검증
+- [x] targeted mock 및 check:fast 검증
 - [x] LAUNCH_READINESS와 개인정보 명세·구현 상태 갱신
-- [ ] 커밋·pre-push·main 전달·CI 최종 확인
-- [ ] 상태 done·임시 파일/자기 워크트리 배수
+- [x] 구현/문서 커밋과 최신 main 통합. 후속 전달 검사는 `check:pre-push`, `git push origin HEAD:main`, 최종 CI1회 확인이며 결과는 최종 보고에 기록
+- [x] 구현 상태 done. 자기 워크트리/임시 파일 배수는 원격 전달 성공 확인 후 공식 스크립트로 실행
