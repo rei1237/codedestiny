@@ -20,6 +20,7 @@ import { fileURLToPath } from "node:url";
 
 import { extractObjectLiteral } from "./lib/feature-marketing-extract.mjs";
 import { loadTsModule } from "./lib/load-ts-module.mjs";
+import { verifyNeoEducationPresentation } from './lib/neo-education-presentation-contract.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SHELL = resolve(ROOT, "index.html");
@@ -326,6 +327,23 @@ if (!FEATURE_KEY_PRICE_TABLE[HEUKWOL_FEATURE] || !heukwolPage.includes('월별 �
   fail(HEUKWOL_FEATURE + ': 전용 페이지의 구성·서버 가격 안내를 확인하세요.');
 } else {
   dedicatedCopy.set(HEUKWOL_FEATURE, { source: 'heukwol-dedicated-page' });
+}
+// 네오 교육도 전용 안내·입력 화면을 쓴다. 실제 화면을 검증한 경우에만
+// 전용 카피로 인정하며, 셸 팝업에 사용하지 않는 카피를 중복 등록하지 않는다.
+const { NEO_EDUCATION_PRODUCT, NEO_EDUCATION_SETTINGS, canStartNeoEducationPurchase } = await import('../lib/neo-education/product.mjs');
+const neoEducationErrors = verifyNeoEducationPresentation({
+  page: readFileSync(resolve(ROOT, 'app/neo-education/page.tsx'), 'utf8'),
+  client: readFileSync(resolve(ROOT, 'app/neo-education/NeoEducationClient.tsx'), 'utf8'),
+  homeHtml: html,
+  product: NEO_EDUCATION_PRODUCT,
+  settings: NEO_EDUCATION_SETTINGS,
+  registry: FEATURE_KEY_PRICE_TABLE[NEO_EDUCATION_PRODUCT.key],
+  canPurchase: canStartNeoEducationPurchase(),
+});
+if (neoEducationErrors.length) {
+  neoEducationErrors.forEach(message => fail(`${NEO_EDUCATION_PRODUCT.key}: ${message}`));
+} else {
+  dedicatedCopy.set(NEO_EDUCATION_PRODUCT.key, { source: 'neo-education-dedicated-page' });
 }
 const highPrice = Object.entries(FEATURE_KEY_PRICE_TABLE)
   .map(([key, value]) => [key, Number(value?.amountKRW) || Number(value?.cost) * 100])
