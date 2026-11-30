@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-11-30
-next: f32c9b5542의 필수 CI와 전체 Secret Scan 성공을 확인한 뒤 production 배포·동일 SHA·큐 소비자·읽기 건강 집계를 확인하고 문서와 자기 워크트리를 정리한다.
+next: a2ac4102d4의 필수 CI·Secret Scan 및 관련 게이트 성공 후 최신 main을 재확인하여 production 배포·동일 SHA·큐 연결·읽기 건강 집계를 확인하고 문서와 자기 워크트리를 정리한다.
 ---
 
 # 꿀꿀운세 유료 LLM 전달 안정화
@@ -196,3 +196,16 @@ next: f32c9b5542의 필수 CI와 전체 Secret Scan 성공을 확인한 뒤 prod
 - 완료 이메일은 `ggul-delivery-notifications.js`가 기존 `worker/lib/resend.js`의 `sendEmail`을 직접 재사용한다. 영냥이 완료 메일·결제 영수증도 같은 전송기이며 기존 키/발신자 설정을 사용한다. 준비한 Worker settings 읽기는 필요한 메일 바인딩 존재 boolean만 출력한다. 실메일 발송·고객 재전송은 실행하지 않는다.
 - 워크트리 전체 링크를 읽기 검사한 결과 공유 `node_modules` 정션 하나뿐이며, `apps/toss/node_modules`는 독립 설치다. 두 체크아웃의 remove-worktree.mjs SHA256은 동일하다. 마지막 문서 전달 후 main 포함·clean을 확인하고 다른 체크아웃에서 기존 remover로 자기 워크트리만 배수한다.
 - **Secret Scan46329251236 success**(5분8초), watch73659 exit0. 공식 Linux 로그가14,417 commits·약1.22GB의 전체 도달 가능 이력을 검사하고 `no leaks found`를 출력했다. 정확한 역사적 지문 한 건으로 오탐이 해소됐으며 현재는 필수 CI46329251110의 Build·Static·aggregate 완료가 남았다.
+
+## 2026-11-30 두 번째 동시 통합 및 실제 빌드 차단 보완 — 최신 정본
+
+- f32c9b 필수 CI46329251110은 **success**(Type/lint1분21초, Build8분7초, Static15분56초, aggregate7초). watch76933 exit0. Secret Scan success와 함께 배포 조건을 충족했으나 배포 직전 main이 다시 전진했다.
+- 새 원격 main `f4aa68c5f2fc1b1b96b839a017fb6db34bd7b677`은 다른 세션의 네오 교육 기능 및 SEO/Sukuyo 수정147파일을 포함한다. 이번에는 실제 제품 변경이 있어 이전 소스와 동일하게 취급하지 않는다. 원격 변경과 자기 문서 커밋을 `9717541b03d3db9d9db7b7b4875b89e639584e62`로 통합했다. 자기 문서 외 원격 변경을 임의로 제거하거나 다른 세션 문서를 다시 열지 않는다.
+- 네오 통합 소스 `218a4cedd5c438434aad837c04f132ed9372a0e2`의 [CI46329958600](https://github.com/rei1237/codedestiny/actions/runs/46329958600) 중 **Critical job141557389818 success**: Jest525 suites/9,196 tests PASS+기존1skip, Toss1,813/1,813 PASS, Linux AIT85,653,009·expanded98,840,439bytes·2,045files/100,000,000제한 PASS. 최신 번들 실측은 이 수치이며 앞의98,681,966은 이전 제품 소스의 이력이다.
+- 네오 판매 경계는 실제 모듈 import로 확인했다: `newSalesEnabled=false`, `fulfillmentReady=false`, `canStartNeoEducationPurchase()=false`, `neoEducationPolicyActivation().allowed=false`. 정책 draft/effectiveAt null, noindex 유지. 배포 승인으로 신규 판매·부속정책 시행을 열지 않는다.
+- 위 통합 CI의 Build job141557389790은 `out/neo-education/policy`가 루트 기본 description을 상속하여 adsense-readiness에서 실패했다. f4에도 같은 파일이었으므로 원인을 재확인하고 **metadata description 한 항목만** 보완했다. 초안·준비 상태·현행 정책 안내를 요약하며 본문·robots·가격·개인정보/결제 정책·판매 게이트를 바꾸지 않는다.
+- 수정 커밋/원격 main: **`a2ac4102d4f79c802edc45c510bb586ccbd00f18`**, `fix(seo): describe the draft Neo education policy page`. ESLint0오류(기존링크경고20), 전체 incremental typecheck, diff check, 커밋트리 pre-push PASS. check:fast 계획은 standard(`.tmp/toss-policy-description-plan.log`); 문구1개 변경이라 이미 통과한 전체 Node/Jest를 로컬에서 반복하지 않았고 실제 Pages 산출물 검증은 공식 CI가 수행한다.
+- a2 push는 f4에 대한 정상 fast-forward. 그 사이의 자기 문서1bc0e6e164/fdea97b2f3과 통합 커밋도 포함됐다. 최신 main의 추가 변경은 dispatch 직전에 다시 확인한다.
+- 현재 [CI46331665923](https://github.com/rei1237/codedestiny/actions/runs/46331665923) watch **session23045** (`.tmp/toss-policy-main-ci.log`), [Secret Scan46331665903](https://github.com/rei1237/codedestiny/actions/runs/46331665903) watch **session79574** (`.tmp/toss-policy-secret-scan.log`). 같은 SHA의 Paid Flow Gates46331665905, AI Locale Gate46331665983도 최종 결과 확인 대상. 새로운 production dispatch는 아직 한 번도 실행하지 않았다.
+- 이전 f4 Secret Scan46330743124는 success, watch97183 exit0. f4 CI46330743133 watch24091은 `.tmp/toss-latest-main-ci.log`에 계속 기록 중이며 기존 description 누락 Build 실패가 예상된다. 소스218의 Critical success는 확보했다. 최신 a2의 필수 CI/관련 게이트가 성공하면 실패한 이전 커밋을 다시 배포하지 않는다.
+- 다음 절차는 최신 검사 성공→fetch/원격 diff 확인→`gh workflow run cloudflare-pages-deploy.yml --ref main -f mode=production`→실제 dispatch headSha 검증→workflow 완료→Pages/Worker 동일 SHA→큐 consumers/bindings/초기 동시성→메일 설정 boolean→읽기 집계/비로그인401 확인이다. 배포 이후에만 자기 문서 done과 상세 결과를 커밋·pre-push·push한 뒤 자기 워크트리를 안전하게 배수한다. 기존 과거 고객 재생성·환불과 새 판매 활성화는 별도 승인 경계다.
