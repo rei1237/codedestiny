@@ -121,3 +121,39 @@ mock에서 결제 전 저장 실패 차단, 중복 메시지, 발행 실패 복�
 
 토스 mock 화면360/390/430/1280px와 네 반응·대사를 확인했다.100MB 검사는 변경하지 않았으며,
 최종 Linux CI와 운영 릴리스 결과는 인수인계 정본에 기록한다.
+
+### 2026-11-30 최종 통합 검증
+
+위의 미실행·차단 기록은 각 시점의 이력이다. 승인 후 전체 Node 6,117개와 Jest 521 suites,
+9,137 tests가 한 실행에서 통과했다(기존 1skip). 첫 main CI의 동물 토템 브라우저 검증은
+새 입력 저장 API를 허용하지 않은 mock 때문에 실패했고, 저장 순서·실패 시 구매 차단을
+확인하는 fixture로 보완했다. 이후 [필수 CI46326203439](https://github.com/rei1237/codedestiny/actions/runs/46326203439)가 통과했다.
+
+다른 세션의 네오 교육·SEO 변경을 보존해 통합했다. 네오 통합 소스 `218a4cedd5`의
+[Critical 검사](https://github.com/rei1237/codedestiny/actions/runs/46329958600/job/141557389818)는
+Jest 525 suites·9,196 tests PASS(기존 1skip), Toss 1,813/1,813 PASS였다.
+최신 Linux 번들은 expanded **98,840,439 bytes**, AIT **85,653,009 bytes**, 2,045파일이다.
+100,000,000 bytes 제한을 유지한 실측이며, 앞의 Windows 수치는 이전 제품 소스 기준이다.
+
+이 통합에서 드러난 네오 교육 정책 페이지의 description 누락은 `a2ac4102d4`에서
+metadata 한 항목만 보완했다. 초안·준비 상태와 현행 정책을 설명하며 본문·noindex·가격을
+바꾸지 않았다. `newSalesEnabled`, `fulfillmentReady`, 구매 가능 판정과 정책 활성화 판정은
+모두 false로 유지한다.
+
+Secret Scan은 과거 테스트 fixture의 정확한 commit/file/rule/line 지문 한 건만 기존
+`.gitleaksignore` 기준선에 추가한 뒤 전체 이력 검사에서 통과했다. 탐지 규칙이나 한도를
+완화하지 않았다. 최신 `a2ac4102d4`의
+[Secret Scan46331665903](https://github.com/rei1237/codedestiny/actions/runs/46331665903)도 통과했다.
+
+운영 승격 직전 읽기에서 Pages와 Worker는 모두 `29c6779a4ddabb2a59689cfad71e151731240942`였다.
+완료 이메일은 영냥이·결제 영수증과 같은 `worker/lib/resend.js` 전송기를 재사용한다.
+실메일 발송 및 기존 고객 결과 재생성·환불은 이번 검증에 포함하지 않는다.
+
+후속 정적 검사에서 새 네오 상품이 결제 P0 조사표에 빠진 점을 확인해 기존 생성기로
+`docs/payments/payment-p0-inventory.{json,md}`를 갱신했다. 상품은174→175종이며 기존174종의
+가격·정책 필드는 동일하다. 소스 증빙·해시·줄번호도 생성 시점 기준으로 갱신했다.
+
+네오 교육의 설명·가격·판매 준비 문구는 전용 화면에 이미 있었으나 공용 카피 검증기가
+그 화면을 대조하지 않았다. 영냥이·네오 이메일·흑월과 같은 전용 화면 검증 경로에 연결해
+실제 상품상수·서버 가격·홈 진입점·구매 차단·noindex를 확인하도록 했다. 제품·UI 문구는
+바꾸지 않았다. 가격 불일치와 안내·차단 누락을 거부하는 변이 회귀9개가 통과했다.

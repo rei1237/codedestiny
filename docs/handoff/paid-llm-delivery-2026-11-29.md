@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-11-30
-next: a2ac4102d4의 필수 CI·Secret Scan 및 관련 게이트 성공 후 최신 main을 재확인하여 production 배포·동일 SHA·큐 연결·읽기 건강 집계를 확인하고 문서와 자기 워크트리를 정리한다.
+next: 결제 P0 인벤토리 재생성과 미실행 후속 정적 검사 검증을 main에 전달하고 새 필수 CI 및 결제 게이트 재실행 성공 후 승인된 production 배포와 정리를 완료한다.
 ---
 
 # 꿀꿀운세 유료 LLM 전달 안정화
@@ -209,3 +209,17 @@ next: a2ac4102d4의 필수 CI·Secret Scan 및 관련 게이트 성공 후 최�
 - 현재 [CI46331665923](https://github.com/rei1237/codedestiny/actions/runs/46331665923) watch **session23045** (`.tmp/toss-policy-main-ci.log`), [Secret Scan46331665903](https://github.com/rei1237/codedestiny/actions/runs/46331665903) watch **session79574** (`.tmp/toss-policy-secret-scan.log`). 같은 SHA의 Paid Flow Gates46331665905, AI Locale Gate46331665983도 최종 결과 확인 대상. 새로운 production dispatch는 아직 한 번도 실행하지 않았다.
 - 이전 f4 Secret Scan46330743124는 success, watch97183 exit0. f4 CI46330743133 watch24091은 `.tmp/toss-latest-main-ci.log`에 계속 기록 중이며 기존 description 누락 Build 실패가 예상된다. 소스218의 Critical success는 확보했다. 최신 a2의 필수 CI/관련 게이트가 성공하면 실패한 이전 커밋을 다시 배포하지 않는다.
 - 다음 절차는 최신 검사 성공→fetch/원격 diff 확인→`gh workflow run cloudflare-pages-deploy.yml --ref main -f mode=production`→실제 dispatch headSha 검증→workflow 완료→Pages/Worker 동일 SHA→큐 consumers/bindings/초기 동시성→메일 설정 boolean→읽기 집계/비로그인401 확인이다. 배포 이후에만 자기 문서 done과 상세 결과를 커밋·pre-push·push한 뒤 자기 워크트리를 안전하게 배수한다. 기존 과거 고객 재생성·환불과 새 판매 활성화는 별도 승인 경계다.
+
+## 2026-11-30 결제 인벤토리 정합 보완 — 최신 정본
+
+- a2의 CI46331665923은 Type/lint(1분1초), Build(7분30초) PASS 후 Static job141562812040에서 실패했다. i18n 검사는 PASS였다. 실제 실패는 다음 결제 경계 단계의 `verify:payment-p0-inventory`: 새 catalog `neo-education-career` 한 종이 생성된 조사표에 없었다. 배포는 아직 dispatch하지 않았다.
+- 기존 `npm run audit:payment-p0-inventory`로 `docs/payments/payment-p0-inventory.json`과 `.md`만 재생성했다. 정합 검사175종 PASS. 의미 비교는174→175종, 추가1/삭제0/기존174상품 catalog 필드(가격·정책 포함) 변경0. JSON 소스 증빙2795→2844 및 해시·줄번호가 함께 갱신되어 diff가 크지만 기존 생성기 산출물을 그대로 보존했다(1,804,147bytes). 제품·검증기·CI 한도 변경 없음.
+- 실제 모듈을 다시 import하여 네오 `newSalesEnabled=false`, `fulfillmentReady=false`, `canStartPurchase=false`, `policyAllowed=false` 확인. 인벤토리 등재는 판매 활성화가 아니다.
+- 새 변경은 check:fast 계획/실행 모두 fast 문서 등급 PASS. 원격 main은 마지막 fetch에서 a2ac4102d4 그대로, 로컬 HEAD632e8e5b52에 문서만 추가 중이다.
+- a2 Secret Scan46331665903 success(5분37초), AI Locale Gate46331665983 success. Paid Flow Gates46331665905의 job141563606370은 **91/91 PASS, 실패0** 출력 후 잡 전체20분 한도로 failure였다(npm test1037.7초). 검사 실패와 workflow 실패를 구분한다. 조건·한도 변경 없이 GitHub failed-job 재실행 한 번을 시작했고 watch session70492(`.tmp/toss-policy-paid-gates-rerun.log`)가 진행 중이다.
+- 실패 지점 이후 workflow의 npm/node 명령42개를 `.tmp/toss-ci-after-inventory.mjs`로 추출했다. `LLM_DRY_RUN=true`, `WORKERS_AI_ENABLED=false`로 실행 중(session26067, `.tmp/toss-ci-after-inventory.log`). 통과한 전체 Node/Jest를 다시 실행하는 대신 미실행 정적·mock 경계를 확인한다. 실결제·실LLM·실메일 호출 없음.
+- 운영 승격 전 읽기에서 Pages·Worker 모두29c6779a4ddabb2a59689cfad71e151731240942. 자기 워크트리 전체 링크 재확인 결과 공유 root node_modules 정션 하나뿐이다. 원래 main의 다른 세션 dirty 변경·워크트리는 계속 보존한다.
+- 후속42개 중 `verify:feature-marketing-schema`에서 두 번째 누락을 발견했다. 실제 네오 교육 전용 화면·홈 카드에는 설명/가격/준비 상태가 이미 있으므로 카피를 중복 생성하지 않는다. 기존 dedicatedCopy(영냥이/네오이메일/흑월과 같은 방식)에 실제 화면 검증을 추가했다. 변경은 `scripts/verify-feature-marketing-schema.mjs`, `scripts/lib/neo-education-presentation-contract.mjs`, `__tests__/ui/neo-education-presentation-contract.test.mjs`뿐이다. 제품/UI/정책/가격 변경0.
+- 새로운 계약은 서버/상품/홈 가격, 설명 범위, 실제 구매 차단 연결, noindex, 판매 준비 상태를 대조한다. 누락·드리프트 변이9개와 schema 자체·ESLint PASS. `check:fast --plan --base=a2ac4102d4`는 critical이며 분류나 검사 조건을 낮추지 않았다. 제품소스가 같으므로 기존 전체 Node/Jest를 로컬에서 다시 반복하지 않고 새 회귀와 미실행 후속 단계에 집중했다. 앞선 문서만 변경된 상태의 check:fast 실행 PASS와 이 새 critical 계획은 구분한다.
+- 남은21개 명령은 marketing-schema부터 `.tmp/toss-ci-after-inventory.mjs`로 이어 실행해 **21/21 PASS, exit0**(session26136, `.tmp/toss-ci-after-marketing.log`). 앞서 통과한21개와 합쳐 실패 지점 이후42개 명령을 모두 검증했다. `verify:guard-wiring`도331개 검증기 중 배선278개, 배포 게이트27/27 PASS. 인벤토리 생성기는 scripts/tests/docs를 제외하므로 이 검증기 추가가 생성물 입력을 바꾸지 않는다.
+- 인벤토리 커밋 `b2ea7522c3` 완료. 새 verifier·회귀·진행 문서를 커밋하고 pre-push 후 안전하게 main에 전달한다. 다음 후보가 정적 검사를 생략하면 새 aggregate 성공과 이번 후속42개 실제 실행 근거를 구분한다.
