@@ -27,10 +27,10 @@ test('tuna legacy scalar duplication cannot discard complete section content or 
  assert.equal(raw.example,example,'new response normalization is non-mutating');
 });
 
-test('completion rejects malformed JSON, wrong identity, missing sections and short/cut content',()=>{
+test('completion rejects malformed JSON, wrong identity, missing sections and cut content',()=>{
  const raw=complete();
  for(const value of [JSON.stringify(raw).slice(0,-1),{...raw,chapterId:'other'},
-   {...raw,blocks:raw.blocks.slice(1)},{...raw,blocks:raw.blocks.map(b=>({...b,paragraphs:['짧은 문장입니다.']}))},
+   {...raw,blocks:raw.blocks.slice(1)},{...raw,blocks:raw.blocks.map(b=>({...b,paragraphs:[' ']}))},
    {...raw,persona:'이하 생략'}])assert.throws(()=>m.deliverChapter(value,input));
  assert.equal(m.deliverChapter(JSON.stringify(raw),input).complete,true);
 });
@@ -63,14 +63,14 @@ test('every v6 money chapter of all four saju fish tiers is deliverable without 
  }
 });
 
-test('delivery length only catches empty or cut-off replies: 40% of the minimum is delivered, 15% is too short',()=>{
+test('complete section content is delivered immediately at 40% or 15% of the editorial minimum',()=>{
  const sized=ratio=>{const body=complete(),per=Math.ceil(input.chapter.minimumChars*ratio/body.blocks.length);
   return {...body,example:'',advice:'',blocks:body.blocks.map((b,i)=>({...b,paragraphs:[`${i}`.padEnd(per,'흐')]}))};};
  const floor=chapterDeliveryFloor(input.chapter),near=sized(.4),short=sized(.15);
  assert.equal(floor,Math.max(120,Math.ceil(input.chapter.minimumChars*.3)));
  assert.ok(deliveredCharacterCount(near)<input.chapter.minimumChars&&deliveredCharacterCount(short)<floor);
  assert.equal(chapterDeliveryFailure(near,input.chapter),'');assert.equal(m.deliverChapter(near,input).complete,true);
- assert.equal(chapterDeliveryFailure(short,input.chapter),'CHAPTER_TOO_SHORT');assert.throws(()=>m.deliverChapter(short,input));
+ assert.equal(chapterDeliveryFailure(short,input.chapter),'');assert.equal(m.deliverChapter(short,input).shortDelivery,true);
 });
 
 test('a disease claim is removed sentence by sentence and the chapter is still delivered',()=>{
@@ -222,18 +222,15 @@ test('D8: tier timeouts and leases follow the delivery table only for orders car
  assert.equal(CHAPTER_LEASE_MS,Math.max(...Object.values(table))+90000);
 });
 
-test('D8: a length-only shortfall carries its edited draft; the server flag lifts only the length floor and the model cannot set it',()=>{
+test('short content is delivered without a repair call; identity, empty sections and cutoffs remain protected',()=>{
  const sized=ratio=>{const body=complete(),per=Math.ceil(input.chapter.minimumChars*ratio/body.blocks.length);
   return {...body,example:'',advice:'',blocks:body.blocks.map((b,i)=>({...b,paragraphs:[`${i}`.padEnd(per,'흐')]}))};};
- const short=sized(.15);let error;
- try{m.deliverChapter(short,input);}catch(e){error=e;}
- assert.equal(error?.code,'CHAPTER_TOO_SHORT');
- const candidate=error.shortCandidate;
- assert.equal(candidate.complete,true);assert.equal(candidate.deliveryVersion,version);assert.equal(candidate.shortDelivery,undefined);
+ const short=sized(.15),candidate=m.deliverChapter(short,input);
+ assert.equal(candidate.complete,true);assert.equal(candidate.deliveryVersion,version);assert.equal(candidate.shortDelivery,true);
  assert.ok(deliveredCharacterCount(candidate)<chapterDeliveryFloor(input.chapter));
  assert.equal(chapterDeliveryFailure({...candidate,shortDelivery:true},input.chapter),'');
  // The flag keeps the empty-response, section and continuation guards.
- assert.equal(chapterDeliveryFailure({...candidate,shortDelivery:true,blocks:candidate.blocks.map(b=>({...b,paragraphs:['짧다']}))},input.chapter),'CHAPTER_TOO_SHORT');
+ assert.equal(chapterDeliveryFailure({...candidate,shortDelivery:true,blocks:candidate.blocks.map(b=>({...b,paragraphs:[' ']}))},input.chapter),'INVALID_CHAPTER');
  assert.equal(chapterDeliveryFailure({...candidate,shortDelivery:true,blocks:candidate.blocks.slice(1)},input.chapter),'INVALID_CHAPTER_BLOCKS');
  assert.equal(chapterDeliveryFailure({...candidate,shortDelivery:true,persona:'이하 생략'},input.chapter),'CHAPTER_INCOMPLETE');
  // A cut-off or malformed short reply carries no draft to keep.
@@ -241,8 +238,8 @@ test('D8: a length-only shortfall carries its edited draft; the server flag lift
   let e;try{m.deliverChapter(value,input);}catch(caught){e=caught;}
   assert.ok(e&&!e.shortCandidate);
  }
- // A model-supplied flag neither delivers a short reply nor survives on a full one.
- assert.equal((()=>{try{m.deliverChapter({...short,shortDelivery:true},input);}catch(e){return e.shortCandidate?.shortDelivery;}})(),undefined);
+ // The server derives the marker; a model-supplied flag cannot change the decision.
+ assert.equal(m.deliverChapter({...short,shortDelivery:false},input).shortDelivery,true);
  assert.equal(m.deliverChapter({...complete(),shortDelivery:true},input).shortDelivery,undefined);
 });
 

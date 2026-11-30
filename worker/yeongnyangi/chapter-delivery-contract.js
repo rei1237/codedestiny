@@ -21,7 +21,8 @@ export const CHAPTER_DELIVERY_FLOOR_RATIO = 0.3;
 export const chapterDeliveryFloor = chapter => Math.max(120, Math.ceil((Number(chapter?.minimumChars) || 0) * CHAPTER_DELIVERY_FLOOR_RATIO));
 // The server marks a chapter delivered short on its last attempt (or kept over a worse repair); such a chapter
 // keeps only the empty-response guard. Model output never carries this flag (delivery.ts strips it).
-const lengthFloor = (body, chapter) => body.shortDelivery === true ? 120 : chapterDeliveryFloor(chapter);
+// Length targets are editorial diagnostics, never a paid-delivery barrier.
+// Completeness is checked by section identity and non-empty provider text below.
 
 const normalize = text => text.normalize('NFC').replace(/\s+/gu, ' ').trim();
 export function deliveredCharacterCount(body) {
@@ -36,7 +37,7 @@ export function deliveredCharacterCount(body) {
 export function chapterDeliveryFailure(body, chapter, requireEnvelope = true) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return 'INVALID_CHAPTER';
   if (requireEnvelope && (body.chapterId !== chapter.id || body.complete !== true)) return 'CHAPTER_INCOMPLETE';
-  if (deliveredCharacterCount(body) < lengthFloor(body, chapter)) return 'CHAPTER_TOO_SHORT';
+  if (!deliveredCharacterCount(body)) return 'INVALID_CHAPTER';
   if (chapter.sections?.length) {
     const blocks = body.blocks;
     if (!Array.isArray(blocks) || blocks.length !== chapter.sections.length || new Set(blocks.map(b => b?.id)).size !== blocks.length ||
@@ -47,7 +48,7 @@ export function chapterDeliveryFailure(body, chapter, requireEnvelope = true) {
   // A normal sentence such as "이 흐름이 계속됩니다" is not a cutoff marker.
   // Only a standalone continuation field/paragraph is ambiguous enough to reject.
   if (/(?:이하\s*생략|다음\s*(?:응답|메시지)에서\s*계속|to be continued|続きは次|以下省略)/iu.test(text) ||
-    /"\s*(?:계속됩니다|계속)[.…]*\s*"/u.test(text)) return 'CHAPTER_INCOMPLETE';
+    /"\s*(?:계속됩니다|계속|아직 작성 중입니다|작성 중|generating|loading)[.…]*\s*"/iu.test(text)) return 'CHAPTER_INCOMPLETE';
   return '';
 }
 

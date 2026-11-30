@@ -12,7 +12,7 @@ import {hasOutOfTierTerm,nearDuplicate,splitSectionParagraph} from '../fortune/r
 import {sanitizeQuestionSkyBody} from '../fortune/question-sky-reading';
 import {blockAnchorNames,sanitizeBlockAnchors} from '../fortune/block-anchors';
 import {hasReadingSections} from '../fortune/reading-policy';
-import {CHAPTER_DELIVERY_VERSION,chapterDeliveryFailure,shortOnlyChapter} from '../chapter-delivery-contract.js';
+import {CHAPTER_DELIVERY_VERSION,chapterDeliveryFailure,chapterDeliveryFloor,deliveredCharacterCount} from '../chapter-delivery-contract.js';
 
 // The strict validator remains a diagnostic contract. Delivery accepts the
 // provider's useful text after local editing; it never invents missing insights.
@@ -41,15 +41,17 @@ export function deliverChapter(raw:unknown,input:ChapterRequest):ChapterBody {
   if(contracted){
     // Length is decided once, on the delivered body below.
     const code=chapterDeliveryFailure(candidate,input.chapter,false);
-    if(code&&!shortOnlyChapter(candidate,input.chapter,false))throw new FortuneError(code);
+    if(code)throw new FortuneError(code);
   }
   const {shortDelivery:_serverOnly,selfReview:_serverReview,...body}=deliverChapterBody(candidate,input);
   if(!contracted)return body;
   const delivered={...body,chapterId:input.chapter.id,complete:true,deliveryVersion:CHAPTER_DELIVERY_VERSION};
   const code=chapterDeliveryFailure(delivered,input.chapter);
-  if(code==='CHAPTER_TOO_SHORT'&&shortOnlyChapter(delivered,input.chapter))throw Object.assign(new FortuneError(code),{shortCandidate:delivered});
   if(code)throw new FortuneError(code);
-  return delivered;
+  // Do not spend another generation on length alone. This server-owned marker
+  // records the shortfall and also skips the optional tuna rewrite.
+  return deliveredCharacterCount(delivered)<chapterDeliveryFloor(input.chapter)
+    ? {...delivered,shortDelivery:true} : delivered;
 }
 
 // S9-Y: blocks out of section order, or one section split across repeated ids, are a format problem, not
@@ -118,11 +120,11 @@ function deliverChapterBody(raw:unknown,input:ChapterRequest):ChapterBody {
     questionId:prose(a.questionId),answer:edit(a.answer),reason:edit(a.reason),timing:edit(a.timing),action:edit(a.action),
   }));
   const actual=[...blocks.flatMap(b=>b.paragraphs),...analysis,edit(value.example),edit(value.advice),...answers.map(a=>a.answer)].filter(Boolean);
-  if(actual.join('').replace(/\s/gu,'').length<120)throw new FortuneError('INVALID_CHAPTER');
+  if(!actual.join('').trim())throw new FortuneError('INVALID_CHAPTER');
   const expected=input.analysis.consultation?.questions.filter(q=>q.chapterId===input.chapter.id)||[];
   // A question must still have a substantive provider-authored answer. Citation
   // completeness and the optional timing/reason subdivisions do not buy retries.
-  if(expected.some(q=>!answers.some(a=>a.questionId===q.id&&a.answer.length>=10)))throw new FortuneError('QUESTION_ANSWER_INCOMPLETE');
+  if(expected.some(q=>!answers.some(a=>a.questionId===q.id&&a.answer.trim())))throw new FortuneError('QUESTION_ANSWER_INCOMPLETE');
   // A summary that restates an earlier chapter's is replaced by this chapter's own opening sentences. When
   // none is new the first opening is still delivered: a summary never withholds a paid chapter (S9-Y).
   const fresh=(text:string)=>Boolean(text)&&!input.previous.some(p=>repeatedSummary(text,String(p.summary||'')));
