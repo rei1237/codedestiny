@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-11-30
-next: 결제 P0 인벤토리 재생성과 미실행 후속 정적 검사 검증을 main에 전달하고 새 필수 CI 및 결제 게이트 재실행 성공 후 승인된 production 배포와 정리를 완료한다.
+next: 4cf77e4858의 CI46335084321·Secret46335084365 및 a2 Paid Gates46331665905 재실행 성공 후 최신 main을 확인해 production 배포·라이브 SHA·큐·건강집계와 정리를 완료한다.
 ---
 
 # 꿀꿀운세 유료 LLM 전달 안정화
@@ -223,3 +223,6 @@ next: 결제 P0 인벤토리 재생성과 미실행 후속 정적 검사 검증�
 - 새로운 계약은 서버/상품/홈 가격, 설명 범위, 실제 구매 차단 연결, noindex, 판매 준비 상태를 대조한다. 누락·드리프트 변이9개와 schema 자체·ESLint PASS. `check:fast --plan --base=a2ac4102d4`는 critical이며 분류나 검사 조건을 낮추지 않았다. 제품소스가 같으므로 기존 전체 Node/Jest를 로컬에서 다시 반복하지 않고 새 회귀와 미실행 후속 단계에 집중했다. 앞선 문서만 변경된 상태의 check:fast 실행 PASS와 이 새 critical 계획은 구분한다.
 - 남은21개 명령은 marketing-schema부터 `.tmp/toss-ci-after-inventory.mjs`로 이어 실행해 **21/21 PASS, exit0**(session26136, `.tmp/toss-ci-after-marketing.log`). 앞서 통과한21개와 합쳐 실패 지점 이후42개 명령을 모두 검증했다. `verify:guard-wiring`도331개 검증기 중 배선278개, 배포 게이트27/27 PASS. 인벤토리 생성기는 scripts/tests/docs를 제외하므로 이 검증기 추가가 생성물 입력을 바꾸지 않는다.
 - 인벤토리 커밋 `b2ea7522c3` 완료. 새 verifier·회귀·진행 문서를 커밋하고 pre-push 후 안전하게 main에 전달한다. 다음 후보가 정적 검사를 생략하면 새 aggregate 성공과 이번 후속42개 실제 실행 근거를 구분한다.
+- 위 수리는 `ab951bbd8c`(전용 화면 검증기/변이9개), `4cf77e485883e1d401a72dd891b90f81747bde10`(진행 문서)까지 커밋한 뒤 pre-push 전체 PASS로 **main push 완료**했다. 최신 원격 main은4cf77e4858이며 제품 소스는 a2와 동일하다. check:fast 전체 critical 로컬 재실행을 완료한 것으로 보고하지 않는다.
+- 새 [필수 CI46335084321](https://github.com/rei1237/codedestiny/actions/runs/46335084321) watch69027(`.tmp/toss-final-main-ci.log`), [Secret Scan46335084365](https://github.com/rei1237/codedestiny/actions/runs/46335084365) watch22394(`.tmp/toss-final-secret-scan.log`), AI Locale Gate46335084301 진행 중. 새 Paid Gates 실행은 없으며 같은 제품 소스 a2의 재실행46331665905/watch70492를 이어 확인한다. 이 세 watch는 production_finish 에이전트 소유이며 중복하지 않는다.
+- 이전 parent release_handoff의 watch는 모두 종료했다. 이제 milestone/실패는 root에 직접 전달한다. 운영 배포는 여전히 미dispatch. 새 원격 변경이 없으면 위 검사 성공 직후 지정 production workflow로 승격하고 실제 headSha를 확인한다.
