@@ -71,7 +71,7 @@ async function fixture(method = 'single_purchase') {
     createdAt: now(), updatedAt: now() });
   const env = { PORTONE_WEBHOOK_SECRET: secret, PORTONE_STORE_ID: 'store-test', PORTONE_CHANNEL_KEY: 'channel-test',
     PORTONE_API_SECRET: 'test-portone', JWT_ACCESS_SECRET: 'sample-integration-secret-only-0123456789',
-    YEONGNYANGI_QUEUE: { send: jest.fn(async () => {}) } };
+    YEONGNYANGI_QUEUE: { send: jest.fn(async () => {}) }, GGUL_DELIVERY_QUEUE: { send: jest.fn(async () => {}) } };
   const deps = { now, withDb: (_env, _ctx, task) => task(db), assertConsent: jest.fn(async () => ({ ok: consent })),
     isSavedReport: result => result?.verified === true,
     generate: jest.fn(async (_env, _input, { onStage }) => { await onStage('generating'); await onStage('validating');
@@ -114,6 +114,7 @@ test('normal mock PG confirm and duplicate signed webhook grant one immutable or
   expect(returns.every(r => r.ok)).toBe(true);
   expect(f.db.rows.filter(r => r.type === 'service_run')).toHaveLength(1);
   expect(f.env.YEONGNYANGI_QUEUE.send).toHaveBeenCalledWith({ neoEducationRequestId: f.id, userId: owner }, { delaySeconds: 0 });
+  expect(f.env.GGUL_DELIVERY_QUEUE.send).not.toHaveBeenCalled();
   await Promise.all([f.work(), f.work()]);
   expect(f.deps.generate).toHaveBeenCalledTimes(1);
   expect(f.row().status).toBe('completed');

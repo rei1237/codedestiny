@@ -6,6 +6,15 @@ next: CI 복구 및 최신 main 통합 완료. 통합 critical 검사·Toss 패�
 
 # 네오의 별빛 진로 지도 구현 상태
 
+## 2026-11-30 후속 main 통합 기록
+
+- 첫 통합 critical 최종 exit0: Node 6118/6118, Jest 517 suites·9009 tests 통과/기존 skip1, 결제 78검사·lint·typecheck·정책·Worker dry-run 통과. 아래 초기 실패 기록은 수정 과정의 이력이다.
+- 이후 main `88ce8c8c7e`의 공통 유료 전달 변경을 병합했다. 결제 확인의 네오 큐 적재와 GGUL 적재, 탈퇴의 네오 개인정보 중단·정산과 GGUL 입력 삭제를 함께 보존했다. 운영 큐 설정 변경은 들어온 main의 변경이며 이 작업에서 큐 생성·배포를 실행한 것이 아니다.
+- 위 main의 동물 토템 렌더 fixture는 신규 사전 입력 저장 API를 모의하지 않아 실패했다. 동일 오류를 재현하고 수정 후 렌더 및 기존 결제 사전 저장 테스트 4/4를 확인했다. 동시에 전달된 원격 `1f84f839e9`의 더 넓은 저장 실패 검증을 최종 정본으로 보존한다.
+- AI Locale Gate의 뷰티 생성기 트리거 누락을 재현하여 뷰티/네오 디렉터리를 등록했다. 14개 불변식 통과. CI 복구 커밋 `33fb3b3e30`을 먼저 main에 전달했다. pre-push는 exit0이지만 해당 후속 실행의 종료 확인은 push 직후였으므로 순서를 준수했다고 주장하지 않는다. 네오 최종 전달은 종료 확인 후 실행한다.
+- main88 통합 실제 Toss 빌드 exit0: AIT 85655188 bytes, expanded 98845731 bytes, source2045, limit100000000. 기존 Windows 경로 경고2044는 그대로이며 Linux CI·디바이스 검증과 구분한다.
+- main88 포함 critical 검사는 별도 실행 중이다. 앞선 9009개 통과 수치를 이 새 트리의 완료 결과로 대신하지 않는다.
+
 ## 범위와 출시 상태
 
 사용자 1~8단계 누적 요청을 실제 코드로 구현했다. 식별자 neo-education-career, 인간형 네오, **30,000 KRW**(4단계 사용자 지정). 가격/보관 설정은 lib/neo-education/product.mjs에 집중한다. 신규 판매 false, fulfillmentReady false, 부속정책 draft/effectiveAt:null. 공개 소개/일반 예시는 열되 새 개인화 구매는 차단한다. 기존 구매 열람·복구·취소·환급은 판매 설정과 분리한다.
