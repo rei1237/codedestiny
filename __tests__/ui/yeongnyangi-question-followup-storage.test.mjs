@@ -8,7 +8,7 @@ const require=createRequire(import.meta.url),Module=require('node:module');
 globalThis.__conversationTest={};
 const mocks={
  'worker/lib/db.js':`export const connectDb=async()=>{};export const withMongoRetry=async(e,f)=>f();`,
- 'worker/yeongnyangi/repository.js':`export const ownerId=x=>x;export const readRequest=async(e,u,id)=>{const t=globalThis.__conversationTest;if(u!==t.row.userId||id!==t.row._id)throw Error('NOT_FOUND');if(t.revoked)throw Error('PAYMENT_NOT_ACTIVE');return structuredClone(t.row);};export const YeongnyangiRequest={findOneAndUpdate:(q,update)=>({lean:async()=>{const t=globalThis.__conversationTest,c=t.row.generationCheckpoint?.conversation,rev=q['generationCheckpoint.conversation.revision'];if(q.userId!==t.row.userId||q.state!==t.row.state||(typeof rev==='number'?c?.revision!==rev:c!==undefined))return null;const after=update.$set['generationCheckpoint.conversation'];if(t.failBeforeSave&&after.exchanges.length)throw Error('STORAGE_FAILED');t.row.generationCheckpoint={conversation:structuredClone(after)};if(t.failAfterSave&&after.exchanges.length)throw Error('WRITE_RESPONSE_LOST');return structuredClone(t.row);}})};`,
+ 'worker/yeongnyangi/repository.js':`export const ownerId=x=>x;export const readRequest=async(e,u,id)=>{const t=globalThis.__conversationTest;if(u!==t.row.userId||id!==t.row._id)throw Error('NOT_FOUND');if(t.revoked)throw Error('PAYMENT_NOT_ACTIVE');return structuredClone(t.row);};export const YeongnyangiRequest={findOneAndUpdate:(q,update)=>({lean:async()=>{const t=globalThis.__conversationTest,c=t.row.generationCheckpoint?.conversation,rev=q['generationCheckpoint.conversation.revision'];if(q.userId!==t.row.userId||q.state!==t.row.state||(typeof rev==='number'?c?.revision!==rev:c!==undefined))return null;const after=update.$set['generationCheckpoint.conversation'];if(t.failBeforeSave&&after.exchanges.length)throw Error('STORAGE_FAILED');t.row.generationCheckpoint={...t.row.generationCheckpoint,conversation:structuredClone(after)};if(t.failAfterSave&&after.exchanges.length)throw Error('WRITE_RESPONSE_LOST');return structuredClone(t.row);}})};`,
  'worker/lib/gemini.js':`export const callGeminiText=async(e,input,options)=>{const t=globalThis.__conversationTest;t.sent={input:JSON.parse(input),options};t.calls++;if(t.barrier)await t.barrier;if(t.blocked)return {ok:false,error:'LLM_CONTENT_BLOCKED'};if(t.providerFailed)throw Error('PROVIDER_FAILED');return {ok:true,text:JSON.stringify(t.reply),finishReason:'STOP'};};`,
 };
 const bundle=await build({stdin:{contents:"export {questionConversation} from './worker/yeongnyangi/question-followup';",resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,plugins:[{name:'isolated-paid-boundaries',setup(b){b.onLoad({filter:/worker[\\/]/},args=>{const key=Object.keys(mocks).find(k=>args.path.replaceAll('\\','/').endsWith(k));return key?{contents:mocks[key],loader:'ts'}:undefined;});}}]});
@@ -233,4 +233,40 @@ test('context above the hard limit routes to support without a provider call or 
  t.row.generationCheckpoint={conversation:{revision:1,used:1,closed:false,calls:1,exchanges:[],threadId:'thread-0',threadIndex:0}};
  await assert.rejects(questionConversation({},user,id,{id:'77777777-7777-4777-8777-777777777777',question:'다음 행동을 알려 주세요.'}),/QUESTION_FOLLOWUP_SUPPORT/);
  assert.equal(t.calls,0);assert.equal(t.row.generationCheckpoint.conversation.used,1);
+});
+
+test('a money followup switches a stored love consultation without dropping evidence',async()=>{
+ const t=globalThis.__conversationTest;
+ t.row.snapshot.analysis.topicId='love';
+ t.row.snapshot.manifest[0].version='destiny-book-v6';
+ t.row.snapshot.manifest[0].factSelectors.saju=['pillars','healthBasis'];
+ t.row.snapshot.analysis.contexts.saju.facts.unshift({id:'saju.healthBasis',label:'healthBasis',value:{rest:'daily'}});
+ t.row.generationCheckpoint={analysis:{version:'ask-analysis-v1',questions:[{category:'love'}]}};
+ await questionConversation({},user,id,{...body,question:'그럼 올해 돈은 어때요?'});
+ assert.equal(t.sent.input.topic.relation,'switch');assert.equal(t.sent.input.topic.intent.primary,'money');
+ assert.match(t.sent.options.systemPrompt,/followup-topic-v1/);
+ assert.match(t.sent.options.systemPrompt,/돈|수입/);
+ assert.ok(t.sent.input.focusFactIds.includes('saju.pillars'));
+ assert.equal(t.row.generationCheckpoint.conversation.exchanges[0].intent.primary,'money');
+ assert.equal(t.row.generationCheckpoint.analysis.version,'ask-analysis-v1');
+});
+test('a pair without partner facts supplies needs_new but preserves model kind validation',async()=>{
+ const t=globalThis.__conversationTest;t.reply={kind:'new_consultation',text:'두 사람 비교에는 상대의 정보가 필요합니다.',sources:[]};
+ await questionConversation({},user,id,{...body,question:'남친이랑 궁합은요?'});
+ assert.equal(t.sent.input.topic.relation,'needs_new');assert.equal(t.sent.input.topic.reason,'partner');
+ assert.equal(t.row.generationCheckpoint.conversation.used,0);
+});
+test('multiple intentions ask for clarification without charging',async()=>{
+ const t=globalThis.__conversationTest;t.reply={kind:'clarification',text:'연애와 이직 중 먼저 볼 질문 하나를 골라 주세요.',sources:[]};
+ await questionConversation({},user,id,{...body,question:'연애랑 이직 둘 다요'});
+ assert.equal(t.sent.input.topic.intent.multiIntent,true);assert.equal(t.row.generationCheckpoint.conversation.used,0);
+});
+test('crisis uses existing localized support without a model request or spent answer',async()=>{
+ const t=globalThis.__conversationTest;t.row.snapshot.locale='en';
+ const chapters=structuredClone(t.row.chapters);
+ await questionConversation({},user,id,{...body,question:'죽고 싶어요'});
+ assert.equal(t.calls,0);assert.equal(t.sent,undefined);
+ const saved=t.row.generationCheckpoint.conversation;
+ assert.equal(saved.used,0);assert.equal(saved.calls,1);assert.equal(saved.exchanges[0].reply.kind,'support');
+ assert.match(saved.exchanges[0].reply.text,/safety/);assert.deepEqual(t.row.chapters,chapters);
 });

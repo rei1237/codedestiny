@@ -1,3 +1,6 @@
+import {followupTopic,prioritizeFollowupFacts,followupTopicPrompt} from './fortune/ask/followup-topic';
+import {escapeAskData} from '../lib/question-intent.js';
+import {TAROT_SAFETY_NOTICE} from '../../lib/tarot/paid-reading-contract.mjs';
 import {CONSULTATION_COUNSEL_GUIDE} from '../../lib/fortune/consultation-counsel.mjs';
 import {tokensRequiredForChars} from '../lib/llm-budget.js';
 import {followupSolutionPromptText} from '../lib/followup-solution-prompt.js';
@@ -67,52 +70,57 @@ export async function questionConversation(env:any,userId:string,id:string,body:
  if(typeof body.id!=='string'||!/^[-a-f0-9]{36}$/i.test(body.id)||typeof body.question!=='string'||body.question.trim().length<2||body.question.length>1200)throw new FortuneError('FOLLOWUP_INPUT_INVALID');
  if(current?.continuation?.id===body.id)return row;
  const question=body.question.trim(),token=crypto.randomUUID();
+ const topic=followupTopic(question,row.snapshot,row.generationCheckpoint,current);
+ const crisis=topic.intent.boundaries.includes('crisis');
+ const intent={version:topic.intent.version,primary:topic.intent.primary,relation:topic.relation,source:'rules' as const};
  const next=reserveConversation(current,contract.followups,body.id,question,Date.now(),token);
  if(next===current)return row;
  const snapshot=row.snapshot;
  // Preserve each chapter's fact IDs, domain and time scope while collecting its permitted evidence.
  const permitted=Object.values(snapshot.analysis.contexts).flatMap((ctx:any)=>snapshot.manifest.flatMap((chapter:any)=>selectChapterFacts(ctx,chapter,snapshot.analysis.topicId)));
- const facts=[...new Map(permitted.map((fact:any)=>[JSON.stringify(fact),fact])).values()];
+ const {facts,focusFactIds}=prioritizeFollowupFacts([...new Map<string,Evidence>(permitted.map((fact:Evidence)=>[JSON.stringify(fact),fact] as const)).values()],topic.intent.primary);
  const budget=contract.readingBudget?.followup;
  const budgetGuide=Array.isArray(budget)&&budget.length===2&&budget.every((n:unknown)=>Number.isSafeInteger(n)&&Number(n)>0)?budget:null;
  const {contract:recognitionContract,delivery:recognitionDelivery,...recognition}=buildRecognition(explanationFacts(facts) as Evidence[],Object.keys(snapshot.analysis.contexts),'followup');
  const counsel=readerCounsel(false,false);
- const payload={question,contract:snapshot.analysis.consultation,
+ const payload={question,topic,focusFactIds,contract:snapshot.analysis.consultation,
    readerCounselVersion:counsel.version,
    recognition,
    ...(budgetGuide?{answerTargetChars:budgetGuide,answerLengthGuide:'answer의 text+reason+action을 합친 목표 분량이다. 질문에 필요한 새 설명·구체적인 사례·판단 조건으로 채우고 앞선 답변을 반복하지 않는다. 확인·지원·정정 답변은 억지로 늘리지 않는다.'}:{}),
    originalAnswers:row.chapters.map(compactOriginalAnswer),history:compactFollowupHistory(next.exchanges),evidence:readerEvidence(explanationFacts(facts))};
  const context=buildFollowupContextInput(payload);
  // 모델을 호출하기 전에 새 대화 묶음을 제안한다. 계산 근거와 질문은 자르지 않고, 횟수도 쓰지 않는다.
- if(context.requiresContinuation){
+ if(!crisis&&context.requiresContinuation){
   console.log('[followup-context]',JSON.stringify({feature:'yeongnyangi',event:'continuation_offered',requestId:id,chars:context.chars,used:current?.used||0}));
   return saveConversation(env,userId,id,current,offerConversationContinuation(next,current?.calls||0,Date.now()));
  }
  // 기록을 비워도 하드 상한을 넘으면 횟수·호출을 쓰지 않고 지원 안내로 돌린다.
- if(context.tooLarge){
+ if(!crisis&&context.tooLarge){
   console.log('[followup-context]',JSON.stringify({feature:'yeongnyangi',event:'context_too_large',requestId:id,chars:context.chars,used:current?.used||0}));
   throw new FortuneError('QUESTION_FOLLOWUP_SUPPORT',409);
  }
- const input=context.input;
+ const input=escapeAskData(JSON.parse(context.input));
  row=await saveConversation(env,userId,id,current,next);
  // Followup explanations use the ordinary model, without synthesis escalation.
  const tunaModel=tunaChapterModel(env,snapshot);
  const thinkingBudget=tunaModel?TUNA_FOLLOWUP_THINKING_BUDGET:0;
  try{
-  const response=await callGeminiText(env,input,{
-   systemPrompt:personaPrompt(snapshot.persona,snapshot.voiceStyle)+"\n"+SYSTEM+"\n"+followupSolutionPromptText({feature:'후속 상담'})+"\n"+CONSULTATION_COUNSEL_GUIDE+"\n"+recognitionContract+"\n"+recognitionDelivery+"\n"+[counsel.numbers,counsel.opening,counsel.counseling].join("\n")+"\n"+readingLanguageInstruction(readingLocale(snapshot.locale)),temperature:0.3,maxOutputTokens:Math.max(8192,2*(budgetGuide?Math.max(4096,tokensRequiredForChars(budgetGuide[1])):4096))+thinkingBudget,thinkingBudget,timeoutMs:followupTimeoutMs(snapshot),maxProviderAttempts:1,
+  const response=crisis?null:await callGeminiText(env,input,{
+   systemPrompt:personaPrompt(snapshot.persona,snapshot.voiceStyle)+"\n"+SYSTEM+"\n"+followupSolutionPromptText({feature:'후속 상담'})+"\n"+followupTopicPrompt(topic,readingLocale(snapshot.locale))+"\n"+CONSULTATION_COUNSEL_GUIDE+"\n"+recognitionContract+"\n"+recognitionDelivery+"\n"+[counsel.numbers,counsel.opening,counsel.counseling].join("\n")+"\n"+readingLanguageInstruction(readingLocale(snapshot.locale)),temperature:0.3,maxOutputTokens:Math.max(8192,2*(budgetGuide?Math.max(4096,tokensRequiredForChars(budgetGuide[1])):4096))+thinkingBudget,thinkingBudget,timeoutMs:followupTimeoutMs(snapshot),maxProviderAttempts:1,
    ...(tunaModel?{model:tunaModel}:{}),
    fallbackToWorkersAI:false,responseMimeType:'application/json',taskType:'yeongnyangi-followup',
    logContext:{requestId:id,sectionGroup:'followup',attempt:next.pending!.attempts},
   });
-  const blocked=!response.ok&&response.error==='LLM_CONTENT_BLOCKED';
-  if(!blocked&&(!response.ok||response.isMock||!response.text||response.truncated||response.finishReason==='MAX_TOKENS'))throw new FortuneError('FORTUNE_PROVIDER_FAILED',502);
-  const reply=blocked
+  const blocked=response&&!response.ok&&response.error==='LLM_CONTENT_BLOCKED';
+  if(!crisis&&!blocked&&(!response?.ok||response.isMock||!response.text||response.truncated||response.finishReason==='MAX_TOKENS'))throw new FortuneError('FORTUNE_PROVIDER_FAILED',502);
+  const reply=crisis
+    ? {kind:'support' as const,text:TAROT_SAFETY_NOTICE[readingLocale(snapshot.locale)]||TAROT_SAFETY_NOTICE.en,sources:[]}
+    : blocked
     ? {kind:'support' as const,text:'이 질문에는 안전하게 답하기 어려워요. 다른 질문으로 상담을 이어갈 수 있어요.',sources:[]}
-    : pruneFollowup(validateFollowup(response.text,new Set(facts.map((f:any)=>f.id))),snapshot,row.chapters,next.exchanges,budgetGuide);
+    : pruneFollowup(validateFollowup(response!.text,new Set(facts.map((f:any)=>f.id))),snapshot,row.chapters,next.exchanges,budgetGuide);
   const funded=await readRequest(env,userId,id); // Recheck funding/revocation before persisting.
   if(funded.state!=='COMPLETED'||deliveryRefundPending(funded)||!hasRequestAccess(funded))throw new FortuneError('FOLLOWUP_NOT_AVAILABLE',409);
-  await saveConversation(env,userId,id,next,finishConversation(next,token,reply,contract.followups));
+  await saveConversation(env,userId,id,next,finishConversation(next,token,reply,contract.followups,intent));
   const reread=await readRequest(env,userId,id);
   if(!reread.generationCheckpoint?.conversation?.exchanges.some((e:Exchange)=>e.id===body.id))throw new FortuneError('RESULT_STORAGE_UNAVAILABLE',503);
   return reread;

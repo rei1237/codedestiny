@@ -1,10 +1,11 @@
+import type {AskCategory} from './contracts';
 import {deliveryRefundPending} from '../../terminal-refund-policy.js';
 import {validateReadingClaims} from '../reading-quality';
 import {FortuneError} from '../shared/contracts';
 import {hasRequestAccess} from '../../access-methods.js';
 import {QUESTION_POLICY_VERSION} from './question-policy';
 export type FollowupReply={kind:'answer'|'clarification'|'new_consultation'|'insufficient'|'correction'|'support';text:string;sources:string[]};
-export type Exchange={id:string;question:string;reply:FollowupReply;intentId:string};
+export type Exchange={id:string;question:string;reply:FollowupReply;intentId:string;intent?:{version:string;primary:AskCategory;relation:'same'|'switch'|'needs_new';source:'rules'}};
 type Pending={id:string;question:string;intentId:string;token:string;until:number;attempts:number};
 type ArchivedThread={id:string;index:number;exchanges:Exchange[];closedAt:number};
 type ContinuationOffer={id:string;reason:'context_limit';question:string;createdAt:number};
@@ -78,11 +79,11 @@ export function validateFollowup(value:unknown,ids:Set<string>):FollowupReply{
  validateReadingClaims(text,'ko');
  return {kind:v.kind,text,sources:v.sources};
 }
-export function finishConversation(c:Conversation,token:string,reply:FollowupReply,limit:number):Conversation{
+export function finishConversation(c:Conversation,token:string,reply:FollowupReply,limit:number,intent?:Exchange['intent']):Conversation{
  if(!c.pending||c.pending.token!==token)throw new FortuneError('QUESTION_FOLLOWUP_BUSY',409);
  const p=c.pending,used=c.used+(reply.kind==='answer'?1:0);
  if(used>limit)throw new FortuneError('QUESTION_CONVERSATION_CLOSED',409);
  return {...c,revision:c.revision+1,used,closed:used>=limit,pending:undefined,draft:undefined,continuation:undefined,
-  exchanges:[...c.exchanges,{id:p.id,question:p.question,intentId:p.intentId,reply}],
+  exchanges:[...c.exchanges,{id:p.id,question:p.question,intentId:p.intentId,reply,...(intent?{intent}:{})}],
   ...((reply.kind==='clarification'||reply.kind==='insufficient')?{clarifyingIntent:p.intentId}:{clarifyingIntent:undefined})};
 }

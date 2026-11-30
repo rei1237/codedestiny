@@ -1,3 +1,4 @@
+import {appendQuestionFit} from './question-fit.js';
 // Editorial scopes only: no prices, schema changes, extra calls or delivery gates.
 export const LIFE_EDITORIAL_VERSION = 'life-editorial-20261130';
 export const CONSULTATION_LIFE_SCOPES = Object.freeze({
@@ -53,5 +54,5 @@ export function consultationLifeEditorial({service, scope, locale='ko'}={}) {
 
 /** @param {string} base @param {{service?: string, scope?: string, locale?: string}} [options] */
 export function appendLifeEditorial(base, options) {
-  return `${base}\n\n${consultationLifeEditorial(options)}`;
+  return appendQuestionFit(`${base}\n\n${consultationLifeEditorial(options)}`,options);
 }

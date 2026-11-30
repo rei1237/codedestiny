@@ -1,3 +1,4 @@
+import {appendQuestionFit} from './question-fit.js';
 // 질문 직답 상담 계약 + 마스터별 조언 렌즈(docs/engine-audit/34-answer-voice-and-release.md).
 // 순수 모듈: DB·CMS 의존 없음. 각 상품의 시스템 프롬프트(페르소나 포함) 뒤에 블록 하나로 붙인다.
 //
@@ -154,5 +155,5 @@ export function answerVoiceBlock(version, { master = 'neutral', locale = 'ko', s
 /** base 뒤에 블록을 붙인다. OFF 면 base 그대로. */
 export function appendAnswerVoice(base, version, options) {
   const block = answerVoiceBlock(version, options);
-  return block ? `${base}\n\n${block}` : base;
+  return appendQuestionFit(block ? `${base}\n\n${block}` : base, options);
 }

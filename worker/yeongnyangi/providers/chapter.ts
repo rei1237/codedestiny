@@ -1,3 +1,4 @@
+import {questionFitBlock} from '../../lib/question-fit.js';
 import {NATAL_PROFILE_RULE} from '../fortune/shared/natal-profile';
 import {LIFE_CONSULTATION_VERSION,LIFE_CHAPTER_RULE} from '../fortune/life-consultation';
 import {SAJU_LUCK_JUDGEMENT_RULE} from '../../lib/saju-temperament.js';
@@ -584,7 +585,11 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
     const languageContract=readingLanguageInstruction(locale,Boolean(sky||spirit));
     const persona=personaPrompt(input.persona,input.voiceStyle);
     // Placed after the persona; the register stays with the persona and voiceStyle.
-    const voiceBlock=[answerVoiceBlock(input.answerVoice??null,{master:input.persona||'yeongnyangi',locale}),
+    const questionFit=input.ask?.analysis.version==='ask-analysis-v2'?input.ask.analysis.questions.map(item=>questionFitBlock({
+      service:input.persona?'fortune-chat-question':'yeongnyangi',question:input.analysis.consultation?.questions.find(q=>q.id===item.questionId)?.text,
+      locale,intent:item.intent,
+    })).join('\n'):'';
+    const voiceBlock=[questionFit,answerVoiceBlock(input.answerVoice??null,{master:input.persona||'yeongnyangi',locale}),
       ...(input.chapter.editorialVersion===LIFE_CONSULTATION_VERSION?[LIFE_CHAPTER_RULE,
         'Write all reader-facing prose in the selected output language. Each chapter owns one distinct life question; do not answer the original question again in every chapter. Keep the provided output schema. In topics use short stable English concept tags: scene: for the concrete example, action: for the proposed action, avoid: for an action advised against, conclusion: for a new conclusion. Reuse an existing concept tag when paraphrasing the same idea. Compare them with lifeChapterCarry: do not repeat a conclusion, scene or action. If advice changes, explain the changed condition; do not quietly contradict earlier advice. In highlights record only this chapter\'s new conclusions.',
         input.chapter.editorialShape==='sections'?'questionAnswers는 짧은 핵심 답이다. 이 한 장의 nature 소절에서 성향·현재 태도를, meaning 소절에서 상세한 질문 판단을, 나머지 소절에서 각 생활 영역을 다룬다. 다른 장은 없다.':input.chapter.key==='life-nature'?'questionAnswers에는 핵심 답을 간결하게 쓰고 본문은 성향·현재 태도부터 설명한다. 같은 질문의 상세 판단은 답변 장에 맡긴다.':'이번 장의 focus를 첫 문단부터 다룬다. 앞 장의 요약·질문 답·기질 설명으로 시작하지 않는다.']:[])].filter(Boolean).join('\n');
