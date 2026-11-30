@@ -49,7 +49,7 @@ globalThis.__sukuyoAudit = {repo, blocked(){blockedCalls++;throw Error('BLOCKED_
     const rules=JSON.parse(request.domainRules), chapter=rules.chapter;
     llm.push(structuredClone(request.calculatedData));
     const paragraph=(title,i)=>Array.from({length:32},(_,j)=>title+' '+(i+1)+'장 '+(j+1)+'번째 확인한 합성 상담 문장입니다.').join(' ');
-    const blocks=(chapter.sections||[]).map((s,i)=>({id:s.id,title:s.title||chapter.title,paragraphs:[paragraph(s.title||s.id,i)],sources:['sukuyo.personA']}));
+    const blocks=(rules.sectionContract||chapter.sections||[]).map((s,i)=>({id:s.id,title:s.title||chapter.title,paragraphs:[paragraph(s.title||s.id,i)],sources:['sukuyo.personA']}));
     return {chapterId:chapter.id,complete:true,summary:chapter.title+' 합성 상담',blocks,
       analysis:blocks.length?[]:[paragraph(chapter.title,chapter.ordinal)],sources:['sukuyo.personA'],
       questionAnswers:(rules.assignedQuestions||[]).map(q=>({questionId:q.id,answer:'저장된 본명숙을 기준으로 대화의 속도를 살펴보세요.'}))};
