@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-11-30
-next: CI의 animal-totem fixture 보완과 남은 정적 검사 완료 후 수정 커밋을 main에 전달하고, 전체 CI 성공 뒤 production 배포·런타임·큐 연결을 확인한다.
+next: f32c9b5542의 필수 CI와 전체 Secret Scan 성공을 확인한 뒤 production 배포·동일 SHA·큐 소비자·읽기 건강 집계를 확인하고 문서와 자기 워크트리를 정리한다.
 ---
 
 # 꿀꿀운세 유료 LLM 전달 안정화
@@ -182,3 +182,16 @@ next: CI의 animal-totem fixture 보완과 남은 정적 검사 완료 후 수�
 - 뒤의 미실행 CI 명령은 workflow에서 추출한 `.tmp/toss-ci-remaining.mjs`로 mock 실행 중(session23742, `.tmp/toss-ci-remaining.log`), 현재 past-life-face부터 시작. 실패가 있으면 해당 fixture만 검토하며 검증 조건을 제거하지 않는다. 남은 fortune/content와 mobile shell까지 확인한 후 push한다.
 - fixture 변경의 check:fast 계획은 `.tmp/toss-ci-fixture-plan.log`, unclassified verifier라 critical. 제품 소스는88ce8c8c7e와 동일하고 전체검사는 이미 로컬 및 CI에서 통과했다. 새 verifier 자체와 아직 실행 못한 단계에 로컬 검증을 집중하고, 수정 뒤 공식 CI는 모든 선택된 게이트를 그대로 실행한다(검사 한도/분류 완화 없음).
 - 현재 로컬 문서 커밋 ca63d38523은 아직 push 전. 다음 fix push에는 그 문서도 포함된다. main은 마지막 fetch에서88ce8c8c7e. 다른 세션 root 작업 폴더는 계속 보존한다.
+
+## 2026-11-30 필수 CI 통과 후 동시 작업 통합·Secret Scan 수리
+
+- `1f84f839e93f26fe8fcefac0c44e8d90dd824ac6`를 main에 전달했다. 새 animal-totem verifier·ESLint·diff check 및 최신 커밋 `check:pre-push` PASS. 이전 세션의 나머지 CI 명령(session23742)도 exit0으로 완료했다.
+- [CI46326203439](https://github.com/rei1237/codedestiny/actions/runs/46326203439) **success**. Typecheck/lint1분16초, Build9분10초, Static23분33초, CI required6초 PASS. 해당 변경은 문서·검증기만이라 기존 경로 판정상 Critical은 정상 skip했고, 제품 코드가 같은88ce의 Critical PASS를 함께 근거로 삼는다. 새 Build의 Worker gzip6.45MiB/10MiB, 핵심 mock116개 PASS.
+- 배포 전 fetch에서 다른 세션이 main에 `fd40be6b2e157b6434f8f821b22e354a8e0795c9`까지 반영한 것을 확인했다. 변경은 AI locale workflow·호출 인벤토리·숙요 UI verifier·다른 세션 인수인계4파일이며 제품 소스 차이 없음. 기존 변경을 보존하여 fast-forward 통합했다. 다른 세션 문서와 워크트리는 닫거나 제거하지 않는다.
+- fd40의 Secret Scan46327155001이 과거 `9d7a807219c325f2f4b0c98b1c842b3f23fe9090:__tests__/worker/yeoni-beauty-integration.test.js:generic-api-key:22` 한 건을 탐지했다. 값은 출력하지 않고 검사했으며, decoded payload가 명시적 test fixture이고 같은 값이 기존 결제 webhook/subscription 테스트3곳에 존재한다. 그 테스트의 과거 지문은 기존 `.gitleaksignore`에 이미 등록돼 있었다. 실제 운영 자격증명 노출로 판단할 근거는 발견하지 않았다.
+- `f32c9b5542e93d20489537000a7e87d99d4f918a`는 그 **commit/file/rule/line 지문 한 건만** 기존 기준선에 추가한다. 탐지 규칙·제품 코드·테스트 원문 변경 없음. Gitleaks 설정5/5 회귀와 pre-push PASS. check:fast 계획은 unclassified로 critical(기존 legacy standard), 분류를 완화하지 않았다. 이미 검증한 제품 전체 검사를 로컬에서 반복하지 않았다.
+- 공식 Gitleaks8.24.2 Windows ZIP의 SHA256을 공식 체크섬과 대조했다. 단일 과거 커밋 재현에서는 예외 추가 전에도0건이어서 Linux 전체 이력 탐지를 로컬에서 재현한 것으로 주장하지 않는다. 새 전체 Secret Scan 결과가 실제 오탐 해소의 최종 증거다.
+- f32c9b5542 main push 완료. [필수 CI46329251110](https://github.com/rei1237/codedestiny/actions/runs/46329251110)(watch session76933, `.tmp/toss-main-ci-secret-fix.log`)과 [Secret Scan46329251236](https://github.com/rei1237/codedestiny/actions/runs/46329251236)(watch session73659, `.tmp/toss-main-secret-scan.log`) 진행 중. 두 실행 성공 전 production dispatch 금지. 이전 CI watch84148은 exit0으로 종료했다.
+- production은 여전히 미실행이다. 두 검사 성공 후 최신 origin/main과 차이를 다시 확인하고 `gh workflow run cloudflare-pages-deploy.yml --ref main -f mode=production`으로만 배포한다. 완료 뒤 실제 SHA로 `verify-deployed-sha.mjs`, `.tmp/toss-live-queues.mjs`, 읽기 전용 `audit-ggul-delivery-health.mjs --db code_destiny`를 실행한다.
+- 완료 이메일은 `ggul-delivery-notifications.js`가 기존 `worker/lib/resend.js`의 `sendEmail`을 직접 재사용한다. 영냥이 완료 메일·결제 영수증도 같은 전송기이며 기존 키/발신자 설정을 사용한다. 준비한 Worker settings 읽기는 필요한 메일 바인딩 존재 boolean만 출력한다. 실메일 발송·고객 재전송은 실행하지 않는다.
+- 워크트리 전체 링크를 읽기 검사한 결과 공유 `node_modules` 정션 하나뿐이며, `apps/toss/node_modules`는 독립 설치다. 두 체크아웃의 remove-worktree.mjs SHA256은 동일하다. 마지막 문서 전달 후 main 포함·clean을 확인하고 다른 체크아웃에서 기존 remover로 자기 워크트리만 배수한다.
