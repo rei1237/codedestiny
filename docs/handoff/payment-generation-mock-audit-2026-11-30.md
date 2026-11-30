@@ -1,7 +1,7 @@
 ---
-status: in-progress
+status: done
 updated: 2026-11-30
-next: 검증한 커밋을 main에 전달하고 승인된 공식 운영 배포와 공개 Pages·Worker SHA를 확인한다.
+next: 완료. 배포 근거가 필요하면 아래 GitHub 실행과 공개 버전을 확인한다.
 ---
 
 # 웹·앱인토스 유료 서비스 모의 검수
@@ -46,7 +46,7 @@ CMS 모델 설정을 사용하는 실제 유료 라우트는 점성술·베다·
 
 찻집 꿀편지의 2,200토큰 생성 함수는 현재 카탈로그에서 신규 생성 대상이 아니다. 과거 차감분의 저장된 편지는 초안에서 전달한다. 이번 점검은 신규 생성으로 진입하지 않는 조건과 과거 초안의 전달·복원 테스트를 확인했다.
 
-Google은 Gemini 2.5 Flash 출력 한도를 65,536으로 명시하며 2026-12-01부터 모델 ID를 3.5 Flash-Lite로 자동 연결한다고 공지했다. 후속 모델도 약 64k 출력을 지원하지만 thinking 설정과 실제 응답 품질·지연은 별도 검증 대상이다. [모델 사양](https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash) · [공급자 전환 안내](https://aistudio.google.com/docs/whats-new-gemini-3.6#migrate-to-gemini-3-5-flash-lite)
+Google은 Gemini 2.5 Flash 출력 한도를 65,536으로 명시하며 2026-12-01부터 모델 ID를 3.5 Flash-Lite로 자동 연결한다고 공지했다. 저장소의 Worker 설정은 `gemini-2.5-flash`, 공용 클라이언트의 기본 주소는 Google Gemini API다. 이 공지는 그 기본 경로에 해당한다. 별도 모델·주소 지정 또는 Workers AI 사용 시 실제 공급 경로가 달라진다. 후속 모델도 약 64k 출력을 지원하며 전환 후 추론 설정의 호환성, 품질과 지연은 mock 범위에서 확인할 수 없다. [모델 사양](https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash) · [공급자 전환 안내](https://aistudio.google.com/docs/whats-new-gemini-3.6#migrate-to-gemini-3-5-flash-lite)
 
 첫 전체 토스 실행에서 Windows sandbox가 로컬 천문력 파일 서버 접속을 거절했다. 외부 통신 차단 가드를 유지하고 루프백 접속을 허용한 실행에서 1,813개 모두 통과했다. 토스 클라이언트 변경 파일은 테스트뿐이다. 운영 반영 대상은 웹 및 공용 Worker다.
 
@@ -54,7 +54,24 @@ Google은 Gemini 2.5 Flash 출력 한도를 65,536으로 명시하며 2026-12-01
 
 ## 단계
 
+코드 커밋 `ef0ad87992036cdbdd2aa23ce5de62cea8e9ac9e`은 26개 파일을 포함한다.
+
+| 용도 | 파일 |
+|---|---|
+| 본문 생성 예산 | `worker/routes/astrology-ai.js`, `worker/routes/vedic-ai.js` |
+| 무료 룬 별칭 정본과 브라우저 사본 | `lib/payment/free-fortune-policy.mjs`, `js/core/free-fortune-policy.js`, `js/core/free-fortune-policy.mjs`, `public/js/core/free-fortune-policy.js`, `public/js/core/free-fortune-policy.mjs` |
+| 웹 결제 및 생성 회귀 검사 | `__tests__/worker/astrology-paid-delivery.test.js`, `__tests__/worker/vedic-paid-delivery.test.js`, `__tests__/worker/free-fortune-no-new-charge.test.js`, `__tests__/worker/payments-v2.prepare-compat.test.js` |
+| 토스 SDK 구매·서버 권리 부여 검사 | `apps/toss/test/consultation-grant-fixture.mjs`, `apps/toss/test/grant.test.mjs`, `apps/toss/test/purchase-callbacks.test.mjs` |
+| 정적 자산 캐시 키 재생성 | `index.html`, `vedic-astrology.html`, `public/index.html`, `public/static/index.html`, `public/ggulggul/index.html`, `public/en/index.html`, `public/ja/index.html`, `public/zh/index.html`, `public/zh-tw/index.html`, `public/vedic-astrology.html` |
+| 생성 서명 원장과 검수 기록 | `config/sitemap-lastmod.json`, `docs/handoff/payment-generation-mock-audit-2026-11-30.md` |
+
 - [x] 정본·카탈로그·기존 결제 및 생성 검수 목록 대조
 - [x] 격리 mock 결제·권리·서비스별 전달 검사 및 필요한 회귀 수정
 - [x] 목표 분량 대비 토큰 예산과 공급자 상한 검증
-- [ ] 검증·커밋·공식 운영 배포 및 전달 결과 확인
+- [x] 검증·커밋·공식 운영 배포 및 전달 결과 확인
+
+## 운영 반영
+
+운영 [연이 뷰티 상품 화면](https://code-destiny.com/yeoni-beauty/)은 HTTP 200과 “새 주문은 준비 중이에요”를 반환했다. [운영 헬스](https://code-destiny.com/api/health)는 HTTP 200을 반환했다.
+
+2026-11-30 [main CI](https://github.com/rei1237/codedestiny/actions/runs/46372921867)가 통과했다. 같은 SHA의 [공식 운영 릴리스](https://github.com/rei1237/codedestiny/actions/runs/46375724758)가 17:06:50 KST에 성공했다. 17:07:22 KST에 [Pages 버전](https://code-destiny.com/version.json)과 [Worker 버전](https://code-destiny.com/api/version)을 각각 읽어 모두 `ef0ad87992036cdbdd2aa23ce5de62cea8e9ac9e`임을 확인했다. 토스에서 쓰는 공용 서버 수정은 이 Worker에 반영됐다. 토스 앱 클라이언트의 변경은 테스트 파일뿐이어서 별도 번들 배포 대상이 없었다. 연이 뷰티 신규 판매와 토스의 신규 구매 비활성 설정을 유지했다.
