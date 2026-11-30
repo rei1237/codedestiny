@@ -261,7 +261,7 @@ function buildGuardianSystemPrompt(mode, answerVoice = null) {
     "연이와 네오는 같은 답을 다른 말투로 바꾸는 수준이 아니다. 연이는 감정의 안전감과 선택지를, 네오는 판단 기준과 실행 순서를 우선한다.",
     "반드시 JSON 하나만 반환하고 Markdown, 코드펜스, 설명 문장은 반환하지 마.",
   ].join(" ");
-  return appendAnswerVoice(prompt, answerVoice, { master: mode });
+  return appendAnswerVoice(prompt, answerVoice, { service: 'guardian-fortune', master: mode });
 }
 
 /* 관리자 프롬프트 랩 전용(lib/admin/prompt-lab-registry.mjs 참고).

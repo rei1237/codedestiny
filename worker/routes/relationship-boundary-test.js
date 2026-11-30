@@ -1,3 +1,4 @@
+import { appendLifeEditorial } from "../lib/consultation-life-editorial.js";
 import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
 import { buildSajuRelationshipEvidence } from '../lib/saju-relationship-evidence.js';
 import { createHash } from "node:crypto";
@@ -271,7 +272,7 @@ async function handleStart(request, env, recoveryAuth = null) {
       return {
         fields: { ...boundary, character: fallback(boundary).character, sajuFacts: { dayMaster: saju.myChart?.dayMaster, dayPillar: saju.myChart?.dayPillar } },
         // scoreAnchor 는 품질 게이트가 본문을 대조할 계산값이다. 프롬프트에 실리는 확정 점수와 같은 출처다.
-        meta: { schemaVersion: 2, mode: input.mode, sceneIds: input.mode === "couple" ? ["overview", "communication", "boundary", "trust", "future"] : ["opening", "attention", "tension", "trust", "choice"], facts: saju, titles: sectionSpecs(saju).map(item => item.title), scoreAnchor: { score: boundary.score, grade: boundary.grade }, framePrompt: prompt(saju, boundary, input.targetInfo.gender), sectionPrompts: SECTION_SPECS.map((_, i) => buildSectionPrompt(saju, boundary, input.targetInfo.gender, i)) },
+        meta: { schemaVersion: 2, mode: input.mode, sceneIds: input.mode === "couple" ? ["overview", "communication", "boundary", "trust", "future"] : ["opening", "attention", "tension", "trust", "choice"], facts: saju, titles: sectionSpecs(saju).map(item => item.title), scoreAnchor: { score: boundary.score, grade: boundary.grade }, framePrompt: appendLifeEditorial(prompt(saju, boundary, input.targetInfo.gender), {service:"relationship-boundary-test"}), sectionPrompts: SECTION_SPECS.map((_, i) => appendLifeEditorial(buildSectionPrompt(saju, boundary, input.targetInfo.gender, i), {service:"relationship-boundary-test"})) },
       };
     },
     open: (...args) => native ? undefined : openRefundableExecution(env, ...args),

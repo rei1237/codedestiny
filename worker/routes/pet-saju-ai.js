@@ -1,3 +1,4 @@
+import { appendLifeEditorial } from "../lib/consultation-life-editorial.js";
 // AI 반려동물 사주 — 유료 LLM 서술 API (심층 리포트 / 궁합).
 // 수치·점수·추천 장소는 전부 결정론 엔진(worker/lib/pet/*)이 계산하고, LLM은 그 사실을 받아 서술만 만든다.
 // 결제 확인은 Gemini 호출 이전에 서버에서 강제한다(클라 우회 직접 호출 시 무료 생성 차단, yoga-guru.js 선례).
@@ -174,7 +175,8 @@ export const petDeliveryV2Enabled = env => env?.PET_SAJU_DELIVERY_V2_ENABLED !==
 
 // Shared with the paid-intent task, which seeds a proven intent the same way.
 export function seedPetNarrative(kind, original, env) {
-  const seeded = seedPetNarrativePlan(kind, original);
+  const plan = seedPetNarrativePlan(kind, original);
+  const seeded = {...plan,systemPrompt:appendLifeEditorial(plan.systemPrompt,{service:'pet-saju-ai',locale:original.locale})};
   return petDeliveryV2Enabled(env) ? { ...seeded, deliveryPlanVersion: PET_DELIVERY_PLAN_VERSION } : seeded;
 }
 function seedPetNarrativePlan(kind, original) {

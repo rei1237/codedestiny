@@ -1,3 +1,4 @@
+import { appendLifeEditorial } from "../lib/consultation-life-editorial.js";
 import { jsonSchemaFromExample } from "../lib/json-text-repair.js";
 // 애니멀 토템 — '연이 종합 해설' 생성 라우트.
 //
@@ -698,7 +699,7 @@ async function handleReading(request, env) {
 // input.spec is MODE_SPEC[original.mode], the route's spec for a new record.
 export async function seedAnimalTotemNarrative(env, original) {
   const input = normalizeReadingInput(original);
-  return { input, prompt: buildUserPrompt(input), systemPrompt: await resolveSystemPrompt(env),
+  return { input, prompt: buildUserPrompt(input), systemPrompt: appendLifeEditorial(await resolveSystemPrompt(env), {service:'animal-totem',locale:original.locale}),
     tasks: [{ id: "narrative", minChars: input.spec.minBodyChars }], minBodyChars: input.spec.minBodyChars };
 }
 

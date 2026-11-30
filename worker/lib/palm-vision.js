@@ -765,7 +765,7 @@ ${context}`;
 
   const ai = await callGeminiText(env, userPrompt, {
     // 연이 페르소나는 작성 규칙·■ 형식 뒤에 붙는다(말투·태도만 정한다). CMS 키: expert-persona-yeoni.
-    systemPrompt: await appendExpertPersona(env, "yeoni", DEEP_CONSULT_SYSTEM_PROMPT, { locale: getAmbientAiLocale() || "ko" }),
+    systemPrompt: await appendExpertPersona(env, "yeoni", DEEP_CONSULT_SYSTEM_PROMPT, { service: 'palm', locale: getAmbientAiLocale() || 'ko' }),
     maxOutputTokens: PALM_CONSULT_MAX_OUTPUT_TOKENS,
     temperature: 0.75,
     taskType: "fortune",

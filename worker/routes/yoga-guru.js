@@ -1,3 +1,4 @@
+import { appendLifeEditorial } from "../lib/consultation-life-editorial.js";
 import { jsonSchemaFromExample } from "../lib/json-text-repair.js";
 import { salvageTruncatedJsonObject } from "../../lib/llm-text.js";
 import { HttpError, getRoutePath, handleRouteError, json, methodNotAllowed, notFound, readJson, cookieValue } from "../lib/http.js";
@@ -76,7 +77,10 @@ export function yogaNarrativeAdapter(env){
       requestId:state.body.requestId,duration:state.input.duration,locale:state.locale}),
   };
 }
-export const seedYogaCourse = original => ({input:yogaInput(original),tasks:[{id:"course",minChars:800}],minBodyChars:800});
+export const seedYogaCourse = original => {
+  const input=yogaInput(original);
+  return {input:{...input,systemPrompt:appendLifeEditorial(input.systemPrompt,{service:'yoga-guru',locale:original.locale})},tasks:[{id:"course",minChars:800}],minBodyChars:800};
+};
 async function handleGenerateYogaCourse(request,env){
   const body=request.method==="POST"?await readJson(request):{};
   if(request.method==="POST"&&!body.resumeResultId)yogaInput(body);

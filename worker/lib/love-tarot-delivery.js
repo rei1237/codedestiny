@@ -39,7 +39,7 @@ async function seed(env, userId, body, buildBase) {
     prompt: `정확히 여덟 문단으로 ${MATRIX_SCOPE.join(', ')}을 순서대로 해설한다. 고정 입력의 카드와 방향을 바꾸지 않는다.` });
   const answerVoice = selectAnswerVoice(env);
   return pinTarotNarrativeSeed({ base, tasks, ...(answerVoice ? { answerVoice } : {}),
-    prompt: appendAnswerVoice(`${buildOutputLanguageDirective(locale)}\n${buildLoveReadingPrompt(base.reading, locale, { userQuestion: body.userQuestion }).split('[리딩 작성 형식]')[0]}\n${TAROT_SHARED_RULE_BLOCK}`, answerVoice, { master: 'neutral', locale }) }, env, { ...body, locale }, draw);
+    prompt: appendAnswerVoice(`${buildOutputLanguageDirective(locale)}\n${buildLoveReadingPrompt(base.reading, locale, { userQuestion: body.userQuestion }).split('[리딩 작성 형식]')[0]}\n${TAROT_SHARED_RULE_BLOCK}`, answerVoice, { service: 'love-tarot', master: 'neutral', locale }) }, env, { ...body, locale }, draw);
 }
 // The stored cards a part may name. Naming another card, flipping an orientation or moving a card
 // to another position title makes the answer a failed attempt within the two-attempt cap. A state

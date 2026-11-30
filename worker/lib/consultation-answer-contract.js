@@ -7,8 +7,10 @@
 // 🔴 플래그 OFF 면 빈 문자열 — 기존 프롬프트가 바이트 단위로 같다.
 // 되돌리기: worker/lib/engine-rollout.js 의 CONSULTATION_ANSWER_VOICE_V1 줄을 지우는 revert.
 
+import { consultationLifeEditorial } from './consultation-life-editorial.js';
 export const ANSWER_VOICE_FLAG = 'CONSULTATION_ANSWER_VOICE_V1';
-export const ANSWER_VOICE_VERSION = 'answer-voice-v1';
+export const LEGACY_ANSWER_VOICE_VERSION = 'answer-voice-v1';
+export const ANSWER_VOICE_VERSION = 'answer-voice-v2';
 
 /** 요청 시점 선택. 생성 스냅샷이 있는 상품은 이 값을 저장하고 재개 때 저장값을 쓴다. */
 export function selectAnswerVoice(env) {
@@ -17,11 +19,12 @@ export function selectAnswerVoice(env) {
 
 /**
  * 저장값 우선. 저장 객체에 answerVoice 키가 있으면(값이 null 이어도) 그 값을 따른다 —
- * 생성 도중 플래그가 바뀌어도 장마다 문체가 섞이지 않는다. 키가 없으면(기존 기록) 요청 시점 값.
+ * 생성 도중 플래그가 바뀌어도 장마다 문체가 섞이지 않는다. 기존 기록에 키가 없으면
+ * 계약 도입 전 시작된 상담이므로 null. 저장 상태 자체가 없는 신규 시작만 현재 버전이다.
  */
 export function resolveAnswerVoice(stored, env) {
-  if (stored && typeof stored === 'object' && Object.prototype.hasOwnProperty.call(stored, 'answerVoice')) {
-    return stored.answerVoice === ANSWER_VOICE_VERSION ? ANSWER_VOICE_VERSION : null;
+  if (stored && typeof stored === 'object') {
+    return Object.prototype.hasOwnProperty.call(stored, 'answerVoice') && [LEGACY_ANSWER_VOICE_VERSION, ANSWER_VOICE_VERSION].includes(stored.answerVoice) ? stored.answerVoice : null;
   }
   return selectAnswerVoice(env);
 }
@@ -36,7 +39,7 @@ export function pinAnswerVoice(existing, env) {
 }
 
 const RULES_KO = [
-  `[질문 직답 상담 계약 ${ANSWER_VOICE_VERSION}]`,
+  `[질문 직답 상담 계약 ${LEGACY_ANSWER_VOICE_VERSION}]`,
   '- 이 프롬프트의 출력 형식·JSON 키·섹션 구성·분량 지시가 이 계약보다 우선한다. 이 계약은 각 부분 안에서 무엇을 먼저 말할지만 정한다.',
   '- 첫 문단은 고객의 질문에 대한 답으로 시작한다. 질문이 넓으면(전체 운·총운) 지금 가장 두드러진 흐름 하나로 시작한다. 인사·자기소개·읽는 법·계산 원리·용어 설명으로 시작하지 않는다.',
   '- 답 다음에는 그 명반·카드 특징이 일상에서 어떻게 드러나는지 장면으로 풀고, 고객이 고를 수 있는 구체적인 행동으로 잇는다.',
@@ -49,7 +52,7 @@ const RULES_KO = [
 ];
 
 const RULES_EN = [
-  `[Answer-first consultation contract ${ANSWER_VOICE_VERSION}]`,
+  `[Answer-first consultation contract ${LEGACY_ANSWER_VOICE_VERSION}]`,
   '- The output format, JSON keys, sections and length rules in this prompt take precedence. This contract only decides what each part says first.',
   '- Open the first paragraph with the answer to the client\'s question. For a broad question (overall fortune), open with the single most prominent current flow. Do not open with greetings, self-introductions, how-to-read notes, calculation principles or glossary.',
   '- After the answer, show how that chart or card feature tends to appear in everyday life, then give concrete actions the client can choose.',
@@ -137,10 +140,15 @@ function lensLines(key, korean) {
  * @param {{ master?: string, locale?: string }} options
  * @returns {string} OFF 면 ''
  */
-export function answerVoiceBlock(version, { master = 'neutral', locale = 'ko' } = {}) {
-  if (version !== ANSWER_VOICE_VERSION) return '';
+export function answerVoiceBlock(version, { master = 'neutral', locale = 'ko', service, scope } = {}) {
+  if (![LEGACY_ANSWER_VOICE_VERSION, ANSWER_VOICE_VERSION].includes(version)) return '';
   const korean = isKorean(locale);
-  return [...(korean ? RULES_KO : RULES_EN), ...lensLines(answerLensKey(master), korean)].join('\n');
+  const rules=[...(korean ? RULES_KO : RULES_EN)];
+  if(version===ANSWER_VOICE_VERSION)rules[0]=rules[0].replace(LEGACY_ANSWER_VOICE_VERSION,ANSWER_VOICE_VERSION);
+  const block=[...rules, ...lensLines(answerLensKey(master), korean)].join('\n');
+  if(version===LEGACY_ANSWER_VOICE_VERSION)return block;
+  const purpose=scope || (service ? undefined : ['yeoni','yeoniLove','hanbi','hanbiLove'].includes(master)?'relationship':master==='neo'?'strategy':'life');
+  return `${block}\n\n${consultationLifeEditorial({service,scope:purpose,locale})}`;
 }
 
 /** base 뒤에 블록을 붙인다. OFF 면 base 그대로. */

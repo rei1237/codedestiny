@@ -1,3 +1,4 @@
+import { consultationLifeEditorial } from "../lib/consultation-life-editorial.js";
 // 작명 v2 유료 보고서(설계서 §9·§10). 후보·한자·획수·수리는 엔진이 이미 정했고 LLM 은 서술만 쓴다.
 // 요청당 LLM 1회(v1 과 같은 동기 웨이브): 1) 후보 서술 JSON 2) 8장. 시도 예약을 호출보다 먼저 저장한다.
 // 대조기를 어긴 서술은 거부하지 않고 교정하며, LLM 장이 하나라도 있으면 못 쓴 장은 결정론 장으로 채운다.
@@ -125,6 +126,7 @@ export function buildNamingV2Prompt(view: EngineView, saju: SajuLines & Record<s
     ...prefLines,
     "",
     "[반드시 지킬 규칙]",
+    consultationLifeEditorial({service:"naming-prompt"}),
     "- 한자·획수·수리 4격·오행 값은 위 표에 있는 것만 쓰세요. 새로 계산하거나 다른 숫자를 쓰지 말고, 표에 없는 한자를 쓰지 마세요.",
     "- 후보를 새로 만들거나 순위를 바꾸지 마세요.",
     "- 이름이 운명을 정한다고 단정하지 마세요. 성공·재물·건강을 보장하거나 공포를 주는 표현, 다른 이름을 깎아내리는 표현을 쓰지 마세요.",

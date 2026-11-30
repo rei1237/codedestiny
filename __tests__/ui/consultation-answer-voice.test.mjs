@@ -58,7 +58,8 @@ test('a started generation keeps its pinned voice when the flag changes', () => 
   assert.equal(pinAnswerVoice({ groups: {} }, ON), null); // started before the contract: stays OFF
   assert.equal(pinAnswerVoice({ answerVoice: ANSWER_VOICE_VERSION }, {}), ANSWER_VOICE_VERSION); // flag turned off mid-run
   assert.equal(resolveAnswerVoice({ answerVoice: null }, ON), null);
-  assert.equal(resolveAnswerVoice({}, ON), ANSWER_VOICE_VERSION);
+  assert.equal(resolveAnswerVoice({}, ON), null);
+  assert.equal(resolveAnswerVoice(undefined, ON), ANSWER_VOICE_VERSION);
 });
 
 test('guardian yeoni: OFF keeps the legacy order, ON answers within the first two sentences', () => {
