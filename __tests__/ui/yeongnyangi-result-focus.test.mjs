@@ -27,6 +27,13 @@ test('additional questions keep their independent answers in the detailed chapte
  const row=fixture();row.consultation.questions.push({id:'q2',text:'SECOND QUESTION'});row.chapters[0].questionAnswers.push({...answer,questionId:'q2',answer:'SECOND ANSWER'});const html=render(row);
  assert.equal(count(html,'SAVED ANSWER'),1);assert.equal(count(html,'SECOND ANSWER'),1);assert.ok(html.indexOf('SECOND ANSWER')>html.indexOf('<article'));
 });
+
+test('new life books show a numbered contents while keeping the saved direct answer first',()=>{
+ const row=fixture();row.manifest[0].editorialVersion='life-consultation-20261130';row.manifest[0].title='나의 기질과 선택 습관';
+ const html=render(row);assert.match(html,/1\. 나의 기질과 선택 습관/);
+ assert.equal(count(html,'SAVED ANSWER'),1);assert.ok(html.indexOf('SAVED ANSWER')<html.indexOf('<nav'));
+ assert.match(html,/href="#chapter-first"/);
+});
 // 영냥이 기다리는 화면: 장 수는 서버가 돌려준 manifest·chapters 로만, 경과 시간은 알림 영역 밖에, 퍼센트는 없다.
 const live=html=>html.match(/<div role="status" aria-live="polite"[^>]*>([\s\S]*?)<\/div>/)[1];
 const manifest=['첫 장','둘째 장','셋째 장'].map((title,ordinal)=>({id:`c${ordinal}`,title,ordinal,part:'p',theme:'self'}));

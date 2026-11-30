@@ -24,11 +24,11 @@ test('all fish share expert writing quality while historical chapter budgets sta
  }
  assert.equal(new Set(approaches).size,1);assert.deepEqual(targets[0],targets[1]);assert.deepEqual(targets[1],targets[2]);
 });
-test('all twelve locales explain the same expert depth without numeric promises',()=>{
+test('all twelve locales distinguish added scope without numeric promises',()=>{
  for(const locale of m.readingLocales){
   const copy=m.readingDepthCopy(locale);assert.ok(copy.sharedTopics.trim());
   const texts=['mackerel','salmon','flounder','tuna'].map(tier=>m.readingTierDepth(tier,locale));
-  assert.equal(new Set(texts).size,1);for(const text of [copy.sharedTopics,...texts]){assert.ok(text.trim());assert.doesNotMatch(text,/[0-9]/);if(locale!=='ko')assert.doesNotMatch(text,/[가-힣]/);}
+  assert.equal(new Set(texts).size,4);for(const text of [copy.sharedTopics,...texts]){assert.ok(text.trim());assert.doesNotMatch(text,/[0-9]/);if(locale!=='ko')assert.doesNotMatch(text,/[가-힣]/);}
  }
  assert.equal(m.readingTierDepth('assorted'),undefined,'fusion retains its own contract');
 });

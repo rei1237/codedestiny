@@ -13,8 +13,8 @@ test('question results present one answer flow and polling repairs delivery auto
  assert.match(result,/const askReading=!!row\?\.consultation\?\.questions\?\.length/);
  assert.match(result,/askReading\?stateCopy\.answering:stateCopy\.saved/);
  assert.doesNotMatch(result,/busy\?copy\.loading:copy\.continue/);
- assert.match(book,/ask&&!fusion\?answerCopy\.answer/);
- assert.match(book,/ask&&!fusion\?'':`\$\{i\+1\}\. `/);
+ assert.match(book,/ask&&!fusion&&!lifeBook\?answerCopy\.answer/);
+ assert.match(book,/ask&&!fusion&&!lifeBook\?'':`\$\{i\+1\}\. `/);
  assert.match(route,/readAndContinueFortune\(env,auth\.userId,id\)/);
  assert.match(delivery,/row\.errorCode==='AUTOMATIC_RECOVERY_STOPPED'\)row=await repository\.escalateStopped/);
  assert.match(delivery,/await enqueueConsultation\(env,row\)/);
@@ -47,7 +47,7 @@ test('question choices stay short: entry topics filter examples and tiers compar
  // The recommendation is advisory; the selected fish travels through the shared radio picker.
  assert.match(checkout,/<QuestionFishPicker[^>]*selected=\{value\.fish\|\|recommendQuestion\(/);
  const picker=read('app/yeongnyangi/_components/QuestionFishPicker.tsx');
- assert.match(picker,/type="radio"/);assert.match(picker,/questionScopes\[fish\]/);assert.match(picker,/product.priceKRW/);
+ assert.match(picker,/type="radio"/);assert.match(picker,/LIFE_TIER_SCOPES\[fish\]/);assert.match(picker,/product.priceKRW/);
  // Equal-depth copy stays; each Korean tier card adds its question scope line.
  assert.match(form,/data-question-scope=\{item\.fishId\}>\{questionScopes\[item\.fishId as QuestionFish\]\}/);
  assert.match(form,/readingTierDepth\(item\.fishId,siteLocale\)/);

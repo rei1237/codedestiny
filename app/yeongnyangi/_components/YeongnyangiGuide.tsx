@@ -1,6 +1,8 @@
 import PublicRecordLink from '@/app/components/PublicRecordLink';
 import {products,packages} from '@/worker/yeongnyangi/payments/catalog';
 import {questionManifest,QUESTION_POLICY_VERSION} from '@/worker/yeongnyangi/fortune/ask/question-policy';
+import {lifeConsultationManifest} from '@/worker/yeongnyangi/fortune/life-consultation';
+import {LIFE_TIER_SCOPES} from '@/worker/yeongnyangi/fortune/life-consultation-contract';
 import {won,single,tierRows,LOWEST_PRICE,YEONGNYANGI_FAQS} from '@/worker/yeongnyangi/support-knowledge';
 import styles from './yeongnyangi-guide.module.css';
 import CraftedProductDetail from '@/app/components/CraftedProductDetail';
@@ -20,7 +22,8 @@ import {readingSamples} from './yeongnyangi-examples';
 //    (no structured data), and verified facts when there are none.
 export {LOWEST_PRICE,YEONGNYANGI_FAQS};
 const EXAMPLE_QUESTION='헤어진 뒤 연락이 없어요. 제가 먼저 연락해도 될까요?';
-const mackerelChapters=questionManifest('saju','mackerel',{version:QUESTION_POLICY_VERSION,category:'love',target:'self',horizon:'current',period:'',situation:'헤어진 뒤 연락이 끊겼어요',options:'',constraints:'',confirmed:true},undefined,EXAMPLE_QUESTION);
+const exampleDecision={version:QUESTION_POLICY_VERSION,category:'love',target:'self',horizon:'current',period:'',situation:'헤어진 뒤 연락이 끊겼어요',options:'',constraints:'',confirmed:true} as const;
+const mackerelChapters=lifeConsultationManifest(single('saju','mackerel'),questionManifest('saju','mackerel',exampleDecision,undefined,EXAMPLE_QUESTION),{decision:exampleDecision,question:EXAMPLE_QUESTION});
 if(mackerelChapters.length!==EXPANDED_CHAPTERS.mackerel)throw new Error(`영냥이 고등어 장 구성이 ${mackerelChapters.length}개다.`);
 
 const fishRows=[...tierRows.map(row=>({...row,href:'/yeongnyangi/fortune/?flow=question&domain=saju&fish='+row.tier})),...(['assorted','omakase'] as const).map(tier=>{const product=products.find(p=>p.fishId===tier)!;return {tier,name:packages[tier].name,price:product.priceKRW,followups:consultationBudget(tier).followups,depth:tier==='assorted'?'두 체계의 해석과 생활 분야를 엮은 상세 상담서':'여섯 체계의 해석과 삶의 흐름을 담은 초융합 상담서',href:tier==='omakase'?'/yeongnyangi/fortune/?product=fusion_all':'/yeongnyangi/fortune/?domain=fusion'};})];
@@ -36,8 +39,8 @@ export default function YeongnyangiGuide(){
     <span className={styles.fishText}><strong>{row.name}</strong><span className={styles.fishMeta}>{EXPANDED_CHAPTERS[row.tier]+'챕터 · '}{row.followups?'추가 질문 '+row.followups+'회':'추가 질문 없음'}{['tuna','assorted','omakase'].includes(row.tier)?' · PDF':''}</span></span>
     <span className={styles.fishPrice}>{won(row.price)}</span>
    </a></li>)}</ul>
-   <details className={styles.panel}><summary>생선별로 살펴보는 범위</summary><dl className={styles.fishDepth}>{fishRows.map(row=><div key={row.tier}><dt>{row.name}</dt><dd>{row.tier==='mackerel'?'한 가지 고민도 답과 근거, 생활 속 해석과 지금 해볼 행동까지 챕터별로 충분히 살펴봐요.':row.depth}</dd></div>)}</dl></details>
-   <p className={styles.note}>챕터 수는 신규 한국어 질문 상담 기준이며 상담 종류와 기존 구매에 따라 달라질 수 있어요. 추가 질문은 저장된 상담 근거로 답할 수 있는 범위에서 이용해요. PDF는 한국어 상담 완료 후 저장할 수 있어요.</p>
+   <details className={styles.panel}><summary>생선별로 살펴보는 범위</summary><dl className={styles.fishDepth}>{fishRows.map(row=><div key={row.tier}><dt>{row.name}</dt><dd>{LIFE_TIER_SCOPES[row.tier]}</dd></div>)}</dl></details>
+   <p className={styles.note}>챕터 수는 신규 질문 상담 기준이며 상담 종류와 기존 구매에 따라 달라질 수 있어요. 추가 질문은 저장된 상담 근거로 답할 수 있는 범위에서 이용해요. PDF는 한국어 상담 완료 후 저장할 수 있어요.</p>
    <ReviewProof brand="yeongnyangi" productId="yeongnyangi" sampleHref="#yn-example" headingLevel={3}/>
   </section>
 
@@ -69,7 +72,7 @@ export function YeongnyangiBeforeGuide(){
    <h2 id="yn-guide-title">결제 전에 알아두기</h2>
    <details id="yn-mackerel" className={styles.panel}><summary>{LOWEST_PRICE} 고등어 상담의 {EXPANDED_CHAPTERS.mackerel}챕터 구성</summary>
     <p>사주 고등어 상담에 아래 질문을 남겼을 때의 장 제목이에요.</p>
-    <p className={styles.note}>가상 질문 · 질문과 체계에 따라 제목이 달라져요. 질문: “{EXAMPLE_QUESTION}”</p>
+    <p className={styles.note}>가상 질문: “{EXAMPLE_QUESTION}” · 같은 질문도 현재의 결정과 평소의 생활 패턴을 나누어 살펴봐요. 타로는 타고난 기질 대신 카드에 비친 현재 태도를 읽어요.</p>
     <ol className={styles.chapters}>{mackerelChapters.map(row=><li key={row.key}>{row.title}</li>)}</ol>
     <p><a href={fishRows[0].href}>사주 고등어 상담 시작하기</a></p>
    </details>

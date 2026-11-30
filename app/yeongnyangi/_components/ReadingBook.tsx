@@ -20,6 +20,7 @@ import QuestionMemo from './QuestionMemo';
 import {AtAGlance,AnswerTable,Interlude,KeyPoints,MascotBubble,SajuBoard,SceneArt,TimingTimeline,YearFocus} from './ReadingVisuals';
 import {expressionFor,interludes,isRichReading,sajuFacts,sceneArt,timingRows,yearFocus} from '../_lib/reading-visuals';
 import styles from './reading-v5.module.css';
+import {LIFE_CONSULTATION_VERSION} from '@/worker/yeongnyangi/fortune/life-consultation-contract';
 
 export default memo(function ReadingBook({row}:{row:FortuneRecord}){
  const [current,setCurrent]=useState(''),[saved,setSaved]=useState(''),[open,setOpen]=useState(false);
@@ -35,6 +36,7 @@ export default memo(function ReadingBook({row}:{row:FortuneRecord}){
   return ()=>observer.disconnect();
  },[storageKey,row.chapters.length]);
  const fusion=row.product.readingKind!=='single';
+ const lifeBook=row.manifest.some(chapter=>chapter.editorialVersion===LIFE_CONSULTATION_VERSION);
  const copy=readingCopy(row.locale),journey=journeyCopy(row.locale),focusCopy=readingFocusCopy(row.locale);
  const first=row.chapters[0],firstAnswer=first?.questionAnswers?.[0];
  const firstQuestion=firstAnswer?row.consultation?.questions?.find(q=>q.id===firstAnswer.questionId)?.text:undefined;
@@ -74,10 +76,10 @@ export default memo(function ReadingBook({row}:{row:FortuneRecord}){
     {firstAnswer.review&&<div className={styles.answerReview}><dt>{fusion&&(!row.locale||row.locale==='ko')?'판단을 바꿀 조건':answerCopy.review}</dt><dd>{firstAnswer.review}</dd></div>}
    </dl>:first.advice&&<div className={styles.focusAction}><h3>{copy.next}</h3><p>{first.advice}</p></div>}
   </section>}
-  <aside className={styles.navigation}><details open={open} onToggle={e=>setOpen(e.currentTarget.open)}><summary>{ask&&!fusion?answerCopy.answer:!row.chapters.length?copy.contents:`${copy.contents} · ${Math.max(1,row.manifest.findIndex(c=>`chapter-${c.id}`===current)+1)} / ${row.manifest.length}`}</summary>
+  <aside className={styles.navigation}><details open={open} onToggle={e=>setOpen(e.currentTarget.open)}><summary>{ask&&!fusion&&!lifeBook?answerCopy.answer:!row.chapters.length?copy.contents:`${copy.contents} · ${Math.max(1,row.manifest.findIndex(c=>`chapter-${c.id}`===current)+1)} / ${row.manifest.length}`}</summary>
    <nav aria-label={copy.contents}>{row.manifest.map((chapter,i)=>{
     const head=v7PartHead(row.manifest,i,row.locale)||(row.product.readingKind!=='single'&&(!row.locale||row.locale==='ko')?readingPartHeading(row.manifest,i):undefined);
-     return <Fragment key={chapter.id}>{head&&<b className={styles.partHeading}>{head}</b>}<a href={available.has(chapter.id)?`#chapter-${chapter.id}`:'#reading-progress'} aria-current={current===`chapter-${chapter.id}`?'location':undefined}>{ask&&!fusion?'':`${i+1}. `}{title(i)}<span className={styles.chapterStatus}>{available.has(chapter.id)?journey.saved:recovery?journey.recovery:journey.preparing}</span></a></Fragment>;
+     return <Fragment key={chapter.id}>{head&&<b className={styles.partHeading}>{head}</b>}<a href={available.has(chapter.id)?`#chapter-${chapter.id}`:'#reading-progress'} aria-current={current===`chapter-${chapter.id}`?'location':undefined}>{ask&&!fusion&&!lifeBook?'':`${i+1}. `}{title(i)}<span className={styles.chapterStatus}>{available.has(chapter.id)?journey.saved:recovery?journey.recovery:journey.preparing}</span></a></Fragment>;
    })}</nav>
   </details>{saved&&row.manifest.some(c=>`chapter-${c.id}`===saved)&&<a className={styles.resume} href={`#${saved}`}>{copy.resume}</a>}</aside>
   <div className={styles.body}>

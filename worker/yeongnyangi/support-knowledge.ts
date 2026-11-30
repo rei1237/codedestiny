@@ -1,5 +1,6 @@
 import {products,systemNames,packages} from './payments/catalog';
-import {questionScopes,FOLLOWUP_LIMITS} from './fortune/ask/question-policy';
+import {FOLLOWUP_LIMITS} from './fortune/ask/question-policy';
+import {LIFE_TIER_SCOPES as questionScopes} from './fortune/life-consultation-contract';
 import type {DomainId} from './fortune/shared/contracts';
 import {EXPANDED_CHAPTERS} from './fortune/consultation-expansion';
 import {consultationBudget} from './fortune/consultation-budget';

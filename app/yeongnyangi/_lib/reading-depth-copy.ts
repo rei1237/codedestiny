@@ -16,11 +16,26 @@ const copies:Record<ReadingLocale,{sharedTopics:string;approach:string}>={
 "nl":{sharedTopics:"Elke vis biedt binnen de gekozen adviesomvang dezelfde hoge kwaliteit van grondige analyse en uitleg.",approach:"Aanwijzingen afwegen, per situatie kiezen en signalen na je actie bekijken."},
 "ms":{sharedTopics:"Semua pelan ikan memberikan analisis mendalam dan penjelasan dengan standard tinggi yang sama dalam skop konsultasi yang dipilih.",approach:"Keutamaan asas, pilihan mengikut syarat dan tanda yang diperhatikan selepas bertindak."}
 };
+// Scope differs by tier; the standard for honest, evidence-grounded interpretation does not.
+const tierScopes:Record<ReadingLocale,[string,string,string,string]>={
+ ko:['질문의 답과 기질·일·돈·관계·회복, 지금의 첫 행동.','감정·가족·협력의 경계·배움·생활환경과 선택지 비교까지.','영역 간 충돌, 실제 대화, 감수할 부담과 상황별 대응까지.','장기 성장·자원 관리·관계 합의·회복 실천과 실행 후 재점검까지.'],
+ en:['Your answer, personal patterns, work, money, relationships, recovery and a first step.','Adds emotional balance, family, boundaries, learning, surroundings and option comparison.','Adds competing priorities, practical conversations, trade-offs and responses to different situations.','Adds long-term growth, resource planning, relationship agreements, recovery habits and review.'],
+ ja:['質問の答えと気質・仕事・お金・関係・回復、最初の一歩。','感情・家族・協力の境界・学び・生活環境と選択肢の比較まで。','領域間の葛藤、実際の対話、引き受ける負担と状況別の対応まで。','長期的な成長・資源管理・関係の合意・回復習慣と実行後の見直しまで。'],
+ 'zh-CN':['问题的答案，以及气质、工作、金钱、关系、恢复与第一步行动。','增加情绪、家庭、合作边界、学习、生活环境和选项比较。','增加领域间的冲突、具体对话、取舍负担和不同情境的应对。','增加长期成长、资源管理、关系协商、恢复习惯与行动后复盘。'],
+ 'zh-TW':['問題的答案，以及氣質、工作、金錢、關係、恢復與第一步行動。','增加情緒、家庭、合作界線、學習、生活環境和選項比較。','增加領域間的衝突、具體對話、取捨負擔和不同情境的應對。','增加長期成長、資源管理、關係協商、恢復習慣與行動後回顧。'],
+ vi:['Câu trả lời, khuynh hướng cá nhân, công việc, tiền bạc, quan hệ, hồi phục và bước đầu.','Thêm cảm xúc, gia đình, ranh giới hợp tác, học tập, môi trường sống và so sánh lựa chọn.','Thêm xung đột ưu tiên, đối thoại thực tế, đánh đổi và cách ứng phó theo tình huống.','Thêm phát triển dài hạn, quản lý nguồn lực, thỏa thuận quan hệ, thói quen hồi phục và đánh giá lại.'],
+ hi:['प्रश्न का उत्तर, स्वभाव, काम, धन, संबंध, विश्राम और पहला कदम।','भावनाएँ, परिवार, सहयोग की सीमाएँ, सीखना, जीवन का परिवेश और विकल्पों की तुलना भी।','प्राथमिकताओं के टकराव, व्यावहारिक बातचीत, समझौते और अलग स्थितियों में कदम भी।','दीर्घकालीन विकास, संसाधन प्रबंधन, संबंधों में सहमति, विश्राम की आदतें और बाद की समीक्षा भी।'],
+ es:['Tu respuesta, patrones personales, trabajo, dinero, relaciones, descanso y un primer paso.','Añade emociones, familia, límites, aprendizaje, entorno y comparación de opciones.','Añade prioridades en conflicto, conversaciones, costes de elegir y respuestas según la situación.','Añade crecimiento a largo plazo, recursos, acuerdos, hábitos de recuperación y revisión.'],
+ fr:['Votre réponse, tendances personnelles, travail, argent, relations, repos et premier pas.','Ajoute émotions, famille, limites, apprentissage, cadre de vie et comparaison des choix.','Ajoute priorités concurrentes, dialogues concrets, compromis et réponses selon la situation.','Ajoute développement durable, ressources, accords relationnels, récupération et bilan des actions.'],
+ de:['Deine Antwort, persönliche Muster, Arbeit, Geld, Beziehungen, Erholung und ein erster Schritt.','Ergänzt Gefühle, Familie, Grenzen, Lernen, Lebensumfeld und den Vergleich von Möglichkeiten.','Ergänzt Zielkonflikte, konkrete Gespräche, Abwägungen und situationsbezogene Schritte.','Ergänzt langfristige Entwicklung, Ressourcen, Vereinbarungen, Erholung und spätere Überprüfung.'],
+ nl:['Je antwoord, persoonlijke patronen, werk, geld, relaties, herstel en een eerste stap.','Voegt emoties, familie, grenzen, leren, leefomgeving en vergelijking van opties toe.','Voegt botsende prioriteiten, concrete gesprekken, afwegingen en stappen per situatie toe.','Voegt groei op lange termijn, middelen, relatieafspraken, herstelgewoonten en evaluatie toe.'],
+ ms:['Jawapan anda, corak diri, kerja, wang, hubungan, pemulihan dan langkah pertama.','Menambah emosi, keluarga, batas kerjasama, pembelajaran, persekitaran dan perbandingan pilihan.','Menambah konflik keutamaan, perbualan praktikal, pertimbangan beban dan tindakan mengikut situasi.','Menambah perkembangan jangka panjang, sumber, persetujuan hubungan, tabiat pemulihan dan semakan.'],
+};
 export function readingDepthCopy(locale:ReadingLocale='ko'):Copy {
- const c=copies[locale];return {sharedTopics:c.sharedTopics,tiers:{mackerel:c.approach,salmon:c.approach,flounder:c.approach,tuna:c.approach}};
+ const [mackerel,salmon,flounder,tuna]=tierScopes[locale];return {sharedTopics:copies[locale].sharedTopics,tiers:{mackerel,salmon,flounder,tuna}};
 }
 export function readingTierDepth(tier:string,locale:ReadingLocale='ko'):string|undefined {
- return ['mackerel','salmon','flounder','tuna'].includes(tier)?copies[locale].approach:undefined;
+ return ['mackerel','salmon','flounder','tuna'].includes(tier)?readingDepthCopy(locale).tiers[tier as Tier]:undefined;
 }
 
 // Flounder vs tuna (tuna-quality-20261012). Korean question books also get the roadmap, self-review and six followups;
@@ -43,7 +58,7 @@ export function tierComparison(locale:ReadingLocale='ko',followups:{flounder:num
  if(locale==='ko')return {title:'광어 vs 참치 한눈에 비교',rows:[
   {label:'작성 모델',flounder:'표준 모델',tuna:'핵심 종합 판단에 상위 모델 활용'},
   {label:'계산값 인용',flounder:'장마다 근거 해설',tuna:'장마다 실제 계산값 2개 이상과 그렇게 읽은 이유, 내 질문과의 연결'},
-  {label:'12개월 로드맵',flounder:'없음',tuna:'앞으로 12개월 월별 흐름표와 구간별 행동 처방'},
+  {label:'12개월 로드맵',flounder:'없음',tuna:'12개월의 생활 실천과 점검 계획 · 계산된 운의 흐름은 근거가 있을 때만 구분해 설명'},
   {label:'자기 검토',flounder:'없음',tuna:'인용 부족·반복·일반론이 보인 장을 한 번 고쳐 씀'},
   {label:'추가 질문',flounder:`${followups.flounder}회`,tuna:`${followups.tuna}회`},
  ]};
