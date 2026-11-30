@@ -8,6 +8,8 @@ next: 구현·통합 검증 완료. 운영 배포와 신규 판매는 별도 승
 
 ## 최종 검증 및 전달 기준 (2026-11-30)
 
+최종 push 직전 원격에 추가된 f32c9b5542는 동일 뷰티 fixture 지문2줄만 변경했다. f12801db95에서 이를 보존하고 네오 지문1개를 중복 없이 통합했다. 런타임 소스 변경은 없다. 설정5/5 및 최종 미전달16커밋 Gitleaks 탐지0으로 재검증했다. 기준 CI 성공은 아래 fd40be6b2e이며 후속 지문 커밋의 CI와 최종 전달 CI는 별도 실행이다.
+
 - 최신 기준 main fd40be6b2e의 [필수 CI](https://github.com/rei1237/codedestiny/actions/runs/46327154985)와 [AI Locale Gate](https://github.com/rei1237/codedestiny/actions/runs/46327155010) success 확인. 원래 Toss 용량 실패와 후속 렌더/로케일 가드 실패를 복구했다.
 - `npm run check:fast -- --base=88ce8c8c7ed7f220d81c5630732901cb96edb4c2 --committed-head` exit0: Node6182/6182, Jest525 suites9196 tests 통과/기존skip1, 결제78검사·lint·typecheck·정책·Worker dry-run 통과. 후속 메타데이터/fixture 변경은 로케일14불변식·목록71파일·토템 실렌더·큐 분리29/29로 검증했다.
 - `npm test --prefix apps/toss`:1813/1813,skip0. `npm run build --prefix apps/toss`:AIT85655188/expanded98845731 bytes, 한도100000000 유지. Windows 경로 경고2044는 남고 디바이스 검증은 미실행.
