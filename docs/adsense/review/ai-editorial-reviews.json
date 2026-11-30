@@ -194,14 +194,21 @@
   {
     "slug": "sukuyo-compatibility-guide",
     "title": "숙요점 궁합 보는 법 — 영친·업태·안괴 관계를 읽는 순서",
-    "manuscriptSha256": "711f13109d80ff8521db78f90f6654a4bbe388a4c51773f8a20a9a287826dc85",
+    "manuscriptSha256": "bc4a2340bb711c35faf4b84379fb34e80b81d94f35f25f0a1824c37929d94580",
     "status": "ai-edited",
     "reviewer": "OpenAI Codex (AI)",
-    "reviewedAt": "2026-09-26",
-    "finding": "현행 관계 코어의 여섯 관계군, 양방향 거리와 역할을 대조하고 관계 결과 예언을 관찰 질문으로 전면 재작성",
+    "reviewedAt": "2026-11-30",
+    "finding": "기존 계산표와 방향 안내를 보존하고 날짜표/달 황경·시각·시간대·기준 인물 차이를 비교하는 가상 예시 보강. 실제 상담·정확도 실험으로 표현하지 않음.",
     "limits": "계산 안내의 AI 코드 대조. 역사적 전승/성격 타당성에 대한 인간 전문가 검수 아님",
     "humanReview": "unconfirmed",
-    "adsAllowed": false
+    "adsAllowed": false,
+    "history": [
+      {
+        "manuscriptSha256": "711f13109d80ff8521db78f90f6654a4bbe388a4c51773f8a20a9a287826dc85",
+        "reviewedAt": "2026-09-26",
+        "finding": "현행 관계 코어의 여섯 관계군, 양방향 거리와 역할을 대조하고 관계 결과 예언을 관찰 질문으로 전면 재작성"
+      }
+    ]
   },
   {
     "slug": "astrology-birth-chart-guide",

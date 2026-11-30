@@ -225,268 +225,244 @@
       "limitations": "CSS visibility, hydration and translation quality not evaluated"
     }
   },
-  "observedAt": "2026-11-24",
-  "observationNote": "GSC web search, all countries/devices; current main period is 28 days. Separate 3-month summary below. UI updated 5 hours ago; absolute update timestamp unknown.",
+  "observedAt": "2026-11-30",
+  "observationNote": "로그인된 GSC·Naver·AdSense 직접 관측. 기간 이동 비교는 수정 효과로 해석하지 않음.",
   "period": {
-    "start": "2026-10-25",
-    "end": "2026-11-21"
+    "start": "2026-10-31",
+    "end": "2026-11-27"
   },
   "metrics": {
-    "organicClicks": 28,
-    "impressions": 272,
-    "ctr": 10.3,
-    "averagePosition": 21.8,
-    "indexedPages": 447,
+    "organicClicks": 32,
+    "impressions": 283,
+    "ctr": 11.3,
+    "averagePosition": 23.6,
+    "indexedPages": 464,
     "newReferringDomains": null,
     "relevantReferringDomains": null
   },
   "gscRows": [
     {
       "page": "https://code-destiny.com/",
-      "clicks": 9,
-      "impressions": 50,
-      "ctr": 18,
-      "position": 38.7
-    },
-    {
-      "page": "https://code-destiny.com/saju/",
-      "clicks": 6,
-      "impressions": 21,
-      "ctr": 28.6,
-      "position": 24.8
+      "clicks": 12,
+      "impressions": 63,
+      "position": 42.1,
+      "ctr": null
     },
     {
       "page": "https://code-destiny.com/manse/",
-      "clicks": 5,
-      "impressions": 60,
-      "ctr": 8.3,
-      "position": 23
+      "clicks": 9,
+      "impressions": 75,
+      "position": 22.6,
+      "ctr": null
     },
     {
-      "page": "https://code-destiny.com/saju/guide/",
+      "page": "https://code-destiny.com/saju/",
+      "clicks": 4,
+      "impressions": 12,
+      "position": 29.7,
+      "ctr": null
+    },
+    {
+      "page": "https://code-destiny.com/ggulggul/",
       "clicks": 2,
-      "impressions": 19,
-      "ctr": 10.5,
-      "position": 15
+      "impressions": 6,
+      "position": 8.8,
+      "ctr": null
+    },
+    {
+      "page": "https://code-destiny.com/saju/compatibility/",
+      "clicks": 2,
+      "impressions": 6,
+      "position": 21,
+      "ctr": null
     },
     {
       "page": "https://code-destiny.com/vedic/",
       "clicks": 2,
       "impressions": 6,
-      "ctr": 33.3,
-      "position": 29.3
-    },
-    {
-      "page": "https://code-destiny.com/saju/compatibility/",
-      "clicks": 2,
-      "impressions": 5,
-      "ctr": 40,
-      "position": 22.4
+      "position": 29.3,
+      "ctr": null
     },
     {
       "page": "https://code-destiny.com/astrology/",
       "clicks": 1,
-      "impressions": 3,
-      "ctr": 33.3,
-      "position": 29.3
-    },
-    {
-      "page": "https://code-destiny.com/yeongnyangi/",
-      "clicks": 1,
-      "impressions": 2,
-      "ctr": 50,
-      "position": 10.5
+      "impressions": 4,
+      "position": 24.8,
+      "ctr": null
     },
     {
       "page": "https://code-destiny.com/insights/sukuyo-compatibility-guide/",
       "clicks": 0,
-      "impressions": 26,
-      "ctr": 0,
-      "position": 11.3
+      "impressions": 22,
+      "position": 11.1,
+      "ctr": null
+    },
+    {
+      "page": "https://code-destiny.com/zh-tw/fortune/today/sagittarius/",
+      "clicks": 0,
+      "impressions": 10,
+      "position": 4.5,
+      "ctr": null
     },
     {
       "page": "https://code-destiny.com/insights/sukuyo-27-mansions/",
       "clicks": 0,
-      "impressions": 10,
-      "ctr": 0,
-      "position": 11.6
+      "impressions": 9,
+      "position": 13.7,
+      "ctr": null
     }
   ],
   "gscCoverage": {
-    "observedAt": "2026-11-24",
-    "updatedAt": "2026-11-16",
-    "indexed": 447,
-    "excluded": null,
-    "excludedDisplay": "1.6천",
-    "crawledNotIndexed": 225,
-    "discoveredNotIndexed": 610,
-    "differentGoogleCanonical": 1,
-    "notFound": 339,
-    "redirect": 302,
-    "noindex": 94,
-    "alternateCanonical": 17,
-    "robots": 6,
-    "forbidden": 5,
-    "duplicateWithoutCanonical": 2,
-    "other4xx": null,
-    "serverError": null,
-    "unauthorized": null,
-    "note": "First 10 of 13 rows read; no extrapolation. Historical/intentional exclusions are not all current sitemap defects."
+    "note": "28일 페이지 10/66 표본. 전체 검색어·페이지 내보내기 미실시."
   },
   "countries": [
     {
       "country": "Korea",
-      "clicks": 25,
-      "impressions": 220,
-      "ctr": 11.4,
-      "position": 24.8
+      "clicks": 31,
+      "impressions": 231,
+      "position": 26.8
     },
     {
       "country": "United States",
-      "clicks": 3,
-      "impressions": 19,
-      "ctr": 15.8,
-      "position": 8.7
+      "clicks": 1,
+      "impressions": 13,
+      "position": 9.4
     },
     {
       "country": "Japan",
       "clicks": 0,
-      "impressions": 7,
-      "ctr": 0,
-      "position": 18.1
+      "impressions": 6,
+      "position": 19.2
     }
   ],
   "devices": [
     {
       "device": "mobile",
-      "clicks": 24,
-      "impressions": 186,
-      "ctr": 12.9,
-      "position": 19
+      "clicks": 28,
+      "impressions": 194,
+      "position": 18
     },
     {
       "device": "desktop",
-      "clicks": 4,
-      "impressions": 81,
-      "ctr": 4.9,
-      "position": 28.5
+      "clicks": 3,
+      "impressions": 83,
+      "position": 37.3
     },
     {
       "device": "tablet",
-      "clicks": 0,
-      "impressions": 5,
-      "ctr": 0,
-      "position": 16.6
+      "clicks": 1,
+      "impressions": 6,
+      "position": 14
     }
   ],
   "indexing": {
-    "observedAt": "2026-11-24",
-    "updatedAt": "2026-11-16",
-    "indexed": 447,
-    "excluded": null,
-    "excludedDisplay": "1.6천",
-    "crawledNotIndexed": 225,
-    "discoveredNotIndexed": 610,
-    "differentGoogleCanonical": 1,
-    "notFound": 339,
-    "redirect": 302,
-    "noindex": 94,
+    "observedAt": "2026-11-30",
+    "updatedAt": "2026-11-27",
+    "indexed": 464,
+    "excluded": 1440,
+    "excludedDisplay": "1.44천",
+    "crawledNotIndexed": 158,
+    "discoveredNotIndexed": 630,
+    "differentGoogleCanonical": null,
+    "notFound": 247,
+    "redirect": 286,
+    "noindex": 92,
     "alternateCanonical": 17,
-    "robots": 6,
+    "robots": 3,
     "forbidden": 5,
     "duplicateWithoutCanonical": 2,
-    "other4xx": null,
+    "other4xx": 0,
     "serverError": null,
     "unauthorized": null,
-    "note": "First 10 of 13 rows read; no extrapolation. Historical/intentional exclusions are not all current sitemap defects."
+    "note": "13행 중 첫 10행. 제외 정확한 총계 1440은 개요에서 확인."
   },
   "naver": {
-    "observedAt": "2026-11-24",
+    "observedAt": "2026-11-30",
     "status": "observed",
-    "updatedAt": "2026-11-22",
+    "updatedAt": "2026-11-29",
     "period": {
-      "label": "최근 30일",
+      "label": "최근 30일 PC+Mobile",
       "start": null,
       "end": null
     },
     "clicks": null,
     "impressions": null,
     "ctr": 0.5,
-    "display": {
-      "clicks": "2.9천",
-      "impressions": "59.0만",
-      "indexedPages": "3.9백"
-    },
     "indexedPages": null,
+    "display": {
+      "clicks": "2.7천",
+      "impressions": "58.8만",
+      "indexedPages": "3.7백"
+    },
     "comparisonDisplay": {
-      "clicks": "-31.3%",
-      "impressions": "-32.3%",
+      "clicks": "-32.5%",
+      "impressions": "-22.2%",
       "basis": "UI 지난달 대비"
     },
     "diagnosis": {
-      "updatedAt": "2026-11-21",
-      "redirect": 50,
+      "updatedAt": "2026-11-28",
+      "redirect": 24,
       "inaccessible": 1,
       "missingDescription": 6,
       "duplicateTitle": 33,
       "duplicateDescription": 33,
       "multipleH1": 1,
-      "missingAlt": 37
+      "missingAlt": 41
     },
     "queries": [
       {
         "query": "쥐띠운세",
-        "clicks": 61,
-        "impressions": 13433,
-        "ctr": 0.5
-      },
-      {
-        "query": "돼지띠운세",
-        "clicks": 44,
-        "impressions": 12266,
+        "clicks": 52,
+        "impressions": 12767,
         "ctr": 0.4
       },
       {
-        "query": "꿀꿀운세",
-        "clicks": 31,
-        "impressions": 38,
-        "ctr": 81.6
+        "query": "돼지띠운세",
+        "clicks": 50,
+        "impressions": 13759,
+        "ctr": 0.4
+      },
+      {
+        "query": "용띠운세",
+        "clicks": 48,
+        "impressions": 17490,
+        "ctr": 0.3
       }
     ],
     "pages": [
       {
-        "page": "/fortune/tomorrow/rat/",
-        "clicks": 137,
-        "impressions": 24856,
-        "ctr": 0.6
-      },
-      {
         "page": "/fortune/today/tiger/",
-        "clicks": 109,
-        "impressions": 13657,
-        "ctr": 0.8
+        "clicks": 130,
+        "impressions": 19000,
+        "ctr": 0.7
       },
       {
-        "page": "/fortune/today/pig/",
-        "clicks": 68,
-        "impressions": 39506,
+        "page": "/fortune/tomorrow/rat/",
+        "clicks": 117,
+        "impressions": 22222,
+        "ctr": 0.5
+      },
+      {
+        "page": "/fortune/today/dragon/",
+        "clicks": 86,
+        "impressions": 39547,
         "ctr": 0.2
       }
     ],
     "links": {
-      "updatedAt": "2026-11-23",
+      "updatedAt": "2026-11-30",
       "domains": [
         {
           "domain": "naver.com",
-          "pages": 1414
+          "pages": 1660
         },
         {
           "domain": "dcinside.com",
-          "pages": 380
+          "pages": 384
         }
       ]
     },
-    "note": "Top samples not joined. Exact totals, 28-day/3-month/country breakdown not obtained. Diagnosis details and live noindex samples in AUDIT_2026-11-24.md."
+    "note": "28일/3개월·국가·기기별 개별 집계 미수집. 반올림 총계를 정수화하지 않음."
   },
   "acquiredLinks": [],
   "existingGscLinkDomains": [
@@ -522,12 +498,8 @@
     "재물운"
   ],
   "improvements": [
-    "main 분기 이력 일반 병합 d04c89fb70: 로컬53·원격7 커밋 보존.",
-    "GSC 실제 28일 페이지별 근거로 사주 가이드·숙요 궁합·27숙 글의 제목/설명 개선.",
-    "사주 가이드의 가상 명식과 리딩 불일치 교정, 시간 미상·입력 보정 안내 및 방법론 내부 링크 개선.",
-    "Naver·AdSense 최신 계정 관측을 역사와 분리 저장. noindex 도구 진단을 이유로 색인 정책을 완화하지 않음.",
-    "번체 홈·자미두수·숙요·오늘 운세의 동일 소개문/FAQ를 주제별 안내로 교체.",
-    "KST 새벽 관측일을 미래 날짜로 거부하던 보고서 오류 수정 및 회귀4개 통과."
+    "숙요 궁합 최종 편집본에 날짜표/달 황경·시간대·기준 인물 차이를 비교하는 가상 예시 추가. 원본 파일에 대한 초기 수정은 취소.",
+    "공개 SEO: 주요 34개 랜딩·1118개 사이트맵 경로 검사 이슈 0."
   ],
   "adsense": {
     "status": "needs-attention",
@@ -535,16 +507,16 @@
     "accountUpdatedAt": "2026-10-06T11:50:00+09:00",
     "accountAdsTxt": "찾을 수 없음",
     "publicAdsTxt": {
-      "observedAt": "2026-11-24",
-      "status": 200,
-      "publisherMatches": true
+      "observedAt": "2026-11-30",
+      "status": null,
+      "publisherMatches": true,
+      "note": "브라우저 공개 본문 레코드 일치, HTTP 코드는 이번 표본에서 미수집"
     },
     "risks": [
-      "11/24 계정 조회: 10/6 변경 low value content 상태 유지. 특정 URL 미제공.",
-      "계정 ads.txt 찾을 수 없음과 공개 파일 200·일치가 불일치; 파일 부재로 단정하지 않음.",
-      "유럽 규정 만들기 표시. 인증 CMP 게시·실제 지역별 동의 동작 미검증.",
-      "별도 CONTENT_REVIEWS가 비어 광고 승인된 경로 없음. 이번 작업에서 활성화·검수자 생성·재신청하지 않음.",
-      "다국어 전수 검수와 실제 광고 배치·모바일 전체 여정은 미완료. 기존 점수는 9/8 역사 기록."
+      "11/30에도 low value content; 계정 갱신은 10/6. 특정 URL은 제시되지 않음.",
+      "계정 ads.txt 찾을 수 없음 유지. 공개 본문 게시자 레코드 및 로컬 root/public 일치 확인.",
+      "유럽 규정 만들기 표시. 지역별 CMP·실제 광고 UX는 미검증.",
+      "자동 검사를 인간 편집 검수로 등록하지 않으며 광고 활성화·재신청 안 함."
     ],
     "readinessScore": {
       "score": 63,
@@ -553,20 +525,20 @@
       "details": "docs/seo/GROWTH_OPERATIONS.md",
       "observedAt": "2026-09-08"
     },
-    "observedAt": "2026-11-24",
+    "observedAt": "2026-11-30",
     "cmpObservation": {
-      "observedAt": "2026-11-24",
+      "observedAt": "2026-11-30",
       "europeanRegulations": "만들기",
       "publishedMessageVerified": false
     }
   },
   "nextActions": [
-    "운영 반영일 확인 후 수정한 3개 URL을 같은 기간·필터로 비교",
-    "발견 후 미색인610·크롤링 후 미색인225 중 현재 canonical URL 표본을 URL 검사로 분리",
-    "AdSense 재신청 전 독립 가치·다국어 전수 검수와 인증 CMP 지역별 동의 확인"
+    "숙요 글의 수정 배포 여부와 동일 검색 기간의 Query–Page 실적 확인.",
+    "다국어 독립 가치 및 모바일 전체 여정 검수, CMP 게시 상태 검증.",
+    "한국·일본 편집 책임이 확인되는 후보를 새로 검수; 발송 금지 유지."
   ],
   "lastMonthlyAudit": "2026-09-08",
-  "lastWeeklyCycle": "2026-11-24",
+  "lastWeeklyCycle": "2026-11-30",
   "outreachRegistry": "docs/seo/outreach/candidates.json",
   "productionObservedSha": "72fed768472e292055df9c29a5bec27ee9e0e934",
   "automation": {
@@ -2802,149 +2774,686 @@
         ],
         "note": "상위 5개 표본. 신규 획득 시점과 관련성 미확인; 신규 referring domains null."
       }
+    },
+    {
+      "observedAt": "2026-11-24",
+      "period": {
+        "start": "2026-10-25",
+        "end": "2026-11-21"
+      },
+      "metrics": {
+        "organicClicks": 28,
+        "impressions": 272,
+        "ctr": 10.3,
+        "averagePosition": 21.8,
+        "indexedPages": 447,
+        "newReferringDomains": null,
+        "relevantReferringDomains": null
+      },
+      "gscRows": [
+        {
+          "page": "https://code-destiny.com/",
+          "clicks": 9,
+          "impressions": 50,
+          "ctr": 18,
+          "position": 38.7
+        },
+        {
+          "page": "https://code-destiny.com/saju/",
+          "clicks": 6,
+          "impressions": 21,
+          "ctr": 28.6,
+          "position": 24.8
+        },
+        {
+          "page": "https://code-destiny.com/manse/",
+          "clicks": 5,
+          "impressions": 60,
+          "ctr": 8.3,
+          "position": 23
+        },
+        {
+          "page": "https://code-destiny.com/saju/guide/",
+          "clicks": 2,
+          "impressions": 19,
+          "ctr": 10.5,
+          "position": 15
+        },
+        {
+          "page": "https://code-destiny.com/vedic/",
+          "clicks": 2,
+          "impressions": 6,
+          "ctr": 33.3,
+          "position": 29.3
+        },
+        {
+          "page": "https://code-destiny.com/saju/compatibility/",
+          "clicks": 2,
+          "impressions": 5,
+          "ctr": 40,
+          "position": 22.4
+        },
+        {
+          "page": "https://code-destiny.com/astrology/",
+          "clicks": 1,
+          "impressions": 3,
+          "ctr": 33.3,
+          "position": 29.3
+        },
+        {
+          "page": "https://code-destiny.com/yeongnyangi/",
+          "clicks": 1,
+          "impressions": 2,
+          "ctr": 50,
+          "position": 10.5
+        },
+        {
+          "page": "https://code-destiny.com/insights/sukuyo-compatibility-guide/",
+          "clicks": 0,
+          "impressions": 26,
+          "ctr": 0,
+          "position": 11.3
+        },
+        {
+          "page": "https://code-destiny.com/insights/sukuyo-27-mansions/",
+          "clicks": 0,
+          "impressions": 10,
+          "ctr": 0,
+          "position": 11.6
+        }
+      ],
+      "gscCoverage": {
+        "observedAt": "2026-11-24",
+        "updatedAt": "2026-11-16",
+        "indexed": 447,
+        "excluded": null,
+        "excludedDisplay": "1.6천",
+        "crawledNotIndexed": 225,
+        "discoveredNotIndexed": 610,
+        "differentGoogleCanonical": 1,
+        "notFound": 339,
+        "redirect": 302,
+        "noindex": 94,
+        "alternateCanonical": 17,
+        "robots": 6,
+        "forbidden": 5,
+        "duplicateWithoutCanonical": 2,
+        "other4xx": null,
+        "serverError": null,
+        "unauthorized": null,
+        "note": "First 10 of 13 rows read; no extrapolation. Historical/intentional exclusions are not all current sitemap defects."
+      },
+      "countries": [
+        {
+          "country": "Korea",
+          "clicks": 25,
+          "impressions": 220,
+          "ctr": 11.4,
+          "position": 24.8
+        },
+        {
+          "country": "United States",
+          "clicks": 3,
+          "impressions": 19,
+          "ctr": 15.8,
+          "position": 8.7
+        },
+        {
+          "country": "Japan",
+          "clicks": 0,
+          "impressions": 7,
+          "ctr": 0,
+          "position": 18.1
+        }
+      ],
+      "devices": [
+        {
+          "device": "mobile",
+          "clicks": 24,
+          "impressions": 186,
+          "ctr": 12.9,
+          "position": 19
+        },
+        {
+          "device": "desktop",
+          "clicks": 4,
+          "impressions": 81,
+          "ctr": 4.9,
+          "position": 28.5
+        },
+        {
+          "device": "tablet",
+          "clicks": 0,
+          "impressions": 5,
+          "ctr": 0,
+          "position": 16.6
+        }
+      ],
+      "indexing": {
+        "observedAt": "2026-11-24",
+        "updatedAt": "2026-11-16",
+        "indexed": 447,
+        "excluded": null,
+        "excludedDisplay": "1.6천",
+        "crawledNotIndexed": 225,
+        "discoveredNotIndexed": 610,
+        "differentGoogleCanonical": 1,
+        "notFound": 339,
+        "redirect": 302,
+        "noindex": 94,
+        "alternateCanonical": 17,
+        "robots": 6,
+        "forbidden": 5,
+        "duplicateWithoutCanonical": 2,
+        "other4xx": null,
+        "serverError": null,
+        "unauthorized": null,
+        "note": "First 10 of 13 rows read; no extrapolation. Historical/intentional exclusions are not all current sitemap defects."
+      },
+      "naver": {
+        "observedAt": "2026-11-24",
+        "status": "observed",
+        "updatedAt": "2026-11-22",
+        "period": {
+          "label": "최근 30일",
+          "start": null,
+          "end": null
+        },
+        "clicks": null,
+        "impressions": null,
+        "ctr": 0.5,
+        "display": {
+          "clicks": "2.9천",
+          "impressions": "59.0만",
+          "indexedPages": "3.9백"
+        },
+        "indexedPages": null,
+        "comparisonDisplay": {
+          "clicks": "-31.3%",
+          "impressions": "-32.3%",
+          "basis": "UI 지난달 대비"
+        },
+        "diagnosis": {
+          "updatedAt": "2026-11-21",
+          "redirect": 50,
+          "inaccessible": 1,
+          "missingDescription": 6,
+          "duplicateTitle": 33,
+          "duplicateDescription": 33,
+          "multipleH1": 1,
+          "missingAlt": 37
+        },
+        "queries": [
+          {
+            "query": "쥐띠운세",
+            "clicks": 61,
+            "impressions": 13433,
+            "ctr": 0.5
+          },
+          {
+            "query": "돼지띠운세",
+            "clicks": 44,
+            "impressions": 12266,
+            "ctr": 0.4
+          },
+          {
+            "query": "꿀꿀운세",
+            "clicks": 31,
+            "impressions": 38,
+            "ctr": 81.6
+          }
+        ],
+        "pages": [
+          {
+            "page": "/fortune/tomorrow/rat/",
+            "clicks": 137,
+            "impressions": 24856,
+            "ctr": 0.6
+          },
+          {
+            "page": "/fortune/today/tiger/",
+            "clicks": 109,
+            "impressions": 13657,
+            "ctr": 0.8
+          },
+          {
+            "page": "/fortune/today/pig/",
+            "clicks": 68,
+            "impressions": 39506,
+            "ctr": 0.2
+          }
+        ],
+        "links": {
+          "updatedAt": "2026-11-23",
+          "domains": [
+            {
+              "domain": "naver.com",
+              "pages": 1414
+            },
+            {
+              "domain": "dcinside.com",
+              "pages": 380
+            }
+          ]
+        },
+        "note": "Top samples not joined. Exact totals, 28-day/3-month/country breakdown not obtained. Diagnosis details and live noindex samples in AUDIT_2026-11-24.md."
+      },
+      "recent28Days": {
+        "observedAt": "2026-11-24",
+        "period": {
+          "start": "2026-10-25",
+          "end": "2026-11-21"
+        },
+        "clicks": 28,
+        "impressions": 272,
+        "ctr": 10.3,
+        "position": 21.8,
+        "pages": [
+          {
+            "page": "https://code-destiny.com/",
+            "clicks": 9,
+            "impressions": 50,
+            "ctr": 18,
+            "position": 38.7
+          },
+          {
+            "page": "https://code-destiny.com/saju/",
+            "clicks": 6,
+            "impressions": 21,
+            "ctr": 28.6,
+            "position": 24.8
+          },
+          {
+            "page": "https://code-destiny.com/manse/",
+            "clicks": 5,
+            "impressions": 60,
+            "ctr": 8.3,
+            "position": 23
+          },
+          {
+            "page": "https://code-destiny.com/saju/guide/",
+            "clicks": 2,
+            "impressions": 19,
+            "ctr": 10.5,
+            "position": 15
+          },
+          {
+            "page": "https://code-destiny.com/vedic/",
+            "clicks": 2,
+            "impressions": 6,
+            "ctr": 33.3,
+            "position": 29.3
+          },
+          {
+            "page": "https://code-destiny.com/saju/compatibility/",
+            "clicks": 2,
+            "impressions": 5,
+            "ctr": 40,
+            "position": 22.4
+          },
+          {
+            "page": "https://code-destiny.com/astrology/",
+            "clicks": 1,
+            "impressions": 3,
+            "ctr": 33.3,
+            "position": 29.3
+          },
+          {
+            "page": "https://code-destiny.com/yeongnyangi/",
+            "clicks": 1,
+            "impressions": 2,
+            "ctr": 50,
+            "position": 10.5
+          },
+          {
+            "page": "https://code-destiny.com/insights/sukuyo-compatibility-guide/",
+            "clicks": 0,
+            "impressions": 26,
+            "ctr": 0,
+            "position": 11.3
+          },
+          {
+            "page": "https://code-destiny.com/insights/sukuyo-27-mansions/",
+            "clicks": 0,
+            "impressions": 10,
+            "ctr": 0,
+            "position": 11.6
+          }
+        ],
+        "devices": [
+          {
+            "device": "mobile",
+            "clicks": 24,
+            "impressions": 186,
+            "ctr": 12.9,
+            "position": 19
+          },
+          {
+            "device": "desktop",
+            "clicks": 4,
+            "impressions": 81,
+            "ctr": 4.9,
+            "position": 28.5
+          },
+          {
+            "device": "tablet",
+            "clicks": 0,
+            "impressions": 5,
+            "ctr": 0,
+            "position": 16.6
+          }
+        ],
+        "queries": [
+          {
+            "query": "사주",
+            "clicks": 3,
+            "impressions": 37,
+            "position": null
+          },
+          {
+            "query": "무료사주",
+            "clicks": 2,
+            "impressions": 10,
+            "position": null
+          },
+          {
+            "query": "사주궁합",
+            "clicks": 2,
+            "impressions": 4,
+            "position": null
+          }
+        ],
+        "queryPages": [],
+        "note": "Separate Query and Page samples, no join; pages 10 of 68."
+      },
+      "recent3Months": {
+        "observedAt": "2026-11-24",
+        "period": {
+          "start": "2026-08-22",
+          "end": "2026-11-21"
+        },
+        "clicks": 57,
+        "impressions": 708,
+        "ctr": 8.1,
+        "position": 21.4,
+        "reportUpdatedAt": null,
+        "reportUpdatedLabel": "5 hours ago"
+      },
+      "adsense": {
+        "status": "needs-attention",
+        "reason": "가치가 별로 없는 콘텐츠",
+        "accountUpdatedAt": "2026-10-06T11:50:00+09:00",
+        "accountAdsTxt": "찾을 수 없음",
+        "publicAdsTxt": {
+          "observedAt": "2026-11-24",
+          "status": 200,
+          "publisherMatches": true
+        },
+        "risks": [
+          "11/30에도 low value content; 계정 갱신은 10/6. 특정 URL은 제시되지 않음.",
+          "계정 ads.txt 찾을 수 없음 유지. 로컬 root/public 레코드 검사 통과; 오늘 공개 파일 재확인 별도.",
+          "유럽 규정 만들기 표시. 지역별 CMP·실제 광고 UX는 미검증.",
+          "자동 검사를 인간 편집 검수로 등록하지 않으며 광고 활성화·재신청 안 함."
+        ],
+        "readinessScore": {
+          "score": 63,
+          "max": 100,
+          "basis": "보수적 내부 평가; 승인 확률이 아님; 미배포 수정으로 가산하지 않음",
+          "details": "docs/seo/GROWTH_OPERATIONS.md",
+          "observedAt": "2026-09-08"
+        },
+        "observedAt": "2026-11-30",
+        "cmpObservation": {
+          "observedAt": "2026-11-30",
+          "europeanRegulations": "만들기",
+          "publishedMessageVerified": false
+        }
+      },
+      "improvements": [
+        "main 분기 이력 일반 병합 d04c89fb70: 로컬53·원격7 커밋 보존.",
+        "GSC 실제 28일 페이지별 근거로 사주 가이드·숙요 궁합·27숙 글의 제목/설명 개선.",
+        "사주 가이드의 가상 명식과 리딩 불일치 교정, 시간 미상·입력 보정 안내 및 방법론 내부 링크 개선.",
+        "Naver·AdSense 최신 계정 관측을 역사와 분리 저장. noindex 도구 진단을 이유로 색인 정책을 완화하지 않음.",
+        "번체 홈·자미두수·숙요·오늘 운세의 동일 소개문/FAQ를 주제별 안내로 교체.",
+        "KST 새벽 관측일을 미래 날짜로 거부하던 보고서 오류 수정 및 회귀4개 통과."
+      ],
+      "weeklyLimitations": [
+        "수정은 소스 기준이며 운영 승격 미실행. 순위·승인 개선을 확정하지 않음.",
+        "28일 GSC 전체68 페이지 중10개 표본; 검색어와 URL의 교차집계 없음.",
+        "Naver 반올림 총계·3개월/28일/국가 수치는 null.",
+        "전수 월간 감사 미완료: lastMonthlyAudit 보존. CWV 11/22 보고서는 양 기기 데이터 부족.",
+        "Outreach 후보 재검수·발송 없음. 기존 후보 점수는 이번 주 새 평가가 아님."
+      ],
+      "linkObservation": {
+        "observedAt": "2026-11-24",
+        "reportUpdatedAt": null,
+        "totalExternalLinks": 14,
+        "domains": [
+          {
+            "domain": "wordpress.com",
+            "links": 7
+          },
+          {
+            "domain": "naver.com",
+            "links": 2
+          },
+          {
+            "domain": "x.com",
+            "links": 2
+          },
+          {
+            "domain": "innoforest.co.kr",
+            "links": 1
+          },
+          {
+            "domain": "threads.com",
+            "links": 1
+          }
+        ],
+        "note": "UI top-5 sample only; ownership/editorial independence and acquisition date unknown. Not new referring domains."
+      }
     }
   ],
   "recent28Days": {
-    "observedAt": "2026-11-24",
+    "observedAt": "2026-11-30",
     "period": {
-      "start": "2026-10-25",
-      "end": "2026-11-21"
+      "start": "2026-10-31",
+      "end": "2026-11-27"
     },
-    "clicks": 28,
-    "impressions": 272,
-    "ctr": 10.3,
-    "position": 21.8,
+    "clicks": 32,
+    "impressions": 283,
+    "ctr": 11.3,
+    "position": 23.6,
     "pages": [
       {
         "page": "https://code-destiny.com/",
-        "clicks": 9,
-        "impressions": 50,
-        "ctr": 18,
-        "position": 38.7
-      },
-      {
-        "page": "https://code-destiny.com/saju/",
-        "clicks": 6,
-        "impressions": 21,
-        "ctr": 28.6,
-        "position": 24.8
+        "clicks": 12,
+        "impressions": 63,
+        "position": 42.1,
+        "ctr": null
       },
       {
         "page": "https://code-destiny.com/manse/",
-        "clicks": 5,
-        "impressions": 60,
-        "ctr": 8.3,
-        "position": 23
+        "clicks": 9,
+        "impressions": 75,
+        "position": 22.6,
+        "ctr": null
       },
       {
-        "page": "https://code-destiny.com/saju/guide/",
+        "page": "https://code-destiny.com/saju/",
+        "clicks": 4,
+        "impressions": 12,
+        "position": 29.7,
+        "ctr": null
+      },
+      {
+        "page": "https://code-destiny.com/ggulggul/",
         "clicks": 2,
-        "impressions": 19,
-        "ctr": 10.5,
-        "position": 15
+        "impressions": 6,
+        "position": 8.8,
+        "ctr": null
+      },
+      {
+        "page": "https://code-destiny.com/saju/compatibility/",
+        "clicks": 2,
+        "impressions": 6,
+        "position": 21,
+        "ctr": null
       },
       {
         "page": "https://code-destiny.com/vedic/",
         "clicks": 2,
         "impressions": 6,
-        "ctr": 33.3,
-        "position": 29.3
-      },
-      {
-        "page": "https://code-destiny.com/saju/compatibility/",
-        "clicks": 2,
-        "impressions": 5,
-        "ctr": 40,
-        "position": 22.4
+        "position": 29.3,
+        "ctr": null
       },
       {
         "page": "https://code-destiny.com/astrology/",
         "clicks": 1,
-        "impressions": 3,
-        "ctr": 33.3,
-        "position": 29.3
-      },
-      {
-        "page": "https://code-destiny.com/yeongnyangi/",
-        "clicks": 1,
-        "impressions": 2,
-        "ctr": 50,
-        "position": 10.5
+        "impressions": 4,
+        "position": 24.8,
+        "ctr": null
       },
       {
         "page": "https://code-destiny.com/insights/sukuyo-compatibility-guide/",
         "clicks": 0,
-        "impressions": 26,
-        "ctr": 0,
-        "position": 11.3
+        "impressions": 22,
+        "position": 11.1,
+        "ctr": null
+      },
+      {
+        "page": "https://code-destiny.com/zh-tw/fortune/today/sagittarius/",
+        "clicks": 0,
+        "impressions": 10,
+        "position": 4.5,
+        "ctr": null
       },
       {
         "page": "https://code-destiny.com/insights/sukuyo-27-mansions/",
         "clicks": 0,
-        "impressions": 10,
-        "ctr": 0,
-        "position": 11.6
-      }
-    ],
-    "devices": [
-      {
-        "device": "mobile",
-        "clicks": 24,
-        "impressions": 186,
-        "ctr": 12.9,
-        "position": 19
-      },
-      {
-        "device": "desktop",
-        "clicks": 4,
-        "impressions": 81,
-        "ctr": 4.9,
-        "position": 28.5
-      },
-      {
-        "device": "tablet",
-        "clicks": 0,
-        "impressions": 5,
-        "ctr": 0,
-        "position": 16.6
+        "impressions": 9,
+        "position": 13.7,
+        "ctr": null
       }
     ],
     "queries": [
       {
         "query": "사주",
-        "clicks": 3,
-        "impressions": 37,
-        "position": null
-      },
-      {
-        "query": "무료사주",
         "clicks": 2,
-        "impressions": 10,
+        "impressions": 23,
         "position": null
       },
       {
         "query": "사주궁합",
         "clicks": 2,
+        "impressions": 5,
+        "position": null
+      },
+      {
+        "query": "사주팔자",
+        "clicks": 1,
+        "impressions": 6,
+        "position": null
+      },
+      {
+        "query": "만세력",
+        "clicks": 1,
+        "impressions": 6,
+        "position": null
+      },
+      {
+        "query": "무료사주",
+        "clicks": 1,
+        "impressions": 5,
+        "position": null
+      },
+      {
+        "query": "사주 풀이 무료",
+        "clicks": 1,
         "impressions": 4,
+        "position": null
+      },
+      {
+        "query": "사주 풀이",
+        "clicks": 1,
+        "impressions": 2,
+        "position": null
+      },
+      {
+        "query": "베다 점성술",
+        "clicks": 1,
+        "impressions": 1,
+        "position": null
+      },
+      {
+        "query": "사주팔자 풀이",
+        "clicks": 1,
+        "impressions": 1,
+        "position": null
+      },
+      {
+        "query": "사주 궁합 사이트",
+        "clicks": 1,
+        "impressions": 1,
         "position": null
       }
     ],
+    "devices": [
+      {
+        "device": "mobile",
+        "clicks": 28,
+        "impressions": 194,
+        "position": 18
+      },
+      {
+        "device": "desktop",
+        "clicks": 3,
+        "impressions": 83,
+        "position": 37.3
+      },
+      {
+        "device": "tablet",
+        "clicks": 1,
+        "impressions": 6,
+        "position": 14
+      }
+    ],
+    "countries": [
+      {
+        "country": "Korea",
+        "clicks": 31,
+        "impressions": 231,
+        "position": 26.8
+      },
+      {
+        "country": "United States",
+        "clicks": 1,
+        "impressions": 13,
+        "position": 9.4
+      },
+      {
+        "country": "Japan",
+        "clicks": 0,
+        "impressions": 6,
+        "position": 19.2
+      }
+    ],
     "queryPages": [],
-    "note": "Separate Query and Page samples, no join; pages 10 of 68."
+    "reportUpdatedDisplay": "2.5시간 전",
+    "reportUpdatedAt": null,
+    "note": "페이지 10/66, 검색어 10/86, 국가 3/26 보존. 별도 집계이며 교차표 아님."
   },
   "lastHealthCheck": {
-    "observedAt": "2026-10-12",
-    "landings": 27,
-    "sitemapUrls": 955,
-    "issues": 0,
-    "coverage": "최신 origin/main 검사기 사용. 오래된 primary 검사기 958건은 sitemap index 미지원 오탐. 전체 본문 품질 또는 verified crawler IP 검증 아님."
+    "observedAt": "2026-11-30",
+    "landings": 34,
+    "sitemapUrls": 1118,
+    "issues": 0
   },
   "weeklyLimitations": [
-    "수정은 소스 기준이며 운영 승격 미실행. 순위·승인 개선을 확정하지 않음.",
-    "28일 GSC 전체68 페이지 중10개 표본; 검색어와 URL의 교차집계 없음.",
-    "Naver 반올림 총계·3개월/28일/국가 수치는 null.",
-    "전수 월간 감사 미완료: lastMonthlyAudit 보존. CWV 11/22 보고서는 양 기기 데이터 부족.",
-    "Outreach 후보 재검수·발송 없음. 기존 후보 점수는 이번 주 새 평가가 아님."
+    "전체 월간 감사 미완료; Ready Score 63은 9/8 역사 기록이며 이번 점수 아님.",
+    "한국·일본 기존 후보 5개 본문 재검수. 독립 트래픽·일부 편집 책임은 미확인으로 보류/제외 유지; 신규 후보·broken link 탐색 미완료.",
+    "3개월 세부 표 및 Naver 28일/3개월 미수집; null.",
+    "공유 main의 미커밋 변경 보존을 위해 공식 안전 워크트리에서 작업."
   ],
   "naverObservationHistory": [
     {
@@ -3220,9 +3729,10 @@
     ]
   },
   "linkObservation": {
-    "observedAt": "2026-11-24",
-    "reportUpdatedAt": null,
-    "totalExternalLinks": 14,
+    "observedAt": "2026-11-30",
+    "updatedAt": null,
+    "totalExternal": 14,
+    "totalInternal": 13578,
     "domains": [
       {
         "domain": "wordpress.com",
@@ -3245,7 +3755,7 @@
         "links": 1
       }
     ],
-    "note": "UI top-5 sample only; ownership/editorial independence and acquisition date unknown. Not new referring domains."
+    "note": "상위 5개 표본. 신규 획득·관련성 검증 아님."
   },
   "titleExperiment": {
     "startedAt": "2026-10-03",
@@ -5263,56 +5773,24 @@
     ]
   },
   "monthlyAuditAttempt": {
-    "observedAt": "2026-10-12",
+    "observedAt": "2026-11-30",
     "status": "partial",
-    "httpAudit": {
-      "routes": 966,
-      "sitemapUrls": 955,
-      "rawIssues": [
-        "seed drift: / 가 seedIndexablePaths 에 있는데 사이트맵에 없다 — 의도적 noindex 면 이 목록에서 지울 것",
-        "/robots.txt: missing sitemap directive"
-      ],
-      "classification": "두 건 모두 감사기 오탐: legacy root seed와 sitemap.xml 전용 정규식. 원본 report 보존. 나머지 966개 경로 HTTP/메타 검사 이슈 없음.",
-      "completedAt": "2026-10-12T00:43:29.373Z",
-      "afterFix": {
-        "scope": "seed-only recheck; full crawl not repeated",
-        "routes": 34,
-        "sitemapUrls": 955,
-        "issues": 0,
-        "generatedAt": "2026-10-12T00:45:00.813Z"
-      }
+    "cwv": {
+      "updatedAt": "2026-11-28",
+      "mobile": "insufficient-data",
+      "desktop": "insufficient-data",
+      "lcp": null,
+      "cls": null,
+      "inp": null
     },
-    "adsenseRoutePolicy": "passed",
-    "adsTxt": "passed",
-    "fieldCwv": {
-      "mobile": null,
-      "desktop": null,
-      "note": "GSC 데이터 없음"
-    },
-    "localeSample": {
-      "path": "/zh-tw/sukuyo/",
-      "body": "번체 본문 확인",
-      "issues": [
-        "대표 이미지에 한국어 문구 포함",
-        "로그인된 이용권 안내 일부 한국어 잔존",
-        "일부 정책·도구 링크 한국어 페이지로 이동"
-      ],
-      "mobile": "390px override 요청했으나 결과 스크린샷은 데스크톱 폭; 모바일 검증으로 집계하지 않음",
-      "additional": [
-        "/ja/sukuyo/ 일본어 본문 확인, 입력 표와 요점 문장 중복",
-        "/en/sukuyo/ 영어 본문 확인, 동일 표-요점 중복"
-      ]
-    },
-    "cmp": "AdSense 유럽 규정 카드에 새 메시지 만들기 표시. 게시된 메시지·지역별 실제 동의 및 외부 CMP 미검증.",
-    "score": null,
-    "note": "과거 63/100을 현재 점수로 재사용하지 않음. 전체 월간 완료 아님.",
-    "brokenLinkSample": {
-      "checked": [
-        "https://yakumoin.net/support/inquiry_input",
-        "https://www.senjutsu.jp/inquiry"
-      ],
-      "replacementOpportunity": null,
-      "note": "두 문의 경로 접근 가능. 전수 broken-link 감사 아님."
+    "note": "계정·주요 공개 URL·광고 게이트 재확인. 다국어 전체 본문·지역별 CMP·광고 노출 UX 미완료이므로 lastMonthlyAudit 유지.",
+    "publicCrawl": {
+      "pages": 40,
+      "broken404": 0,
+      "placeholderPages": 0,
+      "thinUtilityPages": 9,
+      "allThinNoindex": true,
+      "allThinAdsBlocked": true
     }
   },
   "adsenseObservationHistory": [
@@ -5890,17 +6368,21 @@
     }
   },
   "recent3Months": {
-    "observedAt": "2026-11-24",
+    "observedAt": "2026-11-30",
     "period": {
-      "start": "2026-08-22",
-      "end": "2026-11-21"
+      "start": "2026-08-28",
+      "end": "2026-11-27"
     },
-    "clicks": 57,
-    "impressions": 708,
-    "ctr": 8.1,
-    "position": 21.4,
+    "clicks": 68,
+    "impressions": 762,
+    "ctr": 8.9,
+    "position": 21.3,
+    "reportUpdatedDisplay": "2.5시간 전",
     "reportUpdatedAt": null,
-    "reportUpdatedLabel": "5 hours ago"
+    "queries": null,
+    "pages": null,
+    "countries": null,
+    "devices": null
   },
   "recovery20261124": {
     "audit": "docs/seo/AUDIT_2026-11-24.md",
