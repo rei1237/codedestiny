@@ -66,7 +66,8 @@ export function recommendQuestion(domain:DomainId,d:QuestionDecision,question=''
   ['study','career','job_change','money','business','move'].includes(d.category)?'salmon':'mackerel';
  const missing:string[]=[];
  const candidate=questionCandidate(question);
- if(candidate&&candidate!==d.category&&d.category!=='other'&&d.target==='self'&&d.horizon==='current')missing.push('질문에 중요한 선택이 포함되어 있어요. 제안된 주제를 확인하거나 먼저 다룰 질문을 분명하게 적어 주세요.');
+ // Expanded local hints must not create new purchase requirements for already confirmed emotional topics.
+ if(candidate&&questionNeedsDecisionDetails({...d,category:candidate})&&candidate!==d.category&&d.category!=='other')missing.push('질문에 중요한 선택이 포함되어 있어요. 제안된 주제를 확인하거나 먼저 다룰 질문을 분명하게 적어 주세요.');
  if(d.category==='compatibility'&&d.target!=='pair')missing.push('두 사람을 비교하는 질문이라면 판단 대상을 궁합과 관계 구조로 선택해 주세요.');
  if(!d.situation)missing.push('현재 상황을 알려 주세요. 같은 주제라도 준비 단계에 따라 행동이 달라져요.');
  if((questionNeedsDecisionDetails(d)||d.horizon==='transition')&&!d.period)missing.push('목표 시기나 살펴볼 기간을 알려 주세요. 계산 근거의 기간과 대조해요.');

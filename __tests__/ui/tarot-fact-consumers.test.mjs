@@ -22,7 +22,14 @@ for(const [file,seedName,adapterName,renderName] of [['love-tarot-delivery.js','
  test(file+': actual seeds OFF identical, ON survives partial JSON reload/OFF and reaches prompt/result without redrawing',async()=>{
   const current=load(file),old=load(file,true),env={TAROT_CONSUMER_FACTS_V1:'true'};
   const run=(api,e)=>seedName==='seedOracle'?api.ctx[seedName](clone(body),e):api.ctx[seedName](e,'owner',clone(body),()=>clone(base));
-  assert.deepEqual(clone(await run(current,{})),clone(await run(old,{})));
+  const off=clone(await run(current,{})),previous=clone(await run(old,{}));
+  if(file!=='tarot-oracle-delivery.js') {
+   assert.ok(off.prompt.startsWith(previous.prompt+'\n\n[질문-컨셉 정합 계약 question-fit-v1]'));
+   const contract=JSON.parse(off.prompt.match(/<QUESTION_FIT_DATA>(.*?)<\/QUESTION_FIT_DATA>/s)[1]);
+   assert.equal(contract.service,file==='love-tarot-delivery.js'?'love-tarot':'mindscan');
+   off.prompt=off.prompt.slice(0,off.prompt.indexOf('\n\n[질문-컨셉 정합 계약 question-fit-v1]'));
+  }
+  assert.deepEqual(off,previous);
   const seeded=await run(current,env),state=clone({...seeded,body,locale:'ko',parts:{},attempts:{},evidenceHash:'same'});
   const missing=clone(state);delete missing.engineFacts;assert.throws(()=>assertTarotNarrativeSnapshot(missing),/SNAPSHOT_REQUIRED/);
   const digest=state.engineFacts.digest;assert.equal(readEngineFactSnapshot(state.engineFacts).support,'candidate');assert.ok(state.prompt.includes(digest));

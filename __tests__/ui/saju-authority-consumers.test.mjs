@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { build } from 'esbuild';
 import ts from 'typescript';
 import { expertSubchapterPromptLines } from '../../worker/lib/expert-subchapter-prompt.js';
+import { appendQuestionFit } from '../../worker/lib/question-fit.js';
 import { selectShinsalFacts, shinsalFactsPinned, selectLifeCalibration, lifeCalibrationPinned } from '../../worker/lib/engine-rollout.js';
 import { buildShinsalFactsBlock } from '../../lib/saju/shinsal-facts-block.mjs';
 import * as preparedDelivery from '../../worker/lib/ggul-prepared-delivery.js';
@@ -119,7 +120,7 @@ test('unknown birth time remains pending in every consumer and cannot acquire in
 test('life-book, guardian and fusion prompt projections retain the same ID and candidate arrays', async () => {
   const connected = api.connectLifeBookSajuAuthority(raw, on);
   assert.equal(connected.sajuAuthority.digest, pin.digest);
-  const ctx = vm.createContext({ SAJU_AUTHORITY_PROMPT_RULES: api.SAJU_AUTHORITY_PROMPT_RULES, clean: (v, max = 100000) => String(v || '').trim().slice(0, max) });
+  const ctx = vm.createContext({ appendQuestionFit, SAJU_AUTHORITY_PROMPT_RULES: api.SAJU_AUTHORITY_PROMPT_RULES, clean: (v, max = 100000) => String(v || '').trim().slice(0, max) });
   load(ctx, 'worker/routes/life-book-ai.js', ['evidenceRefRoot', 'pickSajuSlice'], ['SECTION_SAJU_BASE_ROOTS', 'CALCULATION_META_PROMPT_KEYS']);
   const slice = ctx.pickSajuSlice(connected, ['advancedFactors', 'usefulGod', 'fortuneFacts']);
   assert.equal(slice.sajuAuthority.digest, pin.digest);

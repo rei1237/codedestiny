@@ -1491,7 +1491,7 @@ function refineDigestLines(initialBriefing) {
 }
 
 export function buildNeoInitialSectionPrompt(section, ctx) {
-  return appendQuestionFit(neoShinsalWithinBudget(neoInitialSectionPrompt, section, ctx), {service:'neo-operation-room',question:ctx.question,owner:"opening.neoOpening",locale:ctx.locale});
+  return appendQuestionFit(neoShinsalWithinBudget(neoInitialSectionPrompt, section, ctx), {service:'neo-operation-room',question:ctx.question,owner:"opening: neoOpening",locale:ctx.locale});
 }
 function neoInitialSectionPrompt(section, ctx) {
   return [

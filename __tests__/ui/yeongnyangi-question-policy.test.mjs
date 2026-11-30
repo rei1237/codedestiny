@@ -26,6 +26,11 @@ test('short career questions are checked by subject and decision, not length or 
  assert.ok(p.recommendQuestion('saju',d(),'이직해도 될까?').missing.length);
  for(const q of ['이직한 친구에게 연락할 때 어떻게 말할까?','불안해서 긴 이야기를 들어주었으면 해요.'])assert.equal(p.questionCandidate(q),undefined);
  assert.equal(p.recommendQuestion('tarot',d({category:'reunion'})).fish,'mackerel');
+ const emotional='다시 대화하려면 내 마음을 어떻게 정리할까?';
+ assert.equal(p.questionCandidate(emotional),'self');
+ const confirmed=p.recommendQuestion('tarot',d({category:'reunion'}),emotional);
+ assert.equal(confirmed.fish,'mackerel');
+ assert.deepEqual(confirmed.missing,[],'new emotional hints do not override a confirmed category or add purchase requirements');
 });
 test('mixed comparison/timing and unsupported long-term calculations never select automatic paid upgrades',()=>{
  assert.ok(p.recommendQuestion('saju',d({target:'pair',horizon:'transition'})).unsupported);

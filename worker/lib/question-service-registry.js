@@ -11,7 +11,7 @@ export const QUESTION_SERVICE_REGISTRY=Object.freeze({
   'saju-compat-premium':excluded('worker/routes/new-year-ai.js','compatibility normalizer accepts self, partner, relationType; no free question','4 groups'),
   'life-book-ai':row(['topic','consultationTopic'],'first chapter questionOwner: first paragraph','worker/routes/life-book-ai.js','buildSectionPrompt','10 chapters; existing half-section plan'),
   'love-secret-ai':row(['question','userQuestion','message'],'core.relationshipCore','worker/routes/love-secret-ai.js','generateLoveSecretGroup','v1 6 / v2 7 groups',true),
-  'neo-operation-room':row(['question','userQuestion'],'opening.neoOpening','worker/lib/neo-operation-room-prompt.js','buildNeoInitialSectionPrompt','14 initial / 8 refined',true),
+  'neo-operation-room':row(['question','userQuestion'],'opening: neoOpening','worker/lib/neo-operation-room-prompt.js','buildNeoInitialSectionPrompt','14 initial / 8 refined',true),
   'nakshatra-ai':row(['question','userQuestion'],'dualStarSummary','worker/lib/nakshatra-ai-prompt.js','buildSectionPrompt','9'),
   'human-design-report':excluded('worker/lib/human-design-birth-input.js','normalizeBirthBody has no free question; admin prompt is not a customer input','18'),
   'destiny-compass-ai':row(['question'],'opening','worker/lib/destiny-compass-report-contract.js','buildCompassSectionPrompt','10'),

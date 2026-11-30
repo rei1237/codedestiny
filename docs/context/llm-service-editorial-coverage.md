@@ -99,7 +99,7 @@
 | saju-compat-premium | 없음 — compatibility normalizer accepts self, partner, relationType; no free question | relationship | worker/routes/new-year-ai.js · 제외 | — | 4 groups | 없음/하위 상품 위임 |
 | life-book-ai | topic, consultationTopic | life | worker/routes/life-book-ai.js · buildSectionPrompt | first chapter questionOwner: first paragraph | 10 chapters; existing half-section plan | 없음/하위 상품 위임 |
 | love-secret-ai | question, userQuestion, message | relationship | worker/routes/love-secret-ai.js · generateLoveSecretGroup | core.relationshipCore | v1 6 / v2 7 groups | 있음 |
-| neo-operation-room | question, userQuestion | strategy | worker/lib/neo-operation-room-prompt.js · buildNeoInitialSectionPrompt | opening.neoOpening | 14 initial / 8 refined | 있음 |
+| neo-operation-room | question, userQuestion | strategy | worker/lib/neo-operation-room-prompt.js · buildNeoInitialSectionPrompt | opening: neoOpening | 14 initial / 8 refined | 있음 |
 | nakshatra-ai | question, userQuestion | life | worker/lib/nakshatra-ai-prompt.js · buildSectionPrompt | dualStarSummary | 9 | 없음/하위 상품 위임 |
 | human-design-report | 없음 — normalizeBirthBody has no free question; admin prompt is not a customer input | life | worker/lib/human-design-birth-input.js · 제외 | — | 18 | 없음/하위 상품 위임 |
 | destiny-compass-ai | question | strategy | worker/lib/destiny-compass-report-contract.js · buildCompassSectionPrompt | opening | 10 | 없음/하위 상품 위임 |
