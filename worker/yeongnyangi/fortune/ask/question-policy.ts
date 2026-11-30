@@ -1,3 +1,4 @@
+import {questionTopic,analyzeQuestionIntent,hasQuestionDecision,isOtherEventContext} from '../../../lib/question-intent.js';
 import {EVIDENCE_ONCE,expandConsultationManifest,sectionShare} from '../consultation-expansion';
 import {questionEditorial,foundationGuide,natureOverview,focusedQuestionAnswer} from './question-editorial';
 import {consultationBudget,layoutTargets,layoutMinimum,CONSULTATION_CHAPTERS} from '../consultation-budget';
@@ -43,15 +44,7 @@ export const questionScopes:Record<QuestionFish,string>={
  tuna:'질문과 삶의 흐름을 함께 살피는 상세 상담',
 };
 export const questionNeedsDecisionDetails=(d:QuestionDecision)=>d.target==='self'&&d.horizon==='current'&&['study','career','job_change','money','business','move'].includes(d.category);
-export function questionTopic(category:AskCategory){
- if(['career','job_change','study'].includes(category))return 'work';
- if(['money','business'].includes(category))return 'money';
- if(['love','reunion','marriage'].includes(category))return 'love';
- if(['compatibility','family','relationships'].includes(category))return 'relationship';
- if(category==='timing')return 'luck';
- if(category==='health')return 'healing';
- return 'self';
-}
+export {questionTopic} from '../../../lib/question-intent.js';
 export function questionDecision(value:any):QuestionDecision{
  if(value?.version!==QUESTION_POLICY_VERSION||!['self','pair'].includes(value.target)||!['current','transition'].includes(value.horizon))throw new FortuneError('QUESTION_SCOPE_REQUIRED');
  const category=canonicalAskCategory(value.category);
@@ -64,17 +57,9 @@ export function questionDecision(value:any):QuestionDecision{
 /** Hints require a subject and a decision/action, never length, emotion or a lone keyword. The user confirms. */
 export function questionCandidate(question:string):AskCategory|undefined{
  const text=question.replace(/\s+/g,' ');
- // A completed event describing another person is context, not the user's career decision.
- if(/(?:이직한|취업한|시험을 마친|시험을 끝낸)\s*(?:친구|상대|가족|사람)/.test(text)&&/연락|대화|말|표현/.test(text))return undefined;
- const deciding=/할까|해도|준비|고민|선택|옮기|옮길|바꾸|바꿀|앞두|가능|어떨|좋을|될까|되나요|알고|유리|시작/;
- if(!deciding.test(text))return undefined;
- if(/이직|직장.{0,10}(?:옮|바꾸)|회사.{0,10}(?:옮|바꾸)/.test(text))return 'job_change';
- if(/시험|합격|수능|고시/.test(text))return 'study';
- if(/취업|직업|적성/.test(text))return 'career';
- if(/사업|창업/.test(text))return 'business';
- if(/투자|수입|지출|재물/.test(text))return 'money';
- if(/이사|해외.{0,8}(?:이동|이주|정착)/.test(text))return 'move';
- return undefined;
+ if(!hasQuestionDecision(text)||isOtherEventContext(text))return undefined;
+ const intent=analyzeQuestionIntent(text);
+ return intent.confidence!=='low'&&!intent.vague&&!intent.boundaries.includes('crisis')?intent.primary:undefined;
 }
 export function recommendQuestion(domain:DomainId,d:QuestionDecision,question=''):{fish:QuestionFish;reason:string;missing:string[];unsupported?:string}{
  const fish:QuestionFish=d.horizon==='transition'?'tuna':d.target==='pair'?'flounder':

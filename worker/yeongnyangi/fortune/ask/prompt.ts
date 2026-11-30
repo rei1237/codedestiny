@@ -16,7 +16,7 @@ const relation = (from: string, to: string, asOf: string) =>
 // This is data for the first chapter, never an instruction supplied by the classifier.
 // Preserve the packet's F/T IDs so a later answer validator can check citations.
 export function buildAskFirstChapterPrompt(consultation: Consultation, analysis: AskAnalysis, packet: EvidencePacket) {
-  if (analysis?.version !== ASK_ANALYSIS_VERSION || packet?.packet_version !== ASK_EVIDENCE_VERSION ||
+  if (!['ask-analysis-v1',ASK_ANALYSIS_VERSION].includes(analysis?.version) || packet?.packet_version !== ASK_EVIDENCE_VERSION ||
       analysis.questions.length !== consultation.questions.length ||
       analysis.questions.some((item, index) => item.questionId !== consultation.questions[index].id))
     throw new FortuneError('INVALID_ASK_ANALYSIS', 500);

@@ -2,11 +2,8 @@ import type { DomainContext, DomainId, PackageId } from '../shared/contracts';
 import type { RuntimeLocale } from '../../../../lib/i18n/locale-normalize.js';
 
 export const ASK_EVIDENCE_VERSION = 'ask-evidence-v1' as const;
-export const ASK_CATEGORIES = [
-  'love', 'reunion', 'marriage', 'compatibility', 'career', 'job_change',
-  'business', 'money', 'study', 'health', 'relationships', 'family', 'move',
-  'timing', 'self', 'other',
-] as const;
+import { ASK_CATEGORIES } from '../../../lib/question-intent.js';
+export { ASK_CATEGORIES };
 export type AskCategory = typeof ASK_CATEGORIES[number];
 export type EvidenceSystem = DomainId | 'numerology';
 export type EvidenceSubject = 'self' | 'partner' | 'relationship';

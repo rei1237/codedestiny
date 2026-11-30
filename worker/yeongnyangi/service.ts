@@ -61,7 +61,7 @@ import { buildEvidencePacket } from './fortune/ask/packet';
 import { requestsMonthlyEvidence } from './fortune/ask/monthly';
 import { extendAskLocalTiming } from './fortune/ask/wrappers';
 import { calculateAskTarot } from './fortune/ask/tarot';
-import { analyzeAsk, parseAskAnalysis, escapeAskData } from './fortune/ask/analysis';
+import { analyzeAsk, validateSavedAskAnalysis, ASK_ANALYSIS_VERSION } from './fortune/ask/analysis';
 import type { AskAnalysis } from './fortune/ask/analysis';
 import type { EvidencePacket } from './fortune/ask/contracts';
 import { consultationClock, consultationPeriod, createConsultation } from './fortune/consultation';
@@ -363,7 +363,7 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
   sealPreparedAnalysis(analysis,v7Timing);
   return createRequest(env,userId,id,{profileId:body.profileId,productId:product.id,featureKey:product.cdFeatureKey,
     amountKRW,fingerprint,...(persona?{persona}:{}),
-    ...(askEvidence?{generationCheckpoint:{version:'ask-generation-v1',evidence:askEvidence}}:{}),
+    ...(askEvidence?{generationCheckpoint:{version:'ask-generation-v1',analysisVersion:ASK_ANALYSIS_VERSION,evidence:askEvidence}}:{}),
     growthAttribution:normalizeGrowthAttribution(body.growthAttribution),snapshot:{...((decision||locale==='ko'&&!persona&&!body.mode&&product.readingKind!=='single')?{questionContract:{version:QUESTION_POLICY_VERSION,followups:consultationBudget(product.fishId).followups,...(!persona&&!body.mode?{readingBudget:consultationBudget(product.fishId,manifest[0]?.consultationLayout===FUSION_BOOK_VERSION?undefined:CONSULTATION_BUDGET_VERSION)}:{})}}:{}),deliveryContract:CHAPTER_DELIVERY_VERSION,chapterTimeoutPolicy:CHAPTER_TIMEOUT_POLICY,...(product.fishId==='tuna'?{tunaQualityPolicy:TUNA_QUALITY_POLICY}:{}),...(product.systems.includes("saju")?{natalInput:normalized.saju}:{}),locale,...(persona?{persona}:{}),...(voiceStyle?{voiceStyle}:{}),...(selectAnswerVoice(env)?{answerVoice:selectAnswerVoice(env)}:{}),...(!body.mode?{outputContext:readingOutputContext(locale,body)}:{}),product:{...product,priceKRW:amountKRW},analysis,manifest,profileUpdatedAt:profile.updatedAt,...(tarotV2?{tarotConsultation:{version:TAROT_CONSULTATION_VERSION,kind:kind!.id}}:{}),...(tarotV3?{tarotConsultation:{version:TAROT_SPREAD_VERSION,kind:kind!.id},tarotSpread:spreadSnapshot(tarotOrder!.spread),tarotInputs:tarotOrder!.inputs,tarotDeck:commitTarotDeck()}:{}),...(spiritInput?{normalized}: {}),...(v7Timing?{v7Timing}:{})}},tarotV3?{initialState:'AWAITING_DRAW'}:{});
 }
 
@@ -494,12 +494,11 @@ export async function generateNextChapter(env: Record<string, unknown>, userId: 
         const consultation=row.snapshot.analysis.consultation;
         const saved=row.generationCheckpoint.analysis;
         if(saved) {
-          if(saved.version!=='ask-analysis-v1')throw new FortuneError('INVALID_ASK_ANALYSIS',500);
-          parseAskAnalysis(escapeAskData(saved),consultation);
+          validateSavedAskAnalysis(saved,consultation);
         } else {
           stage='analysis';
           const providerForAnalysis=sharedProvider;
-          const analysis=await analyzeAsk(consultation,(system,data)=>providerForAnalysis.analyzeQuestion(system,data));
+          const analysis=await analyzeAsk(consultation,(system,data)=>providerForAnalysis.analyzeQuestion(system,data),row.generationCheckpoint.analysisVersion===ASK_ANALYSIS_VERSION?ASK_ANALYSIS_VERSION:'ask-analysis-v1');
           stage='storage';
           await saveAskAnalysis(env,userId,requestId,token,analysis);
         }
@@ -508,11 +507,11 @@ export async function generateNextChapter(env: Record<string, unknown>, userId: 
         if(current.state!=='GENERATING'||current.leaseToken!==token)throw new FortuneError('GENERATION_LEASE_LOST',409);
         // Later chapters also need the saved monthly evidence when the question
         // requests it. This reuses the checkpoint; it never re-runs analysis.
-        if(ordinal===0 || requestsMonthlyEvidence(consultation)) {
+        if(ordinal===0 || saved?.version===ASK_ANALYSIS_VERSION || requestsMonthlyEvidence(consultation)) {
           const checkpoint=current.generationCheckpoint;
           if(checkpoint?.version!=='ask-generation-v1'||!checkpoint.evidence||!checkpoint.analysis)
             throw new FortuneError('INVALID_ASK_CHECKPOINT',500);
-          parseAskAnalysis(escapeAskData(checkpoint.analysis),consultation);
+          validateSavedAskAnalysis(checkpoint.analysis,consultation);
           ask={analysis:checkpoint.analysis,evidence:checkpoint.evidence};
         }
       }
