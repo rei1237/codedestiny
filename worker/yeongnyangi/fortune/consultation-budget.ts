@@ -1,3 +1,4 @@
+import {LIFE_CONSULTATION_VERSION} from './life-consultation-contract';
 import {EXPANDED_CHAPTERS,expandConsultationManifest} from './consultation-expansion';
 import {FUSION_BOOK_VERSION,FUSION_BOOK_BUDGET_VERSION,FUSION_BOOK_TARGETS,fusionBookManifest,isFusionBookLayout} from './fusion-book';
 import type {PackageId} from './shared/contracts';
@@ -87,7 +88,7 @@ export function allocateConsultationBudget(rows:ChapterSpec[],tier:PackageId):Ch
  * 'question-year' (질문과 이어진 올해) and the life/foundation/expert/synthesis chapters keep the stored calculation year. */
 export const readsRequestedPeriod=(row:ChapterSpec)=>row.ordinal===0||['answer','question'].includes(row.layoutRole||'')&&row.key!=='question-year';
 export function withRequestedPeriodScope(rows:ChapterSpec[],period:{kind:string;start?:string;end?:string;years?:{year:number}[]}|undefined):ChapterSpec[]{
- if(period?.kind!=='requested'||!period.start||!period.end||!period.years?.length||!rows.some(row=>isFusionBookLayout(row.consultationLayout)))return rows;
+ if(period?.kind!=='requested'||!period.start||!period.end||!period.years?.length||!rows.some(row=>isFusionBookLayout(row.consultationLayout)||row.editorialVersion===LIFE_CONSULTATION_VERSION&&row.key==='life-nature'))return rows;
  const timeScope={years:period.years.map(y=>y.year),start:period.start,end:period.end};
  return rows.map(row=>readsRequestedPeriod(row)?{...row,timeScope}:row);
 }

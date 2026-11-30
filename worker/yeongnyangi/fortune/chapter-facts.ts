@@ -1,3 +1,4 @@
+import {LIFE_CONSULTATION_VERSION} from './life-consultation-contract';
 import {validateDomainFacts} from './shared/consumer-facts';
 import {DomainContext} from './shared/contracts';
 import {ChapterSpec} from './book-contracts';
@@ -43,7 +44,7 @@ function scopeYears(chapter:ChapterSpec,first:unknown):number[]|undefined{
  if(chapter.timeScope?.years?.length)return chapter.timeScope.years;
  if(typeof first!=='number'||!Number.isInteger(first))return undefined;
  if(chapter.key==='life-next-year')return [first+1];
- return ['life-year','question-year'].includes(chapter.key||'')?[first]:undefined;
+ return ['life-year','life-current','question-year'].includes(chapter.key||'')?[first]:undefined;
 }
 const dayOf=(start:any)=>[start?.year,start?.month,start?.day].every(Number.isInteger)?`${start.year}-${String(start.month).padStart(2,'0')}-${String(start.day).padStart(2,'0')}`:'';
 // A solar-term month runs from its 절입 to the next row's 절입; the last stored row is taken to run about a month.
@@ -83,6 +84,9 @@ function questionTimingHolds(context:DomainContext,index:number){
 function selectedFacts(context:DomainContext,chapter:ChapterSpec) {
  const premium=Boolean(chapter.questionPolicy)||['tuna','assorted','omakase'].includes(chapter.tier||'');
  const selectors=chapter.factSelectors?.[context.domain]||[];
+ // New life chapters retain question tier permissions, but each still owns its
+ // own time window. The legacy question-policy projection stays unchanged.
+ const scopeLifeTime=chapter.editorialVersion===LIFE_CONSULTATION_VERSION;
  const allowed=new Map<string,{whole:boolean;paths:string[];palaces:string[]}>();
  for(const selector of selectors){const match=selector.match(/^([^.[\]]+)(?:\[([^\]]+)\]|\.(.+))?$/);if(!match)continue;const [,label,names,path]=match;const entry=allowed.get(label)||{whole:false,paths:[],palaces:[]};if(names)entry.palaces.push(...names.split(','));else if(path)entry.paths.push(path);else entry.whole=true;allowed.set(label,entry);}
  // 과거 경험 보정은 대운·세운을 읽는 장에만 따라붙는다. 설문이 없으면 fact가 없으므로 장 구성(manifest)은 그대로다.
@@ -99,7 +103,7 @@ function selectedFacts(context:DomainContext,chapter:ChapterSpec) {
   }
   // The stored 유년 is the base year's; a chapter that reads another year (내년 예고, a later requested period) drops it.
   if(context.domain==='ziwei'&&f.label==='yearlyLuck'&&typeof (value as {year?:unknown})?.year==='number'){
-   const year=(value as {year:number}).year,years=chapter.timeScope?.years||(chapter.questionPolicy?undefined:scopeYears(chapter,year));
+   const year=(value as {year:number}).year,years=chapter.timeScope?.years||(chapter.questionPolicy&&!scopeLifeTime?undefined:scopeYears(chapter,year));
    if(years&&!years.includes(year))return [];
   }
   if(!selection.whole){
@@ -127,7 +131,7 @@ function selectedFacts(context:DomainContext,chapter:ChapterSpec) {
     value={...(value as object),currentCycle:withoutInterpretation(data.currentCycle),currentCycleInterpretation:'questionTiming의 같은 index 주기에 있다.'};
   }
   if(f.label==='questionTiming'&&context.domain==='saju'&&value&&typeof value==='object')value=compactQuestionTiming(value as QuestionTiming,context);
-  if(!chapter.questionPolicy&&context.domain==='saju'&&['yearlyLuck','monthlyLuck','luckOverlap'].includes(f.label)){
+  if((!chapter.questionPolicy||scopeLifeTime)&&context.domain==='saju'&&['yearlyLuck','monthlyLuck','luckOverlap'].includes(f.label)){
    const yearly=context.facts.find(x=>x.label==='yearlyLuck')?.value,first=Array.isArray(yearly)?yearly[0]?.year:undefined;
    const years=scopeYears(chapter,first);
    const pickYears=(rows:any[])=>years?rows.filter(r=>years.includes(r.year)):rows.slice(0,1);
@@ -139,7 +143,7 @@ function selectedFacts(context:DomainContext,chapter:ChapterSpec) {
     value={rule:v.rule,years:pickYears(v.years),months};
    }
   }
-  if(!chapter.questionPolicy&&context.domain==='ziwei'&&f.label==='yearlyTimeline'&&Array.isArray(value)){
+  if((!chapter.questionPolicy||scopeLifeTime)&&context.domain==='ziwei'&&f.label==='yearlyTimeline'&&Array.isArray(value)){
    const years=scopeYears(chapter,(context.facts.find(x=>x.label==='yearlyLuck')?.value as {year?:number}|undefined)?.year);
    if(years)value=value.filter(r=>years.includes(r.year));
   }

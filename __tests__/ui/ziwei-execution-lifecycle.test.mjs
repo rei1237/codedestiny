@@ -308,7 +308,7 @@ test('Toss origin and the selected answer contract are both retained in the firs
   const s = setup({ on: true }); s.toss = true; s.voice = true; await s.prepare();
   assert.equal((await s.start()).status, 200);
   assert.equal(s.created[0].accessSource, 'toss');
-  assert.equal(s.created[0].llmMeta.answerVoice, 'answer-voice-v1');
-  assert.equal(s.generatedVoice, 'answer-voice-v1');
+  assert.equal(s.created[0].llmMeta.answerVoice, 'answer-voice-v2');
+  assert.equal(s.generatedVoice, 'answer-voice-v2');
   assert.equal(s.usage, 0);
 });

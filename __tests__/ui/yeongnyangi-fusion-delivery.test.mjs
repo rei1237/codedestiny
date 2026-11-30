@@ -58,7 +58,9 @@ for(const productId of ids)test(`${productId}: engine -> snapshot -> every promp
   const facts=request.calculatedData.facts;
   assert.deepEqual([...new Set(facts.map(f=>f.id.split('.')[0]))].sort(),[...chapter.systems].sort(),chapter.title);
   const rules=JSON.parse(request.domainRules);
-  assert.deepEqual(rules.chapter.factSelectors,chapter.factSelectors);
+  assert.equal(rules.chapter.id,chapter.id);
+  assert.deepEqual(rules.chapter.systems,chapter.systems);
+  assert.deepEqual(rules.sectionContract,chapter.sections);
   for(const system of chapter.systems){
    const selected=m.selectChapterFacts(snapshot.analysis.contexts[system],chapter);
    assert.ok(selected.length,`${chapter.title}: ${system} facts`);

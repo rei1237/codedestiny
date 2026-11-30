@@ -41,10 +41,13 @@ const loaded=new Module(path.resolve('fusion-quality-tests.cjs'));loaded.paths=M
 const m=loaded.exports;
 const env={GEMINIF_API_KEY:'mock-never-sent',LLM_DRY_RUN:'false'};
 const QUESTION='내년 상반기에 스타트업으로 이직하는 게 나을까, 지금 회사에 남는 게 나을까?';
-const prepare=async(productId,kind='personal')=>{globalThis.__invariance.rows=new Map();
- return m.prepareFortune(env,'owner',{productId,profileId:'self',timezone:'Asia/Seoul',consultationKind:kind,...(kind==='ask'?{question:QUESTION}:{})});};
+const prepare=async(productId,kind='personal',extra={})=>{globalThis.__invariance.rows=new Map();
+ return m.prepareFortune(env,'owner',{productId,profileId:'self',timezone:'Asia/Seoul',consultationKind:kind,...(kind==='ask'?{question:QUESTION}:{}),...extra});};
 const fact=(facts,label)=>facts.find(f=>f.label===label)?.value;
-const byKey=(manifest,key)=>manifest.find(c=>c.key===key);
+const byKey=(manifest,key)=>{const chapter=manifest.find(c=>c.key===key);assert.ok(chapter,`missing chapter: ${key}`);return chapter;};
+// Retained snapshots can still contain the old next-year chapter. Its date boundary
+// remains covered even though new consultations allocate current flow and transitions.
+const legacyNextYear=manifest=>({...byKey(manifest,'life-current'),key:'life-next-year'});
 async function captureRequest(row,chapter,withAsk,previous=[]){
  let sent;
  const ask=withAsk?{analysis:await m.analyzeAsk(row.snapshot.analysis.consultation,async()=>{throw new Error('offline');}),evidence:row.generationCheckpoint.evidence}:undefined;
@@ -89,7 +92,7 @@ test('1A luckOverlap: 寅 in the chart completes 인사신형 with 巳 대운 an
 });
 test('1A luckOverlap reaches a timing chapter as a fact it may cite',async()=>{
  const row=await prepare('fusion_all');
- const chapter=byKey(row.snapshot.manifest,'life-year');
+ const chapter=byKey(row.snapshot.manifest,'life-current');
  const facts=m.selectChapterFacts(row.snapshot.analysis.contexts.saju,chapter);
  const overlap=fact(facts,'luckOverlap');
  assert.ok(overlap&&overlap.rule&&overlap.years.length===1,'one scoped year');
@@ -134,18 +137,18 @@ test('3A saju base: tenGodsByPillar summary in a chapter without the full table'
 test('4 scope: 올해·내년 예고·10년 주기 장이 각자의 시기를 읽는다',async()=>{
  const row=await prepare('fusion_all');
  const saju=row.snapshot.analysis.contexts.saju,first=fact(saju.facts,'yearlyLuck')[0].year;
- const years=key=>fact(m.selectChapterFacts(saju,byKey(row.snapshot.manifest,key)),'yearlyLuck')?.map(r=>r.year);
- assert.deepEqual(years('life-year'),[first]);
+ const years=key=>fact(m.selectChapterFacts(saju,key==='life-next-year'?legacyNextYear(row.snapshot.manifest):byKey(row.snapshot.manifest,key)),'yearlyLuck')?.map(r=>r.year);
+ assert.deepEqual(years('life-current'),[first]);
  assert.deepEqual(years('life-next-year'),[first+1]);
- const months=fact(m.selectChapterFacts(saju,byKey(row.snapshot.manifest,'life-next-year')),'monthlyLuck')||[];
+ const months=fact(m.selectChapterFacts(saju,legacyNextYear(row.snapshot.manifest)),'monthlyLuck')||[];
  assert.ok(months.every(r=>r.start.year===first+1));
- const thisYear=fact(m.selectChapterFacts(saju,byKey(row.snapshot.manifest,'life-year')),'monthlyLuck')||[];
+ const thisYear=fact(m.selectChapterFacts(saju,byKey(row.snapshot.manifest,'life-current')),'monthlyLuck')||[];
  assert.ok(thisYear.length&&thisYear.every(r=>r.start.year===first),'올해 장은 그해 월운만');
  const spill={...saju,facts:saju.facts.map(f=>f.label==='monthlyLuck'?{...f,value:[...f.value,{start:{year:first+1,month:2,day:4},pillar:'甲寅'}]}:f)};
- assert.ok(fact(m.selectChapterFacts(spill,byKey(row.snapshot.manifest,'life-year')),'monthlyLuck').every(r=>r.start.year===first),'다음 해 월운은 올해 장에 없다');
+ assert.ok(fact(m.selectChapterFacts(spill,byKey(row.snapshot.manifest,'life-current')),'monthlyLuck').every(r=>r.start.year===first),'다음 해 월운은 올해 장에 없다');
  const ziwei=row.snapshot.analysis.contexts.ziwei;
- assert.equal(fact(m.selectChapterFacts(ziwei,byKey(row.snapshot.manifest,'life-next-year')),'yearlyLuck'),undefined,'기준 연도 유년은 내년 장에 없다');
- assert.ok(fact(m.selectChapterFacts(ziwei,byKey(row.snapshot.manifest,'life-year')),'yearlyLuck'));
+ assert.equal(fact(m.selectChapterFacts(ziwei,legacyNextYear(row.snapshot.manifest)),'yearlyLuck'),undefined,'기준 연도 유년은 내년 장에 없다');
+ assert.ok(fact(m.selectChapterFacts(ziwei,byKey(row.snapshot.manifest,'life-current')),'yearlyLuck'));
  const major=fact(m.selectChapterFacts(saju,byKey(row.snapshot.manifest,'life-decade')),'majorLuck');
  const stored=fact(saju.facts,'majorLuck');
  assert.equal(major.currentCycle.index,stored.currentCycle.index);
@@ -156,9 +159,9 @@ test('4 scope: ask question chapters read the requested period; life chapters do
  const {period}=row.snapshot.analysis.consultation,manifest=row.snapshot.manifest,saju=row.snapshot.analysis.contexts.saju;
  assert.equal(period.kind,'requested');
  const want=period.years.map(y=>y.year);
- for(const chapter of [manifest[0],byKey(manifest,'answer'),byKey(manifest,'timing')])assert.deepEqual(chapter.timeScope,{years:want,start:period.start,end:period.end},chapter.key);
- for(const key of ['question-year','life-year','life-decade','prevention','action'])assert.equal(byKey(manifest,key).timeScope,undefined,key);
- const scoped=m.selectChapterFacts(saju,byKey(manifest,'timing'));
+ for(const chapter of [manifest[0],byKey(manifest,'life-answer')])assert.deepEqual(chapter.timeScope,{years:want,start:period.start,end:period.end},chapter.key);
+ for(const key of ['life-work','life-current','life-decade','prevention','life-priorities'])assert.equal(byKey(manifest,key).timeScope,undefined,key);
+ const scoped=m.selectChapterFacts(saju,byKey(manifest,'life-answer'));
  assert.deepEqual(fact(scoped,'yearlyLuck').map(r=>r.year),want);
  const date=s=>`${s.year}-${String(s.month).padStart(2,'0')}-${String(s.day).padStart(2,'0')}`;
  const stored=fact(saju.facts,'monthlyLuck');
@@ -166,10 +169,10 @@ test('4 scope: ask question chapters read the requested period; life chapters do
   const next=stored[stored.findIndex(x=>date(x.start)===date(r.start))+1];
   assert.ok(date(r.start)<=period.end&&(!next||date(next.start)>period.start),'month overlaps the period');
  }
- const life=JSON.parse((await captureRequest(row,byKey(manifest,'life-year'))).domainRules);
+ const life=JSON.parse((await captureRequest(row,byKey(manifest,'life-current'))).domainRules);
  assert.equal(life.consultation.period.kind,'default');
  assert.doesNotMatch(life.timeContract,/period.years에 이미 확정|period.label에 명시한 기간/);
- const answer=JSON.parse((await captureRequest(row,byKey(manifest,'answer'))).domainRules);
+ const answer=JSON.parse((await captureRequest(row,byKey(manifest,'life-answer'))).domainRules);
  assert.deepEqual(answer.consultation.period,period);
  assert.match(answer.timeContract,/period.years에 이미 확정/);
 });
@@ -194,14 +197,17 @@ test('9A tarot: each card names its time frame and the prompt copy drops image f
 });
 
 // 12: the ask opening answers the question across systems; its catalog title named only the first system.
-test('12 answer leads once and every system retains its independent foundation',async()=>{
+test('12 nature leads with short answers, one decision chapter and two owned expert chapters per system',async()=>{
  for(const productId of ['fusion_saju_ziwei','fusion_all']){
   const row=await prepare(productId,'ask'),manifest=row.snapshot.manifest;
   assert.doesNotMatch(manifest[0].title,/타고난 성향과 지금의 흐름/,productId);
-  assert.equal(manifest[0].key,'answer');
-  assert.equal(manifest.filter(c=>c.key==='answer').length,1);
-  assert.equal(manifest.filter(c=>c.layoutRole==='foundation').length,row.snapshot.product.systems.length);
-  assert.equal(manifest[0].title.split(' · ')[0],byKey(manifest,'answer').title.split(' · ')[0]);
+  assert.equal(manifest[0].key,'life-nature');
+  assert.equal(manifest.filter(c=>c.key==='life-answer').length,1);
+  for(const system of row.snapshot.product.systems){
+   const experts=manifest.filter(c=>c.layoutRole==='expert'&&c.systems.length===1&&c.systems[0]===system);
+   assert.deepEqual(experts.map(c=>c.key),[`life-${system}-structure`,`life-${system}-conditions`]);
+   assert.ok(experts.every(c=>c.ordinal>1));
+  }
  }
 });
 
@@ -261,8 +267,8 @@ test('14A bodyPalace is added only to self and wealth chapters',async()=>{
  const names=chapter=>fact(m.selectChapterFacts(ziwei,chapter),'palaces').palaces.map(p=>p.name);
  const manifest=row.snapshot.manifest;
  assert.ok(names(byKey(manifest,'life-money')).includes('질액궁'),'wealth keeps 신궁');
- assert.ok(!names(byKey(manifest,'life-love')).includes('질액궁'),'love does not');
- assert.ok(!names(byKey(manifest,'life-people')).includes('질액궁'),'relations does not');
+ assert.ok(!names(byKey(manifest,'life-partnership')).includes('질액궁'),'love does not');
+ assert.ok(!names(byKey(manifest,'life-relationships')).includes('질액궁'),'relations does not');
 });
 
 // Stage C: prompt contracts. Their effect on prose needs a live re-run; these pin what the request carries.
@@ -270,13 +276,13 @@ const rulesOf=async(row,chapter,withAsk,previous)=>JSON.parse((await captureRequ
 test('C4 timeContract names the period each fusion chapter reads',async()=>{
  const row=await prepare('fusion_all','ask'),manifest=row.snapshot.manifest,{period,asOf}=row.snapshot.analysis.consultation;
  const year=Number(asOf.slice(0,4));
- const timing=(await rulesOf(row,byKey(manifest,'timing'))).timeContract;
+ const timing=(await rulesOf(row,byKey(manifest,'life-answer'))).timeContract;
  assert.ok(timing.includes(period.start)&&timing.includes(period.end),'question chapter: the requested period');
- const life=(await rulesOf(row,byKey(manifest,'life-year'))).timeContract;
+ const life=(await rulesOf(row,byKey(manifest,'life-current'))).timeContract;
  assert.match(life,new RegExp(`이 장은 기준 연도 ${year}년`));assert.ok(!life.includes(period.start));
- assert.match((await rulesOf(row,byKey(manifest,'life-next-year'))).timeContract,new RegExp(`다음 해\\(${year+1}년\\)`));
+ assert.match((await rulesOf(row,legacyNextYear(manifest))).timeContract,new RegExp(`다음 해\\(${year+1}년\\)`));
  assert.match((await rulesOf(row,byKey(manifest,'life-decade'))).timeContract,/이 장은 현재 대운과 다음 대운/);
- assert.match((await rulesOf(row,manifest.find(c=>c.layoutRole==='foundation'&&c.ordinal>0))).timeContract,/이 장은 출생 구조/);
+ assert.match((await rulesOf(row,manifest.find(c=>c.layoutRole==='expert'))).timeContract,/이 장은 출생 구조/);
 });
 test('C5A readerEvidence turns 조후·강약 scores into words, in chapter facts and the ask packet alike',()=>{
  const season={score:-4,type:'cool',advice:'a',badgeCls:'jb-cool',badgeTxt:'b',improve:'i',season:'겨울',fc:0,wc:2,wdc:1,mc:2,moistType:'wet',moistAdvice:'m',moistCnt:4,dryCnt:1};
@@ -329,10 +335,14 @@ test('C10 saju prevention candidates are pre-ranked, and conditions·signals mus
  assert.match(rules.preventionAnchorContract,/conditions/);assert.match(rules.preventionAnchorContract,/signals/);
  assert.match(rules.preventionAnchorContract,/rank/);
 });
-test('C11 fusion chapters ask for about 80% of the target low; the question layout keeps its own ratio',async()=>{
+test('C11 fusion chapters keep rich editorial targets without a length-only delivery minimum',async()=>{
  for(const productId of ['fusion_saju_ziwei','fusion_all']){
   const manifest=(await prepare(productId,'ask')).snapshot.manifest;
-  for(const c of manifest)assert.equal(c.minimumChars,Math.ceil(c.targetChars[0]*.8),`${productId}/${c.key}`);
+  for(const c of manifest){
+   assert.equal(c.minimumChars,0,`${productId}/${c.key}`);
+   assert.ok(c.targetChars[0]>0&&c.targetChars[1]>=c.targetChars[0]);
+   assert.ok(c.sections.length>=3&&c.sections.every(section=>section.minimumChars===0));
+  }
  }
 });
 test('C14 fusion chapters carry a ledger of evidence earlier chapters already leaned on',async()=>{
@@ -349,9 +359,39 @@ test('v3 direct answer carries review conditions, distinct foundation facts and 
  for(const productId of ['fusion_saju_ziwei','fusion_sukuyo_vedic','fusion_astrology_tarot','fusion_all']){
   const row=await prepare(productId,'ask'),chapter=row.snapshot.manifest[0];
   const request=await captureRequest(row,chapter,true),rules=JSON.parse(request.domainRules);
-  assert.equal(chapter.key,'answer');assert.match(rules.directAnswer,/결론 → 실제 근거 → 지금 할 행동/);
+  assert.deepEqual(rules.sectionContract,chapter.sections,'all required sections survive the compact chapter projection');
+  assert.equal(rules.narrativeTask,chapter.focus);
+  assert.deepEqual(rules.excludedSubjects,chapter.excludes);
+  assert.equal(rules.periodScope,chapter.periodScope);
+  assert.match(rules.chapter.focus,/narrativeTask/);
+  assert.equal(rules.chapter.sections,undefined,'section instructions are sent once');
+  assert.equal(chapter.key,'life-nature');assert.match(rules.answerLength,/우선 권고/);
+  assert.match((await rulesOf(row,byKey(row.snapshot.manifest,'life-answer'))).directAnswer,/결론 → 실제 근거 → 지금 할 행동/);
   assert.ok(request.outputSchema.properties.questionAnswers.items.required.includes('review'));
   assert.ok(request.maxOutputTokens>chapter.targetChars[1]);assert.ok(request.maxOutputTokens<=24576);
-  assert.ok(row.snapshot.manifest.filter(c=>c.layoutRole==='foundation').every(c=>c.systems.length===1&&c.ordinal>0));
+  const experts=row.snapshot.manifest.filter(c=>c.layoutRole==='expert');
+  assert.equal(experts.length,row.snapshot.product.systems.length*2);
+  assert.ok(experts.every(c=>c.systems.length===1&&c.ordinal>0));
  }
+});
+
+// Single-system questions retain tier permissions without leaking their requested
+// period into the independent current-flow chapter.
+test('new single-system question current flow keeps its own native year and months',async()=>{
+ const row=await prepare('saju_tuna','ask',{questionDecision:{version:'question-consultation-20261007',category:'job_change',target:'self',horizon:'current',situation:'이직 준비',options:'이직 또는 유지',period:'2027년 상반기',constraints:'없음',confirmed:true}}),saju=row.snapshot.analysis.contexts.saju;
+ const current=byKey(row.snapshot.manifest,'life-current'),answer=byKey(row.snapshot.manifest,'life-answer');
+ assert.ok(current.questionPolicy);
+ assert.equal(current.timeScope,undefined);
+ assert.equal(current.factSelectors.saju.includes('questionTiming'),false);
+ const first=fact(saju.facts,'yearlyLuck')[0].year;
+ const selected=m.selectChapterFacts(saju,current);
+ assert.deepEqual(fact(selected,'yearlyLuck').map(r=>r.year),[first]);
+ const months=fact(selected,'monthlyLuck');
+ assert.ok(months.length&&months.every(r=>r.start.year===first));
+ assert.deepEqual(fact(m.selectChapterFacts(saju,answer),'yearlyLuck').map(r=>r.year),answer.timeScope.years);
+ const currentRules=await rulesOf(row,current),answerRules=await rulesOf(row,answer);
+ assert.equal(currentRules.consultation.period.kind,'default');
+ assert.match(currentRules.timeContract,new RegExp(`기준 연도 ${first}년`));
+ assert.equal(answerRules.consultation.period.kind,'requested');
+ assert.ok(answerRules.timeContract.includes(answer.timeScope.start)&&answerRules.timeContract.includes(answer.timeScope.end));
 });

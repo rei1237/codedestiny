@@ -53,9 +53,9 @@ const closing=area('priorities','지금의 우선순위와 첫 행동','action',
 export const LIFE_AREAS={core,salmon,flounder,tuna};
 const names:Record<DomainId,string>={saju:'사주',ziwei:'자미두수',sukuyo:'숙요점',vedic:'베다점',astrology:'서양 점성술',tarot:'타로'};
 const selectors:Record<DomainId,Partial<Record<Theme,string[]>> & {base:string[]}>={
- saju:{base:['dayMaster','pillars'],self:['fiveElements','tenGodsByPillar','seasonalBalance','elementProfile','tenGodProfile','healthBasis'],career:['tenGodsByPillar','natalInteractions'],wealth:['tenGodsByPillar','natalInteractions'],love:['natalInteractions','shinsal'],relations:['tenGodsByPillar','natalInteractions'],timing:['questionTiming','majorLuck','yearlyLuck','monthlyLuck']},
- ziwei:{base:['lifePalace','bodyPalace'],self:['palaces[命宮,명궁,복덕궁]','healthBasis'],career:['palaces[관록궁,천이궁]'],wealth:['palaces[재백궁,전택궁]'],love:['palaces[부부궁,복덕궁]'],relations:['palaces[부부궁,노복궁,형제궁,부모궁]'],timing:['questionTiming','yearlyLuck','yearlyTimeline']},
- vedic:{base:['lagna','moon','moonNakshatra'],self:['planets','houses'],career:['planets','houses'],wealth:['planets','houses'],love:['planets','houses'],relations:['planets','houses'],timing:['questionTiming','vimshottariDasha']},
+ saju:{base:['dayMaster','pillars','tenGodsByPillar.summary'],self:['fiveElements','tenGodsByPillar','seasonalBalance','elementProfile','tenGodProfile','healthBasis'],career:['tenGodsByPillar','natalInteractions'],wealth:['tenGodsByPillar','natalInteractions'],love:['natalInteractions','shinsal'],relations:['tenGodsByPillar','natalInteractions'],timing:['majorLuck','yearlyLuck','monthlyLuck','luckOverlap']},
+ ziwei:{base:['lifePalace','bodyPalace'],self:['palaces[命宮,명궁,복덕궁]','healthBasis'],career:['palaces[관록궁,천이궁]'],wealth:['palaces[재백궁,전택궁]'],love:['palaces[부부궁,복덕궁]'],relations:['palaces[부부궁,노복궁,형제궁,부모궁]'],timing:['majorLuck','yearlyLuck','yearlyTimeline']},
+ vedic:{base:['lagna','moon','moonNakshatra'],self:['planets','houses'],career:['planets','houses'],wealth:['planets','houses'],love:['planets','houses'],relations:['planets','houses'],timing:['vimshottariDasha']},
  astrology:{base:['planets','ascendant'],self:['aspects','houseCusps'],career:['houseCusps','houseRulers','midheaven','aspects'],wealth:['houseCusps','houseRulers','aspects'],love:['aspects','houseCusps'],relations:['aspects','houseCusps'],timing:['transits']},
  sukuyo:{base:['personA'],self:[],career:['personA'],wealth:[],love:['personB','relation','forwardDistance','reverseDistance'],relations:['personB','relation','forwardDistance','reverseDistance'],timing:[]},
  tarot:{base:['spreadId','cards','reading','tarotConsultation']},
@@ -93,9 +93,11 @@ export function lifeConsultationManifest(product:Product,previous:ChapterSpec[],
   const domains=entry.systems||systems;
   const targetChars=total.map((n,i)=>(i?Math.floor:Math.ceil)(n*weights[ordinal]/sum)) as [number,number];
   const focus=[options.compact?'이 한 장 안에서 기질·질문·일·돈·관계·회복·흐름·행동을 각 소절이 나누어 맡는다. 별도 답변 장이나 다음 장은 없다. meaning 소절에서 질문의 이유와 판단 조건을 깊이 설명한다.':entry.task,LIFE_CHAPTER_RULE,DOMAIN_LIMIT];
+  const prevention=entry.key==='signals'?previous.find(r=>r.key==='prevention'):undefined;
+  if(prevention?.focus)focus.push(prevention.focus);
   const expert=entry.systems?previous.find(r=>r.layoutRole==='expert'&&r.systems?.[0]===entry.systems![0]):undefined;
   if(expert)focus.push(`이 체계의 전문 과제: ${expert.focus}. 고유 구조 장은 근거의 연결, 조건 장은 상충 근거와 한계를 맡는다.`);
-  if(entry.key==='nature')focus.push(...domains.map(natureOverview),'questionAnswers에는 질문의 짧은 핵심 답을 제공하고 본문은 기질부터 시작한다.');
+  if(entry.key==='nature')focus.push(...new Set(domains.flatMap(d=>natureOverview(d).split('\n'))),'questionAnswers에는 질문의 짧은 핵심 답을 제공하고 본문은 기질부터 시작한다.');
   if((entry.key==='answer'||options.compact)&&decision)focus.push(questionEditorial[decision.category].focus,intent?.direct||'',intent?.action||'');
   if(decision?.target==='pair')focus.push('두 사람의 실제 자료가 있을 때만 같은 기준으로 비교한다. 상대 자료가 없으면 확인할 대화와 조건만 제시한다.');
   const sectionRows=options.compact?entries.filter(e=>core.some(c=>c.key===e.key)||e.key===closing.key).map(e=>({id:e.key==='nature'?'nature':e.key==='answer'?'meaning':e.key,title:e.title,instruction:e.task})):[
@@ -114,18 +116,24 @@ export function lifeConsultationManifest(product:Product,previous:ChapterSpec[],
   // The response validator permits up to 20 blocks. Large spreads keep every
   // position in the evidence instruction instead of creating an invalid schema.
   if(sectionRows.length>20)sectionRows.splice(1,sectionRows.length-2,{id:'evidence',title:'카드의 자리와 연결',instruction:sectionRows.slice(1,-1).map(s=>s.instruction).join('\n')});
+  if(prevention?.sections?.length)sectionRows.splice(0,sectionRows.length,...prevention.sections.map(s=>({id:s.id,title:s.title,instruction:s.instruction})));
   const sections=sectionRows.map(s=>({...s,role:s.id==='action'?'action' as const:'interpretation' as const,minimumChars:0,targetChars:targetChars.map(n=>Math.floor(n/sectionRows.length)) as [number,number]}));
   const factSelectors=Object.fromEntries(domains.map(d=>{
+   // The opening also owns the saved short questionAnswers. Keep its established
+   // question/relationship/timing projections; the body task still owns nature only.
+   if(entry.key==='nature'&&decision&&!options.compact&&previous[0].factSelectors?.[d])return [d,[...previous[0].factSelectors[d]]];
+   if(prevention)return [d,[...(prevention.factSelectors?.[d]||[])]];
    const group=selectors[d],theme=entry.theme==='cross'||entry.theme==='action'?'self':entry.theme;
    const areaFacts=options.compact?core.flatMap(a=>group[a.theme==='action'||a.theme==='cross'?'self':a.theme]||[]):group[theme]||[];
-   const own=[...group.base,...areaFacts,...(expert?.factSelectors?.[d]||[]),...((entry.key==='answer'||options.compact)?previous.flatMap(r=>r.layoutRole==='answer'||options.compact?r.factSelectors?.[d]||[]:[]):[])];
+   const own=[...group.base,...areaFacts,...(entry.key==='answer'?['questionTiming',...(group.timing||[])]:[]),...(expert?.factSelectors?.[d]||[]),...((entry.key==='answer'||options.compact)?previous.flatMap(r=>r.layoutRole==='answer'||options.compact?r.factSelectors?.[d]||[]:[]):[])];
    return [d,[...new Set(own)]];
   }));
-  return {id:options.compact?previous[0].id:`life-${entry.key}`,key:entry.key==='transition'?'life-decade':`life-${entry.key}`,ordinal,
+  return {id:options.compact?previous[0].id:`life-${entry.key}`,key:prevention?'prevention':entry.key==='transition'?'life-decade':`life-${entry.key}`,ordinal,
    title:entry.key==='nature'&&systems.every(d=>d==='tarot')?'카드에 비친 지금의 마음과 태도':entry.title,part:'질문과 삶을 함께 읽기',theme:entry.theme,
    version:READING_V6_VERSION,consultationLayout:previous[0].consultationLayout||LIFE_CONSULTATION_VERSION,editorialVersion:LIFE_CONSULTATION_VERSION,editorialShape:options.compact?'sections':'chapters',
    ...(decision?{questionPolicy:previous[0].questionPolicy}:{}),
-   layoutRole:entry.key==='nature'?'foundation':entry.key==='answer'?'answer':entry.key==='priorities'?'synthesis':'life',tier,systems:domains,
+   ...(prevention?{preventionVersion:prevention.preventionVersion}:{}),
+   layoutRole:entry.systems?'expert':entry.key==='nature'?'foundation':entry.key==='answer'?'answer':entry.key==='priorities'?'synthesis':'life',tier,systems:domains,
    focus:focus.join(' '),factSelectors,excludes:options.compact?[]:entries.filter(other=>other.key!==entry.key).map(other=>other.title),
    periodScope:'계산된 날짜와 기간의 해상도만 인용한다. 근거가 없는 시기는 예측하지 않고 실천·관찰 계획으로 표시한다.',
    targetChars,minimumChars:0,sections,outputBudgetVersion:CONCISE_READING_VERSION,outputTokens:Math.max(8192,conciseOutputTokens({targetChars,sections}))};

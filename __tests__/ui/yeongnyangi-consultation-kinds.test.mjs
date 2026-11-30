@@ -209,7 +209,7 @@ test('only general ask menus save private evidence packets; tarot v2 keeps its o
   assert.equal(packet.locale,'ja');
   assert.ok(packet.facts.length);
   assert.equal(row.amountKRW,product.priceKRW);
-  assert.equal(row.snapshot.manifest.length,product.chapterCount+(productId==='fusion_saju_ziwei'?1:0));
+  assert.equal(row.snapshot.manifest.length,productId==='fusion_saju_ziwei'?35:product.chapterCount);
   assert.equal(row.snapshot.manifest.length,row.snapshot.product.chapterCount);
   assert.equal(presentFortune(row).askEvidence,undefined,'raw packet is not a public API field');
   const answered={...row,chapters:[{summary:'저장된 답',analysis:[],questionAnswers:[],internalBasis:{questionAnswers:[{questionId:'q1',factIds:['F001'],timingIds:[],evidenceStatus:'grounded',sources:['saju.tenGods']}]}}]};
@@ -383,7 +383,7 @@ test('D7 mackerel question chapters get distinct tasks and scenes; layout chapte
  const claim='2027년에는 옮기기보다 준비를 다지는 편이 유리합니다.';
  const previous=[{summary:'요약',example:'',topics:[],blocks:[{id:'meaning',title:'답',paragraphs:[claim+' 다른 문장입니다.',claim]}]}];
  const later=await capture(salmon.snapshot.manifest[3],salmon.snapshot.analysis,previous);
- assert.match(later.narrativeTask,/^이번 장의 고유 질문/);assert.equal(later.exampleScene,undefined);
+ assert.equal(later.narrativeTask,salmon.snapshot.manifest[3].focus);assert.match(later.exampleScene,/lifeChapterCarry.usedScenes/);
  assert.deepEqual(later.previousYearClaims.claims,[claim]);
  // Chapters without the D7 layout marker keep their previous prompt.
  const legacy=await capture({...salmon.snapshot.manifest[3],consultationLayout:undefined},salmon.snapshot.analysis,previous);

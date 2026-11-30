@@ -53,7 +53,8 @@ async function run(plan){
   if(kind==='429'){provider.receipt={provider:'gemini',model:'gemini-2.5-flash',finishReason:'',status:429,unbilled:true};throw new m.FortuneError('FORTUNE_PROVIDER_FAILED',502);}
   provider.receipt={provider:'gemini',model:'gemini-2.5-flash',finishReason:'STOP',status:200};
   if(kind==='garbage')return {provider:'gemini',model:'gemini-2.5-flash',result:'{"chapterId":"'+chapter.id+'","blocks":[{"id":'};
-  const body=await new m.MockChapterProvider().generateChapter({chapter,analysis:row.snapshot.analysis,previous:row.chapters});
+  // Generate raw provider text; repeat repair is exercised by the real delivery path below.
+  const body=await new m.MockChapterProvider().generateChapter({chapter,analysis:row.snapshot.analysis,previous:[]});
   let out={chapterId:chapter.id,complete:true,...body};
   if(kind==='misordered')out={...out,blocks:[...out.blocks].reverse()};
   if(kind==='repeat-summary'&&row.chapters.length)out={...out,summary:row.chapters.at(-1).summary};
