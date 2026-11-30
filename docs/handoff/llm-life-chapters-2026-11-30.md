@@ -1,16 +1,16 @@
 ---
-status: in-progress
+status: done
 updated: 2026-11-30
-next: 공식 검사 잔여 단계 결과를 확인하고 원격 main 전달·정리를 마친다.
+next: 구현 완료. 운영 배포와 실제 LLM 편집 평가는 별도 승인 범위다.
 ---
 
 # 첫 행동
-`D:\Development\code-destiny\.worktrees\llm-life-chapters-20261130-171343`에서 이 문서와 `docs/context/llm-life-chapters.md`를 읽는다. `.tmp/life-recovery-unrestricted.log`의 실패는 옛 fusion 목차 assertion이며 새 계약 기준으로 갱신할 필요가 있다.
+완료 기록이다. 후속 유지보수는 `docs/context/llm-life-chapters.md` 및 `docs/context/llm-service-editorial-coverage.md`의 계약·검증 범위에서 시작한다. 구현용 임시 로그와 워크트리는 전달 후 정리 대상이며 재개 전제로 삼지 않는다.
 
 # 지금 상태
 - 브랜치 `wt/llm-life-chapters-20261130-171343`, 기본 main `da1b5adf9356beb6776c16bee400abf3a62e6455`.
-- 마지막 구현 커밋 `1871c34317`. 선행 커밋 `53eb51582f`(길이 차단 완화), `46ddc6163a`(목차), `973b16fc87`(UI), `31798ee7a9`(전체 서비스 편집). 아직 push하지 않았다.
-- 이 워크트리의 미커밋 변경은 이 작업 소유다. 루트 main의 게임 삭제·홈·스크립트 수정은 다른 세션 소유이며 손대지 않는다.
+- 마지막 구현 커밋 `f141438a3f`(전문 근거·시기 분리). 선행 커밋 `53eb51582f`(길이 차단 완화), `46ddc6163a`(목차), `973b16fc87`(UI), `31798ee7a9`(전체 서비스 편집), `1871c34317`(공통 즉시 전달), `c86da23532`(짧은 결과/문체 버전 회귀). 최종 golden·검증 문서는 이 문서와 함께 커밋한다.
+- 이 워크트리의 변경은 이 작업 소유다. 루트 main의 게임 삭제·홈·스크립트 수정은 다른 세션 소유이며 손대지 않는다.
 - 영냥이 8/14/19/30/35/45장, compact 1장8절, general 수 보존, 38개 서비스 분류/편집 계약 완료. 최종 타입 검사 통과.
 - 실제 컴포넌트 mock 브라우저 검수 완료(360/390/430/1280px, 목차 이동·새로고침·등급 선택). 실 Next 결제 연동과 실 LLM 문장 품질은 미검증.
 - root main은 원격보다 642개 커밋 뒤인 `41f4d00269`이며 다른 세션의 수정·미추적 파일과 겹쳐 `git merge --ff-only wt/llm-life-chapters-20261130-171343`가 안전하게 중단됐다. main 작업 파일은 그대로다. 강제 덮어쓰기/stash 금지. 검증 후 이 워크트리 HEAD를 원격 main으로 일반 fast-forward push하고, origin/main 포함 확인 후 전용 도구로 자기 워크트리만 정리한다.
@@ -24,14 +24,16 @@ next: 공식 검사 잔여 단계 결과를 확인하고 원격 main 전달·정
 # 작업 규칙과 함정
 - 저장된 목차·생성 버전·결과를 존중한다. 신규 prepare에만 새 목차를 저장한다. DB 마이그레이션 없음.
 - 가격·추가 질문 0/1/2/6/5/7회·모델·예산·재시도 상한·소유권·환불 정책 유지.
-- 전체 check:fast는 lint/typecheck까지 통과, test:node에서 loopback EACCES로 실패. 외부 네트워크 차단 mock을 유지한 채 require_escalated 실행하면 로컬 서버 테스트 가능.
+- 초기 check:fast의 loopback EACCES는 외부 네트워크 차단 mock을 유지한 채 로컬 서버 실행 권한으로 해결했다.
 - PowerShell rg 경로에 glob을 쓰지 말 것. 실제 디렉터리와 -g 사용.
 - .git 쓰기/네트워크는 escalated 필요. node_modules는 main 정션이므로 워크트리 재귀 삭제 금지. 전용 worktree:remove 사용.
 - 전체 검사 로그가 크므로 `.tmp/`에 남긴 후 요약만 읽는다. `.tmp/`는 먼저 만들어야 한다.
 - 과거 Git 코드 확인과 당시 운영 배포 확인은 별개. 배포 검증 완료로 표현하지 않는다.
 - 공식 main CI는 최종 1회 조회하며 반복 폴링하지 않는다.
-- check:fast의 paid guard 78/lint/sitemap 통과 후 작명 JS 옵션 타입 오류가 발생했다. JSDoc 수정 후 typecheck 통과. 이미 통과한 앞 단계는 반복하지 않고 `.tmp/resume-life-check.mjs`가 원래 공식 계획의 typecheck 이하를 그대로 실행 중(session 76965, `.tmp/life-check-remainder.log`). 이 실행의 consultation-budget 오래된 UI 문구 assertion 1개는 갱신했고 해당11개 재통과. 완료 후 다른 실패를 확인해야 한다.
-- check:pre-push는 커밋 1871c34317에서 통과했다. 서비스 회귀 Jest18 suites749개/node23개, 영냥이 UI53개/생성저장9개/순수계약8개/최소완결27개 등 통과. 전체 node 검사와 이후 공식 잔여 게이트는 아직 실행 중.
+- check:fast 계획의 paid guard 78/lint/sitemap 및 모든 정책·mock·worker dry-run 게이트를 통과했다. 작명 JS 옵션 JSDoc, sitemap signature는 수정 후 통과. 최종 typecheck와 전체 변경 파일 lint도 통과.
+- 전체 node 6,212개 중 최초 20개 실패는 새 목차와 실제 근거/시기 연결 회귀를 수정하고 해당 묶음을 재실행해 통과했다. 전체 Jest 9,382개 중 4개 실패는 옛 길이 보강/v1 기대값이며 새 정책 및 기존 v1 저장 보존 검증으로 바꾼 뒤 두 묶음85개 통과(전체 기존 skipped1). 전체를 다시 실행했다고 표현하지 않는다.
+- 최종 전문/시기/챕터45개, 퓨전 생성·저장·복구9개, 예산11개, 종류/45장 장애27개, UI53개 및 다른 서비스 전달18 suites749개 통과. 199입력 golden 정상실행 통과. 별도 시작 커밋 비교에서도 원본 계산 contexts·주문 ID/fingerprint·가격199건 모두 동일.
+- check:pre-push는 1871c34317에서 통과했으며 최종 커밋 트리에서도 다시 실행한다. 코드 전달은 root의 다른 변경을 보존하기 위해 이 작업 HEAD를 원격 main으로 일반 fast-forward push하는 방식이다. 운영/스테이징 dispatch는 하지 않는다. 최종 CI는 1회 조회하며 진행 중이면 그대로 보고한다.
 
 # 설계
 - 새 life-consultation 버전은 기질→질문→일·돈·관계·회복·흐름→등급별 추가 관점→실행 순서. 각 장의 역할을 고정해 modulo 확장 제거.
@@ -48,5 +50,5 @@ next: 공식 검사 잔여 단계 결과를 확인하고 원격 main 전달·정
 - [x] 상품 안내·읽기 화면·모바일 검수.
 - [x] 전체 서비스 적용표와 서비스 목적별 공통 프롬프트·후속 대화 개선.
 - [x] 서비스별 전달 차단 기준 조사·완결된 짧은 응답 회귀 검사.
-- [ ] targeted 검증, check:fast, 단계별 commit, pre-push, main 병합/push, CI 1회 확인.
-- [ ] 이 문서 done, 본인 임시 파일·워크트리 정리, 최종 보고. 실 LLM 내용 품질은 미검증으로 표시.
+- [x] targeted 검증과 check:fast 계획의 전체 단계 실행, 실패 묶음 수정·재검증, 단계별 commit.
+- [x] 구현 인수인계 종료. 실제 LLM 내용 품질은 미검증. 최종 전달 절차는 최종 커밋의 pre-push → 원격 main fast-forward → CI 1회 확인 → 자기 임시 파일·워크트리 정리이며, 성공/진행 상태는 최종 응답에 기록한다.
