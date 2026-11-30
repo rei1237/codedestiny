@@ -1,3 +1,4 @@
+import {appendQuestionFit} from './question-fit.js';
 // 운명의 지도 심층 리포트 — 섹션 규격 · 프롬프트 · 근거 잠금 · ★평점.
 //
 // 라우트를 얇게 두고 이 파일을 순수 함수만으로 채운 이유: verify 하네스가 DB·네트워크 없이
@@ -351,7 +352,7 @@ export function buildCompassSectionPrompt(input) {
 
   const ids = evidenceIdMenu(evidencePack, spec.system);
 
-  return [
+  return appendQuestionFit([
     ...facts,
     ...approvedSajuRuleLines(evidencePack, spec.system),
     // 확정값 블록을 이미 위에 실었으므로 표를 두 번 넣지 않는다.
@@ -377,7 +378,7 @@ export function buildCompassSectionPrompt(input) {
       : "",
     "",
     "본문:",
-  ].filter(Boolean).join("\n");
+  ].filter(Boolean).join("\n"), {service:'destiny-compass-ai',question:input.question,owner:"opening",locale:input.locale});
 }
 
 // ── 출력 검증 ──────────────────────────────────────────────────

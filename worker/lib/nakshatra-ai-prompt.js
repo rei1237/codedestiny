@@ -1,3 +1,4 @@
+import {appendQuestionFit} from './question-fit.js';
 // 나크샤트라 결정판 AI 상담 — 하나의 별, 두 개의 언어.
 //
 // 천문·역법 값은 assembleNatalCodex가 계산하고, 이 모듈은 그 결과를 숙요 27숙과
@@ -182,7 +183,7 @@ export function buildSectionPrompt(section, ctx) {
   const question = String(ctx?.question || "").trim();
   const memory = String(ctx?.writtenMemory || "").trim();
   const voice = answerVoiceBlock(ctx?.answerVoice ?? null, { master: "neutral", locale: ctx?.locale || "ko" });
-  return [
+  return appendQuestionFit([
     NAKSHATRA_PERSONA.integrated,
     "",
     "아래 [계산 근거]만 사실로 취급한다. 계산값에 없는 별·숙·성향·날짜를 지어내지 않는다.",
@@ -210,7 +211,7 @@ export function buildSectionPrompt(section, ctx) {
     "",
     "출력은 반드시 아래 JSON 하나만 쓴다. 코드블록·인사말·추가 설명은 금지한다.",
     '{ "keyInsight": "이 장의 결론 한 줄(45자 이내)", "vedicEvidence": "계산값 기반 베다 근거 한 줄", "sukuyoEvidence": "계산값 기반 숙요 근거 한 줄", "body": "사용자에게 들려줄 통합 상담문" }',
-  ].join("\n");
+  ].join("\n"), {service:'nakshatra-ai',question:ctx.question,owner:"dualStarSummary",locale:ctx.locale});
 }
 
 export function extractJsonObject(text) {

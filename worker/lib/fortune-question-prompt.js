@@ -1,3 +1,4 @@
+import {appendQuestionFit} from './question-fit.js';
 import { buildReasoningFormatLines } from "./fortune-reasoning-contract.js";
 import { appendInnateTemperamentPrompt } from "./innate-temperament-prompt.js";
 
@@ -518,6 +519,7 @@ export function buildFortuneQuestionPromptPackage({
   generatedPrompt = appendExpertVoiceGuard(generatedPrompt, fortuneType, safeFortuneLabel);
   generatedPrompt = appendBasicConsultationDensity(generatedPrompt);
   generatedPrompt = appendInnateTemperamentPrompt(generatedPrompt, fortuneType, safeFortuneLabel);
+  generatedPrompt = appendQuestionFit(generatedPrompt,{service:fortuneType==='saju'?'fortune':'feature-question',question:userQuestion,owner:fortuneType==='saju'?'answer_core':'part-1'});
 
   const packageTitle = isSajuPrompt(fortuneType, safeFortuneLabel)
     ? `${safeFortuneLabel} 질문문 생성 프롬프트`

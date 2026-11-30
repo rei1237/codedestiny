@@ -21,7 +21,7 @@ export const QUESTION_SERVICE_REGISTRY=Object.freeze({
   'celestial-harmony':excluded('worker/lib/celestial-delivery-store.js','prompt uses calculated reading and goldenCard, no free customer question','11 cards + summary'),
   fortune:row(['question'],'answer_core','worker/lib/fortune-question-prompt.js','buildFortuneQuestionPromptPackage','SAJU_AI_SECTION_GROUPS unchanged'),
   'karma-destiny-ai':row(['question','userQuestion'],'chapter-01: first paragraph','worker/routes/karma-destiny-ai.js','buildChapterPrompt','v1 15 / v2 16',true),
-  'fortune-tea-house':row(['question'],'yeoniReading.main (brief answer); actionPrescription (detailed action)','worker/routes/fortune-tea-house.js','buildUserPrompt / initial systemPrompt','saju 4 / tarot 3 / sukuyo 3 groups; specialist stored plan',true),
+  'fortune-tea-house':row(['question'],'yeoniReading.intro (brief); yeoniReading.main (detail); actionPrescription (actions)','worker/routes/fortune-tea-house.js','buildUserPrompt / initial systemPrompt','saju 4 / tarot 3 / sukuyo 3 groups; specialist stored plan',true),
   'feature-question':row(['question'],'part-1','worker/lib/fortune-question-prompt.js','buildFortuneQuestionPromptPackage','10'),
   'master-love-codex':row(['consultation.questions','consultation.situation'],'questionAnswers only at each assigned chapterOrder','worker/routes/master-love-codex.js','codexChapterPrompt','existing mode plan and assigned chapterOrder'),
   'ziwei-deep-report':row(['question','userQuestion'],'overview','worker/lib/ziwei-deep-report-prompt.mjs','buildZiweiDeepChapterPrompt','15'),

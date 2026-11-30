@@ -1,3 +1,4 @@
+import {appendQuestionFit} from '../lib/question-fit.js';
 import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
 import { deferStoredGgulDelivery, ggulNativeLeaseMs } from '../lib/ggul-native-delivery.js';
 import { resolveExpertCalculation } from '../lib/expert-consumer-facts.js';
@@ -1349,7 +1350,7 @@ function buildSectionGroupPrompt(input, calculation, group, options = {}) {
     .join(" / ");
   const includesDomains = groupKeySet.has("domains");
   const shape = `{${group.keys.map((key) => `"${key}":{"body":"..."}`).join(",")}}`;
-  return [
+  return appendQuestionFit([
     `아래 숙요점 계산값만 근거로, 두 사람의 궁합 상담문 가운데 아래 ${specs.length}개 장을 작성하십시오.`,
     "본명숙 산출, 관계 거리, 양방향 관계 유형, 기질 속성, 점수는 이미 확정된 값입니다. 다시 계산하거나 바꾸지 마십시오.",
     ...(v2 ? [group.questionOwner ? SUKUYO_V2_QUESTION_OWNER_LINE : SUKUYO_V2_NO_QUESTION_LINE, SUKUYO_V2_ROLE_LINE] : []),
@@ -1387,7 +1388,7 @@ function buildSectionGroupPrompt(input, calculation, group, options = {}) {
     // 영역별 궁합 장이 든 그룹에만 붙인다(나머지 그룹에 붙이면 프롬프트만 불어난다).
     ...(includesDomains ? ["", ...buildDomainAnalysisRuleLines(RELATIONSHIP_ANALYSIS_DOMAINS)] : []),
     ...(v2 && options.hint ? ["", "[보정]", options.hint] : []),
-  ].join("\n");
+  ].join("\n"), {service:'sukuyo-compatibility-ai',question:input.question,owner:"nature.overview (v2); overview (v1)",locale:input.locale});
 }
 
 /** 판 2 계산 context. 질문 담당 묶음이 아니면 user_input.question 을 뺀다(질문 인용은 첫 장 한 번뿐). */

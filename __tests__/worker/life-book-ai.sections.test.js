@@ -62,6 +62,19 @@ const birthInfo = {
 const lifeFortuneInput = { consultationType: "lifeFortune", topic: "전체 인생 총운", birthInfo };
 const lifeBookInput = { consultationType: "lifeBook", topic: "전체 인생 흐름", birthInfo };
 
+test('question fit is pinned only for new sessions without changing the legacy prompt or plan', () => {
+  const plan = buildSectionPlan(lifeBookInput);
+  const before = JSON.stringify(plan);
+  const legacy = buildSectionPrompt(lifeBookInput, {}, plan[0]);
+  const unpinned = buildSectionPrompt(lifeBookInput, {}, plan[0], '', { questionFitQuestion: '이직해도 될까요?' });
+  const pinned = buildSectionPrompt(lifeBookInput, {}, plan[0], '', { questionFit: true, questionFitQuestion: '이직해도 될까요?' });
+  expect(unpinned).toBe(legacy);
+  expect(pinned.startsWith(legacy)).toBe(true);
+  expect(pinned).toContain('question-fit-v1');
+  expect(pinned).toContain('"primary":"job_change"');
+  expect(JSON.stringify(plan)).toBe(before);
+});
+
 /** 목표 분량을 채운 본문. 같은 문장이 장을 넘나들면 duplicate_narrative 에 걸리므로 장마다 다르게 만든다. */
 function filler(seed, length) {
   const unit = `${seed} 일간과 월지, 오행과 조후, 십성의 작동을 함께 살피며 삶에서 드러나는 선택의 리듬을 차분히 짚습니다. `

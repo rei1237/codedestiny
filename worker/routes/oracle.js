@@ -156,7 +156,7 @@ export function geomancyNarrativeAdapter(env) {
 export function seedGeomancyNarrative(original){
   const input = oracleInput(original);
   // 5,000원 상품: 7부분 × 1,800자 = 12,600자. 짧아도 완결된 본문은 전달한다.
-  return { input, prompt: appendLifeEditorial(buildGeomancyPrompt(input),{service:'geomancy-oracle',locale:input.locale}),
+  return { input, prompt: appendLifeEditorial(buildGeomancyPrompt(input),{service:'geomancy-oracle',question:input.question,owner:'answer',locale:input.locale}),
     tasks: ORACLE_SECTIONS.map(([id, title]) => ({ id, prompt: title, minChars: 1800 })) };
 }
 

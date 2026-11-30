@@ -37,7 +37,7 @@ async function seed(env, userId, body) {
     { id: 'closing', title: '마지막 상담 편지', prompt: '전체 조건을 종합해 질문에 답하고 선택의 여지를 남기는 상담 편지를 쓴다.', minChars: 700 });
   const answerVoice = selectAnswerVoice(env);
   return pinTarotNarrativeSeed({ ...facts, ...(answerVoice ? { answerVoice } : {}), tasks,
-    prompt: appendAnswerVoice(`${facts.prompt}\n${TAROT_SHARED_RULE_BLOCK}`, answerVoice, { service: 'mindscan', master: 'neutral', locale: getAmbientAiLocale() || body.locale || 'ko' }) }, env, { ...body, locale: getAmbientAiLocale() || body.locale || 'ko' }, draw);
+    prompt: appendAnswerVoice(`${facts.prompt}\n${TAROT_SHARED_RULE_BLOCK}`, answerVoice, { service: 'mindscan', question:body.question, owner:'closing', master: 'neutral', locale: getAmbientAiLocale() || body.locale || 'ko' }) }, env, { ...body, locale: getAmbientAiLocale() || body.locale || 'ko' }, draw);
 }
 // The stored cards a part may name. Each position reads its own pair; a state seeded under the former
 // seven positions reused cards, so a card stored both ways is checked for presence only. Positions hold a main and a sub card and are not checked.

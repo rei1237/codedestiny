@@ -1,3 +1,4 @@
+import {appendQuestionFit} from '../lib/question-fit.js';
 import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
 import { existingGgulPassAccess, deferStoredGgulDelivery, ggulNativeLeaseMs, ggulNativeBudgetMs } from '../lib/ggul-native-delivery.js';
 import { connectNewYearTiming, readRepresentativeFacts } from '../lib/representative-consumer-facts.js';
@@ -2076,15 +2077,15 @@ function buildSectionPrompt(input, fortuneData, section, repairLines = [], previ
       "위 답변은 앞 장에서 이미 제시한 판단입니다. 이번 장의 권고 방향·우선순위·시기를 그 판단과 연결하세요. 병행·준비 단계와 최종 선택을 구분하고, 다른 선택지가 더 낫다고 결론을 뒤집지 마세요. 달라지는 조건이 있다면 그 조건을 명시하세요. 앞 장 문장을 반복하지 마세요."]
     : [];
   const base = [buildFirstPrompt(input, fortuneData, section, traitOptions), ...decision].join("\n");
-  if (!repairLines.length) return base;
+  if (!repairLines.length) return appendQuestionFit(base, {service:'new-year-ai',question:input.question,owner:"overview (v2); opening (v1)",locale:input.locale});
   // 첫 시도에는 직전 본문이 없다 — 빈 "다시 쓰세요" 블록을 붙이지 않는다.
-  return [
+  return appendQuestionFit([
     base,
     "",
     "[이번에 반드시 고칠 점]",
     ...repairLines,
     ...(clean(previousText) ? ["", "[직전에 쓴 이 부분 — 살릴 내용은 유지하고 위 지적을 반영해 다시 쓰세요]", previousText] : []),
-  ].join("\n");
+  ].join("\n"), {service:'new-year-ai',question:input.question,owner:"overview (v2); opening (v1)",locale:input.locale});
 }
 
 // 조립본 검증 이슈를 그 이슈를 책임지는 섹션에만 매핑하기 위한 표.

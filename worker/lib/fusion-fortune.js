@@ -1,3 +1,4 @@
+import {appendQuestionFit} from './question-fit.js';
 import { selectAnswerVoice } from "./consultation-answer-contract.js";
 import { GEMINI_PROSE_MODEL, isGeminiProModel, proFallbackCause, selectGeminiModel } from "../../lib/gemini-model-policy.js";
 import { isUnbilledGeminiFailure } from "../../lib/gemini-provider-errors.mjs";
@@ -1435,6 +1436,7 @@ export async function generateFusionFortuneWithRealLLM({
     // responseSchema below already carries every key, descriptor and array minimum.
     // Keep the display prompt intact; send each schema only once to the provider.
     const groupPrompt = buildFusionGroupCallPrompt({ context, group, priorSections: { ...prior, ...merged }, extraInstruction, referenceDate: now, env });
+    groupPrompt.systemPrompt = appendQuestionFit(groupPrompt.systemPrompt,{service:'fusion-fortune',question:input.concern,owner:'integration and verdict: final synthesis; existing consultationPlan question assignments remain',locale:input.locale});
     let model = modelFor(group);
     if (Number(attemptCounts[attemptId] || 0) >= attemptLimit) return { ok: savedValid, group, value: savedValid ? saved : undefined, issue: "budget_exhausted" };
     const reservedAttempt = typeof onAttempt === "function" ? await onAttempt(attemptId, lengthRepair ? { lengthRepair: true } : {}) : null;

@@ -9,7 +9,7 @@ import { buildGuardianFortunePrompt } from '../../worker/lib/guardian-fortune-pr
 
 const fixtures = createRequire(import.meta.url)('../fixtures/guardian-fortune-prompt-fixtures.js');
 const ON = { CONSULTATION_ANSWER_VOICE_V1: 'true' };
-const lensOf = text => text.slice(text.indexOf('[조언 렌즈'));
+const lensOf = text => text.slice(text.indexOf('[조언 렌즈')).split('\n\n[질문-컨셉')[0];
 
 test('OFF adds nothing, so prompts stay byte-identical', () => {
   assert.equal(selectAnswerVoice({}), null);

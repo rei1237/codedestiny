@@ -54,7 +54,7 @@ function seedOracle(body, env) {
     prompt: `${a + 1}번과 ${b + 1}번 카드의 관계를 함께 해석한다. 각 카드의 단독 설명을 반복하지 말고 두 카드가 만날 때 달라지는 조건을 설명한다.`, minChars: 400 }));
   const answerVoice = selectAnswerVoice(env);
   return pinTarotNarrativeSeed({ input, pairs, segments, tasks, ...(answerVoice ? { answerVoice } : {}),
-    systemPrompt: appendAnswerVoice(built.systemPrompt, answerVoice, { service: 'tarot-oracle', master: 'neutral', locale: getAmbientAiLocale() || body.locale || 'ko' }),
+    systemPrompt: appendAnswerVoice(built.systemPrompt, answerVoice, { service: 'tarot-oracle', question:input.question, owner:'coreQuestion', master: 'neutral', locale: getAmbientAiLocale() || body.locale || 'ko' }),
     // Keep canonical card/topic facts; the old whole-report JSON/short field limits
     // are replaced by the bounded part contract below.
     prompt: `${built.userPrompt.split('[출력 형식]')[0]}\n${TAROT_SHARED_RULE_BLOCK}` }, env, { ...body, locale: getAmbientAiLocale() || body.locale || 'ko' });

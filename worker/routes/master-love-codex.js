@@ -767,7 +767,7 @@ export function codexChapterPrompt({ modeDef, saju, ziweiChart, partnerSaju, par
       : buildMasterLoveCodexChapterPrompt({ saju, ziweiChart, birthInfo, chapter, prologueChoice, memory, evidenceProvided: true, consultation: evidenceContract.consultation,
         ...(traitFirst ? { traitFacts: codexTraitFacts(saju, chapter, { traitFirst, traitSeed, locale }) } : {}),
         ...(block ? { shinsalFacts: block } : {}) });
-    return appendAnswerVoice(`${basePrompt}\n${formatCodexEvidence(evidenceContract)}\n${codexConsultationPrompt(evidenceContract)}`, answerVoice, { master: "hanbi", locale });
+    return appendAnswerVoice(`${basePrompt}\n${formatCodexEvidence(evidenceContract)}\n${codexConsultationPrompt(evidenceContract)}`, answerVoice, { service:"master-love-codex", question:(evidenceContract.consultation?.questions||[]).filter(q=>typeof q==='string'||q.chapterOrder===chapter.order).map(q=>typeof q==='string'?q:q.text).filter(Boolean).join(" / ") || evidenceContract.consultation?.situation || '', owner:(evidenceContract.consultation?.questions||[]).length?'questionAnswers only at each assigned chapterOrder':'first chapter body: first paragraph', master: "hanbi", locale });
   };
   if (!shinsalFacts || modeDef.mode === "compat") return compose("");
   try {

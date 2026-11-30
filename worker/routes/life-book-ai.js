@@ -1,3 +1,4 @@
+import {appendQuestionFit} from '../lib/question-fit.js';
 import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
 import { existingGgulPassAccess, deferStoredGgulDelivery, ggulNativeLeaseMs, ggulNativeTimeoutMs } from '../lib/ggul-native-delivery.js';
 import { runWithAiLocale, storedAiLocale } from '../lib/ai-locale-context.js';
@@ -1510,7 +1511,7 @@ function lifeBookShinsalBlock(sajuResult, section) {
   }
 }
 
-function buildSectionPrompt(input, sajuSlice, section, digest = "", { priorHalf = "", traitFirst = null, traitSeed = "", shinsalFacts = "" } = {}) {
+function buildSectionPrompt(input, sajuSlice, section, digest = "", { priorHalf = "", traitFirst = null, traitSeed = "", shinsalFacts = "", questionFit = false, questionFitQuestion = "" } = {}) {
   const lifeFortune = isLifeFortuneInput(input);
   const luckJudgement = lifeBookLuckJudgement(sajuSlice, section, lifeFortune);
   const birth = input.birthInfo || {};
@@ -1615,7 +1616,7 @@ function buildSectionPrompt(input, sajuSlice, section, digest = "", { priorHalf 
     "content 안에서는 문단 사이를 빈 줄로 구분하고 핵심 문구만 **굵게** 표시하세요. 필요할 때만 '-' 목록을 쓰고, 그 외 마크다운(제목 #, 코드블록, 표)은 쓰지 마세요.",
   );
 
-  return lines.filter((line) => line !== "").join("\n");
+  return appendQuestionFit(lines.filter((line) => line !== "").join("\n"), {service:'life-book-ai',question:questionFit?questionFitQuestion:'',owner:"first chapter questionOwner: first paragraph",locale:input.locale});
 }
 
 function cleanForbiddenResult(value) {
@@ -3382,6 +3383,8 @@ async function handleStart(request, env, route = "/api/life-book-ai/generate", r
         sections: {},
         // 장마다 문체가 섞이지 않게 생성 시작 시점 값을 고정한다(consultation-answer-contract.js).
         answerVoice: selectAnswerVoice(env),
+        questionFitVersion: 'question-fit-v1',
+        questionFitQuestion: clean(body.topic ?? body.consultationTopic, 120),
         // Trait-First: 새 세션만 생성 시작 때 고정. 키 없는 기존 세션은 끝까지 OFF.
         ...(selectTraitFirst(env) ? { traitFirst: selectTraitFirst(env) } : {}),
         // 신살 사실 블록: 새 세션만 생성 시작 때 고정. 키 없는 기존 세션은 플래그를 켜도 블록이 없다.
@@ -3525,6 +3528,8 @@ async function handleStart(request, env, route = "/api/life-book-ai/generate", r
             const traitFirst = pinTraitFirst(lock.doc?.llmMeta ?? {}, env), traitSeed = `${clean(auth.userId)}|life-book-ai`;
             const prompt = buildSectionPrompt(normalized.input, pickSajuSlice(sajuResult, section.evidenceRefs), boosted, digest, {
               priorHalf: buildPriorHalfExcerpt(plan, sections, section), traitFirst, traitSeed,
+              questionFit: lock.doc?.llmMeta?.questionFitVersion === 'question-fit-v1',
+              questionFitQuestion: lock.doc?.llmMeta?.questionFitQuestion || '',
               shinsalFacts: shinsalFactsPinned(lock.doc?.llmMeta, env, 'life-book') ? lifeBookShinsalBlock(sajuResult, section) : "",
             });
             const result = await runWithAiLocale(storedAiLocale(lock.doc), async () => generateSectionOnce(env, boosted, prompt, {

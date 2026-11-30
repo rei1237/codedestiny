@@ -1,3 +1,4 @@
+import {appendQuestionFit} from '../lib/question-fit.js';
 import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
 import { deferStoredGgulDelivery, ggulNativeLeaseMs } from '../lib/ggul-native-delivery.js';
 import { appendAnswerVoice, pinAnswerVoice, selectAnswerVoice } from "../lib/consultation-answer-contract.js";
@@ -2218,7 +2219,7 @@ function buildChapterPrompt(consultation, definition, context = {}) {
   const lensesForChapter = asObject(consultation.integratedResult?.lenses);
   const resolvedLead = resolveEffectiveLead(definition, lensesForChapter);
 
-  return [
+  return appendQuestionFit([
     "[사용자 입력]",
     `이름 또는 닉네임: ${birth.name || "이름 미입력"}`,
     `성별: ${birth.gender}`,
@@ -2278,7 +2279,7 @@ function buildChapterPrompt(consultation, definition, context = {}) {
     energyLabel
       ? '{"id":"chapter-05","title":"...","content":"...","summary":"...","keyTakeaways":["...","...","..."],"highlightQuotes":["..."],"energyScore":{"value":72,"basis":"..."},"carryForward":"...","avoidPhrases":["..."]}'
       : '{"id":"chapter-01","title":"...","content":"...","summary":"...","keyTakeaways":["...","...","..."],"highlightQuotes":["..."],"carryForward":"...","avoidPhrases":["..."]}',
-  ].filter((line) => line !== "").join("\n");
+  ].filter((line) => line !== "").join("\n"), {service:'karma-destiny-ai',question:consultation.userQuestion,owner:"chapter-01: first paragraph",locale:consultation.locale});
 }
 
 async function callRealGeminiText(env, prompt, options = {}) {

@@ -79,7 +79,7 @@ export function yogaNarrativeAdapter(env){
 }
 export const seedYogaCourse = original => {
   const input=yogaInput(original);
-  return {input:{...input,systemPrompt:appendLifeEditorial(input.systemPrompt,{service:'yoga-guru',locale:original.locale})},tasks:[{id:"course",minChars:800}],minBodyChars:800};
+  return {input:{...input,systemPrompt:appendLifeEditorial(input.systemPrompt,{service:'yoga-guru',question:/^수련자의 현재 상태: "([\s\S]*)"\s*\n\n선택한 코스:/.exec(input.userPrompt)?.[1] || '',owner:'course_metadata.focus_area; practice in existing sequence only',locale:original.locale})},tasks:[{id:"course",minChars:800}],minBodyChars:800};
 };
 async function handleGenerateYogaCourse(request,env){
   const body=request.method==="POST"?await readJson(request):{};

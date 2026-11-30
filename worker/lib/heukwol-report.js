@@ -1,3 +1,4 @@
+import {appendQuestionFit} from './question-fit.js';
 import { CONSULTATION_COUNSEL_GUIDE } from '../../lib/fortune/consultation-counsel.mjs';
 import { callGeminiJsonWithRetry } from './structured-consultation.js';
 import { hasRepeatedReportPassage, dropRepeatedReportSentences } from './paid-report-quality.js';
@@ -222,7 +223,7 @@ export function heukwolPrompt(analysis, chapter, question, previous = [], repair
   // 액땜 블록도 시작 때 핀이 있고 플래그가 켜진 세션의 alternatives·closing 장에만 붙는다. 꺼지면 프롬프트 바이트가 그대로다.
   const remedy = traitOptions?.remedyFacts === true ? heukwolRemedyBlock(analysis, chapter) : '';
   const remedyFits = remedy && workersAiInputTokenUpperBound([{ role: 'user', content: `${body}\n${remedy}${tail}` }]) <= HEUKWOL_REMEDY_PROMPT_BUDGET;
-  return `${remedyFits ? `${body}\n${remedy}` : body}${tail}`;
+  return appendQuestionFit(`${remedyFits ? `${body}\n${remedy}` : body}${tail}`, {service:'heukwol',question:question,owner:"opening",locale:undefined});
 }
 export function validateHeukwolChapter(value, analysis, chapter) {
   const evidence=chapterEvidence(analysis,chapter);

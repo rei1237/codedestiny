@@ -1,3 +1,4 @@
+import {appendQuestionFit} from '../lib/question-fit.js';
 import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
 import { existingGgulPassAccess, deferStoredGgulDelivery, ggulNativeLeaseMs, ggulNativeTimeoutMs } from '../lib/ggul-native-delivery.js';
 import { pinAnswerVoice, selectAnswerVoice } from "../lib/consultation-answer-contract.js";
@@ -1550,7 +1551,7 @@ function buildSectionGroupPrompt(input, chart, group, plan = null, { remedyFacts
     .flatMap((spec) => spec.sections)
     .filter((key) => !sectionKeys.includes(key));
 
-  return [
+  return appendQuestionFit([
     ...buildConsultationHeaderLines(input, chart, promptOptions),
     "",
     ...buildBusinessBasisLines(chart, sectionKeys),
@@ -1583,7 +1584,7 @@ function buildSectionGroupPrompt(input, chart, group, plan = null, { remedyFacts
     ...buildEvidenceRuleLines(buildZiweiAnalysisBasis(chart, birth), { includeFactTable: false }),
     "",
     ...buildGroupReasoningRuleLines(sectionKeys, charTargets),
-  ].filter(Boolean).join("\n");
+  ].filter(Boolean).join("\n"), {service:'ziwei-ai',question:plan?input.userQuestion:'',owner:"nature.core_answer (v2); reading_guide first paragraph (v1)",locale:input.locale});
 }
 
 // 액땜 카드(SAJU_REMEDY_FACTS_V1 'ziwei-ai'). 상담 시작 때 명반으로 한 번 계산해 저장한다.

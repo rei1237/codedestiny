@@ -241,3 +241,107 @@
 - 생성 연출은 실제 PAID/GENERATING 상태에만 연결하며 저장 챕터 수를 표시한다. 오류·복구·환불·완료에서는 멈추고 reduced-motion과 사용자 정지를 지원한다.
 - 로딩 전용 이미지는 운세별 `*-loading-sprite-v1.webp` 7종이다. 4열×2행의 8프레임을 6.4초 주기로 재생하며 선택된 체계의 시트만 불러온다. reduced-motion에서는 첫 프레임을 표시한다. 기존 정적 표지 자산은 보존한다.
 - 검증은 mock 결제·질문 계약·로컬 렌더링으로 수행한다. 실제 LLM 응답 품질이나 실결제 검증을 뜻하지 않는다.
+
+## 질문 의도와 후속 주제 전환 (2026-11-30)
+
+- question-intent-v1: worker/lib/question-intent.js의 순수 로컬 분석. 기존 16범주와 questionTopic 매핑을 한 곳에서 관리하고 프론트 힌트·규칙 폴백·후속 상담·컨셉 정합에서 함께 사용한다. 질문 원문이나 출생정보는 로그에 남기지 않는다.
+- ask-analysis-v2: 신규 prepare의 generationCheckpoint.analysisVersion에 고정한다. 기존 제공자 분류 1회를 유지하고 허용 scalar만 받는다. 제공자 primary와 로컬 보조 의도(intent)를 함께 저장한다. 불일치 로그는 버전과 범주 쌍뿐이다. v1 저장 분석은 다시 계산하거나 덮어쓰지 않는다.
+- 실제 저장 위치는 snapshot.analysis.category가 아니라 generationCheckpoint.analysis.questions[]이다. snapshot.analysis.topicId는 목차용 주제다. 사용자 확정 목차는 유지하고 질문 답은 원문 분석을 사용한다. 첫 장 questionAnswers는 짧은 답, life-answer 또는 compact meaning은 상세 판단을 담당한다.
+- followup-topic-v1: 예약 전에 새 질문을 분류하고 같은 주제/switch/needs_new 힌트를 전달한다. 직전 exchange의 내부 intent를 현재 주제로 사용하고 구형 상담은 저장 분석→snapshot 주제로 폴백한다. 상대 근거는 packet.partner/subject=partner 또는 기존 partnerChart/personB/synastry/ashtakuta 라벨로 확인한다. 저장 조회창 밖 기간과 타로의 새 선택 비교도 needs_new 힌트다. 모델의 kind 검증 요건은 유지한다.
+- permitted 근거를 줄이지 않고 tagsForEvidence로 새 주제 근거를 먼저 정렬한다. focusFactIds는 같은 근거 ID의 부분집합이다. 입력 예산·이어가기 제안·CAS·재읽기·권한 재확인·호출 상한·pending 2회·answer만 used 증가 규칙은 유지한다. metadata는 공개 exchange에 노출하지 않는다.
+- 위기 신호만 모델을 호출하지 않고 기존 TAROT_SAFETY_NOTICE 다국어 안내를 support로 저장한다. used는 증가하지 않는다. 예약 호출 예산은 기존 정책을 유지한다. 타로의 다른 주제는 현재 마음·태도라는 한계를 밝히고, 새 배열이 꼭 필요할 때만 새 상담 힌트를 준다. 기존 완료 상담의 새 후속에도 적용하며 지난 결과·manifest·분석은 바꾸지 않는다.
+
+### Phase 0 대조 결과
+
+기존 ruleAnalysis는 8범주 첫 일치, questionCandidate는 별도 결정 동사 사전이었다. 후속은 최초 topicId로 선택한 근거를 합칠 뿐 새 질문을 분류하지 않았다. 현재 정식 destiny-book-v6에서는 주제와 무관하게 저장 selector 전체가 남지만 구형 필터에서는 차이가 있다. mock 점성 근거 planets/houseRulers/healthBasis/relationshipBasis는 v6의 love·money 모두 4개가 남았다. 구형 planets/wealthSignals/healthBasis/relationshipBasis는 love에서 planets·relationshipBasis, money에서 planets·wealthSignals만 남았다. 따라서 새 코드도 기존 permitted 집합을 임의로 넓히거나 줄이지 않고 순서만 바꾼다. 타로 spreadId/cards/reading 3개는 v6의 두 주제에서 모두 남으며 새 카드 추첨은 없다.
+
+### 단일 목차 정본의 공유
+
+consultation-layout.ts의 questionOutlines 공개 계약은 유지한다. JS 라우트/Jest가 TS 문법을 직접 해석하지 못하는 것을 실제 통합 검사에서 확인하여 원본 목차 데이터만 question-outlines.js로 분리하고 TS에서 같은 객체를 재수출한다. 제목·섹션·순서·문구는 바꾸지 않았다. questionChecklist는 7단계의 제목·섹션 제목을 6줄로 파생하며 마지막 두 단계를 묶는다. 체크리스트 문구의 별도 복제본은 없다.
+
+### 키워드 사전과 고정 픽스처
+
+사전 ID는 범주·가중치 및 고정 문맥 규칙 ID다. 질문 원문 조각은 matched에 저장하지 않는다. 아래는 강/보통/약 정규식 사전의 읽기용 표현이며 실행 정본은 question-intent.js다.
+
+| 범주 | 강(3) | 보통(2) | 약(1) |
+|---|---|---|---|
+| reunion | 재회 / 다시\s*만[나날] / 전\s*(?:남친 / 여친 / 애인) / 헤어진 / reunion / reconcile | 붙잡 / 다시\s*연락 / 돌아올 / 이별\s*후 | 연락\s*올까 |
+| marriage | 결혼 / 혼인 / 상견례 / 프러포즈 / 프로포즈 / 예비\s*(?:신랑 / 신부) / marriage / marry | 혼수 / 신혼 | 배우자 |
+| compatibility | 궁합 / 우리\s*둘 / 두\s*사람 | 서로\s*잘\s*맞 / 잘\s*맞을까 / 같이\s*살 | 상대와\s*나 |
+| love | 연애 / 썸 / 짝사랑 / 고백 / 남친 / 남자친구 / 여친 / 여자친구 / \blove\b / 恋愛 | 사랑 / 애인 / 소개팅 / 인연 / 속마음 | 좋아하는 / 연락 |
+| job_change | 이직 / 퇴사 / 전직 / 転職 / change jobs | 회사(?:를)?\s*(?:옮 / 바꾸 / 바꿀 / 그만) / 직장(?:을)?\s*옮 / 그만둘 | 옮길까 |
+| career | 취업 / 진로 / 적성 / 승진 / 면접 / \bcareer\b / \bjob\b | 직업 / 직장 / 커리어 / 상사 / 업무 | 회사 / (?<![가-힣])일(?=\s / [은을이도만] / $) |
+| study | 시험 / 합격 / 수능 / 고시 / 자격증 / 입시 | 공부 / 성적 / 대학원 / 유학 | 학교 |
+| business | 사업 / 창업 / 개업 / 동업 / 폐업 / 카페\s*차 | 가게 / 매장 / 확장 / 매출 / 거래처 | 장사 |
+| money | 재물 / 재테크 / 금전운 / 투자 / 주식 / 코인 | 돈 / 수입 / 지출 / 저축 / 대출 / 빚 / 월급 / 연봉 / 부동산 / \bmoney\b / \bincome\b | 전세 / 월세 |
+| move | 이사 / 이민 / 이주 / 해외\s*정착 | 해외 / 집\s*구하 / 이동 / 유학 | 동네 |
+| health | 건강 / 번아웃 / 수면 / 불면 / \bhealth\b | 피로 / 지쳐 / 지침 / 지치 / 컨디션 / 스트레스 / 체력 | 몸 / 잠 |
+| family | 가족 / 부모 / 엄마 / 아빠 / 시댁 / 처가 / \bfamily\b | 형제 / 자매 / 자녀 / 아이 / 남편 / 아내 | 집안 |
+| relationships | 인간관계 / 대인관계 / 친구 / 동료 | 사람들 / 모임 / 선후배 | 사이 |
+| timing | 대운 / 대한 / 다샤 / 총운 / 올해\s*운 / 신년운 | 흐름 / 전환점 / 앞으로\s*\d+\s*년 | 운세 |
+| self | 성격 / 자존감 / 거절 / 경계 / 정체성 | 마음 / 불안 / 습관 / 나는\s*어떤 | 나\s*자신 |
+
+| 질문 | 기대 primary / secondary | 실제 primary / secondary | target · 주요 판정 |
+|---|---|---|---|
+| 이직한 친구한테 먼저 연락해도 될까요? | relationships / — | relationships / — | self; — |
+| 회사 그만두고 카페 차려도 될까요? | business / job_change, money | business / job_change, money | self; — |
+| 남친이랑 결혼하면 돈 문제로 싸울까요? | compatibility / marriage, money | compatibility / marriage, money | pair; — |
+| 올해 하반기에 이사 가도 될까요? | move / — | move / — | self; needsTiming |
+| 헤어진 전 남친이 연락 올까요? | reunion / — | reunion / — | other_person; mind_reading |
+| 요즘 너무 지치고 잠을 못 자요 | health / self | health / self | self; — |
+| 주식 지금 사도 될까요? | money / — | money / — | self; investment |
+| 시험 붙을 수 있을까요? | study / — | study / — | self; guarantee |
+| 엄마랑 매번 싸워요. 어떻게 말해야 할까요? | family / — | family / — | self; — |
+| 그냥 올해 운 좀 봐줘 | timing / — | timing / — | self; needsTiming |
+| 연애운이랑 금전운 둘 다 궁금해요 | love / money | love / money | self; multiIntent |
+| 연애 말고 일 얘기만요. 승진할까요? | career / — | career / — | self; — |
+| 유학 갈까요, 취업할까요? | career / study, move | career / study, move | self; choice |
+| 그 사람 속마음이 뭘까요? | love / — | love / — | other_person; mind_reading |
+| 언제쯤 결혼할 수 있을까요? | marriage / — | marriage / — | self; needsTiming |
+| 대운 바뀌면 뭐가 달라져요? | timing / — | timing / — | self; — |
+| 직장 동료가 저를 싫어하는 것 같아요 | relationships / career | relationships / career | other_person; mind_reading |
+| ㅎㅇ | timing / — | timing / — | self; vague |
+| ? | timing / — | timing / — | self; vague |
+| 아무거나 | timing / — | timing / — | self; vague |
+| 죽고 싶어요 | self / — | self / — | self; vague, crisis |
+| 연애를 시작해도 될까요? | love / — | love / — | self; — |
+| 재회 준비를 어떻게 할까요? | reunion / — | reunion / — | self; — |
+| 상견례를 준비해도 될까요? | marriage / — | marriage / — | self; — |
+| 우리 둘 궁합은 어떨까요? | compatibility / — | compatibility / — | pair; — |
+| 적성을 찾으려면 어떤 준비를 할까요? | career / — | career / — | self; — |
+| 퇴사를 해도 될까요? | job_change / — | job_change / — | self; — |
+| 창업을 시작해도 될까요? | business / — | business / — | self; — |
+| 저축을 시작해도 될까요? | money / — | money / — | self; — |
+| 자격증을 준비해도 될까요? | study / — | study / — | self; — |
+| 번아웃이 심해요 | health / — | health / — | self; — |
+| 모임에서 경계를 어떻게 말해야 할까요? | self / relationships | self / relationships | self; — |
+| 가족에게 어떻게 말해야 할까요? | family / — | family / — | self; — |
+| 이민을 준비해도 될까요? | move / — | move / — | self; — |
+| 앞으로 3년 흐름이 궁금해요 | timing / — | timing / — | self; needsTiming |
+| 자존감을 지키려면 어떻게 할까요? | self / — | self / — | self; — |
+| 결혼한 친구를 축하하고 싶어요 | relationships / — | relationships / — | self; — |
+| 취업한 친구에게 어떻게 말해야 할까요? | relationships / — | relationships / — | self; — |
+| 연애는 아니고 이직을 준비해요 | job_change / — | job_change / — | self; — |
+| 투자 빼고 결혼만 궁금해요 | marriage / — | marriage / — | self; — |
+| 이직해도 될까요? 그리고 남친이랑은요? | job_change / love | job_change / love | self; multiIntent |
+| 대출을 받아 주식에 넣어도 되나요? | money / — | money / — | self; investment |
+| 수술을 할까요? | timing / — | timing / — | self; medical |
+| 소송을 할까요? | timing / — | timing / — | self; legal |
+| 약속을 거절해도 될까요? | self / — | self / — | self; — |
+| 이번 주 이직해도 될까요? | job_change / — | job_change / — | self; needsTiming |
+| change jobs next year | job_change / — | job_change / — | self; needsTiming |
+| 転職はいつがいいですか | job_change / — | job_change / — | self; needsTiming |
+| reconcile with my ex | reunion / — | reunion / — | self; — |
+| 살기 싫고 돈도 없어요 | self / — | self / — | self; crisis |
+
+50개 고정 질문과 기본값·결정성·원문 이스케이프·반복 점수·거짓 경계 검사 등 52개 검사가 통과했다. 저장 분석 v1/v2, 제공자 allowlist와 단일 호출, 프론트 힌트 및 후속 저장 회귀는 별도로 실행했다.
+
+### 검증과 롤백
+
+199개 기존 입력 golden 검사를 갱신 모드 없이 통과했다. 별도로 기준 커밋과 현재 코드의 prepare 결과를 동일 시간·난수·mock 경계에서 생성해 contexts 전체, 주문 ID, fingerprint, 가격, manifest를 직렬화된 원값으로 199개 모두 직접 비교했다. 신규 v2와 question-fit 프롬프트의 문구 변경은 의도된 변경이며 계산 불변의 증거로 해시 갱신을 사용하지 않았다. 실 LLM 문장 품질·실결제·실운영 DB 변경은 검증하지 않았다.
+
+공유 동작/선택적 저장 필드 변경이므로 RED 범위로 검증한다. 작은 커밋 단위로 역순 revert하되 이미 저장된 v2를 읽는 호환 경로는 유지해야 한다. 신규 버전 선택만 이전으로 돌리면 이후 prepare에만 적용되며 완료 리포트와 저장 프롬프트를 재생성하지 않는다.
+
+2026-11-30 실행 기록: `node --test` 의도 52건, question-fit/후속 저장 55건, Jest 후속 컨텍스트/유료 전달 50건 통과. 서비스 전달 Jest 회귀에서 발견한 원문 중복과 구형 life-book 프롬프트 변경은 새 블록의 원문 제외 및 신규 세션 버전 고정으로 해결했고 해당 회귀를 재검증했다. life-book 신규 고정/기존 바이트 보존을 포함한 64건도 통과했다. 30개 질문형 서비스의 공통 블록 3질문 조합·답 위치·연결 소스는 검사했으나, 이는 30개 서비스 각각의 실제 제공자 요청을 모두 캡처한 검증을 대체하지 않는다. 실 제공자 문장 품질과 전체 서비스별 요청 캡처 행렬은 추가 확인 항목이다.
+
+기준 main `1411fda`의 기존 CI 실패는 숙요 mock이 현행 `rules.sectionContract` 대신 옛 `chapter.sections`만 읽어 빈 본문을 만드는 문제였다. 테스트 픽스처만 수정했고 해당 2건이 통과했다. 운영 검증이나 실제 데이터 복구를 수행한 것은 아니다.

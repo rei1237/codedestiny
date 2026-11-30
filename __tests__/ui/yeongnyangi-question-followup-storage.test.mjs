@@ -247,6 +247,8 @@ test('a money followup switches a stored love consultation without dropping evid
  assert.match(t.sent.options.systemPrompt,/followup-topic-v1/);
  assert.match(t.sent.options.systemPrompt,/돈|수입/);
  assert.ok(t.sent.input.focusFactIds.includes('saju.pillars'));
+ assert.equal(t.sent.input.evidence.length,2);assert.equal(t.sent.input.evidence[0].id,'saju.pillars');
+ assert.deepEqual(t.sent.input.evidence.map(f=>f.id).sort(),['saju.healthBasis','saju.pillars']);
  assert.equal(t.row.generationCheckpoint.conversation.exchanges[0].intent.primary,'money');
  assert.equal(t.row.generationCheckpoint.analysis.version,'ask-analysis-v1');
 });
@@ -269,4 +271,12 @@ test('crisis uses existing localized support without a model request or spent an
  const saved=t.row.generationCheckpoint.conversation;
  assert.equal(saved.used,0);assert.equal(saved.calls,1);assert.equal(saved.exchanges[0].reply.kind,'support');
  assert.match(saved.exchanges[0].reply.text,/safety/);assert.deepEqual(t.row.chapters,chapters);
+});
+
+test('the next followup uses the last saved topic without another classification call',async()=>{
+ const t=globalThis.__conversationTest;t.row.snapshot.analysis.topicId='love';t.row.snapshot.questionContract.followups=3;
+ await questionConversation({},user,id,{...body,question:'올해 돈은 어때요?'});
+ await questionConversation({},user,id,{id:'33333333-3333-4333-8333-333333333333',question:'저축은 어떻게 시작할까요?'});
+ assert.equal(t.sent.input.topic.previous,'money');assert.equal(t.sent.input.topic.relation,'same');
+ assert.equal(t.row.generationCheckpoint.conversation.used,2);
 });

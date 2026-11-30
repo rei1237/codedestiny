@@ -84,3 +84,54 @@
 - 199개 기존 입력의 golden 갱신에서 주문 식별자와 원본 상품 목차 해시는 모두 유지됐다. prepare/요청 198개는 신규 편집 메타데이터·지침 때문에 변경됐고, 검증 본문 12개는 융합 4상품의 새 목차 때문에 변경됐다.
 - 복합 golden 해시와 별개로 시작 커밋 `da1b5adf9356beb6776c16bee400abf3a62e6455`의 수정 전 worker 모듈과 현재 모듈을 각각 번들하여 동일한 고정 시간·입력·난수 및 외부 mock 경계로 비교했다. 199건 모두 원본 `snapshot.analysis.contexts` 전체(계산값과 메타데이터), 주문 ID, fingerprint, 가격이 일치했다. 실제 외부 제공자 호출은 없었다.
 - 갱신 모드를 끈 `node --test __tests__/ui/yeongnyangi-reading-invariance.test.mjs` 최종 정상 실행 통과: 199개 입력의 전체 장 요청·검증·전달 회귀를 확인했다(약 138초).
+
+## 질문 의도·컨셉 정합 계약 (2026-11-30)
+
+기준 커밋은 1411fda2414f503ffb8eb311199d5b7592428803이다. 아래 인벤토리는 자유 입력의 실제 정규화·프롬프트 조립 경로를 기준으로 하며 관리자 랩에만 있는 질문은 제외한다. 고정 계획과 JSON 키를 변경하지 않는다. 부분 수가 상품·판에 따라 다른 서비스는 단일 숫자로 합치지 않았다. 등록소 38개와 question-service-registry.js를 자동 대조하며 미등록 서비스·제외 서비스에 질문 계약을 주입하면 실패한다.
+
+| 서비스 | 실제 자유 입력 | scope | 조립 파일 · 함수 | 답 담당 위치 | 기존 장/부분 계획 | 후속 |
+|---|---|---|---|---|---|---|
+| astrology-ai | userQuestion, question | life | worker/routes/astrology-ai.js · buildSectionPrompt | opening_core | 6 | 없음/하위 상품 위임 |
+| vedic-ai | question, userQuestion, message | life | worker/routes/vedic-ai.js · buildGroupPrompt | karma_origin: first paragraph | 4 | 없음/하위 상품 위임 |
+| ziwei-ai | userQuestion, question, message | life | worker/routes/ziwei-ai.js · buildSectionGroupPrompt | nature.core_answer (v2); reading_guide first paragraph (v1) | stored group plan: v2 6 groups | 없음/하위 상품 위임 |
+| sukuyo-compatibility-ai | question, message, consultationQuestion | relationship | worker/routes/sukuyo-compatibility-ai.js · buildSectionGroupPrompt | nature.overview (v2); overview (v1) | 5 groups + summary | 있음 |
+| new-year-ai | question, topic, consultationTopic | life | worker/routes/new-year-ai.js · buildSectionPrompt | overview (v2); opening (v1) | v1 6 / v2 7 | 없음/하위 상품 위임 |
+| saju-compat-premium | 없음 — compatibility normalizer accepts self, partner, relationType; no free question | relationship | worker/routes/new-year-ai.js · 제외 | — | 4 groups | 없음/하위 상품 위임 |
+| life-book-ai | topic, consultationTopic | life | worker/routes/life-book-ai.js · buildSectionPrompt | first chapter questionOwner: first paragraph | 10 chapters; existing half-section plan | 없음/하위 상품 위임 |
+| love-secret-ai | question, userQuestion, message | relationship | worker/routes/love-secret-ai.js · generateLoveSecretGroup | core.relationshipCore | v1 6 / v2 7 groups | 있음 |
+| neo-operation-room | question, userQuestion | strategy | worker/lib/neo-operation-room-prompt.js · buildNeoInitialSectionPrompt | opening.neoOpening | 14 initial / 8 refined | 있음 |
+| nakshatra-ai | question, userQuestion | life | worker/lib/nakshatra-ai-prompt.js · buildSectionPrompt | dualStarSummary | 9 | 없음/하위 상품 위임 |
+| human-design-report | 없음 — normalizeBirthBody has no free question; admin prompt is not a customer input | life | worker/lib/human-design-birth-input.js · 제외 | — | 18 | 없음/하위 상품 위임 |
+| destiny-compass-ai | question | strategy | worker/lib/destiny-compass-report-contract.js · buildCompassSectionPrompt | opening | 10 | 없음/하위 상품 위임 |
+| relationship-boundary-test | 없음 — question is generated from fixed choices | relationship | worker/routes/relationship-boundary-test.js · 제외 | — | 5 + frame | 없음/하위 상품 위임 |
+| naming-prompt | memo, requestMemo, extraRequest | naming | worker/routes/naming-prompt.js · new generatedPrompt | chapter 1 body: 작명가의 총평 | 8 | 없음/하위 상품 위임 |
+| heukwol | question | strategy | worker/lib/heukwol-report.js · heukwolPrompt | opening | 27 | 없음/하위 상품 위임 |
+| celestial-harmony | 없음 — prompt uses calculated reading and goldenCard, no free customer question | symbolic | worker/lib/celestial-delivery-store.js · 제외 | — | 11 cards + summary | 없음/하위 상품 위임 |
+| fortune | question | life | worker/lib/fortune-question-prompt.js · buildFortuneQuestionPromptPackage | answer_core | SAJU_AI_SECTION_GROUPS unchanged | 없음/하위 상품 위임 |
+| karma-destiny-ai | question, userQuestion | life | worker/routes/karma-destiny-ai.js · buildChapterPrompt | chapter-01: first paragraph | v1 15 / v2 16 | 있음 |
+| fortune-tea-house | question | relationship | worker/routes/fortune-tea-house.js · buildUserPrompt / initial systemPrompt | yeoniReading.intro (brief); yeoniReading.main (detail); actionPrescription (actions) | saju 4 / tarot 3 / sukuyo 3 groups; specialist stored plan | 있음 |
+| feature-question | question | life | worker/lib/fortune-question-prompt.js · buildFortuneQuestionPromptPackage | part-1 | 10 | 없음/하위 상품 위임 |
+| master-love-codex | consultation.questions, consultation.situation | relationship | worker/routes/master-love-codex.js · codexChapterPrompt | questionAnswers only at each assigned chapterOrder | existing mode plan and assigned chapterOrder | 없음/하위 상품 위임 |
+| ziwei-deep-report | question, userQuestion | life | worker/lib/ziwei-deep-report-prompt.mjs · buildZiweiDeepChapterPrompt | overview | 15 | 없음/하위 상품 위임 |
+| fusion-fortune | concern | life | worker/lib/fusion-fortune.js · generateFusionFortuneWithRealLLM | integration and verdict: final synthesis; existing consultationPlan question assignments remain | 9 groups; existing subchapter plan | 없음/하위 상품 위임 |
+| yeongnyangi | question, consultation.questions | life | worker/yeongnyangi/providers/chapter.ts · StructuredChapterProvider.generateChapter | assigned questionAnswers: short answer; life-answer blocks (or compact meaning section): detailed answer | stored manifest: 8/14/19/30, fusion 35/45, compact 1 | 있음 |
+| neo-education | 없음 — finite intake choices; no free text | learning | lib/neo-education/intake.mjs · 제외 | — | 8 | 없음/하위 상품 위임 |
+| fortune-chat-question | question | life | worker/yeongnyangi/providers/chapter.ts · StructuredChapterProvider.generateChapter | assigned questionAnswers: short answer; compact meaning section: detailed answer | 1 | 있음 |
+| tarot-oracle | question | symbolic | worker/lib/tarot-oracle-delivery.js · seedTarotOracleNarrative | coreQuestion | 12 + card segments + up to 3 synergy parts | 없음/하위 상품 위임 |
+| love-tarot | userQuestion | relationship | worker/lib/love-tarot-delivery.js · seedLoveTarot | overview | 9 tasks | 없음/하위 상품 위임 |
+| mindscan | question | relationship | worker/lib/mindscan-delivery.js · seedMindscanNarrative | closing | 9 tasks | 없음/하위 상품 위임 |
+| dream | recurringConcern, desiredOutcome, intake.recurringConcern, intake.desiredOutcome | symbolic | worker/routes/dream.js · seedDreamPsychoNarrative | chapter-5-b: realistic advice | 5 chapters, 2 parts each | 없음/하위 상품 위임 |
+| yoga-guru | userPrompt (framed mood) | practice | worker/routes/yoga-guru.js · seedYogaCourse | course_metadata.focus_area; practice in existing sequence only | 1 course, existing 4–16 steps | 없음/하위 상품 위임 |
+| saju-compat-basic | 없음 — normalizer accepts partners and calculated facts, no free question | relationship | worker/lib/saju-compat-schema.js · 제외 | — | existing required field groups | 없음/하위 상품 위임 |
+| pet-saju-ai | 없음 — pet and owner facts; no free question in blueprint prompt | care | worker/routes/pet-saju-ai.js · 제외 | — | existing report/compatibility chapter plan | 없음/하위 상품 위임 |
+| geomancy-oracle | question | symbolic | worker/routes/oracle.js · seedGeomancyNarrative | answer | 7 | 없음/하위 상품 위임 |
+| animal-totem | question | symbolic | worker/routes/animal-totem.js · seedAnimalTotemNarrative | question_answer | 1 narrative, 6 JSON fields | 없음/하위 상품 위임 |
+| guardian-fortune | concern | life | worker/lib/guardian-fortune-prompt.js · buildGuardianFortunePrompt | openingLine (brief); topicAdvice (detail) | 1 report, existing result fields | 있음 |
+| toss-native | input.question, input.userQuestion, input.userPrompt | life | worker/toss · shared subtype seed builders | delegated subtype answer owner | delegated subtype plan | 없음/하위 상품 위임 |
+| palm | 없음 — image-only input; no free question | life | worker/lib/palm-vision.js · 제외 | — | existing stored vision report | 없음/하위 상품 위임 |
+
+질문의 원문은 기존 담당 장에 남기고 새 블록에는 이스케이프한 분석 데이터·서비스·답 담당 위치만 싣는다. 원문이 다른 곳에 없는 수호신 프롬프트는 질문도 escapeAskData로 싣는다. 동일 질문을 모든 장에 다시 인용하지 않는다. 질문이 비어 있으면 appendQuestionFit은 원본 바이트를 그대로 반환한다. life-book은 신규 llmMeta.questionFitVersion과 실제 입력 questionFitQuestion을 고정하고 구형 판 1·2 프롬프트 바이트를 보존한다. 자미 v1도 기존 바이트를 보존하고 현재 v2 계획에 연결한다. 저장 seed형은 신규 seed에만 적용하며 재개 시 저장 프롬프트를 재조립하지 않는다. 토스는 하위 상품의 동일 seed를 재사용한다.
+
+question-fit-v1은 컨셉 안/인접/밖을 로컬로 판정한다. 컨셉 밖이어도 해당 서비스의 실제 근거로 답하고, 근거가 없는 부분만 한 문장으로 한계를 밝힌다. 모호한 최초 질문은 두드러진 흐름 하나와 작은 실험으로 완결한다. 질문을 되묻거나 다른 유료 상품으로 대체하지 않는다. 위로는 사용자가 말한 판단 부담을 구체적으로 이해하는 문장이며, 명확한 솔루션은 우선 권고·쉬운 근거·조건형 장면·선택 비용·첫 행동·재평가 신호다. 결과 보장이나 정확한 사건 예측을 뜻하지 않는다.
+
+실제 장 수·출력 키·제공자 호출 수·가격·차감·환불 경로는 변경하지 않았다. 결제 후 전달 검증기는 38개 계약/83개 판매 키 및 변이 검사를 통과했다. 기존 자동 환불 공백(fortune-chat-question, toss-native)은 이번 변경으로 고치거나 해결됐다고 주장하지 않는다. 비공개 결과·결제 화면의 SEO/색인 정책에는 영향이 없다.

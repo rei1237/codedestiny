@@ -844,7 +844,7 @@ async function generateLoveSecretGroup(env, {
     const speakerKey = LOVE_SPEAKER_BY_GROUP[group.key] === "hanbi" ? "hanbiLove" : "yeoniLove";
     const persona = await resolveExpertPersona(env, speakerKey);
     const call = callGeminiJsonWithRetry(env, prompt, {
-      systemPrompt: appendAnswerVoice(buildLoveSecretGroupSystemPrompt(systemPromptBase, group, persona), answerVoice, { master: speakerKey }),
+      systemPrompt: appendAnswerVoice(buildLoveSecretGroupSystemPrompt(systemPromptBase, group, persona), answerVoice, { service:"love-secret-ai", question:input.userQuestion, owner:"core.relationshipCore", master: speakerKey }),
       responseSchema: buildLoveSecretGroupResponseSchema(group),
       temperature: 0.72,
       // 내부 잘림 재시도는 데드라인을 모른 채 벽시계를 2배로 만든다 — 수리는 wave 2가 예산을 알고 한다.

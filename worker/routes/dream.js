@@ -829,7 +829,7 @@ export function seedDreamPsychoNarrative(original) {
   const normalized = normalizeDreamText(original), tone = normalizePsychoTone(original, normalized.text);
   if (!normalized.ok) throw new HttpError(400, normalized.message);
   return { dreamText: normalized.text, tone, createdAt: new Date().toISOString(), minBodyChars: 20000,
-    prompt: buildPsychoPrompt(original, normalized.text, tone).split("[출력 규칙]")[0], systemPrompt: appendLifeEditorial(DREAM_PSYCHO_SYSTEM_PROMPT, {service:'dream',locale:original.locale}),
+    prompt: buildPsychoPrompt(original, normalized.text, tone).split("[출력 규칙]")[0], systemPrompt: appendLifeEditorial(DREAM_PSYCHO_SYSTEM_PROMPT, {service:'dream',question:[original.recurringConcern,original.desiredOutcome,original.intake?.recurringConcern,original.intake?.desiredOutcome].filter(Boolean).join(' / '),owner:'chapter-5-b: realistic advice',locale:original.locale}),
     tasks: PSYCHO_DREAM_REQUIRED_HEADERS.flatMap((title, i) => ["a", "b"].map(part => ({ id: `chapter-${i + 1}-${part}`, minChars: 1250,
       prompt: `${title} 중 ${part === "a" ? `꿈에 실제 등장한 장면을 근거로 ${PSYCHO_DREAM_REQUIRED_PHRASES[i]}의 관점과 감정 패턴을 해설` : "다른 가능한 해석과 적용되지 않는 조건, 생활 속 사례·성찰 질문·현실적인 작은 행동을 제안"}` }))) };
 }

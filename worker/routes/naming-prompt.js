@@ -1,3 +1,4 @@
+import {appendQuestionFit} from '../lib/question-fit.js';
 import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
 import { deferStoredGgulDelivery, ggulNativeLeaseMs } from '../lib/ggul-native-delivery.js';
 import { requireAuth } from "../lib/auth.js";
@@ -1780,10 +1781,10 @@ async function handleGenerate(request, env, _routeContext = null, recoveryAuth =
   //    (a) 배포 전 결제·배포 후 생성 사용자가 해시 불일치로 생성이 막히고
   //    (b) 언어만 바꿔 재요청할 때 같은 리딩에 30,000원이 다시 청구된다.
   const locale = original?.locale || body.locale || getAmbientAiLocale() || "ko";
-  const generatedPrompt = original?.generatedPrompt || (v2 ? v2.buildNamingPrompt(engine, sajuSnapshot, {
+  const generatedPrompt = original?.generatedPrompt || appendQuestionFit((v2 ? v2.buildNamingPrompt(engine, sajuSnapshot, {
     genderLabel: resolveGenderLabel(input.gender), schoolPreset: engine.schoolPreset, fixedChar: input.fixedChar || null, avoidChars: input.avoidChars || [],
     desiredType: input.desiredType, preferredStyle: input.preferredStyle, preferredImage: input.preferredImage, siblingHarmony: input.siblingHarmony, memo: input.memo,
-  }) : buildGeneratedPrompt(input, sajuSnapshot, locale));
+  }) : buildGeneratedPrompt(input, sajuSnapshot, locale)), {service:'naming-prompt',question:input.memo,owner:'chapter 1 body: 작명가의 총평',locale});
   if (sajuSnapshot?.source === "input-fallback" && !original?.generatedResult) {
     throw createHttpError(422, "사주 계산 근거 확인이 필요합니다.", { code: "CALCULATION_UNAVAILABLE" });
   }

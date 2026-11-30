@@ -1,3 +1,4 @@
+import {appendQuestionFit} from './question-fit.js';
 import { answerVoiceBlock } from "./consultation-answer-contract.js";
 import {CONSULTATION_COUNSEL_GUIDE} from '../../lib/fortune/consultation-counsel.mjs';
 import { dedupeTextList, salvageTruncatedJsonObject, trimToSentenceBoundary } from "../../lib/llm-text.js";
@@ -1490,7 +1491,7 @@ function refineDigestLines(initialBriefing) {
 }
 
 export function buildNeoInitialSectionPrompt(section, ctx) {
-  return neoShinsalWithinBudget(neoInitialSectionPrompt, section, ctx);
+  return appendQuestionFit(neoShinsalWithinBudget(neoInitialSectionPrompt, section, ctx), {service:'neo-operation-room',question:ctx.question,owner:"opening.neoOpening",locale:ctx.locale});
 }
 function neoInitialSectionPrompt(section, ctx) {
   return [

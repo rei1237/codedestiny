@@ -1,3 +1,4 @@
+import {appendQuestionFit} from '../lib/question-fit.js';
 import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
 import { deferStoredGgulDelivery, ggulNativeLeaseMs, ggulNativeTimeoutMs } from '../lib/ggul-native-delivery.js';
 import { resolveExpertCalculation } from '../lib/expert-consumer-facts.js';
@@ -1071,7 +1072,7 @@ function buildGroupPrompt(input, chart, group, repairLines = []) {
     .filter((key) => !sectionKeys.includes(key))
     .map((key) => `"${REQUIRED_SECTION_LABELS[key]}"`)
     .join(", ");
-  return [
+  return appendQuestionFit([
     "아래 VedicChartResult JSON과 사용자 질문을 바탕으로 조티시 상담문 중 **지정된 부분만** 쓰세요.",
     "이 글은 다른 부분과 합쳐져 하나의 상담문이 됩니다. 인사말·전체 요약·맺음말을 새로 쓰지 마세요.",
     otherLabels ? `${otherLabels} 는 다른 호출이 맡습니다. 여기서는 쓰지도 말고 요약하지도 마세요.` : "",
@@ -1119,7 +1120,7 @@ function buildGroupPrompt(input, chart, group, repairLines = []) {
     "",
     ...(group.includeReasoning ? buildReasoningSectionRuleLines() : []),
     ...(repairLines.length ? ["", "[보강 요청]", ...repairLines] : []),
-  ].filter(Boolean).join("\n");
+  ].filter(Boolean).join("\n"), {service:'vedic-ai',question:input.userQuestion,owner:"karma_origin: first paragraph",locale:input.locale});
 }
 
 function sanitizeAssistantText(value) {

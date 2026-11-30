@@ -4518,7 +4518,7 @@ async function generateFortuneTeaGroup(env, { request, fallback, group, consulta
 
   try {
     const call = callGeminiText(env, buildUserPrompt(request, fallback, attempt, qualityHint, group, { shinsalFacts: shinsalFacts === true, remedyCases }), {
-      systemPrompt: appendAnswerVoice(buildSystemPrompt(consultationMode), answerVoice, { master: "yeoni" }),
+      systemPrompt: appendAnswerVoice(buildSystemPrompt(consultationMode), answerVoice, { service:"fortune-tea-house", question:request.question, owner:"yeoniReading.intro (brief); yeoniReading.main (detail); actionPrescription (actions)", master: "yeoni" }),
       taskType: "fortune",
       temperature: attempt > 0 ? 0.54 : 0.62,
       // 재시도는 출력 상한을 두 배로 — 잘린(MAX_TOKENS) 그룹을 같은 상한으로 다시 부르면 또 잘려 환불로 끝난다.

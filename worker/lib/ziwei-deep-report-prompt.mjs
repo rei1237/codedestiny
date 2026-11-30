@@ -1,3 +1,4 @@
+import {appendQuestionFit} from './question-fit.js';
 /**
  * ═══════════════════════════════════════════════════════════════════════════
  *  심화 자미두수 PDF  (ZIWEI_DEEP_PDF)
@@ -314,7 +315,7 @@ export function buildZiweiDeepChapterPrompt(chart, birthInfo, chapter, consultat
     ? `이번 장은 [${chapter.palaceKey}]을 중심 궁으로 삼아, 그 궁의 주성·보좌성·흉성·사화 조합을 정밀하게 해석한다.`
     : "이번 장은 특정 한 궁이 아니라 명반 전체를 가로지르는 주제를 다룬다.";
 
-  return [
+  return appendQuestionFit([
     buildZiweiDeepSystemGuide(),
     "",
     `[내담자] ${birthLine}`,
@@ -347,7 +348,7 @@ export function buildZiweiDeepChapterPrompt(chart, birthInfo, chapter, consultat
     `이제 "${chapter.title}"를 작성하라.`,
   ]
     .filter((line) => line !== "")
-    .join("\n");
+    .join("\n"), {service:'ziwei-deep-report',question:consultation?.question,owner:"overview",locale:locale});
 }
 
 /** 리포트 전체 챕터 수 / 목표 분량 요약 (검증·진행률 표시에 사용) */

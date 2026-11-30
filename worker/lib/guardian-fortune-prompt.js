@@ -1,3 +1,4 @@
+import {appendQuestionFit} from './question-fit.js';
 import { engineFactPrompt } from './engine-fact-snapshot.js';
 import {
   GUARDIAN_FORTUNE_LIST_LIMITS,
@@ -313,7 +314,7 @@ export function buildGuardianFortunePrompt({ input = {}, context = {}, answerVoi
     error.code = "GUARDIAN_PROMPT_INVALID_CATEGORY";
     throw error;
   }
-  const systemPrompt = buildGuardianSystemPrompt(mode, answerVoice);
+  const systemPrompt = appendQuestionFit(buildGuardianSystemPrompt(mode, answerVoice),{service:'guardian-fortune',question:input.concern,includeQuestion:true,owner:'openingLine (brief); topicAdvice (detail)',locale:input.locale});
 
   // 🔴 context 에서만 읽는다. input 은 정규화 전 원본이라 개수·길이·민감정보 필터를 안 거쳤다.
   const recentTurns = formatRecentTurns(context?.recentTurns);

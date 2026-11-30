@@ -1,3 +1,4 @@
+import {appendQuestionFit} from '../lib/question-fit.js';
 import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
 import { existingGgulPassAccess, deferStoredGgulDelivery, ggulNativeLeaseMs, ggulNativeTimeoutMs } from '../lib/ggul-native-delivery.js';
 import { resolveExpertCalculation } from '../lib/expert-consumer-facts.js';
@@ -1189,7 +1190,7 @@ function buildSectionPrompt(input, chart, section, repairLines = []) {
     .filter(Boolean)
     .map((spec) => `- 소제목 「${spec.title}」 — 담을 내용: ${spec.guide} (최소 ${spec.minChars.toLocaleString("ko-KR")}자)`);
 
-  return [
+  return appendQuestionFit([
     "아래 사용자의 입력과 서버에서 계산된 서양 점성술 차트 데이터만 근거로, 긴 상담문 중 **지정된 한 부분만** 작성하세요.",
     // 시스템 지시는 마무리·추가 질문 안내를 요구하므로, 마지막 부분에만 맺음말을 허용해 두 지시가 부딪히지 않게 한다.
     section.key === ASTROLOGY_SECTIONS.at(-1).key
@@ -1210,7 +1211,7 @@ function buildSectionPrompt(input, chart, section, repairLines = []) {
     "",
     ...buildEvidenceRuleLines(buildAstrologyAnalysisBasis(chart)),
     ...(repairLines.length ? ["", "[보강 요청]", ...repairLines] : []),
-  ].filter(Boolean).join("\n");
+  ].filter(Boolean).join("\n"), {service:'astrology-ai',question:input.userQuestion,owner:"opening_core",locale:input.locale});
 }
 
 /**
