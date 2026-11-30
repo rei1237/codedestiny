@@ -195,3 +195,4 @@ next: f32c9b5542의 필수 CI와 전체 Secret Scan 성공을 확인한 뒤 prod
 - production은 여전히 미실행이다. 두 검사 성공 후 최신 origin/main과 차이를 다시 확인하고 `gh workflow run cloudflare-pages-deploy.yml --ref main -f mode=production`으로만 배포한다. 완료 뒤 실제 SHA로 `verify-deployed-sha.mjs`, `.tmp/toss-live-queues.mjs`, 읽기 전용 `audit-ggul-delivery-health.mjs --db code_destiny`를 실행한다.
 - 완료 이메일은 `ggul-delivery-notifications.js`가 기존 `worker/lib/resend.js`의 `sendEmail`을 직접 재사용한다. 영냥이 완료 메일·결제 영수증도 같은 전송기이며 기존 키/발신자 설정을 사용한다. 준비한 Worker settings 읽기는 필요한 메일 바인딩 존재 boolean만 출력한다. 실메일 발송·고객 재전송은 실행하지 않는다.
 - 워크트리 전체 링크를 읽기 검사한 결과 공유 `node_modules` 정션 하나뿐이며, `apps/toss/node_modules`는 독립 설치다. 두 체크아웃의 remove-worktree.mjs SHA256은 동일하다. 마지막 문서 전달 후 main 포함·clean을 확인하고 다른 체크아웃에서 기존 remover로 자기 워크트리만 배수한다.
+- **Secret Scan46329251236 success**(5분8초), watch73659 exit0. 공식 Linux 로그가14,417 commits·약1.22GB의 전체 도달 가능 이력을 검사하고 `no leaks found`를 출력했다. 정확한 역사적 지문 한 건으로 오탐이 해소됐으며 현재는 필수 CI46329251110의 Build·Static·aggregate 완료가 남았다.
