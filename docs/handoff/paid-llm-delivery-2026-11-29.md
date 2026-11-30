@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-11-30
-next: 남은 Jest 결과 확인 후 최신 main 통합·pre-push·push, 해당 SHA의 CI 통과 뒤 production 배포와 런타임·큐 연결을 확인한다.
+next: CI의 animal-totem fixture 보완과 남은 정적 검사 완료 후 수정 커밋을 main에 전달하고, 전체 CI 성공 뒤 production 배포·런타임·큐 연결을 확인한다.
 ---
 
 # 꿀꿀운세 유료 LLM 전달 안정화
@@ -164,3 +164,21 @@ next: 남은 Jest 결과 확인 후 최신 main 통합·pre-push·push, 해당 S
 - 배포 후 읽기 큐 probe `.tmp/toss-live-queues.mjs` 준비(아직 실행 전). production ggul/dlq 및 기존 영냥이 consumer가 `code-destiny-web`인지 확인한다. credential은 기존 환경 파일에서 읽고 출력하지 않는다. 건강 집계는 기존 `audit-ggul-delivery-health.mjs --db code_destiny`, SHA는 `verify-deployed-sha.mjs --sha=<배포 SHA>`를 사용한다.
 - 전체 Jest session18292 완료: **521 suites PASS /1 skipped,9,137 tests PASS /1 skipped**,567.309초. 남은 공식 계획 전체 exit0. 이전 실패 파일만 재실행한 이력과 달리 이번에는 전체 Node와 전체 Jest가 한 실행에서 통과했다.
 - 최종 통합 대상은 추가 문서3커밋을 포함한 origin/main `9b20e0675e1af414aff80509000dfda8b0c22943`. 충돌8개는 시그니처만으로 확인한 뒤 generator로 재계산했다(원장895개 중8갱신,URL1118개). sync:public 완료, git diff --check PASS. 통합 회귀7파일34/34 PASS(방 번들/원본 경로/100MB 가드/공유 마스코트/후기 공개·동의·증빙).
+
+## main 반영 완료·CI 진행
+
+- 릴리스 소스 SHA: **`88ce8c8c7ed7f220d81c5630732901cb96edb4c2`**. 이 커밋에서 `npm run check:pre-push` 전체 PASS. 원격 main의 기존 CI46322877052 success와 fast-forward 가능을 확인한 뒤 `git push origin HEAD:main` 성공.
+- 이번 main CI: https://github.com/rei1237/codedestiny/actions/runs/46323541070 . 사용자의 CI 완료 확인 요청에 따라 `gh run watch 46323541070 --exit-status --interval 30` 하나를 실행 중(session54131, `.tmp/toss-main-ci-watch.log`). 현재 타입/lint와 Critical의 Test 단계 PASS, 토스/빌드/정적 검사 진행 중. 아직 전체 CI 성공·배포 완료로 보고하지 않는다.
+- GitHub plugin은 workflow job 조회·로그를 지원하므로 결과/실패 로그는 그 도구 우선. CI watch 및 workflow dispatch는 도구에 없어 gh CLI 사용. Critical job141537092773, Build141537092812, Static141537092784.
+- production은 **아직 dispatch하지 않았다**. CI 성공 후 원격 main 변경을 재확인한다. 실제 소스가 추가됐다면 그 커밋의 검증을 먼저 확인한다. 지정 workflow의 `mode=production`으로만 실행하며 Pages-only/로컬 배포는 하지 않는다.
+- 이 진행 문서 이후의 로컬 문서 커밋은 릴리스 소스 SHA와 구별한다. 완료 문서는 배포 검증 후 별도 push하며, 문서만 바뀐 커밋으로 불필요한 운영 재배포를 하지 않는다.
+
+## CI 정적 검증 보완 — 이 절이 위 CI 진행 기록보다 우선
+
+- CI46323541070은 최종 failure. 타입/lint·Build·Critical 모두 PASS, Static만 `verify:animal-totem-render`에서 실패했다(23분3초). 그 전의 전체 Node·브라우저 진입·공개 정합·결제/인증·Worker/LLM 검사 모두 PASS. 생산 배포는 여전히 미실행.
+- Linux 실측: Toss **expanded98,681,966bytes / AIT85,499,616bytes /2043files**,100,000,000 제한 PASS. Toss전체1813/1813 PASS, Jest522 suites/9143 tests PASS +기존1skip. Build smoke8 suites116 +Node47 PASS. Worker gzip6.45MiB/예산10MiB.
+- 원인은 검증 스크립트의 fetch 대역이 `/api/animal-totem/*`만 허용하여 새 `/api/paid-narrative/intent`를 거부한 것. 제품의 저장 실패 차단이 정상 발동했다. `scripts/verify-animal-totem-render.mjs`에 정확한 intent 응답, 저장→결제 순서·입력동일성 단언, 저장실패시 결제/생성0회 회귀를 추가했고 해당명령 PASS(`.tmp/toss-animal-guard.log`). 제품코드는 변경하지 않았다.
+- 새 실패 회귀는 앞 케이스의 미완료 구매와 다른 계정에서 실행한다. reset은 미완료 구매를 삭제하지 않으므로 같은 계정이면 저장실패 새 구매 대신 기존 결과 재개가 정상 동작한다. 이를 제품 오류로 바꾸거나 기존 기록을 지우지 않았다.
+- 뒤의 미실행 CI 명령은 workflow에서 추출한 `.tmp/toss-ci-remaining.mjs`로 mock 실행 중(session23742, `.tmp/toss-ci-remaining.log`), 현재 past-life-face부터 시작. 실패가 있으면 해당 fixture만 검토하며 검증 조건을 제거하지 않는다. 남은 fortune/content와 mobile shell까지 확인한 후 push한다.
+- fixture 변경의 check:fast 계획은 `.tmp/toss-ci-fixture-plan.log`, unclassified verifier라 critical. 제품 소스는88ce8c8c7e와 동일하고 전체검사는 이미 로컬 및 CI에서 통과했다. 새 verifier 자체와 아직 실행 못한 단계에 로컬 검증을 집중하고, 수정 뒤 공식 CI는 모든 선택된 게이트를 그대로 실행한다(검사 한도/분류 완화 없음).
+- 현재 로컬 문서 커밋 ca63d38523은 아직 push 전. 다음 fix push에는 그 문서도 포함된다. main은 마지막 fetch에서88ce8c8c7e. 다른 세션 root 작업 폴더는 계속 보존한다.

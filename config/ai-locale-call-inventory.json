@@ -235,6 +235,16 @@
     ]
   },
   {
+    "file": "scripts/provision-ggul-delivery-queues.mjs",
+    "matches": [
+      {
+        "line": 9,
+        "kind": "provider-url",
+        "symbol": "direct REST"
+      }
+    ]
+  },
+  {
     "file": "scripts/recover-fusion-fortune-order.mjs",
     "matches": [
       {
