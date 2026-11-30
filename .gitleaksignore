@@ -434,3 +434,5 @@ c4d928dd8628c8f38ca3e293419440094b32c6c1:public/js/core/home-funnel.js:generic-a
 8ea3b2cd697b4199afee19cadb5190639c58c969:__tests__/worker/yeongnyangi-sweep-index.test.js:code-destiny-mongodb-uri-credentials:6
 # 2026-11-28 오탐: 직업 스타일 리포트의 공개 localStorage 키 이름 cdSajuPersonaV1(화자 선택, 비밀값 아님)
 f81de48679697131d8525f45578604d5aa6a931e:app/saju/career-style/CareerStyleClient.tsx:generic-api-key:19
+# 2026-11-30 false positive: mock webhook signing fixture reused from the payment tests; exact historical finding only.
+9d7a807219c325f2f4b0c98b1c842b3f23fe9090:__tests__/worker/yeoni-beauty-integration.test.js:generic-api-key:22
