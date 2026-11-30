@@ -13,9 +13,9 @@ const input = { snapshot: buildNeoEducationContext({ birthDate: '2012-05-17', bi
   { asOf: '2026-11-29T12:00:00Z', birthTimeCertainty: 'known' }), intake: createNeoEducationSampleIntake() };
 const report = assembleNeoEducationReport(createNeoEducationSampleNarrative(), generation.prepareNeoEducationGeneration(input));
 const policyActivation = () => ({ allowed: true, policyVersion: 'fixture-reviewed-policy' });
-const settings = { inputRetentionDays: 30, inputRetentionCleanupEnabled: true };
+const settings = { version: 'fixture-operations', inputRetentionDays: 30, inputRetentionCleanupEnabled: true };
 const completed = id => ({ _id: id, featureKey: 'neo-education-career', status: 'completed', input, result: report,
-  purchase: { bindingDigest: 'original-proof' }, consent: { receiptId: 'protected-reference' },
+  purchase: { version: settings.version, policyVersions: { neoEducation: 'fixture-reviewed-policy' }, bindingDigest: 'original-proof' }, consent: { receiptId: 'protected-reference' },
   delivery: { state: 'available', availableAt: new Date('2026-10-01T00:00:00Z') },
   generation: { state: 'completed', savedAt: new Date('2026-10-01T00:00:00Z') } });
 const setup = () => {
@@ -59,6 +59,8 @@ test('pending/refund-review/recent/malformed/active-lease orders retain their re
   await db.insertOne(NeoEducationOrder, { ...completed('recent'), delivery: { state: 'available', availableAt: now } });
   await db.insertOne(NeoEducationOrder, { ...completed('bad'), result: { fabricated: true } });
   await db.insertOne(NeoEducationOrder, { ...completed('leased'), generation: { ...completed('').generation, token: 'active' } });
+  await db.insertOne(NeoEducationOrder, { ...completed('old-policy'), purchase: { ...completed('').purchase, policyVersions: { neoEducation: 'old-policy' } } });
+  await db.insertOne(NeoEducationOrder, { ...completed('old-operations'), purchase: { ...completed('').purchase, version: 'old-operations' } });
   const result = await minimizeNeoEducationCompletedInputs({}, deps);
   assert.equal(result.minimized, 0); assert.equal(result.skipped, 1);
   for (const row of await db.find(NeoEducationOrder, {})) assert.ok(row.input);
