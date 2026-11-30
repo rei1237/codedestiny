@@ -132,7 +132,7 @@ mock에서 결제 전 저장 실패 차단, 중복 메시지, 발행 실패 복�
 다른 세션의 네오 교육·SEO 변경을 보존해 통합했다. 네오 통합 소스 `218a4cedd5`의
 [Critical 검사](https://github.com/rei1237/codedestiny/actions/runs/46329958600/job/141557389818)는
 Jest 525 suites·9,196 tests PASS(기존 1skip), Toss 1,813/1,813 PASS였다.
-최신 Linux 번들은 expanded **98,840,439 bytes**, AIT **85,653,009 bytes**, 2,045파일이다.
+해당 통합 시점 Linux 번들은 expanded **98,840,439 bytes**, AIT **85,653,009 bytes**, 2,045파일이다.
 100,000,000 bytes 제한을 유지한 실측이며, 앞의 Windows 수치는 이전 제품 소스 기준이다.
 
 이 통합에서 드러난 네오 교육 정책 페이지의 description 누락은 `a2ac4102d4`에서
@@ -157,3 +157,11 @@ Secret Scan은 과거 테스트 fixture의 정확한 commit/file/rule/line 지�
 그 화면을 대조하지 않았다. 영냥이·네오 이메일·흑월과 같은 전용 화면 검증 경로에 연결해
 실제 상품상수·서버 가격·홈 진입점·구매 차단·noindex를 확인하도록 했다. 제품·UI 문구는
 바꾸지 않았다. 가격 불일치와 안내·차단 누락을 거부하는 변이 회귀9개가 통과했다.
+
+최종 후보 `4cf77e4858`의 [Critical 검사](https://github.com/rei1237/codedestiny/actions/runs/46335084321/job/141573590988)는
+Jest525 suites·9,196 tests PASS(기존1skip), Toss1,813/1,813 PASS였다.
+최신 Linux 실측은 expanded **98,840,439 bytes**, AIT **85,653,598 bytes**, 2,045파일이며
+100,000,000 bytes 제한을 유지한다. 같은 제품 코드의
+[결제 게이트 재실행](https://github.com/rei1237/codedestiny/actions/runs/46331665905)은91/91 PASS로
+공식 성공했다(17분30초). 첫 실행은 검사91개 성공 후 잡 전체20분 한도로 실패했으며,
+한도나 조건 변경 없이 실패한 잡 한 번만 재실행했다.

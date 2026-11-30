@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-11-30
-next: 4cf77e4858의 CI46335084321·Secret46335084365 및 a2 Paid Gates46331665905 재실행 성공 후 최신 main을 확인해 production 배포·라이브 SHA·큐·건강집계와 정리를 완료한다.
+next: 4cf77e4858의 CI46335084321 Static/aggregate 성공 후 최신 main을 확인해 production 배포·라이브 SHA·큐·건강집계와 정리를 완료한다.
 ---
 
 # 꿀꿀운세 유료 LLM 전달 안정화
@@ -226,3 +226,12 @@ next: 4cf77e4858의 CI46335084321·Secret46335084365 및 a2 Paid Gates4633166590
 - 위 수리는 `ab951bbd8c`(전용 화면 검증기/변이9개), `4cf77e485883e1d401a72dd891b90f81747bde10`(진행 문서)까지 커밋한 뒤 pre-push 전체 PASS로 **main push 완료**했다. 최신 원격 main은4cf77e4858이며 제품 소스는 a2와 동일하다. check:fast 전체 critical 로컬 재실행을 완료한 것으로 보고하지 않는다.
 - 새 [필수 CI46335084321](https://github.com/rei1237/codedestiny/actions/runs/46335084321) watch69027(`.tmp/toss-final-main-ci.log`), [Secret Scan46335084365](https://github.com/rei1237/codedestiny/actions/runs/46335084365) watch22394(`.tmp/toss-final-secret-scan.log`), AI Locale Gate46335084301 진행 중. 새 Paid Gates 실행은 없으며 같은 제품 소스 a2의 재실행46331665905/watch70492를 이어 확인한다. 이 세 watch는 production_finish 에이전트 소유이며 중복하지 않는다.
 - 이전 parent release_handoff의 watch는 모두 종료했다. 이제 milestone/실패는 root에 직접 전달한다. 운영 배포는 여전히 미dispatch. 새 원격 변경이 없으면 위 검사 성공 직후 지정 production workflow로 승격하고 실제 headSha를 확인한다.
+
+## 2026-11-30 최종 후보의 공식 검사 진행 — 최신 정본
+
+- 원격 main/릴리스 후보는 **4cf77e485883e1d401a72dd891b90f81747bde10**. 로컬 문서 커밋88cea04591 및 이 절을 기록한 문서만 미push이며 마지막 완료 문서와 함께 전달한다. 제품 소스 차이는 없다.
+- [Secret Scan46335084365](https://github.com/rei1237/codedestiny/actions/runs/46335084365) **success**, job141573452429 7분1초, watch22394 exit0. [a2 Paid Flow Gates46331665905 재실행](https://github.com/rei1237/codedestiny/actions/runs/46331665905) **success**, job141570526472 17분30초, watch70492 exit0. 공식 로그91/91 PASS/실패0, npm test892.8초. 앞선20분 timeout을 검사 한도·조건 변경 없이 실패 잡1회 재실행으로 해소했다.
+- 최종4cf의 [필수 CI46335084321](https://github.com/rei1237/codedestiny/actions/runs/46335084321): Type/lint141573590905 1분23초 PASS, Build141573590967 6분38초 PASS, Critical141573590988 9분32초 PASS. Critical의 Jest525 suites/9,196 tests PASS+기존1skip, Toss1,813/1,813 PASS. 최신 Linux **expanded98,840,439bytes / AIT85,653,598bytes /2,045files /100,000,000제한 PASS**. 이전 AIT85,653,009와589bytes 차이는 있지만 expanded는 동일하다.
+- 남은 것은 Static job141573590952와 aggregate다. 마지막 조회는 `Run the static UI guards the release runs` 진행 중. 새 실패 없음. 현재 활성 exec watch는 **session69027 하나**(`.tmp/toss-final-main-ci.log`)이며 production_finish가 소유한다. 새 담당은 중복 watch를 시작하지 않고 결과를 전달받는다. 같은 SHA의 AI Locale Gate46335084301도 최종 확인한다.
+- `production`은 **여전히 한 번도 dispatch하지 않았다**. CI 성공 후 fetch/실제 main diff와 이미 실행 중인 production 유무를 확인하고 기존 workflow `mode=production`으로만 승격한다. actual run headSha를 확인하고 배포 workflow 완료→동일SHA→큐consumer/binding/concurrency→메일설정boolean→읽기건강집계/비로그인401 확인을 수행한다. 실메일·실결제·실LLM·과거고객재생성/환불은 실행하지 않는다.
+- 워크트리 편집은 새 handoff 담당에게 독점 인계한다. primary main은 다른 세션 dirty이므로 손대지 않는다. 마지막 문서 done/push/CI 확인 뒤 자기 워크트리만 제거한다. 제거 전 모든 링크를 다시 읽고 root node_modules 정션만 확인한 후 기존 remover를 다른 체크아웃에서 실행한다. 실제 제거된 폴더/브랜치 및 공유 node_modules 보존을 확인한다.
