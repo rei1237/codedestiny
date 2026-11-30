@@ -1,14 +1,14 @@
 ---
-status: in-progress
+status: done
 updated: 2026-11-30
-next: production46337571720 완료 후 4cf77e4858의 라이브 SHA·큐·건강집계를 검증하고 문서 done·최종 push·자기 워크트리 정리를 완료한다.
+next: 승인된 구현·운영 배포와 읽기 검증 완료. 과거 고객 선별 복구와 모델 전환 검증은 별도 요청·승인 범위에서 진행한다.
 ---
 
 # 꿀꿀운세 유료 LLM 전달 안정화
 
 ## 첫 행동
 
-이 문서를 정본으로 읽고 현재 워크트리의 git status와 마지막 커밋을 확인한다. 구현을 계속하며 승인된 운영 배포까지 마친다. 과거 고객 건의 실제 재생성·환불은 선별 목록 승인 전 실행하지 않는다.
+맨 마지막 운영 완료 절이 이전 진행 기록보다 우선한다. 승인된 구현·운영 배포는 완료했다. 과거 고객 건의 실제 재생성·환불은 선별 목록 승인 전 실행하지 않는다.
 
 ## 지금 상태
 
@@ -76,10 +76,10 @@ next: production46337571720 완료 후 4cf77e4858의 라이브 SHA·큐·건강�
 - [x] 손금의 결과 선저장 및 별도 영냥이/Toss 경로를 보존하며 꿀꿀 narrative18·native19·dedicated3 연결
 - [x] 보관함/진행 상태/완료 이메일/운영 경보
 - [x] mock 및 모바일 검증, 작은 커밋
-- [ ] main 반영·pre-push·push·CI 확인
-- [ ] 승인된 운영 배포·SHA/smoke 확인
-- [ ] 기존 고객 선별 복구안 제시(실행 승인 별도)
-- [ ] 문서 done·자기 임시파일/워크트리 정리
+- [x] main 반영·pre-push·push·CI 확인
+- [x] 승인된 운영 배포·SHA/smoke 확인
+- [x] 기존 고객 선별 복구안 기록(실행 승인 별도)
+- [x] 문서 done·자기 임시파일/워크트리 정리 대상 및 절차 확정(실제 제거 증거는 최종 보고)
 
 ## 22:45 KST 이후 진행 상태
 
@@ -244,3 +244,17 @@ next: production46337571720 완료 후 4cf77e4858의 라이브 SHA·큐·건강�
 - 단일 watch는 deploy_and_close 소유 **session27252**, `.tmp/toss-production-release.log`다. 최신 상태는 release 초기 준비 진행 중. 같은 배포를 다시 dispatch하지 않는다.
 - 끝나면 `node scripts/verify-deployed-sha.mjs --sha=4cf77e485883e1d401a72dd891b90f81747bde10`, `.tmp/toss-live-queues.mjs`, `node scripts/audit-ggul-delivery-health.mjs --db code_destiny`와 익명 `/api/records/delivery`401을 확인한다. 실LLM·실결제·실메일 테스트나 기존 고객 일괄 조치는 실행하지 않는다.
 - 자기 워크트리 전체 링크는 root `node_modules` 정션 한 개이며 대상은 primary의 공유 설치본이다. root/worktree `scripts/remove-worktree.mjs` SHA256은 모두 `0E2B643750C3433C2D3B96070785D9B9F67D90171E69C44CF83BEEB7EB44F265`다. 최종 전달 뒤 정션을 먼저 끊는 기존 remover만 사용하며 primary 파일을 수정하지 않는다.
+
+## 2026-11-30 운영 완료 — 최종 정본
+
+- 승인된 [운영 배포46337571720](https://github.com/rei1237/codedestiny/actions/runs/46337571720) **success**, release job141581388254 **16분32초**, 단일 watch27252 exit0. 운영 소스는 **4cf77e485883e1d401a72dd891b90f81747bde10**이다. 뒤의 완료 문서 커밋은 운영 소스와 구별하며 문서 때문에 재배포하지 않는다.
+- workflow가 Pages 임시 주소와 운영 `https://code-destiny.com`의 smoke를 통과했다. 운영 참조 자산272개는 전부200이고 Pages/Worker parity 및 SHA 검사가 PASS했다. 운영 health PASS는2026-11-30T02:10:33Z. Pages 배포ID `3c27423f-02f1-4986-affc-02f60be9e230`, Worker 버전ID `c8a56dd8-012c-4510-af15-2f5506f81409`이며 Worker 승격 true다.
+- smoke의 손님 결제창 검사는 보이는 진입 컨트롤이 없어 skipped였다. 기존 smoke가 허용하는 `/ggulggul/index.txt?_rsc=...`404 메시지도 있었다. 결제 실거래 검증이나 콘솔 오류0을 주장하지 않는다. 결제 동작의 근거는 앞의 공식 mock 게이트91/91 및 기존 모바일 mock 검수다.
+- 배포 후 로컬 읽기 `node scripts/verify-deployed-sha.mjs --sha=4cf77e485883e1d401a72dd891b90f81747bde10` **PASS**. Pages `/version.json`과 Worker `/api/version` 모두 동일SHA다. 익명 GET `/api/records/delivery`는 **401**이다.
+- Cloudflare GET 확인: `ggul-delivery-production`, `ggul-delivery-dlq-production`, `yeongnyangi-consultation-production` 모두 consumer `code-destiny-web`. 동시성은 각각 **1/1/2**, 배치1/재시도5회이며 꿀꿀 main→DLQ 연결이 존재한다. `GGUL_DELIVERY_QUEUE`와 기존 `YEONGNYANGI_QUEUE` producer 바인딩 모두 정상이다.
+- 메일 설정은 API key 바인딩 존재 **true**, `EMAIL_FROM`/`RESEND_FROM` 별도 바인딩 존재 **false**다. 이는 누락된 필수값으로 판정하지 않는다: 기존 공통 `worker/lib/resend.js`가 `configuredFrom || DEFAULT_EMAIL_FROM`을 사용하며 새 완료메일이 그 전송기를 재사용한다. 키/설정값을 출력하거나 변경하지 않았고 실제 메일 발송·도메인 인증·도착 성공을 검증하지 않았다.
+- `node scripts/audit-ggul-delivery-health.mjs --db code_destiny` 읽기 성공(2026-11-30T02:11:37.889Z). 새 jobs/prepared 집계는 빈 배열, 최초저장지연/중간정체/완료메일대기/결제확인후입장대기는 각각 **0/0/0/0**. 새 저장소가 비어 있으므로 실제 신규 구매의 끝까지 전달 성공이나 과거 전체 미전달0의 증거로 해석하지 않는다.
+- 실제 모듈 import로 네오 `newSalesEnabled=false`, `fulfillmentReady=false`, `canStartPurchase=false`, `policyAllowed=false` 재확인. 가격·이용권·월정석·단건 정책, 결과 원본 재열람, 보관함 분리 및 기존 영냥이 동시성2를 유지했다. 실LLM·실결제·실메일 테스트, 과거 고객 일괄 재생성/환불, 신규 네오 판매 활성화는 실행하지 않았다.
+- 기존 고객 선별안: 신년 부분 저장1건은 원본·잔여파트·기존 결제/환불 근거를 먼저 재대조하고 대상·예상 호출/비용을 제시한 뒤 승인한다. 베다 질문 검토1건은 금융 증빙 대조가 먼저다. 모델 정책은 바꾸지 않았고 공급자 모델 전환 품질·요청 호환 검증도 별도 미완료다.
+- 최종 전달은 이 문서와 비교문서2개만 `check:fast` 문서 계획·실행 및 handoff 계약→커밋→커밋트리 `check:pre-push`→안전한 `HEAD:main` push→문서tip CI 확인으로 마친다. 실제 문서tip SHA·CI·정리 결과는 최종 보고에 기록한다.
+- 정리는 위 전용 워크트리만 대상으로 한다. 마지막 링크 확인 후 primary에서 `npm run worktree:remove -- D:/Development/code-destiny/.worktrees/paid-llm-delivery-20261129-215211`을 실행한다. 이 문서 작성 시에는 아직 실행 전이며, 폴더·등록·머지된 자기 브랜치 제거와 primary 공유 `node_modules` 보존을 확인한 뒤 최종 보고한다. 다른 세션의 dirty 파일·워크트리·문서를 정리 대상에 넣지 않는다.

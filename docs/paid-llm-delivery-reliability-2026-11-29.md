@@ -165,3 +165,41 @@ Jest525 suites·9,196 tests PASS(기존1skip), Toss1,813/1,813 PASS였다.
 [결제 게이트 재실행](https://github.com/rei1237/codedestiny/actions/runs/46331665905)은91/91 PASS로
 공식 성공했다(17분30초). 첫 실행은 검사91개 성공 후 잡 전체20분 한도로 실패했으며,
 한도나 조건 변경 없이 실패한 잡 한 번만 재실행했다.
+
+### 2026-11-30 운영 완료 결과
+
+최종 소스 **4cf77e485883e1d401a72dd891b90f81747bde10**의
+[필수 CI](https://github.com/rei1237/codedestiny/actions/runs/46335084321),
+[Secret Scan](https://github.com/rei1237/codedestiny/actions/runs/46335084365),
+[AI Locale Gate](https://github.com/rei1237/codedestiny/actions/runs/46335084301)가 모두 성공했다.
+Static의79단계와 `CI required`도 통과했다. 같은 제품 소스의 결제 게이트 성공 근거는 위 재실행이다.
+
+승인된 `cloudflare-pages-deploy.yml --ref main -f mode=production`을 한 번 실행했고,
+[운영 배포46337571720](https://github.com/rei1237/codedestiny/actions/runs/46337571720)이 성공했다.
+release 잡16분32초, 운영 health PASS 시각은2026-11-30T02:10:33Z다.
+Pages와 Worker는 모두 위 소스SHA이며, 이후 완료 문서 커밋으로 재배포하지 않는다.
+
+| 운영 확인 | 실제 결과 |
+|---|---|
+| Pages/Worker SHA | workflow와 배포 후 `verify-deployed-sha.mjs` 모두4cf77e485883 일치 |
+| 운영 smoke·자산 | smoke PASS, 참조 자산272개 전부200 |
+| 꿀꿀 큐·실패 큐 | 둘 다 `code-destiny-web` consumer, 각각 동시성1·배치1·재시도5 |
+| 기존 영냥이 큐 | 같은 Worker consumer와 동시성2 유지 |
+| producer | `GGUL_DELIVERY_QUEUE`·`YEONGNYANGI_QUEUE` 정상 |
+| 익명 보관함 상태 API | GET `/api/records/delivery`401 |
+| 완료 이메일 | 키 바인딩 존재, 별도 발신자 바인딩 없음·기존 `DEFAULT_EMAIL_FROM` 사용 |
+| 새 전달 건강 집계 | jobs/prepared 빈 배열, 첫저장지연·정체·메일대기·결제후입장대기 모두0 |
+
+메일은 기존 공통 전송기의 `configuredFrom || DEFAULT_EMAIL_FROM` 계약을 확인한 것이다.
+실메일·발신 도메인 인증·도착 성공은 검증하지 않았고 설정값을 변경하지 않았다.
+건강 집계는2026-11-30T02:11:37.889Z의 새 저장소만 조회한 것으로, 실제 신규 구매 전달 성공이나
+전체 과거 고객의 미전달0을 뜻하지 않는다. 과거 신년 partial1건·베다 질문 증빙 대조는 위 선별안에 남는다.
+
+운영 smoke의 손님 결제창 검사는 진입 컨트롤이 없어 건너뛰었고, 기존 허용 대상인
+`/ggulggul/index.txt?_rsc=...`404 메시지가 있었다. 결제 동작 검증은 공식 mock 게이트와
+앞서 수행한 모바일 mock 검수에 근거한다. 실LLM·실결제·실메일 검증은 실행하지 않았다.
+
+실행 명령은 `node scripts/verify-deployed-sha.mjs --sha=4cf77e485883e1d401a72dd891b90f81747bde10`,
+읽기 전용 Cloudflare 큐/Worker 설정 GET, `node scripts/audit-ggul-delivery-health.mjs --db code_destiny`다.
+가격·이용권·월정석·단건 정책을 유지했으며 네오 교육의 판매·완료준비·구매·정책 활성화는 모두false다.
+완료 문서의 커밋·push·CI와 작업 전용 워크트리 제거 증거는 최종 보고에서 운영 소스SHA와 구별한다.
