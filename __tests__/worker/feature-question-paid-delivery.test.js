@@ -101,7 +101,7 @@ test.each(['Astrology','Vedic','Ziwei','Sukuyo'].flatMap(kind=>['pass','monthly'
 test.each(['throw','null','confirm'])('final save %s preserves paid body and restores without another generation',async fail=>{await start();fault={kind:fail};expect((await finish()).status).toBe(503);expect(refund).not.toHaveBeenCalled();const count=provider.mock.calls.length;expect((await finish()).status).toBe(200);expect(provider).toHaveBeenCalledTimes(count);});
 test.each(['throw','null','confirm'])('checkpoint %s stops before the provider',async fail=>{fault={kind:fail,metadata:true};expect((await start()).status).toBe(503);expect(provider).not.toHaveBeenCalled();expect(refund).not.toHaveBeenCalled();});
 test.each(['short','hash','claim','truncated'])('%s is repaired locally when the answer remains usable',async failure=>{
- const good=provider.getMockImplementation();provider.mockImplementationOnce(async(...args)=>{const response=await good(...args),value=JSON.parse(response.text);if(failure==='short')value.body='짧은 답변.';if(failure==='hash')value.evidenceHash='wrong';if(failure==='claim')value.claims[0].value='Moon';return {...response,truncated:failure==='truncated',text:JSON.stringify(value)};});await start();const recoverable=['claim','truncated'].includes(failure);expect(Object.keys(docs[0].metadata.paidNarrative.parts)).toHaveLength(recoverable?4:3);expect((await finish()).status).toBe(200);expect(provider).toHaveBeenCalledTimes(recoverable?10:11);
+ const good=provider.getMockImplementation();provider.mockImplementationOnce(async(...args)=>{const response=await good(...args),value=JSON.parse(response.text);if(failure==='short')value.body='짧은 답변.';if(failure==='hash')value.evidenceHash='wrong';if(failure==='claim')value.claims[0].value='Moon';return {...response,truncated:failure==='truncated',text:JSON.stringify(value)};});await start();const recoverable=['short','claim','truncated'].includes(failure);expect(Object.keys(docs[0].metadata.paidNarrative.parts)).toHaveLength(recoverable?4:3);expect((await finish()).status).toBe(200);expect(provider).toHaveBeenCalledTimes(recoverable?10:11);
 });
 test('rejected access, wrong owner and revocation prevent provider calls',async()=>{consume.mockResolvedValueOnce(new Response('{}',{status:402}));expect((await start()).status).toBe(402);expect(provider).not.toHaveBeenCalled();await start();userId='other-owner';expect((await resume()).status).toBe(404);userId=owner;revoked=true;expect((await resume()).status).toBe(403);expect(provider).toHaveBeenCalledTimes(4);});
 test('same input key cannot substitute new calculations',async()=>{await start();expect((await post({...original(),question:'다른 질문으로 바꾸었습니다.'})).status).toBe(409);expect(provider).toHaveBeenCalledTimes(4);});
@@ -120,15 +120,15 @@ test.each(['Astrology','Vedic','Ziwei','Sukuyo'].flatMap(type=>['pass','monthly'
  expect(provider).toHaveBeenCalledTimes(count);expect(refund).not.toHaveBeenCalled();
 });
 
-test('a complete short part is repaired once before it is accepted',async()=>{
+test('a complete short part is delivered without a length-only repair',async()=>{
  const good=provider.getMockImplementation();
  provider.mockImplementationOnce(async(...args)=>{const response=await good(...args),value=JSON.parse(response.text);value.body=value.body.split('\n\n').slice(0,6).join('\n\n');return {...response,text:JSON.stringify(value)};});
  await start();
  const state=docs[0].metadata.paidNarrative;
- expect(state.parts['part-1']).toBeUndefined();expect(state.drafts['part-1']).toBeTruthy();
+ expect(state.parts['part-1']).toBeTruthy();expect(state.drafts['part-1']).toBeNull();
  expect((await finish()).status).toBe(200);
- expect(provider.mock.calls.filter(([,prompt])=>prompt.includes('[저장된 초안 보완]'))).toHaveLength(1);
- expect(provider).toHaveBeenCalledTimes(11);expect(refund).not.toHaveBeenCalled();
+ expect(provider.mock.calls.filter(([,prompt])=>prompt.includes('[저장된 초안 보완]'))).toHaveLength(0);
+ expect(provider).toHaveBeenCalledTimes(10);expect(refund).not.toHaveBeenCalled();
 });
 test('the provider never copies the purchase hash and HTML paragraphs are stored as text',async()=>{
  const good=provider.getMockImplementation();
@@ -155,12 +155,14 @@ test('a part keeps its own scope, the reference date and the earlier conclusion'
  expect(prompts[4]).toContain('[앞 부분 요지]');expect(prompts[4]).toContain(state.parts['part-1'].split(/(?<=\.)\s/)[0]);
  expect(prompts[1]).not.toContain('[앞 부분 요지]');
 });
-test('a part cut after a comma is shortened to its last sentence and repaired',async()=>{
+test('a part cut after a comma delivers its completed sentences without another call',async()=>{
  const good=provider.getMockImplementation();
  provider.mockImplementationOnce(async(...args)=>{const response=await good(...args),value=JSON.parse(response.text);value.body=value.body.split('\n\n').slice(0,6).join('\n\n')+' 지금의 목표를 재정의한다면,';return {...response,text:JSON.stringify(value)};});
  await start();
- expect(docs[0].metadata.paidNarrative.drafts['part-1']).not.toMatch(/,\.?$/);
- expect(docs[0].metadata.paidNarrative.parts['part-1']).toBeUndefined();
+ expect(docs[0].metadata.paidNarrative.parts['part-1']).not.toMatch(/,\.?$/);
+ expect(docs[0].metadata.paidNarrative.parts['part-1']).not.toContain('지금의 목표를 재정의한다면');
+ expect(docs[0].metadata.paidNarrative.drafts['part-1']).toBeNull();
+ expect((await finish()).status).toBe(200);expect(provider).toHaveBeenCalledTimes(10);expect(refund).not.toHaveBeenCalled();
 });
 test('calculated facts never carry birth input',async()=>{
  const {questionFacts}=await import('../../worker/lib/feature-question-delivery.js');

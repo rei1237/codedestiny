@@ -8,14 +8,16 @@
 
 ## 과거 코드에서 채택한 내용
 
-| Git 근거 | 채택 | 제외 |
-|---|---|---|
-| 3bb802d409 | 기질·일·돈·관계·회복의 별도 역할 | 옛 가격·권한 |
-| release-v7-20260929 | 장별 근거 소유·다룰 내용·제외 내용 | 전체 엔진 교체 |
-| b38327abc0 | 등급별 역할과 선택지·상황 대응 | 글자 수를 완성 조건으로 삼기 |
-| 3629ba3105 | 직접 답·체계 고유 해석·생활 적용 | 같은 결론의 체계별 반복 |
-| 9b6f1c5317, fb0adeb8de | 근거 재설명 방지·질문 밖 생활 영역 | 여섯 추가 주제의 순환 채우기 |
-| ffd97ad13e | 첫 기질 해석·짧은 결과 전달 | 분량 보강을 위한 필수 재시도 |
+| Git 근거 | 채택 | 현재 적용 위치 | 제외 |
+|---|---|---|---|
+| 3bb802d409 | 기질·일·돈·관계·회복의 별도 역할 | `fortune/life-consultation.ts`의 core | 옛 가격·권한 |
+| release-v7-20260929 | 장별 근거 소유·다룰 내용·제외 내용 | 같은 파일의 factSelectors/excludes, `providers/chapter.ts`의 v7Carry | 전체 엔진 교체 |
+| b38327abc0 | 등급별 역할과 선택지·상황 대응 | 같은 목차 파일의 salmon/flounder/tuna | 글자 수를 완성 조건으로 삼기 |
+| 3629ba3105 | 직접 답·체계 고유 해석·생활 적용 | 같은 목차 파일의 answer/전문 장, `providers/chapter.ts`의 questionAnswers | 같은 결론의 체계별 반복 |
+| 9b6f1c5317, fb0adeb8de | 근거 재설명 방지·질문 밖 생활 영역 | `fortune/editorial-review.ts`, `providers/chapter.ts`의 lifeChapterCarry | 여섯 추가 주제의 순환 채우기 |
+| ffd97ad13e | 첫 기질 해석·짧은 결과 전달 | 목차 nature, `chapter-delivery-contract.js`, `providers/delivery.ts` | 분량 보강을 위한 필수 재시도 |
+
+표의 경로는 `worker/yeongnyangi/` 기준이다.
 
 2026-11-30 GitHub 읽기 재확인: `release-v7-20260929`의 SHA `0354d9edfe3817b891532795c795670eb8d040d8`에는 [배포 워크플로 성공](https://github.com/rei1237/codedestiny/actions/runs/36506078680)이 있다(`release` 성공, staging 관련 작업 skipped). 나머지 여섯 참조 SHA의 해당 워크플로 기록은 조회 결과 0개다. 당시 고객 응답 품질이나 현재 운영 내용까지 검증된 것은 아니다.
 
