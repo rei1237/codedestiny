@@ -427,6 +427,8 @@ export const REVIEW_PRODUCTS = Object.freeze([
 // 테스트(__tests__/worker/review-catalog-moderation.test.js)가 "미분류"를 잡아내므로,
 // 의도적으로 뺀 키는 반드시 여기에 사유와 함께 등록한다.
 export const REVIEW_EXCLUDED_FEATURE_KEYS = Object.freeze([
+  // 자녀의 개인화 내용이 공개 후기로 유도되지 않도록 초기 상품은 후기 수집에서 제외한다.
+  "neo-education-career",
   // 판매 차단 mock 상품. 실제 상담 완료·후기 정책은 출시 전에 연결한다.
   "neo-email-consultation",
   // 비공개 주문용. 출시 전에는 공개 후기 모음이나 후기 작성과 연결하지 않는다.

@@ -2776,6 +2776,15 @@
       "topics": "Lectures par thème",
       "storiesGuides": "Histoires et guides",
       "media": "Webtoons · Romans · Musique"
+    },
+    "neoEducation": {
+      "alt": "Néo sous forme humaine ouvre un livre dans une bibliothèque étoilée",
+      "title": "La carte étoilée des études et des métiers de Néo",
+      "description": "Explorez les façons d’apprendre et les possibilités d’avenir de votre enfant à travers la tradition du Saju.",
+      "learning": "Thèmes d’étude et façons d’apprendre · Explorer les filières et les métiers",
+      "roadmap": "Un parcours de développement par étapes · Un guide pour les parents",
+      "price": "{amount} KRW · Pas encore en vente",
+      "cta": "Ouvrir la carte d’avenir de mon enfant"
     }
   },
   "terms": {

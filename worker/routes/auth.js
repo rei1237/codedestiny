@@ -4201,6 +4201,9 @@ async function handleWithdraw(request, env) {
 
   // Apple 연결 해제(Phase 5). 비식별화가 refreshTokenEnc 를 지우므로 그 전에 부른다.
   // 설정·토큰이 없거나 실패해도 탈퇴는 그대로 진행한다(결과는 로그로만 남는다).
+  const { prepareNeoEducationAccountWithdrawal, completeNeoEducationAccountWithdrawal } = await import('../neo-education/privacy-cleanup.js');
+  const neoWithdrawal = await prepareNeoEducationAccountWithdrawal(env, String(user._id));
+  if (!neoWithdrawal.ok) return json(neoWithdrawal, { status: 409 });
   await revokeAppleTokenForWithdraw(env, user);
 
   const now = new Date();
@@ -4211,7 +4214,7 @@ async function handleWithdraw(request, env) {
   let partialFailure = false;
 
   try {
-    await User.collection.updateOne(
+    await completeNeoEducationAccountWithdrawal(env, userId, tx => tx.updateOne(User,
       { _id: objectId },
       {
         $set: {
@@ -4254,8 +4257,9 @@ async function handleWithdraw(request, env) {
         },
       },
       { maxTimeMS: 8000 },
-    );
+    ));
   } catch (error) {
+    if (error?.code === 'ACCOUNT_SETTLEMENT_PENDING') return json(error.payload, { status: 409 });
     console.error("[auth/withdraw] user anonymize failed:", error);
     return json({ message: "Account withdrawal failed. Please try again." }, { status: 500 });
   }

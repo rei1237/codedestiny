@@ -234,6 +234,22 @@ describe('(b) 커버리지: 계약의 모든 서비스가 자기 전달 테스�
     expect(unguarded).not.toBe(src[lib]);
     expect(checkSaveBeforeCharge({ contract: PAID_LLM_DELIVERY_CONTRACT, src: { ...src, [lib]: unguarded } })).not.toEqual([]);
   });
+  test('네오 주문 복구는 실제 경로로 검증하고 등록·재시도·취소·정산 근거 누락을 모두 거부한다', async () => {
+    const { BOUNDED_ORDER_RECOVERY, checkBoundedOrderRecovery, boundedOrderMutationCheck, checkRetryFirst, KNOWN_RETRY_PENDING, KNOWN_REFUND_GAPS } = await import('../../scripts/verify-paid-llm-delivery-contract.mjs');
+    const entry = PAID_LLM_DELIVERY_CONTRACT.find(row => row.service === 'neo-education');
+    expect(entry.gap).toBeUndefined();
+    expect(KNOWN_RETRY_PENDING).not.toContain(entry.service);
+    expect(KNOWN_REFUND_GAPS).not.toContain(entry.service);
+    expect(entry.refunds).toEqual(['cancelPortOnePayment', 'restoreMonthly', 'restorePass']);
+    const files = new Set([...entry.files, ...BOUNDED_ORDER_RECOVERY[entry.service].map(rule => rule[1])]);
+    const src = Object.fromEntries([...files].map(file => [file, fs.readFileSync(path.join(ROOT, file), 'utf8')]));
+    const input = { contract: [entry], src, signatureFeatureKeys: entry.featureKeys, policy: {}, pending: [] };
+    expect(checkRetryFirst(input)).toEqual([]);
+    expect(boundedOrderMutationCheck(input)).toEqual([]);
+    expect(checkBoundedOrderRecovery({ ...input, contract: [] }).length).toBeGreaterThan(0);
+    expect(checkRetryFirst({ ...input, bounded: {} }).length).toBeGreaterThan(0);
+    expect(checkRetryFirst({ ...input, pending: [entry.service] }).length).toBeGreaterThan(0);
+  });
   test('정체 확정 서비스는 복구 어댑터이고, 상태 기반 공용 환불 또는 자기 settleStuckDelivery 로 확정한다', () => {
     const recovery = CONSULTATION_RECOVERY_ADAPTERS.map(([route]) => route);
     for (const service of STUCK_SETTLERS) {

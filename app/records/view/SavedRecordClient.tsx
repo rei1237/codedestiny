@@ -46,8 +46,8 @@ export default function SavedRecordClient() {
           target.searchParams.set('fromRecords', '1'); target.searchParams.set('readOnly', '1');
           window.location.replace(target.pathname + target.search); return;
         }
-        // 라이트 사주 풀이는 저장 본문 없이 사주 결과 화면에서 다시 열린다(추가 결제·생성 없음).
-        if (source === 'saju-bundle' && data.record.nativeHref) { window.location.replace(data.record.nativeHref); return; }
+        // 전용 리더는 소유권을 확인한 기존 결과 URL로 연다. 새 결제·생성은 시작하지 않는다.
+        if (['saju-bundle', 'neo-education'].includes(source) && data.record.nativeHref) { window.location.replace(data.record.nativeHref); return; }
         setDetail(data);
       } catch { if (!disposed) setError(c.error); }
       finally { window.clearTimeout(limit); if (!disposed) setLoading(false); }
@@ -58,7 +58,7 @@ export default function SavedRecordClient() {
   // 열람 1회당 fortune_result_view 1건. 기록 메타데이터만 싣고 본문·질문·기록 ID 는 보내지 않는다.
   const viewed = useRef('');
   useEffect(() => {
-    if (source === 'yeoni-beauty' || !detail || detail.record.source !== source || detail.record.id !== id || viewed.current === `${source}:${id}`) return;
+    if (['yeoni-beauty', 'neo-education'].includes(source) || !detail || detail.record.source !== source || detail.record.id !== id || viewed.current === `${source}:${id}`) return;
     const event = savedRecordViewEvent(detail.record);
     if (!event) return;
     viewed.current = `${source}:${id}`;

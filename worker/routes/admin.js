@@ -4946,6 +4946,12 @@ export async function handleAdminRoutes(request, env) {
   try {
     const method = request.method.toUpperCase();
     const path = getRoutePath(request, "/api/admin");
+    if (path === '/neo-education/operations') {
+      await authorizeAdminRequest(request, env);
+      if (method !== 'GET') return methodNotAllowed();
+      const { readNeoEducationOperations } = await import('../neo-education/operations.js');
+      return json(await readNeoEducationOperations(env), { headers: { 'Cache-Control': 'private, no-store' } });
+    }
 
     if (path === "/editions") {
       await authorizeAdminRequest(request, env);

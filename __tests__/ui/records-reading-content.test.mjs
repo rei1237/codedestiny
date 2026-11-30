@@ -11,6 +11,12 @@ test('every storage adapter and product has a display route with a real origin',
  assert.deepEqual(Object.keys(sharedFeatureFixtures).sort(),Object.keys(SAVED_FEATURES).sort());
  for(const view of [...Object.values(READING_SOURCES),...Object.values(READING_FEATURES)]) assert.ok(fs.existsSync(view.entry),view.entry);
 });
+test('child reports reopen the authorized dedicated reader without a result analytics event',()=>{
+ const source=fs.readFileSync('app/records/view/SavedRecordClient.tsx','utf8');
+ assert.equal(READING_SOURCES['neo-education'].entry,'app/neo-education/NeoReportBook.tsx');
+ assert.match(source,/\['saju-bundle', 'neo-education'\]\.includes\(source\) && data\.record\.nativeHref/);
+ assert.match(source,/\['yeoni-beauty', 'neo-education'\]\.includes\(source\) \|\| !detail/);
+});
 test('legacy chapters, JSON messages and final sections survive without exposing metadata',()=>{
  const snapshot={id:'private-id',userId:'private-owner',provider:'secret-provider',metadata:{private:'never display'},chapters:[{title:'첫 장',body:'첫 본문'},{title:'마지막 장',body:'끝 본문'}],messages:[{role:'assistant',content:JSON.stringify({sections:{unknownSection:{title:'과거 챕터',body:'과거 본문'}}})}]};
  const result=readingSections(snapshot);

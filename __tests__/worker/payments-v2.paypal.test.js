@@ -8,6 +8,7 @@ import { getPortOnePublicConfig } from '../../worker/lib/portone.js';
 import { CURRENT_PASS_POLICY_VERSION } from '../../lib/payment/pass-policy.js';
 import { assertRegionalPaymentMethod, paymentRegion } from '../../worker/payments/region-policy.js';
 import { __paymentsContextTestUtils } from '../../worker/payments/index.js';
+import { assertFeatureEnabled } from '../../worker/lib/billing-feature-registry.js';
 
 const env = { PAYPAL_ENABLED: '1', PORTONE_PAYPAL_CHANNEL_KEY: 'paypal-test', PORTONE_CHANNEL_KEY: 'domestic-test',
   PORTONE_STORE_ID: 'store-test', PORTONE_API_SECRET: 'secret-test', PORTONE_WEBHOOK_SECRET: 'webhook-test' };
@@ -27,7 +28,8 @@ test('region policy uses trusted IP metadata and guards both one-time and pass o
   const noDb = () => { throw Error('No DB operation is allowed'); };
   const args = { request, env, ctx: {}, userId: uid, withDb: noDb };
   const { listProducts } = await import('../../worker/payments/catalog.js');
-  const listed = listProducts().find(item => item.priceKRW > 0);
+  const listed = listProducts().find(item => item.priceKRW > 0 && item.billingType === 'per_use' && assertFeatureEnabled(item).ok);
+  expect(listed).toBeDefined();
   await expect(ROUTES['POST /orders'].handle({ ...args, body: { productId: listed.productId, paymentMethod: 'card_general' } })).rejects.toMatchObject({ code: 'PAYPAL_REQUIRED_FOR_REGION' });
   const passBody = { tier: 'standard', durationMonths: 1, paymentMethod: 'card_general', passPolicyVersion: CURRENT_PASS_POLICY_VERSION };
   await expect(ROUTES['POST /subscription/prepare'].handle({ ...args, body: passBody })).rejects.toMatchObject({ code: 'PAYPAL_REQUIRED_FOR_REGION' });

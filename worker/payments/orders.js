@@ -187,6 +187,15 @@ export async function createOrder(db, {
     : null;
   if (birth) { profileId = birth.profileId; scope = birth.scope; }
   let beautyQuote;
+  let neoEducationQuote;
+  if (product.featureKey === 'neo-education-career') {
+    const { assertNeoEducationCheckout } = await import('../neo-education/billing.js');
+    neoEducationQuote = await assertNeoEducationCheckout(db, { userId, requestId, product, paymentMethod, moonstoneDiscount, paypalCharge });
+    idempotencyKey = requestId;
+    profileId = partnerProfileId = contentKey = scope = '';
+    returnPath = '/neo-education/';
+    ga4PurchaseContext = growthAttribution = paidResume = null;
+  }
   if (product.featureKey === YEONI_BEAUTY_PRODUCT.key) {
     if (!YEONI_BEAUTY_SALE_TERMS?.methods.includes('single_purchase')) throw paymentError('PRODUCT_SALE_DISABLED','새 주문을 준비 중이에요.');
     if (paymentMethod !== 'card_general') throw paymentError('INVALID_REQUEST','이 상품의 단건 결제 수단을 확인해 주세요.');
@@ -263,6 +272,7 @@ export async function createOrder(db, {
             orderName: paymentOrderName(productNameForSnapshot(product, purchaseType)),
             ...(product.consultationSnapshot ? { consultation: product.consultationSnapshot } : {}),
             ...(beautyQuote ? { currency: 'KRW', beauty: beautyQuote } : {}),
+            ...(neoEducationQuote ? { currency: 'KRW', neoEducation: neoEducationQuote } : {}),
             priceKRW: moonstoneDiscount?.payableKRW ?? product.priceKRW,
             ...(moonstoneDiscount ? {moonstoneDiscount} : {}),
             priceCoins: product.priceCoins,
@@ -277,7 +287,7 @@ export async function createOrder(db, {
           // 해외 발급 카드 결제창 노출 판정(foreign-card-policy.js)을 주문 시점에 박는다. prepare 응답은 지금 판정과 좁혀 낸다.
           foreignCard: foreignCard ? toForeignCardSnapshot(foreignCard, now) : null,
           // 주문 시점 게시 약관·개인정보처리방침 버전(policy-versions.js). 동의 기록이 아니다.
-          policyVersions: { ...(beautyQuote?.policyVersions || ORDER_POLICY_VERSIONS) },
+          policyVersions: { ...(neoEducationQuote?.policyVersions || beautyQuote?.policyVersions || ORDER_POLICY_VERSIONS) },
           // 주문 시점 환불·청약철회 동의 기록(단건 결제창). 동의가 없으면 null 이다 — 거절하지 않는
           // 이유는 policy-versions.js buildRefundConsentRecord 머리주석(구버전 앱·옛 셸 보호).
           // 🔴 $setOnInsert 다: 같은 키로 재전송해도 **첫 기록이 이긴다**(이용권 passes.js 와 같은 계약) —
@@ -317,7 +327,7 @@ export async function createOrder(db, {
     }));
   }
   if (!order) throw paymentError("INTERNAL_ERROR", "주문을 생성하지 못했습니다.", { orderId });
-  if (beautyQuote && (order.featureKey !== product.featureKey || order.requestId !== requestId || order.paymentMethod !== paymentMethod))
+  if ((beautyQuote || neoEducationQuote) && (order.featureKey !== product.featureKey || order.requestId !== requestId || order.paymentMethod !== paymentMethod))
     throw paymentError('IDEMPOTENCY_CONFLICT','이미 발급된 결제 정보를 확인해 주세요.');
   if (Number(order.pricingSnapshot?.moonstoneDiscount?.quantity || 0) !== Number(moonstoneDiscount?.quantity || 0))
     throw paymentError('IDEMPOTENCY_CONFLICT','진행 중인 주문의 월정석 수량은 바꿀 수 없어요. 기존 결제 상태를 먼저 확인해 주세요.');
@@ -483,7 +493,7 @@ export async function createPayableOrder(db, input) {
     }
     throw paymentError('IDEMPOTENCY_CONFLICT','결제 상태를 다시 확인한 뒤 시도해 주세요.');
   }
-  if (input?.product?.featureKey === YEONI_BEAUTY_PRODUCT.key) {
+  if (input?.product?.featureKey === YEONI_BEAUTY_PRODUCT.key || input?.product?.featureKey === 'neo-education-career') {
     const order = await createOrder(db, input);
     if (isPayableOrder(order) && order.requestId === input.requestId && order.featureKey === input.product.featureKey
       && order.paymentMethod === input.paymentMethod && !hasPriceDrift(order, input.product)) return order;
