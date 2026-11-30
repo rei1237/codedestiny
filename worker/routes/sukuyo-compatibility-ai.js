@@ -1388,7 +1388,7 @@ function buildSectionGroupPrompt(input, calculation, group, options = {}) {
     // 영역별 궁합 장이 든 그룹에만 붙인다(나머지 그룹에 붙이면 프롬프트만 불어난다).
     ...(includesDomains ? ["", ...buildDomainAnalysisRuleLines(RELATIONSHIP_ANALYSIS_DOMAINS)] : []),
     ...(v2 && options.hint ? ["", "[보정]", options.hint] : []),
-  ].join("\n"), {service:'sukuyo-compatibility-ai',question:input.question,owner:"nature.overview (v2); overview (v1)",locale:input.locale});
+  ].join("\n"), {service:'sukuyo-compatibility-ai',question:v2?input.question:'',owner:"nature.overview (v2); overview (v1)",locale:input.locale});
 }
 
 /** 판 2 계산 context. 질문 담당 묶음이 아니면 user_input.question 을 뺀다(질문 인용은 첫 장 한 번뿐). */

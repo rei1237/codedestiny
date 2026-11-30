@@ -204,12 +204,12 @@ export function heukwolRemedyBlock(analysis, chapter) {
   } catch { return ''; }
 }
 export function heukwolPrompt(analysis, chapter, question, previous = [], repairHint = '', traitOptions = {}) {
-  const prompt = `${HEUKWOL_PROMPT_PREFIX}
+  const prompt = appendQuestionFit(`${HEUKWOL_PROMPT_PREFIX}
 지정된 장: ${chapter.title}. 맡은 역할: ${chapter.focus}.
 사용자 질문: ${JSON.stringify(question)}
 이미 쓴 장 제목: ${JSON.stringify(previous.map(c=>c.title))}
 중복을 피할 최근 조언: ${JSON.stringify(previous.slice(-3).map(c=>({title:c.title,strategy:c.strategy?.slice(0,240)})))}
-계산 근거: ${JSON.stringify(chapterEvidence(analysis,chapter))}`;
+계산 근거: ${JSON.stringify(chapterEvidence(analysis,chapter))}`, {service:'heukwol',question:chapter.key==='opening'?question:'',owner:'opening'});
   // Trait-First 는 성향 장(temperament) 뒤꼬리에만 붙는다. 꺼져 있으면(기본·옛 세션) 프롬프트 바이트가 그대로다.
   const traitLines = traitOptions?.traitFirst && chapter?.key === 'temperament'
     ? sajuTraitFirstLines(heukwolTraitChart(analysis), { traitFirst: traitOptions.traitFirst, seed: traitOptions.traitSeed || '' }) : [];
@@ -223,7 +223,7 @@ export function heukwolPrompt(analysis, chapter, question, previous = [], repair
   // 액땜 블록도 시작 때 핀이 있고 플래그가 켜진 세션의 alternatives·closing 장에만 붙는다. 꺼지면 프롬프트 바이트가 그대로다.
   const remedy = traitOptions?.remedyFacts === true ? heukwolRemedyBlock(analysis, chapter) : '';
   const remedyFits = remedy && workersAiInputTokenUpperBound([{ role: 'user', content: `${body}\n${remedy}${tail}` }]) <= HEUKWOL_REMEDY_PROMPT_BUDGET;
-  return appendQuestionFit(`${remedyFits ? `${body}\n${remedy}` : body}${tail}`, {service:'heukwol',question:question,owner:"opening",locale:undefined});
+  return `${remedyFits ? `${body}\n${remedy}` : body}${tail}`;
 }
 export function validateHeukwolChapter(value, analysis, chapter) {
   const evidence=chapterEvidence(analysis,chapter);

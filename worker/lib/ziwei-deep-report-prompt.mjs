@@ -348,7 +348,7 @@ export function buildZiweiDeepChapterPrompt(chart, birthInfo, chapter, consultat
     `이제 "${chapter.title}"를 작성하라.`,
   ]
     .filter((line) => line !== "")
-    .join("\n"), {service:'ziwei-deep-report',question:consultation?.question,owner:"overview",locale:locale});
+    .join("\n"), {service:'ziwei-deep-report',question:v2?consultation?.question:'',owner:"overview",locale:locale});
 }
 
 /** 리포트 전체 챕터 수 / 목표 분량 요약 (검증·진행률 표시에 사용) */
