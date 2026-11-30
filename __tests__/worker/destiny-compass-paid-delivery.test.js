@@ -110,6 +110,10 @@ it('known empty failures also restore a pass pre-deducted at checkout without an
 for(const [label,settled] of [['settled with nothing to refund',{ok:true,status:200,idempotent:false,execution:{status:'failed'},settlement:{ok:true,status:'failed'}}],['found it already completed',{ok:true,status:200,idempotent:true,execution:{status:'success'}}],['deferred the settlement',{ok:true,status:202,idempotent:false,execution:{status:'pending'},settlement:{ok:false,status:'pending'}}],['had no execution',{ok:false,status:404}]])it(`known empty failures do not report a refund when the execution guard ${label}`,async()=>{refund.mockResolvedValueOnce(settled);docs[0].llmMeta={attempts:{[specs[0].key]:3},failures:{[specs[0].key]:3}};const response=await generate();expect(response.status).toBe(503);expect(await response.json()).toMatchObject({refunded:false});expect(docs[0].generationError?.refunded).not.toBe(true)});
 it('known empty failures report the refund an earlier settlement already made',async()=>{refund.mockResolvedValueOnce({ok:true,status:200,idempotent:true,execution:{status:'refunded'}});docs[0].llmMeta={attempts:{[specs[0].key]:3},failures:{[specs[0].key]:3}};const response=await generate();expect(await response.json()).toMatchObject({refunded:true})});
 function p3Text(key, size) { return key + Array.from({ length: size - key.length }, (_, i) => String.fromCharCode(0xac00 + i % 11172)).join(''); }
+it('complete saved sections under the old 120-character floor remain deliverable without regeneration',async()=>{
+ docs[0].sections=specs.map(spec=>({key:spec.key,title:spec.title,order:spec.order,body:`${spec.key} 이 영역의 조건을 확인하세요.`,status:'ok'}));
+ const response=await generate();expect(response.status).toBe(200);expect(docs[0].status).toBe('completed');expect(provider).not.toHaveBeenCalled();
+});
 for (const repair of ['shorter', 'empty', 'truncated', 'repeat']) it(`P3 retains the longest short draft after ${repair} reinforcement`, async () => {
  docs[0].sections=specs.map((spec,i)=>({key:spec.key,title:spec.title,order:spec.order,body:p3Text(spec.key,i?2300:500),status:'ok'}));
  docs[0].llmMeta.attempts={[specs[0].key]:1};
@@ -159,12 +163,12 @@ describe('delivery plan 2 (new sessions only)',()=>{
  const long=(key,size)=>{let text='';for(let i=0;text.replace(/\s/g,'').length<size;i++)text+=`${key}의 ${i}번째 계산 근거와 생활 선택을 살펴보며 반대 조건과 구체적인 행동을 함께 설명합니다.\n`;return text;};
  async function run(max=20){let response;for(let i=0;i<max;i++){response=await generate();if(response.status!==202)break;}return response;}
  beforeEach(()=>{docs[0].llmMeta.deliveryPlanVersion=2;});
- it('delivers scrubbed drafts after the last attempt instead of holding the report',async()=>{
+ it('accepts complete short sections without exhausting structural retries',async()=>{
   provider.mockImplementation(async(_env,key)=>({ok:true,text:`${key} 짧은 본문입니다.`}));
   const response=await run();expect(response.status).toBe(200);
-  expect(docs[0].status).toBe('completed');expect(docs[0].sections).toHaveLength(10);expect(docs[0].sections.every(row=>row.status==='degraded')).toBe(true);
-  expect(provider).toHaveBeenCalledTimes(20);expect(complete).toHaveBeenCalledTimes(1);expect(refund).not.toHaveBeenCalled();
-  expect((await response.json()).degraded).toBe(true);
+  expect(docs[0].status).toBe('completed');expect(docs[0].sections).toHaveLength(10);expect(docs[0].sections.every(row=>row.status==='ok')).toBe(true);
+  expect(provider).toHaveBeenCalledTimes(13);expect(complete).toHaveBeenCalledTimes(1);expect(refund).not.toHaveBeenCalled();
+  expect((await response.json()).degraded).toBe(false);
  });
  it('gives an empty section one rescue call, then delivers without dropping the others',async()=>{
   const base=provider.getMockImplementation();provider.mockImplementation(async(...args)=>args[1]==='opening'?{ok:false,text:''}:base(...args));

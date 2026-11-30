@@ -87,7 +87,7 @@ test('a saved legacy short draft is adopted before any new generation',async()=>
  expect(docs[0].metadata.paidNarrative.parts[firstId]).toBeTruthy();
  expect(provider).toHaveBeenCalledTimes(7);
 });
-test('a draft overlapping a saved part cannot hide a valid shorter repair',async()=>{
+test('an overlapping complete stored draft remains deliverable without another editorial repair',async()=>{
  const good=provider.getMockImplementation();let firstId,saved;
  provider.mockImplementation(async(...args)=>{
   const response=await good(...args),value=JSON.parse(response.text),id=args[1].split('[이번 호출 범위] ')[1].split(':')[0];
@@ -97,11 +97,12 @@ test('a draft overlapping a saved part cannot hide a valid shorter repair',async
  });
  await start();
  // A different part may have been accepted after this draft was checkpointed.
- docs[0].metadata.paidNarrative.drafts[firstId]=Object.entries(docs[0].metadata.paidNarrative.parts).find(([id])=>id!==firstId)[1];
+ saved=Object.entries(docs[0].metadata.paidNarrative.parts).find(([id])=>id!==firstId)[1];
+ docs[0].metadata.paidNarrative.drafts[firstId]=saved;
  delete docs[0].metadata.paidNarrative.parts[firstId];
  expect((await finish()).status).toBe(200);
  expect(docs[0].metadata.paidNarrative.parts[firstId]).toBe(saved);
- expect(docs[0].metadata.paidNarrative.attempts[firstId]).toBe(2);
+ expect(docs[0].metadata.paidNarrative.attempts[firstId]).toBe(1);
 });
 test.each(['wrong-evidence','empty','unfinished','mock','malformed'])('two %s responses without a valid draft still require review',async invalid=>{
  const good=provider.getMockImplementation();let firstId;

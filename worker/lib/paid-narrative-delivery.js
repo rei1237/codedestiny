@@ -65,10 +65,10 @@ const limited = state => state.tasks.some(task => !state.parts[task.id] && state
 const reviewRequired = state => limited(state);
 // Delivery v2 (6c-4) runs only for an adapter that passes deliveryV2 and a record its seed pinned
 // to plan 2; every other adapter and record keeps the v1 hold above. Under v2 a failing part never
-// stops the others, the last attempts keep their best scrubbed text, and length is repaired at most
-// V2_LENGTH_REPAIRS times per record, only below the floor. A part that never returns any text is
+// stops the others and the last attempts keep their best scrubbed text. Length is advisory.
+// A part that never returns any text is
 // not dropped: it is retried up to V2_PART_ATTEMPTS and only then held, after every other part is saved.
-const V2_PART_ATTEMPTS = 4, V2_LENGTH_REPAIRS = 3, V2_FLOOR_RATIO = 0.75;
+const V2_PART_ATTEMPTS = 4;
 const deliveryV2Active = (state, enabled) => Boolean(enabled) && state?.deliveryPlanVersion === 2;
 const v2Exhausted = state => !ready(state) && state.tasks.every(task => state.parts[task.id] || (state.attempts[task.id] || 0) >= V2_PART_ATTEMPTS);
 
@@ -112,7 +112,7 @@ function respond(doc, render, busy = false, measure, deliveryV2 = false) {
 
 // Uses the existing execution collection; no provider call survives beyond its own
 // bounded request, and every accepted part is confirmed before the next wave.
-export async function runPaidNarrativeDelivery(request, env, auth, body, { featureKey, reportType, seed, verify, render, produce, onExhausted, measureBody, completeBody, recoverSavedPart, repairShortParts = false, deliveryV2 = false, savedOnly = false, timeoutMs = 45000, generationOrigin = "", verifyRecovery }) {
+export async function runPaidNarrativeDelivery(request, env, auth, body, { featureKey, reportType, seed, verify, render, produce, onExhausted, measureBody, completeBody, recoverSavedPart, deliveryV2 = false, savedOnly = false, timeoutMs = 45000, generationOrigin = "", verifyRecovery }) {
   const userId = auth.userId;
   const params = new URL(request.url).searchParams;
   const resumeId = request.method === "GET" ? params.get("resultId") : body.resumeResultId;
@@ -199,14 +199,11 @@ export async function runPaidNarrativeDelivery(request, env, auth, body, { featu
   const filter = { userId, executionKey, status: "pending", "lock.token": token };
   let state = doc.metadata.paidNarrative;
   const v2 = deliveryV2Active(state, deliveryV2);
-  // With repairShortParts a short complete answer is a draft for the part's second (repair)
-  // attempt; only the last attempt keeps it, so a paid result is never refunded for length alone.
-  // Other adapters keep delivering a short complete answer without buying a repair.
+  // A complete paid answer is delivered immediately, including historical short drafts.
+  // The existing attempt budget remains available for missing or malformed responses.
   const longEnough = (task, body) => Boolean(body) && (measureBody || countPaidReportBodyChars)(body) >= (task.minChars || 0);
-  const finalAttempt = task => !repairShortParts || (state.attempts[task.id] || 0) >= 2;
-  // The part's last allowed provider call, passed to produce(): an adapter then corrects a parseable,
-  // non-empty answer (paragraph count, repeats) instead of rejecting it. finalAttempt above is true on
-  // every call for an adapter without repairShortParts, so it cannot carry this.
+  // The part's last allowed provider call, passed to produce() for local structural
+  // correction. Length never consumes this retry budget.
   const lastAttempt = task => (state.attempts[task.id] || 0) >= (v2 ? V2_PART_ATTEMPTS : 2);
   const persist = async () => { doc = await save(env, filter, { metadata: { ...doc.metadata, paidNarrative: structuredClone(state), paidNarrativeAlertedAt: null,
     // A crash after the checkpoint must not turn a saved-only review into a paid resume.
@@ -221,17 +218,17 @@ export async function runPaidNarrativeDelivery(request, env, auth, body, { featu
     for (const task of state.tasks) {
       const draft = state.drafts?.[task.id] || (!state.parts[task.id] && recoverSavedPart?.(task, state));
       if (!state.parts[task.id] && draft && v2) {
-        // A short v2 draft waits for its one repair call; after it, the draft is the part.
-        if ((state.attempts[task.id] || 0) < 2) continue;
-        state.parts[task.id] = selectNarrativeCandidate(null, draft, { ...(completeBody && { complete: completeBody }), ...(measureBody && { measure: measureBody }) }) || draft;
+        // Recover the stored answer without buying another call for length alone.
+        const candidate = selectNarrativeCandidate(null, draft, { ...(completeBody && { complete: completeBody }), ...(measureBody && { measure: measureBody }) });
+        if (!candidate && (state.attempts[task.id] || 0) < 2) continue;
+        state.parts[task.id] = candidate || draft;
         state.drafts = { ...state.drafts, [task.id]: null };
         await persist();
       } else if (!state.parts[task.id] && draft) {
         const candidate = selectNarrativeCandidate(null, draft, { ...(completeBody && { complete: completeBody }), ...(measureBody && { measure: measureBody }) });
-        if (candidate && !hasRepeatedReportPassage(Object.values(state.parts).join("\n") + "\n" + candidate)) {
-          if (longEnough(task, candidate) || finalAttempt(task)) state.parts[task.id] = candidate;
-          else if (state.drafts?.[task.id] !== candidate) state.drafts = { ...state.drafts, [task.id]: candidate };
-          else continue;
+        if (candidate) {
+          state.parts[task.id] = candidate;
+          state.drafts = { ...state.drafts, [task.id]: null };
           await persist();
         }
       }
@@ -277,17 +274,20 @@ export async function runPaidNarrativeDelivery(request, env, auth, body, { featu
         // Prose drops a sentence already given (here or in an earlier part) instead of
         // discarding the whole part; JSON products keep their adapter's validation.
         const prior = Object.values(state.parts).join("\n");
-        const dedupe = text => typeof text === "string" && !/^\s*[\[{]/.test(text) ? dropRepeatedReportSentences(text, prior) : text;
+        // If cross-part pruning would erase the provider's whole answer, keep its
+        // internally cleaned original. Similarity is editorial, not missing work.
+        const dedupe = text => typeof text === "string" && !/^\s*[\[{]/.test(text)
+          ? dropRepeatedReportSentences(text, prior) || dropRepeatedReportSentences(text) : text;
         // Without completeBody a part is prose: a JSON document (a whole-report schema
         // filled in one part) is not a part result; the last attempt delivers its text.
         const jsonDocument = valid && !completeBody && /^\s*[\[{]/.test(value.body);
         const text = jsonDocument ? ((state.attempts[task.id] || 0) >= 2 ? narrativeTextFromJson(value.body) : "") : value?.body;
         const edited = valid ? dedupe(/^\s*[\[{]/.test(text) ? text : normalizeNarrativeBody(text)) : value?.body;
-        const body = valid && !hasRepeatedReportPassage(edited)
-          && !hasRepeatedReportPassage(prior + "\n" + edited) ? edited : null;
+        const body = valid && !hasRepeatedReportPassage(edited) ? edited : null;
         const kept = dedupe(draft);
-        const previous = kept && !hasRepeatedReportPassage(prior + "\n" + kept) ? kept : null;
+        const previous = kept && !hasRepeatedReportPassage(kept) ? kept : null;
         const candidate = selectNarrativeCandidate(previous, body, { ...(completeBody && { complete: completeBody }), ...(measureBody && { measure: measureBody }) });
+        if (candidate && hasRepeatedReportPassage(prior + "\n" + candidate)) console.info('[paid-narrative-editorial]', JSON.stringify({ task: task.id, repeatedAcrossParts: true }));
         if (v2) {
           const final = (state.attempts[task.id] || 0) >= 2, chars = measureBody || countPaidReportBodyChars;
           // The last attempts keep the longest prose they have, already scrubbed of repeated sentences.
@@ -295,17 +295,15 @@ export async function runPaidNarrativeDelivery(request, env, auth, body, { featu
             .sort((a, b) => chars(b) - chars(a))[0] || null;
           const chosen = final ? salvage : candidate;
           if (!chosen) { await persist(); return; }
-          const repair = !final && chars(chosen) < Math.ceil((task.minChars || 0) * V2_FLOOR_RATIO) && (state.lengthRepairs || 0) < V2_LENGTH_REPAIRS;
-          state = { ...state, drafts: { ...state.drafts, [task.id]: repair ? chosen : null },
-            parts: repair ? state.parts : { ...state.parts, [task.id]: chosen }, ...(repair ? { lengthRepairs: (state.lengthRepairs || 0) + 1 } : {}) };
+          state = { ...state, drafts: { ...state.drafts, [task.id]: null },
+            parts: { ...state.parts, [task.id]: chosen } };
           await persist(); return;
         }
         // Preserve the existing producer acceptance for full structured results.
         // Short narratives/structured adapters use their own completeness check.
-        const accepted = longEnough(task, body) ? candidate || body
-          : candidate && (longEnough(task, candidate) || finalAttempt(task)) ? candidate : null;
+        const accepted = candidate || (longEnough(task, body) ? body : null);
         const chosen = accepted || candidate;
-        if (!chosen || hasRepeatedReportPassage(chosen) || hasRepeatedReportPassage(Object.values(state.parts).join("\n") + "\n" + chosen)) { await persist(); return; }
+        if (!chosen || hasRepeatedReportPassage(chosen)) { await persist(); return; }
         state = { ...state,
           drafts: { ...state.drafts, [task.id]: accepted ? null : candidate },
           parts: accepted ? { ...state.parts, [task.id]: accepted } : state.parts };

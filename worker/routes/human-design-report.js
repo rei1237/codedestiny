@@ -1,3 +1,4 @@
+import { completeNarrativeBody } from "../lib/paid-narrative-candidate.js";
 import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
 import { deferStoredGgulDelivery, ggulNativeLeaseMs } from '../lib/ggul-native-delivery.js';
 import {nativeTossContext} from '../toss/native-context.js';
@@ -611,11 +612,11 @@ function hdSectionBody(section) {
   return [section.body || "", ...(section.subsections || []).map(row => row.body || "")].join("\n");
 }
 function hdLengthOnly(section) {
-  return countPaidReportBodyChars(hdSectionBody(section)) >= 40 && section.issues?.length > 0
+  return (countPaidReportBodyChars(hdSectionBody(section)) >= 40 || completeNarrativeBody(hdSectionBody(section))) && section.issues?.length > 0
     && section.issues.every(issue => issue === "body_minimum_not_met" || issue.startsWith("too_short:"));
 }
 function hdValidDraft(section) {
-  return countPaidReportBodyChars(hdSectionBody(section)) >= 40
+  return (countPaidReportBodyChars(hdSectionBody(section)) >= 40 || completeNarrativeBody(hdSectionBody(section)))
     && (section.status === "ok" || hdLengthOnly(section) || section.issues?.every(issue => issue === "report_total_too_short"));
 }
 async function verifyStoredHdAccess(doc, env, native) {

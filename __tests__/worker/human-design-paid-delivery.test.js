@@ -147,6 +147,13 @@ it('HD accepts a usable short response within two attempts', async () => {
   expect((await generate()).status).toBe(200); expect(provider).toHaveBeenCalledTimes(1);
   expect(docs[0].sections[0].attempts).toBe(2);
 });
+it('HD delivers a complete response below forty characters without a length retry', async () => {
+  for (let i = 0; i < 5; i++) await generate();
+  docs[0].status = 'generating'; docs[0].sections[0] = { ...docs[0].sections[0], body: '', status: 'pending', issues: ['ai_unavailable'], attempts: 0 };
+  provider.mockClear(); provider.mockImplementation(async () => ({ ok: true, text: JSON.stringify({ body: '내 선택의 조건을 확인해 보세요.', keyPoints: [] }) }));
+  expect((await generate()).status).toBe(200); expect(provider).toHaveBeenCalledTimes(1);
+  expect(docs[0].sections[0].body).toBe('내 선택의 조건을 확인해 보세요.');
+});
 
 it('quality resume cannot reset a spent chapter budget',async()=>{
  docs[0].status='partial';docs[0].sections.forEach(row=>row.attempts=2);

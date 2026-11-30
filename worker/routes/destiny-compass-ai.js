@@ -1,3 +1,4 @@
+import { completeNarrativeBody } from "../lib/paid-narrative-candidate.js";
 import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
 import { deferStoredGgulDelivery, ggulNativeLeaseMs } from '../lib/ggul-native-delivery.js';
 import { trimPaidReportText } from "../lib/paid-report-length.js";
@@ -384,7 +385,7 @@ async function runCompassDeliveryInLocale(env, auth, initial) {
     // 배달 2판(새 세션만): 마지막 시도 구제·빈 본문만 환불·부드러운 수리 상한·조립 반복 정리.
     if (isCompassPlan2(current)) return await runCompassPlan2({ env, auth, filter, reportId, input, context, current });
     const attempts = { ...current.llmMeta?.attempts }, failures = { ...current.llmMeta?.failures };
-    const validBody = (spec, body) => typeof body === "string" && countPaidReportBodyChars(body) >= 120
+    const validBody = (spec, body) => typeof body === "string" && (countPaidReportBodyChars(body) >= 120 || completeNarrativeBody(body))
       && !validateCompassSection(body, { spec, allowedLabels: context.allowedLabels, lengthRepair: true }).length
       && !hasRepeatedReportPassage(body);
     const saved = new Map((current.sections || []).filter(row => getCompassSection(row.key)
@@ -493,7 +494,7 @@ async function runCompassPlan2({ env, auth, filter, reportId, input, context, cu
   const attempts = { ...current.llmMeta?.attempts }, failures = { ...current.llmMeta?.failures };
   let softRepairsUsed = Number(current.llmMeta?.softRepairsUsed || 0);
   const chars = row => countPaidReportBodyChars(row?.body);
-  const validBody = (spec, body) => typeof body === "string" && chars({ body }) >= 120
+  const validBody = (spec, body) => typeof body === "string" && (chars({ body }) >= 120 || completeNarrativeBody(body))
     && !validateCompassSection(body, { spec, allowedLabels: context.allowedLabels, lengthRepair: true }).length
     && !hasRepeatedReportPassage(body);
   const rows = new Map((current.sections || []).filter(row => getCompassSection(row.key)).map(row => [row.key, row]));

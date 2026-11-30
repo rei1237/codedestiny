@@ -208,9 +208,9 @@ describe('delivery plan v2 chapter acceptance', () => {
     await generateHeukwolChapter({}, analysis, HEUKWOL_CHAPTERS[0], '질문', [], capture).catch(() => {});
     expect(seen).toEqual([false, true, false, undefined]);
   });
-  test('non-final short draft is a soft issue; the final attempt delivers it as-is', async () => {
+  test('complete short chapters are delivered from the first attempt', async () => {
     await expect(generateHeukwolChapter({}, analysis, HEUKWOL_CHAPTERS[0], '질문', [], providerOf(shortValue), v2()))
-      .rejects.toMatchObject({ heukwolIssue: 'HEUKWOL_CHAPTER_SHORT' });
+      .resolves.toMatchObject({ interpretation: shortValue.interpretation });
     const out = await generateHeukwolChapter({}, analysis, HEUKWOL_CHAPTERS[0], '질문', [], providerOf(shortValue), v2({ finalAttempt: true }));
     expect(out.totalChars).toBeLessThan(1500);
     expect(out.interpretation).toBe(shortValue.interpretation);
@@ -254,7 +254,7 @@ describe('delivery plan v2 chapter acceptance', () => {
     expect(out.warning).toBe('서두르면 균열이 커져.');
     expect(out.evidenceIds).toEqual(['natal-saju']);
     await expect(generateHeukwolChapter({}, analysis, HEUKWOL_CHAPTERS[0], '질문', [], providerOf({ ...mid, interpretation: yeoni(2), strategy: banmal(2) }), v2({ relaxed: true })))
-      .rejects.toMatchObject({ heukwolIssue: 'HEUKWOL_CHAPTER_SHORT' });
+      .resolves.toMatchObject({ interpretation: yeoni(2).replace(/\n/g,' ') });
     await expect(generateHeukwolChapter({}, analysis, HEUKWOL_CHAPTERS[0], '질문', [], providerOf({ ...mid, strategy: Array.from({ length: 7 }, (_, i) => `네오의 ${i + 1}번째 대응은 일정표를 다시 열고 미룰 약속과 지킬 약속을 나누어 적는 것입니다.`).join(' ') }), v2({ relaxed: true })))
       .rejects.toMatchObject({ heukwolIssue: 'HEUKWOL_CHAPTER_REGISTER' });
   });
@@ -312,12 +312,12 @@ describe('delivery plan v2 chapter acceptance', () => {
     const broken = await outcome(generateHeukwolChapter({}, analysis, HEUKWOL_CHAPTERS[0], '질문', [], async () => ({ ok: true, text: '{"warning": "끊긴' }), v2()));
     expect(isHeukwolTransientError(broken)).toBe(true);expect(broken.heukwolIssue).toBe('HEUKWOL_JSON_INVALID');
     expect(HEUKWOL_REPAIR_HINTS.HEUKWOL_JSON_INVALID).toBeTruthy();
-    const weak = await outcome(generateHeukwolChapter({}, analysis, HEUKWOL_CHAPTERS[0], '질문', [], providerOf(shortValue), v2()));
-    expect(weak.heukwolIssue).toBe('HEUKWOL_CHAPTER_SHORT');expect(isHeukwolTransientError(weak)).toBe(false);
+    const invalid = await outcome(generateHeukwolChapter({}, analysis, HEUKWOL_CHAPTERS[0], '질문', [], providerOf({...shortValue,strategy:''}), v2()));
+    expect(invalid.heukwolIssue).toBe('HEUKWOL_CHAPTER_INVALID');expect(isHeukwolTransientError(invalid)).toBe(false);
   });
-  test('without the v2 option the v1 validator still rejects short chapters', async () => {
+  test('the v1 validator also delivers complete short chapters', async () => {
     await expect(generateHeukwolChapter({}, analysis, HEUKWOL_CHAPTERS[0], '질문', [], providerOf(shortValue)))
-      .rejects.toThrow('HEUKWOL_CHAPTER_QUALITY');
+      .resolves.toMatchObject({ interpretation: shortValue.interpretation });
   });
 });
 

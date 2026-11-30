@@ -233,7 +233,7 @@ export function validateHeukwolChapter(value, analysis, chapter) {
   const checkpoints=Array.isArray(value.checkpoints)?value.checkpoints.filter(v=>typeof v==='string'&&v.trim()).map(v=>v.trim()).slice(0,6):[];
   if(checkpoints.length<3)throw new Error('HEUKWOL_CHECKPOINTS_REQUIRED');
   const content=[...fields.map(k=>value[k].trim()),...checkpoints].join('\n\n');
-  if (content.length<HEUKWOL_CHAPTER_MIN_CHARS || content.length>6000 || hasRepeatedReportPassage(content)) throw new Error('HEUKWOL_CHAPTER_QUALITY');
+  if (content.length>6000 || hasRepeatedReportPassage(content)) throw new Error('HEUKWOL_CHAPTER_QUALITY');
   if (!Array.isArray(value.evidenceIds) || !value.evidenceIds.length || value.evidenceIds.some(id=>!allowed.has(id))) throw new Error('HEUKWOL_EVIDENCE_INVALID');
   if(chapter.month&&!value.evidenceIds.some(id=>monthlyIds.includes(id)))throw new Error('HEUKWOL_MONTH_EVIDENCE_REQUIRED');
   if (/100\s*[%％]|반드시\s*(?:사고|불행|재앙)|결제하면.{0,20}(?:막|해결)|사고\s*(?:발생\s*)?확률\s*[:：]?\s*\d/.test(content)) throw new Error('HEUKWOL_UNSUPPORTED_CLAIM');
@@ -267,8 +267,10 @@ const scrubUnsupported = text => String(text||'').split(/(?<=[.!?。？！]["'�
   .filter(sentence=>!HEUKWOL_UNSUPPORTED.test(sentence)).join(' ').trim();
 const HEUKWOL_EVIDENCE_ID_SHAPE = /^(?:natal-saju|natal-ziwei|saju-|ziwei-)/;
 const heukwolSoft = code => Object.assign(new Error(code),{heukwolIssue:code});
-// S16 완화 수용(2번째 시도부터): 분량은 장 하한의 60%, 확정 표현은 문장만 덜고, 근거 ID는 거르고, 점검 기준 수·반복 구절은 묻지 않는다.
+// S16 완화 수용(2번째 시도부터): 확정 표현은 문장만 덜고, 근거 ID는 거르고, 점검 기준 수·반복 구절은 묻지 않는다.
+// 분량은 어느 시도에도 전달 조건이 아니다. 세 필수 본문과 근거·안전 검사는 유지한다.
 // 말투는 마지막 시도 전까지 계속 고친다. 세 칸(warning·interpretation·strategy)은 어느 시도든 모두 있어야 받는다.
+// Historical diagnostic threshold, retained for tooling; never a delivery gate.
 export const HEUKWOL_RELAXED_MIN_CHARS = Math.round(HEUKWOL_CHAPTER_MIN_CHARS*0.6);
 export function validateHeukwolChapterV2(value, analysis, chapter, {finalAttempt=false,relaxed=false}={}) {
   const lenient=finalAttempt||relaxed;
@@ -298,7 +300,6 @@ export function validateHeukwolChapterV2(value, analysis, chapter, {finalAttempt
   if(fields.some(k=>!texts[k]))throw heukwolSoft('HEUKWOL_CHAPTER_INVALID');
   const content=joined();
   if(!finalAttempt) {
-    if(content.length<(relaxed?HEUKWOL_RELAXED_MIN_CHARS:HEUKWOL_CHAPTER_MIN_CHARS))throw heukwolSoft('HEUKWOL_CHAPTER_SHORT');
     if(!relaxed&&hasRepeatedReportPassage(content))throw heukwolSoft('HEUKWOL_CHAPTER_REPEATED');
     if(banmalRegisterDrift(texts.interpretation).length||hapnidaDrift(texts.strategy))throw heukwolSoft('HEUKWOL_CHAPTER_REGISTER');
   }

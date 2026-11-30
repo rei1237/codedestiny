@@ -3,7 +3,8 @@ import { normalizeNarrativeBody, completeNarrativeBody, selectNarrativeCandidate
 const draft = '현재의 선택은 계산된 근거와 실제 상황을 함께 확인해야 합니다.\n\n이번 주에는 대화 내용을 기록하고 상대의 속도를 확인해 보세요.';
 test('length is advisory, but empty, unfinished and repeated narratives are not candidates', () => {
   expect(completeNarrativeBody(draft)).toBe(true);
-  for (const body of ['', '짧은 답변.', draft.slice(0, -1), draft + '\n\n' + draft]) expect(completeNarrativeBody(body)).toBe(false);
+  for (const body of ['', '작성 중.', 'Loading.', draft.slice(0, -1), draft + '\n\n' + draft]) expect(completeNarrativeBody(body)).toBe(false);
+  for (const body of ['선택의 조건을 먼저 확인하세요.', 'Check the conditions first.', 'まず条件を確認しましょう。']) expect(completeNarrativeBody(body)).toBe(true);
 });
 test('failed or shorter repair preserves the durable draft', () => {
   expect(selectNarrativeCandidate(draft, null)).toBe(draft);

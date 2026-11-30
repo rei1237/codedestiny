@@ -206,22 +206,38 @@ test('v2: a part with no text at all is never dropped; review comes only after e
  expect(state().attempts['personality:0']).toBe(4);expect(Object.keys(state().parts)).toHaveLength(state().tasks.length-1);expect(docs[0].premiumStatus).not.toBe('completed');
  const calls=provider.mock.calls.length;await resume();expect(provider).toHaveBeenCalledTimes(calls);
 });
-test('v2: the last attempt salvages and scrubs text the first attempt rejected',async()=>{
+test('v2: complete scrubbed text is delivered on the first attempt',async()=>{
  const base=provider.getMockImplementation(),repeated='아이는 아침마다 창가에서 햇빛을 받으며 천천히 몸을 풀고 하루를 시작합니다.';
  provider.mockImplementation(async(...args)=>{if(!firstPart(args[1]))return base(...args);return {ok:true,provider:'gemini',text:JSON.stringify({body:`${repeated}\n\n${repeated}\n\n보호자는 그 시간을 지켜 주면 됩니다.`})};});
  await start();const response=await drain();expect(response.status).toBe(200);const part=state().parts['personality:0'];
- expect(part.split(repeated)).toHaveLength(2);expect(part).toContain('보호자는 그 시간을 지켜 주면 됩니다.');expect(state().attempts['personality:0']).toBe(2);
+ expect(part.split(repeated)).toHaveLength(2);expect(part).toContain('보호자는 그 시간을 지켜 주면 됩니다.');expect(state().attempts['personality:0']).toBe(1);
 });
-test('v2: a short complete sentence is delivered on the last attempt instead of held',async()=>{
+test('v2: a short complete sentence is delivered on the first attempt instead of held',async()=>{
  const base=provider.getMockImplementation();provider.mockImplementation(async(...args)=>firstPart(args[1])?{ok:true,provider:'gemini',text:JSON.stringify({body:'짧지만 완결된 결과입니다.'})}:base(...args));
- await start();expect((await drain()).status).toBe(200);expect(state().parts['personality:0']).toBe('짧지만 완결된 결과입니다.');
+ await start();expect((await drain()).status).toBe(200);expect(state().parts['personality:0']).toBe('짧지만 완결된 결과입니다.');expect(state().attempts['personality:0']).toBe(1);
+});
+test('v2: a historical complete short draft resumes without a provider repair',async()=>{
+ await start();const saved=state(),task=saved.tasks[0];
+ const answer='입력된 놀이 반응을 먼저 관찰하세요.';
+ delete saved.parts[task.id];saved.drafts={[task.id]:answer};saved.attempts[task.id]=1;
+ const before=provider.mock.calls.length;
+ await resume();expect(state().parts[task.id]).toBe(answer);expect(state().attempts[task.id]).toBe(1);
+ const later=provider.mock.calls.slice(before);expect(later.every(call=>!call[1].includes('[저장된 초안 보완]'))).toBe(true);
+});
+test.each([true,false])('cross-part editorial similarity does not withhold provider-written complete answers (v2=%s)',async(enabled)=>{
+ const repeated='입력된 생활 환경을 살피고 보호자가 관찰한 반응을 기준으로 일정을 조정하세요.';
+ provider.mockImplementation(async()=>({ok:true,provider:'gemini',text:JSON.stringify({body:repeated})}));
+ env=enabled?{}:{PET_SAJU_DELIVERY_V2_ENABLED:'false'};
+ await start();expect((await drain()).status).toBe(200);
+ expect(provider).toHaveBeenCalledTimes(state().tasks.length);
+ expect(Object.values(state().parts).every(body=>body===repeated)).toBe(true);
 });
 const prose=(label,n)=>Array.from({length:n},(_,i)=>`${label} ${i}번째 장면에서는 아이의 반응과 휴식 리듬을 함께 보며 보호자가 조정할 지점을 차분히 정리합니다.`).join('\n\n');
 const labelOf=prompt=>prompt.split('[이번 호출 범위]\n')[1].split('\n')[0].slice(0,12);
-test('v2: length repair runs only below the floor and at most three times per record',async()=>{
+test('v2: complete short parts never buy length-only repair calls',async()=>{
  provider.mockImplementation(async(_env,prompt)=>({ok:true,provider:'gemini',text:JSON.stringify({body:prose(labelOf(prompt),prompt.includes('[저장된 초안 보완]')?30:3)})}));
  await start();expect((await drain()).status).toBe(200);const {tasks,parts,lengthRepairs}=state();
- expect(lengthRepairs).toBe(3);expect(provider).toHaveBeenCalledTimes(tasks.length+3);expect(Object.keys(parts)).toHaveLength(tasks.length);
+ expect(lengthRepairs).toBeUndefined();expect(provider).toHaveBeenCalledTimes(tasks.length);expect(Object.keys(parts)).toHaveLength(tasks.length);
 });
 test('v2: a part above the floor is accepted without a repair call even below its target',async()=>{
  provider.mockImplementation(async(_env,prompt)=>({ok:true,provider:'gemini',text:JSON.stringify({body:prose(labelOf(prompt),22)})}));

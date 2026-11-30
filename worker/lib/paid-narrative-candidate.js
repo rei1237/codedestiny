@@ -52,7 +52,10 @@ export function completeNarrativeBody(body) {
   if (typeof body !== 'string' || hasRepeatedReportPassage(body)) return false;
   const paragraphs = body.trim().split(/\n\s*\n/u).filter(Boolean);
   const last = paragraphs.at(-1)?.trim() || '';
-  return (paragraphs.length > 1 || countPaidReportBodyChars(body) >= 40) && paragraphs.every(paragraphComplete)
+  // Length is an editorial target. A complete sentence is deliverable in every
+  // supported language; placeholders and explicit continuation are still empty work.
+  if (/^(?:작성\s*중|생성\s*중|loading|generating|pending|to be continued|続きは次|以下省略)[.!…\s]*$/iu.test(body.trim())) return false;
+  return countPaidReportBodyChars(body) > 0 && paragraphs.every(paragraphComplete)
     && !LABEL_PARAGRAPH.test(last) && !NARRATIVE_LABEL_END.test(last);
 }
 
