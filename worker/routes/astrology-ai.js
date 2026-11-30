@@ -1235,7 +1235,7 @@ async function generateSectionedConsultation(env, input, chart, options = {}) {
   const runSection = async (section, repairLines, attempt) => {
     // CMS 오버라이드는 이 섹션의 계약 하한과 코드 기본값 사이에서만 움직인다(clampPromptModelConfig 주석).
     const modelConfig = await cmsPromptModelConfig(env, "astrology-ai", {
-      minTokens: tokensRequiredForChars(section.minChars),
+      minTokens: tokensRequiredForChars(section.maxChars),
       maxTokens: sectionMaxOutputTokens,
     });
     const ai = await callGeminiText(env, buildSectionPrompt(input, chart, section, repairLines), {

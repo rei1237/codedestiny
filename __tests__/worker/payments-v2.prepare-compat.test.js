@@ -19,6 +19,8 @@ import { FOREIGN_CARD_POLICY_VERSION } from "../../worker/payments/foreign-card-
 import { ORDER_POLICY_VERSIONS } from "../../worker/payments/policy-versions.js";
 import { makeFakePaymentDb } from "../fixtures/fake-payment-db.mjs";
 import { testCard } from "../fixtures/profile-card-model.mjs";
+import { isFreeFortuneFeatureKey } from "../../lib/payment/free-fortune-policy.mjs";
+import { isChatFeatureKey } from "../../lib/fortune/chat-products.js";
 
 const USER = "64b000000000000000000001";
 const ENV = {
@@ -65,6 +67,62 @@ async function postPrepare(db, body, { headers = {}, legacyEnvelope = "prepare",
   });
   return { response, payload: await response.json() };
 }
+
+// Exercise the actual prepare and confirm handlers for each registry entry. The
+// email consultation uses its own verified quote (payments-v2.neo-consultation).
+test.each(listProducts().map(product => [product.featureKey, product]))(
+  "catalog card checkout: %s", async (featureKey, product) => {
+    const profileId = 'profile-current-1';
+    const db = makeFakePaymentDb({ profileCards: [testCard(profileId, { userId: USER })] });
+    seedUser(db);
+    const fortune = featureKey.startsWith('yeongnyangi-');
+    const chat = isChatFeatureKey(featureKey);
+    const id = 'a'.repeat(64);
+    const requestId = fortune ? `yn-${id}` : chat ? `fc-${id}` : 'catalog-reading';
+    if (fortune || chat) {
+      db.rows.push({ _id: id, userId: USER, featureKey, amountKRW: product.priceKRW, state: 'CREATED', paymentId: null });
+    }
+    // An inert key satisfies the local provider-readiness check at purchase time.
+    // No generator runs in this test. PG replies are injected and the runner blocks external traffic.
+    const env = { ...ENV, GEMINIF_API_KEY: 'fixture-only', LLM_DRY_RUN: 'false' };
+    const prepared = await postPrepare(db, {
+      paymentType: 'digital_content', featureKey, productId: product.productId, profileId,
+      requestId, idempotencyKey: requestId, paymentAmount: product.priceKRW, paymentMethod: 'CARD',
+    }, { env });
+    const blocked = !assertFeatureEnabled(product).ok ? 'PRODUCT_SALE_DISABLED'
+      : isFreeFortuneFeatureKey(featureKey) ? 'FEATURE_NOW_FREE'
+      : featureKey === 'neo-email-consultation' ? 'INVALID_REQUEST' : null;
+    if (blocked) {
+      expect(prepared.payload.code).toBe(blocked);
+      expect(db.rows.filter(row => row.merchantUid)).toHaveLength(0);
+      return;
+    }
+    expect({ status: prepared.response.status, code: prepared.payload.code }).toEqual({ status: 201, code: undefined });
+    const orderId = prepared.payload.order.merchantUid;
+    let lookups = 0;
+    const confirm = async () => {
+      const request = new Request(`https://mock.test/api/payments/orders/${orderId}/confirm`, {
+        method: 'POST', headers: { Authorization: `Bearer ${await tokenFor(USER)}` },
+      });
+      const response = await handlePaymentsContext(request, env, {
+        withDb: (_env, _ctx, fn) => fn(db),
+        pgDeps: { fetchPayment: async (_env, paymentId) => {
+          lookups++;
+          expect(paymentId).toBe(orderId);
+          return { paymentId, status: 'paid', amount: product.priceKRW, currency: 'KRW', pay_method: 'card' };
+        } },
+      });
+      const result = await response.json();
+      expect({ status: response.status, code: result.code }).toEqual({ status: 200, code: undefined });
+      expect(db.rows.find(row => row.merchantUid === orderId).entitlementGrantedAt).toBeTruthy();
+    };
+    await confirm();
+    const rowCount = db.rows.length;
+    await confirm();
+    expect(db.rows).toHaveLength(rowCount);
+    expect(lookups).toBe(1);
+  },
+);
 
 // 구 prepare 201 응답 order 의 전체 키(소비자 초집합) — 하나라도 빠지면 "화면만 비는" 부류가 된다.
 const LEGACY_PREPARE_ORDER_KEYS = [

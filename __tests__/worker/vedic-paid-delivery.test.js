@@ -1,5 +1,7 @@
 /** @jest-environment node */
 import { jest } from "@jest/globals";
+import { clampPromptModelConfig } from '../../worker/lib/cms-prompts.js';
+const cmsTokens = jest.fn();
 
 const uid = "64b7f2a1c3d4e5f601234567";
 const body = { name: "검사", gender: "female", birthDate: "1993-07-21", birthTime: "09:00", birthPlace: { city: "서울", country: "KR", latitude: 37.5665, longitude: 126.978, timezone: "Asia/Seoul" }, topic: "전체 흐름", calendarType: "solar", focusArea: "overall", accessType: "pass" };
@@ -80,12 +82,16 @@ beforeAll(async () => {
   jest.unstable_mockModule("../../worker/lib/structured-consultation.js", () => ({ ...structured, callGeminiJsonWithRetry: (...args) => provider(...args) }));
   jest.unstable_mockModule("../../worker/lib/payment-refund.js", () => ({ autoRefundSinglePaymentDeliveryFailure: (...args) => refund(...args) }));
   jest.unstable_mockModule("../../worker/lib/vedic-ai-chart.js", () => ({ calculateVedicAiChart: (...args) => chart(...args) }));
-  jest.unstable_mockModule("../../worker/lib/cms-prompts.js", () => ({ cmsPromptText: async (_env, _key, text) => text, cmsPromptModelConfig: async () => ({}) }));
+  jest.unstable_mockModule("../../worker/lib/cms-prompts.js", () => ({
+    cmsPromptText: async (_env, _key, text) => text,
+    cmsPromptModelConfig: async (_env, _key, limits) => clampPromptModelConfig({ maxTokens: cmsTokens() }, limits),
+  }));
   jest.unstable_mockModule("../../worker/lib/llm-cache-store.js", () => ({ createLlmCacheStore: () => null }));
   jest.unstable_mockModule("../../worker/lib/billing-evidence-claim.js", () => ({ claimRequestBillingEvidence: async () => ({ ok: true }), evidenceClaimErrorBody: () => ({}), releaseRequestBillingEvidence: (...args) => release(...args) }));
   ({ handleVedicAiRoutes: route, __vedicAiTestUtils: utils, settleDueVedicRetryRefunds: settleDue, settleStuckDelivery: settleStuck } = await import("../../worker/routes/vedic-ai.js"));
 });
 beforeEach(() => {
+  cmsTokens.mockReset();
   docs = []; fault = null; lostConfirmation = false; blocked = -1; mode = "pass"; userId = uid; usage = jest.fn(); refund = jest.fn(async () => ({})); passReceipt = false; passRefund = jest.fn(async () => ({ refunded: true })); consume = jest.fn(async () => ({ covered: true })); accessQueue = []; passOrder = null; withdrawn = false; release = jest.fn(async () => ({ released: 1 }));
   provider = jest.fn(async (_env, _prompt, options) => {
     expect(options.attempts).toBe(1); expect(options.timeoutMs).toBeLessThanOrEqual(45000); expect(options.fallbackToWorkersAI).toBe(false);
@@ -97,6 +103,11 @@ beforeEach(() => {
   fetchBlock = jest.spyOn(globalThis, "fetch").mockImplementation(() => { throw new Error("External fetch blocked"); });
 });
 afterEach(() => { expect(fetchBlock).not.toHaveBeenCalled(); fetchBlock.mockRestore(); });
+it("keeps room for the section's target and formatting when the CMS requests a smaller output", async () => {
+  cmsTokens.mockReturnValue(100);
+  expect((await start()).status).toBe(202);
+  expect(provider.mock.calls[0][2].baseTokens).toBe(11250);
+});
 async function start(extra = {}) {
   return route(new Request("https://mock.test/api/vedic-ai/start", { method: "POST", headers: { "Content-Type": "application/json", "idempotency-key": "original-paid-request" }, body: JSON.stringify({ ...body, ...extra }) }), {});
 }

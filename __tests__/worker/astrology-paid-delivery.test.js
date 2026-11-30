@@ -1,5 +1,7 @@
 /** @jest-environment node */
 import { jest } from "@jest/globals";
+import { clampPromptModelConfig } from '../../worker/lib/cms-prompts.js';
+const cmsTokens = jest.fn();
 // Stress fixture: preserve multi-part storage/lease failures at the former batch width.
 // Production's one-part contract is covered by paid-llm-sequential.test.js.
 const timeoutPolicy = jest.requireActual('../../worker/lib/sync-llm-timeout.js');
@@ -83,7 +85,10 @@ beforeAll(async () => {
   jest.unstable_mockModule("../../worker/lib/moonstone-spend-proof.js", () => ({ findMoonstoneSpendEvidence: async () => mode === "monthly" ? {} : null }));
   jest.unstable_mockModule("../../worker/lib/gemini.js", () => ({ ...gemini, callGeminiText: (...args) => provider(...args) }));
   jest.unstable_mockModule("../../worker/lib/swiss-ephemeris.js", () => ({ ...swiss, getSwissWesternChart: (...args) => chart(...args) }));
-  jest.unstable_mockModule("../../worker/lib/cms-prompts.js", () => ({ cmsPromptText: async (_env, _key, text) => text, cmsPromptModelConfig: async () => ({}) }));
+  jest.unstable_mockModule("../../worker/lib/cms-prompts.js", () => ({
+    cmsPromptText: async (_env, _key, text) => text,
+    cmsPromptModelConfig: async (_env, _key, limits) => clampPromptModelConfig({ maxTokens: cmsTokens() }, limits),
+  }));
   jest.unstable_mockModule("../../worker/lib/llm-cache-store.js", () => ({ createLlmCacheStore: () => null }));
   jest.unstable_mockModule("../../worker/lib/service-execution-task.js", () => ({ startServiceExecution: async () => ({}), completeServiceExecution: async () => ({}), failServiceExecution: (...args) => refund(...args) }));
   // card 는 카드 환불 갈래만 센다(refund 는 실행 가드 실패 처리와 카드 환불을 함께 센다).
@@ -92,6 +97,7 @@ beforeAll(async () => {
   ({ handleAstrologyAiRoutes: route, settleDueAstrologyRetryRefunds: settleDue, settleStuckDelivery: settleStuck } = await import("../../worker/routes/astrology-ai.js"));
 });
 beforeEach(() => {
+  cmsTokens.mockReset();
   docs = []; fault = null; accessFault = null; accessQueue = []; passOrder = null; withdrawn = false; lostConfirmation = false; blocked = -1; mode = "pass"; userId = uid; usage = jest.fn(); refund = jest.fn(async () => ({})); passReceipt = false; passRefund = jest.fn(async () => ({ refunded: true })); consume = jest.fn(async () => ({ covered: true })); release = jest.fn(async () => ({ released: 1 })); card = jest.fn();
   let count = 0;
   provider = jest.fn(async (_env, _prompt, options) => {
@@ -112,6 +118,11 @@ for (const flags of [{ truncated: true }, { finishReason: "length" }]) it(`deliv
   for (let wave = 0; wave < 2; wave++) await start();
   expect(docs[0].status).toBe("completed");
   expect(provider).toHaveBeenCalledTimes(6);
+});
+it("keeps room for the section's target and formatting when the CMS requests a smaller output", async () => {
+  cmsTokens.mockReturnValue(100);
+  expect((await start()).status).toBe(202);
+  expect(provider.mock.calls[0][2].maxOutputTokens).toBe(9750);
 });
 async function start(extra = {}) {
   return route(new Request("https://mock.test/api/astrology-ai/start", { method: "POST", headers: { "Content-Type": "application/json", "idempotency-key": "original-paid-request" }, body: JSON.stringify({ ...body, ...extra }) }), {});

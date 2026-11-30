@@ -1479,7 +1479,7 @@ async function generateVedicGroup(env, input, chart, group, context, repairLines
   const vedicTimeoutMs = ggulNativeTimeoutMs(env?.VEDIC_AI_TIMEOUT_MS, clampSyncLlmTimeoutMs(Math.min(45000, Number(env?.VEDIC_AI_TIMEOUT_MS) || 45000), 45000));
   // CMS 오버라이드는 이 그룹의 계약 하한과 코드 기본값 사이에서만 움직인다(clampPromptModelConfig 주석).
   const modelConfig = await cmsPromptModelConfig(env, "vedic-ai", {
-    minTokens: tokensRequiredForChars(group.minChars),
+    minTokens: tokensRequiredForChars(group.maxChars),
     maxTokens: VEDIC_GROUP_MAX_OUTPUT_TOKENS,
   });
   const groupBaseTokens = modelConfig.maxOutputTokens ?? VEDIC_GROUP_MAX_OUTPUT_TOKENS;

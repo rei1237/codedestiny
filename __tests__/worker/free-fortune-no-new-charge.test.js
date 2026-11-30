@@ -7,7 +7,7 @@ beforeAll(async()=>{
  ({unlockHoneyUse:perUseHoney}=await import('../../worker/lib/honey-per-use.js'));
 });
 const forbiddenStore=new Proxy({}, {get(){throw new Error('free content touched a debit store');}});
-test.each(FREE_FORTUNE_FEATURE_KEYS)('%s cannot initiate a new purchase or honey deduction',async featureKey=>{
+test.each([...FREE_FORTUNE_FEATURE_KEYS, 'stonehengeRunes', 'openRuneOracle'])('%s cannot initiate a new purchase or honey deduction',async featureKey=>{
  expect(()=>sale(featureKey)).toThrow();
  try{sale(featureKey);}catch(error){expect(error.code || error.payload?.code).toBe('FEATURE_NOW_FREE');}
  await expect(permanentHoney({userId:'user',productId:featureKey},forbiddenStore)).rejects.toMatchObject({status:409,payload:{code:'FEATURE_NOW_FREE'}});

@@ -1,6 +1,9 @@
 import '../../../scripts/lib/mock-network-guard.cjs';
 import test,{beforeEach} from 'node:test';
 import assert from 'node:assert/strict';
+import { APPROVED_TOSS_PRODUCTS, approvedProduct } from '../../../worker/toss/catalog.js';
+import { grantFixture, auth } from './consultation-grant-fixture.mjs';
+import { mockSaleModule } from './mock-sale-module.mjs';
 
 import {createRequire} from 'node:module';
 import path from 'node:path';
@@ -23,6 +26,47 @@ beforeEach(async()=>{
  purchase=withSession(loaded.exports.purchase);purchaseTarot=withSession(loaded.exports.purchaseTarotLibrary);
 });
 const product={sku:'test-only'};
+
+const { grantVerifiedOrder } = await mockSaleModule('worker/toss/grant.js');
+for (const item of APPROVED_TOSS_PRODUCTS) {
+ test(`approved ${item.productId} SDK callback acknowledges its stored consultation once`, async () => {
+  const requestId = 'a'.repeat(64);
+  const orderId = '01900000-1111-7111-8111-000000000001';
+  const ledger = grantFixture(item, requestId);
+  const sdkState = globalThis.__purchaseCallbacks = { cleaned: 0 };
+  const originalFetch = globalThis.fetch;
+  const queued = [];
+  globalThis.fetch = async (url, options) => {
+    assert.equal(new URL(url).pathname, '/api/toss/orders/grant');
+    const input = JSON.parse(options.body);
+    assert.deepEqual(input, { sku: item.sku, orderId, requestId });
+    const receipt = await grantVerifiedOrder({
+      store: ledger.store, auth, product: approvedProduct(input.sku), requestId: input.requestId,
+      order: { orderId, sku: item.sku, status: 'PAYMENT_COMPLETED', purchaserMatched: true },
+      enqueue: async id => queued.push(id),
+    });
+    return Response.json(receipt);
+  };
+  try {
+    let completed = 0;
+    purchase(item, requestId, () => completed++, error => assert.fail(error));
+    await tick();
+    assert.equal(sdkState.options.options.sku, item.sku);
+    for (let i = 0; i < 2; i++) {
+      assert.equal(await sdkState.options.options.processProductGrant({ orderId }), true);
+      assert.equal(ledger.get().requests[requestId].paymentClaimOrderId, orderId);
+    }
+    assert.deepEqual(Object.keys(ledger.get().purchases), [orderId]);
+    assert.equal(ledger.get().purchases[orderId].approvedPriceKRW, item.approvedPriceKRW);
+    assert.deepEqual([...new Set(queued)], [requestId]);
+    sdkState.options.onEvent({ type: 'success', data: { orderId } });
+    assert.equal(completed, 1);
+  } finally {
+    globalThis.fetch = originalFetch;
+    delete globalThis.__purchaseCallbacks;
+  }
+ });
+}
 
 for(const kind of ['consultation','tarot'])test(`${kind} grant failure is reported once despite later SDK events`,async()=>{
  const state=globalThis.__purchaseCallbacks={cleaned:0};

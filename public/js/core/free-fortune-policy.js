@@ -86,7 +86,11 @@ const FREE_FORTUNE_FEATURE_KEYS = Object.freeze([
   "mbti-animal-compat"
 ]);
 const canonical = new Map(FREE_FORTUNE_FEATURE_KEYS.map(key => [key.toLowerCase().replace(/_/g, '-'), key]));
-const aliases = Object.freeze({ traveldestiny: 'rpt_energyCoordCard', healthreport: 'rpt_healthReportCard', rpgcharacter: 'rpt_skillTreeCard', secrethouseepisodes: 'rpt_secretHouseEntryCard' });
+const aliases = Object.freeze({
+  traveldestiny: 'rpt_energyCoordCard', healthreport: 'rpt_healthReportCard',
+  rpgcharacter: 'rpt_skillTreeCard', secrethouseepisodes: 'rpt_secretHouseEntryCard',
+  stonehengerunes: 'stonehenge-runes-triad', openruneoracle: 'stonehenge-runes-triad',
+});
 function normalizeFreeFortuneFeatureKey(raw) {
   const key = String(raw || '').trim().replace(/^unlock\./i, '').toLowerCase().replace(/_/g, '-');
   return canonical.get(key) || aliases[key] || '';

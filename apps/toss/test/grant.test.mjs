@@ -1,30 +1,11 @@
+import { auth, grantFixture } from './consultation-grant-fixture.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {mockSaleModule} from './mock-sale-module.mjs';
 const {grantVerifiedOrder}=await mockSaleModule('worker/toss/grant.js');
 const order={orderId:'01900000-1111-7111-8111-000000000001',sku:'approved-test-sku',status:'PAYMENT_COMPLETED',purchaserMatched:true};
 const product={sku:order.sku,productId:'saju_tuna',approvedPriceKRW:30000,priceEvidence:'mock-console-evidence'};
-const auth={_id:'toss-identity',ownerId:'internal-owner',revision:0,environment:'SANDBOX'};
-function fixture() {
-  let data={purchases:{},requests:{original:{_id:'original',userId:auth.ownerId,productId:product.productId,amountKRW:30000,state:'CREATED',chapters:[]}}};
-  let serial=Promise.resolve();
-  const store={transaction(task){
-    const run=serial.then(async()=>{
-      const draft=structuredClone(data);
-      const value=await task({
-        assertIdentity:async identity=>assert.equal(identity._id,auth._id),
-        purchase:async id=>draft.purchases[id],
-        insertPurchase:async p=>{assert.equal(draft.purchases[p._id],undefined);draft.purchases[p._id]=p;},
-        request:async(id,owner)=>draft.requests[id]?.userId===owner?draft.requests[id]:null,
-        attachRequest:async(id,owner,orderId)=>Object.assign(draft.requests[id],{state:'PAID',accessMethod:'TOSS_IAP',paymentClaimOrderId:orderId}),
-        assignPurchase:async(id,requestId)=>{draft.purchases[id].requestId=requestId;},
-      });
-      data=draft;return value;
-    });
-    serial=run.catch(()=>{});return run;
-  }};
-  return {store,get:()=>data};
-}
+const fixture = () => grantFixture(product);
 test('duplicate callbacks grant once; queue failure does not lose paid right or library state',async()=>{
   const f=fixture();
   const args={store:f.store,auth,order,product,requestId:'original',enqueue:async()=>{throw Error('queue offline');}};
