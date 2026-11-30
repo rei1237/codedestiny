@@ -35,12 +35,12 @@ test('legacy snapshots keep the historical total split 20% into followups',()=>{
   for(const i of [0,1])assert.equal(budget.initial[i]+budget.followups*budget.followup[i],budget.total[i]);
  }
 });
-test('the landing chapter table comes from the question manifest: 8 chapters and no followups for mackerel',()=>{
+test('the landing chapter table uses the new life manifest: 8 chapters and no followups for mackerel',()=>{
  assert.equal(m.EXPANDED_CHAPTERS.mackerel,8);
  assert.equal(m.FOLLOWUP_LIMITS.mackerel,0);
  const guide=readFileSync('app/yeongnyangi/_components/YeongnyangiGuide.tsx','utf8');
- assert.ok(guide.includes("questionManifest('saju','mackerel',{version:QUESTION_POLICY_VERSION"));
- assert.ok(guide.includes('가상 질문 · 질문과 체계에 따라 제목이 달라져요'));
+ assert.ok(guide.includes("lifeConsultationManifest(single('saju','mackerel'),questionManifest("));
+ assert.ok(guide.includes('현재의 결정과 평소의 생활 패턴을 나누어 살펴봐요'));
  assert.ok(guide.includes('mackerelChapters.map('));
 });
 test('every system opens with nature and current flow, then strengths, then the answer, within the tier budget',()=>{
