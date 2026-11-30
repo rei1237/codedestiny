@@ -56,7 +56,8 @@ export function toLegacyOrderDetail(order) {
     // adaptOrderToViewModel 이 읽는 필드.
     id: merchantUid,
     consultationHref: order.featureKey === 'yeoni-beauty-recipe' && /^yb-[a-f0-9]{32}$/.test(order.requestId || '')
-      ? '/yeoni-beauty/?orderId=' + order.requestId : "",
+      ? '/yeoni-beauty/?orderId=' + order.requestId : order.featureKey === 'neo-education-career' && /^ne-[a-f0-9]{32}$/.test(order.requestId || '')
+        ? '/neo-education/?orderId=' + order.requestId : "",
     paymentAmount: Number(order.paymentAmount || 0),
     membershipCreditCost: Number(order.membershipCreditCost || 0),
     chargedPoints: Number(order.chargedPoints || 0),

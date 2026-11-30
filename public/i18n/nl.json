@@ -2776,6 +2776,15 @@
       "topics": "Duidingen per thema",
       "storiesGuides": "Verhalen en gidsen",
       "media": "Webtoons · Romans · Muziek"
+    },
+    "neoEducation": {
+      "alt": "Neo in menselijke gedaante opent een boek in een bibliotheek vol sterrenlicht",
+      "title": "Neo’s sterrenkaart voor leren en loopbaan",
+      "description": "Verken leerwijzen en toekomstmogelijkheden voor je kind vanuit de traditionele kijk van Saju.",
+      "learning": "Studiethema’s en leerpatronen · Vakken en beroepen verkennen",
+      "roadmap": "Een groeiplan per fase · Begeleiding voor ouders",
+      "price": "{amount} KRW · Nog niet te koop",
+      "cta": "De toekomstkaart van mijn kind openen"
     }
   },
   "terms": {

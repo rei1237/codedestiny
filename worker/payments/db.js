@@ -100,6 +100,10 @@ function makeCountingDb(ctx, paymentConn = null, session = null) {
       count();
       return col(Model).find(filter, opts(options)).toArray();
     },
+    aggregate(Model, pipeline, options) {
+      count();
+      return col(Model).aggregate(pipeline, opts(options)).toArray();
+    },
     insertOne(Model, doc) {
       count();
       return col(Model).insertOne(doc, opts());

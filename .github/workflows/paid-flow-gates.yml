@@ -483,6 +483,10 @@ on:
       - "worker/yeongnyangi/per-use-access.js"
       - "worker/yeongnyangi/repository.js"
       - "worker/yeongnyangi/service.ts"
+      # Child-subject orders: generation, consent, retry and original-funding refunds.
+      - "worker/neo-education/**"
+      - "lib/neo-education/**"
+      - "app/neo-education/**"
       - "worker/yeongnyangi/terminal-refund.js"
       # 토스 네이티브 유료 생성
       - "worker/toss/routes.js"

@@ -84,8 +84,12 @@ assert.deepEqual(
 );
 assert.deepEqual([...signatureSection.matchAll(/data-cd-signature-id="([^"]+)"/g)].map(match => match[1]), ['fortune-chat', 'yeongnyangi-question']);
 assert.doesNotMatch(signatureSection,/data-sig-next|data-sig-pause/,'comparison does not move automatically');
-const featured = [...homeDocument.querySelectorAll('.yh-featured-grid .cd-picker-main')];
+const featured = [...homeDocument.querySelectorAll('.yh-featured-grid [data-picker-featured] .cd-picker-main')];
 assert.deepEqual(featured.map(link => link.dataset.cdServiceId), ['new-year-ai','love-secret-ai','heukwol','life-book-ai']);
+const neoEducation = homeDocument.querySelectorAll('.yh-featured-grid [data-neo-education-entry]');
+assert.equal(neoEducation.length, 1, '신규 교육 진입은 기존 대표 상담 네 장과 별개로 한 번만 표시합니다');
+assert.equal(neoEducation[0].querySelector('.cd-picker-main').getAttribute('href'), '/neo-education/');
+assert.equal(neoEducation[0].querySelector('[data-pvw-paid]'), null, '판매 준비 상품은 공용 결제 미리보기를 열지 않습니다');
 assert.equal(homeDocument.querySelector('[data-sig-banner]'), null);
 for (const link of featured) {
   assert.ok(link.querySelector('img') && link.querySelector('.cd-picker-action'));

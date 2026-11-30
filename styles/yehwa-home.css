@@ -315,6 +315,7 @@ html:not([lang="ko"]) .yh-trustbar,html:not([lang="ko"]) .yh-compare{display:non
 .yh-featured-grid .cd-picker-card { width:100%; margin:0; }
 .yh-featured-grid .cd-picker-main { display:flex; flex-direction:column; align-items:stretch; }
 .yh-featured-grid .cd-picker-main>img { display:block; width:100%; height:auto; aspect-ratio:3/2; object-fit:cover; }
+.yh-featured-grid [data-neo-education-entry] .cd-picker-main>img { aspect-ratio:4/5; object-fit:contain; }
 .yh-featured-grid .cd-picker-copy { text-align:start; font-size:16px; }
 .yh-library { margin-block:24px; text-align:start; }
 .yh-serial { display:grid; grid-template-columns:minmax(85px,.64fr) 2fr; gap:clamp(12px,3vw,28px); align-items:center; }

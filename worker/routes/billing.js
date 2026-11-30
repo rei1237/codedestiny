@@ -2340,6 +2340,8 @@ async function handleDeferredUsageRegister(request, env) {
   if (!pricingResult.ok) return failure(404, "PRICE_NOT_FOUND", pricingResult.message || "가격 정보를 찾을 수 없습니다.");
   const authCheck = await requireBillingAuth(request, env, pricingResult.pricing);
   if (!authCheck.ok) return authCheck.response;
+  if (pricingResult.pricing?.featureKey === 'neo-education-career')
+    return failure(409, 'DEDICATED_ORDER_REQUIRED', '진로 지도 화면에서 준비한 주문으로 결제를 진행해 주세요.');
   const requestId = resolveRequestId(request, body);
   const featureKey = String(pricingResult.pricing?.featureKey || body?.featureKey || "").trim();
   await connectDb(env);
@@ -2437,6 +2439,8 @@ async function handleDeferredUsageApply(request, env) {
   if (!pricingResult.ok) return failure(404, "PRICE_NOT_FOUND", pricingResult.message || "가격 정보를 찾을 수 없습니다.");
   const authCheck = await requireBillingAuth(request, env, pricingResult.pricing);
   if (!authCheck.ok) return authCheck.response;
+  if (pricingResult.pricing?.featureKey === 'neo-education-career')
+    return failure(409, 'DEDICATED_ORDER_REQUIRED', '진로 지도 화면에서 준비한 주문으로 결제를 진행해 주세요.');
   const requestId = resolveRequestId(request, body);
   const featureKey = String(pricingResult.pricing?.featureKey || body?.featureKey || "").trim();
   const record = await findDeferredUsageRecord(env, authCheck.auth.userId, featureKey, requestId, body);
@@ -3336,6 +3340,8 @@ async function processCoinGateFromPricing(request, env, body, pricingResult) {
   if (pricingResult?.ok && isFreeFortuneFeatureKey(pricingResult.pricing?.featureKey)) return failure(409, "FEATURE_NOW_FREE", "무료로 볼 수 있는 콘텐츠예요. 풀이 화면에서 바로 확인해 주세요.", undefined, { featureKey: pricingResult.pricing.featureKey, charged: 0 });
   const authCheck = await requireBillingAuth(request, env, pricingResult?.pricing || {});
   if (!authCheck.ok) return authCheck.response;
+  if (pricingResult.pricing?.featureKey === 'neo-education-career')
+    return failure(409, 'DEDICATED_ORDER_REQUIRED', '진로 지도 화면에서 준비한 주문으로 결제를 진행해 주세요.');
 
   const enabled = assertFeatureEnabled(pricingResult.pricing);
   if (!enabled.ok) {

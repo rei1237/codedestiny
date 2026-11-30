@@ -1,4 +1,5 @@
 import { YEONI_BEAUTY_PRODUCT } from '../../lib/lifestyle/yeoni-beauty-contract.mjs';
+import { NEO_EDUCATION_PRODUCT, NEO_EDUCATION_SETTINGS, canStartNeoEducationPurchase } from '../../lib/neo-education/product.mjs';
 import { YEONI_BEAUTY_SALE_TERMS } from '../../lib/lifestyle/yeoni-beauty-sale.mjs';
 import { CHAT_QUESTION_FISH, chatQuestionFeatureKey } from '../../lib/fortune/chat-products.js';
 import { calculateMembershipCreditCost, normalizePaidFeaturePricingShape } from "./billing-policy.js";
@@ -238,6 +239,7 @@ const CHAT_QUESTION_PRICES = Object.fromEntries(CHAT_QUESTION_FISH.map(fish => {
 }));
 // 2026-10-07 사용자 승인: 확인된 정적 저가 상품의 신규 결제는 1,000원. 과거 주문 스냅샷은 유지.
 const RAW_FEATURE_KEY_PRICE_TABLE = Object.freeze({
+  [NEO_EDUCATION_PRODUCT.key]: { cost: NEO_EDUCATION_SETTINGS.priceKRW / 100, amountKRW: NEO_EDUCATION_SETTINGS.priceKRW, reason: NEO_EDUCATION_PRODUCT.title, saleEnabled: canStartNeoEducationPurchase(), pricingStatus: 'configured' },
   "vedic-ai-consultation": { cost: 300, amountKRW: 30000, reason: "베다점 전문가 상담" },
   "physiognomy-compatibility": { cost: 50, reason: "관상 궁합 분석" },
   "physiognomy-pastlife-compatibility": { cost: 50, reason: "전생 관상 궁합 분석" },
@@ -610,6 +612,7 @@ export const PAID_FEATURE_BILLING_TYPES = Object.freeze({
 });
 
 const PER_USE_PAID_FEATURE_KEY_LIST = Object.freeze([
+  NEO_EDUCATION_PRODUCT.key,
   YEONI_BEAUTY_PRODUCT.key,
   "physiognomy-compatibility",
   "physiognomy-pastlife-compatibility",

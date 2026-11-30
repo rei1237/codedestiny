@@ -26,6 +26,9 @@ beforeAll(async()=>{
  await jest.unstable_mockModule('../../worker/lib/monthly-credit-store.js',()=>({consumeMonthlyCreditLotsWithDb:consumeLots,restoreMonthlyCreditLot:restoreLots,restoreMonthlyCreditLotWithDb:(db,input)=>restoreLots({...input,db})}));
  await jest.unstable_mockModule('../../worker/lib/security/index.js',()=>({enforceSensitiveEndpointSecurity:async()=>({ok:true})}));
  await jest.unstable_mockModule('../../worker/lib/access-state.js',()=>({invalidateAccessStateCacheForUser:()=>{}}));
+ await jest.unstable_mockModule('../../worker/neo-education/privacy-cleanup.js',()=>({
+  deleteNeoEducationProfileWithConsent:async(_env,{userId,profileId})=>models.ProfileCard.findOneAndDelete({userId,profileId}).lean(),
+ }));
  ({spendMoonstone}=await import('../../worker/payments/moonstone.js'));
  ({handleProfileRoutes}=await import('../../worker/routes/profile.js'));
  ({refundProfileMoonstone}=await import('../../worker/lib/profile-moonstone-mutation.js'));

@@ -3,6 +3,7 @@ import http from 'node:http';
 import { createRecommendationMock, MOCK_RECOMMENDATION_TOKEN } from './fixtures/mock-recommendations.mjs';
 import { createTeaMock } from './fixtures/mock-tea-house.mjs';
 import { createYeoniBeautyMockHandler } from './fixtures/mock-yeoni-beauty.mjs';
+import { createNeoEducationMock } from './lib/mock-neo-education.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sajuResponse, ziweiResponse, tarotResponse, nakshatraAiResponse } from './fixtures/mock-dev-responses.mjs';
 
@@ -42,6 +43,7 @@ export function createMockApiServer() {
   const teaMock = createTeaMock();
   const recommendationMock = createRecommendationMock();
   const yeoniBeautyMock = createYeoniBeautyMockHandler();
+  const neoEducationMock = createNeoEducationMock();
   let workshop;
   const heukwolEnabled=process.env.CD_MOCK_HEUKWOL_FLOW==='1' && process.env.NODE_ENV!=='production';
   const heukwolMock=createHeukwolMock();
@@ -68,6 +70,7 @@ export function createMockApiServer() {
       }
       const body = raw ? JSON.parse(raw) : {};
       const route = `${req.method} ${path}`;
+      if (neoEducationMock(route, body, loggedIn ? 'mock-user' : null, send)) return;
       if (path === '/api/admin/editions' || path === '/api/editions/verify') {
         if (process.env.CD_EDITION_WORKSHOP !== '1' || process.env.NODE_ENV === 'production') return send(404,{message:'공방이 열리지 않았어요.'});
         const admin = path === '/api/admin/editions';
