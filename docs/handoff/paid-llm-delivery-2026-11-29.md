@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-11-30
-next: 4cf77e4858의 CI46335084321 Static/aggregate 성공 후 최신 main을 확인해 production 배포·라이브 SHA·큐·건강집계와 정리를 완료한다.
+next: production46337571720 완료 후 4cf77e4858의 라이브 SHA·큐·건강집계를 검증하고 문서 done·최종 push·자기 워크트리 정리를 완료한다.
 ---
 
 # 꿀꿀운세 유료 LLM 전달 안정화
@@ -235,3 +235,12 @@ next: 4cf77e4858의 CI46335084321 Static/aggregate 성공 후 최신 main을 확
 - 남은 것은 Static job141573590952와 aggregate다. 마지막 조회는 `Run the static UI guards the release runs` 진행 중. 새 실패 없음. 현재 활성 exec watch는 **session69027 하나**(`.tmp/toss-final-main-ci.log`)이며 production_finish가 소유한다. 새 담당은 중복 watch를 시작하지 않고 결과를 전달받는다. 같은 SHA의 AI Locale Gate46335084301도 최종 확인한다.
 - `production`은 **여전히 한 번도 dispatch하지 않았다**. CI 성공 후 fetch/실제 main diff와 이미 실행 중인 production 유무를 확인하고 기존 workflow `mode=production`으로만 승격한다. actual run headSha를 확인하고 배포 workflow 완료→동일SHA→큐consumer/binding/concurrency→메일설정boolean→읽기건강집계/비로그인401 확인을 수행한다. 실메일·실결제·실LLM·과거고객재생성/환불은 실행하지 않는다.
 - 워크트리 편집은 새 handoff 담당에게 독점 인계한다. primary main은 다른 세션 dirty이므로 손대지 않는다. 마지막 문서 done/push/CI 확인 뒤 자기 워크트리만 제거한다. 제거 전 모든 링크를 다시 읽고 root node_modules 정션만 확인한 후 기존 remover를 다른 체크아웃에서 실행한다. 실제 제거된 폴더/브랜치 및 공유 node_modules 보존을 확인한다.
+
+## 2026-11-30 운영 배포 실행 — 최신 정본
+
+- [필수 CI46335084321](https://github.com/rei1237/codedestiny/actions/runs/46335084321) **success**. Static job141573590952는79개 단계 성공·실패0, `CI required` job141581130835는12초 PASS. production_finish의 watch69027 exit0이며 종료됐다. 같은4cf의 [AI Locale Gate46335084301](https://github.com/rei1237/codedestiny/actions/runs/46335084301)도 success다.
+- `git fetch origin`으로 원격 main이 **4cf77e485883e1d401a72dd891b90f81747bde10** 그대로임을 확인했다. 기존 미push 커밋88cea04591/ad45567328은 자기 문서2개만 변경하며 제품 소스 차이가 없다. 진행 중인 동일 후보의 운영 배포가 없음을 확인했다.
+- 승인된 명령 `gh workflow run cloudflare-pages-deploy.yml --ref main -f mode=production -R rei1237/codedestiny`를 **한 번 실행**했다. [운영 배포46337571720](https://github.com/rei1237/codedestiny/actions/runs/46337571720)의 실제 headSha는4cf77e485883e1d401a72dd891b90f81747bde10, release job141581388254다. 아직 배포 성공으로 보고하지 않는다.
+- 단일 watch는 deploy_and_close 소유 **session27252**, `.tmp/toss-production-release.log`다. 최신 상태는 release 초기 준비 진행 중. 같은 배포를 다시 dispatch하지 않는다.
+- 끝나면 `node scripts/verify-deployed-sha.mjs --sha=4cf77e485883e1d401a72dd891b90f81747bde10`, `.tmp/toss-live-queues.mjs`, `node scripts/audit-ggul-delivery-health.mjs --db code_destiny`와 익명 `/api/records/delivery`401을 확인한다. 실LLM·실결제·실메일 테스트나 기존 고객 일괄 조치는 실행하지 않는다.
+- 자기 워크트리 전체 링크는 root `node_modules` 정션 한 개이며 대상은 primary의 공유 설치본이다. root/worktree `scripts/remove-worktree.mjs` SHA256은 모두 `0E2B643750C3433C2D3B96070785D9B9F67D90171E69C44CF83BEEB7EB44F265`다. 최종 전달 뒤 정션을 먼저 끊는 기존 remover만 사용하며 primary 파일을 수정하지 않는다.
