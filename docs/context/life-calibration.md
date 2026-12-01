@@ -1,7 +1,7 @@
 # 인생 보정(Life Calibration) — 설계 근거와 규칙
 
-상태: **설계 단계(P1a, 2026-11-28).** 코드·스키마·화면은 아직 없다. 이 문서는 구현 전 합의 사항과 금지 사항의 정본이다.
-기준 커밋: `122049a297`(origin/main, 2026-11-28). 아래 경로·줄은 이 커밋에서 실측했다.
+2026-12-01 코드 기준. P1 저장·선택 동의, P2 입력 화면, P3 결정적 래퍼, P4 서버 계산과 실제 사주 상담 경로가 구현돼 있다. 인생 경험 수집·상담 반영의 기본 플래그는 OFF다.
+출시 판단은 아래 개인정보 선행 조건과 각 소비자의 실제 호출·복구 검사에 따른다.
 
 ## 한 문장 원칙
 
@@ -37,9 +37,9 @@ forward-add 만 한다. 기존 문서·필드의 의미를 바꾸지 않는다. 
   - 필드 `userId(문자열), profileId, year, month?, domain?, outcome, intensity, certainty, source(v1: volunteered|prompted), channel("profile_form"|"diary"|"monthly_checkin"|"legacy_local"), noteCipher?`. v1 `source` 의 뜻을 바꾸지 않으려고 입력 경로는 `channel` 로 따로 둔다.
   - 메모는 `pii-crypto` `encryptBoundSecret`(purpose `life-event-note`, binding `<userId>:<profileId>`)로만 저장. 키가 없으면 503 `NOTE_ENCRYPTION_UNAVAILABLE` — 평문 대체 없음.
   - 인덱스 `{userId, profileId}`, `{profileId, year}`. 저장은 프로필 단위 전체 교체(화면이 병합해서 보낸다).
-- `LifeCalibration` → `life_calibrations`(파생 캐시, 언제든 재계산 가능)
-  - `inputHash`(events + 엔진 래퍼 버전), `engineVersions`, 엔진별 affinity·confidence, `narrative`, `timeline`, `computedAt`.
-  - 저장 시 1회 계산. 조회 경로에서 재계산하지 않는다.
+- `LifeCalibration` → `life_calibrations`(프로필별 파생 캐시 한 건).
+  - `sourceHash`는 계정·본인 프로필·동의 시각 및 버전·계산에 쓰이는 출생정보와 위치·정규화한 사건·정책 및 래퍼 버전의 SHA-256이다. 결과 안의 기존 `inputHash`는 엔진 신호까지 포함하며 별도 의미를 유지한다.
+  - 경험 저장 성공 후 승인된 생성 경로에서 계산한다. GET은 일치하는 캐시만 읽고 없으면 `calibration: null`을 돌려준다.
 - `LifeCalibrationConsent` → `life_calibration_consents`, `_id = userId`. `consent`(최신) + `history[]` `{granted, at, source, version, age14Attested}`. 문구 버전 `LIFE_CALIBRATION_CONSENT_VERSION`; 버전이 바뀌면 다시 동의를 받는다.
 - `ProfileCard.isSelf`(선택 Boolean) forward-add. 쓰기는 `POST /api/life-calibration/self` 만 하며 계정당 한 장만 true.
 - Mongo 관례: `connectDb`·`withMongoRetry`(`worker/lib/db.js`), `scopedModel`. read preference 헬퍼는 없다.
@@ -74,7 +74,7 @@ forward-add 만 한다. 기존 문서·필드의 의미를 바꾸지 않는다. 
 | 숙요 | `calculateSukuyoForMoment`(`worker/lib/sukuyo-astronomy.js`) + 출생 수 거리 | `buildSukuyoYearlyFortuneResultV2` 점수는 출생 정보 시드 해시(천문 근거 없음, 2026-11-28 userId 시드 제거)라 보정에 쓰지 않는다 |
 | 타로 | — | 연도 신호 없음. LLM 블록에는 과거 경험·패턴 요약만 |
 
-### P3 구현 (2026-11-28, 어떤 라우트에도 연결 안 됨)
+### P3 래퍼와 P4 서버의 연결
 
 - 집계 `computeLifeCalibration({events, signals})` `lib/life-calibration/life-calibration.mjs` — 버전 `life-calibration-v1`, 정책 id `life-calibration-policy-v1`. 정책값은 v1 `CALIBRATION_POLICY` 를 그대로 읽는다(shrinkK 4, cap 0.15, minSignals 3, minYears 2). 식도 v1 과 같다: factor = clamp(raw × n/(n+4)) × 0.15, raw = (일치−불일치)/n. 강도 가중 없음. 마스터 프롬프트의 k=2·valence ±3 은 채택하지 않았다.
 - 결과: 엔진별 `overall`·`byDomain`(확장 분야 family·relocation·social·other 포함) + 분야별 엔진 나열 `domains`. 각 요약은 n·agree·disagree·years·direction·confidence(같은 방향 비율, 정확도 아님)·status(insufficient|applied)·factor·conflictFlag. 신호가 아닌 사건은 `unused` + 이유 코드(mixed-signal·not-a-signal:*·uncertain-memory·year-unavailable·boundary-ambiguous·neutral-period). 사용자 문구는 만들지 않는다.
@@ -82,19 +82,19 @@ forward-add 만 한다. 기존 문서·필드의 의미를 바꾸지 않는다. 
 - 캐시: `lifeCalibrationInputHash`(`lc1-` + stableHash, 이벤트·키 순서 무관, 메모·channel 제외, 엔진 래퍼 버전·신호 포함) → `lifeCalibrationCacheFields` 가 LifeCalibration 모델의 inputHash·engineVersions(+aggregate)·result 를 만든다. computedAt 은 호출자가 넣는다(모듈은 시계를 읽지 않음).
 - 엔진 래퍼 상태 (신호 모양 `{engine, version, status, reason?, years:{y:{tone}}, months:{'y-m':{tone, periodYear}}}`):
   - 사주 `sajuYearSignals` `lib/life-calibration/saju-signals.mjs` — 가능. v1 `analyzePeriods`·`resolveTones` 의 reading 판단을 그대로 쓴다(입춘·교운 경계 포함). 동결된 `analyzeNatalCore` 결과 + `cyclesFromDaeun(daeun())` 필요. 위 표의 `tenGodForStem`·`buildLuckNatalInteractions`·`evaluateLuckDynamics` 는 쓰지 않았다(v1 판단이 정본).
-  - 자미두수 `ziweiYearSignals` `lib/life-calibration/ziwei-signals.ts` — 가능(완성된 명반 필요). expand→유리, guard→불리, mixed·calm→중립. 음력 설 기준이라 1월 사건은 전년, 2월은 전년·당년 판단이 같을 때만.
-  - 베다 `vedicYearSignals` `worker/lib/life-calibration-signals.js` — 가능(사이드리얼 달·상승점 황경 + 출생 UTC 필요, Swiss 호출은 호출자). 마하·안타르 다샤 주인이 상승궁 기준 1·5·9궁을 다스리면 +1, 6·8·12궁이면 −1(개발 정책 보조값, 문헌 수치 아님). 열두 달 판단이 모두 같을 때만 연 판단.
+  - 자미두수는 실제 명반의 `yearFlowTheory` 결과를 사용한다. expand→유리, guard→불리, mixed·calm→중립은 개발 정책이다. 한국 달력 코어의 음력 1월 1일 양력 날짜로 설을 찾는다. 설을 포함한 달 또는 월을 모르는 해는 전년과 당년의 판단이 다르면 ambiguous다.
+  - 베다는 로컬 Swiss의 사이드리얼 달·상승점 황경, 출생 UTC와 기존 마하·안타르 다샤 기간을 사용한다. 사건 월은 UTC 기준으로 범위를 잡고, 월 안에서 다샤가 바뀌면 ambiguous로 둔다. 열두 달 판단이 모두 같을 때만 연 신호를 쓴다. 상승궁 기준 1·5·9궁 +1, 6·8·12궁 −1은 해석용 개발 정책값이며 통계적 정확도를 나타내지 않는다. 누락 좌표와 계산 기간 밖은 unavailable이다.
   - 숙요 `sukuyoYearSignals` — 조건부. 27수 순행 거리(`judgeDayFortune` 자리 등급)만 쓴다. 🔶 해마다 어느 시각의 달을 볼지(anchor) 미결정이라 호출자가 `yearMoonLongitudes`+`anchor` 를 넘기지 않으면 unavailable(`year-mansion-anchor-undecided`).
   - 서양 `westernYearSignals` `lib/life-calibration/western-signals.mjs` — unavailable(`no-server-safe-pure-transit-path`). `AstroTransits` 는 정적 셸 전역, Swiss 는 비동기 WASM·env 의존. 붙일 때도 일식표 끝(2036-08) 뒤는 외삽하지 않는다.
   - 타로 — 제외. 신호가 없는 엔진은 `no-adapter-input` 으로 채운다.
 - 테스트 `__tests__/ui/life-calibration-engine.test.mjs`: v1 집계와 수치 일치, 결정성·해시, 수축·상한, minSignals·minYears, 충돌 임계값, unavailable 처리, 래퍼가 입력을 바꾸지 않음, import 허용 가드(DB·env·http·swiss·LLM·`calculateLocalResult`·시계·난수 금지), 플래그 OFF 동일성(`lifeCalibrationOn` 기본 OFF + 런타임 코드가 보정 모듈을 import 하지 않음 — P4 에서 소비자를 붙일 때 이 허용 목록을 함께 갱신).
-- (P4 에서 처리, 위 "P4 구현" 절) 라우트에서 ProfileCard.birth → 원국·대운·명반·베다 차트 계산(차트 계산은 기존 엔진 호출만), 이벤트 년도 신호 생성 → `computeLifeCalibration` → LifeCalibration 캐시(inputHash 비교), `lifeCalibrationOn(env, <소비자 id>)` 뒤에서만. 숙요 anchor 결정, 서양 서버 경로 여부 결정.
+- P4가 프로필의 원국·대운·명반·차트를 먼저 읽어 위 래퍼에 전달한다. 사주는 실제 시간대가 있으면 경도 미입력 시에도 그 시간대의 민간시를 유지하고, 베다는 출생 시각·위경도·시간대를 모두 요구한다.
 
 ## 충돌 처리 규칙
 
 - 보정값은 별도 층이다. 결과는 "기본 해석" + "당신의 경험 반영" 두 층으로 보이고, 기본 점수를 덮어쓰지 않는다.
 - 경험이 기본 판정과 반대로 강하게 일관되면 `conflictFlag`. LLM 은 조후·통관·대운 배경으로 재해석하고, 어느 쪽도 "틀렸다"고 하지 않는다.
-- 기본 임계값(🔶 미확정): 같은 방향 3회 이상(v1 `minSignals:3`) + confidence 0.7. 설정 파일에서 조정.
+- 활성 임계값은 `LIFE_CALIBRATION_POLICY`의 불일치 3회·서로 다른 해 2개·일관성 0.7이다.
 
 ## LLM 주입 패턴 (P4)
 
@@ -106,23 +106,23 @@ forward-add 만 한다. 기존 문서·필드의 의미를 바꾸지 않는다. 
 
 ### P4 구현 (2026-11-28, 플래그 OFF)
 
-- 서버 계산 `worker/lib/life-calibration-compute.js` `loadSelfLifeCalibration(env, {uid, profileId})`: 동의(현재 버전)·본인 프로필(`isSelf`)·사건을 확인 → `ProfileCard.birth/gender/location` → 기존 엔진 호출만(`calculateNatalSaju`·`analyzeNatalCore`·`daeun`, 자미 `calculateZiweiChart`, 베다 `getSwissVedicPlanets(..., {localOnly:true})` — 외부 천문 API 없음) → P3 래퍼 → `computeLifeCalibration` → `LifeCalibration` 캐시(`_id = uid:profileId`, `inputHash` 같으면 hit). 캐시 쓰기 실패는 결과를 막지 않는다. 메모(`noteCipher`)는 읽지도 복호화하지도 않는다.
+- 서버 계산 `loadSelfLifeCalibration`은 동의와 소유권을 확인한 뒤 메모를 제외한 사건 projection으로 sourceHash를 구한다. 같은 해시로 캐시가 적중하면 원국과 엔진을 호출하지 않는다. 미스일 때만 계산하며 저장 직전에 동의 회차와 입력을 다시 읽는다. 동의 철회·입력 교체·본인 카드 전환과 캐시 쓰기는 동의 문서의 조건부 갱신을 포함한 트랜잭션으로 직렬화한다. 엔진 예외가 들어간 결과는 재사용할 캐시에 저장하지 않는다.
   - 엔진 하나가 던지면 그 엔진만 `unavailable: engine-error`(로그에는 엔진 이름·오류 코드만). 성별 없음 → 사주·자미 `gender-required`, 시각 모름 → 자미·베다 `birth-time-required`, 장소(위경도·tz) 없음 → 베다 `birth-place-required`.
   - **숙요는 계속 unavailable**(연도 anchor 미결정), **서양은 계속 unavailable**(서버 경로 없음). 결정 전까지 대조에 쓰이지 않는다.
-  - API: `GET /api/life-calibration/calibration?profileId=`(`lifeCalibrationOn(env,'api')` 뒤, 동의·본인 필수, 사건 없으면 `calibration: null`, 응답에 메모 없음, no-store).
+  - `GET /api/life-calibration/calibration?profileId=`는 유효 캐시만 반환한다. `GET /api/life-calibration/timeline`은 로그인 계정의 본인 카드에서 연·월·분야·체감·입력 경로만 projection으로 읽으며 선택적 profileId를 검증한다. 둘 다 최신 동의가 필요하고 no-store다.
 - 블록 `lib/life-calibration/personal-history-block.mjs` `buildPersonalHistoryBlock(calibration)`: 결정적·≤600 토큰(넘으면 오래된 사건 줄부터 빼고, 그래도 넘으면 블록 없음). 엔진이 대조에 쓴(`used`) 사건만 (연도, 분야)로 모으고 같은 칸에 좋음·힘듦이 섞이면 버린다. 건강 분야는 받지 않는다. "직접 적은 기억·약한 참고 가중치"로만 설명하고 정확도·적중·운명 표현과 수치 노출을 금지한다.
 - 첫 소비자 = **사주 AI 상담(`saju-ai`)만.** 신살 블록과 같은 계약:
   - 핀 `result.lifeCalibration = 'life-calibration-v1'`은 새 기록에만(`selectLifeCalibration`), 생성·재시도·재개는 `lifeCalibrationPinned`. 키 없는 기존 기록은 영구 off, 플래그를 비우면 핀이 있어도 off(킬 스위치).
   - 블록은 payloadHash·promptDigest·기록 선점 **뒤**에 `attachSajuAILifeHistoryBlock` 이 붙이고 접두사(`buildSajuAISectionPromptPrefix`)에 들어간다. 해시·저장 결과·캐시 접미에 넣지 않아 플래그를 바꿔도 409 가 나지 않는다. 계산 모듈은 동적 import 라 OFF 경로는 읽지 않는다. 동의 없음·계산 실패·예산(`SAJU_AI_SHINSAL_PROMPT_BUDGET`) 초과는 블록만 뺀다.
   - 🔴 클라이언트 v1 보정(`calibration` 본문 필드)은 건드리지 않았다. 다만 `SAJU_GYEOKGUK_AUTHORITY_V2:'true'` 에서 새 실행은 `buildPinnedSajuPrompt` 로 다시 빌드되어 클라이언트 `calibration` 을 쓰지 않는다(실측: calibrationApplied 0) — v1 클라이언트 경로는 새 실행에서 사실상 죽어 있다. 서버 경로가 `calibration` 필드를 거치지 않는 이유이기도 하다(그 필드는 payloadHash 에 들어가 플래그 전환 때 409).
-- 모순 가드 `guardLifeHistoryContradiction(text, facts)`: 블록을 받은 기록의 그룹 생성문에만, 격국 교정 바로 뒤(기존 교정 훅 안, 새 재생성 계층 없음). 문장이 사용자가 적은 해(`YYYY년`)를 말하면서 적은 결과의 반대만 단정하면(긍·부정 어휘가 함께 있으면 건드리지 않음, 그 해 분야가 여럿이면 분야 낱말 필요) 고정 문장 `YYYY년 <분야> 흐름은 겪은 대로 보세요.`로 바꾸고 같은 그룹 안의 반복은 지운다. 제목 줄은 건드리지 않고, 어떤 오류도 원문을 돌려준다.
+- 모순 가드는 같은 연도와 분야를 명시한 단일 과거 단정이 자기 보고와 충돌할 때만 그 문장을 고친다. 인용·부정·가정·다중 연도·다른 분야·복합 감정은 그대로 두며, 같은 그룹 안에서 같은 경험을 중복 교정할 때만 짧은 교정문의 반복을 정리한다.
   - 🔴 중립 문장은 공백 뺀 24자 미만으로 둔다: `hasRepeatedReportPassage` 가 24자 이상 문장이 챕터 사이에 되풀이되면 결과를 버리기 때문이다(처음 쓴 긴 문장이 mock 에서 실제로 503 을 냈다). 테스트가 모든 분야에서 길이를 잰다.
 - 테스트: `__tests__/worker/life-calibration-compute.test.js`(동의·본인·사건 없음, 캐시 miss/hit/입력 변경, 엔진 실패 격리, 실제 사주 엔진 경로, 블록 결정성·토큰 상한·메모 미포함·금지어, 가드 치환·무해 입력), `__tests__/worker/life-calibration.test.js`(GET /calibration), `__tests__/worker/saju-paid-delivery-recovery.test.js`("life history block": OFF·다른 id 바이트 동일, ON 그룹마다 한 번·해시 동일·저장 안 함, 동의 없음·실패·킬 스위치, 가드 치환은 핀 기록만), 허용 목록 `__tests__/ui/life-calibration-engine.test.mjs`.
 - 남은 소비자(TODO, 각자 별도 작업): `neo`, `tea-house`, `love-codex`, `fusion`, `yeongnyangi`. 영냥이는 결제 지문(`service.ts` 231행 부근)에 닿지 않는 지점에 붙여야 한다.
 
 ## 플래그
 
-- 워커 `[vars]` 예산이 가득 차 있고 `worker/wrangler.toml` 구조 변경은 금지다. 환경변수 `LIFE_CALIBRATION_ENABLED` 대신 코드 상수를 쓴다: 워커는 `ENGINE_ROLLOUT_FLAGS`, 클라이언트는 `lib/life-calibration/flags.mjs`(P2 에서 추가, 기존 `lib/*/flags.mjs` 패턴). 롤백은 상수 되돌림 + 재배포.
+- 서버는 `env.LIFE_CALIBRATION_V1`의 쉼표 구분 소비자 ID를 읽는다. 미지정 또는 빈 값은 OFF다. 클라이언트 입력은 `lib/life-calibration/flags.mjs`와 정적 셸 미러에서 제어한다. 단계적 출시에는 해당 소비자 ID만 사용하고 철회 시 서버 ID를 제거한다.
 
 ## 화면 (P2·P5·P6)
 
@@ -147,14 +147,14 @@ forward-add 만 한다. 기존 문서·필드의 의미를 바꾸지 않는다. 
 ## 금지 사항
 
 - 건강 분야 태그. 메모 입력은 질병·종교·정치·범죄·타인 실명 안내 + 키워드 감지 시 저장 전 확인 모달(차단 아님). 키워드 목록은 i18n 과 분리된 설정 파일.
-- 메모 원문을 로그·지표·LLM 장문 인용에 쓰지 않는다.
+- 메모 원문을 로그·지표·상담 프롬프트에 전달하지 않는다.
 - "정확도 ○○% 보장", "100% 적중" 같은 표현. "당신의 경험을 반영한 맞춤 해석" 수준으로만.
 - 주의 시기를 피할 수 없는 불행으로 단정하거나 공포를 조장하는 문장. 의료·법률·투자 판단.
 - 동의 문구의 "AI 학습에 사용되지 않음" 표기 — Gemini 데이터 보존·학습 설정을 확인하기 전까지 금지(레포에 근거 없음).
 
 ## 출시 선행 조건
 
-- **LLM 국외이전 고지 개정이 먼저다.** 현재 처리방침(`app/privacy-policy/PrivacyPolicyContent.jsx`)에는 Gemini(미국) 국외이전 고지가 없다. 별도 선행 과제로 다루며 초안은 [privacy-drafts-2026-11-26](../security/privacy-drafts-2026-11-26.md)이다. 인생 보정 플래그는 그 개정의 시행일 이후에 켠다.
+- 처리방침 소스에는 시행일 2026-11-28과 Google LLC의 Gemini API(미국) 국외 이전이 기재돼 있다. 인생 경험 항목의 선택 수집·전송 범위·보유 기간에 대한 검토 및 고지 시행, 별도 운영 활성화 승인은 확인이 필요하다.
 - 인생 보정 법무 문구 초안: [life-calibration-legal-draft-2026-11-28](../security/life-calibration-legal-draft-2026-11-28.md). 게시 전 개인정보 전문가 검토.
 
 ## Phase 계획
@@ -181,8 +181,8 @@ forward-add 만 한다. 기존 문서·필드의 의미를 바꾸지 않는다. 
 
 ## 범위 밖 기존 결함 (보고만)
 
-- 처리방침에 LLM 국외이전 미고지(위 출시 선행 조건).
+- 인생 경험 선택 수집·이용 및 국외 이전 범위의 법무·운영 확인은 위 출시 선행 조건을 따른다.
 - ~~프로필 삭제 때 `profile_pets` 가 지워지지 않는다~~ — 2026-11-28 수정(`deleteProfilePetData`).
 - ~~인생 그래프 대운이 lunar-javascript 계산~~ — 이미 KASI 브리지로 고쳐져 있음(2026-11-28 확인).
-- ~~숙요 연운 점수가 userId 시드 해시라 같은 생년월일이라도 사용자마다 다르다~~ — 2026-11-28 사용자 승인(옵션 1 "출생 정보 기반으로 일괄 전환")으로 수정. 시드는 양력 정규화 생년월일·입력 시각·성별·대상 연도다. 무료 전환(2026-11-11) 전 구매자도 다시 열면 새 점수를 본다(레거시 시드 분기 없음, 승인됨).
-- 사주 인생 그래프의 대운(lunar-javascript)과 KASI `daeun()` 불일치 가능성.
+- `worker/routes/sukuyo.js`의 옛 `buildSukuyoYearlyFortuneResult` 시드는 auth.userId와 profileId를 포함한다. 별도 `worker/lib/sukuyo-yearly.js`의 V2 구현과 구분한다. 인생 보정은 두 연운 점수 함수를 호출하지 않는다. 기존 숙요 상품의 읽기·점수 정책은 별도 과제다.
+

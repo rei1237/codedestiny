@@ -76,6 +76,16 @@ test('결정적이다: 같은 입력은 같은 결과, 이벤트 순서와 무�
   assert.ok(Object.isFrozen(a) && Object.isFrozen(a.engines.saju.overall));
 });
 
+test('사건 월이 있으면 해당 월 판단을 사용하고 경계가 모호하면 세지 않는다', () => {
+  const signals = [ { ...fixed('ziwei', {2008:'favorable'}), months: {
+    '2008-1': {tone:'unfavorable'}, '2008-2': {tone:'ambiguous'},
+  }} ];
+  const events = [ev(2008,'money','good',{month:1}),ev(2008,'career','good',{month:2})];
+  const result = computeLifeCalibration({ events, signals }).engines.ziwei;
+  assert.equal(result.overall.disagree, 1);
+  assert.equal(result.unused[0].reason, 'boundary-ambiguous');
+});
+
 test('캐시 필드는 LifeCalibration 모델 모양(inputHash·engineVersions·result)이다', () => {
   const c = computeLifeCalibration({ events: [ev(2004, 'career', 'good')], signals: [] });
   const fields = lifeCalibrationCacheFields(c);
@@ -160,6 +170,8 @@ test('베다: 다샤 주인 점수와 연도 신호는 결정적이고, 출생 �
   assert.equal(a.status, 'available');
   assert.equal(a.months['1990-1'].tone, 'unavailable');
   assert.equal(a.years[1990].tone, 'ambiguous');
+  assert.equal(vedicYearSignals({...input, years:[2111]}).months['2111-2'].tone, 'unavailable');
+  assert.ok(Object.values(a.months).some(month => month.tone === 'ambiguous'));
   for (const y of [2010, 2020]) assert.ok(['favorable', 'unfavorable', 'neutral', 'ambiguous'].includes(a.years[y].tone));
 });
 
@@ -184,12 +196,21 @@ test('자미두수: yearFlowTheory 의 tone 만 옮기고 명반을 바꾸지 �
   const n = normalizeZiweiInput({ name: 'x', birthYear: 1988, birthMonth: 7, birthDay: 3, birthHour: 9, birthMinute: 30, gender: 'F', calendarType: 'solar', isLeapMonth: false, unknownHour: false, timezone: 'Asia/Seoul' });
   const chart = eng.normalizeZiweiForAdvancedReport(eng.calculateZiweiChart(n.input));
   const before = JSON.stringify(chart);
-  const years = [2008, 2012, 2016, 2020, 2024];
+  const years = [2008, 2012, 2016, 2020, 2024, 2025];
   const s = ziweiYearSignals({ chart, years });
   assert.equal(JSON.stringify(chart), before);
   assert.equal(s.status, 'available');
-  for (const y of years) assert.equal(s.years[y].tone, ziweiToneOf(yf.yearFlowTheory(chart, y).tone));
-  for (const y of years) assert.equal(s.months[`${y}-2`].tone === 'ambiguous', ziweiToneOf(yf.yearFlowTheory(chart, y - 1).tone) !== ziweiToneOf(yf.yearFlowTheory(chart, y).tone));
+  const newYearMonth = {2008:2, 2012:1, 2016:2, 2020:1, 2024:2, 2025:1};
+  for (const year of years) {
+    const prev = ziweiToneOf(yf.yearFlowTheory(chart, year - 1).tone);
+    const next = ziweiToneOf(yf.yearFlowTheory(chart, year).tone);
+    const split = prev === next ? next : 'ambiguous';
+    assert.equal(s.years[year].tone, split);
+    const month = newYearMonth[year];
+    assert.equal(s.months[year + '-' + month].tone, split);
+    assert.equal(s.months[year + '-' + (month + 1)].tone, next);
+    if (month === 2) assert.equal(s.months[year + '-1'].tone, prev);
+  }
   assert.deepEqual(JSON.parse(JSON.stringify(s)), JSON.parse(JSON.stringify(ziweiYearSignals({ chart, years: [...years].reverse() }))));
   assert.deepEqual(['expand', 'guard', 'mixed', 'calm'].map(ziweiToneOf), ['favorable', 'unfavorable', 'neutral', 'neutral']);
   assert.equal(ziweiYearSignals({ chart: null, years }).reason, 'ziwei-chart-required');

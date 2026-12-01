@@ -7,7 +7,7 @@ import { buildSukuyoFromMoonLongitude } from "./sukuyo-coordinate.js";
 import { judgeDayFortune } from "./sukuyo-relation-core.js";
 import { unavailableEngine } from "../../lib/life-calibration/life-calibration.mjs";
 
-export const VEDIC_SIGNALS_VERSION = "life-calibration-vedic-v2";
+export const VEDIC_SIGNALS_VERSION = "life-calibration-vedic-v3";
 export const SUKUYO_SIGNALS_VERSION = "life-calibration-sukuyo-v1";
 
 const uniqYears = (years) => [...new Set((years || []).filter(Number.isInteger))].sort((a, b) => a - b);
@@ -28,8 +28,21 @@ export function dashaLordScore(lord, lagnaSign) {
   return score;
 }
 
+function dashaMonthTone(birth, moonLongitude, lagnaSign, start, end) {
+  if (end < birth) return "unavailable";
+  if (start < birth) return "ambiguous";
+  const first = buildVimshottariDasha(moonLongitude, birth, start);
+  const lastPeriod = first.timeline.at(-1);
+  if (!lastPeriod || end >= new Date(lastPeriod.end)) return "unavailable";
+  const last = buildVimshottariDasha(moonLongitude, birth, end);
+  if (first.currentMahadasha !== last.currentMahadasha ||
+      first.currentAntardasha !== last.currentAntardasha ||
+      first.currentAntardashaPeriod?.startDate !== last.currentAntardashaPeriod?.startDate) return "ambiguous";
+  return toneOfScore(dashaLordScore(first.currentMahadasha, lagnaSign) + dashaLordScore(first.currentAntardasha, lagnaSign));
+}
+
 /**
- * 베다 빔쇼타리 다샤(마하·안타르) 연도 신호. 달마다 15일 UTC 정오의 다샤로 판단하고,
+ * 베다 빔쇼타리 다샤(마하·안타르) 연도 신호. UTC 기준 월의 시작과 끝이 같은 마하·안타르 다샤에 있는지 확인하고,
  * 한 해 열두 달 판단이 모두 같을 때만 연 단위 판단을 둔다(다샤가 해 중간에 바뀌면 'ambiguous').
  * @param {{moonLongitude:number, ascendantLongitude:number, birthUtc:Date|string, years:number[]}} input 사이드리얼 황경(차트와 같은 기준)
  */
@@ -44,11 +57,9 @@ export function vedicYearSignals({ moonLongitude, ascendantLongitude, birthUtc, 
   for (const year of ys) {
     const tones = [];
     for (let month = 1; month <= 12; month += 1) {
-      const at = new Date(Date.UTC(year, month - 1, 15, 12));
-      const tone = at < birth ? "unavailable" : (() => {
-        const d = buildVimshottariDasha(Number(moonLongitude), birth, at);
-        return toneOfScore(dashaLordScore(d.currentMahadasha, lagnaSign) + dashaLordScore(d.currentAntardasha, lagnaSign));
-      })();
+      const start = new Date(Date.UTC(year, month - 1, 1));
+      const end = new Date(Date.UTC(year, month, 1) - 1);
+      const tone = dashaMonthTone(birth, moonLongitude, lagnaSign, start, end);
       out.months[`${year}-${month}`] = { tone };
       tones.push(tone);
     }

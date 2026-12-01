@@ -21,7 +21,7 @@ import { westernYearSignals, WESTERN_SIGNALS_VERSION } from "../../lib/life-cali
 
 // The TypeScript chart stays lazily loaded. The engine test checks both pins against its exports.
 const ZIWEI_CHART_VERSION = "ziwei-engine-v2.1-four-transformations";
-const ZIWEI_VERSION = "life-calibration-ziwei-v1";
+const ZIWEI_VERSION = "life-calibration-ziwei-v2";
 const pad = (n) => String(n).padStart(2, "0");
 
 export async function readLifeCalibrationConsent(env, uid) {
@@ -35,8 +35,8 @@ export function natalInputFromProfile(profile) {
   if (![b.year, b.month, b.day].every(Number.isInteger)) return null;
   const timeUnknown = b.timeUnknown === true || !Number.isInteger(b.hour);
   const loc = profile?.location || {};
-  const place = Number.isFinite(loc.lng) && typeof loc.tz === "string" && loc.tz
-    ? { name: String(loc.label || ""), longitude: loc.lng, latitude: Number.isFinite(loc.lat) ? loc.lat : null, timezone: loc.tz }
+  const place = typeof loc.tz === "string" && loc.tz
+    ? { name: String(loc.label || ""), longitude: loc.lng ?? null, latitude: Number.isFinite(loc.lat) ? loc.lat : null, timezone: loc.tz }
     : undefined;
   return {
     birthDate: `${b.year}-${pad(b.month)}-${pad(b.day)}`,
@@ -129,7 +129,7 @@ export async function buildLifeCalibrationSignals(env, profile, years, deps = {}
 
 
 const calculationVersions = Object.freeze([
-  'life-calibration-compute-v2', LIFE_CALIBRATION_VERSION, LIFE_CALIBRATION_POLICY,
+  'life-calibration-compute-v3', LIFE_CALIBRATION_VERSION, LIFE_CALIBRATION_POLICY,
   SAJU_ENGINE_VERSION, SAJU_POLICY_VERSION, DAEUN_POLICY_VERSION, VERIFIED_AUTHORITY_FINGERPRINT,
   NATAL_CORE_VERSION, SAJU_SIGNALS_VERSION, ZIWEI_CHART_VERSION, ZIWEI_VERSION, WESTERN_SIGNALS_VERSION,
   VEDIC_SIGNALS_VERSION, SUKUYO_SIGNALS_VERSION,

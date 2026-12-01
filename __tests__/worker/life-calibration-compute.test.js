@@ -123,6 +123,23 @@ describe('loadSelfLifeCalibration', () => {
     expect(db.calibrations || []).toEqual([]);
   });
 
+  test('윤달·해외 표준시를 원국 엔진에 전달하고 경도 미입력 시 알려진 시간대를 유지한다', async () => {
+    const profile = { birth: {year: 2023, month: 2, day: 1, hour: 8, calType: 'lunar_leap'}, gender: 'F',
+      location: {tz:'America/New_York'} };
+    let meta;
+    const signals = await compute.buildLifeCalibrationSignals({}, profile, [2024], {
+      saju: async ctx => { meta = ctx.natal.calculationMeta; return calibrationLib.unavailableEngine('saju','test','unused'); },
+      ziwei: deps.ziwei,
+    });
+    expect(meta.civil).toMatchObject({year:2023, month:3, day:22, hour:8});
+    expect(meta.instant.iso).toBe('2023-03-22T12:00:00.000Z');
+    expect(meta.correction.reason).toBe('missing_longitude');
+    expect(signals.find(s => s.engine === 'vedic').reason).toBe('birth-place-required');
+    profile.birth.timeUnknown = true;
+    const unknown = await compute.buildLifeCalibrationSignals({}, profile, [2024]);
+    for (const name of ['vedic','ziwei']) expect(unknown.find(s => s.engine === name).reason).toBe('birth-time-required');
+  });
+
   test('실제 사주 엔진 경로(호출만): 출생 정보로 연도 신호를 만든다', async () => {
     const out = await load({ deps: { ziwei: deps.ziwei, vedic: async () => calibrationLib.unavailableEngine('vedic', 'v', 'birth-place-required') } });
     expect(out.calibration.engines.saju.status).toBe('available');

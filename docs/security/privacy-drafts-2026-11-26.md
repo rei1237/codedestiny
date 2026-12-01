@@ -45,6 +45,8 @@ SEO: 폼 내부 안내 문단만 추가 → title/description/H1/canonical/sitem
 
 ## 단계 8-B. PRIV-004 처리위탁·국외 이전 표 초안 — 사용자·법률 검토 필요
 
+아래는 2026-11-26의 조사·제안 기록이다. 2026-12-01 재확인한 처리방침 소스에는 시행일 2026-11-28과 Google LLC(미국) Gemini API 국외 이전 조항이 있다. 인생 경험 선택항목의 고지·시행 상태는 별도 법무 검토 대상으로 남는다.
+
 ### 현재 처리방침(`app/privacy-policy/PrivacyPolicyContent.jsx`) 대비
 - 5절 `third-party` 수탁자: 포트원(이름·전화·이메일·결제정보), KG이니시스, Cloudflare, MongoDB 만 기재.
 - 국외 이전 h3 는 제목이 "앱인토스 이용자의 개인정보 국외 이전"이고 Cloudflare·MongoDB 만 기재 → 앱인토스 외 이용자의 국외 이전이 누락된 것처럼 읽힌다.

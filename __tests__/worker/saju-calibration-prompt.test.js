@@ -95,6 +95,23 @@ describe("사주 과거 경험 프롬프트", () => {
     expect(a.digestSource).toBe(b.digestSource);
   });
 
+  test("격국 권위 V2 고정 경로에서는 옛 클라이언트 보정이 프롬프트와 계산 근거를 바꾸지 않는다", async () => {
+    const { sajuAuthorityOn } = await import("../../worker/lib/saju-authority-consumer.js");
+    const sajuResult = makeSajuResult();
+    // 기존 v1 fixture의 시주 癸辰은 육십갑자에 없어 V2에서는 유효한 戊辰을 쓴다.
+    sajuResult.pillars.h = { g: "戊", j: "辰", gE: "토", jE: "토" };
+    const sajuAuthority = sajuPrompt.selectSajuPromptAuthority(sajuResult, {
+      enabled: sajuAuthorityOn({SAJU_GYEOKGUK_AUTHORITY_V2:"true"}),
+    });
+    const args = { question: QUESTION, domain:"career", sajuResult, sajuAuthority };
+    const plain = sajuPrompt.buildSajuAIPromptWithDomain(args);
+    const withLegacy = sajuPrompt.buildSajuAIPromptWithDomain({ ...args, calibration: INPUT });
+    expect(withLegacy.calibrationApplied).toBe(0);
+    expect(withLegacy.prompt).toBe(plain.prompt);
+    expect(withLegacy.digestSource).toBe(plain.digestSource);
+    expect(withLegacy.factSnapshot).toEqual(plain.factSnapshot);
+  });
+
   test("6분류 입력은 간지를 환산하고, 맞은 경험과 어긋난 경험을 엔진이 판정해 함께 싣는다", () => {
     const built = build(INPUT);
 
