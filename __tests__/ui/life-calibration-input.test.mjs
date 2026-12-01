@@ -78,6 +78,7 @@ test('note caution, self hint and pattern summary', () => {
   assert.equal(readSelfHint(s, 'acct'), 'p1');
   assert.equal(readSelfHint(s, ''), '');
   assert.deepEqual(patternSummary([createEntry(2010, { domain: 'career' })]), { kind: 'none' });
+  assert.deepEqual(patternSummary([createEntry(2010, { domain: 'career' }), createEntry(2010, { month: 4, domain: 'career' })]), { kind: 'none' });
   assert.deepEqual(patternSummary([createEntry(2010, { domain: 'career' }), createEntry(2014, { domain: 'career' })]), { kind: 'good', domain: 'career' });
   assert.deepEqual(patternSummary([createEntry(2010, { domain: 'money', outcome: 'mixed' }), createEntry(2014, { domain: 'money', outcome: 'mixed' })]), { kind: 'both', domain: 'money' });
   assert.deepEqual(patternSummary([createEntry(2010, { domain: 'money' }), createEntry(2014, { domain: 'study', outcome: 'bad' })]), { kind: 'spread' });
