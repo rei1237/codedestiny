@@ -1,3 +1,7 @@
+import {pinConsultationHistory, readConsultationHistory} from "../lib/consultation-life-history.js";
+import {guardLifeHistoryContradiction} from "../../lib/life-calibration/personal-history-block.mjs";
+import {workersAiInputTokenUpperBound} from "../../lib/workers-ai-input-token-limit.mjs";
+import {analyzeQuestionIntent} from "../lib/question-intent.js";
 import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
 import { existingGgulPassAccess, deferStoredGgulDelivery, ggulNativeLeaseMs, ggulNativeBudgetMs } from '../lib/ggul-native-delivery.js';
 import { pinAnswerVoice, selectAnswerVoice } from "../lib/consultation-answer-contract.js";
@@ -65,6 +69,7 @@ import { buildNeoAstroSynastry } from "../lib/neo-synastry.js";
 import { scopeConnection } from "../lib/db-scope-connection.js";
 import { claimRequestBillingEvidence, evidenceClaimErrorBody, releaseRequestBillingEvidence } from "../lib/billing-evidence-claim.js";
 import {
+  NEO_SHINSAL_PROMPT_BUDGET,
   buildPreviousAdviceLog,
   neoCompatInitialSections,
   NEO_INITIAL_SECTIONS,
@@ -1084,9 +1089,18 @@ const neoFinalRoundAttempt = attempt => Number(attempt) > 0 && Number(attempt) %
 // 🔴 이 루프를 공유 헬퍼 callGeminiJsonWithRetry 로 갈아끼우지 말 것. 그쪽은 잘림에만 재시도하고
 // (빈 파싱은 재시도 안 함) 재시도에도 cache 를 그대로 넘긴다 — 여기서 필요한 두 가지를 다 잃는다.
 // deadlineAt 을 주면 남은 예산 안에서만 호출한다(엣지 100s 전에 라우트가 먼저 판정하도록).
-async function generateNeoSectionOnce(env, section, prompt, cacheConfig, deadlineAt = 0, singleAttempt = false, retry = false, finalAttempt = retry) {
+async function loadNeoHistory(env,args) {
+  return (await import("../lib/life-calibration-compute.js")).loadSelfLifeCalibration(env,args);
+}
+
+function neoHistoryReader(env,doc,section,question) {
+  if (!doc.llmMeta?.lifeHistoryRevision || !["repeatedChoice","thisWeekFirstStep"].includes(section.id)) return null;
+  return () => readConsultationHistory(env,"neo",doc.llmMeta,doc.userId,doc.llmMeta.historyProfileId,loadNeoHistory,analyzeQuestionIntent(question).primary);
+}
+
+async function generateNeoSectionOnce(env, section, prompt, cacheConfig, deadlineAt = 0, singleAttempt = false, retry = false, finalAttempt = retry, historyReader = null) {
   try {
-    let ai = null, calls = 0;
+    let ai = null, calls = 0, usedHistory;
     for (let attempt = 0; attempt < (singleAttempt ? 1 : 2); attempt += 1) {
       // 🔴 예산 검사는 여기 한 곳뿐이다. 시작 가드와 재시도 가드를 따로 두지 말 것(중첩 사전검사).
       const remaining = deadlineAt > 0 ? deadlineAt - Date.now() : NEO_SECTION_TIMEOUT_MS;
@@ -1096,7 +1110,10 @@ async function generateNeoSectionOnce(env, section, prompt, cacheConfig, deadlin
       if (attempt > 0 && remaining < NEO_SECTION_TIMEOUT_MS) break;
       const useCache = attempt === 0 && cacheConfig;
       calls += 1;
-      ai = await callGeminiText(env, prompt, {
+      const history = historyReader && !finalAttempt ? await historyReader() : null;
+      const withHistory = history ? prompt + "\n\n" + history.block : prompt;
+      usedHistory = history && workersAiInputTokenUpperBound([{role:"user",content:withHistory + JSON.stringify(section.schema)}]) <= NEO_SHINSAL_PROMPT_BUDGET ? history : null;
+      ai = await callGeminiText(env, usedHistory ? withHistory : prompt, {
         // 잘렸으면 다음 시도에서 출력 상한을 두 배로 올린다(같은 상한으로 다시 부르면 또 잘린다).
         // retry = 체크포인트의 두 번째 시도. 첫 시도가 잘렸는지는 저장하지 않으므로 재시도면 늘린다(상한일 뿐 과금 예약 아님).
         maxOutputTokens: attempt === 0 && !retry ? NEO_SECTION_BASE_TOKENS : Math.min(32768, NEO_SECTION_BASE_TOKENS * 2),
@@ -1117,7 +1134,7 @@ async function generateNeoSectionOnce(env, section, prompt, cacheConfig, deadlin
         // finalProviderAttempt 를 싣지 않으면 llm-client 시도 원장(1회)이 Gemini 실패 뒤 폴백을 막아 위 허용이 무력해진다.
         // 2026-11-19 S16: 재시도(retry)는 출력 상한만 두 배로 올리고, 폴백은 라운드 마지막 시도(finalAttempt)에서만 연다.
         ...(singleAttempt ? (finalAttempt ? { finalProviderAttempt: true } : { fallbackToWorkersAI: false, finalProviderAttempt: false }) : {}),
-        ...(useCache ? { cache: cacheConfig } : {}),
+        ...(useCache && !usedHistory ? { cache: cacheConfig } : {}),
       });
       // Gemini 는 truncated(MAX_TOKENS)로, Workers AI 는 finishReason("length")로만 잘림을 알린다.
       const truncated = ai?.truncated === true || /^(MAX_TOKENS|length)$/i.test(clean(ai?.finishReason, 40));
@@ -1139,6 +1156,12 @@ async function generateNeoSectionOnce(env, section, prompt, cacheConfig, deadlin
       return { id: section.id, parsed: {}, provider, model, ok: false };
     }
     const parsed = parseNeoSectionResponse(ai.text);
+    if (usedHistory) {
+      const correct = text => guardLifeHistoryContradiction(text,usedHistory.facts).text;
+      if (typeof parsed.repeatedChoice?.description === "string") parsed.repeatedChoice.description = correct(parsed.repeatedChoice.description);
+      if (typeof parsed.thisWeekFirstStep === "string") parsed.thisWeekFirstStep = correct(parsed.thisWeekFirstStep);
+      if (typeof parsed.forbiddenAction?.reason === "string") parsed.forbiddenAction.reason = correct(parsed.forbiddenAction.reason);
+    }
     if (hasForbiddenResultText(parsed)) {
       return { id: section.id, parsed: {}, provider, model, ok: false };
     }
@@ -1844,16 +1867,20 @@ async function handleStart(request, env, ctx = null, recoveryAuth = null) {
     : getAmbientAiLocale() || body.locale);
   const resumeBody = { ...body, idempotencyKey, locale };
   delete resumeBody.accessToken;
+  delete resumeBody.historyProfileId;
   if (!existing) {
     try {
       // 판정이 재시도마다 달라지지 않게 새 기록을 만들 때 고정한다. 기존 기록은 아래 false 경로로 예전 값을 유지한다.
       const initialZiweiSummary = (normalized.input.selectedMethod === 'ziwei' && env?.ZIWEI_CALENDAR_AUTHORITY_V2 === 'true')
         || (normalized.input.selectedMethod === 'saju' && sajuAuthorityOn(env))
         ? await calculateMethodSummary(env, normalized, request) : null;
+      const historyProfileId = clean(body.historyProfileId,80);
+      const lifePin = !auth.tossNative && normalized.input.selectedMethod === "saju" && !normalized.input.partnerBirthInfo && historyProfileId
+        ? await pinConsultationHistory(env,"neo",auth.userId,historyProfileId,loadNeoHistory) : undefined;
       await NeoOperationRoomConsultation.create({ id: sessionId, userId: auth.userId, idempotencyKey, inputHash: normalized.inputHash,
         ...(initialZiweiSummary ? { methodSummary: initialZiweiSummary } : {}),
         ...normalized.input, accessType: access.accessType, paymentId: access.paymentId || "", status: "generating",
-        llmMeta: { locale, resumeBody, sections: {}, attempts: {}, answerVoice: selectAnswerVoice(env), ...(auth.tossNative?{tossNative:true}:{}),
+        llmMeta: { locale, resumeBody, sections: {}, attempts: {}, ...(lifePin ? {...lifePin,historyProfileId} : {}), answerVoice: selectAnswerVoice(env), ...(auth.tossNative?{tossNative:true}:{}),
           // 신살 블록 핀(사주 세션만). 생성·재시도·현실 점검 수정은 shinsalFactsPinned 로 읽는다. 키 없는 옛 세션은 계속 꺼진다.
           ...(normalized.input.selectedMethod === 'saju' && selectShinsalFacts(env, 'neo') ? { shinsalFacts: selectShinsalFacts(env, 'neo') } : {}) } });
       existing = await NeoOperationRoomConsultation.findOne({ id: sessionId, userId: auth.userId }).lean();
@@ -1921,7 +1948,7 @@ async function handleStart(request, env, ctx = null, recoveryAuth = null) {
           drifted(previousDraft) ? "\n[어조 보강] 이전 초안이 존댓말(습니다·세요·당신)로 쓰였다. 처음부터 끝까지 해라체 반말로 쓰고, 사용자는 너로 부른다." : "",
         ].join("") : "";
         const prompt = buildNeoInitialSectionPrompt(section, context) + repairNotes + `\n[완료 기준] 제목·목차·공백을 제외한 본문 최소 ${section.minChars}자, 목표 ${Math.ceil(section.minChars / 0.8)}자. 계산값 → 생활 패턴 → 반대 조건 → 행동 조언으로 전개한다. 반복으로 채우지 않는다.`;
-        let row = await runWithAiLocale(locale, () => generateNeoSectionOnce(env, section, prompt, null, Date.now() + ggulNativeBudgetMs(45000), true, attempts[section.id] > 1, neoFinalRoundAttempt(attempts[section.id])));
+        let row = await runWithAiLocale(locale, () => generateNeoSectionOnce(env, section, prompt, null, Date.now() + ggulNativeBudgetMs(45000), true, attempts[section.id] > 1, neoFinalRoundAttempt(attempts[section.id]), neoHistoryReader(env,doc,section,normalized.input.question)));
         // 2회째 시도부터 초안은 되풀이 문장만 걸러 살린다(S16 scrub) — 반려·재생성보다 걸러 받는 쪽이 전달에 낫다.
         const finalAttempt = Number(attempts[section.id]) >= 2;
         if (row.unbilled) {
@@ -2138,14 +2165,15 @@ async function handleRefine(request, env) {
       });
       doc = await saveNeoDelivery(filter, { refinementStatus: "generating", refinementError: null, llmMeta: { ...doc.llmMeta, refinement: { ...state, attempts } } }, sessionId);
       const context = { selectedMethod: doc.selectedMethod, topic: doc.topic, intensity: doc.intensity, question: doc.question, methodSummary: doc.methodSummary,
-        initialBriefing: doc.initialBriefing, realityCheck: state.realityCheck, previousAdviceLog: buildPreviousAdviceLog(doc.initialBriefing), previousRefinements: neoRefinementHistory(doc), answerVoice: pinAnswerVoice(state, env),
+        initialBriefing: doc.llmMeta.lifeHistoryRevision ? {...doc.initialBriefing,repeatedPattern:undefined} : doc.initialBriefing, realityCheck: state.realityCheck, previousAdviceLog: buildPreviousAdviceLog(doc.initialBriefing),
+        previousRefinements: doc.llmMeta.lifeHistoryRevision ? neoRefinementHistory(doc).map(entry=>({...entry,order:{...entry.order,thisWeekFirstStep:undefined}})) : neoRefinementHistory(doc), answerVoice: pinAnswerVoice(state, env),
         // 수정 명령서도 상담 시작 때의 핀을 따른다(플래그를 끄면 다음 챕터부터 블록 없이).
         ...(shinsalFactsPinned(doc.llmMeta, env, 'neo') ? { shinsalFacts: true } : {}) };
       let queue = Promise.resolve();
       const outcomes = await Promise.allSettled(selected.map(async section => {
         const prompt = buildNeoRefinedSectionPrompt(section, context) + (attempts[`${section.id}:lengthRepair`] ? "\n[분량 보강] 기존 계산 근거를 유지하고 새로운 장면과 행동 조언을 더해 완결된 JSON으로 다시 작성한다. 반복으로 채우지 않는다." : "") + `\n[완료 기준] 제목·공백을 제외한 본문 최소 ${section.minChars}자, 목표 ${Math.ceil(section.minChars / 0.8)}자. 현실 점검 답변과 계산값에 근거하고 앞 영역을 반복하지 않는다.`;
         const locale = toAiLocale(doc.llmMeta?.locale || doc.llmMeta?.resumeBody?.locale || "ko");
-        let row = await runWithAiLocale(locale, () => generateNeoSectionOnce(env, section, prompt, null, Date.now() + ggulNativeBudgetMs(45000), true, attempts[section.id] > 1, neoFinalRoundAttempt(attempts[section.id])));
+        let row = await runWithAiLocale(locale, () => generateNeoSectionOnce(env, section, prompt, null, Date.now() + ggulNativeBudgetMs(45000), true, attempts[section.id] > 1, neoFinalRoundAttempt(attempts[section.id]), neoHistoryReader(env,doc,section,state.realityCheck.freeform || doc.question)));
         // 2회째 시도부터 되풀이 문장은 걸러 받는다(S16 scrub). 금칙어·빈 필드·형식은 그대로 반려한다.
         const scrubAttempt = Number(attempts[section.id]) >= 2;
         if (scrubAttempt && row.ok && !neoRefinedSectionReady(section, row, doc, true)) row = dedupeNeoSectionRow(row);

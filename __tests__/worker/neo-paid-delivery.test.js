@@ -66,8 +66,9 @@ function prose(seed, length) {
   for (let i = 0; value.replace(/\s/g, "").length < length; i++) value += `${seed}의 ${i}번째 관찰은 현재 생활에서 반복되는 선택을 돌아보고 작은 행동으로 확인하는 과정을 설명한다. `;
   return value;
 }
-let definitions, refinedDefinitions;
+let definitions, refinedDefinitions, historySource;
 beforeAll(async () => {
+  jest.unstable_mockModule("../../worker/lib/life-calibration-compute.js", () => ({loadSelfLifeCalibration:(...args)=>historySource(...args)}));
   const passConsumption = await import("../../worker/lib/pass-consumption.js");
   jest.unstable_mockModule("../../worker/lib/pass-consumption.js", () => ({ ...passConsumption, refundPassUseEvidence: (...args) => passRefund(...args) }));
   jest.unstable_mockModule('../../worker/toss/native-neo.js',()=>({bindNativeNeoRecovery:(...args)=>recoveryBind(...args)}));
@@ -127,7 +128,7 @@ beforeEach(() => {
 });
 afterEach(()=>{expect(fetchBlock).not.toHaveBeenCalled();fetchBlock.mockRestore()});
 async function post(path, payload) { return route(new Request(`https://mock.test/api/neo-operation-room/${path}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload || {sessionId:docs[0].id})}),{}); }
-async function start(extra) { return route(new Request('https://mock.test/api/neo-operation-room/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(extra || (docs[0] ? {sessionId:docs[0].id}:body))}),{}); }
+async function start(extra, env={}) { return route(new Request('https://mock.test/api/neo-operation-room/start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(extra || (docs[0] ? {sessionId:docs[0].id}:body))}),env); }
 for(const paid of ['pass','monthly','paid']) it(`${paid}: four waves save and reuse all fourteen sections`,async()=>{
  mode=paid;
  for(let i=0;i<3;i++){const response=await start();expect(await response.clone().json()).toMatchObject({ok:true});expect(response.status).toBe(202);expect(Object.keys(docs[0].llmMeta.sections)).toHaveLength((i+1)*4);expect(usage).not.toHaveBeenCalled();}
@@ -376,7 +377,7 @@ describe('settleStuckDelivery (recovery cron stuck settlement)', () => {
   });
 });
 
-async function refine(extra) { return route(new Request('https://mock.test/api/neo-operation-room/refine',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(extra || {sessionId:docs[0].id})}),{}); }
+async function refine(extra, env={}) { return route(new Request('https://mock.test/api/neo-operation-room/refine',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(extra || {sessionId:docs[0].id})}),env); }
 async function initialComplete() { for(let i=0;i<4;i++) await start(); expect(docs[0].status).toBe('completed'); }
 it.each(AI_OUTPUT_LOCALES)('retains purchase locale %s through resume and reality checks',async(locale)=>{
  const seen=[],original=provider.getMockImplementation();
@@ -651,4 +652,30 @@ describe('S7 shinsal facts block', () => {
   const {calls}=await run('neo','neo','all');
   expect(calls).toBeGreaterThan(22);
  });
+});
+
+it('pins a self profile after pricing and sends its relevant events only to the initial and refined owners', async()=>{
+  const env={LIFE_CALIBRATION_V1:'neo'};
+  const calibration={engines:{saju:{status:'available',overall:{status:'applied'},used:[
+    {year:2014,domain:'career',outcome:'bad'}, {year:2018,domain:'money',outcome:'good'}]}}};
+  historySource=jest.fn(async(_env,args)=>args.uid===uid && args.profileId==='self' ? {status:'ok',sourceHash:'original',calibration} : {status:'forbidden'});
+  const question='지금 이직하면 좋을까요?';
+  await start({...body,question,historyProfileId:'self'},env);
+  for(let i=0;i<3;i++) await start(undefined,env);
+  expect(docs[0].status).toBe('completed');
+  expect(docs[0].llmMeta.lifeHistoryRevision).toBe('original');
+  expect(docs[0].llmMeta.resumeBody).not.toHaveProperty('historyProfileId');
+  expect(docs[0].inputHash).toBe(utils.normalizeInput({...body,question}).inputHash);
+  const personal=()=>provider.mock.calls.filter(([,text])=>text.includes('사용자가 직접 적은 지난 경험'));
+  expect(personal()).toHaveLength(1);expect(personal()[0][1]).toContain('2014년 직업');expect(personal()[0][1]).not.toContain('2018년 재정');
+  provider.mockClear();
+  await refine({sessionId:docs[0].id,freeform:'올해 돈을 어떻게 관리할까요?'},env);
+  await refine(undefined,env);
+  expect(docs[0].refinementStatus).toBe('completed');
+  expect(personal()).toHaveLength(1);expect(personal()[0][1]).toContain('2018년 재정');
+  provider.mockClear();
+  historySource.mockResolvedValue({status:'consent-required'});
+  await refine({sessionId:docs[0].id,freeform:'수입이 줄면 저축을 어떻게 바꿀까요?'},env);
+  await refine(undefined,env);expect(personal()).toHaveLength(0);
+  expect(docs[0].refinementStatus).toBe('completed');
 });

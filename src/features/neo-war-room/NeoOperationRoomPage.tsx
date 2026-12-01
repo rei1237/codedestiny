@@ -3,6 +3,7 @@ import {hasPlayingSoundtrack,registerSoundtrack} from '@/lib/soundtrack-session'
 import MasterRoomScene from '@/app/components/expert-consulting/MasterRoomScene';
 import {readGuideQuestion} from "@/lib/fortune/guide-handoff";
 import SavedBirthProfilePicker from "@/app/components/SavedBirthProfilePicker";
+import { LIFE_CALIBRATION_INPUT_ENABLED } from "@/lib/life-calibration/flags.mjs";
 import type { AiPrefillSeed } from "@/app/_lib/ai-prefill-seed";
 import BirthTimeInput from "@/app/components/BirthTimeInput";
 
@@ -1081,6 +1082,7 @@ export default function NeoOperationRoomPage({ paymentSurface = "web", TossPrice
   const [tossPrice, setTossPrice] = useState<TossTeaPriceSelection | null>(null);
   const [priceEpoch, setPriceEpoch] = useState(0);
   useEffect(() => () => { if (paymentSurface === "toss") rememberTossTeaPrice(null); }, [paymentSurface]);
+  const historySelection = useRef<{ profileId: string; birth: NeoWarRoomBirthInput } | null>(null);
   const [birthState, setBirthState] = useState(buildDefaultNeoWarRoomBirthState);
   const [partnerState, setPartnerState] = useState(buildDefaultNeoWarRoomPartnerState);
   const [method, setMethod] = useState<NeoWarRoomConsultMode | "">("");
@@ -2003,7 +2005,9 @@ export default function NeoOperationRoomPage({ paymentSurface = "web", TossPrice
     }
     idempotencyKeyRef.current = idempotencyKey;
     idempotencyFingerprintRef.current = inputFingerprint;
-    const payload = buildNeoWarRoomAccessPayload(validationInput, idempotencyKey);
+    const selected = historySelection.current;
+    const payload = { ...buildNeoWarRoomAccessPayload(validationInput, idempotencyKey),
+      ...(paymentSurface === "web" && LIFE_CALIBRATION_INPUT_ENABLED && selected?.birth === birthState.birth && selected ? { historyProfileId: selected.profileId } : {}) };
     setPendingAccess({
       endpoint: NEO_WAR_ROOM_ACCESS_ENDPOINT,
       idempotencyKey,
@@ -2529,7 +2533,7 @@ export default function NeoOperationRoomPage({ paymentSurface = "web", TossPrice
                 <h2 id="neo-profile-title">{formCopy["birthInfo.title"]}</h2>
               </div>
               <p className={styles.sectionCopy}>{formCopy["birthInfo.sectionCopy"]}</p>
-              {ProfilePicker && <ProfilePicker calendarMode="lunar" onSelect={seed=>{resetPendingFlow();setLastCommandChoice(null);const birth:NeoWarRoomBirthInput=({name:seed.name || "",gender:seed.gender === "male" || seed.gender === "female" ? seed.gender : "",birthDate:seed.birthDate || "",birthTime:seed.birthTime || "",birthTimeUnknown:Boolean(seed.birthTimeUnknown),calendarType:seed.calendarType || "solar",city:seed.city || "",country:seed.country || "",timezone:seed.timezone || "",latitude:seed.latitude || "",longitude:seed.longitude || ""});setBirthState(previous=>({...previous,profileMode:"manual",hasSavedProfile:true,savedBirth:birth,birth}));}} />}
+              {ProfilePicker && <ProfilePicker calendarMode="lunar" onSelect={seed=>{resetPendingFlow();setLastCommandChoice(null);const birth:NeoWarRoomBirthInput=({name:seed.name || "",gender:seed.gender === "male" || seed.gender === "female" ? seed.gender : "",birthDate:seed.birthDate || "",birthTime:seed.birthTime || "",birthTimeUnknown:Boolean(seed.birthTimeUnknown),calendarType:seed.calendarType || "solar",city:seed.city || "",country:seed.country || "",timezone:seed.timezone || "",latitude:seed.latitude || "",longitude:seed.longitude || ""});historySelection.current = seed.profileId ? {profileId:seed.profileId,birth} : null;setBirthState(previous=>({...previous,profileMode:"manual",hasSavedProfile:true,savedBirth:birth,birth}));}} />}
               <div className={styles.profileModeGrid} role="group" aria-label={formCopy["birthInfo.modeGroupAria"]}>
                 <button
                   type="button"

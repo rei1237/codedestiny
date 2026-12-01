@@ -73,6 +73,7 @@ beforeAll(async () => {
     startServiceExecution: jest.fn(async () => ({})),
   }));
   jest.unstable_mockModule("../../worker/lib/neo-operation-room-prompt.js", () => ({
+    NEO_SHINSAL_PROMPT_BUDGET: 47500,
     buildPreviousAdviceLog: jest.fn(() => ""),
     NEO_INITIAL_SECTIONS: [{ id: "opening", title: "t", scope: "s", minChars: 100, schema: {}, rules: [] }],
     neoCompatInitialSections: jest.fn(() => [{ id: "opening", title: "t", scope: "s", minChars: 100, schema: {}, rules: [] }]),
