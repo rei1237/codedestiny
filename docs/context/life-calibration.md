@@ -1,187 +1,91 @@
-# 인생 보정(Life Calibration) — 설계 근거와 규칙
+# 인생 경험 보정
 
-2026-12-01 코드 기준. P1 저장·선택 동의, P2 입력 화면, P3 결정적 래퍼, P4 서버 계산과 실제 사주 상담 경로가 구현돼 있다. 인생 경험 수집·상담 반영의 기본 플래그는 OFF다.
-출시 판단은 아래 개인정보 선행 조건과 각 소비자의 실제 호출·복구 검사에 따른다.
+2026-12-01 코드 기준. 사용자가 직접 알려 준 경험을 상담의 예시와 행동 조언에만 사용한다. 원국·격국·용신·연도별 점수, `calculateLocalResult()` 및 상품별 결제 근거는 기존 계산을 따른다. 자기 보고와 계산의 일치율은 예측 정확도를 뜻하지 않는다.
 
-## 한 문장 원칙
+## 단계별 상태
 
-엔진의 계산은 바꾸지 않는다. 사용자가 알려 준 과거 경험은 **해석 레이어에서만** 보정 신호로 쓴다.
+| 단계 | 실제 구현과 호출 경로 | 핀·플래그 | 검증 근거와 남은 확인 |
+|---|---|---|---|
+| P1 동의·저장 | `worker/routes/life-calibration.js`가 로그인·최신 동의·본인 카드 검증, 암호화 저장, 철회를 처리한다. 프로필 삭제와 회원 탈퇴도 사건·캐시를 같은 트랜잭션에서 지운다. | API ID `api`, 최신 동의 버전 | `life-calibration.test.js`, `neo-education-privacy-cleanup.test.mjs`, `auth.withdraw.test.js`. 운영 DB 이전 없음. |
+| P2 입력 | 프로필 저장 화면에서 `/profile/life/`로 이동한다. 그래프 또는 목록으로 입력하고 직접 저장한다. 동의 뒤 확인한 옛 로컬 항목도 초안에만 합친다. | `LIFE_CALIBRATION_INPUT_ENABLED`, 개발 전용 `lcPreview=1` | `life-calibration-input.test.mjs`, `life-calibration.test.js`. 실제 앱 접근성 검수 범위는 P7을 따른다. |
+| P3 계산 | `loadSelfLifeCalibration → buildLifeCalibrationSignals → computeLifeCalibration`. 사주·자미·베다에 실제 엔진 호출 경로가 있다. | 계산·정책·래퍼 버전, 프로필별 `sourceHash` | `life-calibration-engine.test.mjs`와 `life-calibration-compute.test.js`. 숙요·서양은 서버 보정 미지원. |
+| P4 상담 | 아래 여섯 소비자의 신규 기록과 지정된 생성 경로에 연결했다. | 소비자별 `lifeCalibration` 및 `lifeHistoryRevision` | 요청 캡처와 복구 근거는 아래 표. 서비스의 모든 모드나 구매 경로가 보정 대상은 아니다. |
+| P5 사주 화면 | `renderLifeGraph → showLifeMarkers → cdLoadLifeChartTimeline`. 계산 당시 카드와 현재 본인 카드가 일치하고 대운 영역이 열린 경우 기존 그래프 옆에 연도별 ◆와 텍스트 목록, 대운표의 해당 구간에 ◆를 표시한다. | 정적 셸 입력 스위치와 `api` | 계산 곡선과 대운 구간의 입력을 수정하지 않는다. 계정·프로필 전환 시 이전 응답을 폐기한다. |
+| P6 다이어리 | `app/diary/page.tsx → DiaryLifeTimeline → GET /timeline`. 기존 입력 화면의 `monthly=1`로 연결한다. | 입력 스위치와 `api` | 로컬 다이어리 저장소와 분리. 한 계정의 본인 카드, KST 기준 연·월과 중복 제한을 적용한다. |
+| P7 전달·출시 | 네트워크 차단 mock 회귀, 실제 요청 경계와 결제 후 복구, 화면·언어 검수, 커밋 트리 검사와 공식 CI가 각각 필요하다. | 코드 기본 OFF. 구현·상담 배포·경험 활성화는 개별 상태 | 실행한 검사·화면 환경·공식 CI 및 배포 SHA는 해당 전달 기록에서 확인한다. 실 LLM 문장 품질, 실결제 성공률, 미실행 기기 환경은 mock만으로 확인할 수 없다. |
 
-- 원국 판정(격국·진가종·강약·조후·용신)은 읽기만 한다. 경험은 대운·세운 해석의 강조와 예시에만 쓴다.
-- `calculateLocalResult()`(`app/saju/animal-destiny/lib/sajuAdapter.ts:284`, 미export)와 6개 엔진 코드는 수정하지 않는다. 연도 신호는 래퍼로만 꺼낸다.
-- KASI prefetch 와 `normalizeSaju.ts` 에 timezone 을 넣지 않는다.
-- 결제 실행 파일은 건드리지 않는다.
+## P1 저장·동의·조회
 
-## 기존 장치와의 관계 — v1 을 확장한다 (2026-11-28 결정)
+- `worker/lib/life-calibration-models.js`의 `life_events`는 문자열 계정 ID·프로필 ID별 구조화 사건을 저장한다. `normalizeLifeEvents`가 출생연도~KST 올해, 최대 12건, 연·월·분야 중복 및 월간 체크인 중복을 검사한다. 좋음·힘듦·혼합 결과에는 분야가 필요하다. 건강 분야와 `skip` 저장은 지원하지 않는다. 강도·확실도·입력 경로는 별도 필드다.
+- 메모는 최대 80자, `encryptBoundSecret`의 `life-event-note` 및 계정·프로필 바인딩으로 암호화한다. 키가 없으면 `NOTE_ENCRYPTION_UNAVAILABLE`이다. 본인 입력 편집용 조회와 저장 후 같은 편집 목록을 반환하는 응답에서 메모를 복호화한다. 타임라인 및 계산 읽기는 DB projection으로 `noteCipher` 자체를 제외한다.
+- `GET|POST /consent`가 만 14세 확인과 선택 동의를 처리한다. 거부하거나 최신 동의가 없으면 본인 카드 지정·입력·조회가 불가능하다. `POST /self`는 로그인 계정에서 본인 카드를 한 장 지정한다. `GET|PUT|DELETE /events`는 해당 본인 카드의 사건만 처리한다. `PUT`은 정규화한 전체 입력의 교체다.
+- `GET /calibration?profileId=`는 일치하는 캐시가 없으면 `calibration: null`을 반환한다. 조회에서 엔진을 호출하거나 캐시를 쓰지 않는다. `GET /timeline`은 같은 계정의 `isSelf: true` 카드만 선택하고 선택적 `profileId`도 검증한다. 반환 필드는 `year, month, domain, outcome, channel`이다. 인증·동의가 필요한 응답은 `no-store`다.
+- `life_calibrations`는 프로필당 캐시 한 건이다. 저장 또는 신규 생성에서 `sourceHash`를 먼저 비교하므로 캐시 적중 시 엔진 추가 호출은 0회다. SHA-256 입력은 계정, 프로필 ID·카드 문서 ID, 동의 버전·일시·회차 ID, 계산에 쓰는 출생정보·위치·사건·엔진·래퍼·정책 버전이다. 기존 `inputHash`는 엔진 신호까지 포함하는 집계 결과 식별자로 별도 유지한다. `engine-error`가 하나라도 있는 계산은 캐시하지 않는다.
+- `life_calibration_consents`에는 최신 동의와 이력을 둔다. 동의 회차와 사건·파생 캐시 변경은 세션 트랜잭션에서 확인한다. 입력은 처음 확인한 카드와 동의 문서에 조건부 쓰기한다. 철회는 즉시 사건과 파생 캐시를 지우고 동의 이력을 남긴다. 동일 밀리초에 다시 동의하거나 같은 `profileId`로 새 카드를 만들어도 이전 핀과 지연된 저장을 쓸 수 없다.
+- `deleteNeoEducationProfileWithConsent`는 권한을 확인한 카드의 문서 ID를 고정하고 카드·경험·캐시를 함께 지운다. 회원 탈퇴는 정산 보류 상태에서 카드·경험·캐시를 정리하며 최종 익명화 트랜잭션에서 동의 이력까지 지운다. 동의 변경은 활성 회원 문서에 조건부 쓰기하므로 탈퇴 전에 인증된 요청으로 동의를 되살릴 수 없다. 경험 철회는 기존 구매 상담 결과의 보관함 삭제를 수행하지 않는다.
 
-사주 한정 "과거 경험 보정 v1" 이 이미 있다. 새 기능은 이를 대체하지 않고 넓힌다.
+## P2 입력·옛 사주 자료
 
-| 항목 | 현재(v1) | 확장 |
+`app/profile/life/LifeCalibrationScreen.tsx`가 로그인, 동의, 본인 지정, 입력 편집과 철회를 처리한다. API ID가 없으면 서버 라우트는 404이고 입력 스위치가 꺼진 프로덕션 화면은 API를 호출하지 않는다. 그래프·목록, 시트, 작성형 템플릿 피드백을 제공한다. 민감한 메모 안내와 확인창은 `note-sensitive-keywords.mjs`의 로컬 검사다. 사용자 문구는 `i18n/authored/lifeCalibration-01.json`과 배포용 5개 언어 미러에 둔다.
+
+사주의 이전 `experience-calibration-v1` 분류와 정책은 유지한다. `SAJU_GYEOKGUK_AUTHORITY_V2`를 사용하는 새 사주 실행은 원국 권위 입력을 사용하므로 옛 클라이언트 `calibration` 필드를 적용하지 않는다. 서버에 사건이 없는 경우, 사용자가 선택한 프로필의 로컬 항목만 초안으로 제안한다. 사용자가 확인하고 저장할 때 전송한다. 로컬 원본과 기존 구매 결과는 그대로 둔다. 월간 체크인 진입 시 옛 자료 가져오기를 겹쳐 열지 않는다.
+
+## P3 엔진별 신호와 한계
+
+| 체계 | 계산과 해석 규칙 | 경계와 제외 |
 |---|---|---|
-| 정본 모듈 | `lib/saju/experience-calibration.mjs` (`CALIBRATION_VERSION='experience-calibration-v1'`) | 정책·분류의 정본으로 유지 |
-| 결과 분류 | good·bad·mixed·ordinary·unsure·skip | 그대로 |
-| 강도 | 1~3 | 그대로 |
-| 분야 | career·business·money·relationship·study | family·relocation·social·other 를 forward-add. **건강은 만들지 않는다** |
-| 정책값 | `CALIBRATION_POLICY` shrinkK 4, cap 0.15, minSignals 3, minYears 2, maxEntries 40, noteMax 80 | 그대로. 마스터 프롬프트의 k=2·valence ±3 은 채택하지 않음 |
-| 저장 | 정적 셸 사주 AI: localStorage(`js/saju-engine.js` `_sajuPromptCalibStorageKey`, payload v2). 영냥이 `saju_tuna`: 주문마다 설문(`app/yeongnyangi/_components/ExperienceSurvey.tsx`) | 서버 `life_events`(동의 후). localStorage v2 는 동의 뒤 1회 업로드 경로 |
-| 프롬프트 주입 | `worker/lib/saju-calibration.js` → `worker/lib/saju-ai-prompt.js` `buildSajuAIPrompt({calibration})`; 영냥이 `worker/yeongnyangi/fortune/saju/experience.ts` fact | 공통 블록 헬퍼(아래)로 다른 기능에 opt-in |
+| 사주 | 기존 원국·대운의 `sajuYearSignals`가 사주 v1 `analyzePeriods`·`resolveTones` 판정을 소비한다. | 입춘·교운의 교차 구간을 처리한다. 성별 없으면 `gender-required`. 경도 누락 시 확인된 민간 시간대를 사용한다. |
+| 자미두수 | 실제 명반의 `yearFlowTheory` 결과에 expand→유리, guard→불리, mixed·calm→중립을 적용한다. 이 대응은 개발 정책이다. | 한국 달력 코어의 음력 1월 1일 날짜를 사용한다. 설을 포함한 월 또는 월 미상인 해에서 전후 판단이 다르면 모호한 신호다. 성별·출생 시각이 필요하다. |
+| 베다 | 로컬 Swiss의 사이드리얼 달·상승점과 출생 UTC, 기존 마하·안타르 다샤 기간을 쓴다. 상승궁 기준 1·5·9궁 +1, 6·8·12궁 −1은 개발 해석값이다. | 월내 다샤 전환은 ambiguous, 연 신호는 12개월 판단이 모두 같을 때만 사용한다. 시각·위경도·시간대 누락 또는 계산 기간 밖은 제외한다. |
+| 숙요 | 순수 래퍼는 27수 거리와 명시적 `anchor`·`yearMoonLongitudes`가 주어져야 계산한다. | 서버는 `year-mansion-anchor-undecided`. 옛 `buildSukuyoYearlyFortuneResult`의 userId 시드는 별도 결함으로, 이 보정 경로에서 호출하지 않는다. |
+| 서양점성술 | 정적 셸 `AstroTransits`와 비동기 Swiss 경로가 있지만 보정에서 그대로 쓸 서버용 순수 경로는 없다. | `no-server-safe-pure-transit-path`. 2036-08 이후 일식 자료를 외삽하지 않는다. |
+| 타로 | 연도별 비교 대상이 없다. 상담에서 허용된 자기 보고 경험만 생활 맥락으로 참고한다. | 카드나 카드 점수를 경험에 따라 변경하지 않는다. |
 
-🔴 영냥이 결제 fingerprint(`worker/yeongnyangi/service.ts:231`)는 이미 `experienceKey` 를 포함한다. 서버 저장값을 자동으로 붙이면 주문 동일성이 바뀐다. 1차에서는 영냥이 결제 경로를 바꾸지 않는다(주문 설문 유지, 저장값으로 미리 채우기만 검토).
+`computeLifeCalibration`은 기존 `CALIBRATION_POLICY`의 shrinkK 4, cap 0.15, minSignals 3, minYears 2를 사용한다. 분야별 분류와 `overall`은 `n, agree, disagree, years, direction, confidence, status, factor`를 담는다. `conflictFlag`는 불일치 방향, 불일치 3회 이상, 서로 다른 해 2개 이상, 일관성 0.7 이상에서 선다. 불확실한 기억, 혼합 결과, 연·월 충돌, 표본 부족과 미지원은 약한 근거를 강하게 만들기 위해 채우지 않는다. 한 엔진의 예외는 다른 엔진의 계산을 유지한다.
 
-## 데이터 모델 (P1b 구현 2026-11-28, 플래그 OFF)
+## P4 상담 반영과 복구
 
-forward-add 만 한다. 기존 문서·필드의 의미를 바꾸지 않는다. 마이그레이션 없음.
+핀은 `lifeCalibration: 'life-calibration-v1'`과 `lifeHistoryRevision: sourceHash`다. `worker/lib/consultation-life-history.js`와 사주 전용 `attachSajuAILifeHistoryBlock`은 전송 대상 그룹에서 최신 동의, 본인 프로필, 유효 캐시, 고정한 해시, 적용 가능한 엔진을 확인한다. 기존 질문 의도의 분야 매핑을 사용하는 소비자는 같은 분야 사건만 선택한다. 장마다 같은 경험을 넣지 않는다.
 
-- `LifeEvent` → `life_events`, `schemaVersion: 1`
-  - 모델 `worker/lib/life-calibration-models.js`, 입력 검증 정본 `lib/life-calibration/life-events.mjs` `normalizeLifeEvents`(엄격 파서: skip 거부, good/bad/mixed 는 분야 필수, 같은 (연, 월, 분야) 중복 거부, 출생 연도~KST 올해, 최대 12건).
-  - 필드 `userId(문자열), profileId, year, month?, domain?, outcome, intensity, certainty, source(v1: volunteered|prompted), channel("profile_form"|"diary"|"monthly_checkin"|"legacy_local"), noteCipher?`. v1 `source` 의 뜻을 바꾸지 않으려고 입력 경로는 `channel` 로 따로 둔다.
-  - 메모는 `pii-crypto` `encryptBoundSecret`(purpose `life-event-note`, binding `<userId>:<profileId>`)로만 저장. 키가 없으면 503 `NOTE_ENCRYPTION_UNAVAILABLE` — 평문 대체 없음.
-  - 인덱스 `{userId, profileId}`, `{profileId, year}`. 저장은 프로필 단위 전체 교체(화면이 병합해서 보낸다).
-- `LifeCalibration` → `life_calibrations`(프로필별 파생 캐시 한 건).
-  - `sourceHash`는 계정·본인 프로필·동의 시각 및 버전·계산에 쓰이는 출생정보와 위치·정규화한 사건·정책 및 래퍼 버전의 SHA-256이다. 결과 안의 기존 `inputHash`는 엔진 신호까지 포함하며 별도 의미를 유지한다.
-  - 경험 저장 성공 후 승인된 생성 경로에서 계산한다. GET은 일치하는 캐시만 읽고 없으면 `calibration: null`을 돌려준다.
-- `LifeCalibrationConsent` → `life_calibration_consents`, `_id = userId`. `consent`(최신) + `history[]` `{granted, at, source, version, age14Attested}`. 문구 버전 `LIFE_CALIBRATION_CONSENT_VERSION`; 버전이 바뀌면 다시 동의를 받는다.
-- `ProfileCard.isSelf`(선택 Boolean) forward-add. 쓰기는 `POST /api/life-calibration/self` 만 하며 계정당 한 장만 true.
-- Mongo 관례: `connectDb`·`withMongoRetry`(`worker/lib/db.js`), `scopedModel`. read preference 헬퍼는 없다.
-- API `worker/routes/life-calibration.js` (`/api/life-calibration`): `GET|POST /consent`, `POST /self`, `GET|PUT|DELETE /events?profileId=`. 플래그 OFF 면 전부 404, 로그인 필수, 동의 없으면 403, 본인 카드가 아니면 403. 테스트 `__tests__/worker/life-calibration.test.js`.
+이전 실행·결과에는 핀을 소급하지 않는다. 생성 중 입력·프로필·동의가 변하거나 스위치를 끄면 이후 대상 호출에서는 경험만 빠진다. 이미 저장한 장은 기존 체크포인트로 재개한다. `personal-history-block.mjs`에는 대조에 쓰인 확실한 자기 보고의 연·분야·체감만 들어간다. 같은 연·분야에 상반된 결과가 있으면 제외한다. 전체 한도는 600 추정 토큰이며 초과하면 오래된 사건 줄을 빼고, 그래도 초과하면 블록을 생략한다. 추가 분류·재생성 호출은 없다.
 
-### 동의·철회·파기 흐름
+| 서비스·rollout ID | 신규 기록의 핀·소유권 | 실제 주입 위치와 본문 가드 | 저장 프롬프트·재개·입력 예산 |
+|---|---|---|---|
+| 사주 AI `saju-ai` | `worker/routes/fortune.js`에서 신규 실행 선점 전에 로그인 사용자와 `profileId`로 계산한다. `result`에 핀을 넣고 `payloadHash`·`promptDigest`는 원본을 사용한다. | 첫 그룹 시도의 `life_domains`에만 붙이고 해당 그룹 본문에서 명확한 반대 단정을 교정한다. | `buildSajuAISectionPrompt`에 보완문·시스템 지시까지 합쳐 `SAJU_AI_SHINSAL_PROMPT_BUDGET`을 확인한다. 개인화 요청은 응답·접두사 캐시와 Workers AI 폴백을 건너뛴다. |
+| 네오의 팩폭 전략실 `neo-operation-room → neo` | 신규 `llmMeta`에 선택한 `historyProfileId`와 핀을 저장한다. 사주 방식, 본인, 파트너 미입력, 비네이티브 요청이 대상이다. | `neoHistoryReader → generateNeoSectionOnce`. 처음에는 반복 선택, 정제 시 이번 주 첫 행동으로 제한한다. 가드는 `repeatedChoice.description`, `thisWeekFirstStep`, `forbiddenAction.reason`에 적용한다. | 원본 `resumeBody`·섹션 prompt를 사용한다. 정제 입력에서 이전 개인화 부분의 재전송을 제한한다. 마지막 폴백 시도는 경험 제외, 개인화 호출 캐시 제외, 스키마 포함 `NEO_SHINSAL_PROMPT_BUDGET`. |
+| 운명의 찻집 `fortune-tea-house → tea-house` | 신규 사주 상담의 첫 `generationCheckpoint`에서 세션 계정과 `request.profileId`로 선택한다. | `generateFortuneTeaGroup`의 구성에 따라 `emotion` 또는 `specialist-recovery` 그룹의 JSON `personalHistory`. `mapTeaPartStrings`가 선택 그룹 서술 필드를 교정하고 제목·이름·식별자·점수는 보존한다. | 체크포인트의 원본 `request`·`fallback`·그룹·보완문을 이용한다. 마지막 폴백·공유 캐시에는 개인화 입력을 보내지 않는다. 시스템 지시 포함 `FORTUNE_TEA_SHINSAL_PROMPT_BUDGET`. |
+| 인연의 서 `master-love-codex → love-codex` | 신규 `solo` 세션, 질문·선택 프로필이 있고 비네이티브일 때 `deliveryMeta`에 핀·`historyProfileId`·첫 질문 담당 `historyChapterOrder`를 고정한다. | 담당 장의 `generateCodexChapterResponse` 직전, 해당 질문 예시에만 붙인다. `questionAnswers[].answer, reasoning, outlook, reassess`를 교정한다. | 저장된 담당 장·근거·나머지 장의 기억을 사용한다. 담당 장은 뒤 장의 기억에서 제외한다. 개인화 응답 캐시·보조 provider 제외, 시스템·스키마를 포함한 `CODEX_SHINSAL_PROMPT_BUDGET`. |
+| 초융합 `fusion-fortune → fusion` | 새 생성에서 기존 결과·스냅샷이 없고 선택 카드가 있을 때 `snapshot.history`에 핀과 `profileId`를 붙인다. 저장된 `context`는 계산 당시 값이다. | `worker/lib/fusion-fortune.js`의 `send`가 `finalVerdict` 그룹, 첫 시도에만 추가한다. `finalVerdict.rationale`를 교정한다. | 복구 시 저장된 `snapshot.history`만 읽는다. 종전 단계·장·프롬프트를 재사용하고 개인화 요청에는 접두사 캐시를 쓰지 않는다. 시스템·스키마 포함 `FUSION_SHINSAL_PROMPT_BUDGET`. |
+| 영냥이 `yeongnyangi` | `prepareFortune`에서 주문 ID·가격·fingerprint를 계산한 **뒤** 자기 카드·일반 모드에서 신규 `snapshot`에 핀을 고정한다. 주문별 경험 설문이 있으면 서버 경험은 붙이지 않는다. 파트너·참여자·페르소나·별도 모드를 제외한다. | 큐의 `generateNextChapter`가 저장 manifest의 마지막 장에서만 `CodeDestiny` provider로 reader를 전달한다. `blocks[].paragraphs[]`·`advice`를 교정한다. 후속은 현재 본인 질문과 같은 분야만 읽고 `reply.text`에 가드를 적용한다. | 주요 장과 가격·`experienceKey`·고정 manifest·analysis를 재사용한다. 모델을 다시 선택하는 기존 전송도 핀을 다시 읽는다. 저장 응답 캐시에는 개인화 입력을 넣지 않는다. 본문은 시스템·스키마 포함 40,000 추정 토큰, 후속은 기존 continuation/tooLarge와 전체 40,000 검사를 통과해야 한다. |
 
-- 인생 경험을 처음 입력하는 순간에만 선택 동의 바텀시트. 거부해도 기존 서비스 동일.
-- 동의 없으면 API 403, 입력 UI 비노출.
-- 철회: `life_events`·`life_calibrations` 를 즉시 hard delete 한다(soft delete·배치 없음 — 보관 기간을 따로 둘 이유가 없다). 동의 이력은 남는다.
-- 연쇄 삭제 추가 지점(실측)
-  - 프로필 삭제는 권한을 확인한 카드의 문서 ID를 고정하고 카드·경험·캐시를 같은 트랜잭션에서 지운다. 사건 저장은 원래 카드와 동의 문서에 조건부 쓰기를 수행한다. 삭제 후 같은 profileId로 새 카드를 만들어도 지연된 저장·삭제와 이전 상담 핀을 재사용할 수 없다. 반려 캐릭터는 기존 후속 삭제 경로를 사용한다.
-  - 회원 탈퇴는 정산 보류 때 카드·경험·캐시를 정리하고 최종 익명화 트랜잭션에서 계정 동의 이력까지 지운다. 동의 변경은 활성 회원 문서에 쓰므로 탈퇴 전에 인증된 요청으로 동의를 되살릴 수 없다. 선택 동의를 새로 받으면 별도 동의 회차 ID를 발급한다.
-- 이미 생성·구매한 상담 결과는 유지한다(보관함 보존 정책). 이후 결과에만 반영하지 않는다.
-- 로그·에러 리포트에 메모 원문 금지. 관리자 화면에서도 기본 마스킹.
+- 모순 가드는 한국어 단일 과거 단정의 **연도·분야·반대 체감**이 모두 맞을 때만 교정한다. 인용·부정·가정·계획·복합 감정·여러 연도·다른 분야·제목은 보존한다. 서비스가 쓰는 반복 판정 `hasRepeatedReportPassage`의 공백 제외 24자 기준은 유지한다.
+- 영냥이 `withLifeEditorial`은 질문 없는 일반 단일 상담의 기존 목차에 장별 근거·쉬운 뜻·생활 예시·행동 기준을 부여한다. 질문형·융합형 대상은 `lifeConsultationManifest`를 사용한다. 저장된 분석·manifest가 생성 기준이다. 개인정보가 포함될 수 있는 마지막 장과 개인화한 이전 후속 본문은 새 후속 요청의 대화 맥락에서 제외한다. `permitted` 근거, 새 질문의 우선순위, `finishConversation`의 `answer`에만 적용되는 `used` 증가와 호출 예약 시 `calls` 증가는 기존 정책을 따른다.
 
-### 입력 대상 제한
+| 소비자 | mock에서 관측하는 요청·복구 경계 |
+|---|---|
+| 사주 AI | `saju-paid-delivery-recovery.test.js`에서 OFF·다른 ID일 때의 프롬프트, ON일 때 지정 그룹 한 곳, 기존 해시와 완료 결과·재개를 검사한다. |
+| 네오 | `neo-paid-delivery.test.js`의 초기·정제 실제 라우트가 이직/재정 질문에 맞는 경험을 한 곳에 보내고, 철회한 다음 정제는 경험 없이 완료하는지 검사한다. |
+| 운명의 찻집 | `paid-report-length-recovery.test.js`에서 실제 그룹 생성기의 provider 인자, 선택된 결과 필드, reader가 빈 경우의 원본 요청을 비교한다. |
+| 인연의 서 | `master-love-codex-paid-delivery.test.js`가 담당 장에 같은 분야를 한 번 보내고 다른 분야를 제외하는지, 재시도 때 revision이 달라지면 원본 요청으로 복구하는지 검사한다. |
+| 초융합 | `fusion-fortune.test.js`에서 유료 접근 후 신규 스냅샷 핀과 구형 무핀 재개를 비교하고, 그룹 generator의 provider 요청 중 최종 판정 한 곳만 경험을 받는지 확인한다. |
+| 영냥이 | `yeongnyangi-fusion-delivery.test.mjs`의 주문 동일성, `yeongnyangi-model-recovery.test.mjs`의 첫 모델→Flash 전환 때 철회·계산 근거 유지, `yeongnyangi-question-followup-storage.test.mjs`의 후속 분야·철회·기존 대화 재전송 범위를 검사한다. |
 
-- 1차는 본인 프로필(`isSelf`)만. 타인 프로필은 제3자 정보 동의 설계가 필요하므로 별도 결정.
-- 만 14세 미만: 가입 단계에서 이미 차단(`worker/lib/validation.js:160`, `worker/routes/auth.js:2716`). 기존 `guardianConsent` 계정은 로그인 차단. 동의 API 는 `legalConsents.age14AttestedAt` 이 있거나 요청이 `age14Attested: true` 를 보낼 때만 받는다(없으면 403 `AGE14_ATTESTATION_REQUIRED`).
+## P5·P6 사용자 흐름
 
-## 엔진별 연도 신호 (P3)
+사주 그래프는 기존 계산 곡선 아래 별도 레일과 연·월·분야·체감 목록을 그린다. 대운표는 해당 연도가 포함된 기존 구간에 ◆ 배지만 더한다. 계정·카드·계산 입력이 다르거나 오프라인에서 확인할 수 없으면 마커를 그리지 않는다. 다이어리는 서버 본인 타임라인을 읽고 `/profile/life/?profileId=…&monthly=1`을 연다. 같은 달의 체크인은 기존 항목을 다시 편집한다. 새 항목은 체감 미선택 상태로 열고 편집 취소는 서버에 쓰지 않는다. 로컬 다이어리의 본문과 날짜, 유료 다이어리·보상·알림 정책은 그대로다.
 
-모든 래퍼는 순수·결정적 함수. 기준 연도는 인자로 받는다(시간·랜덤 의존 금지). 위치는 `lib/life-calibration/`(서버 전용 엔진은 `worker/lib/life-calibration-signals.js`). 🔴 `lib/calibration/` 은 `.gitignore` 의 `calibration/`(관상 측정용 사용자 사진 커밋 금지 규칙)에 걸려 커밋되지 않으므로 쓰지 않는다.
+## P7 검증 기록
 
-| 엔진 | 쓸 함수 | 비고 |
-|---|---|---|
-| 사주 | `daeun()` `lib/korean-calendar/daeun.js:204`, `sexagenaryPillar` `lib/saju/experience-calibration.mjs`, `tenGodForStem` `app/saju/animal-destiny/engine/localSajuCalculator.ts:1138`, `buildLuckNatalInteractions` `worker/lib/life-book-ai-saju.js:480`, `evaluateLuckDynamics` `lib/saju/luck-dynamics.mjs:53`, 용신 `analyzeNatalCore().yongsinMethods` | `calculateNewYearFortuneData`(new-year-ai.js)는 테스트 export 뿐이고 DB 를 import 하므로 쓰지 않는다 |
-| 자미두수 | `yearFlowTheory(chart, year)` `app/_lib/ziwei-year-flow.ts:158` | 유년 명궁 + 사화. 월 단위 함수 미확인 |
-| 서양점성술 | `AstroTransits.period` `js/core/astro/transits.js:398` + 서버 `createSwissTransitLonsAt` `worker/lib/swiss-ephemeris.js:1195` | 일식표가 2036-08 까지 — 그 뒤 연도는 일식 신호 제외 |
-| 베다 | `buildVimshottariDasha(moonLon, birthUtc, now)` `worker/lib/vedic-derived-calculations.js:172` | 서버 Swiss 차트 필요 |
-| 숙요 | `calculateSukuyoForMoment`(`worker/lib/sukuyo-astronomy.js`) + 출생 수 거리 | `buildSukuyoYearlyFortuneResultV2` 점수는 출생 정보 시드 해시(천문 근거 없음, 2026-11-28 userId 시드 제거)라 보정에 쓰지 않는다 |
-| 타로 | — | 연도 신호 없음. LLM 블록에는 과거 경험·패턴 요약만 |
+- 360px·960px에서 mock을 사용하는 Chromium으로 사주 정적 셸의 P5 마커·목록과 실제 React·CSS 다이어리/편집 화면을 검수했다. P6는 키보드·터치를 확인했다. Android WebView와 앱인토스 실기기 검수는 남아 있다.
+- 고정 시각·난수와 mock을 사용해 기준 커밋 `73780fb186`와 같은 199개 입력을 준비했다. 기존 기대값을 갱신하지 않고 계산 contexts, 주문 ID, fingerprint, 가격, 저장 목차를 직접 비교해 모두 일치했다. 상담 편집·결제 복구 검사 범위는 [유료 LLM 상담 검수 기록](llm-service-editorial-coverage.md)을 따른다.
+- 캐시 적중 때 사주·자미·베다 추가 호출 0회, 철회/카드 재사용 뒤 늦은 저장 거부, 회원 탈퇴 전후 개인정보 정리와 실패 롤백을 네트워크 가드 아래 검증했다. 출생정보·메모 원문을 사용한 운영 검증은 수행하지 않았다.
 
-### P3 래퍼와 P4 서버의 연결
+## 출시 선행 조건과 롤백
 
-- 집계 `computeLifeCalibration({events, signals})` `lib/life-calibration/life-calibration.mjs` — 버전 `life-calibration-v1`, 정책 id `life-calibration-policy-v1`. 정책값은 v1 `CALIBRATION_POLICY` 를 그대로 읽는다(shrinkK 4, cap 0.15, minSignals 3, minYears 2). 식도 v1 과 같다: factor = clamp(raw × n/(n+4)) × 0.15, raw = (일치−불일치)/n. 강도 가중 없음. 마스터 프롬프트의 k=2·valence ±3 은 채택하지 않았다.
-- 결과: 엔진별 `overall`·`byDomain`(확장 분야 family·relocation·social·other 포함) + 분야별 엔진 나열 `domains`. 각 요약은 n·agree·disagree·years·direction·confidence(같은 방향 비율, 정확도 아님)·status(insufficient|applied)·factor·conflictFlag. 신호가 아닌 사건은 `unused` + 이유 코드(mixed-signal·not-a-signal:*·uncertain-memory·year-unavailable·boundary-ambiguous·neutral-period). 사용자 문구는 만들지 않는다.
-- `conflictFlag` = 불일치 방향 + 불일치 ≥ 3 + confidence ≥ 0.7 + 서로 다른 해 ≥ 2(`LIFE_CALIBRATION_POLICY` 에서만 조정).
-- 캐시: `lifeCalibrationInputHash`(`lc1-` + stableHash, 이벤트·키 순서 무관, 메모·channel 제외, 엔진 래퍼 버전·신호 포함) → `lifeCalibrationCacheFields` 가 LifeCalibration 모델의 inputHash·engineVersions(+aggregate)·result 를 만든다. computedAt 은 호출자가 넣는다(모듈은 시계를 읽지 않음).
-- 엔진 래퍼 상태 (신호 모양 `{engine, version, status, reason?, years:{y:{tone}}, months:{'y-m':{tone, periodYear}}}`):
-  - 사주 `sajuYearSignals` `lib/life-calibration/saju-signals.mjs` — 가능. v1 `analyzePeriods`·`resolveTones` 의 reading 판단을 그대로 쓴다(입춘·교운 경계 포함). 동결된 `analyzeNatalCore` 결과 + `cyclesFromDaeun(daeun())` 필요. 위 표의 `tenGodForStem`·`buildLuckNatalInteractions`·`evaluateLuckDynamics` 는 쓰지 않았다(v1 판단이 정본).
-  - 자미두수는 실제 명반의 `yearFlowTheory` 결과를 사용한다. expand→유리, guard→불리, mixed·calm→중립은 개발 정책이다. 한국 달력 코어의 음력 1월 1일 양력 날짜로 설을 찾는다. 설을 포함한 달 또는 월을 모르는 해는 전년과 당년의 판단이 다르면 ambiguous다.
-  - 베다는 로컬 Swiss의 사이드리얼 달·상승점 황경, 출생 UTC와 기존 마하·안타르 다샤 기간을 사용한다. 사건 월은 UTC 기준으로 범위를 잡고, 월 안에서 다샤가 바뀌면 ambiguous로 둔다. 열두 달 판단이 모두 같을 때만 연 신호를 쓴다. 상승궁 기준 1·5·9궁 +1, 6·8·12궁 −1은 해석용 개발 정책값이며 통계적 정확도를 나타내지 않는다. 누락 좌표와 계산 기간 밖은 unavailable이다.
-  - 숙요 `sukuyoYearSignals` — 조건부. 27수 순행 거리(`judgeDayFortune` 자리 등급)만 쓴다. 🔶 해마다 어느 시각의 달을 볼지(anchor) 미결정이라 호출자가 `yearMoonLongitudes`+`anchor` 를 넘기지 않으면 unavailable(`year-mansion-anchor-undecided`).
-  - 서양 `westernYearSignals` `lib/life-calibration/western-signals.mjs` — unavailable(`no-server-safe-pure-transit-path`). `AstroTransits` 는 정적 셸 전역, Swiss 는 비동기 WASM·env 의존. 붙일 때도 일식표 끝(2036-08) 뒤는 외삽하지 않는다.
-  - 타로 — 제외. 신호가 없는 엔진은 `no-adapter-input` 으로 채운다.
-- 테스트 `__tests__/ui/life-calibration-engine.test.mjs`: v1 집계와 수치 일치, 결정성·해시, 수축·상한, minSignals·minYears, 충돌 임계값, unavailable 처리, 래퍼가 입력을 바꾸지 않음, import 허용 가드(DB·env·http·swiss·LLM·`calculateLocalResult`·시계·난수 금지), 플래그 OFF 동일성(`lifeCalibrationOn` 기본 OFF + 런타임 코드가 보정 모듈을 import 하지 않음 — P4 에서 소비자를 붙일 때 이 허용 목록을 함께 갱신).
-- P4가 프로필의 원국·대운·명반·차트를 먼저 읽어 위 래퍼에 전달한다. 사주는 실제 시간대가 있으면 경도 미입력 시에도 그 시간대의 민간시를 유지하고, 베다는 출생 시각·위경도·시간대를 모두 요구한다.
+`worker/lib/engine-rollout.js`의 `LIFE_CALIBRATION_V1`은 기본 OFF이며 CSV의 `api,saju-ai,neo,tea-house,love-codex,fusion,yeongnyangi`를 구분한다. `true`는 전체 허용이므로 소비자별 출시에 사용하지 않는다. 입력 화면은 `lib/life-calibration/flags.mjs`와 `js/destiny-profile.js`의 `LIFE_CALIBRATION_INPUT_ENABLED=false`가 기본이다. 배포 SHA나 저장소 기본값만으로 실제 운영 환경 설정을 확정할 수 없다.
 
-## 충돌 처리 규칙
+처리방침 소스에는 2026-11-28 시행일 및 Google LLC Gemini API의 미국 국외 이전이 기재돼 있다. 인생 경험의 수집·전송·보유에 대한 별도 법무 검토·고지 시행과 운영 활성화 승인은 확인해야 한다. 초안과 기존 고지의 범위는 [선행 검토 문서](../security/privacy-drafts-2026-11-26.md)와 [인생 경험 문구 초안](../security/life-calibration-legal-draft-2026-11-28.md)을 따른다.
 
-- 보정값은 별도 층이다. 결과는 "기본 해석" + "당신의 경험 반영" 두 층으로 보이고, 기본 점수를 덮어쓰지 않는다.
-- 경험이 기본 판정과 반대로 강하게 일관되면 `conflictFlag`. LLM 은 조후·통관·대운 배경으로 재해석하고, 어느 쪽도 "틀렸다"고 하지 않는다.
-- 활성 임계값은 `LIFE_CALIBRATION_POLICY`의 불일치 3회·서로 다른 해 2개·일관성 0.7이다.
-
-## LLM 주입 패턴 (P4)
-
-- 공통 주입 지점(`lib/llm-client.ts` `applyOutputLocale`)에는 넣지 않는다. 모든 기능의 캐시 키가 바뀌고 프롬프트 바이트 고정 테스트가 깨진다.
-- 기존 패턴을 따른다: 기능별 opt-in 블록 헬퍼(예 `buildShinsalFactsBlock` `lib/saju/shinsal-facts-block.mjs`) + 소비자 CSV 롤아웃(`ENGINE_ROLLOUT_FLAGS`, `worker/lib/engine-rollout.js`). 이 기능의 키는 `LIFE_CALIBRATION_V1` — `lifeCalibrationOn(env, id)`(`worker/lib/engine-rollout.js`). `ENGINE_ROLLOUT_FLAGS` 에 넣지 않았으므로 기본 OFF. 소비자 id: `api`(P1b), 이후 LLM 소비자별 id.
-- 블록 ≤ 600 토큰. 동의·데이터가 없으면 블록 자체를 넣지 않는다(빈 블록 금지). 플래그 OFF 면 프롬프트 바이트 동일.
-- 모순 가드: 규칙 기반으로 연도+긍부정 표현 추출 → 위반 문장만 결정적 중립 치환(재생성 계층은 만들지 않는다 — 코딩 원칙 6, P4 결정). 결제 결과 보장 계약(`docs/context/ai-and-db.md`)을 따르며 결과를 막지 않는다.
-- 통과해야 할 가드: `config/ai-locale-call-inventory.json`(`scripts/audit-ai-locale-calls.mjs`), `verify:paid-llm-delivery`, 프롬프트 바이트 고정 테스트, CMS 카탈로그 커버리지, `verify-i18n-no-hardcoded-korean`.
-
-### P4 구현 (2026-11-28, 플래그 OFF)
-
-- 서버 계산 `loadSelfLifeCalibration`은 동의와 소유권을 확인한 뒤 메모를 제외한 사건 projection으로 sourceHash를 구한다. 같은 해시로 캐시가 적중하면 원국과 엔진을 호출하지 않는다. 미스일 때만 계산하며 저장 직전에 동의 회차와 입력을 다시 읽는다. 동의 철회·입력 교체·본인 카드 전환과 캐시 쓰기는 동의 문서의 조건부 갱신을 포함한 트랜잭션으로 직렬화한다. 엔진 예외가 들어간 결과는 재사용할 캐시에 저장하지 않는다.
-  - 엔진 하나가 던지면 그 엔진만 `unavailable: engine-error`(로그에는 엔진 이름·오류 코드만). 성별 없음 → 사주·자미 `gender-required`, 시각 모름 → 자미·베다 `birth-time-required`, 장소(위경도·tz) 없음 → 베다 `birth-place-required`.
-  - **숙요는 계속 unavailable**(연도 anchor 미결정), **서양은 계속 unavailable**(서버 경로 없음). 결정 전까지 대조에 쓰이지 않는다.
-  - `GET /api/life-calibration/calibration?profileId=`는 유효 캐시만 반환한다. `GET /api/life-calibration/timeline`은 로그인 계정의 본인 카드에서 연·월·분야·체감·입력 경로만 projection으로 읽으며 선택적 profileId를 검증한다. 둘 다 최신 동의가 필요하고 no-store다.
-- 블록 `lib/life-calibration/personal-history-block.mjs` `buildPersonalHistoryBlock(calibration)`: 결정적·≤600 토큰(넘으면 오래된 사건 줄부터 빼고, 그래도 넘으면 블록 없음). 엔진이 대조에 쓴(`used`) 사건만 (연도, 분야)로 모으고 같은 칸에 좋음·힘듦이 섞이면 버린다. 건강 분야는 받지 않는다. "직접 적은 기억·약한 참고 가중치"로만 설명하고 정확도·적중·운명 표현과 수치 노출을 금지한다.
-- 첫 소비자 = **사주 AI 상담(`saju-ai`)만.** 신살 블록과 같은 계약:
-  - 핀 `result.lifeCalibration = 'life-calibration-v1'`은 새 기록에만(`selectLifeCalibration`), 생성·재시도·재개는 `lifeCalibrationPinned`. 키 없는 기존 기록은 영구 off, 플래그를 비우면 핀이 있어도 off(킬 스위치).
-  - 블록은 payloadHash·promptDigest·기록 선점 **뒤**에 `attachSajuAILifeHistoryBlock` 이 붙이고 접두사(`buildSajuAISectionPromptPrefix`)에 들어간다. 해시·저장 결과·캐시 접미에 넣지 않아 플래그를 바꿔도 409 가 나지 않는다. 계산 모듈은 동적 import 라 OFF 경로는 읽지 않는다. 동의 없음·계산 실패·예산(`SAJU_AI_SHINSAL_PROMPT_BUDGET`) 초과는 블록만 뺀다.
-  - 🔴 클라이언트 v1 보정(`calibration` 본문 필드)은 건드리지 않았다. 다만 `SAJU_GYEOKGUK_AUTHORITY_V2:'true'` 에서 새 실행은 `buildPinnedSajuPrompt` 로 다시 빌드되어 클라이언트 `calibration` 을 쓰지 않는다(실측: calibrationApplied 0) — v1 클라이언트 경로는 새 실행에서 사실상 죽어 있다. 서버 경로가 `calibration` 필드를 거치지 않는 이유이기도 하다(그 필드는 payloadHash 에 들어가 플래그 전환 때 409).
-- 모순 가드는 같은 연도와 분야를 명시한 단일 과거 단정이 자기 보고와 충돌할 때만 그 문장을 고친다. 인용·부정·가정·다중 연도·다른 분야·복합 감정은 그대로 두며, 같은 그룹 안에서 같은 경험을 중복 교정할 때만 짧은 교정문의 반복을 정리한다.
-  - 🔴 중립 문장은 공백 뺀 24자 미만으로 둔다: `hasRepeatedReportPassage` 가 24자 이상 문장이 챕터 사이에 되풀이되면 결과를 버리기 때문이다(처음 쓴 긴 문장이 mock 에서 실제로 503 을 냈다). 테스트가 모든 분야에서 길이를 잰다.
-- 테스트: `__tests__/worker/life-calibration-compute.test.js`(동의·본인·사건 없음, 캐시 miss/hit/입력 변경, 엔진 실패 격리, 실제 사주 엔진 경로, 블록 결정성·토큰 상한·메모 미포함·금지어, 가드 치환·무해 입력), `__tests__/worker/life-calibration.test.js`(GET /calibration), `__tests__/worker/saju-paid-delivery-recovery.test.js`("life history block": OFF·다른 id 바이트 동일, ON 그룹마다 한 번·해시 동일·저장 안 함, 동의 없음·실패·킬 스위치, 가드 치환은 핀 기록만), 허용 목록 `__tests__/ui/life-calibration-engine.test.mjs`.
-- 남은 소비자(TODO, 각자 별도 작업): `neo`, `tea-house`, `love-codex`, `fusion`, `yeongnyangi`. 영냥이는 결제 지문(`service.ts` 231행 부근)에 닿지 않는 지점에 붙여야 한다.
-
-## 플래그
-
-- 서버는 `env.LIFE_CALIBRATION_V1`의 쉼표 구분 소비자 ID를 읽는다. 미지정 또는 빈 값은 OFF다. 클라이언트 입력은 `lib/life-calibration/flags.mjs`와 정적 셸 미러에서 제어한다. 단계적 출시에는 해당 소비자 ID만 사용하고 철회 시 서버 ID를 제거한다.
-
-## 화면 (P2·P5·P6)
-
-- 입력: 프로필 저장 직후 "한 걸음 더"(건너뛰기 가능), 인생 그래프 SVG + 목록 입력 대안 모드. 터치 타깃 44px 이상, 색만으로 좋음/힘듦을 구분하지 않음, `prefers-reduced-motion` 존중, transform·opacity 애니메이션만.
-- 즉시 피드백 "당신의 패턴" 한 줄은 템플릿 문장(LLM 호출 없음).
-- 정적 결과 오버레이: `js/saju-engine.js` `renderLifeGraph`(canvas)·`renderDaewun` 위에 ★/☾ 마커. 그래프와 대운표는 모두 `attachKasiDaewunBridge` 를 거친 KASI `daeun()` 값을 쓴다(2026-11-28 재확인, lunar-javascript 로더는 이미 제거됨).
-- 다이어리 "나의 흐름": 다이어리는 localStorage 전용이고 프로필 구분이 없다(`lib/diary/diary-store.js`, `lib/diary/diary-ext-store.js`). 서버 타임라인을 읽어 보여 주는 읽기 전용 탭부터. 확장 지점 `app/diary/page.tsx`, `DiaryDayView.tsx`. 큐레이션은 i18n authored 템플릿 라이브러리.
-- 캐릭터: 꿀꿀 운세는 연이, 영냥이 브랜드는 영냥이. 브랜드는 라우트 prefix 와 `'ggulggul'|'yeongnyangi'` prop 으로 구분(중앙 헬퍼 없음). 사용자 문자열은 전부 i18n 키(`i18n/authored/<ns>-NN.json`, `useTPick`).
-
-## P2 입력 UX (구현 2026-11-28, 플래그 OFF)
-
-- 라우트 `/profile/life/?profileId=<id>` (`app/profile/life/`). `layout.tsx` 가 noindex·canonical `/profile/life/` 를 걸고, `/profile` 비공개 prefix 라 sitemap 에 들어가지 않는다.
-- 흐름: 로그인 확인 → 동의 시트(처리방침 초안 문구, 만 14세 확인) → "본인 카드" 선택(`isSelf`) → 인생 그래프 SVG(연도 탭) / 목록 보기 전환 → 항목 편집 시트(영역·좋았어요/힘들었어요/둘 다·강도·확실도·메모 80자 이하) → 저장(`/api/life-calibration/events`). 상태 문자열: loading·signin·consent·self·edit·error.
-- 클라이언트: `app/_lib/life-calibration-client.ts`(API, 오류 코드별 안내), `lib/life-calibration/input-state.mjs`(순수 상태·검증), `note-sensitive-keywords.mjs`(메모에 질병·종교·정치·범죄 낱말이 있으면 확인 창만, 저장을 막지 않음). 메모 본문은 로그에 남기지 않는다.
-- 사주 v2 localStorage 보정값은 자동 업로드하지 않는다. 첫 진입 때 한 번 "불러오기" 제안 → 사용자가 확인한 항목만 편집 목록에 채워지고 저장은 사용자가 누를 때만.
-- 문구는 `i18n/authored/lifeCalibration-01.json`(ko·en·ja·zh-CN·zh-TW) → `public/i18n/*/lifeCalibration.json`. "학습 미사용"·정확도 단언·건강 태그·공포 문구 금지는 `__tests__/ui/life-calibration-input.test.mjs` 가 검사한다.
-- 진입점: 프로필 저장 성공 직후 "한 걸음 더" 링크(`js/destiny-profile.js` `_dpShowLifeCalibrationNudge`). 플래그 OFF 면 아무것도 그리지 않는다.
-- 플래그: `LIFE_CALIBRATION_INPUT_ENABLED` — `lib/life-calibration/flags.mjs` 와 정적 셸 미러 상수 `js/destiny-profile.js` 두 곳(테스트가 두 값의 일치를 강제). 켜는 법: 두 상수를 `true` 로 바꾸고 `npm run sync:public` → 배포. OFF 면 `/profile/life/` 는 안내 화면만 보이고 API 를 부르지 않는다.
-- 로컬 미리보기: `next dev` 에서만 `?lcPreview=1` 로 화면을 켠다(`NODE_ENV==='development'` 조건, 프로덕션 빌드에서는 무시 — 테스트로 고정).
-- 레이어: 시트·대화상자는 앱 크롬(헤더 z70·하단 내비 z960) 위(z1000~1030). 저장 바는 하단 내비 위로 오프셋(`.cd-activation-guide` 와 같은 계산).
-
-## 금지 사항
-
-- 건강 분야 태그. 메모 입력은 질병·종교·정치·범죄·타인 실명 안내 + 키워드 감지 시 저장 전 확인 모달(차단 아님). 키워드 목록은 i18n 과 분리된 설정 파일.
-- 메모 원문을 로그·지표·상담 프롬프트에 전달하지 않는다.
-- "정확도 ○○% 보장", "100% 적중" 같은 표현. "당신의 경험을 반영한 맞춤 해석" 수준으로만.
-- 주의 시기를 피할 수 없는 불행으로 단정하거나 공포를 조장하는 문장. 의료·법률·투자 판단.
-- 동의 문구의 "AI 학습에 사용되지 않음" 표기 — Gemini 데이터 보존·학습 설정을 확인하기 전까지 금지(레포에 근거 없음).
-
-## 출시 선행 조건
-
-- 처리방침 소스에는 시행일 2026-11-28과 Google LLC의 Gemini API(미국) 국외 이전이 기재돼 있다. 인생 경험 항목의 선택 수집·전송 범위·보유 기간에 대한 검토 및 고지 시행, 별도 운영 활성화 승인은 확인이 필요하다.
-- 인생 보정 법무 문구 초안: [life-calibration-legal-draft-2026-11-28](../security/life-calibration-legal-draft-2026-11-28.md). 게시 전 개인정보 전문가 검토.
-
-## Phase 계획
-
-- [x] P0 진단(읽기 전용) — 2026-11-28
-- [x] P1a 설계 문서·법무 초안(이 문서)
-- [x] P1b 데이터 모델·API·연쇄 삭제 (RED: DB, 2026-11-28 승인, 플래그 OFF)
-- [x] P2 입력 UX (2026-11-28, 플래그 OFF — 위 "P2 입력 UX" 절)
-- [x] P3 보정 엔진(래퍼·순수 함수·테스트: 결정성, 수축, 플래그 OFF 동일성, `calculateLocalResult` 불변) — 2026-11-28, 위 "P3 구현" 절
-- [x] P4 서버 계산·캐시·LLM 블록·모순 가드 — 2026-11-28, 플래그 OFF, 첫 소비자 saju-ai 만(위 "P4 구현" 절). 남은 소비자: neo·tea-house·love-codex·fusion·yeongnyangi
-- [ ] P5 사주 정적 결과 오버레이
-- [ ] P6 다이어리 "나의 흐름"·월간 체크인
-- [ ] P7 검증(360px·960px·Android WebView·앱인토스 실화면)·출시
-
-전달 흐름은 저장소 규칙을 따른다(2026-11-28 결정): main 직접 작은 커밋, 플래그 OFF 로 숨김, 브랜치·PR 없음, 스테이징 검증은 출시 전에만.
-
-## 🔶 미결정 항목 (기본값)
-
-1. 충돌 임계값 — 같은 방향 3회 이상 + confidence 0.7
-2. 타인 프로필 입력 — 1차 제외
-3. 다이어리 LLM 확장판 — 1차는 무료 템플릿만(과금 연결 시 결제 문서 절차)
-4. 입력 보상 월정석 — 1차 없음. 제공하더라도 동의 거부 불이익 없음 원칙과 충돌하지 않게 '입력 보상'으로만
-5. 연도 입력 상한 12개(v1 maxEntries 40, 사주 AI 8 사이), 월간 체크인 월 1회
-
-## 범위 밖 기존 결함 (보고만)
-
-- 인생 경험 선택 수집·이용 및 국외 이전 범위의 법무·운영 확인은 위 출시 선행 조건을 따른다.
-- ~~프로필 삭제 때 `profile_pets` 가 지워지지 않는다~~ — 2026-11-28 수정(`deleteProfilePetData`).
-- ~~인생 그래프 대운이 lunar-javascript 계산~~ — 이미 KASI 브리지로 고쳐져 있음(2026-11-28 확인).
-- `worker/routes/sukuyo.js`의 옛 `buildSukuyoYearlyFortuneResult` 시드는 auth.userId와 profileId를 포함한다. 별도 `worker/lib/sukuyo-yearly.js`의 V2 구현과 구분한다. 인생 보정은 두 연운 점수 함수를 호출하지 않는다. 기존 숙요 상품의 읽기·점수 정책은 별도 과제다.
+1. 활성화 승인이 있을 때 `api`와 해당 소비자만 선택하고 입력·동의·철회·기존 구매 복구를 확인한다. 입력 화면의 정적 미러도 함께 검증한다.
+2. 소비자 롤백은 해당 ID를 제거한다. 이후 새 선택과 기존 핀의 추가 전송이 중단된다. 사용자가 철회·삭제할 수 있도록 API 운영 상태는 별도로 관리한다.
+3. 코드 롤백은 문제 변경 단위만 역순으로 되돌린다. 이미 저장한 목차·분석 버전·결과·구형 키 없는 체크포인트의 읽기 경로, 카드 삭제와 탈퇴 시 개인정보 파기, 기존 결제·환불·재시도 권한은 보존한다. 기능을 끄기 위해 사용자 데이터나 완료 결과를 일괄 변경할 필요가 없다.
