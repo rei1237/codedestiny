@@ -179,13 +179,13 @@ export async function releaseFusionDeliveryLease({ userId, requestId, lease }) {
 }
 
 /** Private, owner-bound resume input and calculated context. Never included in lists. */
-export async function saveFusionGenerationSnapshot({ userId, requestId, input, context, calculatedAt, lease }) {
+export async function saveFusionGenerationSnapshot({ userId, requestId, input, context, calculatedAt, lease, history }) {
   try {
     const owner = text(userId, 120), key = text(requestId, 180);
     if (!owner || !key || !context || JSON.stringify({ input, context }).length > 1000000) throw resultStorageUnavailable(key);
     const existing = await FusionFortuneConsultation.findOne({ userId: owner, idempotencyKey: key }).lean();
     if (existing?.generationSnapshot?.context || existing?.status === "completed") return existing.generationSnapshot;
-    const snapshot = { input, context, calculatedAt, requestId: key, attempts: {} };
+    const snapshot = { input, context, calculatedAt, requestId: key, attempts: {}, ...(history ? { history } : {}) };
     const saved = await FusionFortuneConsultation.findOneAndUpdate(
       { userId: owner, idempotencyKey: key, generationSnapshot: null, status: { $nin: CLOSED_STATUSES }, ...fusionLeaseFilter(lease) },
       { $set: { generationSnapshot: snapshot }, $setOnInsert: { id: newConsultationId(), userId: owner, idempotencyKey: key, result: {}, status: "partial", stage: 1, qualityTier: "partial" } },

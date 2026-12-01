@@ -1132,3 +1132,39 @@ describe("premium Pro groups fall back to Flash (2026-10-30 gemini-2.5-pro 404)"
     expect(calls(providerCall)[0]).toEqual(["integration", "gemini-2.5-flash", null]);
   });
 });
+
+it('sends opted-in history only in the verdict request and keeps snapshot identity outside the prompt', async () => {
+  const calls = Object.fromEntries(['saju','ziwei','vedic','sukuyo','astrology','tarot'].map(key => [key,0]));
+  const {context} = await buildFusionFortuneContext(input, {adapters:fusionAdapters(calls)});
+  const captured = [];
+  const providerCall = async (_env, prompt, options) => {
+    const group = FUSION_SECTION_GROUP_SPECS.find(item => item.id === options.logContext.sectionGroup);
+    captured.push({id:group.id, prompt, cached:options.geminiCachedContent});
+    return {ok:true, provider:'gemini', text:JSON.stringify(buildFusionGroupPayload(group, context.tarotSpread.cards))};
+  };
+  const output = await runFusionStages({ input, context, providerCall,
+    readHistory: async () => captured.some(row => row.id === 'verdict') ? null : {block:'[mock voluntary history]', facts:[]},
+    env:{ENABLE_FUSION_FORTUNE_REAL_LLM:'true', ALLOW_FUSION_FORTUNE_REAL_LLM:'true', GEMINIF_API_KEY:'mock-only'} });
+  expect(output.second.deliverable).toBe(true);
+  expect(captured.filter(row => row.prompt.includes('[mock voluntary history]')).map(row => row.id)).toEqual(['verdict']);
+  expect(captured.filter(row => row.id === 'verdict').length).toBeGreaterThan(1);
+  expect(captured.find(row => row.id === 'verdict').cached).toBeUndefined();
+});
+
+it('pins self history on new snapshots after paid access and keeps old snapshots and normalized input stable', async () => {
+  const base = {input:{...input, historyProfileId:'self'}, userId:'user', requestId:'history-new',
+    store:emptyStore(), resolvePaidAccess:paidAccess, contextBuilder, env:{LIFE_CALIBRATION_V1:'fusion'}};
+  let snapshot, invocation;
+  const generator = async args => { invocation = args; return {result:{},deliverable:false}; };
+  const loadHistory = jest.fn(async () => ({status:'ok', sourceHash:'fixture-revision'}));
+  await generateFusionFortuneRequest({...base, generator, loadHistory, onSnapshot:async row => {snapshot=row; return row;}});
+  expect(snapshot.history).toEqual({lifeCalibration:'life-calibration-v1',lifeHistoryRevision:'fixture-revision',profileId:'self'});
+  expect(snapshot.input.historyProfileId).toBeUndefined();
+  expect(JSON.stringify(snapshot.context)).not.toContain('fixture-revision');
+  expect(typeof invocation.readHistory).toBe('function');
+  const legacy = {...snapshot}; delete legacy.history;
+  loadHistory.mockClear();
+  await generateFusionFortuneRequest({...base, store:emptyStore(), generator, loadHistory, priorSnapshot:legacy});
+  expect(invocation.readHistory).toBeUndefined();
+  expect(loadHistory).not.toHaveBeenCalled();
+});

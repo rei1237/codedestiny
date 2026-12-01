@@ -1,3 +1,6 @@
+import { pinConsultationHistory, readConsultationHistory } from "./consultation-life-history.js";
+import { guardLifeHistoryContradiction } from "../../lib/life-calibration/personal-history-block.mjs";
+import { analyzeQuestionIntent } from './question-intent.js';
 import {appendQuestionFit} from './question-fit.js';
 import { selectAnswerVoice } from "./consultation-answer-contract.js";
 import { GEMINI_PROSE_MODEL, isGeminiProModel, proFallbackCause, selectGeminiModel } from "../../lib/gemini-model-policy.js";
@@ -1323,6 +1326,7 @@ export function scrubFusionPlan2Assembly(composed, context, requestId = "") {
 }
 
 export async function generateFusionFortuneWithRealLLM({
+  readHistory,
   input = {},
   context = {},
   env = {},
@@ -1349,6 +1353,13 @@ export async function generateFusionFortuneWithRealLLM({
   const groups = fusionGroupsForStage(stageNumber, context);
   if (!groups.length) throw Object.assign(new Error("FUSION_FORTUNE_INVALID_STAGE"), { code: FUSION_FORTUNE_ERROR_CODES.INVALID_INPUT });
   const prior = priorResult && typeof priorResult === "object" ? priorResult : {};
+  // Keep a purchased verdict for display; never reuse prose from its personalized call in later requests.
+  const promptSections = sections => {
+    if (!readHistory) return sections;
+    const verdict = groups.find(group => group.keys.includes("finalVerdict"));
+    if (!verdict) return sections;
+    return Object.fromEntries(Object.entries(sections).filter(([key]) => !verdict.keys.includes(key)));
+  };
   // 🔴 데드라인 시계는 요청 시작 시점(결제 증빙 직후)부터 돈다. 컨텍스트 빌드(6개 계산기)가
   //    LLM 그룹보다 먼저 같은 예산을 소모하므로, 여기서 새로 시작하면 컨텍스트 시간이 예산에
   //    안 잡혀 Cloudflare 엣지 한도(~100s)를 넘겨 요청이 도중에 죽는다.
@@ -1435,7 +1446,7 @@ export async function generateFusionFortuneWithRealLLM({
     if (context.version === FUSION_EXPERT_VERSION && group.stage === 1) await emitFusionFortuneStage(onStage, group.id, { phase: "analysis_start", status: "running" });
     // responseSchema below already carries every key, descriptor and array minimum.
     // Keep the display prompt intact; send each schema only once to the provider.
-    const groupPrompt = buildFusionGroupCallPrompt({ context, group, priorSections: { ...prior, ...merged }, extraInstruction, referenceDate: now, env });
+    const groupPrompt = buildFusionGroupCallPrompt({ context, group, priorSections: promptSections({ ...prior, ...merged }), extraInstruction, referenceDate: now, env });
     groupPrompt.systemPrompt = appendQuestionFit(groupPrompt.systemPrompt,{service:'fusion-fortune',question:input.concern,owner:'integration and verdict: final synthesis; existing consultationPlan question assignments remain',locale:input.locale});
     let model = modelFor(group);
     if (Number(attemptCounts[attemptId] || 0) >= attemptLimit) return { ok: savedValid, group, value: savedValid ? saved : undefined, issue: "budget_exhausted" };
@@ -1450,10 +1461,21 @@ export async function generateFusionFortuneWithRealLLM({
     // almost always a cut-off answer (salvage drops the cut key), so it gets twice the room; the base stays the cost plan.
     const plannedTokens = fusionGroupTokens(group, env, context);
     const groupTokens = !savedValid && Number(attemptCounts[attemptId]) > 1 ? Math.max(plannedTokens, Math.min(32768, plannedTokens * 2)) : plannedTokens;
+    let appliedHistory = null;
     const send = async (callModel, callTimeoutMs, request = groupPrompt) => {
       providerCalls += 1;
       try {
-        return await providerCall(env, request.userPrompt, {
+        let userPrompt = request.userPrompt;
+        appliedHistory = null;
+        if (readHistory && group.keys.includes("finalVerdict") && attempts === 1) {
+          const history = await readHistory();
+          if (history) {
+            const extended = userPrompt + "\n\n" + history.block;
+            const size = estimateFusionPromptTokens(extended) + estimateFusionPromptTokens(groupPrompt.systemPrompt) + estimateFusionPromptTokens(JSON.stringify(request.geminiSchema || {}));
+            if (size <= FUSION_SHINSAL_PROMPT_BUDGET) { userPrompt = extended; appliedHistory = history; }
+          }
+        }
+        return await providerCall(env, userPrompt, {
           systemPrompt: groupPrompt.systemPrompt,
           responseMimeType: "application/json",
           // 🔴 구조화 출력을 켜는 유일한 지점이다 — 다른 호출부는 이 옵션을 세우지 않으므로
@@ -1476,7 +1498,7 @@ export async function generateFusionFortuneWithRealLLM({
           fallbackToWorkersAI: false,
           // 🔴 묶음마다 같은 접두사(공통 규칙 + 1단계 요약 + 서버 컨텍스트)를 정가로 다시 보내지
           //    않는다. 접두사 제거는 llm-client 가 전송 직전에만 하므로 userPrompt 는 전체로 둔다.
-          geminiCachedContent: contextCaches.get(callModel) || undefined,
+          geminiCachedContent: appliedHistory ? undefined : contextCaches.get(callModel) || undefined,
           logContext: { requestId: text(requestId, 120), featureKey: "fusion_fortune", stage: stageNumber, sectionGroup: group.id },
         });
       } catch (error) {
@@ -1520,6 +1542,9 @@ export async function generateFusionFortuneWithRealLLM({
     //    검증을 통과해 총 분량 상한을 넘기고, 유료 사용자에게 품질 저하 고지가 나간다(8차 실측).
     const rawPicked = pickKeys(parsed.value, group.keys);
     const picked = normalizeFusionProseWhitespace(rawPicked);
+    if (appliedHistory && typeof picked.finalVerdict?.rationale === "string") {
+      picked.finalVerdict.rationale = guardLifeHistoryContradiction(picked.finalVerdict.rationale, appliedHistory.facts).text;
+    }
     if (isPremiumFusion(context)) {
       const savedPlan = merged.consultationPlan || prior.consultationPlan;
       if (group.id === "saju" && validFusionConsultationPlan(savedPlan)) picked.consultationPlan = savedPlan;
@@ -1605,7 +1630,7 @@ export async function generateFusionFortuneWithRealLLM({
     const model = modelFor(group);
     if (profile.contextCache === false || contextCaches.has(model) || remainingMs() <= profile.tailReserveMs) continue;
     contextCaches.set(model, await createGeminiContextCache(env, {
-      prefix: buildFusionSectionPromptPrefix({ context, stage: stageNumber, priorSections: prior }),
+      prefix: buildFusionSectionPromptPrefix({ context, stage: stageNumber, priorSections: promptSections(prior) }),
       systemPrompt: buildFusionSectionSystemPrompt(context),
       model,
       reasoningTask: isPremiumFusion(context) && model === groupModel(group) ? fusionReasoningTask(group) : undefined,
@@ -1842,7 +1867,9 @@ export async function buildFusionFortuneStatus({ userId = "", enabled = true } =
  * STAGE_ONE_MISSING(409, retryable) 로 돌려보내 클라이언트가 1단계부터 다시 잇게 한다.
  * 결제 증빙은 두 단계 모두 같은 requestId 로 조회만 한다(재과금·쓰기 없음).
  */
-export async function generateFusionFortuneRequest({ input = {}, userId = "", requestId, dateKey, store, resolvePaidAccess, now = new Date(), contextBuilder = buildFusionFortuneContext, generator = generateFusionFortuneWithConfiguredLLM, env = {}, onStage, abortSignal, onDelivery, onCheckpoint, stage = 1, priorResult = null, priorGenerationSource = "", priorSnapshot = null, onSnapshot, onAttempt, onReserved, onReleased, onRecoveryRequested, onDeferred, budget = "interactive" } = {}) {
+const loadFusionHistory = async (env, args) => (await import("./life-calibration-compute.js")).loadSelfLifeCalibration(env, args);
+
+export async function generateFusionFortuneRequest({ input = {}, loadHistory = loadFusionHistory, userId = "", requestId, dateKey, store, resolvePaidAccess, now = new Date(), contextBuilder = buildFusionFortuneContext, generator = generateFusionFortuneWithConfiguredLLM, env = {}, onStage, abortSignal, onDelivery, onCheckpoint, stage = 1, priorResult = null, priorGenerationSource = "", priorSnapshot = null, onSnapshot, onAttempt, onReserved, onReleased, onRecoveryRequested, onDeferred, budget = "interactive" } = {}) {
   if (!text(userId)) return { ok: false, status: 401, error: FUSION_FORTUNE_ERROR_CODES.AUTH_REQUIRED, message: "로그인이 필요합니다." };
   const stageNumber = Number(stage) || 1;
   if (stageNumber !== 1 && stageNumber !== 2) return { ok: false, status: 400, error: FUSION_FORTUNE_ERROR_CODES.INVALID_INPUT, message: "입력 정보를 확인해 주세요." };
@@ -1898,7 +1925,15 @@ export async function generateFusionFortuneRequest({ input = {}, userId = "", re
     // 신살 사실 블록 핀도 새 전문가 판 계산 컨텍스트에만 박는다. 핀 없이 저장된 세션은 플래그를 켜도 끝까지 off 다.
     // 핀은 비공개 스냅샷 컨텍스트에만 남고 입력 식별자·캐시 접두사·프롬프트 투영에는 들어가지 않는다.
     if (!priorSnapshot?.context && !priorResult && contextResult.context?.version === FUSION_EXPERT_VERSION && selectShinsalFacts(env, "fusion")) contextResult.context = { ...contextResult.context, shinsalFacts: selectShinsalFacts(env, "fusion") };
-    if (!priorSnapshot?.context && typeof onSnapshot === "function") await onSnapshot({ requestId: safeId, input: normalized, context: contextResult.context, calculatedAt: calculationDate.toISOString(), lease: deliveryLease });
+    let history = priorSnapshot?.history;
+    if (!priorSnapshot && !priorResult && onSnapshot && typeof input.historyProfileId === "string" && input.historyProfileId.length <= 80) {
+      const pin = await pinConsultationHistory(env, "fusion", userId, input.historyProfileId, loadHistory);
+      if (pin) history = { ...pin, profileId: input.historyProfileId };
+    }
+    if (!priorSnapshot?.context && typeof onSnapshot === "function") {
+      const saved = await onSnapshot({ requestId: safeId, input: normalized, context: contextResult.context, calculatedAt: calculationDate.toISOString(), lease: deliveryLease, ...(history ? { history } : {}) });
+      if (saved?.context) history = saved.history;
+    }
     if (typeof onDeferred === 'function' && await onDeferred()) {
       await store.release(reservation, now);
       return { ok: true, status: 202, requestId: safeId, stage: stageNumber, nextStage: stageNumber, stageStatus: 'partial', result: priorResult || {}, retryable: true, automaticRetryAllowed: true };
@@ -1909,7 +1944,7 @@ export async function generateFusionFortuneRequest({ input = {}, userId = "", re
     //    컨텍스트 시간이 예산에 안 잡혀 Cloudflare 엣지 한도(~100s)를 넘겨 요청이 도중에 죽는다.
     const expertMeta = { version: FUSION_EXPERT_VERSION, calculationVersion: FUSION_EXPERT_VERSION, promptVersion: FUSION_EXPERT_VERSION, identity, locale: normalized.locale, calculatedAt: calculationDate.toISOString(), pendingStage: stageNumber, complete: false };
     const withMetadata = (value) => normalized.contextVersion === 2 ? { ...value, ...(isPremiumFusion(normalized) ? { reportVersion: normalized.reportVersion } : {}), expertMeta: { ...expertMeta, systems: Object.fromEntries(["saju", "ziwei", "vedic", "sukuyo", "astrology", "tarot"].map((system) => [system, { calculation: "complete", analysis: validFusionSignals(value?.[`${system}Section`], system, contextResult.context) ? "complete" : "pending" }])) }, tarotCards: contextResult.context.tarotSpread?.cards || [] } : value;
-    const generated = await generator({ input: normalized, context: contextResult.context, onAttempt: typeof onAttempt === "function" ? (groupId, attemptOptions) => onAttempt(groupId, deliveryLease, attemptOptions) : undefined, env, requestId: safeId, userId, onStage, now: calculationDate, abortSignal, deadlineStartAt: startedAt, stage: stageNumber, priorResult, priorGenerationSource, priorSnapshot, budget,
+    const generated = await generator({ ...(history ? { readHistory: () => readConsultationHistory(env, "fusion", history, userId, history.profileId, loadHistory, normalized.concern ? analyzeQuestionIntent(normalized.concern).primary : null) } : {}), input: normalized, context: contextResult.context, onAttempt: typeof onAttempt === "function" ? (groupId, attemptOptions) => onAttempt(groupId, deliveryLease, attemptOptions) : undefined, env, requestId: safeId, userId, onStage, now: calculationDate, abortSignal, deadlineStartAt: startedAt, stage: stageNumber, priorResult, priorGenerationSource, priorSnapshot, budget,
       onCheckpoint: typeof onCheckpoint === "function" ? (value) => onCheckpoint({ requestId: safeId, lease: deliveryLease, result: withMetadata(value), generationSource: "gemini_partial", qualityTier: "partial", stage: stageNumber, nextStage: stageNumber, status: "partial" }) : undefined,
     });
     if (generated?.result && normalized.contextVersion === 2) {

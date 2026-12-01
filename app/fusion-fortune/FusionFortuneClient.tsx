@@ -4,6 +4,8 @@ import MasterRoomScene from '@/app/components/expert-consulting/MasterRoomScene'
 import {useTossExpertPrice} from "@/app/_lib/use-toss-expert-price";
 import type {TossTeaPriceComponent} from "@/src/features/fortune-tea-house/lib/tossPriceSelection";
 import {tossExpertResultHref} from "@/lib/fortune/toss-expert-result.mjs";
+import { LIFE_CALIBRATION_INPUT_ENABLED } from "@/lib/life-calibration/flags.mjs";
+import type { AiPrefillSeed } from "@/app/_lib/ai-prefill-seed";
 import SavedBirthProfilePicker from "@/app/components/SavedBirthProfilePicker";
 import { trackConsultationCompleted } from '@/lib/analytics';
 import BirthTimeInput from "@/app/components/BirthTimeInput";
@@ -121,6 +123,7 @@ const FUSION_HANDOFF_KEY = "cdGuardianFusionHandoffV1";
  * 재시도가 "같은 결제 · 다른 질문"으로 나간다(2026-09-03: birthPlace 가 조용히 빠졌다).
  */
 type FusionRequestBody = {
+  historyProfileId?: string;
   locale?: string;
   contextVersion?: number;
   reportVersion?: string;
@@ -2080,6 +2083,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
   /** 그 결제로 실제로 보낸 입력. 재시도는 폼이 아니라 이것을 보낸다. */
   const paidRequestBodyRef = useRef<FusionRequestBody | null>(null);
   const requestAbortRef = useRef<AbortController | null>(null);
+  const historySelection = useRef<{ seed: AiPrefillSeed; owner: string } | null>(null);
   const profileTouchedRef = useRef(false);
   const coreDialogRef = useRef<HTMLDialogElement>(null);
   const { seed: profileSeed, seedVersion } = useAiProfileSeed();
@@ -2533,7 +2537,14 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
       setError(expertCopy.required); return;
     }
     // 결제 전에 한 번 만들어 둔다 — 재개 서술자가 이 입력을 그대로 싣고 리다이렉트를 건너간다.
+    const selection = historySelection.current;
+    const seed = selection?.seed;
+    const sameSelectedBirth = LIFE_CALIBRATION_INPUT_ENABLED && !resumed && seed?.profileId && selection?.owner === currentFusionOwner()
+      && seed.birthDate === form.birthDate && seed.birthTime === form.birthTime && !form.birthTimeUnknown
+      && !seed.isLeapMonth && seed.calendarType === form.calendarType && seed.gender === form.gender && selectedPlace
+      && seed.latitude && seed.longitude && Number(seed.latitude) === selectedPlace.lat && Number(seed.longitude) === selectedPlace.lon && seed.timezone === selectedPlace.tz;
     const formRequestBody: FusionRequestBody = {
+      ...(sameSelectedBirth ? { historyProfileId: seed.profileId } : {}),
       contextVersion: 2,
       reportVersion: FUSION_PREMIUM_V2,
       locale: getCurrentLoadingLocale(),
@@ -3002,7 +3013,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
             </span>
           </p>
           {guardianHandoff && <p className={styles.handoffNotice}>{copy.guardianHandoffPrefix}<strong>{guardianHandoff.topic}</strong>{copy.guardianHandoffSuffix}</p>}
-          <SavedBirthProfilePicker calendarMode="lunar" disabled={loading} onSelect={seed => { profileTouchedRef.current = true; setForm(previous => ({...previous, birthDate:seed.birthDate || "", birthTime:seed.birthTimeUnknown ? "" : seed.birthTime || "", birthTimeUnknown:Boolean(seed.birthTimeUnknown), calendarType:seed.calendarType || "solar", gender:seed.gender === "male" || seed.gender === "female" ? seed.gender : "unspecified", nickname:seed.name || "", birthPlaceKey:""})); }} />
+          <SavedBirthProfilePicker calendarMode="lunar" disabled={loading} onClear={() => { historySelection.current = null; }} onSelect={seed => { historySelection.current = { seed, owner: currentFusionOwner() }; profileTouchedRef.current = true; setForm(previous => ({...previous, birthDate:seed.birthDate || "", birthTime:seed.birthTimeUnknown ? "" : seed.birthTime || "", birthTimeUnknown:Boolean(seed.birthTimeUnknown), calendarType:seed.calendarType || "solar", gender:seed.gender === "male" || seed.gender === "female" ? seed.gender : "unspecified", nickname:seed.name || "", birthPlaceKey:""})); }} />
         </div>
         {/* "무엇을 받는가" 를 폼 **맨 앞**에 둔다. 히어로 CTA 가 가치 섹션을 건너뛰고 이 폼으로
             바로 점프하기 때문에, 전에는 이 카드가 제출 버튼 바로 위에 있어 사용자가 입력을
