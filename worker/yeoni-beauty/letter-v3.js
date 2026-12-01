@@ -41,7 +41,7 @@ export const LETTER_SKIN_REFERENCES = [
 
 export function buildBeautyLetter(result, preferences) {
   const [primary, ...additional] = result.theme.candidates.map(element => palettes[element]);
-  const colors = primary.colors.map(([name, hex]) => ({ name, hex }));
+  const colors = [...primary.colors, ...additional.map(item => item.colors[1])].map(([name, hex]) => ({ name, hex }));
   const support = additional.map(item => item.colors[1][0]);
   const themeName = [primary, ...additional].map(item => item.element).join(' · ');
   const chapters = structuredClone(BEAUTY_CHAPTERS_V3);
@@ -60,6 +60,11 @@ export function buildBeautyLetter(result, preferences) {
   sections.makeup.unshift({ title: '지금 가진 색으로 시작해요', paragraphs: [result.makeup.step + ' ' + result.makeup.why +
     (result.makeup.optional ? ' ' + result.makeup.optional : ' 이 한 곳에서 마쳐도 좋아요.'),
     '화장을 쉬고 싶다면 ' + colors[0].name + ' 계열 옷감이나 소품을 얼굴 가까이 대보세요. 같은 빛을 스카프 끝에 두면 피부에 색을 얹지 않고도 오늘의 분위기를 가져갈 수 있어요.'] });
+  sections.makeup.splice(1, 0, { title: '내 옷장에서 맞춰 보는 한 벌', paragraphs: [
+    colors[2].name + ' 계열의 재킷이나 가디건을 바탕으로 입고, ' + colors[0].name + ' 계열을 얼굴 가까운 스카프에 놓아 보세요. 색이 강하게 느껴진다면 스카프를 가방 손잡이에 묶어 면적을 줄여요.',
+    support.length ? '함께 나온 후보색 ' + support.join(' · ') + ' 중 옷장에 있는 색 하나를 골라요. 같은 재킷에 그 색 셔츠와 흰 셔츠를 번갈아 대보고, 자연광에서 마음에 든 조합을 남겨요.'
+      : colors[1].name + ' 계열을 가방이나 신발 한 곳에만 더해 두 조합을 비교해 보세요.',
+  ] });
   const minutes = preferences.routineMinutes;
   const time = typeof minutes === 'number' ? '선택한 ' + minutes + '분 안에서, ' : '아직 시간을 정하지 않았다면, ';
   sections.shine.unshift({ title: '당신이 고른 관리 순서', paragraphs: [

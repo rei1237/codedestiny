@@ -1,3 +1,4 @@
+import {withoutSingleYongshinText} from '../../../lib/saju-authority-consumer.js';
 import {buildSajuAdvancedFactors} from '../../../lib/saju-ai-prompt.js';
 import {explanationFacts} from '../shared/privacy';
 import type {DomainContext} from '../shared/contracts';
@@ -60,7 +61,10 @@ export function withSajuCycleEvidence(context:DomainContext,asOf:string):DomainC
     const text=String(value||'');return [key,{g:text[0]||'',j:text[1]||''}];
   }));
   const source={pillars,power:values.strengthHeuristic,jong:values.jong,promptConfig:values.advancedFactors.promptConfig};
-  const calculate=(rows:Row[])=>projectAdvancedFactors(buildSajuAdvancedFactors(source,undefined,{luckRows:rows}));
+  const calculate=(rows:Row[])=>{
+    const factors=buildSajuAdvancedFactors(source,undefined,{luckRows:rows});
+    return projectAdvancedFactors(context.approvedSajuProjection==='candidate-facts-v1'?withoutSingleYongshinText(factors) as Row:factors);
+  };
   const natal=calculate([]);
   // This recalculation only strips decade rows; the seal below must not turn its judgment into the approved one.
   natal.gyeokguk={...natal.gyeokguk,...pick(projectAdvancedFactors(values.advancedFactors).gyeokguk,GYEOKGUK_JUDGMENT)};

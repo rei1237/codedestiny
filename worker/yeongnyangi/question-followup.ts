@@ -92,7 +92,9 @@ export async function questionConversation(env:any,userId:string,id:string,body:
  const budgetGuide=Array.isArray(budget)&&budget.length===2&&budget.every((n:unknown)=>Number.isSafeInteger(n)&&Number(n)>0)?budget:null;
  const {contract:recognitionContract,delivery:recognitionDelivery,...recognition}=buildRecognition(explanationFacts(facts) as Evidence[],Object.keys(snapshot.analysis.contexts),'followup');
  const counsel=readerCounsel(false,false);
+ const sajuContext=snapshot.analysis.contexts.saju;
  const payload={question,topic,focusFactIds,contract:snapshot.analysis.consultation,
+   ...(sajuContext?.approvedSajuProjection==='candidate-facts-v1'?{approvedSajuRules:sajuContext.approvedSajuRules}:{}),
    readerCounselVersion:counsel.version,
    recognition,
    ...(budgetGuide?{answerTargetChars:budgetGuide,answerLengthGuide:'answer의 text+reason+action을 합친 목표 분량이다. 질문에 필요한 새 설명·구체적인 사례·판단 조건으로 채우고 앞선 답변을 반복하지 않는다. 확인·지원·정정 답변은 억지로 늘리지 않는다.'}:{}),

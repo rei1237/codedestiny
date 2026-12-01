@@ -38,6 +38,7 @@ export interface DomainContext {
   natalCore?: { version: string; ruleProfile: string; analysisId: string };
   /** 사주만. 승인 격국·용신 후보로 새로 계산한 결과에만 있다. */
   approvedSajuRules?: string[];
+  approvedSajuProjection?: 'candidate-facts-v1';
 }
 export interface FortuneResult {
   title: string;

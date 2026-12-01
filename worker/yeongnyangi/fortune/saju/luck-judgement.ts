@@ -37,6 +37,14 @@ export function sajuLuckJudgementFact(context:DomainContext,selected:Fact[],prem
  const timeUnknown=!pillars.hour;
  const built=buildNatalJudgementFacts(pillars,{timeUnknown});
  if(!built)return null;
+ if(context.approvedSajuProjection==='candidate-facts-v1'){
+   // The old luck score requires one final useful element. Keep independent
+   // stem relations and the actual chart/period facts chosen by this chapter.
+   const value={version:context.approvedSajuProjection,natal:{stemPairs:built.stemPairs||[]},
+     periodSources:selected.filter(f=>LUCK_LABELS.includes(f.label)).map(f=>f.id),
+     periodVerdict:'not-evaluated',rule:'해당 시기의 실제 간지와 합·충·형 및 입묘 조건을 읽는다. 단일 용신에 따른 시기 길흉은 평가하지 않았다.'};
+   return {id:'saju.luckJudgement',label:'luckJudgement',value};
+ }
  const natal:Row={...built};
  delete natal.version;
  if(!premium)delete natal.yongsin;

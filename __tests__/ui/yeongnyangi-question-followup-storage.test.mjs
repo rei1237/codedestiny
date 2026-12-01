@@ -383,3 +383,29 @@ test('a slow fusion answer keeps its reservation through the provider and storag
  }finally{Date.now=now;release();await first;}
  assert.equal(t.row.generationCheckpoint.conversation.used,1);
 });
+
+test('followup sends candidate-only saju rules from the purchase and preserves the legacy evidence path',async()=>{
+ const t=globalThis.__conversationTest;
+ const context=t.row.snapshot.analysis.contexts.saju;
+ context.approvedSajuRules=['용신 후보는 확정 용신이 아닙니다.'];
+ context.facts.push({id:'saju.seasonalBalance',label:'seasonalBalance',value:{season:'여름'}});
+ context.facts[0].value={year:'庚午',month:'辛巳',day:'庚辰',hour:'庚辰'};
+ t.row.snapshot.manifest[0].tier='tuna';
+ t.row.snapshot.manifest[0].factSelectors.saju.push('seasonalBalance');
+ for(const pinned of [true,false]){
+   if(pinned)context.approvedSajuProjection='candidate-facts-v1';else delete context.approvedSajuProjection;
+   t.row.generationCheckpoint=undefined;
+   const row=await questionConversation({},user,id,{...body,id:crypto.randomUUID()});
+   const request=t.sent.input;
+   const judge=request.evidence.find(f=>f.id==='saju.luckJudgement').value;
+   if(pinned){
+     assert.deepEqual(request.approvedSajuRules,context.approvedSajuRules);
+     assert.equal(judge.periodVerdict,'not-evaluated');
+     assert.equal(judge.natal.yongsin,undefined);
+   }else{
+     assert.equal(request.approvedSajuRules,undefined);
+     assert.ok(judge.natal.yongsin.yongsin);
+   }
+   assert.equal(row.generationCheckpoint.conversation.used,1);
+ }
+});

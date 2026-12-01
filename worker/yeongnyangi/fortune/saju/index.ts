@@ -43,19 +43,23 @@ fiveElements에 countBasis가 있으면 오행 개수는 counts(눈에 보이는
     // 저장 주문은 스냅샷을 그대로 읽어 이 계산을 타지 않는다. 대운·신살·경험 보정은 원래 값으로 계산이 끝난 뒤라 라벨만 바꾼다.
     const labels = sajuAuthorityOn(options.runtimeEnv) ? approvedSajuLabels({year:r.yearPillar,month:r.monthPillar,day:r.dayPillar,hour:timed?r.hourPillar:null}) : null;
     const approved = labels && approvedSajuFacts(labels);
-    let strengthFact:any = r.strength, usefulGodFact:any = r.usefulGod, advancedFact:any = r.advancedFactors;
-    if (labels && approved) {
-      // score는 reader-counsel이 신강·신약 문구로 되살리므로 판정이 달라지면 함께 뺀다.
-      const {score:_score,...withoutScore} = (r.strength || {}) as any;
-      // 억부·조후 기신 목록과 억부 용신은 승인 판정과 어긋나므로 사실에 남기지 않는다.
-      const {eokbuYongshin:_eokbuYongshin,eokbuKijishin:_eokbuKijishin,johuKijishin:_johuKijishin,...verdictFree} = (labels.isStrong === (r.strength as any)?.isStrong ? r.strength as any : withoutScore);
-      strengthFact = {...verdictFree,isStrong:labels.isStrong,yongshin:labels.candidates,kijishin:[],johuYongshin:labels.johuCandidates};
-      usefulGodFact = {label:labels.yongshinLabel,status:labels.status,candidates:labels.candidates,candidateNames:labels.candidateNames,gisinLabel:labels.gisinLabel,explanation:labels.yongshinExplanation,gyeokguk:approved.gyeokguk};
-      const gyeokguk = (r.advancedFactors as any)?.gyeokguk;
-      if (gyeokguk) advancedFact = {...withoutSingleYongshinText(r.advancedFactors) as any,gyeokguk:{...gyeokguk,finalGyeokguk:approved.gyeokguk,
-        // 격국 문장 검수(gyeokgukClaimFact)가 유형을 함께 읽는다. 승인 격국이 다르면 예전 유형을 남기지 않는다.
-        finalType:gyeokguk.finalGyeokguk===approved.gyeokguk?gyeokguk.finalType:null,
-        judgmentReason:labels.gyeokgukReason,judgmentReasonNeo:labels.gyeokgukReason,status:labels.gyeokgukStatus}};
+    const strengthFact = labels ? {dayEl:r.strength?.dayEl,parEl:r.strength?.parEl,
+      isStrong:labels.isStrong,score:labels.strengthScore,yongshin:labels.candidates,kijishin:[],johuYongshin:labels.johuCandidates} : r.strength;
+    const usefulGodFact = labels && approved ? {label:labels.yongshinLabel,status:labels.status,candidates:labels.candidates,
+      candidateNames:labels.candidateNames,gisinLabel:labels.gisinLabel,explanation:labels.yongshinExplanation,gyeokguk:approved.gyeokguk} : r.usefulGod;
+    const jongFact = labels ? labels.jong : r.jong;
+    const seasonFact = labels ? {...labels.climate,type:labels.climate.hanNan.type,
+      moistType:labels.climate.joSeup.type,adjustment:labels.yongshinExplanation} : r.seasonalBalance;
+    let advancedFact:any = r.advancedFactors;
+    if(labels && approved && advancedFact?.gyeokguk){
+      const g=advancedFact.gyeokguk;
+      const same=g.finalGyeokguk===approved.gyeokguk && labels.gyeokgukStatus!=='pending';
+      advancedFact={...withoutSingleYongshinText(advancedFact) as any,gyeokguk:{
+        monthBranch:g.monthBranch,monthBranchKo:g.monthBranchKo,monthHiddenStems:g.monthHiddenStems,
+        finalGyeokguk:approved.gyeokguk,finalType:same?g.finalType:null,confident:same&&g.confident,
+        judgmentReason:labels.gyeokgukReason,judgmentReasonNeo:labels.gyeokgukReason,status:labels.gyeokgukStatus,
+        specialDecision:labels.specialDecision,adoptedSpecialId:labels.adoptedSpecialId,candidates:[],
+        breakFactors:same?g.breakFactors:[],luckTiming:same?g.luckTiming:null,natalAnalysisId:labels.natalAnalysisId}};
     }
     const partnerLabels = labels && partnerFacts ? approvedSajuLabels({...(partnerFacts.pillars as any),hour:input.personB?.birthTime?(partnerFacts.pillars as any)?.hour:null}) : null;
     const relations = (compat:any) => labels && partnerLabels ? {...compat,yongshinSupport:approvedCompatSupportFacts(compat.yongshinSupport,labels,partnerLabels)} : compat;
@@ -63,7 +67,7 @@ fiveElements에 countBasis가 있으면 오행 개수는 counts(눈에 보이는
       "saju",
       {
         ...(partnerFacts?{
-          compatibility:relations(sajuCompatibilityEvidence(labels?{...r,usefulGod:usefulGodFact}:r,partnerFacts)),
+          compatibility:relations(sajuCompatibilityEvidence(labels?{...r,usefulGod:usefulGodFact,seasonalBalance:seasonFact,jong:jongFact}:r,partnerFacts)),
           partnerChart:Object.fromEntries(Object.entries(partnerFacts).filter(([key])=>['pillars','dayMaster','fiveElements','tenGods','tenGodsByPillar','natalInteractions','seasonalBalance','usefulGod','jong','strengthHeuristic'].includes(key))),
           relationshipComparison:{
             selfDayMaster:r.dayMaster,partnerDayMaster:partnerFacts.dayMaster,
@@ -83,29 +87,29 @@ fiveElements에 countBasis가 있으면 오행 개수는 counts(눈에 보이는
         fiveElements: r.fiveElements,
         tenGods: r.tenGods,
         tenGodsByPillar: r.tenGodsByPillar,
-        seasonalBalance: r.seasonalBalance,
+        seasonalBalance: seasonFact,
         natalInteractions: r.natalInteractions,
         advancedFactors: input.personA!.birthTime ? advancedFact : null,
         tombAnalysis: r.tombAnalysis,
         strengthHeuristic: strengthFact,
         usefulGod: usefulGodFact,
-        jong: r.jong,
+        jong: jongFact,
         shinsal: labels ? withoutSingleYongshinText(r.shinsal) : r.shinsal,
         majorLuck: input.personA!.birthTime ? r.majorLuck : null,
         yearlyLuck: input.personA!.birthTime ? r.yearlyLuck : null,
         monthlyLuck: input.personA!.birthTime ? r.monthlyLuck : null,
         elementProfile,
         tenGodProfile: buildTenGodProfile({tenGodsByPillar:r.tenGodsByPillar, tenGods:r.tenGods, strength:strengthFact,
-          pillars,dayMaster:r.dayMaster,jong:r.jong,advancedFactors:advancedFact,timeUnknown:!timed}),
+          pillars,dayMaster:r.dayMaster,jong:jongFact,advancedFactors:advancedFact,timeUnknown:!timed}),
         movementSignals: buildMovementSignals({pillars, natalInteractions:r.natalInteractions, shinsal:r.shinsal, yearlyLuck:timed ? r.yearlyLuck : null, majorLuck:timed ? r.majorLuck : null}),
         romanceTiming: buildRomanceTiming({gender:input.personA!.gender, tenGodsByPillar:r.tenGodsByPillar, shinsal:r.shinsal, yearlyLuck:timed ? r.yearlyLuck : null, majorLuck:timed ? r.majorLuck : null}),
-        healthBasis: buildSajuHealthBasis({fiveElements:r.fiveElements, seasonalBalance:r.seasonalBalance, dayMaster:r.dayMaster, elementProfile}),
+        healthBasis: buildSajuHealthBasis({fiveElements:r.fiveElements, seasonalBalance:seasonFact, dayMaster:r.dayMaster, elementProfile}),
         calculationMeta: r.calculationMeta,
         ...(experienceCalibration?{experienceCalibration}:{}),
       },
       [...limitations,...(partner?.limitations.map(value=>`상대: ${value}`)||[])],
     );
-    const finished = labels ? {...calculated,approvedSajuRules:labels.promptRules} : calculated;
+    const finished = labels ? {...calculated,approvedSajuProjection:'candidate-facts-v1' as const,approvedSajuRules:[...labels.promptRules,'입묘의 희기 역할과 작용 방향은 해당 대상·기간의 억부와 조후 후보에 따른 조건부 해석이다. 이를 확정 용신이나 최종 기신으로 옮기지 않는다.']} : calculated;
     return natal?.version ? {...finished,natalCore:{version:natal.version,ruleProfile:natal.ruleProfile,analysisId:natal.analysisId}} : finished;
   },
 );
