@@ -103,6 +103,10 @@
     "withdrawDone": "已撤回同意並刪除紀錄。",
     "offTitle": "我們還在準備中",
     "offBody": "這個頁面即將開放。你現在使用的運勢服務可以照常使用。",
-    "offHome": "返回首頁"
+    "offHome": "返回首頁",
+    "timelineTitle": "我記下的經歷",
+    "monthlyCheckin": "回顧本月",
+    "outcomeOrdinary": "和平常差不多",
+    "outcomeUnsure": "記不太清楚"
   }
 }

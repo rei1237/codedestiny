@@ -103,6 +103,10 @@
     "withdrawDone": "同意を撤回し、記録を削除しました。",
     "offTitle": "まだ準備しています",
     "offBody": "この画面はまもなく公開予定です。いまお使いの運勢サービスはそのままご利用いただけます。",
-    "offHome": "最初の画面に戻る"
+    "offHome": "最初の画面に戻る",
+    "timelineTitle": "私が記録した経験",
+    "monthlyCheckin": "今月をふり返る",
+    "outcomeOrdinary": "いつもと同じくらい",
+    "outcomeUnsure": "よく覚えていない"
   }
 }

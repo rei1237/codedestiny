@@ -1,3 +1,4 @@
+import DiaryLifeTimeline from "./_components/DiaryLifeTimeline";
 import DiaryFortuneDraw from "./_components/DiaryFortuneDraw";
 import DiaryJournalCard from "./_components/DiaryJournalCard";
 import DiaryDailyQuest from "./_components/DiaryDailyQuest";
@@ -22,6 +23,7 @@ export default function DiaryHomePage() {
         <DiaryPlanCard />
       </div>
       <DiaryFlowCard />
+      <DiaryLifeTimeline />
       <details className={styles.moreToday}>
         <summary>작은 실천과 나를 위한 시간</summary>
         <DiaryFortuneDraw />

@@ -1454,5 +1454,61 @@
     "de": "Consent withdrawn and your entries deleted.",
     "nl": "Consent withdrawn and your entries deleted.",
     "ms": "Consent withdrawn and your entries deleted."
+  },
+  "lifeCalibration.timelineTitle": {
+    "ko": "내가 남긴 경험",
+    "en": "My experiences",
+    "ja": "私が記録した経験",
+    "zh-CN": "我记录的经历",
+    "zh-TW": "我記下的經歷",
+    "vi": "Trải nghiệm của tôi",
+    "hi": "मेरे अनुभव",
+    "es": "Mis experiencias",
+    "fr": "Mes expériences",
+    "de": "Meine Erfahrungen",
+    "nl": "Mijn ervaringen",
+    "ms": "Pengalaman saya"
+  },
+  "lifeCalibration.monthlyCheckin": {
+    "ko": "이번 달 돌아보기",
+    "en": "Reflect on this month",
+    "ja": "今月をふり返る",
+    "zh-CN": "回顾本月",
+    "zh-TW": "回顧本月",
+    "vi": "Nhìn lại tháng này",
+    "hi": "इस महीने पर नज़र डालें",
+    "es": "Repasar este mes",
+    "fr": "Faire le point sur ce mois",
+    "de": "Auf diesen Monat zurückblicken",
+    "nl": "Terugkijken op deze maand",
+    "ms": "Renungkan bulan ini"
+  },
+  "lifeCalibration.outcomeOrdinary": {
+    "ko": "평소와 비슷했어요",
+    "en": "About the same as usual",
+    "ja": "いつもと同じくらい",
+    "zh-CN": "和平时差不多",
+    "zh-TW": "和平常差不多",
+    "vi": "Như thường lệ",
+    "hi": "हमेशा जैसा",
+    "es": "Como de costumbre",
+    "fr": "Comme d’habitude",
+    "de": "Wie sonst auch",
+    "nl": "Zoals gewoonlijk",
+    "ms": "Seperti biasa"
+  },
+  "lifeCalibration.outcomeUnsure": {
+    "ko": "잘 기억나지 않아요",
+    "en": "I’m not sure",
+    "ja": "よく覚えていない",
+    "zh-CN": "记不清了",
+    "zh-TW": "記不太清楚",
+    "vi": "Tôi không nhớ rõ",
+    "hi": "ठीक से याद नहीं",
+    "es": "No lo recuerdo bien",
+    "fr": "Je ne me souviens plus très bien",
+    "de": "Ich erinnere mich kaum",
+    "nl": "Ik weet het niet meer zeker",
+    "ms": "Saya kurang ingat"
   }
 }

@@ -15,6 +15,8 @@ export type LifeCalibrationApiEvent = {
   noteUnavailable?: boolean;
 };
 
+export type Timeline = { profileId: string; events: Pick<LifeCalibrationApiEvent, "year" | "month" | "domain" | "outcome" | "channel">[] };
+
 const BASE = "/api/life-calibration";
 
 function readCode(status: number, data: unknown): string {
@@ -48,6 +50,7 @@ const json = (method: string, body: unknown): RequestInit => ({ method, body: JS
 const q = (profileId: string) => `?profileId=${encodeURIComponent(profileId)}`;
 
 export const lifeCalibrationApi = {
+  timeline: () => call<Timeline>("/timeline", { method: "GET" }),
   getConsent: () => call<{ granted: boolean; version: string }>("/consent", { method: "GET" }),
   setConsent: (granted: boolean, age14Attested = false) =>
     call<{ granted: boolean; version: string }>("/consent", json("POST", { granted, source: "profile_form", ...(granted ? { age14Attested } : {}) })),

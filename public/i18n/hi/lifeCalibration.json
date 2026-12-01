@@ -103,6 +103,10 @@
     "withdrawDone": "Consent withdrawn and your entries deleted.",
     "offTitle": "We are still getting this ready",
     "offBody": "This screen will open soon. You can keep using the fortune services you use now.",
-    "offHome": "Back to the home screen"
+    "offHome": "Back to the home screen",
+    "timelineTitle": "मेरे अनुभव",
+    "monthlyCheckin": "इस महीने पर नज़र डालें",
+    "outcomeOrdinary": "हमेशा जैसा",
+    "outcomeUnsure": "ठीक से याद नहीं"
   }
 }

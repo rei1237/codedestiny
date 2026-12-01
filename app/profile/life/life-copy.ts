@@ -3,6 +3,10 @@
 export const LIFE_CALIBRATION_NS = "lifeCalibration";
 
 export const LIFE_COPY_KO = {
+  timelineTitle: "내가 남긴 경험",
+  monthlyCheckin: "이번 달 돌아보기",
+  outcomeOrdinary: "평소와 비슷했어요",
+  outcomeUnsure: "잘 기억나지 않아요",
   pageTitle: "지난 시간 돌아보기",
   pageLead: "좋았던 해와 힘들었던 해를 몇 개만 남겨 주세요. 다음 운세·상담 풀이를 내 흐름에 맞춰 읽는 데 써요.",
   loading: "불러오는 중이에요",

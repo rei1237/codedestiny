@@ -49,7 +49,7 @@ test('entry limit, year range and payload shape match the server normalizer', ()
   const normalized = normalizeLifeEvents(payload, { minYear: 1990, maxYear: 2026 });
   assert.equal(normalized.length, 2, 'the server normalizer accepts the payload as is');
   const back = fromApiEvents([...payload, { year: 2019, outcome: 'ordinary' }, { year: 2020, outcome: 'skip' }]);
-  assert.equal(back.length, 2, 'outcomes outside the input choices are not drawn');
+  assert.equal(back.length, 3, 'ordinary experiences survive editing; skipped drafts are excluded');
 });
 
 test('legacy v2 calibration becomes a draft only (domain unknown stays empty, health is not carried)', () => {
@@ -237,4 +237,14 @@ test('copy follows the rules: no training claim, no accuracy promise, no health 
     for (const k of keys) assert.ok(typeof pub.lifeCalibration[k] === 'string' && pub.lifeCalibration[k], `${loc} ${k}`);
   }
   assert.ok(authored);
+});
+
+test('monthly reflection retains its source and only one entry per month can be saved', async () => {
+  const { normalizeLifeEvents } = await import('../../lib/life-calibration/life-events.mjs');
+  const row = { year: 2025, month: 8, outcome: 'ordinary', source: 'prompted', channel: 'monthly_checkin' };
+  const payload = toApiEvents(fromApiEvents([row]));
+  assert.equal(payload[0].channel, row.channel);
+  assert.equal(payload[0].source, row.source);
+  assert.equal(validateEntry(fromApiEvents([row])[0]).length, 0);
+  assert.throws(() => normalizeLifeEvents([...payload, {...payload[0], domain: 'career'}], {maxYear: 2026}));
 });

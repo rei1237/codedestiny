@@ -103,6 +103,10 @@
     "withdrawDone": "已撤回同意并删除记录。",
     "offTitle": "我们还在准备中",
     "offBody": "这个页面即将开放。你现在使用的运势服务可以照常使用。",
-    "offHome": "返回首页"
+    "offHome": "返回首页",
+    "timelineTitle": "我记录的经历",
+    "monthlyCheckin": "回顾本月",
+    "outcomeOrdinary": "和平时差不多",
+    "outcomeUnsure": "记不清了"
   }
 }

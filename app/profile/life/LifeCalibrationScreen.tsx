@@ -32,18 +32,29 @@ const storage = () => { try { return window.localStorage; } catch { return null;
 
 function OutcomeMark({ outcome }: { outcome: string }) {
   // 색만으로 구분하지 않는다: 모양(▲ ▼ ◆)과 글자 라벨을 함께 쓴다.
-  const glyph = outcome === "good" ? "▲" : outcome === "bad" ? "▼" : "◆";
+  const glyph = outcome === "good" ? "▲" : outcome === "bad" ? "▼" : outcome === "ordinary" ? "○" : outcome === "unsure" ? "?" : "◆";
   return <span aria-hidden="true" className={styles.mark} data-outcome={outcome}>{glyph}</span>;
 }
 
 export default function LifeCalibrationScreen() {
+  const [owner, setOwner] = useState(readDestinyProfileAccountId);
+  useEffect(() => {
+    const refresh = () => setOwner(readDestinyProfileAccountId());
+    window.addEventListener("cd:auth-changed", refresh);
+    window.addEventListener("storage", refresh);
+    return () => { window.removeEventListener("cd:auth-changed", refresh); window.removeEventListener("storage", refresh); };
+  }, []);
+  return <LifeCalibrationEditor key={owner} />;
+}
+
+function LifeCalibrationEditor() {
   const pick = useTPick(LIFE_CALIBRATION_NS, "ko");
   const t = useCallback((k: LifeCopyKey, params?: Record<string, string | number>) => {
     const text = pick(`${LIFE_CALIBRATION_NS}.${k}`, LIFE_COPY_KO[k]) || LIFE_COPY_KO[k];
     return params ? fill(text, params) : text;
   }, [pick]);
   const domainLabel = (d: string | null) => (d ? t(`domain_${d}` as LifeCopyKey) : "");
-  const outcomeLabel = (o: string) => t(o === "good" ? "outcomeGood" : o === "bad" ? "outcomeBad" : "outcomeMixed");
+  const outcomeLabel = (o: string) => t(o === "good" ? "outcomeGood" : o === "bad" ? "outcomeBad" : o === "ordinary" ? "outcomeOrdinary" : o === "unsure" ? "outcomeUnsure" : "outcomeMixed");
 
   const { profiles, loading: profilesLoading, reload: reloadProfiles } = useSavedBirthProfiles();
   const [phase, setPhase] = useState<Phase>("loading");
@@ -65,6 +76,24 @@ export default function LifeCalibrationScreen() {
   const [addYear, setAddYear] = useState<number>(kstYearNow());
   const graphRef = useRef<HTMLDivElement>(null);
 
+  const dialogState = caution ? "caution" : withdrawOpen ? "withdraw" : editor ? "editor" : phase === "consent" ? "consent" : "";
+  useEffect(() => {
+    if (!dialogState) return;
+    const dialog = document.querySelector<HTMLElement>('[data-state="' + dialogState + '"]');
+    if (!dialog) return;
+    const previous = document.activeElement;
+    const controls = () => Array.from(dialog.querySelectorAll<HTMLElement>("button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href]")).filter(el => el.offsetParent !== null);
+    controls()[0]?.focus();
+    function contain(event: KeyboardEvent) {
+      if (event.key !== "Tab") return;
+      const items = controls(), first = items[0], last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+      if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+    }
+    document.addEventListener("keydown", contain);
+    return () => { document.removeEventListener("keydown", contain); if (previous instanceof HTMLElement && previous.isConnected) previous.focus(); };
+  }, [dialogState]);
+
   const selfProfile = useMemo(() => profiles.find((p) => profileIdOf(p) === selfId) || null, [profiles, selfId]);
   const birthYear = useMemo(() => resolveDestinyProfileBirthParts(selfProfile)?.year, [selfProfile]);
   const nowYear = kstYearNow();
@@ -77,7 +106,17 @@ export default function LifeCalibrationScreen() {
 
   const enterEdit = useCallback((profileId: string, events: unknown[]) => {
     setSelfId(profileId);
-    setEntries(sortEntries(fromApiEvents(events)) as Entry[]);
+    const loaded = sortEntries(fromApiEvents(events)) as Entry[];
+    setEntries(loaded);
+    if (new URLSearchParams(location.search).get("monthly") === "1") {
+      const now = new Date(Date.now() + 9 * 3600000);
+      const year = now.getUTCFullYear(), month = now.getUTCMonth() + 1;
+      const existing = loaded.find(e => e.channel === "monthly_checkin" && e.year === year && e.month === month);
+      if (existing || canAddEntry(loaded)) {
+        const entry = existing || createEntry(year, { month, channel: "monthly_checkin", source: "prompted", outcome: "" }) as Entry;
+        setEditor({ entry, isNew: !existing, errors: [] });
+      }
+    }
     setDirty(false);
     setPhase("edit");
     writeSelfHint(storage(), readDestinyProfileAccountId(), profileId);
@@ -189,6 +228,7 @@ export default function LifeCalibrationScreen() {
   function skipLegacy() { markLegacyOfferDone(storage(), selfId); setLegacy(null); }
 
   async function save() {
+    if (entries.some(e => e.noteUnavailable)) { setNotice({ tone: "warn", key: "noteEncryption" }); return; }
     if (!validation.ok) { setNotice({ tone: "warn", key: "fixFirst" }); switchMode("list"); return; }
     setSaving(true); setNotice(null);
     const res = await lifeCalibrationApi.putEvents(selfId, toApiEvents(entries));
@@ -327,7 +367,7 @@ export default function LifeCalibrationScreen() {
   const byYear = new Map<number, Entry[]>();
   for (const e of entries) byYear.set(e.year, [...(byYear.get(e.year) || []), e]);
   const valueOf = (list: Entry[]) => Math.max(-3, Math.min(3, list.reduce((s, e) => s + (e.outcome === "good" ? e.intensity : e.outcome === "bad" ? -e.intensity : 0), 0)));
-  const plotted = years.filter((y) => byYear.has(y)).map((y) => ({ y, x: (years.indexOf(y) + 0.5) * COL, v: valueOf(byYear.get(y) || []) }));
+  const plotted = years.filter(y => byYear.get(y)?.some(e => ["good","bad","mixed"].includes(e.outcome))).map((y) => ({ y, x: (years.indexOf(y) + 0.5) * COL, v: valueOf(byYear.get(y) || []) }));
   const dominant = (list: Entry[]) => {
     const v = valueOf(list);
     return v > 0 ? "good" : v < 0 ? "bad" : "mixed";
@@ -346,7 +386,7 @@ export default function LifeCalibrationScreen() {
               {e.year}{e.month ? ` · ${t("monthValue", { month: e.month })}` : ""} · {outcomeLabel(e.outcome)}
             </p>
             <p className={styles.entryMeta}>
-              {e.domain ? domainLabel(e.domain) : <span className={styles.fieldError}>{t("domainRequired")}</span>}
+              {e.domain ? domainLabel(e.domain) : errs.includes("domain_required") ? <span className={styles.fieldError}>{t("domainRequired")}</span> : null}
               {" · "}{t(`intensity${e.intensity}` as LifeCopyKey)}
               {e.certainty === "unsure" ? ` · ${t("unsureLabel")}` : ""}
             </p>
@@ -485,13 +525,13 @@ export default function LifeCalibrationScreen() {
             <div className={styles.fieldRow}>
               <label className={styles.fieldLabel}>
                 <span>{t("yearLabel")}</span>
-                <select className={styles.select} value={editor.entry.year} onChange={(e) => patchEditor({ year: Number(e.target.value) })}>
+                <select className={styles.select} disabled={editor.entry.channel === "monthly_checkin"} value={editor.entry.year} onChange={(e) => patchEditor({ year: Number(e.target.value) })}>
                   {[...years].reverse().map((y) => <option key={y} value={y}>{y}</option>)}
                 </select>
               </label>
               <label className={styles.fieldLabel}>
                 <span>{t("monthLabel")}</span>
-                <select className={styles.select} value={editor.entry.month ?? ""} onChange={(e) => patchEditor({ month: e.target.value ? Number(e.target.value) : null })}>
+                <select className={styles.select} disabled={editor.entry.channel === "monthly_checkin"} value={editor.entry.month ?? ""} onChange={(e) => patchEditor({ month: e.target.value ? Number(e.target.value) : null })}>
                   <option value="">{t("monthUnknown")}</option>
                   {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => <option key={m} value={m}>{t("monthValue", { month: m })}</option>)}
                 </select>
