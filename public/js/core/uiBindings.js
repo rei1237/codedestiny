@@ -61,7 +61,7 @@ const __lazyActionLoaders = {
   openPastLifeFaceApp: () => __loadScriptOnce('AnalysisEngine.js?v=h96b7981840e2').then(() => __loadScriptOnce('PastLifeFaceUI.js?v=he6a7b41ecbbb')),
   openHwatuModal: () => __loadScriptOnce('HwatuFortune.js?v=haecc3241c877'),
   openMbtiModal: () => __loadScriptOnce('js/astral-soul.js'),
-  openKemetModal: () => __loadScriptOnce('/js/oracle-kcg.js?v=build-f2dd1b22ed44'),
+  openKemetModal: () => __loadScriptOnce('/js/oracle-kcg.js?v=build-c522941ccce8'),
   openDreamModal: () => __loadScriptOnce('/js/dream-ledger.js?v=build-cf48ab7e8047'),
   openPsychoDreamModal: () => __loadScriptOnce('/js/psycho-dream-analyzer-freuds-study.js?v=build-68bad4f37112'),
   openAnimalTotemModal: () =>
