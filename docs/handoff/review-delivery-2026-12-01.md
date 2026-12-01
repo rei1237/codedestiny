@@ -1,7 +1,7 @@
 ---
-status: in-progress
+status: done
 updated: 2026-12-01
-next: check:fast의 남은 테스트와 수정한 회귀 검증을 확인하고 pre-push, main 전달, 승인된 production dispatch를 진행한다.
+next: 운영 실행 46578558011 종료 후 배포 SHA 및 공개 후기 마스킹 수를 읽기 전용으로 대조한다.
 ---
 ## 첫 행동
 격리 워크트리에서 기존 SNS 증빙 검수 상태와 실제 지급 원장을 추적한다.
@@ -17,7 +17,7 @@ wt/review-delivery-20261201-131359, D:/Development/code-destiny/.tmp/worktrees/r
 - [x] 보상과 안내
 - [x] 작성자와 상품 카드
 - [x] 보상 메일
-- [ ] 검증과 운영 전달
+- [x] 검증과 main 전달, 운영 배포 실행
 
 ## 구현과 실측
 - 6727388f37 작성자·카드·신규 보상, b87b23c764 지급 후 메일. 기존 승인 9건 공개 API가 모두 익명이며 no-store. 읽기 전용 Mongo 집계 결과 9건 모두 스냅샷 없음, 관리자 시딩 0건, 유효 계정 조회로 복구 가능 9건. 개인 식별값은 출력하지 않았다.
@@ -25,3 +25,8 @@ wt/review-delivery-20261201-131359, D:/Development/code-destiny/.tmp/worktrees/r
 - 공개 상품/기능 정본의 검증된 소개 화면·공식 썸네일 사용. 꿀꿀 운세·영냥이 홈과 전체 후기 화면을 실제 Chromium에서 mock 데이터로 360/390/430/1280 폭 검수. 펼침과 CTA 포커스, 가로 넘침 및 이미지 확인. 잘못된 기존 그룹 경로 3건(운명의 섬·명상·오라클)은 실제 404 확인 후 정상 경로로 수정. 실제 재회운 타로 소개 화면에서 시작 링크를 확인.
 - 일반 100개(1,000원 상당), 검수자가 저장된 게시글 주소 및 참여 표시를 확인한 SNS 후기는 총 3,000개(30,000원 상당). 과거 lot과 실제 지급 수량 보존. 발송 표식은 신규 지급 완료와 같은 문서 갱신에만 생긴다. 10분 크론, CAS 선점, Resend 거래 멱등키 사용. 첫 발송 시도 후 23시간 넘은 불확실한 건은 관리자 확인으로 남긴다. 관리자 미리보기에서 메일 상태 확인.
 - 관련 Jest와 UI mock 통과. check:fast 최초 sitemap 원장 drift → 정본으로 재생성. 다음 실행에서 기존 단일 보상 테스트 기대값이 실패하여 두 금액 명시로 수정, 해당 테스트 단독 통과. 남은 공식 단계는 .tmp/review-qa/plan.json, remaining.log, check-final.log 확인. 전용 QA 브라우저와 mock dev 서버 종료.
+
+## 최종 전달
+- 75acc9d136 경로 및 보상 문구 회귀 검증, cbce860981b79047a41c7c9df8688e9cd298ac93 영냥이 기능 진입 경로 검증. main push 성공.
+- Node 6,303건 중 기존 단일 보상 기대값 1건을 수정한 후 개별 재실행 통과. Jest 526개 스위트, 9,409건 통과, 1건 건너뜀. 나머지 공식 검증 단계, 최신 typecheck와 check:pre-push 통과.
+- 공식 production 실행 https://github.com/rei1237/codedestiny/actions/runs/46578558011 접수, 기록 시점 in_progress. 실제 운영 반영은 종료 후 읽기 전용 확인 대상.
