@@ -18,10 +18,10 @@ const success = { candidates: [{ content: { parts: [{ text: BODY }] }, finishRea
 function harness({ tokenizer = () => Response.json({ totalTokens: 100 }), generate, fallbackText = '보조 모델 본문입니다.' } = {}) {
   const counts = { tokenizer: 0, generations: 0, fallback: 0 };
   const original = globalThis.fetch;
-  globalThis.fetch = async url => {
-    if (String(url).includes(':countTokens')) { counts.tokenizer++; return tokenizer(counts.tokenizer); }
+  globalThis.fetch = async (url, init) => {
+    if (String(url).includes(':countTokens')) { counts.tokenizer++; return tokenizer(counts.tokenizer,init); }
     counts.generations++;
-    return generate(counts.generations);
+    return generate(counts.generations,init);
   };
   const env = { GEMINIF_API_KEY: 'fixture-only', AI: { run: async () => { counts.fallback++; return { response: fallbackText }; } } };
   return { counts, env, restore: () => { globalThis.fetch = original; } };
@@ -142,3 +142,40 @@ test('primaryProvider cloudflare: a Workers AI failure goes to Gemini once, neve
     assert.equal(both.counts.generations, 1); assert.equal(both.counts.fallback, 1);
   } finally { both.restore(); }
 });
+
+for (const path of ['Workers primary','Workers primary then Gemini','Gemini then Workers','read failure then Workers']) {
+ test('revocable input uses the baseline without shared caches on '+path, async()=>{
+   const gemini=[],worker=[],tokens=[];
+   const baseline='Required calculated facts.',privatePart='VOLUNTARY-HISTORY';
+   const h=harness({
+     generate:(_n,init)=>{gemini.push(JSON.parse(init.body));return path==='Workers primary then Gemini'?Response.json(success):invalid();},
+     tokenizer:(_n,init)=>{tokens.push(JSON.parse(init.body).generateContentRequest);return Response.json({totalTokens:13});},
+   });
+   h.env.AI.run=async(_model,input)=>{worker.push(input);if(path==='Workers primary then Gemini')throw Error('mock rejection');return {response:BODY};};
+   let reads=0,omitted=0,cacheAccess=0;
+   const request={prompt:baseline+' '+privatePart,finalProviderAttempt:true,maxProviderAttempts:1,
+     ...(path.startsWith('Workers')?{primaryProvider:'cloudflare'}:{}),
+     optionalPrompt:{baseline,allow:async()=>{reads++;if(path==='read failure then Workers')throw Error('read failed');return true;},
+       onOmitted:()=>{omitted++;if(path==='read failure then Workers')throw Error('local bookkeeping failed');}},
+     geminiCachedContent:{name:'cachedContents/must-not-use',prefix:baseline,systemPrompt:''},
+     geminiParts:[{text:'UNAUTHORIZED-ALTERNATE'}],
+     cache:{deterministic:true,store:{get:async()=>{cacheAccess++;return {text:'wrong cached reply'};},set:async()=>{cacheAccess++;}}},
+   };
+   try{
+     const reply=await callLLM(request,h.env);
+     assert.equal(reply.text,BODY);assert.equal(worker.length,1);assert.equal(omitted,1);assert.equal(cacheAccess,0);
+     assert.equal(request.prompt,baseline+' '+privatePart);
+     const sent=worker[0].messages.find(row=>row.role==='user').content;
+     assert.match(sent,/Required calculated facts/);assert.doesNotMatch(sent,/VOLUNTARY-HISTORY|UNAUTHORIZED-ALTERNATE/);
+     assert.equal(gemini.length,path==='Workers primary'?0:1);
+     assert.equal(tokens.length,gemini.length);
+     for(const body of [...tokens,...gemini]){
+       assert.equal(body.cachedContent,undefined);
+       assert.equal(body.contents[0].parts.length,1);
+       assert.equal(body.contents[0].parts[0].text.includes(privatePart),path==='Gemini then Workers');
+       assert.ok(!JSON.stringify(body).includes('UNAUTHORIZED-ALTERNATE'));
+     }
+     assert.equal(reads,path==='Gemini then Workers'?2:path==='read failure then Workers'?1:0);
+   }finally{h.restore();}
+ });
+}

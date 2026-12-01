@@ -1263,11 +1263,21 @@ async function callGeminiWithRetry(
   throw lastError;
 }
 
+// Called only on the request-local copy. Once omitted, every later transport gets the baseline.
+function omitOptionalPrompt(request: LLMRequest): void {
+  const gate = request.optionalPrompt;
+  if (!gate) return;
+  request.prompt = gate.baseline;
+  delete request.optionalPrompt;
+  try { gate.onOmitted(); } catch { /* Baseline delivery also survives a bookkeeping error. */ }
+}
+
 async function callLLMUncached(
   request: LLMRequest,
   env?: CloudflareEnv,
 ): Promise<LLMResponse> {
   if (request.primaryProvider === "cloudflare") {
+    omitOptionalPrompt(request);
     const totalMs = resolveTimeoutMs(request.timeoutMs);
     const startedAt = Date.now();
     const geminiNext: LLMRequest = { ...request, fallbackToWorkersAI: false };
@@ -1303,20 +1313,19 @@ async function callLLMUncached(
   // 생성·재시도보다 먼저 공급자 tokenizer로 Gemini 입력 상한을 확정한다.
   // 계산 실패 시 Gemini 생성은 막고, 기존 Workers AI 폴백의 가용성 계약만 유지한다.
   const apiKey = getGeminiApiKey(env);
-  let gate = geminiRequest.optionalPrompt;
+
   // Once withdrawn, the shorter baseline stays selected for this request and its retries.
   const refresh = async () => {
+    const gate = geminiRequest.optionalPrompt;
     if (!gate) return false;
     let allowed = false;
     try { allowed = await gate.allow(); } catch { /* a failed read uses the baseline */ }
     if (allowed) return false;
-    geminiRequest.prompt = gate.baseline;
-    gate.onOmitted();
-    gate = undefined;
+    omitOptionalPrompt(geminiRequest);
     return true;
   };
   const count = () => assertGeminiInputTokenLimitWithRetry(async () => {
-    if (gate) await refresh();
+    if (geminiRequest.optionalPrompt) await refresh();
     return assertGeminiInputTokenLimit({
       apiKey, model: requestModel,
       generateContentRequest: buildGeminiGenerateContentRequest(normalizeRequest(geminiRequest)),
@@ -1325,7 +1334,7 @@ async function callLLMUncached(
   }, deadlineAt);
   // A withdrawal between token count and generation changes the bytes. Count those exact bytes
   // before spending the same generation attempt. No personal data is resent during that count.
-  const beforeAttempt = gate ? async () => { if (await refresh()) await count(); } : undefined;
+  const beforeAttempt = geminiRequest.optionalPrompt ? async () => { if (await refresh()) await count(); } : undefined;
   let geminiError: unknown;
   let geminiInputVerified = false;
   if (!apiKey) {
@@ -1365,7 +1374,7 @@ async function callLLMUncached(
       taskType: request.taskType || "general",
     });
     try {
-      return await callGeminiWithRetry(withoutContextCache, env, deadlineAt, budget);
+      return await callGeminiWithRetry(withoutContextCache, env, deadlineAt, budget, beforeAttempt);
     } catch (error) {
       if (error instanceof ProviderContentBlocked) throw error;
       if (isGenerationTimeout(error)) throw generationTimeoutFailure(error);
@@ -1397,7 +1406,8 @@ async function callLLMUncached(
   });
 
   try {
-    return await callCloudflareWorkersAI(request, env, deadlineAt, fallbackBudget);
+    omitOptionalPrompt(geminiRequest);
+    return await callCloudflareWorkersAI(geminiRequest, env, deadlineAt, fallbackBudget);
   } catch (cloudflareError) {
     if (cloudflareError instanceof ProviderContentBlocked) throw cloudflareError;
     if (isGenerationTimeout(cloudflareError)) throw cloudflareError;
@@ -1443,7 +1453,10 @@ export async function callLLM(
   request: LLMRequest,
   env?: CloudflareEnv,
 ): Promise<LLMResponse> {
-  const localized = applyOutputLocale(request);
+  // Text with revocable context cannot share response caches, prefix handles or alternate wire parts.
+  const localized = applyOutputLocale(request.optionalPrompt
+    ? { ...request, cache: undefined, geminiCachedContent: undefined, geminiParts: undefined }
+    : request);
   if (isStagingLlmMockEnabled(env)) {
     return buildStagingMockResponse(localized);
   }
