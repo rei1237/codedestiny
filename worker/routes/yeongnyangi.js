@@ -1,3 +1,4 @@
+const loadYeongnyangiHistory = async (env, args) => (await import("../lib/life-calibration-compute.js")).loadSelfLifeCalibration(env, args);
 import {retryFortune} from '../yeongnyangi/retry.js';
 import {prepareHoraryPrompt} from '../yeongnyangi/fortune/free/horary.ts';
 import {resolveCurrentLocation} from '../yeongnyangi/fortune/question-sky.ts';
@@ -147,7 +148,7 @@ export async function handleYeongnyangiRoutes(request, env) {
       if(!body || typeof body!=='object' || Array.isArray(body)) {
         throw createHttpError(400,'상담 요청 정보를 확인해 주세요.',{code:'INVALID_REQUEST'});
       }
-      return json({ok:true,fortune:presentFortune(await prepareFortune(env,auth.userId,body,{loadLifeHistory: async (env, args) => (await import("../lib/life-calibration-compute.js")).loadSelfLifeCalibration(env, args)}))},{status:201});
+      return json({ok:true,fortune:presentFortune(await prepareFortune(env,auth.userId,body,{loadLifeHistory: loadYeongnyangiHistory}))},{status:201});
     }
     if(path==='saju/jong-check' && method==='POST') {
       const body=await readJson(request);
@@ -217,7 +218,7 @@ export async function handleYeongnyangiRoutes(request, env) {
       const body=await readJson(request);
       if(!body||typeof body!=='object'||Array.isArray(body))throw createHttpError(400,'질문 내용을 확인해 주세요.',{code:'FOLLOWUP_INPUT_INVALID'});
       const {questionConversation}=await import('../yeongnyangi/question-followup.ts');
-      return json({ok:true,fortune:presentFortune(await questionConversation(env,auth.userId,id,conversationAction==='continue'?{...body,action:'continue'}:body))},{headers:{'Cache-Control':'private, no-store'}});
+      return json({ok:true,fortune:presentFortune(await questionConversation(env,auth.userId,id,conversationAction==='continue'?{...body,action:'continue'}:body, loadYeongnyangiHistory))},{headers:{'Cache-Control':'private, no-store'}});
     }
     if(action==='follow-up' && method==='POST') {
       const body=await readJson(request);

@@ -270,3 +270,16 @@ test("tea reading passes the optional block only to a consented bounded group re
   await ctx.generateFortuneTeaGroup({}, {...args,historyReader:async()=>null});
   expect(sent[1].text).toBe('{"facts":["kept"]}');
 });
+
+test("scoped history caps the actual block and tarot gets reported events alone", ()=>{
+  const {buildPersonalHistoryBlock,estimateLifeHistoryTokens,LIFE_HISTORY_BLOCK_MAX_TOKENS}=require('../../lib/life-calibration/personal-history-block.mjs');
+  const factor={status:'applied',n:22,direction:'agree',agree:14,disagree:8,years:22};
+  const used=Array.from({length:36},(_,i)=>({year:1980+i,domain:i%2?'career':'money',outcome:'good'}));
+  const calibration={engines:Object.fromEntries(['saju','ziwei','vedic'].map(id=>[id,{status:'available',overall:factor,byDomain:{career:factor,money:factor},used}]))};
+  for(const contextOnly of [false,true]){
+    const block=buildPersonalHistoryBlock(calibration,{domain:'money',contextOnly});
+    expect(block).toContain('재정');expect(block).not.toContain('직업');expect(estimateLifeHistoryTokens(block)).toBeLessThanOrEqual(LIFE_HISTORY_BLOCK_MAX_TOKENS);
+    expect(block.includes('체계별 대조')).toBe(!contextOnly);
+  }
+  expect(buildPersonalHistoryBlock(calibration,{domain:'health'})).toBe('');
+});

@@ -553,7 +553,7 @@ async function attachSajuAILifeHistoryBlock(builtPrompt, { env, pin, auth, profi
   try {
     if (!pin?.lifeHistoryRevision || !lifeCalibrationPinned(pin, env, "saju-ai") || group?.key !== "life_domains") return builtPrompt;
     const out = await (loadCalibration || loadSajuAILifeCalibration)(env, { uid: auth.userId, profileId, cacheOnly: true });
-    if (out?.status !== "ok" || out.sourceHash !== pin.lifeHistoryRevision) return builtPrompt;
+    if (out?.status !== "ok" || out.sourceHash !== pin.lifeHistoryRevision || !Object.values(out.calibration?.engines || {}).some(engine => engine.overall?.status === "applied")) return builtPrompt;
     const block = buildPersonalHistoryBlock(out.calibration);
     if (!block) return builtPrompt;
     const withBlock = { ...builtPrompt, lifeHistoryBlock: block, lifeHistoryFacts: lifeHistoryGuardFacts(out.calibration) };
@@ -840,6 +840,7 @@ async function runSajuAISectionWaves(env, { builtPrompt, resolveLifeHistory, sys
         // 분량은 목표일 뿐이라 전달 실패 문턱은 낮게 둔다(2026-10-30, 40%→30%).
         fallbackMinChars: Math.round(group.minChars * 0.3),
         // 캐시 키를 그룹·시도별로 갈라야 네 그룹이 서로의 응답을 집어가지 않는다.
+        ...(currentPrompt.lifeHistoryBlock ? {fallbackToWorkersAI:false} : {}),
         cache: cache && !currentPrompt.lifeHistoryBlock ? { ...cache, keyExtra: `${cache.keyExtra}-${group.key}-a${attempt}` } : undefined,
         // 🔴 프롬프트는 위에서 보듯 **전체**를 넘긴다. 접두사 제거는 llm-client 가 Gemini
         //    전송 직전에만 하고, 응답 캐시 키와 Workers AI 폴백은 전체 프롬프트를 그대로 본다.
@@ -5256,7 +5257,7 @@ async function handleSajuAIPrompt(request, auth, env, ctx = null, prepareOnly = 
       const group = SAJU_AI_SECTION_GROUPS.find((item) => item.key === next.key);
       await runSajuAISectionWaves(env, {
         builtPrompt,
-        resolveLifeHistory: lifePin?.lifeHistoryRevision ? (group, repairLines, systemPrompt) => attachSajuAILifeHistoryBlock(builtPrompt, { env, pin: lifePin, auth, profileId, group, repairLines, systemPrompt }) : undefined,
+        resolveLifeHistory: lifePin?.lifeHistoryRevision && next.attempts === 1 ? (group, repairLines, systemPrompt) => attachSajuAILifeHistoryBlock(builtPrompt, { env, pin: lifePin, auth, profileId, group, repairLines, systemPrompt }) : undefined,
         locale: toAiLocale(body.locale),
         systemPrompt: await cmsPromptText(env, "saju-ai-result", SAJU_AI_RESULT_SYSTEM_PROMPT),
         cache: { ...sajuLlmCache, skipRead: next.attempts > 1 || sajuLlmCache.skipRead },

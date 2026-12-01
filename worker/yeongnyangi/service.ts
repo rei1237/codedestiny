@@ -131,7 +131,7 @@ function birthFromProfile(profile: any, timeUnknown: boolean, supplement: any = 
 }
 
 /** `persona` is a server option of the fortune-chat route; a request body never selects it. */
-type LifeHistoryLoader = (env:Record<string,unknown>, input:{uid:string;profileId:string;cacheOnly?:boolean}) => Promise<any>;
+export type LifeHistoryLoader = (env:Record<string,unknown>, input:{uid:string;profileId:string;cacheOnly?:boolean}) => Promise<any>;
 
 export async function prepareFortune(env: Record<string, unknown>, userId: string, body: any, {persona,checkoutAmountKRW,loadLifeHistory}:{persona?:ChatPersona;checkoutAmountKRW?:number;loadLifeHistory?:LifeHistoryLoader}={}) {
   if(persona&&body.mode)throw new FortuneError('INVALID_READING_MODE');
@@ -488,7 +488,7 @@ export async function generateNextChapter(env: Record<string, unknown>, userId: 
       if(Array.isArray(tarotFacts)&&tarotFacts.some((f:any)=>f?.label==='drawPending'&&f.value===true)&&!tarotFacts.some((f:any)=>f?.label==='cards'&&Array.isArray(f.value)&&f.value.length))
         throw new FortuneError('TAROT_DRAW_REQUIRED',409);
       const historyReader = row.snapshot.lifeHistoryRevision && ordinal === row.snapshot.manifest.length - 1
-        ? () => readConsultationHistory(env, "yeongnyangi", row.snapshot, row.userId, row.profileId, loadLifeHistory) : undefined;
+        ? () => readConsultationHistory(env, "yeongnyangi", row.snapshot, row.userId, row.profileId, loadLifeHistory, row.snapshot.analysis?.consultation?.questionDecision?.category, row.snapshot.product?.systems?.every((system:string)=>system==="tarot")) : undefined;
       sharedProvider=new CodeDestinyProvider(env,{serviceId:row.featureKey,requestId,
         access:row.accessMethod || (row.paymentId?'DIRECT_KRW':''),sectionGroup:String(ordinal+1),
         attempt:Number(row.chapterAttempts?.[ordinal] || 1),generationSource:source},

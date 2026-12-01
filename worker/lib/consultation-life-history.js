@@ -11,13 +11,21 @@ export async function pinConsultationHistory(env, consumer, owner, profileId, lo
   } catch { return undefined; }
 }
 
-export async function readConsultationHistory(env, consumer, pin, owner, profileId, load) {
+// Canonical question categories come from question-intent; aliases here are only event schema values.
+const experienceDomain = Object.freeze({
+  love:'relationship', reunion:'relationship', marriage:'relationship', compatibility:'relationship',
+  relationships:'social', job_change:'career', move:'relocation', wealth:'money',
+});
+
+/** @param {string|null} [category] */
+export async function readConsultationHistory(env, consumer, pin, owner, profileId, load, category = null, contextOnly = false) {
   if (!pin?.lifeHistoryRevision || !lifeCalibrationPinned(pin, env, consumer) || !load) return null;
   try {
     const out = await load(env, { uid: String(owner), profileId, cacheOnly: true });
     if (out?.status !== 'ok' || out.sourceHash !== pin.lifeHistoryRevision) return null;
     if (!Object.values(out.calibration?.engines || {}).some(engine => engine.overall?.status === 'applied')) return null;
-    const block = buildPersonalHistoryBlock(out.calibration);
-    return block ? { block, facts: lifeHistoryGuardFacts(out.calibration) } : null;
+    const domain = category ? experienceDomain[category] || category : null;
+    const block = buildPersonalHistoryBlock(out.calibration, {domain,contextOnly});
+    return block ? { block, facts: lifeHistoryGuardFacts(out.calibration, domain) } : null;
   } catch { return null; }
 }

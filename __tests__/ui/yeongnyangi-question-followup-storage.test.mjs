@@ -280,3 +280,22 @@ test('the next followup uses the last saved topic without another classification
  assert.equal(t.sent.input.topic.previous,'money');assert.equal(t.sent.input.topic.relation,'same');
  assert.equal(t.row.generationCheckpoint.conversation.used,2);
 });
+
+test('a pinned followup selects only matching events and drops previous private prose after withdrawal',async()=>{
+ const t=globalThis.__conversationTest,env={LIFE_CALIBRATION_V1:'yeongnyangi'};
+ t.row.profileId='self';Object.assign(t.row.snapshot,{lifeCalibration:'life-calibration-v1',lifeHistoryRevision:'original'});
+ t.row.snapshot.analysis.topicId='love';t.row.snapshot.questionContract.followups=3;
+ let consent=true;const calls=[];
+ const load=async(_env,args)=>{calls.push(args);return consent?{status:'ok',sourceHash:'original',calibration:{
+   engines:{saju:{status:'available',overall:{status:'applied'},used:[{year:2016,domain:'relationship',outcome:'bad'},{year:2018,domain:'money',outcome:'good'}]}}}}:{status:'consent-required'};};
+ await questionConversation(env,user,id,{...body,question:'올해 돈은 어때요?'},load);
+ assert.deepEqual(calls,[{uid:user,profileId:'self',cacheOnly:true}]);
+ assert.match(t.sent.input.personalHistory,/2018년 재정/);assert.doesNotMatch(t.sent.input.personalHistory,/2016년/);
+ assert.equal(t.sent.input.topic.relation,'switch');const evidence=t.sent.input.evidence;
+ assert.equal(t.row.generationCheckpoint.conversation.exchanges[0].reply.usedLifeHistory,true);
+ consent=false;
+ await questionConversation(env,user,id,{id:crypto.randomUUID(),question:'저축은 어떻게 시작할까요?'},load);
+ assert.equal(t.sent.input.personalHistory,undefined);assert.equal(t.sent.input.history[0].text,'');
+ assert.deepEqual(t.sent.input.evidence,evidence);assert.equal(t.row.generationCheckpoint.conversation.used,2);
+ assert.equal(t.row.generationCheckpoint.conversation.calls,2);assert.equal(t.calls,2);
+});

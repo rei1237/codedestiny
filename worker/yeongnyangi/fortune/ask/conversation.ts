@@ -4,7 +4,7 @@ import {validateReadingClaims} from '../reading-quality';
 import {FortuneError} from '../shared/contracts';
 import {hasRequestAccess} from '../../access-methods.js';
 import {QUESTION_POLICY_VERSION} from './question-policy';
-export type FollowupReply={kind:'answer'|'clarification'|'new_consultation'|'insufficient'|'correction'|'support';text:string;sources:string[]};
+export type FollowupReply={usedLifeHistory?:true;kind:'answer'|'clarification'|'new_consultation'|'insufficient'|'correction'|'support';text:string;sources:string[]};
 export type Exchange={id:string;question:string;reply:FollowupReply;intentId:string;intent?:{version:string;primary:AskCategory;relation:'same'|'switch'|'needs_new';source:'rules'}};
 type Pending={id:string;question:string;intentId:string;token:string;until:number;attempts:number};
 type ArchivedThread={id:string;index:number;exchanges:Exchange[];closedAt:number};
