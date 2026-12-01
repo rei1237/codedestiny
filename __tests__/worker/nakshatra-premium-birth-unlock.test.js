@@ -198,3 +198,16 @@ test.each(KINDS)('%s: expired or refunded grants neither block new free calculat
  expect((await request(kind)).status).toBe(200);expect((await request(kind,{...INPUT,profileId:'x1'})).status).toBe(403);
  expect(JSON.stringify(grants)).toBe(original);expect(write).not.toHaveBeenCalled();
 });
+
+test("all 27 nakshatras explain each supplied pada against its calculated sign", async () => {
+  const { buildNakshatraLordReport } = await import("../../worker/lib/nakshatra-lord-report.js");
+  for(let index=0;index<27;index++) {
+    for(let pada=1;pada<=4;pada++) {
+      const result=buildNakshatraLordReport({nakIndex:index,pada});
+      expect(result.meta.nakshatraIndex).toBe(index);
+      expect(result.meta.pada).toBe(pada);
+      const section=result.sections.find(s=>s.id==="padaNavamsa");
+      expect(section.paragraphs.some(p=>p.includes("보조 차트") && p.includes(result.meta.navamsaSignKo))).toBe(true);
+    }
+  }
+});

@@ -99,11 +99,11 @@ const LORD_PROFILE = {
     archetype: "의미를 찾아 주는 사람",
     innerVoice: "일의 의미를 먼저 묻는",
     matureAge: 16,
-    core: "목성이 당신의 별을 다스립니다. 목성은 확장과 가르침의 별이라, 이 사람은 일의 이유를 알아야 움직입니다. 사람들이 자연스럽게 조언을 구해 오고, 본인도 설명하고 정리해 줄 때 가장 편안합니다.",
+    core: "목성이 당신의 별을 다스립니다. 목성은 확장과 가르침의 별이라, 이 사람은 일의 이유를 알아야 움직입니다. 누군가 조언을 청할 때 답을 바로 주기보다 이유를 풀어 설명하는 편인지 떠올려 보세요.",
     talent: "큰 그림을 봅니다. 지금의 사건을 더 긴 시간 위에 놓고 해석해 방향을 제시합니다. 신뢰를 얻는 속도가 빠르고, 사람을 키우는 데 재능이 있습니다.",
     shadow: "가르치려는 자세가 관계를 위에서 아래로 만듭니다. 낙관이 과해 확인을 건너뛰고, 원칙에 어긋나는 상황을 견디지 못해 스스로를 고립시킵니다. 목성의 그림자는 과함입니다 — 말도 계획도 늘 조금씩 크게 잡힙니다.",
     relation: "존경할 수 있는 사람과 오래갑니다. 관대하고 잘 베풀지만, 상대가 자기 기준에 못 미친다고 느끼면 실망을 감추지 못합니다.",
-    work: "가르침·해석·설계가 핵심인 자리. 교육, 법률, 상담, 연구, 종교·철학, 전략 기획, 큰 조직의 방향타. 의미를 설명할 수 없는 일에서는 오래 버티지 못합니다.",
+    work: "가르침·해석·설계가 핵심인 자리. 교육, 법률, 상담, 연구, 종교·철학, 전략 기획, 큰 조직의 방향타. 일이 막막할 때는 이 일을 마치면 누가 어떤 도움을 받는지 물어보세요.",
     wealth: "돈은 잘 들어오지만 규모를 크게 잡아 여유가 남지 않습니다. 남을 돕는 지출의 상한을 미리 정해 두는 것이 이 지배성의 가장 실용적인 재무 규칙입니다.",
     weekday: "목요일",
     colors: ["샤프란 옐로", "딥 골드"],
@@ -278,14 +278,14 @@ function blendNavamsa(lord, navamsaLord) {
   const inner = lordProfile(navamsaLord);
   if (!base || !inner) return "";
   if (lord === navamsaLord) {
-    return `겉과 속의 지배성이 모두 ${lordKo(lord)}입니다. 성향이 한 방향으로 모여 강도가 세지는 대신, 균형을 잡아 줄 반대 축이 안에 없습니다. ${base.shadow.split(".")[0]} — 이 대목이 남보다 빨리, 자주 찾아옵니다.`;
+    return `출생 별과 보조 차트에서 상징을 맡는 행성(지배성)이 모두 ${lordKo(lord)}입니다. 두 자리에서 같은 주제를 읽습니다. ${base.shadow.split(".")[0]}. 비슷한 선택을 되풀이한다면, 반대 선택의 장점도 한 가지 적어 보세요.`;
   }
-  return `겉으로 드러나는 결은 ${lordKo(lord)}(${base.archetype})이지만, 나바암샤가 가리키는 안쪽은 ${lordKo(navamsaLord)}(${inner.archetype})입니다. 남들이 보는 당신과 혼자일 때의 당신이 다른 이유가 여기 있습니다. 밖에서는 ${base.innerVoice} 모습으로 살면서, 안에서는 ${inner.innerVoice} 사람입니다. 어느 쪽도 가짜가 아니고, 둘 다 당신입니다.`;
+  return `겉으로 드러나는 결은 ${lordKo(lord)}(${base.archetype})이지만, 나바암샤가 가리키는 안쪽은 ${lordKo(navamsaLord)}(${inner.archetype})입니다. 두 상징은 상황에 따른 선택을 비교하는 데 쓸 수 있습니다. 사람들과 있을 때와 혼자 결정할 때, 어떤 쪽이 더 편한지 최근의 일 하나를 떠올려 보세요.`;
 }
 
 function padaLine(padaDetail) {
   if (!padaDetail) return null;
-  return `${padaDetail.pada}번째 파다 — 나바암샤 ${padaDetail.navamsaSignKo}, 그 방의 주인은 ${lordKo(padaDetail.navamsaLord)}입니다.`;
+  return `${padaDetail.pada}번째 파다는 달이 놓인 별자리를 넷으로 나눈 자리입니다. 나바암샤라는 보조 차트에서 이 자리는 ${padaDetail.navamsaSignKo}에 놓이며, 이 별자리를 맡은 행성은 ${lordKo(padaDetail.navamsaLord)}입니다.`;
 }
 
 function buildSections(attrs, padaDetail, dasha) {
@@ -305,7 +305,7 @@ function buildSections(attrs, padaDetail, dasha) {
     paragraphs: [
       profile.core,
       `${attrs.nameKo}는 ${attrs.symbol}을 상징으로 삼고, 전통은 이 별의 고유한 힘을 "${attrs.shakti}"이라 부릅니다. ${attrs.deity}가 이 자리를 주관합니다 — ${attrs.deityRole}.`,
-      `산스크리트 이름은 ${profile.sanskrit}. 이 지배성이 제 몫을 온전히 하기 시작하는 나이는 전통적으로 ${profile.matureAge}세 전후로 봅니다. 그 이전의 기복은 결함이 아니라 아직 다 자라지 않은 별의 상태로 읽습니다.`,
+      `산스크리트 이름은 ${profile.sanskrit}. 이 지배성이 제 몫을 온전히 하기 시작하는 나이는 전통적으로 ${profile.matureAge}세 전후로 봅니다. 이 나이는 전통 해석의 기준입니다. 지금의 능력이나 성장 속도는 최근 익힌 일과 받은 피드백을 함께 보고 판단하세요.`,
     ],
   });
 
