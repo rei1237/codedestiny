@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { sourceLiterals } from './result-review-privacy.js';
 import { FUSION_DOMAIN_KEYS, isDomainFusion } from '../../lib/fusion-premium-report.js';
 
 // Only customer-facing narrative fields. No recursive object flattening.
@@ -53,11 +54,8 @@ export function maskedChapters(chapters, decision, row = {}) {
   if (decision.digest !== digest || !Array.isArray(decision.masks)) return null;
   const lines = chapters.flatMap(c => [c.title, ...c.paragraphs]);
   if (decision.masks.length !== lines.length) return null;
-  const consultation = row.snapshot?.analysis?.consultation;
-  const literals = [row.topic,row.consultation?.question,row.inputSummary?.nickname,row.snapshot?.analysis?.question,consultation?.question,
-    ...(consultation?.questions || []).map(q=>q.text),...(consultation?.relationship?.participants || []).map(p=>p.name),
-    ...[row.birthInfo,row.partnerInfo].flatMap(person=>[person?.name,person?.birthDate,person?.birthTime])]
-    .filter(v=>typeof v === 'string' && v.trim()).sort((a,b)=>b.length-a.length);
+  let literals;
+  try { literals = sourceLiterals(row); } catch { return null; }
   const masked = [];
   for (const [i, line] of lines.entries()) {
     let pos = 0, text = '';

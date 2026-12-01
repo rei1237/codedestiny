@@ -79,7 +79,7 @@ function Reader({item,close}:{item:Item;close:()=>void}) {
     {!value ? <p role="status">{read?.error || "결과 확인 중"}</p> : <>
       <p>언어 {value.language || "기록 없음"} · 프롬프트 버전 {value.promptVersion || "기록 없음"}</p>
       <p>{[value.evidence.saved && "저장 완료",value.evidence.library && "고객 보관함 제공",value.evidence.mail && "안내 메일 발송 확인",value.evidence.viewed && "고객 열람 확인"].filter(Boolean).join(" · ")}</p>
-      {value.chapters ? <PrivateReading chapters={value.chapters}/> : <p role="status">{value.reason === "privacy" ? "개인정보를 안전하게 가릴 수 있어야 본문을 열 수 있습니다." : "검수할 수 있는 형식의 최종 본문이 보관되어 있지 않습니다."}</p>}
+      {value.chapters ? <PrivateReading chapters={value.chapters}/> : <p role="status">{value.reason === "privacy" ? "이 기록은 식별정보를 안전하게 가릴 수 없어 본문을 숨겼습니다." : "검수할 수 있는 형식의 최종 본문이 보관되어 있지 않습니다."}</p>}
     </>}
   </section>;
 }
@@ -113,7 +113,7 @@ function ReviewWorkspace() {
         <label>시작일<input type="date" className={field} value={from} onChange={e=>{setFrom(e.target.value);reset();}}/></label>
         <label>종료일<input type="date" className={field} value={to} onChange={e=>{setTo(e.target.value);reset();}}/></label>
       </div>
-      <p className="text-sm">생성일 기준 · 한국 시간. 정적 계산형과 삭제된 결과는 검수할 수 없습니다.</p>
+      <p className="text-sm">고객 보관함에 제공한 유료 상담입니다. 기록을 선택하면 개인정보를 가린 본문을 읽을 수 있습니다. 날짜는 한국 시간 기준입니다.</p>
       <section aria-label="제공 기록">
         {invalid || !read?.value ? <p role="status">{invalid ? "종료일을 시작일 이후로 선택해 주세요." : read?.error || "기록 확인 중"}</p> :
           read.value.items.length ? <ul>{read.value.items.map(r=><li key={r.product+r.id}><button onClick={()=>select(r)} className="flex min-h-12 w-full flex-wrap items-center justify-between gap-2 border-b py-3 text-left">

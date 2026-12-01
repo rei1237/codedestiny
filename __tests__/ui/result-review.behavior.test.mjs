@@ -14,16 +14,19 @@ const p = reviewProducts.find(product=>product.id==='yn-saju');
 const id = i => i.toString(16).padStart(64,'0');
 const at = new Date('2026-11-30T20:00:00Z');
 const text = '가상고객과 가상상대는 1990-01-05에 만났습니다. 010-0000-0000';
-const row = {_id:id(1),userId:'synthetic-owner',state:'COMPLETED',accessMethod:'FAMILY',createdAt:at,
-  snapshot:{locale:'ko',product:{domain:'saju',readingKind:'single'},manifest:[{title:'첫 장'}]},
+const row = {_id:id(1),userId:'synthetic-owner',state:'COMPLETED',accessMethod:'FAMILY',passEvidenceId:'test-pass',createdAt:at,
+  snapshot:{locale:'ko',product:{domain:'saju',readingKind:'single'},manifest:[{title:'첫 장'}],
+    analysis:{consultation:{relationship:{participants:{self:'가상고객',partner:'가상상대'}}}}},
   completionMailSentAt:at,lastViewedAt:at,chapters:[{analysis:[text],internalBasis:'private prompt'}]};
 const book = reviewChapters(p,row);
-const decision = {version:1, digest:createHash('sha256').update(JSON.stringify(book)).digest('hex'),
+const decision = {approved:true, version:1, digest:createHash('sha256').update(JSON.stringify(book)).digest('hex'),
   masks:[[],['가상고객','가상상대','1990-01-05','010-0000-0000'].map(s=>[text.indexOf(s),text.indexOf(s)+s.length])]};
 const list = '/api/admin/result-review';
 function fixture() {
   const records = Array.from({length:21},(_,i)=>({...row,_id:id(i+1)}));
   records.push({...row,_id:id(22),state:'PAID'},{...row,_id:id(23),deletedAt:at},{...row,_id:id(24),persona:'neo'});
+  records.push({...row,_id:id(25),accessMethod:'ACCOUNT_FREE_TRIAL'}, {...row,_id:id(26),accessMethod:'FAMILY',passEvidenceId:null},
+    {...row,_id:id(27),accessMethod:'PER_USE',perUseSource:'admin'});
   const audits = [];
   // The in-memory Mongo matcher uses constructors for BSON type aliases.
   function match(query) {
@@ -40,7 +43,7 @@ function fixture() {
       findOne:async query=> docs.find(match(query)) || null
     };
   }};
-  const store = {...reviewStore(db),audit:async (id,meta)=>audits.push({id,meta}),decision:async()=>decision};
+  const store = {...reviewStore(db),audit:async (id,meta)=>audits.push({id,meta})};
   const run = (path,opts={}) => resultReview(new Request('https://synthetic.invalid'+path,{method:opts.method || 'GET'}),
     opts.env || env,opts.auth || (async()=>actor),async()=>opts.store || store);
   return {run,records,audits,store};
@@ -112,6 +115,41 @@ test('unknown or altered free text and unreadable masking decisions fail closed'
   assert.equal(maskedChapters([{title:'changed',paragraphs:[text]}],decision),null);
   const {run,store} = fixture();
   assert.equal((await run(list+'/detail?product=yn-saju&id='+id(1),{store:{...store,audit:()=>{throw Error(text);}}})).status,503);
+});
+test('ordinary archived readings open on demand for all ten products without a per-record decision',async()=>{
+  const {run,store} = fixture();
+  const prose = '상대가 말을 마칠 때까지 기다리면 대화가 조금씩 편안해집니다.';
+  for (const product of reviewProducts) {
+    const yn = product.brand === 'yn';
+    const chapter = {title:'현재의 흐름',body:prose,content:prose,analysis:[prose]};
+    const saved = {birthInfo:{name:'김가온'},snapshot:{locale:'ko',manifest:[{title:chapter.title}]},chapters:[chapter],
+      llmMeta:{reportJson:{chapters:[chapter]},sections:[{label:chapter.title,text:prose}]},
+      result:{finalVerdict:{headline:chapter.title,rationale:prose}}};
+    const response = await run(list+'/detail?product='+product.id+'&id='+(yn?id(1):actorId),
+      {store:{...store,detail:async()=>({row:saved,mailed:false})}});
+    const payload = await response.json();
+    assert.deepEqual(payload.chapters,[{title:chapter.title,paragraphs:[prose]}],product.id);
+  }
+});
+test('sensitive free prose, stale decisions and explicit holds cannot fall through to the automatic reader',async()=>{
+  const {run,records,store} = fixture();
+  const url = list+'/detail?product=yn-saju&id='+id(1);
+  for (const line of ['친구 이서연 씨와 이야기해요.','이서연과 대화하는 흐름입니다.','연락처는 영일공으로 시작해요.','서울특별시 어느 동에 거주합니다.',
+    '다니는 학교는 가상대학교입니다.','Call Example Person today.','友人 山田에게 물어보세요.']) {
+    records[0]={...row,chapters:[{analysis:[line]}]};
+    const response = await run(url);
+    assert.equal((await response.json()).reason,'privacy');
+  }
+  for (const [question,readable] of [['올해 연애운이 궁금해요?',true],['도담과 같은 연구실에서 일하고 있어요.',false]]) {
+    records[0]={...row,snapshot:{...row.snapshot,analysis:{...row.snapshot.analysis,question}}};
+    assert.equal(Boolean((await (await run(url)).json()).chapters),readable);
+  }
+  records[0]=row;
+  for (const override of [{approved:false},{...decision,digest:'stale'}]) {
+    assert.equal((await (await run(url,{store:{...store,decision:async()=>override}})).json()).chapters,null);
+  }
+  const legacy = await run(url,{store:{...store,decision:async()=>decision}});
+  assert.ok((await legacy.json()).chapters);
 });
 test('all ten adapters select final chapter fields, ordered independently of questions and drafts',()=>{
   for(const product of reviewProducts) {

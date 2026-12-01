@@ -4,7 +4,7 @@ import { scopeConnection } from './db-scope-connection.js';
 import { recordService } from '../../lib/records/service-registry.js';
 import { sourceCondition } from './record-library.js';
 import { isStoredPaidResultRevoked } from './paid-result-revocation.js';
-import { NON_CASH_ACCESS_METHODS } from '../yeongnyangi/access-methods.js';
+import { privateReviewPaths } from './result-review-privacy.js';
 
 const data = {
   'new-year': ['new-year-ai', 'llmMeta.sections'],
@@ -29,12 +29,16 @@ export function reviewStore(db = (scopeConnection() || mongoose.connection).db, 
     const common = { deletedAt:null, revokedAt:null, createdAt:{$type:'date'}, userId:{$ne:null} };
     if (p.brand === 'yn') return { ...common, persona:null, state:'COMPLETED', 'snapshot.product.domain':p.domain,
       'snapshot.product.readingKind':'single', 'chapters.0':{$exists:true}, 'generationCheckpoint.deliveryRefund':null,
-      $or:[{paymentId:{$ne:null}},{passEvidenceId:{$ne:null}},{moonstoneLedgerId:{$ne:null}},{accessMethod:{$in:NON_CASH_ACCESS_METHODS}}] };
+      accessMethod:{$nin:['ACCOUNT_FREE_TRIAL']}, perUseSource:{$nin:['admin','honey']},
+      $or:[...['paymentId','passEvidenceId','moonstoneLedgerId','packEntitlementId'].map(key=>({[key]:{$exists:true,$nin:[null,'']}})),
+        {accessMethod:'TOSS_IAP',paymentClaimOrderId:{$type:'string',$ne:''}},
+        {accessMethod:'PER_USE',perUseSource:{$in:['payment','point','ledger']},perUseEvidenceId:{$type:'string',$ne:''}}] };
     const finalField = {'new-year':'llmMeta.sections.0.text','life-book':'llmMeta.reportJson.chapters.0.content',codex:'chapters.0',fusion:'result.finalVerdict'}[p.id];
     const variant = p.id === 'life-book' ? {featureKey:{$in:[null,'life-book-ai-consultation']},consultationType:{$ne:'lifeFortune'},'llmMeta.input.consultationType':{$ne:'lifeFortune'}} :
       p.id === 'fusion' ? {stage:{$ne:1}, 'result.expertMeta.complete':{$ne:false}} : {};
     return { ...common, ...variant, [finalField]:{$ne:null}, status:'completed', id:{$type:'string',$ne:''}, refundStatus:{$nin:['refunded','pending']},
-      'billingRefund.refundedAt':null, 'passRefund.refundedAt':null, accessType:{$nin:['admin','free','free_trial']},
+      'billingRefund.refundedAt':null, 'passRefund.refundedAt':null,
+      accessType:{$in:['paid','pass','monthly_credit','membership_credit','subscription','toss']},
       'llmMeta.deliveryRefund':null, $and:[sourceCondition(recordService(p.id))] };
   }
   async function page(products, dates, after) {
@@ -57,10 +61,7 @@ export function reviewStore(db = (scopeConnection() || mongoose.connection).db, 
     const paths = yn ? ['snapshot.manifest.title','snapshot.manifest.titleKey','snapshot.product.name','snapshot.locale','chapters'] :
       [data[p.id][1],'llmMeta.locale','locale','llmMeta.promptVersion','id','userId','mode','featureKey','idempotencyKey','requestId','paymentId','orderId','attemptId','transactionId','executionId','billingRequestId','purchaseId','sessionId','reportId','llmMeta.requestId','llmMeta.transactionId','llmMeta.access','metadata.accessEntitlementId'];
     if (!yn) paths.push('deliveryMeta.locale','llmMeta.resumeBody.locale','llmMeta.input.locale');
-    const privateFields = ['birthInfo.name','birthInfo.birthDate','birthInfo.birthTime','partnerInfo.name','partnerInfo.birthDate','partnerInfo.birthTime',
-      'inputSummary.nickname','topic','consultation.question','snapshot.analysis.question','snapshot.analysis.consultation.question',
-      'snapshot.analysis.consultation.questions.text','snapshot.analysis.consultation.relationship.participants.name'];
-    const row = await source(p).findOne({$and:[eligible(p),{_id:toId(p,id)}]},{projection:fields(...paths,...privateFields),maxTimeMS:5000});
+    const row = await source(p).findOne({$and:[eligible(p),{_id:toId(p,id)}]},{projection:fields(...paths,...privateReviewPaths),maxTimeMS:5000});
     if (!row) return null;
     if (!yn) {
       const feature = row.featureKey || (p.id === 'codex' && row.mode === 'compat' ? 'master-love-codex-compat' : recordService(p.id).featureKey);
@@ -73,7 +74,7 @@ export function reviewStore(db = (scopeConnection() || mongoose.connection).db, 
     return {row, mailed:job?.mail?.sentAt instanceof Date};
   }
   return {page, detail,
-    decision:(product,id) => db.collection('result_review_masks').findOne({product,id,approved:true},{projection:fields('version','digest','masks'),maxTimeMS:3000}),
+    decision:(product,id) => db.collection('result_review_masks').findOne({product,id},{projection:fields('approved','version','digest','masks'),maxTimeMS:3000}),
     audit:(actor,meta) => models.AdminAuditLog.create({action:'result-review',actorUserId:actor,mode:'jwt',outcome:'granted',meta}),
   };
 }

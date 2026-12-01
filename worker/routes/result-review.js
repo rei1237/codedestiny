@@ -2,6 +2,7 @@ import { reviewProducts } from '../../lib/records/review-products.mjs';
 import { RUNTIME_LOCALES as allowedLocales } from '../../lib/i18n/locale-normalize.js';
 import { reviewStore, validReviewId } from '../lib/result-review-store.js';
 import { maskedChapters, reviewChapters } from '../lib/result-review-body.js';
+import { automaticReviewChapters } from '../lib/result-review-privacy.js';
 import { connectDb } from '../lib/db.js';
 
 const respond = (status,data = {}) => Response.json(data,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
@@ -23,8 +24,10 @@ export async function resultReview(request, env, authorize, open = async () => {
       const found = await store.detail(p,id);
       if (!found) return respond(404);
       const chapters = reviewChapters(p,found.row);
-      const safe = chapters?.length ? maskedChapters(chapters,await store.decision(p.id,id),found.row) : null;
       const row = found.row;
+      const decision = chapters?.length ? await store.decision(p.id,id) : null;
+      const safe = decision == null ? automaticReviewChapters(chapters,row) :
+        decision.approved === true ? maskedChapters(chapters,decision,row) : null;
       const locale = row.snapshot?.locale || row.result?.expertMeta?.locale || row.deliveryMeta?.locale ||
         row.locale || row.llmMeta?.locale || row.llmMeta?.resumeBody?.locale || row.llmMeta?.input?.locale;
       const version = row.result?.expertMeta?.promptVersion || row.llmMeta?.promptVersion;
