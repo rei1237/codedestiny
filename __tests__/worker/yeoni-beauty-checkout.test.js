@@ -55,7 +55,7 @@ test('common checkout pins the server quote and deduplicates only the same inten
     profileId, contentKey: 'untrusted-content', returnPath: '/untrusted/' };
   const orders = await Promise.all([createPayableOrder(db, base), createPayableOrder(db, { ...base, idempotencyKey: 'other-key' })]);
   expect(orders[0].merchantUid).toBe(orders[1].merchantUid);
-  expect(orders[0]).toMatchObject({ paymentAmount: 20000, pricingSnapshot: { currency: 'KRW', beauty: first.quote, returnPath: '/yeoni-beauty/?orderId=' + first.id }, policyVersions: ORDER_POLICY_VERSIONS });
+  expect(orders[0]).toMatchObject({ paymentAmount: 10000, pricingSnapshot: { currency: 'KRW', beauty: first.quote, returnPath: '/yeoni-beauty/?orderId=' + first.id }, policyVersions: ORDER_POLICY_VERSIONS });
   expect(first.quote).toMatchObject({ version: approved.policyVersion, processorNoticeVersion: approved.processorNoticeVersion,
     providedWithinMinutes: approved.providedWithinMinutes, retention: approved.retention, contentRetentionDays: null });
   expect(JSON.stringify(orders[0])).not.toMatch(/untrusted|sample-private|1992/);
@@ -79,7 +79,7 @@ test('isolated purchase through common HTTP approval, queue, private library and
   const env = { PORTONE_STORE_ID: 'store-fixture', PORTONE_CHANNEL_KEY: 'channel-fixture', PORTONE_API_SECRET: 'unused-fixture',
     YEONGNYANGI_QUEUE: { send: async body => { messages.push({ body, ack: jest.fn(), retry: jest.fn() }); } } };
   const withDb = (_env, _ctx, fn) => fn(db);
-  const deps = { withDb, planner: jest.fn(mockBeautyPlanner) };
+  const deps = { withDb, mockPreview: true, planner: jest.fn(mockBeautyPlanner) };
   const request = (path, body) => new Request('http://127.0.0.1/api/' + path, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });
@@ -102,12 +102,12 @@ test('isolated purchase through common HTTP approval, queue, private library and
     const pending = await payment('prepare', { featureKey: actual.YEONI_BEAUTY_PRODUCT.key, requestId: id,
       paymentAmount: quote.amount, paymentMethod: 'card_general' });
     const data = await pending.json();
-    expect(data).toMatchObject({ order: { idempotencyKey: id, paymentAmount: 20000 } });
+    expect(data).toMatchObject({ order: { idempotencyKey: id, paymentAmount: actual.YEONI_BEAUTY_PRODUCT.priceKRW } });
     const pgId = data.order.merchantUid;
     approvals.set(pgId, { paymentId: pgId, status: 'paid', amount: quote.amount, currency: 'KRW',
       pay_method: 'card', paid_at: Math.floor(Date.now() / 1000) });
     expect(await (await payment('orders/' + pgId + '/confirm', {})).json()).toMatchObject({ ok: true, entitlementStatus: 'granted' });
-    return { orderId: id, pgId };
+    return { orderId: id, pgId, amount: quote.amount };
   };
   const completed = await prepareAndApprove();
   await drain();
@@ -137,7 +137,7 @@ test('isolated purchase through common HTTP approval, queue, private library and
   const cancelledOrder = db.rows.find(row => row.id === cancelled.orderId);
   const cancelPayment = jest.fn(async () => {
     approvals.set(cancelled.pgId, { ...approvals.get(cancelled.pgId), status: 'cancelled',
-      rawV2: { currency: 'KRW', status: 'CANCELLED', amount: { total: 20000, cancelled: 20000 } } });
+      rawV2: { currency: 'KRW', status: 'CANCELLED', amount: { total: cancelled.amount, cancelled: cancelled.amount } } });
   });
   const refund = { ...deps, fetchPayment, cancelPayment };
   await settleBeautyRefund(env, cancelledOrder, refund);

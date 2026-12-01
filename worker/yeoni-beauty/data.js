@@ -83,7 +83,7 @@ export function createYeoniBeautyDataService({ store, loadProfile, readReceipt, 
       };
       const reservation = await store.insertOnce(userId, orderId, record);
       if (reservation.generation?.runId !== runId) return present(reservation, userId, orderId);
-      const { result, plan, attempts } = await generateBeautyResult({ choices: preferences, theme, planner, clock });
+      const { result, plan, attempts } = await generateBeautyResult({ choices: preferences, theme, planner, clock, mockPreview: provider === 'mock' });
       const finishedAt = clock();
       const finished = result ? {
         generation: { state: 'completed', provider, attempts, plan },

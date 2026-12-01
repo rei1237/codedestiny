@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import styles from './preview.module.css';
+import BeautyLetter, { type LetterResult } from './BeautyLetter';
 
 const diyLabels = {
   area: '사용 부위', materials: '재료', amount: '분량', duration: '사용 시간',
@@ -32,7 +33,7 @@ type Report = {
   references: { id: string; title: string; url: string; checkedAt: string }[];
 };
 
-export type BeautyPreviewResult = { version: 1; summary: string } | Report;
+export type BeautyPreviewResult = { version: 1; summary: string } | Report | LetterResult;
 
 function Cards({ cards, mode = 'use' }: { cards: Card[]; mode?: 'use' | 'reason' }) {
   return <ol className={styles.cards}>{cards.map(card => (
@@ -57,6 +58,7 @@ function DiyConditions({ conditions }: { conditions?: NonNullable<Card['use']['d
 }
 
 export default function BeautyResultPreview({ result, mock = true }: { result: BeautyPreviewResult; mock?: boolean }) {
+  if (result.version === 3) return <BeautyLetter result={result} mock={mock} />;
   return (
     <article className={styles.reading} aria-labelledby="beauty-generated-heading">
       <header>

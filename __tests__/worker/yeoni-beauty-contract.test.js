@@ -44,7 +44,7 @@ test('public product discovery does not enable new purchases', () => {
     path: '/yeoni-beauty/',
     publicEntryEnabled: true,
     newSalesEnabled: false,
-    priceKRW: 20000,
+    priceKRW: 10000,
   });
   expect(canStartYeoniBeautyPurchase()).toBe(false);
   expect(canStartYeoniBeautyPurchase({ newSalesEnabled: true, priceKRW: null })).toBe(false);

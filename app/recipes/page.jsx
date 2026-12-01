@@ -42,12 +42,12 @@ export default function RecipesPage() {
     </section>
     {(process.env.CD_MOCK_DEV === '1' || (YEONI_BEAUTY_PRODUCT.publicEntryEnabled && YEONI_BEAUTY_SALE_TERMS)) && (
       <aside className={beautyStyles.beautyEntry} aria-labelledby="recipes-beauty-title" data-cd-no-trans>
-        <Image src="/images/master-profiles/yeoni-love-portrait-360.webp" width={360} height={432}
+        <Image src="/images/yeoni-beauty/care-water-v1.webp" width={480} height={480}
           alt="" loading="lazy" sizes="(max-width: 580px) 88px, 112px" />
         <div>
           <p className={beautyStyles.badge}>{process.env.CD_MOCK_DEV === '1' ? '가꾸는 레시피 · 모의 미리보기' : '가꾸는 레시피'}</p>
           <h2 id="recipes-beauty-title">{YEONI_BEAUTY_PRODUCT.title}</h2>
-          <p>오행에서 고른 화장 색과 방법, 아침·저녁 관리 순서, 어울리는 음식을 살펴봐요.</p>
+          <p>연이의 화장대에서 천연 화장품 만들기와 오행에서 고른 색을 살펴봐요.</p>
           <Link href={YEONI_BEAUTY_PRODUCT.path} prefetch={false} className={beautyStyles.link}>뷰티 레시피 보기</Link>
         </div>
       </aside>

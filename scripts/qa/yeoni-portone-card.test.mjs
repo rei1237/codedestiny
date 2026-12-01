@@ -18,12 +18,34 @@ function fixture(t) {
   };
   const audit=createAudit(db,channel,{
     read: async () => { reads++; return structuredClone(raw); },
-    cancel: async () => { cancels++; raw.status='CANCELLED'; raw.amount.cancelled=product.priceKRW; },
+    cancel: async (_id, paidAmount) => { cancels++; raw.status='CANCELLED'; raw.amount.cancelled=paidAmount; },
   });
   const order=audit.create();
   raw.id=order.id;
   return { audit, order, raw, counts:()=>({reads,cancels}) };
 }
+
+test('keeps the original amount for test orders saved before the price adjustment', async t => {
+  const db = new DatabaseSync(':memory:');
+  t.after(() => db.close());
+  const id = 'ybqa-' + 'a'.repeat(32);
+  db.exec(`CREATE TABLE qa_orders (id TEXT PRIMARY KEY, created_at TEXT, state TEXT,
+    paid_at TEXT, webhook_at TEXT, completed_at TEXT, cancelled_at TEXT, result TEXT)`);
+  db.prepare('INSERT INTO qa_orders (id,created_at,state) VALUES (?,?,?)').run(id, '2026-11-30', 'PAID');
+  const raw = {
+    id, status: 'PAID', version: 'V2', storeId: channel.storeId, currency: 'KRW',
+    orderName: product.title + ' 카드 검수', amount: { total: 20000, paid: 20000, cancelled: 0 },
+    channel: { key: channel.channelKey, type: 'TEST', pgProvider: 'TOSSPAYMENTS', pgMerchantId: 'iamporttest_3' },
+    method: { type: 'PaymentMethodCard' },
+  };
+  const audit = createAudit(db, channel, {
+    read: async () => structuredClone(raw),
+    cancel: async (_id, paidAmount) => { raw.status = 'CANCELLED'; raw.amount.cancelled = paidAmount; },
+  });
+  assert.equal(audit.create().amount_krw, 10000);
+  assert.equal((await audit.cancel(id)).state, 'CANCELLED');
+  assert.equal(raw.amount.cancelled, 20000);
+});
 
 test('only the console-verified channel and an isolated HTTPS receiver can start a checkout',()=>{
   assert.throws(()=>checkedChannel(channel),/TEST_CHANNEL_NOT_VERIFIED/);

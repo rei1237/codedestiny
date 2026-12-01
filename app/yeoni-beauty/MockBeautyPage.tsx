@@ -7,24 +7,24 @@ import { YEONI_BEAUTY_PRODUCT } from '@/lib/lifestyle/yeoni-beauty-contract.mjs'
 import { YEONI_BEAUTY_POLICY } from '@/lib/lifestyle/yeoni-beauty-policy.mjs';
 import type { resolveYeoniBeautySaleTerms } from '@/lib/lifestyle/yeoni-beauty-sale.mjs';
 import { beautyContent } from '@/lib/lifestyle/yeoni-beauty-catalog.mjs';
-import { buildBeautySuggestions } from '@/lib/lifestyle/yeoni-beauty-suggestions.mjs';
+
 import BeautyInputPreview from '../dev/yeoni-beauty/BeautyInputPreview';
 import styles from '../dev/yeoni-beauty/preview.module.css';
 
 export const metadata: Metadata = {
   title: `${YEONI_BEAUTY_PRODUCT.title} 미리보기`,
-  description: '연이와 살펴보는 오행 테마, 화장품 선택 기준, 아침과 저녁 관리 순서.',
+  description: '연이와 살펴보는 천연 화장품 만들기와 피부 관리, 오행별 색.',
   robots: { index: false, follow: false },
   referrer: 'no-referrer',
 };
 
 const portrait = '/images/yeoni-beauty/moonlit-beauty-yeoni-v1-720.webp';
 const amount = new Intl.NumberFormat('ko-KR').format(YEONI_BEAUTY_PRODUCT.priceKRW);
-const example = buildBeautySuggestions('water', 3);
+
 const sample = [
-  { heading: example.makeup.product, caption: example.makeup.step, detail: example.makeup.why },
-  { heading: '아침 관리', caption: beautyContent('morning-water')?.summary },
-  { heading: example.foodSuggestions.items[0].title, caption: example.foodSuggestions.items[0].reason },
+  { heading: '미지근한 물과 손끝 세안', caption: beautyContent('morning-water')?.summary, detail: '손끝으로 부드럽게 씻고, 깨끗한 수건으로 톡톡 눌러 마무리해요.' },
+  { heading: '사주로 고른 장밋빛', caption: '수(水) 테마에서 차분한 장밋빛을 골랐어요. 평소 쓰던 립 컬러나 스카프로 먼저 비교해 보세요.' },
+  { heading: '천연 화장품을 만들기 전', caption: '사용할 부위를 정하고 원료 표시와 비어 있는 용기를 함께 살펴봐요.', detail: '모의 결과에서는 도구 준비부터 완성까지 그림으로 확인할 수 있어요.' },
 ];
 
 export default function YeoniBeautyPage() {
@@ -32,10 +32,10 @@ export default function YeoniBeautyPage() {
   return <BeautyIntroduction preview><BeautyInputPreview /></BeautyIntroduction>;
 }
 
-export function BeautyMakeupIllustration() {
-  return <Image className={styles.scene} src="/images/yeoni-beauty/moonlit-makeup-v1-720.webp" width={720} height={480}
-    loading="lazy" alt="달빛이 드는 화장대에서 분홍빛 블러셔와 브러시를 든 꽃돼지 연이"
-    sizes="(max-width: 720px) 90vw, 720px" />;
+export function BeautyCareIllustration() {
+  return <Image className={styles.scene} src="/images/yeoni-beauty/care-water-v1.webp" width={480} height={480}
+    loading="lazy" alt="연이가 세안할 미지근한 물을 손에 받는 모습"
+    sizes="(max-width: 720px) 90vw, 480px" />;
 }
 
 export function BeautyIntroduction({ children, preview = false, terms }: {
@@ -48,7 +48,7 @@ export function BeautyIntroduction({ children, preview = false, terms }: {
       <nav className={styles.crumb} aria-label="이전 메뉴">
         <Link href="/ggulggul/#cdSignatureConsult" prefetch={false}>대표 상담</Link>
         <span aria-hidden="true">·</span>
-        <Link href="/recipes/" prefetch={false}>오행 요리</Link>
+        <Link href="/records/" prefetch={false}>내 보관함</Link>
       </nav>
       <header className={styles.hero}>
         <div className={styles.heroArt}>
@@ -59,8 +59,8 @@ export function BeautyIntroduction({ children, preview = false, terms }: {
         <div className={styles.heroCopy}>
           <p className={styles.tag}>연이 · 가상 뷰티 가이드</p>
           <h1>{YEONI_BEAUTY_PRODUCT.title}</h1>
-          <p className={styles.subtitle}>나를 가꾸는 시간, 내게 맞는 루틴부터</p>
-          <p>어떤 색으로 화장할지, 어떤 화장품을 고를지 함께 살펴봐요. 오행 테마에 어울리는 음식도 추천해 드려요.</p>
+          <p className={styles.subtitle}>내 손으로 만드는 천연 화장품</p>
+          <p>볼이 당기거나 이마가 번들거릴 때 집에서 해볼 관리 순서를 살펴봐요. 원료를 계량해 화장품을 만드는 과정과 오행에서 고른 색도 함께 살펴봐요.</p>
           <div className={styles.actions}>
             <a className={styles.primary} href="#beauty-order">연이의 뷰티 레시피 받기</a>
             <a className={styles.secondary} href="#beauty-sample">결과 예시 보기</a>
@@ -76,7 +76,7 @@ export function BeautyIntroduction({ children, preview = false, terms }: {
           <h2 id="sample-heading">연이가 정리한 아침의 한 장</h2>
           <p>수(水) 테마가 나온 가상 프로필로 만든 예시예요. 관리 시간은 3분을 골랐어요.</p>
         </div>
-        <BeautyMakeupIllustration />
+        <BeautyCareIllustration />
         <dl className={styles.previewCards}>
           {sample.map(({ heading, caption, detail }) => <div key={heading}><dt>{heading}</dt><dd>
             <p>{caption}</p>{detail && <p>{detail}</p>}

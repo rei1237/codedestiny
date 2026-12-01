@@ -41,12 +41,12 @@ async function poll(request, order, cookie, state) {
   assert.fail(`Order did not reach ${state}`);
 }
 
-test('a mock order confirms once, displays real steps and reloads a saved v2 result for its owner', async t => {
+test('a mock order confirms once and reloads a complete v3 letter for its owner', async t => {
   const request = await preview(t);
   assert.equal((await request('entry')).data.mock, true);
   const checkout = await request('checkout', choices);
   assert.equal(checkout.status, 201);
-  assert.equal(checkout.data.amount, 20000);
+  assert.equal(checkout.data.amount, 10000);
   assert.equal(checkout.data.payment, 'unconfirmed');
   assert.equal(checkout.data.state, 'review');
   const order = { orderId: checkout.data.orderId };
@@ -59,9 +59,12 @@ test('a mock order confirms once, displays real steps and reloads a saved v2 res
   const saved = await poll(request, order, checkout.cookie, 'delivered');
   assert.equal(saved.payment, 'verified');
   assert.deepEqual(saved.phases, ['paymentChecking', 'checkingInput', 'generating', 'saving', 'delivered']);
-  assert.equal(saved.result.version, 2);
+  assert.equal(saved.result.version, 3);
   assert.equal(saved.result.priorities[0].candidateId, 'familiar-moisturizer');
-  assert.equal(saved.result.finishedProducts[0].candidateId, 'cerave-us-moisturizing-cream');
+  assert.equal(saved.result.letter.chapters.length, 8);
+  assert.ok(saved.result.letter.chapters.flatMap(chapter => chapter.sections.flatMap(section => section.paragraphs)).join('').length >= 20000);
+  assert.ok(saved.result.letter.recipes.every(recipe => recipe.ingredients.length && recipe.steps.length));
+  assert.equal(saved.result.finishedProducts, undefined);
   assert.deepEqual((await request('latest', {}, checkout.cookie)).data.result, saved.result);
   assert.equal((await request('status', order)).status, 404);
   assert.equal((await request('cancel', order, checkout.cookie)).status, 409);

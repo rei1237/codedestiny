@@ -131,7 +131,7 @@ test('stores only the pinned order and minimum content, and never returns the pr
   const stored = f.rows.get(`${buyer}:${orderId}`);
   expect(stored).toMatchObject({
     purchase: { orderId, featureKey: YEONI_BEAUTY_PRODUCT.key, productVersion: 1, inputVersion: 1,
-      amount: 20000, currency: 'KRW', method: 'single_purchase', policyVersions: f.payment.policyVersions },
+      amount: YEONI_BEAUTY_PRODUCT.priceKRW, currency: 'KRW', method: 'single_purchase', policyVersions: f.payment.policyVersions },
     input: { version: 1, preferences: { goal: 'moisturizing', texturePreference: 'unknown', routineMinutes: 'unknown' } },
     payment: { receiptRef: 'mock-receipt', stateAtPurchase: 'verified' },
     generation: { state: 'completed', provider: 'mock', attempts: [{ number: 1, state: 'completed' }] },
@@ -226,13 +226,13 @@ test('competing submits share one generation, and deletion prevents a late resul
 
 test('preserves the verified price of existing purchases and continues to read stored v1 results', async () => {
   const f = fixture();
-  f.payment.amount = 1;
+  f.payment.amount = 20000;
   const previousOrder = await f.service.submit(buyer, orderId, inputs);
   expect(previousOrder.data.state).toBe('delivered');
-  expect(f.rows.get(`${buyer}:${orderId}`).purchase.amount).toBe(1);
-  f.payment.amount = 20000;
+  expect(f.rows.get(`${buyer}:${orderId}`).purchase.amount).toBe(20000);
+  f.payment.amount = YEONI_BEAUTY_PRODUCT.priceKRW;
   expect((await f.service.read(buyer, orderId)).data.state).toBe('unavailable');
-  f.payment.amount = 1;
+  f.payment.amount = 20000;
   const theme = { candidates: ['wood'], calculationVersion: 'mock-v1' };
   const guidance = { candidateId: 'mock-product-label', guidance: '가상 예시' };
   const legacy = {
@@ -241,7 +241,7 @@ test('preserves the verified price of existing purchases and continues to read s
     contentVersion: 'mock-beauty-content-v1',
   };
   f.rows.set(`${buyer}:${orderId}`, {
-    userId: buyer, purchase: { productVersion: 1, inputVersion: 1, amount: 1, currency: 'KRW', method: 'single_purchase' },
+    userId: buyer, purchase: { productVersion: 1, inputVersion: 1, amount: 20000, currency: 'KRW', method: 'single_purchase' },
     payment: { receiptRef: f.payment.ref },
     delivery: { state: 'delivered' }, input: { theme }, result: legacy,
   });

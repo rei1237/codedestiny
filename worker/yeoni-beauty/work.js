@@ -103,7 +103,7 @@ export async function processBeautyOrder(env, owner, id, deps = {}) {
   let generated;
   try {
     generated = await generateBeautyResult({ choices: attempt.input.preferences, theme: attempt.input.theme,
-      planner, clock: () => clock(deps), singleAttempt: true });
+      planner, clock: () => clock(deps), singleAttempt: true, mockPreview: deps.mockPreview === true });
   } catch { generated = {}; }
   const finish = clock(deps);
   if (generated.result) {

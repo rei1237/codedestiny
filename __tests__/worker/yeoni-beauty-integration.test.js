@@ -32,7 +32,7 @@ const profile = { userId: toObjectId(owner), profileId: input.profileId,
 const clone = v => v == null || typeof v !== 'object' || v instanceof Date || v._bsontype === 'ObjectId' ? v
   : Array.isArray(v) ? v.map(clone) : Object.fromEntries(Object.entries(v).map(([k,x]) => [k,clone(x)]));
 
-async function fixture(method = 'single_purchase') {
+async function fixture(method = 'single_purchase', originalAmount = product.priceKRW) {
   const db = makeFakePaymentDb({ profileCards: [profile], uniqueKeys: [['_id'], ['merchantUid'], ['provider','eventId'], ['userId','type','sourceId']] });
   const origFind = db.findOne.bind(db), origUpdate = db.findOneAndUpdate.bind(db);
   db.findOne = async (...args) => clone(await origFind(...args));
@@ -43,12 +43,15 @@ async function fixture(method = 'single_purchase') {
   const withDb = (_env, _ctx, fn) => fn(db);
   const sent = [];
   const env = { ...settings, YEONGNYANGI_QUEUE: { send: jest.fn(async (body) => { sent.push(body); }) } };
-  const deps = { withDb, now, planner: jest.fn(mockBeautyPlanner) };
+  const deps = { withDb, now, mockPreview: true, planner: jest.fn(mockBeautyPlanner) };
   const { id, quote } = await prepareBeautyIntent(db, owner, input, method, ORDER_POLICY_VERSIONS, now());
   const row = () => db.rows.find(doc => doc.id === id);
   const pgId = await deriveOrderId(owner, id);
   if (method === 'single_purchase') {
-    const snapshot = await assertBeautyCheckout(db, { userId: owner, requestId: id, product: { priceKRW: 20000 }, paymentMethod: 'card_general' });
+    // Fixtures can model an intent and provider order created before the latest price was deployed.
+    quote.amount = originalAmount;
+    row().purchase.amount = originalAmount;
+    const snapshot = await assertBeautyCheckout(db, { userId: owner, requestId: id, product: { priceKRW: originalAmount }, paymentMethod: 'card_general' });
     await db.insertOne(Payment, { _id: toObjectId('64b000000000000000000007'), merchantUid: pgId, requestId: id, userId: toObjectId(owner),
       status: 'pending', orderState: 'PENDING', featureKey: product.key, productId: product.key, paymentMethod: 'card_general',
       paymentType: 'digital_content', paymentAmount: quote.amount, pricingSnapshot: { currency: 'KRW', beauty: snapshot },
@@ -102,15 +105,35 @@ test('duplicate signed webhook and payment return share a purchase, queue and pr
   const payload = await owned.json();
   expect(payload.result.homeCare).toMatchObject({ recommendation: null, alternative: { candidateId: 'basic-homecare' } });
   expect(payload.result.routine.morning).toHaveLength(3);
+  expect(payload.result.version).toBe(3);
+  expect(payload.result.letter.chapters).toHaveLength(8);
+  expect(payload.result.letter.recipes).toHaveLength(2);
+  const body = payload.result.letter.chapters.flatMap(chapter => chapter.sections.flatMap(section => section.paragraphs));
+  expect(body.join('').length).toBeGreaterThanOrEqual(20000);
+  expect(new Set(body).size).toBe(body.length);
+  expect(payload.result).toEqual(f.row().result);
   expect(payload.firstViewedAt).toBeTruthy();
   const detail = await readRecord(owner, 'yeoni-beauty', f.id, f.env, {
     getCollection: () => ({ findOne: filter => f.db.rows.find(doc => doc.id === f.id && matches({ ...doc, userId: String(doc.userId) }, filter)) }),
     beautyService: createBeautyOrderService(f.env, f.deps),
   });
   expect(detail.content).toEqual(payload.result);
+  expect(f.deps.planner).toHaveBeenCalledTimes(1);
   expect(toLegacyOrderDetail(f.db.rows.find(row => row.merchantUid === f.pgId)).consultationHref).toContain(f.id);
   for (const op of ['status','read','retry','cancel']) expect((await f.http(op, { orderId: f.id }, other)).status).toBe(404);
   expect((await f.http('cancel')).status).toBe(409);
+});
+
+test('a previously prepared 20,000 won card order still confirms and opens at its original paid amount', async () => {
+  const f = await fixture('single_purchase', 20000);
+  expect(f.quote.amount).toBe(20000);
+  expect(product.priceKRW).toBe(10000);
+  expect((await f.confirm()).ok).toBe(true);
+  expect((await f.work()).state).toBe('completed');
+  expect(await (await f.http('read')).json()).toMatchObject({ ok: true, state: 'completed', paymentConfirmed: true });
+  const underpaid = await fixture('single_purchase', 20000);
+  expect(await (await underpaid.confirm({ amount: product.priceKRW })).json()).toMatchObject({ code: 'AMOUNT_MISMATCH' });
+  expect(underpaid.deps.planner).not.toHaveBeenCalled();
 });
 
 test.each([{ amount: 2 }, { currency: 'USD' }, { status: 'ready' }, { status: 'cancelled' }])(
@@ -199,7 +222,7 @@ test('cancellation fences a running generation; uncertain and duplicate cash ref
   expect(f.row().input).toBeUndefined();
   const pendingAt = f.row().cancellation.requestedAt;
   let cancelled = false;
-  const pg = () => f.pg(cancelled ? { status: 'cancelled', rawV2: { currency: 'KRW', status: 'CANCELLED', amount: { total: 20000, cancelled: 20000 } } } : {});
+  const pg = () => f.pg(cancelled ? { status: 'cancelled', rawV2: { currency: 'KRW', status: 'CANCELLED', amount: { total: f.quote.amount, cancelled: f.quote.amount } } } : {});
   const cancelPayment = jest.fn(async () => { cancelled = true; throw new Error('LOST_CANCEL_RESPONSE'); });
   const deps = { ...f.deps, fetchPayment: async () => pg(), cancelPayment };
   expect(await settleBeautyRefund(f.env, f.row(), deps)).toBe(false);

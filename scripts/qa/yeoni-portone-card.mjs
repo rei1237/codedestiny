@@ -13,6 +13,7 @@ const directory = resolve(project, '.tmp/yeoni-v2-card');
 const channelFingerprint = '0dcdd493bc323ee6f3033365b8d3150b53bcb65292cae6813403d05f1f509fec';
 const name = product.title + ' 카드 검수';
 const amount = product.priceKRW;
+const originalQaAmount = 20000; // Orders created before this tool stored the approved amount.
 const testId = /^ybqa-[a-f0-9]{32}$/;
 const localhost = '127.0.0.1';
 const adminOrigin = 'http://' + localhost + ':9417';
@@ -27,24 +28,29 @@ export function checkedChannel(source) {
 
 export function verifyPayment(raw, order, channel) {
   const selected = raw?.channel;
+  const expectedAmount = order?.amount_krw;
   if (!order || !testId.test(order.id) || raw?.id !== order.id || raw.version !== 'V2' || raw.storeId !== channel.storeId
     || selected?.key !== channel.channelKey || selected.type !== 'TEST' || selected.pgProvider !== 'TOSSPAYMENTS'
     || selected.pgMerchantId !== 'iamporttest_3' || raw.method?.type !== 'PaymentMethodCard'
-    || raw.currency !== 'KRW' || raw.amount?.total !== amount || raw.orderName !== name) throw new Error('PAYMENT_PROOF_MISMATCH');
-  if (raw.status === 'PAID' && raw.amount.paid === amount && raw.amount.cancelled === 0) return 'PAID';
-  if (raw.status === 'CANCELLED' && raw.amount.cancelled === amount) return 'CANCELLED';
+    || !Number.isSafeInteger(expectedAmount) || expectedAmount <= 0 || raw.currency !== 'KRW'
+    || raw.amount?.total !== expectedAmount || raw.orderName !== name) throw new Error('PAYMENT_PROOF_MISMATCH');
+  if (raw.status === 'PAID' && raw.amount.paid === expectedAmount && raw.amount.cancelled === 0) return 'PAID';
+  if (raw.status === 'CANCELLED' && raw.amount.cancelled === expectedAmount) return 'CANCELLED';
   throw new Error('PAYMENT_NOT_FINAL');
 }
 
 export function createAudit(db, channel, provider) {
   db.exec(`CREATE TABLE IF NOT EXISTS qa_orders (
     id TEXT PRIMARY KEY, created_at TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'CREATED',
-    paid_at TEXT, webhook_at TEXT, completed_at TEXT, cancelled_at TEXT, result TEXT
+    paid_at TEXT, webhook_at TEXT, completed_at TEXT, cancelled_at TEXT, result TEXT, amount_krw INTEGER NOT NULL
   )`);
+  if (!db.prepare('PRAGMA table_info(qa_orders)').all().some(column => column.name === 'amount_krw')) {
+    db.exec(`ALTER TABLE qa_orders ADD COLUMN amount_krw INTEGER NOT NULL DEFAULT ${originalQaAmount}`);
+  }
   const get = id => db.prepare('SELECT * FROM qa_orders WHERE id = ?').get(id);
   const create = () => {
     const id = 'ybqa-' + randomUUID().replaceAll('-', '');
-    db.prepare('INSERT INTO qa_orders (id,created_at) VALUES (?,?)').run(id, new Date().toISOString());
+    db.prepare('INSERT INTO qa_orders (id,created_at,amount_krw) VALUES (?,?,?)').run(id, new Date().toISOString(), amount);
     return get(id);
   };
   async function refresh(id, source) {
@@ -71,7 +77,7 @@ export function createAudit(db, channel, provider) {
   async function cancel(id) {
     const row = await refresh(id, 'operator');
     if (row.state === 'CANCELLED') return row;
-    await provider.cancel(id);
+    await provider.cancel(id, row.amount_krw);
     const after = await refresh(id, 'operator');
     if (after.state !== 'CANCELLED') throw new Error('CANCELLATION_PENDING');
     return after;
@@ -156,8 +162,8 @@ async function run() {
   const db = new DatabaseSync(resolve(directory,'orders.sqlite'));
   const audit = createAudit(db, channel, {
     read: async id => (await fetchPortOnePayment(api,id)).rawV2,
-    cancel: id => cancelPortOnePayment(api,{ merchantUid:id, reason:'연이 무출금 카드 검수 전액 취소', amount,
-      currentCancellableAmount:amount, idempotencyKey:id + '-cancel' }),
+    cancel: (id, paidAmount) => cancelPortOnePayment(api,{ merchantUid:id, reason:'연이 무출금 카드 검수 전액 취소', amount:paidAmount,
+      currentCancellableAmount:paidAmount, idempotencyKey:id + '-cancel' }),
   });
   if (command !== 'serve') {
     if (command !== 'status') {
