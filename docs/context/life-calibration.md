@@ -185,4 +185,3 @@ forward-add 만 한다. 기존 문서·필드의 의미를 바꾸지 않는다. 
 - ~~프로필 삭제 때 `profile_pets` 가 지워지지 않는다~~ — 2026-11-28 수정(`deleteProfilePetData`).
 - ~~인생 그래프 대운이 lunar-javascript 계산~~ — 이미 KASI 브리지로 고쳐져 있음(2026-11-28 확인).
 - `worker/routes/sukuyo.js`의 옛 `buildSukuyoYearlyFortuneResult` 시드는 auth.userId와 profileId를 포함한다. 별도 `worker/lib/sukuyo-yearly.js`의 V2 구현과 구분한다. 인생 보정은 두 연운 점수 함수를 호출하지 않는다. 기존 숙요 상품의 읽기·점수 정책은 별도 과제다.
-
