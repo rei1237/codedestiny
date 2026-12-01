@@ -724,7 +724,7 @@ describe("life history block (LIFE_CALIBRATION_V1 saju-ai)", () => {
     signals: [{ engine: "saju", version: "mock", status: "available", years: { 2015: { tone: "favorable" }, 2016: { tone: "unfavorable" }, 2019: { tone: "unfavorable" } }, months: {} }],
   });
   const BLOCK = lifeHistory.buildPersonalHistoryBlock(CALIBRATION);
-  function run(env, load = async () => ({ status: "ok", cache: "hit", calibration: CALIBRATION })) {
+  function run(env, load = async () => ({ status: "ok", cache: "hit", sourceHash: "revision-a", calibration: CALIBRATION })) {
     const h = harness("single", env);
     h.ctx.loadSajuAILifeCalibration = jest.fn(load);
     const drive = async (limit = 20) => {
@@ -753,7 +753,7 @@ describe("life history block (LIFE_CALIBRATION_V1 saju-ai)", () => {
     expect(await off.ctx.attachSajuAILifeHistoryBlock(built, { env: V1_ENV, existingExecution: null, auth: { userId: "u" }, profileId: "p" })).toBe(built);
   });
 
-  test("on adds the block once per group, keeps hashes and stores neither block nor facts", async () => {
+  test("on adds the block only in the life domains group, keeps hashes and stores neither block nor facts", async () => {
     const off = run(V1_ENV); const on = run(ON);
     expect(BLOCK.startsWith(HEADER)).toBe(true);
     await off.post(); await on.post();
@@ -766,12 +766,21 @@ describe("life history block (LIFE_CALIBRATION_V1 saju-ai)", () => {
     await off.drive();
     expect(on.ctx.loadSajuAILifeCalibration.mock.calls[0][1]).toEqual({ uid: "owner", profileId: "profile" });
     on.prompts().forEach((text, index) => {
-      expect(text.split(BLOCK)).toHaveLength(2);
+      expect(text.split(BLOCK)).toHaveLength(prompt.SAJU_AI_SECTION_GROUPS[index].key === "life_domains" ? 2 : 1);
       expect(text.replace(`${BLOCK}\n\n`, "")).toBe(off.prompts()[index]);
     });
     expect(on.record().result.promptDigest).toBe(off.record().result.promptDigest);
     expect(JSON.stringify(on.record())).not.toContain(HEADER);
     expect(JSON.stringify(on.record())).not.toContain("lifeHistoryFacts");
+  });
+
+  test("editing experiences after the first checkpoint omits the amended version", async () => {
+    let revision = "revision-a";
+    const h = run(ON, async () => ({ status: "ok", sourceHash: revision, calibration: CALIBRATION }));
+    expect((await h.post()).status).toBe(202);
+    revision = "revision-b";
+    expect((await h.drive()).at(-1)).toBe(200);
+    expect(h.prompts().every(text => !text.includes(HEADER))).toBe(true);
   });
 
   test("no consent, a failing loader or a kill switch drops only the block and still delivers", async () => {
@@ -796,6 +805,7 @@ describe("life history block (LIFE_CALIBRATION_V1 saju-ai)", () => {
       const base = h.ctx.callGeminiText.getMockImplementation();
       h.ctx.callGeminiText.mockImplementation(async (...args) => {
         const out = await base(...args);
+        if (!out.text.includes("5. 현재 고민과 명식의 연결")) return out;
         return { ...out, text: out.text.replace(/\n/, `\n${wrong}\n`) };
       });
     };

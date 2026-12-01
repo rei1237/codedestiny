@@ -549,20 +549,16 @@ async function loadSajuAILifeCalibration(env, args) {
   return loadSelfLifeCalibration(env, args);
 }
 
-async function attachSajuAILifeHistoryBlock(builtPrompt, { env, existingExecution, auth, profileId, loadCalibration } = {}) {
+async function attachSajuAILifeHistoryBlock(builtPrompt, { env, pin, auth, profileId, group, repairLines, systemPrompt, loadCalibration } = {}) {
   try {
-    const meta = existingExecution ? existingExecution.result : { lifeCalibration: selectLifeCalibration(env, "saju-ai") };
-    if (!lifeCalibrationPinned(meta, env, "saju-ai")) return builtPrompt;
-    const uid = String(auth?.userId || "").trim();
-    if (!uid || !profileId) return builtPrompt;
-    const out = await (loadCalibration || loadSajuAILifeCalibration)(env, { uid, profileId });
-    if (out?.status !== "ok") return builtPrompt;
+    if (!pin?.lifeHistoryRevision || !lifeCalibrationPinned(pin, env, "saju-ai") || group?.key !== "life_domains") return builtPrompt;
+    const out = await (loadCalibration || loadSajuAILifeCalibration)(env, { uid: auth.userId, profileId, cacheOnly: true });
+    if (out?.status !== "ok" || out.sourceHash !== pin.lifeHistoryRevision) return builtPrompt;
     const block = buildPersonalHistoryBlock(out.calibration);
     if (!block) return builtPrompt;
     const withBlock = { ...builtPrompt, lifeHistoryBlock: block, lifeHistoryFacts: lifeHistoryGuardFacts(out.calibration) };
-    const systemTokens = estimateSajuAIPromptTokens(await cmsPromptText(env, "saju-ai-result", SAJU_AI_RESULT_SYSTEM_PROMPT));
-    const largest = Math.max(...SAJU_AI_SECTION_GROUPS.map((group) => estimateSajuAIPromptTokens(buildSajuAISectionPrompt(withBlock, group))));
-    return systemTokens + largest <= SAJU_AI_SHINSAL_PROMPT_BUDGET ? withBlock : builtPrompt;
+    const tokens = estimateSajuAIPromptTokens(systemPrompt) + estimateSajuAIPromptTokens(buildSajuAISectionPrompt(withBlock, group, { repairLines }));
+    return tokens <= SAJU_AI_SHINSAL_PROMPT_BUDGET ? withBlock : builtPrompt;
   } catch {
     return builtPrompt;
   }
@@ -822,7 +818,7 @@ function isSajuAISectionRowShort(row) {
  *
  * 제공자 오류는 그룹 결과로 반환한다. 체크포인트 저장 오류는 호출부로 전달해 환불과 분리한다.
  */
-async function runSajuAISectionWaves(env, { builtPrompt, systemPrompt, cache, deadlineAt, requestId, promptVersion, locale, groups = SAJU_AI_SECTION_GROUPS, onSection = async (row) => row, onRepair = async () => {}, lengthRepair = false, allowRepair = true, initialRepairLines = [], truncationRetry = false } = {}) {
+async function runSajuAISectionWaves(env, { builtPrompt, resolveLifeHistory, systemPrompt, cache, deadlineAt, requestId, promptVersion, locale, groups = SAJU_AI_SECTION_GROUPS, onSection = async (row) => row, onRepair = async () => {}, lengthRepair = false, allowRepair = true, initialRepairLines = [], truncationRetry = false } = {}) {
   // 그룹 5개가 문자까지 같은 접두사를 각자 정가로 싣던 것을, Gemini 쪽에 한 벌만 올려 두고
   // 참조한다(명시적 컨텍스트 캐싱). null 이면 아무 일도 일어나지 않고 지금까지처럼 전체
   // 프롬프트가 나간다 — 웨이브1 직전에 채워지고, 웨이브가 끝나면 finally 에서 지운다.
@@ -830,7 +826,8 @@ async function runSajuAISectionWaves(env, { builtPrompt, systemPrompt, cache, de
 
   const runSectionGroup = async (group, { repairLines = [], attempt = 0, timeoutMs, maxOutputTokens }) => {
     try {
-      const ai = await callGeminiText(env, buildSajuAISectionPrompt(builtPrompt, group, { repairLines }), {
+      const currentPrompt = resolveLifeHistory ? await resolveLifeHistory(group, repairLines, systemPrompt) : builtPrompt;
+      const ai = await callGeminiText(env, buildSajuAISectionPrompt(currentPrompt, group, { repairLines }), {
         locale,
         systemPrompt,
         taskType: "fortune",
@@ -843,17 +840,17 @@ async function runSajuAISectionWaves(env, { builtPrompt, systemPrompt, cache, de
         // 분량은 목표일 뿐이라 전달 실패 문턱은 낮게 둔다(2026-10-30, 40%→30%).
         fallbackMinChars: Math.round(group.minChars * 0.3),
         // 캐시 키를 그룹·시도별로 갈라야 네 그룹이 서로의 응답을 집어가지 않는다.
-        cache: cache ? { ...cache, keyExtra: `${cache.keyExtra}-${group.key}-a${attempt}` } : undefined,
+        cache: cache && !currentPrompt.lifeHistoryBlock ? { ...cache, keyExtra: `${cache.keyExtra}-${group.key}-a${attempt}` } : undefined,
         // 🔴 프롬프트는 위에서 보듯 **전체**를 넘긴다. 접두사 제거는 llm-client 가 Gemini
         //    전송 직전에만 하고, 응답 캐시 키와 Workers AI 폴백은 전체 프롬프트를 그대로 본다.
         //    웨이브2의 보강 요청은 접미사에 들어가므로 같은 핸들이 그대로 유효하다.
-        geminiCachedContent: contextCache || undefined,
+        geminiCachedContent: currentPrompt.lifeHistoryBlock ? undefined : contextCache || undefined,
       });
       // 엔진 격국과 다른 격국 단정은 재생성하지 않고 고정 문장으로 바꾸거나 지운다(lib/saju/gyeokguk-claim-guard.mjs).
       const guarded = correctGyeokgukText(normalizeSajuAIResultText(ai?.text), gyeokgukClaimFact(builtPrompt.factSnapshot?.majorStructures?.gyeokguk));
       if (guarded.replaced || guarded.dropped) console.info("[SajuMyeongsikAI] gyeokguk correction", JSON.stringify({ requestId, group: group.key, replaced: guarded.replaced, dropped: guarded.dropped }));
       // 인생 보정 모순 가드: 블록을 받은 기록만(lifeHistoryFacts). 사용자가 적은 경험의 반대를 단정한 문장을 중립 문장으로 바꾼다.
-      const life = builtPrompt.lifeHistoryFacts?.length ? guardLifeHistoryContradiction(guarded.text, builtPrompt.lifeHistoryFacts) : null;
+      const life = currentPrompt.lifeHistoryFacts?.length ? guardLifeHistoryContradiction(guarded.text, currentPrompt.lifeHistoryFacts) : null;
       if (life && (life.replaced || life.dropped)) console.info("[SajuMyeongsikAI] life history correction", JSON.stringify({ requestId, group: group.key, replaced: life.replaced, dropped: life.dropped }));
       return { group, ok: isCompleteLlmResponse(ai), text: life ? life.text : guarded.text, ai };
     } catch (groupError) {
@@ -1357,7 +1354,7 @@ async function findSajuAIExecutionForRead({ auth, jobId = "", resultId = "", req
 // 대신 202(진행 중)로 수렴하고, 백그라운드(waitUntil) 생성의 완료/실패도 레코드로 전달된다.
 // 식별자(executionId·requestId·profileId)와 과금 필드는 완료 저장(saveSajuAIConsultationResultRecord)의
 // $setOnInsert와 동일 정본을 쓴다 — 불일치 시 폴링이 레코드를 못 찾아 404가 재발한다.
-async function beginSajuAIConsultationGeneratingRecord({ auth, body, profileId, requestId, resultId, consumePayload, paymentIdentity, chargedCoins, membershipCreditCost, env, existingExecution = null, leaseToken, payloadHash, sajuAuthority = null }) {
+async function beginSajuAIConsultationGeneratingRecord({ auth, body, profileId, requestId, resultId, consumePayload, paymentIdentity, chargedCoins, membershipCreditCost, env, existingExecution = null, leaseToken, payloadHash, sajuAuthority = null, lifePin = null }) {
   const userId = String(auth?.userId || "").trim();
   const normalizedProfileId = String(profileId || "default").trim() || "default";
   const normalizedRequestId = String(requestId || "").trim();
@@ -1403,7 +1400,7 @@ async function beginSajuAIConsultationGeneratingRecord({ auth, body, profileId, 
           ...(!existingExecution && sajuAIDeliveryV2Enabled(env) ? { deliveryPlanVersion: SAJU_AI_DELIVERY_PLAN_VERSION } : {}),
           // 신살 블록 핀도 새 기록에만 넣는다. 기존 기록은 위 펼침으로 있던 값을 그대로 이어받는다.
           ...(!existingExecution && selectShinsalFacts(env, "saju-ai") ? { shinsalFacts: selectShinsalFacts(env, "saju-ai") } : {}),
-          ...(!existingExecution && selectLifeCalibration(env, "saju-ai") ? { lifeCalibration: selectLifeCalibration(env, "saju-ai") } : {}),
+          ...(!existingExecution && lifePin ? lifePin : {}),
           ...(sajuAuthority ? { sajuAuthority } : {}),
           leaseToken,
           payloadHash,
@@ -5167,6 +5164,12 @@ async function handleSajuAIPrompt(request, auth, env, ctx = null, prepareOnly = 
     }
   }
   const leaseToken = crypto.randomUUID();
+  let lifePin = existingExecution?.result;
+  const lifeVersion = selectLifeCalibration(env, "saju-ai");
+  if (!existingExecution && lifeVersion) {
+    const loaded = await loadSajuAILifeCalibration(env, { uid: auth.userId, profileId }).catch(() => null);
+    if (loaded?.status === "ok" && loaded.sourceHash) lifePin = { lifeCalibration: lifeVersion, lifeHistoryRevision: loaded.sourceHash };
+  }
   const claimedExecutionId = await beginSajuAIConsultationGeneratingRecord({
     auth,
     body,
@@ -5182,6 +5185,7 @@ async function handleSajuAIPrompt(request, auth, env, ctx = null, prepareOnly = 
     leaseToken,
     payloadHash,
     sajuAuthority,
+    lifePin,
   }).catch(() => null);
   if (!claimedExecutionId) {
     const current = await findSajuAIExecutionForRead({ auth, jobId: sajuExecutionId, resultId, requestId, profileId }).catch(() => null);
@@ -5199,7 +5203,7 @@ async function handleSajuAIPrompt(request, auth, env, ctx = null, prepareOnly = 
   // 🔴 payloadHash·promptDigest 계산과 기록 선점 뒤에 붙인다. shinsalBlock 은 해시에 들어가지 않는 필드라
   // 플래그를 바꿔 재시도·재개해도 409(REQUEST_CONFLICT)가 나지 않는다.
   builtPrompt = await attachSajuAIShinsalBlock(builtPrompt, { env, existingExecution, sajuResult });
-  builtPrompt = await attachSajuAILifeHistoryBlock(builtPrompt, { env, existingExecution, auth, profileId });
+
 
   logSajuAIPromptStage("LLM_JOB_STARTED", {
     userId: auth.userId,
@@ -5252,6 +5256,7 @@ async function handleSajuAIPrompt(request, auth, env, ctx = null, prepareOnly = 
       const group = SAJU_AI_SECTION_GROUPS.find((item) => item.key === next.key);
       await runSajuAISectionWaves(env, {
         builtPrompt,
+        resolveLifeHistory: lifePin?.lifeHistoryRevision ? (group, repairLines, systemPrompt) => attachSajuAILifeHistoryBlock(builtPrompt, { env, pin: lifePin, auth, profileId, group, repairLines, systemPrompt }) : undefined,
         locale: toAiLocale(body.locale),
         systemPrompt: await cmsPromptText(env, "saju-ai-result", SAJU_AI_RESULT_SYSTEM_PROMPT),
         cache: { ...sajuLlmCache, skipRead: next.attempts > 1 || sajuLlmCache.skipRead },
