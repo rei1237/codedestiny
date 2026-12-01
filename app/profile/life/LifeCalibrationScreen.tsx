@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTPick } from "@/lib/i18n/useT";
 import { useSavedBirthProfiles } from "@/app/hooks/useSavedBirthProfiles";
-import { readDestinyProfileAccountId, resolveDestinyProfileBirthParts, type DestinyProfileCard } from "@/app/_lib/profile-card-storage";
+import { readDestinyProfileAccountId, readScopedDestinyProfileList, resolveDestinyProfileBirthParts, type DestinyProfileCard } from "@/app/_lib/profile-card-storage";
 import { lifeCalibrationApi } from "@/app/_lib/life-calibration-client";
 import {
   INPUT_DOMAINS, INPUT_OUTCOMES, INPUT_POLICY, canAddEntry, createEntry, fromApiEvents, kstYearNow, legacyOfferDone, legacyToEntries,
@@ -44,10 +44,10 @@ export default function LifeCalibrationScreen() {
     window.addEventListener("storage", refresh);
     return () => { window.removeEventListener("cd:auth-changed", refresh); window.removeEventListener("storage", refresh); };
   }, []);
-  return <LifeCalibrationEditor key={owner} />;
+  return <LifeCalibrationEditor key={owner} owner={owner} />;
 }
 
-function LifeCalibrationEditor() {
+function LifeCalibrationEditor({ owner }: { owner: string }) {
   const pick = useTPick(LIFE_CALIBRATION_NS, "ko");
   const t = useCallback((k: LifeCopyKey, params?: Record<string, string | number>) => {
     const text = pick(`${LIFE_CALIBRATION_NS}.${k}`, LIFE_COPY_KO[k]) || LIFE_COPY_KO[k];
@@ -107,6 +107,7 @@ function LifeCalibrationEditor() {
   const profilesRef = useRef(profiles);
   useEffect(() => { profilesRef.current = profiles; }, [profiles]);
   const enterEdit = useCallback((profileId: string, events: unknown[]) => {
+    if (!owner || owner !== readDestinyProfileAccountId()) return;
     setSelfId(profileId);
     const loaded = sortEntries(fromApiEvents(events)) as Entry[];
     setEntries(loaded);
@@ -123,12 +124,12 @@ function LifeCalibrationEditor() {
     setPhase("edit");
     writeSelfHint(storage(), readDestinyProfileAccountId(), profileId);
     // 옛 사주 보정 기록은 서버에 아무것도 없을 때 한 번만 초안으로 제안한다(자동 업로드 없음).
-    if (!events.length && !legacyOfferDone(storage(), profileId) && !new URLSearchParams(location.search).has("monthly")) {
+    if (!events.length && !legacyOfferDone(storage(), profileId, owner) && !new URLSearchParams(location.search).has("monthly")) {
       const card = profilesRef.current.find(p => profileIdOf(p) === profileId);
-      const draft = legacyToEntries(readLegacyCalibration(storage(), profileId), { birthYear: resolveDestinyProfileBirthParts(card || null)?.year }) as Entry[];
+      const draft = legacyToEntries(readLegacyCalibration(readScopedDestinyProfileList(), owner, profileId), { birthYear: resolveDestinyProfileBirthParts(card || null)?.year }) as Entry[];
       setLegacy(draft.length ? draft : null);
     } else setLegacy(null);
-  }, []);
+  }, [owner]);
 
   const resolveSelf = useCallback(async (preferred: string) => {
     const account = readDestinyProfileAccountId();
@@ -223,12 +224,11 @@ function LifeCalibrationEditor() {
 
   function acceptLegacy() {
     if (!legacy) return;
-    markLegacyOfferDone(storage(), selfId);
     setEntries(legacy); setLegacy(null); setDirty(true);
     setNotice({ tone: "warn", key: "legacyLoaded" });
     switchMode("list");
   }
-  function skipLegacy() { markLegacyOfferDone(storage(), selfId); setLegacy(null); }
+  function skipLegacy() { markLegacyOfferDone(storage(), selfId, owner); setLegacy(null); }
 
   async function save() {
     if (entries.some(e => e.noteUnavailable)) { setNotice({ tone: "warn", key: "noteEncryption" }); return; }
@@ -237,6 +237,7 @@ function LifeCalibrationEditor() {
     const res = await lifeCalibrationApi.putEvents(selfId, toApiEvents(entries));
     setSaving(false);
     if (res.ok) {
+      if (entries.some(e => e.channel === "legacy_local")) markLegacyOfferDone(storage(), selfId, owner);
       setEntries(sortEntries(fromApiEvents(res.data.events || [])) as Entry[]);
       setDirty(false);
       setNotice({ tone: "ok", key: "saved" });

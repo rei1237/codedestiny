@@ -6,7 +6,7 @@ import { build } from 'esbuild';
 import { JSDOM } from 'jsdom';
 import { LIFE_CALIBRATION_INPUT_ENABLED, lifeCalibrationInputEnabled } from '../../lib/life-calibration/flags.mjs';
 import {
-  canAddEntry, createEntry, fromApiEvents, legacyToEntries, noteNeedsCaution, patternSummary, readSelfHint,
+  canAddEntry, createEntry, fromApiEvents, legacyToEntries, noteNeedsCaution, patternSummary, readLegacyCalibration, legacyOfferDone, markLegacyOfferDone, readSelfHint,
   toApiEvents, validateEntries, validateEntry, writeSelfHint, yearRange,
 } from '../../lib/life-calibration/input-state.mjs';
 import { normalizeLifeEvents } from '../../lib/life-calibration/life-events.mjs';
@@ -65,7 +65,22 @@ test('legacy v2 calibration becomes a draft only (domain unknown stays empty, he
   assert.deepEqual(legacyToEntries({ v: 1, periods: [{ outcome: 'good', year: 2010 }] }), []);
   const screen = read('app/profile/life/LifeCalibrationScreen.tsx');
   assert.ok(!/putEvents\([^)]*legacy/.test(screen), 'legacy draft is never uploaded directly');
-  assert.ok(screen.includes('if (!events.length && !legacyOfferDone(storage(), profileId)'), 'offered once, only when the server is empty');
+  assert.ok(screen.includes('if (!events.length && !legacyOfferDone(storage(), profileId, owner)'), 'offered once, only when the server is empty');
+});
+
+test('legacy import follows account-scoped cards and never consumes a different account or the local original', () => {
+  const values = memoryStorage();
+  const saved = { v: 2, periods: [{ year: 2020, outcome: 'good' }] };
+  const a = [{ id: 'self', userId: 'a', sajuCalibration: saved }];
+  values.setItem('codeDestiny:sajuCalibration:self', JSON.stringify(saved));
+  assert.equal(readLegacyCalibration(a, 'a', 'self'), saved);
+  for (const [cards, owner, id] of [[a,'a','partner'], [a,'b','self'], [a,'','self'], [[], 'b','self']]) {
+    assert.equal(readLegacyCalibration(cards, owner, id), null);
+  }
+  markLegacyOfferDone(values, 'self', 'a');
+  assert.equal(legacyOfferDone(values, 'self', 'a'), true);
+  assert.equal(legacyOfferDone(values, 'self', 'b'), false);
+  assert.equal(values.getItem('codeDestiny:sajuCalibration:self'), JSON.stringify(saved));
 });
 
 test('note caution, self hint and pattern summary', () => {
