@@ -407,3 +407,81 @@ test('ziwei and vedic transitions use native current and next periods before pur
   assert.match(evidence.value.rule,domain==='ziwei'?/대한/:/마하다샤/);
  }
 });
+
+
+test('public order recovery can read a legacy purchase but cannot create an unversioned report',async()=>{
+ const routePolicy={requireReportQuestion:true};
+ const personal={...body,consultationKind:'personal',question:' '};
+ const stored=await prepareFortune(env,'old-report',personal);
+ assert.equal(await prepareFortune({},'old-report',personal,routePolicy),stored);
+ assert.equal(stored.snapshot.questionReportVersion,undefined);
+ const legacyAsk={...body,consultationKind:'ask',question:'이번 달 일을 어떻게 정할까요?'};
+ const savedAsk=await prepareFortune(env,'old-ask',legacyAsk);
+ assert.equal(await prepareFortune(env,'old-ask',legacyAsk,routePolicy),savedAsk);
+ const count=globalThis.__kindTest.rows.size;
+ for(const candidate of [personal,{...personal,question:'원래 지워지던 질문'},legacyAsk,{...personal,questionReportVersion:1},{...legacyAsk,questionReportVersion:1,question:' '}]) {
+  await assert.rejects(prepareFortune(env,'another-owner',candidate,routePolicy),{code:'QUESTION_REQUIRED'});
+ }
+ assert.equal(globalThis.__kindTest.rows.size,count);
+});
+
+test('ordinary question orders retain native chapter ownership, first answer slots, original prices and budgets',async()=>{
+ const routePolicy={requireReportQuestion:true};
+ const question='2027년에는 새 직장으로 옮길 때 무엇을 먼저 확인할까요?';
+ const pinnedPrepare=(owner,input)=>prepareFortune(env,owner,{...body,...input,question,questionReportVersion:1},routePolicy);
+ const identity=({id,key,title,sections,targetChars,minimumChars,outputTokens,factSelectors})=>({id,key,title,sections,targetChars,minimumChars,outputTokens,factSelectors});
+ for(const [productId,kind,extra] of [
+  ['saju_mackerel','personal',{}],['saju_tuna','work',{}],
+  ['ziwei_salmon','personal',{}],['sukuyo_mackerel','compatibility',{partnerProfileId:'partner'}],
+  ['tarot_salmon','compatibility',{participants:{self:'별',partner:'달'}}],
+  ['fusion_saju_ziwei','personal',{}],
+ ]){
+  const owner='report-'+productId,request={...body,productId,consultationKind:kind,question,...extra};
+  const legacy=await prepareFortune(env,owner,request);
+  const row=await pinnedPrepare(owner,request);
+  const {snapshot}=row,{manifest,analysis}=snapshot;
+  assert.equal(snapshot.questionReportVersion,1);
+  assert.deepEqual(manifest.map(identity),legacy.snapshot.manifest.map(identity),productId);
+  assert.equal(row.amountKRW,legacy.amountKRW);
+  assert.notEqual(row._id,legacy._id);
+  assert.notEqual(row.fingerprint,legacy.fingerprint);
+  assert.equal(snapshot.product.chapterCount,manifest.length);
+  assert.equal(analysis.question,question);
+  assert.equal(analysis.consultation.period.kind,'requested');
+  const expected=analysis.consultation.questions;
+  assert.deepEqual(expected,[{id:'q1',text:question,chapterId:manifest[0].id}]);
+  assert.equal(await pinnedPrepare(owner,request),row);
+  assert.equal(await prepareFortune(env,owner,request),legacy);
+  const requests=[];
+  const provider=new loaded.exports.StructuredChapterProvider({generate:async request=>{requests.push(request);return {result:{},provider:'mock',model:'fixture'};}});
+  for(const chapter of manifest)await provider.generateChapter({chapter,analysis:loaded.exports.snapshotAnalysis(snapshot),previous:[],locale:'ko',deliveryContract:snapshot.deliveryContract});
+  const rules=requests.map(request=>JSON.parse(request.domainRules));
+  assert.deepEqual(rules[0].assignedQuestions,expected);
+  assert.match(rules[0].narrativeTask,/선택에 먼저 답/);
+  assert.ok(requests[0].outputSchema.required.includes('questionAnswers'));
+  assert.ok(rules.slice(1).every(r=>!r.assignedQuestions.length&&r.narrativeTask.includes('새로운 조건')));
+  assert.ok(requests.slice(1).every(req=>!req.outputSchema.required.includes('questionAnswers')));
+  assert.ok(requests.every(req=>req.calculatedData.facts.length),productId);
+  assert.equal(new Set(rules.map(rule=>rule.narrativeTask)).size,manifest.length,productId);
+  if(productId==='saju_tuna'||productId==='fusion_saju_ziwei')assert.ok(new Set(requests.map(req=>req.calculatedData.facts.map(f=>f.id).join(','))).size>1,productId);
+ }
+});
+
+test('the public report marker has no effect on the established decision purchase',async()=>{
+ const questionDecision={version:'question-consultation-20261007',category:'self',target:'self',horizon:'current',situation:'현재 상황',options:'선택지',period:'현재',constraints:'없음',confirmed:true};
+ const order={...body,question:'거절할 때 어떻게 말할까요?',questionDecision};
+ const plain=await prepareFortune(env,'decision-marker',order);
+ const marked=await prepareFortune(env,'decision-marker',{...order,questionReportVersion:1},{requireReportQuestion:true});
+ assert.equal(marked,plain);
+ assert.equal(marked.snapshot.questionReportVersion,undefined);
+});
+
+test('an ordinary report attempt resumes its stored purchase before profile access or provider readiness',async()=>{
+ const order={...body,consultationKind:'personal',questionReportVersion:1,consultationAttemptId:'43ab3a7a-b149-4832-9fa3-3825a67184c9',question:'올해 일을 바꿀 때 무엇을 확인할까요?'};
+ const options={requireReportQuestion:true};
+ const saved=await prepareFortune(env,'regular-attempt',order,options);
+ const changed=await prepareFortune(env,'regular-attempt',{...order,question:'사람들과 어떻게 협력할까요?'},options);
+ assert.notEqual(saved._id,changed._id);assert.notEqual(saved.fingerprint,changed.fingerprint);
+ globalThis.__kindTest.profileOverride=()=>{throw Error('must reopen the stored report before profile access');};
+ try{assert.equal(await prepareFortune({},'regular-attempt',order,options),saved);}finally{delete globalThis.__kindTest.profileOverride;}
+});

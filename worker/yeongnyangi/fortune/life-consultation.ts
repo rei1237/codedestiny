@@ -69,6 +69,13 @@ export function withLifeEditorial(rows:ChapterSpec[]):ChapterSpec[]{
   focus:[row.focus,LIFE_CHAPTER_RULE,DOMAIN_LIMIT,'이 장 고유의 근거 → 쉬운 해석 → 생활 조건 → 선택에 따르는 부담 → 실행과 확인 기준을 연결하되 문장 틀은 반복하지 않는다.'].join(' ')}));
 }
 
+/** A new ordinary report keeps its catalog, evidence selectors and paid budget. */
+export function withReportQuestion(rows:ChapterSpec[]):ChapterSpec[]{
+ return rows.map((row,index)=>({...row,focus:[row.focus,index===0
+  ? 'questionAnswers에서 사용자가 물은 선택에 먼저 답하고 그 이유와 판단이 달라지는 조건을 쉽게 설명한다. 본문에서는 이 장이 맡은 근거로 답을 뒷받침한다. 근거가 없는 부분은 한계를 알려 준다.'
+  : '이번 장의 제목이 독자에게 던지는 질문에 답한다. 이 장의 계산 근거가 원래 고민과 연결될 때만 새로운 조건이나 생활 장면을 짚고 첫 답이나 다른 장의 행동을 반복하지 않는다.'].join(' ')}));
+}
+
 type Options={decision?:QuestionDecision;question?:string;compact?:boolean;spread?:{positions:{id:string;label:string;question:string;role:string;readOrder:number}[]}};
 /** Reuses old answer intent and the paid total budget, never the modulo expansion. */
 export function lifeConsultationManifest(product:Product,previous:ChapterSpec[],options:Options={}):ChapterSpec[]{

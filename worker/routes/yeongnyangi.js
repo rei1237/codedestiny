@@ -148,7 +148,7 @@ export async function handleYeongnyangiRoutes(request, env) {
       if(!body || typeof body!=='object' || Array.isArray(body)) {
         throw createHttpError(400,'상담 요청 정보를 확인해 주세요.',{code:'INVALID_REQUEST'});
       }
-      return json({ok:true,fortune:presentFortune(await prepareFortune(env,auth.userId,body,{loadLifeHistory: loadYeongnyangiHistory}))},{status:201});
+      return json({ok:true,fortune:presentFortune(await prepareFortune(env,auth.userId,body,{loadLifeHistory: loadYeongnyangiHistory,requireReportQuestion:true}))},{status:201});
     }
     if(path==='saju/jong-check' && method==='POST') {
       const body=await readJson(request);

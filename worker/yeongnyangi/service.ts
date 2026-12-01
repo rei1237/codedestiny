@@ -11,7 +11,7 @@ import {conversationView} from './fortune/ask/conversation';
 import {questionSkyReading} from './fortune/question-sky-preparation';
 import {CONSULTATION_BUDGET_VERSION,consultationBudget,fusionPremiumManifest,allocateConsultationBudget,withRequestedPeriodScope} from './fortune/consultation-budget';
 import {QUESTION_POLICY_VERSION,questionDecision,questionTopic,assertQuestionOrder,questionManifest,LONG_QUESTION_BACKGROUND,type QuestionFish} from './fortune/ask/question-policy';
-import {lifeConsultationManifest,withLifeEditorial} from './fortune/life-consultation';
+import {lifeConsultationManifest,withLifeEditorial,withReportQuestion} from './fortune/life-consultation';
 import {LIFE_CONSULTATION_VERSION} from './fortune/life-consultation-contract';
 import {editorialOverlap} from './fortune/editorial-review';
 import {COUNSEL_VERSION,counselManifest} from './fortune/counsel-purpose';
@@ -133,7 +133,7 @@ function birthFromProfile(profile: any, timeUnknown: boolean, supplement: any = 
 /** `persona` is a server option of the fortune-chat route; a request body never selects it. */
 export type LifeHistoryLoader = (env:Record<string,unknown>, input:{uid:string;profileId:string;cacheOnly?:boolean}) => Promise<any>;
 
-export async function prepareFortune(env: Record<string, unknown>, userId: string, body: any, {persona,checkoutAmountKRW,loadLifeHistory}:{persona?:ChatPersona;checkoutAmountKRW?:number;loadLifeHistory?:LifeHistoryLoader}={}) {
+export async function prepareFortune(env: Record<string, unknown>, userId: string, body: any, {persona,checkoutAmountKRW,loadLifeHistory,requireReportQuestion=false}:{persona?:ChatPersona;checkoutAmountKRW?:number;loadLifeHistory?:LifeHistoryLoader;requireReportQuestion?:boolean}={}) {
   if(persona&&body.mode)throw new FortuneError('INVALID_READING_MODE');
   if(persona&&body.fishId!==undefined&&body.questionDecision===undefined)throw new FortuneError('QUESTION_SCOPE_REQUIRED');
   const locale=readingLocale(body.locale);
@@ -144,6 +144,10 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
   const amountKRW=checkoutAmountKRW===undefined?product.priceKRW:checkoutAmountKRW;
   if(!Number.isSafeInteger(amountKRW)||amountKRW<=0)throw new FortuneError('PRODUCT_PRICE_UNAVAILABLE',503);
   const decision=body.questionDecision!==undefined&&!body.mode?questionDecision(body.questionDecision):undefined;
+  const questionReport=!persona&&!body.mode&&!decision&&body.questionReportVersion===1;
+  if(questionReport&&!(typeof body.question==='string'&&body.question.trim()))throw new FortuneError('QUESTION_REQUIRED');
+  if(questionReport&&body.question.length>1000)throw new FortuneError('INVALID_QUESTION');
+  const reportPin=questionReport?{questionReportVersion:1}:{};
   if(decision){
     // The question form and the purchased result can use different languages.
     // Keep the same scope/price contract; the existing reading locale controls prose.
@@ -180,9 +184,11 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
   if(kind){
     if(kind.partner&&!body.partnerProfileId)throw new FortuneError('PARTNER_REQUIRED');
     if(!kind.partner&&body.partnerProfileId)throw new FortuneError('PARTNER_NOT_SUPPORTED');
-    body={...body,topicId:kind.id==='ask'?body.topicId:kind.topic,question:kind.question||kind.partner&&relationshipQuestionId?body.question:''};
+    body={...body,topicId:kind.id==='ask'?body.topicId:kind.topic,question:questionReport||kind.question||kind.partner&&relationshipQuestionId?body.question:''};
     if(kind.question&&!(typeof body.question==='string'&&body.question.trim()))throw new FortuneError('QUESTION_REQUIRED');
   }
+  // The public order route can reopen an old questionless purchase. A cache miss must never create one.
+  const legacyReadOnly=requireReportQuestion&&!persona&&!body.mode&&!decision&&!questionReport;
   // New relationship intents survive profile edits and midnight. Read before
   // provider readiness, chart calculation or drawing; uncertain reads stop here.
   let questionIntentId:string|undefined;
@@ -193,22 +199,37 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
   }
   let relationshipId:string|undefined;
   if(relationship&&attempt.consultationAttemptId){
-    relationshipId=await digest({userId,...(persona?{persona}:{}),version:RELATIONSHIP_VERSION,...attempt,...(decision?{questionDecision:decision}:{}),productId:product.id,priceKRW:amountKRW,kind:kind?.id,profileId:body.profileId,partnerProfileId:body.partnerProfileId,question:body.question,relationshipQuestionId,participants,birthDetails:body.birthDetails,timeUnknown:body.timeUnknown,partnerTimeUnknown:body.partnerTimeUnknown});
+    relationshipId=await digest({userId,...(persona?{persona}:{}),version:RELATIONSHIP_VERSION,...attempt,...reportPin,...(decision?{questionDecision:decision}:{}),productId:product.id,priceKRW:amountKRW,kind:kind?.id,profileId:body.profileId,partnerProfileId:body.partnerProfileId,question:body.question,relationshipQuestionId,participants,birthDetails:body.birthDetails,timeUnknown:body.timeUnknown,partnerTimeUnknown:body.partnerTimeUnknown});
     await connectDb(env);
     try{return await readRequest(env,userId,relationshipId);}catch(error:any){if(error?.code!=='FORTUNE_NOT_FOUND')throw error;}
   }
   let tarotIntentId:string|undefined;
   if(tarotV2&&attempt.consultationAttemptId){
-    tarotIntentId=await digest({userId,version:TAROT_CONSULTATION_VERSION,...attempt,locale,productId:product.id,priceKRW:amountKRW,kind:kind!.id,question:body.question,participants,...(persona?{persona}:{}),...(voiceStyle?{voiceStyle}:{})});
+    tarotIntentId=await digest({userId,version:TAROT_CONSULTATION_VERSION,...attempt,...reportPin,locale,productId:product.id,priceKRW:amountKRW,kind:kind!.id,question:body.question,participants,...(persona?{persona}:{}),...(voiceStyle?{voiceStyle}:{})});
     await connectDb(env);
     try{return await readRequest(env,userId,tarotIntentId);}catch(error:any){if(error?.code!=='FORTUNE_NOT_FOUND')throw error;}
   }
   if(tarotV3&&attempt.consultationAttemptId){
-    tarotIntentId=await digest({userId,...(persona?{persona}:{}),version:TAROT_SPREAD_VERSION,...attempt,...(decision?{questionDecision:decision}:{}),locale,productId:product.id,priceKRW:amountKRW,kind:kind!.id,question:body.question,spreadId:tarotOrder!.spread.id,spreadVersion:tarotOrder!.spread.version,inputs:tarotOrder!.inputs,...(voiceStyle?{voiceStyle}:{})});
+    tarotIntentId=await digest({userId,...(persona?{persona}:{}),version:TAROT_SPREAD_VERSION,...attempt,...reportPin,...(decision?{questionDecision:decision}:{}),locale,productId:product.id,priceKRW:amountKRW,kind:kind!.id,question:body.question,spreadId:tarotOrder!.spread.id,spreadVersion:tarotOrder!.spread.version,inputs:tarotOrder!.inputs,...(voiceStyle?{voiceStyle}:{})});
     await connectDb(env);
     try{return await readRequest(env,userId,tarotIntentId);}catch(error:any){if(error?.code!=='FORTUNE_NOT_FOUND')throw error;}
   }
-  if (!providerReady(env)) throw new FortuneError('LLM_NOT_CONFIGURED',503);
+  // The browser retries with the same attempt. Freeze this report before a profile edit, midnight or provider outage.
+  const reportMoment=questionReport?new Date():undefined;
+  const reportClock=reportMoment?consultationClock(body.timezone,reportMoment):undefined;
+  const orderExperience=(asOf:string)=>experienceCheckApplies(product)&&!spiritInput&&!persona&&!body.mode?parseExperience(body.experience,Number(asOf.slice(0,4))):undefined;
+  const reportExperience=reportClock?orderExperience(reportClock.asOf):undefined;
+  let reportIntentId:string|undefined;
+  if(reportClock&&!relationship&&!tarotQuestion&&attempt.consultationAttemptId){
+    reportIntentId=await digest({userId,...reportPin,...attempt,locale,productId:product.id,priceKRW:amountKRW,
+      profileId:body.profileId,partnerProfileId:body.partnerProfileId,partnerTimeUnknown:body.partnerTimeUnknown,
+      kind:kind?.id,topicId:body.topicId,question:body.question,timezone:reportClock.timezone,
+      birthDetails:body.birthDetails,timeUnknown:body.timeUnknown,voiceStyle,
+      ...(reportExperience?{experience:experienceKey(reportExperience),experienceVersion:CALIBRATION_VERSION}:{})});
+    await connectDb(env);
+    try{return await readRequest(env,userId,reportIntentId);}catch(error:any){if(error?.code!=='FORTUNE_NOT_FOUND')throw error;}
+  }
+  if (!legacyReadOnly && !providerReady(env)) throw new FortuneError('LLM_NOT_CONFIGURED',503);
   if (product.domain==='tarot' && product.readingKind==='single') body={...body,profileId:'tarot-question'};
   if (typeof body.profileId !== 'string' || !body.profileId || body.profileId.length>80) throw new FortuneError('PROFILE_REQUIRED');
   await connectDb(env);
@@ -230,17 +251,20 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
     for(const person of [input.personA,input.personB])if(!decision&&person && ['flounder','tuna'].includes(product.fishId) &&
       (!person.birthTime || !person.birthPlace || !person.gender)) throw new FortuneError('PREMIUM_BIRTH_REQUIRED');
   }
-  const now=new Date();
-  const clock=consultationClock(body.timezone,now);
+  const now=reportMoment||new Date();
+  const clock=reportClock||consultationClock(body.timezone,now);
   const date=clock.asOf;
-  const experience=experienceCheckApplies(product)&&!spiritInput&&!persona&&!body.mode?parseExperience(body.experience,Number(date.slice(0,4))):undefined;
-  const fingerprint=await digest({...(experience?{experience:experienceKey(experience),experienceVersion:CALIBRATION_VERSION}:{}),...(locale==='ko'&&!persona&&!body.mode&&(decision||product.readingKind!=='single')?{readingExpansionVersion:CONSULTATION_EXPANSION_VERSION}:{}),...(decision?{questionDecision:decision}:{}),...(product.systems.includes("saju")?{sajuEngine:SAJU_ENGINE_VERSION,sajuPolicy:SAJU_POLICY_VERSION}:{}),productId:product.id,priceKRW:amountKRW,profileId:body.profileId,normalized,date,timezone:clock.timezone,consultationVersion:1,...(!spiritInput?{counselVersion:COUNSEL_VERSION}:{}),...(!spiritInput&&preventionEligible(product.fishId)?{preventionVersion:PREVENTION_VERSION}:{}),...(locale!=='ko'?{locale}:{}),...(v7?{manifestVersion:READING_V7_VERSION}:[READING_V6_VERSION,FUSION_READING_VERSION].includes(product.manifestVersion)?{manifestVersion:product.manifestVersion}:{}),...(kind?{consultationKind:kind.id,kindVersion:1}:{}),...(spiritInput?{mode:SPIRIT_MODE,spiritInput}:{}),...(persona?{persona}:{}),...(voiceStyle?{voiceStyle}:{}),...(tarotV3?{tarotSpread:{id:tarotOrder!.spread.id,version:tarotOrder!.spread.version},tarotInputs:tarotOrder!.inputs}:{})});
-  const id=questionIntentId||tarotIntentId||relationshipId||await digest({userId,fingerprint,...attempt,...(relationship?{relationshipVersion:RELATIONSHIP_VERSION}:{}),...(tarotV2?{tarotConsultationVersion:TAROT_CONSULTATION_VERSION}:{}),...(tarotV3?{tarotConsultationVersion:TAROT_SPREAD_VERSION}:{})});
-  if(askEvidenceEnabled||relationship||tarotQuestion) {
+  const experience=reportClock?reportExperience:orderExperience(date);
+  const fingerprint=await digest({...reportPin,...(experience?{experience:experienceKey(experience),experienceVersion:CALIBRATION_VERSION}:{}),...(locale==='ko'&&!persona&&!body.mode&&(decision||product.readingKind!=='single')?{readingExpansionVersion:CONSULTATION_EXPANSION_VERSION}:{}),...(decision?{questionDecision:decision}:{}),...(product.systems.includes("saju")?{sajuEngine:SAJU_ENGINE_VERSION,sajuPolicy:SAJU_POLICY_VERSION}:{}),productId:product.id,priceKRW:amountKRW,profileId:body.profileId,normalized,date,timezone:clock.timezone,consultationVersion:1,...(!spiritInput?{counselVersion:COUNSEL_VERSION}:{}),...(!spiritInput&&preventionEligible(product.fishId)?{preventionVersion:PREVENTION_VERSION}:{}),...(locale!=='ko'?{locale}:{}),...(v7?{manifestVersion:READING_V7_VERSION}:[READING_V6_VERSION,FUSION_READING_VERSION].includes(product.manifestVersion)?{manifestVersion:product.manifestVersion}:{}),...(kind?{consultationKind:kind.id,kindVersion:1}:{}),...(spiritInput?{mode:SPIRIT_MODE,spiritInput}:{}),...(persona?{persona}:{}),...(voiceStyle?{voiceStyle}:{}),...(tarotV3?{tarotSpread:{id:tarotOrder!.spread.id,version:tarotOrder!.spread.version},tarotInputs:tarotOrder!.inputs}:{})});
+  const id=reportIntentId||questionIntentId||tarotIntentId||relationshipId||await digest({userId,fingerprint,...attempt,...(relationship?{relationshipVersion:RELATIONSHIP_VERSION}:{}),...(tarotV2?{tarotConsultationVersion:TAROT_CONSULTATION_VERSION}:{}),...(tarotV3?{tarotConsultationVersion:TAROT_SPREAD_VERSION}:{})});
+  if(!reportIntentId&&(legacyReadOnly||questionReport||askEvidenceEnabled||relationship||tarotQuestion)) {
     // A retry reads the immutable purchase intent before any calculation or card draw.
     // Storage uncertainty is not permission to recalculate an existing purchase.
     try { return await readRequest(env,userId,id); }
-    catch(error:any) { if(error?.code!=='FORTUNE_NOT_FOUND') throw error; }
+    catch(error:any) {
+      if(error?.code!=='FORTUNE_NOT_FOUND')throw error;
+      if(legacyReadOnly)throw new FortuneError('QUESTION_REQUIRED');
+    }
   }
   // A new form starts a separate purchase; retries in that form keep the same intent.
   // Clients without an attempt retain their original deterministic recovery identity.
@@ -277,7 +301,9 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
   if(tarotQuestion){product.manifestVersion=READING_V6_VERSION;product.chapterCount=manifest.length;}
   if(persona&&tarotV2)manifest=manifest.map(c=>c.focus?{...c,focus:chatTarotRules(c.focus)}:c);
   if(spiritInput)manifest=spiritManifest(manifest);
-  if(!spiritInput)manifest=counselManifest(manifest,contexts.saju,product.fishId,kind?.id||'personal',body.question||'',date);
+  // A catalog report keeps its assigned chapters even if the reader mentions another topic or a major cycle.
+  const outlineQuestion=questionReport&&kind&&!kind.question&&!(kind.partner&&relationshipQuestionId)?'':body.question||'';
+  if(!spiritInput)manifest=counselManifest(manifest,contexts.saju,product.fishId,kind?.id||'personal',outlineQuestion,date);
   let v7Timing;
   if(v7){
     // The whole v7 chain runs once here: the timing matrix is cut from today's pillar, the ledger assigns every
@@ -322,7 +348,7 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
   if(relationship||participants||kind?.partner&&relationshipQuestionId)analysis.consultation.relationship={version:RELATIONSHIP_VERSION,questionId:relationshipQuestionId,participants:participants||(partner?{self:String(profile.name||'나').slice(0,40),partner:String(partner.name||'상대').slice(0,40)}:undefined)};
   if(tarotV2)analysis.consultation.tarotConsultation={version:TAROT_CONSULTATION_VERSION,kind:kind!.id};
   if(tarotV3)analysis.consultation.tarotConsultation={version:TAROT_SPREAD_VERSION,kind:kind!.id,spreadId:tarotOrder!.spread.id};
-  if(kind){analysis.consultation.consultationKind=kind.id;analysis.consultation.kindVersion=1;analysis.consultation.kindLabel=tarotV3?tarotOrder!.spread.title:kind.label;if(!kind.question)analysis.consultation.period={kind:'default',label:kind.professional?(product.domain==='saju'?'계산된 과거·현재·미래 대운의 흐름':'저장된 계산 기준의 현재 시기와 다음 전환'):'출생 성향과 선택한 상담의 조건'};}
+  if(kind){analysis.consultation.consultationKind=kind.id;analysis.consultation.kindVersion=1;analysis.consultation.kindLabel=tarotV3?tarotOrder!.spread.title:kind.label;if(!kind.question&&(!questionReport||analysis.consultation.period.kind==='default'))analysis.consultation.period={kind:'default',label:kind.professional?(product.domain==='saju'?'계산된 과거·현재·미래 대운의 흐름':'저장된 계산 기준의 현재 시기와 다음 전환'):'출생 성향과 선택한 상담의 조건'};}
   if(!decision&&(!kind||kind.question)&&!relationship&&!tarotQuestion){
   // Questions are answered before the fixed outline, without reducing paid depth.
   if(!lifePlan)manifest[0].focus=(manifest[0].consultationLayout===FUSION_BOOK_VERSION?DIRECT_FUSION_ANSWER+' ':'')+'사용자가 입력한 모든 질문에 먼저 직접 답하고 선택 주제와 연결해 해석한다. 질문이 없으면 선택 주제의 핵심 흐름부터 설명한다.';
@@ -346,6 +372,7 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
   }
   }
   if(!lifePlan&&!spiritInput&&!body.mode)manifest=withLifeEditorial(manifest);
+  if(questionReport)manifest=withReportQuestion(manifest);
   manifest=withRequestedPeriodScope(manifest,analysis.consultation.period);
   if(spiritInput){
     spiritEvidence(contexts.saju!);
@@ -369,7 +396,7 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
   return createRequest(env,userId,id,{profileId:body.profileId,productId:product.id,featureKey:product.cdFeatureKey,
     amountKRW,fingerprint,...(persona?{persona}:{}),
     ...(askEvidence?{generationCheckpoint:{version:'ask-generation-v1',analysisVersion:ASK_ANALYSIS_VERSION,evidence:askEvidence}}:{}),
-    growthAttribution:normalizeGrowthAttribution(body.growthAttribution),snapshot:{...(lifePin || {}),...((decision||locale==='ko'&&!persona&&!body.mode&&product.readingKind!=='single')?{questionContract:{version:QUESTION_POLICY_VERSION,followups:consultationBudget(product.fishId).followups,...(!persona&&!body.mode?{readingBudget:consultationBudget(product.fishId,manifest[0]?.consultationLayout===FUSION_BOOK_VERSION?undefined:CONSULTATION_BUDGET_VERSION)}:{})}}:{}),deliveryContract:CHAPTER_DELIVERY_VERSION,chapterTimeoutPolicy:CHAPTER_TIMEOUT_POLICY,...(product.fishId==='tuna'?{tunaQualityPolicy:TUNA_QUALITY_POLICY}:{}),...(product.systems.includes("saju")?{natalInput:normalized.saju}:{}),locale,...(persona?{persona}:{}),...(voiceStyle?{voiceStyle}:{}),...(selectAnswerVoice(env)?{answerVoice:selectAnswerVoice(env)}:{}),...(!body.mode?{outputContext:readingOutputContext(locale,body)}:{}),product:{...product,priceKRW:amountKRW},analysis,manifest,profileUpdatedAt:profile.updatedAt,...(tarotV2?{tarotConsultation:{version:TAROT_CONSULTATION_VERSION,kind:kind!.id}}:{}),...(tarotV3?{tarotConsultation:{version:TAROT_SPREAD_VERSION,kind:kind!.id},tarotSpread:spreadSnapshot(tarotOrder!.spread),tarotInputs:tarotOrder!.inputs,tarotDeck:commitTarotDeck()}:{}),...(spiritInput?{normalized}: {}),...(v7Timing?{v7Timing}:{})}},tarotV3?{initialState:'AWAITING_DRAW'}:{});
+    growthAttribution:normalizeGrowthAttribution(body.growthAttribution),snapshot:{...reportPin,...(lifePin || {}),...((questionReport||decision||locale==='ko'&&!persona&&!body.mode&&product.readingKind!=='single')?{questionContract:{version:QUESTION_POLICY_VERSION,followups:consultationBudget(product.fishId).followups,...(!persona&&!body.mode?{readingBudget:consultationBudget(product.fishId,manifest[0]?.consultationLayout===FUSION_BOOK_VERSION?undefined:CONSULTATION_BUDGET_VERSION)}:{})}}:{}),deliveryContract:CHAPTER_DELIVERY_VERSION,chapterTimeoutPolicy:CHAPTER_TIMEOUT_POLICY,...(product.fishId==='tuna'?{tunaQualityPolicy:TUNA_QUALITY_POLICY}:{}),...(product.systems.includes("saju")?{natalInput:normalized.saju}:{}),locale,...(persona?{persona}:{}),...(voiceStyle?{voiceStyle}:{}),...(selectAnswerVoice(env)?{answerVoice:selectAnswerVoice(env)}:{}),...(!body.mode?{outputContext:readingOutputContext(locale,body)}:{}),product:{...product,priceKRW:amountKRW},analysis,manifest,profileUpdatedAt:profile.updatedAt,...(tarotV2?{tarotConsultation:{version:TAROT_CONSULTATION_VERSION,kind:kind!.id}}:{}),...(tarotV3?{tarotConsultation:{version:TAROT_SPREAD_VERSION,kind:kind!.id},tarotSpread:spreadSnapshot(tarotOrder!.spread),tarotInputs:tarotOrder!.inputs,tarotDeck:commitTarotDeck()}:{}),...(spiritInput?{normalized}: {}),...(v7Timing?{v7Timing}:{})}},tarotV3?{initialState:'AWAITING_DRAW'}:{});
 }
 
 /** Tuna self-review: one rewrite of a chapter whose local audit finds a problem, inside the remaining lease.

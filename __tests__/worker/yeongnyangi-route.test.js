@@ -111,11 +111,19 @@ test('payload owner is ignored; authenticated owner is passed to the service',as
   const body={userId:'someone-else',profileId:'profile',productId:'saju_mackerel'};
   const response=await handleYeongnyangiRoutes(request('requests','POST',body),env);
   expect(response.status).toBe(201);
-  expect(prepare).toHaveBeenCalledWith(env,userId,body,{loadLifeHistory:expect.any(Function)});
+  expect(prepare).toHaveBeenCalledWith(env,userId,body,{loadLifeHistory:expect.any(Function),requireReportQuestion:true});
   expect(loadSelfLifeCalibration).not.toHaveBeenCalled();
   const ownedSelection = {userId,profileId:body.profileId};
   await prepare.mock.calls[0][3].loadLifeHistory(env,ownedSelection);
   expect(loadSelfLifeCalibration).toHaveBeenCalledWith(env,ownedSelection);
+});
+test('a blank new public order cannot override the server question policy or reach payment',async()=>{
+ const body={profileId:'profile',productId:'saju_mackerel',question:' ',requireReportQuestion:false};
+ prepare.mockRejectedValueOnce(Object.assign(new Error('question required'),{code:'QUESTION_REQUIRED',status:400}));
+ const response=await handleYeongnyangiRoutes(request('requests','POST',body),env);
+ expect(response.status).toBe(400);expect(await response.json()).toMatchObject({code:'QUESTION_REQUIRED'});
+ expect(prepare).toHaveBeenCalledWith(env,userId,body,expect.objectContaining({requireReportQuestion:true}));
+ expect(activate).not.toHaveBeenCalled();expect(generate).not.toHaveBeenCalled();
 });
 test.each(['activate','generate'])('repeat %s requests target the same owned consultation',async action=>{
   for(let i=0;i<2;i++)expect((await handleYeongnyangiRoutes(request(`requests/${id}/${action}`,'POST',{}),env)).status).toBe(action==='generate'?202:200);
