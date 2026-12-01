@@ -51,8 +51,8 @@ forward-add 만 한다. 기존 문서·필드의 의미를 바꾸지 않는다. 
 - 동의 없으면 API 403, 입력 UI 비노출.
 - 철회: `life_events`·`life_calibrations` 를 즉시 hard delete 한다(soft delete·배치 없음 — 보관 기간을 따로 둘 이유가 없다). 동의 이력은 남는다.
 - 연쇄 삭제 추가 지점(실측)
-  - 프로필 삭제 `handleDeleteProfile`(`worker/routes/profile.js`) — 카드 삭제 뒤 best effort 로 반려 캐릭터와 `life_events`·`life_calibrations` 를 지운다(실패해도 삭제는 성공). 모델 import 대신 네이티브 컬렉션 이름으로 지운다 — 모델 동적 import 는 db mock 테스트에서 mongoose 버퍼링으로 멈춘다.
-  - 회원 탈퇴 `handleWithdraw`(`worker/routes/auth.js`) — `life_events`·`life_calibrations` 는 `userId`, `life_calibration_consents` 는 `_id` 로 지운다.
+  - 프로필 삭제는 권한을 확인한 카드의 문서 ID를 고정하고 카드·경험·캐시를 같은 트랜잭션에서 지운다. 사건 저장은 원래 카드와 동의 문서에 조건부 쓰기를 수행한다. 삭제 후 같은 profileId로 새 카드를 만들어도 지연된 저장·삭제와 이전 상담 핀을 재사용할 수 없다. 반려 캐릭터는 기존 후속 삭제 경로를 사용한다.
+  - 회원 탈퇴는 정산 보류 때 카드·경험·캐시를 정리하고 최종 익명화 트랜잭션에서 계정 동의 이력까지 지운다. 동의 변경은 활성 회원 문서에 쓰므로 탈퇴 전에 인증된 요청으로 동의를 되살릴 수 없다. 선택 동의를 새로 받으면 별도 동의 회차 ID를 발급한다.
 - 이미 생성·구매한 상담 결과는 유지한다(보관함 보존 정책). 이후 결과에만 반영하지 않는다.
 - 로그·에러 리포트에 메모 원문 금지. 관리자 화면에서도 기본 마스킹.
 

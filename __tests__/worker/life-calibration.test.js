@@ -2,7 +2,7 @@ import { jest } from '@jest/globals';
 import { createHttpError } from '../../worker/lib/http.js';
 
 const uid = '507f1f77bcf86cd799439011';
-let db, signedIn, keyAvailable;
+let db, signedIn, keyAvailable, beforeTransaction;
 const clone = (v) => (v == null ? v : structuredClone(v));
 const matches = (row, filter) => Object.entries(filter).every(([k, v]) => {
   if (v && typeof v === 'object' && '$ne' in v) return row[k] !== v.$ne;
@@ -22,9 +22,10 @@ function model(name) {
     updateOne: async (f, change, opts = {}) => {
       let row = rows().find((r) => matches(r, f));
       if (!row && opts.upsert) { row = clone(f); rows().push(row); }
-      if (!row) return;
+      if (!row) return { matchedCount: 0 };
       Object.assign(row, clone(change.$set || {}));
       for (const [k, v] of Object.entries(change.$push || {})) (row[k] ||= []).push(clone(v));
+      return { matchedCount: 1 };
     },
   };
 }
@@ -46,8 +47,8 @@ jest.unstable_mockModule('../../worker/lib/pii-crypto.js', () => ({
   },
 }));
 jest.unstable_mockModule('../../worker/lib/life-calibration-models.js', () => ({
-  withLifeTransaction: async (_env, fn) => {const before = clone(db); try { return await fn({}); } catch (err) {db = before; throw err;}},
-  lockLifeConsent: async (userId, version, at) => db.consents.some(r => r._id === userId && r.consent.granted && r.consent.version === version && String(r.consent.at) === String(at)),
+  withLifeTransaction: async (_env, fn) => {beforeTransaction?.(); beforeTransaction = null; const before = clone(db); try { return await fn({}); } catch (err) {db = before; throw err;}},
+  lockLifeConsent: async (userId, version, at, _session, grantId) => db.consents.some(r => r._id === userId && r.consent.granted && r.consent.version === version && r.consent.grantId === grantId && String(r.consent.at) === String(at)),
   LifeEvent, LifeCalibration, LifeCalibrationConsent,
   deleteLifeCalibrationForProfile: async (u, profileId) => {
     await LifeEvent.deleteMany({ userId: String(u), profileId });
@@ -65,11 +66,11 @@ beforeAll(async () => {
   events = await import('../../lib/life-calibration/life-events.mjs');
 });
 beforeEach(() => {
-  signedIn = true; keyAvailable = true;
+  signedIn = true; keyAvailable = true; beforeTransaction = null;
   db = {
     users: [{ _id: uid, legalConsents: { age14AttestedAt: new Date('2026-01-01') } }],
     profiles: [
-      { userId: uid, profileId: 'me', birth: { year: 1990 } },
+      { _id: 'first-card', userId: uid, profileId: 'me', birth: { year: 1990 } },
       { userId: uid, profileId: 'friend', birth: { year: 1992 } },
     ],
   };
@@ -233,4 +234,26 @@ test('a failed replacement retains the complete previous event set and derived c
   } finally {
     insert.mockRestore();
   }
+});
+
+test('대기 중인 저장은 같은 profileId로 다시 만든 본인 카드에 쓰지 않는다', async () => {
+  await grant(); await call('POST', '/self', { profileId: 'me' });
+  beforeTransaction = () => { db.profiles[0]._id = 'replacement'; };
+  const saved = await call('PUT', '/events', { profileId: 'me', events: sample });
+  expect(saved.status).toBe(404);
+  expect(db.events || []).toEqual([]);
+});
+
+test('동일 밀리초에 재동의해도 철회 전 저장 요청은 무효다', async () => {
+  await grant(); await call('POST', '/self', { profileId: 'me' });
+  beforeTransaction = () => { db.consents[0].consent.grantId = 'new-grant'; };
+  const saved = await call('PUT', '/events', { profileId: 'me', events: sample });
+  expect(saved.status).toBe(403);
+  expect(db.events || []).toEqual([]);
+});
+
+test('이미 인증된 최초 동의 요청도 회원 탈퇴가 끝난 뒤 동의를 되살리지 않는다', async () => {
+  beforeTransaction = () => { db.users[0].status = 'withdrawn'; };
+  expect((await grant()).status).toBe(403);
+  expect(db.consents || []).toEqual([]);
 });

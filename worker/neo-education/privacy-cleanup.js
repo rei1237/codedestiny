@@ -1,3 +1,4 @@
+import { LifeCalibration, LifeCalibrationConsent, LifeEvent } from '../lib/life-calibration-models.js';
 import { Payment, ProfileCard, User } from '../lib/models.js';
 import { createPaymentContext, toObjectId, withPaymentDb } from '../payments/db.js';
 import { revivableClosedOrderFilter } from '../payments/orders.js';
@@ -16,6 +17,19 @@ async function stop(env, row, deps) {
   const handler = deps.stopSubjectOrders || (await import('./work.js')).stopNeoEducationSubjectOrders;
   return handler(env, String(row.userId), row.receiptId, deps);
 }
+// Event replacement / cache fills also write this account's consent document.
+// A concurrent delete therefore either sees their committed rows or makes them retry after the card is gone.
+async function deleteLifeRows(tx, userId, profileId, removeConsent = false) {
+  const uid = String(userId);
+  if (removeConsent) await tx.deleteOne(LifeCalibrationConsent, { _id: uid });
+  else await tx.updateOne(LifeCalibrationConsent, { _id: uid }, { $inc: { mutationSequence: 1 } });
+  const filter = profileId ? { userId: uid, profileId } : { userId: uid };
+  for (const model of [LifeEvent, LifeCalibration]) {
+    const rows = await tx.find(model, filter, { projection: { _id: 1 } });
+    for (const row of rows) await tx.deleteOne(model, { _id: row._id, ...filter });
+  }
+}
+
 async function deleteProfiles(tx, userId, profileId) {
   const filter = { userId: toObjectId(userId), ...(profileId ? { profileId } : {}) };
   const rows = await tx.find(ProfileCard, filter, { projection: { _id: 1, profileId: 1 } });
@@ -37,17 +51,18 @@ async function unsettledAccount(tx, userId) {
 }
 
 /** Receipt fence and ProfileCard mutation commit atomically. Failure leaves the card intact. */
-export async function deleteNeoEducationProfileWithConsent(env, { userId, profileId, now = new Date() }, deps = {}) {
+export async function deleteNeoEducationProfileWithConsent(env, { userId, profileId, cardId, now = new Date() }, deps = {}) {
   const run = runner(env, deps, 'neo-education-profile-delete');
   return run(db => db.transaction(async tx => {
-    const profile = await tx.findOne(ProfileCard, { userId: toObjectId(userId), profileId });
+    const profile = await tx.findOne(ProfileCard, { userId: toObjectId(userId), profileId, ...(cardId ? { _id: cardId } : {}) });
     if (!profile) return null;
     await invalidateNeoEducationSubjects(tx, { userId, profileId, now });
     await tx.updateMany(NeoEducationOrder, { userId: toObjectId(userId), featureKey, 'subject.profileId': profileId }, {
       $unset: { input: '', result: '', readBasis: '', 'subject.nickname': '', 'generation.token': '', 'generation.leaseUntil': '' },
       $set: { 'generation.state': 'stopped-for-withdrawal', updatedAt: now },
     });
-    const result = await tx.deleteOne(ProfileCard, { userId: toObjectId(userId), profileId });
+    await deleteLifeRows(tx, userId, profileId);
+    const result = await tx.deleteOne(ProfileCard, { _id: profile._id, userId: toObjectId(userId), profileId });
     if (result.deletedCount !== 1) throw new Error('PROFILE_DELETE_STATE_CHANGED');
     return profile;
   }));
@@ -84,6 +99,7 @@ export async function prepareNeoEducationAccountWithdrawal(env, userId, deps = {
       $unset: { input: '', result: '', readBasis: '', 'subject.nickname': '', 'generation.token': '', 'generation.leaseUntil': '' },
       $set: { 'generation.state': 'stopped-for-withdrawal', updatedAt: now },
     });
+    await deleteLifeRows(tx, userId);
     await deleteProfiles(tx, userId);
     // Legacy embedded child profiles must not survive a pending account settlement.
     await tx.updateOne(User, { _id: toObjectId(userId) }, { $set: { destinyProfiles: [], destinyProfilesCurrentId: '', destinyProfilesLockedCurrentId: '' } });
@@ -104,6 +120,7 @@ export async function completeNeoEducationAccountWithdrawal(env, userId, anonymi
   return run(db => db.transaction(async tx => {
     if (await unsettledAccount(tx, userId)) throw Object.assign(new Error('ACCOUNT_SETTLEMENT_PENDING'), { code: 'ACCOUNT_SETTLEMENT_PENDING', payload: pendingResponse() });
     await invalidateNeoEducationSubjects(tx, { userId, now });
+    await deleteLifeRows(tx, userId, null, true);
     await deleteProfiles(tx, userId);
     return anonymize(tx);
   }));

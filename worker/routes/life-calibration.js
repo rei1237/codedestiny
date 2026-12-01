@@ -43,8 +43,8 @@ async function requireConsent(env, uid) {
 }
 
 // 1차는 본인 프로필만 받는다(타인 프로필은 제3자 정보 동의 설계 전까지 제외).
-async function requireSelfProfile(env, uid, profileId, session = null) {
-  const query = () => ProfileCard.findOne({ userId: uid, profileId }).select("isSelf birth").session(session).lean();
+async function requireSelfProfile(env, uid, profileId, session = null, cardId = null) {
+  const query = () => ProfileCard.findOne({ userId: uid, profileId, ...(cardId ? { _id: cardId } : {}) }).select("isSelf birth").session(session).lean();
   const profile = session ? await query() : await withMongoRetry(env, query);
   if (!profile) throw fail(404, "PROFILE_NOT_OWNED", "저장된 내 프로필을 선택해 주세요.");
   if (profile.isSelf !== true) throw fail(403, "PROFILE_NOT_SELF", "본인 프로필에만 입력할 수 있어요.");
@@ -67,9 +67,13 @@ async function handleConsent(request, env, uid, method) {
     if (!age14Attested) throw fail(403, "AGE14_ATTESTATION_REQUIRED", "만 14세 이상만 이용할 수 있어요.");
   }
   const entry = { granted: body.granted, at: new Date(), source, version: LIFE_CALIBRATION_CONSENT_VERSION, age14Attested };
+  const consent = body.granted ? { ...entry, grantId: crypto.randomUUID() } : entry;
   await withLifeTransaction(env, async session => {
+    // A queued first grant cannot recreate consent after account anonymization.
+    const owner = await User.updateOne({ _id: uid, status: { $ne: "withdrawn" } }, { $inc: { lifeConsentRevision: 1 } }, { session, timestamps: false });
+    if (!owner.matchedCount) throw fail(403, "LIFE_CALIBRATION_CONSENT_REQUIRED", "인생 보정 선택 동의가 필요해요.");
     await LifeCalibrationConsent.updateOne({ _id: uid },
-      { $set: { consent: entry }, $push: { history: entry } }, { upsert: true, session });
+      { $set: { consent }, $push: { history: entry } }, { upsert: true, session });
     if (!body.granted) await deleteLifeCalibrationForUser(uid, session);
   });
   return json({ ok: true, granted: body.granted, version: LIFE_CALIBRATION_CONSENT_VERSION });
@@ -77,7 +81,7 @@ async function handleConsent(request, env, uid, method) {
 
 async function mutateSelfData(env, uid, consent, fn) {
   return withLifeTransaction(env, async session => {
-    if (!await lockLifeConsent(uid, consent.version, consent.at, session)) {
+    if (!await lockLifeConsent(uid, consent.version, consent.at, session, consent.grantId)) {
       throw fail(403, "LIFE_CALIBRATION_CONSENT_REQUIRED", "인생 보정 선택 동의가 필요해요.");
     }
     return fn(session);
@@ -127,10 +131,10 @@ async function handleEvents(request, env, uid, method) {
   const consent = await requireConsent(env, uid);
   if (method === "GET" || method === "DELETE") {
     const profileId = readProfileId(new URL(request.url).searchParams.get("profileId"));
-    await requireSelfProfile(env, uid, profileId);
+    const card = await requireSelfProfile(env, uid, profileId);
     if (method === "DELETE") {
       await mutateSelfData(env, uid, consent, async session => {
-        await requireSelfProfile(env, uid, profileId, session);
+        await requireSelfProfile(env, uid, profileId, session, card._id);
         await deleteLifeCalibrationForProfile(uid, profileId, session);
       });
       return json({ ok: true, profileId, events: [] });
@@ -164,7 +168,11 @@ async function handleEvents(request, env, uid, method) {
   }
   // 프로필 단위 전체 교체. 파생 캐시는 같이 지워 다음 계산이 새 입력을 보게 한다.
   await mutateSelfData(env, uid, consent, async session => {
-    await requireSelfProfile(env, uid, profileId, session);
+    // A delete can start before the very first consent row exists. Writing the original
+    // card makes that deletion and even a first event save contend on the same document.
+    const card = await ProfileCard.updateOne({ _id: profile._id, userId: uid, profileId, isSelf: true },
+      { $inc: { lifeEventRevision: 1 } }, { session, timestamps: false });
+    if (!card.matchedCount) throw fail(404, "PROFILE_NOT_OWNED", "저장된 내 프로필을 선택해 주세요.");
     await deleteLifeCalibrationForProfile(uid, profileId, session);
     if (docs.length) await LifeEvent.insertMany(docs, { session });
   });
@@ -174,7 +182,7 @@ async function handleEvents(request, env, uid, method) {
     catch { console.warn("[life-calibration] derived cache unavailable after save"); }
   }
   await requireConsent(env, uid);
-  await requireSelfProfile(env, uid, profileId);
+  await requireSelfProfile(env, uid, profileId, null, profile._id);
   return json({ ok: true, profileId, events: await readEvents(env, uid, profileId) });
 }
 

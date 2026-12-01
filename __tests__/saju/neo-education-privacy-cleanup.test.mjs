@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeFakePaymentDb } from '../fixtures/fake-payment-db.mjs';
+import { LifeCalibration, LifeCalibrationConsent, LifeEvent } from '../../worker/lib/life-calibration-models.js';
 import { Payment, ProfileCard, User, PointHistory } from '../../worker/lib/models.js';
 import { toObjectId } from '../../worker/payments/db.js';
 import { NeoEducationOrder } from '../../worker/neo-education/models.js';
@@ -10,7 +11,7 @@ import { deleteNeoEducationProfileWithConsent, prepareNeoEducationAccountWithdra
 const owner = '64b000000000000000000001', other = '64b000000000000000000002', oid = toObjectId(owner);
 const featureKey = 'neo-education-career';
 async function fixture() {
-  const base = makeFakePaymentDb({ uniqueKeys: [['_id']] }), db = {};
+  const base = makeFakePaymentDb({ uniqueKeys: [['_model', '_id']] }), db = {};
   for (const name of ['find', 'findOne', 'updateOne', 'findOneAndUpdate', 'deleteOne']) db[name] = (model, filter, ...rest) => base[name](model, { ...filter, _model: model.modelName }, ...rest);
   db.insertOne = (model, value) => base.insertOne(model, { ...value, _model: model.modelName });
   db.updateMany = async (model, filter, update) => {
@@ -20,7 +21,12 @@ async function fixture() {
   db.transaction = fn => base.transaction(() => fn(db));
   const deps = { withDb: async (_env, _ctx, fn) => fn(db), stopSubjectOrders: async () => ({ more: false, processed: 0 }) };
   await db.insertOne(User, { _id: oid, status: 'active', destinyProfiles: [{ name: 'child-private' }] });
+  await db.insertOne(LifeCalibrationConsent, { _id: owner, mutationSequence: 7 });
+  await db.insertOne(LifeEvent, { _id: 'foreign', userId: other, profileId: 'profile-a' });
   for (const suffix of ['a', 'b']) {
+    const profileId = 'profile-' + suffix;
+    await db.insertOne(LifeEvent, { _id: 'event-' + suffix, userId: owner, profileId });
+    await db.insertOne(LifeCalibration, { _id: owner + ':' + profileId, userId: owner, profileId });
     await db.insertOne(ProfileCard, { _id: `profile-${suffix}`, userId: oid, profileId: `profile-${suffix}`, name: 'private-name', birth: { year: 2018 } });
     await db.insertOne(NeoEducationSubject, { _id: `subject-${suffix}`, userId: owner, subjectId: `subject-${suffix}`, profileId: `profile-${suffix}`, status: 'active', nickname: 'private-nickname' });
     await db.insertOne(NeoEducationConsent, { _id: `consent-${suffix}`, userId: owner, subjectId: `subject-${suffix}`, receiptId: `receipt-${suffix}`, status: 'verified', revision: 1 });
@@ -35,6 +41,10 @@ test('profile deletion commits receipt fence and only the selected child card at
   assert.ok(await deleteNeoEducationProfileWithConsent({}, { userId: owner, profileId: 'profile-a' }, deps));
   assert.equal(await db.findOne(ProfileCard, { profileId: 'profile-a' }), null);
   assert.ok(await db.findOne(ProfileCard, { profileId: 'profile-b' }));
+  assert.equal((await db.find(LifeEvent, { userId: owner })).length, 1);
+  assert.equal((await db.find(LifeCalibration, { userId: owner }))[0].profileId, 'profile-b');
+  assert.ok(await db.findOne(LifeEvent, { _id: 'foreign' }));
+  assert.equal((await db.findOne(LifeCalibrationConsent, { _id: owner })).mutationSequence, 8);
   assert.equal((await db.findOne(NeoEducationConsent, { receiptId: 'receipt-a' })).revision, 2);
   assert.equal((await db.findOne(NeoEducationConsent, { receiptId: 'receipt-b' })).status, 'verified');
   assert.equal((await db.findOne(NeoEducationVerification, { subjectId: 'subject-a' })).solarBirthDate, undefined);
@@ -49,6 +59,8 @@ test('failed card deletion rolls back receipt revocation instead of splitting th
   await assert.rejects(deleteNeoEducationProfileWithConsent({}, { userId: owner, profileId: 'profile-a' }, deps), /write unavailable/);
   assert.equal((await db.findOne(NeoEducationConsent, { receiptId: 'receipt-a' })).status, 'verified');
   assert.ok(await db.findOne(ProfileCard, { profileId: 'profile-a' }));
+  assert.ok(await db.findOne(LifeEvent, { _id: 'event-a' }));
+  assert.equal((await db.findOne(LifeCalibrationConsent, { _id: owner })).mutationSequence, 7);
 });
 test('pending settlement erases private payload now while retaining original payment and pass proof', async () => {
   const { db, deps } = await fixture();
@@ -87,6 +99,10 @@ test('successful final withdrawal keeps the user mutation and profile/subject re
   const { db, deps } = await fixture();
   await completeNeoEducationAccountWithdrawal({}, owner, tx => tx.updateOne(User, { _id: oid }, { $set: { status: 'withdrawn' } }), deps);
   assert.equal((await db.findOne(User, { _id: oid })).status, 'withdrawn');
+  assert.equal(await db.findOne(LifeCalibrationConsent, { _id: owner }), null);
+  assert.equal((await db.find(LifeEvent, { userId: owner })).length, 0);
+  assert.equal((await db.find(LifeCalibration, { userId: owner })).length, 0);
+  assert.ok(await db.findOne(LifeEvent, { _id: 'foreign' }));
   assert.equal((await db.find(ProfileCard, { userId: oid })).length, 0);
   assert.equal((await db.findOne(NeoEducationSubject, { subjectId: 'subject-a' })).status, 'deleted');
 });
@@ -108,4 +124,11 @@ test('privacy recovery retries partial and failed cleanup and only marks explici
   assert.deepEqual(await recoverNeoEducationPrivacy({}, deps), { processed: 2, pending: 0, failed: 0 });
   assert.deepEqual(await recoverNeoEducationPrivacy({}, deps), { processed: 0, pending: 0, failed: 0 });
   assert.equal((await db.findOne(NeoEducationConsent, { receiptId: 'receipt-a' })).status, 'revoked');
+});
+
+test('late deletion for a reused profile id preserves the replacement card and its events', async () => {
+  const { db, deps } = await fixture();
+  assert.equal(await deleteNeoEducationProfileWithConsent({}, { userId: owner, profileId: 'profile-a', cardId: 'previous-card-id' }, deps), null);
+  assert.ok(await db.findOne(ProfileCard, { profileId: 'profile-a' }));
+  assert.ok(await db.findOne(LifeEvent, { _id: 'event-a' }));
 });

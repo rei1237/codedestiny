@@ -39,7 +39,7 @@ lifeCalibrationSchema.index({ userId: 1 });
 const consentFields = { granted: Boolean, at: Date, source: String, version: String, age14Attested: Boolean };
 const lifeCalibrationConsentSchema = new mongoose.Schema({
   _id: String,
-  consent: consentFields,
+  consent: { ...consentFields, grantId: String },
   mutationSequence: Number,
   history: [{ _id: false, ...consentFields }],
 }, { timestamps: true, collection: 'life_calibration_consents' });
@@ -75,9 +75,9 @@ export function withLifeTransaction(env, fn) {
   });
 }
 
-export async function lockLifeConsent(uid, version, grantedAt, session) {
+export async function lockLifeConsent(uid, version, grantedAt, session, grantId) {
   const result = await LifeCalibrationConsent.updateOne({
-    _id: String(uid), 'consent.granted': true, 'consent.version': version, 'consent.at': grantedAt,
+    _id: String(uid), 'consent.granted': true, 'consent.version': version, 'consent.at': grantedAt, 'consent.grantId': grantId ?? null,
   }, { $inc: { mutationSequence: 1 } }, { session });
   return result.matchedCount === 1;
 }

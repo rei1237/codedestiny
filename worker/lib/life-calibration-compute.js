@@ -145,7 +145,7 @@ async function readSource(userId, profileId, consent, session = null) {
   if (!events.length) return { status: "no-events" };
   const birth = profile.birth || {};
   const place = profile.location || {};
-  const material = JSON.stringify([calculationVersions, userId, profileId, consent.version, consent.at,
+  const material = JSON.stringify([calculationVersions, userId, profileId, profile._id, consent.version, consent.at, consent.grantId,
     birth.year, birth.month, birth.day, birth.hour, birth.minute, birth.calType, birth.timeUnknown, profile.gender,
     place.lng, place.lat, place.tz, place.label, events]);
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(material));
@@ -168,7 +168,7 @@ export async function loadSelfLifeCalibration(env, { uid, profileId, now = new D
   const signals = await buildLifeCalibrationSignals(env, profile, years, deps);
   const calibration = computeLifeCalibration({ events, signals });
   return withLifeTransaction(env, async session => {
-    if (!await lockLifeConsent(userId, consent.version, consent.at, session)) return { status: "consent-required" };
+    if (!await lockLifeConsent(userId, consent.version, consent.at, session, consent.grantId)) return { status: "consent-required" };
     const current = await readSource(userId, profileId, consent, session);
     if (current.sourceHash !== sourceHash) return { status: "source-changed" };
     if (!signals.some(signal => signal.reason === "engine-error")) {

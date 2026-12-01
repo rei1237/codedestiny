@@ -4255,6 +4255,7 @@ async function handleWithdraw(request, env) {
           // 는 비인증 경로다). 로그아웃 때는 반대로 유지한다 — 다른 기기의 복원 키까지 죽으면 안 된다.
           restoreCredentials: [],
         },
+        $unset: { lifeConsentRevision: "" },
       },
       { maxTimeMS: 8000 },
     ));

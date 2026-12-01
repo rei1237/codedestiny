@@ -92,6 +92,12 @@ describe('loadSelfLifeCalibration', () => {
     expect((await load({ cacheOnly: true })).status).toBe('cache-miss');
     const regranted = await load({ deps: healthy });
     expect(regranted.sourceHash).not.toBe(first.sourceHash);
+    db.consents[0].consent.grantId = 'same-time-new-grant';
+    expect((await load({ cacheOnly: true })).status).toBe('cache-miss');
+    const nextGrant = await load({ deps: healthy });
+    db.profiles[0]._id = 'replacement-card';
+    expect((await load({ cacheOnly: true })).status).toBe('cache-miss');
+    expect((await load({ deps: healthy })).sourceHash).not.toBe(nextGrant.sourceHash);
     db.profiles[0].location = { lat: 36, lng: 128, tz: 'Asia/Seoul' };
     expect((await load({ deps: healthy })).sourceHash).not.toBe(regranted.sourceHash);
     db.events[0].outcome = 'bad';

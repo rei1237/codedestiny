@@ -58,6 +58,7 @@ const userSchema = new mongoose.Schema({
   birthTime: { type: String, default: "", match: /^$|^(?:[01]\d|2[0-3]):[0-5]\d$/ },
   gender: { type: String, enum: ["", "M", "F", "OTHER"], default: "" },
   joinedAt: { type: Date, default: Date.now },
+  lifeConsentRevision: { type: Number, select: false },
   status: { type: String, enum: ["active", "withdrawn"], default: "active", index: true },
   withdrawnAt: { type: Date, default: null },
   role: { type: String, enum: ["user", "admin"], default: "user" },
@@ -302,6 +303,7 @@ const profileCardSchema = new mongoose.Schema({
   sajuCrystal: { type: mongoose.Schema.Types.Mixed, default: undefined },
   // 인생 보정의 "본인" 카드 표시(선택, forward-add). 계정당 하나만 true 다. 쓰기는 POST /api/life-calibration/self 만 한다.
   isSelf: { type: Boolean, default: undefined },
+  lifeEventRevision: { type: Number, select: false },
 }, { timestamps: true });
 
 profileCardSchema.index({ userId: 1, profileId: 1 }, { unique: true });
