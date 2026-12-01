@@ -1,3 +1,4 @@
+import ConsultationStory from '@/app/components/ConsultationStory';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import Image from 'next/image';
@@ -97,6 +98,7 @@ export function BeautyIntroduction({ children, preview = false, terms }: {
         </dl>
       </section>
 
+    <ConsultationStory product="yeoni-beauty" />
       {children}
     </main>
   );

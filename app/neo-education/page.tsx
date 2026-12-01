@@ -1,3 +1,4 @@
+import ConsultationStory from '@/app/components/ConsultationStory';
 import type { Metadata } from 'next';
 import { NEO_EDUCATION_PRODUCT, NEO_EDUCATION_SETTINGS } from '@/lib/neo-education/product.mjs';
 import NeoEducationClient from './NeoEducationClient';
@@ -24,6 +25,7 @@ export default function NeoEducationPage() {
       </div>
     </section>
     <section className={styles.promise} aria-label="제공 내용"><span>학업운과 학습 성향</span><span>전공과 진로 탐색</span><span>시기별 성장 로드맵</span><span>부모의 교육 가이드</span></section>
+    <ConsultationStory product="neo-education" />
     <NeoEducationClient />
     <section className={styles.notice} aria-labelledby="neo-use"><p className={styles.eyebrow}>BEFORE YOU BEGIN</p><h2 id="neo-use">함께 읽어 주세요</h2>
       <p>전통 명리학 해석과 일반적인 학습·진로 정보를 제공하는 생성형 AI 콘텐츠입니다. 네오는 꿀꿀운세의 가상 명리학 안내 캐릭터입니다.</p>

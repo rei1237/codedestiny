@@ -1,3 +1,4 @@
+import ConsultationStory from '@/app/components/ConsultationStory';
 import type { Metadata } from 'next';
 import { YEONI_BEAUTY_PRODUCT } from '@/lib/lifestyle/yeoni-beauty-contract.mjs';
 import { YEONI_BEAUTY_POLICY } from '@/lib/lifestyle/yeoni-beauty-policy.mjs';
@@ -29,6 +30,7 @@ export default function BeautyPage() {
       <p>단건 설정 가격은 {YEONI_BEAUTY_PRODUCT.priceKRW.toLocaleString('ko-KR')}원이에요. 새 주문은 준비 중이며, 기존 주문의 상태와 결과를 확인할 수 있어요.</p>
       <BeautyCareIllustration />
     </section>
+    <ConsultationStory product="yeoni-beauty" />
     <BeautyOrderPanel />
   </main>;
 }
