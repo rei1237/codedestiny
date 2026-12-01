@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
-import { runInNewContext } from 'node:vm';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createMockApiServer } from '../../scripts/mock-dev-api.mjs';
 
@@ -90,29 +89,14 @@ test('failed results stay undelivered and owner cancellation clears the verified
   assert.equal((await request('status', order, checkout.cookie)).data.result, undefined);
 });
 
-test('signature tile remains inert in the production shell and opens the direct route on the mock server', async () => {
+test('signature tile links to beauty information without starting a sale', async () => {
   const document = await readFile(new URL('../../public/ggulggul/index.html', import.meta.url), 'utf8');
-  const template = document.match(/<template id="yeoniBeautyMockCard">([\s\S]*?)<\/template>\s*<script>([\s\S]*?)<\/script>/);
-  assert.match(template?.[1] ?? '', /href="\/yeoni-beauty\//);
-  assert.match(template[1], /loading="lazy"/);
-  let reveal = 0;
-  let requests = 0;
-  const card = { content: {}, replaceWith() { reveal++; } };
-  const run = (hostname, mock) => runInNewContext(template[2], {
-    location: { hostname },
-    document: { getElementById: () => card },
-    fetch: async url => {
-      requests++;
-      assert.equal(url, '/api/mock/yeoni-beauty/entry');
-      return { ok: true, headers: { get: () => mock ? '1' : null } };
-    },
-  });
-  run('code-destiny.com', false);
-  assert.equal(requests, 0);
-  run('127.0.0.1', false);
-  await delay(0);
-  assert.equal(reveal, 0);
-  run('127.0.0.1', true);
-  await delay(0);
-  assert.equal(reveal, 1);
+  const tile = document.match(/<article[^>]*data-yeoni-beauty-entry>[\s\S]*?<\/article>/)?.[0] ?? '';
+  assert.match(tile, /href="\/yeoni-beauty\/"/);
+  assert.match(tile, /moonlit-beauty-yeoni-v1-360\.webp 360w/);
+  assert.match(tile, /moonlit-beauty-yeoni-v1-720\.webp 720w/);
+  assert.match(tile, /loading="lazy"/);
+  assert.match(tile, /data-cd-korean-only/);
+  assert.match(tile, /판매 준비 중/);
+  assert.doesNotMatch(tile, /data-pvw-paid|data-feature-key|data-action/);
 });

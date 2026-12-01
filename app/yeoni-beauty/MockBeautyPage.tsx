@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   referrer: 'no-referrer',
 };
 
-const portrait = '/images/master-profiles/yeoni-love-portrait.webp';
+const portrait = '/images/yeoni-beauty/moonlit-beauty-yeoni-v1-720.webp';
 const amount = new Intl.NumberFormat('ko-KR').format(YEONI_BEAUTY_PRODUCT.priceKRW);
 const example = buildBeautySuggestions('water', 3);
 const sample = [
@@ -30,6 +30,12 @@ const sample = [
 export default function YeoniBeautyPage() {
   if (process.env.CD_MOCK_DEV !== '1') notFound();
   return <BeautyIntroduction preview><BeautyInputPreview /></BeautyIntroduction>;
+}
+
+export function BeautyMakeupIllustration() {
+  return <Image className={styles.scene} src="/images/yeoni-beauty/moonlit-makeup-v1-720.webp" width={720} height={480}
+    loading="lazy" alt="달빛이 드는 화장대에서 분홍빛 블러셔와 브러시를 든 꽃돼지 연이"
+    sizes="(max-width: 720px) 90vw, 720px" />;
 }
 
 export function BeautyIntroduction({ children, preview = false, terms }: {
@@ -46,7 +52,7 @@ export function BeautyIntroduction({ children, preview = false, terms }: {
       </nav>
       <header className={styles.hero}>
         <div className={styles.heroArt}>
-          <Image src={portrait} alt="아이보리 꽃무늬 한복을 입은 인간형 연이" width={600} height={720}
+          <Image src={portrait} alt="달빛 화장대에서 분홍빛 색조 팔레트와 브러시를 든 인간형 연이" width={720} height={480}
             priority sizes="(max-width: 600px) 85vw, 420px" />
           <span className={styles.moon} aria-hidden="true" />
         </div>
@@ -70,9 +76,7 @@ export function BeautyIntroduction({ children, preview = false, terms }: {
           <h2 id="sample-heading">연이가 정리한 아침의 한 장</h2>
           <p>수(水) 테마가 나온 가상 프로필로 만든 예시예요. 관리 시간은 3분을 골랐어요.</p>
         </div>
-        <Image className={styles.scene} src="/images/yeoni-beauty/moonlit-vanity-v1-900.webp" width={900} height={600}
-          loading="lazy" alt="달빛이 드는 화장대에서 브러시를 든 인간형 연이와 꽃돼지 연이"
-          sizes="(max-width: 720px) 90vw, 820px" />
+        <BeautyMakeupIllustration />
         <dl className={styles.previewCards}>
           {sample.map(({ heading, caption, detail }) => <div key={heading}><dt>{heading}</dt><dd>
             <p>{caption}</p>{detail && <p>{detail}</p>}

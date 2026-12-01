@@ -38,11 +38,11 @@ const result = {
   contentVersion: 'mock-content-v1',
 };
 
-test('defaults to a hidden product without a price or a new sale', () => {
+test('public product discovery does not enable new purchases', () => {
   expect(YEONI_BEAUTY_PRODUCT).toMatchObject({
     master: 'yeoni',
     path: '/yeoni-beauty/',
-    publicEntryEnabled: false,
+    publicEntryEnabled: true,
     newSalesEnabled: false,
     priceKRW: 20000,
   });

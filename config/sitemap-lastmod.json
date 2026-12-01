@@ -3,8 +3,8 @@
   "note": "사이트맵 lastmod 원장. scripts/lib/sitemap-lastmod.mjs 가 라우트별 소스 서명을 계산해 다시 쓴다. 손으로 고치지 말고 npm run sitemap:generate 로 갱신할 것.",
   "routes": {
     "/": {
-      "signature": "c539059b39f0defa",
-      "lastmod": "2026-11-30"
+      "signature": "8df79b64029c5d7d",
+      "lastmod": "2026-12-01"
     },
     "/about/": {
       "signature": "93ee44bbe2484609",
@@ -15,12 +15,12 @@
       "lastmod": "2026-11-08"
     },
     "/animal/mbti/": {
-      "signature": "821c1217e1f7ed8b",
-      "lastmod": "2026-11-30"
+      "signature": "2f345ca6714ca8e4",
+      "lastmod": "2026-12-01"
     },
     "/astrology/": {
-      "signature": "deb1b5673026efdf",
-      "lastmod": "2026-11-30"
+      "signature": "49324987e888af4c",
+      "lastmod": "2026-12-01"
     },
     "/astrology/guide/": {
       "signature": "c3a3cbb59bb7ac55",
@@ -51,52 +51,52 @@
       "lastmod": "2026-11-22"
     },
     "/compatibility/": {
-      "signature": "a152951f2ea2168c",
-      "lastmod": "2026-11-30"
+      "signature": "8a277a01d7dc2194",
+      "lastmod": "2026-12-01"
     },
     "/compatibility/tti/": {
       "signature": "131d21b13bd4afc1",
       "lastmod": "2026-11-22"
     },
     "/consultation-samples/": {
-      "signature": "c16f1b596ff5cabb",
-      "lastmod": "2026-11-30"
+      "signature": "22040a925b730fb0",
+      "lastmod": "2026-12-01"
     },
     "/contact/": {
       "signature": "0ae13851da0169b8",
       "lastmod": "2026-11-23"
     },
     "/destiny-compass/": {
-      "signature": "dd8ba3a845652a2d",
-      "lastmod": "2026-11-30"
+      "signature": "6c840fbe2fc07880",
+      "lastmod": "2026-12-01"
     },
     "/disclaimer/": {
       "signature": "391001d89443ecc0",
       "lastmod": "2026-11-19"
     },
     "/dream/": {
-      "signature": "e4052f2ad879fc12",
-      "lastmod": "2026-11-30"
+      "signature": "c310f67ebd880839",
+      "lastmod": "2026-12-01"
     },
     "/dream/psycho/": {
-      "signature": "903f491eb1562664",
-      "lastmod": "2026-11-30"
+      "signature": "0c7ae23e63bbf9e7",
+      "lastmod": "2026-12-01"
     },
     "/dream/tarot/": {
-      "signature": "24efeb4c7a51b3b6",
-      "lastmod": "2026-11-30"
+      "signature": "4366b20d7afe7761",
+      "lastmod": "2026-12-01"
     },
     "/editorial-policy/": {
       "signature": "4f374e1fbf150e29",
       "lastmod": "2026-11-08"
     },
     "/en/": {
-      "signature": "4bd83f5ad29fcce8",
-      "lastmod": "2026-11-29"
+      "signature": "048081bbbbd9456f",
+      "lastmod": "2026-12-01"
     },
     "/en/about/": {
-      "signature": "b8da5beb4db6e4ea",
-      "lastmod": "2026-11-30"
+      "signature": "f2483a2d0c2dfa4d",
+      "lastmod": "2026-12-01"
     },
     "/en/astrology/": {
       "signature": "bb417c62f604d75c",
@@ -107,20 +107,20 @@
       "lastmod": "2026-11-19"
     },
     "/en/contact/": {
-      "signature": "d818508ce74a187f",
-      "lastmod": "2026-11-30"
+      "signature": "a189f6fc803bacf2",
+      "lastmod": "2026-12-01"
     },
     "/en/destiny-compass/": {
       "signature": "10dddf973d0b539c",
       "lastmod": "2026-11-19"
     },
     "/en/disclaimer/": {
-      "signature": "029ad9c1bb5bfb75",
-      "lastmod": "2026-11-30"
+      "signature": "879b142c367c68c5",
+      "lastmod": "2026-12-01"
     },
     "/en/faq/": {
-      "signature": "a77c2480037a064c",
-      "lastmod": "2026-11-30"
+      "signature": "f5850fbf7f105679",
+      "lastmod": "2026-12-01"
     },
     "/en/fortune-tea-house/": {
       "signature": "df9b4377469e0d0d",
@@ -132,303 +132,303 @@
     },
     "/en/fortune/monthly/": {
       "signature": "78f9a2d34603bd74",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/monthly/aquarius/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/monthly/aries/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/monthly/cancer/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/monthly/capricorn/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/monthly/dog/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/monthly/dragon/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/monthly/gemini/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/monthly/goat/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/monthly/horse/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/monthly/leo/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/monthly/libra/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/monthly/monkey/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/monthly/ox/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/monthly/pig/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/monthly/pisces/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/monthly/rabbit/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/monthly/rat/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/monthly/rooster/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/monthly/sagittarius/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/monthly/scorpio/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/monthly/snake/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/monthly/taurus/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/monthly/tiger/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/monthly/virgo/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/today/": {
       "signature": "78f9a2d34603bd74",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/today/aquarius/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/today/aries/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/today/cancer/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/today/capricorn/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/today/dog/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/today/dragon/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/today/gemini/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/today/goat/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/today/horse/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/today/leo/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/today/libra/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/today/monkey/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/today/ox/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/today/pig/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/today/pisces/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/today/rabbit/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/today/rat/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/today/rooster/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/today/sagittarius/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/today/scorpio/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/today/snake/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/today/taurus/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/today/tiger/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/today/virgo/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/tomorrow/": {
       "signature": "78f9a2d34603bd74",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/tomorrow/aquarius/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/tomorrow/aries/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/tomorrow/cancer/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/tomorrow/capricorn/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/tomorrow/dog/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/tomorrow/dragon/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/tomorrow/gemini/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/tomorrow/goat/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/tomorrow/horse/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/tomorrow/leo/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/tomorrow/libra/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/tomorrow/monkey/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/tomorrow/ox/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/tomorrow/pig/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/tomorrow/pisces/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/tomorrow/rabbit/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/tomorrow/rat/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/tomorrow/rooster/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/tomorrow/sagittarius/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/tomorrow/scorpio/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/tomorrow/snake/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/tomorrow/taurus/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/tomorrow/tiger/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/tomorrow/virgo/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/en/fortune/weekly/": {
       "signature": "78f9a2d34603bd74",
@@ -591,24 +591,24 @@
       "lastmod": "2026-11-19"
     },
     "/en/yeongnyangi/": {
-      "signature": "65bf62788dbe9772",
-      "lastmod": "2026-11-30"
+      "signature": "7574b22d53ea6ec2",
+      "lastmod": "2026-12-01"
     },
     "/en/ziwei/": {
       "signature": "4f6ccf2b86808396",
       "lastmod": "2026-11-23"
     },
     "/entry-webtoon/": {
-      "signature": "2ec5bf0be0cfac21",
-      "lastmod": "2026-11-30"
+      "signature": "69a7a587d7483396",
+      "lastmod": "2026-12-01"
     },
     "/faq/": {
-      "signature": "20a6ca86c1fd1ef8",
-      "lastmod": "2026-11-30"
+      "signature": "4f1e46e38fc1092f",
+      "lastmod": "2026-12-01"
     },
     "/fortune-tea-house/": {
-      "signature": "12950dbdb5cc22cb",
-      "lastmod": "2026-11-30"
+      "signature": "d13bf8ff6612e8e5",
+      "lastmod": "2026-12-01"
     },
     "/fortune/": {
       "signature": "9557989035bd122d",
@@ -668,107 +668,107 @@
     },
     "/fortune/monthly/": {
       "signature": "7a33e5b77503205f",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/monthly/aquarius/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/monthly/aries/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/monthly/cancer/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/monthly/capricorn/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/monthly/dog/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/monthly/dragon/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/monthly/gemini/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/monthly/goat/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/monthly/horse/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/monthly/leo/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/monthly/libra/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/monthly/monkey/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/monthly/ox/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/monthly/pig/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/monthly/pisces/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/monthly/rabbit/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/monthly/rat/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/monthly/rooster/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/monthly/sagittarius/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/monthly/scorpio/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/monthly/snake/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/monthly/taurus/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/monthly/tiger/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/monthly/virgo/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/prompt-hub/": {
-      "signature": "912f94413922b434",
-      "lastmod": "2026-11-30"
+      "signature": "d724c5bd4cb9c5da",
+      "lastmod": "2026-12-01"
     },
     "/fortune/samjae/": {
       "signature": "451c953731bef95e",
@@ -780,203 +780,203 @@
     },
     "/fortune/today/": {
       "signature": "7a33e5b77503205f",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/today/aquarius/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/today/aries/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/today/cancer/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/today/capricorn/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/today/dog/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/today/dragon/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/today/gemini/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/today/goat/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/today/horse/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/today/leo/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/today/libra/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/today/monkey/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/today/ox/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/today/pig/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/today/pisces/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/today/rabbit/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/today/rat/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/today/rooster/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/today/sagittarius/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/today/scorpio/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/today/snake/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/today/taurus/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/today/tiger/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/today/virgo/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/tomorrow/": {
       "signature": "7a33e5b77503205f",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/tomorrow/aquarius/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/tomorrow/aries/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/tomorrow/cancer/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/tomorrow/capricorn/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/tomorrow/dog/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/tomorrow/dragon/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/tomorrow/gemini/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/tomorrow/goat/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/tomorrow/horse/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/tomorrow/leo/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/tomorrow/libra/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/tomorrow/monkey/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/tomorrow/ox/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/tomorrow/pig/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/tomorrow/pisces/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/tomorrow/rabbit/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/tomorrow/rat/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/tomorrow/rooster/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/tomorrow/sagittarius/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/tomorrow/scorpio/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/tomorrow/snake/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/tomorrow/taurus/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/tomorrow/tiger/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/tomorrow/virgo/": {
       "signature": "a52988329edd2387",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/fortune/tti-age/": {
       "signature": "f00f72ebbb3a3646",
@@ -1087,8 +1087,8 @@
       "lastmod": "2026-11-24"
     },
     "/ggulggul/": {
-      "signature": "147f6aaa896427e5",
-      "lastmod": "2026-11-29"
+      "signature": "dd29e22e20976a3b",
+      "lastmod": "2026-12-01"
     },
     "/guides/": {
       "signature": "76268aa18e77650f",
@@ -1103,16 +1103,16 @@
       "lastmod": "2026-11-22"
     },
     "/heukwol/": {
-      "signature": "82bbb7fc394d05a8",
-      "lastmod": "2026-11-30"
+      "signature": "06fe79b10a8cef4f",
+      "lastmod": "2026-12-01"
     },
     "/human-design/guide/": {
-      "signature": "943e4721c80804fd",
-      "lastmod": "2026-11-30"
+      "signature": "40402c8faa11318d",
+      "lastmod": "2026-12-01"
     },
     "/insights/": {
-      "signature": "d042c5ac5290b056",
-      "lastmod": "2026-11-30"
+      "signature": "91bb44ffbd0a3fc7",
+      "lastmod": "2026-12-01"
     },
     "/insights/astrology/": {
       "signature": "85e3d4d00d3756ec",
@@ -1127,8 +1127,8 @@
       "lastmod": "2026-11-30"
     },
     "/insights/famous-saju/": {
-      "signature": "9f15372b51be1d11",
-      "lastmod": "2026-11-30"
+      "signature": "63d4fca39773ff5e",
+      "lastmod": "2026-12-01"
     },
     "/insights/fusion/": {
       "signature": "3296f89670227059",
@@ -1163,12 +1163,12 @@
       "lastmod": "2026-11-30"
     },
     "/ja/": {
-      "signature": "4bd83f5ad29fcce8",
-      "lastmod": "2026-11-29"
+      "signature": "048081bbbbd9456f",
+      "lastmod": "2026-12-01"
     },
     "/ja/about/": {
-      "signature": "b8da5beb4db6e4ea",
-      "lastmod": "2026-11-30"
+      "signature": "f2483a2d0c2dfa4d",
+      "lastmod": "2026-12-01"
     },
     "/ja/astrology/": {
       "signature": "bb417c62f604d75c",
@@ -1179,20 +1179,20 @@
       "lastmod": "2026-11-19"
     },
     "/ja/contact/": {
-      "signature": "d818508ce74a187f",
-      "lastmod": "2026-11-30"
+      "signature": "a189f6fc803bacf2",
+      "lastmod": "2026-12-01"
     },
     "/ja/destiny-compass/": {
       "signature": "10dddf973d0b539c",
       "lastmod": "2026-11-19"
     },
     "/ja/disclaimer/": {
-      "signature": "029ad9c1bb5bfb75",
-      "lastmod": "2026-11-30"
+      "signature": "879b142c367c68c5",
+      "lastmod": "2026-12-01"
     },
     "/ja/faq/": {
-      "signature": "a77c2480037a064c",
-      "lastmod": "2026-11-30"
+      "signature": "f5850fbf7f105679",
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune-tea-house/": {
       "signature": "df9b4377469e0d0d",
@@ -1204,303 +1204,303 @@
     },
     "/ja/fortune/monthly/": {
       "signature": "78f9a2d34603bd74",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/monthly/aquarius/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/monthly/aries/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/monthly/cancer/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/monthly/capricorn/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/monthly/dog/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/monthly/dragon/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/monthly/gemini/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/monthly/goat/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/monthly/horse/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/monthly/leo/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/monthly/libra/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/monthly/monkey/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/monthly/ox/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/monthly/pig/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/monthly/pisces/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/monthly/rabbit/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/monthly/rat/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/monthly/rooster/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/monthly/sagittarius/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/monthly/scorpio/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/monthly/snake/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/monthly/taurus/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/monthly/tiger/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/monthly/virgo/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/today/": {
       "signature": "78f9a2d34603bd74",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/today/aquarius/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/today/aries/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/today/cancer/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/today/capricorn/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/today/dog/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/today/dragon/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/today/gemini/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/today/goat/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/today/horse/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/today/leo/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/today/libra/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/today/monkey/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/today/ox/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/today/pig/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/today/pisces/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/today/rabbit/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/today/rat/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/today/rooster/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/today/sagittarius/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/today/scorpio/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/today/snake/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/today/taurus/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/today/tiger/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/today/virgo/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/tomorrow/": {
       "signature": "78f9a2d34603bd74",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/tomorrow/aquarius/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/tomorrow/aries/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/tomorrow/cancer/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/tomorrow/capricorn/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/tomorrow/dog/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/tomorrow/dragon/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/tomorrow/gemini/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/tomorrow/goat/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/tomorrow/horse/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/tomorrow/leo/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/tomorrow/libra/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/tomorrow/monkey/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/tomorrow/ox/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/tomorrow/pig/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/tomorrow/pisces/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/tomorrow/rabbit/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/tomorrow/rat/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/tomorrow/rooster/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/tomorrow/sagittarius/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/tomorrow/scorpio/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/tomorrow/snake/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/tomorrow/taurus/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/tomorrow/tiger/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/tomorrow/virgo/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/ja/fortune/weekly/": {
       "signature": "78f9a2d34603bd74",
@@ -1667,36 +1667,36 @@
       "lastmod": "2026-11-19"
     },
     "/ja/yeongnyangi/": {
-      "signature": "65bf62788dbe9772",
-      "lastmod": "2026-11-30"
+      "signature": "7574b22d53ea6ec2",
+      "lastmod": "2026-12-01"
     },
     "/ja/ziwei/": {
       "signature": "4f6ccf2b86808396",
       "lastmod": "2026-11-23"
     },
     "/karma-destiny-ai/": {
-      "signature": "716652968627425b",
-      "lastmod": "2026-11-30"
+      "signature": "9d299827e3726004",
+      "lastmod": "2026-12-01"
     },
     "/life-book-ai/": {
-      "signature": "6d6b1b5b8f286601",
-      "lastmod": "2026-11-30"
+      "signature": "225a5ddaef137536",
+      "lastmod": "2026-12-01"
     },
     "/love-secret-ai/": {
-      "signature": "1a53cd407426333b",
-      "lastmod": "2026-11-30"
+      "signature": "ff55b707963c6b78",
+      "lastmod": "2026-12-01"
     },
     "/love/": {
-      "signature": "7d89f2a6611104ce",
-      "lastmod": "2026-11-30"
+      "signature": "b5339b1d0dae3750",
+      "lastmod": "2026-12-01"
     },
     "/manse/": {
-      "signature": "1979433153e5defb",
-      "lastmod": "2026-11-30"
+      "signature": "0e42ae07a08a3ee5",
+      "lastmod": "2026-12-01"
     },
     "/master-love-codex/": {
-      "signature": "c51ccfd37b67c547",
-      "lastmod": "2026-11-30"
+      "signature": "84d7ded9e6916e8f",
+      "lastmod": "2026-12-01"
     },
     "/mayan-calendar/guide/": {
       "signature": "5ed8bda9c550fad8",
@@ -1711,8 +1711,8 @@
       "lastmod": "2026-11-22"
     },
     "/nakshatra/": {
-      "signature": "d206a764e101959d",
-      "lastmod": "2026-11-30"
+      "signature": "ae9cb953a1a90dfb",
+      "lastmod": "2026-12-01"
     },
     "/nakshatra/codex/0/": {
       "signature": "293cc55c97835c54",
@@ -1823,32 +1823,32 @@
       "lastmod": "2026-11-13"
     },
     "/naming-ai/": {
-      "signature": "539b10c29f77733a",
-      "lastmod": "2026-11-30"
+      "signature": "25253b232f506e39",
+      "lastmod": "2026-12-01"
     },
     "/neo-operation-room/": {
-      "signature": "f617680d790ba012",
-      "lastmod": "2026-11-30"
+      "signature": "1e4efd667bd598a4",
+      "lastmod": "2026-12-01"
     },
     "/new-year-ai-consultation/": {
-      "signature": "678e4b3fc0e4c82d",
-      "lastmod": "2026-11-30"
+      "signature": "74445d432c981168",
+      "lastmod": "2026-12-01"
     },
     "/oracle/hwatu-life/": {
-      "signature": "ac7e3839544c5920",
-      "lastmod": "2026-11-30"
+      "signature": "e5f593da1358ffcd",
+      "lastmod": "2026-12-01"
     },
     "/oracle/ifa/": {
-      "signature": "eeb90daa6741740b",
-      "lastmod": "2026-11-30"
+      "signature": "e927bac36625273c",
+      "lastmod": "2026-12-01"
     },
     "/oracle/rune/": {
-      "signature": "9b46766f78377cd7",
-      "lastmod": "2026-11-30"
+      "signature": "fdf117cf8e2e9d3b",
+      "lastmod": "2026-12-01"
     },
     "/physiognomy/": {
-      "signature": "ab3b6fc1c8a30f06",
-      "lastmod": "2026-11-30"
+      "signature": "dc9fa82214b96d6e",
+      "lastmod": "2026-12-01"
     },
     "/privacy/": {
       "signature": "f2c29ac9bbdfc607",
@@ -1859,8 +1859,8 @@
       "lastmod": "2026-11-19"
     },
     "/recipes/": {
-      "signature": "88876677af25c0e9",
-      "lastmod": "2026-11-29"
+      "signature": "18d159b1ed70265b",
+      "lastmod": "2026-12-01"
     },
     "/recipes/apple-cabbage-wraps/": {
       "signature": "001f70d66213cb85",
@@ -2031,28 +2031,28 @@
       "lastmod": "2026-11-27"
     },
     "/saju-guardian/": {
-      "signature": "f96a799091458ae9",
-      "lastmod": "2026-11-30"
+      "signature": "3f58aa74f3409cfb",
+      "lastmod": "2026-12-01"
     },
     "/saju/": {
-      "signature": "74806f13b0404124",
-      "lastmod": "2026-11-30"
+      "signature": "9f26635a3bec0c6d",
+      "lastmod": "2026-12-01"
     },
     "/saju/ai-prompt-card/": {
       "signature": "b76bb1268b898481",
       "lastmod": "2026-11-27"
     },
     "/saju/animal-destiny/": {
-      "signature": "a11d5dc855a000be",
-      "lastmod": "2026-11-30"
+      "signature": "b1f061f87568a3ad",
+      "lastmod": "2026-12-01"
     },
     "/saju/career-style/": {
-      "signature": "2e76b64cd3db5d94",
-      "lastmod": "2026-11-30"
+      "signature": "8780a8711c874425",
+      "lastmod": "2026-12-01"
     },
     "/saju/compatibility/": {
-      "signature": "495de2a758b1c84d",
-      "lastmod": "2026-11-30"
+      "signature": "153be1b80c46a41d",
+      "lastmod": "2026-12-01"
     },
     "/saju/crystals/": {
       "signature": "30b5571aa85114c2",
@@ -2067,8 +2067,8 @@
       "lastmod": "2026-11-29"
     },
     "/saju/destiny-meeting-place/": {
-      "signature": "e9e8fb749609259d",
-      "lastmod": "2026-11-30"
+      "signature": "4262e1672c49bb72",
+      "lastmod": "2026-12-01"
     },
     "/saju/dopamine/": {
       "signature": "93a877bba94624e9",
@@ -2083,8 +2083,8 @@
       "lastmod": "2026-11-27"
     },
     "/saju/free/": {
-      "signature": "0373d7b604fa19a7",
-      "lastmod": "2026-11-30"
+      "signature": "86f0891ffb445101",
+      "lastmod": "2026-12-01"
     },
     "/saju/guide/": {
       "signature": "931626c8f586b53b",
@@ -2147,8 +2147,8 @@
       "lastmod": "2026-11-27"
     },
     "/saju/sibyl/": {
-      "signature": "6be3c2628787e8f1",
-      "lastmod": "2026-11-30"
+      "signature": "9494ae6f1339cc43",
+      "lastmod": "2026-12-01"
     },
     "/saju/sinsal/": {
       "signature": "b59cf27f55c960b2",
@@ -2467,28 +2467,28 @@
       "lastmod": "2026-11-18"
     },
     "/sukuyo-compatibility-ai/": {
-      "signature": "78a5e35e15ba416c",
-      "lastmod": "2026-11-30"
+      "signature": "7c6baf5eb5f8f751",
+      "lastmod": "2026-12-01"
     },
     "/sukuyo/": {
-      "signature": "061d4ca1a66e66b4",
-      "lastmod": "2026-11-30"
+      "signature": "f247e9f9780df419",
+      "lastmod": "2026-12-01"
     },
     "/sukuyo/calendar/": {
       "signature": "189f2fd81d919046",
       "lastmod": "2026-11-19"
     },
     "/sukuyo/compatibility/": {
-      "signature": "c8f7ac78385db9a1",
-      "lastmod": "2026-11-30"
+      "signature": "c2d054fbd89be948",
+      "lastmod": "2026-12-01"
     },
     "/sukuyo/guide/": {
       "signature": "19cb3198414198c3",
       "lastmod": "2026-11-22"
     },
     "/tarot/": {
-      "signature": "7afec857ddd77646",
-      "lastmod": "2026-11-30"
+      "signature": "81e656068a320663",
+      "lastmod": "2026-12-01"
     },
     "/tarot/guide/": {
       "signature": "aa2954ff0f07e431",
@@ -2499,52 +2499,52 @@
       "lastmod": "2026-11-29"
     },
     "/tarot/love/": {
-      "signature": "5e5bdf1234e01b7d",
-      "lastmod": "2026-11-30"
+      "signature": "cb28256be5b13d6c",
+      "lastmod": "2026-12-01"
     },
     "/tarot/mindscan/": {
-      "signature": "b4f21edbe3732c29",
-      "lastmod": "2026-11-30"
+      "signature": "bc19483efbf70898",
+      "lastmod": "2026-12-01"
     },
     "/tarot/mingri/": {
-      "signature": "d649d4ab3358ded9",
-      "lastmod": "2026-11-30"
+      "signature": "1d7a14fe1e6d060c",
+      "lastmod": "2026-12-01"
     },
     "/tarot/numerology/": {
-      "signature": "b9edfcd2c9774814",
-      "lastmod": "2026-11-30"
+      "signature": "b17d818a5e3a14b1",
+      "lastmod": "2026-12-01"
     },
     "/tarot/prompt-maker/": {
-      "signature": "afe99bed90da41f2",
-      "lastmod": "2026-11-30"
+      "signature": "bc498f0601dc5ddc",
+      "lastmod": "2026-12-01"
     },
     "/tarot/reunion/": {
-      "signature": "20fbbd3f53cec5e1",
-      "lastmod": "2026-11-30"
+      "signature": "00ee4c981dfdb652",
+      "lastmod": "2026-12-01"
     },
     "/tarot/self-esteem/": {
       "signature": "188e7c2b82db2f03",
       "lastmod": "2026-11-21"
     },
     "/tarot/year/": {
-      "signature": "385f23beb3064603",
-      "lastmod": "2026-11-30"
+      "signature": "e4c92402be6844f1",
+      "lastmod": "2026-12-01"
     },
     "/terms/": {
       "signature": "2d37fec2dd6f156c",
       "lastmod": "2026-11-29"
     },
     "/today/": {
-      "signature": "4d23db075843d49a",
-      "lastmod": "2026-11-30"
+      "signature": "7baa9dc8383560d6",
+      "lastmod": "2026-12-01"
     },
     "/vedic-ai/": {
-      "signature": "b5a90284f06ac42d",
-      "lastmod": "2026-11-30"
+      "signature": "2e42306b43260eef",
+      "lastmod": "2026-12-01"
     },
     "/vedic/": {
-      "signature": "562393079031c22d",
-      "lastmod": "2026-11-30"
+      "signature": "94011700ce8377ae",
+      "lastmod": "2026-12-01"
     },
     "/vedic/guide/": {
       "signature": "a152733fef77467b",
@@ -2559,16 +2559,16 @@
       "lastmod": "2026-11-29"
     },
     "/yeongnyangi/": {
-      "signature": "707f56061b40b857",
-      "lastmod": "2026-11-30"
+      "signature": "937673e39014e79e",
+      "lastmod": "2026-12-01"
     },
     "/yeongnyangi/1000-won-fortune/": {
-      "signature": "739d757b63f471f5",
-      "lastmod": "2026-11-30"
+      "signature": "cf8263282b6ce9d5",
+      "lastmod": "2026-12-01"
     },
     "/yeongnyangi/faq/": {
-      "signature": "2898108c8a8515c1",
-      "lastmod": "2026-11-30"
+      "signature": "5b36fd233d38e102",
+      "lastmod": "2026-12-01"
     },
     "/yeongnyangi/season-1/": {
       "signature": "e6a490c0f7a3ae39",
@@ -2579,8 +2579,8 @@
       "lastmod": "2026-11-23"
     },
     "/zh-tw/": {
-      "signature": "4bd83f5ad29fcce8",
-      "lastmod": "2026-11-29"
+      "signature": "048081bbbbd9456f",
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/astrology/": {
       "signature": "bb417c62f604d75c",
@@ -2596,303 +2596,303 @@
     },
     "/zh-tw/fortune/monthly/": {
       "signature": "78f9a2d34603bd74",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/monthly/aquarius/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/monthly/aries/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/monthly/cancer/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/monthly/capricorn/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/monthly/dog/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/monthly/dragon/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/monthly/gemini/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/monthly/goat/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/monthly/horse/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/monthly/leo/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/monthly/libra/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/monthly/monkey/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/monthly/ox/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/monthly/pig/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/monthly/pisces/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/monthly/rabbit/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/monthly/rat/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/monthly/rooster/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/monthly/sagittarius/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/monthly/scorpio/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/monthly/snake/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/monthly/taurus/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/monthly/tiger/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/monthly/virgo/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/today/": {
       "signature": "78f9a2d34603bd74",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/today/aquarius/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/today/aries/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/today/cancer/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/today/capricorn/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/today/dog/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/today/dragon/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/today/gemini/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/today/goat/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/today/horse/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/today/leo/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/today/libra/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/today/monkey/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/today/ox/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/today/pig/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/today/pisces/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/today/rabbit/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/today/rat/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/today/rooster/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/today/sagittarius/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/today/scorpio/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/today/snake/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/today/taurus/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/today/tiger/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/today/virgo/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/tomorrow/": {
       "signature": "78f9a2d34603bd74",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/tomorrow/aquarius/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/tomorrow/aries/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/tomorrow/cancer/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/tomorrow/capricorn/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/tomorrow/dog/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/tomorrow/dragon/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/tomorrow/gemini/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/tomorrow/goat/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/tomorrow/horse/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/tomorrow/leo/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/tomorrow/libra/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/tomorrow/monkey/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/tomorrow/ox/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/tomorrow/pig/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/tomorrow/pisces/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/tomorrow/rabbit/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/tomorrow/rat/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/tomorrow/rooster/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/tomorrow/sagittarius/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/tomorrow/scorpio/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/tomorrow/snake/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/tomorrow/taurus/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/tomorrow/tiger/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/tomorrow/virgo/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/fortune/weekly/": {
       "signature": "78f9a2d34603bd74",
@@ -3047,20 +3047,20 @@
       "lastmod": "2026-11-19"
     },
     "/zh-tw/yeongnyangi/": {
-      "signature": "65bf62788dbe9772",
-      "lastmod": "2026-11-30"
+      "signature": "7574b22d53ea6ec2",
+      "lastmod": "2026-12-01"
     },
     "/zh-tw/ziwei/": {
       "signature": "4f6ccf2b86808396",
       "lastmod": "2026-11-23"
     },
     "/zh/": {
-      "signature": "4bd83f5ad29fcce8",
-      "lastmod": "2026-11-29"
+      "signature": "048081bbbbd9456f",
+      "lastmod": "2026-12-01"
     },
     "/zh/about/": {
-      "signature": "b8da5beb4db6e4ea",
-      "lastmod": "2026-11-30"
+      "signature": "f2483a2d0c2dfa4d",
+      "lastmod": "2026-12-01"
     },
     "/zh/astrology/": {
       "signature": "bb417c62f604d75c",
@@ -3071,20 +3071,20 @@
       "lastmod": "2026-11-19"
     },
     "/zh/contact/": {
-      "signature": "d818508ce74a187f",
-      "lastmod": "2026-11-30"
+      "signature": "a189f6fc803bacf2",
+      "lastmod": "2026-12-01"
     },
     "/zh/destiny-compass/": {
       "signature": "10dddf973d0b539c",
       "lastmod": "2026-11-19"
     },
     "/zh/disclaimer/": {
-      "signature": "029ad9c1bb5bfb75",
-      "lastmod": "2026-11-30"
+      "signature": "879b142c367c68c5",
+      "lastmod": "2026-12-01"
     },
     "/zh/faq/": {
-      "signature": "a77c2480037a064c",
-      "lastmod": "2026-11-30"
+      "signature": "f5850fbf7f105679",
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune-tea-house/": {
       "signature": "df9b4377469e0d0d",
@@ -3096,303 +3096,303 @@
     },
     "/zh/fortune/monthly/": {
       "signature": "78f9a2d34603bd74",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/monthly/aquarius/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/monthly/aries/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/monthly/cancer/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/monthly/capricorn/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/monthly/dog/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/monthly/dragon/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/monthly/gemini/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/monthly/goat/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/monthly/horse/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/monthly/leo/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/monthly/libra/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/monthly/monkey/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/monthly/ox/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/monthly/pig/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/monthly/pisces/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/monthly/rabbit/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/monthly/rat/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/monthly/rooster/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/monthly/sagittarius/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/monthly/scorpio/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/monthly/snake/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/monthly/taurus/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/monthly/tiger/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/monthly/virgo/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/today/": {
       "signature": "78f9a2d34603bd74",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/today/aquarius/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/today/aries/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/today/cancer/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/today/capricorn/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/today/dog/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/today/dragon/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/today/gemini/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/today/goat/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/today/horse/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/today/leo/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/today/libra/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/today/monkey/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/today/ox/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/today/pig/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/today/pisces/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/today/rabbit/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/today/rat/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/today/rooster/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/today/sagittarius/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/today/scorpio/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/today/snake/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/today/taurus/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/today/tiger/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/today/virgo/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/tomorrow/": {
       "signature": "78f9a2d34603bd74",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/tomorrow/aquarius/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/tomorrow/aries/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/tomorrow/cancer/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/tomorrow/capricorn/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/tomorrow/dog/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/tomorrow/dragon/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/tomorrow/gemini/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/tomorrow/goat/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/tomorrow/horse/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/tomorrow/leo/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/tomorrow/libra/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/tomorrow/monkey/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/tomorrow/ox/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/tomorrow/pig/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/tomorrow/pisces/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/tomorrow/rabbit/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/tomorrow/rat/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/tomorrow/rooster/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/tomorrow/sagittarius/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/tomorrow/scorpio/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/tomorrow/snake/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/tomorrow/taurus/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/tomorrow/tiger/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/tomorrow/virgo/": {
       "signature": "9dad6a45dd148983",
-      "lastmod": "2026-11-30"
+      "lastmod": "2026-12-01"
     },
     "/zh/fortune/weekly/": {
       "signature": "78f9a2d34603bd74",
@@ -3555,28 +3555,28 @@
       "lastmod": "2026-11-19"
     },
     "/zh/yeongnyangi/": {
-      "signature": "65bf62788dbe9772",
-      "lastmod": "2026-11-30"
+      "signature": "7574b22d53ea6ec2",
+      "lastmod": "2026-12-01"
     },
     "/zh/ziwei/": {
       "signature": "4f6ccf2b86808396",
       "lastmod": "2026-11-23"
     },
     "/ziwei-ai/": {
-      "signature": "163b9ff6c715339c",
-      "lastmod": "2026-11-30"
+      "signature": "b49ea271c373d724",
+      "lastmod": "2026-12-01"
     },
     "/ziwei/": {
-      "signature": "a9155b03ea98b608",
-      "lastmod": "2026-11-30"
+      "signature": "ea651b3b0fcd85ff",
+      "lastmod": "2026-12-01"
     },
     "/ziwei/animal-destiny/": {
       "signature": "8775e60a9bff04aa",
       "lastmod": "2026-11-27"
     },
     "/ziwei/chart/": {
-      "signature": "fc3bb4d2e08044bf",
-      "lastmod": "2026-11-30"
+      "signature": "b24b8b723d327884",
+      "lastmod": "2026-12-01"
     },
     "/ziwei/guide/": {
       "signature": "c83d63d893ba9a92",
