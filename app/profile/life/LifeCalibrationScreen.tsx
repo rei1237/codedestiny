@@ -104,6 +104,8 @@ function LifeCalibrationEditor() {
   useEffect(() => { try { const m = storage()?.getItem(MODE_KEY); if (m === "list" || m === "graph") setMode(m); } catch { /* 기본 그래프 */ } }, []);
   const switchMode = (m: "graph" | "list") => { setMode(m); try { storage()?.setItem(MODE_KEY, m); } catch { /* 저장 불가여도 계속 */ } };
 
+  const profilesRef = useRef(profiles);
+  useEffect(() => { profilesRef.current = profiles; }, [profiles]);
   const enterEdit = useCallback((profileId: string, events: unknown[]) => {
     setSelfId(profileId);
     const loaded = sortEntries(fromApiEvents(events)) as Entry[];
@@ -121,8 +123,9 @@ function LifeCalibrationEditor() {
     setPhase("edit");
     writeSelfHint(storage(), readDestinyProfileAccountId(), profileId);
     // 옛 사주 보정 기록은 서버에 아무것도 없을 때 한 번만 초안으로 제안한다(자동 업로드 없음).
-    if (!events.length && !legacyOfferDone(storage(), profileId)) {
-      const draft = legacyToEntries(readLegacyCalibration(storage(), profileId), {}) as Entry[];
+    if (!events.length && !legacyOfferDone(storage(), profileId) && !new URLSearchParams(location.search).has("monthly")) {
+      const card = profilesRef.current.find(p => profileIdOf(p) === profileId);
+      const draft = legacyToEntries(readLegacyCalibration(storage(), profileId), { birthYear: resolveDestinyProfileBirthParts(card || null)?.year }) as Entry[];
       setLegacy(draft.length ? draft : null);
     } else setLegacy(null);
   }, []);
@@ -521,7 +524,7 @@ function LifeCalibrationEditor() {
           <div className={styles.scrim} onClick={() => setEditor(null)} />
           <section className={styles.sheet} role="dialog" aria-modal="true" aria-labelledby="lcEditorTitle" data-state="editor"
             onKeyDown={(e) => { if (e.key === "Escape") setEditor(null); }}>
-            <h2 id="lcEditorTitle" className={styles.sheetTitle}>{t("editorTitle", { year: editor.entry.year })}</h2>
+            <h2 id="lcEditorTitle" className={styles.sheetTitle}>{editor.entry.channel === "monthly_checkin" ? t("monthlyCheckin") : t("editorTitle", { year: editor.entry.year })}</h2>
             <div className={styles.fieldRow}>
               <label className={styles.fieldLabel}>
                 <span>{t("yearLabel")}</span>
@@ -539,7 +542,7 @@ function LifeCalibrationEditor() {
             </div>
 
             <fieldset className={styles.fieldset}>
-              <legend>{t("outcomeLabel")}</legend>
+              <legend>{t(editor.entry.channel === "monthly_checkin" ? "monthlyQuestion" : "outcomeLabel")}</legend>
               <div className={styles.choices}>
                 {INPUT_OUTCOMES.map((o: string) => (
                   <button key={o} type="button" className={styles.choice} aria-pressed={editor.entry.outcome === o} data-outcome={o} onClick={() => patchEditor({ outcome: o })}>

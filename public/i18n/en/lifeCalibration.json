@@ -107,6 +107,7 @@
     "timelineTitle": "My experiences",
     "monthlyCheckin": "Reflect on this month",
     "outcomeOrdinary": "About the same as usual",
-    "outcomeUnsure": "I’m not sure"
+    "outcomeUnsure": "I’m not sure",
+    "monthlyQuestion": "How was this month for you?"
   }
 }

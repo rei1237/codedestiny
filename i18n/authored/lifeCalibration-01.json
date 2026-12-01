@@ -1510,5 +1510,19 @@
     "de": "Ich erinnere mich kaum",
     "nl": "Ik weet het niet meer zeker",
     "ms": "Saya kurang ingat"
+  },
+  "lifeCalibration.monthlyQuestion": {
+    "ko": "이번 달은 어땠나요?",
+    "en": "How was this month for you?",
+    "ja": "今月はどうでしたか？",
+    "zh-CN": "这个月过得怎么样？",
+    "zh-TW": "這個月過得怎麼樣？",
+    "vi": "Tháng này của bạn thế nào?",
+    "hi": "आपका यह महीना कैसा रहा?",
+    "es": "¿Cómo te fue este mes?",
+    "fr": "Comment avez-vous vécu ce mois-ci ?",
+    "de": "Wie war dieser Monat für dich?",
+    "nl": "Hoe was deze maand voor jou?",
+    "ms": "Bagaimanakah bulan ini bagi anda?"
   }
 }

@@ -107,6 +107,7 @@
     "timelineTitle": "Mis experiencias",
     "monthlyCheckin": "Repasar este mes",
     "outcomeOrdinary": "Como de costumbre",
-    "outcomeUnsure": "No lo recuerdo bien"
+    "outcomeUnsure": "No lo recuerdo bien",
+    "monthlyQuestion": "¿Cómo te fue este mes?"
   }
 }

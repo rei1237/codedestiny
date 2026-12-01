@@ -65,7 +65,7 @@ test('legacy v2 calibration becomes a draft only (domain unknown stays empty, he
   assert.deepEqual(legacyToEntries({ v: 1, periods: [{ outcome: 'good', year: 2010 }] }), []);
   const screen = read('app/profile/life/LifeCalibrationScreen.tsx');
   assert.ok(!/putEvents\([^)]*legacy/.test(screen), 'legacy draft is never uploaded directly');
-  assert.ok(screen.includes('if (!events.length && !legacyOfferDone(storage(), profileId))'), 'offered once, only when the server is empty');
+  assert.ok(screen.includes('if (!events.length && !legacyOfferDone(storage(), profileId)'), 'offered once, only when the server is empty');
 });
 
 test('note caution, self hint and pattern summary', () => {

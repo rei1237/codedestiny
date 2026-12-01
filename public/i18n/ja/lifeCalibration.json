@@ -107,6 +107,7 @@
     "timelineTitle": "私が記録した経験",
     "monthlyCheckin": "今月をふり返る",
     "outcomeOrdinary": "いつもと同じくらい",
-    "outcomeUnsure": "よく覚えていない"
+    "outcomeUnsure": "よく覚えていない",
+    "monthlyQuestion": "今月はどうでしたか？"
   }
 }

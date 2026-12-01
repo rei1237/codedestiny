@@ -4,6 +4,7 @@ export const LIFE_CALIBRATION_NS = "lifeCalibration";
 
 export const LIFE_COPY_KO = {
   timelineTitle: "내가 남긴 경험",
+  monthlyQuestion: "이번 달은 어땠나요?",
   monthlyCheckin: "이번 달 돌아보기",
   outcomeOrdinary: "평소와 비슷했어요",
   outcomeUnsure: "잘 기억나지 않아요",
