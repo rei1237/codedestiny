@@ -73,11 +73,28 @@ globalThis.__invariance={rows:new Map()};
 const replacements={
   'worker/lib/models.js':`export const CmsEntry={find:()=>({limit:()=>({lean:async()=>[]})})};export const ProfileCard={findOne:filter=>({lean:async()=>({updatedAt:null,birth:{year:filter.profileId==='partner'?1994:1997,month:2,day:10,hour:12,minute:0,timeUnknown:filter.profileId==='notime',calType:'solar'},gender:'F',location:filter.profileId==='noplace'?{}:{label:'서울',lat:37.5665,lng:126.978,tz:'Asia/Seoul'}})})};`,
   'worker/lib/db.js':`export const connectDb=async()=>{};export const withMongoRetry=async(e,fn)=>fn();`,
-  'worker/yeongnyangi/repository.js':`export const commitTarotDraw=async()=>{throw new Error('unexpected tarot draw');};export const reserveQuestionSkyFollowup=async()=>{throw new Error('unexpected followup in this fixture');};export const allowedChapterAttempts=()=>3;export const holdAutoResumes=()=>false;export const userCanRetry=()=>false;export const saveChapterDraft=async()=>{};export const saveAskAnalysis=async()=>{};export const ownerId=x=>x;export const createRequest=async(e,u,id,v)=>{const m=globalThis.__invariance.rows;if(!m.has(id))m.set(id,{...v,_id:id,userId:u,state:'CREATED',chapters:[]});return m.get(id)};export const readRequest=async(e,u,id)=>{const row=globalThis.__invariance.rows.get(id);if(!row)throw Object.assign(new Error('not found'),{code:'FORTUNE_NOT_FOUND'});return row;};export const attachPayment=async()=>{};export const claimChapter=async()=>({});export const finishChapter=async()=>{};export const failChapter=async()=>{};`,
+  'worker/yeongnyangi/repository.js':`export const YeongnyangiRequest = {
+    findOneAndUpdate: (query, update) => ({lean: async () => {
+      const row = globalThis.__invariance.rows.get(query._id);
+      if (!row || row.userId !== query.userId || row.state !== query.state) return null;
+      const revision = row.generationCheckpoint?.conversation?.revision;
+      const expected = query['generationCheckpoint.conversation.revision'];
+      if (revision !== (typeof expected === 'number' ? expected : undefined)) return null;
+      row.generationCheckpoint = {...row.generationCheckpoint, conversation:structuredClone(update.$set['generationCheckpoint.conversation'])};
+      return row;
+    }}),
+  };
+  export const commitTarotDraw=async()=>{throw new Error('unexpected tarot draw');};export const reserveQuestionSkyFollowup=async()=>{throw new Error('unexpected followup in this fixture');};export const allowedChapterAttempts=()=>3;export const holdAutoResumes=()=>false;export const userCanRetry=()=>false;export const saveChapterDraft=async()=>{};export const saveAskAnalysis=async()=>{};export const ownerId=x=>x;export const createRequest=async(e,u,id,v)=>{const m=globalThis.__invariance.rows;if(!m.has(id))m.set(id,{...v,_id:id,userId:u,state:'CREATED',chapters:[]});return m.get(id)};export const readRequest=async(e,u,id)=>{const row=globalThis.__invariance.rows.get(id);if(!row)throw Object.assign(new Error('not found'),{code:'FORTUNE_NOT_FOUND'});return row;};export const attachPayment=async()=>{};export const claimChapter=async()=>({});export const finishChapter=async()=>{};export const failChapter=async()=>{};`,
   'worker/yeongnyangi/queue.js':`export const enqueueConsultation=async()=>{};`,
   'worker/yeongnyangi/providers/code-destiny':`export class CodeDestinyProvider{async generate(){throw new Error('UNEXPECTED_PROVIDER_CALL')}}`,
 };
-const bundle=await build({stdin:{contents:"export {prepareFortune,snapshotAnalysis} from './worker/yeongnyangi/service'; export * from './worker/yeongnyangi/fortune/consultation-kinds'; export {products} from './worker/yeongnyangi/payments/catalog'; export {topicIds} from './worker/yeongnyangi/fortune/topics'; export {readingLocale} from './worker/yeongnyangi/fortune/reading-locale'; export {analyzeAsk} from './worker/yeongnyangi/fortune/ask/analysis'; export {MockChapterProvider} from './__tests__/fixtures/yeongnyangi-chapter'; export {StructuredChapterProvider,validateChapter} from './worker/yeongnyangi/providers/chapter'; export {deliverChapter} from './worker/yeongnyangi/providers/delivery';",resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,loader:{'.wasm':'binary'},plugins:[{name:'mock-boundaries',setup(b){b.onLoad({filter:/worker[\\/](?:lib|yeongnyangi)[\\/]/},args=>{const key=Object.keys(replacements).find(k=>args.path.replaceAll('\\','/').endsWith(k)||args.path.replaceAll('\\','/').endsWith(k+'.ts'));return key?{contents:replacements[key],loader:'ts'}:undefined;});}}]});
+const bundle=await build({stdin:{contents:"export {questionConversation} from './worker/yeongnyangi/question-followup'; export {conversationView} from './worker/yeongnyangi/fortune/ask/conversation'; export {prepareFortune,snapshotAnalysis} from './worker/yeongnyangi/service'; export * from './worker/yeongnyangi/fortune/consultation-kinds'; export {products} from './worker/yeongnyangi/payments/catalog'; export {topicIds} from './worker/yeongnyangi/fortune/topics'; export {readingLocale} from './worker/yeongnyangi/fortune/reading-locale'; export {analyzeAsk} from './worker/yeongnyangi/fortune/ask/analysis'; export {MockChapterProvider} from './__tests__/fixtures/yeongnyangi-chapter'; export {StructuredChapterProvider,validateChapter} from './worker/yeongnyangi/providers/chapter'; export {deliverChapter} from './worker/yeongnyangi/providers/delivery';",resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,loader:{'.wasm':'binary'},plugins:[{name:'mock-boundaries',setup(b){
+ b.onResolve({filter:/gemini\.js$/}, args => args.importer.endsWith('question-followup.ts')
+   ? {path:'followup-mock',namespace:'followup-mock'} : undefined);
+ b.onLoad({filter:/.*/,namespace:'followup-mock'}, () => ({
+   contents:'export const callGeminiText=(env,input)=>globalThis.__invariance.followup(JSON.parse(input));',loader:'js',
+ }));
+ b.onLoad({filter:/worker[\\/](?:lib|yeongnyangi)[\\/]/},args=>{const key=Object.keys(replacements).find(k=>args.path.replaceAll('\\','/').endsWith(k)||args.path.replaceAll('\\','/').endsWith(k+'.ts'));return key?{contents:replacements[key],loader:'ts'}:undefined;});}}]});
 const loaded=new Module(path.resolve('reading-invariance-tests.cjs'));loaded.paths=Module._nodeModulePaths(process.cwd());loaded._compile(bundle.outputFiles[0].text,loaded.id);
 const m=loaded.exports;
 
@@ -501,5 +518,68 @@ for (const domain of ['saju','ziwei','sukuyo','vedic','astrology']) {
       }
       assert.equal(tasks.size, roles.length);
     } finally { restore(); }
+  });
+}
+
+const questionReportTiers = [
+  ['saju_mackerel',0], ['saju_salmon',1], ['saju_flounder',2], ['saju_tuna',6],
+  ['fusion_saju_ziwei',5], ['fusion_all',7],
+];
+const purchases = [
+  ...questionReportTiers.map(([productId,limit]) => ({productId,limit,questionFirst:false})),
+  ...questionReportTiers.filter(([productId]) => productId.startsWith('saju_'))
+    .map(([productId,limit]) => ({productId,limit,questionFirst:true})),
+];
+for (const {productId,limit,questionFirst} of purchases) {
+  test(`a completed ${productId} ${questionFirst ? 'question-first' : 'catalog'} report answers its purchased followups exactly once`, async () => {
+    globalThis.__invariance.rows = new Map();
+    let calls = 0;
+    const restore = fixedWorld();
+    try {
+      const row = await m.prepareFortune(env,'owner',{
+        productId,profileId:'self',timezone:'Asia/Seoul',consultationKind:'personal',
+        question:'일에서 맡은 역할을 어떻게 조율할까요?',
+        ...(questionFirst ? {questionDecision:{version:'question-consultation-20261007',category:'other',target:'self',
+          horizon:'current',period:'올해',situation:'일이 늘어나고 있어요',options:'역할을 나누거나 마감 조율',constraints:'시간',confirmed:true}}
+          : {questionReportVersion:1}),
+      });
+      assert.equal(row.snapshot.questionContract?.followups,limit);
+      const {snapshot} = row;
+      for (const chapter of snapshot.manifest) {
+        const input = {chapter,analysis:m.snapshotAnalysis(snapshot),locale:'ko',deliveryContract:snapshot.deliveryContract};
+        const body = await mockBody({...input,previous:[]});
+        row.chapters.push(m.deliverChapter({...body,chapterId:chapter.id,complete:true},{...input,previous:row.chapters}));
+      }
+      row.state = 'COMPLETED';
+      row.accessMethod = 'DIRECT_KRW';
+      row.paymentId = 'mock-funded-' + productId;
+      const original = sha(row.chapters);
+      globalThis.__invariance.followup = packet => {
+        calls++;
+        assert.ok(packet.evidence.length);
+        return {ok:true,finishReason:'STOP',text:JSON.stringify({kind:'answer',answered:true,
+          text:'먼저 맡을 일을 한 가지 고르고, 함께 일할 사람에게 마감 전에 필요한 도움을 알려 보세요.',
+          reason:'저장된 근거를 보면 역할을 정할 때 내가 조절할 수 있는 범위를 확인하는 편이 좋아요.',
+          action:'이번 주에 끝낼 수 있는 작은 일을 적고 필요한 시간을 확인해 보세요.',sources:[packet.evidence[0].id]})};
+      };
+      assert.equal(m.conversationView(row).limit,limit);
+      for (let i=0;i<limit;i++) {
+        const body = {id:crypto.randomUUID(),question:`일에서 ${i+1}번째로 살필 실행 조건이 궁금해요.`};
+        const updated = await m.questionConversation(env,'owner',row._id,body);
+        const view = m.conversationView(updated);
+        assert.equal(view.used,i+1);
+        assert.equal(view.remaining,limit-i-1);
+        assert.equal(view.exchanges.at(-1).kind,'answer');
+        assert.ok(view.exchanges.at(-1).text.includes('이번 주'));
+        const replay = await m.questionConversation(env,'owner',row._id,body);
+        assert.deepEqual(m.conversationView(replay).exchanges,view.exchanges);
+        assert.equal(calls,i+1);
+      }
+      assert.equal(m.conversationView(row).closed,true);
+      await assert.rejects(m.questionConversation(env,'owner',row._id,
+        {id:crypto.randomUUID(),question:'다음에 무엇을 확인할까요?'}),e=>e.code==='QUESTION_CONVERSATION_CLOSED');
+      assert.equal(calls,limit);
+      assert.equal(sha(row.chapters),original);
+    } finally { delete globalThis.__invariance.followup; restore(); }
   });
 }
