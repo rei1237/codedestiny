@@ -67,7 +67,7 @@ try {
     // 대표 상담은 고정 비교 카드와 고민 필터를 사용한다. 사라진 슬라이드
     // 레일 대신 실제 진입 영역과 기존 여섯 유료 서비스의 보존을 검증한다.
     await expect(page.locator('#cdSignatureConsult')).toBeVisible();
-    const comparison = page.locator('.yh-more-consults');
+    const comparison = page.locator('details').filter({ has: page.locator('#cdSigGrid') });
     await expect(page.locator('[data-picker-featured]')).toHaveCount(4);
     await expect(page.locator('[data-picker-featured] a[href="/heukwol/"]')).toHaveCount(1);
     await comparison.locator(':scope > summary').click();
