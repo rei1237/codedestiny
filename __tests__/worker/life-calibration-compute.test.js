@@ -167,11 +167,15 @@ describe('guardLifeHistoryContradiction', () => {
 
   test('중립 문장은 모든 분야에서 반복 검사 문턱(공백 뺀 24자) 아래다', async () => {
     const { reportSentenceKey } = await import('../../worker/lib/paid-report-quality.js');
-    for (const domain of ['career', 'business', 'money', 'relationship', 'study', 'family', 'relocation', 'social', 'other']) {
-      const out = block.guardLifeHistoryContradiction('2024년은 힘들었어요.', [{ year: 2024, domain, outcome: 'good' }]);
+    for (const [domain, subject] of Object.entries({career:'직업', business:'사업', money:'재정', relationship:'연애', study:'학업', family:'가족', relocation:'이사', social:'모임'})) {
+      const out = block.guardLifeHistoryContradiction('2024년 ' + subject + '은 힘들었어요.', [{ year: 2024, domain, outcome: 'good' }]);
       expect(out.replaced).toBe(1);
       expect(reportSentenceKey(out.text.replace(/.$/u, '')).length).toBeLessThan(24);
     }
+  });
+
+  test.each(['2015년 연애는 힘들었어요.', '2015년 직장이 힘들었다는 뜻은 아닙니다.', '2015년 직장이 힘들었다면 쉴 수 있어요.', '“2015년 직장이 힘들었어요.”', '2015년 직장이 힘들었지만 친구가 도와줬어요.', '2015년과 2019년 직장이 힘들었어요.', '2015년처럼 직장이 힘들 때를 대비할 계획이에요.'])('모호한 문장을 보존한다 %s', text => {
+    expect(block.guardLifeHistoryContradiction(text, facts).text).toBe(text);
   });
 
   test('좋고 나쁨을 함께 말한 문장·사실 없음·이상 입력은 그대로 둔다', () => {

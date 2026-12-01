@@ -135,7 +135,7 @@ export async function loadSelfLifeCalibration(env, { uid, profileId, now = new D
   if (!await readLifeCalibrationConsent(env, userId)) return { status: "consent-required" };
   const profile = await withMongoRetry(env, () => ProfileCard.findOne({ userId, profileId }).select("isSelf birth gender location").lean());
   if (!profile || profile.isSelf !== true) return { status: "profile-not-self" };
-  const rows = await withMongoRetry(env, () => LifeEvent.find({ userId, profileId }).sort({ year: 1, month: 1 }).lean());
+  const rows = await withMongoRetry(env, () => LifeEvent.find({ userId, profileId }).select("year month domain outcome intensity certainty source -_id").sort({ year: 1, month: 1 }).lean());
   // 메모는 읽지 않는다 — 보정·해시·블록에 쓰지 않는 값이다.
   const events = (rows || []).map(({ year, month, domain, outcome, intensity, certainty, source }) => ({ year, month: month ?? null, domain, outcome, intensity, certainty, source }));
   if (!events.length) return { status: "no-events" };
