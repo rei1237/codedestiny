@@ -4,15 +4,26 @@
 import { jest } from '@jest/globals';
 
 const DAY = 86400000, NOW = Date.parse('2026-11-28T00:00:00Z'), UID = '64b7f2a1c3d4e5f601234567';
-let settleRefund, alertReviews;
+let settleRefund, runReviews, ledger;
+const alertReviews = (env, options) => runReviews(env, { ledger, ...options });
+beforeEach(() => { ledger = memoryLedger(); });
 const get = (doc, path) => path.split('.').reduce((v, k) => (v == null ? undefined : v[k]), doc);
 function matches(doc, filter) {
   return Object.entries(filter).every(([key, cond]) => {
+    if (key === '$expr') {
+      const [field, expressions] = cond.$ne;
+      const rhs = Array.isArray(expressions) ? expressions.map(e => get(doc, e.$ifNull[0].slice(1)) ?? null)
+        : get(doc, expressions.slice(1));
+      return JSON.stringify(get(doc, field.slice(1))) !== JSON.stringify(rhs);
+    }
     if (key === '$or') return cond.some(c => matches(doc, c));
     if (key === '$and') return cond.every(c => matches(doc, c));
     const value = get(doc, key);
     if (cond && typeof cond === 'object' && !(cond instanceof Date) && Object.keys(cond).some(k => k.startsWith('$'))) {
       return Object.entries(cond).every(([op, arg]) => {
+        if (op === '$eq') return arg === null ? value == null : value === arg;
+        if (op === '$lt') return value < arg;
+        if (op === '$gt') return value > arg;
         if (op === '$in') return arg.some(a => (a === null ? value == null : String(a) === String(value)));
         if (op === '$exists') return arg ? value !== undefined : value === undefined;
         if (op === '$ne') return String(value) !== String(arg);
@@ -24,16 +35,46 @@ function matches(doc, filter) {
   });
 }
 function apply(doc, update) {
+  if (Array.isArray(update)) {
+    const [parent, fields] = update[0].$set.llmMeta.$mergeObjects;
+    doc.llmMeta = { ...get(doc, parent.slice(1)), operatorAlertedAt: fields.operatorAlertedAt,
+      operatorReviewVersion: fields.operatorReviewVersion.$literal };
+    return;
+  }
   for (const [path, value] of Object.entries(update.$set || {})) {
-    const keys = path.split('.'), end = keys.pop(); let cur = doc; for (const k of keys) cur = cur[k] ??= {}; cur[end] = value;
+    const keys = path.split('.'), end = keys.pop();
+    let cur = doc;
+    for (const k of keys) {
+      if (cur[k] === null) throw Error("Cannot create field under null");
+      cur = cur[k] ??= {};
+    }
+    cur[end] = value;
   }
 }
-const q = value => ({ lean: async () => structuredClone(value), select() { return this; }, sort() { return this; }, limit() { return this; } });
+const q = value => ({ lean: async () => structuredClone(value), select() { return this; }, sort() { value.sort((a, b) => String(a._id).localeCompare(String(b._id))); return this; }, limit(count) { value = value.slice(0, count); return this; } });
 const store = docs => ({
   docs,
+  exists: async filter => docs.some(d => matches(d, filter)),
   find: filter => q(docs.filter(d => matches(d, filter))),
   updateOne: async (filter, update) => { const d = docs.find(x => matches(x, filter)); if (d) apply(d, update); return { matchedCount: d ? 1 : 0, modifiedCount: d ? 1 : 0 }; },
 });
+function memoryLedger() {
+  const rows = new Map();
+  return {
+    rows,
+    findOne: async ({ _id }) => structuredClone(rows.get(_id)),
+    async updateOne(filter, update, options = {}) {
+      let row = rows.get(filter._id);
+      const matched = row && matches(row, filter);
+      if (!matched && !options.upsert) return { matchedCount: 0 };
+      if (!matched && row) throw Object.assign(Error('duplicate _id'), { code: 11000 });
+      if (!row) { row = { _id: filter._id, ...structuredClone(update.$setOnInsert) }; rows.set(filter._id, row); }
+      apply(row, update);
+      for (const [k, inc] of Object.entries(update.$inc || {})) row[k] = (row[k] || 0) + inc;
+      return { matchedCount: matched ? 1 : 0, upsertedCount: matched ? 0 : 1 };
+    },
+  };
+}
 const narrative = (over = {}) => ({
   _id: 'exec-held-0001-abcdef', userId: UID, featureKey: 'geomancy', reportType: 'geomancyOracle', executionKey: 'paid-narrative:abcdef12',
   idempotencyKey: 'req-1', status: 'pending', refundStatus: 'none', reasonCode: 'PAID_NARRATIVE_EXHAUSTED', lock: { token: '', until: null },
@@ -48,7 +89,7 @@ beforeAll(async () => {
   const db = await import('../../worker/lib/db.js');
   jest.unstable_mockModule('../../worker/lib/db.js', () => ({ ...db, connectDb: async () => {}, withMongoRetry: async (_env, fn) => fn() }));
   ({ settlePaidNarrativeRefund: settleRefund } = await import('../../worker/routes/paid-narrative-retry.js'));
-  ({ alertPaidDeliveryReviews: alertReviews } = await import('../../worker/lib/paid-delivery-review-alert.js'));
+  ({ alertPaidDeliveryReviews: runReviews } = await import('../../worker/lib/paid-delivery-review-alert.js'));
 });
 
 test('입력 승격이 보류된 결제 의도도 원본을 보존한 채 운영자에게 한 번 알린다', async () => {
@@ -99,11 +140,12 @@ test('미전달(채널 미설정·실패)이면 표식을 그대로 두고 다�
   expect(model.docs[0].metadata.paidNarrativeRetry.alertPending).toBe(true);
   expect(consultations.docs[0].llmMeta.operatorAlertedAt).toBeUndefined();
   const notify = jest.fn(async () => ({ delivered: true }));
-  expect(await alertReviews({}, { notify, now: NOW, executionModel: model, consultationModels: { 'new-year-ai': consultations } })).toEqual({ alerted: 2 });
+  expect(await alertReviews({}, { notify, now: NOW, executionModel: model, consultationModels: { 'new-year-ai': consultations } })).toEqual({ alerted: 1 });
+  await alertReviews({}, { notify, now: NOW, executionModel: model, consultationModels: { 'new-year-ai': consultations } });
   const { text } = notify.mock.calls[0][0];
   expect(text).toContain('[토스]');
   expect(text).toContain('토스 콘솔 환불 요청 승인');
-  expect(text).toContain('TOSS_ORDER_REVIEW_REQUIRED');
+  expect(notify.mock.calls[1][0].text).toContain('TOSS_ORDER_REVIEW_REQUIRED');
   for (const secret of [UID, '1990-01-01', 'someone@example.com', 'saved A']) expect(text).not.toContain(secret);
   expect(consultations.docs[0].llmMeta.operatorAlertedAt).toEqual(new Date(NOW));
   expect(model.docs[0].metadata.paidNarrativeRetry.alertPending).toBe(false);
@@ -137,7 +179,7 @@ test('7일이 지난 구형 partial은 재시도 표지가 없어도 탐지하�
   expect(notify.mock.calls[0][0].text).toContain('DELIVERY_WINDOW_EXPIRED_UNSETTLED');
   expect(notify.mock.calls[0][0].text).toContain('자동 재생성·환불 없음');
   for (const secret of [UID, 'private saved chapter', 'private question']) expect(notify.mock.calls[0][0].text).not.toContain(secret);
-  const { operatorAlertedAt, ...meta } = model.docs[0].llmMeta;
+  const { operatorAlertedAt, operatorReviewVersion, ...meta } = model.docs[0].llmMeta;
   expect(operatorAlertedAt).toEqual(new Date(NOW));
   expect({ ...model.docs[0], llmMeta: meta }).toEqual(original);
   expect(await alertReviews({}, { notify, now: NOW, executionModel: store([]), consultationModels: { 'new-year-ai': model } })).toEqual({ alerted: 0 });
@@ -161,8 +203,12 @@ test('오래돼도 완료·환불 대기·관리자·유효한 생성 잠금은 
 test('알림 중 완료된 상담에는 오래된 검토 표식을 쓰지 않는다', async () => {
   const model = store([consult({ id: 'racing', status: 'partial', createdAt: new Date(NOW - 24 * DAY), llmMeta: {} })]);
   const notify = jest.fn(async () => { model.docs[0].status = 'completed'; return { delivered: true }; });
-  await alertReviews({}, { notify, now: NOW, executionModel: store([]), consultationModels: { 'new-year-ai': model } });
-  expect(model.docs[0].llmMeta.operatorAlertedAt).toBeUndefined();
+  const logs = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  try {
+    await alertReviews({}, { notify, now: NOW, executionModel: store([]), consultationModels: { 'new-year-ai': model } });
+    expect(model.docs[0].llmMeta.operatorAlertedAt).toBeUndefined();
+    expect(logs).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ reason: 'source_changed' }));
+  } finally { logs.mockRestore(); }
 });
 
 test('Mixed 메타데이터의 ISO 문자열 잠금도 오래된 미전달 조회에서 놓치지 않는다', async () => {
@@ -170,4 +216,161 @@ test('Mixed 메타데이터의 ISO 문자열 잠금도 오래된 미전달 조�
     llmMeta: { lockedAt: new Date(NOW - DAY).toISOString() } })]);
   const notify = jest.fn(async () => ({delivered:true}));
   expect(await alertReviews({}, {notify,now:NOW,executionModel:store([]),consultationModels:{'new-year-ai':model}})).toEqual({alerted:1});
+});
+
+test.each([null, undefined])('overdue metadata %p accepts the marker', async meta => {
+  const doc = consult({ status: 'partial', createdAt: new Date(NOW - 9 * DAY), llmMeta: meta });
+  if (meta === undefined) delete doc.llmMeta;
+  await alertReviews({}, { now: NOW, executionModel: store([]), consultationModels: { test: store([doc]) },
+    notify: async () => ({ delivered: true }) });
+  expect(doc.llmMeta.operatorAlertedAt).toEqual(new Date(NOW));
+});
+
+function incident(id) {
+  return consult({ _id: id, id, status: 'partial', createdAt: new Date(NOW - 9 * DAY), llmMeta: null });
+}
+function tick(model, notify, options) {
+  return alertReviews({}, { now: NOW, executionModel: store([]), consultationModels: { test: model }, notify, ...options });
+}
+const accepted = () => jest.fn(async () => ({ delivered: true }));
+
+test('a failed marker does not block other incidents and is repaired without another mail', async () => {
+  const a = incident('a'), b = incident('b'), model = store([a, b]), notify = accepted();
+  const update = model.updateOne;
+  model.updateOne = jest.fn(async (filter, ...rest) => {
+    if (filter.id === 'a') throw Error('db unavailable');
+    return update(filter, ...rest);
+  });
+  const logs = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  try {
+    await tick(model, notify);
+    await tick(model, notify);
+    expect(b.llmMeta.operatorAlertedAt).toBeDefined();
+    expect(a.llmMeta).toBeNull();
+    expect(logs).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ reason: 'marker_write_failed' }));
+    model.updateOne = update;
+    await tick(model, notify, { now: NOW + 2 * DAY });
+    expect(a.llmMeta.operatorAlertedAt).toBeDefined();
+    expect(notify).toHaveBeenCalledTimes(2);
+  } finally { logs.mockRestore(); }
+});
+
+test('a killed worker after acceptance leaves an owned incident across reordered pages and key expiry', async () => {
+  const model = store([incident('b')]), notify = accepted();
+  const update = ledger.updateOne.bind(ledger);
+  ledger.updateOne = async (f, u, o) => {
+    if (u.$set?.state === 'accepted') throw Error('worker stopped before receipt');
+    return update(f, u, o);
+  };
+  await tick(model, notify);
+  expect([...ledger.rows.values()].find(r => r.message).state).toBe('dispatching');
+  ledger.updateOne = update;
+  model.docs.unshift(incident('a'));
+  await tick(model, notify, { now: NOW + 2 * DAY, limit: 1 });
+  await tick(model, notify, { now: NOW + 3 * DAY });
+  expect(notify).toHaveBeenCalledTimes(2);
+  expect(new Set(notify.mock.calls.map(([m]) => m.idempotencyKey)).size).toBe(2);
+});
+
+test('late provider acceptance after a real sender timeout remains in the review ledger', async () => {
+  const { createOperatorAlertSender } = await import('../../worker/payments/fulfillment-alert.js');
+  let finish;
+  const send = jest.fn(() => new Promise(resolve => { finish = resolve; }));
+  const notify = createOperatorAlertSender({}, { send, timeoutMs: 5 });
+  const model = store([incident('timeout')]);
+  await tick(model, notify);
+  finish({ results: [{ ok: true }] });
+  await tick(model, notify, { now: NOW + DAY * 2 });
+  expect(send).toHaveBeenCalledTimes(1);
+  expect([...ledger.rows.values()].find(r => r.message).state).toBe('unknown');
+  expect(ledger.rows.get('budget/2026-11-28').attempts).toBe(1);
+});
+
+test.each([1, 25])('an unconfigured retry at %i hours uses the frozen request only inside the window', async hours => {
+  const doc = incident('unconfigured'), model = store([doc]), notify = accepted();
+  notify.mockResolvedValueOnce({ delivered: false, reason: 'unconfigured' });
+  await tick(model, notify);
+  doc.updatedAt = new Date(NOW + 2000);
+  await tick(model, notify, { now: NOW + hours * 3600000 });
+  expect(notify).toHaveBeenCalledTimes(hours === 1 ? 2 : 1);
+  if (hours === 1) expect(notify.mock.calls[1]).toEqual(notify.mock.calls[0]);
+});
+
+test('overlapping scans of one incident take a single send right', async () => {
+  const model = store([incident('same')]), notify = accepted();
+  await Promise.all(Array.from({ length: 12 }, () => tick(model, notify)));
+  expect(notify).toHaveBeenCalledTimes(1);
+  expect(ledger.rows.get('budget/2026-11-28').attempts).toBe(1);
+});
+
+test('concurrent distinct incidents including failures use five UTC slots and resume at midnight', async () => {
+  const models = Array.from({ length: 8 }, (_, i) => store([incident(String(i))]));
+  const notify = accepted();
+  notify.mockRejectedValueOnce(Error('response lost'));
+  await Promise.all(models.map(m => tick(m, notify, { now: NOW + DAY - 1 })));
+  expect(notify).toHaveBeenCalledTimes(5);
+  expect(ledger.rows.get('budget/2026-11-28').attempts).toBe(5);
+  for (const m of models) await tick(m, notify, { now: NOW + DAY });
+  expect(notify).toHaveBeenCalledTimes(8);
+  expect(ledger.rows.get('budget/2026-11-29').attempts).toBe(3);
+});
+
+test('budget storage outage sends nothing and leaves the original review available', async () => {
+  const model = store([incident('outage')]), notify = accepted(), update = ledger.updateOne.bind(ledger);
+  ledger.updateOne = (f, u, o) => { if (f._id.startsWith('budget/')) throw Error('budget down'); return update(f,u,o); };
+  expect(await tick(model, notify)).toEqual({ alerted: 0, reason: 'budget_unavailable' });
+  expect(notify).not.toHaveBeenCalled();
+  expect(model.docs[0].llmMeta).toBeNull();
+  ledger.updateOne = update;
+  await tick(model, notify);
+  expect(notify).toHaveBeenCalledTimes(1);
+});
+
+test('manual review after overdue delivery on the same consultation is a new incident', async () => {
+  const doc = incident('changed'), model = store([doc]), notify = accepted();
+  await tick(model, notify);
+  doc.status = 'generation_failed';
+  doc.llmMeta.deliveryRefund = { status: 'manual_review', code: 'PG_REVIEW', updatedAt: new Date(NOW + DAY) };
+  await tick(model, notify);
+  await tick(model, notify);
+  expect(notify).toHaveBeenCalledTimes(2);
+  expect(notify.mock.calls[1][0].idempotencyKey).not.toBe(notify.mock.calls[0][0].idempotencyKey);
+});
+
+test('completed narrative with an old pending flag never generates an operator message', async () => {
+  const model = store([narrative({ status: 'completed', metadata: { paidNarrativeRetry: { alertPending: true } } })]);
+  const notify = accepted();
+  await alertReviews({}, { executionModel: model, consultationModels: {}, notify });
+  expect(notify).not.toHaveBeenCalled();
+});
+
+test('the operator sender passes the incident key through to the Resend request', async () => {
+  const { createOperatorAlertSender } = await import('../../worker/payments/fulfillment-alert.js');
+  const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{"id":"fake"}', { status: 200 }));
+  try {
+    const sender = createOperatorAlertSender({ ADMIN_FEEDBACK_EMAIL: 'ops@example.test', EMAIL_FROM: 'test@example.test',
+      RESEND_API_KEY: 'fixture', FEEDBACK_DISCORD_WEBHOOK_URL: ' ', FEEDBACK_SLACK_WEBHOOK_URL: ' ' });
+    await tick(store([incident('transport')]), sender);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const row = [...ledger.rows.values()].find(r => r.message);
+    const [, request] = fetchMock.mock.calls[0];
+    expect(request.headers['Idempotency-Key']).toBe(row.message.idempotencyKey);
+    expect(JSON.parse(request.body)).toMatchObject({ subject: row.message.subject, to: ['ops@example.test'] });
+    expect(row.state).toBe('accepted');
+  } finally { fetchMock.mockRestore(); }
+});
+
+test('restart while the accepting worker never returns cannot dispatch that incident again', async () => {
+  const model = store([incident('abrupt')]);
+  let acceptedByProvider, finish;
+  const arrived = new Promise(resolve => { acceptedByProvider = resolve; });
+  const notify = jest.fn(() => new Promise(resolve => { finish = resolve; acceptedByProvider(); }));
+  const interrupted = tick(model, notify);
+  await arrived;
+  // Nothing after notify has run. A new worker sees only the persisted pre-send state.
+  await tick(model, notify, { now: NOW + 2 * DAY });
+  expect(notify).toHaveBeenCalledTimes(1);
+  expect([...ledger.rows.values()].find(r => r.message).state).toBe('dispatching');
+  finish({ delivered: true });
+  await interrupted;
 });

@@ -193,7 +193,7 @@ export async function notifyNewFeedback(env, doc, { attachmentUrls = [] } = {}) 
  *    설정된 채널이 0개면 { ok:false, error:"unconfigured" } 이고 fetch 는 한 번도 나가지 않는다.
  * throw 하지 않는다(이 모듈 관례).
  */
-export async function notifyOperators(env, { subject = "", text = "" } = {}) {
+export async function notifyOperators(env, { subject = "", text = "", idempotencyKey } = {}) {
   try {
     const body = String(text || "");
     const tasks = [];
@@ -202,6 +202,7 @@ export async function notifyOperators(env, { subject = "", text = "" } = {}) {
       tasks.push(sendEmail(env, {
         to,
         subject: String(subject || ""),
+        idempotencyKey,
         html: `<pre style="white-space:pre-wrap;word-break:break-word;font-size:13px;">${escapeHtml(body)}</pre>`,
       }).then((result) => ({ channel: "email", ok: Boolean(result?.ok), status: result?.status, error: result?.error })));
     }

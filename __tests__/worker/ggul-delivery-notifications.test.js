@@ -176,3 +176,11 @@ test('operator notification marks only successfully delivered, bounded review ro
   expect(notify.mock.calls[1][0].text.length).toBeLessThan(1900);
   expect(notify.mock.calls[1][0].text).not.toContain('private-question');
 });
+
+test('normal completion sends only the customer result notice', async () => {
+  const { options, send } = setup(), notify = jest.fn();
+  const result = await notifyRun({}, { ...options, preparedModel: memoryModel([]), notify });
+  expect(result).toEqual({ mailed: 1, alerted: 0 });
+  expect(send.mock.calls[0][1]).toMatchObject({ to: 'buyer@example.com', subject: '[꿀꿀 운세] 상담 결과가 준비되었어요' });
+  expect(notify).not.toHaveBeenCalled();
+});

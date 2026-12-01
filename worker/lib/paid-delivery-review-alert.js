@@ -6,7 +6,8 @@
 //  2) 공용 상담 문서(SERVICES)의 수동 검토: 토스 인앱결제(파트너 환불 API 없음 — 환불은 고객이 토스 앱에서
 //     요청하고 파트너가 콘솔에서 승인)와 *_REVIEW 코드로 manual_review 가 된 문서.
 // 🔴 알림에는 내부 식별자 앞 12자·기능 키·코드·날짜만 넣는다. userId·이메일·생년월일·상담 내용은 넣지 않는다.
-// 표식은 전달 성공 뒤에만 읽은 값 CAS 로 내린다(yeongnyangi hold.alertPending, reconcile.js 알림과 같은 방식).
+// 발송권과 일일 시도 예산은 전용 원장에, 수락 표식은 원본에 조건부로 기록한다.
+import { createHash } from "node:crypto";
 import { connectDb, withMongoRetry } from "./db.js";
 import { ServiceExecutionTransaction, NewYearAiConsultation, LifeBookAiConsultation, SajuCompatPremiumConsultation,
   FusionFortuneConsultation } from "./models.js";
@@ -20,8 +21,12 @@ const code = value => String(value ?? "").replace(/[^A-Za-z0-9_:-]/g, "").slice(
 const day = value => { const t = new Date(value ?? NaN); return Number.isFinite(t.getTime()) ? t.toISOString().slice(0, 10) : "-"; };
 
 export const heldNarrativeFilter = () => ({ $or: [
-  { "metadata.paidNarrativeRetry.alertPending": true },
-  { status: 'awaiting_payment', 'metadata.paidIntent.reviewRequired': true, 'metadata.paidIntent.alertedAt': null },
+  { status: { $in: ["pending", "failed"] }, "metadata.paidNarrativeRetry.alertPending": true },
+  { status: 'awaiting_payment', 'metadata.paidIntent.reviewRequired': true, $or: [
+    { 'metadata.paidIntent.alertedAt': null },
+    { 'metadata.paidIntent.alertedCode': { $exists: true },
+      $expr: { $ne: ['$metadata.paidIntent.alertedCode', '$metadata.paidIntent.code'] } },
+  ] },
 ] });
 // Old partial records can predate retryable.refundAt. Neither the seven-day generation
 // scan nor the retry-expiry sweep sees them. Discover them without generating/refunding
@@ -34,7 +39,12 @@ export const overdueConsultationFilter = now => ({
   $or: [{ "llmMeta.lockedAt": null }, { "llmMeta.lockedAt": { $lte: new Date(now - 330000) } },
     { "llmMeta.lockedAt": { $lte: new Date(now - 330000).toISOString() } }],
 });
-export const consultationReviewFilter = (now = Date.now()) => ({ "llmMeta.operatorAlertedAt": { $exists: false },
+const consultationFields = ["accessSource", "llmMeta.refundEligibleAt", "llmMeta.deliveryRefund.status", "llmMeta.deliveryRefund.code", "llmMeta.deliveryRefund.updatedAt"];
+export const consultationReviewFilter = (now = Date.now()) => ({ $and: [{ $or: [
+    { "llmMeta.operatorAlertedAt": { $exists: false } },
+    { "llmMeta.operatorReviewVersion": { $exists: true }, $expr: { $ne: ["$llmMeta.operatorReviewVersion",
+      consultationFields.map(path => ({ $ifNull: ["$" + path, null] }))] } },
+  ] }],
   $or: [
     { status: "generation_failed", $or: [{ accessSource: "toss", "llmMeta.refundEligibleAt": { $exists: true } }, { "llmMeta.deliveryRefund.status": "manual_review" }] },
     overdueConsultationFilter(now),
@@ -55,41 +65,156 @@ function consultationLine(service, doc) {
   return `- 상담 ${service} ${short(doc.id)} ${cause} 생성 ${day(doc.createdAt)} → ${toss ? "토스 콘솔 환불 요청 승인·고객 안내" : "환불 수동 확인"}`;
 }
 
-/** 10분 크론. notify 는 createOperatorAlertSender(env) 형태({delivered}). 미전달이면 표식을 그대로 두고 다음 주기에 다시 보낸다. */
-export async function alertPaidDeliveryReviews(env, { notify, now = Date.now(), limit = 10,
-  executionModel = ServiceExecutionTransaction, consultationModels = CONSULTATION_MODELS } = {}) {
-  if (typeof notify !== "function") return { alerted: 0, reason: "no_notify" };
-  const held = await withMongoRetry(env, () => executionModel.find(heldNarrativeFilter()).sort({ createdAt: 1 }).limit(limit)
-    .select("_id status featureKey reasonCode createdAt metadata.tossPaidNarrative metadata.paidNarrativeRetry metadata.paidIntent.code metadata.paidIntent.reviewRequired").lean());
-  const reviews = [];
-  for (const [service, model] of Object.entries(consultationModels)) {
-    if (reviews.length >= limit) break;
-    const docs = await withMongoRetry(env, () => model.find(consultationReviewFilter(now)).sort({ updatedAt: 1 }).limit(limit - reviews.length)
-      .select("id userId status accessSource createdAt updatedAt llmMeta.deliveryRefund llmMeta.refundEligibleAt").lean());
-    reviews.push(...docs.map(doc => ({ service, model, doc })));
-  }
-  if (!held.length && !reviews.length) return { alerted: 0 };
-  const text = ["전달·정산 경로에서 운영자 확인이 필요한 상담입니다. 구매 증빙과 저장 결과를 먼저 대조해 주세요(개인정보 제외).",
-    ...held.map(narrativeLine), ...reviews.map(({ service, doc }) => consultationLine(service, doc))].join("\n");
-  const sent = await notify({ subject: `[결제 전달] 운영자 처리 필요 ${held.length + reviews.length}건`, text });
-  if (!sent?.delivered) return { alerted: 0, reason: sent?.reason || "not_delivered" };
-  const at = new Date(now);
-  for (const doc of held) {
-    if (doc.status === 'awaiting_payment') {
-      await withMongoRetry(env, () => executionModel.updateOne({ _id: doc._id, status: 'awaiting_payment',
-        'metadata.paidIntent.reviewRequired': true, 'metadata.paidIntent.code': doc.metadata?.paidIntent?.code, 'metadata.paidIntent.alertedAt': null },
-      { $set: { 'metadata.paidIntent.alertedAt': at } }), { retries: 0 });
-      continue;
+const durable = { writeConcern: { w: "majority" } };
+const retryWindow = 23 * 60 * 60 * 1000; // Resend retains keys for 24h. Leave room for request latency.
+const valueAt = (doc, path) => path.split(".").reduce((parent, key) => parent?.[key], doc);
+function snapshot(doc, paths) {
+  return Object.fromEntries(paths.map(path => {
+    const value = valueAt(doc, path);
+    if (value === undefined) return [path, { $exists: false }];
+    if (value === null) return [path, { $eq: null, $exists: true }];
+    return [path, value];
+  }));
+}
+const warn = (reason, key, error) => console.warn("[paid-delivery-review-alert]", { reason, key, dbCode: error?.code });
+
+function reviewEvent(service, model, doc, now) {
+  const intent = !service && doc.status === "awaiting_payment";
+  const fields = service ? consultationFields : intent ? ["metadata.paidIntent.code"] :
+    ["metadata.paidNarrativeRetry.heldAt", "metadata.paidNarrativeRetry.holdCode", "metadata.paidNarrativeRetry.refundFailedAt", "reasonCode"];
+  const version = fields.map(path => valueAt(doc, path) ?? null);
+  const source = { kind: service || (intent ? "intent" : "narrative"), id: String(doc._id ?? doc.id) };
+  const identity = [source.kind, source.id, doc.createdAt, ...version];
+  const key = "review/" + createHash("sha256").update(JSON.stringify(identity)).digest("hex");
+  const filter = { ...(service ? consultationReviewFilter(now) : heldNarrativeFilter()),
+    ...(doc._id != null ? { _id: doc._id } : {}),
+    ...(service ? { id: doc.id, userId: doc.userId } : {}),
+    ...snapshot(doc, [...fields, "createdAt", "updatedAt", "status"]) };
+  function mark(at) {
+    if (service) {
+      const marker = { operatorAlertedAt: at, operatorReviewVersion: { $literal: version } };
+      return [{ $set: { llmMeta: { $mergeObjects: ["$llmMeta", marker] } } }];
     }
-    await withMongoRetry(env, () => executionModel.updateOne({ _id: doc._id, "metadata.paidNarrativeRetry.alertPending": true },
-      { $set: { "metadata.paidNarrativeRetry.alertPending": false, "metadata.paidNarrativeRetry.alertedAt": at } }), { retries: 0 });
+    if (intent) return { $set: { "metadata.paidIntent.alertedAt": at, "metadata.paidIntent.alertedCode": doc.metadata?.paidIntent?.code ?? null } };
+    return { $set: { "metadata.paidNarrativeRetry.alertPending": false, "metadata.paidNarrativeRetry.alertedAt": at } };
   }
-  for (const { model, doc } of reviews) {
-    await withMongoRetry(env, () => model.updateOne({ ...consultationReviewFilter(now), id: doc.id, userId: doc.userId, status: doc.status,
-      ...(doc.updatedAt ? { updatedAt: doc.updatedAt } : {}) },
-      { $set: { "llmMeta.operatorAlertedAt": at } }), { retries: 0 });
+  return { key, source, model, filter, mark, message: { idempotencyKey: key, subject: "[결제 전달] 운영자 처리 필요 1건",
+    text: service ? consultationLine(service, doc) : narrativeLine(doc) } };
+}
+
+// Walk past unresolved dispatches without allowing them to hide later incidents.
+async function* candidates(env, service, model, now, limit) {
+  const filter = service ? consultationReviewFilter(now) : heldNarrativeFilter();
+  const projection = service ? "id userId status createdAt updatedAt " + consultationFields.join(" ") :
+    "status featureKey reasonCode createdAt updatedAt metadata.tossPaidNarrative metadata.paidNarrativeRetry metadata.paidIntent.code";
+  let after;
+  while (true) {
+    const docs = await withMongoRetry(env, () => model.find(after ? { ...filter, _id: { $gt: after } } : filter)
+      .sort({ _id: 1 }).limit(limit).select(projection).lean());
+    for (const doc of docs) yield reviewEvent(service, model, doc, now);
+    if (docs.length < limit) return;
+    after = docs[docs.length - 1]._id;
   }
-  return { alerted: held.length + reviews.length };
+}
+
+async function reserveAttempt(ledger, now) {
+  const key = "budget/" + day(now);
+  try {
+    const result = await ledger.updateOne({ _id: key, attempts: { $lt: 5 } }, { $inc: { attempts: 1 } }, { ...durable, upsert: true });
+    return result.matchedCount === 1 || result.upsertedCount === 1;
+  } catch (error) {
+    // A full bucket cannot match. Its unique _id rejects the attempted insert.
+    if (error.code === 11000) return false;
+    throw error;
+  }
+}
+
+async function markAccepted(env, event, at) {
+  try {
+    const result = await withMongoRetry(env, () => event.model.updateOne(event.filter, event.mark(at),
+      { ...durable, updatePipeline: true, timestamps: false }), { retries: 0 });
+    if (!result.matchedCount) warn("source_changed", event.key);
+    return result.matchedCount;
+  } catch (error) {
+    warn("marker_write_failed", event.key, error);
+    return 0;
+  }
+}
+
+export async function alertPaidDeliveryReviews(env, { notify, now, clock = () => now ?? Date.now(), limit = 10,
+  executionModel = ServiceExecutionTransaction, consultationModels = CONSULTATION_MODELS,
+  ledger: collection } = {}) {
+  if (typeof notify !== "function") return { alerted: 0, reason: "no_notify" };
+  if (!Number.isSafeInteger(limit) || limit <= 0) return { alerted: 0, reason: "invalid_limit" };
+  const dispatches = () => collection ?? executionModel.db.db.collection("paid_delivery_review_dispatches");
+  const ledger = {
+    findOne: filter => withMongoRetry(env, () => dispatches().findOne(filter)),
+    updateOne: (filter, update, options) => withMongoRetry(env, () => dispatches().updateOne(filter, update, options), { retries: 0 }),
+  };
+  let attempted = false, alerted = 0, reason;
+  for (const [service, model] of [[null, executionModel], ...Object.entries(consultationModels)]) {
+    for await (const event of candidates(env, service, model, clock(), limit)) {
+      const { key, message } = event;
+      try {
+        let row = await ledger.findOne({ _id: key });
+        if (row?.state === "accepted") {
+          alerted += await markAccepted(env, event, row.acceptedAt);
+          continue;
+        }
+        if (row && row.state !== "ready") { warn("needs_reconciliation", key); continue; }
+        if (!row) {
+          await ledger.updateOne({ _id: key }, { $setOnInsert: { message, source: event.source, state: "ready" } }, { ...durable, upsert: true });
+          row = await ledger.findOne({ _id: key });
+        }
+        const at = new Date(clock());
+        if (row.firstAttemptAt && +at - +row.firstAttemptAt >= retryWindow) {
+          await ledger.updateOne({ _id: key, state: "ready", firstAttemptAt: row.firstAttemptAt },
+            { $set: { state: "unknown", reason: "retry_window_closed" } }, durable);
+          warn("retry_window_closed", key);
+          continue;
+        }
+        // No lease takeover. A dead worker may have reached the provider already.
+        const own = await ledger.updateOne({ _id: key, state: "ready", firstAttemptAt: row.firstAttemptAt ?? null }, { $set: { state: "dispatching", claimedAt: at } }, durable);
+        if (!own.matchedCount) continue;
+        const owned = { _id: key, state: "dispatching" };
+        if (!(await withMongoRetry(env, () => model.exists(event.filter)))) {
+          await ledger.updateOne(owned, { $set: { state: "ready" } }, durable);
+          warn("source_changed", key);
+          continue;
+        }
+        let allowed = false;
+        const budgetTime = clock();
+        try {
+          allowed = await reserveAttempt(ledger, budgetTime);
+          if (!allowed) reason = "daily_limit";
+        } catch (error) { reason = "budget_unavailable"; warn(reason, key, error); }
+        if (!allowed || day(clock()) !== day(budgetTime)) {
+          reason ||= "utc_rollover";
+          warn(reason, key);
+          await ledger.updateOne(owned, { $set: { state: "ready" } }, durable);
+          return { alerted, reason };
+        }
+        attempted = true;
+        const sent = await notify(row.message);
+        if (!sent?.delivered) {
+          reason = sent?.reason || "not_delivered";
+          // Only "unconfigured" guarantees zero outbound requests. One bounded retry uses the frozen message.
+          const retry = reason === "unconfigured" && !row.firstAttemptAt;
+          await ledger.updateOne(owned, { $set: { state: retry ? "ready" : "unknown", reason,
+            firstAttemptAt: row.firstAttemptAt || at } }, durable);
+          warn(reason, key);
+          return { alerted, reason };
+        }
+        await ledger.updateOne(owned, { $set: { state: "accepted", acceptedAt: at } }, durable);
+        alerted += await markAccepted(env, event, at);
+        return { alerted };
+      } catch (error) {
+        warn("dispatch_reconciliation_required", key, error);
+        if (attempted) return { alerted, reason: "dispatch_reconciliation_required" };
+      }
+    }
+  }
+  return reason ? { alerted, reason } : { alerted };
 }
 
 export async function runPaidDeliveryReviewAlertTask(env, { connect, notify } = {}) {
