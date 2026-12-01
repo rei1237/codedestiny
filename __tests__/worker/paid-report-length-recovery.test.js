@@ -253,3 +253,20 @@ test("tea sukuyo candidate comparison omits total length but final delivery stil
   expect(errors).toEqual([]);
   expect(() => ctx.assertConsultQuality(result, result, { lengthRepair: true })).toThrow("sukuyo length");
 });
+
+test("tea reading passes the optional block only to a consented bounded group request", async () => {
+  const sent = [];
+  const ctx = {setTimeout, clearTimeout, FORTUNE_TEA_GROUP_MAX_OUTPUT_TOKENS: 12000, FORTUNE_TEA_SHINSAL_PROMPT_BUDGET:50000,
+    buildUserPrompt: ()=>'{"facts":["kept"]}', buildSystemPrompt:()=>'system', appendAnswerVoice: x=>x,
+    callGeminiText: async (_env, text, opts) => {sent.push({text,opts});return {ok:true,provider:'gemini',model:'flash',text:'{"emotionAnalysis":"2015년 직업은 힘들었어요."}'};},
+    workersAiInputTokenUpperBound:()=>100, clampSyncLlmTimeoutMs:x=>x, fortuneTeaGroupResponseSchema:()=>({}),
+    extractJson:JSON.parse,cleanText:x=>String(x||''),pickFortuneTeaGroupFields:x=>x,countFortuneTeaGroupChars:()=>100,
+    guardLifeHistoryContradiction:require('../../lib/life-calibration/personal-history-block.mjs').guardLifeHistoryContradiction};
+  load(ctx, '../../worker/routes/fortune-tea-house.js', ['generateFortuneTeaGroup','mapTeaPartStrings']);
+  const args={request:{question:'지금 무엇부터 정리할까요?'},group:{key:'emotion',minChars:10},cacheAllowed:false,timeoutMs:3000};
+  const pinned=await ctx.generateFortuneTeaGroup({}, {...args,historyReader:async()=>({block:'history',facts:[{year:2015,domain:'career',outcome:'good'}]})});
+  expect(pinned.parsed.emotionAnalysis).toBe('2015년 직업 흐름은 겪은 대로 보세요.');
+  expect(JSON.parse(sent[0].text)).toEqual({facts:['kept'],personalHistory:'history'});
+  await ctx.generateFortuneTeaGroup({}, {...args,historyReader:async()=>null});
+  expect(sent[1].text).toBe('{"facts":["kept"]}');
+});
