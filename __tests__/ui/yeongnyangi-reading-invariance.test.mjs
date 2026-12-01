@@ -426,7 +426,7 @@ test('new concise preparations preserve calculation and identity contracts acros
   for(const key of Object.keys(EXPECTED))assert.equal(actual[key],EXPECTED[key],`${key}: id prepare requests validated manifests changed; refresh only for an intended change with YEONGNYANGI_INVARIANCE_PRINT=1`);
 });
 
-test('a paid preparation with no question carries distinct evidence into its basic chapters', async () => {
+test('an unversioned client retains the original paid outline and delivery contract', async () => {
   globalThis.__invariance.rows = new Map();
   const restore = fixedWorld();
   try {
@@ -462,33 +462,44 @@ test('a paid preparation with no question carries distinct evidence into its bas
   } finally { restore(); }
 });
 
-test('new question orders keep a short answer owner and distinct life chapters in the provider request', async () => {
-  globalThis.__invariance.rows = new Map();
-  const restore = fixedWorld();
-  try {
-    const question = '수입을 늘리려면 어떻게 할까요?';
-    const row = await m.prepareFortune({...env, CONSULTATION_ANSWER_VOICE_V1:'true'}, 'owner', {
-      productId:'saju_mackerel', profileId:'self', timezone:'Asia/Seoul', question,
-      questionDecision:{version:'question-consultation-20261007', category:'money', target:'self',
-        horizon:'current', period:'올해', situation:'일과 수입을 살펴보고 싶어요', options:'현재 역할 또는 다른 일', constraints:'생활비', confirmed:true},
-    });
-    const {snapshot} = row;
-    const roles = [];
-    for (const chapter of snapshot.manifest) {
-      const input = {chapter, analysis:m.snapshotAnalysis(snapshot), previous:[], locale:'ko',
-        answerVoice:snapshot.answerVoice, deliveryContract:snapshot.deliveryContract};
-      const provider = new m.StructuredChapterProvider({async generate(request) {
-        const rules = JSON.parse(request.domainRules);
-        assert.match(request.system,/초등학생/);
-        assert.ok(request.calculatedData.facts.length, chapter.key);
-        assert.equal(rules.assignedQuestions.length, chapter.key === 'life-nature' ? 1 : 0);
-        if (rules.assignedQuestions.length) assert.equal(rules.assignedQuestions[0].text, question);
-        roles.push(chapter.key);
-        return {provider:'mock', model:'fixture', result:{}};
-      }});
-      await provider.generateChapter(input);
-    }
-    assert.deepEqual(roles.slice(0,4),['life-nature','life-answer','life-work','life-money']);
-    assert.equal(roles.length,8);
-  } finally { restore(); }
-});
+for (const domain of ['saju','ziwei','sukuyo','vedic','astrology']) {
+  test(`a new ${domain} question purchase delivers its answer and independent life chapters`, async () => {
+    globalThis.__invariance.rows = new Map();
+    const restore = fixedWorld();
+    try {
+      const question = '수입을 늘리려면 어떻게 할까요?';
+      const row = await m.prepareFortune({...env, CONSULTATION_ANSWER_VOICE_V1:'true'}, 'owner', {
+        productId:`${domain}_mackerel`, profileId:'self', timezone:'Asia/Seoul', question,
+        questionDecision:{version:'question-consultation-20261007', category:'money', target:'self',
+          horizon:'current', period:'올해', situation:'일과 수입을 살펴보고 싶어요', options:'현재 역할 또는 다른 일', constraints:'생활비', confirmed:true},
+      });
+      const {snapshot} = row;
+      const previous = [];
+      const tasks = new Set();
+      const roles = ['nature','answer','work','money','relationships','health','current','priorities'];
+      assert.deepEqual(snapshot.manifest.map(chapter => chapter.key), roles.map(role => 'life-' + role));
+      for (const chapter of snapshot.manifest) {
+        const input = {chapter, analysis:m.snapshotAnalysis(snapshot), previous:[...previous], locale:'ko',
+          answerVoice:snapshot.answerVoice, deliveryContract:snapshot.deliveryContract};
+        const body = await mockBody(input);
+        let calls = 0;
+        const provider = new m.StructuredChapterProvider({async generate(request) {
+          calls++;
+          const rules = JSON.parse(request.domainRules);
+          assert.match(request.system,/초등학생/);
+          assert.ok(request.calculatedData.facts.length, chapter.key);
+          assert.equal(rules.assignedQuestions.length, chapter.ordinal === 0 ? 1 : 0);
+          if (chapter.ordinal === 0) assert.equal(rules.assignedQuestions[0].text, question);
+          assert.ok(rules.narrativeTask, chapter.key);
+          tasks.add(rules.narrativeTask);
+          return {provider:'mock', model:'fixture', result:{...body,chapterId:chapter.id,complete:true}};
+        }});
+        const saved = m.deliverChapter(await provider.generateChapter(input), input);
+        assert.equal(calls, 1);
+        assert.equal(saved.complete, true);
+        previous.push(saved);
+      }
+      assert.equal(tasks.size, roles.length);
+    } finally { restore(); }
+  });
+}

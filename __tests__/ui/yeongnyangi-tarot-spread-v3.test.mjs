@@ -24,7 +24,7 @@ export const commitTarotDraw=async(e,u,id,{context,draw})=>{const row=await read
   'worker/yeongnyangi/queue.js':`export const enqueueConsultation=async()=>{};`,
   'worker/yeongnyangi/providers/code-destiny':`export class CodeDestinyProvider{async generate(){globalThis.__spreadTest.calls=(globalThis.__spreadTest.calls||0)+1;throw new Error('UNEXPECTED_PROVIDER_CALL')}}`,
 };
-const bundle=await build({stdin:{contents:"export * from './worker/yeongnyangi/service'; export {products} from './worker/yeongnyangi/payments/catalog'; export {getYeongnyangiSpread} from './lib/tarot/yeongnyangi-spread-catalog.mjs'; export {buildTarotMasterContract,validateTarotChapter} from './worker/yeongnyangi/fortune/tarot/master-reading';",resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,loader:{'.wasm':'binary'},plugins:[{name:'mock-boundaries',setup(b){b.onLoad({filter:/worker[\\/](?:lib|yeongnyangi)[\\/]/},args=>{const key=Object.keys(replacements).find(k=>args.path.replaceAll('\\','/').endsWith(k)||args.path.replaceAll('\\','/').endsWith(k+'.ts'));return key?{contents:replacements[key],loader:'ts'}:undefined;});}}]});
+const bundle=await build({stdin:{contents:"export * from './worker/yeongnyangi/service'; export {StructuredChapterProvider} from './worker/yeongnyangi/providers/chapter'; export {products} from './worker/yeongnyangi/payments/catalog'; export {getYeongnyangiSpread} from './lib/tarot/yeongnyangi-spread-catalog.mjs'; export {buildTarotMasterContract,validateTarotChapter} from './worker/yeongnyangi/fortune/tarot/master-reading';",resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,loader:{'.wasm':'binary'},plugins:[{name:'mock-boundaries',setup(b){b.onLoad({filter:/worker[\\/](?:lib|yeongnyangi)[\\/]/},args=>{const key=Object.keys(replacements).find(k=>args.path.replaceAll('\\','/').endsWith(k)||args.path.replaceAll('\\','/').endsWith(k+'.ts'));return key?{contents:replacements[key],loader:'ts'}:undefined;});}}]});
 const loaded=new Module(path.resolve('tarot-spread-v3-tests.cjs'));loaded.paths=Module._nodeModulePaths(process.cwd());loaded._compile(bundle.outputFiles[0].text,loaded.id);
 const {prepareFortune,presentFortune,drawTarotSpread,generateNextChapter,products,buildTarotMasterContract,validateTarotChapter}=loaded.exports;
 
@@ -234,6 +234,22 @@ test('question purpose allows a seven-card reunion at mackerel price and persist
  const saved=structuredClone(drawn.snapshot.tarotDraw);
  assert.deepEqual((await drawTarotSpread(env,'purpose-tarot',row._id,{auto:true})).snapshot.tarotDraw,saved);
  assert.equal(drawn.snapshot.manifest[0].questionPolicy,'question-consultation-20261007');
+ const {snapshot}=drawn;
+ assert.equal(snapshot.manifest[0].title,'카드에 비친 지금의 마음과 태도');
+ const tasks=new Set();
+ for(const chapter of snapshot.manifest){
+  const provider=new loaded.exports.StructuredChapterProvider({async generate(packet){
+   const rules=JSON.parse(packet.domainRules);
+   assert.equal(rules.assignedQuestions.length,chapter.ordinal===0?1:0);
+   if(chapter.ordinal===0)assert.equal(rules.assignedQuestions[0].text,request.question);
+   assert.equal(rules.tarotMaster.savedCardsOnly.length,snapshot.tarotSpread.cardCount);
+   assert.match(rules.narrativeTask,/타로는 현재 상징/);
+   tasks.add(rules.narrativeTask);
+   return {provider:'mock',model:'fixture',result:{}};
+  }});
+  await provider.generateChapter({chapter,analysis:loaded.exports.snapshotAnalysis(snapshot),previous:[],locale:'ko'});
+ }
+ assert.equal(tasks.size,8);
 });
 test('D6: a v3 spread whose cards were never drawn fails before any provider call',async()=>{
  const row=await prepareFortune(env,'nodraw-owner',order());
