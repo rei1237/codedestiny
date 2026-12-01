@@ -283,3 +283,36 @@ test("scoped history caps the actual block and tarot gets reported events alone"
   }
   expect(buildPersonalHistoryBlock(calibration,{domain:'health'})).toBe('');
 });
+
+test.each(["on","off","revoked","revision","other","insufficient","engine-error","budget"])("tea checkpoint sends or omits history and completes on %s",async scenario=>{
+ const state={request:{profileId:"own",consultationMode:"saju",question:"이직은 어떤가요?"},fallback:{saju:{}},locale:"ko",
+   lifeCalibration:"life-calibration-v1",lifeHistoryRevision:"original",groups:[{key:"emotion",paths:["emotionAnalysis"],minChars:10,label:"감정"}],parts:{},attempts:{},repairs:[]};
+ const sent=[];
+ const env=scenario==="off"?{}:{LIFE_CALIBRATION_V1:"tea-house"};
+ const auth={userId:scenario==="other"?"stranger":"owner"};
+ const h=teaHarness(state);
+ const calibration={engines:{saju:{status:"available",overall:{status:scenario==="insufficient"?"insufficient":"applied"},used:[{year:2015,domain:"career",outcome:"good"},{year:2016,domain:"money",outcome:"bad"}]}}};
+ Object.assign(h.ctx, require('../../worker/lib/consultation-life-history.js'), require('../../lib/fortune-tea-house/saju-category.js'), {
+   setTimeout,clearTimeout, FORTUNE_TEA_GROUP_MAX_OUTPUT_TOKENS:12000,FORTUNE_TEA_SHINSAL_PROMPT_BUDGET:47500,
+   buildUserPrompt:()=>JSON.stringify({question:state.request.question,chart:"calculated"}), buildSystemPrompt:()=>"system",appendAnswerVoice:x=>x,
+   guardLifeHistoryContradiction:require('../../lib/life-calibration/personal-history-block.mjs').guardLifeHistoryContradiction,
+   loadTeaHistory:jest.fn(async(_env,args)=>{
+     expect(args.cacheOnly).toBe(true);if(scenario==="engine-error")throw Error("mock failure");
+     return args.uid!=="owner" || scenario==="revoked" ? {status:"unavailable"} : {status:"ok",sourceHash:scenario==="revision"?"new":"original",calibration};
+   }),
+   callGeminiText:async(_env,prompt,options)=>{sent.push({prompt,options});return {ok:true,provider:"gemini",model:"flash",text:JSON.stringify({emotionAnalysis:[{label:"감정",description:"확인한 계산에 따라 오늘 선택할 행동을 정리해 보세요."}]})};},
+   workersAiInputTokenUpperBound:()=>scenario==="budget"?50000:100, clampSyncLlmTimeoutMs:x=>x,fortuneTeaGroupResponseSchema:()=>({}),
+   createLlmCacheStore:()=>({}),isSajuFamilyMode:()=>true,FORTUNE_TEA_PROMPT_REV:1,extractJson:JSON.parse,cleanText:x=>String(x||""),
+   pickFortuneTeaGroupFields:x=>x,countFortuneTeaGroupChars:()=>80,buildFortuneTeaSajuMyeongsikFacts:()=>({}),validateSajuMyeongsikTenGodText:()=>({ok:true}),
+ });
+ load(h.ctx,'../../worker/routes/fortune-tea-house.js',['generateFortuneTeaGroup','teaHistoryReader']);
+ const generated=await h.ctx.generateTeaCheckpoint(state.request,state.fallback,env,{auth,resultId:"paid",lockToken:"lock",checkpoint:state,body:{}});
+ expect(generated.result.emotionAnalysis).toHaveLength(1);expect(sent).toHaveLength(1);
+ expect(h.ctx.loadTeaHistory).toHaveBeenCalledTimes(scenario==="off"?0:1);
+ const payload=JSON.parse(sent[0].prompt);expect(payload.chart).toBe("calculated");
+ if(scenario==="on"){
+   expect(payload.personalHistory).toContain("2015년 직업");expect(payload.personalHistory).not.toContain("2016년 재정");
+   expect(state.historyGroup).toBe("emotion");expect(sent[0].options.cache).toBeUndefined();
+   expect(JSON.parse(sent[0].options.optionalPrompt.baseline).personalHistory).toBeUndefined();expect(await sent[0].options.optionalPrompt.allow()).toBe(true);
+ }else{expect(state.historyGroup).toBeUndefined();expect(payload.personalHistory).toBeUndefined();}
+});

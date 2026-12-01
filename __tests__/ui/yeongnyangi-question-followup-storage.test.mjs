@@ -291,11 +291,14 @@ test('a pinned followup selects only matching events and drops previous private 
  await questionConversation(env,user,id,{...body,question:'올해 돈은 어때요?'},load);
  assert.deepEqual(calls,[{uid:user,profileId:'self',cacheOnly:true}]);
  assert.match(t.sent.input.personalHistory,/2018년 재정/);assert.doesNotMatch(t.sent.input.personalHistory,/2016년/);
+ assert.equal(t.sent.input.originalAnswers.length,1);
+ t.row.generationCheckpoint.historyChapter=0;
  assert.equal(t.sent.input.topic.relation,'switch');const evidence=t.sent.input.evidence;
  assert.equal(t.row.generationCheckpoint.conversation.exchanges[0].reply.usedLifeHistory,true);
  consent=false;
+ assert.equal(await t.sent.options.optionalPrompt.allow(),false);assert.equal(JSON.parse(t.sent.options.optionalPrompt.baseline).personalHistory,undefined);
  await questionConversation(env,user,id,{id:crypto.randomUUID(),question:'저축은 어떻게 시작할까요?'},load);
- assert.equal(t.sent.input.personalHistory,undefined);assert.equal(t.sent.input.history[0].text,'');
+ assert.equal(t.sent.input.personalHistory,undefined);assert.equal(t.sent.input.history[0].text,'');assert.equal(t.sent.input.originalAnswers.length,0);
  assert.deepEqual(t.sent.input.evidence,evidence);assert.equal(t.row.generationCheckpoint.conversation.used,2);
  assert.equal(t.row.generationCheckpoint.conversation.calls,2);assert.equal(t.calls,2);
 });

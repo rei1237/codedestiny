@@ -91,7 +91,7 @@ export async function questionConversation(env:any,userId:string,id:string,body:
    readerCounselVersion:counsel.version,
    recognition,
    ...(budgetGuide?{answerTargetChars:budgetGuide,answerLengthGuide:'answer의 text+reason+action을 합친 목표 분량이다. 질문에 필요한 새 설명·구체적인 사례·판단 조건으로 채우고 앞선 답변을 반복하지 않는다. 확인·지원·정정 답변은 억지로 늘리지 않는다.'}:{}),
-   originalAnswers:(snapshot.lifeHistoryRevision ? row.chapters.slice(0,-1) : row.chapters).map(compactOriginalAnswer),history:compactFollowupHistory(next.exchanges.map(e=>e.reply.usedLifeHistory ? {...e,reply:{...e.reply,text:""}} : e)),evidence:readerEvidence(explanationFacts(facts))};
+   originalAnswers:row.chapters.filter((_:unknown,index:number)=>index!==row.generationCheckpoint?.historyChapter).map(compactOriginalAnswer),history:compactFollowupHistory(next.exchanges.map(e=>e.reply.usedLifeHistory ? {...e,reply:{...e.reply,text:""}} : e)),evidence:readerEvidence(explanationFacts(facts))};
  const context=buildFollowupContextInput(payload);
  // 모델을 호출하기 전에 새 대화 묶음을 제안한다. 계산 근거와 질문은 자르지 않고, 횟수도 쓰지 않는다.
  if(!crisis&&context.requiresContinuation){
@@ -110,10 +110,11 @@ export async function questionConversation(env:any,userId:string,id:string,body:
  const thinkingBudget=tunaModel?TUNA_FOLLOWUP_THINKING_BUDGET:0;
  try{
   const systemPrompt=personaPrompt(snapshot.persona,snapshot.voiceStyle)+"\n"+SYSTEM+"\n"+followupSolutionPromptText({feature:'후속 상담'})+"\n"+followupTopicPrompt(topic,readingLocale(snapshot.locale))+"\n"+CONSULTATION_COUNSEL_GUIDE+"\n"+recognitionContract+"\n"+recognitionDelivery+"\n"+[counsel.numbers,counsel.opening,counsel.counseling].join("\n")+"\n"+readingLanguageInstruction(readingLocale(snapshot.locale));
+  const readHistory=()=>readConsultationHistory(env,"yeongnyangi",snapshot,userId,row.profileId,loadLifeHistory,topic.intent.primary,Object.keys(snapshot.analysis.contexts).every(system=>system==="tarot"));
   let sendInput=input;
   let usedHistory: Awaited<ReturnType<typeof readConsultationHistory>> = null;
   if (!crisis && !topic.intent.vague && topic.intent.target==="self" && topic.relation!=="needs_new" && snapshot.lifeHistoryRevision) {
-    const history=await readConsultationHistory(env,"yeongnyangi",snapshot,userId,row.profileId,loadLifeHistory,topic.intent.primary,Object.keys(snapshot.analysis.contexts).every(system=>system==="tarot"));
+    const history=await readHistory();
     if (history) {
       const enriched=buildFollowupContextInput({...payload,personalHistory:history.block});
       const candidate=escapeAskData(JSON.parse(enriched.input));
@@ -123,6 +124,7 @@ export async function questionConversation(env:any,userId:string,id:string,body:
     }
   }
   const response=crisis?null:await callGeminiText(env,sendInput,{
+   ...(usedHistory ? {optionalPrompt:{baseline:input,allow:async()=>Boolean(await readHistory()),onOmitted:()=>{usedHistory=null;}}} : {}),
    systemPrompt,temperature:0.3,maxOutputTokens:Math.max(8192,2*(budgetGuide?Math.max(4096,tokensRequiredForChars(budgetGuide[1])):4096))+thinkingBudget,thinkingBudget,timeoutMs:followupTimeoutMs(snapshot),maxProviderAttempts:1,
    ...(tunaModel?{model:tunaModel}:{}),
    fallbackToWorkersAI:false,responseMimeType:'application/json',taskType:'yeongnyangi-followup',

@@ -394,7 +394,7 @@ async function reviewTunaChapter(env:Record<string,unknown>,row:any,requestId:st
     const after=auditTunaChapter(body,input);
     if(after.length>=issues.length||deliveredCharacterCount(body)<deliveredCharacterCount(draft)*0.9){log('kept-draft',{after});return undefined;}
     log('rewritten',{after});
-    return {raw,body:{...body,selfReview:'rewritten'}};
+    return {raw,body:{...body,selfReview:'rewritten'},receipt:reviewer.receipt};
   } catch(error:any) {
     if(error instanceof FortuneError&&error.code==='LLM_CONTENT_BLOCKED')throw error;
     log('failed',{error:String(error?.code||error?.message||'unknown').slice(0,80)});
@@ -557,6 +557,7 @@ export async function generateNextChapter(env: Record<string, unknown>, userId: 
         if(!kept?.body || (error instanceof FortuneError && (error.code==='LLM_CONTENT_BLOCKED'||error.code.startsWith('ENGINE_FACT_'))))throw error;
         result=undefined;short=undefined;
       }
+      let draftReceipt=sharedProvider.receipt;
       if(!result){
         const best=short&&(!kept?.body||deliveredCharacterCount(short)>deliveredCharacterCount(kept.body))?{raw:generated,body:short}:kept;
         if(!kept?.body&&Number(row.chapterAttempts?.[ordinal] || 1)<allowedChapterAttempts(row,ordinal)){
@@ -565,20 +566,21 @@ export async function generateNextChapter(env: Record<string, unknown>, userId: 
           stage='quality';
           throw truncated||new FortuneError('CHAPTER_TOO_SHORT');
         }
+        if(best===kept) draftReceipt=kept.receipt;
         generated=best.raw;result={...best.body,shortDelivery:true};
         console.info('[yeongnyangi-generation]',JSON.stringify({requestId,chapter:ordinal,code:'CHAPTER_SHORT_DELIVERED',
           chars:deliveredCharacterCount(result),target:input.chapter.minimumChars,kept:best===kept}));
       }
       if(input.tunaQuality&&input.locale==='ko'&&!repair&&!result.shortDelivery&&tunaRewritesUsed(row.chapters)<TUNA_REVIEW_MAX_REWRITES){
         const reviewed=await reviewTunaChapter(env,row,requestId,source,input,result,natalFacts,startedAt);
-        if(reviewed){generated=reviewed.raw;result=reviewed.body;}
+        if(reviewed){generated=reviewed.raw;result=reviewed.body;draftReceipt=reviewed.receipt;}
       }
       stage='storage';
       if(input.chapter.editorialVersion===LIFE_CONSULTATION_VERSION){
         const warnings=editorialOverlap(result,row.chapters);
         if(Object.values(warnings).some(Boolean))console.info('[yeongnyangi-editorial]',JSON.stringify({chapter:ordinal,...warnings}));
       }
-      await saveChapterDraft(env,userId,requestId,token,ordinal,{raw:generated,body:result,receipt:sharedProvider.receipt});
+      await saveChapterDraft(env,userId,requestId,token,ordinal,{raw:generated,body:result,receipt:draftReceipt});
     }
     stage='storage';
     const completed=await finishChapter(env,userId,requestId,token,ordinal,result,row.snapshot.manifest.length);

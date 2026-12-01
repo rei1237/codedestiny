@@ -120,6 +120,7 @@ export async function callGeminiText(env, prompt, options = {}) {
   try {
     const result = await callLLM({
       prompt: textPrompt,
+      ...(typeof options.optionalPrompt?.allow === "function" ? {optionalPrompt:options.optionalPrompt} : {}),
       systemPrompt: clean(options.systemPrompt),
       // 명시값 > 앰비언트. 라우트가 직접 넘기면 그게 이기고, 없으면 요청 스코프에서 가져온다.
       locale: clean(options.locale) || getAmbientAiLocale() || undefined,

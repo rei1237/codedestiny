@@ -1139,7 +1139,7 @@ it('sends opted-in history only in the verdict request and keeps snapshot identi
   const captured = [];
   const providerCall = async (_env, prompt, options) => {
     const group = FUSION_SECTION_GROUP_SPECS.find(item => item.id === options.logContext.sectionGroup);
-    captured.push({id:group.id, prompt, cached:options.geminiCachedContent});
+    captured.push({id:group.id, prompt, cached:options.geminiCachedContent, gate:options.optionalPrompt});
     return {ok:true, provider:'gemini', text:JSON.stringify(buildFusionGroupPayload(group, context.tarotSpread.cards))};
   };
   const output = await runFusionStages({ input, context, providerCall,
@@ -1148,7 +1148,9 @@ it('sends opted-in history only in the verdict request and keeps snapshot identi
   expect(output.second.deliverable).toBe(true);
   expect(captured.filter(row => row.prompt.includes('[mock voluntary history]')).map(row => row.id)).toEqual(['verdict']);
   expect(captured.filter(row => row.id === 'verdict').length).toBeGreaterThan(1);
-  expect(captured.find(row => row.id === 'verdict').cached).toBeUndefined();
+  const firstVerdict=captured.find(row => row.id === 'verdict');
+  expect(firstVerdict.cached).toBeUndefined();expect(firstVerdict.gate.baseline).not.toContain('[mock voluntary history]');
+  expect(await firstVerdict.gate.allow()).toBe(false);
 });
 
 it('pins self history on new snapshots after paid access and keeps old snapshots and normalized input stable', async () => {

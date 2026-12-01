@@ -667,7 +667,7 @@ it('pins a self profile after pricing and sends its relevant events only to the 
   expect(docs[0].llmMeta.resumeBody).not.toHaveProperty('historyProfileId');
   expect(docs[0].inputHash).toBe(utils.normalizeInput({...body,question}).inputHash);
   const personal=()=>provider.mock.calls.filter(([,text])=>text.includes('사용자가 직접 적은 지난 경험'));
-  expect(personal()).toHaveLength(1);expect(personal()[0][1]).toContain('2014년 직업');expect(personal()[0][1]).not.toContain('2018년 재정');
+  expect(personal()).toHaveLength(1);expect(personal()[0][2].optionalPrompt.baseline).not.toContain('사용자가 직접 적은 지난 경험');expect(await personal()[0][2].optionalPrompt.allow()).toBe(true);expect(personal()[0][1]).toContain('2014년 직업');expect(personal()[0][1]).not.toContain('2018년 재정');
   provider.mockClear();
   await refine({sessionId:docs[0].id,freeform:'올해 돈을 어떻게 관리할까요?'},env);
   await refine(undefined,env);
@@ -678,4 +678,28 @@ it('pins a self profile after pricing and sends its relevant events only to the 
   await refine({sessionId:docs[0].id,freeform:'수입이 줄면 저축을 어떻게 바꿀까요?'},env);
   await refine(undefined,env);expect(personal()).toHaveLength(0);
   expect(docs[0].refinementStatus).toBe('completed');
+});
+
+it.each(["revoked","other","insufficient","engine-error","revision","off"])("neo %s keeps paid input bytes and delivers every section",async scenario=>{
+ const {LIFE_CALIBRATION_META}=await import("../../worker/lib/engine-rollout.js");
+ const question="지금 이직하면 좋을까요?";
+ expect((await start({...body,question})).status).toBe(202);
+ for(let i=0;i<3;i++)await start();
+ expect(docs[0].status).toBe("completed");
+ const baseline=provider.mock.calls.map(([,prompt])=>prompt);
+ docs=[];provider.mockClear();
+ const env={LIFE_CALIBRATION_V1:scenario==="off"?"":"neo"};
+ const calibration={engines:{saju:{status:"available",overall:{status:"applied"},used:[{year:2018,domain:"career",outcome:"good"}]}}};
+ historySource=jest.fn(async(_env,args)=>{
+   if(!args.cacheOnly)return{status:"ok",sourceHash:"original",calibration};
+   if(scenario==="engine-error")throw Error("mock unavailable");
+   if(scenario==="revoked"||scenario==="other")return {status:scenario==="other"?"profile-not-self":"consent-required"};
+   if(scenario==="insufficient")return{status:"ok",sourceHash:"original",calibration:{engines:{saju:{overall:{status:"insufficient"},used:calibration.engines.saju.used}}}};
+   return {status:"ok",sourceHash:"updated",calibration};
+ });
+ await start({...body,question,historyProfileId:"self"},env);for(let i=0;i<3;i++)await start(undefined,env);
+ expect(docs[0].status).toBe("completed");expect(docs[0].llmMeta.lifeCalibration).toBe(scenario==="off"?undefined:LIFE_CALIBRATION_META);
+ expect(provider.mock.calls.map(([,prompt])=>prompt)).toEqual(baseline);
+ expect(docs[0].llmMeta.sections.repeatedChoice.usedLifeHistory).toBeUndefined();
+ const calls=provider.mock.calls.length;await start(undefined,env);expect(provider).toHaveBeenCalledTimes(calls);
 });

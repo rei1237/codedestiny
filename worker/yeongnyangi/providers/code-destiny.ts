@@ -41,7 +41,7 @@ export function chapterOutputTokenBudget(requested?: number, version?: string): 
 }
 
 export class CodeDestinyProvider implements LLMProvider {
-  receipt?: {provider:string;model:string;finishReason:string;inputTokens:number|null;outputTokens:number|null;estimated:boolean|null;thinkingTokens:number|null;durationMs:number;maxOutputTokens:number;status:number|null;modelFallback?:string;unbilled?:true};
+  receipt?: {provider:string;model:string;finishReason:string;inputTokens:number|null;outputTokens:number|null;estimated:boolean|null;thinkingTokens:number|null;durationMs:number;maxOutputTokens:number;status:number|null;modelFallback?:string;unbilled?:true;usedLifeHistory?:true};
   constructor(private env: Record<string, unknown>, private logContext: Record<string, unknown> = {},
     private cacheContext: {owner?:string;skipRead?:boolean;historyReader?:()=>Promise<any>}={},
     // The order's tier timeout (chapterTimeoutMs); orders without the policy marker keep CHAPTER_TIMEOUT_MS.
@@ -88,6 +88,7 @@ export class CodeDestinyProvider implements LLMProvider {
         else history = null;
       }
       return callGeminiText(this.env, text, {
+      ...(history ? {optionalPrompt:{baseline:payload,allow:async()=>Boolean(await this.cacheContext.historyReader?.()),onOmitted:()=>{history=null;}}} : {}),
       locale:request.locale || 'ko',
       // The persona sets the speech level; keep the shared Korean directive from forcing 존댓말 over it.
       outputRegister:'persona',
@@ -121,7 +122,7 @@ export class CodeDestinyProvider implements LLMProvider {
     this.receipt={provider:response.provider || 'gemini',model:response.model || model || 'gemini-2.5-flash',
       finishReason:response.finishReason || '',inputTokens:response.usage?.inputTokens ?? null,outputTokens:response.usage?.outputTokens ?? null,
       estimated:response.usage?Boolean(response.usage.estimated):null,thinkingTokens:response.usage?.thinkingTokens ?? null,
-      durationMs:Date.now()-startedAt,maxOutputTokens:cap,status:'status' in response?response.status:null,...(modelFallback?{modelFallback}:{}),
+      durationMs:Date.now()-startedAt,maxOutputTokens:cap,...(history?{usedLifeHistory:true as const}:{}),status:'status' in response?response.status:null,...(modelFallback?{modelFallback}:{}),
       // Gemini refused before writing (429, 5xx, retired 404): failChapter hands the attempt back (capped).
       ...(!response.ok&&isUnbilledGeminiFailure(response)?{unbilled:true as const}:{})};
     if (!response.ok || response.isMock || !response.text) {

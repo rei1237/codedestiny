@@ -769,6 +769,9 @@ describe("life history block (LIFE_CALIBRATION_V1 saju-ai)", () => {
       expect(text.split(BLOCK)).toHaveLength(prompt.SAJU_AI_SECTION_GROUPS[index].key === "life_domains" ? 2 : 1);
       expect(text.replace(`${BLOCK}\n\n`, "")).toBe(off.prompts()[index]);
     });
+    const personalIndex=prompt.SAJU_AI_SECTION_GROUPS.findIndex(g=>g.key==="life_domains");
+    const gate=on.ctx.callGeminiText.mock.calls[personalIndex][2].optionalPrompt;
+    expect(gate.baseline).toBe(off.prompts()[personalIndex]);expect(await gate.allow()).toBe(true);
     expect(on.record().result.promptDigest).toBe(off.record().result.promptDigest);
     expect(JSON.stringify(on.record())).not.toContain(HEADER);
     expect(JSON.stringify(on.record())).not.toContain("lifeHistoryFacts");

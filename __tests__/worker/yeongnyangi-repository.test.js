@@ -1232,3 +1232,15 @@ test('S9-Y: a committed chapter drops its own stored draft, so a 45-chapter orde
   await repo.saveChapterDraft({},owner,'id',second.token,1,{raw:'{}',body:{summary:'second'}});
   expect(requests[0].generationCheckpoint.chapterDrafts[1].body).toEqual({summary:'second'});
 });
+
+test('only the accepted draft that actually used history hides its prose from future providers', async()=>{
+ await repo.createRequest({},owner,'id',values);await repo.attachPayment({},owner,'id',1000);
+ const initial=await repo.claimChapter({},owner,'id'),clean={summary:'baseline'};
+ await repo.saveChapterDraft({},owner,'id',initial.token,0,{body:clean,receipt:{}});
+ const first=await repo.finishChapter({},owner,'id',initial.token,0,clean,2);
+ expect(first.generationCheckpoint.historyChapter).toBeUndefined();
+ const claim=await repo.claimChapter({},owner,'id'),last={summary:'purchased original'};
+ await repo.saveChapterDraft({},owner,'id',claim.token,1,{body:last,receipt:{usedLifeHistory:true}});
+ const completed=await repo.finishChapter({},owner,'id',claim.token,1,last,2);
+ expect(completed.generationCheckpoint.historyChapter).toBe(1);expect(completed.chapters).toEqual([clean,last]);
+});

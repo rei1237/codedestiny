@@ -857,7 +857,7 @@ it('sends relevant owner history once to the assigned structured chapter and omi
  const personal=geminiRequest.mock.calls.filter(([,text])=>text.includes('사용자가 직접 적은 지난 경험'));
  expect(personal).toHaveLength(1);expect(personal[0][1]).toContain('2013년 관계');expect(personal[0][1]).not.toContain('2014년 직업');
  expect(personal[0][2]).toMatchObject({maxProviderAttempts:1,fallbackToWorkersAI:false});expect(personal[0][2].cache).toBeUndefined();
- revision='changed';doc.deliveryMeta.nextAttemptAt=null;geminiRequest.mockClear();await drive();
+ revision='changed';expect(await personal[0][2].optionalPrompt.allow()).toBe(false);expect(personal[0][2].optionalPrompt.baseline).not.toContain('사용자가 직접 적은 지난 경험');doc.deliveryMeta.nextAttemptAt=null;geminiRequest.mockClear();await drive();
  expect(geminiRequest.mock.calls.length).toBeGreaterThan(0);
  expect(geminiRequest.mock.calls.every(([,text])=>!text.includes('사용자가 직접 적은 지난 경험'))).toBe(true);
 });

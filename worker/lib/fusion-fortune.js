@@ -1470,6 +1470,7 @@ export async function generateFusionFortuneWithRealLLM({
           }
         }
         return await providerCall(env, userPrompt, {
+          ...(appliedHistory ? {optionalPrompt:{baseline:request.userPrompt,allow:async()=>Boolean(await readHistory()),onOmitted:()=>{appliedHistory=null;}}} : {}),
           systemPrompt: groupPrompt.systemPrompt,
           responseMimeType: "application/json",
           // 🔴 구조화 출력을 켜는 유일한 지점이다 — 다른 호출부는 이 옵션을 세우지 않으므로

@@ -1111,9 +1111,11 @@ async function generateNeoSectionOnce(env, section, prompt, cacheConfig, deadlin
       const useCache = attempt === 0 && cacheConfig;
       calls += 1;
       const history = historyReader && !finalAttempt ? await historyReader() : null;
+      const responseSchema = jsonSchemaFromExample(section.schema);
       const withHistory = history ? prompt + "\n\n" + history.block : prompt;
-      usedHistory = history && workersAiInputTokenUpperBound([{role:"user",content:withHistory + JSON.stringify(section.schema)}]) <= NEO_SHINSAL_PROMPT_BUDGET ? history : null;
+      usedHistory = history && workersAiInputTokenUpperBound([{role:"user",content:withHistory + JSON.stringify(responseSchema)}]) <= NEO_SHINSAL_PROMPT_BUDGET ? history : null;
       ai = await callGeminiText(env, usedHistory ? withHistory : prompt, {
+        ...(usedHistory ? {optionalPrompt:{baseline:prompt,allow:async()=>Boolean(await historyReader()),onOmitted:()=>{usedHistory=null;}}} : {}),
         // 잘렸으면 다음 시도에서 출력 상한을 두 배로 올린다(같은 상한으로 다시 부르면 또 잘린다).
         // retry = 체크포인트의 두 번째 시도. 첫 시도가 잘렸는지는 저장하지 않으므로 재시도면 늘린다(상한일 뿐 과금 예약 아님).
         maxOutputTokens: attempt === 0 && !retry ? NEO_SECTION_BASE_TOKENS : Math.min(32768, NEO_SECTION_BASE_TOKENS * 2),
@@ -1124,7 +1126,7 @@ async function generateNeoSectionOnce(env, section, prompt, cacheConfig, deadlin
         // 않다 — 긴 한국어 본문에서 문자열 안 raw 개행이 섞여 오므로 파서가 복구까지 한다
         // (neo-operation-room-prompt.js 의 extractJsonObject).
         responseMimeType: "application/json",
-        responseSchema: jsonSchemaFromExample(section.schema),
+        responseSchema,
         // Workers AI 폴백이 이 챕터 최소 분량의 30% 미만이면 실패로 돌린다.
         // 아래 40자 게이트는 목적이 다르다 — 전 provider 대상 "렌더 가능한 응답" 하한.
         fallbackMinChars: Math.round((section.minChars || 500) * 0.3),
@@ -1165,7 +1167,7 @@ async function generateNeoSectionOnce(env, section, prompt, cacheConfig, deadlin
     if (hasForbiddenResultText(parsed)) {
       return { id: section.id, parsed: {}, provider, model, ok: false };
     }
-    return { id: section.id, parsed, provider, model, ok: Object.keys(parsed).length > 0 };
+    return { id: section.id, parsed, provider, model, ok: Object.keys(parsed).length > 0, ...(usedHistory ? {usedLifeHistory:true} : {}) };
   } catch (error) {
     return { id: section.id, parsed: {}, provider: "", model: "", ok: false, error: clean(error?.message, 120) };
   }
@@ -1532,7 +1534,7 @@ function publicSessionFields(doc) {
     refinedOrder: raw?.refinementStatus === "generating" ? null : raw?.refinedOrder || null,
     pendingRefinedOrder: null,
     refinementAllowance: neoRefinementAllowance(raw),
-    refinementHistory: neoRefinementHistory(raw),
+    refinementHistory: neoRefinementHistory(raw).map(({usedLifeHistory,...entry})=>entry),
     refinementProgress: Object.keys(raw?.llmMeta?.refinement?.sections || {}),
     refinementStatus: clean(raw?.refinementStatus),
     generationError: raw?.generationError || null,
@@ -2165,8 +2167,8 @@ async function handleRefine(request, env) {
       });
       doc = await saveNeoDelivery(filter, { refinementStatus: "generating", refinementError: null, llmMeta: { ...doc.llmMeta, refinement: { ...state, attempts } } }, sessionId);
       const context = { selectedMethod: doc.selectedMethod, topic: doc.topic, intensity: doc.intensity, question: doc.question, methodSummary: doc.methodSummary,
-        initialBriefing: doc.llmMeta.lifeHistoryRevision ? {...doc.initialBriefing,repeatedPattern:undefined} : doc.initialBriefing, realityCheck: state.realityCheck, previousAdviceLog: buildPreviousAdviceLog(doc.initialBriefing),
-        previousRefinements: doc.llmMeta.lifeHistoryRevision ? neoRefinementHistory(doc).map(entry=>({...entry,order:{...entry.order,thisWeekFirstStep:undefined}})) : neoRefinementHistory(doc), answerVoice: pinAnswerVoice(state, env),
+        initialBriefing: doc.llmMeta.sections?.repeatedChoice?.usedLifeHistory ? {...doc.initialBriefing,repeatedPattern:undefined} : doc.initialBriefing, realityCheck: state.realityCheck, previousAdviceLog: buildPreviousAdviceLog(doc.initialBriefing),
+        previousRefinements: neoRefinementHistory(doc).map(entry=>entry.usedLifeHistory ? {...entry,order:{...entry.order,thisWeekFirstStep:undefined}} : entry), answerVoice: pinAnswerVoice(state, env),
         // 수정 명령서도 상담 시작 때의 핀을 따른다(플래그를 끄면 다음 챕터부터 블록 없이).
         ...(shinsalFactsPinned(doc.llmMeta, env, 'neo') ? { shinsalFacts: true } : {}) };
       let queue = Promise.resolve();
@@ -2212,7 +2214,7 @@ async function handleRefine(request, env) {
     doc = await saveNeoDelivery(filter, { refinedOrder, realityCheck: doc.llmMeta.refinement.realityCheck, refinementStatus: "completed", refinementError: null,
       versionHistory: [...(doc.versionHistory || []), { version: neoRefinementHistory(doc).length+2, documentType: "refined_order", operationTitle: refinedOrder.operationTitle, realityCheck: doc.llmMeta.refinement.realityCheck, createdAt: now.toISOString() }],
       messages: [...(doc.messages || []), { role: "user", content: JSON.stringify(doc.llmMeta.refinement.realityCheck), createdAt: now }, { role: "assistant", content: JSON.stringify(refinedOrder), createdAt: now }],
-      llmMeta: { ...doc.llmMeta, refinementHistory: [...neoRefinementHistory(doc),{order:refinedOrder,realityCheck:doc.llmMeta.refinement.realityCheck,createdAt:now.toISOString()}], refinedAt: now.toISOString(), refineLockToken: "", refineLockedAt: null } }, sessionId);
+      llmMeta: { ...doc.llmMeta, refinementHistory: [...neoRefinementHistory(doc),{...(doc.llmMeta.refinement.sections.thisWeekFirstStep?.usedLifeHistory ? {usedLifeHistory:true} : {}),order:refinedOrder,realityCheck:doc.llmMeta.refinement.realityCheck,createdAt:now.toISOString()}], refinedAt: now.toISOString(), refineLockToken: "", refineLockedAt: null } }, sessionId);
     return json(publicSession(doc));
   } catch (error) {
     if (error?.code === "RESULT_STORAGE_UNAVAILABLE") throw error;

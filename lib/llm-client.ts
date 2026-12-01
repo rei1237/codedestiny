@@ -17,6 +17,8 @@ import { recordGeminiUsage } from "../worker/lib/llm-usage-meter.js";
 export interface LLMRequest {
   /** Total generation attempts across Gemini, cache recovery and Workers AI. */
   maxProviderAttempts?: number;
+  /** Server-only opt-in for a removable part of the prompt. Recheck before each Gemini HTTP request. */
+  optionalPrompt?: { baseline: string; allow: () => Promise<boolean>; onOmitted: () => void };
   /**
    * Gemini 우선 정책(2026-11-18 사용자 요청: "보조 모델보다도 제미나이로 생성되도록해줘 정 안되면
    * 보조 모델을 쓰도록하고"). 호출부가 아는 "이 작업 단위(장·소절·파트)의 마지막 시도" 여부다.
@@ -1232,6 +1234,7 @@ async function callGeminiWithRetry(
   env?: CloudflareEnv,
   deadlineAt?: number,
   budget: GenerationBudget = { remaining: 2 },
+  beforeAttempt?: () => Promise<void>,
 ): Promise<LLMResponse> {
   const effectiveDeadlineAt = Number.isFinite(deadlineAt)
     ? (deadlineAt as number)
@@ -1244,8 +1247,11 @@ async function callGeminiWithRetry(
       throw lastError || new Error("Gemini call skipped: timeout budget exhausted before attempt.");
     }
     try {
+      if (beforeAttempt) await beforeAttempt();
+      const timeoutMs = effectiveDeadlineAt - Date.now();
+      if (timeoutMs <= 0) throw new Error("Gemini generation timeout");
       spendGenerationAttempt(budget);
-      return await callGeminiPrimary(request, env, remainingMs);
+      return await callGeminiPrimary(request, env, beforeAttempt ? timeoutMs : remainingMs);
     } catch (error) {
       lastError = error;
       if (budget.remaining <= 0 || attempt >= maxAttempts || !isTransientGeminiError(error)) throw error;
@@ -1286,7 +1292,7 @@ async function callLLMUncached(
   // isTransientGeminiError 일 때만 쓰이므로 정상 응답·시간 초과에서 생성을 더 사지 않는다.
   const geminiRequest: LLMRequest = finalAttempt === true
     ? { ...request, maxProviderAttempts: Math.max(2, Math.floor(request.maxProviderAttempts || 2)) }
-    : request;
+    : request.optionalPrompt ? { ...request } : request;
   // One ledger for every generation transport; tokenizer/cache CRUD are not generation.
   const budget: GenerationBudget = { remaining: Math.min(2, Math.max(1, Math.floor(geminiRequest.maxProviderAttempts || 2))) };
   // Gemini 시도(재시도 포함) + Workers AI 폴백 전체가 이 하나의 시계를 공유한다 — 각 단계가
@@ -1296,20 +1302,37 @@ async function callLLMUncached(
 
   // 생성·재시도보다 먼저 공급자 tokenizer로 Gemini 입력 상한을 확정한다.
   // 계산 실패 시 Gemini 생성은 막고, 기존 Workers AI 폴백의 가용성 계약만 유지한다.
-  const normalized = normalizeRequest(request);
   const apiKey = getGeminiApiKey(env);
+  let gate = geminiRequest.optionalPrompt;
+  // Once withdrawn, the shorter baseline stays selected for this request and its retries.
+  const refresh = async () => {
+    if (!gate) return false;
+    let allowed = false;
+    try { allowed = await gate.allow(); } catch { /* a failed read uses the baseline */ }
+    if (allowed) return false;
+    geminiRequest.prompt = gate.baseline;
+    gate.onOmitted();
+    gate = undefined;
+    return true;
+  };
+  const count = () => assertGeminiInputTokenLimitWithRetry(async () => {
+    if (gate) await refresh();
+    return assertGeminiInputTokenLimit({
+      apiKey, model: requestModel,
+      generateContentRequest: buildGeminiGenerateContentRequest(normalizeRequest(geminiRequest)),
+      timeoutMs: Math.max(1, deadlineAt - Date.now()),
+    });
+  }, deadlineAt);
+  // A withdrawal between token count and generation changes the bytes. Count those exact bytes
+  // before spending the same generation attempt. No personal data is resent during that count.
+  const beforeAttempt = gate ? async () => { if (await refresh()) await count(); } : undefined;
   let geminiError: unknown;
   let geminiInputVerified = false;
   if (!apiKey) {
     geminiError = new Error("Gemini API key is not configured.");
   } else {
     try {
-      await assertGeminiInputTokenLimitWithRetry(() => assertGeminiInputTokenLimit({
-        apiKey,
-        model: requestModel,
-        generateContentRequest: buildGeminiGenerateContentRequest(normalized),
-        timeoutMs: Math.max(1, deadlineAt - Date.now()),
-      }), deadlineAt);
+      await count();
       geminiInputVerified = true;
     } catch (error) {
       // 실제로 상한을 넘은 입력은 다른 공급자로 우회하지 않는다. tokenizer 자체가 일시적으로
@@ -1321,7 +1344,7 @@ async function callLLMUncached(
 
   if (geminiInputVerified) {
     try {
-      return await callGeminiWithRetry(geminiRequest, env, deadlineAt, budget);
+      return await callGeminiWithRetry(geminiRequest, env, deadlineAt, budget, beforeAttempt);
     } catch (error) {
       if (error instanceof ProviderContentBlocked) throw error;
       if (isGenerationTimeout(error)) throw generationTimeoutFailure(error);
@@ -1412,6 +1435,7 @@ function applyOutputLocale(request: LLMRequest): LLMRequest {
       String(request.systemPrompt || "").includes(CONSULTATION_COUNSEL_GUIDE) ? "" : CONSULTATION_COUNSEL_GUIDE,
       directive].filter(Boolean).join("\n\n"),
     prompt: `${request.prompt}\n\n${directive}`,
+    ...(request.optionalPrompt ? {optionalPrompt:{...request.optionalPrompt, baseline:`${request.optionalPrompt.baseline}\n\n${directive}`}} : {}),
   };
 }
 

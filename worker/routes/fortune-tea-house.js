@@ -4521,19 +4521,22 @@ async function generateFortuneTeaGroup(env, { request, fallback, group, consulta
   try {
     let userPrompt = buildUserPrompt(request, fallback, attempt, qualityHint, group, { shinsalFacts: shinsalFacts === true, remedyCases });
     const systemPrompt = appendAnswerVoice(buildSystemPrompt(consultationMode), answerVoice, { service:"fortune-tea-house", question:request.question, owner:"yeoniReading.intro (brief); yeoniReading.main (detail); actionPrescription (actions)", master: "yeoni" });
+    const responseSchema = fortuneTeaGroupResponseSchema(group);
+    const baseline = userPrompt;
     let history = historyReader && !finalAttempt ? await historyReader() : null;
     if (history) {
       const enriched = JSON.stringify({...JSON.parse(userPrompt), personalHistory: history.block}, null, 2);
-      if (workersAiInputTokenUpperBound([{role:"system",content:systemPrompt},{role:"user",content:enriched}]) <= FORTUNE_TEA_SHINSAL_PROMPT_BUDGET) userPrompt = enriched;
+      if (workersAiInputTokenUpperBound([{role:"system",content:systemPrompt + JSON.stringify(responseSchema)},{role:"user",content:enriched}]) <= FORTUNE_TEA_SHINSAL_PROMPT_BUDGET) userPrompt = enriched;
       else history = null;
     }
     const call = callGeminiText(env, userPrompt, {
+      ...(history ? {optionalPrompt:{baseline,allow:async()=>Boolean(await historyReader()),onOmitted:()=>{history=null;}}} : {}),
       systemPrompt,
       taskType: "fortune",
       temperature: attempt > 0 ? 0.54 : 0.62,
       // 재시도는 출력 상한을 두 배로 — 잘린(MAX_TOKENS) 그룹을 같은 상한으로 다시 부르면 또 잘려 환불로 끝난다.
       maxOutputTokens: attempt > 0 ? Math.min(32768, FORTUNE_TEA_GROUP_MAX_OUTPUT_TOKENS * 2) : FORTUNE_TEA_GROUP_MAX_OUTPUT_TOKENS,
-      responseSchema: fortuneTeaGroupResponseSchema(group),
+      responseSchema,
       timeoutMs: clampSyncLlmTimeoutMs(timeoutMs),
       responseMimeType: "application/json",
       // 그룹 최소 분량 × 0.4. 통짜 시절의 600 은 그룹 단위에서 아무것도 막지 못한다.
@@ -4574,7 +4577,7 @@ async function generateFortuneTeaGroup(env, { request, fallback, group, consulta
     let picked = pickFortuneTeaGroupFields(extractJson(ai.text), group);
     if (picked && history) picked = mapTeaPartStrings(picked, text => guardLifeHistoryContradiction(text, history.facts).text);
     if (!picked || !Object.keys(picked).length) return fail("EMPTY_GROUP_FIELDS", provider, model);
-    return { key: group.key, ok: true, parsed: picked, chars: countFortuneTeaGroupChars(picked), reason: "", provider, model };
+    return { key: group.key, ok: true, parsed: picked, ...(history ? {usedLifeHistory:true} : {}), chars: countFortuneTeaGroupChars(picked), reason: "", provider, model };
   } catch (error) {
     return fail(cleanText(error instanceof Error ? error.message : error, 60));
   }
@@ -4754,10 +4757,20 @@ function scrubTeaRepeatedSentences(part, prior) {
         return kept;
     });
 }
+function teaHistoryReader(env, state, auth, group) {
+    if (!state.lifeHistoryRevision) return null;
+    const category = resolveQuestionCategory(state.request).primary;
+    if (!category || ["health","annual","timing"].includes(category)) return null;
+    const specialist = category === "family" ? "specialist-recovery" : category === "study" ? "specialist-patterns" : "specialist-life";
+    if (group.key !== (isTeaSajuSpecialist(state.request) ? specialist : "emotion")) return null;
+    return () => readConsultationHistory(env,"tea-house",state,auth.userId,state.request.profileId,loadTeaHistory,category);
+}
+async function loadTeaHistory(env,args) {
+    return (await import("../lib/life-calibration-compute.js")).loadSelfLifeCalibration(env,args);
+}
 async function generateTeaCheckpoint(request, fallback, env, { auth, resultId, lockToken, checkpoint, body, created = false }) {
-    const loadHistory = async (env, args) => (await import("../lib/life-calibration-compute.js")).loadSelfLifeCalibration(env, args);
     const lifePin = created && !checkpoint && env?.LIFE_CALIBRATION_V1 && request.consultationMode === "saju"
-        ? await pinConsultationHistory(env, "tea-house", auth.userId, request.profileId, loadHistory) : null;
+        ? await pinConsultationHistory(env, "tea-house", auth.userId, request.profileId, loadTeaHistory) : null;
     const state = checkpoint || { ...(lifePin || {}), version: 1, request, fallback, groups: buildTeaCheckpointGroups(request, fallback), locale: getAmbientAiLocale() || 'ko', answerVoice: selectAnswerVoice(env),
         // 신살 블록 핀: 사주 단독 상담의 새 checkpoint 에만 남긴다. 옛 checkpoint 는 키가 없어 꺼진 채 끝난다.
         ...(normalizeConsultationMode(request.consultationMode) === 'saju' && selectShinsalFacts(env, 'tea-house') ? { shinsalFacts: selectShinsalFacts(env, 'tea-house') } : {}),
@@ -4795,7 +4808,7 @@ async function generateTeaCheckpoint(request, fallback, env, { auth, resultId, l
         return [...new Set(errors)];
     };
     const outcomes = await Promise.allSettled(eligible.map(async (group) => {
-        const output = await runWithAiLocale(state.locale, () => generateFortuneTeaGroup(env, { request: state.request, fallback: state.fallback, group, consultationMode: state.request.consultationMode, timeoutMs: 45000, attempt: state.attempts[group.key] - 1, finalAttempt: teaIsFinalAttempt(state.attempts[group.key]), qualityHint: state.qualityError || '', answerVoice: pinAnswerVoice(state, env), cacheAllowed: auth?.tossNative !== true, historyReader: state.lifeHistoryRevision && ["emotion", "specialist-recovery"].includes(group.key) ? () => readConsultationHistory(env,"tea-house",state,auth.userId,state.request.profileId,loadHistory,resolveQuestionCategory(state.request).primary || "timing") : null, shinsalFacts: shinsalFactsPinned(state, env, 'tea-house'), remedyCases: remedyFactsPinned(state, env, 'tea-house') ? state.remedyCases || null : null }));
+        const output = await runWithAiLocale(state.locale, () => generateFortuneTeaGroup(env, { request: state.request, fallback: state.fallback, group, consultationMode: state.request.consultationMode, timeoutMs: 45000, attempt: state.attempts[group.key] - 1, finalAttempt: teaIsFinalAttempt(state.attempts[group.key]), qualityHint: state.qualityError || '', answerVoice: pinAnswerVoice(state, env), cacheAllowed: auth?.tossNative !== true, historyReader: state.lifeHistoryRevision ? teaHistoryReader(env,state,auth,group) : null, shinsalFacts: shinsalFactsPinned(state, env, 'tea-house'), remedyCases: remedyFactsPinned(state, env, 'tea-house') ? state.remedyCases || null : null }));
         if (!output.ok)
             return;
         // Required provider fields must exist before the deterministic fallback is merged.
@@ -4829,8 +4842,11 @@ async function generateTeaCheckpoint(request, fallback, env, { auth, resultId, l
             if (hasRepeatedReportPassage(state.groups.map(item => teaNarrativeText(candidateParts[item.key])).join('\n'))) return;
             const before = contentError(state.parts), after = contentError(candidateParts);
             if (previous && after.some(error => !before.includes(error))) return;
-            if (!previous || after.length < before.length || countPaidReportBodyChars(teaNarrativeText(normalized)) > countPaidReportBodyChars(teaNarrativeText(previous)))
+            if (!previous || after.length < before.length || countPaidReportBodyChars(teaNarrativeText(normalized)) > countPaidReportBodyChars(teaNarrativeText(previous))) {
                 state.parts[group.key] = normalized;
+                if (output.usedLifeHistory) state.historyGroup = group.key;
+                else if (state.historyGroup === group.key) delete state.historyGroup;
+            }
             state.repairs = state.repairs.filter(key => key !== group.key);
             await saveTeaCheckpoint(auth, resultId, lockToken, state);
         };
@@ -6334,8 +6350,8 @@ function buildTeaFollowUpSystemPrompt(mode) {
 
 function teaFollowUpVisibleResult(doc) {
   const checkpoint = doc?.generationCheckpoint;
-  if (!checkpoint?.lifeHistoryRevision || !isTeaSajuSpecialist(checkpoint.request)) return doc?.result;
-  const privateSections = checkpoint.parts?.["specialist-recovery"]?.saju?.deepSections || [];
+  if (!checkpoint?.historyGroup || !isTeaSajuSpecialist(checkpoint.request)) return doc?.result;
+  const privateSections = checkpoint.parts?.[checkpoint.historyGroup]?.saju?.deepSections || [];
   const titles = new Set(privateSections.map(section => section.title));
   const result = doc.result;
   return { ...result, saju: { ...result?.saju, deepSections: result?.saju?.deepSections?.filter(section => !titles.has(section.title)) } };

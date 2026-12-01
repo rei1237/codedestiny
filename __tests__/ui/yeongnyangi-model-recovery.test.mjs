@@ -12,10 +12,10 @@ const snapshot={tunaQualityPolicy:m.TUNA_QUALITY_POLICY},chapter={layoutRole:'sy
 const request={system:'계산 근거만 사용한다.',domainRules:'{}',calculatedData:{},sectionTitles:[],outputSchema:{summary:''},userData:{},userQuestion:'선택의 조건은?',locale:'ko',maxOutputTokens:8192};
 const env={GEMINIF_API_KEY:'mock-only',LLM_DRY_RUN:'false'};
 // Pro answers with the given status; Flash always writes the chapter.
-async function withProvider(status,run,onRequest=()=>{}){
+async function withProvider(status,run,onRequest=()=>{},onCount=()=>{}){
  const original=globalThis.fetch,calls=[];
  globalThis.fetch=async(url,init)=>{
-  const target=String(url);if(target.includes(':countTokens'))return Response.json({totalTokens:500});assert(target.includes(':generateContent'));
+  const target=String(url);if(target.includes(':countTokens')){const custom=onCount(init?.body);return custom || Response.json({totalTokens:500});}assert(target.includes(':generateContent'));
   const pro=target.includes('/gemini-2.5-pro:');calls.push(pro?'pro':'flash');onRequest(init?.body);
   return pro?Response.json({error:{message:'refused'}},{status}):Response.json({candidates:[{content:{parts:[{text:'{"summary":"준비 조건을 확인해요."}'}]},finishReason:'STOP'}]});
  };
@@ -53,13 +53,31 @@ test('a withdrawn history block stays out of the Flash retry and calculated fact
  const payloads=[];
  await withProvider(429,async()=>{
    let reads=0;
-   const provider=new m.CodeDestinyProvider(env,{}, {historyReader:async()=>++reads===1?{block:'SELF-HISTORY-CONTEXT',facts:[]}:null},
+   const provider=new m.CodeDestinyProvider(env,{}, {historyReader:async()=>{reads++;return !payloads.length?{block:'SELF-HISTORY-CONTEXT',facts:[]}:null;}},
      240000,m.tunaChapterModel(env,snapshot,chapter),m.tunaReasoningTask(snapshot,chapter));
    await provider.generate({...request,calculatedData:{fact:'ORIGINAL-CALCULATED-FACT'}});
-   assert.equal(reads,2);
+   assert.equal(reads,4);
  },body=>payloads.push(String(body)));
  assert.equal(payloads.length,2);
  assert.ok(payloads[0].includes('SELF-HISTORY-CONTEXT'));
  assert.ok(!payloads[1].includes('SELF-HISTORY-CONTEXT'));
  assert.ok(payloads.every(payload=>payload.includes('ORIGINAL-CALCULATED-FACT')));
+});
+
+for(const tokenizer of ["success","temporary-rejection"])test("withdrawal during "+tokenizer+" token count sends only the original facts to generation",async()=>{
+ const counts=[],sent=[];let allowed=true;
+ const historyReader=async()=>allowed?{block:"ONLY-WITH-CONSENT",facts:[]}:null;
+ await withProvider(403,async()=>{
+   const provider=new m.CodeDestinyProvider(env,{}, {historyReader},15000);
+   await provider.generate({...request,locale:"ja",calculatedData:{fact:"KEPT-ORIGINAL-FACT"}});
+   assert.equal(provider.receipt.usedLifeHistory,undefined);
+ },body=>sent.push(JSON.parse(body)),body=>{
+   counts.push(JSON.parse(body).generateContentRequest);allowed=false;
+   return tokenizer==="temporary-rejection"&&counts.length===1?Response.json({error:{message:"temporary"}},{status:503}):null;
+ });
+ assert.equal(sent.length,1);assert.equal(counts.length,2);
+ const text=body=>body.contents[0].parts[0].text;
+ assert.match(text(counts[0]),/ONLY-WITH-CONSENT/);
+ assert.doesNotMatch(text(counts[1]),/ONLY-WITH-CONSENT/);assert.equal(text(counts[1]),text(sent[0]));
+ assert.match(text(sent[0]),/KEPT-ORIGINAL-FACT/);
 });

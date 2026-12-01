@@ -840,7 +840,11 @@ async function runSajuAISectionWaves(env, { builtPrompt, resolveLifeHistory, sys
         // 분량은 목표일 뿐이라 전달 실패 문턱은 낮게 둔다(2026-10-30, 40%→30%).
         fallbackMinChars: Math.round(group.minChars * 0.3),
         // 캐시 키를 그룹·시도별로 갈라야 네 그룹이 서로의 응답을 집어가지 않는다.
-        ...(currentPrompt.lifeHistoryBlock ? {fallbackToWorkersAI:false} : {}),
+        ...(currentPrompt.lifeHistoryBlock ? {fallbackToWorkersAI:false,optionalPrompt:{
+          baseline:buildSajuAISectionPrompt(builtPrompt,group,{repairLines}),
+          allow:async()=>Boolean((await resolveLifeHistory(group,repairLines,systemPrompt)).lifeHistoryBlock),
+          onOmitted:()=>{currentPrompt.lifeHistoryFacts=undefined;},
+        }} : {}),
         cache: cache && !currentPrompt.lifeHistoryBlock ? { ...cache, keyExtra: `${cache.keyExtra}-${group.key}-a${attempt}` } : undefined,
         // 🔴 프롬프트는 위에서 보듯 **전체**를 넘긴다. 접두사 제거는 llm-client 가 Gemini
         //    전송 직전에만 하고, 응답 캐시 키와 Workers AI 폴백은 전체 프롬프트를 그대로 본다.

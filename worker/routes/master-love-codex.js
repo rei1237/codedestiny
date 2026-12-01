@@ -833,8 +833,9 @@ async function generateChapter(env, {
             const enriched = text + "\n\n" + history.block + "\n이 경험은 해당 질문 답의 생활 예시에만 참고한다. 공유 문구에는 개인 경험을 넣지 않는다.";
             const tokens = workersAiInputTokenUpperBound([{role:"system",content:String(options.systemPrompt || "") + JSON.stringify(options.responseSchema || {})},{role:"user",content:enriched}]);
             if (tokens <= CODEX_SHINSAL_PROMPT_BUDGET) {
+              const baseline = text;
               text = enriched;
-              options = {...options, cache: undefined};
+              options = {...options, cache: undefined, optionalPrompt:{baseline,allow:async()=>Boolean(await historyReader()),onOmitted:()=>{usedHistory=null;}}};
               usedHistory = history;
             }
           }
@@ -862,7 +863,7 @@ async function generateChapter(env, {
       }
       const result = {
         status: "ok",
-        chapter: { id: chapter.id, order: chapter.order, symbol: chapter.symbol, title: chapter.title, body, content, chars: body.length, provider: clean(ai?.provider || "gemini", 40), ok: true },
+        chapter: { id: chapter.id, order: chapter.order, symbol: chapter.symbol, title: chapter.title, body, content, chars: body.length, provider: clean(ai?.provider || "gemini", 40), ok: true, ...(usedHistory ? {usedLifeHistory:true} : {}) },
         loveDna: chapter.jsonMode ? normalizeLoveDna(parsed, modeDef.dnaMetrics) : null,
       };
       // A stable, quality-checked checkpoint survives a lost session write/response.
@@ -1880,7 +1881,7 @@ async function runCodexWaveInternal(env, { sessionId, userId, doc, lockToken, de
       current = await saveCodexDelivery(lockFilter, { deliveryMeta: { ...current.deliveryMeta, attempts, savedChapters: reservedChapters }, chapters: reservedChapters,
         generationProgress: { ...current.generationProgress, step: "writing" } }, sessionId);
       const privateOrder = doc.deliveryMeta?.historyChapterOrder;
-      const memory = buildMemory([...byId.values()].filter(row => !privateOrder || row.order !== privateOrder));
+      const memory = buildMemory([...byId.values()].filter(row => !row.usedLifeHistory));
       let unavailable = false;
       let queue = Promise.resolve();
       const outcomes = await Promise.allSettled(missing.map(async chapter => {
