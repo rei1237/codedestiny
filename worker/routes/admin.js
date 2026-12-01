@@ -2729,7 +2729,7 @@ async function writeAdminAuditLog(request, env, { actorLabel, actorUserId, mode,
   }
 }
 
-async function authorizeAdminRequest(request, env) {
+async function authorizeAdminRequest(request, env, { namedAccount = false } = {}) {
   const authHeader = String(request.headers.get("authorization") || "").trim();
   const cookieHeader = String(request.headers.get("cookie") || "");
   // 실제 세션 쿠키 이름은 worker/lib/auth.js 의 ACCESS_COOKIE_NAME/REFRESH_COOKIE_NAME 이다.
@@ -2743,7 +2743,7 @@ async function authorizeAdminRequest(request, env) {
     throw createHttpError(401, "로그인이 필요합니다.", { code: "UNAUTHORIZED" });
   }
 
-  const flowerTokenPayload = await verifyFlowerAdminToken(request, env);
+  const flowerTokenPayload = !namedAccount && await verifyFlowerAdminToken(request, env);
 
   // 꽃 토큰이 유효하면 requireAuth(Mongo 왕복)를 돌리지 않는다.
   // 아래 분기를 보면 알 수 있듯 flowerTokenPayload 가 있는 순간 결과는 어느 경로로 가든
@@ -2776,7 +2776,9 @@ async function authorizeAdminRequest(request, env) {
   let auth = null;
   let authError = null;
   try {
-    auth = await requireAuth(request, env);
+    const timings = namedAccount ? {} : null;
+    auth = await requireAuth(request, env, timings ? { authTimings: timings } : undefined);
+    if (timings && (auth?.authDbFallback || !["bearer", "access-cookie", "refresh-fallback"].includes(timings.path))) auth = null;
   } catch (error) {
     authError = error;
   }
@@ -4955,6 +4957,10 @@ export async function handleAdminRoutes(request, env) {
   try {
     const method = request.method.toUpperCase();
     const path = getRoutePath(request, "/api/admin");
+    if (path === '/result-review' || path.startsWith('/result-review/')) {
+      const { resultReview } = await import('./result-review.js');
+      return resultReview(request, env, (req, context) => authorizeAdminRequest(req, context, { namedAccount: true }));
+    }
     if (path === '/neo-education/operations') {
       await authorizeAdminRequest(request, env);
       if (method !== 'GET') return methodNotAllowed();
