@@ -28,7 +28,7 @@ export function conversationView(row:any){
   ready,pending:ready&&c.pending?{id:c.pending.id,question:c.pending.question,retryAt:c.pending.until}:undefined,
   exchanges:ready?c.exchanges.map(publicExchange):[]};
 }
-export function reserveConversation(c:Conversation|undefined,limit:number,id:string,question:string,now:number,token:string):Conversation{
+export function reserveConversation(c:Conversation|undefined,limit:number,id:string,question:string,now:number,token:string,leaseMs=90000):Conversation{
  const prev=c||empty(),existing=prev.exchanges.find(e=>e.id===id)||prev.exchanges.find(e=>e.question===question&&e.reply.kind==='answer');
  if(existing){if(existing.question!==question)throw new FortuneError('IDEMPOTENCY_CONFLICT',409);return prev;}
  if(prev.closed||prev.used>=limit)throw new FortuneError('QUESTION_CONVERSATION_CLOSED',409);
@@ -38,7 +38,7 @@ export function reserveConversation(c:Conversation|undefined,limit:number,id:str
  }
  // Provider attempts and customer questions are separate budgets.
  if(prev.calls>=(limit+1)*6)throw new FortuneError('QUESTION_FOLLOWUP_SUPPORT',409);
- return {...prev,revision:prev.revision+1,calls:prev.calls+1,draft:undefined,continuation:undefined,pending:{id,question,token,until:now+90000,
+ return {...prev,revision:prev.revision+1,calls:prev.calls+1,draft:undefined,continuation:undefined,pending:{id,question,token,until:now+leaseMs,
   intentId:prev.pending?.intentId||prev.clarifyingIntent||id,attempts:(prev.pending?.attempts||0)+1}};
 }
 export function offerConversationContinuation(c:Conversation,previousCalls:number,now:number):Conversation{

@@ -79,7 +79,9 @@ export async function questionConversation(env:any,userId:string,id:string,body:
  const topic=followupTopic(question,row.snapshot,row.generationCheckpoint,current);
  const crisis=topic.intent.boundaries.includes('crisis');
  const intent={version:topic.intent.version,primary:topic.intent.primary,relation:topic.relation,source:'rules' as const};
- const next=reserveConversation(current,contract.followups,body.id,question,Date.now(),token);
+ // Cover the provider deadline plus token counting and durable storage before a retry may take over.
+ const timeoutMs=followupTimeoutMs(row.snapshot);
+ const next=reserveConversation(current,contract.followups,body.id,question,Date.now(),token,timeoutMs+30000);
  if(next===current)return row;
  const snapshot=row.snapshot;
  const locale=readingLocale(snapshot.locale);
@@ -96,9 +98,9 @@ export async function questionConversation(env:any,userId:string,id:string,body:
    ...(budgetGuide?{answerTargetChars:budgetGuide,answerLengthGuide:'answer의 text+reason+action을 합친 목표 분량이다. 질문에 필요한 새 설명·구체적인 사례·판단 조건으로 채우고 앞선 답변을 반복하지 않는다. 확인·지원·정정 답변은 억지로 늘리지 않는다.'}:{}),
    originalAnswers:row.chapters.filter((_:unknown,index:number)=>index!==row.generationCheckpoint?.historyChapter).map(compactOriginalAnswer),history:compactFollowupHistory(next.exchanges.map(e=>e.reply.usedLifeHistory ? {...e,reply:{...e.reply,text:""}} : e)),evidence:readerEvidence(explanationFacts(facts) as Evidence[])};
  const originalContext=buildFollowupContextInput(payload);
- let requestPayload:typeof payload & {evidenceDictionary?:ReturnType<typeof compactFollowupEvidence>['evidenceDictionary']}=payload;
+ let requestPayload=payload;
  let context=originalContext;
- if(JSON.stringify(payload.evidence).length>FOLLOWUP_CONTEXT_SAFE_CHARS){
+ if(originalContext.baseChars>FOLLOWUP_CONTEXT_SAFE_CHARS&&JSON.stringify(payload.evidence).length>FOLLOWUP_CONTEXT_SAFE_CHARS){
    const compact={...payload,...compactFollowupEvidence(payload.evidence)};
    const candidate=buildFollowupContextInput(compact);
    if(candidate.chars<context.chars){requestPayload=compact;context=candidate;}
@@ -136,7 +138,7 @@ export async function questionConversation(env:any,userId:string,id:string,body:
   }
   const response=crisis?null:await callGeminiText(env,sendInput,{
    ...(usedHistory ? {optionalPrompt:{baseline:input,allow:async()=>Boolean(await readHistory()),onOmitted:()=>{usedHistory=null;}}} : {}),
-   locale,outputRegister:'persona',systemPrompt,temperature:0.3,maxOutputTokens:Math.max(8192,2*(budgetGuide?Math.max(4096,tokensRequiredForChars(budgetGuide[1])):4096))+thinkingBudget,thinkingBudget,timeoutMs:followupTimeoutMs(snapshot),maxProviderAttempts:1,
+   locale,outputRegister:'persona',systemPrompt,temperature:0.3,maxOutputTokens:Math.max(8192,2*(budgetGuide?Math.max(4096,tokensRequiredForChars(budgetGuide[1])):4096))+thinkingBudget,thinkingBudget,timeoutMs,maxProviderAttempts:1,
    ...(tunaModel?{model:tunaModel}:{}),
    fallbackToWorkersAI:false,responseMimeType:'application/json',taskType:'yeongnyangi-followup',
    logContext:{requestId:id,sectionGroup:'followup',attempt:next.pending!.attempts},

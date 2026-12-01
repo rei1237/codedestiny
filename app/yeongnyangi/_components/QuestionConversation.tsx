@@ -29,7 +29,7 @@ export default function QuestionConversation({row,onRow,request,advisor='영냥�
     onRow(latest.fortune);return;
    }
    if(!intent.current)intent.current=pending?{id:pending.id,question:pending.question}:{id:c?.draft?.id||crypto.randomUUID(),question:(question||c?.draft?.question||'').trim()};
-   const data=request?await request('/conversation',intent.current!):await fortuneApi<{fortune:FortuneRecord}>(`requests/${row.id}/conversation`,intent.current!,{timeoutMs:75000});
+   const data=request?await request('/conversation',intent.current!):await fortuneApi<{fortune:FortuneRecord}>(`requests/${row.id}/conversation`,intent.current!,{timeoutMs:120000});
    onRow(data.fortune);intent.current=null;setQuestion('');
   }catch(e){
    setError(e instanceof Error&&(!row.locale||row.locale==='ko')?e.message:copy.error);

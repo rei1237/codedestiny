@@ -366,3 +366,20 @@ test('blocked followups keep the purchased language and entitlement in every sup
  }
  assert.equal(notices.size,RUNTIME_LOCALES.length);
 });
+
+test('a slow fusion answer keeps its reservation through the provider and storage deadline',async()=>{
+ const t=globalThis.__conversationTest;
+ t.row.snapshot.product={fishId:'omakase'};
+ let release;
+ t.barrier=new Promise(resolve=>{release=resolve;});
+ const start=Date.now(),now=Date.now;
+ const first=questionConversation({},user,id,body);
+ try{
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.ok(t.row.generationCheckpoint.conversation.pending.until>=start+120000);
+  Date.now=()=>start+91000;
+  await assert.rejects(questionConversation({},user,id,body),/QUESTION_FOLLOWUP_BUSY/);
+  assert.equal(t.calls,1);
+ }finally{Date.now=now;release();await first;}
+ assert.equal(t.row.generationCheckpoint.conversation.used,1);
+});
