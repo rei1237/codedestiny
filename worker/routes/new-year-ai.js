@@ -674,7 +674,7 @@ function buildJohuSummary(natalAnalysis) {
     moistType: johu.moistType,
     urgentElementKo: useful[0] || "",
     usefulElementsKo: useful,
-    climate: johu.season + " 월령과 원국을 함께 보면 " + climateLabels[johu.type] + "으로 평가합니다.",
+    climate: climateLabels[johu.type] ? johu.season + " 월령과 원국을 함께 보면 " + climateLabels[johu.type] + "으로 평가합니다." : "주어진 명식만으로는 따뜻한지 서늘한지 판단하기 어렵습니다.",
     reading: (useful.length ? useful.join("·") + "을 한난·조습의 보완 후보로 살핍니다. 최종 희용신은 억부와 종격 조건을 함께 확인합니다." : "한난·조습의 보완 오행을 따로 확정하지 않고 원국의 균형을 살핍니다.") + " 사주의 온도로 건강 상태를 판단하지 않습니다.",
   };
 }
@@ -822,7 +822,7 @@ function buildMonthlyDomainSignals({ element, branch, tenGod, relationToDayBranc
         : "건강은 큰 이상 없이 리듬을 지키면 좋은 달";
 
   return {
-    overall: { level: levelFromScore(overall), basis: overallBasis },
+    overall: approved && !verdict ? { level: "판정 보류", basis: "단일 용신을 확정하지 않아 이 달 전체의 길흉은 보류합니다. 월주와 원국의 실제 관계를 분야별로 살펴봅니다." } : { level: levelFromScore(overall), basis: overallBasis },
     money: { level: levelFromScore(money), basis: moneyBasis },
     love: { level: levelFromScore(love), basis: loveBasis },
     career: { level: levelFromScore(career), basis: careerBasis },
@@ -935,7 +935,8 @@ function calculateNewYearFortuneData(input, { authorityEnabled = false } = {}) {
     const coreMonth = coreMonthPillar(targetYear, month);
     const monthPillar = toKoreanGanzi(coreMonth);
     // 그 달의 운 판정(올해 세운이 바탕). 기회·주의와 총운 강약이 모두 이 판정을 따른다.
-    const luck = luckDynamicsFor(corePillars, { seun: coreTargetPillar, wolun: coreMonth, timeUnknown });
+    // Single-element fortune grades apply only to the older reading. Keep each month’s actual pillars, ten gods and interactions.
+    const luck = labels ? null : luckDynamicsFor(corePillars, { seun: coreTargetPillar, wolun: coreMonth, timeUnknown });
     const verdict = luck?.status === 'ok' ? luck.verdict : '';
     const stem = pillarStem(monthPillar);
     const branch = pillarBranch(monthPillar);
@@ -1013,10 +1014,10 @@ function calculateNewYearFortuneData(input, { authorityEnabled = false } = {}) {
       daewoonSewoon,
       domainSignals,
       // 원국 판정(최종 용신·조후·십간 짝)과 올해 판정. 대운 바탕은 connectNewYearTiming 이 대운을 붙일 때 다시 계산한다.
-      luckJudgement: {
+      ...(labels ? { natalStemPairs: buildNatalJudgementFacts(corePillars, { timeUnknown, candidateOnly: true })?.stemPairs || [] } : { luckJudgement: {
         natal: buildNatalJudgementFacts(corePillars, { timeUnknown }),
         year: buildLuckJudgement(corePillars, { seun: coreTargetPillar, label: `${targetYear}년`, timeUnknown }),
-      },
+      } }),
     },
     focus: {
       focusArea: input.focusArea,

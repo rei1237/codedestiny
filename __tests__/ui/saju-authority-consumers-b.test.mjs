@@ -105,6 +105,8 @@ test('찻집: 시각 미상은 보류', () => {
   const saju = teaCase(teaInput({ birthTime: '', birthTimeUnknown: true, includeBirthTime: false }), true);
   assert.equal(saju.approvedSaju.yongshinLabel, PENDING);
   assert.equal(saju.approvedSaju.status, 'pending');
+  assert.equal(saju.approvedSaju.gyeokguk, PENDING);
+  assert.ok(saju.keyPoints.includes('격국: '+PENDING));
 });
 
 // ── 3 유명인 ──

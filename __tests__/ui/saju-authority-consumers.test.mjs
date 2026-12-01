@@ -21,7 +21,7 @@ const clone = v => JSON.parse(JSON.stringify(v));
 const files = ['saju-ai-prompt.js', 'life-book-ai-saju.js', 'guardian-fortune/adapters/saju.js', 'fusion-fortune-prompt.js', 'guardian-fortune-prompt.js'];
 async function sandbox(old = false) {
   const entry = files.map(f => `export * from './worker/lib/${f}';`).join('\n')
-    + (old ? '' : "\nexport * from './worker/lib/saju-authority-consumer.js';\nexport * from './lib/saju/gyeokguk-authority.mjs';");
+    + (old ? '' : "\nexport * from './worker/lib/saju-luck-judgement.js';\nexport * from './worker/lib/saju-authority-consumer.js';\nexport * from './lib/saju/gyeokguk-authority.mjs';");
   const compiled = await build({ stdin: { contents: entry, resolveDir: root }, bundle: true, write: false,
     platform: 'node', format: 'cjs', target: 'es2022', plugins: [{ name: 'no-swiss-db-provider', setup(b) {
       b.onResolve({ filter: /.*/ }, args => {
@@ -129,6 +129,10 @@ test('life-book, guardian and fusion prompt projections retain the same ID and c
   ctx.expertSubchapterPromptLines = expertSubchapterPromptLines;
   ctx.sajuTemperamentPromptLines =() => { throw Error('LEGACY_REJUDGEMENT'); };
   load(ctx, 'worker/routes/life-book-ai.js', ['buildSectionSchema', 'lifeBookLuckJudgement', 'buildSectionPrompt']);
+  ctx.buildNatalJudgementFacts = api.buildNatalJudgementFacts;
+  const upcoming = ctx.lifeBookLuckJudgement(slice,{kind:'chapter',planVersion:2},false);
+  assert.equal(upcoming?.natal?.yongsin, undefined);
+  assert.equal(upcoming?.periods, undefined);
   const chapter = ctx.buildSectionPrompt({ birthInfo: sample }, slice, { kind: 'chapter', index: 0, title: '일의 방향', minChars: 100, targetChars: 150, minAdvice: 1 });
   assert.match(chapter, /후보는 확정 용신이 아닙니다/);
   assert.match(chapter, new RegExp(pin.analysis.evidence.natalAnalysisId));

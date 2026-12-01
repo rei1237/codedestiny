@@ -15,6 +15,14 @@ test('원국 판정 사실은 최종 용신(방법·이유)과 조후 요약을 
   assert.ok(facts.climate.summary);
 });
 
+test('후보 판정은 확정 용신을 싣지 않고 실제 천간 짝 근거를 그대로 보존한다', () => {
+  const pillars = { year: '壬子', month: '己酉', day: '甲寅', hour: '丙寅' };
+  const standard = buildNatalJudgementFacts(pillars);
+  const candidate = buildNatalJudgementFacts(pillars,{ candidateOnly:true });
+  assert.ok(standard.stemPairs.length);assert.deepEqual(candidate.stemPairs,standard.stemPairs);
+  assert.equal(candidate.yongsin,undefined);
+});
+
 test('원국 천간 사이의 십간 짝 규칙만 싣는다(己土濁壬)', () => {
   const facts = buildNatalJudgementFacts({ year: '壬子', month: '己酉', day: '甲寅', hour: '丙寅' });
   assert.ok(facts.stemPairs.some((line) => /己.*壬.*흐리게/.test(line)), JSON.stringify(facts.stemPairs));

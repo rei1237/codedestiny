@@ -1,5 +1,6 @@
 import { sha256Text } from '../../lib/sha256-text.mjs';
 import { buildApprovedNatalAnalysis, projectApprovedGyeokguk, GYEOKGUK_AUTHORITY_VERSION } from '../../lib/saju/gyeokguk-authority.mjs';
+import { legacyJongShape } from '../../lib/saju/natal-core/index.mjs';
 import { authorityText } from '../../lib/saju/gyeokguk-authority-copy.mjs';
 
 const positions = ['year', 'month', 'day', 'hour'];
@@ -90,7 +91,12 @@ export function approvedSajuLabels(pillars = {}) {
   const { authority, core, gyeokgukAnalysis: g, yongshinAnalysis: y, reading } = projectApprovedGyeokguk(rows);
   const names = y.usefulCandidateNames;
   const johu = [...new Set([...(core.yongshin.johu?.hanNan?.elements || []), ...(core.yongshin.johu?.joSeup?.elements || [])])];
-  return { ...authority, status: y.status, gyeokguk: g.finalGyeokguk, gyeokgukStatus: g.status, gyeokgukReason: g.judgmentReason,
+  const { season, hourKnown, complete, hanNan, joSeup, needLevel, supplements } = core.climate;
+  return { ...authority, status: y.status, gyeokguk: g.status === 'pending' ? authorityText('unknown') : g.finalGyeokguk,
+    gyeokgukStatus: g.status, gyeokgukReason: g.judgmentReason, specialDecision: g.specialDecision, adoptedSpecialId: g.adoptedSpecialId,
+    strengthScore: core.strength.complete ? core.strength.score : null,
+    jong: g.status === 'pending' ? { isJong: null } : { ...legacyJongShape(core) },
+    climate: { season, hourKnown, complete, hanNan, joSeup, needLevel, supplements },
     strength: authorityText(!core.strength.complete ? 'unknown' : core.strength.isStrong ? 'strong' : 'weak'),
     isStrong: core.strength.complete ? core.strength.isStrong : null,
     candidates: [...y.usefulCandidates], candidateNames: [...names],
@@ -103,7 +109,10 @@ export function approvedSajuLabels(pillars = {}) {
 /** buildSajuNatalAnalysis 결과 위에 승인 판정을 덮는다. 원본의 강약·용신이 신규 결과로 새지 않게 한다. */
 export function overlayApprovedNatalAnalysis(analysis, labels) {
   return { ...analysis,
-    power: analysis.power ? { ...analysis.power, isStrong: labels.isStrong, yongshin: labels.candidates, kijishin: [], johuYongshin: labels.johuCandidates } : analysis.power,
+    power: analysis.power ? { dayEl: analysis.power.dayEl, parEl: analysis.power.parEl, isStrong: labels.isStrong, score: labels.strengthScore,
+      yongshin: labels.candidates, kijishin: [], johuYongshin: labels.johuCandidates, yongshinPolicy: labels.calculationVersion } : analysis.power,
+    jong: labels.jong,
+    johu: { ...labels.climate, type: labels.climate.hanNan.type, moistType: labels.climate.joSeup.type, score: labels.climate.hanNan.score ?? null },
     analysisBasis: labels.calculationVersion, strength: labels.strength,
     usefulGod: `${labels.yongshinLabel}. ${labels.yongshinExplanation}`, unfavorableGod: labels.gisinLabel,
     limitation: labels.yongshinExplanation };
@@ -145,7 +154,7 @@ export function lifeBookPillars(raw) {
 
 /** 프롬프트·화면에 함께 싣는 승인 판정 요약. 보류면 격국 이름도 보류로 보여 준다(시주에 따라 갈리는 후보이기 때문). */
 export function approvedSajuFacts(labels) {
-  return { status: labels.status, gyeokguk: labels.gyeokgukStatus === 'pending' ? authorityText('unknown') : labels.gyeokguk,
+  return { projectionVersion: 'candidate-facts-v1', status: labels.status, gyeokguk: labels.gyeokgukStatus === 'pending' ? authorityText('unknown') : labels.gyeokguk,
     gyeokgukStatus: labels.gyeokgukStatus, gyeokgukReason: labels.gyeokgukReason, strength: labels.strength, isStrong: labels.isStrong,
     yongshinLabel: labels.yongshinLabel, yongshinExplanation: labels.yongshinExplanation, gisinLabel: labels.gisinLabel,
     candidateNames: labels.candidateNames, johuCandidateNames: labels.johuCandidateNames, promptRules: labels.promptRules,
@@ -176,7 +185,8 @@ export function overlayApprovedLifeBookChart(raw, labels = approvedSajuLabels(li
   return { ...raw, strength: labels.strength, usefulGod: labels.yongshinLabel, unfavorableGod: labels.gisinLabel, approvedSaju: facts,
     ...(raw.natalAnalysis ? { natalAnalysis: overlayApprovedNatalAnalysis(raw.natalAnalysis, labels) } : {}),
     ...(season ? { seasonalBalance: { ...season, adjustment: labels.yongshinExplanation,
-      runtimeInterpretation: { ...season.runtimeInterpretation, isStrong: labels.isStrong, yongshin: labels.candidates, kijishin: [],
+      runtimeInterpretation: { powerScore: labels.strengthScore, isStrong: labels.isStrong, yongshin: labels.candidates, kijishin: [],
+        johuType: labels.climate.hanNan.type, jongCandidate: labels.jong.name || '',
         johuCandidates: labels.johuCandidateNames, limitation: labels.yongshinExplanation } } } : {}),
     ...(raw.shinsal ? { shinsal: withoutSingleYongshinText(raw.shinsal) } : {}),
     ...(gyeokguk ? { advancedFactors: { ...withoutSingleYongshinText(raw.advancedFactors), gyeokguk: { ...gyeokguk, finalGyeokguk: facts.gyeokguk, finalType: null,
@@ -206,7 +216,8 @@ export function connectLifeBookSajuAuthority(raw, options = {}) {
   const analysis = pinned.analysis, reading = analysis.evidence.reading;
   return {
     ...raw, sajuAuthority: pinned, natalAnalysis: analysis,
-    calculationMeta: { ...raw.calculationMeta, analysisVersion: pinned.calculationVersion, natalAnalysisId: analysis.evidence.natalAnalysisId },
+    calculationMeta: { ...raw.calculationMeta, analysisVersion: pinned.calculationVersion, natalAnalysisId: analysis.evidence.natalAnalysisId,
+      ...(!options.stored ? { approvedSajuProjection: 'candidate-facts-v1' } : {}) },
     strength: analysis.dayMaster.strength,
     usefulGod: authorityText('singleUnresolved'), unfavorableGod: authorityText('notEvaluated'),
     elementBalance: { status: 'not-evaluated' },

@@ -1405,7 +1405,7 @@ const SECTION_SAJU_BASE_ROOTS = Object.freeze([
   "seasonalBalance",
   "calculationMeta",
 ]);
-const CALCULATION_META_PROMPT_KEYS = Object.freeze(["available", "timeUnknown", "birthTimeUnknown", "limitation"]);
+const CALCULATION_META_PROMPT_KEYS = Object.freeze(["available", "timeUnknown", "birthTimeUnknown", "limitation", "approvedSajuProjection"]);
 
 function pickSajuSlice(sajuResult, evidenceRefs = []) {
   if (!sajuResult || typeof sajuResult !== "object") return sajuResult;
@@ -1464,8 +1464,10 @@ function lifeBookLuckJudgement(sajuSlice, section, lifeFortune) {
   if (!sajuSlice || section.kind === "frame" || !(Number(section.planVersion) >= (lifeFortune ? 3 : 2))) return null;
   const pillars = { year: sajuSlice.yearPillar, month: sajuSlice.monthPillar, day: sajuSlice.dayPillar, hour: sajuSlice.hourPillar };
   const timeUnknown = sajuSlice.calculationMeta?.timeUnknown === true || sajuSlice.calculationMeta?.birthTimeUnknown === true;
-  const natal = buildNatalJudgementFacts(pillars, { timeUnknown });
+  const candidateOnly = sajuSlice.calculationMeta?.approvedSajuProjection === 'candidate-facts-v1';
+  const natal = buildNatalJudgementFacts(pillars, { timeUnknown, candidateOnly });
   if (!natal) return null;
+  if (candidateOnly) return { natal };
   const roots = new Set((section.evidenceRefs || []).map(evidenceRefRoot));
   const luck = sajuSlice.majorLuck;
   const current = luck?.currentCycle;

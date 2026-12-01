@@ -312,8 +312,10 @@ export function buildLoveSecretLuckJudgement(sajuResult = {}, groupKey = "core")
   const my = sajuResult.myChart || {};
   const pillars = { year: my.yearPillar, month: my.monthPillar, day: my.dayPillar, hour: my.hourPillar };
   const timeUnknown = my.calculationMeta?.timeUnknown === true || !clean(my.hourPillar);
-  const natal = buildNatalJudgementFacts(pillars, { timeUnknown });
+  const candidateOnly = my.approvedSaju?.projectionVersion === 'candidate-facts-v1';
+  const natal = buildNatalJudgementFacts(pillars, { timeUnknown, candidateOnly });
   if (!natal) return null;
+  if (candidateOnly) return { natal };
   const yearCount = LUCK_JUDGEMENT_YEARS[groupKey] || 0;
   const current = my.majorLuck?.currentCycle || null;
   const periods = yearCount ? [

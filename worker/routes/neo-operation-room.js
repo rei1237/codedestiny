@@ -678,8 +678,10 @@ function summarizeSajuMajorLuck(majorLuck) {
 function neoSajuLuckJudgement(chart, currentCycle, thisYear) {
   const pillars = { year: chart.yearPillar, month: chart.monthPillar, day: chart.dayPillar, hour: chart.hourPillar };
   const timeUnknown = chart.calculationMeta?.timeUnknown === true;
-  const natal = buildNatalJudgementFacts(pillars, { timeUnknown });
+  const candidateOnly = chart.approvedSaju?.projectionVersion === 'candidate-facts-v1';
+  const natal = buildNatalJudgementFacts(pillars, { timeUnknown, candidateOnly });
   if (!natal) return null;
+  if (candidateOnly) return { natal };
   const daeun = currentCycle?.pillar
     ? buildLuckJudgement(pillars, { daeun: currentCycle.pillar, label: `대운 ${currentCycle.startAge ?? "?"}~${currentCycle.endAge ?? "?"}세`, timeUnknown }) : null;
   const year = thisYear?.pillar
@@ -693,6 +695,7 @@ function summarizeSaju(chart) {
   const currentCycle = majorLuck?.currentCycle || null;
   const yearlyLuck = safeArray(chart.yearlyLuck).slice(0, 4);
   const thisYear = yearlyLuck[0] || null;
+  // This verdict requires one final useful element. Candidate-only charts retain their dated cycles and native relations.
   const luckJudgement = neoSajuLuckJudgement(chart, currentCycle, thisYear);
   return {
     method: "saju",

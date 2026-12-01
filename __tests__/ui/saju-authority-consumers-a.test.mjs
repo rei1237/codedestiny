@@ -6,7 +6,7 @@ import path from 'node:path';
 import { build } from 'esbuild';
 import { approvedSajuLabels, lifeBookPillars, overlayApprovedLifeBookChart } from '../../worker/lib/saju-authority-consumer.js';
 import { calculateLoveSecretAiSaju, normalizeLoveSecretAiInput } from '../../worker/lib/love-secret-ai-calculation.js';
-import { buildLoveSecretGroundingFacts } from '../../worker/lib/love-secret-ai-facts.js';
+import { buildLoveSecretGroundingFacts, buildLoveSecretLuckJudgement } from '../../worker/lib/love-secret-ai-facts.js';
 import { buildNeoBasisPayload } from '../../worker/lib/neo-operation-room-basis.js';
 import { buildNeoCompat } from '../../worker/lib/neo-operation-room-compat.js';
 import { calculateLifeBookAiSaju } from '../../worker/lib/life-book-ai-saju.js';
@@ -65,6 +65,30 @@ test('연애 비책: 시간 미상은 판정 보류를 유지한다', () => {
   clean(facts);
 });
 
+test('승인 소비자: 후보 판정에는 단일 용신·옛 억부 점수가 섞이지 않고 시각이 없으면 조후 축별 한계를 유지한다', () => {
+  for (const profile of [known, unknown]) {
+    const raw = calculateLifeBookAiSaju(profile);
+    const poisoned = { ...raw, natalAnalysis: { ...raw.natalAnalysis, power: { ...raw.natalAnalysis.power, score: 999, eokbuKijishin:['sentinel'] }, jong:{ isJong:true, name:'sentinel' } },
+      seasonalBalance:{ ...raw.seasonalBalance, runtimeInterpretation:{ powerScore:999, jongCandidate:'sentinel' } } };
+    const result = overlayApprovedLifeBookChart(poisoned);
+    const labels = approvedSajuLabels(lifeBookPillars(raw));
+    assert.equal(result.natalAnalysis.power.score, labels.strengthScore);
+    assert.equal(result.natalAnalysis.power.eokbuKijishin, undefined);
+    assert.equal(result.seasonalBalance.runtimeInterpretation.powerScore, labels.strengthScore);
+    assert.deepEqual(result.natalAnalysis.jong, labels.jong);
+    assert.equal(result.natalAnalysis.johu.type, labels.climate.hanNan.type);
+    assert.equal(result.natalAnalysis.johu.moistType, labels.climate.joSeup.type);
+    assert.doesNotMatch(JSON.stringify(result.natalAnalysis), /999|sentinel/);
+    if(profile.birthTimeUnknown)assert.equal(labels.strengthScore,null);
+    const love = calculateLoveSecretAiSaju(loveInput(profile),{ authorityEnabled:true });
+    const timing = buildLoveSecretLuckJudgement(love,'timing');
+    assert.equal(timing?.natal?.yongsin, undefined);assert.equal(timing?.periods, undefined);
+    const historical = structuredClone(love);delete historical.myChart.approvedSaju.projectionVersion;
+    assert.ok(buildLoveSecretLuckJudgement(historical,'timing').natal.yongsin);
+    assert.equal(result.majorLuck,raw.majorLuck);assert.equal(result.yearlyLuck,raw.yearlyLuck);
+  }
+});
+
 test('네오: 요약·근거·궁합이 후보 라벨을 쓰고 궁합 점수는 그대로다', () => {
   const self = calculateLifeBookAiSaju(known), other = calculateLifeBookAiSaju(partner);
   assert.match(neo.summarizeSaju(self).evidenceSummary, /용신 방향: /);
@@ -87,6 +111,8 @@ test('네오: 요약·근거·궁합이 후보 라벨을 쓰고 궁합 점수는
 test('네오: 시간 미상은 판정 보류다', () => {
   const summary = neo.summarizeSaju(overlayApprovedLifeBookChart(calculateLifeBookAiSaju(unknown)));
   assert.match(summary.evidenceSummary, /용신: 판정 보류/);
+  assert.equal(summary.gyeokguk, '판정 보류');
+  assert.equal(summary.luckJudgement?.natal?.yongsin, undefined);
   clean(buildNeoBasisPayload(summary));
 });
 

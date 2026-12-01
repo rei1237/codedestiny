@@ -41,14 +41,9 @@ export function judgementChart(pillars = {}, { timeUnknown = false } = {}) {
 const elList = (els = []) => els.map((el) => EL_KO[el]).filter(Boolean);
 
 /** 원국 판정: 최종 용신(방법·이유), 조후 요약, 원국 천간 사이의 십간 짝 규칙. */
-export function buildNatalJudgementFacts(pillars, { timeUnknown = false } = {}) {
+export function buildNatalJudgementFacts(pillars, { timeUnknown = false, candidateOnly = false } = {}) {
   const chart = judgementChart(pillars, { timeUnknown });
   if (!chart) return null;
-  const core = analyzeNatalCore(chart);
-  const methods = core.yongsinMethods;
-  const final = methods?.final;
-  if (!final) return null;
-  const climate = methods.johu?.climate;
   const stems = POSITIONS.filter(([, s]) => chart[s].g).map(([, s, ko]) => ({ ko, char: chart[s].g }));
   const stemPairs = [];
   for (const a of stems) for (const b of stems) {
@@ -56,6 +51,12 @@ export function buildNatalJudgementFacts(pillars, { timeUnknown = false } = {}) 
     const rel = stemPairRelation(a.char, b.char);
     if (rel?.rule && rel.direction !== 'reverse') stemPairs.push(`${a.ko}간 ${a.char} → ${b.ko}간 ${b.char}: ${rel.note}`);
   }
+  if (candidateOnly) return stemPairs.length ? { version: SAJU_LUCK_JUDGEMENT_VERSION, stemPairs: stemPairs.slice(0, 3) } : null;
+  const core = analyzeNatalCore(chart);
+  const methods = core.yongsinMethods;
+  const final = methods?.final;
+  if (!final) return null;
+  const climate = methods.johu?.climate;
   return {
     version: SAJU_LUCK_JUDGEMENT_VERSION,
     yongsin: {
