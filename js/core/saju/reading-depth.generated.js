@@ -1483,6 +1483,30 @@ var SajuReadingDepth = (() => {
       yongsinMethods: yongsinMethods({ chart, strength, special, counts, candidates })
     });
   }
+  function legacyJongShape(core) {
+    let out;
+    const adopted = core?.special?.adopted && core.special.candidates.find((c) => c.id === core.special.adopted);
+    if (!adopted || core.gyeokguk.family === "general") out = { isJong: false };
+    else {
+      const { byEl, total } = core.counts;
+      const share2 = ((byEl[adopted.dominant] || 0) + (adopted.second && adopted.second !== adopted.dominant ? byEl[adopted.second] || 0 : 0)) / (total || 1) * 100;
+      const merged = adopted.family === "transform" ? { [core.dayMaster.stem]: true, [adopted.partner]: true } : {};
+      out = {
+        isJong: true,
+        isGaJong: adopted.isGa === true,
+        dominant: adopted.dominant,
+        parEl: adopted.second,
+        pct: share2.toFixed(0),
+        name: adopted.name,
+        dayEl: core.dayMaster.el,
+        heHaPriority: adopted.family === "transform",
+        ganHeMerged: merged,
+        jiHeMerged: {}
+      };
+    }
+    Object.defineProperty(out, "natalCore", { value: core, enumerable: false });
+    return out;
+  }
 
   // worker/lib/saju-gyeokguk.js
   function natalCoreFromPillarRows(pillarRows, dayStem) {
@@ -2056,12 +2080,18 @@ var SajuReadingDepth = (() => {
     const { authority, core, gyeokgukAnalysis: g, yongshinAnalysis: y, reading } = projectApprovedGyeokguk(rows);
     const names = y.usefulCandidateNames;
     const johu = [.../* @__PURE__ */ new Set([...core.yongshin.johu?.hanNan?.elements || [], ...core.yongshin.johu?.joSeup?.elements || []])];
+    const { season, hourKnown, complete, hanNan, joSeup, needLevel, supplements } = core.climate;
     return {
       ...authority,
       status: y.status,
-      gyeokguk: g.finalGyeokguk,
+      gyeokguk: g.status === "pending" ? authorityText("unknown") : g.finalGyeokguk,
       gyeokgukStatus: g.status,
       gyeokgukReason: g.judgmentReason,
+      specialDecision: g.specialDecision,
+      adoptedSpecialId: g.adoptedSpecialId,
+      strengthScore: core.strength.complete ? core.strength.score : null,
+      jong: g.status === "pending" ? { isJong: null } : { ...legacyJongShape(core) },
+      climate: { season, hourKnown, complete, hanNan, joSeup, needLevel, supplements },
       strength: authorityText(!core.strength.complete ? "unknown" : core.strength.isStrong ? "strong" : "weak"),
       isStrong: core.strength.complete ? core.strength.isStrong : null,
       candidates: [...y.usefulCandidates],
