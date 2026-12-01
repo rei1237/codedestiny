@@ -21707,7 +21707,7 @@ function renderSkillTree(p, natal){
   }
   area.setAttribute('data-skilltree-ui-marker','skilltree-rpg-v20260613');
   var dg=p.d.g;
-  var pw=window.__cdShownPower||G_POWER, jg=G_JONG;
+  var pw=window.__cdShownPower||G_POWER, jg=window.__cdShownPower?null:G_JONG;
   var dayEl=(GAN[dg]&&GAN[dg].e)||'earth';
   var elKo={wood:'목',fire:'화',earth:'토',metal:'금',water:'수'};
   var seasonEl=(p.m&&JI[p.m.j]&&JI[p.m.j].e)||'';
@@ -21874,7 +21874,7 @@ function renderSkillTree(p, natal){
     +'<div class="sk-exp-wrap"><div class="sk-exp-bar" style="width:'+expPct+'%"></div></div>'
     +'<div class="sk-exp-label">성장 흐름 '+_rpgEsc(expPct)+' / 100 &nbsp;→&nbsp; CH.'+_rpgEsc(chapter+1)+'</div>'
     +'</div>'
-    +'<div class="sk-day-badge">일간: <b>'+_rpgEsc(dg)+'</b> ('+_rpgEsc((GAN[dg]||{}).n||'')+') &nbsp;·&nbsp; 월령 '+_rpgEsc(seasonName)+' &nbsp;·&nbsp; '+(pw&&pw.isStrong?'⬆️ 신강':'⬇️ 신약')+(jg&&jg.isJong?' &nbsp;·&nbsp; 🌀 종격':'')+'</div>'
+    +'<div class="sk-day-badge">일간: <b>'+_rpgEsc(dg)+'</b> ('+_rpgEsc((GAN[dg]||{}).n||'')+') &nbsp;·&nbsp; 월령 '+_rpgEsc(seasonName)+' &nbsp;·&nbsp; '+(pw&&pw.strengthPending?'강약 판정 보류':pw&&pw.isStrong?'⬆️ 신강':'⬇️ 신약')+(jg&&jg.isJong?' &nbsp;·&nbsp; 🌀 종격':'')+'</div>'
     +'</div>'
     +'<div>'
     +'<div class="sk-stat-title">오행 스탯</div>'

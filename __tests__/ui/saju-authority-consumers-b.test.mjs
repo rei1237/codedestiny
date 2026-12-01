@@ -345,6 +345,9 @@ test('유료 섹션: 승인값 켜면 후보만 보이고, 시각 미상은 판�
       }
     }
   }
+  const skill = render('rpt_skillTreeCard', unknown);
+  assert.match(skill, /강약 판정 보류/);
+  assert.doesNotMatch(skill, /⬇️ 신약|⬆️ 신강|종격 모드/);
   assert.match(render('section_summary', unknown), /판정 보류/);
   assert.doesNotMatch(render('section_summary', known), /판정 보류/);
 });
