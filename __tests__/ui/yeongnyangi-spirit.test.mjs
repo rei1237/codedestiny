@@ -77,3 +77,19 @@ test('anonymous share has no input or private result URL',()=>{
   assert.doesNotMatch(buildSpiritShare('private name 1990').text,/private name|1990/);
   assert.doesNotMatch(JSON.stringify(spiritShare),/1997|q1|id=|507f|재회할까요/);
 });
+
+test('the five paid spirit requests answer first and explain distinct choices from the reader’s own evidence',async()=>{
+  const requests=[];
+  const provider=new StructuredChapterProvider({generate:async r=>{requests.push(r);return {result:{},provider:'mock',model:'mock'};}});
+  for(const chapter of manifest)await provider.generateChapter({chapter,analysis,previous:[]});
+  const expected=[/모든 질문에 각각 답/,/확인된 상황.*추측/,/자신의 관계 속 선택 습관/,/기다림의 기준/,/스스로 할 수 있는 행동/];
+  for(const [i,request] of requests.entries()){
+    const rules=JSON.parse(request.domainRules);
+    assert.equal(request.maxProviderAttempts,1);
+    assert.match(rules.chapter.focus,expected[i]);
+    assert.equal(rules.assignedQuestions.length,i===0?2:0);
+    assert.deepEqual(request.calculatedData.facts,spiritEvidence(context).facts);
+    assert.equal(rules.spiritContract.structuredEvidence.facts[0].value.subject,'질문자 본인만');
+  }
+  assert.equal(requests.length,5);
+});

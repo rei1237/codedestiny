@@ -152,3 +152,36 @@ test('free horary exports a native result directive in every language without pr
   }
  }
 });
+
+test('paid prashna preserves the boundary in each contracted action block and delivers both stages',async()=>{
+  const question='지금은 어떤 선택을 하는 게 좋을까요?';
+  const context=api.projectQuestionChart(chart,{...input,mode:'prashna-v1',question}).context;
+  const chapters=api.questionSkyTwoStageManifest(context);
+  const sky={...input,mode:'prashna-v1',question,evidenceVersion:chapters[0].version};
+  const consultation={...api.createConsultation(question,'space',api.consultationClock('Asia/Seoul',now),chapters),questionSky:sky,questions:[]};
+  const analysis={question,contexts:{[context.domain]:context},signals:[],themes:[],consultation};
+  const previous=[];
+  for(const chapter of chapters){
+    const followupQuestion=chapter.ordinal===1?'선택을 바꿀 조건은 무엇일까요?':undefined;
+    const requestInput={chapter,analysis,previous,followupQuestion};
+    let request;
+    await new api.StructuredChapterProvider({generate:async r=>{request=r;return {result:{},provider:'mock',model:'mock'};}}).generateChapter(requestInput);
+    const rules=JSON.parse(request.domainRules);
+    assert.equal(request.maxProviderAttempts,1);
+    assert.deepEqual(rules.sectionContract.map(s=>s.id),chapter.ordinal===0?['verdict','evidence','action']:['detail','evidence','options','plan']);
+    assert.equal(rules.twoStageQuestionSky.followupQuestion,followupQuestion);
+    assert.match(rules.sectionContract.find(s=>s.id===(chapter.ordinal===0?'evidence':'options')).instruction,chapter.ordinal===0?/질문 순간.*일상말.*타고난 성격/:/선택지마다.*부담.*조건/);
+    const candidate=await new api.MockChapterProvider().generateChapter({...requestInput,analysis:{...analysis,consultation:undefined}});
+    const pattern=context.facts[0].value.patterns[0];
+    candidate.blocks.find(b=>b.id==='evidence').paragraphs.push(chapter.ordinal===0?pattern.resource:pattern.connection);
+    const action=candidate.blocks.find(b=>b.id===(chapter.ordinal===0?'action':'plan'));
+    const instruction=chapter.ordinal===0?'지금은 연락을 쉬고 내 선택을 먼저 정리해 보자.':'상대가 정한 경계를 존중하며 내가 지킬 약속을 적어 보자.';
+    candidate.blocks[0].paragraphs.push(instruction);
+    assert.throws(()=>api.validateChapter(candidate,requestInput),/SPIRIT_BOUNDARY_REQUIRED/);
+    candidate.blocks[0].paragraphs.pop();
+    action.paragraphs.push(instruction);
+    assert.equal(candidate.advice,'');
+    previous.push(api.validateChapter(candidate,requestInput));
+  }
+  assert.equal(previous.length,2);
+});

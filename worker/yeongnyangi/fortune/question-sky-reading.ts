@@ -20,8 +20,8 @@ export function questionSkyTwoStageManifest(context:DomainContext):ChapterSpec[]
       excludes:['실제 소재지','속마음 단정','사건 날짜 보장'],periodScope:SKY_TIMING,minimumChars:3000,targetChars:[3000,3400],outputTokens:8192,
       requiredSections:['핵심 답','근거','지금 할 행동'],sections:[
         {id:'verdict',title:'핵심 답',role:'interpretation',instruction:'첫 문장은 결론이다. 질문을 복창하거나 재진술하지 않는다.',minimumChars:600,targetChars:[700,850]},
-        {id:'evidence',title:'근거',role:'interpretation',instruction:'계산된 상징 1~2개만 쉬운 말로 연결한다.',minimumChars:1500,targetChars:[1600,1800]},
-        {id:'action',title:'지금 할 행동',role:'action',instruction:'시기·조건의 한계와 지금 할 행동 딱 한 가지를 제시한다.',minimumChars:900,targetChars:[1000,1150]},
+        {id:'evidence',title:'근거',role:'interpretation',instruction:'질문 순간에 계산한 상징 1~2개를 짚고, 처음 나오는 용어는 일상말로 푼다. 그 뜻이 이번 선택에 언제 도움이 되고 언제 부담이 될지 가정한 장면 하나로 보여 준다. 질문 순간의 하늘에서 타고난 성격이나 실제 겪은 일을 추정하지 않는다.',minimumChars:1500,targetChars:[1600,1800]},
+        {id:'action',title:'지금 할 행동',role:'action',instruction:'알 수 있는 범위를 밝힌 뒤 지금 할 행동 하나를 제시한다. 연락 거부가 있다면 이 행동 소절에서 경계를 지키는 방법을 설명한다.',minimumChars:900,targetChars:[1000,1150]},
       ]},
     {id:'question-sky-v3-deep',ordinal:1,title:'심화 상담',part:'영냥 신점',theme:'timing',version:QUESTION_SKY_TWO_STAGE_VERSION,
       systems:[context.domain],factSelectors,focus:'심화 질문에만 답한다. 1차 결론과 문장을 요약하거나 반복하지 않고 시기 구간·선택지 비교·상황별 분기·실행 계획의 새 정보만 제시한다.',
@@ -29,8 +29,8 @@ export function questionSkyTwoStageManifest(context:DomainContext):ChapterSpec[]
       requiredSections:['심화 판단','근거','선택지와 조건','실행 계획'],sections:[
         {id:'detail',title:'심화 판단',role:'interpretation',instruction:'심화 질문에 대한 새 판단을 바로 제시한다.',minimumChars:1700,targetChars:[1800,2000]},
         {id:'evidence',title:'근거',role:'interpretation',instruction:'1차와 다른 계산 근거 또는 같은 근거의 새 연결만 설명한다.',minimumChars:2300,targetChars:[2400,2600]},
-        {id:'options',title:'선택지와 조건',role:'example',instruction:'선택지 비교 또는 상황별 분기를 구체적으로 풀어낸다.',minimumChars:2200,targetChars:[2300,2500]},
-        {id:'plan',title:'실행 계획',role:'action',instruction:'사용자가 통제할 수 있는 실행 계획과 관찰 기준으로 끝낸다.',minimumChars:1800,targetChars:[1900,2100]},
+        {id:'options',title:'선택지와 조건',role:'example',instruction:'심화 질문의 선택지마다 얻는 점과 감수할 부담을 짚는다. 어떤 조건이 달라지면 다른 선택이 나을지 가정한 장면으로 설명한다.',minimumChars:2200,targetChars:[2300,2500]},
+        {id:'plan',title:'실행 계획',role:'action',instruction:'사용자가 직접 할 일과 판단을 다시 살필 신호로 끝낸다. 연락 거부가 있다면 이 실행 계획에서 상대의 경계를 존중한다.',minimumChars:1800,targetChars:[1900,2100]},
       ]},
   ];
 }
@@ -96,5 +96,10 @@ export function validateSkyChapter(body:ChapterBody,context:DomainContext,sky:Sk
     if(!value||!phrases(value.patterns).some(s=>answer.reason.includes(s)))throw new FortuneError('SPIRIT_ANSWER_EVIDENCE_MISSING');
     if(answer.timing!==SKY_TIMING)throw new FortuneError('UNSUPPORTED_SPIRIT_TIMING');
   }
-  if(sky.boundary&&!/경계|존중|멈|쉬/.test(body.advice))throw new FortuneError('SPIRIT_BOUNDARY_REQUIRED');
+  if(sky.boundary){
+    const action=sky.evidenceVersion===QUESTION_SKY_TWO_STAGE_VERSION
+      ? body.blocks?.filter(block=>block.id==='action'||block.id==='plan').flatMap(block=>block.paragraphs).join(' ')
+      : body.advice;
+    if(!/경계|존중|멈|쉬/.test(action||''))throw new FortuneError('SPIRIT_BOUNDARY_REQUIRED');
+  }
 }

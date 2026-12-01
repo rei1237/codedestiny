@@ -216,3 +216,16 @@ test('symbolic purchases preserve all 12 locales, separate identities, native he
  }
  assert.equal(globalThis.__spiritTest.calls,callsBefore);
 });
+
+test('new spirit and prashna preparations require a reader question even with a selected topic',async()=>{
+  const selected=[body,{mode:'prashna-v1',productId:'saju_flounder',questionSky:{topic:'reunion',cityId:'seoul',localTime:'2026-09-21T10:00'}}];
+  const {rows,calls}=globalThis.__spiritTest;
+  const existingCount=rows.size;
+  for(const form of selected){
+    for(const question of [undefined,'','  ']){
+      await assert.rejects(prepareFortune(env,'question-required-reader',{...form,question}),/SPIRIT_INPUT_REQUIRED|QUESTION_SKY_INPUT/);
+    }
+  }
+  assert.equal(rows.size,existingCount);
+  assert.equal(globalThis.__spiritTest.calls,calls);
+});
