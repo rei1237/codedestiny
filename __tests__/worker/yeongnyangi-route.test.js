@@ -8,6 +8,8 @@ const attendance=jest.fn(),attend=jest.fn(),unlock=jest.fn(),freeRead=jest.fn(),
 const horary=jest.fn(),location=jest.fn();
 jest.unstable_mockModule('../../worker/yeongnyangi/fortune/free/horary.ts',()=>({prepareHoraryPrompt:horary}));
 jest.unstable_mockModule('../../worker/yeongnyangi/fortune/question-sky.ts',()=>({resolveCurrentLocation:location}));
+const loadSelfLifeCalibration=jest.fn();
+jest.unstable_mockModule('../../worker/lib/life-calibration-compute.js',()=>({loadSelfLifeCalibration}));
 const profilesHandler=jest.fn();
 const find=jest.fn(),select=jest.fn(),sort=jest.fn(),limit=jest.fn(),lean=jest.fn();
 const maxTimeMS=jest.fn();
@@ -108,7 +110,12 @@ test('past-experience survey years are read for the authenticated owner, never c
 test('payload owner is ignored; authenticated owner is passed to the service',async()=>{
   const body={userId:'someone-else',profileId:'profile',productId:'saju_mackerel'};
   const response=await handleYeongnyangiRoutes(request('requests','POST',body),env);
-  expect(response.status).toBe(201);expect(prepare).toHaveBeenCalledWith(env,userId,body);
+  expect(response.status).toBe(201);
+  expect(prepare).toHaveBeenCalledWith(env,userId,body,{loadLifeHistory:expect.any(Function)});
+  expect(loadSelfLifeCalibration).not.toHaveBeenCalled();
+  const ownedSelection = {userId,profileId:body.profileId};
+  await prepare.mock.calls[0][3].loadLifeHistory(env,ownedSelection);
+  expect(loadSelfLifeCalibration).toHaveBeenCalledWith(env,ownedSelection);
 });
 test.each(['activate','generate'])('repeat %s requests target the same owned consultation',async action=>{
   for(let i=0;i<2;i++)expect((await handleYeongnyangiRoutes(request(`requests/${id}/${action}`,'POST',{}),env)).status).toBe(action==='generate'?202:200);
