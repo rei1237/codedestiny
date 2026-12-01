@@ -1353,13 +1353,7 @@ export async function generateFusionFortuneWithRealLLM({
   const groups = fusionGroupsForStage(stageNumber, context);
   if (!groups.length) throw Object.assign(new Error("FUSION_FORTUNE_INVALID_STAGE"), { code: FUSION_FORTUNE_ERROR_CODES.INVALID_INPUT });
   const prior = priorResult && typeof priorResult === "object" ? priorResult : {};
-  // Keep a purchased verdict for display; never reuse prose from its personalized call in later requests.
-  const promptSections = sections => {
-    if (!readHistory) return sections;
-    const verdict = groups.find(group => group.keys.includes("finalVerdict"));
-    if (!verdict) return sections;
-    return Object.fromEntries(Object.entries(sections).filter(([key]) => !verdict.keys.includes(key)));
-  };
+  const personalizedKeys = new Set();
   // 🔴 데드라인 시계는 요청 시작 시점(결제 증빙 직후)부터 돈다. 컨텍스트 빌드(6개 계산기)가
   //    LLM 그룹보다 먼저 같은 예산을 소모하므로, 여기서 새로 시작하면 컨텍스트 시간이 예산에
   //    안 잡혀 Cloudflare 엣지 한도(~100s)를 넘겨 요청이 도중에 죽는다.
@@ -1446,7 +1440,7 @@ export async function generateFusionFortuneWithRealLLM({
     if (context.version === FUSION_EXPERT_VERSION && group.stage === 1) await emitFusionFortuneStage(onStage, group.id, { phase: "analysis_start", status: "running" });
     // responseSchema below already carries every key, descriptor and array minimum.
     // Keep the display prompt intact; send each schema only once to the provider.
-    const groupPrompt = buildFusionGroupCallPrompt({ context, group, priorSections: promptSections({ ...prior, ...merged }), extraInstruction, referenceDate: now, env });
+    const groupPrompt = buildFusionGroupCallPrompt({ context, group, priorSections: { ...prior, ...merged }, extraInstruction, referenceDate: now, env });
     groupPrompt.systemPrompt = appendQuestionFit(groupPrompt.systemPrompt,{service:'fusion-fortune',question:input.concern,owner:'integration and verdict: final synthesis; existing consultationPlan question assignments remain',locale:input.locale});
     let model = modelFor(group);
     if (Number(attemptCounts[attemptId] || 0) >= attemptLimit) return { ok: savedValid, group, value: savedValid ? saved : undefined, issue: "budget_exhausted" };
@@ -1543,6 +1537,7 @@ export async function generateFusionFortuneWithRealLLM({
     const rawPicked = pickKeys(parsed.value, group.keys);
     const picked = normalizeFusionProseWhitespace(rawPicked);
     if (appliedHistory && typeof picked.finalVerdict?.rationale === "string") {
+      group.keys.forEach(key => personalizedKeys.add(key));
       picked.finalVerdict.rationale = guardLifeHistoryContradiction(picked.finalVerdict.rationale, appliedHistory.facts).text;
     }
     if (isPremiumFusion(context)) {
@@ -1630,7 +1625,7 @@ export async function generateFusionFortuneWithRealLLM({
     const model = modelFor(group);
     if (profile.contextCache === false || contextCaches.has(model) || remainingMs() <= profile.tailReserveMs) continue;
     contextCaches.set(model, await createGeminiContextCache(env, {
-      prefix: buildFusionSectionPromptPrefix({ context, stage: stageNumber, priorSections: promptSections(prior) }),
+      prefix: buildFusionSectionPromptPrefix({ context, stage: stageNumber, priorSections: prior }),
       systemPrompt: buildFusionSectionSystemPrompt(context),
       model,
       reasoningTask: isPremiumFusion(context) && model === groupModel(group) ? fusionReasoningTask(group) : undefined,
@@ -1677,7 +1672,7 @@ export async function generateFusionFortuneWithRealLLM({
         extraInstruction: [
           repeatedGroups.includes(group) ? buildFusionRepeatInstruction() : "",
           !repeatedGroups.includes(group) && failedGroups.includes(group) ? buildFusionShortfallInstruction(group, countFusionGroupChars(merged, group)) : "",
-          buildFusionDuplicateInstruction(group, duplicates),
+          buildFusionDuplicateInstruction(group, duplicates.filter(item => !item.keys.some(key => personalizedKeys.has(key)))),
           thinGroups.includes(group) ? buildFusionEvidenceInstruction(evidenceTokens.get(group.id)) : "",
         ].filter(Boolean).join("\n\n"),
         progress: repairProgress,
