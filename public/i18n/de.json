@@ -2052,7 +2052,7 @@
       "byline": "Über Park Byeong-ha (Neo), Myeongri-Fachmann",
       "title": "Ausgewählte Beratungen, gestaltet von einem Myeongri-Fachmann mit 10 Jahren Erfahrung",
       "freeTitle": "Erst kostenlos",
-      "miniGames": "Mini-Orakelspiele",
+      "miniGames": "Kurze Orakel",
       "freeSaju": "Kostenloses Manseryeok",
       "freeSajuNote": "Sofort mit deinem Geburtsdatum",
       "freeToday": "Tageshoroskop",
@@ -2073,10 +2073,11 @@
       "allEyebrow": "ALL FORTUNES",
       "consultTitle": "1:1-Beratung",
       "directoryTitle": "Alle Deutungen ansehen",
-      "miniGamesDesc": "10 Spiele: Poker, Omikuji, FPTI …",
-      "miniGamesAria": "Alle Mini-Orakelspiele ansehen",
-      "miniGamesAlt": "Titelbild der Mini-Orakelspiele",
-      "otherTitle": "Weitere unterhaltsame Deutungen"
+      "miniGamesDesc": "Poker, Omikuji, Saju-FPTI und mehr",
+      "miniGamesAria": "Alle kurzen Orakel ansehen",
+      "miniGamesAlt": "Titelbild der kurzen Orakel",
+      "otherTitle": "Weitere unterhaltsame Deutungen",
+      "basicConsultations": "Grundlegende Deutungen"
     },
     "worldSearch": {
       "heading": "Folge deiner Neugier",

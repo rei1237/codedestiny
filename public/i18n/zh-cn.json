@@ -2052,7 +2052,7 @@
       "byline": "命理学者 Park Byeong-ha（Neo）简介",
       "title": "由拥有十年经验的命理学者设计的代表咨询",
       "freeTitle": "先免费看看",
-      "miniGames": "迷你运势游戏",
+      "miniGames": "迷你占卜",
       "freeSaju": "免费万年历",
       "freeSajuNote": "输入出生日期立即查看",
       "freeToday": "今日运势",
@@ -2073,10 +2073,11 @@
       "allEyebrow": "ALL FORTUNES",
       "consultTitle": "一对一咨询",
       "directoryTitle": "浏览运势内容",
-      "miniGamesDesc": "扑克、御神签、FPTI 等 10 种",
-      "miniGamesAria": "查看迷你运势游戏合集",
-      "miniGamesAlt": "迷你运势游戏封面图",
-      "otherTitle": "更多有趣的运势"
+      "miniGamesDesc": "扑克、御神签、四柱 FPTI 等",
+      "miniGamesAria": "查看迷你占卜合集",
+      "miniGamesAlt": "迷你占卜封面",
+      "otherTitle": "更多有趣的运势",
+      "basicConsultations": "基础运势解读"
     },
     "worldSearch": {
       "heading": "走向心之所向",

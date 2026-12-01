@@ -5,7 +5,7 @@ import styles from "./page.module.css";
 import { GAMES } from "./games";
 
 /*
- * 미니 운세 게임 모음 (2026-10-17 "직관성").
+ * 미니 운세 모음 (2026-10-17 "직관성").
  * 홈·전체 운세 시트 곳곳에 흩어져 있던 체험형 게임을 이 페이지 한 곳에 모은다.
  * - 정적 셸(*.html) 게임은 확장자 없는 정본 주소로 건다. `.html` 은 Cloudflare 가 308 로 돌린다.
  * - 썸네일은 public/images/mini-games/{slug}-{320,480}.webp (16:10 가운데 크롭).
@@ -15,12 +15,12 @@ const SITE = "https://code-destiny.com";
 
 const META = {
   path: "/mini-games",
-  title: "미니 운세 게임 9종 | 데스티니 포커·오미쿠지·사주 FPTI 모음",
+  title: "미니 운세 9종 | 데스티니 포커·오미쿠지·사주 FPTI 모음",
   description:
-    "데스티니 포커, 이모이 오미쿠지, 화투 인생 패, 사주 FPTI 등 짧게 해 보는 운세 게임 9종을 한곳에 모았습니다. 대부분 무료로 바로 시작합니다.",
-  keywords: ["미니 운세 게임", "운세 게임", "무료 운세 게임", "데스티니 포커", "오미쿠지", "사주 FPTI", "화투 운세"],
+    "데스티니 포커, 이모이 오미쿠지, 화투 인생 패, 사주 FPTI 등 짧게 해 보는 운세 9종을 한곳에 모았습니다. 대부분 무료로 바로 시작합니다.",
+  keywords: ["미니 운세", "오늘의 운세", "카드 운세", "데스티니 포커", "오미쿠지", "사주 FPTI", "화투 운세"],
   featureList: GAMES.map((game) => game.name),
-  applicationCategory: "GameApplication",
+  applicationCategory: "EntertainmentApplication",
 } as const;
 
 export function generateMetadata() {
@@ -31,7 +31,7 @@ const BASE_GRAPH = JSON.parse(buildFortuneJsonLd(META));
 const ITEM_LIST = {
   "@type": "ItemList",
   "@id": `${SITE}/mini-games#itemlist`,
-  name: "미니 운세 게임 모음",
+  name: "미니 운세 모음",
   itemListElement: GAMES.map((game, index) => ({
     "@type": "ListItem",
     position: index + 1,
@@ -52,13 +52,13 @@ export default function MiniGamesPage() {
 
       <header className={styles.hero}>
         <p className={styles.eyebrow}>꿀꿀 운세</p>
-        <h1 className={styles.title}>미니 운세 게임</h1>
+        <h1 className={styles.title}>미니 운세</h1>
         <p className={styles.lead}>
-          카드 한 장, 질문 몇 개로 짧게 해 보는 운세 게임 9종입니다. 카드를 누르면 바로 시작합니다.
+          카드 한 장, 질문 몇 개로 짧게 해 보는 운세 9종입니다. 카드를 누르면 바로 시작합니다.
         </p>
       </header>
 
-      <ul className={styles.grid} aria-label="미니 운세 게임 목록">
+      <ul className={styles.grid} aria-label="미니 운세 목록">
         {GAMES.map((game) => (
           <li key={game.slug} className={styles.item}>
             <a className={styles.card} href={game.href}>
@@ -90,7 +90,7 @@ export default function MiniGamesPage() {
           내 사주를 깊게 보고 싶다면, 대표 상담
         </h2>
         <p className={styles.signatureText}>
-          미니 게임은 한 가지 상징으로 짧게 보는 운세입니다. 생년월일시 전체로 진로·연애·한 해의 흐름을 묻고 싶다면 대표
+          미니 운세는 카드 한 장이나 짧은 질문으로 오늘의 기분을 돌아보는 데 어울립니다. 생년월일시 전체로 진로·연애·한 해의 흐름을 묻고 싶다면 대표
           상담에서 시작하세요.
         </p>
         <a className={styles.signatureCta} href="/ggulggul/#cdSignatureConsult">
@@ -99,18 +99,18 @@ export default function MiniGamesPage() {
       </aside>
 
       <section className={styles.prose} aria-labelledby="miniGamesGuideTitle">
-        <h2 id="miniGamesGuideTitle">미니 운세 게임은 이렇게 다릅니다</h2>
+        <h2 id="miniGamesGuideTitle">미니 운세, 어떻게 고를까요?</h2>
         <h3>한 가지 상징으로 보는 짧은 운세</h3>
         <p>
-          여기 모은 게임은 저마다 하나의 상징 체계를 씁니다. 데스티니 포커와 포춘 피쉬는 카드와 물고기의 움직임을,
+          카드를 뽑고 싶은지, 질문에 답하고 싶은지에 따라 골라 보세요. 데스티니 포커와 포춘 피쉬는 카드와 물고기의 움직임을,
           이모이 오미쿠지는 일본 신사의 제비뽑기를 씁니다. 화투 인생 패는 일곱 개의 질문으로 화투 그림 속 나의 패를
           찾아 주고, 운명의 섬은 자미두수 명반을 지도처럼 펼쳐 보여 줍니다. 사주 FPTI는 오행과 십성을 네 개의 축으로 나눠 성향을 읽고, 혈액형 테스트와
-          심리테스트는 몇 가지 질문에 대한 답으로 결과를 만듭니다. 한 판이 몇 분이면 끝나도록 만들어 처음 방문해도 바로
+          심리테스트는 몇 가지 질문에 대한 답으로 결과를 만듭니다. 처음 방문해도 관심 가는 운세부터 바로
           해 볼 수 있습니다.
         </p>
         <h3>결과를 읽는 방법</h3>
         <p>
-          게임 결과는 한 가지 각도에서 본 힌트입니다. 카드나 제비를 뽑는 게임은 할 때마다 결과가 달라질 수 있으니, 결과
+          카드나 제비를 다시 뽑으면 다른 결과가 나올 수 있어요. 결과
           화면의 키워드 한두 개와 오늘 해 볼 행동 하나만 가져가는 편이 좋습니다. 같은 고민으로 여러 번 반복하기보다,
           마음에 남은 문장을 메모해 두고 며칠 뒤 다시 읽어 보면 지금의 내 마음이 어디에 걸려 있는지 더 잘 보입니다.
           결과는 미래를 정해 주지 않으며, 건강·법률·투자처럼 중요한 결정은 해당 분야 전문가와 함께 판단하시기 바랍니다.
@@ -118,9 +118,9 @@ export default function MiniGamesPage() {
         <h3>대표 상담과 무엇이 다른가요</h3>
         <p>
           대표 상담은 태어난 연월일시로 사주 원국을 세우고, 그 위에서 진로·연애·재물·한 해의 흐름을 함께 읽습니다. 미니
-          게임이 상징 하나로 오늘의 분위기를 짚는다면, 대표 상담은 내 사주 전체의 구조에서 왜 지금 그런 흐름이 오는지를
+          운세가 상징 하나로 오늘의 분위기를 짚는다면, 대표 상담은 내 사주 전체의 구조에서 왜 지금 그런 흐름이 오는지를
           설명합니다. {founder.method} 구체적인 질문이 있다면 대표 상담을, 가볍게 오늘의 기분을 점검하고 싶다면 미니
-          게임을 고르시면 됩니다.
+          운세를 고르시면 됩니다.
         </p>
       </section>
     </main>

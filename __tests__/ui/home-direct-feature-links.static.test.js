@@ -86,6 +86,16 @@ assert.deepEqual([...signatureSection.matchAll(/data-cd-signature-id="([^"]+)"/g
 assert.doesNotMatch(signatureSection,/data-sig-next|data-sig-pause/,'comparison does not move automatically');
 const featured = [...homeDocument.querySelectorAll('.yh-featured-grid [data-picker-featured] .cd-picker-main')];
 assert.deepEqual(featured.map(link => link.dataset.cdServiceId), ['new-year-ai','love-secret-ai','heukwol','life-book-ai']);
+const basic = homeDocument.querySelector("#cdSignatureConsult details[data-basic-consultations]");
+assert.ok(basic && !basic.open);
+const registryEntries = JSON.parse(read("lib/marketing/yehwa-home.generated.json"));
+const basicIds = ["saju", "tarot", "ziwei", "sukuyo", "vedic", "astrology"];
+assert.deepEqual([...basic.querySelectorAll("a")].map(link => [link.textContent, link.getAttribute("href"), link.dataset.action]),
+  basicIds.map(id => { const {name, href, action} = registryEntries.find(item => item.id === id); return [name, href, action]; }));
+for (const id of ["neo-education", "yeoni-beauty"]) {
+  const tile = homeDocument.querySelector("[data-" + id + "-entry]");
+  assert.equal(tile.querySelector(".cd-picker-story").getAttribute("href"), tile.querySelector(".cd-picker-main").getAttribute("href") + "#story");
+}
 const neoEducation = homeDocument.querySelectorAll('.yh-featured-grid [data-neo-education-entry]');
 assert.equal(neoEducation.length, 1, '신규 교육 진입은 기존 대표 상담 네 장과 별개로 한 번만 표시합니다');
 assert.equal(neoEducation[0].querySelector('.cd-picker-main').getAttribute('href'), '/neo-education/');

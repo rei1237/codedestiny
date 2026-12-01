@@ -2052,7 +2052,7 @@
       "byline": "Giới thiệu chuyên gia Myeongri Park Byeong-ha (Neo)",
       "title": "Tư vấn tiêu biểu do chuyên gia Myeongri 10 năm kinh nghiệm thiết kế",
       "freeTitle": "Bắt đầu miễn phí",
-      "miniGames": "Trò chơi vận mệnh mini",
+      "miniGames": "Xem vận nhanh",
       "freeSaju": "Lịch vạn niên miễn phí",
       "freeSajuNote": "Xem ngay theo ngày sinh",
       "freeToday": "Vận hôm nay",
@@ -2073,10 +2073,11 @@
       "allEyebrow": "ALL FORTUNES",
       "consultTitle": "Tư vấn 1:1",
       "directoryTitle": "Xem các nội dung vận mệnh",
-      "miniGamesDesc": "10 trò: poker, omikuji, FPTI…",
-      "miniGamesAria": "Xem tất cả trò chơi vận mệnh mini",
-      "miniGamesAlt": "Ảnh đại diện trò chơi vận mệnh mini",
-      "otherTitle": "Thêm quẻ bói thú vị"
+      "miniGamesDesc": "Poker, quẻ omikuji, FPTI tứ trụ và nhiều lựa chọn khác",
+      "miniGamesAria": "Xem các mục xem vận nhanh",
+      "miniGamesAlt": "Ảnh bìa mục xem vận nhanh",
+      "otherTitle": "Thêm quẻ bói thú vị",
+      "basicConsultations": "Xem vận cơ bản"
     },
     "worldSearch": {
       "heading": "Theo điều bạn tò mò",

@@ -283,6 +283,7 @@ vars.moonStories = readFileSync("templates/home-moon-stories.html", "utf8").repl
 vars.signature = renderHomeConsultationPicker({
   concernComparisonHtml: readFileSync("templates/home-concern-comparison.html", "utf8").replace("{{neoEmailConsultation}}", vars.neoEmailConsultation),
   catalog: registryWindow.__cdServiceRegistry,
+  basicIds: FREE_CARDS.map(card => card.id),
   products: signatureProducts.map(product => ({...product, priceLabel:signaturePrice(product.featureKey, product.priceSuffix), resultFormat:product.resultFormat || storyBenefits[storySlugByProduct[product.id]].join(' · ')})),
   intros: introCards.map(card => card.id === 'yeongnyangi-question' ? {...card, featureKey:chatQuestionFeatureKey('mackerel'), priceLabel:signaturePrice(chatQuestionFeatureKey('mackerel'), '부터'), priceSuffix:'부터'} : card),
   categories: QUESTION_CATEGORIES.map(category => ({...category, questions:category.questions.map(question => ({...question, priceLabel:questionPriceLabel(question.price)}))})),

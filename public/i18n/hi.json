@@ -2052,7 +2052,7 @@
       "byline": "Myeongri विशेषज्ञ Park Byeong-ha (Neo) का परिचय",
       "title": "10 वर्षों के अनुभव वाले Myeongri विशेषज्ञ द्वारा तैयार प्रमुख परामर्श",
       "freeTitle": "पहले मुफ़्त में",
-      "miniGames": "मिनी भाग्य खेल",
+      "miniGames": "झटपट फलादेश",
       "freeSaju": "मुफ़्त मान्सेर्योक",
       "freeSajuNote": "जन्मतिथि से तुरंत देखें",
       "freeToday": "आज का राशिफल",
@@ -2073,10 +2073,11 @@
       "allEyebrow": "ALL FORTUNES",
       "consultTitle": "1:1 परामर्श",
       "directoryTitle": "सभी भाग्य सामग्री देखें",
-      "miniGamesDesc": "पोकर, ओमिकुजी, FPTI सहित 10 खेल",
-      "miniGamesAria": "सभी मिनी भाग्य खेल देखें",
-      "miniGamesAlt": "मिनी भाग्य खेल का मुख्य चित्र",
-      "otherTitle": "और मज़ेदार भविष्यफल"
+      "miniGamesDesc": "पोकर, ओमिकुजी, साजू FPTI और भी बहुत कुछ",
+      "miniGamesAria": "सभी झटपट फलादेश देखें",
+      "miniGamesAlt": "झटपट फलादेश का आवरण चित्र",
+      "otherTitle": "और मज़ेदार भविष्यफल",
+      "basicConsultations": "बुनियादी फलादेश"
     },
     "worldSearch": {
       "heading": "अपनी जिज्ञासा के साथ चलें",

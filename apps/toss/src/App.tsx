@@ -221,7 +221,7 @@ export default function App({reviewHome,reviewRoute,consultationHref,verifiedRec
   return <main className={`page-${page} adviser-${theme}`}>
     {!SERVICE_AVAILABLE?<div className="preview-note">출시 전 화면 테스트 · 로그인·구매·상담 생성은 아직 제공하지 않아요</div>:!isToss()&&<div className="preview-note">브라우저 미리보기 · 로그인과 구매는 토스 앱에서 가능해요</div>}
     {message&&<div role="alert" className="notice"><div className="notice-message">{message}</div><Button size="small" variant="weak" onClick={()=>setMessage('')}>닫기</Button></div>}
-    {page==='mini-games'&&<Suspense fallback={<p role="status">미니 운세 게임을 열고 있어요.</p>}><MiniGames/></Suspense>}
+    {page==='mini-games'&&<Suspense fallback={<p role="status">미니 운세를 열고 있어요.</p>}><MiniGames/></Suspense>}
     {page==='recipes'&&<Suspense fallback={<p role="status">요리 웹툰을 열고 있어요.</p>}><RecipeReader/></Suspense>}
     {page==='free'&&<Suspense fallback={<p role="status">무료 운세 목록을 열고 있어요.</p>}><FreeFortuneList/></Suspense>}
     {page==='saju/career-style'&&CareerStylePreview&&<Suspense fallback={<p role="status">일 스타일 예시를 펼치고 있어요.</p>}><CareerStylePreview/></Suspense>}

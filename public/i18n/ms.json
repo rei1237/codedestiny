@@ -2052,7 +2052,7 @@
       "byline": "Tentang Park Byeong-ha (Neo), pakar Myeongri",
       "title": "Perundingan utama yang direka oleh pakar Myeongri dengan 10 tahun pengalaman",
       "freeTitle": "Mula secara percuma",
-      "miniGames": "Permainan tilikan mini",
+      "miniGames": "Bacaan ringkas",
       "freeSaju": "Manseryeok percuma",
       "freeSajuNote": "Terus dengan tarikh lahir anda",
       "freeToday": "Tilikan harian",
@@ -2073,10 +2073,11 @@
       "allEyebrow": "ALL FORTUNES",
       "consultTitle": "Konsultasi 1:1",
       "directoryTitle": "Lihat semua bacaan",
-      "miniGamesDesc": "10 permainan: poker, omikuji, FPTI…",
-      "miniGamesAria": "Lihat semua permainan tilikan mini",
-      "miniGamesAlt": "Imej utama permainan tilikan mini",
-      "otherTitle": "Lebih banyak bacaan menarik"
+      "miniGamesDesc": "Poker, omikuji, FPTI saju dan banyak lagi",
+      "miniGamesAria": "Lihat semua bacaan ringkas",
+      "miniGamesAlt": "Imej muka depan bacaan ringkas",
+      "otherTitle": "Lebih banyak bacaan menarik",
+      "basicConsultations": "Bacaan asas"
     },
     "worldSearch": {
       "heading": "Ikuti rasa ingin tahu anda",

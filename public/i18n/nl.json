@@ -2052,7 +2052,7 @@
       "byline": "Over Park Byeong-ha (Neo), Myeongri-specialist",
       "title": "Uitgelichte consulten, ontworpen door een Myeongri-specialist met 10 jaar ervaring",
       "freeTitle": "Eerst gratis",
-      "miniGames": "Mini-waarzegspellen",
+      "miniGames": "Korte orakels",
       "freeSaju": "Gratis Manseryeok",
       "freeSajuNote": "Direct met je geboortedatum",
       "freeToday": "Daghoroscoop",
@@ -2073,10 +2073,11 @@
       "allEyebrow": "ALL FORTUNES",
       "consultTitle": "1-op-1 consulten",
       "directoryTitle": "Alle lezingen bekijken",
-      "miniGamesDesc": "10 spellen: poker, omikuji, FPTI…",
-      "miniGamesAria": "Alle mini-waarzegspellen bekijken",
-      "miniGamesAlt": "Omslagafbeelding van de mini-waarzegspellen",
-      "otherTitle": "Meer leuke lezingen"
+      "miniGamesDesc": "Poker, omikuji, saju-FPTI en meer",
+      "miniGamesAria": "Bekijk alle korte orakels",
+      "miniGamesAlt": "Omslag van de korte orakels",
+      "otherTitle": "Meer leuke lezingen",
+      "basicConsultations": "Basisduidingen"
     },
     "worldSearch": {
       "heading": "Volg je nieuwsgierigheid",

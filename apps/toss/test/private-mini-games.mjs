@@ -27,7 +27,7 @@ export async function playMiniGames(page,open){
 
 export async function verifyMiniGames(origin,context){
  const page=await context.newPage();page.setDefaultTimeout(24000);
- const hub=async()=>{await page.goto(origin);await page.locator('.world-entry-ggulggul').click();await page.getByRole('searchbox').fill('미니 운세 게임');await page.locator('.directory-list button').filter({hasText:'미니 운세 게임'}).first().click();await page.getByRole('heading',{name:'미니 운세 게임'}).waitFor();};
+ const hub=async()=>{await page.goto(origin);await page.locator('.world-entry-ggulggul').click();await page.getByRole('searchbox').fill('미니 운세');await page.locator('.directory-list button').filter({hasText:'미니 운세'}).first().click();await page.getByRole('heading',{name:'미니 운세'}).waitFor();};
  const open=async slug=>{await hub();await page.locator('a[href="'+miniGameRoutes[slug]+'"]').click();return page.frameLocator('iframe[sandbox="allow-scripts"]');};
  try{
   await hub();for(const path of Object.values(miniGameRoutes)){const link=page.locator('a[href="'+path+'"]');assert.equal(await link.count(),1);await link.locator('img').evaluate(el=>el.decode());}

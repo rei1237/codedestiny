@@ -2052,7 +2052,7 @@
       "byline": "Sobre Park Byeong-ha (Neo), especialista en Myeongri",
       "title": "Consultas destacadas diseñadas por un especialista en Myeongri con 10 años de experiencia",
       "freeTitle": "Empieza gratis",
-      "miniGames": "Minijuegos de fortuna",
+      "miniGames": "Lecturas breves",
       "freeSaju": "Manseryeok gratis",
       "freeSajuNote": "Al instante con tu fecha de nacimiento",
       "freeToday": "Horóscopo diario",
@@ -2073,10 +2073,11 @@
       "allEyebrow": "ALL FORTUNES",
       "consultTitle": "Consultas 1:1",
       "directoryTitle": "Explorar todas las lecturas",
-      "miniGamesDesc": "10 juegos: póker, omikuji, FPTI…",
-      "miniGamesAria": "Ver todos los minijuegos de fortuna",
-      "miniGamesAlt": "Imagen de portada de los minijuegos de fortuna",
-      "otherTitle": "Más lecturas divertidas"
+      "miniGamesDesc": "Póker, omikuji, FPTI de saju y más",
+      "miniGamesAria": "Ver todas las lecturas breves",
+      "miniGamesAlt": "Portada de las lecturas breves",
+      "otherTitle": "Más lecturas divertidas",
+      "basicConsultations": "Lecturas básicas"
     },
     "worldSearch": {
       "heading": "Sigue tu curiosidad",

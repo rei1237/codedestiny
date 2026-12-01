@@ -2052,7 +2052,7 @@
       "byline": "About Park Byeong-ha (Neo), Myeongri scholar",
       "title": "Signature readings designed by a Myeongri scholar with 10 years of experience",
       "freeTitle": "Start for free",
-      "miniGames": "Mini fortune games",
+      "miniGames": "Quick fortune readings",
       "freeSaju": "Free Manseryeok",
       "freeSajuNote": "Right away from your birth date",
       "freeToday": "Today's Fortune",
@@ -2073,10 +2073,11 @@
       "allEyebrow": "ALL FORTUNES",
       "consultTitle": "1:1 consultations",
       "directoryTitle": "Browse all readings",
-      "miniGamesDesc": "10 games incl. poker, omikuji, FPTI",
-      "miniGamesAria": "View all mini fortune games",
-      "miniGamesAlt": "Mini fortune games cover image",
-      "otherTitle": "More fun readings"
+      "miniGamesDesc": "Poker, omikuji, saju FPTI and more",
+      "miniGamesAria": "Browse quick fortune readings",
+      "miniGamesAlt": "Quick fortune readings cover",
+      "otherTitle": "More fun readings",
+      "basicConsultations": "Basic fortune readings"
     },
     "worldSearch": {
       "heading": "Follow your curiosity",

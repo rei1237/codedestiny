@@ -70,7 +70,7 @@ const rooms:DirectoryItem[]=[
  {title:'네오 작전 결정서 · 이메일 상담',href:'/neo-consultation/',keywords:'작전실 이메일 메일'},
 ];
 const books:DirectoryItem[]=[
- ...(fullGameShelf?[{href:'/mini-games/',title:'미니 운세 게임',body:'카드와 질문으로 만나는 아홉 가지 운세 게임'}]:[
+ ...(fullGameShelf?[{href:'/mini-games/',title:'미니 운세',body:'카드와 질문으로 만나는 아홉 가지 미니 운세'}]:[
   {href:miniGameRoutes['fortune-fish'],title:'포춘 피쉬',body:'금붕어의 몸짓으로 읽는 오늘의 흐름'},
   {href:miniGameRoutes['blood-type'],title:'혈액형 테스트',body:'혈액형별 성향과 생활 이야기'},
   {href:miniGameRoutes['hwatu-life'],title:'화투 인생 패',body:'일곱 가지 선택으로 만나는 나의 패'},

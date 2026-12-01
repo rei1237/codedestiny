@@ -1901,7 +1901,7 @@
       "byline": "명리학자 박병하(네오) 소개",
       "title": "10년 경력 명리학자가 설계한 대표 상담",
       "freeTitle": "무료로 먼저",
-      "miniGames": "미니 운세 게임",
+      "miniGames": "미니 운세",
       "freeSaju": "무료 만세력",
       "freeSajuNote": "생년월일로 바로 보기",
       "freeToday": "오늘의 운세",
@@ -1922,10 +1922,11 @@
       "allEyebrow": "ALL FORTUNES",
       "consultTitle": "1:1 상담",
       "directoryTitle": "운세 콘텐츠 둘러보기",
-      "miniGamesDesc": "포커·오미쿠지·FPTI 등 10종",
-      "miniGamesAria": "미니 운세 게임 모음 보기",
-      "miniGamesAlt": "미니 운세 게임 대표 이미지",
-      "otherTitle": "다른 재밌는 운세"
+      "miniGamesDesc": "포커·오미쿠지·사주 FPTI 등",
+      "miniGamesAria": "미니 운세 모음 보기",
+      "miniGamesAlt": "미니 운세 표지",
+      "otherTitle": "다른 재밌는 운세",
+      "basicConsultations": "기본 운세 상담"
     },
     "worldSearch": {
       "heading": "마음이 닿는 공간으로",

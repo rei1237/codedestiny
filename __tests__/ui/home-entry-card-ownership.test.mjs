@@ -34,7 +34,7 @@ test('ggulggul retains destinations and opens active games without promoting the
     const games = surface.querySelector('details#cdhLightFortunes[data-cdh-entry-card="mini-games"]');
     assert.ok(games);
     assert.equal(games.open, false);
-    assert.match(games.querySelector(':scope > summary').textContent, /미니 운세 게임/);
+    assert.equal(games.querySelector(':scope > summary [data-cd-trans="home.simpleHome.miniGames"]').textContent.trim(), '미니 운세');
     assert.ok(games.querySelector('.cdh-light__list'));
   }
 });
