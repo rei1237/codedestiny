@@ -126,9 +126,11 @@ export async function grantReviewApprovalReward({ reviewDoc, actorId = "", verif
       if (Number(error?.code) !== 11000) throw error;
     }
 
-    await Review.updateOne({ _id: reviewDoc._id }, {
+    await Review.updateOne({ _id: reviewDoc._id, "reviewReward.granted": { $ne: true } }, {
       $set: {
         "reviewReward.granted": true,
+        "rewardMail.state": "pending",
+        "rewardMail.dueAt": new Date(),
         "reviewReward.amount": grantedAmount,
         "reviewReward.grantedAt": new Date(),
         "reviewReward.grantedBy": toText(actorId) || "admin",

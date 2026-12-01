@@ -41,7 +41,7 @@ function fromDomainOf(sender) {
  * @returns {Promise<{ok: boolean, status: number, error?: string, data?: unknown, configError?: boolean, from?: string}>}
  *   configError — 수신자가 아니라 **계정 설정**이 원인인 실패. 재시도·다음 수신자 진행이 무의미하다.
  */
-export async function sendEmail(env, { to, subject, html, text, from, headers, idempotencyKey }) {
+export async function sendEmail(env, { to, subject, html, text, from, headers, idempotencyKey, privateErrors = false, signal }) {
   const apiKey = getEnv(env, "RESEND_API_KEY") || getEnv(env, "emailapi");
   if (!apiKey) {
     console.error("[EMAIL] Resend API key is missing. Set emailapi or RESEND_API_KEY.");
@@ -74,6 +74,7 @@ export async function sendEmail(env, { to, subject, html, text, from, headers, i
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
+      signal,
       headers: {
         "Authorization": `Bearer ${apiKey}`,
         "Content-Type": "application/json",
@@ -90,17 +91,17 @@ export async function sendEmail(env, { to, subject, html, text, from, headers, i
       // 🔴 발신 도메인을 함께 남긴다 — 403 의 대상이 어느 도메인인지 로그만 보고 알 수 있어야 한다.
       console.error("[EMAIL] Resend API error:", {
         status: response.status,
-        error: errorMessage,
+        error: privateErrors ? "send_failed" : errorMessage,
         fromDomain: fromDomainOf(sender),
         configError,
-        data,
+        ...(privateErrors ? {} : { data }),
       });
       return { ok: false, error: errorMessage, status: response.status, data, configError, from: sender };
     }
 
     return { ok: true, status: response.status, data, from: sender };
   } catch (error) {
-    console.error("[EMAIL] Failed to send email via Resend:", error);
+    console.error("[EMAIL] Failed to send email via Resend:", privateErrors ? "request_failed" : error);
     // 네트워크 실패는 설정 오류가 아니다 — 다음 수신자에서 성공할 수 있다.
     return { ok: false, error: String(error?.message || "resend_request_failed"), status: 0, configError: false, from: sender };
   }

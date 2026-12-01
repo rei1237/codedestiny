@@ -51,7 +51,7 @@ const reviewSchema = new mongoose.Schema({
   body: { type: String, default: "", trim: true, maxlength: 1000 },
   quickTags: { type: [String], default: [] },
   // 신규 후기는 명시적으로 동의한 경우에만 공개된다. 기존 문서(undefined)는 기존 공개
-  // 상태를 보존하되 공개 응답에서 완전 익명화한다.
+  // 상태를 보존하고, 확인된 작성자 계정의 이메일만 가려 표시한다.
   publicConsent: { type: Boolean, default: false },
   publicConsentAt: { type: Date, default: null },
   privacyHold: { type: Boolean, default: false },
@@ -99,6 +99,15 @@ const reviewSchema = new mongoose.Schema({
     ledgerSourceId: { type: String, default: "", trim: true, maxlength: 160 },
   },
 
+  // Created atomically with a new grant. Existing receipts have no scheduled mail.
+  rewardMail: {
+    state: String,
+    dueAt: Date,
+    attempts: Number,
+    firstAttemptAt: Date,
+    sentAt: Date,
+  },
+
   // 노출 시각. 관리자가 임의로 지정할 수 있어야 하므로 createdAt과 분리한다.
   displayedAt: { type: Date, default: Date.now },
 }, { timestamps: true, collection: "reviews" });
@@ -107,6 +116,7 @@ const reviewSchema = new mongoose.Schema({
 reviewSchema.index({ status: 1, displayedAt: -1 });
 reviewSchema.index({ productId: 1, status: 1, displayedAt: -1 });
 reviewSchema.index({ productId: 1, status: 1, rating: -1 });
+reviewSchema.index({ "rewardMail.dueAt": 1 }, { sparse: true });
 // 관리자 검수 대기열
 reviewSchema.index({ status: 1, createdAt: -1 });
 // Repeat submissions are allowed. _id remains the atomic submission/reward identity.

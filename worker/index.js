@@ -2152,6 +2152,9 @@ const app = {
         console.error("[yeongnyangi-recovery] task failed:", error?.code || 'RECOVERY_FAILED');
       }));
       // 생성 중 화면을 떠난 구매자에게 완료 메일(거래성 안내, 마케팅 한도와 별개). 큐 훅이 놓친 건을 24시간 안에서 다시 잡는다.
+      ctx.waitUntil(import("./lib/review-reward-mail.js")
+        .then(({ sendDueReviewRewardMails }) => sendDueReviewRewardMails(env))
+        .catch(() => console.error("[review-reward-mail] sweep failed")));
       ctx.waitUntil(import("./yeongnyangi/completion-mail.js")
         .then(({ sendPendingCompletionMails }) => sendPendingCompletionMails(env))
         .catch(() => {
