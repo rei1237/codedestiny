@@ -11,6 +11,7 @@ export async function verifyAllConsultationProducts(origin,context,unexpected){
       await page.goto(origin);await page.locator('.world-entry-yeongnyangi').click();for(const section of await page.locator('.world-disclosure>summary').all())await section.click();
       await page.getByRole('button',{name:title+' 상담'}).first().click();
       if(domain==='fusion'){
+        await page.locator('#consultation-question').fill('새로운 직장에서 제 강점을 어떻게 살리면 좋을까요?');
         const choices=page.getByRole('group',{name:'생선 상품'}).getByRole('button');
         await choices.nth(tiers.indexOf(tier)).click();
       }else await page.locator('#yn-question').fill('새로운 직장에서 제 강점을 어떻게 살리면 좋을까요?');

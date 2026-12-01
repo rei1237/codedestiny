@@ -77,3 +77,24 @@ test('context limit requires an explicit same-entitlement thread transition and 
  assert.equal(new URL(window.location.href).searchParams.get('thread'),'opaque-next-thread');
  assert.match(document.body.textContent,/2회 남았어요/);
 });
+
+test('each saved reading language keeps its own follow-up controls, history and support link',()=>{
+ const mod={exports:{}};
+ new Function('require','module','exports',bundle.outputFiles[0].text)(require,mod,mod.exports);
+ const {renderToStaticMarkup}=require('react-dom/server');
+ for(const locale of ['en','ja','zh-CN','zh-TW','vi','hi','es','fr','de','nl','ms']){
+  const conversation={limit:2,used:1,remaining:1,closed:false,ready:true,
+   exchanges:[{id:'saved',kind:'clarification',question:'Q',text:'A'}],archivedThreads:[]};
+  const row={locale,conversation};
+  const render=()=>renderToStaticMarkup(React.createElement(mod.exports.default,{row,onRow() {}}));
+  const active=render();
+  assert.doesNotMatch(active,/[가-힣]/,locale);
+  assert.match(active,/id="question-conversation-input"/);
+  assert.match(active,/1 \/ 2/);
+  assert.match(active,/href="\/contact\/"/);
+  conversation.used=2;conversation.remaining=0;conversation.closed=true;
+  const saved=render();
+  assert.doesNotMatch(saved,/[가-힣]|<textarea/);
+  assert.match(saved,/<h3>Q<\/h3>/);
+ }
+});

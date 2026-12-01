@@ -38,7 +38,10 @@ try{
   if(!await field.isVisible())await page.locator('summary').filter({hasText:label}).first().click();
   await field.fill(value);await field.blur();
  }
- await page.getByRole('button',{name:'결제 내용 확인하기'}).click();
+ const review=page.getByRole('button',{name:'결제 내용 확인하기'});
+ assert.equal(await review.isDisabled(),true);
+ await page.locator('#consultation-question').fill('일과 생활 사이에서 내 시간을 어떻게 나눌까요?');
+ await review.click();
  const checkout=page.locator('[data-yn-checkout]');await checkout.getByRole('button',{name:'단건 결제로 상담 시작하기'}).click();
  const chapter=page.getByText(/이 문단은 화면과 구매 후 열람/).first();await chapter.waitFor();
  const fusionId=new URL(page.url()).searchParams.get('id'),fusionText=await chapter.textContent();

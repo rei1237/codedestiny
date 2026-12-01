@@ -72,7 +72,7 @@ export default function TarotSpreadPlanner({locale='ko',question,onQuestion,plan
   </div>
   <div className={styles.chips} role="group" aria-label={copy.presetsLabel}>{visiblePresets.map(preset=><button type="button" key={preset.id} aria-pressed={plan.presetId===preset.id} disabled={disabled} onClick={()=>{onQuestion(preset.question);onPlan({...plan,presetId:tarotQuestionPresets.some(p=>p.id===preset.id)?preset.id:'',spreadId:'',manual:false});}}>{preset.question}</button>)}</div>
   <label htmlFor="consultation-question">{copy.questionLabel}
-   <textarea id="consultation-question" rows={3} maxLength={1000} value={question} disabled={disabled} placeholder={copy.questionPlaceholder}
+   <textarea id="consultation-question" required rows={3} maxLength={1000} value={question} disabled={disabled} placeholder={copy.questionPlaceholder}
     onChange={event=>{const value=event.target.value;onQuestion(value);const preset=presets.find(p=>p.id===plan.presetId);if(preset&&preset.question!==value)onPlan({...plan,presetId:''});}}/>
   </label>
   <p className={styles.hint}>{copy.questionPrivacy}</p></>}

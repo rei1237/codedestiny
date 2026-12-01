@@ -26,7 +26,7 @@ try{
    await f.page.getByRole('button',{name:'추천 상담 보기',exact:true}).click();
    await f.page.screenshot({path:`${output}/recommendations-${width}.png`,fullPage:true});
    assert.equal(await f.page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'no horizontal overflow');
-   await f.page.getByRole('button',{name:'타로 이 상담으로 이어가기',exact:true}).click();
+   await f.page.getByRole('button',{name:'타로 · 이 상담으로 이어가기',exact:true}).click();
    await f.page.getByText('그 사람 마음의 카드 배치',{exact:true}).waitFor();
    await f.page.reload();
    assert.equal(await f.page.evaluate(()=>JSON.parse(sessionStorage.getItem('yeongnyangi:consultation-login-draft')).participants.partner),'달');
