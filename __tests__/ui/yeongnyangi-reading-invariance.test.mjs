@@ -461,3 +461,34 @@ test('a paid preparation with no question carries distinct evidence into its bas
     assert.ok(evidence.size > 1);
   } finally { restore(); }
 });
+
+test('new question orders keep a short answer owner and distinct life chapters in the provider request', async () => {
+  globalThis.__invariance.rows = new Map();
+  const restore = fixedWorld();
+  try {
+    const question = '수입을 늘리려면 어떻게 할까요?';
+    const row = await m.prepareFortune({...env, CONSULTATION_ANSWER_VOICE_V1:'true'}, 'owner', {
+      productId:'saju_mackerel', profileId:'self', timezone:'Asia/Seoul', question,
+      questionDecision:{version:'question-consultation-20261007', category:'money', target:'self',
+        horizon:'current', period:'올해', situation:'일과 수입을 살펴보고 싶어요', options:'현재 역할 또는 다른 일', constraints:'생활비', confirmed:true},
+    });
+    const {snapshot} = row;
+    const roles = [];
+    for (const chapter of snapshot.manifest) {
+      const input = {chapter, analysis:m.snapshotAnalysis(snapshot), previous:[], locale:'ko',
+        answerVoice:snapshot.answerVoice, deliveryContract:snapshot.deliveryContract};
+      const provider = new m.StructuredChapterProvider({async generate(request) {
+        const rules = JSON.parse(request.domainRules);
+        assert.match(request.system,/초등학생/);
+        assert.ok(request.calculatedData.facts.length, chapter.key);
+        assert.equal(rules.assignedQuestions.length, chapter.key === 'life-nature' ? 1 : 0);
+        if (rules.assignedQuestions.length) assert.equal(rules.assignedQuestions[0].text, question);
+        roles.push(chapter.key);
+        return {provider:'mock', model:'fixture', result:{}};
+      }});
+      await provider.generateChapter(input);
+    }
+    assert.deepEqual(roles.slice(0,4),['life-nature','life-answer','life-work','life-money']);
+    assert.equal(roles.length,8);
+  } finally { restore(); }
+});
