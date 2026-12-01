@@ -152,6 +152,9 @@ test('베다: 다샤 주인 점수와 연도 신호는 결정적이고, 출생 �
   // 양자리 상승(0): 태양=사자 5궁 +1, 수성=쌍둥이 3궁·처녀 6궁 −1, 목성=사수 9궁·물고기 12궁 0, 라후 0.
   assert.deepEqual(['Sun', 'Mercury', 'Jupiter', 'Rahu', 'Mars'].map((l) => dashaLordScore(l, 0)), [1, -1, 0, 0, 0]);
   const input = { moonLongitude: 123.4, ascendantLongitude: 15, birthUtc: '1990-03-01T00:00:00Z', years: [1990, 2010, 2020] };
+  for (const key of ['moonLongitude', 'ascendantLongitude', 'birthUtc']) {
+    assert.equal(vedicYearSignals({ ...input, [key]: null }).status, 'unavailable');
+  }
   const a = vedicYearSignals(input);
   assert.deepEqual(a, vedicYearSignals({ ...input, years: [2020, 1990, 2010] }));
   assert.equal(a.status, 'available');
@@ -173,7 +176,11 @@ test('자미두수: yearFlowTheory 의 tone 만 옮기고 명반을 바꾸지 �
   const eng = loadTsModule('app/_lib/ziwei-engine.ts');
   const { normalizeZiweiInput } = loadTsModule('app/_lib/normalize-ziwei-input.ts');
   const yf = loadTsModule('app/_lib/ziwei-year-flow.ts');
-  const { ziweiYearSignals, ziweiToneOf } = loadTsModule('lib/life-calibration/ziwei-signals.ts');
+  const { ZIWEI_ENGINE_VERSION } = loadTsModule('app/_lib/ziwei-advanced-normalization.ts');
+  const { ziweiYearSignals, ziweiToneOf, ZIWEI_SIGNALS_VERSION } = loadTsModule('lib/life-calibration/ziwei-signals.ts');
+  const lazyPins = readFileSync('worker/lib/life-calibration-compute.js', 'utf8');
+  assert.ok(lazyPins.includes('const ZIWEI_CHART_VERSION = ' + JSON.stringify(ZIWEI_ENGINE_VERSION)));
+  assert.ok(lazyPins.includes('const ZIWEI_VERSION = ' + JSON.stringify(ZIWEI_SIGNALS_VERSION)));
   const n = normalizeZiweiInput({ name: 'x', birthYear: 1988, birthMonth: 7, birthDay: 3, birthHour: 9, birthMinute: 30, gender: 'F', calendarType: 'solar', isLeapMonth: false, unknownHour: false, timezone: 'Asia/Seoul' });
   const chart = eng.normalizeZiweiForAdvancedReport(eng.calculateZiweiChart(n.input));
   const before = JSON.stringify(chart);

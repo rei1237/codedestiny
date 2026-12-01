@@ -1,5 +1,5 @@
-import { mongoose } from './db.js';
-import { scopedModel } from './db-scope-connection.js';
+import { mongoose, mongoTransactionOptions, withMongoRetry } from './db.js';
+import { scopedModel, scopeConnection } from './db-scope-connection.js';
 
 // 인생 보정 저장소(설계: docs/context/life-calibration.md). forward-add 전용, 마이그레이션 없음.
 // userId 는 문자열로 둔다(profile_pets 와 같은 관례). 탈퇴는 컬렉션 이름으로 지운다 — worker/routes/auth.js handleWithdraw.
@@ -28,6 +28,7 @@ const lifeCalibrationSchema = new mongoose.Schema({
   userId: { type: String, required: true },
   profileId: { type: String, required: true },
   inputHash: String,
+  sourceHash: String,
   engineVersions: { type: mongoose.Schema.Types.Mixed, default: undefined },
   result: { type: mongoose.Schema.Types.Mixed, default: undefined },
   computedAt: Date,
@@ -39,6 +40,7 @@ const consentFields = { granted: Boolean, at: Date, source: String, version: Str
 const lifeCalibrationConsentSchema = new mongoose.Schema({
   _id: String,
   consent: consentFields,
+  mutationSequence: Number,
   history: [{ _id: false, ...consentFields }],
 }, { timestamps: true, collection: 'life_calibration_consents' });
 
@@ -48,15 +50,34 @@ export const LifeCalibration = scopedModel(mongoose.models.LifeCalibration || mo
 export const LifeCalibrationConsent = scopedModel(mongoose.models.LifeCalibrationConsent || mongoose.model('LifeCalibrationConsent', lifeCalibrationConsentSchema));
 
 /** 프로필 카드 하나의 인생 보정 데이터를 지운다(프로필 삭제·동의 철회). */
-export async function deleteLifeCalibrationForProfile(userId, profileId) {
+export async function deleteLifeCalibrationForProfile(userId, profileId, session) {
   const uid = String(userId);
-  await LifeEvent.deleteMany({ userId: uid, profileId });
-  await LifeCalibration.deleteOne({ _id: `${uid}:${profileId}` });
+  await LifeEvent.deleteMany({ userId: uid, profileId }, { session });
+  await LifeCalibration.deleteOne({ _id: `${uid}:${profileId}` }, { session });
 }
 
 /** 계정의 인생 보정 입력·파생 캐시를 모두 지운다(동의 철회). 동의 이력은 남긴다. */
-export async function deleteLifeCalibrationForUser(userId) {
+export async function deleteLifeCalibrationForUser(userId, session) {
   const uid = String(userId);
-  await LifeEvent.deleteMany({ userId: uid });
-  await LifeCalibration.deleteMany({ userId: uid });
+  await LifeEvent.deleteMany({ userId: uid }, { session });
+  await LifeCalibration.deleteMany({ userId: uid }, { session });
+}
+
+/** Serialize profile writes and withdrawal on the account consent document. */
+export function withLifeTransaction(env, fn) {
+  return withMongoRetry(env, async () => {
+    const session = await (scopeConnection() || mongoose).startSession();
+    try {
+      return await session.withTransaction(() => fn(session), mongoTransactionOptions(env));
+    } finally {
+      await session.endSession();
+    }
+  });
+}
+
+export async function lockLifeConsent(uid, version, grantedAt, session) {
+  const result = await LifeCalibrationConsent.updateOne({
+    _id: String(uid), 'consent.granted': true, 'consent.version': version, 'consent.at': grantedAt,
+  }, { $inc: { mutationSequence: 1 } }, { session });
+  return result.matchedCount === 1;
 }

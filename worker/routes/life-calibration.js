@@ -9,6 +9,7 @@ import { lifeCalibrationOn } from "../lib/engine-rollout.js";
 import { decryptBoundSecret, encryptBoundSecret } from "../lib/pii-crypto.js";
 import {
   LifeCalibrationConsent,
+  lockLifeConsent, withLifeTransaction,
   LifeEvent,
   deleteLifeCalibrationForProfile,
   deleteLifeCalibrationForUser,
@@ -31,17 +32,20 @@ function readProfileId(value) {
 }
 
 async function readConsent(env, uid) {
-  const doc = await withMongoRetry(env, () => LifeCalibrationConsent.findById(uid).lean());
+  const doc = await withMongoRetry(env, () => LifeCalibrationConsent.findById(uid).select("consent").lean());
   return doc?.consent?.granted === true && doc.consent.version === LIFE_CALIBRATION_CONSENT_VERSION ? doc.consent : null;
 }
 
 async function requireConsent(env, uid) {
-  if (!await readConsent(env, uid)) throw fail(403, "LIFE_CALIBRATION_CONSENT_REQUIRED", "인생 보정 선택 동의가 필요해요.");
+  const consent = await readConsent(env, uid);
+  if (!consent) throw fail(403, "LIFE_CALIBRATION_CONSENT_REQUIRED", "인생 보정 선택 동의가 필요해요.");
+  return consent;
 }
 
 // 1차는 본인 프로필만 받는다(타인 프로필은 제3자 정보 동의 설계 전까지 제외).
-async function requireSelfProfile(env, uid, profileId) {
-  const profile = await withMongoRetry(env, () => ProfileCard.findOne({ userId: uid, profileId }).select("isSelf birth").lean());
+async function requireSelfProfile(env, uid, profileId, session = null) {
+  const query = () => ProfileCard.findOne({ userId: uid, profileId }).select("isSelf birth").session(session).lean();
+  const profile = session ? await query() : await withMongoRetry(env, query);
   if (!profile) throw fail(404, "PROFILE_NOT_OWNED", "저장된 내 프로필을 선택해 주세요.");
   if (profile.isSelf !== true) throw fail(403, "PROFILE_NOT_SELF", "본인 프로필에만 입력할 수 있어요.");
   return profile;
@@ -63,30 +67,49 @@ async function handleConsent(request, env, uid, method) {
     if (!age14Attested) throw fail(403, "AGE14_ATTESTATION_REQUIRED", "만 14세 이상만 이용할 수 있어요.");
   }
   const entry = { granted: body.granted, at: new Date(), source, version: LIFE_CALIBRATION_CONSENT_VERSION, age14Attested };
-  await withMongoRetry(env, () => LifeCalibrationConsent.updateOne(
-    { _id: uid },
-    { $set: { consent: entry }, $push: { history: entry } },
-    { upsert: true },
-  ));
-  // 철회는 즉시 파기한다(입력·파생 캐시). 이미 생성·구매한 상담 결과는 보관함 보존 정책대로 남는다.
-  if (!body.granted) await withMongoRetry(env, () => deleteLifeCalibrationForUser(uid));
+  await withLifeTransaction(env, async session => {
+    await LifeCalibrationConsent.updateOne({ _id: uid },
+      { $set: { consent: entry }, $push: { history: entry } }, { upsert: true, session });
+    if (!body.granted) await deleteLifeCalibrationForUser(uid, session);
+  });
   return json({ ok: true, granted: body.granted, version: LIFE_CALIBRATION_CONSENT_VERSION });
+}
+
+async function mutateSelfData(env, uid, consent, fn) {
+  return withLifeTransaction(env, async session => {
+    if (!await lockLifeConsent(uid, consent.version, consent.at, session)) {
+      throw fail(403, "LIFE_CALIBRATION_CONSENT_REQUIRED", "인생 보정 선택 동의가 필요해요.");
+    }
+    return fn(session);
+  });
 }
 
 async function handleSelf(request, env, uid, method) {
   if (method !== "POST") return methodNotAllowed();
-  await requireConsent(env, uid);
+  const consent = await requireConsent(env, uid);
   const body = await readJson(request).catch(() => ({}));
   const profileId = readProfileId(body?.profileId);
-  const profile = await withMongoRetry(env, () => ProfileCard.findOne({ userId: uid, profileId }).select("_id").lean());
-  if (!profile) throw fail(404, "PROFILE_NOT_OWNED", "저장된 내 프로필을 선택해 주세요.");
-  await withMongoRetry(env, async () => {
-    await ProfileCard.updateMany({ userId: uid, profileId: { $ne: profileId }, isSelf: true }, { $unset: { isSelf: 1 } });
-    await ProfileCard.updateOne({ userId: uid, profileId }, { $set: { isSelf: true } });
+  await mutateSelfData(env, uid, consent, async session => {
+    const profile = await ProfileCard.findOne({ userId: uid, profileId }).select("_id").session(session).lean();
+    if (!profile) throw fail(404, "PROFILE_NOT_OWNED", "저장된 내 프로필을 선택해 주세요.");
+    await ProfileCard.updateMany({ userId: uid, profileId: { $ne: profileId }, isSelf: true }, { $unset: { isSelf: 1 } }, { session });
+    await ProfileCard.updateOne({ userId: uid, profileId }, { $set: { isSelf: true } }, { session });
   });
   return json({ ok: true, profileId, isSelf: true });
 }
 
+async function handleTimeline(request, env, uid, method) {
+  if (method !== "GET") return methodNotAllowed();
+  await requireConsent(env, uid);
+  const id = new URL(request.url).searchParams.get("profileId");
+  const owner = { userId: uid, isSelf: true, ...(id !== null ? { profileId: readProfileId(id) } : {}) };
+  const profile = await withMongoRetry(env, () => ProfileCard.findOne(owner).select("profileId -_id").lean());
+  if (!profile) throw fail(403, "PROFILE_NOT_SELF", "본인 프로필에만 입력할 수 있어요.");
+  const rows = await withMongoRetry(env, () => LifeEvent.find({ userId: uid, profileId: profile.profileId })
+    .select("year month domain outcome channel -_id").sort({ year: 1, month: 1, domain: 1 }).lean());
+  const events = rows.map(({year, month, domain, outcome, channel}) => ({year, month, domain, outcome, channel}));
+  return json({ok: true, profileId: profile.profileId, events});
+}
 async function readEvents(env, uid, profileId) {
   const rows = await withMongoRetry(env, () => LifeEvent.find({ userId: uid, profileId }).sort({ year: 1, month: 1 }).lean());
   return Promise.all(rows.map(async (row) => {
@@ -101,12 +124,15 @@ async function readEvents(env, uid, profileId) {
 }
 
 async function handleEvents(request, env, uid, method) {
-  await requireConsent(env, uid);
+  const consent = await requireConsent(env, uid);
   if (method === "GET" || method === "DELETE") {
     const profileId = readProfileId(new URL(request.url).searchParams.get("profileId"));
     await requireSelfProfile(env, uid, profileId);
     if (method === "DELETE") {
-      await withMongoRetry(env, () => deleteLifeCalibrationForProfile(uid, profileId));
+      await mutateSelfData(env, uid, consent, async session => {
+        await requireSelfProfile(env, uid, profileId, session);
+        await deleteLifeCalibrationForProfile(uid, profileId, session);
+      });
       return json({ ok: true, profileId, events: [] });
     }
     return json({ ok: true, profileId, events: await readEvents(env, uid, profileId) });
@@ -137,10 +163,18 @@ async function handleEvents(request, env, uid, method) {
     throw fail(503, "NOTE_ENCRYPTION_UNAVAILABLE", "메모를 안전하게 저장할 수 없어요. 메모 없이 다시 시도해 주세요.");
   }
   // 프로필 단위 전체 교체. 파생 캐시는 같이 지워 다음 계산이 새 입력을 보게 한다.
-  await withMongoRetry(env, async () => {
-    await deleteLifeCalibrationForProfile(uid, profileId);
-    if (docs.length) await LifeEvent.insertMany(docs);
+  await mutateSelfData(env, uid, consent, async session => {
+    await requireSelfProfile(env, uid, profileId, session);
+    await deleteLifeCalibrationForProfile(uid, profileId, session);
+    if (docs.length) await LifeEvent.insertMany(docs, { session });
   });
+  // Saving events succeeded independently of this optional derived cache.
+  if (docs.length) {
+    try { await loadSelfLifeCalibration(env, { uid, profileId }); }
+    catch { console.warn("[life-calibration] derived cache unavailable after save"); }
+  }
+  await requireConsent(env, uid);
+  await requireSelfProfile(env, uid, profileId);
   return json({ ok: true, profileId, events: await readEvents(env, uid, profileId) });
 }
 
@@ -150,8 +184,8 @@ async function handleCalibration(request, env, uid, method) {
   await requireConsent(env, uid);
   const profileId = readProfileId(new URL(request.url).searchParams.get("profileId"));
   await requireSelfProfile(env, uid, profileId);
-  const out = await loadSelfLifeCalibration(env, { uid, profileId });
-  if (out.status === "no-events") return json({ ok: true, profileId, calibration: null });
+  const out = await loadSelfLifeCalibration(env, { uid, profileId, cacheOnly: true });
+  if (out.status === "no-events" || out.status === "cache-miss") return json({ ok: true, profileId, calibration: null });
   if (out.status !== "ok") throw fail(403, "LIFE_CALIBRATION_UNAVAILABLE", "지금은 보정을 계산할 수 없어요.");
   return json({ ok: true, profileId, cache: out.cache, calibration: out.calibration });
 }
@@ -165,6 +199,7 @@ export async function handleLifeCalibrationRoutes(request, env) {
     const uid = String(auth.userId);
     if (path === "/consent") return await handleConsent(request, env, uid, method);
     if (path === "/self") return await handleSelf(request, env, uid, method);
+    if (path === "/timeline") return await handleTimeline(request, env, uid, method);
     if (path === "/events") return await handleEvents(request, env, uid, method);
     if (path === "/calibration") return await handleCalibration(request, env, uid, method);
     return notFound();

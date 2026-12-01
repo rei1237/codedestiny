@@ -4,27 +4,28 @@
 // 엔진 하나가 실패하면 그 엔진만 unavailable(이유 코드)로 두고 나머지로 계산한다. 숙요(anchor 미정)·서양(경로 없음)은 늘 unavailable.
 import { withMongoRetry } from "./db.js";
 import { ProfileCard } from "./models.js";
-import { LifeCalibration, LifeCalibrationConsent, LifeEvent } from "./life-calibration-models.js";
-import { vedicYearSignals, sukuyoYearSignals, VEDIC_SIGNALS_VERSION } from "./life-calibration-signals.js";
-import { calculateNatalSaju, resolveNatalInstant } from "../../lib/korean-calendar/index.js";
+import { LifeCalibration, LifeCalibrationConsent, LifeEvent, lockLifeConsent, withLifeTransaction } from "./life-calibration-models.js";
+import { vedicYearSignals, sukuyoYearSignals, SUKUYO_SIGNALS_VERSION, VEDIC_SIGNALS_VERSION } from "./life-calibration-signals.js";
+import { calculateNatalSaju, resolveNatalInstant, SAJU_ENGINE_VERSION, SAJU_POLICY_VERSION, DAEUN_POLICY_VERSION, VERIFIED_AUTHORITY_FINGERPRINT } from "../../lib/korean-calendar/index.js";
 import { daeun } from "../../lib/korean-calendar/daeun.js";
-import { analyzeNatalCore } from "../../lib/saju/natal-core/index.mjs";
+import { analyzeNatalCore, NATAL_CORE_VERSION } from "../../lib/saju/natal-core/index.mjs";
 import { LIFE_CALIBRATION_CONSENT_VERSION } from "../../lib/life-calibration/life-events.mjs";
 import {
   computeLifeCalibration,
-  isLifeCalibrationCacheFresh,
+  LIFE_CALIBRATION_VERSION, LIFE_CALIBRATION_POLICY,
   lifeCalibrationCacheFields,
-  lifeCalibrationInputHash,
   unavailableEngine,
 } from "../../lib/life-calibration/life-calibration.mjs";
 import { sajuYearSignals, cyclesFromDaeun, SAJU_SIGNALS_VERSION } from "../../lib/life-calibration/saju-signals.mjs";
-import { westernYearSignals } from "../../lib/life-calibration/western-signals.mjs";
+import { westernYearSignals, WESTERN_SIGNALS_VERSION } from "../../lib/life-calibration/western-signals.mjs";
 
+// The TypeScript chart stays lazily loaded. The engine test checks both pins against its exports.
+const ZIWEI_CHART_VERSION = "ziwei-engine-v2.1-four-transformations";
 const ZIWEI_VERSION = "life-calibration-ziwei-v1";
 const pad = (n) => String(n).padStart(2, "0");
 
 export async function readLifeCalibrationConsent(env, uid) {
-  const doc = await withMongoRetry(env, () => LifeCalibrationConsent.findById(String(uid)).lean());
+  const doc = await withMongoRetry(env, () => LifeCalibrationConsent.findById(String(uid)).select("consent").lean());
   return doc?.consent?.granted === true && doc.consent.version === LIFE_CALIBRATION_CONSENT_VERSION ? doc.consent : null;
 }
 
@@ -95,8 +96,8 @@ async function vedicSignals({ env, natal, profile, years }) {
 const safe = async (engine, version, fn) => {
   try {
     return await fn();
-  } catch (error) {
-    console.warn("[life-calibration] engine unavailable", JSON.stringify({ engine, code: String(error?.code || error?.name || "error").slice(0, 40) }));
+  } catch {
+    console.warn("[life-calibration] engine unavailable", JSON.stringify({ engine, code: "engine-error" }));
     return unavailableEngine(engine, version, "engine-error");
   }
 };
@@ -126,31 +127,53 @@ export async function buildLifeCalibrationSignals(env, profile, years, deps = {}
   ]);
 }
 
-/**
- * 동의·본인 프로필·사건을 확인하고 보정을 계산한다. 같은 inputHash 캐시가 있으면 그것을 돌려준다.
- * @returns {Promise<{status:'ok', cache:'hit'|'miss', calibration:object} | {status:'consent-required'|'profile-not-self'|'no-events'}>}
- */
-export async function loadSelfLifeCalibration(env, { uid, profileId, now = new Date(), deps = {} } = {}) {
-  const userId = String(uid);
-  if (!await readLifeCalibrationConsent(env, userId)) return { status: "consent-required" };
-  const profile = await withMongoRetry(env, () => ProfileCard.findOne({ userId, profileId }).select("isSelf birth gender location").lean());
-  if (!profile || profile.isSelf !== true) return { status: "profile-not-self" };
-  const rows = await withMongoRetry(env, () => LifeEvent.find({ userId, profileId }).select("year month domain outcome intensity certainty source -_id").sort({ year: 1, month: 1 }).lean());
-  // 메모는 읽지 않는다 — 보정·해시·블록에 쓰지 않는 값이다.
-  const events = (rows || []).map(({ year, month, domain, outcome, intensity, certainty, source }) => ({ year, month: month ?? null, domain, outcome, intensity, certainty, source }));
+
+const calculationVersions = Object.freeze([
+  'life-calibration-compute-v2', LIFE_CALIBRATION_VERSION, LIFE_CALIBRATION_POLICY,
+  SAJU_ENGINE_VERSION, SAJU_POLICY_VERSION, DAEUN_POLICY_VERSION, VERIFIED_AUTHORITY_FINGERPRINT,
+  NATAL_CORE_VERSION, SAJU_SIGNALS_VERSION, ZIWEI_CHART_VERSION, ZIWEI_VERSION, WESTERN_SIGNALS_VERSION,
+  VEDIC_SIGNALS_VERSION, SUKUYO_SIGNALS_VERSION,
+]);
+
+async function readSource(userId, profileId, consent, session = null) {
+  const profile = await ProfileCard.findOne({ userId, profileId }).select("isSelf birth gender location").session(session).lean();
+  if (profile?.isSelf !== true) return { status: "profile-not-self" };
+  const rows = await LifeEvent.find({ userId, profileId }).select("year month domain outcome intensity certainty source -_id")
+    .sort({ year: 1, month: 1, domain: 1 }).session(session).lean();
+  const events = rows.map(({ year, month, domain, outcome, intensity, certainty, source }) =>
+    ({ year, month: month ?? null, domain, outcome, intensity, certainty, source }));
   if (!events.length) return { status: "no-events" };
-  const years = [...new Set(events.map((e) => e.year))];
+  const birth = profile.birth || {};
+  const place = profile.location || {};
+  const material = JSON.stringify([calculationVersions, userId, profileId, consent.version, consent.at,
+    birth.year, birth.month, birth.day, birth.hour, birth.minute, birth.calType, birth.timeUnknown, profile.gender,
+    place.lng, place.lat, place.tz, place.label, events]);
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(material));
+  const sourceHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+  return { status: "ok", profile, events, sourceHash };
+}
+
+export async function loadSelfLifeCalibration(env, { uid, profileId, now = new Date(), deps = {}, cacheOnly = false } = {}) {
+  const userId = String(uid);
+  const consent = await readLifeCalibrationConsent(env, userId);
+  if (!consent) return { status: "consent-required" };
+  const input = await withMongoRetry(env, () => readSource(userId, profileId, consent));
+  if (input.status !== "ok") return input;
+  const { sourceHash, events, profile } = input;
+  const key = { _id: userId + ":" + profileId, userId, profileId };
+  const cached = await withMongoRetry(env, () => LifeCalibration.findOne({ ...key, sourceHash }).lean());
+  if (cached?.result) return { status: "ok", cache: "hit", sourceHash, calibration: cached.result };
+  if (cacheOnly) return { status: "cache-miss" };
+  const years = [...new Set(events.map(event => event.year))];
   const signals = await buildLifeCalibrationSignals(env, profile, years, deps);
-  const inputHash = lifeCalibrationInputHash(events, signals);
-  const _id = `${userId}:${profileId}`;
-  const cached = await withMongoRetry(env, () => LifeCalibration.findById(_id).lean()).catch(() => null);
-  if (isLifeCalibrationCacheFresh(cached, inputHash) && cached.result) return { status: "ok", cache: "hit", calibration: cached.result };
   const calibration = computeLifeCalibration({ events, signals });
-  // 캐시 쓰기 실패는 계산 결과를 막지 않는다(다음 요청이 다시 계산).
-  await withMongoRetry(env, () => LifeCalibration.updateOne(
-    { _id },
-    { $set: { ...lifeCalibrationCacheFields(calibration), userId, profileId, computedAt: now } },
-    { upsert: true },
-  )).catch(() => null);
-  return { status: "ok", cache: "miss", calibration };
+  return withLifeTransaction(env, async session => {
+    if (!await lockLifeConsent(userId, consent.version, consent.at, session)) return { status: "consent-required" };
+    const current = await readSource(userId, profileId, consent, session);
+    if (current.sourceHash !== sourceHash) return { status: "source-changed" };
+    if (!signals.some(signal => signal.reason === "engine-error")) {
+      await LifeCalibration.updateOne(key, { $set: { ...lifeCalibrationCacheFields(calibration), sourceHash, computedAt: now } }, { upsert: true, session });
+    }
+    return { status: "ok", cache: "miss", sourceHash, calibration };
+  });
 }

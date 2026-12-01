@@ -7,7 +7,7 @@ import { buildSukuyoFromMoonLongitude } from "./sukuyo-coordinate.js";
 import { judgeDayFortune } from "./sukuyo-relation-core.js";
 import { unavailableEngine } from "../../lib/life-calibration/life-calibration.mjs";
 
-export const VEDIC_SIGNALS_VERSION = "life-calibration-vedic-v1";
+export const VEDIC_SIGNALS_VERSION = "life-calibration-vedic-v2";
 export const SUKUYO_SIGNALS_VERSION = "life-calibration-sukuyo-v1";
 
 const uniqYears = (years) => [...new Set((years || []).filter(Number.isInteger))].sort((a, b) => a - b);
@@ -35,8 +35,8 @@ export function dashaLordScore(lord, lagnaSign) {
  */
 export function vedicYearSignals({ moonLongitude, ascendantLongitude, birthUtc, years } = {}) {
   const birth = birthUtc instanceof Date ? birthUtc : new Date(birthUtc);
-  if (!Number.isFinite(Number(moonLongitude)) || Number.isNaN(birth.getTime())) return unavailableEngine("vedic", VEDIC_SIGNALS_VERSION, "moon-longitude-and-birth-utc-required");
-  const lagnaSign = Number.isFinite(Number(ascendantLongitude)) ? signIndex(ascendantLongitude) : null;
+  if (!Number.isFinite(moonLongitude) || birthUtc == null || Number.isNaN(birth.getTime())) return unavailableEngine("vedic", VEDIC_SIGNALS_VERSION, "moon-longitude-and-birth-utc-required");
+  const lagnaSign = Number.isFinite(ascendantLongitude) ? signIndex(ascendantLongitude) : null;
   if (lagnaSign == null) return unavailableEngine("vedic", VEDIC_SIGNALS_VERSION, "ascendant-required");
   const ys = uniqYears(years);
   if (!ys.length) return unavailableEngine("vedic", VEDIC_SIGNALS_VERSION, "no-years");

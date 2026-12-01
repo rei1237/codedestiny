@@ -6,7 +6,8 @@ const SECRET_NOTE = '비밀메모-첫직장';
 let db;
 const clone = (v) => (v == null ? v : structuredClone(v));
 const matches = (row, filter) => Object.entries(filter).every(([k, v]) => String(row[k]) === String(v));
-const chain = (read) => { const q = { select: () => q, sort: () => q, lean: async () => clone(read()) }; return q; };
+const projections = [];
+const chain = (read) => { const q = { session: () => q, select: fields => { projections.push(fields); return q; }, sort: () => q, lean: async () => clone(read()) }; return q; };
 const writes = [];
 function model(name) {
   const rows = () => (db[name] ||= []);
@@ -25,6 +26,8 @@ function model(name) {
 jest.unstable_mockModule('../../worker/lib/db.js', () => ({ withMongoRetry: async (_env, fn) => fn() }));
 jest.unstable_mockModule('../../worker/lib/models.js', () => ({ ProfileCard: model('profiles') }));
 jest.unstable_mockModule('../../worker/lib/life-calibration-models.js', () => ({
+  withLifeTransaction: async (_env, fn) => {const before = clone(db); try { return await fn({}); } catch (err) {db = before; throw err;}},
+  lockLifeConsent: async (userId, version, at) => db.consents.some(r => r._id === userId && r.consent.granted && r.consent.version === version && String(r.consent.at) === String(at)),
   LifeEvent: model('events'), LifeCalibration: model('calibrations'), LifeCalibrationConsent: model('consents'),
 }));
 
@@ -75,17 +78,25 @@ describe('loadSelfLifeCalibration', () => {
 
   test('처음은 계산해 캐시(miss), 같은 입력은 캐시(hit), 입력이 바뀌면 다시 계산', async () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
-    const first = await load();
+    const healthy = { ...deps, saju: jest.fn(deps.saju), ziwei: jest.fn(deps.ziwei), vedic: jest.fn(deps.ziwei) };
+    const first = await load({ deps: healthy });
     expect(first.cache).toBe('miss');
-    expect(db.calibrations).toHaveLength(1);
-    expect(db.calibrations[0]._id).toBe(`${uid}:me`);
-    const second = await load();
+    expect(projections).toContain('year month domain outcome intensity certainty source -_id');
+    const second = await load({ deps: healthy });
     expect(second.cache).toBe('hit');
+    expect(second.sourceHash).toMatch(/^[a-f0-9]{64}$/);
+    expect(second.sourceHash).toBe(first.sourceHash);
     expect(second.calibration).toEqual(first.calibration);
-    // 엔진 신호가 바뀌면(사주 실패 → unavailable) inputHash 가 바뀌어 다시 계산한다.
-    expect((await load({ deps: { ...deps, saju: async () => { throw new Error('x'); } } })).cache).toBe('miss');
-    db.events.push({ userId: uid, profileId: 'me', year: 2016, domain: 'career', outcome: 'good', certainty: 'sure' });
-    expect((await load()).cache).toBe('miss');
+    for (const engine of Object.values(healthy)) expect(engine).toHaveBeenCalledTimes(1);
+    db.consents[0].consent.at = new Date('2026-11-29');
+    expect((await load({ cacheOnly: true })).status).toBe('cache-miss');
+    const regranted = await load({ deps: healthy });
+    expect(regranted.sourceHash).not.toBe(first.sourceHash);
+    db.profiles[0].location = { lat: 36, lng: 128, tz: 'Asia/Seoul' };
+    expect((await load({ deps: healthy })).sourceHash).not.toBe(regranted.sourceHash);
+    db.events[0].outcome = 'bad';
+    expect((await load({ cacheOnly: true })).status).toBe('cache-miss');
+    expect((await load({ deps: healthy })).cache).toBe('miss');
     warn.mockRestore();
   });
 
@@ -97,8 +108,19 @@ describe('loadSelfLifeCalibration', () => {
     expect(out.calibration.engines.vedic).toMatchObject({ status: 'unavailable', reason: 'engine-error' });
     expect(out.calibration.engines.sukuyo.status).toBe('unavailable');
     expect(out.calibration.engines.western.status).toBe('unavailable');
+    expect(db.calibrations || []).toHaveLength(0);
     expect(JSON.stringify([out, db.calibrations, warn.mock.calls])).not.toContain(SECRET_NOTE);
     warn.mockRestore();
+  });
+
+  test('늦은 계산은 철회 이후 파생 정보를 되살리지 않는다', async () => {
+    const out = await load({ deps: { ...deps, vedic: async () => {
+      db.consents[0].consent.granted = false;
+      db.events = [];
+      return calibrationLib.unavailableEngine('vedic', 'test', 'birth-place-required');
+    }}});
+    expect(out.status).toBe('consent-required');
+    expect(db.calibrations || []).toEqual([]);
   });
 
   test('실제 사주 엔진 경로(호출만): 출생 정보로 연도 신호를 만든다', async () => {

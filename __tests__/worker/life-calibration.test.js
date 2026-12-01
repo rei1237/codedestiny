@@ -8,7 +8,7 @@ const matches = (row, filter) => Object.entries(filter).every(([k, v]) => {
   if (v && typeof v === 'object' && '$ne' in v) return row[k] !== v.$ne;
   return String(row[k]) === String(v);
 });
-const chain = (read) => { const q = { select: () => q, sort: () => q, lean: async () => clone(read()) }; return q; };
+const chain = (read) => { const q = { session: () => q, select: () => q, sort: () => q, lean: async () => clone(read()) }; return q; };
 function model(name) {
   const rows = () => (db[name] ||= []);
   return {
@@ -46,6 +46,8 @@ jest.unstable_mockModule('../../worker/lib/pii-crypto.js', () => ({
   },
 }));
 jest.unstable_mockModule('../../worker/lib/life-calibration-models.js', () => ({
+  withLifeTransaction: async (_env, fn) => {const before = clone(db); try { return await fn({}); } catch (err) {db = before; throw err;}},
+  lockLifeConsent: async (userId, version, at) => db.consents.some(r => r._id === userId && r.consent.granted && r.consent.version === version && String(r.consent.at) === String(at)),
   LifeEvent, LifeCalibration, LifeCalibrationConsent,
   deleteLifeCalibrationForProfile: async (u, profileId) => {
     await LifeEvent.deleteMany({ userId: String(u), profileId });
@@ -165,15 +167,19 @@ test('GET /calibration: 동의·본인 프로필 필수, 사건 없으면 null, 
   await call('POST', '/self', { profileId: 'me' });
   expect((await call('GET', '/calibration?profileId=me')).body).toEqual({ ok: true, profileId: 'me', calibration: null });
   await call('PUT', '/events', { profileId: 'me', events: sample });
-  const miss = await call('GET', '/calibration?profileId=me');
-  expect(miss.status).toBe(200);
-  expect(miss.cache).toMatch(/no-store/);
-  expect(miss.body.cache).toBe('miss');
-  expect(Object.keys(miss.body.calibration.engines)).toEqual(['saju', 'ziwei', 'western', 'vedic', 'sukuyo']);
+  const firstRead = await call('GET', '/calibration?profileId=me');
+  expect(firstRead.status).toBe(200);
+  expect(firstRead.cache).toMatch(/no-store/);
+  expect(firstRead.body.cache).toBe('hit');
+  expect(Object.keys(firstRead.body.calibration.engines)).toEqual(['saju', 'ziwei', 'western', 'vedic', 'sukuyo']);
   const hit = await call('GET', '/calibration?profileId=me');
   expect(hit.body.cache).toBe('hit');
-  expect(hit.body.calibration).toEqual(miss.body.calibration);
-  expect(JSON.stringify([miss.body, db.calibrations])).not.toContain('첫 직장 합격');
+  expect(hit.body.calibration).toEqual(firstRead.body.calibration);
+  db.calibrations = [];
+  const cold = await call('GET', '/calibration?profileId=me');
+  expect(cold.body.calibration).toBeNull();
+  expect(db.calibrations).toEqual([]);
+  expect(JSON.stringify([firstRead.body, db.calibrations])).not.toContain('첫 직장 합격');
   expect((await call('POST', '/calibration?profileId=me')).status).toBe(405);
   expect((await call('GET', '/calibration?profileId=me', undefined, {})).status).toBe(404);
 });
@@ -196,4 +202,35 @@ describe('normalizeLifeEvents', () => {
     const many = Array.from({ length: 13 }, (_, i) => ({ year: 1990 + i, outcome: 'ordinary' }));
     expect(() => events.normalizeLifeEvents(many, opts)).toThrow(/at most 12/);
   });
+});
+
+test('timeline uses only the authenticated self profile and omits private notes', async () => {
+  await grant();
+  expect((await call('GET', '/timeline')).body.code).toBe('PROFILE_NOT_SELF');
+  await call('POST','/self',{profileId:'me'});
+  await call('PUT','/events',{profileId:'me', events:sample});
+  const timeline = await call('GET','/timeline');
+  expect(timeline.body.profileId).toBe('me');
+  expect(timeline.cache).toMatch(/no-store/);
+  expect(timeline.body.events).toHaveLength(2);
+  expect(Object.keys(timeline.body.events[0]).sort()).toEqual(['channel','domain','month','outcome','year']);
+  expect((await call('GET','/timeline?profileId=friend')).status).toBe(403);
+  await call('POST','/consent',{granted:false});
+  expect((await call('GET','/timeline')).status).toBe(403);
+});
+
+test('a failed replacement retains the complete previous event set and derived cache', async () => {
+  await grant();
+  await call('POST', '/self', {profileId:'me'});
+  await call('PUT', '/events', {profileId:'me', events:sample});
+  const before = clone(db);
+  const insert = jest.spyOn(LifeEvent, 'insertMany').mockRejectedValueOnce(new Error('mock insert interruption'));
+  try {
+    const failed = await call('PUT', '/events', {profileId:'me', events:sample.slice(0,1)});
+    expect(failed.status).toBeGreaterThanOrEqual(500);
+    expect(db.events).toEqual(before.events);
+    expect(db.calibrations).toEqual(before.calibrations);
+  } finally {
+    insert.mockRestore();
+  }
 });
