@@ -142,12 +142,12 @@ test("질문 직답 계약: OFF 는 기존 그대로, ON 은 페르소나 뒤에
   const ON = { CONSULTATION_ANSWER_VOICE_V1: "true" };
   const off = await personas.appendExpertPersona({}, "yeoniLove", "BASE");
   const on = await personas.appendExpertPersona(ON, "yeoniLove", "BASE");
-  expect(on.startsWith(`${off}\n\n[질문 직답 상담 계약 answer-voice-v2]`)).toBe(true);
+  expect(on.startsWith(`${off}\n\n[질문 직답 상담 계약 answer-voice-v3]`)).toBe(true);
   expect(on).toContain("[조언 렌즈 — 연이]");
   expect(await personas.appendExpertPersona(ON, "yeoniLove", "BASE", { answerVoice: null })).toBe(off);
   const savedLegacy = await personas.appendExpertPersona(ON, "neoNewYear", "BASE", { answerVoice: "answer-voice-v1" });
   expect(savedLegacy).toContain("[질문 직답 상담 계약 answer-voice-v1]");
-  expect(savedLegacy).not.toContain("answer-voice-v2");
+  expect(savedLegacy).not.toContain("answer-voice-v3");
   expect(savedLegacy).toContain("[조언 렌즈 — 네오]");
   expect(await personas.appendExpertPersona(ON, "musung", "BASE", { locale: "en" })).toContain("[Answer-first consultation contract");
 });

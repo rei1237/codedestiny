@@ -425,3 +425,39 @@ test('new concise preparations preserve calculation and identity contracts acros
   assert.deepEqual(Object.keys(actual).sort(),Object.keys(EXPECTED).sort());
   for(const key of Object.keys(EXPECTED))assert.equal(actual[key],EXPECTED[key],`${key}: id prepare requests validated manifests changed; refresh only for an intended change with YEONGNYANGI_INVARIANCE_PRINT=1`);
 });
+
+test('a paid preparation with no question carries distinct evidence into its basic chapters', async () => {
+  globalThis.__invariance.rows = new Map();
+  const restore = fixedWorld();
+  try {
+    const row = await m.prepareFortune({...env, CONSULTATION_ANSWER_VOICE_V1:'true'}, 'owner', {
+      productId:'saju_mackerel', profileId:'self', timezone:'Asia/Seoul', consultationKind:'personal',
+    });
+    const snapshot = row.snapshot;
+    assert.equal(snapshot.answerVoice, 'answer-voice-v3');
+    const focus = new Set(), evidence = new Set();
+    const previous = [];
+    for (const chapter of snapshot.manifest) {
+      const input = {chapter, analysis:m.snapshotAnalysis(snapshot), previous, locale:'ko',
+        answerVoice:snapshot.answerVoice, deliveryContract:snapshot.deliveryContract};
+      const body = await mockBody(input);
+      let calls = 0;
+      const provider = new m.StructuredChapterProvider({async generate(request) {
+        calls++;
+        assert.match(request.system,/초등학생/);
+        const rules = JSON.parse(request.domainRules);
+        focus.add(rules.narrativeTask);
+        const ids = request.calculatedData.facts.map(fact => fact.id);
+        assert.ok(ids.length, chapter.title);
+        evidence.add(ids.join('|'));
+        return {provider:'mock', model:'fixture', result:{...body,chapterId:chapter.id,complete:true}};
+      }});
+      const output = m.deliverChapter(await provider.generateChapter(input), input);
+      assert.equal(calls,1);
+      assert.equal(output.complete,true);
+      previous.push(output);
+    }
+    assert.equal(focus.size,snapshot.manifest.length);
+    assert.ok(evidence.size > 1);
+  } finally { restore(); }
+});

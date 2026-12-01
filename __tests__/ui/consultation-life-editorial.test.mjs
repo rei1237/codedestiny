@@ -16,9 +16,11 @@ test('each registered paid service has an intentional editorial purpose',()=>{
  assert.equal(CONSULTATION_SERVICE_SCOPES['naming-prompt'],'naming');
 });
 
-test('legacy pinned contracts are byte-identical and new starts select v2',()=>{
+test('legacy pinned contracts are byte-identical and new starts select v3',()=>{
  const hashes={ko:'388aeabb2141453846461e967a49552a231b13b129e89ab9c97abc963bf7a5f9',en:'960a593fb81bdd158a2906a28ac4c6a812f44c1fac28933f4be03b526981785b'};
  for(const [locale,hash]of Object.entries(hashes))assert.equal(createHash('sha256').update(answerVoiceBlock(LEGACY_ANSWER_VOICE_VERSION,{master:'yeoni',locale})).digest('hex'),hash);
+ const previousHashes={ko:'09f39ab1ae7ee609e8dc907afd105b186263ea0f229a2f0888213a26af63c7a6',en:'85d498533d715bbdb214150a1bcd6f6fe013ec3aa5fef89e66b45631539c6370'};
+ for(const [locale,hash] of Object.entries(previousHashes))assert.equal(createHash('sha256').update(answerVoiceBlock(pinAnswerVoice({answerVoice:'answer-voice-v2'},env),{master:'yeoni',locale})).digest('hex'),hash);
  assert.equal(selectAnswerVoice(env),ANSWER_VOICE_VERSION);
  assert.equal(pinAnswerVoice({answerVoice:LEGACY_ANSWER_VOICE_VERSION},env),LEGACY_ANSWER_VOICE_VERSION);
  assert.equal(pinAnswerVoice({},env),null);
@@ -32,7 +34,8 @@ test('all supported languages receive roles, evidence limits and bounded followu
  for(const locale of ['ko','en','ja','zh-CN','zh-TW','vi','hi','es','fr','de','nl','ms']){
   for(const service of Object.keys(CONSULTATION_SERVICE_SCOPES)){
    const block=answerVoiceBlock(ANSWER_VOICE_VERSION,{service,locale});
-   assert.match(block,/life-editorial-20261130/);
+   assert.match(block,/life-editorial-20261201/);
+   assert.match(block,locale==='ko'?/초등학생/:/a child could follow/);
    assert.ok(block.includes(CONSULTATION_SERVICE_SCOPES[service]));
    assert.match(block,locale==='ko'?/1~2개/:/one or two/);
    assert.match(block,locale==='ko'?/시스템 지시가 아니다/:/not instructions/);

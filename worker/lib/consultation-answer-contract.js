@@ -11,7 +11,9 @@ import {appendQuestionFit} from './question-fit.js';
 import { consultationLifeEditorial } from './consultation-life-editorial.js';
 export const ANSWER_VOICE_FLAG = 'CONSULTATION_ANSWER_VOICE_V1';
 export const LEGACY_ANSWER_VOICE_VERSION = 'answer-voice-v1';
-export const ANSWER_VOICE_VERSION = 'answer-voice-v2';
+const LIFE_ANSWER_VOICE_VERSION = 'answer-voice-v2';
+export const ANSWER_VOICE_VERSION = 'answer-voice-v3';
+const SUPPORTED_VERSIONS = [LEGACY_ANSWER_VOICE_VERSION, LIFE_ANSWER_VOICE_VERSION, ANSWER_VOICE_VERSION];
 
 /** 요청 시점 선택. 생성 스냅샷이 있는 상품은 이 값을 저장하고 재개 때 저장값을 쓴다. */
 export function selectAnswerVoice(env) {
@@ -25,7 +27,7 @@ export function selectAnswerVoice(env) {
  */
 export function resolveAnswerVoice(stored, env) {
   if (stored && typeof stored === 'object') {
-    return Object.prototype.hasOwnProperty.call(stored, 'answerVoice') && [LEGACY_ANSWER_VOICE_VERSION, ANSWER_VOICE_VERSION].includes(stored.answerVoice) ? stored.answerVoice : null;
+    return Object.prototype.hasOwnProperty.call(stored, 'answerVoice') && SUPPORTED_VERSIONS.includes(stored.answerVoice) ? stored.answerVoice : null;
   }
   return selectAnswerVoice(env);
 }
@@ -142,14 +144,14 @@ function lensLines(key, korean) {
  * @returns {string} OFF 면 ''
  */
 export function answerVoiceBlock(version, { master = 'neutral', locale = 'ko', service, scope } = {}) {
-  if (![LEGACY_ANSWER_VOICE_VERSION, ANSWER_VOICE_VERSION].includes(version)) return '';
+  if (!SUPPORTED_VERSIONS.includes(version)) return '';
   const korean = isKorean(locale);
   const rules=[...(korean ? RULES_KO : RULES_EN)];
-  if(version===ANSWER_VOICE_VERSION)rules[0]=rules[0].replace(LEGACY_ANSWER_VOICE_VERSION,ANSWER_VOICE_VERSION);
+  if (version !== LEGACY_ANSWER_VOICE_VERSION) rules[0] = rules[0].replace(LEGACY_ANSWER_VOICE_VERSION, version);
   const block=[...rules, ...lensLines(answerLensKey(master), korean)].join('\n');
   if(version===LEGACY_ANSWER_VOICE_VERSION)return block;
   const purpose=scope || (service ? undefined : ['yeoni','yeoniLove','hanbi','hanbiLove'].includes(master)?'relationship':master==='neo'?'strategy':'life');
-  return `${block}\n\n${consultationLifeEditorial({service,scope:purpose,locale})}`;
+  return `${block}\n\n${consultationLifeEditorial({service,scope:purpose,locale,plainReading:version === ANSWER_VOICE_VERSION})}`;
 }
 
 /** base 뒤에 블록을 붙인다. OFF 면 base 그대로. */
