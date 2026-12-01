@@ -22,6 +22,7 @@ const purchase = { orderId: "paid-order", featureKey: "master-love-codex", reque
 function fixture({ ready = true, expired = false } = {}) {
   const events = [];
   const state = {
+    LIFE_CALIBRATION_INPUT_ENABLED: false,
     captureOwner: () => () => true,
     busyRef: { current: false }, chargedRef: { current: false }, idempotencyRef: { current: "" }, recoveredPurchaseRef: { current: null },
     setRecovering() {}, setError(value) { if (value) events.push(["error", value]); },
@@ -109,13 +110,14 @@ test("unverified order never reaches generation or a new payment request", async
   assert.equal(events.filter(row => row[0] === "post").length, 1);
   assert.equal(events.some(row => row[0] === "generate"), false);
 });
-test("expired input retains the purchased order and new input bypasses payment gates", async () => {
+async function startRecoveredPurchase(enabled, partner) {
   const { context, state, events } = fixture({ expired: true });
   await context.run(purchase);
   assert.equal(state.recoveredPurchaseRef.current.orderId, purchase.orderId);
   assert.ok(events.some(row => row[0] === "phase" && row[1] === "birth"));
   Object.assign(state, {
-    birth: { gender: "female", birthDate: "1993-05-14", birthTime: "07:20", calendarType: "solar" },
+    LIFE_CALIBRATION_INPUT_ENABLED: enabled,
+    birth: { gender: "female", birthDate: "1993-05-14", birthTime: "07:20", calendarType: "solar", historyProfileId: "owned-card", partner },
     EMPTY_CONSULTATION: { relationship: "new", situation: "", questions: [""], relationshipStartedAt: "", separatedAt: "" },
     locale: "ko", prologueChoice: "", masterLoveCodexBilling: () => ({ featureKey: purchase.featureKey }),
     beginPaidFeatureGateCheck: () => { throw new Error("a purchased run must not enter a payment gate"); },
@@ -124,4 +126,18 @@ test("expired input retains the purchased order and new input bypasses payment g
   await context.run();
   assert.equal(events.filter(row => row[0] === "post").at(-1)[1], "/api/master-love-codex/start");
   assert.ok(events.some(row => row[0] === "generate"));
+  return events.filter(row => row[0] === "post").at(-1)[2];
+}
+test("expired input retains the purchased order and new input bypasses payment gates", async () => {
+  const payload = await startRecoveredPurchase(false, null);
+  assert.equal(payload.paymentId, purchase.orderId);
+  assert.equal(Object.hasOwn(payload, "historyProfileId"), false);
+});
+
+test("recovered solo input can select its profile while a pair reading omits personal history", async () => {
+  const solo = await startRecoveredPurchase(true, null);
+  const pair = await startRecoveredPurchase(true, { name: "partner", birthDate: "1992-01-01" });
+  assert.equal(solo.historyProfileId, "owned-card");
+  assert.equal(Object.hasOwn(pair, "historyProfileId"), false);
+  assert.equal(solo.paymentId, pair.paymentId);
 });

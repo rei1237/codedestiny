@@ -9,6 +9,7 @@ function fixture({ status = 401, gateOk = true, errorCode = 'PAYMENT_CANCELLED',
   const calls = [], states = {};
   const ctx = {
     Error, Boolean, Object, String, Number,
+    historySelection: { current: null }, birthState: { birth: {} }, LIFE_CALIBRATION_INPUT_ENABLED: false,
     paymentSurface: 'web', canStart: true, draftOwner: '', busy: false, submitLockRef: { current: false }, pendingAccess: null,
     idempotencyKeyRef: { current: '' }, idempotencyFingerprintRef: { current: '' },
     validationInput: {}, dialogueLocale: 'ko', FEATURE_KEY: 'neo-operation-room-consultation', FEATURE_TITLE: '네오',
@@ -59,4 +60,19 @@ test('retries keep the same payment request and mobile resume payload', async ()
   const inputs = f.calls.filter(c => c.gate).map(c => c.gate);
   assert.equal(inputs[0].idempotencyKey, inputs[1].idempotencyKey);
   assert.equal(inputs[0].resume.payload.idempotencyKey, inputs[0].idempotencyKey);
+});
+test('selected history changes only the owned birth payload after the payment fingerprint', async () => {
+  for (const [enabled, edited, expected] of [[false, false, undefined], [true, true, undefined], [true, false, 'owned-card']]) {
+    const f = fixture();
+    const savedBirth = { birthDate: '1993-05-14' };
+    f.ctx.birthState.birth = edited ? { ...savedBirth } : savedBirth;
+    f.ctx.historySelection.current = { profileId: 'owned-card', birth: savedBirth };
+    f.ctx.LIFE_CALIBRATION_INPUT_ENABLED = enabled;
+    await f.run();
+    const [checkout, started] = f.calls;
+    assert.equal(checkout.gate.resume.inputFingerprint, 'fingerprint');
+    assert.equal(checkout.gate.requestId, 'same-request-12345');
+    assert.equal(started.payload.historyProfileId, expected);
+    assert.equal(checkout.gate.resume.payload.historyProfileId, expected);
+  }
 });
