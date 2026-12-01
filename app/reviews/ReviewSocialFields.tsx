@@ -48,7 +48,7 @@ export default function ReviewSocialFields({ body, productName, value, onChange 
     {value.platform && <>
       <label htmlFor="review-social-url">게시한 후기 주소</label>
       <input id="review-social-url" type="url" inputMode="url" placeholder="https://" maxLength={2000} value={value.url} onChange={(event) => onChange({ ...value, url: event.target.value })} aria-describedby="review-social-privacy" />
-      <p id="review-social-privacy" className="cd-review-social__hint">게시글의 공유 링크를 붙여 넣어 주세요. 주소는 본인과 관리자만 확인해요. 비공개 글은 검수가 어려울 수 있어요.</p>
+      <p id="review-social-privacy" className="cd-review-social__hint">게시글의 공유 링크를 붙여 넣어 주세요. 주소는 본인과 관리자만 확인해요. 관리자가 게시글과 보상 참여 표시를 확인하면 SNS 후기 기준으로 지급해요. 이미 보상이 지급된 후기는 추가 지급 대상에서 제외돼요.</p>
       <label className="cd-review-social__consent"><input type="checkbox" checked={value.disclosed} onChange={(event) => onChange({ ...value, disclosed: event.target.checked })} /><span>후기에 보상 이벤트 참여 사실을 표시했어요.</span></label>
       <p className="cd-review-social__hint">{REVIEW_REWARD_DISCLOSURE}</p>
     </>}

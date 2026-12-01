@@ -8,16 +8,25 @@ export const reviewRewardCopy = {
   title: "당신의 이야기를 연이에게 들려주세요",
   description: "도움이 된 점도 아쉬웠던 점도, 솔직한 경험을 들려주세요. SNS에 공유한 후기도 함께 제출할 수 있어요.",
   fallbackReward: "관리자 승인 후 월정석 지급",
-  detail: "작성 시점과 참여 횟수 제한 없이, 매번 관리자 승인 후 지급해요.",
+  detail: "후기 한 건에 해당하는 보상을 관리자 승인 후 지급해요. SNS 후기는 게시글 주소와 보상 참여 표시를 확인해요.",
   action: "후기 남기기",
   imageAlt: "후기 편지와 월정석을 함께 건네는 꽃돼지 연이와 영냥이",
 };
 
-export function reviewRewardLabel(policy) {
-  return policy?.currency === "moonstone" && policy?.trigger === "approved"
-    && Number.isSafeInteger(policy?.amount) && policy.amount > 0
-    ? `후기 관리자 승인 후 월정석 ${policy.amount.toLocaleString("ko-KR")}개`
-    : reviewRewardCopy.fallbackReward;
+export function reviewRewardLabel(policy, locale = 'ko') {
+  const ko = locale === 'ko';
+  const validTier = tier => Number.isSafeInteger(tier?.amount) && tier.amount > 0
+    && Number.isSafeInteger(tier?.valueKRW) && tier.valueKRW > 0;
+  if (policy?.currency !== 'moonstone' || policy.trigger !== 'approved'
+      || !validTier(policy) || !validTier(policy.social)) {
+    return ko ? reviewRewardCopy.fallbackReward : 'Moonstones after administrator approval';
+  }
+  const quantity = tier => ko
+    ? tier.valueKRW.toLocaleString('ko-KR') + '원 상당 (월정석 ' + tier.amount.toLocaleString('ko-KR') + '개)'
+    : tier.amount.toLocaleString('en-US') + ' moonstones (KRW ' + tier.valueKRW.toLocaleString('en-US') + ' value)';
+  const general = (ko ? '일반 후기 · ' : 'Standard review · ') + quantity(policy);
+  const social = (ko ? '게시 확인된 SNS 후기 · ' : 'Verified social post · ') + quantity(policy.social);
+  return general + '\n' + social;
 }
 
 // 공개 후기 카드의 경제적 이해관계 표시. 카드 문구는 이 함수 한 곳에서만 정한다.

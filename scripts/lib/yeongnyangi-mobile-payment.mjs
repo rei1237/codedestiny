@@ -8,7 +8,7 @@ import {resolveProduct} from '../../worker/payments/catalog.js';
 import {listServicePackPlans} from '../../worker/payments/service-pack-policy.js';
 import {legacyMoonstoneEnvelope} from '../../worker/payments/compat.js';
 import {listReviewProductSummaries} from '../../worker/lib/review-product-catalog.js';
-import {REVIEW_REWARD_AMOUNT} from '../../worker/lib/review-reward.js';
+import {REVIEW_REWARD_POLICY} from '../../worker/lib/review-reward-policy.js';
 import {FIRST_PAID_REWARD,TUTORIAL_REWARD} from '../../js/core/activation-reward-policy.mjs';
 import {MOONSTONE_MIN_PRODUCT_KRW} from '../../worker/lib/paid-feature-registry.js';
 export const QA_API_ORIGIN='https://yeongnyangi-qa.example.invalid';
@@ -90,7 +90,7 @@ export async function fixtures(browser,base,product,width=390,{monthlyBalance=0}
   // Completed result screens fetch the public review policy. Match the real
   // products response, with an empty approved-review fixture and canonical policy.
   if(path==='/api/reviews/products'&&request.method()==='GET')return send({ok:true,
-   rewardPolicy:{amount:REVIEW_REWARD_AMOUNT,currency:'moonstone',trigger:'approved'},
+   rewardPolicy:REVIEW_REWARD_POLICY,
    items:listReviewProductSummaries().map(product=>({...product,total:0,average:0}))});
   // ReviewProof on decision pages reads the public verified summary and newest cards.
   // Same shapes as worker/routes/reviews.js, with no approved reviews seeded.
@@ -105,7 +105,7 @@ export async function fixtures(browser,base,product,width=390,{monthlyBalance=0}
   // This returning QA account has historical receipts, with no new reward or
   // SNULIFE grant. Preserve the real response shape; writes stay unknown.
   if(path==='/api/activation-rewards/status'&&request.method()==='GET')return send({ok:true,accountId:user.id,
-   policy:{tutorial:TUTORIAL_REWARD,firstPaid:FIRST_PAID_REWARD,review:{amount:REVIEW_REWARD_AMOUNT,days:30,trigger:'approved'}},
+   policy:{tutorial:TUTORIAL_REWARD,firstPaid:FIRST_PAID_REWARD,review:{...REVIEW_REWARD_POLICY,days:30}},
    wallet:{balance:state.monthlyBalance,minimumProductKRW:MOONSTONE_MIN_PRODUCT_KRW},
    tutorial:{eligible:false,legacySignupReceived:true},firstPaid:{receipt:{status:'granted',amount:FIRST_PAID_REWARD.amount}},recommendations:[]});
   if(path==='/api/activation-rewards/snu/status'&&request.method()==='GET')return send({ok:true,eligibleEmail:false,verified:false,complete:false,campaign:null,unlockedFeatureKeys:[],features:[]});

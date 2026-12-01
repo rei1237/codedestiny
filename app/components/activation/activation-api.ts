@@ -1,9 +1,11 @@
 import { authFetch } from '@/app/_lib/auth-client';
 
+import type { ReviewRewardPolicy } from "@/app/components/ReviewRewardBanner";
+
 export type RewardReceipt = { status: string; amount: number; expiresAt?: string };
 export type ActivationState = {
   accountId: string;
-  policy: { tutorial: { amount: number; days: number }; firstPaid: { amount: number; days: number }; review: { amount: number; days: number; trigger: string } };
+  policy: { tutorial: { amount: number; days: number }; firstPaid: { amount: number; days: number }; review: ReviewRewardPolicy & { days: number } };
   wallet: { balance: number; nextExpiry?: string; minimumProductKRW: number };
   tutorial: { eligible: boolean; guideEligible?: boolean; legacySignupReceived: boolean; profileId?: string; receipt?: RewardReceipt };
   firstPaid: { receipt?: RewardReceipt };

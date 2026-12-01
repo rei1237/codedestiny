@@ -8,6 +8,8 @@
 // (worker(.js) ↔ Next(.ts) 빌드 결합을 만들지 않기 위해서 — /api/billing/features와 같은 방식).
 
 import { YEONGNYANGI_PAID_FEATURE_KEYS, normalizePaidFeatureKey } from "./paid-feature-registry.js";
+import featureIntroductions from "../../public/feature-details/catalog.json" with { type: "json" };
+import introductionArt from "../../lib/marketing/service-introduction-art.json" with { type: "json" };
 import { CHAT_FEATURE_KEYS } from '../../lib/fortune/chat-products.js';
 import { YEONI_BEAUTY_PRODUCT } from '../../lib/lifestyle/yeoni-beauty-contract.mjs';
 
@@ -96,7 +98,7 @@ export const REVIEW_PRODUCTS = Object.freeze([
     productId: "destiny-island",
     name: "운명의 섬",
     summary: "자미두수 12궁을 섬 지도로 펼쳐 보는 심층 상담",
-    href: "/ziwei/island",
+    href: "/destiny-island.html",
     featureKeys: Object.freeze([
       "ziwei-island-palace-consult",
       "ziwei-island-deep-report",
@@ -338,7 +340,7 @@ export const REVIEW_PRODUCTS = Object.freeze([
     productId: "meditation",
     name: "명상·힐링",
     summary: "네빌·코스믹 소울 명상과 요가 구루 코스",
-    href: "/meditation",
+    href: "/ggulggul/#meditationCollection",
     featureKeys: Object.freeze([
       "neville-meditation",
       "cosmic-soul-meditation",
@@ -462,6 +464,27 @@ export function getReviewProduct(productId) {
   const id = String(productId || "").trim();
   if (!id) return null;
   return PRODUCT_BY_ID[id] || null;
+}
+
+export function reviewProductPresentation(doc) {
+  const product = getReviewProduct(doc?.productId);
+  if (!product) return { productName: String(doc?.productName || "").trim(), productHref: "", productImage: "" };
+  const key = normalizePaidFeatureKey(doc?.featureKey);
+  const details = key && product.featureKeys.includes(key) && product.productId !== "yeongnyangi"
+    ? featureIntroductions.filter(entry => entry.verification === "verified" && entry.featureKey === key) : [];
+  const detail = details.length === 1 ? details[0] : null;
+  return {
+    productName: detail?.title || product.name,
+    productHref: detail ? "/features/" + detail.slug + "/" : product.href,
+    productImage: detail?.cardImage || reviewProductImage(product),
+  };
+}
+
+function reviewProductImage(product) {
+  if (!product) return "";
+  if (product.productId === "yeongnyangi") return "/assets/yeongnyangi/original/hero-480.webp";
+  const routeKey = product.href.split("?")[0].replace(/^\/+|\/+$/g, "");
+  return introductionArt[product.productId]?.cardImage || introductionArt[routeKey]?.cardImage || "";
 }
 
 export function isReviewProductId(productId) {

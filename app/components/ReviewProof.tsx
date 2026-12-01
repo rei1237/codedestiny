@@ -1,5 +1,6 @@
 "use client";
 
+import { ReviewBody, ReviewDestination, ReviewFeature, type ReviewFeatureData } from "./review/ReviewFeature";
 import { useEffect, useId, useState } from "react";
 import { getApiBaseUrl } from "@/app/_lib/api-config";
 import { reviewCardRewardLabel } from "@/js/review-reward-copy.mjs";
@@ -12,7 +13,7 @@ import styles from "./ReviewProof.module.css";
 
 export type ReviewProofBrand = "ggulggul" | "yeongnyangi";
 export type ReviewProofMode = "facts" | "cards" | "summary";
-export type ReviewProofItem = {
+export type ReviewProofItem = ReviewFeatureData & {
   id: string;
   rating: number;
   title: string;
@@ -94,7 +95,7 @@ export function normalizeReviewProof(summary: any, list: any): ReviewProofData {
     .filter((item: any) => item && item.isVerifiedPurchase === true)
     .slice(0, CARD_LIMIT)
     .map((item: any) => ({
-      id: text(item.id),
+      id: text(item.id), productName: text(item.productName), productImage: text(item.productImage), productHref: text(item.productHref),
       rating: clampRating(item.rating),
       title: text(item.title),
       body: text(item.body),
@@ -141,9 +142,10 @@ type ViewProps = {
   sampleHref?: string;
   headingLevel?: 2 | 3;
   headingId?: string;
+  onRetry?: () => void;
 };
 
-export function ReviewProofView({ brand, productId, state, sampleHref, headingLevel = 2, headingId = "review-proof-title" }: ViewProps) {
+export function ReviewProofView({ brand, productId, state, sampleHref, onRetry, headingLevel = 2, headingId = "review-proof-title" }: ViewProps) {
   const rootClass = `${styles.root} ${brand === "yeongnyangi" ? styles.yeongnyangi : styles.ggulggul}`;
   if (state.status === "loading") return <div className={`${rootClass} ${styles.loading}`} aria-hidden="true" />;
 
@@ -156,6 +158,7 @@ export function ReviewProofView({ brand, productId, state, sampleHref, headingLe
     return (
       <section className={rootClass} aria-labelledby={headingId} data-review-proof="facts">
         <Heading id={headingId} className={styles.title}>{REVIEW_PROOF_COPY.factsTitle}</Heading>
+        {state.status === "error" && onRetry && <p role="status">후기를 불러오지 못했어요. <button type="button" className={styles.link} onClick={onRetry}>후기 다시 불러오기</button></p>}
         <ul className={styles.facts}>
           {facts.facts.map((fact) => <li key={fact.text}>{fact.text}</li>)}
         </ul>
@@ -177,18 +180,20 @@ export function ReviewProofView({ brand, productId, state, sampleHref, headingLe
       <ul className={styles.cards}>
         {items.map((item) => (
           <li key={item.id} className={styles.card}>
-            <p className={styles.meta}><strong>{item.authorName || "익명의 운세손님"}</strong>{reviewDayPillarLabel(item.dayPillar) && <span>{reviewDayPillarLabel(item.dayPillar)}</span>}</p>
+            <ReviewFeature item={item} />
             <p className={styles.meta}>
               <span className={styles.stars} aria-hidden="true">{"★".repeat(item.rating) + "☆".repeat(5 - item.rating)}</span>
               <span className={styles.srOnly}>{REVIEW_PROOF_COPY.starsLabel(item.rating)}</span>
               {postedMonth(item.displayedAt) ? <span>{postedMonth(item.displayedAt)}</span> : null}
             </p>
             {item.title ? <p className={styles.cardTitle}>{item.title}</p> : null}
-            {item.body || item.quickTags.length ? <p className={styles.body}>{item.body || item.quickTags.join(" · ")}</p> : null}
+            <ReviewBody text={item.body || item.quickTags.join(" · ")} className={styles.body} />
+            <p className={styles.meta}><strong>{item.authorName || "익명의 운세손님"}</strong>{reviewDayPillarLabel(item.dayPillar) && <span>{reviewDayPillarLabel(item.dayPillar)}</span>}</p>
             <p className={styles.badges}>
               <span className={styles.badge}>{REVIEW_PROOF_COPY.verifiedBadge}</span>
               {item.rewarded ? <span className={styles.badge}>{rewardLabel}</span> : null}
             </p>
+            <ReviewDestination item={item} />
           </li>
         ))}
       </ul>
@@ -204,6 +209,7 @@ type Props = { brand: ReviewProofBrand; productId: string; sampleHref?: string; 
 
 export default function ReviewProof({ brand, productId, sampleHref, headingLevel }: Props) {
   const headingId = `review-proof-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<ReviewProofState>({ status: "loading" });
   useEffect(() => {
     let alive = true;
@@ -217,7 +223,7 @@ export default function ReviewProof({ brand, productId, sampleHref, headingLevel
     setState({ status: "loading" }); refresh();
     window.addEventListener("focus", onReturn); document.addEventListener("visibilitychange", onReturn);
     return () => { alive = false; window.removeEventListener("focus", onReturn); document.removeEventListener("visibilitychange", onReturn); };
-  }, [productId]);
+  }, [productId, attempt]);
 
-  return <ReviewProofView brand={brand} productId={productId} state={state} sampleHref={sampleHref} headingLevel={headingLevel} headingId={headingId} />;
+  return <ReviewProofView brand={brand} productId={productId} state={state} onRetry={() => setAttempt(count => count + 1)} sampleHref={sampleHref} headingLevel={headingLevel} headingId={headingId} />;
 }

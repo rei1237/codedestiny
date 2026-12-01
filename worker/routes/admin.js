@@ -2,6 +2,7 @@ import { getEnv } from "../lib/env.js";
 import { isExplicitLocalDevEnv, isPlaceholderSecret } from "../lib/auth-secret.js";
 import { buildConfigErrorBody, buildRuntimeKeyMatrix } from "../lib/key-health.js";
 import { connectDb, mongoose, withMongoRetry } from "../lib/db.js";
+import { reviewAccountMasks } from "../lib/review-account-display.js";
 import { publicReviewAuthor, reviewPublicationState } from "../../js/review-public-contract.mjs";
 import { purgeCmsCache, readCmsThroughCache } from "../lib/cms-cache.js";
 import { purgeInsightPublicCache } from "../lib/insight-public-cache.js";
@@ -19,7 +20,7 @@ import {
 } from "../lib/review-models.js";
 import { getReviewProduct } from "../lib/review-product-catalog.js";
 import { screenReviewText } from "../lib/review-moderation.js";
-import { REVIEW_REWARD_AMOUNT, grantReviewApprovalReward } from "../lib/review-reward.js";
+import { grantReviewApprovalReward } from "../lib/review-reward.js";
 import {
   FEATURE_KEY_PRICE_TABLE,
   FRONTEND_PAID_FEATURE_KEYS,
@@ -4545,7 +4546,7 @@ function reviewText(value) {
 }
 
 // 관리자 화면에는 내부 필드(createdByAdmin·플래그·검수 메모)를 모두 노출한다.
-function toAdminReviewItem(doc) {
+function toAdminReviewItem(doc, mask = "") {
   return {
     id: String(doc?._id || ""),
     userId: reviewText(doc?.userId),
@@ -4559,7 +4560,8 @@ function toAdminReviewItem(doc) {
     title: reviewText(doc?.title),
     body: reviewText(doc?.body),
     quickTags: Array.isArray(doc?.quickTags) ? doc.quickTags : [],
-    publicDisplay: publicReviewAuthor(doc),
+    publicDisplay: publicReviewAuthor(doc, mask),
+    rewardMailState: reviewText(doc?.rewardMail?.state),
     publicationState: reviewPublicationState(doc),
     publicConsent: doc?.publicConsent !== false,
     publicConsentAt: doc?.publicConsentAt || null,
@@ -4585,6 +4587,11 @@ function toAdminReviewItem(doc) {
     createdAt: doc?.createdAt || null,
     updatedAt: doc?.updatedAt || null,
   };
+}
+
+async function adminReviewPreview(doc, env) {
+  const masks = await reviewAccountMasks([doc], env);
+  return toAdminReviewItem(doc, masks.get(String(doc.userId)) || "");
 }
 
 function parseReviewIdFromPath(path, suffix = "") {
@@ -4701,6 +4708,7 @@ async function handleAdminReviewList(request, env) {
     ])).catch(() => []),
   ]);
 
+  const masks = await reviewAccountMasks(items || [], env);
   const counts = { pending: 0, approved: 0, rejected: 0, hidden: 0 };
   for (const row of Array.isArray(statusCounts) ? statusCounts : []) {
     const key = reviewText(row?._id);
@@ -4709,7 +4717,7 @@ async function handleAdminReviewList(request, env) {
 
   return json({
     ok: true,
-    items: (Array.isArray(items) ? items : []).map(toAdminReviewItem),
+    items: (items || []).map(doc => toAdminReviewItem(doc, masks.get(String(doc.userId)) || "")),
     counts,
     pagination: {
       page,
@@ -4726,7 +4734,7 @@ async function handleAdminReviewCreate(request, env) {
 
   const body = await readJson(request);
   const doc = await Review.create(await buildAdminSeedReviewDoc(body, env));
-  return json({ ok: true, item: toAdminReviewItem(doc) }, { status: 201 });
+  return json({ ok: true, item: await adminReviewPreview(doc, env) }, { status: 201 });
 }
 
 async function handleAdminReviewBulkCreate(request, env) {
@@ -4830,7 +4838,7 @@ async function handleAdminReviewPatch(path, request, env) {
   const doc = await Review.findByIdAndUpdate(id, { $set: update }, { new: true }).lean();
   if (!doc) throw createHttpError(404, "Not found.", { code: "NOT_FOUND" });
 
-  return json({ ok: true, item: toAdminReviewItem(doc) });
+  return json({ ok: true, item: await adminReviewPreview(doc, env) });
 }
 
 async function handleAdminReviewStatus(path, request, env) {
@@ -4860,27 +4868,28 @@ async function handleAdminReviewStatus(path, request, env) {
   // 되돌리지도 않는다(월정석은 지급 후 30일 만료로 자연 소멸하고, 회수 배관은 만들지 않는다).
   // 🔴 지급 실패가 승인을 막으면 후기가 영영 공개되지 않으므로, 실패는 응답에 실어 화면에만 알린다.
   if (statusRaw !== REVIEW_STATUSES.APPROVED) {
-    return json({ ok: true, item: toAdminReviewItem(doc) });
+    return json({ ok: true, item: await adminReviewPreview(doc, env) });
   }
 
   const reward = await grantReviewApprovalReward({
     reviewDoc: doc,
     actorId: update.reviewedBy,
+    verifiedSocialUrl: reviewText(body.verifiedSocialUrl),
     env,
   });
 
   return json({
     ok: true,
-    item: toAdminReviewItem(reward.granted
+    item: await adminReviewPreview(reward.granted
       ? {
         ...doc,
         reviewReward: {
           granted: true,
-          amount: reward.amount || REVIEW_REWARD_AMOUNT,
+          amount: reward.amount,
           grantedAt: doc?.reviewReward?.grantedAt || new Date(),
         },
       }
-      : doc),
+      : doc, env),
     reward,
   });
 }
@@ -4895,7 +4904,7 @@ async function handleAdminReviewDelete(path, request, env) {
   const doc = await Review.findByIdAndDelete(id).lean();
   if (!doc) throw createHttpError(404, "Not found.", { code: "NOT_FOUND" });
 
-  return json({ ok: true, item: toAdminReviewItem(doc) });
+  return json({ ok: true, item: await adminReviewPreview(doc, env) });
 }
 
 async function handleSiteDeploy(request, env) {

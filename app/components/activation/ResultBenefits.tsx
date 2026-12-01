@@ -1,4 +1,5 @@
 'use client';
+import { reviewRewardLabel } from "@/js/review-reward-copy.mjs";
 import Image from 'next/image';
 import { trackEvent } from '@/lib/analytics';
 import Link from 'next/link';
@@ -57,7 +58,7 @@ export default function ResultBenefits({ requestId, locale = 'ko' }: { requestId
       <Image src="/assets/service-intro/yeoni-gift.webp" width={112} height={126} alt=""/>
       {earned && <p className={styles.earned}>첫 상담을 마친 손님께 월정석 {data.policy.firstPaid.amount.toLocaleString('ko-KR')}개를 담아드렸어요.</p>}
       <RewardWallet data={data}/><NextConsultations data={data}/>
-      <section className={styles.review}><h2>연이에게 후기를 들려주세요</h2><p>도움이 된 점도, 아쉬웠던 점도 괜찮아요. 후기 공개 승인 후 월정석 {data.policy.review.amount.toLocaleString('ko-KR')}개를 드려요.</p><p className={styles.note}>솔직한 후기라면 별점과 관계없어요. 작성 즉시 지급되는 혜택은 아니에요.</p><Link href="/reviews/?write=1" onClick={() => trackEvent('result_review_click')}>솔직한 후기 남기기</Link></section>
+      <section className={styles.review}><h2>연이에게 후기를 들려주세요</h2><p>도움이 된 점도, 아쉬웠던 점도 괜찮아요. 관리자 승인 후 지급해요. {reviewRewardLabel(data.policy.review)}</p><p className={styles.note}>솔직한 후기라면 별점과 관계없어요. 작성 즉시 지급되는 혜택은 아니에요.</p><Link href="/reviews/?write=1" onClick={() => trackEvent('result_review_click')}>솔직한 후기 남기기</Link></section>
       <button className={styles.textButton} onClick={() => setOpen(false)}>지금은 상담을 더 읽을게요</button>
     </dialog>
   </aside>;

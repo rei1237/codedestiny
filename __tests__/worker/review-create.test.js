@@ -36,7 +36,6 @@ beforeAll(async () => {
     findUsedReviewProduct: usage, listReviewableProducts: async () => [],
     resolveUsageVerification: () => ({ isVerifiedPurchase: true, usageSource: "purchase" }),
   }));
-  await jest.unstable_mockModule("../../worker/lib/review-reward.js", () => ({ REVIEW_REWARD_AMOUNT: 3000, REVIEW_REWARD_KRW: 30000 }));
   ({ handleReviewRoutes } = await import("../../worker/routes/reviews.js"));
 });
 beforeEach(() => {
@@ -118,5 +117,5 @@ test("요약 verifiedOnly=1 은 운영진 등록 후기(isVerifiedPurchase:false
 });
 test("공개 상품 API의 보상 조건은 기존 승인 보상 상수에서 나온다", async () => {
   const response = await handleReviewRoutes(new Request("https://mock.local/api/reviews/products"), {});
-  expect((await response.json()).rewardPolicy).toEqual({ amount: 3000, valueKRW: 30000, currency: "moonstone", trigger: "approved" });
+  expect((await response.json()).rewardPolicy).toEqual({ amount: 100, valueKRW: 1000, social: { amount: 3000, valueKRW: 30000 }, currency: "moonstone", trigger: "approved" });
 });

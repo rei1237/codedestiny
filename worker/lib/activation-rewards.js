@@ -9,7 +9,7 @@ import { computeBirthKey } from './birth-key.js';
 import { createHttpError } from './http.js';
 import { getBillingFeaturePricing } from './billing-feature-registry.js';
 import { getPaidFeaturePaymentPolicy, MOONSTONE_MIN_PRODUCT_KRW, PER_USE_PAID_FEATURE_KEYS } from './paid-feature-registry.js';
-import { REVIEW_REWARD_AMOUNT } from './review-reward.js';
+import { REVIEW_REWARD_POLICY } from './review-reward-policy.js';
 
 const error = (status, code, message) => createHttpError(status, message, { code });
 const ownerId = id => new mongoose.Types.ObjectId(String(id));
@@ -45,7 +45,7 @@ export async function readActivationRewards(userId) {
     if (!price.ok || !price.pricing) return [];
     return [{ ...item, amountKRW: price.pricing.amountKRW, moonstonesAllowed: !getPaidFeaturePaymentPolicy(item.featureKey).monthlyExcluded }];
   });
-  return { accountId: String(userId), policy: { tutorial: TUTORIAL_REWARD, firstPaid: FIRST_PAID_REWARD, review: { amount: REVIEW_REWARD_AMOUNT, days: 30, trigger: 'approved' } },
+  return { accountId: String(userId), policy: { tutorial: TUTORIAL_REWARD, firstPaid: FIRST_PAID_REWARD, review: { ...REVIEW_REWARD_POLICY, days: 30 } },
     wallet: { balance: normalized.balance, nextExpiry: resolveNextExpiry(lots, Date.now()), minimumProductKRW: MOONSTONE_MIN_PRODUCT_KRW },
     recommendations,
     tutorial: { eligible: !legacy && tutorial?.status !== 'granted', guideEligible: !legacy && !tutorial && !receivedMoonstones,

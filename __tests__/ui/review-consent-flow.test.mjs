@@ -48,7 +48,7 @@ test('late consent requires explicit confirmation and can be revoked',async()=>{
  });
  try{
   await ui.click(button('내 후기'));assert.match(document.body.textContent,/서비스 내 비공개/);
-  await ui.click(button('익명 공개 동의하기'));assert.equal(writes.length,0);
+  await ui.click(button('후기 공개 동의하기'));assert.equal(writes.length,0);
   await ui.click(button('확인하고 공개 동의하기'));assert.deepEqual(writes,[{publicConsent:true}]);assert.match(document.body.textContent,/공개 검토 대기/);
   await ui.click(button('공개 동의 철회'));assert.deepEqual(writes.at(-1),{publicConsent:false});
  }finally{await ui.close();}
@@ -66,7 +66,7 @@ test('quick review blocks same-tick double submission and shows public pending, 
 });
 test('history keeps rejected and held reviews private without offering publication',async()=>{
  const ui=await mount('app/reviews/ReviewRewardHistory.tsx',async()=>response({items:[{id:'a',productName:'상담',status:'rejected',createdAt:'2026-11-01',publicConsent:false},{id:'b',productName:'다른 상담',status:'pending',createdAt:'2026-11-01',publicConsent:false,privacyHold:true}]}));
- try{await ui.click(button('내 후기'));assert.match(document.body.textContent,/반려/);assert.match(document.body.textContent,/보호 확인/);assert.equal(button('익명 공개 동의하기'),undefined);}finally{await ui.close();}
+ try{await ui.click(button('내 후기'));assert.match(document.body.textContent,/반려/);assert.match(document.body.textContent,/보호 확인/);assert.equal(button('후기 공개 동의하기'),undefined);}finally{await ui.close();}
 });
 test('guest inline action retains review return path',async()=>{
  const ui=await mount('app/components/QuickReviewComposer.tsx',async()=>({status:401,ok:false,json:async()=>({})}),{rewardLabel:'관리자 승인 후 지급'});

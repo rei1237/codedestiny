@@ -17,11 +17,8 @@ import { mongoose, withMongoRetry } from "./db.js";
 import { MonthlyCreditLedger, User } from "./models.js";
 import { grantMonthlyCreditLotDetailed } from "./monthly-credit-store.js";
 import { Review } from "./review-models.js";
-import { KRW_PER_COIN, MEMBERSHIP_CREDIT_PER_COIN } from "./billing-policy.js";
-
-// 2026-10-25 승인: 후기 승인 건마다 30,000원 상당. 환산율·만료·사용 범위는 기존 정책 유지.
-export const REVIEW_REWARD_KRW = 30_000;
-export const REVIEW_REWARD_AMOUNT = REVIEW_REWARD_KRW / (KRW_PER_COIN / MEMBERSHIP_CREDIT_PER_COIN);
+import { REVIEW_REWARD_POLICY } from "./review-reward-policy.js";
+import { normalizeReviewSocialProof } from "../../js/review-sharing.mjs";
 
 const REVIEW_REWARD_SERVICE_KEY = "review_reward";
 
@@ -40,11 +37,11 @@ function skip(reason) {
 /**
  * 승인된 후기 1건에 대해 작성자에게 월정석을 지급한다.
  *
- * @param {{ reviewDoc: object, actorId?: string, env?: object }} input
+ * @param {{ reviewDoc: object, actorId?: string, verifiedSocialUrl?: string, env?: object }} input
  * @returns {Promise<{ granted: boolean, skipped?: boolean, reason?: string, amount: number,
  *   balanceAfter?: number, idempotent?: boolean, sourceId?: string }>}
  */
-export async function grantReviewApprovalReward({ reviewDoc, actorId = "", env } = {}) {
+export async function grantReviewApprovalReward({ reviewDoc, actorId = "", verifiedSocialUrl = "", env } = {}) {
   const reviewId = toText(reviewDoc?._id);
   if (!reviewId) return skip("REVIEW_NOT_FOUND");
   if (reviewDoc?.status !== "approved") return skip("REVIEW_NOT_APPROVED");
@@ -65,6 +62,18 @@ export async function grantReviewApprovalReward({ reviewDoc, actorId = "", env }
     };
   }
 
+  const proof = reviewDoc.socialProof;
+  let rewardAmount = REVIEW_REWARD_POLICY.amount;
+  if (proof?.url) {
+    const checked = normalizeReviewSocialProof(proof.platform, proof.url);
+    if (!checked?.url || proof.disclosed !== true || verifiedSocialUrl !== checked.url) {
+      return skip("SOCIAL_REVIEW_UNVERIFIED");
+    }
+    rewardAmount = REVIEW_REWARD_POLICY.social.amount;
+  } else if (verifiedSocialUrl) {
+    return skip("SOCIAL_REVIEW_UNVERIFIED");
+  }
+
   const user = await withMongoRetry(env, () => User.findById(userId)
     .select("status profileSubscription")
     .lean()).catch(() => null);
@@ -78,13 +87,13 @@ export async function grantReviewApprovalReward({ reviewDoc, actorId = "", env }
     const applied = await grantMonthlyCreditLotDetailed({
       userId: user._id,
       lotId: sourceId,
-      amount: REVIEW_REWARD_AMOUNT,
+      amount: rewardAmount,
     });
     if (!applied?.user) return skip("MONTHLY_CREDIT_GRANT_FAILED");
 
     // A prior partial grant may predate the policy change. Reconcile its actual amount.
     const existingLot = applied.user?.profileSubscription?.membershipCreditLots?.find((lot) => lot.lotId === sourceId);
-    const grantedAmount = applied.added === true ? REVIEW_REWARD_AMOUNT : Number(existingLot?.amount || applied.lot?.amount || 0);
+    const grantedAmount = applied.added === true ? rewardAmount : Number(existingLot?.amount || applied.lot?.amount || 0);
     if (!Number.isSafeInteger(grantedAmount) || grantedAmount <= 0) return skip("REWARD_RECONCILIATION_REQUIRED");
     const afterBalance = Math.max(0, Math.floor(Number(applied.user?.profileSubscription?.membershipCreditBalance || 0)));
 

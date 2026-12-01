@@ -7,8 +7,7 @@ import { getApiBaseUrl } from "../../_lib/api-config";
 import { adminFetch, describeAdminError, type AdminErrorView } from "../_lib/admin-api";
 import { normalizeReviewSocialProof, REVIEW_SOCIAL_CHANNELS } from "@/js/review-sharing.mjs";
 import { type ReviewRewardPolicy } from "../../components/ReviewRewardBanner";
-import { reviewRewardLabel, reviewRewardWorthLabel } from "@/js/review-reward-copy.mjs";
-import { KRW_PER_MONTHLY_CREDIT } from "@/lib/payment/coin-pricing";
+import { reviewRewardLabel } from "@/js/review-reward-copy.mjs";
 import AdminErrorState from "../_components/AdminErrorState";
 import { ADMIN_CARD, ADMIN_INPUT, ADMIN_TOOLBAR, adminButton, adminChip } from "../_components/ui";
 
@@ -48,6 +47,7 @@ interface ReviewItem {
   adminNote: string;
   reviewedBy: string;
   socialProof?: { platform: string; url: string; disclosed: boolean };
+  rewardMailState?: string;
   publicDisplay?: {authorName: string; dayPillar: string};
   publicationState?: string;
   publicConsent: boolean;
@@ -120,6 +120,7 @@ interface RewardOutcome {
 }
 
 const REWARD_SKIP_LABELS: Record<string, string> = {
+  SOCIAL_REVIEW_UNVERIFIED: "SNS 게시글과 보상 참여 표시를 확인한 후 다시 지급해 주세요.",
   ADMIN_SEEDED_REVIEW: "관리자가 직접 작성한 리뷰입니다.",
   NO_AUTHOR_ACCOUNT: "작성자 계정이 연결되어 있지 않습니다.",
   TARGET_USER_NOT_FOUND: "작성자 계정을 찾을 수 없습니다.",
@@ -269,8 +270,8 @@ export default function AdminReviewsPage() {
     }
   }, []);
 
-  const updateStatus = useCallback(async (id: string, status: ReviewStatus) => {
-    const result = await mutate(`/api/admin/reviews/${id}/status`, "POST", { status });
+  const updateStatus = useCallback(async (id: string, status: ReviewStatus, verifiedSocialUrl?: string) => {
+    const result = await mutate(`/api/admin/reviews/${id}/status`, "POST", { status, verifiedSocialUrl });
     if (!result) return;
     const item = result.item as ReviewItem | undefined;
     const visibility = item?.publicationState === "published" ? " 공개 후기에 반영됐습니다." : item?.publicationState === "privacy_hold" ? " 개인정보 보호 확인 전까지 비공개입니다." : item?.publicationState === "consent_required" ? " 작성자의 공개 동의가 없어 비공개입니다." : " 공개되지 않습니다.";
@@ -620,12 +621,13 @@ export default function AdminReviewsPage() {
             <div className="p-6 text-sm text-slate-400">
               <p>왼쪽 목록에서 검수할 리뷰를 선택하세요.</p>
               <p className="mt-2 text-xs leading-5 text-slate-500">
-                {reviewRewardLabel(rewardPolicy)} · {reviewRewardWorthLabel(rewardPolicy, KRW_PER_MONTHLY_CREDIT)}. 승인 건별 지급이며 계정·상품별 참여 횟수 제한은 없습니다. 낮은 별점이나 아쉬운 의견도 동일한 기준으로 검토해 주세요.
+                {reviewRewardLabel(rewardPolicy)}. 승인 건별 지급이며 계정·상품별 참여 횟수 제한은 없습니다. 낮은 별점이나 아쉬운 의견도 동일한 기준으로 검토해 주세요.
               </p>
             </div>
           ) : (
             <div className="mx-auto max-w-3xl space-y-4 p-4">
               <div className="rounded-xl border border-slate-800 bg-[#13131f] p-4 text-xs leading-5 text-slate-400">
+                {draft.rewardMailState && <p>보상 안내 메일 · {({ pending: "발송 대기", sending: "발송 중", sent: "발송 완료", retry: "재시도 대기", no_email: "수신 주소 없음", needs_review: "발송 이력 확인 필요" } as Record<string, string>)[draft.rewardMailState]}</p>}
                 <p>공개 작성자: {draft.publicDisplay?.authorName || "익명의 운세손님"} {reviewDayPillarLabel(draft.publicDisplay?.dayPillar)}</p>
                 <p>작성자 ID: <span className="text-slate-200">{draft.userId || "(익명 시딩)"}</span></p>
                 <p>featureKey: <span className="text-slate-200">{draft.featureKey || "-"}</span> · 주문: <span className="text-slate-200">{draft.orderId || "-"}</span></p>
@@ -640,7 +642,7 @@ export default function AdminReviewsPage() {
               </div>
 
               <div className={`${ADMIN_CARD} space-y-3 rounded-xl p-4 text-sm leading-6`}>
-                <p>{reviewRewardLabel(rewardPolicy)} · {reviewRewardWorthLabel(rewardPolicy, KRW_PER_MONTHLY_CREDIT)}. 승인 건별 지급이며 작성 기한과 참여 횟수 제한은 없습니다. 낮은 별점이나 아쉬운 의견도 동일한 기준으로 검토해 주세요.</p>
+                <p>{reviewRewardLabel(rewardPolicy)}. 승인 건별 지급이며 작성 기한과 참여 횟수 제한은 없습니다. 낮은 별점이나 아쉬운 의견도 동일한 기준으로 검토해 주세요.</p>
                 {draft.socialProof?.url && <>
                   <p>SNS: {REVIEW_SOCIAL_CHANNELS.find((channel) => channel.id === draft.socialProof?.platform)?.label || draft.socialProof.platform}</p>
                   {normalizeReviewSocialProof(draft.socialProof.platform, draft.socialProof.url) && <a href={draft.socialProof.url} target="_blank" rel="noopener noreferrer" className={adminButton("neutral", { size: "lg" })}>후기 게시글 확인하기</a>}
@@ -731,12 +733,12 @@ export default function AdminReviewsPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => { void updateStatus(draft.id, "approved"); }}
+                  onClick={() => { void updateStatus(draft.id, "approved", draft.socialProof?.url); }}
                   disabled={busy || (draft.status === "approved" && (draft.reviewReward?.granted || draft.createdByAdmin))}
                   className={adminButton("success", { size: "lg" })}
                 >
                   <Check className="h-4 w-4" />
-                  {draft.createdByAdmin || draft.reviewReward?.granted ? "공개 승인하기" : draft.status === "approved" ? "월정석 지급 재시도" : "승인하고 월정석 지급"}
+                  {draft.createdByAdmin || draft.reviewReward?.granted ? "공개 승인하기" : draft.socialProof?.url ? "SNS 게시글 확인 완료 · 승인하고 지급" : draft.status === "approved" ? "월정석 지급 재시도" : "승인하고 월정석 지급"}
                 </button>
                 <button
                   type="button"

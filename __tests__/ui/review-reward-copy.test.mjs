@@ -1,11 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { reviewRewardLabel, reviewCardRewardLabel, paidReviewCopy, reviewRewardWorthLabel, shouldInvitePaidReview } from "../../js/review-reward-copy.mjs";
+import { reviewRewardLabel, reviewCardRewardLabel, paidReviewCopy, shouldInvitePaidReview } from "../../js/review-reward-copy.mjs";
 
 test("보상 안내는 승인 조건과 서버 금액을 따른다", () => {
-  assert.equal(reviewRewardLabel({ amount: 100, currency: "moonstone", trigger: "approved" }), "후기 관리자 승인 후 월정석 100개");
-  assert.equal(reviewRewardLabel({ amount: 250, currency: "moonstone", trigger: "approved" }), "후기 관리자 승인 후 월정석 250개");
-  for (const value of [null, {}, { amount: -1 }, { amount: 100, currency: "moonstone", trigger: "submitted" }]) {
+  const policy = { amount: 100, valueKRW: 1000, social: { amount: 3000, valueKRW: 30000 }, currency: "moonstone", trigger: "approved" };
+  assert.equal(reviewRewardLabel(policy), "일반 후기 · 1,000원 상당 (월정석 100개)\n게시 확인된 SNS 후기 · 30,000원 상당 (월정석 3,000개)");
+  assert.match(reviewRewardLabel({ ...policy, social: { amount: 750, valueKRW: 7500 } }), /SNS 후기 · 7,500원 상당/);
+  for (const value of [null, { ...policy, social: null }, {}, { amount: -1 }, { amount: 100, currency: "moonstone", trigger: "submitted" }]) {
     assert.equal(reviewRewardLabel(value), "관리자 승인 후 월정석 지급");
   }
 });
@@ -25,12 +26,6 @@ test("유료 결과 안내의 캐릭터와 환산은 브랜드 및 기존 단가
   assert.match(paidReviewCopy('yeongnyangi').description, /네 후기가/);
   assert.match(paidReviewCopy('yeongnyangi').detail, /횟수 제한 없이 매번 관리자 승인/);
   assert.doesNotMatch(paidReviewCopy('yeongnyangi').detail, /상품별 1회|제휴 적용 가치/);
-  assert.equal(reviewRewardWorthLabel({amount:3000,currency:'moonstone',trigger:'approved'},10), '30,000원 상당');
-  assert.equal(reviewRewardWorthLabel({amount:100,currency:'moonstone',trigger:'approved'},10), '1,000원 상당');
-  assert.equal(reviewRewardWorthLabel({amount:250,currency:'moonstone',trigger:'approved'},10), '2,500원 상당');
-  assert.equal(reviewRewardWorthLabel({amount:100,currency:'moonstone',trigger:'submitted'},10), '');
-  assert.equal(reviewRewardWorthLabel(null,10), '');
-  assert.equal(reviewRewardWorthLabel({amount:3000,valueKRW:30000,currency:'moonstone',trigger:'approved'},Number.NaN), '30,000원 상당');
 });
 
 test("결과 화면 후기 배너는 모두 후기 카탈로그 상품 id를 넘긴다", async () => {

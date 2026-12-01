@@ -1,3 +1,4 @@
+import { REVIEW_REWARD_POLICY } from "../../worker/lib/review-reward-policy.js";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
@@ -7,7 +8,7 @@ test('only completed paid results invite a review, once, with server-approved re
   const dom = new JSDOM('<div id="cdReviewInvite" data-review-krw-per-stone="10"></div><main></main>', { url: 'http://localhost' });
   globalThis.document = dom.window.document;
   const host = document.querySelector('main');
-  globalThis.fetch = async () => ({ ok: true, json: async () => ({rewardPolicy:{amount:100,currency:'moonstone',trigger:'approved'}}) });
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({rewardPolicy:REVIEW_REWARD_POLICY}) });
   try {
     const { mountPaidReviewInvite } = await import('../../js/review-reward-invite.mjs');
     for (const state of [{paid:false,completed:true},{paid:true,completed:false},{paid:true,completed:undefined}]) {
@@ -19,7 +20,7 @@ test('only completed paid results invite a review, once, with server-approved re
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(host.querySelectorAll('[data-paid-review-invite]').length, 1);
     assert.match(host.textContent, /연이/);
-    assert.match(host.textContent, /관리자 승인 후 월정석 100개 · 1,000원 상당/);
+    assert.match(host.textContent, /일반 후기 · 1,000원 상당 \(월정석 100개\).*게시 확인된 SNS 후기 · 30,000원 상당 \(월정석 3,000개\)/s);
     assert.equal(host.querySelector('a').getAttribute('href'), '/reviews/?write=1');
     assert.match(host.querySelector('img').src, /yeoni/);
     globalThis.fetch = async () => { throw new Error('offline'); };

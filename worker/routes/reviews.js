@@ -4,6 +4,7 @@
 // 관리자 승인(worker/routes/admin.js의 /reviews/:id/status)을 거쳐야 보인다.
 
 import { connectDb, withMongoRetry } from "../lib/db.js";
+import { reviewAccountMasks } from "../lib/review-account-display.js";
 import { publicReviewAuthor, REVIEW_AUTHOR_CONSENT_VERSION } from "../../js/review-public-contract.mjs";
 import { isAuthDbInfraError, requireUserFromRequest } from "../lib/auth.js";
 import { User } from "../lib/models.js";
@@ -24,6 +25,7 @@ import {
 } from "../lib/review-models.js";
 import {
   getReviewProduct,
+  reviewProductPresentation,
   listReviewProductSummaries,
 } from "../lib/review-product-catalog.js";
 import {
@@ -32,7 +34,7 @@ import {
   resolveUsageVerification,
 } from "../lib/review-eligibility.js";
 import { redactReviewPersonalInfo, screenReviewText } from "../lib/review-moderation.js";
-import { REVIEW_REWARD_AMOUNT, REVIEW_REWARD_KRW } from "../lib/review-reward.js";
+import { REVIEW_REWARD_POLICY } from "../lib/review-reward-policy.js";
 
 import { normalizeReviewSocialProof } from "../../js/review-sharing.mjs";
 
@@ -41,7 +43,7 @@ const MAX_PAGE_SIZE = 50;
 const PUBLIC_CACHE_HEADERS = Object.freeze({ "Cache-Control": "no-store", "X-CD-Cache": "bypass" });
 const REVIEW_BASE_FIELDS = "productId productName rating title body quickTags locale isVerifiedPurchase usageSource displayedAt";
 // 공개 응답은 보상 지급 여부(boolean)만 쓴다 — 금액·지급자·원장 id 는 읽지도 않는다.
-const PUBLIC_REVIEW_PROJECTION = `${REVIEW_BASE_FIELDS} reviewReward.granted publicConsent publicAuthor.maskedEmail publicAuthor.dayPillar publicAuthor.consentVersion`;
+const PUBLIC_REVIEW_PROJECTION = `${REVIEW_BASE_FIELDS} userId createdByAdmin featureKey reviewReward.granted publicConsent publicAuthor.maskedEmail publicAuthor.dayPillar publicAuthor.consentVersion`;
 // 🔴 본인 응답은 reviewReward 전체를 읽는다. 여기에 reviewReward.granted 를 함께 넣으면 Mongo 가
 //    path collision 으로 쿼리를 거부하므로 공개 프로젝션을 그대로 이어 붙이지 않는다.
 const OWN_REVIEW_PROJECTION = `${REVIEW_BASE_FIELDS} authorName status adminNote createdAt socialProof reviewReward publicConsent publicConsentAt privacyHold publicAuthor`;
@@ -84,12 +86,12 @@ function buildSort(sortKey) {
 //
 // 🔴 export 하는 이유는 __tests__/worker/review-author-masking.test.js 가 이 함수를 직접
 //    불러 "공개 응답에 원본 표시 이름이 실리지 않는다"를 단언하기 때문이다.
-export function toPublicReview(doc) {
+export function toPublicReview(doc, accountMask) {
   return {
     id: String(doc?._id || ""),
-    ...publicReviewAuthor(doc),
+    ...publicReviewAuthor(doc, accountMask),
     productId: toText(doc?.productId),
-    productName: toText(doc?.productName),
+    ...reviewProductPresentation(doc),
     rating: Number(doc?.rating || 0),
     title: redactReviewPersonalInfo(doc?.title),
     body: redactReviewPersonalInfo(doc?.body),
@@ -172,7 +174,8 @@ async function handleList(request, env) {
     withMongoRetry(env, () => Review.find(filter).select(PUBLIC_REVIEW_PROJECTION).sort(buildSort(sortKey)).skip((page - 1) * limit).limit(limit).lean()),
     withMongoRetry(env, () => Review.countDocuments(filter)),
   ]);
-  return json({ok:true, items:(items || []).map(toPublicReview), pagination:{page,limit,total,totalPages:Math.max(1,Math.ceil(total / limit))}}, {headers: PUBLIC_CACHE_HEADERS});
+  const masks = await reviewAccountMasks(items || [], env);
+  return json({ok:true, items:(items || []).map(doc => toPublicReview(doc, masks.get(String(doc.userId)) || "")), pagination:{page,limit,total,totalPages:Math.max(1,Math.ceil(total / limit))}}, {headers: PUBLIC_CACHE_HEADERS});
 }
 
 async function handleSummary(request, env) {
@@ -209,7 +212,7 @@ async function handleProducts(env) {
 
   return json({
     ok: true,
-    rewardPolicy: { amount: REVIEW_REWARD_AMOUNT, valueKRW: REVIEW_REWARD_KRW, currency: "moonstone", trigger: "approved" },
+    rewardPolicy: REVIEW_REWARD_POLICY,
     items: products.map((product) => ({
       ...product,
       service: product.productId === "yeongnyangi" ? "yeongnyangi" : "ggulggul",

@@ -1,3 +1,4 @@
+import { reviewRewardLabel } from "./review-reward-copy.mjs";
 import { TUTORIAL_REWARD } from './core/activation-reward-policy.mjs';
 import { hasCompleteSnuGift, mountSnuReadingContents } from './core/snu-reading-flow.mjs';
 import { hideActivationGuideToday, isActivationGuideHidden, rememberFreeSajuViewed, shouldShowTutorialGuide } from './core/activation-guide-state.mjs';
@@ -89,7 +90,7 @@ export async function showLegacyCompletionBenefits() {
     const art = document.createElement('img'); art.src = '/assets/service-intro/yeoni-gift.webp'; art.width = 92; art.height = 104; art.alt = '';
     const heading = document.createElement('h2'); heading.id = 'cdActivationResultTitle'; heading.textContent = '다음 이야기도, 천천히 골라요.';
     const balance = document.createElement('p'); balance.textContent = `내 월정석 ${data.wallet.balance.toLocaleString('ko-KR')}개 · ${data.wallet.minimumProductKRW.toLocaleString('ko-KR')}원 이상 대상 서비스 할인에 쓸 수 있어요.`;
-    const note = document.createElement('p'); note.textContent = `후기 공개 승인 후 월정석 ${data.policy.review.amount.toLocaleString('ko-KR')}개를 받을 수 있어요. 솔직한 후기라면 별점과 관계없어요.`;
+    const note = document.createElement('p'); note.textContent = `관리자 승인 후 지급해요. ${reviewRewardLabel(data.policy.review)}. 솔직한 후기라면 별점과 관계없어요.`;
     const links = document.createElement('nav');
     for (const item of [...data.recommendations.map(row => ({ href: row.href, title: row.title })), { href: '/reviews/?write=1', title: '솔직한 후기 남기기' }, { href: '/first-steps/', title: '내 월정석과 첫 이용 혜택 보기' }]) {
       const link = document.createElement('a'); link.href = item.href; link.textContent = item.title; links.append(link);

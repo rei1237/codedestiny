@@ -35,3 +35,10 @@
 .cd-public-reviews ::selection{background:var(--pr-tint);color:var(--pr-ink)}
 @media(hover:hover){.cd-public-reviews a:hover{text-decoration-thickness:2px}.cd-public-reviews button:hover{border-color:var(--pr-accent)}}
 @media(max-width:760px){.cd-public-reviews{padding:22px 18px;margin-block:36px}.cd-public-reviews .cd-public-reviews__list{grid-template-columns:1fr}.cd-public-reviews__head{gap:12px}.cd-public-reviews__head img{width:68px;height:68px}.cd-public-reviews__head p{font-size:14px}.cd-public-reviews__letter{padding:20px}.cd-public-reviews__head h2{font-size:23px}.cd-public-reviews__foot{align-items:flex-start;flex-direction:column}.cd-public-reviews__summary{gap:8px 12px}.cd-public-reviews__summary span:last-child{font-size:12px}.cd-public-reviews__badges{padding-top:16px}}
+
+.cd-review-feature{display:flex;gap:14px;align-items:center;min-width:0;min-height:60px;margin-bottom:10px;overflow-wrap:anywhere}
+.cd-review-feature img{width:90px;height:60px;flex:none;object-fit:cover;border-radius:8px;background:var(--pr-tint,transparent)}
+.cd-public-reviews .cd-review-feature h3{margin:0}
+.cd-review-destination{display:inline-flex;align-items:center;gap:.5em;min-height:44px;margin-top:8px;color:inherit;text-decoration:underline;text-underline-offset:4px;font-weight:600}
+.cd-review-destination:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.cd-public-reviews__byline{margin-top:12px}

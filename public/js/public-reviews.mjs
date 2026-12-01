@@ -1,4 +1,4 @@
-import { reviewDayPillarLabel, REVIEW_SERVICE_LABELS } from './review-public-contract.mjs';
+import { reviewLocalPath, reviewDayPillarLabel, REVIEW_SERVICE_LABELS } from './review-public-contract.mjs';
 import { reviewCardRewardLabel } from './review-reward-copy.mjs';
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const text = value => typeof value === 'string' ? value.trim() : '';
@@ -6,7 +6,7 @@ export function normalizePublicReviews(summary, list) {
   if (!summary?.ok || !list?.ok || !Number.isSafeInteger(summary.total) || summary.total < 0 || !Array.isArray(list.items)) throw new Error('REVIEWS_UNAVAILABLE');
   if (summary.total > 0 && (!Number.isFinite(summary.average) || summary.average < 1 || summary.average > 5)) throw new Error('REVIEWS_UNAVAILABLE');
   return { total: summary.total, average: summary.total ? summary.average : null, items: list.items.filter(item => item?.id).slice(0, 3).map(item => ({
-    id: text(item.id), authorName: text(item.authorName) || '익명의 운세손님', dayPillar: reviewDayPillarLabel(item.dayPillar), productName: text(item.productName),
+    id: text(item.id), productHref: reviewLocalPath(item.productHref), productImage: reviewLocalPath(item.productImage), authorName: text(item.authorName) || '익명의 운세손님', dayPillar: reviewDayPillarLabel(item.dayPillar), productName: text(item.productName),
     rating: Math.min(5, Math.max(1, Math.round(Number(item.rating) || 1))), title: text(item.title), body: text(item.body), quickTags: Array.isArray(item.quickTags) ? item.quickTags.map(text).filter(Boolean) : [],
     displayedAt: text(item.displayedAt), verified: item.isVerifiedPurchase === true, rewarded: item.rewarded === true,
   })) };
@@ -36,7 +36,7 @@ export function renderPublicReviewState(state) {
     const body = item.body || item.quickTags.join(' · ') || '별점으로 마음을 남겨주셨어요.';
     const excerpt = Array.from(body).slice(0, 160).join('');
     const date = /^\d{4}-\d{2}-\d{2}/.test(item.displayedAt) ? item.displayedAt.slice(0, 10).replaceAll('-', '.') : '';
-    return '<li class="cd-public-reviews__letter" data-review-id="' + escape(item.id) + '"><div class="cd-public-reviews__byline"><strong>' + escape(item.authorName) + '</strong>' + (item.dayPillar ? '<span class="cd-public-reviews__pillar">' + escape(item.dayPillar) + '</span>' : '') + '</div><div class="cd-public-reviews__rating">' + stars(item.rating) + '<time>' + date + '</time></div><h3>' + escape(item.productName || '상담 후기') + '</h3>' + (item.title ? '<p class="cd-public-reviews__title">' + escape(item.title) + '</p>' : '') + '<p class="cd-public-reviews__body">' + escape(excerpt) + (body.length > excerpt.length ? '…' : '') + '</p>' + (body.length > excerpt.length ? '<details><summary>후기 전문 읽기</summary><p class="cd-public-reviews__body">' + escape(body) + '</p></details>' : '') + '<div class="cd-public-reviews__badges">' + (item.verified ? '<span>구매 인증</span>' : '') + (item.rewarded ? '<span>' + escape(reviewCardRewardLabel('ko')) + '</span>' : '') + '</div></li>';
+    return '<li class="cd-public-reviews__letter" data-review-id="' + escape(item.id) + '"><header class="cd-review-feature">' + (item.productImage ? '<img src="' + escape(item.productImage) + '" width="90" height="60" alt="" loading="lazy" decoding="async">' : '') + '<h3>' + escape(item.productName || '상담 후기') + '</h3></header><div class="cd-public-reviews__rating">' + stars(item.rating) + '<time>' + date + '</time></div>' + (item.title ? '<p class="cd-public-reviews__title">' + escape(item.title) + '</p>' : '') + '<p class="cd-public-reviews__body">' + escape(excerpt) + (body.length > excerpt.length ? '…' : '') + '</p>' + (body.length > excerpt.length ? '<details><summary>후기 전문 읽기</summary><p class="cd-public-reviews__body">' + escape(body) + '</p></details>' : '') + '<div class="cd-public-reviews__byline"><strong>' + escape(item.authorName) + '</strong>' + (item.dayPillar ? '<span class="cd-public-reviews__pillar">' + escape(item.dayPillar) + '</span>' : '') + '</div><div class="cd-public-reviews__badges">' + (item.verified ? '<span>구매 인증</span>' : '') + (item.rewarded ? '<span>' + escape(reviewCardRewardLabel('ko')) + '</span>' : '') + '</div>' + (item.productHref ? '<a class="cd-review-destination" href="' + escape(item.productHref) + '" aria-label="' + escape(item.productName) + ' 상담 살펴보기">이 상담 살펴보기 <span aria-hidden="true">→</span></a>' : '') + '</li>';
   }).join('') + '</ol>';
 }
 // 두 홈이 같은 공개 계약을 사용한다. 완료 데이터는 보관하지 않고 탭 복귀 때 다시 읽는다.
@@ -48,12 +48,13 @@ export function mountPublicReviews(host, { service, apiBase = '' }) {
     if (markup === renderedMarkup) return;
     const openIds = new Set([...content.querySelectorAll('[data-review-id] details[open]')].map(node => node.closest('[data-review-id]').dataset.reviewId));
     const focused = document.activeElement;
-    const focusedId = content.contains(focused) && focused?.matches('summary') ? focused.closest('[data-review-id]')?.dataset.reviewId : null;
+    const focusSelector = focused?.matches('summary') ? 'summary' : '.cd-review-destination';
+    const focusedId = content.contains(focused) && focused?.matches(focusSelector) ? focused.closest('[data-review-id]')?.dataset.reviewId : null;
     content.innerHTML = markup; renderedMarkup = markup;
     for (const card of content.querySelectorAll('[data-review-id]')) {
       const details = card.querySelector('details');
       if (details && openIds.has(card.dataset.reviewId)) details.open = true;
-      if (card.dataset.reviewId === focusedId) card.querySelector('summary')?.focus({ preventScroll: true });
+      if (card.dataset.reviewId === focusedId) card.querySelector(focusSelector)?.focus({ preventScroll: true });
     }
   }
   async function refresh() {
@@ -69,7 +70,9 @@ export function mountPublicReviews(host, { service, apiBase = '' }) {
   }
   const onReturn = () => { if (document.visibilityState === 'visible') void refresh(); };
   const onClick = event => { if (event.target.closest('[data-review-retry]')) void refresh(); };
+  const onImageError = event => { if (event.target.matches?.('.cd-review-feature img')) event.target.hidden = true; };
+  host.addEventListener('error', onImageError, true);
   host.addEventListener('click', onClick); window.addEventListener('focus', onReturn); document.addEventListener('visibilitychange', onReturn);
   void refresh();
-  return () => { disposed = true; active?.abort(); host.removeEventListener('click', onClick); window.removeEventListener('focus', onReturn); document.removeEventListener('visibilitychange', onReturn); };
+  return () => { disposed = true; active?.abort(); host.removeEventListener('error', onImageError, true); host.removeEventListener('click', onClick); window.removeEventListener('focus', onReturn); document.removeEventListener('visibilitychange', onReturn); };
 }

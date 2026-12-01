@@ -1,4 +1,4 @@
-import { reviewRewardCopy, reviewRewardLabel, paidReviewCopy, reviewRewardWorthLabel, REVIEW_WRITE_URL } from "./review-reward-copy.mjs";
+import { reviewRewardCopy, reviewRewardLabel, paidReviewCopy, REVIEW_WRITE_URL } from "./review-reward-copy.mjs";
 
 // Result renderers call this only after an authorized consultation is complete.
 // Keep writing a review optional; the invitation never blocks the saved result.
@@ -30,15 +30,12 @@ export function mountPaidReviewInvite({ host, completed, paid, locale = 'ko' }) 
     }, { threshold: .5 });
     observer.observe(section);
   }
-  const krwPerStone = Number(document.getElementById('cdReviewInvite')?.dataset.reviewKrwPerStone);
   fetch('/api/reviews/products', { headers: { accept: 'application/json' } })
     .then(response => response.ok ? response.json() : null)
     .then(data => {
       if (!section.isConnected) return;
       const policy = data?.rewardPolicy;
-      reward.textContent = locale === 'ko' ? reviewRewardLabel(policy) : policy?.currency === 'moonstone' && policy?.trigger === 'approved' && Number.isSafeInteger(policy?.amount) && policy.amount > 0 ? `${policy.amount} moonstones after publication approval` : 'Moonstones after publication approval';
-      const worth = reviewRewardWorthLabel(policy, krwPerStone, locale);
-      if (worth) reward.appendChild(document.createTextNode(` · ${worth}`));
+      reward.textContent = reviewRewardLabel(policy, locale);
     }).catch(() => {});
   return true;
 }

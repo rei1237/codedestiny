@@ -16,7 +16,7 @@ const ledgerUpdateOne = jest.fn(async () => ({ upsertedCount: 1 }));
 const reviewUpdateOne = jest.fn(async () => ({ modifiedCount: 1 }));
 const grantMonthlyCreditLotDetailed = jest.fn();
 
-let REVIEW_REWARD_AMOUNT;
+import { REVIEW_REWARD_POLICY } from "../../worker/lib/review-reward-policy.js";
 let buildReviewRewardSourceId;
 let grantReviewApprovalReward;
 
@@ -39,7 +39,6 @@ beforeAll(async () => {
   ]);
 
   const mod = await import("../../worker/lib/review-reward.js");
-  REVIEW_REWARD_AMOUNT = mod.REVIEW_REWARD_AMOUNT;
   buildReviewRewardSourceId = mod.buildReviewRewardSourceId;
   grantReviewApprovalReward = mod.grantReviewApprovalReward;
 });
@@ -48,10 +47,10 @@ beforeEach(() => {
   jest.clearAllMocks();
   userLean.mockResolvedValue({ _id: USER_ID, status: "active" });
   grantMonthlyCreditLotDetailed.mockResolvedValue({
-    user: { _id: USER_ID, profileSubscription: { membershipCreditBalance: 3240 } },
+    user: { _id: USER_ID, profileSubscription: { membershipCreditBalance: 340 } },
     added: true,
     beforeBalance: 240,
-    afterBalance: 3240,
+    afterBalance: 340,
   });
 });
 
@@ -90,8 +89,26 @@ test('retry after persistence failure reconciles the same grant', async () => {
 });
 
 describe("후기 승인 보상 — 지급 금액과 단위", () => {
-  test("보상은 월정석 3,000개다(= 30,000원 상당, 월정석 1개 10원)", () => {
-    expect(REVIEW_REWARD_AMOUNT).toBe(3000);
+  test("일반 후기와 게시 확인된 SNS 후기의 지급 기준", () => {
+    expect(REVIEW_REWARD_POLICY).toMatchObject({ amount: 100, valueKRW: 1000, social: { amount: 3000, valueKRW: 30000 } });
+  });
+
+  const url = "https://blog.naver.com/writer/1";
+  test("관리자가 확인한 SNS 게시글에 높은 금액을 한 번 지급한다", async () => {
+    const doc = reviewDoc({ socialProof: { platform: "naver_blog", url, disclosed: true } });
+    const result = await grantReviewApprovalReward({ reviewDoc: doc, verifiedSocialUrl: url });
+    expect(result).toMatchObject({ granted: true, amount: 3000 });
+    expect(ledgerUpdateOne.mock.calls[0][1].$setOnInsert.amount).toBe(3000);
+  });
+
+  test.each([
+    [url, true, ""], [url, true, url + "changed"], [url, false, url],
+    ["https://example.org/1", true, "https://example.org/1"],
+  ])("게시·참여 표시 확인이 일치해야 지급한다", async (submitted, disclosed, confirmed) => {
+    const doc = reviewDoc({ socialProof: { platform: "naver_blog", url: submitted, disclosed } });
+    expect(await grantReviewApprovalReward({ reviewDoc: doc, verifiedSocialUrl: confirmed }))
+      .toMatchObject({ granted: false, reason: "SOCIAL_REVIEW_UNVERIFIED" });
+    expect(grantMonthlyCreditLotDetailed).not.toHaveBeenCalled();
   });
 
   test("멱등키는 reviewId 하나로만 만들어진다", () => {
@@ -104,21 +121,21 @@ describe("후기 승인 보상 — 정상 지급", () => {
     const result = await grantReviewApprovalReward({ reviewDoc: reviewDoc(), actorId: "admin-1" });
 
     const sourceId = buildReviewRewardSourceId(REVIEW_ID);
-    expect(result).toMatchObject({ granted: true, amount: 3000, balanceAfter: 3240, sourceId });
+    expect(result).toMatchObject({ granted: true, amount: 100, balanceAfter: 340, sourceId });
 
     expect(grantMonthlyCreditLotDetailed).toHaveBeenCalledWith({
       userId: USER_ID,
       lotId: sourceId,
-      amount: 3000,
+      amount: 100,
     });
 
     const [ledgerFilter, ledgerUpdate, ledgerOptions] = ledgerUpdateOne.mock.calls[0];
     expect(ledgerFilter).toEqual({ userId: USER_ID, type: "MONTHLY_CREDIT_GRANT", sourceId });
     expect(ledgerOptions).toEqual({ upsert: true });
     expect(ledgerUpdate.$setOnInsert).toMatchObject({
-      amount: 3000,
+      amount: 100,
       beforeBalance: 240,
-      afterBalance: 3240,
+      afterBalance: 340,
       serviceKey: "review_reward",
       metadata: { grantKind: "review_reward", reviewId: REVIEW_ID, productId: "saju-ai", actorId: "admin-1" },
     });
@@ -126,7 +143,7 @@ describe("후기 승인 보상 — 정상 지급", () => {
     const [, reviewUpdate] = reviewUpdateOne.mock.calls[0];
     expect(reviewUpdate.$set).toMatchObject({
       "reviewReward.granted": true,
-      "reviewReward.amount": 3000,
+      "reviewReward.amount": 100,
       "reviewReward.ledgerSourceId": sourceId,
     });
   });
@@ -201,7 +218,7 @@ describe("후기 승인 보상 — 실패해도 승인을 막지 않는다", () 
 
     const result = await grantReviewApprovalReward({ reviewDoc: reviewDoc() });
 
-    expect(result).toMatchObject({ granted: true, amount: 3000 });
+    expect(result).toMatchObject({ granted: true, amount: 100 });
     expect(reviewUpdateOne).toHaveBeenCalled();
   });
 });

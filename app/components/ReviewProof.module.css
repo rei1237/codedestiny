@@ -52,7 +52,7 @@
 .root .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; color: var(--rp-muted); font-size: 0.8125rem; line-height: 1.5; }
 .root .stars { color: var(--rp-accent); letter-spacing: 1px; }
 .root .cardTitle { margin: 0; font-size: 0.9375rem; font-weight: 700; line-height: 1.5; }
-.root .body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; margin: 0; font-size: 0.9375rem; line-height: 1.65; white-space: pre-line; }
+.root .body { overflow-wrap: anywhere; margin: 0; font-size: 0.9375rem; line-height: 1.65; white-space: pre-line; }
 .root .badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 0; }
 .root .badge { display: inline-flex; align-items: center; padding: 2px 10px; border: 1px solid var(--rp-line); border-radius: 999px; color: var(--rp-muted); font-size: 0.8125rem; line-height: 1.5; }
 .root .disclaimer { margin: var(--rp-gap) 0 0; color: var(--rp-muted); font-size: 0.8125rem; line-height: 1.6; }

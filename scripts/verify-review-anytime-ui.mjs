@@ -1,4 +1,5 @@
 import './lib/mock-network-guard.cjs';
+import { REVIEW_REWARD_POLICY } from '../worker/lib/review-reward-policy.js';
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -11,7 +12,7 @@ const output = join(tmpdir(), "code-destiny-review-anytime");
 mkdirSync(output, { recursive: true });
 const browser = await chromium.launch({ headless: true });
 const user = { id: "507f1f77bcf86cd799439011", name: "mock-user", profileSubscription: {} };
-const products = { ok: true, rewardPolicy: { amount: 100, currency: "moonstone", trigger: "approved" }, items: [] };
+const products = { ok: true, rewardPolicy: REVIEW_REWARD_POLICY, items: [] };
 let mode = "ready", posts = 0;
 let summaryMode = "ready";
 const items = [
@@ -55,7 +56,8 @@ try {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(base + "/reviews/");
     await page.getByRole("button", { name: "후기 남기기", exact: true }).waitFor();
-    await page.getByText("후기 관리자 승인 후 월정석 100개", { exact: false }).first().waitFor();
+    await page.getByText("일반 후기 · 1,000원 상당 (월정석 100개)", { exact: false }).first().waitFor();
+    await page.getByText("게시 확인된 SNS 후기 · 30,000원 상당 (월정석 3,000개)", { exact: false }).first().waitFor();
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "reviews overflow");
     await page.locator(".cd-review-invite").screenshot({ path: `${output}/invite-${width}.png` });
   }

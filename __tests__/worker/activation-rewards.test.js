@@ -23,11 +23,10 @@ beforeAll(async()=>{
  await jest.unstable_mockModule('../../worker/lib/activation-reward-models.js',()=>({ActivationReward:rewardModel}));
  await jest.unstable_mockModule('../../worker/lib/monthly-credit-store.js',()=>({grantMonthlyCreditLotDetailed:grant}));
  await jest.unstable_mockModule('../../worker/lib/yeongnyangi-models.js',()=>({YeongnyangiRequest:{findOne:requestFind}}));
- await jest.unstable_mockModule('../../worker/lib/review-reward.js',()=>({REVIEW_REWARD_AMOUNT:3000}));
  api=await import('../../worker/lib/activation-rewards.js');
 });
 beforeEach(()=>{jest.clearAllMocks();receipts=new Map();payment=null;delivered=null;lotCalls=0;user={_id:UID,profileSubscription:{membershipCreditBalance:0,membershipCreditLots:[],activationRewardVersion:'activation-20261031-v1'}};ledgerRead.mockImplementation(()=>chain(null));ledgerWrite.mockResolvedValue({});});
-test('signup and reading status alone do not grant',async()=>{const r=await api.readActivationRewards(UID);expect(r.tutorial.eligible).toBe(true);expect(r.policy.review.amount).toBe(3000);expect(grant).not.toHaveBeenCalled();});
+test('signup and reading status alone do not grant',async()=>{const r=await api.readActivationRewards(UID);expect(r.tutorial.eligible).toBe(true);expect(r.policy.review).toMatchObject({amount:100,social:{amount:3000}});expect(grant).not.toHaveBeenCalled();});
 test('tutorial needs own saved profile and a completion receipt',async()=>{
  await expect(api.startFreeSajuTutorial(UID,'other')).rejects.toMatchObject({payload:{code:'INVALID_PROFILE'}});
  await expect(api.settleActivationReward(UID,'tutorial',{profileId:'own'})).rejects.toMatchObject({payload:{code:'TUTORIAL_REQUIRED'}});

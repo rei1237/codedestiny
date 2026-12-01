@@ -1,5 +1,6 @@
 "use client";
 
+import { ReviewBody, ReviewFeature, ReviewDestination, type ReviewFeatureData } from "../components/review/ReviewFeature";
 import Image from "next/image";
 import ReviewAuthorFields, { EMPTY_AUTHOR_PREVIEW, reviewAuthorPayload, type ReviewAuthorPreview } from "../components/review/ReviewAuthorFields";
 import { reviewDayPillarLabel } from "@/js/review-public-contract.mjs";
@@ -18,7 +19,7 @@ import { getCurrentLoadingLocale, INTL_LOCALE_BY_LOADING_LOCALE, type LoadingLoc
 
 type SortKey = "latest" | "rating_desc" | "rating_asc";
 
-interface ReviewCard {
+interface ReviewCard extends ReviewFeatureData {
   id: string;
   authorName: string;
   dayPillar?: string;
@@ -212,7 +213,7 @@ const REVIEWS_COPY: Partial<Record<LoadingLocale, ReviewsCopy>> = {
     loadErrorMessage: "리뷰를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
     emptyStateMessage: "아직 공개된 후기가 없어요. 좋았던 점도 아쉬웠던 점도, 연이가 기다리고 있어요.",
     reviewListAriaLabel: "리뷰 목록",
-    maskedNameNotice: "동의한 후기에는 가린 이메일과 선택한 일주를 표시해요. 이름·프로필 사진은 공개하지 않으며, 기존 후기는 익명을 유지해요.",
+    maskedNameNotice: "작성자 이메일은 앞부분을 최대 두 글자만 보여드려요. 확인 가능한 계정 이메일이 없으면 익명으로 표시하고, 일주는 작성자가 공개를 선택한 경우에만 보여드려요.",
     viewAllButton: (total) => `리뷰 전체보기 (${total}) ›`,
     loadMoreButton: "더 보기",
     writerDialogAriaLabel: "리뷰 작성",
@@ -856,55 +857,24 @@ function Stars({ rating, label }: { rating: number; label: string }) {
   );
 }
 
-function Avatar({ name, image, copy }: { name: string; image: string; copy: ReviewsCopy }) {
-  if (image) {
-    return (
-      <Image
-        src={image}
-        alt={copy.avatarAlt(name)}
-        width={40}
-        height={40}
-        unoptimized
-        className="h-10 w-10 shrink-0 rounded-full object-cover"
-      />
-    );
-  }
-
-  return (
-    <span
-      aria-hidden="true"
-      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f4bed1] text-sm font-semibold text-[#b31955] dark:bg-[#4a1230] dark:text-[#f4bed1]"
-    >
-      {name.slice(0, 1) || "?"}
-    </span>
-  );
-}
-
 function ReviewCardView({ review, copy, rewardedLabel }: { review: ReviewCard; copy: ReviewsCopy; rewardedLabel: string }) {
   return (
     <article className="flex h-full flex-col rounded-2xl border border-[#f0d4de] bg-white p-5 shadow-[0_8px_24px_-18px_rgba(179,25,85,0.45)] dark:border-[#5a3348] dark:bg-[#2b0c1f]">
-      <header className="flex items-start gap-3">
-        <Avatar name={review.authorName} image={review.authorImage} copy={copy} />
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-[#3c1830] dark:text-[#fff1f7]">{review.authorName}</p>
-          {reviewDayPillarLabel(review.dayPillar) && <span className="cd-review-pillar">{reviewDayPillarLabel(review.dayPillar)}</span>}
-          <div className="mt-0.5 flex items-center gap-2">
-            <Stars rating={review.rating} label={copy.starsAriaLabel(review.rating)} />
-            <span className="text-xs text-[#8a6478] dark:text-[#c99cb2]">{formatRelativeTime(review.displayedAt, copy)}</span>
-          </div>
-        </div>
-      </header>
+      <ReviewFeature item={review} />
+      <div className="mt-3"><Stars rating={review.rating} label={copy.starsAriaLabel(review.rating)} /></div>
 
       {review.title ? (
         <h3 className="mt-4 break-keep text-sm font-semibold text-[#3c1830] dark:text-[#fff1f7]">{review.title}</h3>
       ) : null}
 
-      {(review.body || review.quickTags?.length) ? <p className="mt-2 flex-1 whitespace-pre-wrap break-keep text-sm leading-7 text-[#5c3a4d] dark:text-[#f0d0de]">
-        {review.body || review.quickTags?.join(" · ")}
-      </p> : null}
+      <ReviewBody text={review.body || review.quickTags?.join(" · ") || ""}
+        className="mt-2 flex-1 whitespace-pre-wrap break-words text-sm leading-7 text-[#5c3a4d] dark:text-[#f0d0de]" />
 
       <footer className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#f7e6ec] pt-3 dark:border-[#4a2438]">
-        <span className="text-xs text-[#8a6478] dark:text-[#c99cb2]">{copy.productPrefix}{review.productName}</span>
+        <div>
+          <p className="break-words text-sm font-semibold text-[#3c1830] dark:text-[#fff1f7]">{review.authorName}</p>
+          {reviewDayPillarLabel(review.dayPillar) && <span className="cd-review-pillar">{reviewDayPillarLabel(review.dayPillar)}</span>}
+          <time className="text-xs" dateTime={review.displayedAt}>{formatRelativeTime(review.displayedAt, copy)}</time></div>
         <span className="flex flex-wrap items-center justify-end gap-1.5">
         {review.isVerifiedPurchase ? (
           <span className="inline-flex items-center gap-1 rounded-full bg-[#fdf0f5] px-2 py-0.5 text-xs font-medium text-[#b31955] dark:bg-[#4a1230] dark:text-[#f4bed1]">
@@ -924,6 +894,7 @@ function ReviewCardView({ review, copy, rewardedLabel }: { review: ReviewCard; c
         ) : null}
         </span>
       </footer>
+      <ReviewDestination item={review} />
     </article>
   );
 }
