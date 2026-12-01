@@ -9,7 +9,7 @@ process.env.TZ='UTC';
 const require=createRequire(import.meta.url),Module=require('node:module');
 globalThis.__invariance={rows:new Map()};
 const replacements={
-  'worker/lib/models.js':`export const CmsEntry={find:()=>({limit:()=>({lean:async()=>[]})})};export const ProfileCard={findOne:filter=>({lean:async()=>({updatedAt:null,birth:{year:filter.profileId==='partner'?1994:1997,month:2,day:10,hour:12,minute:0,timeUnknown:filter.profileId==='notime',calType:'solar'},gender:'F',location:filter.profileId==='noplace'?{}:{label:'서울',lat:37.5665,lng:126.978,tz:'Asia/Seoul'}})})};`,
+  'worker/lib/models.js':`export const CmsEntry={find:()=>({limit:()=>({lean:async()=>[]})})};export const ProfileCard={findOne:filter=>({lean:async()=>({updatedAt:null,isSelf:filter.profileId==="self",birth:{year:filter.profileId==='partner'?1994:1997,month:2,day:10,hour:12,minute:0,timeUnknown:filter.profileId==='notime',calType:'solar'},gender:'F',location:filter.profileId==='noplace'?{}:{label:'서울',lat:37.5665,lng:126.978,tz:'Asia/Seoul'}})})};`,
   'worker/lib/db.js':`export const connectDb=async()=>{};export const withMongoRetry=async(e,fn)=>fn();`,
   'worker/yeongnyangi/repository.js':`
   const db=()=>globalThis.__invariance.rows;
@@ -136,4 +136,23 @@ test('single question preparation fixes life roles for paraphrases, multiple con
    const resumed=await m.prepareFortune(env,'owner',body);assert.deepEqual(resumed.snapshot,historical);
   }
  }
+});
+
+test('server history pins only the revision after purchase identity is determined',async t=>{
+ t.mock.timers.enable({apis:['Date'],now:new Date('2026-12-01T00:00:00Z')});
+ const input={productId:'fusion_saju_ziwei',profileId:'self',timezone:'Asia/Seoul',consultationKind:'personal'};
+ const revisions=[];
+ const loadLifeHistory=async(_env,params)=>{revisions.push(params);return {status:'ok',sourceHash:'owned-revision'};};
+ globalThis.__invariance.rows=new Map();
+ const off=await m.prepareFortune(env,'owner',input,{loadLifeHistory});
+ assert.equal(revisions.length,0);
+ globalThis.__invariance.rows=new Map();
+ const on=await m.prepareFortune({...env,LIFE_CALIBRATION_V1:'yeongnyangi'},'owner',input,{loadLifeHistory});
+ assert.deepEqual(revisions,[{uid:'owner',profileId:'self'}]);
+ assert.equal(on.snapshot.lifeHistoryRevision,'owned-revision');
+ assert.equal(on._id,off._id);
+ assert.equal(on.fingerprint,off.fingerprint);
+ assert.equal(on.amountKRW,off.amountKRW);
+ assert.deepEqual(on.snapshot.analysis,off.snapshot.analysis);
+ assert.deepEqual(on.snapshot.manifest,off.snapshot.manifest);
 });

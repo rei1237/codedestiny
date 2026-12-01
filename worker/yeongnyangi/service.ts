@@ -1,3 +1,4 @@
+import {pinConsultationHistory,readConsultationHistory} from '../lib/consultation-life-history.js';
 import { selectAnswerVoice } from '../lib/consultation-answer-contract.js';
 import {attachNatalProfile} from './fortune/shared/natal-profile';
 import { SUKUYO_IMD_VERSION } from '../lib/imd-sidereal-profile.js';
@@ -130,7 +131,9 @@ function birthFromProfile(profile: any, timeUnknown: boolean, supplement: any = 
 }
 
 /** `persona` is a server option of the fortune-chat route; a request body never selects it. */
-export async function prepareFortune(env: Record<string, unknown>, userId: string, body: any, {persona,checkoutAmountKRW}:{persona?:ChatPersona;checkoutAmountKRW?:number}={}) {
+type LifeHistoryLoader = (env:Record<string,unknown>, input:{uid:string;profileId:string;cacheOnly?:boolean}) => Promise<any>;
+
+export async function prepareFortune(env: Record<string, unknown>, userId: string, body: any, {persona,checkoutAmountKRW,loadLifeHistory}:{persona?:ChatPersona;checkoutAmountKRW?:number;loadLifeHistory?:LifeHistoryLoader}={}) {
   if(persona&&body.mode)throw new FortuneError('INVALID_READING_MODE');
   if(persona&&body.fishId!==undefined&&body.questionDecision===undefined)throw new FortuneError('QUESTION_SCOPE_REQUIRED');
   const locale=readingLocale(body.locale);
@@ -361,10 +364,12 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
   }) : undefined;
   manifest=withRepeatPolicy(conciseReadingManifest(manifest));
   sealPreparedAnalysis(analysis,v7Timing);
+  const lifePin = !experience && !persona && !partner && !participants && !kind?.partner && !body.mode && profile.isSelf === true
+    ? await pinConsultationHistory(env, "yeongnyangi", userId, body.profileId, loadLifeHistory) : undefined;
   return createRequest(env,userId,id,{profileId:body.profileId,productId:product.id,featureKey:product.cdFeatureKey,
     amountKRW,fingerprint,...(persona?{persona}:{}),
     ...(askEvidence?{generationCheckpoint:{version:'ask-generation-v1',analysisVersion:ASK_ANALYSIS_VERSION,evidence:askEvidence}}:{}),
-    growthAttribution:normalizeGrowthAttribution(body.growthAttribution),snapshot:{...((decision||locale==='ko'&&!persona&&!body.mode&&product.readingKind!=='single')?{questionContract:{version:QUESTION_POLICY_VERSION,followups:consultationBudget(product.fishId).followups,...(!persona&&!body.mode?{readingBudget:consultationBudget(product.fishId,manifest[0]?.consultationLayout===FUSION_BOOK_VERSION?undefined:CONSULTATION_BUDGET_VERSION)}:{})}}:{}),deliveryContract:CHAPTER_DELIVERY_VERSION,chapterTimeoutPolicy:CHAPTER_TIMEOUT_POLICY,...(product.fishId==='tuna'?{tunaQualityPolicy:TUNA_QUALITY_POLICY}:{}),...(product.systems.includes("saju")?{natalInput:normalized.saju}:{}),locale,...(persona?{persona}:{}),...(voiceStyle?{voiceStyle}:{}),...(selectAnswerVoice(env)?{answerVoice:selectAnswerVoice(env)}:{}),...(!body.mode?{outputContext:readingOutputContext(locale,body)}:{}),product:{...product,priceKRW:amountKRW},analysis,manifest,profileUpdatedAt:profile.updatedAt,...(tarotV2?{tarotConsultation:{version:TAROT_CONSULTATION_VERSION,kind:kind!.id}}:{}),...(tarotV3?{tarotConsultation:{version:TAROT_SPREAD_VERSION,kind:kind!.id},tarotSpread:spreadSnapshot(tarotOrder!.spread),tarotInputs:tarotOrder!.inputs,tarotDeck:commitTarotDeck()}:{}),...(spiritInput?{normalized}: {}),...(v7Timing?{v7Timing}:{})}},tarotV3?{initialState:'AWAITING_DRAW'}:{});
+    growthAttribution:normalizeGrowthAttribution(body.growthAttribution),snapshot:{...(lifePin || {}),...((decision||locale==='ko'&&!persona&&!body.mode&&product.readingKind!=='single')?{questionContract:{version:QUESTION_POLICY_VERSION,followups:consultationBudget(product.fishId).followups,...(!persona&&!body.mode?{readingBudget:consultationBudget(product.fishId,manifest[0]?.consultationLayout===FUSION_BOOK_VERSION?undefined:CONSULTATION_BUDGET_VERSION)}:{})}}:{}),deliveryContract:CHAPTER_DELIVERY_VERSION,chapterTimeoutPolicy:CHAPTER_TIMEOUT_POLICY,...(product.fishId==='tuna'?{tunaQualityPolicy:TUNA_QUALITY_POLICY}:{}),...(product.systems.includes("saju")?{natalInput:normalized.saju}:{}),locale,...(persona?{persona}:{}),...(voiceStyle?{voiceStyle}:{}),...(selectAnswerVoice(env)?{answerVoice:selectAnswerVoice(env)}:{}),...(!body.mode?{outputContext:readingOutputContext(locale,body)}:{}),product:{...product,priceKRW:amountKRW},analysis,manifest,profileUpdatedAt:profile.updatedAt,...(tarotV2?{tarotConsultation:{version:TAROT_CONSULTATION_VERSION,kind:kind!.id}}:{}),...(tarotV3?{tarotConsultation:{version:TAROT_SPREAD_VERSION,kind:kind!.id},tarotSpread:spreadSnapshot(tarotOrder!.spread),tarotInputs:tarotOrder!.inputs,tarotDeck:commitTarotDeck()}:{}),...(spiritInput?{normalized}: {}),...(v7Timing?{v7Timing}:{})}},tarotV3?{initialState:'AWAITING_DRAW'}:{});
 }
 
 /** Tuna self-review: one rewrite of a chapter whose local audit finds a problem, inside the remaining lease.
@@ -462,7 +467,7 @@ export async function activateFortune(env: Record<string, unknown>, userId: stri
   return row;
 }
 
-export async function generateNextChapter(env: Record<string, unknown>, userId: string, requestId: string, source: 'queue'|'scheduled' = 'queue') {
+export async function generateNextChapter(env: Record<string, unknown>, userId: string, requestId: string, source: 'queue'|'scheduled' = 'queue', loadLifeHistory?:LifeHistoryLoader) {
   const storedOnly=!providerReady(env);
   if(storedOnly&&!canResumeStoredChapter(await readRequest(env,userId,requestId)))
     throw new FortuneError('LLM_NOT_CONFIGURED',503);
@@ -482,12 +487,14 @@ export async function generateNextChapter(env: Record<string, unknown>, userId: 
       const tarotFacts=row.snapshot?.analysis?.contexts?.tarot?.facts;
       if(Array.isArray(tarotFacts)&&tarotFacts.some((f:any)=>f?.label==='drawPending'&&f.value===true)&&!tarotFacts.some((f:any)=>f?.label==='cards'&&Array.isArray(f.value)&&f.value.length))
         throw new FortuneError('TAROT_DRAW_REQUIRED',409);
+      const historyReader = row.snapshot.lifeHistoryRevision && ordinal === row.snapshot.manifest.length - 1
+        ? () => readConsultationHistory(env, "yeongnyangi", row.snapshot, row.userId, row.profileId, loadLifeHistory) : undefined;
       sharedProvider=new CodeDestinyProvider(env,{serviceId:row.featureKey,requestId,
         access:row.accessMethod || (row.paymentId?'DIRECT_KRW':''),sectionGroup:String(ordinal+1),
         attempt:Number(row.chapterAttempts?.[ordinal] || 1),generationSource:source},
         // Storage retries can reuse the response; other retries bypass any
         // rejected cached output, including failures with legacy quality codes.
-        {owner:String(row.userId),skipRead:Number(row.chapterAttempts?.[ordinal] || 1)>1 && row.lastFailure?.stage!=='storage'},
+        {historyReader,owner:String(row.userId),skipRead:Number(row.chapterAttempts?.[ordinal] || 1)>1 && row.lastFailure?.stage!=='storage'},
         chapterTimeoutMs(row),tunaChapterModel(env,row.snapshot,row.snapshot.manifest[ordinal],tunaProUnavailable(row)),tunaReasoningTask(row.snapshot,row.snapshot.manifest[ordinal],tunaProUnavailable(row)));
       let ask: {analysis:AskAnalysis;evidence:EvidencePacket}|undefined;
       if(row.generationCheckpoint?.version==='ask-generation-v1') {

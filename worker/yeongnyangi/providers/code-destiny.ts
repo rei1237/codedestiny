@@ -1,3 +1,5 @@
+import {estimateLifeHistoryTokens,guardLifeHistoryContradiction} from '../../../lib/life-calibration/personal-history-block.mjs';
+import {CHAPTER_INPUT_TOKEN_TARGET} from './input-budget';
 import { jsonSchemaFromExample } from "../../lib/json-text-repair.js";
 import {CONCISE_READING_VERSION,CONCISE_MIN_OUTPUT_TOKENS} from '../fortune/concise-reading';
 import { callGeminiText } from '../../lib/gemini.js';
@@ -41,7 +43,7 @@ export function chapterOutputTokenBudget(requested?: number, version?: string): 
 export class CodeDestinyProvider implements LLMProvider {
   receipt?: {provider:string;model:string;finishReason:string;inputTokens:number|null;outputTokens:number|null;estimated:boolean|null;thinkingTokens:number|null;durationMs:number;maxOutputTokens:number;status:number|null;modelFallback?:string;unbilled?:true};
   constructor(private env: Record<string, unknown>, private logContext: Record<string, unknown> = {},
-    private cacheContext: {owner?:string;skipRead?:boolean}={},
+    private cacheContext: {owner?:string;skipRead?:boolean;historyReader?:()=>Promise<any>}={},
     // The order's tier timeout (chapterTimeoutMs); orders without the policy marker keep CHAPTER_TIMEOUT_MS.
     private timeoutMs = CHAPTER_TIMEOUT_MS,
     // Only server-classified synthesis chapters can opt into Pro.
@@ -75,7 +77,17 @@ export class CodeDestinyProvider implements LLMProvider {
       data.DOMAIN_CONTEXT=JSON.parse(request.domainRules);
       payload=JSON.stringify(data);
     }
-    const send=(model:string|undefined,reasoningTask:'tuna-synthesis'|undefined,timeoutMs:number)=>callGeminiText(this.env, payload, {
+    let history:any=null;
+    const send=async (model:string|undefined,reasoningTask:'tuna-synthesis'|undefined,timeoutMs:number)=>{
+      history = this.cacheContext.historyReader ? await this.cacheContext.historyReader() : null;
+      let text = payload;
+      if (history) {
+        const enriched = JSON.stringify({...JSON.parse(payload),personalHistory:history.block});
+        const total = estimateLifeHistoryTokens(request.system + enriched + JSON.stringify(request.outputSchema));
+        if (total <= CHAPTER_INPUT_TOKEN_TARGET) text = enriched;
+        else history = null;
+      }
+      return callGeminiText(this.env, text, {
       locale:request.locale || 'ko',
       // The persona sets the speech level; keep the shared Korean directive from forcing 존댓말 over it.
       outputRegister:'persona',
@@ -88,9 +100,10 @@ export class CodeDestinyProvider implements LLMProvider {
       maxProviderAttempts:1,
       systemPrompt:request.system,responseMimeType:'application/json',responseSchema:providerSchema(request.outputSchema),fallbackToWorkersAI:false,
       taskType:'yeongnyangi-chapter',
-      cache:chapterResponseCache(this.env,this.cacheContext.owner,this.logContext.requestId,String(this.logContext.sectionGroup),this.cacheContext.skipRead),
+      cache:history ? undefined : chapterResponseCache(this.env,this.cacheContext.owner,this.logContext.requestId,String(this.logContext.sectionGroup),this.cacheContext.skipRead),
       logContext:this.logContext,
     });
+    };
     const pro=isGeminiProModel(selectGeminiModel(this.model,this.reasoningTask));
     const firstTimeoutMs=pro&&this.timeoutMs-PRO_FLASH_RESERVE_MS>=PRO_FALLBACK_MIN_MS?this.timeoutMs-PRO_FLASH_RESERVE_MS:this.timeoutMs;
     let response=await send(this.model,this.reasoningTask,firstTimeoutMs);
@@ -121,6 +134,18 @@ export class CodeDestinyProvider implements LLMProvider {
     // The cut text travels with the error: the service delivers it only when every section survives (S9-Y).
     if(response.truncated || /^(MAX_TOKENS|LENGTH)$/i.test(response.finishReason || ''))
       throw Object.assign(new FortuneError('CHAPTER_TRUNCATED',502),{truncatedText:response.text});
-    return {result:response.text,provider:response.provider || 'gemini',model:response.model || model || 'gemini-2.5-flash'};
+    let result=response.text;
+    if(history){
+      try{
+        const body=JSON.parse(result);
+        const guard=(text:string)=>guardLifeHistoryContradiction(text,history.facts).text;
+        if(Array.isArray(body.blocks))for(const block of body.blocks){
+          if(Array.isArray(block?.paragraphs))block.paragraphs=block.paragraphs.map((p:unknown)=>typeof p==='string'?guard(p):p);
+        }
+        if(typeof body.advice==='string')body.advice=guard(body.advice);
+        result=JSON.stringify(body);
+      } catch { /* Keep the existing validator and recovery path for malformed JSON. */ }
+    }
+    return {result,provider:response.provider || 'gemini',model:response.model || model || 'gemini-2.5-flash'};
   }
 }

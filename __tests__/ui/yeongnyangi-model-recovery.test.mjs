@@ -12,11 +12,11 @@ const snapshot={tunaQualityPolicy:m.TUNA_QUALITY_POLICY},chapter={layoutRole:'sy
 const request={system:'계산 근거만 사용한다.',domainRules:'{}',calculatedData:{},sectionTitles:[],outputSchema:{summary:''},userData:{},userQuestion:'선택의 조건은?',locale:'ko',maxOutputTokens:8192};
 const env={GEMINIF_API_KEY:'mock-only',LLM_DRY_RUN:'false'};
 // Pro answers with the given status; Flash always writes the chapter.
-async function withProvider(status,run){
+async function withProvider(status,run,onRequest=()=>{}){
  const original=globalThis.fetch,calls=[];
- globalThis.fetch=async(url)=>{
+ globalThis.fetch=async(url,init)=>{
   const target=String(url);if(target.includes(':countTokens'))return Response.json({totalTokens:500});assert(target.includes(':generateContent'));
-  const pro=target.includes('/gemini-2.5-pro:');calls.push(pro?'pro':'flash');
+  const pro=target.includes('/gemini-2.5-pro:');calls.push(pro?'pro':'flash');onRequest(init?.body);
   return pro?Response.json({error:{message:'refused'}},{status}):Response.json({candidates:[{content:{parts:[{text:'{"summary":"준비 조건을 확인해요."}'}]},finishReason:'STOP'}]});
  };
  try{await run(calls);}finally{globalThis.fetch=original;}
@@ -47,4 +47,19 @@ test('a Pro refusal is answered by Flash inside the same attempt',async()=>{
  });
  // An access error is a configuration fault, not Pro unavailability: no second call.
  await withProvider(403,async calls=>{await assert.rejects(synthesis(240000).generate(request),e=>e.code==='FORTUNE_PROVIDER_FAILED');assert.deepEqual(calls,['pro']);});
+});
+
+test('a withdrawn history block stays out of the Flash retry and calculated facts survive',async()=>{
+ const payloads=[];
+ await withProvider(429,async()=>{
+   let reads=0;
+   const provider=new m.CodeDestinyProvider(env,{}, {historyReader:async()=>++reads===1?{block:'SELF-HISTORY-CONTEXT',facts:[]}:null},
+     240000,m.tunaChapterModel(env,snapshot,chapter),m.tunaReasoningTask(snapshot,chapter));
+   await provider.generate({...request,calculatedData:{fact:'ORIGINAL-CALCULATED-FACT'}});
+   assert.equal(reads,2);
+ },body=>payloads.push(String(body)));
+ assert.equal(payloads.length,2);
+ assert.ok(payloads[0].includes('SELF-HISTORY-CONTEXT'));
+ assert.ok(!payloads[1].includes('SELF-HISTORY-CONTEXT'));
+ assert.ok(payloads.every(payload=>payload.includes('ORIGINAL-CALCULATED-FACT')));
 });

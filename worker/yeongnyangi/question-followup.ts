@@ -87,7 +87,7 @@ export async function questionConversation(env:any,userId:string,id:string,body:
    readerCounselVersion:counsel.version,
    recognition,
    ...(budgetGuide?{answerTargetChars:budgetGuide,answerLengthGuide:'answer의 text+reason+action을 합친 목표 분량이다. 질문에 필요한 새 설명·구체적인 사례·판단 조건으로 채우고 앞선 답변을 반복하지 않는다. 확인·지원·정정 답변은 억지로 늘리지 않는다.'}:{}),
-   originalAnswers:row.chapters.map(compactOriginalAnswer),history:compactFollowupHistory(next.exchanges),evidence:readerEvidence(explanationFacts(facts))};
+   originalAnswers:(snapshot.lifeHistoryRevision ? row.chapters.slice(0,-1) : row.chapters).map(compactOriginalAnswer),history:compactFollowupHistory(next.exchanges),evidence:readerEvidence(explanationFacts(facts))};
  const context=buildFollowupContextInput(payload);
  // 모델을 호출하기 전에 새 대화 묶음을 제안한다. 계산 근거와 질문은 자르지 않고, 횟수도 쓰지 않는다.
  if(!crisis&&context.requiresContinuation){

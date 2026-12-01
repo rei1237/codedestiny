@@ -106,7 +106,7 @@ export async function consumeConsultationQueue(batch, env, dependencies = {}) {
       if (terminal(row)) { message.ack(); continue; }
       const due = Math.max(new Date(row.nextAttemptAt || 0).getTime(), new Date(row.leaseUntil || 0).getTime());
       if (due > Date.now()) { await deferUntilDue(env, message, id, due); continue; }
-      row = await service.generateNextChapter(rowEnv,String(row.userId),id,'queue');
+      row = await service.generateNextChapter(rowEnv,String(row.userId),id,'queue', ...(row.snapshot?.lifeHistoryRevision ? [async (env, args) => (await import('../lib/life-calibration-compute.js')).loadSelfLifeCalibration(env,args)] : []));
       if (row?.state === 'COMPLETED') await notifyCompleted(env, row, dependencies);
       if (!terminal(row)) {
         // Requeue after *every* saved chapter. No single invocation owns a book.
