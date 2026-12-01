@@ -1,4 +1,5 @@
 import '../../scripts/lib/mock-network-guard.cjs';
+import {RUNTIME_LOCALES} from '../../lib/i18n/locale-normalize.js';
 import {test,beforeEach} from 'node:test';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
@@ -11,7 +12,7 @@ const mocks={
  'worker/yeongnyangi/repository.js':`export const ownerId=x=>x;export const readRequest=async(e,u,id)=>{const t=globalThis.__conversationTest;if(u!==t.row.userId||id!==t.row._id)throw Error('NOT_FOUND');if(t.revoked)throw Error('PAYMENT_NOT_ACTIVE');return structuredClone(t.row);};export const YeongnyangiRequest={findOneAndUpdate:(q,update)=>({lean:async()=>{const t=globalThis.__conversationTest,c=t.row.generationCheckpoint?.conversation,rev=q['generationCheckpoint.conversation.revision'];if(q.userId!==t.row.userId||q.state!==t.row.state||(typeof rev==='number'?c?.revision!==rev:c!==undefined))return null;const after=update.$set['generationCheckpoint.conversation'];if(t.failBeforeSave&&after.exchanges.length)throw Error('STORAGE_FAILED');t.row.generationCheckpoint={...t.row.generationCheckpoint,conversation:structuredClone(after)};if(t.failAfterSave&&after.exchanges.length)throw Error('WRITE_RESPONSE_LOST');return structuredClone(t.row);}})};`,
  'worker/lib/gemini.js':`export const callGeminiText=async(e,input,options)=>{const t=globalThis.__conversationTest;t.sent={input:JSON.parse(input),options};t.calls++;if(t.barrier)await t.barrier;if(t.blocked)return {ok:false,error:'LLM_CONTENT_BLOCKED'};if(t.providerFailed)throw Error('PROVIDER_FAILED');return {ok:true,text:JSON.stringify(t.reply),finishReason:'STOP'};};`,
 };
-const bundle=await build({stdin:{contents:"export {questionConversation} from './worker/yeongnyangi/question-followup';",resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,plugins:[{name:'isolated-paid-boundaries',setup(b){b.onLoad({filter:/worker[\\/]/},args=>{const key=Object.keys(mocks).find(k=>args.path.replaceAll('\\','/').endsWith(k));return key?{contents:mocks[key],loader:'ts'}:undefined;});}}]});
+const bundle=await build({stdin:{contents:"export {compactFollowupEvidence} from './worker/yeongnyangi/question-followup-evidence'; export {questionConversation} from './worker/yeongnyangi/question-followup';",resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,plugins:[{name:'isolated-paid-boundaries',setup(b){b.onLoad({filter:/worker[\\/]/},args=>{const key=Object.keys(mocks).find(k=>args.path.replaceAll('\\','/').endsWith(k));return key?{contents:mocks[key],loader:'ts'}:undefined;});}}]});
 const loaded=new Module(path.resolve('question-storage-test.cjs'));loaded.paths=Module._nodeModulePaths(process.cwd());loaded._compile(bundle.outputFiles[0].text,loaded.id);
 const {questionConversation}=loaded.exports;
 const id='a'.repeat(64),user='owner',body={id:'11111111-1111-4111-8111-111111111111',question:'이 조언을 어떻게 표현할까?'};
@@ -301,4 +302,67 @@ test('a pinned followup selects only matching events and drops previous private 
  assert.equal(t.sent.input.personalHistory,undefined);assert.equal(t.sent.input.history[0].text,'');assert.equal(t.sent.input.originalAnswers.length,0);
  assert.deepEqual(t.sent.input.evidence,evidence);assert.equal(t.row.generationCheckpoint.conversation.used,2);
  assert.equal(t.row.generationCheckpoint.conversation.calls,2);assert.equal(t.calls,2);
+});
+
+test('large followup evidence expands to every original value in order, including conflicting variants of one source',()=>{
+ const charts=Array.from({length:8},(_,i)=>({periodYear:2026+i,houseNumber:i+1,interpretation:'the same detailed interpretation from the permitted calculation',optional:undefined}));
+ const facts=[{id:'chart.periods',label:'short period',value:charts.slice(0,5)},{id:'chart.periods',label:'full period',value:charts},{id:'tarot.reading',label:'draw',value:{positions:charts,card:'Queen of Cups'}}];
+ const {evidence,evidenceDictionary}=loaded.exports.compactFollowupEvidence(facts);
+ assert.ok(evidenceDictionary.values.length);
+ assert.ok(evidenceDictionary.fields.length);
+ const decode=value=>{
+   if(typeof value==='string'&&/^#\d+$/.test(value))return decode(evidenceDictionary.values[Number(value.slice(1))]);
+   if(Array.isArray(value)){
+     if(typeof value[0]==='string'&&/^@\d+$/.test(value[0])){
+       const fields=evidenceDictionary.fields[Number(value[0].slice(1))];
+       return Object.fromEntries(fields.map((key,index)=>[key,decode(value[index+1])]));
+     }
+     return value.map(decode);
+   }
+   if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([key,child])=>[key,decode(child)]));
+   return value;
+ };
+ assert.deepEqual(decode(evidence),JSON.parse(JSON.stringify(facts)));
+ for(const value of ['#13',['@7','ordinary text']]){
+   const withLiteral=[...facts,{id:'source',label:'literal',value}];
+   assert.equal(loaded.exports.compactFollowupEvidence(withLiteral).evidenceDictionary,undefined);
+ }
+});
+
+test('large base and history can continue with the original question when history alone exceeds the hard limit',async()=>{
+ const t=globalThis.__conversationTest;
+ t.row.snapshot.questionContract.followups=5;
+ t.row.chapters=bigChapters(35);
+ t.row.generationCheckpoint={conversation:{revision:2,used:2,closed:false,calls:2,exchanges:Array.from({length:2},(_,i)=>({
+   id:'old-'+i,question:'이전 질문',intentId:'old-'+i,reply:{kind:'answer',sources:['saju.pillars'],text:'앞에서 설명한 판단 기준입니다. '.repeat(700)}
+ }))}};
+ await questionConversation({},user,id,body);
+ assert.equal(t.calls,0);
+ assert.equal(t.row.generationCheckpoint.conversation.continuation.id,body.id);
+ await questionConversation({},user,id,{action:'continue',id:body.id});
+ const row=await questionConversation({},user,id,body);
+ assert.equal(t.sent.input.question,body.question);
+ assert.equal(row.generationCheckpoint.conversation.used,3);
+ assert.equal(t.calls,1);
+});
+
+test('blocked followups keep the purchased language and entitlement in every supported locale',async()=>{
+ const t=globalThis.__conversationTest;
+ t.blocked=true;
+ const notices=new Set();
+ for(const locale of RUNTIME_LOCALES){
+   t.row.snapshot.locale=locale;
+   t.row.generationCheckpoint=undefined;
+   const row=await questionConversation({},user,id,{...body,id:crypto.randomUUID()});
+   const chat=row.generationCheckpoint.conversation;
+   assert.equal(t.sent.options.locale,locale);
+   assert.equal(t.sent.options.outputRegister,'persona');
+   assert.doesNotMatch(t.sent.options.systemPrompt,/한국어로 짧은 문단/);
+   assert.equal(chat.used,0);
+   assert.equal(chat.exchanges[0].reply.kind,'support');
+   const notice=chat.exchanges[0].reply.text;
+   if(locale!=='ko')assert.doesNotMatch(notice,/[가-힣]/);
+   notices.add(notice);
+ }
+ assert.equal(notices.size,RUNTIME_LOCALES.length);
 });

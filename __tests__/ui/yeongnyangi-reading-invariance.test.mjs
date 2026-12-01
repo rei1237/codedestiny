@@ -558,14 +558,20 @@ for (const {productId,limit,questionFirst} of purchases) {
         calls++;
         assert.ok(packet.evidence.length);
         return {ok:true,finishReason:'STOP',text:JSON.stringify({kind:'answer',answered:true,
-          text:'먼저 맡을 일을 한 가지 고르고, 함께 일할 사람에게 마감 전에 필요한 도움을 알려 보세요.',
+          text:'먼저 맡을 일을 한 가지 고르고, 함께 일할 사람에게 마감 전에 필요한 도움을 알려 보세요. '.repeat(80).slice(0,snapshot.questionContract.readingBudget.followup[1]),
           reason:'저장된 근거를 보면 역할을 정할 때 내가 조절할 수 있는 범위를 확인하는 편이 좋아요.',
           action:'이번 주에 끝낼 수 있는 작은 일을 적고 필요한 시간을 확인해 보세요.',sources:[packet.evidence[0].id]})};
       };
       assert.equal(m.conversationView(row).limit,limit);
       for (let i=0;i<limit;i++) {
-        const body = {id:crypto.randomUUID(),question:`일에서 ${i+1}번째로 살필 실행 조건이 궁금해요.`};
-        const updated = await m.questionConversation(env,'owner',row._id,body);
+        const background = '마감을 앞두고 동료와 일을 나누려 해요. '.repeat(70).slice(0,1150);
+        const body = {id:crypto.randomUUID(),question:background + ` 일에서 ${i+1}번째로 살필 실행 조건이 궁금해요.`};
+        let updated = await m.questionConversation(env,'owner',row._id,body);
+        if (m.conversationView(updated).continuation) {
+          assert.equal(calls,i);
+          await m.questionConversation(env,'owner',row._id,{id:body.id,action:'continue'});
+          updated = await m.questionConversation(env,'owner',row._id,body);
+        }
         const view = m.conversationView(updated);
         assert.equal(view.used,i+1);
         assert.equal(view.remaining,limit-i-1);
