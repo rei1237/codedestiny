@@ -173,3 +173,17 @@ describe("review moderation", () => {
     expect(result.labels.every((label) => typeof label === "string" && label.length > 0)).toBe(true);
   });
 });
+
+test("후기 그룹 목적지는 배포 대상 페이지에 있고 그룹 앵커는 실제로 존재한다", async () => {
+  const { existsSync, readFileSync } = await import("node:fs");
+  const { listReviewProductSummaries } = await import("../../worker/lib/review-product-catalog.js");
+  for (const product of listReviewProductSummaries()) {
+    const url = new URL(product.href, "https://code-destiny.com");
+    const path = url.pathname.replace(/\/$/, "");
+    const candidates = ["tsx","jsx","ts","js"].map(extension => "app" + path + "/page." + extension);
+    candidates.push("public" + path + "/index.html");
+    if (path.endsWith(".html")) candidates.push("public" + path);
+    expect(candidates.filter(candidate => existsSync(candidate))).not.toEqual([]);
+    if (url.hash) expect(readFileSync("index.html", "utf8")).toContain('id="' + url.hash.slice(1) + '"');
+  }
+});

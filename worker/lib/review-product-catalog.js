@@ -299,7 +299,7 @@ export const REVIEW_PRODUCTS = Object.freeze([
     productId: "oracle",
     name: "오라클·룬 리딩",
     summary: "주역·이집트 신탁·룬·지오맨시 등 고전 점술 리딩",
-    href: "/oracle",
+    href: "/ggulggul/#oracleCollection",
     featureKeys: Object.freeze([
       "openJuyukModal",
       "openKemetModal",
