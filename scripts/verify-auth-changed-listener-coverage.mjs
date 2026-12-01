@@ -152,6 +152,11 @@ const REGISTRY = {
     verdict: "filtered",
     why: "실제 계정 변경에서 상담 본문과 진행 중 응답을 폐기한다. 이용권 상태 되울림은 무시한다.",
   },
+  "js/saju-engine.js#4": {
+    expr: "invalidateLifeChart",
+    verdict: "filtered",
+    why: "계정 전환 시 개인 경험 마커와 보류 중인 표시를 폐기하고 구독 갱신은 무시한다.",
+  },
   "js/share.js#0": {
     expr: "function(){",
     verdict: "benign",

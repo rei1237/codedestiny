@@ -11133,6 +11133,30 @@
   /* 인생 보정 P2(2026-11-28): 프로필 저장 뒤 "한 걸음 더" 링크로 /profile/life/ 입력 화면을 연다.
      처리방침 시행 전까지 false — false 면 아무것도 그리지 않는다. lib/life-calibration/flags.mjs LIFE_CALIBRATION_INPUT_ENABLED 와 값을 함께 바꾼다(테스트가 묶는다). */
   var LIFE_CALIBRATION_INPUT_ENABLED = false;
+  // Bind markers to the saved card used for this calculation, not a later selection.
+  if (LIFE_CALIBRATION_INPUT_ENABLED) {
+    window.cdLifeChartProfile = function(date, hour, minute, calendar, gender) {
+      var card = DPStorage.current(), birth = card && card.birth;
+      if (!birth || _dpGetProfileScope() === 'guest') return '';
+      var cardDate = _dpBuildProfileBirthDateValue(birth.year, birth.month, birth.day);
+      if (cardDate !== date || birth.hour !== hour || birth.minute !== minute ||
+          birth.timeUnknown || (birth.calType || 'solar') !== calendar || card.gender !== gender) return '';
+      return String(card.profileId || card.id || '');
+    };
+    window.cdLoadLifeChartTimeline = async function(profileId, lang) {
+      var owner = _dpGetProfileScope(), current = DPStorage.current();
+      if (!profileId || !current || owner === 'guest' || profileId !== String(current.profileId || current.id)) return null;
+      var result = await _dpFetchJsonWithFallback('/api/life-calibration/timeline?profileId=' + encodeURIComponent(profileId),
+        { method: 'GET', credentials: 'include', cache: 'no-store', headers: _dpBuildAuthHeaders() }, { allowWorkerFallback: false });
+      if (!result.ok || !result.data || result.data.profileId !== profileId) return null;
+      var response = await fetch('/i18n/' + encodeURIComponent(lang.toLowerCase()) + '/lifeCalibration.json');
+      if (!response.ok) return null;
+      var dictionary = (await response.json()).lifeCalibration;
+      current = DPStorage.current();
+      return current && profileId === String(current.profileId || current.id) && owner === _dpGetProfileScope()
+        ? { events: result.data.events, copy: dictionary } : null;
+    };
+  }
   function _dpShowLifeCalibrationNudge(profileId) {
     if (LIFE_CALIBRATION_INPUT_ENABLED !== true) return null;
     try {

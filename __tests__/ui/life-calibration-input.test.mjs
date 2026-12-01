@@ -248,3 +248,14 @@ test('monthly reflection retains its source and only one entry per month can be 
   assert.equal(validateEntry(fromApiEvents([row])[0]).length, 0);
   assert.throws(() => normalizeLifeEvents([...payload, {...payload[0], domain: 'career'}], {maxYear: 2026}));
 });
+
+test('the static chart binds its saved profile after publishing the new calculation', () => {
+  const engine = read('js/saju-engine.js');
+  const calculation = engine.slice(engine.indexOf('async function calculate(run)'), engine.indexOf('BIRTH_YEAR=natalChart.calculationMeta.civil.year'));
+  const notify = calculation.indexOf("new CustomEvent('destinyProfileChanged'");
+  const bind = calculation.indexOf('_lifeChartProfile =');
+  assert.ok(notify > 0 && bind > notify, 'publishing manual input invalidates the previous chart before selecting the new profile');
+  assert.match(calculation.slice(bind), /!_birthTimeUnknown && window.cdLifeChartProfile/);
+  assert.ok(engine.includes('window.addEventListener("cd:auth-changed", invalidateLifeChart)'));
+  assert.ok(engine.includes('document.addEventListener("destinyProfileChanged", invalidateLifeChart)'));
+});

@@ -1,4 +1,4 @@
-import {reportGuideCopy, buildExternalImagePrompt, reportGuideAssets, chatgptUrl} from './fortune-report-content.mjs?v=build-b1e6cac7c3d1';
+import {reportGuideCopy, buildExternalImagePrompt, reportGuideAssets, chatgptUrl} from './fortune-report-content.mjs?v=build-b08c4d640a10';
 import {mountPaidReviewInvite} from '../review-reward-invite.mjs';
 
 // Presentation only: callers supply an already authorized, completed result.

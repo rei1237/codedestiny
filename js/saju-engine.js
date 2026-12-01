@@ -5163,6 +5163,9 @@ async function calculate(run){
   } catch (eDispatch) {
     console.warn('[saju] destinyProfileChanged dispatch skipped:', eDispatch);
   }
+  // Publishing manual input invalidates the previous graph even when its saved card is still selected.
+  // Bind the new calculation only after that synchronous notification has finished.
+  _lifeChartProfile = !_birthTimeUnknown && window.cdLifeChartProfile ? window.cdLifeChartProfile(bd, hour, minute, calType, GENDER) : "";
   // 대운 연도 계산(startYear = BIRTH_YEAR + age - 1)의 기준 해. 바로 아래 CURRENT_AGE 와 같은
   // 원본 출생년을 쓴다 — 보정 시각을 쓰면 1/1 00:15 출생이 전년으로 밀려 대운 연표가 1년 어긋난다.
   BIRTH_YEAR=natalChart.calculationMeta.civil.year;
@@ -25762,7 +25765,59 @@ function _dwWatchLifeGraphRefresh(bazi) {
   _dwLifeGraphRetryTimer = setTimeout(attemptRender, 120);
 }
 
+var _lifeChartProfile = '';
+var _lifeMarkerRevision = 0;
+function invalidateLifeChart(event) {
+  var source = event && event.detail && event.detail.source;
+  if (source === 'subscription-sync' || source === 'membership-cache') return;
+  if (_lifeChartProfile) { _lifeChartProfile = ''; clearLifeMarkers(); }
+}
+if (typeof window !== "undefined" && typeof window.addEventListener === "function" && typeof document !== "undefined" && typeof document.addEventListener === "function") {
+  window.addEventListener("cd:auth-changed", invalidateLifeChart);
+  document.addEventListener("destinyProfileChanged", invalidateLifeChart);
+  window.addEventListener("pagehide", invalidateLifeChart);
+}
+function clearLifeMarkers() {
+  _lifeMarkerRevision++;
+  document.querySelectorAll('[data-life-marker]').forEach(function(node) { node.remove(); });
+}
+async function showLifeMarkers(wrap, width, xOf, maxAge) {
+  var id = _lifeChartProfile, revision = _lifeMarkerRevision;
+  if (!id || id !== _sajuPromptResolveProfileId() || !_cdSajuGateUnlocked('section_daewun')) return;
+  var result = await window.cdLoadLifeChartTimeline(id, _sajuEngineCurrentLang());
+  if (!result || revision !== _lifeMarkerRevision || id !== _sajuPromptResolveProfileId() || !result.events.length) return;
+  var box = document.createElement('section'), heading = document.createElement('strong');
+  var rail = document.createElement('div'), list = document.createElement('ul');
+  box.dataset.lifeMarker = '';
+  heading.textContent = result.copy.timelineTitle;
+  rail.style.cssText = 'position:relative;height:1.5em;margin:0 10px';
+  var locale = _sajuEngineCurrentLang();
+  var yearLabel = new Intl.DateTimeFormat(locale, {year:'numeric', timeZone:'UTC'});
+  var monthLabel = new Intl.DateTimeFormat(locale, {year:'numeric', month:'long', timeZone:'UTC'});
+  var cells = document.querySelectorAll('#dwGrid .dw-item'), marked = new Set();
+  result.events.forEach(function(event) {
+    var age = event.year - BIRTH_YEAR + 1, label = result.copy['domain_' + event.domain];
+    var outcome = {good:'outcomeGood',bad:'outcomeBad',mixed:'outcomeMixed',ordinary:'outcomeOrdinary',unsure:'outcomeUnsure'}[event.outcome];
+    var item = document.createElement('li');
+    var date = new Date(Date.UTC(event.year, (event.month || 1) - 1, 1));
+    item.textContent = [(event.month ? monthLabel : yearLabel).format(date), label, result.copy[outcome]].filter(Boolean).join(' · ');
+    list.appendChild(item);
+    if (age >= 0 && age <= maxAge && !marked.has(age)) {
+      var mark = document.createElement('span');
+      mark.textContent = '◆'; mark.setAttribute('aria-hidden','true');
+      mark.style.cssText = 'position:absolute;transform:translateX(-50%);left:' + (100*xOf(age)/width) + '%';
+      rail.appendChild(mark); marked.add(age);
+    }
+    var index = (window.G_DAEWUN || []).findIndex(function(row) { return row.startYear <= event.year && event.year <= row.endYear; });
+    if (cells[index] && !cells[index].querySelector('[data-life-marker]')) {
+      var badge = document.createElement('span'); badge.dataset.lifeMarker = '';
+      badge.textContent = '◆'; badge.setAttribute('aria-label', result.copy.timelineTitle); cells[index].appendChild(badge);
+    }
+  });
+  box.append(heading, rail, list); wrap.after(box);
+}
 function renderLifeGraph(bazi){
+  if (window.cdLoadLifeChartTimeline) clearLifeMarkers();
   var canvas=document.getElementById('lifeGraphCanvas');
   var wrap=document.getElementById('lifeGraphWrap');
   if(!canvas||!wrap)return;
@@ -25982,6 +26037,7 @@ function renderLifeGraph(bazi){
   ctx.fillStyle='#5d8d68';ctx.fillText('길',PAD_L-6,yOf(80)+3);
   ctx.fillStyle='#b64a56';ctx.fillText('흉',PAD_L-6,yOf(20)+3);
 
+  if (window.cdLoadLifeChartTimeline) void showLifeMarkers(wrap, W, xOf, maxAge).catch(function() { /* Optional timeline can be unavailable offline. */ });
   canvas.onmousemove=canvas.ontouchmove=function(e){
     var rect=canvas.getBoundingClientRect();
     var scaleX=canvas.width/rect.width;
