@@ -31,6 +31,7 @@ import { useMasterLoveCodexCopy } from "../_lib/copy";
 import styles from "../styles/codex.module.css";
 
 export interface CodexBirthInput {
+  historyProfileId?: string;
   consultation?: CodexConsultationInput;
   name: string;
   gender: "male" | "female" | "";
@@ -133,7 +134,7 @@ export default function CodexBirthGate({
 
   function patch(partial: Partial<CodexBirthInput>) {
     birthTouched.current = true;
-    onChange({ ...value, ...partial });
+    onChange({ ...value, ...(partial.consultation ? {} : {historyProfileId:undefined}), ...partial });
   }
 
   // 자동 프리필은 본인만 적용하고, 상대 프로필은 사용자가 직접 선택한다.
@@ -239,7 +240,7 @@ export default function CodexBirthGate({
 
         <CodexReveal index={2} className="mt-10 space-y-9">
           <div className="flex justify-end">
-            <ProfilePicker disabled={busy} onSelect={next => patch({name:next.name || "", birthDate:next.birthDate || "", birthTime:next.birthTime || "", birthTimeUnknown:Boolean(next.birthTimeUnknown), gender:next.gender === "male" || next.gender === "female" ? next.gender : "", calendarType:next.calendarType || "solar", isLeapMonth:Boolean(next.isLeapMonth)})} />
+            <ProfilePicker disabled={busy} {...(!native ? {onClear:()=>patch({historyProfileId:undefined})} : {})} onSelect={next => patch({historyProfileId:native ? undefined : next.profileId, name:next.name || "", birthDate:next.birthDate || "", birthTime:next.birthTime || "", birthTimeUnknown:Boolean(next.birthTimeUnknown), gender:next.gender === "male" || next.gender === "female" ? next.gender : "", calendarType:next.calendarType || "solar", isLeapMonth:Boolean(next.isLeapMonth)})} />
           </div>
 
           <div>

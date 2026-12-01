@@ -5,7 +5,7 @@ import { jest } from '@jest/globals';
 const timeoutPolicy = jest.requireActual('../../worker/lib/sync-llm-timeout.js');
 jest.unstable_mockModule('../../worker/lib/sync-llm-timeout.js', () => ({ ...timeoutPolicy, PAID_LLM_PARTS_PER_REQUEST: 4 }));
 
-let docs, fault, lostConfirmation, route, provider, refund, owner, blocked, fetchBlock, revokedSource;
+let geminiRequest, historySource, docs, fault, lostConfirmation, route, provider, refund, owner, blocked, fetchBlock, revokedSource;
 const uid='64b7f2a1c3d4e5f601234567';
 it('archive requires all distinct purchased chapters, not just a completed status or count', async () => {
   const { isCodexArchiveComplete, __masterLoveCodexTestUtils: utils } = await import('../../worker/routes/master-love-codex.js');
@@ -84,10 +84,12 @@ beforeAll(async()=>{
  jest.unstable_mockModule('../../worker/lib/auth.js',()=>({...auth,getOptionalUserFromRequest:async()=>({userId:owner}),getAccessTokenSecret:()=> 'test-only'}));
  jest.unstable_mockModule('../../worker/lib/jwt.js',()=>({signJwt:async()=> 'test-token',verifyJwt:async()=>({})}));
  jest.unstable_mockModule('../../worker/lib/models.js',()=>({...models,MasterLoveCodexSession:model,Payment:{findOne:()=>query(blocked?{}:null)},PaidExecutionRecord:{findOne:()=>query(revokedSource===0?{}:null),updateOne:async()=>({matchedCount:1})},PointHistory:{findOne:()=>query(revokedSource===1?{}:null)},MonthlyCreditLedger:{findOne:()=>query(revokedSource===2?{}:null)}}));
- jest.unstable_mockModule('../../worker/lib/gemini.js',()=>({callGeminiText:async()=>{throw new Error('Live provider blocked')}}));
+ jest.unstable_mockModule('../../worker/lib/gemini.js',()=>({callGeminiText:(...args)=>geminiRequest(...args)}));
+ jest.unstable_mockModule('../../worker/lib/life-calibration-compute.js',()=>({loadSelfLifeCalibration:(...args)=>historySource(...args)}));
  ({handleMasterLoveCodexRoutes:route}=await import('../../worker/routes/master-love-codex.js'));
 });
 beforeEach(()=>{
+ geminiRequest=jest.fn(async()=>{throw new Error('Live provider blocked')});
  owner=uid;blocked=false;revokedSource=-1;fault=null;lostConfirmation=false;
  docs=[{id:'saved-codex',userId:uid,idempotencyKey:'original-run',billingRequestId:'original-run',paymentId:'original-payment',inputHash:'original-input',mode:'solo',accessType:'paid',status:'generating',chapters:[],generationProgress:null}];
  refund=jest.fn(async()=>({refunded:false}));
@@ -835,4 +837,27 @@ describe('shinsal facts (SAJU_SHINSAL_FACTS_V1 love-codex)', () => {
       expect(parsed.evidence.map(item => item.evidenceId)).toEqual(['self.saju.dayMaster', ...(palace ? [palace.id] : [])]);
     }
   });
+});
+
+it('sends relevant owner history once to the assigned structured chapter and omits it on a revised retry', async()=>{
+ const env={LIFE_CALIBRATION_V1:'love-codex'};
+ const doc=docs[0];
+ const {__masterLoveCodexTestUtils:utils}=await import('../../worker/routes/master-love-codex.js');
+ const order=utils.MODES.solo.chapters[0].order;
+ doc.deliveryMeta={lifeCalibration:'life-calibration-v1',lifeHistoryRevision:'original',historyProfileId:'self',historyChapterOrder:order};
+ doc.birthInfo={birthDate:'1990-05-12',birthTime:'09:30',gender:'female',calendarType:'solar'};
+ const charts=utils.buildCharts({mode:'solo',birthInfo:doc.birthInfo},new Date('2026-06-01T00:00:00Z'),env);doc.sajuResult=charts.saju;doc.ziweiChart=charts.ziweiChart;
+ doc.consultation={version:'codex-consultation-v1',referenceDate:'2026-06-01',relationship:'reunion',questions:[{id:'q1',text:'재회할 수 있을까요?',chapterOrder:order}],periods:[],years:[],records:[]};
+ let revision='original';
+ historySource=jest.fn(async(_env,args)=>({status:'ok',sourceHash:revision,calibration:{engines:{saju:{status:'available',overall:{status:'applied'},used:[{year:2013,domain:'relationship',outcome:'bad'},{year:2014,domain:'career',outcome:'good'}]}}}}));
+ geminiRequest.mockResolvedValue({ok:false,error:'MOCK_TIMEOUT'});
+ const drive=()=>route(new Request('https://mock.test/api/master-love-codex/generate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sessionId:doc.id})}),env,{chapterSnapshotStore:{get:async()=>null}});
+ await drive();
+ expect(historySource).toHaveBeenCalledWith(env,{uid,profileId:'self',cacheOnly:true});
+ const personal=geminiRequest.mock.calls.filter(([,text])=>text.includes('사용자가 직접 적은 지난 경험'));
+ expect(personal).toHaveLength(1);expect(personal[0][1]).toContain('2013년 관계');expect(personal[0][1]).not.toContain('2014년 직업');
+ expect(personal[0][2]).toMatchObject({maxProviderAttempts:1,fallbackToWorkersAI:false});expect(personal[0][2].cache).toBeUndefined();
+ revision='changed';doc.deliveryMeta.nextAttemptAt=null;geminiRequest.mockClear();await drive();
+ expect(geminiRequest.mock.calls.length).toBeGreaterThan(0);
+ expect(geminiRequest.mock.calls.every(([,text])=>!text.includes('사용자가 직접 적은 지난 경험'))).toBe(true);
 });

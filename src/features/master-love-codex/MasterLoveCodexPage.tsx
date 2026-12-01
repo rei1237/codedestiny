@@ -13,6 +13,7 @@
  * ═══════════════════════════════════════════════════════════════════════════
  */
 
+import {LIFE_CALIBRATION_INPUT_ENABLED} from "@/lib/life-calibration/flags.mjs";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { usePaidDeliveryScope } from "@/app/hooks/usePaidDeliveryScope";
@@ -530,6 +531,7 @@ export default function MasterLoveCodexPage() {
       idempotencyKey,
       prologueChoice,
       consultation: birth.consultation || EMPTY_CONSULTATION,
+      ...(LIFE_CALIBRATION_INPUT_ENABLED && !partner && birth.historyProfileId ? { historyProfileId: birth.historyProfileId } : {}),
       birthInfo: {
         name: birth.name,
         gender: birth.gender,

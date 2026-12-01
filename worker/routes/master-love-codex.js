@@ -1,3 +1,6 @@
+import {pinConsultationHistory, readConsultationHistory} from '../lib/consultation-life-history.js';
+import {guardLifeHistoryContradiction} from '../../lib/life-calibration/personal-history-block.mjs';
+import {analyzeQuestionIntent} from '../lib/question-intent.js';
 import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
 import { deferStoredGgulDelivery, ggulNativeBudgetMs } from '../lib/ggul-native-delivery.js';
 import { appendAnswerVoice, pinAnswerVoice, selectAnswerVoice } from "../lib/consultation-answer-contract.js";
@@ -785,6 +788,7 @@ function buildChapterLogContext(modeDef, chapter) {
 }
 
 async function generateChapter(env, {
+  historyReader = null,
   mode = "solo", saju, ziweiChart, partnerSaju, partnerZiweiChart, compatibility,
   birthInfo, partnerInfo, chapter, prologueChoice, consultation, memory, previousError = "", snapshotKey, deadlineAt = Infinity, answerVoice = null, locale = "ko",
   finalAttempt = false, repairHint = "", providerFallback = false, traitFirst = null, traitSeed = "", shinsalFacts = false,
@@ -821,14 +825,34 @@ async function generateChapter(env, {
   try {
     if (chapter.structured !== false) {
       // 🔴 시간 예산은 timeoutMs 가 아니라 timeoutMs × attempts 다. 3시도는 예산을 혼자 다 먹는다.
+      let usedHistory;
       const raced = await withDeadline(generateCodexChapterResponse(
-        (text, options) => callGeminiJsonWithRetry(env, text, options), prompt,
+        async (text, options) => {
+          const history = historyReader && !providerFallback ? await historyReader() : null;
+          if (history) {
+            const enriched = text + "\n\n" + history.block + "\n이 경험은 해당 질문 답의 생활 예시에만 참고한다. 공유 문구에는 개인 경험을 넣지 않는다.";
+            const tokens = workersAiInputTokenUpperBound([{role:"system",content:String(options.systemPrompt || "") + JSON.stringify(options.responseSchema || {})},{role:"user",content:enriched}]);
+            if (tokens <= CODEX_SHINSAL_PROMPT_BUDGET) {
+              text = enriched;
+              options = {...options, cache: undefined};
+              usedHistory = history;
+            }
+          }
+          return callGeminiJsonWithRetry(env, text, options);
+        }, prompt,
         { chapter, metricDefs: modeDef.dnaMetrics, evidenceContract, deadlineAt, minBudgetMs: CHAPTER_MIN_BUDGET_MS, maxAttempts: 1, previousError, allowShort: true, finalAttempt, repairHint,
           options: { temperature: 0.6, timeoutMs, cache, ...fallback, logContext } },
       ), deadlineAt);
       if (raced.deferred) throw Object.assign(new Error("LLM_TIMEOUT_UNCERTAIN"), { code: "LLM_TIMEOUT_UNCERTAIN" });
       if (raced.error) throw raced.error;
       const { ai, parsed } = raced.value;
+      if (usedHistory) {
+        for (const answer of parsed.questionAnswers || []) {
+          for (const key of ["answer","reasoning","outlook","reassess"]) {
+            if (typeof answer[key] === "string") answer[key] = guardLifeHistoryContradiction(answer[key],usedHistory.facts).text;
+          }
+        }
+      }
       const content = normalizeChapterContent(parsed, "", evidenceContract);
       const body = content.body;
       // Trait-First shadow: 기록만 한다. 받은 장을 거르거나 다시 쓰게 하지 않는다.
@@ -843,7 +867,7 @@ async function generateChapter(env, {
       };
       // A stable, quality-checked checkpoint survives a lost session write/response.
       // Its identity does not change when a later wave adds chapter summaries.
-      if (snapshotKey) await createLlmCacheStore(env).set(snapshotKey, { text: JSON.stringify({ ...result, parsed }), provider: ai?.provider }, 30 * 86400);
+      if (snapshotKey && !usedHistory) await createLlmCacheStore(env).set(snapshotKey, { text: JSON.stringify({ ...result, parsed }), provider: ai?.provider }, 30 * 86400);
       return result;
     }
 
@@ -1341,6 +1365,10 @@ async function handleStart(request, env) {
 }
 
 // Only authenticated HTTP and trusted, encrypted paid-order recovery call this core.
+async function loadCodexHistory(env,args) {
+  return (await import("../lib/life-calibration-compute.js")).loadSelfLifeCalibration(env,args);
+}
+
 export async function startCodexSession(request, env, auth, body, nativeAccess = null, requireExisting = false) {
   const idempotencyKey = clean(body?.idempotencyKey || body?.requestId, 120) || sha256(String(Date.now()));
   const normalized = normalizeInput(body);
@@ -1380,6 +1408,10 @@ export async function startCodexSession(request, env, auth, body, nativeAccess =
   const sessionIdentity = sha256(JSON.stringify([clean(auth.userId), normalized.mode,
     access.accessType, access.paymentId || idempotencyKey]));
   const sessionId = `mlc-${sessionIdentity}`;
+  const historyProfileId = clean(body.historyProfileId, 80);
+  const historyQuestion = consultation?.questions?.[0];
+  const lifePin = !nativeAccess && normalized.mode === "solo" && historyQuestion && historyProfileId && env?.LIFE_CALIBRATION_V1
+    ? await pinConsultationHistory(env,"love-codex",auth.userId,historyProfileId,loadCodexHistory) : undefined;
   const doc = await MasterLoveCodexSession.findOneAndUpdate({
     _id: new mongoose.Types.ObjectId(sessionIdentity.slice(0, 24)),
   }, { $setOnInsert: {
@@ -1408,6 +1440,7 @@ export async function startCodexSession(request, env, auth, body, nativeAccess =
     deliveryMeta: { ...(nativeAccess?{tossIntentId:nativeAccess.id,tossInputHash:nativeAccess.inputHash}:{}), locale: resolveAiLocaleFromRequest(request, body), ...(selectAnswerVoice(env) ? { answerVoice: selectAnswerVoice(env) } : {}),
       ...(selectTraitFirst(env) ? { traitFirst: TRAIT_FIRST_META } : {}),
       // 신살 블록 핀(개인판만). 생성·재시도·재개는 shinsalFactsPinned 로 읽는다. 키 없는 옛 세션은 플래그를 켜도 꺼진 채다.
+      ...(lifePin ? { ...lifePin, historyProfileId, historyChapterOrder:historyQuestion.chapterOrder } : {}),
       ...(normalized.mode === "solo" && selectShinsalFacts(env, "love-codex") ? { shinsalFacts: selectShinsalFacts(env, "love-codex") } : {}),
       chapterPlanVersion: CODEX_CHAPTER_PLAN_VERSION,
       manifest: { mode: normalized.mode, chapterIds: codexChaptersForPlan(normalized.mode, CODEX_CHAPTER_PLAN_VERSION).map(spec => spec.id),
@@ -1846,7 +1879,8 @@ async function runCodexWaveInternal(env, { sessionId, userId, doc, lockToken, de
       const reservedChapters = expected.map(spec => byId.get(spec.id)).filter(Boolean);
       current = await saveCodexDelivery(lockFilter, { deliveryMeta: { ...current.deliveryMeta, attempts, savedChapters: reservedChapters }, chapters: reservedChapters,
         generationProgress: { ...current.generationProgress, step: "writing" } }, sessionId);
-      const memory = buildMemory([...byId.values()]);
+      const privateOrder = doc.deliveryMeta?.historyChapterOrder;
+      const memory = buildMemory([...byId.values()].filter(row => !privateOrder || row.order !== privateOrder));
       let unavailable = false;
       let queue = Promise.resolve();
       const outcomes = await Promise.allSettled(missing.map(async chapter => {
@@ -1865,6 +1899,10 @@ async function runCodexWaveInternal(env, { sessionId, userId, doc, lockToken, de
           answerVoice: pinAnswerVoice(doc.deliveryMeta || {}, env), locale: doc.deliveryMeta?.locale || "ko",
           // Trait-First 는 세션 시작 때 저장한 값만 따른다. 키가 없는 옛 세션은 꺼진 채로 끝난다.
           ...(pinTraitFirst(doc.deliveryMeta || {}, env) ? { traitFirst: TRAIT_FIRST_META, traitSeed: `${clean(doc.userId)}|master-love-codex` } : {}),
+          ...(doc.deliveryMeta?.lifeHistoryRevision && chapter.order === privateOrder ? {
+            historyReader: () => readConsultationHistory(env,"love-codex",doc.deliveryMeta,doc.userId,doc.deliveryMeta.historyProfileId,loadCodexHistory,
+              analyzeQuestionIntent(doc.consultation.questions[0].text,{defaultCategory:"love"}).primary)
+          } : {}),
           ...(shinsalFactsPinned(doc.deliveryMeta || {}, env, "love-codex") ? { shinsalFacts: true } : {}),
         }); } catch { result = { status: "retryable", failure: { code: "LLM_TIMEOUT_UNCERTAIN", kind: "uncertain" } }; }
         const write = queue.catch(() => {}).then(async () => {
