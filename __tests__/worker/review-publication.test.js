@@ -100,10 +100,12 @@ test("과거 스냅샷이 남아도 삭제 계정·운영 등록 후기의 이�
 });
 
 test("등록된 세부 기능은 해당 소개 화면과 이미지로 연결하고 미등록 상품은 링크를 만들지 않는다",async()=>{
-  rows=[{productId:"tarot",featureKey:"tarot-reunion-reading"}, {productId:"obsolete"}, {productId:"yeongnyangi"}]
+  rows=[{productId:"tarot",featureKey:"tarot-reunion-reading"}, {productId:"obsolete"}, {productId:"yeongnyangi"}, {productId:"yeongnyangi",featureKey:"yeongnyangi-vedic-salmon"}, {productId:"tarot",featureKey:"tarot-myeongri-three-card"}]
     .map((fields,i)=>({...fields,_id:String(i),rating:4,status:"approved",productName:"지난 상담"}));
   const {items}=await (await get("")).json();
   expect(items[0]).toMatchObject({productName:"재회운 타로",productHref:"/features/tarot-reunion/",productImage:expect.stringContaining("tarot-reunion")});
   expect(items[1]).toMatchObject({productName:"지난 상담",productHref:"",productImage:""});
   expect(items[2]).toMatchObject({productHref:"/yeongnyangi/",productImage:expect.stringContaining("yeongnyangi")});
+  expect(items[3]).toMatchObject({productName:"영냥이 베다점 연어",productHref:"/yeongnyangi/fortune/?flow=legacy&product=vedic_salmon",productImage:expect.stringContaining("yeongnyangi-vedic")});
+  expect(items[4].productHref).toBe("");
 });

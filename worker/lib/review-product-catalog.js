@@ -7,7 +7,7 @@
 // 프론트는 이 파일을 직접 import하지 않고 GET /api/reviews/products로 받는다
 // (worker(.js) ↔ Next(.ts) 빌드 결합을 만들지 않기 위해서 — /api/billing/features와 같은 방식).
 
-import { YEONGNYANGI_PAID_FEATURE_KEYS, normalizePaidFeatureKey } from "./paid-feature-registry.js";
+import { FEATURE_KEY_PRICE_TABLE, YEONGNYANGI_PAID_FEATURE_KEYS, normalizePaidFeatureKey } from "./paid-feature-registry.js";
 import featureIntroductions from "../../public/feature-details/catalog.json" with { type: "json" };
 import introductionArt from "../../lib/marketing/service-introduction-art.json" with { type: "json" };
 import { CHAT_FEATURE_KEYS } from '../../lib/fortune/chat-products.js';
@@ -470,7 +470,19 @@ export function reviewProductPresentation(doc) {
   const product = getReviewProduct(doc?.productId);
   if (!product) return { productName: String(doc?.productName || "").trim(), productHref: "", productImage: "" };
   const key = normalizePaidFeatureKey(doc?.featureKey);
-  const details = key && product.featureKeys.includes(key) && product.productId !== "yeongnyangi"
+  if (doc?.featureKey && (!product.featureKeys.includes(key) || FEATURE_KEY_PRICE_TABLE[key]?.saleEnabled === false)) {
+    return { productName: product.name, productHref: "", productImage: "" };
+  }
+  if (key && product.productId === "yeongnyangi") {
+    const slug = key.slice("yeongnyangi-".length);
+    const artKey = slug.startsWith("fusion-") ? key : "yeongnyangi-" + slug.split("-")[0];
+    return {
+      productName: FEATURE_KEY_PRICE_TABLE[key].reason,
+      productHref: "/yeongnyangi/fortune/?flow=legacy&product=" + encodeURIComponent(slug.replaceAll("-", "_")),
+      productImage: introductionArt[artKey]?.cardImage || reviewProductImage(product),
+    };
+  }
+  const details = key
     ? featureIntroductions.filter(entry => entry.verification === "verified" && entry.featureKey === key) : [];
   const detail = details.length === 1 ? details[0] : null;
   return {
