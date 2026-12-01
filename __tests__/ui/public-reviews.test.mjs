@@ -3,12 +3,12 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import { mountPublicReviews, normalizePublicReviews, renderReviewShell, renderPublicReviewState } from '../../js/public-reviews.mjs';
-const item={id:'review',authorName:'mi***@***',dayPillar:'甲子',productName:'연애 비책',rating:4,body:'상담 후기',isVerifiedPurchase:true,displayedAt:'2026-11-28T00:00:00Z'};
+const item={id:'review',authorName:'mi***@example.com',dayPillar:'甲子',productName:'연애 비책',rating:4,body:'상담 후기',isVerifiedPurchase:true,displayedAt:'2026-11-28T00:00:00Z'};
 const normalize=(items=[item])=>normalizePublicReviews({ok:true,total:items.length,average:items.length?4:0},{ok:true,items});
 test('public cards show only public author, pillar and actual purchase/reward flags; content is escaped',()=>{
  const data=normalize([{...item,body:'<img src=x onerror=alert(1)>',rewarded:false}]);
  const doc=new JSDOM(renderPublicReviewState({status:'ready',...data})).window.document;
- assert.match(doc.body.textContent,/mi\*\*\*@\*\*\*.*갑자일주/s);
+ assert.match(doc.body.textContent,/mi\*\*\*@example\.com.*갑자일주/s);
  assert.equal(doc.querySelector('img'),null);
  assert.match(doc.body.textContent,/<img src=x/);
  assert.match(doc.body.textContent,/구매 인증/);

@@ -49,7 +49,7 @@ test('late consent requires explicit confirmation and can be revoked',async()=>{
  try{
   await ui.click(button('내 후기'));assert.match(document.body.textContent,/서비스 내 비공개/);
   await ui.click(button('후기 공개 동의하기'));assert.equal(writes.length,0);
-  await ui.click(button('확인하고 공개 동의하기'));assert.deepEqual(writes,[{publicConsent:true}]);assert.match(document.body.textContent,/공개 검토 대기/);
+  await ui.click(button('확인하고 공개 동의하기'));assert.deepEqual(writes,[{publicConsent:true,authorProfileId:'',authorConsentVersion:'masked-email-domain-day-pillar-v2'}]);assert.match(document.body.textContent,/공개 검토 대기/);
   await ui.click(button('공개 동의 철회'));assert.deepEqual(writes.at(-1),{publicConsent:false});
  }finally{await ui.close();}
 });
@@ -186,15 +186,15 @@ test('author identity is opt-in and only the chosen profile ID is submitted from
  globalThis.fetch=async url=>String(url).includes('/products')?response({items:[]}):String(url).includes('/summary')?response({total:0,average:0}):response({items:[],pagination:{totalPages:1}});
  for(const entry of ['app/components/QuickReviewComposer.tsx','app/reviews/ReviewsClient.tsx']) {
   const writes=[];
-  const ui=await mount(entry,async(url,init)=>init.method==='GET'?response({items:[{productId:'tarot',productName:'타로'}],authorPreview:{available:true,maskedEmail:'mi***@***',profiles:[{profileId:'self',label:'내 프로필',dayPillar:'甲子'}]}}):(writes.push(JSON.parse(init.body)),response({id:'sent',publicConsent:true})),{rewardLabel:'관리자 승인 후 지급'},{url:'http://localhost/reviews/?write=1'});
+  const ui=await mount(entry,async(url,init)=>init.method==='GET'?response({items:[{productId:'tarot',productName:'타로'}],authorPreview:{available:true,maskedEmail:'mi***@example.com',profiles:[{profileId:'self',label:'내 프로필',dayPillar:'甲子'}]}}):(writes.push(JSON.parse(init.body)),response({id:'sent',publicConsent:true})),{rewardLabel:'관리자 승인 후 지급'},{url:'http://localhost/reviews/?write=1'});
   try {
    assert.equal(document.querySelector('.cd-review-author select').value,'');assert.equal(document.querySelector('.cd-review-author input').checked,false);
    await React.act(async()=>{const select=document.querySelector('.cd-review-author select');select.value='self';select.dispatchEvent(new (dom().Event)('change',{bubbles:true}));});
-   assert.match(document.querySelector('.cd-review-author__preview').textContent,/mi\*\*\*@\*\*\*.*갑자일주/);
+   assert.match(document.querySelector('.cd-review-author__preview').textContent,/mi\*\*\*@example\.com.*갑자일주/);
    await ui.click(document.querySelector('.cd-review-author input'));
    const star=document.querySelector('[aria-label="별점 3점"]') || [...document.querySelectorAll('button')].find(b=>b.getAttribute('aria-label')?.includes('3'));
    await ui.click(star);await ui.click(button('후기 등록하기') || button('리뷰 등록'));
-   assert.equal(writes.length,1);assert.equal(writes[0].authorProfileId,'self');assert.equal(writes[0].authorConsentVersion,'masked-email-day-pillar-v1');
+   assert.equal(writes.length,1);assert.equal(writes[0].authorProfileId,'self');assert.equal(writes[0].authorConsentVersion,'masked-email-domain-day-pillar-v2');
    assert.equal(writes[0].publicConsent,true);assert.equal(writes[0].dayPillar,undefined);assert.equal(writes[0].email,undefined);
   }finally{await ui.close();}
  }

@@ -43,7 +43,7 @@ export async function buildReviewPublicAuthor(userId, body, env) {
   ]);
   if (profileId && !profile) throw createHttpError(400, "선택한 본인 프로필을 다시 확인해 주세요.", {code:"REVIEW_PROFILE_UNAVAILABLE"});
   return {
-    maskedEmail: maskReviewEmail(user?.email),
+    maskedEmail: maskReviewEmail(user?.email, false),
     dayPillar: profile ? reviewProfileDayPillar(profile) : "",
     profileId,
     consentVersion: REVIEW_AUTHOR_CONSENT_VERSION,

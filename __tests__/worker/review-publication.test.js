@@ -28,10 +28,10 @@ beforeEach(()=>{rows=[];create.mockClear();});
 const get = async path => routes(new Request("https://mock.local/api/reviews"+path),{});
 const post = async fields => routes(new Request("https://mock.local/api/reviews",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({productId:"tarot",rating:3,publicConsent:true,...fields})}),{});
 
-test("마스킹은 도메인·전체 로컬파트·가상 이메일을 공개하지 않는다",()=>{
-  expect(maskReviewEmail("minji@example.com")).toBe("mi***@***");
-  expect(maskReviewEmail("ab@company.com")).toBe("a***@***");
-  expect(maskReviewEmail("a@company.com")).toBe("***@***");
+test("마스킹은 도메인을 표시하되 전체 로컬파트·가상 이메일을 공개하지 않는다",()=>{
+  expect(maskReviewEmail("minji@example.com")).toBe("mi***@example.com");
+  expect(maskReviewEmail("ab@company.com")).toBe("a***@company.com");
+  expect(maskReviewEmail("a@company.com")).toBe("***@company.com");
   expect(maskReviewEmail("kakao_123@social.code-destiny.local")).toBe("");
   expect(maskReviewEmail("bad")).toBe("");
   expect(reviewDayPillarLabel("甲子")).toBe("갑자일주");
@@ -39,9 +39,17 @@ test("마스킹은 도메인·전체 로컬파트·가상 이메일을 공개하
   expect(publicReviewAuthor({publicAuthor:{maskedEmail:"raw@example.com",dayPillar:"甲子",consentVersion:VERSION}})).toEqual({authorName:"익명의 운세손님",dayPillar:""});
 });
 
+test("기존 일주 동의는 유지하고 도메인은 새 동의에서만 표시한다",()=>{
+  const doc = {publicConsent:true, publicAuthor:{consentVersion:"masked-email-day-pillar-v1",dayPillar:"甲子"}};
+  expect(publicReviewAuthor(doc,"eh***@naver.com")).toEqual({authorName:"eh***@***",dayPillar:"甲子"});
+  doc.publicAuthor.consentVersion = VERSION;
+  expect(publicReviewAuthor(doc,"eh***@naver.com")).toEqual({authorName:"eh***@naver.com",dayPillar:"甲子"});
+  expect(publicReviewAuthor(doc,"ehraw@naver.com").authorName).toBe("익명의 운세손님");
+});
+
 test("선택한 본인 프로필의 일주는 서버에서 계산하고 원본 개인정보는 공개하지 않는다",async()=>{
   const eligibility = await (await get("/eligibility")).json();
-  expect(eligibility.authorPreview.maskedEmail).toBe("mi***@***");
+  expect(eligibility.authorPreview.maskedEmail).toBe("mi***@example.com");
   const pillar=eligibility.authorPreview.profiles[0].dayPillar;
   expect(reviewDayPillarLabel(pillar)).not.toBe("");
   const response=await post({authorConsentVersion:VERSION,authorProfileId:"mine",dayPillar:"甲子",email:"forged@example.com"});
@@ -49,7 +57,7 @@ test("선택한 본인 프로필의 일주는 서버에서 계산하고 원본 �
   expect(rows[0].publicAuthor).toMatchObject({maskedEmail:"mi***@***",dayPillar:pillar,profileId:"mine",consentVersion:VERSION});
   rows[0].status="approved";
   const published=await (await get("")).json();
-  expect(published.items[0]).toMatchObject({authorName:"mi***@***",dayPillar:pillar});
+  expect(published.items[0]).toMatchObject({authorName:"mi***@example.com",dayPillar:pillar});
   const serialized=JSON.stringify(published);
   for(const secret of ["minji@example.com","private-name","1990","mine","forged@example.com"])expect(serialized).not.toContain(secret);
 });

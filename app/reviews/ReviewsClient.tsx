@@ -213,7 +213,7 @@ const REVIEWS_COPY: Partial<Record<LoadingLocale, ReviewsCopy>> = {
     loadErrorMessage: "리뷰를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
     emptyStateMessage: "아직 공개된 후기가 없어요. 좋았던 점도 아쉬웠던 점도, 연이가 기다리고 있어요.",
     reviewListAriaLabel: "리뷰 목록",
-    maskedNameNotice: "작성자 이메일은 앞부분을 최대 두 글자만 보여드려요. 확인 가능한 계정 이메일이 없으면 익명으로 표시하고, 일주는 작성자가 공개를 선택한 경우에만 보여드려요.",
+    maskedNameNotice: "이메일 아이디 앞부분은 최대 두 글자까지 보이고, 도메인은 작성자가 도메인 공개에 동의한 후기에 표시돼요. 확인 가능한 계정 이메일이 없으면 익명으로 표시하고, 일주는 작성자가 공개를 선택한 경우에만 보여드려요.",
     viewAllButton: (total) => `리뷰 전체보기 (${total}) ›`,
     loadMoreButton: "더 보기",
     writerDialogAriaLabel: "리뷰 작성",

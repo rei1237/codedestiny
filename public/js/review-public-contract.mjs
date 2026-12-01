@@ -1,14 +1,15 @@
-export const REVIEW_AUTHOR_CONSENT_VERSION = "masked-email-day-pillar-v1";
+const LEGACY_AUTHOR_VERSION = "masked-email-day-pillar-v1";
+export const REVIEW_AUTHOR_CONSENT_VERSION = "masked-email-domain-day-pillar-v2";
 export const ANONYMOUS_REVIEW_AUTHOR = "익명의 운세손님";
 export const REVIEW_SERVICE_LABELS = Object.freeze({ggulggul: "꿀꿀 운세", yeongnyangi: "영냥이"});
 
-export function maskReviewEmail(value) {
+export function maskReviewEmail(value, showDomain = true) {
   const email = String(value || "").trim();
   const match = /^([^\s@]+)@([^\s@]+\.[^\s@]+)$/.exec(email);
   if (!match || /[<>,;:"\\]/.test(email) || !/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+(?:[a-z]{2,}|xn--[a-z0-9-]+)$/i.test(match[2]) || /\.(local|invalid)$/i.test(match[2])) return "";
   const local = Array.from(match[1]);
   const prefix = local.length > 2 ? local.slice(0, 2).join("") : local.length === 2 ? local[0] : "";
-  return prefix + "***@***";
+  return prefix + "***@" + (showDomain ? match[2].toLowerCase() : "***");
 }
 
 export function reviewDayPillarLabel(value) {
@@ -23,10 +24,17 @@ export function publicReviewAuthor(doc, accountMask) {
   const author = doc?.publicAuthor;
   const consented = doc?.publicConsent === true && author?.consentVersion === REVIEW_AUTHOR_CONSENT_VERSION;
   const eligible = doc?.publicConsent !== false && !doc?.privacyHold && !doc?.createdByAdmin;
-  const mask = accountMask === undefined ? (consented ? author.maskedEmail : "") : accountMask;
+  const pillarConsent = consented || (doc?.publicConsent === true && author?.consentVersion === LEGACY_AUTHOR_VERSION);
+  const mask = accountMask === undefined ? (pillarConsent ? author.maskedEmail : "") : accountMask;
+  let authorName = ANONYMOUS_REVIEW_AUTHOR;
+  if (eligible && typeof mask === "string" && /^[^\s@*]{0,2}\*{3}@/u.test(mask)) {
+    const legacyMask = mask.split("@")[0] + "@***";
+    if (mask === legacyMask) authorName = mask;
+    else if (mask === mask.trim() && maskReviewEmail(mask)) authorName = consented ? mask : legacyMask;
+  }
   return {
-    authorName: eligible && /^[^\s@*]{0,2}\*{3}@\*{3}$/u.test(mask) ? mask : ANONYMOUS_REVIEW_AUTHOR,
-    dayPillar: eligible && consented && reviewDayPillarLabel(author?.dayPillar) ? author.dayPillar : "",
+    authorName,
+    dayPillar: eligible && pillarConsent && reviewDayPillarLabel(author?.dayPillar) ? author.dayPillar : "",
   };
 }
 

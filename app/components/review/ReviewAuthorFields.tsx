@@ -23,7 +23,7 @@ export default function ReviewAuthorFields({ preview, profileId, onProfileChange
     </label>}
     <div className="cd-review-author__preview" aria-live="polite"><span>공개될 작성자</span><strong>{preview.maskedEmail || "익명의 운세손님"}</strong>{pillar && <span className="cd-review-pillar">{pillar}</span>}</div>
     <label className="cd-review-consent"><input type="checkbox" checked={checked} disabled={disabled} onChange={(event) => onChange(event.target.checked)} /><span>위 작성자 정보와 후기를 공개하는 데 동의해요 <small>(선택)</small></span></label>
-    <p className="cd-review-preview">이메일은 앞부분을 최대 두 글자만 보여드려요. 선택한 일주와 별점·태그·글이 관리자 승인 후 공개돼요. 이름·연락처·생년월일은 글에 쓰지 마세요.</p>
+    <p className="cd-review-preview">이메일 아이디 앞부분 최대 두 글자와 @ 뒤 도메인이 표시돼요. 선택한 일주와 별점·태그·글이 관리자 승인 후 공개돼요. 이름·연락처·생년월일은 글에 쓰지 마세요.</p>
     {!preview.available && <p className="cd-review-preview">작성자 정보를 확인하지 못했어요. 공개에 동의하면 익명으로 표시돼요.</p>}
   </fieldset>;
 }
