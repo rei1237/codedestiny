@@ -438,3 +438,5 @@ f81de48679697131d8525f45578604d5aa6a931e:app/saju/career-style/CareerStyleClient
 9d7a807219c325f2f4b0c98b1c842b3f23fe9090:__tests__/worker/yeoni-beauty-integration.test.js:generic-api-key:22
 # Neo mock PG signing fixture: verified synthetic test-secret-value; exact historical finding only.
 a554a0f036ad3fb5b9952f5651fcdbf939fc92fd:__tests__/worker/neo-education-fulfillment.test.js:generic-api-key:53
+# Historical synthetic webhook fixture, replaced with an ephemeral test value.
+1e716f42acc6e9be632eaba8c6862921cdf277b1:__tests__/worker/consultation-order-dispatch.test.js:generic-api-key:8

@@ -5,7 +5,7 @@ import { dispatchConsultationOrder } from '../../worker/payments/consultation-di
 import { consultationChannel } from '../../worker/payments/consultation-products.js';
 import { makeFakePaymentDb } from '../fixtures/fake-payment-db.mjs';
 
-const secret = 'whsec_dGVzdC1zZWNyZXQtdmFsdWU=';
+const secret = 'whsec_' + Buffer.from(crypto.randomUUID()).toString('base64');
 test.each(['tarot-mindscan', 'yeongnyangi-test'])('signed webhook survives lost publication, %s', async featureKey => {
   const db = makeFakePaymentDb(), id = 'cd' + 'a'.repeat(38), userId = '64b000000000000000000001';
   const fortune = featureKey.startsWith('yeongnyangi');
