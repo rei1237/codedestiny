@@ -2803,7 +2803,12 @@
       "seasons": "Seizoenen van groei",
       "parent": "Houvast voor ouders",
       "roadmap": "Een route om te groeien",
-      "letter": "Een brief van Neo"
+      "letter": "Een brief van Neo",
+      "choose": "Kies een lezing",
+      "draw": "Trek een kaart",
+      "opening": "De vraag",
+      "clue": "De aanwijzingen",
+      "finale": "De laatste scène"
     }
   },
   "terms": {

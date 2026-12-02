@@ -8,7 +8,7 @@ export default function BasicFortuneStory({ id }) {
   return <section id="story" className={styles.story} lang="ko" aria-labelledby="story-title">
     <header><span>{service.name} · {story.guide}의 웹툰</span><h2 id="story-title">{story.question}</h2>
       <a href="#guide-body">가이드 본문으로</a></header>
-    {story.chapters.map((chapter, index) => <section key={chapter} className={styles.chapter}>
+    {story.chapters.map((chapter, index) => <section key={chapter} id={'chapter-' + (index + 1)} className={styles.chapter}>
       <h3><small>{index + 1}장</small> {chapter}</h3>
       {story.cuts.slice(index * 2, index * 2 + 2).map(panel =>
         <figure key={panel.src}><img src={panel.src} width={panel.width} height={panel.height} alt={panel.alt} loading="lazy" decoding="async" />

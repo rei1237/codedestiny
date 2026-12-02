@@ -2803,7 +2803,12 @@
       "seasons": "成长的季节",
       "parent": "给家长的指引",
       "roadmap": "成长路线图",
-      "letter": "尼奥的信"
+      "letter": "尼奥的信",
+      "choose": "选择咨询",
+      "draw": "抽一张牌",
+      "opening": "最初的疑问",
+      "clue": "解读的线索",
+      "finale": "最后一幕"
     }
   },
   "terms": {

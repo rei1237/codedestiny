@@ -2803,7 +2803,12 @@
       "seasons": "Những mùa trưởng thành",
       "parent": "Điểm tựa cho cha mẹ",
       "roadmap": "Lộ trình phát triển",
-      "letter": "Thư của Neo"
+      "letter": "Thư của Neo",
+      "choose": "Chọn bài xem",
+      "draw": "Rút một lá bài",
+      "opening": "Nỗi băn khoăn",
+      "clue": "Manh mối luận giải",
+      "finale": "Cảnh cuối"
     }
   },
   "terms": {

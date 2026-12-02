@@ -2803,7 +2803,12 @@
       "seasons": "Phasen der Entwicklung",
       "parent": "Orientierung für Eltern",
       "roadmap": "Der Weg des Kindes",
-      "letter": "Ein Brief von Neo"
+      "letter": "Ein Brief von Neo",
+      "choose": "Beratung auswählen",
+      "draw": "Eine Karte ziehen",
+      "opening": "Die Frage",
+      "clue": "Hinweise zur Deutung",
+      "finale": "Die letzte Szene"
     }
   },
   "terms": {

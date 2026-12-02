@@ -2652,7 +2652,12 @@
       "seasons": "성장의 계절",
       "parent": "부모라는 길잡이",
       "roadmap": "성장 로드맵",
-      "letter": "네오의 편지"
+      "letter": "네오의 편지",
+      "choose": "상담 고르기",
+      "draw": "카드 한 장 뽑기",
+      "opening": "고민의 시작",
+      "clue": "풀이의 단서",
+      "finale": "마지막 장면"
     }
   },
   "footer": {

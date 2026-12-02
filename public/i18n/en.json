@@ -2803,7 +2803,12 @@
       "seasons": "Seasons of growth",
       "parent": "Guidance for parents",
       "roadmap": "A growth roadmap",
-      "letter": "A letter from Neo"
+      "letter": "A letter from Neo",
+      "choose": "Choose a reading",
+      "draw": "Draw a card",
+      "opening": "The question",
+      "clue": "Inside the reading",
+      "finale": "The turning point"
     }
   },
   "terms": {

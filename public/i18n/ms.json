@@ -2803,7 +2803,12 @@
       "seasons": "Musim pertumbuhan",
       "parent": "Panduan ibu bapa",
       "roadmap": "Pelan perkembangan",
-      "letter": "Surat daripada Neo"
+      "letter": "Surat daripada Neo",
+      "choose": "Pilih bacaan",
+      "draw": "Cabut sekeping kad",
+      "opening": "Persoalannya",
+      "clue": "Petunjuk bacaan",
+      "finale": "Babak terakhir"
     }
   },
   "terms": {

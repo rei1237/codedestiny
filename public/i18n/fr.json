@@ -2803,7 +2803,12 @@
       "seasons": "Les saisons de la croissance",
       "parent": "Repères pour les parents",
       "roadmap": "Les étapes du parcours",
-      "letter": "Une lettre de Neo"
+      "letter": "Une lettre de Neo",
+      "choose": "Choisir une consultation",
+      "draw": "Tirer une carte",
+      "opening": "La question",
+      "clue": "Les indices",
+      "finale": "La dernière scène"
     }
   },
   "terms": {
