@@ -2786,6 +2786,24 @@
       "roadmap": "A growth roadmap over time · Guidance for parents",
       "price": "KRW {amount} · Sales not yet open",
       "cta": "Open my child’s future map"
+    },
+    "consultationShelf": {
+      "saju": "Does this job suit me?",
+      "tarot": "Should I text first?",
+      "ziwei": "Why do I go quiet in meetings?",
+      "sukuyo": "Why am I always the one making plans?",
+      "vedic": "Is now a good time to learn something new?",
+      "astrology": "I made the plans. Why do I feel like staying in?",
+      "pause": "Pause slideshow",
+      "play": "Play slideshow",
+      "starlight": "Your child’s starting point",
+      "learning": "How they learn",
+      "talent": "Discovering talents",
+      "future": "Mapping the future",
+      "seasons": "Seasons of growth",
+      "parent": "Guidance for parents",
+      "roadmap": "A growth roadmap",
+      "letter": "A letter from Neo"
     }
   },
   "terms": {

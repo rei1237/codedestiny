@@ -153,7 +153,7 @@ export default function BeautyCheckout({ terms }: { terms: Terms }) {
         <div><dt>제공 시기</dt><dd>{prepared.quote.deliveryRule === SAME_DAY_DELIVERY ? SAME_DAY_NOTICE : `결제 확인 후 ${prepared.quote.providedWithinMinutes}분 이내`}</dd></div>
         <div><dt>재열람</dt><dd>서비스 운영 기간 동안 보관함에서 볼 수 있어요.</dd></div>
       </dl>
-      <p>연이가 AI로 정리하는 일반 미용 안내예요. 검증된 결과를 열 수 있기 전에는 주문 상태 화면에서 취소를 요청할 수 있어요.</p>
+      <p>내 프로필의 오행·신살과 취향으로 구성하는 스타일 리포트예요. 검증된 결과를 열 수 있기 전에는 주문 상태 화면에서 취소를 요청할 수 있어요.</p>
       <p><a href="/terms/">이용약관</a> · <a href="/refund/">취소·환급 안내</a> · <a href="/privacy/">개인정보처리방침</a></p>
       <div className={styles.actions}>
         <button type="button" className={styles.primary} onClick={() => void pay()} disabled={busy}>{prepared.quote.method === 'single_purchase' ? '결제 창 열기' : '이 결제 수단으로 주문하기'}</button>

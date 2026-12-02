@@ -6,7 +6,7 @@ import { createPaymentContext, withPaymentDb } from '../payments/db.js';
 import { findPassUsageEvidence } from '../payments/passes.js';
 import { findMoonstoneSpendEvidence } from '../lib/moonstone-spend-proof.js';
 import { BeautyOrder, beautyIdentity, beautyOrderId, beautyPaidStatuses, readBeautyDirectProof } from './billing.js';
-import { createBeautyGeminiPlanner, generateBeautyResult, isSavedBeautyResult } from './generation.js';
+import { createBeautyGeminiPlanner, generateAuraResult, generateBeautyResult, isSavedBeautyResult } from './generation.js';
 
 const MAX_ATTEMPTS = 2;
 const RETRY_MS = 60000;
@@ -91,8 +91,9 @@ export async function processBeautyOrder(env, owner, id, deps = {}) {
     { $set: { status: 'failed', 'generation.state': 'failed', 'generation.failedAt': now, updatedAt: now } }));
     return { state: 'failed' };
   }
-  const planner = deps.planner || createBeautyGeminiPlanner(env);
-  if (!planner) return { state: 'paused' };
+  const localEdition = Boolean(row.input?.aura) && !deps.mockPreview;
+  const planner = localEdition ? null : deps.planner || createBeautyGeminiPlanner(env);
+  if (!localEdition && !planner) return { state: 'paused' };
   const token = crypto.randomUUID();
   const attempt = await run(async db => {
     if (!await readBeautyFunding(db, row, deps)) return null;
@@ -105,7 +106,7 @@ export async function processBeautyOrder(env, owner, id, deps = {}) {
   if (!attempt) return { state: 'contended' };
   let generated;
   try {
-    generated = await generateBeautyResult({ choices: attempt.input.preferences, theme: attempt.input.theme,
+    generated = localEdition ? generateAuraResult(attempt.input) : await generateBeautyResult({ choices: attempt.input.preferences, theme: attempt.input.theme,
       planner, clock: () => clock(deps), singleAttempt: true, mockPreview: deps.mockPreview === true });
   } catch { generated = {}; }
   const finish = clock(deps);

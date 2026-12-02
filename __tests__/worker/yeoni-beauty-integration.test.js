@@ -275,3 +275,20 @@ test.each(['membership_pass','moonlight_stone'])('settles only the original %s d
     expect(f.db.rows.filter(doc => doc.type === 'MONTHLY_CREDIT_GRANT')).toHaveLength(1);
   }
 });
+
+test('funded aura edition delivers an eight-chapter verified record without sending birth data to a provider', async () => {
+  const f = await fixture();
+  await f.confirm();
+  const deps = {...f.deps, mockPreview:false};
+  await processBeautyOrder(f.env, f.owner, f.id, deps);
+  const order = f.row();
+  expect(order.status).toBe('completed');
+  expect(order.result.version).toBe(4);
+  expect(order.result.letter.chapters).toHaveLength(8);
+  expect(order.result.letter.recipes).toEqual([]);
+  expect(order.result.letter.chapters.find(chapter=>chapter.id==='elements').sections[0].paragraphs[0]).toContain('아홉 칸');
+  expect(order.input.aura.stars.length).toBeGreaterThan(0);
+  expect(deps.planner).not.toHaveBeenCalled();
+  const result = await (await f.http('read', {orderId:f.id})).json();
+  expect(result.result).toEqual(order.result);
+});

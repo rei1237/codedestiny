@@ -2786,6 +2786,24 @@
       "roadmap": "Una hoja de ruta de crecimiento por etapas · Orientación para padres",
       "price": "{amount} KRW · Aún no está a la venta",
       "cta": "Abrir el mapa del futuro de mi hijo"
+    },
+    "consultationShelf": {
+      "saju": "¿Este trabajo va conmigo?",
+      "tarot": "¿Le escribo primero?",
+      "ziwei": "¿Por qué me quedo en silencio en las reuniones?",
+      "sukuyo": "¿Por qué siempre propongo yo vernos?",
+      "vedic": "¿Es buen momento para aprender algo nuevo?",
+      "astrology": "Yo propuse salir. ¿Por qué ahora quiero quedarme en casa?",
+      "pause": "Pausar el pase automático",
+      "play": "Iniciar el pase automático",
+      "starlight": "El punto de partida de tu hijo",
+      "learning": "Su forma de aprender",
+      "talent": "Descubrir talentos",
+      "future": "Un mapa del futuro",
+      "seasons": "Etapas del crecimiento",
+      "parent": "Orientación para las familias",
+      "roadmap": "Una ruta para crecer",
+      "letter": "Una carta de Neo"
     }
   },
   "terms": {

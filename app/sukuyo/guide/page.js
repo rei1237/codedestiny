@@ -1,3 +1,4 @@
+import BasicFortuneStory from "../../components/BasicFortuneStory";
 import Link from "next/link";
 import GuideCta from "../../components/GuideCta";
 import { GUIDE_CTA_TARGETS } from "../../components/guide-cta-targets";
@@ -105,6 +106,8 @@ export default function SukuyoGuidePage() {
           숙요점은 달의 별자리 흐름을 27개의 숙으로 나누어 사람의 기질과 관계의 거리를 읽는 동양 점술 체계입니다. 꿀꿀운세의 숙요 해석은 관계를 겁주거나 단정하지 않고, 서로 다른 리듬을 이해하는 상담 언어로 풀어냅니다.
         </p>
       </header>
+      <BasicFortuneStory id="sukuyo" />
+      <div id="guide-body" />
 
       <ContentIntegrityNote
         contentSource="authored"

@@ -567,7 +567,7 @@ function resolveLocaleFromPath(pathname) {
 
 // integrityNote — 서버(page.js)가 만든 <ContentIntegrityNote/> 엘리먼트. 한국어 지면에만 그린다
 // (다른 로케일에 한국어 고지가 새지 않도록 — 위 CTA 와 같은 판정 기준).
-export default function TarotGuideContent({ integrityNote = null }) {
+export default function TarotGuideContent({ integrityNote = null, story = null }) {
   const pathname = usePathname();
   const [locale, setLocale] = useState(() => resolveLocaleFromPath(pathname));
 
@@ -597,6 +597,8 @@ export default function TarotGuideContent({ integrityNote = null }) {
         <h1 className="cd-main-title">{copy.title}</h1>
         <p className="cd-main-intro">{copy.intro}</p>
       </header>
+      {story}
+      <div id="guide-body" />
 
       {isKoreanCopy ? integrityNote : null}
 

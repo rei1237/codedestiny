@@ -1,3 +1,4 @@
+import BasicFortuneStory from "../../components/BasicFortuneStory";
 import TarotGuideRouteClient from "./TarotGuideRouteClient";
 import { generatePageMetadata } from "../../../lib/generate-page-metadata";
 import ContentIntegrityNote from "../../components/ContentIntegrityNote";
@@ -75,6 +76,7 @@ export default function TarotGuidePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: guideJsonLd }} />
       <TarotGuideRouteClient
+        story={<BasicFortuneStory id="tarot" />}
         integrityNote={
           <ContentIntegrityNote
             contentSource="authored"

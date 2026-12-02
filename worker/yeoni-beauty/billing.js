@@ -7,7 +7,7 @@ import { Payment, ProfileCard } from '../lib/models.js';
 import { toObjectId } from '../payments/db.js';
 import { paymentError } from '../payments/errors.js';
 import { readPurchaseEntitlement } from '../payments/executions.js';
-import { deriveYeoniBeautyTheme, YEONI_BEAUTY_PROFILE_FIELDS } from './profile.js';
+import { deriveBeautyReading, YEONI_BEAUTY_PROFILE_FIELDS } from './profile.js';
 import { calculatePaidFeatureMembershipCreditCost } from '../lib/paid-feature-registry.js';
 import { parseYeoniBeautyInput } from '../../lib/lifestyle/yeoni-beauty-contract.mjs';
 import { YEONI_BEAUTY_COLLECTION } from './repository.js';
@@ -35,13 +35,13 @@ export async function prepareBeautyIntent(db, owner, input, method, policyVersio
   if (!parsed || !BEAUTY_PAYMENT_METHODS.includes(method)) throw paymentError('INVALID_REQUEST','프로필과 선택 항목을 확인해 주세요.');
   const { profileId, ...preferences } = parsed;
   const profile = await db.findOne(ProfileCard, { userId: toObjectId(owner), profileId }, { projection: YEONI_BEAUTY_PROFILE_FIELDS });
-  const theme = deriveYeoniBeautyTheme(profile);
-  if (!theme) throw paymentError('INVALID_REQUEST','오행 후보를 확인할 수 있는 내 프로필을 선택해 주세요.');
+  const reading = deriveBeautyReading(profile);
+  if (!reading) throw paymentError('INVALID_REQUEST','오행 후보를 확인할 수 있는 내 프로필을 선택해 주세요.');
   const id = 'yb-' + crypto.randomUUID().replaceAll('-', '');
   const quote = { ...terms, amount: PRODUCT.priceKRW, discount: 0, method, policyVersions,
     passCost: PRODUCT.priceKRW / 100, monthlyCost: calculatePaidFeatureMembershipCreditCost(PRODUCT.key) };
   await db.insertOne(BeautyOrder, { ...beautyIdentity(owner, id), id, featureKey: PRODUCT.key, status: 'awaiting_payment',
-    purchase: quote, input: { preferences, theme }, createdAt: now, updatedAt: now });
+    purchase: quote, input: { preferences, ...reading }, createdAt: now, updatedAt: now });
   return { id, quote, disclosure: YEONI_BEAUTY_POLICY };
 }
 

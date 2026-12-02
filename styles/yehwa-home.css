@@ -361,3 +361,28 @@ html body .yh-greeting a.yh-finder-cta:visited {
   #cdhMoonlightMv { --yh-section-height: 750px; }
   #cdHomeFunnel .cdh-flow { --yh-section-height: 530px; }
 }
+
+#cdHomeFunnel .basic-fortune-shelf { margin: 32px 0 20px; padding: 16px 0; border-block: 1px solid #8b6478; }
+#cdHomeFunnel .basic-fortune-shelf h3 { margin: 4px 0 16px; color: #ffebcd; font: 600 clamp(22px,3vw,30px)/1.3 var(--font-display,serif); text-align: center; }
+#cdHomeFunnel .basic-fortune-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(8px,1.5vw,16px); }
+#cdHomeFunnel .basic-fortune-card { display:flex; flex-direction:column; min-width:0; background:#392438; color:#fff2df; border:1px solid #916d72; border-radius:12px; overflow:hidden; }
+#cdHomeFunnel .basic-fortune-cover { display:flex; flex-direction:column; flex:1; text-align:start; color:inherit; text-decoration:none; word-break:keep-all; }
+#cdHomeFunnel .basic-fortune-cover img { display:block; width:100%; height:auto; aspect-ratio:3/2; object-fit:cover; }
+#cdHomeFunnel .basic-fortune-cover strong { margin:10px 12px 4px; color:#fff2df; font:600 1.22rem/1.4 var(--font-display,serif); }
+#cdHomeFunnel .basic-fortune-cover span { margin:0 12px 8px; font-size:.94rem; line-height:1.5; }
+#cdHomeFunnel .basic-fortune-cover small { margin:auto 12px 12px; color:#f4d49c; font-weight:700; }
+#cdHomeFunnel .basic-fortune-direct { min-height:44px; display:grid; place-items:center; border-top:1px solid #795a69; color:#ffe4bf; font-size:.875rem; text-decoration:none; }
+#cdHomeFunnel .basic-fortune-card a:focus-visible { outline:3px solid #ffe8ac; outline-offset:-4px; }
+#cdHomeFunnel [data-featured-carousel] { max-width: 44rem; margin-inline:auto; }
+#cdHomeFunnel [data-featured-carousel] .yh-featured-grid { grid-template-columns:minmax(0,1fr); }
+#cdHomeFunnel .yh-featured-grid > [hidden], #cdHomeFunnel .featured-pagination[hidden] { display:none; }
+#cdHomeFunnel .featured-pagination { display:flex; align-items:center; justify-content:center; gap:10px; margin-block:12px; color:#ffeddb; font-variant-numeric:tabular-nums; }
+#cdHomeFunnel .featured-pagination button { min-height:44px; min-width:44px; padding:4px 12px; border-radius:12px; background:#43293b; color:#fff1de; border:1px solid #9a7280; cursor:pointer; }
+@media(max-width:700px) { #cdHomeFunnel .basic-fortune-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+#cdHomeFunnel [data-featured-carousel]:not([data-carousel-ready]) .yh-featured-grid {
+  display:flex; overflow-x:auto; scroll-snap-type:x mandatory;
+}
+#cdHomeFunnel [data-featured-carousel]:not([data-carousel-ready]) .yh-featured-grid > article {
+  flex:0 0 100%; min-width:0; scroll-snap-align:start;
+}

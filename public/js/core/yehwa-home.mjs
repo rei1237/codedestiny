@@ -1,8 +1,65 @@
+function mountFeaturedCarousel(root, signal) {
+  const region = root.querySelector('[data-featured-carousel]');
+  if (!region) return;
+  const doc = root.ownerDocument;
+  const win = doc.defaultView;
+  const cards = Array.from(region.querySelector('.yh-featured-grid').children);
+  const controls = region.querySelector('.featured-pagination');
+  const play = controls.querySelector('[data-slide-play]');
+  const counter = controls.querySelector('[data-slide-count]');
+  const motion = win.matchMedia('(prefers-reduced-motion: reduce)');
+  let index = 0, paused = motion.matches, hovering = false, visible = true, timer;
+  const eligible = () => cards.filter(card => !card.hasAttribute('data-cd-korean-only') || doc.documentElement.lang.startsWith('ko'));
+  function schedule() {
+    win.clearTimeout(timer);
+    const active = eligible()[index];
+    if (!active || paused || hovering || !visible || doc.hidden || active.contains(doc.activeElement) || active.querySelector('details[open]')) return;
+    timer = win.setTimeout(() => show(index + 1), 6500);
+  }
+  function show(next) {
+    const slides = eligible();
+    if (!slides.length) return;
+    index = (next + slides.length) % slides.length;
+    cards.forEach(card => { card.hidden = card !== slides[index]; });
+    counter.textContent = (index + 1) + ' / ' + slides.length;
+    play.querySelector('[data-slide-pause-label]').hidden = paused;
+    play.querySelector('[data-slide-play-label]').hidden = !paused;
+    controls.hidden = slides.length < 2;
+    schedule();
+  }
+  const on = (el, event, fn, options = {}) => el.addEventListener(event, fn, { ...options, signal });
+  on(controls, 'click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button === play) { paused = !paused; show(index); }
+    else show(index + (button.hasAttribute('data-slide-next') ? 1 : -1));
+  });
+  on(region, 'pointerenter', event => { hovering = event.pointerType === 'mouse'; schedule(); });
+  on(region, 'pointerleave', () => { hovering = false; schedule(); });
+  on(region, 'focusin', schedule);
+  on(region, 'focusout', () => win.queueMicrotask(schedule));
+  on(region, 'toggle', schedule, { capture:true });
+  on(doc, 'visibilitychange', schedule);
+  on(motion, 'change', () => { paused = motion.matches; show(index); });
+  const lang = new win.MutationObserver(() => show(0));
+  lang.observe(doc.documentElement, {attributes:true, attributeFilter:['lang']});
+  const observer = win.IntersectionObserver && new win.IntersectionObserver(entries => {
+    visible = entries[0].isIntersecting;
+    schedule();
+  });
+  observer?.observe(region);
+  region.setAttribute('data-carousel-ready','');
+  signal.addEventListener('abort', () => { win.clearTimeout(timer); observer?.disconnect(); lang.disconnect();
+    region.removeAttribute('data-carousel-ready'); cards.forEach(card => {card.hidden = false;}); controls.hidden = true; });
+  show(0);
+}
+
 // UI-tour state is deliberately independent of profile onboarding and rewards.
 export function mountYehwaHome(root) {
   if (!root || root.dataset.yhMounted) return () => {};
   root.dataset.yhMounted = 'true';
   const controller = new root.ownerDocument.defaultView.AbortController();
+  mountFeaturedCarousel(root, controller.signal);
   const guide = root.querySelector('[data-yh-guide]');
   const start = root.querySelector('[data-yh-start]');
   const desktop = root.ownerDocument.defaultView.matchMedia('(min-width:700px)');

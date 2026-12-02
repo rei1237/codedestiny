@@ -86,7 +86,9 @@
 .sectionLead h2+p { color: var(--beauty-muted); margin-block: .5rem 0; }
 .scene { display: block; width: 100%; height: auto; border-radius: clamp(.7rem, 3vw, 1.65rem); border: 1px solid #cfae88; }
 .previewCards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .75rem; margin: 1rem 0 0; }
-.previewCards>div { background: var(--beauty-paper); padding: .95rem; border-radius: 1rem; border: 1px solid var(--beauty-line); }
+.previewCards > details { align-self: start; min-width: 0; }
+.previewCards summary { cursor: pointer; font-weight: 750; color: var(--beauty-night); }
+.previewCards > details, .previewCards > div { background: var(--beauty-paper); padding: .95rem; border-radius: 1rem; border: 1px solid var(--beauty-line); }
 .previewCards dt, .terms dt, .checkout dt { color: var(--beauty-night); font-weight: 800; }
 .previewCards dd, .terms dd, .checkout dd { margin-inline-start: 0; }
 .previewCards p, .checkout p, .reading p { margin-block: .35rem 0; }

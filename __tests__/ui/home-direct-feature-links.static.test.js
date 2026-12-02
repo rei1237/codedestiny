@@ -86,14 +86,19 @@ assert.deepEqual([...signatureSection.matchAll(/data-cd-signature-id="([^"]+)"/g
 assert.doesNotMatch(signatureSection,/data-sig-next|data-sig-pause/,'comparison does not move automatically');
 const featured = [...homeDocument.querySelectorAll('.yh-featured-grid [data-picker-featured] .cd-picker-main')];
 assert.deepEqual(featured.map(link => link.dataset.cdServiceId), ['new-year-ai','love-secret-ai','heukwol','life-book-ai']);
-const basic = homeDocument.querySelector("#cdSignatureConsult details[data-basic-consultations]");
-assert.ok(basic && !basic.open);
+const basic = homeDocument.querySelector("#cdSignatureConsult section[data-basic-consultations]");
 const registryEntries = JSON.parse(read("lib/marketing/yehwa-home.generated.json"));
 const basicIds = ["saju", "tarot", "ziwei", "sukuyo", "vedic", "astrology"];
-assert.deepEqual([...basic.querySelectorAll("a")].map(link => [link.textContent, link.getAttribute("href"), link.dataset.action]),
-  basicIds.map(id => { const {name, href, action} = registryEntries.find(item => item.id === id); return [name, href, action]; }));
+const covers = [...basic.querySelectorAll(".basic-fortune-cover")];
+assert.deepEqual(covers.map(a => a.getAttribute("href")), basicIds.map(id => "/" + id + "/guide/#story"));
+assert.deepEqual(covers.map(a => a.querySelector("img").getAttribute("src")), basicIds.map(id => registryEntries.find(s => s.id === id).image));
+assert.deepEqual([...basic.querySelectorAll("[data-action]")].map(a => [a.getAttribute("href"),a.dataset.action]),
+  basicIds.map(id => {const row = registryEntries.find(s => s.id === id); return [row.href,row.action];}));
+assert.equal(homeDocument.querySelectorAll("[data-featured-carousel] .yh-featured-grid > article").length, 6);
+assert.ok(homeDocument.querySelector("[data-slide-play]"));
 for (const id of ["neo-education", "yeoni-beauty"]) {
   const tile = homeDocument.querySelector("[data-" + id + "-entry]");
+  assert.equal(tile.querySelectorAll(".yh-chapter-preview__titles li").length, 8);
   assert.equal(tile.querySelector(".cd-picker-story").getAttribute("href"), tile.querySelector(".cd-picker-main").getAttribute("href") + "#story");
 }
 const neoEducation = homeDocument.querySelectorAll('.yh-featured-grid [data-neo-education-entry]');
