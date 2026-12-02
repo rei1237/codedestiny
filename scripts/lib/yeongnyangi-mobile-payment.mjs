@@ -508,9 +508,12 @@ export async function verifyMobilePayments({base,products,systemNames}){
       const shelf=f.page.getByRole('navigation',{name:'영냥이의 방 콘텐츠'});
       for(const [label,href] of [['잡담','#room-chat'],['모자 이야기','#sorting-hat'],['오늘의 무료 운세','#daily'],['오늘·내일 타로','#daily-tarot']]){
        assert.equal(await shelf.getByRole('link',{name:label,exact:true}).getAttribute('href'),href);
-       await f.page.locator(href).waitFor({state:'attached'});
+       await shelf.getByRole('link',{name:label,exact:true}).click();
+       await f.page.locator(href).waitFor({state:'visible'});
+       if(href==='#daily')assert.equal(await f.page.getByRole('group',{name:'무료 운세 16종'}).getByRole('button').count(),16);
+       await f.page.locator('main > header').getByRole('link',{name:'방 둘러보기'}).click();
+       await shelf.waitFor({state:'visible'});
       }
-     assert.equal(await f.page.getByRole('group',{name:'무료 운세 16종'}).getByRole('button').count(),16);
      await f.page.screenshot({path:`build-cache/yeongnyangi-payment-${engine.name()}-home.png`,fullPage:true});
      assert.equal(f.state.sdk.length,0);assert.equal(await f.page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
       await roomConsultation.click();

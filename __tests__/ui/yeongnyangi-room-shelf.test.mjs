@@ -10,16 +10,15 @@ const links=load('../../app/yeongnyangi/_home/service-links.ts');
 const readPage=load('../../app/yeongnyangi/room/page.tsx');
 const dock=load('../../app/yeongnyangi/_home/YeongnyangiBottomDock.tsx');
 
-test('room shelf provides one story opener and links to the existing free sections',()=>{
- assert.equal((room.match(/onClick=\{openStory\}/g)||[]).length,1);
+test('room directory connects the story, serial and four activities to their existing entry points',()=>{
+ assert.equal((room.match(/href="#story"/g)||[]).length,1);
  assert.match(room,/aria-haspopup="dialog"/);
- assert.match(room,/href:'#sorting-hat'/);
- assert.match(room,/href:'#daily'/);
- assert.match(room,/href:'#daily-tarot'/);
- assert.match(room,/<SortingHat\/>[\s\S]+<FreeFortune\/>[\s\S]+<DailyTarotCard\/>/);
+ assert.match(room,/href="\/yeongnyangi\/season-1\/"/);
+ for(const [id,panel] of [['sorting-hat','SortingHat'],['daily','FreeFortune'],['daily-tarot','DailyTarotCard'],['room-chat','RoomInteractions']]){
+  assert.match(room,new RegExp(`id: '${id}', [^\\n]*Panel: ${panel}\\b`));
+ }
  assert.match(room,/멸치 3마리/);
- assert.match(room,/location\.hash==='#story'/);
- assert.match(room,/opener\.current\?\?document\.getElementById/);
+ assert.match(room,/hidden=\{view !== id\}/);
 });
 
 test('casual conversation is local, readable and repeatable, with no spending or API call',()=>{

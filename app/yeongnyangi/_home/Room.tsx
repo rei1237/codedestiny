@@ -1,9 +1,9 @@
 "use client";
-import {useEffect,useRef,useState} from 'react';
-import {ArrowLeft,BookOpen,Fish,MessageCircle,Moon,PawPrint,Stars,WandSparkles} from 'lucide-react';
-import dynamic from 'next/dynamic';
 
-import {RoomSoundControls,useRoomSoundtrack} from './RoomSoundtrack';
+import {useEffect, useRef, useState} from 'react';
+import {ArrowLeft, BookOpen, BookOpenText, ChevronRight, Fish, MessageCircle, Stars, WandSparkles} from 'lucide-react';
+import dynamic from 'next/dynamic';
+import {RoomSoundControls, useRoomSoundtrack} from './RoomSoundtrack';
 import RoomInteractions from './RoomInteractions';
 import ServiceNavigation from './ServiceNavigation';
 import FreeFortune from '../_components/FreeFortune';
@@ -15,45 +15,95 @@ import './room.css';
 import './room-story.css';
 import styles from './room-shelf.module.css';
 
-const StoryPanel=dynamic(()=>import('./StoryPanel'),{ssr:false});
-const destinations=[
- {href:'#room-chat',label:'잡담',icon:MessageCircle,tone:'lilac'},
- {href:'#sorting-hat',label:'모자 이야기',icon:WandSparkles,tone:'lilac'},
- {href:'#daily',label:'오늘의 무료 운세',icon:Fish,tone:'gold'},
- {href:'#daily-tarot',label:'오늘·내일 타로',icon:Stars,tone:'gold'},
+const StoryPanel = dynamic(() => import('./StoryPanel'), {ssr: false});
+const activities = [
+  {id: 'daily', label: '오늘의 무료 운세', detail: '출석과 16종 운세', icon: Fish, Panel: FreeFortune},
+  {id: 'daily-tarot', label: '오늘·내일 타로', detail: '세 장의 카드 리딩', icon: Stars, Panel: DailyTarotCard},
+  {id: 'room-chat', label: '잡담', detail: '영냥이와 말하기', icon: MessageCircle, Panel: RoomInteractions},
+  {id: 'sorting-hat', label: '모자 이야기', detail: '내 기숙사 찾기', icon: WandSparkles, Panel: SortingHat},
 ] as const;
 
-export default function Room(){
- const [storyOpen,setStoryOpen]=useState(false);
- const [storyMood,setStoryMood]=useState<Parameters<typeof useRoomSoundtrack>[0]>('quiet');
- const opener=useRef<HTMLElement|null>(null);
- const sound=useRoomSoundtrack(storyOpen?storyMood:'room',undefined,'cd:yn:room-sound');
- useEffect(()=>{
-  const sync=()=>{if(window.location.hash==='#story')setStoryOpen(true);};
-  sync();window.addEventListener('hashchange',sync);
-  return ()=>window.removeEventListener('hashchange',sync);
- },[]);
- function openStory(){opener.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setStoryOpen(true);}
- function closeStory(){
-  setStoryOpen(false);
-  if(location.hash==='#story')history.replaceState(history.state,'',location.pathname+location.search);
-  (opener.current??document.getElementById('room-story-title'))?.focus({preventScroll:true});
- }
- function readDaily(){window.location.hash='daily';requestAnimationFrame(()=>{document.getElementById('daily')?.focus({preventScroll:true});document.getElementById('daily')?.scrollIntoView({block:'start'});});}
- return <div className="ynOriginal"><main className="yeongnyang-room">
-  <header className="room-header"><a href="/yeongnyangi/" className="room-round-button" aria-label="메인으로 돌아가기"><ArrowLeft size={22}/></a><h1><PawPrint size={19}/>영냥이의 방</h1><span className="room-round-button" aria-hidden="true"><Moon size={18}/></span></header>
-  <div className="room-listening"><span>오늘 밤은, 혼자가 아니도록.</span><RoomSoundControls sound={sound}/></div>
-  <div className={`room-layout ${styles.content}`}>
-   <RoomPresence/>
-  <nav className={styles.shelf} aria-label="영냥이의 방 콘텐츠">
-   <button type="button" id="room-story-title" className={styles.tile} data-tone="gold" aria-haspopup="dialog" onClick={openStory}><BookOpen size={17} aria-hidden="true"/><span>프롤로그</span></button>
-   {destinations.map(({href,label,icon:Icon,tone})=><a key={href} href={href} className={styles.tile} data-tone={tone}><Icon size={17} aria-hidden="true"/><span>{label}</span></a>)}
-  </nav><p className={styles.reward}>로그인 후 출석으로 모은 멸치 3마리로 오늘의 운세와 타로를 함께 열어요.</p>
-   <RoomInteractions/>
-   <SortingHat/>
-   <FreeFortune/>
-   <DailyTarotCard/>
-  </div><footer className="room-footer"><PawPrint size={18}/>오늘도, 네 이야기에 작은 달빛 하나.</footer>
-  {storyOpen&&<StoryPanel inRoom onClose={closeStory} onDaily={readDaily} onMood={setStoryMood} soundControls={<RoomSoundControls sound={sound}/>}/>}
- </main><ServiceNavigation/></div>;
+type ActivityId = typeof activities[number]['id'];
+type RoomView = ActivityId | 'story' | null;
+
+export default function Room() {
+  const [view, setView] = useState<RoomView>(null);
+  const [visited, setVisited] = useState<ReadonlySet<ActivityId>>(() => new Set());
+  const [storyMood, setStoryMood] = useState<Parameters<typeof useRoomSoundtrack>[0]>('quiet');
+  const previousView = useRef<RoomView>(null);
+  const panelStart = useRef<HTMLDivElement>(null);
+  const sound = useRoomSoundtrack(view === 'story' ? storyMood : 'room', undefined, 'cd:yn:room-sound');
+  const activity = activities.find(item => item.id === view);
+
+  useEffect(() => {
+    function syncView() {
+      const id = location.hash.slice(1);
+      const selected = activities.find(item => item.id === id);
+      if (selected) {
+        // Keep opened readings and chat choices when the visitor returns to the menu.
+        setVisited(current => current.has(selected.id) ? current : new Set(current).add(selected.id));
+      }
+      setView(selected?.id ?? (id === 'story' ? 'story' : null));
+    }
+    syncView();
+    window.addEventListener('hashchange', syncView);
+    return () => window.removeEventListener('hashchange', syncView);
+  }, []);
+
+  useEffect(() => {
+    const previous = previousView.current;
+    previousView.current = view;
+    if (activity) {
+      panelStart.current?.focus({preventScroll: true});
+      window.scrollTo(0, 0);
+    } else if (!view && previous) {
+      document.getElementById(`choose-${previous}`)?.focus();
+    }
+  }, [view, activity]);
+
+  function closeStory() {
+    history.replaceState(history.state, '', location.pathname + location.search);
+    setView(null);
+  }
+
+  return <div className="ynOriginal">
+    <main className={`yeongnyang-room ${styles.room}`}>
+      <header className={styles.header}>
+        <a className={styles.back} href={activity ? '#room-menu' : '/yeongnyangi/'} aria-label={activity ? '방 둘러보기' : '영냥이 홈으로'}>
+          <ArrowLeft size={19} aria-hidden="true"/><span>{activity ? '방 둘러보기' : '영냥이 홈'}</span>
+        </a>
+        <h1>영냥이의 방</h1>
+        <RoomSoundControls sound={sound}/>
+      </header>
+
+      <div id="room-menu" className={styles.overview} hidden={Boolean(activity)}>
+        <RoomPresence/>
+        <div className={styles.directory}>
+          <h2>방 둘러보기</h2>
+          <nav className={styles.shelf} aria-label="영냥이의 방 콘텐츠">
+            {activities.map(({id, label, detail, icon: Icon}) =>
+              <a key={id} id={`choose-${id}`} href={`#${id}`} className={styles.tile} aria-label={label}>
+                <Icon aria-hidden="true"/><span><strong>{label}</strong><small>{detail}</small></span>
+                <ChevronRight className={styles.arrow} aria-hidden="true"/>
+              </a>
+            )}
+            <a id="choose-story" className={styles.tile} href="#story" aria-haspopup="dialog">
+              <BookOpen aria-hidden="true"/><span><strong>프롤로그</strong><small>내 이름이 네오였던 밤</small></span><ChevronRight className={styles.arrow} aria-hidden="true"/>
+            </a>
+            <a className={styles.tile} href="/yeongnyangi/season-1/">
+              <BookOpenText aria-hidden="true"/><span><strong>시즌 1 웹툰</strong><small>회차 골라 읽기</small></span><ChevronRight className={styles.arrow} aria-hidden="true"/>
+            </a>
+          </nav>
+          <p className={styles.reward}>로그인 후 출석으로 모은 멸치 3마리로 오늘의 운세와 타로를 함께 열어요.</p>
+        </div>
+      </div>
+
+      <div className={styles.content} hidden={!activity} ref={panelStart} role="region" aria-label={activity?.label} tabIndex={-1}>
+        {activities.map(({id, Panel}) => visited.has(id) && <div key={id} hidden={view !== id}><Panel/></div>)}
+        <a className={styles.returnLink} href="#room-menu"><ArrowLeft size={17} aria-hidden="true"/>방 둘러보기</a>
+      </div>
+      {view === 'story' && <StoryPanel inRoom onClose={closeStory} onDaily={() => {location.hash = 'daily';}} onMood={setStoryMood} soundControls={<RoomSoundControls sound={sound}/>}/>}
+    </main>
+    <ServiceNavigation/>
+  </div>;
 }

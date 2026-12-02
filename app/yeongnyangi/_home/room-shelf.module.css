@@ -1,33 +1,145 @@
-.shelf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:760px;margin-inline:auto;padding:12px 16px}
-.tile{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:48px;padding:8px 5px;border-radius:16px;border:1px solid color-mix(in srgb,var(--yn-gold) 50%,transparent);background:linear-gradient(150deg,color-mix(in srgb,var(--yn-violet) 45%,var(--yn-night)),color-mix(in srgb,var(--yn-violet) 24%,var(--yn-night)));color:var(--yn-gold-hover);font:inherit;font-size:.85rem;font-weight:700;line-height:1.2;text-decoration:none;text-align:center;cursor:pointer}
-.tile[data-tone=lilac]{color:var(--yn-ivory);border-color:color-mix(in srgb,var(--yn-violet) 58%,var(--yn-ivory));background:linear-gradient(150deg,color-mix(in srgb,var(--yn-violet) 52%,var(--yn-night)),color-mix(in srgb,var(--yn-violet) 34%,var(--yn-night)))}
-.tile svg{flex:none}
-.tile:focus-visible{outline:2px solid var(--yn-gold-hover);outline-offset:2px}
-@media (hover:hover){.tile:hover{border-color:currentColor;background:color-mix(in srgb,var(--yn-violet) 65%,var(--yn-night))}}
-@media(max-width:550px){.shelf{gap:5px;padding:10px 10px 12px}.tile{flex-direction:column;gap:4px;padding:6px 2px;font-size:clamp(12px,3.3vw,13px);border-radius:13px}}
+.room {
+  padding-inline: clamp(12px, 3vw, 36px);
+  padding-bottom: calc(var(--yn-bottom-dock-height) + 20px);
+}
 
-.content :global(.room-companion){scroll-margin-top:20px}
-.content :global(.room-objects button){background:linear-gradient(150deg,color-mix(in srgb,var(--yn-violet) 45%,var(--yn-night)),color-mix(in srgb,var(--yn-violet) 28%,var(--yn-night)));border-color:color-mix(in srgb,var(--yn-violet) 58%,var(--yn-ivory));border-radius:16px}
-.content :global(.room-objects button[aria-pressed=true]){background:color-mix(in srgb,var(--yn-violet) 62%,var(--yn-night));border-color:var(--yn-gold)}
-.content :global(.room-objects button svg){color:var(--yn-gold-hover);flex:none}
-.content :global(.room-note-drawer summary){display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;color:var(--yn-gold-hover);font-weight:700}
-.content :global(.room-note-drawer summary::after){content:"+";margin-left:auto}
-.content :global(.room-note-drawer[open] summary::after){content:"−"}
-.content :global(.room-cat-speech){max-width:min(57%,15rem);padding:10px 14px;pointer-events:none}
-.content :global(.room-presence-caption){pointer-events:none}
-@media(max-width:380px){.content :global(.room-welcome){left:10px;top:12px}.content :global(.room-cat-speech){right:10px;top:42px;font-size:13px}}
-.reward{margin:0;padding:0 16px 10px;color:var(--yn-muted);font-size:.76rem;line-height:1.55;text-align:center}
-.shelf{width:100%;grid-template-columns:repeat(6,minmax(0,1fr))}
-.tile{grid-column:span 2}
-.tile:nth-child(n+4){grid-column:span 3}
-/* 900px 미만 카드형 섹션은 화면 가장자리에 붙지 않게 16px 거터. */
-@media(max-width:899px){.content>:global(#sorting-hat){width:auto;margin-inline:16px}}
-@media(min-width:900px){
- :global(.ynOriginal .room-layout).content{grid-template-columns:minmax(0,54%) minmax(0,46%);grid-template-rows:auto auto 1fr;align-items:start}
- .content>:global(.room-presence){grid-column:1;grid-row:1 / 4;min-height:600px}
- /* 오른쪽 열 높이(약 775px)만큼 늘어나면 첫 화면 캡션이 고정 독(하단 72px) 아래로 숨는다. 600px 에 고정. */
- :global(.ynOriginal) .content>:global(.room-presence){height:auto}
- .shelf,.reward,.content>:global(.room-companion){grid-column:2}
- .shelf{grid-row:1}.reward{grid-row:2}.content>:global(.room-companion){grid-row:3}
- .content>:global(#sorting-hat),.content>:global(#daily),.content>:global(#daily-tarot){grid-column:1/-1}
+.header, .overview, .content {
+  max-width: 1120px;
+  margin-inline: auto;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--yn-line);
+}
+
+.header h1 {
+  color: var(--yn-gold-hover);
+  font-family: var(--serif);
+  font-size: clamp(1.1rem, 2vw, 1.5rem);
+}
+
+.back, .returnLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--yn-ivory);
+  text-decoration: none;
+  font-size: .9rem;
+}
+
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: clamp(24px, 4vw, 58px);
+  padding-block: clamp(20px, 5vh, 52px);
+}
+
+.overview[hidden], .content[hidden] { display: none; }
+
+.room .overview :global(.room-presence) {
+  min-height: 0;
+  height: auto;
+  border-radius: 18px;
+}
+
+.overview :global(.room-resident) {
+  width: min(70%, 330px);
+  height: auto;
+  aspect-ratio: 1;
+  bottom: 9%;
+  left: 12%;
+}
+
+.overview :global(.room-cat-speech) {
+  top: 6%;
+  right: 4%;
+  padding: 9px 13px;
+  font-size: .85rem;
+  pointer-events: none;
+}
+
+.overview :global(.room-presence-caption) { bottom: 12px; pointer-events: none; }
+
+.directory { align-self: center; padding-block: 20px; }
+.directory h2 {
+  margin-bottom: 20px;
+  font-family: var(--serif);
+  font-size: clamp(1.45rem, 2.7vw, 2.1rem);
+  color: var(--yn-ivory);
+}
+
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(12px, 2vw, 28px);
+}
+
+.tile {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding-block: 17px;
+  border-top: 1px solid var(--yn-line);
+  color: var(--yn-ivory);
+  text-decoration: none;
+}
+
+.tile svg { width: 20px; height: 20px; color: var(--yn-gold); stroke-width: 1.6; }
+.tile .arrow { width: 14px; color: var(--yn-muted); }
+.tile strong, .tile small { display: block; line-height: 1.45; }
+.tile strong { font-size: 1rem; }
+.tile small { margin-top: 3px; color: var(--yn-muted); font-size: .8rem; }
+
+.reward {
+  margin-top: 14px;
+  max-width: 46ch;
+  font-size: .8rem;
+  color: var(--yn-muted);
+  line-height: 1.6;
+}
+
+.content { padding-block: 16px; }
+.content :global(.room-companion) { max-width: 720px; margin-inline: auto; border-radius: 18px; }
+.content :global(.room-note-drawer summary) { min-height: 44px; cursor: pointer; color: var(--yn-gold-hover); }
+.returnLink { margin-top: 20px; }
+.room :is(.back, .returnLink, .tile):focus-visible { outline: 2px solid var(--yn-gold-hover); outline-offset: 3px; }
+
+@media (hover: hover) {
+  .tile:hover strong, .back:hover, .returnLink:hover { color: var(--yn-gold-hover); text-decoration: underline; text-underline-offset: 4px; }
+}
+
+@media (max-width: 820px) {
+  .overview { grid-template-columns: 1fr; gap: 16px; padding-block: 14px; }
+  .room .overview :global(.room-presence) { height: clamp(162px, 25svh, 248px); }
+  .room .overview :global(.room-resident) { height: 92%; width: auto; bottom: 3%; left: 15%; }
+  .overview :global(.room-presence-caption), .overview :global(.room-welcome) { display: none; }
+  .directory { padding: 0 3px; }
+  .directory h2 { margin-bottom: 8px; }
+  .tile { padding-block: 12px; gap: 7px; }
+}
+
+@media (max-width: 480px) {
+  .header { gap: 6px 10px; padding-block: 6px; }
+  .header :global(.room-sound):has(label) { width: 100%; }
+  .tile { grid-template-columns: auto 1fr; }
+  .tile .arrow { display: none; }
+  .tile strong { font-size: .93rem; }
+  .tile small { font-size: .75rem; }
+  .reward { margin-top: 8px; }
+}
+
+@media (max-width: 360px) {
+  .header { column-gap: 4px; }
+  .header :global(.room-sound button) { padding-inline: 8px; }
+  .back { gap: 4px; font-size: .8rem; }
 }
