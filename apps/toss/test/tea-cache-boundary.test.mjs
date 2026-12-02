@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
+import { CHART_READING_VOICE } from '../../../worker/lib/consultation-chart-reading.js';
 import ts from 'typescript';
 
 const source = readFileSync(new URL('../../../worker/routes/fortune-tea-house.js', import.meta.url), 'utf8');
@@ -17,7 +18,7 @@ async function generate({ tossNative, attempts = 0 }) {
   const saves = [];
   const store = { name: 'shared cache' };
   const context = {
-    Promise, Date, setTimeout, clearTimeout,
+    Promise, Date, setTimeout, clearTimeout, CHART_READING_VOICE,
     PAID_LLM_PARTS_PER_REQUEST: 1,
     TEA_GROUP_ATTEMPTS_PER_ROUND: 3,
     TEA_MAX_ROUNDS: 3,
