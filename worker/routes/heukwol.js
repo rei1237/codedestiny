@@ -103,7 +103,8 @@ async function completeHeukwol(env,userId,id,meta,stored) {
     reportId:id,generatedAt:new Date().toISOString(),question:meta.input.question,
     // 액땜 카드는 시작 때 저장한 값을 그대로 옮긴다(다시 계산하지 않는다). 키가 없는 옛 세션은 카드 없이 끝난다.
     ...(meta.remedyCases&&typeof meta.remedyCases==='object'?{remedyCases:meta.remedyCases}:{})};
-  const completed=await completeServiceExecution(env,userId,{executionKey:id,reportId:id,result:archive,metadata:{...meta,chapters,archive}});
+  const completed=await completeServiceExecution(env,userId,{executionKey:id,reportId:id,result:archive,metadata:{...meta,chapters,archive}})
+    .catch(cause=>{throw new Error('HEUKWOL_SAVE_UNCONFIRMED',{cause});});
   if(!completed.ok)throw new Error('HEUKWOL_SAVE_UNCONFIRMED');
 }
 /** One bounded chapter per request, checkpointed before the next wave. */
@@ -135,7 +136,8 @@ export async function advanceHeukwol(env,userId,id) {
           relaxed:(meta.attempts||0)>=1,finalAttempt:(meta.attempts||0)>=HEUKWOL_V2_ATTEMPTS_PER_ROUND-1,repairIssue:meta.lastIssue||'',...trait})
         :await generateHeukwolChapter(env,meta.analysis,next,meta.input.question,chapters,undefined,trait);
       chapters=[...chapters.filter(c=>c.key!==next.key),chapter];
-      const checkpoint=await ServiceExecutionTransaction.updateOne(owned,{$set:{'metadata.chapters':chapters,'metadata.attempts':0,'metadata.transientAttempts':0,...(v2?{'metadata.lastIssue':''}:{}),heartbeatAt:new Date()}});
+      const checkpoint=await ServiceExecutionTransaction.updateOne(owned,{$set:{'metadata.chapters':chapters,'metadata.attempts':0,'metadata.transientAttempts':0,...(v2?{'metadata.lastIssue':''}:{}),heartbeatAt:new Date()}})
+        .catch(cause=>{throw new Error('HEUKWOL_SAVE_UNCONFIRMED',{cause});});
       if(checkpoint.modifiedCount!==1)throw new Error('HEUKWOL_SAVE_UNCONFIRMED');
     }
     if(v2?!pendingChapters({...meta,chapters}).length:chapters.length===HEUKWOL_CHAPTERS.length) {
@@ -146,6 +148,12 @@ export async function advanceHeukwol(env,userId,id) {
     const saved=await readOwned(env,userId,id);
     return saved?json(visible(saved),{status:saved.status==='success'?200:202}):error(404,'RESULT_NOT_AVAILABLE','결과 접근을 확인해 주세요.');
   } catch(e) {
+    // A stored chapter or archive can be acknowledged on replay. Storage failures
+    // must never consume a generation attempt or trigger a refund.
+    if(e.message==='HEUKWOL_SAVE_UNCONFIRMED'){
+      await ServiceExecutionTransaction.updateOne(owned,{$set:{'lock.token':'','lock.until':null}});
+      return error(503,'HEUKWOL_RETRYABLE','저장 상태를 확인하고 있어요. 같은 상담에서 이어서 확인해 주세요.');
+    }
     // R6b: 공급자·일시 오류는 품질 시도를 깎지 않고 별도 상한 안에서 다시 시도한다. 상한을 넘기면 아래 품질 시도로 센다(fail-closed).
     const transient=Number(claimed.metadata.transientAttempts||0);
     if(isHeukwolTransientError(e)&&transient<HEUKWOL_TRANSIENT_ATTEMPTS) {

@@ -10,12 +10,12 @@ jest.unstable_mockModule('../../worker/lib/auth.js',()=>({requireAuth:async()=>(
 jest.unstable_mockModule('../../worker/lib/db.js',()=>({connectDb:async()=>{},withMongoRetry:async(_env,run)=>run()}));
 jest.unstable_mockModule('../../worker/lib/models.js',()=>({ServiceExecutionTransaction:Model,ProfileCard:{findOne:q=>({lean:async()=>q.userId==='owner'&&q.profileId==='profile'?{profileId:'profile'}:null})},PointHistory:{findOne:()=>({lean:async()=>null})}}));
 jest.unstable_mockModule('../../worker/lib/paid-content-read-access.js',()=>({profileCardSolarBirth:()=>({date:'1990-05-15',time:'14:30',timeKnown:true,gender:'female'})}));
-jest.unstable_mockModule('../../worker/lib/nakshatra-paid-access.js',()=>({verifyPerUsePayment:async()=>({proven:paid,source:'payment',transactionId:'proof'})}));
+jest.unstable_mockModule('../../worker/lib/nakshatra-paid-access.js',()=>({verifyPerUsePayment:jest.fn(async()=>({proven:paid,source:'payment',transactionId:'proof'}))}));
 jest.unstable_mockModule('../../worker/lib/billing-evidence-claim.js',()=>({claimRequestBillingEvidence:async()=>({ok:true})}));
 jest.unstable_mockModule('../../worker/lib/paid-result-revocation.js',()=>({isStoredPaidResultRevoked:async()=>revoked}));
 jest.unstable_mockModule('../../worker/lib/service-execution-task.js',()=>({
  startServiceExecution:async(_env,userId,p)=>{const key=`${userId}:${p.executionKey}`;if(!rows.has(key))rows.set(key,{...p,userId,status:'pending',lock:{}});return {ok:true};},
- completeServiceExecution:async(_env,userId,p)=>{const row=rows.get(`${userId}:${p.executionKey}`);row.status='success';row.metadata=p.metadata;return {ok:true};},
+ completeServiceExecution:async(_env,userId,p)=>{if(failArchive)throw Error('mock storage unavailable');const row=rows.get(`${userId}:${p.executionKey}`);row.status='success';row.metadata=p.metadata;return {ok:true};},
  failServiceExecution:async(_env,userId,p)=>{refunds++;rows.get(`${userId}:${p.executionKey}`).status='failed';return {ok:true};},
 }));
 const CHAPTERS=Array.from({length:27},(_,i)=>({key:`chapter-${i}`,title:`${i}장`}));
@@ -28,6 +28,28 @@ beforeAll(async()=>{({handleHeukwolRoutes,advanceHeukwol,settleStuckDelivery,set
 const input={profileId:'profile',year:new Date().getUTCFullYear()+1,question:'같은 일을 반복하지 않으려면 어떤 조건을 확인할까요?',requestId:'heukwol-test-1234'};
 const post=(path,body=input)=>handleHeukwolRoutes(new Request(`https://test.invalid/api/heukwol/${path}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),testEnv);
 beforeEach(()=>{rows.clear();account='owner';paid=true;revoked=false;failGeneration=false;calls=0;refunds=0;testEnv={};chapterChars=2000;failKeys=new Set();seenOptions=[];transientLeft=0;remedyCalls=0;remedyFail=false;});
+let failArchive=false;
+test.each(['payment','pass','monthly'])('a delayed %s receipt starts once and a failed archive write reuses all 27 chapters',async source=>{
+ const proof=jest.mocked((await import('../../worker/lib/nakshatra-paid-access.js')).verifyPerUsePayment);
+ proof.mockImplementation(async(_env,input)=>{
+  expect(input.requireExisting).toBe(true);
+  return {proven:paid,source,transactionId:'proof'};
+ });
+ try{
+  await post('prepare');paid=false;expect((await post('start')).status).toBe(402);
+  expect(rows.size).toBe(0);expect(calls).toBe(0);
+  paid=true;const started=await(await post('start')).json();
+  for(let i=1;i<26;i++)await advanceHeukwol({},'owner',started.id);
+  failArchive=true;expect((await advanceHeukwol({},'owner',started.id)).status).toBe(503);
+  const meta=rows.get('owner:'+started.id).metadata;
+  expect(meta.chapters).toHaveLength(27);expect(meta.attempts).toBe(0);
+  failArchive=false;const done=await(await post('start')).json();
+  expect(done.report.chapters.map(c=>c.key)).toEqual(CHAPTERS.map(c=>c.key));
+  const reopened=await handleHeukwolRoutes(new Request('https://test.invalid/api/heukwol/result?id='+encodeURIComponent(started.id)),{});
+  expect((await reopened.json()).report).toEqual(done.report);
+  expect(rows.size).toBe(1);expect(calls).toBe(27);expect(refunds).toBe(0);
+ }finally{failArchive=false;proof.mockImplementation(async()=>({proven:paid,source:'payment',transactionId:'proof'}));}
+});
 const V1={HEUKWOL_DELIVERY_V2_ENABLED:'false'};
 test('prepare cannot call LLM or start billing; unproven purchase is blocked',async()=>{
  expect((await post('prepare')).status).toBe(200);expect(rows.size).toBe(0);expect(calls).toBe(0);

@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {retryRefundAt} from '../../../worker/lib/paid-delivery-stuck.js';
 
 // The adapter is real. Only side effects (Mongo, order lookup and LLM) use local doubles.
+const voices={warning:'경고',interpretation:'해석',strategy:'대응'};
 const mocks=globalThis.__tossHeukwol={retryRefundAt};
 const bundled=await build({
   entryPoints:[fileURLToPath(new URL('../../../worker/toss/native-heukwol.js',import.meta.url))],
@@ -42,7 +43,7 @@ test('paid waves freeze chapter evidence, fence competing writers and recheck ow
   mocks.generate=async(env,basis,chapter,question,previous)=>{
     count++;assert.deepEqual(basis,row.input.analysis);assert.equal(question,row.input.question);
     if(!previous.length){started();await stop;}
-    return {...chapter,content:'모의 저장본 '+chapter.key,totalChars:8};
+    return {...chapter,...voices,content:'모의 저장본 '+chapter.key,totalChars:8};
   };
   const generate=()=>heukwolWave({},auth,row._id,true);
   assert.equal((await heukwolWave({},auth,row._id,false)).completedChapters,0);
@@ -62,7 +63,7 @@ test('paid waves freeze chapter evidence, fence competing writers and recheck ow
 
 test('v2 never skips an exhausted chapter: rounds retry it, then the order closes as failed without a report',async()=>{
   const auth={ownerId:'test-c'},row={_id:'test-intent-2',orderId:'test-order-2',nativeService:'heukwol',...auth,status:'paid',
-    generationStartedAt:null,savedResult:{chapters:[{key:'a',totalChars:8}],skipped:['b'],attempts:0},input:{planVersion:2,year:2027,question:'모의 질문',analysis:{}}};
+    generationStartedAt:null,savedResult:{chapters:[{key:'a',...voices,totalChars:8},{key:'a',...voices,totalChars:8},{key:'b',warning:'미완성'}],skipped:['b'],attempts:0},input:{planVersion:2,year:2027,question:'모의 질문',analysis:{}}};
   const query=read=>({lean:async()=>structuredClone(read())});
   const matches=filter=>Object.entries(filter).every(([k,v])=>k==='$or'?!row.generationStartedAt:isDeepStrictEqual(row[k],v));
   mocks.findOne=filter=>query(()=>matches(filter)?row:null);
@@ -90,7 +91,7 @@ test('v2 never skips an exhausted chapter: rounds retry it, then the order close
   const reopened=await retryHeukwolGeneration({},auth,row._id,failure);
   assert.equal(reopened.status,'generating');assert.equal(reopened.completedChapters,1);
   assert.deepEqual(await retryHeukwolGeneration({},auth,row._id,failure),reopened);
-  mocks.generate=async(env,basis,chapter)=>({...chapter,totalChars:8});
+  mocks.generate=async(env,basis,chapter)=>({...chapter,...voices,totalChars:8});
   const complete=await heukwolWave({},auth,row._id,true);
   assert.equal(complete.status,'completed');assert.deepEqual(complete.report.chapters.map(chapter=>chapter.key),['a','b']);
   assert.equal(row.savedResult.retryUntil,deadline);assert.equal(row.orderId,'test-order-2');
@@ -99,7 +100,7 @@ test('v2 never skips an exhausted chapter: rounds retry it, then the order close
 // R6b: 공급자·일시 오류(응답 없음·JSON 파싱 실패)는 품질 시도를 깎지 않는다. 별도 상한(4회)을 넘기면 품질 시도로 센다.
 test('transient provider failures use their own bounded counter and keep the JSON repair hint',async()=>{
   const auth={ownerId:'test-f'},row={_id:'test-intent-4',orderId:'test-order-4',nativeService:'heukwol',...auth,status:'paid',
-    generationStartedAt:null,savedResult:{chapters:[{key:'a',totalChars:8}],attempts:0},input:{planVersion:2,year:2027,question:'모의 질문',analysis:{}}};
+    generationStartedAt:null,savedResult:{chapters:[{key:'a',...voices,totalChars:8}],attempts:0},input:{planVersion:2,year:2027,question:'모의 질문',analysis:{}}};
   const query=read=>({lean:async()=>structuredClone(read())});
   const matches=filter=>Object.entries(filter).every(([k,v])=>k==='$or'?!row.generationStartedAt:isDeepStrictEqual(row[k],v));
   mocks.findOne=filter=>query(()=>matches(filter)?row:null);
@@ -114,7 +115,7 @@ test('transient provider failures use their own bounded counter and keep the JSO
   assert.deepEqual(seen.slice(1).map(x=>x[2]),['HEUKWOL_JSON_INVALID','HEUKWOL_JSON_INVALID','HEUKWOL_JSON_INVALID']);
   await heukwolWave({},auth,row._id,true);
   assert.equal(row.savedResult.attempts,1);assert.equal(row.savedResult.transient,4);
-  mocks.generate=async(env,basis,chapter)=>({...chapter,content:'모의 저장본',totalChars:8});
+  mocks.generate=async(env,basis,chapter)=>({...chapter,...voices,content:'모의 저장본',totalChars:8});
   assert.equal((await heukwolWave({},auth,row._id,true)).status,'completed');
   assert.equal(row.savedResult.attempts,0);assert.equal(row.savedResult.transient,0);
 });

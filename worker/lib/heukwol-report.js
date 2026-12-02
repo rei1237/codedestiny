@@ -15,14 +15,14 @@ export const HEUKWOL_TARGET_CHARS = 50000;
 export const HEUKWOL_MIN_CHARS = 40000;
 export const HEUKWOL_CHAPTER_MIN_CHARS = 1500;
 export const HEUKWOL_CHAPTERS = Object.freeze([
-  {key:'temperament',phase:'natal',title:'타고난 성향 · 위기가 반복되는 출발점',focus:'사주 원국의 일간·오행·십성과 자미두수 원국의 궁·별을 각각 읽고 강점이 부담으로 바뀌는 조건을 세밀하게 설명. 같은 명식도 환경과 선택에 따라 다름'},
+  {key:'temperament',phase:'natal',title:'타고난 성향 · 위기가 반복되는 출발점',focus:'사주 원국의 일간·오행·십성과 자미두수 원국의 궁·별을 각각 읽고 강점이 부담으로 바뀌는 조건을 세밀하게 설명. 잘하는 일 한 가지와 그 강점이 부담이 되는 생활 장면을 짝지어 설명하고, 고객이 알아차릴 신호를 제시'},
   {key:'nature-love',phase:'natal',title:'연애 성향 · 가까워질수록 생기는 매듭',focus:'애정 표현·기대·관계 속도·경계의 반복 패턴. 배우자궁과 원국 근거. 상대 마음·외도·이별 확정 금지'},
   {key:'nature-money',phase:'natal',title:'재물 성향 · 돈이 새는 선택의 조건',focus:'재성·비겁 등 실제 십성과 재백궁 근거에서 보이는 소비·책임·확장 습관. 손실 확정·투자 추천 금지'},
   {key:'nature-relationships',phase:'natal',title:'관계 성향 · 책임과 신뢰의 경계',focus:'소통·부탁·갈등·인정 욕구·거절의 반복 패턴. 형제궁·노복궁 등 실제 근거. 피해자 탓 금지'},
   {key:'nature-safety',phase:'natal',title:'사고와 안전 · 서두름과 무리의 경고',focus:'명식과 명반의 긴장 상징을 주의 분산·서두름·과로 같은 점검 질문으로만 해석. 사고 발생·종류·날짜·확률 단정 금지. 실제 생활 위험은 행동·환경으로 확인'},
   {key:'nature-health',phase:'natal',title:'건강과 회복 · 내 리듬을 놓치는 습관',focus:'원국과 질액궁은 전통 상징이며 질병 진단 아님. 생활 리듬·휴식·부담 패턴을 구분하고 실제 증상은 의료진 확인. 질환·장기 이상·수명 예측 금지'},
-  {key:'opening',title:'예고와 선택 사이',focus:'질문에 대한 우선 권고, 올해의 읽는 법과 분석 한계'},
-  ...Array.from({length:12},(_,i)=>({key:`month-${i+1}`,month:i+1,title:`${i+1}월 · 주의 흐름과 대응`,focus:'이 달의 실제 구간별 근거와 생활 징후. 연애·재물·인간관계·일의 핵심 변화, 안전·건강은 생활 점검으로 분리. 피할 선택·확인할 조건·행동 전환 기준'})),
+  {key:'opening',title:'예고와 선택 사이',focus:'질문에 먼저 답하고 annualChecks에서 질문에 맞는 분야 하나를 골라 올해 가장 먼저 조심할 일과 그 달을 짚는다. 사주의 근거와 같은 달 자미두수의 별·궁을 따로 풀고, 두 신호가 다르면 차이를 설명한다. 연이는 강점과 과부하가 갈리는 생활 장면을, 네오는 첫 대응·대화 예시·다시 판단할 조건을 짧은 반말로 쓴다'},
+  ...Array.from({length:12},(_,i)=>({key:`month-${i+1}`,month:i+1,title:`${i+1}월 · 주의 흐름과 대응`,focus:'이 달에 달라지는 생활 장면, 활용할 강점과 주의할 선택. 절입 전후의 사주 월운과 음력 구간의 별·궁을 각각 쉬운 말로 풀고 징후가 약하면 그 정도를 밝힌다. 연애·재물·인간관계·일의 핵심 변화, 안전·건강은 생활 점검으로 분리. 피할 선택·확인할 조건·행동 전환 기준'})),
   {key:'money',title:'돈과 약속의 경계',focus:'금전·계약 점검, 실제로 확인할 문서와 지출 조건. 투자 추천 금지'},
   {key:'love',title:'마음을 지키는 거리',focus:'관계의 속도·기대·상호 확인. 상대 마음 단정 금지'},
   {key:'relationships',title:'책임을 나누는 대화',focus:'부탁과 역할, 경계 설정, 바로 사용할 대화 예시'},
@@ -89,6 +89,18 @@ const DIGEST_RULES = [
   'saju 구간은 절기(절입) 기준 월운이며 음력 월이 아닙니다. 음력 월은 ziwei 구간 when 의 음력 라벨만 쓰세요.',
   '합충형파해는 적힌 두 기둥 사이에만 있습니다. 일간·다른 운으로 옮기지 마세요. 운끼리의 관계는 luckJudgement 이유 문장에 적힌 그대로만 인용하세요.',
 ];
+// Compare months within each tradition. A Ziwei caution breaks a Saju priority tie;
+ // its count never becomes a combined risk score.
+function annualChecks(months) {
+  return DIGEST_DOMAINS.flatMap(id => {
+    const candidates = months.flatMap(m => m.domains.filter(d => d.id===id && Number.isFinite(d.sajuPriority))
+      .map(d => ({month:m.month, domain:d.title, sajuPriority:d.sajuPriority,
+        ziweiCaution:d.ziweiCautions?.[0] || null})));
+    candidates.sort((a,b) => b.sajuPriority-a.sajuPriority ||
+      Number(Boolean(b.ziweiCaution))-Number(Boolean(a.ziweiCaution)) || a.month-b.month);
+    return candidates.slice(0,1);
+  });
+}
 function yearDigest(analysis, chapter, palaceNames) {
   const periods = new Map();
   for (const s of analysis.months.flatMap(m=>m.saju)) for (const p of [s.annual,s.major]) {
@@ -105,7 +117,7 @@ function yearDigest(analysis, chapter, palaceNames) {
       ...(s.luckJudgement?{luckJudgement:{verdict:s.luckJudgement.verdict,reasons:s.luckJudgement.reasons||[]}}:{})})),
     ziwei:ziwei.filter(x=>x.month===m.month).map(({seg:z})=>({id:z.id,when:ziweiWhen(z,analysis.year),marks:z.marks.filter(keepMark).map(markLabel)})),
     ...(domainIds.length?{sajuPriority:Object.fromEntries(m.domains.filter(d=>domainIds.includes(d.id)).map(d=>[d.id,d.sajuPriority]))}:{})}));
-  return {digestRules:DIGEST_RULES,periodLuck:[...periods.values()],...(guides.length?{domainGuides:guides}:{}),months};
+  return {...(chapter.key==='opening'?{annualChecks:annualChecks(analysis.months)}:{}),digestRules:DIGEST_RULES,periodLuck:[...periods.values()],...(guides.length?{domainGuides:guides}:{}),months};
 }
 
 export function chapterEvidence(analysis, chapter) {
@@ -119,7 +131,8 @@ export function chapterEvidence(analysis, chapter) {
     neoBasis:Object.fromEntries(Object.entries(analysis.neoBasis||{}).map(([method,payload])=>[method,
       sliceNeoBasisPayload(payload,chapter.phase==='natal'?'*':['core'])])),
     natalEvidence:[{id:'natal-saju',pillars:analysis.pillars,natal:analysis.natal},{id:'natal-ziwei',palaces,fourTransformations:analysis.chart.fourTransformations}],
-    pillars:analysis.pillars,natal:analysis.natal,...(luckJudgement?{luckJudgement}:{}),
+    // The opening carries the question guide and a full year. Its natal evidence already contains both fields.
+    ...(chapter.key==='opening'?{}:{pillars:analysis.pillars,natal:analysis.natal}),...(luckJudgement?{luckJudgement}:{}),
     ...(months?{months}:yearDigest(analysis,chapter,palaceNames)),
     // Whole natal chart is reserved for the temperament chapter; monthly passages use their actual marks.
     ...(chapter.key==='temperament'?{chart:analysis.chart}:{})};

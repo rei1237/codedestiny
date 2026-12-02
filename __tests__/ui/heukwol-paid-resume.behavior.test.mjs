@@ -101,6 +101,35 @@ test('a failed delivery can retry the same paid request without another gate',as
 });
 
 const generating=(n,id='heukwol:paid')=>({ok:true,id,status:'generating',completedChapters:n,totalChapters:27});
+test('late receipt and duplicate checkout callback resume the original purchase',async()=>{
+ let attempts=0;
+ const f=await fixture({respond:async url=>url.endsWith('/start')
+   ?(++attempts===1?{status:402,data:{code:'PAYMENT_REQUIRED'}}:{data:completed}):null});
+ try{
+  await f.begin();assert.equal(f.runtime.input.requireRecordedPass,true);
+  await act(async()=>f.gate.resolve({ok:true}));
+  assert.equal(document.querySelector('textarea'),null);
+  let callback;await act(async()=>{callback=f.runtime.handler(f.runtime.input.resume);});
+  await until(()=>document.body.textContent.includes('저장된 상담 본문'));
+  assert.equal(await callback,true);assert.equal(f.runtime.gateCalls,1);assert.equal(attempts,2);
+  const requests=f.calls.filter(c=>c.url.endsWith('/start')).map(c=>c.body);
+  assert.deepEqual(requests[0],requests[1]);
+ }finally{await f.close();}
+});
+
+test('unconfirmed receipt stops polling and offers only the original order',async()=>{
+ let ready=false;
+ const f=await fixture({respond:async url=>url.endsWith('/start')?(ready?{data:completed}:{status:402,data:{code:'PAYMENT_REQUIRED'}}):null});
+ try{
+  await f.begin();await act(async()=>f.gate.resolve({ok:true}));
+  await until(()=>Boolean(button('같은 주문 다시 확인하기')),13000);
+  assert.equal(document.querySelector('textarea'),null);
+  assert.equal(f.calls.filter(c=>c.url.endsWith('/start')).length,4);
+  ready=true;await act(async()=>button('같은 주문 다시 확인하기').click());
+  assert.match(document.body.textContent,/저장된 상담 본문/);
+  assert.equal(f.runtime.gateCalls,1);
+ }finally{await f.close();}
+});
 const resultUrl='https://mock.test/heukwol/?result=heukwol%3Apaid';
 async function until(check,ms=9000){const end=Date.now()+ms;while(!check()){if(Date.now()>end)throw new Error('timed out: '+document.body.textContent.slice(0,200));await act(async()=>{await new Promise(r=>setTimeout(r,40));});}}
 
@@ -168,11 +197,11 @@ test('once payment is confirmed a generating screen replaces the form, and a fai
  const f=await fixture();try{
   await f.begin();
   await act(async()=>f.gate.resolve({ok:true}));
-  assert.match(document.body.textContent,/결제를 확인했어요/);
+  assert.match(document.body.textContent,/결제 내역을 확인하고 있어요/);
   assert.equal(document.querySelector('textarea'),null,'a paid user must not see the question form again');
   await act(async()=>f.start.reject(new Error('상담 연결을 다시 확인해 주세요.')));
   assert.equal(document.querySelector('textarea'),null);
-  const retry=[...document.querySelectorAll('button')].find(b=>b.textContent==='다시 시도하기');assert.ok(retry,'the retry must stay on the generating screen');
+  const retry=[...document.querySelectorAll('button')].find(b=>b.textContent==='같은 주문 다시 확인하기');assert.ok(retry,'the retry must stay on the generating screen');
   f.runtime.fetch=async()=>({ok:true,json:async()=>completed});
   await act(async()=>retry.click());
   await until(()=>/저장된 상담 본문/.test(document.body.textContent));

@@ -4,7 +4,7 @@ import {createTypesetWriter,paintPaper,drawFooters,PdfFontError} from '@/lib/pdf
 /** Saved text, not a newly generated reading or a huge DOM screenshot. */
 export async function exportHeukwolPdf(report:HeukwolReport,isCurrent:()=>boolean){
  const {jsPDF}=await import('jspdf');const pdf=new jsPDF('p','mm','a4');
- const fonts=await registerPdfFontsSafely(pdf);if(!fonts)throw new PdfFontError();if(!isCurrent())return;
+ const fonts=await registerPdfFontsSafely(pdf,{only:['heukwol']});if(!fonts)throw new PdfFontError();if(!isCurrent())return;
  paintPaper(pdf);const writer=createTypesetWriter(pdf,fonts);
  writer.heading(report.title,20);writer.body('연이의 해석 · 네오의 대응');writer.body(report.analysis.limitation);writer.body(`상담 질문: ${report.question}`);
  for(const c of report.chapters){if(!isCurrent())return;writer.chapter('',c.title);writer.heading('흑월의 예고',12);writer.body(c.warning);writer.heading('연이의 해석',12);writer.body(c.interpretation);writer.heading('네오의 대응',12);writer.body(c.strategy);if(c.checkpoints?.length){writer.heading('다시 확인할 기준');c.checkpoints.forEach((line,i)=>writer.body(`${i+1}. ${line}`));}}

@@ -418,6 +418,8 @@ export type BillingCoinGateInput = {
   forceDeduct?: boolean;
   deferUsage?: boolean;
   usagePolicy?: string;
+  /** Require the server receipt before starting paid work. */
+  requireRecordedPass?: boolean;
   executionKey?: string;
   paymentMode?: string;
   allowedPaymentModes?: string[];
@@ -4367,7 +4369,7 @@ async function runBillingCoinGateInternal(input: BillingCoinGateInput): Promise<
     // 낙관적 pass 즉시 허용: 로컬 구독 스냅샷이 pass 커버를 확인하면(snapshotPassServerCheckFirst) coin-gate
     // 왕복을 기다리지 않고 즉시 pass 통과를 반환하고, coin-gate는 백그라운드로 기록한다(정적 경로와 동일 정책).
     // 정확성: 잔액은 실제 현재 값(pass는 무료라 불변), 백그라운드 미커버(402) 시 낙관적 허용 비활성화+세션 갱신.
-    if (snapshotPassServerCheckFirst && passAccessEligible && !explicitPaymentMode && input.forceDeduct !== false && !isOptimisticPassTemporarilyDisabled()) {
+    if (snapshotPassServerCheckFirst && passAccessEligible && !explicitPaymentMode && input.forceDeduct !== false && !input.requireRecordedPass && !isOptimisticPassTemporarilyDisabled()) {
       markPaymentRequestedOnce();
       const optimisticTier = eligibility?.pass.tier || initialSnapshot?.tier || "";
       const optimisticFeatureKey = toText(input.featureKey || featureId);
@@ -4790,6 +4792,7 @@ async function runBillingCoinGateInternal(input: BillingCoinGateInput): Promise<
         passAccessEligible
         && !explicitPaymentMode
         && input.forceDeduct !== false
+        && !input.requireRecordedPass
         && !isOptimisticPassTemporarilyDisabled()
         && !isDefinitiveBillingAnswer(parsed.status, code)
       ) {

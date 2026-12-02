@@ -24,8 +24,12 @@ export async function prepareHeukwol(env,auth,body,orderId){
   catch(e){throw new TossError(e.message==='HEUKWOL_BIRTH_TIME_REQUIRED'?'BIRTH_TIME_REQUIRED':'INVALID_INPUT',400);}
   return prepareNativeConsultation(env,auth,{...input,analysis,planVersion:heukwolDeliveryV2Enabled(env)?HEUKWOL_DELIVERY_PLAN_VERSION:1},orderId,contract,'heukwol');
 }
+function orderedCheckpoints(chapters){
+  return HEUKWOL_CHAPTERS.map(({key})=>chapters.find(c=>c?.key===key&&
+    ['warning','interpretation','strategy'].every(field=>typeof c[field]==='string'&&c[field].trim()))).filter(Boolean);
+}
 export function heukwolView(row){
-  const progress=row.savedResult||{},chapters=progress.chapters||[];
+  const progress=row.savedResult||{},chapters=progress.completedAt?(progress.chapters||[]):orderedCheckpoints(progress.chapters||[]);
   const report=progress.completedAt?{reportId:row._id,title:row.input.year+' 흑월의 경고',year:row.input.year,question:row.input.question,
     analysis:row.input.analysis,totalChars:chapters.reduce((sum,c)=>sum+c.totalChars,0),chapters,generatedAt:progress.completedAt}:null;
   return {ok:true,id:row._id,year:row.input.year,status:report?'completed':progress.failed?'failed':'generating',
@@ -67,7 +71,7 @@ export async function heukwolWave(env,auth,id,advance){
   // S16(2026-11-19): 2판도 장을 건너뛰지 않는다. 라운드(3번 시도)를 다 쓴 장은 다음 라운드에 다시 쓰고,
   // 라운드 3번을 넘기면 본문 없이 실패(GENERATION_FAILED)로 닫는다. 27장이 다 채워졌을 때만 완료로 전달한다.
   // 옛 진행 중 행의 skipped 장은 다시 대기 장으로 돌아간다. 이미 completedAt 이 있는 저장본은 heukwolView 가 그대로 연다.
-  const progress=locked.savedResult||{},chapters=[...(progress.chapters||[])],rounds={...(progress.rounds||{})};
+  const progress=locked.savedResult||{},chapters=orderedCheckpoints(progress.chapters||[]),rounds={...(progress.rounds||{})};
   const next=HEUKWOL_CHAPTERS.find(c=>!chapters.some(done=>done.key===c.key));
   const v2=locked.input.planVersion===HEUKWOL_DELIVERY_PLAN_VERSION;
   let attempts=progress.attempts||0,transient=Number(progress.transient||0),failed=false,lastIssue='';
@@ -89,9 +93,9 @@ export async function heukwolWave(env,auth,id,advance){
   // Reopening keeps the original delivery window. Older, ongoing orders use their
   // original intent timestamp when no first-wave checkpoint exists.
   const retryUntil=progress.retryUntil||retryRefundAt({createdAt:row.savedResult&&row.createdAt||started}).toISOString();
-  const savedResult={chapters,rounds,attempts,transient,lastIssue,failed,retryUntil};
+  const savedResult={chapters:orderedCheckpoints(chapters),rounds,attempts,transient,lastIssue,failed,retryUntil};
   if(failed&&next)savedResult.failedAt=new Date().toISOString();
-  if(!failed&&chapters.length===HEUKWOL_CHAPTERS.length){
+  if(!failed&&savedResult.chapters.length===HEUKWOL_CHAPTERS.length){
     const totalChars=chapters.reduce((sum,c)=>sum+c.totalChars,0);
     if(!v2&&totalChars<HEUKWOL_MIN_CHARS)savedResult.failed=true;
     else savedResult.completedAt=new Date().toISOString();

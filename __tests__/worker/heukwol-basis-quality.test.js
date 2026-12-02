@@ -26,6 +26,29 @@ test('Heukwol uses the same Ming-palace axis adapter as the existing Neo strateg
   expect(JSON.stringify(expected)).toContain('삼방사정(명궁)');
 });
 
+test('two profiles and years supply distinct natal, annual and monthly evidence to their chapters',()=>{
+  const other=buildHeukwolAnalysis(heukwolProfileBirth({gender:'M',birth:{year:1984,month:2,day:3,hour:4,minute:10,timeUnknown:false,calType:'solar'}}),2026,now);
+  const pair=chapter=>[analysis,other].map(a=>chapterEvidence(a,chapter));
+  const [natalA,natalB]=pair(HEUKWOL_CHAPTERS[0]);
+  expect(natalA.natalEvidence[0].pillars).not.toEqual(natalB.natalEvidence[0].pillars);
+  expect(natalA.natalEvidence[1].palaces).not.toEqual(natalB.natalEvidence[1].palaces);
+  const [yearA,yearB]=pair(HEUKWOL_CHAPTERS.find(c=>c.key==='opening'));
+  expect(yearA.luckJudgement.year.pillar).not.toEqual(yearB.luckJudgement.year.pillar);
+  expect(yearA.annualChecks).not.toEqual(yearB.annualChecks);
+  expect(yearA.annualChecks).toHaveLength(4);
+  for(const check of yearA.annualChecks){
+    const domain=analysis.months[check.month-1].domains.find(d=>d.title===check.domain);
+    expect(check.sajuPriority).toBe(Math.max(...analysis.months.map(m=>m.domains.find(d=>d.id===domain.id).sajuPriority)));
+    expect(check.ziweiCaution).toEqual(domain.ziweiCautions[0]||null);
+  }
+  for(const chapter of HEUKWOL_CHAPTERS.filter(c=>c.month)){
+    const [a,b]=pair(chapter);
+    expect(a.months[0].month).toBe(chapter.month);
+    expect(a.months[0].saju).not.toEqual(b.months[0].saju);
+    expect(a.months[0].ziwei).not.toEqual(b.months[0].ziwei);
+  }
+});
+
 test('all chapters share a cacheable instruction prefix while personal evidence stays request-specific', () => {
   for (const chapter of HEUKWOL_CHAPTERS) {
     const prompt = heukwolPrompt(analysis, chapter, '검수 질문', [{ title: '이전 장', strategy: '이전 조언' }]);

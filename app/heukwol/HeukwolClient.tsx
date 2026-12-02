@@ -14,6 +14,8 @@ import type {HeukwolState} from './types';
 import styles from './heukwol.module.css';
 
 const FEATURE='heukwol-warning-consultation';
+const RECEIPT_RETRY_DELAYS=[1000,2500,5000];
+const INPUT_ERRORS=new Set(['INVALID_REQUEST','INVALID_INPUT','INVALID_QUESTION','PROFILE_REQUIRED','BIRTH_TIME_REQUIRED']);
 type Input={profileId:string;year:number;question:string;requestId:string};
 type Pricing={cost:number;amountKRW:number;displayPrice:string};
 type ApiError=Error&{code?:string;status?:number};
@@ -60,7 +62,7 @@ export default function HeukwolClient(){
     catch(e){
      const {code,status}=e as ApiError;
      // 종결 실패는 서버가 닫은 상태(다시 시도 보류 또는 환불)를 다시 읽어 그 안내로 바꾼다.
-     if(code==='HEUKWOL_DELIVERY_FAILED'){const id=current.id;current=await api(`result?id=${encodeURIComponent(id)}`).catch(()=>({...current,status:'failed' as const}));continue;}
+     if(code==='HEUKWOL_DELIVERY_FAILED'){const id=current.id;current=await api(`result?id=${encodeURIComponent(id)}`);continue;}
      // 일시 장애(5xx·네트워크·진행 상태 경합)는 생성 화면을 유지한 채 몇 번 더 이어 간다. 서버 복구 cron 도 같은 상담을 이어 쓴다.
      if(status&&status<500&&code!=='EXECUTION_CHANGED'||++misses>3)throw e;
      setMessage('연결을 다시 확인하고 있어요. 완성된 장은 보관돼 있어요.');
@@ -72,16 +74,31 @@ export default function HeukwolClient(){
  // 복구 폴링·수동 재개·뒤늦은 PG 콜백은 같은 요청의 실행 하나를 공유한다.
  const deliver=useCallback((input:Input)=>{
   const account=readDestinyProfileAccountId(),epoch=authEpoch.current,existing=delivery.current;
-  setShowForm(true);setPaid(true);setMessage('상담을 준비하고 있어요. 완성된 장은 차례로 저장해요.');
   if(existing?.requestId===input.requestId&&existing.account===account&&existing.epoch===epoch)return existing.promise;
   const current=()=>mounted.current&&epoch===authEpoch.current&&account===readDestinyProfileAccountId();
+  setShowForm(true);setPaid(true);setMessage('상담을 준비하고 있어요. 완성된 장은 차례로 저장해요.');
   const promise=(async()=>{
-   const started=await api('start',input);if(!current())return false;
-   await receive(started);return current();
+   for(let attempt=0;current();attempt++){
+    let started:HeukwolState;
+    try{started=await api('start',input);}
+    catch(error){
+     const {code,status}=error as ApiError;
+     if(code!=='PAYMENT_REQUIRED'||(status!==402&&status!==503))throw error;
+     if(!current())return false;
+     if(attempt>=RECEIPT_RETRY_DELAYS.length)throw new Error('이 주문의 이용 내역을 아직 확인하지 못했어요. 잠시 후 같은 주문으로 다시 확인해 주세요.');
+     setMessage('이 주문의 이용 내역을 확인한 뒤 상담을 이어갈게요.');
+     await new Promise(resolve=>setTimeout(resolve,RECEIPT_RETRY_DELAYS[attempt]));
+     continue;
+    }
+    if(!current())return false;
+    setMessage('');
+    await receive(started);return current();
+   }
+   return false;
   })().catch(error=>{
    if(delivery.current?.promise===promise)delivery.current=null;
    // 입력을 고쳐야 하는 거절(4xx)만 폼으로 돌린다. 일시 장애는 생성 화면에서 같은 요청으로 다시 시도한다.
-   const status=(error as ApiError).status;if(current()&&status&&status<500)setPaid(false);
+   if(current()&&INPUT_ERRORS.has((error as ApiError).code||''))setPaid(false);
    throw error;
   });
   delivery.current={requestId:input.requestId,account,epoch,promise};return promise;
@@ -144,7 +161,7 @@ export default function HeukwolClient(){
    const prepared=await api('prepare',input);if(!current())return;
    if(prepared.id){await receive(prepared);return;}
    const price=prepared.pricing as Pricing;setPricing(price);
-   const gate=await runPaidAccessGate({featureKey:FEATURE,profileId,reason:'흑월의 경고',requestId:input.requestId,cost:price.cost,amountKRW:price.amountKRW,
+   const gate=await runPaidAccessGate({featureKey:FEATURE,requireRecordedPass:true,profileId,reason:'흑월의 경고',requestId:input.requestId,cost:price.cost,amountKRW:price.amountKRW,
     resume:{kind:'heukwol',action:'start',args:{payload:JSON.stringify(input)}}});
    if(!current()||pending.current?.requestId!==input.requestId)return;if(!gate.ok)throw new Error(gate.error?.message||'결제가 완료되지 않았어요.');
    await deliver(input);
@@ -175,7 +192,7 @@ export default function HeukwolClient(){
   <section className={styles.invitation}><h2>아직 쓰이지 않은<br/>당신의 다음 장</h2><p>타고난 성향과 반복되는 선택부터 살펴봐요.<br/>연애·재물·인간관계·안전·건강의 점검과<br/>선택한 해의 열두 달 대응을 27장에 담아요.</p><a className={styles.primary} href="#heukwol-profile">저장한 프로필 선택하기</a><p>단건 {priceLabel} · 약 5만 자 · 월별 리포트와 PDF</p></section></>}
   <section id="heukwol-profile" className={styles.form}>
    {showForm&&<h1>흑월의 경고</h1>}
-   {state?<>{state.status==='generating'&&<MasterRoomScene master="heukwol"/>}<h2>{state.status==='completed'?'상담을 완성했어요':state.status==='failed'?(state.retry?.available?'상담서 작성이 잠시 멈췄어요':'상담서를 완성하지 못했어요'):'당신의 대응 상담서를 쓰고 있어요'}</h2>{state.status==='failed'?(state.retry?.available?<><p role="alert">{RETRY_NOTICE}</p><p>{state.completedChapters} / {state.totalChapters}장 보관</p><button className={styles.primary} onClick={retryFree} disabled={busy}>{busy?'처리 중':'다시 시도 · 추가 결제·차감 없음'}</button><button type="button" className={styles.secondary} onClick={refundInstead} disabled={busy}>다시 시도 대신 환불 요청</button></>:<p role="alert">{REFUND_NOTICE[state.refundStatus||'pending']}</p>):<><p role="status">{state.completedChapters} / {state.totalChapters}장 저장</p><progress max={state.totalChapters} value={state.completedChapters}/></>}{state.status==='generating'&&<button className={styles.primary} onClick={resume} disabled={busy}>{busy?'작성 중':'이어서 작성하기'}</button>}<a href="/records/">보관함에서 확인하기</a></>:paid?<><Image className={styles.writingScene} src="/images/consultation-webtoons/heukwol/portraits/moon-library.webp" alt="흑월 상담의 결과를 정리하는 달빛 서재" width={900} height={1600} sizes="(max-width: 600px) 90vw, 420px"/><h2>결제를 확인했어요. 상담서를 쓰기 시작했어요</h2><progress/>{!busy&&<button className={styles.primary} onClick={()=>{if(pending.current&&!flight.current)void runPaid(pending.current);}}>다시 시도하기</button>}<a href="/records/">보관함에서 확인하기</a></>:<><header className={styles.formHeading}><svg aria-hidden="true" viewBox="0 0 48 48" width="40" height="40" fill="none"><path d="M33 8a18 18 0 1 0 7 28A19 19 0 0 1 33 8Z" stroke="currentColor" strokeWidth="1.2"/><path d="m35 17 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" stroke="currentColor" strokeWidth="1.2"/></svg><h2>당신의 흐름을 함께 살펴봐요</h2><p>사주와 자미두수의 월별 비교를 위해<br/>출생 시각이 기록된 프로필을 골라 주세요.</p></header><div className={styles.profileEntry}><SavedBirthProfilePicker locale="ko" disabled={busy} onClear={()=>setProfileId('')} onSelect={(_seed,profile)=>setProfileId(String(profile.profileId||profile.id||''))}/><button type="button" className={styles.secondary} disabled={busy} aria-expanded={adding} aria-controls="heukwol-new-profile" onClick={()=>setAdding(!adding)}>{adding?'입력 닫기':'새 프로필 만들기'}</button>{adding&&<div id="heukwol-new-profile" className={styles.newProfile}><ProfileForm locale="ko" surface="paper" onSaved={profile=>{setProfileId(String(profile.profileId||profile.id||''));setAdding(false);}}/></div>}</div>
+   {state?<>{state.status==='generating'&&<MasterRoomScene master="heukwol"/>}<h2>{state.status==='completed'?'상담을 완성했어요':state.status==='failed'?(state.retry?.available?'상담서 작성이 잠시 멈췄어요':'상담서를 완성하지 못했어요'):'당신의 대응 상담서를 쓰고 있어요'}</h2>{state.status==='failed'?(state.retry?.available?<><p role="alert">{RETRY_NOTICE}</p><p>{state.completedChapters} / {state.totalChapters}장 보관</p><button className={styles.primary} onClick={retryFree} disabled={busy}>{busy?'처리 중':'다시 시도 · 추가 결제·차감 없음'}</button><button type="button" className={styles.secondary} onClick={refundInstead} disabled={busy}>다시 시도 대신 환불 요청</button></>:<p role="alert">{REFUND_NOTICE[state.refundStatus||'pending']}</p>):<><p role="status">{state.completedChapters} / {state.totalChapters}장 저장</p><progress max={state.totalChapters} value={state.completedChapters}/></>}{state.status==='generating'&&<button className={styles.primary} onClick={resume} disabled={busy}>{busy?'작성 중':'이어서 작성하기'}</button>}<a href="/records/">보관함에서 확인하기</a></>:paid?<><Image className={styles.writingScene} src="/images/consultation-webtoons/heukwol/portraits/moon-library.webp" alt="흑월 상담의 결과를 정리하는 달빛 서재" width={900} height={1600} sizes="(max-width: 600px) 90vw, 420px"/><h2>결제 내역을 확인하고 있어요</h2><progress/>{!busy&&<button className={styles.primary} onClick={()=>{if(pending.current&&!flight.current)void runPaid(pending.current);}}>같은 주문 다시 확인하기</button>}<a href="/records/">보관함에서 확인하기</a></>:<><header className={styles.formHeading}><svg aria-hidden="true" viewBox="0 0 48 48" width="40" height="40" fill="none"><path d="M33 8a18 18 0 1 0 7 28A19 19 0 0 1 33 8Z" stroke="currentColor" strokeWidth="1.2"/><path d="m35 17 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" stroke="currentColor" strokeWidth="1.2"/></svg><h2>당신의 흐름을 함께 살펴봐요</h2><p>사주와 자미두수의 월별 비교를 위해<br/>출생 시각이 기록된 프로필을 골라 주세요.</p></header><div className={styles.profileEntry}><SavedBirthProfilePicker locale="ko" disabled={busy} onClear={()=>setProfileId('')} onSelect={(_seed,profile)=>setProfileId(String(profile.profileId||profile.id||''))}/><button type="button" className={styles.secondary} disabled={busy} aria-expanded={adding} aria-controls="heukwol-new-profile" onClick={()=>setAdding(!adding)}>{adding?'입력 닫기':'새 프로필 만들기'}</button>{adding&&<div id="heukwol-new-profile" className={styles.newProfile}><ProfileForm locale="ko" surface="paper" onSaved={profile=>{setProfileId(String(profile.profileId||profile.id||''));setAdding(false);}}/></div>}</div>
    <label className={styles.yearField}>살펴볼 연도<select value={year} disabled={busy} onChange={e=>setYear(Number(e.target.value))}>{Array.from({length:10},(_,i)=><option key={i} value={firstYear.current+i}>{firstYear.current+i}년</option>)}</select></label>
    <label className={styles.questionField}>어떤 일을 겪었고, 무엇이 걱정되나요?<textarea value={question} onChange={e=>setQuestion(e.target.value)} disabled={busy} aria-describedby="heukwol-question-help" minLength={12} maxLength={3000} placeholder="실제로 겪은 일과 앞으로 걱정되는 일을 나눠 적어 주세요."/></label>
    <p className={styles.inputHint} id="heukwol-question-help">12~3,000자 · 현재 {question.trim().length}자</p><p className={styles.methodNote}>사주 절입 구간과 자미두수 음력 구간의 근거를 구분해요. 주의 지표는 실제 사고나 손실의 발생 확률이 아니에요.</p>

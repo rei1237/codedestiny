@@ -15,6 +15,7 @@ const FOOTER_BASELINE_MM = PAGE_HEIGHT_MM - 12;
 const PDF_FONT_FILES = {
   title: { file: "Mulmaru.ttf", family: "CodeDestinyPdfTitle" },
   body: { file: "Paperlogy-5Medium.ttf", family: "CodeDestinyPdfBody" },
+  heukwol: { file: "NotoSansKR-report.ttf", family: "CodeDestinyHeukwol" },
 } as const;
 
 type PdfFontKey = keyof typeof PDF_FONT_FILES;
@@ -63,7 +64,8 @@ async function loadFontBase64Map(keys: readonly PdfFontKey[]): Promise<Partial<P
   const entries = await Promise.all(keys.map(async key => {
     const { file } = PDF_FONT_FILES[key];
     fontBase64Promises[key] ??= (async () => {
-      const response = await fetch(buildAssetsPublicUrl(file), { cache: "force-cache" });
+      const url = key === "heukwol" ? `/assets/fonts/heukwol/${file}` : buildAssetsPublicUrl(file);
+      const response = await fetch(url, { cache: "force-cache" });
       if (!response.ok) throw new Error(`font fetch failed: ${file}`);
       return arrayBufferToBase64(await response.arrayBuffer());
     })();
@@ -92,7 +94,7 @@ export function prefetchPdfFonts(keys: readonly PdfFontKey[]): void {
  * title 은 본문 글꼴 이름을 돌려줘 호출부가 같은 모양을 유지한다.
  */
 export async function registerPdfFontsSafely(pdf: JsPDFInstance, { only }: { only?: readonly PdfFontKey[] } = {}): Promise<{ title: string; body: string } | null> {
-  const keys = only?.length ? only : (Object.keys(PDF_FONT_FILES) as PdfFontKey[]);
+  const keys: readonly PdfFontKey[] = only?.length ? only : ["title", "body"];
   try {
     const base64Map = await loadFontBase64Map(keys);
     for (const key of keys) {
@@ -100,7 +102,7 @@ export async function registerPdfFontsSafely(pdf: JsPDFInstance, { only }: { onl
       pdf.addFileToVFS(file, base64Map[key]!);
       pdf.addFont(file, family, "normal");
     }
-    const body = keys.includes("body") ? PDF_FONT_FILES.body.family : PDF_FONT_FILES.title.family;
+    const body = keys.includes("heukwol") ? PDF_FONT_FILES.heukwol.family : keys.includes("body") ? PDF_FONT_FILES.body.family : PDF_FONT_FILES.title.family;
     return { title: keys.includes("title") ? PDF_FONT_FILES.title.family : body, body };
   } catch (error) {
     for (const key of keys) delete fontBase64Promises[key]; // 실패한 요청을 캐시하지 않아 다음 저장에서 다시 시도할 수 있다.
