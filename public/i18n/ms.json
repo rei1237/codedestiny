@@ -2786,6 +2786,29 @@
       "roadmap": "Pelan perkembangan mengikut peringkat · Panduan untuk ibu bapa",
       "price": "{amount} KRW · Jualan belum dibuka",
       "cta": "Buka peta masa depan anak saya"
+    },
+    "consultationShelf": {
+      "saju": "Adakah kerja ini sesuai dengan saya?",
+      "tarot": "Patutkah saya menghantar mesej dahulu?",
+      "ziwei": "Mengapa saya diam dalam mesyuarat?",
+      "sukuyo": "Mengapa saya yang selalu mengajak berjumpa?",
+      "vedic": "Adakah sekarang masa untuk belajar sesuatu yang baharu?",
+      "astrology": "Saya yang mengajak keluar. Mengapa sekarang saya mahu duduk di rumah?",
+      "pause": "Jeda pertukaran automatik",
+      "play": "Mulakan pertukaran automatik",
+      "starlight": "Sifat semula jadi anak",
+      "learning": "Cara anak belajar",
+      "talent": "Menemukan bakat",
+      "future": "Peta masa depan",
+      "seasons": "Musim pertumbuhan",
+      "parent": "Panduan ibu bapa",
+      "roadmap": "Pelan perkembangan",
+      "letter": "Surat daripada Neo",
+      "choose": "Pilih bacaan",
+      "draw": "Cabut sekeping kad",
+      "opening": "Persoalannya",
+      "clue": "Petunjuk bacaan",
+      "finale": "Babak terakhir"
     }
   },
   "terms": {

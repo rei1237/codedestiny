@@ -90,7 +90,8 @@ test('a launch requires a published matching policy, provider notice, measured p
     expect(resolveYeoniBeautySaleTerms({ ...settings, saleTerms: { ...saleTerms, ...replacement } }, policy)).toBeNull();
   }
   expect(resolveYeoniBeautySaleTerms(settings, { ...policy, published: false })).toBeNull();
-  expect(resolveYeoniBeautySaleTerms({ ...settings, externalAiEnabled: false }, policy)).toBeNull();
+  expect(resolveYeoniBeautySaleTerms({ ...settings, fulfillment: 'external', externalAiEnabled: false }, policy)).toBeNull();
+  expect(resolveYeoniBeautySaleTerms({ ...settings, fulfillment: 'natal-aura-v4', externalAiEnabled: false }, policy)).toEqual(saleTerms);
   expect(resolveYeoniBeautySaleTerms({ ...settings, newSalesEnabled: false }, policy)).toBeNull();
 });
 

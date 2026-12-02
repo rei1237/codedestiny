@@ -1,3 +1,4 @@
+import BasicFortuneStory from "../../components/BasicFortuneStory";
 import Link from "next/link";
 import GuideCta from "../../components/GuideCta";
 import { GUIDE_CTA_TARGETS } from "../../components/guide-cta-targets";
@@ -122,6 +123,8 @@ export default function VedicGuidePage() {
           베다 점성술(조티쉬)은 태어난 순간의 하늘을 실제 별자리 위치에 맞춘 사이더리얼 황도대에 옮기고, 동쪽 지평선의 라그나를 1하우스로 삼아 행성을 배치한 뒤, 달이 머문 나크샤트라와 그 지배 행성에서 시작하는 다샤로 시기를 읽는 인도 전통의 별자리 해석 체계입니다. 꿀꿀운세는 이 오래된 언어를 현실 판단과 함께 참고할 수 있는 상담형 해석으로 풀어냅니다.
         </p>
       </header>
+      <BasicFortuneStory id="vedic" />
+      <div id="guide-body" />
 
       <ContentIntegrityNote
         contentSource="authored"

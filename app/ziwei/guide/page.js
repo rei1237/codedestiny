@@ -1,3 +1,4 @@
+import BasicFortuneStory from "../../components/BasicFortuneStory";
 import Link from "next/link";
 import GuideCta from "../../components/GuideCta";
 import { GUIDE_CTA_TARGETS } from "../../components/guide-cta-targets";
@@ -105,6 +106,8 @@ export default function ZiweiGuidePage() {
           자미두수는 태어난 순간의 별자리를 12개의 궁으로 펼쳐, 삶의 여러 방이 어떤 빛을 받고 있는지 살피는 동양 점술 체계입니다. 꿀꿀운세는 명반을 단정의 도구가 아니라, 일과 관계, 마음의 방향을 차분히 정리하는 상징 지도로 안내합니다.
         </p>
       </header>
+      <BasicFortuneStory id="ziwei" />
+      <div id="guide-body" />
 
       <ContentIntegrityNote
         contentSource="authored"

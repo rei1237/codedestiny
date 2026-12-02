@@ -1,3 +1,4 @@
+import { isV2OrderId } from '../payments/order-id.js';
 import { createHash, randomUUID } from 'node:crypto';
 import { connectDb, withMongoRetry } from './db.js';
 import { GgulDeliveryJob } from './ggul-delivery-model.js';
@@ -76,6 +77,22 @@ export async function consumeGgulDeliveryQueue(batch, env, options = {}) {
   const model = options.model || GgulDeliveryJob, read = options.read || readGgulDelivery;
   await (options.connectDb || connectDb)(env);
   for (const message of batch.messages) {
+    if (message.body?.version === 1 && typeof message.body.fusionFollowupId === 'string' && /^[a-zA-Z0-9-]{8,120}$/.test(message.body.fusionFollowupId)) {
+      try {
+        const { deliverFusionFollowup } = await import('./fusion-followup.js');
+        await deliverFusionFollowup(env, message.body.fusionFollowupId);
+        message.ack();
+      } catch { message.retry({ delaySeconds: 30 }); }
+      continue;
+    }
+    if (message.body?.version === 1 && isV2OrderId(message.body.paidOrderId)) {
+      try {
+        const dispatch = options.dispatchOrder || (await import('../payments/consultation-dispatch.js')).dispatchConsultationOrder;
+        await dispatch(env, message.body.paidOrderId);
+        message.ack();
+      } catch { message.retry({ delaySeconds: 30 }); }
+      continue;
+    }
     if (message.body?.version === 1 && /^[a-f0-9]{64}$/.test(message.body?.intentId || '')) {
       try {
         const process = options.processPrepared || (await import('./ggul-prepared-delivery.js')).processPreparedGgulDelivery;

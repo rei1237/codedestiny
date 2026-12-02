@@ -27,10 +27,11 @@ function payload(group) {
 }
 
 // 1) 목표·묶음
-assert.equal(Object.values(targets).reduce((a, b) => a + b, 0), 70800);
+assert.equal(targets.integratedReading, 8000);
+assert.equal(Object.values(targets).reduce((a, b) => a + b, 0), 71800);
 const stageOne = fusionGroupsForStage(1, context), stageTwo = fusionGroupsForStage(2, context), all = [...stageOne, ...stageTwo];
 assert.equal(all.length, 14);
-assert.equal(all.reduce((sum, g) => sum + premiumGroupTarget(g, context), 0), 70800);
+assert.equal(all.reduce((sum, g) => sum + premiumGroupTarget(g, context), 0), 71800);
 assert.deepEqual(stageTwo.filter(g => g.optional).flatMap(g => g.keys).sort(), [...FUSION_DOMAIN_KEYS].sort(), 'every domain chapter belongs to one optional group');
 assert.equal(fusionGroupsForStage(2, { ...context, reportVersion: FUSION_PREMIUM_VERSION }).length, 3, 'v1 stage two is untouched');
 // 🔴 무성은 미성년 캐릭터 — 연애·결혼·건강 장을 맡지 않는다.
@@ -121,5 +122,5 @@ try {
   for (const key of FUSION_DOMAIN_KEYS) assert(mock[key]?.content?.length > 1000, `mock ${key}`);
   const mockV1 = await generateFusionFortuneWithMockLLM({ context: { ...context, reportVersion: FUSION_PREMIUM_VERSION } });
   assert.equal(mockV1.loveSection, undefined);
-  console.log('[fusion-premium-v2] PASS: 70.8k targets, 14 groups (saju first, required before domains, domains on Flash), shared system prompt and cache prefix, Korean-only master voices, degraded delivery on a failed domain chapter (mock only)');
+  console.log('[fusion-premium-v2] PASS: 71.8k targets, 14 groups (saju first, required before domains, domains on Flash), shared system prompt and cache prefix, Korean-only master voices, degraded delivery on a failed domain chapter (mock only)');
 } finally { globalThis.fetch = originalFetch; }

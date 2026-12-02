@@ -2786,6 +2786,29 @@
       "roadmap": "Un parcours de développement par étapes · Un guide pour les parents",
       "price": "{amount} KRW · Pas encore en vente",
       "cta": "Ouvrir la carte d’avenir de mon enfant"
+    },
+    "consultationShelf": {
+      "saju": "Ce travail me convient-il ?",
+      "tarot": "Et si j’envoyais le premier message ?",
+      "ziwei": "Pourquoi est-ce que je me tais en réunion ?",
+      "sukuyo": "Pourquoi est-ce toujours moi qui propose de se voir ?",
+      "vedic": "Est-ce le bon moment pour apprendre quelque chose ?",
+      "astrology": "J’ai proposé cette sortie. Pourquoi ai-je envie de rester chez moi ?",
+      "pause": "Suspendre le défilement",
+      "play": "Lancer le défilement",
+      "starlight": "Les dispositions de votre enfant",
+      "learning": "Sa manière d’apprendre",
+      "talent": "Découvrir ses talents",
+      "future": "Une carte pour demain",
+      "seasons": "Les saisons de la croissance",
+      "parent": "Repères pour les parents",
+      "roadmap": "Les étapes du parcours",
+      "letter": "Une lettre de Neo",
+      "choose": "Choisir une consultation",
+      "draw": "Tirer une carte",
+      "opening": "La question",
+      "clue": "Les indices",
+      "finale": "La dernière scène"
     }
   },
   "terms": {

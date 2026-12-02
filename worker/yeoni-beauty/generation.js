@@ -1,3 +1,4 @@
+import { buildAuraLetter } from './aura.js';
 import {
   buildYeoniBeautyAiInput,
   parseYeoniBeautyPreferences,
@@ -193,7 +194,16 @@ function snapshotHash(result, preferences, theme, plan) {
   return sha256Text(payload);
 }
 
-export function isSavedBeautyResult(result, { preferences, theme, plan } = {}) {
+export function generateAuraResult({ preferences, theme, aura }) {
+  const result = buildAuraLetter(theme, aura, preferences);
+  if (!result) return {};
+  const plan = {edition: 'aura-v4'};
+  return {result, plan:{...plan,resultHash:snapshotHash(result,preferences,theme,{...plan,aura})}};
+}
+
+export function isSavedBeautyResult(result, { preferences, theme, aura, plan } = {}) {
+  if (result?.version === 4) return Boolean(aura && plan?.edition === 'aura-v4'
+    && result.contentVersion === 'yeoni-aura-v4' && plan.resultHash === snapshotHash(result,preferences,theme,{edition:'aura-v4',aura}));
   if (result?.version === 3) {
     if (!theme || !plan || typeof plan.resultHash !== 'string' || result.contentVersion !== 'yeoni-beauty-letter-v3') return false;
     const { resultHash, ...originalPlan } = plan;

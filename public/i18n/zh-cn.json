@@ -2786,6 +2786,29 @@
       "roadmap": "分阶段成长规划 · 家长教育指南",
       "price": "{amount}韩元 · 尚未开售",
       "cta": "打开孩子的未来地图"
+    },
+    "consultationShelf": {
+      "saju": "现在的工作适合我吗？",
+      "tarot": "要不要先发消息？",
+      "ziwei": "为什么一开会我就说不出自己的想法？",
+      "sukuyo": "为什么每次都是我先约？",
+      "vedic": "现在开始学新东西合适吗？",
+      "astrology": "明明是我约的，为什么又不想出门了？",
+      "pause": "暂停自动切换",
+      "play": "开始自动切换",
+      "starlight": "孩子与生俱来的星光",
+      "learning": "学习方式",
+      "talent": "发现天赋",
+      "future": "未来地图",
+      "seasons": "成长的季节",
+      "parent": "给家长的指引",
+      "roadmap": "成长路线图",
+      "letter": "尼奥的信",
+      "choose": "选择咨询",
+      "draw": "抽一张牌",
+      "opening": "最初的疑问",
+      "clue": "解读的线索",
+      "finale": "最后一幕"
     }
   },
   "terms": {

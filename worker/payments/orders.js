@@ -1,3 +1,4 @@
+import { consultationChannel } from './consultation-products.js';
 import { YEONI_BEAUTY_PRODUCT } from '../../lib/lifestyle/yeoni-beauty-contract.mjs';
 import { YEONI_BEAUTY_SALE_TERMS } from '../../lib/lifestyle/yeoni-beauty-sale.mjs';
 import { isChatFeatureKey } from '../../lib/fortune/chat-products.js';
@@ -164,7 +165,7 @@ export function normalizeOrderReturnPath(value) {
 export async function createOrder(db, {
   userId, product, idempotencyKey, paymentType = "digital_content",
   profileId = "", contentKey = "", scope = "", returnPath = "", paymentMethod = "unknown",
-  requestId = "", paidResume = null, env = {}, foreignCard = null, refundConsent = false,
+  strictConsultationInput = false, requestId = "", paidResume = null, env = {}, foreignCard = null, refundConsent = false,
   purchaseType = "SELF", giftDraft = null, moonstoneDiscount = null, paypalCharge = null,
   partnerProfileId = "", birthIdentity = null, ga4PurchaseContext = null, growthAttribution = null,
 }) {
@@ -218,6 +219,8 @@ export async function createOrder(db, {
     const {assertChatPaymentIntent}=await import('../yeongnyangi/payment-intent.js');
     await assertChatPaymentIntent(db,{userId,requestId,product});
   }
+  const consultation = consultationChannel({ ...product, purchaseType, requestId });
+  const inputRequestId = String(requestId || (consultation ? idempotencyKey : '') || '').trim();
   const orderId = await deriveOrderId(userId, idempotencyKey);
   if (fortunePaymentGeneration !== undefined) {
     const {reserveFortuneDirectFunding}=await import('../yeongnyangi/payment-intent.js');
@@ -239,7 +242,7 @@ export async function createOrder(db, {
           // Payment 를 {requestId}·{idempotencyKey}·{merchantUid}·{impUid} 중 하나로 찾는데, 구
           // prepare(payments.js)는 이 필드를 썼고 V2 로 넘어오며 빠졌다. 클라이언트가 requestId 와
           // idempotencyKey 를 다른 값으로 보내면 {requestId} 절이 영영 매칭되지 않는다.
-          requestId: String(requestId || "").trim(),
+          requestId: inputRequestId,
           ...((growthAttribution || ga4PurchaseContext || paypalCharge || paidResume || (product.fulfillmentType==='service_pack'&&giftDraft) || String(product.featureKey || '').startsWith('yeongnyangi-')) ? { metadata: {
             ...(ga4PurchaseContext ? {ga4PurchaseContext} : {}),
             ...(growthAttribution ? {growthAttribution} : {}),
@@ -327,6 +330,8 @@ export async function createOrder(db, {
     }));
   }
   if (!order) throw paymentError("INTERNAL_ERROR", "주문을 생성하지 못했습니다.", { orderId });
+  if (strictConsultationInput && consultation && isPayableOrder(order) && (order.featureKey !== product.featureKey || (order.requestId || order.idempotencyKey) !== inputRequestId))
+    throw paymentError('INVALID_REQUEST', '저장한 상담과 주문이 일치하지 않아요. 상담을 다시 확인해 주세요.');
   if ((beautyQuote || neoEducationQuote) && (order.featureKey !== product.featureKey || order.requestId !== requestId || order.paymentMethod !== paymentMethod))
     throw paymentError('IDEMPOTENCY_CONFLICT','이미 발급된 결제 정보를 확인해 주세요.');
   if (Number(order.pricingSnapshot?.moonstoneDiscount?.quantity || 0) !== Number(moonstoneDiscount?.quantity || 0))
@@ -352,6 +357,7 @@ export async function markOrderPaid(db, { orderId, order, pg }) {
       $set: {
         status: "paid",
         orderState: "PAID_VERIFIED",
+        ...(consultationChannel(order) ? { consultationDispatch: { state: 'pending', dueAt: new Date(), attempts: 0 } } : {}),
         impUid: pg.pgTransactionId,
         paidAt: pg.paidAt || new Date(),
         // 🔴 PG 의 굵은 타입으로 결제창에서 고른 수단을 덮지 않는다 — PortOne V2 는 EasyPay 까지만
@@ -509,7 +515,8 @@ export async function createPayableOrder(db, input) {
       userId: input.userId, profileId: input.profileId, partnerProfileId: input.partnerProfileId, featureKey: product.featureKey,
     })
     : null;
-  const orderInput = birthIdentity ? { ...input, birthIdentity } : input;
+  const orderInput = { ...input, ...(birthIdentity ? { birthIdentity } : {}) };
+  if (!orderInput.requestId && consultationChannel({ ...product, purchaseType: input.purchaseType })) orderInput.requestId = baseKey;
 
   for (let generation = 0; generation < MAX_ORDER_GENERATIONS; generation += 1) {
     const order = await createOrder(db, { ...orderInput, idempotencyKey: generationKey(baseKey, generation) });
@@ -517,6 +524,7 @@ export async function createPayableOrder(db, input) {
     if (!isPayableOrder(order)) continue; // 결제완료·실패·만료취소·레거시 상태 → 재사용하지 않는다
     if (hasFeatureDrift(order, product)) continue; // 다른 기능으로의 키 재사용 → 재가격 금지, 새 주문
     // 같은 키의 주문이 다른 생년월일(또는 구 주문이라 birthKey 없음)을 가리키면 재사용하지 않는다 — 지급이 엉뚱한 사람에게 간다.
+    if (orderInput.requestId && consultationChannel({ ...product, requestId: orderInput.requestId }) && (order.requestId || order.idempotencyKey) !== orderInput.requestId) continue;
     if (birthIdentity && String(order?.pricingSnapshot?.birthKey || "") !== birthIdentity.birthKey) continue;
     if (!hasPriceDrift(order, product)) return order;
     // 같은 기능·미결제·옛 가격 → 충돌이 아니라 승계 대상이다(#497).

@@ -2786,6 +2786,29 @@
       "roadmap": "Lộ trình phát triển theo từng giai đoạn · Hướng dẫn dành cho cha mẹ",
       "price": "{amount} KRW · Chưa mở bán",
       "cta": "Mở bản đồ tương lai của con"
+    },
+    "consultationShelf": {
+      "saju": "Công việc này có hợp với mình không?",
+      "tarot": "Mình có nên nhắn trước không?",
+      "ziwei": "Sao vào cuộc họp mình lại im lặng?",
+      "sukuyo": "Sao lúc nào mình cũng là người hẹn trước?",
+      "vedic": "Bây giờ có nên bắt đầu học điều mới không?",
+      "astrology": "Chính mình hẹn mà sao lại muốn ở nhà?",
+      "pause": "Tạm dừng tự động chuyển",
+      "play": "Bắt đầu tự động chuyển",
+      "starlight": "Ánh sao bẩm sinh của con",
+      "learning": "Cách con học",
+      "talent": "Khám phá năng khiếu",
+      "future": "Bản đồ tương lai",
+      "seasons": "Những mùa trưởng thành",
+      "parent": "Điểm tựa cho cha mẹ",
+      "roadmap": "Lộ trình phát triển",
+      "letter": "Thư của Neo",
+      "choose": "Chọn bài xem",
+      "draw": "Rút một lá bài",
+      "opening": "Nỗi băn khoăn",
+      "clue": "Manh mối luận giải",
+      "finale": "Cảnh cuối"
     }
   },
   "terms": {

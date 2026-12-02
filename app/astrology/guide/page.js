@@ -1,3 +1,4 @@
+import BasicFortuneStory from "../../components/BasicFortuneStory";
 import Link from "next/link";
 import GuideCta from "../../components/GuideCta";
 import { GUIDE_CTA_TARGETS } from "../../components/guide-cta-targets";
@@ -170,6 +171,8 @@ export default function AstrologyGuidePage() {
           서양 점성술은 태어난 순간의 하늘을 하나의 차트로 펼쳐, 행성의 위치와 서로의 각도를 통해 기질과 관계, 선택의 리듬을 살피는 상징 체계입니다. 꿀꿀운세는 차트를 확정적 예언이 아니라 자기 이해를 돕는 지도처럼 읽습니다.
         </p>
       </header>
+      <BasicFortuneStory id="astrology" />
+      <div id="guide-body" />
 
       <ContentIntegrityNote
         contentSource="authored"

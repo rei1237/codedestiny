@@ -310,6 +310,7 @@ profileCardSchema.index({ userId: 1, profileId: 1 }, { unique: true });
 profileCardSchema.index({ userId: 1, createdAt: 1 });
 
 const paymentSchema = new mongoose.Schema({
+  consultationDispatch: { type: mongoose.Schema.Types.Mixed },
   purchaseType: { type: String, enum: ["SELF", "GIFT"] },
   userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
   impUid: { type: String, unique: true, sparse: true, index: true, trim: true },
@@ -384,6 +385,7 @@ const paymentSchema = new mongoose.Schema({
   receiptEmailSentAt: { type: Date, default: null },
 }, { timestamps: true });
 
+paymentSchema.index({ 'consultationDispatch.dueAt': 1 }, { sparse: true });
 paymentSchema.index({ userId: 1, createdAt: -1 });
 paymentSchema.index(
   { userId: 1, idempotencyKey: 1, paymentType: 1 },
@@ -2026,6 +2028,8 @@ fusionFortuneGenerationAttemptSchema.index({ expiresAt: 1 }, { expireAfterSecond
 // 최초 입력과 계산 근거는 비공개 generationSnapshot에 보존한다.
 // 인증된 소유자 재개에만 사용하고 목록에는 최소 요약만 노출한다.
 const fusionFortuneConsultationSchema = new mongoose.Schema({
+  followupPending: { type: mongoose.Schema.Types.Mixed },
+  followupAnswers: { type: [mongoose.Schema.Types.Mixed], default: undefined },
   id: { type: String, required: true, unique: true, trim: true, maxlength: 120, index: true },
   userId: { type: String, required: true, trim: true },
   // 결제 증빙이 묶인 requestId. 같은 요청을 재시도해도 문서는 하나다(결제 1회 = 보관본 1개).
@@ -2062,6 +2066,7 @@ const fusionFortuneConsultationSchema = new mongoose.Schema({
 // scripts/migrations/20260812-add-fusion-fortune-consultation-indexes.mjs 를 1회 실행할 것.
 fusionFortuneConsultationSchema.index({ userId: 1, idempotencyKey: 1 }, { unique: true });
 fusionFortuneConsultationSchema.index({ userId: 1, createdAt: -1 });
+fusionFortuneConsultationSchema.index({ 'followupPending.dueAt': 1 }, { sparse: true });
 
 // socialAccounts.<provider>.id defaults to "" (not absent), so a plain sparse index wouldn't
 // exclude non-social users — a partial filter on non-empty values keeps these lean the same

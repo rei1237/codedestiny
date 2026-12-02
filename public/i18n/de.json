@@ -2786,6 +2786,29 @@
       "roadmap": "Entwicklungsschritte im Zeitverlauf · Orientierung für Eltern",
       "price": "{amount} KRW · Verkauf noch nicht gestartet",
       "cta": "Zukunftskarte meines Kindes öffnen"
+    },
+    "consultationShelf": {
+      "saju": "Passt dieser Job zu mir?",
+      "tarot": "Soll ich zuerst schreiben?",
+      "ziwei": "Warum sage ich in Besprechungen so wenig?",
+      "sukuyo": "Warum schlage immer ich ein Treffen vor?",
+      "vedic": "Ist jetzt ein guter Zeitpunkt, etwas Neues zu lernen?",
+      "astrology": "Ich habe das Treffen vorgeschlagen. Warum will ich zu Hause bleiben?",
+      "pause": "Automatischen Wechsel anhalten",
+      "play": "Automatischen Wechsel starten",
+      "starlight": "Was Ihr Kind mitbringt",
+      "learning": "Wie Ihr Kind lernt",
+      "talent": "Talente entdecken",
+      "future": "Eine Karte für die Zukunft",
+      "seasons": "Phasen der Entwicklung",
+      "parent": "Orientierung für Eltern",
+      "roadmap": "Der Weg des Kindes",
+      "letter": "Ein Brief von Neo",
+      "choose": "Beratung auswählen",
+      "draw": "Eine Karte ziehen",
+      "opening": "Die Frage",
+      "clue": "Hinweise zur Deutung",
+      "finale": "Die letzte Szene"
     }
   },
   "terms": {

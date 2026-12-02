@@ -58,7 +58,7 @@ function DiyConditions({ conditions }: { conditions?: NonNullable<Card['use']['d
 }
 
 export default function BeautyResultPreview({ result, mock = true }: { result: BeautyPreviewResult; mock?: boolean }) {
-  if (result.version === 3) return <BeautyLetter result={result} mock={mock} />;
+  if (result.version === 3 || result.version === 4) return <BeautyLetter result={result} mock={mock} />;
   return (
     <article className={styles.reading} aria-labelledby="beauty-generated-heading">
       <header>

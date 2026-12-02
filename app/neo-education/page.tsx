@@ -1,6 +1,6 @@
 import ConsultationStory from '@/app/components/ConsultationStory';
 import type { Metadata } from 'next';
-import { NEO_EDUCATION_PRODUCT, NEO_EDUCATION_SETTINGS } from '@/lib/neo-education/product.mjs';
+import { NEO_EDUCATION_PRODUCT, NEO_EDUCATION_SETTINGS, canStartNeoEducationPurchase } from '@/lib/neo-education/product.mjs';
 import NeoEducationClient from './NeoEducationClient';
 import styles from './neo.module.css';
 
@@ -21,7 +21,7 @@ export default function NeoEducationPage() {
       <div className={styles.heroCopy}><p className={styles.eyebrow}>NEO’S CELESTIAL LIBRARY</p><h1 id="neo-title">네오의<br />별빛 진로 지도</h1><p className={styles.subtitle}>{NEO_EDUCATION_PRODUCT.subtitle}</p>
         <p className={styles.introduction}>아이마다 빛나는 별은 다릅니다.</p><p>누군가는 깊이 이해하며 성장하고,<br />누군가는 직접 경험하며 자신의 길을 발견합니다.</p><p>아이에게 하나의 미래를 정해 주기보다,<br />더 많은 가능성을 발견할 수 있도록<br className={styles.mobileBreak} /> 함께 지도를 펼쳐 보겠습니다.</p>
         <div className={styles.actions}><a className={styles.primary} href="#intake">상담 준비하기 <span aria-hidden="true">↗</span></a><a className={styles.secondary} href="#sample">성장 가이드북 미리보기</a></div>
-        <p className={styles.small}>신규 판매 준비 중 · 단건 결제 {NEO_EDUCATION_SETTINGS.priceKRW.toLocaleString('ko-KR')}원</p>
+        <p className={styles.small}>{!canStartNeoEducationPurchase() && '신규 판매 준비 중 · '}단건 결제 {NEO_EDUCATION_SETTINGS.priceKRW.toLocaleString('ko-KR')}원</p>
       </div>
     </section>
     <section className={styles.promise} aria-label="제공 내용"><span>학업운과 학습 성향</span><span>전공과 진로 탐색</span><span>시기별 성장 로드맵</span><span>부모의 교육 가이드</span></section>

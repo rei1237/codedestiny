@@ -2048,6 +2048,12 @@ const app = {
     const cron = String(event?.cron || "").trim();
 
     if (cron === PAYMENT_RECONCILE_CRON) {
+      ctx.waitUntil(import('./lib/fusion-followup.js').then(({ recoverFusionFollowups }) => recoverFusionFollowups(env))
+        .catch(() => console.error('[fusion-followup] recovery pending')));
+      ctx.waitUntil(import('./yeongnyangi/question-followup.ts').then(({ recoverPremiumFollowups }) => recoverPremiumFollowups(env))
+        .catch(() => console.error('[yeongnyangi-followup] recovery pending')));
+      ctx.waitUntil(import('./payments/consultation-dispatch.js').then(({ recoverConsultationOrders }) => recoverConsultationOrders(env))
+        .catch(() => console.error('[order-delivery] recovery unavailable')));
       const { dispatchGgulDeliveryOutbox } = await import('./lib/ggul-delivery-queue.js');
       ctx.waitUntil(dispatchGgulDeliveryOutbox(env).catch(() => console.error('[ggul-delivery] outbox dispatch failed')));
       ctx.waitUntil((async () => {
