@@ -281,6 +281,12 @@ describe('delivery plan v2 chapter acceptance', () => {
     await expect(generateHeukwolChapter({}, analysis, HEUKWOL_CHAPTERS[0], '질문', [], providerOf({ ...mid, strategy: Array.from({ length: 7 }, (_, i) => `네오의 ${i + 1}번째 대응은 일정표를 다시 열고 미룰 약속과 지킬 약속을 나누어 적는 것입니다.`).join(' ') }), v2({ relaxed: true })))
       .rejects.toMatchObject({ heukwolIssue: 'HEUKWOL_CHAPTER_REGISTER' });
   });
+  test('an echoed warning label is replaced only with a caution from the same draft', () => {
+    const draft = { ...value, warning: '흑월의 조건부 경고', interpretation: '사주의 두 흐름을 함께 살펴봐요. 친밀함에 기대어 범위를 흐리면 관계의 균열이 생길 수 있어요.' };
+    const validate = input => validateHeukwolChapterV2(input, analysis, HEUKWOL_CHAPTERS[0], { finalAttempt: true });
+    expect(validate(draft)).toMatchObject({ warning: '친밀함에 기대어 범위를 흐리면 관계의 균열이 생길 수 있어요.', interpretation: '사주의 두 흐름을 함께 살펴봐요.' });
+    expect(() => validate({ ...draft, interpretation: '연이의 해석' })).toThrow('HEUKWOL_CHAPTER_INVALID');
+  });
   // R6c: 실호출 strict 시도 4장이 evidenceIds 에 장 키·항목 이름을 넣어 탈락했다. 형식 실수는 거르고, 지어낸 구간 ID 만 다시 쓴다.
   test('strict attempts drop chapter keys and field names from evidenceIds but still reject made-up segment IDs', async () => {
     const opening = HEUKWOL_CHAPTERS.find(c => c.key === 'opening');

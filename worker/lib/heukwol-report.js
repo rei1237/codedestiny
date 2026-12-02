@@ -293,6 +293,14 @@ export function validateHeukwolChapterV2(value, analysis, chapter, {finalAttempt
   const allowed=new Set(['natal-saju','natal-ziwei',...monthlyIds]);
   const fields=['warning','interpretation','strategy'];
   const texts=Object.fromEntries(fields.map(k=>[k,typeof value?.[k]==='string'?value[k].trim():'']));
+  // A provider can echo the schema label. Keep an actual caution sentence from the same reading when possible.
+  if(texts.warning==='흑월의 조건부 경고') {
+    const match=texts.interpretation.match(/^([\s\S]+[.!?])\s+([^.!?]*(?:경고|조심|위험|부담|균열|마찰)[^.!?]*[.!?])$/u);
+    if(!match)throw heukwolSoft('HEUKWOL_CHAPTER_INVALID');
+    texts.interpretation=match[1];
+    texts.warning=match[2];
+  }
+  if(texts.interpretation==='연이의 해석'||texts.strategy==='네오의 구체적 대응')throw heukwolSoft('HEUKWOL_CHAPTER_INVALID');
   let checkpoints=Array.isArray(value?.checkpoints)?value.checkpoints.filter(v=>typeof v==='string'&&v.trim()).map(v=>v.trim()).slice(0,6):[];
   if(fields.some(k=>!texts[k]))throw heukwolSoft('HEUKWOL_CHAPTER_INVALID');
   if(!lenient&&checkpoints.length<3)throw heukwolSoft('HEUKWOL_CHECKPOINTS_REQUIRED');
