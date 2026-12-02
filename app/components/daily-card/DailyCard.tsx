@@ -305,7 +305,7 @@ function CompactGarden({ journey }: { journey: DailyJourney }) {
     {status === "ready" && honey && <p className={styles.gardenBalance} data-daily-balance><HoneyIcon size={20} />내 꿀단지 {honey.balance}방울 · {honey.attended ? "오늘 출석 완료" : "오늘 출석을 기다려요"}</p>}
     <Link className={styles.gardenActivity} href="/diary/#daily-home-title" prefetch={false}>운세 다이어리 · 오운완 퀘스트 <ArrowRight size={16} aria-hidden="true" /></Link>
     <ExchangeLinks balance={status === "ready" ? honey?.balance : undefined} />
-    <p className={styles.gardenNote}>{attendLine(journey.rules)} · 모은 꿀방울은 상담에 쓸 월정석으로 교환할 수 있어요.</p>
+    <p className={styles.gardenNote}>{attendLine(journey.rules)} · 퀘스트는 경험치.<br />모은 꿀방울은 상담에 쓸 월정석으로 교환할 수 있어요.</p>
   </div>;
 }
 

@@ -94,19 +94,27 @@ test('mock Next rewrites intercept app API routes and CSP blocks remote browser 
   }
 });
 
-test('profile review uses pure character calculation and catalog data while every spend route stays unsupported', async()=>{
+test('profile review and honey exchange use local fixtures and purchases stay unsupported', async()=>{
   const server=createMockApiServer();
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const base='http://127.0.0.1:'+server.address().port;
   const post=(path,body={})=>fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   try{
     const catalog=await(await fetch(base+'/api/honey/catalog')).json();
-    assert.equal(catalog.mock,true);assert.ok(catalog.products.length>0);
+    assert.equal(catalog.mock,true);
+    const { isFreeFortuneFeatureKey } = await import('../../lib/payment/free-fortune-policy.mjs');
+    assert.ok(catalog.products.every(item => !isFreeFortuneFeatureKey(item.featureKey)));
+    assert.equal(catalog.exchange.discountKRW, 1000);
+    assert.equal((await post('/api/honey/exchange', {bundles:1,requestId:'fixture-exchange'})).status,401);
     assert.ok(catalog.products.every(item=>item.serviceScope==='GGULGGUL'&&item.honeyCost>0));
     assert.equal((await fetch(base+'/api/honey/attendance')).status,401);
     await post('/api/auth/login');
     const attendance=await(await fetch(base+'/api/honey/attendance')).json();
     assert.equal(attendance.mock,true);assert.equal(attendance.balance,16);
+    const intent = {bundles:2,requestId:'fixture-exchange'};
+    const receipt = await (await post('/api/honey/exchange',intent)).json();
+    assert.equal(receipt.mock,true);assert.equal(receipt.honeyBalance,4);assert.equal(receipt.stoneBalance,200);
+    assert.equal((await (await post('/api/honey/exchange',intent)).json()).replayed,true);
     const preview=await(await post('/api/rpg/character-preview',{birthDate:'1990-01-15',birthTimeUnknown:true,gender:'male',calendarType:'solar'})).json();
     assert.equal(preview.ok,true);assert.ok(preview.character.ganji);assert.ok(preview.character.element);
     const incomplete=await post('/api/rpg/character-preview');
