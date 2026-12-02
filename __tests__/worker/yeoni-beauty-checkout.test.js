@@ -7,7 +7,7 @@ const buyer = '64b000000000000000000001';
 const other = '64b000000000000000000002';
 const profileId = 'qa-private-profile';
 const approved = { policyVersion: 'qa-only-v1', processorNoticeVersion: 'qa-only-processor-v1',
-  providedWithinMinutes: 12, retention: 'service_lifetime', methods: ['single_purchase', 'membership_pass', 'moonlight_stone'] };
+  deliveryRule: 'payment-day-asia-seoul-v1', retention: 'service_lifetime', methods: ['single_purchase', 'membership_pass', 'moonlight_stone'] };
 let actual, createPayableOrder, toObjectId, resolveProduct, prepareBeautyIntent, ORDER_POLICY_VERSIONS, handleYeoniBeautyRoutes;
 let handlePaymentsContext, readRecord, consumeConsultationQueue, createBeautyOrderService, processBeautyOrder, settleBeautyRefund, mockBeautyPlanner;
 beforeAll(async () => {
@@ -57,7 +57,7 @@ test('common checkout pins the server quote and deduplicates only the same inten
   expect(orders[0].merchantUid).toBe(orders[1].merchantUid);
   expect(orders[0]).toMatchObject({ paymentAmount: 10000, pricingSnapshot: { currency: 'KRW', beauty: first.quote, returnPath: '/yeoni-beauty/?orderId=' + first.id }, policyVersions: ORDER_POLICY_VERSIONS });
   expect(first.quote).toMatchObject({ version: approved.policyVersion, processorNoticeVersion: approved.processorNoticeVersion,
-    providedWithinMinutes: approved.providedWithinMinutes, retention: approved.retention, contentRetentionDays: null });
+    deliveryRule: approved.deliveryRule, providedWithinMinutes: null, retention: approved.retention, contentRetentionDays: null });
   expect(JSON.stringify(orders[0])).not.toMatch(/untrusted|sample-private|1992/);
   await expect(createPayableOrder(db, { ...base, product: { ...product, priceKRW: 1 } })).rejects.toMatchObject({ code: 'ORDER_NOT_CONFIRMABLE' });
   await expect(createPayableOrder(db, { ...base, paymentMethod: 'paypal' })).rejects.toMatchObject({ code: 'INVALID_REQUEST' });

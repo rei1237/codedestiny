@@ -1,3 +1,4 @@
+import { SAME_DAY_DELIVERY, consultationDeliveryFields } from '../../lib/consultation-delivery.mjs';
 import { NEO_EDUCATION_PRODUCT as PRODUCT, canStartNeoEducationPurchase } from '../../lib/neo-education/product.mjs';
 import { Payment, User } from '../lib/models.js';
 import { createPaymentContext, withPaymentDb } from '../payments/db.js';
@@ -23,7 +24,7 @@ const newView = (env, deps, route) => {
 const savedReport = (row, deps) => (deps.isSavedReport || isSavedNeoEducationReport)(row.result, row.input || {},
   row.status === 'completed' ? row.readBasis : undefined);
 const stateOf = row => ({ orderId: row.id, state: row.status, stage: row.generation?.state || row.status,
-  paymentConfirmed: Boolean(row.payment), quote: { amount: row.purchase?.amount, currency: row.purchase?.currency,
+  ...(row.deliveryDueAt ? { deliveryDueAt: row.deliveryDueAt } : {}), paymentConfirmed: Boolean(row.payment), quote: { amount: row.purchase?.amount, currency: row.purchase?.currency,
     method: row.purchase?.method, productVersion: row.purchase?.productVersion, inputVersion: row.purchase?.inputVersion }, nickname: row.subject?.nickname || '', createdAt: row.createdAt,
   availableAt: row.delivery?.availableAt || null, firstViewedAt: row.delivery?.firstViewedAt || null,
   retryAllowed: row.status === 'failed' && Number(row.generation?.attempts) < MAX_ATTEMPTS,
@@ -41,7 +42,7 @@ export async function readNeoEducationFunding(db, row, deps = {}) {
   }
   if (row.purchase.method === 'moonlight_stone') {
     const monthly = await (deps.findMonthly || findMoonstoneSpendEvidence)(null, { db, userId: row.userId,
-      featureKeys: [PRODUCT.key], tokens: [row.id], minimumAmount: row.purchase.monthlyCost });
+      featureKeys: [PRODUCT.key], tokens: [row.id], includeFundingTime: true, minimumAmount: row.purchase.monthlyCost });
     if (monthly?.sourceId === row.id && monthly.amount === row.purchase.monthlyCost
       && (!row.payment?.ref || row.payment.ref === monthly.ledgerId)) return { ref: monthly.ledgerId, monthly };
   }
@@ -65,9 +66,12 @@ async function attachFunding(db, row, now, deps) {
   if (!row || !awaiting.includes(row.status)) return row;
   const proof = await readNeoEducationFunding(db, row, deps);
   if (!proof) return row;
+  const confirmedAt = row.purchase?.deliveryRule === SAME_DAY_DELIVERY
+    ? proof.payment?.paidAt || proof.pass?.createdAt || proof.monthly?.settledAt || now : now;
   const cancelled = ['cancelled_unpaid', 'consent_withdrawn'].includes(row.status);
   const attached = await db.findOneAndUpdate(NeoEducationOrder, { ...scoped(row.userId, row.id), status: row.status },
-    { $set: { status: cancelled ? 'refund_pending' : 'queued', payment: { ref: proof.ref, confirmedAt: now },
+    { $set: { status: cancelled ? 'refund_pending' : 'queued', payment: { ref: proof.ref, confirmedAt },
+      ...consultationDeliveryFields(row.purchase?.deliveryRule, confirmedAt),
       generation: { state: cancelled ? 'cancelled' : 'queued', attempts: 0, nextAt: now }, updatedAt: now,
       ...(cancelled ? { cancellation: refundReservation(proof, now) } : {}) } }, { returnDocument: 'after' });
   if (attached && proof.payment) await db.updateOne(Payment, { _id: proof.payment._id }, { $set: { 'metadata.neoEducationLinkedAt': now } });

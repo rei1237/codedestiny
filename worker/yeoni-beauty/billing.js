@@ -22,6 +22,7 @@ export const beautyIdentity = (owner, id) => ({ _id: `${owner}:${id}`, userId: t
 
 const terms = Object.freeze({
   label: PRODUCT.title, currency: 'KRW', inputVersion: PRODUCT.inputVersion, productVersion: PRODUCT.productVersion,
+  ...(YEONI_BEAUTY_SALE_TERMS?.deliveryRule ? { deliveryRule: YEONI_BEAUTY_SALE_TERMS.deliveryRule } : {}),
   providedWithinMinutes: YEONI_BEAUTY_SALE_TERMS?.providedWithinMinutes ?? null,
   contentRetentionDays: null, retention: YEONI_BEAUTY_SALE_TERMS?.retention ?? null,
   processorNoticeVersion: YEONI_BEAUTY_SALE_TERMS?.processorNoticeVersion ?? null,
@@ -65,7 +66,7 @@ export async function readBeautyDirectProof(db, row, { allowRefund = false } = {
   if (!payment || (!allowRefund && (payment.refundLock || /CANCELLED/i.test(payment.orderState || '')))
     || purchase?.version !== quote.version || purchase?.method !== quote.method || purchase?.amount !== quote.amount
     || purchase?.processorNoticeVersion !== quote.processorNoticeVersion || purchase?.retention !== quote.retention
-    || purchase?.providedWithinMinutes !== quote.providedWithinMinutes
+    || purchase?.deliveryRule !== quote.deliveryRule || purchase?.providedWithinMinutes !== quote.providedWithinMinutes
     || purchase?.policyVersions?.terms !== quote.policyVersions?.terms || purchase?.policyVersions?.privacy !== quote.policyVersions?.privacy
     || snapshot.currency !== quote.currency || Number(payment.paymentAmount) !== quote.amount - Number(snapshot.moonstoneDiscount?.discountKRW || 0)
     || (row.payment?.ref && row.payment.ref !== payment.merchantUid)) return null;

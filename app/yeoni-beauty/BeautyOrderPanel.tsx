@@ -6,7 +6,7 @@ import { YEONI_BEAUTY_ORDER_ID } from '@/lib/lifestyle/yeoni-beauty-contract.mjs
 import BeautyResultPreview, { type BeautyPreviewResult } from '../dev/yeoni-beauty/BeautyResultPreview';
 import styles from '../dev/yeoni-beauty/preview.module.css';
 
-type State = { orderId: string; state: string; paymentConfirmed: boolean; result?: BeautyPreviewResult };
+type State = { orderId: string; state: string; deliveryDueAt?: string; paymentConfirmed: boolean; result?: BeautyPreviewResult };
 const labels: Record<string, string> = {
   awaiting_payment: '결제 확인 전이에요.', funding_pending: '결제를 확인하고 있어요.',
   queued: '관리 정보를 정리할 차례를 기다리고 있어요.', generating: '관리 정보를 정리하고 있어요.',
@@ -108,6 +108,7 @@ export default function BeautyOrderPanel() {
         {record && <a className={styles.textLink} href="/contact/">하자·누락 및 환급 문의</a>}
       </div>}
     <p role="status" className={styles.feedback}>{message || (busy ? '주문을 확인하고 있어요.' : labels[record?.state || ''])}</p>
+    {record?.deliveryDueAt && <p>완성본 제공 기한 · {new Date(record.deliveryDueAt).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' })} 자정 전 (한국시간)</p>}
     {record?.result && <>
       <BeautyResultPreview mock={false} result={record.result} />
       {confirmDelete ? <div className={styles.actions}>

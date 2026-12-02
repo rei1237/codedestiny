@@ -1,3 +1,4 @@
+import { SAME_DAY_DELIVERY, SAME_DAY_NOTICE } from '@/lib/consultation-delivery.mjs';
 import ConsultationStory from '@/app/components/ConsultationStory';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
@@ -90,7 +91,7 @@ export function BeautyIntroduction({ children, preview = false, terms }: {
         <dl className={styles.terms}>
           <div><dt>제공 항목</dt><dd>{YEONI_BEAUTY_POLICY.includes}</dd></div>
           <div><dt>AI 활용과 범위</dt><dd>{YEONI_BEAUTY_POLICY.scope}</dd></div>
-          <div><dt>제공 시기</dt><dd>{terms ? `결제 확인 후 ${terms.providedWithinMinutes}분 이내에 열 수 있어요.` : YEONI_BEAUTY_POLICY.delivery}</dd></div>
+          <div><dt>제공 시기</dt><dd>{terms?.deliveryRule === SAME_DAY_DELIVERY ? SAME_DAY_NOTICE : terms ? `결제 확인 후 ${terms.providedWithinMinutes}분 이내에 열 수 있어요.` : YEONI_BEAUTY_POLICY.delivery}</dd></div>
           <div><dt>재열람</dt><dd>{terms ? '서비스 운영 기간 동안 구매자 계정의 보관함에서 다시 볼 수 있어요.'
             : '이 브라우저의 같은 모의 세션에서 저장된 결과를 다시 볼 수 있어요. 모의 서버를 재시작하면 테스트 기록이 초기화돼요. 운영 재열람 세부 조건은 확인 중이에요.'}</dd></div>
           <div><dt>취소·환급</dt><dd>{YEONI_BEAUTY_POLICY.cancellation} {YEONI_BEAUTY_POLICY.remedies} <Link href="/contact/" prefetch={false}>고객센터</Link></dd></div>

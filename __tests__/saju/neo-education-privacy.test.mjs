@@ -165,3 +165,16 @@ test('profile deletion invalidates only that subject and removes verified raw bi
   assert.equal(writes[0].update.$set.status, 'revoked'); assert.equal(writes[0].update.$set.cleanupState, 'pending');
   assert.ok(writes.some(write => Object.hasOwn(write.update.$unset || {}, 'solarBirthDate')));
 });
+
+test('a checkbox identity or self-attested consent cannot authorize an under-14 subject', () => {
+  for (const key of ['purchaserVerification','subjectVerification']) {
+    const ctx = fixtures();
+    ctx[key].method = 'checkbox';
+    assert.equal(validateNeoEducationConsent(ctx).ok, false);
+  }
+  for (const method of ['self-attestation',' CHECKBOX ',' ']) {
+    const ctx = fixtures();
+    ctx.receipt.evidence.method = method;
+    assert.equal(validateNeoEducationConsent(ctx).code, 'CONSENT_EVIDENCE_REQUIRED');
+  }
+});

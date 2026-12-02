@@ -1,4 +1,5 @@
 'use client';
+import { SAME_DAY_DELIVERY, SAME_DAY_NOTICE } from '@/lib/consultation-delivery.mjs';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { authFetch } from '@/app/_lib/auth-client';
@@ -12,7 +13,7 @@ import styles from '../dev/yeoni-beauty/preview.module.css';
 
 type Terms = NonNullable<ReturnType<typeof resolveYeoniBeautySaleTerms>>;
 type Method = typeof BEAUTY_PAYMENT_METHODS[number];
-type Quote = { amount: number; currency: string; providedWithinMinutes: number; retention: string; version: string; processorNoticeVersion: string; method: Method; monthlyCost: number };
+type Quote = { amount: number; currency: string; providedWithinMinutes: number | null; deliveryRule?: string; retention: string; version: string; processorNoticeVersion: string; method: Method; monthlyCost: number };
 type Prepared = { id: string; quote: Quote; preferences: string[] };
 type Profile = { profileId: string; name?: string };
 const methods: Record<Method, string> = { single_purchase: '단건 결제', membership_pass: '이용권', moonlight_stone: '월정석' };
@@ -91,7 +92,7 @@ export default function BeautyCheckout({ terms }: { terms: Terms }) {
       if (data.ok && typeof data.id === 'string' && YEONI_BEAUTY_ORDER_ID.test(data.id) && data.quote?.method === method
         && data.quote?.version === terms.policyVersion && data.quote?.retention === terms.retention
         && data.quote?.processorNoticeVersion === terms.processorNoticeVersion && data.quote?.currency === 'KRW'
-        && data.quote?.providedWithinMinutes === terms.providedWithinMinutes && data.quote?.amount === product.priceKRW) {
+        && data.quote?.deliveryRule === terms.deliveryRule && data.quote?.providedWithinMinutes === terms.providedWithinMinutes && data.quote?.amount === product.priceKRW) {
         setPrepared({ id: data.id, quote: data.quote, preferences: describeBeautyPreferences(input) });
       } else {
         setMessage(data.code?.startsWith('PRODUCT_SALE_') ? '지금은 새 주문을 받지 않아요.' : '오행을 확인할 수 있는 프로필과 주문 내용을 다시 확인해 주세요.');
@@ -149,7 +150,7 @@ export default function BeautyCheckout({ terms }: { terms: Terms }) {
         <div><dt>이번 주문</dt><dd>{prepared.quote.method === 'single_purchase' ? `${won.format(prepared.quote.amount)}원`
           : prepared.quote.method === 'moonlight_stone' ? `월정석 ${prepared.quote.monthlyCost}개`
             : '이용권의 단건 이용 한도 사용'}</dd></div>
-        <div><dt>제공 시기</dt><dd>결제 확인 후 {prepared.quote.providedWithinMinutes}분 이내</dd></div>
+        <div><dt>제공 시기</dt><dd>{prepared.quote.deliveryRule === SAME_DAY_DELIVERY ? SAME_DAY_NOTICE : `결제 확인 후 ${prepared.quote.providedWithinMinutes}분 이내`}</dd></div>
         <div><dt>재열람</dt><dd>서비스 운영 기간 동안 보관함에서 볼 수 있어요.</dd></div>
       </dl>
       <p>연이가 AI로 정리하는 일반 미용 안내예요. 검증된 결과를 열 수 있기 전에는 주문 상태 화면에서 취소를 요청할 수 있어요.</p>

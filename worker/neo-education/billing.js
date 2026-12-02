@@ -1,3 +1,4 @@
+import { SAME_DAY_DELIVERY } from '../../lib/consultation-delivery.mjs';
 import { NEO_EDUCATION_PRODUCT as PRODUCT, NEO_EDUCATION_SETTINGS, canStartNeoEducationPurchase } from '../../lib/neo-education/product.mjs';
 import { Payment } from '../lib/models.js';
 import { paymentError } from '../payments/errors.js';
@@ -33,7 +34,7 @@ export async function prepareNeoEducationIntent(db, owner, input, method, policy
     const snapshot = (deps.buildContext || buildNeoEducationContext)(prepared.birthProfile,
       { asOf: now.toISOString(), birthTimeCertainty: intake.birthTimeCertainty });
     const id = 'ne-' + crypto.randomUUID().replaceAll('-', '');
-    const quote = { label: PRODUCT.title, currency: 'KRW', amount: NEO_EDUCATION_SETTINGS.priceKRW, discount: 0, method,
+    const quote = { deliveryRule: SAME_DAY_DELIVERY, label: PRODUCT.title, currency: 'KRW', amount: NEO_EDUCATION_SETTINGS.priceKRW, discount: 0, method,
       inputVersion: PRODUCT.inputVersion, productVersion: PRODUCT.productVersion, version: NEO_EDUCATION_SETTINGS.version,
       policyVersions: { ...policyVersions, neoEducation: NEO_EDUCATION_POLICY_VERSION }, cancellation: 'before_valid_result_available',
       passCost: NEO_EDUCATION_SETTINGS.priceKRW / 100, monthlyCost: calculatePaidFeatureMembershipCreditCost(PRODUCT.key) };
@@ -76,7 +77,7 @@ export async function readNeoEducationDirectProof(db, row, { allowRefund = false
     || !quote.bindingDigest || purchase?.bindingDigest !== quote.bindingDigest || purchase?.version !== quote.version
     || purchase?.productVersion !== quote.productVersion || purchase?.inputVersion !== quote.inputVersion
     || purchase?.method !== quote.method || purchase?.amount !== quote.amount || purchase?.currency !== quote.currency
-    || purchase?.policyVersions?.neoEducation !== quote.policyVersions?.neoEducation
+    || purchase?.deliveryRule !== quote.deliveryRule || purchase?.policyVersions?.neoEducation !== quote.policyVersions?.neoEducation
     || purchase?.policyVersions?.terms !== quote.policyVersions?.terms || purchase?.policyVersions?.privacy !== quote.policyVersions?.privacy
     || snapshot.currency !== 'KRW' || quote.currency !== 'KRW' || Number(payment.paymentAmount) !== quote.amount
     || Number(snapshot.moonstoneDiscount?.discountKRW || 0) !== 0

@@ -62,7 +62,7 @@ async function fixture(method = 'single_purchase') {
   let time = new Date(), consent = true;
   const now = () => time, advance = ms => { time = new Date(time.getTime() + ms); };
   const id = 'ne-' + crypto.randomUUID().replaceAll('-', ''), pgId = await deriveOrderId(owner, id);
-  const quote = { label: '네오의 별빛 진로 지도', currency: 'KRW', amount: 30000, discount: 0, method,
+  const quote = { deliveryRule: 'payment-day-asia-seoul-v1', label: '네오의 별빛 진로 지도', currency: 'KRW', amount: 30000, discount: 0, method,
     version: 'neo-education-operations-v1', inputVersion: 1, productVersion: 1,
     bindingDigest: 'a'.repeat(64), policyVersions: ORDER_POLICY_VERSIONS, passCost: 300, monthlyCost: 180 };
   await db.insertOne(NeoEducationOrder, { ...neoEducationIdentity(owner, id), id, featureKey: key, status: 'awaiting_payment',
@@ -125,6 +125,7 @@ test('normal mock PG confirm and duplicate signed webhook grant one immutable or
   expect(response.headers.get('cache-control')).toBe('private, no-store');
   expect(data.result.content).toBe('보관된 원문');
   expect(data.firstViewedAt).toBeTruthy();
+  expect(data.deliveryDueAt).toMatch(/T14:59:59.999Z$/);
   expect((await (await f.http('read')).json()).result).toEqual(data.result);
   expect((await (await f.http('latest', {})).json()).orderId).toBe(f.id);
   expect(f.deps.generate).toHaveBeenCalledTimes(1);

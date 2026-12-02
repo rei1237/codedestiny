@@ -19,11 +19,14 @@ export function neoEducationAgeOn(solarBirthDate, now) {
 }
 const ageBand = age => age < 14 ? 'under-14' : age < 19 ? '14-18' : 'adult';
 const validInstant = value => value != null && Number.isFinite(new Date(value).getTime());
+function independentlyVerified(method) {
+  return typeof method === 'string' && Boolean(method.trim()) && !['checkbox', 'self-attestation'].includes(method.trim().toLowerCase());
+}
 function validVerification(record, userId, now) {
   return record && String(record.userId) === String(userId) && record.status === 'verified'
     && !record.revokedAt && isNeoEducationId(record.verificationId)
     && typeof record.evidenceReference === 'string' && record.evidenceReference.length > 0
-    && typeof record.method === 'string' && record.method !== 'self-attestation' && record.method.length > 0
+    && independentlyVerified(record.method)
     && validInstant(record.verifiedAt) && new Date(record.verifiedAt) <= new Date(now)
     && validInstant(record.expiresAt) && new Date(record.expiresAt) > new Date(now);
 }
@@ -51,7 +54,7 @@ export function validateNeoEducationConsent({ userId, receipt, subject, purchase
   if (!validInstant(receipt.verifiedAt) || new Date(receipt.verifiedAt) > new Date(now)
     || !validInstant(receipt.expiresAt) || new Date(receipt.expiresAt) <= new Date(now)) return deny('CONSENT_EXPIRED');
   const proof = receipt.evidence;
-  if (!proof || !isNeoEducationId(proof.reference) || !proof.method || proof.method === 'checkbox'
+  if (!proof || !isNeoEducationId(proof.reference) || !independentlyVerified(proof.method)
     || !validInstant(proof.confirmedAt) || new Date(proof.confirmedAt) > new Date(now)) return deny('CONSENT_EVIDENCE_REQUIRED');
   if (band === 'under-14' && (receipt.legalBasis !== 'verified-legal-representative'
     || proof.legalRepresentativeVerified !== true)) return deny('LEGAL_REPRESENTATIVE_VERIFICATION_REQUIRED');

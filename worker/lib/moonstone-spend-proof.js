@@ -106,10 +106,11 @@ function settlementState(row) {
   return "unsettled";
 }
 
-function toEvidence(row) {
+function toEvidence(row, includeFundingTime) {
   const afterBalance = Number(row?.afterBalance);
   return {
     ledgerId: String(row?._id || ""),
+    ...(includeFundingTime && (row?.settledAt || row?.createdAt) ? { settledAt: row.settledAt || row.createdAt } : {}),
     sourceId: String(row?.sourceId || ""),
     // amount 는 **월정석 단위**다(코인이 아니다). 가격 하한을 검사하는 호출부는
     // calculateMembershipCreditCost 로 환산한 값과 비교할 것 — worker/routes/fortune.js 참고.
@@ -130,7 +131,7 @@ function toEvidence(row) {
  * @returns {Promise<{ledgerId:string, sourceId:string, amount:number, serviceKey:string}|null>}
  *   null 은 "증빙 없음"이다. DB 장애는 예외로 던지므로 호출부가 402 가 아닌 503 으로 다뤄야 한다.
  */
-export async function findMoonstoneSpendEvidence(_env, { userId, featureKeys, tokens, minimumAmount = 0, session = null, claimRequestId = "", commitMarker = "", db = null } = {}) {
+export async function findMoonstoneSpendEvidence(_env, { userId, featureKeys, tokens, minimumAmount = 0, session = null, claimRequestId = "", commitMarker = "", includeFundingTime = false, db = null } = {}) {
   const uid = clean(userId, 64);
   const keys = uniqueTokens(featureKeys).map((key) => clean(key, 120)).filter(Boolean);
   const ids = uniqueTokens(tokens);
@@ -150,20 +151,20 @@ export async function findMoonstoneSpendEvidence(_env, { userId, featureKeys, to
   };
   const rows = db ? await db.find(MonthlyCreditLedger,filter,{sort:{createdAt:-1},limit:CANDIDATE_LIMIT})
     : await (async()=>{
-      const query=MonthlyCreditLedger.find(filter).select("_id amount sourceId serviceKey afterBalance settledAt metadata")
+      const query=MonthlyCreditLedger.find(filter).select("_id amount sourceId serviceKey afterBalance settledAt createdAt metadata")
         .sort({createdAt:-1}).limit(CANDIDATE_LIMIT);
       if(session)query.session(session);
       return query.lean();
     })();
   const accept=async row=>{
-    if(!claimRequestId && !commitMarker)return toEvidence(row);
+    if(!claimRequestId && !commitMarker)return toEvidence(row, includeFundingTime);
     const claim=String(claimRequestId);
     const claimFilter={...filter,_id:row._id,
       $and:[...filter.$and,{$or:[{'metadata.yeongnyangiRequestId':claim},{'metadata.yeongnyangiRequestId':{$exists:false}}]}]};
     const update={$set:{'metadata.yeongnyangiRequestId':claim,...(commitMarker?{'metadata.yeongnyangiCommit':commitMarker}:{})}};
     const proof=db?await db.findOneAndUpdate(MonthlyCreditLedger,claimFilter,update,{returnDocument:'after'})
       :await MonthlyCreditLedger.findOneAndUpdate(claimFilter,update,{new:true,...(session?{session}:{})}).lean();
-    return proof?toEvidence(proof):null;
+    return proof?toEvidence(proof, includeFundingTime):null;
   };
 
   if (!rows.length) return null;

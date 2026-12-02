@@ -1,3 +1,4 @@
+import { SAME_DAY_DELIVERY, consultationDeliveryFields } from '../../lib/consultation-delivery.mjs';
 import { YEONI_BEAUTY_PRODUCT as PRODUCT } from '../../lib/lifestyle/yeoni-beauty-contract.mjs';
 import { matchesYeoniBeautySaleTerms, YEONI_BEAUTY_SALE_TERMS } from '../../lib/lifestyle/yeoni-beauty-sale.mjs';
 import { Payment, User } from '../lib/models.js';
@@ -32,7 +33,7 @@ export async function readBeautyFunding(db, row, deps = {}) {
   }
   if (row.purchase.method === 'moonlight_stone') {
     const monthly = await (deps.findMonthly || findMoonstoneSpendEvidence)(null, { db, userId: row.userId,
-      featureKeys: [PRODUCT.key], tokens: [row.id], minimumAmount: plannedCost(row, 'monthlyCost') });
+      featureKeys: [PRODUCT.key], tokens: [row.id], includeFundingTime: true, minimumAmount: plannedCost(row, 'monthlyCost') });
     if (monthly?.sourceId === row.id && monthly.amount === plannedCost(row, 'monthlyCost')
       && (!row.payment?.ref || row.payment.ref === monthly.ledgerId)) return { ref: monthly.ledgerId, monthly };
   }
@@ -56,8 +57,10 @@ async function attachFunding(db, row, now, deps) {
   if (!row || !['awaiting_payment','funding_pending'].includes(row.status)) return row;
   const proof = await readBeautyFunding(db, row, deps);
   if (!proof) return row;
+  const confirmedAt = proof.payment?.paidAt || proof.pass?.createdAt || (row.purchase?.deliveryRule === SAME_DAY_DELIVERY && proof.monthly?.settledAt) || now;
   const attached = await db.findOneAndUpdate(BeautyOrder, { ...beautyIdentity(row.userId, row.id), ...spec, status: row.status },
-    { $set: { status: 'queued', payment: { ref: proof.ref, confirmedAt: proof.payment?.paidAt || proof.pass?.createdAt || now },
+    { $set: { status: 'queued', payment: { ref: proof.ref, confirmedAt },
+      ...consultationDeliveryFields(row.purchase?.deliveryRule, confirmedAt),
       generation: { state: 'queued', attempts: 0, nextAt: now }, updatedAt: now } },
     { returnDocument: 'after' });
   if (attached && proof.payment) {
@@ -145,7 +148,7 @@ async function sealDelivery(db, identity, row, result, plan, now, deps) {
 export function createBeautyOrderService(env, deps = {}) {
   const run = newView(env, deps, 'yeoni-beauty-order');
   const scoped = (owner, id) => ({ ...beautyIdentity(owner, id), ...spec });
-  const stateOf = row => ({ orderId: row.id, state: row.status, paymentConfirmed: Boolean(row.payment),
+  const stateOf = row => ({ orderId: row.id, state: row.status, ...(row.deliveryDueAt ? { deliveryDueAt: row.deliveryDueAt } : {}), paymentConfirmed: Boolean(row.payment),
     firstViewedAt: row.delivery?.firstViewedAt || null, cancel: row.cancellation?.state || '', refund: row.cancellation?.refund || null });
 
   return {
