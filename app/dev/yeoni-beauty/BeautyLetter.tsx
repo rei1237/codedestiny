@@ -15,7 +15,7 @@ type Recipe = {
 };
 type Palette = { elementNames: string; colors: { name: string; hex: string }[] };
 export type LetterResult = {
-  version: 3; summary: string;
+  version: 3 | 4; summary: string;
   letter: { title: string; deck: string; chapters: Chapter[]; palette: Palette; recipes: Recipe[] };
   references: { id: string; title: string; url: string }[];
 };
@@ -127,7 +127,7 @@ export default function BeautyLetter({ result, mock }: { result: LetterResult; m
     return () => observer.disconnect();
   }, [chapters]);
   return <article className={styles.paper} ref={container} id="beauty-letter-top" aria-labelledby="beauty-letter-title">
-    <div className={styles.mast}><span>꿀꿀 운세</span><span>{mock ? '모의 AI 생성 결과' : 'AI 생성 결과'}</span></div>
+    <div className={styles.mast}><span>꿀꿀 운세</span><span>{result.version === 4 ? '사주 명리 스타일 리포트' : mock ? '모의 AI 생성 결과' : 'AI 생성 결과'}</span></div>
     <header className={styles.cover}>
       <div className={styles.coverCopy}><h2 id="beauty-letter-title">{title}</h2><strong>{YEONI_BEAUTY_PRODUCT.title}</strong>
         <p>{deck}</p><a href={'#' + chapterId('letter')}>연이의 편지 읽기 <span aria-hidden="true">↓</span></a></div>
@@ -138,8 +138,8 @@ export default function BeautyLetter({ result, mock }: { result: LetterResult; m
       <nav className={styles.index} aria-label="편지 목차"><h3>편지 목차</h3><ChapterIndex chapters={chapters} active={active} /></nav>
       <div className={styles.body}>
         <div className={styles.readControls}><span>편지 본문 {characters.toLocaleString('ko-KR')}자</span>
-          <button type="button" aria-expanded={allOpen} aria-controls={chapters.map(c => chapterId(c.id) + '-details').join(' ')}
-            onClick={() => setOpenChapters(allOpen ? [] : chapters.map(c => c.id))}>{allOpen ? '전체 본문 접기' : '전체 본문 펼치기'}</button></div>
+          {chapters.some(ch => ch.sections.length > 1) && <button type="button" aria-expanded={allOpen} aria-controls={chapters.map(c => chapterId(c.id) + '-details').join(' ')}
+            onClick={() => setOpenChapters(allOpen ? [] : chapters.map(c => c.id))}>{allOpen ? '전체 본문 접기' : '전체 본문 펼치기'}</button>}</div>
         <details className={styles.mobileIndex} ref={mobileIndex}><summary>편지 목차 · {chapters.length}개 챕터</summary>
           <nav aria-label="모바일 편지 목차"><ChapterIndex chapters={chapters} active={active}
             onNavigate={() => { if (mobileIndex.current) mobileIndex.current.open = false; }} /></nav>
@@ -152,12 +152,12 @@ export default function BeautyLetter({ result, mock }: { result: LetterResult; m
             <Prose section={chapter.sections[0]} />
             {chapter.id === 'theme' && <PaletteFigure palette={palette} />}
             {chapter.id === 'choices' && <Recipes recipes={recipes} />}
-            <details className={styles.more} id={chapterId(chapter.id) + '-details'} open={openChapters.includes(chapter.id)}>
+            {chapter.sections.length > 1 && <details className={styles.more} id={chapterId(chapter.id) + '-details'} open={openChapters.includes(chapter.id)}>
               <summary onClick={event => {
                 event.preventDefault();
                 setOpenChapters(ids => ids.includes(chapter.id) ? ids.filter(id => id !== chapter.id) : [...ids, chapter.id]);
               }}>{chapter.title} 자세히 읽기</summary>
-              {chapter.sections.slice(1).map(section => <Prose key={section.title} section={section} />)}</details>
+              {chapter.sections.slice(1).map(section => <Prose key={section.title} section={section} />)}</details>}
           </section>
         </div>)}
         <footer className={styles.footer}><details><summary>피부 관리 참고 자료</summary>

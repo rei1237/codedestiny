@@ -1,8 +1,103 @@
+function mountFeaturedCarousel(root, signal) {
+  const region = root.querySelector('[data-featured-carousel]');
+  if (!region) return;
+  const doc = root.ownerDocument;
+  const win = doc.defaultView;
+  const cards = Array.from(region.querySelector('.yh-featured-grid').children);
+  const controls = region.querySelector('.featured-pagination');
+  const play = controls.querySelector('[data-slide-play]');
+  const counter = controls.querySelector('[data-slide-count]');
+  const picker = region.querySelector('.deck-picker');
+  const choice = picker.querySelector('[data-deck-choice]');
+  const draw = picker.querySelector('[data-deck-draw]');
+  const titleOf = card => card.querySelector('h3, .basic-fortune-cover strong');
+  const motion = win.matchMedia('(prefers-reduced-motion: reduce)');
+  let index = 0, paused = motion.matches, hovering = false, visible = true, timer;
+  const eligible = () => cards.filter(card => !card.hasAttribute('data-cd-korean-only') || doc.documentElement.lang.startsWith('ko'));
+  function updateChoices() {
+    choice.replaceChildren(...eligible().map((card, position) => {
+      const option = doc.createElement('option');
+      option.value = String(position);
+      option.textContent = titleOf(card)?.textContent.trim();
+      return option;
+    }));
+    choice.value = String(index);
+  }
+  function schedule() {
+    win.clearTimeout(timer);
+    const active = eligible()[index];
+    if (!active || paused || hovering || !visible || doc.hidden || choice === doc.activeElement || active.contains(doc.activeElement) || active.querySelector('details[open]')) return;
+    timer = win.setTimeout(() => show(index + 1), 6500);
+  }
+  function show(next, animate = true) {
+    const slides = eligible();
+    if (!slides.length) return;
+    index = (next + slides.length) % slides.length;
+    cards.forEach(card => { card.hidden = card !== slides[index]; });
+    choice.value = String(index);
+    if (animate && !motion.matches && slides[index].animate) {
+      slides[index].getAnimations().forEach(animation => animation.cancel());
+      slides[index].animate([
+        {opacity: 0.25, transform: 'perspective(900px) translateY(12px) rotateY(-13deg) rotate(-1.2deg)'},
+        {opacity: 1, transform: 'perspective(900px) translateY(0) rotateY(0) rotate(0)'}
+      ], {duration: 480, easing: 'cubic-bezier(.2,.76,.24,1)'});
+    }
+    counter.textContent = (index + 1) + ' / ' + slides.length;
+    play.querySelector('[data-slide-pause-label]').hidden = paused;
+    play.querySelector('[data-slide-play-label]').hidden = !paused;
+    controls.hidden = slides.length < 2;
+    schedule();
+  }
+  const on = (el, event, fn, options = {}) => el.addEventListener(event, fn, { ...options, signal });
+  on(choice, 'change', () => show(Number(choice.value)));
+  on(draw, 'click', () => {
+    const count = eligible().length;
+    if (count > 1) show(index + 1 + Math.floor(Math.random() * (count - 1)));
+  });
+  on(controls, 'click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button === play) { paused = !paused; show(index, false); }
+    else show(index + (button.hasAttribute('data-slide-next') ? 1 : -1));
+  });
+  on(region, 'pointerenter', event => { hovering = event.pointerType === 'mouse'; schedule(); });
+  on(region, 'pointerleave', () => { hovering = false; schedule(); });
+  on(region, 'focusin', schedule);
+  on(region, 'focusout', () => win.queueMicrotask(schedule));
+  on(region, 'toggle', schedule, { capture:true });
+  on(doc, 'visibilitychange', schedule);
+  on(motion, 'change', () => { paused = motion.matches; show(index); });
+  let language = doc.documentElement.lang;
+  const lang = new win.MutationObserver(() => {
+    if (language === doc.documentElement.lang) return;
+    language = doc.documentElement.lang;
+    const current = cards.find(card => !card.hidden);
+    index = Math.max(0, eligible().indexOf(current));
+    updateChoices();
+    show(index, false);
+  });
+  lang.observe(doc.documentElement, {attributes:true, attributeFilter:['lang']});
+  const titleChanges = new win.MutationObserver(updateChoices);
+  cards.map(titleOf).filter(Boolean).forEach(title => titleChanges.observe(title, {subtree:true, characterData:true, childList:true}));
+  const observer = win.IntersectionObserver && new win.IntersectionObserver(entries => {
+    visible = entries[0].isIntersecting;
+    schedule();
+  });
+  observer?.observe(region);
+  region.setAttribute('data-carousel-ready','');
+  signal.addEventListener('abort', () => { win.clearTimeout(timer); observer?.disconnect(); lang.disconnect(); titleChanges.disconnect(); picker.hidden = true;
+    region.removeAttribute('data-carousel-ready'); cards.forEach(card => {card.hidden = false;}); controls.hidden = true; });
+  updateChoices();
+  picker.hidden = false;
+  show(win.location.hash === '#basic-fortune' ? Math.max(0, eligible().findIndex(card => card.hasAttribute('data-deck-basic'))) : 0, false);
+}
+
 // UI-tour state is deliberately independent of profile onboarding and rewards.
 export function mountYehwaHome(root) {
   if (!root || root.dataset.yhMounted) return () => {};
   root.dataset.yhMounted = 'true';
   const controller = new root.ownerDocument.defaultView.AbortController();
+  mountFeaturedCarousel(root, controller.signal);
   const guide = root.querySelector('[data-yh-guide]');
   const start = root.querySelector('[data-yh-start]');
   const desktop = root.ownerDocument.defaultView.matchMedia('(min-width:700px)');

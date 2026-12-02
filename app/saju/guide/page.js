@@ -1,3 +1,4 @@
+import BasicFortuneStory from "../../components/BasicFortuneStory";
 import Link from "next/link";
 import CrystalCta from "../crystals/CrystalCta";
 import GuideCta from "../../components/GuideCta";
@@ -123,6 +124,8 @@ export default function SajuGuidePage() {
           사주(사주팔자)는 태어난 연·월·일·시를 각각 천간과 지지 두 글자로 옮긴 네 기둥, 모두 여덟 글자의 명식입니다. 명리학은 이 여덟 글자 가운데 태어난 날의 천간(일간)을 나로 두고, 나머지 글자가 나를 돕는지 제어하는지와 오행이 어디에 몰리고 비었는지를 읽습니다. 꿀꿀운세에서는 이 흐름을 겁주거나 단정하기보다, 자기 이해와 현실적인 판단을 돕는 참고 자료로 풀이합니다.
         </p>
       </header>
+      <BasicFortuneStory id="saju" />
+      <div id="guide-body" />
 
       <ContentIntegrityNote
         contentSource="authored"

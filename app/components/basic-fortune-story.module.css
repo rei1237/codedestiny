@@ -1,0 +1,23 @@
+.story { max-width: 42rem; margin: 2rem auto 4rem; padding: clamp(16px, 4vw, 40px); background: #301e32; color: #fff6e7; border-radius: 18px; text-align: center; word-break: keep-all; scroll-margin-top: 1rem; }
+.story header span, .chapter h3 small, .story figcaption b { color: #f1d5a8; }
+.story h2, .chapter h3 { color: inherit; font-family: var(--font-display), serif; text-wrap: balance; }
+.story h2 { font-size: clamp(24px, 5vw, 36px); margin: 12px 0; }
+.story a { display: inline-flex; min-height: 44px; align-items: center; color: #f2ddb9; text-underline-offset: 4px; }
+.story a:focus-visible { outline: 3px solid #fff3c9; outline-offset: 3px; }
+.chapter { margin-top: 32px; }
+.chapter h3 { font-size: 1.4rem; border-top: 1px solid #765a67; padding-top: 24px; margin: 0 0 20px; }
+.chapter h3 small { font-size: .8em; }
+.chapter figure { margin: 0 0 30px; }
+.chapter img { display: block; width: auto; max-width: 100%; height: auto; max-height: min(68svh, 640px); margin: auto; border-radius: 5px; }
+.story figcaption { margin: 14px auto 0; max-width: 33em; text-align: start; }
+.story figcaption b { font-size: .85rem; }
+.story figcaption p { margin: .3em 0 0; color: #fff6e7; font-size: 1.04rem; line-height: 1.8; }
+.story .enter { display: flex; justify-content: center; gap: 12px; background: #f5d9b3; color: #371e31; border-radius: 12px; padding: 10px 16px; margin: 20px auto 8px; text-decoration: none; font-weight: 700; }
+
+.chapter { scroll-margin-top: 4.5rem; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .chapter { animation: panelEnter linear both; animation-timeline: view(); animation-range: entry 0% entry 30%; }
+  }
+}
+@keyframes panelEnter { from { opacity: .65; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }

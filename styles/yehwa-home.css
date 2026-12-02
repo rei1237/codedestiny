@@ -361,3 +361,51 @@ html body .yh-greeting a.yh-finder-cta:visited {
   #cdhMoonlightMv { --yh-section-height: 750px; }
   #cdHomeFunnel .cdh-flow { --yh-section-height: 530px; }
 }
+
+#cdHomeFunnel .basic-fortune-card { display:flex; flex-direction:column; min-width:0; background:#392438; color:#fff2df; border:1px solid #916d72; border-radius:12px; overflow:hidden; }
+#cdHomeFunnel .basic-fortune-cover { display:flex; flex-direction:column; flex:1; text-align:start; color:inherit; text-decoration:none; word-break:keep-all; }
+#cdHomeFunnel .basic-fortune-cover img { display:block; width:100%; height:auto; aspect-ratio:3/2; object-fit:cover; }
+#cdHomeFunnel .basic-fortune-cover strong { margin:10px 12px 4px; color:#fff2df; font:600 1.22rem/1.4 var(--font-display,serif); }
+#cdHomeFunnel .basic-fortune-cover > span { margin:0 12px 8px; font-size:.94rem; line-height:1.5; }
+#cdHomeFunnel .basic-fortune-cover small { margin:auto 12px 12px; color:#f4d49c; font-weight:700; }
+#cdHomeFunnel .basic-fortune-direct { min-height:44px; display:grid; place-items:center; border-top:1px solid #795a69; color:#ffe4bf; font-size:.875rem; text-decoration:none; }
+#cdHomeFunnel .basic-fortune-card a:focus-visible { outline:3px solid #ffe8ac; outline-offset:-4px; }
+#cdHomeFunnel [data-featured-carousel] { max-width: 35rem; margin-inline:auto; }
+#cdHomeFunnel [data-featured-carousel] .yh-featured-grid { grid-template-columns:minmax(0,1fr); }
+#cdHomeFunnel .yh-featured-grid > [hidden], #cdHomeFunnel .featured-pagination[hidden] { display:none; }
+#cdHomeFunnel .featured-pagination { display:flex; align-items:center; justify-content:center; gap:10px; margin-block:12px; color:#ffeddb; font-variant-numeric:tabular-nums; }
+#cdHomeFunnel .featured-pagination button { min-height:44px; min-width:44px; padding:4px 12px; border-radius:12px; background:#43293b; color:#fff1de; border:1px solid #9a7280; cursor:pointer; }
+
+#cdHomeFunnel [data-featured-carousel]:not([data-carousel-ready]) .yh-featured-grid {
+  display:flex; overflow-x:auto; scroll-snap-type:x mandatory;
+}
+#cdHomeFunnel [data-featured-carousel]:not([data-carousel-ready]) .yh-featured-grid > article {
+  flex:0 0 100%; min-width:0; scroll-snap-align:start;
+}
+
+#cdHomeFunnel .deck-picker { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.4rem .75rem; margin:0 .3rem 1rem; text-align:start; }
+#cdHomeFunnel .deck-picker label { grid-column:1/-1; color:#e9cda0; font-size:.82rem; letter-spacing:.06em; }
+#cdHomeFunnel .deck-picker select, #cdHomeFunnel .deck-picker button { min-height:44px; min-width:0; padding:.55rem .85rem; border:1px solid #ac8767; border-radius:.65rem; font:inherit; }
+#cdHomeFunnel .deck-picker select { width:100%; color:#fff3dd; background:#382535; color-scheme:dark; }
+#cdHomeFunnel .deck-picker button { background:linear-gradient(130deg,#fff2cc,#eac482); color:#432539; font-weight:700; cursor:pointer; }
+#cdHomeFunnel .deck-picker i { font-style:normal; }
+#cdHomeFunnel .deck-picker[hidden], #cdHomeFunnel .featured-pagination [hidden] { display:none; }
+#cdHomeFunnel [data-featured-carousel] .yh-featured-grid { padding:6px; border:1px solid #916d50; border-radius:1.35rem; box-shadow:0 10px 24px #150a1640,inset 0 0 0 2px #302032; background:linear-gradient(138deg,#71533f,#302033 24%,#301f30 76%,#79593e); }
+#cdHomeFunnel [data-featured-carousel] article { box-sizing:border-box; border-color:#b28f6a; border-radius:1rem; }
+#cdHomeFunnel .basic-fortune-cover img { border-radius:.65rem; }
+#cdHomeFunnel .basic-fortune-card { padding:.75rem; }
+#cdHomeFunnel .basic-fortune-cover strong { font-size:1.45rem; }
+#cdHomeFunnel .basic-fortune-cover > span { color:#eddbd8; }
+#cdHomeFunnel .basic-fortune-cover small { margin: .65rem .75rem; }
+#cdHomeFunnel .basic-fortune-direct { border-block:1px solid #795a69; }
+#cdHomeFunnel .deck-chapters summary { min-height:44px; align-content:center; padding:.45rem .7rem; list-style-position:inside; color:#ffe7c2; cursor:pointer; font-weight:650; }
+#cdHomeFunnel .deck-chapters ol { list-style:none; padding:0 .7rem; margin:.2rem 0 .7rem; }
+#cdHomeFunnel .deck-chapters a { display:block; padding:.65rem .1rem; border-top:1px solid #795a69; text-decoration:none; color:#fff2df; line-height:1.5; }
+#cdHomeFunnel .deck-chapters small { margin-right:.6rem; color:#e2bd85; font-variant-numeric:tabular-nums; }
+#cdHomeFunnel .deck-picker :focus-visible, #cdHomeFunnel .deck-chapters :focus-visible { outline:2px solid #ffdf9c; outline-offset:2px; }
+@media (prefers-reduced-motion:no-preference) {
+  #cdHomeFunnel .deck-chapters[open] ol, #cdHomeFunnel [data-featured-carousel] details[open] .yh-chapter-preview__panel { animation:deck-contents-in .32s ease-out; }
+  #cdHomeFunnel [data-featured-carousel] .yh-webtoon-action, #cdHomeFunnel .basic-fortune-cover img { transition:filter .25s ease; }
+  #cdHomeFunnel [data-featured-carousel] .yh-webtoon-action:hover, #cdHomeFunnel .basic-fortune-cover:hover img { filter:brightness(1.1); }
+}
+@keyframes deck-contents-in { from { opacity:.2; transform:translateY(-5px); } to { opacity:1; transform:translateY(0); } }

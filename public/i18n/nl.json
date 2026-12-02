@@ -2786,6 +2786,29 @@
       "roadmap": "Een groeiplan per fase · Begeleiding voor ouders",
       "price": "{amount} KRW · Nog niet te koop",
       "cta": "De toekomstkaart van mijn kind openen"
+    },
+    "consultationShelf": {
+      "saju": "Past deze baan bij mij?",
+      "tarot": "Zal ik als eerste een bericht sturen?",
+      "ziwei": "Waarom zeg ik zo weinig tijdens vergaderingen?",
+      "sukuyo": "Waarom stel ik altijd voor om af te spreken?",
+      "vedic": "Is dit een goed moment om iets nieuws te leren?",
+      "astrology": "Ik heb zelf afgesproken. Waarom wil ik thuisblijven?",
+      "pause": "Diavoorstelling pauzeren",
+      "play": "Diavoorstelling starten",
+      "starlight": "Wat je kind van nature meebrengt",
+      "learning": "Hoe je kind leert",
+      "talent": "Talenten ontdekken",
+      "future": "Een kaart voor de toekomst",
+      "seasons": "Seizoenen van groei",
+      "parent": "Houvast voor ouders",
+      "roadmap": "Een route om te groeien",
+      "letter": "Een brief van Neo",
+      "choose": "Kies een lezing",
+      "draw": "Trek een kaart",
+      "opening": "De vraag",
+      "clue": "De aanwijzingen",
+      "finale": "De laatste scène"
     }
   },
   "terms": {
