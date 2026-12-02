@@ -139,7 +139,7 @@ export default function BeautyInputPreview() {
 
       {order?.state === 'review' && (
         <div className={styles.checkout}>
-          <dl><div><dt>상품</dt><dd>연이의 오행 뷰티 레시피</dd></div>
+          <dl><div><dt>상품</dt><dd>연이의 아우라 사진관</dd></div>
             <div><dt>선택 내용</dt><dd>{selection.join(' · ')}</dd></div>
             <div><dt>결제 수단</dt><dd>단건 결제 · 모의</dd></div>
             <div><dt>설정 가격</dt><dd className={styles.price}>{new Intl.NumberFormat('ko-KR').format(order.amount)}원</dd></div></dl>
