@@ -536,6 +536,12 @@ export async function handleFusionFortuneRoutes(request, env, ctx = null) {
       return respond({ ok: true, ...status });
     }
 
+    if (path === '/follow-up' && ['GET','POST'].includes(method)) {
+      const auth = await requireUserFromRequest(request, env, { allowDbFallback: true });
+      const id = new URL(request.url).searchParams.get('id');
+      const { fusionFollowupRoute } = await import('../lib/fusion-followup.js');
+      return await fusionFollowupRoute(env, String(auth.userId), id, method === 'GET' ? null : (await readJson(request) || {}));
+    }
     if (method === "POST" && path === "/prepare") return await handleFusionPrepare(request, env);
     if (method === "POST" && path === "/generate") {
       if (!isFusionFortuneMockFlowEnabled(env) && !isFusionFortuneRealLlmAllowed(env)) {

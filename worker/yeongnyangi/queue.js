@@ -74,6 +74,15 @@ export async function consumeConsultationQueue(batch, env, dependencies = {}) {
   });
   const enqueue = dependencies.enqueue || enqueueConsultation;
   for (const message of batch.messages) {
+    if (/^[a-f0-9]{64}$/.test(message.body?.followupRequestId || '')) {
+      try {
+        const { recoverPremiumFollowup } = await import('./question-followup.ts');
+        await recoverPremiumFollowup(env,message.body.followupRequestId,
+          async (env,args)=>(await import('../lib/life-calibration-compute.js')).loadSelfLifeCalibration(env,args));
+        message.ack();
+      } catch { message.retry({delaySeconds:60}); }
+      continue;
+    }
     if (message.body?.neoEducationRequestId) {
       const { neoEducationRequestId, userId } = message.body;
       if (!/^ne-[a-f0-9]{32}$/.test(neoEducationRequestId) || !/^[a-f0-9]{24}$/.test(userId || '')) { message.ack(); continue; }

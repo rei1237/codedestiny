@@ -258,6 +258,7 @@ on:
       #    같이 막아 스테이징 배포 자체가 BLOCKED 됐다(건강신호가 아니라 실제 배포 정지).
       - "app/fusion-fortune/**"
       - "worker/lib/fusion-fortune*.js"
+      - "worker/lib/fusion-followup.js"
       - "worker/routes/fusion-fortune.js"
       # ── 흑월 경고장 — 유료 LLM(heukwol-warning-consultation) ──
       # 2026-11-22 C1: verify:paid-llm-delivery 가 이 라우트를 열어 다시 시도·환불 계약을 대조하는데

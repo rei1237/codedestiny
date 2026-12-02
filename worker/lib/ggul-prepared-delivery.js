@@ -7,23 +7,7 @@ import { getAmbientAiLocale, runWithAiLocale } from './ai-locale-context.js';
 
 import { BRAND_FACTS } from '../../lib/brand/brand-facts.mjs';
 
-const PRODUCTS = Object.freeze({
-  'sukuyo-compatibility-ai': 'sukuyo-compatibility-ai', 'nakshatra-ai-consultation': 'nakshatra-ai',
-  'human-design-report': 'human-design-report', 'destiny-compass-deep-report': 'destiny-compass-ai',
-  'relationship-boundary-test': 'relationship-boundary-test', 'premium-naming-prompt': 'naming-prompt',
-  'heukwol-warning-consultation': 'heukwol', 'tarot-celestial-harmony': 'celestial-harmony',
-  'saju_ai_question_prompt': 'fortune', 'karma-destiny-ai-consultation': 'karma-destiny-ai',
-  'fortune-tea-house-tarot-consultation': 'fortune-tea-house', 'fortune-tea-house-tarot-five-consultation': 'fortune-tea-house',
-  'fortune-tea-house-saju-consultation': 'fortune-tea-house', 'fortune-tea-house-saju-joint-consultation': 'fortune-tea-house',
-  'fortune-tea-house-saju-compatibility-consultation': 'fortune-tea-house', 'fortune-tea-house-sukuyo-compatibility-consultation': 'fortune-tea-house',
-  'master-love-codex': 'master-love-codex', 'master-love-codex-compat': 'master-love-codex',
-  'fusion-fortune-consultation': 'fusion-fortune', 'ziwei-deep-pdf': 'ziwei-deep-report',
-  'new-year-ai-consultation': 'new-year-ai',
-  'life-book-ai-consultation': 'life-book-ai', 'life-fortune-ai-consultation': 'life-book-ai',
-  'saju-compat-premium': 'saju-compat-premium', 'astrology-ai-consultation': 'astrology-ai',
-  'vedic-ai-consultation': 'vedic-ai', 'ziwei-ai-consultation': 'ziwei-ai',
-  'love-secret-ai-consultation': 'love-secret-ai', 'neo-operation-room-consultation': 'neo-operation-room',
-});
+import { PREPARED_PRODUCTS as PRODUCTS } from '../payments/consultation-products.js';
 const LOADERS = {
   'sukuyo-compatibility-ai': () => import('../routes/sukuyo-compatibility-ai.js'), 'nakshatra-ai': () => import('../routes/nakshatra-ai.js'),
   'human-design-report': () => import('../routes/human-design-report.js'), 'destiny-compass-ai': () => import('../routes/destiny-compass-ai.js'),
@@ -38,7 +22,7 @@ const LOADERS = {
   'vedic-ai': () => import('../routes/vedic-ai.js'), 'ziwei-ai': () => import('../routes/ziwei-ai.js'),
   'love-secret-ai': () => import('../routes/love-secret-ai.js'), 'neo-operation-room': () => import('../routes/neo-operation-room.js'),
 };
-const key = ({ userId, featureKey, requestId }) => createHash('sha256').update(JSON.stringify([String(userId), featureKey, requestId])).digest('hex');
+export const preparedPurchaseId = ({ userId, featureKey, requestId }) => createHash('sha256').update(JSON.stringify([String(userId), featureKey, requestId])).digest('hex');
 const failure = (code, status = 503) => Object.assign(new Error('상담 정보를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.'), { code, status, payload: { ok: false, reason: code } });
 export const supportsPreparedGgulFeature = featureKey => Boolean(PRODUCTS[featureKey]);
 export const supportedPreparedGgulFeature = supportsPreparedGgulFeature;
@@ -49,7 +33,7 @@ export function preparedGgulRequest(env, intent, path) {
 
 export async function hasPreparedGgulPurchase(env, purchase, options = {}) {
   const model = options.model || GgulPreparedDelivery;
-  return Boolean(await withMongoRetry(env, () => model.exists({ _id: key(purchase), userId: String(purchase.userId),
+  return Boolean(await withMongoRetry(env, () => model.exists({ _id: preparedPurchaseId(purchase), userId: String(purchase.userId),
     featureKey: purchase.featureKey, requestId: purchase.requestId, state: { $in: ['awaiting_payment', 'admitted'] },
     createdAt: { $gte: new Date(Date.now() - 6 * 86400000) } })));
 }
@@ -61,7 +45,7 @@ export async function registerPreparedGgulDelivery(env, input, options = {}) {
   if (!env.GGUL_DELIVERY_QUEUE) return;
   const { service, userId, featureKey, requestId, inputHash, body } = input;
   if (PRODUCTS[featureKey] !== service || !userId || !inputHash || typeof requestId !== 'string' || requestId.length < 8) throw failure('DELIVERY_INPUT_INVALID', 400);
-  const model = options.model || GgulPreparedDelivery, at = new Date(options.now ?? Date.now()), _id = key(input);
+  const model = options.model || GgulPreparedDelivery, at = new Date(options.now ?? Date.now()), _id = preparedPurchaseId(input);
   await (options.connectDb || connectDb)(env);
   const existing = await withMongoRetry(env, () => model.findById(_id).lean());
   if (existing && existing.inputHash !== inputHash) throw failure('INPUT_MISMATCH', 409);
@@ -85,14 +69,14 @@ export async function registerPreparedGgulDelivery(env, input, options = {}) {
 export async function assertPreparedGgulInput(env, input, options = {}) {
   if (!env.GGUL_DELIVERY_QUEUE || !PRODUCTS[input.featureKey]) return;
   const model = options.model || GgulPreparedDelivery;
-  const existing = await withMongoRetry(env, () => model.findById(key(input)).lean());
+  const existing = await withMongoRetry(env, () => model.findById(preparedPurchaseId(input)).lean());
   if (existing && existing.inputHash !== input.inputHash) throw failure('INPUT_MISMATCH', 409);
   return existing || null;
 }
 
 export async function enqueuePreparedGgulPurchase(env, purchase, options = {}) {
   if (!env.GGUL_DELIVERY_QUEUE || !PRODUCTS[purchase?.featureKey] || !purchase.userId || !purchase.requestId) return false;
-  const model = options.model || GgulPreparedDelivery, _id = key(purchase), now = new Date(), dispatchToken = randomUUID();
+  const model = options.model || GgulPreparedDelivery, _id = preparedPurchaseId(purchase), now = new Date(), dispatchToken = randomUUID();
   const intent = await withMongoRetry(env, () => model.findOneAndUpdate({ _id, state: 'awaiting_payment',
     $or: [{ queuedUntil: null }, { queuedUntil: { $lte: now } }],
   }, { $set: { queuedUntil: new Date(now.getTime() + 330000), nextAttemptAt: now, updatedAt: now, dispatchToken } }, { new: true }).lean(), { retries: 0 });
@@ -109,10 +93,13 @@ export async function processPreparedGgulDelivery(env, intentId, options = {}) {
   const model = options.model || GgulPreparedDelivery, now = new Date(), token = randomUUID();
   await (options.connectDb || connectDb)(env);
   let intent = await withMongoRetry(env, () => model.findById(intentId).lean());
-  if (!intent || intent.state === 'review_required') return 'review_required';
+  if (!intent) return 'review_required';
+  const approved = Boolean(options.approvedInputHash && options.approvedInputHash === intent.inputHash);
+  const expiredHold = approved && intent.state === 'review_required' && intent.code === 'ADMISSION_WINDOW_EXPIRED';
+  if (intent.state === 'review_required' && !expiredHold) return 'review_required';
   if (intent.state === 'admitted') return 'admitted';
   if (new Date(intent.leaseUntil || 0) > now) return 'busy';
-  intent = await withMongoRetry(env, () => model.findOneAndUpdate({ _id: intentId, state: 'awaiting_payment',
+  intent = await withMongoRetry(env, () => model.findOneAndUpdate({ _id: intentId, state: intent.state, ...(expiredHold ? { inputHash: options.approvedInputHash, code: 'ADMISSION_WINDOW_EXPIRED' } : {}),
     $or: [{ leaseUntil: null }, { leaseUntil: { $lte: now } }],
   }, { $set: { leaseToken: token, leaseUntil: new Date(now.getTime() + 330000), queuedUntil: null } }, { new: true }).lean(), { retries: 0 });
   if (!intent) return 'busy';
@@ -127,7 +114,7 @@ export async function processPreparedGgulDelivery(env, intentId, options = {}) {
     await withMongoRetry(env, () => model.updateOne(owner, { $set: { paidConfirmedAt: intent.paidConfirmedAt || new Date() } }), { retries: 0 });
     const { isPaidResultRevoked } = await import('./paid-result-revocation.js');
     const revoked = await (options.revoked || ((env, intent) => withMongoRetry(env, () => isPaidResultRevoked(intent.userId, intent.featureKey, [intent.requestId]))))(env, intent);
-    if (revoked || Date.now() - new Date(intent.createdAt).getTime() >= 6 * 86400000) {
+    if (revoked || (!approved && Date.now() - new Date(intent.createdAt).getTime() >= 6 * 86400000)) {
       await withMongoRetry(env, () => model.updateOne(owner, { $set: { state: 'review_required', alertPending: true, code: revoked ? 'PAYMENT_REVOKED' : 'ADMISSION_WINDOW_EXPIRED' } }), { retries: 0 });
       return 'review_required';
     }
@@ -135,7 +122,8 @@ export async function processPreparedGgulDelivery(env, intentId, options = {}) {
     const response = await runWithAiLocale(intent.locale, () => adapter.startPreparedConsultationOnServer(env, intent));
     const admitted = response && typeof response.clone === 'function' ? await response.clone().json().catch(() => null) : null;
     if (![200, 202].includes(response?.status) || admitted?.ok !== true) throw failure('ADMISSION_PENDING');
-    await withMongoRetry(env, () => model.updateOne(owner, { $set: { state: 'admitted', admittedAt: new Date(), updatedAt: new Date(), code: '' } }), { retries: 0 });
+    await withMongoRetry(env, () => model.updateOne(owner, { $set: { state: 'admitted', admittedAt: new Date(), updatedAt: new Date(), code: '', alertPending: false,
+      resultRecordId: String(admitted.consultationId || admitted.sessionId || admitted.resultId || '').slice(0, 180) } }), { retries: 0 });
     const confirmed = await withMongoRetry(env, () => model.findById(intentId).lean());
     if (confirmed?.state !== 'admitted') throw failure('ADMISSION_SAVE_UNCONFIRMED');
     return 'admitted';

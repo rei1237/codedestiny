@@ -15,13 +15,27 @@ export function ggulDeliveryLink(job) {
   return { serviceName: source?.name || '상담', href };
 }
 
+async function listOrderAdmissions(env, userId) {
+  const { Payment } = await import('./models.js');
+  const { activePaidOrder } = await import('../payments/consultation-dispatch.js');
+  const { consultationChannel, PREPARED_PRODUCTS } = await import('../payments/consultation-products.js');
+  const rows = await withMongoRetry(env, () => Payment.find({ ...activePaidOrder, userId,
+    'consultationDispatch.state': { $in: ['pending', 'review_required'] } })
+    .select('merchantUid featureKey requestId paidAt pricingSnapshot.productName consultationDispatch.state').sort({ paidAt: -1 }).limit(20).lean());
+  return rows.filter(row => ['prepared','narrative'].includes(consultationChannel(row))).map(row => ({
+    id: row.merchantUid, service: PREPARED_PRODUCTS[row.featureKey] || 'paid-narrative', serviceName: row.pricingSnapshot?.productName || '상담',
+    status: row.consultationDispatch.state, createdAt: row.paidAt, href: '/records/',
+  }));
+}
+
 export async function listGgulDeliveryStatuses(env, userId, options = {}) {
   const model = options.model || GgulDeliveryJob;
   const jobs = await withMongoRetry(env, () => model.find({ userId: String(userId),
     $or: [{ status: { $in: ['pending', 'review_required'] } }, { status: 'completed', completedAt: { $gte: new Date(Date.now() - 86400000) } }],
   }).sort({ createdAt: -1 }).limit(20).lean());
   const prepared = await (options.listPrepared || (await import('./ggul-prepared-delivery.js')).listPreparedGgulStatuses)(env, userId);
-  return [...jobs.map(job => ({ id: job._id, service: job.service, status: job.status,
+  const admissions = await (options.listOrders || listOrderAdmissions)(env, userId);
+  return [...admissions, ...jobs.map(job => ({ id: job._id, service: job.service, status: job.status,
     createdAt: job.createdAt, completedAt: job.completedAt || null, ...ggulDeliveryLink(job) })),
     ...prepared.map(row => ({ id: row.id, service: row.service, status: row.status, createdAt: row.createdAt,
       serviceName: ggulDeliveryLink(row).serviceName, href: '/records/' }))]
