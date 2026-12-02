@@ -423,3 +423,13 @@ for(const fishId of ['tuna','assorted','omakase']) test(fishId+' delayed worker 
  assert.equal(t.row.generationCheckpoint.conversation.exchanges[0].id,body.id);
  assert.equal(t.calls,2);
 });
+
+test('long omakase reports preserve every chapter reference and calculation when submitting a followup',async()=>{
+ const t=globalThis.__conversationTest;
+ t.row.snapshot.product={fishId:'omakase'}; t.row.chapters=bigChapters(65);
+ const row=await questionConversation({YEONGNYANGI_QUEUE:{send:async()=>{}}},user,id,body,undefined,true);
+ assert.equal(row.generationCheckpoint.conversation.used,1);
+ assert.equal(t.sent.input.originalAnswers.length,65);
+ assert.equal(t.sent.input.question,body.question);
+ assert.ok(t.sent.input.evidence.some(f=>f.id==='saju.pillars'));
+});

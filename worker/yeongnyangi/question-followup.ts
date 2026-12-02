@@ -108,6 +108,14 @@ export async function questionConversation(env:any,userId:string,id:string,body:
    const candidate=buildFollowupContextInput(compact);
    if(candidate.chars<context.chars){requestPayload=compact;context=candidate;}
  }
+ // 긴 프리미엄 상담서는 장별 제목과 짧은 요약만으로도 원문을 찾을 수 있다. 계산 근거는 모두 유지한다.
+ if(durable && ['tuna','assorted','omakase'].includes(snapshot.product?.fishId) && context.baseChars>FOLLOWUP_CONTEXT_HARD_CHARS){
+   const compact={...requestPayload,originalAnswers:requestPayload.originalAnswers.map((chapter:ReturnType<typeof compactOriginalAnswer>)=>({
+     ...chapter,summary:chapter.summary.slice(0,250),highlights:chapter.highlights.slice(0,1)
+   }))};
+   requestPayload=compact;
+   context=buildFollowupContextInput(compact);
+ }
  // 모델을 호출하기 전에 새 대화 묶음을 제안한다. 계산 근거와 질문은 자르지 않고, 횟수도 쓰지 않는다.
  const fitsWithoutHistory=context.tooLarge&&payload.history.length>0&&context.baseChars<=FOLLOWUP_CONTEXT_HARD_CHARS;
  if(!crisis&&(context.requiresContinuation||fitsWithoutHistory)){
