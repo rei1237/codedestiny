@@ -29,6 +29,7 @@ import {
 import { usePassSaleAvailabilityDetails } from "@/app/hooks/usePassSaleAvailability";
 import { PASS_MONTHLY_WON } from "@/lib/payment/pass-pricing";
 import { MoonShopMain, MoonShopSkeleton, MoonlightShopHero, ShopPigImage } from "./MoonShopFrame";
+import HoneyExchange from "./HoneyExchange";
 import { consultationResumePath, isLegacyPackShopEntry, readConsultationContext } from '../components/service-packs/consultation-context';
 import { OwnedServicePacks } from "../components/service-packs/ServicePacks";
 import { passFishCoverage } from "@/lib/payment/pass-fish-coverage.js";
@@ -4726,6 +4727,12 @@ export default function PointsPage() {
   /* ── 메인 렌더 ─────────────────────────────────────────────────── */
   return (
     <MoonShopMain>
+      <HoneyExchange key={authStoreUserId} owner={authStoreUserId} onGrant={balance => {
+        setMonthlyStoneBalance(balance);
+        clearMoonlightStoreSnapshot(authStoreUserId, apiBase);
+        void fetchMyPointState({ force: true }).catch(() => {});
+        void refreshUserAccessAfterPayment().catch(() => {});
+      }} />
       <a href="/gift/box/" className="mb-4 inline-flex min-h-11 items-center rounded-xl border border-current px-4 font-bold">보낸 선물 · 받은 선물</a>
       {/* ── 결제 성공 StarBurst 이펙트 ───────────────────────────── */}
       {showStarBurst && (

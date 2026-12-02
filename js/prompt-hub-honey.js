@@ -314,6 +314,13 @@
       }
       if (version !== revision) return;
       text(status, state?.guest ? tr("guestHint", "로그인하면 보유량을 확인할 수 있어요.") : state?.error || !state ? tr("balanceRetry", "보유량을 확인하지 못했어요. 출석 카드에서 다시 확인해 주세요.") : tr("balance", "보유 꿀방울 {balance}개", { balance: number(state.balance) }) + (pid ? ' · ' + tr("selectedProfile", "선택한 프로필 기준") : ' · ' + tr("chooseProfile", "프로필 선택 후 해금 상태 확인")));
+      if (data.exchange) {
+        var guide = host.closest('.cd-sheet__body');
+        guide?.querySelectorAll('.cd-honey-guide__lead,.cd-honey-guide__tutorial,.cd-honey-guide__steps,.cd-honey-guide__hint,.cd-honey-guide__rules,.cd-honey-guide__title').forEach(function (el) { el.hidden = true; });
+        var exchange = node('a', '내 꿀방울을 월정석으로 교환하기'), comic = node('a', '연이와 영냥이의 교환소 웹툰 보기');
+        exchange.href = '/points/#honey-exchange'; comic.href = '/points/#honey-comic';
+        host.append(node('p', '꿀방울 ' + number(data.exchange.drops) + '방울 → 월정석 ' + number(data.exchange.stones) + '개 · 대상 상담 ' + number(data.exchange.discountKRW) + '원 할인'), exchange, node('p', '무료 운세는 꿀방울 없이 볼 수 있어요.'), comic);
+      }
       var groups = new Map();
       data.products.forEach(function (item) {
         var group = ['기본 사주', '재미 사주'].includes(item.group) ? '사주' : item.group;

@@ -9,14 +9,15 @@ import ts from 'typescript';
 import { JSDOM } from 'jsdom';
 import { petSpriteMarkup } from '../../js/core/profile-pet-card.mjs';
 import { PET_SPECIES } from '../../js/core/profile-pet.mjs';
+import { HONEY_EXCHANGE } from '../../lib/payment/honey-exchange-policy.mjs';
 
 const source = readFileSync('app/components/daily-card/DailyCard.tsx', 'utf8');
 const ast = ts.createSourceFile('card.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-const snippet = ['CompactGarden', 'attendLine', 'loginHref'].map(name => ast.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name).getText(ast)).join('\n');
+const snippet = ['CompactGarden', 'ExchangeLinks', 'attendLine', 'loginHref'].map(name => ast.statements.find(n => ts.isFunctionDeclaration(n) && n.name?.text === name).getText(ast)).join('\n');
 const { code } = await transform(snippet, { loader: 'tsx', format: 'cjs', jsx: 'automatic' });
-const Garden = new Function('require', 'styles', 'petSpriteMarkup', 'PET_MANAGE_HREF', 'ArrowRight', 'HoneyIcon', 'Link', code + ';return CompactGarden;')(
+const Garden = new Function('require', 'styles', 'petSpriteMarkup', 'PET_MANAGE_HREF', 'ArrowRight', 'HoneyIcon', 'HONEY_EXCHANGE', 'Link', code + ';return CompactGarden;')(
   createRequire(import.meta.url), new Proxy({}, { get: (_, key) => String(key) }), petSpriteMarkup,
-  '/ggulggul/?action=dpOpenList&petEntry=my', () => null, () => null,
+  '/ggulggul/?action=dpOpenList&petEntry=my', () => null, () => null, HONEY_EXCHANGE,
   ({ children, prefetch, ...props }) => React.createElement('a', props, children));
 const base = { status: 'ready', profileStatus: 'ready', profile: { id: 'saved' }, portrait: { pet: null }, progress: null, honey: null, rules: null };
 const render = overrides => renderToStaticMarkup(React.createElement(Garden, { journey: { ...base, ...overrides } }));
@@ -55,7 +56,10 @@ test('missing profile and unhatched pet are safe and known balances stay server-
   const html = render({ honey: { balance: 27, attended: true } });
   assert.match(html, /27방울/); assert.match(html, /오늘 출석 완료/);
   assert.match(html, /\/diary\/#daily-home-title/);
-  assert.match(html, /퀘스트는 경험치/); assert.match(html, /레벨·결제 등 지급 조건/);
+  assert.match(html, /퀘스트는 경험치/); assert.match(html, /월정석으로 교환할 수 있어요/);
+  assert.match(html, /href="\/points\/#honey-exchange"/);
+  assert.match(html, /href="\/points\/#honey-comic"/);
+  assert.match(render({ honey: { balance: 4, attended: true } }), /다음 교환까지 2방울/);
 });
 test('home mounts only the compact entry; diary keeps all full sections', () => {
   assert.match(snippet, /href="\/diary\/#daily-home-title" prefetch=\{false\}/);
