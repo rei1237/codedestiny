@@ -4,10 +4,6 @@
 
 .secondary{min-height:48px;padding:10px 18px;border:1px solid var(--hw-rose);background:var(--cd-samples-sheet);color:var(--hw-rose);border-radius:var(--cd-r-control);cursor:pointer}.form>a,.result>a{display:inline-flex;align-items:center;min-height:44px}
 .writingScene{display:block;width:min(100%,26rem);height:auto;margin:0 auto 1.4rem;border-radius:12px;}
-.reportCover { margin: -38px -24px 24px; padding: 44px 28px; background: linear-gradient(90deg,#20192bef,#20192bb8), url('/images/consultation-webtoons/heukwol/portraits/moon-library.webp') center 25% / cover; color: #fff4e1; }
-.reportCover h1 { margin: .25em 0; font-size: clamp(30px,7vw,45px); }
-.reportCover p { margin: 0; }
-.reportCover p:first-child { color: #ead1a4; font-size: .9rem; }
 .readerTools { border-block-end: 1px solid var(--hw-line); scroll-margin-top: 1.5rem; }
 .readerTools > summary { padding-block: 15px; cursor: pointer; font-weight: 600; }
 .forewarning { padding: 20px; background: #302337; color: #fff3e3; border-inline-start: 3px solid #b59467; }
@@ -61,3 +57,16 @@
 @media(max-width:480px){.form{padding:30px 20px}.formHeading{padding-bottom:24px;margin-bottom:24px}.form .yearField{max-width:none}.formHeading p br{display:none}.form textarea{min-height:176px}}
 /* 액땜 카드 칸(RemedyCaseCards). 마지막 장 article 밖이라 .chapter p·h3 은 닿지 않는다. 남는 .page p 행간(1.9)과 .page button 의 font:inherit 만 카드 설계값으로 되돌린다. */
 .remedySlot{margin:0 0 24px}.remedySlot:empty{display:none}.remedySlot p{line-height:1.65}.remedySlot button{font-size:.9375rem;font-weight:800}
+
+.bookCover { margin: -38px -24px 28px; background: #261e2b; color: #fff6e9; }
+.bookCover img { display: block; width: 100%; height: auto; aspect-ratio: 1040/540; }
+.bookCover div { padding: 22px clamp(24px,6vw,48px) 30px; border-top: 2px solid #c8a26e; }
+.bookCover p { margin: 0 0 5px; color: #ebcca2; font-size: .88rem; }
+.bookCover h1 { margin: 0; color: inherit; font-size: clamp(2rem,6vw,3.3rem); line-height: 1.35; }
+.consultQuestion { margin: 28px 0; padding: 0 0 0 18px; border-inline-start: 3px solid #a67a4a; }
+.consultQuestion span { color: #765537; font-weight: 600; font-size: .85rem; }
+.consultQuestion p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0; }
+.intakeArt { width: 100%; height: auto; display: block; margin: 0 auto 24px; border-radius: 4px; }
+.readingVoice[data-voice="neo"] .voiceHeading h3 { color: #31525d; }
+.result .chapter .forewarning h3 { color: #f5d7a7; }
+.result .chapter p + p { margin-top: .9em; }

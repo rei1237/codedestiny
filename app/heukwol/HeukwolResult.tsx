@@ -5,18 +5,14 @@ import {readDestinyProfileAccountId} from '@/app/_lib/profile-card-storage';
 import RemedyCaseCards from '@/components/fortune/remedy/RemedyCaseCards';
 import type {HeukwolReport} from './types';
 import styles from './heukwol.module.css';
+import { readingCover, readingParagraphs, voices } from './reading-art';
 const labels:Record<string,string>={huaLu:'화록 · 활용할 자원',huaQuan:'화권 · 책임과 실행',huaKe:'화과 · 조력과 정리',huaJi:'화기 · 막힘을 점검'};
-const voices = {
- heukwol: {name:'흑월의 예고',role:'겹쳐지는 조건을 살펴봐요',src:'/images/consultation-webtoons/heukwol/03-720.webp'},
- yeoni: {name:'연이의 해석',role:'근거를 당신의 이야기로 풀어요',src:'/images/master-profiles/avatars/yeoni.webp'},
- neo: {name:'네오의 해결책',role:'지금 실행할 대응을 정해요',src:'/images/master-profiles/avatars/neo.webp'},
-};
 function VoiceHeading({voice}:{voice:keyof typeof voices}) {
  const item=voices[voice];
  return <header className={styles.voiceHeading}><Image className={styles.voicePortrait} src={item.src} alt="" width={80} height={80} sizes="80px"/><div><h3>{item.name}</h3><p>{item.role}</p></div></header>;
 }
 function ReadingPassage({text}:{text:string}) {
- return <>{text.split(/\n\s*\n/).map((paragraph,index)=><p key={index}>
+ return <>{readingParagraphs(text).map((paragraph,index)=><p key={index}>
   {paragraph.split(/(\*\*[^*\n]+\*\*)/g).map((part,i)=>part.startsWith('**')&&part.endsWith('**')?<strong key={i}>{part.slice(2,-2)}</strong>:part.replace(/^(\s*)\*\s+/gm,'$1• '))}
  </p>)}</>;
 }
@@ -27,7 +23,11 @@ export default function HeukwolResult({report,isCurrent=()=>true}:{report:Heukwo
  const firstMonths=[...report.analysis.months].sort((a,b)=>priority(b)-priority(a)||a.month-b.month).slice(0,3);
  async function pdf(){const account=readDestinyProfileAccountId();const current=()=>isCurrent()&&account===readDestinyProfileAccountId();setPdfBusy(true);setMessage('');try{const {exportHeukwolPdf}=await import('./pdf');await exportHeukwolPdf(report,current);}catch{if(current())setMessage('PDF를 준비하지 못했어요. 잠시 후 다시 저장해 주세요.');}finally{setPdfBusy(false);}}
  return <section className={styles.result} aria-label="저장된 흑월 리포트">
-  <header className={styles.reportCover}><p>{report.year}년 · 나의 대응 상담서</p><h1>{report.title}</h1><p>흑월이 예견한 갈림길에서,<br/>연이와 네오가 다른 길을 찾습니다.</p></header>
+  <header className={styles.bookCover}>
+   <Image src={readingCover} alt="" width={1040} height={540} sizes="(max-width: 680px) 100vw, 680px" priority/>
+   <div><p>{report.year}년 개인 상담서 · {report.chapters.length}장</p><h1>{report.title}</h1></div>
+  </header>
+  <blockquote className={styles.consultQuestion}><span>나의 상담 질문</span><p>{report.question}</p></blockquote>
   <p>본문 {report.totalChars.toLocaleString()}자 · {report.chapters.length}장 · <a href="/records/">내 보관함에서 다시 보기</a></p>
   <button type="button" className={styles.primary} disabled={pdfBusy} onClick={pdf}>{pdfBusy?'PDF 준비 중':'전체 리포트 PDF 저장하기'}</button><p role="status">{message}</p>
   <details className={styles.readerTools}><summary>월별 계산 근거와 대응 살펴보기</summary><p>월을 선택하면 실제 계산 구간과 점검할 행동이 펼쳐져요. 숫자는 사주 신호의 점검 우선순위이며 사건 발생 확률이 아니에요.</p>
@@ -43,7 +43,7 @@ export default function HeukwolResult({report,isCurrent=()=>true}:{report:Heukwo
    <p className={styles.eyebrow}>{index+1} / {report.chapters.length}장</p><h2>{c.title}</h2>
    <div className={styles.forewarning}><VoiceHeading voice="heukwol"/><ReadingPassage text={c.warning}/></div>
    <div className={styles.readingVoice}><VoiceHeading voice="yeoni"/><ReadingPassage text={c.interpretation}/></div>
-   <div className={styles.readingVoice}><VoiceHeading voice="neo"/><ReadingPassage text={c.strategy}/></div>
+   <div className={styles.readingVoice} data-voice="neo"><VoiceHeading voice="neo"/><ReadingPassage text={c.strategy}/></div>
    {c.checkpoints?.length?<aside className={styles.actionList}><h3>실천 점검</h3><ul>{c.checkpoints.map((line,i)=><li key={i}>{line}</li>)}</ul></aside>:null}
    <nav className={styles.chapterLinks} aria-label={`${c.title} 읽기 이동`}><a href="#report-contents">차례로</a>{report.chapters[index+1]&&<a href={`#chapter-${report.chapters[index+1].key}`}>다음 장으로</a>}</nav>
   </article>)}
