@@ -51,6 +51,13 @@ export default function BeautyOrderPanel() {
       try {
         const result = await request('status', id, controller.signal);
         if (controller.signal.aborted || manual.current || owner !== accountId(getAuthState().user) || !result.ok) return;
+        if (result.state === 'completed') {
+          const saved = await request('read', id, controller.signal);
+          if (controller.signal.aborted || manual.current || owner !== accountId(getAuthState().user)) return;
+          if (saved.ok) setRecord(saved);
+          else setMessage('주문을 열 수 없어요. 상태를 다시 확인하거나 고객센터에 문의해 주세요.');
+          return;
+        }
         setRecord(result);
         if (['awaiting_payment', 'funding_pending', 'queued', 'generating'].includes(result.state) && ++attempts < 12)
           timeout = setTimeout(() => void poll(), 5000);
@@ -91,7 +98,7 @@ export default function BeautyOrderPanel() {
   const id = record?.orderId || initial?.id;
   return <section className={styles.panel} aria-labelledby="beauty-owned">
     <h2 id="beauty-owned">내 뷰티 레시피</h2>
-    {auth.authReady && !auth.isAuthenticated ? <a className={styles.primary} href="/login/?next=%2Fyeoni-beauty%2F">로그인하고 결과 보기</a>
+    {auth.authReady && !auth.isAuthenticated ? <a className={styles.primary} href={initial ? '/login/?next=' + encodeURIComponent('/yeoni-beauty/?orderId=' + initial.id + (initial.paymentId ? '&paymentId=' + initial.paymentId : '') + '#beauty-owned') : '/login/?next=%2Fyeoni-beauty%2F'}>로그인하고 결과 보기</a>
       : <div className={styles.actions}>
         <button className={styles.primary} disabled={busy || !auth.authReady} onClick={() => void action(id ? 'status' : 'latest', id || undefined)}>내 뷰티 레시피 보기</button>
         {record && ['queued','generating','failed'].includes(record.state) && <>

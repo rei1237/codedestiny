@@ -32,12 +32,16 @@ export default function NeoEducationClient() {
   const auth = useAuthStore(), owner = String(auth.user?.id || auth.user?.userId || '');
   const [step, setStep] = useState(0), [input, setInput] = useState<Intake>(() => createNeoEducationIntakeDefaults() as Intake);
   const [profiles, setProfiles] = useState<Profile[]>([]), [orders, setOrders] = useState<Order[]>([]), [order, setOrder] = useState<Order | null>(null);
+  const [returnPaymentId, setReturnPaymentId] = useState('');
   const [initialId, setInitialId] = useState(''), [busy, setBusy] = useState(false), [message, setMessage] = useState(''), [intakeMessage, setIntakeMessage] = useState('');
   const [deleteConfirm, setDeleteConfirm] = useState(false), [withdrawConfirm, setWithdrawConfirm] = useState(false);
   const [method, setMethod] = useState<NeoEducationPaymentMethod>('single_purchase');
   const saleEnabled = canStartNeoEducationPurchase();
   useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get('orderId') || '';
+    const query = new URLSearchParams(window.location.search);
+    const id = query.get('orderId') || '';
+    const paymentId = query.get('paymentId') || '';
+    if (/^cd[a-f0-9]{38}$/.test(paymentId)) setReturnPaymentId(paymentId);
     if (/^ne-[a-f0-9]{32}$/.test(id)) setInitialId(id);
     void refreshAuth({ silent: true }).catch(() => {});
   }, []);
@@ -47,6 +51,34 @@ export default function NeoEducationClient() {
     const response = await authFetch(`/api/neo-education/${operation}`, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     return response.json();
   }
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('orderId') || '';
+    if (!owner || !auth.isAuthenticated || !/^ne-[a-f0-9]{32}$/.test(id)) return;
+    let active = true;
+    async function reopen() {
+      let status = await request('status', { orderId: id });
+      if (!active || !isCurrentOwner()) return;
+      const paymentId = new URLSearchParams(window.location.search).get('paymentId');
+      if (status.ok && !status.paymentConfirmed && paymentId && status.checkoutOrderId === paymentId
+          && ['awaiting_payment', 'funding_pending'].includes(status.state)) {
+        await authFetch('/api/payments/orders/' + encodeURIComponent(paymentId) + '/confirm', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
+        });
+        if (!active || !isCurrentOwner()) return;
+        status = await request('status', { orderId: id });
+        if (!active || !isCurrentOwner()) return;
+      }
+      const saved = status.ok && status.state === 'completed' ? await request('read', { orderId: id }) : status;
+      if (!active || !isCurrentOwner()) return;
+      if (saved.ok) setOrder(saved);
+      else setMessage('이 주문을 열 수 없어요. 구매 내역을 확인하거나 고객센터에 문의해 주세요.');
+    }
+    void reopen().catch(() => {
+      if (active && isCurrentOwner()) setMessage('상태를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.');
+    });
+    return () => { active = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [owner, auth.isAuthenticated]);
   async function loadProfiles() {
     setBusy(true); setIntakeMessage('');
     try {
@@ -78,7 +110,10 @@ export default function NeoEducationClient() {
         : await payment.purchaseNeoEducation({ input, method, onPrepared: id => setInitialId(id) });
       if (!isCurrentOwner()) return;
       const stored = await request('status', { orderId: result.orderId });
-      if (isCurrentOwner() && stored.ok) setOrder(stored);
+      if (isCurrentOwner() && stored.ok) {
+        const report = stored.state === 'completed' ? await request('read', { orderId: result.orderId }) : stored;
+        if (isCurrentOwner() && report.ok) setOrder(report);
+      }
     } catch (error) { if (isCurrentOwner()) setMessage(error instanceof Error ? error.message : '같은 주문에서 결제 상태를 다시 확인해 주세요.'); }
     finally { setBusy(false); }
   }
@@ -122,7 +157,7 @@ export default function NeoEducationClient() {
       <ol className={styles.steps}>{['자녀 프로필', '관심사와 배움', '부모의 질문'].map((label, index) => <li key={label} aria-current={step === index ? 'step' : undefined}><span>{index + 1}</span>{label}</li>)}</ol>
       <div className={styles.intakePanel}>
         {step === 0 ? <><h3>누구의 성장 기록을 펼칠까요?</h3><p>실명 대신 별명으로 구분합니다. 성인 구매자와 자녀의 개인정보 처리 근거는 각각 확인합니다.</p>
-          {!auth.isAuthenticated ? <a className={styles.secondary} href="/login/?next=%2Fneo-education%2F">로그인하고 프로필 확인</a> : <button className={styles.secondary} disabled={busy} onClick={() => void loadProfiles()}>내 자녀 프로필 확인</button>}
+          {!auth.isAuthenticated ? <a className={styles.secondary} href={initialId ? '/login/?next=' + encodeURIComponent('/neo-education/?orderId=' + initialId + (returnPaymentId ? '&paymentId=' + returnPaymentId : '') + '#my-report') : '/login/?next=%2Fneo-education%2F'}>로그인하고 프로필 확인</a> : <button className={styles.secondary} disabled={busy} onClick={() => void loadProfiles()}>내 자녀 프로필 확인</button>}
           <div className={styles.choices}>{profiles.map(profile => <label key={profile.profileId}><input type="radio" name="child" value={profile.profileId} disabled={!profile.personalizationAllowed} checked={input.profileId === profile.profileId} onChange={() => setInput({ ...input, profileId: profile.profileId, consentReceiptId: profile.consentReceiptId || '' })} /><span>{profile.nickname}{!profile.personalizationAllowed && <small>동의 확인 필요</small>}</span></label>)}</div>
           <p className={styles.small}>법정대리인·정보주체 확인 체계를 준비하고 있어 새 자녀의 출생정보는 수집하지 않습니다. 주민등록번호나 가족관계 서류를 업로드하지 마세요.</p>
           <label className={styles.selectLabel}>학령<select value={input.schoolStage} onChange={event => setInput({ ...input, schoolStage: event.target.value })}><option value="">선택하지 않음</option>{(NEO_EDUCATION_SCHOOL_STAGES as Option[]).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
