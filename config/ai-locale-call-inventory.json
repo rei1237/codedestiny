@@ -315,6 +315,21 @@
     ]
   },
   {
+    "file": "worker/lib/fusion-followup.js",
+    "matches": [
+      {
+        "line": 6,
+        "kind": "import-or-injected-call",
+        "symbol": "./gemini.js"
+      },
+      {
+        "line": 67,
+        "kind": "call",
+        "symbol": "callGeminiText"
+      }
+    ]
+  },
+  {
     "file": "worker/lib/fusion-fortune.js",
     "matches": [
       {
