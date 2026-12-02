@@ -1,4 +1,5 @@
 import {appendQuestionFit} from './question-fit.js';
+import { CHART_READING_VOICE, chartReadingGuide } from './consultation-chart-reading.js';
 // 질문 직답 상담 계약 + 마스터별 조언 렌즈(docs/engine-audit/34-answer-voice-and-release.md).
 // 순수 모듈: DB·CMS 의존 없음. 각 상품의 시스템 프롬프트(페르소나 포함) 뒤에 블록 하나로 붙인다.
 //
@@ -12,8 +13,9 @@ import { consultationLifeEditorial } from './consultation-life-editorial.js';
 export const ANSWER_VOICE_FLAG = 'CONSULTATION_ANSWER_VOICE_V1';
 export const LEGACY_ANSWER_VOICE_VERSION = 'answer-voice-v1';
 const LIFE_ANSWER_VOICE_VERSION = 'answer-voice-v2';
-export const ANSWER_VOICE_VERSION = 'answer-voice-v3';
-const SUPPORTED_VERSIONS = [LEGACY_ANSWER_VOICE_VERSION, LIFE_ANSWER_VOICE_VERSION, ANSWER_VOICE_VERSION];
+export const PLAIN_ANSWER_VOICE_VERSION = 'answer-voice-v3';
+export const ANSWER_VOICE_VERSION = CHART_READING_VOICE;
+const SUPPORTED_VERSIONS = [LEGACY_ANSWER_VOICE_VERSION, LIFE_ANSWER_VOICE_VERSION, PLAIN_ANSWER_VOICE_VERSION, ANSWER_VOICE_VERSION];
 
 /** 요청 시점 선택. 생성 스냅샷이 있는 상품은 이 값을 저장하고 재개 때 저장값을 쓴다. */
 export function selectAnswerVoice(env) {
@@ -140,10 +142,10 @@ function lensLines(key, korean) {
 
 /**
  * @param {string|null} version selectAnswerVoice/resolveAnswerVoice 결과
- * @param {{ master?: string, locale?: string }} options
+ * @param {{ master?: string, locale?: string, domains?: string[], service?: string, scope?: string }} options
  * @returns {string} OFF 면 ''
  */
-export function answerVoiceBlock(version, { master = 'neutral', locale = 'ko', service, scope } = {}) {
+export function answerVoiceBlock(version, { master = 'neutral', locale = 'ko', service, scope, domains = [] } = {}) {
   if (!SUPPORTED_VERSIONS.includes(version)) return '';
   const korean = isKorean(locale);
   const rules=[...(korean ? RULES_KO : RULES_EN)];
@@ -151,7 +153,9 @@ export function answerVoiceBlock(version, { master = 'neutral', locale = 'ko', s
   const block=[...rules, ...lensLines(answerLensKey(master), korean)].join('\n');
   if(version===LEGACY_ANSWER_VOICE_VERSION)return block;
   const purpose=scope || (service ? undefined : ['yeoni','yeoniLove','hanbi','hanbiLove'].includes(master)?'relationship':master==='neo'?'strategy':'life');
-  return `${block}\n\n${consultationLifeEditorial({service,scope:purpose,locale,plainReading:version === ANSWER_VOICE_VERSION})}`;
+  const editorial = consultationLifeEditorial({service,scope:purpose,locale,plainReading:version !== LIFE_ANSWER_VOICE_VERSION});
+  const guide = version === CHART_READING_VOICE ? chartReadingGuide(domains) : '';
+  return [block, editorial, guide].filter(Boolean).join('\n\n');
 }
 
 /** base 뒤에 블록을 붙인다. OFF 면 base 그대로. */

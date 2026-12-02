@@ -13,6 +13,7 @@ import {blockedFollowupNotice} from './question-followup-copy';
 import {compactFollowupEvidence} from './question-followup-evidence';
 import {buildRecognition} from './prompts/domain/recognition';
 import {readerEvidence,readerCounsel} from './prompts/domain/reader-counsel';
+import {CHART_READING_VOICE,chartReadingGuide} from '../lib/consultation-chart-reading.js';
 import {personaPrompt} from './providers/chapter';
 import {deliveryRefundPending} from './terminal-refund-policy.js';
 import {connectDb,withMongoRetry} from '../lib/db.js';
@@ -86,7 +87,7 @@ export async function questionConversation(env:any,userId:string,id:string,body:
  const snapshot=row.snapshot;
  const locale=readingLocale(snapshot.locale);
  // Preserve each chapter's fact IDs, domain and time scope while collecting its permitted evidence.
- const permitted=Object.values(snapshot.analysis.contexts).flatMap((ctx:any)=>snapshot.manifest.flatMap((chapter:any)=>selectChapterFacts(ctx,chapter,snapshot.analysis.topicId)));
+ const permitted=Object.values(snapshot.analysis.contexts).flatMap((ctx:any)=>snapshot.manifest.flatMap((chapter:any)=>selectChapterFacts(ctx,chapter,snapshot.analysis.topicId,snapshot.answerVoice)));
  const {facts,focusFactIds}=prioritizeFollowupFacts([...new Map<string,Evidence>(permitted.map((fact:Evidence)=>[JSON.stringify(fact),fact] as const)).values()],topic.intent.primary);
  const budget=contract.readingBudget?.followup;
  const budgetGuide=Array.isArray(budget)&&budget.length===2&&budget.every((n:unknown)=>Number.isSafeInteger(n)&&Number(n)>0)?budget:null;
@@ -124,7 +125,8 @@ export async function questionConversation(env:any,userId:string,id:string,body:
  const tunaModel=tunaChapterModel(env,snapshot);
  const thinkingBudget=tunaModel?TUNA_FOLLOWUP_THINKING_BUDGET:0;
  try{
-  const systemPrompt=personaPrompt(snapshot.persona,snapshot.voiceStyle)+"\n"+SYSTEM+"\n"+followupSolutionPromptText({feature:'후속 상담'})+"\n"+followupTopicPrompt(topic,locale)+"\n"+CONSULTATION_COUNSEL_GUIDE+"\n"+recognitionContract+"\n"+recognitionDelivery+"\n"+[counsel.numbers,counsel.opening,counsel.counseling].join("\n")+"\n"+readingLanguageInstruction(locale);
+  const continuationGuide=snapshot.answerVoice===CHART_READING_VOICE ? '\n'+chartReadingGuide(Object.keys(snapshot.analysis.contexts))+'\n앞서 어떤 결정을 고민했는지 짧게 기억해 주고, 새 질문에서 달라지는 기간·조건과 확인할 행동부터 답한다.' : '';
+  const systemPrompt=personaPrompt(snapshot.persona,snapshot.voiceStyle,snapshot.answerVoice)+continuationGuide+"\n"+SYSTEM+"\n"+followupSolutionPromptText({feature:'후속 상담'})+"\n"+followupTopicPrompt(topic,locale)+"\n"+CONSULTATION_COUNSEL_GUIDE+"\n"+recognitionContract+"\n"+recognitionDelivery+"\n"+[counsel.numbers,counsel.opening,counsel.counseling].join("\n")+"\n"+readingLanguageInstruction(locale);
   const readHistory=()=>readConsultationHistory(env,"yeongnyangi",snapshot,userId,row.profileId,loadLifeHistory,topic.intent.primary,Object.keys(snapshot.analysis.contexts).every(system=>system==="tarot"));
   let sendInput=input;
   let usedHistory: Awaited<ReturnType<typeof readConsultationHistory>> = null;

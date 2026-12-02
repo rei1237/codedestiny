@@ -11,6 +11,9 @@
 .table thead th,.table thead td{color:var(--muted);font-size:.82rem;font-weight:600;border-bottom-color:#7a6390}
 .table tbody tr:last-child>*{border-bottom:0}
 .table a{font-weight:700;text-decoration:none}
+@media(max-width:600px){
+ .periodTable tr>:first-child{min-width:4.5rem}
+}
 .num{width:2.6rem;white-space:nowrap;color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}
 .theme{display:inline-flex;align-items:center;gap:.3rem;white-space:nowrap;color:#ead8f1;font-size:.86rem}
 .theme svg{color:var(--gold)}

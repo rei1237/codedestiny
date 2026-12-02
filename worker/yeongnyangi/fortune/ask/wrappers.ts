@@ -35,7 +35,8 @@ export async function extendAskLocalTiming(
       yearly.push(...years.filter(v=>v?.year===year));
       if(id==='saju'&&Array.isArray(values.monthlyLuck))monthly.push(...values.monthlyLuck);
     }
-    result[id]=withFacts(context,[
+    const baseLuckYear=id==='saju' ? contextValues(context).yearlyLuck?.[0]?.year : undefined;
+    result[id]=withFacts(Number.isInteger(baseLuckYear) ? {...context,baseLuckYear} : context,[
       fact(id,'yearlyLuck',yearly),
       ...(id==='saju'?[fact(id,'monthlyLuck',monthly)]:[fact(id,'yearlyTimeline',yearly)]),
     ]);

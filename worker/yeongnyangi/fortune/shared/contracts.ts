@@ -32,6 +32,8 @@ export interface DomainContext {
   domain: DomainId;
   engineVersion: string;
   calculatedAt: string;
+  /** 기준일에 적용한 입춘 세운. 질문용 과거 연도를 덧붙이기 전의 첫 행이다. */
+  baseLuckYear?: number;
   facts: Evidence[];
   limitations: string[];
   /** 사주만. 원국 판정 기준(lib/saju/natal-core). 없거나 다르면 이전 기준으로 계산된 저장본이다. */

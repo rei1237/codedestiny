@@ -9,6 +9,8 @@ const { toAiLocale, AI_OUTPUT_LOCALES } = require("../../lib/i18n/ai-locale.js")
 const { isCompleteLlmResponse } = require("../../worker/lib/llm-result-delivery.js");
 const gyeokgukGuard = require("../../lib/saju/gyeokguk-claim-guard.mjs");
 const { NATAL_CORE_VERSION } = require("../../lib/saju/natal-core/version.mjs");
+const { selectAnswerVoice } = require("../../worker/lib/consultation-answer-contract.js");
+const { CHART_READING_VOICE, chartReadingGuide } = require("../../worker/lib/consultation-chart-reading.js");
 const rollout = require("../../worker/lib/engine-rollout.js");
 const { buildShinsalFactsBlock } = require("../../lib/saju/shinsal-facts-block.mjs");
 const lifeHistory = require("../../lib/life-calibration/personal-history-block.mjs");
@@ -97,6 +99,7 @@ function harness(mode = "single", env = V1_ENV) {
     deferStoredGgulDelivery: async () => false, ggulNativeBudgetMs: value => value,
     toAiLocale, getAmbientAiLocale: () => 'ko',
     ...prompt, ...quality, ...gyeokgukGuard, NATAL_CORE_VERSION, isCompleteLlmResponse,
+    selectAnswerVoice, CHART_READING_VOICE, chartReadingGuide,
     selectShinsalFacts: rollout.selectShinsalFacts, shinsalFactsPinned: rollout.shinsalFactsPinned, selectLifeCalibration: rollout.selectLifeCalibration, lifeCalibrationPinned: rollout.lifeCalibrationPinned, ...lifeHistory, buildShinsalFactsBlock, GEMINI_INPUT_TOKEN_HARD_LIMIT, Request, Response, Headers, Date, crypto: webcrypto,
     console: { info() {}, warn() {}, error() {} },
     SAJU_AI_PROMPT_ACCESS_MODE: "per_use", SAJU_AI_PROMPT_AMOUNT_KRW: 20000,

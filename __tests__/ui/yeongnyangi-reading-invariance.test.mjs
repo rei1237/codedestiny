@@ -451,7 +451,7 @@ test('an unversioned client retains the original paid outline and delivery contr
       productId:'saju_mackerel', profileId:'self', timezone:'Asia/Seoul', consultationKind:'personal',
     });
     const snapshot = row.snapshot;
-    assert.equal(snapshot.answerVoice, 'answer-voice-v3');
+    assert.equal(snapshot.answerVoice, 'answer-voice-v4');
     const focus = new Set(), evidence = new Set();
     const previous = [];
     for (const chapter of snapshot.manifest) {

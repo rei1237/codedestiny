@@ -48,6 +48,11 @@ export function resolveAskPeriods(question: string, asOf: string, resolveYears: 
     });
   };
   // '2026년 4분기', '내년 상반기': calendar halves and quarters. Without a year, the next time it comes, counting now.
+  // A named spring is a civil question window; the evidence still uses actual solar terms.
+  take(/(작년|지난해|올해|내년|지난|다가오는|이번|다음)\s*봄/gu, m => {
+    const y = /작년|지난해/.test(m[1]) ? base - 1 : m[1] === '내년' ? base + 1 : m[1] === '지난' ? base - Number(currentMonth <= 5) : /다가오는|다음/.test(m[1]) ? base + Number(currentMonth >= 3) : base;
+    return {scale:'month', label:m[0], ...months(y,3,5)!};
+  });
   take(HALF_QUARTER, m => {
     const [a, b] = m[3] ? (m[3] === '상' ? [1, 6] : [7, 12]) : [Number(m[4]) * 3 - 2, Number(m[4]) * 3];
     const y = m[1] ? Number(m[1]) : m[2] ? base + (/내년|다음\s*해|명년/.test(m[2]) ? 1 : 0) : namedYear ?? (b >= currentMonth ? base : base + 1);

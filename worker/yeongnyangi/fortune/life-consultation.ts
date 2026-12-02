@@ -76,7 +76,16 @@ export function withReportQuestion(rows:ChapterSpec[]):ChapterSpec[]{
   : '이번 장의 제목이 독자에게 던지는 질문에 답한다. 이 장의 계산 근거가 원래 고민과 연결될 때만 새로운 조건이나 생활 장면을 짚고 첫 답이나 다른 장의 행동을 반복하지 않는다.'].join(' ')}));
 }
 
-type Options={decision?:QuestionDecision;question?:string;compact?:boolean;spread?:{positions:{id:string;label:string;question:string;role:string;readOrder:number}[]}};
+function chapterChartSelectors(domain:DomainId, key:string, theme:Theme, compact:boolean) {
+ const answer=key==='answer'||compact;
+ if(domain==='saju' && (answer||theme==='timing')) return ['usefulGod','seasonalBalance','strengthHeuristic','advancedFactors.gyeokguk'];
+ if(domain==='ziwei' && (answer||key==='family'||key==='work')) return [key==='work'?'palaces[관록궁,재백궁]':'palaces[전택궁,천이궁,관록궁,재백궁]'];
+ if(domain==='vedic' && (answer||theme==='timing')) return ['houses','planets','vimshottariDasha','dashaPeriods'];
+ if(domain==='sukuyo' && (answer||theme==='relations'||theme==='love')) return ['personB','relation','forwardDistance','reverseDistance','distanceLabel'];
+ return [];
+}
+
+type Options={chartReading?:boolean;decision?:QuestionDecision;question?:string;compact?:boolean;spread?:{positions:{id:string;label:string;question:string;role:string;readOrder:number}[]}};
 /** Reuses old answer intent and the paid total budget, never the modulo expansion. */
 export function lifeConsultationManifest(product:Product,previous:ChapterSpec[],options:Options={}):ChapterSpec[]{
  if(!previous.length)return previous;
@@ -132,7 +141,8 @@ export function lifeConsultationManifest(product:Product,previous:ChapterSpec[],
    if(prevention)return [d,[...(prevention.factSelectors?.[d]||[])]];
    const group=selectors[d],theme=entry.theme==='cross'||entry.theme==='action'?'self':entry.theme;
    const areaFacts=options.compact?core.flatMap(a=>group[a.theme==='action'||a.theme==='cross'?'self':a.theme]||[]):group[theme]||[];
-   const own=[...group.base,...areaFacts,...(entry.key==='answer'?['questionTiming',...(group.timing||[])]:[]),...(expert?.factSelectors?.[d]||[]),...((entry.key==='answer'||options.compact)?previous.flatMap(r=>r.layoutRole==='answer'||options.compact?r.factSelectors?.[d]||[]:[]):[])];
+   const chartFacts=options.chartReading ? chapterChartSelectors(d, entry.key, entry.theme, Boolean(options.compact)) : [];
+   const own=[...group.base,...areaFacts,...chartFacts,...(entry.key==='answer'?['questionTiming',...(group.timing||[])]:[]),...(expert?.factSelectors?.[d]||[]),...((entry.key==='answer'||options.compact)?previous.flatMap(r=>r.layoutRole==='answer'||options.compact?r.factSelectors?.[d]||[]:[]):[])];
    return [d,[...new Set(own)]];
   }));
   return {id:options.compact?previous[0].id:`life-${entry.key}`,key:prevention?'prevention':entry.key==='transition'?'life-decade':`life-${entry.key}`,ordinal,

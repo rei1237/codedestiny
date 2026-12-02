@@ -1067,7 +1067,7 @@ export function getDefaultSystemPrompt() {
 /** CMS 오버라이드가 있으면 그것을, 없거나 조회 실패면 코드 기본값을 쓴다. 캐릭터(무성) 페르소나는 그 뒤에 붙는다. */
 async function resolveSystemPrompt(env, locale = "ko", answerVoice) {
   const base = await cmsPromptText(env, "ziwei-ai", buildSystemPrompt());
-  return appendExpertPersona(env, "musung", base, { locale, answerVoice });
+  return appendExpertPersona(env, "musung", base, { locale, answerVoice, domains: ['ziwei'] });
 }
 
 function buildSystemPrompt() {

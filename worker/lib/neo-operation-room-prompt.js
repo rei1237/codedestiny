@@ -1,4 +1,5 @@
 import {appendQuestionFit} from './question-fit.js';
+import { CHART_READING_VOICE } from './consultation-chart-reading.js';
 import { answerVoiceBlock } from "./consultation-answer-contract.js";
 import {CONSULTATION_COUNSEL_GUIDE} from '../../lib/fortune/consultation-counsel.mjs';
 import { dedupeTextList, salvageTruncatedJsonObject, trimToSentenceBoundary } from "../../lib/llm-text.js";
@@ -771,13 +772,13 @@ function neoSectionCommonLines(section, ctx) {
     ...neoBasisLines(section, ctx),
     ...otherChapterScopeLines(section),
     ...ziweiPersonalityContextLinesFor(method, ctx.methodSummary),
-    ...answerVoiceLines(ctx.answerVoice),
+    ...answerVoiceLines(ctx.answerVoice, ctx.selectedMethod),
   ];
 }
 
 // CONSULTATION_ANSWER_VOICE_V1: ctx.answerVoice 가 없으면 빈 배열 — 기존 프롬프트와 같다. 말씨(해라체)는 페르소나가 정한다.
-function answerVoiceLines(answerVoice) {
-  const block = answerVoiceBlock(answerVoice, { master: "neo" });
+function answerVoiceLines(answerVoice, method) {
+  const block = answerVoiceBlock(answerVoice, { master: "neo", domains: [method] });
   return block ? ["", block] : [];
 }
 
@@ -823,7 +824,7 @@ export function neoShinsalLines(ctx) {
     const block = buildShinsalFactsBlock({
       pillars: { year: pillars.year, month: pillars.month, day: pillars.day, hour: timeUnknown ? null : pillars.hour },
       timeUnknown,
-    }, { maxChars: NEO_SHINSAL_MAX_CHARS, hidePositionChars: true });
+    }, { maxChars: NEO_SHINSAL_MAX_CHARS, hidePositionChars: true, familyReading: ctx.answerVoice === CHART_READING_VOICE });
     return block ? block.split('\n') : [];
   } catch {
     return [];

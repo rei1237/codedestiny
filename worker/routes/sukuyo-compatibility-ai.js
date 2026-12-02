@@ -30,6 +30,7 @@ import { tokensRequiredForChars } from "../lib/llm-budget.js";
 import { callGeminiText } from "../lib/gemini.js";
 import { isStagingLlmMockEnabled } from "../lib/staging-llm-mock.js";
 import { cmsPromptText } from "../lib/cms-prompts.js";
+import { selectAnswerVoice, PLAIN_ANSWER_VOICE_VERSION } from '../lib/consultation-answer-contract.js';
 import { appendExpertPersona, expertPersonaText } from "../lib/expert-character-personas.js";
 import { callGeminiJsonWithRetry } from "../lib/structured-consultation.js";
 import { SUKUYO_COMPAT_GROUP_PLAN_VERSION, SUKUYO_V2_GROUP_MAX_ATTEMPTS, SUKUYO_V2_LENGTH_REPAIR_LIMIT, SUKUYO_V2_NO_QUESTION_LINE, SUKUYO_V2_QUESTION_OWNER_LINE, SUKUYO_V2_ROLE_LINE, SUKUYO_V2_SECTION_GROUPS, SUKUYO_V2_SECTION_GUIDES, SUKUYO_V2_SUMMARY_MAX_ATTEMPTS, buildSukuyoFallbackSummary, detectSukuyoSoftIssues, isSukuyoCompatPlanV2, orderSukuyoV2Sections, salvageSukuyoGroup, scrubSukuyoSoftIssues, sukuyoCompatDeliveryV2Enabled, sukuyoLengthRepairHint, sukuyoSoftIssueHint, sukuyoV2LengthLine } from "../lib/sukuyo-compat-delivery-v2.js";
@@ -1629,6 +1630,10 @@ async function generateSummary(env, input, calculation, systemPrompt, options = 
 /**
  * 저장된 섹션을 보존하고 한 요청에 한 그룹을 만든다. 요약은 본문이 끝난 다음 요청에서 쓴다.
  */
+function sukuyoVoice(env, meta) {
+  return { domains:['sukuyo'], answerVoice: Object.hasOwn(meta || {}, 'answerVoice') ? meta.answerVoice : selectAnswerVoice(env) && PLAIN_ANSWER_VOICE_VERSION };
+}
+
 async function createCompatibilityAnswer(env, input, calculation, options = {}) {
   const sections = { ...(options.sections || {}) };
   const attempts = { ...(options.attempts || {}) };
@@ -1647,7 +1652,7 @@ async function createCompatibilityAnswer(env, input, calculation, options = {}) 
     if (lengthRepair) attempts[`${group.id}:lengthRepair`] = 1;
     attempts[group.id] = attempt;
     await options.onReserve?.(group.id, attempt, lengthRepair);
-    const systemPrompt = await appendExpertPersona(env, "hanbi", await cmsPromptText(env, "sukuyo-compatibility-json", COMPATIBILITY_JSON_SYSTEM_PROMPT));
+    const systemPrompt = await appendExpertPersona(env, "hanbi", await cmsPromptText(env, "sukuyo-compatibility-json", COMPATIBILITY_JSON_SYSTEM_PROMPT), options.voice);
     const generated = await generateSectionGroup(env, input, calculation, group, systemPrompt, attempt, sections, Boolean(attempts[`${group.id}:truncated`]));
     if (generated.truncated) attempts[`${group.id}:truncated`] = 1;
     for (const [key, row] of Object.entries(generated.sections)) {
@@ -1662,7 +1667,7 @@ async function createCompatibilityAnswer(env, input, calculation, options = {}) 
   if (!group && !summary && !attempts.summary) {
     attempts.summary = 1;
     await options.onReserve?.('summary', 1, false);
-    const systemPrompt = await appendExpertPersona(env, "hanbi", await cmsPromptText(env, "sukuyo-compatibility-json", COMPATIBILITY_JSON_SYSTEM_PROMPT));
+    const systemPrompt = await appendExpertPersona(env, "hanbi", await cmsPromptText(env, "sukuyo-compatibility-json", COMPATIBILITY_JSON_SYSTEM_PROMPT), options.voice);
     summary = await generateSummary(env, input, calculation, systemPrompt);
     await options.onCheckpoint?.({ sections, summary, rawResponses });
   }
@@ -1690,7 +1695,7 @@ async function createCompatibilityAnswerV2(env, input, calculation, options = {}
   const chars = (key, from = sections) => typeof from[key]?.body === "string" ? countPaidReportBodyChars(from[key].body) : 0;
   const settled = (group) => attempts[`${group.id}:settled`] === 1;
   const bodiesExcept = (keys) => Object.entries(sections).filter(([key]) => !keys.includes(key)).map(([, row]) => row.body).join("\n");
-  const systemPrompt = async () => appendExpertPersona(env, "hanbi", await cmsPromptText(env, "sukuyo-compatibility-json", COMPATIBILITY_JSON_SYSTEM_PROMPT));
+  const systemPrompt = async () => appendExpertPersona(env, "hanbi", await cmsPromptText(env, "sukuyo-compatibility-json", COMPATIBILITY_JSON_SYSTEM_PROMPT), options.voice);
   const group = SUKUYO_V2_SECTION_GROUPS.find((row) => !settled(row));
   let provider = "", model = "";
   if (group) {
@@ -1778,9 +1783,9 @@ async function saveSukuyoCheckpoint(sessionId, userId, generationLease, values) 
 
 /** 개인 상담(단일 텍스트)은 예전 그대로 한 번에 만든다 — 분량이 4천 토큰대라 배치가 필요 없다. */
 async function createPersonalAnswer(env, input, calculation, options = {}) {
-  if (isSukuyoCompatPlanV2(options.planVersion)) return createPersonalAnswerV2(env, input, calculation);
+  if (isSukuyoCompatPlanV2(options.planVersion)) return createPersonalAnswerV2(env, input, calculation, options);
   const ai = await callGeminiText(env, buildFirstPrompt(input, calculation), {
-    systemPrompt: await appendExpertPersona(env, "hanbi", await cmsPromptText(env, "sukuyo-compatibility", SYSTEM_PROMPT)),
+    systemPrompt: await appendExpertPersona(env, "hanbi", await cmsPromptText(env, "sukuyo-compatibility", SYSTEM_PROMPT), options.voice),
     taskType: "fortune",
     temperature: 0.74,
     timeoutMs: clampSyncLlmTimeoutMs(Number(env.SUKUYO_COMPAT_AI_TIMEOUT_MS) || 55000),
@@ -1809,9 +1814,9 @@ async function createPersonalAnswer(env, input, calculation, options = {}) {
  * 판 2 개인 상담. 비지 않은 글이면 받는다(240자 하한 없음). 첫 호출이 빈손이고 엣지 컷까지 시간이 남으면
  * 같은 요청에서 캐시 없이 한 번 더 부른다. 둘 다 비면 LLM_FAILED(호출부가 환불한다).
  */
-async function createPersonalAnswerV2(env, input, calculation) {
+async function createPersonalAnswerV2(env, input, calculation, options = {}) {
   const startedAt = Date.now();
-  const systemPrompt = await appendExpertPersona(env, "hanbi", await cmsPromptText(env, "sukuyo-compatibility", SYSTEM_PROMPT));
+  const systemPrompt = await appendExpertPersona(env, "hanbi", await cmsPromptText(env, "sukuyo-compatibility", SYSTEM_PROMPT), options.voice);
   const baseTimeout = clampSyncLlmTimeoutMs(Number(env.SUKUYO_COMPAT_AI_TIMEOUT_MS) || 55000);
   let last = {};
   for (let attempt = 1; attempt <= 2; attempt += 1) {
@@ -2353,7 +2358,7 @@ async function handleStart(request, env, recoveryAuth = null) {
       paymentId: access.paymentId || paymentIdFromBody(body),
       messages: existing?.messages || [],
       // 판 2는 새 상담에만 고정한다. 이미 있는 상담은 llmMeta 를 그대로 이어받아 처음 판으로 끝난다.
-      llmMeta: { ...(!existing && sukuyoCompatDeliveryV2Enabled(env) ? { groupPlanVersion: SUKUYO_COMPAT_GROUP_PLAN_VERSION } : {}), ...(existing?.llmMeta || {}), ...(failedRetry ? { attempts: {}, manualRetryCount: manualRetryCount + 1 } : {}), calculation, ...(calculationFacts ? { engineFacts: calculationFacts } : {}), resumeBody: existing?.llmMeta?.resumeBody || { ...body, accessToken: undefined, access_token: undefined } },
+      llmMeta: { ...(!existing ? {answerVoice:selectAnswerVoice(env)} : {}), ...(!existing && sukuyoCompatDeliveryV2Enabled(env) ? { groupPlanVersion: SUKUYO_COMPAT_GROUP_PLAN_VERSION } : {}), ...(existing?.llmMeta || {}), ...(failedRetry ? { attempts: {}, manualRetryCount: manualRetryCount + 1 } : {}), calculation, ...(calculationFacts ? { engineFacts: calculationFacts } : {}), resumeBody: existing?.llmMeta?.resumeBody || { ...body, accessToken: undefined, access_token: undefined } },
       provider: "",
       model: "",
       status: "generating",
@@ -2418,12 +2423,12 @@ async function handleStart(request, env, recoveryAuth = null) {
         // 궁합은 웨이브 1만 만들고 응답한다. 나머지 4웨이브는 /continue 가 이어 받는다 —
         // 20장을 한 요청에 몰면 엣지 100초 컷에 걸려 결제만 되고 결과가 사라진다.
         ? await runWithAiLocale(storedAiLocale(existing || seedFields), async () => (planV2 ? createCompatibilityAnswerV2 : createCompatibilityAnswer)(env, { ...normalized, idempotencyKey }, calculation, {
-          sections: existing?.llmMeta?.sections || {}, attempts: seedFields.llmMeta.attempts || {}, summary: existing?.llmMeta?.summary, rawResponses: existing?.llmMeta?.rawResponses,
+          voice: sukuyoVoice(env, seedFields.llmMeta), sections: existing?.llmMeta?.sections || {}, attempts: seedFields.llmMeta.attempts || {}, summary: existing?.llmMeta?.summary, rawResponses: existing?.llmMeta?.rawResponses,
           onReserve: (groupId, attempt, lengthRepair) => saveSukuyoCheckpoint(sessionId, auth.userId, seedFields.generationLease, { [`llmMeta.attempts.${groupId}`]: attempt, ...(lengthRepair ? { [`llmMeta.attempts.${groupId}:lengthRepair`]: 1 } : {}) }),
           // 판 2는 attempts 전체(정리·구제 표시 포함)를 함께 넘긴다. 판 1은 넘기지 않는다.
           onCheckpoint: ({ sections, summary, rawResponses, truncatedGroup, attempts }) => saveSukuyoCheckpoint(sessionId, auth.userId, seedFields.generationLease, { 'llmMeta.sections': sections, 'llmMeta.summary': summary, 'llmMeta.rawResponses': rawResponses, ...(attempts ? { 'llmMeta.attempts': attempts } : {}), ...(truncatedGroup ? { [`llmMeta.attempts.${truncatedGroup}:truncated`]: 1 } : {}) }),
         }))
-        : await runWithAiLocale(storedAiLocale(existing || seedFields), async () => createPersonalAnswer(env, { ...normalized, idempotencyKey }, calculation, { planVersion: seedFields.llmMeta.groupPlanVersion }));
+        : await runWithAiLocale(storedAiLocale(existing || seedFields), async () => createPersonalAnswer(env, { ...normalized, idempotencyKey }, calculation, { planVersion: seedFields.llmMeta.groupPlanVersion, voice:sukuyoVoice(env, seedFields.llmMeta) }));
     } catch (genError) {
       if (genError?.code === "RESULT_STORAGE_UNAVAILABLE") throw genError;
       // A later group can exhaust its attempts after earlier groups were saved.
@@ -2599,7 +2604,7 @@ async function handleMessage(request, env) {
     return json({ ok: false, sessionId, status: consultationState, reason: "LLM_FAILED", message: MESSAGES.llmFailed }, { status: 409 });
   }
   const ai = await callGeminiText(env, buildFollowupPrompt(consultation, content), {
-    systemPrompt: await appendExpertPersona(env, "hanbi", await cmsPromptText(env, "sukuyo-compatibility", SYSTEM_PROMPT)),
+    systemPrompt: await appendExpertPersona(env, "hanbi", await cmsPromptText(env, "sukuyo-compatibility", SYSTEM_PROMPT), sukuyoVoice(env, consultation.llmMeta)),
     taskType: "fortune",
     temperature: 0.72,
     maxOutputTokens: 2600,

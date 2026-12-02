@@ -95,6 +95,8 @@ import {
 } from "../lib/saju-ai-prompt.js";
 import { correctGyeokgukText, gyeokgukClaimFact } from "../../lib/saju/gyeokguk-claim-guard.mjs";
 import { NATAL_CORE_VERSION } from "../../lib/saju/natal-core/version.mjs";
+import { selectAnswerVoice } from '../lib/consultation-answer-contract.js';
+import { CHART_READING_VOICE, chartReadingGuide } from '../lib/consultation-chart-reading.js';
 import { buildShinsalFactsBlock } from "../../lib/saju/shinsal-facts-block.mjs";
 import { GEMINI_INPUT_TOKEN_HARD_LIMIT } from "../../lib/gemini-input-token-limit.mjs";
 import { selectShinsalFacts, shinsalFactsPinned, selectLifeCalibration, lifeCalibrationPinned } from "../lib/engine-rollout.js";
@@ -494,7 +496,7 @@ function estimateSajuAIPromptTokens(text) {
   return tokens + Math.ceil(ascii / 2);
 }
 
-function sajuAIShinsalBlock(builtPrompt, sajuResult) {
+function sajuAIShinsalBlock(builtPrompt, sajuResult, familyReading = false) {
   try {
     const snapshot = builtPrompt?.factSnapshot || {};
     const pillars = snapshot.pillars || {};
@@ -515,7 +517,7 @@ function sajuAIShinsalBlock(builtPrompt, sajuResult) {
         ...(daewoon ? [{ scope: "daewoon", stem: daewoon.stem, branch: daewoon.branch, age: Number(daewoon.age) }] : []),
         ...(sewoon ? [{ scope: "sewoon", stem: sewoon.stem, branch: sewoon.branch, year }] : []),
       ],
-    }, { maxChars: SAJU_AI_SHINSAL_MAX_CHARS, maxLuck: SAJU_AI_SHINSAL_MAX_LUCK });
+    }, { maxChars: SAJU_AI_SHINSAL_MAX_CHARS, maxLuck: SAJU_AI_SHINSAL_MAX_LUCK, familyReading });
   } catch {
     return "";
   }
@@ -526,9 +528,11 @@ function sajuAIShinsalBlock(builtPrompt, sajuResult) {
 // 묶음 다섯 개가 접두사를 공유하므로 붙일지 말지는 가장 긴 묶음 기준으로 한 번만 정한다. 어떤 실패도 블록만 뺀다.
 async function attachSajuAIShinsalBlock(builtPrompt, { env, existingExecution, sajuResult } = {}) {
   try {
-    const meta = existingExecution ? existingExecution.result : { shinsalFacts: selectShinsalFacts(env, "saju-ai") };
+    const meta = existingExecution ? existingExecution.result : { shinsalFacts: selectShinsalFacts(env, "saju-ai"), answerVoice: selectAnswerVoice(env) };
     if (!shinsalFactsPinned(meta, env, "saju-ai")) return builtPrompt;
-    const block = sajuAIShinsalBlock(builtPrompt, sajuResult);
+    const modern = meta?.answerVoice === CHART_READING_VOICE;
+    const pairs = sajuAIShinsalBlock(builtPrompt, sajuResult, modern);
+    const block = pairs && modern ? [pairs, chartReadingGuide(['saju'])].join('\n') : pairs;
     if (!block) return builtPrompt;
     const withBlock = { ...builtPrompt, shinsalBlock: block };
     const systemTokens = estimateSajuAIPromptTokens(await cmsPromptText(env, "saju-ai-result", SAJU_AI_RESULT_SYSTEM_PROMPT));
@@ -1404,7 +1408,7 @@ async function beginSajuAIConsultationGeneratingRecord({ auth, body, profileId, 
           // 판은 새 기록에만 고정한다. 진행 중인 1판 기록은 1판으로 끝난다.
           ...(!existingExecution && sajuAIDeliveryV2Enabled(env) ? { deliveryPlanVersion: SAJU_AI_DELIVERY_PLAN_VERSION } : {}),
           // 신살 블록 핀도 새 기록에만 넣는다. 기존 기록은 위 펼침으로 있던 값을 그대로 이어받는다.
-          ...(!existingExecution && selectShinsalFacts(env, "saju-ai") ? { shinsalFacts: selectShinsalFacts(env, "saju-ai") } : {}),
+          ...(!existingExecution && selectShinsalFacts(env, "saju-ai") ? { shinsalFacts: selectShinsalFacts(env, "saju-ai"), answerVoice: selectAnswerVoice(env) } : {}),
           ...(!existingExecution && lifePin ? lifePin : {}),
           ...(sajuAuthority ? { sajuAuthority } : {}),
           leaseToken,

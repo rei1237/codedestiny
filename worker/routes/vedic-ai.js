@@ -2,6 +2,7 @@ import {appendQuestionFit} from '../lib/question-fit.js';
 import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
 import { deferStoredGgulDelivery, ggulNativeLeaseMs, ggulNativeTimeoutMs } from '../lib/ggul-native-delivery.js';
 import { resolveExpertCalculation } from '../lib/expert-consumer-facts.js';
+import { selectAnswerVoice, PLAIN_ANSWER_VOICE_VERSION } from '../lib/consultation-answer-contract.js';
 import { appendExpertPersona } from '../lib/expert-character-personas.js';
 import { jsonSchemaFromExample } from "../lib/json-text-repair.js";
 import { normalizeNarrativeBody } from '../lib/paid-narrative-candidate.js';
@@ -1488,7 +1489,7 @@ async function generateVedicGroup(env, input, chart, group, context, repairLines
   const tokens = options.truncationRetry ? Math.max(groupBaseTokens, Math.min(32768, groupBaseTokens * 2)) : groupBaseTokens;
   try {
     const result = await callGeminiJsonWithRetry(env, buildGroupPrompt(input, chart, group, repairLines), {
-      systemPrompt: await appendExpertPersona(env, "yunVedic", await cmsPromptText(env, "vedic-ai", SYSTEM_PROMPT)),
+      systemPrompt: await appendExpertPersona(env, "yunVedic", await cmsPromptText(env, "vedic-ai", SYSTEM_PROMPT), { domains:["vedic"], locale:options.locale, answerVoice:options.answerVoice }),
       taskType: "fortune",
       // 재작성 웨이브는 온도를 낮춰 부른다 — 오버라이드가 있어도 그 관계는 유지한다.
       temperature: repairLines.length
@@ -1747,7 +1748,7 @@ async function generateConsultation({ request, env, auth, body, normalized, idem
     } else {
       const resumeBody = { ...body, idempotencyKey, locale: normalized.locale };
       delete resumeBody.accessToken;
-      doc = await VedicAiConsultation.create({ ...owner, idempotencyKey, inputHash: normalized.inputHash, birthInfo: normalized.input.birthInfo, topic: normalized.input.topic, userQuestion: normalized.input.userQuestion, locale: normalized.locale, accessType: ["pass", "subscription"].includes(access.accessType) ? access.accessType : "paid", accessSource:nativeTossContext(request)?'toss':'', paymentId: access.paymentId || "", messages: [], status: "generating", generationLease: lease, llmMeta: { resumeBody, groups: {}, attempts: {} } });
+      doc = await VedicAiConsultation.create({ ...owner, idempotencyKey, inputHash: normalized.inputHash, birthInfo: normalized.input.birthInfo, topic: normalized.input.topic, userQuestion: normalized.input.userQuestion, locale: normalized.locale, accessType: ["pass", "subscription"].includes(access.accessType) ? access.accessType : "paid", accessSource:nativeTossContext(request)?'toss':'', paymentId: access.paymentId || "", messages: [], status: "generating", generationLease: lease, llmMeta: { resumeBody, groups: {}, attempts: {}, answerVoice:selectAnswerVoice(env) } });
       doc = typeof doc.toObject === "function" ? doc.toObject() : doc;
     }
   } catch (error) {
@@ -1775,6 +1776,7 @@ async function generateConsultation({ request, env, auth, body, normalized, idem
       delete resumeBody.accessToken;
       doc = await saveVedicDelivery(locked, { llmMeta: { ...doc.llmMeta, resumeBody: doc.llmMeta?.resumeBody || resumeBody, chartSnapshot: chart, ...(basis.engineFacts ? { engineFacts: basis.engineFacts } : {}) } }, sessionId);
       const generated = await generateInitialReading(env, normalized.input, chart, context, {
+        answerVoice: Object.hasOwn(doc.llmMeta, 'answerVoice') ? doc.llmMeta.answerVoice : selectAnswerVoice(env) && PLAIN_ANSWER_VOICE_VERSION,
         locale: doc.locale, groups: doc.llmMeta.groups, attempts: doc.llmMeta.attempts, rawResponses: doc.llmMeta.rawResponses,
         checkpoint: async ({ groups, attempts, rawResponses }) => {
           const content = mergeVedicGroupPayloads(VEDIC_SECTION_GROUPS.map(group => groups[group.key]).filter(Boolean));

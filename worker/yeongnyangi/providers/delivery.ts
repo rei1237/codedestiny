@@ -104,7 +104,7 @@ function deliverChapterBody(raw:unknown,input:ChapterRequest):ChapterBody {
     if(!key||seen.has(key)||distinct.some(previous=>nearDuplicate(p,previous,gramCache)))return false;
     seen.add(key);distinct.push(p);return true;
   }).flatMap(p=>splitSectionParagraph(p));
-  const allowed=new Set(Object.values(input.analysis.contexts).flatMap(c=>selectChapterFacts(c,input.chapter,input.analysis.topicId).map(f=>f.id)));
+  const allowed=new Set(Object.values(input.analysis.contexts).flatMap(c=>selectChapterFacts(c,input.chapter,input.analysis.topicId,input.answerVoice).map(f=>f.id)));
   if(input.ask)for(const item of [...input.ask.evidence.facts,...input.ask.evidence.timing])allowed.add(item.source.factId);
   const sources=(items:unknown)=>[...new Set(list(items).filter(id=>allowed.has(id)))];
   // Pruning never empties a section the model wrote: its first paragraph stays even when it repeats an earlier chapter.
@@ -145,7 +145,7 @@ function deliverChapterBody(raw:unknown,input:ChapterRequest):ChapterBody {
   // The evidence check this draft may have failed is bypassed here; restore only sources the chapter already uses.
   body=supplementSystemSources(pruneV7Overlap(correctChapterProse(body,input),input,'fallback'),input);
   if(input.analysis.consultation)body=alignRelativeYears(body,input.analysis.consultation.asOf,input.locale).body;
-  const evidence=Object.values(input.analysis.contexts).flatMap(c=>selectChapterFacts(c,input.chapter,input.analysis.topicId));
+  const evidence=Object.values(input.analysis.contexts).flatMap(c=>selectChapterFacts(c,input.chapter,input.analysis.topicId,input.answerVoice));
   body=correctQuestionTiming(body,input);
   validatePreciseTiming(body,input.analysis.consultation,evidence);
   validateTarotDiscipline(body,input);

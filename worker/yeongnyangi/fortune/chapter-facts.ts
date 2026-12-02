@@ -1,3 +1,4 @@
+import {nodeTerms} from '../../../lib/korean-calendar/index.js';
 import {LIFE_CONSULTATION_VERSION} from './life-consultation-contract';
 import {validateDomainFacts} from './shared/consumer-facts';
 import {DomainContext} from './shared/contracts';
@@ -7,6 +8,8 @@ import {selectV7Facts} from './reading-v7-ledger';
 import {preventionFacts,hasPrevention} from './prevention';
 import type {ChapterSpecV7} from './reading-v7';
 import {enrichZiweiContext,ziweiPalaceRelationTable} from './ziwei/reading-facts';
+import {CHART_READING_VOICE} from '../../lib/consultation-chart-reading.js';
+import {withFamilyBranchEvidence} from './saju/family-evidence';
 import {buildLuckOverlap} from './saju/luck-overlap';
 import {sajuLuckJudgementFact} from './saju/luck-judgement';
 import {enrichTarotTimeFrames} from './tarot/time-frame';
@@ -48,11 +51,18 @@ function scopeYears(chapter:ChapterSpec,first:unknown):number[]|undefined{
 }
 const dayOf=(start:any)=>[start?.year,start?.month,start?.day].every(Number.isInteger)?`${start.year}-${String(start.month).padStart(2,'0')}-${String(start.day).padStart(2,'0')}`:'';
 // A solar-term month runs from its 절입 to the next row's 절입; the last stored row is taken to run about a month.
-function monthsInScope<T extends {start?:any}>(rows:T[],chapter:ChapterSpec,first:unknown):T[]{
+function monthsInScope<T extends {start?:any}>(rows:T[],chapter:ChapterSpec,first:unknown,exactTerms=false):T[]{
  const scope=chapter.timeScope;
  if(scope?.start&&scope.end)return rows.filter((r,i)=>{
   const from=dayOf(r.start);if(!from)return false;
-  const until=dayOf(rows[i+1]?.start)||new Date(Date.parse(from)+32*864e5).toISOString().slice(0,10);
+  let next=dayOf(rows[i+1]?.start);
+  if (exactTerms && !next) {
+   const year=r.start.year;
+   const terms=nodeTerms(r.start.month===12 ? year+1 : year) ?? [];
+   next=dayOf(terms.find((t:{year:number;month:number;day:number})=>dayOf(t)>from));
+   if(!next)return scope.start<=from && from<=scope.end;
+  }
+  const until=next||new Date(Date.parse(from)+32*864e5).toISOString().slice(0,10);
   return from<=scope.end&&until>scope.start;
  });
  const years=scopeYears(chapter,first);
@@ -81,7 +91,7 @@ function questionTimingHolds(context:DomainContext,index:number){
  const timing=context.facts.find(x=>x.label==='questionTiming')?.value as QuestionTiming|undefined;
  return Boolean(timing?.periods?.some(p=>p.index===index&&p.interpretation));
 }
-function selectedFacts(context:DomainContext,chapter:ChapterSpec) {
+function selectedFacts(context:DomainContext,chapter:ChapterSpec,chartReading:boolean) {
  const premium=Boolean(chapter.questionPolicy)||['tuna','assorted','omakase'].includes(chapter.tier||'');
  const selectors=chapter.factSelectors?.[context.domain]||[];
  // New life chapters retain question tier permissions, but each still owns its
@@ -112,6 +122,7 @@ function selectedFacts(context:DomainContext,chapter:ChapterSpec) {
    else if(f.label==='tenGodsByPillar'&&selection.paths.includes('summary'))value=tenGodsSummary(value);
    else if(selection.paths.length&&value&&typeof value==='object')value=Object.fromEntries(selection.paths.filter(path=>Object.hasOwn(value as object,path)).map(path=>[path,(value as Record<string,unknown>)[path]]));
   }
+  if(chartReading && chapter.timeScope && f.label==='vimshottariDasha' && allowed.has('dashaPeriods') && context.facts.some(f=>f.label==='dashaPeriods')) return [];
   if(f.label==='vimshottariDasha'&&value&&typeof value==='object'&&'periods' in value){
    const data=value as {periods:Record<string,unknown>[]};
    // The birth-balance period can contain a raw birth date; future chapters need only upcoming periods.
@@ -133,19 +144,27 @@ function selectedFacts(context:DomainContext,chapter:ChapterSpec) {
   if(f.label==='questionTiming'&&context.domain==='saju'&&value&&typeof value==='object')value=compactQuestionTiming(value as QuestionTiming,context);
   if((!chapter.questionPolicy||scopeLifeTime)&&context.domain==='saju'&&['yearlyLuck','monthlyLuck','luckOverlap'].includes(f.label)){
    const yearly=context.facts.find(x=>x.label==='yearlyLuck')?.value,first=Array.isArray(yearly)?yearly[0]?.year:undefined;
-   const years=scopeYears(chapter,first);
+   const baseYear=chartReading ? context.baseLuckYear ?? first : first;
+   const years=scopeYears(chapter,baseYear);
    const pickYears=(rows:any[])=>years?rows.filter(r=>years.includes(r.year)):rows.slice(0,1);
    if(f.label==='yearlyLuck'&&Array.isArray(value))value=pickYears(value);
-   if(f.label==='monthlyLuck'&&Array.isArray(value))value=monthsInScope(value,chapter,first);
+   if(f.label==='monthlyLuck'&&Array.isArray(value))value=monthsInScope(value,chapter,baseYear,chartReading);
    if(f.label==='luckOverlap'&&value&&typeof value==='object'){
     const v=value as {rule:string;years:any[];months:any[]};
-    const months=monthsInScope(v.months.map(m=>({...m,start:{year:m.year,month:m.month,day:1}})),chapter,first).map(({start:_start,...m})=>m);
+    const stored=context.facts.find(x=>x.label==='monthlyLuck')?.value;
+    const selectedMonths=chartReading && Array.isArray(stored)
+      ? new Set(monthsInScope(stored,chapter,baseYear,true).map(r=>dayOf(r.start).slice(0,7))) : null;
+    const months=selectedMonths ? v.months.filter(m=>selectedMonths.has(`${m.year}-${String(m.month).padStart(2,'0')}`)) : monthsInScope(v.months.map(m=>({...m,start:{year:m.year,month:m.month,day:1}})),chapter,first).map(({start:_start,...m})=>m);
     value={rule:v.rule,years:pickYears(v.years),months};
    }
   }
   if((!chapter.questionPolicy||scopeLifeTime)&&context.domain==='ziwei'&&f.label==='yearlyTimeline'&&Array.isArray(value)){
    const years=scopeYears(chapter,(context.facts.find(x=>x.label==='yearlyLuck')?.value as {year?:number}|undefined)?.year);
    if(years)value=value.filter(r=>years.includes(r.year));
+  }
+  if(chartReading && context.domain==='vedic' && f.label==='dashaPeriods' && Array.isArray(value) && chapter.timeScope){
+   const {start,end}=chapter.timeScope;
+   value=value.filter(r=>typeof r.start==='string' && typeof r.end==='string' && r.start.slice(0,10)<=end && r.end.slice(0,10)>=start);
   }
   if(context.domain==='tarot'&&f.label==='cards')value=tarotPromptCards(value);
   if(f.label==='shinsal')value={signals:relationshipSignals(value),limitation:'매력·교류의 단서이며 실제 외도 여부나 확률이 아니다. 자료 없음은 낮은 위험을 뜻하지 않는다.'};
@@ -170,7 +189,7 @@ function withLuckOverlap(context:DomainContext):DomainContext{
  const value=buildLuckOverlap(context.facts);
  return value?{...context,facts:[...context.facts,{id:'saju.luckOverlap',label:'luckOverlap',value} as DomainContext['facts'][number]]}:context;
 }
-function selectBaseChapterFacts(context:DomainContext,chapter:ChapterSpec,topic='general'){
+function selectBaseChapterFacts(context:DomainContext,chapter:ChapterSpec,topic='general',chartReading=false){
  validateDomainFacts(context);
  // 자미 궁 강약·관계·판단 문장은 저장 context 가 아니라 여기서 붙인다 — v6·v7·주의점·옛 주제 경로가 모두 이 입구를 지난다.
  context=enrichTarotTimeFrames(enrichZiweiContext(context));
@@ -179,7 +198,7 @@ function selectBaseChapterFacts(context:DomainContext,chapter:ChapterSpec,topic=
  // v7 replaces selectors with the fact ledger: a chapter sees exactly the IDs it owns plus the ones it may reference.
  // The ledger is rebuilt from the same stored context every time, so prepare and generation resolve identical IDs.
  if(chapter.version===READING_V7_VERSION)return [...selectV7Facts(context,chapter as ChapterSpecV7),...prevention];
- if(isStructuredReading(chapter.version))return [...selectedFacts(withLuckOverlap(context),chapter),...prevention];
+ if(isStructuredReading(chapter.version))return [...selectedFacts(withLuckOverlap(context),chapter,chartReading),...prevention];
  const pattern=filters[topic];
  let facts=pattern?context.facts.filter(f=>pattern.test(f.label)||/pillars|dayMaster|lagna|ascendant|spread/i.test(f.label)):context.facts;
  if(!facts.length)facts=context.facts;
@@ -187,8 +206,9 @@ function selectBaseChapterFacts(context:DomainContext,chapter:ChapterSpec,topic=
  return facts;
 }
 
-export function selectChapterFacts(context:DomainContext,chapter:ChapterSpec,topic='general'){
- const base=selectBaseChapterFacts(context,chapter,topic);
+export function selectChapterFacts(context:DomainContext,chapter:ChapterSpec,topic='general',answerVoice?:string|null){
+ let base=selectBaseChapterFacts(context,chapter,topic,answerVoice===CHART_READING_VOICE);
+ if(answerVoice===CHART_READING_VOICE && context.domain==='saju') base=withFamilyBranchEvidence(context,chapter,base);
  // S15-6: the shared saju judgement for exactly the periods this chapter selected (saju/luck-judgement.ts).
  const premium=chapter.version===READING_V7_VERSION?chapter.tier==='tuna':Boolean(chapter.questionPolicy)||['tuna','assorted','omakase'].includes(chapter.tier||'');
  const judgement=sajuLuckJudgementFact(context,base,premium);

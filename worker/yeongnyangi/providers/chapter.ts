@@ -2,6 +2,8 @@ import {questionFitBlock} from '../../lib/question-fit.js';
 import {NATAL_PROFILE_RULE} from '../fortune/shared/natal-profile';
 import {LIFE_CONSULTATION_VERSION,LIFE_CHAPTER_RULE} from '../fortune/life-consultation';
 import {SAJU_LUCK_JUDGEMENT_RULE} from '../../lib/saju-temperament.js';
+import {CHART_READING_VOICE} from '../../lib/consultation-chart-reading.js';
+import {caringPersona} from '../prompts/persona/yeongnyangi';
 import {answerVoiceBlock} from '../../lib/consultation-answer-contract.js';
 import {isFusionBookLayout,isPremiumFusionBookLayout,DIRECT_FUSION_ANSWER} from '../fortune/fusion-book';
 import {symbolicLocaleContract,symbolicSectionIds,symbolicBasisSchema,validateSymbolicLocale} from '../fortune/symbolic-locale';
@@ -82,7 +84,8 @@ export interface ChapterRequest {
 export type ChatPersona = "yeoni" | "neo";
 export type VoiceStyle = "banmal" | "honorific";
 /** The speaking voice only. Facts, manifest, schema and validators never depend on it. */
-export function personaPrompt(id?: ChatPersona, voiceStyle?: VoiceStyle): string {
+export function personaPrompt(id?: ChatPersona, voiceStyle?: VoiceStyle, answerVoice?: string | null): string {
+  if (!id && answerVoice === CHART_READING_VOICE) return caringPersona(voiceStyle === 'honorific');
   return id === "yeoni" ? yeoniPersona : id === "neo" ? neoPersona : voiceStyle === "honorific" ? yeongnyangiHonorific : yeongnyangiPersona;
 }
 const PERSONA_NAMES: Record<ChatPersona, string> = { yeoni: "연이", neo: "네오" };
@@ -121,7 +124,7 @@ export function correctChapterProse(v: ChapterBody, input: ChapterRequest): Chap
   // An internal ID in the prose is corrected before any length or language check reads it, not regenerated (principle 17).
   const markup=correctProseMarkup(v,input.locale||'ko');
   if(markup.count){v=markup.body;console.log('[yeongnyangi-markup-correction]',JSON.stringify({chapter:input.chapter.ordinal,count:markup.count}));}
-  const selected=Object.values(input.analysis.contexts).flatMap(c=>selectChapterFacts(c,input.chapter,input.analysis.topicId));
+  const selected=Object.values(input.analysis.contexts).flatMap(c=>selectChapterFacts(c,input.chapter,input.analysis.topicId,input.answerVoice));
   const dasha=correctDashaSequence(v,selected,[...selected,...(input.analysis.contexts.vedic?.facts||[])]);
   if(dasha.count){v=dasha.body;console.log('[yeongnyangi-dasha-correction]',JSON.stringify({chapter:input.chapter.ordinal,count:dasha.count}));}
   const redacted=redactInternalEvidence(v,input.analysis.question,factLabels,input.locale,tarotPositionNames(input.analysis.contexts.tarot));
@@ -146,7 +149,7 @@ export function correctChapterProse(v: ChapterBody, input: ChapterRequest): Chap
 // Only the approved question contract edits unsupported timing. Legacy/v7 validators keep rejecting invented dates.
 export function correctQuestionTiming(body:ChapterBody,input:ChapterRequest):ChapterBody{
   if(!input.chapter.questionPolicy||!input.analysis.consultation?.questionDecision)return body;
-  const evidence=Object.values(input.analysis.contexts).flatMap(c=>selectChapterFacts(c,input.chapter,input.analysis.topicId));
+  const evidence=Object.values(input.analysis.contexts).flatMap(c=>selectChapterFacts(c,input.chapter,input.analysis.topicId,input.answerVoice));
   const polite=input.voiceStyle==='honorific'||Boolean(input.persona);
   const corrected=correctTimingEvidence(body,input.analysis.consultation,evidence,input.locale||'ko',polite);
   if((input.locale||'ko')!=='ko'||!natalOnlyTiming(evidence))return corrected;
@@ -162,7 +165,7 @@ export function supplementSystemSources(v: ChapterBody, input: ChapterRequest): 
   const v7=input.chapter.version===READING_V7_VERSION,evidence=v.blocks.findIndex(b=>b.id==='evidence');
   if(!v7&&evidence<0)return v;
   const facts=Object.values(input.analysis.contexts).filter(c=>!input.chapter.systems||input.chapter.systems.includes(c.domain))
-    .flatMap(c=>selectChapterFacts(c,input.chapter,input.analysis.topicId));
+    .flatMap(c=>selectChapterFacts(c,input.chapter,input.analysis.topicId,input.answerVoice));
   const text=(b:{title?:string;paragraphs?:string[]})=>[b.title,...(b.paragraphs||[])].join(' ');
   const prose=[v.summary,...(v.analysis||[]),...v.blocks.map(text),...(v.questionAnswers||[]).map(a=>a.answer)].join(' ');
   const cited=v.blocks.flatMap(b=>b.sources||[]);
@@ -256,7 +259,7 @@ export function validateChapter(
   // The chapter's own evidence, before the ask packet widens what a citation may point at.
   const chapterFactIds = new Set(
     Object.values(input.analysis.contexts).filter(c=>!input.chapter.systems||input.chapter.systems.includes(c.domain)).flatMap((c) =>
-      selectChapterFacts(c,input.chapter,input.analysis.topicId).map((f) => f.id),
+      selectChapterFacts(c,input.chapter,input.analysis.topicId,input.answerVoice).map((f) => f.id),
     ),
   );
   const allowed = new Set(chapterFactIds);
@@ -321,7 +324,7 @@ export function validateChapter(
   }
   validateConsultationAnswers(v,input.chapter,input.analysis.consultation);
   assertProfessionalProse(v,input.analysis.question,factLabels,input.locale);
-  validatePreciseTiming(v,input.analysis.consultation,Object.values(input.analysis.contexts).flatMap(c=>selectChapterFacts(c,input.chapter,input.analysis.topicId)));
+  validatePreciseTiming(v,input.analysis.consultation,Object.values(input.analysis.contexts).flatMap(c=>selectChapterFacts(c,input.chapter,input.analysis.topicId,input.answerVoice)));
   if(input.ask && input.chapter.ordinal === 0)v=validateAskChapter(v,input.analysis.consultation!,input.ask.analysis,input.ask.evidence);
   // Editorial overlap is corrected on the first usable draft. A provider failure may already have spent
   // the other attempt; requiring a quality retry here would discard paid content and stop the whole book.
@@ -511,7 +514,7 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
       .filter((c) => input.chapter.systems?input.chapter.systems.includes(c.domain):!named || c.domain === named)
       .map((c) => ({
         ...c,
-        facts: selectChapterFacts(c,input.chapter,input.analysis.topicId).filter(
+        facts: selectChapterFacts(c,input.chapter,input.analysis.topicId,input.answerVoice).filter(
           (f) =>
             Boolean(input.chapter.questionPolicy) || timeTheme ||
             input.chapter.theme === "cross" ||
@@ -583,13 +586,13 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
     if (JSON.stringify(facts).length > 180000)
       throw new FortuneError("CHAPTER_CONTEXT_TOO_LARGE", 503);
     const languageContract=readingLanguageInstruction(locale,Boolean(sky||spirit));
-    const persona=personaPrompt(input.persona,input.voiceStyle);
+    const persona=personaPrompt(input.persona,input.voiceStyle,input.answerVoice);
     // Placed after the persona; the register stays with the persona and voiceStyle.
     const questionFit=input.ask?.analysis.version==='ask-analysis-v2'?input.ask.analysis.questions.map(item=>questionFitBlock({
       service:input.persona?'fortune-chat-question':'yeongnyangi',question:input.analysis.consultation?.questions.find(q=>q.id===item.questionId)?.text,
       locale,intent:item.intent,
     })).join('\n'):'';
-    const voiceBlock=[questionFit,answerVoiceBlock(input.answerVoice??null,{master:input.persona||'yeongnyangi',locale}),
+    const voiceBlock=[questionFit,answerVoiceBlock(input.answerVoice??null,{master:input.persona||'yeongnyangi',locale,domains:sky||spirit?[]:contexts.map(c=>c.domain)}),
       ...(input.chapter.editorialVersion===LIFE_CONSULTATION_VERSION?[LIFE_CHAPTER_RULE,
         'Write all reader-facing prose in the selected output language. Each chapter owns one distinct life question; do not answer the original question again in every chapter. Keep the provided output schema. In topics use short stable English concept tags: scene: for the concrete example, action: for the proposed action, avoid: for an action advised against, conclusion: for a new conclusion. Reuse an existing concept tag when paraphrasing the same idea. Compare them with lifeChapterCarry: do not repeat a conclusion, scene or action. If advice changes, explain the changed condition; do not quietly contradict earlier advice. In highlights record only this chapter\'s new conclusions.',
         input.chapter.editorialShape==='sections'?'questionAnswers는 짧은 핵심 답이다. 이 한 장의 nature 소절에서 성향·현재 태도를, meaning 소절에서 상세한 질문 판단을, 나머지 소절에서 각 생활 영역을 다룬다. 다른 장은 없다.':input.chapter.key==='life-nature'?'questionAnswers에는 핵심 답을 간결하게 쓰고 본문은 성향·현재 태도부터 설명한다. 같은 질문의 상세 판단은 답변 장에 맡긴다.':'이번 장의 focus를 첫 문단부터 다룬다. 앞 장의 요약·질문 답·기질 설명으로 시작하지 않는다.']:[])].filter(Boolean).join('\n');

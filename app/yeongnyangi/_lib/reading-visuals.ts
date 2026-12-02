@@ -71,7 +71,7 @@ export function sceneArt(manifest:Pick<ChapterSpec,'partKey'|'theme'|'sections'>
  return out;
 }
 
-export interface TimingRow {id:string;label:string;start:string;end:string;from?:number;to?:number;now:boolean}
+export interface TimingRow {id:string;label:string;start:string;end:string;from?:number;to?:number;now:boolean;term?:string;notes?:{label:string;value:string}[]}
 // Accepts a year ("2024") or a date ("2014-08-31"); ages and missing values stay table-only.
 export function yearValue(value:string):number|undefined{
  const m=/^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/.exec(String(value || '').trim());
@@ -89,10 +89,11 @@ export function timingRows(charts:ReadingChart[],today=new Date()):TimingRow[]{
   // A bare end year covers that whole year.
   const to=rawTo!==undefined&&/^\d{4}$/.test(end.trim())?rawTo+1:rawTo;
   const valid=from!==undefined&&to!==undefined&&to>from;
-  return {id:g.id,label:item('주기') || g.label,start,end,...(valid?{from,to}:{}),now:valid&&current>=from!&&current<to!};
+  const notes=g.items.filter(i=>['수월한 일','부담이 될 때','해석 근거'].includes(i.label));
+  return {...(item('절입일')?{term:item('절입일')} : {}),...(notes.length?{notes}:{}),id:g.id,label:item('주기') || g.label,start,end,...(valid?{from,to}:{}),now:valid&&current>=from!&&current<to!};
  }));
  // A period without dates that repeats a dated row adds nothing.
- return rows.filter(r=>r.from!==undefined||!rows.some(o=>o!==r&&o.label===r.label&&o.from!==undefined));
+ return rows.filter(r=>r.term||r.from!==undefined||!rows.some(o=>o!==r&&o.label===r.label&&o.from!==undefined));
 }
 
 // The years a question named (consultation.period.years), with the element of each stem and branch.

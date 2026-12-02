@@ -1,3 +1,5 @@
+import {CHART_READING_VOICE} from '../../lib/consultation-chart-reading.js';
+import {sajuPeriodNotes} from './saju/period-notes';
 import {SAJU_ENGINE_VERSION} from "../../../lib/korean-calendar/index.js";
 import {NATAL_CORE_VERSION} from '../../../lib/saju/natal-core/version.mjs';
 // 네 기둥은 같고 격국·종격 판정 기준만 바뀐 저장본. 작성 당시 그대로 보여 주고 차트는 숨기지 않는다.
@@ -53,11 +55,12 @@ const titles:Record<DomainId,string>={saju:'나의 사주와 오행',ziwei:'열�
 
 // Presentation is derived only from an owned saved snapshot, never a fresh calculation.
 // Explicitly project display fields; raw birth data and internal prompt objects stay private.
-export function readingCharts(analysis:MasterAnalysis,manifest:ChapterSpec[]):ReadingChart[]{
+export function readingCharts(analysis:MasterAnalysis,manifest:ChapterSpec[], answerVoice?:string|null, locale='ko'):ReadingChart[]{
+  const showPeriodNotes=answerVoice===CHART_READING_VOICE && locale==='ko';
   return Object.values(analysis.contexts || {}).map((context:DomainContext)=>{
     const d=context.domain;
     const f=Object.fromEntries(context.facts.map(f=>[f.label,f.value])) as Record<string,any>;
-    const selected=manifest.map(chapter=>({chapter,facts:(!chapter.systems||chapter.systems.includes(d))?selectChapterFacts(context,chapter,analysis.topicId):[]}));
+    const selected=manifest.map(chapter=>({chapter,facts:(!chapter.systems||chapter.systems.includes(d))?selectChapterFacts(context,chapter,analysis.topicId,answerVoice):[]}));
     const groups:ReadingChart['groups']=[];
     function add(key:string,label:string,items:{label:string;value:string}[],extra:Partial<ReadingChart['groups'][number]>={},palace?:string){
       const related=selected.filter(s=>s.facts.some(f=>f.label===key && (!palace || (f.value as any)?.palaces?.some((p:any)=>p.name===palace))));
@@ -93,7 +96,7 @@ export function readingCharts(analysis:MasterAnalysis,manifest:ChapterSpec[]):Re
       }
     }
     // Only expose timing already selected under this purchase's tier policy.
-    const timing=new Map(selected.flatMap(s=>s.facts).filter(f=>['majorLuck','yearlyLuck','vimshottariDasha'].includes(f.label)).map(f=>[JSON.stringify(f),f]));
+    const timing=new Map(selected.flatMap(s=>s.facts).filter(f=>(['majorLuck','yearlyLuck','vimshottariDasha'].includes(f.label) || showPeriodNotes && d==='saju' && f.label==='monthlyLuck')).map(f=>[JSON.stringify(f),f]));
     const periods=new Set<string>();
     for(const fact of timing.values()){
       const key=fact.label;
@@ -105,8 +108,9 @@ export function readingCharts(analysis:MasterAnalysis,manifest:ChapterSpec[]):Re
        // body text, a 세운 row is one year, and a dasha may carry only start/end.
        const name=r.lord || r.planet || r.ganji || r.pillar || r.year || (key==='majorLuck'?'대운 시작 전':null);
        const start=r.startDate || r.startYear || r.startAge || day(r.start),end=r.endDate || r.endYear || r.endAge || day(r.end);
+       const term = key==='monthlyLuck' && r.start ? `${r.start.year}-${String(r.start.month).padStart(2,'0')}-${String(r.start.day).padStart(2,'0')}` : '';
        add(key,'계산된 시기 · '+(key==='majorLuck'&&typeof r.label==='string'?r.label:text(name)),[{label:'주기',value:text(name)},
-        ...(key==='yearlyLuck'&&r.year&&!start&&!end?[{label:'연도',value:text(r.year)}]:[{label:'시작',value:text(start)},{label:'끝',value:text(end)}])],{kind:'timing'});
+        ...(term ? [{label:'절입일',value:term}] : key==='yearlyLuck'&&r.year&&!start&&!end?[{label:'연도',value:text(r.year)}]:[{label:'시작',value:text(start)},{label:'끝',value:text(end)}]), ...(showPeriodNotes&&d==='saju'?sajuPeriodNotes(r):[])],{kind:'timing'});
       }
     }
     return {domain:d,title:titles[d],groups,...(d==='saju'&&f.tombAnalysis?{sajuTombs:storedSajuTombs(f.tombAnalysis)}:{}),limitations:d!=='saju'?context.limitations:context.engineVersion!==SAJU_ENGINE_VERSION?[...context.limitations,'이 보고서는 이전 계산 기준으로 작성되었습니다. 원국과 관련 해석의 정정 여부를 확인해야 합니다.']:context.natalCore?.version!==NATAL_CORE_VERSION?[...context.limitations,NATAL_BASIS_NOTE]:context.limitations,...(f.spreadId==='yeongnyangi_compatibility_six'?{relationship:true}:{}),source:d==='tarot'?'서버에 저장된 카드 배열':'구매 당시 저장된 계산 근거',...(d==='astrology'?{cusps:Array.isArray(f.houseCusps)?f.houseCusps.filter((n:unknown)=>typeof n==='number'):[]}: {})};

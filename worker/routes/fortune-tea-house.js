@@ -84,6 +84,7 @@ import { buildSajuGuests, kstDate } from "../../lib/fortune-tea-house/saju-guest
 import { CATEGORY_FOCUS, resolveQuestionCategory } from "../../lib/fortune-tea-house/saju-category.js";
 import { buildGuestPrompt } from "../../lib/fortune-tea-house/saju-guest-prompt.js";
 import { selectShinsalFacts, shinsalFactsPinned, selectRemedyFacts, remedyFactsPinned } from "../lib/engine-rollout.js";
+import { CHART_READING_VOICE } from '../lib/consultation-chart-reading.js';
 import { buildShinsalFactsBlock } from "../../lib/saju/shinsal-facts-block.mjs";
 import { computeRemedyCases, serializeRemedyForPrompt } from "../../lib/saju/remedy/index.mjs";
 import { workersAiInputTokenUpperBound, WORKERS_AI_INPUT_TOKEN_HARD_LIMIT } from "../../lib/workers-ai-input-token-limit.mjs";
@@ -4088,13 +4089,13 @@ function countFortuneTeaGroupChars(value) {
 const FORTUNE_TEA_SHINSAL_MAX_CHARS = 500;
 // 블록을 붙인 프롬프트가 Workers AI 폴백 입력 상한의 95%를 넘으면 블록만 뺀다(거부하지 않는다). 네오·흑월과 같은 선이다.
 const FORTUNE_TEA_SHINSAL_PROMPT_BUDGET = Math.floor(WORKERS_AI_INPUT_TOKEN_HARD_LIMIT * 0.95);
-function fortuneTeaShinsalBlock(request, saju) {
+function fortuneTeaShinsalBlock(request, saju, familyReading) {
   try {
     const hourRow = Array.isArray(saju?.pillars) ? saju.pillars.find((item) => item?.key === "hour") : null;
     const timeUnknown = request?.birthTimeUnknown === true || saju?.birthSummary?.birthTimeUnknown === true || hourRow?.available === false;
     const pillars = fortuneTeaSajuPillarMap(saju, timeUnknown);
     return buildShinsalFactsBlock({ pillars: { ...pillars, hour: timeUnknown ? null : pillars.hour || null }, timeUnknown },
-      { maxChars: FORTUNE_TEA_SHINSAL_MAX_CHARS });
+      { maxChars: FORTUNE_TEA_SHINSAL_MAX_CHARS, familyReading });
   } catch {
     return "";
   }
@@ -4154,7 +4155,7 @@ function fortuneTeaRemedyBlock(remedyCases, group) {
 function buildUserPrompt(request, fallback, attempt = 0, lastQualityError = "", group = null, options = {}) {
   const consultationMode = normalizeConsultationMode(request.consultationMode);
   // 신살 블록은 checkpoint 를 만들 때 핀이 있고 플래그가 켜진 상담에서만 붙는다. 꺼지면 프롬프트 바이트가 그대로다.
-  const shinsalFacts = consultationMode === "saju" && options?.shinsalFacts === true ? fortuneTeaShinsalBlock(request, fallback?.saju) : "";
+  const shinsalFacts = consultationMode === "saju" && options?.shinsalFacts === true ? fortuneTeaShinsalBlock(request, fallback?.saju, options.familyReading) : "";
   // 액땜 블록도 같은 조건(핀 + 플래그)의 사주 단독 상담에서 '찻집의 처방' 그룹에만 붙는다. 케이스는 checkpoint 에 고정된 값을 받는다.
   const remedyFacts = consultationMode === "saju" && options?.remedyCases ? fortuneTeaRemedyBlock(options.remedyCases, group) : "";
   const sajuRule = resolveSajuCategoryRule(request);
@@ -4519,8 +4520,8 @@ async function generateFortuneTeaGroup(env, { request, fallback, group, consulta
   if (!(timeoutMs > 0)) return fail("BUDGET_EXHAUSTED");
 
   try {
-    let userPrompt = buildUserPrompt(request, fallback, attempt, qualityHint, group, { shinsalFacts: shinsalFacts === true, remedyCases });
-    const systemPrompt = appendAnswerVoice(buildSystemPrompt(consultationMode), answerVoice, { service:"fortune-tea-house", question:request.question, owner:"yeoniReading.intro (brief); yeoniReading.main (detail); actionPrescription (actions)", master: "yeoni" });
+    let userPrompt = buildUserPrompt(request, fallback, attempt, qualityHint, group, { shinsalFacts: shinsalFacts === true, remedyCases, familyReading: answerVoice === CHART_READING_VOICE });
+    const systemPrompt = appendAnswerVoice(buildSystemPrompt(consultationMode), answerVoice, { service:"fortune-tea-house", domains:[consultationMode], question:request.question, owner:"yeoniReading.intro (brief); yeoniReading.main (detail); actionPrescription (actions)", master: "yeoni" });
     const responseSchema = fortuneTeaGroupResponseSchema(group);
     const baseline = userPrompt;
     let history = historyReader && !finalAttempt ? await historyReader() : null;

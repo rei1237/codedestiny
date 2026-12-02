@@ -41,10 +41,11 @@ export function TimingTimeline({rows,locale,focus=[]}:{rows:TimingRow[];locale?:
    {current>=min&&current<=max&&<span className={styles.nowLine} style={{left:pos(current)}}><span>{copy.now}</span></span>}
   </div>}
   {drawn.length>0&&focus.some(y=>y+1>min&&y<max)&&<p className={styles.legend}><span className={styles.legendSwatch}/>{copy.yearFocus}</p>}
-  <div className={styles.tableWrap}><table className={styles.table}>
+  <div className={styles.tableWrap}><table className={`${styles.table} ${styles.periodTable}`}>
    <thead><tr><th scope="col">{copy.periodCol}</th><th scope="col">{copy.rangeCol}</th></tr></thead>
    <tbody>{rows.map(r=><tr key={r.id} data-now={r.now || undefined}><td>{chartTerm(r.label,locale)}{r.now&&<strong className={styles.nowBadge}>{copy.now}</strong>}</td>
-    <td>{r.from===undefined?copy.noRange:r.start===r.end?r.start:`${r.start} – ${r.end}`}</td></tr>)}</tbody>
+    <td>{r.term?`${r.term} 절입`:r.from===undefined?copy.noRange:r.start===r.end?r.start:`${r.start} – ${r.end}`}
+     {r.notes?.map(note=><div key={note.label}><strong>{note.label}</strong> {note.value}</div>)}</td></tr>)}</tbody>
   </table></div>
  </section>;
 }

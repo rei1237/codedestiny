@@ -1,4 +1,5 @@
 import {pinConsultationHistory,readConsultationHistory} from '../lib/consultation-life-history.js';
+import { CHART_READING_VOICE } from '../lib/consultation-chart-reading.js';
 import { selectAnswerVoice } from '../lib/consultation-answer-contract.js';
 import {attachNatalProfile} from './fortune/shared/natal-profile';
 import { SUKUYO_IMD_VERSION } from '../lib/imd-sidereal-profile.js';
@@ -334,7 +335,7 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
   // manifest, so earlier paid books keep their chapter identities and budgets.
   const lifePlan=!spiritInput&&!body.mode&&(Boolean(decision)||product.readingKind!=='single');
   if(lifePlan){
-    manifest=lifeConsultationManifest(product,manifest,{decision,question:body.question||'',compact:Boolean(persona),spread:tarotOrder?.spread});
+    manifest=lifeConsultationManifest(product,manifest,{chartReading:selectAnswerVoice(env)===CHART_READING_VOICE,decision,question:body.question||'',compact:Boolean(persona),spread:tarotOrder?.spread});
     product.chapterCount=manifest.length;product.manifestVersion=READING_V6_VERSION;
   }
   analysis.consultation=createConsultation(body.question || '',analysis.topicId || 'general',clock,manifest,kind?.id==='ask');
@@ -655,7 +656,7 @@ export function presentFortune(row: any) {
     canRetryNow,nextAttemptAt:row.nextAttemptAt || null,reviewRequired:held,
     nextAction:complete?'reread':awaitingDraw?'draw':blocked?'support':canRetryNow?'retry':held?'held':'wait',autoResume:held&&holdAutoResumes(row)};
   return {id:row._id,locale:readingLocale(row.snapshot.locale),profileId:row.profileId,productId:row.productId,state:row.state,
-    charts:!symbolic && hasRequestAccess(row) && row.state!=='REFUNDED'?readingCharts(snapshotAnalysis(row.snapshot),row.snapshot.manifest).map(chart=>correctionApplied?{...chart,source:"검수된 정정 계산 근거"}:chart):undefined,
+    charts:!symbolic && hasRequestAccess(row) && row.state!=='REFUNDED'?readingCharts(snapshotAnalysis(row.snapshot),row.snapshot.manifest,row.snapshot.answerVoice, row.snapshot.locale || 'ko').map(chart=>correctionApplied?{...chart,source:"검수된 정정 계산 근거"}:chart):undefined,
     ...(correctionApplied?{correction:{reason:row.correction.reason,appliedAt:row.correction.appliedAt}}:{}),
     paid:hasRequestAccess(row),accessMethod:row.accessMethod || (row.paymentId?'DIRECT_KRW':undefined),product:row.snapshot.product,manifest:symbolic ? row.snapshot.manifest.map(({id,title,ordinal,part}:any)=>({id,title,ordinal,part})) : row.snapshot.manifest.map(({counsel:_counsel,...chapter}:any)=>chapter),
     consultation:(row.snapshot.analysis.consultation?Object.fromEntries(Object.entries(row.snapshot.analysis.consultation).filter(([key])=>key!=='counselVersion')):undefined) || {topicId:row.snapshot.analysis.topicId || 'general',question:row.snapshot.analysis.question || '',asOf:row.snapshot.analysis.asOf},
