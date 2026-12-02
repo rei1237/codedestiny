@@ -1,6 +1,8 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import styles from './moonstone-discount-balance.module.css';
+import { HONEY_EXCHANGE } from '@/lib/payment/honey-exchange-policy.mjs';
+import { KRW_PER_MONTHLY_CREDIT } from '@/lib/payment/coin-pricing';
 import {fetchBillingBalance} from '@/app/_lib/billing-client';
 
 /** Read-only balance guidance. The payment server still validates the final spend. */
@@ -21,6 +23,7 @@ export default function MoonstoneDiscountBalance({signedIn,userId,maxDiscountSto
  const loaded=state.status==='ready'&&state.owner===userId;
  const usable=loaded?Math.min(state.balance!,Math.max(0,maxDiscountStones)):0;
  return <div className={styles.balance}>
+  <p>월정석 {HONEY_EXCHANGE.stones}개를 사용하면 {(HONEY_EXCHANGE.stones * KRW_PER_MONTHLY_CREDIT).toLocaleString('ko-KR')}원 할인돼요.</p>
   <p role="status">{loaded?`보유 월정석 ${state.balance!.toLocaleString('ko-KR')}개 · 이번 할인에 최대 ${usable.toLocaleString('ko-KR')}개 사용 가능`:state.status==='error'?'월정석 잔액을 불러오지 못했어요. 다시 확인해 주세요.':'월정석 잔액 확인 중이에요.'}</p>
   {loaded&&selected>state.balance!&&<p role="alert">보유한 월정석보다 많이 입력했어요. 사용 수량을 줄여 주세요.</p>}
   <button type="button" disabled={state.status==='loading'} onClick={()=>{fresh.current=true;setRevision(value=>value+1);}}>잔액 다시 확인하기</button>

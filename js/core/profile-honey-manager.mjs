@@ -38,6 +38,14 @@ export function mountHoneySuggestions(host, signal) {
     if (className) el.className = className;
     return el;
   };
+  const navigation = make('nav', '', 'pg-honey-manager');
+  navigation.setAttribute('aria-label', '꿀방울 교환소');
+  for (const [href, label] of [['/points/#honey-exchange', '월정석으로 교환하기'], ['/points/#honey-comic', '연이와 영냥이의 교환소 웹툰']]) {
+    const link = make('a', label, 'pc-honey-suggestion');
+    link.href = href;
+    navigation.append(link);
+  }
+  section.before(navigation);
   function render() {
     if (signal.aborted) return;
     const state = win.CdHoney?.getState?.();
@@ -45,7 +53,7 @@ export function mountHoneySuggestions(host, signal) {
     const nextSignature = JSON.stringify([state, failed, !!catalog, ownershipFailed, products.map(item => [item.productId, item.honeyCost, owned.has(item.featureKey)])]);
     if (signature === nextSignature) return;
     signature = nextSignature;
-    section.replaceChildren(make('h3', '모은 꿀방울로 운세 보기'));
+    section.replaceChildren(make('h3', '내 꿀방울 사용처'));
     if (!catalog) {
       section.append(make('p', failed ? '사용처를 불러오지 못했어요.' : '사용할 수 있는 운세를 확인하고 있어요.'));
       if (failed) {
@@ -57,7 +65,7 @@ export function mountHoneySuggestions(host, signal) {
     const balance = state && !state.guest && !state.error && Number.isFinite(state.balance) ? state.balance : null;
     const selected = products.map((item, index) => ({ item, index, owned: owned.has(item.featureKey) }))
       .sort((a, b) => Number(b.owned) - Number(a.owned) || a.item.honeyCost - b.item.honeyCost || a.index - b.index).slice(0, 3);
-    if (!selected.length) section.append(make('p', '현재 사용 가능한 상품은 전체 사용처에서 확인해 주세요.'));
+    if (!selected.length) section.append(make('p', '무료 운세는 바로 펼쳐 보세요. 꿀방울로 할 수 있는 일은 전체 사용처에서 확인해요.'));
     const list = make('ul');
     for (const { item, owned } of selected) {
       const row = make('li'), link = make('a', '', 'pc-honey-suggestion');

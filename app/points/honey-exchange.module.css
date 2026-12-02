@@ -1,0 +1,20 @@
+.exchange { margin: 1.5rem auto; padding: clamp(1rem, 4vw, 2rem); background: #fff8ef; color: #47273a; border: 1px solid #dac3af; border-radius: 1.5rem; width: 100%; max-width: 52rem; scroll-margin-top: 5rem; line-height: 1.65; overflow-wrap: anywhere; }
+.exchange h2 { font-size: clamp(1.35rem, 4vw, 2rem); font-weight: 800; text-wrap: balance; }
+.exchange p, .exchange details { margin-top: .8rem; }
+.rate { font-size: 1.15rem; }
+.rate strong { color: #853052; }
+.quantity { display: flex; align-items: center; gap: .75rem; margin-top: 1rem; }
+.quantity input { width: 6rem; border: 1px solid #996c83; border-radius: .6rem; background: white; color: #47273a; padding: .5rem; min-height: 44px; }
+.action { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; background: #783753; color: white; padding: .55rem 1.5rem; border-radius: .75rem; margin-top: .8rem; font-weight: 700; }
+.action:disabled { color: #56434a; background: #e8dae1; }
+.receipt { margin-top: 1rem; background: #f5e7dc; border-radius: .75rem; padding: .8rem; }
+.exchange summary { cursor: pointer; min-height: 44px; padding: .6rem 0; font-weight: 700; }
+.exchange details { border-top: 1px solid #dac3af; scroll-margin-top: 5rem; }
+.exchange li a, .exchange p button { text-decoration: underline; text-underline-offset: .2em; }
+.exchange :focus-visible { outline: 3px solid #873b69; outline-offset: 3px; }
+.comic { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.2rem; padding: 0; list-style: none; }
+.comic li { align-self: start; }
+.scene { aspect-ratio: 1; background: #f2dfce url('/images/fortune-tea-house/honey-exchange-comic.webp') no-repeat; background-size: 200% 200%; border-radius: .85rem; }
+.comic li p { width: fit-content; max-width: 94%; padding: .45rem .8rem; background: #f4e7d6; border-radius: .2rem .9rem .9rem; margin: .4rem 0 0; }
+.comic li p:last-child { margin-left: auto; background: #f4dfe8; border-radius: .9rem .2rem .9rem .9rem; }
+@media (max-width: 38rem) { .comic { grid-template-columns: 1fr; } }

@@ -1,5 +1,8 @@
 import { jest } from '@jest/globals';
-const auth = jest.fn(), spend = jest.fn(), security = jest.fn(), purge = jest.fn();
+import { HONEY_UNLOCK_PRODUCTS } from '../../worker/lib/honey-unlock-catalog.js';
+import { isFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
+const auth = jest.fn(), spend = jest.fn(), security = jest.fn(), purge = jest.fn(), exchange = jest.fn();
+jest.unstable_mockModule('../../worker/lib/honey-exchange.js', () => ({ exchangeHoney: exchange, honeyExchangeCatalog: () => ({ drops: 6, stones: 100 }) }));
 jest.unstable_mockModule('../../worker/lib/auth.js', () => ({ requireUserFromRequest: auth }));
 jest.unstable_mockModule('../../worker/lib/db.js', () => ({ connectDb: async () => {} }));
 jest.unstable_mockModule('../../worker/lib/security/index.js', () => ({ enforceSensitiveEndpointSecurity: security }));
@@ -15,12 +18,13 @@ test('public catalog exposes eligible Ggulggul prices without unrelated spending
   const response = await route(new Request('https://example.test/api/honey/catalog'), {});
   const data = await response.json();
   expect(auth).not.toHaveBeenCalled();
-  expect(data.products).toHaveLength(18);
+  expect(data.products).toEqual(HONEY_UNLOCK_PRODUCTS.filter(item => !isFreeFortuneFeatureKey(item.featureKey)));
+  expect(data.exchange).toMatchObject({ drops: 6, stones: 100 });
   // 2026-11-04: 묶음 포함 키는 꿀방울 신규 판매 목록에 없다(판매 종료 키는 판매 표면에 없어야 한다).
   for (const key of ['saju-career-style', 'section_summary', 'section_daewun', 'rpt_specialCharmCard', 'rpt_skillTreeCard', 'rpt_villainCard']) {
     expect(data.products.some(row => row.productId === key)).toBe(false);
   }
-  expect(data.products.find(row => row.productId === 'ziwei_decade_luck')).toMatchObject({ cashPriceKRW: 5000, honeyCost: 30 });
+  expect(data.products.some(row => row.productId === 'ziwei_decade_luck')).toBe(false);
   expect(data.otherUses).toEqual([]);
   expect(data.attendance).toEqual({ attendanceEvery: 1, streakEvery: 5, streakBonus: 4, promptCost: 1 });
   expect(response.headers.get('Cache-Control')).toContain('no-store');
@@ -31,6 +35,13 @@ test('only authenticated owner and three allowed input fields reach the atomic s
   expect(spend).toHaveBeenCalledWith({}, 'owner', { productId: 'ziwei_decade_luck', profileId: 'profile', requestId: 'request-1' });
   expect(purge).toHaveBeenCalledTimes(1);
   expect(response.headers.get('Cache-Control')).toContain('no-store');
+});
+test('exchange is POST only and accepts only bundle count and request ID for the authenticated owner', async () => {
+  const url = 'https://example.test/api/honey/exchange';
+  expect((await route(new Request(url), {})).status).toBe(405);
+  const post = new Request(url, { method:'POST', body:JSON.stringify({ bundles:2, requestId:'retry-one', userId:'other', granted:999999 }) });
+  expect((await route(post, {})).status).toBe(200);
+  expect(exchange).toHaveBeenCalledWith({}, 'owner', { bundles:2, requestId:'retry-one' });
 });
 test('security rejection cannot debit or grant', async () => {
   security.mockResolvedValueOnce({ ok: false, response: new Response('denied', { status: 403 }) });

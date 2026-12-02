@@ -1,5 +1,6 @@
 import { createHeukwolMock, HEUKWOL_MOCK_PROFILE, HEUKWOL_MOCK_SUBSCRIPTION } from './fixtures/mock-heukwol.mjs';
 import http from 'node:http';
+import { createHoneyExchangeFixture } from './fixtures/mock-honey-exchange.mjs';
 import { createRecommendationMock, MOCK_RECOMMENDATION_TOKEN } from './fixtures/mock-recommendations.mjs';
 import { createTeaMock } from './fixtures/mock-tea-house.mjs';
 import { createYeoniBeautyMockHandler } from './fixtures/mock-yeoni-beauty.mjs';
@@ -41,6 +42,7 @@ export function createMockApiServer() {
   // Process-local storage: restart clears sessions and profiles, never touches Mongo.
   const profiles = new Map();
   const teaMock = createTeaMock();
+  const honey = createHoneyExchangeFixture();
   const recommendationMock = createRecommendationMock();
   const yeoniBeautyMock = createYeoniBeautyMockHandler();
   const neoEducationMock = createNeoEducationMock();
@@ -113,12 +115,20 @@ export function createMockApiServer() {
       if (route === 'GET /api/honey/catalog') {
         const { HONEY_UNLOCK_PRODUCTS } = await import('../worker/lib/honey-unlock-catalog.js');
         const { HONEY_ATTENDANCE_EVERY, HONEY_STREAK_EVERY, HONEY_STREAK_BONUS, PROMPT_HUB_HONEY_COST } = await import('../worker/lib/honey-wallet.js');
-        return send(200, { ok:true, products:HONEY_UNLOCK_PRODUCTS, otherUses:[], attendance:{attendanceEvery:HONEY_ATTENDANCE_EVERY,streakEvery:HONEY_STREAK_EVERY,streakBonus:HONEY_STREAK_BONUS,promptCost:PROMPT_HUB_HONEY_COST} });
+        const { honeyExchangeCatalog } = await import('../worker/lib/honey-exchange.js');
+        const { isFreeFortuneFeatureKey } = await import('../lib/payment/free-fortune-policy.mjs');
+        return send(200, { ok:true, products:HONEY_UNLOCK_PRODUCTS.filter(item => !isFreeFortuneFeatureKey(item.featureKey)), exchange:honeyExchangeCatalog(), otherUses:[], attendance:{attendanceEvery:HONEY_ATTENDANCE_EVERY,streakEvery:HONEY_STREAK_EVERY,streakBonus:HONEY_STREAK_BONUS,promptCost:PROMPT_HUB_HONEY_COST} });
       }
       if (route === 'GET /api/honey/attendance') {
         if (!loggedIn) return send(401, { ok:false, reason:'LOGIN_REQUIRED' });
         const { HONEY_ATTENDANCE_EVERY, HONEY_STREAK_EVERY, HONEY_STREAK_BONUS, PROMPT_HUB_HONEY_COST, kstDay } = await import('../worker/lib/honey-wallet.js');
-        return send(200, { ok:true, balance:16, attended:false, streak:2, day:kstDay(), nextBonusIn:HONEY_STREAK_EVERY-2, monthDays:[], attendanceEvery:HONEY_ATTENDANCE_EVERY, streakEvery:HONEY_STREAK_EVERY, streakBonus:HONEY_STREAK_BONUS, promptCost:PROMPT_HUB_HONEY_COST });
+        return send(200, { ok:true, balance:honey.state().balance, attended:false, streak:2, day:kstDay(), nextBonusIn:HONEY_STREAK_EVERY-2, monthDays:[], attendanceEvery:HONEY_ATTENDANCE_EVERY, streakEvery:HONEY_STREAK_EVERY, streakBonus:HONEY_STREAK_BONUS, promptCost:PROMPT_HUB_HONEY_COST });
+      }
+      if (route === 'POST /api/honey/exchange') {
+        if (!loggedIn) return send(401, { ok:false, code:'UNAUTHORIZED' });
+        const { exchangeHoneyBundles } = await import('../worker/lib/honey-exchange.js');
+        try { return send(200, { ok:true, ...await exchangeHoneyBundles('000000000000000000000001', body, honey.store) }); }
+        catch (error) { return send(error.status || 500, { ok:false, code:error.payload?.code, message:error.message }); }
       }
       if (route === 'GET /api/honey/unlocks') return send(loggedIn ? 200 : 401, loggedIn ? {ok:true,featureKeys:[]} : {ok:false,reason:'LOGIN_REQUIRED'});
       if (route === 'POST /api/auth/login') loggedIn = true;

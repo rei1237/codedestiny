@@ -1528,7 +1528,7 @@ const app = {
         return withCorsHeaders(request, env, await handleInsightCardRoutes(request, env, {allowOrigin: origin => isAllowedOrigin(origin, env)}));
       }
       // 프롬프트 허브 조립·꿀방울 출석 — 템플릿은 서버에만 있고 꿀방울(또는 회당 결제)로 연다.
-      if (url.pathname === "/api/honey/catalog" || url.pathname === "/api/honey/unlocks") {
+      if (["/api/honey/catalog", "/api/honey/unlocks", "/api/honey/exchange"].includes(url.pathname)) {
         return withCorsHeaders(request, env, await handleHoneyUnlockRoutes(request, env));
       }
       if (url.pathname === "/api/fortune/prompt-hub/generate" || url.pathname === "/api/honey/attendance") {
