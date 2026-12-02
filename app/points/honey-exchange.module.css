@@ -14,7 +14,7 @@
 .exchange :focus-visible { outline: 3px solid #873b69; outline-offset: 3px; }
 .comic { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.2rem; padding: 0; list-style: none; }
 .comic li { align-self: start; }
-.scene { aspect-ratio: 1; background: #f2dfce url('/images/fortune-tea-house/honey-exchange-comic.webp') no-repeat; background-size: 200% 200%; border-radius: .85rem; }
+.scene { aspect-ratio: 1; background: #f2dfce url('/images/fortune-tea-house/honey-exchange-comic-v2.webp') no-repeat; background-size: 200% 200%; border-radius: .85rem; }
 .comic li p { width: fit-content; max-width: 94%; padding: .45rem .8rem; background: #f4e7d6; border-radius: .2rem .9rem .9rem; margin: .4rem 0 0; }
 .comic li p:last-child { margin-left: auto; background: #f4dfe8; border-radius: .9rem .2rem .9rem .9rem; }
 @media (max-width: 38rem) { .comic { grid-template-columns: 1fr; } }
