@@ -61,16 +61,18 @@ export function BeautyIntroduction({ children, preview = false, terms }: {
         <div className={styles.heroCopy}>
           <p className={styles.tag}>연이 · 가상 뷰티 가이드</p>
           <h1>{YEONI_BEAUTY_PRODUCT.title}</h1>
-          <p className={styles.subtitle}>내 손으로 만드는 천연 화장품</p>
-          <p>볼이 당기거나 이마가 번들거릴 때 집에서 해볼 관리 순서를 살펴봐요. 원료를 계량해 화장품을 만드는 과정과 오행에서 고른 색도 함께 살펴봐요.</p>
+          <p className={styles.subtitle}>당신의 아우라는 무슨 색일까요?</p>
+          <p>같은 얼굴인데 셔츠를 갈아입으면 눈빛까지 달라 보일 때가 있어요. 연이와 사주 오행에서 색을 골라 옷과 립에 맞춰 보고, 내 생활에 맞는 관리법도 찾아봐요.</p>
           <div className={styles.actions}>
-            <a className={styles.primary} href="#beauty-order">연이의 뷰티 레시피 받기</a>
+            <a className={styles.primary} href="#beauty-order">내 아우라 스타일 보기</a>
             <a className={styles.secondary} href="#beauty-sample">결과 예시 보기</a>
           </div>
           {preview ? <p className={styles.previewNote}>모의 미리보기 · 단건 설정 가격 {amount}원 · 실제 청구 없음</p>
             : terms?.methods.includes('single_purchase') && <p className={styles.previewNote}>단건 결제 {amount}원</p>}
         </div>
       </header>
+
+      <ConsultationStory product="yeoni-beauty" />
 
       <section className={styles.sample} id="beauty-sample" aria-labelledby="sample-heading">
         <div className={styles.sectionLead}>
@@ -99,7 +101,6 @@ export function BeautyIntroduction({ children, preview = false, terms }: {
         </dl>
       </section>
 
-    <ConsultationStory product="yeoni-beauty" />
       {children}
     </main>
   );

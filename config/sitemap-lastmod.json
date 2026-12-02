@@ -3,7 +3,7 @@
   "note": "사이트맵 lastmod 원장. scripts/lib/sitemap-lastmod.mjs 가 라우트별 소스 서명을 계산해 다시 쓴다. 손으로 고치지 말고 npm run sitemap:generate 로 갱신할 것.",
   "routes": {
     "/": {
-      "signature": "1fd2bde582f6231f",
+      "signature": "627596d29a116113",
       "lastmod": "2026-12-02"
     },
     "/about/": {
@@ -15,11 +15,11 @@
       "lastmod": "2026-11-08"
     },
     "/animal/mbti/": {
-      "signature": "814b6416c86e4b2d",
+      "signature": "c91caadac48d2558",
       "lastmod": "2026-12-02"
     },
     "/astrology/": {
-      "signature": "9b505382730f2e6a",
+      "signature": "9d14f0b03c73021e",
       "lastmod": "2026-12-02"
     },
     "/astrology/guide/": {
@@ -51,7 +51,7 @@
       "lastmod": "2026-11-22"
     },
     "/compatibility/": {
-      "signature": "fc676fed5caf1461",
+      "signature": "f3437b0dcede0272",
       "lastmod": "2026-12-02"
     },
     "/compatibility/tti/": {
@@ -59,7 +59,7 @@
       "lastmod": "2026-11-22"
     },
     "/consultation-samples/": {
-      "signature": "256600791fa087c7",
+      "signature": "ae605c9881264ae1",
       "lastmod": "2026-12-02"
     },
     "/contact/": {
@@ -67,7 +67,7 @@
       "lastmod": "2026-11-23"
     },
     "/destiny-compass/": {
-      "signature": "96d81eb47805d0ba",
+      "signature": "9cf5660ad918d1f9",
       "lastmod": "2026-12-02"
     },
     "/disclaimer/": {
@@ -75,15 +75,15 @@
       "lastmod": "2026-11-19"
     },
     "/dream/": {
-      "signature": "256d662381092441",
+      "signature": "df234f6ca10aabae",
       "lastmod": "2026-12-02"
     },
     "/dream/psycho/": {
-      "signature": "4f57baa516d74c42",
+      "signature": "1cfb0a72537b7b7e",
       "lastmod": "2026-12-02"
     },
     "/dream/tarot/": {
-      "signature": "aab6c931604f326f",
+      "signature": "2a8a6f29a67f05a5",
       "lastmod": "2026-12-02"
     },
     "/editorial-policy/": {
@@ -91,11 +91,11 @@
       "lastmod": "2026-11-08"
     },
     "/en/": {
-      "signature": "035b14cf997293ee",
-      "lastmod": "2026-12-01"
+      "signature": "9fb5e027d6deaa33",
+      "lastmod": "2026-12-02"
     },
     "/en/about/": {
-      "signature": "e2cf344ffee4faed",
+      "signature": "2a46e18bf8c2c447",
       "lastmod": "2026-12-02"
     },
     "/en/astrology/": {
@@ -107,7 +107,7 @@
       "lastmod": "2026-11-19"
     },
     "/en/contact/": {
-      "signature": "ee042b70f8e50ef2",
+      "signature": "61e80275181e40b8",
       "lastmod": "2026-12-02"
     },
     "/en/destiny-compass/": {
@@ -115,11 +115,11 @@
       "lastmod": "2026-11-19"
     },
     "/en/disclaimer/": {
-      "signature": "69796ebb0cd08e7f",
+      "signature": "9edd5bb0cf7287b2",
       "lastmod": "2026-12-02"
     },
     "/en/faq/": {
-      "signature": "b3286ba4b840911a",
+      "signature": "0cd63ebd3386e73a",
       "lastmod": "2026-12-02"
     },
     "/en/fortune-tea-house/": {
@@ -591,7 +591,7 @@
       "lastmod": "2026-11-19"
     },
     "/en/yeongnyangi/": {
-      "signature": "7bfe5be81b5d93a0",
+      "signature": "e8deff4bb08272e6",
       "lastmod": "2026-12-02"
     },
     "/en/ziwei/": {
@@ -599,15 +599,15 @@
       "lastmod": "2026-11-23"
     },
     "/entry-webtoon/": {
-      "signature": "b9d2264ccb3202d3",
+      "signature": "53f6343edf51793a",
       "lastmod": "2026-12-02"
     },
     "/faq/": {
-      "signature": "871292cc36cb7a11",
+      "signature": "264ae5093198a153",
       "lastmod": "2026-12-02"
     },
     "/fortune-tea-house/": {
-      "signature": "92add9e2d1c080f7",
+      "signature": "5e6c921b9b7416ce",
       "lastmod": "2026-12-02"
     },
     "/fortune/": {
@@ -767,7 +767,7 @@
       "lastmod": "2026-12-02"
     },
     "/fortune/prompt-hub/": {
-      "signature": "ae7841ad1058e852",
+      "signature": "cb0d84cba6d00ed0",
       "lastmod": "2026-12-02"
     },
     "/fortune/samjae/": {
@@ -1087,8 +1087,8 @@
       "lastmod": "2026-11-24"
     },
     "/ggulggul/": {
-      "signature": "1a6cb697e20b21a2",
-      "lastmod": "2026-12-01"
+      "signature": "46dc42ee511895fd",
+      "lastmod": "2026-12-02"
     },
     "/guides/": {
       "signature": "76268aa18e77650f",
@@ -1103,15 +1103,15 @@
       "lastmod": "2026-11-22"
     },
     "/heukwol/": {
-      "signature": "f192deec7ba3e553",
+      "signature": "2426f202c3b6a3a8",
       "lastmod": "2026-12-02"
     },
     "/human-design/guide/": {
-      "signature": "ff66b3232a3f88ff",
+      "signature": "d7507c93db3119cc",
       "lastmod": "2026-12-02"
     },
     "/insights/": {
-      "signature": "f635a30a332a09e0",
+      "signature": "ae4247aad5aaa1e7",
       "lastmod": "2026-12-02"
     },
     "/insights/astrology/": {
@@ -1127,7 +1127,7 @@
       "lastmod": "2026-11-30"
     },
     "/insights/famous-saju/": {
-      "signature": "90db6cb573045ad6",
+      "signature": "72a264b534d21b2c",
       "lastmod": "2026-12-02"
     },
     "/insights/fusion/": {
@@ -1163,11 +1163,11 @@
       "lastmod": "2026-11-30"
     },
     "/ja/": {
-      "signature": "035b14cf997293ee",
-      "lastmod": "2026-12-01"
+      "signature": "9fb5e027d6deaa33",
+      "lastmod": "2026-12-02"
     },
     "/ja/about/": {
-      "signature": "e2cf344ffee4faed",
+      "signature": "2a46e18bf8c2c447",
       "lastmod": "2026-12-02"
     },
     "/ja/astrology/": {
@@ -1179,7 +1179,7 @@
       "lastmod": "2026-11-19"
     },
     "/ja/contact/": {
-      "signature": "ee042b70f8e50ef2",
+      "signature": "61e80275181e40b8",
       "lastmod": "2026-12-02"
     },
     "/ja/destiny-compass/": {
@@ -1187,11 +1187,11 @@
       "lastmod": "2026-11-19"
     },
     "/ja/disclaimer/": {
-      "signature": "69796ebb0cd08e7f",
+      "signature": "9edd5bb0cf7287b2",
       "lastmod": "2026-12-02"
     },
     "/ja/faq/": {
-      "signature": "b3286ba4b840911a",
+      "signature": "0cd63ebd3386e73a",
       "lastmod": "2026-12-02"
     },
     "/ja/fortune-tea-house/": {
@@ -1667,7 +1667,7 @@
       "lastmod": "2026-11-19"
     },
     "/ja/yeongnyangi/": {
-      "signature": "7bfe5be81b5d93a0",
+      "signature": "e8deff4bb08272e6",
       "lastmod": "2026-12-02"
     },
     "/ja/ziwei/": {
@@ -1675,27 +1675,27 @@
       "lastmod": "2026-11-23"
     },
     "/karma-destiny-ai/": {
-      "signature": "e56c279e574f1726",
+      "signature": "f319335a8105653a",
       "lastmod": "2026-12-02"
     },
     "/life-book-ai/": {
-      "signature": "96ae11adb1ab79d1",
+      "signature": "8355a46c50bab91b",
       "lastmod": "2026-12-02"
     },
     "/love-secret-ai/": {
-      "signature": "22476e2e702ad7a7",
+      "signature": "4d53ca19d9aae1e3",
       "lastmod": "2026-12-02"
     },
     "/love/": {
-      "signature": "c03410ca0c4fb4e6",
+      "signature": "774c79f7a37ced6d",
       "lastmod": "2026-12-02"
     },
     "/manse/": {
-      "signature": "3cf731aec411ef21",
+      "signature": "d50faeb79b4ca7ff",
       "lastmod": "2026-12-02"
     },
     "/master-love-codex/": {
-      "signature": "ccd9033c6dbbd933",
+      "signature": "3e8527188ee7c289",
       "lastmod": "2026-12-02"
     },
     "/mayan-calendar/guide/": {
@@ -1711,7 +1711,7 @@
       "lastmod": "2026-11-22"
     },
     "/nakshatra/": {
-      "signature": "edfa64c1e2ff0b34",
+      "signature": "6a46aab1db83e134",
       "lastmod": "2026-12-02"
     },
     "/nakshatra/codex/0/": {
@@ -1823,31 +1823,31 @@
       "lastmod": "2026-11-13"
     },
     "/naming-ai/": {
-      "signature": "a95b52f68fe15ce5",
+      "signature": "58bf7b04b3feb067",
       "lastmod": "2026-12-02"
     },
     "/neo-operation-room/": {
-      "signature": "6a0f57b54aa79de5",
+      "signature": "a608c4ec5eb0e906",
       "lastmod": "2026-12-02"
     },
     "/new-year-ai-consultation/": {
-      "signature": "5a9ebc5ccdca5770",
+      "signature": "e6d0438a5c09bf7a",
       "lastmod": "2026-12-02"
     },
     "/oracle/hwatu-life/": {
-      "signature": "ec30cc1d702ffe10",
+      "signature": "df358c6df3651f4c",
       "lastmod": "2026-12-02"
     },
     "/oracle/ifa/": {
-      "signature": "c8525d907fff58ad",
+      "signature": "81dd1cace5503c50",
       "lastmod": "2026-12-02"
     },
     "/oracle/rune/": {
-      "signature": "f338b143dfeb6799",
+      "signature": "0e735dd5b471235b",
       "lastmod": "2026-12-02"
     },
     "/physiognomy/": {
-      "signature": "972ff39e5c60a3ad",
+      "signature": "960ed9c2a83d5b8c",
       "lastmod": "2026-12-02"
     },
     "/privacy/": {
@@ -1859,7 +1859,7 @@
       "lastmod": "2026-11-19"
     },
     "/recipes/": {
-      "signature": "d4945a07632d4964",
+      "signature": "4c6839a60f3c1537",
       "lastmod": "2026-12-02"
     },
     "/recipes/apple-cabbage-wraps/": {
@@ -2031,11 +2031,11 @@
       "lastmod": "2026-12-02"
     },
     "/saju-guardian/": {
-      "signature": "ce890f7c365de47a",
+      "signature": "e5661f23643c5d06",
       "lastmod": "2026-12-02"
     },
     "/saju/": {
-      "signature": "da02e89722f10347",
+      "signature": "0cf248ef34ec552f",
       "lastmod": "2026-12-02"
     },
     "/saju/ai-prompt-card/": {
@@ -2043,15 +2043,15 @@
       "lastmod": "2026-11-27"
     },
     "/saju/animal-destiny/": {
-      "signature": "3a76466529acc391",
+      "signature": "6810c5c0ade6e2b0",
       "lastmod": "2026-12-02"
     },
     "/saju/career-style/": {
-      "signature": "e56757d2058312d4",
+      "signature": "55d1b5581fb7e880",
       "lastmod": "2026-12-02"
     },
     "/saju/compatibility/": {
-      "signature": "24751ce971ff6081",
+      "signature": "e3e805d47abcaf21",
       "lastmod": "2026-12-02"
     },
     "/saju/crystals/": {
@@ -2067,7 +2067,7 @@
       "lastmod": "2026-11-29"
     },
     "/saju/destiny-meeting-place/": {
-      "signature": "1ae2bd45d106335e",
+      "signature": "f33fe5ef882c9fe0",
       "lastmod": "2026-12-02"
     },
     "/saju/dopamine/": {
@@ -2083,7 +2083,7 @@
       "lastmod": "2026-11-27"
     },
     "/saju/free/": {
-      "signature": "17b06efa53c5b366",
+      "signature": "64894f71fd43b9b6",
       "lastmod": "2026-12-02"
     },
     "/saju/guide/": {
@@ -2147,7 +2147,7 @@
       "lastmod": "2026-11-27"
     },
     "/saju/sibyl/": {
-      "signature": "f785e1a0e1c1ff00",
+      "signature": "18aa47beaaabcc99",
       "lastmod": "2026-12-02"
     },
     "/saju/sinsal/": {
@@ -2467,11 +2467,11 @@
       "lastmod": "2026-11-18"
     },
     "/sukuyo-compatibility-ai/": {
-      "signature": "c4a49f610de0c7a8",
+      "signature": "4a807baa2a381e37",
       "lastmod": "2026-12-02"
     },
     "/sukuyo/": {
-      "signature": "5a78b8156a6db6df",
+      "signature": "c2d5dc636e803e4c",
       "lastmod": "2026-12-02"
     },
     "/sukuyo/calendar/": {
@@ -2479,7 +2479,7 @@
       "lastmod": "2026-11-19"
     },
     "/sukuyo/compatibility/": {
-      "signature": "ce0c335bea43d159",
+      "signature": "6bfd80f4c8b6a571",
       "lastmod": "2026-12-02"
     },
     "/sukuyo/guide/": {
@@ -2487,7 +2487,7 @@
       "lastmod": "2026-11-22"
     },
     "/tarot/": {
-      "signature": "9b24368e12a89510",
+      "signature": "c1dc6b1c32a48051",
       "lastmod": "2026-12-02"
     },
     "/tarot/guide/": {
@@ -2499,27 +2499,27 @@
       "lastmod": "2026-11-29"
     },
     "/tarot/love/": {
-      "signature": "e0dc8a9862b0535f",
+      "signature": "fefe4ac7ab94b77a",
       "lastmod": "2026-12-02"
     },
     "/tarot/mindscan/": {
-      "signature": "ca17522162a2d206",
+      "signature": "8a0b24cbf23645f8",
       "lastmod": "2026-12-02"
     },
     "/tarot/mingri/": {
-      "signature": "e6c505134b121428",
+      "signature": "b86ee7161eb37baa",
       "lastmod": "2026-12-02"
     },
     "/tarot/numerology/": {
-      "signature": "d6f0fece3064ac69",
+      "signature": "1d1f4dde4adde087",
       "lastmod": "2026-12-02"
     },
     "/tarot/prompt-maker/": {
-      "signature": "ed9c24e881619a67",
+      "signature": "0dde5f27722a7fe0",
       "lastmod": "2026-12-02"
     },
     "/tarot/reunion/": {
-      "signature": "877082c7ef07f594",
+      "signature": "925562d5491972b0",
       "lastmod": "2026-12-02"
     },
     "/tarot/self-esteem/": {
@@ -2527,7 +2527,7 @@
       "lastmod": "2026-11-21"
     },
     "/tarot/year/": {
-      "signature": "8d6c0b81ec2a3f88",
+      "signature": "24f878c904edd930",
       "lastmod": "2026-12-02"
     },
     "/terms/": {
@@ -2535,15 +2535,15 @@
       "lastmod": "2026-11-29"
     },
     "/today/": {
-      "signature": "58d492ee730c91c4",
+      "signature": "e4c8044ac4de6d30",
       "lastmod": "2026-12-02"
     },
     "/vedic-ai/": {
-      "signature": "131629f2b51c525e",
+      "signature": "f11f3f24d3a14863",
       "lastmod": "2026-12-02"
     },
     "/vedic/": {
-      "signature": "4ae78871c71b2472",
+      "signature": "cddd87cb88e44078",
       "lastmod": "2026-12-02"
     },
     "/vedic/guide/": {
@@ -2559,15 +2559,15 @@
       "lastmod": "2026-11-29"
     },
     "/yeongnyangi/": {
-      "signature": "2b8c393329d92581",
+      "signature": "e5c3b9c57ae84e19",
       "lastmod": "2026-12-02"
     },
     "/yeongnyangi/1000-won-fortune/": {
-      "signature": "9e9f64077ae61ab8",
+      "signature": "9516570caa4dced4",
       "lastmod": "2026-12-02"
     },
     "/yeongnyangi/faq/": {
-      "signature": "168e4cb00bd68864",
+      "signature": "1910fb5d02c3eca1",
       "lastmod": "2026-12-02"
     },
     "/yeongnyangi/season-1/": {
@@ -2579,8 +2579,8 @@
       "lastmod": "2026-11-23"
     },
     "/zh-tw/": {
-      "signature": "035b14cf997293ee",
-      "lastmod": "2026-12-01"
+      "signature": "9fb5e027d6deaa33",
+      "lastmod": "2026-12-02"
     },
     "/zh-tw/astrology/": {
       "signature": "bb417c62f604d75c",
@@ -3047,7 +3047,7 @@
       "lastmod": "2026-11-19"
     },
     "/zh-tw/yeongnyangi/": {
-      "signature": "7bfe5be81b5d93a0",
+      "signature": "e8deff4bb08272e6",
       "lastmod": "2026-12-02"
     },
     "/zh-tw/ziwei/": {
@@ -3055,11 +3055,11 @@
       "lastmod": "2026-11-23"
     },
     "/zh/": {
-      "signature": "035b14cf997293ee",
-      "lastmod": "2026-12-01"
+      "signature": "9fb5e027d6deaa33",
+      "lastmod": "2026-12-02"
     },
     "/zh/about/": {
-      "signature": "e2cf344ffee4faed",
+      "signature": "2a46e18bf8c2c447",
       "lastmod": "2026-12-02"
     },
     "/zh/astrology/": {
@@ -3071,7 +3071,7 @@
       "lastmod": "2026-11-19"
     },
     "/zh/contact/": {
-      "signature": "ee042b70f8e50ef2",
+      "signature": "61e80275181e40b8",
       "lastmod": "2026-12-02"
     },
     "/zh/destiny-compass/": {
@@ -3079,11 +3079,11 @@
       "lastmod": "2026-11-19"
     },
     "/zh/disclaimer/": {
-      "signature": "69796ebb0cd08e7f",
+      "signature": "9edd5bb0cf7287b2",
       "lastmod": "2026-12-02"
     },
     "/zh/faq/": {
-      "signature": "b3286ba4b840911a",
+      "signature": "0cd63ebd3386e73a",
       "lastmod": "2026-12-02"
     },
     "/zh/fortune-tea-house/": {
@@ -3555,7 +3555,7 @@
       "lastmod": "2026-11-19"
     },
     "/zh/yeongnyangi/": {
-      "signature": "7bfe5be81b5d93a0",
+      "signature": "e8deff4bb08272e6",
       "lastmod": "2026-12-02"
     },
     "/zh/ziwei/": {
@@ -3563,11 +3563,11 @@
       "lastmod": "2026-11-23"
     },
     "/ziwei-ai/": {
-      "signature": "bd0fcf445e113929",
+      "signature": "8d814eedf4db638a",
       "lastmod": "2026-12-02"
     },
     "/ziwei/": {
-      "signature": "12a570b995e4c74e",
+      "signature": "e959037a67254ade",
       "lastmod": "2026-12-02"
     },
     "/ziwei/animal-destiny/": {
@@ -3575,7 +3575,7 @@
       "lastmod": "2026-11-27"
     },
     "/ziwei/chart/": {
-      "signature": "b8f9f38ed16134b3",
+      "signature": "e8dbcfc5b9c181d6",
       "lastmod": "2026-12-02"
     },
     "/ziwei/guide/": {
