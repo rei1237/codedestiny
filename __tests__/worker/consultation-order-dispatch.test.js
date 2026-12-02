@@ -49,3 +49,19 @@ test('paid web consultation requires a configured delivery queue before checkout
   const { assertGgulDeliveryPrepared } = await import('../../worker/payments/ggul-delivery.js');
   await expect(assertGgulDeliveryPrepared({ NODE_ENV: 'production' }, { featureKey: 'fusion-fortune-consultation' }, { cardCheckout: true })).rejects.toThrow();
 });
+
+test('historical recovery requires the exact saved draft and defers ambiguous orders to review', async () => {
+  const { inspectConsultationOrder } = await import('../../scripts/recover-consultation-order.mjs');
+  const merchantUid = 'cd' + 'a'.repeat(38);
+  const order = { merchantUid, impUid:merchantUid, userId:'660000000000000000000001', featureKey:'fusion-fortune-consultation',
+    requestId:'saved-draft', entitlementGrantedAt:new Date(), paymentAmount:5000, rawPortOne:{status:'paid',paymentId:merchantUid,amount:5000} };
+  const input = { body:{}, inputHash:'hash', state:'review_required', code:'ADMISSION_WINDOW_EXPIRED' };
+  let duplicate = null;
+  const db = { collection: name => ({ findOne: async filter => name === 'payments' ? duplicate
+    : (filter.userId === order.userId && filter.requestId === 'saved-draft' ? input : null) }) };
+  await expect(inspectConsultationOrder(db,order)).resolves.toEqual({state:'recoverable',inputHash:'hash'});
+  await expect(inspectConsultationOrder(db,{...order,requestId:'another-request'})).resolves.toEqual({state:'review_required'});
+  await expect(inspectConsultationOrder(db,{...order,paymentAmount:1000})).resolves.toEqual({state:'review_required'});
+  duplicate = {merchantUid:'another-paid-order'};
+  await expect(inspectConsultationOrder(db,order)).resolves.toEqual({state:'review_required'});
+});
