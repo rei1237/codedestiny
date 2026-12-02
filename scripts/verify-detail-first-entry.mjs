@@ -106,6 +106,12 @@ try {
         if (await more.getAttribute('aria-expanded') === 'false') await more.click();
         await expect(card).toBeVisible();
       }
+      const featured = card.locator('xpath=ancestor::*[@data-picker-featured][1]');
+      if (await featured.count()) {
+        const title = (await featured.locator('h3').textContent()).trim();
+        await page.locator('[data-deck-choice]').selectOption({ label: title });
+        await expect(card).toBeVisible();
+      }
       await card.scrollIntoViewIfNeeded();
       await card.click();
       const dialog = page.locator('#tilePvwOverlay');

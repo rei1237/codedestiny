@@ -28,6 +28,7 @@ state.transaction=async fn=>fn({assertIdentity:async()=>assert.ok(state.identity
 globalThis.__fusionNative=state;
 const root=path.resolve(import.meta.dirname,'../../..');
 const stubs={
+ 'worker/lib/fusion-followup.js':'export const fusionFollowupRoute=()=>{throw Error("WEB_FOLLOWUP_FORBIDDEN")};',
  'worker/lib/ggul-native-delivery.js':'export const ggulNativeLeaseMs=(_env,ordinary)=>ordinary;export const deferStoredGgulDelivery=()=>{throw Error("WEB_QUEUE_FORBIDDEN")};',
  'worker/lib/ggul-prepared-delivery.js':'export const registerPreparedGgulDelivery=()=>{throw Error("WEB_PREPARE_FORBIDDEN")};export const assertPreparedGgulInput=registerPreparedGgulDelivery;export const preparedGgulRequest=registerPreparedGgulDelivery;',
  'worker/lib/ggul-delivery-queue.js':'export const enqueueGgulDelivery=()=>{throw Error("WEB_QUEUE_FORBIDDEN")};',
