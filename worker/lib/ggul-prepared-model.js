@@ -8,7 +8,7 @@ const schema = new mongoose.Schema({
   inputHash: String, body: mongoose.Schema.Types.Mixed, locale: String, unpaidAttempts: { type: Number, default: 0 },
   state: { type: String, enum: ['awaiting_payment', 'admitted', 'review_required'], default: 'awaiting_payment' },
   createdAt: Date, updatedAt: Date, nextAttemptAt: Date, queuedUntil: Date, dispatchToken: String,
-  leaseUntil: Date, leaseToken: String, code: String, admittedAt: Date, paidConfirmedAt: Date, alertPending: Boolean, alertedAt: Date,
+  leaseUntil: Date, leaseToken: String, code: String, admittedAt: Date, resultRecordId: String, paidConfirmedAt: Date, alertPending: Boolean, alertedAt: Date,
 }, { collection: 'ggul_prepared_deliveries', versionKey: false });
 schema.index({ state: 1, nextAttemptAt: 1 });
 export const GgulPreparedDelivery = scopedModel(mongoose.models.GgulPreparedDelivery || mongoose.model('GgulPreparedDelivery', schema));

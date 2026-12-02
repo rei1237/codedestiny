@@ -218,7 +218,7 @@ export async function handleYeongnyangiRoutes(request, env) {
       const body=await readJson(request);
       if(!body||typeof body!=='object'||Array.isArray(body))throw createHttpError(400,'질문 내용을 확인해 주세요.',{code:'FOLLOWUP_INPUT_INVALID'});
       const {questionConversation}=await import('../yeongnyangi/question-followup.ts');
-      return json({ok:true,fortune:presentFortune(await questionConversation(env,auth.userId,id,conversationAction==='continue'?{...body,action:'continue'}:body, loadYeongnyangiHistory))},{headers:{'Cache-Control':'private, no-store'}});
+      return json({ok:true,fortune:presentFortune(await questionConversation(env,auth.userId,id,conversationAction==='continue'?{...body,action:'continue'}:body, loadYeongnyangiHistory,true))},{headers:{'Cache-Control':'private, no-store'}});
     }
     if(action==='follow-up' && method==='POST') {
       const body=await readJson(request);

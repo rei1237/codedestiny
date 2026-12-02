@@ -16,7 +16,7 @@ test('read-only status filters by owner and returns no private inputs or lease t
     { _id: 'saved-job', service: 'new-year-ai', recordId: 'r', status: 'pending', createdAt: new Date(), body: 'private', leaseToken: 'private-token' },
   ] }) }) }));
   const listPrepared = jest.fn().mockResolvedValue([{id:'intent', service:'life-book-ai',status:'pending',createdAt:new Date()}]);
-  const rows = await list({}, 'owner', { model: { find }, listPrepared });
+  const rows = await list({}, 'owner', { model: { find }, listPrepared, listOrders: async () => [] });
   expect(find.mock.calls[0][0].userId).toBe('owner');
   expect(listPrepared).toHaveBeenCalledWith({}, 'owner');
   expect(JSON.stringify(rows)).not.toContain('private');

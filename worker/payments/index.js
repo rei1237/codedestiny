@@ -925,6 +925,23 @@ async function settleVerifiedOrder(db, ctx, { order, pg }) {
   return { order: paid, replayed: false, granted };
 }
 
+async function notifyConfirmedConsultation(env, { order, granted }) {
+  if (!granted || !order) return;
+  if (order.consultationDispatch?.state === 'pending') {
+    try { await env.GGUL_DELIVERY_QUEUE?.send({ version: 1, paidOrderId: order.merchantUid }); }
+    catch { console.warn('[order-delivery] publication pending'); }
+    return;
+  }
+  if (order.consultationDispatch) return;
+  // Already settled orders predating the outbox retain their original recovery path.
+  if (env.YEONGNYANGI_QUEUE && /^yn-[a-f0-9]{64}$/.test(order.requestId || '')) {
+    await (await import('../yeongnyangi/queue.js')).enqueuePaidConsultation(env, order);
+  }
+  if (order.featureKey === YEONI_BEAUTY_PRODUCT.key) await (await import('../yeoni-beauty/work.js')).enqueueBeautyPayment(env, order);
+  if (order.featureKey === 'neo-education-career') await (await import('../neo-education/work.js')).enqueueNeoEducationPayment(env, order);
+  await (await import('./ggul-delivery.js')).dispatchPaidGgulPurchase(env, order);
+}
+
 /**
  * 확정 — **클라이언트 · webhook 이 모두 이 함수를 탄다.** 주체별 분기는 없다.
  *
@@ -963,17 +980,7 @@ async function confirmOrder(env, ctx, { orderId, actorUserId = "", systemActor =
     }
     if (!begun.granted) begun.granted = await withDb(env, ctx, db => grantOrderEntitlement(db, begun.order));
     if (afterSettle) await withDb(env, ctx, (db) => afterSettle(db, begun));
-    if(env.YEONGNYANGI_QUEUE && /^yn-[a-f0-9]{64}$/.test(begun.order?.requestId || '')) {
-      const {enqueuePaidConsultation}=await import('../yeongnyangi/queue.js');
-      await enqueuePaidConsultation(env,begun.order);
-    }
-    if (begun.granted && begun.order.featureKey === YEONI_BEAUTY_PRODUCT.key) {
-      await (await import('../yeoni-beauty/work.js')).enqueueBeautyPayment(env, begun.order);
-    }
-    if (begun.granted && begun.order.featureKey === 'neo-education-career') {
-      await (await import('../neo-education/work.js')).enqueueNeoEducationPayment(env, begun.order);
-    }
-    await (await import('./ggul-delivery.js')).dispatchPaidGgulPurchase(env, begun.order);
+    await notifyConfirmedConsultation(env, begun);
     return begun;
   }
 
@@ -1001,17 +1008,7 @@ async function confirmOrder(env, ctx, { orderId, actorUserId = "", systemActor =
     if (afterSettle) await afterSettle(db, result);
     return result;
   });
-  if(env.YEONGNYANGI_QUEUE && /^yn-[a-f0-9]{64}$/.test(settled.order?.requestId || '')) {
-    const {enqueuePaidConsultation}=await import('../yeongnyangi/queue.js');
-    await enqueuePaidConsultation(env,settled.order);
-  }
-  if (settled.granted && settled.order.featureKey === YEONI_BEAUTY_PRODUCT.key) {
-    await (await import('../yeoni-beauty/work.js')).enqueueBeautyPayment(env, settled.order);
-  }
-  if (settled.granted && settled.order.featureKey === 'neo-education-career') {
-    await (await import('../neo-education/work.js')).enqueueNeoEducationPayment(env, settled.order);
-  }
-  await (await import('./ggul-delivery.js')).dispatchPaidGgulPurchase(env, settled.order);
+  await notifyConfirmedConsultation(env, settled);
   return settled;
 }
 
@@ -1450,14 +1447,14 @@ const ROUTES = {
       const availability = assertFeatureEnabled(unitProduct);
       if (!availability.ok) throw paymentError(availability.code, availability.message);
       const product = withChargeAmount(env, unitProduct);
-      await (await import('./ggul-delivery.js')).assertGgulDeliveryPrepared(env, { userId, featureKey: product.featureKey, requestId: body.requestId || body.idempotencyKey });
+      await (await import('./ggul-delivery.js')).assertGgulDeliveryPrepared(env, { userId, featureKey: product.featureKey, requestId: body.requestId || body.idempotencyKey }, { cardCheckout: true });
       ctx.productId = product.productId;
       const paymentMethod = String(body.paymentMethod || "card_general");
       assertRegionalPaymentMethod(request, paymentMethod);
       const paypalCharge = await preparePaypalCharge(env, paymentMethod, product.priceKRW);
       const ga4PurchaseContext = await readGa4PurchaseContext(request,env);
       const order = await withDb(env, ctx, (db) => createOrder(db, {
-        env,
+        strictConsultationInput: true, env,
         requestId: body.requestId,
         userId,
         product,
@@ -1538,7 +1535,7 @@ const ROUTES = {
         || headerKey
         || String(body.orderId || body.requestId || "").trim();
       if (!idempotencyKey) idempotencyKey = `legacy-${crypto.randomUUID()}`;
-      await (await import('./ggul-delivery.js')).assertGgulDeliveryPrepared(env, { userId, featureKey: product.featureKey, requestId: body.requestId || idempotencyKey, purchaseType: preparedPurchaseType });
+      await (await import('./ggul-delivery.js')).assertGgulDeliveryPrepared(env, { userId, featureKey: product.featureKey, requestId: body.requestId || idempotencyKey, purchaseType: preparedPurchaseType }, { cardCheckout: true });
       // 해외 발급 카드 결제창 노출 판정(I/O 없음). 결제수단은 클라이언트 신고값이라 판정은 "보내도 되는 상한"일 뿐이다.
       const paymentMethod = String(body.paymentMethod || body.payMethod || "card_general");
       assertRegionalPaymentMethod(request, paymentMethod);

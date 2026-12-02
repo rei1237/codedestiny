@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import { Download, Loader2 } from 'lucide-react';
 import { useFusionSections } from "./_lib/useFusionSections";
+import { FusionFollowup } from './FusionFollowup';
 import { FusionResultThread } from './FusionResultThread';
 import { FusionResultRail } from './FusionResultRail';
 import type { Result } from './fusion-thread';
@@ -56,7 +57,7 @@ function SavedFusionPdfButton({ result, locale, onExporting }: { result: Result;
 }
 
 /** Library detail shares the native reader without any generation or payment effects. */
-export function SavedFusionReading({ result, locale = 'ko' }: { result: Result; locale?: string }) {
+export function SavedFusionReading({ result, id, locale = 'ko' }: { result: Result; id?: string; locale?: string }) {
   const scopeRef = useRef<HTMLDivElement>(null);
   const [exporting, setExporting] = useState(false);
   const { openSections, openSection, toggleSection } = useFusionSections();
@@ -68,5 +69,6 @@ export function SavedFusionReading({ result, locale = 'ko' }: { result: Result; 
       </ol>
       <FusionResultRail result={result} generating={false} exporting={exporting} onOpenSection={openSection} scopeRef={scopeRef} storageKey={result.expertMeta?.identity ? `cdFusionReading:${result.expertMeta.identity}` : ''} />
     </div>
+    {id && <FusionFollowup key={id} id={id} />}
   </div>;
 }

@@ -23,29 +23,10 @@ const MAX_ERRORS = 3, MAX_PER_TICK = 20, MAX_ACTIVE_PER_USER = 20;
 // Payment, PointHistory, MonthlyCreditLedger or pass marker under the same
 // featureKey and requestId as the route body, and its route seed depends on
 // that body alone.
-const INTENT_PRODUCTS = Object.freeze({
-  "tarot-love-relationship": "loveTarot",
-  "tarot-mindscan": "mindscan",
-  "tarot-prompt-maker": "tarotOracleConsultation",
-  "tarot-prompt-maker-standard": "tarotOracleConsultation",
-  "tarot-prompt-maker-deep": "tarotOracleConsultation",
-  "tarot-prompt-maker-master": "tarotOracleConsultation",
-  "pet-saju-ai-consultation": "petSajuReport",
-  "pet-compatibility-ai": "petCompatReport",
-  "animal-totem-basic": "animal-totem",
-  "animal-totem-deep": "animal-totem",
-  "dream-psycho-analysis": "dreamPsychoAnalysis",
-  astrology_ai_prompt_generator: "featureQuestionConsultation",
-  ziwei_ai_prompt_generator: "featureQuestionConsultation",
-  sukuyo_ai_prompt_generator: "featureQuestionConsultation",
-  vedic_ai_prompt_generator: "featureQuestionConsultation",
-  geomancy: "geomancyOracle",
-  "yoga-guru-per-use": "yogaGuruCourse",
-  "fortune-chat-consultation": "guardianPaidTurn",
-});
+import { INTENT_PRODUCTS, canonicalPaidIntentFeatureKey } from '../payments/consultation-products.js';
 export const PAID_INTENT_FEATURE_KEYS = Object.freeze(Object.keys(INTENT_PRODUCTS));
 export { INTENT_PRODUCTS as PAID_INTENT_PRODUCTS };
-export const canonicalPaidIntentFeatureKey = featureKey => featureKey === "openGeomancyOracle" ? "geomancy" : featureKey;
+export { canonicalPaidIntentFeatureKey };
 export const isPaidNarrativeIntentFeature = featureKey => Object.hasOwn(INTENT_PRODUCTS, canonicalPaidIntentFeatureKey(featureKey));
 
 // Server-resumable products that stay out, and why. They keep 1A browser resume.

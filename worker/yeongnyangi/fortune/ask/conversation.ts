@@ -6,7 +6,7 @@ import {hasRequestAccess} from '../../access-methods.js';
 import {QUESTION_POLICY_VERSION} from './question-policy';
 export type FollowupReply={usedLifeHistory?:true;kind:'answer'|'clarification'|'new_consultation'|'insufficient'|'correction'|'support';text:string;sources:string[]};
 export type Exchange={id:string;question:string;reply:FollowupReply;intentId:string;intent?:{version:string;primary:AskCategory;relation:'same'|'switch'|'needs_new';source:'rules'}};
-type Pending={id:string;question:string;intentId:string;token:string;until:number;attempts:number};
+type Pending={id:string;question:string;intentId:string;token:string;until:number;attempts:number;recoverAt?:number};
 type ArchivedThread={id:string;index:number;exchanges:Exchange[];closedAt:number};
 type ContinuationOffer={id:string;reason:'context_limit';question:string;createdAt:number};
 type ConversationDraft={id:string;question:string};
@@ -34,7 +34,7 @@ export function reserveConversation(c:Conversation|undefined,limit:number,id:str
  if(prev.closed||prev.used>=limit)throw new FortuneError('QUESTION_CONVERSATION_CLOSED',409);
  if(prev.pending){
   if(prev.pending.id!==id||prev.pending.question!==question||prev.pending.until>now)throw new FortuneError('QUESTION_FOLLOWUP_BUSY',409);
-  if(prev.pending.attempts>=2)throw new FortuneError('QUESTION_FOLLOWUP_SUPPORT',409);
+  if(prev.pending.attempts>=(prev.pending.recoverAt ? 3 : 2))throw new FortuneError('QUESTION_FOLLOWUP_SUPPORT',409);
  }
  // Provider attempts and customer questions are separate budgets.
  if(prev.calls>=(limit+1)*6)throw new FortuneError('QUESTION_FOLLOWUP_SUPPORT',409);
@@ -69,7 +69,7 @@ export function clipFollowup(text:string,limit=FOLLOWUP_MAX_CHARS){
 }
 export function validateFollowup(value:unknown,ids:Set<string>):FollowupReply{
  let v:any=value;
- if(typeof v==='string'){try{v=JSON.parse(v);}catch{throw new FortuneError('INVALID_FOLLOWUP',502);}}
+ if(typeof v==='string'){try{v=JSON.parse(v.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''));}catch{throw new FortuneError('INVALID_FOLLOWUP',502);}}
  if(!v||!['answer','clarification','new_consultation','insufficient','correction','support'].includes(v.kind)||
   typeof v.text!=='string'||!v.text.trim()||/<\/?[a-z][^>]*>/i.test(v.text)||
   !Array.isArray(v.sources)||v.sources.some((id:unknown)=>typeof id!=='string'||!ids.has(id)))throw new FortuneError('INVALID_FOLLOWUP',502);

@@ -1,9 +1,16 @@
+import { consultationChannel } from './consultation-products.js';
 import { paymentError } from './errors.js';
 
 // Called before a new debit/order, never while confirming money already paid.
 // Each producer validates and confirms its immutable input before this gate.
 export async function assertGgulDeliveryPrepared(env, purchase, options = {}) {
-  if (!env.GGUL_DELIVERY_QUEUE || purchase.purchaseType === 'GIFT') return;
+  const channel = consultationChannel(purchase);
+  // Both released Worker configurations set NODE_ENV=production. Unbound local adapters are offline fixtures.
+  if (options.cardCheckout && channel && env.NODE_ENV === 'production') {
+    const binding = ['prepared', 'narrative'].includes(channel) ? env.GGUL_DELIVERY_QUEUE : env.YEONGNYANGI_QUEUE;
+    if (!binding) throw paymentError('INTERNAL_ERROR', '상담을 준비하고 있어요. 잠시 후 다시 시도해 주세요.');
+  }
+  if (!env.GGUL_DELIVERY_QUEUE || purchase.purchaseType === 'GIFT' || channel === 'fortune') return;
   const narrative = options.narrative || await import('../lib/paid-narrative-intent.js');
   const prepared = options.prepared || await import('../lib/ggul-prepared-delivery.js');
   const supported = narrative.isPaidNarrativeIntentFeature(purchase.featureKey);

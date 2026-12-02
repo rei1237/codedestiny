@@ -33,6 +33,10 @@ jest.unstable_mockModule("../../worker/lib/auth.js", () => ({
  * 🔴 지급은 금액을 읽지 않는다 — 청구가를 낮춰도 featureKey·subscriptionTier·기간이 그대로여야
  * 한다. 아래 "지급 불변" 단언이 그 축이다. PG·DB 는 전부 가짜 — 실결제·실 DB 없음.
  */
+// 상담 입력 저장은 결제 전달 계약 테스트에서 검증한다. 여기서는 입력 저장을 마친 구매자로 금액만 대조한다.
+jest.unstable_mockModule('../../worker/payments/ggul-delivery.js', () => ({
+  assertGgulDeliveryPrepared: jest.fn(async () => {}), dispatchPaidGgulPurchase: jest.fn(async () => {}),
+}));
 let handlePaymentsContext;
 import { resolveChargeAmountKRW, resolveTestChargeAmountKRW } from "../../worker/lib/portone.js";
 import { applyTestChargeAmount } from "../../worker/lib/billing-policy.js";

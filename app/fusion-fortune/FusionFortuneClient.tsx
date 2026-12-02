@@ -42,6 +42,7 @@ import DestinyIcon, { type DestinyIconName } from "../components/icons/DestinyIc
 import { FUSION_ORB_BY_KEY, FUSION_ORBS, type FusionSystemKey } from "./fusionOrbs";
 import { FusionRecentList, type FusionRecentItem } from "./FusionRecentList";
 import { FusionResultRail } from "./FusionResultRail";
+import { FusionFollowup } from './FusionFollowup';
 import { FusionResultThread } from "./FusionResultThread";
 import { FusionConvergence } from "./FusionConvergence";
 import SavedRecordLink from "@/components/fortune/SavedRecordLink";
@@ -3133,6 +3134,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
 
         {result && paymentSurface === 'toss' && <li><p role="note">AI가 작성한 상담 결과예요.</p></li>}
         {result && <FusionResultThread result={result} openSections={openSections} onToggleSection={toggleSection} exporting={exporting} stageTwoGenerating={loading} />}
+        {result && paymentSurface !== 'toss' && !loading && !stageTwoFailed && openedConsultationId && <li><FusionFollowup key={openedConsultationId} id={openedConsultationId} /></li>}
         {result && !loading && !stageTwoFailed && <SavedRecordLink source="fusion" id={openedConsultationId} />}
 
 
