@@ -927,18 +927,18 @@ async function settleVerifiedOrder(db, ctx, { order, pg }) {
 
 async function notifyConfirmedConsultation(env, { order, granted }) {
   if (!granted || !order) return;
-  if (order.consultationDispatch?.state === 'pending') {
-    try { await env.GGUL_DELIVERY_QUEUE?.send({ version: 1, paidOrderId: order.merchantUid }); }
+  if (order.consultationDispatch && order.consultationDispatch.state !== 'pending') return;
+  // These products have their own queue format and verify funding inside their worker.
+  if (order.featureKey === YEONI_BEAUTY_PRODUCT.key) return (await import('../yeoni-beauty/work.js')).enqueueBeautyPayment(env, order);
+  if (order.featureKey === 'neo-education-career') return (await import('../neo-education/work.js')).enqueueNeoEducationPayment(env, order);
+  if (order.consultationDispatch && env.GGUL_DELIVERY_QUEUE) {
+    try { await env.GGUL_DELIVERY_QUEUE.send({ version: 1, paidOrderId: order.merchantUid }); }
     catch { console.warn('[order-delivery] publication pending'); }
     return;
   }
-  if (order.consultationDispatch) return;
-  // Already settled orders predating the outbox retain their original recovery path.
   if (env.YEONGNYANGI_QUEUE && /^yn-[a-f0-9]{64}$/.test(order.requestId || '')) {
-    await (await import('../yeongnyangi/queue.js')).enqueuePaidConsultation(env, order);
+    return (await import('../yeongnyangi/queue.js')).enqueuePaidConsultation(env, order);
   }
-  if (order.featureKey === YEONI_BEAUTY_PRODUCT.key) await (await import('../yeoni-beauty/work.js')).enqueueBeautyPayment(env, order);
-  if (order.featureKey === 'neo-education-career') await (await import('../neo-education/work.js')).enqueueNeoEducationPayment(env, order);
   await (await import('./ggul-delivery.js')).dispatchPaidGgulPurchase(env, order);
 }
 

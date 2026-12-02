@@ -1,13 +1,14 @@
 // 초융합 v2(체계 6장 + 영역별 8장) 계약 — 목소리·묶음·전달 우선을 모델 호출 없이 확인한다.
 import assert from 'node:assert/strict';
-import { FUSION_NARRATOR_BY_KEY, FUSION_PREMIUM_VERSION, FUSION_PREMIUM_V2 as version, FUSION_PREMIUM_TARGETS_V2 as targets, FUSION_DOMAIN_CHAPTERS, FUSION_DOMAIN_KEYS, premiumGroupTarget } from '../lib/fusion-premium-report.js';
+import { FUSION_NARRATOR_BY_KEY, FUSION_PREMIUM_VERSION, FUSION_PREMIUM_V2 as version, premiumTargetsFor, FUSION_DOMAIN_CHAPTERS, FUSION_DOMAIN_KEYS, premiumGroupTarget } from '../lib/fusion-premium-report.js';
 import { FUSION_EXPERT_VERSION, fusionEvidenceReferences } from '../worker/lib/fusion-expert-contract.js';
 import { fusionGroupsForStage, buildFusionSectionGroupPrompt } from '../worker/lib/fusion-fortune-prompt.js';
 import { generateFusionFortuneWithRealLLM, generateFusionFortuneWithMockLLM, normalizeFusionFortuneInput, resolveFusionFortuneDelivery, FUSION_DOMAIN_MISSING_NOTICE, fusionReportMeetsTotalFloor } from '../worker/lib/fusion-fortune.js';
 import { FUSION_VOICE_KO } from '../worker/lib/expert-character-persona-text.js';
 
+const targets = premiumTargetsFor({reportVersion:version, questionReportVersion:1});
 const systems = ['saju', 'ziwei', 'vedic', 'sukuyo', 'astrology', 'tarot'];
-const context = { version: FUSION_EXPERT_VERSION, reportVersion: version, locale: 'ko', birthTimeKnown: true, birthPlaceKnown: true, topic: '이직', customerQuestion: '지금 옮길지 준비부터 할지', systems: Object.fromEntries(systems.map(system => [system, system === 'tarot' ? { cards: [{ name: '바보', orientation: 'upright', positionKey: 'current', meaningSummary: '시작' }] } : { expertEvidence: { theme: '준비', pattern: '책임' } }])), tarotSpread: { cards: [] } };
+const context = { questionReportVersion: 1, version: FUSION_EXPERT_VERSION, reportVersion: version, locale: 'ko', birthTimeKnown: true, birthPlaceKnown: true, topic: '이직', customerQuestion: '지금 옮길지 준비부터 할지', systems: Object.fromEntries(systems.map(system => [system, system === 'tarot' ? { cards: [{ name: '바보', orientation: 'upright', positionKey: 'current', meaningSummary: '시작' }] } : { expertEvidence: { theme: '준비', pattern: '책임' } }])), tarotSpread: { cards: [] } };
 const plan = { version: FUSION_PREMIUM_VERSION, question: '이직을 결정하기 전에 무엇을 확인할까요?', questions: [{ id: 'q1', title: '내 일하는 성향은?' }, { id: 'q2', title: '옮길 조건은?' }, { id: 'q3', title: '어떻게 준비할까?' }] };
 function prose(seed, n) { const lines = []; for (let i = 0; lines.join('\n\n').length < n; i++) lines.push(`${seed}의 ${i}번째 장면에서는 준비와 책임의 근거를 살펴 역할을 나누고, 비교한 조건을 기록하여 스스로 확인할 다음 행동을 정합니다.`); return lines.join('\n\n'); }
 function payload(group) {

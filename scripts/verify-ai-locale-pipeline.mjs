@@ -70,8 +70,12 @@ const ORDINARY_PROSE = [
 //     en 사용자에게 캐시 히트한다.
 {
   const source = read("lib/llm-client.ts");
+  const entry = source.slice(source.indexOf("export async function callLLM("));
+  // Revocable context strips every cache handle before language normalization.
+  const localized = entry.search(/const localized = applyOutputLocale\(request(?:\.optionalPrompt\s*\?\s*\{\s*\.\.\.request,\s*cache: undefined,\s*geminiCachedContent: undefined,\s*geminiParts: undefined\s*\}\s*:\s*request)?\);/);
+  const cacheCalls = [...entry.matchAll(/\bwithLLMCache\(([^,]+),/g)];
   assert(
-    /const localized = applyOutputLocale\(request\);[\s\S]{0,200}withLLMCache\(localized/.test(source),
+    localized >= 0 && cacheCalls.length > 0 && cacheCalls.every(call => call.index > localized && call[1].trim() === "localized"),
     "lib/llm-client.ts: applyOutputLocale 이 withLLMCache 앞에서 호출돼야 한다 (캐시 언어 분리)",
   );
   assert(

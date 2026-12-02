@@ -1916,6 +1916,7 @@ export async function generateFusionFortuneRequest({ input = {}, loadHistory = l
     if (!contextResult?.ok) throw Object.assign(new Error("context"), { code: FUSION_FORTUNE_ERROR_CODES.CONTEXT_FAILED });
     // 질문 직답 계약 버전은 새 계산 컨텍스트에만 고정한다. 재개는 저장된 컨텍스트의 값(없으면 OFF)을 쓴다.
     if (!priorSnapshot?.context && !priorResult && selectAnswerVoice(env)) contextResult.context = { ...contextResult.context, answerVoice: selectAnswerVoice(env) };
+    if (!priorSnapshot?.context && !priorResult && isDomainFusion(contextResult.context)) contextResult.context = { ...contextResult.context, questionReportVersion: 1 };
     // 그룹 계획 2판도 새 계산 컨텍스트에만 박는다 — 진행 중인 세션은 저장된 컨텍스트(판 없음)대로 끝난다.
     if (!priorSnapshot?.context && !priorResult && shouldPinFusionGroupPlanV2(contextResult.context, env)) contextResult.context = { ...contextResult.context, groupPlanVersion: FUSION_GROUP_PLAN_VERSION };
     // 신살 사실 블록 핀도 새 전문가 판 계산 컨텍스트에만 박는다. 핀 없이 저장된 세션은 플래그를 켜도 끝까지 off 다.
