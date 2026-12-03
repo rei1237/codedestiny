@@ -373,9 +373,26 @@ html body .yh-greeting a.yh-finder-cta:visited {
 #cdHomeFunnel [data-featured-carousel] { max-width: 35rem; margin-inline:auto; }
 #cdHomeFunnel [data-featured-carousel] .yh-featured-grid { grid-template-columns:minmax(0,1fr); }
 #cdHomeFunnel .yh-featured-grid > [hidden], #cdHomeFunnel .featured-pagination[hidden] { display:none; }
-#cdHomeFunnel .featured-pagination { display:flex; align-items:center; justify-content:center; gap:10px; margin-block:12px; color:#ffeddb; font-variant-numeric:tabular-nums; }
-#cdHomeFunnel .featured-pagination button { min-height:44px; min-width:44px; padding:4px 12px; border-radius:12px; background:#43293b; color:#fff1de; border:1px solid #9a7280; cursor:pointer; }
-
+#cdHomeFunnel .featured-pagination {
+  display:flex; flex-wrap:wrap; justify-content:center; align-items:center;
+  gap:.25rem .6rem; margin: .6rem 0 .9rem; color:#e6d3c7; font-variant-numeric:tabular-nums;
+}
+#cdHomeFunnel .featured-pagination button {
+  min-height:44px; min-width:44px; border:1px solid #795e6d; border-radius:50%;
+  background:#322536; color:#f4d6b1; font:inherit; cursor:pointer;
+}
+#cdHomeFunnel .featured-pagination :is([data-slide-prev],[data-slide-next]) {
+  border-color:#856775; box-shadow:inset 3px 0 0 #b98c864d;
+}
+#cdHomeFunnel .featured-pagination [data-slide-next] { box-shadow:inset -3px 0 0 #d9b77a64; }
+#cdHomeFunnel .featured-pagination [data-slide-play]::before {
+  content:""; display:inline-block; width:1.2rem; height:1rem; margin-inline-end:.35rem; vertical-align:middle;
+  background:url('/images/home/mv/ornament-lotus-crest-160.webp') center / contain no-repeat;
+}
+#cdHomeFunnel .featured-pagination [data-slide-play] {
+  padding:.35rem .85rem; border-radius:2rem; font-size:.84rem;
+  background:transparent; color:#e4cbd0;
+}
 #cdHomeFunnel [data-featured-carousel]:not([data-carousel-ready]) .yh-featured-grid {
   display:flex; overflow-x:auto; scroll-snap-type:x mandatory;
 }
@@ -383,12 +400,63 @@ html body .yh-greeting a.yh-finder-cta:visited {
   flex:0 0 100%; min-width:0; scroll-snap-align:start;
 }
 
-#cdHomeFunnel .deck-picker { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.4rem .75rem; margin:0 .3rem 1rem; text-align:start; }
-#cdHomeFunnel .deck-picker label { grid-column:1/-1; color:#e9cda0; font-size:.82rem; letter-spacing:.06em; }
-#cdHomeFunnel .deck-picker select, #cdHomeFunnel .deck-picker button { min-height:44px; min-width:0; padding:.55rem .85rem; border:1px solid #ac8767; border-radius:.65rem; font:inherit; }
-#cdHomeFunnel .deck-picker select { width:100%; color:#fff3dd; background:#382535; color-scheme:dark; }
-#cdHomeFunnel .deck-picker button { background:linear-gradient(130deg,#fff2cc,#eac482); color:#432539; font-weight:700; cursor:pointer; }
-#cdHomeFunnel .deck-picker i { font-style:normal; }
+/* The reading list sits on paper, with the draw action set into the illustrated night below it. */
+#cdHomeFunnel .deck-picker {
+  display:grid; grid-template-columns:minmax(0,1fr); align-items:start;
+  position:relative; text-align:start; margin:0; padding:0;
+  border:1px solid #ab8b73; border-radius:1rem; overflow:hidden;
+  background:#f6e8d3 url('/images/home/illustrated/moon-floral-light-480.webp') center 9% / 100% auto no-repeat;
+}
+#cdHomeFunnel .deck-picker label {
+  grid-column:1; grid-row:1; z-index:1; justify-self:start; align-self:start;
+  margin:.7rem 1.1rem 0; color:#715044; font:600 .78rem/1.3 var(--font-body);
+  letter-spacing:.04em; pointer-events:none;
+}
+#cdHomeFunnel .deck-picker select {
+  grid-column:1; grid-row:1; width:100%; min-width:0; min-height:4.25rem; appearance:none;
+  padding:1.75rem 3.1rem .65rem 1.1rem; margin:0; border:0; border-radius:0;
+  color:#392637; color-scheme:light; text-overflow:ellipsis; cursor:pointer;
+  font:600 1.08rem/1.5 var(--deck-reading-face);
+  background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23775447' stroke-width='1.5'%3E%3Cpath d='m6 10 6 6 6-6'/%3E%3C/svg%3E") right 1.05rem center / 20px no-repeat;
+}
+#cdHomeFunnel .deck-picker option { color:#342537; background:#fff7ec; }
+#cdHomeFunnel .deck-picker [data-deck-draw] {
+  display:flex; align-items:center; justify-content:flex-start; column-gap:clamp(.9rem,4vw,1.6rem);
+  position:relative; isolation:isolate; box-sizing:border-box; width:100%; min-height:6.25rem;
+  padding:.95rem clamp(2.8rem,12%,5rem) .95rem clamp(1.25rem,7%,2.6rem);
+  color:#fff0cf; text-align:start; text-wrap:balance; word-break:keep-all; overflow-wrap:anywhere;
+  font:600 clamp(1.08rem,3.8vw,1.4rem)/1.48 var(--deck-reading-face);
+  border:0; border-top:1px solid #ac8973; border-radius:0; cursor:pointer;
+  background:linear-gradient(90deg,#221726ee 4%,#2a1a2adb 46%,#2d1c2975 76%,transparent),
+    #302032 url('/images/home/illustrated/yeoni-moon-garden-night-640.webp') right 48% / cover no-repeat;
+}
+#cdHomeFunnel .deck-picker [data-deck-draw]::after {
+  content:""; position:absolute; z-index:-1; inset:5px; pointer-events:none;
+  border:1px solid #eecf973c; border-radius:0 0 .6rem .6rem;
+}
+#cdHomeFunnel .deck-picker [data-deck-draw] i {
+  position:relative; flex:none; width:2.25rem; height:3.35rem; transform:rotate(-9deg);
+}
+#cdHomeFunnel .deck-picker [data-deck-draw] i::before,
+#cdHomeFunnel .deck-picker [data-deck-draw] i::after {
+  content:""; position:absolute; inset:0; border:1px solid #d8ba7d; border-radius:4px;
+  background:#211a2a url('/images/fortune-tea-house/moonlight-tarot-card-back.webp') center / 100% 100%;
+}
+#cdHomeFunnel .deck-picker [data-deck-draw] i::before { transform:translate(-5px,-1px) rotate(-11deg); }
+#cdHomeFunnel .deck-picker [data-deck-draw] i::after { transform:translate(2px,1px) rotate(12deg); }
+#cdHomeFunnel #deck-panel [data-deck-draw] span {
+  font:inherit; font-weight:600; letter-spacing:.015em; max-inline-size:17em;
+}
+@media (max-width:600px) {
+  #cdHomeFunnel #deck-panel [data-deck-draw] span {
+    max-inline-size:10em; font-size:clamp(1.08rem,4.7vw,1.4rem); line-height:1.46;
+  }
+}
+#cdHomeFunnel .deck-picker :is(select,button):focus-visible { outline:3px solid #99682d; outline-offset:-4px; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  #cdHomeFunnel .deck-picker i::after { transition:transform .28s ease; }
+  #cdHomeFunnel .deck-picker [data-deck-draw]:hover i::after { transform:translate(4px,-2px) rotate(17deg); }
+}
 #cdHomeFunnel .deck-picker[hidden], #cdHomeFunnel .featured-pagination [hidden] { display:none; }
 #cdHomeFunnel [data-featured-carousel] .yh-featured-grid { padding:6px; border:1px solid #916d50; border-radius:1.35rem; box-shadow:0 10px 24px #150a1640,inset 0 0 0 2px #302032; background:linear-gradient(138deg,#71533f,#302033 24%,#301f30 76%,#79593e); }
 #cdHomeFunnel [data-featured-carousel] article { box-sizing:border-box; border-color:#b28f6a; border-radius:1rem; }
@@ -437,10 +505,22 @@ html body .yh-greeting a.yh-finder-cta:visited {
   width: 6px; height: 6px; background: #eed19b; transform: rotate(45deg);
 }
 #cdHomeFunnel #deck-panel { display:flex; flex-direction:column; }
-#cdHomeFunnel .deck-picker { order: 1; }
-#cdHomeFunnel .deck-shortcuts { order: 2; }
-#cdHomeFunnel .deck-modes button { border-radius: 0; }
-#cdHomeFunnel #cdSignatureConsult { background:radial-gradient(ellipse at 50% 12%,#412c3d,transparent 65%),#241c2a; }
+#cdHomeFunnel .deck-modes button {
+  border-radius:0; font-family:var(--deck-reading-face);
+}
+#cdHomeFunnel .deck-modes button::before {
+  content:""; display:block; width:1.3rem; height:1.3rem; margin:.15rem auto .2rem;
+  background:currentColor; mask:var(--cd-yehwa-mask-peony) center / contain no-repeat;
+}
+#cdHomeFunnel .deck-modes [data-deck-mode="fortune"]::before {
+  mask:none; background:transparent; border-radius:50%; box-shadow:inset -5px -2px currentColor; transform:scale(.76) rotate(-20deg);
+}
+#cdHomeFunnel .deck-modes [data-deck-mode="concern"]::before { mask-image:var(--cd-yehwa-mask-branch-spray); }
+#cdHomeFunnel #cdSignatureConsult {
+  --deck-reading-face:"Noto Serif KR","Nanum Myeongjo",Batang,Georgia,serif;
+  background:linear-gradient(to bottom,transparent 0,#281e2c 31rem),
+    #231b29 url('/images/home/illustrated/moon-floral-dark-480.webp') center top / 100% auto no-repeat;
+}
 #cdHomeFunnel .deck-stage .basic-fortune-cover strong,
 #cdHomeFunnel .deck-stage .cd-picker-copy h3,
 #cdHomeFunnel #cdSignatureTitle { font-family: "Noto Serif KR","Nanum Myeongjo",Batang,Georgia,serif; }
@@ -462,25 +542,31 @@ html body .yh-greeting a.yh-finder-cta:visited {
 #cdHomeFunnel .deck-stage .cd-picker-copy { text-align:center; }
 #cdHomeFunnel .deck-stage .cd-picker-copy h3 { font-size:clamp(1.25rem,4vw,1.65rem); }
 #cdHomeFunnel .deck-shortcuts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .5rem;
-  margin: 0 .3rem 1rem;
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem;
+  margin:.7rem 0 1.2rem;
 }
 #cdHomeFunnel .deck-shortcuts a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .3rem;
-  min-height: 44px;
-  padding: .4rem .65rem;
-  box-sizing: border-box;
-  border-block: 1px solid #a88a70;
-  color: #ffe8bd;
-  text-decoration: none;
-  text-align: start;
-  line-height: 1.35;
-  word-break: keep-all;
+  display:flex; align-items:center; gap:.55rem; min-height:48px;
+  box-sizing:border-box; padding:.4rem .65rem; text-align:start; text-decoration:none;
+  border-bottom:1px solid #987882; color:#f2ddd3;
+  font:600 clamp(.86rem,2.8vw,1rem)/1.45 var(--deck-reading-face); word-break:keep-all;
+}
+#cdHomeFunnel .deck-shortcuts a::before {
+  content:""; flex:0 0 1.55rem; height:1.55rem;
+  background: url('/images/home/mv/ornament-lotus-crest-160.webp') center / contain no-repeat;
+}
+#cdHomeFunnel .deck-shortcuts a:last-child::before {
+  background:#e0c591; mask:var(--cd-yehwa-mask-sparkle) center / contain no-repeat;
+}
+#cdHomeFunnel .deck-shortcuts a span:last-child { margin-inline-start:auto; color:#d5b998; }
+@media (hover:hover) {
+  #cdHomeFunnel .deck-shortcuts a:hover, #cdHomeFunnel .featured-pagination button:enabled:hover {
+    background:#423143; color:#fff0cf;
+  }
+}
+@media (forced-colors:active) {
+  #cdHomeFunnel .deck-picker select { appearance:auto; }
+  #cdHomeFunnel .deck-picker [data-deck-draw], #cdHomeFunnel .deck-shortcuts a { border:1px solid ButtonText; }
 }
 #cdHomeFunnel :is(.deck-shortcuts, .deck-modes) :focus-visible {
   outline: 2px solid #ffe6a8;

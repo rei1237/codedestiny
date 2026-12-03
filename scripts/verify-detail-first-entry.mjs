@@ -171,7 +171,7 @@ try {
       await page.clock.fastForward(14000);
       await expect(count).toHaveText('12 / 12');
       await expect(shelf.locator('.deck-back')).toBeHidden();
-      await shelf.locator('[data-deck-draw]').tap();
+      await shelf.getByRole('button', {name:'오늘 우주의 기운으로 운세 열어보기', exact:true}).tap();
       await expect(shelf.locator('.deck-back')).toBeVisible();
       await expect(active).toHaveAttribute('data-moonlit-draw', '');
       await expect(shelf.locator('.deck-back')).toBeHidden({ timeout: 5000 });
