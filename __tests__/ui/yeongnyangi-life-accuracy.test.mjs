@@ -139,3 +139,13 @@ test('모둠 sees only its two systems; stored chapters without the stamp get no
  const noAsOf=m.lifeAccuracyEvidence(row,contexts,undefined);
  assert.deepEqual(noAsOf.timingRows,[]);
 });
+
+test('reading screen: per-chapter table is recomputed only for stamped chapters, never for earlier books',()=>{
+ const product=fusion.find(p=>p.id==='fusion_all');
+ assert.equal(m.lifeAccuracyByChapter(off(product),contexts,ASOF),undefined);
+ const rows=on(product),view=m.lifeAccuracyByChapter(rows,contexts,ASOF);
+ const expected=rows.filter(r=>r.crossFactSelectors?.length).map(r=>r.id);
+ assert.deepEqual(Object.keys(view),expected);
+ const decade=rows.find(r=>r.key==='life-decade');
+ assert.deepEqual(view[decade.id],m.lifeAccuracyEvidence(decade,contexts,ASOF));
+});

@@ -109,3 +109,13 @@ export function lifeAccuracyEvidence(chapter:ChapterSpec,contexts:Partial<Record
   :{rule:'시기 계산이 있는 체계가 둘 미만이라 시기의 일치·엇갈림을 판단하지 않는다.',years:[]};
  return out;
 }
+
+/**
+ * Reading-screen view: the same evidence per accuracy chapter, recomputed from the purchase snapshot at read time
+ * (like readingCharts). Nothing is stored, so earlier books and the 20261130 path never gain the key.
+ */
+export function lifeAccuracyByChapter(manifest:ChapterSpec[]|undefined,contexts:Partial<Record<DomainId,DomainContext>>|undefined,asOf?:string){
+ const out:Record<string,Record<string,unknown>>={};
+ for(const chapter of manifest||[]){const evidence=lifeAccuracyEvidence(chapter,contexts||{},asOf);if(evidence)out[chapter.id]=evidence;}
+ return Object.keys(out).length?out:undefined;
+}

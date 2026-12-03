@@ -14,6 +14,7 @@ import {CONSULTATION_BUDGET_VERSION,consultationBudget,fusionPremiumManifest,all
 import {QUESTION_POLICY_VERSION,questionDecision,questionTopic,assertQuestionOrder,questionManifest,LONG_QUESTION_BACKGROUND,type QuestionFish} from './fortune/ask/question-policy';
 import {lifeConsultationManifest,withLifeEditorial,withReportQuestion} from './fortune/life-consultation';
 import {LIFE_CONSULTATION_VERSION,lifeAccuracyEnabled} from './fortune/life-consultation-contract';
+import {lifeAccuracyByChapter} from './fortune/life-accuracy';
 import {editorialOverlap} from './fortune/editorial-review';
 import {COUNSEL_VERSION,counselManifest} from './fortune/counsel-purpose';
 import {withSajuCycleEvidence} from './fortune/saju/cycle-evidence';
@@ -655,8 +656,12 @@ export function presentFortune(row: any) {
     refundPending,providerNeeded:!complete&&!blocked&&!awaitingFollowup&&!awaitingDraw&&row.chapters.length<row.snapshot.manifest.length,retryable:!complete&&!awaitingFollowup&&!awaitingDraw&&!blocked&&!held,
     canRetryNow,nextAttemptAt:row.nextAttemptAt || null,reviewRequired:held,
     nextAction:complete?'reread':awaitingDraw?'draw':blocked?'support':canRetryNow?'retry':held?'held':'wait',autoResume:held&&holdAutoResumes(row)};
+  const chartAccess=!symbolic && hasRequestAccess(row) && row.state!=='REFUNDED',analysis=chartAccess?snapshotAnalysis(row.snapshot):undefined;
+  // Read-time recompute (not stored): only manifests stamped with accuracyVersion produce it.
+  const lifeAccuracy=analysis?lifeAccuracyByChapter(row.snapshot.manifest,analysis.contexts,analysis.consultation?.asOf||analysis.asOf):undefined;
   return {id:row._id,locale:readingLocale(row.snapshot.locale),profileId:row.profileId,productId:row.productId,state:row.state,
-    charts:!symbolic && hasRequestAccess(row) && row.state!=='REFUNDED'?readingCharts(snapshotAnalysis(row.snapshot),row.snapshot.manifest,row.snapshot.answerVoice, row.snapshot.locale || 'ko').map(chart=>correctionApplied?{...chart,source:"검수된 정정 계산 근거"}:chart):undefined,
+    charts:analysis?readingCharts(analysis,row.snapshot.manifest,row.snapshot.answerVoice, row.snapshot.locale || 'ko').map(chart=>correctionApplied?{...chart,source:"검수된 정정 계산 근거"}:chart):undefined,
+    ...(lifeAccuracy?{lifeAccuracy}:{}),
     ...(correctionApplied?{correction:{reason:row.correction.reason,appliedAt:row.correction.appliedAt}}:{}),
     paid:hasRequestAccess(row),accessMethod:row.accessMethod || (row.paymentId?'DIRECT_KRW':undefined),product:row.snapshot.product,manifest:symbolic ? row.snapshot.manifest.map(({id,title,ordinal,part}:any)=>({id,title,ordinal,part})) : row.snapshot.manifest.map(({counsel:_counsel,...chapter}:any)=>chapter),
     consultation:(row.snapshot.analysis.consultation?Object.fromEntries(Object.entries(row.snapshot.analysis.consultation).filter(([key])=>key!=='counselVersion')):undefined) || {topicId:row.snapshot.analysis.topicId || 'general',question:row.snapshot.analysis.question || '',asOf:row.snapshot.analysis.asOf},
