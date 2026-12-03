@@ -4,6 +4,8 @@
 
 | 범위 | 실행 또는 관측 | 결과 및 분모 |
 |---|---|---|
+| 최종 일반 웹에서 재접속 | `7ebf007ca8` 공식 배포 파일로 6개 화면의 익명·로그인·기기·언어 조합, 저장 원문 4종 재열람 | 일반 렌더러 30회·관측용 30회 모두 탐색 성공, React 불일치 0. 네오 11장·연이 9구역·관계 총론 4장·구형 섬 상담을 두 번 열어 이전 본문 SHA-256과 대조했다. 추가 구매·생성·변경 요청 0. [원문별 검증](../../.tmp/grand-remaster-evidence/browser/service-journeys/final-7eb-verified.json) |
+| 비공개 토스 상담·활동 30경로 | 비공개 검수본 `01a23cd0-05ab-7fb9-b0a3-9e2b603f5daf`에서 중도 이탈·같은 원문·다른 계정 차단·무료 활동을 재현 | 일반 상담 14개, 심화 상담 4개, 네오 8개, 무료 기능·모의 메일 4개가 모두 통과했다. [개별 실행 결과](../../.tmp/grand-remaster-evidence/toss/private-fixture/official-extra/outcomes.json) |
 | 일반 웹 최종 출력 | `npm run build:cf`, `node scripts/seo-audit.mjs --source=out --crawl-sitemap`, `node scripts/verify-sitemap-canonical.mjs --dist=dist` | 정적 HTML 1,996개, 사이트맵 1,118개, 내부 연결이 없는 URL·색인 누락·리디렉션 링크 0. 실제 출력의 웹툰 14편 130컷이 원화 설명과 일치했다. [검색 결과](../../.tmp/grand-remaster-evidence/seo/final-7eb/seo-audit-report-out.md) · [배포 HTML 130컷](../../.tmp/grand-remaster-evidence/browser/service-journeys/webtoon-deployment-130.json) |
 | 중간 통합 회귀 | `npm run check:fast -- --base=7425054bd0`, `npm run check:pre-push` | `3b1ec618b6`에서 Node 6,425건, Jest 9,505건 통과. 각각 조건부 항목 1개 생략. 두 명령 종료 0. [전체 검증 요약](../../.tmp/grand-remaster-evidence/qa/3b-full.log) |
 | 앱인토스 모의 회귀 | `npm test --prefix apps/toss`, 로컬 루프백과 모의 네이티브 SDK | 초기 1,818건에 원화·패키징 검사를 더한 실행에서 **1,821/1,821** 통과, 생략 0. [실행 결과](../../.tmp/grand-remaster-evidence/qa/f205-toss-suite.log) |
