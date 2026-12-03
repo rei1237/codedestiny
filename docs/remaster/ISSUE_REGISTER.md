@@ -34,6 +34,8 @@
 
 ### 의존성 보안 알림
 
+개발용 `cross-spawn` 7.1.0과 `proxy-addr` 2.0.8은 별도 임시 설치에서도 확인했다. 현재 잠금 파일에서 5개 호출 패키지가 전자를, Express가 후자를 사용하며 여섯 버전 범위가 모두 수정 버전을 허용한다. Node의 정상 동기·비동기 하위 프로세스 호출과 IPv4·IPv6 프록시 주소 해석이 기존 버전과 같은 결과를 냈다. 이 두 버전을 저장소에 반영하는 잠금 파일 예외는 별도 승인 대상이다. [격리 설치와 호환성 측정](../../.tmp/grand-remaster-evidence/security/development-candidates.json)
+
 GitHub가 `c1b6c5b5e8` 전달 때 표시한 루트 `package-lock.json` 알림을 읽기 전용 API로 확인했다. 당시 Critical 3, High 51, Moderate 38, Low 8이었다. Worker의 직접 런타임 의존성 Mongoose 9.3.0에 Critical 1건과 High 2건이 있었다. 사용자 승인 후 `a86699f922`에서 세 권고의 수정 범위를 모두 만족하는 9.11.4와 필수 전이 의존성을 잠갔다. 과거 운영 피해 여부는 조사하지 않았다. [Critical](https://github.com/rei1237/codedestiny/security/dependabot/176) · [High](https://github.com/rei1237/codedestiny/security/dependabot/177) · [High](https://github.com/rei1237/codedestiny/security/dependabot/179)
 
 남은 Critical 2건은 개발 간접 의존성 cross-spawn 7.0.6과 proxy-addr 2.0.7이며, 권고의 최초 수정 버전은 각각 7.1.0과 2.0.8이다. High 가운데 4건은 직접 개발 의존성(OpenNext 1건·sharp 3건), 45건은 간접 개발 의존성이었다. 웹·앱의 생성 과정에서 사용한 도구는 빌드 체인도 함께 검수해야 한다. 이 개수는 토스의 별도 잠금 파일 전체에 대한 평가가 아니다. [cross-spawn](https://github.com/rei1237/codedestiny/security/dependabot/188) · [proxy-addr](https://github.com/rei1237/codedestiny/security/dependabot/144)

@@ -25,6 +25,8 @@
 
 ## 모의 브라우저 결과
 
+연화당은 비공개 AIT에서 실제 입장·회향 장면과 효과음 경로가 빠져 있었다. 세로·가로 원화와 향로·연등 등 11개를 원본에서 투영해 390px·1280px에서 디코딩했다. 소리 5개는 공개 번들의 기존 MP3와 비공개 검수본의 모의 WAV 응답을 구별해 확인했다. 6단계 의식·기록 재열람·두 계정 분리·연결 해제·이미지 저장을 통과했고 주문은 0이었다. 결합 Windows 파일은 86,516,265바이트, 확장 99,979,940바이트로 100MB 제한까지 20,060바이트가 남았다. 마지막 웹툰 설명을 포함한 14편 130컷의 미니앱 DOM·대사·그림도 정본과 일치했다. [공개 원화·음원](../../.tmp/grand-remaster-evidence/toss/agent-fixes/moonlit-public-ritual-originals.json) · [비공개 원화·음원](../../.tmp/grand-remaster-evidence/toss/agent-fixes/moonlit-private-ritual-originals.json)
+
 12월 4일 인증 수정과 찻집 이미지 추가까지 포함한 비공개 Windows AIT의 압축 해제 크기는 101,414,272→99,784,679바이트였다. 최종 파일은 86,318,749바이트, SHA-256은 `c42ce824e688827cabd8241f5bd5fdbd307d4bdfd204b1fa37ede9ad4b57ff63`다. 참조하지 않는 구형 네오 카드 사본과 게임 문서 내 반복 바이트를 줄였다. 복원한 게임 HTML이 기존 해시와 같았고 9개 게임 목적지, 포커·물고기 결과, 네오 4종과 찻집 10컷이 360px·1280px에서 정상 동작했다. [실제 경로·이미지 해시](../../.tmp/grand-remaster-evidence/toss/agent-fixes/private-afa204dbda-art-verdict.json) · [게임 로그](../../.tmp/grand-remaster-evidence/toss/agent-fixes/private-afa204dbda-games.log)
 
 공식 AIT 리더로 Windows 빌드 `01a23bfd-0ee6-7e17-9547-2a4355098003`을 열었다. 아카이브의 웹 파일 2,049개, 98,869,728바이트가 모두 같은 빌드의 `dist`와 바이트 단위로 일치했다. AIT 전체 파일의 SHA-256은 `9152d5f6aa5140608c4ff1b1c9d61ee81807c7f845ac496ba340ff1874b898c6`이다. 공식 이식성 검사는 역슬래시 경로 2,048개로 종료 코드 1을 반환했다. 브라우저에는 대조를 마친 `dist`를 루프백으로 제공했다. 네이티브 브리지와 계정·결제 API에는 개발용 모의 응답을 사용했다. [공식 이식성 검사](../../apps/toss/scripts/check-bundle-size.mjs) · [브라우저 검사의 CI 구성](../../.github/workflows/pr-ci.yml)

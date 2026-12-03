@@ -1,9 +1,12 @@
 # 검증표
 
-2026-12-03. 합성 계정, 가짜 결제사와 고정 생성 응답으로 비용을 발생시키지 않고 검증했다. 아래 각 행은 독립 실행이며 공통 테스트가 여러 행에 들어간다. 실제 영수증이나 실사용자 만족도는 별도 근거가 필요하다.
+2026-12-03~04. 합성 계정, 가짜 결제사와 고정 생성 응답으로 검증했다. 스위트 사이에 같은 경로가 포함되므로 아래 행을 합산하지 않는다. 실제 영수증과 이용자 만족도는 플랫폼·운영 자료에서 확인할 항목이다.
 
 | 범위 | 실행 또는 관측 | 결과 및 분모 |
 |---|---|---|
+| 일반 웹 최종 출력 | `npm run build:cf`, `node scripts/seo-audit.mjs --source=out --crawl-sitemap`, `node scripts/verify-sitemap-canonical.mjs --dist=dist` | 정적 HTML 1,996개, 사이트맵 1,118개, 내부 연결이 없는 URL·색인 누락·리디렉션 링크 0. 실제 출력의 웹툰 14편 130컷이 원화 설명과 일치했다. [검색 결과](../../.tmp/grand-remaster-evidence/seo/final-7eb/seo-audit-report-out.md) · [배포 HTML 130컷](../../.tmp/grand-remaster-evidence/browser/service-journeys/webtoon-deployment-130.json) |
+| 중간 통합 회귀 | `npm run check:fast -- --base=7425054bd0`, `npm run check:pre-push` | `3b1ec618b6`에서 Node 6,425건, Jest 9,505건 통과. 각각 조건부 항목 1개 생략. 두 명령 종료 0. [전체 검증 요약](../../.tmp/grand-remaster-evidence/qa/3b-full.log) |
+| 앱인토스 모의 회귀 | `npm test --prefix apps/toss`, 로컬 루프백과 모의 네이티브 SDK | 초기 1,818건에 원화·패키징 검사를 더한 실행에서 **1,821/1,821** 통과, 생략 0. [실행 결과](../../.tmp/grand-remaster-evidence/qa/f205-toss-suite.log) |
 | 로그인한 사용자와 첫 화면 | 세 개 서비스의 한국어 데스크톱·한국어/영어 휴대폰, 익명과 계정 교체, 저장 본문 재열람 | 수정 전 로그인 화면의 9/9에서 React 418이 발생했고 수정 후 0/9였다. 저장 원문 4/4의 해시가 같았고 실제 생성·과금은 0이었다. 서버 스냅샷·지연 응답·로그아웃 Node 회귀 13/13. [전후 비교](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-owned-hydration-comparison.json) |
 | 발견·진입·가격 | `node docs/remaster/build-service-inventory.mjs --check` | 서비스 발견 133행, 서버 상품 176키. 등록 전용·과거 키를 포함한다. 상품 분류에서 누락·모호한 항목 0. [원장](SERVICE_INVENTORY.md) |
 | 웹 서비스별 여정 | 일반 웹 Chromium에서 직접 URL, 홈 검색·셸, 생년 입력, 합성 소유 계정의 보관함을 조작 | 원장 ID 133/133을 확인했다. 직접 주소 100개를 105개 ID가 공유한다. 추가 10개 시나리오와 사주 결과 7개, 무료 여정 4개를 독립 재실행했다. [133행과 관찰 단계](SERVICE_JOURNEYS.md) |

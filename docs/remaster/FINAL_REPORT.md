@@ -8,7 +8,7 @@
 - 서버 결제 카탈로그 176키를 전달 방식과 대조했다. 이 중 역사적 키 8개, 등록 전용 키 9개가 있다. 음악 123곡의 동적 판매 키와 플랫폼별 SKU는 별도다. 상품 키와 서비스 개수를 더하지 않았다.
 - 고유 서비스 133개의 입구를 확인했다. 일반 웹·셸·독립 컴포넌트에서 55개, 토스 공개 AIT·모의 SDK·비공개 검수본과 Android 설치본까지 합쳐 133개 각각에서 사용자에게 돌아오는 결과나 도구 동작을 확인했다. 운세·해석 109개, 연재·게임·활동 15개, 고객지원·도구 9개다. 서비스별로 한 환경 이상의 증거가 있다. 운영 결제와 모든 채널 조합은 별도 검증 대상이다. [133행의 확인 환경](SERVICE_JOURNEYS.md)
 - 현재 무료 정책·판매 가능 판정·홈 문구를 ID별로 교차 확인했다. 무료 이용 또는 무료 시작 근거는 **66개**, 신규 유료 상품 근거는 **41개**다. 두 집계가 겹친 7개를 포함한다. 133개를 한 번씩 세면 무료 근거만 59개, 신규 유료 근거만 34개, 양쪽 7개, 이 자료로 판정할 수 없는 기능·기록·계정별 상품 33개다.
-- 실제 제품에서 진입·결과·표시를 고치고 다시 확인한 서비스는 최소 **19개**다. `juyuk-turtle`, `omikuji`, `neville-meditation`, `past-life-face`, `mbti-animal-compat`, `saju`, `saju-brain`, `tarot`, `tarot-year-fortune`, `tarot-crystal-soul`, `nakshatra`, `vedic-ai`, `yeongnyangi`, `consultation-webtoons`, `fusion-fortune`, `flower`, `neo-education`, `yeoni-beauty`, `island-consult`다. 꽃 모듈의 404는 개발 서버에서 재현됐고 기존 공개 AIT에서는 로그인 화면이 정상적으로 열렸다. 공통 큐·메일·SEO의 다른 호출처는 이 수치에 포함하지 않았다. [서비스 원장](SERVICE_INVENTORY.md) · [검증 분모](QA_MATRIX.md)
+- 실제 제품에서 진입·결과·표시를 고치고 다시 확인한 서비스는 최소 **20개**다. `juyuk-turtle`, `omikuji`, `neville-meditation`, `past-life-face`, `mbti-animal-compat`, `saju`, `saju-brain`, `tarot`, `tarot-year-fortune`, `tarot-crystal-soul`, `nakshatra`, `vedic-ai`, `yeongnyangi`, `consultation-webtoons`, `fusion-fortune`, `flower`, `neo-education`, `yeoni-beauty`, `island-consult`, `moonlit-lotus`다. 꽃 모듈의 404는 개발 서버에서, 연화당의 장면 누락은 토스 비공개 검수본에서 재현했다. 공통 큐·메일·검색의 다른 호출처는 수치에서 제외했다. [서비스 원장](SERVICE_INVENTORY.md) · [서비스별 관찰](SERVICE_JOURNEYS.md)
 
 ## B. 결제와 상담 결과 — 모의 경로 완료, 운영 확인 필요
 
@@ -24,23 +24,23 @@
 
 모바일 저속망 실험에서 찻집 본문이 글꼴 교체 때 움직이던 문제를 확인했다. 같은 412px 조건 3회 중앙값에서 CLS가 0.296에서 0.002로 내려갔다. 320·360px에서 각각 남았던 55.59·75.30px 이동도 제목·소개·버튼의 글꼴 폭을 조정해 해소했다. 같은 브라우저의 63개 화면 폭에서 첫 그림의 이동과 가로 넘침은 모두 0px였다. 꿀꿀운세 홈 설치 아이콘은 같은 DPR에서 87,956바이트에서 25,387바이트로 줄었다. 이 아이콘 변경만으로 홈 전체 로딩 시간은 개선되지 않았다.
 
-일반 웹 초기 통합본의 저속망·412px Chrome 3회 중앙값은 홈 LCP 7.85초·CLS 0.002·TBT 1,304ms, 찻집 10.08초·0.003·77ms였다. 찻집 원화에서 800px AVIF를 추가해 390px(DPR 2)와 412px(DPR 1.75)에서 10컷의 합이 1,135,546→801,206바이트로 줄었다. 로그인한 사용자의 교육·뷰티·섬 상담이 첫 렌더에서 다시 그려지던 문제도 고쳤다. 3개 화면 × 3개 언어·기기 조합에서 9건의 오류가 0건이 됐다. 실제 사용자 INP와 지역별 네트워크는 외부 측정이 필요하다. [화면과 성능](DESIGN_SYSTEM.md) · [로그인 상태 전후 비교](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-owned-hydration-comparison.json)
+저속망·412px Chrome에서 인증 수정과 800px 원화를 반영한 웹 빌드의 3회 중앙값은 꿀꿀운세 홈 LCP 5.69초·CLS 0.049·TBT 2,242ms, 찻집 9.74초·0.002·85ms였다. 홈의 초기 통합본은 7.85초·0.002·1,304ms로, 화면이 빨리 나타난 최신 측정에서도 긴 작업은 남았다. 찻집은 390px(DPR 2)와 412px(DPR 1.75)에서 원화 10컷의 합이 1,135,546바이트에서 801,206바이트로 줄었다. 네오 교육·연이 뷰티·자미 섬은 로그인 뒤 첫 화면을 다시 그리던 오류가 3개 서비스와 3개 언어·기기 조합에서 9건에서 0건으로 줄었다. [화면·측정 조건](DESIGN_SYSTEM.md) · [로그인 상태 전후 비교](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-owned-hydration-comparison.json)
 
 ## D. 운세와 원고 — 계산 결함 수정, 전 상품 전문 감수 부분 완료
 
 첫 마하다샤가 출생 전에 시작하는 경우에 실제 주기의 경계로 안타르다샤를 계산한다. 누락된 황경을 별자리로 확정하지 않고, 경계 직전의 정밀도를 보존한다. 기준 골든 199개에서 기존 주문 ID·준비 데이터·모의 본문·상품 목차를 보존하고, 베다 근거가 바뀐 15개 요청 해시만 갱신했다. “제1장에서…”로 시작하는 문단도 본문 반복 검사에 포함했다.
 
-달력 101개 기준 사례·사주·자미·숙요·서양점·호라리·프라슈나·타로·주역을 별도 경로에서 검증했다. 실제 모델 출력의 전 상품·전 언어 독서 평가와 학파별 전문가 합의는 별도다. 14개 웹툰과 직접 연결한 컷, 별도 시즌 원화의 파일·표시 폭·대체 텍스트를 검사했다. [계산과 고정 입력](FORTUNE_LOGIC_AUDIT.md) · [원고와 모델 계약](LLM_QUALITY_AUDIT.md) · [작품별 자산](WEBTOON_ASSET_AUDIT.md)
+달력 101개 기준 사례·사주·자미·숙요·서양점·호라리·프라슈나·타로·주역을 별도 경로에서 검증했다. 상담 이야기 14편 130컷을 원화와 직접 비교해 11편의 대체텍스트 21곳을 바로잡았다. 공식 웹 컴포넌트와 토스 실제 AIT에서 모든 컷의 그림과 대사를 대조했다. 실제 모델 출력의 전 상품·전 언어 독서 평가와 학파별 전문가 합의는 별도다. [계산과 고정 입력](FORTUNE_LOGIC_AUDIT.md) · [원고와 모델 계약](LLM_QUALITY_AUDIT.md) · [작품별 자산](WEBTOON_ASSET_AUDIT.md)
 
 무료 사주는 동률 오행과 출생시각이 없는 경우를 구분한다. 명리 타로의 반복 조언을 줄이고 재회 카드의 심리와 다음 행동을 함께 읽도록 다듬었다. 원석 타로의 12개 언어 버튼에 남아 있던 3,000원 표기를 현재 무료 정책과 맞췄다. 한국어·영어의 실제 입구에서 결제 요청 없이 5장과 각각 8,548자·8,720자의 본문을 확인했다. 연간 타로는 저장된 대표 카드와 정·역방향을 복원한다. 주역 거북점은 기존 404 주소에서 실제 점괘로 연결됐고 자미두수는 저장된 15장을 세 화면 너비에서 다시 열었다. [실제 서비스 여정](SERVICE_JOURNEYS.md)
 
 ## E. 마케팅·검색·전환 — 부분 완료
 
-이용 안내와 상담 이야기 13편에 작품별 URL과 공유 이미지를 연결했고 14개 응답의 canonical·OG·X 메타데이터를 확인했다. 기존 원화로 1080×1350 카드 20장과 Threads 칼럼 한 편을 만들고 21개 연결 주소와 게시 문안을 검증했다. 워드프레스의 공개 글 5편과 티스토리 매거진의 글 10편·서비스 링크 8개를 확인했다. 실제 게시·검색엔진 인용·구매 전환은 운영 확인 대상이다. [게시용 소재와 SEO](MARKETING_AUDIT.md) · [티스토리 매거진](https://myblog0895.tistory.com/)
+이용 안내와 상담 이야기 13편에 작품별 URL과 공유 이미지를 연결했고 14개 응답의 canonical·OG·X 메타데이터를 확인했다. 1080×1350 카드 20장, Threads 칼럼, 워드프레스·티스토리용 주제별 연결 카드 24개를 제작했다. 워드프레스 공개 글 5편, 티스토리 글 10편과 기존 서비스 링크 8개, 새 카드의 구분된 UTM 24개를 확인했다. 외부 게시·검색엔진 인용·구매 전환은 운영 확인 대상이다. [게시용 소재와 SEO](MARKETING_AUDIT.md) · [편집용 블로그 카드](../../.tmp/grand-remaster-evidence/marketing/blog-cards.zip)
 
 ## F. 앱인토스·Android — 공개 보류
 
-앱인토스 모의 테스트 1,818건이 통과했다. Windows 패키지는 2,048개 비이식 경로로 제외하고, Ubuntu에서 공식 빌드한 85,646,724바이트 `.ait`를 수령·검증했다. 2,049개 웹 파일의 이식성 오류는 0개였다. 앱 신규 판매는 닫혀 있다. Android는 릴리스 버전과 웹 결제 차단을 검증했다. 스토어 심사·접수 및 실제 거래는 담당 콘솔에서 추가 확인해야 한다. [앱인토스](APPS_IN_TOSS_RELEASE.md) · [Android](ANDROID_RELEASE.md)
+앱인토스 모의 스위트가 1,821/1,821 통과했다. 첫 Ubuntu `.ait`는 85,646,724바이트, 웹 파일 2,049개, 비이식성 경로 0개였다. 비공개 검수본에서는 상담 28개를 모의 주문·재접속했고 연화당 화면의 누락 원화 11개와 효과음 경로 5개를 복원했다. 공개 미니앱은 신규 판매가 닫혀 있다. Android에서는 결제 가드·웹 정적 파일·설치된 게스트의 이전 타로 기록을 확인했다. 공식 플랫폼 거래와 출시 서명은 담당 콘솔에서 확인할 항목이다. [앱인토스](APPS_IN_TOSS_RELEASE.md) · [Android](ANDROID_RELEASE.md)
 
 앱인토스 번들의 웹 자산과 바이트 단위로 같은 로컬 화면에서는 80개 목적지, 웹툰 19편 145컷, 상담 취소·조회 중단·재접속과 다른 계정에서의 본문 차단을 실제 Chrome으로 확인했다. 공식 토스 기기에서의 거래는 별도다.
 
@@ -55,6 +55,8 @@
 | `index.html`, `js/core/index-inline-runtime.js`, `js/astral-soul.js`, `js/core/saju/destiny-anatomy/boot.js`, `neville-meditation.html` 및 배포 미러 | 홈에서 주역·전생·MBTI·뇌구조·명상으로 들어가 결과를 확인할 수 있게 한다. |
 | `app/_entry/EntryWebtoon.tsx`, `js/core/home-story-library.mjs`, `app/consultations/[slug]/{page.tsx,story.module.css}`, `app/[locale]/page.js`, `lib/seo/i18nKeywords.ts` | 읽던 쪽·공유·언어별 입구를 복원하고 글꼴이 바뀌는 동안 그림의 위치를 유지한다. |
 | `apps/mobile/android/app/build.gradle`, `scripts/lib/payment-flow-fixture.mjs`, `docs/remaster/check-service-journeys.mjs` 및 관련 회귀 | Android 출시 버전을 검증하고 실제 과금 없이 결제와 브라우저 여정을 재현한다. |
+| `package.json`, `package-lock.json`, 공용 인증 스토어, 토스 상품·연화당 자산 경로, 웹툰 원화 목록과 찻집 AVIF | 승인된 Mongoose 버전을 고정하고, 웹 로그인 복원과 토스 모의 주문·원화, 모바일 웹툰 읽기를 고쳤다. |
+| `docs/remaster/build-blog-cards.mjs` 및 SNS 생성기 | 공식 캐릭터 원화로 두 블로그 편집기용 카드 24개와 게시용 이미지 20장을 재생성한다. |
 
 테스트의 입력과 출력, 스위트 수는 [검증표](QA_MATRIX.md)에 있다. 변경 파일 전체는 통합한 `978a92b938`을 기준으로 `git diff --name-status 978a92b938..<전달 SHA>`로 조회할 수 있다.
 
