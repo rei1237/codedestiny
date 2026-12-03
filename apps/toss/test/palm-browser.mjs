@@ -27,7 +27,7 @@ try{
  const state=await q.evaluate(()=>JSON.parse(localStorage.getItem('toss-offline-fixture')));
  assert.deepEqual([state.orders.length,state.intents.length,state.intents[0][1].generationCount],[1,1,1]);
  assert.doesNotMatch(JSON.stringify(state),/data:image|HandLandmarks|LineCandidates/);
- await q.goto(origin);await q.getByRole('button',{name:'내 정보',exact:true}).click();await q.getByRole('button',{name:'로그아웃',exact:true}).click();await q.getByText('로그아웃했어요.').waitFor();
+ await q.goto(origin);await q.getByRole('button',{name:'설정·고객지원',exact:true}).click();await q.getByRole('button',{name:'로그아웃',exact:true}).click();await q.getByText('로그아웃했어요.').waitFor();
  await q.evaluate(()=>localStorage.setItem('toss-offline-login-person','second'));await open(q);await login(q);await q.waitForFunction(()=>JSON.parse(localStorage.getItem('toss-offline-fixture-2')||'{}').loggedIn===true);
  await q.goto(href);await q.getByRole('heading',{name:'구매 기록 확인'}).waitFor();assert.equal(await q.getByText(text).count(),0);
  console.log('PASS 합성 손금 입력·품질 확인, 가상 판독 후 구매, 원문 재열람·다른 계정 차단, 사진 미저장');

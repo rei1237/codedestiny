@@ -48,7 +48,7 @@ try{
  await page.getByRole('button',{name:/심층 리포트 열기/}).click();
  await page.waitForURL(/destiny-compass\?resultId=/);
  const result=page.url();
- await page.goto(origin);await page.getByRole('button',{name:'내 정보',exact:true}).click();
+ await page.goto(origin);await page.getByRole('button',{name:'설정·고객지원',exact:true}).click();
  await page.getByRole('button',{name:/기록 보관함|구매 기록/}).first().click();await page.locator('button.record').first().click();
  await page.waitForURL(result);await page.getByText('10 / 10개 장 저장').waitFor();
  assert.equal(await page.locator('[data-saved-compass-chapter]').count(),10);
@@ -56,7 +56,7 @@ try{
  await page.reload();await page.getByText('10 / 10개 장 저장').waitFor();
  assert.deepEqual(await page.locator('[data-saved-compass-chapter]').allInnerTexts(),original);
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('toss-offline-fixture')).orders.length),1);
- await page.goto(origin);await page.getByRole('button',{name:'내 정보',exact:true}).click();await page.getByRole('button',{name:'로그아웃',exact:true}).click();
+ await page.goto(origin);await page.getByRole('button',{name:'설정·고객지원',exact:true}).click();await page.getByRole('button',{name:'로그아웃',exact:true}).click();
  await page.evaluate(()=>localStorage.setItem('toss-offline-login-person','second'));
  await open();await chart();await page.getByRole('button',{name:/토스 로그인하고 심층/}).click();await page.getByRole('button',{name:'토스로 로그인하기'}).click();
  await page.getByRole('button',{name:/심층 리포트 열기/}).waitFor();

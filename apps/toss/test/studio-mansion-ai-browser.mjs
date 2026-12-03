@@ -27,7 +27,7 @@ try{
   const resultUrl=page.url();
   await page.getByText('3 / 9장 저장',{exact:true}).waitFor();
   await page.goto(origin);
-  await page.getByRole('button',{name:'내 정보',exact:true}).click();
+  await page.getByRole('button',{name:'설정·고객지원',exact:true}).click();
   await page.getByRole('button',{name:/기록 보관함|구매 기록/}).first().click();
   await page.locator('button.record').first().click();
   await page.waitForURL(resultUrl);
@@ -41,7 +41,7 @@ try{
   await page.getByText(original,{exact:true}).waitFor();
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('toss-offline-fixture')).orders.length),1);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),360);
-  await page.goto(origin);await page.getByRole('button',{name:'내 정보',exact:true}).click();await page.getByRole('button',{name:'로그아웃',exact:true}).click();
+  await page.goto(origin);await page.getByRole('button',{name:'설정·고객지원',exact:true}).click();await page.getByRole('button',{name:'로그아웃',exact:true}).click();
   await page.evaluate(()=>localStorage.setItem('toss-offline-login-person','second'));
   await open();await login();
   assert.equal(await q.inputValue(),'');

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {buildCareerReport} from '../../../lib/saju/career-style/report.mjs';
 
-const origin='http://127.0.0.1:4329';
+const origin=process.env.TOSS_OFFLINE_ORIGIN||'http://127.0.0.1:4329';
+assert.equal(new URL(origin).hostname,'127.0.0.1');
 const browser=await chromium.launch({channel:'chrome'});
 try{
  const context=await browser.newContext({viewport:{width:360,height:740},serviceWorkers:'block'});

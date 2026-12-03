@@ -17,7 +17,7 @@ try{
    return route.abort();
  });
  const p=await context.newPage();p.setDefaultTimeout(75000);
- await p.goto(origin);await p.getByRole('button',{name:'내 정보',exact:true}).click();
+ await p.goto(origin);await p.getByRole('button',{name:'설정·고객지원',exact:true}).click();
  async function openLink(label,expected){
    const link=p.getByRole('link',{name:label,exact:true});
    assert.equal(await link.getAttribute('href'),web+expected);

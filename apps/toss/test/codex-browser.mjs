@@ -30,7 +30,7 @@ try{
  }
  const tally=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('toss-offline-fixture'));return [s.orders.length,s.intents.map(([,r])=>[r.featureKey,r.generationCount])];});
  assert.deepEqual(tally,[2,[['master-love-codex',1],['master-love-codex-compat',1]]]);
- await page.goto(origin);await page.getByRole('button',{name:'내 정보',exact:true}).click();await page.getByRole('button',{name:'로그아웃',exact:true}).click();await page.getByText('로그아웃했어요.').waitFor();
+ await page.goto(origin);await page.getByRole('button',{name:'설정·고객지원',exact:true}).click();await page.getByRole('button',{name:'로그아웃',exact:true}).click();await page.getByText('로그아웃했어요.').waitFor();
  await page.evaluate(()=>localStorage.setItem('toss-offline-login-person','second'));await enter(page);await login(page);
  await page.waitForURL('**/master-love-codex/');await page.getByRole('button',{name:'여성',exact:true}).first().waitFor();
  assert.equal(await page.locator('#codex-birth-date').inputValue(),'');
