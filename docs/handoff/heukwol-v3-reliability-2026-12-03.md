@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-03
-next: A0 — 운영 30일 진단(읽기 전용) 보고서 docs/reports/heukwol-delivery-a0-2026-12-03.md 작성
+next: A0 — 운영 30일 진단(읽기 전용) 보고서 docs/reports/heukwol-delivery-a0-2026-12-03.md 작성(별도 에이전트 진행 중). A1 완료 → 그다음 A2(+A3 A2분)
 ---
 
 # 흑월 신뢰성 보강 + v3 재설계 + 결과 UI 개편 (2026-12-03)
@@ -51,9 +51,11 @@ next: A0 — 운영 30일 진단(읽기 전용) 보고서 docs/reports/heukwol-d
 
 ## 단계
 - [ ] A0 운영 진단(읽기 전용): 기존 admin 스크립트(scripts/admin/audit-ggul-delivery-health.mjs, report-paid-delivery-health.mjs, report-consultation-delivery-health.mjs, audit-paid-consultation-delivery.mjs)를 조회 모드로만. 서비스별 30일 성공/멈춤/실패+환불/DLQ/prepared dead-letter 비율, 첫 장·완료 p50/p95, 실패 코드. H1~H6 실측 판정(실측/추정 구분). 결과 → `docs/reports/heukwol-delivery-a0-2026-12-03.md` (개인정보·비밀값 없이 집계만).
-- [ ] A1 불변식 + fail-closed 가드(`scripts/verify-paid-llm-queue-coverage.mjs`, check:fast·CI 배선, 변이 확인) → 커밋
+- [x] A1 불변식 + fail-closed 가드(`scripts/verify-paid-llm-queue-coverage.mjs`, check:fast·CI 배선, 변이 확인) → 커밋 (d6b2a0a3f3, 테스트 62d30f4227)
 - [ ] A2 큐 회전(품질 실패 vs 제공자 오류 분리)·워치독(기존 10분 cron)·결정적 fallback(플래그 기본 OFF)·알림 → 커밋. wrangler 값 제안은 보고서에만.
 - [ ] A3 mock 테스트 전 시나리오(계획 참조) — A1/A2 와 함께
+  - [x] A1분(`__tests__/worker/ggul-delivery-invariants.test.js`, 16건, 62d30f4227): 웹훅 선행·확정만·중복 웹훅·재조정만·큐 바인딩 없음 대체 경로·재지급 디스패치(1건 실패 격리)·이용권(pass-check)·월정석(coin-gate/moonstone·moonstone/spend)·환불/환불대기/취소/회수 주문은 제공자 호출 전 차단·취소 웹훅 미디스패치·동시 디스패치 3건 중 1건만 admitted
+  - [ ] A2분(큐 회전·품질 실패 vs 제공자 오류·워치독·fallback·알림) — A2 와 함께
 - [ ] B1 v3 엔진 `worker/lib/heukwol-v3-analysis.js` → 커밋
 - [ ] B2/B3 v3 27장 프롬프트·결정적 검증기·플래그 `HEUKWOL_REPORT_V3_ENABLED`(기본 OFF)·버전 핀·B0 10건 회귀 테스트 → 커밋
 - [ ] C 결과 UI·PDF 개편 + 검은 달 흑월 아바타(원본 novel/world/heukwol.webp, 정사각 크롭 x127 y100 w390 → black-moon-{160,320}.webp + PDF용 jpg) + noindex + 캡처 → 커밋
@@ -63,4 +65,24 @@ next: A0 — 운영 30일 진단(읽기 전용) 보고서 docs/reports/heukwol-d
 ## 결과 기록
 (각 단계 에이전트가 여기에 커밋 SHA·명령·출력 요지를 추가)
 
+### A1 + A3(A1분) — 2026-12-03 (push 안 함)
+- 커밋
+  - `d6b2a0a3f3` feat(payments): `worker/payments/index.js` 재조정 재지급 주문 디스패치(`dispatchRegrantedOrders`, 결제 슬롯 밖, 주문별 실패 격리, 반환값 `regrantDispatched`), `scripts/verify-paid-llm-queue-coverage.mjs`(신규), `package.json`(`verify:paid-llm-queue-coverage`), `scripts/lib/change-risk.mjs`(deep 규칙·셀프테스트), `scripts/run-paid-gate-suite.mjs`(유료 게이트 묶음), `.github/workflows/paid-flow-gates.yml`(입력 lib 3개 트리거)
+  - `62d30f4227` test(payments): `__tests__/worker/ggul-delivery-invariants.test.js`(16건, fetch 함정으로 제공자 호출 0 확인)
+- 불변식 매핑: (1) 확정 1회=멱등 작업 1개 → 동시 디스패치·중복 웹훅·클라이언트 재생 테스트 / (2) 웹훅은 기록+enqueue+200, LLM 호출 없음 → 웹훅 선행 테스트(fetch 함정) / (3) 클라이언트는 선택 → 확정만·웹훅만·재조정만 테스트 / (5) 정체 주문은 기존 `*/10` cron(가드가 배선 존재를 검사, 새 장치 없음) / 디스패치 누락 경로 → 재조정 재지급에 디스패치 추가 / (8) 가드는 check:fast(critical의 run-paid-gate-suite)·CI(paid-flow-gates)에 배선, 변이 확인.
+- 가드 출력: `npm run verify:paid-llm-queue-coverage` → "LLM 판매 키 83개(prepared 29 · narrative 19 · channel 33 · 예외 2), 큐 상품 per_use 47개, 배선 11개, 변이 21/21 탐지". 예외 2개: palm-reading-general, compat-saju-compatibility(근거는 스크립트 QUEUE_EXCEPTIONS). 실제 파일 변이(디스패치 줄 제거)로도 가드가 실패하는 것을 확인함.
+- 테스트 변이: `dispatchRegrantedOrders` 의 `await notify(...)` 제거 → 2건 실패 → 원복.
+- 검증 명령
+  - `node scripts/run-mock-tests.mjs jest __tests__/worker/ggul-delivery-invariants.test.js` → 16/16
+  - `node scripts/lib/change-risk.mjs --self-test` → 93/93, `node scripts/resolve-paid-gate-scope.mjs --self-test` → 34/34, `npm run verify:guard-wiring` → OK(새 verify 배선됨)
+  - `npm run check:fast` 1회 → tier critical, exit=0 (node:test pass 6379/fail 0, jest 530 suites·9489 passed·1 skipped)
+  - paid-gate-auditor 감사: 차단 없음. `verify-payment-freeze` 통과(index.js 동결 대상 아님, --update 불필요), payment-choice-parity·billing-pass-policy·portone-single-payment·payment-reconcile·paid-llm-delivery PASS.
+
 ## 범위 밖 보고
+- (A1, 2026-12-03) `settleOrderFromReconcile`(`worker/payments/index.js:2369`)·확정 경로: afterSettle 에서 늦게 성공한 지급(`granted` 지역 변수)과 달리 디스패치(`notifyConfirmedConsultation`, L983/L1011)는 정산 시점의 `settled.granted` 를 받는다. 1차 지급 실패→afterSettle 재지급 성공 주문은 그 자리에서 디스패치되지 않고 prepared outbox(+5분)에 기댄다. 상담 채널 주문은 `consultationDispatch` pending 이라 recovery cron 이 이어받는다. (추정: 실제 빈도는 A0 실측 필요)
+- (A1) `worker/routes/billing.js`(동결) 레거시 차감 경로 — coin-gate 이용권 자동 차감, `/api/billing/purchase|charge`, `/coin-gate/deferred/apply` — 는 디스패치하지 않고 outbox 에만 기댄다. 동결 파일이라 손대지 않음.
+- (A1, 의심·미검증) `single_purchase` 가 DIRECT_ALIASES 에는 있으나 `shouldCreateDirectPortOneOrder`(billing.js ~L3926 이용권 자동 차감 근처)에는 없는 것으로 보임.
+- (A1) `docs/payment-policy-flow.md:19` 의 디스패치 서술이 현재 코드와 맞지 않음(문서 정정 필요).
+- (A1) `withPaymentDb` 가 재시도까지 모두 실패해 던지면 그 틱의 재지급 주문은 디스패치를 건너뛴다(다음 outbox 가 이어받음, 안전 쪽 실패). 재시도 중 1차 시도에서 지급된 주문은 배열에 남아 디스패치된다(지급 완료라 정상).
+- (A1, 감사 권고) `regrantDispatched` 는 "큐에 넣은 건수"가 아니라 "notify 가 예외 없이 끝난 건수"다(이용권·이미 admitted 주문도 1로 셈). 이름·주석 정리 권장. 재지급 흐름(grant 콜백→배열→슬롯 밖 디스패치)의 연결은 가드의 문자열 검사로만 지켜지고 테스트는 `dispatchRegrantedOrders` 단위만 본다.
+- (A1) 월정석 테스트에서 `[worker-auth-error] Mongo URI is required` 로그가 찍히지만 응답은 200(테스트 환경 부산물, 무해).
