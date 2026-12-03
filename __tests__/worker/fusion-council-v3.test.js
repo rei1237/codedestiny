@@ -1,0 +1,177 @@
+/** @jest-environment node */
+// 초융합 v3(마스터 회의, 플래그 FUSION_COUNCIL_V3_ENABLED) — 새 컨텍스트에만 박히고, v2 프롬프트 바이트는 그대로다.
+import { createHash } from "node:crypto";
+import { describe, expect, it, jest } from "@jest/globals";
+import { FUSION_PREMIUM_VERSION, FUSION_PREMIUM_V2, FUSION_PREMIUM_V3, FUSION_PREMIUM_TARGETS_V2 as targets } from "../../lib/fusion-premium-report.js";
+import { buildFusionCouncilEvidence, fusionCouncilEvidenceFor, normalizeFusionCouncil, normalizeSectionOpinions } from "../../lib/fusion-council/council-v3.mjs";
+import { FUSION_EXPERT_VERSION, fusionEvidenceReferences } from "../../worker/lib/fusion-expert-contract.js";
+import { FUSION_VOICE_KO, fusionCouncilVoiceDrift, fusionCouncilVoiceText, fusionVoiceText } from "../../worker/lib/expert-character-persona-text.js";
+import { buildFusionSectionGroupPrompt, fusionGroupsForStage } from "../../worker/lib/fusion-fortune-prompt.js";
+import { createMemoryFusionFortuneStore, generateFusionFortuneRequest, generateFusionFortuneWithRealLLM } from "../../worker/lib/fusion-fortune.js";
+
+const systems = ["saju", "ziwei", "vedic", "sukuyo", "astrology", "tarot"];
+const base = { version: FUSION_EXPERT_VERSION, locale: "ko", birthTimeKnown: true, birthPlaceKnown: true, topic: "이직", customerQuestion: "지금 옮길지 준비부터 할지", systems: Object.fromEntries(systems.map((system) => [system, system === "tarot" ? { cards: [{ name: "바보", orientation: "upright", positionKey: "current", meaningSummary: "시작" }] } : { expertEvidence: { theme: "준비", pattern: "책임" } }])), tarotSpread: { cards: [] } };
+const v2 = { ...base, reportVersion: FUSION_PREMIUM_V2, questionReportVersion: 1 };
+const plan2 = { ...v2, groupPlanVersion: 2 };
+const v3 = { ...plan2, councilVersion: FUSION_PREMIUM_V3 };
+const env = { ENABLE_FUSION_FORTUNE_REAL_LLM: "true", ALLOW_FUSION_FORTUNE_REAL_LLM: "true", GEMINIF_API_KEY: "mock-only", GEMINI_CONTEXT_CACHE: "false" };
+const allGroups = (context) => [...fusionGroupsForStage(1, context), ...fusionGroupsForStage(2, context)];
+const evidenceOf = (system) => (system === "tarot" ? "tarot.cards.0.name" : `${system}.expertEvidence.theme`);
+const hashPlan = { version: FUSION_PREMIUM_VERSION, question: "이직 전 확인", questions: [1, 2, 3].map((n) => ({ id: `q${n}`, title: `질문 ${n}` })) };
+const opinion = (system, extra = {}) => ({ domain: "work", claim: `${system} 기준으로는 준비를 먼저 끝내는 편이 맞습니다`, stance: system === "tarot" ? "advance" : "pause", strength: "중", window: "", evidenceIds: [evidenceOf(system)], ...extra });
+const prior = { consultationPlan: hashPlan, ...Object.fromEntries(systems.map((s) => [`${s}Section`, { title: s, content: `${s} 본문`, keyPoints: ["a"], signals: [{ domain: "work", period: "current", stance: "adapt", summary: "준비", evidenceKeys: [evidenceOf(s)] }] }])) };
+
+describe("flag OFF: v2 prompts stay byte-identical", () => {
+  // v3 작업 시작 전(2026-12-03, base a9baff06c3) 실측 기준값.
+  const BASELINE = { v2: "46f71936d6d0d2fb3e0df489d8e86e9d801ac876ff2137d8046d2f47c729e053", plan2: "a545cd1204694bffabf84ebc8669585d245449057be8945a8e1d4a7d02c3dfdf" };
+  it.each([["v2", v2], ["plan2", plan2]])("%s", (name, context) => {
+    const hash = createHash("sha256");
+    for (const group of allGroups(context)) {
+      const p = buildFusionSectionGroupPrompt({ context, group, priorSections: prior, referenceDate: new Date("2026-12-03T00:00:00Z") });
+      hash.update(group.id + "\0" + p.systemPrompt + "\0" + p.userPrompt + "\0" + JSON.stringify(p.geminiSchema) + "\0");
+    }
+    expect(hash.digest("hex")).toBe(BASELINE[name]);
+  });
+});
+
+describe("v3 prompt: same prefix, instructions appended at the end", () => {
+  const v3Prior = { ...prior, ...Object.fromEntries(systems.map((s) => [`${s}Section`, { ...prior[`${s}Section`], opinions: [opinion(s)] }])) };
+  it("keeps prefix and system prompt identical and only appends a tail", () => {
+    for (const group of allGroups(v3)) {
+      const a = buildFusionSectionGroupPrompt({ context: plan2, group, priorSections: v3Prior, referenceDate: new Date("2026-12-03") });
+      const b = buildFusionSectionGroupPrompt({ context: v3, group, priorSections: v3Prior, referenceDate: new Date("2026-12-03") });
+      expect(b.promptPrefix).toBe(a.promptPrefix);
+      expect(b.systemPrompt).toBe(a.systemPrompt);
+      expect(b.userPrompt.length).toBeGreaterThan(a.userPrompt.length);
+    }
+  });
+  it("adds opinions to stage-1 schemas and council to the integration schema only", () => {
+    const saju = fusionGroupsForStage(1, v3).find((group) => group.id === "saju");
+    const opinions = buildFusionSectionGroupPrompt({ context: v3, group: saju, priorSections: prior }).geminiSchema.properties.sajuSection.properties.opinions;
+    expect(opinions.maxItems).toBe(8);
+    expect(opinions.items.properties.stance.enum).toEqual(["advance", "pause", "adapt"]);
+    const integration = allGroups(v3).find((group) => group.id === "integration");
+    const council = buildFusionSectionGroupPrompt({ context: v3, group: integration, priorSections: v3Prior }).geminiSchema.properties.council;
+    expect(council.properties.turns.items.properties.speaker.enum).toContain("chair");
+    expect(council.properties.turns.items.properties.speaker.enum).not.toContain("saju");
+    for (const group of allGroups(v3).filter((item) => item.id !== "integration")) {
+      expect(buildFusionSectionGroupPrompt({ context: v3, group, priorSections: v3Prior }).geminiSchema.properties.council).toBeUndefined();
+    }
+  });
+});
+
+describe("v3 is pinned on new contexts only", () => {
+  const capture = () => jest.fn(async () => ({ result: {}, deliverable: false, generationSource: "gemini_partial" }));
+  const contextBuilder = async () => ({ ok: true, context: { version: FUSION_EXPERT_VERSION, birthTimeKnown: true, reportVersion: FUSION_PREMIUM_V2 } });
+  const request = (generator, extra = {}) => generateFusionFortuneRequest({ input: { birthDate: "1995-04-18", birthTime: "08:30", calendarType: "solar", gender: "female", topic: "삶", concern: "", reportVersion: FUSION_PREMIUM_V2 }, userId: "u", requestId: `r-${Math.random()}`, store: createMemoryFusionFortuneStore(), resolvePaidAccess: async () => ({ ok: true }), contextBuilder, generator, ...extra });
+  it("pins with the flag on, never by default, and never on a saved context", async () => {
+    const off = capture(); await request(off);
+    expect(off.mock.calls[0][0].context.councilVersion).toBeUndefined();
+    const on = capture(); await request(on, { env: { FUSION_COUNCIL_V3_ENABLED: "true" } });
+    expect(on.mock.calls[0][0].context.councilVersion).toBe(FUSION_PREMIUM_V3);
+    const resumed = capture(); await request(resumed, { env: { FUSION_COUNCIL_V3_ENABLED: "true" }, priorSnapshot: { context: { version: FUSION_EXPERT_VERSION, birthTimeKnown: true, reportVersion: FUSION_PREMIUM_V2 } } });
+    expect(resumed.mock.calls[0][0].context.councilVersion).toBeUndefined();
+  });
+});
+
+describe("council evidence is stored and reused", () => {
+  const withOpinions = (claimSuffix = "") => Object.fromEntries(systems.map((s) => [`${s}Section`, normalizeSectionOpinions({ title: s, opinions: [opinion(s, { claim: opinion(s).claim + claimSuffix })] }, s, v3)]));
+  it("reuses a stored value from the same opinions and rebuilds when they change", () => {
+    const result = withOpinions();
+    const stored = buildFusionCouncilEvidence(v3, result);
+    expect(stored.opinions.length).toBe(systems.length);
+    expect(fusionCouncilEvidenceFor(v3, { ...result, councilEvidence: stored })).toBe(stored);
+    const changed = withOpinions(" 지금");
+    const rebuilt = fusionCouncilEvidenceFor(v3, { ...changed, councilEvidence: stored });
+    expect(rebuilt).not.toBe(stored);
+    expect(rebuilt.sourceKey).not.toBe(stored.sourceKey);
+    expect(fusionCouncilEvidenceFor(v3, changed)).toEqual(rebuilt);
+  });
+  it("forces opinion ownership and drops unsafe claims without failing", () => {
+    const section = normalizeSectionOpinions({ opinions: [opinion("saju", { system: "ziwei" }), opinion("saju", { claim: "위험한 주장" })] }, "saju", v3, undefined, { isUnsafe: (line) => line.includes("위험") });
+    expect(section.opinions).toHaveLength(1);
+    expect(section.opinions[0].system).toBe("saju");
+  });
+});
+
+describe("council parse and fallback", () => {
+  const turn = (speaker, line, domain = "work") => ({ speaker, domain, line, evidenceIds: [] });
+  it("keeps master turns, ends with the chair and validates speakers", () => {
+    const { council } = normalizeFusionCouncil({ turns: [turn("neo", "준비가 먼저입니다."), turn("yeoni", "나는 지금 움직여도 된다고 봐요."), turn("saju", "잘못된 화자")], consensus: "준비 범위를 정하고 작게 시험합니다.", split: [] }, { context: v3 });
+    expect(council.turns.map((item) => item.speaker)).toEqual(["neo", "yeoni", "chair"]);
+    expect(council.version).toBe(FUSION_PREMIUM_V3);
+  });
+  it("excludes Musung from love, marriage and health", () => {
+    const { council, issues } = normalizeFusionCouncil({ turns: [turn("musung", "연인과의 혼인은 미루게.", "relationship"), turn("musung", "몸을 먼저 챙기게.", "health"), turn("musung", "자리를 지키게.", "work"), turn("neo", "준비가 먼저입니다.")], consensus: "준비부터 합니다." }, { context: v3 });
+    expect(council.turns.filter((item) => item.speaker === "musung")).toHaveLength(1);
+    expect(issues.filter((issue) => issue.endsWith("musung_excluded"))).toHaveLength(2);
+  });
+  it("returns null when it cannot be a council", () => {
+    expect(normalizeFusionCouncil(undefined, { context: v3 }).council).toBeNull();
+    expect(normalizeFusionCouncil({ turns: [turn("neo", "하나뿐")], consensus: "정리" }, { context: v3 }).council).toBeNull();
+    expect(normalizeFusionCouncil({ turns: [turn("neo", "가"), turn("yun", "나")], consensus: "" }, { context: v3 }).council).toBeNull();
+  });
+});
+
+describe("neo v3 voice", () => {
+  it("speaks in 존댓말 with '당신' while v2 neo stays unchanged", () => {
+    const text = fusionCouncilVoiceText("neo", ["domainNeo"], "ko");
+    expect(text).toContain("존댓말");
+    expect(text).toContain("'당신'");
+    expect(fusionVoiceText("neo", ["domainNeo"], "ko")).toContain(FUSION_VOICE_KO.neo);
+    expect(fusionCouncilVoiceText("yun", ["domainYun"], "ko")).toBe(fusionVoiceText("yun", ["domainYun"], "ko"));
+    expect(fusionCouncilVoiceDrift("neo", "당신은 준비를 먼저 합니다.")).toEqual([]);
+  });
+});
+
+describe("v3 mock generation delivers with and without a council", () => {
+  function payload(group, context, { council, unsafe = "" } = {}) {
+    const out = {};
+    const prose = (seed, n) => { const lines = []; for (let i = 0; lines.join("\n\n").length < n; i++) lines.push(`${seed}의 ${i}번째 장면에서는 준비와 책임의 근거를 살펴 역할을 나누고, 비교한 조건을 기록하여 스스로 확인할 다음 행동을 정합니다.`); return lines.join("\n\n"); };
+    for (const key of group.keys) {
+      if (key === "visualization") continue;
+      if (key === "consultationPlan") { out[key] = { version: FUSION_PREMIUM_VERSION, question: "이직 전에 무엇을 확인할까요?", questions: [{ id: "q1", title: "성향" }, { id: "q2", title: "조건" }, { id: "q3", title: "준비" }] }; continue; }
+      if (key === "title" || key === "shareText") { out[key] = "내 선택의 기준"; continue; }
+      const content = prose(key, targets[key] || 100);
+      if (key === "finalVerdict") { out[key] = { headline: "조건부터 확인해요", confidence: 0, rationale: content, systemVerdicts: systems.map((id) => ({ key: id, stance: "conditional", note: "준비할 조건을 확인해요" })), doNow: ["기록하기", "비교하기", "확인하기"], avoid: ["재촉하기", "과장하기"] }; continue; }
+      if (!key.endsWith("Section") && !["integratedReading", "timingAndAction"].includes(key)) { out[key] = content; continue; }
+      const system = group.systems[0] || "saju";
+      const refs = fusionEvidenceReferences(system, context.systems[system]);
+      const count = content.split("\n\n").length;
+      out[key] = { title: "질문에 맞춘 " + key, content, keyPoints: ["준비의 범위", "책임의 조건", "행동의 기준"], subchapters: Array.from({ length: 4 }, (_, i) => ({ title: `${key} ${i + 1}번째 확인`, start: Math.floor(i * count / 4), end: Math.floor((i + 1) * count / 4), questionIds: [`q${i % 3 + 1}`], evidenceKeys: refs, artKey: system })), signals: [{ domain: "work", period: "current", stance: "adapt", summary: "준비할 조건을 확인해요", evidenceKeys: refs }], luckyActions: ["기록", "비교", "확인"], cautionPatterns: ["재촉", "과장", "단정"] };
+      if (group.stage === 1) out[key].opinions = [opinion(system, unsafe ? { claim: `상대는 ${unsafe}` } : {}), opinion(system)];
+    }
+    if (group.id === "integration" && council) out.council = council;
+    return out;
+  }
+  async function runBook(options) {
+    let prior = {}; const attempts = {}; let generated;
+    for (const stage of [1, 2]) for (let wave = 0; wave < 14; wave++) {
+      generated = await generateFusionFortuneWithRealLLM({ context: v3, stage, requestId: "v3", env, priorResult: prior, priorSnapshot: { attempts: { ...attempts } },
+        onCheckpoint: async (result) => { prior = { ...prior, ...result }; },
+        onAttempt: async (id) => { attempts[id] = (attempts[id] || 0) + 1; return attempts[id]; },
+        providerCall: async (_env, _prompt, opts) => {
+          const group = allGroups(v3).find((item) => item.id === opts.logContext.sectionGroup);
+          return { ok: true, text: JSON.stringify(payload(group, v3, options)), provider: "gemini", model: opts.model };
+        } });
+      prior = generated.result;
+      if (generated.deliverable) break;
+    }
+    return generated;
+  }
+  const council = { turns: [{ speaker: "neo", domain: "work", line: "준비가 먼저입니다. 범위를 정하십시오.", evidenceIds: ["saju.expertEvidence.theme"] }, { speaker: "yeoni", domain: "work", line: "카드는 시작을 말해요. 상대는 반드시 돌아온다.", evidenceIds: [] }, { speaker: "yun", domain: "work", line: "별의 흐름도 준비 쪽이에요.", evidenceIds: ["vedic.expertEvidence.theme"] }, { speaker: "chair", line: "준비를 끝내고 작게 시험합니다.", evidenceIds: [] }], consensus: "준비 범위를 정하고 작게 시험합니다.", split: [] };
+  it("stores council, evidence and opinions, dropping unsafe lines", async () => {
+    const generated = await runBook({ council, unsafe: "반드시 돌아온다" });
+    expect(generated.deliverable).toBe(true);
+    expect(generated.result.council.turns.map((item) => item.speaker)).toEqual(["neo", "yun", "chair"]);
+    expect(generated.result.councilEvidence.opinions.length).toBeGreaterThan(0);
+    expect(generated.result.integratedReading.content).toBeTruthy();
+    expect(JSON.stringify(generated.result)).not.toContain("반드시 돌아온다");
+  });
+  it("falls back to the v2 body when the council is missing", async () => {
+    const generated = await runBook({});
+    expect(generated.deliverable).toBe(true);
+    expect(generated.result.council).toBeUndefined();
+    expect(generated.result.integratedReading.content).toBeTruthy();
+  });
+});
