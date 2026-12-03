@@ -36,6 +36,8 @@
 
 ## 사용자 시나리오와 검증 방법
 
+공식 Ubuntu 공개 AIT의 20개 브라우저 시나리오가 모두 통과했다. 전체 80개 목적지, 19편 웹툰 145컷, 공개 타로, 명식, 게스트 기록과 복귀를 확인했다. 서비스별 수치에서 일반 웹 50개·셸 4개·독립 컴포넌트 2개·Android 설치본 8개·토스 공개 AIT 36개·모의 SDK 79개·비공개 모의 AIT 43개는 서로 겹친다. 각 서비스의 결과나 기능을 한 번씩 센 합계는 133개다. [서비스 원자료](../../.tmp/grand-remaster-evidence/browser/service-journeys/cross-platform-depth.json) · [공개 AIT 검사](../../.tmp/grand-remaster-evidence/toss/final/public-qa/outcomes.json)
+
 같은 최종 일반 웹에서 로그인·게스트 세션 60회, 기존 상담 원본 4종을 각각 두 번 다시 열었다. 원본 SHA-256이 일치했고 청구와 재생성 호출은 각각 0회였다. 배포용 `dist`는 HTML 1,996개·사이트맵 1,118 URL에서 SEO 검사 문제 0건이었다. 빌드 중간의 `out`은 언어 링크 네 쌍을 아직 조정하지 않은 상태이므로 보고서마다 검사한 디렉터리를 명시했다. 14편 웹툰을 두 화면 폭에서 열어 이미지 접근성 이름 260개와 키보드 이동 26회를 확인했다. [배포 경로 SEO](../../.tmp/grand-remaster-evidence/seo/final-combined/seo-audit-report-out.md) · [검수 결과 10종](../../.tmp/grand-remaster-evidence/qa/release-combined-web-probes.json) · [접근성 검사](../../.tmp/grand-remaster-evidence/browser/service-journeys/release-combined-webtoon-keyboard.json)
 
 최종 일반 웹 배포본 `842a4a663d`에서 원석 타로의 12언어·60장, 언어 선호 경로 36개와 한국어 원문 보존을 포함한 213/213개 조건을 통과했다. 네 화면 폭에서 카드 간 겹침·수평 잘림·거래 호출·자바스크립트 오류는 각각 0건이었다. 7개 언어 홈은 14개 화면에서 70개 눈에 보이는 문구를 검사했다. 힌디어 자미두수의 네 주기를 검증한 합성 상담 원본의 SHA-256은 수정 전후 `2e9a142e888a767f4a3d09ba8ac3da0d614703029ae7be717b006fad1f87e608`이었다. [원석 결과](../../.tmp/grand-remaster-evidence/browser/service-journeys/crystal-locales/final-combined/comparison.json) · [레이아웃](../../.tmp/grand-remaster-evidence/browser/service-journeys/crystal-locales/final-layout/results.json) · [홈](../../.tmp/grand-remaster-evidence/browser/service-journeys/home-languages-after.json) · [자미두수](../../.tmp/grand-remaster-evidence/browser/service-journeys/hindi-ziwei-after.json)

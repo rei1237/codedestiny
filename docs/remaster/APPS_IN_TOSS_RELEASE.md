@@ -47,6 +47,10 @@
 
 ## 재현과 제출
 
+2026-12-04 최종 앱 소스 `d06c2a7523`의 공식 Ubuntu 공개 AIT는 85,647,225바이트, 압축 해제 후 98,868,089바이트였다. 공식 리더가 파일 2,049개를 모두 확인했고 잘못된 플랫폼 경로와 비공개 모의 표식은 0개였다. SHA-256은 `c4c2744edf77f6b78eaaaac1a2b4c4ea091e0888185421b58b8b938aff8b5709`다. 이전 Linux판과 비교해 실제 자미두수 청크에서 힌디어 마하다샤 안내가 자미두수 10년 주기 안내로 교체됐다. [공식 파일](../../.tmp/grand-remaster-evidence/toss/final/ai-saju-studio.ait) · [파일 검증서](../../.tmp/grand-remaster-evidence/toss/final/verified.json) · [공식 실행](https://github.com/rei1237/codedestiny/actions/runs/47188422693)
+
+같은 공개 AIT를 Chrome에서 열어 20/20개 시나리오를 통과했다. 홈의 80개 목적지를 전부 열었고, 웹툰 19편 145컷·명식·게스트 타로·일기·목록 검색과 검색어 지우기를 확인했다. 첫 검사에서는 과거의 상담실 수 5개를 기대해 실제 등록된 7개에서 실패했다. `e0da6e1c8c`에서 검사가 현재 등록 원장의 제목과 순서를 대조하도록 고친 뒤 같은 AIT로 20개를 다시 실행했다. [최종 20개](../../.tmp/grand-remaster-evidence/toss/final/public-qa/outcomes.json) · [최초 실패](../../.tmp/grand-remaster-evidence/toss/final/public-qa/directory-before.log) · [검색 결과](../../.tmp/grand-remaster-evidence/toss/final/public-qa/directory.log)
+
 첫 Ubuntu 공개 번들에도 최신 검수 동선을 다시 적용했다. 일기와 일정은 새 기록·다른 날짜·앱 재실행을 통과했다. 무료 시빌라는 기준 연도를 바꿔 원문과 행동 조언을 읽었고, 게스트 베다·서양점·반려동물·만세력은 실제 명식이 표시됐다. 비공개 시크릿 하우스는 공개 메뉴의 검색과 사주 목록에서 모두 제외됐다. 네 스크립트가 종료 0이었다. [공개 배포본 호환 검증](../../.tmp/grand-remaster-evidence/toss/portable/repaired-browser-compat/outcomes.json)
 
 ```powershell
