@@ -149,3 +149,21 @@ test('reading screen: per-chapter table is recomputed only for stamped chapters,
  const decade=rows.find(r=>r.key==='life-decade');
  assert.deepEqual(view[decade.id],m.lifeAccuracyEvidence(decade,contexts,ASOF));
 });
+
+test('reading screen: the table appears once per distinct view, only in Korean books, with no-calculation systems listed',async()=>{
+ const ui=await build({stdin:{contents:`export {default,concordancePlacement} from './app/yeongnyangi/_components/LifeTimingConcordance';`,resolveDir:process.cwd(),loader:'tsx'},bundle:true,platform:'node',format:'cjs',write:false,jsx:'automatic',loader:{'.css':'empty','.module.css':'empty'},external:['react','react/jsx-runtime','react-dom'],logLevel:'silent'});
+ const mod=new Module(path.resolve('life-concordance-ui-test.cjs'));mod.paths=Module._nodeModulePaths(process.cwd());mod._compile(ui.outputFiles[0].text,mod.id);
+ const product=fusion.find(p=>p.id==='fusion_all'),rows=on(product),views=m.lifeAccuracyByChapter(rows,contexts,ASOF);
+ const placed=mod.exports.concordancePlacement(rows,rows.length,views,'ko');
+ assert.ok(placed.size>0&&placed.size<=Object.keys(views).length);
+ assert.equal(new Set([...placed.values()].map(v=>JSON.stringify(v))).size,placed.size);
+ assert.equal(mod.exports.concordancePlacement(rows,rows.length,views,'en').size,0);
+ assert.equal(mod.exports.concordancePlacement(rows,rows.length,undefined,'ko').size,0);
+ assert.equal(mod.exports.concordancePlacement(rows,0,views,'ko').size,0,'unsaved chapters never show the table');
+ const require=createRequire(import.meta.url),React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
+ const [index,view]=[...placed.entries()].find(([,v])=>v.timingRows?.length);
+ const html=renderToStaticMarkup(React.createElement(mod.exports.default,{view,id:rows[index].id}));
+ assert.match(html,/data-life-concordance/);assert.match(html,/체계별 시기 맞춰 보기/);
+ assert.ok((html.match(/<li data-relation|<li data-concord|<li>/g)||[]).length>=view.timingRows.length);
+ if(Object.values(view.status||{}).some(v=>v.startsWith('해당 계산 없음')))assert.match(html,/해당 계산 없음/);
+});
