@@ -203,9 +203,11 @@ console.log("\n[4] 다샤 인생지도 — 안타르다샤 전 구간 전개");
   const map = buildNakshatraDashaMap({ dasha, majorLuck, nakIndex: 12, birthUtc, now });
   check("지도가 조립된다", Boolean(map));
   check("마하다샤 구간이 비쇼타리 타임라인과 같다", map.periods.length === dasha.timeline.length, `${map.periods.length} vs ${dasha.timeline.length}`);
-  const allNine = map.periods.every((p) => p.antardashas.length === 9);
-  check("모든 마하다샤가 안타르다샤 9구간을 갖는다", allNine);
-  check("안타르다샤 총합 = 마하 구간 × 9", map.meta.antardashaCount === map.periods.length * 9, String(map.meta.antardashaCount));
+  check("가운데 온전한 대주기는 아홉 부주기를 모두 포함한다", map.periods.slice(1, -1).every((p) => p.antardashas.length === 9));
+  check("첫·끝 부분 주기는 표시 기간에 겹치는 부주기만 포함한다", [map.periods[0], map.periods.at(-1)].every((p) =>
+    p.antardashas.length > 0 && p.antardashas.length < 9
+    && p.antardashas[0].startDate === p.startDate && p.antardashas.at(-1).endDate === p.endDate));
+  check("표시된 모든 부주기 수가 요약에 반영된다", map.meta.antardashaCount === map.periods.reduce((n, p) => n + p.antardashas.length, 0));
 
   // 안타르다샤 길이 합이 부모 구간 길이와 일치해야 한다(비례식 검증).
   const parent = dasha.timeline[1];

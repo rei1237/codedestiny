@@ -396,7 +396,7 @@ const NAKSHATRA_COPY_EN: NakshatraCopy = {
   dashaReason: "Unlock the Nakshatra Dasha Life Map",
   dashaGateBullets: [
     "The full 120-year Vimshottari cycle — every Mahadasha stretch with age and year",
-    "All 9 Antardasha stretches within each major cycle",
+    "Antardasha subperiods within the dates shown",
     "The Eastern Saju great-fortune cycle (10-year, solar-term based) laid on the same year axis",
     "What the period you're in right now opens up, and what it asks of you",
     "The years the stage changes — a timeline of major-cycle transitions",
@@ -418,8 +418,8 @@ const NAKSHATRA_COPY_EN: NakshatraCopy = {
   dashaEasternLabel: "Eastern great-fortune cycle at the same time ",
   dashaMapTitle: (periodCount) => `120-Year Map — ${periodCount} Mahadasha stretches`,
   dashaMapNote: (easternAvailable, easternDirection) => easternAvailable
-    ? `Tap a stretch to unfold its 9 Antardasha stretches. The Eastern great-fortune cycle (${easternDirection}) is shown together on the same year axis.`
-    : "Tap a stretch to unfold its 9 Antardasha stretches. Reopen with your gender included to show the Eastern great-fortune cycle too.",
+    ? `Tap a period to see its Antardasha subperiods. The Eastern great-fortune cycle (${easternDirection}) is shown together on the same year axis.`
+    : "Tap a period to see its Antardasha subperiods. Reopen with your gender included to show the Eastern great-fortune cycle too.",
   dashaCrossSellTitle: "Who is the one going through that period?",
   dashaCrossSellText: "If this map covers 'when,' the Ruling Planet Deep Report covers 'who.' That's why the same period unfolds differently for different people.",
   dashaCrossSellCta: "See the Ruling Planet Deep Report",
@@ -738,7 +738,7 @@ const NAKSHATRA_COPY: Partial<Record<LoadingLocale, NakshatraCopy>> = {
     dashaReason: "나크샤트라 다샤 인생지도 해금",
     dashaGateBullets: [
       "비쇼타리 120년 — 마하다샤 전 구간을 나이·연도와 함께",
-      "각 대주기 안의 안타르다샤 9구간 전개",
+      "표시 기간에 해당하는 부주기(안타르다샤)",
       "동양 사주 대운(절기 기준 10년)을 같은 연도 축에 병렬",
       "지금 지나는 구간이 무엇을 열고 무엇을 요구하는지",
       "무대가 바뀌는 해 — 대주기 전환 연표",
@@ -760,8 +760,8 @@ const NAKSHATRA_COPY: Partial<Record<LoadingLocale, NakshatraCopy>> = {
     dashaEasternLabel: "같은 시기의 동양 대운 ",
     dashaMapTitle: (periodCount) => `120년 지도 — 마하다샤 ${periodCount}구간`,
     dashaMapNote: (easternAvailable, easternDirection) => easternAvailable
-      ? `구간을 누르면 그 안의 안타르다샤 9개가 펼쳐집니다. 동양 대운(${easternDirection})이 같은 연도 축에 함께 표시됩니다.`
-      : "구간을 누르면 그 안의 안타르다샤 9개가 펼쳐집니다. 성별을 포함해 다시 열면 동양 대운이 함께 표시됩니다.",
+      ? `대주기를 누르면 해당 기간의 부주기(안타르다샤)를 볼 수 있습니다. 동양 대운(${easternDirection})이 같은 연도 축에 함께 표시됩니다.`
+      : "대주기를 누르면 해당 기간의 부주기(안타르다샤)를 볼 수 있습니다. 성별을 포함해 다시 열면 동양 대운이 함께 표시됩니다.",
     dashaCrossSellTitle: "그 시기를 지나는 사람은 누구인가",
     dashaCrossSellText: "이 지도가 '언제인가'를 다뤘다면, 지배성 심화 리포트는 '누구인가'를 다룹니다. 같은 시기가 사람마다 다르게 흐르는 이유가 거기 있습니다.",
     dashaCrossSellCta: "지배성 심화 리포트 보기",
@@ -1078,7 +1078,7 @@ const NAKSHATRA_COPY: Partial<Record<LoadingLocale, NakshatraCopy>> = {
     dashaReason: "ナクシャトラ ダシャー人生地図の解除",
     dashaGateBullets: [
       "ヴィムショッタリ120年 — マハーダシャー全区間を年齢・年とともに",
-      "各大周期内のアンタルダシャー9区間展開",
+      "表示期間に含まれるアンタルダシャー（副周期）",
       "東洋の四柱大運(節気基準10年)を同じ年軸に並列表示",
       "今通過している区間が何を開き、何を求めているか",
       "舞台が変わる年 — 大周期転換の年表",
@@ -1100,8 +1100,8 @@ const NAKSHATRA_COPY: Partial<Record<LoadingLocale, NakshatraCopy>> = {
     dashaEasternLabel: "同時期の東洋大運 ",
     dashaMapTitle: (periodCount) => `120年地図 — マハーダシャー${periodCount}区間`,
     dashaMapNote: (easternAvailable, easternDirection) => easternAvailable
-      ? `区間をタップするとその中のアンタルダシャー9つが展開されます。東洋の大運(${easternDirection})が同じ年軸に一緒に表示されます。`
-      : "区間をタップするとその中のアンタルダシャー9つが展開されます。性別を含めて再度開くと東洋の大運も一緒に表示されます。",
+      ? `区間をタップすると、その期間のアンタルダシャー（副周期）が表示されます。東洋の大運(${easternDirection})が同じ年軸に一緒に表示されます。`
+      : "区間をタップすると、その期間のアンタルダシャー（副周期）が表示されます。性別を含めて再度開くと東洋の大運も一緒に表示されます。",
     dashaCrossSellTitle: "その時期を過ごすのは誰か",
     dashaCrossSellText: "この地図が「いつか」を扱ったなら、支配星深化レポートは「誰か」を扱います。同じ時期が人によって異なって流れる理由がそこにあります。",
     dashaCrossSellCta: "支配星深化レポートを見る",
@@ -1418,7 +1418,7 @@ const NAKSHATRA_COPY: Partial<Record<LoadingLocale, NakshatraCopy>> = {
     dashaReason: "解锁纳沙特拉达沙人生地图",
     dashaGateBullets: [
       "维姆秀塔里120年 — 玛哈达沙全区间及年龄·年份",
-      "各大周期内的安塔尔达沙9区间展开",
+      "时间轴所涵盖的安塔尔达沙子周期",
       "东方四柱大运(以节气为准的10年)并列于同一年份轴",
       "现在经过的区间开启什么、要求什么",
       "舞台转变之年 — 大周期转换年表",
@@ -1440,8 +1440,8 @@ const NAKSHATRA_COPY: Partial<Record<LoadingLocale, NakshatraCopy>> = {
     dashaEasternLabel: "同期东方大运 ",
     dashaMapTitle: (periodCount) => `120年地图 — 玛哈达沙${periodCount}区间`,
     dashaMapNote: (easternAvailable, easternDirection) => easternAvailable
-      ? `点击区间可展开其中的9个安塔尔达沙。东方大运(${easternDirection})会一并显示在同一年份轴上。`
-      : "点击区间可展开其中的9个安塔尔达沙。包含性别重新打开后可一并显示东方大运。",
+      ? `点击区间可查看这段时间内的安塔尔达沙子周期。东方大运(${easternDirection})会一并显示在同一年份轴上。`
+      : "点击区间可查看这段时间内的安塔尔达沙子周期。包含性别重新打开后可一并显示东方大运。",
     dashaCrossSellTitle: "谁在经历那个时期",
     dashaCrossSellText: "如果这份地图讲述的是「何时」,主宰星深度报告讲述的就是「谁」。这正是同一时期在不同人身上流转各异的原因。",
     dashaCrossSellCta: "查看主宰星深度报告",
@@ -1758,7 +1758,7 @@ const NAKSHATRA_COPY: Partial<Record<LoadingLocale, NakshatraCopy>> = {
     dashaReason: "解鎖納沙特拉達沙人生地圖",
     dashaGateBullets: [
       "維姆秀塔里120年 — 瑪哈達沙全區間及年齡·年份",
-      "各大週期內的安塔爾達沙9區間展開",
+      "時間軸所涵蓋的安塔爾達沙子週期",
       "東方四柱大運(以節氣為準的10年)並列於同一年份軸",
       "現在經過的區間開啟什麼、要求什麼",
       "舞台轉變之年 — 大週期轉換年表",
@@ -1780,8 +1780,8 @@ const NAKSHATRA_COPY: Partial<Record<LoadingLocale, NakshatraCopy>> = {
     dashaEasternLabel: "同期東方大運 ",
     dashaMapTitle: (periodCount) => `120年地圖 — 瑪哈達沙${periodCount}區間`,
     dashaMapNote: (easternAvailable, easternDirection) => easternAvailable
-      ? `點擊區間可展開其中的9個安塔爾達沙。東方大運(${easternDirection})會一併顯示在同一年份軸上。`
-      : "點擊區間可展開其中的9個安塔爾達沙。包含性別重新開啟後可一併顯示東方大運。",
+      ? `點擊區間可查看這段時間內的安塔爾達沙子週期。東方大運(${easternDirection})會一併顯示在同一年份軸上。`
+      : "點擊區間可查看這段時間內的安塔爾達沙子週期。包含性別重新開啟後可一併顯示東方大運。",
     dashaCrossSellTitle: "誰在經歷那個時期",
     dashaCrossSellText: "如果這份地圖講述的是「何時」,主宰星深度報告講述的就是「誰」。這正是同一時期在不同人身上流轉各異的原因。",
     dashaCrossSellCta: "查看主宰星深度報告",
@@ -2098,7 +2098,7 @@ const NAKSHATRA_COPY: Partial<Record<LoadingLocale, NakshatraCopy>> = {
     dashaReason: "Mở khóa Bản đồ đời người Dasha Nakshatra",
     dashaGateBullets: [
       "Vimshottari 120 năm — toàn bộ chu kỳ Mahadasha cùng tuổi và năm",
-      "9 giai đoạn Antardasha trong mỗi đại chu kỳ",
+      "Các giai đoạn Antardasha trong khoảng thời gian hiển thị",
       "Đại vận Tứ Trụ phương Đông (10 năm theo tiết khí) song song trên cùng trục năm",
       "Giai đoạn bạn đang trải qua mở ra điều gì, đòi hỏi điều gì",
       "Năm sân khấu thay đổi — niên biểu chuyển tiếp đại chu kỳ",
@@ -2120,8 +2120,8 @@ const NAKSHATRA_COPY: Partial<Record<LoadingLocale, NakshatraCopy>> = {
     dashaEasternLabel: "Đại vận phương Đông cùng thời kỳ ",
     dashaMapTitle: (periodCount) => `Bản đồ 120 năm — ${periodCount} giai đoạn Mahadasha`,
     dashaMapNote: (easternAvailable, easternDirection) => easternAvailable
-      ? `Chạm vào giai đoạn để mở 9 giai đoạn Antardasha bên trong. Đại vận phương Đông (${easternDirection}) sẽ hiển thị cùng trên trục năm.`
-      : "Chạm vào giai đoạn để mở 9 giai đoạn Antardasha bên trong. Mở lại kèm giới tính để hiển thị cả đại vận phương Đông.",
+      ? `Chạm vào một giai đoạn để xem các tiểu kỳ Antardasha tương ứng. Đại vận phương Đông (${easternDirection}) sẽ hiển thị cùng trên trục năm.`
+      : "Chạm vào một giai đoạn để xem các tiểu kỳ Antardasha tương ứng. Mở lại kèm giới tính để hiển thị cả đại vận phương Đông.",
     dashaCrossSellTitle: "Ai là người đang trải qua thời kỳ đó",
     dashaCrossSellText: "Nếu bản đồ này nói về 'khi nào', thì Báo cáo chuyên sâu Sao chủ quản nói về 'ai'. Đó là lý do cùng một thời kỳ lại trôi khác nhau ở mỗi người.",
     dashaCrossSellCta: "Xem Báo cáo chuyên sâu Sao chủ quản",
@@ -2437,7 +2437,7 @@ const NAKSHATRA_COPY: Partial<Record<LoadingLocale, NakshatraCopy>> = {
     dashaReason: "नक्षत्र दशा जीवन-मानचित्र अनलॉक करें",
     dashaGateBullets: [
       "विम्शोत्तरी 120 वर्ष — उम्र और वर्ष के साथ पूरी महादशा अवधि",
-      "प्रत्येक महाचक्र में 9 अंतर्दशा चरण",
+      "दिखाई गई अवधि में आने वाली अंतर्दशाएँ",
       "पूर्वी साजू महादशा (संक्रांति आधारित 10 वर्ष) उसी वर्ष-अक्ष पर समानांतर",
       "अभी चल रही अवधि क्या खोलती है, क्या माँगती है",
       "मंच बदलने का वर्ष — महाचक्र परिवर्तन का समयरेखा",
@@ -2459,8 +2459,8 @@ const NAKSHATRA_COPY: Partial<Record<LoadingLocale, NakshatraCopy>> = {
     dashaEasternLabel: "उसी समय की पूर्वी महादशा ",
     dashaMapTitle: (periodCount) => `120 वर्ष का मानचित्र — महादशा के ${periodCount} चरण`,
     dashaMapNote: (easternAvailable, easternDirection) => easternAvailable
-      ? `किसी चरण को दबाने पर उसके अंदर के 9 अंतर्दशा खुलेंगे। पूर्वी महादशा (${easternDirection}) उसी वर्ष-अक्ष पर साथ दिखेगी।`
-      : "किसी चरण को दबाने पर उसके अंदर के 9 अंतर्दशा खुलेंगे। लिंग सहित फिर से खोलने पर पूर्वी महादशा भी साथ दिखेगी।",
+      ? `किसी चरण पर टैप करके उस अवधि की अंतर्दशाएँ देखें। पूर्वी महादशा (${easternDirection}) उसी वर्ष-अक्ष पर साथ दिखेगी।`
+      : "किसी चरण पर टैप करके उस अवधि की अंतर्दशाएँ देखें। लिंग सहित फिर से खोलने पर पूर्वी महादशा भी साथ दिखेगी।",
     dashaCrossSellTitle: "उस अवधि से कौन गुज़र रहा है",
     dashaCrossSellText: "यदि यह मानचित्र 'कब' बताता है, तो स्वामी ग्रह गहन रिपोर्ट 'कौन' बताती है। इसी वजह से एक ही अवधि हर व्यक्ति के लिए अलग तरह से बहती है।",
     dashaCrossSellCta: "स्वामी ग्रह गहन रिपोर्ट देखें",
@@ -2776,7 +2776,7 @@ const NAKSHATRA_COPY: Partial<Record<LoadingLocale, NakshatraCopy>> = {
     dashaReason: "Desbloquear el Mapa de Vida Dasha de Nakshatra",
     dashaGateBullets: [
       "Los 120 años completos del ciclo Vimshottari — cada tramo Mahadasha con edad y año",
-      "Los 9 tramos de Antardasha dentro de cada ciclo mayor",
+      "Los subperiodos de Antardasha que abarca la línea temporal",
       "El ciclo oriental de gran fortuna Saju (de 10 años, basado en términos solares) junto al mismo eje de años",
       "Qué abre y qué exige el período por el que estás pasando ahora",
       "Los años en que cambia el escenario — una línea de tiempo de transiciones de ciclos mayores",
@@ -2798,8 +2798,8 @@ const NAKSHATRA_COPY: Partial<Record<LoadingLocale, NakshatraCopy>> = {
     dashaEasternLabel: "Ciclo de gran fortuna oriental en el mismo período ",
     dashaMapTitle: (periodCount) => `Mapa de 120 Años — ${periodCount} tramos Mahadasha`,
     dashaMapNote: (easternAvailable, easternDirection) => easternAvailable
-      ? `Toca un tramo para desplegar sus 9 tramos de Antardasha. El ciclo de gran fortuna oriental (${easternDirection}) se muestra junto en el mismo eje de años.`
-      : "Toca un tramo para desplegar sus 9 tramos de Antardasha. Vuelve a abrirlo incluyendo tu género para mostrar también el ciclo de gran fortuna oriental.",
+      ? `Toca un tramo para ver sus subperiodos de Antardasha. El ciclo de gran fortuna oriental (${easternDirection}) se muestra junto en el mismo eje de años.`
+      : "Toca un tramo para ver sus subperiodos de Antardasha. Vuelve a abrirlo incluyendo tu género para mostrar también el ciclo de gran fortuna oriental.",
     dashaCrossSellTitle: "¿Quién es quien atraviesa ese período?",
     dashaCrossSellText: "Si este mapa cubre 'cuándo', el Informe Profundo del Planeta Regente cubre 'quién'. Por eso el mismo período transcurre de forma distinta según la persona.",
     dashaCrossSellCta: "Ver el Informe Profundo del Planeta Regente",
@@ -3115,7 +3115,7 @@ const NAKSHATRA_COPY: Partial<Record<LoadingLocale, NakshatraCopy>> = {
     dashaReason: "Débloquer la Carte de Vie Dasha Nakshatra",
     dashaGateBullets: [
       "Vimshottari 120 ans — toute la période Mahadasha avec l'âge et l'année",
-      "Les 9 tranches d'Antardasha dans chaque grand cycle",
+      "Les sous-périodes d'Antardasha comprises dans les dates affichées",
       "Le cycle de grande fortune oriental Saju (10 ans, basé sur les termes solaires) sur le même axe des années",
       "Ce que la période que vous traversez maintenant ouvre et exige",
       "Les années où la scène change — une chronologie des transitions de grands cycles",
@@ -3137,8 +3137,8 @@ const NAKSHATRA_COPY: Partial<Record<LoadingLocale, NakshatraCopy>> = {
     dashaEasternLabel: "Cycle de grande fortune oriental à la même période ",
     dashaMapTitle: (periodCount) => `Carte de 120 Ans — ${periodCount} tranches Mahadasha`,
     dashaMapNote: (easternAvailable, easternDirection) => easternAvailable
-      ? `Touchez une tranche pour déployer ses 9 tranches d'Antardasha. Le cycle de grande fortune oriental (${easternDirection}) s'affiche avec sur le même axe des années.`
-      : "Touchez une tranche pour déployer ses 9 tranches d'Antardasha. Rouvrez en incluant votre genre pour afficher aussi le cycle de grande fortune oriental.",
+      ? `Touchez une période pour afficher ses sous-périodes d'Antardasha. Le cycle de grande fortune oriental (${easternDirection}) s'affiche avec sur le même axe des années.`
+      : "Touchez une période pour afficher ses sous-périodes d'Antardasha. Rouvrez en incluant votre genre pour afficher aussi le cycle de grande fortune oriental.",
     dashaCrossSellTitle: "Qui traverse cette période ?",
     dashaCrossSellText: "Si cette carte couvre le « quand », le Rapport Approfondi de la Planète Maîtresse couvre le « qui ». C'est pourquoi la même période s'écoule différemment selon les personnes.",
     dashaCrossSellCta: "Voir le Rapport Approfondi de la Planète Maîtresse",
@@ -3454,7 +3454,7 @@ const NAKSHATRA_COPY: Partial<Record<LoadingLocale, NakshatraCopy>> = {
     dashaReason: "Nakshatra Dasha-Lebenskarte freischalten",
     dashaGateBullets: [
       "Vimshottari 120 Jahre — der gesamte Mahadasha-Zeitraum mit Alter und Jahr",
-      "Alle 9 Antardasha-Abschnitte innerhalb jedes Großzyklus",
+      "Antardasha-Unterperioden im angezeigten Zeitraum",
       "Der östliche Saju-Großglückszyklus (10 Jahre, basierend auf Sonnenbegriffen), parallel auf derselben Jahresachse",
       "Was der Zeitraum, den du gerade durchläufst, eröffnet und verlangt",
       "Die Jahre, in denen sich die Bühne ändert — eine Zeitlinie der Großzyklus-Übergänge",
@@ -3476,8 +3476,8 @@ const NAKSHATRA_COPY: Partial<Record<LoadingLocale, NakshatraCopy>> = {
     dashaEasternLabel: "Östlicher Großglückszyklus zur selben Zeit ",
     dashaMapTitle: (periodCount) => `120-Jahre-Karte — ${periodCount} Mahadasha-Abschnitte`,
     dashaMapNote: (easternAvailable, easternDirection) => easternAvailable
-      ? `Tippe auf einen Abschnitt, um seine 9 Antardasha-Abschnitte zu entfalten. Der östliche Großglückszyklus (${easternDirection}) wird zusammen auf derselben Jahresachse angezeigt.`
-      : "Tippe auf einen Abschnitt, um seine 9 Antardasha-Abschnitte zu entfalten. Öffne erneut mit Geschlecht, um auch den östlichen Großglückszyklus anzuzeigen.",
+      ? `Tippe auf einen Abschnitt, um seine Antardasha-Unterperioden zu sehen. Der östliche Großglückszyklus (${easternDirection}) wird zusammen auf derselben Jahresachse angezeigt.`
+      : "Tippe auf einen Abschnitt, um seine Antardasha-Unterperioden zu sehen. Öffne erneut mit Geschlecht, um auch den östlichen Großglückszyklus anzuzeigen.",
     dashaCrossSellTitle: "Wer durchlebt diese Zeit?",
     dashaCrossSellText: "Wenn diese Karte das 'Wann' abdeckt, deckt der vertiefte Herrscherplaneten-Bericht das 'Wer' ab. Deshalb verläuft dieselbe Zeit bei verschiedenen Menschen unterschiedlich.",
     dashaCrossSellCta: "Vertieften Herrscherplaneten-Bericht ansehen",
@@ -3793,7 +3793,7 @@ const NAKSHATRA_COPY: Partial<Record<LoadingLocale, NakshatraCopy>> = {
     dashaReason: "Nakshatra Dasha-Levenskaart ontgrendelen",
     dashaGateBullets: [
       "Vimshottari 120 jaar — de hele Mahadasha-periode met leeftijd en jaar",
-      "Alle 9 Antardasha-periodes binnen elke grote cyclus",
+      "De Antardasha-subperiodes binnen de getoonde datums",
       "De oosterse Saju grote-geluk-cyclus (10 jaar, gebaseerd op zonnetermen), parallel op dezelfde jaaras",
       "Wat de periode die je nu doormaakt opent en vraagt",
       "De jaren waarin het toneel verandert — een tijdlijn van overgangen tussen grote cycli",
@@ -3815,8 +3815,8 @@ const NAKSHATRA_COPY: Partial<Record<LoadingLocale, NakshatraCopy>> = {
     dashaEasternLabel: "Oosterse grote-geluk-cyclus in dezelfde periode ",
     dashaMapTitle: (periodCount) => `120-Jaar-Kaart — ${periodCount} Mahadasha-periodes`,
     dashaMapNote: (easternAvailable, easternDirection) => easternAvailable
-      ? `Tik op een periode om de 9 Antardasha-periodes erin te ontvouwen. De oosterse grote-geluk-cyclus (${easternDirection}) wordt samen getoond op dezelfde jaaras.`
-      : "Tik op een periode om de 9 Antardasha-periodes erin te ontvouwen. Open opnieuw met je geslacht om ook de oosterse grote-geluk-cyclus te tonen.",
+      ? `Tik op een periode om de bijbehorende Antardasha-subperiodes te zien. De oosterse grote-geluk-cyclus (${easternDirection}) wordt samen getoond op dezelfde jaaras.`
+      : "Tik op een periode om de bijbehorende Antardasha-subperiodes te zien. Open opnieuw met je geslacht om ook de oosterse grote-geluk-cyclus te tonen.",
     dashaCrossSellTitle: "Wie maakt die periode door?",
     dashaCrossSellText: "Als deze kaart over 'wanneer' gaat, gaat het Verdiepte Heersende-Planeetrapport over 'wie'. Daarom verloopt dezelfde periode voor verschillende mensen anders.",
     dashaCrossSellCta: "Bekijk het Verdiepte Heersende-Planeetrapport",
@@ -4132,7 +4132,7 @@ const NAKSHATRA_COPY: Partial<Record<LoadingLocale, NakshatraCopy>> = {
     dashaReason: "Buka Kunci Peta Hidup Dasha Nakshatra",
     dashaGateBullets: [
       "Vimshottari 120 tahun — keseluruhan tempoh Mahadasha berserta umur dan tahun",
-      "Kesemua 9 tempoh Antardasha dalam setiap kitaran besar",
+      "Subtempoh Antardasha dalam julat tarikh yang dipaparkan",
       "Kitaran nasib besar Saju timur (10 tahun, berdasarkan terma suria) selari pada paksi tahun yang sama",
       "Apa yang dibuka dan dituntut oleh tempoh yang anda lalui sekarang",
       "Tahun peralihan pentas — garis masa peralihan kitaran besar",
@@ -4154,8 +4154,8 @@ const NAKSHATRA_COPY: Partial<Record<LoadingLocale, NakshatraCopy>> = {
     dashaEasternLabel: "Kitaran nasib besar timur pada tempoh sama ",
     dashaMapTitle: (periodCount) => `Peta 120 Tahun — ${periodCount} tempoh Mahadasha`,
     dashaMapNote: (easternAvailable, easternDirection) => easternAvailable
-      ? `Ketik satu tempoh untuk membentangkan 9 tempoh Antardasha di dalamnya. Kitaran nasib besar timur (${easternDirection}) akan dipaparkan bersama pada paksi tahun yang sama.`
-      : "Ketik satu tempoh untuk membentangkan 9 tempoh Antardasha di dalamnya. Buka semula dengan menyertakan jantina untuk turut memaparkan kitaran nasib besar timur.",
+      ? `Ketik satu tempoh untuk melihat subtempoh Antardasha yang berkaitan. Kitaran nasib besar timur (${easternDirection}) akan dipaparkan bersama pada paksi tahun yang sama.`
+      : "Ketik satu tempoh untuk melihat subtempoh Antardasha yang berkaitan. Buka semula dengan menyertakan jantina untuk turut memaparkan kitaran nasib besar timur.",
     dashaCrossSellTitle: "Siapakah yang melalui tempoh itu?",
     dashaCrossSellText: "Jika peta ini merangkumi 'bila', Laporan Mendalam Planet Penguasa merangkumi 'siapa'. Itulah sebabnya tempoh yang sama berlalu secara berbeza bagi setiap orang.",
     dashaCrossSellCta: "Lihat Laporan Mendalam Planet Penguasa",

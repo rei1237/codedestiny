@@ -1,6 +1,6 @@
 // 나크샤트라 다샤 인생지도 (₩15,000) — 결정론 조립 엔진.
 //
-// 비쇼타리 다샤(120년)의 마하다샤 전 구간과 그 안의 안타르다샤 9구간을 모두 펼치고,
+// 비쇼타리 다샤(120년)의 마하다샤와 표시 기간에 겹치는 안타르다샤를 펼치고,
 // 같은 연도 축에 동양 사주 대운(10년 주기)을 나란히 놓는다. LLM 을 쓰지 않는다 —
 // 같은 생년월일이면 언제나 같은 지도가 나와야 하는 재열람 콘텐츠이기 때문이다.
 //
@@ -8,10 +8,7 @@
 //   dasha     = worker/lib/vedic-derived-calculations.js buildVimshottariDasha() 결과
 //   majorLuck = worker/lib/life-book-ai-saju.js calculateLifeBookAiSaju().majorLuck (절기 기반 대운)
 //
-// 🔴 buildSubDasha 는 "지금 구간" 하나만 돌려준다. 인생지도는 전 구간이 필요하므로
-//    같은 비례식(안타르 길이 = 마하 길이 × 그라하 연수/120)을 여기서 전개한다.
-
-import { DASHA_ORDER, DASHA_YEARS, GRAHA_KO } from "./vedic-derived-calculations.js";
+import { GRAHA_KO, mahadashaForSubdivision, subDashaPeriods } from "./vedic-derived-calculations.js";
 import { getNakshatraAttributes } from "../../constants/nakshatra-attributes.js";
 
 // 다샤 기간의 성격 — 출생 차트의 지배성 해석(nakshatra-lord-report.js)과는 다른 층이다.
@@ -34,9 +31,9 @@ const DASHA_FIELD = {
   Mars: {
     title: "밀어붙이는 시기",
     focus: "실행 · 경쟁 · 개척",
-    opens: "닫혀 있던 문을 힘으로 여는 시기입니다. 창업, 이직, 기술 습득, 몸을 쓰는 성취.",
-    demands: "미루던 싸움을 하게 됩니다. 피하면 상황이 대신 밀고 들어옵니다.",
-    caution: "속도와 마찰이 함께 올라갑니다. 사고·수술·분쟁·계약 갈등이 잦아지는 구간이라 서류와 안전을 두 번 확인할 것.",
+    opens: "화성은 먼저 움직이는 힘을 상징합니다. 배우고 싶은 기술이 있다면 직접 해 볼 수 있는 작은 과제부터 골라 보세요.",
+    demands: "의견이 부딪힐 때는 지금 결정할 부분과 시간을 두고 협의할 부분을 나누면 힘을 아낄 수 있습니다.",
+    caution: "빨리 끝내고 싶은 일이 있다면 약속한 일정과 역할을 한 번 더 확인해 보세요.",
   },
   Mercury: {
     title: "말과 거래의 시기",
@@ -76,9 +73,9 @@ const DASHA_FIELD = {
   Ketu: {
     title: "덜어내는 시기",
     focus: "정리 · 내면 · 전환",
-    opens: "군더더기가 떨어져 나갑니다. 깊이 파고드는 공부와 기술, 수행, 치유의 성취.",
-    demands: "붙잡고 있던 것을 놓게 됩니다. 관계·직책·물건 중 무엇이 진짜 내 것인지 가려집니다.",
-    caution: "동기가 낮아지고 세상일이 시들해집니다. 우울로 오해하기 쉬우나 방향 전환의 신호인 경우가 많습니다.",
+    opens: "케투의 주제는 덜어내고 집중하는 일입니다. 오래 궁금했던 분야 하나를 골라 혼자 천천히 익혀 볼 수 있습니다.",
+    demands: "계속 맡아 온 역할이 있다면 아직 보람이 있는 부분과 관성으로 이어 가는 부분을 적어 보세요.",
+    caution: "일상에 흥미가 줄었을 때는 최근의 휴식과 업무량부터 살펴보세요. 힘든 마음이 오래 이어질 때는 가까운 사람에게 어떻게 지내는지 이야기해도 좋습니다.",
   },
 };
 
@@ -102,10 +99,6 @@ function toDate(value) {
   return Number.isFinite(date.getTime()) ? date : null;
 }
 
-function ymd(date) {
-  return date.toISOString().slice(0, 10);
-}
-
 function ko(lord) {
   return GRAHA_KO[lord] || lord || "";
 }
@@ -115,37 +108,21 @@ function ageAt(date, birthUtc) {
   return Math.floor((date.getTime() - birthUtc.getTime()) / MS_PER_DAY / 365.2425);
 }
 
-/**
- * 마하다샤 한 구간의 안타르다샤 9구간을 전부 전개한다.
- * buildSubDasha 와 같은 비례식이되, "현재" 하나가 아니라 전체를 돌려준다.
- */
 export function expandAntardashas(period, now) {
-  const start = toDate(period?.start);
-  const end = toDate(period?.end);
-  if (!start || !end) return [];
-  const totalMs = end.getTime() - start.getTime();
-  if (!(totalMs > 0)) return [];
-
-  const parentIndex = DASHA_ORDER.indexOf(period.lord);
-  if (parentIndex < 0) return [];
-
-  const out = [];
-  let cursor = new Date(start.getTime());
-  for (let i = 0; i < DASHA_ORDER.length; i += 1) {
-    const lord = DASHA_ORDER[(parentIndex + i) % DASHA_ORDER.length];
-    const next = new Date(cursor.getTime() + totalMs * (DASHA_YEARS[lord] / 120));
-    out.push({
+  if (!period) return [];
+  return subDashaPeriods(period).map(({ lord, start, end }) => {
+    const startMs = Date.parse(start);
+    const endMs = Date.parse(end);
+    return {
       lord,
       lordKo: ko(lord),
-      startDate: ymd(cursor),
-      endDate: ymd(next),
-      years: Math.round(((next.getTime() - cursor.getTime()) / MS_PER_DAY / 365.2425) * 100) / 100,
+      startDate: start.slice(0, 10),
+      endDate: end.slice(0, 10),
+      years: Math.round(((endMs - startMs) / MS_PER_DAY / 365.2425) * 100) / 100,
       tone: ANTAR_TONE[lord] || "",
-      isCurrent: Boolean(now && cursor <= now && now < next),
-    });
-    cursor = next;
-  }
-  return out;
+      isCurrent: Boolean(now && startMs <= now && now < endMs),
+    };
+  });
 }
 
 // 같은 연도 구간을 공유하는 사주 대운을 찾아 붙인다(겹치는 것 전부).
@@ -174,7 +151,7 @@ function buildPeriods(dasha, majorLuck, birthUtc, now) {
     const field = DASHA_FIELD[period.lord] || null;
     const startYear = start ? start.getUTCFullYear() : 0;
     const endYear = end ? end.getUTCFullYear() : 0;
-    const antardashas = expandAntardashas(period, now);
+    const antardashas = expandAntardashas(mahadashaForSubdivision(period, timeline), now);
     return {
       index,
       lord: period.lord,
@@ -237,7 +214,7 @@ function buildNarrative(periods, dasha, attrs, majorLuck) {
     paragraphs: [
       `비쇼타리 다샤는 태어난 순간 달이 어느 나크샤트라의 어디쯤에 있었는지로 시작점을 정합니다. 당신의 달은 ${attrs ? attrs.nameKo : "본명 나크샤트라"}에 있었고, 그 별의 주인인 ${ko(dasha?.firstDashaLord)}부터 120년의 순환이 시작됩니다. 태어날 때 이미 그 구간의 일부가 지나 있었으므로 첫 주기는 ${dasha?.birthDashaBalanceYears ?? "-"}년이 남은 상태에서 출발했습니다.`,
       `아홉 그라하가 정해진 순서와 정해진 길이로 돌아갑니다 — 케투 7년, 금성 20년, 태양 6년, 달 10년, 화성 7년, 라후 18년, 목성 16년, 토성 19년, 수성 17년. 합이 120년이고, 순서는 누구에게나 같습니다. 사람마다 다른 것은 어디서 시작하느냐뿐입니다.`,
-      `각 대주기는 다시 아홉 개의 부주기(안타르다샤)로 나뉘고, 그 비율도 같은 원리를 따릅니다. 아래 지도에서 대주기를 펼치면 그 안의 아홉 장면이 모두 보입니다.`,
+      `하나의 대주기는 아홉 개의 부주기(안타르다샤)로 나뉩니다. 아래 지도를 펼치면 출생일부터 120년 안에 겹치는 부주기가 보입니다. 태어날 때 이미 지나간 부주기는 첫 구간에서 생략됩니다.`,
       `한 가지만 분명히 해 두겠습니다. 다샤는 무슨 일이 일어날지를 정하지 않습니다. 어떤 종류의 과제가 표면으로 올라오는지를 말할 뿐입니다. 같은 토성 대주기가 누군가에게는 자격증과 집이 되고 누군가에게는 소모로 끝나는 이유가 여기 있습니다.`,
     ],
   });
@@ -253,7 +230,7 @@ function buildNarrative(periods, dasha, attrs, majorLuck) {
       paragraphs: [
         `지도를 읽는 가장 확실한 검증은 이미 지나온 구간을 되짚어 보는 것입니다. 맞는 것 같으면 앞으로의 구간도 같은 방식으로 읽으시면 됩니다.`,
         ...recent.map((period) => `${period.startAge}세 ~ ${period.endAge}세 · ${period.lordKo} 대주기 — ${period.title}. ${period.demands}`),
-        `기억나는 전환점이 이 경계들 근처에 있다면, 그것이 우연이 아니라 주기의 마디였을 가능성이 있습니다. 특히 대주기가 바뀌는 해의 앞뒤 1~2년은 삶의 무대가 통째로 바뀌는 구간으로 봅니다.`,
+        `전환점이 떠오르면 그때 달라진 조건도 함께 적어 보세요. 함께 일한 사람, 선택할 수 있었던 시간, 내가 맡은 역할을 곁에 적으면 주기의 상징을 내 경험에 비추어 읽기 쉽습니다.`,
       ],
     });
   }
@@ -279,9 +256,9 @@ function buildNarrative(periods, dasha, attrs, majorLuck) {
       id: "turningPoints",
       title: "무대가 바뀌는 해",
       icon: "⌖",
-      keyInsight: `대주기 전환 ${boundaries.length}회 — 앞뒤 1~2년이 실제 전환 구간입니다`,
+      keyInsight: `지도에 표시된 대주기 전환은 ${boundaries.length}회입니다`,
       paragraphs: [
-        `대주기가 바뀌는 해는 삶의 무대 자체가 교체되는 시점입니다. 직업·거주지·관계의 구성이 이 마디를 전후로 크게 달라지는 경우가 많고, 변화는 보통 경계 연도 하나가 아니라 그 앞뒤 1~2년에 걸쳐 일어납니다.`,
+        `아래 연도는 계산에서 대주기를 맡는 행성이 바뀌는 때입니다. 한 해를 골라 그때까지 이어 가고 싶은 일, 이미 조정할 필요를 느낀 일을 하나씩 떠올려 보세요.`,
         boundaries
           .map((period) => `${period.startYear}년(${period.startAge}세) — ${period.lordKo} 대주기 시작 · ${period.title}`)
           .join(" / "),
@@ -315,11 +292,11 @@ function buildNarrative(periods, dasha, attrs, majorLuck) {
     id: "practice",
     title: "지도를 쓰는 법",
     icon: "✧",
-    keyInsight: "주기가 바뀌는 해 앞뒤 1~2년이 실제로 움직일 구간입니다",
+    keyInsight: "다가오는 한 구간을 골라 내 일정과 함께 살펴보세요",
     paragraphs: [
-      `첫째, 대주기의 경계 연도를 달력에 표시해 두십시오. 큰 결정(이직·이주·결혼·창업)을 그 경계에 맞추면 흐름을 거스르지 않고 탈 수 있습니다.`,
+      `첫째, 대주기의 경계 연도를 달력에 표시해 두세요. 이직이나 이사를 생각한다면 계약 만료일, 필요한 비용, 상의할 사람의 일정도 나란히 적어 실제로 선택할 수 있는 시기를 살펴보세요.`,
       `둘째, 지금 부주기의 성격을 이번 분기의 운영 원칙으로 삼으십시오. 대주기는 몇 년짜리라 체감이 어렵지만 부주기는 몇 달에서 몇 년이라 실제로 계획에 반영됩니다.`,
-      `셋째, 주의 항목은 금지가 아니라 점검표입니다. 화성 구간에 서류를 두 번 보고 라후 구간에 손실 한도를 정해 두는 정도면 대부분의 사고는 예방됩니다.`,
+      `셋째, 주의 항목에서 오늘 해 볼 일 하나를 골라 보세요. 화성의 실행력을 읽었다면 서류에 서명하기 전에 맡은 역할을 확인하고, 라후의 확장을 읽었다면 새 일에 쓸 수 있는 시간부터 정해 두는 식입니다.`,
       `넷째, 나쁜 주기는 없습니다. 토성과 케투 구간처럼 느리고 덜어내는 시기가 인생에서 가장 단단한 것을 남기는 경우가 많습니다. 속도가 떨어졌다는 이유로 방향까지 바꾸지 마십시오.`,
       `다섯째, 이 지도는 출생 순간 달의 위치 하나로 계산됩니다. 태어난 시각이 정확할수록 경계 연도가 정확해지고, 시각이 몇 시간 어긋나면 경계가 한두 해 밀립니다. 지나온 구간이 잘 맞지 않는다면 먼저 출생 시각을 의심해 보시는 편이 순서입니다.`,
       `마지막으로, 주기가 무엇을 요구하는지 알았다고 해서 그것을 다 해야 하는 것은 아닙니다. 요구를 알고 있으면 언제 힘을 쓰고 언제 아껴야 하는지가 정해집니다. 이 지도가 실제로 쓰이는 지점은 거기입니다.`,

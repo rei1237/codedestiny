@@ -4,7 +4,7 @@ import {buildZiweiLoveCompatibility} from '../../lib/master-love-codex-compat.js
 import {ziweiRelationshipClock} from './ziwei/relationship-clock';
 import {aspectBetween,locateHouseByCusps} from '../../lib/swiss-ephemeris.js';
 import {ashtakutaFromMoon} from '../../lib/nakshatra-ashtakuta.js';
-import {nakshatraInfo,buildSubDasha} from '../../lib/vedic-derived-calculations.js';
+import {nakshatraInfo,buildSubDasha,mahadashaForSubdivision} from '../../lib/vedic-derived-calculations.js';
 
 import {context} from './shared/domain';
 import type {BirthProfile,DomainContext} from './shared/contracts';
@@ -60,8 +60,9 @@ function vedicBasis(c:any){
 }
 function vedicPeriods(c:any,asOf:string){
  const start=Date.parse(asOf+'T00:00:00Z'),end=Date.UTC(Number(asOf.slice(0,4))+2,0,1),out:any[]=[];
- for(const p of c.dasha?.periods||c.dasha?.timeline||c.vimshottariDasha?.periods||[]){
-  const parent={lord:p.lord,start:p.start||p.startDate,end:p.end||p.endDate};
+ const periods=c.dasha?.periods||c.dasha?.timeline||c.vimshottariDasha?.periods||[];
+ for(const p of periods){
+  const parent=mahadashaForSubdivision(p,periods);
   let cursor=Math.max(start,Date.parse(parent.start));const until=Math.min(end,Date.parse(parent.end));
   for(let i=0;i<9&&cursor<until;i++){
    const child=buildSubDasha(parent,new Date(cursor));if(!child)break;

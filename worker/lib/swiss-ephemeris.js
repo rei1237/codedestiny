@@ -144,6 +144,7 @@ function resolveSwissAssetOrigin(env, options = {}) {
 
 
 function parseNumber(value, fallback = NaN) {
+  if (typeof value !== "number" && !(typeof value === "string" && value.trim())) return fallback;
   const n = Number(value);
   return Number.isFinite(n) ? n : fallback;
 }
@@ -178,7 +179,7 @@ function createSwissWesternUnavailableError(error) {
 }
 
 function parsePlanetLongitude(value) {
-  const n = Number(value);
+  const n = parseNumber(value);
   return Number.isFinite(n) ? nd(n) : NaN;
 }
 
@@ -197,12 +198,12 @@ function normalizeExternalVedicPayload(payload = {}) {
     return null;
   }
 
-  const ayanamsa = Number(payload?.ayanamsa);
+  const ayanamsa = parseNumber(payload?.ayanamsa);
   if (!Number.isFinite(ayanamsa)) {
     return null;
   }
 
-  const ascendantSidereal = Number(payload?.ascendantSidereal);
+  const ascendantSidereal = parsePlanetLongitude(payload?.ascendantSidereal);
   const retrogradeRaw = payload?.retrograde && typeof payload.retrograde === "object" ? payload.retrograde : {};
   const retrograde = {};
   for (const [name] of VEDIC_PLANETS) {
@@ -221,28 +222,26 @@ function normalizeExternalVedicPayload(payload = {}) {
 function normalizeExternalWesternPayload(payload = {}) {
   const rawPlanets = payload?.planets && typeof payload.planets === "object" ? payload.planets : {};
   const rawHouseCusps = Array.isArray(payload?.houseCusps) ? payload.houseCusps : [];
-  const houseCusps = rawHouseCusps
-    .map((value) => nd(value))
-    .filter((value) => Number.isFinite(value))
-    .slice(0, 12);
+  const houseCusps = rawHouseCusps.slice(0, 12).map(parsePlanetLongitude);
 
   const ascLon = parsePlanetLongitude(payload?.ascendant?.longitude ?? payload?.ascendant?.lon ?? payload?.ascendant);
   const mcLon = parsePlanetLongitude(payload?.midheaven?.longitude ?? payload?.midheaven?.lon ?? payload?.midheaven);
 
-  if (!Number.isFinite(ascLon) || !Number.isFinite(mcLon) || houseCusps.length !== 12) {
+  if (!Number.isFinite(ascLon) || !Number.isFinite(mcLon) || houseCusps.length !== 12 || !houseCusps.every(Number.isFinite)) {
     return null;
   }
 
   const planets = {};
   for (const [name] of WESTERN_PLANETS) {
-    const raw = rawPlanets[name] || rawPlanets[name.toLowerCase()] || null;
+    const raw = rawPlanets[name] ?? rawPlanets[name.toLowerCase()];
     const lon = parsePlanetLongitude(raw?.longitude ?? raw?.lon ?? raw?.lambda ?? raw);
     if (!Number.isFinite(lon)) return null;
 
-    const speedLongitude = Number(raw?.speedLongitude ?? raw?.speed ?? raw?.spd);
+    const speedLongitude = parseNumber(raw?.speedLongitude ?? raw?.speed ?? raw?.spd);
+    const house = parseNumber(raw?.house);
     planets[name] = {
       ...signInfo(lon, ascLon),
-      house: Number.isFinite(Number(raw?.house)) ? Number(raw.house) : locateHouseByCusps(lon, houseCusps),
+      house: Number.isInteger(house) && house >= 1 && house <= 12 ? house : locateHouseByCusps(lon, houseCusps),
       speedLongitude: Number.isFinite(speedLongitude) ? Math.round(speedLongitude * 1000000) / 1000000 : null,
       retrograde: typeof raw?.retrograde === "boolean"
         ? raw.retrograde
@@ -263,7 +262,7 @@ function normalizeExternalWesternPayload(payload = {}) {
         p1: String(aspect?.p1 || aspect?.planetA || "").trim(),
         p2: String(aspect?.p2 || aspect?.planetB || "").trim(),
         type: String(aspect?.type || "").trim(),
-        orb: Number(aspect?.orb),
+        orb: parseNumber(aspect?.orb),
       }))
       .filter((aspect) => aspect.p1 && aspect.p2 && aspect.type && Number.isFinite(aspect.orb))
     : [];
