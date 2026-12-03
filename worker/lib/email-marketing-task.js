@@ -14,6 +14,7 @@ import { recordEmailMarketingConsent } from './email-marketing-consent.js';
 import { createUnsubscribeToken } from './email-marketing-token.js';
 import { buildConsentResultNotice, buildMarketingEmail, buildReconfirmNotice, unsubscribeUrlFor } from './email-marketing-template.js';
 import { sendEmail } from './resend.js';
+import { scheduledEmailKey } from './scheduled-email-key.js';
 import { BRAND_FACTS } from '../../lib/brand/brand-facts.mjs';
 import { escapeTelegramHtml, sendTelegramMessage } from './telegram.js';
 import {
@@ -83,6 +84,7 @@ async function runNotices(env, { now, deadline, sleep, fetchImpl }) {
   const jobs = [
     ...pending.map(p => ({
       kind: 'consentNotices', id: String(p._id),
+      occurrence: p.noticePendingAt,
       claim: { filter: { _id: p._id, noticePendingAt: p.noticePendingAt }, update: { $unset: { noticePendingAt: '' } } },
       rollback: { filter: { _id: p._id, noticePendingAt: { $exists: false } }, update: { $set: { noticePendingAt: p.noticePendingAt } } },
       build: () => buildConsentResultNotice({ env, granted: p.consent?.granted === true, at: p.consent?.at || p.noticePendingAt }),
@@ -91,6 +93,7 @@ async function runNotices(env, { now, deadline, sleep, fetchImpl }) {
       const next = new Date(now.getTime() + RECONFIRM_INTERVAL_MS);
       return {
         kind: 'reconfirmNotices', id: String(p._id),
+        occurrence: p.reconfirmDueAt,
         claim: { filter: { _id: p._id, 'consent.granted': true, reconfirmDueAt: p.reconfirmDueAt }, update: { $set: { reconfirmDueAt: next } } },
         rollback: { filter: { _id: p._id, reconfirmDueAt: next }, update: { $set: { reconfirmDueAt: p.reconfirmDueAt } } },
         build: () => buildReconfirmNotice({ env, consentAt: p.consent?.at }),
@@ -103,7 +106,10 @@ async function runNotices(env, { now, deadline, sleep, fetchImpl }) {
     if (!claimed.modifiedCount) continue;
     const user = users.get(job.id);
     if (!user || user.status === 'withdrawn' || !isUsableMarketingEmail(user.email)) { summary.skipped += 1; continue; }
-    const result = await sendEmail(env, { to: user.email, from: MARKETING_FROM, ...job.build() });
+    const result = await sendEmail(env, {
+      to: user.email, from: MARKETING_FROM, ...job.build(),
+      idempotencyKey: scheduledEmailKey(job.kind, job.id, job.occurrence),
+    });
     if (result.ok) summary[job.kind] += 1;
     else {
       summary.failed += 1;
@@ -162,6 +168,7 @@ async function runWeekly(env, { now, deadline, sleep, fetchImpl }) {
     const mail = buildMarketingEmail({ env, campaign, weekKey, unsubscribeUrl });
     const result = await sendEmail(env, {
       to: user.email, from: MARKETING_FROM, ...mail,
+      idempotencyKey: scheduledEmailKey('weekly-campaign', id, weekKey),
       headers: { 'List-Unsubscribe': `<${unsubscribeUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
     });
     if (result.ok) summary.sent += 1;

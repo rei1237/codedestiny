@@ -19,7 +19,7 @@ const subscriptionFind = jest.fn();
 const subscriptionUpdateOne = jest.fn(async () => ({}));
 const sendEmail = jest.fn();
 
-let runDailyFortuneTask;
+let runDailyFortuneTask, sendSingleFortune;
 let clock;
 let realDateNow;
 let lastQuery;
@@ -56,7 +56,7 @@ beforeAll(async () => {
     })),
     jest.unstable_mockModule("../../worker/lib/resend.js", () => ({ sendEmail })),
   ]);
-  ({ runDailyFortuneTask } = await import("../../worker/lib/daily-fortune-task.js"));
+  ({ runDailyFortuneTask, sendSingleFortune } = await import("../../worker/lib/daily-fortune-task.js"));
 });
 
 beforeEach(() => {
@@ -73,6 +73,26 @@ beforeEach(() => {
 
 afterEach(() => {
   Date.now = realDateNow;
+});
+
+test("같은 날짜의 첫 메일과 배치는 응답 유실 뒤 같은 키로 복원하고, 다른 독자·날짜·명식은 구별한다", async () => {
+  const [subscriber, other] = makeSubscribers(2);
+  const accepted = new Map();
+  sendEmail.mockImplementation(async (_env, mail) => {
+    const repeated = accepted.has(mail.idempotencyKey);
+    if (repeated) expect(accepted.get(mail.idempotencyKey)).toEqual(mail);
+    accepted.set(mail.idempotencyKey, mail);
+    return repeated ? { ok: true, status: 200 } : { ok: false, status: 0, error: "response_lost" };
+  });
+  const day = { todayKey: "2026-12-03" };
+  expect((await sendSingleFortune({}, subscriber, day)).status).toBe("error");
+  expect((await sendSingleFortune({}, subscriber, { ...day, skipIfSentToday: true })).status).toBe("sent");
+  await sendSingleFortune({}, other, day);
+  await sendSingleFortune({}, subscriber, { todayKey: "2026-12-04" });
+  const changed = { ...subscriber, sajuSnapshot: { pillars: { d: { g: "갑", j: "자" } } } };
+  await sendSingleFortune({}, changed, day);
+  expect(accepted.size).toBe(4);
+  for (const key of accepted.keys()) expect(key).toMatch(/^daily-fortune\/[a-f0-9]{64}$/);
 });
 
 test("🔴 오늘 아직 못 받은 사람이 앞에 오도록 lastSentAt 오름차순으로 읽는다", async () => {
