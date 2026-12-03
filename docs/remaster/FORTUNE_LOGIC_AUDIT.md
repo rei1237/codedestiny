@@ -38,8 +38,30 @@
 
 상품 설명과 펼침 안내에서도 항상 아홉 구간이 표시된다는 문장을 고쳤다. 12개 로케일의 설명과 동양 대운 표시 여부 두 가지를 실제 번역 함수로 실행했다. [나크샤트라 화면 문구](../../app/nakshatra/_lib/copy.ts)
 
+### 무료 명식의 오행과 무료 명리 타로 세 장
+
+| 고정 입력 | 수정 전 화면 | 수정 후 확인 |
+|---|---|---|
+| 무료 명식, 양력 2000-03-03 14:30 | 원국의 흙과 쇠가 3글자씩인데 흙만 최다라고 소개했다. 불의 부재로 함께 지낼 때 편한 사람까지 단정했다. | 여덟 글자에서 흙(土)·쇠(金)가 각각 3글자이며 불이 겉글자에 보이지 않는다고 읽는다. 강점 설명은 평소 어떤 힘을 자주 쓰는지 묻는 문장으로 바꿨다. |
+| 같은 계산기의 양력 2000-03-27, 시각 미상 | 나무·흙·쇠가 각각 2글자인데 나무만 최다였다. | 시주를 뺀 여섯 글자를 근거로 세 오행을 함께 보여 준다. 2000-03-05 14:30처럼 다섯 오행이 모두 있을 때에는 실제 분포를 밝히고 적응력 예측을 덜었다. |
+| 무료 명리 타로 시험 분야, 세계 정방향을 첫째 또는 둘째 자리에 배치 | 핵심 풀이와 행동 조언이 같은 문구를 사용해 두 문장이 연달아 두 번 나왔다. | 한 번만 싣고 카드·자리·방향과 종합 조언을 유지한다. |
+| 재회 분야, 연인·태양·컵 2 정방향 | 연인과 컵 2가 상대의 끌림이 남았다는 같은 문장을 썼고, 태양은 밝게 다가가면 마음이 통한다고 했다. | 연인은 다시 만나고 싶은 이유와 피하고 싶은 상황, 태양은 함께 웃었던 기억과 대화 후 기다리는 행동, 컵 2는 실제로 주고받은 연락과 약속을 읽는 기준을 제시한다. |
+
+무료 명식의 기본 폼과 단계형 화면을 모의 DOM에서 제출했고, 날짜·시각 사례는 달력 엔진으로 별도 계산했다. 명리 타로의 실제 결과 컴포넌트에 수정 전후 해석을 렌더링해 재회 표본의 세 자리와 시험 표본의 세계 자리만 달라졌음을 확인했다. 화면이 가져오는 정본과 셸의 두 공개 사본은 각각 바이트까지 일치한다. 생성 데이터에서 달라진 필드는 세 카드의 정방향 재회 문장이다. [무료 명식 원고](../../lib/free-saju/copy.ts) · [명리 타로 화면](../../app/tarot/mingri/MingriTarotGuided.tsx) · [타로 카드 원고](../../lib/tarot/rich-card-meanings.mjs) · [세 장의 해석](../../js/core/tarot/master-reading.mjs)
+
+78장 각각을 정·역, 8분야, 세 자리에 놓고 나머지 두 장을 고정한 3,744개 자리별 본문에서 같은 문장의 완전 중복은 0건이었다. 동의어 반복, 모든 세 장의 조합 또는 전 상품의 독서 평가는 이 표본에 포함되지 않는다.
+
+### 십이지신 천운 타로의 가격과 올해 결과 다시 보기
+
+`tarot-year-fortune`의 과거 가격표에는 5,000원이 기록돼 있다. 현재 정책은 무료이며 같은 요청에서 열두 달 카드, 분야별 해석과 전환점을 함께 받는다. 현재 결과 화면은 `categoryReadings`의 12항목을 읽고, 구형 결과용 `categoryReading`에는 여덟 항목이 있다. 랜딩의 ‘5,000원 상담’과 ‘프리미엄 결과’를 고치고 12개 언어의 첫 설명에 정책과 공통 번역에서 구한 가격을 표시했다. [가격 기록](../../worker/lib/paid-feature-registry.js) · [현재 무료 정책](../../lib/payment/free-fortune-policy.mjs) · [연간 타로 라우트](../../worker/routes/tarot.js) · [연간 해석과 구형 본문 호환](../../lib/tarot/tarot-year-premium.mjs) · [랜딩](../../app/tarot/year/page.tsx)
+
+새 결과는 로그인 여부와 관계없이 `stored: false`, `persisted: false`로 전달된다. 브라우저는 게스트 또는 로그인한 사용자 ID와 연도를 조합한 키로 보관한다. 이전에 계정에 보관한 올해의 서버 결과가 있으면 먼저 열고, 없거나 조회에 실패하면 같은 소유자의 브라우저 사본을 읽는다. 기존의 계정 자동 저장 안내를 이 동작에 맞췄다. [저장·복원과 결과 표시](../../js/tarot-year-fortune-experience.js) · [이전 기록 조회](../../worker/routes/tarot.js) · [랜딩·복원 회귀](../../__tests__/ui/tarot-year-public-result.test.mjs)
+
 ## 재현할 검사
 
+- `node --require ./scripts/lib/mock-network-guard.cjs --test __tests__/ui/tarot-year-public-result.test.mjs __tests__/ui/consultation-price-display.test.mjs` 8/8 통과. 실제 랜딩과 공통 컴포넌트를 한국어·영어·일본어·중국어 간체 경로에서 렌더링했고, 12개 번역의 무료 가격·브라우저 안내와 게스트·계정 간 복원을 검사했다.
+- `node scripts/run-mock-tests.mjs jest --runInBand --silent --runTestsByPath __tests__/worker/free-promo-c1-route-bypass.test.js __tests__/worker/tarot-year-premium.test.js __tests__/worker/tarot-year.roundtrips.test.js` 17/17 통과. 공개 응답의 월별·분야별 해석, 이전 판본 호환과 저장 왕복을 확인했다.
+- `node --require ./scripts/lib/mock-network-guard.cjs --test __tests__/ui/free-saju-form.behavior.test.mjs __tests__/ui/free-saju-entry-route.test.mjs __tests__/ui/tarot-master-reading.test.mjs __tests__/ui/mingri-free-three.test.mjs __tests__/ui/daily-tarot-guided.behavior.test.mjs` 45/45 통과. `node scripts/build-tarot-master-data.mjs --check`로 생성 원고를 확인했다.
 - `node scripts/run-mock-tests.mjs jest --runTestsByPath __tests__/worker/vedic-ai-chart.test.js __tests__/worker/swiss-external-chart.test.js __tests__/lib/vedicSwissChart.test.js __tests__/worker/nakshatra-premium-birth-unlock.test.js`
 - `node --require ./scripts/lib/mock-network-guard.cjs scripts/verify-nakshatra-premium.mjs`
 - `node --require ./scripts/lib/mock-network-guard.cjs scripts/verify-sukuyo-role-direction.mjs` 통과. 순행 거리 27개 각각에서 자리·관계명 정본이 일치했다.
