@@ -8,7 +8,7 @@ export {products} from './worker/yeongnyangi/payments/catalog';
 export {questionManifest,QUESTION_POLICY_VERSION} from './worker/yeongnyangi/fortune/ask/question-policy';
 export {lifeConsultationManifest} from './worker/yeongnyangi/fortune/life-consultation';
 export {consultationKinds,consultationManifest,consultationDomain,supportsKind} from './worker/yeongnyangi/fortune/consultation-kinds';
-export {withQuestionTier,hasQuestionTier,QUESTION_TIER_V2_ENABLED,QUESTION_TIER_VERSION,QUESTION_TIER_COPY} from './worker/yeongnyangi/fortune/question-tier';
+export {withQuestionTier,hasQuestionTier,QUESTION_TIER_MINIMUM_RATIO,questionTierLengthContract,QUESTION_TIER_V2_ENABLED,QUESTION_TIER_VERSION,QUESTION_TIER_COPY} from './worker/yeongnyangi/fortune/question-tier';
 export {baseChapters,assignBaseChapters} from './worker/yeongnyangi/fortune/base-chapters';
 export {selectChapterFacts} from './worker/yeongnyangi/fortune/chapter-facts';`,resolveDir:process.cwd(),loader:'ts'},
  bundle:true,platform:'node',format:'esm',write:false,logLevel:'error'});
@@ -22,11 +22,12 @@ const questionPlan=fish=>m.lifeConsultationManifest(single(fish),m.questionManif
 const fusionPlan=fish=>{const p=m.products.find(x=>x.fishId===fish&&x.readingKind!=='single');return [p,m.lifeConsultationManifest(p,m.consultationManifest(p))];};
 const on={domain:'saju',asOf:TODAY,enabled:true};
 
-test('플래그는 기본으로 꺼져 있고, 꺼져 있으면 manifest 가 그대로다', () => {
- assert.equal(m.QUESTION_TIER_V2_ENABLED,false);
+test('플래그는 켜져 있고(2026-12-03), 꺼서 부르면 manifest 가 그대로다', () => {
+ assert.equal(m.QUESTION_TIER_V2_ENABLED,true);
  for(const fish of ['mackerel','salmon','flounder','tuna']){
   const rows=questionPlan(fish);
-  assert.deepEqual(m.withQuestionTier(rows,fish,{domain:'saju',asOf:TODAY}),rows);
+  assert.deepEqual(m.withQuestionTier(rows,fish,{domain:'saju',asOf:TODAY,enabled:false}),rows);
+  assert.equal(m.hasQuestionTier(m.withQuestionTier(rows,fish,{domain:'saju',asOf:TODAY})),true,'기본 호출은 계약을 붙인다');
   assert.equal(m.hasQuestionTier(rows),false);
  }
 });
@@ -44,6 +45,22 @@ test('켜면 장 수는 그대로이고, 모든 장이 계약 핀과 기본 장 
  }
 });
 
+test('질문 계층 장은 프롬프트 분량 계약에만 목표 하한의 80% 하한을 싣고 manifest 는 그대로다(분량 부족 2026-12-03)', () => {
+ assert.equal(m.QUESTION_TIER_MINIMUM_RATIO,.8);
+ for(const fish of ['mackerel','salmon','flounder','tuna']){
+  const rows=questionPlan(fish),tiered=m.withQuestionTier(rows,fish,on);
+  for(const [i,row] of tiered.entries()){
+   assert.equal(row.minimumChars,rows[i].minimumChars,'manifest 하한은 바꾸지 않는다');
+   assert.deepEqual(row.sections,rows[i].sections,'manifest 소절은 바꾸지 않는다');
+   const contract=m.questionTierLengthContract(row),low=row.targetChars?.[0]||0;
+   if(low)assert.ok(contract.minimum>0&&contract.minimum<=low*.8,fish+' '+row.key+' 장 하한 '+contract.minimum+'/'+low);
+   assert.ok(contract.minimum>=(row.minimumChars||0),'기존 하한을 낮추지 않는다');
+   for(const section of contract.sections||[]){const sl=section.targetChars?.[0]||0;if(sl)assert.ok(section.minimumChars>0&&section.minimumChars<=sl*.8,fish+' '+row.key+' 소절 하한');}
+   assert.deepEqual(m.questionTierLengthContract(rows[i]),{minimum:rows[i].minimumChars||0,sections:rows[i].sections},'계약 없는 장은 그대로');
+  }
+  assert.match(tiered.find(r=>r.layoutRole==='answer').focus,/minimumChars 이상/);
+ }
+});
 test('질문 답 장의 깊이는 등급마다 다르고, 추가 장은 질문 계층 역할을 받는다', () => {
  const answer=fish=>m.withQuestionTier(questionPlan(fish),fish,on).find(r=>r.layoutRole==='answer').focus;
  assert.match(answer('mackerel'),/근거 하나/);

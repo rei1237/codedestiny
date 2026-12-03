@@ -12,8 +12,6 @@ import path from 'node:path';
 // Engine facts, request identities and the original catalog manifests stay fixed.
 // A legacy-client label below means a new request without a consultation kind;
 // it is not a previously purchased and stored reading.
-// 2026-12-03: full-cycle Vedic subperiods and original Moon longitude change only the
-// request hashes of 15 Vedic-bearing rows. All IDs, preparations, bodies and manifests stay.
 // Post-pilot native-only preparation omits the separate hub for new single-system legacy-client/ask requests;
 // 42 prepare and 25 mock-body hashes change, while all IDs/catalog manifests and fusion preparations stay fixed.
 // The evidence-language writing contract changes all 123 new concise request hashes.
@@ -401,18 +399,18 @@ const EXPECTED = {
  "tarot_tuna:career": "9f2b96b69e7e b5ef3309459d 01009f5a8145 b6ce71632f30 8b7cba3384f8",
  "tarot_tuna:money": "8c537b6a25d0 b85615478d7b 7b0dae28ce28 f4fe4398c3e2 3f92ccf43eb9",
  "tarot_tuna:healing": "95237eaf1eb6 fa91130f087d c9381592aaa5 7968e7e88f17 65e3551e850c",
- "fusion_saju_ziwei:legacy": "d8a3a1b9dc9e e86b8873564a b200a659dc5d 01b8c0a26570 8d73543657a4",
- "fusion_saju_ziwei:personal": "0c259c5813bd 46e9a493b4ea 0246882f1154 33a48af766c5 bfa4f82013fa",
- "fusion_saju_ziwei:ask": "f3f3931e2b47 7c3003991af5 b2d7a7fb5ae0 fd347c018553 8d73543657a4",
- "fusion_sukuyo_vedic:legacy": "b9668808c61a f93e0c39ed59 63b69d465003 777c928aa521 f5e2367a6a10",
- "fusion_sukuyo_vedic:personal": "7c34cff54083 04756d50a049 e2db4f63de14 d5e790d36a90 defabda6a501",
- "fusion_sukuyo_vedic:ask": "ea9582fba459 2081966e849a d026797211fd 7806e922d736 f5e2367a6a10",
- "fusion_astrology_tarot:legacy": "7eb0f10d7751 9be8042016cf 71d787ea5574 7fc900749a45 25e4aacb63c5",
- "fusion_astrology_tarot:personal": "e3271cce5dca 80f0050263ff 9523974247af 9ca60a986a60 656712d72276",
- "fusion_astrology_tarot:ask": "9c36a035236e fa657fa03143 bf7c0b6e12b9 8651d7d795ed 25e4aacb63c5",
- "fusion_all:legacy": "dce6cef7628a 61327d7b7d5a 1d7db4c702a4 a708693f6272 41723e0e4970",
- "fusion_all:personal": "6c1cec6e4f99 731370eb39c7 8b44226b46a7 c2b8f09b3c41 8d19aca0ff68",
- "fusion_all:ask": "19a87fc0d85a 6d89d343becb 49c294f117fc 72b9c0252d57 41723e0e4970",
+ "fusion_saju_ziwei:legacy": "d8a3a1b9dc9e 222bacc8f65d f3ad08c48dea 7d0749707b7b 8d73543657a4",
+ "fusion_saju_ziwei:personal": "0c259c5813bd 2347ffee1478 c009860c3ede cbccac06b410 bfa4f82013fa",
+ "fusion_saju_ziwei:ask": "f3f3931e2b47 d051e560e074 593ad011a9e8 012384bdd579 8d73543657a4",
+ "fusion_sukuyo_vedic:legacy": "b9668808c61a 73e9442cd2bf 364cc19f9ee6 777c928aa521 f5e2367a6a10",
+ "fusion_sukuyo_vedic:personal": "7c34cff54083 1586d61e9075 93426b151553 d5e790d36a90 defabda6a501",
+ "fusion_sukuyo_vedic:ask": "ea9582fba459 942e4f79d68c 9a6d989a00fc 7806e922d736 f5e2367a6a10",
+ "fusion_astrology_tarot:legacy": "7eb0f10d7751 5a2295906eb8 48d1c16a703b 7fc900749a45 25e4aacb63c5",
+ "fusion_astrology_tarot:personal": "e3271cce5dca 180bde4a6c38 5a5b2ae9e47f 9ca60a986a60 656712d72276",
+ "fusion_astrology_tarot:ask": "9c36a035236e bd54714912f4 8b20bed065ce 8651d7d795ed 25e4aacb63c5",
+ "fusion_all:legacy": "dce6cef7628a e1a1da5c12e3 2fa3a8223311 354848936915 41723e0e4970",
+ "fusion_all:personal": "6c1cec6e4f99 28d9d06b8311 5cbb51cd4469 54a2e0cbbd01 8d19aca0ff68",
+ "fusion_all:ask": "19a87fc0d85a 1c00dcfa1755 51529185e515 5662797e51cd 41723e0e4970",
  "saju_salmon@timeUnknown": "17320ec62b87 0fcf718068e3 aaf9ae7d712c c6146193713a -",
  "saju_salmon@timeUnknown:ask": "a8825288a49a 3f3ab794ac18 39ea94b73736 d8b9b75be424 -",
  "ziwei_salmon@noPlace": "b677ba32df09 e3fb22b2581f 5515a7fa7db7 58713471d73f -",

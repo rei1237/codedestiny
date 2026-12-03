@@ -359,7 +359,10 @@ test('v3 direct answer carries review conditions, distinct foundation facts and 
  for(const productId of ['fusion_saju_ziwei','fusion_sukuyo_vedic','fusion_astrology_tarot','fusion_all']){
   const row=await prepare(productId,'ask'),chapter=row.snapshot.manifest[0];
   const request=await captureRequest(row,chapter,true),rules=JSON.parse(request.domainRules);
-  assert.deepEqual(rules.sectionContract,chapter.sections,'all required sections survive the compact chapter projection');
+  const bare=sections=>sections.map(({minimumChars,...rest})=>rest);
+  assert.deepEqual(bare(rules.sectionContract),bare(chapter.sections),'all required sections survive the compact chapter projection');
+  // 질문 계층 장(2026-12-03)은 프롬프트 소절 하한만 목표 하한의 80%로 싣는다. manifest 하한 0은 그대로다.
+  assert.ok(rules.sectionContract.every((section,i)=>section.minimumChars===(chapter.questionTier?Math.floor(section.targetChars[0]*.8):chapter.sections[i].minimumChars)));
   assert.equal(rules.narrativeTask,chapter.focus);
   assert.deepEqual(rules.excludedSubjects,chapter.excludes);
   assert.equal(rules.periodScope,chapter.periodScope);
