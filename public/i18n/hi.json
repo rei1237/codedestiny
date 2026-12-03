@@ -2227,7 +2227,7 @@
       "fishName": "फॉर्च्यून फिश",
       "fishDesc": "छोटी सुनहरी मछली की चाल से आज का मन जानें",
       "omikujiName": "ओमिकुजी",
-      "omikujiDesc": "आज की भाग्य-पर्ची निकालें",
+      "omikujiDesc": "आज की भाग्य-पर्ची निकालें (कोरियाई में)",
       "typeDesc": "आप किस तरह के हैं? दोस्तों से स्वभाव तुलना करें",
       "teaLeafName": "चाय की पत्तियों की व्याख्या",
       "teaLeafDesc": "चाय की पत्तियों के आकार में आज का संकेत देखें",
@@ -17882,13 +17882,13 @@
     },
     "emoi_omikuji_v2_html": {
       "fallbackTitle": "Emoi Omikuji",
-      "tagline": "Draw a fortune slip and read a message to reflect on your day.",
-      "premiumIntro": "Draw a fortune slip and read a message to reflect on your day.",
+      "tagline": "Draw a fortune slip and read today’s message in Korean.",
+      "premiumIntro": "Draw a fortune slip and read today’s message in Korean.",
       "fallbackCta": "Draw today’s slip",
       "premiumOutcomes": {
         "0": "Treat the result as a light reference and consider your circumstances when making important decisions."
       },
-      "headline": "Draw a fortune slip and read a message to reflect on your day.",
+      "headline": "Draw a fortune slip and read today’s message in Korean.",
       "badge": "Today’s slip"
     },
     "saju_fpti": {

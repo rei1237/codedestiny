@@ -2227,7 +2227,7 @@
       "fishName": "幸運魚",
       "fishDesc": "從小金魚的動作中感受今日心情",
       "omikujiName": "御神籤",
-      "omikujiDesc": "抽取今日的一籤",
+      "omikujiDesc": "抽一支今日運勢籤（韓文）",
       "typeDesc": "我是哪種類型？與朋友比較性格",
       "teaLeafName": "英式茶葉占卜",
       "teaLeafDesc": "從茶葉的形狀中尋找今日提示",
@@ -17882,13 +17882,13 @@
     },
     "emoi_omikuji_v2_html": {
       "fallbackTitle": "Emoi御神籤",
-      "tagline": "從籤筒中抽出今日的一籤，讀一段回顧當天的寄語。",
-      "premiumIntro": "從籤筒中抽出今日的一籤，讀一段回顧當天的寄語。",
+      "tagline": "從籤筒中抽出今天的一籤，讀一段韓文籤語，回顧今天的心情。",
+      "premiumIntro": "從籤筒中抽出今天的一籤，讀一段韓文籤語，回顧今天的心情。",
       "fallbackCta": "抽取今日一籤",
       "premiumOutcomes": {
         "0": "結果僅作輕鬆參考，重要決定請結合自己的實際情況考慮。"
       },
-      "headline": "從籤筒中抽出今日的一籤，讀一段回顧當天的寄語。",
+      "headline": "從籤筒中抽出今天的一籤，讀一段韓文籤語，回顧今天的心情。",
       "badge": "今日一籤"
     },
     "saju_fpti": {

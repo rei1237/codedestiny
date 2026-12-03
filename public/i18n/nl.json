@@ -2227,7 +2227,7 @@
       "fishName": "Geluksvis",
       "fishDesc": "Lees de stemming van vandaag in de bewegingen van een goudvisje",
       "omikujiName": "Omikuji",
-      "omikujiDesc": "Trek je geluksbriefje voor vandaag",
+      "omikujiDesc": "Trek je geluksbriefje voor vandaag (in het Koreaans)",
       "typeDesc": "Welk type ben jij? Vergelijk eigenschappen met vrienden",
       "teaLeafName": "Theebladeren lezen",
       "teaLeafDesc": "Vind een hint voor vandaag in de vormen van theebladeren",
@@ -17882,13 +17882,13 @@
     },
     "emoi_omikuji_v2_html": {
       "fallbackTitle": "Emoi Omikuji",
-      "tagline": "Draw a fortune slip and read a message to reflect on your day.",
-      "premiumIntro": "Draw a fortune slip and read a message to reflect on your day.",
+      "tagline": "Draw a fortune slip and read today’s message in Korean.",
+      "premiumIntro": "Draw a fortune slip and read today’s message in Korean.",
       "fallbackCta": "Draw today’s slip",
       "premiumOutcomes": {
         "0": "Treat the result as a light reference and consider your circumstances when making important decisions."
       },
-      "headline": "Draw a fortune slip and read a message to reflect on your day.",
+      "headline": "Draw a fortune slip and read today’s message in Korean.",
       "badge": "Today’s slip"
     },
     "saju_fpti": {

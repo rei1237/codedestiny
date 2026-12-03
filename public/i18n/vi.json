@@ -2227,7 +2227,7 @@
       "fishName": "Cá may mắn",
       "fishDesc": "Đọc tâm trạng hôm nay qua chuyển động cá vàng",
       "omikujiName": "Omikuji",
-      "omikujiDesc": "Rút một quẻ cho hôm nay",
+      "omikujiDesc": "Rút quẻ hôm nay (bằng tiếng Hàn)",
       "typeDesc": "Bạn thuộc kiểu nào? So sánh với bạn bè",
       "teaLeafName": "Bói lá trà Anh",
       "teaLeafDesc": "Tìm gợi ý hôm nay từ hình dáng lá trà",
@@ -17882,13 +17882,13 @@
     },
     "emoi_omikuji_v2_html": {
       "fallbackTitle": "Emoi Omikuji",
-      "tagline": "Draw a fortune slip and read a message to reflect on your day.",
-      "premiumIntro": "Draw a fortune slip and read a message to reflect on your day.",
+      "tagline": "Draw a fortune slip and read today’s message in Korean.",
+      "premiumIntro": "Draw a fortune slip and read today’s message in Korean.",
       "fallbackCta": "Draw today’s slip",
       "premiumOutcomes": {
         "0": "Treat the result as a light reference and consider your circumstances when making important decisions."
       },
-      "headline": "Draw a fortune slip and read a message to reflect on your day.",
+      "headline": "Draw a fortune slip and read today’s message in Korean.",
       "badge": "Today’s slip"
     },
     "saju_fpti": {
