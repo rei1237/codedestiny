@@ -1,6 +1,6 @@
 import PolicyGuide, { policyPageClass } from "../components/PolicyGuide";
 import Link from "next/link";
-import { MessageCircle, Bug, Mail, Clock3, ArrowUpRight, ShieldCheck, ListChecks, Building2, FilePenLine, CircleHelp } from "lucide-react";
+import { MessageCircle, Bug, Mail, Clock3, ArrowRight, ArrowUpRight, ShieldCheck, ListChecks, Building2, FilePenLine, CircleHelp } from "lucide-react";
 import { generatePageMetadata } from "../../lib/generate-page-metadata";
 import { BUSINESS_IDENTITY, SUPPORT_EMAIL, SUPPORT_MAILTO } from "../../lib/site-policy-config";
 import ContactForm from "./ContactForm";
@@ -51,7 +51,18 @@ export default function ContactUsPage() {
   const copy = CONTACT_US_PAGE_TEXT_TRANSLATIONS.ko;
   return (
     <main className={`policy-doc ${policyPageClass} ${styles.page}`}>
-      <PolicyGuide kind="contact" title="무엇을 도와드릴까요?" description="서비스 이용부터 결과 확인까지, 궁금한 점을 편하게 남겨주세요." />
+      <PolicyGuide
+        kind="contact"
+        title="고객센터"
+        description="꿀꿀 운세와 영냥이를 이용하다 불편하거나 궁금한 점이 있다면 알려주세요."
+        primaryAction={
+          <Link className={styles.bugReport} href="/feedback/" prefetch={false}>
+            <span className={styles.reportIcon}><Bug aria-hidden="true" /></span>
+            <span><strong>버그 제보실</strong><small>오류가 난 화면과 상황을 알려주세요.</small></span>
+            <ArrowRight className={styles.reportArrow} aria-hidden="true" />
+          </Link>
+        }
+      />
 
       <div className="policy-doc__single">
         <div className="policy-doc__body">
@@ -76,7 +87,6 @@ export default function ContactUsPage() {
                 <a className={styles.secondaryAction} href="#contact-form">문의 내용 작성하기 <FilePenLine aria-hidden="true" /></a>
               </section>
             </div>
-            <Link className={styles.bugReport} href="/feedback/" prefetch={false}><Bug aria-hidden="true" /><span><strong>버그 제보실</strong><small>오류가 생긴 화면과 상황을 알려주세요.</small></span><ArrowUpRight aria-hidden="true" /></Link>
             <aside className={styles.prepare} aria-labelledby="prepare-heading">
               <ShieldCheck aria-hidden="true" />
               <div><h2 id="prepare-heading">이렇게 남겨주시면 확인이 쉬워요</h2><p>이용한 기능 이름과 발생 상황을 알려주세요. 결제 문의에는 주문번호를, 오류 문의에는 개인정보를 가린 화면을 함께 남겨주세요.</p><p className={styles.caption}>비밀번호·카드번호·주민등록번호는 보내지 마세요.</p></div>

@@ -8,15 +8,25 @@ import {consultationLocaleCopy,localizedSystem} from '../_lib/consultation-local
 import styles from '../yeongnyangi.module.css';
 import heroStyles from './night-hero.module.css';
 import {LocaleSwitcher} from '@/app/components/LocaleSwitcher';
+import {trustRoutes} from '@/lib/i18n/public-trust-copy.mjs';
+import {CircleHelp} from 'lucide-react';
 import QuestionSkyEntry from './QuestionSkyEntry';
 import SessionControls from '../_home/SessionControls';
 import {relationshipCopyFor} from '../_lib/relationship-locales';
+import {chromeCopy} from '../_lib/chrome-copy';
 
 export default function LocalizedFortuneHome({locale,offers}:{locale:ReadingLocale;offers:ProductOffers}){
  const copy=consultationLocaleCopy(locale);
  const relationship=relationshipCopyFor(locale);
+ const supportRoutes:Readonly<Record<string,string>>=trustRoutes('contact');
+ const supportHref=supportRoutes[locale==='zh-CN'?'zh':locale] || supportRoutes.en;
  return <main className={styles.page} lang={locale}>
-  <nav className={styles.nav} aria-label={copy.home}><a href={`/?lang=${locale}`}>꿀꿀운세 · Yeongnyangi</a><a href={`/yeongnyangi/library/?lang=${locale}`}>{copy.library}</a><SessionControls compact/><LocaleSwitcher preservePath locale={locale}/></nav>
+  <nav className={styles.nav} aria-label={copy.home}>
+   <a href={`/?lang=${locale}`}>꿀꿀운세 · Yeongnyangi</a>
+   <a href={`/yeongnyangi/library/?lang=${locale}`}>{copy.library}</a>
+   <a href={supportHref} className={heroStyles.supportLink}><CircleHelp size={17} aria-hidden="true" />{chromeCopy(locale).contact}</a>
+   <SessionControls compact/><LocaleSwitcher preservePath locale={locale}/>
+  </nav>
   <section className={heroStyles.hero} aria-labelledby="localized-home-title">
    <picture className={heroStyles.room}><source media="(max-width: 699px)" srcSet="/assets/yeongnyangi/night/consultation-room-mobile.webp"/><img src="/assets/yeongnyangi/night/consultation-room.webp" width={1440} height={960} alt="" fetchPriority="high"/></picture>
    <div className={heroStyles.copy}><h1 id="localized-home-title">{copy.title}</h1><p>{copy.pitch}</p><p>{copy.about}</p><div className={heroStyles.actions}><a className={heroStyles.primary} href={`/yeongnyangi/fortune/?lang=${locale}`}>{copy.start}</a><a className={heroStyles.secondary} href="#readings">{copy.depth}</a></div></div>

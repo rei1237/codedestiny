@@ -1,6 +1,6 @@
 "use client";
 
-import { m } from "framer-motion";
+import { Bug, Check, CreditCard, Gauge, Languages, Layout, Lightbulb, MessageSquare, Smartphone, Sparkles, SpellCheck } from "lucide-react";
 
 import { buildFeedbackCategories, type FeedbackCategoryId } from "../_lib/categories";
 import { useFeedbackCopy } from "../_lib/copy";
@@ -11,44 +11,58 @@ interface CategoryGridProps {
   onSelect: (id: FeedbackCategoryId) => void;
 }
 
+const categoryIcons = {
+  bug: Bug,
+  feature: Lightbulb,
+  ui: Layout,
+  typo: SpellCheck,
+  "ai-quality": Sparkles,
+  payment: CreditCard,
+  translation: Languages,
+  performance: Gauge,
+  mobile: Smartphone,
+  etc: MessageSquare,
+};
+
 export default function CategoryGrid({ selected, onSelect }: CategoryGridProps) {
   const copy = useFeedbackCopy();
   return (
-    <div
-      role="radiogroup"
-      aria-label={copy.categoryGroupAriaLabel}
-      className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5"
-    >
+    <fieldset className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+      <legend className="sr-only">{copy.categoryGroupAriaLabel}</legend>
       {buildFeedbackCategories(copy).map((category) => {
         const isSelected = selected === category.id;
+        const Icon = categoryIcons[category.id];
         return (
-          <button
-            key={category.id}
-            type="button"
-            role="radio"
-            aria-checked={isSelected}
-            onClick={() => onSelect(category.id)}
-            className={`relative isolate flex min-h-[92px] flex-col items-center justify-center gap-1.5 rounded-2xl border px-2 py-3 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b31955] dark:focus-visible:ring-[#c4b5fd] ${
-              isSelected
-                ? "border-transparent"
-                : "border-[rgba(216,63,120,0.16)] bg-white/70 hover:bg-white dark:border-white/10 dark:bg-white/[0.04] dark:hover:bg-white/[0.07]"
-            }`}
-          >
-            {/* layoutId 로 선택 하이라이트가 칸 사이를 미끄러진다. layout 기능은 domMax 에 포함되어 있다. */}
-            {isSelected && (
-              <m.span
-                layoutId="cd-feedback-category-glow"
-                aria-hidden="true"
-                className="absolute inset-0 -z-10 rounded-2xl bg-[#b31955]/10 ring-2 ring-[#b31955] dark:bg-[#c4b5fd]/[0.14] dark:ring-[#c4b5fd]"
-                transition={{ type: "spring", stiffness: 380, damping: 32 }}
-              />
-            )}
-            <span aria-hidden="true" className="text-2xl leading-none">{category.emoji}</span>
-            <span className={`text-sm font-bold leading-tight ${INK}`}>{category.label}</span>
-            <span className={`text-[11px] leading-tight ${INK_MUTED}`}>{category.hint}</span>
-          </button>
+          <div key={category.id} className="relative min-w-0">
+            <input
+              id={`cd-feedback-type-${category.id}`}
+              type="radio"
+              name="cd-feedback-type"
+              value={category.id}
+              checked={isSelected}
+              onChange={() => onSelect(category.id)}
+              aria-labelledby={`cd-feedback-label-${category.id}`}
+              aria-describedby={`cd-feedback-hint-${category.id}`}
+              className="peer sr-only"
+            />
+            <label
+              htmlFor={`cd-feedback-type-${category.id}`}
+              className={`flex h-full min-h-[58px] min-w-0 cursor-pointer items-start gap-2 rounded-xl border px-2.5 py-2.5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--cd-focus-ring)] ${
+                isSelected
+                  ? "border-[var(--cd-accent)] bg-[var(--cd-surface-quiet)]"
+                  : "border-[var(--cd-line-strong)] bg-[var(--cd-surface)] hover:border-[var(--cd-accent)]"
+              }`}
+            >
+              <Icon aria-hidden="true" className="mt-0.5 h-[17px] w-[17px] shrink-0 text-[var(--cd-accent)]" />
+              <span className="min-w-0 flex-1 break-words">
+                <span id={`cd-feedback-label-${category.id}`} className={`block text-sm font-bold leading-tight ${INK}`}>{category.label}</span>
+                <span id={`cd-feedback-hint-${category.id}`} className={`mt-1 block text-xs leading-snug ${INK_MUTED}`}>{category.hint}</span>
+              </span>
+              {isSelected && <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--cd-accent)]" />}
+            </label>
+          </div>
         );
       })}
-    </div>
+    </fieldset>
   );
 }

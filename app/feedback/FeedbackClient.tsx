@@ -8,7 +8,6 @@ import CategoryGrid from "./_components/CategoryGrid";
 import FeedbackForm from "./_components/FeedbackForm";
 import FeedbackHero from "./_components/FeedbackHero";
 import FeedbackTopNav from "./_components/FeedbackTopNav";
-import LoginGate from "./_components/LoginGate";
 import SuccessScreen from "./_components/SuccessScreen";
 import {
   FeedbackApiError,
@@ -71,7 +70,7 @@ export default function FeedbackClient() {
     if (categoryParam && getFeedbackCategory(categoryParam, copy)) setCategory(categoryParam as FeedbackCategoryId);
   }, [copy]);
 
-  // 제보 대상 URL 자동 입력: ?from= → 동일 출처 referrer → 빈 값.
+  // 명시적인 결과 화면 주소를 우선 사용한다. 고객센터와 로그인 왕복 주소는 제보 대상에서 제외한다.
   useEffect(() => {
     if (typeof window === "undefined") return;
     const fromParam = new URLSearchParams(window.location.search).get("from");
@@ -81,7 +80,10 @@ export default function FeedbackClient() {
     }
     try {
       const referrer = document.referrer;
-      if (referrer && new URL(referrer).origin === window.location.origin) {
+      if (!referrer) return;
+      const previousPage = new URL(referrer);
+      const isNavigationPage = /^(?:\/(?:en|ja|zh))?\/(?:contact(?:-us)?|feedback|login|signup)\/?$/.test(previousPage.pathname);
+      if (previousPage.origin === window.location.origin && !isNavigationPage) {
         setUrl(referrer.slice(0, 1000));
       }
     } catch {
@@ -143,10 +145,8 @@ export default function FeedbackClient() {
     setCategory((pendingDraft.category as FeedbackCategoryId) || null);
     setTitle(pendingDraft.title || "");
     setContent(pendingDraft.content || "");
-    if (pendingDraft.url) {
-      setUrl(pendingDraft.url);
-      setUrlAutoFilled(false);
-    }
+    setUrl(pendingDraft.url || "");
+    setUrlAutoFilled(false);
     setDetails(pendingDraft.details || {});
     setAttachments(pendingDraft.attachments || []);
     setSendEnvironment(pendingDraft.sendEnvironment !== false);
@@ -217,26 +217,20 @@ export default function FeedbackClient() {
   };
 
   return (
-    <main className={`${CANVAS} px-4 py-10 sm:py-14`}>
-      <div className="mx-auto flex w-full max-w-4xl flex-col gap-8">
+    <main className={`${CANVAS} px-4 py-5 sm:py-9`}>
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-5 sm:gap-6">
         <FeedbackTopNav />
         <FeedbackHero />
 
         <AnimatePresence mode="wait">
           {submitted ? (
-            <m.div
-              key="success"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.25 }}
-            >
+            <div key="success">
               <SuccessScreen submitted={submitted} onWriteAnother={writeAnother} />
-            </m.div>
+            </div>
           ) : (
             <m.div
               key="form"
-              initial={{ opacity: 0, y: 12 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.25 }}
@@ -255,22 +249,14 @@ export default function FeedbackClient() {
               )}
 
               <section aria-labelledby="cd-feedback-category-heading">
-                <h2 id="cd-feedback-category-heading" className={`mb-3 text-sm font-bold ${INK}`}>
+                <h2 id="cd-feedback-category-heading" className={`mb-3 text-lg font-bold ${INK}`}>
                   {copy.categoryQuestionLabel}
                 </h2>
                 <CategoryGrid selected={category} onSelect={setCategory} />
               </section>
 
               {selectedCategory && (
-                <section className={`${GLASS_CARD} p-5 sm:p-7`}>
-                  {/* 미로그인이어도 히어로·카테고리는 계속 보이고 조작 가능하다 — 무엇을 하는
-                      화면인지 먼저 보여준 뒤에 로그인을 요청한다. */}
-                  {authReady && !isAuthenticated && (
-                    <div className="mb-6">
-                      <LoginGate onBeforeNavigate={persistDraftNow} />
-                    </div>
-                  )}
-
+                <section className={`${GLASS_CARD} p-4 sm:p-7`}>
                   <FeedbackForm
                     category={selectedCategory}
                     title={title}
@@ -281,6 +267,7 @@ export default function FeedbackClient() {
                     environment={environment}
                     sendEnvironment={sendEnvironment}
                     urlAutoFilled={urlAutoFilled}
+                    authReady={authReady}
                     isAuthenticated={isAuthenticated}
                     submitting={submitting}
                     uploading={uploading}

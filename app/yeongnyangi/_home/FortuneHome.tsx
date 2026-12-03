@@ -14,7 +14,7 @@ import dynamic from 'next/dynamic';
 import {LocaleSwitcher} from '@/app/components/LocaleSwitcher';
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, ChevronRight, KeyRound, PawPrint, X } from "lucide-react";
+import { ArrowRight, ChevronRight, CircleHelp, KeyRound, PawPrint, X } from "lucide-react";
 import { ggulggulFortuneHref, loginHref, signupHref, socialLoginHref, type SocialProvider } from "./service-links";
 
 const FirstVisitGuide = dynamic(() => import('../_components/FirstVisitGuide'));
@@ -138,6 +138,7 @@ export default function FortuneHome({offers,guide,passBenefits}:{offers:ProductO
             <a href="/yeongnyangi/library/"><Image src="/assets/yeongnyangi/ui/nav-room.webp" width={28} height={28} alt=""/><span>내 상담</span></a>
           </nav>
           <div className="header-actions">
+            <a href="/contact/" className={homeStyle.supportLink}><CircleHelp size={17} aria-hidden="true" />고객센터</a>
             <LocaleSwitcher preservePath locale={siteLocale}/>
             <SessionControls compact onChoose={IS_APP_BUILD ? undefined : mode=>{setAuthMode(mode);setPanel("auth");}} />
           </div>
