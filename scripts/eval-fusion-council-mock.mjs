@@ -205,7 +205,9 @@ async function fusionPart() {
 
   // 교정 뒤 남은 결함을 같은 검출기로 다시 센다(예산 없이).
   function residual(result, context) {
-    const allowance = Q.buildTimingAllowance({ rows: Q.fusionTimingRows(context), now: NOW, question: context.customerQuestion });
+    // 교정과 같은 허용 범위(체계 장은 그 체계 행, 교차 장은 전체)로 센다.
+    const allowanceFor = Q.fusionAllowanceFactory(result, context, NOW);
+    const allowance = allowanceFor(null);
     const out = { foreign: 0, timing: 0, tarotDate: 0, nyang: 0 };
     const textOf = (v) => (typeof v === "string" ? v : typeof v?.content === "string" ? v.content : typeof v?.rationale === "string" ? v.rationale : "");
     for (const [key, value] of Object.entries(result)) {
@@ -214,15 +216,16 @@ async function fusionPart() {
       const system = SYSTEMS.find((s) => key === `${s}Section`);
       for (const sentence of text.split(/(?<=[.!?。])\s+/)) {
         if (system && Q.foreignEvidenceTerm(sentence, [system])) out.foreign += 1;
-        const t = Q.timingDefect(sentence, allowance, { tarot: system === "tarot" });
+        const t = Q.timingDefect(sentence, system ? allowanceFor([system]) : allowance, { tarot: system === "tarot" });
         if (t) out[system === "tarot" ? "tarotDate" : "timing"] += 1;
       }
       if (key !== "council") out.nyang += nyangCount(text);
     }
     for (const turn of result.council?.turns || []) {
       out.nyang += nyangCount(turn.line);
-      const tarot = (COUNCIL_SPEAKER_SYSTEMS[turn.speaker] || []).join() === "tarot";
-      for (const sentence of String(turn.line).split(/(?<=[.!?。])\s+/)) if (Q.timingDefect(sentence, allowance, { tarot })) out[tarot ? "tarotDate" : "timing"] += 1;
+      const own = COUNCIL_SPEAKER_SYSTEMS[turn.speaker];
+      const tarot = (own || []).join() === "tarot";
+      for (const sentence of String(turn.line).split(/(?<=[.!?。])\s+/)) if (Q.timingDefect(sentence, own ? allowanceFor(own) : allowance, { tarot })) out[tarot ? "tarotDate" : "timing"] += 1;
     }
     return out;
   }
