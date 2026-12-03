@@ -110,6 +110,27 @@ test('attempt counters and status changes without saved content are not progress
   } });
   expect(job.stalls).toBe(1); expect(job.firstSavedAt).toBeUndefined();
 });
+
+// A2 (2026-12-03): 검증 거부는 짧게, 제공자 장애는 지수 백오프. 헤더가 없는 다른 서비스의 회전은 그대로다.
+const retried = kind => async () => ({ status: 202, headers: new Headers(kind ? { 'X-Ggul-Delivery-Retry': kind } : {}) });
+test.each([[undefined], ['provider'], ['Provider-ish']])('retry kind %p keeps the exponential stall backoff', async kind => {
+  const { model, env, job } = await setup();
+  await consumeGgulDeliveryQueue({ messages: [message(job._id)] }, env, { model, read: async () => ({ status: 'pending' }), resume: retried(kind) });
+  expect(job.stalls).toBe(1); expect(job).not.toHaveProperty('qualityStalls');
+  expect(+job.nextAttemptAt - Date.now()).toBeGreaterThan(55000);
+});
+test('a quality retry waits seconds without growing stalls, is bounded, and resets on progress', async () => {
+  const { model, env, job } = await setup(); job.stalls = 3;
+  const row = { status: 'pending' }, read = async () => structuredClone(row), consume = resume => consumeGgulDeliveryQueue({ messages: [message(job._id)] }, env, { model, read, resume });
+  await consume(retried('quality'));
+  expect(job.stalls).toBe(3); expect(job.qualityStalls).toBe(1); expect(+job.nextAttemptAt - Date.now()).toBeLessThanOrEqual(10000);
+  Object.assign(job, { qualityStalls: 12, nextAttemptAt: new Date(0), queuedUntil: null });
+  await consume(retried('quality'));
+  expect(job.stalls).toBe(4); expect(job.qualityStalls).toBe(12); expect(+job.nextAttemptAt - Date.now()).toBeGreaterThan(400000);
+  Object.assign(job, { nextAttemptAt: new Date(0), queuedUntil: null });
+  await consume(async () => { row.sections = [{ body: 'saved' }]; return { status: 202 }; });
+  expect(job.stalls).toBe(0); expect(job.qualityStalls).toBe(0);
+});
 test.each(['completed', 'cancelled', 'review_required'])('stored %s is terminal and never calls LLM', async status => {
   const { model, env, job } = await setup(), msg = message(job._id), resume = jest.fn();
   await consumeGgulDeliveryQueue({ messages: [msg] }, env, { model, read: async () => ({ status }), resume });

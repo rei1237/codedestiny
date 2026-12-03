@@ -7,6 +7,7 @@ import { buildNeoBasisPayload } from '../../worker/lib/neo-operation-room-basis.
 import { HEUKWOL_CHAPTERS, HEUKWOL_CHAPTER_MIN_CHARS, HEUKWOL_PROMPT_PREFIX, HEUKWOL_REPAIR_HINTS, isHeukwolTransientError, heukwolPrompt, chapterEvidence, generateHeukwolChapter, heukwolShinsalBlock, HEUKWOL_SHINSAL_RULE, HEUKWOL_SHINSAL_PROMPT_BUDGET, validateHeukwolChapter, validateHeukwolChapterV2,
   heukwolRemedyBlock, heukwolRemedyCases, HEUKWOL_REMEDY_RULE, HEUKWOL_REMEDY_CHAPTER_KEYS, HEUKWOL_REMEDY_MAX_CHARS, HEUKWOL_REMEDY_PROMPT_BUDGET } from '../../worker/lib/heukwol-report.js';
 import { assertWorkersAiInputTokenLimit, workersAiInputTokenUpperBound, WORKERS_AI_INPUT_TOKEN_HARD_LIMIT } from '../../lib/workers-ai-input-token-limit.mjs';
+import { buildHeukwolFallbackChapter, heukwolDeterministicFallbackEnabled, heukwolFallbackPinned, HEUKWOL_FALLBACK_VERSION } from '../../worker/lib/heukwol-fallback-chapter.js';
 
 const now = new Date('2026-11-06T00:00:00Z');
 const card = {
@@ -634,4 +635,21 @@ describe('액땜 블록 (SAJU_REMEDY_FACTS_V1)', () => {
     expect(withBlock).not.toBe(plain);
     expect(prompts).toEqual([plain, withBlock, plain, withBlock]);
   });
+});
+
+// A2 (2026-12-03): 라운드를 다 쓴 장의 결정적 기본 장은 LLM 없이도 같은 V2 검증기를 통과해야 한다.
+test('deterministic fallback chapters pass the V2 validator from evidence alone, without the question', () => {
+  const question = '지인과 디자인 일을 시작해도 될까요?';
+  for (const target of [analysis, buildHeukwolAnalysis(heukwolProfileBirth({ gender: 'M', birth: { year: 1984, month: 2, day: 3, hour: 4, minute: 10, timeUnknown: false, calType: 'solar' } }), 2026, now)]) {
+    for (const chapter of HEUKWOL_CHAPTERS) {
+      const filled = buildHeukwolFallbackChapter({ ...target, question }, chapter);
+      expect(filled.fallback).toBe(true); expect(filled.content).not.toContain(question); expect(filled.content).not.toMatch(/d+s*%/);
+      expect(() => validateHeukwolChapterV2(filled, target, chapter)).not.toThrow();
+    }
+  }
+  expect([['true', true], [' true ', true], ['TRUE', false], ['1', false], [undefined, false]].map(([value]) => heukwolDeterministicFallbackEnabled({ HEUKWOL_DETERMINISTIC_FALLBACK_ENABLED: value })))
+    .toEqual([true, true, false, false, false]);
+  expect(heukwolFallbackPinned({ deterministicFallback: HEUKWOL_FALLBACK_VERSION }, { HEUKWOL_DETERMINISTIC_FALLBACK_ENABLED: 'true' })).toBe(true);
+  expect(heukwolFallbackPinned({}, { HEUKWOL_DETERMINISTIC_FALLBACK_ENABLED: 'true' })).toBe(false);
+  expect(heukwolFallbackPinned({ deterministicFallback: HEUKWOL_FALLBACK_VERSION }, {})).toBe(false);
 });
