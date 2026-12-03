@@ -19,6 +19,8 @@ import {spiritEvidence,spiritRules,validateSpiritChapter} from '../fortune/spiri
 import {readsRequestedPeriod} from '../fortune/consultation-budget';
 import {systemNames} from '../payments/catalog';
 import {fitChapterFacts} from './input-budget';
+import {LIFE_ACCURACY_VERSION} from '../fortune/life-consultation-contract';
+import {lifeAccuracyEvidence} from '../fortune/life-accuracy';
 import {READING_V6_VERSION,READING_V7_VERSION,QUESTION_SKY_TWO_STAGE_VERSION,QUESTION_LAYOUT_VERSION,hasReadingSections,isStructuredReading,PROMPT_VERSION,readingPolicies} from '../fortune/reading-policy';
 import {sanitizeQuestionSkyBody,validateQuestionSkyTwoStage} from '../fortune/question-sky-reading';
 import {buildV7ChapterPrompt,v7TimeTheme,v7Carry,type V7PromptChapter,type V7Previous} from '../fortune/reading-v7-prompt';
@@ -706,6 +708,8 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
         ...(isConciseReading(input.chapter)?conciseReadingPrompt(input.chapter,{domains:contexts.map(c=>c.domain),plainLanguageOnly:Boolean(sky||spirit),questionCount}):{}),
         ...(nativeSymbolic?{blockContract:nativeSymbolic.blockContract,sectionContract:input.chapter.sections||nativeSymbolic.sections}:{}),
         readerCounsel:readerCounsel(input.chapter.ordinal===0,Boolean(sky)||Object.keys(input.analysis.contexts).every(domain=>domain==='tarot')),
+        // Fusion accuracy layer (new fusion orders only): the engine's own timing rows for this chapter's systems, last so the cached prefix is unchanged.
+        ...(input.chapter.accuracyVersion&&input.chapter.crossFactSelectors?.length?{lifeAccuracy:lifeAccuracyEvidence(input.chapter,input.analysis.contexts,input.analysis.consultation?.asOf||input.analysis.asOf)}:{}),
       })),
       calculatedData: {
         ...readerEvidence(facts),
@@ -720,7 +724,7 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
       }}},blockAnchors),
       sectionTitles: [input.chapter.title],
       outputBudgetVersion:input.chapter.outputBudgetVersion,
-      promptVersion: (v7Parts?v7Parts.promptVersion:askPrompt?'ask-chapter-v1':input.chapter.version===READING_V6_VERSION?"chapter-v6":hasReadingSections(input.chapter.version)?"chapter-v5":isStructuredReading(input.chapter.version)?PROMPT_VERSION:input.chapter.systems?"chapter-v3":"chapter-v2")+(!sky&&!spirit?`-${RECOGNITION_VERSION}`:"")+`-${READER_COUNSEL_VERSION}`+(purposeCounsel?`-${COUNSEL_VERSION}`:"")+(isConciseReading(input.chapter)?"-concise-20260930":"")+(hasPrevention(input.chapter)?`-${PREVENTION_VERSION}`:""),
+      promptVersion: (v7Parts?v7Parts.promptVersion:askPrompt?'ask-chapter-v1':input.chapter.version===READING_V6_VERSION?"chapter-v6":hasReadingSections(input.chapter.version)?"chapter-v5":isStructuredReading(input.chapter.version)?PROMPT_VERSION:input.chapter.systems?"chapter-v3":"chapter-v2")+(!sky&&!spirit?`-${RECOGNITION_VERSION}`:"")+`-${READER_COUNSEL_VERSION}`+(purposeCounsel?`-${COUNSEL_VERSION}`:"")+(isConciseReading(input.chapter)?"-concise-20260930":"")+(hasPrevention(input.chapter)?`-${PREVENTION_VERSION}`:"")+(input.chapter.accuracyVersion?`-${LIFE_ACCURACY_VERSION}`:""),
       // Books keep their purchase-time manifest; a later cap increase must still reach retries of those chapters.
       ...(spirit||sky?{maxProviderAttempts:1}:{}),
       maxOutputTokens:truncatedRetry(isConciseReading(input.chapter)||hasReadingSections(input.chapter.version)?v5Tokens:questionCount?Math.min(16384,Math.max(baseTokens || 8192,tokensRequiredForChars((input.chapter.targetChars?.[1] || 2000)+questionCount*answerChars))):baseTokens),

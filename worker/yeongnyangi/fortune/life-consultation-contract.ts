@@ -1,5 +1,10 @@
 // Pure public metadata; generation and purchase descriptions share this contract.
 export const LIFE_CONSULTATION_VERSION='life-consultation-20261130';
+// Fusion (모둠·오마카세) accuracy layer, chosen at preparation only behind a default-off flag. editorialVersion stays
+// LIFE_CONSULTATION_VERSION so every existing life-chapter branch keeps working; stored chapters never gain this field.
+export const LIFE_ACCURACY_VERSION='life-consultation-20261203';
+export const LIFE_ACCURACY_FLAG='YEONGNYANGI_LIFE_ACCURACY_V2_ENABLED';
+export const lifeAccuracyEnabled=(env?:object|null)=>String((env as Record<string,unknown>|null|undefined)?.[LIFE_ACCURACY_FLAG]??'').toLowerCase()==='true';
 export const LIFE_CHAPTER_COUNTS={mackerel:8,salmon:14,flounder:19,tuna:30,assorted:35,omakase:45} as const;
 export const LIFE_TIER_SCOPES={
  mackerel:'질문의 답과 기질·일·돈·관계·회복·현재 흐름·첫 행동',

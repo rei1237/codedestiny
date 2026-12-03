@@ -21,6 +21,10 @@ export interface ChapterSpec {
   /** New preparation only; stored manifests retain their own editorial contract. */
   editorialVersion?: string;
   editorialShape?: 'chapters'|'sections';
+  /** LIFE_ACCURACY_VERSION on new fusion life chapters only (flag on). Absent on every stored or flag-off manifest. */
+  accuracyVersion?: string;
+  /** Deterministic cross-system tables resolved at generation into domainRules.lifeAccuracy. */
+  crossFactSelectors?: string[];
   questionPolicy?: string;
   // QUESTION_LAYOUT_VERSION / FUSION_LAYOUT_VERSION and the chapter's role in that layout (foundation, question, bonus, life, synthesis).
   consultationLayout?: string;
