@@ -71,6 +71,7 @@ export function responsiveIntroductionArt(registry,samples){
  return [...refs];
 }
 export function isTea640Reference(ref){return /^\/images\/service-introductions\/tea-\$\{[^}]+\}-640\.webp$/.test(ref);}
+export function privateNeoMethodArtWidth(ref){return /^\/neo-operation-room\/methods\/\$\{[^}]+\}-textless-v2-(320|640)\.webp$/.exec(ref)?.[1];}
 export function isYeongnyangi640Reference(ref){return /^\/images\/service-introductions\/yeongnyangi-\$\{[^}\r\n]+\}-640\.webp(?=[`"'])/.test(ref);}
 
 // Encode the same 600×900 screen artwork at high quality; never resize or
@@ -216,6 +217,7 @@ export default function serviceCompat(){
     this.emitFile({type:'asset',fileName:'__story-art'+name,source});
    }
    let tea640=false,yeongnyangi640=false;
+   const privateMethodWidths=new Set();
    // Inspect the emitted chunks, not every imported module before tree shaking.
    // Otherwise dead catalog entries and navigation URLs copy whole art archives.
    for(const entry of Object.values(bundle)){
@@ -232,6 +234,8 @@ export default function serviceCompat(){
      // The Moonlit Lotus adapter resolves each original to its web or private art URL.
      if(ref.startsWith('/assets/moonlit-lotus/'))continue;
      if(recipeReader&&ref.startsWith('/images/five-elements/'))continue;
+     const methodWidth=privateArt&&privateNeoMethodArtWidth(ref);
+     if(methodWidth){privateMethodWidths.add(methodWidth);continue;}
      if(isTea640Reference(ref)){tea640=true;continue;}
      if(ref.startsWith('/images/service-introductions/yeongnyangi-${')&&isYeongnyangi640Reference(source.slice(match.index+match[0].indexOf(ref),match.index+512))){yeongnyangi640=true;continue;}
      const prefix=ref.split('${')[0];
@@ -242,6 +246,14 @@ export default function serviceCompat(){
    if(Object.values(bundle).some(entry=>entry.type==='chunk'&&entry.code.includes('/fuctionassets/러브 코드/'))){
     references.add('/fuctionassets/love code.webp');
     for(const file of await readdir(resolve(publicRoot,'fuctionassets/러브 코드')))if(file.endsWith('.webp'))references.add('/fuctionassets/러브 코드/'+file);
+   }
+   if(privateMethodWidths.size){
+    // The Neo room selects these two responsive widths from its active method.
+    // Other independently requested method images still enter references above.
+    for(const file of await readdir(resolve(publicRoot,'neo-operation-room/methods'))){
+     const width=/-textless-v2-(320|640)\.webp$/.exec(file)?.[1];
+     if(privateMethodWidths.has(width))references.add('/neo-operation-room/methods/'+file);
+    }
    }
    if(tea640)for(const file of await readdir(resolve(publicRoot,'images/service-introductions')))if(/^tea-.+-640\.webp$/.test(file))references.add('/images/service-introductions/'+file);
    if(yeongnyangi640)for(const file of await readdir(resolve(publicRoot,'images/service-introductions')))if(/^yeongnyangi-.+-640\.webp$/.test(file))references.add('/images/service-introductions/'+file);
