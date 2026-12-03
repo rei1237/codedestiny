@@ -43,6 +43,8 @@
 
 ## 비공개 번들의 전체 모의 시나리오
 
+최종 Ubuntu 공식 실행은 비공개 AIT `01a23d94-3c80-79c7-abd3-0da219d806b9` 하나에서 모의 시나리오 130개를 통과했다. 빌드 단계의 통과 행 130개를 해당 파일의 배포 ID와 대조했다. 파일은 86,510,089바이트, SHA-256은 `3b8daa580098438b247e5e06a27cab6cdc70a62b821bb4eee59fd4a08ad54ef6`이다. 압축 해제 뒤 2,565개 파일 99,966,649바이트로 상한까지 33,351바이트가 남았다. 비공개 모의 표식과 파일 경로를 확인했다. [비공개 파일](../../.tmp/grand-remaster-evidence/toss/final-private/ai-saju-studio.ait) · [공식 작업·130개 결과](../../.tmp/grand-remaster-evidence/toss/final-private/download-provenance.json) · [공식 리더 검사](../../.tmp/grand-remaster-evidence/toss/final-private/verified.json)
+
 연화당 원화·효과음 복구 뒤 Windows에서 공식 CLI로 만든 한 파일에서 130개 시나리오를 각각 실행했다. 모두 같은 deployment ID `01a23cec-421e-7bc2-a0d5-3ffc5309cf8a`와 SHA-256 `b8f470e0fae7c728e8babb9fdf2b794e9bf2fa72325abfae133f0e726b521323`였다. 모의 상품 28개를 구매한 검사는 130개 명령 중 하나이며, 전문가 상담 7종의 소유자 재열람·타 계정 차단도 포함된다. 파일은 86,516,265바이트, 확장하면 99,979,940바이트였다. [시나리오별 명령·결과](../../.tmp/grand-remaster-evidence/toss/agent-fixes/private-archive-matrix/final-130/summary.json) · [원본 로그 검산](../../.tmp/grand-remaster-evidence/toss/agent-fixes/private-archive-matrix/final-130/integrity.json)
 
 ## 재현과 제출

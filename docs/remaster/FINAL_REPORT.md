@@ -50,9 +50,11 @@ Android 최종 디버그 AAB는 377,815,679바이트, APK는 397,269,204바이�
 
 Play 등록 자료에는 이미지 26장을 포함해 파일 51개가 들어 있다. 설치한 앱에서 캡처한 태블릿·접이식 화면 6장은 검수 참고용이다. 캡처의 규격과 Play 제출 슬롯의 차이를 표시했고, ZIP의 51개 파일을 개별 해시로 다시 읽어 확인했다. 상용 제출에는 콘솔 전체 트랙·초안의 최대 버전 코드, 출시 서명과 라이선스 테스트 거래가 필요하다. [스토어 자료 ZIP](../../.tmp/grand-remaster-evidence/android/store-review.zip) · [무결성 확인서](../../.tmp/grand-remaster-evidence/android/store-review/verification/archive-receipt.json)
 
-앱인토스 모의 스위트가 1,821/1,821 통과했다. 첫 Ubuntu `.ait`는 85,646,724바이트, 웹 파일 2,049개, 비이식성 경로 0개였다. 비공개 검수본에서는 상담 28개를 모의 주문·재접속했고 연화당 화면의 누락 원화 11개와 효과음 경로 5개를 복원했다. 공개 미니앱은 신규 판매가 닫혀 있다. Android에서는 결제 가드·웹 정적 파일·설치된 게스트의 이전 타로 기록을 확인했다. 공식 플랫폼 거래와 출시 서명은 담당 콘솔에서 확인할 항목이다. [앱인토스](APPS_IN_TOSS_RELEASE.md) · [Android](ANDROID_RELEASE.md)
+앱인토스 모의 스위트는 1,821/1,821 통과했다. 최종 Ubuntu 실행에서 공개 AIT 85,647,225바이트와 비공개 모의 구매 AIT 86,510,089바이트를 생성했다. 공개 2,049개·비공개 2,565개 파일의 경로 검증에서 오류는 0개였다. 비공개판의 압축 해제 용량은 99,966,649바이트로 상한까지 33,351바이트가 남았다. 공개판의 신규 판매는 닫혀 있으며 비공개판은 합성 주문 전용이다. [공식 빌드](https://github.com/rei1237/codedestiny/actions/runs/47188422693) · [공개 AIT](../../.tmp/grand-remaster-evidence/toss/final/ai-saju-studio.ait) · [비공개 AIT](../../.tmp/grand-remaster-evidence/toss/final-private/ai-saju-studio.ait)
 
-앱인토스 번들의 웹 자산과 바이트 단위로 같은 로컬 화면에서는 80개 목적지, 웹툰 19편 145컷, 상담 취소·조회 중단·재접속과 다른 계정에서의 본문 차단을 실제 Chrome으로 확인했다. 공식 토스 기기에서의 거래는 별도다.
+최종 공개 파일을 Chrome에서 직접 열어 20개 시나리오, 80개 목적지, 웹툰 19편 145컷을 확인했다. 비공개판에서는 모의 구매·조회 중단·재접속과 계정 분리를 검증했다. 두 파일에서 힌디어 자미두수 10년 주기 문구를 확인했다. 공식 토스 단말의 실제 결제와 영수증 대사는 공개 전 확인 항목이다. [공개판 결과](../../.tmp/grand-remaster-evidence/toss/final/public-qa/outcomes.json) · [두 파일의 실제 언어 입력](../../.tmp/grand-remaster-evidence/toss/final-language-input.json) · [앱인토스 검수](APPS_IN_TOSS_RELEASE.md)
+
+공식 비공개 Ubuntu 파일의 배포 ID와 모의 시나리오 통과 기록 130개가 일치했다. 내려받은 같은 파일에서 28개 상품을 다시 주문해 재접속 뒤 같은 본문을 열고, 연화당의 6개 의식·기도 복원·15컷도 확인했다. 28개 상품은 공식 모의 시나리오와 중복되는 독립 재실행이다. [GitHub 검증 작업](https://github.com/rei1237/codedestiny/actions/runs/47188422693/job/144562607038) · [공식 기록](../../.tmp/grand-remaster-evidence/toss/final-private/download-provenance.json) · [28개 상품](../../.tmp/grand-remaster-evidence/toss/final-private/all-products.log) · [연화당](../../.tmp/grand-remaster-evidence/toss/final-private/moonlit-lotus.log)
 
 ## G. 코드·운영·롤백 — 코드 검증 완료, 운영 적용 검증 불가
 
@@ -71,7 +73,7 @@ Play 등록 자료에는 이미지 26장을 포함해 파일 51개가 들어 있
 | `docs/remaster/build-blog-cards.mjs` 및 SNS 생성기 | 공식 캐릭터 원화로 두 블로그 편집기용 카드 24개와 게시용 이미지 20장을 재생성한다. |
 | `app/tarot/crystal-soul/CrystalSoulTarotClient.jsx`, `app/ziwei-ai/ZiweiAiClient.tsx`, 언어 사전·홈 원고와 `worker/lib/saju-section/runtime.generated.mjs` | 카드 이름·방향·해설 원문 언어를 알리고, 사주와 자미두수 주기를 베다점의 다샤와 구별한다. |
 
-테스트의 입력과 출력, 스위트 수는 [검증표](QA_MATRIX.md)에 있다. 변경 파일 전체는 통합한 `978a92b938`을 기준으로 `git diff --name-status 978a92b938..<전달 SHA>`로 조회할 수 있다.
+테스트의 입력과 출력, 스위트 수는 검증표에 있다. 마지막 `e0da6e1c8c`는 공개 파일의 검사 코드만 바꿨다. 그 버전에서도 고위험 게이트가 종료 0이었다. Android·토스·스토어·마케팅 최종 파일 7개의 크기와 SHA-256, 변경 파일 전체 목록을 함께 보관했다. [검증표](QA_MATRIX.md) · [최종 회귀 요약](../../.tmp/grand-remaster-evidence/qa/e0da-full-summary.log) · [배포 파일 일람](../../.tmp/grand-remaster-evidence/release-manifest.json) · [변경 파일 목록](../../.tmp/grand-remaster-evidence/changed-files.txt)
 
 주문 컬렉션에 선택적 영수증 선점 만료 시각을 추가했다. 신규 메일 예산은 기존 만료 가능한 카운터 컬렉션을 재사용한다. 운영 마이그레이션이나 과거 결과 재작성은 필요하지 않다. 결제 검수 CLI 두 개는 외부 DB·계정 인자를 거부하고 네트워크가 차단된 합성 픽스처를 사용한다. 사용자 정보 보호·보관·문의·운영 예산 관련 8개 파일 54건이 통과했다.
 

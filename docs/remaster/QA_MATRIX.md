@@ -24,13 +24,13 @@
 | 계산·정적 결과 | 영냥이 차트, 만세력, 주역, 베다·서양점·숙요, 손금·타로 회귀 | 한국역법 기준 사례 101개, 주역 64괘, 27수 출생 경계에서 13,248개 기간. 210건·384건·125건 등 스위트별 근거는 [계산 감사](FORTUNE_LOGIC_AUDIT.md)에 기록 |
 | 상담 품질 | 영냥이 합성 신규 주문 199행, 장 제목·본문·반복·형식 검증 | 초기 계산 수정 전후에 주문 ID·준비 데이터·검증된 모의 본문·상품 목차는 199행 동일. 베다 근거를 쓰는 15행의 요청 해시 변경. 운영 모델의 상담 원고 독서 평가는 별도 |
 | 웹툰·디자인 | 6페이지 × 8너비, 390px 이어보기 전후, 두 CTA·키보드·메타 검수 | 너비 320~1920px의 48화면에서 가로 넘침 0. 안내와 작품 13종의 크롤러 응답 14/14. [디자인](DESIGN_SYSTEM.md) · [웹툰](WEBTOON_ASSET_AUDIT.md) |
-| 앱인토스 | `apps/toss` 전체 Node 테스트, Linux 공식 AIT 엄격 검사·실제 번들 브라우저 재열람 | 모의 테스트 1,818/1,818. Linux AIT 85,646,724바이트, 웹 파일 2,049개·비이식성 경로 0. 실제 토스앱의 플랫폼 거래는 미검증. [앱인토스](APPS_IN_TOSS_RELEASE.md) |
+| 앱인토스 | `apps/toss`의 모의 검사와 공식 Linux AIT 엄격 검사, 실제 번들 브라우저 재열람 | 최초 미니앱 1,818건, 보완 후 1,821/1,821. 최종 공개 AIT 20개 시나리오 통과, 비공개판은 모의 거래로 검증했다. 실제 토스 기기의 거래는 추가 확인 대상이다. [앱인토스](APPS_IN_TOSS_RELEASE.md) |
 | Android | 웹 정적 내보내기, 결제 차단 가드, Gradle과 에뮬레이터 | 실제 실행한 빌드 변형·콘솔·기기 결과는 [Android](ANDROID_RELEASE.md)에 기록 |
 | 신규 무료 결과와 기존 구매자 | 사주 오행 동률·생시 미상, 타로 고정 카드·방향·분야, 연간 타로 SSR·무료 API, 자미두수 기존 주문 재열람 | 사주·타로 45/45. 연간 타로 8/8와 Worker 17/17. 자미두수의 15장 68,425자 합성 출력이 시작 커밋 및 현재 코드에서 동일. 390/430/1280px, 재접속 상황 5종, 금융 상태 변경 0건 |
 | 개인정보·고객지원 | 학생 상담 동의·임시 자료 정리·분석 이벤트 마스킹, 보관 규약, 유료 문의와 재시도 예산, 영냥이 문의 | Node 8파일 54/54. 운영 계정 데이터나 실제 메일 발송 없이 실행 |
 | 의존성 보안 | GitHub Dependabot GET, 정본·설치본·패치 후보 모듈의 실제 스키마와 인덱스 비교 | 시작 시 100건. Worker 런타임 Mongoose의 Critical 1건·High 2건에 패치 적용, 새 잠금 파일 `npm ci` 1,413개 설치, 격리 Worker 591/591. 개발 의존성 Critical 2건은 추가 확인. [경고와 패치 근거](ISSUE_REGISTER.md) |
-| 통합 개발 검증 | `npm run check:fast -- --base=origin/main --plan`과 같은 범위의 `check:fast` | 고위험 단계 종료 0. Node 6,418 통과·조건부 1건 생략, Jest 531개 스위트 9,503 통과·1건 생략. 타입 검사·Worker 빌드·결제 가드 포함. 뒤에 추가된 수정은 별도 대상 검사로 검증 |
-| 일반 웹 빌드 | `npm run build:cf` + 배포 폴더 SEO 검사 | Next 1,966페이지 생성. 배포용 HTML 1,996개·감사 경로 1,128개·색인 1,118 URL. 고아·불필요 색인·canonical 리다이렉트 0건 |
+| 통합 개발 검증 | `npm run check:fast -- --base=64b0752dc8`로 d06 기능 소스, `--base=d06c2a7523`로 마지막 e0da 검사 코드 검증 | 두 실행 모두 종료 0. 각각 Node 6,431개·Jest 531스위트 9,505개, 결제·인증 78/78 통과. Node·Jest 각 1개 조건부 생략. 타입·Worker 빌드 및 가드 포함. [d06](../../.tmp/grand-remaster-evidence/qa/d06-full-summary.log) · [e0da](../../.tmp/grand-remaster-evidence/qa/e0da-full-summary.log) |
+| 일반 웹 빌드 | `npm run build:cf` + 최종 `dist` SEO 검사 | Next 1,966페이지 생성. 최종 HTML 1,996개·감사 경로 1,128개·색인 1,118 URL. 고아·불필요 색인·canonical 리다이렉트 0건. [배포 폴더 확인](../../.tmp/grand-remaster-evidence/seo/final-combined/seo-audit-report-out.md) |
 | 지역별 언어 범위 | 12개 언어의 키, 한국어 원문과 4단어 이상 영어 정본이 있는 5,858개 키의 값 일치 여부, 공개 문서의 HTML·제목·canonical 검사 | 번역 사전 12종 각각 15,608개 키. 7언어 홈 항목 31개씩을 번역한 뒤에도 영어와 문자열이 같은 값이 언어당 2,636~2,650개다. 고유명·공유 문구도 포함할 수 있어 수동 검수 대상 수로 본다. 4단어 기준이라 짧은 버튼의 변화를 모두 세지는 않는다. [언어별 실측](../../.tmp/grand-remaster-evidence/browser/service-journeys/locale-english-equality.json) |
 | 검색·언어·성능 | 사이트맵·메타·대표 URL과 로컬 브라우저 측정 | [마케팅 검수](MARKETING_AUDIT.md) · [화면 측정](DESIGN_SYSTEM.md) |
 

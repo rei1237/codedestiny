@@ -1,7 +1,7 @@
 ---
-status: in-progress
+status: done
 updated: 2026-12-04
-next: 공식 실행 47188422693의 최종 비공개 AIT와 e0da6e1c8c 회귀 결과를 확인한 뒤 보고서·파일을 전달하고 임시 트리를 배수한다.
+next: 운영 담당자가 Play 전체 트랙·초안 최대 버전 코드, 서명, 라이선스 결제 복원과 실제 주문·결과 대사를 확인해 공개 여부를 결정한다.
 ---
 
 # 꿀꿀운세·영냥이 리마스터
@@ -13,8 +13,8 @@ next: 공식 실행 47188422693의 최종 비공개 AIT와 e0da6e1c8c 회귀 결
 ## 지금 상태
 
 - 기본 체크아웃은 `D:\Development\code-destiny`다. 기존 홈·미니게임·언어 파일 등 다른 세션의 미커밋 작업이 있다.
-- 정확한 잠금 파일의 검증은 같은 폴더의 `locked-qa-20261204`, 웹·앱 재생성은 `packaging-20261204`에서 진행한다. 두 detached 트리는 첫 5cf1fa4d5b 검증을 마친 뒤 공유 앱 소스 `7425054bd0`로 이동했다. 이 두 체크아웃의 node_modules는 작업 트리의 격리 설치본을 가리킨다. 정리할 때 두 detached 체크아웃을 먼저 배수한다.
-- 작업 트리는 `D:\Development\code-destiny\.tmp\remaster-worktrees\grand-remaster-20261203-213334`, 브랜치는 `wt/grand-remaster-20261203-213334`이다. 시작 원격 커밋은 `585c84063d167e9c86ec22bfced1f34f7f903f44`, 첫 작업 커밋은 `48534714d5a6ba5be458f1a2eb191b3a9ff2849a`다.
+- 격리된 `locked-qa-20261204`에서 승인된 잠금 파일의 설치본을 검증했다. 웹·네이티브 작업 트리의 이름은 아래 단계의 과거 실행 출처로 기록한다. 보관할 결과 파일은 전달 폴더에 모았다.
+- 검증에 사용한 트리는 `D:\Development\code-destiny\.tmp\remaster-worktrees\grand-remaster-20261203-213334`, 브랜치는 `wt/grand-remaster-20261203-213334`였다. 시작 원격 커밋은 `585c84063d167e9c86ec22bfced1f34f7f903f44`, 마지막 기능 소스는 `d06c2a75230d76c7e5620e487a7d964a1a9b1550`, 마지막 검증 코드 변경은 `e0da6e1c8c9880e2d8592186ddb9a57f115d796c`이다. 이어받을 때 기본 체크아웃과 `origin/main`의 문서·전달 폴더를 사용한다.
 - 브라우저·모바일 증빙의 보관 위치는 `D:\Development\code-destiny\.tmp\grand-remaster-evidence`다. 수치가 겹치는 스위트의 합은 보고하지 않는다.
 
 ## 승인 상태
@@ -79,4 +79,9 @@ next: 공식 실행 47188422693의 최종 비공개 AIT와 e0da6e1c8c 회귀 결
 - [x] 842 일반 웹 1,996개 HTML·1,118 URL 검색 검사, 60개 로그인·게스트 화면과 기존 원본 4종 재열람 2회씩, 웹툰 접근성 260개·키보드 이동 26회가 통과했다. 원석 타로 12언어의 213개 조건 및 네 화면 폭, 7언어 홈 화면 14개도 통과했다. Android 공식 정적 웹 빌드 1,966페이지와 결제 가드를 확인했다.
 - [x] `a54cf100ab` 최종 APK 397,269,204바이트·AAB 377,815,679바이트. 같은 API 36 기기의 공식 다운로드 추정치 373,086,904바이트. 기존 게스트 12장의 해시, 태블릿·접이식 복원, 설치 APK 해시, 에뮬레이터 종료를 확인했다. ZIP 51파일과 화면 26장을 전달 폴더에 보관했다. [Android](../remaster/ANDROID_RELEASE.md)
 - [x] d06 Ubuntu 공개 AIT 85,647,225바이트를 받아 20/20개 시나리오를 통과했다. 80개 목적지와 19편 145컷, 취소·다시 열기·검색을 검증했다. `e0da6e1c8c`는 AIT 검증 스크립트만 고친 커밋이다. 과거의 상담실 수 5개를 기대하던 검사에서 실제 등록된 7개의 제목과 순서를 검증한다. [공개 파일 검증](../../.tmp/grand-remaster-evidence/toss/final/verified.json)
-- [ ] [Ubuntu 공식 파일 생성](https://github.com/rei1237/codedestiny/actions/runs/47188422693)의 d06 비공개 AIT와 공식 모의 시나리오, `locked-qa-20261204`에서 e0da의 고위험 통합 검사를 확인한다. 최종 문서·파일 목록을 검증해 main에 전달하고 남은 작업 트리와 빌드 캐시를 정리한다.
+- [x] [Ubuntu 공식 실행](https://github.com/rei1237/codedestiny/actions/runs/47188422693)이 성공했다. 최종 비공개 AIT 86,510,089바이트·2,565개 파일과 같은 배포 ID의 모의 시나리오 130건을 확인했다. 받은 바로 그 파일에서 28개 상품의 주문·재열람과 연화당도 독립 재실행했다. 공개·비공개 모두 비이식 경로 0건이었다.
+- [x] `e0da6e1c8c9880e2d8592186ddb9a57f115d796c` 고위험 검사가 종료 0이었다. 결제·인증 78/78, Node 6,431개·Jest 9,505개가 통과했고 각각 1개를 조건부 생략했다. 기능 커밋의 [기본 main CI](https://github.com/rei1237/codedestiny/actions/runs/47188389468)도 통과했다. 검수 보고서 17개와 최종 파일 7개의 SHA-256을 전달 폴더에 보관한다. [산출물 일람](../../.tmp/grand-remaster-evidence/release-manifest.json) · [최종 회귀](../../.tmp/grand-remaster-evidence/qa/e0da-full-summary.log)
+
+## 다음 담당자의 첫 확인
+
+운영 공개는 보류다. Play 관리자 화면에서 테스트 트랙과 초안을 포함한 최대 버전 코드·표시 버전을 확인한다. 라이선스 계정의 결제·취소·재설치 복원, 토스 실기기와 실제 미지급 주문 대사, 메일 예산 적용을 각각 기록한다. 운영 적용 전 개발 의존성 Critical 두 건의 변경 범위도 별도 승인받는다. QA 자료와 운영 대사의 분모는 구분한다. [후속 담당표](../remaster/HANDOFF.md)
