@@ -29,6 +29,10 @@ mock 웹/API 서버에서 위 여섯 URL을 320, 360, 390, 412, 768, 1024, 1440,
 
 증거 파일은 작업 PC의 `.tmp/grand-remaster-evidence/browser/` 아래 `layout.json`, `before-390.png`, `after-390.png`와 각 화면 이름의 캡처다. 빌드 산출물·디자인 자산으로 배포하지 않는다.
 
+## 웹툰의 키보드 조작과 읽히는 이름
+
+최종 웹 파일의 390px·1280px Chrome 접근성 트리에서 14편 원화 130컷의 읽히는 이름을 확인했다. 두 너비를 합쳐 260/260개가 원화 설명과 일치했다. 일반 상담 소개 13편은 키보드 Tab과 Enter만 사용해 이야기로 이동한 뒤 마지막 문장의 상담 링크를 열었다. 26/26개 여정에서 두 링크 모두 포커스 테두리가 보였고 목적지에 도착했다. 흑월은 독립 화면이어서 컷 이름 검사에 포함했다. [접근성 트리·포커스·목적지](../../.tmp/grand-remaster-evidence/browser/service-journeys/final-webtoon-keyboard-ax.json)
+
 ## 모바일 로딩 측정
 
 12월 3일 생성된 **Android 타깃의 Next 정적 export**를 로컬 HTTP로 제공했다. 아래 표는 모바일 WebView용 원본 HTML과 번들을 데스크톱 Chrome 158에서 측정한 수정 전 기준값이다.

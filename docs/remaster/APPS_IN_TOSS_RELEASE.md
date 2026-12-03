@@ -43,6 +43,8 @@
 
 ## 재현과 제출
 
+첫 Ubuntu 공개 번들에도 최신 검수 동선을 다시 적용했다. 일기와 일정은 새 기록·다른 날짜·앱 재실행을 통과했다. 무료 시빌라는 기준 연도를 바꿔 원문과 행동 조언을 읽었고, 게스트 베다·서양점·반려동물·만세력은 실제 명식이 표시됐다. 비공개 시크릿 하우스는 공개 메뉴의 검색과 사주 목록에서 모두 제외됐다. 네 스크립트가 종료 0이었다. [공개 배포본 호환 검증](../../.tmp/grand-remaster-evidence/toss/portable/repaired-browser-compat/outcomes.json)
+
 ```powershell
 node apps/toss/scripts/launch-status.mjs
 npm.cmd run build --prefix apps/toss
