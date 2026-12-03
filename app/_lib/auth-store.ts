@@ -127,7 +127,8 @@ const SUBSCRIPTION_REFETCH_MARGIN_MS = 60 * 60 * 1000;
 
 const IS_DEV = process.env.NODE_ENV !== "production";
 
-let state: AuthState = {
+// 정적 HTML과 첫 hydration은 같은 상태를 읽고, 마운트 뒤에는 복원된 계정을 구독한다.
+const serverSnapshot: AuthState = Object.freeze({
   status: "unknown",
   user: null,
   isAuthenticated: false,
@@ -135,7 +136,8 @@ let state: AuthState = {
   isLoggingIn: false,
   authReady: false,
   error: null,
-};
+});
+let state = serverSnapshot;
 
 const subscribers = new Set<() => void>();
 let refreshInFlight: Promise<AuthUser | null> | null = null;
@@ -1138,5 +1140,5 @@ export function getAuthState() {
 }
 
 export function useAuthStore() {
-  return useSyncExternalStore(subscribeAuth, getAuthState, getAuthState);
+  return useSyncExternalStore(subscribeAuth, getAuthState, () => serverSnapshot);
 }
