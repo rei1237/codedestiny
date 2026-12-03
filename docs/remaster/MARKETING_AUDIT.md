@@ -18,6 +18,10 @@
 
 ## 게시 전 사용할 소재
 
+12월 편집본은 인스타그램 세로 카드 20장(1080×1350 JPEG), 카드별 대체 텍스트·게시 문안, 스레드 칼럼 한 편으로 구성했다. 영냥이의 질문과 예시 상담 2장, 기존 네오 신년운세 웹툰 3장, 월간 운세 1장, 무료 사주의 예시 결과 1장, 오행별 5장, 원석 공방 1장, 마스터별 상담 7장이다. 각 마스터의 그림은 해당 작품의 기존 원화에서 가져왔다. 사주 예시는 생시가 없는 합성 명식의 분포를 실제 서비스 문구 함수에 전달해 만들었다.
+
+카드와 칼럼의 연결 주소에는 출처·매체·캠페인·소재 식별자가 있다. ZIP의 `index.html`에서 각 그림을 눌러 해당 서비스로 이동하거나 `captions.md`에서 게시 문안과 대체 텍스트를 복사할 수 있다. 다음 달에는 `node docs/remaster/build-social-kit.mjs .tmp/social 2027-01`로 월 표기와 캠페인 링크를 함께 갱신한다. [편집본 ZIP](../../.tmp/grand-remaster-evidence/marketing/social-2026-12.zip) · [대표 카드 여섯 장](../../.tmp/grand-remaster-evidence/marketing/social-2026-12/preview.jpg) · [재생성 원본](build-social-kit.mjs)
+
 | 채널·그림 | 게시 문안 | 연결 |
 |---|---|---|
 | 인스타그램 영냥이 소개. 기존 `public/assets/yeongnyangi/original/hero-800.webp`의 남색 모자와 눈이 보이게 배치 | **오늘은 어떤 이야기를 가져왔어?** 하고 싶은 말이 여럿이면, 제일 마음에 걸리는 장면 하나부터 골라 봐. 영냥이의 점술방에서 어떤 상담을 받을지 예시를 먼저 읽어볼 수 있어. | [영냥이 상담 예시와 입구](https://code-destiny.com/yeongnyangi/?utm_source=instagram&utm_medium=organic_social&utm_campaign=yeongnyangi-ask) |
