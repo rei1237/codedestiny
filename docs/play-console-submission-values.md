@@ -12,9 +12,9 @@
 | 항목 | 값 | 출처 |
 |---|---|---|
 | 패키지명 (applicationId) | `com.codedestiny.app` | `apps/mobile/android/app/build.gradle:68` — **변경 불가** |
-| 앱 이름 | `Code Destiny` | `apps/mobile/capacitor.config.ts` |
-| versionCode | `CODE_DESTINY_ANDROID_VERSION_CODE` 로 주입 (업로드마다 **+1 필수**) | `build.gradle:71`, 기본값 1 |
-| versionName | `CODE_DESTINY_ANDROID_VERSION_NAME` 로 주입 (예 `1.0.0`) | `build.gradle:72`, 기본값 `1.0` |
+| 앱 표시 이름 기본값 | 꿀꿀운세 | `apps/mobile/capacitor.config.ts`의 appName. 스토어 등록정보의 노출명은 콘솔에서 확인한다. |
+| versionCode | Play Console 전체 트랙·초안의 기존 코드보다 큰 값으로 `CODE_DESTINY_ANDROID_VERSION_CODE` 지정 | 릴리스 빌드는 1~2100000000 범위의 정수가 필요하다. 개발 빌드 기본값은 1이다. |
+| versionName | 출시할 표시 버전을 `CODE_DESTINY_ANDROID_VERSION_NAME`으로 지정 | 릴리스 빌드 필수. 개발 빌드 기본값은 `1.0`이다. |
 | minSdkVersion | `24` (Android 7.0) | `apps/mobile/android/variables.gradle` |
 | targetSdkVersion | `36` | 동일 — Play 최신 요구 충족 |
 | compileSdkVersion | `36` | 동일 |
