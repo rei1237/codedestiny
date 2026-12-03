@@ -30,8 +30,8 @@
  *      배관은 다 깔렸는데 아무도 부르지 않아서, 결제 직후 최대 60초간 옛 스냅샷이 나갔다.
  *   ④ 잔량 캐시와의 짝 — worker/** 에서 표시용 잔량 캐시를 버리는 파일을 전수 발견해, 같은 파일이
  *      access-state 스냅샷도 버리는지 본다. 두 캐시는 같은 사건(결제·차감·환불)에 낡으므로 한쪽만
- *      버리면 잔량은 맞는데 잠금은 틀린 상태가 남는다. 버리는 방법은 세 가지를 인정한다:
- *      정적 import 호출 · __accessStateCache 직접 호출 · 접근결정 캐시 청크포인트에 위임.
+ *      버리면 잔량은 맞는데 잠금은 틀린 상태가 남는다. 정적 import 호출, __accessStateCache 직접 호출,
+ *      접근결정 캐시 또는 content-unlocks의 공용 무효화 함수에 위임하는 경로를 확인한다.
  *      🔴 위임을 인정하려면 그 청크포인트가 실제로 access-state 를 버려야 하므로, 청크포인트 바인딩을
  *      소스에서 찾아 본문까지 확인한다(못 찾으면 실패 — 위임 인정이 공수표가 되면 안 된다).
  *
@@ -39,7 +39,7 @@
  */
 
 import { readFileSync, readdirSync, statSync } from "node:fs";
-import { resolve, join, relative } from "node:path";
+import { resolve, join, relative, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
@@ -61,6 +61,8 @@ const APP_REFRESH_DEF = new RegExp(`export\\s+async\\s+function\\s+${REFRESH_FN}
 const BALANCE_INVALIDATE = "globalThis.__billingBalanceCache?.invalidateForUser?.(";
 const ACCESS_STATE_OPTIONAL = "globalThis.__accessStateCache?.invalidateForUser?.(";
 const DECISION_OPTIONAL = "globalThis.__paidAccessDecisionCache?.invalidateForUser?.(";
+const ACCESS_READ_MODULE = "worker/lib/content-unlocks.js";
+const ACCESS_READ_IMPORT = /^\s*import\s*\{\s*(?:[^}]*,\s*)?invalidateAccessReadCaches\s*(?:,[^}]*)?\}\s*from\s*["'](\.[^"']+)["']/m;
 /** 접근결정 캐시 청크포인트 바인딩 — 위임을 인정하기 전에 이 함수 본문을 확인한다. */
 const DECISION_BIND = /paidAccessDecisionCache\.invalidateForUser\s*=\s*([A-Za-z_$][\w$]*)\s*;/;
 
@@ -243,7 +245,14 @@ export function auditBalanceInvalidationParity(sources) {
     problems.push(`접근결정 캐시 청크포인트(paidAccessDecisionCache.invalidateForUser)가 ${ACCESS_STATE_OPTIONAL} 를 부르지 않는다 — 그 위임에 기대던 결제·환불 경로가 통째로 스냅샷을 안 버린다.`);
   }
 
+  const accessReadSource = sources.find(([file]) => file === ACCESS_READ_MODULE)?.[1] || "";
+  const accessReadBody = functionBody(accessReadSource, "invalidateAccessReadCaches");
+  const clearsSnapshot = occurrences(accessReadBody, ACCESS_STATE_OPTIONAL).length > 0;
   for (const [file, source] of writers) {
+    const accessReadImport = source.match(ACCESS_READ_IMPORT)?.[1];
+    if (clearsSnapshot && accessReadImport &&
+        posix.join(posix.dirname(file), accessReadImport) === ACCESS_READ_MODULE &&
+        callIndexes(source, "invalidateAccessReadCaches").length) continue;
     const staticallyImported = new RegExp(`import\\s*\\{[^}]*\\b${INVALIDATOR}\\b[^}]*\\}\\s*from\\s*["'][^"']*access-state(?:-cache)?\\.js["']`).test(source);
     if (staticallyImported && callIndexes(source, INVALIDATOR).length) continue;
     if (occurrences(source, ACCESS_STATE_OPTIONAL).length) continue;
@@ -328,6 +337,12 @@ function runSelfTest() {
   if (parityBaseline.length) throw new Error(`self-test 기준선 실패(축 ④):\n  ${parityBaseline.join("\n  ")}`);
 
   const parityMutations = [
+    ["공용 무효화 함수에서 스냅샷 호출을 지운다", list => list.map(([file, source]) =>
+      [file, file === ACCESS_READ_MODULE ? source.replace(ACCESS_STATE_OPTIONAL, "__silenced(") : source])],
+    ["교환 경로에서 공용 무효화 호출을 지운다", list => list.map(([file, source]) =>
+      [file, file === "worker/lib/honey-exchange.js" ? source.replace("invalidateAccessReadCaches(userId)", "__silenced(userId)") : source])],
+    ["교환 경로가 다른 모듈의 동명 함수를 가져온다", list => list.map(([file, source]) =>
+      [file, file === "worker/lib/honey-exchange.js" ? source.replace("./content-unlocks.js", "./other.js") : source])],
     ["청크포인트가 access-state 를 안 버리게 만든다", (list) => list.map(([f, s]) => [f, s.split(ACCESS_STATE_OPTIONAL).join("__silenced(")])],
     ["잔량만 버리는 새 파일이 들어온다", (list) => [...list, ["worker/lib/ghost-balance.js", `${BALANCE_INVALIDATE}uid); }\n`]]],
   ];

@@ -70,7 +70,9 @@ try {
     const comparison = page.locator('details').filter({ has: page.locator('#cdSigGrid') });
     await expect(page.locator('[data-picker-featured]')).toHaveCount(4);
     await expect(page.locator('[data-picker-featured] a[href="/heukwol/"]')).toHaveCount(1);
-    await comparison.locator(':scope > summary').click();
+    const concernTab = page.locator('[data-deck-mode="concern"]');
+    await concernTab.click();
+    await expect(comparison).toHaveJSProperty('open', true);
     await expect(page.locator('#cdSigGrid.cd-picker-grid')).toBeVisible();
     await expect(page.locator('[data-yh-concern]')).toHaveCount(6);
     await expect(page.locator('a[href="/ggulggul/#homeStoryTitle"]')).toHaveCount(1);
@@ -94,6 +96,9 @@ try {
       const card = cards.nth(i);
       const id = await card.getAttribute('data-cd-service-id');
       const href = await card.getAttribute('href');
+      if (await card.evaluate(element => !!element.closest('.yh-more-consults, [data-picker-featured]'))) {
+        if (await concernTab.getAttribute('aria-selected') !== 'true') await concernTab.click();
+      }
       const disclosure = card.locator('xpath=ancestor::details[1]');
       if (await disclosure.count() && !await disclosure.evaluate(element => element.open)) {
         await disclosure.locator('summary').first().click();
