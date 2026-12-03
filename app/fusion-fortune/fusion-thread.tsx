@@ -43,6 +43,9 @@ export type Result = Record<"sajuSection" | "ziweiSection" | "vedicSection" | "s
   visualization?: FusionVisualizationData;
   /** 여섯 체계를 각각 판정한 뒤 하나로 수렴시킨 마지막 답. 옛 저장본에는 없다. */
   finalVerdict?: FinalVerdict;
+  /** 초융합 v3 마스터 회의(context.councilVersion). v2·옛 저장본에는 없다. */
+  council?: import("./FusionCouncil").FusionCouncilData;
+  councilEvidence?: import("./FusionCouncil").FusionCouncilEvidence;
   closingMessage: string;
   shareText?: string;
 };

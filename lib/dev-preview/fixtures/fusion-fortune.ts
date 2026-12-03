@@ -136,7 +136,52 @@ function buildStageTwo() {
   };
 }
 
-export function buildFusionPreviewResult(state: DevPreviewState) {
+// `?preview=success&council=v3` — 초융합 v3 마스터 회의(result.council·councilEvidence)가 붙은 결과.
+// 서버 근거층(lib/fusion-council/*.mjs)은 워커 계약을 끌어오므로 손으로 쓴 작은 예시를 둔다.
+function previewWantsCouncil() {
+  return typeof window !== "undefined" && new URLSearchParams(window.location.search).get("council") === "v3";
+}
+export function buildCouncilPreview() {
+  const cells = (agree: string[], conflict: string[] = [], neutral: string[] = []) => Object.fromEntries(["saju", "ziwei", "vedic", "sukuyo", "astrology", "tarot"].map((system) => [system, agree.includes(system) ? "agree" : conflict.includes(system) ? "conflict" : neutral.includes(system) ? "neutral" : "none"]));
+  return {
+    council: {
+      version: "fusion-council.v3",
+      turns: [
+        { speaker: "neo", domain: "work", line: "사주에서는 2027년 세운이 일의 자리를 흔듭니다. 당신이 옮길 생각이라면 그 해 봄 전에 비교표를 끝내 두는 편이 맞습니다.", evidenceIds: ["o0"] },
+        { speaker: "yun", domain: "work", line: "베다의 다샤도 같은 쪽입니다. 2027년 3월부터 일의 집 주인이 바뀌니, 네오의 시기와 겹칩니다. 다만 서양 점성 트랜짓은 이번 계산에 넣지 않았습니다.", evidenceIds: ["o1"] },
+        { speaker: "musung", domain: "relationship", line: "자미두수 대한은 관계 쪽에서 오히려 머무르라고 합니다. 일을 옮기는 해에 가까운 사람과의 약속이 먼저 흔들릴 수 있습니다.", evidenceIds: ["o2"] },
+        { speaker: "yeoni", domain: "psychology", line: "카드는 선택보다 마음의 속도를 먼저 봅니다. 지금은 결정을 미루는 게 아니라 확인을 하나씩 쌓는 단계예요.", evidenceIds: ["o3"] },
+        { speaker: "chair", line: "일의 시기는 사주와 베다가 2027년 봄으로 모였습니다. 관계는 자미두수가 반대 입장이라 갈림으로 남깁니다. 숙요와 타로는 시기 계산이 없어 시기 비교에서 뺐습니다.", evidenceIds: [] },
+      ],
+      consensus: "일을 옮긴다면 2027년 봄이 가장 많은 체계가 함께 가리키는 때입니다. 그 전까지는 조건을 적고 비교하는 준비가 먼저입니다.",
+      split: [{ domain: "relationship", summary: "자미두수는 같은 시기에 관계를 지키라고 하고, 사주는 관계 변화를 크게 보지 않습니다.", criterion: "가까운 사람과의 약속을 옮기는 시기와 겹치는지 먼저 확인합니다." }],
+    },
+    councilEvidence: {
+      version: 1,
+      matrix: { domains: {
+        timing: { status: "resolved", conclusion: "2027년 봄", cells: cells(["saju", "vedic"], [], ["ziwei"]) },
+        relationship: { status: "split", conclusion: null, splitReason: "자미두수와 사주가 반대", cells: cells(["saju"], ["ziwei"], ["tarot"]) },
+        psychology: { status: "single", conclusion: "확인을 쌓는 단계", cells: cells(["tarot"]) },
+        work: { status: "resolved", conclusion: "옮길 준비", cells: cells(["saju", "vedic", "ziwei"], [], ["sukuyo"]) },
+        money: { status: "unstated", conclusion: null, cells: cells([], [], ["saju"]) },
+        health: { status: "none", conclusion: null, cells: cells([]) },
+      } },
+      zones: [
+        { kind: "동조", domain: "work", start: "2027-03", end: "2027-09", systems: ["saju", "vedic"] },
+        { kind: "엇갈림", domain: "relationship", start: "2026", end: "2027", systems: ["saju", "ziwei"] },
+      ],
+      timingStatus: { saju: "ok", ziwei: "ok", vedic: "ok", sukuyo: "해당 계산 없음", astrology: "해당 계산 없음", tarot: "해당 계산 없음" },
+      timingRows: [
+        { id: "saju:daeun:3", system: "saju", kind: "대운", label: "임오 대운", start: "2024", end: "2033" },
+        { id: "saju:seun:2027", system: "saju", kind: "세운", label: "2027년 정미 세운", start: "2027", end: "2027" },
+        { id: "ziwei:daehan:34", system: "ziwei", kind: "대한", label: "관록궁 대한", start: "2025", end: "2034", precision: "age", startAge: 34, endAge: 43 },
+        { id: "vedic:maha:2", system: "vedic", kind: "마하다샤", label: "토성 마하다샤", start: "2019-06", end: "2038-06" },
+        { id: "vedic:antar:current", system: "vedic", kind: "안타르다샤", label: "수성 안타르다샤", start: "2027-03", end: "2029-11", approximate: true },
+      ],
+    },
+  };
+}
+export function buildFusionPreviewResult(state: DevPreviewState, council = previewWantsCouncil()) {
   if (state === "failed") return { ok: false as const, reason: "LLM_ERROR" };
   const first = buildStageOne();
   if (state === "legacy") return { ok: true as const, stageTwoPending: false, result: { ...first, ...buildStageTwo() } };
@@ -167,5 +212,5 @@ export function buildFusionPreviewResult(state: DevPreviewState) {
     ...section(`${chapter.label} — 여섯 체계가 겹치는 자리`, 12 + index, chapter.target), content: body(12 + index, chapter.target),
     subchapters: ["타고난 결", "반복되는 장면", "시기와 조건", "지금 할 한 가지"].map((title, sub) => ({ title, start: 0, end: 0, questionIds: [`q${sub % 3 + 1}`], evidenceKeys: [], artKey: chapter.id })),
   })]));
-  return { ok: true as const, stageTwoPending: false, result: { ...first, ...second, ...expert, ...domains, reportVersion: FUSION_PREMIUM_V2 } };
+  return { ok: true as const, stageTwoPending: false, result: { ...first, ...second, ...expert, ...domains, reportVersion: FUSION_PREMIUM_V2, ...(council ? buildCouncilPreview() : {}) } };
 }
