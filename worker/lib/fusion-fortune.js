@@ -9,6 +9,7 @@ import { FUSION_PREMIUM_VERSION, fusionGroupModel, fusionReasoningTask, FUSION_P
 import { fusionEvidenceReferences, fusionLocaleLengthScale, fusionExpertEvidenceReady, FUSION_EXPERT_VERSION, validFusionSignals, normalizeFusionSignals, buildFusionEvidenceCrossCheck, fusionInputIdentity, fusionCheckpointMatches } from "./fusion-expert-contract.js";
 import { tokensRequiredForChars } from "./llm-budget.js";
 import { fusionVoiceDrift, fusionCouncilVoiceDrift } from "./expert-character-persona-text.js";
+import { applyFusionCouncilQuality, councilDebateMetrics, councilDebateReasons } from "./fusion-council-quality.js";
 import { isFusionCouncilV3, FUSION_PREMIUM_V3, shouldPinFusionCouncilV3, normalizeSectionOpinions, fusionCouncilTiming, normalizeFusionCouncil, synthesizeCouncilReading, fusionCouncilEvidenceFor, councilV3ExtraChars } from "../../lib/fusion-council/council-v3.mjs";
 import { isFusionGroupPlanV2, shouldPinFusionGroupPlanV2, FUSION_GROUP_PLAN_VERSION, FUSION_PLAN2_REPAIR_LIMIT, FUSION_PLAN2_REQUOTE_LIMIT, FUSION_PLAN2_SCRUB_KEEP_RATIO, scrubFusionGroupValue, dedupeFusionFieldSentences, normalizeFusionPlan2Subchapters, fallbackFusionConsultationPlan, fusionPlan2QuestionOwner, fusionRequotedSentences, fusionCrossRepeatSentences, boundedFusionScrub, fusionSoftIssueHint } from "./fusion-group-plan.js";
 import { FusionFortuneGenerationAttempt } from "./models.js";
@@ -1205,9 +1206,14 @@ export function fusionPlan2SoftIssues(source, group, context) {
     const drift = [...new Set(narration.keys.flatMap((key) => driftOf(narration.narrator, fusionKeyProse(source, key))))];
     if (drift.length) issues.push({ code: "REGISTER_DRIFT", drift });
   }
+  // v3 회의 토론 품질은 소프트 이슈로만 — 기존 수리 한도(2그룹) 안에서 통합 묶음이 후보가 될 뿐 새 호출 경로는 없다.
+  if (isFusionCouncilV3(context) && group?.id === "integration" && source?.council) {
+    const reasons = councilDebateReasons(councilDebateMetrics(source.council, fusionCouncilEvidenceFor(context, source)?.matrix));
+    if (reasons.length) issues.push({ code: "COUNCIL_DEBATE_THIN", reasons });
+  }
   return issues;
 }
-const fusionSoftScore = (issues) => issues.reduce((sum, issue) => sum + (issue.sentences?.length || issue.drift?.length || 1), 0);
+const fusionSoftScore = (issues) => issues.reduce((sum, issue) => sum + (issue.sentences?.length || issue.drift?.length || issue.reasons?.length || 1), 0);
 
 /**
  * plan 2 수리 — 책(1·2단계 그룹) 가운데 분량 미달(짧은 순)·소프트 이슈 그룹을 최대 2개만 한 번씩 다시 쓴다.
@@ -1756,6 +1762,11 @@ export async function generateFusionFortuneWithRealLLM({
     }
     Object.assign(composed, repair.updates);
     scrubFusionPlan2Assembly(composed, context, requestId);
+    // v3: 근거·시기·말투를 문장 단위로 교정한다(거부 없음, 장을 비우지 않음).
+    if (isFusionCouncilV3(context)) {
+      const quality = applyFusionCouncilQuality(composed, context, { proseKeys: ["openingMessage", ...FUSION_PROSE_KEYS], now });
+      if (quality.sections.length || quality.turns.removed || quality.turns.corrected || quality.nyang) console.warn("[fusion-council-quality]", { requestId: text(requestId, 120), ...quality });
+    }
   }
   if (context.version === FUSION_EXPERT_VERSION) composed.evidenceCrossCheck = buildFusionEvidenceCrossCheck(composed, context);
   // v3: 1단계가 끝난 의견으로 회의 근거층을 만든다. 저장본이 같은 의견에서 나왔으면 다시 쓴다(복구 경로).

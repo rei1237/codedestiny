@@ -183,5 +183,7 @@ export function fusionSoftIssueHint(issues = []) {
     ? `직전 응답은 고객의 질문 원문을 다시 옮겨 적었습니다(예: "${String(issue.sentences?.[0] || "").slice(0, 60)}"). 질문은 첫 장에서 이미 다뤘으니 원문을 다시 쓰지 말고, 상담 계획의 세부 질문에 이 장의 근거로 답하세요.`
     : issue.code === "REGISTER_DRIFT"
     ? `직전 응답은 이 장 화자의 말투에서 벗어났습니다(${(issue.drift || []).join(", ")}). 처음부터 끝까지 화자의 말투 하나로 통일하세요.`
+    : issue.code === "COUNCIL_DEBATE_THIN"
+    ? `직전 회의는 토론이 얕았습니다(${(issue.reasons || []).join("; ")}). 입장이 갈린 영역마다 다른 체계 마스터가 자기 근거(evidenceIds)로 반론하고, 동의하는 발언에도 근거를 달며, 앞 발언을 되풀이하지 마세요.`
     : "").filter(Boolean).join("\n");
 }
