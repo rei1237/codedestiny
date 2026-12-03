@@ -42,5 +42,9 @@ test('configuration remains blocked even with sale/price/retention toggles; old 
   assert.equal(resolveNeoEducationOrderAccess(order, 'owner').readResult, true);
   assert.equal(resolveNeoEducationOrderAccess(order, 'other').readResult, false);
   assert.equal(inspectNeoEducationReadiness(now).verificationScope, 'local-configuration-only');
-  assert.equal(inspectNeoEducationReadiness(now).inputRetentionDays, null);
+  // 2026-12-03 operator decision; retention values alone never open sales.
+  assert.equal(inspectNeoEducationReadiness(now).inputRetentionDays, 30);
+  assert.equal(inspectNeoEducationReadiness(now).consentRetentionDays, 1825);
+  assert.equal(getNeoEducationSaleReadiness().allowed, false);
+  for (const id of ['input-retention-unconfirmed', 'consent-retention-unconfirmed', 'input-retention-cleanup-disabled']) assert.ok(!getNeoEducationSaleReadiness().blockers.includes(id));
 });
