@@ -4,6 +4,8 @@ import Image from 'next/image';
 import {readDestinyProfileAccountId} from '@/app/_lib/profile-card-storage';
 import RemedyCaseCards from '@/components/fortune/remedy/RemedyCaseCards';
 import type {HeukwolReport} from './types';
+import HeukwolV3Result from './v3/HeukwolV3Result';
+import {isHeukwolV3Report} from './v3/model';
 import styles from './heukwol.module.css';
 import { readingCover, readingParagraphs, voices } from './reading-art';
 const labels:Record<string,string>={huaLu:'화록 · 활용할 자원',huaQuan:'화권 · 책임과 실행',huaKe:'화과 · 조력과 정리',huaJi:'화기 · 막힘을 점검'};
@@ -16,7 +18,11 @@ function ReadingPassage({text}:{text:string}) {
   {paragraph.split(/(\*\*[^*\n]+\*\*)/g).map((part,i)=>part.startsWith('**')&&part.endsWith('**')?<strong key={i}>{part.slice(2,-2)}</strong>:part.replace(/^(\s*)\*\s+/gm,'$1• '))}
  </p>)}</>;
 }
+// 3판 저장본만 새 화면으로 그린다. 2판·1판은 아래 이전 화면 그대로(구매 결과 보존).
 export default function HeukwolResult({report,isCurrent=()=>true}:{report:HeukwolReport;isCurrent?:()=>boolean}){
+ return isHeukwolV3Report(report)?<HeukwolV3Result report={report} isCurrent={isCurrent}/>:<HeukwolLegacyResult report={report} isCurrent={isCurrent}/>;
+}
+function HeukwolLegacyResult({report,isCurrent}:{report:HeukwolReport;isCurrent:()=>boolean}){
  const [month,setMonth]=useState(1),[pdfBusy,setPdfBusy]=useState(false),[message,setMessage]=useState('');
  const m=report.analysis.months.find(item=>item.month===month)!;
  const priority=(item:typeof m)=>Math.max(...item.domains.map(d=>d.sajuPriority));
