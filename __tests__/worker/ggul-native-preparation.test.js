@@ -97,6 +97,7 @@ test('heukwol preparation pins verified profile birth before any access check', 
     registerPreparedGgulDelivery: save, connectDb: async () => {}, ServiceExecutionTransaction: emptyModel,
     ProfileCard: { findOne: () => ({ lean: async () => ({ profileId: 'profile' }) }) },
     heukwolProfileBirth: () => birth, buildHeukwolAnalysis: () => ({ year: 2027, method: 'verified' }),
+    heukwolDeliveryV2Enabled: () => true, heukwolReportV3Enabled: () => false,
     selectRemedyFacts: () => null, getBillingFeaturePricing: () => ({ pricing: {} }),
     executionKey: id => id, digest: () => 'hash', handleRouteError: error => { throw error; },
   });
