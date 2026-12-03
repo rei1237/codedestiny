@@ -174,7 +174,7 @@ export function buildCouncilPreview() {
       timingRows: [
         { id: "saju:daeun:3", system: "saju", kind: "대운", label: "임오 대운", start: "2024", end: "2033" },
         { id: "saju:seun:2027", system: "saju", kind: "세운", label: "2027년 정미 세운", start: "2027", end: "2027" },
-        { id: "ziwei:daehan:34", system: "ziwei", kind: "대한", label: "관록궁 대한", start: "2025", end: "2034", precision: "age", startAge: 34, endAge: 43 },
+        { id: "ziwei:daehan:34", system: "ziwei", kind: "대한", label: "관록궁 대한", start: "2025", end: "2034", precision: "year", startAge: 34, endAge: 43 },
         { id: "vedic:maha:2", system: "vedic", kind: "마하다샤", label: "토성 마하다샤", start: "2019-06", end: "2038-06" },
         { id: "vedic:antar:current", system: "vedic", kind: "안타르다샤", label: "수성 안타르다샤", start: "2027-03", end: "2029-11", approximate: true },
       ],
