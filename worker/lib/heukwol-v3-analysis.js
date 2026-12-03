@@ -14,7 +14,7 @@ import { buildMinorLimitEntries, resolveSexagenaryBaseYear } from '../../lib/ziw
 import { sexagenaryYearIndexes, STEM_HANJA, BRANCH_HANJA } from '../../lib/korean-calendar/index.js';
 
 export const HEUKWOL_V3_VERSION = 'heukwol-v3';
-export const HEUKWOL_V3_RISK_FORMULA_VERSION = 'heukwol-v3-risk-1';
+export const HEUKWOL_V3_RISK_FORMULA_VERSION = 'heukwol-v3-risk-2';
 export const HEUKWOL_V3_SCAN_YEARS = 10;
 export const HEUKWOL_V3_BLOCKS = Object.freeze(['ziweiDecade', 'sajuDaeun', 'riskScan10', 'monthsV3']);
 export const HEUKWOL_V3_GRADES = Object.freeze(['평이', '주의', '경계', '위험']);
@@ -304,7 +304,7 @@ function buildSajuDaeunBlock(sc, base, year) {
 
 // 점수 → 등급 문턱. 바꾸면 docs/context/heukwol-v3-risk-formula.md 와 HEUKWOL_V3_RISK_FORMULA_VERSION 을 함께 바꾼다.
 export const HEUKWOL_V3_THRESHOLDS = Object.freeze({
-  yearSaju: [3, 6, 9], yearZiwei: [1, 3, 5], monthSaju: [2, 4, 6], monthZiwei: [1, 2, 3],
+  yearSaju: [3, 6, 9], yearZiwei: [1, 3, 5], monthSaju: [5, 6, 7], monthZiwei: [2, 3, 4],
 });
 
 function ziweiDomainScore(zc, palacesInDomain, layers, overlaps, extraPalaces = []) {
@@ -371,6 +371,17 @@ export function rankTopYears(years) {
 
 /* ---------------- 월별 ---------------- */
 
+// 한 달 안의 조각 중 가장 긴 것(같으면 이른 것). 달 경계에 걸친 짧은 조각은 이웃 달의 같은 월운·유월이라
+// 그 달 등급·주경보에 다시 세지 않는다(이중 계산 방지). 숨 돌릴 구간 판정에는 모든 조각의 등급을 쓴다.
+function dominantSegmentId(segs) {
+  let best = null;
+  for (const s of segs) {
+    const ms = toMs(s.end) - toMs(s.start);
+    if (!best || ms > best.ms || (ms === best.ms && s.start < best.start)) best = { id: s.id, ms, start: s.start };
+  }
+  return best?.id ?? null;
+}
+
 function buildMonthsBlock(zc, base, year) {
   const yearFacts = zc.yearFacts(year);
   const yearLayers = yearFacts.huaJi.filter((h) => h.layer !== 'natal');
@@ -386,7 +397,8 @@ function buildMonthsBlock(zc, base, year) {
         huaJi: mark?.palaces?.[0] ? { star: mark.star, palaceName: zc.palaceName(mark.palaces[0]) } : null,
         supports: (s.marks || []).filter((x) => x.type !== 'huaJi' && x.palaces?.length).map((x) => ({ type: x.type, star: x.star, palaceName: zc.palaceName(x.palaces[0]) })) };
     });
-    const cells = [];
+    const domSaju = dominantSegmentId(sajuSegs), domZiwei = dominantSegmentId(ziweiSegs);
+    const cells = [], allCells = [];
     const domains = HEUKWOL_V3_DOMAINS.map((d) => {
       const palacesInDomain = HEUKWOL_V3_DOMAIN_PALACES[d.id];
       const sBySeg = sajuSegs.map((s) => {
@@ -399,11 +411,13 @@ function buildMonthsBlock(zc, base, year) {
         const z = ziweiDomainScore(zc, palacesInDomain, layer, ov);
         return { seg: s, score: z.score, reasons: z.reasons, level: levelOf(z.score, HEUKWOL_V3_THRESHOLDS.monthZiwei) };
       });
-      const sTop = [...sBySeg].sort((a, b) => b.level - a.level || b.score - a.score)[0] || null;
-      const zTop = [...zBySeg].sort((a, b) => b.level - a.level || b.score - a.score)[0] || null;
+      const sTop = sBySeg.find((x) => x.seg.id === domSaju) || null;
+      const zTop = zBySeg.find((x) => x.seg.id === domZiwei) || null;
       const sl = sTop?.level ?? 0, zl = zTop?.level ?? 0;
-      for (const x of sBySeg) cells.push({ domain: d, system: 'saju', ...x });
-      for (const x of zBySeg) cells.push({ domain: d, system: 'ziwei', ...x });
+      for (const x of sBySeg) allCells.push({ domain: d, system: 'saju', ...x });
+      for (const x of zBySeg) allCells.push({ domain: d, system: 'ziwei', ...x });
+      if (sTop) cells.push({ domain: d, system: 'saju', ...sTop });
+      if (zTop) cells.push({ domain: d, system: 'ziwei', ...zTop });
       return { id: d.id, title: d.title,
         saju: { level: sl, grade: heukwolV3Grade(sl), segmentId: sTop?.seg.id || null },
         ziwei: { level: zl, grade: heukwolV3Grade(zl), segmentId: zTop?.seg.id || null, reasons: zTop?.reasons || [] },
@@ -425,7 +439,7 @@ function buildMonthsBlock(zc, base, year) {
       boundaryDates: [c.seg.start, c.seg.end].filter((t) => t > m.start && t < m.end) }));
     return { month: n, start: m.start, end: m.end, sajuSegments: sajuSegs.map(({ raw, ...s }) => s), ziweiSegments: ziweiSegs,
       ...(ziweiSegs.length > 1 ? { lunarSplit: ziweiSegs.map((s) => ({ id: s.id, label: s.label, start: s.start, end: s.end })) } : {}),
-      domains, mainAlerts: alerts, breather: pickBreather(n, m, sajuSegs, ziweiSegs, cells, alerts) };
+      domains, mainAlerts: alerts, breather: pickBreather(n, m, sajuSegs, ziweiSegs, allCells, alerts) };
   });
 }
 

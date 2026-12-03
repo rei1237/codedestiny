@@ -168,6 +168,19 @@ test('each month has 1-2 main alerts on distinct domains and one breather clear 
   }
 });
 
+// risk-2 보정(2026-12-04): risk-1 은 골든 5인 60개월 중 위험 40·평이 0 으로 포화했다. 달 등급은 체계마다 가장 긴 조각 하나로만 매긴다.
+test('month grades stay spread (risk-2): customer has a calm month, at most 3 위험 months, and alerts sit on the dominant segment', () => {
+  const months = results.customerLike.monthsV3;
+  const grades = months.map((m) => m.mainAlerts[0].grade);
+  expect(grades.filter((g) => g === '평이').length).toBeGreaterThanOrEqual(1);
+  expect(grades.filter((g) => g === '위험').length).toBeLessThanOrEqual(3);
+  const span = (s) => Date.parse(s.end) - Date.parse(s.start);
+  for (const m of months) for (const x of m.mainAlerts) {
+    const segs = x.system === 'saju' ? m.sajuSegments : m.ziweiSegments;
+    expect(span(segs.find((s) => s.id === x.evidenceIds[0]))).toBe(Math.max(...segs.map(span)));
+  }
+});
+
 test('a failing calculator removes only the blocks that depend on it', () => {
   const boom = () => { throw new Error('INJECTED'); };
   const sajuDown = buildHeukwolV3Analysis(PROFILES.customerLike, 2027, now, { calculators: { luckInteractions: boom } });
