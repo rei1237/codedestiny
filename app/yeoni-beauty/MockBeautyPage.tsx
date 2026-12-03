@@ -65,7 +65,7 @@ export function BeautyIntroduction({ children, preview = false, terms }: {
           <p className={styles.tag}>연이 · 가상 뷰티 가이드</p>
           <h1>{YEONI_BEAUTY_PRODUCT.title}</h1>
           <p className={styles.subtitle}>당신의 아우라는 무슨 색일까요?</p>
-          <p>같은 얼굴인데 셔츠를 갈아입으면 눈빛까지 달라 보일 때가 있어요. 연이와 사주 오행에서 색을 골라 옷과 립에 맞춰 보고, 명식에서 확인한 신살로 나다운 첫인사를 찾아봐요.</p>
+          <p>같은 얼굴인데 셔츠를 갈아입으면 눈빛까지 달라 보일 때가 있어요. 연이와 사주 오행에서 퍼스널 컬러를 골라 옷과 립에 맞춰 보고, 기운에 어울리는 분위기와 성격의 매력을 보여 주는 법, 명식에서 확인한 신살로 나다운 첫인사를 찾아봐요. 집에서 만드는 천연 립밤·바디 바 레시피도 함께 담았어요.</p>
           <div className={styles.actions}>
             <a className={styles.primary} href={terms || preview ? "#beauty-order" : "#story"}>{terms || preview ? "내 아우라 스타일 보기" : "웹툰으로 알아보기"}</a>
             <a className={styles.secondary} href="#beauty-sample">결과 예시 보기</a>

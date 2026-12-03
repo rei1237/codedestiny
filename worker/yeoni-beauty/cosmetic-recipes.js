@@ -42,3 +42,7 @@ export const PREVIEW_COSMETIC_RECIPES = [
     source: { title: '레베카 딜런 · 밀랍 고형 로션 바 제조법', url: 'https://soapdelinews.com/2015/05/homemade-solid-lotion-bar-recipe.html' },
   },
 ];
+
+// Purchased aura editions show the same source-checked formulations with an honest review label.
+const handmadeReview = '공개 교육 자료의 배합과 공정을 대조해 정리한 개인 사용 예시예요. 전문가 개인 처방이 아니며 피부 질환 관리에 쓰지 않아요.';
+export const HANDMADE_COSMETIC_RECIPES = Object.freeze(PREVIEW_COSMETIC_RECIPES.map(recipe => ({ ...recipe, review: handmadeReview })));

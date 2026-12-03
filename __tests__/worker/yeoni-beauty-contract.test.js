@@ -10,6 +10,7 @@ import {
   YEONI_BEAUTY_PRODUCT,
 } from '../../lib/lifestyle/yeoni-beauty-contract.mjs';
 import { resolveYeoniBeautySaleTerms, YEONI_BEAUTY_SALE_TERMS } from '../../lib/lifestyle/yeoni-beauty-sale.mjs';
+import { YEONI_BEAUTY_POLICY } from '../../lib/lifestyle/yeoni-beauty-policy.mjs';
 
 const preferences = {
   profileId: 'mock-profile',
@@ -38,15 +39,17 @@ const result = {
   contentVersion: 'mock-content-v1',
 };
 
-test('public product discovery does not enable new purchases', () => {
+test('new purchases open only with an explicit flag and a positive price', () => {
+  // 2026-12-03 operator decision: the v5 aura edition is on sale.
   expect(YEONI_BEAUTY_PRODUCT).toMatchObject({
     master: 'yeoni',
     path: '/yeoni-beauty/',
     publicEntryEnabled: true,
-    newSalesEnabled: false,
+    newSalesEnabled: true,
     priceKRW: 10000,
   });
-  expect(canStartYeoniBeautyPurchase()).toBe(false);
+  expect(canStartYeoniBeautyPurchase()).toBe(true);
+  expect(canStartYeoniBeautyPurchase({ ...YEONI_BEAUTY_PRODUCT, newSalesEnabled: false })).toBe(false);
   expect(canStartYeoniBeautyPurchase({ newSalesEnabled: true, priceKRW: null })).toBe(false);
   expect(canStartYeoniBeautyPurchase({ newSalesEnabled: true, priceKRW: 0 })).toBe(false);
   expect(canStartYeoniBeautyPurchase({ publicEntryEnabled: true, priceKRW: 1 })).toBe(false);
@@ -55,7 +58,7 @@ test('public product discovery does not enable new purchases', () => {
 
 test('the new sales pause leaves verified owner orders serviceable', () => {
   const base = { userId: 'owner', featureKey: YEONI_BEAUTY_PRODUCT.key, hasVerifiedAccess: true };
-  expect(canStartYeoniBeautyPurchase()).toBe(false);
+  expect(canStartYeoniBeautyPurchase({ ...YEONI_BEAUTY_PRODUCT, newSalesEnabled: false })).toBe(false);
   expect(resolveYeoniBeautyOrderAccess({ ...base, state: 'paid' }, 'owner')).toMatchObject({
     readStatus: true, fulfill: true, requestRefund: true, readResult: false,
   });
@@ -82,7 +85,10 @@ test('a launch requires a published matching policy, provider notice, measured p
   const saleTerms = { policyVersion: policy.version, processorNoticeVersion: 'qa-processor-v1',
     providedWithinMinutes: 12, retention: 'service_lifetime', methods: ['single_purchase'] };
   const settings = { ...YEONI_BEAUTY_PRODUCT, newSalesEnabled: true, externalAiEnabled: true, saleTerms };
-  expect(YEONI_BEAUTY_SALE_TERMS).toBeNull();
+  expect(YEONI_BEAUTY_SALE_TERMS).toEqual({ policyVersion: YEONI_BEAUTY_POLICY.version, processorNoticeVersion: 'privacy-policy-2026-11-28',
+    deliveryRule: 'payment-day-asia-seoul-v1', providedWithinMinutes: null, retention: 'service_lifetime',
+    methods: ['single_purchase', 'membership_pass', 'moonlight_stone'] });
+  expect(YEONI_BEAUTY_POLICY.published).toBe(true);
   expect(resolveYeoniBeautySaleTerms(settings, policy)).toEqual(saleTerms);
   for (const replacement of [{ policyVersion: 'old' }, { processorNoticeVersion: '' }, { providedWithinMinutes: null },
     { providedWithinMinutes: 0 }, { retention: 'one_year' }, { methods: [] }, { methods: ['paypal'] },

@@ -69,7 +69,7 @@ async function postPrepare(db, body, { headers = {}, legacyEnvelope = "prepare",
 }
 
 // Exercise the actual prepare and confirm handlers for each registry entry. The
-// email consultation uses its own verified quote (payments-v2.neo-consultation).
+// email consultation uses its own verified quote (payments-v2.neo-consultation), and the aura edition its own beauty intent.
 test.each(listProducts().map(product => [product.featureKey, product]))(
   "catalog card checkout: %s", async (featureKey, product) => {
     const profileId = 'profile-current-1';
@@ -91,7 +91,9 @@ test.each(listProducts().map(product => [product.featureKey, product]))(
     }, { env });
     const blocked = !assertFeatureEnabled(product).ok ? 'PRODUCT_SALE_DISABLED'
       : isFreeFortuneFeatureKey(featureKey) ? 'FEATURE_NOW_FREE'
-      : featureKey === 'neo-email-consultation' ? 'INVALID_REQUEST' : null;
+      : featureKey === 'neo-email-consultation' ? 'INVALID_REQUEST'
+      // The aura edition is bought only through its own server intent (yeoni-beauty-checkout/integration tests).
+      : featureKey === 'yeoni-beauty-recipe' ? 'INVALID_REQUEST' : null;
     if (blocked) {
       expect(prepared.payload.code).toBe(blocked);
       expect(db.rows.filter(row => row.merchantUid)).toHaveLength(0);

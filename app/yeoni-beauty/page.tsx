@@ -7,7 +7,7 @@ import MockBeautyPage, { BeautyIntroduction } from './MockBeautyPage';
 
 export const metadata: Metadata = {
   title: YEONI_BEAUTY_PRODUCT.title,
-  description: '연이와 사주 오행과 신살을 읽고 어울리는 색조, 퍼스널 컬러, 나다운 표현 습관을 찾아봐요. 구매자는 저장된 결과와 주문 상태를 확인할 수 있어요.',
+  description: '연이와 사주 오행과 신살을 읽고 퍼스널 컬러와 색조, 기운에 맞는 분위기 연출, 나다운 표현 습관, 집에서 만드는 천연 화장품 레시피를 찾아봐요. 구매자는 저장된 결과와 주문 상태를 확인할 수 있어요.',
   robots: { index: false, follow: false, noarchive: true },
   referrer: 'no-referrer',
 };
