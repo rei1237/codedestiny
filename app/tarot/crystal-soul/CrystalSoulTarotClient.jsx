@@ -10,10 +10,9 @@ import CrystalGem, { GEM_META, getGemColor } from "@/src/components/crystal/Crys
 import { useRubInteraction } from "@/src/components/crystal/useRubInteraction";
 import { lookupServerCoinPrice } from "@/app/_lib/serviceFeatureRegistry";
 import { useCoinGate } from "../../hooks/useCoinGate";
+import { useServerPrice } from "../../hooks/useServerPrice";
 import { usePaidResume } from "../../hooks/usePaidResume";
 
-const CRYSTAL_COST = 30;
-const CRYSTAL_COST_KRW = CRYSTAL_COST * 100; // 코인은 폐지된 내부 계산 단위, 사용자 표시는 항상 원화(KRW_PER_COIN=100)
 const FLOWER_ADMIN_TOKEN_RE = /^[A-Za-z0-9_-]{20,}\.[0-9a-f]{64}$/;
 const GEM_TYPES = [
   "amethyst",
@@ -50,7 +49,7 @@ const CRYSTAL_UI_COPY = {
     rubSubHint: "당신의 에너지가 카드를 깨웁니다",
     readerFallback: "{gem}의 질문을 마음속에 담고 카드를 한 장씩 열어 주세요.",
     openingCards: "카드의 빛을 여는 중",
-    openReading: "카드 리딩 열기 ({cost}원)",
+    openReading: "카드 리딩 열기 ({price})",
     spreadAria: "5장 원석 타로 스프레드",
     positionPrefix: "포지션",
     resultHeader: "원석 소울 타로 결과",
@@ -83,7 +82,7 @@ const CRYSTAL_UI_COPY = {
     rubSubHint: "Your energy awakens the cards",
     readerFallback: "Hold your question inside {gem} and open each card one by one.",
     openingCards: "Opening the light of the cards",
-    openReading: "Open card reading ({cost} KRW)",
+    openReading: "Open card reading ({price})",
     spreadAria: "Five-card crystal tarot spread",
     positionPrefix: "Position",
     resultHeader: "Crystal Soul Tarot Result",
@@ -116,7 +115,7 @@ const CRYSTAL_UI_COPY = {
     rubSubHint: "あなたのエネルギーがカードを目覚めさせます",
     readerFallback: "{gem}に問いをそっと預け、カードを一枚ずつ開いてください。",
     openingCards: "カードの光を開いています",
-    openReading: "カードリーディングを開く（{cost}ウォン）",
+    openReading: "カードリーディングを開く（{price}）",
     spreadAria: "5枚クリスタルタロットスプレッド",
     positionPrefix: "ポジション",
     resultHeader: "クリスタルソウルタロット結果",
@@ -149,7 +148,7 @@ const CRYSTAL_UI_COPY = {
     rubSubHint: "你的能量正在唤醒牌面",
     readerFallback: "把问题交给 {gem}，然后一张一张打开牌。",
     openingCards: "正在开启牌的光",
-    openReading: "开启卡牌解读（{cost}韩元）",
+    openReading: "开启卡牌解读（{price}）",
     spreadAria: "五张原石塔罗牌阵",
     positionPrefix: "位置",
     resultHeader: "水晶灵魂塔罗结果",
@@ -182,7 +181,7 @@ const CRYSTAL_UI_COPY = {
     rubSubHint: "你的能量正在喚醒牌面",
     readerFallback: "把問題交給 {gem}，然後一張一張打開牌。",
     openingCards: "正在開啟牌的光",
-    openReading: "開啟卡牌解讀（{cost}韓元）",
+    openReading: "開啟卡牌解讀（{price}）",
     spreadAria: "五張原石塔羅牌陣",
     positionPrefix: "位置",
     resultHeader: "水晶靈魂塔羅結果",
@@ -215,7 +214,7 @@ const CRYSTAL_UI_COPY = {
     rubSubHint: "Năng lượng của bạn đánh thức các lá bài",
     readerFallback: "Giữ câu hỏi trong {gem} rồi mở từng lá bài.",
     openingCards: "Đang mở ánh sáng của lá bài",
-    openReading: "Mở bài đọc ({cost} KRW)",
+    openReading: "Mở bài đọc ({price})",
     spreadAria: "Trải bài tarot pha lê 5 lá",
     positionPrefix: "Vị trí",
     resultHeader: "Kết quả Tarot Linh Hồn Pha Lê",
@@ -248,7 +247,7 @@ const CRYSTAL_UI_COPY = {
     rubSubHint: "आपकी ऊर्जा कार्डों को जगाती है",
     readerFallback: "{gem} में अपना प्रश्न रखें और कार्ड एक-एक करके खोलें।",
     openingCards: "कार्डों की रोशनी खुल रही है",
-    openReading: "कार्ड रीडिंग खोलें ({cost} KRW)",
+    openReading: "कार्ड रीडिंग खोलें ({price})",
     spreadAria: "5-card crystal tarot spread",
     positionPrefix: "Position",
     resultHeader: "Crystal Soul Tarot Result",
@@ -281,7 +280,7 @@ const CRYSTAL_UI_COPY = {
     rubSubHint: "Tu energía despierta las cartas",
     readerFallback: "Guarda tu pregunta en {gem} y abre las cartas una por una.",
     openingCards: "Abriendo la luz de las cartas",
-    openReading: "Abrir lectura de cartas ({cost} KRW)",
+    openReading: "Abrir lectura de cartas ({price})",
     spreadAria: "Tirada de tarot cristalino de 5 cartas",
     positionPrefix: "Posición",
     resultHeader: "Resultado del Tarot del Alma de Cristal",
@@ -314,7 +313,7 @@ const CRYSTAL_UI_COPY = {
     rubSubHint: "Votre énergie éveille les cartes",
     readerFallback: "Déposez votre question dans {gem} et ouvrez les cartes une à une.",
     openingCards: "Ouverture de la lumière des cartes",
-    openReading: "Ouvrir la lecture ({cost} KRW)",
+    openReading: "Ouvrir la lecture ({price})",
     spreadAria: "Tirage tarot cristal en 5 cartes",
     positionPrefix: "Position",
     resultHeader: "Résultat du Tarot de l'Âme Cristal",
@@ -347,7 +346,7 @@ const CRYSTAL_UI_COPY = {
     rubSubHint: "Deine Energie weckt die Karten",
     readerFallback: "Lege deine Frage in {gem} und öffne die Karten nacheinander.",
     openingCards: "Das Licht der Karten öffnet sich",
-    openReading: "Kartenlesung öffnen ({cost} KRW)",
+    openReading: "Kartenlesung öffnen ({price})",
     spreadAria: "5-Karten-Kristalltarot-Legung",
     positionPrefix: "Position",
     resultHeader: "Kristallseelen-Tarot Ergebnis",
@@ -380,7 +379,7 @@ const CRYSTAL_UI_COPY = {
     rubSubHint: "Jouw energie wekt de kaarten",
     readerFallback: "Leg je vraag in {gem} en open de kaarten één voor één.",
     openingCards: "Het licht van de kaarten opent",
-    openReading: "Kaartlezing openen ({cost} KRW)",
+    openReading: "Kaartlezing openen ({price})",
     spreadAria: "5-kaarten kristaltarotlegging",
     positionPrefix: "Positie",
     resultHeader: "Kristalziel Tarot resultaat",
@@ -413,7 +412,7 @@ const CRYSTAL_UI_COPY = {
     rubSubHint: "Tenaga anda membangunkan kad",
     readerFallback: "Simpan soalan anda dalam {gem} dan buka kad satu demi satu.",
     openingCards: "Membuka cahaya kad",
-    openReading: "Buka bacaan kad ({cost} KRW)",
+    openReading: "Buka bacaan kad ({price})",
     spreadAria: "Sebaran tarot kristal 5 kad",
     positionPrefix: "Posisi",
     resultHeader: "Keputusan Tarot Jiwa Kristal",
@@ -771,6 +770,7 @@ function ReaderBubble({ gemType, text, children }) {
 
 function TarotReaderChat({ gemType, reading, loading, paying, error, onStart, copy, locale }) {
   const meta = getLocalizedGemMeta(gemType, locale);
+  const { label: price } = useServerPrice({ featureKey: "tarot-crystal-soul-reading" });
   const intro = reading?.intro && locale === "ko" ? reading.intro : formatCopy(copy.readerFallback, { gem: meta.name });
 
   return (
@@ -786,7 +786,7 @@ function TarotReaderChat({ gemType, reading, loading, paying, error, onStart, co
         <div className="reader-pay-panel">
           <button type="button" className="crystal-primary-button" onClick={onStart} disabled={loading || paying}>
             {loading || paying ? <Loader2 size={18} className="spin" /> : <Sparkles size={18} />}
-            {loading || paying ? copy.openingCards : formatCopy(copy.openReading, { cost: CRYSTAL_COST_KRW.toLocaleString("ko-KR") })}
+            {loading || paying ? copy.openingCards : formatCopy(copy.openReading, { price })}
           </button>
           {error ? <p className="crystal-error">{error}</p> : null}
         </div>

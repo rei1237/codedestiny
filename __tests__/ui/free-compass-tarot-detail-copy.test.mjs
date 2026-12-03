@@ -34,3 +34,16 @@ test('new, free Compass outputs do not promise auto-archive; browser-based tarot
   assert.match(served.notice,/브라우저/);
  }
 });
+
+test('the crystal reader uses the current policy label in every language after rubbing a stone', () => {
+  const source = read('app/tarot/crystal-soul/CrystalSoulTarotClient.jsx');
+  assert.ok(isFreeFortuneFeatureKey('tarot-crystal-soul-reading'));
+  assert.match(source, /useServerPrice\(\{ featureKey: "tarot-crystal-soul-reading" \}\)/);
+  assert.match(source, /formatCopy\(copy\.openReading, \{ price \}\)/);
+  const buttons = Array.from(source.matchAll(/^\s*openReading: "([^"]+)"/gm), match => match[1]);
+  assert.equal(buttons.length, 12);
+  for (const button of buttons) {
+    assert.match(button, /\{price\}/);
+    assert.doesNotMatch(button, /\d|\{cost\}|KRW|ウォン|韩元|韓元|원/u);
+  }
+});
