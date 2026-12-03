@@ -8,8 +8,8 @@
  *    그래서 10분 크론(payments-v2-reconcile)이 "지급까지 끝났는데 아직 안 보낸 주문"을 걷는다.
  *    영수증이 몇 분 늦는 것은 결제가 실패하는 것보다 낫다.
  *
- * 🔴 **선점 후 발송.** 표식을 먼저 CAS 로 찍고 보낸다. 보낸 뒤에 찍으면 아이솔레이트가 중간에
- *    죽었을 때 같은 영수증이 두 번 간다. 발송이 실패하면 표식을 되돌려 다음 크론이 다시 잡는다.
+ * 주문별 발송을 먼저 선점한다. 워커 중단으로 남은 선점은 만료 후 복구하며
+ * 발송 응답이 유실되면 같은 주문의 Resend 멱등키로 다시 확인한다.
  *
  * 🔴 **나이 창(RECEIPT_MAX_AGE_MS)이 없으면 첫 배포에 과거 주문 전체로 메일이 나간다.**
  *    이 기능 이전에 결제한 사람에게 갑자기 영수증이 가는 것은 사고다. 창 밖 주문은 영원히
@@ -27,6 +27,8 @@ import { sendEmail as sendEmailViaResend } from "../lib/resend.js";
 import { BUSINESS_IDENTITY, BUSINESS_PHONE_INTL, SUPPORT_EMAIL } from "../../lib/site-policy-config.js";
 import { RECEIPT_WITHDRAWAL_ROWS } from "../../lib/legal/refund-policy-rows.js";
 import { toObjectId } from "./db.js";
+import { paypalChargeForOrder } from "./paypal.js";
+import { consultationChannel } from "./consultation-products.js";
 import { resolveOrderProductName } from "../lib/payment-product-name.js";
 export { resolveOrderProductName };
 
@@ -44,10 +46,10 @@ const RECEIPT_BATCH_LIMIT = 5;
 
 /**
  * 발송 한 건을 기다리는 상한. Resend 가 응답하지 않을 때 슬롯을 붙들고 있지 않기 위한 것이다.
- * 🔴 타임아웃은 실패로 센다 — 표식이 되돌아가 다음 크론이 다시 잡는다. 그 결과 최악의 경우
- *    같은 영수증이 두 번 갈 수 있다(첫 요청이 늦게 성공한 경우). 안 보내는 것보다 낫다는 판단이다.
+ * 타임아웃은 실패로 세며 다음 크론도 동일한 발송 키를 사용한다.
  */
 const RECEIPT_SEND_TIMEOUT_MS = 8_000;
+const RECEIPT_LEASE_MS = 60_000;
 
 const SITE_ORIGIN = "https://code-destiny.com";
 const REFUND_POLICY_URL = `${SITE_ORIGIN}/en/refund-policy/`;
@@ -91,16 +93,34 @@ export function formatKstDateTime(value) {
     + ` ${pad(kst.getUTCHours())}:${pad(kst.getUTCMinutes())} (KST)`;
 }
 
+function receiptAmount(order) {
+  const won = `${Number(order.paymentAmount || 0).toLocaleString("ko-KR")}원`;
+  let charge;
+  try {
+    charge = paypalChargeForOrder(order);
+  } catch (error) {
+    if (error?.code !== "PAYPAL_ORDER_CONFLICT") throw error;
+    return `실제 결제액은 PayPal 거래 내역에서 확인 / See the amount charged in PayPal (원화 기준액 / KRW reference: ${won})`;
+  }
+  return charge
+    ? `USD ${(charge.totalAmount / 100).toFixed(2)} (원화 기준액 / KRW reference: ${won})`
+    : `${won} (KRW)`;
+}
+
+function receiptDelivery(order) {
+  if (order.featureKey === "neo-email-consultation") return "네오 직접 검수 후 이메일 답변 / Email reply after human review";
+  if (consultationChannel(order)) return "상담 결과는 생성이 완료된 후 확인 / Consultation results are available once generated";
+  return "결제 승인 후 이용 권한 반영 / Access is granted after payment approval";
+}
+
 const ROWS = [
   ["주문번호 / Order no.", (order) => String(order.merchantUid || "")],
   ["결제일시 / Paid at", (order) => formatKstDateTime(order.paidAt || order.updatedAt)],
   ["상품명 / Item", (order) => resolveOrderProductName(order)],
-  ["결제금액 / Amount", (order) => `${Number(order.paymentAmount || 0).toLocaleString("ko-KR")}원 (KRW)`],
+  ["결제금액 / Amount", receiptAmount],
   // 🔴 영수증은 법정 통지라 내부 코드가 그대로 나가면 안 된다(예전엔 order.paymentMethod 원문이었다).
   ["결제수단 / Method", (order) => resolvePaymentMethodLabel(order)],
-  ["제공시점 / Delivered", (order) => order.featureKey === "neo-email-consultation"
-    ? "네오 직접 검수 후 이메일 답변 / Email reply after human review"
-    : "결제 승인 직후 디지털 콘텐츠로 제공 / Digital content, delivered immediately after approval"],
+  ["제공시점 / Availability", receiptDelivery],
 ];
 
 const SELLER_ROWS = [
@@ -154,27 +174,6 @@ export function buildReceiptEmail(order) {
   return { subject, html };
 }
 
-/** 발송 권한 선점. null 이면 다른 주체가 이미 잡았다. */
-async function claimReceipt(db, { orderId, now }) {
-  const result = await db.findOneAndUpdate(
-    Payment,
-    { merchantUid: orderId, receiptEmailSentAt: null },
-    { $set: { receiptEmailSentAt: now } },
-    { returnDocument: "after" },
-  );
-  return unwrap(result);
-}
-
-/** 발송 실패 되돌리기. 다음 크론이 같은 주문을 다시 잡는다(나이 창 안에서만). */
-async function releaseReceipt(db, { orderId }) {
-  await db.findOneAndUpdate(
-    Payment,
-    { merchantUid: orderId },
-    { $set: { receiptEmailSentAt: null } },
-    { returnDocument: "after" },
-  );
-}
-
 /**
  * 지급까지 끝났는데 영수증을 아직 안 보낸 최근 주문에 보낸다.
  *
@@ -197,16 +196,14 @@ export async function sendPendingReceiptEmails(env, db, options = {}) {
   } = options;
 
   const cutoff = new Date(now.getTime() - maxAgeMs);
-  const orders = await db.find(
-    Payment,
-    {
-      status: "paid",
-      entitlementGrantedAt: { $ne: null },
-      receiptEmailSentAt: null,
-      paidAt: { $gte: cutoff },
-    },
-    { limit },
-  );
+  const due = {
+    status: "paid",
+    refundLock: null,
+    entitlementGrantedAt: { $ne: null },
+    paidAt: { $gte: cutoff },
+    $or: [{ receiptEmailSentAt: null }, { receiptEmailLeaseUntil: { $lte: now } }],
+  };
+  const orders = await db.find(Payment, due, { limit });
 
   let sent = 0;
   let skipped = 0;
@@ -222,26 +219,34 @@ export async function sendPendingReceiptEmails(env, db, options = {}) {
       const user = await db.findOne(User, { _id: toObjectId(String(order.userId || "")) });
       address = String(user?.email || "").trim();
     } catch {
-      address = "";
+      failed += 1;
+      continue;
     }
 
     // 주소가 없으면 다시 시도해도 결과가 같다. 표식을 찍어 매 크론 재조회에서 빼 준다.
     if (!address) {
-      await claimReceipt(db, { orderId, now });
+      await db.updateOne(Payment, { merchantUid: orderId, ...due }, {
+        $set: { receiptEmailSentAt: now }, $unset: { receiptEmailLeaseUntil: "" },
+      });
       skipped += 1;
       continue;
     }
 
     // 🔴 보내기 **전에** 선점한다. 진 쪽은 조용히 넘어간다(다른 아이솔레이트가 보내는 중이다).
-    const claimed = await claimReceipt(db, { orderId, now });
+    const leaseUntil = new Date(now.getTime() + RECEIPT_LEASE_MS);
+    const claimed = unwrap(await db.findOneAndUpdate(Payment, { merchantUid: orderId, ...due }, {
+      $set: { receiptEmailSentAt: now, receiptEmailLeaseUntil: leaseUntil },
+    }, { returnDocument: "after" }));
     if (!claimed) { skipped += 1; continue; }
 
-    const { subject, html } = buildReceiptEmail(order);
+    const { subject, html } = buildReceiptEmail(claimed);
     let ok = false;
     let providerConfigError = false;
     let providerFrom = "";
     try {
-      const result = await withTimeout(send(env, { to: address, subject, html }), sendTimeoutMs);
+      const result = await withTimeout(send(env, {
+        to: address, subject, html, idempotencyKey: `payment-receipt:${orderId}`, privateErrors: true,
+      }), sendTimeoutMs);
       ok = Boolean(result?.ok);
       // 🔴 타임아웃(throw)은 여기 오지 않는다 — 설정 오류가 아니라 일시적 실패이기 때문이다.
       providerConfigError = result?.configError === true;
@@ -250,15 +255,19 @@ export async function sendPendingReceiptEmails(env, db, options = {}) {
       ok = false;
     }
 
+    // A slow sender cannot undo the mark of a later worker. An interrupted
+    // write leaves an expiring claim for a retry with the same provider key.
+    try {
+      await db.updateOne(Payment, { merchantUid: orderId, receiptEmailLeaseUntil: leaseUntil }, {
+        $unset: { receiptEmailLeaseUntil: "" }, ...(!ok && { $set: { receiptEmailSentAt: null } }),
+      });
+    } catch {
+      console.warn("[payments-v2-reconcile] receipt email claim pending");
+    }
     if (ok) {
       sent += 1;
     } else {
       failed += 1;
-      try {
-        await releaseReceipt(db, { orderId });
-      } catch {
-        // 되돌리기까지 실패하면 이 주문은 영수증 없이 남는다. reconcile 로그에 드러난다.
-      }
       // 🔴 계정 설정 실패(401·403·키 누락·발신자 422)는 수신자와 무관하다 — 남은 주문에 보내도
       //    같은 응답이 온다. 계속 돌면 실패 요청만 주문 수만큼 쌓이고 요약은 failed=N 으로만 보여
       //    "주소 몇 개가 나빴다"와 구별되지 않는다(일일 운세 크론이 2026-08-19~08-31 에 그랬다).

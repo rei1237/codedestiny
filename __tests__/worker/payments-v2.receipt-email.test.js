@@ -129,6 +129,68 @@ describe("sendPendingReceiptEmails", () => {
     expect(ok.calls).toHaveLength(1);
   });
 
+  test("발송 후 응답만 유실되어도 같은 주문은 한 통으로 처리된다", async () => {
+    const db = makeFakePaymentDb();
+    seed(db);
+    const accepted = new Set();
+    const keys = [];
+    const send = async (_env, payload) => {
+      keys.push(payload.idempotencyKey);
+      accepted.add(payload.idempotencyKey || "unkeyed-" + keys.length);
+      if (keys.length === 1) throw new Error("response lost");
+      return { ok: true };
+    };
+    expect(await sendPendingReceiptEmails(ENV, db, { now: NOW, send })).toMatchObject({ failed: 1 });
+    expect(await sendPendingReceiptEmails(ENV, db, { now: NOW, send })).toMatchObject({ sent: 1 });
+    expect(keys).toEqual(["payment-receipt:cd_order_0001", "payment-receipt:cd_order_0001"]);
+    expect(accepted.size).toBe(1);
+  });
+
+  test("워커가 남긴 선점은 만료된 뒤 복구되고 발송 완료 건은 다시 열지 않는다", async () => {
+    const db = makeFakePaymentDb(), mail = recorder();
+    const order = seed(db, { receiptEmailSentAt: NOW, receiptEmailLeaseUntil: new Date(+NOW + 60_000) });
+    const options = { now: NOW, send: mail.send };
+    expect(await sendPendingReceiptEmails(ENV, db, options)).toMatchObject({ scanned: 0 });
+    options.now = new Date(+NOW + 600_000);
+    expect(await sendPendingReceiptEmails(ENV, db, options)).toMatchObject({ sent: 1 });
+    expect(order.receiptEmailLeaseUntil).toBeUndefined();
+    expect(await sendPendingReceiptEmails(ENV, db, options)).toMatchObject({ scanned: 0 });
+  });
+
+  test("늦은 발송 실패가 후속 워커의 확정 표식을 지우지 않는다", async () => {
+    const db = makeFakePaymentDb(), order = seed(db);
+    const later = new Date(+NOW + 600_000);
+    const send = async () => {
+      const second = await sendPendingReceiptEmails(ENV, db, { now: later, send: recorder().send });
+      if (second.sent !== 1) throw new Error("recovery did not send");
+      return { ok: false };
+    };
+    expect(await sendPendingReceiptEmails(ENV, db, { now: NOW, send })).toMatchObject({ failed: 1 });
+    expect(order.receiptEmailSentAt).toEqual(later);
+    expect(order.receiptEmailLeaseUntil).toBeUndefined();
+  });
+
+  test("주소 조회 장애는 미발송으로 남기고 복구 후 같은 구매자에게 보낸다", async () => {
+    const db = makeFakePaymentDb(), order = seed(db), mail = recorder();
+    const findOne = db.findOne;
+    db.findOne = async () => { throw new Error("temporary read failure"); };
+    const first = await sendPendingReceiptEmails(ENV, db, { now: NOW, send: mail.send });
+    expect(first).toMatchObject({ failed: 1, skipped: 0 });
+    expect(order.receiptEmailSentAt).toBeNull();
+    db.findOne = findOne;
+    expect(await sendPendingReceiptEmails(ENV, db, { now: NOW, send: mail.send })).toMatchObject({ sent: 1 });
+    expect(mail.calls[0].to).toBe("buyer@example.com");
+  });
+
+  test("조회 뒤 취소된 주문은 메일을 발송하지 않는다", async () => {
+    const db = makeFakePaymentDb(), order = seed(db), mail = recorder();
+    const findOne = db.findOne;
+    db.findOne = async (...args) => { order.status = "refunded"; return findOne(...args); };
+    expect(await sendPendingReceiptEmails(ENV, db, { now: NOW, send: mail.send })).toMatchObject({ sent: 0, skipped: 1 });
+    expect(mail.calls).toHaveLength(0);
+    expect(order.receiptEmailSentAt).toBeNull();
+  });
+
   test("send 가 던져도 스윕이 죽지 않고 실패로 센다", async () => {
     const db = makeFakePaymentDb();
     const order = seed(db);
@@ -196,6 +258,26 @@ describe("buildReceiptEmail", () => {
     expect(html).toContain("cd_order_0001");
     expect(html).toContain("10,000원");
     expect(html).toContain("2026-08-20 12:04 (KST)"); // UTC+9
+  });
+
+  test("PayPal 영수증에는 주문에 고정된 USD 승인액과 원화 기준액을 구별한다", () => {
+    const submitted = { ...order, paymentMethod: "paypal", paymentAmount: 9900 };
+    const frozen = { currency: "USD", totalAmount: 733, priceKRW: 9900 };
+    const { html } = buildReceiptEmail({ ...submitted, metadata: { paypalCharge: frozen } });
+    expect(html).toContain("USD 7.33");
+    expect(html).toContain("원화 기준액 / KRW reference: 9,900원");
+    for (const invalid of [null, { ...frozen, priceKRW: 4900 }]) {
+      const legacy = buildReceiptEmail({ ...submitted, metadata: { paypalCharge: invalid } }).html;
+      expect(legacy).toContain("실제 결제액은 PayPal 거래 내역에서 확인");
+      expect(legacy).not.toContain("USD 7.33");
+    }
+  });
+
+  test("권한 지급과 상담 완료 시점을 구별하고 네오 수동 답변 안내를 보존한다", () => {
+    const receipt = featureKey => buildReceiptEmail({ ...order, featureKey }).html;
+    expect(receipt("new-year-ai-consultation")).toContain("상담 결과는 생성이 완료된 후 확인");
+    expect(receipt("neo-email-consultation")).toContain("네오 직접 검수 후 이메일 답변");
+    expect(receipt("saju_premium")).toContain("결제 승인 후 이용 권한 반영");
   });
 
   test("🔴 사업자 표기는 등록 원문 그대로 실린다", () => {
