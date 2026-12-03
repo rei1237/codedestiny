@@ -21,6 +21,7 @@ import {systemNames} from '../payments/catalog';
 import {fitChapterFacts} from './input-budget';
 import {LIFE_ACCURACY_VERSION} from '../fortune/life-consultation-contract';
 import {lifeAccuracyEvidence} from '../fortune/life-accuracy';
+import {correctLifeAccuracyChapter} from '../../lib/fusion-council-quality.js';
 import {READING_V6_VERSION,READING_V7_VERSION,QUESTION_SKY_TWO_STAGE_VERSION,QUESTION_LAYOUT_VERSION,hasReadingSections,isStructuredReading,PROMPT_VERSION,readingPolicies} from '../fortune/reading-policy';
 import {sanitizeQuestionSkyBody,validateQuestionSkyTwoStage} from '../fortune/question-sky-reading';
 import {buildV7ChapterPrompt,v7TimeTheme,v7Carry,type V7PromptChapter,type V7Previous} from '../fortune/reading-v7-prompt';
@@ -254,6 +255,11 @@ export function validateChapter(
   const aligned=input.analysis.consultation?alignRelativeYears(v,input.analysis.consultation.asOf,input.locale):{body:v,count:0};
   if(aligned.count){v=aligned.body;console.log('[yeongnyangi-year-alignment]',JSON.stringify({chapter:input.chapter.ordinal,count:aligned.count}));}
   v=correctQuestionTiming(v,input);
+  // 정확도 계층(accuracyVersion) 장만: 다른 체계 전용 용어·근거에 없는 별/카드·시기표 밖 연도 문장을 예산(10%) 안에서 지운다(거부 없음).
+  if(input.chapter.accuracyVersion){
+    const accuracy=correctLifeAccuracyChapter(v,{chapter:input.chapter,contexts:input.analysis.contexts,asOf:input.analysis.consultation?.asOf||input.analysis.asOf,question:input.analysis.question||''});
+    if(accuracy.removed){v=accuracy.body as ChapterBody;console.log('[yeongnyangi-accuracy-correction]',JSON.stringify({chapter:input.chapter.ordinal,removed:accuracy.removed,kinds:accuracy.kinds}));}
+  }
   // Section targets may exceed the paragraph cap: split at sentence ends before any check reads the blocks.
   if(hasReadingSections(input.chapter.version))v=normalizeSectionParagraphs(v);
   // A sentence copied inside the chapter or from an earlier one is dropped before the duplicate check can fail it.
