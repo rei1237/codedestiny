@@ -64,6 +64,40 @@ test('guest (401) falls back to the local public copy', async () => {
   assert.equal(await h.context.restoreStoredYearResult(), true);
 });
 
+test('the yearly result shows the recorded card and uses a neutral back for unavailable artwork', () => {
+  const dom = JSDOM.fragment('<div id="tarotYearPremiumTop"></div><div id="tarotYearPremiumBottom"></div>');
+  const context = vm.createContext({
+    byId: id => dom.querySelector('#' + id),
+    document: dom.ownerDocument,
+    getTarotApiBase: () => '',
+  });
+  const imageHelpers = source.slice(source.indexOf('  var TAROT_LOCAL_BASES'), source.indexOf('  function bindTarotYearStaticActions'));
+  vm.runInContext(imageHelpers, context);
+  vm.runInContext(slice('renderPremiumYearSections'), context);
+  const image = () => dom.querySelector('.ty-premium-hero-card-img');
+  const back = () => dom.querySelector('.ty-premium-hero-mark .ty-result-card-back');
+  const saved = { nameKo: '태양', basicMeaning: '저장한 카드 해석' };
+  for (const [sourceKey, orientation] of [['annualSummary', 'upright'], ['yearTheme', 'reversed']]) {
+    context.renderPremiumYearSections({
+      [sourceKey]: { mainCard: { cardId: 'M19', orientation } },
+      mainCardReading: saved,
+    });
+    assert.equal(image().getAttribute('src'), '/tarot-cards/thesun.webp');
+    assert.equal(image().getAttribute('data-reversed'), orientation === 'reversed' ? '1' : null);
+    assert.match(dom.textContent, /저장한 카드 해석/);
+  }
+  context.renderPremiumYearSections({ mainCardReading: { ...saved, imageUrl: '/tarot-cards/legacy-sun.webp' } });
+  assert.equal(image().getAttribute('src'), '/tarot-cards/legacy-sun.webp');
+  const failed = image();
+  for (let attempt = 0; failed.onerror && attempt < 8; attempt++) failed.onerror();
+  assert.equal(image(), null);
+  assert.ok(back());
+  context.renderPremiumYearSections({ mainCardReading: saved });
+  assert.equal(image(), null);
+  assert.equal(back().getAttribute('aria-hidden'), 'true');
+  assert.match(dom.textContent, /저장한 카드 해석/);
+});
+
 test('the annual landing shows the public price and explains where a reading can be reopened', () => {
   assert.equal(isFreeFortuneFeatureKey('tarot-year-fortune'), true);
   const { outputFiles } = buildSync({
