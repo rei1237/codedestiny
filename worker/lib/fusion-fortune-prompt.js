@@ -3,7 +3,9 @@ import { isFusionGroupPlanV2, fusionPlan2QuestionOwner } from "./fusion-group-pl
 import { engineFactPrompt } from './engine-fact-snapshot.js';
 import { FUSION_PREMIUM_VERSION, FUSION_DOMAIN_CHAPTERS, FUSION_NARRATOR_BY_KEY, isPremiumFusion, isDomainFusion, premiumGroupTarget, premiumLengthFor, premiumTargetsFor } from "../../lib/fusion-premium-report.js";
 import { fusionLocaleLengthScale, FUSION_EXPERT_VERSION, FUSION_SYSTEM_KEYS, buildFusionEvidenceCrossCheck, fusionEvidenceReferences } from "./fusion-expert-contract.js";
-import { fusionVoiceText } from "./expert-character-persona-text.js";
+import { fusionVoiceText, fusionCouncilVoiceText, fusionCouncilSpeakerStyleLines, FUSION_COUNCIL_V3_VOICE_COMMON } from "./expert-character-persona-text.js";
+import { isFusionCouncilV3, COUNCIL_OPINION_SCHEMA, COUNCIL_SCHEMA, COUNCIL_SPEAKERS, COUNCIL_LIMITS, councilStageOneTail, councilIntegrationTail, councilVerdictTail, councilFocusLines, fusionCouncilEvidenceFor } from "../../lib/fusion-council/council-v3.mjs";
+import { COUNCIL_DOMAINS, OPINION_STANCES, OPINION_STRENGTHS } from "../../lib/fusion-council/opinion-schema.mjs";
 import { sajuTemperamentPromptLines } from './saju-temperament.js';
 import { expertSubchapterPromptLines } from './expert-subchapter-prompt.js';
 import { sajuAuthorityPromptFacts, SAJU_AUTHORITY_PROMPT_RULES } from './saju-authority-consumer.js';
@@ -996,11 +998,40 @@ function fusionPlan2Lines(context, group) {
       : "고객의 질문 원문은 첫 장에서 이미 다뤘다. 원문을 다시 옮겨 적지 말고 배경으로만 삼아, consultationPlan의 세부 질문에 이 장의 근거로 답한다.",
   ].join("\n");
 }
+/** v3(마스터 회의) 그룹별 꼬리. 1단계=의견, 통합=회의, 판정=합의·갈림 순서, 그 밖=커버리지 초점. */
+function fusionCouncilV3Tail(context, group, prior, referenceDate) {
+  if (group.stage === 1) return councilStageOneTail(group.systems, context, referenceDate);
+  if (group.id === "integration") {
+    return councilIntegrationTail(fusionCouncilEvidenceFor(context, prior || {}), { voiceCommon: FUSION_COUNCIL_V3_VOICE_COMMON, styleLines: fusionCouncilSpeakerStyleLines() });
+  }
+  if (group.keys.includes("finalVerdict")) return councilVerdictTail(fusionCouncilEvidenceFor(context, prior || {}), prior?.council, group.keys);
+  return councilFocusLines(group.keys);
+}
+/** v3 전송 스키마: 의견·회의 칸의 열거값과 개수 상한. 근거 경로(evidenceIds)에는 열거를 걸지 않는다(예산). */
+function fusionCouncilV3Schema(geminiSchema, group) {
+  for (const system of group.stage === 1 ? group.systems : []) {
+    const opinions = geminiSchema.properties[`${system}Section`]?.properties?.opinions;
+    if (!opinions) continue;
+    opinions.minItems = 1; opinions.maxItems = COUNCIL_LIMITS.opinionsPerSystem;
+    opinions.items.properties.domain.enum = [...COUNCIL_DOMAINS];
+    opinions.items.properties.stance.enum = [...OPINION_STANCES];
+    opinions.items.properties.strength.enum = [...OPINION_STRENGTHS];
+  }
+  const council = geminiSchema.properties.council;
+  if (council) {
+    council.properties.turns.minItems = 4; council.properties.turns.maxItems = COUNCIL_LIMITS.turns;
+    council.properties.turns.items.properties.speaker.enum = [...COUNCIL_SPEAKERS];
+    council.properties.turns.items.properties.domain.enum = [...COUNCIL_DOMAINS];
+    council.properties.split.maxItems = COUNCIL_LIMITS.split;
+    council.properties.split.items.properties.domain.enum = [...COUNCIL_DOMAINS];
+  }
+}
 function buildExpertGroupPrompt(context, group, prior, extraInstruction, schemaInPrompt = true, referenceDate = new Date(), shinsalFacts = "") {
   const safeContext = projectFusionFortuneContextForPrompt(context);
   const prefix = expertPromptPrefix(context, group.stage, prior);
   const premiumLength = premiumLengthFor(context);
   const domainKeys = group.keys.filter((key) => DOMAIN_CHAPTER_GUIDES[key]);
+  const councilV3 = isFusionCouncilV3(context);
   let responseSchema = structuredClone(pickSchema(group.keys));
   for (const key of group.keys) {
     const target = (isPremiumFusion(context) ? premiumTargetsFor(context) : FUSION_EXPERT_CHAPTER_CHARS)[key];
@@ -1026,8 +1057,11 @@ function buildExpertGroupPrompt(context, group, prior, extraInstruction, schemaI
   if (group.stage === 1) {
     for (const system of group.systems) {
       responseSchema[`${system}Section`].signals = [{ domain: "timing|relationship|psychology|work", period: "current 또는 YYYY-MM", stance: "advance|pause|adapt", summary: "string (독립 결론)", evidenceKeys: ["string (제공된 데이터 경로. 예: saju.expertEvidence.gyeokguk)"] }];
+      // v3(마스터 회의): 같은 호출에서 회의 안건이 될 의견을 함께 받는다. v2 스키마는 바이트 그대로다.
+      if (councilV3) responseSchema[`${system}Section`].opinions = [structuredClone(COUNCIL_OPINION_SCHEMA)];
     }
   }
+  if (councilV3 && group.id === "integration") responseSchema.council = structuredClone(COUNCIL_SCHEMA);
   if (context.locale && context.locale !== "ko") {
     responseSchema = JSON.parse(JSON.stringify(responseSchema).replace(/한국어/g, context.locale).replace(/([0-9,]+)자/g, (_, count) => `${Math.round(Number(count.replaceAll(",", "")) * fusionLocaleLengthScale(context.locale))}자`));
   }
@@ -1058,7 +1092,7 @@ function buildExpertGroupPrompt(context, group, prior, extraInstruction, schemaI
     // 신살 사실 블록은 사주 전문가 그룹 꼬리에만 둔다 — 공유 접두사·시스템 프롬프트(캐시)와 다른 그룹은 바이트 그대로다.
     group.id === "saju" && typeof shinsalFacts === "string" && shinsalFacts ? shinsalFacts : "",
     // 화자 지시는 묶음마다 다르므로 공유 접두사(prefix) 뒤, 그룹별 꼬리에만 둔다 — 캐시 접두사가 바이트 그대로 유지된다.
-    (() => { const narration = fusionGroupNarration(group, context); return fusionVoiceText(narration.narrator, narration.keys, context.locale); })(),
+    (() => { const narration = fusionGroupNarration(group, context); return (councilV3 ? fusionCouncilVoiceText : fusionVoiceText)(narration.narrator, narration.keys, context.locale); })(),
     answerVoiceBlock(context.answerVoice ?? null, { master: fusionGroupNarration(group, context).narrator || "neutral", locale: context.locale }),
     schemaInPrompt ? `응답 JSON 스키마: ${JSON.stringify(responseSchema)}` : "", extraInstruction,
   ].filter(Boolean).join("\n\n");
@@ -1102,6 +1136,12 @@ function buildExpertGroupPrompt(context, group, prior, extraInstruction, schemaI
       delete evidence.enum;
     }
     if (references.size) userPrompt += `\n\n소챕터 evidenceKeys는 아래 근거 경로 목록에서만 그대로 골라 적는다. 목록에 없는 경로를 만들지 않는다.\n${JSON.stringify([...references])}`;
+  }
+  // 🔴 v3 지시는 userPrompt 맨 끝에만 붙인다 — 접두사·v2 바이트는 그대로다.
+  if (councilV3) {
+    const tail = fusionCouncilV3Tail(context, group, prior, referenceDate);
+    if (tail) userPrompt += `\n\n${tail}`;
+    fusionCouncilV3Schema(geminiSchema, group);
   }
   return { systemPrompt: EXPERT_SYSTEM_PROMPT, userPrompt, promptPrefix: prefix, responseSchema, geminiSchema };
 }
