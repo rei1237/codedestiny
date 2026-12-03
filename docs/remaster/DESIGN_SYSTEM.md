@@ -27,7 +27,7 @@ mock 웹/API 서버에서 위 여섯 URL을 320, 360, 390, 412, 768, 1024, 1440,
 
 안내 링크를 통합한 뒤에는 빌드가 생성한 실제 HTML과 정적 자산만 브라우저에 제공해 같은 8개 폭을 다시 검사했다. 목차로 가는 주 버튼은 모두 첫 화면에 들어왔고 높이는 54px였다. 포커스를 둔 뒤 Enter를 누르면 `#service-guide`가 화면에 들어왔다. 390px의 변경 전후는 `service-guide-390.png`와 `service-guide-after-390.png`, 수치는 `guide-after-layout.json`에 있다.
 
-증거 파일은 작업 PC의 `.tmp/grand-remaster-evidence/browser/` 아래 `layout.json`, `before-390.png`, `after-390.png`와 각 화면 이름의 캡처다. 빌드 산출물·디자인 자산으로 배포하지 않는다.
+390px에서 같은 저장 회차의 바뀐 장면과 상담 안내 진입의 버튼을 대조할 수 있다. [이어보기 수정 전](../../.tmp/grand-remaster-evidence/browser/before-390.png) · [수정 후 둘째 장](../../.tmp/grand-remaster-evidence/browser/after-390.png) · [이용 안내 수정 전](../../.tmp/grand-remaster-evidence/browser/service-guide-390.png) · [수정 후 주 버튼](../../.tmp/grand-remaster-evidence/browser/service-guide-after-390.png) · [여섯 화면의 너비별 측정](../../.tmp/grand-remaster-evidence/browser/layout.json)
 
 ## 웹툰의 키보드 조작과 읽히는 이름
 

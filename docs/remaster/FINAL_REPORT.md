@@ -64,7 +64,7 @@
 
 복구는 영향 기능의 커밋을 `git revert <SHA>`로 되돌리고 같은 경로를 다시 검사한다. 생성 큐 `a3baf95c14`, 영수증 `92eb346a07`, 메일 한도 `0d64182d0f`, 검수함 `b667856800`, 계산 `cdc85e2461`, 본문 검증 `399b6270b5`, 검수 CLI `0986ec198f`, 웹툰 `24df04d43e`를 분리했다. 이미 발송 중인 영수증은 임대가 남았는지 확인한다. [문제·심각도](ISSUE_REGISTER.md) · [명령과 결과](QA_MATRIX.md) · [후속 전달](HANDOFF.md)
 
-첫 점검에서 GitHub는 열린 의존성 알림 100건(Critical 3·High 51)을 보고했다. 승인된 Worker 런타임 Mongoose 9.11.4·MongoDB 드라이버 7.7.0과 필수 잠금 항목 11곳을 커밋 `a86699f922`에 반영했다. 새 잠금 파일의 `npm ci`는 1,413개 패키지를 설치했다. 모델 91개의 스키마·인덱스 비교와 Worker 591건이 통과했다. main 전달 뒤 GitHub에서 이 런타임 경고 3건의 `fixed` 상태를 확인했다. 개발·빌드 의존성 Critical 경고 2건과 운영 배포 상태는 별도다. [공식 알림과 격리 검증](ISSUE_REGISTER.md) · [main 반영 뒤 알림 상태](../../.tmp/grand-remaster-evidence/security/after-approved-main.json)
+첫 점검에서 GitHub는 열린 의존성 알림 100건(Critical 3·High 51)을 보고했다. 승인된 Worker 런타임 Mongoose 9.11.4·MongoDB 드라이버 7.7.0과 필수 잠금 항목 11곳을 커밋 `a86699f922`에 반영했다. 새 잠금 파일의 `npm ci`로 1,413개 패키지를 설치했다. 모델 91개의 스키마·인덱스 비교와 Worker 591건이 통과했다. GitHub에서 해당 경고 3건의 `fixed`를 확인했다. `64b0752dc8` 시점에는 전체 94건이 열려 있었고 Critical 2건·High 49건·Medium 35건·Low 8건이었다. 개발 도구의 Critical 2건은 별도 잠금 파일 승인이 필요하다. [공식 알림과 격리 검증](ISSUE_REGISTER.md) · [전달 시점의 심각도별 건수](../../.tmp/grand-remaster-evidence/security/current-open-at-delivery.json)
 
 ## 고객 관점에서 내린 판단
 

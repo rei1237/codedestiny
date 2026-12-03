@@ -41,6 +41,10 @@
 
 위 네 브라우저 검사는 종료 코드 0을 반환했다. 이후 Ubuntu의 실제 첫 `.ait`를 받아 로컬 Chrome에서 다시 열었다. 360×420 질문 입력·취소 복귀, 기존 구매자의 원문과 계정 전환, 모의 API 요청 39회·추가 주문과 생성 0회를 확인했다. 원자료는 기본 체크아웃 `.tmp/grand-remaster-evidence/toss/portable/`에 있다. [입력·취소 검사](../../apps/toss/test/private-bundle-browser.mjs) · [계정·보관함 검사](../../apps/toss/test/private-bundle-owner-browser.mjs) · [목록 검사](../../apps/toss/test/ait-directory-browser.mjs) · [웹툰 검사](../../apps/toss/test/story-library-browser.mjs)
 
+## 비공개 번들의 전체 모의 시나리오
+
+연화당 원화·효과음 복구 뒤 Windows에서 공식 CLI로 만든 한 파일에서 130개 시나리오를 각각 실행했다. 모두 같은 deployment ID `01a23cec-421e-7bc2-a0d5-3ffc5309cf8a`와 SHA-256 `b8f470e0fae7c728e8babb9fdf2b794e9bf2fa72325abfae133f0e726b521323`였다. 모의 상품 28개를 구매한 검사는 130개 명령 중 하나이며, 전문가 상담 7종의 소유자 재열람·타 계정 차단도 포함된다. 파일은 86,516,265바이트, 확장하면 99,979,940바이트였다. [시나리오별 명령·결과](../../.tmp/grand-remaster-evidence/toss/agent-fixes/private-archive-matrix/final-130/summary.json) · [원본 로그 검산](../../.tmp/grand-remaster-evidence/toss/agent-fixes/private-archive-matrix/final-130/integrity.json)
+
 ## 재현과 제출
 
 첫 Ubuntu 공개 번들에도 최신 검수 동선을 다시 적용했다. 일기와 일정은 새 기록·다른 날짜·앱 재실행을 통과했다. 무료 시빌라는 기준 연도를 바꿔 원문과 행동 조언을 읽었고, 게스트 베다·서양점·반려동물·만세력은 실제 명식이 표시됐다. 비공개 시크릿 하우스는 공개 메뉴의 검색과 사주 목록에서 모두 제외됐다. 네 스크립트가 종료 0이었다. [공개 배포본 호환 검증](../../.tmp/grand-remaster-evidence/toss/portable/repaired-browser-compat/outcomes.json)
