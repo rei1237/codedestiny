@@ -1,5 +1,6 @@
 import { getBillingFeaturePricing } from '../../worker/lib/billing-feature-registry.js';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { buildHeukwolMockV3Report } from './mock-heukwol-v3.mjs';
 export const HEUKWOL_MOCK_PROFILE={id:'mock-heukwol-profile',profileId:'mock-heukwol-profile',name:'검수용 프로필',gender:'F',birth:{year:1990,month:7,day:15,hour:14,minute:30,calType:'solar',timeUnknown:false},birthDate:'1990-07-15',birthTime:'14:30',syncStatus:'synced'};
 export const HEUKWOL_MOCK_SUBSCRIPTION={tier:'family',isActive:true,expiresAt:'2099-01-01T00:00:00.000Z',profileLimit:100};
@@ -22,7 +23,10 @@ export function createHeukwolMock(){
  const SEEDS={'heukwol:mock-v2':{completed:27},'heukwol:mock-v3':{v3:true,completed:27},'heukwol:mock-v3-generating':{v3:true,completed:9,frozen:true},
   'heukwol:mock-v3-retry':{v3:true,completed:14,failure:{retry:{available:true,refundAt:'2026-11-22T12:00:00.000Z',sessionId:'heukwol:mock-v3-retry'}}},
   'heukwol:mock-v3-refund-pending':{v3:true,completed:3,failure:{refundStatus:'pending'}}};
- const seeded=id=>{const seed=SEEDS[id];if(!seed||rows.has(id))return rows.get(id);
+ // 골든 실호출 결과 검수: CD_HEUKWOL_GOLDEN_REPORT=<report.json 절대 경로> 일 때만 ?result=heukwol:golden-live 로 열어 PDF 버튼으로 내려받는다.
+ const golden=id=>{const file=process.env.CD_HEUKWOL_GOLDEN_REPORT;if(id!=='heukwol:golden-live'||!file||rows.has(id))return null;
+  const report=JSON.parse(readFileSync(file,'utf8'));const row={id,input:{profileId:HEUKWOL_MOCK_PROFILE.profileId,year:report.year,requestId:id,question:report.question||''},completed:27,report,frozen:false,failure:null};rows.set(id,row);return row;};
+ const seeded=id=>{const live=golden(id);if(live)return live;const seed=SEEDS[id];if(!seed||rows.has(id))return rows.get(id);
   const row=makeRow(id,{profileId:HEUKWOL_MOCK_PROFILE.profileId,year:2027,requestId:id,question:(seed.v3?'[v3] ':'')+'[검증용] 내년에 지인과 디자인 일을 시작해도 될까요?'},seed.completed);
   Object.assign(row,{frozen:!!seed.frozen,failure:seed.failure||null});rows.set(id,row);return row;};
  const metadata=row=>({id:row.id,source:'executions',key:'executions:'+row.id,serviceId:'heukwol-warning-consultation',serviceName:'흑월의 경고',title:row.report.title,question:row.input.question,createdAt:'2026-11-15T12:00:00Z',status:row.completed===27?'completed':'generating',character:'neo',group:'report',href:'/records/view/?source=executions&id='+encodeURIComponent(row.id),startHref:'/heukwol/',recoveryHref:'/heukwol/?result='+encodeURIComponent(row.id),nativeHref:''});
