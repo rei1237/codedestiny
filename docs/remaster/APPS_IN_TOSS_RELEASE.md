@@ -12,6 +12,7 @@
 | 모의 검수 | 상담 요청, 결제 중단·중복 콜백, 상품 지급·대사, 소유 결과 재열람, 계정 변경·뒤로가기·재접속을 포함한 기존 미니앱 테스트 1,818/1,818 통과. 로컬 천문력 파일에만 루프백 접근을 허용했다. |
 | Windows 빌드 | 공식 빌드 성공. 85,648,077바이트, 압축 해제 후 98,871,690바이트, 항목 2,049개. 검증기가 사용하는 100,000,000바이트 상한까지 1,128,310바이트 남았다. |
 | 이식성 | Windows에서 생성된 엔트리 2,048개에 역슬래시가 있어 `verify:release-bundle`이 종료 코드 1로 거부했다. 이 파일은 제출 후보에서 제외한다. |
+| Linux 공식 번들 | `c1b6c5b5e8`의 Ubuntu CI에서 공식 CLI 및 엄격 이식성·브라우저 검사를 통과한 `ai-saju-studio.ait`를 수령했다. 85,646,724바이트, 압축 해제 98,867,135바이트, 웹 파일 2,049개, Windows 전용 경로 0개다. 로컬에서도 공식 리더로 인덱스와 ZIP의 각 파일 길이·고유 경로·앱 이름을 다시 확인했다. [산출물 작업](https://github.com/rei1237/codedestiny/actions/runs/47129696804) |
 | 콘솔과 실제 기기 | 토스 비즈니스 콘솔이 로그인을 요청했다. 11월 22일 기록에 있는 QR21 심사 상태와 등록 SKU는 당시 제출본의 근거다. 이번 소스로 토스 앱 안의 동작·결제·환불·공개 상태를 확인하려면 별도의 플랫폼 증거가 필요하다. |
 
 원장의 `flower`와 `music`에는 완전 이식 근거가 없고, `moonlit-lotus`의 완주 증빙도 남아 있다. 127개를 현재 판매 가능한 상품 수로 해석하면 안 된다. [11월 콘솔·실기기 근거와 출시 자료](../toss/release-preparation-20261122.md) · [서비스별 이식 원장](../toss/full-service-inventory.json)
@@ -47,3 +48,5 @@ npm.cmd run verify:release-bundle --prefix apps/toss
 이 PC에서 `wsl.exe --list --verbose`는 WSL 설치가 필요하다고 응답했다. Docker·Podman 및 독립 Linux 가상화 실행 파일은 확인되지 않았고, Hyper-V 가상 머신 목록은 현재 Windows 계정의 권한으로 읽을 수 없었다. 설치된 공식 CLI 3.7.0의 `ait build --help`와 구현을 대조했다. `webBundleDir`는 입력 디렉터리를 선택한다. CLI는 각 파일의 이름을 실행 OS의 `path.relative()`로 계산해 `sources/` 뒤에 붙이며 구분자를 지정하는 빌드 옵션은 제공하지 않는다. 이 환경에서 제출용 Linux AIT를 생성할 경로는 확인하지 못했다. [미니앱 설정](../../apps/toss/apps-in-toss.config.ts) · [공식 빌드 명령](../../apps/toss/package.json)
 
 Linux에서 같은 소스를 공식 빌드한 뒤 이식성 검사를 통과한 파일을 제출 후보로 사용한다. 저장소의 `pr-ci.yml`은 `workflow_dispatch`에서 `full_ci=true`와 `toss_artifact=true`로 실행하면 검증 후 `toss-preview-<SHA>`에 보관한다. 이 CI 산출물과 앱 등록·승인·판매 전환은 독립 절차다. [빌드 워크플로](../../.github/workflows/pr-ci.yml)
+
+이번 Linux 제출 후보의 SHA-256은 `1a276a82bce535630c3687ed3b3467e79235a4fcbe515378c669d19f47c41eaa`다. 로컬 사본과 리더 검증값은 기본 체크아웃의 `.tmp/grand-remaster-evidence/toss/portable/`에 보관했다.
