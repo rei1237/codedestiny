@@ -34,6 +34,27 @@
     font-family:"CodeDestinyHan","CodeDestinyBody","Tea Story Malgun",var(--font-body);
   }
 }
+/* 작은 화면의 찻집 제목은 Jua, 소개와 링크는 Pretendard의 실제 한 줄 너비에 맞춘다. */
+@media(max-width:372px){
+  @font-face{
+    font-family:"Tea Intro Title Malgun";
+    src:local("Malgun Gothic");
+    size-adjust:83.18%;
+  }
+  @font-face{
+    font-family:"Tea Intro Body Malgun";
+    src:local("Malgun Gothic");
+    size-adjust:85.4%;
+  }
+  .page[data-consultation-story="tea"] .cover h1{
+    font-family:"CodeDestinyHan","CodeDestinyRounded","Tea Intro Title Malgun",var(--font-display);
+  }
+  .page[data-consultation-story="tea"] .nav,
+  .page[data-consultation-story="tea"] .lead,
+  .page[data-consultation-story="tea"] .actions{
+    font-family:"CodeDestinyHan","CodeDestinyBody","Tea Intro Body Malgun",var(--font-body);
+  }
+}
 .page .ending{margin:8px 24px 0;padding:22px 0;border-block:1px solid var(--ew-line);display:grid;gap:6px}
 .ending span{font-size:13px;color:var(--ew-muted)}
 .ending a{display:flex;align-items:center;min-height:48px;font:700 17px/1.6 var(--ew-body)}
