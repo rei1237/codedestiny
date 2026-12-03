@@ -51,7 +51,7 @@ test('council chapter renders every turn, a neutral chair, the matrix and the ti
  assert.match(html,/data-zone="동조"/);assert.match(html,/data-zone="엇갈림"/);
  assert.match(html,/data-council-timeline-desktop/);assert.match(html,/data-council-timeline-mobile/);
  assert.match(html,/data-council-no-calculation[^>]*>.*숙요 · 점성 · 타로/);
- assert.match(html,/34~43세/);assert.match(html,/2027-03 – 2029-11 무렵/);
+ assert.match(html,/2025 – 2034/);assert.doesNotMatch(html,/34~43세/);assert.match(html,/2027-03 – 2029-11 무렵/);
 });
 
 test('turn order and count come from the data; missing evidence drops matrix and timeline',async()=>{
