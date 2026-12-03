@@ -440,7 +440,7 @@ html body .yh-greeting a.yh-finder-cta:visited {
 #cdHomeFunnel .deck-picker [data-deck-draw] i::before,
 #cdHomeFunnel .deck-picker [data-deck-draw] i::after {
   content:""; position:absolute; inset:0; border:1px solid #d8ba7d; border-radius:4px;
-  background:#211a2a url('/images/fortune-tea-house/moonlight-tarot-card-back.webp') center / 100% 100%;
+  background:var(--deck-paper-grain) repeat, #211a2a url('/images/fortune-tea-house/moonlight-tarot-card-back.webp') center / 100% 100%;
 }
 #cdHomeFunnel .deck-picker [data-deck-draw] i::before { transform:translate(-5px,-1px) rotate(-11deg); }
 #cdHomeFunnel .deck-picker [data-deck-draw] i::after { transform:translate(2px,1px) rotate(12deg); }
@@ -517,6 +517,7 @@ html body .yh-greeting a.yh-finder-cta:visited {
 }
 #cdHomeFunnel .deck-modes [data-deck-mode="concern"]::before { mask-image:var(--cd-yehwa-mask-branch-spray); }
 #cdHomeFunnel #cdSignatureConsult {
+  --deck-paper-grain:url('/images/home/moonlit-card-grain.png');
   --deck-reading-face:"Noto Serif KR","Nanum Myeongjo",Batang,Georgia,serif;
   background:linear-gradient(to bottom,transparent 0,#281e2c 31rem),
     #231b29 url('/images/home/illustrated/moon-floral-dark-480.webp') center top / 100% auto no-repeat;
@@ -534,7 +535,8 @@ html body .yh-greeting a.yh-finder-cta:visited {
 #cdHomeFunnel .deck-stage article, #cdHomeFunnel .deck-back { backface-visibility: hidden; }
 #cdHomeFunnel .deck-back {
   position:absolute; inset:6px; pointer-events:none; border:1px solid #b59a71; border-radius:1rem;
-  background: #201c2c url('/images/fortune-tea-house/moonlight-tarot-card-back.webp') center / 100% 100% no-repeat;
+  box-shadow:inset 0 1px 0 #ffe3aa85,inset 0 -2px 0 #211824;
+  background:var(--deck-paper-grain) repeat, #201c2c url('/images/fortune-tea-house/moonlight-tarot-card-back.webp') center / 100% 100% no-repeat;
 }
 #cdHomeFunnel .featured-pagination button:disabled { opacity:.4; cursor:default; }
 #cdHomeFunnel [data-deck-basic="saju"] .basic-fortune-cover { align-items:center; text-align:center; }
@@ -576,9 +578,10 @@ html body .yh-greeting a.yh-finder-cta:visited {
 #cdHomeFunnel [data-featured-carousel] .yh-featured-grid > article {
   position: relative;
   isolation: isolate;
-  background-color: #382133;
-  border-color: #b49a73;
-  box-shadow: inset 0 0 0 3px #402b3c, inset 0 0 0 4px #8e705b;
+  background-color: #372738;
+  background-image:var(--deck-paper-grain), linear-gradient(118deg,#60435666,transparent 40%,#2117245e);
+  border-color:#b39877;
+  box-shadow:inset 0 1px 0 #ffe5bc66,inset 0 0 0 3px #382c38,inset 0 0 0 4px #967959,0 3px 0 #211824;
 }
 #cdHomeFunnel [data-featured-carousel] .yh-featured-grid > article::before {
   content: "";

@@ -362,7 +362,11 @@
 }
 .entrySpread .head .title { color:#fff1d8; font-family:var(--font-serif,Georgia,serif); font-weight:600; font-size:clamp(1.22rem,4.9vw,2rem); }
 .page .entrySpread .deck { margin-inline:auto; background:none; gap:clamp(.5rem,1.8vw,1rem); box-sizing:border-box; }
-.page .entrySpread .card { border-radius:14px; }
+.page .entrySpread .card {
+  border-radius:14px;
+  background-image:url('/images/home/moonlit-card-grain.png'),linear-gradient(130deg,#fff0c21a,transparent 42%,#38222c14);
+  box-shadow:inset 0 1px 0 #fff0cd77,0 2px 0 var(--hm-card-edge),0 12px 23px -13px #100c1bd9;
+}
 .page .entrySpread .card::before { border-radius:10px; }
 .page .entrySpread .cardAction { border:0; border-radius:0; box-shadow:none; background:transparent; }
 .page .entrySpread .cardAction::before { display:none; }
