@@ -8,14 +8,14 @@ const sourcePrefix='/assets/moonlit-lotus/';
 const web='https://code-destiny.com'+sourcePrefix;
 const originalTracks=fileURLToPath(new URL('../../../app/diary/_lib/meditation-tracks.ts',import.meta.url)).replaceAll('\\','/');
 const localTracks='\0toss-lotus-preview-tracks';
-const directories=['companions-rear-v1','companions-v2','zodiac-v1','unique-v1','photo-v1','views-v1','space-v1','stickers-v1','story-v1','yeoni/2d-v1','yeoni/2d-v2','yeoni/rear-v3'];
+const directories=['companions-rear-v1','companions-v2','zodiac-v1','unique-v1','photo-v1','views-v1','space-v1','ritual-v1','stickers-v1','story-v1','yeoni/2d-v1','yeoni/2d-v2','yeoni/rear-v3'];
 
 export async function listLotusArt(){
  const files=[];
  const walk=async dir=>{for(const entry of await readdir(new URL(dir+'/',root),{withFileTypes:true})){
   const name=dir+'/'+entry.name;
   if(entry.isDirectory())await walk(name);
-  else if(/\.(webp|svg)$/.test(name)&&!name.endsWith('-1024.webp')&&!name.includes('/archive/'))files.push(name);
+  else if((/\.(webp|svg)$/.test(name)||(dir==='ritual-v1'&&name.endsWith('.avif')))&&!name.endsWith('-1024.webp')&&!name.includes('/archive/'))files.push(name);
  }};
  for(const dir of directories)await walk(dir);
  return files.sort();
@@ -23,7 +23,9 @@ export async function listLotusArt(){
 export async function lotusPreviewBytes(name){
  const path=fileURLToPath(new URL(name,root));
  if(name.endsWith('.svg'))return readFile(path);
- const scene=/^(views-v1|space-v1|story-v1)\//.test(name);
+ // Keep both original compositions at full resolution for AVIF-capable WebViews.
+ if(name.endsWith('.avif'))return sharp(path).avif({quality:26,effort:5}).toBuffer();
+ const scene=/^(views-v1|space-v1|story-v1)\//.test(name)||/^ritual-v1\/(gate|bell)-/.test(name);
  const single=name.startsWith('photo-v1/')||name.includes('still');
  // Preserve sheet proportions and frame coordinates for each original drawing.
  const width=scene?352:single?120:224;
@@ -51,6 +53,7 @@ export default function moonlitLotusArt(){
    if(id.replaceAll('\\','/').endsWith('/_lib/private-store.ts'))code=code.replace("'cd-moonlit-private-v1'",JSON.stringify(offline?'toss-moonlit-private-mock-v1':'toss-moonlit-private-v1'));
    if(offline){
     code=code.replaceAll(prefix+'audio-v2/moktak-chant.mp3','/__room-art/sound.wav?lotus=moktak');
+    code=code.replace(/\/__lotus-art\/audio-v(?:1|3)\/(mokugyo|bell|windchime|ignite|lantern)\.mp3/g,'/__room-art/sound.wav?lotus=$1');
     if(id.replaceAll('\\','/').includes('/story/'))code=code.replaceAll('-1024.webp','-640.webp');
    }
    return code===source?undefined:code;
@@ -62,7 +65,8 @@ export default function moonlitLotusArt(){
     if(!path.startsWith(prefix))return next();
     const name=path.slice(prefix.length);
     try{if(!(await files).has(name)){res.writeHead(404).end();return;}
-     res.writeHead(200,{'content-type':name.endsWith('.svg')?'image/svg+xml':'image/webp'}).end(await bytes(name));
+     const mime=name.endsWith('.svg')?'image/svg+xml':name.endsWith('.avif')?'image/avif':'image/webp';
+     res.writeHead(200,{'content-type':mime}).end(await bytes(name));
     }catch(error){next(error);}
    });
   },
