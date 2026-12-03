@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-03
-next: C — 결과 UI·PDF 개편 + 검은 달 흑월 아바타
+next: B4 — 골든 5종 mock v2/v3 채점 → 사용자 실호출 승인 대기
 ---
 
 # 흑월 신뢰성 보강 + v3 재설계 + 결과 UI 개편 (2026-12-03)
@@ -58,7 +58,7 @@ next: C — 결과 UI·PDF 개편 + 검은 달 흑월 아바타
   - [x] A2분(`__tests__/worker/heukwol-queue-delivery.test.js` 15건 + `ggul-delivery-queue.test.js` 4건 + `heukwol-basis-quality.test.js` 1건, eb682b687c)
 - [x] B1 v3 엔진 `worker/lib/heukwol-v3-analysis.js` → 커밋 (`01721ceae6`)
 - [x] B2/B3 v3 27장 프롬프트·결정적 검증기·플래그 `HEUKWOL_REPORT_V3_ENABLED`(기본 OFF)·버전 핀·B0 10건 회귀 테스트 → 커밋 (cfd698ecd2 · 384136b3b8 · 9e7ef85b0b · c01a2cd5c1 · 748302ed55 · a7fd67a69f)
-- [ ] C 결과 UI·PDF 개편 + 검은 달 흑월 아바타(원본 novel/world/heukwol.webp, 정사각 크롭 x127 y100 w390 → black-moon-{160,320}.webp + PDF용 jpg) + noindex + 캡처 → 커밋
+- [x] C 결과 UI·PDF 개편 + 검은 달 흑월 아바타(원본 novel/world/heukwol.webp, 정사각 크롭 x127 y100 w390 → black-moon-{160,320}.webp + PDF용 jpg) + noindex + 캡처 → 커밋 (05ecdc3650 · 0d841d4614 · 04ff354a9c · 3daa054d5c · b51ca4d290 · 3ab26528af)
 - [ ] B4 골든 5종 mock v2/v3 채점 → **사용자 승인 대기** → 실호출 1회 → 전문+PDF 전달 → **사용자 OK 대기**
 - [ ] 출시: main merge → sync:public → check:pre-push → push → CI 녹색 → (OK 후) production dispatch 1회 → v3·fallback 플래그 질문 → 정리(워크트리 배수, 이 문서 done)
 
@@ -135,6 +135,25 @@ next: C — 결과 UI·PDF 개편 + 검은 달 흑월 아바타
   - `verify:staging-llm-mock` PASS, `verify:paid-llm-queue-coverage` ok(83 키, 변이 21/21), `verify:ai-prompt-billing-policy` PASS, `verify:ai-locale-pipeline` ok(14 불변식), `verify:ai-consultation-flows` exit 0
   - `npm run check:fast` 1회(새 테스트 `git add -N` 상태) → tier critical, node:test pass 6379·fail 0, jest 532 suites passed·1 failed·1 skipped(9538 passed·1 failed·1 skipped). 실패 1건은 위 `ggul-native-preparation` 스텁 누락 → 수정 후 `node scripts/run-mock-tests.mjs jest __tests__/worker/ggul-native-preparation.test.js __tests__/worker/heukwol-v3.test.js` → 2 suites, 54 passed. check:fast 전체 재실행은 하지 않음(나머지 스위트는 같은 실행에서 통과).
 
+### C 결과 UI·PDF 개편 (2026-12-03)
+- 커밋(순서대로)
+  - `05ecdc3650` 흑월 검은 달 아바타(`public/images/novel/world/heukwol.webp` 정사각 크롭 → black-moon-{160,320}.webp + PDF용 jpg), 웹 리더·PDF 공통
+  - `0d841d4614` v3 타입·mock 시드(`heukwol:mock-v3`·`-generating`(9장)·`-retry`(14장)·`-refund-pending`(3장))·생성 중 v3 세션만 `partialChapters` 반환(v1/v2 응답 불변, 워커 테스트 1건 추가)
+  - `04ff354a9c` 표시 모델 `app/heukwol/v3/model.ts`(판결·12×5 경보표·달 머리말·10년 흐름·근거 카드, `cleanTerms` 로 내부 용어 제거·"자·미 해(子未害)" 표기) + `__tests__/ui/heukwol-v3-model.test.mjs` 3건
+  - `3daa054d5c` PDF `app/heukwol/v3/pdf-v3.ts`(판결 표지·경보표·10년 흐름·부 단위 쪽 나눔·묶음 유지·차례 링크)
+  - `b51ca4d290` 웹 리더 `HeukwolV3Result.tsx`·`heukwol-v3.module.css`(--hw-* 토큰만, 새 hex 없음; 고정 차례·달 바로가기, 읽던 위치 localStorage try/catch, 흑월 어두운 인용·연이 장면·네오 4칸·체크리스트·부록 근거 카드), `HeukwolResult.tsx` 는 v3 판정 시에만 새 리더(그 외 기존 화면 그대로)
+  - `3ab26528af` 생성 화면 `GenerationProgress` 재사용 + 안내 "창을 닫아도 괜찮아요. 완성되면 보관함(/records/)에 저장되고 알림을 보내 드려요." + 완성된 장 순차 표시, `?result=` 결과·생성 화면 `noindex, nofollow`(SEO 를 같은 파일이라 이 커밋에 묶음), sitemap 서명 갱신
+- 검증
+  - `npm run check:fast` → tier critical, EXIT=0: node:test pass 6382·fail 0, jest 533 suites passed·1 skipped(9540 passed). (첫 실행 2회는 sitemap 서명 드리프트와 resume 테스트 stub 누락으로 BLOCKED → `npm run sitemap:generate`·stub 수정 후 통과.) 막대 정렬 수정이 실행 도중 들어가 `npx tsc --noEmit --incremental` 오류 0, `verify:sitemap-drift` OK(1118 URL) 재확인.
+  - 단독: `node --test` heukwol-paid-resume 15/15, heukwol-v3-model 3/3; `node scripts/run-mock-tests.mjs jest __tests__/worker/heukwol-v3.test.js` 17/17.
+  - SEO: `/heukwol/` 랜딩 index 유지, title "흑월의 경고 — 월별 흐름과 대비 상담", canonical /heukwol/, H1 "흑월의 경고"(결함 없음, 손대지 않음). `?result=` 5개 시드 × 3폭 모두 `meta robots=noindex, nofollow`. 결제 화면 색인 정책·sitemap 대상 불변.
+- mock PDF: `D:/Development/Temp/claude/40e1d9fc07e84b89/9a4d44de-af8a-4875-8919-fd226c275a7c/scratchpad/captures/heukwol-mock-v3.pdf` — **55쪽, 빈 쪽 0, 글 적은 쪽 0, 차례 링크 2·3쪽**(스크립트로 쪽별 텍스트·그림 연산자 수 계산). 목표 "약 40쪽" 초과 이유: mock 장당 약 1,750자 × 27장 + 장면 카드 묶음 유지. 40쪽 근처로 줄이려면 본문 10pt 미만 또는 카드 분할 허용이 필요 → **사용자 결정 사항**(B4 실호출 결과 분량으로 다시 판단 권장). 렌더 확인 쪽: 같은 폴더 `pdf-v3-p01/p04/p05/p49/p50/p51.png`.
+- 캡처: 같은 폴더 `before-*`(변경 전 v2·v3 시드) / `after-*`(변경 후, 360·390·1280, 쿠키 동의 쿠키로 배너 제거, 장 머리말 맞춤). 전 시드·폭 가로 넘침 0, 페이지 오류 0.
+- visual-checker 판정(이미지는 메인에서 읽지 않음)
+  - PDF: 배치 통과(잘림·깨진 글자·내부 용어 없음). 지적된 금색 작은 글자·p50 낮은 글 밀도·평이 칸 테두리·질문 카드 묶음은 수정 완료.
+  - 웹: v2 는 변경 전후 동일(top 캡처는 배너 영역 외 픽셀 일치, 장 구조 동일, v3 요소 섞임 없음). v3 표지·경보표(위험 8.12·경계 10.56·주의 13.49·평이 5.99 :1)·달 머리말·7월 대체 안내·네오 4칸·체크리스트(label 이 행 전체, 행 47px)·부록 카드 통과, 4.5:1 미만 글자 없음, 내부 용어 노출 없음. 재판정 과정에서 고친 것: 생성 화면 진행 문구 중복, 1280 한국어 줄바꿈(.v3 keep-all + 제목 text-wrap:balance), 기간 막대 "숨 돌릴 틈" 색이 범례와 다름(opacity 제거), 겹친 구간에서 낮은 등급이 높은 등급을 덮음(낮은 등급부터 칠함, PDF 동일).
+  - 남은 경미 사항(미수정): 360 달 칩 줄의 다음 칩 단서가 8px 로 약함(의도된 가로 스크롤 행); 기간 막대는 주의·경계를 같은 금색으로 칠함(경보표는 두 색 구분, 글자 라벨 있음); "10년 안에서 / 단단히 / 준비할 해" 3줄; 부록 날짜 "1월 / 31일" 줄바꿈; PDF muted 글자 측정 4.46:1(안티앨리어싱 추정, 색값 기준 약 6:1)·p10 구분선 위치·p33 과부 1줄·표지 칩 설명 열 정렬·흑백 인쇄 시 교차 표시와 위험 구분 어려움. 개발 환경 Next 표시 아이콘이 360·390 독의 "16/27" 을 가림(개발 전용).
+
 ## 범위 밖 보고
 - (A1, 2026-12-03) `settleOrderFromReconcile`(`worker/payments/index.js:2369`)·확정 경로: afterSettle 에서 늦게 성공한 지급(`granted` 지역 변수)과 달리 디스패치(`notifyConfirmedConsultation`, L983/L1011)는 정산 시점의 `settled.granted` 를 받는다. 1차 지급 실패→afterSettle 재지급 성공 주문은 그 자리에서 디스패치되지 않고 prepared outbox(+5분)에 기댄다. 상담 채널 주문은 `consultationDispatch` pending 이라 recovery cron 이 이어받는다. (추정: 실제 빈도는 A0 실측 필요)
 - (A1) `worker/routes/billing.js`(동결) 레거시 차감 경로 — coin-gate 이용권 자동 차감, `/api/billing/purchase|charge`, `/coin-gate/deferred/apply` — 는 디스패치하지 않고 outbox 에만 기댄다. 동결 파일이라 손대지 않음.
@@ -157,3 +176,9 @@ next: C — 결과 UI·PDF 개편 + 검은 달 흑월 아바타
 - (B2/B3) 월 유사도 검사(`HEUKWOL_V3_MONTH_SIMILAR`, 4-gram Jaccard 0.3)는 실제로는 반복 문장 검사(`HEUKWOL_CHAPTER_REPEATED`/`dropRepeatedReportSentences`)가 먼저 걸리는 경우가 많다. B4 골든에서 두 검사의 발동 비율을 볼 것.
 - (B2/B3) `worker/lib/checkpoint-refund-guard.js:52` 의 `deliveryPlanVersion===2` 는 paidNarrative 전용이라 흑월 v3 와 무관(확인만).
 - (B2/B3) Toss 사본 `worker/toss/native-heukwol.js` 는 v3 아님(범위 밖 결정 유지, 손대지 않음).
+- (C, 2026-12-03) fallback 장 문구 오타 "…절입 구간예요" → "구간이에요"(`worker/lib/heukwol-fallback-chapter.js`). 같은 경로 문구 "7월 사주 6월 절입 구간"은 사용자에게 어려운 용어.
+- (C) 검증기 `STRATEGY_LABELS` 는 '갈 신호', UI 는 '진행할 신호'(표기 불일치).
+- (C) 기존 실패 화면(재시도·환불 대기, `HeukwolClient.tsx` failed 분기): 1280 에서 "다시 시도 대신 환불 요청" 버튼과 "보관함에서 확인하기" 링크 간격 2px, 링크가 본문과 같은 모양이라 링크로 안 보임(기존 UI, 손대지 않음).
+- (C) 생성 중 버튼은 busy 시 기존 라벨 "작성 중"(기존 동작).
+- (C) 안내 문구가 "/records/" 경로를 그대로 보여 줌 — 사용자 지정 문구라 원문 유지.
+- (C) mock 3월 본문에 "(2027-03-01 00:00~2027-03-06 04:39)" 같은 원값 시각이 들어감(mock 텍스트, 실호출 결과에서 B4 때 확인).
