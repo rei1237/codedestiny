@@ -8,7 +8,7 @@
 - 서버 결제 카탈로그 176키를 전달 방식과 대조했다. 이 중 역사적 키 8개, 등록 전용 키 9개가 있다. 음악 123곡의 동적 판매 키와 플랫폼별 SKU는 별도다. 상품 키와 서비스 개수를 더하지 않았다.
 - 고유 서비스 133개의 입구를 확인했다. 일반 웹·셸·독립 컴포넌트에서 56개, 토스 공개 AIT·모의 SDK·비공개 검수본과 Android 설치본까지 합쳐 133개 각각에서 사용자에게 돌아오는 결과나 도구 동작을 확인했다. 운세·해석 109개, 연재·게임·활동 15개, 고객지원·도구 9개다. 서비스별로 한 환경 이상의 증거가 있다. 운영 결제와 모든 채널 조합은 별도 검증 대상이다. [133행의 확인 환경](SERVICE_JOURNEYS.md)
 - 현재 무료 정책·판매 가능 판정·홈 문구를 ID별로 교차 확인했다. 무료 이용 또는 무료 시작 근거는 **66개**, 신규 유료 상품 근거는 **41개**다. 두 집계가 겹친 7개를 포함한다. 133개를 한 번씩 세면 무료 근거만 59개, 신규 유료 근거만 34개, 양쪽 7개, 이 자료로 판정할 수 없는 기능·기록·계정별 상품 33개다.
-- 실제 제품에서 진입·결과·표시를 고치고 다시 확인한 서비스는 최소 **20개**다. `juyuk-turtle`, `omikuji`, `neville-meditation`, `past-life-face`, `mbti-animal-compat`, `saju`, `saju-brain`, `tarot`, `tarot-year-fortune`, `tarot-crystal-soul`, `nakshatra`, `vedic-ai`, `yeongnyangi`, `consultation-webtoons`, `fusion-fortune`, `flower`, `neo-education`, `yeoni-beauty`, `island-consult`, `moonlit-lotus`다. 꽃 모듈의 404는 개발 서버에서, 연화당의 장면 누락은 토스 비공개 검수본에서 재현했다. 공통 큐·메일·검색의 다른 호출처는 수치에서 제외했다. [서비스 원장](SERVICE_INVENTORY.md) · [서비스별 관찰](SERVICE_JOURNEYS.md)
+- 실제 제품에서 진입·결과·표시를 고치고 다시 확인한 서비스는 최소 **21개**다. `juyuk-turtle`, `omikuji`, `neville-meditation`, `past-life-face`, `mbti-animal-compat`, `saju`, `saju-brain`, `tarot`, `tarot-year-fortune`, `tarot-crystal-soul`, `nakshatra`, `vedic-ai`, `ziwei-ai`, `yeongnyangi`, `consultation-webtoons`, `fusion-fortune`, `flower`, `neo-education`, `yeoni-beauty`, `island-consult`, `moonlit-lotus`다. 꽃 모듈의 404는 개발 서버에서, 연화당의 장면 누락은 토스 비공개 검수본에서 재현했다. 공통 큐·메일·검색의 다른 호출처는 수치에서 제외했다. [서비스 원장](SERVICE_INVENTORY.md) · [서비스별 관찰](SERVICE_JOURNEYS.md)
 
 ## B. 결제와 상담 결과 — 모의 경로 완료, 운영 확인 필요
 

@@ -63,6 +63,8 @@
 
 힌디어 사전 49곳과 집필 정본 4곳을 대조했다. 베다 설명 3곳의 다샤·나크샤트라 표현과 기존 숫자 표시는 같았다. 영어 등 11개 번역 언어 모두에 사주·십성·용신·대운·신살을 제공한다. 기존 무료 오늘 운세 설명이 얼굴 읽기로 바뀌어 있던 6개 언어의 홈 소개도 집필 정본에 맞췄다. [용어집](../../i18n/glossary.json) · [체계·언어 회귀 검사](../../__tests__/ui/fortune-system-terminology.test.mjs)
 
+Worker가 사주·양자 명리 결과를 만들 때 사용하는 서버 사전도 같은 정본에서 다시 생성했다. 달라진 필드는 힌디어 9개다. 정본의 필드별 값이 일치하고 다른 31,090줄은 같았다. 사주 결과·이용권 모의 검사는 572/572, 사주·영냥이 엔진 검사는 3/3 통과했다. [서버 생성물 차이](../../.tmp/grand-remaster-evidence/qa/worker-hindi-generated.json) · [모의 결과·권한 검사](../../.tmp/grand-remaster-evidence/qa/worker-hindi-reports.log)
+
 ## 재현할 검사
 
 - `node --require ./scripts/lib/mock-network-guard.cjs --test __tests__/ui/tarot-year-public-result.test.mjs __tests__/ui/consultation-price-display.test.mjs` 8/8 통과. 실제 랜딩과 공통 컴포넌트를 한국어·영어·일본어·중국어 간체 경로에서 렌더링했고, 12개 번역의 무료 가격·브라우저 안내와 게스트·계정 간 복원을 검사했다.
