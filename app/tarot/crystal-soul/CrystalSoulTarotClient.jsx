@@ -1513,6 +1513,7 @@ export default function CrystalSoulTarotClient() {
 
         .spread-item {
           display: grid;
+          grid-template-columns: minmax(0, 1fr);
           justify-items: center;
           gap: 10px;
           min-width: 0;
@@ -1643,7 +1644,8 @@ export default function CrystalSoulTarotClient() {
         }
 
         .card-reading-bubble {
-          width: min(320px, 92vw);
+          width: 100%;
+          overflow-wrap: anywhere;
           border: 1px solid rgba(167, 139, 250, 0.22);
           border-left: 3px solid var(--active-gem);
           border-radius: 14px;
@@ -2132,13 +2134,17 @@ export default function CrystalSoulTarotClient() {
             grid-column: 4 / span 2;
           }
 
+          .spread-item.is-open {
+            grid-column: 1 / -1;
+          }
+
           .tarot-card {
             width: 80px;
             height: 128px;
           }
 
           .card-reading-bubble {
-            width: min(290px, 94vw);
+            max-width: 36rem;
           }
 
           .result-card {
