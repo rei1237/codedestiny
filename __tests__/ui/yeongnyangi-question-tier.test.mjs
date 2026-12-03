@@ -22,11 +22,12 @@ const questionPlan=fish=>m.lifeConsultationManifest(single(fish),m.questionManif
 const fusionPlan=fish=>{const p=m.products.find(x=>x.fishId===fish&&x.readingKind!=='single');return [p,m.lifeConsultationManifest(p,m.consultationManifest(p))];};
 const on={domain:'saju',asOf:TODAY,enabled:true};
 
-test('플래그는 기본으로 꺼져 있고, 꺼져 있으면 manifest 가 그대로다', () => {
- assert.equal(m.QUESTION_TIER_V2_ENABLED,false);
+test('플래그는 켜져 있고(2026-12-03), 꺼서 부르면 manifest 가 그대로다', () => {
+ assert.equal(m.QUESTION_TIER_V2_ENABLED,true);
  for(const fish of ['mackerel','salmon','flounder','tuna']){
   const rows=questionPlan(fish);
-  assert.deepEqual(m.withQuestionTier(rows,fish,{domain:'saju',asOf:TODAY}),rows);
+  assert.deepEqual(m.withQuestionTier(rows,fish,{domain:'saju',asOf:TODAY,enabled:false}),rows);
+  assert.equal(m.hasQuestionTier(m.withQuestionTier(rows,fish,{domain:'saju',asOf:TODAY})),true,'기본 호출은 계약을 붙인다');
   assert.equal(m.hasQuestionTier(rows),false);
  }
 });

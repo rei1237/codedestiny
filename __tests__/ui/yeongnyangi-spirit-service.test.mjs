@@ -140,8 +140,12 @@ test('question checkout accepts every result language without changing scope or 
   assert.equal(row.snapshot.locale,locale);
   assert.equal(row.amountKRW,korean.amountKRW);
   assert.equal(row.featureKey,korean.featureKey);
-  assert.deepEqual(row.snapshot.questionContract,korean.snapshot.questionContract);
-  assert.deepEqual(row.snapshot.manifest,korean.snapshot.manifest);
+  // 질문 계층 계약(2026-12-03)은 한국어 결과에만 붙는다. 범위(장·예산·가격)는 언어와 무관하게 같다.
+  const {questionTier,...contract}=korean.snapshot.questionContract;assert.equal(questionTier,'question-tier-20261203');
+  if(locale==='ko')assert.deepEqual(row.snapshot.questionContract,korean.snapshot.questionContract);else assert.deepEqual(row.snapshot.questionContract,contract);
+  const scope=manifest=>manifest.map(({id,key,title,sections,targetChars,minimumChars,outputTokens,factSelectors})=>({id,key,title,sections,targetChars,minimumChars,outputTokens,factSelectors}));
+  assert.deepEqual(scope(row.snapshot.manifest),scope(korean.snapshot.manifest));
+  assert.equal(row.snapshot.manifest.every(c=>Boolean(c.questionTier)===(locale==='ko')),true);
   assert.equal((await prepareFortune(env,'question-locale-owner',{...input,locale}))._id,row._id);
  }
 });

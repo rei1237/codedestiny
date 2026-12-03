@@ -4,9 +4,9 @@ import {assignBaseChapters} from './base-chapters';
 
 // 등급별 질문 계층 계약(2026-12-03). 장 수·추가 질문 수·가격·예산은 그대로이고, 질문 답의 깊이와 등급별 추가 장의
 // 역할만 질문 계층 축으로 다시 정한다. 플래그가 꺼져 있으면 manifest·snapshot 은 이전과 바이트 단위로 같다.
-// 켜는 것은 운영 승인 사항이다. 저장된 주문은 자기 manifest 의 questionTier 유무를 그대로 읽는다.
+// 2026-12-03 사용자 지시로 켬(새 주문부터). 운영 반영은 별도 배포 승인. 저장된 주문은 자기 manifest 의 questionTier 유무를 그대로 읽는다.
 export const QUESTION_TIER_VERSION='question-tier-20261203';
-export const QUESTION_TIER_V2_ENABLED=false;
+export const QUESTION_TIER_V2_ENABLED=true;
 
 type Depth={layer:string;answer:string;roles:Record<string,string>};
 const MACKEREL:Depth={layer:'결론·근거 1·올해·첫 행동',
