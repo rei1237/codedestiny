@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-03
-next: B1 — v3 엔진 `worker/lib/heukwol-v3-analysis.js` (A2·A3 완료, 결과 기록의 "A2 + A3(A2분)" 참조)
+next: B2/B3 — v3 27장 프롬프트·검증기·플래그
 ---
 
 # 흑월 신뢰성 보강 + v3 재설계 + 결과 UI 개편 (2026-12-03)
@@ -56,7 +56,7 @@ next: B1 — v3 엔진 `worker/lib/heukwol-v3-analysis.js` (A2·A3 완료, 결�
 - [x] A3 mock 테스트 전 시나리오(계획 참조) — A1/A2 와 함께
   - [x] A1분(`__tests__/worker/ggul-delivery-invariants.test.js`, 16건, 62d30f4227): 웹훅 선행·확정만·중복 웹훅·재조정만·큐 바인딩 없음 대체 경로·재지급 디스패치(1건 실패 격리)·이용권(pass-check)·월정석(coin-gate/moonstone·moonstone/spend)·환불/환불대기/취소/회수 주문은 제공자 호출 전 차단·취소 웹훅 미디스패치·동시 디스패치 3건 중 1건만 admitted
   - [x] A2분(`__tests__/worker/heukwol-queue-delivery.test.js` 15건 + `ggul-delivery-queue.test.js` 4건 + `heukwol-basis-quality.test.js` 1건, eb682b687c)
-- [ ] B1 v3 엔진 `worker/lib/heukwol-v3-analysis.js` → 커밋
+- [x] B1 v3 엔진 `worker/lib/heukwol-v3-analysis.js` → 커밋 (`01721ceae6`)
 - [ ] B2/B3 v3 27장 프롬프트·결정적 검증기·플래그 `HEUKWOL_REPORT_V3_ENABLED`(기본 OFF)·버전 핀·B0 10건 회귀 테스트 → 커밋
 - [ ] C 결과 UI·PDF 개편 + 검은 달 흑월 아바타(원본 novel/world/heukwol.webp, 정사각 크롭 x127 y100 w390 → black-moon-{160,320}.webp + PDF용 jpg) + noindex + 캡처 → 커밋
 - [ ] B4 골든 5종 mock v2/v3 채점 → **사용자 승인 대기** → 실호출 1회 → 전문+PDF 전달 → **사용자 OK 대기**
@@ -93,6 +93,26 @@ next: B1 — v3 엔진 `worker/lib/heukwol-v3-analysis.js` (A2·A3 완료, 결�
   - `npm run check:fast` 1회 → tier critical, exit 0 (jest 531 suites·9509 passed·1 skipped). 새 파일은 실행 당시 미추적이라 `git add -N` 뒤 eslint(4파일)·verify:worker-no-undef·no-nested-retry·staging-llm-mock·ai-consultation-flows·paid-llm-queue-coverage 를 따로 다시 돌려 모두 exit 0.
 - **wrangler 값 제안(수정 안 함):** ggul consumer `retry_delay 30→180`(또는 `max_retries 5→8`)과 `max_concurrency 1→2` — 근거: A0 에서 5xx 가 5회×30 s≈2.5분만 이어져도 DLQ→review_required 가 되고(코드), 영냥이 레인은 concurrency 2 로 30일 p95 ≤1,075 s(실측); 이번 A2 로 품질 실패는 큐 재시도와 무관해져 제공자 장애만 이 값의 영향을 받는다.
 
+### B1 — 2026-12-03 (push 안 함)
+- 커밋 `01721ceae6` feat(heukwol): `worker/lib/heukwol-v3-analysis.js`(신규), `__tests__/worker/heukwol-v3-analysis.test.js`(신규 14건), `docs/context/heukwol-v3-risk-formula.md`(신규, 공식·임계값·정렬·근거 규칙·보정 기록), `worker/lib/sibyl-annual.js`(+2, `SIBYL_DOMAIN_RULES` export만)
+- 설계(코드에 반영된 결정)
+  - `buildHeukwolV3Analysis(birth, year, now, {env, calculators})` 는 `buildHeukwolAnalysis` 결과를 확장한다(출생시각 게이트 `HEUKWOL_BIRTH_TIME_REQUIRED` 유지). 블록 4개 `ziweiDecade`·`sajuDaeun`·`riskScan10`·`monthsV3` 는 각자 try/catch, 실패는 `unavailable:[{block,reason}]`. 계산기는 DI(`lifeBookSaju, luckInteractions, sihuaLandings, minorLimit, luckDynamics`)라 격리 테스트가 가능하다. `riskScan10` 은 사주·자미 두 맥락이 다 필요해 어느 쪽이든 실패하면 빠진다.
+  - 점수: 사주·자미는 **합산하지 않는다**. 등급 평이/주의/경계/위험, 임계값 `yearSaju [3,6,9]`·`yearZiwei [1,3,5]`·`monthSaju [2,4,6]`·`monthZiwei [1,2,3]`. `crossAlert` 는 두 체계 모두 경계(level 2) 이상일 때만. top3 정렬: crossAlert 수 desc → 경계 이상 칸 수 desc → peak desc → 연도 asc(결정적).
+  - 월: 사주는 절기월, 자미는 음력월로 나누고 분석 연도와 다른 음력 연도는 "2026년 음력 12월"처럼 앞에 붙인다(중복 "음력 11월" 해소). 쉬어 갈 구간은 주요 경보와 겹치지 않는 구간 중 peak 최저 → 최장 → 최초, 모두 겹치면 fallback + `overlapsAlert:true`.
+  - 근거 정확성: 방합·삼합은 지지가 전부 있을 때만(아니면 `evidenceChecks.droppedRelations`), 형과 해를 섞지 않는다, 궁 이름은 차트에서만. 사용자 문구는 "자·미 해(子未害)" 형식, 금지어 `HEUKWOL_V3_FORBIDDEN_USER_TERMS`=['시빌라','annual-v1','점검 우선순위','자미해'].
+  - 근거 팩: `buildHeukwolV3EvidenceItems`/`buildHeukwolV3EvidencePacks` → 항목 `{id,label,kind,facts}`, 섹션 verdict·natal·daeun·decade·riskMap·overview·question·plan·domain:<id>·month:<n>. id 고유·결정적.
+- 보정: 첫 임계값이 등급을 포화시켜 6개 프로필 월 점수 분포(0:32, 1:73, 2:141, 3:152, 4:92, 5:42, 6:31, 7:11, 8:2)로 재보정.
+- 변이 확인: 방합/삼합 지지 전부 존재 검사 제거 + crossAlert 를 OR 로 → 2건 실패 → 원복 후 14/14.
+- 검증 명령
+  - `node scripts/run-mock-tests.mjs jest __tests__/worker/heukwol-v3-analysis.test.js __tests__/worker/heukwol.test.js __tests__/worker/heukwol-basis-quality.test.js __tests__/worker/heukwol-queue-delivery.test.js __tests__/worker/sibyl-annual.test.js` → 5 suites, 122 passed
+  - 새 파일 `git add -N` 뒤 `npm run check:fast` 1회 → tier critical, exit 0 (node:test 6379 pass·0 fail, jest 532 suites passed·1 skipped, 9523 passed·1 skipped, verify:doc-freshness 통과)
+- 고객형 프로필(1985-06-11 11:30 여, 乙丑 壬午 辛巳 癸巳, 명궁 무곡·천부, 기준 2027, now 2026-11-06) 주요 출력
+  - 현재 대한: 전택궁 36–45세(2020–2029), 대한사화 화록 무곡@명궁·화권 탐랑@복덕궁·화과 천량@노복궁·화기 문곡@자녀궁. 다음 대한 관록궁(2030, 46세).
+  - 2027 유년: 질액궁, 유년 화기 거문@전택궁(대한 화기 자녀궁과 대궁), 소한 부모궁(43세).
+  - 대운 丙戌(2024–2033, 정관/정인), 관계 병·신 합(丙辛合)/일주, 병·임 충(丙壬沖)/월주. 다음 대운 丁亥(2034~). 원국 관계 을·신 충(乙辛沖), 축·오 해(丑午害).
+  - 10년 top3: 2031(대인관계 crossAlert, peak 위험), 2034, 2035. 2027: 일 사주 경계, 재물 사주 주의/자미 경계, crossAlert 없음.
+  - 다른 프로필 top3: 뉴욕 1990-07-15 23:45 여 → 2034·2035·2033, 1984-02-03 04:10 남 → 2036·2027·2028.
+
 ## 범위 밖 보고
 - (A1, 2026-12-03) `settleOrderFromReconcile`(`worker/payments/index.js:2369`)·확정 경로: afterSettle 에서 늦게 성공한 지급(`granted` 지역 변수)과 달리 디스패치(`notifyConfirmedConsultation`, L983/L1011)는 정산 시점의 `settled.granted` 를 받는다. 1차 지급 실패→afterSettle 재지급 성공 주문은 그 자리에서 디스패치되지 않고 prepared outbox(+5분)에 기댄다. 상담 채널 주문은 `consultationDispatch` pending 이라 recovery cron 이 이어받는다. (추정: 실제 빈도는 A0 실측 필요)
 - (A1) `worker/routes/billing.js`(동결) 레거시 차감 경로 — coin-gate 이용권 자동 차감, `/api/billing/purchase|charge`, `/coin-gate/deferred/apply` — 는 디스패치하지 않고 outbox 에만 기댄다. 동결 파일이라 손대지 않음.
@@ -105,3 +125,8 @@ next: B1 — v3 엔진 `worker/lib/heukwol-v3-analysis.js` (A2·A3 완료, 결�
 - (A2) Toss 사본 `worker/toss/native-heukwol.js` 에는 재시도 종류 헤더·fallback 이 없다(v3 범위 밖 결정과 같음).
 - (A2) 같은 job 에 메시지가 중복되면 소비자의 "아직 기한 전" 분기(`ggul-delivery-queue.js` `due > Date.now()` → send 후 ack)가 사본을 그대로 다시 보내 사본 수가 줄지 않는다. 리스가 중복 생성을 막아 장 중복은 없음(테스트로 확인)이지만 큐 소비 횟수가 늘어난다. 동시 소비 테스트에서 사본 약 41개가 유지됨을 관찰.
 - (A2) `findOneAndUpdate` 의 `new` 옵션 mongoose 폐기 경고가 check:fast 로그에 찍힌다(기존 코드, 동작 영향 없음).
+- (B1, 2026-12-03) 위험 임계값은 6개 프로필 분포로만 보정했다. B4 골든 채점에서 등급 분포를 다시 봐야 한다(추정: 실제 고객 분포와 다를 수 있음).
+- (B1) `riskScan10` 은 사주·자미 맥락을 모두 써서 한쪽 계산이 실패하면 블록 전체가 `unavailable` 이 된다(설계상 격리, B2 프롬프트는 이 경우를 처리해야 함).
+- (B1) v3 는 `neoBasis` 의 사주 부분을 다시 만든다(v2 와 값이 같은지 B2 에서 프롬프트 입력으로 대조 필요).
+- (B1) v2 기본 출력(`buildHeukwolAnalysis`)에는 여전히 '자미해'·'시빌라 annual-v1'·'점검 우선순위'가 남는다. v2 경로는 기존 세션 버전 핀 때문에 의도적으로 그대로 둠(B0#8 은 v3 에서만 해소).
+- (B1) Toss 사본 `worker/toss/native-heukwol.js` 는 v3 엔진을 쓰지 않는다(범위 밖 결정 유지).
