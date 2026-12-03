@@ -52,6 +52,8 @@
 | 이파 오라클, 초융합 인사이트, 일본 특정상거래법 고지 | Android가 검색용 푸터 목록을 생략해 세 URL의 내부 진입이 집계되지 않았다. | 일반 웹 빌드 조건의 한국어·일본어 푸터가 같은 세 주소를 연결한다. |
 | 제작용 캐릭터 시트 | 사이트맵 밖에서 색인 가능한 정적 시트 1개가 발견됐다. | 원본 `/assets/yeongnyangi/report/v1/character-sheet.html`에 `noindex, nofollow`를 추가하고 기존 HTML 파서로 확인했다. |
 
-수정 전 전수 도구의 종료 코드는 1이었다. 위 표의 신호를 6개 항목(홈 4개, 연결 1개 묶음, 시트 1개)으로 보고했다. 수정 후에는 해당 원본의 출력과 일반 웹 푸터 조건을 검사했다. 웹 전체를 새로 빌드한 결과의 전수 검사는 릴리스 게이트에서 다룬다. 런타임 번역기는 공개 셸의 언어 선택 12개와 번역 표식 2,108개를 확인했다. 영어 사전과 추가 10개 언어 파일의 키가 일치했다. 번역의 자연스러움과 결제 단계의 언어 연결은 원어 검수가 필요하다. 검색 랜딩으로 제공하는 다섯 언어의 범위는 위 표에 담았다.
+수정 전 전수 도구의 종료 코드는 1이었다. 위 표의 신호를 6개 항목(홈 4개, 연결 1개 묶음, 시트 1개)으로 보고했다. 수정 후 일반 웹의 중간 `out/`에서는 꿀꿀운세의 기본 셸이 네 언어 홈을 가리켜 상호참조 경고 4개를 냈다. 공식 배포 단계가 이 셸에서 홈 언어 묶음을 제거한 **일반 웹 `dist/`의 전수 검사는 종료 코드 0**이었다. HTML 1,996개, 감사 경로 1,128개, 사이트맵 URL 1,118개에서 내부 연결 없는 URL·불필요한 색인 허용 문서·언어 상호참조 경고가 각각 0건이었다.
 
-검증은 `node scripts/verify-sitemap-canonical.mjs --dist=out`, `node scripts/seo-audit.mjs --source=out --crawl-sitemap`, `node scripts/verify-i18n-runtime-readiness.mjs`, `node scripts/verify-i18n-public-parity.mjs --all`을 사용했다. 원자료는 작업 PC의 `.tmp/grand-remaster-evidence/seo/seo-audit-report-out.json`과 같은 이름의 Markdown 보고서에 있다.
+런타임 번역기는 공개 셸의 언어 선택 12개와 번역 표식 2,108개를 확인했다. 영어 사전과 추가 10개 언어 파일의 키가 일치했다. 번역의 자연스러움과 결제 단계의 언어 연결은 원어 검수가 필요하다. 검색 랜딩으로 제공하는 다섯 언어의 범위는 위 표에 담았다.
+
+검증은 `node scripts/verify-sitemap-canonical.mjs --dist=out`, `node scripts/seo-audit.mjs --source=out --crawl-sitemap`, `node scripts/verify-i18n-runtime-readiness.mjs`, `node scripts/verify-i18n-public-parity.mjs --all`을 사용했다. 일반 웹 배포본에는 `SEO_AUDIT_OUT_DIR=dist`로 같은 감사 도구를 실행하고 `node scripts/verify-sitemap-canonical.mjs --dist=dist`로 사이트맵 6개와 내부 리다이렉트 0건을 재확인했다. 작업 PC의 `.tmp/grand-remaster-evidence/seo/`에 첫 보고서가, `web-dist/seo-audit-report-out.json`에 완성본 결과가 있다.

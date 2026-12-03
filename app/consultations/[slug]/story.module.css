@@ -18,6 +18,22 @@
 .startLink{margin-left:auto}
 .story{scroll-margin-top:20px}
 .page .storyHint{margin:0;padding:12px 24px 24px;font-size:13px;color:var(--ew-muted)}
+/* 412px에서는 자체 글꼴을 받기 전 맑은 고딕 제목과 이야기 안내가 한 줄씩 더 차지했다. */
+@font-face{
+  font-family:"Tea Story Malgun";
+  src:local("Malgun Gothic");
+  size-adjust:84%;
+  font-weight:400;
+  font-style:normal;
+}
+@media(max-width:480px){
+  .page[data-consultation-story="tea"] .cover h1{
+    font-family:"CodeDestinyHan","CodeDestinyRounded","Tea Story Malgun",var(--font-display);
+  }
+  .page[data-consultation-story="tea"] .storyHint{
+    font-family:"CodeDestinyHan","CodeDestinyBody","Tea Story Malgun",var(--font-body);
+  }
+}
 .page .ending{margin:8px 24px 0;padding:22px 0;border-block:1px solid var(--ew-line);display:grid;gap:6px}
 .ending span{font-size:13px;color:var(--ew-muted)}
 .ending a{display:flex;align-items:center;min-height:48px;font:700 17px/1.6 var(--ew-body)}

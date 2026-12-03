@@ -36,7 +36,7 @@ export default async function ConsultationStory({params}:Props){
  if(!story||!service||!webtoon)notFound();
  // 대표 상담 3종만: 마스터 띠·예화 카드·신뢰 한 줄을 첫 행동 아래로 올리고, 같은 내용을 담던 아래 '이야기에서 상담으로' 칸은 그리지 않는다.
  const premium=FLAGSHIP_DETAIL_PREMIUM_ENABLED&&(FLAGSHIP_PREMIUM_SLUGS as readonly string[]).includes(slug);
- return <main className={`${entryStyles.page} ${styles.page}`} lang="ko" data-cd-no-trans>
+ return <main className={`${entryStyles.page} ${styles.page}`} lang="ko" data-consultation-story={slug} data-cd-no-trans>
   <link rel="stylesheet" href="/styles/service-intro-fonts.css"/>
   <nav className={styles.nav}><a href="/ggulggul/#homeStoryTitle">웹툰 서가</a><a href="/entry-webtoon/#service-guide">이용 안내 웹툰 목차</a><a href={service.href}>상담 바로 가기</a></nav>
   <header className={styles.cover}>
