@@ -9,6 +9,7 @@ import { sajuTraitFirstLines, traitFirstShadowCheck } from './trait-profile/inde
 import { buildShinsalFactsBlock } from '../../lib/saju/shinsal-facts-block.mjs';
 import { computeRemedyCases, serializeRemedyForPrompt } from '../../lib/saju/remedy/index.mjs';
 import { workersAiInputTokenUpperBound, WORKERS_AI_INPUT_TOKEN_HARD_LIMIT } from '../../lib/workers-ai-input-token-limit.mjs';
+import { buildHeukwolV3EvidenceItems, buildHeukwolV3EvidencePacks } from './heukwol-v3-analysis.js';
 
 export const HEUKWOL_FEATURE_KEY = "heukwol-warning-consultation";
 export const HEUKWOL_TARGET_CHARS = 50000;
@@ -360,4 +361,97 @@ export async function generateHeukwolChapter(env, analysis, chapter, question, p
     if(shadow)try{console[shadow.ok?'info':'warn']('[Heukwol] Trait First Shadow',JSON.stringify({ok:shadow.ok,issues:shadow.issues,headline:shadow.headline}));}catch{}
   }
   return accepted;
+}
+
+// ── 배달 3판 (새 세션만, 켜는 스위치 HEUKWOL_REPORT_V3_ENABLED='true', 기본 꺼짐) ──
+// 27장 = 판결 1 + 원국 3 + 영역 5 + 10년·연도 4 + 월 12 + 질문 답·작전표 2. 1·2판 상수와 동작은 위에 그대로 둔다.
+// 질문 원문은 판결(1)·질문 답(26)·작전표(27) 프롬프트에만 들어간다. 나머지 장은 질문 영역(questionDomain)만 받는다.
+export const HEUKWOL_DELIVERY_PLAN_VERSION_V3 = 3;
+export const HEUKWOL_V3_CHAPTER_TARGET_CHARS = Object.freeze([1600, 2000]);
+// 원칙 17: 하한은 목표 하한의 80%. 하한은 엄격 시도의 보완 요청에만 쓰고 전달을 막지 않는다.
+export const HEUKWOL_V3_CHAPTER_MIN_CHARS = Math.round(HEUKWOL_V3_CHAPTER_TARGET_CHARS[0] * 0.8);
+export function heukwolReportV3Enabled(env) {
+  return String(env?.HEUKWOL_REPORT_V3_ENABLED ?? '').trim() === 'true';
+}
+// 블록 이름 → 사용자에게 밝힐 이름. B1 분석에서 계산이 빠진 블록은 analysis.unavailable 에 남는다.
+export const HEUKWOL_V3_BLOCK_LABELS = Object.freeze({
+  ziweiDecade: '자미두수 대한·사화 흐름', sajuDaeun: '사주 대운 흐름', riskScan10: '10년 위험 연도 스캔', monthsV3: '월별 세부 경보',
+});
+const V3_DOMAIN_FOCUS = {
+  love: '부부궁 별과 이 영역에 닿는 원국 관계, 올해 등급, 이 영역 주경보가 걸린 달을 근거로 관계의 속도·기대·경계가 무너지는 조건을 쓴다. 상대 마음·외도·이별을 확정하지 않는다.',
+  money: '재백궁·전택궁 별과 이 영역에 닿는 원국 관계, 올해 등급, 이 영역 주경보가 걸린 달을 근거로 돈이 새는 계약·지출·보증 조건을 쓴다. 재백궁과 명궁의 별을 섞지 않는다. 투자 추천·손실 확정 금지.',
+  relationships: '형제궁·노복궁 별과 이 영역에 닿는 원국 관계, 올해 등급, 이 영역 주경보가 걸린 달을 근거로 동업·지인·가족 사이에서 역할과 돈·책임의 경계가 엉키는 조건을 쓴다. 피해자 탓 금지.',
+  work: '관록궁·천이궁 별과 이 영역에 닿는 원국 관계, 올해 등급, 이 영역 주경보가 걸린 달을 근거로 마감·협업·확장 결정이 틀어지는 조건을 쓴다.',
+  health: '질액궁·천이궁 별과 이 영역에 닿는 원국 관계, 올해 등급, 이 영역 주경보가 걸린 달을 근거로 무리가 쌓이는 생활 리듬과 이동·작업 안전을 점검한다. 전통 상징이며 진단이 아니다. 질환·사고 확률·수명 추정 금지, 실제 증상은 의료진 확인.',
+};
+const V3_MONTH_FOCUS = '이 달의 주경보 영역과 그 기간, 절입·음력 경계 날짜를 먼저 밝힌다. 음력 구간이 둘이면 두 유월을 따로 풀고 하나로 합치지 않는다. 숨 돌릴 구간을 따로 짚는다. 다른 달과 같은 문장·같은 조언을 쓰지 않고, 이 달에만 있는 장면 하나를 구체적으로 쓴다.';
+export const HEUKWOL_V3_CHAPTERS = Object.freeze([
+  {key:'verdict',part:'verdict',title:'흑월의 판결',pack:'verdict',question:true,needs:['riskScan10','ziweiDecade','sajuDaeun'],
+    focus:'고객 질문에 흑월의 결론을 먼저 내린다. 올해와 10년 안에서 가장 조심할 해·영역을 근거 이름으로 짚고, 질문의 선택이 어떤 조건에서 무너지는지 판결한다. 세부는 뒤 장에 맡기고 예고만 한다.'},
+  {key:'natal-saju',part:'natal',title:'사주 원국 · 네 기둥에 새겨진 약점',pack:'natal',needs:['sajuDaeun'],
+    focus:'사주 원국 네 기둥과 원국 안의 합·충·형·파·해만 다룬다. 근거에 없는 관계를 만들지 않는다. 일간의 강점이 어떤 조건에서 약점으로 뒤집히는지 생활 장면으로 보여 준다. 대운·세운·월운은 다루지 않는다.'},
+  {key:'natal-ziwei',part:'natal',title:'명반 · 명궁과 열두 궁의 배치',pack:'natal-ziwei',needs:['ziweiDecade'],
+    focus:'명궁의 주성과 각 궁의 별 배치, 생년 사화만 다룬다. 별과 궁의 짝은 근거에 적힌 그대로 쓰고 다른 궁의 별을 옮기지 않는다. 운의 흐름은 다루지 않는다.'},
+  {key:'cross-weakness',part:'natal',title:'교차 약점 · 두 체계가 같은 곳을 누를 때',pack:'cross',needs:['ziweiDecade','sajuDaeun'],
+    focus:'사주 원국의 긴장과 자미두수 화기 겹침이 같은 생활 영역을 가리키는 지점만 고른다. 두 체계는 각각 말한 뒤 겹치는 영역을 짚고, 겹치는 근거가 없으면 없다고 말한다.'},
+  ...['love','money','relationships','work','health'].map((d)=>({key:d,part:'domain',domain:d,pack:`domain:${d}`,needs:['riskScan10','monthsV3'],
+    title:{love:'연애 · 가까워질수록 드러나는 균열',money:'재물 · 돈이 새는 조건',relationships:'관계·동업·가족 · 책임이 엉키는 지점',work:'일 · 판을 바꾸는 조건',health:'건강·안전 · 무리가 쌓이는 신호'}[d],
+    focus:V3_DOMAIN_FOCUS[d]})),
+  {key:'daeun',part:'decade',title:'대운 10년 · 지금 지나는 큰 계절',pack:'daeun',needs:['sajuDaeun'],
+    focus:'현재 대운과 다음 대운의 간지·십성, 대운이 원국과 맺는 관계만 다룬다. 10년 안에서 무게가 바뀌는 해를 연도로 짚는다. 자미두수 대한과 섞지 않는다.'},
+  {key:'ziwei-decade',part:'decade',title:'대한 10년 · 명반이 가리키는 큰 방',pack:'decade',needs:['ziweiDecade'],
+    focus:'현재 대한궁과 다음 대한궁, 대한·유년 화기가 겹치는 궁만 다룬다. 사주 대운과 섞지 않는다.'},
+  {key:'risk-map',part:'decade',title:'위험 연도 지도 · 10년 중 조심할 해',pack:'riskMap',needs:['riskScan10'],
+    focus:'10년 영역별 등급에서 가장 조심할 세 해와 그 영역을 연도별로 짚는다. 해마다 다른 장면과 대가를 쓴다. 등급은 살펴볼 순서이지 확률이 아니다.'},
+  {key:'year-overview',part:'year',title:'올해 총평 · 한 해의 판세',pack:'overview',needs:['riskScan10','ziweiDecade','sajuDaeun'],
+    focus:'올해 세운·유년과 영역별 등급으로 한 해의 큰 흐름을 정리한다. 어느 분기에 무게가 실리는지, 월별 장에서 자세히 볼 달을 예고한다.'},
+  ...Array.from({length:12},(_,i)=>({key:`month-${i+1}`,part:'month',month:i+1,title:`${i+1}월 · 경보와 숨 돌릴 틈`,pack:`month:${i+1}`,needs:['monthsV3'],focus:V3_MONTH_FOCUS})),
+  {key:'question-answer',part:'answer',title:'질문에 대한 답 · 흑월의 직답',pack:'question',question:true,needs:['riskScan10','ziweiDecade','sajuDaeun'],
+    focus:'고객 질문에 정면으로 답한다. 해도 되는 조건과 멈춰야 할 조건을 근거 이름과 날짜로 나눈다. 대답을 피하지 않는다.'},
+  {key:'action-plan',part:'answer',title:'1년 작전표 · 달마다 할 일',pack:'plan',question:true,needs:['riskScan10','monthsV3'],
+    focus:'12달의 주경보를 순서대로 묶어 분기별 작전표로 정리한다. 질문의 선택을 언제 시작·점검·보류할지 날짜와 신호로 정한다. 새 해석을 늘어놓지 않는다.'},
+].map((c,i)=>Object.freeze({...c,no:i+1})));
+export const HEUKWOL_V3_QUESTION_CHAPTER_KEYS = Object.freeze(HEUKWOL_V3_CHAPTERS.filter(c=>c.question).map(c=>c.key));
+
+// 질문 영역 분류(결정적). 질문 원문 대신 이 값만 나머지 24장에 전달한다.
+const V3_QUESTION_DOMAIN_RULES = [
+  ['work', /직장|회사|이직|취업|창업|사업|프로젝트|디자인|승진|시험|퇴사|업무|커리어|출근|외주|프리랜서|협업|(?:^|[\s,.])일(?=[을이은도과로만]|\s|$)/gu],
+  ['money', /돈|재물|투자|대출|빚|수입|월급|계약금|부동산|주식|코인|저축|자금|매출|보증/gu],
+  ['love', /연애|결혼|이별|재회|남자\s*친구|여자\s*친구|남친|여친|썸|배우자|남편|아내|소개팅|애인|짝사랑/gu],
+  ['relationships', /지인|친구|동업|가족|부모|형제|자매|동료|인간관계|파트너|시댁|처가|사람들/gu],
+  ['health', /건강|병원|수술|사고|다이어트|몸|운동|운전|통증|체력|안전/gu],
+];
+export const HEUKWOL_V3_DOMAIN_TITLES = Object.freeze({work:'일', money:'재물', love:'연애', relationships:'관계·동업·가족', health:'건강·안전', general:'한 해 전반'});
+export function classifyHeukwolQuestionDomain(question) {
+  const text = String(question || '');
+  let best = 'general', top = 0;
+  for (const [domain, re] of V3_QUESTION_DOMAIN_RULES) {
+    const hits = (text.match(re) || []).length;
+    if (hits > top) { best = domain; top = hits; }
+  }
+  return best;
+}
+
+// 장 → 근거 항목. 근거가 둘보다 적으면 언제나 계산되는 원국 근거 두 개를 더한다.
+// 계산이 빠진 블록(analysis.unavailable)은 missing 으로 돌려주고, 프롬프트·검증기가 그 사실을 본문에 밝힌다.
+const V3_NATAL_ZIWEI_KINDS = new Set(['ziwei-natal','ziwei-palace','ziwei-sihua']);
+function v3BaseMonthItems(analysis, month) {
+  const m = (analysis.months || []).find(x => x.month === month);
+  if (!m) return [];
+  return [...(m.saju || []).map(s => ({id:s.id,label:`${month}월 사주 ${s.label}(${s.start}~${s.end})`,kind:'month-saju',facts:{pillar:s.pillar,tenGod:s.tenGod,start:s.start,end:s.end}})),
+    ...(m.ziwei || []).map(s => ({id:s.id,label:`${month}월 자미두수 ${s.label}(${s.start}~${s.end})`,kind:'month-ziwei',facts:{start:s.start,end:s.end,marks:s.marks}}))];
+}
+export function heukwolV3ChapterEvidence(analysis, chapter) {
+  const { packs } = buildHeukwolV3EvidencePacks(analysis);
+  const all = buildHeukwolV3EvidenceItems(analysis);
+  const byId = new Map(all.map(i => [i.id, i]));
+  let items;
+  if (chapter.pack === 'natal-ziwei') items = all.filter(i => V3_NATAL_ZIWEI_KINDS.has(i.kind));
+  else if (chapter.pack === 'cross') items = [...(packs.natal || []), ...all.filter(i => i.kind === 'ziwei-huaji-overlap')];
+  else if (chapter.pack?.startsWith('month:') && !packs[chapter.pack]) items = v3BaseMonthItems(analysis, chapter.month);
+  else items = [...(packs[chapter.pack] || [])];
+  for (const id of ['saju-natal-pillars', 'ziwei-natal-life']) if (items.length < 2 && byId.has(id) && !items.some(i => i.id === id)) items.push(byId.get(id));
+  const unavailable = new Set((analysis.unavailable || []).map(u => u.block));
+  const missing = (chapter.needs || []).filter(b => unavailable.has(b));
+  return { items, missing, missingLabels: missing.map(b => HEUKWOL_V3_BLOCK_LABELS[b] || b) };
 }
