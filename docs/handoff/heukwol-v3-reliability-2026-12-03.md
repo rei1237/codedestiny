@@ -1,7 +1,7 @@
 ---
 status: in-progress
-updated: 2026-12-03
-next: B4 실호출 — 사용자 1회 승인 대기(명령: node scripts/heukwol-v3-golden.mjs --live --out "D:\Development\Temp\claude\40e1d9fc07e84b89\9a4d44de-af8a-4875-8919-fd226c275a7c\scratchpad\live" --env-file "D:\Development\codedestiny-worktrees\heukwol-v3-reliability-20261203-144816\.env" --approve=b8da81e29d4f8fbc — 상세 docs/handoff/heukwol-v3-golden-2026-12-03.md)
+updated: 2026-12-04
+next: B4 실호출 — 사용자 1회 승인 대기(명령: node scripts/heukwol-v3-golden.mjs --live --out "D:\Development\Temp\claude\40e1d9fc07e84b89\9a4d44de-af8a-4875-8919-fd226c275a7c\scratchpad\live" --env-file "D:\Development\codedestiny-worktrees\heukwol-v3-reliability-20261203-144816\.env" --approve=38308bcfe422ed58 — 상세 docs/handoff/heukwol-v3-golden-2026-12-03.md)
 ---
 
 # 흑월 신뢰성 보강 + v3 재설계 + 결과 UI 개편 (2026-12-03)
@@ -60,6 +60,7 @@ next: B4 실호출 — 사용자 1회 승인 대기(명령: node scripts/heukwol
 - [x] B2/B3 v3 27장 프롬프트·결정적 검증기·플래그 `HEUKWOL_REPORT_V3_ENABLED`(기본 OFF)·버전 핀·B0 10건 회귀 테스트 → 커밋 (cfd698ecd2 · 384136b3b8 · 9e7ef85b0b · c01a2cd5c1 · 748302ed55 · a7fd67a69f)
 - [x] C 결과 UI·PDF 개편 + 검은 달 흑월 아바타(원본 novel/world/heukwol.webp, 정사각 크롭 x127 y100 w390 → black-moon-{160,320}.webp + PDF용 jpg) + noindex + 캡처 → 커밋 (05ecdc3650 · 0d841d4614 · 04ff354a9c · 3daa054d5c · b51ca4d290 · 3ab26528af)
 - [x] B4 mock: 골든 5종 v2/v3 채점·엔진 점검·실호출 계획 (결과: docs/handoff/heukwol-v3-golden-2026-12-03.md)
+- [x] B4 월 등급 보정 risk-2 (2026-12-04, 사용자 결정 "월 임계값 먼저 보정", `d10d99fa94`): 월 평이/주의/경계/위험 합계 0/1/19/40 → 13/16/26/5, 새 토큰 `38308bcfe422ed58`
 - [ ] B4 실호출: **사용자 승인 대기** → 실호출 1회 → 전문+PDF 전달 → **사용자 OK 대기**
 - [ ] 출시: main merge → sync:public → check:pre-push → push → CI 녹색 → (OK 후) production dispatch 1회 → v3·fallback 플래그 질문 → 정리(워크트리 배수, 이 문서 done)
 
@@ -162,7 +163,7 @@ next: B4 실호출 — 사용자 1회 승인 대기(명령: node scripts/heukwol
   - 테스트 `__tests__/ui/heukwol-v3-golden.test.mjs` 2건
   - PDF 시드 훅 `scripts/fixtures/mock-heukwol.mjs` `heukwol:golden-live`
 - 엔진: 5종 모두 대한·대운·10년 스캔·월 블록 12개를 만들었고, `unavailable` 은 `[]` 이다.
-- 월 주경보 등급은 경계·위험뿐이다. 평이한 달은 0개, 위험은 12달 중 6~10달이다.
+- 월 주경보 등급은 경계·위험뿐이다. 평이한 달은 0개, 위험은 12달 중 6~10달이다. (risk-1 기준. 2026-12-04 risk-2 로 보정, 아래 절)
 - v2/v3 비교 (mock 실측, 5종). mock 한계 때문에 relaxed·final 통과 수, 본문의 대운·대한 수, clean 초안의 REPEATED 는 실제 값이 아니다.
 
 | 지표 (v2 → v3) | customer | love-1992m | money-1978f | family-2001m | work-1969f |
@@ -194,7 +195,16 @@ next: B4 실호출 — 사용자 1회 승인 대기(명령: node scripts/heukwol
 
 - 월 유사도: MONTH_SIMILAR 는 반복 검사에 완전히 가려져 한 번도 보고되지 않았다. 0.3을 넘는 건 문장을 12~17개 그대로 복사했을 때부터다.
 - 검증: `node --test` golden 2건과 mock-heukwol 2건 통과. 결정성 `cmp` 일치. 거부 경로 4종 exit 1, 폴더 생성 없음.
-- 실호출 비용은 추정이다: 보통 약 538원, 상한 1,672원(27회), 최대 5,017원(81회).
+- 실호출 비용은 추정이다: 보통 약 538원, 상한 1,672원(27회), 최대 5,017원(81회). (risk-1 기준, risk-2 값은 아래)
+
+### B4 월 등급 보정 risk-2 — 2026-12-04 (push 안 함, 실호출 0회)
+- 코드 커밋 `d10d99fa94`: `worker/lib/heukwol-v3-analysis.js`(대표 조각 기준 월 등급·주경보, `monthSaju` [5,6,7]·`monthZiwei` [2,3,4], risk-2), `__tests__/worker/heukwol-v3-analysis.test.js`(분포 회귀 1건), `docs/context/heukwol-v3-risk-formula.md`(공식·보정 기록)
+- 월 주경보(평/주/경/위): customer 0/0/6/6 → 5/2/2/3, love 0/0/4/8 → 1/6/5/0, money 0/1/4/7 → 4/2/6/0, family 0/0/2/10 → 2/2/7/1, work 0/0/3/9 → 1/4/6/1. 원인·근거·표는 `docs/handoff/heukwol-v3-golden-2026-12-03.md` "월 등급 보정 risk-2".
+- 연 스캔은 유지([3,6,9]/[1,3,5], 포화 아님). top3 5종 모두 그대로.
+- 월 교차 경보 33개월 → 1개월(정의 유지).
+- v2/v3 비교: 총 글자·월 Jaccard·clean strict 거부 장(6~9 → 5~7)만 소폭 바뀜. 결정성 `cmp` 일치, `networkCalls: 0`.
+- 새 토큰 `38308bcfe422ed58`, 비용 추정 보통 약 535원·상한 1,669원(27회)·최대 5,006원(81회).
+- UI: `app/heukwol/v3/model.ts`·`pdf-v3.ts` 는 등급 라벨·level 만 읽어 변경 불필요(월 교차 경보는 없어도 렌더된다).
 
 ## 범위 밖 보고
 - (A1, 2026-12-03) `settleOrderFromReconcile`(`worker/payments/index.js:2369`)·확정 경로: afterSettle 에서 늦게 성공한 지급(`granted` 지역 변수)과 달리 디스패치(`notifyConfirmedConsultation`, L983/L1011)는 정산 시점의 `settled.granted` 를 받는다. 1차 지급 실패→afterSettle 재지급 성공 주문은 그 자리에서 디스패치되지 않고 prepared outbox(+5분)에 기댄다. 상담 채널 주문은 `consultationDispatch` pending 이라 recovery cron 이 이어받는다. (추정: 실제 빈도는 A0 실측 필요)
@@ -228,7 +238,7 @@ next: B4 실호출 — 사용자 1회 승인 대기(명령: node scripts/heukwol
   - 문장 조립 위치: `worker/lib/heukwol-fallback-chapter.js:123`, `${named.join('과 ')}예요`
   - 받침으로 끝나는 라벨 뒤에 "예요", 받침 없는 라벨 뒤에 "과"가 붙는다.
   - fallback 플래그가 기본 OFF 라 운영 영향은 없다.
-- (B4) 월 주경보가 5종 모두 경계·위험뿐이다. 평이한 달은 0개, 위험은 12달 중 6~10달이다. 겁을 과하게 줄 수 있으니 B1 임계값을 다시 볼 것.
+- (B4) 월 주경보가 5종 모두 경계·위험뿐이다. 평이한 달은 0개, 위험은 12달 중 6~10달이다. 겁을 과하게 줄 수 있으니 B1 임계값을 다시 볼 것. → 2026-12-04 risk-2 로 해결(위 결과 기록).
 - (B4) MONTH_SIMILAR(4-gram Jaccard 0.3)는 반복 검사에 완전히 가려진다.
   - 그대로 복사한 문장은 2문장부터 REPEATED 가 먼저 막는다.
   - 0.3에 닿으려면 12~17문장을 복사해야 한다.
