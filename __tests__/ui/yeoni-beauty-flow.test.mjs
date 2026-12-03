@@ -92,7 +92,7 @@ test('failed results stay undelivered and owner cancellation clears the verified
   assert.equal((await request('status', order, checkout.cookie)).data.result, undefined);
 });
 
-test('signature tile links to beauty information without starting a sale', async () => {
+test('signature tile links to the beauty page and shows the open price without starting checkout on the home', async () => {
   const document = await readFile(new URL('../../public/ggulggul/index.html', import.meta.url), 'utf8');
   const tile = document.match(/<article[^>]*data-yeoni-beauty-entry>[\s\S]*?<\/article>/)?.[0] ?? '';
   assert.match(tile, /href="\/yeoni-beauty\/"/);
@@ -100,6 +100,8 @@ test('signature tile links to beauty information without starting a sale', async
   assert.match(tile, /moonlit-beauty-yeoni-v1-720\.webp 720w/);
   assert.match(tile, /loading="lazy"/);
   assert.match(tile, /data-cd-korean-only/);
-  assert.match(tile, /판매 준비 중/);
+  // 2026-12-03 sales opened: the tile shows the single price; checkout still starts on the product page.
+  assert.match(tile, /10,000원/);
+  assert.doesNotMatch(tile, /판매 준비 중/);
   assert.doesNotMatch(tile, /data-pvw-paid|data-feature-key|data-action/);
 });
