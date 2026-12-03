@@ -58,9 +58,60 @@ describe("timing alignment", () => {
     expect(timingDefect("40세에 바뀝니다.", aged)).toBeNull();
     expect(timingDefect("55세에 바뀝니다.", aged)).toEqual({ kind: "age", age: 55 });
   });
+  // 평생 대운·대한이 출생~2100년대를 덮어도 현재·다음 행만 허용해야 미래 연도 교정이 산다(2026-12 mock 결함 ①).
+  const daewoon = (start) => ({ id: `saju:daewoon:${start}`, system: "saju", kind: "대운", label: `${start} 대운`, start: String(start), end: String(start + 9), precision: "year" });
+  const lifetime = [1999, 2009, 2019, 2029, 2039, 2049, 2059, 2069, 2079].map(daewoon);
+  it("allows only the current and next long period of each system", () => {
+    const narrow = buildTimingAllowance({ rows: lifetime, now });
+    for (const year of [2019, 2028, 2029, 2038]) expect(timingDefect(`${year}년에 바뀝니다.`, narrow)).toBeNull();
+    for (const year of [2045, 2069, 2150]) expect(timingDefect(`${year}년에 바뀝니다.`, narrow)).toEqual({ kind: "year", year });
+  });
+  it("keeps cited rows, concordance zones, shared long-period starts and question years", () => {
+    const cited = buildTimingAllowance({ rows: lifetime, now, citedIds: ["saju:daewoon:2059"] });
+    expect(timingDefect("2063년에 바뀝니다.", cited)).toBeNull();
+    const zoned = buildTimingAllowance({ rows: lifetime, now, zones: [{ start: "2044-01-01", end: "2046-12-31", systems: ["saju", "vedic"] }] });
+    expect(timingDefect("2045년에 바뀝니다.", zoned)).toBeNull();
+    const shared = buildTimingAllowance({ rows: [...lifetime, { id: "ziwei:x", system: "ziwei", kind: "대한", start: "2034", end: "2043", precision: "year" },
+      { id: "vedic:y", system: "vedic", kind: "마하다샤", start: "2034-05-01", end: "2050-05-01", precision: "date" }], now });
+    expect(timingDefect("2034년에 큰 주기가 함께 바뀝니다.", shared)).toBeNull();
+    const asked = buildTimingAllowance({ rows: lifetime, now, question: "2045년에 이사해도 될까요?" });
+    expect(timingDefect("2045년의 이사는 준비가 먼저입니다.", asked)).toBeNull();
+  });
+  it("does not remove legitimate year sentences in a clean section", () => {
+    const fused = { ...context, customerQuestion: "" };
+    const content = `${filler}1995년에 태어난 흐름은 2026년과 2027년에 정리됩니다. 2019년의 경험을 떠올리며 준비를 이어 가세요.`;
+    const composed = { executiveSummary: content };
+    applyFusionCouncilQuality(composed, fused, { proseKeys: ["executiveSummary"], now });
+    expect(composed.executiveSummary).toBe(content);
+  });
   it("treats every date in tarot as a defect", () => {
     expect(timingDefect("3월에 연락이 옵니다.", allowance, { tarot: true })).toEqual({ kind: "tarot-date" });
     expect(timingDefect("지금 흐름을 지켜보세요.", allowance, { tarot: true })).toBeNull();
+  });
+});
+
+describe("repeated sentences", () => {
+  const repeated = "작은 약속을 지키는 습관이 결국 큰 선택의 기준을 단단하게 만듭니다.";
+  it("keeps the first of identical sentences within one section and drops the rest", () => {
+    const composed = {
+      executiveSummary: `${filler}${repeated}\n\n${repeated} 천천히 가세요. 천천히 가세요.`,
+      careerSection: { title: "직업", content: `${filler}\n\n${repeated}`, keyPoints: [repeated] },
+    };
+    const report = applyFusionCouncilQuality(composed, context, { proseKeys: ["executiveSummary", "careerSection"], now });
+    expect(composed.executiveSummary.split(repeated)).toHaveLength(2);
+    // 짧은 상투구는 되풀이돼도 둔다.
+    expect(composed.executiveSummary.match(/천천히 가세요/g)).toHaveLength(2);
+    // 필드 사이 되풀이는 지우지 않는다(보고 대상).
+    expect(composed.careerSection.content).toContain(repeated);
+    expect(composed.careerSection.keyPoints).toEqual([repeated]);
+    // filler 자체도 12번 되풀이되지만 예산(15%)을 넘어 그대로 둔다.
+    expect(report.sections.find((item) => item.key === "executiveSummary")).toEqual(expect.objectContaining({ removed: 1, kinds: ["duplicate"] }));
+    expect(report.sections.find((item) => item.key === "careerSection")).toEqual(expect.objectContaining({ removed: 0 }));
+  });
+  it("leaves repetition alone when it would exceed the deletion budget", () => {
+    const composed = { executiveSummary: `${repeated} ${repeated} ${repeated}` };
+    applyFusionCouncilQuality(composed, context, { proseKeys: ["executiveSummary"], now });
+    expect(composed.executiveSummary).toBe(`${repeated} ${repeated} ${repeated}`);
   });
 });
 
@@ -136,5 +187,17 @@ describe("영냥이 accuracyVersion chapters", () => {
     expect(out.body.blocks[0].paragraphs[0]).not.toMatch(/다샤|2045년/);
     expect(out.body.blocks[0].paragraphs[0].length).toBeGreaterThan(100);
     expect(out.body.blocks[0].sources).toEqual(["saju.a"]);
+  });
+  it("drops later copies of a repeated sentence across the chapter's paragraphs", () => {
+    const line = "작은 약속을 지키는 습관이 결국 큰 선택의 기준을 단단하게 만듭니다.";
+    const repeated = { summary: "요약", analysis: [`${line} 마무리합니다.`], blocks: [
+      { id: "evidence", paragraphs: [`${filler}${line}`, `${filler}${line}`], sources: ["saju.a"] },
+    ] };
+    const out = correctLifeAccuracyChapter(repeated, { chapter, contexts: { saju: { domain: "saju", facts: [] } }, asOf: "2026-12-03" });
+    expect(out.removed).toBe(2);
+    expect(out.kinds).toEqual(["duplicate"]);
+    expect(out.body.blocks[0].paragraphs[0]).toContain(line);
+    expect(out.body.blocks[0].paragraphs[1]).not.toContain(line);
+    expect(out.body.analysis[0]).toBe("마무리합니다.");
   });
 });

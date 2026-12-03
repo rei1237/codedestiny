@@ -9,13 +9,15 @@
 //   1. 근거 정합 — 한 체계 장(또는 한 체계 화자의 회의 발언)이 다른 체계 전용 용어(대운·다샤·명궁·어스펙트…)를
 //      출처 표시 없이 쓰면 그 문장을 지운다. 그 체계 이름·화자 이름을 같이 밝히면 인용으로 보고 둔다.
 //      자미 주성·타로 카드처럼 닫힌 목록은, 엔진 근거가 그 목록을 담고 있는데 언급한 이름이 근거에 없을 때만 지운다.
-//   2. 시기 정합 — 본문 연도가 (현재+1년 이하 | 질문 속 연도 | 엔진 시기 행 구간)에 없으면 그 문장을 지운다.
+//   2. 시기 정합 — 본문 연도가 (현재+1년 이하 | 질문 속 연도 | 체계·종류별 현재·다음 시기 행 | 인용 행 | 동조 구간·연도)에
+//      없으면 그 문장을 지운다. 체계 장은 그 체계의 행만 본다.
 //      나이는 엔진에 나이 구간 행이 있을 때만 본다. 타로 장·타로 화자 발언의 날짜·연도는 전부 지운다.
 //   3. 토론 품질(초융합 회의만) — 상충 영역 대비 반론, 근거 없는 발언 비율, 발언 간 중복률. 소프트 이슈로만 쓴다.
 //   4. 말투 — '~냥'은 영냥이 전용이다. 초융합 마스터 본문·회의 발언 끝의 '냥'은 떼어 낸다.
+//   5. 되풀이 — 같은 필드(초융합)·장(영냥이) 안에서 정규화 문장이 완전히 같으면 첫 등장만 두고 지운다(짧은 상투구 제외).
 import { buildTimingRows, timingRowRange } from "../../lib/fusion-council/timing-concordance.mjs";
 import { chartsFromFusionContext } from "../../lib/fusion-council/chart-facts.mjs";
-import { COUNCIL_SPEAKER_NAMES, COUNCIL_SPEAKER_SYSTEMS } from "../../lib/fusion-council/council-v3.mjs";
+import { COUNCIL_SPEAKER_NAMES, COUNCIL_SPEAKER_SYSTEMS, fusionCouncilEvidenceFor } from "../../lib/fusion-council/council-v3.mjs";
 import { scrubFusionSection, scrubFusionText } from "./fusion-group-plan.js";
 
 export const FUSION_QUALITY_KEEP_RATIO = 0.85;
@@ -39,10 +41,11 @@ const SYSTEM_LABELS = Object.freeze({
 const ZIWEI_STARS = ["자미", "천기", "태양", "무곡", "천동", "염정", "천부", "태음", "탐랑", "거문", "천상", "천량", "칠살", "파군"];
 const ZIWEI_DISTINCT = /(무곡|염정|탐랑|거문(?!고)|칠살|파군|천량)/gu;
 const TAROT_DISTINCT = /(마법사|여사제|여황제|황제|교황|연인|전차|은둔자|운명의 수레바퀴|매달린 사람|절제|악마|심판)\s?카드/gu;
-const YEAR = /(?<!\d)((?:19|20)\d{2})\s?년/gu;
+// 2100년대까지 본다(그 너머는 상담 문장에 나올 일이 없다).
+const YEAR = /(?<!\d)((?:19|20|21)\d{2})\s?년/gu;
 // '세대'·'세기'는 나이가 아니다.
 const AGE = /(?<!\d)(\d{1,3})\s?(?:세(?!대|기)|살)/gu;
-const TAROT_DATE = /(?<!\d)(?:19|20)\d{2}\s?년|(?<!\d)\d{1,2}\s?월\s?\d{1,2}\s?일|(?<!\d)\d{1,2}\s?월(?:에|부터|까지|쯤|경|중|말|초)/u;
+const TAROT_DATE = /(?<!\d)(?:19|20|21)\d{2}\s?년|(?<!\d)\d{1,2}\s?월\s?\d{1,2}\s?일|(?<!\d)\d{1,2}\s?월(?:에|부터|까지|쯤|경|중|말|초)/u;
 // '마냥'(부사)은 어미가 아니다.
 const NYANG = /(?<=[가-힣])(?<!마)냥(?=[.!?~…]*\s*$)|(?<=[가-힣])(?<!마)냥(?=[.!?~…]+)/gu;
 const SENTENCES = /[^.!?。！？\n]+(?:[.!?。！？]+["'”’)\]」』]*)?\s*/gu;
@@ -87,14 +90,25 @@ export function absentEvidenceName(sentence, ownSystems = [], evidenceBySystem =
   return null;
 }
 
+const LONG_KINDS = new Set(["대운", "대한", "마하다샤"]);
+const CONCORDANCE_SPAN_YEARS = 10;
+const yearOf = (value) => (/^\d{4}/.test(String(value || "")) ? Number(String(value).slice(0, 4)) : null);
+
 /**
- * 시기 허용 범위. rows 는 timing-concordance 행(엔진 값). 현재+1년 이하·질문 속 연도·행 구간 안의 연도만 허용한다.
+ * 시기 허용 범위. rows 는 timing-concordance 행(엔진 값).
+ * 허용: 과거·올해·내년(KST) | 질문 속 연도 | 체계·종류별 현재 행과 다음 행 | 인용된 행(citedIds: 의견 window·councilEvidence.timingRows)
+ *       | 동조 구간(zones) | 큰 주기가 둘 이상 체계에서 같은 해에 바뀌는 해(올해~+10년).
+ * 평생 행 전체를 허용하면 대운·대한·마하다샤가 출생~2100년대를 덮어 미래 연도 교정이 무력해진다(2026-12 mock 평가 결함 ①).
  * 과거 연도는 출생·경험 회상일 수 있어 지우지 않는다(보수적).
  */
-export function buildTimingAllowance({ rows = [], now = new Date(), question = "" } = {}) {
+export function buildTimingAllowance({ rows = [], now = new Date(), question = "", citedIds = [], zones = [] } = {}) {
   const current = kstYear(now);
+  const at = new Date(now).getTime();
   const spans = [];
   const ages = [];
+  const groups = new Map();
+  const cited = new Set(citedIds.filter(Boolean));
+  const addSpan = ([start, end]) => spans.push([new Date(start).getUTCFullYear(), new Date(end - 1).getUTCFullYear()]);
   for (const row of rows) {
     if (row?.precision === "age") {
       const start = Number(row.startAge ?? row.age), end = Number(row.endAge ?? row.age);
@@ -102,14 +116,35 @@ export function buildTimingAllowance({ rows = [], now = new Date(), question = "
       continue;
     }
     const range = timingRowRange(row);
-    if (!range) continue;
-    const [start, end] = Array.isArray(range) ? range : [range.start, range.end];
-    if (Number.isFinite(start) && Number.isFinite(end)) spans.push([new Date(start).getUTCFullYear(), new Date(end - 1).getUTCFullYear()]);
+    if (!range || !Number.isFinite(range[0]) || !Number.isFinite(range[1])) continue;
+    if (row.id && cited.has(row.id)) addSpan(range);
+    const key = `${row.system || ""}|${row.kind || ""}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push({ row, range });
   }
-  const asked = new Set([...String(question || "").matchAll(/(?<!\d)((?:19|20)\d{2})(?!\d)/gu)].map((m) => Number(m[1])));
+  for (const list of groups.values()) {
+    list.sort((a, b) => a.range[0] - b.range[0]);
+    const live = list.find(({ range }) => range[0] <= at && at < range[1]);
+    const next = list.find(({ range }) => range[0] > at);
+    if (live) addSpan(live.range);
+    if (next) addSpan(next.range);
+  }
+  for (const zone of zones || []) {
+    const a = yearOf(zone?.start), b = yearOf(zone?.end);
+    if (a !== null && b !== null) spans.push([a, b]);
+  }
+  const starts = new Map();
+  for (const row of rows) {
+    const y = yearOf(row?.start);
+    if (!LONG_KINDS.has(row?.kind) || y === null || y < current || y > current + CONCORDANCE_SPAN_YEARS) continue;
+    if (!starts.has(y)) starts.set(y, new Set());
+    starts.get(y).add(row.system);
+  }
+  const concordant = new Set([...starts].filter(([, systems]) => systems.size >= 2).map(([y]) => y));
+  const asked = new Set([...String(question || "").matchAll(/(?<!\d)((?:19|20|21)\d{2})(?!\d)/gu)].map((m) => Number(m[1])));
   return {
     current,
-    yearAllowed: (year) => year <= current + 1 || asked.has(year) || spans.some(([a, b]) => a <= year && year <= b),
+    yearAllowed: (year) => year <= current + 1 || asked.has(year) || concordant.has(year) || spans.some(([a, b]) => a <= year && year <= b),
     ageAllowed: (age) => !ages.length || ages.some(([a, b]) => a <= age && age <= b),
   };
 }
@@ -137,39 +172,84 @@ export function stripNyangEndings(value) {
   return { text, count };
 }
 
-/** 지울 문장 목록을 원문 분량의 (1-keepRatio) 예산 안에서 앞에서부터 고른다. */
-function budgeted(sentences, totalChars, keepRatio) {
-  const budget = totalChars * (1 - keepRatio);
-  const picked = new Set();
-  let used = 0;
+/** 같은 장 안에서 되풀이를 볼 최소 길이(공백 뺀 글자). 짧은 상투구("천천히 가세요.")는 되풀이돼도 둔다. */
+export const DUPLICATE_MIN_CHARS = 10;
+
+/** 같은 필드·장 안에서 정규화 문장이 완전히 같은 것 → 등장 횟수(2 이상만). */
+export function duplicateSentenceCounts(sentences) {
+  const counts = new Map();
   for (const sentence of sentences) {
     const key = keyOf(sentence);
-    if (picked.has(key)) continue;
-    if (used + key.length > budget) continue;
-    picked.add(key);
+    if (key.replace(/\s/g, "").length < DUPLICATE_MIN_CHARS) continue;
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  return new Map([...counts].filter(([, count]) => count >= 2));
+}
+
+/**
+ * 지울 것을 원문 분량의 (1-keepRatio) 예산 안에서 고른다. 결함 문장(전부 지움)을 먼저, 되풀이(첫 번째만 두고 뒤를 지움)를 다음에.
+ * @returns {{ all: Set<string>, dup: Map<string, number> }}
+ */
+function planDrops(flagged, duplicates, totalChars, keepRatio) {
+  const budget = totalChars * (1 - keepRatio);
+  const all = new Set();
+  const dup = new Map();
+  let used = 0;
+  for (const [sentence] of flagged) {
+    const key = keyOf(sentence);
+    if (all.has(key) || used + key.length > budget) continue;
+    all.add(key);
     used += key.length;
   }
-  return picked;
+  for (const [key, count] of duplicates) {
+    const cost = key.length * (count - 1);
+    if (all.has(key) || used + cost > budget) continue;
+    dup.set(key, count);
+    used += cost;
+  }
+  return { all, dup };
 }
+
+/** 문서 순서대로 불리는 판정기. 되풀이 문장은 첫 등장만 두고, 본문 등장 수를 넘긴 호출(제목·요점)은 둔다. */
+function dropPredicate({ all, dup }) {
+  const seen = new Map();
+  return (sentence) => {
+    const key = keyOf(sentence);
+    if (all.has(key)) return true;
+    const total = dup.get(key);
+    if (!total) return false;
+    const index = seen.get(key) || 0;
+    seen.set(key, index + 1);
+    return index >= 1 && index < total;
+  };
+}
+
+const dropKinds = (flagged, plan) => [...new Set([
+  ...flagged.filter(([s]) => plan.all.has(keyOf(s))).map(([, d]) => d.kind || d.system),
+  ...(plan.dup.size ? ["duplicate"] : []),
+])];
+const dropCount = (plan) => plan.all.size + [...plan.dup.values()].reduce((sum, count) => sum + count - 1, 0);
 
 const proseOfSection = (value) => (typeof value === "string" ? value : typeof value?.content === "string" ? value.content : "");
 
-/** 한 필드(문자열 또는 {content,...})에서 결함 문장을 예산 안에서 지운다. 비게 되면 원본을 둔다. */
+/** 한 필드(문자열 또는 {content,...})에서 결함·되풀이 문장을 예산 안에서 지운다. 비게 되면 원본을 둔다. */
 function scrubValue(value, isDefect, keepRatio, tally, key) {
   const prose = proseOfSection(value);
   if (!prose) return value;
+  const sentences = sentencesOf(prose);
   const flagged = [];
-  for (const sentence of sentencesOf(prose)) {
+  for (const sentence of sentences) {
     const defect = isDefect(sentence);
     if (defect) flagged.push([sentence, defect]);
   }
-  if (!flagged.length) return value;
-  const drop = budgeted(flagged.map(([s]) => s), prose.length, keepRatio);
-  if (!drop.size) { tally.push({ key, kept: flagged.length, removed: 0 }); return value; }
-  const isBad = (sentence) => drop.has(keyOf(sentence));
+  const duplicates = duplicateSentenceCounts(sentences);
+  if (!flagged.length && !duplicates.size) return value;
+  const plan = planDrops(flagged, duplicates, prose.length, keepRatio);
+  if (!plan.all.size && !plan.dup.size) { tally.push({ key, kept: flagged.length + duplicates.size, removed: 0 }); return value; }
+  const isBad = dropPredicate(plan);
   const next = typeof value === "string" ? scrubFusionText(value, isBad) : scrubFusionSection(value, isBad);
   if (!proseOfSection(next).trim()) return value;
-  tally.push({ key, removed: drop.size, kinds: [...new Set(flagged.filter(([s]) => drop.has(keyOf(s))).map(([, d]) => d.kind || d.system))] });
+  tally.push({ key, removed: dropCount(plan), kinds: dropKinds(flagged, plan) });
   return next;
 }
 
@@ -190,7 +270,8 @@ function fusionEvidenceBySystem(context) {
 export function applyFusionCouncilQuality(composed, context, { proseKeys = [], now = new Date() } = {}) {
   const report = { sections: [], turns: { removed: 0, corrected: 0 }, nyang: 0 };
   if (!composed || typeof composed !== "object") return report;
-  const allowance = buildTimingAllowance({ rows: fusionTimingRows(context), now, question: context?.customerQuestion });
+  const allowanceFor = fusionAllowanceFactory(composed, context, now);
+  const allowance = allowanceFor(null);
   const evidence = fusionEvidenceBySystem(context);
   for (const key of proseKeys) {
     const verdict = key === "finalVerdict";
@@ -198,8 +279,10 @@ export function applyFusionCouncilQuality(composed, context, { proseKeys = [], n
     if (!proseOfSection(value)) continue;
     const system = SYSTEMS.find((name) => key === `${name}Section`);
     const own = system ? [system] : null;
+    // 체계 장은 그 체계의 시기 행만, 종합 장은 모든 체계의 행을 기준으로 본다.
+    const sectionAllowance = own ? allowanceFor(own) : allowance;
     const isDefect = (sentence) => (own && (foreignEvidenceTerm(sentence, own) || absentEvidenceName(sentence, own, evidence)))
-      || timingDefect(sentence, allowance, { tarot: system === "tarot" });
+      || timingDefect(sentence, sectionAllowance, { tarot: system === "tarot" });
     let next = scrubValue(value, isDefect, FUSION_QUALITY_KEEP_RATIO, report.sections, key);
     const nyang = stripNyangEndings(proseOfSection(next));
     if (nyang.count) {
@@ -212,7 +295,7 @@ export function applyFusionCouncilQuality(composed, context, { proseKeys = [], n
     }
   }
   if (composed.council && Array.isArray(composed.council.turns)) {
-    const fixed = correctCouncilTurns(composed.council, { allowance, evidence });
+    const fixed = correctCouncilTurns(composed.council, { allowance, allowanceFor, evidence });
     composed.council = fixed.council;
     report.turns = { removed: fixed.removed, corrected: fixed.corrected };
     report.nyang += fixed.nyang;
@@ -225,10 +308,35 @@ export function fusionTimingRows(context) {
 }
 
 /**
+ * 초융합 시기 허용 범위 공장. systems 가 null 이면 모든 체계 행, 아니면 그 체계 행·그 체계가 낀 동조 구간만.
+ * 인용 행은 1단계 의견 window 와 councilEvidence.timingRows 다(근거층을 못 만들면 인용 없이 현재·다음 행만).
+ */
+export function fusionAllowanceFactory(composed, context, now = new Date()) {
+  const rows = fusionTimingRows(context);
+  let evidence = null;
+  try { evidence = fusionCouncilEvidenceFor(context, composed); } catch { evidence = null; }
+  const citedIds = [...(evidence?.opinions || []).map((opinion) => opinion?.window), ...(evidence?.timingRows || []).map((row) => row?.id)].filter(Boolean);
+  const zones = Array.isArray(evidence?.zones) ? evidence.zones : [];
+  const question = context?.customerQuestion;
+  const memo = new Map();
+  return (systems) => {
+    const key = systems ? [...systems].sort().join(",") : "*";
+    if (!memo.has(key)) {
+      memo.set(key, buildTimingAllowance({
+        rows: systems ? rows.filter((row) => systems.includes(row.system)) : rows,
+        zones: systems ? zones.filter((zone) => (zone.systems || []).some((system) => systems.includes(system))) : zones,
+        now, question, citedIds,
+      }));
+    }
+    return memo.get(key);
+  };
+}
+
+/**
  * 회의 발언 교정. 발언 안의 결함 문장을 지우고, 비면 그 발언을 뺀다. 체계 화자 발언이 둘 미만으로 줄면
  * 발언은 빼지 않고 원문을 둔다(회의가 무너지는 것보다 낫다). '~냥'은 모든 발언·합의·갈림 요약에서 뗀다.
  */
-export function correctCouncilTurns(council, { allowance, evidence = {} } = {}) {
+export function correctCouncilTurns(council, { allowance, allowanceFor = null, evidence = {} } = {}) {
   let removed = 0, corrected = 0, nyang = 0;
   const strip = (value) => { const out = stripNyangEndings(value); nyang += out.count; return out.text; };
   const names = COUNCIL_SPEAKER_NAMES;
@@ -237,7 +345,7 @@ export function correctCouncilTurns(council, { allowance, evidence = {} } = {}) 
     const others = Object.entries(names).filter(([speaker]) => speaker !== turn.speaker && speaker !== "chair").map(([, name]) => name);
     const tarot = Boolean(own && own.length === 1 && own[0] === "tarot");
     const isDefect = (sentence) => (own && (foreignEvidenceTerm(sentence, own, others) || absentEvidenceName(sentence, own, evidence)))
-      || timingDefect(sentence, allowance, { tarot });
+      || timingDefect(sentence, own && allowanceFor ? allowanceFor(own) : allowance, { tarot });
     const line = String(turn.line || "");
     const flagged = sentencesOf(line).filter((sentence) => isDefect(sentence));
     let next = flagged.length ? scrubFusionText(line, (sentence) => flagged.some((bad) => keyOf(bad) === keyOf(sentence))) : line;
@@ -355,14 +463,17 @@ export function correctLifeAccuracyChapter(body, { chapter, contexts = {}, asOf,
   ].filter((p) => typeof p === "string");
   const total = paragraphs.reduce((sum, p) => sum + p.length, 0);
   const flagged = [];
-  for (const paragraph of paragraphs) for (const sentence of sentencesOf(paragraph)) {
+  const sentences = paragraphs.flatMap((paragraph) => sentencesOf(paragraph));
+  for (const sentence of sentences) {
     const defect = isDefect(sentence);
     if (defect) flagged.push([sentence, defect]);
   }
-  if (!flagged.length) return { body, removed: 0, kinds: [] };
-  const drop = budgeted(flagged.map(([s]) => s), total, LIFE_QUALITY_KEEP_RATIO);
-  if (!drop.size) return { body, removed: 0, kinds: [] };
-  const isBad = (sentence) => drop.has(keyOf(sentence));
+  const duplicates = duplicateSentenceCounts(sentences);
+  if (!flagged.length && !duplicates.size) return { body, removed: 0, kinds: [] };
+  const plan = planDrops(flagged, duplicates, total, LIFE_QUALITY_KEEP_RATIO);
+  if (!plan.all.size && !plan.dup.size) return { body, removed: 0, kinds: [] };
+  // 문단 순서(blocks → analysis)대로 불러야 되풀이의 첫 등장이 남는다. 비게 된 문단을 원문으로 되돌리면 그 문단의 되풀이도 같이 남는다.
+  const isBad = dropPredicate(plan);
   const fix = (paragraph) => {
     if (typeof paragraph !== "string") return paragraph;
     const next = scrubFusionText(paragraph, isBad);
@@ -373,6 +484,5 @@ export function correctLifeAccuracyChapter(body, { chapter, contexts = {}, asOf,
     ...(Array.isArray(body.blocks) ? { blocks: body.blocks.map((block) => (Array.isArray(block?.paragraphs) ? { ...block, paragraphs: block.paragraphs.map(fix) } : block)) } : {}),
     ...(Array.isArray(body.analysis) ? { analysis: body.analysis.map(fix) } : {}),
   };
-  const kinds = [...new Set(flagged.filter(([s]) => drop.has(keyOf(s))).map(([, d]) => d.kind || d.system))];
-  return { body: next, removed: drop.size, kinds };
+  return { body: next, removed: dropCount(plan), kinds: dropKinds(flagged, plan) };
 }
