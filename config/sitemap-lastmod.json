@@ -3,7 +3,7 @@
   "note": "사이트맵 lastmod 원장. scripts/lib/sitemap-lastmod.mjs 가 라우트별 소스 서명을 계산해 다시 쓴다. 손으로 고치지 말고 npm run sitemap:generate 로 갱신할 것.",
   "routes": {
     "/": {
-      "signature": "55a46c3f585e8b42",
+      "signature": "1c9a2deead4c090d",
       "lastmod": "2026-12-03"
     },
     "/about/": {
@@ -3563,7 +3563,7 @@
       "lastmod": "2026-12-03"
     },
     "/ziwei-ai/": {
-      "signature": "ad1a3532a33c3233",
+      "signature": "8e5df43091108f2f",
       "lastmod": "2026-12-03"
     },
     "/ziwei/": {
