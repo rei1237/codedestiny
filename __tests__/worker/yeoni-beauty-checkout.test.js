@@ -61,6 +61,15 @@ test('common checkout pins the server quote and deduplicates only the same inten
   expect(JSON.stringify(orders[0])).not.toMatch(/untrusted|sample-private|1992/);
   await expect(createPayableOrder(db, { ...base, product: { ...product, priceKRW: 1 } })).rejects.toMatchObject({ code: 'ORDER_NOT_CONFIRMABLE' });
   await expect(createPayableOrder(db, { ...base, paymentMethod: 'paypal' })).rejects.toMatchObject({ code: 'INVALID_REQUEST' });
+  for (const paymentMethod of ['kakaopay', 'transfer', 'gift_cultureland', 'gift_booknlife', 'gift_smart_munsang']) {
+    const intent = await request();
+    const input = { ...base, requestId: intent.id, paymentMethod };
+    const order = await createPayableOrder(db, input);
+    expect(order).toMatchObject({ paymentMethod, paymentAmount: 10000, requestId: intent.id });
+    expect((await createPayableOrder(db, input)).merchantUid).toBe(order.merchantUid);
+    await expect(createPayableOrder(db, { ...input, paymentMethod: 'card_general' })).rejects.toMatchObject({ code: 'IDEMPOTENCY_CONFLICT' });
+  }
+  await expect(createPayableOrder(db, { ...base, paymentMethod: 'mobile' })).rejects.toMatchObject({ code: 'INVALID_REQUEST' });
   await expect(createPayableOrder(db, { ...base, env: { PAYMENT_SALE_PAUSED_FEATURE_KEYS: product.featureKey } })).rejects.toMatchObject({ code: 'PRODUCT_SALE_PAUSED' });
   const next = await request();
   expect((await createPayableOrder(db, { ...base, requestId: next.id })).merchantUid).not.toBe(orders[0].merchantUid);

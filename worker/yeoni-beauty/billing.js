@@ -1,6 +1,6 @@
 import { YEONI_BEAUTY_ORDER_ID, YEONI_BEAUTY_PRODUCT as PRODUCT } from '../../lib/lifestyle/yeoni-beauty-contract.mjs';
 import { YEONI_BEAUTY_POLICY } from '../../lib/lifestyle/yeoni-beauty-policy.mjs';
-import { BEAUTY_PAYMENT_METHODS, matchesYeoniBeautySaleTerms, YEONI_BEAUTY_SALE_TERMS } from '../../lib/lifestyle/yeoni-beauty-sale.mjs';
+import { BEAUTY_KRW_ORDER_METHODS, BEAUTY_PAYMENT_METHODS, matchesYeoniBeautySaleTerms, YEONI_BEAUTY_SALE_TERMS } from '../../lib/lifestyle/yeoni-beauty-sale.mjs';
 import { mongoose } from '../lib/db.js';
 import { scopedModel } from '../lib/db-scope-connection.js';
 import { Payment, ProfileCard } from '../lib/models.js';
@@ -28,7 +28,6 @@ const terms = Object.freeze({
   processorNoticeVersion: YEONI_BEAUTY_SALE_TERMS?.processorNoticeVersion ?? null,
   cancellation: 'before_valid_result_available', version: YEONI_BEAUTY_POLICY.version,
 });
-const channels = ['card_general', 'kakaopay'];
 
 export async function prepareBeautyIntent(db, owner, input, method, policyVersions, now = new Date()) {
   const parsed = parseYeoniBeautyInput(input);
@@ -46,7 +45,7 @@ export async function prepareBeautyIntent(db, owner, input, method, policyVersio
 }
 
 export async function assertBeautyCheckout(db, { userId, requestId, product, paymentMethod, moonstoneDiscount, paypalCharge }) {
-  if (!beautyOrderId.test(String(requestId || '')) || !channels.includes(paymentMethod) || moonstoneDiscount || paypalCharge)
+  if (!beautyOrderId.test(String(requestId || '')) || !BEAUTY_KRW_ORDER_METHODS.includes(paymentMethod) || moonstoneDiscount || paypalCharge)
     throw paymentError('INVALID_REQUEST','뷰티 레시피에서 확인한 단건 주문을 사용해 주세요.');
   const row = await db.findOne(BeautyOrder, beautyIdentity(userId, requestId));
   if (!row || row.status !== 'awaiting_payment' || row.purchase?.method !== 'single_purchase'

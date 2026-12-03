@@ -30,7 +30,7 @@ type PortOnePaymentRequestOptions = {
    * 결제수단 표(checkout-entry resolveDirectPayFields)의 결과. 없으면 config 의 payMethod·이니시스 채널 그대로다.
    * 🔴 channelKeyName 이 있으면 그 config 필드의 채널키만 쓴다 — 비었으면 이니시스로 폴백하지 않고 실패한다.
    */
-  payFields?: { payMethod?: string; channelKeyName?: string };
+  payFields?: { payMethod?: string; channelKeyName?: string; giftCertificate?: { giftCertificateType: string } };
 };
 
 export type PortOneCustomer = {
@@ -83,9 +83,7 @@ type PortOnePaymentRequest = {
    * 상품권 종류. PortOne V2 는 payMethod:"GIFT_CERTIFICATE" 에 이 값을 **필수**로 요구하고,
    * 없으면 결제창을 그리기 전에 거절한다. 값의 정본은 js/core/checkout-entry.js 의 표다.
    *
-   * 🔴 이 파일이 직접 쓰지는 않지만(여기는 수단 선택이 없는 단건 경로다) 타입에는 있어야 한다 —
-   * 아래 `declare global` 의 Window.PortOne 이 app/points/PointsClient.tsx 의 같은 선언과
-   * **글로벌 병합**되므로, 한쪽에만 필드가 있으면 TS2717 로 빌드가 선다.
+   * Window.PortOne 요청 타입은 이용권 결제창과 공유한다.
    */
   giftCertificate?: { giftCertificateType: string };
 };
@@ -264,7 +262,7 @@ function normalizePhone(user: AuthPortOneUser): string | undefined {
   return cleaned || undefined;
 }
 
-async function fetchConfig(apiBase: string) {
+export async function fetchPortOneCheckoutConfig(apiBase: string) {
   const response = await authFetch(
     `${apiBase}/api/payments/config`,
     {
@@ -415,7 +413,7 @@ export async function requestPortOneSinglePayment(
 
   try {
     // SDK 로드와 config 조회는 상호 독립이라 병렬로 진행해 단건결제 창 오픈 지연을 줄인다(순차 2왕복 → 병렬).
-    const [, config] = await Promise.all([ensurePortoneSdk(), fetchConfig(apiBase)]);
+    const [, config] = await Promise.all([ensurePortoneSdk(), fetchPortOneCheckoutConfig(apiBase)]);
     const storeId = manualStoreId?.trim() || config.storeId;
     const channelKey = dedicatedChannelKeyName
       ? normalizeId(String(config.raw[dedicatedChannelKeyName] || ""))
@@ -447,6 +445,7 @@ export async function requestPortOneSinglePayment(
       customData,
     };
     if (config.noticeUrl) requestData.noticeUrls = [config.noticeUrl];
+    if (payFields?.giftCertificate) requestData.giftCertificate = payFields.giftCertificate;
     // bypass 는 이니시스 전용 페이로드다. 전용 채널(카카오페이)에 실으면 창이 안 열리거나 무시된다 —
     // 셸·독립·PointsClient 와 같은 channelKeyName 게이팅을 쓴다.
     if (!dedicatedChannelKeyName) requestData.bypass = checkoutEntry.portoneBypass();
