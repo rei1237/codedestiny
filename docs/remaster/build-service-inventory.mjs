@@ -25,7 +25,8 @@ const context = { window: {} };
 vm.runInNewContext(read('js/core/service-registry.js'), context);
 const home = context.window.__cdServiceRegistry;
 const react = loadTsModule('app/_lib/serviceFeatureRegistry.ts').SERVICE_FEATURES;
-const visual = extractObjectLiteral(read('index.html'), 'FEATURE_VISUAL_DETAILS');
+const shell = read('index.html');
+const visual = extractObjectLiteral(shell, 'FEATURE_VISUAL_DETAILS');
 const art = json('lib/marketing/service-introduction-art.json');
 const toss = json('docs/toss/full-service-inventory.json');
 const paid = buildPaidDeliveryInventory();
@@ -51,6 +52,14 @@ for (const [id,v] of Object.entries(visual)) add(id,{name:v.title,entry:v.href |
 for (const v of react) add(v.slug,{name:v.title,entry:v.launchRoute,detail:v.detailRoute,featureKey:v.featureKey,price:v.accessType,description:v.subtitle,image:v.image});
 for (const v of home) add(v.id,{name:v.name,entry:v.href || v.action,featureKey:v.featureKey,featureKeyTo:v.featureKeyTo,price:v.price,description:v.resultFormat,image:v.image});
 
+// The historical Toss workbook still points the independent past-life tile at the animal-face reader.
+const faceTile = shell.match(/<button\b[^>]*\btarot-tile--pastlife-face\b[^>]*>[\s\S]*?<\/button>/)?.[0];
+const faceAction = /data-action="([^"]+)"/.exec(faceTile)?.[1];
+const faceProduct = /data-cd-price-key="([^"]+)"/.exec(faceTile)?.[1];
+if (!faceAction || !faceProduct) throw new Error('Missing past-life service tile or pricing key');
+add('past-life-face',{entry:'/ggulggul/?action='+faceAction,featureKey:faceProduct,
+  price:FREE_FORTUNE_FEATURE_KEYS.includes(faceProduct) ? '무료' : undefined});
+
 // Page-only tools that have their own user journey outside the discovery registries.
 const pageTools = [
   ['business-api','기업용 운세 API','/business/api/','app/business/api/page.jsx'],
@@ -70,7 +79,8 @@ for (const [id,name,entry,file] of pageTools) {
 const serviceRows = [...services.values()].sort((a,b)=>a.id.localeCompare(b.id,'en')).map(item=>{
   const prev=item.previous;
   const name=item.name || prev?.evidence.find(row=>row.name)?.name || item.id;
-  return [item.id,name,unique([...item.entries,...(prev?.webEntries || [])]).join(' · '),
+  const historicalEntries=item.id==='past-life-face' ? [] : prev?.webEntries || [];
+  return [item.id,name,unique([...item.entries,...historicalEntries]).join(' · '),
     unique(item.labels).join(' · '),unique([...item.keys,...(prev?.webProductIds || [])]).join(' · '),
     unique(item.descriptions).join(' · ') || prev?.inputContract,prev?.tossRoute,item.image || art[item.id]?.cardImage];
 });

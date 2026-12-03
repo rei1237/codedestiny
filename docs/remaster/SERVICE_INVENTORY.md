@@ -90,7 +90,7 @@
 | olympus-oracle | 올림푸스 신탁 | /index.html?action=openOlympusOracleModal | 미확인 | olympus-fc | 게스트의 오늘 생일 신탁, 소유 프로필 원본 7행성·ASC, 상대의 생일과 선택 시각 | /olympus | /images/service-introductions/olympus-oracle-320.webp |
 | omikuji | 이모이 오미쿠지 | /emoi_omikuji_v2.html · /services/omikuji | free · 무료 | 미확인 | 일본 신사 감성의 라이트 운세 뽑기 | /omikuji/ | /images/service-introductions/omikuji-320.webp |
 | palm-reading | 손금 | /palm-reading · /services/palm-reading · /palm-reading/ | paid · 무료 시작 | palm-reading-general | 생명선, 감정선, 두뇌선, 운명선 기반 이미지 리딩 | /palm-reading/ | /images/service-introductions/palm-reading-320.webp |
-| past-life-face | 전생 관상·전생 궁합 | /?action=openPhysiognomyApp | 미확인 | 미확인 | 원본 얼굴 한 장의 전생 및 두 얼굴의 전생 궁합 | /past-life-face/ | 미확인 |
+| past-life-face | 전생 관상·전생 궁합 | /ggulggul/?action=openPastLifeFaceApp | 무료 | physiognomy-pastlife-compatibility | 원본 얼굴 한 장의 전생 및 두 얼굴의 전생 궁합 | /past-life-face/ | 미확인 |
 | personal-charm | 나의 매력 클래스 | js/core/saju/reportDashboard.js:meryok -> specialCharmCard · index.html:personal-charm.inlineAliases -> rpt_specialCharmCard | 미확인 | rpt_specialCharmCard | 출생 날짜·시각·달력·성별·국내 출생 도시 | /saju/sections | 미확인 |
 | pet-saju | pet-saju | /pet-saju.html | 미확인 | 미확인 | worker/toss/pet-saju.js deterministic blueprint + worker/toss/pet-paid-contract.js paid inputs | /pet-saju/ | /images/service-introductions/pet-saju-320.webp |
 | physiognomy | 관상 | /physiognomy/ | 무료 시작 | 미확인 | 웹 SEO /physiognomy/의 openPhysiognomyApp. 오관·점 위치 입력과 해설 | /animal/physio/ | /images/service-introductions/physiognomy-320.webp |
