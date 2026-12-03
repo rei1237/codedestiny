@@ -705,7 +705,9 @@ button,input,select,textarea{font-family:var(--font-body)!important}
   if (!token) {
     if (typeof window.__cdOpenLoginRequiredModal === 'function') {
       window.__cdOpenLoginRequiredModal({ reason: 'mobile_auth_resync', redirectTo: window.location.pathname });
-    } else { window.history.back(); }
+    } else {
+      window.location.replace('/login?next=' + encodeURIComponent(window.location.pathname + window.location.search));
+    }
     return;
   }
 })();
@@ -740,6 +742,7 @@ button,input,select,textarea{font-family:var(--font-body)!important}
     <h1 class="h1">의식의<br><em>재프로그래밍</em></h1>
     <p class="subtitle">몸의 긴장을 풀고<br>원하는 일상의 한 장면을 떠올려보세요</p>
     <p class="author-intro"><span class="neville">네빌 고다드</span>의 상상 연습 관점을 따라가는 화면 안내형 실습입니다.<br>원하는 장면을 떠올리되, 실제 성취나 현실의 변화를 보장하지 않습니다.</p>
+    <p class="author-intro" id="nevilleFreeAccess" hidden>두 코스 모두 무료로 시작할 수 있어요.</p>
   </div>
 
   <div class="cards">
@@ -747,7 +750,7 @@ button,input,select,textarea{font-family:var(--font-body)!important}
       <div class="card-corner"></div>
       <div class="card-dur">30<span>분</span></div>
       <div class="card-title">에센셜 명상<br>한 장면에 머무는 시간</div>
-      <div class="card-desc">몸을 이완하고 원하는 장면을<br>차분히 떠올리는 네 단계<br>이용료: 5,000원</div>
+      <div class="card-desc">몸을 이완하고 원하는 장면을<br>차분히 떠올리는 네 단계</div>
       <div class="phase-dots">
         <div class="phase-dot" style="background:#4A7C9E"></div>
         <div class="phase-dot" style="background:#7B5EA7"></div>
@@ -760,7 +763,7 @@ button,input,select,textarea{font-family:var(--font-body)!important}
       <div class="card-corner"></div>
       <div class="card-dur">60<span>분</span></div>
       <div class="card-title">마스터 명상<br>여유를 두고 이어가는 실습</div>
-      <div class="card-desc">이완과 상상에 시간을 더 두고<br>일상으로 돌아오는 다섯 단계<br>이용료: 5,000원</div>
+      <div class="card-desc">이완과 상상에 시간을 더 두고<br>일상으로 돌아오는 다섯 단계</div>
       <div class="phase-dots">
         <div class="phase-dot" style="background:#4A7C9E"></div>
         <div class="phase-dot" style="background:#7B5EA7;flex:3"></div>
@@ -1587,6 +1590,10 @@ function startCourseCore(mins) {
     startTicker();
   }, 1400);
   return true;
+}
+
+if (typeof window.cdIsFreeFortuneFeatureKey === 'function' && window.cdIsFreeFortuneFeatureKey('neville-meditation')) {
+  document.getElementById('nevilleFreeAccess').hidden = false;
 }
 
 async function startCourse(mins) {
