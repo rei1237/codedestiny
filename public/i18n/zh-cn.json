@@ -2788,6 +2788,10 @@
       "cta": "打开孩子的未来地图"
     },
     "consultationShelf": {
+      "byFortune": "按占术",
+      "byConcern": "按烦恼",
+      "direct_saju": "查看基础四柱",
+      "direct_ziwei": "查看紫微斗数",
       "saju": "现在的工作适合我吗？",
       "tarot": "要不要先发消息？",
       "ziwei": "为什么一开会我就说不出自己的想法？",

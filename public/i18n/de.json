@@ -2788,6 +2788,10 @@
       "cta": "Zukunftskarte meines Kindes öffnen"
     },
     "consultationShelf": {
+      "byFortune": "Nach Methode",
+      "byConcern": "Nach Anliegen",
+      "direct_saju": "Saju öffnen",
+      "direct_ziwei": "Zi Wei Dou Shu öffnen",
       "saju": "Passt dieser Job zu mir?",
       "tarot": "Soll ich zuerst schreiben?",
       "ziwei": "Warum sage ich in Besprechungen so wenig?",

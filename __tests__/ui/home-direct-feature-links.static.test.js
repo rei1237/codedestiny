@@ -88,7 +88,7 @@ const featured = [...homeDocument.querySelectorAll('.yh-featured-grid [data-pick
 assert.deepEqual(featured.map(link => link.dataset.cdServiceId), ['new-year-ai','love-secret-ai','heukwol','life-book-ai']);
 const basic = homeDocument.querySelector("#cdSignatureConsult [data-featured-carousel]");
 const registryEntries = JSON.parse(read("lib/marketing/yehwa-home.generated.json"));
-const basicIds = ["saju", "tarot", "ziwei", "sukuyo", "vedic", "astrology"];
+const basicIds = ["saju", "ziwei", "tarot", "sukuyo", "vedic", "astrology"];
 const covers = [...basic.querySelectorAll(".basic-fortune-cover")];
 assert.deepEqual(covers.map(a => a.getAttribute("href")), basicIds.map(id => "/" + id + "/guide/#story"));
 assert.deepEqual(covers.map(a => a.querySelector("img").getAttribute("src")), basicIds.map(id => registryEntries.find(s => s.id === id).image));
@@ -96,6 +96,9 @@ assert.deepEqual([...basic.querySelectorAll(".basic-fortune-card [data-action]")
   basicIds.map(id => {const row = registryEntries.find(s => s.id === id); return [row.href,row.action];}));
 assert.equal(homeDocument.querySelectorAll("[data-featured-carousel] .yh-featured-grid > article").length, 12);
 assert.equal(basic.querySelectorAll(".deck-chapters li a").length, 18);
+assert.deepEqual([...basic.querySelectorAll('.deck-shortcuts a')].map(link => link.dataset.action),
+  basicIds.slice(0, 2).map(id => registryEntries.find(row => row.id === id).action));
+assert.deepEqual([...basic.querySelectorAll('[role="tab"]')].map(tab => tab.dataset.deckMode), ['fortune', 'concern']);
 assert.ok(basic.querySelector("[data-deck-draw]"));
 assert.ok(homeDocument.querySelector("[data-slide-play]"));
 for (const id of ["neo-education", "yeoni-beauty"]) {

@@ -2637,6 +2637,10 @@
       "cta": "우리 아이의 미래 지도 펼치기"
     },
     "consultationShelf": {
+      "byFortune": "운세별",
+      "byConcern": "고민별",
+      "direct_saju": "기본 사주 바로 보기",
+      "direct_ziwei": "자미두수 바로 보기",
       "saju": "지금 일이 나랑 맞는 걸까?",
       "tarot": "내가 먼저 연락해도 될까?",
       "ziwei": "왜 회의만 들어가면 내 얘기를 못 할까?",

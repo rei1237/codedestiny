@@ -2788,6 +2788,10 @@
       "cta": "Open my child’s future map"
     },
     "consultationShelf": {
+      "byFortune": "By tradition",
+      "byConcern": "By concern",
+      "direct_saju": "Open Saju",
+      "direct_ziwei": "Open Zi Wei Dou Shu",
       "saju": "Does this job suit me?",
       "tarot": "Should I text first?",
       "ziwei": "Why do I go quiet in meetings?",

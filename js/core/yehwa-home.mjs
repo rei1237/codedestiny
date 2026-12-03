@@ -10,10 +10,19 @@ function mountFeaturedCarousel(root, signal) {
   const picker = region.querySelector('.deck-picker');
   const choice = picker.querySelector('[data-deck-choice]');
   const draw = picker.querySelector('[data-deck-draw]');
+  const modes = region.querySelector('.deck-modes');
+  const tabs = Array.from(modes.querySelectorAll('[data-deck-mode]'));
+  const panel = region.querySelector('#deck-panel');
+  const shortcuts = region.querySelector('.deck-shortcuts');
+  const concerns = root.querySelector('.yh-more-consults');
+  let mode = 'fortune';
+  let cardTransition;
   const titleOf = card => card.querySelector('h3, .basic-fortune-cover strong');
   const motion = win.matchMedia('(prefers-reduced-motion: reduce)');
   let index = 0, paused = motion.matches, hovering = false, visible = true, timer;
-  const eligible = () => cards.filter(card => !card.hasAttribute('data-cd-korean-only') || doc.documentElement.lang.startsWith('ko'));
+  const eligible = () => cards.filter(card =>
+    card.hasAttribute('data-deck-basic') === (mode === 'fortune') &&
+    (!card.hasAttribute('data-cd-korean-only') || doc.documentElement.lang.startsWith('ko')));
   function updateChoices() {
     choice.replaceChildren(...eligible().map((card, position) => {
       const option = doc.createElement('option');
@@ -29,16 +38,19 @@ function mountFeaturedCarousel(root, signal) {
     if (!active || paused || hovering || !visible || doc.hidden || choice === doc.activeElement || active.contains(doc.activeElement) || active.querySelector('details[open]')) return;
     timer = win.setTimeout(() => show(index + 1), 6500);
   }
-  function show(next, animate = true) {
+  function show(next, animate = true, drawn = false) {
     const slides = eligible();
     if (!slides.length) return;
+    cardTransition?.cancel();
     index = (next + slides.length) % slides.length;
-    cards.forEach(card => { card.hidden = card !== slides[index]; });
+    cards.forEach(card => {
+      card.hidden = card !== slides[index];
+      card.toggleAttribute('data-moonlit-draw', drawn && !card.hidden);
+    });
     choice.value = String(index);
     if (animate && !motion.matches && slides[index].animate) {
-      slides[index].getAnimations().forEach(animation => animation.cancel());
-      slides[index].animate([
-        {opacity: 0.25, transform: 'perspective(900px) translateY(12px) rotateY(-13deg) rotate(-1.2deg)'},
+      cardTransition = slides[index].animate([
+        {opacity: drawn ? 0.72 : 0.86, transform: drawn ? 'perspective(900px) translateY(10px) rotateY(-8deg)' : 'none'},
         {opacity: 1, transform: 'perspective(900px) translateY(0) rotateY(0) rotate(0)'}
       ], {duration: 480, easing: 'cubic-bezier(.2,.76,.24,1)'});
     }
@@ -49,10 +61,40 @@ function mountFeaturedCarousel(root, signal) {
     schedule();
   }
   const on = (el, event, fn, options = {}) => el.addEventListener(event, fn, { ...options, signal });
+  function selectMode(nextMode) {
+    mode = nextMode;
+    for (const tab of tabs) {
+      const selected = tab.dataset.deckMode === mode;
+      tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      if (selected) panel.setAttribute('aria-labelledby', tab.id);
+    }
+    shortcuts.hidden = mode !== 'fortune';
+    concerns.hidden = mode !== 'concern';
+    concerns.open = mode === 'concern';
+    updateChoices();
+    show(0, false);
+  }
+  function revealHash() {
+    const target = doc.getElementById(win.location.hash.slice(1));
+    if (target === region) selectMode('fortune');
+    else if (target && concerns.contains(target)) selectMode('concern');
+  }
+  for (const tab of tabs) {
+    on(tab, 'click', () => selectMode(tab.dataset.deckMode));
+    on(tab, 'keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const target = event.key === 'Home' ? tabs[0] : event.key === 'End' ? tabs[1] : tabs.find(other => other !== tab);
+      selectMode(target.dataset.deckMode);
+      target.focus();
+    });
+  }
+  on(win, 'hashchange', revealHash);
   on(choice, 'change', () => show(Number(choice.value)));
   on(draw, 'click', () => {
     const count = eligible().length;
-    if (count > 1) show(index + 1 + Math.floor(Math.random() * (count - 1)));
+    if (count > 1) show(index + 1 + Math.floor(Math.random() * (count - 1)), true, true);
   });
   on(controls, 'click', event => {
     const button = event.target.closest('button');
@@ -86,10 +128,17 @@ function mountFeaturedCarousel(root, signal) {
   observer?.observe(region);
   region.setAttribute('data-carousel-ready','');
   signal.addEventListener('abort', () => { win.clearTimeout(timer); observer?.disconnect(); lang.disconnect(); titleChanges.disconnect(); picker.hidden = true;
-    region.removeAttribute('data-carousel-ready'); cards.forEach(card => {card.hidden = false;}); controls.hidden = true; });
-  updateChoices();
+    region.removeAttribute('data-carousel-ready');
+    cards.forEach(card => { card.hidden = false; card.removeAttribute('data-moonlit-draw'); });
+    cardTransition?.cancel();
+    controls.hidden = true; modes.hidden = true; shortcuts.hidden = false; concerns.hidden = false; concerns.open = false;
+    panel.removeAttribute('role'); panel.removeAttribute('aria-labelledby');
+  });
+  modes.hidden = false;
+  panel.setAttribute('role', 'tabpanel');
   picker.hidden = false;
-  show(win.location.hash === '#basic-fortune' ? Math.max(0, eligible().findIndex(card => card.hasAttribute('data-deck-basic'))) : 0, false);
+  selectMode('fortune');
+  revealHash();
 }
 
 // UI-tour state is deliberately independent of profile onboarding and rewards.

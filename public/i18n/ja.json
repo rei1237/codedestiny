@@ -2788,6 +2788,10 @@
       "cta": "わが子の未来マップを開く"
     },
     "consultationShelf": {
+      "byFortune": "占術別",
+      "byConcern": "悩み別",
+      "direct_saju": "基本四柱推命を見る",
+      "direct_ziwei": "紫微斗数を見る",
       "saju": "今の仕事は自分に合っている？",
       "tarot": "私から連絡してもいい？",
       "ziwei": "会議になると意見を言えないのはなぜ？",

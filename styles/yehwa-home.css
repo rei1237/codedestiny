@@ -409,3 +409,101 @@ html body .yh-greeting a.yh-finder-cta:visited {
   #cdHomeFunnel [data-featured-carousel] .yh-webtoon-action:hover, #cdHomeFunnel .basic-fortune-cover:hover img { filter:brightness(1.1); }
 }
 @keyframes deck-contents-in { from { opacity:.2; transform:translateY(-5px); } to { opacity:1; transform:translateY(0); } }
+
+/* 달빛 예화 · 대표 상담 서가 */
+#cdHomeFunnel .deck-modes {
+  display: flex;
+  width: fit-content;
+  margin: 0 auto 1rem;
+  padding: 3px;
+  border: 1px solid #a48570;
+  border-radius: 2rem;
+  background: #311d30;
+}
+#cdHomeFunnel .deck-modes button {
+  min-height: 44px;
+  padding: .5rem 1.55rem;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: #efdce1;
+  cursor: pointer;
+  font: inherit;
+}
+#cdHomeFunnel .deck-modes [aria-selected="true"] {
+  color: #392438;
+  background: #f2dcaf;
+  font-weight: 700;
+}
+#cdHomeFunnel .deck-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+  margin: 0 .3rem 1rem;
+}
+#cdHomeFunnel .deck-shortcuts a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .3rem;
+  min-height: 44px;
+  padding: .4rem .65rem;
+  box-sizing: border-box;
+  border-block: 1px solid #a88a70;
+  color: #ffe8bd;
+  text-decoration: none;
+  text-align: start;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+#cdHomeFunnel :is(.deck-shortcuts, .deck-modes) :focus-visible {
+  outline: 2px solid #ffe6a8;
+  outline-offset: 2px;
+}
+#cdHomeFunnel :is(.deck-shortcuts, .deck-modes, .yh-more-consults)[hidden] { display: none; }
+#cdHomeFunnel [data-featured-carousel] .yh-featured-grid > article {
+  position: relative;
+  isolation: isolate;
+  background-color: #382133;
+  border-color: #b49a73;
+  box-shadow: inset 0 0 0 3px #402b3c, inset 0 0 0 4px #8e705b;
+}
+#cdHomeFunnel [data-featured-carousel] .yh-featured-grid > article::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: .55rem .6rem auto;
+  height: 1.35rem;
+  pointer-events: none;
+  background: url('/images/home/mv/ornament-lotus-crest-160.webp') left top / auto 100% no-repeat,
+              url('/images/home/mv/ornament-lotus-crest-160.webp') right top / auto 100% no-repeat;
+}
+#cdHomeFunnel .basic-fortune-direct {
+  border: 1px solid #c5a477;
+  border-radius: .55rem;
+  background: #f1d9a7;
+  color: #3c2335;
+  font-weight: 700;
+}
+#cdHomeFunnel [data-moonlit-draw]::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 2px;
+  border: 2px solid #e6c990;
+  border-radius: inherit;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #cdHomeFunnel [data-moonlit-draw]::after {
+    background: linear-gradient(110deg, transparent 39%, #f9daa52b 47%, #ffefcfa8 50%, #f6d8a32b 53%, transparent 61%);
+    background-size: 340% 100%;
+    box-shadow: inset 0 0 1.8rem #ffdba86b;
+    animation: deck-moonlight .68s ease-out both;
+  }
+  @keyframes deck-moonlight {
+    0% { opacity: 0; background-position: 100% 0; }
+    23% { opacity: .92; }
+    100% { opacity: 0; background-position: 0% 0; }
+  }
+}

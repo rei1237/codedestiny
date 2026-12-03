@@ -2788,6 +2788,10 @@
       "cta": "打開孩子的未來地圖"
     },
     "consultationShelf": {
+      "byFortune": "依占術",
+      "byConcern": "依煩惱",
+      "direct_saju": "查看基礎四柱",
+      "direct_ziwei": "查看紫微斗數",
       "saju": "現在的工作適合我嗎？",
       "tarot": "我該先傳訊息嗎？",
       "ziwei": "為什麼一開會我就說不出自己的想法？",

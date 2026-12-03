@@ -2788,6 +2788,10 @@
       "cta": "De toekomstkaart van mijn kind openen"
     },
     "consultationShelf": {
+      "byFortune": "Op methode",
+      "byConcern": "Op vraag",
+      "direct_saju": "Bekijk Saju",
+      "direct_ziwei": "Bekijk Zi Wei Dou Shu",
       "saju": "Past deze baan bij mij?",
       "tarot": "Zal ik als eerste een bericht sturen?",
       "ziwei": "Waarom zeg ik zo weinig tijdens vergaderingen?",

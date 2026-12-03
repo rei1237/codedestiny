@@ -2788,6 +2788,10 @@
       "cta": "Abrir el mapa del futuro de mi hijo"
     },
     "consultationShelf": {
+      "byFortune": "Por método",
+      "byConcern": "Por inquietud",
+      "direct_saju": "Ver Saju",
+      "direct_ziwei": "Ver Zi Wei Dou Shu",
       "saju": "¿Este trabajo va conmigo?",
       "tarot": "¿Le escribo primero?",
       "ziwei": "¿Por qué me quedo en silencio en las reuniones?",

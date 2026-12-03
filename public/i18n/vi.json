@@ -2788,6 +2788,10 @@
       "cta": "Mở bản đồ tương lai của con"
     },
     "consultationShelf": {
+      "byFortune": "Theo phương pháp",
+      "byConcern": "Theo mối bận tâm",
+      "direct_saju": "Xem Tứ trụ",
+      "direct_ziwei": "Xem Tử vi Đẩu số",
       "saju": "Công việc này có hợp với mình không?",
       "tarot": "Mình có nên nhắn trước không?",
       "ziwei": "Sao vào cuộc họp mình lại im lặng?",

@@ -2788,6 +2788,10 @@
       "cta": "Ouvrir la carte d’avenir de mon enfant"
     },
     "consultationShelf": {
+      "byFortune": "Par méthode",
+      "byConcern": "Par question",
+      "direct_saju": "Ouvrir le Saju",
+      "direct_ziwei": "Ouvrir le Zi Wei Dou Shu",
       "saju": "Ce travail me convient-il ?",
       "tarot": "Et si j’envoyais le premier message ?",
       "ziwei": "Pourquoi est-ce que je me tais en réunion ?",
