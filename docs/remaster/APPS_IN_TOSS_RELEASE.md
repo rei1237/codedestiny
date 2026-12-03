@@ -1,6 +1,6 @@
 # 앱인토스 출시 검수
 
-2026-12-03 기준. 앱 식별자는 `ai-saju-studio`다. 하나의 미니앱이 홈과 연결 서비스를 제공한다.
+2026-12-03~04 기준. 앱 식별자는 `ai-saju-studio`다. 하나의 미니앱이 홈과 연결 서비스를 제공한다.
 
 ## 현행 상태
 
@@ -35,7 +35,7 @@
 | 꿀꿀운세의 전체 목록을 펼쳐 표시된 항목을 하나씩 검색해 열기 | 360×740 화면에서 80개 중 80개가 각 목적지의 제목·버튼·입력란 등 실제 화면으로 열렸다. 각 서비스에서 입력과 결과까지 완주한 건수는 별도다. |
 | 웹툰 서가에서 안내·상담 웹툰을 읽고 마지막 링크와 뒤로가기를 사용 | 19편 145컷의 원본 이미지·대사를 확인했다. 각 웹툰의 연결 서비스가 열렸고 뒤로가기로 읽던 웹툰과 서가에 복귀했다. 서가는 360·390·430px에서 가로 넘침이 없었다. 상태 변경 POST는 0회였고 홈 조회 분석 요청 25회는 외부 전송 전에 차단했다. |
 
-네 브라우저 검사 모두 종료 코드 0을 반환했다. AIT를 직접 읽는 Linux CI의 파일 경로 판정과 실제 토스앱 인앱결제·환불·네이티브 뒤로가기는 별도 검증 항목이다. 로컬 원자료는 기본 체크아웃의 `.tmp/grand-remaster-evidence/toss/`에 실측 결과 두 파일, 360×420 질문 입력과 360×740 소유 상담 화면 두 장으로 보관했다. [입력·취소 검사](../../apps/toss/test/private-bundle-browser.mjs) · [계정·보관함 검사](../../apps/toss/test/private-bundle-owner-browser.mjs) · [목록 검사](../../apps/toss/test/ait-directory-browser.mjs) · [웹툰 검사](../../apps/toss/test/story-library-browser.mjs)
+위 네 브라우저 검사는 종료 코드 0을 반환했다. 이후 Ubuntu의 실제 첫 `.ait`를 받아 로컬 Chrome에서 다시 열었다. 360×420 질문 입력·취소 복귀, 기존 구매자의 원문과 계정 전환, 모의 API 요청 39회·추가 주문과 생성 0회를 확인했다. 원자료는 기본 체크아웃 `.tmp/grand-remaster-evidence/toss/portable/`에 있다. [입력·취소 검사](../../apps/toss/test/private-bundle-browser.mjs) · [계정·보관함 검사](../../apps/toss/test/private-bundle-owner-browser.mjs) · [목록 검사](../../apps/toss/test/ait-directory-browser.mjs) · [웹툰 검사](../../apps/toss/test/story-library-browser.mjs)
 
 ## 재현과 제출
 
@@ -45,8 +45,8 @@ npm.cmd run build --prefix apps/toss
 npm.cmd run verify:release-bundle --prefix apps/toss
 ```
 
-이 PC에서 `wsl.exe --list --verbose`는 WSL 설치가 필요하다고 응답했다. Docker·Podman 및 독립 Linux 가상화 실행 파일은 확인되지 않았고, Hyper-V 가상 머신 목록은 현재 Windows 계정의 권한으로 읽을 수 없었다. 설치된 공식 CLI 3.7.0의 `ait build --help`와 구현을 대조했다. `webBundleDir`는 입력 디렉터리를 선택한다. CLI는 각 파일의 이름을 실행 OS의 `path.relative()`로 계산해 `sources/` 뒤에 붙이며 구분자를 지정하는 빌드 옵션은 제공하지 않는다. 이 환경에서 제출용 Linux AIT를 생성할 경로는 확인하지 못했다. [미니앱 설정](../../apps/toss/apps-in-toss.config.ts) · [공식 빌드 명령](../../apps/toss/package.json)
+이 PC에는 WSL 배포판과 Docker·Podman이 설치되어 있지 않았다. 공식 CLI 3.7.0은 파일 이름을 실행 OS의 `path.relative()`로 산출한다. `webBundleDir`는 입력 디렉터리를 지정한다. 제출용 패키징은 저장소의 Ubuntu 워크플로에서 실행했다. [미니앱 설정](../../apps/toss/apps-in-toss.config.ts) · [공식 빌드 명령](../../apps/toss/package.json)
 
 Linux에서 같은 소스를 공식 빌드한 뒤 이식성 검사를 통과한 파일을 제출 후보로 사용한다. 저장소의 `pr-ci.yml`은 `workflow_dispatch`에서 `full_ci=true`와 `toss_artifact=true`로 실행하면 검증 후 `toss-preview-<SHA>`에 보관한다. 이 CI 산출물과 앱 등록·승인·판매 전환은 독립 절차다. [빌드 워크플로](../../.github/workflows/pr-ci.yml)
 
-이번 Linux 제출 후보의 SHA-256은 `1a276a82bce535630c3687ed3b3467e79235a4fcbe515378c669d19f47c41eaa`다. 로컬 사본과 리더 검증값은 기본 체크아웃의 `.tmp/grand-remaster-evidence/toss/portable/`에 보관했다.
+첫 Ubuntu AIT의 SHA-256은 `1a276a82bce535630c3687ed3b3467e79235a4fcbe515378c669d19f47c41eaa`다. 설정에는 실제 빌드 커밋과 한국 날짜가 표시된다. 커밋·날짜·작업 경로를 고정해 첫 소스와 Mongoose·언어 변경 후 소스를 각각 Windows에서 공식 재빌드하면 웹 파일 2,049개의 경로와 바이트가 모두 같았다. 두 비교본의 웹 파일 트리 SHA-256은 `b978b17822be9c0a53b1a1d85a41fbc8d9bdd5d4fba88df967aaa5a20c576dc3`이다. [비교 원자료](../../.tmp/grand-remaster-evidence/toss/final-source-byte-verdict.json)
