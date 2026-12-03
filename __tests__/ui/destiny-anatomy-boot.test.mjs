@@ -413,3 +413,30 @@ test('뇌구조 무료키도 미로그인과 로그아웃 뒤 늦은 인증응�
  late.win.dispatchEvent(new late.win.Event('cd:auth-session-invalidated'));
  resolve({ok:true,json:async()=>({authenticated:true,user:{id:'old-owner'}})});await new Promise(done=>setImmediate(done));assertLocked(late);
 });
+
+test('동일 소유자의 캐시 갱신은 읽던 카드를 유지하고 계정·프로필 교체와 삭제는 즉시 비운다', async () => {
+  const key = 'fortune_auth_user', stamp = 'fortune_auth_cache_verified_v1';
+  for (const change of [
+    {key, oldValue:'{"id":"owner"}', newValue:'{"id":"other"}'},
+    {key:stamp, oldValue:'{"scope":"owner"}', newValue:'{"scope":"other"}'},
+    {key, oldValue:'{"id":"owner"}', newValue:null},
+    {key, oldValue:'{"id":"owner"}', newValue:'invalid'},
+    {key:'fortune_profile_current',oldValue:'a',newValue:'b'},
+    {key:null,oldValue:null,newValue:null},
+  ]) {
+    const {win, card} = await bootInDom(() => true);
+    await new Promise(done => setImmediate(done));
+    assert.equal(card.hidden, false);
+    const send = init => win.dispatchEvent(new win.StorageEvent('storage', init));
+    send({key,oldValue:'{"_id":"owner"}',newValue:'{"id":"owner","name":"변경"}'});
+    send({key:stamp,oldValue:null,newValue:'{"scope":"owner","verifiedAt":1}'});
+    send({key:stamp,oldValue:'{"scope":"owner","verifiedAt":1}',newValue:'{"scope":"owner","verifiedAt":2}'});
+    assert.equal(card.hidden, false);
+    send(change);
+    assert.equal(card.hidden, true);
+    assert.equal(card.innerHTML, '');
+    win.dispatchEvent(new win.Event('cd:unlocks-changed'));
+    assert.equal(card.hidden, true);
+    win.close();
+  }
+});
