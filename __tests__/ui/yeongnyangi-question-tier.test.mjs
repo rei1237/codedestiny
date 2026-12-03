@@ -8,7 +8,7 @@ export {products} from './worker/yeongnyangi/payments/catalog';
 export {questionManifest,QUESTION_POLICY_VERSION} from './worker/yeongnyangi/fortune/ask/question-policy';
 export {lifeConsultationManifest} from './worker/yeongnyangi/fortune/life-consultation';
 export {consultationKinds,consultationManifest,consultationDomain,supportsKind} from './worker/yeongnyangi/fortune/consultation-kinds';
-export {withQuestionTier,hasQuestionTier,QUESTION_TIER_V2_ENABLED,QUESTION_TIER_VERSION,QUESTION_TIER_COPY} from './worker/yeongnyangi/fortune/question-tier';
+export {withQuestionTier,hasQuestionTier,QUESTION_TIER_MINIMUM_RATIO,QUESTION_TIER_V2_ENABLED,QUESTION_TIER_VERSION,QUESTION_TIER_COPY} from './worker/yeongnyangi/fortune/question-tier';
 export {baseChapters,assignBaseChapters} from './worker/yeongnyangi/fortune/base-chapters';
 export {selectChapterFacts} from './worker/yeongnyangi/fortune/chapter-facts';`,resolveDir:process.cwd(),loader:'ts'},
  bundle:true,platform:'node',format:'esm',write:false,logLevel:'error'});
@@ -44,6 +44,19 @@ test('켜면 장 수는 그대로이고, 모든 장이 계약 핀과 기본 장 
  }
 });
 
+test('질문 계층 장은 장·소절 하한을 목표 하한의 80% 이하로 갖는다(분량 부족 2026-12-03)', () => {
+ assert.equal(m.QUESTION_TIER_MINIMUM_RATIO,.8);
+ for(const fish of ['mackerel','salmon','flounder','tuna']){
+  const rows=questionPlan(fish),tiered=m.withQuestionTier(rows,fish,on);
+  for(const [i,row] of tiered.entries()){
+   const low=row.targetChars?.[0]||0;
+   if(low)assert.ok(row.minimumChars>0&&row.minimumChars<=low*.8,fish+' '+row.key+' 장 하한 '+row.minimumChars+'/'+low);
+   assert.ok(row.minimumChars>=(rows[i].minimumChars||0),'기존 하한을 낮추지 않는다');
+   for(const section of row.sections||[]){const sl=section.targetChars?.[0]||0;if(sl)assert.ok(section.minimumChars>0&&section.minimumChars<=sl*.8,fish+' '+row.key+' 소절 하한');}
+  }
+  assert.match(tiered.find(r=>r.layoutRole==='answer').focus,/minimumChars 이상/);
+ }
+});
 test('질문 답 장의 깊이는 등급마다 다르고, 추가 장은 질문 계층 역할을 받는다', () => {
  const answer=fish=>m.withQuestionTier(questionPlan(fish),fish,on).find(r=>r.layoutRole==='answer').focus;
  assert.match(answer('mackerel'),/근거 하나/);
