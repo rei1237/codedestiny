@@ -2,11 +2,16 @@ import { isV2OrderId } from '../payments/order-id.js';
 import { createHash, randomUUID } from 'node:crypto';
 import { connectDb, withMongoRetry } from './db.js';
 import { GgulDeliveryJob } from './ggul-delivery-model.js';
-import { GGUL_LEASE_MS, inGgulDeliveryWorker, runWithGgulDeliveryWorker } from './ggul-delivery-context.js';
+import { GGUL_LEASE_MS, GGUL_DELIVERY_RETRY_HEADER, inGgulDeliveryWorker, runWithGgulDeliveryWorker } from './ggul-delivery-context.js';
 import { GGUL_QUEUE_SERVICES, readGgulDelivery, resumeGgulDelivery, ggulDeliveryState, isTossGgulDelivery } from './ggul-delivery-adapters.js';
 import { stagingLlmEnvForUser } from './staging-real-llm.js';
 
 const MAX_DELAY_SECONDS = 43200;
+// Only an explicit 'quality' retry header shortens the wait; anything else keeps
+// the exponential provider/outage backoff below.
+const GGUL_QUALITY_RETRY_MS = 10000;
+const GGUL_QUALITY_RETRY_LIMIT = 12;
+const retryKind = response => String(response?.headers?.get?.(GGUL_DELIVERY_RETRY_HEADER) || '').trim().toLowerCase();
 const idFor = (service, userId, recordId) => createHash('sha256').update(JSON.stringify([service, String(userId), String(recordId)])).digest('hex');
 const messageBody = job => ({ version: 1, jobId: job._id, dispatchToken: job.dispatchToken });
 const codeOf = error => String(error?.code || 'DELIVERY_UNAVAILABLE').replace(/[^A-Z0-9_:-]/gi, '').slice(0, 80);
@@ -134,11 +139,16 @@ export async function consumeGgulDeliveryQueue(batch, env, options = {}) {
       if (state === 'pending' && response?.status >= 500) throw Object.assign(new Error('Delivery temporarily unavailable'), { code: 'PROVIDER_OR_STORAGE_PENDING' });
       if (state === 'pending' && response?.status >= 400 && response.status !== 429) state = 'review_required';
       const advanced = progress(after) !== progress(before);
-      const stalls = advanced ? 0 : (job.stalls || 0) + 1;
+      // A validation reject spends a bounded quality round, not a provider
+      // outage: retry it within seconds instead of growing the backoff.
+      const quality = !advanced && state === 'pending' && retryKind(response) === 'quality'
+        && (job.qualityStalls || 0) < GGUL_QUALITY_RETRY_LIMIT;
+      const stalls = advanced ? 0 : quality ? (job.stalls || 0) : (job.stalls || 0) + 1;
       if (state === 'pending' && new Date(job.expiresAt).getTime() <= Date.now()) state = 'review_required';
       const fields = { status: state, leaseUntil: null, leaseToken: '', updatedAt: new Date(), stalls,
+        ...(quality ? { qualityStalls: (job.qualityStalls || 0) + 1 } : advanced && job.qualityStalls ? { qualityStalls: 0 } : {}),
         ...(state !== job.status || advanced ? { alertedAt: null, alertedCode: '' } : {}),
-        nextAttemptAt: new Date(Date.now() + (advanced ? 1000 : Math.min(3600000, 30000 * 2 ** Math.min(stalls, 7)))),
+        nextAttemptAt: new Date(Date.now() + (advanced ? 1000 : quality ? GGUL_QUALITY_RETRY_MS : Math.min(3600000, 30000 * 2 ** Math.min(stalls, 7)))),
         ...(advanced && !job.firstSavedAt ? { firstSavedAt: new Date() } : {}),
         ...(advanced ? { lastProgressAt: new Date() } : {}),
         ...(state === 'completed' ? { completedAt: new Date(), code: '' } : {}),

@@ -1,5 +1,7 @@
 import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
 import { deferStoredGgulDelivery, ggulNativeLeaseMs } from '../lib/ggul-native-delivery.js';
+import { GGUL_DELIVERY_RETRY_HEADER } from '../lib/ggul-delivery-context.js';
+import { HEUKWOL_FALLBACK_VERSION, heukwolDeterministicFallbackEnabled, heukwolFallbackPinned, buildHeukwolFallbackChapter } from '../lib/heukwol-fallback-chapter.js';
 import { createHash } from 'node:crypto';
 import { requireAuth } from '../lib/auth.js';
 import { connectDb } from '../lib/db.js';
@@ -19,6 +21,8 @@ import { logStuckSettled, retryRefundAt } from '../lib/paid-delivery-stuck.js';
 const digest = value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const executionKey = requestId=>`heukwol:${digest(requestId)}`;
 const error = (status,code,message)=>json({ok:false,code,message},{status});
+// A2: 진전 없는 2판 응답에 재시도 종류를 붙인다. 큐는 'quality'만 짧게 다시 돌리고 나머지는 지수 백오프를 유지한다. 본문·상태 코드는 그대로다.
+const retryHint = (response,kind)=>{response.headers.set(GGUL_DELIVERY_RETRY_HEADER,kind);return response;};
 // 2판(새 세션만, S16 2026-11-19): 장마다 한 라운드 3번 시도(1번째 엄격, 2번째 완화 수용, 3번째 최종 완화).
 // 라운드당 3번은 checkpoint-refund-guard 의 "attempts<3 이면 이어쓰기 가능" 판정과 맞춘 값이다.
 // 라운드를 다 써도 장을 건너뛰지 않고 다음 라운드로 다시 쓴다. 라운드 상한을 넘기면 본문 없이 실패·환불한다.
@@ -161,7 +165,7 @@ export async function advanceHeukwol(env,userId,id) {
       const released=await ServiceExecutionTransaction.updateOne(owned,{$set:{'metadata.transientAttempts':transient+1,
         ...(v2?{'metadata.lastIssue':String(e?.heukwolIssue||'')}:{}),'lock.token':'','lock.until':null,reasonCode:'HEUKWOL_RETRYABLE'}});
       if(released.matchedCount!==1)return error(409,'EXECUTION_CHANGED','진행 상태가 바뀌었어요. 저장된 상담을 다시 확인해 주세요.');
-      if(v2){const saved=await readOwned(env,userId,id);return saved?json(visible(saved),{status:saved.status==='success'?200:202}):error(404,'RESULT_NOT_AVAILABLE','결과 접근을 확인해 주세요.');}
+      if(v2){const saved=await readOwned(env,userId,id);return saved?retryHint(json(visible(saved),{status:saved.status==='success'?200:202}),'provider'):error(404,'RESULT_NOT_AVAILABLE','결과 접근을 확인해 주세요.');}
       return error(503,'HEUKWOL_RETRYABLE','완성된 장은 보관했어요. 이어서 작성하기를 눌러 주세요.');
     }
     const attempts=(claimed.metadata.attempts||0)+1;
@@ -189,9 +193,11 @@ async function failHeukwolWaveV2(env,userId,id,owned,claimed,attempts,cause) {
   const release=fields=>ServiceExecutionTransaction.updateOne(owned,{$set:{...fields,'lock.token':'','lock.until':null,reasonCode:'HEUKWOL_RETRYABLE'}});
   const changed=()=>error(409,'EXECUTION_CHANGED','진행 상태가 바뀌었어요. 저장된 상담을 다시 확인해 주세요.');
   const answer=async()=>{const saved=await readOwned(env,userId,id);return saved?json(visible(saved),{status:saved.status==='success'?200:202}):error(404,'RESULT_NOT_AVAILABLE','결과 접근을 확인해 주세요.');};
+  // 일시 오류 상한을 넘겨 품질 시도로 넘어온 실패도 큐에는 제공자 오류로 알린다.
+  const retry=async()=>{const response=await answer();return response.status===202?retryHint(response,isHeukwolTransientError(cause)?'provider':'quality'):response;};
   if(attempts<HEUKWOL_V2_ATTEMPTS_PER_ROUND) {
     if((await release({'metadata.attempts':attempts,'metadata.lastIssue':lastIssue})).matchedCount!==1)return changed();
-    return answer();
+    return retry();
   }
   if(!next) {
     // 모든 장이 끝났는데 완료 저장만 거듭 실패했다. 닫지 않고 시도를 되돌려 다음 요청·복구 cron이 저장을 다시 하게 한다.
@@ -200,6 +206,8 @@ async function failHeukwolWaveV2(env,userId,id,owned,claimed,attempts,cause) {
   }
   const rounds=Number(meta.chapterRounds?.[next.key]||0)+1;
   if(rounds>=HEUKWOL_V2_MAX_CHAPTER_ROUNDS) {
+    // A2: 시작 때 핀이 있고 플래그가 지금도 켜져 있을 때만, 보류·환불 대신 계산 근거로 만든 기본 장(fallback:true)으로 채운다.
+    if(heukwolFallbackPinned(meta,env))return fillHeukwolFallbackV2(env,userId,id,owned,meta,next,rounds,{changed,answer});
     // R6: 라운드 상한은 일시 장애다. 다시 시도 창 안이면 환불 대신 보류한다.
     if(await holdHeukwolForRetry(ServiceExecutionTransaction,owned,claimed,'HEUKWOL_GENERATION_FAILED',
       {fields:{'metadata.chapterRounds':{...(meta.chapterRounds||{}),[next.key]:rounds}}}))return heldFailure(env,userId,id);
@@ -209,6 +217,22 @@ async function failHeukwolWaveV2(env,userId,id,owned,claimed,attempts,cause) {
   }
   // 다음 라운드: 시도를 되돌리고 마지막 이슈를 힌트로 남긴다. 장은 대기 목록에 그대로 남는다.
   if((await release({'metadata.attempts':0,'metadata.lastIssue':lastIssue,'metadata.chapterRounds':{...(meta.chapterRounds||{}),[next.key]:rounds}})).matchedCount!==1)return changed();
+  return retry();
+}
+/** A2 결정적 기본 장: LLM·질문 없이 계산 근거만으로 남은 한 장을 체크포인트한다. 마지막 장이면 완료 저장까지 한다. */
+async function fillHeukwolFallbackV2(env,userId,id,owned,meta,next,rounds,{changed,answer}) {
+  const chapters=[...(meta.chapters||[]).filter(c=>c.key!==next.key),buildHeukwolFallbackChapter(meta.analysis,next)];
+  const saved=await ServiceExecutionTransaction.updateOne(owned,{$set:{'metadata.chapters':chapters,'metadata.attempts':0,'metadata.transientAttempts':0,'metadata.lastIssue':'',
+    'metadata.chapterRounds':{...(meta.chapterRounds||{}),[next.key]:rounds},heartbeatAt:new Date()}}).catch(()=>null);
+  if(saved?.modifiedCount!==1)return changed();
+  try {
+    if(!pendingChapters({...meta,chapters}).length)await completeHeukwol(env,userId,id,meta,chapters);
+    else await ServiceExecutionTransaction.updateOne(owned,{$set:{'lock.token':'','lock.until':null}});
+  } catch {
+    // 장은 저장됐다. 완료 저장만 다음 요청·복구가 다시 한다(시도·환불 소모 없음).
+    await ServiceExecutionTransaction.updateOne(owned,{$set:{'lock.token':'','lock.until':null}});
+    return error(503,'HEUKWOL_RETRYABLE','완성된 장은 보관했어요. 이어서 작성하기를 눌러 주세요.');
+  }
   return answer();
 }
 /**
@@ -371,7 +395,9 @@ export async function handleHeukwolRoutes(request,env,recoveryAuth=null) {
       profileId:input.profileId,sourceTransactionId:proof.transactionId||'',cost:pricing.cost,amountKRW:pricing.amountKRW,
       timeoutSeconds:3600,metadata:{input,inputHash,analysis,chapters:[],attempts:0,accessType:proof.source,
         // 새 세션만 2판. 진행 중인 1판 세션은 옛 동작으로 끝난다. 되돌리기: HEUKWOL_DELIVERY_V2_ENABLED=false
-        ...(heukwolDeliveryV2Enabled(env)?{deliveryPlanVersion:HEUKWOL_DELIVERY_PLAN_VERSION,chapterRounds:{},lastIssue:''}:{}),
+        ...(heukwolDeliveryV2Enabled(env)?{deliveryPlanVersion:HEUKWOL_DELIVERY_PLAN_VERSION,chapterRounds:{},lastIssue:'',
+          // A2 결정적 기본 장: 플래그가 'true'일 때만 새 세션에 핀한다. 기본 OFF면 metadata 는 예전과 같다.
+          ...(heukwolDeterministicFallbackEnabled(env)?{deterministicFallback:HEUKWOL_FALLBACK_VERSION}:{})}:{}),
         ...(selectTraitFirst(env)?{traitFirst:TRAIT_FIRST_META}:{}),
         ...(selectShinsalFacts(env,'heukwol')?{shinsalFacts:selectShinsalFacts(env,'heukwol')}:{}),
         ...(remedyPin?{remedyFacts:remedyPin}:{}),
