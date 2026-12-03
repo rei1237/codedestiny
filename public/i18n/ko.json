@@ -2637,6 +2637,8 @@
       "cta": "우리 아이의 미래 지도 펼치기"
     },
     "consultationShelf": {
+      "sajuTitle": "기본 사주 풀이",
+      "sajuIntro": "내 명식에서 기질과 오행의 흐름을 읽어요.",
       "byFortune": "운세별",
       "byConcern": "고민별",
       "direct_saju": "기본 사주 바로 보기",

@@ -2788,6 +2788,8 @@
       "cta": "わが子の未来マップを開く"
     },
     "consultationShelf": {
+      "sajuTitle": "基本の四柱推命",
+      "sajuIntro": "命式から気質と五行の流れを読み解きます。",
       "byFortune": "占術別",
       "byConcern": "悩み別",
       "direct_saju": "基本四柱推命を見る",

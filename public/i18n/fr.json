@@ -2788,6 +2788,8 @@
       "cta": "Ouvrir la carte d’avenir de mon enfant"
     },
     "consultationShelf": {
+      "sajuTitle": "Lecture de Saju",
+      "sajuIntro": "Découvrez votre tempérament et les cinq éléments de votre thème natal.",
       "byFortune": "Par méthode",
       "byConcern": "Par question",
       "direct_saju": "Ouvrir le Saju",

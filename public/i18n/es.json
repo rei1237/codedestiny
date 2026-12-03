@@ -2788,6 +2788,8 @@
       "cta": "Abrir el mapa del futuro de mi hijo"
     },
     "consultationShelf": {
+      "sajuTitle": "Lectura básica de Saju",
+      "sajuIntro": "Explora tu temperamento y los cinco elementos en tu carta natal.",
       "byFortune": "Por método",
       "byConcern": "Por inquietud",
       "direct_saju": "Ver Saju",

@@ -2788,6 +2788,8 @@
       "cta": "Open my child’s future map"
     },
     "consultationShelf": {
+      "sajuTitle": "Birth chart reading",
+      "sajuIntro": "Explore your temperament and the five elements in your birth chart.",
       "byFortune": "By tradition",
       "byConcern": "By concern",
       "direct_saju": "Open Saju",

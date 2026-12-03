@@ -412,29 +412,55 @@ html body .yh-greeting a.yh-finder-cta:visited {
 
 /* 달빛 예화 · 대표 상담 서가 */
 #cdHomeFunnel .deck-modes {
-  display: flex;
-  width: fit-content;
-  margin: 0 auto 1rem;
-  padding: 3px;
-  border: 1px solid #a48570;
-  border-radius: 2rem;
-  background: #311d30;
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  border-bottom: 1px solid #806974;
+  margin: 0 .35rem 1.35rem;
 }
 #cdHomeFunnel .deck-modes button {
-  min-height: 44px;
-  padding: .5rem 1.55rem;
+  position: relative;
+  min-height: 46px;
+  padding: .45rem .1rem;
   border: 0;
-  border-radius: inherit;
   background: transparent;
-  color: #efdce1;
-  cursor: pointer;
+  color: #e2cfd5;
   font: inherit;
+  cursor: pointer;
 }
 #cdHomeFunnel .deck-modes [aria-selected="true"] {
-  color: #392438;
-  background: #f2dcaf;
+  color: #ffe2a8;
+  box-shadow: 0 1px #e8c480;
   font-weight: 700;
 }
+#cdHomeFunnel .deck-modes [aria-selected="true"]::after {
+  content: ""; position: absolute; bottom: -3px; left: calc(50% - 3px);
+  width: 6px; height: 6px; background: #eed19b; transform: rotate(45deg);
+}
+#cdHomeFunnel #deck-panel { display:flex; flex-direction:column; }
+#cdHomeFunnel .deck-picker { order: 1; }
+#cdHomeFunnel .deck-shortcuts { order: 2; }
+#cdHomeFunnel .deck-modes button { border-radius: 0; }
+#cdHomeFunnel #cdSignatureConsult { background:radial-gradient(ellipse at 50% 12%,#412c3d,transparent 65%),#241c2a; }
+#cdHomeFunnel .deck-stage .basic-fortune-cover strong,
+#cdHomeFunnel .deck-stage .cd-picker-copy h3,
+#cdHomeFunnel #cdSignatureTitle { font-family: "Noto Serif KR","Nanum Myeongjo",Batang,Georgia,serif; }
+#cdHomeFunnel .deck-stage [data-deck-basic="saju"] .basic-fortune-direct {
+  background:transparent; border:0; border-top:1px solid #795a69; border-radius:0; color:#e7d4bd;
+}
+#cdHomeFunnel .deck-stage [data-deck-basic="saju"] .basic-fortune-cover small {
+  padding:.6rem 1.1rem; border-top:1px solid #977e67; color:#f7dfac; font-size:1rem;
+}
+#cdHomeFunnel .deck-stage { position: relative; }
+#cdHomeFunnel .deck-stage article, #cdHomeFunnel .deck-back { backface-visibility: hidden; }
+#cdHomeFunnel .deck-back {
+  position:absolute; inset:6px; pointer-events:none; border:1px solid #b59a71; border-radius:1rem;
+  background: #201c2c url('/images/fortune-tea-house/moonlight-tarot-card-back.webp') center / 100% 100% no-repeat;
+}
+#cdHomeFunnel .featured-pagination button:disabled { opacity:.4; cursor:default; }
+#cdHomeFunnel [data-deck-basic="saju"] .basic-fortune-cover { align-items:center; text-align:center; }
+#cdHomeFunnel [data-deck-basic="saju"] .basic-fortune-cover strong { margin-top:.8rem; }
+#cdHomeFunnel .deck-stage .cd-picker-copy { text-align:center; }
+#cdHomeFunnel .deck-stage .cd-picker-copy h3 { font-size:clamp(1.25rem,4vw,1.65rem); }
 #cdHomeFunnel .deck-shortcuts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -499,11 +525,12 @@ html body .yh-greeting a.yh-finder-cta:visited {
     background: linear-gradient(110deg, transparent 39%, #f9daa52b 47%, #ffefcfa8 50%, #f6d8a32b 53%, transparent 61%);
     background-size: 340% 100%;
     box-shadow: inset 0 0 1.8rem #ffdba86b;
-    animation: deck-moonlight .68s ease-out both;
+    animation: deck-moonlight 1.32s ease-in-out both;
   }
   @keyframes deck-moonlight {
     0% { opacity: 0; background-position: 100% 0; }
-    23% { opacity: .92; }
+    42% { opacity: 0; }
+    70% { opacity: .76; }
     100% { opacity: 0; background-position: 0% 0; }
   }
 }
