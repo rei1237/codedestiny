@@ -57,6 +57,12 @@
 
 새 결과는 로그인 여부와 관계없이 `stored: false`, `persisted: false`로 전달된다. 브라우저는 게스트 또는 로그인한 사용자 ID와 연도를 조합한 키로 보관한다. 이전에 계정에 보관한 올해의 서버 결과가 있으면 먼저 열고, 없거나 조회에 실패하면 같은 소유자의 브라우저 사본을 읽는다. 기존의 계정 자동 저장 안내를 이 동작에 맞췄다. [저장·복원과 결과 표시](../../js/tarot-year-fortune-experience.js) · [이전 기록 조회](../../worker/routes/tarot.js) · [랜딩·복원 회귀](../../__tests__/ui/tarot-year-public-result.test.mjs)
 
+## 힌디어판의 체계별 명칭
+
+사주 대운과 자미두수 대한을 힌디어판에서 베다점의 다샤로 읽고 있었다. 대운은 사주에서 십 년 단위의 흐름, 대한은 자미두수에서 해당 궁을 중심으로 보는 십 년, 세운은 해당 연도의 흐름으로 풀었다. 일본 숙요와 베다의 나크샤트라가 함께 등장하는 리딩은 두 이름을 따로 제시한다. 자미두수 화면의 타임라인과 현재 구간을 읽는 음성 안내에도 적용했다. [한국학중앙연구원 사주](https://encykorea.aks.ac.kr/Article/E0025957) · [일본 국립국회도서관의 숙요 27숙 서지](https://ndlsearch.ndl.go.jp/books/R100000002-I025538653)
+
+힌디어 사전 49곳과 집필 정본 4곳을 대조했다. 베다 설명 3곳의 다샤·나크샤트라 표현과 기존 숫자 표시는 같았다. 영어 등 11개 번역 언어 모두에 사주·십성·용신·대운·신살을 제공한다. 기존 무료 오늘 운세 설명이 얼굴 읽기로 바뀌어 있던 6개 언어의 홈 소개도 집필 정본에 맞췄다. [용어집](../../i18n/glossary.json) · [체계·언어 회귀 검사](../../__tests__/ui/fortune-system-terminology.test.mjs)
+
 ## 재현할 검사
 
 - `node --require ./scripts/lib/mock-network-guard.cjs --test __tests__/ui/tarot-year-public-result.test.mjs __tests__/ui/consultation-price-display.test.mjs` 8/8 통과. 실제 랜딩과 공통 컴포넌트를 한국어·영어·일본어·중국어 간체 경로에서 렌더링했고, 12개 번역의 무료 가격·브라우저 안내와 게스트·계정 간 복원을 검사했다.
