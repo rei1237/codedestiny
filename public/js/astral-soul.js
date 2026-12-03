@@ -464,6 +464,14 @@ function __unlockMbtiBody() {
 }
 
 function openMbtiModalCore() {
+    // 직접 링크에서는 첫 탭을 기다리는 지연 스타일이 아직 연결되지 않을 수 있다.
+    // 궁합 보기 버튼을 활성화하는 규칙은 전체 운세 스타일시트에 있다.
+    const featureStyle = document.querySelector('link[data-cd-noncritical-style-src^="/styles/fortune-ui.css"]');
+    if (featureStyle && featureStyle.media !== 'all') {
+        featureStyle.rel = 'stylesheet';
+        if (!featureStyle.getAttribute('href')) featureStyle.href = featureStyle.getAttribute('data-cd-noncritical-style-src');
+        featureStyle.media = 'all';
+    }
     const modal = document.getElementById('astralModal');
     // 다른 모달/오류로 body가 fixed 상태로 남았을 때 스크롤 잠김 방지
     if (window._perf && typeof window._perf.unlockBody === 'function') {
