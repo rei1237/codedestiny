@@ -10,6 +10,7 @@ import { buildShinsalFactsBlock } from '../../lib/saju/shinsal-facts-block.mjs';
 import { computeRemedyCases, serializeRemedyForPrompt } from '../../lib/saju/remedy/index.mjs';
 import { workersAiInputTokenUpperBound, WORKERS_AI_INPUT_TOKEN_HARD_LIMIT } from '../../lib/workers-ai-input-token-limit.mjs';
 import { buildHeukwolV3EvidenceItems, buildHeukwolV3EvidencePacks } from './heukwol-v3-analysis.js';
+import { validateHeukwolChapterV3 } from './heukwol-v3-validate.js';
 
 export const HEUKWOL_FEATURE_KEY = "heukwol-warning-consultation";
 export const HEUKWOL_TARGET_CHARS = 50000;
@@ -544,4 +545,36 @@ ${items.map(i => JSON.stringify({ id: i.id, 이름: i.label, 사실: v3PromptFac
     prompt = build(items);
   }
   return chapter.question ? appendQuestionFit(prompt, { service: 'heukwol', question, owner: 'opening' }) : prompt;
+}
+// 3판 금지 표현: 1·2판 금지(확률·단정·결제 유도)에 공포·수명·결제로 막는다는 말을 더한다.
+export const HEUKWOL_V3_UNSUPPORTED = new RegExp(`${HEUKWOL_UNSUPPORTED.source}|죽음|죽게\\s*된|저주|파멸|수명|(?:반드시|틀림없이|무조건)\\s*(?:일어|망하|실패|잃|다치|헤어)|(?:결제|구매|추가\\s*상담|부적).{0,20}(?:막을\\s*수|피할\\s*수|해결|지켜\\s*줍|지켜\\s*줘)`, 'u');
+export async function generateHeukwolChapterV3(env, analysis, chapter, question, previous = [], generate = callGeminiJsonWithRetry, options = {}) {
+  const questionDomain = options?.questionDomain || classifyHeukwolQuestionDomain(question);
+  const hint = HEUKWOL_V3_REPAIR_HINTS[options?.repairIssue] || '';
+  let result;
+  try {
+    result = await generate(env, heukwolV3Prompt(analysis, chapter, question, previous, hint, { questionDomain }), {
+      attempts: 1, baseTokens: 16000, capTokens: 16000, temperature: 0.65, taskType: 'fortune', outputRegister: 'persona',
+      // 원칙 17: 폴백 하한은 목표 하한의 30%. 짧은 폴백 답변도 검증기가 보정하도록 받아 둔다.
+      timeoutMs: 60000, fallbackToWorkersAI: true, fallbackMinChars: Math.round(HEUKWOL_V3_CHAPTER_TARGET_CHARS[0] * 0.3),
+      finalProviderAttempt: options?.finalAttempt === true,
+    });
+  } catch (cause) { throw heukwolTransient('HEUKWOL_GENERATION_UNAVAILABLE', cause); }
+  if (!result?.ok) throw heukwolTransient('HEUKWOL_GENERATION_UNAVAILABLE');
+  let value;
+  try { value = JSON.parse(result.text); } catch (cause) { throw heukwolTransient('HEUKWOL_JSON_INVALID', cause, 'HEUKWOL_JSON_INVALID'); }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw heukwolTransient('HEUKWOL_JSON_INVALID', null, 'HEUKWOL_JSON_INVALID');
+  let prior = previous.map(item => item.content || '').join('\n');
+  for (const field of ['warning', 'interpretation', 'scene']) {
+    const raw = value[field];
+    value[field] = dropRepeatedReportSentences(value[field], prior);
+    if (options?.finalAttempt === true && !String(value[field] || '').trim() && typeof raw === 'string' && raw.trim()) value[field] = raw;
+    prior += '\n' + (value[field] || '');
+  }
+  const { items, missingLabels } = heukwolV3ChapterEvidence(analysis, chapter);
+  return validateHeukwolChapterV3(value, {
+    analysis, chapter, question, previous, items, missingLabels,
+    anchor: chapter.month ? heukwolV3MonthAnchor(analysis, chapter.month) : null,
+    unsupported: HEUKWOL_V3_UNSUPPORTED, minChars: HEUKWOL_V3_CHAPTER_MIN_CHARS,
+  }, { relaxed: options?.relaxed === true, finalAttempt: options?.finalAttempt === true });
 }
