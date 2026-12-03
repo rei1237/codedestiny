@@ -46,11 +46,17 @@
 
 ## F. 앱인토스·Android — 공개 보류
 
+Android 최종 디버그 AAB는 377,815,679바이트, APK는 397,269,204바이트다. 공식 bundletool과 16KiB 정렬 검사, APK 9,352개·AAB 9,358개 항목의 CRC를 통과했다. 같은 API 36 기기 사양의 다운로드 추정치는 525,184,192바이트에서 373,086,904바이트로 28.96% 줄었다. 이전 APK 위에 최종 APK를 설치한 뒤 게스트 타로 원문과 12장이 복원됐다. 태블릿과 접이식 화면 세 너비에서 가로 넘침은 0px였고, 화면을 펼친 뒤에도 뽑은 제비 결과의 해시가 같았다. [Android 빌드·용량](../../.tmp/grand-remaster-evidence/android/a54cf100ab-native-receipt.json) · [설치된 APK](../../.tmp/grand-remaster-evidence/android/a54cf100ab/final-installed-upgrade.json) · [세 화면 폭](../../.tmp/grand-remaster-evidence/android/a54cf100ab/final-display-profiles.json)
+
+Play 등록 자료에는 이미지 26장을 포함해 파일 51개가 들어 있다. 설치한 앱에서 캡처한 태블릿·접이식 화면 6장은 검수 참고용이다. 캡처의 규격과 Play 제출 슬롯의 차이를 표시했고, ZIP의 51개 파일을 개별 해시로 다시 읽어 확인했다. 상용 제출에는 콘솔 전체 트랙·초안의 최대 버전 코드, 출시 서명과 라이선스 테스트 거래가 필요하다. [스토어 자료 ZIP](../../.tmp/grand-remaster-evidence/android/store-review.zip) · [무결성 확인서](../../.tmp/grand-remaster-evidence/android/store-review/verification/archive-receipt.json)
+
 앱인토스 모의 스위트가 1,821/1,821 통과했다. 첫 Ubuntu `.ait`는 85,646,724바이트, 웹 파일 2,049개, 비이식성 경로 0개였다. 비공개 검수본에서는 상담 28개를 모의 주문·재접속했고 연화당 화면의 누락 원화 11개와 효과음 경로 5개를 복원했다. 공개 미니앱은 신규 판매가 닫혀 있다. Android에서는 결제 가드·웹 정적 파일·설치된 게스트의 이전 타로 기록을 확인했다. 공식 플랫폼 거래와 출시 서명은 담당 콘솔에서 확인할 항목이다. [앱인토스](APPS_IN_TOSS_RELEASE.md) · [Android](ANDROID_RELEASE.md)
 
 앱인토스 번들의 웹 자산과 바이트 단위로 같은 로컬 화면에서는 80개 목적지, 웹툰 19편 145컷, 상담 취소·조회 중단·재접속과 다른 계정에서의 본문 차단을 실제 Chrome으로 확인했다. 공식 토스 기기에서의 거래는 별도다.
 
-## G. 코드·운영·롤백
+## G. 코드·운영·롤백 — 코드 검증 완료, 운영 적용 검증 불가
+
+기능 통합 커밋 `d06c2a75230d76c7e5620e487a7d964a1a9b1550`을 원격 main에 전달했다. 정확한 잠금 파일의 설치본으로 `npm run check:fast -- --base=64b0752dc8`과 `npm run check:pre-push`가 종료 0이었다. 결제·인증 78개, Node 6,431개, Jest 531개 스위트의 9,505개 검사가 통과했다. Node와 Jest에서 조건부 검사 1개씩을 생략했다. 일반 웹의 소스는 `842a4a663d`, Android의 마지막 클라이언트 변경은 `a54cf100ab`이다. 두 커밋의 앱·웹 코드 및 설정 객체가 동일하고 서버의 생성 사본 9개 값만 달라진 것을 Git으로 대조했다. [전체 검사 요약](../../.tmp/grand-remaster-evidence/qa/d06-full-summary.log) · [pre-push](../../.tmp/grand-remaster-evidence/qa/d06-pre-push-summary.log) · [빌드 입력 비교](../../.tmp/grand-remaster-evidence/qa/artifact-source-differences.json)
 
 | 수정한 주요 파일 | 변경 의도 |
 |---|---|
@@ -63,6 +69,7 @@
 | `apps/mobile/android/app/build.gradle`, `scripts/lib/payment-flow-fixture.mjs`, `docs/remaster/check-service-journeys.mjs` 및 관련 회귀 | Android 출시 버전을 검증하고 실제 과금 없이 결제와 브라우저 여정을 재현한다. |
 | `package.json`, `package-lock.json`, 공용 인증 스토어, 토스 상품·연화당 자산 경로, 웹툰 원화 목록과 찻집 AVIF | 승인된 Mongoose 버전을 고정하고, 웹 로그인 복원과 토스 모의 주문·원화, 모바일 웹툰 읽기를 고쳤다. |
 | `docs/remaster/build-blog-cards.mjs` 및 SNS 생성기 | 공식 캐릭터 원화로 두 블로그 편집기용 카드 24개와 게시용 이미지 20장을 재생성한다. |
+| `app/tarot/crystal-soul/CrystalSoulTarotClient.jsx`, `app/ziwei-ai/ZiweiAiClient.tsx`, 언어 사전·홈 원고와 `worker/lib/saju-section/runtime.generated.mjs` | 카드 이름·방향·해설 원문 언어를 알리고, 사주와 자미두수 주기를 베다점의 다샤와 구별한다. |
 
 테스트의 입력과 출력, 스위트 수는 [검증표](QA_MATRIX.md)에 있다. 변경 파일 전체는 통합한 `978a92b938`을 기준으로 `git diff --name-status 978a92b938..<전달 SHA>`로 조회할 수 있다.
 
