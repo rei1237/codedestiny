@@ -1,7 +1,7 @@
 import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
 import { deferStoredGgulDelivery, ggulNativeLeaseMs } from '../lib/ggul-native-delivery.js';
 import { GGUL_DELIVERY_RETRY_HEADER } from '../lib/ggul-delivery-context.js';
-import { HEUKWOL_FALLBACK_VERSION, heukwolDeterministicFallbackEnabled, heukwolFallbackPinned, buildHeukwolFallbackChapter } from '../lib/heukwol-fallback-chapter.js';
+import { HEUKWOL_FALLBACK_VERSION, heukwolDeterministicFallbackEnabled, heukwolFallbackPinned, buildHeukwolFallbackChapter, buildHeukwolV3FallbackChapter } from '../lib/heukwol-fallback-chapter.js';
 import { createHash } from 'node:crypto';
 import { requireAuth } from '../lib/auth.js';
 import { connectDb } from '../lib/db.js';
@@ -12,7 +12,10 @@ import { claimRequestBillingEvidence } from '../lib/billing-evidence-claim.js';
 import { isStoredPaidResultRevoked } from '../lib/paid-result-revocation.js';
 import { startServiceExecution, completeServiceExecution, failServiceExecution } from '../lib/service-execution-task.js';
 import { buildHeukwolAnalysis, heukwolProfileBirth } from '../lib/heukwol-analysis.js';
-import { HEUKWOL_FEATURE_KEY, HEUKWOL_CHAPTERS, HEUKWOL_MIN_CHARS, HEUKWOL_DELIVERY_PLAN_VERSION, HEUKWOL_TRANSIENT_ATTEMPTS, heukwolDeliveryV2Enabled, generateHeukwolChapter, isHeukwolTransientError, heukwolRemedyCases } from "../lib/heukwol-report.js";
+import { buildHeukwolV3Analysis } from '../lib/heukwol-v3-analysis.js';
+import { flattenHeukwolStrategy } from '../lib/heukwol-v3-validate.js';
+import { HEUKWOL_FEATURE_KEY, HEUKWOL_CHAPTERS, HEUKWOL_MIN_CHARS, HEUKWOL_DELIVERY_PLAN_VERSION, HEUKWOL_TRANSIENT_ATTEMPTS, heukwolDeliveryV2Enabled, generateHeukwolChapter, isHeukwolTransientError, heukwolRemedyCases,
+  HEUKWOL_V3_CHAPTERS, HEUKWOL_DELIVERY_PLAN_VERSION_V3, heukwolReportV3Enabled, generateHeukwolChapterV3, classifyHeukwolQuestionDomain, heukwolV3ChapterEvidence, heukwolV3MonthAnchor } from "../lib/heukwol-report.js";
 import { json, readJson, handleRouteError } from '../lib/http.js';
 import { selectTraitFirst, TRAIT_FIRST_META } from '../lib/trait-profile/index.js';
 import { selectShinsalFacts, shinsalFactsPinned, selectRemedyFacts, remedyFactsPinned } from '../lib/engine-rollout.js';
@@ -29,16 +32,21 @@ const retryHint = (response,kind)=>{response.headers.set(GGUL_DELIVERY_RETRY_HEA
 // 모든 장이 세 칸(warning·interpretation·strategy)을 다 채웠을 때만 완료로 전달한다 — 축소 전달 없음.
 export const HEUKWOL_V2_ATTEMPTS_PER_ROUND = 3;
 export const HEUKWOL_V2_MAX_CHAPTER_ROUNDS = 3;
-const isV2 = meta=>Number(meta?.deliveryPlanVersion)===HEUKWOL_DELIVERY_PLAN_VERSION;
+// 3판(B3)은 2판의 라운드·보류·환불·fallback 흐름을 그대로 쓰고 장 목록·생성기·완성 판정만 다르다. 그래서 isV2 는 3판도 참이다.
+const isV3 = meta=>Number(meta?.deliveryPlanVersion)===HEUKWOL_DELIVERY_PLAN_VERSION_V3;
+const isV2 = meta=>Number(meta?.deliveryPlanVersion)===HEUKWOL_DELIVERY_PLAN_VERSION||isV3(meta);
+const chaptersFor = meta=>isV3(meta)?HEUKWOL_V3_CHAPTERS:HEUKWOL_CHAPTERS;
 const MAX_ATTEMPTS = 3; // 1판 종결 기준이자 2판 라운드 크기
 const mayGenerate = doc=>doc.status==='pending'&&(!doc.refundStatus||doc.refundStatus==='none')&&(doc.metadata.attempts||0)<MAX_ATTEMPTS;
 const CHAPTER_FIELDS = ['warning','interpretation','strategy'];
-const chapterComplete = c=>Boolean(c)&&CHAPTER_FIELDS.every(k=>typeof c[k]==='string'&&c[k].trim());
-const completeKeys = meta=>new Set((meta?.chapters||[]).filter(chapterComplete).map(c=>c.key));
+// 3판 장은 장면(scene)과 네오 작전(strategyPlan)까지 있어야 완성이다.
+const chapterComplete = (c,v3=false)=>Boolean(c)&&CHAPTER_FIELDS.every(k=>typeof c[k]==='string'&&c[k].trim())
+  &&(!v3||(typeof c.scene==='string'&&c.scene.trim()&&Boolean(c.strategyPlan)&&typeof c.strategyPlan==='object'));
+const completeKeys = meta=>new Set((meta?.chapters||[]).filter(c=>chapterComplete(c,isV3(meta))).map(c=>c.key));
 /** 전달 가능한 완성본인가: 27장 전부 세 칸이 채워졌고, 1판은 전체 40,000자 관문까지 통과. */
 export function isHeukwolComplete(meta) {
   const done=completeKeys(meta);
-  if(!HEUKWOL_CHAPTERS.every(c=>done.has(c.key)))return false;
+  if(!chaptersFor(meta).every(c=>done.has(c.key)))return false;
   return isV2(meta)||(meta.chapters||[]).reduce((n,c)=>n+(c.totalChars||0),0)>=HEUKWOL_MIN_CHARS;
 }
 // 실패로 닫힌 상담의 자동 환불 진행 상태. 화면은 이 값으로 환불 안내를 고른다.
@@ -77,7 +85,7 @@ function visible(doc) {
   const m=doc.metadata,status=doc.status==='success'?'completed':mayGenerate(doc)?'generating':'failed';
   const retryOpen=status==='failed'&&heukwolRetryWindowOpen(doc);
   return {ok:true,id:doc.executionKey,status,
-    completedChapters:completeKeys(m).size,totalChapters:HEUKWOL_CHAPTERS.length,year:m.input.year,
+    completedChapters:completeKeys(m).size,totalChapters:chaptersFor(m).length,year:m.input.year,
     ...(doc.status==='success'?{report:m.archive}:{}),
     ...(retryOpen?{retry:{available:true,refundAt:new Date(m.retryable.refundAt).toISOString(),sessionId:doc.executionKey}}
       :status==='failed'?{refundStatus:refundState(doc)}:{}),
@@ -95,16 +103,17 @@ async function closedFailure(userId,id,message) {
   return doc?.generationFailedAt&&doc.status!=='success'?json(visible(doc)):error(404,'RESULT_NOT_AVAILABLE',message);
 }
 // 아직 세 칸을 다 채운 본문이 없는 장. 예전 판이 건너뛴 장(skippedChapters)·한 칸만 받은 장도 다시 쓴다.
-const pendingChapters = meta=>{const done=completeKeys(meta);return HEUKWOL_CHAPTERS.filter(c=>!done.has(c.key));};
+const pendingChapters = meta=>{const done=completeKeys(meta);return chaptersFor(meta).filter(c=>!done.has(c.key));};
 async function completeHeukwol(env,userId,id,meta,stored) {
   const totalChars=stored.reduce((n,c)=>n+c.totalChars,0);
   // 1판만 전체 40,000자 관문을 둔다. 2판에서 분량은 치명이 아니다.
   if(!isV2(meta)&&totalChars<HEUKWOL_MIN_CHARS)throw new Error('HEUKWOL_REPORT_TOO_SHORT');
   if(!isHeukwolComplete({...meta,chapters:stored}))throw new Error('HEUKWOL_REPORT_INCOMPLETE');
   // 다시 쓴 장이 뒤에 붙어도 목차 순서로 묶는다.
-  const chapters=HEUKWOL_CHAPTERS.map(c=>stored.find(x=>x.key===c.key&&chapterComplete(x)));
+  const chapters=chaptersFor(meta).map(c=>stored.find(x=>x.key===c.key&&chapterComplete(x,isV3(meta))));
   const archive={title:`${meta.input.year} 흑월의 주의 시기`,year:meta.input.year,analysis:meta.analysis,chapters,totalChars,
     reportId:id,generatedAt:new Date().toISOString(),question:meta.input.question,
+    ...(isV3(meta)?{deliveryPlanVersion:HEUKWOL_DELIVERY_PLAN_VERSION_V3,questionDomain:meta.questionDomain||'general'}:{}),
     // 액땜 카드는 시작 때 저장한 값을 그대로 옮긴다(다시 계산하지 않는다). 키가 없는 옛 세션은 카드 없이 끝난다.
     ...(meta.remedyCases&&typeof meta.remedyCases==='object'?{remedyCases:meta.remedyCases}:{})};
   const completed=await completeServiceExecution(env,userId,{executionKey:id,reportId:id,result:archive,metadata:{...meta,chapters,archive}})
@@ -135,7 +144,11 @@ export async function advanceHeukwol(env,userId,id) {
       if(shinsalFactsPinned(meta,env,'heukwol'))trait.shinsalFacts=true;
       // 액땜 블록도 같은 방식이다: 시작 때 핀이 있고 플래그가 지금도 켜져 있을 때만 alternatives·closing 장에 붙는다.
       if(remedyFactsPinned(meta,env,'heukwol'))trait.remedyFacts=true;
-      const chapter=v2
+      const chapter=isV3(meta)
+        // 3판: 질문 원문은 생성기 안에서 1·26·27장 프롬프트에만 들어간다. 신살·액땜·Trait 블록은 쓰지 않는다.
+        ?await generateHeukwolChapterV3(env,meta.analysis,next,meta.input.question,chapters,undefined,{relaxed:(meta.attempts||0)>=1,
+          finalAttempt:(meta.attempts||0)>=HEUKWOL_V2_ATTEMPTS_PER_ROUND-1,repairIssue:meta.lastIssue||'',questionDomain:meta.questionDomain||''})
+        :v2
         ?await generateHeukwolChapter(env,meta.analysis,next,meta.input.question,chapters,undefined,{deliveryPlanVersion:HEUKWOL_DELIVERY_PLAN_VERSION,
           relaxed:(meta.attempts||0)>=1,finalAttempt:(meta.attempts||0)>=HEUKWOL_V2_ATTEMPTS_PER_ROUND-1,repairIssue:meta.lastIssue||'',...trait})
         :await generateHeukwolChapter(env,meta.analysis,next,meta.input.question,chapters,undefined,trait);
@@ -221,7 +234,11 @@ async function failHeukwolWaveV2(env,userId,id,owned,claimed,attempts,cause) {
 }
 /** A2 결정적 기본 장: LLM·질문 없이 계산 근거만으로 남은 한 장을 체크포인트한다. 마지막 장이면 완료 저장까지 한다. */
 async function fillHeukwolFallbackV2(env,userId,id,owned,meta,next,rounds,{changed,answer}) {
-  const chapters=[...(meta.chapters||[]).filter(c=>c.key!==next.key),buildHeukwolFallbackChapter(meta.analysis,next)];
+  const fallback=isV3(meta)
+    ?buildHeukwolV3FallbackChapter(meta.analysis,next,{evidence:heukwolV3ChapterEvidence(meta.analysis,next),
+      anchor:next.month?heukwolV3MonthAnchor(meta.analysis,next.month):null,flattenStrategy:flattenHeukwolStrategy})
+    :buildHeukwolFallbackChapter(meta.analysis,next);
+  const chapters=[...(meta.chapters||[]).filter(c=>c.key!==next.key),fallback];
   const saved=await ServiceExecutionTransaction.updateOne(owned,{$set:{'metadata.chapters':chapters,'metadata.attempts':0,'metadata.transientAttempts':0,'metadata.lastIssue':'',
     'metadata.chapterRounds':{...(meta.chapterRounds||{}),[next.key]:rounds},heartbeatAt:new Date()}}).catch(()=>null);
   if(saved?.modifiedCount!==1)return changed();
@@ -377,7 +394,9 @@ export async function handleHeukwolRoutes(request,env,recoveryAuth=null) {
     const card=prepared?.body?.preparedBirth?null:await ProfileCard.findOne({userId,profileId:input.profileId}).lean();
     if(!card&&!prepared?.body?.preparedBirth)return error(400,'PROFILE_REQUIRED','저장한 프로필을 선택해 주세요.');
     const birth=prepared?.body?.preparedBirth||heukwolProfileBirth(card);
-    const analysis=buildHeukwolAnalysis(birth,input.year,undefined,{env});
+    // B3: 3판은 2판 스위치와 3판 스위치가 모두 켜졌을 때만 새 세션에 핀한다(기본 OFF). 진행 중인 1·2판 세션은 핀한 판으로 끝난다.
+    const v3=heukwolDeliveryV2Enabled(env)&&heukwolReportV3Enabled(env);
+    const analysis=v3?buildHeukwolV3Analysis(birth,input.year,undefined,{env}):buildHeukwolAnalysis(birth,input.year,undefined,{env});
     // 액땜 케이스는 시작 때 한 번 핀과 카드 데이터를 정한다. 계산 실패는 카드만 빠지고 상담은 그대로 시작한다.
     const remedyPin=selectRemedyFacts(env,'heukwol');
     const remedyCases=remedyPin?heukwolRemedyCases(analysis):null;
@@ -395,7 +414,9 @@ export async function handleHeukwolRoutes(request,env,recoveryAuth=null) {
       profileId:input.profileId,sourceTransactionId:proof.transactionId||'',cost:pricing.cost,amountKRW:pricing.amountKRW,
       timeoutSeconds:3600,metadata:{input,inputHash,analysis,chapters:[],attempts:0,accessType:proof.source,
         // 새 세션만 2판. 진행 중인 1판 세션은 옛 동작으로 끝난다. 되돌리기: HEUKWOL_DELIVERY_V2_ENABLED=false
-        ...(heukwolDeliveryV2Enabled(env)?{deliveryPlanVersion:HEUKWOL_DELIVERY_PLAN_VERSION,chapterRounds:{},lastIssue:'',
+        // 되돌리기(3판): HEUKWOL_REPORT_V3_ENABLED 를 끄면 새 세션부터 2판. 3판은 질문 영역만 저장해 1·26·27장 밖으로 질문 원문을 넘기지 않는다.
+        ...(heukwolDeliveryV2Enabled(env)?{deliveryPlanVersion:v3?HEUKWOL_DELIVERY_PLAN_VERSION_V3:HEUKWOL_DELIVERY_PLAN_VERSION,chapterRounds:{},lastIssue:'',
+          ...(v3?{questionDomain:classifyHeukwolQuestionDomain(input.question)}:{}),
           // A2 결정적 기본 장: 플래그가 'true'일 때만 새 세션에 핀한다. 기본 OFF면 metadata 는 예전과 같다.
           ...(heukwolDeterministicFallbackEnabled(env)?{deterministicFallback:HEUKWOL_FALLBACK_VERSION}:{})}:{}),
         ...(selectTraitFirst(env)?{traitFirst:TRAIT_FIRST_META}:{}),

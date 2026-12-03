@@ -99,3 +99,40 @@ export function buildHeukwolFallbackChapter(analysis, chapter) {
   const content = [warning, interpretation, strategy, ...checkpoints].filter(Boolean).join('\n\n');
   return { key: chapter.key, title: chapter.title, ...texts, checkpoints, evidenceIds, content, totalChars: content.length, fallback: true };
 }
+
+// ── 3판 기본 장 (B3): 같은 플래그·핀을 쓰고, 3판 장 형태(scene·strategyPlan·evidenceIds)로 만든다. 질문 글은 쓰지 않는다. ──
+const V3_FALLBACK_PLAN = Object.freeze({
+  doNow: '이번 장의 결정 하나를 골라 기한·비용·사람을 한 줄씩 적어 둬.',
+  avoid: '조건이 글로 정리되기 전에 약속이나 돈부터 내놓지 마.',
+  stopSignal: '일정이 겹치거나 같은 문제가 이틀 연속 되풀이되면 멈추고 범위를 줄여.',
+  goSignal: '조건을 모두 글로 확인했고 일정에 여유가 생겼으면 그때 진행해.',
+});
+const V3_FALLBACK_CHECKS = Object.freeze(['결정 하나의 조건과 기한이 글로 적혀 있는지', '같은 문제가 이틀 넘게 되풀이되지 않는지', '일정과 몸 상태에 하루 이상 여유가 있는지']);
+const stripParen = label => String(label || '').replace(/\([^)]*\)/g, '').trim();
+/** 3판 결정적 기본 장. 반환 형태는 validateHeukwolChapterV3 결과와 같고 fallback:true 가 붙는다. */
+export function buildHeukwolV3FallbackChapter(analysis, chapter, { evidence, anchor = null, flattenStrategy } = {}) {
+  const items = (evidence?.items || []).slice(0, 2);
+  const missingLabels = evidence?.missingLabels || [];
+  const named = items.map(i => stripParen(i.label)).filter(Boolean);
+  const warning = join([
+    `${named[0] || '이 장의 근거'} 신호가 겹칠 때 서두르면 작은 일이 부담으로 커져.`,
+    '조건을 확인하기 전에 움직이지 마.',
+  ]);
+  const interpretation = join([
+    '이 장은 계산된 명식과 명반 근거만으로 정리한 기본 해설이에요.',
+    named.length ? `이 장에서 함께 보는 근거는 ${named.join('과 ')}예요.` : '',
+    anchor?.domainTitle ? `${chapter.month}월의 주경보는 ${anchor.domainTitle}이에요.` : '',
+    anchor?.boundaryDays?.length ? `${anchor.boundaryDays[0]}을 기준으로 흐름이 갈려요.` : '',
+    anchor?.lunarSplit?.length > 1 ? `${anchor.lunarSplit.map(s => `${s.label}(${s.from}~${s.to})`).join('과 ')}은 유월의 별과 궁이 달라서 따로 봐야 해요.` : '',
+    missingLabels.length ? `이번 계산에서는 ${missingLabels.join('·')} 근거가 빠져서, 남은 근거로만 정리했어요.` : '',
+    '전통 상징을 생활 점검으로 옮긴 해석이고, 특정한 사고나 손실을 예고하는 내용은 아니에요.',
+  ]);
+  const scene = `${chapter.title}과 관련된 결정을 앞두고 일정이 겹친 날, 상대가 오늘 안에 답을 달라고 재촉하는 장면을 떠올려 보세요. 그때 기한과 비용을 글로 받아 두면 서두른 결정을 하루 미룰 수 있어요.`;
+  const strategyPlan = { ...V3_FALLBACK_PLAN };
+  const strategy = typeof flattenStrategy === 'function' ? flattenStrategy(strategyPlan) : Object.values(strategyPlan).join('\n');
+  const checkpoints = [...V3_FALLBACK_CHECKS];
+  const evidenceIds = items.map(i => i.id);
+  const content = [warning, interpretation, scene, strategy, ...checkpoints].filter(Boolean).join('\n\n');
+  return { key: chapter.key, no: chapter.no, part: chapter.part, title: chapter.title, warning, interpretation, scene, strategy, strategyPlan,
+    checkpoints, evidenceIds, content, totalChars: content.length, fallback: true };
+}

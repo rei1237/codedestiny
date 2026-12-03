@@ -38,7 +38,7 @@ jest.unstable_mockModule('../../worker/lib/service-execution-task.js',()=>({
 }));
 const CHAPTERS=Array.from({length:27},(_,i)=>({key:`chapter-${i}`,title:`${i}장`}));
 jest.unstable_mockModule('../../worker/lib/heukwol-report.js',()=>({HEUKWOL_FEATURE_KEY:'heukwol-warning-consultation',HEUKWOL_CHAPTERS:CHAPTERS,HEUKWOL_MIN_CHARS:40000,
- HEUKWOL_DELIVERY_PLAN_VERSION:2,HEUKWOL_TRANSIENT_ATTEMPTS:4,isHeukwolTransientError:e=>e?.heukwolTransient===true,heukwolDeliveryV2Enabled:()=>true,heukwolRemedyCases:()=>null,
+ HEUKWOL_DELIVERY_PLAN_VERSION:2,HEUKWOL_V3_CHAPTERS:[],HEUKWOL_DELIVERY_PLAN_VERSION_V3:3,heukwolReportV3Enabled:()=>false,generateHeukwolChapterV3:async()=>{throw Error('unused');},classifyHeukwolQuestionDomain:()=>'general',heukwolV3ChapterEvidence:()=>({items:[],missing:[],missingLabels:[]}),heukwolV3MonthAnchor:()=>null,HEUKWOL_TRANSIENT_ATTEMPTS:4,isHeukwolTransientError:e=>e?.heukwolTransient===true,heukwolDeliveryV2Enabled:()=>true,heukwolRemedyCases:()=>null,
  generateHeukwolChapter:async(_env,_analysis,c)=>{calls++;
   if(transient.length)throw Object.assign(new Error(transient[0]),{heukwolTransient:true,heukwolIssue:transient.shift()});
   if(failKeys.get(c.key)>0){failKeys.set(c.key,failKeys.get(c.key)-1);throw Object.assign(new Error('mock reject'),{heukwolIssue:'HEUKWOL_CHAPTER_REGISTER'});}
