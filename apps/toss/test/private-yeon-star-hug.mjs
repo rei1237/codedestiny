@@ -15,7 +15,7 @@ export async function verifyYeonStarHug(origin,context){
   await page.getByText('로그인 없이 무료로 볼 수 있어요.').waitFor();
   await page.getByRole('button',{name:'마음 별자리 시작'}).click();
   await page.locator('section[aria-labelledby="gf-title-emotion"] button').first().click();
-  for(const step of ['name','date','time','confirm']){
+  for(const step of ['name','date','time','place','confirm']){
    await page.locator('#gf-title-'+step).waitFor();await next.click();
   }
   await page.locator('#star-hug-sign').selectOption('물고기자리');await next.click();
