@@ -52,4 +52,6 @@ GitHub가 `c1b6c5b5e8` 전달 때 표시한 루트 `package-lock.json` 알림을
 
 실결제·실모델·운영 DB 및 고객 이메일 원문을 개발 검증에 사용하지 않았다. 공개 전에는 상품별 소유 결과가 실제 보관함에서 다시 열리는지, 승인한 예산에서 제공자가 지급·발송을 확정했는지, 앱 공식 테스트 계정의 중단 후 복원이 가능한지 확인한다. 기존 고객 데이터 갱신이나 환불은 이번 수정에 필요한 마이그레이션이 아니다.
 
+12개 UI 언어 중 베트남어·힌디어·스페인어·프랑스어·독일어·네덜란드어·말레이어는 7개 홈에서 같은 영어 제목과 선택 버튼을 실제로 표시했다. `f5b00de0d5`에서 31개 항목씩 번역했다. 다른 사전 문구에는 영어와 같은 값이 남아 있어 전 상품의 현지어 제공 판정은 보류한다. [7언어·두 너비 수정 전](../../.tmp/grand-remaster-evidence/browser/service-journeys/home-languages-before.json) · [언어별 남은 검토량](../../.tmp/grand-remaster-evidence/browser/service-journeys/locale-english-equality.json)
+
 전 상품 독서 평가, 실제 이용자의 구매·재방문과 추천 의향, 앱 콘솔의 등록값 및 전문 감수자의 판단은 각각 다른 확인 항목이다. 원고의 품질과 비용의 근거는 [계산 검수](FORTUNE_LOGIC_AUDIT.md), [결제 검수](PAYMENT_AUDIT.md), [검증표](QA_MATRIX.md)에 연결했다.

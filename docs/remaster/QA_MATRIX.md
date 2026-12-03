@@ -8,13 +8,14 @@
 | 비공개 토스 상담·활동 30경로 | 비공개 검수본 `01a23cd0-05ab-7fb9-b0a3-9e2b603f5daf`에서 중도 이탈·같은 원문·다른 계정 차단·무료 활동을 재현 | 일반 상담 14개, 심화 상담 4개, 네오 8개, 무료 기능·모의 메일 4개가 모두 통과했다. [개별 실행 결과](../../.tmp/grand-remaster-evidence/toss/private-fixture/official-extra/outcomes.json) |
 | 일반 웹 최종 출력 | `npm run build:cf`, `node scripts/seo-audit.mjs --source=out --crawl-sitemap`, `node scripts/verify-sitemap-canonical.mjs --dist=dist` | 정적 HTML 1,996개, 사이트맵 1,118개, 내부 연결이 없는 URL·색인 누락·리디렉션 링크 0. 실제 출력의 웹툰 14편 130컷이 원화 설명과 일치했다. [검색 결과](../../.tmp/grand-remaster-evidence/seo/final-7eb/seo-audit-report-out.md) · [배포 HTML 130컷](../../.tmp/grand-remaster-evidence/browser/service-journeys/webtoon-deployment-130.json) |
 | 중간 통합 회귀 | `npm run check:fast`와 `npm run check:pre-push` | `3b1ec618b6`와 `9ef19853d2` 각각에서 Node 6,425건, Jest 9,505건 통과. 조건부 각 1건 생략. 결제·인증 78항목 통과. [첫 검증](../../.tmp/grand-remaster-evidence/qa/3b-full.log) · [누적 검증](../../.tmp/grand-remaster-evidence/qa/9ef-full.log) |
+| 원석 타로 12언어 | 실제 웹에서 원석 문지르기·로그인 복귀·무료 진입·다섯 장 펼치기와 원래 Worker 응답을 대조 | 12언어 60장, 각 언어의 쿼리·저장값·쿠키 선택 36경로, 78개 원화, 한국어 원문 34항목을 확인했다. 한국어 결과 전체 8,462자의 SHA-256이 일치했다. 213/213 검증. 4개 너비에서 수정 전 겹친 네 쌍이 모두 분리됐다. [텍스트·카드·권한 검증](../../.tmp/grand-remaster-evidence/browser/service-journeys/crystal-locales/comparison.json) · [너비별 키보드·배치 비교](../../.tmp/grand-remaster-evidence/browser/service-journeys/crystal-locales/layout-preview/results.json) |
 | Windows 사설 AIT 한 파일의 전 경로 | 공식 검수 명령 130개와 원본별 해시 대조 | 130/130 통과. 28상품은 하나의 개별 명령에서 실행하며, 동일 번들의 모의 전문가 구매·소유자 재열람과 무료·도구 동선이 포함된다. [명령별 로그](../../.tmp/grand-remaster-evidence/toss/agent-fixes/private-archive-matrix/final-130/summary.json) |
 | 앱인토스 모의 회귀 | `npm test --prefix apps/toss`, 로컬 루프백과 모의 네이티브 SDK | 초기 1,818건에 원화·패키징 검사를 더한 실행에서 **1,821/1,821** 통과, 생략 0. [실행 결과](../../.tmp/grand-remaster-evidence/qa/f205-toss-suite.log) |
 | 로그인한 사용자와 첫 화면 | 세 개 서비스의 한국어 데스크톱·한국어/영어 휴대폰, 익명과 계정 교체, 저장 본문 재열람 | 수정 전 로그인 화면의 9/9에서 React 418이 발생했고 수정 후 0/9였다. 저장 원문 4/4의 해시가 같았고 실제 생성·과금은 0이었다. 서버 스냅샷·지연 응답·로그아웃 Node 회귀 13/13. [전후 비교](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-owned-hydration-comparison.json) |
 | 발견·진입·가격 | `node docs/remaster/build-service-inventory.mjs --check` | 서비스 발견 133행, 서버 상품 176키. 등록 전용·과거 키를 포함한다. 상품 분류에서 누락·모호한 항목 0. [원장](SERVICE_INVENTORY.md) |
 | 웹 서비스별 여정 | 일반 웹 Chromium에서 직접 URL, 홈 검색·셸, 생년 입력, 합성 소유 계정의 보관함을 조작 | 원장 ID 133/133을 확인했다. 직접 주소 100개를 105개 ID가 공유한다. 추가 10개 시나리오와 사주 결과 7개, 무료 여정 4개를 독립 재실행했다. [133행과 관찰 단계](SERVICE_JOURNEYS.md) |
 | 직접 진입·결과 보존 | 모바일·데스크톱의 MBTI·전생, 동일/다른 계정·로그아웃·프로필 변경 시 뇌구조 | 실제 검색·직접 주소 8/8, 지연 로더 11/11, 뇌구조·보관함 회귀 묶음 46/46 |
-| 결과·도구 사용·기존 구매 재열람 | 일반 웹/셸/독립 컴포넌트의 고유 ID 55개. 토스·Android 검수본을 포함해 각 서비스의 기능을 최소 한 환경에서 실행 | 총 133/133. 운세·해석 109, 연재·게임·활동 15, 지원·도구 9. 운영 결제·실제 LLM 호출은 별도. [서비스별 환경과 근거](SERVICE_JOURNEYS.md) |
+| 결과·도구 사용·기존 구매 재열람 | 일반 웹/셸/독립 컴포넌트의 고유 ID 56개. 토스·Android 검수본을 포함해 각 서비스의 기능을 최소 한 환경에서 실행 | 총 133/133. 운세·해석 109, 연재·게임·활동 15, 지원·도구 9. 운영 결제·실제 LLM 호출은 별도. [서비스별 환경과 근거](SERVICE_JOURNEYS.md) |
 | 정기 메일 재시도 | 공급자가 첫 접수 응답을 유실한 상황에서 다시 발송 | 2개 집중 스위트 21/21. 설정 장애·공통 예산·수신 거부를 함께 검사한 6개 스위트는 49/49. 포함 관계가 있다. |
 | 결제 V2 | `npm run test:jest -- --runInBand --silent --testPathPatterns=payments-v2.` | 40스위트 999/999. 주문·지급·환불 경합·재시도 등 모의 검사 |
 | 계정 단위 구매 | `npm run verify:test-account-payment-flow`, `npm run verify:test-account-all-paid-services` | 개별 175/175, 이 범위를 포함한 전수 검수 567/567. 합성 계정, 메모리 DB, 모의 제공자. 기존 계정 인자와 URI 차단 3/3 |
@@ -30,6 +31,7 @@
 | 의존성 보안 | GitHub Dependabot GET, 정본·설치본·패치 후보 모듈의 실제 스키마와 인덱스 비교 | 시작 시 100건. Worker 런타임 Mongoose의 Critical 1건·High 2건에 패치 적용, 새 잠금 파일 `npm ci` 1,413개 설치, 격리 Worker 591/591. 개발 의존성 Critical 2건은 추가 확인. [경고와 패치 근거](ISSUE_REGISTER.md) |
 | 통합 개발 검증 | `npm run check:fast -- --base=origin/main --plan`과 같은 범위의 `check:fast` | 고위험 단계 종료 0. Node 6,418 통과·조건부 1건 생략, Jest 531개 스위트 9,503 통과·1건 생략. 타입 검사·Worker 빌드·결제 가드 포함. 뒤에 추가된 수정은 별도 대상 검사로 검증 |
 | 일반 웹 빌드 | `npm run build:cf` + 배포 폴더 SEO 검사 | Next 1,966페이지 생성. 배포용 HTML 1,996개·감사 경로 1,128개·색인 1,118 URL. 고아·불필요 색인·canonical 리다이렉트 0건 |
+| 지역별 언어 범위 | 12개 언어의 키, 한국어 원문과 4단어 이상 영어 정본이 있는 5,858개 키의 값 일치 여부, 공개 문서의 HTML·제목·canonical 검사 | 번역 사전 12종 각각 15,608개 키. 7언어 홈 항목 31개씩을 번역한 뒤에도 영어와 문자열이 같은 값이 언어당 2,636~2,650개다. 고유명·공유 문구도 포함할 수 있어 수동 검수 대상 수로 본다. 4단어 기준이라 짧은 버튼의 변화를 모두 세지는 않는다. [언어별 실측](../../.tmp/grand-remaster-evidence/browser/service-journeys/locale-english-equality.json) |
 | 검색·언어·성능 | 사이트맵·메타·대표 URL과 로컬 브라우저 측정 | [마케팅 검수](MARKETING_AUDIT.md) · [화면 측정](DESIGN_SYSTEM.md) |
 
 ## 사용자 시나리오와 검증 방법
