@@ -81,12 +81,15 @@ async function heldFailure(env,userId,id) {
   const saved=await readOwned(env,userId,id);
   return json({...(saved?visible(saved):{}),ok:false,code:'HEUKWOL_DELIVERY_FAILED',message:RETRY_FAILED_MESSAGE},{status:503});
 }
+const partialChapters = meta=>{const done=new Map((meta.chapters||[]).filter(c=>chapterComplete(c,true)).map(c=>[c.key,c]));return HEUKWOL_V3_CHAPTERS.map(c=>done.get(c.key)).filter(Boolean);};
 function visible(doc) {
   const m=doc.metadata,status=doc.status==='success'?'completed':mayGenerate(doc)?'generating':'failed';
   const retryOpen=status==='failed'&&heukwolRetryWindowOpen(doc);
   return {ok:true,id:doc.executionKey,status,
     completedChapters:completeKeys(m).size,totalChapters:chaptersFor(m).length,year:m.input.year,
     ...(doc.status==='success'?{report:m.archive}:{}),
+    // 3판은 생성 중에도 저장이 확인된 장을 차례대로 돌려줘 화면이 도착한 장부터 보여 준다(소유자 조회 경로에서만, 2판 응답은 그대로).
+    ...(status==='generating'&&isV3(m)?{partialChapters:partialChapters(m)}:{}),
     ...(retryOpen?{retry:{available:true,refundAt:new Date(m.retryable.refundAt).toISOString(),sessionId:doc.executionKey}}
       :status==='failed'?{refundStatus:refundState(doc)}:{}),
     recordsHref:`/heukwol/?result=${encodeURIComponent(doc.executionKey)}`};

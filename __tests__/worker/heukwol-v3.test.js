@@ -235,6 +235,22 @@ describe('3판 라우트·플래그', () => {
     expect(refunds).toBe(0);
   });
 
+  test('생성 중 3판 응답은 저장된 장을 차례대로 돌려주고, 2판 응답에는 부분 장이 없다', async () => {
+    rows.clear();
+    let data = await (await start(ON, { ...body, requestId: 'heukwol-v3-partial' })).json();
+    for (let i = 0; i < 3 && data.status === 'generating'; i++) data = await (await advanceHeukwol(ON, 'owner', data.id)).json();
+    expect(data.status).toBe('generating');
+    const keys = data.partialChapters.map(c => c.key);
+    expect(keys.length).toBe(data.completedChapters);
+    expect(keys.length).toBeGreaterThan(0);
+    expect(keys).toEqual(R.HEUKWOL_V3_CHAPTERS.map(c => c.key).filter(k => keys.includes(k)));
+    expect(data).not.toHaveProperty('report');
+    rows.clear(); llm = () => null;
+    const v2 = await (await start({}, { ...body, requestId: 'heukwol-v2-partial' })).json();
+    expect(meta(v2.id).deliveryPlanVersion).toBe(2);
+    expect(v2).not.toHaveProperty('partialChapters');
+  });
+
   test('계산 블록이 빠져도 27장을 채우고 빠진 근거를 본문에서 밝힌다', async () => {
     const data = await (await start(ON)).json();
     const boom = () => { throw new Error('INJECTED'); };
