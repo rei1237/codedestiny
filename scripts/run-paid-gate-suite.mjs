@@ -136,6 +136,7 @@ const SUITE = [
   { run: "npm run verify:llm-token-usage", why: "AI 상담 가드는 어느 워크플로에도 걸려 있지 않아 조용히 낡았다 — 결제창 라벨이 'AI 상담' → '전문가 상담' 으로 바뀐 뒤 ziwei·karma 가드가 오래 빨간불이었는데 CI 가 안 돌리니 아무도 몰랐다." },
   { run: "npm run verify:llm-generation-resilience", why: "LLM 생성 내성." },
   { run: "npm run verify:paid-llm-delivery", why: "유료 LLM 전달 계약(S5): 결제+LLM 을 쓰는 worker 파일이 계약 밖이거나, 계약 서비스가 공용 환불 경로를 참조하지 않거나, LLM 판매 키·복구 어댑터가 빠지면 실패. 결제 후 결과 미전달·미환불이 반복된 2026-11 사고의 재발 방지." },
+  { run: "npm run verify:paid-llm-queue-coverage", why: "결제→큐 디스패치 불변식(2026-12-03): LLM 판매 키가 전부 큐 경로(prepared·narrative·채널)에 있거나 근거 있는 예외인지, 큐 상품이 per_use 인지, 확정·이용권·월정석·재지급 디스패치와 10분 cron 감시 배선이 살아 있는지. 빠지면 결제 뒤 클라이언트가 사라졌을 때 생성이 시작되지 않는다." },
   { run: "npm run verify:workers-ai-fallback", why: "Workers AI 폴백 체인." },
   { run: "npm run verify:analysis-basis-contract", why: "분석 근거 계약." },
   { run: "npm run verify:astrology-sectioned", why: "점성술 섹션 생성." },

@@ -464,6 +464,11 @@ on:
       # 서술형 엔진 10종 공용 엔진·다시 시도/환불 라우트·서비스 전달 파일
       - "worker/lib/paid-narrative-delivery.js"
       - "worker/lib/paid-narrative-intent.js"
+      # 결제→큐 디스패치 불변식 가드(verify:paid-llm-queue-coverage)의 입력(2026-12-03). prepared 로더 표·큐 서비스
+      #    목록·감시 경보 코드를 이 셋에서 읽는다 — 셋만 고친 커밋에서도 가드가 깨어나야 한다.
+      - "worker/lib/ggul-prepared-delivery.js"
+      - "worker/lib/ggul-delivery-adapters.js"
+      - "worker/lib/ggul-delivery-notifications.js"
       - "worker/lib/paid-narrative-recovery-task.js"
       - "worker/routes/paid-narrative-retry.js"
       - "worker/lib/tarot-oracle-delivery.js"
