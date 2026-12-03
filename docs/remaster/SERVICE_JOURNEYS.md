@@ -63,138 +63,138 @@
 
 무료 정책·홈 표기·판매 원장을 같은 ID별로 대조하면, 무료/무료 시작 근거만 있는 서비스 59개, 현재 유료 상품 근거만 있는 서비스 34개, 양쪽 7개, 추가 판정이 필요한 항목 33개다. 무료 또는 무료 시작 근거가 있는 서비스는 66개, 신규 유료 상품 근거가 있는 서비스는 41개다. 무료와 유료가 함께 있는 ID는 휴먼 디자인·음악·작명·손금·기본 사주 궁합 무료 입구·사주 수호신·영냥이다. 종료된 판매나 등록용 키를 신규 상품으로 세지 않았다. 각 행의 근거 파일은 `.tmp/grand-remaster-evidence/browser/service-journeys/service-policy-coverage.json`이다.
 
-| 서비스 ID | 1차 진입 | 직접 주소 또는 확인한 셸 대상 | 상세 시나리오 | 결과나 도구 동작을 확인한 환경 |
+| 서비스 ID | 1차 진입 | 직접 주소 또는 확인한 셸 대상 | 확인한 조작과 결과 | 결과나 도구 동작을 확인한 환경 |
 |---|---|---|---|---|
-| `animal-destiny` | 직접 화면 | `/saju/animal-destiny/` | — | [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/animal-destiny.log) |
-| `animal-totem` | 셸 모달 | `animalTotemOverlay` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/totem.log) |
-| `astrology` | 셸 모달 | `astroModalOverlay` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/agent-fixes/guest-calculators-stable.log) · [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/astro-reading.log) |
-| `astrology-ai` | 직접 화면 | `/astrology-ai` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-verified-experts/expert-purchase.log) |
-| `bias-destiny` | 직접 화면 | `/saju/destiny-bias` | — | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/remaining-commerce-and-readings.json) |
-| `blood-type` | 직접 화면 | `/blood-type-app` | B형 리딩 열기와 AB형 궁합 선택 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) |
-| `business-api` | 직접 화면 | `/business/api/` | — | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/remaining-commerce-and-readings.json) |
-| `career-style` | 직접 화면 | `/saju/career-style/` | 두 합성 프로필·시간 미상, 결과와 재로그인 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-verified-experts/studio-career.log) |
-| `consultation-webtoons` | 직접 화면 | `/consultations/` | — | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) |
-| `cosmic-soul-meditation` | 로그인 화면 | `/cosmic-soul-meditation.html` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-cosmic.log) |
-| `destiny-compass` | 직접 화면 | `/destiny-compass/` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-compass.log) |
-| `destiny-compass-crossroads` | 공유 화면 | `/destiny-compass/` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-compass.log) |
-| `destiny-compass-deep-report` | 공유 화면 | `/destiny-compass/` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-compass.log) |
-| `destiny-compass-future-sim` | 공유 화면 | `/destiny-compass/` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-compass.log) |
-| `destiny-compass-life-voyage` | 공유 화면 | `/destiny-compass/` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-compass.log) |
-| `destiny-meeting-place` | 직접 화면 | `/saju/destiny-meeting-place` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/meeting-place.log) |
-| `destiny-poker` | 직접 화면 | `/destiny-poker` | — | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) |
-| `dream` | 직접 화면 | `/dream/` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/public-readings.log) |
-| `dream-psycho-analysis` | 셸 모달 | `psychoDreamModalOverlay` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-final-qa/dream.log) |
-| `energy-travel` | 프로필 결과 카드 | `energyCoordCard` | 실제 공개 계산의 에너지 원정 리포트 9,452자 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 공개 AIT](../../.tmp/grand-remaster-evidence/toss/portable/public-qa/sections.log) |
-| `face-reading` | 직접 화면 | `/animal/physio` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/face.log) |
-| `famous-saju` | 직접 화면 | `/insights/famous-saju/` | — | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) |
-| `flower` | 직접 화면 | `/flower/` | — | [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/flower-studio.log) |
-| `fortune-chat` | 직접 화면 | `/fortune-chat/` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/letter.log) |
-| `fortune-fish` | 직접 화면 | `/fortune-teller-fish` | — | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) |
-| `fortune-prompt-hub` | 직접 화면 | `/fortune/prompt-hub/` | — | [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/prompt-hub.log) |
-| `fortune-tea-house` | 직접 화면 | `/fortune-tea-house/` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/room-tea.log) |
-| `free-fortune-index` | 직접 화면 | `/free/` | — | [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/free-hub.log) |
-| `fusion-fortune` | 저장본 다시 읽기 | `/fusion-fortune/` | 36,672자·마지막 문단 표시. 추가 모델 호출·결제·차감 0 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-verified-experts/expert-purchase.log) |
-| `geomancy-oracle` | 셸 경로 전환 | `/geomancy-oracle-v4.html` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-after-navigation/geomancy.log) |
-| `health-rhythm` | 프로필 결과 카드 | `healthReportCard` | 실제 공개 계산의 명리 헬스 리포트 3,767자 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 공개 AIT](../../.tmp/grand-remaster-evidence/toss/portable/public-qa/sections.log) |
-| `heukwol-consult` | 직접 화면 | `/heukwol/` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/heukwol.log) |
-| `heukwol-story` | 직접 화면 | `/heukwol/#heukwol-story` | — | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) |
-| `home-widget` | 직접 화면 | `/app/home-widget/` | — | [토스 공개 AIT](../../.tmp/grand-remaster-evidence/toss/portable/public-qa/widget.log) |
-| `human-design` | 직접 화면 | `/human-design/` | — | [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/human-design.log) |
-| `hwatu-life` | 직접 화면 | `/oracle/hwatu-life/` | — | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) |
-| `ifa-oracle` | 직접 화면 | `/ifa-oracle.html` | — | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/public-readings.log) |
-| `island-consult` | 직접 화면 | `/island-consult/` | — | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-results-owned.json) |
-| `juyuk-turtle` | 셸 모달 | `juyukModalOverlay` | 홈의 깨진 링크를 재현. 셸에서 질문·길게 누르기·점괘 본문 확인 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-turtle.log) |
-| `karma-destiny-ai` | 직접 화면 | `/karma-destiny-ai/` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-verified-experts/expert-purchase.log) |
-| `kemet-oracle` | 셸 모달 | `kemetOracleOverlay` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-kemet.log) |
-| `lenormand-six` | 공유 화면 | `/tarot/prompt-maker/` | — | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) |
-| `life-book-ai` | 직접 화면 | `/life-book-ai/` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/life-reading.log) |
-| `life-fortune-report` | 직접 화면 | `/premium-unlock/` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/life-reading.log) |
-| `life-skill-tree` | 프로필 결과 카드 | `skillTreeCard` | 실제 공개 계산의 스킬 트리 2,127자 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 공개 AIT](../../.tmp/grand-remaster-evidence/toss/portable/public-qa/sections.log) |
-| `love-code` | 직접 화면 | `/saju/love-simulation/` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/agent-fixes/love-code-stable.log) |
-| `love-secret-ai` | 직접 화면 | `/love-secret-ai/` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-verified-experts/expert-purchase.log) |
-| `luck-sync-diary` | 직접 화면 | `/diary/` | — | [토스 공개 AIT](../../.tmp/grand-remaster-evidence/toss/agent-fixes/diary-secret-public.log) |
-| `manse` | 직접 화면 | `/manse/` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/agent-fixes/guest-calculators-stable.log) · [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/free-calculations.log) |
-| `master-love-codex` | 직접 화면 | `/master-love-codex/` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/codex.log) |
-| `master-love-codex-compat` | 공유 화면 | `/master-love-codex/` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/codex.log) |
-| `maya` | 직접 화면 | `/maya/` | 선택일을 바꿔 장기력 13.0.0.0.0과 다음 날 확인 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) |
-| `mbti-animal-compat` | 무료 결과 | 모든 운세 → MBTI → `openMbtiModal` | INFP × ENTJ, 66%, 633자 | [웹·원본 셸](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) |
-| `mini-games` | 직접 화면 | `/mini-games/` | — | [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/mini-games.log) |
-| `moonlit-lotus` | 직접 화면 | `/moonlit-lotus/` | — | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) |
-| `music` | 직접 화면 | `/music/` | — | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) |
-| `nakshatra` | 직접 화면 | `/nakshatra/` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-mansion-reading.log) |
-| `nakshatra-ai` | 직접 화면 | `/nakshatra/ai` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-mansion-ai.log) |
-| `nakshatra-compat` | 직접 화면 | `/nakshatra/compat/` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-mansion-reading.log) |
-| `nakshatra-dasha-map` | 직접 화면 | `/nakshatra/dasha-map/` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-final-qa/studio-mansion-reports.log) |
-| `nakshatra-lord-report` | 직접 화면 | `/nakshatra/lord-report/` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-final-qa/studio-mansion-reports.log) |
-| `nakshatra-muhurta` | 직접 화면 | `/nakshatra/muhurta/` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-final-qa/studio-mansion-reports.log) |
-| `nakshatra-vvip-codex` | 직접 화면 | `/nakshatra/vvip` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-final-qa/studio-mansion-reports.log) |
-| `naming-ai` | 직접 화면 | `/naming-ai/` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/naming.log) |
-| `neo-consultation` | 직접 화면 | `/neo-consultation/` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/neo-email.log) |
-| `neo-education` | 직접 화면 | `/neo-education/` | — | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-results-owned.json) |
-| `neo-letter` | 공유 화면 | `/fortune-chat/?character=neo` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/letter.log) |
-| `neo-operation-room` | 직접 화면 | `/neo-operation-room/` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/room-neo.log) |
-| `neville-meditation` | 로그인 복귀·무료 실습 | `/neville-meditation.html` | 익명 복귀 주소, 계정 사용 시 30분 코스 시작 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-neville.log) |
-| `new-year-ai` | 직접 화면 | `/new-year-ai-consultation/` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-verified-experts/expert-purchase.log) |
-| `novel` | 직접 화면 | `/codedestiny-novel.html` | — | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) |
-| `olympus-oracle` | 무료 결과 | `/olympus/` | 게스트 생일 입력 → 오늘의 신탁, API 0회 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-olympus.log) |
-| `omikuji` | 직접 화면 | `/emoi_omikuji_v2.html` | — | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) |
-| `palm-reading` | 직접 화면 | `/palm-reading` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/palm.log) |
-| `past-life-face` | 합성 이미지 결과 | 모든 운세 → 전생 → `openPastLifeFaceApp` | 전생 관상 전용 사진 선택창. 고정 좌표 결과 1,946자 | [웹·원본 셸](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/face.log) |
-| `personal-charm` | 프로필 결과 카드 | `specialCharmCard` | 실제 공개 계산의 매력 풀이 7,183자 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 공개 AIT](../../.tmp/grand-remaster-evidence/toss/portable/public-qa/sections.log) |
-| `pet-saju` | 직접 화면 | `/pet-saju.html` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/agent-fixes/guest-calculators-stable.log) · [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/free-calculations.log) |
-| `physiognomy` | 직접 화면 | `/physiognomy/` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/face.log) |
-| `points` | 직접 화면 | `/points/` | — | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/remaining-commerce-and-readings.json) |
-| `psychotest` | 직접 화면 | `/psychotest/` | — | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) |
-| `quantum-saju` | 프로필 결과 카드 | `quantumCard` | 실제 공개 계산의 퀀텀 명리 5,809자 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 공개 AIT](../../.tmp/grand-remaster-evidence/toss/portable/public-qa/sections.log) |
-| `records` | 직접 화면 | `/records/` | 브랜드·소유자·완료 상태별 저장 목록을 모의 데이터로 검증 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/remaining-commerce-and-readings.json) |
-| `relationship-boundaries` | 프로필 결과 카드 | `villainCard` | 실제 공개 계산의 관계 패턴 2,206자 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) |
-| `relationship-boundary-test` | 직접 화면 | `/relationship-boundary-test/` | — | [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/paid-family-relationship.log) |
-| `royal-tea-oracle` | 셸 경로 전환 | `/royal-tea-oracle.html` | — | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-royal-tea.log) |
-| `saju` | 직접 화면 | `/saju/basic/play` | DOM에서 출생 날짜·달력·시간 선택 후 원래 계산 입력/결과 연결 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 공개 AIT](../../.tmp/grand-remaster-evidence/toss/portable/public-qa/sections.log) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/saju-dashboard.log) |
-| `saju-brain` | 프로필 결과 카드 | 모든 운세 → 사주 → `destinyAnatomyCard` | 같은 계정 캐시 갱신 뒤에도 운명 구조도 제목·원국별 한 줄 풀이 표시 | [웹·원본 셸](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/free-hub.log) |
-| `saju-compat-basic-free` | 무료 미리보기 | 사주 결과 → `compatCard` | 상대 생일 입력 후 68/100·B급 | [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/free-hub.log) |
-| `saju-compat-premium` | 직접 화면 | `/saju/compatibility/` | — | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-results-owned.json) |
-| `saju-compatibility` | 소유 보관함 재열람 | `/ggulggul/?action=openSajuCompatArchive` | 원 구매의 모의 기록 12,686자, 상세 → 목록 복귀 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) |
-| `saju-crystals` | 직접 화면 | `/saju/crystals/` | — | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/remaining-commerce-and-readings.json) |
-| `saju-fpti` | 직접 화면 | `/saju-fpti/` | 합성 프로필 무료 결과, 과거 구매 결과와 소유자 전환 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/fpti-deep.log) |
-| `saju-guardian` | 직접 화면 | `/saju-guardian` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-after-navigation/birth-readings.log) |
-| `saju-image-prompts` | 프로필 결과 카드 | `aiPromptCard` | 물상·아바타 등 사주 이미지 프롬프트 5,064자. 외부 이미지 생성 미실행 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/saju-dashboard.log) |
-| `saju-recipe-comics` | 직접 화면 | `/recipes/` | — | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) |
-| `saju-sibyl` | 직접 화면 | `/saju/sibyl/` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/agent-fixes/sibyl-public-stable.log) |
-| `secret-house` | 직접 화면 | `/secret-house_real.html` | — | [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/star-and-secret/secret-house.log) |
-| `stonehenge-runes` | 셸 경로 전환 | `/oracle/rune/` | — | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/public-readings.log) |
-| `sukuyo` | 셸 모달 | `sukuyoModalOverlay` | — | [웹·원본 셸](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) |
-| `sukuyo-compatibility-ai` | 직접 화면 | `/sukuyo-compatibility-ai/` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-after-navigation/sukuyo-expert.log) |
-| `tarot` | 셸 모달 | `tarotModalOverlay` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/core-tarot.log) |
-| `tarot-celestial-harmony` | 직접 화면 | `/celestial-harmony.html` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/public-readings.log) |
-| `tarot-crystal-soul` | 직접 화면 | `/tarot/crystal-soul/` | — | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/public-readings.log) |
-| `tarot-healing` | 직접 화면 | `/tarot/healing/` | — | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/core-tarot.log) |
-| `tarot-ijik` | 직접 화면 | `/tarot-ijik.html` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/public-readings.log) |
-| `tarot-love-relationship` | 셸 모달 | `tarotLoveOverlay` | — | [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/paid-tarot-relationship.log) |
-| `tarot-mindscan` | 직접 화면 | `/tarot/mindscan/` | — | [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/paid-tarot-mindscan.log) |
-| `tarot-numerology` | 직접 화면 | `/tarot/numerology/` | 직업 질문·생일 입력, 5장 선택과 카드명 확인 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/public-readings.log) |
-| `tarot-prompt-maker` | 직접 화면 | `/tarot/prompt-maker` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-after-navigation/paid-tarot.log) |
-| `tarot-reunion` | 셸 모달 | `tarotReunionOverlay` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/public-readings.log) |
-| `tarot-self-esteem` | 직접 화면 | `/tarot/self-esteem/` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/core-tarot.log) |
-| `tarot-year-fortune` | 셸 모달 | `tarotYearFortuneOverlay` | — | [Android 설치본](../../.tmp/grand-remaster-evidence/android/optimized-year-outcomes.json) |
-| `tin-oracle` | 직접 화면 | `/oracle/sikojen-povailu/` | — | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/public-readings.log) |
-| `today-hub` | 직접 화면 | `/today/` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-final-qa/studio-today.log) |
-| `vedic` | 셸 경로 전환 | `/vedic-astrology.html` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/agent-fixes/guest-calculators-stable.log) · [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/vedic-reading.log) |
-| `vedic-ai` | 직접 화면 | `/vedic-ai` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-verified-experts/expert-purchase.log) |
-| `yeon-star-hug` | 직접 화면 | `/yeon-star-hug/` | — | [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/star-and-secret/yeon-star-hug.log) |
-| `yeongnyangi` | 직접 화면 | `/yeongnyangi/` | 16종 무료 운세의 선택 화면·질문 폼·모의 결과 경로 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/yeongnyangi-spread.log) |
-| `yeongnyangi-daily` | 공유 화면 | `/yeongnyangi/room/#daily` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/yeongnyangi-products.log) |
-| `yeongnyangi-faq` | 직접 화면 | `/yeongnyangi/faq/` | 환불·생성 실패 질문 펼치기 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) |
-| `yeongnyangi-horary` | 공유 화면 | `/yeongnyangi/fortune/?mode=horary` | — | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/question-sky.log) |
-| `yeongnyangi-library` | 직접 화면 | `/yeongnyangi/library/` | 소유 계정의 저장 항목과 스크롤 복원, 타 계정 분리 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/yeongnyangi-products.log) |
-| `yeongnyangi-prashna` | 공유 화면 | `/yeongnyangi/fortune/?mode=prashna` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/question-sky.log) |
-| `yeongnyangi-room` | 직접 화면 | `/yeongnyangi/room/` | — | [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/yeongnyangi-room.log) |
-| `yeongnyangi-room-daily-tarot` | 직접 화면 | `/yeongnyangi/room/#daily-tarot` | 출석 권한 확인과 카드 공개, 날짜별 상태 | [독립 컴포넌트](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) |
-| `yeongnyangi-season` | 직접 화면 | `/yeongnyangi/season-1/` | — | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-season.log) |
-| `yeongnyangi-sorting-hat` | 화면·앵커·결과 | `/yeongnyangi/room/#sorting-hat` | 일반 웹에서 앵커, 여섯 기숙사 결과와 재선택 | [독립 컴포넌트](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) |
-| `yeoni-beauty` | 직접 화면 | `/yeoni-beauty/` | — | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-results-owned.json) |
-| `yoga-guru` | 로그인 화면 | `/yoga-guru.html` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-yoga.log) |
-| `ziwei` | 직접 화면 | `/ziwei/chart` | 합성 출생 시각으로 명반 계산 | [토스 공개 AIT](../../.tmp/grand-remaster-evidence/toss/portable/public-qa/sections.log) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-final-qa/studio-ziwei-deep.log) |
-| `ziwei-ai` | 직접 화면 | `/ziwei-ai` | — | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-verified-experts/expert-purchase.log) |
-| `ziwei-deep-report` | 별도 브라우저 검사 | — | 15장 합성 저장본 재열람과 중단 후 복구 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-final-qa/studio-ziwei-deep.log) |
-| `ziwei-island` | 직접 화면 | `/destiny-island.html` | — | [토스 공개 AIT](../../.tmp/grand-remaster-evidence/toss/portable/public-qa/island.log) |
+| `animal-destiny` | 직접 화면 | `/saju/animal-destiny/` | 윤달·시간 미상 동물 명식에서 10개 탭과 6개 장을 열고 궁합과 입력 화면으로 돌아감 | [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/animal-destiny.log) |
+| `animal-totem` | 셸 모달 | `animalTotemOverlay` | 심화 토템 입력 복원, 모의 구매, 생성 중 이탈, 구매기록에서 같은 원문·1회 생성, 다른 계정 차단 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/totem.log) |
+| `astrology` | 셸 모달 | `astroModalOverlay` | 게스트가 행성 차트와 공개 점성술 리포트를 읽음 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/agent-fixes/guest-calculators-stable.log) · [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/astro-reading.log) |
+| `astrology-ai` | 직접 화면 | `/astrology-ai` | 상담별 원래 폼을 작성해 모의 주문·생성을 각 1회 완료하고, 앱 재진입 후 같은 원문과 다른 계정 차단을 확인 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-verified-experts/expert-purchase.log) |
+| `bias-destiny` | 직접 화면 | `/saju/destiny-bias` | 최애 멤버 검색 후 합성 생일로 케미를 계산하고 멤버 이름·점수·본문을 확인했다. | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/remaining-commerce-and-readings.json) |
+| `blood-type` | 직접 화면 | `/blood-type-app` | B형의 오늘 해석을 열고 궁합 탭에서 상대 AB형을 선택했다. | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) |
+| `business-api` | 직접 화면 | `/business/api/` | 기업 API의 상품을 직접 바꾸며 가상 입력과 공개 응답 JSON 예시를 읽었다. | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/remaining-commerce-and-readings.json) |
+| `career-style` | 직접 화면 | `/saju/career-style/` | 두 합성 프로필과 시간 미상으로 기존 허용 상태에서 개인 결과와 재로그인 UI를 검증했다. | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-verified-experts/studio-career.log) |
+| `consultation-webtoons` | 직접 화면 | `/consultations/` | 서가 → 운명의 찻집 작품 → 첫 컷부터 마지막 10컷까지 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) |
+| `cosmic-soul-meditation` | 로그인 화면 | `/cosmic-soul-meditation.html` | 두 수련 프로그램에서 의도·단계 안내·완료를 거쳐 기록을 다시 열고 두 이용자의 일지를 구분 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-cosmic.log) |
+| `destiny-compass` | 직접 화면 | `/destiny-compass/` | 공개 지도와 무료 명식을 열고 로그인 후 확장 메뉴로 이동 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-compass.log) |
+| `destiny-compass-crossroads` | 공유 화면 | `/destiny-compass/` | 로그인 프로필의 무료 갈림길 선택을 열어 비교 결과를 읽음 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-compass.log) |
+| `destiny-compass-deep-report` | 공유 화면 | `/destiny-compass/` | 모의 심화 구매 1건으로 저장한 10장을 재시작 후 다시 읽고 다른 계정의 접근을 차단 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-compass.log) |
+| `destiny-compass-future-sim` | 공유 화면 | `/destiny-compass/` | 같은 로그인 프로필에서 미래 시뮬레이션을 실행해 결과를 읽음 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-compass.log) |
+| `destiny-compass-life-voyage` | 공유 화면 | `/destiny-compass/` | 같은 프로필의 인생 항로를 열어 무료 확장 결과를 읽음 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-compass.log) |
+| `destiny-meeting-place` | 직접 화면 | `/saju/destiny-meeting-place` | 출생 정보를 넣어 만남 장소와 개인 프롬프트를 읽고 입력 화면으로 복귀 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/meeting-place.log) |
+| `destiny-poker` | 직접 화면 | `/destiny-poker` | 왕게임 → 두 번째 왕 카드 → 마스터 메시지와 두 장의 지침 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) |
+| `dream` | 직접 화면 | `/dream/` | 게스트가 꿈을 적고 1~5장 카드·뜻·복사할 수 있는 프롬프트를 확인 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/public-readings.log) |
+| `dream-psycho-analysis` | 셸 모달 | `psychoDreamModalOverlay` | 꿈 입력 복원, 모의 구매, 장 저장 후 이탈, 구매기록에서 같은 원문·1회 생성, 다른 계정 차단 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-final-qa/dream.log) |
+| `energy-travel` | 프로필 결과 카드 | `energyCoordCard` | 출생 프로필의 홈 사주 대시보드에서 카드를 직접 열어 로컬 공개 산출 본문 9,427자를 확인했다. | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 공개 AIT](../../.tmp/grand-remaster-evidence/toss/portable/public-qa/sections.log) |
+| `face-reading` | 직접 화면 | `/animal/physio` | 합성 그림의 27개 유형 분류·얼굴 요소 다섯 가지와 점·궁합을 확인 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/face.log) |
+| `famous-saju` | 직접 화면 | `/insights/famous-saju/` | 유명인 색인 → 세종대왕 → 인물별 생애와 명식 해설 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) |
+| `flower` | 직접 화면 | `/flower/` | 꽃 네 종류의 이름·관계 해석·학명·프롬프트를 읽고 개화 기록 및 계정별 분리를 확인 | [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/flower-studio.log) |
+| `fortune-chat` | 직접 화면 | `/fortune-chat/` | 연이의 편지 입력과 모의 주문에서 편지 원문을 저장하고 같은 상담자의 기록으로 복귀 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/letter.log) |
+| `fortune-fish` | 직접 화면 | `/fortune-teller-fish` | 물고기 움직임을 읽고 해석·오늘 할 일 확인 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) |
+| `fortune-prompt-hub` | 직접 화면 | `/fortune/prompt-hub/` | 질문 프롬프트를 만들고 보관한 문장을 다시 열어 두 계정의 저장 기록을 대조 | [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/prompt-hub.log) |
+| `fortune-tea-house` | 직접 화면 | `/fortune-tea-house/` | 찻집에서 원래 사주 입력을 넣고 모의 주문과 생성 각 1회 뒤 꿀꿀운세 구매 기록에서 같은 원문을 읽음 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/room-tea.log) |
+| `free-fortune-index` | 직접 화면 | `/free/` | 무료 카드 모음을 열어 각 목적지에 들어갔다가 돌아오고 궁합 입력·결과도 확인 | [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/free-hub.log) |
+| `fusion-fortune` | 저장본 다시 읽기 | `/fusion-fortune/` | 6개 체계와 타로 6장의 모의 저장본 36,672자, 마지막 문단 1,021자를 새 세션으로 열었다. 결제·차감·새 LLM 0. | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-verified-experts/expert-purchase.log) |
+| `geomancy-oracle` | 셸 경로 전환 | `/geomancy-oracle-v4.html` | 흙점 입력 복원, 모의 구매, 장 저장 후 이탈, 구매기록에서 같은 원문·1회 생성, 다른 계정 차단 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-after-navigation/geomancy.log) |
+| `health-rhythm` | 프로필 결과 카드 | `healthReportCard` | 출생 프로필의 홈 사주 대시보드에서 카드를 직접 열어 로컬 공개 산출 본문 3,767자를 확인했다. | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 공개 AIT](../../.tmp/grand-remaster-evidence/toss/portable/public-qa/sections.log) |
+| `heukwol-consult` | 직접 화면 | `/heukwol/` | 흑월 홈 → 로그인·출생 시각 입력·질문 → 가상 결제 → 진행 중 닫기 → 구매 기록 → 원문 재열람 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/heukwol.log) |
+| `heukwol-story` | 직접 화면 | `/heukwol/#heukwol-story` | 이야기 읽기 → 흑월의 경고 서장 → 마지막 컷 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) |
+| `home-widget` | 직접 화면 | `/app/home-widget/` | 두 캐릭터와 여섯 미리보기 설정을 조작해 위젯 그림을 확인 | [토스 공개 AIT](../../.tmp/grand-remaster-evidence/toss/portable/public-qa/widget.log) |
+| `human-design` | 직접 화면 | `/human-design/` | 프로필·무료 안내·모의 구매를 거쳐 18개 장과 구매 보관함 원문을 확인 | [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/human-design.log) |
+| `hwatu-life` | 직접 화면 | `/oracle/hwatu-life/` | 화투 실행 → 인생 패 → 7문항 → 해당 패·성향·상세 운세 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) |
+| `ifa-oracle` | 직접 화면 | `/ifa-oracle.html` | 재물·사업 → 씨앗 던지기 → 오두 번호·해석 전체(브라우저 시간 경과) | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/public-readings.log) |
+| `island-consult` | 직접 화면 | `/island-consult/` | 합성 구매자 주문 주소 → 저장 본문 → 보관함 또는 무료 섬 복귀 → 같은 원문 재열람 · 저장 원문 10자 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-results-owned.json) |
+| `juyuk-turtle` | 셸 모달 | `juyukModalOverlay` | 홈의 모든 운세→주역→질문→거북 등껍질 길게 누르기. 공개 점괘 1,511자가 표시됐다. | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-turtle.log) |
+| `karma-destiny-ai` | 직접 화면 | `/karma-destiny-ai/` | 상담별 원래 폼을 작성해 모의 주문·생성을 각 1회 완료하고, 앱 재진입 후 같은 원문과 다른 계정 차단을 확인 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-verified-experts/expert-purchase.log) |
+| `kemet-oracle` | 셸 모달 | `kemetOracleOverlay` | 세 질문 주제에서 12장 중 세 장을 선택·재선택하고 과거·현재·미래 해석과 종합을 읽음 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-kemet.log) |
+| `lenormand-six` | 공유 화면 | `/tarot/prompt-maker/` | 질문 입력→36장에서 6장을 직접 뽑아 원 질문이 담긴 무료 프롬프트 1,854자를 표시했다. | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) |
+| `life-book-ai` | 직접 화면 | `/life-book-ai/` | 인생의 서 전용 모의 결제를 거쳐 저장된 결과를 다시 열고 다른 계정 접근을 차단 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/life-reading.log) |
+| `life-fortune-report` | 직접 화면 | `/premium-unlock/` | 인생 총운 전용 모의 결제를 거쳐 저장된 리포트를 다시 열고 다른 계정 접근을 차단 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/life-reading.log) |
+| `life-skill-tree` | 프로필 결과 카드 | `skillTreeCard` | 출생 프로필의 홈 사주 대시보드에서 카드를 직접 열어 로컬 공개 산출 본문 2,127자를 확인했다. | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 공개 AIT](../../.tmp/grand-remaster-evidence/toss/portable/public-qa/sections.log) |
+| `love-code` | 직접 화면 | `/saju/love-simulation/` | 공개 게임 목록의 노출 범위를 확인하고 직접 기능에서 16명, 20장면과 개인 결말을 읽었다. | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/agent-fixes/love-code-stable.log) |
+| `love-secret-ai` | 직접 화면 | `/love-secret-ai/` | 상담별 원래 폼을 작성해 모의 주문·생성을 각 1회 완료하고, 앱 재진입 후 같은 원문과 다른 계정 차단을 확인 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-verified-experts/expert-purchase.log) |
+| `luck-sync-diary` | 직접 화면 | `/diary/` | 홈에서 일기·할 일을 저장하고 날짜·통계·목록을 통해 기록을 다시 열었다. | [토스 공개 AIT](../../.tmp/grand-remaster-evidence/toss/agent-fixes/diary-secret-public.log) |
+| `manse` | 직접 화면 | `/manse/` | 게스트가 실제 만세력 입력 폼에서 명식의 기둥을 계산 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/agent-fixes/guest-calculators-stable.log) · [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/free-calculations.log) |
+| `master-love-codex` | 직접 화면 | `/master-love-codex/` | 개인판 입력·전용 모의 주문·생성 1회 후 앱 재시작을 거쳐 원문 복원 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/codex.log) |
+| `master-love-codex-compat` | 공유 화면 | `/master-love-codex/` | 궁합판 입력·별도 모의 상품·생성 1회 후 원문 복원과 계정 분리 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/codex.log) |
+| `maya` | 직접 화면 | `/maya/` | 2012-12-21과 22일을 선택해 장기력 13.0.0.0.0 및 13.0.0.0.1을 확인했다. | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) |
+| `mbti-animal-compat` | 무료 결과 | 모든 운세 → MBTI → `openMbtiModal` | 모바일/데스크톱의 홈 검색과 직접 URL에서 INFP×ENTJ 결과 66%·633자를 확인했다. | [웹·원본 셸](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) |
+| `mini-games` | 직접 화면 | `/mini-games/` | 9개 게임 목적지를 열고 물고기 결과·혈액형 4면·화투 7문항·포커 4딜러를 확인 | [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/mini-games.log) |
+| `moonlit-lotus` | 직접 화면 | `/moonlit-lotus/` | 참배 시작 → 호흡·향·절의 기본 건너뛰기 → 합성 소원 봉헌 → 회향 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) |
+| `music` | 직접 화면 | `/music/` | 달빛 플레이리스트 → 첫 곡 가사 열기 → 해당 곡 가사 전문 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) |
+| `nakshatra` | 직접 화면 | `/nakshatra/` | 태어난 날의 별자리 다섯 주제와 근거를 게스트로 읽음 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-mansion-reading.log) |
+| `nakshatra-ai` | 직접 화면 | `/nakshatra/ai` | 두 별의 질문과 출생 입력을 보존하고 모의 주문·중도 이탈 후 저장 결과로 복귀 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-mansion-ai.log) |
+| `nakshatra-compat` | 직접 화면 | `/nakshatra/compat/` | 두 출생 정보를 넣고 쿠타 궁합 8개 항목과 관계 해석을 읽음 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-mansion-reading.log) |
+| `nakshatra-dasha-map` | 직접 화면 | `/nakshatra/dasha-map/` | 대주기와 표시 기간에 겹치는 하위 주기 목록을 펼쳐 읽음 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-final-qa/studio-mansion-reports.log) |
+| `nakshatra-lord-report` | 직접 화면 | `/nakshatra/lord-report/` | 주인 행성의 11개 해설 구간을 열어 읽음 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-final-qa/studio-mansion-reports.log) |
+| `nakshatra-muhurta` | 직접 화면 | `/nakshatra/muhurta/` | 여섯 목적 중 택일 기준을 적용해 60일 결과를 확인 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-final-qa/studio-mansion-reports.log) |
+| `nakshatra-vvip-codex` | 직접 화면 | `/nakshatra/vvip` | VVIP 리포트 5개 장과 27개 별자리 자료를 열어 읽음 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-final-qa/studio-mansion-reports.log) |
+| `naming-ai` | 직접 화면 | `/naming-ai/` | 게스트 작명 초안, 출생·선호 입력, 가상구매, 생성 중 이탈·기록 재개, 동일 보관 원문, 다른 계정 차단 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/naming.log) |
+| `neo-consultation` | 직접 화면 | `/neo-consultation/` | 모의 이메일 견적→접수→저장된 질문 재열람, 같은 기기 다른 계정 차단, 실메일·웹 결제 없음 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/neo-email.log) |
+| `neo-education` | 직접 화면 | `/neo-education/` | 합성 구매자 주문 주소 → 저장 본문 → 보관함 또는 무료 섬 복귀 → 같은 원문 재열람 · 저장 원문 5614자 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-results-owned.json) |
+| `neo-letter` | 공유 화면 | `/fortune-chat/?character=neo` | 네오의 편지 입력과 모의 주문에서 편지 원문을 저장하고 같은 상담자의 기록으로 복귀 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/letter.log) |
+| `neo-operation-room` | 직접 화면 | `/neo-operation-room/` | 네오 전략실에서 상담 입력과 모의 주문 뒤 앱을 다시 열고 구매 기록의 원문을 확인 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/room-neo.log) |
+| `neville-meditation` | 로그인 복귀·무료 실습 | `/neville-meditation.html` | 합성 로그인 → 30분 코스·안내 → 일시정지·재개 → 가상 초당 타이머로 마지막 단계·마무리 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-neville.log) |
+| `new-year-ai` | 직접 화면 | `/new-year-ai-consultation/` | 상담별 원래 폼을 작성해 모의 주문·생성을 각 1회 완료하고, 앱 재진입 후 같은 원문과 다른 계정 차단을 확인 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-verified-experts/expert-purchase.log) |
+| `novel` | 직접 화면 | `/codedestiny-novel.html` | 노벨 입장 → 이야기 시작 → 대사 상자를 직접 넘겨 서장 읽기 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) |
+| `olympus-oracle` | 무료 결과 | `/olympus/` | 일일 신탁 요청→합성 생일→신탁 본문과 다른 별자리 버튼. 해당 흐름의 API 요청 0. | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-olympus.log) |
+| `omikuji` | 직접 화면 | `/emoi_omikuji_v2.html` | 네 선택과 질문을 입력하고 제비를 뽑아 결과·조언 2,339자를 읽었다. | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) |
+| `palm-reading` | 직접 화면 | `/palm-reading` | 합성 손금 입력·품질 확인, 가상 판독 후 구매, 원문 재열람·다른 계정 차단, 사진 미저장 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/palm.log) |
+| `past-life-face` | 합성 이미지 결과 | 모든 운세 → 전생 → `openPastLifeFaceApp` | 합성 단색 이미지와 고정 좌표의 전생 관상 결과 1,946자. 실제 얼굴인식 정밀도는 검증하지 않았다. | [웹·원본 셸](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/face.log) |
+| `personal-charm` | 프로필 결과 카드 | `specialCharmCard` | 출생 프로필의 홈 사주 대시보드에서 카드를 직접 열어 로컬 공개 산출 본문 7,183자를 확인했다. | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 공개 AIT](../../.tmp/grand-remaster-evidence/toss/portable/public-qa/sections.log) |
+| `pet-saju` | 직접 화면 | `/pet-saju.html` | 게스트가 반려동물 명식을 계산하고 저장한 반려동물을 다시 불러옴 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/agent-fixes/guest-calculators-stable.log) · [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/free-calculations.log) |
+| `physiognomy` | 직접 화면 | `/physiognomy/` | 합성 그림의 27개 유형 분류·얼굴 요소 다섯 가지와 점·궁합을 확인 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/face.log) |
+| `points` | 직접 화면 | `/points/` | 이용권 상점에서 이용 내역으로 이동해 합성 고객의 과거 주문 상세·금액을 확인했다. | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/remaining-commerce-and-readings.json) |
+| `psychotest` | 직접 화면 | `/psychotest/` | 무료 아우라의 12문항을 클릭해 Oceanic Azure 결과 177자를 읽었다. | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) |
+| `quantum-saju` | 프로필 결과 카드 | `quantumCard` | 출생 프로필의 홈 사주 대시보드에서 카드를 직접 열어 로컬 공개 산출 본문 5,809자를 확인했다. | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 공개 AIT](../../.tmp/grand-remaster-evidence/toss/portable/public-qa/sections.log) |
+| `records` | 직접 화면 | `/records/` | 합성 고객의 구매 기록에서 저장 원문을 열고 새로고침 후 동일 본문을 확인했다. | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/remaining-commerce-and-readings.json) |
+| `relationship-boundaries` | 프로필 결과 카드 | `villainCard` | 출생 프로필의 홈 사주 대시보드에서 카드를 직접 열어 로컬 공개 산출 본문 2,206자를 확인했다. | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) |
+| `relationship-boundary-test` | 직접 화면 | `/relationship-boundary-test/` | 관계 입력으로 모의 구매한 뒤 생성 중 이탈, 보관함 재열람과 다른 계정 차단을 확인 | [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/paid-family-relationship.log) |
+| `royal-tea-oracle` | 셸 경로 전환 | `/royal-tea-oracle.html` | 일·커리어 → 찻잔 열기 → 찻잎 도형·조언 전체 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-royal-tea.log) |
+| `saju` | 직접 화면 | `/saju/basic/play` | 인증된 합성 프로필에서 원클릭 사주가 실제 결과 대시보드를 계산하고 렌더링한 뒤 같은 원국의 결과 카드 7개의 본문을 열었다. 별도로 무료 사주 폼의 날짜·달력·시각 전달과 한 줄 결과는 DOM 테스트에서 확인했다. | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 공개 AIT](../../.tmp/grand-remaster-evidence/toss/portable/public-qa/sections.log) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/saju-dashboard.log) |
+| `saju-brain` | 프로필 결과 카드 | 모든 운세 → 사주 → `destinyAnatomyCard` | 현 소유 배경 세션 확인 후 운명 구조도 제목과 명식 한 줄 해석이 유지됐다. 다른 계정·로그아웃 차단은 독립 회귀로 검증했다. | [웹·원본 셸](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/free-hub.log) |
+| `saju-compat-basic-free` | 무료 미리보기 | 사주 결과 → `compatCard` | 두 사람의 생년·도시를 입력해 무료 궁합 결과를 읽음 | [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/free-hub.log) |
+| `saju-compat-premium` | 직접 화면 | `/saju/compatibility/` | 합성 구매자 주문 주소 → 저장 본문 → 보관함 또는 무료 섬 복귀 → 같은 원문 재열람 · 저장 원문 3767자 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-results-owned.json) |
+| `saju-compatibility` | 소유 보관함 재열람 | `/ggulggul/?action=openSajuCompatArchive` | 원 구매의 합성 소유 기록을 보관함에서 열어 12,686자를 확인하고 목록으로 돌아갔다. | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) |
+| `saju-crystals` | 직접 화면 | `/saju/crystals/` | 게스트의 합성 저장 프로필로 두 질문에 응답하고 추천 원석·선정 근거를 읽고 저장했다. 재접속 후 이전 답변이 복원됐다. | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/remaining-commerce-and-readings.json) |
+| `saju-fpti` | 직접 화면 | `/saju-fpti/` | 게스트 기본 분석과 로그인 프로필의 1~7장을 열고 다시 읽음 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/fpti-deep.log) |
+| `saju-guardian` | 직접 화면 | `/saju-guardian` | 수호신 상품의 모의 주문으로 원본 카드와 해당 인물의 프롬프트를 읽음 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-after-navigation/birth-readings.log) |
+| `saju-image-prompts` | 프로필 결과 카드 | `aiPromptCard` | 출생 프로필의 홈 사주 대시보드에서 카드를 직접 열어 로컬 공개 산출 본문 5,064자를 확인했다. | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/saju-dashboard.log) |
+| `saju-recipe-comics` | 직접 화면 | `/recipes/` | 요리 목록 → 레몬 허브 병아리콩 샐러드 → 2인분 재료·4단계 조리 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) |
+| `saju-sibyl` | 직접 화면 | `/saju/sibyl/` | 두 연도를 바꾸어 연간 예고, 기질과 실천 조언의 변화를 확인 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/agent-fixes/sibyl-public-stable.log) |
+| `secret-house` | 직접 화면 | `/secret-house_real.html` | 게스트가 인물 초상 다섯 장·대화 선택·반응·결말을 확인하고 다시 시작 | [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/star-and-secret/secret-house.log) |
+| `stonehenge-runes` | 셸 경로 전환 | `/oracle/rune/` | 1룬 오늘의 조언 → 주머니 흔들기 → 뽑은 룬 → 방향별 상세 해석 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/public-readings.log) |
+| `sukuyo` | 셸 모달 | `sukuyoModalOverlay` | 실제 Chromium 홈 셸의 숙요점에서 27개 본명숙 버튼의 설명과 25개 문서 본문, 네 화면 폭, 원래 본명숙 보존을 검증했다. | [웹·원본 셸](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) |
+| `sukuyo-compatibility-ai` | 직접 화면 | `/sukuyo-compatibility-ai/` | 두 출생 정보를 넣어 숙요 궁합을 모의 구매하고 재시작 후 같은 원문과 계정 분리를 확인 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-after-navigation/sukuyo-expert.log) |
+| `tarot` | 셸 모달 | `tarotModalOverlay` | 원카드 여덟 주제를 선택하고 원본 카드와 결과를 열어봄 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/core-tarot.log) |
+| `tarot-celestial-harmony` | 직접 화면 | `/celestial-harmony.html` | 십이지신 12장을 펼쳐 각 카드와 리딩을 확인 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/public-readings.log) |
+| `tarot-crystal-soul` | 직접 화면 | `/tarot/crystal-soul/` | 390px 합성 로그인 → 자수정 문지름 → 현재 무료 라벨 → 5장 공개 → 카드별 해석 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/public-readings.log) |
+| `tarot-healing` | 직접 화면 | `/tarot/healing/` | 리딩 시작 → 네 장 공개 → 다음 → 선택한 카드별 회복 리딩 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/core-tarot.log) |
+| `tarot-ijik` | 직접 화면 | `/tarot-ijik.html` | 이직 질문에 대응하는 카드 7장을 펼쳐 읽음 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/public-readings.log) |
+| `tarot-love-relationship` | 셸 모달 | `tarotLoveOverlay` | 관계 카드 선택 후 모의 구매, 앱 재시작, 소유한 결과 장의 복원을 확인 | [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/paid-tarot-relationship.log) |
+| `tarot-mindscan` | 직접 화면 | `/tarot/mindscan/` | 속마음 카드를 선택해 모의 주문 1건으로 저장한 해석을 다시 읽음 | [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/paid-tarot-mindscan.log) |
+| `tarot-numerology` | 직접 화면 | `/tarot/numerology/` | 수비학 카드 5장을 골라 결과를 읽음 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/public-readings.log) |
+| `tarot-prompt-maker` | 직접 화면 | `/tarot/prompt-maker` | 스프레드 77개를 확인하고 게스트 입력을 로그인 뒤 보존해 12장 모의 주문과 복원을 확인 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-after-navigation/paid-tarot.log) |
+| `tarot-reunion` | 셸 모달 | `tarotReunionOverlay` | 재회 질문의 카드 5장을 펼쳐 해석을 읽음 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/public-readings.log) |
+| `tarot-self-esteem` | 직접 화면 | `/tarot/self-esteem/` | 자존감 카드 다섯 자리의 해석과 프롬프트, 앱 재시작 뒤 동작을 확인 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/core-tarot.log) |
+| `tarot-year-fortune` | 셸 모달 | `tarotYearFortuneOverlay` | 앱 업데이트 후 동일한 12장과 정방향·역방향·구형 대표 카드 표시를 확인했다. | [Android 설치본](../../.tmp/grand-remaster-evidence/android/optimized-year-outcomes.json) |
+| `tin-oracle` | 직접 화면 | `/oracle/sikojen-povailu/` | 부의 주머니→주석 형상→의미·조언·행운수 결과 939자. | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/public-readings.log) |
+| `today-hub` | 직접 화면 | `/today/` | 띠·별자리 24종, 주간 점수 7가지·월간 달력, 로그인 저장 결과를 열어봄 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-final-qa/studio-today.log) |
+| `vedic` | 셸 경로 전환 | `/vedic-astrology.html` | 고정 출생 입력으로 Swiss 천문 계산 차트와 원본 베다 해설을 확인 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/agent-fixes/guest-calculators-stable.log) · [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/vedic-reading.log) |
+| `vedic-ai` | 직접 화면 | `/vedic-ai` | 상담별 원래 폼을 작성해 모의 주문·생성을 각 1회 완료하고, 앱 재진입 후 같은 원문과 다른 계정 차단을 확인 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-verified-experts/expert-purchase.log) |
+| `yeon-star-hug` | 직접 화면 | `/yeon-star-hug/` | 출생 장소까지 입력한 뒤 물고기자리의 결과 요약과 네 가지 이상 해석 범주를 확인 | [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/star-and-secret/yeon-star-hug.log) |
+| `yeongnyangi` | 직접 화면 | `/yeongnyangi/` | 공식 모의 구매 모의 주문의 사주 고등어 소유 기록 카드→결과. 다섯 장과 마지막 장 본문, 전체 1,364자. 추가 결제·생성 POST 0. | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/yeongnyangi-spread.log) |
+| `yeongnyangi-daily` | 공유 화면 | `/yeongnyangi/room/#daily` | 출석 후 일일 운세 15종을 열고 당일 저장 원문 15개를 추가 구매 없이 확인 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/yeongnyangi-products.log) |
+| `yeongnyangi-faq` | 직접 화면 | `/yeongnyangi/faq/` | FAQ → 환불을 다루는 문항 → 답변 전체 열람 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) |
+| `yeongnyangi-horary` | 공유 화면 | `/yeongnyangi/fortune/?mode=horary` | 질문·서울·날짜/시각을 제출. 로컬 Swiss WASM과 실제 천문력 4파일로 계산하여 표시된 7,169자 프롬프트를 열었다. LLM과 외부 통신 0. | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/question-sky.log) |
+| `yeongnyangi-library` | 직접 화면 | `/yeongnyangi/library/` | 영냥이 리포트 28개 선택을 다시 열고 복합 리포트 원문을 보관함에서 확인 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/yeongnyangi-products.log) |
+| `yeongnyangi-prashna` | 공유 화면 | `/yeongnyangi/fortune/?mode=prashna` | 로컬 천문력으로 질문 차트를 계산해 모의 구매하고 상담을 중단한 뒤 소유 원문과 후속 질문을 확인 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/question-sky.log) |
+| `yeongnyangi-room` | 직접 화면 | `/yeongnyangi/room/` | 캐릭터 반응 네 가지, 대화 10개와 메모 3개, 갈림길 두 개와 원본 22컷을 읽음 | [토스 비공개 모의 AIT](../../.tmp/grand-remaster-evidence/toss/private-fixture/primary/yeongnyangi-room.log) |
+| `yeongnyangi-room-daily-tarot` | 직접 화면 | `/yeongnyangi/room/#daily-tarot` | 독립 Chromium에서 실제 React 타로 UI의 출석 권한, 카드 공개 및 날짜 상태를 검증했다. API 응답은 모의 응답 | [독립 컴포넌트](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) |
+| `yeongnyangi-season` | 직접 화면 | `/yeongnyangi/season-1/` | 시즌1 서가 → 1화 → 첫 두 쪽과 마지막 쪽의 실제 그림을 디코딩해 열람 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-summary.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-season.log) |
+| `yeongnyangi-sorting-hat` | 화면·앵커·결과 | `/yeongnyangi/room/#sorting-hat` | 독립 Chromium에서 6개 합성 기숙사 결과를 실제 React 화면에 표시했다. 일반 웹 내 기숙사 앵커의 진입은 별도로 검증했다. | [독립 컴포넌트](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) |
+| `yeoni-beauty` | 직접 화면 | `/yeoni-beauty/` | 합성 구매자 주문 주소 → 저장 본문 → 보관함 또는 무료 섬 복귀 → 같은 원문 재열람 · 저장 원문 2231자 | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/expanded-results-owned.json) |
+| `yoga-guru` | 로그인 화면 | `/yoga-guru.html` | 기분과 30·60분 선택을 저장하고 모의 주문 후 보관한 수련 단계로 복귀 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-journeys/studio-yoga.log) |
+| `ziwei` | 직접 화면 | `/ziwei/chart` | 게스트 12궁과 집중 주제 여덟 가지를 열고 모의 구매 후 15장 저장 원문을 확인 | [토스 공개 AIT](../../.tmp/grand-remaster-evidence/toss/portable/public-qa/sections.log) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-final-qa/studio-ziwei-deep.log) |
+| `ziwei-ai` | 직접 화면 | `/ziwei-ai` | 상담별 원래 폼을 작성해 모의 주문·생성을 각 1회 완료하고, 앱 재진입 후 같은 원문과 다른 계정 차단을 확인 | [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-verified-experts/expert-purchase.log) |
+| `ziwei-deep-report` | 별도 브라우저 검사 | — | 15장 모의 저장 심층 리포트 53,620자. 세 너비에서 원래 마지막 문단과 일치. | [일반 웹](../../.tmp/grand-remaster-evidence/browser/service-journeys/result-depth.json) · [토스 모의 SDK](../../.tmp/grand-remaster-evidence/toss/offline-final-qa/studio-ziwei-deep.log) |
+| `ziwei-island` | 직접 화면 | `/destiny-island.html` | 게스트 12궁 인물과 해설, 다음 연도·퀘스트 경험치, 출생시각 미상 재시작을 확인 | [토스 공개 AIT](../../.tmp/grand-remaster-evidence/toss/portable/public-qa/island.log) |

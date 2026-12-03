@@ -15,7 +15,7 @@
 | Linux 공식 번들 | `c1b6c5b5e8`의 Ubuntu CI에서 공식 CLI 및 엄격 이식성·브라우저 검사를 통과한 `ai-saju-studio.ait`를 수령했다. 85,646,724바이트, 압축 해제 98,867,135바이트, 웹 파일 2,049개, Windows 전용 경로 0개다. 로컬에서도 공식 리더로 인덱스와 ZIP의 각 파일 길이·고유 경로·앱 이름을 다시 확인했다. [산출물 작업](https://github.com/rei1237/codedestiny/actions/runs/47129696804) |
 | 콘솔과 실제 기기 | 토스 비즈니스 콘솔이 로그인을 요청했다. 11월 22일 기록에 있는 QR21 심사 상태와 등록 SKU는 당시 제출본의 근거다. 이번 소스로 토스 앱 안의 동작·결제·환불·공개 상태를 확인하려면 별도의 플랫폼 증거가 필요하다. |
 
-원장의 `flower`와 `music`에는 완전 이식 근거가 없고, `moonlit-lotus`의 완주 증빙도 남아 있다. 127개를 현재 판매 가능한 상품 수로 해석하면 안 된다. [11월 콘솔·실기기 근거와 출시 자료](../toss/release-preparation-20261122.md) · [서비스별 이식 원장](../toss/full-service-inventory.json)
+기존 이식 원장에는 꽃·음악의 공개 범위와 달빛 연꽃의 완주 근거가 비어 있었다. 공개 AIT 꽃 계정 게이트, 비공개 AIT의 꽃 원문·음악 다운로드·달빛 연꽃을 각각 브라우저로 확인해 [서비스별 표](SERVICE_JOURNEYS.md)에 기록했다. 공식 토스 기기에 적용되는 공개 범위와 신규 판매는 콘솔 검수를 거친다. [11월 콘솔·실기기 자료](../toss/release-preparation-20261122.md) · [이식 원장](../toss/full-service-inventory.json)
 
 ## 구매와 복구
 
@@ -24,6 +24,8 @@
 공식 가이드는 구매 처리, 상품 지급과 미결 주문 복원을 구분한다. SDK 3 환경의 토스앱 QR 결제는 실제 비용이 발생할 수 있어 운영 거래를 시험 수단으로 쓰지 않았다. [인앱결제 공식 가이드](https://developers-apps-in-toss.toss.im/guide/monetization/in-app-payment.md) · [비게임 출시 체크리스트](https://developers-apps-in-toss.toss.im/checklist/app-nongame.md) · [공식 문서 목록](https://developers-apps-in-toss.toss.im/llms.txt)
 
 ## 모의 브라우저 결과
+
+12월 4일 인증 수정과 찻집 이미지 추가까지 포함한 비공개 Windows AIT의 압축 해제 크기는 101,414,272→99,784,679바이트였다. 최종 파일은 86,318,749바이트, SHA-256은 `c42ce824e688827cabd8241f5bd5fdbd307d4bdfd204b1fa37ede9ad4b57ff63`다. 참조하지 않는 구형 네오 카드 사본과 게임 문서 내 반복 바이트를 줄였다. 복원한 게임 HTML이 기존 해시와 같았고 9개 게임 목적지, 포커·물고기 결과, 네오 4종과 찻집 10컷이 360px·1280px에서 정상 동작했다. [실제 경로·이미지 해시](../../.tmp/grand-remaster-evidence/toss/agent-fixes/private-afa204dbda-art-verdict.json) · [게임 로그](../../.tmp/grand-remaster-evidence/toss/agent-fixes/private-afa204dbda-games.log)
 
 공식 AIT 리더로 Windows 빌드 `01a23bfd-0ee6-7e17-9547-2a4355098003`을 열었다. 아카이브의 웹 파일 2,049개, 98,869,728바이트가 모두 같은 빌드의 `dist`와 바이트 단위로 일치했다. AIT 전체 파일의 SHA-256은 `9152d5f6aa5140608c4ff1b1c9d61ee81807c7f845ac496ba340ff1874b898c6`이다. 공식 이식성 검사는 역슬래시 경로 2,048개로 종료 코드 1을 반환했다. 브라우저에는 대조를 마친 `dist`를 루프백으로 제공했다. 네이티브 브리지와 계정·결제 API에는 개발용 모의 응답을 사용했다. [공식 이식성 검사](../../apps/toss/scripts/check-bundle-size.mjs) · [브라우저 검사의 CI 구성](../../.github/workflows/pr-ci.yml)
 
