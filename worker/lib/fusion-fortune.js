@@ -8,7 +8,8 @@ import { isUnbilledGeminiFailure } from "../../lib/gemini-provider-errors.mjs";
 import { FUSION_PREMIUM_VERSION, fusionGroupModel, fusionReasoningTask, FUSION_PREMIUM_THINKING, premiumLengthFor, premiumTargetsFor, isDomainFusion, FUSION_DOMAIN_CHAPTERS, FUSION_DOMAIN_KEYS, premiumFusionBody, normalizeFusionSubchapters, isPremiumFusion, premiumGroupTarget, validFusionConsultationPlan, fusionSubchapters } from "../../lib/fusion-premium-report.js";
 import { fusionEvidenceReferences, fusionLocaleLengthScale, fusionExpertEvidenceReady, FUSION_EXPERT_VERSION, validFusionSignals, normalizeFusionSignals, buildFusionEvidenceCrossCheck, fusionInputIdentity, fusionCheckpointMatches } from "./fusion-expert-contract.js";
 import { tokensRequiredForChars } from "./llm-budget.js";
-import { fusionVoiceDrift } from "./expert-character-persona-text.js";
+import { fusionVoiceDrift, fusionCouncilVoiceDrift } from "./expert-character-persona-text.js";
+import { isFusionCouncilV3, FUSION_PREMIUM_V3, shouldPinFusionCouncilV3, normalizeSectionOpinions, fusionCouncilTiming, normalizeFusionCouncil, synthesizeCouncilReading, fusionCouncilEvidenceFor, councilV3ExtraChars } from "../../lib/fusion-council/council-v3.mjs";
 import { isFusionGroupPlanV2, shouldPinFusionGroupPlanV2, FUSION_GROUP_PLAN_VERSION, FUSION_PLAN2_REPAIR_LIMIT, FUSION_PLAN2_REQUOTE_LIMIT, FUSION_PLAN2_SCRUB_KEEP_RATIO, scrubFusionGroupValue, dedupeFusionFieldSentences, normalizeFusionPlan2Subchapters, fallbackFusionConsultationPlan, fusionPlan2QuestionOwner, fusionRequotedSentences, fusionCrossRepeatSentences, boundedFusionScrub, fusionSoftIssueHint } from "./fusion-group-plan.js";
 import { FusionFortuneGenerationAttempt } from "./models.js";
 import { countPaidReportBodyChars, PAID_REPORT_MIN_BODY_CHARS } from "./paid-report-quality.js";
@@ -872,7 +873,7 @@ export function fusionBudgetProfile(name) {
  * 단일 호출 시절의 운영 노브 FUSION_FORTUNE_MAX_OUTPUT_TOKENS 는 이제 **그룹당** 상한으로 읽는다.
  */
 export function fusionGroupTokens(group, env = {}, context = {}) {
-  if (isPremiumFusion(context)) return Math.min(65536, tokensRequiredForChars(premiumGroupTarget(group, context) * 1.3 * fusionLocaleLengthScale(context.locale)) + FUSION_PREMIUM_THINKING);
+  if (isPremiumFusion(context)) return Math.min(65536, tokensRequiredForChars((premiumGroupTarget(group, context) + councilV3ExtraChars(group, context)) * 1.3 * fusionLocaleLengthScale(context.locale)) + FUSION_PREMIUM_THINKING);
   const required = tokensRequiredForChars(context.version === FUSION_EXPERT_VERSION ? fusionExpertGroupCeilingChars(group, context.locale) : fusionGroupCeilingChars(group));
   const override = Number(env.FUSION_FORTUNE_MAX_OUTPUT_TOKENS);
   if (Number.isFinite(override) && override > 0) return Math.max(required, Math.min(16384, Math.round(override)));
@@ -1200,7 +1201,8 @@ export function fusionPlan2SoftIssues(source, group, context) {
   }
   const narration = fusionGroupNarration(group, context);
   if (narration.narrator && (context?.locale || "ko").startsWith("ko")) {
-    const drift = [...new Set(narration.keys.flatMap((key) => fusionVoiceDrift(narration.narrator, fusionKeyProse(source, key))))];
+    const driftOf = isFusionCouncilV3(context) ? fusionCouncilVoiceDrift : fusionVoiceDrift;
+    const drift = [...new Set(narration.keys.flatMap((key) => driftOf(narration.narrator, fusionKeyProse(source, key))))];
     if (drift.length) issues.push({ code: "REGISTER_DRIFT", drift });
   }
   return issues;
@@ -1570,6 +1572,22 @@ export async function generateFusionFortuneWithRealLLM({
       for (const system of group.systems) {
         picked[`${system}Section`] = normalizeFusionSignals(picked[`${system}Section`], system, context);
       }
+      if (isFusionCouncilV3(context)) {
+        const timing = fusionCouncilTiming(context);
+        const isUnsafe = (line) => fusionSalvageSentenceIsBad(line, validationOptions);
+        for (const system of group.systems) picked[`${system}Section`] = normalizeSectionOpinions(picked[`${system}Section`], system, context, timing, { isUnsafe });
+      }
+    }
+    // v3 회의: 최상위 council 은 pickKeys 가 버리므로 원본 응답에서 읽는다. 쓸 수 없으면 버리고 v2 본문으로 배달한다.
+    let council = null;
+    if (isFusionCouncilV3(context) && group.id === "integration") {
+      // 배달 차단 판정(개인정보·금지 표현)에 걸릴 발언은 미리 뺀다 — 회의 때문에 결과를 잃지 않는다.
+      const normalized = normalizeFusionCouncil(parsed.value?.council, { context, isUnsafe: (line) => fusionSalvageSentenceIsBad(line, validationOptions) });
+      council = normalized.council;
+      if (normalized.issues.length) console.warn("[fusion-council-normalized]", { requestId: text(requestId, 120), kept: Boolean(council), issues: normalized.issues.slice(0, 12) });
+      if (council && !String(picked.integratedReading?.content || "").trim()) {
+        picked.integratedReading = { ...(picked.integratedReading || {}), title: picked.integratedReading?.title || "마스터 회의", content: synthesizeCouncilReading(council) };
+      }
     }
     const collapsedChars = JSON.stringify(rawPicked).length - JSON.stringify(picked).length;
     if (collapsedChars >= FUSION_WHITESPACE_COLLAPSE_LOG_CHARS) {
@@ -1601,9 +1619,11 @@ export async function generateFusionFortuneWithRealLLM({
     // v2 화자 말투 이탈은 **기록만** 한다 — 재시도는 과금이라 말투로는 다시 부르지 않는다.
     const narration = fusionGroupNarration(group, context);
     if (narration.narrator && (context.locale || "ko").startsWith("ko")) {
-      const drift = [...new Set(narration.keys.flatMap((key) => fusionVoiceDrift(narration.narrator, fusionKeyProse(picked, key))))];
+      const driftOf = isFusionCouncilV3(context) ? fusionCouncilVoiceDrift : fusionVoiceDrift;
+      const drift = [...new Set(narration.keys.flatMap((key) => driftOf(narration.narrator, fusionKeyProse(picked, key))))];
       if (drift.length) console.warn("[fusion-fortune-voice-drift]", { requestId: text(requestId, 120), sectionGroup: group.id, narrator: narration.narrator, drift });
     }
+    if (council) picked.council = council;
     // A total-length repair must not replace a longer, valid saved draft.
     if (persist && savedValid && countFusionGroupChars(saved, group) >= countFusionGroupChars(picked, group)) {
       Object.assign(merged, saved);
@@ -1738,6 +1758,8 @@ export async function generateFusionFortuneWithRealLLM({
     scrubFusionPlan2Assembly(composed, context, requestId);
   }
   if (context.version === FUSION_EXPERT_VERSION) composed.evidenceCrossCheck = buildFusionEvidenceCrossCheck(composed, context);
+  // v3: 1단계가 끝난 의견으로 회의 근거층을 만든다. 저장본이 같은 의견에서 나왔으면 다시 쓴다(복구 경로).
+  if (isFusionCouncilV3(context)) composed.councilEvidence = fusionCouncilEvidenceFor(context, composed);
   if (stageNumber === 1) return { result: composed, deliverable: true, generationSource: "gemini", providerCalls, qualityTier: "partial", stage: 1 };
   composed.visualization = normalizeFusionVisualization(composed.visualization, context, { now });
   // 🔴 검증만 정규화본을 보고 저장은 원본을 하던 탓에, R5의 adapt·pause·advance가 그대로 화면에
@@ -1919,6 +1941,8 @@ export async function generateFusionFortuneRequest({ input = {}, loadHistory = l
     if (!priorSnapshot?.context && !priorResult && isDomainFusion(contextResult.context)) contextResult.context = { ...contextResult.context, questionReportVersion: 1 };
     // 그룹 계획 2판도 새 계산 컨텍스트에만 박는다 — 진행 중인 세션은 저장된 컨텍스트(판 없음)대로 끝난다.
     if (!priorSnapshot?.context && !priorResult && shouldPinFusionGroupPlanV2(contextResult.context, env)) contextResult.context = { ...contextResult.context, groupPlanVersion: FUSION_GROUP_PLAN_VERSION };
+    // 마스터 회의(v3)도 새 계산 컨텍스트에만 박는다. 핀 없는 세션(진행 중 주문)은 v2 로 끝난다.
+    if (!priorSnapshot?.context && !priorResult && shouldPinFusionCouncilV3(contextResult.context, env)) contextResult.context = { ...contextResult.context, councilVersion: FUSION_PREMIUM_V3 };
     // 신살 사실 블록 핀도 새 전문가 판 계산 컨텍스트에만 박는다. 핀 없이 저장된 세션은 플래그를 켜도 끝까지 off 다.
     // 핀은 비공개 스냅샷 컨텍스트에만 남고 입력 식별자·캐시 접두사·프롬프트 투영에는 들어가지 않는다.
     if (!priorSnapshot?.context && !priorResult && contextResult.context?.version === FUSION_EXPERT_VERSION && selectShinsalFacts(env, "fusion")) contextResult.context = { ...contextResult.context, shinsalFacts: selectShinsalFacts(env, "fusion") };
