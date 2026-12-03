@@ -377,6 +377,18 @@ on:
       - "scripts/verify-fusion-fortune-retry-payload.mjs"
       - "scripts/verify-fusion-fortune-stage-flow.mjs"
       - "lib/fusion-paid-request-store.js"
+      # 커버리지 매트릭스 가드(2026-12-03)와 그 가드가 읽는 장 정의 — 원칙 10.
+      - "scripts/verify-fusion-coverage.mjs"
+      - "scripts/lib/fusion-coverage-catalogs.mjs"
+      - "lib/fusion-council/**"
+      - "worker/lib/saju-ai-prompt.js"
+      - "lib/ziwei/ziwei-ai-chapters.ts"
+      - "worker/lib/astro-premium-chapters.js"
+      - "worker/lib/vedic-premium-chapters.js"
+      - "lib/sukuyo/sukuyo-compat-chapters.ts"
+      - "lib/fusion-premium-report.js"
+      - "worker/yeongnyangi/fortune/life-consultation.ts"
+      - "worker/yeongnyangi/fortune/consultation-budget.ts"
       # 🔴 아래 와일드카드(*billing*·*paid*·*pass*·*payment*·*auth*)에 이 파일명이 걸리지 않는다.
       - "scripts/verify-per-use-never-unlocks.mjs"
       # 🔴 같은 이유(2026-09-06). 리다이렉트 복귀의 진입점(셸의 destiny-profile defer 태그 · portone_redirect
