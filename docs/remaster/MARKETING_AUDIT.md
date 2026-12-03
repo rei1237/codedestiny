@@ -13,7 +13,7 @@
 ## 블로그와 전문가 기록
 
 - 워드프레스 공개 API에서 등록 글 5건과 최신 글의 게시일 2026-11-03을 확인했다. 저장소 목록의 최신 제목·날짜가 일치하며 5건 모두 서비스 링크가 있다. `/insights/`에는 최근 3건, 기존 관리자 페이지에는 목록과 검수 표시가 있다. [워드프레스](https://ggulggulinsights.wordpress.com/) · [최근 공개 글 API](https://public-api.wordpress.com/rest/v1.1/sites/ggulggulinsights.wordpress.com/posts/?number=1&fields=date,title,URL)
-- 공식 채널 원장과 앱·콘텐츠·마케팅 설정에서 운영자 소유의 티스토리 주소는 확인되지 않았다. 관련 블로그 글을 발행할 계정·URL의 확인이 남아 있다. [공식 채널](../../lib/brand/brand-facts.mjs)
+- 티스토리의 ‘달빛 예화 꿀꿀 운세 · 명리 매거진’을 공개 화면에서 확인했다. 명리 이론 글 10개, 서로 다른 서비스 주소 8개가 있다. 만세력, 자미두수, 꿀꿀운세 홈, 네오, 숙요점, 서양 점성술, 베다, 음악이 연결된다. 2026-12-04 공개 홈은 HTTP 200이었고 HTML 제목은 ‘코드 데스니티’로 화면의 매거진 이름과 달랐다. 외부 편집자가 사이트 이름을 검토할 수 있도록 기록했다. [공개 매거진](https://myblog0895.tistory.com/) · [직접 확인한 8개 주소](../../.tmp/grand-remaster-evidence/marketing/tistory-public-home.json)
 - 네이버 원문은 2022년 글 1개와 2024년 글 2개가 저장소의 공개 기록에 연결된다. 서비스에서는 원문 작성 시점, 실제 사건과 같은 점, 어긋난 방식·날짜를 함께 보여준다. 경력 10년은 운영자가 제공한 이력이다. 상담 결과를 개인별로 감수했다는 표현, 미래 사건의 정확한 일자·방식 적중률, 과거 1:1 후기에서 현재 서비스 전체의 구매 만족도를 계산할 근거는 이 검수에서 확인되지 않았다. [공개 기록 페이지](https://code-destiny.com/insights/presidential-saju-public-records/) · [운영자 소개 정본](../../lib/brand/founder.ts)
 
 ## 게시 전 사용할 소재
