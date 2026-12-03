@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-03
-next: B2/B3 — v3 27장 프롬프트·검증기·플래그
+next: C — 결과 UI·PDF 개편 + 검은 달 흑월 아바타
 ---
 
 # 흑월 신뢰성 보강 + v3 재설계 + 결과 UI 개편 (2026-12-03)
@@ -57,7 +57,7 @@ next: B2/B3 — v3 27장 프롬프트·검증기·플래그
   - [x] A1분(`__tests__/worker/ggul-delivery-invariants.test.js`, 16건, 62d30f4227): 웹훅 선행·확정만·중복 웹훅·재조정만·큐 바인딩 없음 대체 경로·재지급 디스패치(1건 실패 격리)·이용권(pass-check)·월정석(coin-gate/moonstone·moonstone/spend)·환불/환불대기/취소/회수 주문은 제공자 호출 전 차단·취소 웹훅 미디스패치·동시 디스패치 3건 중 1건만 admitted
   - [x] A2분(`__tests__/worker/heukwol-queue-delivery.test.js` 15건 + `ggul-delivery-queue.test.js` 4건 + `heukwol-basis-quality.test.js` 1건, eb682b687c)
 - [x] B1 v3 엔진 `worker/lib/heukwol-v3-analysis.js` → 커밋 (`01721ceae6`)
-- [ ] B2/B3 v3 27장 프롬프트·결정적 검증기·플래그 `HEUKWOL_REPORT_V3_ENABLED`(기본 OFF)·버전 핀·B0 10건 회귀 테스트 → 커밋
+- [x] B2/B3 v3 27장 프롬프트·결정적 검증기·플래그 `HEUKWOL_REPORT_V3_ENABLED`(기본 OFF)·버전 핀·B0 10건 회귀 테스트 → 커밋 (cfd698ecd2 · 384136b3b8 · 9e7ef85b0b · c01a2cd5c1 · 748302ed55 · a7fd67a69f)
 - [ ] C 결과 UI·PDF 개편 + 검은 달 흑월 아바타(원본 novel/world/heukwol.webp, 정사각 크롭 x127 y100 w390 → black-moon-{160,320}.webp + PDF용 jpg) + noindex + 캡처 → 커밋
 - [ ] B4 골든 5종 mock v2/v3 채점 → **사용자 승인 대기** → 실호출 1회 → 전문+PDF 전달 → **사용자 OK 대기**
 - [ ] 출시: main merge → sync:public → check:pre-push → push → CI 녹색 → (OK 후) production dispatch 1회 → v3·fallback 플래그 질문 → 정리(워크트리 배수, 이 문서 done)
@@ -113,6 +113,28 @@ next: B2/B3 — v3 27장 프롬프트·검증기·플래그
   - 10년 top3: 2031(대인관계 crossAlert, peak 위험), 2034, 2035. 2027: 일 사주 경계, 재물 사주 주의/자미 경계, crossAlert 없음.
   - 다른 프로필 top3: 뉴욕 1990-07-15 23:45 여 → 2034·2035·2033, 1984-02-03 04:10 남 → 2036·2027·2028.
 
+### B2/B3 — 2026-12-03 (push 안 함, 실호출 0회)
+- 커밋(순서: 엔진 배선 → 프롬프트 → 검증기 → 라우트/플래그 → 테스트)
+  - `cfd698ecd2` feat(heukwol): `worker/lib/heukwol-report.js` v3 27장 목록·플래그 `heukwolReportV3Enabled`(정확히 문자열 'true'만 ON)·근거 선택
+  - `384136b3b8` feat(heukwol): v3 장 프롬프트(세 목소리 구조, 근거 팩, 원문 질문은 1·26·27장에만)
+  - `9e7ef85b0b` feat(heukwol): `worker/lib/heukwol-v3-validate.js`(신규, strict 는 soft 이슈 코드로 거부, relaxed/final 은 결정적 교정) + `generateHeukwolChapterV3`
+  - `c01a2cd5c1` feat(heukwol): `worker/routes/heukwol.js` 새 세션만 `deliveryPlanVersion:3` 핀(V2 스위치와 V3 스위치가 모두 켜져야 함), fallback 장 v3 스키마, 기존 테스트 mock 갱신
+  - `748302ed55` test(ggul-native): `ggul-native-preparation.test.js` vm 하네스에 `heukwolDeliveryV2Enabled`/`heukwolReportV3Enabled` 스텁 추가(prepare 경로가 분석 전에 두 플래그를 읽게 되어 check:fast 에서 ReferenceError 1건 → 수정)
+  - `a7fd67a69f` test(heukwol): `__tests__/worker/heukwol-v3.test.js`(신규 16건)
+- 설계(코드에 반영된 결정)
+  - v1·v2 경로 바이트 동일, 플래그 OFF(`{}`·'1'·'TRUE'·V2 스위치 off)면 메타데이터·분석·프롬프트가 기존과 같음(테스트 고정). 진행 중 세션은 핀한 판으로 끝남.
+  - v3 생성 설정: 출력 16000 토큰, temperature 0.65, 장 최소 1280자, 프롬프트 예산 47,500 토큰.
+  - 계산 블록 누락(`unavailable`) 시에도 27장 모두 생성하고 대운·자미 대한·위험 지도 장은 "빠졌다"고 밝힌다. fallback 장도 같은 고지.
+  - neoBasis 사주: B1 의 `relabelDeep` 가 상호작용 라벨 표기만 바꿈(v2 "천간충 을신충(년주·일주)" ↔ v3 "을·신 충(乙辛沖)"). v3 는 일관된 새 표기를 유지하고, 테스트는 괄호·가운뎃점·공백 정규화 후 v2 와 값이 같음을 확인.
+- B0 10건 회귀 매핑(heukwol-v3.test.js): #1 질문 지배(질문은 1/26/27장 프롬프트만, strict `QUESTION_DOMINANT`, relaxed question-trim) / #2·#3 대운·자미 대한·위험 지도 근거(위험 지도 ≥2개 연도) / #4 12개월 앵커 고유·`MONTH_ANCHOR`·월 반복(`CHAPTER_REPEATED` 또는 `MONTH_SIMILAR`)·`STOCK_PHRASES` / #5 `EVIDENCE_MISMATCH`(재백궁·사오미 방합)·`LUNAR_SPLIT` / #6 어투 정규화 / #7 나열·지시어·오타·신호 뒤바뀜 교정 / #8 금지어 제거·method/limitation 정상·자미두수 주석 / #9 페르소나·`WARNING_SHAPE`·경고 ≤4문장 / #10 scene 누락 `CHAPTER_INVALID`·final scene 분할·`UNSUPPORTED_CLAIM`.
+- 실측: 3월 장 프롬프트 6,505자(토큰 상한 추정 12,020), 최대는 위험 지도 장 약 21,430 토큰(예산 47,500 이내). 원문 질문은 1·26·27장 프롬프트에만 있음.
+- 변이 확인: `heukwolV3Prompt` 의 `if (chapter.question)` → `if (true)` → 2건 실패 → HEAD 에서 복원.
+- 검증 명령
+  - `node scripts/run-mock-tests.mjs jest` heukwol-v3·heukwol·heukwol-queue-delivery·heukwol-basis-quality·heukwol-v3-analysis·ggul-delivery-queue·ggul-delivery-invariants → 7 suites, 188 passed
+  - 같은 러너로 ggul-delivery-adapters·notifications·status·record-library → 4 suites, 69 passed
+  - `verify:staging-llm-mock` PASS, `verify:paid-llm-queue-coverage` ok(83 키, 변이 21/21), `verify:ai-prompt-billing-policy` PASS, `verify:ai-locale-pipeline` ok(14 불변식), `verify:ai-consultation-flows` exit 0
+  - `npm run check:fast` 1회(새 테스트 `git add -N` 상태) → tier critical, node:test pass 6379·fail 0, jest 532 suites passed·1 failed·1 skipped(9538 passed·1 failed·1 skipped). 실패 1건은 위 `ggul-native-preparation` 스텁 누락 → 수정 후 `node scripts/run-mock-tests.mjs jest __tests__/worker/ggul-native-preparation.test.js __tests__/worker/heukwol-v3.test.js` → 2 suites, 54 passed. check:fast 전체 재실행은 하지 않음(나머지 스위트는 같은 실행에서 통과).
+
 ## 범위 밖 보고
 - (A1, 2026-12-03) `settleOrderFromReconcile`(`worker/payments/index.js:2369`)·확정 경로: afterSettle 에서 늦게 성공한 지급(`granted` 지역 변수)과 달리 디스패치(`notifyConfirmedConsultation`, L983/L1011)는 정산 시점의 `settled.granted` 를 받는다. 1차 지급 실패→afterSettle 재지급 성공 주문은 그 자리에서 디스패치되지 않고 prepared outbox(+5분)에 기댄다. 상담 채널 주문은 `consultationDispatch` pending 이라 recovery cron 이 이어받는다. (추정: 실제 빈도는 A0 실측 필요)
 - (A1) `worker/routes/billing.js`(동결) 레거시 차감 경로 — coin-gate 이용권 자동 차감, `/api/billing/purchase|charge`, `/coin-gate/deferred/apply` — 는 디스패치하지 않고 outbox 에만 기댄다. 동결 파일이라 손대지 않음.
@@ -127,6 +149,11 @@ next: B2/B3 — v3 27장 프롬프트·검증기·플래그
 - (A2) `findOneAndUpdate` 의 `new` 옵션 mongoose 폐기 경고가 check:fast 로그에 찍힌다(기존 코드, 동작 영향 없음).
 - (B1, 2026-12-03) 위험 임계값은 6개 프로필 분포로만 보정했다. B4 골든 채점에서 등급 분포를 다시 봐야 한다(추정: 실제 고객 분포와 다를 수 있음).
 - (B1) `riskScan10` 은 사주·자미 맥락을 모두 써서 한쪽 계산이 실패하면 블록 전체가 `unavailable` 이 된다(설계상 격리, B2 프롬프트는 이 경우를 처리해야 함).
-- (B1) v3 는 `neoBasis` 의 사주 부분을 다시 만든다(v2 와 값이 같은지 B2 에서 프롬프트 입력으로 대조 필요).
+- (B1) v3 는 `neoBasis` 의 사주 부분을 다시 만든다(v2 와 값이 같은지 B2 에서 프롬프트 입력으로 대조 필요). → (B2, 해소) 값은 같고 상호작용 라벨 표기만 다름(정규화 비교 테스트로 고정).
 - (B1) v2 기본 출력(`buildHeukwolAnalysis`)에는 여전히 '자미해'·'시빌라 annual-v1'·'점검 우선순위'가 남는다. v2 경로는 기존 세션 버전 핀 때문에 의도적으로 그대로 둠(B0#8 은 v3 에서만 해소).
 - (B1) Toss 사본 `worker/toss/native-heukwol.js` 는 v3 엔진을 쓰지 않는다(범위 밖 결정 유지).
+- (B2/B3, 2026-12-03) 단계 C 에서 결과 UI·PDF 가 v3 장 필드(`scene`·`strategyPlan`·`questionLink`·`fallback`)를 그려야 한다. 현재 UI 는 v2 필드만 그린다(플래그 기본 OFF 라 운영 영향 없음).
+- (B2/B3) V3 는 `HEUKWOL_DELIVERY_V2_ENABLED` 가 'false' 가 아니고 `HEUKWOL_REPORT_V3_ENABLED==='true'` 일 때만 켜진다. V2 를 끄면 V3 도 같이 꺼진다(운영 켤 때 두 값을 함께 확인).
+- (B2/B3) 월 유사도 검사(`HEUKWOL_V3_MONTH_SIMILAR`, 4-gram Jaccard 0.3)는 실제로는 반복 문장 검사(`HEUKWOL_CHAPTER_REPEATED`/`dropRepeatedReportSentences`)가 먼저 걸리는 경우가 많다. B4 골든에서 두 검사의 발동 비율을 볼 것.
+- (B2/B3) `worker/lib/checkpoint-refund-guard.js:52` 의 `deliveryPlanVersion===2` 는 paidNarrative 전용이라 흑월 v3 와 무관(확인만).
+- (B2/B3) Toss 사본 `worker/toss/native-heukwol.js` 는 v3 아님(범위 밖 결정 유지, 손대지 않음).
