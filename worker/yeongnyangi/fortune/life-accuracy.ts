@@ -34,12 +34,12 @@ export function withLifeAccuracy(rows:ChapterSpec[]):ChapterSpec[]{
   const own=row.layoutRole==='expert'&&row.systems?.length===1?row.systems[0]:undefined;
   const token=own&&row.key===`life-${own}-structure`?'structure':own&&row.key===`life-${own}-conditions`?'conditions':undefined;
   if(own&&token){
-   const coverage=(LIFE_COVERAGE_FOCUS as Record<string,string>)[row.key]||'';
+   const coverage=(LIFE_COVERAGE_FOCUS as Record<string,string>)[row.key!]||'';
    return {...row,accuracyVersion:LIFE_ACCURACY_VERSION,
     focus:[row.focus,coverage,SYSTEM_ACCURACY[own],SYSTEM_RULE,token==='structure'?STRUCTURE_TIMING:CONDITIONS_TIMING].filter(Boolean).join(' '),
     ...(token==='conditions'?{crossFactSelectors:[...LIFE_CONDITIONS_SELECTORS]}:{})};
   }
-  if(CROSS_KEYS.has(row.key))return {...row,accuracyVersion:LIFE_ACCURACY_VERSION,focus:[row.focus,CROSS_RULE].join(' '),crossFactSelectors:[...LIFE_CROSS_SELECTORS]};
+  if(row.key&&CROSS_KEYS.has(row.key))return {...row,accuracyVersion:LIFE_ACCURACY_VERSION,focus:[row.focus,CROSS_RULE].join(' '),crossFactSelectors:[...LIFE_CROSS_SELECTORS]};
   return {...row,accuracyVersion:LIFE_ACCURACY_VERSION};
  });
 }

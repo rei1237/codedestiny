@@ -106,7 +106,7 @@ export function lifeConsultationManifest(product:Product,previous:ChapterSpec[],
  const total=options.compact?[0,1].map(i=>previous.reduce((sum,r)=>sum+(r.targetChars?.[i]||0),0)):consultationBudget(tier).initial;
  const planned=options.compact?[entries[0]]:entries;
  const weights=planned.map(e=>e.key==='nature'?1.25:e.key==='answer'?1.15:1),sum=weights.reduce((a,b)=>a+b,0);
- const rows=planned.map((entry,ordinal)=>{
+ const rows:ChapterSpec[]=planned.map((entry,ordinal)=>{
   const domains=entry.systems||systems;
   const targetChars=total.map((n,i)=>(i?Math.floor:Math.ceil)(n*weights[ordinal]/sum)) as [number,number];
   const focus=[options.compact?'이 한 장 안에서 기질·질문·일·돈·관계·회복·흐름·행동을 각 소절이 나누어 맡는다. 별도 답변 장이나 다음 장은 없다. meaning 소절에서 질문의 이유와 판단 조건을 깊이 설명한다.':entry.task,LIFE_CHAPTER_RULE,DOMAIN_LIMIT];
