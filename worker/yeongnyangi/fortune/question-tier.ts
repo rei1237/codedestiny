@@ -35,10 +35,12 @@ export const QUESTION_TIER_DEPTH:Record<PackageId,Depth>={mackerel:MACKEREL,salm
 const REFER='질문의 결론은 질문 답 장이 맡는다. 이 장은 결론을 반복하지 않고, 필요하면 앞 장을 짧게 가리킨 뒤 이 장의 고유 내용으로 넘어간다.';
 // 실호출(2026-12-03) 참치 답 장이 목표 약 2,500~3,200자에 1,031자로 끝났다. life 장은 하한이 0이라 프롬프트에 하한 0이 실리고
 // 간결 판독 지시(분량보다 판단)와 겹쳐 모델이 짧게 멈췄다. 질문 계층 장만 장·소절 하한을 목표 하한의 80%로 둔다(원칙 17).
-// 하한은 프롬프트 계약과 진단용이다. 분량만으로 재생성하거나 전달을 막지 않는다(delivery.ts fallback, chapter-delivery-contract.js).
+// 하한은 manifest 를 바꾸지 않고 프롬프트의 lengthContract·sectionContract 에만 싣는다(questionTierLengthContract).
+// 메뉴 장의 편집 하한·융합 장의 하한 0·전달 바닥(chapterDeliveryFloor)·엄격 검증은 그대로다.
+// 하한은 프롬프트 계약이다. 분량만으로 재생성하거나 전달을 막지 않는다(delivery.ts fallback, chapter-delivery-contract.js).
 export const QUESTION_TIER_MINIMUM_RATIO=.8;
 const LENGTH='질문 계층 항목을 빠짐없이 다루면 목표 분량이 된다. 소절마다 sectionContract의 minimumChars 이상을 새 판단·근거·조건·행동으로 채우고, 짧게 끝내거나 같은 말을 되풀이해 늘리지 않는다.';
-const floorOf=(target:readonly number[]|undefined)=>Math.floor((target?.[0]||0)*QUESTION_TIER_MINIMUM_RATIO);
+export const questionTierFloor=(target:readonly number[]|undefined)=>Math.floor((target?.[0]||0)*QUESTION_TIER_MINIMUM_RATIO);
 const JUDGEMENT='사주 근거는 sajuJudgement 의 판단(원국·궁위·패턴·합충·운)을 따르고, 근거를 말한 뒤 장면·판단·행동 순서로 풀며 전문 용어는 처음 한 번만 쉬운 말로 푼다. 신살만으로 결론을 내리지 않고, ‘~하는 것이 중요해요’ 같은 양식 문장을 되풀이하지 않는다.';
 
 type Options={domain:DomainId|'fusion';kindId?:string;asOf:string;enabled?:boolean};
@@ -52,9 +54,7 @@ export function withQuestionTier(rows:ChapterSpec[],tier:PackageId,{domain,kindI
   const role=i===answerIndex?depth.answer:(row.key&&depth.roles[row.key])||(rows.length>1?REFER:'');
   const saju=row.systems?.includes('saju')||domain==='saju';
   return {...row,questionTier:{version:QUESTION_TIER_VERSION,asOf,tier,layer:depth.layer},
-   focus:[row.focus,role,saju?JUDGEMENT:'',LENGTH].filter(Boolean).join(' '),
-   minimumChars:Math.max(row.minimumChars||0,floorOf(row.targetChars)),
-   ...(row.sections?{sections:row.sections.map(section=>({...section,minimumChars:Math.max(section.minimumChars||0,floorOf(section.targetChars))}))}:{})};
+   focus:[row.focus,role,saju?JUDGEMENT:'',LENGTH].filter(Boolean).join(' ')};
  });
 }
 export const hasQuestionTier=(rows:ChapterSpec[])=>rows.some(r=>r.questionTier?.version===QUESTION_TIER_VERSION);
@@ -69,3 +69,11 @@ export const QUESTION_TIER_COPY:Record<PackageId,string>={
  assorted:'참치에 더해 두 체계가 같은 답을 내는 곳과 엇갈리는 곳',
  omakase:'참치에 더해 여섯 체계가 같은 답을 내는 곳과 엇갈리는 곳',
 };
+
+type LengthRow={questionTier?:unknown;minimumChars?:number;targetChars?:readonly number[];sections?:readonly {minimumChars?:number;targetChars?:readonly number[]}[]};
+// 질문 계층 장의 프롬프트 분량 계약. 계약이 없는 장은 그대로 돌려준다.
+export function questionTierLengthContract<T extends LengthRow>(chapter:T):{minimum:number;sections:T['sections']}{
+ if(!chapter.questionTier)return {minimum:chapter.minimumChars||0,sections:chapter.sections};
+ return {minimum:Math.max(chapter.minimumChars||0,questionTierFloor(chapter.targetChars)),
+  sections:(chapter.sections?.map(section=>({...section,minimumChars:Math.max(section.minimumChars||0,questionTierFloor(section.targetChars))})) as T['sections'])};
+}

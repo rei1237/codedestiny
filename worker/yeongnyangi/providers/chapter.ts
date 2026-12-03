@@ -4,6 +4,7 @@ import {LIFE_CONSULTATION_VERSION,LIFE_CHAPTER_RULE} from '../fortune/life-consu
 import {SAJU_LUCK_JUDGEMENT_RULE} from '../../lib/saju-temperament.js';
 import {SAJU_JUDGEMENT_RULE} from '../fortune/saju/judgement';
 import {correctQuestionTierProse} from '../fortune/question-tier-prose';
+import {questionTierLengthContract} from '../fortune/question-tier';
 import {CHART_READING_VOICE} from '../../lib/consultation-chart-reading.js';
 import {caringPersona} from '../prompts/persona/yeongnyangi';
 import {answerVoiceBlock} from '../../lib/consultation-answer-contract.js';
@@ -640,9 +641,9 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
         timeContract: (input.analysis.consultation?.asOf?`기준 연도는 ${input.analysis.consultation.asOf.slice(0,4)}년 ${yearGanji(Number(input.analysis.consultation.asOf.slice(0,4)))}이다.${lichunNote(input)} '올해'는 이 해, '내년'은 다음 해, '작년'은 앞 해만 가리킨다. ${periodChapter?'질문의 연도는 period.years에 이미 확정되어 있으니 그 해의 세운·월운으로 답하고, ':'각 해는 근거에 적힌 연도로 부르고, '}다른 해를 올해나 내년이라고 부르지 않는다. 시기 근거의 relation(past·current·future)을 따른다. `:'')+'consultation.asOf와 timezone이 상담 기준이다. '+(periodChapter?'period.label에 명시한 기간을 우선하되 제공된 계산 근거에 그 기간이 없으면 예측 불가와 실천·점검 범위를 설명한다. ':'이 장은 상담 질문의 요청 기간이 아니라 이 장의 주제와 제공된 계산 근거의 기간만 다룬다. ')+'출생 성향을 월운이나 사건 날짜로 바꾸지 않는다. 다른 챕터에서도 질문과 관련된 이유·시기·선택을 연결하되 앞선 답변을 반복하지 않는다.'+chapterTimeContract(input.chapter,input.analysis.consultation?.asOf),
         // First attempts carry the validator's exact rule (assertProfessionalProse), not only its retries.
         evidencePresentation: `${REPAIR_INSTRUCTIONS.INTERNAL_EVIDENCE_EXPOSED} `+(purposeCounsel?PLAIN_COUNSEL:'professionalEvidenceNames의 전문 용어로 실제 명식의 관계를 설명하고 바로 쉬운 뜻을 문장으로 풀어 쓴다. 용어 이름이나 정의 문구(예: 일간 — 나를 나타내는 천간)를 괄호에 넣지 않는다. 사주 이외의 체계는 해당 체계의 전문 용어를 유지한다.'),
-        sectionContract: input.chapter.sections,
+        sectionContract: questionTierLengthContract(input.chapter).sections,
         depth,
-        lengthContract: isStructuredReading(input.chapter.version)?{minimum:input.chapter.minimumChars,target:input.chapter.targetChars,unit:'공백 포함 실제 해설 본문. 제목·목차·요약·배지·출처·반복 안내 제외. 분량을 반복으로 채우지 않는다.'}:undefined,
+        lengthContract: isStructuredReading(input.chapter.version)?{minimum:questionTierLengthContract(input.chapter).minimum,target:input.chapter.targetChars,unit:'공백 포함 실제 해설 본문. 제목·목차·요약·배지·출처·반복 안내 제외. 분량을 반복으로 채우지 않는다.'}:undefined,
         ...(input.tunaQuality?{tunaQualityContract:TUNA_PROMPT_CONTRACT}:{}),
         correction: input.repair?{...input.repair,instruction:input.repair.code==='TUNA_SELF_REVIEW'?tunaReviewInstruction(input.repair.issues||[]):input.repair.code==='TIER_SCOPE_VIOLATION'&&allowsPreventionBalance(input.chapter)?preventionTierRule:input.repair.code==='INTERNAL_EVIDENCE_EXPOSED'&&(spirit||sky)?(sky?.evidenceVersion?SYMBOLIC_REPAIR:PLAIN_SYMBOLIC_REPAIR):REPAIR_INSTRUCTIONS[input.repair.code]}:undefined,
         excludedSubjects: input.chapter.excludes,
