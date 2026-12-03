@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-03
-next: A0 — 운영 30일 진단(읽기 전용) 보고서 docs/reports/heukwol-delivery-a0-2026-12-03.md 작성(별도 에이전트 진행 중). A1 완료 → 그다음 A2(+A3 A2분)
+next: A2 — 큐 회전(품질 실패 vs 제공자 오류 분리)·워치독·fallback(OFF)·알림 + A3 A2 몫. A0 결과는 docs/handoff/heukwol-delivery-a0-2026-12-03.md
 ---
 
 # 흑월 신뢰성 보강 + v3 재설계 + 결과 UI 개편 (2026-12-03)
@@ -50,7 +50,7 @@ next: A0 — 운영 30일 진단(읽기 전용) 보고서 docs/reports/heukwol-d
 - 결정(사용자 미확인이지만 계획 승인으로 채택): 출생시각 입력 게이트 유지(B1 "블록만 제외"=계산 실패 격리로 해석). Toss 사본(`worker/toss/native-heukwol.js`) v3 범위 밖.
 
 ## 단계
-- [ ] A0 운영 진단(읽기 전용): 기존 admin 스크립트(scripts/admin/audit-ggul-delivery-health.mjs, report-paid-delivery-health.mjs, report-consultation-delivery-health.mjs, audit-paid-consultation-delivery.mjs)를 조회 모드로만. 서비스별 30일 성공/멈춤/실패+환불/DLQ/prepared dead-letter 비율, 첫 장·완료 p50/p95, 실패 코드. H1~H6 실측 판정(실측/추정 구분). 결과 → `docs/reports/heukwol-delivery-a0-2026-12-03.md` (개인정보·비밀값 없이 집계만).
+- [x] A0 운영 진단 (결과: docs/handoff/heukwol-delivery-a0-2026-12-03.md — 큐 job·prepared 운영 0건, 흑월 결제 1건 PG 취소, 생성 세션 0; H1·H2·H4·H5·H6 참(코드 근거), H3 부분; fallback 기본 OFF 권고; wrangler 제안 retry_delay 30→120~300s 또는 max_retries 5→8, concurrency 1→2)(읽기 전용): 기존 admin 스크립트(scripts/admin/audit-ggul-delivery-health.mjs, report-paid-delivery-health.mjs, report-consultation-delivery-health.mjs, audit-paid-consultation-delivery.mjs)를 조회 모드로만. 서비스별 30일 성공/멈춤/실패+환불/DLQ/prepared dead-letter 비율, 첫 장·완료 p50/p95, 실패 코드. H1~H6 실측 판정(실측/추정 구분). 결과 → `docs/reports/heukwol-delivery-a0-2026-12-03.md` (개인정보·비밀값 없이 집계만).
 - [x] A1 불변식 + fail-closed 가드(`scripts/verify-paid-llm-queue-coverage.mjs`, check:fast·CI 배선, 변이 확인) → 커밋 (d6b2a0a3f3, 테스트 62d30f4227)
 - [ ] A2 큐 회전(품질 실패 vs 제공자 오류 분리)·워치독(기존 10분 cron)·결정적 fallback(플래그 기본 OFF)·알림 → 커밋. wrangler 값 제안은 보고서에만.
 - [ ] A3 mock 테스트 전 시나리오(계획 참조) — A1/A2 와 함께
