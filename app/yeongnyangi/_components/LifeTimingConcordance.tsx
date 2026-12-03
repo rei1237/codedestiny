@@ -54,6 +54,6 @@ export default function LifeTimingConcordance({view,id}:{view:LifeAccuracyView;i
     </li>;})}</ol>
   </li>)}</ul>}
   {view.note&&<p className={styles.caption}>{view.note}</p>}
-  {missing.length>0&&<p className={styles.concordMissing}><b>{NO_CALCULATION}</b> {missing.map(([system,value])=>{const reason=value.slice(NO_CALCULATION.length).trim().replace(/^\(|\)$/g,'');return reason?`${system}(${reason})`:system;}).join(' · ')}</p>}
+  {missing.length>0&&<p className={styles.concordMissing}><b>{NO_CALCULATION}</b> {missing.map(([system])=>system).join(' · ')}</p>}
  </section>;
 }

@@ -33,7 +33,7 @@ const CELL_CLASS: Record<Cell, string> = {
   agree: "bg-[rgba(134,220,184,0.18)] text-[var(--fx-mint)]",
   conflict: "bg-[rgba(244,190,209,0.18)] text-[var(--fx-rose)]",
   neutral: "bg-white/[0.06] text-[var(--fx-ink-3)]",
-  none: "text-[var(--fx-ink-4)]",
+  none: "text-[var(--fx-ink-3)]",
 };
 const STATUS_TEXT: Record<string, string> = { resolved: "합의", split: "갈림", single: "한 체계만", unstated: "입장 없음" };
 
@@ -154,7 +154,7 @@ function CouncilTimeline({ evidence }: { evidence: FusionCouncilEvidence }) {
           <span className="text-[0.82rem] text-[var(--fx-ink-2)]">{COUNCIL_SYSTEM_LABELS[system]}</span>
           <span className="relative block h-6 rounded-md bg-white/[0.03]">
             {missing.includes(system)
-              ? <span className="absolute inset-0 flex items-center px-2 text-[0.75rem] text-[var(--fx-ink-4)]">{NO_CALCULATION}</span>
+              ? <span className="absolute inset-0 flex items-center px-2 text-[0.75rem] text-[var(--fx-ink-3)]">{NO_CALCULATION}</span>
               : drawn.filter((item) => item.row.system === system).map((item) => <span key={item.row.id} title={item.row.label} className="absolute top-1 bottom-1 rounded bg-[var(--fx-violet)] opacity-80" style={{ left: pos(item.from), width: `calc(${pos(item.to)} - ${pos(item.from)})` }} />)}
           </span>
         </div>)}
