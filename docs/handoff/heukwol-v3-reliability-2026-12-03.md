@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-03
-next: A2 — 큐 회전(품질 실패 vs 제공자 오류 분리)·워치독·fallback(OFF)·알림 + A3 A2 몫. A0 결과는 docs/handoff/heukwol-delivery-a0-2026-12-03.md
+next: B1 — v3 엔진 `worker/lib/heukwol-v3-analysis.js` (A2·A3 완료, 결과 기록의 "A2 + A3(A2분)" 참조)
 ---
 
 # 흑월 신뢰성 보강 + v3 재설계 + 결과 UI 개편 (2026-12-03)
@@ -52,10 +52,10 @@ next: A2 — 큐 회전(품질 실패 vs 제공자 오류 분리)·워치독·fa
 ## 단계
 - [x] A0 운영 진단 (결과: docs/handoff/heukwol-delivery-a0-2026-12-03.md — 큐 job·prepared 운영 0건, 흑월 결제 1건 PG 취소, 생성 세션 0; H1·H2·H4·H5·H6 참(코드 근거), H3 부분; fallback 기본 OFF 권고; wrangler 제안 retry_delay 30→120~300s 또는 max_retries 5→8, concurrency 1→2)(읽기 전용): 기존 admin 스크립트(scripts/admin/audit-ggul-delivery-health.mjs, report-paid-delivery-health.mjs, report-consultation-delivery-health.mjs, audit-paid-consultation-delivery.mjs)를 조회 모드로만. 서비스별 30일 성공/멈춤/실패+환불/DLQ/prepared dead-letter 비율, 첫 장·완료 p50/p95, 실패 코드. H1~H6 실측 판정(실측/추정 구분). 결과 → `docs/reports/heukwol-delivery-a0-2026-12-03.md` (개인정보·비밀값 없이 집계만).
 - [x] A1 불변식 + fail-closed 가드(`scripts/verify-paid-llm-queue-coverage.mjs`, check:fast·CI 배선, 변이 확인) → 커밋 (d6b2a0a3f3, 테스트 62d30f4227)
-- [ ] A2 큐 회전(품질 실패 vs 제공자 오류 분리)·워치독(기존 10분 cron)·결정적 fallback(플래그 기본 OFF)·알림 → 커밋. wrangler 값 제안은 보고서에만.
-- [ ] A3 mock 테스트 전 시나리오(계획 참조) — A1/A2 와 함께
+- [x] A2 큐 회전(품질 실패 vs 제공자 오류 분리)·워치독(기존 10분 cron)·결정적 fallback(플래그 기본 OFF)·알림 → 커밋. wrangler 값 제안은 보고서에만. (07cc974e6f, 테스트 eb682b687c)
+- [x] A3 mock 테스트 전 시나리오(계획 참조) — A1/A2 와 함께
   - [x] A1분(`__tests__/worker/ggul-delivery-invariants.test.js`, 16건, 62d30f4227): 웹훅 선행·확정만·중복 웹훅·재조정만·큐 바인딩 없음 대체 경로·재지급 디스패치(1건 실패 격리)·이용권(pass-check)·월정석(coin-gate/moonstone·moonstone/spend)·환불/환불대기/취소/회수 주문은 제공자 호출 전 차단·취소 웹훅 미디스패치·동시 디스패치 3건 중 1건만 admitted
-  - [ ] A2분(큐 회전·품질 실패 vs 제공자 오류·워치독·fallback·알림) — A2 와 함께
+  - [x] A2분(`__tests__/worker/heukwol-queue-delivery.test.js` 15건 + `ggul-delivery-queue.test.js` 4건 + `heukwol-basis-quality.test.js` 1건, eb682b687c)
 - [ ] B1 v3 엔진 `worker/lib/heukwol-v3-analysis.js` → 커밋
 - [ ] B2/B3 v3 27장 프롬프트·결정적 검증기·플래그 `HEUKWOL_REPORT_V3_ENABLED`(기본 OFF)·버전 핀·B0 10건 회귀 테스트 → 커밋
 - [ ] C 결과 UI·PDF 개편 + 검은 달 흑월 아바타(원본 novel/world/heukwol.webp, 정사각 크롭 x127 y100 w390 → black-moon-{160,320}.webp + PDF용 jpg) + noindex + 캡처 → 커밋
@@ -78,6 +78,21 @@ next: A2 — 큐 회전(품질 실패 vs 제공자 오류 분리)·워치독·fa
   - `npm run check:fast` 1회 → tier critical, exit=0 (node:test pass 6379/fail 0, jest 530 suites·9489 passed·1 skipped)
   - paid-gate-auditor 감사: 차단 없음. `verify-payment-freeze` 통과(index.js 동결 대상 아님, --update 불필요), payment-choice-parity·billing-pass-policy·portone-single-payment·payment-reconcile·paid-llm-delivery PASS.
 
+### A2 + A3(A2분) — 2026-12-03 (push 안 함)
+- 커밋
+  - `07cc974e6f` feat(heukwol): `worker/lib/ggul-delivery-context.js`(`GGUL_DELIVERY_RETRY_HEADER`='X-Ggul-Delivery-Retry'), `worker/lib/ggul-delivery-queue.js`(재시도 종류 분기), `worker/lib/ggul-delivery-model.js`(`qualityStalls: Number` — strict 스키마라 선언 필수), `worker/lib/heukwol-fallback-chapter.js`(신규), `worker/routes/heukwol.js`(헤더 표시·fallback 채움·시작 핀)
+  - `eb682b687c` test(heukwol): `__tests__/worker/heukwol-queue-delivery.test.js`(신규 15건, 실제 큐 소비자+실제 흑월 라우트, LLM mock), `ggul-delivery-queue.test.js`(+4), `heukwol-basis-quality.test.js`(+1)
+- 설계(코드에 반영된 결정)
+  - 큐 회전: 진행 없는 202 응답이 헤더 `quality` 일 때만 10 s 뒤 재시도, `stalls` 는 그대로, job 당 `qualityStalls < 12` 상한(진행하면 0으로 리셋). 헤더 없음·`provider`·그 밖의 값은 기존 `min(1h, 30s·2^stalls)`. 진행 후 1 s 지연 유지. 헤더를 내는 곳은 흑월뿐이라 다른 서비스 회전은 바이트 단위로 같다(테스트로 고정). 실제 송신 지연은 `publish()` 가 delay−1 s 로 보낸다(품질 9 s, 제공자 59 s·119 s…).
+  - 흑월 V2: 검증 거부 → `quality`, `isHeukwolTransientError`(시간 초과·JSON 깨짐·제공자 오류) → `provider`. 저장 5xx 는 기존대로 `PROVIDER_OR_STORAGE_PENDING` → `message.retry(30)`.
+  - 워치독: 새 장치 없음. 기존 `*/10` cron 의 `dispatchGgulDeliveryOutbox`(만료 리스·잃은 메시지 재게시)와 `runGgulDeliveryNotifications`(STALE_DELIVERY_LEASE·DELIVERY_PROGRESS_STALLED 30분·완료 메일 `sendGgulCompletionMail`)가 이미 덮는다. 알림도 `ggul-delivery-notifications.js` 재사용(코드 변경 없음).
+  - fallback: `HEUKWOL_DETERMINISTIC_FALLBACK_ENABLED` 가 정확히 문자열 'true'(앞뒤 공백 허용)일 때만 ON. 시작 때 `metadata.deterministicFallback='heukwol-fallback-v1'` 핀. 라운드 소진 시 **핀과 현재 플래그가 모두 참**일 때만 채움(플래그를 끄면 즉시 기존 hold/환불로 복귀 = 킬 스위치, remedyFactsPinned 와 같은 규칙). 장은 분석값(월 사주·화기 자미 구간·luckJudgement·분야 우선순위, 원국은 일주·오행 개수·명궁 주성)만 쓰고 질문 글·공포 표현 없음, `fallback:true`. 27장 전부 strict `validateHeukwolChapterV2` 통과(두 프로필). 플래그 OFF 면 메타데이터 키조차 생기지 않는다. 메시지 1개 = 장 1개 유지. wrangler.toml·vars 변경 없음.
+- 변이 확인: `GGUL_QUALITY_RETRY_LIMIT=0` → 2건 실패, fallback 분기 `false&&` → 1건 실패 → 둘 다 원복.
+- 검증 명령
+  - `node scripts/run-mock-tests.mjs jest __tests__/worker/heukwol*.test.js __tests__/worker/ggul-delivery*.test.js` → 8 suites, 192 passed
+  - `npm run check:fast` 1회 → tier critical, exit 0 (jest 531 suites·9509 passed·1 skipped). 새 파일은 실행 당시 미추적이라 `git add -N` 뒤 eslint(4파일)·verify:worker-no-undef·no-nested-retry·staging-llm-mock·ai-consultation-flows·paid-llm-queue-coverage 를 따로 다시 돌려 모두 exit 0.
+- **wrangler 값 제안(수정 안 함):** ggul consumer `retry_delay 30→180`(또는 `max_retries 5→8`)과 `max_concurrency 1→2` — 근거: A0 에서 5xx 가 5회×30 s≈2.5분만 이어져도 DLQ→review_required 가 되고(코드), 영냥이 레인은 concurrency 2 로 30일 p95 ≤1,075 s(실측); 이번 A2 로 품질 실패는 큐 재시도와 무관해져 제공자 장애만 이 값의 영향을 받는다.
+
 ## 범위 밖 보고
 - (A1, 2026-12-03) `settleOrderFromReconcile`(`worker/payments/index.js:2369`)·확정 경로: afterSettle 에서 늦게 성공한 지급(`granted` 지역 변수)과 달리 디스패치(`notifyConfirmedConsultation`, L983/L1011)는 정산 시점의 `settled.granted` 를 받는다. 1차 지급 실패→afterSettle 재지급 성공 주문은 그 자리에서 디스패치되지 않고 prepared outbox(+5분)에 기댄다. 상담 채널 주문은 `consultationDispatch` pending 이라 recovery cron 이 이어받는다. (추정: 실제 빈도는 A0 실측 필요)
 - (A1) `worker/routes/billing.js`(동결) 레거시 차감 경로 — coin-gate 이용권 자동 차감, `/api/billing/purchase|charge`, `/coin-gate/deferred/apply` — 는 디스패치하지 않고 outbox 에만 기댄다. 동결 파일이라 손대지 않음.
@@ -86,3 +101,7 @@ next: A2 — 큐 회전(품질 실패 vs 제공자 오류 분리)·워치독·fa
 - (A1) `withPaymentDb` 가 재시도까지 모두 실패해 던지면 그 틱의 재지급 주문은 디스패치를 건너뛴다(다음 outbox 가 이어받음, 안전 쪽 실패). 재시도 중 1차 시도에서 지급된 주문은 배열에 남아 디스패치된다(지급 완료라 정상).
 - (A1, 감사 권고) `regrantDispatched` 는 "큐에 넣은 건수"가 아니라 "notify 가 예외 없이 끝난 건수"다(이용권·이미 admitted 주문도 1로 셈). 이름·주석 정리 권장. 재지급 흐름(grant 콜백→배열→슬롯 밖 디스패치)의 연결은 가드의 문자열 검사로만 지켜지고 테스트는 `dispatchRegrantedOrders` 단위만 본다.
 - (A1) 월정석 테스트에서 `[worker-auth-error] Mongo URI is required` 로그가 찍히지만 응답은 200(테스트 환경 부산물, 무해).
+- (A2, 2026-12-03) 결과 UI·PDF 는 아직 `fallback:true` 장을 구분해 보여 주지 않는다(단계 C 에서 표시 필요). 플래그 기본 OFF 라 운영 영향 없음.
+- (A2) Toss 사본 `worker/toss/native-heukwol.js` 에는 재시도 종류 헤더·fallback 이 없다(v3 범위 밖 결정과 같음).
+- (A2) 같은 job 에 메시지가 중복되면 소비자의 "아직 기한 전" 분기(`ggul-delivery-queue.js` `due > Date.now()` → send 후 ack)가 사본을 그대로 다시 보내 사본 수가 줄지 않는다. 리스가 중복 생성을 막아 장 중복은 없음(테스트로 확인)이지만 큐 소비 횟수가 늘어난다. 동시 소비 테스트에서 사본 약 41개가 유지됨을 관찰.
+- (A2) `findOneAndUpdate` 의 `new` 옵션 mongoose 폐기 경고가 check:fast 로그에 찍힌다(기존 코드, 동작 영향 없음).
