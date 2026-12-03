@@ -517,14 +517,14 @@ html body .yh-greeting a.yh-finder-cta:visited {
 }
 #cdHomeFunnel .deck-modes [data-deck-mode="concern"]::before { mask-image:var(--cd-yehwa-mask-branch-spray); }
 #cdHomeFunnel #cdSignatureConsult {
-  --deck-paper-grain:url('/images/home/moonlit-card-grain.png');
-  --deck-reading-face:"Noto Serif KR","Nanum Myeongjo",Batang,Georgia,serif;
+  --deck-paper-grain:var(--reading-card-grain);
+  --deck-reading-face:var(--reading-title);
   background:linear-gradient(to bottom,transparent 0,#281e2c 31rem),
     #231b29 url('/images/home/illustrated/moon-floral-dark-480.webp') center top / 100% auto no-repeat;
 }
 #cdHomeFunnel .deck-stage .basic-fortune-cover strong,
 #cdHomeFunnel .deck-stage .cd-picker-copy h3,
-#cdHomeFunnel #cdSignatureTitle { font-family: "Noto Serif KR","Nanum Myeongjo",Batang,Georgia,serif; }
+#cdHomeFunnel #cdSignatureTitle { font-family:var(--reading-title); }
 #cdHomeFunnel .deck-stage [data-deck-basic="saju"] .basic-fortune-direct {
   background:transparent; border:0; border-top:1px solid #795a69; border-radius:0; color:#e7d4bd;
 }
@@ -575,13 +575,36 @@ html body .yh-greeting a.yh-finder-cta:visited {
   outline-offset: 2px;
 }
 #cdHomeFunnel :is(.deck-shortcuts, .deck-modes, .yh-more-consults)[hidden] { display: none; }
+/* The illustration stays clear while the paper grain sits beneath the type. */
+#cdHomeFunnel #cdSignatureConsult {
+  --reading-card-stock:#372738;
+  --reading-card-foil:#9c8061;
+}
+#cdHomeFunnel .basic-fortune-card { --reading-card-stock:#292737; }
+#cdHomeFunnel [data-yeoni-beauty-entry] { --reading-card-stock:#412a36; }
+#cdHomeFunnel [data-neo-education-entry] { --reading-card-stock:#252b39; }
+#cdHomeFunnel #cdSignatureConsult :is(.cd-picker-card,.basic-fortune-card) {
+  background:var(--reading-card-face),var(--reading-card-stock);
+  border-color:var(--reading-card-foil);
+  box-shadow:var(--reading-card-edge),0 3px 0 #211824;
+}
 #cdHomeFunnel [data-featured-carousel] .yh-featured-grid > article {
-  position: relative;
-  isolation: isolate;
-  background-color: #372738;
-  background-image:var(--deck-paper-grain), linear-gradient(118deg,#60435666,transparent 40%,#2117245e);
-  border-color:#b39877;
-  box-shadow:inset 0 1px 0 #ffe5bc66,inset 0 0 0 3px #382c38,inset 0 0 0 4px #967959,0 3px 0 #211824;
+  position:relative;
+  isolation:isolate;
+}
+#cdHomeFunnel #cdSignatureConsult :is(.basic-fortune-cover strong,.cd-picker-copy h3) {
+  font:700 clamp(21px,1.4rem + .4vw,28px)/1.4 var(--reading-title);
+  letter-spacing:-.018em; text-wrap:balance; word-break:keep-all; overflow-wrap:anywhere;
+}
+#cdHomeFunnel #cdSignatureConsult :is(.basic-fortune-cover > span,.cd-picker-copy p) {
+  font:400 max(15px,1rem)/1.72 var(--font-body);
+  word-break:keep-all; overflow-wrap:anywhere;
+}
+#cdHomeFunnel #cdSignatureConsult .cd-picker-copy .cd-picker-format { font-size:max(14px,.9rem); }
+#cdHomeFunnel #cdSignatureConsult .cd-picker-copy { padding:clamp(14px,2vw,20px) 8px 6px; gap:8px; }
+#cdHomeFunnel #cdSignatureConsult .cd-picker-foot { border-top:1px solid #bb986952; padding-top:8px; }
+#cdHomeFunnel #cdSignatureConsult :is(.cd-picker-action,.basic-fortune-direct,.basic-fortune-cover small) {
+  font:600 max(14px,.95rem)/1.5 var(--font-body);
 }
 #cdHomeFunnel [data-featured-carousel] .yh-featured-grid > article::before {
   content: "";

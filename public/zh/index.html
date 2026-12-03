@@ -6749,18 +6749,36 @@ html.neo-mode #cdHomeFunnel .cdh-scene-art #honeypigLogo{box-shadow:none!importa
 #cdAllFortunesRoot .cd-af__region-intro>div:before{content:"";display:block;width:64px;height:1px;margin-bottom:20px;background:var(--cd-af-accent)}
 #cdAllFortunesRoot .cd-af__region-intro h3{margin:0;font:700 clamp(1.4rem,2.8vw,2rem)/1.5 "CodeDestinySerifKR",var(--font-premium,serif);color:var(--cd-af-ink);word-break:keep-all;overflow-wrap:anywhere}
 #cdAllFortunesRoot .cd-af__region-intro p{margin:8px 0 0;color:var(--cd-af-muted);font-size:.94rem;line-height:1.75;max-width:42ch;word-break:keep-all;overflow-wrap:anywhere}
+/* Paper and foil shared by the consultation shelf and the service catalogue. */
+:where(#cdHomeFunnel, #cdAllFortunesRoot) {
+  --reading-card-grain:url('/images/home/moonlit-card-grain.png');
+  --reading-card-finish:linear-gradient(118deg,#edc68b1a,transparent 32%,transparent 74%,#8b624b19);
+  --reading-title:"Noto Serif KR","Nanum Myeongjo","AppleMyungjo","Batang",var(--font-body);
+}
+:where(.cd-picker-card,.basic-fortune-card,.fortune-gateway__rec) {
+  --reading-card-wash:color-mix(in srgb,var(--reading-card-stock) 58%,transparent);
+  --reading-card-face:linear-gradient(var(--reading-card-wash),var(--reading-card-wash)),var(--reading-card-grain),var(--reading-card-finish);
+  --reading-card-edge:inset 0 0 0 3px var(--reading-card-stock),inset 0 0 0 4px var(--reading-card-foil);
+}
 #cdAllFortunesRoot .fortune-gateway__recs-grid{grid-template-columns:minmax(0,1fr);gap:16px}
-#cdAllFortunesRoot .fortune-gateway__rec{display:flex;flex-direction:column;gap:12px;padding:20px;min-width:0;background:var(--cd-af-field);border-color:color-mix(in srgb,var(--cd-gold) 32%,var(--cd-af-line));color:var(--cd-af-ink);text-align:left;box-shadow:var(--cd-shade-1)}
+#cdAllFortunesRoot .fortune-gateway__rec {
+  --reading-card-stock:color-mix(in srgb,var(--cd-af-field) 94%,#cba476);
+  --reading-card-foil:color-mix(in srgb,var(--cd-af-field) 55%,#a38150);
+  display:flex; flex-direction:column; gap:12px; padding:20px; min-width:0;
+  background:var(--reading-card-face),var(--reading-card-stock);
+  border-color:var(--reading-card-foil); color:var(--cd-af-ink); text-align:start;
+  box-shadow:var(--reading-card-edge),var(--cd-shade-1); font-family:var(--font-body);
+}
 #cdAllFortunesRoot .fortune-gateway__rec-media{width:100%;aspect-ratio:3/2;max-height:none;flex:none;padding:5px;border:1px solid color-mix(in srgb,var(--cd-gold) 42%,var(--cd-af-line));border-radius:12px;background:var(--cd-af-field);box-sizing:border-box}
 #cdAllFortunesRoot .fortune-gateway__rec-media img{width:100%;height:100%;object-fit:cover}
 #cdAllFortunesRoot .fortune-gateway__rec-media--legacy img{object-fit:contain}
-#cdAllFortunesRoot .fortune-gateway__rec-name{font:700 max(18px,1.16rem)/1.5 "CodeDestinySerifKR",var(--font-premium,serif);white-space:normal;color:var(--cd-af-ink);word-break:keep-all;overflow-wrap:anywhere}
+#cdAllFortunesRoot .fortune-gateway__rec-name{font:700 clamp(20px,1.4rem,25px)/1.4 var(--reading-title);letter-spacing:-.015em;text-wrap:balance;white-space:normal;color:var(--cd-af-ink);word-break:keep-all;overflow-wrap:anywhere}
 #cdAllFortunesRoot .fortune-gateway__rec-desc{display:block;overflow:visible;color:var(--cd-af-muted);font-size:max(14px,1rem);line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
 #cdAllFortunesRoot .cd-af__question{color:var(--cd-af-muted);font-size:max(14px,.9rem);line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
 #cdAllFortunesRoot .cd-af__masters{color:var(--cd-af-ink);font-size:max(14px,.9rem);line-height:1.6}
 #cdAllFortunesRoot .fortune-gateway__rec-foot{flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:12px;border-top:1px solid var(--cd-af-line);min-height:44px}
 #cdAllFortunesRoot :is(.fortune-gateway__rec-price,.fortune-gateway__rec-go){font-size:var(--cd-t-body);color:var(--cd-af-accent);font-style:normal;line-height:1.6;white-space:normal;overflow-wrap:anywhere}
-#cdAllFortunesRoot .fortune-gateway__rec-price{font:600 1.1rem/1.6 "CodeDestinySerifKR",var(--font-premium,serif);color:var(--cd-af-ink);font-variant-numeric:tabular-nums}
+#cdAllFortunesRoot .fortune-gateway__rec-price{font:650 max(15px,1rem)/1.55 var(--font-body);color:var(--cd-af-ink);font-variant-numeric:tabular-nums}
 #cdAllFortunesRoot .fortune-gateway__rec-go{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:9px 16px;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--cd-af-accent) 50%,var(--cd-af-line));border-radius:999px;box-shadow:inset 0 0 0 3px var(--cd-af-field),inset 0 0 0 4px var(--cd-af-line);color:var(--cd-af-accent);font-weight:700;transition:background-color 120ms ease-out,color 120ms ease-out}
 #cdAllFortunesRoot .fortune-gateway__rec-go::before{content:"";flex:none;width:20px;height:20px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round' d='M16 26C10 22 10 13 16 5c6 8 6 17 0 21ZM16 26C8 25 5 18 6 10c7 3 10 8 10 16Zm0 0c8-1 11-8 10-16-7 3-10 8-10 16ZM16 26C8 28 2 23 2 16c6 1 11 4 14 10Zm0 0c8 2 14-3 14-10-6 1-11 4-14 10ZM10 29h12'/%3E%3C/svg%3E") center/contain no-repeat}
 #cdAllFortunesRoot .fortune-gateway__rec:focus-visible{outline:3px solid var(--cd-af-accent);outline-offset:4px}
