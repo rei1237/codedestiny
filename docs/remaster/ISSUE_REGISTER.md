@@ -27,6 +27,8 @@
 
 ## 공개 전 확인
 
+12언어와 약관·개인정보·환불·FAQ·문의 5종을 조합해 60개 경로의 배포 파일을 대조했다. 약관·개인정보·환불은 한국어·영어·일본어·중국어 간체·번체에 각각 별도 문서가 있다. FAQ·문의는 이 중 번체를 제외한 4언어다. 37개 조합에 해당 언어의 독립 문서가 없었다. 언어 선택 뒤 공용 문서를 여는 정책과 각 지역에서 필요한 고지의 적합성은 운영자와 개인정보 담당자의 검토가 필요하다. 원석 타로의 독립 주소도 브라우저 탭 제목은 한국어이며, 비한국어 화면은 안내·카드 이름·방향을 현지어로 표시하고 원문 언어를 밝힌다. [배포 문서 대조](../../.tmp/grand-remaster-evidence/browser/service-journeys/public-language-documents.json) · [원석 12언어 화면](../../.tmp/grand-remaster-evidence/browser/service-journeys/crystal-locales/final-combined/comparison.json)
+
 | 등급 | 고객에게 보인 문제 | 수정 및 확인 |
 |---|---|---|
 | P1 | 토스 초융합 운세의 입력을 마쳐도 웹 전용 구매 준비 요청이 먼저 실패해 주문을 시작할 수 없었다. | 플랫폼별로 원래 입력과 요청 ID를 한 번 준비한다. 360px 원본 폼에서 합성 주문·생성 각 1회, 재실행 후 같은 본문, 두 번째 계정 접근 차단을 확인했다. [재현과 검증](../../apps/toss/test/expert-purchase-browser.mjs) |

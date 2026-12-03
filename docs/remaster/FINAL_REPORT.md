@@ -28,6 +28,8 @@
 
 ## D. 운세와 원고 — 계산 결함 수정, 전 상품 전문 감수 부분 완료
 
+원석 타로는 320·390·430·1280px에서 카드 해설이 이웃 카드와 겹치던 네 쌍을 고쳤다. 최종 웹에서 다섯 카드를 키보드로 차례로 열 수 있었고, 네 너비 모두 겹침과 가로 잘림이 0이었다. 12언어로 총 60장을 실제로 연 뒤 한국어 결과 8,462자 전체, 대표 해설 34항목 및 원화 78장의 해시를 이전 버전과 대조했다. 모두 일치했다. 11개 비한국어 화면은 뽑기 전에 해설 원문이 한국어임을 알려 준다. [결과 비교](../../.tmp/grand-remaster-evidence/browser/service-journeys/crystal-locales/final-combined/comparison.json) · [390px 실제 화면](../../.tmp/grand-remaster-evidence/browser/service-journeys/crystal-locales/final-layout/390-after.png)
+
 첫 마하다샤가 출생 전에 시작하는 경우에 실제 주기의 경계로 안타르다샤를 계산한다. 누락된 황경을 별자리로 확정하지 않고, 경계 직전의 정밀도를 보존한다. 기준 골든 199개에서 기존 주문 ID·준비 데이터·모의 본문·상품 목차를 보존하고, 베다 근거가 바뀐 15개 요청 해시만 갱신했다. “제1장에서…”로 시작하는 문단도 본문 반복 검사에 포함했다.
 
 달력 101개 기준 사례·사주·자미·숙요·서양점·호라리·프라슈나·타로·주역을 별도 경로에서 검증했다. 상담 이야기 14편 130컷을 원화와 직접 비교해 11편의 대체텍스트 21곳을 바로잡았다. 공식 웹 컴포넌트와 토스 실제 AIT에서 모든 컷의 그림과 대사를 대조했다. 실제 모델 출력의 전 상품·전 언어 독서 평가와 학파별 전문가 합의는 별도다. [계산과 고정 입력](FORTUNE_LOGIC_AUDIT.md) · [원고와 모델 계약](LLM_QUALITY_AUDIT.md) · [작품별 자산](WEBTOON_ASSET_AUDIT.md)
@@ -37,6 +39,8 @@
 힌디어판에서 사주 대운·자미두수 대한과 베다 다샤가 섞이던 설명을 고쳤다. 7개 언어 홈의 제목·상담 주제·보관함과 안내 31개씩도 번역했다. 전체 사전에서는 비교 대상 5,858개 중 언어별 2,636~2,650개 값이 영어와 일치해 원어민 감수가 남는다. [운세 용어와 사례](FORTUNE_LOGIC_AUDIT.md) · [언어별 남은 범위](../../.tmp/grand-remaster-evidence/browser/service-journeys/locale-english-equality.json)
 
 ## E. 마케팅·검색·전환 — 부분 완료
+
+최종 웹에서 힌디어를 포함한 7언어 홈을 390·1280px로 열어 제목·안내·고민 버튼 70개가 각 언어로 표시되고 가로 넘침이 없는지 확인했다. 자미두수의 힌디어 음성 안내에서도 4개 구간이 자미두수의 10년 주기로 읽혔고, 재열람한 상담 원본의 해시는 동일했다. 독립 공개 문서가 있는 언어는 약관·개인정보·환불 각각 5개, FAQ·문의 각각 4개였다. [홈 실측](../../.tmp/grand-remaster-evidence/browser/service-journeys/home-languages-after.json) · [자미두수 재열람](../../.tmp/grand-remaster-evidence/browser/service-journeys/hindi-ziwei-after.json) · [12언어의 공개 문서](../../.tmp/grand-remaster-evidence/browser/service-journeys/public-language-documents.json)
 
 이용 안내와 상담 이야기 13편에 작품별 URL과 공유 이미지를 연결했고 14개 응답의 canonical·OG·X 메타데이터를 확인했다. 1080×1350 카드 20장, Threads 칼럼, 워드프레스·티스토리용 주제별 연결 카드 24개를 제작했다. 워드프레스 공개 글 5편, 티스토리 글 10편과 기존 서비스 링크 8개, 새 카드의 구분된 UTM 24개를 확인했다. 외부 게시·검색엔진 인용·구매 전환은 운영 확인 대상이다. [게시용 소재와 SEO](MARKETING_AUDIT.md) · [편집용 블로그 카드](../../.tmp/grand-remaster-evidence/marketing/blog-cards.zip)
 

@@ -17,6 +17,8 @@
 
 ## 재사용하는 스타일
 
+원석 타로 다섯 장이 놓인 화면에서는 한 카드의 해설이 이웃 카드 위를 덮었다. 카드 내부에서 줄이 바뀌도록 고쳐 320·390·430·1280px에서 전후를 비교했다. 최종 배포용 CSS만 사용한 화면에서는 카드 간 겹침·가로 잘림이 없었고 탭 키로 1번부터 5번까지 이동했다. [네 너비 측정](../../.tmp/grand-remaster-evidence/browser/service-journeys/crystal-locales/final-layout/results.json) · [390px 화면](../../.tmp/grand-remaster-evidence/browser/service-journeys/crystal-locales/final-layout/390-after.png)
+
 - 꽃돼지 화면은 기존 `--cd-bg`, `--cd-text`, `--cd-yehwa-line`과 홈 글꼴을 사용한다. 작은 화면에서는 검색과 상담 선택이 먼저 보이고, 캐릭터 대사와 제작자 설명은 각 기능의 문맥에서 읽힌다.
 - 영냥이의 `night-tokens.css`에는 남색 바탕 `#101b2c`, 본문 `#f3eee5`, 강조 `#e5c58e`가 있다. 보고서의 읽기 너비는 공통 본문 치수를 이어받는다.
 - 웹툰 종이 리더는 휴대전화에서 화면 폭을 사용한다. 상단 뒤로가기는 44×44px, 리더 메뉴는 52px다. 컷 대사는 HTML이고 등불 테마의 기본 대사는 17px, 줄 높이는 1.85다. 움직임 줄이기 설정에서는 메뉴 전환과 이어보기 안내의 등장 효과를 끈다.
