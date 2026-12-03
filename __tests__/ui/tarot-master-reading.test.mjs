@@ -70,6 +70,25 @@ test('분야가 바뀌면 결론과 자리별 읽기가 달라진다', () => {
   assert.equal(new Set(results.map((r) => r.positions[1].text)).size > 4, true);
 });
 
+test('시험 분야에서 세계 정방향의 핵심 해석과 조언이 같아도 한 번만 읽힌다', () => {
+  for (const codes of [['M21', 'C02', 'M17'], ['C02', 'M21', 'M17']]) {
+    const r = reading(codes, 'exam');
+    const position = r.positions.find(p => p.code === 'M21');
+    const sentences = position.text.split(/(?<=[.!?])\s+/);
+    assert.equal(new Set(sentences).size, sentences.length);
+    assert.ok(position.text.includes(MASTER_READING_CARDS.M21.u.advice));
+  }
+});
+
+test('재회 풀이에서 세 장의 정방향 상징을 각기 다른 질문과 행동에 연결한다', () => {
+  const r = reading(['M06', 'M19', 'C02'], 'reunion');
+  assert.deepEqual(r.positions.map(p => p.label), MODAL_POSITIONS);
+  assert.match(r.positions[0].text, /어떤 관계를 선택할지/);
+  assert.match(r.positions[1].text, /상대의 답을 기다려/);
+  assert.match(r.positions[2].text, /실제로 주고받은 말/);
+  assert.doesNotMatch(r.positions.map(p => p.text).join(' '), /끌림이 여전히 살아|다가가면 마음이 통해요/);
+});
+
 test('방향이 바뀌면 자리별 읽기와 결론이 달라진다', () => {
   const up = reading(['M16', 'C02', 'M17'], 'daily', [false, false, false]);
   const down = reading(['M16', 'C02', 'M17'], 'daily', [true, false, false]);
