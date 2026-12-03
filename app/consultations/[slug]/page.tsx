@@ -7,6 +7,8 @@ import {consultationStories,storyBenefits} from '../stories';
 import {storyMasters,storyOutcomes} from '../story-masters';
 import CutReader,{type WebtoonCut} from '@/app/components/webtoon/CutReader';
 import {consultationWebtoons} from '@/lib/brand/consultation-webtoons.mjs';
+import {pageOpenGraph} from '@/lib/seo/page-open-graph';
+import {toCanonicalUrl} from '@/lib/seo/siteSeo';
 import entryStyles from '@/app/_entry/entry-webtoon.module.css';
 import ProductMasterStrip from '@/app/components/ProductMasterStrip';
 import {FLAGSHIP_DETAIL_PREMIUM_ENABLED,FLAGSHIP_PREMIUM_SLUGS} from '@/lib/flagship-premium/flags.mjs';
@@ -17,9 +19,17 @@ type Props={params:Promise<{slug:string}>};
 const webtoons=consultationWebtoons as Record<string,{title:string;episode?:string;ending:{action:string;href:string};cuts:WebtoonCut[]}>;
 export function generateStaticParams(){return Object.keys(consultationStories).map(slug=>({slug}));}
 export async function generateMetadata({params}:Props):Promise<Metadata>{
- const {slug}=await params;const service=RECORD_SERVICES.find(item=>item.id===slug),story=consultationStories[slug];
- if(!service||!story)return {};
- return {title:`${service.name} · 상담 이야기`,description:story.basis,robots:{index:false,follow:false},alternates:{canonical:`/consultations/${slug}/`}};
+ const {slug}=await params;
+ const service=RECORD_SERVICES.find(item=>item.id===slug),story=consultationStories[slug],webtoon=webtoons[slug];
+ if(!service||!story||!webtoon)return {};
+ const title=`${service.name} · 상담 이야기`;
+ const canonical=toCanonicalUrl(`/consultations/${slug}/`);
+ const images=[{url:`/images/consultation-webtoons/covers/${slug}.webp`,width:720,height:480,alt:`${webtoon.episode||webtoon.title} 웹툰 표지`}];
+ return {
+  title,description:story.basis,robots:{index:false,follow:false},alternates:{canonical},
+  openGraph:{...pageOpenGraph(canonical),title,description:story.basis,images},
+  twitter:{card:'summary_large_image',title,description:story.basis,images},
+ };
 }
 export default async function ConsultationStory({params}:Props){
  const {slug}=await params,story=consultationStories[slug],service=RECORD_SERVICES.find(item=>item.id===slug),webtoon=webtoons[slug];

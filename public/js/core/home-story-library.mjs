@@ -37,7 +37,7 @@ export function mountStoryLibrary(library) {
       }).filter(({page,episode}) => Number.isInteger(page) && page >= 2 && page < episode.pages);
       const current = saved.find(item => item.key === recent) || saved.at(-1);
       if (current) {
-        resume.href = current.episode.href;
+        resume.href = current.episode.href + '#p-' + String(current.page).padStart(2, '0');
         setHomeLabel(resume, 'home.shelf.continueEpisode', '{episode}화 {page}쪽 이어보기', {episode: current.episode.no, page: current.page});
         resume.hidden = false;
       }

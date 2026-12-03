@@ -48,20 +48,11 @@
 
 /* ---------- 첫 화면 ---------- */
 .page .hero {
-  position: relative;
   max-width: var(--ew-width);
   margin: 0 auto;
-  padding: 56px var(--ew-gutter) 36px;
+  padding: 28px var(--ew-gutter) 36px;
   text-align: center;
 }
-.page .skip {
-  position: absolute; top: 12px; right: var(--ew-gutter);
-  display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px;
-  border: 1px solid var(--ew-line); border-radius: 999px;
-  color: var(--ew-muted); font-size: 14px; text-decoration: none;
-  background: rgba(14, 19, 32, 0.6);
-}
-.page .skip:hover { color: var(--ew-lantern-soft); border-color: var(--ew-lantern); }
 .page .kicker {
   margin: 0 0 10px;
   color: var(--ew-lantern);
@@ -362,7 +353,7 @@
 
 @media (min-width: 681px) {
   .page { --ew-gutter: 24px; }
-  .page .hero { padding-top: 72px; }
+  .page .hero { padding-top: 48px; }
   .page .art { border-radius: 4px; }
   .page .cuts { gap: 72px; }
 }

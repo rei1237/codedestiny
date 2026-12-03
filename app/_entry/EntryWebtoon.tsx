@@ -17,6 +17,7 @@ import ConcernPicker from './ConcernPicker';
 import StickyCta from './StickyCta';
 import EntryTracker from './EntryTracker';
 import ServiceGuide from './ServiceGuide';
+import { webtoonAvifSrcSet } from '@/app/components/webtoon/avif-src-set.mjs';
 import '../../styles/fonts-serif.css';
 import styles from './entry-webtoon.module.css';
 
@@ -80,7 +81,7 @@ function CutPicture({ image, first }: { image: NonNullable<EntryCut['image']>; f
   // Next 앱 라우터의 React 19는 카멜 fetchPriority 를 쓴다(소문자 fetchpriority 는 개발 경고). 첫 그림만 eager+high, 나머지는 lazy.
   const priority = first ? { fetchPriority: 'high' as const } : { loading: 'lazy' as const };
   return <picture className={styles.picture}>
-    <source type="image/avif" srcSet={`${image.src}-640.avif 640w, ${image.src}-1080.avif 1080w`} sizes={SIZES} />
+    <source type="image/avif" srcSet={webtoonAvifSrcSet(image.src, [640, 1080], image.w)} sizes={SIZES} />
     {/* eslint-disable-next-line @next/next/no-img-element */}
     <img className={styles.art} src={`${image.src}-720.webp`} width={image.w} height={image.h} alt={image.alt}
       decoding="async" {...priority} />
@@ -139,11 +140,10 @@ export default function EntryWebtoon() {
     <StickyCta label={ENTRY_WEBTOON.stickyLabel} href={entryHref} watchId={watchId} />
     <header className={styles.hero}>
       <a href="/ggulggul/#homeStoryTitle">꿀꿀운세 웹툰 서가로</a>
-      <a className={styles.skip} data-entry-skip="" href="#service-guide">이야기 골라 읽기 →</a>
       <h1 id="homeCardTitle" className={styles.title}>{SERVICE_GUIDE_LABEL}</h1>
       <p className={styles.byline}>찻집의 문을 열면, 고민마다 다른 이야기가 기다려요.<br/>사주부터 타로, 대표 상담과 전문가 상담까지.</p>
       <p className={styles.byline}>{founder.byline}</p>
-      <a className={styles.ctaButton} href="#service-guide">
+      <a className={styles.ctaButton} data-entry-skip="" href="#service-guide">
         내게 맞는 이야기 고르기<span aria-hidden="true"> →</span>
       </a>
     </header>
