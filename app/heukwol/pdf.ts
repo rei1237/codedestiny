@@ -18,7 +18,7 @@ export async function exportHeukwolPdf(report:HeukwolReport,isCurrent:()=>boolea
  const {jsPDF}=await import('jspdf');const pdf=new jsPDF('p','mm','a4');
  const fonts=await registerPdfFontsSafely(pdf,{only:['heukwol']});if(!fonts)throw new PdfFontError();if(!isCurrent())return;
  const [cover, heukwol, yeoni, neo] = await Promise.all(
-   [readingCover, voices.heukwol.src, voices.yeoni.src, voices.neo.src].map(loadReadingArt)
+   [readingCover, voices.heukwol.pdf, voices.yeoni.pdf, voices.neo.pdf].map(loadReadingArt)
  );
  if (!isCurrent()) return;
  const portraits = { heukwol, yeoni, neo };
