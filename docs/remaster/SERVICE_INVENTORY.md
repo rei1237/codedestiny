@@ -54,7 +54,7 @@
 | hwatu-life | 화투 인생 패 | /oracle/hwatu-life/ | 미확인 | 미확인 | 돈·사랑·위기 속 선택. 화투점 모드와 48장 덱 | /mini-games/?play=hwatu-life | 미확인 |
 | ifa-oracle | IFÀ 오라클 | /ifa-oracle.html | 무료 | ifa-oracle | public/ifa-oracle.html 여덟 표식, 오두 256개, 네 주제 | /oracle/ifa | /images/service-introductions/ifa-oracle-320.webp |
 | island-consult | 자미두수 섬 해설·궁별 상담 | /island-consult/ | 미확인 | ziwei-island-palace-consult · ziwei-island-deep-report | 궁별 상담은 원래 웹 계정의 저장 세션 id 또는 pending=1, 고정 리포트는 동일 웹 계정에서 구매한 출생정보의 profileId | /ziwei/sections#island-history | 미확인 |
-| juyuk-turtle | 주역 거북점 | /oracle/juyuk/ | 무료 | openJuyukModal | js/iching-engine.js 원본 질문·2.2초 길게 누르기·seed·상하괘·64괘, 7장과 전문가 프롬프트. 무료 키 openJuyukModal | /oracle/turtle | /images/service-introductions/juyuk-turtle-320.webp |
+| juyuk-turtle | 주역 거북점 | /ggulggul/?action=openJuyukModal · /oracle/juyuk/ | 무료 | openJuyukModal | js/iching-engine.js 원본 질문·2.2초 길게 누르기·seed·상하괘·64괘, 7장과 전문가 프롬프트. 무료 키 openJuyukModal | /oracle/turtle | /images/service-introductions/juyuk-turtle-320.webp |
 | karma-destiny-ai | 네오와 서한비의 붉은 실 | /karma-destiny-ai/ | 30,000원 | karma-destiny-ai-consultation | worker/toss/native-karma.js + nativeKarmaContract | /karma-destiny-ai/ | /images/service-introductions/karma-destiny-ai-320.webp |
 | kemet-oracle | 이집트 신탁 | openKemetModal | 무료 | openKemetModal | js/oracle-kcg.js 원본 12신 중 3장 선택, 질문의 사랑·재물·성취 분류, 카드별 과거/현재/미래, 합독·헤카·파피루스·전문가 프롬프트 | /oracle/kemet | /images/service-introductions/kemet-oracle-320.webp |
 | lenormand-six | lenormand-six | /tarot/prompt-maker/ | 미확인 | 미확인 | 원본 36장에서 6장을 고른 뒤 로컬 프롬프트 작성 | /tarot-library | 미확인 |
