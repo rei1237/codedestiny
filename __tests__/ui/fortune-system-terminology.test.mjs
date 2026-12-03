@@ -34,3 +34,18 @@ test('the localized home introductions match the authoring source that can rebui
     assert.equal(dictionary.shell.normalLogo.moonHeroCopy.kbm4p3d, authoring[locale], locale);
   }
 });
+
+test('the consultation finder and native home guide use the same translated labels', () => {
+  const authored = json('i18n/authored/homeOverseas-100.json');
+  const native = json('lib/i18n/native-home-copy.json');
+  for (const locale of ['vi', 'hi', 'es', 'fr', 'de', 'nl', 'ms']) {
+    const home = json(`public/i18n/${locale}.json`).home.yehwa;
+    for (const [key, words] of Object.entries(authored)) {
+      const name = key.split('.').at(-1);
+      if (name === 'rangePrice') continue;
+      assert.notEqual(words[locale], words.en, `${locale} ${key}`);
+      assert.equal(home[name], words[locale], `${locale} ${key}`);
+      if (native[words.ko]) assert.equal(native[words.ko][locale], words[locale], `${locale} ${key}`);
+    }
+  }
+});
