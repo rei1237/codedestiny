@@ -17,7 +17,7 @@ const text = '가상고객과 가상상대는 1990-01-05에 만났습니다. 010
 const row = {_id:id(1),userId:'synthetic-owner',state:'COMPLETED',accessMethod:'FAMILY',passEvidenceId:'test-pass',createdAt:at,
   snapshot:{locale:'ko',product:{domain:'saju',readingKind:'single'},manifest:[{title:'첫 장'}],
     analysis:{consultation:{relationship:{participants:{self:'가상고객',partner:'가상상대'}}}}},
-  completionMailSentAt:at,lastViewedAt:at,chapters:[{analysis:[text],internalBasis:'private prompt'}]};
+  completionMailSentAt:at,lastViewedAt:at,chapterAttempts:{0:2},chapters:[{analysis:[text],internalBasis:'private prompt'}]};
 const book = reviewChapters(p,row);
 const decision = {approved:true, version:1, digest:createHash('sha256').update(JSON.stringify(book)).digest('hex'),
   masks:[[],['가상고객','가상상대','1990-01-05','010-0000-0000'].map(s=>[text.indexOf(s),text.indexOf(s)+s.length])]};
@@ -77,10 +77,28 @@ test('stable product/date pages, missing and deleted IDs, no list prose, no fals
   assert.equal(detail.chapters[0].paragraphs[0],'[가림]과 [가림]는 [가림]에 만났습니다. [가림]');
   assert.deepEqual(detail.evidence,{library:true,saved:true,mail:false,viewed:false});
   assert.equal(detail.promptVersion,null);
+  assert.equal(detail.chapterRetries,1);
+  assert.equal(detail.model,null);
   assert.ok(!JSON.stringify(audits).includes('가림') && !JSON.stringify(audits).includes(text));
   assert.equal((await run(url.replace('yn-saju','yn-tarot'))).status,404);
   records[0].deletedAt=at;
   assert.equal((await run(url)).status,404);
+});
+test('review metadata contains only stored, recognized models and complete numeric chapter counters',async()=>{
+  const {run,store,records} = fixture();
+  const url = list+'/detail?product=yn-saju&id='+id(1);
+  for (const [counters, expected] of [[{0:1},0], [undefined,null], [{0:'2'},null], [{0:0},null]]) {
+    records[0]={...row,chapterAttempts:counters};
+    assert.equal((await (await run(url)).json()).chapterRetries,expected);
+  }
+  for (const [raw, expected] of [['models/gemini-2.5-flash','gemini-2.5-flash'],['@cf/zai-org/glm-4.7-flash','@cf/zai-org/glm-4.7-flash'],['private@example.com',null],[null,null]]) {
+    const stored={llmMeta:{model:raw,sections:[]}};
+    const response=await run(list+'/detail?product=new-year&id='+actorId,{store:{...store,detail:async()=>({row:stored,mailed:false})}});
+    const detail=await response.json();
+    assert.equal(detail.model,expected);
+    assert.equal(detail.chapterRetries,null);
+    assert.ok(!JSON.stringify(detail).includes('private@example.com'));
+  }
 });
 test('ggul mail joins the same owner, service and record only; refund denies detail',async()=>{
   const owner = 'b'.repeat(24), product = reviewProducts.find(p=>p.id==='new-year');
@@ -198,6 +216,7 @@ test('browser reads, filters and opens masked chapters without generating, billi
       await page.getByLabel('상품',{exact:true}).selectOption('yn-saju');
       await page.getByRole('button',{name:/영냥이 · 사주/}).first().click();
       await page.getByText('언어 ko · 프롬프트 버전 기록 없음').waitFor();
+      await page.getByText('기록된 챕터 재시도 1회').waitFor();
       await page.waitForEvent('framenavigated',{predicate:f=>f.url()==='about:srcdoc',timeout:1500}).catch(()=>{});
       const frame = page.frames().find(f=>f.url()==='about:srcdoc');
       assert.ok(frame);
