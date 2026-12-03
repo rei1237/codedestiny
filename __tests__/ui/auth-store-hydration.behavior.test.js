@@ -99,4 +99,3 @@ test("정적 HTML과 일치한 뒤 검증한 계정을 복원하며 늦게 도�
     dom.window.close();
   }
 });
-
