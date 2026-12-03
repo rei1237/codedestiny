@@ -21,6 +21,10 @@ export interface ChapterSpec {
   /** New preparation only; stored manifests retain their own editorial contract. */
   editorialVersion?: string;
   editorialShape?: 'chapters'|'sections';
+  /** 2026-12-03 질문 계층 계약(question-tier.ts). 새 준비 때 플래그가 켜진 주문만 갖는다. */
+  questionTier?: {version:string;asOf:string;tier:string;layer:string};
+  /** 이 장이 맡은 kind별 필수 기본 장(base-chapters.ts) id. */
+  baseChapters?: string[];
   questionPolicy?: string;
   // QUESTION_LAYOUT_VERSION / FUSION_LAYOUT_VERSION and the chapter's role in that layout (foundation, question, bonus, life, synthesis).
   consultationLayout?: string;
