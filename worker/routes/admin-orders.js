@@ -18,6 +18,8 @@ import {
 import { fetchPortOnePayment } from "../lib/portone.js";
 import { readPassUseForOrder, refundPaymentAsOperator } from "../lib/payment-refund.js";
 import { runPaymentReconcileTask } from "../lib/payment-reconcile-task.js";
+import { MANUAL_REVIEW_FAILURE_CODE } from "../payments/birth-identity.js";
+import { unfulfilledClause } from "../payments/reconcile.js";
 
 const DEFAULT_PAGE_SIZE = 20;
 const MAX_PAGE_SIZE = 100;
@@ -78,7 +80,7 @@ function toAdminOrder(payment) {
   };
 }
 
-const ADMIN_FAILURE_CODE_FILTERS = new Set(["delivery_failed_manual_review"]);
+const ADMIN_FAILURE_CODE_FILTERS = new Set([MANUAL_REVIEW_FAILURE_CODE]);
 
 async function buildListFilter(request, env) {
   const url = new URL(request.url);
@@ -98,6 +100,15 @@ async function buildListFilter(request, env) {
   if (paymentType) filter.paymentType = paymentType;
   // 허용값만 받는다 — 지급 보류(프로필 선택 대기 포함, worker/payments/birth-profile-claim.js) 조회용.
   if (ADMIN_FAILURE_CODE_FILTERS.has(failureCode)) filter.failureCode = failureCode;
+  if (url.searchParams.get("fulfillment") === "held") {
+    // Keep the exact failure-code lookup available. The operator's held list also covers
+    // V2 grants awaiting reconciliation. Gifts use their own grant, without a per-use marker.
+    filter.$and = [{ $or: [
+      { failureCode: MANUAL_REVIEW_FAILURE_CODE },
+      { status: "paid", purchaseType: { $ne: "GIFT" }, ...unfulfilledClause() },
+      { status: "paid", purchaseType: "GIFT", entitlementGrantedAt: null },
+    ] }];
+  }
 
   if (q) {
     const rx = { $regex: escapeRegex(q), $options: "i" };
