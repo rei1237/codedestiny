@@ -1,9 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {isFreeFortuneFeatureKey} from '../../../lib/payment/free-fortune-policy.mjs';
 const path=fileURLToPath(new URL('../../../js/oracle-kcg.js',import.meta.url));
 export function kemetModule(){
-  if(!isFreeFortuneFeatureKey('openKemetModal'))throw new Error('Kemet oracle requires an entitlement');
   const source=readFileSync(path,'utf8');
   function section(a,b){const start=source.indexOf(a),end=source.indexOf(b,start+a.length);if(start<0||end<=start)throw new Error('Missing Kemet source: '+a);return source.slice(start,end);}
   return [section('const KEMET_GODS =','function findKemetAiPromptPanel'),`export const cards=KEMET_GODS.length;

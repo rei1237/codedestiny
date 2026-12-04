@@ -2,6 +2,8 @@
 
 ## 2026-11-11 approved deterministic fortune access
 
+The November 11–12 promotion ends at the start of February 13, 2027 in Korea. New readings then follow their original product and entitlement rules. See the [December 4 payment policy](../PAYMENT_POLICY.md) for permanent free access, closed sales, and existing orders.
+
 - The exact allowlist is `lib/payment/free-fortune-policy.mjs` (62 keys). Saju, Ziwei, Vedic/Nakshatra, astrology, Sukuyo and fun fixed/calculated readings use this policy; unknown keys and actual model-generated products stay protected.
 - The user explicitly confirmed that Light Saju (`section_summary`) and Saju daewun (`section_daewun`) remain paid. `saju_lifetime_bundle` / `unlock.saju_lifetime_bundle` / Play `cd_content_tier_19` remains KRW 29,000 for permanent access to both. Its display name is **라이트 사주 풀이**. Existing orders, receipts, ownership, restore and refund rules are preserved. No existing data is repriced or rewritten.
 - Public saju-section and astrology calculations accept explicit birth inputs only. A submitted profile ID is ignored, never used to read another account. Private stored reports remain protected. New sales/coin/honey consumption reject exact public keys with `FEATURE_NOW_FREE`; existing settlement/refund paths remain intact.

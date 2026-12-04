@@ -24,8 +24,12 @@ import { fetchCurrentDestinyProfile,readCurrentDestinyProfile } from "@/app/_lib
 import { refreshPaidFeatureEntitlements } from "@/app/_lib/billing-client";
 import { LOVE_CODE_FEATURE_KEY, normalizeLoveCodeFeatureKey } from "@/app/_lib/love-code-entitlement";
 import { useFreeReadingGuard } from "@/app/_lib/use-free-reading-guard";
-import { freeReadingCopy } from "@/app/_lib/free-reading-copy";
+import { freeReadingCopy, nativeReadingClosedMessage } from "@/app/_lib/free-reading-copy";
 import { hasFreeReadingSession } from "@/app/_lib/free-reading-access";
+import type { useReadingAccess } from "@/app/_lib/use-reading-access";
+import type { useCanUseFeature } from "@/app/_lib/use-content-unlock";
+import { isFreeFortuneFeatureKey } from "@/lib/payment/free-fortune-policy.mjs";
+import { useFreeFortuneFeature } from "@/app/hooks/useFortunePromo";
 import { packPaidResumeArg, unpackPaidResumeArg, usePaidResume } from "@/app/hooks/usePaidResume";
 import { resolveServerFeaturePricing } from "@/lib/payment/server-feature-pricing";
 
@@ -1452,8 +1456,9 @@ type LoveSimulationProps={
   toss?:boolean;
   onLogin?:()=>void;
   OwnBirth?:React.ComponentType<{apply:(seed:ProfileSeed)=>void}>;
+  webAccess?: ReturnType<typeof useReadingAccess> & { entitlement: ReturnType<typeof useCanUseFeature> };
 };
-export const LoveSimulationEngine: React.FC<LoveSimulationProps> = ({toss=false,onLogin,OwnBirth}) => {
+export const LoveSimulationEngine: React.FC<LoveSimulationProps> = ({toss=false,onLogin,OwnBirth,webAccess}) => {
   const readPillars=toss?fallbackSajuAnalysis:fetchSajuPillar;
   const [ownBirth,setOwnBirth]=useState<ProfileSeed|null>(null);
   const readSeed=async()=>{
@@ -1469,6 +1474,7 @@ export const LoveSimulationEngine: React.FC<LoveSimulationProps> = ({toss=false,
   const [screen, setScreen] = useState<"intro" | "select" | "play" | "result">("intro");
   const [locale, setLocale] = useState<LoveSimulationLocale>("ko");
   const freeCopy = freeReadingCopy(locale);
+  const free = useFreeFortuneFeature(LOVE_CODE_FEATURE_KEY);
   const [selectedId, setSelectedId] = useState<CharacterId | null>(null);
   const [entryMode, setEntryMode] = useState<"preset" | "sajuMatch">("preset");
   const [sceneIndex, setSceneIndex] = useState(0);
@@ -1610,13 +1616,42 @@ export const LoveSimulationEngine: React.FC<LoveSimulationProps> = ({toss=false,
     if (!request) return;
     setIsStartingSimulation(true);
     try {
-      const signedIn = await hasFreeReadingSession();
-      if (!request.valid()) return;
-      if (!signedIn) { setMatchError(copy.loginRequiredError); onLogin?.(); return; }
+      if (isFreeFortuneFeatureKey(LOVE_CODE_FEATURE_KEY)) {
+        const signedIn = await hasFreeReadingSession();
+        if (!request.valid()) return;
+        if (!signedIn) { setMatchError(copy.loginRequiredError); onLogin?.(); return; }
+        if (!isFreeFortuneFeatureKey(LOVE_CODE_FEATURE_KEY)) { setMatchError(copy.paymentVerifyFailedError); return; }
+      } else {
+        if (toss) { setMatchError(nativeReadingClosedMessage(locale)); return; }
+        if (!webAccess || free || webAccess.entitlement.isChecking) { setMatchError(copy.paymentVerifyFailedError); return; }
+        if (webAccess.entitlement.state === "error") {
+          await webAccess.entitlement.refetch({ force: true });
+          if (request.valid()) setMatchError(copy.paymentVerifyFailedError);
+          return;
+        }
+        if (!webAccess.entitlement.canUse) {
+          const access = await webAccess.start({
+            reason: LOVE_SIMULATION_FEATURE_REASON,
+            resume: () => buildResume({
+              featureKey: LOVE_CODE_FEATURE_KEY, characterId: id, mode,
+              partner: packPaidResumeArg({name:partnerName,birthDate:partnerBirthDate,calType:partnerCalType,hour:partnerHour,
+                minute:partnerMinute,country:partnerCountry,gender:partnerGender,hasTime:partnerHasTime}),
+              compatibility: mode === "sajuMatch" ? packPaidResumeArg(coupleCompatibility) : "",
+            }),
+          });
+          if (!request.valid()) return;
+          if (!access.ok) {
+            if (access.code !== "PAYMENT_CANCELLED") setMatchError(access.message || copy.paymentVerifyFailedError);
+            return;
+          }
+          await refreshPaidFeatureEntitlements("app:love-code-payment-success");
+          if (!request.valid()) return;
+        }
+      }
       setMatchError("");
       startSimulationScene(id, mode);
     } catch { if (request.valid()) setMatchError(copy.loginRequiredError); }
-    finally { request.finish(); setIsStartingSimulation(false); }
+    finally { if (request.latest()) setIsStartingSimulation(false); request.finish(); }
   };
 
   // 🔴 compatibilityOverride: 결제 복귀 재개는 새 문서라 coupleCompatibility 가 아직 null 이다
@@ -2200,7 +2235,7 @@ export const LoveSimulationEngine: React.FC<LoveSimulationProps> = ({toss=false,
           </header>
 
           <div className="mb-5 border border-white/10 bg-black/20 px-4 py-3 text-sm leading-6 text-white/78" role="status">
-            <strong className="block text-white">LOVE CODE · {freeCopy.badge}</strong>{freeCopy.description}
+            <strong className="block text-white">{["LOVE CODE", free ? freeCopy.badge : webAccess?.label].filter(Boolean).join(" · ")}</strong>{free ? freeCopy.description : toss && nativeReadingClosedMessage(locale)}
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
@@ -2306,10 +2341,10 @@ export const LoveSimulationEngine: React.FC<LoveSimulationProps> = ({toss=false,
                                 event.stopPropagation();
                                 void startWithCharacter(item.id, "preset");
                               }}
-                              data-cd-reading-action="primary" disabled={isStartingSimulation}
+                              data-cd-reading-action="primary" disabled={isStartingSimulation || (toss && !free)}
                               className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-gradient-to-r px-5 py-3 text-sm font-bold text-zinc-950 shadow-[0_18px_36px_rgba(0,0,0,0.22)] transition hover:brightness-110 ${item.palette.button}`}
                             >
-                              {isStartingSimulation ? freeCopy.checking : freeCopy.start}
+                              {isStartingSimulation ? (free ? freeCopy.checking : copy.checkingPassMessage) : free ? freeCopy.start : copy.selectCharacterButton}
                               <ChevronRight className="h-4 w-4" />
                             </button>
                           </div>

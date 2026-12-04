@@ -356,18 +356,25 @@ for (const event of ['cd:auth-changed', 'AUTH_SESSION_INVALIDATED_EVENT', 'cd:pr
   assertContains(freeReadingGuardSource, event, 'free reading invalidates late work: ' + event);
 }
 assertContains(freeReadingGuardSource, 'state.current.mounted && state.current.revision === revision', 'free reading rejects unmounted or stale tickets');
+const timedReadingSource = readFileSync(resolve(root, 'app/_lib/use-reading-access.ts'), 'utf8');
+assertBefore(timedReadingSource, 'if (isFreeFortuneFeatureKey(featureKey))', 'await ensurePaidAccess(', 'new paid access is only requested outside the free period');
+assertBefore(timedReadingSource, 'await hasFreeReadingSession()', 'if (free) return', 'a stale free action cannot open checkout');
+assertContains(timedReadingSource, 'resolveServerFeaturePricing({ featureKey })', 'paid reading uses the billing registry');
 for (const [key, file, entryStart, entryEnd, resumeMarker, resetMarker] of [
   ['destiny_meeting_place', 'app/saju/destiny-meeting-place/components/DestinyMeetingPlacePage.tsx', 'const handleAnalyze =', 'const handleReset =', 'usePaidResume(FEATURE_KEY', 'setResult(null)'],
   ['love-code', 'app/saju/love-simulation/_components/LoveSimulationEngine.tsx', 'const startWithCharacter =', 'const startSimulationScene =', 'usePaidResume(LOVE_CODE_FEATURE_KEY', 'setCoupleCompatibility(null)'],
 ]) {
-  assert.equal(isFreeFortuneFeatureKey(key), true, key + ' exact free policy');
+  assert.equal(isFreeFortuneFeatureKey(key, Date.parse('2027-02-12T23:59:59.999+09:00')), true, key + ' promotional access');
+  assert.equal(isFreeFortuneFeatureKey(key, Date.parse('2027-02-13T00:00:00+09:00')), false, key + ' original paid access');
   const source = readFileSync(resolve(root, file), 'utf8');
   const entry = section(source, entryStart, entryEnd, key + ' free entry');
-  assertContains(entry, 'await hasFreeReadingSession()', key + ' checks login');
-  assertBefore(entry, 'await hasFreeReadingSession()', 'if (!request.valid()) return;', key + ' rejects late session');
-  assertContains(entry, 'if (!signedIn)', key + ' denies guest');
-  assertNotContains(source, 'runPaidAccessGate(', key + ' has no new paid gate');
-  assertNotContains(source, 'openPaidFeatureGate(', key + ' has no paid overlay');
+  const accessCall = key === 'love-code' ? 'await webAccess.start(' : 'await startReading(';
+  assertContains(entry, accessCall, key + ' uses the original checkout after expiry');
+  assertContains(entry.slice(entry.indexOf(accessCall)), 'if (!request.valid()) return;', key + ' rejects stale access');
+  if (key === 'love-code') {
+    assertContains(entry, 'await hasFreeReadingSession()', key + ' checks login during the promotion');
+    assertContains(entry, '!webAccess.entitlement.canUse', key + ' preserves earlier purchases');
+  }
   assertNotContains(source, 'window.PortOne.requestPayment', key + ' has no custom checkout');
   assertNotContains(source, '/api/billing/coin-gate', key + ' has no direct charge');
   assertContains(source, resumeMarker, key + ' keeps historical resume');
@@ -385,15 +392,16 @@ for (const [key, file] of [
   ['destiny-bias-analyze', 'app/saju/destiny-bias/DestinyBiasClient.tsx'],
   ['daily-fortune-reading', 'app/today/TodayHubClient.tsx'],
 ]) {
-  assert.equal(isFreeFortuneFeatureKey(key), true, key + ' exact free policy');
+  assert.equal(isFreeFortuneFeatureKey(key, Date.parse('2027-02-12T23:59:59.999+09:00')), true, key + ' promotional access');
+  assert.equal(isFreeFortuneFeatureKey(key, Date.parse('2027-02-13T00:00:00+09:00')), false, key + ' original paid access');
   const source = readFileSync(resolve(root, file), 'utf8');
-  assertNotContains(source, 'ensurePaidAccess(', key + ' must not create a new purchase');
-  assertContains(source, 'await hasFreeReadingSession()', key + ' requires fresh login');
+  assertContains(source, 'useReadingAccess(', key + ' uses date-aware public or paid access');
+  assertBefore(source, 'await startReading(', 'if (!request.valid()) return;', key + ' checks the result before revealing');
   assertContains(source, 'if (!request.valid()) return;', key + ' rejects stale session');
   assertContains(source, 'useReadingIdentityReset(', key + ' clears private results');
   // L1(2026-11-21): only /today/ may open its free basic result to guests, behind FREE_READING_GUEST_ENABLED (app/_lib/free-reading-access.ts).
   if (key === 'daily-fortune-reading') {
-    assertContains(source, 'if (signedIn || freeReadingGuestAllowed()) setAccessGranted(true); else setAccessError(', key + ' guest pass is flag-gated');
+    assertContains(source, 'guest: freeReadingGuestAllowed()', key + ' promotional guest pass is flag-gated');
   } else {
     assertNotContains(source, 'freeReadingGuestAllowed(', key + ' keeps login-only free result');
   }

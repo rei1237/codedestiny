@@ -15,7 +15,7 @@ export function lottoRuntime(quantum,declarations,between){
     };
     const bazi=attachKasiDaewunBridge({},termClock,civilYear);
     if(!bazi.getYun(gender==='M'?1:0)?.getDaYun()?.length)throw Error('Lotto daeun unavailable');
-    window.G_JONG=G_JONG;window.CdSajuBundleOffer={isLottoOpen:()=>true};
+    window.G_JONG=G_JONG;window.CdSajuBundleOffer={isLottoOpen:()=>isFreeFortuneFeatureKey('fun.quantumLotto.ritualReport')};
     ${draw}
     ${share}
     function renderRitual(state){
@@ -58,7 +58,10 @@ export function lottoRuntime(quantum,declarations,between){
     renderLottoNumbers(natal,bazi);
     const card=document.getElementById('lottoCard');
     card.addEventListener('click',e=>{
-      if(e.target.closest('[data-action="openLottoRitualReport"]'))renderRitual(window.__cdLottoRitualState);
+      const button=e.target.closest('[data-action="openLottoRitualReport"]');
+      if(!button)return;
+      if(window.CdSajuBundleOffer.isLottoOpen())renderRitual(window.__cdLottoRitualState);
+      else {button.disabled=true;button.textContent='주간 리포트 무료 이용 기간이 끝났어요.';}
     });
     refreshArchive();
   }`;

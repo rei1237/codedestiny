@@ -13,3 +13,9 @@ const rows: Record<string, readonly [string,string,string,string]> = {
  vi:['Miễn phí','Đăng nhập để trải nghiệm mô phỏng tính toán miễn phí.','Bắt đầu miễn phí','Đang kiểm tra đăng nhập'],
 };
 export function freeReadingCopy(locale: string) { const r=rows[locale]||rows.en;return {badge:r[0],description:r[1],start:r[2],checking:r[3]}; }
+
+export function nativeReadingClosedMessage(locale: string) {
+  return locale === "ko"
+    ? "무료 이용 기간이 끝났어요. 토스에서는 이 상담을 새로 시작할 수 없어요."
+    : "The free period has ended. New readings are unavailable in Toss.";
+}

@@ -1,9 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {isFreeFortuneFeatureKey} from '../../../lib/payment/free-fortune-policy.mjs';
 const path=fileURLToPath(new URL('../../../js/iching-engine.js',import.meta.url));
 export function turtleModule(){
-  if(!isFreeFortuneFeatureKey('openJuyukModal'))throw new Error('Turtle oracle requires an entitlement');
   const engine=readFileSync(path,'utf8');
   function block(start,end){
     const a=engine.indexOf(start),b=engine.indexOf(end,a+start.length);

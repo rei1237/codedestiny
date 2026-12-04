@@ -1,13 +1,14 @@
+import '../fixtures/free-fortune-node-clock.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {isFreeFortuneFeatureKey} from '../../lib/payment/free-fortune-policy.mjs';
+import {isFreeFortuneFeatureKey,normalizeFreeFortuneFeatureKey} from '../../lib/payment/free-fortune-policy.mjs';
 import {FEATURE_KEY_PRICE_TABLE,UNLOCK_PRODUCT_BY_FEATURE_KEY} from '../../worker/lib/paid-feature-registry.js';
 const source=fs.readFileSync('scripts/verify-home-service-registry.mjs','utf8');
 const start=source.indexOf('const TILE_OPEN ='),end=source.indexOf('if (tileCount === 0)',start);
 assert.ok(start>0&&end>start);
-function verify(shell){const errors=[];vm.runInNewContext(source.slice(start,end),{shell,isFreeFortuneFeatureKey,fail:s=>errors.push(s),resolveFeature:key=>{const p=FEATURE_KEY_PRICE_TABLE[key]||UNLOCK_PRODUCT_BY_FEATURE_KEY[key];return p?{key,cost:p.cost,krw:p.amountKRW??p.cost*100}:null;}});return errors;}
+function verify(shell){const errors=[];vm.runInNewContext(source.slice(start,end),{shell,normalizeFreeFortuneFeatureKey,fail:s=>errors.push(s),resolveFeature:key=>{const p=FEATURE_KEY_PRICE_TABLE[key]||UNLOCK_PRODUCT_BY_FEATURE_KEY[key];return p?{key,cost:p.cost,krw:p.amountKRW??p.cost*100}:null;}});return errors;}
 const tile=(key,cost,price,label,extra='')=>`<button data-feature-key="${key}" data-coin-cost="${cost}" ${extra}><span class="tarot-tile__coin-badge" data-price-krw="${price}">${label}</span></button>`;
 for(const key of ['olympus-fc','flower-fc','animal-destiny-unlock','destiny-bias-analyze'])test(key+' exact free display passes; stale paid price, missing zero, and Play bindings fail',()=>{
  const good=tile(key,0,0,'무료');assert.deepEqual(verify(good),[]);

@@ -36,10 +36,11 @@ import { isFreeFortuneFeatureKey } from "../lib/payment/free-fortune-policy.mjs"
 const FREE_KEY = "rpt_quantumCard";
 const ROUTE_KEY = "destiny_meeting_place";
 const PAID_KEY = "yoga-guru-per-use";
+const campaignFixtureTime = Date.parse('2027-02-12T12:00:00+09:00');
+const freeInFixture = key => isFreeFortuneFeatureKey(key, campaignFixtureTime);
 // Fail before browser startup if a fixture drifts from the canonical policy.
-if (!isFreeFortuneFeatureKey(FREE_KEY) || !isFreeFortuneFeatureKey(ROUTE_KEY)
-    || isFreeFortuneFeatureKey(PAID_KEY)
-    || ["section_summary", "section_daewun", "saju_lifetime_bundle", "human-design-report"].some(isFreeFortuneFeatureKey)) {
+if (!freeInFixture(FREE_KEY) || !freeInFixture(ROUTE_KEY) || freeInFixture(PAID_KEY)
+    || ["section_summary", "section_daewun", "saju_lifetime_bundle", "human-design-report"].some(freeInFixture)) {
   throw new Error("RPT fixture 무료/유료 예외 정책 불일치");
 }
 
@@ -64,6 +65,9 @@ try {
   userDataDir = launched.userDataDir;
 
   await send(cdp, "Runtime.enable");
+  await send(cdp, "Page.addScriptToEvaluateOnNewDocument", {
+    source: `{ const clock = Date.now.bind(Date); const start = clock(); Date.now = () => ${campaignFixtureTime} + clock() - start; }`,
+  });
   await send(cdp, "Emulation.setDeviceMetricsOverride", {
     width: 1280,
     height: 900,

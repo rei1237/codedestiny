@@ -5,7 +5,7 @@
 // 계산은 전부 결정론(lib/idol-chemi). 생년월일은 메모리·프로필 카드에서만 쓰고 저장·URL·카드에 넣지 않는다.
 
 import { RecommendationResult } from "@/app/components/recommendations/RecommendationResult";
-import { hasFreeReadingSession } from '@/app/_lib/free-reading-access';
+import { useReadingAccess } from '@/app/_lib/use-reading-access';
 import { useFreeReadingGuard } from '@/app/_lib/use-free-reading-guard';
 import { useReadingIdentityReset } from '@/app/_lib/use-reading-identity-reset';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -218,6 +218,7 @@ async function downloadBlob(blob: Blob, filename: string) {
 export default function DestinyBiasClient() {
   const router = useRouter();
   const [isPaying, setIsPaying] = useState(false);
+  const { free, label, start: startReading } = useReadingAccess(DESTINY_BIAS_ANALYZE_FEATURE_KEY);
   // 정적 export 에서 useSearchParams 는 Suspense 경계를 요구하므로 마운트 시 location 을 직접 읽는다.
   const [searchParams] = useState(() => (typeof window === "undefined" ? null : new URLSearchParams(window.location.search)));
   const reduceMotion = useReducedMotion();
@@ -449,13 +450,21 @@ export default function DestinyBiasClient() {
     if (validation) { request.finish(); setInfoError(validation); setStep('info'); return; }
     setIsPaying(true);
     try {
-      const signedIn = await hasFreeReadingSession();
+      const access = await startReading({
+        reason: "최애운명 케미 분석",
+        resume: () => buildAnalyzeResume({
+          payload: packPaidResumeArg({ partner: { kind: target.kind, id: target.id }, info: infoValue, source }),
+        }),
+      });
       if (!request.valid()) return;
-      if (!signedIn) { setInfoError('로그인 후 무료로 볼 수 있어요.'); return; }
+      if (!access.ok) {
+        if (access.code !== "PAYMENT_CANCELLED") setInfoError(access.code === "AUTH_REQUIRED" ? "로그인 후 다시 시도해 주세요." : access.message || "이용 조건을 확인하고 다시 시도해 주세요.");
+        return;
+      }
       await computeCore(target, infoValue, source);
-    } catch { if (request.valid()) setInfoError('로그인 상태를 확인하지 못했어요. 다시 시도해 주세요.'); }
-    finally { request.finish(); setIsPaying(false); }
-  }, [beginFreeReading, computeCore]);
+    } catch { if (request.valid()) setInfoError('상담을 열지 못했어요. 다시 시도해 주세요.'); }
+    finally { if (request.latest()) setIsPaying(false); request.finish(); }
+  }, [beginFreeReading, buildAnalyzeResume, computeCore, startReading]);
 
   /** 무드를 바꾸면 같은 입력으로 리포트만 다시 만든다(계산 화면·스크롤 이동 없음). */
   const handleMoodChange = useCallback(
@@ -675,7 +684,7 @@ export default function DestinyBiasClient() {
     <div className={`${styles.page} ${hydrated ? styles.pageReady : ""}`} data-step={step}>
       <KakaoSdk />
       <main className={`${styles.frame} ${stickyLabel ? styles.stickyCtaSafe : ""}`}>
-        {step === "hook" ? <ChemiHook groupNames={groupNames} totalMembers={totalMembers} onStart={() => setStep("pick")} /> : null}
+        {step === "hook" ? <ChemiHook groupNames={groupNames} totalMembers={totalMembers} priceLabel={label} onStart={() => setStep("pick")} /> : null}
 
         {step === "pick" ? (
           <IdolPicker
@@ -796,7 +805,7 @@ export default function DestinyBiasClient() {
               stickyAction();
             }}
           >
-            {isPaying ? "로그인 확인 중" : stickyLabel}
+            {isPaying ? (free ? "로그인 확인 중" : "이용권 확인 중") : stickyLabel}
           </button>
         </div>
       ) : null}

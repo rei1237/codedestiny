@@ -1,11 +1,12 @@
 import fs from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { isFreeFortuneFeatureKey } from "../lib/payment/free-fortune-policy.mjs";
+import { FREE_FORTUNE_PROMO_EXPIRES_AT, isFreeFortuneFeatureKey } from "../lib/payment/free-fortune-policy.mjs";
 import { listBillingFeatures } from "../worker/lib/billing-feature-registry.js";
 
-// Display policy is current; the billing registry preserves historical purchase prices.
-export function inspectMobilePricingParity(shell, catalog = listBillingFeatures()) {
+// The checked-in template is the promotional base. A rendered DOM can instead
+// be checked against its actual render time with the third argument.
+export function inspectMobilePricingParity(shell, catalog = listBillingFeatures(), now = Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT) - 1) {
   const markup = shell.replace(/<script[\s\S]*?<\/script>/gi, "");
   const cardTags = [...markup.matchAll(/<(?:a|button|div)\b[^>]*(?:data-coin-cost|data-tile-lock-cost)[^>]*>/g)].map((match) => match[0]);
   const readAttribute = (tag, name) => tag.match(new RegExp(`${name}=["']([^"']*)["']`, "i"))?.[1] || "";
@@ -49,7 +50,7 @@ export function inspectMobilePricingParity(shell, catalog = listBillingFeatures(
       if (!registry) return null;
       const registryCoinPrice = toNumber(registry.coinPrice ?? registry.cost);
       const registryAmountKRW = toNumber(registry.amountKRW ?? registry.cashPrice ?? registry.paymentAmount);
-      const free = isFreeFortuneFeatureKey(row.featureKey);
+      const free = isFreeFortuneFeatureKey(row.featureKey, now);
       const expectedCoinPrice = free ? 0 : registryCoinPrice;
       const expectedAmountKRW = free ? 0 : registryAmountKRW;
       // Free cards must explicitly keep a zero coin price; stale secondary locks still fail.

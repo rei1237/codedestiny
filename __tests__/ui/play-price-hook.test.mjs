@@ -1,3 +1,4 @@
+import '../fixtures/free-fortune-node-clock.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -20,7 +21,7 @@ test('React badge loads Play labels, keeps registry KRW, and refreshes without s
  assert.ok(featureKey);
  const pick=(key,fallback)=>fallback;
  const play={isApp:()=>native,read:async input=>{assert.equal(input.featureKey,featureKey);requests++;return new Promise(resolve=>{finish=resolve;});}};
- const mocks={react:React,'@/lib/payment/free-fortune-policy.mjs':policy,'@/app/_lib/free-reading-copy':{freeReadingCopy:()=>({badge:locale==='ja'?'無料':'Free'})},'@/worker/lib/paid-feature-registry.js':registry,'@/constants/loadingMessages':{getCurrentLoadingLocale:()=>locale},'@/lib/payment/coin-pricing':{formatKrwFromCoins:()=>{throw Error('No native fallback');}},'@/app/_lib/legacy-core-runtime':{checkoutEntryRuntime:{formatReferenceAmount:()=>{throw Error('No estimated FX in Play');}}},'@/lib/i18n/useT':{useLocale:()=>locale,useTPick:()=>pick},'@/js/core/play-display-price.js':play,'@/app/_lib/auth-client':{authFetch:()=>{throw Error('Injected display resolver owns reads');}}};
+ const mocks={react:React,'./useFortunePromo':{useFreeFortuneStatus:key=>policy.isFreeFortuneFeatureKey(key)},'@/lib/payment/free-fortune-policy.mjs':policy,'@/app/_lib/free-reading-copy':{freeReadingCopy:()=>({badge:locale==='ja'?'無料':'Free'})},'@/worker/lib/paid-feature-registry.js':registry,'@/constants/loadingMessages':{getCurrentLoadingLocale:()=>locale},'@/lib/payment/coin-pricing':{formatKrwFromCoins:()=>{throw Error('No native fallback');}},'@/app/_lib/legacy-core-runtime':{checkoutEntryRuntime:{formatReferenceAmount:()=>{throw Error('No estimated FX in Play');}}},'@/lib/i18n/useT':{useLocale:()=>locale,useTPick:()=>pick},'@/js/core/play-display-price.js':play,'@/app/_lib/auth-client':{authFetch:()=>{throw Error('Injected display resolver owns reads');}}};
  const exports={};vm.runInNewContext(compiled,{exports,require:name=>{assert.ok(name in mocks,name);return mocks[name];},window:dom.window});
  function Display({selectedKey=featureKey}={}){const state=exports.useServerPrice({featureKey:selectedKey});return React.createElement('output',null,JSON.stringify(state));}
  const root=createRoot(document.getElementById('root'));const state=()=>JSON.parse(document.querySelector('output').textContent);

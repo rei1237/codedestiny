@@ -9,6 +9,7 @@
 <script src="/js/core/checkout-entry.js?v=build-87a6f65edd58"></script>
   <script src="/js/core/payment-service.js?v=build-payment-service-v1"></script>
 <script src="/js/core/free-fortune-policy.js?v=build-3cdd86400e71"></script>
+<script src="/js/core/feature-pricing-store.js"></script>
 <script src="/js/destiny-profile.js?v=build-a2317892af91"></script>
 <style>
     :root {
@@ -742,7 +743,7 @@ button,input,select,textarea{font-family:var(--font-body)!important}
     <h1 class="h1">의식의<br><em>재프로그래밍</em></h1>
     <p class="subtitle">몸의 긴장을 풀고<br>원하는 일상의 한 장면을 떠올려보세요</p>
     <p class="author-intro"><span class="neville">네빌 고다드</span>의 상상 연습 관점을 따라가는 화면 안내형 실습입니다.<br>원하는 장면을 떠올리되, 실제 성취나 현실의 변화를 보장하지 않습니다.</p>
-    <p class="author-intro" id="nevilleFreeAccess" hidden>두 코스 모두 무료로 시작할 수 있어요.</p>
+    <p class="author-intro" id="nevilleFreeAccess">두 코스 이용 요금 · <cd-fortune-price feature="neville-meditation"></cd-fortune-price></p>
   </div>
 
   <div class="cards">
@@ -1590,10 +1591,6 @@ function startCourseCore(mins) {
     startTicker();
   }, 1400);
   return true;
-}
-
-if (typeof window.cdIsFreeFortuneFeatureKey === 'function' && window.cdIsFreeFortuneFeatureKey('neville-meditation')) {
-  document.getElementById('nevilleFreeAccess').hidden = false;
 }
 
 async function startCourse(mins) {

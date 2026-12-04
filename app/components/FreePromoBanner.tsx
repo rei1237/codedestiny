@@ -19,7 +19,7 @@ export default function FreePromoBanner({className='',variant='default',compact=
   refresh();window.addEventListener('pageshow',refresh);document.addEventListener('visibilitychange',refresh);
   return()=>{clearTimeout(timer);window.removeEventListener('pageshow',refresh);document.removeEventListener('visibilitychange',refresh);};
  },[]);
- if(days===null)return null;
+ if(days==null)return null;
  const expand=()=>{if(list.current){list.current.open=true;list.current.querySelector('summary')?.focus();list.current.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}};
  async function share(){
   const url=location.origin+FREE_PROMO.sharePath,text=t('shareText').replace('{date}',date);

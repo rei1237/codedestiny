@@ -1,5 +1,6 @@
 // 홈 이용권 화면이 라이트 운세의 가치를 정확히 보여 주는지 확인한다(스펙 7.1, 7.2).
 // 금액은 손으로 쓴 값이 아니라 판매 목록에서 계산한 값과 대조한다.
+import '../fixtures/free-fortune-node-clock.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -26,10 +27,12 @@ test('generated value equals registry sum', () => {
   assert.deepEqual([...data.keys].sort(), [...onSale].sort());
   assert.equal(data.count, onSale.length);
   assert.equal(data.valueKRW, onSale.reduce((sum, key) => sum + resolveProduct({ featureKey: key }).priceKRW, 0));
-  // 비교 금액은 지금 유료인 운세만 더한다. 무료 정책에 든 운세는 세지 않는다.
-  const paid = onSale.filter((key) => !isFreeFortuneFeatureKey(key));
-  assert.equal(data.freeCount, onSale.length - paid.length);
-  assert.equal(data.paidValueKRW, paid.reduce((sum, key) => sum + resolveProduct({ featureKey: key }).priceKRW, 0));
+  const cutoff = Date.parse('2027-02-13T00:00:00+09:00');
+  for (const [now, summary] of [[cutoff - 1, data], [cutoff, data.afterPromo]]) {
+    const paid = onSale.filter((key) => !isFreeFortuneFeatureKey(key, now));
+    assert.equal(summary.freeCount, onSale.length - paid.length);
+    assert.equal(summary.paidValueKRW, paid.reduce((sum, key) => sum + resolveProduct({ featureKey: key }).priceKRW, 0));
+  }
   const listed = listProducts().filter((product) => product.lightFortune).map((product) => product.featureKey);
   for (const key of listed) assert.ok(data.keys.includes(key), key + ' is sold as light but missing from the list');
 });
@@ -61,7 +64,9 @@ test('offer math', () => {
     assert.equal(offer.consultLimit, plan.monthlyLimitCoin * 100);
     const panel = text(doc.querySelector('#t-panel-' + index));
     assert.ok(panel.includes(`최대 ${Math.floor((1 - plan.wonPrice / value) * 100)}% 절약`), panel);
-    assert.equal(doc.querySelector(`#t-panel-${index} .pb__comparison s`).textContent, won(value));
+    const comparison = doc.querySelector(`#t-panel-${index} .pb__comparison s`);
+    assert.equal(comparison.querySelector('[data-pass-period="during"]').textContent, won(value));
+    assert.equal(comparison.querySelector('[data-pass-period="after"]').textContent, won(data.afterPromo.paidValueKRW + plan.monthlyLimitCoin * 100));
     assert.equal(doc.querySelector(`#t-panel-${index} .pb__prices strong`).textContent, won(plan.wonPrice));
   }
 });

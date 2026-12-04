@@ -22,7 +22,7 @@
         "Đại vận và xu hướng cuộc đời"
       ],
       "ownFreePolicy": "Đọc lại luận giải Tứ Trụ cơ bản và đại vận cho hồ sơ ngày sinh đã mua mà không giới hạn thời gian. Các bài cơ bản và giải trí công khai miễn phí không cần mua. Tư vấn AI là sản phẩm riêng, chỉ tính phí khi bạn chọn.",
-      "inlineDescFreePolicy": "Thanh toán một lần để đọc vĩnh viễn Luận giải Tứ Trụ cơ bản và đại vận. Các nội dung Tứ Trụ cơ bản và giải trí được cung cấp miễn phí; tư vấn AI được tính phí riêng."
+      "inlineDescFreePolicy": "Thanh toán một lần để đọc vĩnh viễn luận giải Tứ Trụ cơ bản và đại vận. Nội dung cơ bản và giải trí công khai miễn phí không cần mua; tư vấn AI là riêng biệt."
     },
     "voice": {
       "title": "Saju reading",
@@ -400,13 +400,13 @@
       "destinyPokerTitle": "🃏 Poker định mệnh",
       "destinyPokerDesc": "Cuộc đấu tay đôi của lá bài định mệnh với các vị thần",
       "westernAstrologyTitle": "✨ Biểu Đồ Chiêm Tinh Phương Tây Cơ Bản",
-      "westernAstrologyDesc": "Lá số, luận giải chi tiết và tương hợp miễn phí",
+      "westernAstrologyDesc": "Lá số, luận giải chi tiết và tương hợp",
       "ziweiBasicTitle": "🌌 Tử Vi Đấu Thụ",
-      "ziweiBasicDesc": "Lá số, luận giải chi tiết và tương hợp miễn phí",
+      "ziweiBasicDesc": "Lá số, luận giải chi tiết và tương hợp",
       "ziweiAdvancedTitle": "🌟 Tử Vi nâng cao",
       "ziweiAdvancedDesc": "Chiến lược sống 12 cung · Phân tích sâu sắc Minh Cung",
       "vedicAstrologyTitle": "🪐 Chiêm tinh học Vệ Đà",
-      "vedicAstrologyDesc": "Lá số, luận giải chi tiết và tương hợp miễn phí",
+      "vedicAstrologyDesc": "Lá số, luận giải chi tiết và tương hợp",
       "olympusOracleTitle": "⚡ Olympus Oracle",
       "olympusOracleDesc": "Đọc vận mệnh 12 vị thần và cung hoàng đạo",
       "destinyFlowerTitle": "🌺 Hoa định mệnh",

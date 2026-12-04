@@ -2,12 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {FREE_FORTUNE_FEATURE_KEYS,isFreeFortuneFeatureKey} from '../../lib/payment/free-fortune-policy.mjs';
+import {FREE_FORTUNE_FEATURE_KEYS,FREE_FORTUNE_PROMO_EXPIRES_AT,isFreeFortuneFeatureKey} from '../../lib/payment/free-fortune-policy.mjs';
+const firstPaidMs = Date.parse('2027-02-13T00:00:00+09:00');
 const read=path=>fs.readFileSync(path,'utf8');
 test('generated browser allowlist matches Worker policy, with paid exceptions closed',()=>{
   const context={window:{}};vm.runInNewContext(read('js/core/free-fortune-policy.js'),context);
   assert.deepEqual(Array.from(context.window.cdFreeFortuneFeatureKeys),Array.from(FREE_FORTUNE_FEATURE_KEYS));
-  for(const key of FREE_FORTUNE_FEATURE_KEYS)assert.equal(context.window.cdIsFreeFortuneFeatureKey(key),true,key);
+  assert.equal(context.window.cdFreeFortunePromoExpiresAt, FREE_FORTUNE_PROMO_EXPIRES_AT);
+  assert.equal(context.window.cdIsFreeFortunePromoActive(firstPaidMs - 1), true);
+  assert.equal(context.window.cdIsFreeFortunePromoActive(firstPaidMs), false);
+  for(const key of FREE_FORTUNE_FEATURE_KEYS){
+    assert.equal(context.window.cdIsFreeFortuneFeatureKey(key, firstPaidMs - 1), true, key);
+    assert.equal(context.window.cdIsFreeFortuneFeatureKey(key, firstPaidMs), isFreeFortuneFeatureKey(key, firstPaidMs), key);
+  }
   for(const key of ['section_summary','section_daewun','saju_lifetime_bundle','allPaidSaju','relationship-boundary-test','saju-guardian-unlock','unknown-premium']){
     assert.equal(isFreeFortuneFeatureKey(key),false,key);assert.equal(context.window.cdIsFreeFortuneFeatureKey(key),false,key);
   }
@@ -41,7 +48,7 @@ test('public presentation does not write an entitlement, and paid sections remai
  const end=html.indexOf('  function isSajuAccessFeatureKey',start);
  assert.ok(start>0&&end>start);
  let storeReads=0;
- const context={window:{cdIsFreeFortuneFeatureKey:isFreeFortuneFeatureKey},
+ const context={window:{cdIsFreeFortuneFeatureKey:key=>isFreeFortuneFeatureKey(key, firstPaidMs - 1)},
    mergeAccessStoreUnlocksIntoLegacyMap(){storeReads++;},_cdEnsureBirthUnlockScope(){return '';},
    resolveTileLockReadKeys:key=>[key],_cdIsBirthScopedTileKey:()=>true,
    _cdIsLegacyAccountTileKey:()=>false,unlockedFeatureMap:Object.freeze({}),

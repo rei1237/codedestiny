@@ -1,3 +1,4 @@
+import '../fixtures/free-fortune-node-clock.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -9,9 +10,9 @@ test('former thousand-won hub distinguishes free calculated reports from paid AI
   for (const key of ['rpt_specialCharmCard', 'rpt_skillTreeCard', 'fun.quantumLotto.ritualReport']) {
     assert.equal(isFreeFortuneFeatureKey(key), true, key);
   }
-  assert.match(hub, /무료로 읽는 재미 사주 리포트/);
-  assert.match(hub, /<small>무료<\/small>/);
-  assert.match(hub, /기본풀이와 계산형 재미 리포트도 무료/);
+  assert.match(hub, /재미 사주 리포트/);
+  assert.match(hub, /isSajuBundleAliasMember\(item.key\).*기존 구매 결과 다시 보기.*무료/);
+  assert.match(hub, /만세력 아래에서 무료 기본풀이를 읽고/);
   assert.doesNotMatch(hub, /<small>묶음 포함|따로 팔지 않고|원국 해석과 라이트 사주 풀이·대운 분석/);
   assert.match(hub, /라이트 사주 풀이와 사주 대운 분석을 한 번 결제/);
   assert.match(hub, /AI 상담과 AI 궁합은 별도 상품/);
@@ -25,7 +26,7 @@ test('former thousand-won hub distinguishes free calculated reports from paid AI
 
 test('basic reading and health guide copy no longer claims a bundle purchase is required', () => {
   const guide=read('app/components/guide-cta-targets.js');
-  assert.match(guide, /계산형 헬스 리포트는 추가 결제 없이 읽을 수/);
+  assert.match(guide, /보고서의 구성과 이용 방법은 카드에서 확인/);
   assert.doesNotMatch(guide, /헬스 리포트는 라이트 사주 풀이에 포함/);
   const basic=read('app/insights/articles.js');
   assert.match(basic, /신강신약 판단부터 균형 전략까지의 풀이는 무료 기본풀이/);

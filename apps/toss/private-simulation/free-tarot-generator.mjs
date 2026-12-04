@@ -7,6 +7,6 @@ import {isFreeFortuneFeatureKey} from '../../../lib/payment/free-fortune-policy.
 // Paid private flows have their own explicit synthetic fixture and owner ledger.
 export async function generateTarotLibraryResult(flowId,input){
  const flow=tossTarotLibraryFlow(flowId);
- if(!flow?.featureKeys.some(isFreeFortuneFeatureKey))throw Error('TAROT_VERIFIED_ORDER_REQUIRED');
+ if(!flow?.featureKeys.some(key=>isFreeFortuneFeatureKey(key)))throw Error('TAROT_VERIFIED_ORDER_REQUIRED');
  return buildPublicTarotReading(flowId,input);
 }

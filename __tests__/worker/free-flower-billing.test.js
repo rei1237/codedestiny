@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import '../fixtures/free-fortune-campaign-clock.cjs';
 import {getBillingFeaturePricing,assertFeatureEnabled} from '../../worker/lib/billing-feature-registry.js';
 import {resolveLegacyProduct} from '../../worker/payments/legacy-pricing.js';
 import {createOrder,findOrder,assertOrderOwner,markOrderPaid,claimRefund,settleRefund} from '../../worker/payments/orders.js';

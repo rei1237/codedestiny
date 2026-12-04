@@ -1,3 +1,4 @@
+import '../fixtures/free-fortune-campaign-clock.cjs';
 import { findActivePaidContentUnlock } from '../../worker/lib/content-unlocks.js';
 /** @jest-environment node */
 import { jest } from '@jest/globals';

@@ -22,7 +22,7 @@
         "大運與人生走勢解析"
       ],
       "ownFreePolicy": "購買對應出生資料的輕量命理解讀與大運解析可不限時重讀。已免費公開的基礎與趣味解讀無需購買。AI諮詢為獨立商品，僅在主動選擇時付費。",
-      "inlineDescFreePolicy": "一次付費即可永久閱讀輕量四柱命理解讀與大運解析。基礎與趣味命理解讀免費，AI諮詢另行收費。"
+      "inlineDescFreePolicy": "一次付費即可永久閱讀輕量命理解讀與大運解析。免費公開的基礎與趣味解讀無需購買，AI諮詢另計。"
     },
     "voice": {
       "title": "四柱解讀",
@@ -400,13 +400,13 @@
       "destinyPokerTitle": "🃏 命運撲克",
       "destinyPokerDesc": "與眾神展開命運卡牌對決",
       "westernAstrologyTitle": "✨ 西洋占星基礎星盤",
-      "westernAstrologyDesc": "命盤、詳細解讀與合盤免費",
+      "westernAstrologyDesc": "命盤、詳細解讀與合盤",
       "ziweiBasicTitle": "🌌 紫微鬥數",
-      "ziweiBasicDesc": "命盤、詳細解讀與合盤免費",
+      "ziweiBasicDesc": "命盤、詳細解讀與合盤",
       "ziweiAdvancedTitle": "🌟 紫微鬥數進階",
       "ziweiAdvancedDesc": "十二宮人生策略 · 命宮深度分析",
       "vedicAstrologyTitle": "🪐 吠陀占星",
-      "vedicAstrologyDesc": "命盤、詳細解讀與合盤免費",
+      "vedicAstrologyDesc": "命盤、詳細解讀與合盤",
       "olympusOracleTitle": "⚡ 奧林匹斯神諭",
       "olympusOracleDesc": "12神與星座命運判讀",
       "destinyFlowerTitle": "🌸 命運之花",

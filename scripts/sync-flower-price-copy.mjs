@@ -2,11 +2,13 @@ import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { parse } from "parse5";
 import { getBillingFeaturePricing } from "../worker/lib/billing-feature-registry.js";
 import { FEATURE_KEY_PRICE_TABLE, UNLOCK_PRODUCT_BY_FEATURE_KEY, PAID_FEATURE_KEY_ALIASES } from "../worker/lib/paid-feature-registry.js";
-import { isFreeFortuneFeatureKey } from "../lib/payment/free-fortune-policy.mjs";
+// The shipped shell carries the campaign's base markup for both dates.
+// The pricing store restores the catalogue offer at runtime after the cutoff.
+import { normalizeFreeFortuneFeatureKey } from "../lib/payment/free-fortune-policy.mjs";
 const pricing = key => FEATURE_KEY_PRICE_TABLE[key] || UNLOCK_PRODUCT_BY_FEATURE_KEY[key]
   || FEATURE_KEY_PRICE_TABLE[PAID_FEATURE_KEY_ALIASES[key]] || UNLOCK_PRODUCT_BY_FEATURE_KEY[PAID_FEATURE_KEY_ALIASES[key]];
 const price = key => {
-  if (isFreeFortuneFeatureKey(key)) return 0;
+  if (normalizeFreeFortuneFeatureKey(key)) return 0;
   const row = pricing(key);
   return row ? Number(row.amountKRW ?? row.cost * 100) : null;
 };
@@ -29,7 +31,7 @@ const edits = [], dictionaryCopies = [];
 const doc = parse(html, { sourceCodeLocationInfo: true });
 function visit(node, amount = null) {
   const attrs = Object.fromEntries((node.attrs || []).map(a => [a.name, a.value]));
-  if (attrs["data-cd-price-key"]) amount = isFreeFortuneFeatureKey(attrs["data-cd-price-key"]) ? 0 : getBillingFeaturePricing({featureKey:attrs["data-cd-price-key"], reason:attrs["data-cd-price-reason"]}).pricing?.amountKRW;
+  if (attrs["data-cd-price-key"]) amount = normalizeFreeFortuneFeatureKey(attrs["data-cd-price-key"]) ? 0 : getBillingFeaturePricing({featureKey:attrs["data-cd-price-key"], reason:attrs["data-cd-price-reason"]}).pricing?.amountKRW;
   else if (attrs["data-feature-key"]) amount = price(attrs["data-feature-key"]);
   else if (attrs["data-cd-service-id"]) amount = price(featureById.get(attrs["data-cd-service-id"]));
   const row = pricing(attrs["data-feature-key"]);
@@ -50,7 +52,8 @@ function visit(node, amount = null) {
     }
   }
   if (row && node.sourceCodeLocation?.attrs) {
-    for (const [name,value] of [["data-coin-cost",isFreeFortuneFeatureKey(attrs["data-feature-key"]) ? 0 : row.cost],["data-tile-lock-cost",isFreeFortuneFeatureKey(attrs["data-feature-key"]) ? 0 : row.cost],["data-price-krw",amount]]) {
+    const baseCost = normalizeFreeFortuneFeatureKey(attrs["data-feature-key"]) ? 0 : row.cost;
+    for (const [name,value] of [["data-coin-cost",baseCost],["data-tile-lock-cost",baseCost],["data-price-krw",amount]]) {
       const loc = node.sourceCodeLocation.attrs[name];
       if (loc && Number(attrs[name]) !== Number(value)) edits.push({start:loc.startOffset,end:loc.endOffset,text:`${name}="${value}"`});
     }

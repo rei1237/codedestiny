@@ -1,13 +1,12 @@
 "use client";
 
 import styles from '../library.module.css';
-import { NAKSHATRA_COMPAT_PRICE_LABEL } from '../_lib/pricing';
 import Link from "next/link";
 import NakshatraCompatClient from "./NakshatraCompatClient";
-import { useNakshatraCopy } from "../_lib/copy";
+import { useNakshatraPriceCopy } from "../_lib/copy";
 
 export default function NakshatraCompatPage() {
-  const copy = useNakshatraCopy();
+  const copy = useNakshatraPriceCopy("compatPriceLabel");
   return (
     <main className={styles.page}>
 
@@ -22,7 +21,7 @@ export default function NakshatraCompatPage() {
             {copy.compatPageSub}
           </p>
         </header>
-        <p className={styles.notice}>궁합 {NAKSHATRA_COMPAT_PRICE_LABEL} · 개인 AI 상담을 구매하지 않아도 이용할 수 있어요.</p>
+        <p className={styles.notice}>{copy.compatPriceLabel && <>궁합 {copy.compatPriceLabel} · </>}개인 AI 상담을 구매하지 않아도 이용할 수 있어요.</p>
         <NakshatraCompatClient />
       </div>
     </main>

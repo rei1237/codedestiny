@@ -1,5 +1,5 @@
 "use client";
-import { freeReadingCopy } from "@/app/_lib/free-reading-copy";
+import { useServerPrice } from "@/app/hooks/useServerPrice";
 import CraftedProductDisclosure from "@/app/components/CraftedProductDisclosure";
 import { lookupServerCoinPrice } from "@/app/_lib/serviceCoinPrice";
 
@@ -94,6 +94,9 @@ export function CompassReport({
   const destLabel = dest ? copy.regionLabel[dest.key as keyof typeof copy.regionLabel] : undefined;
   const activeSystems = useMemo(() => new Set<SystemKey>(field.sources), [field.sources]);
   const priceLabel = formatKrwFromCoins(lookupServerCoinPrice("destiny-compass-deep-report")!, detectLocale());
+  const futurePrice = useServerPrice({ featureKey: "destiny-compass-future-sim" });
+  const crossroadPrice = useServerPrice({ featureKey: "destiny-compass-crossroads" });
+  const voyagePrice = useServerPrice({ featureKey: "destiny-compass-life-voyage" });
 
   // 세션 캐시 복원(같은 탭에서 결과를 오가도 재결제하지 않는다)
   useEffect(() => {
@@ -386,24 +389,24 @@ export function CompassReport({
 
         {/* 심화 3종(별도 상품) — 기존 자리 그대로 */}
         <div className={styles.flowSection}>
-          <span className={styles.flowLabel}>{freeReadingCopy(detectLocale()).badge} · {copy.previewGoText}</span>
+          <span className={styles.flowLabel}>{copy.deeperLabel}</span>
           <div className={styles.previewGrid}>
             <button type="button" className={styles.previewCard} onClick={onFutureSim}>
-              <span className={styles.previewPrice}>{freeReadingCopy(detectLocale()).badge}</span>
+              <span className={styles.previewPrice}>{futurePrice.label}</span>
               <span className={styles.previewIcon} aria-hidden="true">🧭</span>
               <span className={styles.previewName}>{copy.previewCards.futureSim.name}</span>
               <span className={styles.previewDesc}>{copy.previewCards.futureSim.desc}</span>
               <span className={styles.previewGo}>{copy.previewGoText}</span>
             </button>
             <button type="button" className={styles.previewCard} onClick={onCrossroad}>
-              <span className={styles.previewPrice}>{freeReadingCopy(detectLocale()).badge}</span>
+              <span className={styles.previewPrice}>{crossroadPrice.label}</span>
               <span className={styles.previewIcon} aria-hidden="true">⚖️</span>
               <span className={styles.previewName}>{copy.previewCards.crossroad.name}</span>
               <span className={styles.previewDesc}>{copy.previewCards.crossroad.desc}</span>
               <span className={styles.previewGo}>{copy.previewGoText}</span>
             </button>
             <button type="button" className={styles.previewCard} onClick={onVoyage}>
-              <span className={styles.previewPrice}>{freeReadingCopy(detectLocale()).badge}</span>
+              <span className={styles.previewPrice}>{voyagePrice.label}</span>
               <span className={styles.previewIcon} aria-hidden="true">⛵</span>
               <span className={styles.previewName}>{copy.previewCards.voyage.name}</span>
               <span className={styles.previewDesc}>{copy.previewCards.voyage.desc}</span>

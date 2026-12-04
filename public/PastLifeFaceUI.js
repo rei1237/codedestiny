@@ -3337,7 +3337,7 @@
    * mode:'compat' 은 이 모달 안의 기존 유료 게이트, 나머지는 외부 이동이라 모달을 먼저 닫는다.
    */
   const PLF_DEEPER_CTAS = [
-    { mode: 'compat', emoji: '🌘', title: '전생의 인연', desc: '전생에 나와 이 사람은 어떤 사이였을까?', price: '5,000원' },
+    { mode: 'compat', emoji: '🌘', title: '전생의 인연', desc: '전생에 나와 이 사람은 어떤 사이였을까?', feature: 'physiognomy-pastlife-compatibility' },
     { href: '/love-secret-ai', emoji: '💕', title: '전생의 사랑', desc: '전생부터 이어진 사랑의 방식이 궁금하다면', price: '30,000원' },
     { href: '/karma-destiny-ai', emoji: '⚖️', title: '전생의 업(業)', desc: '이번 생으로 넘어온 숙제를 깊게 풀어보기', price: '30,000원' },
     { href: '/destiny-island.html', emoji: '🏝️', title: '전생의 장소', desc: '내 운명의 지도 위에서 내 자리를 찾기', price: '무료' },
@@ -3356,7 +3356,7 @@
         const attrs = isCompat ? ' class="plf-deepcard plf-deepcard--paid" id="plfCompatBtn"' : ' class="plf-deepcard"';
         return [
           '<button type="button"' + attrs + ' data-plf-cta="' + index + '">',
-          '  <span class="plf-deepcard__price">' + plfEscape(cta.price) + '</span>',
+          '  <span class="plf-deepcard__price">' + (cta.feature ? '<cd-fortune-price feature="' + plfEscape(cta.feature) + '"></cd-fortune-price>' : plfEscape(cta.price)) + '</span>',
           '  <span class="plf-deepcard__emoji" aria-hidden="true">' + plfEscape(cta.emoji) + '</span>',
           '  <span class="plf-deepcard__name">' + plfEscape(cta.title) + '</span>',
           '  <span class="plf-deepcard__desc">' + plfEscape(cta.desc) + '</span>',

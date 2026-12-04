@@ -1,6 +1,6 @@
 "use client";
 
-import { isFreeFortuneFeatureKey } from "@/lib/payment/free-fortune-policy.mjs";
+import { useFreeFortuneStatus } from "./useFortunePromo";
 import { freeReadingCopy } from "@/app/_lib/free-reading-copy";
 import { useEffect, useState } from "react";
 import {
@@ -179,7 +179,8 @@ export function appendReferenceApprox(
  * amountKRW remains the registry amount; local currency labels never feed billing.
  */
 export function useServerPrice(input: ServerPriceInput): ServerPriceState {
-  const key = priceCacheKey(input);
+  const publicFree = useFreeFortuneStatus(input.subFeatureKey || input.featureKey);
+  const key = priceCacheKey(input) + "|" + String(publicFree);
   const hasQuery = Boolean(input.featureKey || input.subFeatureKey || input.categoryKey);
   // 첫 표시에는 서버와 브라우저가 공유하는 경로 로케일을 사용한다.
   // 쿼리/저장 언어를 첫 렌더에서 읽으면 가격 문자열까지 hydration이 어긋난다.
@@ -203,12 +204,13 @@ export function useServerPrice(input: ServerPriceInput): ServerPriceState {
   const pick = useTPick();
   const approxRaw = pick("payment.overseas.approx", APPROX_TEMPLATE_PENDING);
   const approxTemplate = approxRaw === APPROX_TEMPLATE_PENDING ? "" : String(approxRaw || "");
-  const publicFree = isFreeFortuneFeatureKey(input.subFeatureKey || input.featureKey);
   const freeLabel = pick("home.concernPick.price.free", freeReadingCopy(locale).badge) || freeReadingCopy(locale).badge;
   const cached = hasQuery && !publicFree ? resolveCachedRegistryPrice(input) : null;
   const fallback = hasQuery ? "" : resolveFallbackLabel(input);
 
-  const immediate: ServerPriceState = publicFree
+  const immediate: ServerPriceState = publicFree === null
+    ? { label: "", amountKRW: 0, loading: true, source: "fallback" }
+    : publicFree
     ? { label: freeLabel, amountKRW: 0, loading: false, source: "registry" }
     : playDisplayPrice.isApp()
     ? { label: "", amountKRW: cached?.amountKRW || 0, loading: true, source: "google-play" }
@@ -219,6 +221,7 @@ export function useServerPrice(input: ServerPriceInput): ServerPriceState {
   const setState = (next: ServerPriceState) => setStoredState({ ...next, queryKey: key });
 
   useEffect(() => {
+    if (publicFree === null) return;
     if (publicFree) { setState({ label: freeLabel, amountKRW: 0, loading: false, source: "registry" }); return; }
     if (playDisplayPrice.isApp()) {
       let active = true;

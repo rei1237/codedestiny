@@ -1,3 +1,4 @@
+import '../fixtures/free-fortune-node-clock.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -121,7 +122,7 @@ test('the annual landing shows the public price and explains where a reading can
     const content = locale === 'ko' ? service : service.localized[locale];
     const guide = [content.seoText, content.valueGuideTitle,
       ...(content.valueSections || []).flatMap(section => [section.title, section.body])].join(' ');
-    assert.ok(content.description.startsWith(free), locale);
+    assert.ok(!content.description.startsWith(free), locale + ' static text must survive the cutoff');
     assert.ok(guide.includes(browser), locale);
     assert.doesNotMatch(guide, /5,?000\s*원|프리미엄|premium|プレミアム|高级阅读|高級閱讀/iu, locale);
   }
@@ -130,7 +131,7 @@ test('the annual landing shows the public price and explains where a reading can
     pathname = prefix + '/tarot/year';
     const dom = JSDOM.fragment(renderToStaticMarkup(page));
     const prose = Array.from(dom.querySelectorAll('p'), p => p.textContent).join(' ');
-    assert.ok(prose.includes(locales[locale][0]), locale);
+    assert.ok(!prose.includes(locales[locale][0] + ' · '), locale + ' static markup has an evergreen description');
     assert.ok(prose.includes(locales[locale][1]), locale);
     assert.ok(dom.querySelector('a[href="/ggulggul/?action=openTarotYearFortuneModal"]'), locale);
     if (locale === 'ko') {

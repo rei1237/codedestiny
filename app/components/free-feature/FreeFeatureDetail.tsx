@@ -6,12 +6,12 @@ import { Fragment } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, Compass, Sparkles } from "lucide-react";
 import ContentIntegrityNote from "../ContentIntegrityNote";
+import FortunePromoCopy from "../FortunePromoCopy";
 import { FOCUS_RING, MoonMark, SectionHead } from "../seo-landing-parts";
 import { serializeJsonLd } from "../../../lib/seo/json-ld.mjs";
 import { buildBreadcrumbJsonLd, buildFaqPageJsonLd, buildWebPageJsonLd } from "../../../lib/structured-data";
 import {
   FREE_FEATURE_DETAILS,
-  FREE_FEATURE_DETAIL_CTA_HREF,
   freeFeatureFreeUntilLabel,
   getFreeFeatureDetail,
   resolveFreeFeatureCopy,
@@ -21,16 +21,16 @@ const PRIMARY_BUTTON = `inline-flex min-h-12 items-center justify-center gap-2 r
 const BODY_TEXT = "max-w-[68ch] break-keep text-[0.98rem] leading-[1.85] text-[var(--cd-text-muted)] [text-wrap:pretty]";
 const SECTION_GAP = "mt-[clamp(3rem,7vw,4.5rem)]";
 
-function StartButton({ path, placement }: { path: string; placement: string }) {
+function StartButton({ detail, placement }: { detail: (typeof FREE_FEATURE_DETAILS)[number]; placement: string }) {
   return (
     <Link
-      href={FREE_FEATURE_DETAIL_CTA_HREF}
-      data-cd-cross-sell={path}
+      href={detail.entryHref}
+      data-cd-cross-sell={detail.href}
       data-cd-cta-placement={placement}
       className={PRIMARY_BUTTON}
     >
       <Compass className="h-4 w-4" aria-hidden="true" />
-      사주 입력하고 무료로 열기
+      {detail.staysFree ? '사주 입력하고 무료로 열기' : <FortunePromoCopy after="사주 입력하고 이용 방법 보기">사주 입력하고 무료로 열기</FortunePromoCopy>}
     </Link>
   );
 }
@@ -125,7 +125,7 @@ export default function FreeFeatureDetail({ slug }: { slug: string }) {
             </p>
             <p className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-[var(--cd-border)] bg-[var(--cd-surface)] px-3 py-1 text-[0.8rem] font-semibold text-[var(--cd-accent)]">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              {freeUntil}
+              {detail.staysFree ? '무료' : <FortunePromoCopy after="사주 결과에서 이용 방법 확인">{freeUntil}</FortunePromoCopy>}
             </p>
             <h1 className="mt-4 max-w-[18ch] break-keep font-[family-name:var(--font-serif)] text-[clamp(2rem,5.4vw,3.4rem)] font-bold leading-[1.18] tracking-[-0.02em] text-[var(--cd-text)] [text-wrap:balance]">
               {detail.h1}
@@ -135,7 +135,7 @@ export default function FreeFeatureDetail({ slug }: { slug: string }) {
             </p>
             {copy.subheadline ? <p className={`mt-3 ${BODY_TEXT}`}>{copy.subheadline}</p> : null}
             <div className="mt-8 flex flex-col items-stretch gap-3 sm:items-start">
-              <StartButton path={detail.href} placement="free_feature_hero" />
+              <StartButton detail={detail} placement="free_feature_hero" />
               <p className="break-keep text-[0.86rem] leading-[1.7] text-[var(--cd-text-muted)]">{openNote}</p>
             </div>
           </div>
@@ -237,10 +237,10 @@ export default function FreeFeatureDetail({ slug }: { slug: string }) {
             사주 결과에서 바로 열어 보세요
           </h2>
           <p className={`mt-3 ${BODY_TEXT}`}>
-            생년월일시를 넣으면 사주 결과가 열려요. {openNote} {freeUntil}예요.
+            생년월일시를 넣으면 사주 결과가 열려요. {openNote}
           </p>
           <div className="mt-6">
-            <StartButton path={detail.href} placement="free_feature_bottom" />
+            <StartButton detail={detail} placement="free_feature_bottom" />
           </div>
           {copy.trustNotes.length ? (
             <ul className="mt-6 space-y-1.5 text-[0.85rem] leading-[1.7] text-[var(--cd-text-muted)]">
@@ -254,7 +254,7 @@ export default function FreeFeatureDetail({ slug }: { slug: string }) {
         </section>
 
         <section aria-labelledby="ffOthers" className={SECTION_GAP}>
-          <SectionHead id="ffOthers" title="함께 열려 있는 무료 기능" />
+          <SectionHead id="ffOthers" title="함께 살펴볼 사주 풀이" />
           <ul className="mt-4 grid gap-x-8 sm:grid-cols-2 md:grid-cols-3">
             {others.map((item) => (
               <li key={item.slug} className="border-b border-[var(--cd-border)]">

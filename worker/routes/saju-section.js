@@ -1,10 +1,11 @@
-import { isFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
+import { isFreeFortuneFeatureKey, normalizeFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
 import { honeyUseInputHash } from '../lib/honey-per-use.js';
 import { createHash } from "node:crypto";
 import { getOptionalUserFromRequest, isAuthDbInfraError } from "../lib/auth.js";
 import { isDbUnavailableError, HttpError, json, methodNotAllowed, readJson } from "../lib/http.js";
 import { hasLegacyBundlePurchase, readAccountLegacyUnlock, readProfileBirthUnlock } from "../lib/paid-content-read-access.js";
 import { getBillingFeaturePricing } from "../lib/billing-feature-registry.js";
+import { SAJU_BUNDLE_FEATURE_KEY, SAJU_BUNDLE_LABEL, isSajuBundleAliasMember } from "../lib/saju-bundle-policy.js";
 import { FEATURE_KEY_PRICE_TABLE } from "../lib/paid-feature-registry.js";
 import { logPerUsePaymentProof, verifyPerUsePayment } from "../lib/nakshatra-paid-access.js";
 import { claimRequestBillingEvidence, evidenceClaimErrorBody } from "../lib/billing-evidence-claim.js";
@@ -274,10 +275,13 @@ export async function handleSajuSection(request, env = {}) {
       }, { status: missing ? 400 : 403 });
     }
     if (!access.unlocked) {
-      const { pricing } = getBillingFeaturePricing({ featureKey });
+      const bundleOffer = isSajuBundleAliasMember(featureKey) && Boolean(normalizeFreeFortuneFeatureKey(featureKey));
+      const { pricing } = getBillingFeaturePricing({ featureKey: bundleOffer ? SAJU_BUNDLE_FEATURE_KEY : featureKey });
+      const purchaseMessage = bundleOffer ? `${SAJU_BUNDLE_LABEL}로 이 생년월일의 풀이를 열 수 있어요.` : "이 생년월일은 별도 구매가 필요합니다.";
       return json({
         ok: false, reason: "PAYMENT_REQUIRED", featureKey, requiresProfile: !profileId,
-        message: profileId ? "이 생년월일은 별도 구매가 필요합니다." : "프로필을 저장하면 이 생년월일로 구매할 수 있어요.",
+        ...(bundleOffer ? { bundleFeatureKey: SAJU_BUNDLE_FEATURE_KEY } : {}),
+        message: profileId ? purchaseMessage : "프로필을 저장하면 이 생년월일로 구매할 수 있어요.",
         amountKRW: pricing.amountKRW, coinPrice: pricing.coinPrice,
       }, { status: 402 });
     }

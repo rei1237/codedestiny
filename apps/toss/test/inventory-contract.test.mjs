@@ -56,7 +56,7 @@ test('free directory preserves every original card and distinguishes free and hi
  const original=FREE_PROMO_GROUPS.flatMap(group=>group.items);
  assert.deepEqual(cards.map(row=>row.id),original.map(item=>item.id));
  for(const [i,item] of original.entries()){
-  assert.equal(cards[i].webEntry,freePromoItemHref(item));assert.equal(cards[i].tossRoute,freeFortuneHref(item));
+  assert.equal(cards[i].webEntry,freePromoItemHref(item));assert.equal(cards[i].tossRoute,freeFortuneHref(item,Date.UTC(2026,10,22)));
  }
  const basic=get('saju-compat-basic-free'),legacy=get('saju-compatibility'),premium=get('saju-compat-premium');
  assert.equal(basic.tossRoute,cards.find(row=>row.id==='compat').tossRoute);assert.equal(basic.freeCalculation,true);assert.deepEqual(basic.webProductIds,['section_compat']);

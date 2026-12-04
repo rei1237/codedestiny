@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Toaster, toast } from "sonner";
 import { useFreeReadingGuard } from "@/app/_lib/use-free-reading-guard";
-import { hasFreeReadingSession } from "@/app/_lib/free-reading-access";
+import { useReadingAccess } from "@/app/_lib/use-reading-access";
 import { resolveServerFeaturePricing } from "@/lib/payment/server-feature-pricing";
 import { getAuthState } from "@/app/_lib/auth-store";
 import type { AnimalDestinyInput, AnimalTwelveResolvedResult } from "@/app/saju/animal-destiny/lib/types";
@@ -70,6 +70,7 @@ function getDayMasterLabel(sajuResult: Record<string, unknown>, copy: ReturnType
 export default function DestinyMeetingPlacePage() {
   const router = useRouter();
   const copy = useDestinyMeetingPlaceCopy();
+  const { free, label, start: startReading } = useReadingAccess(FEATURE_KEY);
   const [input, setInput] = useState<AnimalDestinyInput>(INITIAL_INPUT);
   const [result, setResult] = useState<MeetingResult | null>(null);
   const [meta, setMeta] = useState<AnalysisMeta | null>(null);
@@ -199,9 +200,15 @@ export default function DestinyMeetingPlacePage() {
 
     setIsCharging(true);
     try {
-      const signedIn = await hasFreeReadingSession();
+      const access = await startReading({
+        reason: "인연의 장소 분석",
+        resume: () => buildResume({ input: packPaidResumeArg(input) }),
+      });
       if (!request.valid()) return;
-      if (!signedIn) { toast.error(copy.toastLoginRequired); return; }
+      if (!access.ok) {
+        if (access.code !== "PAYMENT_CANCELLED") toast.error(access.code === "AUTH_REQUIRED" ? copy.toastLoginRequired : access.message || copy.sajuCalcFailed);
+        return;
+      }
       const { resolveAnimalTwelveResult } = await import("@/app/saju/animal-destiny/lib/sajuAdapter");
       const resolved = await resolveAnimalTwelveResult(input);
       if (!request.valid()) return;
@@ -212,7 +219,7 @@ export default function DestinyMeetingPlacePage() {
         return;
       }
 
-      setChargedCoins(0);
+      setChargedCoins(access.chargedCoins);
 
       setIsLoading(true);
       // 다음 화면(생성 로딩)이 마운트되는 시점 — 게이트 오버레이 hold를 해제한다.
@@ -223,12 +230,10 @@ export default function DestinyMeetingPlacePage() {
 
       toast.success(copy.toastReportReady);
     } catch { if (request.valid()) { setError(copy.sajuCalcFailed); toast.error(copy.sajuCalcFailed); } } finally {
-      // 실패로 조기 반환한 경로 등 모든 종료 경로에서 hold를 확실히 해제(안전장치).
+      if (request.latest()) { setIsCharging(false); setIsLoading(false); }
       request.finish();
-      setIsCharging(false);
-      setIsLoading(false);
     }
-  }, [applyMeetingPlaceResult, beginFreeReading, copy, input, isCharging, isLoading]);
+  }, [applyMeetingPlaceResult, beginFreeReading, buildResume, copy, input, isCharging, isLoading, startReading]);
 
   const handleReset = useCallback(() => {
     setInput(INITIAL_INPUT);
@@ -356,10 +361,10 @@ export default function DestinyMeetingPlacePage() {
             />
             <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,7,24,0.08)_20%,rgba(6,7,24,0.82)_100%)]" />
             <div className="absolute left-4 top-4 rounded-full border border-[#ffd88a]/70 bg-[#160b2f]/82 px-4 py-2 text-xs font-black text-[#fff4d6] shadow-[0_12px_28px_rgba(0,0,0,0.34),0_0_24px_rgba(255,216,138,0.2)] backdrop-blur-md">
-              {copy.onceBadge("")}
+              {label}
             </div>
             <div className="absolute right-4 top-4 hidden rounded-full border border-[#bce6ff]/45 bg-[#0b122f]/65 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-[#cff0ff] [text-shadow:0_0_10px_rgba(161,230,255,0.8)] sm:block">
-              Free · Deterministic Reading
+              Deterministic Reading
             </div>
             <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6">
               <div className="max-w-3xl rounded-2xl border border-white/20 bg-[linear-gradient(140deg,rgba(6,10,32,0.9),rgba(17,19,48,0.7))] p-4 shadow-[0_18px_40px_rgba(4,6,20,0.62)] backdrop-blur-[2px] sm:p-5">
@@ -385,8 +390,8 @@ export default function DestinyMeetingPlacePage() {
 
         <section data-moonlit-form="" className="rounded-[2rem] border border-[#ffd4a5]/45 bg-[linear-gradient(160deg,rgba(20,15,56,0.92),rgba(26,16,64,0.9))] p-5 shadow-[0_20px_48px_rgba(8,9,32,0.5)] sm:p-8">
           <div className="mb-5 flex flex-wrap items-center gap-2 text-xs font-bold">
-            <span className="rounded-full border border-[#ffd88a]/45 bg-[#ffd88a]/15 px-3 py-1 text-[#ffe9bb]">{copy.onceBadge("")}</span>
-            <span className="rounded-full border border-[#c8f7dc]/45 bg-[#6ee7a7]/14 px-3 py-1 text-[#ddffe9]">{copy.badgePassCheck}</span>
+            {label && <span className="rounded-full border border-[#ffd88a]/45 bg-[#ffd88a]/15 px-3 py-1 text-[#ffe9bb]">{label}</span>}
+            {free && <span className="rounded-full border border-[#c8f7dc]/45 bg-[#6ee7a7]/14 px-3 py-1 text-[#ddffe9]">{copy.badgePassCheck}</span>}
             <span className="rounded-full border border-[#ffb4e6]/45 bg-[#ff9dd9]/15 px-3 py-1 text-[#ffd6ef]">{copy.badgeMood}</span>
             <span className="rounded-full border border-[#9fd0ff]/45 bg-[#81bbff]/14 px-3 py-1 text-[#d6ebff]">{copy.badgeCombo}</span>
             {!isLoggedIn ? <span className="rounded-full border border-rose-200/40 bg-rose-400/15 px-3 py-1 text-rose-100">{copy.badgeLoginRequired}</span> : null}

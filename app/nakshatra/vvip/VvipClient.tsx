@@ -19,7 +19,7 @@ import { GenderPrompt, NatalBar, NeedBirth, type ReportSection } from "../_premi
 import NakshatraProfilePicker from "../_components/NakshatraProfilePicker";
 import { useNakshatraProfileContext } from "../_lib/nakshatra-context";
 import type { NakshatraBirthInput } from "../nakshatra-birth";
-import { useNakshatraCopy } from "../_lib/copy";
+import { useNakshatraPriceCopy } from "../_lib/copy";
 
 const FEATURE_KEY = "nakshatra-vvip-codex";
 const COIN_PRICE = 50;
@@ -104,7 +104,7 @@ function ChapterView({ chapter, myPlaceLabel }: { chapter: Chapter; myPlaceLabel
 }
 
 export default function VvipClient() {
-  const copy = useNakshatraCopy();
+  const copy = useNakshatraPriceCopy("vvipGatePrice");
   const { ensurePaidAccess, isPaying } = useCoinGate();
   const profilePicker = useNakshatraProfileContext();
   const { birth, natal } = profilePicker;

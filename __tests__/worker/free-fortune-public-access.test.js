@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import '../fixtures/free-fortune-campaign-clock.cjs';
 import { jest } from '@jest/globals';
 import { FREE_FORTUNE_FEATURE_KEYS, isFreeFortuneFeatureKey, normalizeFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
 const auth = jest.fn(async () => null);

@@ -1,9 +1,10 @@
+import '../fixtures/free-fortune-node-clock.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { JSDOM } from 'jsdom';
-import { isFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
+import { FREE_FORTUNE_PROMO_EXPIRES_AT, isFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
 import { FEATURE_KEY_PRICE_TABLE, UNLOCK_PRODUCT_BY_FEATURE_KEY } from '../../worker/lib/paid-feature-registry.js';
 
 // Exercise the generator's actual card renderer without writing index.html or public mirrors.
@@ -11,14 +12,14 @@ const source = readFileSync(new URL('../../scripts/design/build-home-funnel.mjs'
 const itemsSource = source.match(/const LIGHT_FORTUNES = \[[\s\S]*?\n\];/)?.[0];
 const renderer = source.match(/vars\.lightFortunes = LIGHT_FORTUNES\.map\([\s\S]*?\n\}\)\.join\(''\);/)?.[0];
 assert.ok(itemsSource && renderer, 'home light-fortune generator remains testable');
-assert.match(source, /import \{ isFreeFortuneFeatureKey \} from '\.\.\/\.\.\/lib\/payment\/free-fortune-policy\.mjs'/);
+assert.match(source, /import \{[^}]*isFreeFortuneFeatureKey[^}]*\} from '\.\.\/\.\.\/lib\/payment\/free-fortune-policy\.mjs'/);
 const items = runInNewContext(itemsSource + '\nLIGHT_FORTUNES;');
 const productFor = key => FEATURE_KEY_PRICE_TABLE[key] || UNLOCK_PRODUCT_BY_FEATURE_KEY[key];
 const fixture = key => ({ name: key, key, href: '/fixture/', image: '/fixture.webp', desc: 'fixture' });
 function render(cards = items, prices = FEATURE_KEY_PRICE_TABLE, unlocks = UNLOCK_PRODUCT_BY_FEATURE_KEY) {
   const vars = {};
   runInNewContext(renderer, {
-    vars, LIGHT_FORTUNES: cards, isFreeFortuneFeatureKey,
+    vars, LIGHT_FORTUNES: cards, campaignDisplayTime: Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT) - 1, isFreeFortuneFeatureKey,
     FEATURE_KEY_PRICE_TABLE: prices, UNLOCK_PRODUCT_BY_FEATURE_KEY: unlocks,
   });
   return JSDOM.fragment(vars.lightFortunes);

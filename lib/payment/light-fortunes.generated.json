@@ -3,6 +3,10 @@
   "valueKRW": 305000,
   "freeCount": 65,
   "paidValueKRW": 6000,
+  "afterPromo": {
+    "freeCount": 5,
+    "paidValueKRW": 284000
+  },
   "keys": [
     "physiognomy-compatibility",
     "sukuyo-extreme-t-relationship",

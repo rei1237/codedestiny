@@ -38,9 +38,12 @@ test("love-secret input steps repeat the intro registry price, never while gener
 });
 
 test("targeted mobile cards keep paid registry prices and exact free display metadata", async () => {
-  const { isFreeFortuneFeatureKey } = await import("../../lib/payment/free-fortune-policy.mjs");
-  assert.equal(isFreeFortuneFeatureKey("animal-destiny-unlock"), true);
-  assert.equal(isFreeFortuneFeatureKey("tarot-ijik"), true); // 2026-11-12 무료 전환
+  const { FREE_FORTUNE_PROMO_EXPIRES_AT, isFreeFortuneFeatureKey } = await import("../../lib/payment/free-fortune-policy.mjs");
+  const deadline = Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT);
+  for (const key of ["animal-destiny-unlock", "tarot-ijik"]) {
+    assert.equal(isFreeFortuneFeatureKey(key, deadline - 1), true);
+    assert.equal(isFreeFortuneFeatureKey(key, deadline), false);
+  }
   for (const key of ["section_summary", "section_daewun", "ziwei-ai-consultation"]) assert.equal(isFreeFortuneFeatureKey(key), false, key);
   assert.match(shell, /data-action="startIjikTarot"[\s\S]{0,240}data-feature-key="tarot-ijik"[\s\S]{0,240}data-price-krw="0"/);
   assert.doesNotMatch(shell, /<a[^>]*data-action="openLoveSimulation"/);

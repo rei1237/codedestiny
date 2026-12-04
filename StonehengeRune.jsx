@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
+import { useFortunePromoActive } from "@/app/hooks/useFortunePromo";
 import { isFreeFortuneFeatureKey } from "@/lib/payment/free-fortune-policy.mjs";
 import { getCurrentLoadingLocale } from "@/constants/loadingMessages";
 import { getStonehengeRuneCopy } from "@/lib/stonehenge-rune-copy";
@@ -688,9 +689,10 @@ function buildRuneAiQuestionPrompt({ drawnRunes, spread, spreadInsight }) {
 // ─── MAIN COMPONENT ───────────────────────────────────────────────────────────
 /**
  * @typedef {{categoryKey:string, subFeatureKey:string, featureKey:string, reason:string, coinPrice:number, requestId:string, onPaid:()=>Promise<void>}} RuneAccessInput
- * @param {{ensurePaidAccess?: (input:RuneAccessInput)=>Promise<{ok:boolean, code:string, message:string}>, isPaying?: boolean, priceLabel?: (key:string)=>string, renderDisclosure?: (key:string)=>import("react").ReactNode, onShare?: ()=>Promise<void>, onHome?: ()=>void, shareLabel?: string}} props
+ * @param {{ensurePaidAccess?: (input:RuneAccessInput)=>Promise<{ok:boolean, code:string, message:string}>, isPaying?: boolean, priceLabel?: (key:string)=>import("react").ReactNode, renderDisclosure?: (key:string)=>import("react").ReactNode, onShare?: ()=>Promise<void>, onHome?: ()=>void, shareLabel?: string}} props
  */
 export default function StonehengeRune({ ensurePaidAccess, isPaying = false, priceLabel, renderDisclosure, onShare, onHome, shareLabel } = {}) {
+  const promoActive = useFortunePromoActive();
   const { drawnRunes, isDrawing, phase, drawRunes, reset } = useRuneDraw();
   const [spread, setSpread] = useState(null);
   const [selectedRune, setSelectedRune] = useState(null);
@@ -2093,7 +2095,7 @@ export default function StonehengeRune({ ensurePaidAccess, isPaying = false, pri
                 <span className="sr-spread-btn-rune">{option.rune}</span>
                 <span className="sr-spread-btn-name">{copy[`spreadName${option.count}`] || option.name}</span>
                 <span className="sr-spread-btn-desc">{copy[`spreadDesc${option.count}`] || option.desc}</span>
-                <span className="sr-spread-btn-desc">{isFreeFortuneFeatureKey(RUNE_FALLBACK_FEATURE_BY_SPREAD[option.count]) ? copy.aiPromptFreeBadge : priceLabel?.(RUNE_FALLBACK_FEATURE_BY_SPREAD[option.count])}</span>
+                <span className="sr-spread-btn-desc">{promoActive === null ? "" : isFreeFortuneFeatureKey(RUNE_FALLBACK_FEATURE_BY_SPREAD[option.count]) ? copy.aiPromptFreeBadge : priceLabel?.(RUNE_FALLBACK_FEATURE_BY_SPREAD[option.count])}</span>
               </button>
             ))}
           </div>
@@ -2105,7 +2107,7 @@ export default function StonehengeRune({ ensurePaidAccess, isPaying = false, pri
             type="button"
             className="sr-draw-btn"
             onClick={handleDraw}
-            disabled={!spread || isDrawing || isPaying}
+            disabled={!spread || isDrawing || isPaying || (!ensurePaidAccess && !isFreeFortuneFeatureKey(RUNE_FALLBACK_FEATURE_BY_SPREAD[spread]))}
           >
             {isPaying
               ? copy.drawButtonPaying

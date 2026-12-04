@@ -1,4 +1,5 @@
 import { loadFeatureDetail, preloadFeatureDetail, renderFeatureDetailPanels, loadInlineCraftedDetail, revealCraftedTranscript } from './feature-detail-panels.mjs';
+import { isFreeFortuneFeatureKey, normalizeFreeFortuneFeatureKey } from './core/free-fortune-policy.mjs';
 import { shareIntroductionFromButton } from './feature-introduction-share.mjs';
 import { observeConsultationSamples } from './consultation-sample-exposure.mjs';
 const revisions = new WeakMap();
@@ -94,7 +95,7 @@ export async function mountFeatureDetailPreview(overlay, keys, inlineDetail) {
       const root = overlay.querySelector('.tile-pvw-scroll');
       visibility = typeof IntersectionObserver === 'function' && footer ? new IntersectionObserver(entries => { footer.classList.toggle('fortuneCtaAtTop', entries[0].boundingClientRect.bottom > (entries[0].rootBounds?.top ?? 0)); }, { root }) : null;
       visibility?.observe(action);
-      sync = () => { label.textContent = price?.textContent?.trim() || (detail.accessType === 'free' ? '무료' : '시작 화면에서 이용 조건 확인'); button.textContent = source.textContent.trim(); button.disabled = source.disabled || source.getAttribute('aria-disabled') === 'true'; statusLabel.textContent = status?.textContent?.trim() || ''; statusLabel.hidden = !statusLabel.textContent; };
+      sync = () => { label.textContent = price?.textContent?.trim() || ((isFreeFortuneFeatureKey(detail.featureKey) || (!normalizeFreeFortuneFeatureKey(detail.featureKey) && detail.accessType === 'free')) ? '무료' : '시작 화면에서 이용 조건 확인'); button.textContent = source.textContent.trim(); button.disabled = source.disabled || source.getAttribute('aria-disabled') === 'true'; statusLabel.textContent = status?.textContent?.trim() || ''; statusLabel.hidden = !statusLabel.textContent; };
       sync();
       observer.observe(source, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled','aria-disabled'] });
       if (price) observer.observe(price, { childList: true, subtree: true, characterData: true });

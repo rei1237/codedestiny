@@ -5,6 +5,7 @@ import { detectLocale } from "./lib/i18n/dictionary";
 import { getApiBaseUrl } from "./app/_lib/api-config";
 import { isMobileAppRuntime } from "./app/_lib/auth-client";
 import { fetchWithTimeout, toAbsoluteApiUrl } from "./app/_lib/http-client";
+import { isFreeFortuneFeatureKey } from "./lib/payment/free-fortune-policy.mjs";
 
 /* ════════════════════════════════════════════════════════
    SIGN TABLE
@@ -2862,8 +2863,16 @@ async function verifyOlympusHandoff(owner) {
     const data=await response.json();
     const user=data&&data.user;
     const account=String(user&&(user.id||user.userId||user._id||user.uid)||'').trim().toLowerCase();
-    return !!(data&&data.ok!==false&&!data.degraded&&data.code!=='AUTH_ME_DEGRADED'&&data.authenticated===true
-      &&account===owner.accountId&&account===olympusAccountScope()&&owner.storageIdentity===olympusStoredIdentity(account));
+    const sameOwner=()=>account===owner.accountId&&account===olympusAccountScope()&&owner.storageIdentity===olympusStoredIdentity(account);
+    if (!data||data.ok===false||data.degraded||data.code==='AUTH_ME_DEGRADED'||data.authenticated!==true||!sameOwner()) return false;
+    if (isFreeFortuneFeatureKey('olympus-fc')) return true;
+    // Only the saved-account handoff used a purchase or pass before the campaign.
+    const status=await fetchWithTimeout(toAbsoluteApiUrl('/api/billing/unlock-status?featureKey=olympus-fc&scope=pass',getApiBaseUrl()),{
+      method:'GET',credentials:'include',cache:'no-store',headers
+    },20000);
+    if (!status.ok||!sameOwner()) return false;
+    const decision=await status.json();
+    return sameOwner()&&decision?.ok===true&&decision.data?.pricing?.featureKey==='olympus-fc'&&decision.data?.canAccess===true;
   } catch (_) { return false; }
 }
 
@@ -2914,7 +2923,7 @@ export default function OlympusVIPLounge(){
       }
       if (!allowed) {
         resetReading();
-        setAccessError('저장된 프로필의 로그인 상태를 확인하지 못했어요. 메인에서 다시 열어 주세요. 직접 입력은 계속 이용할 수 있어요.');
+        setAccessError('저장된 프로필의 이용 권한을 확인하지 못했어요. 메인에서 올림푸스 신탁을 다시 열어 주세요. 직접 입력은 계속 이용할 수 있어요.');
         return;
       }
       setResult(calcPlacements(date,time,name||'당신',sunKey,realPlacements));

@@ -22,7 +22,7 @@
         "大運と人生の流れの解説"
       ],
       "ownFreePolicy": "購入した生年月日のライト鑑定と大運を、期限なく読み返せます。無料公開の基本・お楽しみ鑑定に購入は不要です。AI相談は別商品で、選択した場合のみ課金されます。",
-      "inlineDescFreePolicy": "一度の支払いでライト四柱推命鑑定と大運鑑定を期限なく読めます。基本・お楽しみ鑑定は無料で、AI相談は別途有料です。"
+      "inlineDescFreePolicy": "一度の支払いでライト鑑定と大運を期限なく読めます。無料公開の基本・お楽しみ鑑定は購入不要で、AI相談は別商品です。"
     },
     "voice": {
       "title": "四柱推命の読み解き",
@@ -400,13 +400,13 @@
       "destinyPokerTitle": "🃏 デスティニーポーカー",
       "destinyPokerDesc": "神々と競う運命のカード対決",
       "westernAstrologyTitle": "✨ 西洋占星術基本チャート",
-      "westernAstrologyDesc": "命盤・詳細な解説・相性は無料",
+      "westernAstrologyDesc": "命盤・詳細な解説・相性",
       "ziweiBasicTitle": "🌌 紫微斗数",
-      "ziweiBasicDesc": "命盤・詳細な解説・相性は無料",
+      "ziweiBasicDesc": "命盤・詳細な解説・相性",
       "ziweiAdvancedTitle": "🌟 紫微斗数深掘り",
       "ziweiAdvancedDesc": "十二宮人生戦略 · 命宮深層分析",
       "vedicAstrologyTitle": "🪐 ヴェーダ占星術",
-      "vedicAstrologyDesc": "命盤・詳細な解説・相性は無料",
+      "vedicAstrologyDesc": "命盤・詳細な解説・相性",
       "olympusOracleTitle": "⚡ オリンポス神託",
       "olympusOracleDesc": "12神と星座の運命判読",
       "destinyFlowerTitle": "🌸 運命の花",

@@ -1,5 +1,5 @@
 "use client";
-import { hasFreeReadingSession } from '@/app/_lib/free-reading-access';
+import { useReadingAccess } from '@/app/_lib/use-reading-access';
 import { useFreeReadingGuard } from '@/app/_lib/use-free-reading-guard';
 import { useReadingIdentityReset } from '@/app/_lib/use-reading-identity-reset';
 import { freeReadingCopy } from '@/app/_lib/free-reading-copy';
@@ -35,6 +35,7 @@ export function Crossroads({
 }) {
   const copy = useDestinyCompassCopy();
   const freeCopy = freeReadingCopy(detectLocale());
+  const { free, label, start: startReading } = useReadingAccess("destiny-compass-crossroads");
   const [isPaying, setIsPaying] = useState(false);
   const [a, setA] = useState(resumed?.a || "");
   const [b, setB] = useState(resumed?.b || "");
@@ -73,7 +74,6 @@ export function Crossroads({
     });
   }, [result, copy, systems]);
 
-  // New deterministic readings require login only; paidRef is reserved for historical resume.
   const beginFreeReading = useFreeReadingGuard(JSON.stringify([field, a, b]));
   useReadingIdentityReset(() => { setCompared(false); setA(""); setB(""); paidRef.current = null; setError(null); setIsPaying(false); });
   const compare = useCallback(async () => {
@@ -81,13 +81,17 @@ export function Crossroads({
     const request = beginFreeReading(); if (!request) return;
     setIsPaying(true); setError(null);
     try {
-      const signedIn = await hasFreeReadingSession();
+      const access = await startReading({ reason: copy.crossroadsGateReason, resume: () => buildResume?.({ a, b }) });
       if (!request.valid()) return;
-      if (!signedIn) { setError(copy.loginRequiredError); return; }
+      if (!access.ok) {
+        if (access.code !== "PAYMENT_CANCELLED") setError(access.code === "AUTH_REQUIRED" ? copy.loginRequiredError : access.message || copy.paymentFailedError);
+        return;
+      }
+      paidRef.current = access.receipt;
       setCompared(true);
-    } catch { if (request.valid()) setError(copy.loginRequiredError); }
-    finally { request.finish(); setIsPaying(false); }
-  }, [beginFreeReading, copy, a, b]);
+    } catch { if (request.valid()) setError(copy.paymentFailedError); }
+    finally { if (request.latest()) setIsPaying(false); request.finish(); }
+  }, [beginFreeReading, copy, a, b, startReading, buildResume]);
 
   return (
     <div className={`${styles.resultStage} ${styles.nightStage}`}>
@@ -158,7 +162,7 @@ export function Crossroads({
                 disabled={!a.trim() || !b.trim() || isPaying}
                 onClick={compare}
               >
-                {isPaying ? freeCopy.checking : `${copy.compareButton} · ${freeCopy.badge} →`}
+                {isPaying ? (free ? freeCopy.checking : copy.compareButtonBusy) : `${copy.compareButton} · ${label} →`}
               </button>
               <button type="button" className={styles.resultCtaGhost} onClick={onBack}>
                 {copy.backButton}

@@ -7,6 +7,8 @@ const modules={
   './ReportActions':'CompassActions',
   '../_hooks/useCompassReport':'CompassReportHook',
   '@/app/_lib/free-reading-access':'CompassRuntime',
+  '@/app/_lib/use-reading-access':'CompassRuntime',
+  '@/app/hooks/useServerPrice':'CompassRuntime',
   '@/app/hooks/useAiProfileSeed':'CompassRuntime',
   '@/app/components/SavedBirthProfilePicker':'CompassProfiles',
   '@/app/components/CraftedProductDisclosure':'CompassProductInfo',

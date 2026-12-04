@@ -1,3 +1,4 @@
+import '../fixtures/free-fortune-campaign-clock.cjs';
 import { isFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
 /**
  * @jest-environment node

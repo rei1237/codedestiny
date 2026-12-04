@@ -1125,4 +1125,20 @@ test('public natal parts equal the old bundle builder but do not include light o
  const old=buildSajuSectionHtml({...INPUT,featureKey:'saju_lifetime_bundle',birth:CARD_BIRTH,gender:'M'});
  expect(result.body.parts).toEqual(old.parts);expect(result.body.html).toBeUndefined();expect(auth).not.toHaveBeenCalled();expect(connectDb).not.toHaveBeenCalled();expect(findOne).not.toHaveBeenCalled();expect(write).not.toHaveBeenCalled();
 });
-test.each(['saju_natal_reading','rpt_quantumCard'])('public %s requires explicit valid birth even with a saved profile',async featureKey=>{expect((await request({...INPUT,featureKey})).status).toBe(400);expect(auth).not.toHaveBeenCalled();expect(connectDb).not.toHaveBeenCalled();expect(findOne).not.toHaveBeenCalled();expect(write).not.toHaveBeenCalled();});
+test.each(['saju_natal_reading','rpt_quantumCard'])('public %s requires explicit valid birth even with a saved profile',async featureKey=>{jest.useFakeTimers({now:new Date('2026-11-11T00:00:00Z')});expect((await request({...INPUT,featureKey})).status).toBe(400);expect(auth).not.toHaveBeenCalled();expect(connectDb).not.toHaveBeenCalled();expect(findOne).not.toHaveBeenCalled();expect(write).not.toHaveBeenCalled();});
+
+test('마감 후 묶음 카드는 원래 묶음 금액을 안내하고 같은 출생의 기존 권리로 열린다', async () => {
+  jest.useFakeTimers({ now: new Date('2027-02-13T00:00:00+09:00') });
+  const bundleFeatureKey = 'saju_lifetime_bundle';
+  const { pricing } = getBillingFeaturePricing({ featureKey: bundleFeatureKey });
+  for (const featureKey of ['animal-destiny-unlock', 'rpt_quantumCard']) {
+    const locked = await request({ ...INPUT, featureKey });
+    expect(locked).toEqual({ status: 402, body: expect.objectContaining({
+      featureKey, bundleFeatureKey, amountKRW: pricing.amountKRW, coinPrice: pricing.coinPrice,
+    }) });
+    expect(locked.body.html).toBeUndefined();
+  }
+  grant({}, bundleFeatureKey);
+  expect((await request({ ...INPUT, featureKey:'animal-destiny-unlock' })).status).toBe(200);
+  expect((await request({ ...INPUT, profileId:'p3', featureKey:'animal-destiny-unlock' })).status).toBe(402);
+});

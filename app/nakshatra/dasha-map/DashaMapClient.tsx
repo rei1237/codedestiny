@@ -7,7 +7,7 @@ import styles from "../_premium/premium.module.css";
 import timeline from "./dasha-timeline.module.css";
 import { usePremiumReport } from "../_premium/use-premium-report";
 import { CrossSell, GenderPrompt, NatalBar, NeedBirth, SectionCards, UnlockGate, type ReportSection } from "../_premium/PremiumParts";
-import { useNakshatraCopy } from "../_lib/copy";
+import { useNakshatraPriceCopy } from "../_lib/copy";
 import NakshatraProfilePicker from "../_components/NakshatraProfilePicker";
 
 import PeriodRow, {type Period} from "./PeriodRow";
@@ -29,7 +29,7 @@ interface DashaMap {
 }
 
 export default function DashaMapClient() {
-  const copy = useNakshatraCopy();
+  const copy = useNakshatraPriceCopy("dashaPriceLabel");
   const product = {
     featureKey: "nakshatra-dasha-map",
     coinPrice: 50,

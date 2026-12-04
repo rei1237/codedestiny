@@ -22,7 +22,7 @@
         "Kitaran sepuluh tahun dan aliran kehidupan"
       ],
       "ownFreePolicy": "Baca semula bacaan Saju ringkas dan kitaran sepuluh tahun bagi profil kelahiran yang dibeli tanpa had masa. Bacaan asas dan santai yang diterbitkan percuma tidak memerlukan pembelian. Konsultasi AI ialah produk berasingan dan hanya dicaj apabila dipilih.",
-      "inlineDescFreePolicy": "Satu bayaran memberi akses kekal kepada bacaan Saju ringkas dan bacaan kitaran sepuluh tahun. Bacaan Saju asas dan santai adalah percuma; konsultasi AI dikenakan bayaran berasingan."
+      "inlineDescFreePolicy": "Satu bayaran memberi akses kekal kepada bacaan Saju ringkas dan kitaran sepuluh tahun. Bacaan asas dan santai yang diterbitkan percuma tidak memerlukan pembelian; konsultasi AI adalah berasingan."
     },
     "voice": {
       "title": "Saju reading",
@@ -400,13 +400,13 @@
       "destinyPokerTitle": "🃏 Destiny Poker",
       "destinyPokerDesc": "Pertarungan kad takdir bersama para dewa",
       "westernAstrologyTitle": "✨ Carta Asas Astrologi Barat",
-      "westernAstrologyDesc": "Carta, bacaan terperinci dan keserasian percuma",
+      "westernAstrologyDesc": "Carta, bacaan terperinci dan keserasian",
       "ziweiBasicTitle": "🌌 Zi Wei Dou Shu",
-      "ziweiBasicDesc": "Carta, bacaan terperinci dan keserasian percuma",
+      "ziweiBasicDesc": "Carta, bacaan terperinci dan keserasian",
       "ziweiAdvancedTitle": "🌟 Zi Wei Lanjutan",
       "ziweiAdvancedDesc": "Strategi hidup 12 istana · analisis mendalam Istana Ming",
       "vedicAstrologyTitle": "🪐 Astrologi Veda",
-      "vedicAstrologyDesc": "Carta, bacaan terperinci dan keserasian percuma",
+      "vedicAstrologyDesc": "Carta, bacaan terperinci dan keserasian",
       "olympusOracleTitle": "⚡ Orakel Olympus",
       "olympusOracleDesc": "Bacaan takdir 12 dewa dan zodiak",
       "destinyFlowerTitle": "🌸 Bunga Takdir",

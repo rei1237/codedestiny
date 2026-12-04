@@ -15,7 +15,7 @@ import { getApiUrl } from "@/app/_lib/api-config";
 import { useCoinGate } from "@/app/hooks/useCoinGate";
 import { packPaidResumeArg, unpackPaidResumeArg, usePaidResume } from "@/app/hooks/usePaidResume";
 import { lookupServerCoinPrice } from "@/app/_lib/serviceCoinPrice";
-import { isFreeFortuneFeatureKey } from "@/lib/payment/free-fortune-policy.mjs";
+import { useFreeFortuneFeature } from "@/app/hooks/useFortunePromo";
 import { hasClientAuthHint } from "@/app/_lib/user-session-cache";
 import { getCurrentLoadingLocale, type LoadingLocale } from "@/constants/loadingMessages";
 import { PromptHubLoginGateModal, type PromptHubGateCopy } from "./PromptHubLoginGateModal";
@@ -1753,8 +1753,6 @@ async function copyTextToClipboard(text: string) {
 
 // 꿀방울이 없을 때의 대체 결제 키. 가격 정본은 worker/lib/paid-feature-registry.js.
 const PROMPT_HUB_GENERATE_FEATURE_KEY = "fortune-prompt-hub-generate";
-// 2026-11-12 무료 전환: 서버가 paidWith "public" 으로 꿀방울 차감 없이 만든다.
-const PROMPT_HUB_GENERATE_IS_FREE = isFreeFortuneFeatureKey(PROMPT_HUB_GENERATE_FEATURE_KEY);
 
 type HoneyState = {
   balance: number;
@@ -1796,6 +1794,7 @@ type TossPromptActions = {
   copy: (value: string) => Promise<void>;
 };
 export default function ComprehensivePromptHubPage({ toss }: { toss?: TossPromptActions } = {}) {
+  const publicGenerator = useFreeFortuneFeature(PROMPT_HUB_GENERATE_FEATURE_KEY);
   const [locale, setLocale] = useState<LoadingLocale>(() => getCurrentLoadingLocale());
   const copy = getPromptHubCopy(locale);
   const tx = useCallback((value: string | undefined) => translatePromptHubText(value, locale), [locale]);
@@ -1866,7 +1865,7 @@ export default function ComprehensivePromptHubPage({ toss }: { toss?: TossPrompt
   const [honeyShortfall, setHoneyShortfall] = useState<{ toolId: ToolId; draft: ToolDraft } | null>(null);
 
   useEffect(() => {
-    if (!auth.isAuthenticated || PROMPT_HUB_GENERATE_IS_FREE) {
+    if (!auth.isAuthenticated || publicGenerator) {
       setHoney(null);
       return undefined;
     }
@@ -1879,7 +1878,7 @@ export default function ComprehensivePromptHubPage({ toss }: { toss?: TossPrompt
     return () => {
       alive = false;
     };
-  }, [auth.isAuthenticated]);
+  }, [auth.isAuthenticated, publicGenerator]);
 
   /* 결제 후 자동 재개 — 모바일 PG 복귀는 새 문서라 입력이 비어 있다. 서술자에 실은 입력과 처음 결제한
      requestId 그대로 생성한다. 🔴 게이트를 다시 타지 않는다(재과금 방지). */
@@ -3000,7 +2999,7 @@ export default function ComprehensivePromptHubPage({ toss }: { toss?: TossPrompt
                   </p>
                 ) : null}
 
-                {!toss && !PROMPT_HUB_GENERATE_IS_FREE && auth.isAuthenticated && honey ? (
+                {!toss && !publicGenerator && auth.isAuthenticated && honey ? (
                   <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-[color:var(--hairline)] bg-[color:var(--surface-1)] px-3 py-2 text-sm text-[color:var(--ink-2)]" aria-live="polite">
                     <span className="font-black">🍯 {copy.honeyBalance.replace("{count}", String(honey.balance))}</span>
                     <span>{honey.attended ? copy.honeyNextReward.replace("{count}", String(honey.nextRewardIn)) : copy.honeyRule}</span>
@@ -3015,7 +3014,7 @@ export default function ComprehensivePromptHubPage({ toss }: { toss?: TossPrompt
                   </div>
                 ) : null}
 
-                {!toss && !PROMPT_HUB_GENERATE_IS_FREE && honeyShortfall ? (
+                {!toss && !publicGenerator && honeyShortfall ? (
                   <div role="alert" className="mt-3 rounded-xl border border-[color:var(--danger-line)] bg-[color:var(--danger-glow)] px-3 py-3 text-sm text-[color:var(--danger-ink)]">
                     <p className="font-black">{copy.honeyShortTitle}</p>
                     <p className="mt-1">{copy.honeyShortBody.replace("{price}", formatPromptHubPrice(locale))}</p>

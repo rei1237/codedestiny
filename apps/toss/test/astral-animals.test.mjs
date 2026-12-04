@@ -6,7 +6,7 @@ import {astralAnimalModule} from '../canonical/astral-animals.mjs';
 import {isFreeFortuneFeatureKey} from '../../../lib/payment/free-fortune-policy.mjs';
 
 test('all original MBTI profiles and ordered pairs retain their web readings',async()=>{
-  assert.ok(isFreeFortuneFeatureKey('mbti-animal-compat'));
+  assert.ok(isFreeFortuneFeatureKey('mbti-animal-compat',Date.UTC(2026,10,22)));
   const source=readFileSync(new URL('../../../js/astral-soul.js',import.meta.url),'utf8');
   const web=runInNewContext(source+'\n;({animals:ASTRAL_DATA,readPair:getSynergyText,pairs:buildMbtiCompatibilityMap()})',{window:{}});
   const mini=await import('data:text/javascript;base64,'+Buffer.from(astralAnimalModule()).toString('base64'));

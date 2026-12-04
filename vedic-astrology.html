@@ -11,7 +11,7 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="stylesheet" href="/styles/fortune-consultation-entry.css?v=build-9917572be0ca">
 <link rel="stylesheet" href="/styles/fortune-reading-actions.css?v=build-b18d5fc933c0">
-<script src="/js/core/free-fortune-policy.js?v=build-b4103d04be25"></script>
+<script src="/js/core/free-fortune-policy.js?v=build-a2f83f48898e"></script>
 <script src="/js/core/feature-pricing-store.js"></script>
 <script src="/js/core/fortune-consultation-ui.js?v=build-680c1f3034e0"></script>
 <link rel="stylesheet" href="/styles/saju-reading.css?v=build-539304220ce6">
@@ -6606,8 +6606,8 @@ function renderResult(){
   <div class="reveal reveal-delay-2" style="margin-top:14px">
     <div class="glass" style="padding:14px;border:1px solid rgba(236,72,153,0.22)">
       <div class="section-head section-head-kr" style="color:var(--pink);margin-bottom:8px">💞 베다 궁합 계산</div>
-      <div class="body-text" style="margin-bottom:10px">아쉬타쿠타 밀란 8항목으로 두 사람의 궁합을 계산합니다. 궁합 계산과 해석은 무료로 제공됩니다.</div>
-      <button class="btn-primary" data-cd-reading-action="primary" onclick="showDetail('compat')">궁합 계산기 무료로 열기</button>
+      <div class="body-text" style="margin-bottom:10px">아쉬타쿠타 밀란 8항목으로 두 사람의 궁합을 계산합니다.</div>
+      <button class="btn-primary" data-cd-reading-action="primary" onclick="showDetail('compat')">궁합 계산기 열기</button>
     </div>
   </div>`;
   const tabMoneyWork=renderWealth(report.wealth, insights)+renderCareer(report.career, insights);
@@ -7320,7 +7320,7 @@ function renderRomance(r,chart,ins){
 function renderCompatInput(){
   return detailHeader('👫','궁합 계산기','Ashtakoot Milan · 8 Koota')+`
   <div class="sage-text reveal" style="margin-bottom:16px">아쉬타쿠타 밀란(Ashtakoot Milan)은 두 영혼의 달 낙샤트라를 8가지 기준으로 분석하여 36점 만점으로 궁합을 측정하는 베다 점성술의 핵심 결혼 궁합 시스템입니다.</div>
-  <div class="sage-text reveal" style="margin-bottom:10px;color:#fde68a">궁합 계산과 기본 명반, 비AI 해석을 무료로 확인하세요.</div>
+  <div class="sage-text reveal" style="margin-bottom:10px;color:#fde68a">궁합 계산과 해석 · <cd-fortune-price feature="vedic-compatibility-per-use"></cd-fortune-price></div>
   <div class="glass reveal reveal-delay-1" style="padding:16px;margin-bottom:12px">
     <div class="section-head form-subhead" style="margin-bottom:12px">두 번째 인물 출생 정보</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
@@ -7343,7 +7343,7 @@ function renderCompatInput(){
       <div><label>경도</label><input id="c-lon" value="126.978"></div>
     </div>
     <label for="c-place">태어난 도시와 국가</label><input id="c-place" placeholder="예: 미국 뉴욕"><button type="button" data-vedic-place-check="c">출생지 확인</button><p id="c-birth-status" role="status"></p>
-    <button class="btn-primary" data-cd-reading-action="primary" onclick="doCompatCalc()">궁합 무료로 계산하기</button>
+    <button class="btn-primary" data-cd-reading-action="primary" onclick="doCompatCalc()">궁합 계산하기</button>
   </div>
   <div id="compat-result"></div>`;
   if(window.cdRefreshVedicBirthInputs)window.cdRefreshVedicBirthInputs();

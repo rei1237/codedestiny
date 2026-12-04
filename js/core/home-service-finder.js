@@ -240,7 +240,10 @@
   }
 
   /* ── 레지스트리 정규화 ──────────────────────────────────────── */
-  var CURATED = REGISTRY.map(function (item) {
+  function currentCard(item) {
+    var offers = window.CodeDestinyFeaturePricingStore;
+    var offer = item.price === "무료" && offers?.expiredOffer?.(item.featureKey);
+    var price = offer ? offers.offerLabel(offer) : item.price;
     return {
       id: item.id,
       name: item.name,
@@ -252,11 +255,11 @@
       dedupeHref: item.dedupeHref || "",
       aliases: item.aliases || [],
       collection: "",
-      price: item.price || "",
+      price: price || "",
       priceFrom: !!item.priceFrom,
-      buckets: bucketsOf(item.price),
+      buckets: offer?.kind === "sale" ? [bucketOfWon(offer.amountKRW)] : bucketsOf(price),
       featureKey: item.featureKey || "",
-      paid: isPaidItem(item.featureKey, item.price),
+      paid: offer ? offer.kind === "sale" : isPaidItem(item.featureKey, price),
       purposes: item.purposes || [],
       methods: item.methods || [],
       badge: item.badge || "",
@@ -265,11 +268,12 @@
       imageSrcset: item.imageSrcset || "",
       imageAlt: item.imageAlt || (item.name ? item.name + " 대표 이미지" : "운세 서비스 대표 이미지"),
       tagged: true,
-      hay: norm([item.name, item.question, item.desc, item.price, item.keys,
+      hay: norm([item.name, item.question, item.desc, price, item.keys,
         (item.purposes || []).map(function (purpose) { return PURPOSE_LABEL[purpose] ? PURPOSE_LABEL[purpose].label : ''; }).join(' ')
       ].join(" "))
     };
-  });
+  }
+  var CURATED = REGISTRY.map(currentCard);
 
   /* ── 기본 목록 (검색·칩을 건드리기 전) ──────────────────────
      예전에는 입력·칩 선택 전까지 아무것도 렌더하지 않아, 홈에서 가장 강한 탐색 도구가 빈 채로
@@ -284,9 +288,10 @@
 
      🔴 filterServices() 를 타지 않는다 — 그 안의 ensureCatalogue() 가 DOM 스윕(scrapeTiles)을
         돌려서, 지금은 idle 로 미뤄 둔 카탈로그 생성이 첫 렌더로 앞당겨진다. */
-  var DEFAULT_PICKS = CURATED.filter(function (item) {
+  function defaultPicks() { return CURATED.filter(function (item) {
     return !item.roles.length && item.buckets[0] === "free";
-  }).slice(0, 6);
+  }).slice(0, 6); }
+  var DEFAULT_PICKS = defaultPicks();
 
   /* ── 원본 컬렉션 병합 (명시한 체계·고민·예화 보존) ────────── */
   var TILE_SELECTOR = [
@@ -953,6 +958,8 @@
     }
 
     /* 가격 칩 건수: 가격 축을 뺀 나머지 조건으로 거른 결과를 버킷별로 센다. 0건 칩은 비활성화. */
+    root.addEventListener('cd:finder-refresh', render);
+
     function updatePriceCounts(current) {
       var base = filterServices(Object.assign({}, current, { buckets: [] }));
       var counts = Object.create(null);
@@ -1350,6 +1357,14 @@
       sourceObserver.observe(sourceRoot, { childList: true, subtree: true });
     }
     function invalidateCatalogue() { catalogue = null; featureImageIndex = null; cardCache = new Map(); }
+    document.addEventListener('cd:fortune-promo-ended', function () {
+      CURATED = REGISTRY.map(currentCard);
+      DEFAULT_PICKS = defaultPicks();
+      invalidateCatalogue();
+      document.querySelectorAll('[data-cd-finder-results]').forEach(function (result) {
+        result.dispatchEvent(new CustomEvent('cd:finder-refresh', {bubbles:true}));
+      });
+    });
     document.addEventListener('cd:collection-toggle', invalidateCatalogue);
     window.addEventListener('cd:locale-ready', invalidateCatalogue);
     // Warm source metadata before navigation when a pointer or keyboard approaches the real entry.

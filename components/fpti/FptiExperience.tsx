@@ -14,9 +14,10 @@ import {
   type DestinyProfileCard,
 } from "@/app/_lib/profile-card-storage";
 import { getCurrentLoadingLocale, type LoadingLocale } from "@/constants/loadingMessages";
-import { usePaidResume, unpackPaidResumeArg } from "@/app/hooks/usePaidResume";
+import { packPaidResumeArg, usePaidResume, unpackPaidResumeArg } from "@/app/hooks/usePaidResume";
+import { useServerPrice } from "@/app/hooks/useServerPrice";
+import { purchaseFeature } from "@/app/_lib/billing-client";
 
-// 이미 진행된 과거 결제의 복귀만 보존한다. 신규 결제 진입은 제공하지 않는다.
 const FPTI_DEEP_REPORT_RESUME_KIND = "premium-fpti-report";
 
 const FptiLoading = dynamic(() => import("./FptiLoading"), {
@@ -411,6 +412,7 @@ function hasRequiredFptiSajuFields(input: FptiFormInput | null | undefined): boo
 }
 
 export default function FptiExperience() {
+  const price = useServerPrice({ featureKey: FPTI_DEEP_REPORT_RESUME_KIND });
   const [locale, setLocale] = useState<LoadingLocale>(() => getCurrentLoadingLocale());
   const [phase, setPhase] = useState<"landing" | "input" | "loading" | "result">("landing");
   const [form, setForm] = useState<FptiFormInput>(DEFAULT_FORM);
@@ -649,7 +651,7 @@ export default function FptiExperience() {
   }, [analyzeWith, autoReady, form, phase]);
 
   // 과거 결제 복귀는 같은 입력으로 다시 열고, 결과 카드가 기존 구매 API로 복원한다.
-  usePaidResume(FPTI_DEEP_REPORT_RESUME_KIND, async (args) => {
+  const buildResume = usePaidResume(FPTI_DEEP_REPORT_RESUME_KIND, async (args) => {
     const restored = unpackPaidResumeArg<FptiFormInput>(args.form);
     if (!restored) return false;
     setForm(restored);
@@ -745,6 +747,12 @@ export default function FptiExperience() {
               savedProfileId={linkedProfile && linkedProfile.signature === resultSignature ? linkedProfile.profileId : ""}
               birthInput={resultInput}
               restorePurchasedReport={restorePurchasedReport}
+              priceLabel={price.label}
+              purchaseReport={(profileId, signature, reason) => purchaseFeature({
+                featureKey: FPTI_DEEP_REPORT_RESUME_KIND, reason, profileId, selectedProfileId: profileId,
+                requestId: `fpti-deep:${profileId}:${signature}`, reportId: signature, sessionId: signature,
+                resume: buildResume({ form: packPaidResumeArg(resultInput) }),
+              })}
             />
           </section>
         )}

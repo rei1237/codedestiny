@@ -25,10 +25,15 @@ for(const featureKey of Object.keys(TOSS_PUBLIC_SECTIONS))test('guest section re
  }else assert.ok(report.html.length>5000);
  assert.deepEqual(report,await direct.json());
 });
-test('the guest adapter cannot forward paid sections or request saved profiles',async()=>{
+test('the guest adapter cannot forward paid sections or request saved profiles',async t=>{
+ t.mock.timers.enable({apis:['Date'],now:new Date('2026-12-04T12:00:00+09:00')});
  for(const featureKey of ['section_summary','section_daewun','tarot-library','__proto__',undefined]){
    assert.throws(()=>readTossPublicSection({featureKey,profileId:'foreign'},{}),{code:'SECTION_NOT_PUBLIC'});
  }
  const invalid=await readTossPublicSection({featureKey:'rpt_quantumCard',profileId:'foreign'},{});
  assert.equal(invalid.ok,false);
+});
+test('the promotion end closes the Toss route for the bundle reading without offering a new Toss sale', t=>{
+ t.mock.timers.enable({apis:['Date'],now:new Date('2027-02-13T00:00:00+09:00')});
+ assert.throws(()=>readTossPublicSection({featureKey:'rpt_quantumCard'},{}),{code:'SECTION_NOT_PUBLIC'});
 });

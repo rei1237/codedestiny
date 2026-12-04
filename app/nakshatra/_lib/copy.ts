@@ -11,6 +11,7 @@
 // 마찬가지이고 통화 분기는 어디에도 없다(2026-08-31 전수 확인). 이 환산가는 청구 금액이 아니다.
 
 import { useEffect, useState } from "react";
+import { useServerPrice } from "@/app/hooks/useServerPrice";
 import { getCurrentLoadingLocale, type LoadingLocale } from "@/constants/loadingMessages";
 
 export type MuhurtaPurposeKey = "marriage" | "business" | "contract" | "moving" | "newStart" | "healing";
@@ -4434,4 +4435,18 @@ export function useNakshatraCopy(): NakshatraCopy {
     };
   }, []);
   return getNakshatraCopy(locale);
+}
+
+const priceFeatures = {
+  vvipGatePrice: "nakshatra-vvip-codex",
+  dashaPriceLabel: "nakshatra-dasha-map",
+  lordPriceLabel: "nakshatra-lord-report",
+  muhurtaPriceLabel: "nakshatra-muhurta",
+  compatPriceLabel: "nakshatra-compat",
+};
+
+export function useNakshatraPriceCopy(field: keyof typeof priceFeatures): NakshatraCopy {
+  const copy = useNakshatraCopy();
+  const { label } = useServerPrice({ featureKey: priceFeatures[field] });
+  return { ...copy, [field]: label };
 }

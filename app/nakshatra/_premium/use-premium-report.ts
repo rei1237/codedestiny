@@ -10,7 +10,7 @@
 //    여기서 paymentMode 를 지정하거나 pass 를 재판정하지 않는다.
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { isFreeFortuneFeatureKey } from "@/lib/payment/free-fortune-policy.mjs";
+import { useFreeFortuneFeature } from "../../hooks/useFortunePromo";
 import { postPaidBody } from "../nakshatra-fetch";
 import { useCoinGate } from "@/app/hooks/useCoinGate";
 import { usePaidResume, packPaidResumeArg, unpackPaidResumeArg } from "@/app/hooks/usePaidResume";
@@ -110,7 +110,7 @@ export function usePremiumReport<T>(product: PremiumProduct): UsePremiumReportRe
     setReport(null);
   }, [profilePicker]);
 
-  const publicReading = isFreeFortuneFeatureKey(product.featureKey);
+  const publicReading = useFreeFortuneFeature(product.featureKey);
   const isUnlocked = publicReading || ledgerUnlocked || unlocked[product.featureKey] === true;
   const confirmedLocked = unlockStatus === "ready" && !isUnlocked;
 

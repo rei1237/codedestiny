@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CHAKRA_REFLECTIONS } from "../../../worker/lib/nakshatra-life-reading.js";
-import { NAKSHATRA_COMPAT_PRICE_LABEL } from "../_lib/pricing";
+import { PriceBadge } from "@/app/components/PriceBadge";
 import styles from "../library.module.css";
 
 export interface LifeTopic {
@@ -33,10 +33,10 @@ export default function LifeReading({ topics, showServices = true }: { topics: L
       <h2>두 사람 사이에 흐르는 것</h2>
       <p>나의 성향을 이해했다면, 상대의 별과 나란히 놓아 보세요. 관계의 역할과 친밀감, 생활 리듬을 살펴보고 함께 조율할 질문을 전합니다.</p>
       <div className={styles.actions}>
-        <Link data-cd-reading-action="primary" className={styles.button} href="/nakshatra/compat/">궁합 보기 · {NAKSHATRA_COMPAT_PRICE_LABEL}</Link>
+        <Link data-cd-reading-action="primary" className={styles.button} href="/nakshatra/compat/">궁합 보기 · <PriceBadge className="inline" featureKey="nakshatra-compat" /></Link>
         <Link className={styles.secondary} href="/nakshatra/ai/">개인 심화 상담 보기</Link>
       </div>
-      <p className={styles.price}>계산형 궁합은 무료예요. AI 개인 상담은 별도 유료이며 직접 선택할 때만 결제가 진행돼요.</p>
+      <p className={styles.price}>궁합과 AI 개인 상담은 별도로 선택할 수 있어요. 각 화면에서 이용 조건을 확인해 주세요.</p>
     </section>}
   </section>;
 }

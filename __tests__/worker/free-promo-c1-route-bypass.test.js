@@ -5,6 +5,7 @@
  * 결제 증빙 없이 열어야 한다. LLM 을 부르는 마인드스캔은 계속 증빙을 요구한다.
  * 진짜 무료 정책(lib/payment/free-fortune-policy.mjs)을 쓴다 — 여기서 정책을 mock 하지 말 것.
  */
+import '../fixtures/free-fortune-campaign-clock.cjs';
 import { withSettle } from "../fixtures/per-use-settle-mock.mjs";
 import { jest } from "@jest/globals";
 import { createHttpError } from "../../worker/lib/http.js";

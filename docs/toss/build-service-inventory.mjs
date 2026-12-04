@@ -10,13 +10,17 @@ import {extractObjectLiteral} from '../../scripts/lib/feature-marketing-extract.
 import {getBillingFeaturePricing} from '../../worker/lib/billing-feature-registry.js';
 import {APPROVED_TOSS_PRODUCTS} from '../../worker/toss/catalog.js';
 import {reviewServices} from '../../apps/toss/src/review-scope.mjs';
-import {isFreeFortuneFeatureKey} from '../../lib/payment/free-fortune-policy.mjs';
+import {isFreeFortuneFeatureKey as freeAt} from '../../lib/payment/free-fortune-policy.mjs';
 import {FREE_PROMO_GROUPS,freePromoItemHref} from '../../lib/marketing/free-promo.mjs';
 import {PROMPT_HUB_TOOL_IDS} from '../../lib/fortune/prompt-hub-template.js';
-import {freeFortuneHref} from '../../apps/toss/src/free-fortune-routes.mjs';
+import {freeFortuneHref as hrefAt} from '../../apps/toss/src/free-fortune-routes.mjs';
 import {implementationReadiness} from '../../apps/toss/scripts/implementation-readiness.mjs';
 import {TOSS_PUBLIC_SECTIONS} from '../../lib/fortune/toss-public-sections.mjs';
 import {TOSS_TAROT_LIBRARY_FLOWS} from '../../lib/tarot/toss-library-flows.mjs';
+// This code produces the inventory recorded for the November 2026 AIT review.
+const reviewedAt=Date.parse('2026-11-22T12:00:00+09:00');
+const isFreeFortuneFeatureKey=key=>freeAt(key,reviewedAt);
+const freeFortuneHref=item=>hrefAt(item,reviewedAt);
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const context={window:{}};
 vm.runInNewContext(fs.readFileSync(path.join(root,'js/core/service-registry.js'),'utf8'),context);

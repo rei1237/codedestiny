@@ -1,6 +1,5 @@
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {isFreeFortuneFeatureKey} from '../../../lib/payment/free-fortune-policy.mjs';
 
 const id='virtual:toss-cosmic-sessions';
 const path=fileURLToPath(new URL('../../../cosmic-soul-meditation.html',import.meta.url));
@@ -9,7 +8,6 @@ export default function cosmicSessions(){return {
   resolveId(name){if(name===id)return '\0'+id;},
   load(name){
     if(name!=='\0'+id)return;
-    if(!isFreeFortuneFeatureKey('cosmic-soul-meditation'))throw new Error('Cosmic meditation is no longer free');
     this.addWatchFile(path);
     const shell=readFileSync(path,'utf8');
     function source(rx){const match=rx.exec(shell);if(!match)throw new Error('Missing cosmic meditation source '+rx);return match[0];}

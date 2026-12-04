@@ -11,6 +11,7 @@
  * 그리고 구 prepare 의 실패 계약(CLIENT_AMOUNT_MISMATCH 400)을 V2 위에서 승계했는지 실행으로
  * 확인한다. 가짜 드라이버만 사용. 멱등키 충돌 계약은 payments-v2.prepare-conflict.test.js 소관.
  */
+import '../fixtures/free-fortune-campaign-clock.cjs';
 import { handlePaymentsContext } from "../../worker/payments/index.js";
 import { listProducts } from "../../worker/payments/catalog.js";
 import { assertFeatureEnabled } from "../../worker/lib/billing-feature-registry.js";

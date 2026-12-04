@@ -11,7 +11,7 @@ const IFA_ORACLE_METADATA_COPY = {
   ko: {
     title: "IFA 오라클 - 요루바 256 오두 신탁",
     description:
-      "이파점(IFÀ)은 요루바의 256 오두를 바탕으로 한 무료 오라클입니다. 네 가지 주제 중 하나를 고르면 로그인과 결제 없이 해석을 볼 수 있습니다.",
+      "이파점(IFÀ)은 요루바의 256 오두를 바탕으로 한 오라클입니다. 네 가지 주제 중 하나를 고르면 두 기둥의 상징과 실천 제안을 볼 수 있습니다.",
   },
   en: {
     title: "IFA Oracle - Yoruba 256 Odu Divination",

@@ -1,3 +1,5 @@
+import {useFreeFortuneFeature} from '../../../app/hooks/useFortunePromo';
+import {isFreeFortuneFeatureKey} from '../../../lib/payment/free-fortune-policy.mjs';
 import {useEffect,useRef,useState} from 'react';
 import {COURSES,THETA_PRESETS,R2_MEDITATION_BASE,type Course} from 'virtual:toss-neville-courses';
 import TossSessionScope from './TossSessionScope';
@@ -48,10 +50,12 @@ function Session({course,onClose}:{course:Course;onClose:()=>void}){
 }
 
 function Courses(){
+  const canStart=useFreeFortuneFeature('neville-meditation');
   const [minutes,setMinutes]=useState(0);
   if(minutes)return <Session course={COURSES[minutes]} onClose={()=>setMinutes(0)}/>;
+  if(!canStart)return <section><h1>네빌 명상 실습</h1><p role="status">무료 이용 기간이 끝났어요. 현재 토스에서는 이 상담을 새로 시작할 수 없어요.</p></section>;
   return <section><h1>네빌 명상 실습</h1><p>호흡을 가다듬고 원하는 장면을 떠올리는 시간을 골라보세요.</p>
-    {Object.entries(COURSES).map(([key,course])=><article className="paper" key={key}><h2>{key}분 코스</h2><p>{course.phases.map(phase=>phase.name).join(' · ')}</p><Button onClick={()=>setMinutes(Number(key))}>{key}분 명상 시작하기</Button></article>)}
+    {Object.entries(COURSES).map(([key,course])=><article className="paper" key={key}><h2>{key}분 코스</h2><p>{course.phases.map(phase=>phase.name).join(' · ')}</p><Button onClick={()=>{if(isFreeFortuneFeatureKey('neville-meditation'))setMinutes(Number(key));}}>{key}분 명상 시작하기</Button></article>)}
   </section>;
 }
 export default function NevilleMeditation({loggedIn,onLogin}:{loggedIn:boolean;onLogin:()=>void}){

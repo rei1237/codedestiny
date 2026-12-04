@@ -9,6 +9,7 @@ const { pathToFileURL } = require('node:url');
 const root = path.resolve(__dirname, '../..');
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 const BUNDLE = 'saju_lifetime_bundle';
+const campaignDate = '2026-12-04T12:00:00+09:00';
 
 // 판매 표면: 고객이 읽는 상품·마케팅·SEO 문구가 사는 곳.
 const SALES_SURFACES = [
@@ -148,7 +149,7 @@ test('유료 사주 상품은 무료로 표시하지 않고 승인된 계산형 
   for (const id of GATED_POPUP_IDS) {
     const line = popupLine(html, id);
     const key = id === 'rpt_lottoCard' ? 'fun.quantumLotto.ritualReport' : 'saju_fun_shared';
-    assert.equal(isFreeFortuneFeatureKey(key), true, id + ': approved public policy');
+    assert.equal(isFreeFortuneFeatureKey(key, campaignDate), true, id + ': approved public policy');
     assert.match(line, /badge:'무료'/, id + ': public card must disclose free access');
     assert.match(line, /ct:'free'/, id + ': no checkout CTA');
   }
@@ -439,13 +440,13 @@ test('Public card groups and remaining paid bundle claims match policy', async (
   assert.ok(closedKeys.length >= 9, '판매 종료 키를 읽지 못했다');
   for (const id of gatedCards) {
     const key = id === 'lottoCard' ? 'fun.quantumLotto.ritualReport' : 'saju_fun_shared';
-    assert.equal(isFreeFortuneFeatureKey(key), true, id);
+    assert.equal(isFreeFortuneFeatureKey(key, campaignDate), true, id);
     assert.ok(!BUNDLE_ONLY_DICT_NS.includes(`rpt_${id}`.replace(/-/g, '_')), id + ': no exclusive bundle claim');
   }
   for (const key of ['section_summary', 'section_daewun', BUNDLE, 'human-design-report', 'compat-saju-compatibility']) {
-    assert.equal(isFreeFortuneFeatureKey(key), false, key + ': paid or pending, never public');
+    assert.equal(isFreeFortuneFeatureKey(key, campaignDate), false, key + ': paid or pending, never public');
   }
-  const expected = closedKeys.filter(key => key !== 'rpt_lottoCard' && !isFreeFortuneFeatureKey(key)).map((key) => key.replace(/-/g, '_'));
+  const expected = closedKeys.filter(key => key !== 'rpt_lottoCard' && !isFreeFortuneFeatureKey(key, campaignDate)).map((key) => key.replace(/-/g, '_'));
   assert.deepEqual([...new Set(expected)].filter((ns) => !BUNDLE_ONLY_DICT_NS.includes(ns)), [], '잠금 코드의 카드가 묶음 전용 목록에서 빠졌다');
   // 진짜 무료 도구와, 묶음을 안내만 하는 만세력 카드는 대상이 아니다.
   for (const ns of ['rpt_aiPromptCard', 'saju']) assert.ok(!BUNDLE_ONLY_DICT_NS.includes(ns), `${ns}는 묶음 전용 카드가 아니다`);
@@ -465,7 +466,7 @@ test('무료 표현 가드는 12개 언어 표현을 잡고 정상 문구는 통
 
 test('무료 정책 이후 사전 전체를 읽고 남은 묶음 전용 문구만 무료 오표시를 막는다', async () => {
   const { isFreeFortuneFeatureKey } = await import('../../lib/payment/free-fortune-policy.mjs');
-  for (const key of ['saju-career-style', 'love-code', 'destiny_meeting_place', 'saju_brain_reading', 'human_design_reading']) assert.equal(isFreeFortuneFeatureKey(key), true, key);
+  for (const key of ['saju-career-style', 'love-code', 'destiny_meeting_place', 'saju_brain_reading', 'human_design_reading']) assert.equal(isFreeFortuneFeatureKey(key, campaignDate), true, key);
   assert.deepEqual(BUNDLE_ONLY_DICT_NS, [], '계산형 카드에 유료 묶음 독점 주장을 다시 넣지 않는다');
   const offenders = [];
   let scanned = 0;

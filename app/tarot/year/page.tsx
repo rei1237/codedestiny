@@ -1,7 +1,5 @@
 import FeatureLandingPage from "../../components/FeatureLandingPage";
-import { freeReadingCopy } from "../../_lib/free-reading-copy";
 import { generatePageMetadata } from "../../../lib/generate-page-metadata";
-import { isFreeFortuneFeatureKey } from "../../../lib/payment/free-fortune-policy.mjs";
 // 🔴 12개월 흐름은 손으로 옮겨 적지 않는다. 이 배열이 실제 리딩이 쓰는 값이고,
 // 여기서 파생시켜야 리딩과 랜딩 문구가 어긋나지 않는다(서버 컴포넌트라 모듈 자체는
 // 클라이언트 번들에 들어가지 않고, 아래에서 뽑은 문자열만 직렬화된다).
@@ -36,18 +34,12 @@ export function generateMetadata() {
   return generatePageMetadata(META);
 }
 
-function readingDescription(locale: string, description: string) {
-  return isFreeFortuneFeatureKey("tarot-year-fortune")
-    ? `${freeReadingCopy(locale).badge} · ${description}`
-    : description;
-}
-
 export default function TarotYearLandingPage() {
   return (
     <FeatureLandingPage
       service={{
         h1: "십이지신 천운 타로",
-        description: readingDescription("ko", META.description),
+        description: META.description,
         ogImage: META.image,
         landingPoints: [...META.featureList],
         seoText: "열두 장의 카드가 한 해의 핵심 주제와 월별 선택 기준, 분야별 흐름과 전환점을 차례로 비춥니다.",
@@ -65,7 +57,7 @@ export default function TarotYearLandingPage() {
           en: {
             title: "Twelve Zodiac Heavenly Luck Tarot - Guardian Rhythm of the Year",
             h1: "Twelve Zodiac Heavenly Luck Tarot",
-            description: readingDescription("en", "Read the rising periods of the year, months that need pace control, and the texture of monthly choices through twelve guardian energies and 12 cards."),
+            description: "Read the rising periods of the year, months that need pace control, and the texture of monthly choices through twelve guardian energies and 12 cards.",
             landingPoints: ["Guardian rhythm of twelve months", "Months of rise and pace control", "Small rituals for monthly choices"],
             seoText: "The reading connects a yearly theme, twelve monthly cards, category guidance, and turning points.",
             valueGuideTitle: "Your year in twelve cards",
@@ -78,7 +70,7 @@ export default function TarotYearLandingPage() {
           ja: {
             title: "十二支天運タロット - 12か月の守護リズム",
             h1: "十二支天運タロット",
-            description: readingDescription("ja", "十二の守護の気配と12枚のタロットを重ね、一年の上昇期、速度調整が必要な月、月ごとの選択の流れを読みます。"),
+            description: "十二の守護の気配と12枚のタロットを重ね、一年の上昇期、速度調整が必要な月、月ごとの選択の流れを読みます。",
             landingPoints: ["12か月の守護リズム", "上昇と速度調整の月", "月ごとの選択の小さな儀式"],
             seoText: "核心カード、12か月の流れ、分野別の助言、転換点を一つの年間リーディングにまとめます。",
             valueGuideTitle: "12枚のカードで読む今年の流れ",
@@ -91,7 +83,7 @@ export default function TarotYearLandingPage() {
           "zh-CN": {
             title: "十二生肖天运塔罗 - 十二个月的守护节奏",
             h1: "十二生肖天运塔罗",
-            description: readingDescription("zh-CN", "结合十二守护能量与12张牌，读取一年中的上升阶段、需要放慢脚步的月份，以及每月选择的纹理。"),
+            description: "结合十二守护能量与12张牌，读取一年中的上升阶段、需要放慢脚步的月份，以及每月选择的纹理。",
             landingPoints: ["十二个月的守护节奏", "上升与调速月份", "每月选择的小仪式"],
             seoText: "将核心牌、十二个月的走势、分类建议与年度转折点整理成一份完整的年运塔罗阅读。",
             valueGuideTitle: "用十二张牌看今年的走向",
@@ -104,7 +96,7 @@ export default function TarotYearLandingPage() {
           "zh-TW": {
             title: "十二生肖天運塔羅 - 十二個月的守護節奏",
             h1: "十二生肖天運塔羅",
-            description: readingDescription("zh-TW", "結合十二守護能量與12張牌，讀取一年中的上升階段、需要放慢腳步的月份，以及每月選擇的紋理。"),
+            description: "結合十二守護能量與12張牌，讀取一年中的上升階段、需要放慢腳步的月份，以及每月選擇的紋理。",
             landingPoints: ["十二個月的守護節奏", "上升與調速月份", "每月選擇的小儀式"],
             seoText: "將核心牌、十二個月的走勢、分類建議與年度轉折點整理成一份完整的年運塔羅閱讀。",
             valueGuideTitle: "用十二張牌看今年的走向",
@@ -117,49 +109,49 @@ export default function TarotYearLandingPage() {
           vi: {
             title: "Tarot thiên vận 12 con giáp - Nhịp hộ mệnh của mười hai tháng",
             h1: "Tarot thiên vận 12 con giáp",
-            description: readingDescription("vi", "Kết nối mười hai năng lượng hộ mệnh và 12 lá bài để đọc giai đoạn đi lên trong năm, tháng cần chỉnh tốc độ và sắc thái lựa chọn theo từng tháng."),
+            description: "Kết nối mười hai năng lượng hộ mệnh và 12 lá bài để đọc giai đoạn đi lên trong năm, tháng cần chỉnh tốc độ và sắc thái lựa chọn theo từng tháng.",
             landingPoints: ["Nhịp hộ mệnh của mười hai tháng", "Tháng đi lên và tháng cần chỉnh tốc", "Nghi thức nhỏ cho lựa chọn hằng tháng"],
             seoText: "Bài đọc mới được lưu trong trình duyệt này. Hãy mở lại bằng cùng tài khoản, hoặc đăng xuất nếu bạn đã rút bài với tư cách khách.",
           },
           hi: {
             title: "बारह राशि स्वर्गीय भाग्य टैरो - वर्ष की संरक्षक लय",
             h1: "बारह राशि स्वर्गीय भाग्य टैरो",
-            description: readingDescription("hi", "बारह संरक्षक ऊर्जाओं और 12 कार्डों से वर्ष के उभरते समय, गति संभालने वाले महीनों और मासिक चुनावों की परत पढ़ें."),
+            description: "बारह संरक्षक ऊर्जाओं और 12 कार्डों से वर्ष के उभरते समय, गति संभालने वाले महीनों और मासिक चुनावों की परत पढ़ें.",
             landingPoints: ["बारह महीनों की संरक्षक लय", "उभार और गति समायोजन के महीने", "मासिक चुनावों के छोटे अनुष्ठान"],
             seoText: "इस साल की नई रीडिंग इसी ब्राउज़र में सेव होती है। इसे उसी खाते से फिर खोलें। अगर आपने बिना लॉग इन किए कार्ड चुने थे, तो लॉग आउट रहकर खोलें।",
           },
           es: {
             title: "Tarot de suerte celestial de los doce animales - Ritmo guardián del año",
             h1: "Tarot de suerte celestial de los doce animales",
-            description: readingDescription("es", "Lee los periodos de ascenso del año, los meses que piden regular el ritmo y la textura de las elecciones mensuales con doce energías guardianas y 12 cartas."),
+            description: "Lee los periodos de ascenso del año, los meses que piden regular el ritmo y la textura de las elecciones mensuales con doce energías guardianas y 12 cartas.",
             landingPoints: ["Ritmo guardián de doce meses", "Meses de ascenso y ajuste de ritmo", "Pequeños rituales de elección mensual"],
             seoText: "La nueva lectura se guarda en este navegador. Ábrela con la misma cuenta. Si sacaste las cartas como invitado, vuelve sin iniciar sesión.",
           },
           fr: {
             title: "Tarot de chance céleste des douze animaux - Rythme gardien de l'année",
             h1: "Tarot de chance céleste des douze animaux",
-            description: readingDescription("fr", "Lisez les périodes d'ascension de l'année, les mois qui demandent un ajustement du rythme et la texture des choix mensuels avec douze énergies gardiennes et 12 cartes."),
+            description: "Lisez les périodes d'ascension de l'année, les mois qui demandent un ajustement du rythme et la texture des choix mensuels avec douze énergies gardiennes et 12 cartes.",
             landingPoints: ["Rythme gardien des douze mois", "Mois d'ascension et d'ajustement", "Petits rituels de choix mensuels"],
             seoText: "Le nouveau tirage est conservé dans ce navigateur. Retrouvez-le avec le même compte. Si vous avez tiré les cartes sans vous connecter, revenez en mode invité.",
           },
           de: {
             title: "Zwölf-Tierkreis-Himmelsglück-Tarot - Schutzrhythmus des Jahres",
             h1: "Zwölf-Tierkreis-Himmelsglück-Tarot",
-            description: readingDescription("de", "Lies mit zwölf Schutzenergien und 12 Karten die Aufstiegsphasen des Jahres, Monate für Tempokontrolle und die Struktur monatlicher Entscheidungen."),
+            description: "Lies mit zwölf Schutzenergien und 12 Karten die Aufstiegsphasen des Jahres, Monate für Tempokontrolle und die Struktur monatlicher Entscheidungen.",
             landingPoints: ["Schutzrhythmus der zwölf Monate", "Monate für Aufstieg und Tempokontrolle", "Kleine Rituale für Monatsentscheidungen"],
             seoText: "Die neue Legung wird in diesem Browser gespeichert. Öffne sie mit demselben Konto. Hast du als Gast gezogen, bleib beim erneuten Öffnen abgemeldet.",
           },
           nl: {
             title: "Twaalf dierenriem hemels geluk tarot - Bewakersritme van het jaar",
             h1: "Twaalf dierenriem hemels geluk tarot",
-            description: readingDescription("nl", "Lees met twaalf bewakersenergieën en 12 kaarten de stijgende perioden van het jaar, maanden die tempo vragen en de textuur van maandelijkse keuzes."),
+            description: "Lees met twaalf bewakersenergieën en 12 kaarten de stijgende perioden van het jaar, maanden die tempo vragen en de textuur van maandelijkse keuzes.",
             landingPoints: ["Bewakersritme van twaalf maanden", "Maanden van groei en tempoafstemming", "Kleine rituelen voor maandkeuzes"],
             seoText: "Je nieuwe legging wordt in deze browser bewaard. Open hem opnieuw met hetzelfde account. Heb je als gast kaarten getrokken, blijf dan uitgelogd.",
           },
           ms: {
             title: "Tarot nasib langit 12 zodiak - Ritma penjaga setahun",
             h1: "Tarot nasib langit 12 zodiak",
-            description: readingDescription("ms", "Baca fasa naik sepanjang tahun, bulan yang memerlukan kawalan rentak dan tekstur pilihan bulanan melalui dua belas tenaga penjaga dan 12 kad."),
+            description: "Baca fasa naik sepanjang tahun, bulan yang memerlukan kawalan rentak dan tekstur pilihan bulanan melalui dua belas tenaga penjaga dan 12 kad.",
             landingPoints: ["Ritma penjaga dua belas bulan", "Bulan naik dan bulan laras rentak", "Ritual kecil untuk pilihan bulanan"],
             seoText: "Bacaan baharu disimpan dalam pelayar ini. Buka semula dengan akaun yang sama. Jika anda memilih kad sebagai tetamu, buka semula tanpa log masuk.",
           },

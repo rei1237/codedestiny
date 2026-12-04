@@ -1,9 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {isFreeFortuneFeatureKey} from '../../../lib/payment/free-fortune-policy.mjs';
 const path=fileURLToPath(new URL('../../../royal-tea-oracle.html',import.meta.url));
 export function royalTeaModule(){
-  if(!isFreeFortuneFeatureKey('royal-tea-oracle'))throw new Error('Royal tea requires an entitlement');
   const shell=readFileSync(path,'utf8');
   function between(a,b){const start=shell.indexOf(a),end=shell.indexOf(b,start+a.length);if(start<0||end<=start)throw new Error('Royal tea source missing: '+a);return shell.slice(start,end);}
   const css=between('.cert-head {','.result-keyword-chip {');

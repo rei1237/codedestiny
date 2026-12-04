@@ -53,6 +53,7 @@ import { runAccessCheckWithTransientRetry } from "../_lib/consultationResultPoll
 import { refreshUserAccessAfterPayment, useUserAccess } from "../_lib/user-session-cache";
 import PassCycleCard from "../components/PassCycleCard";
 import { getPassTierLabel, isConsultationAllowanceExhausted } from "@/lib/payment/pass-eligibility";
+import { useFortunePromoActive } from "../hooks/useFortunePromo";
 import lightFortunes from "@/lib/payment/light-fortunes.generated.json";
 import { isOpenEndedPassExpiry, openEndedPassLabel } from "@/lib/payment/pass-expiry";
 
@@ -2460,6 +2461,8 @@ function MoonlightShopPlans({
   formatLocale: string;
   consultationExhausted: boolean;
 }) {
+  const promoActive = useFortunePromoActive();
+  const comparison = promoActive ? lightFortunes : lightFortunes.afterPromo;
   const { ready: saleReady, status: saleStatus, refresh: refreshSale } = usePassSaleAvailabilityDetails();
   useEffect(() => {
     if (window.location.hash === "#moonlight-plans") {
@@ -2576,7 +2579,7 @@ function MoonlightShopPlans({
                 <summary className="flex min-h-11 cursor-pointer items-center font-bold text-[color:var(--moon-silver)]">{copy.passDetails}</summary>
                 {reachable.length ? <p className="mb-2 font-bold text-[color:var(--moon-silver)] [word-break:keep-all]">{copy.passCountsLine(reachable.map((fish) => copy.passCount(localizedTier(fish.id, lang), fish.count)).join(" · "))}</p> : null}
                 <p className="font-bold">원화 단건 결제로 구매하는 이용권 · 기간 제한 없음</p>
-                <p className="mt-1 font-black text-[color:var(--moon-gold)]">{copy.passLightLine(lightFortunes.count, formatWon(lightFortunes.paidValueKRW, copy, formatLocale))}</p>
+                {promoActive !== null && <p className="mt-1 font-black text-[color:var(--moon-gold)]">{copy.passLightLine(lightFortunes.count, formatWon(comparison.paidValueKRW, copy, formatLocale))}</p>}
                 <div className="mt-2 flex flex-wrap gap-1">
                   {features.map((feature) => (
                     <span key={feature} className="rounded-full border border-[color:var(--moon-rim)] px-2 py-0.5 font-bold">
@@ -2584,7 +2587,7 @@ function MoonlightShopPlans({
                     </span>
                   ))}
                 </div>
-                <p className="mt-2">단건 결제 기준 이용 가치 <s>{formatWon(lightFortunes.paidValueKRW + (currentPassPlan(plan.tier)?.monthlyLimitCoin || 0)*100, copy, formatLocale)}</s></p>
+                {promoActive !== null && <p className="mt-2">단건 결제 기준 이용 가치 <s>{formatWon(comparison.paidValueKRW + (currentPassPlan(plan.tier)?.monthlyLimitCoin || 0)*100, copy, formatLocale)}</s></p>}
                 <p>지금 유료인 라이트 운세 각 1회와 상담 한도를 모두 이용했을 때 기준 · 지금 무료인 운세는 더하지 않았어요</p>
               </details>
             </article>

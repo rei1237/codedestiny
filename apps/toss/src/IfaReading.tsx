@@ -1,3 +1,4 @@
+import {useFreeFortuneFeature} from '../../../app/hooks/useFortunePromo';
 import {useEffect,useRef,useState} from 'react';
 import {File,Share} from '@apps-in-toss/web-framework';
 import {CATEGORY_META,readIfaPattern,type IfaReadingResult} from 'virtual:ifa-engine';
@@ -13,6 +14,7 @@ function Opon({bits}:{bits?:number[]}){
 }
 
 export default function IfaReading(){
+  const canStart=useFreeFortuneFeature('ifa-oracle');
   const [category,setCategory]=useState('total'),[result,setResult]=useState<IfaReadingResult|null>(null);
   const [notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
   const heading=useRef<HTMLHeadingElement>(null);
@@ -25,7 +27,7 @@ export default function IfaReading(){
   },[result]);
 
   function cast(){
-    if(!isFreeFortuneFeatureKey('ifa-oracle')){setNotice('이파 리딩의 이용 조건을 확인하고 있어요.');return;}
+    if(!isFreeFortuneFeatureKey('ifa-oracle')){setNotice('무료 이용 기간이 끝났어요. 현재 토스에서는 이 상담을 새로 시작할 수 없어요.');return;}
     const bits=Array.from(crypto.getRandomValues(new Uint8Array(8)),value=>value&1);
     setResult(readIfaPattern(bits,category));setNotice('');
   }
@@ -53,7 +55,7 @@ export default function IfaReading(){
     <Button display="block" variant="weak" disabled={busy} onClick={()=>void exportReading(true)}>결과 원문 저장하기</Button>
     <Button display="block" variant="weak" disabled={busy} onClick={()=>void exportReading(false)}>결과 원문 공유하기</Button></div></>:<>
     <fieldset><legend>살펴볼 주제</legend><div>{Object.entries(CATEGORY_META).map(([id,meta])=><button type="button" key={id} aria-pressed={category===id} onClick={()=>setCategory(id)}>{meta.label}</button>)}</div></fieldset>
-    <Button display="block" onClick={cast}>여덟 표식 펼치기</Button></>}
+    {canStart?<Button display="block" onClick={cast}>여덟 표식 펼치기</Button>:<p role="status">무료 이용 기간이 끝났어요. 현재 토스에서는 이 상담을 새로 시작할 수 없어요.</p>}</>}
     {notice&&<p role="status">{notice}</p>}
   </section>;
 }

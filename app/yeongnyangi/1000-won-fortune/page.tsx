@@ -14,6 +14,8 @@ import {yeongnyangiOgImage} from '../_lib/share-image';
 import {buildBreadcrumbJsonLd,buildFaqPageJsonLd,buildServiceJsonLd,buildWebPageJsonLd} from '@/lib/structured-data';
 import styles from './page.module.css';
 import {SEO_READING_EXAMPLES} from '@/lib/seo-reading-examples';
+import FortunePromoCopy from "@/app/components/FortunePromoCopy";
+import { isSajuBundleAliasMember } from "@/worker/lib/saju-bundle-policy.js";
 import FounderTrust from '@/app/components/FounderTrust';
 import LaunchOfferBanner from '../_components/LaunchOfferBanner';
 import {PIG_COIN_UNLOCK_PRODUCTS} from '@/worker/lib/paid-feature-registry.js';
@@ -67,8 +69,8 @@ const TOPICS=Object.values(topicCatalog).map(topic=>topic.label).join(', ');
 const sukuyoPair=readingManifest(single('sukuyo','mackerel'),'general','compatibility');
 
 const FAQS=[
- {question:'천원 운세로 찾던 사주 리포트는 어디서 볼 수 있나요?',answer:`${FUN.map(item=>item.name).join(', ')} ${FUN.length}가지는 계산형 콘텐츠로 무료 제공해요. 만세력 결과 화면에서 각 리포트를 열 수 있고, 이미 구매하신 결과도 계속 열어 보실 수 있어요. 달빛 럭키 리추얼은 로또 번호와 번호별 해석, 금전 루틴을 한 리포트에 담아요. 내 질문을 AI가 챕터로 길게 풀어 주는 영냥이 상담은 고등어 ${PRICE}부터예요.`},
- {question:`${SAJU_BUNDLE_LABEL}에는 무엇이 들어 있나요?`,answer:`라이트 사주 풀이와 사주 대운 분석을 한 번 결제(${BUNDLE_PRICE})로 영구히 읽는 상품이에요. 구매한 생년월일의 사주에 붙고 이용 기간이 없어요. 무료 기본풀이와 재미 사주 리포트는 구매하지 않아도 볼 수 있어요. AI 상담과 AI 궁합은 별도 상품이며, 기존 구매 권리는 그대로 유지해요. 이용 가능한 결제 수단과 총액은 결제창에서 확인해 주세요.`},
+ {question:'천원 운세로 찾던 사주 리포트는 어디서 볼 수 있나요?',answer:`${FUN.map(item=>item.name).join(', ')} ${FUN.length}가지는 계산한 명식으로 읽는 콘텐츠예요. 만세력 결과 화면에서 각 리포트를 열 수 있고, 이미 구매하신 결과도 계속 열어 보실 수 있어요. 달빛 럭키 리추얼은 로또 번호와 번호별 해석, 금전 루틴을 한 리포트에 담아요. 내 질문을 AI가 챕터로 길게 풀어 주는 영냥이 상담은 고등어 ${PRICE}부터예요.`},
+ {question:`${SAJU_BUNDLE_LABEL}에는 무엇이 들어 있나요?`,answer:`라이트 사주 풀이와 사주 대운 분석을 한 번 결제(${BUNDLE_PRICE})로 영구히 읽는 상품이에요. 구매한 생년월일의 사주에 붙고 이용 기간이 없어요. 기본 명식은 무료예요. 재미 사주 리포트는 카드에서 이용 조건을 확인할 수 있어요. AI 상담과 AI 궁합은 별도 상품이며, 기존 구매 권리는 그대로 유지해요. 이용 가능한 결제 수단과 총액은 결제창에서 확인해 주세요.`},
  {question:'영냥이 상담도 천원인가요?',answer:`아니요. 영냥이 고등어 상담은 사주, 자미두수, 숙요점, 베다점, 점성술, 타로 여섯 가지 모두 ${PRICE}이에요. 더 깊은 상담은 ${TIERS.slice(1).map(fish=>`${packages[fish].name} ${won(single('saju',fish).priceKRW)}`).join(', ')}으로 구성되며, 초융합 상담도 별도 가격이에요. 선택한 상품의 가격과 이용권 적용 여부는 결제창에서 확인해 주세요.`},
  {question:'영냥이 상담은 이용권이나 월정석으로도 볼 수 있나요?',answer:'꿀단지 이용권은 건당 상한 이하의 상담에 적용됩니다. 작은 꿀단지는 건당 상한이 낮아 영냥이 상담에 쓸 수 없어요. 월정석도 쓸 수 있고, 꿀단지가 없다면 카드·카카오페이 등의 단건 결제로 이용할 수 있어요.'},
  {question:'출생시간을 모르면 상담할 수 없나요?',answer:'고등어 사주 상담은 출생시간 없이도 상담할 수 있어요. 자미두수, 숙요점, 베다점, 점성술은 출생시간으로 계산이 달라지므로 시간이 필요하고, 타로는 출생정보 없이 질문만으로 상담해요.'},
@@ -97,7 +99,7 @@ export const metadata:Metadata={
 const jsonLd=[
  buildWebPageJsonLd({title:TITLE,description:DESCRIPTION,path:PATH}),
  buildBreadcrumbJsonLd([{name:'꿀꿀 운세',path:'/'},{name:'천원 운세·천원사주',path:PATH}]),
- buildServiceJsonLd({name:'계산형 재미 사주 리포트',description:`무료 만세력 결과 화면에서 ${FUN.map(item=>item.name).join('·')} ${FUN.length}종을 추가 결제 없이 읽는 방법을 안내해요. 영냥이 상담은 별도 가격(고등어 ${PRICE}부터)이에요.`,path:PATH}),
+ buildServiceJsonLd({name:'계산형 재미 사주 리포트',description:`무료 만세력 결과 화면에서 ${FUN.map(item=>item.name).join('·')} ${FUN.length}종을 여는 방법과 이용 조건을 안내해요. 영냥이 상담은 별도 가격(고등어 ${PRICE}부터)이에요.`,path:PATH}),
  buildFaqPageJsonLd(FAQS),
 ];
 const serialize=(value:unknown)=>JSON.stringify(value).replace(/</g,'\\u003c');
@@ -110,24 +112,24 @@ export default function Page(){
    <div>
     <p className={styles.kicker}>꿀꿀 운세 · 사주 리포트</p>
     <h1><span className={styles.h1Line}>영냥이 사주 상담,</span> <span className={styles.h1Line}>가격과 구성</span></h1>
-    <p>천원 운세는 지금은 끝난 예전 이벤트 이름이에요. 천원 운세로 알려졌던 나의 매력 클래스, 인생 스킬 트리, 달빛 럭키 리추얼은 이제 무료예요. 만세력과 기본풀이를 본 뒤 각 리포트를 이미지와 함께 펼쳐 보세요. 이미 구매하신 결과도 그대로 계속 열려요.</p>
+    <p>천원 운세는 지금은 끝난 예전 이벤트 이름이에요. 천원 운세로 알려졌던 나의 매력 클래스, 인생 스킬 트리, 달빛 럭키 리추얼은 만세력 결과에서 찾을 수 있어요. 만세력과 기본풀이를 본 뒤 각 리포트를 이미지와 함께 펼쳐 보세요. 이미 구매하신 결과도 그대로 계속 열려요.</p>
     <p>한 가지 고민을 근거와 함께 길게 읽고 싶다면 영냥이 고등어 상담({PRICE})이 맞아요. 새 질문으로 시작하는 사주 고등어 상담은 {EXPANDED_CHAPTERS.mackerel}개 챕터에서 내 기질과 고민의 흐름을 읽고, 왜 그렇게 해석했는지와 생활 속에서 해볼 행동을 함께 살펴요.</p>
     <p className={styles.actions} data-cd-cross-sell="thousand_won_intro"><a className={styles.primary} href="#fun">재미 사주 리포트 보기</a><a href={QUESTION_HREF}>{PRICE} 사주에 내 질문 남기기</a></p>
-    <p className={styles.policy}>계산형 재미 리포트는 결제 없이 이용해요. 별도 AI 상담은 결제창에서 총액과 적용 수단을 확인하며, 자동 결제는 없어요.</p>
+    <p className={styles.policy}><FortunePromoCopy after="재미 사주 리포트는 카드마다 이용 조건을 확인할 수 있어요.">행사 기간에는 계산형 재미 리포트를 무료로 이용해요.</FortunePromoCopy> 별도 AI 상담은 결제창에서 총액과 적용 수단을 확인하며, 자동 결제는 없어요.</p>
    </div>
    <img src="/assets/yeongnyangi/hero.webp" width={480} height={480} alt="생선을 기다리며 사주를 봐 주는 고양이 영냥이" fetchPriority="high"/>
   </section>
 
   <section id="fun" aria-labelledby="fun-title">
-   <h2 id="fun-title">무료로 읽는 재미 사주 리포트</h2>
-   <p>만세력 결과 화면에서 아래 리포트를 각각 열 수 있어요. 내 사주 계산 결과와 고정 해석으로 만드는 콘텐츠이며, 새 AI 상담 생성이나 결제가 필요하지 않아요.</p>
+   <h2 id="fun-title">재미 사주 리포트</h2>
+   <p>만세력 결과 화면에서 아래 리포트를 각각 열 수 있어요. 내 사주 계산 결과와 고정 해석으로 만드는 콘텐츠이며, 카드마다 읽을 수 있는 내용을 안내해요.</p>
    <div className={styles.systems}>
     {FUN.map(item=><section key={item.key} className={styles.system} aria-labelledby={`fun-${item.key.replace(/\W/g,'-')}`}>
-     <h3 id={`fun-${item.key.replace(/\W/g,'-')}`}>{item.name} <small>무료</small></h3>
+     <h3 id={`fun-${item.key.replace(/\W/g,'-')}`}>{item.name} <small><FortunePromoCopy after={isSajuBundleAliasMember(item.key) ? "라이트 사주 풀이에 포함" : "기존 구매 결과 다시 보기"}>무료</FortunePromoCopy></small></h3>
      <p>{item.desc}</p>
     </section>)}
    </div>
-   <p className={styles.actions} data-cd-cross-sell="thousand_won_fun"><a className={styles.primary} href={FUN_ENTRY_HREF}>만세력 보고 재미 사주 무료로 읽기</a><a href="#example">영냥이 상담 예시 보기</a></p>
+   <p className={styles.actions} data-cd-cross-sell="thousand_won_fun"><a className={styles.primary} href={FUN_ENTRY_HREF}>만세력에서 재미 사주 보기</a><a href="#example">영냥이 상담 예시 보기</a></p>
   </section>
 
   <section id="example" className={styles.sample} aria-labelledby="example-title">
@@ -170,14 +172,14 @@ export default function Page(){
 
   <section aria-labelledby="difference">
    <h2 id="difference">무료 운세와 영냥이 상담의 차이</h2>
-   <p>꿀꿀운세의 무료 기능을 먼저 살펴보세요. <a href="/today/">오늘의 운세</a>, <a href="/saju/">무료 만세력</a>, <a href="/ziwei/">자미두수 명반</a>, <a href="/sukuyo/">숙요점 본명숙</a>, <a href="/vedic/">베다 점성술</a>, <a href="/astrology/">점성술 차트</a>, <a href="/tarot/">타로</a>에서 각 기능을 알아볼 수 있어요. {FREE_RESULT_GUEST_ENABLED?'무료 만세력은 출생 정보를 입력하면 로그인 없이 결과를 확인해요.':'무료 만세력은 출생 정보를 입력하고 회원가입 또는 로그인 후 결과를 확인해요.'}만세력 아래의 기본풀이와 계산형 재미 리포트도 무료예요. 라이트 사주 풀이·사주 대운 분석은 {SAJU_BUNDLE_LABEL}({BUNDLE_PRICE})로 별도 제공해요.</p>
+   <p>꿀꿀운세의 기본 기능을 먼저 살펴보세요. <a href="/today/">오늘의 운세</a>, <a href="/saju/">무료 만세력</a>, <a href="/ziwei/">자미두수 명반</a>, <a href="/sukuyo/">숙요점 본명숙</a>, <a href="/vedic/">베다 점성술</a>, <a href="/astrology/">점성술 차트</a>, <a href="/tarot/">타로</a>에서 각 기능을 알아볼 수 있어요. {FREE_RESULT_GUEST_ENABLED?'무료 만세력은 출생 정보를 입력하면 로그인 없이 결과를 확인해요.':'무료 만세력은 출생 정보를 입력하고 회원가입 또는 로그인 후 결과를 확인해요.'}만세력 아래에서 무료 기본풀이를 읽고 재미 리포트의 이용 방법을 확인할 수 있어요. 라이트 사주 풀이·사주 대운 분석은 {SAJU_BUNDLE_LABEL}({BUNDLE_PRICE})로 별도 제공해요.</p>
    <p>영냥이 상담은 같은 계산을 출발점으로 삼되, 내가 고른 주제와 질문을 반영해 챕터별로 이어지는 글을 새로 써요. 결과는 내 계정의 상담 기록에 남아 나중에 다시 열 수 있어요. 기본 성향만 알고 싶다면 무료 페이지로 충분하고, 한 가지 고민을 근거와 함께 길게 읽고 싶을 때 영냥이 상담이 맞아요.</p>
    <div className={styles.tableWrap}><table>
     <caption>무료 운세 페이지와 영냥이 고등어 상담 비교</caption>
     <thead><tr><th scope="col">구분</th><th scope="col">꿀꿀운세 무료 페이지</th><th scope="col">영냥이 고등어 상담</th></tr></thead>
     <tbody>
      <tr><th scope="row">비용</th><td>무료</td><td>{PRICE} · 꿀단지 이용권·월정석 또는 단건 결제</td></tr>
-     <tr><th scope="row">결과 형태</th><td>만세력·기본풀이·계산형 재미 리포트</td><td>{chapterRange(mackerels)} 챕터로 나눈 상담 글</td></tr>
+     <tr><th scope="row">결과 형태</th><td>만세력·기본풀이</td><td>{chapterRange(mackerels)} 챕터로 나눈 상담 글</td></tr>
      <tr><th scope="row">주제·질문 반영</th><td>페이지마다 정해진 항목</td><td>운세별 전용 상담 또는 무엇이든 물어보기</td></tr>
      <tr><th scope="row">로그인</th><td>{FREE_RESULT_GUEST_ENABLED?'무료 만세력 결과는 로그인 없이 확인 · 저장·상세 풀이는 로그인':'기능별로 다름 · 무료 만세력은 로그인 후 결과 확인'}</td><td>CODE DESTINY 계정 필요</td></tr>
      <tr><th scope="row">다시 보기</th><td>입력 정보로 다시 계산</td><td>영냥이 보관함에서 다시 열기</td></tr>
