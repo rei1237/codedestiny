@@ -7,7 +7,7 @@ import Module from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
-import { FUSION_SECTION_GROUP_SPECS, FUSION_DOMAIN_GROUP_SPECS } from "../../worker/lib/fusion-fortune-prompt.js";
+import { FUSION_SECTION_GROUP_SPECS, FUSION_DEPTH_GROUP_SPECS, FUSION_DOMAIN_GROUP_SPECS } from "../../worker/lib/fusion-fortune-prompt.js";
 import { COVERAGE_SYSTEMS } from "../../lib/fusion-council/coverage-matrix.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -16,12 +16,14 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 export const FUSION_NON_CHAPTER_KEYS = Object.freeze(["title", "openingMessage", "executiveSummary", "visualization", "closingMessage", "shareText"]);
 
 export function fusionChapterCatalog() {
-  const keys = [...FUSION_SECTION_GROUP_SPECS, ...FUSION_DOMAIN_GROUP_SPECS].flatMap((group) => group.keys);
+  // v3 심화 장은 그 체계 하나만 다룬다(커버리지 소유 체계 = group.systems).
+  const depthSystems = new Map(FUSION_DEPTH_GROUP_SPECS.flatMap((group) => group.keys.map((key) => [key, [...group.systems]])));
+  const keys = [...FUSION_SECTION_GROUP_SPECS, ...FUSION_DEPTH_GROUP_SPECS, ...FUSION_DOMAIN_GROUP_SPECS].flatMap((group) => group.keys);
   const chapters = [];
   for (const key of new Set(keys)) {
     if (FUSION_NON_CHAPTER_KEYS.includes(key)) continue;
     const own = COVERAGE_SYSTEMS.find((system) => key === `${system}Section`);
-    chapters.push({ key, systems: own ? [own] : [...COVERAGE_SYSTEMS] });
+    chapters.push({ key, systems: depthSystems.get(key) || (own ? [own] : [...COVERAGE_SYSTEMS]) });
   }
   if (!chapters.length) throw new Error("fusion chapter catalog is empty (fail-closed)");
   return chapters;

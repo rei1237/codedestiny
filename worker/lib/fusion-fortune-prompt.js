@@ -1,10 +1,10 @@
 import { answerVoiceBlock } from "./consultation-answer-contract.js";
 import { isFusionGroupPlanV2, fusionPlan2QuestionOwner } from "./fusion-group-plan.js";
 import { engineFactPrompt } from './engine-fact-snapshot.js';
-import { FUSION_PREMIUM_VERSION, FUSION_DOMAIN_CHAPTERS, FUSION_NARRATOR_BY_KEY, isPremiumFusion, isDomainFusion, premiumGroupTarget, premiumLengthFor, premiumTargetsFor } from "../../lib/fusion-premium-report.js";
+import { FUSION_PREMIUM_VERSION, FUSION_DOMAIN_CHAPTERS, FUSION_DEPTH_CHAPTERS, FUSION_NARRATOR_BY_KEY, isPremiumFusion, isDomainFusion, premiumGroupTarget, premiumLengthFor, premiumTargetsFor } from "../../lib/fusion-premium-report.js";
 import { fusionLocaleLengthScale, FUSION_EXPERT_VERSION, FUSION_SYSTEM_KEYS, buildFusionEvidenceCrossCheck, fusionEvidenceReferences } from "./fusion-expert-contract.js";
 import { fusionVoiceText, fusionCouncilVoiceText, fusionCouncilSpeakerStyleLines, FUSION_COUNCIL_V3_VOICE_COMMON } from "./expert-character-persona-text.js";
-import { isFusionCouncilV3, COUNCIL_OPINION_SCHEMA, COUNCIL_SCHEMA, COUNCIL_SPEAKERS, COUNCIL_LIMITS, councilStageOneTail, councilIntegrationTail, councilVerdictTail, councilFocusLines, fusionCouncilEvidenceFor, councilV3ContentDescriptor } from "../../lib/fusion-council/council-v3.mjs";
+import { isFusionCouncilV3, councilDepthTail, COUNCIL_OPINION_SCHEMA, COUNCIL_SCHEMA, COUNCIL_SPEAKERS, COUNCIL_LIMITS, councilStageOneTail, councilIntegrationTail, councilVerdictTail, councilFocusLines, fusionCouncilEvidenceFor, councilV3ContentDescriptor } from "../../lib/fusion-council/council-v3.mjs";
 import { COUNCIL_DOMAINS, OPINION_STANCES, OPINION_STRENGTHS } from "../../lib/fusion-council/opinion-schema.mjs";
 import { sajuTemperamentPromptLines } from './saju-temperament.js';
 import { expertSubchapterPromptLines } from './expert-subchapter-prompt.js';
@@ -168,6 +168,10 @@ export const FUSION_FORTUNE_RESPONSE_SCHEMA = Object.freeze({
 /** fusion-premium.v2 영역별 장. v1 스키마는 레거시 프롬프트가 통째로 직렬화하므로 따로 둔다. */
 export const FUSION_DOMAIN_RESPONSE_SCHEMA = Object.freeze(Object.fromEntries(
   FUSION_DOMAIN_CHAPTERS.map((chapter) => [chapter.key, sectionSchema(chapter.target)]),
+));
+/** v3 체계 심화 장 스키마. v2 리포트는 이 키를 요청하지 않는다. */
+export const FUSION_DEPTH_RESPONSE_SCHEMA = Object.freeze(Object.fromEntries(
+  FUSION_DEPTH_CHAPTERS.map((chapter) => [chapter.key, sectionSchema(chapter.target)]),
 ));
 
 const EXPERT_CONTRACTS = Object.freeze([
@@ -382,9 +386,33 @@ export const FUSION_DOMAIN_GROUP_SPECS = Object.freeze(Object.entries(DOMAIN_GRO
   });
 }));
 
-/** 이 결과(또는 컨텍스트)의 버전에 속한 전체 그룹 스펙. v1 은 영역별 그룹을 모른다. */
+/**
+ * v3 전용 체계 심화 그룹(1단계, optional). 본 체계 장과 같은 체계 데이터를 보지만 signals·opinions 는 내지 않는다
+ * (fusionSignalSystems) — 회의 안건·교차 검증은 본 체계 장 하나만 낸다. 시도를 다 쓰면 그 장만 빠지고 배달은 막지 않는다.
+ */
+export const FUSION_DEPTH_GROUP_SPECS = Object.freeze(FUSION_DEPTH_CHAPTERS.map((chapter) => Object.freeze({
+  id: chapter.id,
+  stage: 1,
+  optional: true,
+  depth: true,
+  label: chapter.label,
+  stageLabel: chapter.label,
+  keys: Object.freeze([chapter.key]),
+  minChars: Object.freeze({ [chapter.key]: Math.round(chapter.target * 0.72) }),
+  targetChars: chapter.target,
+  systems: Object.freeze([chapter.system]),
+  narrator: chapter.narrator,
+  focus: chapter.focus,
+})));
+/** signals·opinions 를 내는 체계. 심화 장은 체계 데이터를 읽기만 하고 독립 결론은 본 장에 맡긴다. */
+export const fusionSignalSystems = (group) => (group?.depth ? [] : group?.systems || []);
+
+/** 이 결과(또는 컨텍스트)의 버전에 속한 전체 그룹 스펙. v1 은 영역별 그룹을 모른다. v3 만 심화 장을 더한다. */
 export function fusionGroupSpecsFor(context = {}) {
-  return isDomainFusion(context) ? [...FUSION_SECTION_GROUP_SPECS, ...FUSION_DOMAIN_GROUP_SPECS] : FUSION_SECTION_GROUP_SPECS;
+  if (!isDomainFusion(context)) return FUSION_SECTION_GROUP_SPECS;
+  return isFusionCouncilV3(context)
+    ? [...FUSION_SECTION_GROUP_SPECS, ...FUSION_DEPTH_GROUP_SPECS, ...FUSION_DOMAIN_GROUP_SPECS]
+    : [...FUSION_SECTION_GROUP_SPECS, ...FUSION_DOMAIN_GROUP_SPECS];
 }
 
 /** stage(1|2)에 속한 그룹. 알 수 없는 stage 는 빈 배열 — 호출자가 fail-closed 로 다룬다. */
@@ -561,7 +589,7 @@ function buildSharedUserPromptLines(safeContext) {
 }
 
 function pickSchema(keys) {
-  return keys.reduce((schema, key) => ({ ...schema, [key]: FUSION_FORTUNE_RESPONSE_SCHEMA[key] ?? FUSION_DOMAIN_RESPONSE_SCHEMA[key] }), {});
+  return keys.reduce((schema, key) => ({ ...schema, [key]: FUSION_FORTUNE_RESPONSE_SCHEMA[key] ?? FUSION_DOMAIN_RESPONSE_SCHEMA[key] ?? FUSION_DEPTH_RESPONSE_SCHEMA[key] }), {});
 }
 
 /**
@@ -1000,6 +1028,7 @@ function fusionPlan2Lines(context, group) {
 }
 /** v3(마스터 회의) 그룹별 꼬리. 1단계=의견, 통합=회의, 판정=합의·갈림 순서, 그 밖=커버리지 초점. */
 function fusionCouncilV3Tail(context, group, prior, referenceDate) {
+  if (group.stage === 1 && group.depth) return councilDepthTail(group.systems[0], group.keys[0], group.focus);
   if (group.stage === 1) return councilStageOneTail(group.systems, context, referenceDate);
   if (group.id === "integration") {
     return councilIntegrationTail(fusionCouncilEvidenceFor(context, prior || {}), { voiceCommon: FUSION_COUNCIL_V3_VOICE_COMMON, styleLines: fusionCouncilSpeakerStyleLines() });
@@ -1015,7 +1044,7 @@ function fusionCouncilV3Tail(context, group, prior, referenceDate) {
  */
 export const FUSION_COUNCIL_V3_ENUM_CHAR_BUDGET = 1500;
 function fusionCouncilV3Schema(geminiSchema, group) {
-  for (const system of group.stage === 1 ? group.systems : []) {
+  for (const system of group.stage === 1 ? fusionSignalSystems(group) : []) {
     const opinions = geminiSchema.properties[`${system}Section`]?.properties?.opinions;
     if (!opinions) continue;
     opinions.minItems = 1; opinions.maxItems = COUNCIL_LIMITS.opinionsPerSystem;
@@ -1057,7 +1086,7 @@ function buildExpertGroupPrompt(context, group, prior, extraInstruction, schemaI
   delete responseSchema.visualization;
   if (responseSchema.finalVerdict) responseSchema.finalVerdict.confidence = "number (0; legacy compatibility field, never a probability)";
   if (group.stage === 1) {
-    for (const system of group.systems) {
+    for (const system of fusionSignalSystems(group)) {
       responseSchema[`${system}Section`].signals = [{ domain: "timing|relationship|psychology|work", period: "current 또는 YYYY-MM", stance: "advance|pause|adapt", summary: "string (독립 결론)", evidenceKeys: ["string (제공된 데이터 경로. 예: saju.expertEvidence.gyeokguk)"] }];
       // v3(마스터 회의): 같은 호출에서 회의 안건이 될 의견을 함께 받는다. v2 스키마는 바이트 그대로다.
       if (councilV3) responseSchema[`${system}Section`].opinions = [structuredClone(COUNCIL_OPINION_SCHEMA)];
@@ -1087,7 +1116,8 @@ function buildExpertGroupPrompt(context, group, prior, extraInstruction, schemaI
     group.keys.includes("openingMessage") ? "openingMessage는 사용자가 결정하려는 일과 중요하게 여기는 기준을 짧게 짚고, 이번 해석이 살필 질문으로 이어간다. 누구에게나 붙일 수 있는 위로나 결론 예고로 시작하지 않는다. 질문이 없으면 선택한 주제만 사용한다." : "",
     group.keys.includes("closingMessage") ? "closingMessage는 종합에서 도출한 선택 기준 하나를 되짚고 사용자가 자기 속도로 실행할 여지를 남긴다. 새 예언·사건·근거를 추가하지 않고, 요약과 행동 목록을 다시 나열하지 않는다. 감정을 대신 확정하거나 성공을 약속하지 않는다." : "",
     context.questionReportVersion === 1 && group.id === 'integration' ? "integratedReading 첫 소챕터를 고객이 적은 질문에 대한 독립적인 상세 답장으로 쓴다. 전체 종합의 약 4분의 1을 여기에 배분한다. 상담 계획에 실제로 저장된 선택지만 비교하고, 일치하는 관찰 하나와 서로 다른 해석 하나를 근거 장에 연결한다. 예를 들어 이직 고민이면 보상·학습·생활 시간 중 고객이 언급한 기준으로 지금 제안받기와 현 직장에서 협상하기를 비교한다. 질문이 없으면 선택한 주제를 기준으로 이번 주 관찰 과제를 제시한다. 예시를 실제 고객의 경험으로 단정하지 않는다." : "",
-    group.stage === 1 ? `독립 전문가: ${group.systems.join(", ")}. 다른 체계의 결론을 추측하지 않는다. signals에는 동일 질문에 대한 영역별 결론과 실제 존재하는 근거 경로를 기록한다.\n${JSON.stringify({ systems: own, topic: safeContext.topic, questionFocus: safeContext.questionFocus })}` : "최종 종합과 행동은 제공된 crossCheck와 독립 결론을 근거로 작성한다.",
+    group.stage === 1 && group.depth ? `독립 전문가(심화 장): ${group.systems.join(", ")}. 다른 체계의 결론을 추측하지 않는다. 이 장은 signals·opinions 를 내지 않고 본문으로만 답한다.\n${JSON.stringify({ systems: own, topic: safeContext.topic, questionFocus: safeContext.questionFocus })}`
+      : group.stage === 1 ? `독립 전문가: ${group.systems.join(", ")}. 다른 체계의 결론을 추측하지 않는다. signals에는 동일 질문에 대한 영역별 결론과 실제 존재하는 근거 경로를 기록한다.\n${JSON.stringify({ systems: own, topic: safeContext.topic, questionFocus: safeContext.questionFocus })}` : "최종 종합과 행동은 제공된 crossCheck와 독립 결론을 근거로 작성한다.",
     group.keys.includes("finalVerdict") ? "finalVerdict.systemVerdicts[].stance는 agree·conditional·caution 중 하나다 — 이 결론과 같은 방향이면 agree, 조건이 맞을 때만 같은 방향이면 conditional, 다른 방향이거나 속도를 늦추라고 하면 caution. 1단계 signals의 advance·pause·adapt는 다른 필드의 값이므로 옮겨 쓰지 않는다. 근거 없이 전부 agree로 몰지 않는다. confidence는 0으로 둔다." : "",
     group.systems.includes("tarot") ? "여섯 카드의 카드명·정역방향·포지션을 모두 인용한다. 카드 이름 자체는 서버의 표기를 유지한다." : "",
     group.systems.includes("saju") ? "격국·용신·대운·세운의 제공 근거를 설명한다. 사주 엔진은 실제 경력 10년차 명리학자 설계·자문이라는 신뢰 요소를 존중한다. 추가 계산이 별도 전문가 검수를 받았다고 표현하지 않는다." : "",
@@ -1118,7 +1148,7 @@ function buildExpertGroupPrompt(context, group, prior, extraInstruction, schemaI
     }
   }
   if (group.stage === 1) {
-    for (const system of group.systems) {
+    for (const system of fusionSignalSystems(group)) {
       const signal = geminiSchema.properties[`${system}Section`].properties.signals;
       signal.minItems = 1;
       signal.maxItems = 8;

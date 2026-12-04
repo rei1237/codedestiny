@@ -2,7 +2,7 @@
 // 초융합 v3(마스터 회의, 플래그 FUSION_COUNCIL_V3_ENABLED) — 새 컨텍스트에만 박히고, v2 프롬프트 바이트는 그대로다.
 import { createHash } from "node:crypto";
 import { describe, expect, it, jest } from "@jest/globals";
-import { FUSION_PREMIUM_VERSION, FUSION_PREMIUM_V2, FUSION_PREMIUM_V3, FUSION_PREMIUM_TARGETS_V2 as targets } from "../../lib/fusion-premium-report.js";
+import { FUSION_PREMIUM_VERSION, FUSION_PREMIUM_V2, FUSION_PREMIUM_V3, FUSION_PREMIUM_TARGETS_V2 as targets, premiumTargetsFor } from "../../lib/fusion-premium-report.js";
 import { buildFusionCouncilEvidence, fusionCouncilEvidenceFor, normalizeFusionCouncil, normalizeSectionOpinions } from "../../lib/fusion-council/council-v3.mjs";
 import { FUSION_EXPERT_VERSION, fusionEvidenceReferences } from "../../worker/lib/fusion-expert-contract.js";
 import { FUSION_VOICE_KO, fusionCouncilVoiceDrift, fusionCouncilVoiceText, fusionVoiceText } from "../../worker/lib/expert-character-persona-text.js";
@@ -67,6 +67,23 @@ describe("v3 prompt: same prefix, instructions appended at the end", () => {
     const saju = fusionGroupsForStage(1, v3).find((group) => group.id === "saju");
     expect(buildFusionSectionGroupPrompt({ context: v3, group: saju, priorSections: v3Prior }).userPrompt).toMatch(/약 \d[\d,]*자 목표, 최소 \d[\d,]*자/);
     expect(buildFusionSectionGroupPrompt({ context: plan2, group: fusionGroupsForStage(1, plan2).find((group) => group.id === "saju"), priorSections: prior }).userPrompt).toContain("짧아도 핵심이 완결되면 마무리한다");
+  });
+  // 🔴 2026-12-04 실호출 15,131자: 체계 장 하나가 4천 자를 못 채웠다. v3 는 체계마다 본 장+심화 장 두 묶음으로 나눈다.
+  it("splits each system into a main and an optional depth chapter on v3 only, totalling 48–80k", () => {
+    const depth = fusionGroupsForStage(1, v3).filter((group) => group.depth);
+    expect(depth.map((group) => group.keys[0])).toEqual(systems.map((s) => `${s}DepthSection`));
+    expect(depth.every((group) => group.optional && group.systems.length === 1)).toBe(true);
+    expect(allGroups(plan2).some((group) => group.depth)).toBe(false);
+    const total = Object.values(premiumTargetsFor(v3)).reduce((sum, n) => sum + n, 0);
+    expect(total).toBeGreaterThanOrEqual(48000);
+    expect(total).toBeLessThanOrEqual(80000);
+    for (const group of depth) {
+      const p = buildFusionSectionGroupPrompt({ context: v3, group, priorSections: v3Prior });
+      const section = p.geminiSchema.properties[group.keys[0]];
+      expect([group.id, section.properties.signals, section.properties.opinions]).toEqual([group.id, undefined, undefined]);
+      expect(p.userPrompt).toContain(`[체계 심화 장 — ${group.keys[0]}]`);
+      expect(p.userPrompt).toContain(`${group.keys[0]} 커버리지 초점`);
+    }
   });
   // 🔴 2026-12-04 실호출: 통합 묶음이 Flash 400 "too many states". 실제 근거 키 이름·개수로 v3 전송 스키마를 잰다.
   it("keeps every v3 schema under the council enum budget with only the speaker enum on the council", () => {

@@ -5,7 +5,7 @@ import {appendQuestionFit} from './question-fit.js';
 import { selectAnswerVoice } from "./consultation-answer-contract.js";
 import { GEMINI_PROSE_MODEL, isGeminiProModel, proFallbackCause, selectGeminiModel } from "../../lib/gemini-model-policy.js";
 import { isUnbilledGeminiFailure } from "../../lib/gemini-provider-errors.mjs";
-import { FUSION_PREMIUM_VERSION, fusionGroupModel, fusionReasoningTask, FUSION_PREMIUM_THINKING, premiumLengthFor, premiumTargetsFor, isDomainFusion, FUSION_DOMAIN_CHAPTERS, FUSION_DOMAIN_KEYS, premiumFusionBody, normalizeFusionSubchapters, isPremiumFusion, premiumGroupTarget, validFusionConsultationPlan, fusionSubchapters } from "../../lib/fusion-premium-report.js";
+import { FUSION_PREMIUM_VERSION, fusionGroupModel, fusionReasoningTask, FUSION_PREMIUM_THINKING, premiumLengthFor, premiumTargetsFor, isDomainFusion, FUSION_DOMAIN_CHAPTERS, FUSION_DOMAIN_KEYS, FUSION_DEPTH_KEYS, premiumFusionBody, normalizeFusionSubchapters, isPremiumFusion, premiumGroupTarget, validFusionConsultationPlan, fusionSubchapters } from "../../lib/fusion-premium-report.js";
 import { fusionEvidenceReferences, fusionLocaleLengthScale, fusionExpertEvidenceReady, FUSION_EXPERT_VERSION, validFusionSignals, normalizeFusionSignals, buildFusionEvidenceCrossCheck, fusionInputIdentity, fusionCheckpointMatches } from "./fusion-expert-contract.js";
 import { tokensRequiredForChars } from "./llm-budget.js";
 import { fusionVoiceDrift, fusionCouncilVoiceDrift } from "./expert-character-persona-text.js";
@@ -21,6 +21,7 @@ import {
   buildFusionSectionSystemPrompt,
   FUSION_FORTUNE_LENGTH,
   fusionGroupSpecsFor,
+  fusionSignalSystems,
   fusionGroupNarration,
   fusionGroupsForStage,
   fusionGroupCeilingChars,
@@ -75,7 +76,8 @@ export const FUSION_FORTUNE_ERROR_CODES = Object.freeze({
 const FORBIDDEN = ["확실히 된다", "확실히 망한다", "큰일 난다", "결제해야 해결된다", "유료로 봐야만 답이 나온다", "투자하면 오른다", "반드시 매수해라", "병이 있다", "고소하면 이긴다", "상대는 반드시 돌아온다"];
 const SECTION_KEYS = ["sajuSection", "ziweiSection", "vedicSection", "sukuyoSection", "astrologySection", "tarotSection", "integratedReading"];
 // v2(분야 8장)의 장도 체계 장과 같은 모양(title·content·keyPoints·subchapters)이라 같은 구조 검사를 받는다.
-const STRUCTURED_SECTION_KEYS = Object.freeze([...SECTION_KEYS, ...FUSION_DOMAIN_KEYS]);
+// v3 심화 장(FUSION_DEPTH_KEYS)도 같은 모양이다. v2 결과에는 이 키가 없어 검사가 바뀌지 않는다.
+const STRUCTURED_SECTION_KEYS = Object.freeze([...SECTION_KEYS, ...FUSION_DEPTH_KEYS, ...FUSION_DOMAIN_KEYS]);
 const REQUIRED_KEYS = ["title", "openingMessage", "executiveSummary", "timingAndAction", "closingMessage"];
 // 그룹 검증과 전체 검증이 같은 기준을 보도록 정규식을 한곳에 둔다.
 const INTERNAL_DATA_PATTERN = /(raw[_ ]?(prompt|response|context)|paymentId|merchantUid|ticketRemaining|totalRemaining)/i;
@@ -1061,7 +1063,7 @@ const FUSION_DUPLICATE_DIGEST_MAX = 4;
 const FUSION_DUPLICATE_DIGEST_CHARS = 160;
 
 /** 중복을 볼 산문 필드와 그 필드가 속한 그룹 키. 구조 데이터(visualization·keyPoints)는 보지 않는다. */
-const FUSION_PROSE_KEYS = Object.freeze(["executiveSummary", ...SECTION_KEYS, ...FUSION_DOMAIN_KEYS, "timingAndAction", "finalVerdict", "closingMessage"]);
+const FUSION_PROSE_KEYS = Object.freeze(["executiveSummary", ...SECTION_KEYS, ...FUSION_DEPTH_KEYS, ...FUSION_DOMAIN_KEYS, "timingAndAction", "finalVerdict", "closingMessage"]);
 function fusionSectionProse(source = {}) {
   // 🔴 어느 자리가 본문인지는 fusionKeyProse 가 정한다 — 분량 계수(countFusionGroupChars)와 같은
   //    표를 봐야 한 쪽만 고쳐져 어긋나지 않는다.
@@ -1410,7 +1412,7 @@ export async function generateFusionFortuneWithRealLLM({
   const savedReady = group => {
     const saved = pickKeys(prior, group.keys);
     return validateFusionFortuneGroup(saved, group, validationOptions).ok
-      && (context.version !== FUSION_EXPERT_VERSION || group.stage !== 1 || group.systems.every(system => validFusionSignals(saved[`${system}Section`], system, context)));
+      && (context.version !== FUSION_EXPERT_VERSION || group.stage !== 1 || fusionSignalSystems(group).every(system => validFusionSignals(saved[`${system}Section`], system, context)));
   };
   // Paid routes always supply checkpoints. At most two unfinished groups per request;
   // previously verified groups travel in prior and never purchase another call.
@@ -1441,7 +1443,7 @@ export async function generateFusionFortuneWithRealLLM({
     //    조여 요청이 끝까지 완주하게 한다.
     const saved = pickKeys({ ...prior, ...merged }, group.keys);
     const savedValid = validateFusionFortuneGroup(saved, group, validationOptions).ok
-      && (context.version !== FUSION_EXPERT_VERSION || group.stage !== 1 || group.systems.every((system) => validFusionSignals(saved[`${system}Section`], system, context)));
+      && (context.version !== FUSION_EXPERT_VERSION || group.stage !== 1 || fusionSignalSystems(group).every((system) => validFusionSignals(saved[`${system}Section`], system, context)));
     if (savedValid) Object.assign(merged, saved);
     if (!extraInstruction && savedValid && (typeof onCheckpoint !== 'function' || savedReady(group))) {
       if (group.stage === 1) await emitFusionFortuneStage(onStage, group.id, { phase: "analysis" });
@@ -1583,13 +1585,13 @@ export async function generateFusionFortuneWithRealLLM({
       }
     }
     if (context.version === FUSION_EXPERT_VERSION && group.stage === 1) {
-      for (const system of group.systems) {
+      for (const system of fusionSignalSystems(group)) {
         picked[`${system}Section`] = normalizeFusionSignals(picked[`${system}Section`], system, context);
       }
       if (isFusionCouncilV3(context)) {
         const timing = fusionCouncilTiming(context);
         const isUnsafe = (line) => fusionSalvageSentenceIsBad(line, validationOptions);
-        for (const system of group.systems) picked[`${system}Section`] = normalizeSectionOpinions(picked[`${system}Section`], system, context, timing, { isUnsafe });
+        for (const system of fusionSignalSystems(group)) picked[`${system}Section`] = normalizeSectionOpinions(picked[`${system}Section`], system, context, timing, { isUnsafe });
       }
     }
     // v3 회의: 최상위 council 은 pickKeys 가 버리므로 원본 응답에서 읽는다. 쓸 수 없으면 버리고 v2 본문으로 배달한다.
@@ -1627,7 +1629,7 @@ export async function generateFusionFortuneWithRealLLM({
     }
     if (!checked.ok) return { ok: false, group, issue: checked.issue, detail: checked.detail, value: picked };
     if (context.version === FUSION_EXPERT_VERSION && group.stage === 1
-      && !group.systems.every((system) => validFusionSignals(picked[`${system}Section`], system, context))) {
+      && !fusionSignalSystems(group).every((system) => validFusionSignals(picked[`${system}Section`], system, context))) {
       return { ok: false, group, issue: "invalid_evidence_reference" };
     }
     // v2 화자 말투 이탈은 **기록만** 한다 — 재시도는 과금이라 말투로는 다시 부르지 않는다.
@@ -1740,12 +1742,13 @@ export async function generateFusionFortuneWithRealLLM({
   }
 
   await checkpointQueue;
-  const composed = { ...prior, ...merged, ...(isPremiumFusion(context) ? { reportVersion: context.reportVersion } : {}) };
+  // v3 결과에는 councilVersion 을 함께 싣는다 — 배달 판정(premiumTargetsFor·fusionGroupSpecsFor)이 v3 목표·심화 장을 보게 한다.
+  const composed = { ...prior, ...merged, ...(isPremiumFusion(context) ? { reportVersion: context.reportVersion } : {}), ...(isFusionCouncilV3(context) ? { councilVersion: context.councilVersion } : {}) };
   // 🔴 optional(분야 장) 묶음은 시도를 다 쓰면 기다리지 않는다 — 결제 뒤 배달이 우선이고, 빠진 장은
   //    배달 판정에서 domain_chapter_missing(강등)으로 남는다.
   const exhaustedOptional = (group) => group.optional && Number(attemptCounts[group.id] || 0) >= attemptLimit;
   const missing = groups.filter((group) => !exhaustedOptional(group)).filter((group) => !validateFusionFortuneGroup(composed, group, validationOptions).ok
-    || (context.version === FUSION_EXPERT_VERSION && group.stage === 1 && !group.systems.every((system) => validFusionSignals(composed[`${system}Section`], system, context))));
+    || (context.version === FUSION_EXPERT_VERSION && group.stage === 1 && !fusionSignalSystems(group).every((system) => validFusionSignals(composed[`${system}Section`], system, context))));
   if (missing.length) {
     return { result: composed, deliverable: false, generationSource: "gemini_partial", providerCalls, ...(modelFallbacks ? { modelFallbacks } : {}),
       // A group still waiting for the plan cannot run, so its unspent attempts never justify another try.
