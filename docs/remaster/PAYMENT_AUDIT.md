@@ -39,6 +39,24 @@
 
 재현 명령은 `npm.cmd run test:jest -- --runInBand --runTestsByPath __tests__/worker/new-year-order-journey.test.js`다. `CD_NEW_YEAR_TRACE=1`을 설정하면 해당 실행의 합성 ID와 본문 해시를 출력한다. [주문 여정 회귀](../../__tests__/worker/new-year-order-journey.test.js)
 
+### 2026-12-05 신년운세 PayPal 단건 주문
+
+웹 PayPal로 신년운세 한 건을 준비했다. 합성 요청의 접속 국가는 일본, 상담 언어는 한국어다. 상품 등록소의 원화 금액은 30,000원이었다. 최초 모의 환율은 1원당 0.00074달러였고 결제 준비 응답의 금액은 2,220센트(USD 22.20)였다. 같은 요청을 0.00081달러로 다시 준비해도 주문번호, 최초 견적 시각과 승인 대상 금액이 같았다.
+
+| 추적 항목 | 한 실행에서 기록한 값 |
+|---|---|
+| 요청 | `synthetic-new-year-paypal-20261205` |
+| 주문 | `cd24c9e61c693b9509253957a13ab4330bf3e266` |
+| 배달 작업 | `1a6a79a65de9b99443390de0279c0c9e5bb568e0835054641f799647ff32b7f5` |
+| 저장 결과 | `nyai_00000081_mx8ee860_1c0m0w27` |
+| 보관함 원문 SHA-256 | `0695fe5f5bed3492e7620bb8ae6b962376d069842390fe2171c371707b266625` |
+
+1. **승인과 지급.** 모의 PG 응답의 주문번호·USD·2,220센트·상점·PayPal 채널이 일치했다. 지급권 저장을 한 번 실패시키자 고객 응답은 `GRANT_PENDING`, 관리자 보류 목록은 1건이었다. 재조정으로 한 번 지급한 뒤 보류 목록은 0건이었다. 확인 요청을 반복한 뒤에도 PG 조회와 지급권은 각각 1건이었다.
+2. **생성 중단과 조회.** 첫 장의 모델 응답으로 503을 돌려주자 상담 기록에 `LLM_PROVIDER_UNAVAILABLE`, 배달 작업에 `PROVIDER_OR_STORAGE_PENDING`이 남았다. 읽기 전용 주문 감사에서 같은 주문번호와 결과 ID로 실패 사유를 찾았다. 관리자 주문은 승인 상태였고 구매자의 배달 상태는 `pending`이었다. 검수함 목록은 0건, 미완성 본문 상세는 404, 완료 안내는 0건이었다. [주문과 결과를 연결하는 감사 함수](../../scripts/audit-paid-consultation-delivery.mjs)
+3. **복구와 재열람.** 큐가 같은 메시지의 재시도를 요청한 뒤 같은 작업·결과 ID로 완료됐다. 저장 결과와 모의 완료 메일은 각각 1건이었다. 구매자가 새 로그인 세션에서 두 차례 읽은 본문 해시가 저장본과 일치했고, 결과 API의 7장별 해시·제목·순서도 같았다. 다른 계정의 보관함 목록은 0건, 상세는 404였다. 관리자 검수본은 7장의 합성 이름을 가렸고, 일반 회원의 검수 요청은 403이었다. 재열람 중 추가 PG 조회·모델 호출·메일·월정석 차감은 0건이었다.
+
+검증 커밋은 `cf33d53c446b4a8c3bb217d1cf091b7b31d71970`이다. 재현 시 `CD_NEW_YEAR_TRACE=1`을 설정하고 `npm.cmd run test:jest -- --runInBand --silent=false --runTestsByPath __tests__/worker/new-year-order-journey.test.js -t PayPal`을 실행한다. 새 실행에서는 결과 ID와 그에 연결된 배달 작업 ID가 달라진다. 관측 범위는 외부 네트워크를 차단한 Worker 라우트와 인메모리 저장소다. PayPal 샌드박스 영수증, 실제 메일 수신과 운영 미전달률은 별도 확인 항목이다. [합성 주문 회귀](../../__tests__/worker/new-year-order-journey.test.js)
+
 ## 수정과 재현
 
 | 관측한 문제 | 수정 | 모의 재검증 |
