@@ -15,6 +15,20 @@ test('흑월 3판 표시 모델은 내부 용어를 지우고 지지 관계를 �
   assert.doesNotMatch(shown, INTERNAL);
 });
 
+test('(h) 먼저 대비할 영역은 연간 등급과 가장 높은 달 등급을 나눠 보여 준다(표지 "위험(6월)" ↔ 26장 "경계" 어긋남)', () => {
+  const live = structuredClone(report);
+  const year = live.analysis.riskScan10.years.find(y => y.year === 2027);
+  for (const d of year.domains) { d.saju.level = 2; d.saju.grade = '경계'; d.ziwei.level = 0; d.ziwei.grade = '평이'; }
+  for (const m of live.analysis.monthsV3) for (const d of m.domains) { d.saju.level = m.month === 6 ? 3 : 1; d.ziwei.level = 0; d.crossAlert = false; }
+  const [first] = verdictModel(live).areas;
+  assert.equal(first.yearGrade, '경계');
+  assert.equal(first.peakGrade, '위험');
+  assert.equal(first.peakMonth, 6);
+  assert.equal(first.grade, '경계');
+  assert.equal(first.note, '연간 경계 · 가장 높은 달 위험(6월)');
+  assert.equal(cleanTerms('이달의 주경보와 12월 절입 구간'), '이달의 핵심 경보와 12월 절기 구간');
+});
+
 test('3판 판정은 저장본 판 번호로만 하고 2판·1판은 이전 화면으로 남긴다', () => {
   assert.equal(isHeukwolV3Report(report), true);
   assert.equal(isHeukwolV3Report({ deliveryPlanVersion: 2, analysis: { version: 'heukwol-monthly-v2' }, chapters: [] }), false);

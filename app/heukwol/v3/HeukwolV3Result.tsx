@@ -142,7 +142,7 @@ export default function HeukwolV3Result({ report, isCurrent = () => true }: { re
       </div>
       <p className={styles.conclusion}>{verdict.conclusion}</p>
       <div className={styles.topGrid}>
-        <section><h2>먼저 대비할 영역</h2><ol>{verdict.areas.map(x => <li key={x.id}><b>{x.title}</b><span data-grade={x.grade}>{x.grade}</span><small>{x.months.length ? `${x.months.join('·')}월` : '두드러진 달 없음'}</small></li>)}</ol></section>
+        <section><h2>먼저 대비할 영역</h2><ol>{verdict.areas.map(x => <li key={x.id}><b>{x.title}</b><span data-grade={x.grade}>{x.grade}</span><small>{x.note || '두드러진 달 없음'}</small></li>)}</ol></section>
         <section><h2>가장 무거운 달</h2><ol>{verdict.months.map(x => <li key={x.month}><a href={`#chapter-month-${x.month}`}><b>{x.month}월</b></a><span data-grade={x.grade}>{x.grade}</span><small>{x.areas.join('·')}</small></li>)}</ol></section>
         <section><h2>10년 안에서 단단히 준비할 해</h2><ol>{verdict.years.map(x => <li key={x.year}><b>{x.year}년</b><span data-grade={x.grade}>{x.grade}</span><small>{x.areas.join('·')}{x.cross ? ' · 두 체계 교차' : ''}</small></li>)}</ol></section>
       </div>
@@ -195,7 +195,7 @@ export default function HeukwolV3Result({ report, isCurrent = () => true }: { re
 
     <section className={styles.appendix} aria-labelledby="heukwol-appendix-title">
       <h2 id="heukwol-appendix-title">부록 · 월별 계산 근거</h2>
-      <p>사주는 절입 구간, 자미두수는 음력 달 구간으로 따로 계산해요. 두 체계의 등급은 합치지 않고, 같은 시기·같은 영역을 함께 가리킬 때만 교차로 표시해요.</p>
+      <p>사주는 절기 구간, 자미두수는 음력 달 구간으로 따로 계산해요. 두 체계의 등급은 합치지 않고, 같은 시기·같은 영역을 함께 가리킬 때만 교차로 표시해요.</p>
       {(relations.natal.length > 0 || relations.daeun.length > 0) && <dl className={styles.relations}>
         {relations.natal.length > 0 && <div><dt>원국의 관계</dt><dd>{[...new Set(relations.natal)].join(' · ')}</dd></div>}
         {relations.daeun.length > 0 && <div><dt>지금 대운과 원국</dt><dd>{[...new Set(relations.daeun)].join(' · ')}</dd></div>}

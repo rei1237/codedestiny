@@ -125,7 +125,7 @@ export function typesetHeukwolV3(pdf: Pdf, fonts: PdfFonts, report: HeukwolV3Rep
     });
     y += 4;
   };
-  listBlock('먼저 대비할 영역', verdict.areas.map(x => ({ label: x.title, grade: x.grade, note: x.months.length ? `${x.months.join('·')}월` : '' })));
+  listBlock('먼저 대비할 영역', verdict.areas.map(x => ({ label: x.title, grade: x.grade, note: x.note })));
   listBlock('가장 무거운 달', verdict.months.map(x => ({ label: `${x.month}월`, grade: x.grade, note: x.areas.join('·') })));
   listBlock('10년 안에서 단단히 준비할 해', verdict.years.map(x => ({ label: `${x.year}년`, grade: x.grade, note: `${x.areas.join('·')}${x.cross ? ' · 두 체계 교차' : ''}` })));
   if (verdict.timeline.length) {
@@ -268,7 +268,7 @@ export function typesetHeukwolV3(pdf: Pdf, fonts: PdfFonts, report: HeukwolV3Rep
 
   // ── 부록
   writer.chapter('부록', '월별 계산 근거'); mark('부록 · 월별 계산 근거');
-  writer.body('사주는 절입 구간, 자미두수는 음력 달 구간으로 따로 계산해요. 두 체계의 등급은 합치지 않고, 같은 시기·같은 영역을 함께 가리킬 때만 교차로 표시해요.');
+  writer.body('사주는 절기 구간, 자미두수는 음력 달 구간으로 따로 계산해요. 두 체계의 등급은 합치지 않고, 같은 시기·같은 영역을 함께 가리킬 때만 교차로 표시해요.');
   const rel = relationLabels(a);
   if (rel.natal.length) writer.caption(`원국의 관계 · ${[...new Set(rel.natal)].join(' · ')}`);
   if (rel.daeun.length) writer.caption(`지금 대운과 원국 · ${[...new Set(rel.daeun)].join(' · ')}`);

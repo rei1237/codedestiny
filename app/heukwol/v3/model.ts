@@ -17,6 +17,8 @@ const TERM_FIXES: readonly [RegExp, string][] = [
   [/\s*시빌라\s*/gu, ' '],
   [/\s*annual-v1\s*/gu, ' '],
   [/점검 우선순위/gu, '살펴볼 순서'],
+  [/주경보/gu, '핵심 경보'],
+  [/절입 구간/gu, '절기 구간'],
 ];
 export const cleanTerms = (text: unknown) => TERM_FIXES.reduce((out, [re, to]) => out.replace(re, to), String(text ?? '')).replace(/ {2,}/g, ' ').trim();
 
@@ -105,7 +107,8 @@ export function decadeTimeline(analysis: HeukwolV3Analysis) {
 
 export type Verdict = {
   conclusion: string;
-  areas: { id: string; title: string; grade: string; months: number[] }[];
+  /** grade 는 연간 등급(없으면 가장 높은 달 등급). 연간과 달 최고 등급은 note 로 나눠 보여 준다(결함 h). */
+  areas: { id: string; title: string; grade: string; yearGrade: string | null; peakGrade: string; peakMonth: number | null; months: number[]; note: string }[];
   months: { month: number; grade: string; areas: string[] }[];
   years: { year: number; grade: string; areas: string[]; cross: boolean }[];
   timeline: { system: string; now: string; next: string }[];
@@ -113,18 +116,25 @@ export type Verdict = {
 export function verdictModel(report: HeukwolV3Report): Verdict {
   const a = report.analysis, months = a.monthsV3 || [];
   const titles = new Map<string, string>();
-  const areaScore = new Map<string, { score: number; peak: number; months: number[] }>();
+  const areaScore = new Map<string, { score: number; peak: number; peakMonth: number | null; months: number[] }>();
   for (const m of months) for (const d of m.domains) {
     titles.set(d.id, d.title);
-    const cur = areaScore.get(d.id) || { score: 0, peak: 0, months: [] };
+    const cur = areaScore.get(d.id) || { score: 0, peak: 0, peakMonth: null, months: [] };
     const level = cellLevel(d);
-    cur.score += level + (d.crossAlert ? 2 : 0); cur.peak = Math.max(cur.peak, level);
+    cur.score += level + (d.crossAlert ? 2 : 0);
+    if (level > cur.peak || cur.peakMonth == null && level > 0) { cur.peak = Math.max(cur.peak, level); cur.peakMonth = m.month; }
     if (level >= 2) cur.months.push(m.month);
     areaScore.set(d.id, cur);
   }
   const order = [...titles.keys()];
+  const yearCells = new Map((a.riskScan10?.years.find(y => y.year === report.year)?.domains || []).map(d => [d.id, d] as const));
   const areas = [...areaScore.entries()].sort((x, y) => y[1].score - x[1].score || order.indexOf(x[0]) - order.indexOf(y[0])).slice(0, 3)
-    .map(([id, v]) => ({ id, title: titles.get(id) || id, grade: gradeOf(v.peak), months: v.months.slice(0, 4) }));
+    .map(([id, v]) => {
+      const cell = yearCells.get(id), yearGrade = cell ? gradeOf(cellLevel(cell)) : null, peakGrade = gradeOf(v.peak);
+      const peak = v.peakMonth != null ? `가장 높은 달 ${peakGrade}(${v.peakMonth}월)` : '';
+      return { id, title: titles.get(id) || id, grade: yearGrade || peakGrade, yearGrade, peakGrade, peakMonth: v.peakMonth, months: v.months.slice(0, 4),
+        note: [yearGrade ? `연간 ${yearGrade}` : '', peak].filter(Boolean).join(' · ') };
+    });
   const monthScore = (m: HeukwolV3Month) => m.domains.reduce((n, d) => n + cellLevel(d) + (d.crossAlert ? 2 : 0), 0);
   const topMonths = [...months].sort((x, y) => monthScore(y) - monthScore(x) || x.month - y.month).slice(0, 3).map(m => {
     const level = Math.max(0, ...m.domains.map(cellLevel));
