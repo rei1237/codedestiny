@@ -27,7 +27,7 @@ next: 출시 — origin/main(9284c16bd2) plain merge → sync:public → noindex
 - 추가 요청(2026-12-03): "흑월 같은 경우는 이전에 검은 달로 표현한 이미지로 표시되도록 해줘" → `public/images/novel/world/heukwol.webp` (`/world` 흑월 초상, 검은 달 단독 그림)로 확정.
 
 ## 작업 규칙과 함정
-- 브랜치·PR 만들지 않는다. 이 wt 브랜치에서 작은 커밋 → 끝에 main 에 plain `git merge` → `npm run sync:public` 재실행 → push. 
+- 브랜치·PR 만들지 않는다. 이 wt 브랜치에서 작은 커밋 → 끝에 main 에 plain `git merge` → `npm run sync:public` 재실행 → push.
 - 단계마다 `npm run check:fast` 1회, `git status`/`git diff --stat` 확인 후 검증한 파일만 커밋. `git add .` 금지.
 - mock 테스트 러너: `node scripts/run-mock-tests.mjs <paths>` (jest=__tests__/worker, node:test=__tests__/ui). jest 직접 실행 금지.
 - 새 verify 스크립트는 check:fast·CI 에 배선해야 실제로 돈다. 변이로 무는지 확인.
