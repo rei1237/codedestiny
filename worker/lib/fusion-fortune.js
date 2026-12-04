@@ -1394,6 +1394,14 @@ export async function generateFusionFortuneWithRealLLM({
   // Gemini 명시적 컨텍스트 캐시 핸들. 1차 병렬 직전에 만들고 보완 물결까지 쓴 뒤 지운다.
   // null 이면(캐시 꺼짐·접두사 짧음·생성 실패) 예전과 똑같이 전체 프롬프트가 나간다.
   const contextCaches = new Map();
+  const questionFitOptions = {service:'fusion-fortune',question:input.concern,owner:'integration and verdict: final synthesis; existing consultationPlan question assignments remain',locale:input.locale};
+  // 🔴 2026-12-04 실호출: 캐시 적중 0. 묶음 요청의 systemPrompt 에는 질문 정합 블록이 붙는데 캐시는 블록 없이 구워져
+  //    llm-client 가 systemPrompt 불일치로 캐시를 버렸다. v3 는 같은 블록을 캐시에도 굽는다(질문·로케일만 따르므로 묶음 공통).
+  //    v2 는 바이트·동작을 그대로 둔다.
+  const cacheSystemPrompt = () => isFusionCouncilV3(context) ? appendQuestionFit(buildFusionSectionSystemPrompt(context), questionFitOptions) : buildFusionSectionSystemPrompt(context);
+  // v3 큐 주문은 요청마다 묶음 2개 + 이어쓰기 호출이 같은 접두사를 공유해 캐시가 이득이다(docs/analysis/fusion-council-cost-2026-12.md §B4).
+  //    마감 240초 < 캐시 TTL 300초라 호출 중 캐시를 잃지 않는다. background(540초)는 그대로 끈다.
+  const useContextCache = profile.contextCache !== false || (isFusionCouncilV3(context) && profile.name === "queue");
   // 🔴 진행 카운터는 **국면마다 새로** 센다. 예전에는 하나를 1차 병렬과 재생성이 공유해
   //    화면에 "6 / 4 묶음 완성"이 떴다 — 총량을 넘는 진행률은 사용자에게 고장으로 보인다.
   const composeProgress = { phase: "compose", total: groups.length, done: 0 };
@@ -1449,7 +1457,7 @@ export async function generateFusionFortuneWithRealLLM({
     // responseSchema below already carries every key, descriptor and array minimum.
     // Keep the display prompt intact; send each schema only once to the provider.
     const groupPrompt = buildFusionGroupCallPrompt({ context, group, priorSections: { ...prior, ...merged }, extraInstruction, referenceDate: now, env });
-    groupPrompt.systemPrompt = appendQuestionFit(groupPrompt.systemPrompt,{service:'fusion-fortune',question:input.concern,owner:'integration and verdict: final synthesis; existing consultationPlan question assignments remain',locale:input.locale});
+    groupPrompt.systemPrompt = appendQuestionFit(groupPrompt.systemPrompt,questionFitOptions);
     let model = modelFor(group);
     if (Number(attemptCounts[attemptId] || 0) >= attemptLimit) return { ok: savedValid, group, value: savedValid ? saved : undefined, issue: "budget_exhausted" };
     const reservedAttempt = typeof onAttempt === "function" ? await onAttempt(attemptId, lengthRepair ? { lengthRepair: true } : {}) : null;
@@ -1650,10 +1658,10 @@ export async function generateFusionFortuneWithRealLLM({
   // A cache is model-specific. Mixed Flash/Pro waves never share its handle.
   for (const group of waveGroups) {
     const model = modelFor(group);
-    if (profile.contextCache === false || contextCaches.has(model) || remainingMs() <= profile.tailReserveMs) continue;
+    if (!useContextCache || contextCaches.has(model) || remainingMs() <= profile.tailReserveMs) continue;
     contextCaches.set(model, await createGeminiContextCache(env, {
       prefix: buildFusionSectionPromptPrefix({ context, stage: stageNumber, priorSections: prior }),
-      systemPrompt: buildFusionSectionSystemPrompt(context),
+      systemPrompt: cacheSystemPrompt(),
       model,
       reasoningTask: isPremiumFusion(context) && isProModel(model) && model === groupModel(group) ? fusionReasoningTask(group) : undefined,
     }));
