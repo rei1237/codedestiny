@@ -51,13 +51,16 @@
 import {
   buildFusionFortuneContext,
   callFusionGroupProvider,
-  countFusionFortuneVisibleText,
+  countFusionReportBodyChars,
   fusionPlan2SoftIssues,
   generateFusionFortuneWithRealLLM,
   FUSION_GENERATION_DEADLINE_MS,
   fusionBudgetProfile,
 } from "../worker/lib/fusion-fortune.js";
 import { FUSION_FORTUNE_LENGTH, FUSION_SECTION_GROUP_SPECS, fusionGroupsForStage } from "../worker/lib/fusion-fortune-prompt.js";
+import { isPremiumFusion, premiumLengthFor } from "../lib/fusion-premium-report.js";
+// 🔴 2026-12-05: 예전 지표(countFusionFortuneVisibleText)는 심화·영역 장을 빼서 프리미엄 본문을 과소로 셌다. 배달 판정과 같은 본문 계수·하한을 쓴다.
+const totalFloorFor = (result) => (isPremiumFusion(result) ? premiumLengthFor(result).min : FUSION_FORTUNE_LENGTH.total.min);
 import { pickGeminiKeys, pickGeminiModels } from "../worker/lib/gemini.js";
 import { createFusionLiveDump } from "./lib/fusion-live-dump.mjs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -353,7 +356,7 @@ for (const [index, sample] of SAMPLES.entries()) {
       ...events.filter((event) => event.phase === "repair" && (event.generationStage ?? event.stage) === stage).map((event) => event.group),
       ...[...stageGroupCalls].filter(([, count]) => count > 1).map(([group]) => group),
     ])].filter(Boolean);
-    const chars = countFusionFortuneVisibleText(outcome.result);
+    const chars = countFusionReportBodyChars(outcome.result);
     stageResults.push({ stage, outcome, elapsedMs, repaired, chars, reentries, stageCalls: calls.length - callsBefore });
     prior = outcome.result;
     priorSource = outcome.generationSource;
@@ -398,7 +401,8 @@ for (const [index, sample] of SAMPLES.entries()) {
   const tier = last.outcome.qualityTier;
   const issues = last.outcome.qualityIssues || [];
   console.log(`  최종 ${won(last.chars)}자 · 등급 ${tier}${issues.length ? ` · 사유 ${issues.join(",")}` : ""}`);
-  if (last.chars < FUSION_FORTUNE_LENGTH.total.min) failures.push(`[${sample.label}] 최종 ${won(last.chars)}자 — 하한 ${won(FUSION_FORTUNE_LENGTH.total.min)}자 미달`);
+  const totalFloor = totalFloorFor(last.outcome.result);
+  if (last.chars < totalFloor) failures.push(`[${sample.label}] 최종 ${won(last.chars)}자 — 하한 ${won(totalFloor)}자 미달`);
   if (tier !== "full") failures.push(`[${sample.label}] 등급 ${tier} — 강등 사유 ${issues.join(",") || "(없음)"}`);
   rows.push({ label: sample.label, chars: last.chars, tier, seconds: stageResults.map((row) => (row.elapsedMs / 1000).toFixed(1)).join("+") });
 }
