@@ -8,7 +8,7 @@ next: "국내 단건과 웹 PayPal의 검증 커밋이 최신 origin/main에 포
 
 ## 첫 행동
 
-12월 5일 전달 준비 시점의 체크아웃은 `D:\Development\code-destiny\.tmp\remaster-continuation-trees\remaster-ci-20261205-001751`(CI 복구 `2b05ce3f8c38e59ef5c92c78cbddb0b84d3d37b9`)과 같은 상위 폴더의 `remaster-newyear-trace-20261204-194339`(PayPal 검사 `cf33d53c446b4a8c3bb217d1cf091b7b31d71970`)다. 결제 쪽 `check:fast`는 Node 6,453건과 Jest 9,582건 통과, 각각 조건부 검사 1건 제외였다. 복구 쪽은 `check:pre-push`를 통과했다. 먼저 복구 커밋만 main에 전달하고 `CI required` 통과 후 국내 단건·PayPal 변경을 통합한다. 두 작업이 원격에 포함되면 아래 절차로 이어간다.
+12월 5일 `main`의 CI 복구 커밋은 `2b05ce3f8c38e59ef5c92c78cbddb0b84d3d37b9`다. GitHub의 Linux 러너에서 이전에 실패한 `/free`가 포함된 Pages 빌드와 TOP5 브라우저 검사가 통과했다. 국내 단건·웹 PayPal 변경과 복구 커밋을 합친 `d86397d11e85b8c9cad609282d8efa6d56770be4`에서 결제·배달 110건, 무료 목록·TOP5 15건이 통과했다. 결제 변경의 `check:fast` 결과는 Node 6,453건과 Jest 9,582건 통과였으며 각각 조건부 검사 1건을 제외했다. [복구 CI](https://github.com/rei1237/codedestiny/actions/runs/47369799375)
 
 1. `D:\Development\code-destiny`에서 `git status --short --branch`, `git fetch origin main`을 실행한다. `git merge-base --is-ancestor cf33d53c446b4a8c3bb217d1cf091b7b31d71970 origin/main`의 종료 코드가 0이면 국내 단건 변경과 PayPal 검사가 모두 전달된 상태다. 최신 원격 SHA와 그 SHA의 `CI required`를 확인한다. 기본 체크아웃에 다른 세션의 변경이 있으면 다음 수정은 저장소의 격리 스크립트로 최신 `origin/main`에서 시작한다.
 2. 국내 단건과 웹 PayPal은 각 주문의 지급 보류·복구·보관함 원문·검수함 마스킹까지 대조했다. 다음 표본은 월정석이다. 상품 등록소에서 허용하는 상담 하나를 골라 같은 요청의 차감 원장·생성 장애·복구·보관함 재열람을 연결하고, 재시도와 재열람 전후의 차감 건수를 기록한다. [주문별 근거와 재현 명령](../remaster/PAYMENT_AUDIT.md)
