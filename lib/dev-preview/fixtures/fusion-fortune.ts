@@ -1,4 +1,4 @@
-import { FUSION_PREMIUM_VERSION, FUSION_PREMIUM_V2, FUSION_PREMIUM_TARGETS_V2 as FUSION_PREMIUM_TARGETS, FUSION_DOMAIN_CHAPTERS, normalizeFusionSubchapters } from "@/lib/fusion-premium-report";
+import { FUSION_PREMIUM_VERSION, FUSION_PREMIUM_V2, FUSION_PREMIUM_TARGETS_V2 as FUSION_PREMIUM_TARGETS, FUSION_DOMAIN_CHAPTERS, FUSION_DEPTH_CHAPTERS, normalizeFusionSubchapters } from "@/lib/fusion-premium-report";
 import type { DevPreviewState } from "@/lib/dev-preview/core";
 
 /**
@@ -212,5 +212,10 @@ export function buildFusionPreviewResult(state: DevPreviewState, council = previ
     ...section(`${chapter.label} — 여섯 체계가 겹치는 자리`, 12 + index, chapter.target), content: body(12 + index, chapter.target),
     subchapters: ["타고난 결", "반복되는 장면", "시기와 조건", "지금 할 한 가지"].map((title, sub) => ({ title, start: 0, end: 0, questionIds: [`q${sub % 3 + 1}`], evidenceKeys: [], artKey: chapter.id })),
   })]));
-  return { ok: true as const, stageTwoPending: false, result: { ...first, ...second, ...expert, ...domains, reportVersion: FUSION_PREMIUM_V2, ...(council ? buildCouncilPreview() : {}) } };
+  // v3 체계 심화 6장 — 회의와 함께만 붙는다(v2 미리보기는 그대로).
+  const depth = council ? Object.fromEntries(FUSION_DEPTH_CHAPTERS.map((chapter, index) => [chapter.key, normalizeFusionSubchapters({
+    ...section(chapter.label, 30 + index, chapter.target), content: body(30 + index, chapter.target),
+    subchapters: ["계산이 가리키는 구조", "생활에서 반복되는 장면", "확인할 조건", "지금 해 볼 한 가지"].map((title, sub) => ({ title, start: 0, end: 0, questionIds: [`q${sub % 3 + 1}`], evidenceKeys: [], artKey: chapter.id })),
+  })])) : {};
+  return { ok: true as const, stageTwoPending: false, result: { ...first, ...second, ...expert, ...domains, ...depth, reportVersion: FUSION_PREMIUM_V2, ...(council ? buildCouncilPreview() : {}) } };
 }

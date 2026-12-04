@@ -73,6 +73,8 @@ test('dev preview adds the council only on request',async()=>{
  const plain=buildFusionPreviewResult('success',false),withCouncil=buildFusionPreviewResult('success',true);
  assert.equal('council' in plain.result,false);assert.equal('councilEvidence' in plain.result,false);
  assert.ok(withCouncil.result.council.turns.length>2);
+ assert.equal(Object.keys(plain.result).some(k=>k.endsWith('DepthSection')),false);
+ assert.equal(Object.keys(withCouncil.result).filter(k=>k.endsWith('DepthSection')).length,6);
 });
 
 test('PDF adds a council chapter only when the result has one',async()=>{
@@ -80,7 +82,8 @@ test('PDF adds a council chapter only when the result has one',async()=>{
  const base=buildFusionPreviewResult('success',false).result,v3=buildFusionPreviewResult('success',true).result;
  const before=buildFusionReportPlan(base,{includeVisual:true}),after=buildFusionReportPlan(v3,{includeVisual:true});
  assert.equal(before.some(c=>c.kicker==='마스터 회의'),false);
- assert.deepEqual(after.filter(c=>c.kicker!=='마스터 회의'),before);
+ assert.deepEqual(after.filter(c=>c.kicker!=='마스터 회의'&&!c.kicker.includes(' 심화 · ')),before);
+ assert.equal(after[after.findIndex(c=>c.kicker==='사주')+1].kicker,'사주 심화 · 십성 구조와 오행 균형');
  const chapter=after.find(c=>c.kicker==='마스터 회의');
  assert.equal(after.indexOf(chapter),after.findIndex(c=>c.kicker==='여섯 체계 통합 리딩')+1);
  const text=JSON.stringify(chapter.blocks);
