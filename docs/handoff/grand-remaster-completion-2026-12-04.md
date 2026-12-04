@@ -1,39 +1,46 @@
 ---
 status: in-progress
-updated: 2026-12-04
-next: "신년운세 합성 주문 한 건으로 2단계의 결제·저장 원문 재열람을 대조하고, 6단계의 관리자 주문 목록에서 같은 주문의 지급 보류와 복구를 추적한다."
+updated: 2026-12-05
+next: "국내 단건과 웹 PayPal의 검증 커밋이 최신 origin/main에 포함됐는지 확인한다. 2·6단계의 다음 합성 표본에서 월정석 차감 원장과 저장 결과를 같은 요청으로 대조한다."
 ---
 
 # 꿀꿀운세·영냥이 상용화 완료까지의 인수인계
 
 ## 첫 행동
 
-1. `D:\Development\code-destiny`에서 `git status --short --branch`, `git fetch origin main`을 실행한다. 다른 작업이 있는 기본 체크아웃은 보존하고, 저장소의 `scripts/create-safe-worktree.ps1`로 최신 원격 버전을 연다. 아래 경로와 명령은 이 최신 체크아웃 기준이다.
-2. 첫 표본은 꿀꿀운세 신년운세다. [단계별 판정](../remaster/MASTER_PLAN.md)과 [문제 대장](../remaster/ISSUE_REGISTER.md)을 열고 `npm.cmd run verify:test-account-all-paid-services`, `npm.cmd run verify:paid-llm-queue-coverage`를 실행한다. 합성 계정·주문·작업 ID 한 세트로 지급 보류를 재현해 `/admin/orders/`의 ‘지급 보류’ 필터와 주문번호로 찾는다. 복구 후 고객 보관함에서 처음 저장한 장의 순서와 본문 해시가 재열람 때 같은지 확인한다. `/admin/result-review/`에서는 완료한 신년운세의 마스킹된 장 순서를 대조한다. 모델 생성 실패도 발생시켰다면 별도의 작업 상태와 추적 가능 여부를 기록한다. [주문 조회](../../worker/routes/admin-orders.js) · [결과 검수함의 지원 범위](../context/result-review.md)
+12월 5일 `main`의 CI 복구 커밋은 `2b05ce3f8c38e59ef5c92c78cbddb0b84d3d37b9`다. GitHub의 Linux 러너에서 이전에 실패한 `/free`가 포함된 Pages 빌드와 TOP5 브라우저 검사가 통과했다. 국내 단건·웹 PayPal 변경과 복구 커밋을 합친 `d86397d11e85b8c9cad609282d8efa6d56770be4`에서 결제·배달 110건, 무료 목록·TOP5 15건이 통과했다. 결제 변경의 `check:fast` 결과는 Node 6,453건과 Jest 9,582건 통과였으며 각각 조건부 검사 1건을 제외했다. [복구 CI](https://github.com/rei1237/codedestiny/actions/runs/47369799375)
+
+1. `D:\Development\code-destiny`에서 `git status --short --branch`, `git fetch origin main`을 실행한다. `git merge-base --is-ancestor cf33d53c446b4a8c3bb217d1cf091b7b31d71970 origin/main`의 종료 코드가 0이면 국내 단건 변경과 PayPal 검사가 모두 전달된 상태다. 최신 원격 SHA와 그 SHA의 `CI required`를 확인한다. 기본 체크아웃에 다른 세션의 변경이 있으면 다음 수정은 저장소의 격리 스크립트로 최신 `origin/main`에서 시작한다.
+2. 국내 단건과 웹 PayPal은 각 주문의 지급 보류·복구·보관함 원문·검수함 마스킹까지 대조했다. 다음 표본은 월정석이다. 상품 등록소에서 허용하는 상담 하나를 골라 같은 요청의 차감 원장·생성 장애·복구·보관함 재열람을 연결하고, 재시도와 재열람 전후의 차감 건수를 기록한다. [주문별 근거와 재현 명령](../remaster/PAYMENT_AUDIT.md)
 3. 외부 확인이 필요한 건은 담당자가 받아 갈 수 있게 기간·채널·필요 필드를 정리한다. 그 사이 아래 표의 다음 개발 항목을 진행한다. 재검 결과와 새 커밋, 남은 첫 행동을 이 문서에 반영한다.
 
-이 PC에서 복사해 쓸 재개 명령이다. `.tmp`의 인계본은 공유 기본 체크아웃에 다른 사람의 변경이 있어도 읽을 수 있다. 상대경로로 연결한 검증 자료는 GitHub에 전달된 최신 정본에서 연다. [상용화 완료 인수인계 원본](https://github.com/rei1237/codedestiny/blob/main/docs/handoff/grand-remaster-completion-2026-12-04.md)
+이 PC의 `.tmp` 인계본은 Git에 기록한 본문과 같은 사본이다. 기본 체크아웃이 뒤처져 있으면 `git show origin/main:docs/handoff/grand-remaster-completion-2026-12-04.md`로 원격 본문을 읽는다.
 
 ```powershell
 $repo = 'D:\Development\code-destiny'
 $handoff = 'D:\Development\code-destiny\.tmp\grand-remaster-evidence\completion-20261204\grand-remaster-completion-2026-12-04.md'
-codex -C $repo "handoff 스킬로 $handoff 를 읽고, 검증 커밋 c8bd25b8a168aff88a4f8ac6bd043fb9151c03b5 및 최신 origin/main을 확인해. 신년운세 합성 주문 한 건의 지급 보류, 복구, 보관함 원문 재열람을 2·6단계에서 대조해."
+$lastHandoffCommit = git -C $repo log -1 --format=%H origin/main -- docs/handoff/grand-remaster-completion-2026-12-04.md
+codex -C $repo "handoff 스킬로 $handoff 를 읽고 기록 커밋 $lastHandoffCommit, PayPal 검증 커밋 cf33d53c446b4a8c3bb217d1cf091b7b31d71970와 최신 origin/main CI를 확인해. 2·6단계의 월정석 합성 상담에서 차감 원장과 저장 원문 재열람을 대조해."
 ```
 
 ## 지금 상태
 
 이전 회차는 20단계의 조사와 보고를 마쳤다. 12월 4일 인계 시점의 판정은 **완료 2개(1·20), 부분 완료 17개(2~18), 출시 판정 보류 1개(19)**다. 서비스 ID 133개와 판매 키 176개는 서로 다른 분모다. 표본이 없는 조합에는 검수한 날짜와 사유를 남긴다. [지난 회차 기록](grand-remaster-2026-12-03.md) · [보고와 검증 근거](../remaster/FINAL_REPORT.md)
 
-- 공동 기본 경로는 `D:\Development\code-destiny`. 이번 비교는 원격 `main`의 `68d32d0d7f1564d5327e6101607cd47b021a0d1c`에서 진행했다. 격리 작업 디렉터리는 `.tmp/remaster-continuation-trees/remaster-closure-20261204-162043`, 작업 브랜치는 `wt/remaster-closure-20261204-162043`였다. 다음 세션의 기준은 `origin/main`이고 이전 임시 디렉터리는 다시 사용할 필요가 없다.
+- 신년운세의 국내 단건 변경은 `d3afec6f76369462a203d880e2d9e5d355aa4a58`, 원문 재열람 기록은 `92563296dfb386e25bdca835a59167e139997c74`다. 웹 PayPal 검증은 `cf33d53c446b4a8c3bb217d1cf091b7b31d71970`에서 추가했다. 결제·재조정·영수증·배달 관련 Jest 6개 모음 110건이 통과했다. 검수함 자체의 별도 브라우저 표본까지 활성화한 `RESULT_REVIEW_BROWSER=1` 모음도 10/10을 통과했다.
+- 12월 5일 재개 시점의 원격은 `eb1add3f9de55d94f533c06f75181d9017495bec`였다. `/free`의 설명은 48자로 CI 기준 50자에 미달했고, TOP5 검사에서 데스크톱의 `(hover:hover)`가 `false`였다. 검색 설명을 풀이 주제·예상 소요 시간을 담은 93자로 보완했고 화면 너비별로 입력 방식을 지정한 브라우저 컨텍스트에서 1,752개 대비를 다시 측정했다. 로컬 미달은 0건이었다. [당시 실패 로그](https://github.com/rei1237/codedestiny/actions/runs/47300929144)
 - TOP5 대비 수정·회귀 검사의 커밋은 `b0f70129a7989fc27ecf2d0c64835e4e0a658394`다. 앞선 감사의 마지막 커밋은 `9284c16bd2d25614e44bb4b5e57bb84cbb0e4786`이다. 이후 결제 재조정으로 지급된 주문도 같은 배달 큐에 보내는 변경은 `d6b2a0a3f3`에 있다. 합성 검증 결과는 소스나 인수인계 파일의 수정 날짜와 별도로 기록한다.
 - 3개월 행사 만료 구현은 `32b40515a599dfb542547757a34de1a9e8dd9a7e`, 홈·12개 언어 구매 안내까지 확인한 커밋은 `30af835318c5e537ac21c5cea9b734a77c7620bc`다. TOP5의 main CI 연결은 `13b069ae78`이다. 이 문서를 포함하는 전달 SHA는 최신 체크아웃에서 `git log -1 --format=%H -- docs/handoff/grand-remaster-completion-2026-12-04.md`로 확인한다.
-- 현재 검증 기준은 `c8bd25b8a168aff88a4f8ac6bd043fb9151c03b5`다. 공개 상담이 결제 경로를 부르지 않는 24개 회귀를 실제 판매 원장과 함께 실행했다.
+- 이전 검증 기준 `c8bd25b8a168aff88a4f8ac6bd043fb9151c03b5`에서는 공개 상담이 결제 경로를 부르지 않는 24개 회귀를 실제 판매 원장과 함께 실행했다.
 - 원본 검수 파일은 이 PC의 `D:\Development\code-destiny\.tmp\grand-remaster-evidence`에 있다. 다른 PC에서는 Git에 저장한 검사와 fixture로 재현한다. 실제 주문·출생정보·상담 원문·인증정보를 증거 폴더에 넣지 않는다.
-- 이번 재검에서 `verify:test-account-all-paid-services`는 11개 모음 568/568, `verify:paid-llm-queue-coverage`는 판매 키 83개와 변이 21/21을 통과했다. 다음 담당자가 확인할 것은 같은 주문의 고객 보관함·운영자 실패 목록을 연결한 증거다.
+- 이번 재검에서 합성 구매는 11개 모음 568/568, 배달 큐 검사는 판매 키 83개와 변이 21/21을 통과했다. 지급·재조정·프로필 관련 회귀 38/38, 검수함 브라우저 포함 모음 10/10이 통과했다. 390px 화면에서 같은 주문을 검색한 보류 목록은 지급 전 1건·복구 후 0건이었다. 보관함과 검수함의 일곱 장 순서가 같았고 검수함에서 합성 이름 7개를 가렸다. 이 PC의 비식별 증거는 `.tmp/grand-remaster-evidence/completion-20261204/new-year-order-journey.json`이다.
 - 만료 전후 결제·Worker 모음 658/658, 사주 섹션·직업 권한 506/506, 종료 시각으로 실행한 토스 175/175, 웹 화면 모음 99/99가 통과했다. 검증 범위가 겹치므로 건수는 합산하지 않는다. 웹과 토스 타입 검사, 토스 공개 Vite 번들, 한국어 포함 12개 언어의 낙샤트라 가격 검사 143건도 통과했다. 스토어 심사와 단말 결제 증거는 12·13단계에서 확인한다.
-- 전체 Node 회귀는 6,453건 통과, 조건부 검수함 브라우저 검사 1건은 `RESULT_REVIEW_BROWSER=1`로 별도 실행해 해당 모음 10/10을 확인했다. `npm.cmd run test:jest -- --maxWorkers=2`에서는 기본 9,579건이 통과했다. 사업 API 브라우저 1건은 `BUSINESS_TEST_UI`로 켜는 별도 검사다. 위 첫 행동은 서로 다른 합성 표본으로 통과한 검사를 동일한 주문 하나로 연결하는 일이다.
+- 이전 회차의 전체 Node 회귀는 6,453건 통과, 조건부 검수함 브라우저 검사 1건은 `RESULT_REVIEW_BROWSER=1`로 별도 실행해 해당 모음 10/10을 확인했다. `npm.cmd run test:jest -- --maxWorkers=2`에서는 기본 9,579건이 통과했다. 사업 API 브라우저 1건은 `BUSINESS_TEST_UI`로 켜는 별도 검사다.
 
 ## 승인 상태
+
+- 2026-12-05 사용자 “기존 실패가 해소되면 국내 단건 변경을 main에 전달하고 2·6단계의 PayPal 합성 주문 검증을 이어가.” 이어 `/free` 메타 설명과 TOP5 브라우저 검사에 대해 “기존 CI 복구 후 전달”을 선택했다. 이번 전달 대상은 GitHub `main`이다.
+- 2026-12-04 사용자 “신년운세 합성 주문의 지급 보류·복구·보관함 원문 재열람을 대조하는 2·6단계부터 이어서 진행해.” 국내 단건은 승인된 로컬 모의 검증으로 대조했다.
 
 - 2026-12-04 사용자 “모든 작업이 완료되도록해주도록 인수인계해줘”, “다크모드에서 이렇게 가독성이 안좋아지는 문제가 없도록 해줄 인수인계 작업 진행해”, “3개월 동안 풀어놓은 무료 상담들 기간 되면 다시 유료가 되도록해줘”. 행사 만료 후 신규 상담은 상품별 기존 권한과 판매 조건을 따른다. 일괄 자동 결제, 과거 주문 변경 또는 과거 결과 재생성은 이 요청의 실행 방식에 포함되지 않는다.
 - 2026-12-03 사용자 “권장 사항으로 진행해줘”는 Worker 런타임 Mongoose 9.11.4와 이에 필요한 잠금 파일 갱신에 대한 승인이다. 적용한 3개 경고와 이후에 발견된 개발 의존성 경고의 범위는 [보안 기록](../remaster/ISSUE_REGISTER.md)에서 확인한다.
@@ -57,14 +64,17 @@ TOP5의 픽셀 대비 검사를 main CI의 Chromium 작업에 연결했다. 동�
 
 각 행은 그 단계의 담당자에게 넘길 수 있는 작업 단위다. 증거에는 소스 SHA, 채널·기기·언어, 테스트 입력, 기대값과 실제 결과를 적는다. 최종 통과 전에 결함이 남으면 [문제 대장](../remaster/ISSUE_REGISTER.md)에 항목·영향·재검 조건을 추가한다.
 
+- [x] 2·6단계 국내 단건 표본. 신년운세 1건의 지급 보류와 복구, 새 로그인 세션에서 보관함 원문 두 번 재열람, 검수함의 이름 마스킹·장 순서를 연결했다. [합성 주문 회귀](../../__tests__/worker/new-year-order-journey.test.js)
+- [x] 2·6단계 웹 PayPal 표본. 최초 견적 USD 22.20으로 승인된 주문 1건에 지급권 쓰기 실패와 모델 503을 차례로 주입했다. 같은 주문에서 재지급 1건, 완료 안내 1건, 7장 원문의 재열람 해시와 검수함 마스킹을 확인했다. [합성 주문과 읽기 전용 감사](../remaster/PAYMENT_AUDIT.md#2026-12-05-신년운세-paypal-단건-주문)
+
 | 단계 | 담당 | 다음 행동과 완료 증거 |
 |---|---|---|
 | [x] 1 서비스 목록 | 서비스 오너 | 133개 진입과 176개 판매 키의 기준 원장이 있다. 상품·경로가 변경될 때 `node docs/remaster/build-service-inventory.mjs --check`로 차이를 찾아 서비스별 지원 채널과 매핑을 갱신한다. [원장](../remaster/SERVICE_INVENTORY.md) |
-| [ ] 2 결제와 전달 | 결제 개발·운영 | 합성 구매 567건과 결제 V2 999건에서 출발한다. PortOne/KG, PayPal, 월정석·이용권, 토스, Play별로 승인→지급→생성→저장→고객 재열람→통지를 같은 주문으로 추적한다. 중복 이벤트·취소·응답 유실·저장 실패·일시 장애와 계정 전환을 재현한다. 채널 샌드박스 영수증, 승인받은 기간의 비식별 실제 주문 수·미전달 수·복구 결과와 예산/경보 수신이 종료 근거다. [주문 감사](../remaster/PAYMENT_AUDIT.md) |
+| [ ] 2 결제와 전달 | 결제 개발·운영 | 국내 단건과 웹 PayPal의 신년운세 표본을 완료했다. 월정석·이용권, 토스, Play에서 승인 또는 차감부터 지급·생성·저장·고객 재열람·통지를 같은 거래로 추적한다. 중복 이벤트·취소·응답 유실·저장 실패와 계정 전환을 재현한다. 채널 샌드박스 영수증, 승인받은 기간의 비식별 실제 주문 수·미전달 수·복구 결과와 예산/경보 수신이 종료 근거다. [주문 감사](../remaster/PAYMENT_AUDIT.md) |
 | [ ] 3 운명학 계산 | 계산 개발·체계별 감수자 | `npm.cmd run verify:korean-calendar-kasi-samples`부터 재현한다. 절기·자시·음력/윤달·해외 DST, 자미 12궁·사화, 숙요 27/28과 관계 방향, 베다 분할차트·대시, 서양/호라리·프라슈나의 질문 시각과 장소를 독립 명반과 대조한다. 기준 학파·시각계·허용 오차·판정자와 예외를 남긴다. [계산 근거](../remaster/FORTUNE_LOGIC_AUDIT.md) |
 | [ ] 4 정적 원고 | 콘텐츠 편집자 | 고정 입력의 계산 근거와 실제 문장을 대조한다. 타로 전체 카드·배치와 사주·점성술의 대표/경계 조합에서 반복·단정·원인 설명·행동 조언을 검토한다. 기존 원고를 보관함에서 다시 읽어 원문이 같음을 확인한다. `node scripts/build-tarot-master-data.mjs --check`와 판본별 편집자 검수표를 남긴다. [편집 기록](../remaster/FORTUNE_LOGIC_AUDIT.md) |
 | [ ] 5 유료 상담 품질 | 프롬프트·편집·상품 담당 | 38개 전달 계약에서 상품·마스터·지원 언어별 필수장, 입력 반영, 계통별 근거, 안전 조언과 끊김을 검수한다. 초융합은 독립 해석과 공통·상충 결론을 비교한다. 동의받은 비식별 저장 표본을 먼저 읽고 상품별 토큰·비용·재시도와 독자 평가를 연결한다. 흑월 27/27장 실험은 해당 상품 표본으로 보존한다. [품질 감사](../remaster/LLM_QUALITY_AUDIT.md) · [흑월 개별 근거](heukwol-v3-reliability-2026-12-03.md) |
-| [ ] 6 운영자 검수 | 관리자 개발·개인정보 담당 | `/admin/result-review/`에서 성공·진행·실패·미전달을 찾고 사유·상품·기간·모델·판본·실비·프롬프트 개선 경로를 추적한다. 기존 10개 상품의 읽기·마스킹·감사 로그를 재현한다. 내부 메모는 고객 원본과 별도 권한·보유기간을 결정한 뒤 구현한다. 회원·무권한 계정의 접근 차단까지 증빙한다. [검수함 계약](../context/result-review.md) |
+| [ ] 6 운영자 검수 | 관리자 개발·개인정보 담당 | 국내 단건과 웹 PayPal의 지급 보류·복구는 주문 조회에서, 완료한 7장의 마스킹·순서·권한은 결과 검수함에서 확인했다. PayPal의 생성 중단은 같은 결과 ID의 읽기 전용 주문 감사와 배달 작업으로 대조했다. 다른 상품의 진행·미전달, 판본·실비와 프롬프트 개선 경로가 남았다. 내부 메모는 권한·보유기간 결정이 선행된다. [검수함 계약](../context/result-review.md) |
 | [ ] 7 두 브랜드 | 디자인·접근성 | TOP5 검사는 위에서 완료했다. 다음은 일기 기록 카드, 상담 입구, 결제 요약, 보관함, 오류 모달이다. `html[data-cd-theme=neo]`, 레거시 `body.neo-mode`, 영냥이 전용 밤 토큰을 각각 검사한다. 작은 보조문구·배지·선택·오류·포커스와 그라데이션을 실측해 화면별 최저값·전후 캡처를 남긴다. [디자인](../remaster/DESIGN_SYSTEM.md) |
 | [ ] 8 화면과 탐색 | 프런트·QA | 133개 서비스의 지원 채널마다 진입→입력→결과→뒤로가기·재접속→보관함을 확인한다. `/`, `/ggulggul/`, `/yeongnyangi/`, `/entry-webtoon/`, `/consultations/tea/`, `/yeongnyangi/season-1/prologue/`부터 320·360·390·412·768·1024·1440·1920px의 주요 CTA·스크롤·키보드와 가로 넘침을 기록한다. 비지원·미검증 조합은 구분한다. [서비스별 기록](../remaster/SERVICE_JOURNEYS.md) |
 | [ ] 9 웹툰·캐릭터 | 작가·콘텐츠 QA | 기존 14편 130컷과 대체텍스트 수정 21곳을 기준으로 공식 원화, 등장 순서·의상·소품 연속성을 작가가 확인한다. 레시피 40편·양조 3편, 월하연화와 오늘/타로 동적 뷰어의 컷·대사·이어보기·마지막 CTA를 별도 검수한다. [컷별 대조표](../remaster/WEBTOON_ASSET_AUDIT.md) |

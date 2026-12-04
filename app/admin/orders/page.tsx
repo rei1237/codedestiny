@@ -115,7 +115,6 @@ export default function AdminOrdersPage() {
   const [debouncedEmail, setDebouncedEmail] = useState("");
   const [status, setStatus] = useState("");
   const [paymentType, setPaymentType] = useState("");
-  // 지급 보류(delivery_failed_manual_review) — 프로필 선택 대기 주문 포함. 서버가 허용값만 받는다.
   const [heldOnly, setHeldOnly] = useState(false);
   const [page, setPage] = useState(1);
 
@@ -151,7 +150,7 @@ export default function AdminOrdersPage() {
       if (debouncedEmail.trim()) params.set("email", debouncedEmail.trim());
       if (status) params.set("status", status);
       if (paymentType) params.set("paymentType", paymentType);
-      if (heldOnly) params.set("failureCode", "delivery_failed_manual_review");
+      if (heldOnly) params.set("fulfillment", "held");
       params.set("page", String(page));
       const data = await adminFetch<ListResponse>(`/api/admin/orders?${params.toString()}`);
       setList(data);
