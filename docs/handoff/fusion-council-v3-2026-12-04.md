@@ -1,6 +1,6 @@
 ---
 status: in-progress
-updated: 2026-12-04
+updated: 2026-12-05
 next: origin/main CI 가 초록으로 돌아오면 이 워크트리에서 git fetch → origin/main 재머지(충돌 시 sitemap:generate) → check:pre-push → git push origin HEAD:main → 워크트리 배수
 ---
 
@@ -28,7 +28,8 @@ next: origin/main CI 가 초록으로 돌아오면 이 워크트리에서 git fe
 - 플래그 `FUSION_COUNCIL_V3_ENABLED`, `YEONGNYANGI_LIFE_ACCURACY_V2_ENABLED` 기본 OFF. OFF 해시 고정: 초융합 46f71936…/a545cd12…, 영냥이 d2159aba…/abf21790….
 - 커밋된 워크트리에서는 check:fast 가 "변경 없음"으로 건너뛴다 → `--base=<SHA>` 로 check-changed 를 직접 돈다.
 - worker/yeongnyangi 수정 시 sitemap-lastmod 서명이 바뀐다 → 머지 뒤 `npm run sitemap:generate`.
-- live 스크립트의 "최종 N자"는 `countFusionFortuneVisibleText`(worker/lib/fusion-fortune.js) 가 심화·영역 장을 빼서 과소. 실제 판정은 `countFusionReportBodyChars`.
+- live 스크립트의 "최종 N자"는 2026-12-05부터 `countFusionReportBodyChars`·premium 하한으로 판정(이전엔 `countFusionFortuneVisibleText` 라 과소). 계획 문구 "6묶음/3묶음"은 아직 v3 를 반영하지 않음(보고만).
+- 백슬래시가 든 코드 수정은 Edit 도구로(heredoc·node -e 가 \n·\d 를 깨뜨림).
 
 ## 실호출 결과 (2026-12-04, 1회)
 - 산출물: D:\Development\code-destiny\Claude outputs\live-2026-12-04\fusion-council-v3-2026-12-04T10-42-06-925Z.{md,json}
@@ -40,6 +41,7 @@ next: origin/main CI 가 초록으로 돌아오면 이 워크트리에서 git fe
 - [x] 1~7 근거층·커버리지·v3·영냥이·검증기·UI·비용표
 - [x] 8a 초융합 이어쓰기+심화 장 6개, 8b 오마카세 이어쓰기+근거 슬롯
 - [x] 8d 초융합 실호출 1회
-- [ ] main 초록 확인 → 재머지 → push → CI 1회 확인
+- [x] 8e (2026-12-05 "권장안으로 마지막까지") v3 소챕터 body 분할 조립(lib/fusion-council/council-v3.mjs assembleCouncilV3Response)·최종 근거 rationaleParts·영역 장 1장 1호출(FUSION_DOMAIN_SPLIT_GROUP_SPECS, +3호출)·live 지표 countFusionReportBodyChars 로 교체. jest 23+244, node --test 26, mock 평가 통과. 원가 §B6: 현실 +132~287원(한도 안), 🔴 하드 상한 +약 496원 > 승인 +420원 → 플래그 ON 전 사용자 결정 필요((a) +500원 승인 / (b) 이어쓰기 2→1회, 상한 약 430원)
+- [ ] main 초록 확인 → 재머지 → push → CI 1회 확인 (2026-12-05 재확인: origin/main eb1add3f9d PR CI run 47300929144 여전히 failure, 새 커밋 없음 → 보류)
 - [ ] 워크트리 배수, scratchpad 로그·캡처 삭제
-- [ ] 사용자 결정 대기: 분량 추가 개선 방향(이어쓰기 상한↑ / 필드당 호출 분할 / 모델 평가), live 지표 결함 수정, 오마카세 실호출, 플래그 ON·운영 배포
+- [ ] 사용자 결정 대기: §B6 하드 상한 초과 처리((a)/(b)), 효과 측정 실호출 1회(새 정확 승인 필요), 오마카세 실호출, 플래그 ON·운영 배포
