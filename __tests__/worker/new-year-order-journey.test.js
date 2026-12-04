@@ -8,7 +8,6 @@ jest.setTimeout(60000);
 const ownerId = '64b000000000000000000081';
 const otherId = '64b000000000000000000082';
 const reviewerId = '64b000000000000000000083';
-const requestId = 'synthetic-new-year-order-20261204';
 const featureKey = 'new-year-ai-consultation';
 const customerName = '가상고객';
 const digest = value => createHash('sha256').update(value, 'utf8').digest('hex');
@@ -18,6 +17,7 @@ const env = {
   APP_ENV: 'staging', STAGING_LLM_MOCK_ENABLED: '1', WORKERS_AI_ENABLED: 'false',
   JWT_ACCESS_SECRET: 'synthetic-order-journey-jwt-secret',
   PORTONE_STORE_ID: 'store-test', PORTONE_CHANNEL_KEY: 'channel-test', PORTONE_API_SECRET: 'test',
+  PAYPAL_ENABLED: '1', PORTONE_PAYPAL_CHANNEL_KEY: 'paypal-test', PORTONE_WEBHOOK_SECRET: 'synthetic-webhook',
   RESULT_REVIEW_ENABLED: '1', RESULT_REVIEW_ADMIN_IDS: reviewerId,
   GGUL_DELIVERY_QUEUE: { send: async body => { messages.push(body); } },
 };
@@ -47,6 +47,9 @@ async function payload(response, status = 200) {
   if (response.status !== status) throw new Error(`Expected HTTP ${status}, received ${response.status}: ${JSON.stringify(data)}`);
   return data;
 }
+const admin = (query, user = reviewerId) => handleAdminRoutes(request('/api/admin/' + query, user), env);
+const archive = (path, user = ownerId) => handleRecordRoutes(request('/api/records' + path, user), env);
+
 beforeAll(async () => {
   const dbModule = await import('../../worker/lib/db.js');
   mongoose = dbModule.mongoose;
@@ -86,6 +89,7 @@ beforeEach(async () => {
   messages.length = 0;
   provider.mockClear();
   mail.mockClear();
+  globalThis.fetch.mockClear();
   jest.setSystemTime(new Date('2026-12-04T03:00:00Z'));
   for (const id of [ownerId, otherId, reviewerId]) {
     const user = { _id: new mongoose.Types.ObjectId(id), email: id + '@example.invalid', role: id === reviewerId ? 'admin' : 'user', name: customerName, points: 90 };
@@ -95,19 +99,23 @@ beforeEach(async () => {
 });
 afterAll(() => { jest.useRealTimers(); jest.restoreAllMocks(); mongoose.connection.db = previousDb; });
 
-test('one approved new-year order is visible while held, recovers once, and reopens its stored and masked chapters', async () => {
-  const admin = (query, user = reviewerId) => handleAdminRoutes(request('/api/admin/' + query, user), env);
-  const archive = (path, user = ownerId) => handleRecordRoutes(request('/api/records' + path, user), env);
-  const product = resolveProduct({ featureKey });
+async function prepareNewYearInput(requestId) {
   const input = { requestId, idempotencyKey: requestId, year: 2027, locale: 'ko', name: customerName, gender: 'female',
     birthDate: '1991-05-06', birthTimeUnknown: true, calendarType: 'solar', question: '올해 운세가 궁금해요' };
   const gate = await handleNewYearAiRoutes(request('/api/new-year-ai/ensure-access', ownerId, input), env);
   expect(await payload(gate, 402)).toMatchObject({ reason: 'PAYMENT_REQUIRED' });
-  const prepare = await handlePaymentsContext(request('/api/payments/prepare', ownerId, { featureKey, requestId, idempotencyKey: requestId }), env);
-  const orderId = (await payload(prepare, 201)).order.merchantUid;
+}
+
+async function prepareOrder(requestId, paymentMethod, country, status = 201) {
+  const checkout = request('/api/payments/prepare', ownerId, { featureKey, requestId, idempotencyKey: requestId, paymentMethod });
+  if (country) Object.defineProperty(checkout, 'cf', { value: { country } });
+  return (await payload(await handlePaymentsContext(checkout, env), status)).order;
+}
+
+async function recoverHeldOrder(requestId, orderId, approval) {
   const lookup = 'orders?q=' + encodeURIComponent(orderId);
   const heldLookup = lookup + '&fulfillment=held';
-  const pg = jest.fn(async () => ({ paymentId: orderId, status: 'paid', currency: 'KRW', amount: product.priceKRW, paid_at: Date.now() / 1000 }));
+  const pg = jest.fn(async () => ({ paymentId: orderId, status: 'paid', paid_at: Date.now() / 1000, ...approval }));
   const confirm = () => handlePaymentsContext(request('/api/payments/orders/' + orderId + '/confirm', ownerId, {}), env, { pgDeps: { fetchPayment: pg } });
   const grants = store.collection(PurchaseEntitlement.collection.collectionName);
   const failure = jest.spyOn(grants, 'findOneAndUpdate').mockRejectedValueOnce(new Error('Synthetic grant write unavailable'));
@@ -132,14 +140,31 @@ test('one approved new-year order is visible while held, recovers once, and reop
   expect(await payload(await confirm())).toMatchObject({ entitlementStatus: 'granted' });
   expect(pg).toHaveBeenCalledTimes(1);
   expect(grants.rows).toHaveLength(1);
+  return pg;
+}
 
+async function consumeNextMessage(expectRetry = false) {
+  const body = messages.shift();
+  expect(body).toBeDefined();
+  const ack = jest.fn();
+  const retry = jest.fn();
+  await consumeGgulDeliveryQueue({ messages: [{ body, ack, retry }] }, env);
+  if (expectRetry) {
+    expect(ack).not.toHaveBeenCalled();
+    expect(retry.mock.calls).toEqual([[{ delaySeconds: 30 }]]);
+    messages.push(body);
+  } else {
+    expect(retry).not.toHaveBeenCalled();
+    expect(ack).toHaveBeenCalledTimes(1);
+  }
+  jest.setSystemTime(Date.now() + 120000);
+  return body;
+}
+
+async function checkDeliveredOriginal(requestId, orderId, pg) {
   // Process real queue messages, including the duplicate confirmation. Advance only the local clock.
   for (let wave = 0; messages.length && wave < 40; wave++) {
-    const body = messages.shift();
-    const ack = jest.fn(), retry = jest.fn();
-    await consumeGgulDeliveryQueue({ messages: [{ body, ack, retry }] }, env);
-    expect({ body, retry: retry.mock.calls.length, ack: ack.mock.calls.length }).toMatchObject({ retry: 0, ack: 1 });
-    jest.setSystemTime(Date.now() + 120000);
+    await consumeNextMessage();
   }
   expect(messages).toEqual([]);
   expect(rows(Payment)).toHaveLength(1);
@@ -189,12 +214,83 @@ test('one approved new-year order is visible while held, recovers once, and reop
   expect(rows(Payment)).toHaveLength(1);
   expect(rows(PointHistory)).toHaveLength(0);
   expect(rows(User).find(user => String(user._id) === ownerId).points).toBe(90);
-  expect(grants.rows).toHaveLength(1);
-  expect(globalThis.fetch).not.toHaveBeenCalled();
+  expect(rows(PurchaseEntitlement)).toHaveLength(1);
   if (process.env.CD_NEW_YEAR_TRACE === '1') {
+    const [{ paymentAmount, rawPortOne }] = rows(Payment);
     console.info('Synthetic new-year order', { orderId, requestId, jobId: job._id, sessionId: saved.id, originalHash,
+      priceKRW: paymentAmount, approvedAmount: rawPortOne.amount, approvedCurrency: rawPortOne.currency,
       chapterKeys: original.map(section => section.key), completionMails: sent.length });
   }
+  return { jobId: job._id, sessionId: saved.id };
+}
+
+test('one approved new-year order is visible while held, recovers once, and reopens its stored and masked chapters', async () => {
+  const requestId = 'synthetic-new-year-order-20261204';
+  await prepareNewYearInput(requestId);
+  const { merchantUid } = await prepareOrder(requestId);
+  const pg = await recoverHeldOrder(requestId, merchantUid, { currency: 'KRW', amount: resolveProduct({ featureKey }).priceKRW });
+  await checkDeliveredOriginal(requestId, merchantUid, pg);
+  expect(globalThis.fetch).not.toHaveBeenCalled();
+});
+
+function mockExchangeRate(rate) {
+  globalThis.fetch.mockImplementationOnce(async url => {
+    expect(url).toBe('https://api.frankfurter.dev/v2/providers/ecb/rate/krw/usd');
+    return Response.json({ base: 'KRW', quote: 'USD', date: '2026-12-03', rate });
+  });
+}
+
+test('a PayPal new-year order keeps its original USD quote through grant recovery, a generation retry and archive reads', async () => {
+  const requestId = 'synthetic-new-year-paypal-20261205';
+  const priceKRW = resolveProduct({ featureKey }).priceKRW;
+  const rate = 0.00074;
+  const cents = Math.round(priceKRW * rate * 100);
+  await prepareNewYearInput(requestId);
+  mockExchangeRate(rate);
+  const order = await prepareOrder(requestId, 'paypal', 'JP');
+  const orderId = order.merchantUid;
+  const quote = { priceKRW, currency: 'USD', totalAmount: cents, rate, rateDate: '2026-12-03',
+    quotedAt: new Date().toISOString(), source: 'Frankfurter/ECB' };
+  expect(order).toMatchObject({ paymentAmount: priceKRW, paypalChannelKey: env.PORTONE_PAYPAL_CHANNEL_KEY, paypalCharge: quote });
+
+  jest.setSystemTime(Date.now() + 15000);
+  mockExchangeRate(0.00081);
+  const replay = await prepareOrder(requestId, 'paypal', 'JP', 200);
+  expect(replay).toMatchObject({ merchantUid: orderId, paypalCharge: quote });
+  const pg = await recoverHeldOrder(requestId, orderId, {
+    currency: 'USD', amount: cents, storeId: env.PORTONE_STORE_ID, pay_method: 'paypal',
+    rawV2: { channel: { key: env.PORTONE_PAYPAL_CHANNEL_KEY, type: 'TEST' } },
+  });
+  expect(rows(Payment)).toMatchObject([{ merchantUid: orderId, paymentAmount: priceKRW, paymentMethod: 'paypal',
+    metadata: { paypalCharge: quote }, rawPortOne: { paymentId: orderId, currency: 'USD', amount: cents,
+      channelType: 'TEST', storeIdCheck: 'matched', channelCheck: 'matched' } }]);
+
+  // Let the admission messages create the job before interrupting its first section.
+  for (let wave = 0; messages.length && !messages[0].jobId && wave < 40; wave++) await consumeNextMessage();
+  expect(messages[0]).toMatchObject({ jobId: expect.any(String) });
+  provider.mockResolvedValueOnce({ ok: false, status: 503, providerCode: 'GEMINI_UNAVAILABLE' });
+  const { jobId } = await consumeNextMessage(true);
+  const [partial] = rows(NewYearAiConsultation);
+  expect(partial).toMatchObject({ paymentId: orderId, idempotencyKey: requestId, status: 'partial',
+    generationError: { code: 'LLM_PROVIDER_UNAVAILABLE', providerCode: 'GEMINI_UNAVAILABLE', retryable: true } });
+  expect(rows(GgulDeliveryJob)).toMatchObject([{ _id: jobId, userId: ownerId, recordId: partial.id,
+    status: 'pending', code: 'PROVIDER_OR_STORAGE_PENDING' }]);
+  const { joinPaidConsultationOrders } = await import('../../scripts/audit-paid-consultation-delivery.mjs');
+  expect(joinPaidConsultationOrders(rows(Payment), rows(NewYearAiConsultation), [])).toMatchObject([{
+    orderId, paymentStatus: 'paid', results: [{ resultId: partial.id, status: 'partial', failureCode: 'LLM_PROVIDER_UNAVAILABLE' }],
+  }]);
+  expect((await payload(await admin('orders?q=' + orderId))).items).toMatchObject([{ merchantUid: orderId, status: 'paid' }]);
+  expect((await payload(await admin('orders?q=' + orderId + '&fulfillment=held'))).items).toEqual([]);
+  expect((await payload(await archive('/delivery'))).items).toEqual(expect.arrayContaining([expect.objectContaining({ id: jobId, status: 'pending' })]));
+  expect((await payload(await admin('result-review?product=new-year'))).items).toEqual([]);
+  expect((await admin('result-review/detail?product=new-year&id=' + partial._id)).status).toBe(404);
+  expect(mail.mock.calls.filter(([, message]) => message.idempotencyKey === 'ggul-complete:' + jobId)).toHaveLength(0);
+
+  expect(await checkDeliveredOriginal(requestId, orderId, pg)).toEqual({ jobId, sessionId: partial.id });
+  expect(joinPaidConsultationOrders(rows(Payment), rows(NewYearAiConsultation), [])).toMatchObject([{
+    orderId, paymentStatus: 'paid', results: [{ resultId: partial.id, status: 'completed' }],
+  }]);
+  expect(globalThis.fetch).toHaveBeenCalledTimes(2);
 });
 
 test('held orders include manual review and missing V2 grants and respect the order search', async () => {
