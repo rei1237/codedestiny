@@ -4,7 +4,7 @@ import { engineFactPrompt } from './engine-fact-snapshot.js';
 import { FUSION_PREMIUM_VERSION, FUSION_DOMAIN_CHAPTERS, FUSION_DEPTH_CHAPTERS, FUSION_NARRATOR_BY_KEY, isPremiumFusion, isDomainFusion, premiumGroupTarget, premiumLengthFor, premiumTargetsFor } from "../../lib/fusion-premium-report.js";
 import { fusionLocaleLengthScale, FUSION_EXPERT_VERSION, FUSION_SYSTEM_KEYS, buildFusionEvidenceCrossCheck, fusionEvidenceReferences } from "./fusion-expert-contract.js";
 import { fusionVoiceText, fusionCouncilVoiceText, fusionCouncilSpeakerStyleLines, FUSION_COUNCIL_V3_VOICE_COMMON } from "./expert-character-persona-text.js";
-import { isFusionCouncilV3, councilDepthTail, COUNCIL_OPINION_SCHEMA, COUNCIL_SCHEMA, COUNCIL_SPEAKERS, COUNCIL_LIMITS, councilStageOneTail, councilIntegrationTail, councilVerdictTail, councilFocusLines, fusionCouncilEvidenceFor, councilV3ContentDescriptor } from "../../lib/fusion-council/council-v3.mjs";
+import { isFusionCouncilV3, councilDepthTail, COUNCIL_OPINION_SCHEMA, COUNCIL_SCHEMA, COUNCIL_SPEAKERS, COUNCIL_LIMITS, councilStageOneTail, councilIntegrationTail, councilVerdictTail, councilFocusLines, fusionCouncilEvidenceFor, councilV3ContentDescriptor, councilV3BodyDescriptor, councilV3VerdictPartDescriptor, COUNCIL_V3_BODY_INSTRUCTION, COUNCIL_V3_SUBCHAPTER_MIN, COUNCIL_V3_VERDICT_PARTS } from "../../lib/fusion-council/council-v3.mjs";
 import { COUNCIL_DOMAINS, OPINION_STANCES, OPINION_STRENGTHS } from "../../lib/fusion-council/opinion-schema.mjs";
 import { sajuTemperamentPromptLines } from './saju-temperament.js';
 import { expertSubchapterPromptLines } from './expert-subchapter-prompt.js';
@@ -387,6 +387,27 @@ export const FUSION_DOMAIN_GROUP_SPECS = Object.freeze(Object.entries(DOMAIN_GRO
 }));
 
 /**
+ * v3 전용 영역 그룹: 장 하나 = 호출 하나(2026-12-05). v2 묶음(재물+직업 등 두 장 한 호출)은 2026-12-04 실호출에서
+ * 호출당 출력 약 1.4k 토큰에서 멈춰 두 장이 나란히 짧았다. id 가 v2 묶음과 겹치지 않아 v2 시도 기록·복구 id 는 그대로다.
+ */
+export const FUSION_DOMAIN_SPLIT_GROUP_SPECS = Object.freeze(FUSION_DOMAIN_CHAPTERS.map((chapter) => {
+  const meta = DOMAIN_GROUP_META[chapter.group];
+  return Object.freeze({
+    id: `domain${chapter.id[0].toUpperCase()}${chapter.id.slice(1)}`,
+    stage: 2,
+    optional: true,
+    label: chapter.label,
+    stageLabel: chapter.label,
+    keys: Object.freeze([chapter.key]),
+    minChars: Object.freeze({ [chapter.key]: Math.round(chapter.target * 0.72) }),
+    targetChars: chapter.target,
+    systems: Object.freeze([]),
+    narrator: chapter.narrator,
+    focus: `${meta.focus} — 이 요청은 "${chapter.label}" 장 하나만 쓴다.`,
+  });
+}));
+
+/**
  * v3 전용 체계 심화 그룹(1단계, optional). 본 체계 장과 같은 체계 데이터를 보지만 signals·opinions 는 내지 않는다
  * (fusionSignalSystems) — 회의 안건·교차 검증은 본 체계 장 하나만 낸다. 시도를 다 쓰면 그 장만 빠지고 배달은 막지 않는다.
  */
@@ -411,7 +432,7 @@ export const fusionSignalSystems = (group) => (group?.depth ? [] : group?.system
 export function fusionGroupSpecsFor(context = {}) {
   if (!isDomainFusion(context)) return FUSION_SECTION_GROUP_SPECS;
   return isFusionCouncilV3(context)
-    ? [...FUSION_SECTION_GROUP_SPECS, ...FUSION_DEPTH_GROUP_SPECS, ...FUSION_DOMAIN_GROUP_SPECS]
+    ? [...FUSION_SECTION_GROUP_SPECS, ...FUSION_DEPTH_GROUP_SPECS, ...FUSION_DOMAIN_SPLIT_GROUP_SPECS]
     : [...FUSION_SECTION_GROUP_SPECS, ...FUSION_DOMAIN_GROUP_SPECS];
 }
 
@@ -852,6 +873,12 @@ export function buildFusionFortunePrompt({ context = {} } = {}) {
   if (domainCovered.length !== FUSION_DOMAIN_CHAPTERS.length || FUSION_DOMAIN_CHAPTERS.some((chapter) => !domainCovered.includes(chapter.key))) {
     throw new Error("FUSION_DOMAIN_GROUP_SPECS mismatch");
   }
+  const splitIds = FUSION_DOMAIN_SPLIT_GROUP_SPECS.map((group) => group.id);
+  const splitKeys = FUSION_DOMAIN_SPLIT_GROUP_SPECS.flatMap((group) => group.keys);
+  if (new Set(splitIds).size !== splitIds.length || splitIds.some((id) => FUSION_DOMAIN_GROUP_SPECS.some((group) => group.id === id))
+    || splitKeys.length !== domainCovered.length || domainCovered.some((key) => !splitKeys.includes(key))) {
+    throw new Error("FUSION_DOMAIN_SPLIT_GROUP_SPECS mismatch");
+  }
 }
 
 export { EXPERT_CONTRACTS, SECTION_WRITING_RULES };
@@ -1052,6 +1079,13 @@ function fusionCouncilV3Schema(geminiSchema, group) {
     opinions.items.properties.stance.enum = [...OPINION_STANCES];
     opinions.items.properties.strength.enum = [...OPINION_STRENGTHS];
   }
+  // 소챕터 body 를 받는 장은 최소 3개를 요구한다(본문을 한 소챕터에 몰아 짧게 끝내지 않게). 근거 조각도 같다.
+  for (const property of Object.values(geminiSchema.properties || {})) {
+    const chapters = property?.properties?.subchapters;
+    if (chapters?.items?.properties?.body) chapters.minItems = COUNCIL_V3_SUBCHAPTER_MIN;
+    const parts = property?.properties?.rationaleParts;
+    if (parts) { parts.minItems = COUNCIL_V3_VERDICT_PARTS; parts.maxItems = COUNCIL_V3_VERDICT_PARTS + 1; }
+  }
   const council = geminiSchema.properties.council;
   if (council) {
     council.properties.turns.items.properties.speaker.enum = [...COUNCIL_SPEAKERS];
@@ -1081,6 +1115,23 @@ function buildExpertGroupPrompt(context, group, prior, extraInstruction, schemaI
       if (!responseSchema[key]?.content) continue;
       responseSchema[key].subchapters = [{ title: "string (고객 질문에 맞춘 소제목)", start: "number (content를 빈 줄로 나눈 문단의 시작 인덱스, 0부터)", end: "number (마지막 문단 다음 인덱스)", questionIds: ["string (상담 계획의 q1 등)"], evidenceKeys: ["string (제공된 근거 경로)"], artKey: `string (${subchapterArtKey(group, key)})` }];
     }
+    // v3(2026-12-05): 장 본문을 한 필드로 받지 않고 소챕터별 body 로 받는다 — 서버가 content·start/end 를 조립한다
+    // (assembleCouncilV3Section). 최종 판정 근거도 조각으로 받는다. v2 스키마는 바이트 그대로다.
+    if (councilV3) {
+      const targets = premiumTargetsFor(context);
+      for (const key of group.keys) {
+        const section = responseSchema[key];
+        if (!targets[key] || !section || typeof section !== "object") continue;
+        if (section.content && Array.isArray(section.subchapters)) {
+          const { title, questionIds, evidenceKeys, artKey } = section.subchapters[0];
+          delete section.content;
+          section.subchapters = [{ title, body: councilV3BodyDescriptor(targets[key]), questionIds, evidenceKeys, artKey }];
+        } else if (key === "finalVerdict" && section.rationale) {
+          delete section.rationale;
+          section.rationaleParts = [councilV3VerdictPartDescriptor(targets[key])];
+        }
+      }
+    }
   }
   // V2 comparisons use referenced conclusions; no generated score chart.
   delete responseSchema.visualization;
@@ -1099,7 +1150,9 @@ function buildExpertGroupPrompt(context, group, prior, extraInstruction, schemaI
   const own = group.stage === 1 ? Object.fromEntries(group.systems.map((key) => [key, safeContext.systems[key]])) : null;
   const premiumInstructions = isPremiumFusion(context) ? [
     "질문에 바로 답한다. executiveSummary와 finalVerdict.headline은 우선 권고를 먼저 밝히고 이유를 잇는다. 선택 질문에는 먼저 권하는 선택과 전환 조건, 가능성 질문에는 근거가 지지하는 방향, 시기 질문에는 계산된 기간을 답한다. 알 수 없는 사실은 그 한계를 분명히 말한다. 질문을 반복하거나 성격 설명으로 답을 미루지 않는다. 여러 질문은 빠짐없이 각각 결론 → 근거 → 행동 → 확인 기준과 판단 전환 조건으로 답한다.",
-    `프리미엄 상담: 본문 전체 ${formatChars(premiumLength.targetMin)}~${formatChars(premiumLength.targetMax)}자 편집 목표. 이 그룹의 목표 분량을 실제 근거와 서로 다른 생활 장면, 선택 조건으로 채운다. 모든 문단을 빈 줄로 구분한다. 각 content는 근거 밀도에 따라 2~6개 소챕터로 유동적으로 나누며 subchapters의 start/end가 0부터 마지막 문단까지 중복·누락 없이 덮어야 한다. 본문을 메타데이터에 복사하지 않는다.`,
+    councilV3
+      ? `프리미엄 상담: 본문 전체 ${formatChars(premiumLength.targetMin)}~${formatChars(premiumLength.targetMax)}자 편집 목표. 이 그룹의 목표 분량을 실제 근거와 서로 다른 생활 장면, 선택 조건으로 채운다. ${COUNCIL_V3_BODY_INSTRUCTION}`
+      : `프리미엄 상담: 본문 전체 ${formatChars(premiumLength.targetMin)}~${formatChars(premiumLength.targetMax)}자 편집 목표. 이 그룹의 목표 분량을 실제 근거와 서로 다른 생활 장면, 선택 조건으로 채운다. 모든 문단을 빈 줄로 구분한다. 각 content는 근거 밀도에 따라 2~6개 소챕터로 유동적으로 나누며 subchapters의 start/end가 0부터 마지막 문단까지 중복·누락 없이 덮어야 한다. 본문을 메타데이터에 복사하지 않는다.`,
     ...expertSubchapterPromptLines({ feature: "초융합 전문가 상담", schemaMode: "metadata" }),
     "각 체계는 기질·전문 구조·생활 적용·질문에 대한 판단·한계를 구분하는 독립 상담이다. 통합 장은 앞 장의 재서술 없이 일치·상충·선택 조건을 비교한다. 소챕터는 질문의 답 → 실제 계산 근거 → 생활에서 드러나는 행동 → 예외/주의 → 실천과 확인 기준으로 전개한다. 타고난 기질과 현재 감정을 구별하고, 장점이 부담으로 바뀌는 조건을 설명한다. 없는 과거 사건·상처·상대의 속마음은 만들지 않는다. 선택지별 이득·부담·전환 조건을 비교하고, 실행 계획은 지금 할 일·확인할 조건·멈출 신호를 담는다. 생활 계획 날짜와 계산으로 해석한 시기를 구분한다.",
     domainKeys.length ? [`영역별 상담 장이다. 체계 장을 다시 쓰지 말고, 이 분야의 질문에 여러 체계(사주·자미두수·베다점·숙요점·점성술·타로)의 근거를 교차해 답한다. ${context.questionReportVersion === 1 ? "그 분야를 설명할 수 있는 체계의 계산 근거만 골라 쉬운 말로 풀고, 해당 체계가 판단할 수 없는 부분을 밝힌다. 서로 다른 체계를 수만 채워 나열하는 일을 피하고," : "장마다 근거 체계를 세 개 이상 이름으로 인용하고,"} 고객 질문과 직접 닿지 않는 분야여도 일반론이 아니라 이 사람의 근거로 쓴다. consultationPlan 질문 중 이 분야와 닿는 것을 questionIds로 연결하고, 직접 닿는 질문이 없으면 가장 가까운 질문 하나를 연결한다.`, ...domainKeys.map((key) => DOMAIN_CHAPTER_GUIDES[key])].join("\n") : "",
@@ -1140,7 +1193,7 @@ function buildExpertGroupPrompt(context, group, prior, extraInstruction, schemaI
       const chapters = geminiSchema.properties[key]?.properties?.subchapters;
       if (!chapters) continue;
       chapters.minItems = 1; chapters.maxItems = 6;
-      chapters.items.properties.start.type = "INTEGER"; chapters.items.properties.end.type = "INTEGER";
+      if (chapters.items.properties.start) { chapters.items.properties.start.type = "INTEGER"; chapters.items.properties.end.type = "INTEGER"; }
       chapters.items.properties.questionIds.minItems = 1;
       chapters.items.properties.questionIds.items.enum = (prior?.consultationPlan?.questions || [1,2,3,4,5].map(n => ({id:`q${n}`}))).map(q => q.id);
       if (references.length) chapters.items.properties.evidenceKeys.items.enum = references;

@@ -10,7 +10,7 @@ import { fusionEvidenceReferences, fusionLocaleLengthScale, fusionExpertEvidence
 import { tokensRequiredForChars } from "./llm-budget.js";
 import { fusionVoiceDrift, fusionCouncilVoiceDrift } from "./expert-character-persona-text.js";
 import { applyFusionCouncilQuality, councilDebateMetrics, councilDebateReasons } from "./fusion-council-quality.js";
-import { isFusionCouncilV3, FUSION_PREMIUM_V3, shouldPinFusionCouncilV3, normalizeSectionOpinions, fusionCouncilTiming, normalizeFusionCouncil, synthesizeCouncilReading, fusionCouncilEvidenceFor, councilV3ExtraChars, councilV3FieldFloor, COUNCIL_V3_CONTINUATION_LIMIT, COUNCIL_V3_CONTINUATIONS_PER_REQUEST, COUNCIL_CONTINUATION_SCHEMA, councilContinuationAttemptId, councilContinuationInstruction, appendCouncilContinuation } from "../../lib/fusion-council/council-v3.mjs";
+import { isFusionCouncilV3, FUSION_PREMIUM_V3, shouldPinFusionCouncilV3, normalizeSectionOpinions, fusionCouncilTiming, normalizeFusionCouncil, synthesizeCouncilReading, fusionCouncilEvidenceFor, councilV3ExtraChars, councilV3FieldFloor, COUNCIL_V3_CONTINUATION_LIMIT, COUNCIL_V3_CONTINUATIONS_PER_REQUEST, COUNCIL_CONTINUATION_SCHEMA, councilContinuationAttemptId, councilContinuationInstruction, appendCouncilContinuation, assembleCouncilV3Response } from "../../lib/fusion-council/council-v3.mjs";
 import { isFusionGroupPlanV2, shouldPinFusionGroupPlanV2, FUSION_GROUP_PLAN_VERSION, FUSION_PLAN2_REPAIR_LIMIT, FUSION_PLAN2_REQUOTE_LIMIT, FUSION_PLAN2_SCRUB_KEEP_RATIO, scrubFusionGroupValue, dedupeFusionFieldSentences, normalizeFusionPlan2Subchapters, fallbackFusionConsultationPlan, fusionPlan2QuestionOwner, fusionRequotedSentences, fusionCrossRepeatSentences, boundedFusionScrub, fusionSoftIssueHint } from "./fusion-group-plan.js";
 import { FusionFortuneGenerationAttempt } from "./models.js";
 import { countPaidReportBodyChars, PAID_REPORT_MIN_BODY_CHARS } from "./paid-report-quality.js";
@@ -1553,7 +1553,8 @@ export async function generateFusionFortuneWithRealLLM({
     if (!parsed.ok) return { ok: false, group, issue: "parse_failed" };
     // 🔴 검증·분량 계수보다 **먼저** 공백 런을 접는다. 안 접으면 공백만 9만 자인 본문이 그룹
     //    검증을 통과해 총 분량 상한을 넘기고, 유료 사용자에게 품질 저하 고지가 나간다(8차 실측).
-    const rawPicked = pickKeys(parsed.value, group.keys);
+    // v3: 소챕터 body·근거 조각을 content·rationale 로 먼저 조립한다(공백 정규화·검증은 조립된 본문을 본다).
+    const rawPicked = isFusionCouncilV3(context) ? assembleCouncilV3Response(pickKeys(parsed.value, group.keys)) : pickKeys(parsed.value, group.keys);
     const picked = normalizeFusionProseWhitespace(rawPicked);
     if (appliedHistory && typeof picked.finalVerdict?.rationale === "string") {
       group.keys.forEach(key => personalizedKeys.add(key));

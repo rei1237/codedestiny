@@ -87,6 +87,32 @@ describe("v3 prompt: same prefix, instructions appended at the end", () => {
       expect(p.userPrompt).toContain(`${group.keys[0]} 커버리지 초점`);
     }
   });
+  // 🔴 2026-12-05: Flash 는 문자열 필드 하나를 약 1.4k 토큰에서 끝낸다. v3 는 소챕터 body·근거 조각을 받고 영역 장을 한 호출에 하나씩 쓴다.
+  it("asks v3 for per-subchapter bodies and one call per domain chapter, leaving v2 untouched", () => {
+    const stage2 = fusionGroupsForStage(2, v3);
+    const domain = stage2.filter((group) => group.id.startsWith("domain"));
+    expect(domain.map((group) => group.id)).toEqual(["domainNature", "domainLifeCycle", "domainLove", "domainMarriage", "domainWealth", "domainCareer", "domainHealth", "domainRelations"]);
+    expect(domain.every((group) => group.keys.length === 1 && group.optional)).toBe(true);
+    expect(fusionGroupsForStage(2, plan2).map((group) => group.id)).toContain("domainNeo");
+    for (const group of [...fusionGroupsForStage(1, v3), ...stage2]) {
+      const prompt = buildFusionSectionGroupPrompt({ context: v3, group, priorSections: v3Prior, schemaInPrompt: false });
+      for (const key of group.keys) {
+        const section = prompt.geminiSchema.properties[key];
+        if (section?.properties?.subchapters) {
+          expect([key, section.properties.content, section.properties.subchapters.items.properties.start]).toEqual([key, undefined, undefined]);
+          expect(section.properties.subchapters.items.properties.body.description).toMatch(/약 \d[\d,]*자 목표, 최소/);
+          expect(section.properties.subchapters.minItems).toBe(3);
+        }
+        if (key === "finalVerdict") {
+          expect(section.properties.rationale).toBeUndefined();
+          expect(section.properties.rationaleParts.minItems).toBe(3);
+        }
+      }
+    }
+    const plan2Saju = buildFusionSectionGroupPrompt({ context: plan2, group: fusionGroupsForStage(1, plan2).find((group) => group.id === "saju"), priorSections: prior });
+    expect(plan2Saju.geminiSchema.properties.sajuSection.properties.content).toBeTruthy();
+    expect(plan2Saju.geminiSchema.properties.sajuSection.properties.subchapters.items.properties.body).toBeUndefined();
+  });
   // 🔴 2026-12-04 실호출: 통합 묶음이 Flash 400 "too many states". 실제 근거 키 이름·개수로 v3 전송 스키마를 잰다.
   it("keeps every v3 schema under the council enum budget with only the speaker enum on the council", () => {
     const keys = { saju: ["usefulGod", "unfavorableGod", "majorLuck", "yearlyLuck", "natalInteractions", "seasonalBalance", "gyeokguk", "hiddenStemExposures"], ziwei: ["palaces", "lifePalace", "bodyPalace", "fourTransformations", "majorLuck", "minorLuck", "yearlyLuck", "sanFangSiZheng", "bureau"], vedic: ["lagna", "moon", "moonNakshatra", "houses", "transits", "dasha"], sukuyo: ["birth", "target", "targetDate", "dayFortune"], astrology: ["planets", "houseCusps", "houseSystem", "aspects", "ascendant", "midheaven", "transits"] };
@@ -169,7 +195,8 @@ describe("neo v3 voice", () => {
 });
 
 describe("v3 mock generation delivers with and without a council", () => {
-  function payload(group, context, { council, unsafe = "", ratio = 0 } = {}) {
+  const SEP = "\n\n";
+  function payload(group, context, { council, unsafe = "", ratio = 0, bodies = false } = {}) {
     const out = {};
     const prose = (seed, n) => { const lines = []; for (let i = 0; lines.join("\n\n").length < n; i++) lines.push(`${seed}의 ${i}번째 장면에서는 준비와 책임의 근거를 살펴 역할을 나누고, 비교한 조건을 기록하여 스스로 확인할 다음 행동을 정합니다.`); return lines.join("\n\n"); };
     for (const key of group.keys) {
@@ -185,6 +212,16 @@ describe("v3 mock generation delivers with and without a council", () => {
       const count = content.split("\n\n").length;
       out[key] = { title: "질문에 맞춘 " + key, content, keyPoints: ["준비의 범위", "책임의 조건", "행동의 기준"], subchapters: Array.from({ length: 4 }, (_, i) => ({ title: `${key} ${i + 1}번째 확인`, start: Math.floor(i * count / 4), end: Math.floor((i + 1) * count / 4), questionIds: [`q${i % 3 + 1}`], evidenceKeys: refs, artKey: system })), signals: [{ domain: "work", period: "current", stance: "adapt", summary: "준비할 조건을 확인해요", evidenceKeys: refs }], luckyActions: ["기록", "비교", "확인"], cautionPatterns: ["재촉", "과장", "단정"] };
       if (group.stage === 1) out[key].opinions = [opinion(system, unsafe ? { claim: `상대는 ${unsafe}` } : {}), opinion(system)];
+      if (bodies) {
+        const paragraphs = content.split(SEP);
+        out[key].subchapters = out[key].subchapters.map(({ start, end, ...meta }) => ({ ...meta, body: paragraphs.slice(start, end).join(SEP) }));
+        delete out[key].content;
+      }
+    }
+    if (bodies && out.finalVerdict) {
+      const paragraphs = out.finalVerdict.rationale.split(SEP);
+      out.finalVerdict.rationaleParts = [0, 1, 2].map((i) => paragraphs.slice(Math.floor(i * paragraphs.length / 3), Math.floor((i + 1) * paragraphs.length / 3)).join(SEP));
+      delete out.finalVerdict.rationale;
     }
     if (group.id === "integration" && council) out.council = council;
     return out;
@@ -214,6 +251,19 @@ describe("v3 mock generation delivers with and without a council", () => {
     expect(generated.result.councilEvidence.opinions.length).toBeGreaterThan(0);
     expect(generated.result.integratedReading.content).toBeTruthy();
     expect(JSON.stringify(generated.result)).not.toContain("반드시 돌아온다");
+  });
+  it("assembles subchapter bodies and verdict parts into content and rationale", async () => {
+    const generated = await runBook({ council, bodies: true });
+    expect(generated.deliverable).toBe(true);
+    for (const key of ["sajuSection", "integratedReading", "wealthSection"]) {
+      const section = generated.result[key];
+      expect([key, typeof section.content]).toEqual([key, "string"]);
+      expect(section.content.length).toBeGreaterThan(500);
+      expect(fusionSubchapters(section).length).toBe(4);
+      expect(JSON.stringify(section.subchapters)).not.toContain('"body"');
+    }
+    expect(generated.result.finalVerdict.rationale.length).toBeGreaterThan(500);
+    expect(generated.result.finalVerdict.rationaleParts).toBeUndefined();
   });
   it("falls back to the v2 body when the council is missing", async () => {
     const generated = await runBook({});
