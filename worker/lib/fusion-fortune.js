@@ -1491,7 +1491,7 @@ export async function generateFusionFortuneWithRealLLM({
           timeoutMs: callTimeoutMs,
           model: callModel,
           // selectGeminiModel forces Pro for a reasoning task, so a Flash call must not carry one.
-          reasoningTask: isPremiumFusion(context) && callModel === groupModel(group) ? fusionReasoningTask(group) : undefined,
+          reasoningTask: isPremiumFusion(context) && isProModel(callModel) && callModel === groupModel(group) ? fusionReasoningTask(group) : undefined,
           ...(isPremiumFusion(context) ? { thinkingBudget: FUSION_PREMIUM_THINKING } : {}),
           taskType: "fortune",
 
@@ -1655,7 +1655,7 @@ export async function generateFusionFortuneWithRealLLM({
       prefix: buildFusionSectionPromptPrefix({ context, stage: stageNumber, priorSections: prior }),
       systemPrompt: buildFusionSectionSystemPrompt(context),
       model,
-      reasoningTask: isPremiumFusion(context) && model === groupModel(group) ? fusionReasoningTask(group) : undefined,
+      reasoningTask: isPremiumFusion(context) && isProModel(model) && model === groupModel(group) ? fusionReasoningTask(group) : undefined,
     }));
   }
 

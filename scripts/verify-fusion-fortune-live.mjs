@@ -154,8 +154,8 @@ function printPlan() {
   console.log(`  단계 1: ${STAGE_ONE_GROUPS.length}묶음 · 단계 2: ${STAGE_TWO_GROUPS.length}묶음 → 샘플당 최소 ${ALL_GROUPS.length}회 호출`);
   console.log(`  최소 실호출 ${calls}회 (미달·중복 그룹의 보완 물결이 붙으면 최대 ${calls * 2}회) — 전체 조합은 --samples=5`);
   if (councilV3) {
-    const pro = ALL_GROUPS.filter((group) => /pro/.test(fusionGroupModel(group))).map((group) => group.id);
-    console.log(`  초융합 v3(마스터 회의): ${COUNCIL_V3_FLAG}=true (이 프로세스만) · Pro ${pro.length}묶음(${pro.join(",")}) · Flash ${ALL_GROUPS.length - pro.length}묶음`);
+    const models = [...new Set(ALL_GROUPS.map((group) => fusionGroupModel(group)))];
+    console.log(`  초융합 v3(마스터 회의): ${COUNCIL_V3_FLAG}=true (이 프로세스만) · 모델 ${models.join(",")} (Pro 은퇴 2026-12-04 — 404 왕복 없음)`);
   }
   console.log(`  산출물: ${outBase ? `${outBase}.json · ${outBase}.md` : "없음 (--out 으로 켠다)"}`);
   console.log(`  모델: ${councilV3 ? "묶음별(위)" : process.env.FUSION_FORTUNE_LLM_MODEL || pickGeminiModels()[0]} · 키: ${mockRun ? "mock-only" : KEY_NAME || "🔴 없음 (GEMINIF_API_KEY 등)"}`);
