@@ -190,6 +190,21 @@
     ]
   },
   {
+    "file": "scripts/heukwol-v3-golden.mjs",
+    "matches": [
+      {
+        "line": 31,
+        "kind": "provider-url",
+        "symbol": "direct REST"
+      },
+      {
+        "line": 390,
+        "kind": "call",
+        "symbol": "callGeminiJsonWithRetry"
+      }
+    ]
+  },
+  {
     "file": "scripts/i18n-translate-pending.mjs",
     "matches": [
       {
@@ -423,12 +438,17 @@
     "file": "worker/lib/heukwol-report.js",
     "matches": [
       {
-        "line": 2,
+        "line": 3,
         "kind": "import-or-injected-call",
         "symbol": "./structured-consultation.js"
       },
       {
-        "line": 311,
+        "line": 336,
+        "kind": "call",
+        "symbol": "generate"
+      },
+      {
+        "line": 556,
         "kind": "call",
         "symbol": "generate"
       }
