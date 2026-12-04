@@ -18,7 +18,7 @@ import {readingLocale,readingLanguageInstruction,readingOutputContext,validateRe
 import {spiritEvidence,spiritRules,validateSpiritChapter} from '../fortune/spirit';
 import {readsRequestedPeriod} from '../fortune/consultation-budget';
 import {systemNames} from '../payments/catalog';
-import {fitChapterFacts} from './input-budget';
+import {estimateRequestTokens,fitChapterFacts} from './input-budget';
 import {LIFE_ACCURACY_VERSION} from '../fortune/life-consultation-contract';
 import {lifeAccuracyEvidence} from '../fortune/life-accuracy';
 import {correctLifeAccuracyChapter} from '../../lib/fusion-council-quality.js';
@@ -74,6 +74,8 @@ export interface ChapterRequest {
   analysis: MasterAnalysis;
   previous: (Pick<ChapterBody, "summary" | "example" | "topics"> & Partial<ChapterBody>)[];
   repair?: { code: string; issues?: string[] };
+  /** Life-accuracy chapters only: one continuation of an already-written short chapter (service.ts). */
+  continuation?: { text: string; needChars: number };
   /** The order carries TUNA_QUALITY_POLICY: citations and question links are required, and one self-review rewrite may follow. */
   tunaQuality?: boolean;
   ask?: {analysis: AskAnalysis; evidence: EvidencePacket};
@@ -519,6 +521,53 @@ export function lifeDepthContract(chapter:ChapterSpec){
   const floor=Math.ceil(target[0]*LIFE_FLOOR_RATIO);
   return {floor,target,rule:`blocks 본문 합계를 ${floor}자 이상 쓰고 ${target[0]}~${target[1]}자를 목표로 한다. 새 결론이 떨어지면 같은 말을 되풀이하지 말고 체계별 근거의 차이, 조건별 갈림길, 이 장 주제의 생활 장면, 확인할 신호와 시기를 더한다. conciseReading의 간결 지침은 반복 금지로 적용하고, 이 분량 하한보다 앞세워 일찍 끝내지 않는다.`};
 }
+// Life-accuracy continuation (approved 2026-12-04: at most +600 KRW per order, 20261203 path only).
+// Hard ceiling per call at Flash $0.30/$2.50 per 1M tokens and 1,400 KRW/USD:
+// input: estimateRequestTokens <= 39,000 is checked before the call; billed/estimated input measured 0.91-1.79
+// on the 2026-12-04 live order, so the bound is 39,000 x 1.8 = 70,200 tokens = 29.48 KRW;
+// output <= tokensRequiredForChars(target 3,499)+thinking 1,024 = 8,523 tokens = 29.83 KRW; total 59.31 KRW.
+// 10 calls = 593 KRW <= 600 KRW. Docs: docs/analysis/fusion-council-cost-2026-12.md.
+export const LIFE_CONTINUATION_INPUT_CEILING=39000;
+export const LIFE_CONTINUATION_MAX_PER_ORDER=10;
+export const LIFE_CONTINUATION_MIN_CHARS=300;
+const LIFE_CONTINUATION_SCHEMA={type:'object',required:['content'],properties:{content:{type:'string'}}};
+/** Chapters that may get a continuation: the largest floors first (largest expected deficit), then manifest order. */
+export function lifeContinuationOrdinals(manifest:ChapterSpec[]):number[]{
+  return manifest.map((chapter,ordinal)=>({ordinal,floor:lifeDepthContract(chapter)?.floor||0}))
+    .filter(item=>item.floor>0).sort((a,b)=>b.floor-a.floor||a.ordinal-b.ordinal)
+    .slice(0,LIFE_CONTINUATION_MAX_PER_ORDER).map(item=>item.ordinal);
+}
+/** Characters to ask for, or 0 when the chapter already meets its 80% floor. Never above the target's lower bound. */
+export function lifeContinuationNeed(chapter:ChapterSpec,chars:number):number{
+  const depth=lifeDepthContract(chapter);
+  if(!depth||chars>=depth.floor)return 0;
+  return Math.min(depth.target[0],Math.max(LIFE_CONTINUATION_MIN_CHARS,depth.target[0]-chars));
+}
+/** Same system and domain rules as the chapter call, plus the written body and a continuation-only schema. */
+export function lifeContinuationRequest(request:any,{text,needChars}:{text:string;needChars:number}){
+  return {...request,
+    domainRules:JSON.stringify({...JSON.parse(request.domainRules),continuation:{
+      instruction:`writtenBody는 이 장에 이미 쓴 본문이다. 앞 본문에 바로 이어지는 해석 문단을 약 ${needChars}자 더 쓴다. 이미 쓴 문장·사례·결론을 반복하지 않고, 제공된 근거로 새 각도(체계별 차이, 조건별 갈림길, 생활 장면, 확인할 신호와 시기)를 더한다. 제목·목록·근거 ID·인사말 없이 본문 문단만 쓰고 문단 사이는 빈 줄로 나눈다.`,
+      writtenBody:text}}),
+    outputSchema:LIFE_CONTINUATION_SCHEMA,
+    maxOutputTokens:tokensRequiredForChars(needChars)};
+}
+/** Appends new paragraphs to the last interpretation block (not evidence or action). Null when nothing new survives. */
+export function appendLifeContinuation(raw:unknown,content:unknown):any{
+  let body:any;
+  try{body=typeof raw==='string'?JSON.parse(raw):structuredClone(raw);}catch{return null;}
+  const block=Array.isArray(body?.blocks)?[...body.blocks].reverse().find((b:any)=>b&&!['evidence','action'].includes(b.id)&&Array.isArray(b.paragraphs)):undefined;
+  if(!block||typeof content!=='string')return null;
+  const seen:string[]=body.blocks.flatMap((b:any)=>Array.isArray(b?.paragraphs)?b.paragraphs.filter((p:unknown)=>typeof p==='string'):[]);
+  const added:string[]=[];
+  for(const paragraph of content.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean)){
+    if([...seen,...added].some(p=>repeatedPassage(paragraph,p)))continue;
+    added.push(paragraph);
+  }
+  if(!added.length)return null;
+  block.paragraphs.push(...added);
+  return body;
+}
 const PREVENTION_ANCHOR_CONTRACT='conditions·signals 소절은 사주 주의점마다 saju.preventionEvidence의 saju.candidates에서 rank가 앞선 후보의 tensionNames(실제 성립한 충·형·파·해 이름)와 그 period를 그대로 밝히고, 그 block의 sources에 saju.preventionEvidence를 넣는다. rankRule을 따르고 tensionNames가 없는 후보를 충·파 근거로 부르지 않는다. 후보에 없는 형충파해를 만들지 않는다.';
 /** C14: how many earlier chapters cited each evidence ID; only IDs cited by two or more chapters are listed. */
 function claimLedger(previous:ChapterRequest['previous']){
@@ -766,6 +815,14 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
       maxOutputTokens:truncatedRetry(isConciseReading(input.chapter)||hasReadingSections(input.chapter.version)?v5Tokens:questionCount?Math.min(16384,Math.max(baseTokens || 8192,tokensRequiredForChars((input.chapter.targetChars?.[1] || 2000)+questionCount*answerChars))):baseTokens),
     });
     const {request}=fitChapterFacts(facts,buildRequest);
+    if(input.continuation){
+      const next=lifeContinuationRequest(request,input.continuation);
+      // The cost ceiling assumes this input bound; a larger prompt skips the call (service keeps the chapter).
+      if(estimateRequestTokens(next)>LIFE_CONTINUATION_INPUT_CEILING)throw new FortuneError('LIFE_CONTINUATION_TOO_LARGE',503);
+      const response=await this.provider.generate(next);
+      this.receipt={provider:response.provider,model:response.model};
+      return response.result;
+    }
     const response = await this.provider.generate(request);
     this.receipt = { provider: response.provider, model: response.model };
     let candidate:any=response.result;

@@ -32,6 +32,8 @@ const arg = (name, fallback) => argv.find((a) => a.startsWith(`--${name}=`))?.sp
 const live = argv.includes("--live");
 // --bundle-only: 번들·로드만 확인하고 끝낸다(호출 0). --live 와 함께 주면 실제 제공자 경로가 묶이는지만 본다.
 const bundleOnly = argv.includes("--bundle-only");
+// --mock-short(mock 전용): 실호출처럼 짧은 장(블록마다 첫 문단 240자)을 돌려 이어쓰기 경로를 보인다.
+const mockShort = !live && argv.includes("--mock-short");
 const PRODUCT = arg("product", "fusion_all");
 const PROFILE_ID = arg("profile", "seo-example-1997");
 const stamp = new Date().toISOString().replace(/[:.]/g, "-");
@@ -146,8 +148,17 @@ if (!live) {
   globalThis.__lifeMockGenerate = async (provider, request) => {
     const row = state.row, i = row.chapters.length, chapter = row.snapshot.manifest[i];
     const body = await new m.MockChapterProvider().generateChapter({ chapter, analysis: row.snapshot.analysis, previous: [] });
+    if (mockShort && Array.isArray(body.blocks)) for (const block of body.blocks) block.paragraphs = (block.paragraphs || []).slice(0, 1).map((p) => p.slice(0, 240));
     provider.receipt = { provider: "mock", model: "mock", finishReason: "STOP", inputTokens: 0, outputTokens: 0, thinkingTokens: 0, estimated: true, durationMs: 0, maxOutputTokens: request?.maxOutputTokens || 0, status: 200 };
     let estimated = null; try { estimated = m.estimateRequestTokens(request); } catch { /* 추정 실패는 기록만 비운다 */ }
+    // 이어쓰기 호출(스키마가 content 하나): 새 문단 두 개만 돌려준다.
+    // 장마다 다른 음절 문장(앞 장과 겹치면 기존 중복 교정이 지운다).
+    const uniq = (c, k) => Array.from({ length: 40 }, (_, j) => String.fromCharCode(0xac00 + ((c * 131 + k * 977 + j * 53) % 11172)).repeat(3) + "다.").join(" ");
+    if (request?.outputSchema?.properties?.content) {
+      state.calls.push({ method: "continuation", chapter: i, ok: true, ms: 0, receipt: { ...provider.receipt }, estimatedInputTokens: estimated });
+      const n = request.maxOutputTokens;
+      return { provider: "mock", model: "mock", result: JSON.stringify({ content: `${i + 1}장 이어쓰기 mock 문단: 앞 본문과 겹치지 않는 조건별 갈림길과 생활 장면을 더한다(토큰 ${n}). ${uniq(i, 0)}\n\n${i + 1}장 두 번째 mock 문단: 확인할 신호와 시기를 체계별로 나눠 설명한다. ${uniq(i, 1)}` }) };
+    }
     state.calls.push({ method: "generate", chapter: i, ok: true, ms: 0, receipt: { ...provider.receipt }, estimatedInputTokens: estimated });
     return { provider: "mock", model: "mock", result: JSON.stringify({ chapterId: chapter.id, complete: true, ...body }) };
   };

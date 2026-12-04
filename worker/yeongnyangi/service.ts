@@ -72,7 +72,7 @@ import { enqueueConsultation } from './queue.js';
 import { FortuneError, type DomainContext, type DomainId } from './fortune/shared/contracts';
 import { CodeDestinyProvider } from './providers/code-destiny';
 import {TUNA_PRO_MIN_CALL_MS,TUNA_QUALITY_POLICY,TUNA_REVIEW_MAX_REWRITES,auditTunaChapter,tunaProUnavailable,tunaChapterModel,tunaReasoningTask,tunaRoadmapEnd,tunaQualityApplies,tunaRewritesUsed} from './fortune/tuna-quality';
-import { StructuredChapterProvider, type ChatPersona } from './providers/chapter';
+import { StructuredChapterProvider, appendLifeContinuation, lifeContinuationNeed, lifeContinuationOrdinals, LIFE_CONTINUATION_MAX_PER_ORDER, type ChatPersona } from './providers/chapter';
 import { deliverChapter } from './providers/delivery';
 import { salvageTruncatedJsonObject } from '../../lib/llm-text.js';
 import { createRequest, commitTarotDraw, readRequest, attachPayment, claimChapter, finishChapter, failChapter, ownerId, saveAskAnalysis, saveChapterDraft, allowedChapterAttempts, holdAutoResumes, userCanRetry, reserveQuestionSkyFollowup } from './repository.js';
@@ -431,6 +431,43 @@ async function reviewTunaChapter(env:Record<string,unknown>,row:any,requestId:st
   }
 }
 
+/** Life-accuracy continuation: one call for a chapter under its 80% floor, appended to the written body.
+ * The per-order marker is stored before the call, so a re-entry or queue retry never calls again; any failure keeps the chapter. */
+async function continueLifeChapter(env:Record<string,unknown>,row:any,userId:string,requestId:string,token:string,source:string,input:any,generated:unknown,draft:any,natalFacts:unknown,startedAt:number){
+  const ordinal=row.chapters.length;
+  const chars=deliveredCharacterCount(draft);
+  const needChars=lifeContinuationNeed(input.chapter,chars);
+  const used=row.generationCheckpoint?.lifeContinuations||{};
+  const log=(outcome:string,extra:Record<string,unknown>={})=>console.info('[yeongnyangi-generation]',JSON.stringify({requestId,chapter:ordinal,code:'LIFE_CONTINUATION',outcome,chars,needChars,...extra}));
+  if(!needChars||used[ordinal]||Object.keys(used).length>=LIFE_CONTINUATION_MAX_PER_ORDER||!lifeContinuationOrdinals(row.snapshot.manifest).includes(ordinal))return undefined;
+  // Keep 60 seconds of the lease for validation and the persisted commit, as the tuna review does.
+  const remaining=chapterLeaseMs(row)-(Date.now()-startedAt)-60000;
+  if(remaining<60000){log('skipped-time');return undefined;}
+  try{await saveChapterDraft(env,userId,requestId,token,ordinal,{reservedAt:new Date().toISOString(),needChars},'lifeContinuations');}
+  catch{log('skipped-reservation');return undefined;}
+  const provider=new CodeDestinyProvider(env,{serviceId:row.featureKey,requestId,access:row.accessMethod || (row.paymentId?'DIRECT_KRW':''),
+    sectionGroup:`${ordinal+1}-cont`,attempt:Number(row.chapterAttempts?.[ordinal] || 1),generationSource:source},
+    {owner:String(row.userId),skipRead:true},Math.min(chapterTimeoutMs(row),remaining));
+  try{
+    const text=(draft.blocks||[]).filter((b:any)=>b?.id!=='evidence').flatMap((b:any)=>b?.paragraphs||[]).join('\n\n');
+    const raw=await new StructuredChapterProvider(provider).generateChapter({...input,continuation:{text,needChars}});
+    const content=(typeof raw==='string'?JSON.parse(raw):raw as any)?.content;
+    const merged=appendLifeContinuation(generated,content);
+    if(!merged){log('kept-draft',{reason:'no-new-paragraph'});return undefined;}
+    // The same correction and validation as the first draft; a failure keeps it.
+    const body:any=deliverChapter(JSON.stringify(merged),input);
+    if(natalFacts)assertSajuPillarClaims(body,natalFacts);
+    const after=deliveredCharacterCount(body);
+    if(after<=chars){log('kept-draft',{after});return undefined;}
+    log('continued',{after});
+    return {raw:JSON.stringify(merged),body,receipt:provider.receipt};
+  }catch(error:any){
+    if(error instanceof FortuneError&&error.code==='LLM_CONTENT_BLOCKED')throw error;
+    log('failed',{error:String(error?.code||error?.message||'unknown').slice(0,80)});
+    return undefined;
+  }
+}
+
 /** The buyer's pick over the committed deck. A repeat call returns the stored draw unchanged (refresh, retry, return). */
 export async function drawTarotSpread(env: Record<string, unknown>, userId: string, requestId: string, body: any) {
   await connectDb(env);
@@ -599,6 +636,10 @@ export async function generateNextChapter(env: Record<string, unknown>, userId: 
         generated=best.raw;result={...best.body,shortDelivery:true};
         console.info('[yeongnyangi-generation]',JSON.stringify({requestId,chapter:ordinal,code:'CHAPTER_SHORT_DELIVERED',
           chars:deliveredCharacterCount(result),target:input.chapter.minimumChars,kept:best===kept}));
+      }
+      if(input.chapter.accuracyVersion&&!result.shortDelivery){
+        const continued=await continueLifeChapter(env,row,userId,requestId,token,source,input,generated,result,natalFacts,startedAt);
+        if(continued){generated=continued.raw;result=continued.body;}
       }
       if(input.tunaQuality&&input.locale==='ko'&&!repair&&!result.shortDelivery&&tunaRewritesUsed(row.chapters)<TUNA_REVIEW_MAX_REWRITES){
         const reviewed=await reviewTunaChapter(env,row,requestId,source,input,result,natalFacts,startedAt);

@@ -19,14 +19,14 @@ const replacements={
   export const readRequest=async(e,u,id)=>{if(!db().has(id))throw Object.assign(new Error('not found'),{code:'FORTUNE_NOT_FOUND'});return db().get(id)};
   export const attachPayment=async()=>{throw new Error('no payment in test')};
   export const claimChapter=async(e,u,id)=>{const row=await readRequest(e,u,id);if(row.state==='COMPLETED')return {row};const i=row.chapters.length;if((row.chapterAttempts[i]||0)>=3)return {row};row.chapterAttempts[i]=(row.chapterAttempts[i]||0)+1;row.state='GENERATING';row.leaseToken='mock-lease';return {row,token:row.leaseToken}};
-  export const saveChapterDraft=async(e,u,id,t,i,d)=>{const r=await readRequest(e,u,id);r.generationCheckpoint||={};r.generationCheckpoint.chapterDrafts||={};r.generationCheckpoint.chapterDrafts[i]=structuredClone(d)};
+  export const saveChapterDraft=async(e,u,id,t,i,d,slot='chapterDrafts')=>{const r=await readRequest(e,u,id);r.generationCheckpoint||={};r.generationCheckpoint[slot]||={};r.generationCheckpoint[slot][i]=structuredClone(d)};
   export const saveAskAnalysis=async(e,u,id,t,a)=>{(await readRequest(e,u,id)).generationCheckpoint.analysis=a};
   export const finishChapter=async(e,u,id,t,i,body,total)=>{if(globalThis.__failStoreOnce){globalThis.__failStoreOnce=false;throw new Error('mock storage interruption')}const r=await readRequest(e,u,id);r.chapters.push(structuredClone(body));r.state=r.chapters.length===total?'COMPLETED':'PAID';return r};
   export const failChapter=async(e,u,id,t,code,n,stage)=>{const r=await readRequest(e,u,id);r.state='FORTUNE_FAILED';r.lastFailure={code,stage}};`,
   'worker/yeongnyangi/queue.js':`export const enqueueConsultation=async()=>{};`,
   'worker/yeongnyangi/providers/code-destiny':`export class CodeDestinyProvider{async generate(request){return globalThis.__fusionGenerate(request)}}`,
 };
-const bundle=await build({stdin:{contents:"export {prepareFortune,generateNextChapter,presentFortune} from './worker/yeongnyangi/service'; export * from './worker/yeongnyangi/fortune/consultation-kinds'; export {products} from './worker/yeongnyangi/payments/catalog'; export {selectChapterFacts} from './worker/yeongnyangi/fortune/chapter-facts'; export {topicIds} from './worker/yeongnyangi/fortune/topics'; export {readingLocale} from './worker/yeongnyangi/fortune/reading-locale'; export {analyzeAsk} from './worker/yeongnyangi/fortune/ask/analysis'; export {MockChapterProvider} from './__tests__/fixtures/yeongnyangi-chapter'; export {StructuredChapterProvider,validateChapter} from './worker/yeongnyangi/providers/chapter'; export {deliverChapter} from './worker/yeongnyangi/providers/delivery';",resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,loader:{'.wasm':'binary'},plugins:[{name:'mock-boundaries',setup(b){b.onLoad({filter:/worker[\\/](?:lib|yeongnyangi)[\\/]/},args=>{const key=Object.keys(replacements).find(k=>args.path.replaceAll('\\','/').endsWith(k)||args.path.replaceAll('\\','/').endsWith(k+'.ts'));return key?{contents:replacements[key],loader:'ts'}:undefined;});}}]});
+const bundle=await build({stdin:{contents:"export {prepareFortune,generateNextChapter,presentFortune} from './worker/yeongnyangi/service'; export * from './worker/yeongnyangi/fortune/consultation-kinds'; export {products} from './worker/yeongnyangi/payments/catalog'; export {selectChapterFacts} from './worker/yeongnyangi/fortune/chapter-facts'; export {topicIds} from './worker/yeongnyangi/fortune/topics'; export {readingLocale} from './worker/yeongnyangi/fortune/reading-locale'; export {analyzeAsk} from './worker/yeongnyangi/fortune/ask/analysis'; export {MockChapterProvider} from './__tests__/fixtures/yeongnyangi-chapter'; export {StructuredChapterProvider,validateChapter,lifeContinuationOrdinals,LIFE_CONTINUATION_MAX_PER_ORDER} from './worker/yeongnyangi/providers/chapter'; export {deliveredCharacterCount} from './worker/yeongnyangi/chapter-delivery-contract.js'; export {deliverChapter} from './worker/yeongnyangi/providers/delivery';",resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,loader:{'.wasm':'binary'},plugins:[{name:'mock-boundaries',setup(b){b.onLoad({filter:/worker[\\/](?:lib|yeongnyangi)[\\/]/},args=>{const key=Object.keys(replacements).find(k=>args.path.replaceAll('\\','/').endsWith(k)||args.path.replaceAll('\\','/').endsWith(k+'.ts'));return key?{contents:replacements[key],loader:'ts'}:undefined;});}}]});
 const loaded=new Module(path.resolve('reading-invariance-tests.cjs'));loaded.paths=Module._nodeModulePaths(process.cwd());loaded._compile(bundle.outputFiles[0].text,loaded.id);
 const m=loaded.exports;
 
@@ -196,4 +196,50 @@ test('fusion_all accuracy chapters: the live evidence gap is still rejected, a c
  await capture.generateChapter(offInput).catch(()=>{});
  const offRules=JSON.parse(sent.domainRules);
  assert.ok(!('lifeEvidenceSlots' in offRules)&&!('lifeDepth' in offRules)&&sent.system.includes('짧게 끝내며'));
+});
+
+test('fusion_all accuracy chapters: a short chapter gets one continuation, a retry or re-entry never calls again, at most 10 per order, a failure keeps the chapter',async()=>{
+ globalThis.__invariance.rows=new Map();
+ const flagged={...env,YEONGNYANGI_LIFE_ACCURACY_V2_ENABLED:'true'};
+ const row=await m.prepareFortune(flagged,'owner',{productId:'fusion_all',profileId:'self',timezone:'Asia/Seoul',consultationKind:'personal'});
+ const eligible=m.lifeContinuationOrdinals(row.snapshot.manifest);
+ assert.equal(eligible.length,m.LIFE_CONTINUATION_MAX_PER_ORDER);
+ assert.deepEqual(eligible.slice(0,2),[0,1]);
+ const calls={chapter:[],cont:[]},added={};
+ const syllables=(n,k)=>Array.from({length:30},(_,j)=>String.fromCharCode(0xac00+((n*131+k*977+j*53)%11172)).repeat(3)+'다.').join(' ');
+ globalThis.__fusionGenerate=async request=>{
+  const i=globalThis.__invariance.rows.get(row._id).chapters.length,chapter=row.snapshot.manifest[i];
+  if(request.outputSchema?.properties?.content){
+   calls.cont.push(i);
+   const rules=JSON.parse(request.domainRules);
+   assert.ok(rules.continuation.writtenBody.length>0&&/약 \d+자 더/.test(rules.continuation.instruction));
+   assert.ok(request.maxOutputTokens>=Math.ceil((rules.continuation.instruction.match(/약 (\d+)자/)[1]*1+1500)*1.5));
+   if(i===1)throw Object.assign(new Error('provider down'),{code:'FORTUNE_PROVIDER_FAILED'});
+   added[i]=syllables(i,0);
+   return {provider:'mock',model:'fixture',result:JSON.stringify({content:`${added[i]}\n\n${syllables(i,1)}`})};
+  }
+  calls.chapter.push(i);
+  const body=await new m.MockChapterProvider().generateChapter({chapter,analysis:row.snapshot.analysis,previous:[]});
+  for(const b of body.blocks)b.paragraphs=b.paragraphs.slice(0,1).map(p=>p.slice(0,240));
+  return {provider:'mock',model:'fixture',result:{...body,chapterId:chapter.id,complete:true}};
+ };
+ row.paymentId='mock-access';row.state='PAID';
+ // The marker is stored before the call; the storage retry reuses the continued draft without any provider call.
+ globalThis.__failStoreOnce=true;
+ await assert.rejects(()=>m.generateNextChapter(flagged,'owner',row._id),/storage interruption/);
+ assert.ok(row.generationCheckpoint.lifeContinuations[0]);
+ await m.generateNextChapter(flagged,'owner',row._id);
+ assert.deepEqual(calls,{chapter:[0],cont:[0]});
+ assert.ok(row.chapters[0].blocks.some(b=>b.paragraphs.includes(added[0])));
+ // Re-entry without a stored draft (the queue retried before the draft was saved): the chapter is rewritten, not continued again.
+ const reentry=structuredClone(row);reentry.chapters=[];reentry.state='PAID';delete reentry.generationCheckpoint.chapterDrafts;
+ globalThis.__invariance.rows.set(row._id,reentry);
+ await m.generateNextChapter(flagged,'owner',row._id);
+ assert.deepEqual(calls,{chapter:[0,0],cont:[0]});
+ for(let i=1;i<row.snapshot.manifest.length;i++)await m.generateNextChapter(flagged,'owner',row._id);
+ assert.equal(reentry.state,'COMPLETED');
+ assert.deepEqual(calls.cont,[0,...eligible.slice(1)]);
+ // The failed continuation delivered the first draft unchanged in length.
+ assert.ok(m.deliveredCharacterCount(reentry.chapters[1])<m.deliveredCharacterCount(reentry.chapters[2]));
+ assert.ok(eligible.slice(2).every(i=>reentry.chapters[i].blocks.some(b=>b.paragraphs.includes(added[i]))));
 });
