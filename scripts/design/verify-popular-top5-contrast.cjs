@@ -152,9 +152,11 @@ async function main() {
     </script></html>`;
   }
   const measurements = [];
-  const browser = await chromium.launch();
-  try {
-    const page = await browser.newPage({ reducedMotion: 'reduce', serviceWorkers: 'block' });
+  async function measureWidth(browser, width) {
+    const touch = width < 760;
+    // Give desktop its own mouse context after the touch widths have run.
+    const page = await browser.newPage({ viewport: { width, height: 840 }, hasTouch: touch,
+      reducedMotion: 'reduce', serviceWorkers: 'block' });
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('DOM.enable');
     await cdp.send('CSS.enable');
@@ -167,10 +169,7 @@ async function main() {
       const file = files.get(url.pathname);
       return file ? route.fulfill(file) : route.abort();
     });
-    for (const width of widths) for (const surface of surfaces) for (const theme of ['pig', 'neo']) {
-      const touch = width < 760;
-      await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: touch, maxTouchPoints: 1 });
-      await page.setViewportSize({ width, height: 840 });
+    for (const surface of surfaces) for (const theme of ['pig', 'neo']) {
       await page.mouse.move(0, 0);
       await page.goto(origin + '/?surface=' + surface);
       await page.evaluate(({ surface, theme }) => {
@@ -197,7 +196,8 @@ async function main() {
       await page.keyboard.press('Tab');
       await measureFocus(page, links.first(), recorded('focus'));
       await measureText(page, recorded('focus'));
-      assert.equal(await page.evaluate(() => matchMedia('(hover:hover)').matches), !touch);
+      assert.equal(await page.evaluate(() => matchMedia('(hover:hover)').matches), !touch,
+        `Expected ${touch ? 'touch' : 'mouse'} hover capability at ${width}px`);
       if (touch) {
         // Mobile active feedback is transient. Pin the real :active rule long enough
         // for both exposures, keeping hover:none and the browser's normal cascade.
@@ -219,6 +219,12 @@ async function main() {
         await page.mouse.up();
       }
     }
+    await page.close();
+  }
+
+  const browser = await chromium.launch();
+  try {
+    for (const width of widths) await measureWidth(browser, width);
   } finally {
     await browser.close();
   }
