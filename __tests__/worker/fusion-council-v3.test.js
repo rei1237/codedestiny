@@ -2,7 +2,7 @@
 // 초융합 v3(마스터 회의, 플래그 FUSION_COUNCIL_V3_ENABLED) — 새 컨텍스트에만 박히고, v2 프롬프트 바이트는 그대로다.
 import { createHash } from "node:crypto";
 import { describe, expect, it, jest } from "@jest/globals";
-import { FUSION_PREMIUM_VERSION, FUSION_PREMIUM_V2, FUSION_PREMIUM_V3, FUSION_PREMIUM_TARGETS_V2 as targets, premiumTargetsFor } from "../../lib/fusion-premium-report.js";
+import { FUSION_PREMIUM_VERSION, FUSION_PREMIUM_V2, FUSION_PREMIUM_V3, FUSION_PREMIUM_TARGETS_V2 as targets, premiumTargetsFor, fusionSubchapters } from "../../lib/fusion-premium-report.js";
 import { buildFusionCouncilEvidence, fusionCouncilEvidenceFor, normalizeFusionCouncil, normalizeSectionOpinions } from "../../lib/fusion-council/council-v3.mjs";
 import { FUSION_EXPERT_VERSION, fusionEvidenceReferences } from "../../worker/lib/fusion-expert-contract.js";
 import { FUSION_VOICE_KO, fusionCouncilVoiceDrift, fusionCouncilVoiceText, fusionVoiceText } from "../../worker/lib/expert-character-persona-text.js";
@@ -167,14 +167,14 @@ describe("neo v3 voice", () => {
 });
 
 describe("v3 mock generation delivers with and without a council", () => {
-  function payload(group, context, { council, unsafe = "" } = {}) {
+  function payload(group, context, { council, unsafe = "", ratio = 0 } = {}) {
     const out = {};
     const prose = (seed, n) => { const lines = []; for (let i = 0; lines.join("\n\n").length < n; i++) lines.push(`${seed}의 ${i}번째 장면에서는 준비와 책임의 근거를 살펴 역할을 나누고, 비교한 조건을 기록하여 스스로 확인할 다음 행동을 정합니다.`); return lines.join("\n\n"); };
     for (const key of group.keys) {
       if (key === "visualization") continue;
       if (key === "consultationPlan") { out[key] = { version: FUSION_PREMIUM_VERSION, question: "이직 전에 무엇을 확인할까요?", questions: [{ id: "q1", title: "성향" }, { id: "q2", title: "조건" }, { id: "q3", title: "준비" }] }; continue; }
       if (key === "title" || key === "shareText") { out[key] = "내 선택의 기준"; continue; }
-      const content = prose(key, targets[key] || 100);
+      const content = prose(key, ratio ? Math.round((premiumTargetsFor(context)[key] || 100) * ratio) : targets[key] || 100);
       if (key === "finalVerdict") { out[key] = { headline: "조건부터 확인해요", confidence: 0, rationale: content, systemVerdicts: systems.map((id) => ({ key: id, stance: "conditional", note: "준비할 조건을 확인해요" })), doNow: ["기록하기", "비교하기", "확인하기"], avoid: ["재촉하기", "과장하기"] }; continue; }
       if (!key.endsWith("Section") && !["integratedReading", "timingAndAction"].includes(key)) { out[key] = content; continue; }
       const system = group.systems[0] || "saju";
@@ -186,20 +186,22 @@ describe("v3 mock generation delivers with and without a council", () => {
     if (group.id === "integration" && council) out.council = council;
     return out;
   }
-  async function runBook(options) {
-    let prior = {}; const attempts = {}; let generated;
+  async function runBook(options, continuation = () => ({ ok: false, error: "not_mocked" })) {
+    let prior = {}; const attempts = {}; let generated; const requests = [];
     for (const stage of [1, 2]) for (let wave = 0; wave < 14; wave++) {
+      requests.push([]);
       generated = await generateFusionFortuneWithRealLLM({ context: v3, stage, requestId: "v3", env, priorResult: prior, priorSnapshot: { attempts: { ...attempts } },
         onCheckpoint: async (result) => { prior = { ...prior, ...result }; },
         onAttempt: async (id) => { attempts[id] = (attempts[id] || 0) + 1; return attempts[id]; },
-        providerCall: async (_env, _prompt, opts) => {
+        providerCall: async (_env, prompt, opts) => {
+          if (opts.logContext.continuation) { requests.at(-1).push(opts.logContext.continuation); return continuation(opts.logContext.continuation, prompt, opts); }
           const group = allGroups(v3).find((item) => item.id === opts.logContext.sectionGroup);
           return { ok: true, text: JSON.stringify(payload(group, v3, options)), provider: "gemini", model: opts.model };
         } });
       prior = generated.result;
       if (generated.deliverable) break;
     }
-    return generated;
+    return Object.assign(generated, { attempts, requests });
   }
   const council = { turns: [{ speaker: "neo", domain: "work", line: "준비가 먼저입니다. 범위를 정하십시오.", evidenceIds: ["saju.expertEvidence.theme"] }, { speaker: "yeoni", domain: "work", line: "카드는 시작을 말해요. 상대는 반드시 돌아온다.", evidenceIds: [] }, { speaker: "yun", domain: "work", line: "별의 흐름도 준비 쪽이에요.", evidenceIds: ["vedic.expertEvidence.theme"] }, { speaker: "chair", line: "준비를 끝내고 작게 시험합니다.", evidenceIds: [] }], consensus: "준비 범위를 정하고 작게 시험합니다.", split: [] };
   it("stores council, evidence and opinions, dropping unsafe lines", async () => {
@@ -215,5 +217,32 @@ describe("v3 mock generation delivers with and without a council", () => {
     expect(generated.deliverable).toBe(true);
     expect(generated.result.council).toBeUndefined();
     expect(generated.result.integratedReading.content).toBeTruthy();
+  });
+  const extra = (key) => ({ ok: true, provider: "gemini", model: "flash", text: JSON.stringify({ content: Array.from({ length: 12 }, (_, i) => `${key} 이어쓰기 ${i}번째 장면에서는 새 조건 ${i}개를 비교하고 기록해 확인 기준을 세웁니다.`).join("\n\n") }) });
+  it("continues each short field once, at most 7 per order and 2 per request, never on re-entry", async () => {
+    const generated = await runBook({ council, ratio: 0.4 }, (key, prompt, opts) => {
+      expect(prompt).toContain(`[이어쓰기 — ${key}]`);
+      expect(opts.responseSchema.properties.content).toBeTruthy();
+      return extra(key);
+    });
+    const continued = generated.requests.flat();
+    expect(generated.deliverable).toBe(true);
+    expect(continued.length).toBe(7);
+    expect(new Set(continued).size).toBe(continued.length);
+    expect(Math.max(...generated.requests.map((keys) => keys.length))).toBeLessThanOrEqual(2);
+    for (const key of continued) {
+      expect(generated.attempts[`cont-${key}`]).toBe(1);
+      expect(generated.result[key].content).toContain(`${key} 이어쓰기 11번째`);
+      expect(fusionSubchapters(generated.result[key]).length).toBe(4);
+    }
+    const again = await generateFusionFortuneWithRealLLM({ context: v3, stage: 2, requestId: "v3", env, priorResult: generated.result, priorSnapshot: { attempts: generated.attempts },
+      onCheckpoint: async () => {}, onAttempt: async () => 1,
+      providerCall: async (_env, _prompt, opts) => { throw new Error(`unexpected call ${opts.logContext.continuation || opts.logContext.sectionGroup}`); } });
+    expect(again.deliverable).toBe(true);
+  });
+  it("keeps the original field when a continuation fails", async () => {
+    const generated = await runBook({ council, ratio: 0.4 }, () => ({ ok: false, error: "LLM_GENERATION_TIMEOUT" }));
+    expect(generated.deliverable).toBe(true);
+    for (const key of generated.requests.flat()) expect(generated.result[key].content).not.toContain("이어쓰기");
   });
 });

@@ -10,7 +10,7 @@ import { fusionEvidenceReferences, fusionLocaleLengthScale, fusionExpertEvidence
 import { tokensRequiredForChars } from "./llm-budget.js";
 import { fusionVoiceDrift, fusionCouncilVoiceDrift } from "./expert-character-persona-text.js";
 import { applyFusionCouncilQuality, councilDebateMetrics, councilDebateReasons } from "./fusion-council-quality.js";
-import { isFusionCouncilV3, FUSION_PREMIUM_V3, shouldPinFusionCouncilV3, normalizeSectionOpinions, fusionCouncilTiming, normalizeFusionCouncil, synthesizeCouncilReading, fusionCouncilEvidenceFor, councilV3ExtraChars } from "../../lib/fusion-council/council-v3.mjs";
+import { isFusionCouncilV3, FUSION_PREMIUM_V3, shouldPinFusionCouncilV3, normalizeSectionOpinions, fusionCouncilTiming, normalizeFusionCouncil, synthesizeCouncilReading, fusionCouncilEvidenceFor, councilV3ExtraChars, councilV3FieldFloor, COUNCIL_V3_CONTINUATION_LIMIT, COUNCIL_V3_CONTINUATIONS_PER_REQUEST, COUNCIL_CONTINUATION_SCHEMA, councilContinuationAttemptId, councilContinuationInstruction, appendCouncilContinuation } from "../../lib/fusion-council/council-v3.mjs";
 import { isFusionGroupPlanV2, shouldPinFusionGroupPlanV2, FUSION_GROUP_PLAN_VERSION, FUSION_PLAN2_REPAIR_LIMIT, FUSION_PLAN2_REQUOTE_LIMIT, FUSION_PLAN2_SCRUB_KEEP_RATIO, scrubFusionGroupValue, dedupeFusionFieldSentences, normalizeFusionPlan2Subchapters, fallbackFusionConsultationPlan, fusionPlan2QuestionOwner, fusionRequotedSentences, fusionCrossRepeatSentences, boundedFusionScrub, fusionSoftIssueHint } from "./fusion-group-plan.js";
 import { FusionFortuneGenerationAttempt } from "./models.js";
 import { countPaidReportBodyChars, PAID_REPORT_MIN_BODY_CHARS } from "./paid-report-quality.js";
@@ -1651,6 +1651,80 @@ export async function generateFusionFortuneWithRealLLM({
     return { ok: true, group, value: picked };
   };
 
+  // v3 이어쓰기(2026-12-04 실호출 15,131자 — 모든 묶음 STOP 인데 목표의 15~50%). 하한(목표 80%) 미달 본문 필드만
+  // 같은 접두사로 "앞 본문에 이어 N자 더"를 한 번 부르고 결정적으로 붙인다. 저장소 예약 `cont-<키>`가 기록이라
+  // 재진입·복구에서 다시 부르지 않는다. 요청당 2호출·주문당 7필드·마감 예산 안에서만 돌고, 실패하면 원본을 둔다.
+  const continueCouncilV3Fields = async () => {
+    const targets = premiumTargetsFor(context);
+    const scale = fusionLocaleLengthScale(context.locale);
+    const used = Object.keys(attemptCounts).filter((id) => id.startsWith("cont-") && Number(attemptCounts[id]) > 0).length;
+    const room = Math.max(0, Math.min(COUNCIL_V3_CONTINUATIONS_PER_REQUEST, COUNCIL_V3_CONTINUATION_LIMIT - used));
+    if (!room) return;
+    const candidates = groups.flatMap((group) => group.keys.map((key) => ({ group, key })))
+      .filter(({ key }) => STRUCTURED_SECTION_KEYS.includes(key) && targets[key] > 0 && typeof merged[key]?.content === "string" && merged[key].content.trim()
+        && Number(attemptCounts[councilContinuationAttemptId(key)] || 0) < 1)
+      .map((item) => ({ ...item, chars: merged[item.key].content.length, floor: councilV3FieldFloor(targets[item.key]) * scale, target: targets[item.key] * scale }))
+      .filter((item) => item.chars < item.floor)
+      .sort((a, b) => a.chars / a.floor - b.chars / b.floor)
+      .slice(0, room);
+    if (!candidates.length) return;
+    if (remainingMs() <= profile.tailReserveMs + FUSION_GROUP_RETRY_MIN_BUDGET_MS) {
+      console.warn("[fusion-council-continuation-skipped]", { requestId: text(requestId, 120), stage: stageNumber, remainingMs: remainingMs(), keys: candidates.map((item) => item.key) });
+      return;
+    }
+    const timeoutMs = Math.max(1000, Math.min(flashTimeoutMs, remainingMs() - profile.tailReserveMs));
+    const prefix = buildFusionSectionPromptPrefix({ context, stage: stageNumber, priorSections: prior });
+    const systemPrompt = cacheSystemPrompt();
+    const outcomes = await Promise.allSettled(candidates.map(async ({ group, key, chars, target }) => {
+      const attemptId = councilContinuationAttemptId(key);
+      const reserved = typeof onAttempt === "function" ? await onAttempt(attemptId, {}) : null;
+      attemptCounts[attemptId] = reserved || Number(attemptCounts[attemptId] || 0) + 1;
+      const need = Math.max(300, Math.round(target - chars));
+      providerCalls += 1;
+      let response;
+      try {
+        response = await providerCall(env, `${prefix}\n\n${councilContinuationInstruction({ key, content: merged[key].content, need })}`, {
+          systemPrompt,
+          responseMimeType: "application/json",
+          responseSchema: COUNCIL_CONTINUATION_SCHEMA,
+          attempts: 1,
+          // 원칙 17: 출력 토큰 ≥ 이어 쓸 분량 상한(×1.3) + thinking.
+          maxOutputTokens: Math.min(16384, tokensRequiredForChars(need * 1.3) + FUSION_PREMIUM_THINKING),
+          temperature: 0.62,
+          timeoutMs,
+          model: GEMINI_PROSE_MODEL,
+          thinkingBudget: FUSION_PREMIUM_THINKING,
+          taskType: "fortune",
+          fallbackToWorkersAI: false,
+          geminiCachedContent: contextCaches.get(GEMINI_PROSE_MODEL) || undefined,
+          logContext: { requestId: text(requestId, 120), featureKey: "fusion_fortune", stage: stageNumber, sectionGroup: group.id, continuation: key },
+        });
+      } catch (error) {
+        response = { ok: false, error: text(error?.code, 80) || "provider_exception" };
+      }
+      if (response?.provider) providers.add(text(response.provider, 40));
+      if (response?.model) models.add(text(response.model, 100));
+      if (!response?.ok) {
+        if (isUnbilledFusionFailure(response) && typeof onAttempt === "function") {
+          const returned = await onAttempt(attemptId, { unbilled: true }).catch(() => null);
+          if (Number.isInteger(returned) && returned >= 0) attemptCounts[attemptId] = returned;
+        }
+        return { key, ok: false, issue: text(response?.error, 80) || "provider_failed" };
+      }
+      const parsed = parseFusionFortuneLLMResponse(response.text);
+      const addition = parsed.ok && typeof parsed.value?.content === "string" ? parsed.value.content : "";
+      const extended = normalizeFusionProseWhitespace({ [key]: appendCouncilContinuation(merged[key], addition) })[key];
+      const next = { ...pickKeys(merged, group.keys), [key]: extended };
+      const checked = validateFusionFortuneGroup(next, group, validationOptions);
+      if (!checked.ok || extended.content.length <= chars) return { key, ok: false, issue: checked.ok ? "no_addition" : checked.issue };
+      await checkpoint(group, { [key]: extended });
+      return { key, ok: true, added: extended.content.length - chars };
+    }));
+    const storageFailure = outcomes.find((outcome) => outcome.status === "rejected" && outcome.reason?.code === "RESULT_STORAGE_UNAVAILABLE");
+    if (storageFailure) throw storageFailure.reason;
+    console.warn("[fusion-council-continuation]", { requestId: text(requestId, 120), stage: stageNumber, fields: outcomes.map((outcome, index) => outcome.status === "fulfilled" ? outcome.value : { key: candidates[index].key, ok: false, issue: text(outcome.reason?.message, 80) }) });
+  };
+
   const failedGroups = [];
   // 반복으로 반려된 그룹만 따로 기억한다 — 보완 물결의 지시가 갈린다(buildFusionRepeatInstruction).
   const repeatedGroups = [];
@@ -1683,6 +1757,7 @@ export async function generateFusionFortuneWithRealLLM({
       }
       Object.assign(merged, outcome.value.value);
     });
+    if (isFusionCouncilV3(context) && isPremiumFusion(context) && !abortSignal?.aborted) await continueCouncilV3Fields();
 
     // 실패한 그룹만 다시 부른다(분량 미달은 다시 부르지 않는다 — 2026-10-30). 그룹 단위라 예산 안에 들어온다.
     // 🔴 중복은 **모델이 쓴 본문끼리만** 본다. composed(결정론 폴백이 섞인 것)로 재면 폴백이 제
