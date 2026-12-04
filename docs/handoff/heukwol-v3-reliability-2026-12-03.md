@@ -1,7 +1,7 @@
 ---
 status: in-progress
-updated: 2026-12-04
-next: 출시 — origin/main(9284c16bd2) plain merge → sync:public → noindex 런타임 확인 → check:fast·check:pre-push → push → CI 녹색 → production dispatch 1회 (사용자 승인 2026-12-04, v3·fallback 플래그는 OFF 유지)
+updated: 2026-12-05
+next: v3 결함 수정 완료 — 사용자: 재실호출 1회 승인 여부·v3 플래그 결정
 ---
 
 # 흑월 신뢰성 보강 + v3 재설계 + 결과 UI 개편 (2026-12-03)
@@ -210,16 +210,33 @@ next: 출시 — origin/main(9284c16bd2) plain merge → sync:public → noindex
 - 실호출 1회(고객 근사 프로필, 승인 토큰 `38308bcfe422ed58`): 27/27장 전달, 제공자 호출 43회, 비용 약 $0.168. 산출물 `D:\Development\Temp\claude\40e1d9fc07e84b89\9a4d44de-af8a-4875-8919-fd226c275a7c\scratchpad\live\`(report-full.md 전문·report.json·summary.json·heukwol-golden-live.pdf·캡처). PDF 50쪽, 빈 쪽 0.
 - 출시 승인 원문(2026-12-04): 사용자 "오케이" — 제시한 선택지 1 "OK, v3 플래그는 끈 채로 출시. main 병합 → push → CI 녹색 → 운영 배포 1회" 에 대한 답. 승인 시점 origin/main = `9284c16bd2d25614e44bb4b5e57bb84cbb0e4786`(워크트리 기준 behind 105 / ahead 28). 원 작업지시: "CI 녹색 상태에서 `gh workflow run cloudflare-pages-deploy.yml --ref main -f mode=production`을 1회 실행한다."
 - 승인 범위 밖(켜지 않음): `HEUKWOL_REPORT_V3_ENABLED`·`HEUKWOL_DETERMINISTIC_FALLBACK_ENABLED`. wrangler.toml·.env*·package-lock.json·dist/ 수정 없음. 과금 LLM 추가 호출 없음. push 전에 origin/main 에 다른 세션 커밋이 새로 오르면 production dispatch 전에 범위를 다시 묻는다.
-- v3 플래그 ON 전 고칠 결함(실호출 검수 결과, 미수정)
-  - (a) 1장 "2031년과 함께 2027년" — 2027을 위험 해로 단정(엔진 top3 = 2031·2034·2035)
-  - (b) '2027년 유년 질액궁' 라벨 오독
-  - (c) 근거 라벨을 따옴표로 그대로 인용 — 12/27장
-  - (d) 오탈자 "채촉"·"말씀으로만"·"2027년 오후"
-  - (e) 4장이 질문을 언급(질문은 1·26·27장만)
-  - (f) 계산용 시각 "(2027-07-01 00:00~…)" 78회 노출
-  - (g) 내부어 노출 "주경보" 44회·"절입 구간" 30회
-  - (h) 표지 "위험(6월)" vs 26장 "경계 등급" 혼동
-  - (i) PDF p6·p46 마지막 "다시 확인할 기준" 상자만 다음 쪽으로 넘침, 총 50쪽(목표 약 40)
+- v3 플래그 ON 전 고칠 결함(실호출 검수 결과) — 2026-12-05 전부 수정, 아래 "v3 결함 수정" 절
+  - [x] (a) 1장 "2031년과 함께 2027년" — 2027을 위험 해로 단정(엔진 top3 = 2031·2034·2035)
+  - [x] (b) '2027년 유년 질액궁' 라벨 오독
+  - [x] (c) 근거 라벨을 따옴표로 그대로 인용 — 12/27장
+  - [x] (d) 오탈자 "채촉"·"말씀으로만"·"2027년 오후"
+  - [x] (e) 4장이 질문을 언급(질문은 1·26·27장만)
+  - [x] (f) 계산용 시각 "(2027-07-01 00:00~…)" 78회 노출
+  - [x] (g) 내부어 노출 "주경보" 44회·"절입 구간" 30회
+  - [x] (h) 표지 "위험(6월)" vs 26장 "경계 등급" 혼동
+  - [x] (i) PDF p6·p46 마지막 "다시 확인할 기준" 상자만 다음 쪽으로 넘침, 총 50쪽(목표 약 40)
+
+### v3 결함 수정 (a)~(i) — 2026-12-05 (push 안 함, 실호출 0회)
+- 커밋: `e0306fa9fb` (a~g, worker), `d0389cdab4` (h, UI), `b8cd13f5e6` (sitemap 원장 KST 날짜), (i) 커밋은 아래 SHA 참조(git log).
+- (a) top3 를 프롬프트에 "가장 조심할 해(고정 사실)"로 고정, 검증기 8-1 RISK_TOP_MISMATCH(엔진 top3 밖 연도를 위험 해로 단정하면 교정).
+- (b) 유년·궁 라벨을 자연어로(`heukwol-v3-analysis.js` `heukwolV3HumanDay`/`heukwolV3HumanRange`), 프롬프트에 표 낭독 금지.
+- (c) 근거 라벨 따옴표 인용 금지 + 검증기 `spoken()` 이 인용부호를 벗김.
+- (d) 오탈자 교정 사전(채촉→재촉 등), 날짜 없는 시각은 검증기 8-2 SCENE_UNDATED 가 생성 시점에 "어느 날"로 교정.
+- (e) 질문 답 장이 아닌 장은 프롬프트에 "질문 답 장이 아닙니다", 검증기 8 이 질문 문장을 덜어냄(QUESTION_DOMINANT).
+- (f) ISO 시각 노출 금지, 사람 말 기간으로 바꿔 넣음.
+- (g) "주경보"→"핵심 경보", "절입 구간"→"절기 구간"(worker `fixTerms` + UI `model.ts` TERM_FIXES).
+- (h) 표지 영역에 연간 등급과 가장 높은 달 등급을 나눠 표시: "연간 경계 · 가장 높은 달 위험(6월)"(`app/heukwol/v3/model.ts`, `pdf-v3.ts`, `HeukwolV3Result.tsx`).
+- (i) `app/heukwol/v3/pdf-v3.ts`: "다시 확인할 기준" 상자를 바로 위 전략표 마지막 줄과 묶어 넘김, 파트 시작은 남은 자리 40% 미만일 때만 새 쪽, 장면·부록 상자는 쪽을 넘겨 나눔, 본문 행간 1.68→1.6.
+- 테스트: `__tests__/worker/heukwol-v3.test.js` '3판 실호출 결함 (a)~(g)'(worker 5 스위트 141/141), `__tests__/ui/heukwol-v3-model.test.mjs` (h), `__tests__/ui/heukwol-v3-pdf-layout.test.mjs` (i, 구 레이아웃에서 실패 확인 = 변이 확인).
+- 실호출 report.json 재집계(실측, 저장 본문에 오프라인 교정 적용): 따옴표 인용 18→0, 오탈자 2→0, 날짜 없는 시각 1→1(생성 시점 8-2 가 처리, 오프라인 교정은 미적용), ISO 날짜 78→0, 주경보 44→0, 절입 구간 30→0, 유년 X궁 5→0, 표 낭독 14→0.
+- PDF(실측, 실호출 report.json 을 mock dev 서버에서 실제 다운로드 버튼으로 받음): 50쪽→46쪽, 빈 쪽 0, 상자 단독 쪽 4(p6·p22·p24·p46)→0. 저밀도 쪽은 부록 끝 p46(26%)뿐. mock 보고서 58→51쪽.
+- visual-checker: 조건부 PASS(잘림·겹침 0). 경미한 남은 점: 장 제목+월 막대가 쪽 끝에 남고 본문은 다음 쪽(p23·p26·p29), 부록 상자 안 소제목('경보'·'자미두수')이 쪽 끝에 홀로(p44·p45), 전략표를 묶어 넘기며 생긴 하단 빈 영역 19~31%(p27 최대), p43 빈 28%.
+- 약 40쪽 목표는 미달(46쪽). 더 줄이려면 본문 글자 크기를 낮춰야 해서 가독성 판단이 필요(추정).
 
 ## 범위 밖 보고
 - (A1, 2026-12-03) `settleOrderFromReconcile`(`worker/payments/index.js:2369`)·확정 경로: afterSettle 에서 늦게 성공한 지급(`granted` 지역 변수)과 달리 디스패치(`notifyConfirmedConsultation`, L983/L1011)는 정산 시점의 `settled.granted` 를 받는다. 1차 지급 실패→afterSettle 재지급 성공 주문은 그 자리에서 디스패치되지 않고 prepared outbox(+5분)에 기댄다. 상담 채널 주문은 `consultationDispatch` pending 이라 recovery cron 이 이어받는다. (추정: 실제 빈도는 A0 실측 필요)
