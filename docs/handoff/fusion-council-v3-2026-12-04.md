@@ -13,8 +13,8 @@ next: origin/main CI 가 초록으로 돌아오면 이 워크트리에서 git fe
 
 ## 지금 상태
 - 워크트리: D:\Development\codedestiny-worktrees\fusion-council-20261203-154056 (브랜치 wt/fusion-council-20261203-154056)
-- HEAD: 이 문서 커밋. 직전 ec531965c3(sitemap 갱신), 56fe007db5(origin/main eb1add3f9d 머지).
-- 검증: `node scripts/check-changed.mjs --profile=fast --skip-build --base=origin/main` EXIT=0 (537 suites, 9,614 tests), `npm run check:pre-push` 전부 OK.
+- HEAD: 이 문서 커밋. 직전 a4f5d96ff1(원가 B6), 8452431f35(live 지표), a13b38b125(v3 body 분할·영역 장 분할). 그 전 ec531965c3(sitemap), 56fe007db5(origin/main eb1add3f9d 머지).
+- 검증(2026-12-05): `node scripts/check-changed.mjs --profile=fast --skip-build --base=6d9eeda3de` EXIT=0 (537 suites, 9,616 tests). push 전 check:pre-push 재실행 필요.
 - push 보류 이유: origin/main eb1add3f9d 의 PR CI(run 47300929144)가 이미 실패. 실패는 이 작업과 무관한 옆 세션 커밋:
   - Static guards: `scripts/design/verify-popular-top5-contrast.cjs:200` 단언 실패
   - Build: `[adsense-readiness] out/sitemap.xml: sitemap route meta description is too thin: /free`
