@@ -90,18 +90,23 @@ test('flag on: system chapters carry their own coverage and rules; cross chapter
  }
 });
 
-test('flag on: prompt prefix is unchanged and lifeAccuracy is the last domainRules key',async()=>{
+// 2026-12-04: the accuracy path drops the early-stop sentence and appends lifeEvidenceSlots (multi-system) and lifeDepth.
+const EARLY_STOP='새 정보가 부족하면 짧게 끝내며 분량을 채우지 않는다. ';
+test('flag on: prompt prefix is unchanged apart from the early-stop sentence; accuracy keys come last',async()=>{
  const all=fusion.find(p=>p.id==='fusion_all'),a=off(all),b=on(all);
  for(const key of ['life-comparison','life-saju-structure','life-ziwei-conditions']){
   const i=b.findIndex(r=>r.key===key),x=await request(a[i]),y=await request(b[i]);
-  assert.equal(y.system,x.system,key);
+  assert.ok(x.system.includes(EARLY_STOP),key);
+  assert.equal(y.system,x.system.replace(EARLY_STOP,''),key);
   assert.equal(y.maxOutputTokens,x.maxOutputTokens,key);
   assert.equal(y.promptVersion,`${x.promptVersion}-${m.LIFE_ACCURACY_VERSION}`,key);
   const rx=JSON.parse(x.domainRules),ry=JSON.parse(y.domainRules);
-  const keys=Object.keys(ry);
-  if(b[i].crossFactSelectors){assert.equal(keys.at(-1),'lifeAccuracy',key);delete ry.lifeAccuracy;}
+  assert.equal(Object.keys(ry).at(-1),'lifeDepth',key);delete ry.lifeDepth;
+  if(b[i].systems.length>1){assert.equal(Object.keys(ry).at(-1),'lifeEvidenceSlots',key);delete ry.lifeEvidenceSlots;}
+  else assert.ok(!('lifeEvidenceSlots' in ry),key);
+  if(b[i].crossFactSelectors){assert.equal(Object.keys(ry).at(-1),'lifeAccuracy',key);delete ry.lifeAccuracy;}
   else assert.ok(!('lifeAccuracy' in ry),key);
-  assert.ok(ry.narrativeTask.startsWith(rx.narrativeTask),key);
+  assert.ok(ry.narrativeTask.startsWith(rx.narrativeTask.replace(EARLY_STOP,'')),key);
   delete rx.narrativeTask;delete ry.narrativeTask;
   assert.deepEqual(ry,rx,key);
  }

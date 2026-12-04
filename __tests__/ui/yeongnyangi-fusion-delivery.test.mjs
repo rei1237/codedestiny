@@ -156,3 +156,44 @@ test('server history pins only the revision after purchase identity is determine
  assert.deepEqual(on.snapshot.analysis,off.snapshot.analysis);
  assert.deepEqual(on.snapshot.manifest,off.snapshot.manifest);
 });
+// 2026-12-04 live fusion_all (20261203 path): 33 of 45 chapters fell back on CHAPTER_EVIDENCE_INCOMPLETE. Chapter 0's
+// evidence block cited saju, ziwei and tarot only; sukuyo, vedic and astrology were in the prompt but cited nowhere.
+test('fusion_all accuracy chapters: the live evidence gap is still rejected, a cited or named system is corrected, the prompt lists each system',async()=>{
+ globalThis.__invariance.rows=new Map();
+ const row=await m.prepareFortune({...env,YEONGNYANGI_LIFE_ACCURACY_V2_ENABLED:'true'},'owner',{productId:'fusion_all',profileId:'self',timezone:'Asia/Seoul',consultationKind:'personal'});
+ const c=row.snapshot.manifest[0];
+ assert.equal(c.accuracyVersion,'life-consultation-20261203');
+ const offChapter={...c};delete offChapter.accuracyVersion;
+ const input={chapter:c,analysis:row.snapshot.analysis,previous:[]},offInput={...input,chapter:offChapter};
+ const good=await new m.MockChapterProvider().generateChapter(input);
+ const gap=['sukuyo','vedic','astrology'],own=(ids,s)=>(ids||[]).some(id=>id.startsWith(s+'.'));
+ // Live shape: the three systems appear in no block and the prose never names them. The rule is not loosened.
+ const live=structuredClone(good);
+ for(const b of live.blocks)b.sources=b.sources.filter(id=>!gap.some(s=>id.startsWith(s+'.')));
+ live.sources=live.sources.filter(id=>!gap.some(s=>id.startsWith(s+'.')));
+ for(const b of live.blocks)b.paragraphs=b.paragraphs.map(p=>p.replace(/숙요|베다|다샤|서양\s?점성/gu,'흐름'));
+ assert.throws(()=>m.validateChapter(live,input),{code:'CHAPTER_EVIDENCE_INCOMPLETE'});
+ assert.throws(()=>m.validateChapter(live,offInput),{code:'CHAPTER_EVIDENCE_INCOMPLETE'});
+ // Cited in another block, or named in the prose: the old path rejects, the accuracy path moves the ID onto evidence.
+ const cited=structuredClone(good);const ev=cited.blocks.find(b=>b.id==='evidence');
+ ev.sources=ev.sources.filter(id=>!gap.some(s=>id.startsWith(s+'.')));
+ if(!gap.every(s=>cited.blocks.some(b=>b.id!=='evidence'&&own(b.sources,s))))cited.blocks.find(b=>b.id!=='evidence').sources.push(...good.sources.filter(id=>gap.some(s=>id.startsWith(s+'.'))));
+ assert.throws(()=>m.validateChapter(cited,offInput),{code:'CHAPTER_EVIDENCE_INCOMPLETE'});
+ const fixed=m.validateChapter(cited,input),fixedEvidence=fixed.blocks.find(b=>b.id==='evidence').sources;
+ assert.ok(gap.every(s=>own(fixedEvidence,s)),fixedEvidence.join(','));
+ const named=structuredClone(live);named.blocks.find(b=>b.id==='evidence').paragraphs.push('숙요로 보면 거리 조절이 먼저다. 베다 점성술의 시기와 서양 점성술의 배치도 같은 쪽을 가리킨다.');
+ assert.throws(()=>m.validateChapter(named,offInput),{code:'CHAPTER_EVIDENCE_INCOMPLETE'});
+ assert.ok(gap.every(s=>own(m.validateChapter(named,input).blocks.find(b=>b.id==='evidence').sources,s)));
+ // The prompt names every system of the chapter with its own IDs; the old path sends no such key.
+ let sent;const capture=new m.StructuredChapterProvider({generate:async r=>{sent=r;return {provider:'mock',model:'fixture',result:{}};}});
+ await capture.generateChapter(input).catch(()=>{});
+ const rules=JSON.parse(sent.domainRules),promptIds=new Set(sent.calculatedData.facts.map(f=>f.id));
+ assert.deepEqual(rules.lifeEvidenceSlots.slots.map(s=>s.system),c.systems);
+ for(const slot of rules.lifeEvidenceSlots.slots){assert.equal(slot.minimum,1);assert.ok(slot.sources.length&&slot.sources.every(id=>id.startsWith(slot.system+'.')&&promptIds.has(id)),slot.system);}
+ assert.deepEqual(Object.keys(rules).slice(-2),['lifeEvidenceSlots','lifeDepth']);
+ assert.equal(rules.lifeDepth.floor,Math.ceil(c.targetChars[0]*0.8));
+ assert.ok(!sent.system.includes('짧게 끝내며')&&!rules.narrativeTask.includes('짧게 끝내며'));
+ await capture.generateChapter(offInput).catch(()=>{});
+ const offRules=JSON.parse(sent.domainRules);
+ assert.ok(!('lifeEvidenceSlots' in offRules)&&!('lifeDepth' in offRules)&&sent.system.includes('짧게 끝내며'));
+});
