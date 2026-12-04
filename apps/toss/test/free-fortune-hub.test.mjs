@@ -1,19 +1,41 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import {JSDOM} from 'jsdom';
 import {FREE_PROMO_GROUPS} from '../../../lib/marketing/free-promo.mjs';
 import {freeFortuneHref} from '../src/free-fortune-routes.mjs';
 import compatBasis from '../service/compat-basis-loader.mjs';
+import compass from '../canonical/compass.mjs';
 
 test('every original free card has a distinct, policy-checked Toss destination',()=>{
- const entries=FREE_PROMO_GROUPS.flatMap(g=>g.items),urls=entries.map(freeFortuneHref);
+ const entries=FREE_PROMO_GROUPS.flatMap(g=>g.items),urls=entries.map(item=>freeFortuneHref(item,Date.UTC(2026,10,22)));
  assert.equal(entries.length,23);
  assert.ok(urls.every(path=>path?.startsWith('/')&&!/premium|checkout|orderId=|intentId=/.test(path)));
  assert.equal(new Set(urls).size,23);
  assert.equal(freeFortuneHref({id:'compat',policyKey:'saju-compat-premium'}),null);
  assert.equal(freeFortuneHref({id:'tarot',freeStart:'other'}),null);
  assert.equal(freeFortuneHref({id:'unknown',policyKey:'section_compat'}),null);
+});
+
+test('expired campaign destinations close while basic free tools stay available',()=>{
+ const end=Date.parse('2027-02-13T00:00:00+09:00');
+ const items=FREE_PROMO_GROUPS.flatMap(group=>group.items);
+ const compat=items.find(item=>item.id==='compat');
+ const basic=items.find(item=>item.id==='manse');
+ assert.equal(freeFortuneHref(compat,end-1),'/saju/compatibility/');
+ assert.equal(freeFortuneHref(compat,end),null);
+ assert.equal(freeFortuneHref(basic,end),'/manse/');
+});
+
+test('native Compass previews and reading buttons resolve the same native access policy',async()=>{
+ const components=new URL('../../../app/destiny-compass/_components/',import.meta.url);
+ for(const [name,hook] of Object.entries({CompassReport:'useServerPrice',Crossroads:'useReadingAccess',FutureSim:'useReadingAccess',LifeVoyage:'useReadingAccess'})){
+   const file=new URL(name+'.tsx',components);
+   const source=await readFile(file,'utf8');
+   const result=compass().transform(source,file.pathname);
+   assert.match(result,new RegExp('import\\s*\\{\\s*'+hook+'\\s*\\}\\s*from\\s*"[^"]*/CompassRuntime\\.tsx"'));
+ }
 });
 
 test('guest compatibility returns the original static and past-life sections without requesting an order',async()=>{

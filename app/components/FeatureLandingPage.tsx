@@ -10,7 +10,8 @@ import { useUserAccess } from "@/app/_lib/user-session-cache";
 import { useTPick } from "@/lib/i18n/useT";
 import { describePassEligibility, type PassUsageSnapshot } from "@/lib/payment/pass-eligibility";
 import lightFortunes from "@/lib/payment/light-fortunes.generated.json";
-import { isFreeFortuneFeatureKey } from "@/lib/payment/free-fortune-policy.mjs";
+import { freeReadingCopy } from "../_lib/free-reading-copy";
+import { useFreeFortuneStatus } from "../hooks/useFortunePromo";
 
 const ShareWidget = lazy(() => import("./ShareWidget"));
 
@@ -303,6 +304,9 @@ const PAID_SLUG_META: Record<string, { featureKey: string }> = {
   "/tarot/year": { featureKey: "tarot-year-fortune" },
   "/oracle/royal-tea": { featureKey: "royal-tea-oracle" },
   "/oracle/ifa": { featureKey: "ifa-oracle" },
+  "/animal/mbti": { featureKey: "mbti-animal-compat" },
+  "/oracle/kemet": { featureKey: "openKemetModal" },
+  "/oracle/juyuk": { featureKey: "openJuyukModal" },
   "/yoga-guru": { featureKey: "yoga-guru-per-use" },
 };
 
@@ -651,7 +655,8 @@ export default function FeatureLandingPage({ service, inlineFlow }: { service?: 
     : SHELL_HOME_PATH;
   // Keep landing CTA classification aligned with the canonical runtime policy.
   const configuredPaidMeta = PAID_SLUG_META[basePath];
-  const paidMeta = configuredPaidMeta && !isFreeFortuneFeatureKey(configuredPaidMeta.featureKey) ? configuredPaidMeta : undefined;
+  const publicFeature = useFreeFortuneStatus(configuredPaidMeta?.featureKey);
+  const paidMeta = publicFeature === false ? configuredPaidMeta : undefined;
   const isPaidFeature = !!paidMeta;
   // 서버 가격 정본 조회. 유료 기능은 UI fallback 가격을 사용하지 않는다.
   const paidPrice = useServerPrice({
@@ -681,7 +686,8 @@ export default function FeatureLandingPage({ service, inlineFlow }: { service?: 
   const localizedTag = resolveFeatureTag(basePath, category, cfg.tag, locale, copy, slugTagCopy);
   const titleFallback = locale === "ko" ? copy.defaultTitle : (cfg.badge || copy.defaultTitle);
   const title = resolveFeatureText(activeService?.h1 || activeService?.title, titleFallback, locale);
-  const description = resolveFeatureText(activeService?.description, copy.defaultDescription, locale);
+  const summary = resolveFeatureText(activeService?.description, copy.defaultDescription, locale);
+  const description = publicFeature ? `${freeReadingCopy(locale).badge} · ${summary}` : summary;
   const rawPoints = Array.isArray(activeService?.landingPoints) ? activeService!.landingPoints! : [];
   const points = locale === "ko" ? rawPoints : rawPoints.filter((point) => !hasKoreanText(point));
   const rawValueSections = Array.isArray(activeService?.valueSections) ? activeService.valueSections : [];

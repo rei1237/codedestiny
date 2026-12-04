@@ -68,9 +68,7 @@ const ROWS = [
     "astro_yearly_transit"].map((key) => [key, "js/saju-engine.js", new RegExp(`_astroCounselPaidGate\\('${key}', (\\d+),`, "g")]),
   ["physiognomy-compatibility", "PhysiognomyUI.js", /_cdCoinGatePerUse\((\d+), '관상 궁합 분석'/g],
   ["physiognomy-ogwan-mole-deep", "PhysiognomyUI.js", /_cdCoinGatePerUse\((\d+), '오관·점 정밀 분석'/g],
-  ["physiognomy-ogwan-mole-deep", "PhysiognomyUI.js", /정밀 분석을 ([\d,]+)원에 열람/g, "krw"],
   ["physiognomy-pastlife-compatibility", "PastLifeFaceUI.js", /PLF_COMPAT_COIN_COST = (\d+);/g],
-  ["physiognomy-pastlife-compatibility", "PastLifeFaceUI.js", /mode: 'compat',[^}]*price: '([\d,]+)원'/g, "krw"],
   ["compat-astro-synastry", "app/_lib/serviceFeatureRegistry.ts", /"기본 차트 무료", "궁합 ([\d,]+)원"/g, "krw"],
   ["tarot-prompt-maker", "app/_lib/serviceFeatureRegistry.ts", /"priceLabel": "([\d,]+)원",\s*"seo": \{\s*"title": "타로 오라클 상담/g, "krw"],
   ["tarot-prompt-maker-master", "app/_lib/serviceFeatureRegistry.ts", /"priceLabel": "([\d,]+)원",\s*"seo": \{\s*"title": "타로 오라클 상담/g, "krw"],
@@ -79,6 +77,9 @@ const ROWS = [
 
 test("per-use screen prices match the server registry", () => {
   const cache = new Map();
+  // These offers render the Worker price at runtime instead of copying the KRW amount.
+  assert.match(readFileSync("PhysiognomyUI.js", "utf8"), /cd-fortune-price feature="physiognomy-ogwan-mole-deep"/);
+  assert.match(readFileSync("PastLifeFaceUI.js", "utf8"), /mode: 'compat'.+feature: 'physiognomy-pastlife-compatibility'/);
   for (const [featureKey, file, pattern, unit = "coin"] of ROWS) {
     const entry = FEATURE_KEY_PRICE_TABLE[featureKey];
     assert.ok(entry, `${featureKey} missing from registry`);

@@ -1,6 +1,5 @@
 import {fileURLToPath} from 'node:url';
 import {readFileSync} from 'node:fs';
-import {isFreeFortuneFeatureKey} from '../../../lib/payment/free-fortune-policy.mjs';
 
 const moduleId='virtual:toss-neville-courses';
 const shell=new URL('../../../neville-meditation.html',import.meta.url);
@@ -10,7 +9,6 @@ export default function nevilleCourses(){
     resolveId(id){if(id===moduleId)return '\0'+id;},
     load(id){
       if(id!=='\0'+moduleId)return;
-      if(!isFreeFortuneFeatureKey('neville-meditation'))throw new Error('Neville courses require a registered entitlement');
       const source=readFileSync(shell,'utf8');
       const course=/^const COURSES = \{[\s\S]*?^\};/m.exec(source)?.[0];
       const presets=/^const THETA_PRESETS = \{[\s\S]*?^\};/m.exec(source)?.[0];

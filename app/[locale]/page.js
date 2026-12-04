@@ -1,6 +1,7 @@
 import I18nSeoPageTemplate from "../components/I18nSeoPageTemplate";
 import { PUBLIC_LOCALES, LOCALE_CONFIG, localeUrlSegment } from "../../lib/i18n/locales";
 import { createI18nMetadata } from "../../lib/seo/createI18nMetadata";
+import { HOME_HREFLANG_ROUTES } from "../../lib/seo/hreflang.mjs";
 import { getAlternatesByRouteKey, getLocaleLinksForRoute } from "../../lib/i18n/routes";
 import { I18N_SEO_PAGES } from "../../lib/seo/i18nKeywords";
 import { resolveLocale } from "./_lib";
@@ -14,7 +15,7 @@ export async function generateMetadata({ params }) {
   const content = I18N_SEO_PAGES.home[locale];
   return createI18nMetadata({
     locale,
-    routeByLocale: getAlternatesByRouteKey("home"),
+    routeByLocale: HOME_HREFLANG_ROUTES,
     title: content.title,
     description: content.description,
     keywords: [content.mainKeyword, ...content.relatedKeywords],

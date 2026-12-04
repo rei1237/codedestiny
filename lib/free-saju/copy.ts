@@ -83,16 +83,23 @@ export function wealthPresenceLine(count: number): string {
   return "원국에 넉넉해요. 기회는 많은 편이라 무엇을 고를지 기준을 세우는 게 핵심이에요.";
 }
 
-/** 오행 밸런스 한 줄 — 가장 많은 기운과 비어 있는 기운. */
+/** 보이는 여섯·여덟 글자의 분포. 같은 개수의 오행은 함께 읽는다. */
 export function elementBalanceLine(counts: Record<ElementKey, number>): string {
-  const entries = Object.entries(counts) as [ElementKey, number][];
-  const max = entries.reduce((a, b) => (b[1] > a[1] ? b : a));
-  const top = ELEMENT_LABEL[max[0]];
-  const missing = entries.filter(([, n]) => n === 0).map(([key]) => ELEMENT_LABEL[key]);
-  const lead = `${top.name}(${top.hanja})${top.subject} 가장 많아서 ${top.image}이 먼저 나와요.`;
-  if (missing.length === 0) return `${lead} 다섯 기운이 다 들어 있어서 어느 판에 가도 적응이 빨라요.`;
-  const last = missing[missing.length - 1];
-  return `${lead} ${missing.map((el) => el.name).join("·")}${last.topic} 비어 있어서, 그 기운을 가진 사람과 있을 때 유독 편해요.`;
+  const keys = Object.keys(ELEMENT_LABEL) as ElementKey[];
+  const total = keys.reduce((sum, key) => sum + counts[key], 0);
+  if (total !== 6 && total !== 8) return "오행을 셀 수 있는 명식이 아직 완성되지 않았어요.";
+  const scope = total === 6 ? "태어난 시각을 뺀 여섯 글자" : "네 기둥의 여덟 글자";
+  const max = Math.max(...keys.map(key => counts[key]));
+  const top = keys.filter(key => counts[key] === max).map(key => ELEMENT_LABEL[key]);
+  const names = top.map(el => `${el.name}(${el.hanja})`).join("·");
+  const lead = `${scope}에서 ${names}${top[top.length - 1].subject} ${top.length > 1 ? "각각 " : ""}${max}글자로 가장 많아요.`;
+  const missing = keys.filter(key => counts[key] === 0).map(key => ELEMENT_LABEL[key]);
+  const distribution = missing.length
+    ? `${missing.map(el => el.name).join("·")}${missing[missing.length - 1].topic} 이 글자들에 보이지 않아요.`
+    : "다섯 기운이 모두 한 번 이상 보여요.";
+  const reflection = top.length === 1 ? `${top[0].image}이 최근에 도움이 됐던 때를 떠올려 보세요.`
+    : `${top.map(el => el.image).join("·")} 가운데 요즘 어느 쪽을 자주 쓰는지 살펴보세요.`;
+  return `${lead} ${distribution} ${reflection}`;
 }
 
 /** 신살 한 줄에 이름을 적는 상한. 넘치면 "외 n가지"로 줄인다(전체는 만세력 표에서 본다). */

@@ -3,6 +3,10 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { getCurrentLoadingLocale, type LoadingLocale } from "@/constants/loadingMessages";
+import { useReadingAccess } from "@/app/_lib/use-reading-access";
+import { useCanUseFeature } from "@/app/_lib/use-content-unlock";
+import { LOVE_CODE_FEATURE_KEY } from "@/app/_lib/love-code-entitlement";
+import { isFreeFortuneFeatureKey } from "@/lib/payment/free-fortune-policy.mjs";
 
 const LOVE_SIMULATION_LOADING_EN = "Preparing your Love Code...";
 const LOVE_SIMULATION_LOADING_COPY: Partial<Record<LoadingLocale, string>> = {
@@ -52,5 +56,7 @@ const LoveSimulationEngine = dynamic(
 // replace 했는데, 셸의 그 액션은 다시 이 라우트로 assign 하므로 두 화면이 서로를 무한 왕복했다
 // (= '러브 코드가 아예 실행되지 않음'). 결제 게이트는 시뮬레이션 시작 CTA 한 곳에서만 돈다.
 export default function LoveSimulationClient() {
-  return <LoveSimulationEngine />;
+  const access = useReadingAccess(LOVE_CODE_FEATURE_KEY);
+  const entitlement = useCanUseFeature(LOVE_CODE_FEATURE_KEY, { auto: !access.free && !isFreeFortuneFeatureKey(LOVE_CODE_FEATURE_KEY) });
+  return <LoveSimulationEngine webAccess={{ ...access, entitlement }} />;
 }

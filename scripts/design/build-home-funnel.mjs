@@ -1,7 +1,7 @@
 import { renderReviewShell } from '../../js/public-reviews.mjs';
 import { consultationStories, storyBenefits } from '../../lib/brand/consultation-stories.mjs';
 import { moonlightVideo } from '../../lib/marketing/moonlight-video.mjs';
-import { renderPassBenefits, passBenefitOffers } from '../../lib/marketing/pass-benefits.mjs';
+import { renderPassBenefits, passBenefitOffers, passPeriodValue } from '../../lib/marketing/pass-benefits.mjs';
 import lightFortunes from '../../lib/payment/light-fortunes.generated.json' with { type: 'json' };
 import { JSDOM } from 'jsdom';
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
@@ -18,10 +18,11 @@ import { renderTrustBar, renderCompareSection } from '../../lib/marketing/home-t
 import { renderHomeConsultationPicker } from '../../lib/marketing/home-consultation-picker.mjs';
 import { renderStoryLibrary } from '../../lib/marketing/home-story-library.mjs';
 import { chatQuestionFeatureKey } from '../../lib/fortune/chat-products.js';
-import { isFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
+import { FREE_FORTUNE_PROMO_EXPIRES_AT, isFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
 import { renderFreePromoShellBanner } from '../../lib/marketing/free-promo-shell.mjs';
 import { popularTop5SkeletonHtml, POPULAR_TOP5_ENABLED, POPULAR_TOP5_HOME_BODY_ENABLED } from '../../js/core/popular-top5.mjs';
 
+const campaignDisplayTime = Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT) - 1;
 const original = readFileSync('index.html', 'utf8');
 // 인기 TOP5 자리·스켈레톤을 미리 그린다(2026-11-22 즉시 표시·CLS 방지). 채우기는 js/core/yehwa-home.mjs → popular-top5.mjs.
 const popularTop5ShellHtml = () => POPULAR_TOP5_ENABLED ? '<link rel="stylesheet" href="/styles/popular-top5.css?v=build-000000000000"><section class="cd-pop5" data-cd-pop5-shell data-cd-no-trans data-cd-korean-only aria-label="지금 많이 찾는 상담 TOP5">' + popularTop5SkeletonHtml() + '</section>' : '';
@@ -41,11 +42,11 @@ const LIGHT_FORTUNES = [
   { name: '최애운명', href: '/saju/destiny-bias/', image: '/images/service-introductions/bias-destiny-320.webp', desc: '최애와 나의 케미를 포토카드로 만나기', key: 'destiny-bias-analyze' },
 ];
 vars.lightFortunes = LIGHT_FORTUNES.map(item => {
-  const free = !item.key || isFreeFortuneFeatureKey(item.key);
+  const free = !item.key || isFreeFortuneFeatureKey(item.key, campaignDisplayTime);
   const product = !free && (FEATURE_KEY_PRICE_TABLE[item.key] || UNLOCK_PRODUCT_BY_FEATURE_KEY[item.key]);
   if (!free && (!Number.isSafeInteger(product?.amountKRW) || product.amountKRW <= 0)) throw new Error('Missing light fortune price: ' + item.key);
   const price = product ? (product.accessModel === 'unlock' ? '해금 ' : '1회 ') + product.amountKRW.toLocaleString('ko-KR') + '원' : '무료';
-  return '<a class="cdh-light__item" href="' + item.href + '"><img src="' + item.image + '" width="160" height="100" loading="lazy" decoding="async" alt=""><span class="cdh-light__copy"><strong>' + item.name + '</strong><span>' + item.desc + '</span><small' + (!free ? ' data-cd-play-price data-cd-play-feature="' + item.key + '" data-cd-play-kind="' + (product.accessModel === 'unlock' ? 'unlock' : 'perUse') + '" data-cd-price-key="' + item.key + '" data-price-krw="' + product.amountKRW + '"' : ' data-cd-price-free="true"') + '>' + price + '</small></span></a>';
+  return '<a class="cdh-light__item" href="' + item.href + '"><img src="' + item.image + '" width="160" height="100" loading="lazy" decoding="async" alt=""><span class="cdh-light__copy"><strong>' + item.name + '</strong><span>' + item.desc + '</span><small' + (!free ? ' data-cd-play-price data-cd-play-feature="' + item.key + '" data-cd-play-kind="' + (product.accessModel === 'unlock' ? 'unlock' : 'perUse') + '" data-cd-price-key="' + item.key + '" data-price-krw="' + product.amountKRW + '"' : (item.key ? ' data-cd-promo-key="' + item.key + '"' : '') + ' data-cd-price-free="true"') + '>' + price + '</small></span></a>';
 }).join('');
 
 const introductionArt = JSON.parse(readFileSync('lib/marketing/service-introduction-art.json', 'utf8'));
@@ -154,7 +155,7 @@ for (const question of QUESTION_CATEGORIES.flatMap(category => category.question
   if (!QUESTION_MASTER[question.master]) throw new Error('Unknown question master: ' + question.id);
   if (question.price === 'free') { if (question.key) throw new Error('Free home question must not carry a paid feature key: ' + question.id); continue; }
   // Free access overrides historical registry amounts kept for purchase reconciliation.
-  if (isFreeFortuneFeatureKey(question.key)) { question.price = 'free'; continue; }
+  if (isFreeFortuneFeatureKey(question.key, campaignDisplayTime)) { question.price = 'free'; continue; }
   const amount = Number(FEATURE_KEY_PRICE_TABLE[question.key]?.amountKRW);
   if (amount !== Number(question.price.replace(/\D/g, ''))) throw new Error(`Home question ${question.id} says ${question.price}; registry amount for ${question.key} is ${amount}`);
 }
@@ -173,8 +174,7 @@ const signatureProducts = [
     className: 'love',
     href: '/love-secret-ai/',
     title: '연애 비책',
-    question: '마음부터 들려주세요. 두 분 사이의 거리는 서한비가 재어 드릴게요.',
-    popupCopy: '두 사람 사이의 거리와 반복되는 관계 패턴을 함께 살펴보세요.',
+    popupCopy: '내가 사랑을 표현하는 방식을 사주로 읽어요. 상대의 생년월일을 더하면 두 사람의 궁합도 함께 살펴봐요.',
     image: '/images/home/love-secret-masters-v1-1200.webp',
     imageSrcset: '/images/home/love-secret-masters-v1-600.webp 600w, /images/home/love-secret-masters-v1-1200.webp 1200w',
     imageAlt: '달빛 찻집에서 찻잔을 든 연이와 관계 장부를 곁에 둔 서한비',
@@ -297,10 +297,13 @@ function localizedPassBenefits() {
   const add = (key, values) => labels.set(copy[key].ko.replace(/\{(\w+)\}/g, (_, name) => values[name]), { key, values });
   const lightCount = String(lightFortunes.count);
   add('home.benefitsCopy.lightBanner', { count: lightCount });
-  add('home.benefitsCopy.lightLine', { count: lightCount, free: String(lightFortunes.freeCount) });
+  for (const phase of [lightFortunes, lightFortunes.afterPromo]) {
+    add('home.benefitsCopy.lightLine', { count: lightCount, free: String(phase.freeCount) });
+    add('home.benefitsCopy.lightWorth', { amount: phase.paidValueKRW.toLocaleString('ko-KR') });
+  }
   add('home.benefitsCopy.lightListTitle', { count: lightCount });
-  add('home.benefitsCopy.lightWorth', { amount: lightFortunes.paidValueKRW.toLocaleString('ko-KR') });
-  for (const offer of passBenefitOffers('honey')) {
+  const cutoff = Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT);
+  for (const offer of [...passBenefitOffers('honey', cutoff - 1), ...passBenefitOffers('honey', cutoff)]) {
     add('home.benefitsCopy.consultAmount', { amount: offer.consultLimit.toLocaleString('ko-KR') });
     if (!offer.family) add('home.benefitsCopy.consultCap', { amount: offer.cap.toLocaleString('ko-KR') });
     if (!offer.family) add('home.benefitsCopy.signatureLimit', { amount: offer.cap.toLocaleString('ko-KR') });
@@ -353,7 +356,7 @@ vars.pass = '<script type="module" src="/js/core/pass-duet.js?v=build-0000000000
       <span class="cdh-pass__tier-line cdh-pass__tier-line--total" data-cd-trans="home.overseasCopy.passTotal" data-cd-vars='{"amount":"${Number(plan.monthlyLimitCoin * 100).toLocaleString('en-US')}"}'>누적 ${won(plan.monthlyLimitCoin * 100)}까지</span>
     </a></li>`).join('')}
   </ul>
-  <p class="cdh-pass__light" data-cd-trans="home.gardenCopy.passLight" data-cd-vars='{"count":"${lightFortunes.count}","amount":"${lightFortunes.paidValueKRW.toLocaleString('en-US')}"}'>모든 꿀단지에 라이트 운세 ${lightFortunes.count}종이 횟수 제한 없이 포함돼요. 지금 무료로 열려 있는 운세를 빼면 각 1회 기준 ${won(lightFortunes.paidValueKRW)} 상당이며, 대표 상담은 제외예요.</p>
+  <p class="cdh-pass__light">${passPeriodValue(...[lightFortunes, lightFortunes.afterPromo].map(phase => `<span data-cd-trans="home.gardenCopy.passLight" data-cd-vars='{"count":"${lightFortunes.count}","amount":"${phase.paidValueKRW.toLocaleString('en-US')}"}'>모든 꿀단지에 라이트 운세 ${lightFortunes.count}종이 횟수 제한 없이 포함돼요. 지금 무료로 열려 있는 운세를 빼면 각 1회 기준 ${won(phase.paidValueKRW)} 상당이며, 대표 상담은 제외예요.</span>`))}</p>
   <p class="cdh-pass__note" data-cd-trans="home.gardenCopy.passNote">모든 꿀단지는 꿀꿀 운세와 영냥이에서 함께 쓸 수 있어요. 건당 상한 이하 상담에 적용됩니다. 이미 구매한 이용권의 상담 한도는 그대로이고, 라이트 운세 혜택은 사용 중인 이용권에도 적용됩니다.</p>
   <a class="cdh-pass__btn" href="/points/?source=flower-membership" data-cd-trans="home.gardenCopy.passCta">나에게 맞는 이용권 확인하기</a>
 </section>`;
@@ -369,7 +372,7 @@ vars.myFortuneGuide = [
 vars.yehwaHome = renderYehwaHome(registryWindow.__cdServiceRegistry, {
   popularHtml: popularTop5BodyHtml(),
   consultationHtml: '<div class="cdh-slot" id="cdhFeatured"><div id="cdhSignatureSlot"><span id="homeSignature"></span>' + vars.signature + '</div></div>',
-  installHtml: "<aside class=\"cd-home-install-entry\" data-pwa-install-entry hidden aria-label=\"홈 화면에 추가\" lang=\"ko\" data-cd-no-trans><img src=\"/icons/moonlight-garden-v1-192.png\" width=\"48\" height=\"48\" alt=\"\" loading=\"lazy\"><div><strong>다음에도 바로 찾아오세요</strong><p>홈 화면의 아이콘으로 꿀꿀 운세를 열어요.</p></div><button type=\"button\" data-pwa-install>홈 화면에 추가하기</button></aside>",
+  installHtml: "<aside class=\"cd-home-install-entry\" data-pwa-install-entry hidden aria-label=\"홈 화면에 추가\" lang=\"ko\" data-cd-no-trans><img src=\"/icons/moonlight-garden-v1-48.png\" srcset=\"/icons/moonlight-garden-v1-96.png 2x, /icons/moonlight-garden-v1-192.png 4x\" width=\"48\" height=\"48\" alt=\"\" loading=\"lazy\"><div><strong>다음에도 바로 찾아오세요</strong><p>홈 화면의 아이콘으로 꿀꿀 운세를 열어요.</p></div><button type=\"button\" data-pwa-install>홈 화면에 추가하기</button></aside>",
   passHtml: '<link rel="stylesheet" href="/styles/public-reviews.css?v=build-000000000000"><section class="cd-public-reviews" data-service="ggulggul" data-public-review-service="ggulggul" data-cd-korean-only aria-labelledby="public-reviews-ggulggul">' + renderReviewShell('ggulggul') + '</section><script type="module" src="/js/core/public-reviews.js?v=build-000000000000"></script>' + '<div class="cdh-slot cdh-slot--pass" id="cdhPass"><div id="cdhPassSlot">' + vars.pass + '</div></div>',
 });
 let homeHtml = template.replace(/\{\{(\w+)\}\}/g, (_token, key) => {

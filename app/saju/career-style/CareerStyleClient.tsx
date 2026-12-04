@@ -1,5 +1,7 @@
 "use client";
 import {usePaidResume} from '@/app/hooks/usePaidResume';
+import {useFreeFortuneFeature} from '@/app/hooks/useFortunePromo';
+import {isFreeFortuneFeatureKey} from '@/lib/payment/free-fortune-policy.mjs';
 import {useEffect,useRef,useState} from 'react';
 import ProfilePicker from '@/app/yeongnyangi/_components/ProfilePicker';
 import {useProfiles,profileKey,isProfileBillingSyncEvent} from '@/app/yeongnyangi/_lib/use-profiles';
@@ -45,7 +47,8 @@ function InsightReading({item}:{item:Insight}){return <div className={styles.ins
  <p>{item.scene}</p><p><strong className={styles.conditionLabel}>도움 되는 조건</strong>{item.condition}</p>
  <div className={styles.practice}><strong>이렇게 확인해 보세요</strong><p>{item.action}</p></div>
 </div>;}
-export default function CareerStyleClient(){
+type BundleCheckout=typeof import('@/app/_lib/billing-client').runPaidAccessGate;
+export default function CareerStyleClient({purchaseBundle}:{purchaseBundle?:BundleCheckout}={}){
  const state=useProfiles({forceFreshOnMount:true,skipBillingSync:true});
  const [shareStatus,setShareStatus]=useState(''),[manual,setManual]=useState(false);
  const [loaded,setLoaded]=useState<{context:number;report:CareerReport}|null>(null);
@@ -65,9 +68,10 @@ export default function CareerStyleClient(){
  const context=revision.current;
  const result=loaded?.context===context?{report:loaded.report}:null;
  const owns=access?.context===context&&access.unlocked;
+ const free=useFreeFortuneFeature('saju-career-style');
  // 예전에 저장한 원문에는 mode 가 없다 — 그때는 연이 말투였다.
  const reportVoice:Voice=(result?.report as {mode?:string}|undefined)?.mode==='neo'?'neo':'pig';
- usePaidResume('saju_lifetime_bundle',async args=>{
+ const buildResume=usePaidResume('saju_lifetime_bundle',async args=>{
   if(!ready||args.profileId!==state.profileId)return false;
   const version=revision.current;
   const data=await api('/api/saju/career-style',{profileId:state.profileId,mode:voiceRef.current});
@@ -86,9 +90,9 @@ export default function CareerStyleClient(){
   if(!ready)return;
   const version=revision.current;
   void api('/api/saju/career-style?profileId='+encodeURIComponent(state.profileId)).then(data=>{
-   if(version===revision.current)setAccess({context:version,unlocked:data.unlocked===true});
+   if(version===revision.current)setAccess({context:version,unlocked:data.unlocked===true&&data.accessSource!=='public'});
   }).catch(()=>{}); // Open rechecks the server before offering any purchase.
- },[ready,state.profileId]);
+ },[ready,state.profileId,free]);
  async function api(url:string,body?:Record<string,unknown>){
   const response=await authFetch(url,{method:body?'POST':'GET',cache:'no-store',...(body?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})},{retryOn401:false,forceFresh:true});
   const data=await response.json();
@@ -102,9 +106,20 @@ export default function CareerStyleClient(){
   const version=revision.current,pid=state.profileId;
   const valid=()=>version===revision.current;
   const read=()=>api('/api/saju/career-style',{profileId:pid,mode});
-  const show=(data:{report:CareerReport})=>{if(valid()){setLoaded({context:version,report:data.report});setAccess({context:version,unlocked:true});}};
+  const show=(data:{report:CareerReport;saved?:boolean})=>{if(valid()){setLoaded({context:version,report:data.report});setAccess({context:version,unlocked:data.saved===true});}};
   try{
-   show(await read());
+   try { show(await read()); return; }
+   catch(error) {
+    if((error as {status?:number}).status!==402 || free || isFreeFortuneFeatureKey('saju-career-style')) throw error;
+   }
+   if(!valid())return;
+   if(!purchaseBundle)throw new Error('선택한 프로필의 기존 구매 내역을 확인해 주세요.');
+   const requestKey=currentProfile+':bundle';
+   if(!requests.current.has(requestKey))requests.current.set(requestKey,crypto.randomUUID());
+   const payment=await purchaseBundle({featureKey:'saju_lifetime_bundle',profileId:pid,requestId:requests.current.get(requestKey)!,
+    reason:'라이트 사주 풀이',resume:buildResume({profileId:pid})});
+   if(!payment.ok){if(valid())setError(payment.message||'결제 내역을 확인한 뒤 다시 시도해 주세요.');return;}
+   if(valid())show(await read());
   }catch(e){if(valid())setError(e instanceof Error?e.message:'확인하지 못했어요. 잠시 후 다시 시도해 주세요.');}
   finally{lock.current=false;setBusy(false);}
  }
@@ -138,7 +153,7 @@ export default function CareerStyleClient(){
  }
  return <section id="start" className={styles.start} aria-labelledby="start-title">
   <h2 id="start-title">내 프로필에서 시작하기</h2>
-  <p>개인 리포트 여덟 장과 계산 근거를 무료로 읽을 수 있어요. 로그인 후 저장한 프로필을 선택해 주세요.</p>
+  <p>로그인 후 저장한 프로필을 선택해 주세요. {free ? '리포트 여덟 장과 계산 근거를 무료로 읽을 수 있어요.' : '기존 해금 내역을 확인한 뒤 리포트를 열어요.'}</p>
   <p>내 계정의 프로필만 사용할 수 있어요. 예전에 저장한 결과가 있으면 원문을 그대로 다시 읽습니다.</p>
   <div className={styles.picker}><ProfilePicker state={state} locale="ko" onLogin={login}/></div>
   <p id="career-voice-ask" className={styles.voiceAsk}>누구 말투로 들을까요?</p>
@@ -149,7 +164,7 @@ export default function CareerStyleClient(){
   </div>
   <div className={styles.paymentActions} aria-busy={busy}>
    <button data-cd-reading-action="primary" className={styles.primary} type="button" disabled={busy||state.loading||(!state.guest&&!ready)} onClick={()=>void open()}>
-    {busy?'결과 확인 중':state.loading?'프로필 확인 중':state.guest?'로그인하고 리포트 확인하기':owns?'결과 확인하기':'일 스타일 무료로 읽기'}
+    {busy?'결과 확인 중':state.loading?'프로필 확인 중':state.guest?'로그인하고 리포트 확인하기':owns?'결과 확인하기':free?'일 스타일 무료로 읽기':'이용 조건 확인하기'}
    </button>
   </div>
   {error&&<p role="alert">{error}</p>}

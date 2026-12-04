@@ -1,3 +1,4 @@
+import '../fixtures/free-fortune-campaign-clock.cjs';
 import { isFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
 /** @jest-environment node */
 import { readFileSync } from "node:fs";
@@ -63,13 +64,14 @@ test("활성 비LLM 유료 항목은 pricing registry와 실제 CTA/consumer에 
       const cta = source(fixture.cta);
       expect(cta).toContain('useFreeReadingGuard(');
       expect(cta).toContain('useReadingIdentityReset(');
-      expect(cta).toContain('await hasFreeReadingSession()');
+      expect(cta).toContain('await startReading(');
+      expect(source({file:'app/_lib/use-reading-access.ts'})).toContain('await hasFreeReadingSession()');
       expect(cta).toContain('if (!request.valid()) return');
       expect(cta).not.toMatch(/ensurePaidAccess\(|runPaidAccessGate\(|capture.*Evidence\(/);
       if (fixture.featureKey.startsWith('destiny-compass-')) {
         expect(cta).toContain('saveCompassArchive(');
         expect(cta).toContain('const paid = paidRef.current');
-        expect(cta).not.toContain('paidRef.current = { requestId');
+        expect(cta).toContain('paidRef.current = access.receipt');
         expect(source({file:'app/destiny-compass/_components/CompassApp.tsx'})).toContain('usePaidResume("' + fixture.featureKey + '"');
       } else {
         expect(cta).toContain('usePaidResume(');
@@ -89,7 +91,10 @@ test("활성 비LLM 유료 항목은 pricing registry와 실제 CTA/consumer에 
       expect(entry).toContain('profileId: savedProfileId');
       expect(entry).toContain('data?.saved !== false');
       expect(entry).toContain('source: "public"');
-      expect(entry).not.toMatch(/ensurePaidAccess|runPaidAccessGate|fetchServerDeepReport|transactionId/);
+      const publicRequest = entry.slice(entry.indexOf('const response = await authFetch("/api/fpti/deep-report/free"'));
+      expect(publicRequest).not.toMatch(/purchaseReport|ensurePaidAccess|fetchServerDeepReport|transactionId/);
+      expect(entry).toContain('owned.status === 402 && purchaseReport');
+      expect(entry).toContain('owned = await fetchServerDeepReport(result, signature, savedProfileId, true)');
       expect(cta).toContain('restorePurchasedReport');
       expect(cta).toContain('source: "archive"');
       expect(source({file:'worker/routes/fpti.js'})).toContain('async function handleReadDeepReport(');

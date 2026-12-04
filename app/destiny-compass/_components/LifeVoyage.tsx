@@ -1,5 +1,5 @@
 "use client";
-import { hasFreeReadingSession } from '@/app/_lib/free-reading-access';
+import { useReadingAccess } from '@/app/_lib/use-reading-access';
 import { useFreeReadingGuard } from '@/app/_lib/use-free-reading-guard';
 import { useReadingIdentityReset } from '@/app/_lib/use-reading-identity-reset';
 import { freeReadingCopy } from '@/app/_lib/free-reading-copy';
@@ -42,6 +42,7 @@ export function LifeVoyage({
 }) {
   const copy = useDestinyCompassCopy();
   const freeCopy = freeReadingCopy(detectLocale());
+  const { free, label, start: startReading } = useReadingAccess("destiny-compass-life-voyage");
   const [isPaying, setIsPaying] = useState(false);
   const [revealed, setRevealed] = useState(autoRevealed);
   const [error, setError] = useState<string | null>(null);
@@ -50,7 +51,6 @@ export function LifeVoyage({
     autoRevealed && resumeRequestId ? { requestId: resumeRequestId } : null,
   );
 
-  // New deterministic readings require login only; paidRef is reserved for historical resume.
   const beginFreeReading = useFreeReadingGuard(JSON.stringify(field));
   useReadingIdentityReset(() => { setRevealed(false); paidRef.current = null; setError(null); setIsPaying(false); });
   const reveal = useCallback(async () => {
@@ -58,13 +58,17 @@ export function LifeVoyage({
     const request = beginFreeReading(); if (!request) return;
     setIsPaying(true); setError(null);
     try {
-      const signedIn = await hasFreeReadingSession();
+      const access = await startReading({ reason: copy.lifeVoyageGateReason, resume: () => buildResume?.() });
       if (!request.valid()) return;
-      if (!signedIn) { setError(copy.loginRequiredError); return; }
+      if (!access.ok) {
+        if (access.code !== "PAYMENT_CANCELLED") setError(access.code === "AUTH_REQUIRED" ? copy.loginRequiredError : access.message || copy.paymentFailedError);
+        return;
+      }
+      paidRef.current = access.receipt;
       setRevealed(true);
-    } catch { if (request.valid()) setError(copy.loginRequiredError); }
-    finally { request.finish(); setIsPaying(false); }
-  }, [beginFreeReading, copy]);
+    } catch { if (request.valid()) setError(copy.paymentFailedError); }
+    finally { if (request.latest()) setIsPaying(false); request.finish(); }
+  }, [beginFreeReading, copy, startReading, buildResume]);
 
   useEffect(() => {
     const paid = paidRef.current;
@@ -134,7 +138,7 @@ export function LifeVoyage({
         <div className={styles.resultCtas}>
           {!revealed && (
             <button type="button" data-cd-reading-action="primary" className={styles.resultCta} disabled={isPaying} onClick={reveal}>
-              {isPaying ? freeCopy.checking : `${copy.lifeVoyageRevealButton} · ${freeCopy.badge}`}
+              {isPaying ? (free ? freeCopy.checking : copy.revealButtonBusy) : `${copy.lifeVoyageRevealButton} · ${label}`}
             </button>
           )}
           <button type="button" className={styles.resultCtaGhost} onClick={onBack}>

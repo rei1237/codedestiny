@@ -20,15 +20,17 @@ try{
   }
   await open();
   await page.getByRole('textbox',{name:'오늘 한 줄',exact:true}).fill('오늘은 천천히 걷기');
-  await page.getByRole('textbox',{name:'메모',exact:true}).fill('내일 약속 전에 산책');
-  await page.getByRole('textbox',{name:'할 일 내용'}).fill('작은 책 읽기');
+  await page.getByRole('textbox',{name:'오늘의 일기',exact:true}).fill('내일 약속 전에 산책');
   await page.getByRole('button',{name:'할 일 추가'}).click();
+  await page.getByRole('textbox',{name:'할 일 내용'}).fill('작은 책 읽기');
+  await page.getByRole('button',{name:'할 일 저장하기'}).click();
   await page.getByLabel('기록 날짜').fill('2026-01-21');
   const history=page.locator('section').filter({has:page.getByRole('heading',{level:3})}).last();
   await history.getByRole('textbox',{name:'오늘 한 줄'}).fill('그날의 기록');
-  await history.getByRole('textbox',{name:'메모',exact:true}).focus();
+  await history.getByRole('textbox',{name:'오늘의 일기',exact:true}).focus();
   await open();
   assert.equal(await page.getByRole('textbox',{name:'오늘 한 줄',exact:true}).inputValue(),'오늘은 천천히 걷기');
+  assert.equal(await page.getByRole('textbox',{name:'오늘의 일기',exact:true}).inputValue(),'내일 약속 전에 산책');
   await page.getByText('작은 책 읽기',{exact:true}).waitFor();
   await page.getByLabel('기록 날짜').fill('2026-01-21');
   assert.equal(await history.getByRole('textbox',{name:'오늘 한 줄'}).inputValue(),'그날의 기록');
@@ -38,7 +40,11 @@ try{
   await nav.getByRole('button',{name:'기록',exact:true}).click();
   await page.getByRole('link').filter({hasText:'오늘은 천천히 걷기'}).click();
   await page.waitForURL('**/diary/calendar/?d=*');
-  await page.getByRole('button',{name:'이전 달'}).waitFor();
+  const calendar=page.getByRole('region',{name:'달력',exact:true});
+  await calendar.getByRole('heading',{name:'나의 달력'}).waitFor();
+  const selectedDate=new URL(page.url()).searchParams.get('d');
+  await calendar.getByRole('button',{name:'이전 기간'}).click();
+  await page.waitForURL(url=>url.searchParams.get('d')!==selectedDate);
   assert.deepEqual(writes,[]);
   console.log('PASS guest home search, original diary entry and planner, separate historical date, relaunch and 360px layout.');
 }finally{await browser.close();}

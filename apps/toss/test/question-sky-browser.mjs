@@ -68,7 +68,7 @@ try{
   await switched;assert.equal(await p.locator('#private-simulation-person').inputValue(),'B');
  }
  else{
-  await p.goto(origin);await p.getByRole('button',{name:'내 정보',exact:true}).click();
+  await p.goto(origin);await p.getByRole('button',{name:'설정·고객지원',exact:true}).click();
   await p.getByRole('button',{name:'로그아웃',exact:true}).click();await p.getByText('로그아웃했어요.').waitFor();
   await p.evaluate(()=>localStorage.setItem('toss-offline-login-person','second'));
  }

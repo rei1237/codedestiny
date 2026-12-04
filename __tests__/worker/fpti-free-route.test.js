@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import '../fixtures/free-fortune-campaign-clock.cjs';
 import {jest} from '@jest/globals';
 const card={profileId:'mine',birth:{year:1990,month:5,day:4,hour:9,minute:30,calType:'solar',timeUnknown:false}};
 const auth=jest.fn(async()=>({userId:'owner'}));
@@ -17,3 +18,13 @@ const req=payload=>new Request('https://test.local/api/fpti/deep-report/free',{m
 test('new public route returns complete static report without paid archive access or writes',async()=>{const r=await handleFptiRoutes(req(body),{});expect(r.status).toBe(200);const p=await r.json();expect(p.data).toMatchObject({source:'public',accessSource:'public',featureKey:'premium-fpti-report',profileId:'mine',saved:false});expect(p.data.report.chapters.length).toBeGreaterThan(0);expect(analyze).toHaveBeenCalledTimes(1);expect(forbidden).not.toHaveBeenCalled();});
 test('foreign profile cannot be used even with an old result signature',async()=>{const r=await handleFptiRoutes(req({...body,profileId:'foreign'}),{});expect(r.status).toBeGreaterThanOrEqual(400);expect(analyze).not.toHaveBeenCalled();expect(forbidden).not.toHaveBeenCalled();});
 test('mismatched birth is rejected before calculation',async()=>{const r=await handleFptiRoutes(req({...body,birthInput:{...body.birthInput,calendarType:'lunar'}}),{});expect(r.status).toBe(409);expect((await r.json()).code).toBe('PROFILE_INPUT_MISMATCH');expect(analyze).not.toHaveBeenCalled();expect(forbidden).not.toHaveBeenCalled();});
+
+test('the public FPTI endpoint closes at midnight before reading any profile or calculating again',async()=>{
+  jest.setSystemTime(new Date('2027-02-13T00:00:00+09:00'));
+  const r=await handleFptiRoutes(req({...body,now:'2027-02-12T23:59:59.999+09:00'}),{});
+  expect(r.status).toBe(403);
+  expect((await r.json()).code).toBe('FEATURE_NOT_PUBLIC');
+  expect(profile).not.toHaveBeenCalled();
+  expect(analyze).not.toHaveBeenCalled();
+  expect(forbidden).not.toHaveBeenCalled();
+});

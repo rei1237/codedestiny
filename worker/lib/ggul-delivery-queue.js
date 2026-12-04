@@ -2,11 +2,16 @@ import { isV2OrderId } from '../payments/order-id.js';
 import { createHash, randomUUID } from 'node:crypto';
 import { connectDb, withMongoRetry } from './db.js';
 import { GgulDeliveryJob } from './ggul-delivery-model.js';
-import { GGUL_LEASE_MS, inGgulDeliveryWorker, runWithGgulDeliveryWorker } from './ggul-delivery-context.js';
+import { GGUL_LEASE_MS, GGUL_DELIVERY_RETRY_HEADER, inGgulDeliveryWorker, runWithGgulDeliveryWorker } from './ggul-delivery-context.js';
 import { GGUL_QUEUE_SERVICES, readGgulDelivery, resumeGgulDelivery, ggulDeliveryState, isTossGgulDelivery } from './ggul-delivery-adapters.js';
 import { stagingLlmEnvForUser } from './staging-real-llm.js';
 
 const MAX_DELAY_SECONDS = 43200;
+// Only an explicit 'quality' retry header shortens the wait; anything else keeps
+// the exponential provider/outage backoff below.
+const GGUL_QUALITY_RETRY_MS = 10000;
+const GGUL_QUALITY_RETRY_LIMIT = 12;
+const retryKind = response => String(response?.headers?.get?.(GGUL_DELIVERY_RETRY_HEADER) || '').trim().toLowerCase();
 const idFor = (service, userId, recordId) => createHash('sha256').update(JSON.stringify([service, String(userId), String(recordId)])).digest('hex');
 const messageBody = job => ({ version: 1, jobId: job._id, dispatchToken: job.dispatchToken });
 const codeOf = error => String(error?.code || 'DELIVERY_UNAVAILABLE').replace(/[^A-Z0-9_:-]/gi, '').slice(0, 80);
@@ -58,14 +63,17 @@ export async function enqueueGgulDelivery(env, { service, userId, recordId }, op
 async function publish(env, job, model = GgulDeliveryJob) {
   const at = new Date(), dispatchToken = randomUUID();
   const claim = await withMongoRetry(env, () => model.findOneAndUpdate({ _id: job._id, status: 'pending',
-    $or: [{ queuedUntil: null }, { queuedUntil: { $lte: at } }],
+    $and: [
+      { $or: [{ queuedUntil: null }, { queuedUntil: { $lte: at } }] },
+      { $or: [{ leaseUntil: null }, { leaseUntil: { $lte: at } }] },
+    ],
   }, { $set: { queuedUntil: new Date(at.getTime() + GGUL_LEASE_MS), dispatchToken } }, { new: true }).lean(), { retries: 0 });
   if (!claim) return true;
   try {
-    await env.GGUL_DELIVERY_QUEUE.send(messageBody(claim), { delaySeconds: Math.max(0, delay(job.nextAttemptAt) - 1) });
+    await env.GGUL_DELIVERY_QUEUE.send(messageBody(claim), { delaySeconds: Math.max(0, delay(claim.nextAttemptAt) - 1) });
     return true;
   } catch {
-    await withMongoRetry(env, () => model.updateOne({ _id: job._id, queuedUntil: claim.queuedUntil }, { $set: { queuedUntil: null } }), { retries: 0 });
+    await withMongoRetry(env, () => model.updateOne({ _id: job._id, dispatchToken }, { $set: { queuedUntil: null } }), { retries: 0 });
     console.warn('[ggul-delivery]', JSON.stringify({ jobId: job._id, service: job.service, code: 'PUBLISH_PENDING' }));
     return false;
   }
@@ -113,6 +121,8 @@ export async function consumeGgulDeliveryQueue(batch, env, options = {}) {
     try {
       job = await withMongoRetry(env, () => model.findById(id).lean());
       if (!job || job.status !== 'pending') { message.ack(); continue; }
+      // An older publication must not run, or enqueue a copy of, its successor.
+      if (message.body.dispatchToken && message.body.dispatchToken !== job.dispatchToken) { message.ack(); continue; }
       const due = Math.max(new Date(job.nextAttemptAt || 0).getTime(), new Date(job.leaseUntil || 0).getTime());
       if (due > Date.now()) {
         await env.GGUL_DELIVERY_QUEUE.send(messageBody(job), { delaySeconds: delay(due) });
@@ -120,9 +130,11 @@ export async function consumeGgulDeliveryQueue(batch, env, options = {}) {
       }
       token = randomUUID();
       job = await withMongoRetry(env, () => model.findOneAndUpdate({ _id: id, status: 'pending',
+        dispatchToken: job.dispatchToken ?? null, nextAttemptAt: job.nextAttemptAt ?? null,
         $or: [{ leaseUntil: null }, { leaseUntil: { $lte: new Date() } }],
       }, { $set: { leaseToken: token, leaseUntil: new Date(Date.now() + GGUL_LEASE_MS), queuedUntil: null } }, { new: true }).lean(), { retries: 0 });
-      if (!job) { message.retry({ delaySeconds: 30 }); continue; }
+      // The replacement publication, active owner, or durable outbox now owns this schedule.
+      if (!job) { message.ack(); continue; }
       const before = await read(env, job);
       let state = ggulDeliveryState(before), response;
       if (state === 'pending' && new Date(job.expiresAt).getTime() > Date.now()) {
@@ -134,11 +146,16 @@ export async function consumeGgulDeliveryQueue(batch, env, options = {}) {
       if (state === 'pending' && response?.status >= 500) throw Object.assign(new Error('Delivery temporarily unavailable'), { code: 'PROVIDER_OR_STORAGE_PENDING' });
       if (state === 'pending' && response?.status >= 400 && response.status !== 429) state = 'review_required';
       const advanced = progress(after) !== progress(before);
-      const stalls = advanced ? 0 : (job.stalls || 0) + 1;
+      // A validation reject spends a bounded quality round, not a provider
+      // outage: retry it within seconds instead of growing the backoff.
+      const quality = !advanced && state === 'pending' && retryKind(response) === 'quality'
+        && (job.qualityStalls || 0) < GGUL_QUALITY_RETRY_LIMIT;
+      const stalls = advanced ? 0 : quality ? (job.stalls || 0) : (job.stalls || 0) + 1;
       if (state === 'pending' && new Date(job.expiresAt).getTime() <= Date.now()) state = 'review_required';
       const fields = { status: state, leaseUntil: null, leaseToken: '', updatedAt: new Date(), stalls,
+        ...(quality ? { qualityStalls: (job.qualityStalls || 0) + 1 } : advanced && job.qualityStalls ? { qualityStalls: 0 } : {}),
         ...(state !== job.status || advanced ? { alertedAt: null, alertedCode: '' } : {}),
-        nextAttemptAt: new Date(Date.now() + (advanced ? 1000 : Math.min(3600000, 30000 * 2 ** Math.min(stalls, 7)))),
+        nextAttemptAt: new Date(Date.now() + (advanced ? 1000 : quality ? GGUL_QUALITY_RETRY_MS : Math.min(3600000, 30000 * 2 ** Math.min(stalls, 7)))),
         ...(advanced && !job.firstSavedAt ? { firstSavedAt: new Date() } : {}),
         ...(advanced ? { lastProgressAt: new Date() } : {}),
         ...(state === 'completed' ? { completedAt: new Date(), code: '' } : {}),

@@ -1,0 +1,292 @@
+/** @jest-environment node */
+// B2/B3 흑월 3판: 27장 프롬프트·결정적 검증기·플래그. 과금 LLM 호출 없음(structured-consultation 을 mock 으로 대체).
+import { jest } from '@jest/globals';
+
+// 고객 결함 원천과 같은 명식(辛巳 일주·명궁 무곡천부).
+const CUSTOMER = { year: 1985, month: 6, day: 11, hour: 11, minute: 30, timeKnown: true, calType: 'solar', calendarType: 'solar', isLeapMonth: false,
+  calendarDate: '1985-06-11', gender: 'F', date: '1985-06-11', time: '11:30' };
+const QUESTION = '내년에 지인과 디자인 일을 시작해도 될까요?';
+const NOW = new Date('2026-11-06T00:00:00Z');
+
+const rows = new Map();
+let prompts = [], llm = null, refunds = 0;
+const clone = v => v ? structuredClone(v) : v;
+function set(row, values) { for (const [path, value] of Object.entries(values || {})) { const parts = path.split('.'); let at = row; while (parts.length > 1) { const k = parts.shift(); at[k] ||= {}; at = at[k]; } at[parts[0]] = value; } }
+function match(q) { const row = rows.get(`${q.userId}:${q.executionKey}`); if (!row || row.featureKey !== q.featureKey && q.featureKey) return null; if (q.status && row.status !== q.status) return null; if (q['lock.token'] && row.lock?.token !== q['lock.token']) return null; return row; }
+const Model = { findOne: q => ({ lean: async () => clone(match(q)) }), findOneAndUpdate: (q, u) => ({ lean: async () => { const row = match(q); if (!row || q.$or && row.lock?.until > new Date()) return null; set(row, u.$set); return clone(row); } }),
+  updateOne: async (q, u) => { const row = match(q); if (!row) return { modifiedCount: 0, matchedCount: 0 }; set(row, u.$set); return { modifiedCount: 1, matchedCount: 1 }; } };
+jest.unstable_mockModule('../../worker/lib/auth.js', () => ({ requireAuth: async () => ({ userId: 'owner' }) }));
+jest.unstable_mockModule('../../worker/lib/db.js', () => ({ connectDb: async () => {}, withMongoRetry: async (_env, run) => run() }));
+jest.unstable_mockModule('../../worker/lib/models.js', () => ({ ServiceExecutionTransaction: Model, ProfileCard: { findOne: () => ({ lean: async () => ({ profileId: 'profile' }) }) }, PointHistory: { findOne: () => ({ lean: async () => null }) } }));
+jest.unstable_mockModule('../../worker/lib/paid-content-read-access.js', () => ({ profileCardSolarBirth: () => ({ ...CUSTOMER }) }));
+jest.unstable_mockModule('../../worker/lib/nakshatra-paid-access.js', () => ({ verifyPerUsePayment: async () => ({ proven: true, source: 'payment', transactionId: 'proof' }) }));
+jest.unstable_mockModule('../../worker/lib/billing-evidence-claim.js', () => ({ claimRequestBillingEvidence: async () => ({ ok: true }) }));
+jest.unstable_mockModule('../../worker/lib/paid-result-revocation.js', () => ({ isStoredPaidResultRevoked: async () => false }));
+jest.unstable_mockModule('../../worker/lib/service-execution-task.js', () => ({
+  startServiceExecution: async (_env, userId, p) => { const key = `${userId}:${p.executionKey}`; if (!rows.has(key)) rows.set(key, { ...p, userId, status: 'pending', lock: {} }); return { ok: true }; },
+  completeServiceExecution: async (_env, userId, p) => { const row = rows.get(`${userId}:${p.executionKey}`); row.status = 'success'; row.metadata = p.metadata; return { ok: true }; },
+  failServiceExecution: async (_env, userId, p) => { refunds++; rows.get(`${userId}:${p.executionKey}`).status = 'failed'; return { ok: true }; },
+}));
+jest.unstable_mockModule('../../worker/lib/structured-consultation.js', () => ({
+  callGeminiJsonWithRetry: async (_env, prompt) => { prompts.push(prompt); const value = await llm(prompt); return value == null ? { ok: false } : { ok: true, text: JSON.stringify(value) }; },
+}));
+
+let R, V, A, F, buildHeukwolAnalysis, handleHeukwolRoutes, advanceHeukwol;
+beforeAll(async () => {
+  R = await import('../../worker/lib/heukwol-report.js');
+  V = await import('../../worker/lib/heukwol-v3-validate.js');
+  A = await import('../../worker/lib/heukwol-v3-analysis.js');
+  F = await import('../../worker/lib/heukwol-fallback-chapter.js');
+  ({ buildHeukwolAnalysis } = await import('../../worker/lib/heukwol-analysis.js'));
+  ({ handleHeukwolRoutes, advanceHeukwol } = await import('../../worker/routes/heukwol.js'));
+});
+beforeEach(() => { rows.clear(); prompts = []; refunds = 0; llm = prompt => goodFor(currentAnalysis(), chapterOf(prompt)); });
+
+// ---- mock 응답: 장마다 다른 낱말로 근거 두 개를 인용하는 정상 초안 ----
+const S1 = '갈날달랄말발살알잘찰칼탈팔할'.split(''), S2 = '곰놈돔롬몸봄솜옴좀촘콤톰폼홈'.split('');
+function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function words(seed) { const r = rng(seed); return () => S1[Math.floor(r() * S1.length)] + S2[Math.floor(r() * S2.length)] + S1[Math.floor(r() * S1.length)]; }
+const TEMPLATES = [(a, b, c) => `${a}과 ${b}을 ${c} 옆에서 맞춰 봐요.`, (a, b, c) => `${a} 장부에 ${b} 날짜와 ${c} 금액을 적어 둬요.`, (a, b, c) => `${a} 쪽 말과 ${b} 쪽 기록이 ${c}에서 엇갈려요.`];
+function goodFor(analysis, ch, salt = 0) {
+  const w = words(ch.no * 7919 + salt * 104729 + 17);
+  const { items } = R.heukwolV3ChapterEvidence(analysis, ch);
+  const anchor = ch.month ? R.heukwolV3MonthAnchor(analysis, ch.month) : null;
+  const cite = items.slice(0, 2).map(i => i.label.replace(/\([^)]*\)/g, '').trim());
+  const pad = Array.from({ length: 34 }, (_, i) => TEMPLATES[i % 3](w(), w(), w())).join(' ');
+  let interpretation = `${cite[0]}과 ${cite[1]}이 함께 걸려 있어요. ${pad}`;
+  if (anchor) interpretation += ` 이달의 주경보는 ${anchor.domainTitle}이고 ${anchor.boundaryDays[0]}을 기준으로 흐름이 갈려요. ${anchor.lunarSplit.map(s => s.label).join('과 ')}은 따로 봐야 해요.`;
+  return { warning: `${w()} ${w()}을 서두르면 문이 닫혀. ${w()} 없이 ${w()}에 서명할 때 대가를 치러.`, interpretation,
+    scene: `${w()} 날 오후 ${w()} 카페에서 ${w()} 씨가 ${w()} 서류를 내밀며 오늘 안에 정하자고 말하는 장면이에요. 그 자리에서 ${w()} 칸이 비어 있는 걸 보게 돼요.`,
+    strategy: { doNow: `${w()} 금액과 ${w()} 기한을 글로 받아 둬.`, avoid: `${w()} 약속만 믿고 ${w()}을 먼저 보내지 마.`, stopSignal: `${w()} 쪽이 기한을 하루씩 미루면 멈춰.`, goSignal: `${w()} 조건을 모두 글로 받았으면 그때 진행해.` },
+    checkpoints: [`${w()} 칸이 채워졌는지`, `${w()} 기한이 날짜로 적혔는지`, `${w()} 책임자가 누구인지`], evidenceIds: items.slice(0, 2).map(i => i.id) };
+}
+const chapterOf = prompt => R.HEUKWOL_V3_CHAPTERS[Number(prompt.match(/지정된 장: (\d+)장/)[1]) - 1];
+const currentAnalysis = () => [...rows.values()][0].metadata.analysis;
+const byKey = key => R.HEUKWOL_V3_CHAPTERS.find(c => c.key === key);
+const analysis = () => A.buildHeukwolV3Analysis(CUSTOMER, 2027, NOW);
+const gen = async (a, ch, value, opts = {}, previous = []) => R.generateHeukwolChapterV3({}, a, ch, QUESTION, previous, async () => ({ ok: true, text: JSON.stringify(value) }), opts);
+const issueOf = async p => { try { await p; return 'ok'; } catch (e) { return e.heukwolIssue || e.message; } };
+
+// ---- 라우트 ----
+const ON = { HEUKWOL_REPORT_V3_ENABLED: 'true' };
+const body = { profileId: 'profile', year: 2027, question: QUESTION, requestId: 'heukwol-v3-test-1' };
+const start = (env, b = body) => handleHeukwolRoutes(new Request('https://test.invalid/api/heukwol/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }), env);
+const drive = async (env, id, limit = 120) => { let data; for (let i = 0; i < limit; i++) { data = await (await advanceHeukwol(env, 'owner', id)).json(); if (data.status !== 'generating') break; } return data; };
+const meta = id => rows.get(`owner:${id}`).metadata;
+const promptNo = p => Number(p.match(/지정된 장: (\d+)장/)?.[1] || 0);
+
+describe('B0 고객 결함 회귀 (검증기·프롬프트)', () => {
+  test('#1 질문 쏠림: 1·26·27장 밖 프롬프트에는 질문 원문이 없고, 본문 쏠림은 엄격 시도에서 막고 완화 시도에서 줄인다', async () => {
+    const a = analysis();
+    expect(R.HEUKWOL_V3_QUESTION_CHAPTER_KEYS).toEqual(['verdict', 'question-answer', 'action-plan']);
+    for (const ch of R.HEUKWOL_V3_CHAPTERS) {
+      const p = R.heukwolV3Prompt(a, ch, QUESTION, [], '', { questionDomain: 'work' });
+      expect(p.includes(QUESTION)).toBe(ch.question === true);
+      if (!ch.question) expect(p).toContain('관심 영역: 일');
+    }
+    const love = byKey('love'), g = goodFor(a, love);
+    const dominated = { ...g, interpretation: `${g.interpretation} 지인과 디자인 일을 시작하는 문제가 걸려요. 지인과 디자인 일이 커지는 때예요.` };
+    expect(await issueOf(gen(a, love, dominated))).toBe('HEUKWOL_V3_QUESTION_DOMINANT');
+    const fixed = await gen(a, love, dominated, { relaxed: true });
+    expect(fixed.corrections).toContain('question-trim');
+    expect(fixed.content.split('지인과 디자인').length - 1).toBe(1);
+  });
+
+  test('#2 #3 대운·대한·10년 위험 연도 장이 있고 근거가 여러 해에 걸친다', () => {
+    const a = analysis();
+    for (const key of ['daeun', 'ziwei-decade', 'risk-map']) {
+      const ch = byKey(key), { items, missing } = R.heukwolV3ChapterEvidence(a, ch);
+      expect(missing).toEqual([]);
+      expect(items.length).toBeGreaterThanOrEqual(2);
+      const p = R.heukwolV3Prompt(a, ch, QUESTION, [], '', {});
+      expect(p).toContain(items[0].label);
+    }
+    const years = new Set(R.heukwolV3ChapterEvidence(a, byKey('risk-map')).items.flatMap(i => i.label.match(/20\d\d/g) || []));
+    expect(years.size).toBeGreaterThanOrEqual(2);
+  });
+
+  test('#4 월마다 고정 사실이 다르고, 주경보·경계 날짜가 빠지면 막거나 채우며, 앞 달과 닮은 월 장은 받지 않는다', async () => {
+    const a = analysis();
+    const anchors = Array.from({ length: 12 }, (_, i) => R.heukwolV3MonthAnchor(a, i + 1));
+    expect(new Set(anchors.map(x => x.boundaryDays.join('|'))).size).toBe(12);
+    const m3 = byKey('month-3'), g = goodFor(a, m3);
+    const bare = { ...g, interpretation: g.interpretation.split(' 이달의')[0] };
+    expect(await issueOf(gen(a, m3, bare))).toBe('HEUKWOL_V3_MONTH_ANCHOR');
+    const fixed = await gen(a, m3, bare, { relaxed: true });
+    expect(fixed.corrections).toEqual(expect.arrayContaining(['month-anchor', 'lunar-split']));
+    expect(fixed.content).toContain(anchors[2].boundaryDays[0]);
+    const m4 = byKey('month-4'), g4 = goodFor(a, m4), prior = await gen(a, m3, g);
+    const copy = { ...g4, interpretation: `${prior.interpretation} ${g4.interpretation}` };
+    expect(V.heukwolJaccard(copy.interpretation, prior.content)).toBeGreaterThan(V.HEUKWOL_V3_MONTH_SIMILARITY_CAP);
+    expect(['HEUKWOL_CHAPTER_REPEATED', 'HEUKWOL_V3_MONTH_SIMILAR']).toContain(await issueOf(gen(a, m4, copy, {}, [prior])));
+    const stock = { ...g4, interpretation: `${g4.interpretation} 흐름을 타면 좋아요. 균형을 잡아요. 차근차근 가요. 한 걸음씩 가요.` };
+    expect(await issueOf(gen(a, m4, stock))).toBe('HEUKWOL_V3_STOCK_PHRASES');
+  });
+
+  test('#5 근거 오류: 재백궁/명궁 혼동, 근거에 없는 방합, 두 유월 합치기', async () => {
+    const a = analysis();
+    const nat = byKey('natal-ziwei'), gn = goodFor(a, nat);
+    const swapped = { ...gn, interpretation: `${gn.interpretation} 재백궁 무곡·천부가 돈을 쥐고 있어요.` };
+    expect(await issueOf(gen(a, nat, swapped))).toBe('HEUKWOL_V3_EVIDENCE_MISMATCH');
+    const fixed = await gen(a, nat, swapped, { relaxed: true });
+    expect(fixed.content).not.toMatch(/재백궁 무곡·천부/);
+    const saju = byKey('natal-saju'), gs = goodFor(a, saju);
+    expect(await issueOf(gen(a, saju, { ...gs, interpretation: `${gs.interpretation} 사·오·미 방합이 열을 올려요.` }))).toBe('HEUKWOL_V3_EVIDENCE_MISMATCH');
+    const m3 = byKey('month-3'), g3 = goodFor(a, m3), split = R.heukwolV3MonthAnchor(a, 3).lunarSplit;
+    expect(split).toHaveLength(2);
+    const merged = { ...g3, interpretation: g3.interpretation.replace(/ 음력[^.]*따로 봐야 해요\./, '') };
+    expect(await issueOf(gen(a, m3, merged))).toBe('HEUKWOL_V3_LUNAR_SPLIT');
+  });
+
+  test('#6 화자 말투: 연이는 해요체, 네오는 반말로 고친다', async () => {
+    const a = analysis(), love = byKey('love'), g = goodFor(a, love);
+    const r = await gen(a, love, { ...g, interpretation: g.interpretation.replace('걸려 있어요', '걸려 있습니다'), strategy: { ...g.strategy, doNow: '계약서를 글로 받아 두세요.' } });
+    expect(r.interpretation).not.toMatch(/습니다/);
+    expect(r.strategyPlan.doNow).toMatch(/둬\.$/);
+  });
+
+  test('#7 문장 결함: 나열 건너뛰기·지시어만 남은 문장·오타·멈춤/진행 뒤바뀜', async () => {
+    const a = analysis(), love = byKey('love'), g = goodFor(a, love);
+    const r = await gen(a, love, { ...g, interpretation: `${g.interpretation} 첫째, 문서를 봐요. 셋째, 돈을 봐요. 그거요. 이 기준로 보면 초목해야 할 점이 있어요.`,
+      strategy: { ...g.strategy, stopSignal: '조건을 모두 받았으면 진행해.', goSignal: '상대가 미루면 멈춰.' } });
+    expect(r.content).toMatch(/둘째, 돈/);
+    expect(r.content).not.toMatch(/셋째|그거요|기준로|초목/);
+    expect(r.strategyPlan.stopSignal).toMatch(/멈춰/);
+    expect(r.strategyPlan.goSignal).toMatch(/진행해/);
+  });
+
+  test('#8 용어: 자미해·내부 이름을 지우고, 3판 분석에는 내부 방식 이름이 없다', async () => {
+    const a = analysis(), love = byKey('love'), g = goodFor(a, love);
+    const r = await gen(a, love, { ...g, interpretation: `${g.interpretation} 시빌라 annual-v1 의 점검 우선순위와 자미해 기준이에요.` });
+    expect(r.content).not.toMatch(/시빌라|annual-v1|점검 우선순위|자미해/);
+    expect(JSON.stringify([a.method, a.limitation])).not.toMatch(/시빌라|annual-v1|점검 우선순위/);
+    expect(R.HEUKWOL_V3_PROMPT_PREFIX).toContain('자미두수(紫微斗數)는 체계 이름, 자미(紫微)는 별 이름');
+  });
+
+  test('#9 흑월 화자: 검은 달 경고자 지시가 있고, 조건 없는 한 문장 경고는 받지 않는다', async () => {
+    const a = analysis(), love = byKey('love'), g = goodFor(a, love);
+    expect(R.HEUKWOL_V3_PROMPT_PREFIX).toMatch(/흑월\(warning\): 검은 달/);
+    expect(await issueOf(gen(a, love, { ...g, warning: '조심해.' }))).toBe('HEUKWOL_V3_WARNING_SHAPE');
+    const long = await gen(a, love, { ...g, warning: `${g.warning} 서두르면 잃어. 미루면 늦어. 말하면 새어. 쥐면 깨져.` }, { relaxed: true });
+    expect(V.splitHeukwolSentences(long.warning).length).toBeLessThanOrEqual(4);
+  });
+
+  test('#10 추상 위험 대신 장면: 장면이 없으면 받지 않고, 공포·단정 표현은 막는다', async () => {
+    const a = analysis(), love = byKey('love'), g = goodFor(a, love);
+    expect(await issueOf(gen(a, love, { ...g, scene: '' }))).toBe('HEUKWOL_CHAPTER_INVALID');
+    const split = await gen(a, love, { ...g, scene: '' }, { relaxed: true, finalAttempt: true });
+    expect(split.scene.length).toBeGreaterThan(0);
+    expect(await issueOf(gen(a, love, { ...g, warning: `${g.warning} 반드시 망하게 될 거야.` }))).toBe('HEUKWOL_UNSUPPORTED_CLAIM');
+  });
+
+  test('프롬프트는 27장 모두 입력 한도 95% 안에 들고, 생성 설정은 16000 토큰·온도 0.65다', async () => {
+    const a = analysis();
+    expect(R.HEUKWOL_V3_CHAPTERS).toHaveLength(27);
+    for (const ch of R.HEUKWOL_V3_CHAPTERS) expect(R.heukwolV3Prompt(a, ch, QUESTION).length).toBeLessThan(R.HEUKWOL_V3_PROMPT_BUDGET * 2);
+    let seen;
+    await R.generateHeukwolChapterV3({}, a, byKey('love'), QUESTION, [], async (_e, _p, o) => { seen = o; return { ok: true, text: JSON.stringify(goodFor(a, byKey('love'))) }; });
+    expect(seen).toMatchObject({ baseTokens: 16000, capTokens: 16000, temperature: 0.65 });
+    expect(R.HEUKWOL_V3_CHAPTER_MIN_CHARS).toBe(1280);
+  });
+
+  test('사주 Neo 근거는 2판과 같다(합충 이름 표기만 3판 근거 표기로 통일)', () => {
+    const v2 = buildHeukwolAnalysis(CUSTOMER, 2027, NOW), v3 = analysis();
+    // 3판은 원국 합충 이름을 장 근거와 같은 표기(을·신 충(乙辛沖))로 바꾼다. 표기를 걷어 내면 2판과 같은 값이어야 한다.
+    const plain = v => JSON.parse(JSON.stringify(v), (_k, x) => typeof x === 'string' ? x.replace(/\([^)]*\)/g, '').replace(/[·\s]/g, '') : x);
+    expect(plain(v3.neoBasis.saju)).toEqual(plain(v2.neoBasis.saju));
+  });
+});
+
+describe('3판 라우트·플래그', () => {
+  test('플래그가 꺼져 있으면 새 세션은 2판 그대로다(\'true\' 만 켬, 2판 스위치가 꺼지면 1판)', async () => {
+    llm = () => null;
+    for (const [env, version] of [[{}, 2], [{ HEUKWOL_REPORT_V3_ENABLED: '1' }, 2], [{ HEUKWOL_REPORT_V3_ENABLED: 'TRUE' }, 2], [{ ...ON, HEUKWOL_DELIVERY_V2_ENABLED: 'false' }, undefined]]) {
+      rows.clear(); prompts = [];
+      await start(env);
+      expect(rows.size).toBe(1);
+      const m = [...rows.values()][0].metadata;
+      expect(m.deliveryPlanVersion).toBe(version);
+      expect(m).not.toHaveProperty('questionDomain');
+      expect(m.analysis.version).not.toBe(A.HEUKWOL_V3_VERSION);
+      expect(m.analysis).toEqual(buildHeukwolAnalysis(CUSTOMER, 2027, undefined, { env }));
+      expect(prompts.some(p => p.startsWith(R.HEUKWOL_V3_PROMPT_PREFIX))).toBe(false);
+    }
+  });
+
+  test('3판 세션은 27장 대기열을 끝까지 채우고 보관본에 분석·장을 남긴다', async () => {
+    const data = await (await start(ON)).json();
+    expect(meta(data.id)).toMatchObject({ deliveryPlanVersion: 3, questionDomain: 'work' });
+    expect(meta(data.id).analysis.version).toBe(A.HEUKWOL_V3_VERSION);
+    const done = await drive(ON, data.id);
+    expect(done.status).toBe('completed');
+    expect(done.totalChapters).toBe(27);
+    expect(done.report.chapters.map(c => c.key)).toEqual(R.HEUKWOL_V3_CHAPTERS.map(c => c.key));
+    expect(done.report).toMatchObject({ deliveryPlanVersion: 3, questionDomain: 'work' });
+    expect(done.report.analysis.version).toBe(A.HEUKWOL_V3_VERSION);
+    for (const c of done.report.chapters) {
+      expect(c.scene).toBeTruthy();
+      expect(Object.keys(c.strategyPlan).sort()).toEqual(['avoid', 'doNow', 'goSignal', 'stopSignal']);
+      expect(c.checkpoints).toHaveLength(3);
+      expect(c.evidenceIds.length).toBeGreaterThanOrEqual(2);
+    }
+    expect(done.report.totalChars).toBeGreaterThanOrEqual(27 * R.HEUKWOL_V3_CHAPTER_MIN_CHARS);
+    const asked = prompts.filter(p => p.includes(QUESTION)).map(promptNo);
+    expect([...new Set(asked)].sort((x, y) => x - y)).toEqual([1, 26, 27]);
+    expect(refunds).toBe(0);
+  });
+
+  test('생성 중 3판 응답은 저장된 장을 차례대로 돌려주고, 2판 응답에는 부분 장이 없다', async () => {
+    rows.clear();
+    let data = await (await start(ON, { ...body, requestId: 'heukwol-v3-partial' })).json();
+    for (let i = 0; i < 3 && data.status === 'generating'; i++) data = await (await advanceHeukwol(ON, 'owner', data.id)).json();
+    expect(data.status).toBe('generating');
+    const keys = data.partialChapters.map(c => c.key);
+    expect(keys.length).toBe(data.completedChapters);
+    expect(keys.length).toBeGreaterThan(0);
+    expect(keys).toEqual(R.HEUKWOL_V3_CHAPTERS.map(c => c.key).filter(k => keys.includes(k)));
+    expect(data).not.toHaveProperty('report');
+    rows.clear(); llm = () => null;
+    const v2 = await (await start({}, { ...body, requestId: 'heukwol-v2-partial' })).json();
+    expect(meta(v2.id).deliveryPlanVersion).toBe(2);
+    expect(v2).not.toHaveProperty('partialChapters');
+  });
+
+  test('계산 블록이 빠져도 27장을 채우고 빠진 근거를 본문에서 밝힌다', async () => {
+    const data = await (await start(ON)).json();
+    const boom = () => { throw new Error('INJECTED'); };
+    rows.get(`owner:${data.id}`).metadata.analysis = A.buildHeukwolV3Analysis(CUSTOMER, 2027, undefined, { calculators: { luckInteractions: boom, sihuaLandings: boom } });
+    expect(currentAnalysis().unavailable.map(u => u.block).sort()).toEqual(['monthsV3', 'riskScan10', 'sajuDaeun', 'ziweiDecade']);
+    const done = await drive(ON, data.id);
+    expect(done.status).toBe('completed');
+    expect(done.report.chapters).toHaveLength(27);
+    for (const key of ['daeun', 'ziwei-decade', 'risk-map']) expect(done.report.chapters.find(c => c.key === key).interpretation).toMatch(/빠져|빠졌/);
+  });
+
+  test('결정적 기본 장을 켜면 실패한 장은 3판 모양(장면·작전·점검 3개)으로 채운다', async () => {
+    const env = { ...ON, HEUKWOL_DETERMINISTIC_FALLBACK_ENABLED: 'true' };
+    llm = prompt => { const ch = chapterOf(prompt); return ch.key === 'love' ? { warning: '짧아.' } : goodFor(currentAnalysis(), ch); };
+    const data = await (await start(env)).json();
+    const done = await drive(env, data.id, 200);
+    expect(done.status).toBe('completed');
+    const fb = done.report.chapters.find(c => c.key === 'love');
+    expect(fb).toMatchObject({ fallback: true, key: 'love' });
+    expect(fb.scene).toBeTruthy();
+    expect(Object.keys(fb.strategyPlan).sort()).toEqual(['avoid', 'doNow', 'goSignal', 'stopSignal']);
+    expect(fb.checkpoints).toHaveLength(3);
+    expect(fb.evidenceIds.length).toBeGreaterThanOrEqual(2);
+    expect(fb.content).not.toContain(QUESTION);
+    expect(done.report.chapters.filter(c => c.fallback)).toHaveLength(1);
+    expect(refunds).toBe(0);
+  });
+
+  test('기본 장은 블록이 빠진 분석에서도 27장 모두 빠진 근거를 밝힌다', () => {
+    const boom = () => { throw new Error('INJECTED'); };
+    const a = A.buildHeukwolV3Analysis(CUSTOMER, 2027, NOW, { calculators: { luckInteractions: boom } });
+    for (const ch of R.HEUKWOL_V3_CHAPTERS) {
+      const evidence = R.heukwolV3ChapterEvidence(a, ch);
+      const c = F.buildHeukwolV3FallbackChapter(a, ch, { evidence, anchor: ch.month ? R.heukwolV3MonthAnchor(a, ch.month) : null, flattenStrategy: V.flattenHeukwolStrategy });
+      expect(c.scene && c.strategyPlan.doNow && c.checkpoints.length === 3).toBeTruthy();
+      if (evidence.missing.length) expect(c.interpretation).toMatch(/빠/);
+    }
+  });
+});

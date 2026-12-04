@@ -5,6 +5,7 @@
  * 결제 증빙 없이 열어야 한다. LLM 을 부르는 마인드스캔은 계속 증빙을 요구한다.
  * 진짜 무료 정책(lib/payment/free-fortune-policy.mjs)을 쓴다 — 여기서 정책을 mock 하지 말 것.
  */
+import '../fixtures/free-fortune-campaign-clock.cjs';
 import { withSettle } from "../fixtures/per-use-settle-mock.mjs";
 import { jest } from "@jest/globals";
 import { createHttpError } from "../../worker/lib/http.js";
@@ -114,7 +115,11 @@ test("올해 타로 12장은 결제 판정·저장 없이 public 으로 돌려�
   }), {});
   expect(res.status).toBe(200);
   const data = await res.json();
-  expect(data).toMatchObject({ ok: true, accessSource: "public", stored: false, year: 2026 });
+  expect(data).toMatchObject({ ok: true, accessSource: "public", stored: false, persisted: false, year: 2026 });
+  expect(data.reading.monthlyReadings).toHaveLength(12);
+  for (const key of ["relationship", "opportunity", "turningPoint", "luckyAction"]) {
+    expect(data.reading.categoryReadings[key].reading).toEqual(expect.any(String));
+  }
   expect(accessCalls).toHaveLength(0);
   expect(verifyCalls).toHaveLength(0);
   expect(saves).toBe(0);

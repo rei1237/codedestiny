@@ -17,7 +17,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import vm from "node:vm";
-import { isFreeFortuneFeatureKey } from "../lib/payment/free-fortune-policy.mjs";
+import { normalizeFreeFortuneFeatureKey } from "../lib/payment/free-fortune-policy.mjs";
 import { FREE_PROMO_FEATURED, freePromoItemHref } from "../lib/marketing/free-promo.mjs";
 
 const ROOT = process.cwd();
@@ -248,7 +248,9 @@ while ((match = TILE_OPEN.exec(shell))) {
     continue;
   }
 
-  if (isFreeFortuneFeatureKey(featureKey)) {
+  // The HTML under test is the static campaign markup; the runtime pricing
+  // store applies the post-campaign offer when it renders the page.
+  if (normalizeFreeFortuneFeatureKey(featureKey)) {
     if (coin !== "0") fail("Free tile " + featureKey + ": expected explicit zero display cost");
     if (badge.trim() !== "무료") fail("Free tile " + featureKey + ": expected free badge");
     if (!/data-price-krw="0"/.test(chunk)) fail("Free tile " + featureKey + ": missing zero price metadata");

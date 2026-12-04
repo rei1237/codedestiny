@@ -1,3 +1,4 @@
+import '../fixtures/free-fortune-campaign-clock.cjs';
 import { jest } from '@jest/globals';
 import { createHttpError } from '../../worker/lib/http.js';
 
@@ -61,6 +62,27 @@ test('Existing paid originals keep owner and active entitlement protection after
  await expect(f.run()).rejects.toMatchObject({status:400,payload:{code:'INVALID_BIRTH_INPUT'}});
  expect(lookup).not.toHaveBeenCalled();
  delete f.store.buildReport;expect((await f.run()).saved).toBe(false);expect(f.results.size).toBe(1);
+});
+
+test('마감 뒤 무료 열람만 한 프로필은 권리가 없고, 기존 구매자의 원문은 재생성하지 않는다', async () => {
+  const f = fixture();
+  f.own(false);
+  expect((await f.run()).saved).toBe(false);
+  jest.setSystemTime(new Date('2027-02-13T00:00:00+09:00'));
+  const { getBillingFeaturePricing } = await import('../../worker/lib/billing-feature-registry.js');
+  const bundleFeatureKey = 'saju_lifetime_bundle';
+  const priceKRW = getBillingFeaturePricing({ featureKey: bundleFeatureKey }).pricing.amountKRW;
+  const offer = { unlocked:false, featureKey:'saju-career-style', bundleFeatureKey, priceKRW };
+  expect(await f.run({statusOnly:true})).toMatchObject(offer);
+  await expect(f.run({ freeViewed: true, unlocked: true, now: '2027-02-12' })).rejects.toMatchObject({ status: 402, payload:offer });
+  expect(f.store.saveResult).not.toHaveBeenCalled();
+  f.own(true);
+  const original = { sections: [{ title: '보관된 원문' }] };
+  f.store.findResult = jest.fn(async () => ({ metadata: { careerReport: original } }));
+  f.store.buildReport = jest.fn(() => { throw Error('기존 결과를 재생성했다'); });
+  expect(await f.run()).toMatchObject({ unlocked: true, saved: true, report: original });
+  expect(f.store.buildReport).not.toHaveBeenCalled();
+  expect(f.store.saveResult).not.toHaveBeenCalled();
 });
 
 test('Concurrent public reads remain deterministic and never require paid archive storage', async () => {

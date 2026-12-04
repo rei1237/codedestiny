@@ -22,13 +22,13 @@ try{
   const resultUrl=page.url(),stored=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('toss-offline-fixture')));
   const first=await stored();assert.equal(first.orders.length,1);assert.equal(first.intents.length,1);
   const result=first.intents[0][1].result;assert.equal(result.personB.birthDate,'1993-09-14');
-  await page.goto(origin);await page.getByRole('button',{name:'내 정보',exact:true}).click();
+  await page.goto(origin);await page.getByRole('button',{name:'설정·고객지원',exact:true}).click();
   await page.getByRole('button',{name:/기록 보관함|구매 기록/}).first().click();
   await page.locator('button.record').first().click();await page.waitForURL(resultUrl);
   await page.getByText(/테스트 전용 예시/).first().waitFor();
   await page.reload();await page.getByText(/테스트 전용 예시/).first().waitFor();
   assert.deepEqual((await stored()).intents,first.intents);
-  await page.goto(origin);await page.getByRole('button',{name:'내 정보',exact:true}).click();await page.getByRole('button',{name:'로그아웃',exact:true}).click();
+  await page.goto(origin);await page.getByRole('button',{name:'설정·고객지원',exact:true}).click();await page.getByRole('button',{name:'로그아웃',exact:true}).click();
   await page.evaluate(()=>localStorage.setItem('toss-offline-login-person','second'));await open();await login();
   await page.goto(resultUrl);await page.getByRole('heading',{name:'구매 기록 확인'}).waitFor();assert.equal(await page.getByText(/테스트 전용 예시/).count(),0);
   console.log('PASS Sukuyo expert: home, two birth inputs, mock login and purchase, stored original, purchase history after restart, foreign receipt denied');

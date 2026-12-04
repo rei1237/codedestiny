@@ -1,3 +1,4 @@
+import '../../../__tests__/fixtures/free-fortune-node-clock.mjs';
 import '../../../scripts/lib/mock-network-guard.cjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';

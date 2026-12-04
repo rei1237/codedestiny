@@ -6,7 +6,7 @@ import Link from "next/link";
 import styles from "../_premium/premium.module.css";
 import { usePremiumReport } from "../_premium/use-premium-report";
 import { CrossSell, NatalBar, NeedBirth, SectionCards, UnlockGate, type ReportSection } from "../_premium/PremiumParts";
-import { useNakshatraCopy } from "../_lib/copy";
+import { useNakshatraPriceCopy } from "../_lib/copy";
 import NakshatraProfilePicker from "../_components/NakshatraProfilePicker";
 
 interface LordReport {
@@ -27,7 +27,7 @@ interface LordReport {
 }
 
 export default function LordReportClient() {
-  const copy = useNakshatraCopy();
+  const copy = useNakshatraPriceCopy("lordPriceLabel");
   const product = {
     featureKey: "nakshatra-lord-report",
     coinPrice: 50,

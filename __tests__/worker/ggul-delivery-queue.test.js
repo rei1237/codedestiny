@@ -64,6 +64,15 @@ test('publish outage retains confirmed outbox and the next dispatch repairs it',
   expect(await dispatchGgulDeliveryOutbox(env, { model })).toEqual({ queued: 1 });
   expect(send).toHaveBeenCalledTimes(2);
 });
+test('reopening a paid result during an active generation keeps the current publication', async () => {
+  const { model, env, send, job } = await setup();
+  const token = job.dispatchToken;
+  job.queuedUntil = null;
+  job.leaseUntil = new Date(Date.now() + 120_000);
+  await enqueueGgulDelivery(env, reference, { model });
+  expect(job.dispatchToken).toBe(token);
+  expect(send).toHaveBeenCalledTimes(1);
+});
 test('admission storage failure fails closed', async () => {
   const model = store(), send = jest.fn(); model.updateOne = async () => { throw new Error('db'); };
   await expect(enqueueGgulDelivery({ GGUL_DELIVERY_QUEUE: { send } }, reference, { model })).rejects.toThrow('db');
@@ -80,6 +89,34 @@ test('one saved wave requeues; duplicated delivery resumes only after its due ti
   const duplicate = message(job._id);
   await consumeGgulDeliveryQueue({ messages: [duplicate] }, env, { model, read, resume });
   expect(resume).toHaveBeenCalledTimes(1); expect(duplicate.ack).toHaveBeenCalled();
+});
+test.each(['waiting', 'due'])('superseded publication cannot requeue or resume a %s wave', async timing => {
+  const { model, env, job, send } = await setup();
+  const old = { ...message(job._id), body: send.mock.calls[0][0] };
+  job.queuedUntil = null;
+  await enqueueGgulDelivery(env, reference, { model });
+  expect(old.body.dispatchToken).not.toBe(job.dispatchToken);
+  job.nextAttemptAt = new Date(Date.now() + (timing === 'waiting' ? 60_000 : -60_000));
+  const read = jest.fn(async () => ({ status: 'pending' })), resume = jest.fn();
+  await consumeGgulDeliveryQueue({ messages: [old] }, env, { model, read, resume });
+  expect(old.ack).toHaveBeenCalled();
+  expect(read).not.toHaveBeenCalled();
+  expect(resume).not.toHaveBeenCalled();
+  expect(send).toHaveBeenCalledTimes(2);
+});
+test.each(['dispatchToken', 'nextAttemptAt'])('a changed %s between read and claim preserves the new schedule', async field => {
+  const { model, env, job, send } = await setup();
+  const msg = { ...message(job._id), body: send.mock.calls[0][0] };
+  const claim = model.findOneAndUpdate;
+  model.findOneAndUpdate = (filter, update) => {
+    if (update.$set?.leaseToken) job[field] = field === 'dispatchToken' ? 'new-publication' : new Date(Date.now() + 60_000);
+    return claim(filter, update);
+  };
+  const read = jest.fn(async () => ({ status: 'pending' }));
+  await consumeGgulDeliveryQueue({ messages: [msg] }, env, { model, read });
+  expect(read).not.toHaveBeenCalled();
+  expect(msg.ack).toHaveBeenCalled();
+  expect(msg.retry).not.toHaveBeenCalled();
 });
 test('HTTP success without a completed stored record never delivers', async () => {
   const { model, env, job } = await setup(), msg = message(job._id);
@@ -109,6 +146,27 @@ test('attempt counters and status changes without saved content are not progress
     row.sections[0].attempts++; row.sections[0].status = 'failed'; return { status: 202 };
   } });
   expect(job.stalls).toBe(1); expect(job.firstSavedAt).toBeUndefined();
+});
+
+// A2 (2026-12-03): 검증 거부는 짧게, 제공자 장애는 지수 백오프. 헤더가 없는 다른 서비스의 회전은 그대로다.
+const retried = kind => async () => ({ status: 202, headers: new Headers(kind ? { 'X-Ggul-Delivery-Retry': kind } : {}) });
+test.each([[undefined], ['provider'], ['Provider-ish']])('retry kind %p keeps the exponential stall backoff', async kind => {
+  const { model, env, job } = await setup();
+  await consumeGgulDeliveryQueue({ messages: [message(job._id)] }, env, { model, read: async () => ({ status: 'pending' }), resume: retried(kind) });
+  expect(job.stalls).toBe(1); expect(job).not.toHaveProperty('qualityStalls');
+  expect(+job.nextAttemptAt - Date.now()).toBeGreaterThan(55000);
+});
+test('a quality retry waits seconds without growing stalls, is bounded, and resets on progress', async () => {
+  const { model, env, job } = await setup(); job.stalls = 3;
+  const row = { status: 'pending' }, read = async () => structuredClone(row), consume = resume => consumeGgulDeliveryQueue({ messages: [message(job._id)] }, env, { model, read, resume });
+  await consume(retried('quality'));
+  expect(job.stalls).toBe(3); expect(job.qualityStalls).toBe(1); expect(+job.nextAttemptAt - Date.now()).toBeLessThanOrEqual(10000);
+  Object.assign(job, { qualityStalls: 12, nextAttemptAt: new Date(0), queuedUntil: null });
+  await consume(retried('quality'));
+  expect(job.stalls).toBe(4); expect(job.qualityStalls).toBe(12); expect(+job.nextAttemptAt - Date.now()).toBeGreaterThan(400000);
+  Object.assign(job, { nextAttemptAt: new Date(0), queuedUntil: null });
+  await consume(async () => { row.sections = [{ body: 'saved' }]; return { status: 202 }; });
+  expect(job.stalls).toBe(0); expect(job.qualityStalls).toBe(0);
 });
 test.each(['completed', 'cancelled', 'review_required'])('stored %s is terminal and never calls LLM', async status => {
   const { model, env, job } = await setup(), msg = message(job._id), resume = jest.fn();

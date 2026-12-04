@@ -16,6 +16,7 @@ import {
 } from "../_lib/styles";
 import AttachmentDropzone from "./AttachmentDropzone";
 import EnvironmentPanel from "./EnvironmentPanel";
+import LoginGate from "./LoginGate";
 
 interface FeedbackFormProps {
   category: FeedbackCategory;
@@ -27,6 +28,7 @@ interface FeedbackFormProps {
   environment: EnvEntry[];
   sendEnvironment: boolean;
   urlAutoFilled: boolean;
+  authReady: boolean;
   isAuthenticated: boolean;
   submitting: boolean;
   uploading: boolean;
@@ -54,7 +56,7 @@ export default function FeedbackForm(props: FeedbackFormProps) {
   const copy = useFeedbackCopy();
   const {
     category, title, content, url, details, attachments, environment, sendEnvironment,
-    urlAutoFilled, isAuthenticated, submitting, uploading, error, savedAtLabel,
+    urlAutoFilled, authReady, isAuthenticated, submitting, uploading, error, savedAtLabel,
     titleMaxLength, contentMinLength, contentMaxLength,
     onTitleChange, onContentChange, onUrlChange, onDetailChange,
     onAttachmentsChange, onUploadingChange, onSendEnvironmentChange, onPasteImages,
@@ -97,16 +99,6 @@ export default function FeedbackForm(props: FeedbackFormProps) {
           </p>
         )}
 
-        {category.rewardNote && (
-          <p
-            className="flex items-start gap-2 rounded-xl border border-[#ead089] bg-[#fff9ea] p-3 text-[13px] font-bold leading-relaxed text-[#6b4a12] dark:border-[#8a6d2f] dark:bg-[#2a2210] dark:text-[#ead089]"
-            role="note"
-          >
-            <Gift aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
-            {category.rewardNote}
-          </p>
-        )}
-
         <div>
           <label htmlFor="cd-feedback-title" className={FIELD_LABEL}>
             {copy.titleLabel} <span aria-hidden="true" className="text-[#b31955] dark:text-[#c4b5fd]">*</span>
@@ -131,10 +123,11 @@ export default function FeedbackForm(props: FeedbackFormProps) {
           <label htmlFor="cd-feedback-content" className={FIELD_LABEL}>
             {copy.contentLabel} <span aria-hidden="true" className="text-[#b31955] dark:text-[#c4b5fd]">*</span>
           </label>
+          <p id="cd-feedback-content-example" className={`mt-1 text-sm leading-relaxed ${INK_MUTED}`}>{copy.contentPlaceholder}</p>
           <textarea
             id="cd-feedback-content"
             value={content}
-            rows={7}
+            rows={4}
             maxLength={contentMaxLength}
             required
             onChange={(event) => onContentChange(event.target.value)}
@@ -146,9 +139,8 @@ export default function FeedbackForm(props: FeedbackFormProps) {
                 onPasteImages(files);
               }
             }}
-            placeholder={copy.contentPlaceholder}
             className={`${FIELD_INPUT} mt-2 resize-y`}
-            aria-describedby="cd-feedback-content-count"
+            aria-describedby="cd-feedback-content-example cd-feedback-content-count"
           />
           <p id="cd-feedback-content-count" className={`mt-1 text-right text-[12px] ${INK_MUTED}`}>
             {content.length}/{contentMaxLength}
@@ -233,6 +225,15 @@ export default function FeedbackForm(props: FeedbackFormProps) {
             </m.div>
           ))}
         </AnimatePresence>
+
+        {category.rewardNote && (
+          <p className={`flex items-start gap-2 text-sm leading-relaxed ${INK_MUTED}`} role="note">
+            <Gift aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[var(--cd-accent)]" />
+            {category.rewardNote}
+          </p>
+        )}
+
+        {authReady && !isAuthenticated && <LoginGate onLogin={onRequireLogin} />}
 
         {/* 첨부는 업로드가 서버 인증을 요구하므로 로그인 전에는 막고 이유를 알린다. */}
         <AttachmentDropzone

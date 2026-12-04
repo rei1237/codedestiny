@@ -20,7 +20,7 @@ const mocks = {
   return { ok: true, profile: { id: 'tiger' }, sajuResult: { pillars: {} }, representativeStage: null }; };
 export const fetchSajuEngineResult = async () => ({});`,
   paid: `export const ANIMAL_PAID_RETRY_MS = [];
-export const fetchAnimalPaidReading = async (input) => { (globalThis.__paid ||= []).push(input.birthDate); return { status: 'login' }; };`,
+export const fetchAnimalPaidReading = async (input) => { (globalThis.__paid ||= []).push(input.birthDate); return globalThis.__animalPending || { status: 'login' }; };`,
   mapping: `export const getAnimalBySajuResult = () => ({ animalId: 'tiger' });
 export const getAnimalDisplayData = () => ({ id: 'tiger' });
 export const calculateAnimalCompatibility = () => null;`,
@@ -75,6 +75,23 @@ const { default: AnimalDestinyGuided, useAnimalDestinyStore } = await load({ GUI
 let Component = AnimalDestinyGuided;
 let useStore = useAnimalDestinyStore;
 const store = () => useStore.getState();
+test('an identity reset during the server read clears the pending animal chart and its eventual report',async()=>{
+  let finish;
+  globalThis.__animalPending=new Promise(resolve=>{finish=resolve;});
+  const v=await mount();
+  try {
+    await act(async()=>store().setInput({birthDate:'1990-05-15'}));
+    let calculation;
+    await act(async()=>{calculation=store().calculate();});
+    await waitFor(()=>store().paid.status==='loading');
+    await act(async()=>store().reset());
+    finish({status:'ready',reading:{animalId:'private-old-animal'}});
+    await act(async()=>calculation);
+    assert.equal(store().status,'idle');
+    assert.equal(store().animalData,null);
+    assert.equal(store().paid.status,'idle');
+  } finally {delete globalThis.__animalPending;await v.close();}
+});
 
 async function mount(url = 'http://localhost/saju/animal-destiny/') {
   const dom = new JSDOM('<div id="root"></div>', { url });

@@ -23,4 +23,12 @@ export async function flowerStudioModule(){
   return {...reading,snapshot,share};
  }`;
 }
-export default function flowerStudio(){return {name:'toss:original-flower-studio',resolveId(id){if(id==='virtual:flower-studio')return '\\0'+id;},load(id){if(id==='\\0virtual:flower-studio')return flowerStudioModule();}};}
+const studioSpecifier='virtual:flower-studio';
+const virtualStudioId='\0'+studioSpecifier;
+export default function flowerStudio(){
+ return {
+  name:'toss:original-flower-studio',
+  resolveId(id){if(id===studioSpecifier)return virtualStudioId;},
+  load(id){if(id===virtualStudioId)return flowerStudioModule();},
+ };
+}

@@ -22,7 +22,7 @@
         "Ten-year luck cycles and life trends"
       ],
       "ownFreePolicy": "Revisit the Light Saju reading and ten-year cycles for the purchased birth profile without a time limit. Public free basic and fun readings need no purchase. AI consultations are separate products and are charged only when you choose them.",
-      "inlineDescFreePolicy": "One payment gives permanent access to the Light Saju reading and ten-year cycle readings. The basic chart and entertainment readings are available at no charge; AI consultations are billed separately."
+      "inlineDescFreePolicy": "One payment gives permanent access to the Light Saju reading and ten-year cycles. Public free basic and fun readings need no purchase; AI consultations are separate."
     },
     "voice": {
       "title": "Saju reading",
@@ -400,13 +400,13 @@
       "destinyPokerTitle": "🃏 Destiny Poker",
       "destinyPokerDesc": "A fate card duel with the gods",
       "westernAstrologyTitle": "✨ Basic Western Astrology Chart",
-      "westernAstrologyDesc": "Free chart, detailed readings and compatibility",
+      "westernAstrologyDesc": "Chart, detailed readings and compatibility",
       "ziweiBasicTitle": "🌌 Zi Wei Dou Shu",
-      "ziweiBasicDesc": "Free chart, detailed readings and compatibility",
+      "ziweiBasicDesc": "Chart, detailed readings and compatibility",
       "ziweiAdvancedTitle": "🌟 Advanced Zi Wei",
       "ziweiAdvancedDesc": "12-palace life strategy · deep Ming Palace analysis",
       "vedicAstrologyTitle": "🪐 Vedic Astrology",
-      "vedicAstrologyDesc": "Free chart, detailed readings and compatibility",
+      "vedicAstrologyDesc": "Chart, detailed readings and compatibility",
       "olympusOracleTitle": "⚡ Olympus Oracle",
       "olympusOracleDesc": "12 gods and zodiac destiny reading",
       "destinyFlowerTitle": "🌸 Destiny Flower",
@@ -2160,7 +2160,7 @@
       "signatureLead": "Read AI interpretations tailored to each topic using our shared approach. Explore the contents and examples first.",
       "coMasters": "Your guides",
       "loveNames": "Yeoni · Seo Hanbi",
-      "loveQuestion": "Start with what's on your heart. Seo Hanbi will help you understand the distance between you.",
+      "loveQuestion": "From your natural approach to love to your compatibility as a couple.",
       "loveStart": "Explore your love reading",
       "yearTitle": "Year-ahead reading",
       "yearQuestion": "Let's map the year ahead. Where should you push forward, and when should you pause?",
@@ -2227,7 +2227,7 @@
       "fishName": "Fortune Fish",
       "fishDesc": "Read today's mood in a little goldfish's movements",
       "omikujiName": "Omikuji",
-      "omikujiDesc": "Draw today's fortune slip",
+      "omikujiDesc": "Draw today’s fortune slip (in Korean)",
       "typeDesc": "What type are you? Compare traits with friends",
       "teaLeafName": "Tea-leaf reading",
       "teaLeafDesc": "Find today's hint in the shapes of tea leaves",
@@ -2463,7 +2463,7 @@
     },
     "webtoonCopy": {
       "love-secret": {
-        "lead": "The same words, yet our hearts keep missing each other.",
+        "lead": "From your natural approach to love to your compatibility as a couple.",
         "benefits": "Ways of expressing love · Why hurt builds up · When to approach and when to give space"
       },
       "new-year": {
@@ -2810,8 +2810,11 @@
       "parent": "Guidance for parents",
       "roadmap": "A growth roadmap",
       "letter": "A letter from Neo",
+      "aptitude": "How they learn and work, by Zi Wei",
+      "environment": "Settings that fit, settings that drain",
+      "cycles": "Growth across ten-year cycles",
       "choose": "Choose a reading",
-      "draw": "Draw a card",
+      "draw": "Open a card",
       "opening": "The question",
       "clue": "Inside the reading",
       "finale": "The turning point"
@@ -5906,7 +5909,7 @@
     "premiumShowcase": {
       "aria": "Paid saju readings",
       "title": "Read your chart in more depth",
-      "subtitle": "One payment gives permanent access to the Light Saju reading and ten-year cycle readings. The basic chart and entertainment readings are available at no charge; AI consultations are billed separately.",
+      "subtitle": "One payment gives permanent access to the Light Saju reading and ten-year cycles. Public free basic and fun readings need no purchase; AI consultations are separate.",
       "expand": "Open the readings",
       "permanent": "Permanent unlock",
       "perUse": "Per-use payment",
@@ -17879,13 +17882,13 @@
     },
     "emoi_omikuji_v2_html": {
       "fallbackTitle": "Emoi Omikuji",
-      "tagline": "Draw a fortune slip and read a message to reflect on your day.",
-      "premiumIntro": "Draw a fortune slip and read a message to reflect on your day.",
+      "tagline": "Draw a fortune slip and read today’s message in Korean.",
+      "premiumIntro": "Draw a fortune slip and read today’s message in Korean.",
       "fallbackCta": "Draw today’s slip",
       "premiumOutcomes": {
         "0": "Treat the result as a light reference and consider your circumstances when making important decisions."
       },
-      "headline": "Draw a fortune slip and read a message to reflect on your day.",
+      "headline": "Draw a fortune slip and read today’s message in Korean.",
       "badge": "Today’s slip"
     },
     "saju_fpti": {

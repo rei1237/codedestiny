@@ -4,13 +4,13 @@
 export async function mockFreePolicyAsPaid(jest, paidKeys) {
   const real = await import("../../lib/payment/free-fortune-policy.mjs");
   const paid = new Set(paidKeys.map((key) => real.normalizeFreeFortuneFeatureKey(key)));
-  const normalize = (raw) => {
-    const key = real.normalizeFreeFortuneFeatureKey(raw);
+  const accessKey = (raw, now) => {
+    const key = real.resolveFreeFortuneAccessKey(raw, now);
     return paid.has(key) ? "" : key;
   };
   jest.unstable_mockModule("../../lib/payment/free-fortune-policy.mjs", () => ({
     ...real,
-    normalizeFreeFortuneFeatureKey: normalize,
-    isFreeFortuneFeatureKey: (raw) => Boolean(normalize(raw)),
+    resolveFreeFortuneAccessKey: accessKey,
+    isFreeFortuneFeatureKey: (raw, now) => Boolean(accessKey(raw, now)),
   }));
 }

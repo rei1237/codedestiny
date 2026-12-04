@@ -136,6 +136,7 @@ const SUITE = [
   { run: "npm run verify:llm-token-usage", why: "AI 상담 가드는 어느 워크플로에도 걸려 있지 않아 조용히 낡았다 — 결제창 라벨이 'AI 상담' → '전문가 상담' 으로 바뀐 뒤 ziwei·karma 가드가 오래 빨간불이었는데 CI 가 안 돌리니 아무도 몰랐다." },
   { run: "npm run verify:llm-generation-resilience", why: "LLM 생성 내성." },
   { run: "npm run verify:paid-llm-delivery", why: "유료 LLM 전달 계약(S5): 결제+LLM 을 쓰는 worker 파일이 계약 밖이거나, 계약 서비스가 공용 환불 경로를 참조하지 않거나, LLM 판매 키·복구 어댑터가 빠지면 실패. 결제 후 결과 미전달·미환불이 반복된 2026-11 사고의 재발 방지." },
+  { run: "npm run verify:paid-llm-queue-coverage", why: "결제→큐 디스패치 불변식(2026-12-03): LLM 판매 키가 전부 큐 경로(prepared·narrative·채널)에 있거나 근거 있는 예외인지, 큐 상품이 per_use 인지, 확정·이용권·월정석·재지급 디스패치와 10분 cron 감시 배선이 살아 있는지. 빠지면 결제 뒤 클라이언트가 사라졌을 때 생성이 시작되지 않는다." },
   { run: "npm run verify:workers-ai-fallback", why: "Workers AI 폴백 체인." },
   { run: "npm run verify:analysis-basis-contract", why: "분석 근거 계약." },
   { run: "npm run verify:astrology-sectioned", why: "점성술 섹션 생성." },
@@ -154,8 +155,7 @@ const SUITE = [
   { run: "npm run verify:fusion-coverage", why: "초융합(50,000원)·영냥이 모둠/오마카세의 **커버리지 매트릭스** — 단독 상품(사주·자미·점성·베딕·숙요·타로) 장 정의에서 뽑은 핵심 항목이 융합 상품의 실제 장(초융합 v3 장 key, 영냥이 lifeConsultationManifest 실제 출력)에 빠짐없이 배정됐는지, 없는 장이나 그 체계를 다루지 않는 장을 가리키지 않는지, 타로 GENERAL 사본이 원본과 같은지. 순수 정적·결정론이라 네트워크·LLM·DB 를 타지 않는다." },
   { run: "npm run verify:vedic-basic-quality", why: "무료 베다점 해석 품질 — 서양 점성술 용어 누출, 토픽 7개 최소 분량, 헤지 표현, 서로 다른 명식이 같은 문단을 뱉는 템플릿 고착. vedic-astrology.html 의 인라인 엔진을 jsdom 으로 **실제 구동**한다. LLM 은 관여하지 않는다." },
 
-  // verify:all-paid-services-payment-flow 는 여기 넣지 않는다 — 코드 가드가 아니라 MONGO_URI
-  // 실환경을 요구하는 라이브 점검이라, 시크릿 없는 PR 러너에서는 항상 실패한다.
+  // verify:test-account-all-paid-services는 CI Jest가 이미 실행하는 카탈로그 결제 검수의 개별 진입점이다.
 ];
 
 // ─────────────────────────────────────────────────────────────── 실행 도구

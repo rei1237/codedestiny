@@ -7,14 +7,14 @@ import { cardToFormValues, ianaOffsetHours } from "../nakshatra-birth";
 import BirthTimeInput from "@/app/components/BirthTimeInput";
 import CraftedProductDisclosure from "@/app/components/CraftedProductDisclosure";
 import { detectLocale } from "@/lib/i18n/dictionary";
-import { NAKSHATRA_COMPAT_PRICING } from "../_lib/pricing";
+import { getNakshatraCompatPricing } from "../_lib/pricing";
 
 import { authFetch } from "@/app/_lib/auth-client";
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { useCoinGate } from "../../hooks/useCoinGate";
 import { usePaidResume, packPaidResumeArg, unpackPaidResumeArg } from "../../hooks/usePaidResume";
 import { postPaidBody } from "../nakshatra-fetch";
-import { useNakshatraCopy } from "../_lib/copy";
+import { useNakshatraPriceCopy } from "../_lib/copy";
 
 
 import CompatResultView, { type CompatResult } from "./CompatResultView";
@@ -46,7 +46,7 @@ const dec = (s: string): P | null => { try {
 } catch { return null; } };
 
 const IN = "w-full rounded-lg border border-white/15 bg-white/[0.04] px-3 py-2.5 text-slate-100 placeholder:text-slate-400 outline-none focus:border-amber-200/60";
-function Person({ v, set, locked, title, copy }: { v: P; set: Dispatch<SetStateAction<P>>; locked?: boolean; title: string; copy: ReturnType<typeof useNakshatraCopy> }) {
+function Person({ v, set, locked, title, copy }: { v: P; set: Dispatch<SetStateAction<P>>; locked?: boolean; title: string; copy: ReturnType<typeof useNakshatraPriceCopy> }) {
   const selection = useRef(0);
   const [profileError,setProfileError] = useState("");
   useEffect(()=>()=>{selection.current++;},[]);
@@ -85,7 +85,7 @@ function Person({ v, set, locked, title, copy }: { v: P; set: Dispatch<SetStateA
 }
 
 export default function NakshatraCompatClient() {
-  const copy = useNakshatraCopy();
+  const copy = useNakshatraPriceCopy("compatPriceLabel");
   const { ensurePaidAccess, isPaying } = useCoinGate();
 
   const profilePicker = useNakshatraProfileContext();
@@ -160,8 +160,9 @@ export default function NakshatraCompatClient() {
     if (!valid(a) || !valid(b)) { setError(copy.compatBothInvalidError); return; }
     // 결제에 쓴 requestId 를 그대로 들고 간다 — 서버가 이 값으로 차감·결제 기록을 되찾는다.
     const requestId = `${FEATURE_KEY}:${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+    const pricing = getNakshatraCompatPricing();
     const gate = await ensurePaidAccess({
-      featureKey: FEATURE_KEY, cost: NAKSHATRA_COMPAT_PRICING.cost, amountKRW: NAKSHATRA_COMPAT_PRICING.amountKRW, reason: copy.compatReason, requestId,
+      featureKey: FEATURE_KEY, cost: pricing.cost, amountKRW: pricing.amountKRW, reason: copy.compatReason, requestId,
       resume: buildResume({ a: packPaidResumeArg(payload(a)), b: packPaidResumeArg(payload(b)), requestId }),
     });
     if (!gate || !gate.ok) { setError((gate && gate.message) || copy.compatGateFailedError); return; }

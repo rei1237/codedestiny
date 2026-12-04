@@ -801,7 +801,8 @@ assert.ok(
 const loveSimulationEngineSource = fs.readFileSync(path.join(root, "app/saju/love-simulation/_components/LoveSimulationEngine.tsx"), "utf8");
 // LOVE CODE is now an exact free deterministic key; historical rights still resume.
 const { isFreeFortuneFeatureKey: isFreeLoveCodeFeature } = await import('../lib/payment/free-fortune-policy.mjs');
-assert.equal(isFreeLoveCodeFeature('love-code'), true);
+assert.equal(isFreeLoveCodeFeature('love-code', Date.parse('2027-02-12T23:59:59.999+09:00')), true);
+assert.equal(isFreeLoveCodeFeature('love-code', Date.parse('2027-02-13T00:00:00+09:00')), false);
 for (const marker of ['await hasFreeReadingSession()', 'if (!signedIn)', 'if (!request.valid()) return;', 'usePaidResume(LOVE_CODE_FEATURE_KEY', 'if (!ticket.valid()) return false;', 'legacyKinds: LEGACY_LOVE_CODE_RESUME_KINDS', 'refreshPaidFeatureEntitlements("app:love-code-mobile-resume")']) {
   assert.ok(loveSimulationEngineSource.includes(marker), 'Free authenticated Love Code keeps stale-response and historical-rights protection: ' + marker);
 }

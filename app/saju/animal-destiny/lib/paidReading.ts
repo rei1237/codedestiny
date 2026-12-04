@@ -26,7 +26,7 @@ export type AnimalPaidReading = {
 export type AnimalPaidState =
   | { status: "idle" | "loading" }
   | { status: "ready"; reading: AnimalPaidReading }
-  | { status: "locked" | "login" | "error"; message?: string; coinPrice?: number | null };
+  | { status: "locked" | "login" | "error"; message?: string; purchaseRequired?: boolean };
 
 const FEATURE_KEY = "animal-destiny-unlock";
 // 결제 직후에는 서버 기록이 조금 늦게 써질 수 있다 — 402 면 잠금 안내를 먼저 보이고 이 간격으로 다시 묻는다.
@@ -77,7 +77,7 @@ export async function fetchAnimalPaidReading(input: AnimalDestinyInput): Promise
   }
   if (res.status === 401) return { status: "login" };
   if (res.status === 402 || res.status === 403 || (res.status === 400 && data.requiresProfile)) {
-    return { status: "locked", coinPrice: typeof data.coinPrice === "number" ? data.coinPrice : null };
+    return { status: "locked", purchaseRequired: res.status === 402 };
   }
   return { status: "error", message: typeof data.message === "string" && res.status === 400 ? data.message : undefined };
 }

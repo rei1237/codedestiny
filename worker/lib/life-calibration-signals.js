@@ -7,7 +7,7 @@ import { buildSukuyoFromMoonLongitude } from "./sukuyo-coordinate.js";
 import { judgeDayFortune } from "./sukuyo-relation-core.js";
 import { unavailableEngine } from "../../lib/life-calibration/life-calibration.mjs";
 
-export const VEDIC_SIGNALS_VERSION = "life-calibration-vedic-v3";
+export const VEDIC_SIGNALS_VERSION = "life-calibration-vedic-v4";
 export const SUKUYO_SIGNALS_VERSION = "life-calibration-sukuyo-v1";
 
 const uniqYears = (years) => [...new Set((years || []).filter(Number.isInteger))].sort((a, b) => a - b);

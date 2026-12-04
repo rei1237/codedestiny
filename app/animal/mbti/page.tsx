@@ -3,8 +3,8 @@ import { buildFortuneJsonLd, generatePageMetadata } from "../../../lib/generate-
 
 const ANIMAL_MBTI_TEXT_TRANSLATIONS = {
   ko: {
-    "meta.title": "MBTI 연애 궁합·친구 케미 무료 | 16유형 동물 궁합",
-    "meta.description": "두 사람의 MBTI 유형만 고르면 관계 케미를 무료로 볼 수 있습니다. 성향 조합을 동물 토템 비유로 옮겨 연애·우정·협업에서 부딪히는 소통 지점을 짚어 드립니다.",
+    "meta.title": "MBTI 연애 궁합·친구 케미 | 16유형 동물 궁합",
+    "meta.description": "두 사람의 MBTI 유형만 고르면 관계 케미를 살펴볼 수 있습니다. 성향 조합을 동물 토템 비유로 옮겨 연애·우정·협업에서 부딪히는 소통 지점을 짚어 드립니다.",
     "service.h1": "MBTI 궁합 — 16유형 동물 케미",
     "service.seoText": "MBTI 연애 궁합이 궁금한 커플, 친구와의 대화가 자주 엇갈리는 사람을 위한 동물 궁합입니다. 두 사람의 유형을 고르면 표현 방식과 갈등 지점을 동물 비유로 살펴볼 수 있어요. 유형을 새로 진단하거나 관계의 성공을 예측하는 검사는 아닙니다.",
     "valueGuide.title": "MBTI 궁합을 관계 기술로 바꾸는 6단계",

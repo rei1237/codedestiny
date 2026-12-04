@@ -21,6 +21,7 @@
  * 가격표·레지스트리는 실물(worker/lib/app-store-pricing.js 등 순수 테이블)을
  * 그대로 쓰고, DB·인증·Google API만 목으로 대체한다.
  */
+require('../fixtures/free-fortune-campaign-clock.cjs');
 
 // 정적 import를 쓰면 이 파일이 ESM으로 파싱되어 jest 전역이 사라진다.
 // 이 레포의 워커 테스트 관례(CJS 파일 + jest.unstable_mockModule + 동적 import)를 따른다.
@@ -1221,6 +1222,24 @@ async function assertPublicNewAcquisition(featureKey){
  const access=await callRoute(postJson('/free-grant',{featureKey}));expect(access.status).toBe(200);expect(access.payload.data.accessSource).toBe('public');expect(access.payload.data.consume).toBeUndefined();expect(access.payload.data.accessGrant).toBeUndefined();
  const intent=await callRoute(postJson('/google/intent',{featureKey}));expect(intent.status).toBe(409);expect(intent.payload.code).toBe('FEATURE_NOW_FREE');expect(mockIntentCreate).not.toHaveBeenCalled();expect(mockPaymentCreate).not.toHaveBeenCalled();expect(mockConnectDb).not.toHaveBeenCalled();
 }
+
+test('행사 마감 뒤 Play는 등록된 SKU만 제시하고 무료 지급·개별 판매 종료 정책을 지킨다', async () => {
+  const featureKey = 'nakshatra-muhurta';
+  const price = billingRegistry.getBillingFeaturePricing({ featureKey }).pricing;
+  const tier = appPricing.resolveAppContentTier(price.cost);
+  await assertPublicNewAcquisition(featureKey);
+  jest.setSystemTime(new Date('2027-02-13T00:00:00+09:00'));
+  const product = await callRoute(new Request('https://code-destiny.com/api/app-store/products?featureKey=' + featureKey));
+  expect(product.payload.data.product).toMatchObject({ featureKey, freeInApp: false, productId: tier.productId, amountKRW: tier.amountKRW });
+  const grant = await callRoute(postJson('/free-grant', { featureKey, now: '2027-02-12' }));
+  expect(grant.status).toBe(400);
+  expect(grant.payload.code).toBe('APP_STORE_PRODUCT_NOT_FREE');
+  const bundle = await callRoute(postJson('/google/intent', { featureKey: 'rpt_quantumCard', profileId: 'me' }));
+  expect(bundle.payload).toMatchObject({ code: 'PRODUCT_SALE_ENDED', bundleFeatureKey: 'saju_lifetime_bundle' });
+  expect(mockIntentCreate).not.toHaveBeenCalled();
+  expect(mockPaymentCreate).not.toHaveBeenCalled();
+  expect(global.fetch).not.toHaveBeenCalled();
+});
 
 test('historical receipt for a newly free key still verifies using its original SKU',async()=>{
  const featureKey='nakshatra-muhurta';const pricing=billingRegistry.getBillingFeaturePricing({featureKey}).pricing;const tier=appPricing.resolveAppContentTier(pricing.coinPrice??pricing.cost);

@@ -1,3 +1,4 @@
+import '../fixtures/free-fortune-campaign-clock.cjs';
 import { isFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
 import { jest } from '@jest/globals';
 jest.unstable_mockModule('../../worker/lib/db.js', () => ({ connectDb: async () => {}, withMongoRetry: async (_env, run) => run() }));

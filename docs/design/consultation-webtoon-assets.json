@@ -5,7 +5,7 @@
   {
    "work": "tea",
    "cut": "01",
-   "files": "public/images/consultation-webtoons/tea/01-{640,1080}.avif + 01-720.webp",
+   "files": "public/images/consultation-webtoons/tea/01-{640,800,1080}.avif + 01-720.webp",
    "origin": "reused",
    "source": "public/images/service-introductions/fortune-tea-house.webp",
    "sourceSha256": "54c9c42a46dfb18c"
@@ -13,7 +13,7 @@
   {
    "work": "tea",
    "cut": "02",
-   "files": "public/images/consultation-webtoons/tea/02-{640,1080}.avif + 02-720.webp",
+   "files": "public/images/consultation-webtoons/tea/02-{640,800,1080}.avif + 02-720.webp",
    "origin": "generated",
    "source": "out/covers/tea.png",
    "sourceSha256": "9a7334b40f291488",
@@ -24,7 +24,7 @@
   {
    "work": "tea",
    "cut": "03",
-   "files": "public/images/consultation-webtoons/tea/03-{640,1080}.avif + 03-720.webp",
+   "files": "public/images/consultation-webtoons/tea/03-{640,800,1080}.avif + 03-720.webp",
    "origin": "generated",
    "source": "out/tea/03.png",
    "sourceSha256": "7035a653213739b8",
@@ -38,7 +38,7 @@
   {
    "work": "tea",
    "cut": "04",
-   "files": "public/images/consultation-webtoons/tea/04-{640,1024}.avif + 04-720.webp",
+   "files": "public/images/consultation-webtoons/tea/04-{640,800,1024}.avif + 04-720.webp",
    "origin": "generated",
    "source": "out/tea/04.png",
    "sourceSha256": "63cb76735f68b04e",
@@ -52,7 +52,7 @@
   {
    "work": "tea",
    "cut": "05",
-   "files": "public/images/consultation-webtoons/tea/05-{640,1024}.avif + 05-720.webp",
+   "files": "public/images/consultation-webtoons/tea/05-{640,800,1024}.avif + 05-720.webp",
    "origin": "generated",
    "source": "out/tea/05.png",
    "sourceSha256": "3ceb1d60a70adbc2",
@@ -68,7 +68,7 @@
   {
    "work": "tea",
    "cut": "06",
-   "files": "public/images/consultation-webtoons/tea/06-{640,1024}.avif + 06-720.webp",
+   "files": "public/images/consultation-webtoons/tea/06-{640,800,1024}.avif + 06-720.webp",
    "origin": "generated",
    "source": "out/tea/06.png",
    "sourceSha256": "681b29bf7fd05df9",
@@ -82,7 +82,7 @@
   {
    "work": "tea",
    "cut": "07",
-   "files": "public/images/consultation-webtoons/tea/07-{640,1080}.avif + 07-720.webp",
+   "files": "public/images/consultation-webtoons/tea/07-{640,800,1080}.avif + 07-720.webp",
    "origin": "generated",
    "source": "out/tea/07.png",
    "sourceSha256": "a463b9b756636ce3",
@@ -98,7 +98,7 @@
   {
    "work": "tea",
    "cut": "08",
-   "files": "public/images/consultation-webtoons/tea/08-{640,1080}.avif + 08-720.webp",
+   "files": "public/images/consultation-webtoons/tea/08-{640,800,1080}.avif + 08-720.webp",
    "origin": "generated",
    "source": "out/tea/08.png",
    "sourceSha256": "81df060d38ad99ee",
@@ -112,7 +112,7 @@
   {
    "work": "tea",
    "cut": "09",
-   "files": "public/images/consultation-webtoons/tea/09-{640,1080}.avif + 09-720.webp",
+   "files": "public/images/consultation-webtoons/tea/09-{640,800,1080}.avif + 09-720.webp",
    "origin": "generated",
    "source": "out/tea/09.png",
    "sourceSha256": "1601236b4b5e03df",
@@ -128,7 +128,7 @@
   {
    "work": "tea",
    "cut": "10",
-   "files": "public/images/consultation-webtoons/tea/10-{640,1024}.avif + 10-720.webp",
+   "files": "public/images/consultation-webtoons/tea/10-{640,800,1024}.avif + 10-720.webp",
    "origin": "generated",
    "source": "out/tea/10.png",
    "sourceSha256": "19a1e5bd54af7095",

@@ -1793,6 +1793,7 @@
 }
 
 .ty-premium-hero-mark {
+  position: relative;
   border-radius: 4px 16px 4px 16px;
   background: #552335;
   box-shadow: inset 0 0 0 3px rgba(126, 48, 71, 0.64), 0 12px 24px rgba(0, 0, 0, 0.22);
@@ -1844,6 +1845,7 @@
 .ty-premium-hero-card-img {
   background: #1b0b12;
 }
+.ty-premium-hero-card-img[data-reversed="1"] { transform: rotate(180deg); }
 
 .ty-result-card-month {
   color: #f1d9a8;

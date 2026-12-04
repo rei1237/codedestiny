@@ -24,7 +24,7 @@ export default function NeoEducationPage() {
         <p className={styles.small}>{!canStartNeoEducationPurchase() && '신규 판매 준비 중 · '}단건 결제 {NEO_EDUCATION_SETTINGS.priceKRW.toLocaleString('ko-KR')}원</p>
       </div>
     </section>
-    <section className={styles.promise} aria-label="제공 내용"><span>학업운과 학습 성향</span><span>전공과 진로 탐색</span><span>시기별 성장 로드맵</span><span>부모의 교육 가이드</span></section>
+    <section className={styles.promise} aria-label="제공 내용"><span>학업운과 학습 성향</span><span>자미두수 진로 적성</span><span>잘 맞는 환경과 덜 맞는 환경</span><span>전공과 진로 탐색</span><span>시기별 성장 로드맵 · 대운과 대한</span><span>부모의 교육 가이드</span></section>
     <ConsultationStory product="neo-education" />
     <NeoEducationClient />
     <section className={styles.notice} aria-labelledby="neo-use"><p className={styles.eyebrow}>BEFORE YOU BEGIN</p><h2 id="neo-use">함께 읽어 주세요</h2>

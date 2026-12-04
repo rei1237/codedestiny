@@ -1,3 +1,4 @@
+import '../fixtures/free-fortune-node-clock.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -123,9 +124,13 @@ test('login is reported separately, never counted as successful payment', () => 
 
 test('route still owns fresh authentication, late-result invalidation and historical restoration', () => {
   const route = read('app/saju/destiny-meeting-place/components/DestinyMeetingPlacePage.tsx');
-  assert.match(route, /await hasFreeReadingSession\(\)/);
+  const access = read('app/_lib/use-reading-access.ts');
+  assert.match(route, /useReadingAccess\(FEATURE_KEY\)/);
+  assert.match(route, /await startReading\(/);
+  assert.match(access, /await hasFreeReadingSession\(\)/);
+  assert.match(access, /if \(!signedIn\)/);
+  assert.match(access, /await ensurePaidAccess\(/);
   assert.match(route, /if \(!request\.valid\(\)\) return/);
-  assert.match(route, /if \(!signedIn\)/);
   assert.match(route, /usePaidResume\(FEATURE_KEY/);
   assert.match(route, /if \(!ticket\.valid\(\)\) return false/);
   assert.match(route, /setResult\(null\); setMeta\(null\)/);

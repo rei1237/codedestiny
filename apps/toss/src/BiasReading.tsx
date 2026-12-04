@@ -7,10 +7,13 @@ import ChemiCoreCard from '../../../app/saju/destiny-bias/components/chemi/Chemi
 import {PHOTOCARD_THEMES} from '../../../app/saju/destiny-bias/components/chemi/PhotocardFace';
 import BiasReport from './BiasReport';
 import BiasExport from './BiasExport';
+import {useFreeFortuneFeature} from '../../../app/hooks/useFortunePromo';
+import {isFreeFortuneFeatureKey} from '../../../lib/payment/free-fortune-policy.mjs';
 
 // The web and Toss clients import the same deterministic engine and roster.
 // Birth information stays in component memory; it is never an analytics parameter.
 export default function BiasReading(){
+  const canStart=useFreeFortuneFeature('destiny-bias-analyze');
   const groups=listRosterGroups();
   const [group,setGroup]=useState(groups[0]?.id||'');
   const members=listGroupMembers(group);
@@ -23,6 +26,7 @@ export default function BiasReading(){
   const [error,setError]=useState('');
   function submit(e:FormEvent){
     e.preventDefault();setError('');
+    if(!isFreeFortuneFeatureKey('destiny-bias-analyze'))return;
     try{
       const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
       const partner=resolvePartner({kind:'roster',id:member});
@@ -48,7 +52,7 @@ export default function BiasReading(){
       <label>최애의 분위기<select value={mood} onChange={e=>{setMood(e.target.value);setReading(null);}}>{BIAS_MOODS.map(value=><option key={value}>{value}</option>)}</select></label>
       <p className="muted">출생 시각은 양쪽 모두 사용하지 않아요. 입력한 생일은 이 화면에서 계산하며 서버나 기기 저장소에 남기지 않아요.</p>
       {error&&<p role="alert" className="notice">{error}</p>}
-      <Button type="submit" display="block">케미 살펴보기</Button>
+      {canStart?<Button type="submit" display="block">케미 살펴보기</Button>:<p role="status">무료 이용 기간이 끝났어요. 현재 토스에서는 이 상담을 새로 시작할 수 없어요.</p>}
     </form>
     {reading&&<article className="chapter" aria-live="polite">
       <p className="eyebrow">{resolvePartner({kind:'roster',id:member})?.displayName} · {reading.result.chemiTypeNameKo}</p>

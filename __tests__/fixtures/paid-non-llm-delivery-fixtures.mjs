@@ -37,6 +37,13 @@ const SUKUYO_STATIC_PRODUCTS = [
 ));
 
 export const PAID_NON_LLM_DELIVERY_FIXTURES = Object.freeze([
+  // The aura edition is assembled on the server from the stored chart facts; no model call is made.
+  {
+    featureKey: "yeoni-beauty-recipe",
+    billingType: "per_use",
+    cta: { file: "app/yeoni-beauty/BeautyCheckout.tsx", marker: "body: JSON.stringify({ featureKey: product.key, requestId: id" },
+    consumer: { file: "worker/yeoni-beauty/aura.js", marker: "export function buildAuraLetter(" },
+  },
   sameSurface(
     "destiny-bias-analyze",
     "per_use",

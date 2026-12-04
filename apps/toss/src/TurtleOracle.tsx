@@ -1,8 +1,11 @@
+import {useFreeFortuneFeature} from '../../../app/hooks/useFortunePromo';
+import {isFreeFortuneFeatureKey} from '../../../lib/payment/free-fortune-policy.mjs';
 import {useEffect,useRef,useState} from 'react';
 import {castTurtle} from 'virtual:toss-turtle-oracle';
 import {Button} from './Button';
 
 export default function TurtleOracle(){
+  const canStart=useFreeFortuneFeature('openJuyukModal');
   const [question,setQuestion]=useState('');
   const [result,setResult]=useState<ReturnType<typeof castTurtle>|null>(null);
   const [holding,setHolding]=useState(false);
@@ -14,6 +17,7 @@ export default function TurtleOracle(){
     setHolding(true);
     timer.current=window.setTimeout(()=>{
       timer.current=null;setHolding(false);setCopied('');
+      if(!isFreeFortuneFeatureKey('openJuyukModal'))return;
       setResult(castTurtle(question,(Date.now()^(Math.random()*0xFFFF))>>>0));
     },2200);
   }
@@ -25,6 +29,7 @@ export default function TurtleOracle(){
     window.addEventListener('code-destiny:toss-back',back);
     return ()=>window.removeEventListener('code-destiny:toss-back',back);
   },[result]);
+  if(!result&&!canStart)return <section><h1>주역 거북점</h1><p role="status">무료 이용 기간이 끝났어요. 현재 토스에서는 이 상담을 새로 시작할 수 없어요.</p></section>;
   if(!result)return <section><h1>주역 거북점</h1><div className="form"><label>거북에게 묻고 싶은 질문<textarea value={question} onChange={event=>setQuestion(event.target.value)} placeholder="지금 나에게 필요한 선택은 무엇일까요?"/></label>
     <p>물음을 떠올리며 거북 등껍질을 2초 동안 길게 눌러주세요.</p>
     <button type="button" className="moon-button-primary" aria-label="거북 등껍질 길게 누르기" style={{minHeight:62,touchAction:'none',userSelect:'none'}}

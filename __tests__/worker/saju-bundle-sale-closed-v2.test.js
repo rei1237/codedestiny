@@ -1,3 +1,5 @@
+import '../fixtures/free-fortune-campaign-clock.cjs';
+import { jest } from '@jest/globals';
 import { isFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
 /**
  * @jest-environment node
@@ -78,6 +80,27 @@ async function grantBundle(db, profileId = "p1") {
 }
 
 describe("KRW 주문 생성은 판매 종료 키를 닫는다", () => {
+  test("행사 종료 뒤 기존 가격 주문·보유 묶음 재열람·판매 중지 상품이 각각 원래 경로로 간다", async () => {
+    const db = makeDb();
+    seedUser(db);
+    const key = 'tarot-year-fortune';
+    const originalPrice = resolveProduct({ featureKey: key }).priceKRW;
+    const before = await post(db, '/orders', { featureKey: key, profileId: 'p1', idempotencyKey: 'before-promo-end' });
+    expect(before.payload.code).toBe('FEATURE_NOW_FREE');
+    expect(orderRows(db)).toHaveLength(0);
+    jest.setSystemTime(new Date('2027-02-13T00:00:00+09:00'));
+    const after = await post(db, '/orders', { featureKey: key, profileId: 'p1', idempotencyKey: 'after-promo-end', amountKRW: 0, now: '2026-12-04' });
+    expect(after.response.status).toBe(200);
+    expect(after.payload.amountKRW).toBe(originalPrice);
+    expect(orderRows(db)).toHaveLength(1);
+    const disabled = await post(db, '/orders', { featureKey: 'ziwei-island-deep-report', profileId: 'p1', idempotencyKey: 'retired-original' });
+    expect(disabled.payload.code).toBe('PRODUCT_SALE_DISABLED');
+    await grantBundle(db, 'p1');
+    const owned = await post(db, '/orders', { featureKey: 'rpt_quantumCard', profileId: 'p1', idempotencyKey: 'owned-original' });
+    expect(owned.payload).toMatchObject({ alreadyUnlocked: true, data: { charged: 0 } });
+    expect(orderRows(db)).toHaveLength(1);
+  });
+
   test("KRW 주문 생성은 409다 — /orders·/prepare 모두 주문을 만들지 않는다", async () => {
     const db = makeDb();
     seedUser(db);

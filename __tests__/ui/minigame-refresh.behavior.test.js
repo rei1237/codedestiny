@@ -75,6 +75,20 @@ test('three-card hwatu preserves shared daily cap and cards never repeat',()=>{
     assert.equal(a.get('modeBtnThreeCard').getAttribute('aria-pressed'),'true');
   } finally {a.dom.window.close();}
 });
+test('omikuji Korean reading keeps its language when the app shell switches to English', () => {
+  for (const filename of ['emoi_omikuji_v2.html', 'public/emoi_omikuji_v2.html']) {
+    const dom = new JSDOM(fs.readFileSync(path.join(root, filename), 'utf8'));
+    try {
+      const document = dom.window.document;
+      document.documentElement.lang = 'en';
+      for (const id of ['btn-start', 'question-input', 'screen-loading', 'result-short']) {
+        assert.equal(document.getElementById(id).closest('[lang]').lang, 'ko', filename + ' #' + id);
+      }
+    } finally {
+      dom.window.close();
+    }
+  }
+});
 test('omikuji optional decorations stay in the form and result flow still completes',()=>{
   const a=app('emoi_omikuji_v2.html');
   try {

@@ -1,5 +1,6 @@
 import styles from './cut-reader.module.css';
 import {keepDotRuns} from '@/app/components/keep-dot-runs';
+import { webtoonAvifSrcSet } from './avif-src-set.mjs';
 
 /** 표정 세트(docs/context/narrator-webtoon-result-spec.md §3). */
 export type WebtoonExpression = 'smile' | 'explain' | 'worry' | 'cheer' | 'serious' | 'greet' | 'think' | 'surprise';
@@ -47,7 +48,7 @@ export default function CutReader({ cuts, eager = 2, tone = 'paper', label }: { 
       data-expression={cut.expression} data-art={cut.src || cut.art?.length ? undefined : 'pending'}>
       <figure>
         {cut.src && <picture>
-          <source type="image/avif" srcSet={cut.widths.map(w => `${cut.src}-${w}.avif ${w}w`).join(', ')} sizes={SIZES} />
+          <source type="image/avif" srcSet={webtoonAvifSrcSet(cut.src, cut.widths, cut.w)} sizes={SIZES} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`${cut.src}-${cut.fallback}.webp`} width={cut.w} height={cut.h} alt={cut.alt}
             loading={index < eager ? 'eager' : 'lazy'} decoding="async" {...(index === 0 && eager > 0 ? { fetchPriority: 'high' as const } : {})} />

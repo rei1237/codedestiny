@@ -14,6 +14,8 @@ const DOMAINS = [
   { id: 'relationships', title: '인간관계', gods: ['비견','겁재','상관'], pillars: ['year','day'], signal: '역할과 경계가 겹치는 상황', action: '도움을 주기 전에 가능한 범위와 기한을 말하고, 중요한 합의는 짧게 기록하세요.', sign: '거절하지 못한 부탁이나 확인하지 않은 말이 쌓이고 있는지 살펴보세요.', change: '역할과 책임이 합의되고 상대도 경계를 지키면 협력 범위를 넓혀도 좋습니다.' },
   { id: 'work', title: '직장·일', gods: ['정관','편관','상관','식신'], pillars: ['month','hour'], signal: '업무 요구와 실행 여력의 차이', action: '이번 주 우선순위와 완료 기준을 정하고, 일정이 겹치면 책임자와 범위를 먼저 조율하세요.', sign: '평가를 의식해 약속을 늘리거나 협업의 책임이 모호해지는지 점검하세요.', change: '일정과 책임이 명확하고 휴식 여력이 확보되면 중요한 과제를 단계적으로 실행하세요.' },
 ];
+// 영역별 사주 판정 규칙(십성·기둥)만 노출한다. 흑월 v3 위험 스캔이 같은 규칙을 다시 쓰지 않도록 이 정본을 읽는다.
+export const SIBYL_DOMAIN_RULES = Object.freeze(DOMAINS.map(({ id, title, gods, pillars }) => Object.freeze({ id, title, gods: [...gods], pillars: [...pillars] })));
 const TENSION = ['stemClashes','branchClashes','branchHarms','branchBreaks','branchPunishments'];
 const SUPPORT = ['stemCombinations','branchCombinations','threeHarmony','directionalGroups'];
 const flatten = (interactions, keys) => keys.flatMap(key => interactions?.[key] || []);

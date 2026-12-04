@@ -82,3 +82,18 @@
     어수선해진다(실화면 판정 2회). 모바일 히어로의 꽃은 사진의 매화 + 떨어지는 꽃잎·별가루(모션)가 맡는다. */
  .lotus{display:none}
 }
+a.supportLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding-inline: 8px;
+  border-radius: var(--cd-r-control);
+  color: var(--yn-gold);
+  font-size: var(--cd-t-body);
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.supportLink:hover { background: var(--yn-raised); color: var(--yn-ivory); }
+.supportLink:focus-visible { outline: 2px solid var(--yn-gold); outline-offset: -2px; }

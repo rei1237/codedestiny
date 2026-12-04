@@ -101,9 +101,10 @@ assert.deepEqual([...basic.querySelectorAll('.deck-shortcuts a')].map(link => li
 assert.deepEqual([...basic.querySelectorAll('[role="tab"]')].map(tab => tab.dataset.deckMode), ['featured', 'fortune', 'concern']);
 assert.ok(basic.querySelector("[data-deck-draw]"));
 assert.ok(homeDocument.querySelector("[data-slide-play]"));
-for (const id of ["neo-education", "yeoni-beauty"]) {
+// Chapter counts follow each report's own table of contents (aura v5 has ten chapters).
+for (const [id, chapters] of [["neo-education", 11], ["yeoni-beauty", 10]]) {
   const tile = homeDocument.querySelector("[data-" + id + "-entry]");
-  assert.equal(tile.querySelectorAll(".yh-chapter-preview__titles li").length, 8);
+  assert.equal(tile.querySelectorAll(".yh-chapter-preview__titles li").length, chapters, id);
   assert.equal(tile.querySelector(".cd-picker-story").getAttribute("href"), tile.querySelector(".cd-picker-main").getAttribute("href") + "#story");
 }
 const neoEducation = homeDocument.querySelectorAll('.yh-featured-grid [data-neo-education-entry]');

@@ -7,6 +7,8 @@ import {consultationStories,storyBenefits} from '../stories';
 import {storyMasters,storyOutcomes} from '../story-masters';
 import CutReader,{type WebtoonCut} from '@/app/components/webtoon/CutReader';
 import {consultationWebtoons} from '@/lib/brand/consultation-webtoons.mjs';
+import {pageOpenGraph} from '@/lib/seo/page-open-graph';
+import {toCanonicalUrl} from '@/lib/seo/siteSeo';
 import entryStyles from '@/app/_entry/entry-webtoon.module.css';
 import ProductMasterStrip from '@/app/components/ProductMasterStrip';
 import {FLAGSHIP_DETAIL_PREMIUM_ENABLED,FLAGSHIP_PREMIUM_SLUGS} from '@/lib/flagship-premium/flags.mjs';
@@ -17,16 +19,24 @@ type Props={params:Promise<{slug:string}>};
 const webtoons=consultationWebtoons as Record<string,{title:string;episode?:string;ending:{action:string;href:string};cuts:WebtoonCut[]}>;
 export function generateStaticParams(){return Object.keys(consultationStories).map(slug=>({slug}));}
 export async function generateMetadata({params}:Props):Promise<Metadata>{
- const {slug}=await params;const service=RECORD_SERVICES.find(item=>item.id===slug),story=consultationStories[slug];
- if(!service||!story)return {};
- return {title:`${service.name} · 상담 이야기`,description:story.basis,robots:{index:false,follow:false},alternates:{canonical:`/consultations/${slug}/`}};
+ const {slug}=await params;
+ const service=RECORD_SERVICES.find(item=>item.id===slug),story=consultationStories[slug],webtoon=webtoons[slug];
+ if(!service||!story||!webtoon)return {};
+ const title=`${service.name} · 상담 이야기`;
+ const canonical=toCanonicalUrl(`/consultations/${slug}/`);
+ const images=[{url:`/images/consultation-webtoons/covers/${slug}.webp`,width:720,height:480,alt:`${webtoon.episode||webtoon.title} 웹툰 표지`}];
+ return {
+  title,description:story.basis,robots:{index:false,follow:false},alternates:{canonical},
+  openGraph:{...pageOpenGraph(canonical),title,description:story.basis,images},
+  twitter:{card:'summary_large_image',title,description:story.basis,images},
+ };
 }
 export default async function ConsultationStory({params}:Props){
  const {slug}=await params,story=consultationStories[slug],service=RECORD_SERVICES.find(item=>item.id===slug),webtoon=webtoons[slug];
  if(!story||!service||!webtoon)notFound();
  // 대표 상담 3종만: 마스터 띠·예화 카드·신뢰 한 줄을 첫 행동 아래로 올리고, 같은 내용을 담던 아래 '이야기에서 상담으로' 칸은 그리지 않는다.
  const premium=FLAGSHIP_DETAIL_PREMIUM_ENABLED&&(FLAGSHIP_PREMIUM_SLUGS as readonly string[]).includes(slug);
- return <main className={`${entryStyles.page} ${styles.page}`} lang="ko" data-cd-no-trans>
+ return <main className={`${entryStyles.page} ${styles.page}`} lang="ko" data-consultation-story={slug} data-cd-no-trans>
   <link rel="stylesheet" href="/styles/service-intro-fonts.css"/>
   <nav className={styles.nav}><a href="/ggulggul/#homeStoryTitle">웹툰 서가</a><a href="/entry-webtoon/#service-guide">이용 안내 웹툰 목차</a><a href={service.href}>상담 바로 가기</a></nav>
   <header className={styles.cover}>

@@ -6,15 +6,16 @@ import { FREE_PROMO, FREE_PROMO_COPY_KO, freePromoDaysLeft, freePromoDayLabel } 
 
 const read = (path) => readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
 
-test('free promo countdown follows the KST calendar and is display-only', () => {
+test('free promo countdown follows the KST calendar through the last millisecond', () => {
   const end = FREE_PROMO.endsAt;
-  assert.equal(end, '2027-02-12T23:59:59+09:00');
+  assert.equal(end, '2027-02-12T23:59:59.999+09:00');
   assert.equal(freePromoDaysLeft(end, Date.parse('2026-11-12T09:00:00+09:00')), 92);
   assert.equal(freePromoDayLabel(92), 'D-92');
   // Late on the eve and early on the final day of the promotion.
   assert.equal(freePromoDaysLeft(end, Date.parse('2027-02-11T23:59:00+09:00')), 1);
   assert.equal(freePromoDaysLeft(end, Date.parse('2027-02-12T00:01:00+09:00')), 0);
   assert.equal(freePromoDayLabel(0), 'D-DAY');
+  assert.equal(freePromoDaysLeft(end, Date.parse('2027-02-12T23:59:59.999+09:00')), 0);
   assert.equal(freePromoDaysLeft(end, Date.parse('2027-02-13T00:00:00+09:00')), null);
   assert.equal(freePromoDayLabel(null), '');
 });
@@ -32,7 +33,7 @@ test('free promo Korean copy, authored i18n and baked shell stay in sync', () =>
   assert.ok(shell.includes('data-cd-trans="freePromo.tileBadge">' + FREE_PROMO_COPY_KO.tileBadge + '<'));
 });
 
-test('free promo end date never gates access', () => {
+test('payment policy stays independent of marketing imports', () => {
   for (const path of ['lib/payment/free-fortune-policy.mjs', 'worker/lib/paid-feature-registry.js']) {
     assert.ok(!read(path).includes('free-promo'), path + ' must not read the display-only promo');
   }

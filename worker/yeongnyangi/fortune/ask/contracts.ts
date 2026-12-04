@@ -58,6 +58,8 @@ export interface EvidencePacket {
 // Only engine results enter this boundary. No raw profile, question, or user ID.
 export interface PacketInput {
   includeSajuCycles?: boolean;
+  /** 새 질문 계층 계약(YEONGNYANGI_QUESTION_TIER_V2)만 켠다. 꺼져 있으면 패킷은 이전과 같다. */
+  includeSajuJudgement?: boolean;
   contexts: Partial<Record<DomainId, DomainContext>>;
   today: string;
   locale?: string;

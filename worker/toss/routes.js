@@ -726,7 +726,11 @@ export async function handleTossRoutes(request,env) {
       const profileId=statusOnly?url.searchParams.get('profileId'):(await bodyOf(request)).profileId;
       if(typeof profileId!=='string'||!profileId.trim()||profileId.length>80)throw new TossError('MISSING_PROFILE_ID',400);
       const {readOwnedCareerStyle}=await import('../routes/career-style.js');
-      try{return reply({ok:true,...await readOwnedCareerStyle(env,{userId:auth.userId,profileId:profileId.trim(),statusOnly})});}
+      try{
+        const result=await readOwnedCareerStyle(env,{userId:auth.userId,profileId:profileId.trim(),statusOnly});
+        if(result.bundleFeatureKey)return reply({ok:true,featureKey:result.featureKey,profileId:result.profileId,unlocked:result.unlocked});
+        return reply({ok:true,...result});
+      }
       catch(error){if(error.status>=400&&error.status<500)throw new TossError(error.payload?.code||'INVALID_PROFILE',error.status);throw error;}
     }
     if((path==='/flower/session'||path==='/canonical/moonlit-lotus/session'||path==='/canonical/fortune/prompt-hub/session')&&request.method==='GET')return reply({owner:auth.userId,scope:tossPromptLibraryScope(auth.userId,auth.revision,auth.environment)});

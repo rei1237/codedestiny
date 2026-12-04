@@ -34,7 +34,8 @@
 //
 // 실행: npm run verify:nakshatra-price-copy
 import assert from "node:assert/strict";
-import { isFreeFortuneFeatureKey } from "../lib/payment/free-fortune-policy.mjs";
+import { FEATURE_KEY_PRICE_TABLE } from "../worker/lib/paid-feature-registry.js";
+import { FREE_FORTUNE_PROMO_EXPIRES_AT, isFreeFortuneFeatureKey } from "../lib/payment/free-fortune-policy.mjs";
 import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -94,16 +95,16 @@ const pricingBundle = buildSync({ entryPoints: [resolve(root, 'app/nakshatra/_li
 const pricingModule = { exports: {} };
 new Function('module', 'exports', 'require', pricingBundle.outputFiles[0].text)(pricingModule, pricingModule.exports, require);
 const canonicalPricing = pricingModule.exports;
-assert.equal(canonicalPricing.NAKSHATRA_COMPAT_PRICING.amountKRW, 0);
-assert.equal(isFreeFortuneFeatureKey("nakshatra-compat"), true);
-assert.equal(canonicalPricing.NAKSHATRA_COMPAT_PRICE_LABEL, '무료');
+const expires = Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT);
+assert.equal(canonicalPricing.getNakshatraCompatPricing(expires - 1).amountKRW, 0);
+assert.equal(canonicalPricing.getNakshatraCompatPricing(expires).amountKRW, FEATURE_KEY_PRICE_TABLE["nakshatra-compat"].amountKRW);
 const amountBySlug = new Map();
 for (const { slug, rel } of clientFiles) {
   const source = read(rel);
-  const amount = source.includes('amountKRW: NAKSHATRA_COMPAT_PRICING.amountKRW')
-    ? canonicalPricing.NAKSHATRA_COMPAT_PRICING.amountKRW : resolveAmountKrw(source);
+  const amount = source.includes('const pricing = getNakshatraCompatPricing();')
+    ? canonicalPricing.getNakshatraCompatPricing(expires).amountKRW : resolveAmountKrw(source);
   const feature = /(?:featureKey:\s*|const\s+FEATURE_KEY\s*=\s*)["']([^"']+)["']/.exec(source)?.[1];
-  if (amount !== null) amountBySlug.set(slug, feature && isFreeFortuneFeatureKey(feature) ? 0 : amount);
+  if (amount !== null) amountBySlug.set(slug, feature && isFreeFortuneFeatureKey(feature, expires - 1) ? 0 : amount);
 }
 assert.ok(
   amountBySlug.size >= 5,
@@ -150,7 +151,7 @@ assert.ok(
 
 // ── 3) copy.ts 를 로케일 블록으로 훑는다 ──────────────────────────────────────────────
 const copySource = read(COPY);
-const copyLines = copySource.split(/\r?\n/);
+const copyLines = copySource.split("export function getNakshatraCopy(")[0].split(/\r?\n/);
 
 const localeOfLine = [];
 let current = null;
@@ -180,13 +181,6 @@ const seenPerKey = new Map();
 const unclassified = [];
 
 copyLines.forEach((line, i) => {
-  if (/compatPriceLabel: NAKSHATRA_COMPAT_PRICE_LABEL,/.test(line)) {
-    assert.equal(expectedKrwByKey.get('compatPriceLabel'), canonicalPricing.NAKSHATRA_COMPAT_PRICING.amountKRW);
-    assert.equal(canonicalPricing.NAKSHATRA_COMPAT_PRICE_LABEL, new Intl.NumberFormat('ko-KR').format(expectedKrwByKey.get('compatPriceLabel')) + '원');
-    assertions += 2;
-    seenPerKey.set('compatPriceLabel', (seenPerKey.get('compatPriceLabel') || 0) + 1);
-    return;
-  }
   const freeEntry = /^\s*([A-Za-z0-9_]+): "([^\"]+)",$/.exec(line);
   if (freeEntry && expectedKrwByKey.get(freeEntry[1]) === 0) {
     assert.ok(['Free','무료','無料','免费','免費','Miễn phí','निःशुल्क','Gratis','Gratuit','Kostenlos','Percuma'].includes(freeEntry[2]), `${COPY}:${i+1}: Public reading must say free`);

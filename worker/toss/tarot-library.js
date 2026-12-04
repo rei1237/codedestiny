@@ -30,7 +30,7 @@ export function tarotLibraryProduct(product){
 
 export function freeTarotReading(flowId,raw){
   const flow=tarotLibraryFlow(flowId);
-  if(!flow.featureKeys.some(isFreeFortuneFeatureKey))throw new TossError('TAROT_LIBRARY_FLOW_INVALID');
+  if(!flow.featureKeys.some(key => isFreeFortuneFeatureKey(key)))throw new TossError('TAROT_LIBRARY_FLOW_INVALID');
   return generateTarotLibraryResult(flow.id,tarotInput(flow,raw));
 }
 

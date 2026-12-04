@@ -4,7 +4,6 @@ import {lottoRuntime} from './saju-lotto-runtime.mjs';
 import ts from 'typescript';
 import postcss from 'postcss';
 import sharp from 'sharp';
-import {isFreeFortuneFeatureKey} from '../../../lib/payment/free-fortune-policy.mjs';
 import {extractSajuCompatClosure} from '../../../scripts/lib/saju-compat-closure.mjs';
 
 const root=new URL('../../../',import.meta.url);
@@ -60,13 +59,10 @@ export async function buildDashboardModule(){
   if(prompts.length!==13)throw Error('Check changed saju prompt manifest');
   const basis=declarations(engine,['GAN','JI','CD_JANGGAN','CD_JANGGAN_WEIGHT','ANIMAL_EMOJI','calcNatalElement','calcPower','analyzeJohu','getTenGod','cdTwelveStage','_sajuVillainExtractMajorSinsal','_sajuVillainBuildBranchRelations','renderHormoneVibe','detectJong','_coreEightChar','attachKasiDaewunBridge',...prompts.map(row=>row[2])]);
   const four=declarations(dashboard,['S4C_TAG_TEXT','_reportDashboardText','renderSajuFourCutContent']);
-  // The web Worker serves the relationship panels without reading a profile or payment.
-  // Only bundle these two deterministic expansions while their reviewed keys are public.
-  if(!['saju_fun_shared','tetogen_deep_report','sukuyo-extreme-t-relationship','fun.quantumLotto.ritualReport'].every(isFreeFortuneFeatureKey))throw Error('Saju dashboard access policy changed');
   const extra=declarations(between(entertain,'  var ENTERTAIN_ENGINE_TEXT_TRANSLATIONS','})(window);'),['calcQuantumHap','buildTetogenDeepReportBody','buildXTLogicHiddenSection']);
   const summary=between(quantum,"  function renderParagraphs(items)","  function renderTTestPanelLock(")
     +between(quantum,"      var stats = builtResult.stats","      var tTestFeature =")
-    +"      const hasExtremeTRelationshipAccess=true,relationshipGateHtmlFromBuilder='';\n"
+    +"      const hasExtremeTRelationshipAccess=isFreeFortuneFeatureKey('sukuyo-extreme-t-relationship');const relationshipGateHtmlFromBuilder=hasExtremeTRelationshipAccess?'':'<p>관계 심화 풀이의 무료 이용 기간이 끝났어요.</p>';\n"
     +between(quantum,"      var builderHtml = '<div class=\"t-test-wrapper","      bindExtremeTRelationshipUnlock(area,");
   const sticker=between(dashboard,'window.addS4CSticker = function','function _s4cEnsureCanvasLib()');
   const shareFour=between(dashboard,'window.shareSajuFourCutKakao = function','  if (navigator.share)').trimEnd()+'\n bridge.share(text.trim()); };';
@@ -74,6 +70,7 @@ export async function buildDashboardModule(){
   const dopamineAdapter=dopamine.replace('  w.buildDopamineResult =','  w.dopamineShareText = function(){return _dpShareText(_dpResult).trim();};\n  w.buildDopamineResult =');
   return `import * as SajuNatalCore from '@/lib/saju/natal-core/index.mjs';
 import * as KoreanCalendar from '@/lib/korean-calendar/index.js';
+import {isFreeFortuneFeatureKey} from '@/lib/payment/free-fortune-policy.mjs';
 export const styles=${JSON.stringify(stylesForDashboard(styles))};
 export function prepareDashboard(p, document, bridge){
   const window={get localStorage(){return globalThis.localStorage;},location:{href:'',search:'',pathname:'/',hostname:''},document,cdGetCurrentLanguage:()=> 'ko',
@@ -107,6 +104,7 @@ export function prepareDashboard(p, document, bridge){
       const builtResult=window.buildExtremeTResult({p,natal,johu,pw:power});
       const area=document.getElementById('tTestResult');
       ${summary}
+      if(!hasExtremeTRelationshipAccess)return;
       const panels=window.renderExtremeTPaidPanels(p,natal,johu);
       for(const [slot,content] of [['main',panels.html],['sajuBase',panels.sajuBaseHtml],['prescription',panels.prescriptionHtml]]){
         const part=area.querySelector('[data-sy-extreme-t-slot="'+slot+'"]');
@@ -117,6 +115,7 @@ export function prepareDashboard(p, document, bridge){
     hormone(){
       const vibe=calculateHormoneVibe(p,power);
       renderHormoneVibe(p,power);
+      if(!isFreeFortuneFeatureKey('tetogen_deep_report'))return;
       const details=document.createElement('details'),heading=document.createElement('summary');
       heading.textContent='숨은 매력 심화 리포트';details.appendChild(heading);
       details.insertAdjacentHTML('beforeend',buildTetogenDeepReportBody(vibe,p,power,calcQuantumHap(p)));

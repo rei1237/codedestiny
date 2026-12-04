@@ -95,6 +95,15 @@ for (const route of STATIC_POLICY_ROUTES) test(`${route.canonical} is complete s
   if (route.key === 'faq') {
     assert.match(html, /<script type="module" src="\/js\/faq-search\.mjs\?v=/);
   }
+  if (route.key === 'contact') {
+    const doc = new JSDOM(html).window.document;
+    const report = doc.querySelector('main header a[href="/feedback/"]');
+    assert.ok(report, 'The first contact panel must link to the report form without hydration');
+    assert.match(report.textContent, /버그 제보실/);
+    assert.equal(doc.querySelectorAll('main a[href="/feedback/"]').length, 1);
+    assert.ok(report.compareDocumentPosition(doc.querySelector('#support-chat')) & 4);
+    doc.defaultView.close();
+  }
 });
 
 test('static contact composes mail without an API request and has a copy fallback', async () => {

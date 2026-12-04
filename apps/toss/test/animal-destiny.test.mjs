@@ -1,3 +1,4 @@
+import '../../../__tests__/fixtures/free-fortune-node-clock.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {chartFixture} from './chart-fixture.mjs';

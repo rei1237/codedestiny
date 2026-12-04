@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import '../fixtures/free-fortune-campaign-clock.cjs';
 import { jest } from '@jest/globals';
 import { readFreeFpti, fptiCardBirthInput } from '../../worker/lib/fpti-free-access.js';
 const card = {profileId:'mine',birth:{year:1990,month:5,day:4,hour:9,minute:30,calType:'solar',timeUnknown:false},location:{label:'Seoul'},gender:'OTHER'};

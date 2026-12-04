@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { m } from "framer-motion";
 import { useAnimalCardExport } from "../hooks/useAnimalCardExport";
 import type { AnimalDestinyInput } from "../lib/types";
@@ -11,6 +11,7 @@ import TwelveAnimalHero from "./TwelveAnimalHero";
 import TwelveAnimalInputCard from "./TwelveAnimalInputCard";
 import TwelveAnimalLoading from "./TwelveAnimalLoading";
 import { useBackNavigation } from "@/app/hooks/useBackNavigation";
+import { useReadingIdentityReset } from "@/app/_lib/use-reading-identity-reset";
 import { useAnimalDestinyCopy } from "../_lib/copy";
 import dynamic from "next/dynamic";
 import { GUIDED_ANIMAL_DESTINY_ENABLED } from "@/lib/guided-flow/flags.mjs";
@@ -42,6 +43,9 @@ export default function AnimalDestinyPage() {
     loadPaid,
   } = useAnimalDestinyStore();
 
+  // The guided steps manage their own history. A changed account or profile always clears the report.
+  useReadingIdentityReset(reset, { resetOnHistory: !GUIDED_ANIMAL_DESTINY_ENABLED });
+  useEffect(() => () => reset(), [reset]);
   const { isExporting, exportCard, shareCard } = useAnimalCardExport();
 
   const canSubmit = useMemo(() => Boolean(input.birthDate), [input.birthDate]);

@@ -4,6 +4,14 @@ import fs from 'node:fs';
 import { build } from 'esbuild';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { FREE_FORTUNE_PROMO_EXPIRES_AT } from '../../lib/payment/free-fortune-policy.mjs';
+
+const cutoff = Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT);
+let now;
+test.beforeEach(t => {
+  now = cutoff - 86_400_000;
+  t.mock.method(Date, 'now', () => now);
+});
 
 const require = createRequire(import.meta.url);
 const React = require('react');
@@ -47,7 +55,7 @@ const response = (data, status = 200) => ({ ok: status < 400, status, json: asyn
 const freePayload = () => ({ ok: true, data: { source: 'public', accessSource: 'public', featureKey: 'premium-fpti-report', profileId: 'profile-a', saved: false, report } });
 const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; };
 
-async function mount({ profileId = 'profile-a', authenticated = true, session, free, archive, restore = false } = {}) {
+async function mount({ profileId = 'profile-a', authenticated = true, session, free, archive, purchaseReport, nativeDeep, restore = false } = {}) {
   const dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost' });
   globalThis.window = dom.window;
   globalThis.document = dom.window.document;
@@ -61,7 +69,7 @@ async function mount({ profileId = 'profile-a', authenticated = true, session, f
     throw Error('Unexpected API request: ' + args[0]);
   };
   const root = createRoot(document.getElementById('root'));
-  const props = { result, savedProfileId: profileId, birthInput, restorePurchasedReport: restore };
+  const props = { result, savedProfileId: profileId, birthInput, restorePurchasedReport: restore, purchaseReport, nativeDeep, priceLabel: '20,000원' };
   await act(async () => root.render(React.createElement(Card, props)));
   const freeButton = () => document.querySelector('[data-cd-reading-action="primary"]');
   return {
@@ -215,16 +223,71 @@ test('experience captures original calculation input and clears results on ident
   assert.match(source, /revision !== profileRevision.current/);
   assert.match(source, /if \(!valid\(\)\) return false;/);
   assert.match(source, /usePaidResume\(FPTI_DEEP_REPORT_RESUME_KIND/);
-  assert.doesNotMatch(source, /CraftedProductDisclosure|buildResumeDescriptor|packPaidResumeArg\(/);
+  assert.match(source, /resume: buildResume\(\{ form: packPaidResumeArg\(resultInput\) \}\)/);
   const card = fs.readFileSync(entry, 'utf8');
   assert.doesNotMatch(card, /purchaseFeature|transactionId|unlockMethod|localStorage|useAccessStoreSnapshot/);
 });
 
-test('public metadata and service guide describe the free report without changing URL or indexing structure', () => {
+test('public metadata describes free core results and the saved-profile deep report at its original URL', () => {
   const page = fs.readFileSync('app/saju-fpti/page.tsx', 'utf8');
   assert.doesNotMatch(page, /유료|paid deep report|有料|付费/);
   assert.match(page, /로그인 후 저장한 프로필/);
-  assert.match(page, /무료 결과는 보관함에 자동 저장되지/);
+  assert.match(page, /심층 리포트의 이용 조건/);
+  assert.doesNotMatch(page, /deep report for free|詳細レポートも無料|免费阅读已保存/);
   assert.match(page, /canonical: PAGE_URL/);
   assert.match(page, /https:\/\/code-destiny.com\/saju-fpti/);
+});
+test('at the cutoff only a protected 402 can offer checkout, then the saved server report is re-read', async () => {
+  now = cutoff;
+  for (const status of [200, 402, 403, 503]) {
+    let reads = 0;
+    const purchases = [];
+    const app = await mount({
+      archive: (_url, init) => {
+        if (init.method === 'GET') return response({}, 404);
+        reads++;
+        return reads === 1 && status !== 200 ? response({}, status) : response({ ok: true, data: { report } });
+      },
+      purchaseReport: async (...args) => { purchases.push(args); return { ok: true }; },
+    });
+    try {
+      assert.match(app.freeButton().textContent, /20,000원/);
+      await app.click();
+      assert.equal(app.calls.filter(([url]) => url.endsWith('/free')).length, 0);
+      assert.equal(purchases.length, status === 402 ? 1 : 0);
+      if (purchases.length) {
+        assert.equal(purchases[0][0], 'profile-a');
+        assert.ok(purchases[0][1]);
+      }
+      assert.equal(reads, status === 402 ? 2 : 1);
+      assert.equal(Boolean(document.querySelector('a[href*="records/view"]')), [200, 402].includes(status));
+      assert.equal(Boolean(document.querySelector('[data-fpti-pdf-section]')), [200, 402].includes(status));
+    } finally { await app.close(); }
+  }
+});
+test('at cutoff the Toss preview keeps its host-owned history and exposes no web report checkout',async()=>{
+  now=cutoff;
+  const app=await mount({nativeDeep:{savePdf:async()=>{}},purchaseReport:()=>assert.fail('native must never open a web checkout')});
+  try {
+    assert.equal(app.freeButton(),null);
+    assert.match(document.body.textContent,/토스에서는 이 상담을 새로 시작할 수 없어요/);
+    assert.equal(app.calls.length,0);
+  } finally {await app.close();}
+});
+test('an explicit checkout cancellation keeps the paid chapters closed, and a free click crossing the cutoff never purchases', async () => {
+  now = cutoff;
+  const declined = await mount({ archive: () => response({}, 402), purchaseReport: async () => ({ ok: false, message: '결제를 취소했어요.' }) });
+  try { await declined.click(); assert.match(document.body.textContent, /결제를 취소했어요/); assert.equal(document.querySelector('[data-fpti-pdf-section]'), null); }
+  finally { await declined.close(); }
+  now = cutoff - 1;
+  let authChecks = 0, purchases = 0;
+  const pending = deferred();
+  const session = () => ++authChecks === 1 ? response({authenticated:true,user:{id:'owner-a'}}) : pending.promise;
+  const crossed = await mount({session,purchaseReport:async()=>{purchases++;return {ok:true}}});
+  try {
+    await crossed.click();now = cutoff;
+    await act(async()=>pending.resolve(response({authenticated:true,user:{id:'owner-a'}})));
+    assert.equal(purchases,0);assert.equal(document.querySelector('[data-fpti-pdf-section]'),null);
+    assert.ok(crossed.calls.every(([,init])=>init.method==='GET'));
+  } finally { await crossed.close(); }
 });

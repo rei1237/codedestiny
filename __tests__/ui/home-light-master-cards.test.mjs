@@ -5,7 +5,7 @@ import {JSDOM} from 'jsdom';
 import {renderLightSajuAndMasters} from '../../lib/marketing/yehwa-home.mjs';
 import {hc} from '../../lib/marketing/home-card-copy.mjs';
 import {SAJU_BUNDLE_DECISION_FACTS} from '../../lib/marketing/decision-facts.mjs';
-import {FREE_PROMO_FEATURED,freePromoItemHref} from '../../lib/marketing/free-promo.mjs';
+import {FREE_PROMO,FREE_PROMO_FEATURED,freePromoItemHref,freePromoItemIsFree} from '../../lib/marketing/free-promo.mjs';
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
 test('supplement uses canonical price and existing free basic destinations without paid actions',()=>{
  const d=JSDOM.fragment(renderLightSajuAndMasters());
@@ -15,6 +15,9 @@ test('supplement uses canonical price and existing free basic destinations witho
  const links=[...d.querySelectorAll('.yh-basic-masters a')];
  for(const [i,id] of ['ziwei','sukuyo','vedic','astro'].entries()){
   const item=FREE_PROMO_FEATURED.find(x=>x.id===id);
+  const lastFreeMillisecond = Date.parse(FREE_PROMO.endsAt);
+  assert.equal(freePromoItemIsFree(item,lastFreeMillisecond),true,id);
+  assert.equal(freePromoItemIsFree(item,lastFreeMillisecond+1),true,id);
   assert.equal(links[i].getAttribute('href'),freePromoItemHref(item));
   assert.equal(links[i].dataset.action,item.action);
   assert.ok(links[i].textContent.includes(hc('homeCards.'+id+'.look'))&&links[i].textContent.includes(hc('homeCards.'+id+'.get')));

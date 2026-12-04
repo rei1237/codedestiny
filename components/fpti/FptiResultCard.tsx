@@ -4,6 +4,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { m } from "framer-motion";
 import { authFetch } from "@/app/_lib/auth-client";
 import { hasFreeReadingSession } from "@/app/_lib/free-reading-access";
+import { nativeReadingClosedMessage } from "@/app/_lib/free-reading-copy";
+import { useFreeFortuneFeature } from "@/app/hooks/useFortunePromo";
+import { isFreeFortuneFeatureKey } from "@/lib/payment/free-fortune-policy.mjs";
 import { useFreeReadingGuard } from "@/app/_lib/use-free-reading-guard";
 import { useReadingIdentityReset } from "@/app/_lib/use-reading-identity-reset";
 import { getCurrentLoadingLocale } from "@/constants/loadingMessages";
@@ -28,6 +31,8 @@ type Props = {
   birthInput: Pick<FptiFormInput, "birthDate" | "birthTime" | "timeUnknown" | "calendarType">;
   /** 이전 구매의 복귀만 원래 보관 경로를 재개한다. 무료 결과에는 적용하지 않는다. */
   restorePurchasedReport?: boolean;
+  priceLabel?: string;
+  purchaseReport?: (profileId: string, signature: string, reason: string) => Promise<{ok: boolean; message?: string}>;
   /** Native host keeps its own basic summary and connects PDF output to the system file picker. */
   nativeDeep?: { savePdf: (data: string, fileName: string) => Promise<void> };
 };
@@ -289,9 +294,8 @@ async function fetchServerDeepReport(
   signature: string,
   savedProfileId: string,
   restorePurchasedReport = false,
-): Promise<FptiDeepReport | null> {
-  // 기존 구매 원본만 읽는다. 이전 결제 복귀에서만 원래 생성·보관 경로를 재개한다.
-  if (!savedProfileId) return null;
+): Promise<{report: FptiDeepReport | null; status: number}> {
+  if (!savedProfileId) return { report: null, status: 400 };
   try {
     const query = new URLSearchParams({ reportSignature: signature, profileId: savedProfileId });
     const response = await authFetch(restorePurchasedReport ? "/api/fpti/deep-report" : `/api/fpti/deep-report?${query}`, {
@@ -308,12 +312,12 @@ async function fetchServerDeepReport(
       cache: "no-store",
     }, { retryOn401: false });
 
-    if (!response.ok) return null;
+    if (!response.ok) return { report: null, status: response.status };
     const payload = await response.json().catch(() => ({}));
     const serverReport = (payload?.data && typeof payload.data === "object" ? payload.data.report : null) as unknown;
-    return mapServerDeepReport(result, serverReport);
+    return { report: mapServerDeepReport(result, serverReport), status: response.status };
   } catch {
-    return null;
+    return { report: null, status: 0 };
   }
 }
 
@@ -443,9 +447,11 @@ const FREE_REPORT_COPY = {
   "zh-TW": { profileRequired: "請先將出生資訊儲存為檔案，再重新分析。", title: "FPTI 深度報告", description: "使用已儲存的檔案，免費閱讀性格、關係與成長解讀。", open: "免費閱讀深度報告", loading: "正在確認報告", ready: "可以閱讀完整報告", publicReady: "免費報告已載入", preview: "正在預覽第一章", unopened: "尚未開啟", previewNotice: "點擊上方免費閱讀按鈕即可開啟所有章節。", unsaved: "本次免費結果不會自動存入檔案。您可以儲存為 PDF。", archive: "閱讀原有的存檔報告", failed: "無法載入報告，請稍後重試。" },
 };
 
-export default function FptiResultCard({ result, savedProfileId = "", birthInput, restorePurchasedReport = false, nativeDeep }: Props) {
+export default function FptiResultCard({ result, savedProfileId = "", birthInput, restorePurchasedReport = false, priceLabel, purchaseReport, nativeDeep }: Props) {
   const copy = useFptiSharedCopy();
+  const free = useFreeFortuneFeature("premium-fpti-report");
   const locale = getCurrentLoadingLocale();
+  const nativeClosed = Boolean(nativeDeep) && !free;
   const freeCopy = Object.hasOwn(FREE_REPORT_COPY, locale) ? FREE_REPORT_COPY[locale as keyof typeof FREE_REPORT_COPY] : FREE_REPORT_COPY.en;
   const codeParts = (result?.code || "").split("").filter(Boolean);
   const [archiveKey, setArchiveKey] = useState("");
@@ -513,7 +519,7 @@ export default function FptiResultCard({ result, savedProfileId = "", birthInput
       try {
         const authenticated = await hasFreeReadingSession();
         if (!valid() || !authenticated) return;
-        const report = await fetchServerDeepReport(result, signature, savedProfileId, restorePurchasedReport);
+        const { report } = await fetchServerDeepReport(result, signature, savedProfileId, restorePurchasedReport);
         if (!valid() || !report) return;
         setArchiveKey(archiveIdentity);
         setAccessState({ isUnlocked: true, source: "archive" });
@@ -535,9 +541,30 @@ export default function FptiResultCard({ result, savedProfileId = "", birthInput
     setDeepError("");
     setDeepNotice("");
     try {
+      const openedAsFree = isFreeFortuneFeatureKey("premium-fpti-report");
       const authenticated = await hasFreeReadingSession();
       if (!attempt.valid()) return;
       if (!authenticated) { setDeepError(copy.errorLoginRequired); return; }
+      if (!isFreeFortuneFeatureKey("premium-fpti-report")) {
+        if (nativeDeep) { setDeepError(nativeReadingClosedMessage(locale)); return; }
+        if (openedAsFree || free) { setDeepError(freeCopy.failed); return; }
+        // A previous purchase can restore its server original even when the original was never written.
+        let owned = await fetchServerDeepReport(result, signature, savedProfileId, true);
+        if (!attempt.valid()) return;
+        if (!owned.report && owned.status === 402 && purchaseReport) {
+          const purchase = await purchaseReport(savedProfileId, signature, copy.purchaseReason);
+          if (!attempt.valid()) return;
+          if (!purchase.ok) { setDeepError(purchase.message || copy.errorPaymentFailedDefault); return; }
+          owned = await fetchServerDeepReport(result, signature, savedProfileId, true);
+          if (!attempt.valid()) return;
+        }
+        if (!owned.report) { setDeepError(freeCopy.failed); return; }
+        setArchiveKey(archiveIdentity);
+        setAccessState({ isUnlocked: true, source: "archive" });
+        setDeepReport(normalizeDeepReport(owned.report, true));
+        setActiveChapter(0);
+        return;
+      }
       const response = await authFetch("/api/fpti/deep-report/free", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -767,9 +794,9 @@ export default function FptiResultCard({ result, savedProfileId = "", birthInput
           <div>
             <p className="text-xs tracking-[0.18em] text-[#F6D365]">FPTI DEEP REPORT</p>
             <h4 className="text-lg font-semibold text-amber-100">{freeCopy.title}</h4>
-            <p className="text-sm text-amber-50">{freeCopy.description}</p>
+            <p className="text-sm text-amber-50">{nativeClosed ? nativeReadingClosedMessage(locale) : free ? freeCopy.description : copy.premiumDescription}</p>
           </div>
-          {!accessState.isUnlocked && (
+          {!accessState.isUnlocked && !nativeClosed && (
             <button
               type="button"
               onClick={handleUnlockDeepReport}
@@ -777,7 +804,7 @@ export default function FptiResultCard({ result, savedProfileId = "", birthInput
               disabled={deepLoading || accessChecking}
               className="min-h-12 rounded-full px-5 py-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-70"
             >
-              {deepLoading || accessChecking ? freeCopy.loading : freeCopy.open}
+              {deepLoading || accessChecking ? freeCopy.loading : free ? freeCopy.open : [freeCopy.title, priceLabel].filter(Boolean).join(" · ")}
             </button>
           )}
           {accessState.isUnlocked && (
@@ -878,12 +905,12 @@ export default function FptiResultCard({ result, savedProfileId = "", birthInput
                   <div className="border-t border-white/10 px-4 pb-4 pt-3">
                     {lockedChapter && (
                       <p className="mb-3 rounded-xl border border-amber-300/30 bg-amber-400/10 p-3 text-xs text-amber-100">
-                        {freeCopy.previewNotice}
+                        {free ? freeCopy.previewNotice : freeCopy.preview}
                       </p>
                     )}
                     {!accessState.isUnlocked && idx === 0 && (
                       <p className="mb-3 rounded-xl border border-amber-300/30 bg-amber-400/10 p-3 text-xs text-amber-100">
-                        {freeCopy.previewNotice}
+                        {free ? freeCopy.previewNotice : freeCopy.preview}
                       </p>
                     )}
 

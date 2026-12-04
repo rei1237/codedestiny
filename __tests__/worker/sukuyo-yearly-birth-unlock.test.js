@@ -8,6 +8,7 @@
  * 계산 경로(본문 → 결과)는 이 파일이 보지 않는다 — 1년운 결과는 ProfileCard 의 저장 출생 정보로만 만든다
  * (sukuyo-yearly-fortune.test.js 가 그 순수 함수를 직접 돈다).
  */
+import '../fixtures/free-fortune-campaign-clock.cjs';
 import { jest } from "@jest/globals";
 import { TEST_USER_ID, OTHER_USER_ID, testCard, profileCardModel } from "../fixtures/profile-card-model.mjs";
 import { computeBirthKey, toBirthEntitlementProfileId } from "../../worker/lib/birth-key.js";

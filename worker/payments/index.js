@@ -2418,6 +2418,28 @@ export async function replayWebhookEvents(env, { limit = 10, maxAttempts = 10, w
 }
 
 /**
+ * 재지급(regrantUnfulfilledOrders)으로 권한이 열린 주문을 확정 경로와 같은 배달 디스패치(notifyConfirmedConsultation)에
+ * 태운다(2026-12-03 A1). 이 배선이 없으면 "확정 때 지급 실패 → 크론 재지급" 주문은 결제·권한은 있는데 배달 작업이
+ * prepared outbox(+5분, 최대 24h 백오프)에만 기대게 된다. 디스패치는 멱등 enqueue 라 확정 경로가 이미 보냈어도 작업은
+ * 하나다. 결제 슬롯 밖에서 돌고, 한 주문의 실패가 다른 주문·재조정 결과를 막지 않는다(다음 크론의 outbox 가 이어받는다).
+ */
+async function dispatchRegrantedOrders(env, orders, notify = notifyConfirmedConsultation) {
+  let dispatched = 0;
+  for (const order of orders || []) {
+    try {
+      await notify(env, { order, granted: true });
+      dispatched += 1;
+    } catch (error) {
+      console.error("[payments-v2-reconcile] regrant dispatch failed", {
+        orderId: String(order?.merchantUid || ""),
+        message: String(error?.message || error).slice(0, 200),
+      });
+    }
+  }
+  return dispatched;
+}
+
+/**
  * 🔴 크론 진입점 — V2 자가치유 4종(미지급 재지급 · 30분 PENDING 만료 · 죽은 환불락 해제 · 웹훅 재생).
  * V2 확정(confirmOrder)은 지급 실패를 200 GRANT_PENDING 으로 알리고 **여기에 마무리를 맡긴다** —
  * 이 배선이 없으면 그 계약은 약속만 있고 집행자가 없는 상태가 된다(컷오버 활성 직후의 실제 갭).
@@ -2430,10 +2452,13 @@ export async function runPaymentsV2Reconcile(env) {
   let status = 200;
   let errorCode = "";
   try {
+    // 재지급으로 권한이 열린 주문. 배달 디스패치는 슬롯을 놓은 뒤에 한다(아래 dispatchRegrantedOrders).
+    const regranted = [];
     const report = await withPaymentDb(env, ctx, async (db) => {
       const report = await runPaymentReconcile(db, {
         grant: (order) => grantOrderEntitlement(db, order, { rethrow: true }).then((granted) => {
           if (!granted) throw paymentError("INTERNAL_ERROR", "entitlement grant failed", { orderId: String(order?.merchantUid || "") });
+          regranted.push(order);
         }),
       });
       // 재지급 대상이 있었던 틱만 요약을 남긴다 — 무음이면 미지급이 쌓여도 로그로는 보이지 않는다.
@@ -2470,6 +2495,7 @@ export async function runPaymentsV2Reconcile(env) {
       }
       return { ...report, moonstone, alerts, receipts };
     });
+    const regrantDispatched = await dispatchRegrantedOrders(env, regranted);
     /* 웹훅 재생은 이벤트마다 PG 를 부르므로(슬롯 밖 fetch) 위 슬롯 바깥에서 따로 돈다.
        실패해도 위 결과는 잃지 않는다(월정석·메일과 같은 규칙). */
     let webhookReplay = null;
@@ -2538,7 +2564,7 @@ export async function runPaymentsV2Reconcile(env) {
       // External PG/GA requests run outside the DB slot; analytics cannot fail payment reconciliation.
       ga4Refunds=await sendPendingGa4Refunds(env,fn=>withPaymentDb(env,ctx,fn));
     } catch { console.error('[GA4_REFUND_RECONCILE_FAILED]'); }
-    return { ...report, expired, recovered, webhookReplay, giftRefunds, ga4Refunds };
+    return { ...report, regrantDispatched, expired, recovered, webhookReplay, giftRefunds, ga4Refunds };
   } catch (error) {
     const contract = classify(error);
     status = contract.status;
@@ -2558,4 +2584,5 @@ export async function runPaymentsV2Reconcile(env) {
 
 export const __paymentsContextTestUtils = {
   ROUTES, matchRoute, resolvePassRequest, presentOrder, confirmOrder, evaluateConfirmable, settleVerifiedOrder, contractFor, applyNonPaidPgEvent,
+  dispatchRegrantedOrders,
 };

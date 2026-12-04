@@ -1,3 +1,29 @@
+// The public pass comparisons change at the same instant as the underlying sales policy.
+const amounts = new Set();
+let expiryTimer;
+function updatePassPeriods() {
+  clearTimeout(expiryTimer);
+  let remaining = 0;
+  for (const element of amounts) {
+    remaining = Date.parse(element.dataset.expires) - Date.now();
+    for (const content of element.children) content.hidden = (content.dataset.passPeriod === 'during') !== (remaining > 0);
+  }
+  if (remaining > 0) expiryTimer = setTimeout(updatePassPeriods, Math.min(remaining, 2147483647));
+}
+class PassPeriod extends HTMLElement {
+  connectedCallback() {
+    amounts.add(this);
+    updatePassPeriods();
+  }
+  disconnectedCallback() {
+    amounts.delete(this);
+    if (!amounts.size) clearTimeout(expiryTimer);
+  }
+}
+if (!customElements.get('cd-pass-period')) customElements.define('cd-pass-period', PassPeriod);
+window.addEventListener('pageshow', updatePassPeriods);
+document.addEventListener('visibilitychange', updatePassPeriods);
+
 // Each home uses the same self-contained dialogue. The first line works without JS.
 class PassDuet extends HTMLElement {
   connectedCallback() {

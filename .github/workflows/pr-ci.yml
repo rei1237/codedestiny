@@ -259,6 +259,9 @@ jobs:
       - name: Install Playwright Chromium for browser guards
         run: npx playwright install --with-deps chromium
 
+      - name: Check popular consultation rankings in light and dark themes
+        run: node scripts/design/verify-popular-top5-contrast.cjs
+
       # 🔴 `test:node` 는 `__tests__/ui/*.test.js` 정적 가드다. jest 는 이것을 돌리지 않고,
       # PR CI 에서는 critical 티어(`npm test`)에서만 돌았다. 그런데 deploy-safe 는 risk=medium
       # 부터 돌린다 — 즉 app/·components/·js/ 만 고친 standard 티어 PR 은 **머지된 뒤에야**

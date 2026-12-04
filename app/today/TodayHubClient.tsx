@@ -35,7 +35,10 @@ import dynamic from "next/dynamic";
 import { GUIDED_DAILY_TAROT_ENABLED } from "@/lib/guided-flow/flags.mjs";
 import { FusionCrossSell } from "../components/FusionCrossSell";
 import { ArrowLeft, Home } from "lucide-react";
-import { freeReadingGuestAllowed, hasFreeReadingSession } from '@/app/_lib/free-reading-access';
+import { freeReadingGuestAllowed } from '@/app/_lib/free-reading-access';
+import { useReadingAccess } from '@/app/_lib/use-reading-access';
+import { useFreeFortuneFeature } from '@/app/hooks/useFortunePromo';
+import { isFreeFortuneFeatureKey } from '@/lib/payment/free-fortune-policy.mjs';
 import { useFreeReadingGuard } from '@/app/_lib/use-free-reading-guard';
 import { useReadingIdentityReset } from '@/app/_lib/use-reading-identity-reset';
 import { freeReadingCopy } from '@/app/_lib/free-reading-copy';
@@ -648,9 +651,12 @@ const TODAY_GUEST_HERO_LEAD_TAIL: Record<string, readonly [string, string]> = {
   nl: ["Gratis lezen na het inloggen.", "Gratis lezen, zonder inloggen."],
   ms: ["Baca percuma selepas log masuk.", "Baca percuma tanpa log masuk."],
 };
-function guestHeroLead(lead: string, locale: string): string {
+function guestHeroLead(lead: string, locale: string, free: boolean): string {
   const tail = TODAY_GUEST_HERO_LEAD_TAIL[locale];
-  return freeReadingGuestAllowed() && tail && lead.endsWith(tail[0]) ? lead.slice(0, lead.length - tail[0].length) + tail[1] : lead;
+  if (!tail || !lead.endsWith(tail[0])) return lead;
+  const base = lead.slice(0, lead.length - tail[0].length);
+  if (!free) return base.trimEnd();
+  return freeReadingGuestAllowed() ? base + tail[1] : lead;
 }
 
 function useTodayHubCopy(): { copy: TodayHubCopy; locale: LoadingLocale } {
@@ -664,7 +670,8 @@ function useTodayHubCopy(): { copy: TodayHubCopy; locale: LoadingLocale } {
       window.removeEventListener("cd:locale-ready", sync);
     };
   }, []);
-  const copy = useMemo(() => { const base = getTodayHubCopy(locale); return { ...base, heroLead: guestHeroLead(base.heroLead, locale) }; }, [locale]);
+  const free = useFreeFortuneFeature(TODAY_FEATURE_KEY);
+  const copy = useMemo(() => { const base = getTodayHubCopy(locale); return { ...base, heroLead: guestHeroLead(base.heroLead, locale, free) }; }, [locale, free]);
   return { copy, locale };
 }
 
@@ -1081,19 +1088,19 @@ export default function TodayHubClient({ children, dailyTarotCards, weeklyConten
   }, [baseCopy, locale, period]);
   const { seed, seedVersion, choose } = useAiProfileSeed();
   const freeCopy = freeReadingCopy(locale);
+  const { free, label, start: startReading } = useReadingAccess(TODAY_FEATURE_KEY);
   const beginFreeReading = useFreeReadingGuard(JSON.stringify([seedVersion, period]));
   const unlockToday = useCallback(async () => {
     const request = beginFreeReading(); if (!request) return;
     setIsPaying(true); setAccessError('');
-    // Guests may read this page, so the result opens at once instead of waiting on the session check.
-    if (freeReadingGuestAllowed()) setAccessGranted(true);
     try {
-      const signedIn = await hasFreeReadingSession();
+      const access = await startReading({ reason: "오늘의 운세 티저 해석", guest: freeReadingGuestAllowed(), resume: () => buildTodayResume() });
       if (!request.valid()) return;
-      if (signedIn || freeReadingGuestAllowed()) setAccessGranted(true); else setAccessError(freeCopy.description);
-    } catch { if (request.valid()) { if (freeReadingGuestAllowed()) setAccessGranted(true); else setAccessError(freeCopy.description); } }
-    finally { request.finish(); setIsPaying(false); }
-  }, [beginFreeReading, freeCopy.description]);
+      if (access.ok) setAccessGranted(true);
+      else if (access.code !== "PAYMENT_CANCELLED") setAccessError(access.message || (free ? freeCopy.description : "이용 조건을 확인하고 다시 시도해 주세요."));
+    } catch { if (request.valid()) setAccessError("상담을 열지 못했어요. 다시 시도해 주세요."); }
+    finally { if (request.latest()) setIsPaying(false); request.finish(); }
+  }, [beginFreeReading, buildTodayResume, free, freeCopy.description, startReading]);
   // 마운트 후에만 계산한다(정적 빌드에 날짜가 굳는 것을 막고, 자정을 넘겨도 새로고침이면 갱신된다).
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
@@ -1344,7 +1351,7 @@ export default function TodayHubClient({ children, dailyTarotCards, weeklyConten
                 aria-selected={selected}
                 aria-controls={`today-panel-${tab.key}`}
                 tabIndex={selected ? 0 : -1}
-                onClick={() => { setActive(tab.key); if(!accessGranted)void unlockToday(); }}
+                onClick={() => { setActive(tab.key); if (!accessGranted && isFreeFortuneFeatureKey(TODAY_FEATURE_KEY)) void unlockToday(); }}
                 onKeyDown={moveTab}
                 className={locale === "ko" ? styles.tab : `inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-2 text-sm font-bold transition-colors ${
                   selected ? "border-amber-300 bg-white/[0.08] text-amber-100 shadow-[0_6px_16px_rgba(0,0,0,0.35)]" : "border-transparent text-slate-300 hover:border-white/20"
@@ -1470,7 +1477,7 @@ export default function TodayHubClient({ children, dailyTarotCards, weeklyConten
           <h2 className="text-xl font-black text-rose-50">{period==='tomorrow'?'내일':period==='weekly'?'이번 주':'오늘'}, 어떤 흐름이 궁금하세요?</h2>
           <p className="mt-3 break-keep text-sm leading-7 text-slate-200">사주 일진·숙요 27수·베다 판창가·수비학에서 오늘의 핵심 신호를 한 번에 확인합니다.</p>
           <button type="button" onClick={() => void unlockToday()} data-cd-reading-action="primary" disabled={isPaying} className="mt-5 min-h-12 rounded-full bg-rose-200 px-6 font-black text-rose-950 hover:bg-rose-100 disabled:opacity-60">
-            {isPaying && !freeReadingGuestAllowed() ? freeCopy.checking : freeCopy.start}
+            {isPaying ? (free ? freeCopy.checking : "이용권 확인 중") : free ? freeCopy.start : [copy.heroTitle, label].filter(Boolean).join(" · ")}
           </button>
         </section>}
 

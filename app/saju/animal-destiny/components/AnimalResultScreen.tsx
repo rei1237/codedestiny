@@ -14,6 +14,7 @@ import TwelveAnimalResultCard from "./TwelveAnimalResultCard";
 import TwelveAnimalShareCard from "./TwelveAnimalShareCard";
 import TwelveAnimalTabs from "./TwelveAnimalTabs";
 import { useAnimalDestinyCopy, type AnimalDestinyCopy } from "../_lib/copy";
+import { useFreeFortuneStatus } from "@/app/hooks/useFortunePromo";
 
 type Props = {
   animal: AnimalDestinyData;
@@ -130,9 +131,10 @@ function cleanReportText(text: string) {
 }
 
 function PaidLockPanel({ copy, paid, onRetry }: { copy: AnimalDestinyCopy; paid: AnimalPaidState; onRetry: () => void }) {
+  const free = useFreeFortuneStatus("animal-destiny-unlock");
   if (paid.status === "ready") return null;
   const busy = paid.status === "idle" || paid.status === "loading";
-  const coinPrice = paid.status === "locked" && typeof paid.coinPrice === "number" ? paid.coinPrice : null;
+  const bundle = free === false && paid.status === "locked" && paid.purchaseRequired === true;
   return (
     <section
       data-animal-paid-lock={paid.status}
@@ -144,13 +146,10 @@ function PaidLockPanel({ copy, paid, onRetry }: { copy: AnimalDestinyCopy; paid:
         <>
           <h3 className="text-lg font-black text-[#224c70]">{copy.paidLockTitle}</h3>
           <p className="mx-auto mt-2 max-w-xl text-sm font-semibold leading-relaxed text-[#507491]">
-            {paid.status === "login" ? copy.paidLoginDesc : paid.status === "error" ? (paid.message || copy.paidErrorDesc) : copy.paidLockDesc}
+            {bundle ? copy.paidLockDesc : paid.status === "error" ? (paid.message || copy.paidErrorDesc) : copy.paidLoginDesc}
           </p>
-          {coinPrice !== null ? (
-            <p className="mt-3 inline-flex rounded-full border border-[#d7c48a] bg-[#fff7df] px-3 py-1 text-xs font-black text-[#8a6b2f]">{copy.paidLockPrice(coinPrice)}</p>
-          ) : null}
           <div className="mt-4 flex flex-wrap justify-center gap-3">
-            {paid.status === "error" ? (
+            {!bundle && paid.status !== "login" ? (
               <button
                 type="button"
                 onClick={onRetry}
@@ -160,10 +159,10 @@ function PaidLockPanel({ copy, paid, onRetry }: { copy: AnimalDestinyCopy; paid:
               </button>
             ) : (
               <a
-                href="/"
+                href={bundle ? "/ggulggul/?action=cdOneStepFreeSajuEntry&section=summaryCard" : "/login?redirect=%2Fsaju%2Fanimal-destiny%2F"}
                 className="inline-flex min-h-11 items-center rounded-2xl bg-[linear-gradient(130deg,#1d5c74,#1f4566)] px-5 text-sm font-black text-white shadow-lg transition-transform active:scale-95"
               >
-                {copy.paidUnlockButton}
+                {bundle ? copy.paidUnlockButton : copy.signInButton}
               </a>
             )}
           </div>

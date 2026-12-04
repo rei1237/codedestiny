@@ -158,6 +158,7 @@ export const useAnimalDestinyStore = create<AnimalDestinyState>((set, get) => ({
     try {
       const { resolveAnimalTwelveResult } = await import("../lib/sajuAdapter");
       const resolved = await resolveAnimalTwelveResult(currentInput);
+      if (get().input !== currentInput) return;
       if (!resolved.ok || !resolved.profile || !resolved.sajuResult) {
         const resolvedError = locale === "ko" ? resolved.error : "";
         throw new Error(resolvedError || copy.checkSajuInfo);
@@ -187,10 +188,12 @@ export const useAnimalDestinyStore = create<AnimalDestinyState>((set, get) => ({
       void get().loadPaid();
       await wait(1250);
 
+      if (get().input !== currentInput) return;
       set({
         status: "result",
       });
     } catch (error) {
+      if (get().input !== currentInput) return;
       set({
         status: "error",
         error: resolveAnimalDestinyError(error, copy.calculationFailed, locale),
@@ -201,11 +204,11 @@ export const useAnimalDestinyStore = create<AnimalDestinyState>((set, get) => ({
   loadPaid: async () => {
     const seq = ++paidRequestSeq;
     const input = get().input;
-    const current = () => seq === paidRequestSeq;
+    const current = () => seq === paidRequestSeq && get().input === input;
     set({ paid: { status: "loading" } });
     let state = await fetchAnimalPaidReading(input);
     for (const delay of ANIMAL_PAID_RETRY_MS) {
-      if (!current() || state.status !== "locked") break;
+      if (!current() || state.status !== "locked" || !state.purchaseRequired) break;
       set({ paid: state });
       await wait(delay);
       if (!current()) return;
@@ -215,6 +218,7 @@ export const useAnimalDestinyStore = create<AnimalDestinyState>((set, get) => ({
   },
 
   calculateCompatibility: async (partnerInput) => {
+    const currentInput = get().input;
     const locale = getCurrentLoadingLocale();
     const copy = getAnimalDestinyStoreCopy(locale);
     const myAnimalId = get().animalId;
@@ -228,6 +232,7 @@ export const useAnimalDestinyStore = create<AnimalDestinyState>((set, get) => ({
     try {
       const { fetchSajuEngineResult } = await import("../lib/sajuAdapter");
       const partnerSaju = await fetchSajuEngineResult(partnerInput);
+      if (get().input !== currentInput) return;
       const partnerStages = getTwelveStagesForPillars(partnerSaju);
       const { animalId: partnerAnimalId } = getAnimalBySajuResult(partnerSaju);
       if (!partnerAnimalId) {
@@ -262,6 +267,7 @@ export const useAnimalDestinyStore = create<AnimalDestinyState>((set, get) => ({
         error: "",
       });
     } catch (error) {
+      if (get().input !== currentInput) return;
       set({
         error: resolveAnimalDestinyError(error, copy.compatibilityFailed, locale),
       });

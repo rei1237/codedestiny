@@ -22,7 +22,7 @@
         "大運と人生の流れの解説"
       ],
       "ownFreePolicy": "購入した生年月日のライト鑑定と大運を、期限なく読み返せます。無料公開の基本・お楽しみ鑑定に購入は不要です。AI相談は別商品で、選択した場合のみ課金されます。",
-      "inlineDescFreePolicy": "一度の支払いでライト四柱推命鑑定と大運鑑定を期限なく読めます。基本・お楽しみ鑑定は無料で、AI相談は別途有料です。"
+      "inlineDescFreePolicy": "一度の支払いでライト鑑定と大運を期限なく読めます。無料公開の基本・お楽しみ鑑定は購入不要で、AI相談は別商品です。"
     },
     "voice": {
       "title": "四柱推命の読み解き",
@@ -400,13 +400,13 @@
       "destinyPokerTitle": "🃏 デスティニーポーカー",
       "destinyPokerDesc": "神々と競う運命のカード対決",
       "westernAstrologyTitle": "✨ 西洋占星術基本チャート",
-      "westernAstrologyDesc": "命盤・詳細な解説・相性は無料",
+      "westernAstrologyDesc": "命盤・詳細な解説・相性",
       "ziweiBasicTitle": "🌌 紫微斗数",
-      "ziweiBasicDesc": "命盤・詳細な解説・相性は無料",
+      "ziweiBasicDesc": "命盤・詳細な解説・相性",
       "ziweiAdvancedTitle": "🌟 紫微斗数深掘り",
       "ziweiAdvancedDesc": "十二宮人生戦略 · 命宮深層分析",
       "vedicAstrologyTitle": "🪐 ヴェーダ占星術",
-      "vedicAstrologyDesc": "命盤・詳細な解説・相性は無料",
+      "vedicAstrologyDesc": "命盤・詳細な解説・相性",
       "olympusOracleTitle": "⚡ オリンポス神託",
       "olympusOracleDesc": "12神と星座の運命判読",
       "destinyFlowerTitle": "🌸 運命の花",
@@ -2160,7 +2160,7 @@
       "signatureLead": "共通の鑑定方針で、テーマに合わせたAI解説を読みます。まず構成と例をご覧ください。",
       "coMasters": "二人の案内役",
       "loveNames": "ヨニ · ソ・ハンビ",
-      "loveQuestion": "まずはお気持ちを聞かせてください。二人の距離をソ・ハンビが一緒に見つめます。",
+      "loveQuestion": "生まれ持った恋愛傾向から、二人の相性まで。",
       "loveStart": "恋愛の相談を始める",
       "yearTitle": "新年の運勢",
       "yearQuestion": "今年の流れを先に読もう。どこで進み、いつ立ち止まる？",
@@ -2227,7 +2227,7 @@
       "fishName": "フォーチュンフィッシュ",
       "fishDesc": "小さな金魚の動きから今日の気分を読む",
       "omikujiName": "おみくじ",
-      "omikujiDesc": "今日の一枚を引いてみる",
+      "omikujiDesc": "韓国語で読む今日のおみくじ",
       "typeDesc": "自分はどんなタイプ？友達と比べてみよう",
       "teaLeafName": "紅茶占い",
       "teaLeafDesc": "茶葉の形から今日のヒントを探す",
@@ -2463,7 +2463,7 @@
     },
     "webtoonCopy": {
       "love-secret": {
-        "lead": "同じ言葉なのに、なぜ心はすれ違うのでしょう。",
+        "lead": "生まれ持った恋愛傾向から、二人の相性まで。",
         "benefits": "愛情を伝える習慣 · 寂しさが積もる理由 · 近づく時と保つ距離"
       },
       "new-year": {
@@ -2810,8 +2810,11 @@
       "parent": "親としての道しるべ",
       "roadmap": "成長の道のり",
       "letter": "ネオからの手紙",
+      "aptitude": "紫微斗数で見る学び方と働き方",
+      "environment": "合う環境、合いにくい環境",
+      "cycles": "大運で見る成長の流れ",
       "choose": "相談を選ぶ",
-      "draw": "カードを一枚引く",
+      "draw": "カードを1枚開く",
       "opening": "悩みの始まり",
       "clue": "読み解く手がかり",
       "finale": "最後の場面"
@@ -5906,7 +5909,7 @@
     "premiumShowcase": {
       "aria": "有料の四柱推命鑑定のご案内",
       "title": "自分の命式をもっと深く読む",
-      "subtitle": "一度の支払いでライト四柱推命鑑定と大運鑑定を期限なく読めます。基本・お楽しみ鑑定は無料で、AI相談は別途有料です。",
+      "subtitle": "一度の支払いでライト鑑定と大運を期限なく読めます。無料公開の基本・お楽しみ鑑定は購入不要で、AI相談は別商品です。",
       "expand": "解釈カードを開く",
       "permanent": "永久ロック解除",
       "perUse": "都度課金",
@@ -17879,13 +17882,13 @@
     },
     "emoi_omikuji_v2_html": {
       "fallbackTitle": "エモイおみくじ",
-      "tagline": "くじ筒から今日の一枚を引き、一日を振り返るメッセージを読みます。",
-      "premiumIntro": "くじ筒から今日の一枚を引き、一日を振り返るメッセージを読みます。",
+      "tagline": "今日のおみくじを引いて、韓国語のメッセージを読んでみましょう。",
+      "premiumIntro": "今日のおみくじを引いて、韓国語のメッセージを読んでみましょう。",
       "fallbackCta": "今日の一枚を引く",
       "premiumOutcomes": {
         "0": "結果は気軽な参考として読み、大切な選択はご自身の状況も考えて決めてください。"
       },
-      "headline": "くじ筒から今日の一枚を引き、一日を振り返るメッセージを読みます。",
+      "headline": "今日のおみくじを引いて、韓国語のメッセージを読んでみましょう。",
       "badge": "今日の一枚"
     },
     "saju_fpti": {

@@ -11,6 +11,7 @@
 <script src="/js/core/checkout-entry.js?v=build-87a6f65edd58"></script>
 <script src="/js/core/payment-service.js?v=build-payment-service-v1"></script>
 <script src="/js/core/free-fortune-policy.js?v=build-3cdd86400e71"></script>
+<script src="/js/core/feature-pricing-store.js"></script>
 <script src="/js/destiny-profile.js?v=build-a2317892af91"></script>
 <style>
 :root{
@@ -207,7 +208,7 @@ html,body{margin:0;padding:0;background:#040200;color:var(--text);font-family:Ge
     <div class="divider" aria-hidden="true"><span class="line"></span><span class="gem">◈</span><span class="line"></span></div>
 
     <section class="action">
-      <button id="castBtn" class="btn-cast" type="button">무료로 이파점 보기 • Consult the Oracle</button>
+      <button id="castBtn" class="btn-cast" type="button">이파점 보기 • Consult the Oracle <cd-fortune-price feature="ifa-oracle"></cd-fortune-price></button>
       <div id="miniBtns" class="mini">
         <button id="saveBtn" type="button">결과 저장</button>
         <button id="resetBtn" type="button">새 점괘</button>
@@ -628,7 +629,7 @@ function resetAll(){
   typingRunId++;
   lastOracleText="";
   setPhase("질문을 품고, 오리샤의 바람을 들으세요");
-  el("castBtn").textContent="무료로 이파점 보기 • Consult the Oracle";
+  el("castBtn").innerHTML='이파점 보기 • Consult the Oracle <cd-fortune-price feature="ifa-oracle"></cd-fortune-price>';
   el("castBtn").disabled=false;
   el("reveal").style.display="none";
   el("oracleBox").style.display="none";

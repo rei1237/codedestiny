@@ -1,3 +1,4 @@
+import '../../../__tests__/fixtures/free-fortune-node-clock.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {animalSource as source,animalExample} from './animal-source-fixture.mjs';

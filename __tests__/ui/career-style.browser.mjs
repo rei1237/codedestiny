@@ -9,6 +9,7 @@ const browser=await chromium.launch({headless:true,channel:process.env.CD_BROWSE
 const context=await browser.newContext();
 await context.addCookies([{name:'cd_cookie_consent',value:'essential',url:origin}]);
 const page=await context.newPage();page.setDefaultTimeout(20000);page.setDefaultNavigationTimeout(120000);
+await page.clock.setFixedTime(new Date('2026-12-04T12:00:00+09:00'));
 const errors=[],calls=[];
 let guest=false,broken=false;
 const profiles=[{profileId:'card-a',name:'테스트 하나',birthDate:'2000-03-15',birthTime:'12:30',calendarType:'solar'},{profileId:'card-b',name:'테스트 둘',birthDate:'2001-08-21',birthTimeUnknown:true,calendarType:'solar'}];

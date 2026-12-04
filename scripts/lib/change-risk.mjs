@@ -141,6 +141,8 @@ const deepVerificationRules = [
   [/^worker\/lib\/(consultation-recovery-registry|service-execution-task)\.js$/i, "유료 LLM 전달 계약·실행 기록 정산"],
   //    그 계약을 지키는 검증기(level=medium). 판정을 느슨하게 바꾼 커밋에서 전체 회귀가 깨어나야 한다.
   [/^scripts\/verify-paid-llm-delivery-contract\.mjs$/i, "유료 LLM 전달·환불 계약 검증기"],
+  //    결제→큐 디스패치 불변식 검증기(2026-12-03). 판매 키를 큐 밖으로 빼거나 디스패치 배선을 지운 커밋에서 깨어나야 한다.
+  [/^scripts\/verify-paid-llm-queue-coverage\.mjs$/i, "유료 LLM 결제→큐 디스패치 불변식 검증기"],
   // 🔴 같은 축의 공용 환불·전달 lib(2026-11-26 실측). paid-flow-gates.yml 트리거(2026-11-24·11-25 블록)와
   //    SHARED_REFUND_PATHS 정의 파일인데 전부 level=high·deepRequired=false 였다 — 이 lib 만 고친 커밋은
   //    deploy:critical 전체 회귀가 돌지 않았다. 서비스별 전달 파일은 계약 테스트가 따로 지키므로 여기 넣지 않는다.
@@ -233,6 +235,7 @@ const stagingWatchExcludedPatterns = [
   /(^|\/)package-lock\.json$/i,
   // 검증기는 배포 산출물에 들어가지 않는다 — critical 검증 대상이지만 스테이징 도달까지 추적할 이유는 없다.
   /^scripts\/verify-paid-llm-delivery-contract\.mjs$/i,
+  /^scripts\/verify-paid-llm-queue-coverage\.mjs$/i,
 ];
 
 export function stagingWatchReason(file) {
@@ -333,6 +336,7 @@ export function selfTest() {
     ["worker/lib/consultation-recovery-registry.js", true],
     ["worker/lib/service-execution-task.js", true],
     ["scripts/verify-paid-llm-delivery-contract.mjs", true],
+    ["scripts/verify-paid-llm-queue-coverage.mjs", true],
     ["worker/lib/payment-refund.js", true],
     ["worker/lib/consultation-delivery-refund.js", true],
     ["worker/lib/consultation-refund-state.js", true],
@@ -380,6 +384,7 @@ export function selfTest() {
     ["app/hooks/usePaidResume.ts", true],
     ["worker/lib/consultation-recovery-registry.js", true],
     ["scripts/verify-paid-llm-delivery-contract.mjs", false],
+    ["scripts/verify-paid-llm-queue-coverage.mjs", false],
     ["worker/lib/paid-delivery-stuck.js", true],
     ["worker/lib/pass-consumption.js", true],
   ];

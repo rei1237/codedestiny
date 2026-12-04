@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import { jest } from '@jest/globals';
 import { FREE_FORTUNE_FEATURE_KEYS, isFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
 let sale, permanentHoney, perUseHoney;
 beforeAll(async()=>{
@@ -7,6 +8,30 @@ beforeAll(async()=>{
  ({unlockHoneyUse:perUseHoney}=await import('../../worker/lib/honey-per-use.js'));
 });
 const forbiddenStore=new Proxy({}, {get(){throw new Error('free content touched a debit store');}});
+const firstPaidMillisecond = Date.parse('2027-02-13T00:00:00+09:00');
+beforeEach(() => jest.spyOn(Date, 'now').mockReturnValue(firstPaidMillisecond - 1));
+afterEach(() => jest.restoreAllMocks());
+
+test('한국시간 2월 12일의 마지막 밀리초까지 무료이고 자정부터 원래 판매 정책을 적용한다', () => {
+  for (const key of ['tarot-year-fortune', 'unlock.rpt_quantumCard', 'stonehengeRunes']) {
+    expect(isFreeFortuneFeatureKey(key, firstPaidMillisecond - 1)).toBe(true);
+    expect(isFreeFortuneFeatureKey(key, firstPaidMillisecond)).toBe(false);
+    expect(isFreeFortuneFeatureKey(key, Number.NaN)).toBe(false);
+  }
+  jest.spyOn(Date, 'now').mockReturnValue(firstPaidMillisecond);
+  expect(() => sale('tarot-year-fortune')).not.toThrow();
+  expect(() => sale('rpt_quantumCard')).toThrow(expect.objectContaining({ code: 'PRODUCT_SALE_ENDED' }));
+  expect(() => sale('tetogen_deep_report')).toThrow(expect.objectContaining({ code: 'PRODUCT_SALE_ENDED' }));
+  for (const key of ['saju_brain_reading', 'human_design_reading', 'saju_natal_reading', 'saju_fun_shared', 'saju_daily_reading',
+    'flower-fc', 'maya-prompt-generator', 'dream-prompt-generator', 'fortune-prompt-hub-generate', 'vedic_prashna_prompt']) {
+    expect(isFreeFortuneFeatureKey(key, firstPaidMillisecond)).toBe(true);
+    expect(() => sale(key)).toThrow(expect.objectContaining({ code: 'FEATURE_NOW_FREE' }));
+  }
+  for (const key of ['constructor', 'unknown', 'saju_lifetime_bundle', 'astrology-ai-consultation']) {
+    expect(isFreeFortuneFeatureKey(key, firstPaidMillisecond - 1)).toBe(false);
+    expect(isFreeFortuneFeatureKey(key, firstPaidMillisecond)).toBe(false);
+  }
+});
 test.each([...FREE_FORTUNE_FEATURE_KEYS, 'stonehengeRunes', 'openRuneOracle'])('%s cannot initiate a new purchase or honey deduction',async featureKey=>{
  expect(()=>sale(featureKey)).toThrow();
  try{sale(featureKey);}catch(error){expect(error.code || error.payload?.code).toBe('FEATURE_NOW_FREE');}

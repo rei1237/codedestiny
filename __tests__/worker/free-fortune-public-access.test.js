@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import '../fixtures/free-fortune-campaign-clock.cjs';
 import { jest } from '@jest/globals';
 import { FREE_FORTUNE_FEATURE_KEYS, isFreeFortuneFeatureKey, normalizeFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
 const auth = jest.fn(async () => null);
@@ -9,7 +10,6 @@ const build = jest.fn(input => input.featureKey === 'saju_natal_reading' ? { par
 jest.unstable_mockModule('../../worker/lib/auth.js', () => ({ getOptionalUserFromRequest: auth, isAuthDbInfraError: () => false }));
 jest.unstable_mockModule('../../worker/lib/paid-content-read-access.js', () => ({ readProfileBirthUnlock: readProfile, readAccountLegacyUnlock: readProfile, hasLegacyBundlePurchase: readProfile }));
 jest.unstable_mockModule('../../worker/lib/billing-feature-registry.js', () => ({ getBillingFeaturePricing: () => ({ pricing: { amountKRW: 5000 } }) }));
-jest.unstable_mockModule('../../worker/lib/paid-feature-registry.js', () => ({ FEATURE_KEY_PRICE_TABLE: {} }));
 jest.unstable_mockModule('../../worker/lib/nakshatra-paid-access.js', () => ({ verifyPerUsePayment: prove, logPerUsePaymentProof: jest.fn() }));
 jest.unstable_mockModule('../../worker/lib/billing-evidence-claim.js', () => ({ claimRequestBillingEvidence: claim, evidenceClaimErrorBody: jest.fn() }));
 jest.unstable_mockModule('../../worker/lib/honey-per-use.js', () => ({ honeyUseInputHash: jest.fn() }));

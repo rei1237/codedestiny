@@ -586,7 +586,7 @@
     });
   }
 
-  function applyTarotImageToCard(imgEl, frontEl, card) {
+  function applyTarotImageToCard(imgEl, frontEl, card, onUnavailable) {
     if (!imgEl) return;
     var candidates = [];
     function pushCandidateVariants(list, url) {
@@ -616,13 +616,16 @@
       pushCandidateVariants(candidates, card.imageUrl);
     }
     candidates = candidates.filter(Boolean).filter(function (u, i, arr) { return arr.indexOf(u) === i; });
-    if (!candidates.length) return;
+    if (!candidates.length && !onUnavailable) return;
     var idx = 0;
     imgEl.referrerPolicy = "no-referrer";
     imgEl.decoding = "async";
     function tryNext() {
       if (idx >= candidates.length) {
-        if (imgEl.src !== TAROT_DEFAULT_FALLBACK_IMAGE) {
+        if (onUnavailable) {
+          imgEl.onerror = null;
+          onUnavailable();
+        } else if (imgEl.src !== TAROT_DEFAULT_FALLBACK_IMAGE) {
           imgEl.onerror = null;
           imgEl.src = TAROT_DEFAULT_FALLBACK_IMAGE;
         }
@@ -1628,7 +1631,7 @@ function renderMonthDetailNarrative(monthNum, cat, spreadCards, triadReading) {
     var summary = reading.annualSummary || {};
     var theme = reading.yearTheme || {};
     var annual = reading.annualOverview || summary;
-    var core = reading.mainCardReading || theme.mainCard || {};
+    var core = Object.assign({}, summary.mainCard, theme.mainCard, reading.mainCardReading);
     var guardians = Array.isArray(reading.zodiacGuardians) ? reading.zodiacGuardians : [];
     var categories = reading.categoryReadings || reading.categoryReading || {};
     var turningPoints = Array.isArray(reading.turningPoints) ? reading.turningPoints : [];
@@ -1673,7 +1676,15 @@ function renderMonthDetailNarrative(monthNum, cat, spreadCards, triadReading) {
       section("12지신 상징 해석", '<div class="ty-zodiac-profile-grid">' + profiles.slice(0, 12).map(function (profile) { return '<article class="ty-zodiac-profile"><h4>' + text(profile.animal) + ' · ' + text(profile.symbol) + '</h4><p>' + prose(profile.annualTheme) + '</p><p><strong>강점</strong> ' + prose(profile.strength) + '</p><p><strong>주의</strong> ' + prose(profile.caution) + '</p><p><strong>행동</strong> ' + prose(profile.luckyAction) + '</p></article>'; }).join("") + '</div>', "ty-premium-section--zodiac-profiles");
 
     var heroCardImage = top.querySelector(".ty-premium-hero-card-img");
-    if (heroCardImage) applyTarotImageToCard(heroCardImage, null, core);
+    if (heroCardImage) {
+      if (core.orientation === "reversed") heroCardImage.setAttribute("data-reversed", "1");
+      applyTarotImageToCard(heroCardImage, null, core, function () {
+        var back = document.createElement("span");
+        back.className = "ty-result-card-back";
+        back.setAttribute("aria-hidden", "true");
+        heroCardImage.replaceWith(back);
+      });
+    }
 
     var categoryConfig = [
       ["money", "금전운", "₩"], ["career", "일·사업운", "↗"], ["love", "연애운", "♡"], ["relationship", "인간관계운", "◌"],

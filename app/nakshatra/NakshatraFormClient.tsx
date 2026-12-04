@@ -16,6 +16,7 @@ import { useNakshatraCopy } from "./_lib/copy";
 import { NAKSHATRA_RESULT_STORAGE_KEY } from "./_lib/nakshatra-context";
 import { useCoinGate } from "@/app/hooks/useCoinGate";
 import { packPaidResumeArg, unpackPaidResumeArg, usePaidResume } from "@/app/hooks/usePaidResume";
+import { useServerPrice } from "@/app/hooks/useServerPrice";
 import { resolveServerFeaturePricing } from "@/lib/payment/server-feature-pricing";
 
 export { NAKSHATRA_RESULT_STORAGE_KEY } from "./_lib/nakshatra-context";
@@ -42,6 +43,7 @@ function digits(value: string, max: number): string {
 
 export default function NakshatraFormClient() {
   const copy = useNakshatraCopy();
+  const price = useServerPrice({ featureKey: BASIC_READING_FEATURE_KEY });
   const router = useRouter();
   const [year, setYear] = useState("");
   const [month, setMonth] = useState("");
@@ -276,7 +278,7 @@ export default function NakshatraFormClient() {
 
       <button data-cd-reading-action="primary" type="submit" disabled={loading || isPaying || !BASIC_READING_PRICING} className={styles.submit}>
         <Spark className={styles.spark} />
-        {loading || isPaying ? copy.formSubmittingButton : `${copy.formSubmitButton} · 무료`}
+        {loading || isPaying ? copy.formSubmittingButton : [copy.formSubmitButton, price.label].filter(Boolean).join(" · ")}
       </button>
       <p className={styles.disclaimer}>{copy.formDisclaimer}</p>
     </form>

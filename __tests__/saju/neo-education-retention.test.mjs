@@ -11,7 +11,11 @@ const { buildNeoEducationContext } = loadTsModule('worker/neo-education/context.
 const now = new Date('2026-11-30T00:00:00Z');
 const input = { snapshot: buildNeoEducationContext({ birthDate: '2012-05-17', birthTime: '10:30', calendarType: 'solar', gender: 'female' },
   { asOf: '2026-11-29T12:00:00Z', birthTimeCertainty: 'known' }), intake: createNeoEducationSampleIntake() };
-const report = assembleNeoEducationReport(createNeoEducationSampleNarrative(), generation.prepareNeoEducationGeneration(input));
+// A timed chart carries Zi Wei palaces and decade cycles; the v3 chapters cite them.
+const narrative = createNeoEducationSampleNarrative();
+narrative.ziweiCareerAptitude[0] = { basis: 'traditional', references: ['neo-education.ziwei.career'], content: '관록궁의 주성은 배우는 방식의 전통 단서입니다.' };
+narrative.luckFlow[0] = { basis: 'traditional', references: ['neo-education.majorLuck', 'neo-education.ziwei.decades'], content: '대운과 대한은 서로 다른 계산이라 각각 따로 읽습니다.' };
+const report = assembleNeoEducationReport(narrative, generation.prepareNeoEducationGeneration(input));
 const policyActivation = () => ({ allowed: true, policyVersion: 'fixture-reviewed-policy' });
 const settings = { version: 'fixture-operations', inputRetentionDays: 30, inputRetentionCleanupEnabled: true };
 const completed = id => ({ _id: id, featureKey: 'neo-education-career', status: 'completed', input, result: report,

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import FortunePromoCopy from "../../components/FortunePromoCopy";
 import RuneRouteClient from "./RuneRouteClient";
 import {
   buildBreadcrumbJsonLd,
@@ -12,7 +13,7 @@ import YehwaCard from "../../components/service-intro/YehwaCard";
 const PAGE_PATH = "/oracle/rune/";
 const PAGE_TITLE = "룬 점 보기 | 엘더 푸타르크 24룬 오라클 | 꿀꿀 운세";
 const PAGE_DESCRIPTION =
-  "엘더 푸타르크 24개 룬의 상징으로 사랑·일·선택의 질문을 살펴보는 룬 리딩. 로그인과 결제 없이 1·3·5·12룬 배열을 고르고 정방향·역방향과 배열별 해석을 확인하세요.";
+  "엘더 푸타르크 24개 룬의 상징으로 사랑·일·선택의 질문을 살펴보는 룬 리딩. 1·3·5·12룬 배열을 고르고 정방향·역방향과 배열별 해석을 확인하세요.";
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -47,7 +48,7 @@ const runeFaqItems = [
   {
     question: "룬 리딩은 어떻게 이용하나요?",
     answer:
-      "1·3·5·12룬 배열은 현재 로그인과 결제 없이 무료로 볼 수 있습니다. 원하는 배열을 고르고 룬을 뽑으면 방향과 위치에 따른 해석이 펼쳐집니다.",
+      "1·3·5·12룬 배열 중 하나를 고르고 룬을 뽑으면 방향과 위치에 따른 해석이 펼쳐집니다.",
   },
   {
     question: "질문은 어떻게 정하는 것이 좋나요?",
@@ -100,7 +101,7 @@ export default function RunePage() {
       <section className="relative z-10 mx-auto w-full max-w-3xl px-4 py-6" aria-label="룬 오라클 안내">
         <YehwaCard ornament={false}>
         <h1>룬 점 — 엘더 푸타르크 24룬 오라클</h1>
-        <p>24개 상징의 정방향·역방향 해석으로 관계와 선택의 흐름을 살펴봅니다. 원하는 배열을 고르면 로그인과 결제 없이 무료로 시작할 수 있어요.</p>
+        <p>24개 상징의 정방향·역방향 해석으로 관계와 선택의 흐름을 살펴봅니다. <FortunePromoCopy>행사 기간에는 네 가지 배열을 무료로 볼 수 있어요.</FortunePromoCopy></p>
         <details className="mt-4">
           <summary className="min-h-11 cursor-pointer py-3 font-semibold text-[var(--si-heading)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current">룬 점 이용 방법과 자주 묻는 질문</summary>
         <p>

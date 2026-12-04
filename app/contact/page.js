@@ -4,8 +4,8 @@ import ContactUsPage from "../contact-us/page";
 
 const CONTACT_PAGE_TEXT_TRANSLATIONS = {
   ko: {
-    title: "Contact | 문의하기 — 꿀꿀 운세",
-    description: "꿀꿀운세 고객지원 페이지입니다. 서비스 이용, 결제 내역 확인, 개인정보 관련 요청을 채널톡 또는 이메일 문의 폼으로 접수하고 문의 유형별 안내를 확인하세요.",
+    title: "고객센터 | 꿀꿀 운세 · 영냥이",
+    description: "꿀꿀 운세와 영냥이 고객센터입니다. 버그 제보실에서 오류를 알리고, 이용·결제·개인정보 문의는 채널톡이나 이메일로 남겨주세요.",
     keywords: ["Contact", "문의하기", "꿀꿀운세"],
   },
   en: {

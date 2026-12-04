@@ -67,6 +67,7 @@ export const I18N_SEO_PAGES: Record<SeoPageKey, Record<Locale, SeoPageLocaleCont
         { href: "/ja/ziwei", label: "紫微斗数を見る" },
         { href: "/ja/sukuyo", label: "宿曜の相性を見る" },
         { href: "/ja/insights", label: "運勢インサイトを読む" },
+        { href: "/ja/yeongnyangi/", label: "占い猫ヨンニャンイの相談を見る" },
       ],
       faq: [
         { question: "꿀꿀운세は無料ですか？", answer: "万年暦、タロット、今日の運勢は無料で始められ、一部の詳細レポートのみ有料です。" },
@@ -89,6 +90,7 @@ export const I18N_SEO_PAGES: Record<SeoPageKey, Record<Locale, SeoPageLocaleCont
         { href: "/zh/ziwei", label: "查看紫微斗数" },
         { href: "/zh/sukuyo", label: "查看宿曜关系" },
         { href: "/zh/insights", label: "阅读运势洞察" },
+        { href: "/zh/yeongnyangi/", label: "了解占卜猫英囊的咨询" },
       ],
       faq: [
         { question: "꿀꿀운세是免费的吗？", answer: "万年历、塔罗与今日运势可以免费开始，部分深度报告为付费内容。" },
@@ -111,6 +113,7 @@ export const I18N_SEO_PAGES: Record<SeoPageKey, Record<Locale, SeoPageLocaleCont
         { href: "/zh-tw/ziwei", label: "查看紫微斗數" },
         { href: "/zh-tw/sukuyo", label: "查看宿曜關係" },
         { href: "/zh-tw/insights", label: "閱讀運勢洞察" },
+        { href: "/zh-tw/yeongnyangi/", label: "了解占卜貓英囊的諮詢" },
       ],
       faq: [
         { question: "꿀꿀운세是免費的嗎？", answer: "萬年曆、塔羅與今日運勢可以免費開始，部分深度報告為付費內容。" },
@@ -133,6 +136,7 @@ export const I18N_SEO_PAGES: Record<SeoPageKey, Record<Locale, SeoPageLocaleCont
         { href: "/en/ziwei", label: "Open Zi Wei Dou Shu" },
         { href: "/en/sukuyo", label: "Open Sukuyo Compatibility" },
         { href: "/en/insights", label: "Read Fortune Insights" },
+        { href: "/en/yeongnyangi/", label: "Explore Yeongnyangi’s fortune readings" },
       ],
       faq: [
         { question: "Is 꿀꿀운세 free?", answer: "The Manseryeok chart, Tarot, and daily fortune can be started for free. Some deeper reports are paid." },

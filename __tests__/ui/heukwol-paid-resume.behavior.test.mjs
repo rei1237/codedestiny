@@ -9,14 +9,14 @@ const fixtures={
  css:'export default new Proxy({},{get:(_,key)=>key});',
  empty:'export default ()=>null;',
  picker:'import React from "react";export default ({onSelect})=>React.createElement("button",{onClick:()=>onSelect({}, {profileId:"profile"})},"선택");',
- result:'import React from "react";export default ()=>React.createElement("p",null,"저장된 상담 본문");',
+ result:'import React from "react";export default ()=>React.createElement("p",null,"저장된 상담 본문");export const HeukwolV3Partial=()=>null;',
  auth:'export const authFetch=(...args)=>globalThis.__heukwolTest.fetch(...args);',
  account:'export const readDestinyProfileAccountId=()=>globalThis.__heukwolTest.account;',
  billing:'export const runPaidAccessGate=input=>globalThis.__heukwolTest.gate(input);',
  checkout:'export default {registerPaidResumeHandler:(_,handler)=>globalThis.__heukwolTest.handler=handler,unregisterPaidResumeHandler:()=>{globalThis.__heukwolTest.handler=null;}};',
 };
 const bundled=await build({entryPoints:['app/heukwol/HeukwolClient.tsx'],bundle:true,write:false,jsx:'automatic',format:'cjs',platform:'node',external:['react','react/jsx-runtime'],plugins:[{name:'heukwol-fixtures',setup(b){
- for(const [filter,path] of [[/\.module\.css$/,'css'],[/FateWarningEpisode$|ProfileForm$|^next\/image$/,'empty'],[/SavedBirthProfilePicker$/,'picker'],[/HeukwolResult$/,'result'],[/auth-client$/,'auth'],[/profile-card-storage$/,'account'],[/billing-client$/,'billing'],[/checkout-entry\.js$/,'checkout']])b.onResolve({filter},()=>({path,namespace:'fixture'}));
+ for(const [filter,path] of [[/\.module\.css$/,'css'],[/FateWarningEpisode$|ProfileForm$|^next\/image$/,'empty'],[/SavedBirthProfilePicker$/,'picker'],[/Heukwol(V3)?Result$/,'result'],[/auth-client$/,'auth'],[/profile-card-storage$/,'account'],[/billing-client$/,'billing'],[/checkout-entry\.js$/,'checkout']])b.onResolve({filter},()=>({path,namespace:'fixture'}));
  b.onLoad({filter:/.*/,namespace:'fixture'},({path})=>({loader:'js',contents:fixtures[path]}));
 }}]});
 const compiled={exports:{}};new Function('require','module','exports',bundled.outputFiles[0].text)(require,compiled,compiled.exports);
@@ -140,7 +140,7 @@ test('a generation paused in a background tab resumes on return with a single lo
   if(url.endsWith('/continue')){continues++;active++;peak=Math.max(peak,active);await new Promise(r=>setTimeout(r,30));active--;return {data:continues>=2?completed:generating(2)};}
  }});
  try{
-  await until(()=>document.body.textContent.includes('1 / 27장 저장'));
+  await until(()=>document.body.textContent.includes('1 / 27 장 저장'));
   await act(async()=>{await new Promise(r=>setTimeout(r,1500));});
   assert.equal(continues,0,'a hidden tab must not keep writing');
   f.runtime.setVisible(true);

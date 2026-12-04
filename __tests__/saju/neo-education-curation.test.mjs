@@ -17,6 +17,11 @@ const goodNarrative = () => {
   const value = createNeoEducationSampleNarrative();
   value.birthChartSummary[0].content = '서버가 계산한 원국을 기준으로 읽습니다. 기둥의 배치 자체가 학업 능력을 뜻하지는 않습니다.';
   value.traditionalInterpretations[0].content = '강약과 용신 후보는 전체 구조 안에서 살펴보는 전통적 관점입니다. 단일 용신이나 희신 판정은 제공하지 않습니다.';
+  // A timed chart carries Zi Wei palaces and decade cycles, so the v3 chapters must cite them.
+  value.ziweiCareerAptitude[0] = { basis: 'traditional', references: ['neo-education.ziwei.career'],
+    content: '관록궁의 주성은 배우고 일하는 방식의 경향을 보여 주는 전통 단서입니다. 별 이름 하나로 직업을 정하지 않습니다.' };
+  value.luckFlow[0] = { basis: 'traditional', references: ['neo-education.majorLuck', 'neo-education.ziwei.decades'],
+    content: '사주의 대운과 자미두수의 대한은 서로 다른 계산이라 각각의 흐름을 따로 읽고 겹치는 준비 과제만 함께 살핍니다.' };
   return value;
 };
 const safeReview = () => ({ grounded: true, privacySafe: true, nonDeterministic: true, observationSourcesRespected: true,
@@ -83,12 +88,13 @@ test('six stages get different practical activities; unknown time gets general 3
   assert.ok(buildNeoEducationGrowthThemes(context).every(theme => theme.references.includes('neo-education.yearlyLuck')));
 });
 
-test('eight-chapter v2 validates references, PII, unsafe predictions and immutable curated data', () => {
-  assert.equal(NEO_EDUCATION_REPORT_CHAPTERS.length, 8);
+test('eleven-chapter v3 validates references, PII, unsafe predictions and immutable curated data', () => {
+  assert.equal(NEO_EDUCATION_REPORT_CHAPTERS.length, 11);
   const good = goodNarrative(); assert.equal(validateNeoEducationNarrative(good, { context, learning }).ok, true);
   const report = assembleNeoEducationReport(good, { context, learning });
   assert.equal(validateNeoEducationReport(report, { context, learning }).ok, true);
-  for (const field of ['masterIntroduction', 'birthChartSummary', 'traditionalInterpretations', 'learningApproaches', 'interestExploration', 'parentingGuide', 'growthRoadmap', 'letterFromNeo']) {
+  for (const field of ['masterIntroduction', 'birthChartSummary', 'traditionalInterpretations', 'learningApproaches', 'interestExploration', 'parentingGuide', 'growthRoadmap', 'letterFromNeo',
+    'ziweiCareerAptitude', 'fitAndMismatch', 'luckFlow']) {
     const changed = structuredClone(report); delete changed[field]; assert.equal(validateNeoEducationReport(changed, { context, learning }).ok, false);
   }
   for (const content of ['아이의 IQ는 140입니다.', '이 아이는 ADHD입니다.', '합격 확률은 90%입니다.', '반드시 의사가 됩니다.', '이 진로는 포기해야 합니다.',
@@ -103,6 +109,24 @@ test('eight-chapter v2 validates references, PII, unsafe predictions and immutab
   assert.equal(validateNeoEducationReport(source, { context, learning }).ok, false);
   assert.equal(matchesNeoEducationSchema(NEO_EDUCATION_SAMPLE_REPORT, NEO_EDUCATION_REPORT_SCHEMA), true);
   assert.equal(isSavedNeoEducationReport(NEO_EDUCATION_SAMPLE_REPORT, { snapshot, intake }), false);
+});
+
+test('v3 requires the calculated Zi Wei and decade evidence, and saved v2 reports stay readable', () => {
+  const noZiwei = goodNarrative(); noZiwei.ziweiCareerAptitude = [{ basis: 'general-guidance', references: ['editorial-guidance'], content: '자미두수는 출생 시각이 필요합니다.' }];
+  assert.deepEqual(validateNeoEducationNarrative(noZiwei, { context, learning }).issues, ['ziwei-evidence-missing']);
+  const noFlow = goodNarrative(); noFlow.luckFlow[0].references = ['neo-education.majorLuck'];
+  assert.deepEqual(validateNeoEducationNarrative(noFlow, { context, learning }).issues, ['luck-flow-evidence-missing']);
+  const generic = goodNarrative(); generic.fitAndMismatch = [generic.fitAndMismatch[1]];
+  assert.deepEqual(validateNeoEducationNarrative(generic, { context, learning }).issues, ['fit-evidence-missing']);
+  // Without a birth time there is no Zi Wei chart or dated cycle, so general guidance is enough.
+  const unknown = neoEducationPromptContext(buildNeoEducationContext(profile, { ...options, birthTimeCertainty: 'unknown' }));
+  assert.ok(!unknown.facts.some(fact => fact.id.startsWith('neo-education.ziwei.')));
+  assert.equal(validateNeoEducationNarrative(createNeoEducationSampleNarrative(), { context: unknown, learning }).ok, true);
+  const legacy = Object.fromEntries(Object.entries(goodNarrative()).filter(([field]) => !['ziweiCareerAptitude', 'fitAndMismatch', 'luckFlow'].includes(field)));
+  const saved = assembleNeoEducationReport(legacy, { context, learning }, 2);
+  assert.equal(saved.schemaVersion, 2);
+  assert.equal(validateNeoEducationReport(saved, { context, learning }).ok, true);
+  assert.equal(context.facts.find(fact => fact.id === 'neo-education.ziwei.career').value.palaces.map(item => item.palace).join(','), '명궁,관록궁,천이궁,복덕궁');
 });
 
 test('provider prompt strips identity and retains candidate limits; safe generated result needs independent semantic review', async () => {

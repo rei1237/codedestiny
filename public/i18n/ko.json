@@ -22,7 +22,7 @@
         "대운 분석과 인생 흐름 해석"
       ],
       "ownFreePolicy": "구매한 생년월일의 라이트 사주와 대운 풀이를 기간 제한 없이 다시 읽어요. 무료 공개된 기본·재미 사주는 별도 구매 없이 제공돼요. AI 생성 상담은 별도 상품이며 직접 선택할 때만 결제가 진행돼요.",
-      "inlineDescFreePolicy": "라이트 사주와 대운 풀이는 한 번 결제로 영구 소장해요. 기본·재미 사주는 무료이며 AI 상담은 별도 유료예요."
+      "inlineDescFreePolicy": "라이트 사주와 대운 풀이를 한 번 결제로 영구히 읽어요. 무료 공개된 기본·재미 사주는 구매가 필요 없고, AI 생성 상담은 별도예요."
     },
     "voice": {
       "title": "사주 풀이",
@@ -345,13 +345,13 @@
       "destinyPokerTitle": "🃏 데스티니 포커",
       "destinyPokerDesc": "신들과 벌이는 운명의 카드 대결",
       "westernAstrologyTitle": "✨ 서양 점성술 기본 차트",
-      "westernAstrologyDesc": "출생차트 · 상세 해석 · 궁합 무료",
+      "westernAstrologyDesc": "출생차트 · 상세 해석 · 궁합",
       "ziweiBasicTitle": "🌌 자미두수(紫微斗數)",
-      "ziweiBasicDesc": "명반 · 상세 해석 · 궁합 무료",
+      "ziweiBasicDesc": "명반 · 상세 해석 · 궁합",
       "ziweiAdvancedTitle": "🌟 자미두수 심화",
       "ziweiAdvancedDesc": "12궁 인생 전략 · 명궁 심화 분석",
       "vedicAstrologyTitle": "🪐 베다 점성술",
-      "vedicAstrologyDesc": "명반 · 상세 해석 · 궁합 무료",
+      "vedicAstrologyDesc": "명반 · 상세 해석 · 궁합",
       "olympusOracleTitle": "⚡ 올림푸스 신탁",
       "olympusOracleDesc": "12신 · 별자리 운명 판독",
       "destinyFlowerTitle": "🌸 운명의 꽃",
@@ -2009,7 +2009,7 @@
       "signatureLead": "같은 풀이 기준으로, 주제에 맞춘 AI 해설을 읽어요. 구성과 예시를 먼저 살펴보세요.",
       "coMasters": "공동 마스터",
       "loveNames": "연이 · 서한비",
-      "loveQuestion": "마음부터 들려주세요. 두 분 사이의 거리는 서한비가 재어 드릴게요.",
+      "loveQuestion": "나의 타고난 연애 성향부터 두 사람의 궁합까지.",
       "loveStart": "연애 비책 시작하기",
       "yearTitle": "신년운세",
       "yearQuestion": "올해 판세는 내가 먼저 읽는다. 어디서 밀고, 언제 멈출까?",
@@ -2306,13 +2306,13 @@
       "faqNote": "시작 방법과 이용 안내를 찾아봐요.",
       "records": "내 결과 다시 보기",
       "recordsNote": "꿀꿀 운세에 저장한 상담을 꺼내봐요.",
-      "contact": "문의하기",
-      "contactNote": "이용 중 궁금한 점이나 오류를 알려주세요.",
+      "contact": "고객센터",
+      "contactNote": "오류를 제보하거나 이용 문의를 남겨주세요.",
       "example": "공개 운세 결과 예시"
     },
     "webtoonCopy": {
       "love-secret": {
-        "lead": "같은 말인데, 왜 마음은 자꾸 엇갈릴까.",
+        "lead": "나의 타고난 연애 성향부터 두 사람의 궁합까지.",
         "benefits": "사랑을 표현하는 습관 · 서운함이 쌓이는 이유 · 다가갈 때와 지킬 거리"
       },
       "new-year": {
@@ -2659,8 +2659,11 @@
       "parent": "부모라는 길잡이",
       "roadmap": "성장 로드맵",
       "letter": "네오의 편지",
+      "aptitude": "자미두수로 본 일과 배움의 방식",
+      "environment": "잘 맞는 환경, 덜 맞는 환경",
+      "cycles": "대운으로 보는 성장의 흐름",
       "choose": "상담 고르기",
-      "draw": "카드 한 장 뽑기",
+      "draw": "카드 한장 열기",
       "opening": "고민의 시작",
       "clue": "풀이의 단서",
       "finale": "마지막 장면"
@@ -3221,7 +3224,7 @@
     "premiumShowcase": {
       "aria": "유료 사주 풀이 안내",
       "title": "내 사주를 더 깊게 읽기",
-      "subtitle": "라이트 사주와 대운 풀이는 한 번 결제로 영구 소장해요. 기본·재미 사주는 무료이며 AI 상담은 별도 유료예요.",
+      "subtitle": "라이트 사주와 대운 풀이를 한 번 결제로 영구히 읽어요. 무료 공개된 기본·재미 사주는 구매가 필요 없고, AI 생성 상담은 별도예요.",
       "expand": "해석 카드 펼쳐보기",
       "permanent": "영구 해금",
       "perUse": "회당 결제",

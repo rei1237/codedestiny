@@ -72,6 +72,11 @@ export async function sendEmail(env, { to, subject, html, text, from, headers, i
   }
 
   try {
+    if (getEnv(env, "RESEND_SEND_LIMITS")) {
+      const { reserveResendBudget } = await import("./resend-budget.js");
+      const reservation = await reserveResendBudget(env, payload.to);
+      if (!reservation.ok) return reservation;
+    }
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       signal,

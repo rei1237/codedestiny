@@ -1,4 +1,4 @@
-import {buildPublicTarotReading,cardRows,presentation} from '../../lib/tarot/toss-public-readings.mjs';
+import {buildLocalTarotReading,buildPublicTarotReading,cardRows,presentation} from '../../lib/tarot/toss-public-readings.mjs';
 import {tossTarotLibraryFlow} from '../../lib/tarot/toss-library-flows.mjs';
 import {isFreeFortuneFeatureKey} from '../../lib/payment/free-fortune-policy.mjs';
 import {resolveOracleConsultationTier} from '../../lib/tarot/oracle-consultation-pricing.mjs';
@@ -70,7 +70,7 @@ async function runNarrative(env,owner,featureKey,body,verify){
 
 export async function generateTarotLibraryResult(flowId,input,options={}){
   const flow=tossTarotLibraryFlow(flowId);
-  if(flow?.featureKeys.some(isFreeFortuneFeatureKey))return buildPublicTarotReading(flowId,input);
+  if(flow?.featureKeys.some(key => isFreeFortuneFeatureKey(key)))return buildPublicTarotReading(flowId,input);
   const {env={},execution,owner,verify,deal,narrate=runNarrative}=options;
   if(!execution||!flow?.featureKeys.includes(execution.featureId)||!owner||!verify)throw Error('TAROT_VERIFIED_ORDER_REQUIRED');
   if(flow.resultKind==='celestial')return celestial(flow,input,options);
@@ -88,7 +88,10 @@ export async function generateTarotLibraryResult(flowId,input,options={}){
     if(flow.resultKind==='mindscan'){
       body.pairs=draw.cards.slice(0,5).map((card,index)=>({mainCardId:card.cardId,subCardId:draw.cards[index+5].cardId}));
     }else Object.assign(body,{cards:draw.cards,userQuestion:input.question});
-  }else throw Error('TAROT_LIBRARY_FLOW_INVALID');
+  }else{
+    await verify();
+    return buildLocalTarotReading(flow.id,input);
+  }
   const report=await narrate(env,owner,execution.featureId,body,verify);
   if(report.status!=='completed'||!report.saved){
     if(!report.ok&&!(report.reason==='DELIVERY_REVIEW_REQUIRED'&&report.resultId))throw Error(report.code||report.reason||'TAROT_LIBRARY_GENERATION_FAILED');

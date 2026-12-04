@@ -27,6 +27,7 @@ const probes={
   privateSky:'question-sky-browser.mjs', dashboard:'saju-dashboard-browser.mjs', guests:'guest-calculators-browser.mjs', coreTarot:'core-tarot-browser.mjs', tarot:'public-readings-browser.mjs', olympus:'studio-olympus-browser.mjs',
   turtle:'studio-turtle-browser.mjs', tea:'studio-royal-tea-browser.mjs', kemet:'studio-kemet-browser.mjs',
   island:'island-browser.mjs', widget:'widget-preview-browser.mjs', diary:'diary-browser.mjs', face:'face-browser.mjs', sibyl:'sibyl-public-browser.mjs', secretHouse:'secret-house-browser.mjs', sections:'public-sections-browser.mjs', stories:'story-library-browser.mjs', directory:'home-directory-browser.mjs', all:'ait-directory-browser.mjs', experts:'expert-offers-browser.mjs',
+  webHistory:'web-history-browser.mjs',
 };
 try{
   for(const key of process.argv.slice(3)){

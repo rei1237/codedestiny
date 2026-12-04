@@ -1,3 +1,4 @@
+import '../../../__tests__/fixtures/free-fortune-node-clock.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {mockSaleModule} from './mock-sale-module.mjs';
@@ -205,4 +206,30 @@ test('closed tarot policy forbids first attribution and preserves owned executio
  await assert.rejects(closedGrant({...args,auth:{...auth,ownerId:'other'}}));
  assert.deepEqual(f.get().executions,{});
  assert.equal((await closedGrant(args)).durable,true);
+});
+
+test('after the promotion only an owned pending order resumes the original five local readings',async t=>{
+  const {deliverTarotLibraryOrder:resume}=await import('../../../worker/toss/tarot-library.js');
+  const {FREE_FORTUNE_PROMO_EXPIRES_AT}=await import('../../../lib/payment/free-fortune-policy.mjs');
+  const deadline=Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT);
+  const now=t.mock.method(Date,'now',()=>deadline-1);
+  for(const id of ['tarot-reunion','tarot-crystal-soul','tarot-year-fortune','tarot-numerology','tarot-ijik']){
+    const flow=TOSS_TAROT_LIBRARY_FLOWS.find(row=>row.id===id);
+    const f=fixture(),product=tarotLibraryProduct({...rawProduct,tarotFlowId:flow.id,featureKey:flow.featureKeys[0],productId:'tarot-library:'+flow.id});
+    const input={question:'이 선택을 어떻게 돌아볼까요?',birthDate:'1990-01-01',topic:'career',name:'은하',gem:'rose_quartz',
+      cards:flow.positions.map(([position],index)=>({position,cardId:'M'+String(index).padStart(2,'0'),orientation:'upright'}))};
+    now.mock.mockImplementation(()=>deadline-1);
+    const original=await freeTarotReading(flow.id,input);
+    await grantTarotLibraryOrder({store:f.store,auth,order,product,input});
+    const args={store:f.store,auth,orderId:order.orderId,flowId:flow.id};
+    now.mock.mockImplementation(()=>deadline);
+    assert.throws(()=>freeTarotReading(flow.id,input),/TAROT_LIBRARY_FLOW_INVALID/);
+    await assert.rejects(generateTarotLibraryResult(flow.id,input),/TAROT_VERIFIED_ORDER_REQUIRED/);
+    await assert.rejects(resume({...args,auth:{...auth,ownerId:'other'}}),/OWNERSHIP/);
+    const delivery=await resume(args);
+    assert.equal(delivery.state,'completed',flow.id);
+    assert.deepEqual(delivery.result,original);
+    assert.deepEqual((await resume(args)).result,original);
+    assert.equal(Object.keys(f.get().purchases).length,1);
+  }
 });

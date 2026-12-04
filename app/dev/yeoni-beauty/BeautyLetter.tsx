@@ -151,7 +151,7 @@ export default function BeautyLetter({ result, mock }: { result: LetterResult; m
             {chapter.id === 'shine' && <><CareSteps full /><CareSteps full={false} /></>}
             <Prose section={chapter.sections[0]} />
             {chapter.id === 'theme' && <PaletteFigure palette={palette} />}
-            {chapter.id === 'choices' && <Recipes recipes={recipes} />}
+            {(chapter.id === 'choices' || chapter.id === 'handmade') && recipes.length > 0 && <Recipes recipes={recipes} />}
             {chapter.sections.length > 1 && <details className={styles.more} id={chapterId(chapter.id) + '-details'} open={openChapters.includes(chapter.id)}>
               <summary onClick={event => {
                 event.preventDefault();

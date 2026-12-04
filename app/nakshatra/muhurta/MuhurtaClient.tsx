@@ -20,7 +20,7 @@ import { NatalBar, NeedBirth, SectionCards, type ReportSection } from "../_premi
 import NakshatraProfilePicker from "../_components/NakshatraProfilePicker";
 import { useNakshatraProfileContext } from "../_lib/nakshatra-context";
 import type { NakshatraBirthInput } from "../nakshatra-birth";
-import { useNakshatraCopy, type MuhurtaPurposeKey } from "../_lib/copy";
+import { useNakshatraPriceCopy, type MuhurtaPurposeKey } from "../_lib/copy";
 
 const FEATURE_KEY = "nakshatra-muhurta";
 const COIN_PRICE = 50;
@@ -76,7 +76,7 @@ function todayKst() {
   return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
 }
 
-function PickCard({ day, copy }: { day: MuhurtaDay; copy: ReturnType<typeof useNakshatraCopy> }) {
+function PickCard({ day, copy }: { day: MuhurtaDay; copy: ReturnType<typeof useNakshatraPriceCopy> }) {
   const tone = day.agreement === "both-good" ? local.bothGood : day.agreement === "both-bad" ? local.bothBad : "";
   return (
     <li className={`${local.pick} ${tone}`}>
@@ -101,7 +101,7 @@ function PickCard({ day, copy }: { day: MuhurtaDay; copy: ReturnType<typeof useN
 }
 
 export default function MuhurtaClient() {
-  const copy = useNakshatraCopy();
+  const copy = useNakshatraPriceCopy("muhurtaPriceLabel");
   const { ensurePaidAccess, isPaying } = useCoinGate();
   const profilePicker = useNakshatraProfileContext();
   const { birth, natal } = profilePicker;

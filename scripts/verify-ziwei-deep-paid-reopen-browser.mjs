@@ -8,6 +8,8 @@ import path from 'node:path';
 import vm from 'node:vm';
 import ts from 'typescript';
 import { chromium } from 'playwright';
+import * as nativeDelivery from '../worker/lib/ggul-native-delivery.js';
+import * as preparedDelivery from '../worker/lib/ggul-prepared-delivery.js';
 import { __ziweiDeepReportTestUtils as utils } from '../worker/routes/ziwei-deep-report.js';
 import { calculateZiweiAiChart } from '../worker/lib/ziwei-ai-chart.js';
 import { ZIWEI_DEEP_CHAPTERS, ZIWEI_DEEP_PDF_META, buildZiweiDeepChapterPrompt } from '../worker/lib/ziwei-deep-report-prompt.mjs';
@@ -20,7 +22,13 @@ if (pdfOnly) assert.ok(output, '--pdf-only requires an output directory with pub
 if (output) await mkdir(output, { recursive: true });
 const fixtureFile = '__tests__/ui/ziwei-deep-paid-delivery.behavior.test.js';
 const ast = ts.createSourceFile(fixtureFile, fs.readFileSync(fixtureFile, 'utf8'), ts.ScriptTarget.Latest, true);
-const helper = vm.createContext({ vm, ts, fs, Request, Response, Headers, URL, assert, webcrypto, console });
+const fixtureModules = new Map([
+  ['../../worker/lib/ggul-native-delivery.js', nativeDelivery],
+  ['../../worker/lib/ggul-prepared-delivery.js', preparedDelivery],
+]);
+const helper = vm.createContext({ vm, ts, fs, Request, Response, Headers, URL, structuredClone, assert, webcrypto, console,
+  require(id) { assert.ok(fixtureModules.has(id), 'Unsupported fixture module: ' + id); return fixtureModules.get(id); },
+});
 for (const node of ast.statements) {
   if (ts.isVariableStatement(node) && node.declarationList.declarations.some(d => ['clone', 'get'].includes(d.name.getText(ast)))) vm.runInContext(node.getText(ast), helper);
   if (ts.isFunctionDeclaration(node) && ['set', 'matches', 'load', 'fixture'].includes(node.name?.text)) vm.runInContext(node.getText(ast), helper);
@@ -61,7 +69,7 @@ async function compute(page) {
   await page.goto(base + '/ziwei/chart/');
   await page.getByLabel('출생 연도', { exact: true }).fill('1995');
   await page.getByPlaceholder('MM', { exact: true }).fill('04'); await page.getByPlaceholder('DD', { exact: true }).fill('18');
-  await page.getByPlaceholder('HH', { exact: true }).fill('08');
+  await page.getByPlaceholder('08:35', { exact: true }).fill(body.birthInfo.birthTime);
   await page.getByRole('button', { name: '심화 자미두수 상담 열기', exact: true }).click();
   await page.locator('#ziwei-result-pdf').waitFor({ timeout: 60000 });
 }

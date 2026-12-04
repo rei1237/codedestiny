@@ -1,7 +1,7 @@
 import {FortuneError,type DomainContext} from '../shared/contracts';
 import type {QuestionDecision} from './question-policy';
 import {questionCycles} from '../counsel-purpose';
-import {buildSubDasha} from '../../../lib/vedic-derived-calculations.js';
+import {buildSubDasha,mahadashaForSubdivision} from '../../../lib/vedic-derived-calculations.js';
 
 /** Projects already-calculated periods only. Never introduces another chart calculation or synthetic date. */
 export function questionEvidence(ctx:DomainContext,d:QuestionDecision,question:string,asOf:string):DomainContext{
@@ -36,10 +36,11 @@ export function questionEvidence(ctx:DomainContext,d:QuestionDecision,question:s
 function remainingAntardashas(raw:any,current:any,asOf:string){
  const md=(raw?.timeline||[]).find((p:any)=>p.lord===current?.lord&&p.startDate===current?.startDate);
  if(!md?.start||!md?.end)return undefined;
+ const parent=mahadashaForSubdivision(md,raw.timeline);
  const out:{lord:string,startDate:string,endDate:string}[]=[];
  let cursor=Date.parse(asOf);
  for(let i=0;i<9;i++){
-  const ad=buildSubDasha(md,new Date(cursor));
+  const ad=buildSubDasha(parent,new Date(cursor));
   if(!ad)break;
   out.push({lord:ad.lord,startDate:ad.start.slice(0,10),endDate:ad.end.slice(0,10)});
   cursor=Date.parse(ad.end);

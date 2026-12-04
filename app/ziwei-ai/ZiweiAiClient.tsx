@@ -117,8 +117,8 @@ const ZIWEI_AI_COPY: Partial<Record<LoadingLocale, ZiweiAiCopy>> = {
     bodyPalaceTagAria: "Thân Cung",
   },
   hi: {
-    timelineAria: "महादशा टाइमलाइन — किसी खंड को टैप करें ताकि उस भवन के सितारे दिखें",
-    cycleAria: (range, palaceName, isCurrent) => `${range} वर्ष, ${palaceName} महादशा चक्र${isCurrent ? ", वर्तमान में सक्रिय" : ""}`,
+    timelineAria: "ज़ी वेई दोउ शू के दस वर्षीय चक्र। किसी अवधि को चुनकर उस भवन के तारे देखें।",
+    cycleAria: (range, palaceName, isCurrent) => `${range} वर्ष, ${palaceName} का दस वर्षीय चक्र${isCurrent ? ", वर्तमान अवधि" : ""}`,
     profileLoadAria: "प्रोफ़ाइल कार्ड से जन्म जानकारी लोड करें",
     recentListAria: "पिछले ज़ी वेई दो शू परामर्श देखें",
     lifePalaceTagAria: "जीवन भवन (मिंग गोंग)",

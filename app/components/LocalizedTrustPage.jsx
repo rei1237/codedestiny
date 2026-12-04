@@ -33,6 +33,11 @@ export default function LocalizedTrustPage({ locale, pageKey }) {
         <h1 className="policy-doc__title">{ui[pageKey]}</h1>
         <p className="policy-doc__meta">{ui.updated}: <time dateTime={updated}>{updated}</time></p>
         <p>{copy.intro}</p>
+        {pageKey === "contact" && (
+          <Link className="cd-yehwa-button cd-yehwa-button--primary mt-4" href="/feedback/" prefetch={false}>
+            {{ en: "Report a bug", ja: "不具合を報告する", zh: "报告问题" }[locale]}
+          </Link>
+        )}
       </header>
       <div className="policy-doc__single"><div className="policy-doc__body"><div className="policy-embed-body">
         {pageKey === "contact" && <CommerceDisclosure locale={locale} />}
@@ -43,7 +48,6 @@ export default function LocalizedTrustPage({ locale, pageKey }) {
         <section className="policy-embed-section">
           <h2 className="policy-embed-heading">{ui.contact}</h2>
           <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>
-          {pageKey === "contact" && <Link className="cd-chip" href="/feedback/" prefetch={false}>{{ en: "Report a bug", ja: "不具合を報告する", zh: "报告问题" }[locale]}</Link>}
         </section>
         <nav aria-label={ui.related} className="cd-chip-wrap">
           {links.map(key => <Link key={key} className="cd-chip" href={`/${locale}/${policyPaths[key] || key}/`}>{ui[key]}</Link>)}

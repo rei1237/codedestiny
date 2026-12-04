@@ -1,10 +1,17 @@
 import '../../../scripts/lib/mock-network-guard.cjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {flowerStudioModule} from '../service/flower-studio-loader.mjs';
+import flowerStudio,{flowerStudioModule} from '../service/flower-studio-loader.mjs';
 import {flowerHistory,updateFlowerHistory,clearFlowerHistory} from '../service/flower-history.mjs';
 import example from '../private-simulation/free-original-examples.json' with {type:'json'};
-const mod=await import('data:text/javascript;base64,'+Buffer.from(await flowerStudioModule()).toString('base64'));
+const source=await flowerStudioModule();
+const mod=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+test('Vite resolves and loads the original flower studio as a virtual module',async()=>{
+ const plugin=flowerStudio();
+ const id=plugin.resolveId('virtual:flower-studio');
+ assert.equal(id,'\0virtual:flower-studio');
+ assert.equal(await plugin.load(id),source);
+});
 test('original studio builds four independent interpretations, prompts, palettes and share cards',()=>{
  const rows=Object.entries(example.flower.sources).map(([source,row])=>mod.describeFlower(source,row));
  assert.ok(mod.bouquet(rows).length>15);assert.equal(mod.historyLimit,12);

@@ -5,6 +5,7 @@ import { renderFeatureDetailPanels, type VisualDetail } from "@/js/feature-detai
 import DeferredShareWidget from "@/app/components/DeferredShareWidget";
 import FeatureIntroductionActions from "../FeatureIntroductionActions";
 import { resolveServerFeaturePricing } from "@/lib/payment/server-feature-pricing";
+import { normalizeFreeFortuneFeatureKey } from "@/lib/payment/free-fortune-policy.mjs";
 import "@/styles/feature-visual-detail.css";
 
 const items = catalog.items as unknown as Record<string, VisualDetail>;
@@ -43,8 +44,8 @@ export default async function FeatureIntroduction({ params }: { params: Promise<
         <a href="/">홈으로</a>
       </nav>
       <h1 className="featureIntroductionTitle">{detail.title}</h1>
-      <div dangerouslySetInnerHTML={{ __html: renderFeatureDetailPanels(detail, { headingLevel: 2, startPriceLabel: priceLabel }) }} />
-      <FeatureIntroductionActions detail={{ featureKey: detail.featureKey, featureKeyTo: detail.featureKeyTo, priceFrom: detail.priceFrom, accessType: detail.accessType, href: detail.href, ctaLabel: detail.ctaLabel }} />
+      {!normalizeFreeFortuneFeatureKey(detail.featureKey) && <div dangerouslySetInnerHTML={{ __html: renderFeatureDetailPanels(detail, { headingLevel: 2, startPriceLabel: priceLabel }) }} />}
+      <FeatureIntroductionActions panel={normalizeFreeFortuneFeatureKey(detail.featureKey) ? detail : undefined} detail={{ featureKey: detail.featureKey, featureKeyTo: detail.featureKeyTo, priceFrom: detail.priceFrom, accessType: detail.accessType, href: detail.href, ctaLabel: detail.ctaLabel }} />
       <DeferredShareWidget title={detail.title} description={detail.description} path={`/features/${detail.slug}/`} image={detail.ogImage || detail.image || undefined} contentType="software" />
     </div>
   </main>;

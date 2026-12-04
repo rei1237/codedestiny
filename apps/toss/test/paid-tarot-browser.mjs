@@ -24,7 +24,7 @@ try{
   await button(/토스 로그인하고/).click();await button('토스로 로그인하기').click();
   await button(/1원 단건 리딩 시작/).click();
   await button('추가 결제 없이 이어서 생성').waitFor();
-  await page.goto(origin);await button('내 정보').click();await button(/기록 보관함|구매 기록/).first().click();
+  await page.goto(origin);await button('설정·고객지원').click();await button(/기록 보관함|구매 기록/).first().click();
   await page.locator('button.record').first().click();
   await button('추가 결제 없이 이어서 생성').click({timeout:10000}).catch(async error=>{console.error(page.url(),(await page.locator('main').innerText()).slice(-1200));throw error;});
   await page.getByRole('heading',{name:'오라클의 답장'}).waitFor();
@@ -36,7 +36,7 @@ try{
   assert.deepEqual(await page.locator('.tarot-service-sections article').allTextContents(),chapters);
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('toss-offline-fixture')).orders.length),1);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),360);
-  await page.goto(origin);await button('내 정보').click();await button('로그아웃').click();
+  await page.goto(origin);await button('설정·고객지원').click();await button('로그아웃').click();
   await page.evaluate(()=>localStorage.setItem('toss-offline-login-person','second'));
   await library();await button(/말과 행동 사이 타로/).click();await page.locator('.tarot-library textarea').fill('상대의 마음이 궁금합니다.');
   await button('카드 펼치기').click();for(let i=1;i<=10;i++)await page.getByRole('button',{name:i+'번째 카드',exact:true}).click();

@@ -7,6 +7,7 @@ import { tagsForEvidence } from './categories';
 import { evidenceWindow, periodOverlaps } from './window';
 import { enrichZiweiContext } from '../ziwei/reading-facts';
 import {projectAdvancedFactors} from '../saju/cycle-evidence';
+import {buildSajuJudgement} from '../saju/judgement';
 
 const fields: Record<DomainId, readonly string[]> = {
   saju: ['pillars','dayMaster','pillarDetails','fiveElements','tenGods','tenGodsByPillar','seasonalBalance',
@@ -171,6 +172,15 @@ export function buildEvidencePacket(input: PacketInput): EvidencePacket {
         } as Omit<AskFact,'id'> | Omit<AskTiming,'id'>);
       }
     }
+  }
+  // 명리 판단 패킷은 기존 사실을 조립한 하나의 구조 사실이다. 등급 마스킹은 빌더와 clean이 함께 지킨다.
+  const sajuContext=input.includeSajuJudgement?input.contexts.saju:undefined;
+  const judgement=sajuContext?buildSajuJudgement(sajuContext,{premium,today:input.today}):null;
+  if(judgement){
+    const value=explanationFacts(clean(judgement,premium,input.birthTimeKnown));
+    if(hasValue(value))atoms.push({group:'structure',label:'sajuJudgement',value,tags:tagsForEvidence('pillars'),subject:'self',
+      timeDependent:input.birthTimeKnown,access:'standard',
+      source:{system:'saju',contextDomain:'saju',factId:'saju.judgement',path:'',engineVersion:sajuContext!.engineVersion}} as Omit<AskFact,'id'>);
   }
   // Cross facts may repeat in fusion contexts. Keep one canonical copy per value/source.
   const unique=new Map<string, typeof atoms[number]>();

@@ -13,7 +13,7 @@ try{
     await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
     page=await context.newPage();page.setDefaultTimeout(18000);
     const open=async()=>{await page.goto(origin);await page.locator('.world-entry-ggulggul').click();await page.getByRole('searchbox').fill(label);await page.getByRole('button',{name:new RegExp(label)}).first().click();};
-    const login=async()=>{await page.goto(origin);await page.getByRole('button',{name:'내 정보',exact:true}).click();await page.getByRole('button',{name:/로그인/}).first().click();await page.getByRole('button',{name:'토스로 로그인하기'}).click();};
+    const login=async()=>{await page.goto(origin);await page.getByRole('button',{name:'설정·고객지원',exact:true}).click();await page.getByRole('button',{name:/로그인/}).first().click();await page.getByRole('button',{name:'토스로 로그인하기'}).click();};
     await login();await open();
     const form=page.locator('form[data-moonlit-form]').first();
     if(service==='love-secret'){
@@ -27,7 +27,11 @@ try{
       await form.getByPlaceholder('YYYY-MM-DD').fill('19900102');
       const time=form.getByPlaceholder('08:35');if(await time.isEnabled())await time.fill('0835');
       const selects=form.locator('select');
-      for(let i=0;i<await selects.count();i++){const select=selects.nth(i);if(!await select.inputValue())await select.selectOption({index:1});}
+      for(const select of await selects.all()){
+        // Choosing a saved profile would replace the birth date and time just entered.
+        if(await select.locator('option[value="mock-profile"]').count())continue;
+        if(!await select.inputValue())await select.selectOption({index:1});
+      }
       const name=form.locator('input:not([type]),input[type=text]').first();if(service!=='fusion'&&await name.getAttribute('placeholder')!=='YYYY-MM-DD')await name.fill('테스트');
       const question=form.locator('textarea').first();if(await question.count())await question.fill('이직을 준비하면서 내가 먼저 살펴볼 습관은 무엇일까요?');
     }
@@ -38,15 +42,21 @@ try{
     const state=async()=>page.evaluate(()=>JSON.parse(localStorage.getItem('toss-offline-fixture')));
     const first=await state(),row=first.intents.find(([,item])=>item.service===service)[1];
     assert.equal(first.orders.length,1);assert.equal(row.generationCount,1);
+    if(service==='fusion'){
+      assert.equal(first.intents.filter(([,item])=>item.service==='fusion').length,1);
+      assert.equal(row.input.requestId,row.requestKey);
+      assert.equal(row.input.birthDate,'1990-01-02');
+      assert.equal(row.input.birthTime,'08:35');
+    }
     await page.waitForURL(url=>[...url.searchParams.values()].includes(row.result.id),{timeout:18000});
     const resultUrl=page.url();await page.goto(origin);
-    await page.getByRole('button',{name:'내 정보',exact:true}).click();
+    await page.getByRole('button',{name:'설정·고객지원',exact:true}).click();
     await page.getByRole('button',{name:/기록 보관함|구매 기록/}).first().click();
     await page.locator('button.record').first().click();await page.waitForURL(resultUrl);
     await page.reload();await page.waitForURL(resultUrl);
     const visible=page.getByText(/테스트 전용 예시/).first();
     await visible.waitFor();assert.deepEqual((await state()).intents,first.intents);
-    await page.goto(origin);await page.getByRole('button',{name:'내 정보',exact:true}).click();await page.getByRole('button',{name:'로그아웃',exact:true}).click();
+    await page.goto(origin);await page.getByRole('button',{name:'설정·고객지원',exact:true}).click();await page.getByRole('button',{name:'로그아웃',exact:true}).click();
     await page.evaluate(()=>localStorage.setItem('toss-offline-login-person','second'));await login();await page.goto(resultUrl);
     await page.getByRole('heading',{name:'구매 기록 확인'}).waitFor();assert.equal(await visible.count(),0);
     console.log('PASS',service,'home, original form, mock purchase, stored result, relaunched history, account B denied');

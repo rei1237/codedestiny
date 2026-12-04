@@ -52,7 +52,7 @@ const stubMap={
  'worker/toss/today-hub.js':"export const readTodayHub=async(_env,auth,input)=>Response.json({profileId:input.profileId,owner:String(auth._id)});",
  'worker/toss/public-section.js':"export const readTossPublicSection=async input=>Response.json({featureKey:input.featureKey});",
  'worker/toss/native-codex.js':"export const prepareNativeCodex=async()=>({paid:false}),readNativeCodex=async()=>Response.json({status:'generating'}),codexLibraryItem=async()=>({state:'PENDING'});",
- 'worker/routes/career-style.js':"export async function readOwnedCareerStyle(_env,{userId,profileId,statusOnly}){if(profileId!=='mine')throw Object.assign(new Error(),{status:403,payload:{code:'INVALID_PROFILE'}});return {userId,profileId,statusOnly,priceKRW:0};}",
+ 'worker/routes/career-style.js':"export async function readOwnedCareerStyle(_env,{userId,profileId,statusOnly}){if(profileId==='locked'&&statusOnly)return {unlocked:false,profileId,featureKey:'saju-career-style',bundleFeatureKey:'saju_lifetime_bundle',priceKRW:29000};if(profileId!=='mine')throw Object.assign(new Error(),{status:403,payload:{code:'INVALID_PROFILE'}});return {userId,profileId,statusOnly,priceKRW:0};}",
  'worker/toss/native-pet-paid.js':"import {TossError} from './policy.js';const state=globalThis.__tossRouteMocks;export const prepareNativePet=(...args)=>{state.nativePet.push(['prepare',...args]);return {id:'offline-intent'};};export const readNativePet=(...args)=>{state.nativePet.push(['read',...args]);if(state.nativeFailure)throw new TossError(state.nativeFailure.code,state.nativeFailure.status);return Response.json({ok:true,status:'generating'},{status:202});};",
  'worker/toss/native-sukuyo-recovery.js':"import {TossError} from './policy.js';const s=globalThis.__tossRouteMocks;export const listNativeSukuyoRecovery=(...args)=>{s.nativeSukuyoRecovery.push(['list',...args]);if(s.nativeFailure)throw new TossError(s.nativeFailure.code,s.nativeFailure.status);return {state:'UNASSIGNED',drafts:[]};};export const attachNativeSukuyoRecovery=(...args)=>{s.nativeSukuyoRecovery.push(['attach',...args]);if(s.nativeFailure)throw new TossError(s.nativeFailure.code,s.nativeFailure.status);return {state:'ASSIGNED',intentId:args[3]};};",
  'worker/toss/native-sukuyo.js':"import {TossError} from './policy.js';const state=globalThis.__tossRouteMocks;export const prepareNativeSukuyo=(...args)=>{state.nativeSukuyo.push(args);return {id:'offline-intent'};};export const handleNativeSukuyo=(...args)=>{state.nativeSukuyo.push(args);if(state.nativeFailure)throw new TossError(state.nativeFailure.code,state.nativeFailure.status);return Response.json({ok:true,source:'original-sukuyo'});};export const nativeSukuyoLibraryItem=()=>{};",
@@ -156,6 +156,13 @@ test('career report accepts only a profile owned by the signed-in Toss identity'
  assert.equal((await request({profileId:'foreign'},path)).status,403);
  const reply=await request({profileId:'mine',userId:'foreign'},path);
  assert.deepEqual(await reply.json(),{ok:true,userId:auth.userId,profileId:'mine',statusOnly:false,priceKRW:0});
+});
+test('a locked career report in Toss omits the web-only bundle offer',async()=>{
+ const response=await handleTossRoutes(new Request('https://code-destiny.com/api/toss/canonical/saju/career-style?profileId=locked',{
+   headers:{Origin:'https://ai-saju-studio.private-apps.tossmini.com'},
+ }),{TOSS_RELEASE_READY:'true'});
+ assert.equal(response.status,200);
+ assert.deepEqual(await response.json(),{ok:true,featureKey:'saju-career-style',profileId:'locked',unlocked:false});
 });
 async function request(body,path='/prepare',env={TOSS_RELEASE_READY:'true'}){
  calls.profiles=[];calls.prepared=[];calls.followups=0;

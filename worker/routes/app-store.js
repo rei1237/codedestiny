@@ -1,4 +1,4 @@
-import { normalizeFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
+import { resolveFreeFortuneAccessKey } from '../../lib/payment/free-fortune-policy.mjs';
 import { currentPassPlan, passPolicyVersion } from "../../lib/payment/pass-policy.js";
 import { PaymentError, contractFor } from "../payments/errors.js";
 import { connectDb, mongoose } from "../lib/db.js";
@@ -159,14 +159,14 @@ export const __appStoreTestUtils = { appStoreSaleClosedFailure, resolveProduct }
 
 // New acquisition only. Never use this response as receipt evidence or a permanent grant.
 function publicFortuneProduct(featureKey) {
-  const key = normalizeFreeFortuneFeatureKey(featureKey);
+  const key = resolveFreeFortuneAccessKey(featureKey);
   if (!key) return null;
   return json({ ok: true, data: { provider: 'GOOGLE_PLAY', accessSource: 'public', freeInApp: true,
     product: { provider: 'GOOGLE_PLAY', featureKey: key, kind: 'free', productId: '', productType: 'inapp', freeInApp: true, coinPrice: 0, amountKRW: 0 },
     pricing: { featureKey: key, coinPrice: 0, cost: 0, amountKRW: 0 }, chargedCoins: 0 } });
 }
 function publicFortuneIntentFailure(featureKey) {
-  const key = normalizeFreeFortuneFeatureKey(featureKey);
+  const key = resolveFreeFortuneAccessKey(featureKey);
   return key ? json({ ok: false, code: 'FEATURE_NOW_FREE', featureKey: key, accessSource: 'public', message: '무료 풀이 화면에서 바로 확인해 주세요.' }, { status: 409 }) : null;
 }
 

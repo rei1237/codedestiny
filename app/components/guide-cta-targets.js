@@ -227,7 +227,7 @@ export const GUIDE_CTA_TARGETS = {
     //    (index.html 의 #healthReportCard). 전용 data-action 이 없으므로 사주 계산으로
     //    보내고, 어디서 리포트가 열리는지 여기서 분명히 말한다.
     //    🔴 금액을 쓰지 말 것 — 이 가이드도 코드베이스도 지금 가격을 주장하지 않는다.
-    body: "생년월일을 넣어 사주 결과를 열면, 그 화면에서 명리 헬스 리포트 카드를 확인할 수 있어요. 이 계산형 헬스 리포트는 추가 결제 없이 읽을 수 있어요.",
+    body: "생년월일을 넣어 사주 결과를 열면, 그 화면에서 명리 헬스 리포트 카드를 확인할 수 있어요. 보고서의 구성과 이용 방법은 카드에서 확인할 수 있어요.",
     primary: { href: "/ggulggul/?action=cdOneStepFreeSajuEntry", label: "사주 보기", note: "원국·기본풀이·헬스 리포트 무료" },
     secondary: [
       { href: "/saju/five-elements", label: "오행 가이드" },

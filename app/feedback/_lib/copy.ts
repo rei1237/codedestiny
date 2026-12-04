@@ -18,10 +18,8 @@ interface CategoryCopy {
 
 export interface FeedbackCopy {
   // ── FeedbackHero ──────────────────────────────────────
-  heroEyebrow: string;
   heroTitle: string;
-  heroBodyLine1: string;
-  heroBodyLine2: string;
+  heroDescription: string;
   heroImageAlt: string;
   responseTimeNote: string;
 
@@ -30,6 +28,7 @@ export interface FeedbackCopy {
   backButtonAriaLabel: string;
   backButtonLabel: string;
   homeButtonLabel: string;
+  supportButtonLabel: string;
 
   // ── FeedbackClient ────────────────────────────────────
   submitErrorFallback: string;
@@ -88,7 +87,6 @@ export interface FeedbackCopy {
   envDisabledNote: string;
 
   // ── SuccessScreen ─────────────────────────────────────
-  successImageAlt: string;
   successTitle: string;
   successBody: string;
   ticketNoLabel: string;
@@ -143,10 +141,8 @@ export interface FeedbackCopy {
 }
 
 const FEEDBACK_COPY_EN: FeedbackCopy = {
-  heroEyebrow: "꿀꿀운세 LAB",
   heroTitle: "Bug Report Room",
-  heroBodyLine1: "When something looks off, a result feels strange, or you think “I wish this existed.”",
-  heroBodyLine2: "Even one line helps — the lab reads it directly.",
+  heroDescription: "Tell us about an error or suggest an improvement.",
   heroImageAlt: "A flower-pig waiting for your feedback",
   responseTimeNote: "Average review 1–2 days · We'll reply to your signup email",
 
@@ -154,6 +150,7 @@ const FEEDBACK_COPY_EN: FeedbackCopy = {
   backButtonAriaLabel: "Go to the previous page",
   backButtonLabel: "Back",
   homeButtonLabel: "Home",
+  supportButtonLabel: "Help center",
 
   submitErrorFallback: "Couldn't send the feedback.",
   draftBannerPrefix: "You have a draft in progress · ",
@@ -205,7 +202,6 @@ const FEEDBACK_COPY_EN: FeedbackCopy = {
   envToggleLabel: "Send environment info too",
   envDisabledNote: "Without environment info, it may take longer to confirm since the issue is harder to reproduce.",
 
-  successImageAlt: "A flower-pig thanking you with a hug",
   successTitle: "Thank you!",
   successBody: "Your feedback helps make 꿀꿀운세 a better service. Our developers will review it carefully and reflect it in an update.",
   ticketNoLabel: "Ticket number",
@@ -328,10 +324,8 @@ const FEEDBACK_COPY_EN: FeedbackCopy = {
 
 const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
   ko: {
-    heroEyebrow: "꿀꿀운세 연구소",
     heroTitle: "버그 제보실",
-    heroBodyLine1: "화면이 이상하거나, 결과가 어색하거나, “이런 게 있었으면” 싶을 때.",
-    heroBodyLine2: "한 줄이라도 좋으니 알려주세요 — 연구소가 직접 읽습니다.",
+    heroDescription: "화면 오류나 사용 중 불편한 점을 알려주세요.",
     heroImageAlt: "의견을 기다리는 꽃돼지 연이",
     responseTimeNote: "평균 확인 1~2일 · 답변은 가입하신 이메일로 보내드립니다",
 
@@ -339,32 +333,33 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     backButtonAriaLabel: "이전 페이지로 이동",
     backButtonLabel: "뒤로",
     homeButtonLabel: "홈",
+    supportButtonLabel: "고객센터",
 
-    submitErrorFallback: "제보 전송에 실패했습니다.",
+    submitErrorFallback: "제보를 보내지 못했어요. 잠시 후 다시 시도해 주세요.",
     draftBannerPrefix: "작성 중이던 내용이 있어요 · ",
     draftResumeButton: "이어서 쓰기",
     draftDiscardButton: "새로 쓰기",
-    categoryQuestionLabel: "어떤 이야기인가요?",
+    categoryQuestionLabel: "제보 유형을 골라주세요",
 
     categoryGroupAriaLabel: "제보 유형",
 
-    loginGateTitle: "먼저 편하게 작성하세요",
-    loginGateBody: "보낼 때만 로그인이 필요해요(회신을 드리기 위해서예요). 지금 쓰신 내용은 자동 저장돼서 로그인 후 그대로 이어집니다.",
+    loginGateTitle: "로그인 전에도 작성할 수 있어요",
+    loginGateBody: "로그인한 뒤 ‘이어서 쓰기’를 누르면 초안을 불러올 수 있어요.",
     loginGateButton: "로그인",
 
     titleLabel: "제목",
     titlePlaceholder: "한 줄로 요약해 주세요",
     contentLabel: "내용",
-    contentPlaceholder: "어떤 상황에서 무엇이 이상했는지 편하게 적어주세요. 스크린샷은 여기에 바로 붙여넣어도 됩니다.",
+    contentPlaceholder: "예: 사주 결과 화면에서 공유 버튼을 눌렀는데 아무 반응이 없었어요.",
     contentMinLengthSuffix: (min) => ` · ${min}자 이상 입력해 주세요`,
     urlLabel: "제보 대상 페이지",
     urlAutoFilledBadge: "자동 입력됨",
-    attachmentDisabledNote: "로그인하면 스크린샷을 첨부할 수 있어요. 지금 쓰신 내용은 그대로 저장됩니다.",
+    attachmentDisabledNote: "로그인하면 스크린샷을 첨부할 수 있어요.",
     draftAutoSavedDefault: "작성 중인 내용은 자동으로 저장됩니다",
     draftSavedPrefix: "임시 저장됨 ",
     submittingButton: "보내는 중…",
     uploadingButton: "이미지 올리는 중…",
-    submitAuthedButton: "의견 보내기",
+    submitAuthedButton: "제보 보내기",
     submitUnauthedButton: "로그인하고 보내기",
 
     attachmentSectionLabel: "스크린샷 첨부",
@@ -390,12 +385,11 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     envToggleLabel: "환경 정보 함께 보내기",
     envDisabledNote: "환경 정보 없이 보내면 문제를 재현하기 어려워 확인이 늦어질 수 있습니다.",
 
-    successImageAlt: "고맙다는 인사를 건네는 꽃돼지 연이",
-    successTitle: "감사합니다!",
-    successBody: "보내주신 의견은 꿀꿀운세를 더 좋은 서비스로 만드는 데 큰 도움이 됩니다. 개발자가 꼼꼼히 확인한 뒤 업데이트에 반영하겠습니다.",
+    successTitle: "제보를 접수했어요",
+    successBody: "남겨주신 내용을 확인할게요. 다시 문의할 때는 접수 번호를 알려주세요.",
     ticketNoLabel: "접수 번호",
     ticketCopyAriaLabel: "접수 번호 복사",
-    writeAnotherButton: "또 다른 의견 보내기",
+    writeAnotherButton: "새 제보 작성하기",
     goHomeButton: "홈으로",
 
     envLabelUrl: "제보 대상 페이지",
@@ -504,10 +498,8 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     },
   },
   ja: {
-    heroEyebrow: "꿀꿀운세 研究所",
     heroTitle: "バグ報告室",
-    heroBodyLine1: "画面がおかしい、結果が不自然、または“こんな機能があれば”と思ったとき。",
-    heroBodyLine2: "一行だけでも構いません — 研究所が直接読みます。",
+    heroDescription: "画面の不具合や使いにくい点をお知らせください。",
     heroImageAlt: "ご意見を待っている花豚ヨニ",
     responseTimeNote: "平均確認1〜2日 · 回答は登録メールにお送りします",
 
@@ -515,6 +507,7 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     backButtonAriaLabel: "前のページに戻る",
     backButtonLabel: "戻る",
     homeButtonLabel: "ホーム",
+    supportButtonLabel: "サポート",
 
     submitErrorFallback: "報告の送信に失敗しました。",
     draftBannerPrefix: "作成中の内容があります · ",
@@ -566,7 +559,6 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     envToggleLabel: "環境情報も一緒に送る",
     envDisabledNote: "環境情報なしで送ると再現が難しくなり、確認が遅れる場合があります。",
 
-    successImageAlt: "感謝のハグを送る花豚ヨニ",
     successTitle: "ありがとうございます!",
     successBody: "お寄せいただいた意見は、꿀꿀운세をより良いサービスにするための大きな助けになります。開発者が入念に確認したうえでアップデートに反映します。",
     ticketNoLabel: "受付番号",
@@ -680,10 +672,8 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     },
   },
   "zh-CN": {
-    heroEyebrow: "꿀꿀운세 研究所",
     heroTitle: "问题反馈室",
-    heroBodyLine1: "当画面出现异常、结果感觉不对,或是想到“要是有这个功能就好了”的时候。",
-    heroBodyLine2: "哪怕一句话也好,请告诉我们 — 研究所会亲自阅读。",
+    heroDescription: "请告诉我们遇到的错误或使用上的不便。",
     heroImageAlt: "等待意见的花猪连伊",
     responseTimeNote: "平均确认1~2天 · 回复将发送至您注册的邮箱",
 
@@ -691,6 +681,7 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     backButtonAriaLabel: "返回上一页",
     backButtonLabel: "返回",
     homeButtonLabel: "首页",
+    supportButtonLabel: "帮助中心",
 
     submitErrorFallback: "反馈发送失败。",
     draftBannerPrefix: "有正在撰写的内容 · ",
@@ -742,7 +733,6 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     envToggleLabel: "同时发送环境信息",
     envDisabledNote: "不发送环境信息可能导致难以重现问题,确认时间可能延长。",
 
-    successImageAlt: "送上感谢拥抱的花猪连伊",
     successTitle: "谢谢您!",
     successBody: "您的反馈对让꿀꿀운세变得更好有很大帮助。开发者会仔细确认后反映到更新中。",
     ticketNoLabel: "受理编号",
@@ -856,10 +846,8 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     },
   },
   "zh-TW": {
-    heroEyebrow: "꿀꿀운세 研究所",
     heroTitle: "問題回報室",
-    heroBodyLine1: "當畫面出現異常、結果感覺不對,或是想到“要是有這個功能就好了”的時候。",
-    heroBodyLine2: "哪怕一句話也好,請告訴我們 — 研究所會親自閱讀。",
+    heroDescription: "請告訴我們遇到的錯誤或使用上的不便。",
     heroImageAlt: "等待意見的花豬連伊",
     responseTimeNote: "平均確認1~2天 · 回覆將發送至您註冊的信箱",
 
@@ -867,6 +855,7 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     backButtonAriaLabel: "返回上一頁",
     backButtonLabel: "返回",
     homeButtonLabel: "首頁",
+    supportButtonLabel: "客服中心",
 
     submitErrorFallback: "回報發送失敗。",
     draftBannerPrefix: "有正在撰寫的內容 · ",
@@ -918,7 +907,6 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     envToggleLabel: "同時發送環境資訊",
     envDisabledNote: "不發送環境資訊可能導致難以重現問題,確認時間可能延長。",
 
-    successImageAlt: "送上感謝擁抱的花豬連伊",
     successTitle: "謝謝您!",
     successBody: "您的意見對讓꿀꿀운세變得更好有很大幫助。開發者會仔細確認後反映到更新中。",
     ticketNoLabel: "受理編號",
@@ -1032,10 +1020,8 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     },
   },
   vi: {
-    heroEyebrow: "PHÒNG NGHIÊN CỨU 꿀꿀운세",
     heroTitle: "Phòng Báo Cáo Lỗi",
-    heroBodyLine1: "Khi màn hình có vẻ lạ, kết quả cảm thấy kỳ, hoặc bạn nghĩ “giá mà có tính năng này”.",
-    heroBodyLine2: "Chỉ một dòng cũng được — phòng nghiên cứu sẽ đọc trực tiếp.",
+    heroDescription: "Hãy báo lỗi hoặc góp ý để chúng tôi cải thiện dịch vụ.",
     heroImageAlt: "Chú heo hoa đang chờ ý kiến của bạn",
     responseTimeNote: "Xác nhận trung bình 1–2 ngày · Chúng tôi sẽ trả lời qua email đăng ký của bạn",
 
@@ -1043,6 +1029,7 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     backButtonAriaLabel: "Đi đến trang trước",
     backButtonLabel: "Quay lại",
     homeButtonLabel: "Trang chủ",
+    supportButtonLabel: "Trung tâm hỗ trợ",
 
     submitErrorFallback: "Không thể gửi phản hồi.",
     draftBannerPrefix: "Bạn có một bản nháp đang viết dở · ",
@@ -1094,7 +1081,6 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     envToggleLabel: "Gửi kèm thông tin môi trường",
     envDisabledNote: "Nếu không gửi thông tin môi trường, việc tái hiện vấn đề sẽ khó hơn và có thể mất nhiều thời gian xác nhận hơn.",
 
-    successImageAlt: "Chú heo hoa gửi lời cảm ơn bằng cái ôm",
     successTitle: "Cảm ơn bạn!",
     successBody: "Phản hồi của bạn giúp 꿀꿀운세 trở thành dịch vụ tốt hơn. Đội ngũ phát triển sẽ xem xét kỹ lưỡng và phản ánh vào bản cập nhật.",
     ticketNoLabel: "Số phiếu",
@@ -1208,10 +1194,8 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     },
   },
   hi: {
-    heroEyebrow: "꿀꿀운세 लैब",
     heroTitle: "बग रिपोर्ट रूम",
-    heroBodyLine1: "जब स्क्रीन अजीब लगे, परिणाम अटपटा लगे, या आपको लगे “काश यह फ़ीचर होता”।",
-    heroBodyLine2: "एक लाइन भी काफी है — लैब इसे सीधे पढ़ती है।",
+    heroDescription: "किसी त्रुटि या सुधार के सुझाव के बारे में हमें बताएँ।",
     heroImageAlt: "आपकी प्रतिक्रिया का इंतजार करता फूल-सुअर योनी",
     responseTimeNote: "औसत समीक्षा 1–2 दिन · हम आपके साइनअप ईमेल पर जवाब देंगे",
 
@@ -1219,6 +1203,7 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     backButtonAriaLabel: "पिछले पेज पर जाएं",
     backButtonLabel: "वापस",
     homeButtonLabel: "होम",
+    supportButtonLabel: "सहायता केंद्र",
 
     submitErrorFallback: "फीडबैक भेजना विफल रहा।",
     draftBannerPrefix: "आपका एक ड्राफ्ट लिखा जा रहा है · ",
@@ -1270,7 +1255,6 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     envToggleLabel: "पर्यावरण जानकारी भी भेजें",
     envDisabledNote: "पर्यावरण जानकारी के बिना भेजने पर समस्या को पुन: उत्पन्न करना कठिन हो सकता है और पुष्टि में देरी हो सकती है।",
 
-    successImageAlt: "गले लगाकर धन्यवाद देता फूल-सुअर योनी",
     successTitle: "धन्यवाद!",
     successBody: "आपकी प्रतिक्रिया 꿀꿀운세 को बेहतर सेवा बनाने में बहुत मदद करती है। डेवलपर सावधानीपूर्वक जांच के बाद इसे अपडेट में शामिल करेंगे।",
     ticketNoLabel: "टिकट नंबर",
@@ -1384,10 +1368,8 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     },
   },
   es: {
-    heroEyebrow: "LABORATORIO 꿀꿀운세",
     heroTitle: "Sala de Reportes de Errores",
-    heroBodyLine1: "Cuando la pantalla se ve mal, un resultado se siente extraño, o piensas “ojalá existiera esto”.",
-    heroBodyLine2: "Aunque sea una línea, ayuda — el laboratorio la lee directamente.",
+    heroDescription: "Cuéntanos qué error encontraste o qué podríamos mejorar.",
     heroImageAlt: "Un cerdito de flores esperando tu opinión",
     responseTimeNote: "Revisión promedio 1–2 días · Responderemos a tu correo de registro",
 
@@ -1395,6 +1377,7 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     backButtonAriaLabel: "Ir a la página anterior",
     backButtonLabel: "Atrás",
     homeButtonLabel: "Inicio",
+    supportButtonLabel: "Centro de ayuda",
 
     submitErrorFallback: "No se pudo enviar el reporte.",
     draftBannerPrefix: "Tienes un borrador en progreso · ",
@@ -1446,7 +1429,6 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     envToggleLabel: "Enviar también información del entorno",
     envDisabledNote: "Sin la información del entorno, puede tardar más en confirmarse ya que es más difícil reproducir el problema.",
 
-    successImageAlt: "Un cerdito de flores agradeciendo con un abrazo",
     successTitle: "¡Gracias!",
     successBody: "Tu comentario ayuda a que 꿀꿀운세 sea un mejor servicio. Nuestros desarrolladores lo revisarán cuidadosamente y lo reflejarán en una actualización.",
     ticketNoLabel: "Número de ticket",
@@ -1560,10 +1542,8 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     },
   },
   fr: {
-    heroEyebrow: "LABORATOIRE 꿀꿀운세",
     heroTitle: "Salle de Signalement de Bugs",
-    heroBodyLine1: "Quand un écran a l'air étrange, un résultat semble bizarre, ou vous pensez “j'aimerais que cette fonctionnalité existe”.",
-    heroBodyLine2: "Même une ligne aide — le laboratoire la lit directement.",
+    heroDescription: "Signalez un problème ou proposez une amélioration.",
     heroImageAlt: "Un petit cochon fleur attendant votre avis",
     responseTimeNote: "Vérification moyenne 1 à 2 jours · Nous répondrons à votre e-mail d'inscription",
 
@@ -1571,6 +1551,7 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     backButtonAriaLabel: "Aller à la page précédente",
     backButtonLabel: "Retour",
     homeButtonLabel: "Accueil",
+    supportButtonLabel: "Centre d’aide",
 
     submitErrorFallback: "Impossible d'envoyer le signalement.",
     draftBannerPrefix: "Vous avez un brouillon en cours · ",
@@ -1622,7 +1603,6 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     envToggleLabel: "Envoyer aussi les informations d'environnement",
     envDisabledNote: "Sans les informations d'environnement, il peut être plus difficile de reproduire le problème et la confirmation peut prendre plus de temps.",
 
-    successImageAlt: "Un petit cochon fleur remerciant avec un câlin",
     successTitle: "Merci!",
     successBody: "Votre commentaire aide à faire de 꿀꿀운세 un meilleur service. Nos développeurs l'examineront attentivement et le prendront en compte dans une mise à jour.",
     ticketNoLabel: "Numéro de ticket",
@@ -1736,10 +1716,8 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     },
   },
   de: {
-    heroEyebrow: "꿀꿀운세 LABOR",
     heroTitle: "Fehlermelde-Raum",
-    heroBodyLine1: "Wenn ein Bildschirm seltsam aussieht, ein Ergebnis sich merkwürdig anfühlt oder du denkst “ich wünschte, es gäbe diese Funktion”.",
-    heroBodyLine2: "Selbst eine Zeile hilft — das Labor liest sie direkt.",
+    heroDescription: "Melde einen Fehler oder schlage eine Verbesserung vor.",
     heroImageAlt: "Ein Blumenschwein, das auf dein Feedback wartet",
     responseTimeNote: "Durchschnittliche Prüfung 1–2 Tage · Wir antworten an deine Anmelde-E-Mail",
 
@@ -1747,6 +1725,7 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     backButtonAriaLabel: "Zur vorherigen Seite gehen",
     backButtonLabel: "Zurück",
     homeButtonLabel: "Start",
+    supportButtonLabel: "Hilfe-Center",
 
     submitErrorFallback: "Feedback konnte nicht gesendet werden.",
     draftBannerPrefix: "Du hast einen Entwurf in Arbeit · ",
@@ -1798,7 +1777,6 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     envToggleLabel: "Umgebungsinformationen mitsenden",
     envDisabledNote: "Ohne Umgebungsinformationen kann es schwieriger sein, das Problem nachzuvollziehen, und die Bestätigung kann sich verzögern.",
 
-    successImageAlt: "Ein Blumenschwein, das sich mit einer Umarmung bedankt",
     successTitle: "Danke!",
     successBody: "Dein Feedback hilft dabei, 꿀꿀운세 zu einem besseren Service zu machen. Unsere Entwickler prüfen es sorgfältig und berücksichtigen es in einem Update.",
     ticketNoLabel: "Ticketnummer",
@@ -1912,10 +1890,8 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     },
   },
   nl: {
-    heroEyebrow: "꿀꿀운세 LAB",
     heroTitle: "Bugmeldingsruimte",
-    heroBodyLine1: "Als een scherm er raar uitziet, een resultaat vreemd aanvoelt, of je denkt “was deze functie er maar”.",
-    heroBodyLine2: "Zelfs één regel helpt — het lab leest het direct.",
+    heroDescription: "Meld een fout of stel een verbetering voor.",
     heroImageAlt: "Een bloemenvarken dat op jouw feedback wacht",
     responseTimeNote: "Gemiddelde beoordeling 1–2 dagen · We antwoorden op je aanmeld-e-mail",
 
@@ -1923,6 +1899,7 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     backButtonAriaLabel: "Ga naar de vorige pagina",
     backButtonLabel: "Terug",
     homeButtonLabel: "Start",
+    supportButtonLabel: "Helpcentrum",
 
     submitErrorFallback: "Kon de melding niet versturen.",
     draftBannerPrefix: "Je hebt een concept in bewerking · ",
@@ -1974,7 +1951,6 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     envToggleLabel: "Ook omgevingsinformatie meesturen",
     envDisabledNote: "Zonder omgevingsinformatie kan het lastiger zijn het probleem te reproduceren en kan bevestiging langer duren.",
 
-    successImageAlt: "Een bloemenvarken dat je bedankt met een knuffel",
     successTitle: "Bedankt!",
     successBody: "Je feedback helpt om 꿀꿀운세 een betere service te maken. Onze ontwikkelaars bekijken het zorgvuldig en verwerken het in een update.",
     ticketNoLabel: "Ticketnummer",
@@ -2088,10 +2064,8 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     },
   },
   ms: {
-    heroEyebrow: "MAKMAL 꿀꿀운세",
     heroTitle: "Bilik Laporan Pepijat",
-    heroBodyLine1: "Apabila skrin kelihatan pelik, keputusan terasa ganjil, atau anda terfikir “andai kata ada ciri ini”.",
-    heroBodyLine2: "Walaupun satu baris pun membantu — makmal membacanya secara terus.",
+    heroDescription: "Laporkan masalah atau cadangkan penambahbaikan.",
     heroImageAlt: "Babi bunga yang menunggu maklum balas anda",
     responseTimeNote: "Semakan purata 1–2 hari · Kami akan membalas ke e-mel pendaftaran anda",
 
@@ -2099,6 +2073,7 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     backButtonAriaLabel: "Pergi ke halaman sebelumnya",
     backButtonLabel: "Kembali",
     homeButtonLabel: "Laman Utama",
+    supportButtonLabel: "Pusat bantuan",
 
     submitErrorFallback: "Gagal menghantar maklum balas.",
     draftBannerPrefix: "Anda mempunyai draf yang sedang ditulis · ",
@@ -2150,7 +2125,6 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
     envToggleLabel: "Hantar maklumat persekitaran sekali",
     envDisabledNote: "Tanpa maklumat persekitaran, isu mungkin lebih sukar dihasilkan semula dan pengesahan mungkin mengambil masa lebih lama.",
 
-    successImageAlt: "Babi bunga yang berterima kasih dengan pelukan",
     successTitle: "Terima kasih!",
     successBody: "Maklum balas anda membantu menjadikan 꿀꿀운세 perkhidmatan yang lebih baik. Pembangun kami akan menyemak dengan teliti dan memasukkannya dalam kemas kini.",
     ticketNoLabel: "Nombor tiket",
