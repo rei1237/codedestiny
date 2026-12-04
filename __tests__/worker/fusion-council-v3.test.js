@@ -58,6 +58,16 @@ describe("v3 prompt: same prefix, instructions appended at the end", () => {
       expect(buildFusionSectionGroupPrompt({ context: v3, group, priorSections: v3Prior }).geminiSchema.properties.council).toBeUndefined();
     }
   });
+  // 🔴 2026-12-04 실호출 15,131자: "짧아도 … 마무리한다" 설명자가 일찍 멈출 근거였다. v3 는 목표의 80% 하한을 밝힌다.
+  it("states a per-field floor at 80% of target and drops the early-stop phrase on v3 only", () => {
+    for (const group of allGroups(v3)) {
+      const text = JSON.stringify(buildFusionSectionGroupPrompt({ context: v3, group, priorSections: v3Prior }).userPrompt);
+      expect(text).not.toContain("짧아도 핵심이 완결되면 마무리한다");
+    }
+    const saju = fusionGroupsForStage(1, v3).find((group) => group.id === "saju");
+    expect(buildFusionSectionGroupPrompt({ context: v3, group: saju, priorSections: v3Prior }).userPrompt).toMatch(/약 \d[\d,]*자 목표, 최소 \d[\d,]*자/);
+    expect(buildFusionSectionGroupPrompt({ context: plan2, group: fusionGroupsForStage(1, plan2).find((group) => group.id === "saju"), priorSections: prior }).userPrompt).toContain("짧아도 핵심이 완결되면 마무리한다");
+  });
   // 🔴 2026-12-04 실호출: 통합 묶음이 Flash 400 "too many states". 실제 근거 키 이름·개수로 v3 전송 스키마를 잰다.
   it("keeps every v3 schema under the council enum budget with only the speaker enum on the council", () => {
     const keys = { saju: ["usefulGod", "unfavorableGod", "majorLuck", "yearlyLuck", "natalInteractions", "seasonalBalance", "gyeokguk", "hiddenStemExposures"], ziwei: ["palaces", "lifePalace", "bodyPalace", "fourTransformations", "majorLuck", "minorLuck", "yearlyLuck", "sanFangSiZheng", "bureau"], vedic: ["lagna", "moon", "moonNakshatra", "houses", "transits", "dasha"], sukuyo: ["birth", "target", "targetDate", "dayFortune"], astrology: ["planets", "houseCusps", "houseSystem", "aspects", "ascendant", "midheaven", "transits"] };

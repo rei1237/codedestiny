@@ -4,7 +4,7 @@ import { engineFactPrompt } from './engine-fact-snapshot.js';
 import { FUSION_PREMIUM_VERSION, FUSION_DOMAIN_CHAPTERS, FUSION_NARRATOR_BY_KEY, isPremiumFusion, isDomainFusion, premiumGroupTarget, premiumLengthFor, premiumTargetsFor } from "../../lib/fusion-premium-report.js";
 import { fusionLocaleLengthScale, FUSION_EXPERT_VERSION, FUSION_SYSTEM_KEYS, buildFusionEvidenceCrossCheck, fusionEvidenceReferences } from "./fusion-expert-contract.js";
 import { fusionVoiceText, fusionCouncilVoiceText, fusionCouncilSpeakerStyleLines, FUSION_COUNCIL_V3_VOICE_COMMON } from "./expert-character-persona-text.js";
-import { isFusionCouncilV3, COUNCIL_OPINION_SCHEMA, COUNCIL_SCHEMA, COUNCIL_SPEAKERS, COUNCIL_LIMITS, councilStageOneTail, councilIntegrationTail, councilVerdictTail, councilFocusLines, fusionCouncilEvidenceFor } from "../../lib/fusion-council/council-v3.mjs";
+import { isFusionCouncilV3, COUNCIL_OPINION_SCHEMA, COUNCIL_SCHEMA, COUNCIL_SPEAKERS, COUNCIL_LIMITS, councilStageOneTail, councilIntegrationTail, councilVerdictTail, councilFocusLines, fusionCouncilEvidenceFor, councilV3ContentDescriptor } from "../../lib/fusion-council/council-v3.mjs";
 import { COUNCIL_DOMAINS, OPINION_STANCES, OPINION_STRENGTHS } from "../../lib/fusion-council/opinion-schema.mjs";
 import { sajuTemperamentPromptLines } from './saju-temperament.js';
 import { expertSubchapterPromptLines } from './expert-subchapter-prompt.js';
@@ -1038,7 +1038,7 @@ function buildExpertGroupPrompt(context, group, prior, extraInstruction, schemaI
   for (const key of group.keys) {
     const target = (isPremiumFusion(context) ? premiumTargetsFor(context) : FUSION_EXPERT_CHAPTER_CHARS)[key];
     if (!target) continue;
-    const instruction = `string (한국어 약 ${target}자 목표. 근거와 질문의 답, 판단 조건과 행동을 완결한다. 분량만 맞추려 반복하거나 다른 장의 내용을 재설명하지 않는다. 짧아도 핵심이 완결되면 마무리한다.)`;
+    const instruction = councilV3 ? councilV3ContentDescriptor(target) : `string (한국어 약 ${target}자 목표. 근거와 질문의 답, 판단 조건과 행동을 완결한다. 분량만 맞추려 반복하거나 다른 장의 내용을 재설명하지 않는다. 짧아도 핵심이 완결되면 마무리한다.)`;
     if (typeof responseSchema[key] === "string") responseSchema[key] = instruction;
     else if (key === "finalVerdict") responseSchema[key].rationale = instruction;
     else responseSchema[key].content = instruction;
