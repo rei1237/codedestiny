@@ -9,6 +9,8 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import * as limits from '../../worker/lib/profile-limits.js';
 import * as passPolicy from '../../lib/payment/pass-policy.js';
+import { FREE_FORTUNE_PROMO_EXPIRES_AT } from '../../lib/payment/free-fortune-policy.mjs';
+import { passBenefitOffers } from '../../lib/marketing/pass-benefits.mjs';
 
 const read = (path) => readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
 
@@ -118,7 +120,16 @@ test('shop lets an exhausted holder buy again', () => {
 test('shop plan card states the light fortune value from the generated file', () => {
   const client = read('app/points/PointsClient.tsx');
   assert.match(client, /light-fortunes\.generated\.json/);
-  assert.match(client, /lightFortunes\.paidValueKRW \+ /);
+  assert.match(client, /const comparison = promoActive \? lightFortunes : lightFortunes\.afterPromo/);
+  assert.match(client, /promoActive !== null && <p[^>]*>단건 결제 기준 이용 가치 <s>\{formatWon\(comparison\.paidValueKRW \+ \(currentPassPlan\(plan\.tier\)\?\.monthlyLimitCoin \|\| 0\)\*100/);
+  const generated = JSON.parse(read('lib/payment/light-fortunes.generated.json'));
+  const cutoff = Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT);
+  for (const [now, record] of [[cutoff - 1, generated], [cutoff, generated.afterPromo]]) {
+    for (const offer of passBenefitOffers('honey', now)) {
+      assert.equal(offer.lightValue, record.paidValueKRW);
+      assert.equal(offer.value, record.paidValueKRW + passPolicy.CURRENT_PASS_PLANS[offer.id].monthlyLimitCoin * 100);
+    }
+  }
   assert.match(client, /단건 결제 기준 이용 가치/);
   assert.doesNotMatch(client, /단건 기준 최대 이용 가치/);
 });
