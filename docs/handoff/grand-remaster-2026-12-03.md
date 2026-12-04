@@ -1,7 +1,7 @@
 ---
 status: done
 updated: 2026-12-04
-next: 운영 담당자가 Play 전체 트랙·초안 최대 버전 코드, 서명, 라이선스 결제 복원과 실제 주문·결과 대사를 확인해 공개 여부를 결정한다.
+next: "후속 작업은 docs/handoff/grand-remaster-completion-2026-12-04.md의 첫 행동에서 이어간다."
 ---
 
 # 꿀꿀운세·영냥이 리마스터

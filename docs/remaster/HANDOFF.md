@@ -1,6 +1,6 @@
 # 전달과 후속 검수
 
-재개할 때는 최신 `origin/main`의 [인수인계 정본](../handoff/grand-remaster-2026-12-03.md)을 먼저 읽는다. 실행 당시의 기능·상품 매핑은 [서비스 원장](SERVICE_INVENTORY.md), 원인과 상태는 [문제 대장](ISSUE_REGISTER.md), 테스트 분모와 실제 단말·브라우저 범위는 [검증표](QA_MATRIX.md)에 있다.
+재개할 때는 최신 `origin/main`의 [상용화 완료 실행 인수인계](../handoff/grand-remaster-completion-2026-12-04.md)에서 첫 행동을 시작한다. 12월 3일 조사·보고의 [종료 기록](../handoff/grand-remaster-2026-12-03.md), [서비스 원장](SERVICE_INVENTORY.md), [문제 대장](ISSUE_REGISTER.md), [검증표](QA_MATRIX.md)에 당시 판정의 근거가 있다.
 
 ## 담당자가 확인할 자료
 
