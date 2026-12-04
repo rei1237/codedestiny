@@ -60,7 +60,8 @@ for(const productId of ids)test(`${productId}: engine -> snapshot -> every promp
   const rules=JSON.parse(request.domainRules);
   assert.equal(rules.chapter.id,chapter.id);
   assert.deepEqual(rules.chapter.systems,chapter.systems);
-  assert.deepEqual(rules.sectionContract,chapter.sections);
+  // 질문 계층 장(2026-12-03)은 프롬프트 소절 하한만 목표 하한의 80%로 싣는다. manifest 는 그대로다.
+  assert.deepEqual(rules.sectionContract,chapter.questionTier?chapter.sections.map(section=>({...section,minimumChars:Math.max(section.minimumChars||0,Math.floor(section.targetChars[0]*.8))})):chapter.sections);
   for(const system of chapter.systems){
    const selected=m.selectChapterFacts(snapshot.analysis.contexts[system],chapter);
    assert.ok(selected.length,`${chapter.title}: ${system} facts`);

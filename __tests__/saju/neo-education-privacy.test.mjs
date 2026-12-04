@@ -103,9 +103,10 @@ test('prepare returns only server-owned profile and HTTP serializer excludes raw
   assert.doesNotMatch(JSON.stringify(publicResult), /2018-01-01|DO_NOT_SEND_NAME|subject-a|birthProfile|profileFingerprint|userId/);
   assert.equal(publicResult.subject.nickname, '작은 별');
 });
-test('default unreviewed retention policy and changed profile block preparation', async () => {
+test('unset retention policy and changed profile block preparation', async () => {
   const h = await harness();
-  assert.equal((await prepareNeoEducationIntake({ userId: 'parent', input: input(), now, dependencies: h.dependencies })).code, 'RETENTION_POLICY_UNCONFIRMED');
+  const unset = { inputRetentionDays: null, consentRetentionDays: null };
+  assert.equal((await prepareNeoEducationIntake({ userId: 'parent', input: input(), now, dependencies: h.dependencies, settings: unset })).code, 'RETENTION_POLICY_UNCONFIRMED');
   h.profile.birth.day = 2;
   assert.equal((await prepareNeoEducationIntake({ userId: 'parent', input: input(), now, dependencies: h.dependencies, settings })).code, 'PROFILE_CHANGED_RECONSENT_REQUIRED');
 });

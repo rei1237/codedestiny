@@ -156,6 +156,12 @@ describe('라이트 운세 정본', () => {
     expect(resolveProduct({ featureKey: 'saju-guardian-unlock' }).lightFortune).toBe(true);
   });
 
+  test('아우라 사진관은 이용권 한도를 차감하는 라이트 운세 예외다', () => {
+    const featureKey = 'yeoni-beauty-recipe';
+    expect(LIGHT_FORTUNE_AUDIT_EXCLUDED_KEYS).toHaveProperty(featureKey);
+    expect(resolveProduct({ featureKey }).lightFortune).toBe(false);
+  });
+
   test('resolveProduct flags only light products', () => {
     expect(resolveProduct({ featureKey: 'tarot-year-fortune' }).lightFortune).toBe(true);
     expect(resolveProduct({ featureKey: 'rpt_quantumCard' }).lightFortune).toBe(false);

@@ -828,15 +828,15 @@
     {
       "slug": "juyuk-turtle",
       "title": "주역 거북점",
-      "href": "/oracle/juyuk/",
+      "href": "/ggulggul/?action=openJuyukModal",
       "featureKey": "openJuyukModal",
       "accessType": "free",
       "image": "/feature-details/assets/juyuk-turtle-960.webp",
       "aliases": [
         "openJuyukModal",
         "juyuk-turtle",
-        "/oracle/juyuk/",
-        "/oracle/juyuk"
+        "/ggulggul/?action=openJuyukModal",
+        "/ggulggul/?action=openJuyukModal/"
       ],
       "catalogImage": "/feature-details/assets/juyuk-turtle-catalog-320.webp",
       "category": "타로·신탁",
@@ -8342,7 +8342,7 @@
     "juyuk-turtle": {
       "slug": "juyuk-turtle",
       "title": "주역 거북점",
-      "href": "/oracle/juyuk/",
+      "href": "/ggulggul/?action=openJuyukModal",
       "featureKey": "openJuyukModal",
       "featureKeyTo": "",
       "accessType": "free",
@@ -8350,8 +8350,8 @@
       "aliases": [
         "openJuyukModal",
         "juyuk-turtle",
-        "/oracle/juyuk/",
-        "/oracle/juyuk"
+        "/ggulggul/?action=openJuyukModal",
+        "/ggulggul/?action=openJuyukModal/"
       ],
       "category": "타로·신탁",
       "headline": "변화의 문턱에서, 지금은 어떤 때일까요?",

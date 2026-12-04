@@ -154,6 +154,41 @@ try {
       await expect(consultationPopup).not.toBeVisible();
       console.log(`PASS ${id} ${width}px: detail, close/focus, CTA ${href}, back, no paid calls`);
     }
+    if (width === 390) {
+      await page.goto(base + '/ggulggul/', {waitUntil: 'load'});
+      const shelf = page.locator('[data-featured-carousel]');
+      const active = shelf.locator('.yh-featured-grid > article:visible');
+      const count = shelf.locator('[data-slide-count]');
+      await expect(shelf.locator('[data-deck-mode="featured"]')).toHaveAttribute('aria-selected', 'true');
+      await expect(active).toHaveCount(1);
+      await expect(count).toHaveText('1 / 12');
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.clock.install();
+      await shelf.locator('[data-deck-choice]').selectOption('10');
+      await shelf.locator('[data-slide-play]').tap();
+      await page.clock.fastForward(7000);
+      await expect(count).toHaveText('12 / 12');
+      await page.clock.fastForward(14000);
+      await expect(count).toHaveText('12 / 12');
+      await expect(shelf.locator('.deck-back')).toBeHidden();
+      await shelf.getByRole('button', {name:'카드 한장 열기', exact:true}).tap();
+      await expect(shelf.locator('.deck-back')).toBeVisible();
+      await expect(active).toHaveAttribute('data-moonlit-draw', '');
+      await expect(shelf.locator('.deck-back')).toBeHidden({ timeout: 5000 });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await shelf.locator('[data-deck-mode="fortune"]').tap();
+      const cover = shelf.locator('[data-deck-basic="saju"] .basic-fortune-cover');
+      await expect(cover).toHaveAttribute('data-action', 'cdOneStepFreeSajuEntry');
+      await expect(cover.locator('img')).toHaveJSProperty('complete', true);
+      await cover.scrollIntoViewIfNeeded();
+      await shelf.screenshot({path: output + '/saju-duo-390.png'});
+      await cover.locator('img').tap();
+      await expect(page.locator('#destinyCardForm')).toBeVisible({timeout: 15000});
+      await expect(page.locator('#tilePvwOverlay.pvw-open')).toHaveCount(0);
+      await page.screenshot({path: output + '/saju-input-390.png'});
+      assert.deepEqual(paid, [], 'saju entry must not start paid work');
+      console.log('PASS mobile: one pass, manual moonlit draw, duo illustration opens real saju input');
+    }
     assert.deepEqual(errors, []);
     await context.close();
   }

@@ -28,7 +28,7 @@ try{
  await p.reload();await p.getByRole('heading',{name:'모의 상담 10장'}).waitFor();
  const store=await p.evaluate(()=>JSON.parse(localStorage.getItem('toss-offline-fixture')));
  assert.equal(store.orders.length,2);assert.deepEqual(Object.values(store.intents.find(([,v])=>v.service==='sibyl')[1].waves),[2,2]);
- await p.goto(origin);await p.getByRole('button',{name:'내 정보',exact:true}).click();await p.getByRole('button',{name:'로그아웃',exact:true}).click();await p.getByText('로그아웃했어요.').waitFor();
+ await p.goto(origin);await p.getByRole('button',{name:'설정·고객지원',exact:true}).click();await p.getByRole('button',{name:'로그아웃',exact:true}).click();await p.getByText('로그아웃했어요.').waitFor();
  await p.evaluate(()=>localStorage.setItem('toss-offline-login-person','second'));
  await p.goto(origin+'/login/?next=/records/');await p.getByRole('button',{name:'토스로 로그인하기'}).click();
  await p.waitForFunction(()=>JSON.parse(localStorage.getItem('toss-offline-fixture-2')||'{}').loggedIn===true);

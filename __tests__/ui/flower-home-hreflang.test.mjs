@@ -18,6 +18,13 @@ test('translated Flower Pig homes have reciprocal alternates to the same service
   assert.ok(!alternates.some(a=>a.getAttribute('href')===origin+'/'));
  }
 });
+
+test('App Router locale homes select the brand search cluster while keeping navigation local',()=>{
+ const route=readFileSync('app/[locale]/page.js','utf8');
+ const metadata=route.slice(route.indexOf('export async function generateMetadata'),route.indexOf('export default'));
+ assert.match(metadata,/routeByLocale:\s*HOME_HREFLANG_ROUTES\b/);
+ assert.match(route,/languageLinks=\{getLocaleLinksForRoute\("home"\)\}/);
+});
 test('sitemap puts the brand home / at the head of the home hreflang cluster and leaves /ggulggul/ out',()=>{
  const sitemap=new JSDOM(readFileSync('sitemap.xml','utf8'),{contentType:'text/xml'}).window.document;
  const rows=[...sitemap.getElementsByTagName('url')];

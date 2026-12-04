@@ -5,14 +5,17 @@ const tls = require('node:tls');
 const dns = require('node:dns');
 const dgram = require('node:dgram');
 const { syncBuiltinESMExports } = require('node:module');
+const offline = process.env.CD_MOCK_NETWORK_OFFLINE === '1';
+function blockNetwork() {
+  const error = new Error(offline ? 'MOCK_NETWORK_BLOCKED: in-memory fixtures disable all connections' : 'MOCK_NETWORK_BLOCKED: external network is disabled');
+  error.code = 'MOCK_NETWORK_BLOCKED';
+  throw error;
+}
 function assertLoopback(host) {
-  if (!['127.0.0.1', '::1', '[::1]', 'localhost', '::ffff:127.0.0.1'].includes(String(host).toLowerCase())) {
-    const error = new Error('MOCK_NETWORK_BLOCKED: external network is disabled');
-    error.code = 'MOCK_NETWORK_BLOCKED';
-    throw error;
-  }
+  if (offline || !['127.0.0.1', '::1', '[::1]', 'localhost', '::ffff:127.0.0.1'].includes(String(host).toLowerCase())) blockNetwork();
 }
 function checkConnect(args) {
+  if (offline) blockNetwork(); // Covers loopback, Unix sockets and Windows named pipes.
   const options = Array.isArray(args[0]) ? args[0][0] : args[0];
   if (typeof options === 'object' && options !== null) {
     if (!options.path) assertLoopback(options.host || options.hostname || 'localhost');

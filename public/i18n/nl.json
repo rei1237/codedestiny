@@ -2160,7 +2160,7 @@
       "signatureLead": "Lees AI-duidingen per thema vanuit onze gedeelde aanpak. Bekijk eerst de inhoud en voorbeelden.",
       "coMasters": "Je begeleiders",
       "loveNames": "Yeoni · Seo Hanbi",
-      "loveQuestion": "Vertel eerst wat je voelt. Seo Hanbi helpt je de afstand tussen jullie te begrijpen.",
+      "loveQuestion": "Van je natuurlijke manier van liefhebben tot hoe jullie bij elkaar passen.",
       "loveStart": "Liefdesadvies starten",
       "yearTitle": "Jaarvooruitblik",
       "yearQuestion": "Laten we het komende jaar bekijken. Waar ga je vooruit en wanneer pauzeer je?",
@@ -2227,7 +2227,7 @@
       "fishName": "Geluksvis",
       "fishDesc": "Lees de stemming van vandaag in de bewegingen van een goudvisje",
       "omikujiName": "Omikuji",
-      "omikujiDesc": "Trek je geluksbriefje voor vandaag",
+      "omikujiDesc": "Trek je geluksbriefje voor vandaag (in het Koreaans)",
       "typeDesc": "Welk type ben jij? Vergelijk eigenschappen met vrienden",
       "teaLeafName": "Theebladeren lezen",
       "teaLeafDesc": "Vind een hint voor vandaag in de vormen van theebladeren",
@@ -2385,37 +2385,37 @@
       }
     },
     "yehwa": {
-      "titleA": "What would you like",
-      "titleB": "to explore today?",
-      "leadA": "Start with what is",
-      "leadB": "on your mind.",
-      "tour": "Explore with Yeoni",
-      "concern": "What is on your mind?",
-      "love": "Love & relationships",
-      "work": "Money & work",
-      "self": "About myself",
-      "flow": "What lies ahead",
-      "family": "Family & daily life",
-      "results": "Readings to explore",
-      "view": "View reading",
-      "all": "Browse all readings",
-      "records": "Revisit my readings",
-      "pigRecords": "Ggulggul records",
-      "catRecords": "Yeongnyangi records",
-      "line1": "Shall we start with what is on your mind today?",
-      "line2": "Read the description and terms. Choose a reading to see its details.",
-      "line3": "Find past readings in each service’s records. Ggulggul and Yeongnyangi records stay separate.",
-      "done": "Finish guide",
-      "previous": "Previous",
-      "next": "Next",
-      "skip": "Skip",
-      "findLabel": "Find a reading by concern",
-      "libraryLabel": "All readings and records",
-      "guideLabel": "Yeoni’s screen guide",
-      "close": "Close guide",
-      "codexDescription": "Explore your relationship patterns individually or compare two people’s differences.",
-      "sibylName": "Sibyl Annual Preparation Report",
-      "sibylDescription": "Periods to watch, preparation by area, and practical next steps.",
+      "titleA": "Wat wil je vandaag",
+      "titleB": "verkennen?",
+      "leadA": "Begin bij wat",
+      "leadB": "je bezighoudt.",
+      "tour": "Verkennen met Yeoni",
+      "concern": "Wat houdt je bezig?",
+      "love": "Liefde en relaties",
+      "work": "Geld en werk",
+      "self": "Mijn karakter",
+      "flow": "Wat er voor me ligt",
+      "family": "Gezin en dagelijks leven",
+      "results": "Lezingen voor zelfinzicht",
+      "view": "Bekijk de lezing",
+      "all": "Alle lezingen bekijken",
+      "records": "Mijn lezingen teruglezen",
+      "pigRecords": "Mijn Ggulggul-lezingen",
+      "catRecords": "Mijn Yeongnyangi-lezingen",
+      "line1": "Zullen we beginnen met wat je vandaag bezighoudt?",
+      "line2": "Lees de beschrijving en voorwaarden. Kies een lezing die bij je past om de details te bekijken.",
+      "line3": "Je vindt eerdere lezingen in de geschiedenis van elke dienst. Ggulggul en Yeongnyangi hebben elk een eigen overzicht.",
+      "done": "Rondleiding afronden",
+      "previous": "Vorige",
+      "next": "Volgende",
+      "skip": "Overslaan",
+      "findLabel": "Zoek een lezing bij je vraag",
+      "libraryLabel": "Alle lezingen en eerdere consulten",
+      "guideLabel": "Rondleiding met Yeoni",
+      "close": "Rondleiding sluiten",
+      "codexDescription": "De persoonlijke lezing verkent je relatiepatronen. De partnerlezing laat de verschillen tussen twee mensen zien.",
+      "sibylName": "Sibilles jaaroverzicht",
+      "sibylDescription": "Perioden om op te letten, voorbereiding per levensgebied en praktische stappen.",
       "rangePrice": "KRW {from}–{to}"
     },
     "cro": {
@@ -2463,7 +2463,7 @@
     },
     "webtoonCopy": {
       "love-secret": {
-        "lead": "Dezelfde woorden, maar onze gevoelens missen elkaar.",
+        "lead": "Van je natuurlijke manier van liefhebben tot hoe jullie bij elkaar passen.",
         "benefits": "Manieren om liefde te tonen · Waarom gekwetstheid zich opstapelt · Wanneer toenadering of ruimte helpt"
       },
       "new-year": {
@@ -2788,6 +2788,8 @@
       "cta": "De toekomstkaart van mijn kind openen"
     },
     "consultationShelf": {
+      "sajuTitle": "Basislezing van Saju",
+      "sajuIntro": "Ontdek je temperament en de vijf elementen in je geboortekaart.",
       "byFortune": "Op methode",
       "byConcern": "Op vraag",
       "direct_saju": "Bekijk Saju",
@@ -2808,8 +2810,11 @@
       "parent": "Houvast voor ouders",
       "roadmap": "Een route om te groeien",
       "letter": "Een brief van Neo",
+      "aptitude": "Leren en werken volgens Zi Wei",
+      "environment": "Omgevingen die passen en die energie kosten",
+      "cycles": "Groei in cycli van tien jaar",
       "choose": "Kies een lezing",
-      "draw": "Trek een kaart",
+      "draw": "Open een kaart",
       "opening": "De vraag",
       "clue": "De aanwijzingen",
       "finale": "De laatste scène"
@@ -8104,7 +8109,7 @@
     "normalLogo": {
       "moonHeroCopy": {
         "k5pz2jn": "Pad van de sterrenreading",
-        "kbm4p3d": "Vier Pijlers, tarot, Zi Wei Dou Shu, Sukuyo, Vedische en westerse astrologie, tot en met gelaatslezen — elk gelezen volgens de maatstaven van de eigen traditie.",
+        "kbm4p3d": "Vul je geboortedatum in om gratis je daghoroscoop te lezen. De fusielezing vergelijkt de uitkomsten van zes systemen.",
         "kdvbi0h": {
           "ariaLabel": "Key service highlights"
         }
@@ -17877,13 +17882,13 @@
     },
     "emoi_omikuji_v2_html": {
       "fallbackTitle": "Emoi Omikuji",
-      "tagline": "Draw a fortune slip and read a message to reflect on your day.",
-      "premiumIntro": "Draw a fortune slip and read a message to reflect on your day.",
+      "tagline": "Draw a fortune slip and read today’s message in Korean.",
+      "premiumIntro": "Draw a fortune slip and read today’s message in Korean.",
       "fallbackCta": "Draw today’s slip",
       "premiumOutcomes": {
         "0": "Treat the result as a light reference and consider your circumstances when making important decisions."
       },
-      "headline": "Draw a fortune slip and read a message to reflect on your day.",
+      "headline": "Draw a fortune slip and read today’s message in Korean.",
       "badge": "Today’s slip"
     },
     "saju_fpti": {

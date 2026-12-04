@@ -1,7 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import vm from 'node:vm';
+import { buildSync } from 'esbuild';
+import { JSDOM } from 'jsdom';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { isFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
 
 // 2026-11-12: the free (public) year reading is not stored server-side (stored:false), so a refresh
 // lost the result and offered a new draw. The client keeps it per account/year and restores it.
@@ -57,4 +62,81 @@ test('guest (401) falls back to the local public copy', async () => {
   h.context.savePublicYearResult(publicResult);
   assert.ok(h.store.has('cd:tarot-year:public-result:guest:' + year));
   assert.equal(await h.context.restoreStoredYearResult(), true);
+});
+
+test('the yearly result shows the recorded card and uses a neutral back for unavailable artwork', () => {
+  const dom = JSDOM.fragment('<div id="tarotYearPremiumTop"></div><div id="tarotYearPremiumBottom"></div>');
+  const context = vm.createContext({
+    byId: id => dom.querySelector('#' + id),
+    document: dom.ownerDocument,
+    getTarotApiBase: () => '',
+  });
+  const imageHelpers = source.slice(source.indexOf('  var TAROT_LOCAL_BASES'), source.indexOf('  function bindTarotYearStaticActions'));
+  vm.runInContext(imageHelpers, context);
+  vm.runInContext(slice('renderPremiumYearSections'), context);
+  const image = () => dom.querySelector('.ty-premium-hero-card-img');
+  const back = () => dom.querySelector('.ty-premium-hero-mark .ty-result-card-back');
+  const saved = { nameKo: '태양', basicMeaning: '저장한 카드 해석' };
+  for (const [sourceKey, orientation] of [['annualSummary', 'upright'], ['yearTheme', 'reversed']]) {
+    context.renderPremiumYearSections({
+      [sourceKey]: { mainCard: { cardId: 'M19', orientation } },
+      mainCardReading: saved,
+    });
+    assert.equal(image().getAttribute('src'), '/tarot-cards/thesun.webp');
+    assert.equal(image().getAttribute('data-reversed'), orientation === 'reversed' ? '1' : null);
+    assert.match(dom.textContent, /저장한 카드 해석/);
+  }
+  context.renderPremiumYearSections({ mainCardReading: { ...saved, imageUrl: '/tarot-cards/legacy-sun.webp' } });
+  assert.equal(image().getAttribute('src'), '/tarot-cards/legacy-sun.webp');
+  const failed = image();
+  for (let attempt = 0; failed.onerror && attempt < 8; attempt++) failed.onerror();
+  assert.equal(image(), null);
+  assert.ok(back());
+  context.renderPremiumYearSections({ mainCardReading: saved });
+  assert.equal(image(), null);
+  assert.equal(back().getAttribute('aria-hidden'), 'true');
+  assert.match(dom.textContent, /저장한 카드 해석/);
+});
+
+test('the annual landing shows the public price and explains where a reading can be reopened', () => {
+  assert.equal(isFreeFortuneFeatureKey('tarot-year-fortune'), true);
+  const { outputFiles } = buildSync({
+    entryPoints: ['app/tarot/year/page.tsx'], bundle: true, write: false, format: 'cjs',
+    platform: 'node', packages: 'external', jsx: 'automatic', alias: { '@': process.cwd() },
+  });
+  let pathname = '/tarot/year';
+  const require = createRequire(import.meta.url);
+  const load = (id) => id === 'next/navigation' ? { usePathname: () => pathname } : require(id);
+  const mod = { exports: {} };
+  vm.compileFunction(outputFiles[0].text, ['require', 'module', 'exports'])(load, mod, mod.exports);
+  const page = mod.exports.default();
+  const service = page.props.service;
+  const locales = {
+    ko: ['무료', '브라우저'], en: ['Free', 'browser'], ja: ['無料', 'ブラウザ'],
+    'zh-CN': ['免费', '浏览器'], 'zh-TW': ['免費', '瀏覽器'], vi: ['Miễn phí', 'trình duyệt'],
+    hi: ['निःशुल्क', 'ब्राउज़र'], es: ['Gratis', 'navegador'], fr: ['Gratuit', 'navigateur'],
+    de: ['Kostenlos', 'Browser'], nl: ['Gratis', 'browser'], ms: ['Percuma', 'pelayar'],
+  };
+  for (const [locale, [free, browser]] of Object.entries(locales)) {
+    const content = locale === 'ko' ? service : service.localized[locale];
+    const guide = [content.seoText, content.valueGuideTitle,
+      ...(content.valueSections || []).flatMap(section => [section.title, section.body])].join(' ');
+    assert.ok(content.description.startsWith(free), locale);
+    assert.ok(guide.includes(browser), locale);
+    assert.doesNotMatch(guide, /5,?000\s*원|프리미엄|premium|プレミアム|高级阅读|高級閱讀/iu, locale);
+  }
+
+  for (const [prefix, locale] of [['', 'ko'], ['/en', 'en'], ['/ja', 'ja'], ['/zh', 'zh-CN']]) {
+    pathname = prefix + '/tarot/year';
+    const dom = JSDOM.fragment(renderToStaticMarkup(page));
+    const prose = Array.from(dom.querySelectorAll('p'), p => p.textContent).join(' ');
+    assert.ok(prose.includes(locales[locale][0]), locale);
+    assert.ok(prose.includes(locales[locale][1]), locale);
+    assert.ok(dom.querySelector('a[href="/ggulggul/?action=openTarotYearFortuneModal"]'), locale);
+    if (locale === 'ko') {
+      assert.match(prose, /같은 계정/);
+      assert.match(prose, /로그아웃 상태/);
+      assert.match(prose, /이전에 계정에 저장한 올해의 결과가 있으면 그 결과가 먼저/);
+    }
+  }
 });

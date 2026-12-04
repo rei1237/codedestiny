@@ -350,7 +350,7 @@ function positionText(entry, category, index) {
     people: entry.people,
     health: entry.mind,
     // 마지막 자리의 조언은 종합의 '오늘 해 볼 한 가지'에 쓰므로 겹치지 않게 뺀다.
-    exam: index < 2 ? `${entry.core} ${entry.advice}` : entry.core,
+    exam: index < 2 && entry.advice !== entry.core ? `${entry.core} ${entry.advice}` : entry.core,
   }[category];
   return `${entry.line} ${pick}`;
 }

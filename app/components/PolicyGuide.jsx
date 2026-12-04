@@ -48,13 +48,14 @@ const POLICY_PAGES = [
   ...trustDocumentLinks().map(({ key, label, href }) => [key, label, href]),
 ];
 
-function PolicyHero({ title, description, meta }) {
+function PolicyHero({ title, description, meta, primaryAction }) {
   return (
     <header className={styles.hero}>
       <div className={styles.heroCopy}>
         <h1>{title}</h1>
         {meta ? <p className={styles.meta}>{meta}</p> : null}
         <p className={styles.description}>{description}</p>
+        {primaryAction}
         <div className={styles.heroActions}>
           {/* 정적 셸은 RSC 경로가 아니므로 문서 이동을 유지합니다. */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}

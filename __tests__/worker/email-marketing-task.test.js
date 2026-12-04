@@ -102,6 +102,32 @@ test('losing the claim (concurrent tick or withdrawal) means no send', async () 
   expect(sentTo()).toEqual(['user2@gmail.com']);
 });
 
+test('provider keys survive a lost response and distinguish recipients, weeks and notice occurrences', async () => {
+  const at = new Date('2026-10-12T05:00:00Z');
+  const first = { ...pref(1), noticePendingAt: at, reconfirmDueAt: at };
+  state.pending = [first];
+  state.due = [first];
+  const accepted = new Map();
+  sendEmail.mockImplementation(async (_env, mail) => {
+    const repeated = accepted.has(mail.idempotencyKey);
+    if (repeated) expect(accepted.get(mail.idempotencyKey)).toEqual(mail);
+    accepted.set(mail.idempotencyKey, mail);
+    return repeated ? { ok: true, status: 200 } : { ok: false, status: 0, error: 'response_lost' };
+  });
+  const lost = await run();
+  expect(lost.notices.failed).toBe(2);
+  expect(lost.weekly.failed).toBe(2);
+  const retried = await run({ now: new Date('2026-10-13T01:40:00Z') });
+  expect(retried.notices).toMatchObject({ consentNotices: 1, reconfirmNotices: 1 });
+  expect(retried.weekly.sent).toBe(2);
+  expect(accepted.size).toBe(4);
+  for (const key of accepted.keys()) expect(key).toMatch(/^[a-z-]+\/[a-f0-9]{64}$/i);
+  state.pending = [{ ...first, noticePendingAt: NOW }];
+  state.due = [];
+  await run({ now: new Date('2026-10-20T01:30:00Z') });
+  expect(accepted.size).toBe(7);
+});
+
 test('config errors stop the batch, mark the week and alert exactly once', async () => {
   sendEmail.mockResolvedValue({ ok: false, status: 403, error: 'domain is not verified', configError: true, from: MARKETING_FROM });
   const result = await run();

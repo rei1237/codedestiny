@@ -2160,7 +2160,7 @@
       "signatureLead": "Đọc luận giải AI theo từng chủ đề trên cùng nền tảng diễn giải. Xem nội dung và ví dụ trước.",
       "coMasters": "Hai người hướng dẫn",
       "loveNames": "Yeoni · Seo Hanbi",
-      "loveQuestion": "Hãy kể điều trong lòng. Seo Hanbi sẽ cùng bạn nhìn khoảng cách giữa hai người.",
+      "loveQuestion": "Từ khuynh hướng yêu đương bẩm sinh đến mức độ hòa hợp của hai người.",
       "loveStart": "Bắt đầu tư vấn tình yêu",
       "yearTitle": "Vận trình năm mới",
       "yearQuestion": "Cùng đọc thế cục năm nay. Khi nào tiến lên, khi nào nên dừng?",
@@ -2227,7 +2227,7 @@
       "fishName": "Cá may mắn",
       "fishDesc": "Đọc tâm trạng hôm nay qua chuyển động cá vàng",
       "omikujiName": "Omikuji",
-      "omikujiDesc": "Rút một quẻ cho hôm nay",
+      "omikujiDesc": "Rút quẻ hôm nay (bằng tiếng Hàn)",
       "typeDesc": "Bạn thuộc kiểu nào? So sánh với bạn bè",
       "teaLeafName": "Bói lá trà Anh",
       "teaLeafDesc": "Tìm gợi ý hôm nay từ hình dáng lá trà",
@@ -2385,37 +2385,37 @@
       }
     },
     "yehwa": {
-      "titleA": "What would you like",
-      "titleB": "to explore today?",
-      "leadA": "Start with what is",
-      "leadB": "on your mind.",
-      "tour": "Explore with Yeoni",
-      "concern": "What is on your mind?",
-      "love": "Love & relationships",
-      "work": "Money & work",
-      "self": "About myself",
-      "flow": "What lies ahead",
-      "family": "Family & daily life",
-      "results": "Readings to explore",
-      "view": "View reading",
-      "all": "Browse all readings",
-      "records": "Revisit my readings",
-      "pigRecords": "Ggulggul records",
-      "catRecords": "Yeongnyangi records",
-      "line1": "Shall we start with what is on your mind today?",
-      "line2": "Read the description and terms. Choose a reading to see its details.",
-      "line3": "Find past readings in each service’s records. Ggulggul and Yeongnyangi records stay separate.",
-      "done": "Finish guide",
-      "previous": "Previous",
-      "next": "Next",
-      "skip": "Skip",
-      "findLabel": "Find a reading by concern",
-      "libraryLabel": "All readings and records",
-      "guideLabel": "Yeoni’s screen guide",
-      "close": "Close guide",
-      "codexDescription": "Explore your relationship patterns individually or compare two people’s differences.",
-      "sibylName": "Sibyl Annual Preparation Report",
-      "sibylDescription": "Periods to watch, preparation by area, and practical next steps.",
+      "titleA": "Hôm nay bạn muốn",
+      "titleB": "tìm hiểu điều gì?",
+      "leadA": "Hãy bắt đầu từ điều",
+      "leadB": "bạn đang băn khoăn.",
+      "tour": "Khám phá cùng Yeoni",
+      "concern": "Bạn đang băn khoăn điều gì?",
+      "love": "Tình yêu và các mối quan hệ",
+      "work": "Tiền bạc và công việc",
+      "self": "Tính cách của tôi",
+      "flow": "Chặng đường sắp tới",
+      "family": "Gia đình và đời sống",
+      "results": "Bài luận giải để hiểu lòng mình",
+      "view": "Xem bài luận giải",
+      "all": "Xem tất cả bài luận giải",
+      "records": "Xem lại bài của tôi",
+      "pigRecords": "Lịch sử Ggulggul",
+      "catRecords": "Lịch sử tư vấn Yeongnyangi",
+      "line1": "Mình bắt đầu từ chuyện bạn còn nghĩ đến hôm nay nhé?",
+      "line2": "Hãy xem nội dung và điều kiện sử dụng. Chọn bài phù hợp để đọc hướng dẫn chi tiết.",
+      "line3": "Bạn có thể đọc lại các bài trước đây trong lịch sử của từng dịch vụ. Ggulggul và Yeongnyangi có lịch sử riêng.",
+      "done": "Kết thúc hướng dẫn",
+      "previous": "Quay lại",
+      "next": "Tiếp theo",
+      "skip": "Bỏ qua",
+      "findLabel": "Tìm bài theo điều bạn băn khoăn",
+      "libraryLabel": "Tất cả bài luận giải và lịch sử tư vấn",
+      "guideLabel": "Hướng dẫn của Yeoni",
+      "close": "Đóng hướng dẫn",
+      "codexDescription": "Bản cá nhân giúp bạn nhìn lại cách yêu của mình. Bản tương hợp so sánh điểm khác nhau giữa hai người.",
+      "sibylName": "Báo cáo chuẩn bị cho năm tới của Sibylla",
+      "sibylDescription": "Những giai đoạn cần lưu ý, cách chuẩn bị cho từng lĩnh vực và việc cụ thể có thể làm.",
       "rangePrice": "KRW {from}–{to}"
     },
     "cro": {
@@ -2463,7 +2463,7 @@
     },
     "webtoonCopy": {
       "love-secret": {
-        "lead": "Cùng một lời nói, sao lòng vẫn lệch nhịp?",
+        "lead": "Từ khuynh hướng yêu đương bẩm sinh đến mức độ hòa hợp của hai người.",
         "benefits": "Thói quen bày tỏ tình yêu · Vì sao tủi thân tích tụ · Khi nên đến gần và giữ khoảng cách"
       },
       "new-year": {
@@ -2788,6 +2788,8 @@
       "cta": "Mở bản đồ tương lai của con"
     },
     "consultationShelf": {
+      "sajuTitle": "Luận giải Tứ trụ cơ bản",
+      "sajuIntro": "Khám phá khí chất và dòng chảy ngũ hành trong lá số của bạn.",
       "byFortune": "Theo phương pháp",
       "byConcern": "Theo mối bận tâm",
       "direct_saju": "Xem Tứ trụ",
@@ -2808,8 +2810,11 @@
       "parent": "Điểm tựa cho cha mẹ",
       "roadmap": "Lộ trình phát triển",
       "letter": "Thư của Neo",
+      "aptitude": "Cách học và làm việc theo Tử Vi",
+      "environment": "Môi trường hợp và chưa hợp",
+      "cycles": "Dòng phát triển theo đại vận",
       "choose": "Chọn bài xem",
-      "draw": "Rút một lá bài",
+      "draw": "Mở một lá bài",
       "opening": "Nỗi băn khoăn",
       "clue": "Manh mối luận giải",
       "finale": "Cảnh cuối"
@@ -8104,7 +8109,7 @@
     "normalLogo": {
       "moonHeroCopy": {
         "k5pz2jn": "Con đường vận mệnh ánh sao",
-        "kbm4p3d": "Tứ Trụ, tarot, Tử Vi Đẩu Số, Túc Diệu, chiêm tinh Vệ Đà và chiêm tinh phương Tây, cùng cả nhân tướng học — mỗi hệ đọc theo đúng chuẩn mực của riêng nó.",
+        "kbm4p3d": "Nhập ngày sinh để xem vận trình hôm nay miễn phí. Bài luận giải tổng hợp đối chiếu kết quả của sáu hệ thống.",
         "kdvbi0h": {
           "ariaLabel": "Key service highlights"
         }
@@ -17877,13 +17882,13 @@
     },
     "emoi_omikuji_v2_html": {
       "fallbackTitle": "Emoi Omikuji",
-      "tagline": "Draw a fortune slip and read a message to reflect on your day.",
-      "premiumIntro": "Draw a fortune slip and read a message to reflect on your day.",
+      "tagline": "Draw a fortune slip and read today’s message in Korean.",
+      "premiumIntro": "Draw a fortune slip and read today’s message in Korean.",
       "fallbackCta": "Draw today’s slip",
       "premiumOutcomes": {
         "0": "Treat the result as a light reference and consider your circumstances when making important decisions."
       },
-      "headline": "Draw a fortune slip and read a message to reflect on your day.",
+      "headline": "Draw a fortune slip and read today’s message in Korean.",
       "badge": "Today’s slip"
     },
     "saju_fpti": {

@@ -788,34 +788,48 @@ html[data-cd-theme=neo] .contact_page {
     transition: none;
   }
 }
-.contact_bugReport {
-  display: flex;
+.contact_page .contact_bugReport {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 14px;
-  margin: 14px 0;
-  min-height: 64px;
-  padding: 12px 18px;
-  border: 1px solid var(--cd-border,#c9b5a4);
-  border-radius: 18px;
-  color: var(--cd-text,#3c2534);
-  background: var(--cd-surface,#fffbf5);
+  gap: 12px;
+  margin-top: 20px;
+  min-height: 72px;
+  padding: 12px 16px;
+  border: 1px solid var(--cd-cta-hairline);
+  border-radius: var(--cd-r-control);
+  background: var(--cd-cta-primary-bg);
+  color: var(--cd-cta-primary-ink);
   text-decoration: none;
+  line-height: 1.45;
+  word-break: keep-all;
 }
-.contact_bugReport svg {
-  width: 21px;
-  flex: none;
-}
-.contact_bugReport svg:last-child {
-  margin-inline-start: auto;
+.contact_page .contact_bugReport:hover {
+  background: var(--cd-cta-primary-bg-2);
 }
 .contact_bugReport strong,
 .contact_bugReport small {
   display: block;
 }
+.contact_bugReport strong {
+  font-size: var(--cd-t-card);
+}
 .contact_bugReport small {
-  font-size: 15px;
   margin-top: 3px;
-  color: var(--cd-text-muted,#68565e);
+  font-size: var(--cd-t-body);
+}
+.contact_reportIcon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.contact_reportIcon svg,
+.contact_reportArrow {
+  width: 19px;
+  height: 19px;
 }
 
 /* styles/trust-stories.css */

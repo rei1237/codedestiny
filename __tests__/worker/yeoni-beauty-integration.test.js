@@ -83,7 +83,8 @@ async function fixture(method = 'single_purchase', originalAmount = product.pric
 test('duplicate signed webhook and payment return share a purchase, queue and private archive across clients', async () => {
   const f = await fixture();
   expect((await f.webhook('bad', { invalid: true })).status).toBe(401);
-  expect((await f.http('prepare', { input, method: 'single_purchase' })).status).toBe(409);
+  // New sales are open, so a second intent is a separate order and does not disturb the funded one.
+  expect((await f.http('prepare', { input, method: 'single_purchase' })).status).toBe(201);
   const returns = await Promise.all([f.confirm(), f.webhook('paid-beauty'), f.webhook('paid-beauty')]);
   expect(returns.every(response => response.ok)).toBe(true);
   expect(f.db.rows.filter(row => row.type === 'service_run')).toHaveLength(1);
@@ -179,7 +180,7 @@ test('a lost publish is recovered; malformed response, timeout, user retry and d
   expect(f.row().status).toBe('failed');
   expect(f.row().result).toBeUndefined();
   expect(f.deps.planner).toHaveBeenCalledTimes(2);
-  expect((await f.http('prepare', { input: { ...input, photo: 'private' }, method: 'single_purchase' })).status).toBe(409);
+  expect((await f.http('prepare', { input: { ...input, photo: 'private' }, method: 'single_purchase' })).status).toBe(400);
   expect(() => JSON.stringify(f.row())).not.toThrow();
 });
 
@@ -276,7 +277,7 @@ test.each(['membership_pass','moonlight_stone'])('settles only the original %s d
   }
 });
 
-test('funded aura edition delivers an eight-chapter verified record without sending birth data to a provider', async () => {
+test('funded aura edition delivers a ten-chapter verified record without sending birth data to a provider', async () => {
   const f = await fixture();
   await f.confirm();
   const deps = {...f.deps, mockPreview:false};
@@ -284,8 +285,11 @@ test('funded aura edition delivers an eight-chapter verified record without send
   const order = f.row();
   expect(order.status).toBe('completed');
   expect(order.result.version).toBe(4);
-  expect(order.result.letter.chapters).toHaveLength(8);
-  expect(order.result.letter.recipes).toEqual([]);
+  expect(order.result.contentVersion).toBe('yeoni-aura-v5');
+  expect(order.result.letter.chapters.map(chapter => chapter.id)).toEqual(['letter','elements','theme','makeup','mood','stars','presence','styling','handmade','journal']);
+  // A rich texture preference leads with the body bar; both water-free formulations stay in the record.
+  expect(order.result.letter.recipes.map(recipe => recipe.id)).toEqual(['cocoa-body-bar','beeswax-lip-balm']);
+  expect(order.result.letter.recipes.every(recipe => !/모의 결과/.test(recipe.review))).toBe(true);
   expect(order.result.letter.chapters.find(chapter=>chapter.id==='elements').sections[0].paragraphs[0]).toContain('아홉 칸');
   expect(order.input.aura.stars.length).toBeGreaterThan(0);
   expect(deps.planner).not.toHaveBeenCalled();

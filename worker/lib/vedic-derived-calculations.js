@@ -148,25 +148,63 @@ export function houseFromReference(sign, referenceSign) {
   return ((sign - referenceSign + 12) % 12) + 1;
 }
 
+const DASHA_YEAR_MS = 365.2425 * 86400000;
+
 export function addYears(date, years) {
-  return new Date(date.getTime() + (years * 365.2425 * 24 * 3600000));
+  return new Date(date.getTime() + Math.round(years * DASHA_YEAR_MS));
+}
+
+// The saved timeline starts at birth and ends at age 120. Recover the underlying
+// full cycle before subdividing its first or last visible row.
+export function mahadashaForSubdivision(period, timeline) {
+  const lord = period.lord;
+  const start = period.start || period.startDate;
+  const end = period.end || period.endDate;
+  const bounds = { lord, start, end };
+  const years = DASHA_YEARS[lord];
+  if (!Number.isFinite(period.durationYears ?? period.years) || !years) return bounds;
+  if (period === timeline[0]) {
+    const cycleStart = addYears(new Date(end), -years);
+    if (cycleStart < new Date(start)) return { ...bounds, cycleStart: cycleStart.toISOString() };
+  } else if (period === timeline[timeline.length - 1]) {
+    const cycleEnd = addYears(new Date(start), years);
+    if (cycleEnd > new Date(end)) return { ...bounds, cycleEnd: cycleEnd.toISOString() };
+  }
+  return bounds;
+}
+
+export function subDashaPeriods(parent) {
+  const start = new Date(parent.start).getTime();
+  const end = new Date(parent.end).getTime();
+  const cycleStart = parent.cycleStart ? Date.parse(parent.cycleStart) : start;
+  const cycleEnd = parent.cycleEnd ? Date.parse(parent.cycleEnd) : end;
+  const parentIndex = DASHA_ORDER.indexOf(parent.lord);
+  if (!(cycleStart <= start && start < end && end <= cycleEnd) || parentIndex < 0) return [];
+  const periods = [];
+  let cursor = cycleStart;
+  let weight = 0;
+  for (let i = 0; i < DASHA_ORDER.length; i += 1) {
+    const lord = DASHA_ORDER[(parentIndex + i) % DASHA_ORDER.length];
+    weight += DASHA_YEARS[lord];
+    const next = cycleStart + Math.round((cycleEnd - cycleStart) * weight / 120);
+    const visibleStart = Math.max(start, cursor);
+    const visibleEnd = Math.min(end, next);
+    if (visibleStart < visibleEnd) {
+      periods.push({
+        lord,
+        start: new Date(visibleStart).toISOString(),
+        end: new Date(visibleEnd).toISOString(),
+        ...(cursor < visibleStart ? { cycleStart: new Date(cursor).toISOString() } : {}),
+        ...(next > visibleEnd ? { cycleEnd: new Date(next).toISOString() } : {}),
+      });
+    }
+    cursor = next;
+  }
+  return periods;
 }
 
 export function buildSubDasha(parent, now) {
-  const start = new Date(parent.start);
-  const end = new Date(parent.end);
-  const totalMs = end.getTime() - start.getTime();
-  if (!Number.isFinite(totalMs) || totalMs <= 0) return null;
-  let cursor = new Date(start.getTime());
-  const parentIndex = DASHA_ORDER.indexOf(parent.lord);
-  for (let i = 0; i < DASHA_ORDER.length; i += 1) {
-    const lord = DASHA_ORDER[(parentIndex + i) % DASHA_ORDER.length];
-    const duration = totalMs * (DASHA_YEARS[lord] / 120);
-    const next = new Date(cursor.getTime() + duration);
-    if (cursor <= now && now < next) return { lord, start: cursor.toISOString(), end: next.toISOString() };
-    cursor = next;
-  }
-  return null;
+  return subDashaPeriods(parent).find((period) => Date.parse(period.start) <= now && now < Date.parse(period.end)) || null;
 }
 
 export function buildVimshottariDasha(moonLongitude, birthUtc = new Date(), now = new Date()) {
@@ -179,27 +217,26 @@ export function buildVimshottariDasha(moonLongitude, birthUtc = new Date(), now 
   const remainingYears = DASHA_YEARS[startLord] * (1 - elapsedFraction);
   const timeline = [];
   let cursor = new Date(birthUtc.getTime());
-  let remainingTimelineYears = 120;
-  for (let i = 0; i < 18 && remainingTimelineYears > 0.0001; i += 1) {
+  const horizonEnd = addYears(birthUtc, 120);
+  for (let i = 0; cursor < horizonEnd && i <= DASHA_ORDER.length; i += 1) {
     const lord = DASHA_ORDER[(startIndex + i) % DASHA_ORDER.length];
-    const fullYears = i === 0 ? remainingYears : DASHA_YEARS[lord];
-    const years = Math.min(fullYears, remainingTimelineYears);
-    const end = addYears(cursor, years);
+    const years = i === 0 ? remainingYears : DASHA_YEARS[lord];
+    const end = i === DASHA_ORDER.length ? horizonEnd : new Date(Math.min(horizonEnd, addYears(cursor, years)));
+    if (end <= cursor) continue;
+    const durationYears = round((end - cursor) / DASHA_YEAR_MS, 3);
     timeline.push({
       lord,
       start: cursor.toISOString(),
       end: end.toISOString(),
       startDate: cursor.toISOString().slice(0, 10),
       endDate: end.toISOString().slice(0, 10),
-      years: round(years, 3),
-      durationYears: round(years, 3),
+      years: durationYears,
+      durationYears,
     });
     cursor = end;
-    remainingTimelineYears -= years;
   }
-  let current = timeline.find((period) => new Date(period.start) <= now && now < new Date(period.end)) || timeline[0];
-  if (!current) current = timeline[0];
-  const antar = buildSubDasha(current, now);
+  const current = timeline.find((period) => Date.parse(period.start) <= now && now < Date.parse(period.end));
+  const antar = current ? buildSubDasha(mahadashaForSubdivision(current, timeline), now) : null;
   const pratyantar = antar ? buildSubDasha(antar, now) : null;
   return {
     system: "Vimshottari",

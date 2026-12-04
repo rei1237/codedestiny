@@ -1,5 +1,5 @@
 import { domains } from '../index';
-import { buildSubDasha, nakshatraInfo } from '../../../lib/vedic-derived-calculations.js';
+import { buildSubDasha, mahadashaForSubdivision, nakshatraInfo } from '../../../lib/vedic-derived-calculations.js';
 import { buildNeoAstroSynastry } from '../../../lib/neo-synastry.js';
 import { ashtakutaFromMoon } from '../../../lib/nakshatra-ashtakuta.js';
 import { buildSajuLoveCompatibility, buildZiweiLoveCompatibility } from '../../../lib/master-love-codex-compat.js';
@@ -53,22 +53,22 @@ export function vedicPeriods(context:DomainContext, window:{from:string;to:strin
   const start=Date.parse(window.from+'T00:00:00Z'), end=Date.parse(window.to+'T23:59:59Z');
   const result:Record<string,unknown>[]=[];
   for(const p of periods) {
-    const parent={lord:p.lord,start:p.start||p.startDate,end:p.end||p.endDate};
+    const parent=mahadashaForSubdivision(p,periods);
     let cursor=Math.max(start,Date.parse(parent.start));
     const until=Math.min(end,Date.parse(parent.end));
     if(!Number.isFinite(cursor)||!Number.isFinite(until)||cursor>=until)continue;
-    result.push({...parent,level:'mahadasha'});
+    result.push({lord:parent.lord,start:parent.start,end:parent.end,level:'mahadasha'});
     // The source system has nine children per period. Bound traversal against malformed output.
     for(let n=0;n<9&&cursor<until;n++) {
       const antar=buildSubDasha(parent,new Date(cursor));
       if(!antar)break;
-      result.push({...antar,level:'antardasha'});
+      result.push({lord:antar.lord,start:antar.start,end:antar.end,level:'antardasha'});
       let childCursor=cursor;
       const childEnd=Math.min(until,Date.parse(antar.end));
       for(let j=0;j<9&&childCursor<childEnd;j++) {
         const child=buildSubDasha(antar,new Date(childCursor));
         if(!child)break;
-        result.push({...child,level:'pratyantar'});
+        result.push({lord:child.lord,start:child.start,end:child.end,level:'pratyantar'});
         const next=Date.parse(child.end);
         if(!Number.isFinite(next)||next<=childCursor)break;
         childCursor=next;

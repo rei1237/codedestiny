@@ -5,7 +5,9 @@ import type { NeoBlock, NeoReport } from './report-types';
 import styles from './neo.module.css';
 
 const labels: Record<string, string> = { traditional: '전통 명리학적 해석', 'child-observation': '아이가 표현한 관심사', 'parent-observation': '부모의 관찰', 'parent-concern': '부모가 궁금한 내용', 'general-guidance': '일반적인 학습·진로 정보' };
-const chapters = NEO_EDUCATION_REPORT_CHAPTERS as { id: string; title: string; fields: string[] }[];
+const allChapters = NEO_EDUCATION_REPORT_CHAPTERS as { id: string; title: string; fields: string[] }[];
+// Saved v2 reports predate the Zi Wei, fit and flow chapters; show only chapters the stored report contains.
+const chaptersOf = (report: NeoReport) => allChapters.filter(c => c.fields.some(field => Array.isArray(report[field as keyof NeoReport])));
 const referenceLabel = (id: string) => (NEO_EDUCATION_REFERENCE_LABELS as Record<string, string>)[id] || '서버에서 확인한 해석 근거';
 function paragraphBlocks(report: NeoReport, fields: string[]): NeoBlock[] {
   return fields.flatMap(field => { const value = report[field as keyof NeoReport]; return Array.isArray(value) ? value.filter((v): v is NeoBlock => typeof v === 'object' && v !== null && 'content' in v) : []; });
@@ -18,6 +20,8 @@ function chapterText(report: NeoReport, fields: string[]) {
 
 export default function NeoReportBook({ report, sample: sampleProp = false }: { report: NeoReport; sample?: boolean }) {
   const sample = sampleProp || report.isExample === true;
+  const chapters = chaptersOf(report);
+  const countWords = ['', '하나의', '두 개의', '세 개의', '네 개의', '다섯 개의', '여섯 개의', '일곱 개의', '여덟 개의', '아홉 개의', '열 개의', '열한 개의', '열두 개의'];
   const [pdfBusy, setPdfBusy] = useState(false), [pdfMessage, setPdfMessage] = useState('');
   const prefix = sampleProp ? 'sample-' : 'report-';
   async function download() {
@@ -33,7 +37,7 @@ export default function NeoReportBook({ report, sample: sampleProp = false }: { 
   }
   return <article className={styles.book} aria-label={sample ? '일반 성장 가이드 예시' : '저장된 성장 가이드북'}>
     <div className={styles.bookOpening}><div className={styles.cover}><img src="/images/neo-education/cover-480.webp" srcSet="/images/neo-education/cover-480.webp 480w, /images/neo-education/cover-800.webp 800w" sizes="(max-width: 640px) 82vw, 360px" width="800" height="1000" alt="네오와 황금빛 별자리로 장식한 성장 기록 표지" loading="lazy" /><div><p>NEO’S PREMIUM REPORT</p><h2>우리 아이의<br />별빛 성장 기록</h2><p>자녀 학업운 및 진로 큐레이션</p></div></div>
-      <div className={styles.contents}><p className={styles.eyebrow}>{sample ? 'GENERAL EXAMPLE · 일반 예시' : 'YOUR FAMILY’S GUIDEBOOK'}</p><h2>한 아이를 이해하는<br />여덟 개의 시선</h2><p>{sample ? '실제 자녀의 정보나 명식을 사용하지 않은 구성 예시입니다.' : '관찰하고, 함께 시도하고, 아이의 반응에 따라 다시 펼쳐 보세요.'}</p><nav aria-label="리포트 목차">{chapters.map((chapter, index) => <a href={`#${prefix}${chapter.id}`} key={chapter.id}><span>{String(index + 1).padStart(2, '0')}</span>{chapter.title}<span aria-hidden="true">↗</span></a>)}</nav><p className={styles.small}>AI 생성 콘텐츠 · 전통 명리 해석과 일반 학습 정보는 구분해 읽어 주세요.</p>{!sample && <button className={styles.secondary} disabled={pdfBusy} onClick={() => void download()}>{pdfBusy ? 'PDF를 준비하고 있어요' : 'PDF 저장하기'}</button>}<p role="status">{pdfMessage}</p></div>
+      <div className={styles.contents}><p className={styles.eyebrow}>{sample ? 'GENERAL EXAMPLE · 일반 예시' : 'YOUR FAMILY’S GUIDEBOOK'}</p><h2>한 아이를 이해하는<br />{countWords[chapters.length] || chapters.length + '개의'} 시선</h2><p>{sample ? '실제 자녀의 정보나 명식을 사용하지 않은 구성 예시입니다.' : '관찰하고, 함께 시도하고, 아이의 반응에 따라 다시 펼쳐 보세요.'}</p><nav aria-label="리포트 목차">{chapters.map((chapter, index) => <a href={`#${prefix}${chapter.id}`} key={chapter.id}><span>{String(index + 1).padStart(2, '0')}</span>{chapter.title}<span aria-hidden="true">↗</span></a>)}</nav><p className={styles.small}>AI 생성 콘텐츠 · 전통 명리 해석과 일반 학습 정보는 구분해 읽어 주세요.</p>{!sample && <button className={styles.secondary} disabled={pdfBusy} onClick={() => void download()}>{pdfBusy ? 'PDF를 준비하고 있어요' : 'PDF 저장하기'}</button>}<p role="status">{pdfMessage}</p></div>
     </div>
     <div className={styles.paper}>{chapters.map((chapter, index) => <details key={chapter.id} id={`${prefix}${chapter.id}`} className={styles.chapter} open={index === 0}>
       <summary><span className={styles.chapterNumber}>{String(index + 1).padStart(2, '0')}</span><h3>{chapter.title}</h3><span className={styles.chapterToggle} aria-hidden="true">＋</span></summary>

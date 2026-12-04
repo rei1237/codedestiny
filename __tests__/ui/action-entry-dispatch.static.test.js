@@ -18,6 +18,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 
 const root = path.resolve(__dirname, "../..");
 const read = (rel) => fs.readFileSync(path.join(root, rel), "utf8");
@@ -112,6 +113,41 @@ test("허브·랜딩이 내보내는 모든 action 은 디스패처가 잡는다
       `${RUNTIME_REL} 의 __cdRouteActionAllowList 에 추가할 것 — ` +
       `런처 정규식을 넓히는 방식은 __cdRequireTileLockGate 를 건너뛰므로 유료 기능에 쓰지 말 것: ${undispatched.join(", ")}`,
   );
+});
+
+test("첫 터치 전에도 전생 관상과 MBTI 동물 궁합 딥링크가 필요한 스크립트를 순서대로 불러온다", async () => {
+  const requests = [];
+  const loaders = vm.runInNewContext(
+    objectBody(runtime, "var __cdLazyActionLoaders = {", RUNTIME_REL) + "\n}; __cdLazyActionLoaders",
+    { __cdLoadScriptOnce: async (src) => { requests.push(src.split("?")[0]); } },
+  );
+  await loaders.openPastLifeFaceApp();
+  assert.deepEqual(requests.splice(0), ["/AnalysisEngine.js", "/PastLifeFaceUI.js"]);
+  await loaders.openMbtiModal();
+  assert.deepEqual(requests, ["/js/astral-soul.js"]);
+});
+
+test("모바일 첫 진입 때 MBTI 선택 버튼이 쓰는 지연 스타일을 원래 URL로 활성화한다", async () => {
+  const { JSDOM } = require("jsdom");
+  const start = shell.indexOf('<div id="astralModal"');
+  const end = shell.indexOf('<div id="goldenGrainChargeModalRoot"', start);
+  const deferred = shell.match(/<link\b[^>]*data-cd-noncritical-style-src="\/styles\/fortune-ui\.css[^"]*"[^>]*>/);
+  assert.ok(start >= 0 && end > start && deferred);
+  const dom = new JSDOM(deferred[0] + shell.slice(start, end), { runScripts: "outside-only", pretendToBeVisual: true });
+  try {
+    const { window } = dom;
+    const sheet = window.document.querySelector("link");
+    assert.equal(sheet.hasAttribute("href"), false);
+    window._cdOpenPaidServiceGate = async () => ({ status: "granted" });
+    window.eval(read("js/astral-soul.js"));
+    await window.openMbtiModal();
+    assert.equal(sheet.getAttribute("href"), sheet.getAttribute("data-cd-noncritical-style-src"));
+    assert.equal(sheet.media, "all");
+    assert.equal(sheet.rel, "stylesheet");
+    assert.equal(window.document.querySelectorAll("#astralGrid [data-code]").length, 16);
+  } finally {
+    dom.window.close();
+  }
 });
 
 test("런처는 action 을 그 action 의 출처 라우트로 되돌리지 않는다 (왕복 금지)", () => {

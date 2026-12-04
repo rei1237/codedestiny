@@ -46,9 +46,12 @@ try{
   await page.getByRole('button',{name:'리포트 펼치기'}).click();
   const timeline=page.getByRole('region',{name:'다샤 시기별 주기'});
   await timeline.waitFor();
-  const periods=await timeline.locator('details').count();
-  assert.ok(periods>=9);
-  assert.equal(await timeline.locator('ul li').count(),periods*9);
+  const periods=timeline.locator('details');
+  const subperiodCounts=await periods.evaluateAll(rows=>rows.map(row=>row.querySelectorAll('ul li').length));
+  // The fixture's birth falls inside Ketu. Both boundaries clip that 120-year timeline.
+  assert.deepEqual(subperiodCounts,[7,9,9,9,9,9,9,9,9,3]);
+  assert.match(await periods.first().locator('li').first().textContent(),/1990-01-01 ~/);
+  assert.match(await periods.last().locator('li').last().textContent(),/~ 2110-01-01/);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),360);
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('toss-offline-fixture')).orders.length),0);
   console.log('PASS 360px guest → home → login → owned profile → 6 purposes, 60-day election → reopen home → VVIP five chapters, 27 mansions, eleven planetary sections and full dasha/antardasha timeline, no payment.');

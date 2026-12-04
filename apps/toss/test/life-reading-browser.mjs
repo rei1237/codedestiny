@@ -29,12 +29,12 @@ try{
   reportLinks.push({url:page.url(),body,title});
  }
  for(const {body,title} of reportLinks){
-  await page.goto(origin);await page.getByRole('button',{name:'내 정보',exact:true}).click();
+  await page.goto(origin);await page.getByRole('button',{name:'설정·고객지원',exact:true}).click();
   await page.getByRole('button',{name:/기록 보관함|구매 기록/}).first().click();
   await page.locator('button.record').filter({hasText:title}).first().click();await page.getByText(body,{exact:false}).first().waitFor();
  }
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('toss-offline-fixture')).orders.length),2);
- await page.goto(origin);await page.getByRole('button',{name:'내 정보',exact:true}).click();await page.getByRole('button',{name:'로그아웃',exact:true}).click();
+ await page.goto(origin);await page.getByRole('button',{name:'설정·고객지원',exact:true}).click();await page.getByRole('button',{name:'로그아웃',exact:true}).click();
  await page.evaluate(()=>localStorage.setItem('toss-offline-login-person','second'));
  await page.goto(origin);await page.locator('.world-entry-ggulggul').click();await page.getByRole('searchbox').fill('인생 총운');await page.locator('.directory-list button').first().click();
  await page.locator('#life-book-form a[href*="/login/"]').click();await page.getByRole('button',{name:'토스로 로그인하기'}).click();

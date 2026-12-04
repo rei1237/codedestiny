@@ -9,5 +9,6 @@ fieldset.picker label.option input[type=radio] { accent-color: var(--yn-gold); m
 .heading { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; font-size: 1rem; }
 .heading strong { color: var(--yn-gold); font: 600 1.25rem/1.5 var(--font-serif,serif); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .details { color: var(--yn-muted); }
+.tier { color: var(--yn-ivory); padding-left: 10px; border-left: 2px solid var(--yn-gold); }
 .picker:disabled .option { opacity: .65; cursor: default; }
 @media (hover: hover) { .option:hover { border-color: var(--yn-gold); } }

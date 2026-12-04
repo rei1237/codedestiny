@@ -16,13 +16,10 @@ def readMobileConfig = { String name, String fallback = '' ->
     return fallback
 }
 
-def readMobileInt = { String name, int fallback ->
-    try {
-        return Integer.parseInt(readMobileConfig(name, String.valueOf(fallback)))
-    } catch (Exception ignored) {
-        return fallback
-    }
-}
+def configuredVersionCode = readMobileConfig('CODE_DESTINY_ANDROID_VERSION_CODE')
+def versionCodeNumber = configuredVersionCode.isInteger() ? configuredVersionCode.toInteger() : 0
+def validVersionCode = versionCodeNumber > 0 && versionCodeNumber <= 2100000000
+def configuredVersionName = readMobileConfig('CODE_DESTINY_ANDROID_VERSION_NAME')
 
 def resolveReleaseStoreFile = { String configuredPath ->
     if (!configuredPath) return null
@@ -52,7 +49,10 @@ def isStagingTestBuild = System.getenv("CODE_DESTINY_MOBILE_STAGING_TEST") == "1
 
 gradle.taskGraph.whenReady { taskGraph ->
     def releasePackageTasks = taskGraph.allTasks.findAll { task ->
-        task.path == ':app:bundleRelease' || task.path == ':app:assembleRelease'
+        task.path in [':app:bundleRelease', ':app:assembleRelease', ':app:packageRelease', ':app:signReleaseBundle']
+    }
+    if (!releasePackageTasks.isEmpty() && (!validVersionCode || !configuredVersionName)) {
+        throw new GradleException('Set CODE_DESTINY_ANDROID_VERSION_CODE (1–2100000000) and CODE_DESTINY_ANDROID_VERSION_NAME for the release checked in Play Console.')
     }
     if (!releasePackageTasks.isEmpty() && !hasReleaseSigning) {
         throw new GradleException("""Code Destiny Android release signing is not configured.
@@ -70,8 +70,8 @@ android {
         minSdkVersion(isStagingTestBuild ? 28 : rootProject.ext.minSdkVersion)
         targetSdkVersion rootProject.ext.targetSdkVersion
         resValue "bool", "cd_mobile_staging_test", String.valueOf(isStagingTestBuild)
-        versionCode readMobileInt('CODE_DESTINY_ANDROID_VERSION_CODE', 1)
-        versionName readMobileConfig('CODE_DESTINY_ANDROID_VERSION_NAME', '1.0')
+        versionCode = validVersionCode ? versionCodeNumber : 1
+        versionName = configuredVersionName ?: '1.0'
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

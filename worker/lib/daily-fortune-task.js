@@ -1,6 +1,7 @@
 import { connectDb, withMongoRetry } from "./db.js";
 import { DailyFortuneSubscription } from "./models.js";
 import { sendEmail } from "./resend.js";
+import { scheduledEmailKey } from "./scheduled-email-key.js";
 import { approvedSajuLabels, consumerPillars, sajuAuthorityOn } from "./saju-authority-consumer.js";
 import { escapeTelegramHtml, sendTelegramMessage } from "./telegram.js";
 
@@ -350,9 +351,10 @@ export async function sendSingleFortune(env, sub, options = {}) {
     };
   }
 
-  const pillars = getTodayPillars();
+  const pillars = getTodayPillars(new Date(dateKey + "T12:00:00+09:00"));
   const dateLabel = pillars.date;
   const personalized = hasUsableSnapshot(sub);
+  const reading = personalized ? buildSajuMailContext(sub, pillars, { authorityEnabled: sajuAuthorityOn(env) }) : null;
   const headerSubtitle = personalized
     ? `${dateLabel} 사주 기반 오늘의 맞춤 운세`
     : `${dateLabel} 오늘의 운세`;
@@ -361,8 +363,8 @@ export async function sendSingleFortune(env, sub, options = {}) {
     : `[CODE DESTINY] ${dateLabel} 오늘의 운세가 도착했습니다.`;
   let coordBlockHtml;
   let fortuneHtmlContent;
-  if (personalized) {
-    const ctx = buildSajuMailContext(sub, pillars, { authorityEnabled: sajuAuthorityOn(env) });
+  if (reading) {
+    const ctx = reading;
     coordBlockHtml = `
         <div style="margin:0 0 22px; padding:18px; border-radius:20px; background:linear-gradient(135deg,#eef2ff,#faf5ff); border:1px solid #ddd6fe;">
           <div style="color:#4c1d95; font-size:13px; font-weight:800; letter-spacing:.03em; margin-bottom:10px;">오늘의 명식 좌표</div>
@@ -441,6 +443,7 @@ export async function sendSingleFortune(env, sub, options = {}) {
     to: sub.email,
     subject: emailSubject,
     html: emailHtml,
+    idempotencyKey: scheduledEmailKey("daily-fortune", sub._id || sub.email.trim().toLowerCase(), [dateKey, reading]),
     headers: {
       "List-Unsubscribe": `<${unsubscribeUrl}>`,
       "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",

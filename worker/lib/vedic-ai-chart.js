@@ -618,19 +618,19 @@ export async function calculateVedicAiChart(env, consultationInput = {}, options
     strictSwiss: false,
   });
   const moonLongitude = raw.planets?.Moon;
-  const lagnaSign = birthInfo.birthTimeUnknown === true ? null : signIndex(raw.ascendantSidereal);
+  const lagnaSign = birthInfo.birthTimeUnknown === true || !Number.isFinite(raw.ascendantSidereal) ? null : signIndex(raw.ascendantSidereal);
   const referenceSign = Number.isInteger(lagnaSign) ? lagnaSign : null;
   const sunLongitude = raw.planets?.Sun;
   const points = Object.keys(raw.planets || {})
-    .filter((name) => Number.isFinite(Number(raw.planets[name])))
+    .filter((name) => Number.isFinite(raw.planets[name]))
     .map((name) => buildPoint(name, raw.planets[name], referenceSign, raw.retrograde?.[name] === true, sunLongitude));
   applyAspects(points);
 
   const moonPoint = points.find((planet) => planet.name === "Moon") || null;
   const sunPoint = points.find((planet) => planet.name === "Sun") || null;
   const houses = buildHouses(referenceSign, points, "whole-sign");
-  const dasha = moonPoint?.longitude != null
-    ? buildVimshottariDasha(moonPoint.longitude, chartInput.utcDate, options.now instanceof Date ? options.now : new Date())
+  const dasha = Number.isFinite(moonLongitude)
+    ? buildVimshottariDasha(moonLongitude, chartInput.utcDate, options.now instanceof Date ? options.now : new Date())
     : null;
   const lagnaNak = Number.isInteger(lagnaSign) ? nakshatraInfo(raw.ascendantSidereal) : null;
   let transits = null;
@@ -686,7 +686,7 @@ export async function calculateVedicAiChart(env, consultationInput = {}, options
       ayanamsa: "Lahiri",
       locationRequiredForLagnaBhava: true,
       lagnaBhavaAvailable: Number.isInteger(lagnaSign),
-      unavailableReason: Number.isInteger(lagnaSign) ? "" : "birth-time-missing",
+      unavailableReason: Number.isInteger(lagnaSign) ? "" : (birthInfo.birthTimeUnknown === true ? "birth-time-missing" : "ascendant-unavailable"),
       calculatedAt: new Date().toISOString(),
     },
     lagna: Number.isInteger(lagnaSign) ? {

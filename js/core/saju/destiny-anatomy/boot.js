@@ -234,6 +234,23 @@
   /* 정적 뇌구조는 별도 무료키다. 원국이 있어야 시작하며 HD/베다의 기존 로그인 확인은 유지한다. */
   var started = false;
   var requireFreshResult = false;
+  var verifiedOwner = '';
+  function cacheOwner(key, raw) {
+    try {
+      var data = JSON.parse(raw);
+      var id = key === 'fortune_auth_cache_verified_v1' ? data.scope : data.id || data.userId || data._id || data.uid;
+      return String(id || '').trim().toLowerCase();
+    } catch (_) { return ''; }
+  }
+  function onIdentityStorage(event) {
+    // Other same-origin frames refresh the account snapshot and its verification time.
+    // Only the owner already confirmed by /api/auth/me can retain a visible reading.
+    var key = event.key;
+    if (verifiedOwner && (key === 'fortune_auth_user' || key === 'fortune_auth_cache_verified_v1')
+      && cacheOwner(key, event.newValue) === verifiedOwner
+      && (event.oldValue === null || cacheOwner(key, event.oldValue) === verifiedOwner)) return;
+    if (!key || /auth|profile|cdToken/.test(key)) clearIdentityResult();
+  }
   function clearIdentityResult() { requireFreshResult = true; lockCard(); }
   function unlocked() {
     try { return !!(root.cdIsFreeFortuneFeatureKey && root.cdIsFreeFortuneFeatureKey('saju_brain_reading')); } catch (e) { return false; }
@@ -241,6 +258,7 @@
   function lockCard() {
     gen += 1;
     started = false;
+    verifiedOwner = '';
     model = null;
     if (card) { card.hidden = true; card.innerHTML = ''; }
   }
@@ -262,6 +280,7 @@
       .then(function (data) {
         if (pending !== gen) return;
         if (!data || data.authenticated !== true || !data.user || !data.user.id) { lockCard(); return; }
+        verifiedOwner = String(data.user.id).trim().toLowerCase();
         startVerified();
       }, function () { if (pending === gen) lockCard(); });
   }
@@ -593,7 +612,7 @@
     root.addEventListener('cd:unlocks-changed', syncUnlock);
     root.addEventListener('cd:tile-locks-updated', syncUnlock);
     ['cd:auth-changed', 'cd:auth-session-invalidated', 'cd:profile-changed', 'destiny:profile-changed', 'popstate'].forEach(function (event) { root.addEventListener(event, clearIdentityResult); });
-    root.addEventListener('storage', function (event) { if (!event.key || /auth|profile|cdToken/.test(event.key)) clearIdentityResult(); });
+    root.addEventListener('storage', onIdentityStorage);
     root.addEventListener('cd:locale-ready', function () { if (model) refresh(); });
     if (root.G_PILLARS && root.G_PILLARS.d) start();
   }

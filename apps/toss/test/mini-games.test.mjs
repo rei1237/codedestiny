@@ -4,11 +4,29 @@ import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import miniGamePlugin,{miniGameDocument} from '../canonical/mini-game-documents.mjs';
 import {gameStorageKeys,miniGameRoutes,showsFullGameShelf,publicMiniGameSlugs} from '../canonical/mini-games.mjs';
+import {packGameArt} from '../private-simulation/mini-game-art.mjs';
 
 test('the original nine cards have their own mini-app destinations',async()=>{
  const source=await readFile(new URL('../../../app/mini-games/games.ts',import.meta.url),'utf8');
  assert.deepEqual([...source.matchAll(/slug: "([a-z-]+)"/g)].map(m=>m[1]),Object.keys(miniGameRoutes));
  assert.equal(new Set(Object.values(miniGameRoutes)).size,9);
+});
+test('private image pooling restores the original frame, content and art byte for byte',async()=>{
+ for(const slug of ['destiny-poker','fortune-fish']){
+  const source=await miniGameDocument(slug),packed=packGameArt(source);
+  assert.ok(Buffer.byteLength(packed)<Buffer.byteLength(source));
+  const policy=source.match(/<meta http-equiv="Content-Security-Policy"[^>]*>/)[0];
+  assert.ok(packed.includes(policy));
+  const script=packed.match(/<script>([\s\S]*?)<\/script>/)[1];
+  let decoded;
+  new vm.Script(script).runInNewContext({
+   addEventListener:(name,run,options)=>{assert.equal(name,'load');assert.equal(options.once,true);run();},
+   document:{open(){},write(html){decoded=html;},close(){}},
+  });
+  assert.equal(decoded,source);
+ }
+ const plain='<p>중복 아트 없음</p>';
+ assert.equal(packGameArt(plain),plain);
 });
 for(const slug of Object.keys(gameStorageKeys)){
  test('offline original '+slug+' has a closed frame and compiles without web scripts',async()=>{

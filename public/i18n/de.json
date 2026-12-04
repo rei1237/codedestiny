@@ -2160,7 +2160,7 @@
       "signatureLead": "Lies thematisch abgestimmte KI-Deutungen auf gemeinsamer Grundlage. Sieh dir zuerst Aufbau und Beispiele an.",
       "coMasters": "Deine Begleiter",
       "loveNames": "Yeoni · Seo Hanbi",
-      "loveQuestion": "Erzähl zuerst, was dich bewegt. Seo Hanbi hilft dir, den Abstand zwischen euch zu verstehen.",
+      "loveQuestion": "Von deiner Art zu lieben bis zum Zusammenspiel als Paar.",
       "loveStart": "Liebesberatung beginnen",
       "yearTitle": "Jahresausblick",
       "yearQuestion": "Wir schauen auf das kommende Jahr. Wo lohnt sich Vorangehen, wann eine Pause?",
@@ -2227,7 +2227,7 @@
       "fishName": "Glücksfisch",
       "fishDesc": "Entdecke die heutige Stimmung in den Bewegungen eines Goldfischs",
       "omikujiName": "Omikuji",
-      "omikujiDesc": "Ziehe deinen Glückszettel für heute",
+      "omikujiDesc": "Ziehe dein Glückslos für heute (auf Koreanisch)",
       "typeDesc": "Welcher Typ bist du? Vergleiche dich mit Freunden",
       "teaLeafName": "Teeblattlesen",
       "teaLeafDesc": "Finde einen Hinweis für heute in den Formen der Teeblätter",
@@ -2385,37 +2385,37 @@
       }
     },
     "yehwa": {
-      "titleA": "What would you like",
-      "titleB": "to explore today?",
-      "leadA": "Start with what is",
-      "leadB": "on your mind.",
-      "tour": "Explore with Yeoni",
-      "concern": "What is on your mind?",
-      "love": "Love & relationships",
-      "work": "Money & work",
-      "self": "About myself",
-      "flow": "What lies ahead",
-      "family": "Family & daily life",
-      "results": "Readings to explore",
-      "view": "View reading",
-      "all": "Browse all readings",
-      "records": "Revisit my readings",
-      "pigRecords": "Ggulggul records",
-      "catRecords": "Yeongnyangi records",
-      "line1": "Shall we start with what is on your mind today?",
-      "line2": "Read the description and terms. Choose a reading to see its details.",
-      "line3": "Find past readings in each service’s records. Ggulggul and Yeongnyangi records stay separate.",
-      "done": "Finish guide",
-      "previous": "Previous",
-      "next": "Next",
-      "skip": "Skip",
-      "findLabel": "Find a reading by concern",
-      "libraryLabel": "All readings and records",
-      "guideLabel": "Yeoni’s screen guide",
-      "close": "Close guide",
-      "codexDescription": "Explore your relationship patterns individually or compare two people’s differences.",
-      "sibylName": "Sibyl Annual Preparation Report",
-      "sibylDescription": "Periods to watch, preparation by area, and practical next steps.",
+      "titleA": "Was möchten Sie heute",
+      "titleB": "erkunden?",
+      "leadA": "Beginnen Sie mit dem,",
+      "leadB": "was Sie beschäftigt.",
+      "tour": "Mit Yeoni auf Entdeckungstour",
+      "concern": "Was beschäftigt Sie?",
+      "love": "Liebe und Beziehungen",
+      "work": "Geld und Beruf",
+      "self": "Meine Persönlichkeit",
+      "flow": "Was vor mir liegt",
+      "family": "Familie und Alltag",
+      "results": "Deutungen zur Selbstreflexion",
+      "view": "Deutung ansehen",
+      "all": "Alle Deutungen ansehen",
+      "records": "Meine Beratungen wieder öffnen",
+      "pigRecords": "Ggulggul-Verlauf",
+      "catRecords": "Yeongnyangi-Verlauf",
+      "line1": "Wollen wir mit dem beginnen, was Sie heute beschäftigt?",
+      "line2": "Lesen Sie die Beschreibung und die Bedingungen. Wählen Sie die passende Beratung, um mehr zu erfahren.",
+      "line3": "Ihre bisherigen Beratungen finden Sie im jeweiligen Verlauf. Ggulggul und Yeongnyangi führen getrennte Verläufe.",
+      "done": "Einführung beenden",
+      "previous": "Zurück",
+      "next": "Weiter",
+      "skip": "Überspringen",
+      "findLabel": "Beratung nach Anliegen finden",
+      "libraryLabel": "Alle Deutungen und Beratungsverläufe",
+      "guideLabel": "Yeonis Einführung",
+      "close": "Einführung schließen",
+      "codexDescription": "Die Einzeldeutung beleuchtet Ihre Beziehungsmuster. Die Partnerdeutung zeigt Unterschiede zwischen zwei Menschen.",
+      "sibylName": "Sibyllas Jahresausblick",
+      "sibylDescription": "Wichtige Zeiträume, Vorbereitung für einzelne Lebensbereiche und konkrete Schritte.",
       "rangePrice": "KRW {from}–{to}"
     },
     "cro": {
@@ -2463,7 +2463,7 @@
     },
     "webtoonCopy": {
       "love-secret": {
-        "lead": "Dieselben Worte, doch unsere Gefühle finden nicht zueinander.",
+        "lead": "Von deiner Art zu lieben bis zum Zusammenspiel als Paar.",
         "benefits": "Gewohnheiten, Liebe zu zeigen · Warum sich Verletzungen ansammeln · Wann Nähe oder Abstand hilft"
       },
       "new-year": {
@@ -2788,6 +2788,8 @@
       "cta": "Zukunftskarte meines Kindes öffnen"
     },
     "consultationShelf": {
+      "sajuTitle": "Saju-Grunddeutung",
+      "sajuIntro": "Entdecke dein Temperament und die fünf Elemente in deinem Geburtsbild.",
       "byFortune": "Nach Methode",
       "byConcern": "Nach Anliegen",
       "direct_saju": "Saju öffnen",
@@ -2808,8 +2810,11 @@
       "parent": "Orientierung für Eltern",
       "roadmap": "Der Weg des Kindes",
       "letter": "Ein Brief von Neo",
+      "aptitude": "Lernen und Arbeiten nach Zi Wei",
+      "environment": "Passende und anstrengende Umgebungen",
+      "cycles": "Wachstum in Zehnjahreszyklen",
       "choose": "Beratung auswählen",
-      "draw": "Eine Karte ziehen",
+      "draw": "Eine Karte aufdecken",
       "opening": "Die Frage",
       "clue": "Hinweise zur Deutung",
       "finale": "Die letzte Szene"
@@ -8104,7 +8109,7 @@
     "normalLogo": {
       "moonHeroCopy": {
         "k5pz2jn": "Der Weg der Sternen-Deutung",
-        "kbm4p3d": "Vier Säulen, Tarot, Zi Wei Dou Shu, Sukuyo, vedische und westliche Astrologie, bis hin zum Gesichtslesen – jedes nach den Maßstäben seiner eigenen Tradition gelesen.",
+        "kbm4p3d": "Geben Sie Ihr Geburtsdatum ein, um Ihr Tageshoroskop kostenlos zu lesen. Die Fusionsdeutung vergleicht die Ergebnisse von sechs Systemen.",
         "kdvbi0h": {
           "ariaLabel": "Key service highlights"
         }
@@ -17877,13 +17882,13 @@
     },
     "emoi_omikuji_v2_html": {
       "fallbackTitle": "Emoi Omikuji",
-      "tagline": "Draw a fortune slip and read a message to reflect on your day.",
-      "premiumIntro": "Draw a fortune slip and read a message to reflect on your day.",
+      "tagline": "Draw a fortune slip and read today’s message in Korean.",
+      "premiumIntro": "Draw a fortune slip and read today’s message in Korean.",
       "fallbackCta": "Draw today’s slip",
       "premiumOutcomes": {
         "0": "Treat the result as a light reference and consider your circumstances when making important decisions."
       },
-      "headline": "Draw a fortune slip and read a message to reflect on your day.",
+      "headline": "Draw a fortune slip and read today’s message in Korean.",
       "badge": "Today’s slip"
     },
     "saju_fpti": {

@@ -16,6 +16,15 @@ test('emphasis within a sentence and link text remain body, whitespace does not'
   assert.equal(countPaidReportBodyChars('**이 문장은 강조된 본문입니다.**'), '이문장은강조된본문입니다.'.length);
 });
 
+test('a Korean sentence referring back to a chapter counts as prose and participates in repeat checks', async () => {
+  const { countPaidReportBodyChars, hasRepeatedReportPassage, dropRepeatedReportSentences } = await quality;
+  const sentence = '제1장에서 살펴본 기질이 어떤 상황에서 도움이 되는지 지난 한 주의 경험을 떠올려 보세요.';
+  const headings = '제1장\n제 2 장 기질과 습관\n제3장: 관계의 흐름\n';
+  assert.equal(countPaidReportBodyChars(headings + sentence), [...sentence.replace(/\s/gu, '')].length);
+  assert.equal(hasRepeatedReportPassage(`${sentence}\n\n${sentence}`), true);
+  assert.equal(dropRepeatedReportSentences(`${sentence} 내일의 약속을 적어 보세요.`, sentence), '내일의 약속을 적어 보세요.');
+});
+
 test('unicode counts code points after normalization and repeated headings are not repeated prose', async () => {
   const { countPaidReportBodyChars, hasRepeatedReportPassage } = await quality;
   assert.equal(countPaidReportBodyChars('😀 가'), 2);

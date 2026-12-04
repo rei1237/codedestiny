@@ -12,6 +12,9 @@ import {CHART_READING_VOICE} from '../../lib/consultation-chart-reading.js';
 import {withFamilyBranchEvidence} from './saju/family-evidence';
 import {buildLuckOverlap} from './saju/luck-overlap';
 import {sajuLuckJudgementFact} from './saju/luck-judgement';
+import {buildSajuJudgement} from './saju/judgement';
+import {QUESTION_TIER_VERSION} from './question-tier';
+import {explanationFacts} from './shared/privacy';
 import {enrichTarotTimeFrames} from './tarot/time-frame';
 
 export function relationshipSignals(value:unknown) {
@@ -214,5 +217,12 @@ export function selectChapterFacts(context:DomainContext,chapter:ChapterSpec,top
  const judgement=sajuLuckJudgementFact(context,base,premium);
  const selected=judgement?[...base,judgement]:base;
  const natal=context.facts.find(f=>f.label==='natalProfile');
- return natal&&!selected.some(f=>f.id===natal.id)?[...selected,natal]:selected;
+ const withNatal=natal&&!selected.some(f=>f.id===natal.id)?[...selected,natal]:selected;
+ return withSajuJudgement(context,chapter,withNatal,premium);
+}
+// 2026-12-03 질문 계층 계약(question-tier.ts)의 장만 명리 판단 패킷을 받는다. 계약이 없는 저장 장은 이전과 같다.
+function withSajuJudgement(context:DomainContext,chapter:ChapterSpec,facts:DomainContext['facts'],premium:boolean):DomainContext['facts']{
+ if(context.domain!=='saju'||chapter.questionTier?.version!==QUESTION_TIER_VERSION||facts.some(f=>f.label==='sajuJudgement'))return facts;
+ const judgement=buildSajuJudgement(context,{premium,today:chapter.questionTier.asOf});
+ return judgement?[...facts,{id:'saju.judgement',label:'sajuJudgement',value:explanationFacts(judgement)} as DomainContext['facts'][number]]:facts;
 }

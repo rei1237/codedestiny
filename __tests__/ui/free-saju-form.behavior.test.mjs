@@ -14,7 +14,7 @@ const React = require('react');
 const { act } = React;
 const { createRoot } = require('react-dom/client');
 
-const READING = { pillars: { year: '庚午', month: '辛巳', day: '甲子', hour: '' }, elements: { wood: 2, fire: 2, earth: 1, metal: 2, water: 1 } };
+const READING = { pillars: { year: '庚午', month: '辛巳', day: '甲子', hour: '' }, elements: { wood: 1, fire: 2, earth: 0, metal: 2, water: 1 } };
 const mocks = {
   analytics: 'export const trackEvent = (name, params) => { (globalThis.__events ||= []).push([name, params]); };',
   engine: `export const preloadFreeSajuEngine = () => Promise.resolve({});
@@ -74,6 +74,7 @@ async function mount(Component, url = 'http://localhost/saju/free/') {
 }
 
 const RESULT_LINE = '년주 庚午 · 월주 辛巳 · 일주 甲子 · 시주 미상';
+const ELEMENT_LINE = '여섯 글자에서 불(火)·쇠(金)가 각각 2글자로 가장 많아요.';
 
 {
   const FreeSajuForm = await load('app/saju/free/FreeSajuForm.tsx');
@@ -91,7 +92,7 @@ const RESULT_LINE = '년주 庚午 · 월주 辛巳 · 일주 甲子 · 시주 �
       ['free_saju_chart_completed', { surface: 'saju_free', time_known: false }],
     ]);
     assert.ok(v.text().includes(RESULT_LINE));
-    assert.ok(v.text().includes('가장 많아서'), '오행 한 줄(elementBalanceLine)');
+    assert.ok(v.text().includes(ELEMENT_LINE));
     await v.close();
   });
 
@@ -141,7 +142,7 @@ const RESULT_LINE = '년주 庚午 · 월주 辛巳 · 일주 甲子 · 시주 �
       ['free_saju_chart_completed', { surface: 'saju_free', time_known: false }],
     ]);
     assert.ok(v.text().includes(RESULT_LINE));
-    assert.ok(v.text().includes('가장 많아서'));
+    assert.ok(v.text().includes(ELEMENT_LINE));
     assert.match(v.w.location.search, /step=result/);
     assert.ok(!JSON.stringify(globalThis.__events).includes('1990'), '측정에 생년월일을 싣지 않는다');
     await v.close();
@@ -316,7 +317,27 @@ async function loadModule(entry, rollout) {
 }
 {
   const { summarizeFreeSajuShinsal } = await loadModule('lib/free-saju/shinsal.ts');
-  const { shinsalSummaryLine, FREE_SAJU_SHINSAL_MAX } = await loadModule('lib/free-saju/copy.ts');
+  const { elementBalanceLine, shinsalSummaryLine, FREE_SAJU_SHINSAL_MAX } = await loadModule('lib/free-saju/copy.ts');
+
+  test('오행 동률과 시주 공란을 실제 계산 결과의 개수대로 읽는다', async () => {
+    const { computeFreeSaju } = await loadModule('lib/free-saju/engine.ts', '');
+    const fixedDate = new Date('2026-03-01T03:00:00Z');
+    const read = (birthDate, birthTime) => computeFreeSaju({ birthDate, birthTime, calendarType: 'solar', leapMonth: false }, fixedDate);
+    const known = await read('2000-03-03', '14:30');
+    assert.deepEqual(known.elements, { wood: 1, fire: 0, earth: 3, metal: 3, water: 1 });
+    assert.match(elementBalanceLine(known.elements), /여덟 글자에서 흙\(土\)·쇠\(金\)가 각각 3글자/);
+    const unknown = await read('2000-03-27', null);
+    assert.equal(unknown.pillars.hour, null);
+    assert.deepEqual(unknown.elements, { wood: 2, fire: 0, earth: 2, metal: 2, water: 0 });
+    const partial = elementBalanceLine(unknown.elements);
+    assert.match(partial, /여섯 글자에서 나무\(木\)·흙\(土\)·쇠\(金\)가 각각 2글자/);
+    assert.match(partial, /불·물은 이 글자들에 보이지 않아요/);
+    const full = elementBalanceLine((await read('2000-03-05', '14:30')).elements);
+    assert.match(full, /흙\(土\)이 4글자/);
+    assert.match(full, /다섯 기운이 모두 한 번 이상/);
+    assert.doesNotMatch(partial + full, /그 기운을 가진 사람|적응이 빨라/);
+    assert.match(elementBalanceLine({ wood: 0, fire: 0, earth: 0, metal: 0, water: 0 }), /아직 완성되지/);
+  });
 
   test('신살 요약: 귀인·길신·주의만, 원국 자리만, 정본 이름 그대로 — 실패하면 빈 배열', () => {
     const items = summarizeFreeSajuShinsal({ year: '甲子', month: '丁卯', day: '甲午', hour: '丙寅' });

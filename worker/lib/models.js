@@ -380,9 +380,9 @@ const paymentSchema = new mongoose.Schema({
   // 돈은 받았는데 권한이 없는 상태를 사람이 찾아내지 않아도 되게 하는 것이 목적이다.
   entitlementGrantedAt: { type: Date, default: null },
   // 구매 확인 메일(전자상거래법 제13조 계약내용 확인)을 보냈는가. 크론이 "지급까지 끝났는데
-  // 이 값이 없는 최근 주문"을 찾아 보낸다. 🔴 발송 **전에** CAS 로 선점하고 실패하면 되돌린다 —
-  // 보낸 뒤에 찍으면 아이솔레이트가 죽었을 때 같은 영수증이 두 번 간다.
+  // 이 값이 없는 최근 주문"을 찾아 보낸다. 발송 중에는 만료 시각을 함께 두어 중단된 선점을 복구한다.
   receiptEmailSentAt: { type: Date, default: null },
+  receiptEmailLeaseUntil: { type: Date },
 }, { timestamps: true });
 
 paymentSchema.index({ 'consultationDispatch.dueAt': 1 }, { sparse: true });

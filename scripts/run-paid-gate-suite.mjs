@@ -154,8 +154,7 @@ const SUITE = [
   { run: "npm run verify:fusion-fortune-stage-flow", why: "초융합(50,000원)의 **2단계 생성 흐름** — 분량 계약이 30,000자로 오르면서 생성을 두 요청(1단계 체계별 6그룹 partial → 2단계 통합·행동·판정 3그룹 completed)으로 나눴다. 1단계가 partial 로 저장되는지, 2단계가 별도 예약 키(#s2)로 같은 결제를 재과금 없이 잇는지, 앞 결과가 없으면 409 STAGE_ONE_MISSING 으로 1단계부터 다시 하게 하는지, 옛 보관본(status/stage 없음)이 completed 로 읽히는지, 렌더러·클라이언트가 partial 을 그리고 잇는지를 인메모리 저장소 + mock 흐름으로 단언한다. 실호출 없음(--live 거부)." },
   { run: "npm run verify:vedic-basic-quality", why: "무료 베다점 해석 품질 — 서양 점성술 용어 누출, 토픽 7개 최소 분량, 헤지 표현, 서로 다른 명식이 같은 문단을 뱉는 템플릿 고착. vedic-astrology.html 의 인라인 엔진을 jsdom 으로 **실제 구동**한다. LLM 은 관여하지 않는다." },
 
-  // verify:all-paid-services-payment-flow 는 여기 넣지 않는다 — 코드 가드가 아니라 MONGO_URI
-  // 실환경을 요구하는 라이브 점검이라, 시크릿 없는 PR 러너에서는 항상 실패한다.
+  // verify:test-account-all-paid-services는 CI Jest가 이미 실행하는 카탈로그 결제 검수의 개별 진입점이다.
 ];
 
 // ─────────────────────────────────────────────────────────────── 실행 도구

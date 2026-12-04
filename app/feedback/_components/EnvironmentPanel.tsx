@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 
 import { notCollectedList, type EnvEntry } from "../_lib/environment";
 import { useFeedbackCopy } from "../_lib/copy";
@@ -22,18 +23,33 @@ export default function EnvironmentPanel({ entries, enabled, onToggle }: Environ
   const copy = useFeedbackCopy();
   return (
     <div className="rounded-2xl border border-[rgba(216,63,120,0.14)] bg-white/50 p-4 dark:border-white/10 dark:bg-white/[0.03]">
-      <p className={`text-[13px] leading-relaxed ${INK_MUTED}`}>
-        {copy.envIntroPrefix}
-        <strong className={`font-bold ${INK}`}>{copy.envIntroStrong}</strong>
-        {copy.envIntroSuffix}
+      <label className="flex min-h-11 cursor-pointer items-center gap-2.5">
+        <input
+          type="checkbox"
+          checked={enabled}
+          onChange={(event) => onToggle(event.target.checked)}
+          aria-describedby="cd-feedback-environment-note"
+          className="h-[18px] w-[18px] shrink-0 accent-[var(--cd-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cd-focus-ring)]"
+        />
+        <span className={`text-sm font-bold ${INK}`}>{copy.envToggleLabel}</span>
+      </label>
+
+      <p id="cd-feedback-environment-note" className={`text-sm leading-relaxed ${INK_MUTED}`} aria-live="polite">
+        {enabled ? (
+          <>
+            {copy.envIntroPrefix}
+            <strong className={`font-bold ${INK}`}>{copy.envIntroStrong}</strong>
+            {copy.envIntroSuffix}
+          </>
+        ) : copy.envDisabledNote}
       </p>
 
-      <details className="group mt-3">
+      <details className="group mt-1">
         <summary
-          className={`inline-flex min-h-[32px] cursor-pointer list-none items-center gap-1.5 text-[13px] font-bold ${ACCENT} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b31955] dark:focus-visible:ring-[#c4b5fd]`}
+          className={`inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm font-bold ${ACCENT} focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--cd-focus-ring)]`}
         >
           {copy.envDetailsSummary}
-          <span aria-hidden="true" className="transition-transform group-open:rotate-180 motion-reduce:transition-none">▾</span>
+          <ChevronDown aria-hidden="true" className="h-4 w-4 group-open:rotate-180" />
         </summary>
 
         <div className="mt-3 space-y-4">
@@ -70,22 +86,6 @@ export default function EnvironmentPanel({ entries, enabled, onToggle }: Environ
           </p>
         </div>
       </details>
-
-      <label className="mt-4 flex min-h-[44px] cursor-pointer items-center gap-2.5">
-        <input
-          type="checkbox"
-          checked={enabled}
-          onChange={(event) => onToggle(event.target.checked)}
-          className="h-[18px] w-[18px] shrink-0 accent-[#b31955] dark:accent-[#c4b5fd]"
-        />
-        <span className={`text-[13px] font-bold ${INK}`}>{copy.envToggleLabel}</span>
-      </label>
-
-      {!enabled && (
-        <p className={`mt-1 text-[12px] ${INK_MUTED}`} role="status">
-          {copy.envDisabledNote}
-        </p>
-      )}
     </div>
   );
 }

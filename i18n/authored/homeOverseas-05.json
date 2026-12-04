@@ -477,17 +477,17 @@
   },
   "home.guideCopy.omikujiDesc": {
     "ko": "제비통에서 꺼내 보는 오늘의 한 장",
-    "en": "Draw today's fortune slip",
-    "ja": "今日の一枚を引いてみる",
-    "zh-CN": "抽取今日的一签",
-    "zh-TW": "抽取今日的一籤",
-    "vi": "Rút một quẻ cho hôm nay",
-    "hi": "आज की भाग्य-पर्ची निकालें",
-    "es": "Saca el mensaje de fortuna de hoy",
-    "fr": "Tirez votre message du jour",
-    "de": "Ziehe deinen Glückszettel für heute",
-    "nl": "Trek je geluksbriefje voor vandaag",
-    "ms": "Cabut kertas ramalan hari ini"
+    "en": "Draw today’s fortune slip (in Korean)",
+    "ja": "韓国語で読む今日のおみくじ",
+    "zh-CN": "抽一支今日运势签（韩语）",
+    "zh-TW": "抽一支今日運勢籤（韓文）",
+    "vi": "Rút quẻ hôm nay (bằng tiếng Hàn)",
+    "hi": "आज की भाग्य-पर्ची निकालें (कोरियाई में)",
+    "es": "Saca tu papeleta de la fortuna de hoy (en coreano)",
+    "fr": "Tirez votre billet du jour (en coréen)",
+    "de": "Ziehe dein Glückslos für heute (auf Koreanisch)",
+    "nl": "Trek je geluksbriefje voor vandaag (in het Koreaans)",
+    "ms": "Cabut kertas ramalan hari ini (dalam bahasa Korea)"
   },
   "home.guideCopy.typeDesc": {
     "ko": "나는 어떤 타입일까? 친구와 성향 비교하기",

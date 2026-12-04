@@ -2160,7 +2160,7 @@
       "signatureLead": "以共同的解读标准，阅读针对各主题的AI解说。请先查看内容与示例。",
       "coMasters": "共同导师",
       "loveNames": "Yeoni · Seo Hanbi",
-      "loveQuestion": "先说说你的心事，Seo Hanbi会帮你梳理两人之间的距离。",
+      "loveQuestion": "从你天生的恋爱倾向，到两个人的契合度。",
       "loveStart": "开始恋爱咨询",
       "yearTitle": "新年运势",
       "yearQuestion": "先看清今年的局势。哪里适合推进，何时该停一停？",
@@ -2227,7 +2227,7 @@
       "fishName": "幸运鱼",
       "fishDesc": "从小金鱼的动作中感受今日心情",
       "omikujiName": "御神签",
-      "omikujiDesc": "抽取今日的一签",
+      "omikujiDesc": "抽一支今日运势签（韩语）",
       "typeDesc": "我是哪种类型？与朋友比较性格",
       "teaLeafName": "英式茶叶占卜",
       "teaLeafDesc": "从茶叶的形状中寻找今日提示",
@@ -2463,7 +2463,7 @@
     },
     "webtoonCopy": {
       "love-secret": {
-        "lead": "说着同样的话，心意为何总是错开？",
+        "lead": "从你天生的恋爱倾向，到两个人的契合度。",
         "benefits": "表达爱的习惯 · 委屈积累的原因 · 靠近的时机与需要的距离"
       },
       "new-year": {
@@ -2788,6 +2788,8 @@
       "cta": "打开孩子的未来地图"
     },
     "consultationShelf": {
+      "sajuTitle": "基础四柱解读",
+      "sajuIntro": "从命盘中了解你的气质与五行的流动。",
       "byFortune": "按占术",
       "byConcern": "按烦恼",
       "direct_saju": "查看基础四柱",
@@ -2808,8 +2810,11 @@
       "parent": "给家长的指引",
       "roadmap": "成长路线图",
       "letter": "尼奥的信",
+      "aptitude": "紫微斗数看学习与工作方式",
+      "environment": "合适的环境与较难适应的环境",
+      "cycles": "从大运看成长的流向",
       "choose": "选择咨询",
-      "draw": "抽一张牌",
+      "draw": "翻开一张牌",
       "opening": "最初的疑问",
       "clue": "解读的线索",
       "finale": "最后一幕"
@@ -17877,13 +17882,13 @@
     },
     "emoi_omikuji_v2_html": {
       "fallbackTitle": "Emoi御神签",
-      "tagline": "从签筒中抽出今日的一签，读一段回顾当天的寄语。",
-      "premiumIntro": "从签筒中抽出今日的一签，读一段回顾当天的寄语。",
+      "tagline": "从签筒中抽出今天的一签，读一段韩语签文，回顾今天的心情。",
+      "premiumIntro": "从签筒中抽出今天的一签，读一段韩语签文，回顾今天的心情。",
       "fallbackCta": "抽取今日一签",
       "premiumOutcomes": {
         "0": "结果仅作轻松参考，重要决定请结合自己的实际情况考虑。"
       },
-      "headline": "从签筒中抽出今日的一签，读一段回顾当天的寄语。",
+      "headline": "从签筒中抽出今天的一签，读一段韩语签文，回顾今天的心情。",
       "badge": "今日一签"
     },
     "saju_fpti": {

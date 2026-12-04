@@ -55,9 +55,11 @@ test('동시 예약·중복 재시도에서도 하루 질문 30개를 넘기지 
   await reserveNeoCapacity(db,make('a'));
   expect(db.rows.find(row=>row._id==='2026-10-16').used).toBe(30);
 });
-test('신규 상품만 비동기 제공 영수증을 사용한다', () => {
+test('네오 직접 답변과 자동 생성 상담의 실제 제공 방식을 구별한다', () => {
   expect(buildReceiptEmail({featureKey:NEO_EMAIL_FEATURE}).html).toContain('네오 직접 검수 후 이메일 답변');
-  expect(buildReceiptEmail({featureKey:'neo-operation-room-consultation'}).html).toContain('결제 승인 직후');
+  const automatic = buildReceiptEmail({featureKey:'neo-operation-room-consultation'}).html;
+  expect(automatic).toContain('상담 결과는 생성이 완료된 후 확인');
+  expect(automatic).not.toContain('네오 직접 검수 후 이메일 답변');
 });
 
 

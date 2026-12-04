@@ -4,6 +4,19 @@ import {readFileSync,existsSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
 import {consultationStories,storyBenefits} from '../../lib/brand/consultation-stories.mjs';
 import {consultationWebtoons} from '../../lib/brand/consultation-webtoons.mjs';
+import {entryCuts} from '../../lib/brand/entry-webtoon.mjs';
+import {webtoonAvifSrcSet} from '../../app/components/webtoon/avif-src-set.mjs';
+import sharp from 'sharp';
+
+test('responsive entry art advertises its encoded width, including portrait originals', async () => {
+  for (const {image} of entryCuts().filter(cut => cut.image)) {
+    for (const candidate of webtoonAvifSrcSet(image.src, [640, 1080], image.w).split(', ')) {
+      const [url, descriptor] = candidate.split(' ');
+      const {width} = await sharp('public' + url).metadata();
+      assert.equal(descriptor, `${width}w`, url);
+    }
+  }
+});
 
 const LEAD_WORKS=new Set(['tea','neo','love-secret','heukwol','fusion']);
 import {RECORD_SERVICES} from '../../lib/records/service-registry.js';

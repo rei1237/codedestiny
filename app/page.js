@@ -94,6 +94,7 @@ export default function HomePage() {
       </header>
 
       <main className={styles.stage}>
+        <div className={IS_APP_BUILD ? styles.nativeSpread : styles.entrySpread}>
         {IS_APP_BUILD ? <div className={styles.head}>
           <h1 id="homeCardTitle" className={styles.title}><NativeHomeText>꿀꿀 운세에서 어떤 운세를 만나볼까요?</NativeHomeText></h1>
           <p className={styles.lead}><NativeHomeText>마음이 향하는 상담 공간을 골라보세요.</NativeHomeText></p>
@@ -128,6 +129,7 @@ export default function HomePage() {
             </li>;
           })}
         </ul>
+        </div>
         {!IS_APP_BUILD && <div id="home-consent-slot" className={styles.consentSlot} />}
         {IS_APP_BUILD && <section className={styles.nativeMasters} aria-labelledby="nativeMastersTitle">
           <Image src="/images/home/fusion-signature-masters-600.webp" alt="" width={600} height={400} />

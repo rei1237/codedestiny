@@ -62,11 +62,17 @@ test('the shelf keeps the most recently read episode separate from the latest pu
   const latest = win.document.querySelector('[data-serial-latest]');
   const resume = win.document.querySelector('[data-serial-resume]');
   assert.equal(latest.pathname, latestEpisode.href);
+  assert.equal(latest.hash, '');
   assert.equal(resume.hidden, false);
   assert.equal(resume.pathname, PROLOGUE.href);
+  assert.equal(resume.hash, '#p-04');
   assert.equal(resume.textContent, 'Continue episode 1, page 4');
   assert.equal(latest.textContent, 'Read the latest episode (2)');
   assert.equal(resume.dataset.cdOriginText, '1화 4쪽 이어보기');
+  win.localStorage.setItem('cd:webtoon:last-read', 'cd:webtoon:yeoni-s1-ep2:page');
+  win.dispatchEvent(new win.Event('pageshow'));
+  assert.equal(resume.pathname, latestEpisode.href);
+  assert.equal(resume.hash, '#p-02');
   win.localStorage.setItem(progressKey, String(PROLOGUE.pages.length));
   win.localStorage.setItem('cd:webtoon:yeoni-s1-ep2:page', '-1');
   win.dispatchEvent(new win.Event('pageshow'));

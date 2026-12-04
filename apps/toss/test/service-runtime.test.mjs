@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {fileURLToPath} from 'node:url';
 import {createServiceFetch} from '../service/transport.mjs';
-import serviceCompat,{screenDeckManifest,localBrandFonts,sampleIntroductionArt,responsiveIntroductionArt,isTea640Reference,isYeongnyangi640Reference} from '../service/vite-service.mjs';
+import serviceCompat,{screenDeckManifest,localBrandFonts,sampleIntroductionArt,responsiveIntroductionArt,isTea640Reference,isYeongnyangi640Reference,privateNeoMethodArtWidth} from '../service/vite-service.mjs';
 import {readFile} from 'node:fs/promises';
 import {geocodePlace} from '../../../worker/lib/geocode.js';
 
@@ -38,6 +38,14 @@ test('only the known tea 640px dynamic path is narrowed',()=>{
  assert.equal(isTea640Reference('/images/service-introductions/tea-${mode}-640.webp'),true);
  assert.equal(isTea640Reference('/images/service-introductions/tea-${mode}-960.webp'),false);
  assert.equal(isTea640Reference('/images/service-introductions/tea-saju-640.webp'),false);
+});
+
+test('the private Neo method cards include their current mobile and desktop image templates',async()=>{
+ const page=await readFile(new URL('../../../src/features/neo-war-room/NeoOperationRoomPage.tsx',import.meta.url),'utf8');
+ const dynamic=page.match(/\/neo-operation-room\/methods\/\$\{[^}]+\}-[\w-]+\.webp/g);
+ assert.deepEqual(dynamic.map(privateNeoMethodArtWidth),['320','640']);
+ assert.equal(privateNeoMethodArtWidth('/neo-operation-room/methods/vedic-textless-v2-640.webp'),undefined);
+ assert.equal(privateNeoMethodArtWidth('/neo-operation-room/methods/${mode}-640.webp'),undefined);
 });
 
 test('only the known Yeongnyangi 640px template is narrowed',()=>{

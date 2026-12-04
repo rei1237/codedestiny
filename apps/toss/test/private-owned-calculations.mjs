@@ -19,7 +19,15 @@ export async function verifyOwnedCalculations(origin,context){
   const terrain=page.locator('details').filter({hasText:'제3장 · 27수 지형에서의 내 자리'});await terrain.locator('summary').click();assert.equal(await terrain.locator('p b').count(),27);assert.equal(await page.locator('details.paper').count(),5);await capture('mansion-vvip');
   await open('나크샤트라 지배성 리포트');await page.getByLabel('출생 프로필').selectOption('mock-profile');await page.getByRole('button',{name:'리포트 펼치기'}).click();await page.locator('details.paper').first().waitFor();assert.equal(await page.locator('details.paper').count(),11);await capture('mansion-lord');
   await open('나크샤트라 다샤 인생지도');await page.getByLabel('출생 프로필').selectOption('mock-profile');await page.getByRole('button',{name:'리포트 펼치기'}).click();
-  const timeline=page.getByRole('region',{name:'다샤 시기별 주기'});await timeline.waitFor();const periods=await timeline.locator('details').count();assert.ok(periods>=9);assert.equal(await timeline.locator('ul li').count(),periods*9);await capture('mansion-dasha');
+  const timeline=page.getByRole('region',{name:'다샤 시기별 주기'});await timeline.waitFor();
+  const periods=timeline.locator('details');
+  const ranges=await periods.evaluateAll(rows=>rows.map(row=>Array.from(row.querySelectorAll('ul li > :first-child'),span=>span.textContent.trim())));
+  // Only subperiods inside this 120-year birth window belong in the report.
+  assert.deepEqual(ranges.map(row=>row.length),[7,9,9,9,9,9,9,9,9,3]);
+  const dates=ranges.flat().map(range=>range.split(' ~ '));
+  assert.equal(dates[0][0],'1990-01-01');assert.equal(dates.at(-1)[1],'2110-01-01');
+  for(let i=1;i<dates.length;i++)assert.equal(dates[i][0],dates[i-1][1],'consecutive subperiods share their boundary');
+  await capture('mansion-dasha');
   console.log('PASS private four mansion reports: owned profile, 60 days, 27 mansions, five/eleven chapters, full dasha timeline');
 
   await open('오늘의 운세');const systems=page.getByRole('region',{name:'네 체계의 운세'});await systems.getByLabel('상담 프로필').selectOption('mock-profile');

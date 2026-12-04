@@ -721,7 +721,7 @@ window.__cdServiceRegistry = [
     name: "주역 거북점",
     question: "지금은 나아갈 때일까, 물러설 때일까?",
     desc: "64괘 · 3000년 지혜",
-    href: "/oracle/juyuk/",
+    href: "/ggulggul/?action=openJuyukModal",
     featureKey: "openJuyukModal",
     price: "무료",
     purposes: ["life", "self"],

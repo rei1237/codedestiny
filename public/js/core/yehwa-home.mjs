@@ -15,13 +15,15 @@ function mountFeaturedCarousel(root, signal) {
   const panel = region.querySelector('#deck-panel');
   const shortcuts = region.querySelector('.deck-shortcuts');
   const concerns = root.querySelector('.yh-more-consults');
-  let mode = 'fortune';
+  const back = region.querySelector('.deck-back');
+  let mode = 'featured';
+  let backTransition;
   let cardTransition;
   const titleOf = card => card.querySelector('h3, .basic-fortune-cover strong');
   const motion = win.matchMedia('(prefers-reduced-motion: reduce)');
   let index = 0, paused = motion.matches, hovering = false, visible = true, timer;
   const eligible = () => cards.filter(card =>
-    card.hasAttribute('data-deck-basic') === (mode === 'fortune') &&
+    (mode === 'featured' || card.hasAttribute('data-deck-basic') === (mode === 'fortune')) &&
     (!card.hasAttribute('data-cd-korean-only') || doc.documentElement.lang.startsWith('ko')));
   function updateChoices() {
     choice.replaceChildren(...eligible().map((card, position) => {
@@ -35,34 +37,53 @@ function mountFeaturedCarousel(root, signal) {
   function schedule() {
     win.clearTimeout(timer);
     const active = eligible()[index];
-    if (!active || paused || hovering || !visible || doc.hidden || choice === doc.activeElement || active.contains(doc.activeElement) || active.querySelector('details[open]')) return;
+    if (!active || paused || hovering || !visible || doc.hidden || (region.contains(doc.activeElement) && doc.activeElement !== play) || active.querySelector('details[open]')) return;
     timer = win.setTimeout(() => show(index + 1), 6500);
   }
   function show(next, animate = true, drawn = false) {
     const slides = eligible();
     if (!slides.length) return;
     cardTransition?.cancel();
-    index = (next + slides.length) % slides.length;
+    backTransition?.cancel();
+    back.hidden = true;
+    index = Math.max(0, Math.min(next, slides.length - 1));
+    if (index === slides.length - 1) paused = true;
     cards.forEach(card => {
       card.hidden = card !== slides[index];
-      card.toggleAttribute('data-moonlit-draw', drawn && !card.hidden);
+      card.toggleAttribute('data-moonlit-draw', drawn && !motion.matches && !card.hidden);
     });
     choice.value = String(index);
     if (animate && !motion.matches && slides[index].animate) {
-      cardTransition = slides[index].animate([
-        {opacity: drawn ? 0.72 : 0.86, transform: drawn ? 'perspective(900px) translateY(10px) rotateY(-8deg)' : 'none'},
-        {opacity: 1, transform: 'perspective(900px) translateY(0) rotateY(0) rotate(0)'}
-      ], {duration: 480, easing: 'cubic-bezier(.2,.76,.24,1)'});
+      const front = slides[index];
+      if (drawn) {
+        // Two faces share the same axis and easing, meeting exactly edge-on.
+        const timing = {duration: 1320, easing: 'cubic-bezier(.42,0,.2,1)'};
+        back.hidden = false;
+        backTransition = back.animate([
+          {transform: 'perspective(1100px) rotateY(0deg)'}, {transform: 'perspective(1100px) rotateY(180deg)'}
+        ], timing);
+        backTransition.onfinish = () => { back.hidden = true; };
+        cardTransition = front.animate([
+          {transform: 'perspective(1100px) rotateY(-180deg)'}, {transform: 'perspective(1100px) rotateY(0deg)'}
+        ], timing);
+      } else {
+        cardTransition = front.animate([
+          {opacity: .72, transform: 'translateY(4px)'}, {opacity: 1, transform: 'translateY(0)'}
+        ], {duration: 480, easing: 'ease-out'});
+      }
     }
     counter.textContent = (index + 1) + ' / ' + slides.length;
     play.querySelector('[data-slide-pause-label]').hidden = paused;
     play.querySelector('[data-slide-play-label]').hidden = !paused;
+    controls.querySelector('[data-slide-prev]').disabled = index === 0;
+    controls.querySelector('[data-slide-next]').disabled = index === slides.length - 1;
     controls.hidden = slides.length < 2;
     schedule();
   }
   const on = (el, event, fn, options = {}) => el.addEventListener(event, fn, { ...options, signal });
   function selectMode(nextMode) {
     mode = nextMode;
+    paused = motion.matches || mode !== 'featured';
     for (const tab of tabs) {
       const selected = tab.dataset.deckMode === mode;
       tab.setAttribute('aria-selected', String(selected));
@@ -85,30 +106,44 @@ function mountFeaturedCarousel(root, signal) {
     on(tab, 'keydown', event => {
       if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
       event.preventDefault();
-      const target = event.key === 'Home' ? tabs[0] : event.key === 'End' ? tabs[1] : tabs.find(other => other !== tab);
+      const target = event.key === 'Home' ? tabs[0] : event.key === 'End' ? tabs.at(-1) : tabs[(tabs.indexOf(tab) + (event.key === 'ArrowLeft' ? -1 : 1) + tabs.length) % tabs.length];
       selectMode(target.dataset.deckMode);
       target.focus();
     });
   }
   on(win, 'hashchange', revealHash);
-  on(choice, 'change', () => show(Number(choice.value)));
+  on(choice, 'change', () => { paused = true; show(Number(choice.value)); });
   on(draw, 'click', () => {
     const count = eligible().length;
-    if (count > 1) show(index + 1 + Math.floor(Math.random() * (count - 1)), true, true);
+    paused = true;
+    if (count > 1) show((index + 1 + Math.floor(Math.random() * (count - 1))) % count, true, true);
   });
   on(controls, 'click', event => {
     const button = event.target.closest('button');
     if (!button) return;
-    if (button === play) { paused = !paused; show(index, false); }
-    else show(index + (button.hasAttribute('data-slide-next') ? 1 : -1));
+    if (button === play) {
+      paused = !paused;
+      show(!paused && index === eligible().length - 1 ? 0 : index, false);
+    } else {
+      paused = true;
+      show(index + (button.hasAttribute('data-slide-next') ? 1 : -1));
+    }
   });
   on(region, 'pointerenter', event => { hovering = event.pointerType === 'mouse'; schedule(); });
   on(region, 'pointerleave', () => { hovering = false; schedule(); });
   on(region, 'focusin', schedule);
   on(region, 'focusout', () => win.queueMicrotask(schedule));
+  on(region, 'click', event => {
+    if (event.target.closest('.yh-featured-grid a, .yh-featured-grid summary')) {
+      paused = true;
+      play.querySelector('[data-slide-pause-label]').hidden = true;
+      play.querySelector('[data-slide-play-label]').hidden = false;
+      schedule();
+    }
+  });
   on(region, 'toggle', schedule, { capture:true });
   on(doc, 'visibilitychange', schedule);
-  on(motion, 'change', () => { paused = motion.matches; show(index); });
+  on(motion, 'change', () => { paused = true; show(index, false); });
   let language = doc.documentElement.lang;
   const lang = new win.MutationObserver(() => {
     if (language === doc.documentElement.lang) return;
@@ -131,13 +166,14 @@ function mountFeaturedCarousel(root, signal) {
     region.removeAttribute('data-carousel-ready');
     cards.forEach(card => { card.hidden = false; card.removeAttribute('data-moonlit-draw'); });
     cardTransition?.cancel();
+    backTransition?.cancel(); back.hidden = true;
     controls.hidden = true; modes.hidden = true; shortcuts.hidden = false; concerns.hidden = false; concerns.open = false;
     panel.removeAttribute('role'); panel.removeAttribute('aria-labelledby');
   });
   modes.hidden = false;
   panel.setAttribute('role', 'tabpanel');
   picker.hidden = false;
-  selectMode('fortune');
+  selectMode('featured');
   revealHash();
 }
 

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import { FUSION_FOLLOWUP_LIMIT } from '../worker/lib/fusion-followup.js';
 import {
   createMemoryFusionFortuneStore, generateFusionFortuneRequest, countFusionFortuneVisibleText,
 } from '../worker/lib/fusion-fortune.js';
@@ -47,7 +48,8 @@ try {
       if (url.pathname.startsWith('/api/')) {
         requests.push({ width, path: url.pathname, query: url.search, method: route.request().method() });
         let body = { ok: true };
-        if (url.pathname === '/api/auth/me') body.user = { id: args.userId, _id: args.userId, nickname: '모의 사용자' };
+        if (url.pathname === '/api/fusion-fortune/follow-up' && route.request().method() === 'GET') body = { ok:true, limit:FUSION_FOLLOWUP_LIMIT, exchanges:[], pending:null };
+        else if (url.pathname === '/api/auth/me') body.user = { id: args.userId, _id: args.userId, nickname: '모의 사용자' };
         else if (url.pathname === '/api/fusion-fortune/result') body = url.searchParams.has('id')
           ? { ok: true, consultation: { id: 'af-saved', requestId: args.requestId, status: 'completed', stage: 2, result, qualityTier: 'full' } }
           : { ok: true, consultations: [] };
@@ -99,7 +101,8 @@ try {
       const url = new URL(route.request().url());
       if (!url.pathname.startsWith('/api/')) return url.origin === new URL(base).origin ? route.continue() : route.abort();
       let body = { ok: true };
-      if (url.pathname === '/api/auth/me') body.user = { id: args.userId, _id: args.userId, nickname: '모의 사용자' };
+      if (url.pathname === '/api/fusion-fortune/follow-up' && route.request().method() === 'GET') body = { ok:true, limit:FUSION_FOLLOWUP_LIMIT, exchanges:[], pending:null };
+      else if (url.pathname === '/api/auth/me') body.user = { id: args.userId, _id: args.userId, nickname: '모의 사용자' };
       else if (url.pathname === '/api/fusion-fortune/status') body = { ok: true, isLoggedIn: true, canGenerate: true, nextAction: 'generate', pricing: { featureKey: 'fusion-fortune-consultation' } };
       else if (url.pathname === '/api/fusion-fortune/result') {
         if (url.searchParams.has('pending')) {

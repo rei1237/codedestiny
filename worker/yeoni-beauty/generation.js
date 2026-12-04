@@ -1,4 +1,4 @@
-import { buildAuraLetter } from './aura.js';
+import { AURA_CONTENT_VERSION, AURA_EDITION, buildAuraLetter } from './aura.js';
 import {
   buildYeoniBeautyAiInput,
   parseYeoniBeautyPreferences,
@@ -197,13 +197,16 @@ function snapshotHash(result, preferences, theme, plan) {
 export function generateAuraResult({ preferences, theme, aura }) {
   const result = buildAuraLetter(theme, aura, preferences);
   if (!result) return {};
-  const plan = {edition: 'aura-v4'};
+  const plan = {edition: AURA_EDITION};
   return {result, plan:{...plan,resultHash:snapshotHash(result,preferences,theme,{...plan,aura})}};
 }
 
 export function isSavedBeautyResult(result, { preferences, theme, aura, plan } = {}) {
-  if (result?.version === 4) return Boolean(aura && plan?.edition === 'aura-v4'
-    && result.contentVersion === 'yeoni-aura-v4' && plan.resultHash === snapshotHash(result,preferences,theme,{edition:'aura-v4',aura}));
+  if (result?.version === 4) {
+    // Saved v4 orders keep their original edition; v5 adds the mood and handmade chapters.
+    const edition = result.contentVersion === 'yeoni-aura-v4' ? 'aura-v4' : result.contentVersion === AURA_CONTENT_VERSION ? AURA_EDITION : null;
+    return Boolean(aura && edition && plan?.edition === edition && plan.resultHash === snapshotHash(result,preferences,theme,{edition,aura}));
+  }
   if (result?.version === 3) {
     if (!theme || !plan || typeof plan.resultHash !== 'string' || result.contentVersion !== 'yeoni-beauty-letter-v3') return false;
     const { resultHash, ...originalPlan } = plan;

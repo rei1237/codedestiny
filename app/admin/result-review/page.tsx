@@ -8,7 +8,8 @@ import { getAdminApiBase, AdminApiError } from "../_lib/admin-api";
 type Item = {product:string; id:string; date:string};
 type Page = {items:Item[]; next:string|null};
 type Detail = {chapters:{title:string; paragraphs:string[]}[]|null; reason:string|null; language:string|null;
-  promptVersion:string|null; evidence:{saved:boolean; library:boolean; mail:boolean; viewed:boolean}};
+  promptVersion:string|null; model:string|null; chapterRetries:number|null;
+  evidence:{saved:boolean; library:boolean; mail:boolean; viewed:boolean}};
 const brandName = (brand:string) => brand === "yn" ? "영냥이" : "꿀꿀운세";
 const catalog = (id:string) => reviewProducts.find(p => p.id === id);
 const api = "/api/admin/result-review";
@@ -78,6 +79,8 @@ function Reader({item,close}:{item:Item;close:()=>void}) {
     <h2 className="text-xl font-semibold">{catalog(item.product)?.name}</h2>
     {!value ? <p role="status">{read?.error || "결과 확인 중"}</p> : <>
       <p>언어 {value.language || "기록 없음"} · 프롬프트 버전 {value.promptVersion || "기록 없음"}</p>
+      {value.model && <p className="break-words">결과에 기록된 모델 {value.model}</p>}
+      {value.chapterRetries != null && <p>기록된 챕터 재시도 {value.chapterRetries}회</p>}
       <p>{[value.evidence.saved && "저장 완료",value.evidence.library && "고객 보관함 제공",value.evidence.mail && "안내 메일 발송 확인",value.evidence.viewed && "고객 열람 확인"].filter(Boolean).join(" · ")}</p>
       {value.chapters ? <PrivateReading chapters={value.chapters}/> : <p role="status">{value.reason === "privacy" ? "이 기록은 식별정보를 안전하게 가릴 수 없어 본문을 숨겼습니다." : "검수할 수 있는 형식의 최종 본문이 보관되어 있지 않습니다."}</p>}
     </>}

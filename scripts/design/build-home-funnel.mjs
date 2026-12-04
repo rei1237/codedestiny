@@ -173,8 +173,7 @@ const signatureProducts = [
     className: 'love',
     href: '/love-secret-ai/',
     title: '연애 비책',
-    question: '마음부터 들려주세요. 두 분 사이의 거리는 서한비가 재어 드릴게요.',
-    popupCopy: '두 사람 사이의 거리와 반복되는 관계 패턴을 함께 살펴보세요.',
+    popupCopy: '내가 사랑을 표현하는 방식을 사주로 읽어요. 상대의 생년월일을 더하면 두 사람의 궁합도 함께 살펴봐요.',
     image: '/images/home/love-secret-masters-v1-1200.webp',
     imageSrcset: '/images/home/love-secret-masters-v1-600.webp 600w, /images/home/love-secret-masters-v1-1200.webp 1200w',
     imageAlt: '달빛 찻집에서 찻잔을 든 연이와 관계 장부를 곁에 둔 서한비',
@@ -369,7 +368,7 @@ vars.myFortuneGuide = [
 vars.yehwaHome = renderYehwaHome(registryWindow.__cdServiceRegistry, {
   popularHtml: popularTop5BodyHtml(),
   consultationHtml: '<div class="cdh-slot" id="cdhFeatured"><div id="cdhSignatureSlot"><span id="homeSignature"></span>' + vars.signature + '</div></div>',
-  installHtml: "<aside class=\"cd-home-install-entry\" data-pwa-install-entry hidden aria-label=\"홈 화면에 추가\" lang=\"ko\" data-cd-no-trans><img src=\"/icons/moonlight-garden-v1-192.png\" width=\"48\" height=\"48\" alt=\"\" loading=\"lazy\"><div><strong>다음에도 바로 찾아오세요</strong><p>홈 화면의 아이콘으로 꿀꿀 운세를 열어요.</p></div><button type=\"button\" data-pwa-install>홈 화면에 추가하기</button></aside>",
+  installHtml: "<aside class=\"cd-home-install-entry\" data-pwa-install-entry hidden aria-label=\"홈 화면에 추가\" lang=\"ko\" data-cd-no-trans><img src=\"/icons/moonlight-garden-v1-48.png\" srcset=\"/icons/moonlight-garden-v1-96.png 2x, /icons/moonlight-garden-v1-192.png 4x\" width=\"48\" height=\"48\" alt=\"\" loading=\"lazy\"><div><strong>다음에도 바로 찾아오세요</strong><p>홈 화면의 아이콘으로 꿀꿀 운세를 열어요.</p></div><button type=\"button\" data-pwa-install>홈 화면에 추가하기</button></aside>",
   passHtml: '<link rel="stylesheet" href="/styles/public-reviews.css?v=build-000000000000"><section class="cd-public-reviews" data-service="ggulggul" data-public-review-service="ggulggul" data-cd-korean-only aria-labelledby="public-reviews-ggulggul">' + renderReviewShell('ggulggul') + '</section><script type="module" src="/js/core/public-reviews.js?v=build-000000000000"></script>' + '<div class="cdh-slot cdh-slot--pass" id="cdhPass"><div id="cdhPassSlot">' + vars.pass + '</div></div>',
 });
 let homeHtml = template.replace(/\{\{(\w+)\}\}/g, (_token, key) => {

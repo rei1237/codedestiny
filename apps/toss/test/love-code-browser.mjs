@@ -9,7 +9,11 @@ try{
  await ctx.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin===origin)return route.continue();if(route.request().method()==='POST')foreign.push(u.pathname);return route.abort();});
  const p=await ctx.newPage();p.setDefaultTimeout(25000);
  await p.goto(origin);await p.locator('.world-entry-ggulggul').click();await p.getByRole('button',{name:'전체 펼치기',exact:true}).click();await p.getByRole('button',{name:/^사주 리포트/}).click();
- await p.getByRole('button',{name:/러브 코드/}).click();
+ await p.getByRole('heading',{name:'사주 리포트'}).waitFor();
+ // The public directory excludes the full game shelf. The existing direct
+ // reading route still hosts the original character and matching experience.
+ assert.equal(await p.getByRole('button',{name:/러브 코드/}).count(),0);
+ await p.goto(origin+'/saju/love-simulation/');
  await p.getByRole('button',{name:'캐릭터 선택하기'}).click();
  assert.equal(await p.locator('article[aria-expanded]').count(),16);
  async function pick(){
@@ -34,5 +38,5 @@ try{
  await p.getByText('Saju Compatibility',{exact:true}).waitFor();
  assert.ok((await p.locator('body').innerText()).length>750);const layout=await p.evaluate(()=>({width:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll('body *')].filter(el=>el.getBoundingClientRect().right>360).slice(0,6).map(el=>[el.tagName,el.className,Math.round(el.getBoundingClientRect().right)])}));assert.equal(layout.width,360,JSON.stringify(layout));
  assert.deepEqual(foreign,[]);assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('toss-offline-fixture')).orders.length),0);
- console.log('PASS home → 16 original characters → guest login → own chart + partner calculation → Neo choices and personal ending.',scenes,'scenes');
+ console.log('PASS public directory keeps its limited game shelf; direct route → 16 original characters → guest login → own chart + partner calculation → Neo choices and personal ending.',scenes,'scenes');
 }finally{await browser.close();}

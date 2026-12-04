@@ -154,7 +154,7 @@
     "ms": "Baca semula konsultasi tersimpan di Ggulggul."
   },
   "home.helpEntry.contact": {
-    "ko": "문의하기",
+    "ko": "고객센터",
     "en": "Contact us",
     "ja": "お問い合わせ",
     "zh-CN": "联系我们",
@@ -168,7 +168,7 @@
     "ms": "Hubungi kami"
   },
   "home.helpEntry.contactNote": {
-    "ko": "이용 중 궁금한 점이나 오류를 알려주세요.",
+    "ko": "오류를 제보하거나 이용 문의를 남겨주세요.",
     "en": "Tell us about questions or problems.",
     "ja": "ご質問や不具合をお知らせください。",
     "zh-CN": "请告诉我们使用中的疑问或问题。",

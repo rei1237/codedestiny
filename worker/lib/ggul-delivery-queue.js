@@ -63,14 +63,17 @@ export async function enqueueGgulDelivery(env, { service, userId, recordId }, op
 async function publish(env, job, model = GgulDeliveryJob) {
   const at = new Date(), dispatchToken = randomUUID();
   const claim = await withMongoRetry(env, () => model.findOneAndUpdate({ _id: job._id, status: 'pending',
-    $or: [{ queuedUntil: null }, { queuedUntil: { $lte: at } }],
+    $and: [
+      { $or: [{ queuedUntil: null }, { queuedUntil: { $lte: at } }] },
+      { $or: [{ leaseUntil: null }, { leaseUntil: { $lte: at } }] },
+    ],
   }, { $set: { queuedUntil: new Date(at.getTime() + GGUL_LEASE_MS), dispatchToken } }, { new: true }).lean(), { retries: 0 });
   if (!claim) return true;
   try {
-    await env.GGUL_DELIVERY_QUEUE.send(messageBody(claim), { delaySeconds: Math.max(0, delay(job.nextAttemptAt) - 1) });
+    await env.GGUL_DELIVERY_QUEUE.send(messageBody(claim), { delaySeconds: Math.max(0, delay(claim.nextAttemptAt) - 1) });
     return true;
   } catch {
-    await withMongoRetry(env, () => model.updateOne({ _id: job._id, queuedUntil: claim.queuedUntil }, { $set: { queuedUntil: null } }), { retries: 0 });
+    await withMongoRetry(env, () => model.updateOne({ _id: job._id, dispatchToken }, { $set: { queuedUntil: null } }), { retries: 0 });
     console.warn('[ggul-delivery]', JSON.stringify({ jobId: job._id, service: job.service, code: 'PUBLISH_PENDING' }));
     return false;
   }
@@ -118,6 +121,8 @@ export async function consumeGgulDeliveryQueue(batch, env, options = {}) {
     try {
       job = await withMongoRetry(env, () => model.findById(id).lean());
       if (!job || job.status !== 'pending') { message.ack(); continue; }
+      // An older publication must not run, or enqueue a copy of, its successor.
+      if (message.body.dispatchToken && message.body.dispatchToken !== job.dispatchToken) { message.ack(); continue; }
       const due = Math.max(new Date(job.nextAttemptAt || 0).getTime(), new Date(job.leaseUntil || 0).getTime());
       if (due > Date.now()) {
         await env.GGUL_DELIVERY_QUEUE.send(messageBody(job), { delaySeconds: delay(due) });
@@ -125,9 +130,11 @@ export async function consumeGgulDeliveryQueue(batch, env, options = {}) {
       }
       token = randomUUID();
       job = await withMongoRetry(env, () => model.findOneAndUpdate({ _id: id, status: 'pending',
+        dispatchToken: job.dispatchToken ?? null, nextAttemptAt: job.nextAttemptAt ?? null,
         $or: [{ leaseUntil: null }, { leaseUntil: { $lte: new Date() } }],
       }, { $set: { leaseToken: token, leaseUntil: new Date(Date.now() + GGUL_LEASE_MS), queuedUntil: null } }, { new: true }).lean(), { retries: 0 });
-      if (!job) { message.retry({ delaySeconds: 30 }); continue; }
+      // The replacement publication, active owner, or durable outbox now owns this schedule.
+      if (!job) { message.ack(); continue; }
       const before = await read(env, job);
       let state = ggulDeliveryState(before), response;
       if (state === 'pending' && new Date(job.expiresAt).getTime() > Date.now()) {

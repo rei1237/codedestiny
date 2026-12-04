@@ -6,7 +6,8 @@ import type {DomainContext} from '../fortune/shared/contracts';
 export const CHAPTER_INPUT_TOKEN_TARGET=40000;
 export const TOKENS_PER_CHAR=.38;
 // 기준일 하루 근거 → 연도별 자미 표 → 하우스 표 → 각 → 월운 순서로 뺀다. 한 체계의 마지막 fact 는 남긴다.
-export const FACT_LADDER=[/^today/,/^yearlyTimeline$/,/^houseCusps$/,/^houses$/,/^aspects$/,/^monthlyLuck$/];
+// 2026-12-03: 명리 판단 패킷(sajuJudgement)은 저장 fact 에서 다시 만들 수 있는 가장 새 요약이라 가장 먼저 내려놓는다.
+export const FACT_LADDER=[/^sajuJudgement$/,/^today/,/^yearlyTimeline$/,/^houseCusps$/,/^houses$/,/^aspects$/,/^monthlyLuck$/];
 // 2026-11-18: 사주 대운 해석(saju/cycle-evidence.ts)은 주기마다 수천 자다. 사다리 뒤에도 넘으면 fact 를 빼지 않고
 // 해석만 줄인다: 현재가 아닌 주기의 interpretation → 남은 interpretation 의 세운(annual) 행. 이름·기간은 남는다.
 const CYCLE_FACTS=/^(majorLuck|questionTiming)$/;
