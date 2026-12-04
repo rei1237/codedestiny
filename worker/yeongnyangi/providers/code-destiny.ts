@@ -41,7 +41,7 @@ export function chapterOutputTokenBudget(requested?: number, version?: string): 
 }
 
 export class CodeDestinyProvider implements LLMProvider {
-  receipt?: {provider:string;model:string;finishReason:string;inputTokens:number|null;outputTokens:number|null;estimated:boolean|null;thinkingTokens:number|null;durationMs:number;maxOutputTokens:number;status:number|null;modelFallback?:string;unbilled?:true;usedLifeHistory?:true};
+  receipt?: {provider:string;model:string;finishReason:string;inputTokens:number|null;cachedInputTokens?:number;outputTokens:number|null;estimated:boolean|null;thinkingTokens:number|null;durationMs:number;maxOutputTokens:number;status:number|null;modelFallback?:string;unbilled?:true;usedLifeHistory?:true};
   constructor(private env: Record<string, unknown>, private logContext: Record<string, unknown> = {},
     private cacheContext: {owner?:string;skipRead?:boolean;historyReader?:()=>Promise<any>}={},
     // The order's tier timeout (chapterTimeoutMs); orders without the policy marker keep CHAPTER_TIMEOUT_MS.
@@ -120,7 +120,7 @@ export class CodeDestinyProvider implements LLMProvider {
     const model=modelFallback?GEMINI_PROSE_MODEL:this.model;
     if(!response.ok&&response.error==='LLM_CONTENT_BLOCKED')throw new FortuneError('LLM_CONTENT_BLOCKED',422);
     this.receipt={provider:response.provider || 'gemini',model:response.model || model || 'gemini-2.5-flash',
-      finishReason:response.finishReason || '',inputTokens:response.usage?.inputTokens ?? null,outputTokens:response.usage?.outputTokens ?? null,
+      finishReason:response.finishReason || '',inputTokens:response.usage?.inputTokens ?? null,...(response.usage?.cachedInputTokens?{cachedInputTokens:response.usage.cachedInputTokens}:{}),outputTokens:response.usage?.outputTokens ?? null,
       estimated:response.usage?Boolean(response.usage.estimated):null,thinkingTokens:response.usage?.thinkingTokens ?? null,
       durationMs:Date.now()-startedAt,maxOutputTokens:cap,...(history?{usedLifeHistory:true as const}:{}),status:'status' in response?response.status:null,...(modelFallback?{modelFallback}:{}),
       // Gemini refused before writing (429, 5xx, retired 404): failChapter hands the attempt back (capped).
