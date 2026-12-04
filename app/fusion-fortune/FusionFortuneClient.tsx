@@ -2775,7 +2775,8 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
             completed: Number(streamPayload.completedGroups) || 0,
             // 서버가 단계별 묶음 수를 보낸다(1단계 6 · 2단계 3). 없을 때만 그 기본값을 쓴다.
             total: Number(streamPayload.totalGroups) || (stage === 2 ? 3 : 6),
-            label: fusionStages.find((stage) => stage.key === streamPayload.group)?.label || "",
+            // v3 심화 묶음(sajuDepth 등)은 그 체계 단계 이름으로 보인다.
+            label: fusionStages.find((stage) => stage.key === String(streamPayload.group || "").replace(/Depth$/, ""))?.label || "",
             phase: String(streamPayload.phase || "compose"),
           });
           if (stage === 2) setStageStates((current) => ({ ...current, fusion: "active" }));

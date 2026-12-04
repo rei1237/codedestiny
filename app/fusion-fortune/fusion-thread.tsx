@@ -10,6 +10,7 @@
 import Image from "next/image";
 import type { FusionTarotCard, FusionCrossCheck } from "./ExpertEvidence";
 import type { CSSProperties, ReactNode } from "react";
+import { FUSION_DEPTH_CHAPTERS } from "@/lib/fusion-premium-report";
 import { FUSION_CORE_ORB, FUSION_ORB_BY_KEY, type FusionSystemKey } from "./fusionOrbs";
 import type { FusionVisualizationData } from "./FusionVisualization";
 import type { FusionSharedCopy } from "./_lib/copy";
@@ -29,7 +30,14 @@ export type FinalVerdict = {
 /** v2 영역별 장 — lib/fusion-premium-report.js FUSION_DOMAIN_CHAPTERS 순서와 같다. 시도를 다 써도 빠질 수 있어 선택값이다. */
 export const DOMAIN_SECTION_KEYS = ["natureSection", "lifeCycleSection", "loveSection", "marriageSection", "wealthSection", "careerSection", "healthSection", "relationsSection"] as const;
 export type DomainSectionKey = (typeof DOMAIN_SECTION_KEYS)[number];
-export type Result = Record<"sajuSection" | "ziweiSection" | "vedicSection" | "sukuyoSection" | "astrologySection" | "tarotSection" | "integratedReading", Section> & Partial<Record<DomainSectionKey, Section>> & {
+/** 초융합 v3 체계 심화 장(FUSION_DEPTH_CHAPTERS). 그 체계 장 바로 뒤에 놓는다. v2·옛 저장본에는 없어 장 목록이 그대로다. */
+export const DEPTH_SECTION_KEYS = ["sajuDepthSection", "ziweiDepthSection", "vedicDepthSection", "sukuyoDepthSection", "astrologyDepthSection", "tarotDepthSection"] as const;
+export type DepthSectionKey = (typeof DEPTH_SECTION_KEYS)[number];
+/** 체계 장 키 → 그 체계의 심화 장 키. 체계 장이 아니면 undefined. */
+export const depthKeyAfter = (key: string): DepthSectionKey | undefined => DEPTH_SECTION_KEYS.find((depth) => depth === key.replace(/Section$/, "DepthSection"));
+/** 심화 장 짧은 이름("사주 심화"). v3 는 한국어 목소리 보고서에만 저장된다. */
+export const depthShortLabel = (key: DepthSectionKey) => (FUSION_DEPTH_CHAPTERS.find((chapter: { key: string }) => chapter.key === key)?.label || "").split(" · ")[0];
+export type Result = Record<"sajuSection" | "ziweiSection" | "vedicSection" | "sukuyoSection" | "astrologySection" | "tarotSection" | "integratedReading", Section> & Partial<Record<DomainSectionKey | DepthSectionKey, Section>> & {
   reportVersion?: string;
   consultationPlan?: { version: string; question: string; questions: { id: string; title: string }[] };
   expertMeta?: { version: string; identity?: string; locale: string; complete: boolean; pendingStage: 1 | 2 };
