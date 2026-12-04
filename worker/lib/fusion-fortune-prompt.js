@@ -1007,7 +1007,13 @@ function fusionCouncilV3Tail(context, group, prior, referenceDate) {
   if (group.keys.includes("finalVerdict")) return councilVerdictTail(fusionCouncilEvidenceFor(context, prior || {}), prior?.council, group.keys);
   return councilFocusLines(group.keys);
 }
-/** v3 전송 스키마: 의견·회의 칸의 열거값과 개수 상한. 근거 경로(evidenceIds)에는 열거를 걸지 않는다(예산). */
+/**
+ * v3 전송 스키마: 의견 칸의 열거값과 개수 상한, 회의 칸은 화자 열거만. 근거 경로(evidenceIds)에는 열거를 걸지 않는다(예산).
+ * 🔴 2026-12-04 실호출: 통합 묶음(enum 1,767자 + 회의 turns min/max·domain enum·split max)이 Flash 400 "too many states" 를
+ *    돌려줬다(통과 기록 상한 1,656자). 회의의 domain·개수는 normalizeFusionCouncil 이 잘라 맞추므로 스키마에서 뺀다.
+ *    의견·회의를 더한 뒤 이 예산을 넘으면 소챕터 근거 경로 enum 을 프롬프트 목록으로 옮긴다.
+ */
+export const FUSION_COUNCIL_V3_ENUM_CHAR_BUDGET = 1500;
 function fusionCouncilV3Schema(geminiSchema, group) {
   for (const system of group.stage === 1 ? group.systems : []) {
     const opinions = geminiSchema.properties[`${system}Section`]?.properties?.opinions;
@@ -1019,11 +1025,7 @@ function fusionCouncilV3Schema(geminiSchema, group) {
   }
   const council = geminiSchema.properties.council;
   if (council) {
-    council.properties.turns.minItems = 4; council.properties.turns.maxItems = COUNCIL_LIMITS.turns;
     council.properties.turns.items.properties.speaker.enum = [...COUNCIL_SPEAKERS];
-    council.properties.turns.items.properties.domain.enum = [...COUNCIL_DOMAINS];
-    council.properties.split.maxItems = COUNCIL_LIMITS.split;
-    council.properties.split.items.properties.domain.enum = [...COUNCIL_DOMAINS];
   }
 }
 function buildExpertGroupPrompt(context, group, prior, extraInstruction, schemaInPrompt = true, referenceDate = new Date(), shinsalFacts = "") {
@@ -1139,9 +1141,20 @@ function buildExpertGroupPrompt(context, group, prior, extraInstruction, schemaI
   }
   // 🔴 v3 지시는 userPrompt 맨 끝에만 붙인다 — 접두사·v2 바이트는 그대로다.
   if (councilV3) {
+    fusionCouncilV3Schema(geminiSchema, group);
+    // 의견·회의 enum 을 더한 뒤 다시 예산을 잰다(v2 예산 검사는 그 전에 돈다).
+    if (fusionGeminiSchemaEnumChars(geminiSchema) > FUSION_COUNCIL_V3_ENUM_CHAR_BUDGET) {
+      const references = new Set();
+      for (const key of group.keys) {
+        const evidence = geminiSchema.properties[key]?.properties?.subchapters?.items?.properties?.evidenceKeys?.items;
+        if (!evidence?.enum) continue;
+        evidence.enum.forEach((ref) => references.add(ref));
+        delete evidence.enum;
+      }
+      if (references.size) userPrompt += `\n\n소챕터 evidenceKeys는 아래 근거 경로 목록에서만 그대로 골라 적는다. 목록에 없는 경로를 만들지 않는다.\n${JSON.stringify([...references])}`;
+    }
     const tail = fusionCouncilV3Tail(context, group, prior, referenceDate);
     if (tail) userPrompt += `\n\n${tail}`;
-    fusionCouncilV3Schema(geminiSchema, group);
   }
   return { systemPrompt: EXPERT_SYSTEM_PROMPT, userPrompt, promptPrefix: prefix, responseSchema, geminiSchema };
 }

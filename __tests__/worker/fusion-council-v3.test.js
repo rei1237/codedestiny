@@ -6,7 +6,7 @@ import { FUSION_PREMIUM_VERSION, FUSION_PREMIUM_V2, FUSION_PREMIUM_V3, FUSION_PR
 import { buildFusionCouncilEvidence, fusionCouncilEvidenceFor, normalizeFusionCouncil, normalizeSectionOpinions } from "../../lib/fusion-council/council-v3.mjs";
 import { FUSION_EXPERT_VERSION, fusionEvidenceReferences } from "../../worker/lib/fusion-expert-contract.js";
 import { FUSION_VOICE_KO, fusionCouncilVoiceDrift, fusionCouncilVoiceText, fusionVoiceText } from "../../worker/lib/expert-character-persona-text.js";
-import { buildFusionSectionGroupPrompt, fusionGroupsForStage } from "../../worker/lib/fusion-fortune-prompt.js";
+import { buildFusionSectionGroupPrompt, fusionGroupsForStage, fusionGeminiSchemaIssues, FUSION_COUNCIL_V3_ENUM_CHAR_BUDGET } from "../../worker/lib/fusion-fortune-prompt.js";
 import { createMemoryFusionFortuneStore, generateFusionFortuneRequest, generateFusionFortuneWithRealLLM } from "../../worker/lib/fusion-fortune.js";
 
 const systems = ["saju", "ziwei", "vedic", "sukuyo", "astrology", "tarot"];
@@ -56,6 +56,21 @@ describe("v3 prompt: same prefix, instructions appended at the end", () => {
     expect(council.properties.turns.items.properties.speaker.enum).not.toContain("saju");
     for (const group of allGroups(v3).filter((item) => item.id !== "integration")) {
       expect(buildFusionSectionGroupPrompt({ context: v3, group, priorSections: v3Prior }).geminiSchema.properties.council).toBeUndefined();
+    }
+  });
+  // 🔴 2026-12-04 실호출: 통합 묶음이 Flash 400 "too many states". 실제 근거 키 이름·개수로 v3 전송 스키마를 잰다.
+  it("keeps every v3 schema under the council enum budget with only the speaker enum on the council", () => {
+    const keys = { saju: ["usefulGod", "unfavorableGod", "majorLuck", "yearlyLuck", "natalInteractions", "seasonalBalance", "gyeokguk", "hiddenStemExposures"], ziwei: ["palaces", "lifePalace", "bodyPalace", "fourTransformations", "majorLuck", "minorLuck", "yearlyLuck", "sanFangSiZheng", "bureau"], vedic: ["lagna", "moon", "moonNakshatra", "houses", "transits", "dasha"], sukuyo: ["birth", "target", "targetDate", "dayFortune"], astrology: ["planets", "houseCusps", "houseSystem", "aspects", "ascendant", "midheaven", "transits"] };
+    const real = { ...v3, systems: { ...Object.fromEntries(Object.entries(keys).map(([system, list]) => [system, { expertEvidence: Object.fromEntries(list.map((key) => [key, "값"])) }])), tarot: { cards: [1, 2, 3, 4, 5, 6].map((n) => ({ name: `카드${n}`, orientation: "upright", positionKey: `p${n}`, meaningSummary: "시작" })) } } };
+    for (const group of allGroups(real)) {
+      const prompt = buildFusionSectionGroupPrompt({ context: real, group, priorSections: v3Prior, schemaInPrompt: false });
+      expect([group.id, fusionGeminiSchemaIssues(prompt.geminiSchema, { enumCharBudget: FUSION_COUNCIL_V3_ENUM_CHAR_BUDGET })]).toEqual([group.id, []]);
+      const council = prompt.geminiSchema.properties.council;
+      if (!council) continue;
+      expect(council.properties.turns.minItems).toBeUndefined();
+      expect(council.properties.turns.items.properties.domain.enum).toBeUndefined();
+      expect(council.properties.split.items.properties.domain.enum).toBeUndefined();
+      expect(prompt.userPrompt).toContain("saju.expertEvidence.gyeokguk");
     }
   });
 });
