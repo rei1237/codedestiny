@@ -2,7 +2,8 @@
    정본 CSS 한 장: `/` 는 app/components/PopularTop5.tsx 가 import, `/ggulggul/` 는 lib/marketing/yehwa-home.mjs 가 link 로 싣는다.
    첫 페인트부터 프레임·스켈레톤이 보이도록 모듈 늦은 주입을 쓰지 않는다(이전: js/core/popular-top5.mjs 의 <style> 주입). */
 .cd-pop5{
-  --pop5-paper:color-mix(in srgb,var(--cd-yehwa-ivory,#fdf6f0) 88%,var(--cd-surface,#fff));
+  /* 네오에서 예화 아이보리는 금색 장식이다. 읽는 면은 글자와 함께 전환되는 배경 토큰을 쓴다. */
+  --pop5-paper:color-mix(in srgb,var(--cd-bg) 88%,var(--cd-surface));
   --pop5-rose:color-mix(in srgb,var(--cd-accent-soft,#f6dbe3) 70%,var(--pop5-paper));
   position:relative;isolation:isolate;box-sizing:border-box;width:100%;margin:24px auto;max-width:30rem;
   padding:22px 18px 18px;border:1px solid var(--cd-yehwa-line,#c9a46a);border-radius:var(--cd-r-card,20px);
@@ -46,7 +47,7 @@ html:not([lang|=ko]) .cd-pop5{display:none!important}
 .cd-pop5__body{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px}
 .cd-pop5__name{min-width:0;font-size:1.0625rem;line-height:1.5;font-weight:600;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 .cd-pop5__tag{flex:0 0 auto;padding:1px 8px;border-radius:var(--cd-r-pill,999px);border:1px solid color-mix(in srgb,var(--cd-yehwa-line,#c9a46a) 80%,transparent);font-size:.75rem;line-height:1.5;font-weight:600;color:var(--cd-text-muted);background:transparent}
-.cd-pop5__arrow{flex:0 0 auto;color:var(--cd-yehwa-line-deep,#a97b3e);font-size:1.25rem;line-height:1}
+.cd-pop5__arrow{flex:0 0 auto;color:color-mix(in srgb,var(--cd-yehwa-line-deep) 75%,var(--cd-text));font-size:1.25rem;line-height:1}
 
 @media(max-width:380px){.cd-pop5__link,.cd-pop5__body{column-gap:var(--cd-sp-xs)}.cd-pop5__tag{padding-inline:var(--cd-sp-xs)}}
 
