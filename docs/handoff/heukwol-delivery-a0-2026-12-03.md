@@ -1,3 +1,9 @@
+---
+status: done
+updated: 2026-12-04
+next: "완료 — A0 진단 보고(읽기 전용). 후속은 docs/handoff/heukwol-v3-reliability-2026-12-03.md 가 이어받는다"
+---
+
 # A0 운영 진단 — 결제 후 생성 신뢰성 30일 (2026-12-03)
 
 - 범위: 운영 DB `code_destiny` 읽기 전용(대조: `code_destiny_staging`). 창은 2026-11-03 ~ 2026-12-03(30일).
