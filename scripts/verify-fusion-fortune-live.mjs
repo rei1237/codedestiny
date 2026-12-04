@@ -38,6 +38,7 @@
  *   node --env-file=.env.local scripts/verify-fusion-fortune-live.mjs --live --council-v3 --out   🔴 실호출(승인 필수)
  *   --council-v3  이 프로세스 env 에만 FUSION_COUNCIL_V3_ENABLED=true 를 두고, 라우트와 같은 핀
  *                 (questionReportVersion·groupPlanVersion·councilVersion)을 새 컨텍스트에 박는다. 운영 vars 는 건드리지 않는다.
+ *   --budget=queue 운영 큐 주문과 같은 예산 프로필(240초, v3 는 컨텍스트 캐시 사용). 기본 interactive.
  *   --out[=<경로>] 원문 JSON(<경로>.json)과 읽기용 .md(<경로>.md)를 남긴다. 기본 .tmp/live/fusion-<시각>.
  *                 --live 없이 --out(또는 --mock)을 주면 공급자 자리에 결정적 mock 을 꽂아 같은 경로를 끝까지 돈다.
  *   단계마다 generateFusionFortuneWithRealLLM 을 한 번씩만 부른다(라우트의 재진입 물결·재시도 루프를 스크립트가 더하지 않는다).
@@ -54,13 +55,14 @@ import {
   fusionPlan2SoftIssues,
   generateFusionFortuneWithRealLLM,
   FUSION_GENERATION_DEADLINE_MS,
+  fusionBudgetProfile,
 } from "../worker/lib/fusion-fortune.js";
 import { FUSION_FORTUNE_LENGTH, FUSION_SECTION_GROUP_SPECS, fusionGroupsForStage } from "../worker/lib/fusion-fortune-prompt.js";
 import { pickGeminiKeys, pickGeminiModels } from "../worker/lib/gemini.js";
 import { createFusionLiveDump } from "./lib/fusion-live-dump.mjs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { FUSION_PREMIUM_V2, FUSION_PREMIUM_V3, fusionGroupModel, isDomainFusion } from "../lib/fusion-premium-report.js";
+import { FUSION_PREMIUM_V2, FUSION_PREMIUM_V3, fusionGroupModel, isDomainFusion, premiumTargetsFor } from "../lib/fusion-premium-report.js";
 import { COUNCIL_SPEAKER_NAMES, COUNCIL_SPEAKER_SYSTEMS, COUNCIL_V3_FLAG, fusionCouncilEvidenceFor, shouldPinFusionCouncilV3 } from "../lib/fusion-council/council-v3.mjs";
 import { shouldPinFusionGroupPlanV2, FUSION_GROUP_PLAN_VERSION } from "../worker/lib/fusion-group-plan.js";
 
@@ -75,6 +77,11 @@ const outBase = outArg ? (outArg.startsWith("--out=") ? outArg.slice(6).replace(
 /** --live 가 없으면 실호출은 없다. --out/--mock 이면 mock 공급자로 같은 경로를 끝까지 돌려 파일 생성을 확인한다. */
 const mockRun = !live && (Boolean(outArg) || args.includes("--mock"));
 const origin = (args.find((arg) => arg.startsWith("--origin=")) || "--origin=https://code-destiny.com/").slice(9);
+// 운영 큐 주문은 queue 프로필(240초·컨텍스트 캐시는 v3만)로 돈다. 기본은 라우트 즉답 경로(interactive).
+const budgetArg = (args.find((arg) => arg.startsWith("--budget=")) || "").slice(9);
+if (budgetArg && !["interactive", "queue", "background"].includes(budgetArg)) throw new Error(`--budget=${budgetArg} 는 interactive|queue|background 중 하나여야 합니다`);
+// 판정 ③ 의 예산도 같은 프로필을 따른다(interactive 는 FUSION_GENERATION_DEADLINE_MS 그대로).
+const STAGE_DEADLINE_MS = budgetArg ? fusionBudgetProfile(budgetArg).deadlineMs : FUSION_GENERATION_DEADLINE_MS;
 const sampleCount = Math.min(5, Math.max(1, Number((args.find((arg) => arg.startsWith("--samples=")) || "--samples=1").slice(10)) || 1));
 /**
  * 🔴 탈락 묶음의 **원문**을 남긴다. 실호출은 1회 한정 승인이라, 태운 호출의 응답을 안 남기면
@@ -161,7 +168,7 @@ function printPlan() {
   console.log(`  모델: ${councilV3 ? "묶음별(위)" : process.env.FUSION_FORTUNE_LLM_MODEL || pickGeminiModels()[0]} · 키: ${mockRun ? "mock-only" : KEY_NAME || "🔴 없음 (GEMINIF_API_KEY 등)"}`);
   console.log(`  천체력 원본: ${origin}`);
   console.log(`  탈락 묶음 원문 덤프: ${dump ? dump.dir : "꺼짐 (--dump 로 켠다)"}`);
-  console.log(`  판정: ${SAMPLES.length}건 모두 ≥${won(FUSION_FORTUNE_LENGTH.total.min)}자 · degraded 0 · 단계당 ≤${FUSION_GENERATION_DEADLINE_MS / 1000}초 · generationSource=gemini`);
+  console.log(`  판정: ${SAMPLES.length}건 모두 ≥${won(FUSION_FORTUNE_LENGTH.total.min)}자 · degraded 0 · 단계당 ≤${STAGE_DEADLINE_MS / 1000}초 · generationSource=gemini`);
   console.log("  실행하려면 --live 를 붙인다 — 🔴 사용자 승인이 먼저다(절대 규칙 1).");
 }
 
@@ -300,6 +307,7 @@ for (const [index, sample] of SAMPLES.entries()) {
     input: sample.input,
     context,
     env: ENV,
+    ...(budgetArg ? { budget: budgetArg } : {}),
     requestId: `fusion-live-${index + 1}`,
     onStage: (event) => { events.push({ ...event, at: Date.now() }); },
     providerCall: recordingCall,
@@ -338,7 +346,13 @@ for (const [index, sample] of SAMPLES.entries()) {
     }
     const elapsedMs = Date.now() - startedAt;
     priorForCalls = outcome.result;
-    const repaired = events.filter((event) => event.phase === "repair" && event.stage === stage).map((event) => event.group);
+    // 🔴 보완 진행 이벤트는 stage="compose" 에 generationStage 로 단계를 싣는다 — stage 로 거르면 0 으로 읽힌다.
+    //    체크포인트(유료) 경로의 보완은 다음 재진입의 물결로 돌므로, 한 단계에서 두 번 이상 불린 묶음도 보완으로 센다.
+    const stageGroupCalls = calls.slice(callsBefore).reduce((map, call) => map.set(call.group, (map.get(call.group) || 0) + 1), new Map());
+    const repaired = [...new Set([
+      ...events.filter((event) => event.phase === "repair" && (event.generationStage ?? event.stage) === stage).map((event) => event.group),
+      ...[...stageGroupCalls].filter(([, count]) => count > 1).map(([group]) => group),
+    ])].filter(Boolean);
     const chars = countFusionFortuneVisibleText(outcome.result);
     stageResults.push({ stage, outcome, elapsedMs, repaired, chars, reentries, stageCalls: calls.length - callsBefore });
     prior = outcome.result;
@@ -347,7 +361,7 @@ for (const [index, sample] of SAMPLES.entries()) {
     const detail = groups.map((group) => `${group.id} ${won(groupChars(outcome.result, group))}/${won(group.targetChars)}`).join(" · ");
     console.log(`  ${stage}단계 ${groups.length}묶음 · ${(elapsedMs / 1000).toFixed(1)}초 · 호출 ${calls.length - callsBefore}회 · 재진입 ${reentries}회 · 보완 ${repaired.length}회 · ${outcome.generationSource} · 누적 ${won(chars)}자`);
     console.log(`    ${detail}`);
-    if (elapsedMs > FUSION_GENERATION_DEADLINE_MS) failures.push(`[${sample.label}] ${stage}단계 ${(elapsedMs / 1000).toFixed(1)}초 — 예산 ${FUSION_GENERATION_DEADLINE_MS / 1000}초 초과`);
+    if (elapsedMs > STAGE_DEADLINE_MS) failures.push(`[${sample.label}] ${stage}단계 ${(elapsedMs / 1000).toFixed(1)}초 — 예산 ${STAGE_DEADLINE_MS / 1000}초 초과`);
     if (outcome.generationSource !== "gemini") {
       failures.push(`[${sample.label}] ${stage}단계 물타기 — generationSource=${outcome.generationSource}`);
       // 🔴 두 원인을 섞지 말 것 — context_fallback 은 "호출 자체가 안 됐다"(키·모델 설정),
@@ -368,8 +382,12 @@ for (const [index, sample] of SAMPLES.entries()) {
     }
   }
   const last = stageResults[stageResults.length - 1];
+  const chapters = chapterRows(last?.outcome?.result, context);
+  if (chapters.length) {
+    console.log("    장별 목표/실제: " + chapters.map((row) => `${row.key} ${won(row.chars)}/${won(row.target)}(${row.pct}%)`).join(" · "));
+  }
   if (outBase) {
-    books.push({ label: sample.label, input: sample.input, mock: mockRun, councilVersion: context.councilVersion || "", calls, firstIntegrationIssues,
+    books.push({ label: sample.label, input: sample.input, mock: mockRun, budget: budgetArg || "interactive", councilVersion: context.councilVersion || "", calls, firstIntegrationIssues, chapters,
       stages: stageResults.map(({ stage, outcome, elapsedMs, repaired, chars, reentries, stageCalls }) => ({ stage, elapsedMs, repaired, chars, reentries, stageCalls, generationSource: outcome.generationSource,
         deliverable: outcome.deliverable, providerCalls: outcome.providerCalls, qualityTier: outcome.qualityTier || "", qualityIssues: outcome.qualityIssues || [] })),
       result: last?.outcome?.result || null });
@@ -406,6 +424,17 @@ if (outBase) {
   console.log(`\n[fusion-live] 산출물 → ${path.resolve(`${outBase}.json`)} · ${path.resolve(`${outBase}.md`)}`);
 }
 
+/** 장별 목표(premiumTargetsFor) 대비 실제 본문 글자 수. finalVerdict 는 rationale 이 본문이다. */
+function chapterRows(result, context) {
+  if (!result) return [];
+  const targets = premiumTargetsFor(context);
+  return Object.entries(targets).map(([key, target]) => {
+    const value = result[key];
+    const chars = key === "finalVerdict" ? String(value?.rationale || "").length : typeof value === "string" ? value.length : String(value?.content || "").length;
+    return { key, target, chars, pct: target ? Math.round((chars / target) * 100) : 0 };
+  }).filter((row) => row.chars > 0 || result[row.key] !== undefined);
+}
+
 function sectionText(value) {
   if (typeof value === "string") return value;
   if (value && typeof value === "object") return [value.title ? `**${value.title}**` : "", value.content || value.rationale || "", Array.isArray(value.keyPoints) && value.keyPoints.length ? `- 핵심: ${value.keyPoints.join(" / ")}` : ""].filter(Boolean).join("\n\n");
@@ -423,7 +452,10 @@ function renderFusionMarkdown(payload) {
       `- 1차 회의 초안 판정(THIN): ${book.firstIntegrationIssues === null ? "integration 호출 없음" : book.firstIntegrationIssues.includes("COUNCIL_DEBATE_THIN") ? "COUNCIL_DEBATE_THIN" : `통과 (${book.firstIntegrationIssues.join(",") || "이슈 없음"})`}`,
       `- 호출 ${book.calls.length}회 (Pro ${book.calls.filter((c) => /pro/.test(c.model)).length} · Flash ${book.calls.filter((c) => !/pro/.test(c.model)).length}) · 토큰 입력 ${total.input} (캐시 ${total.cached}) · 출력 ${total.output} · thinking ${total.thinking}`, "",
       "| # | 묶음 | 모델 | ok | finish | 입력 | 출력 | thinking | maxOut | ms |", "|---|---|---|---|---|---|---|---|---|---|",
-      ...book.calls.map((c) => `| ${c.seq} | ${c.group} | ${c.model} | ${c.ok ? "Y" : "N"} | ${c.finishReason} | ${c.usage?.inputTokens ?? ""} | ${c.usage?.outputTokens ?? ""} | ${c.usage?.thinkingTokens ?? ""} | ${c.maxOutputTokens} | ${c.ms} |`), "");
+      ...book.calls.map((c) => `| ${c.seq} | ${c.group} | ${c.model} | ${c.ok ? "Y" : "N"} | ${c.finishReason} | ${c.usage?.inputTokens ?? ""} | ${c.usage?.outputTokens ?? ""} | ${c.usage?.thinkingTokens ?? ""} | ${c.maxOutputTokens} | ${c.ms} |`), "",
+      `- 예산 프로필: ${book.budget || "interactive"}`, "", "| 장 | 목표 | 실제 | 비율 |", "|---|---|---|---|",
+      ...(book.chapters || []).map((row) => `| ${row.key} | ${row.target} | ${row.chars} | ${row.pct}% |`),
+      `| 합계 | ${(book.chapters || []).reduce((a, r) => a + r.target, 0)} | ${(book.chapters || []).reduce((a, r) => a + r.chars, 0)} | |`, "");
     const result = book.result || {};
     const council = result.council;
     if (council) {
@@ -455,4 +487,4 @@ if (failures.length) {
   for (const failure of failures) console.error(`  - ${failure}`);
   process.exit(1);
 }
-console.log(`\nPASS verify:fusion-fortune-live — ${rows.length}건 모두 ≥${won(FUSION_FORTUNE_LENGTH.total.min)}자 · 강등 0 · 단계당 ${FUSION_GENERATION_DEADLINE_MS / 1000}초 안 · 물타기 0`);
+console.log(`\nPASS verify:fusion-fortune-live — ${rows.length}건 모두 ≥${won(FUSION_FORTUNE_LENGTH.total.min)}자 · 강등 0 · 단계당 ${STAGE_DEADLINE_MS / 1000}초 안 · 물타기 0`);
