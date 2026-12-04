@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-04
-next: B4 실호출 — 사용자 1회 승인 대기(명령: node scripts/heukwol-v3-golden.mjs --live --out "D:\Development\Temp\claude\40e1d9fc07e84b89\9a4d44de-af8a-4875-8919-fd226c275a7c\scratchpad\live" --env-file "D:\Development\codedestiny-worktrees\heukwol-v3-reliability-20261203-144816\.env" --approve=38308bcfe422ed58 — 상세 docs/handoff/heukwol-v3-golden-2026-12-03.md)
+next: 출시 — origin/main(9284c16bd2) plain merge → sync:public → noindex 런타임 확인 → check:fast·check:pre-push → push → CI 녹색 → production dispatch 1회 (사용자 승인 2026-12-04, v3·fallback 플래그는 OFF 유지)
 ---
 
 # 흑월 신뢰성 보강 + v3 재설계 + 결과 UI 개편 (2026-12-03)
@@ -61,7 +61,7 @@ next: B4 실호출 — 사용자 1회 승인 대기(명령: node scripts/heukwol
 - [x] C 결과 UI·PDF 개편 + 검은 달 흑월 아바타(원본 novel/world/heukwol.webp, 정사각 크롭 x127 y100 w390 → black-moon-{160,320}.webp + PDF용 jpg) + noindex + 캡처 → 커밋 (05ecdc3650 · 0d841d4614 · 04ff354a9c · 3daa054d5c · b51ca4d290 · 3ab26528af)
 - [x] B4 mock: 골든 5종 v2/v3 채점·엔진 점검·실호출 계획 (결과: docs/handoff/heukwol-v3-golden-2026-12-03.md)
 - [x] B4 월 등급 보정 risk-2 (2026-12-04, 사용자 결정 "월 임계값 먼저 보정", `d10d99fa94`): 월 평이/주의/경계/위험 합계 0/1/19/40 → 13/16/26/5, 새 토큰 `38308bcfe422ed58`
-- [ ] B4 실호출: **사용자 승인 대기** → 실호출 1회 → 전문+PDF 전달 → **사용자 OK 대기**
+- [x] B4 실호출 1회 → 전문+PDF 전달 → 사용자 "오케이"(2026-12-04, 아래 "B4 실호출 + 출시 승인" 절)
 - [ ] 출시: main merge → sync:public → check:pre-push → push → CI 녹색 → (OK 후) production dispatch 1회 → v3·fallback 플래그 질문 → 정리(워크트리 배수, 이 문서 done)
 
 ## 결과 기록
@@ -205,6 +205,21 @@ next: B4 실호출 — 사용자 1회 승인 대기(명령: node scripts/heukwol
 - v2/v3 비교: 총 글자·월 Jaccard·clean strict 거부 장(6~9 → 5~7)만 소폭 바뀜. 결정성 `cmp` 일치, `networkCalls: 0`.
 - 새 토큰 `38308bcfe422ed58`, 비용 추정 보통 약 535원·상한 1,669원(27회)·최대 5,006원(81회).
 - UI: `app/heukwol/v3/model.ts`·`pdf-v3.ts` 는 등급 라벨·level 만 읽어 변경 불필요(월 교차 경보는 없어도 렌더된다).
+
+### B4 실호출 + 출시 승인 — 2026-12-04
+- 실호출 1회(고객 근사 프로필, 승인 토큰 `38308bcfe422ed58`): 27/27장 전달, 제공자 호출 43회, 비용 약 $0.168. 산출물 `D:\Development\Temp\claude\40e1d9fc07e84b89\9a4d44de-af8a-4875-8919-fd226c275a7c\scratchpad\live\`(report-full.md 전문·report.json·summary.json·heukwol-golden-live.pdf·캡처). PDF 50쪽, 빈 쪽 0.
+- 출시 승인 원문(2026-12-04): 사용자 "오케이" — 제시한 선택지 1 "OK, v3 플래그는 끈 채로 출시. main 병합 → push → CI 녹색 → 운영 배포 1회" 에 대한 답. 승인 시점 origin/main = `9284c16bd2d25614e44bb4b5e57bb84cbb0e4786`(워크트리 기준 behind 105 / ahead 28). 원 작업지시: "CI 녹색 상태에서 `gh workflow run cloudflare-pages-deploy.yml --ref main -f mode=production`을 1회 실행한다."
+- 승인 범위 밖(켜지 않음): `HEUKWOL_REPORT_V3_ENABLED`·`HEUKWOL_DETERMINISTIC_FALLBACK_ENABLED`. wrangler.toml·.env*·package-lock.json·dist/ 수정 없음. 과금 LLM 추가 호출 없음. push 전에 origin/main 에 다른 세션 커밋이 새로 오르면 production dispatch 전에 범위를 다시 묻는다.
+- v3 플래그 ON 전 고칠 결함(실호출 검수 결과, 미수정)
+  - (a) 1장 "2031년과 함께 2027년" — 2027을 위험 해로 단정(엔진 top3 = 2031·2034·2035)
+  - (b) '2027년 유년 질액궁' 라벨 오독
+  - (c) 근거 라벨을 따옴표로 그대로 인용 — 12/27장
+  - (d) 오탈자 "채촉"·"말씀으로만"·"2027년 오후"
+  - (e) 4장이 질문을 언급(질문은 1·26·27장만)
+  - (f) 계산용 시각 "(2027-07-01 00:00~…)" 78회 노출
+  - (g) 내부어 노출 "주경보" 44회·"절입 구간" 30회
+  - (h) 표지 "위험(6월)" vs 26장 "경계 등급" 혼동
+  - (i) PDF p6·p46 마지막 "다시 확인할 기준" 상자만 다음 쪽으로 넘침, 총 50쪽(목표 약 40)
 
 ## 범위 밖 보고
 - (A1, 2026-12-03) `settleOrderFromReconcile`(`worker/payments/index.js:2369`)·확정 경로: afterSettle 에서 늦게 성공한 지급(`granted` 지역 변수)과 달리 디스패치(`notifyConfirmedConsultation`, L983/L1011)는 정산 시점의 `settled.granted` 를 받는다. 1차 지급 실패→afterSettle 재지급 성공 주문은 그 자리에서 디스패치되지 않고 prepared outbox(+5분)에 기댄다. 상담 채널 주문은 `consultationDispatch` pending 이라 recovery cron 이 이어받는다. (추정: 실제 빈도는 A0 실측 필요)
