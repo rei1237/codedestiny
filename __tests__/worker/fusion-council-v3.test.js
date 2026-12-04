@@ -8,6 +8,8 @@ import { FUSION_EXPERT_VERSION, fusionEvidenceReferences } from "../../worker/li
 import { FUSION_VOICE_KO, fusionCouncilVoiceDrift, fusionCouncilVoiceText, fusionVoiceText } from "../../worker/lib/expert-character-persona-text.js";
 import { buildFusionSectionGroupPrompt, fusionGroupsForStage, fusionGeminiSchemaIssues, FUSION_COUNCIL_V3_ENUM_CHAR_BUDGET } from "../../worker/lib/fusion-fortune-prompt.js";
 import { createMemoryFusionFortuneStore, generateFusionFortuneRequest, generateFusionFortuneWithRealLLM } from "../../worker/lib/fusion-fortune.js";
+import { tokensRequiredForChars } from "../../worker/lib/llm-budget.js";
+import { FUSION_PREMIUM_THINKING } from "../../lib/fusion-premium-report.js";
 
 const systems = ["saju", "ziwei", "vedic", "sukuyo", "astrology", "tarot"];
 const base = { version: FUSION_EXPERT_VERSION, locale: "ko", birthTimeKnown: true, birthPlaceKnown: true, topic: "이직", customerQuestion: "지금 옮길지 준비부터 할지", systems: Object.fromEntries(systems.map((system) => [system, system === "tarot" ? { cards: [{ name: "바보", orientation: "upright", positionKey: "current", meaningSummary: "시작" }] } : { expertEvidence: { theme: "준비", pattern: "책임" } }])), tarotSpread: { cards: [] } };
@@ -174,7 +176,8 @@ describe("v3 mock generation delivers with and without a council", () => {
       if (key === "visualization") continue;
       if (key === "consultationPlan") { out[key] = { version: FUSION_PREMIUM_VERSION, question: "이직 전에 무엇을 확인할까요?", questions: [{ id: "q1", title: "성향" }, { id: "q2", title: "조건" }, { id: "q3", title: "준비" }] }; continue; }
       if (key === "title" || key === "shareText") { out[key] = "내 선택의 기준"; continue; }
-      const content = prose(key, ratio ? Math.round((premiumTargetsFor(context)[key] || 100) * ratio) : targets[key] || 100);
+      const r = typeof ratio === "object" ? ratio[key] ?? ratio.default : ratio;
+      const content = prose(key, r ? Math.round((premiumTargetsFor(context)[key] || 100) * r) : targets[key] || 100);
       if (key === "finalVerdict") { out[key] = { headline: "조건부터 확인해요", confidence: 0, rationale: content, systemVerdicts: systems.map((id) => ({ key: id, stance: "conditional", note: "준비할 조건을 확인해요" })), doNow: ["기록하기", "비교하기", "확인하기"], avoid: ["재촉하기", "과장하기"] }; continue; }
       if (!key.endsWith("Section") && !["integratedReading", "timingAndAction"].includes(key)) { out[key] = content; continue; }
       const system = group.systems[0] || "saju";
@@ -186,11 +189,11 @@ describe("v3 mock generation delivers with and without a council", () => {
     if (group.id === "integration" && council) out.council = council;
     return out;
   }
-  async function runBook(options, continuation = () => ({ ok: false, error: "not_mocked" })) {
-    let prior = {}; const attempts = {}; let generated; const requests = [];
+  async function runBook(options, continuation = () => ({ ok: false, error: "not_mocked" }), { seed = {}, deadlineStartAt } = {}) {
+    let prior = {}; const attempts = { ...seed }; let generated; const requests = [];
     for (const stage of [1, 2]) for (let wave = 0; wave < 14; wave++) {
       requests.push([]);
-      generated = await generateFusionFortuneWithRealLLM({ context: v3, stage, requestId: "v3", env, priorResult: prior, priorSnapshot: { attempts: { ...attempts } },
+      generated = await generateFusionFortuneWithRealLLM({ context: v3, stage, requestId: "v3", env, priorResult: prior, deadlineStartAt: deadlineStartAt?.(), priorSnapshot: { attempts: { ...attempts } },
         onCheckpoint: async (result) => { prior = { ...prior, ...result }; },
         onAttempt: async (id) => { attempts[id] = (attempts[id] || 0) + 1; return attempts[id]; },
         providerCall: async (_env, prompt, opts) => {
@@ -219,7 +222,7 @@ describe("v3 mock generation delivers with and without a council", () => {
     expect(generated.result.integratedReading.content).toBeTruthy();
   });
   const extra = (key) => ({ ok: true, provider: "gemini", model: "flash", text: JSON.stringify({ content: Array.from({ length: 12 }, (_, i) => `${key} 이어쓰기 ${i}번째 장면에서는 새 조건 ${i}개를 비교하고 기록해 확인 기준을 세웁니다.`).join("\n\n") }) });
-  it("continues each short field once, at most 7 per order and 2 per request, never on re-entry", async () => {
+  it("continues each short field once, at most 2 per order and 2 per request, never on re-entry", async () => {
     const generated = await runBook({ council, ratio: 0.4 }, (key, prompt, opts) => {
       expect(prompt).toContain(`[이어쓰기 — ${key}]`);
       expect(opts.responseSchema.properties.content).toBeTruthy();
@@ -227,7 +230,7 @@ describe("v3 mock generation delivers with and without a council", () => {
     });
     const continued = generated.requests.flat();
     expect(generated.deliverable).toBe(true);
-    expect(continued.length).toBe(7);
+    expect(continued.length).toBe(2);
     expect(new Set(continued).size).toBe(continued.length);
     expect(Math.max(...generated.requests.map((keys) => keys.length))).toBeLessThanOrEqual(2);
     for (const key of continued) {
@@ -239,6 +242,33 @@ describe("v3 mock generation delivers with and without a council", () => {
       onCheckpoint: async () => {}, onAttempt: async () => 1,
       providerCall: async (_env, _prompt, opts) => { throw new Error(`unexpected call ${opts.logContext.continuation || opts.logContext.sectionGroup}`); } });
     expect(again.deliverable).toBe(true);
+  });
+  it("picks the largest deficit below the floor first and sizes output tokens to the deficit", async () => {
+    // 비율 순(health 0.3 → nature 0.45)과 부족분 순(integratedReading 2,000자 → health 1,500자)이 갈리게 만든다.
+    const ratio = { default: 0.9, integratedReading: 0.55, natureSection: 0.45, healthSection: 0.3 };
+    const budgets = [];
+    const generated = await runBook({ council, ratio }, (key, prompt, opts) => {
+      const need = Number(prompt.match(/약 (d+)자 더/)[1]);
+      budgets.push(opts.maxOutputTokens);
+      expect(opts.maxOutputTokens).toBe(Math.min(16384, tokensRequiredForChars(need) + FUSION_PREMIUM_THINKING));
+      return extra(key);
+    });
+    expect(generated.requests.flat()).toEqual(["integratedReading", "healthSection"]);
+    expect(budgets.every((value) => value <= 16384)).toBe(true);
+  });
+  it("counts stored continuation reservations across re-entry and stops at the order limit", async () => {
+    const generated = await runBook({ council, ratio: 0.4 }, (key) => { throw new Error(`unexpected continuation ${key}`); }, { seed: { "cont-sajuSection": 1, "cont-ziweiSection": 1 } });
+    expect(generated.deliverable).toBe(true);
+    expect(generated.requests.flat()).toEqual([]);
+  });
+  it("logs a deadline skip instead of failing the order", async () => {
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const generated = await runBook({ council, ratio: 0.4 }, (key) => { throw new Error(`unexpected continuation ${key}`); }, { deadlineStartAt: () => Date.now() - 25000 });
+      expect(generated.deliverable).toBe(true);
+      expect(generated.requests.flat()).toEqual([]);
+      expect(warn.mock.calls.some(([tag]) => tag === "[fusion-council-continuation-skipped]")).toBe(true);
+    } finally { warn.mockRestore(); }
   });
   it("keeps the original field when a continuation fails", async () => {
     const generated = await runBook({ council, ratio: 0.4 }, () => ({ ok: false, error: "LLM_GENERATION_TIMEOUT" }));

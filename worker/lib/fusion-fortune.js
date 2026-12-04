@@ -1653,19 +1653,24 @@ export async function generateFusionFortuneWithRealLLM({
 
   // v3 이어쓰기(2026-12-04 실호출 15,131자 — 모든 묶음 STOP 인데 목표의 15~50%). 하한(목표 80%) 미달 본문 필드만
   // 같은 접두사로 "앞 본문에 이어 N자 더"를 한 번 부르고 결정적으로 붙인다. 저장소 예약 `cont-<키>`가 기록이라
-  // 재진입·복구에서 다시 부르지 않는다. 요청당 2호출·주문당 7필드·마감 예산 안에서만 돌고, 실패하면 원본을 둔다.
+  // 재진입·복구에서 다시 부르지 않고 주문 누적 횟수로 센다. 요청당 2호출·주문당 2회(원가 천장 — council-v3.mjs)·마감 예산
+  // 안에서만 돌고, 하한 대비 부족분이 큰 필드부터 고른다. 실패·마감 부족이면 로그만 남기고 원본을 둔다.
   const continueCouncilV3Fields = async () => {
     const targets = premiumTargetsFor(context);
     const scale = fusionLocaleLengthScale(context.locale);
     const used = Object.keys(attemptCounts).filter((id) => id.startsWith("cont-") && Number(attemptCounts[id]) > 0).length;
     const room = Math.max(0, Math.min(COUNCIL_V3_CONTINUATIONS_PER_REQUEST, COUNCIL_V3_CONTINUATION_LIMIT - used));
-    if (!room) return;
-    const candidates = groups.flatMap((group) => group.keys.map((key) => ({ group, key })))
+    if (!room || stageNumber !== 2) return;
+    // 주문 전체에서 부족분이 큰 필드를 고르려고 마지막 단계에서 더 쓸 묶음이 없을 때(썼거나 시도 소진)만 돈다.
+    // 앞 물결이 먼저 짧은 필드에 상한을 써 버리면 뒤에 오는 더 큰 부족분을 못 채운다(2026-12-04).
+    const written = (group) => group.keys.every((key) => key === "visualization" || merged[key] != null);
+    if (!groups.every((group) => written(group) || Number(attemptCounts[group.id] || 0) >= attemptLimit)) return;
+    const candidates = [...fusionGroupsForStage(1, context), ...groups].flatMap((group) => group.keys.map((key) => ({ group, key })))
       .filter(({ key }) => STRUCTURED_SECTION_KEYS.includes(key) && targets[key] > 0 && typeof merged[key]?.content === "string" && merged[key].content.trim()
         && Number(attemptCounts[councilContinuationAttemptId(key)] || 0) < 1)
       .map((item) => ({ ...item, chars: merged[item.key].content.length, floor: councilV3FieldFloor(targets[item.key]) * scale, target: targets[item.key] * scale }))
       .filter((item) => item.chars < item.floor)
-      .sort((a, b) => a.chars / a.floor - b.chars / b.floor)
+      .sort((a, b) => (b.floor - b.chars) - (a.floor - a.chars))
       .slice(0, room);
     if (!candidates.length) return;
     if (remainingMs() <= profile.tailReserveMs + FUSION_GROUP_RETRY_MIN_BUDGET_MS) {
@@ -1688,8 +1693,8 @@ export async function generateFusionFortuneWithRealLLM({
           responseMimeType: "application/json",
           responseSchema: COUNCIL_CONTINUATION_SCHEMA,
           attempts: 1,
-          // 원칙 17: 출력 토큰 ≥ 이어 쓸 분량 상한(×1.3) + thinking.
-          maxOutputTokens: Math.min(16384, tokensRequiredForChars(need * 1.3) + FUSION_PREMIUM_THINKING),
+          // 원칙 17: 출력 토큰 = 부족분 글자→토큰 환산(머리말·JSON 여유 1,500자 포함) + thinking. 16,384 상한이 회당 원가 천장.
+          maxOutputTokens: Math.min(16384, tokensRequiredForChars(need) + FUSION_PREMIUM_THINKING),
           temperature: 0.62,
           timeoutMs,
           model: GEMINI_PROSE_MODEL,
@@ -1717,7 +1722,7 @@ export async function generateFusionFortuneWithRealLLM({
       const next = { ...pickKeys(merged, group.keys), [key]: extended };
       const checked = validateFusionFortuneGroup(next, group, validationOptions);
       if (!checked.ok || extended.content.length <= chars) return { key, ok: false, issue: checked.ok ? "no_addition" : checked.issue };
-      await checkpoint(group, { [key]: extended });
+      await checkpoint({ ...group, stage: stageNumber }, { [key]: extended });
       return { key, ok: true, added: extended.content.length - chars };
     }));
     const storageFailure = outcomes.find((outcome) => outcome.status === "rejected" && outcome.reason?.code === "RESULT_STORAGE_UNAVAILABLE");
