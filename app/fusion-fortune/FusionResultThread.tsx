@@ -17,6 +17,7 @@ import { fusionNarrators } from "@/components/fortune/master-profiles";
 import { ExpertEvidence, useFusionExpertCopy } from "./ExpertEvidence";
 import { FusionVisualization } from "./FusionVisualization";
 import { FusionChapterArt } from "./FusionChapterArt";
+import { FusionCouncil } from "./FusionCouncil";
 import {
   DOMAIN_SECTION_KEYS,
   SECTION_KEYS,
@@ -27,6 +28,9 @@ import {
   ThreadSpeaker,
   TypingDots,
   tintVars,
+  depthKeyAfter,
+  depthShortLabel,
+  type DepthSectionKey,
   type DomainSectionKey,
   type Result,
 } from "./fusion-thread";
@@ -69,13 +73,18 @@ export function FusionResultThread({ result, openSections, onToggleSection, expo
   // v2 는 장마다 마스터가 말한다(한국어 생성분만 — 다른 로케일은 서버가 화자 지시를 넣지 않는다).
   const domainReport = isDomainFusion(result);
   const voiced = domainReport && (result.expertMeta?.locale || "ko").startsWith("ko");
+  // 초융합 v3 회의는 한국어 목소리 보고서에만 저장된다. 회의가 없으면 아래 장은 예전 그대로다.
+  const council = voiced && result.council?.turns?.length ? result.council : undefined;
   const narratorOf = (key: string) => voiced ? fusionNarrators[FUSION_NARRATOR_BY_KEY[key as keyof typeof FUSION_NARRATOR_BY_KEY] as keyof typeof fusionNarrators] : undefined;
   const speakerFor = (label: string, key: string) => { const narrator = narratorOf(key); return { label: narrator ? `${label} · ${narrator.name}` : label, avatar: narrator?.avatar }; };
-  type Chapter = { kind: "chapter"; key: (typeof SECTION_KEYS)[number] | DomainSectionKey; systemKey: (typeof SECTION_SYSTEM_KEYS)[number]; artKey: string; label: string }
+  type Chapter = { kind: "chapter"; key: (typeof SECTION_KEYS)[number] | DomainSectionKey | DepthSectionKey; systemKey: (typeof SECTION_SYSTEM_KEYS)[number]; artKey: string; label: string }
     | { kind: "domains" } | { kind: "missing"; key: DomainSectionKey; label: string };
-  const chapters: Chapter[] = SECTION_KEYS.filter((key) => result[key]?.content).map((key) => {
+  // v3 심화 장은 그 체계 장 바로 뒤에 같은 체계 색으로 둔다(장 그림은 본 장에만). 심화 키가 없는 v2 결과는 예전 그대로다.
+  const chapters: Chapter[] = SECTION_KEYS.filter((key) => result[key]?.content).flatMap((key): Chapter[] => {
     const systemKey = SECTION_SYSTEM_KEYS[SECTION_KEYS.indexOf(key)];
-    return { kind: "chapter", key, systemKey, artKey: systemKey, label: systemKey === "fusion" ? expertCopy.narrator : copy.systemLabels[systemKey] };
+    const main: Chapter = { kind: "chapter", key, systemKey, artKey: systemKey, label: systemKey === "fusion" ? expertCopy.narrator : copy.systemLabels[systemKey] };
+    const depth = depthKeyAfter(key);
+    return depth && result[depth]?.content ? [main, { kind: "chapter", key: depth, systemKey, artKey: "", label: depthShortLabel(depth) }] : [main];
   });
   // 영역별 장은 통합 리딩 뒤, 시기·행동 앞. 시도를 다 써서 빠진 장은 배달 뒤에 조용한 한 줄로만 남긴다.
   const domainChapters: Chapter[] = DOMAIN_SECTION_KEYS.flatMap((key, index): Chapter[] => {
@@ -215,6 +224,7 @@ export function FusionResultThread({ result, openSections, onToggleSection, expo
                 <i aria-hidden className="mt-[0.62em] size-1.5 rounded-full bg-[color:var(--tint)]" /><span>{point}</span>
               </li>)}
             </ul>
+            {key === "integratedReading" && council && <FusionCouncil council={council} evidence={result.councilEvidence} />}
           </div>}
         </ThreadBubble>
       </ThreadRow>;

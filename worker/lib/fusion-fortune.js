@@ -5,10 +5,12 @@ import {appendQuestionFit} from './question-fit.js';
 import { selectAnswerVoice } from "./consultation-answer-contract.js";
 import { GEMINI_PROSE_MODEL, isGeminiProModel, proFallbackCause, selectGeminiModel } from "../../lib/gemini-model-policy.js";
 import { isUnbilledGeminiFailure } from "../../lib/gemini-provider-errors.mjs";
-import { FUSION_PREMIUM_VERSION, fusionGroupModel, fusionReasoningTask, FUSION_PREMIUM_THINKING, premiumLengthFor, premiumTargetsFor, isDomainFusion, FUSION_DOMAIN_CHAPTERS, FUSION_DOMAIN_KEYS, premiumFusionBody, normalizeFusionSubchapters, isPremiumFusion, premiumGroupTarget, validFusionConsultationPlan, fusionSubchapters } from "../../lib/fusion-premium-report.js";
+import { FUSION_PREMIUM_VERSION, fusionGroupModel, fusionReasoningTask, FUSION_PREMIUM_THINKING, premiumLengthFor, premiumTargetsFor, isDomainFusion, FUSION_DOMAIN_CHAPTERS, FUSION_DOMAIN_KEYS, FUSION_DEPTH_KEYS, premiumFusionBody, normalizeFusionSubchapters, isPremiumFusion, premiumGroupTarget, validFusionConsultationPlan, fusionSubchapters } from "../../lib/fusion-premium-report.js";
 import { fusionEvidenceReferences, fusionLocaleLengthScale, fusionExpertEvidenceReady, FUSION_EXPERT_VERSION, validFusionSignals, normalizeFusionSignals, buildFusionEvidenceCrossCheck, fusionInputIdentity, fusionCheckpointMatches } from "./fusion-expert-contract.js";
 import { tokensRequiredForChars } from "./llm-budget.js";
-import { fusionVoiceDrift } from "./expert-character-persona-text.js";
+import { fusionVoiceDrift, fusionCouncilVoiceDrift } from "./expert-character-persona-text.js";
+import { applyFusionCouncilQuality, councilDebateMetrics, councilDebateReasons } from "./fusion-council-quality.js";
+import { isFusionCouncilV3, FUSION_PREMIUM_V3, shouldPinFusionCouncilV3, normalizeSectionOpinions, fusionCouncilTiming, normalizeFusionCouncil, synthesizeCouncilReading, fusionCouncilEvidenceFor, councilV3ExtraChars, councilV3FieldFloor, COUNCIL_V3_CONTINUATION_LIMIT, COUNCIL_V3_CONTINUATIONS_PER_REQUEST, COUNCIL_CONTINUATION_SCHEMA, councilContinuationAttemptId, councilContinuationInstruction, appendCouncilContinuation, assembleCouncilV3Response } from "../../lib/fusion-council/council-v3.mjs";
 import { isFusionGroupPlanV2, shouldPinFusionGroupPlanV2, FUSION_GROUP_PLAN_VERSION, FUSION_PLAN2_REPAIR_LIMIT, FUSION_PLAN2_REQUOTE_LIMIT, FUSION_PLAN2_SCRUB_KEEP_RATIO, scrubFusionGroupValue, dedupeFusionFieldSentences, normalizeFusionPlan2Subchapters, fallbackFusionConsultationPlan, fusionPlan2QuestionOwner, fusionRequotedSentences, fusionCrossRepeatSentences, boundedFusionScrub, fusionSoftIssueHint } from "./fusion-group-plan.js";
 import { FusionFortuneGenerationAttempt } from "./models.js";
 import { countPaidReportBodyChars, PAID_REPORT_MIN_BODY_CHARS } from "./paid-report-quality.js";
@@ -19,6 +21,7 @@ import {
   buildFusionSectionSystemPrompt,
   FUSION_FORTUNE_LENGTH,
   fusionGroupSpecsFor,
+  fusionSignalSystems,
   fusionGroupNarration,
   fusionGroupsForStage,
   fusionGroupCeilingChars,
@@ -73,7 +76,8 @@ export const FUSION_FORTUNE_ERROR_CODES = Object.freeze({
 const FORBIDDEN = ["확실히 된다", "확실히 망한다", "큰일 난다", "결제해야 해결된다", "유료로 봐야만 답이 나온다", "투자하면 오른다", "반드시 매수해라", "병이 있다", "고소하면 이긴다", "상대는 반드시 돌아온다"];
 const SECTION_KEYS = ["sajuSection", "ziweiSection", "vedicSection", "sukuyoSection", "astrologySection", "tarotSection", "integratedReading"];
 // v2(분야 8장)의 장도 체계 장과 같은 모양(title·content·keyPoints·subchapters)이라 같은 구조 검사를 받는다.
-const STRUCTURED_SECTION_KEYS = Object.freeze([...SECTION_KEYS, ...FUSION_DOMAIN_KEYS]);
+// v3 심화 장(FUSION_DEPTH_KEYS)도 같은 모양이다. v2 결과에는 이 키가 없어 검사가 바뀌지 않는다.
+const STRUCTURED_SECTION_KEYS = Object.freeze([...SECTION_KEYS, ...FUSION_DEPTH_KEYS, ...FUSION_DOMAIN_KEYS]);
 const REQUIRED_KEYS = ["title", "openingMessage", "executiveSummary", "timingAndAction", "closingMessage"];
 // 그룹 검증과 전체 검증이 같은 기준을 보도록 정규식을 한곳에 둔다.
 const INTERNAL_DATA_PATTERN = /(raw[_ ]?(prompt|response|context)|paymentId|merchantUid|ticketRemaining|totalRemaining)/i;
@@ -872,7 +876,7 @@ export function fusionBudgetProfile(name) {
  * 단일 호출 시절의 운영 노브 FUSION_FORTUNE_MAX_OUTPUT_TOKENS 는 이제 **그룹당** 상한으로 읽는다.
  */
 export function fusionGroupTokens(group, env = {}, context = {}) {
-  if (isPremiumFusion(context)) return Math.min(65536, tokensRequiredForChars(premiumGroupTarget(group, context) * 1.3 * fusionLocaleLengthScale(context.locale)) + FUSION_PREMIUM_THINKING);
+  if (isPremiumFusion(context)) return Math.min(65536, tokensRequiredForChars((premiumGroupTarget(group, context) + councilV3ExtraChars(group, context)) * 1.3 * fusionLocaleLengthScale(context.locale)) + FUSION_PREMIUM_THINKING);
   const required = tokensRequiredForChars(context.version === FUSION_EXPERT_VERSION ? fusionExpertGroupCeilingChars(group, context.locale) : fusionGroupCeilingChars(group));
   const override = Number(env.FUSION_FORTUNE_MAX_OUTPUT_TOKENS);
   if (Number.isFinite(override) && override > 0) return Math.max(required, Math.min(16384, Math.round(override)));
@@ -1059,7 +1063,7 @@ const FUSION_DUPLICATE_DIGEST_MAX = 4;
 const FUSION_DUPLICATE_DIGEST_CHARS = 160;
 
 /** 중복을 볼 산문 필드와 그 필드가 속한 그룹 키. 구조 데이터(visualization·keyPoints)는 보지 않는다. */
-const FUSION_PROSE_KEYS = Object.freeze(["executiveSummary", ...SECTION_KEYS, ...FUSION_DOMAIN_KEYS, "timingAndAction", "finalVerdict", "closingMessage"]);
+const FUSION_PROSE_KEYS = Object.freeze(["executiveSummary", ...SECTION_KEYS, ...FUSION_DEPTH_KEYS, ...FUSION_DOMAIN_KEYS, "timingAndAction", "finalVerdict", "closingMessage"]);
 function fusionSectionProse(source = {}) {
   // 🔴 어느 자리가 본문인지는 fusionKeyProse 가 정한다 — 분량 계수(countFusionGroupChars)와 같은
   //    표를 봐야 한 쪽만 고쳐져 어긋나지 않는다.
@@ -1200,12 +1204,18 @@ export function fusionPlan2SoftIssues(source, group, context) {
   }
   const narration = fusionGroupNarration(group, context);
   if (narration.narrator && (context?.locale || "ko").startsWith("ko")) {
-    const drift = [...new Set(narration.keys.flatMap((key) => fusionVoiceDrift(narration.narrator, fusionKeyProse(source, key))))];
+    const driftOf = isFusionCouncilV3(context) ? fusionCouncilVoiceDrift : fusionVoiceDrift;
+    const drift = [...new Set(narration.keys.flatMap((key) => driftOf(narration.narrator, fusionKeyProse(source, key))))];
     if (drift.length) issues.push({ code: "REGISTER_DRIFT", drift });
+  }
+  // v3 회의 토론 품질은 소프트 이슈로만 — 기존 수리 한도(2그룹) 안에서 통합 묶음이 후보가 될 뿐 새 호출 경로는 없다.
+  if (isFusionCouncilV3(context) && group?.id === "integration" && source?.council) {
+    const reasons = councilDebateReasons(councilDebateMetrics(source.council, fusionCouncilEvidenceFor(context, source)?.matrix));
+    if (reasons.length) issues.push({ code: "COUNCIL_DEBATE_THIN", reasons });
   }
   return issues;
 }
-const fusionSoftScore = (issues) => issues.reduce((sum, issue) => sum + (issue.sentences?.length || issue.drift?.length || 1), 0);
+const fusionSoftScore = (issues) => issues.reduce((sum, issue) => sum + (issue.sentences?.length || issue.drift?.length || issue.reasons?.length || 1), 0);
 
 /**
  * plan 2 수리 — 책(1·2단계 그룹) 가운데 분량 미달(짧은 순)·소프트 이슈 그룹을 최대 2개만 한 번씩 다시 쓴다.
@@ -1386,6 +1396,14 @@ export async function generateFusionFortuneWithRealLLM({
   // Gemini 명시적 컨텍스트 캐시 핸들. 1차 병렬 직전에 만들고 보완 물결까지 쓴 뒤 지운다.
   // null 이면(캐시 꺼짐·접두사 짧음·생성 실패) 예전과 똑같이 전체 프롬프트가 나간다.
   const contextCaches = new Map();
+  const questionFitOptions = {service:'fusion-fortune',question:input.concern,owner:'integration and verdict: final synthesis; existing consultationPlan question assignments remain',locale:input.locale};
+  // 🔴 2026-12-04 실호출: 캐시 적중 0. 묶음 요청의 systemPrompt 에는 질문 정합 블록이 붙는데 캐시는 블록 없이 구워져
+  //    llm-client 가 systemPrompt 불일치로 캐시를 버렸다. v3 는 같은 블록을 캐시에도 굽는다(질문·로케일만 따르므로 묶음 공통).
+  //    v2 는 바이트·동작을 그대로 둔다.
+  const cacheSystemPrompt = () => isFusionCouncilV3(context) ? appendQuestionFit(buildFusionSectionSystemPrompt(context), questionFitOptions) : buildFusionSectionSystemPrompt(context);
+  // v3 큐 주문은 요청마다 묶음 2개 + 이어쓰기 호출이 같은 접두사를 공유해 캐시가 이득이다(docs/analysis/fusion-council-cost-2026-12.md §B4).
+  //    마감 240초 < 캐시 TTL 300초라 호출 중 캐시를 잃지 않는다. background(540초)는 그대로 끈다.
+  const useContextCache = profile.contextCache !== false || (isFusionCouncilV3(context) && profile.name === "queue");
   // 🔴 진행 카운터는 **국면마다 새로** 센다. 예전에는 하나를 1차 병렬과 재생성이 공유해
   //    화면에 "6 / 4 묶음 완성"이 떴다 — 총량을 넘는 진행률은 사용자에게 고장으로 보인다.
   const composeProgress = { phase: "compose", total: groups.length, done: 0 };
@@ -1394,7 +1412,7 @@ export async function generateFusionFortuneWithRealLLM({
   const savedReady = group => {
     const saved = pickKeys(prior, group.keys);
     return validateFusionFortuneGroup(saved, group, validationOptions).ok
-      && (context.version !== FUSION_EXPERT_VERSION || group.stage !== 1 || group.systems.every(system => validFusionSignals(saved[`${system}Section`], system, context)));
+      && (context.version !== FUSION_EXPERT_VERSION || group.stage !== 1 || fusionSignalSystems(group).every(system => validFusionSignals(saved[`${system}Section`], system, context)));
   };
   // Paid routes always supply checkpoints. At most two unfinished groups per request;
   // previously verified groups travel in prior and never purchase another call.
@@ -1425,7 +1443,7 @@ export async function generateFusionFortuneWithRealLLM({
     //    조여 요청이 끝까지 완주하게 한다.
     const saved = pickKeys({ ...prior, ...merged }, group.keys);
     const savedValid = validateFusionFortuneGroup(saved, group, validationOptions).ok
-      && (context.version !== FUSION_EXPERT_VERSION || group.stage !== 1 || group.systems.every((system) => validFusionSignals(saved[`${system}Section`], system, context)));
+      && (context.version !== FUSION_EXPERT_VERSION || group.stage !== 1 || fusionSignalSystems(group).every((system) => validFusionSignals(saved[`${system}Section`], system, context)));
     if (savedValid) Object.assign(merged, saved);
     if (!extraInstruction && savedValid && (typeof onCheckpoint !== 'function' || savedReady(group))) {
       if (group.stage === 1) await emitFusionFortuneStage(onStage, group.id, { phase: "analysis" });
@@ -1441,7 +1459,7 @@ export async function generateFusionFortuneWithRealLLM({
     // responseSchema below already carries every key, descriptor and array minimum.
     // Keep the display prompt intact; send each schema only once to the provider.
     const groupPrompt = buildFusionGroupCallPrompt({ context, group, priorSections: { ...prior, ...merged }, extraInstruction, referenceDate: now, env });
-    groupPrompt.systemPrompt = appendQuestionFit(groupPrompt.systemPrompt,{service:'fusion-fortune',question:input.concern,owner:'integration and verdict: final synthesis; existing consultationPlan question assignments remain',locale:input.locale});
+    groupPrompt.systemPrompt = appendQuestionFit(groupPrompt.systemPrompt,questionFitOptions);
     let model = modelFor(group);
     if (Number(attemptCounts[attemptId] || 0) >= attemptLimit) return { ok: savedValid, group, value: savedValid ? saved : undefined, issue: "budget_exhausted" };
     const reservedAttempt = typeof onAttempt === "function" ? await onAttempt(attemptId, lengthRepair ? { lengthRepair: true } : {}) : null;
@@ -1483,7 +1501,7 @@ export async function generateFusionFortuneWithRealLLM({
           timeoutMs: callTimeoutMs,
           model: callModel,
           // selectGeminiModel forces Pro for a reasoning task, so a Flash call must not carry one.
-          reasoningTask: isPremiumFusion(context) && callModel === groupModel(group) ? fusionReasoningTask(group) : undefined,
+          reasoningTask: isPremiumFusion(context) && isProModel(callModel) && callModel === groupModel(group) ? fusionReasoningTask(group) : undefined,
           ...(isPremiumFusion(context) ? { thinkingBudget: FUSION_PREMIUM_THINKING } : {}),
           taskType: "fortune",
 
@@ -1535,7 +1553,8 @@ export async function generateFusionFortuneWithRealLLM({
     if (!parsed.ok) return { ok: false, group, issue: "parse_failed" };
     // 🔴 검증·분량 계수보다 **먼저** 공백 런을 접는다. 안 접으면 공백만 9만 자인 본문이 그룹
     //    검증을 통과해 총 분량 상한을 넘기고, 유료 사용자에게 품질 저하 고지가 나간다(8차 실측).
-    const rawPicked = pickKeys(parsed.value, group.keys);
+    // v3: 소챕터 body·근거 조각을 content·rationale 로 먼저 조립한다(공백 정규화·검증은 조립된 본문을 본다).
+    const rawPicked = isFusionCouncilV3(context) ? assembleCouncilV3Response(pickKeys(parsed.value, group.keys)) : pickKeys(parsed.value, group.keys);
     const picked = normalizeFusionProseWhitespace(rawPicked);
     if (appliedHistory && typeof picked.finalVerdict?.rationale === "string") {
       group.keys.forEach(key => personalizedKeys.add(key));
@@ -1567,8 +1586,24 @@ export async function generateFusionFortuneWithRealLLM({
       }
     }
     if (context.version === FUSION_EXPERT_VERSION && group.stage === 1) {
-      for (const system of group.systems) {
+      for (const system of fusionSignalSystems(group)) {
         picked[`${system}Section`] = normalizeFusionSignals(picked[`${system}Section`], system, context);
+      }
+      if (isFusionCouncilV3(context)) {
+        const timing = fusionCouncilTiming(context);
+        const isUnsafe = (line) => fusionSalvageSentenceIsBad(line, validationOptions);
+        for (const system of fusionSignalSystems(group)) picked[`${system}Section`] = normalizeSectionOpinions(picked[`${system}Section`], system, context, timing, { isUnsafe });
+      }
+    }
+    // v3 회의: 최상위 council 은 pickKeys 가 버리므로 원본 응답에서 읽는다. 쓸 수 없으면 버리고 v2 본문으로 배달한다.
+    let council = null;
+    if (isFusionCouncilV3(context) && group.id === "integration") {
+      // 배달 차단 판정(개인정보·금지 표현)에 걸릴 발언은 미리 뺀다 — 회의 때문에 결과를 잃지 않는다.
+      const normalized = normalizeFusionCouncil(parsed.value?.council, { context, isUnsafe: (line) => fusionSalvageSentenceIsBad(line, validationOptions) });
+      council = normalized.council;
+      if (normalized.issues.length) console.warn("[fusion-council-normalized]", { requestId: text(requestId, 120), kept: Boolean(council), issues: normalized.issues.slice(0, 12) });
+      if (council && !String(picked.integratedReading?.content || "").trim()) {
+        picked.integratedReading = { ...(picked.integratedReading || {}), title: picked.integratedReading?.title || "마스터 회의", content: synthesizeCouncilReading(council) };
       }
     }
     const collapsedChars = JSON.stringify(rawPicked).length - JSON.stringify(picked).length;
@@ -1595,15 +1630,17 @@ export async function generateFusionFortuneWithRealLLM({
     }
     if (!checked.ok) return { ok: false, group, issue: checked.issue, detail: checked.detail, value: picked };
     if (context.version === FUSION_EXPERT_VERSION && group.stage === 1
-      && !group.systems.every((system) => validFusionSignals(picked[`${system}Section`], system, context))) {
+      && !fusionSignalSystems(group).every((system) => validFusionSignals(picked[`${system}Section`], system, context))) {
       return { ok: false, group, issue: "invalid_evidence_reference" };
     }
     // v2 화자 말투 이탈은 **기록만** 한다 — 재시도는 과금이라 말투로는 다시 부르지 않는다.
     const narration = fusionGroupNarration(group, context);
     if (narration.narrator && (context.locale || "ko").startsWith("ko")) {
-      const drift = [...new Set(narration.keys.flatMap((key) => fusionVoiceDrift(narration.narrator, fusionKeyProse(picked, key))))];
+      const driftOf = isFusionCouncilV3(context) ? fusionCouncilVoiceDrift : fusionVoiceDrift;
+      const drift = [...new Set(narration.keys.flatMap((key) => driftOf(narration.narrator, fusionKeyProse(picked, key))))];
       if (drift.length) console.warn("[fusion-fortune-voice-drift]", { requestId: text(requestId, 120), sectionGroup: group.id, narrator: narration.narrator, drift });
     }
+    if (council) picked.council = council;
     // A total-length repair must not replace a longer, valid saved draft.
     if (persist && savedValid && countFusionGroupChars(saved, group) >= countFusionGroupChars(picked, group)) {
       Object.assign(merged, saved);
@@ -1615,6 +1652,85 @@ export async function generateFusionFortuneWithRealLLM({
     return { ok: true, group, value: picked };
   };
 
+  // v3 이어쓰기(2026-12-04 실호출 15,131자 — 모든 묶음 STOP 인데 목표의 15~50%). 하한(목표 80%) 미달 본문 필드만
+  // 같은 접두사로 "앞 본문에 이어 N자 더"를 한 번 부르고 결정적으로 붙인다. 저장소 예약 `cont-<키>`가 기록이라
+  // 재진입·복구에서 다시 부르지 않고 주문 누적 횟수로 센다. 주문당 1회(원가 천장 — council-v3.mjs)·마감 예산
+  // 안에서만 돌고, 하한 대비 부족분이 큰 필드부터 고른다. 실패·마감 부족이면 로그만 남기고 원본을 둔다.
+  const continueCouncilV3Fields = async () => {
+    const targets = premiumTargetsFor(context);
+    const scale = fusionLocaleLengthScale(context.locale);
+    const used = Object.keys(attemptCounts).filter((id) => id.startsWith("cont-") && Number(attemptCounts[id]) > 0).length;
+    const room = Math.max(0, Math.min(COUNCIL_V3_CONTINUATIONS_PER_REQUEST, COUNCIL_V3_CONTINUATION_LIMIT - used));
+    if (!room || stageNumber !== 2) return;
+    // 주문 전체에서 부족분이 큰 필드를 고르려고 마지막 단계에서 더 쓸 묶음이 없을 때(썼거나 시도 소진)만 돈다.
+    // 앞 물결이 먼저 짧은 필드에 상한을 써 버리면 뒤에 오는 더 큰 부족분을 못 채운다(2026-12-04).
+    const written = (group) => group.keys.every((key) => key === "visualization" || merged[key] != null);
+    if (!groups.every((group) => written(group) || Number(attemptCounts[group.id] || 0) >= attemptLimit)) return;
+    const candidates = [...fusionGroupsForStage(1, context), ...groups].flatMap((group) => group.keys.map((key) => ({ group, key })))
+      .filter(({ key }) => STRUCTURED_SECTION_KEYS.includes(key) && targets[key] > 0 && typeof merged[key]?.content === "string" && merged[key].content.trim()
+        && Number(attemptCounts[councilContinuationAttemptId(key)] || 0) < 1)
+      .map((item) => ({ ...item, chars: merged[item.key].content.length, floor: councilV3FieldFloor(targets[item.key]) * scale, target: targets[item.key] * scale }))
+      .filter((item) => item.chars < item.floor)
+      .sort((a, b) => (b.floor - b.chars) - (a.floor - a.chars))
+      .slice(0, room);
+    if (!candidates.length) return;
+    if (remainingMs() <= profile.tailReserveMs + FUSION_GROUP_RETRY_MIN_BUDGET_MS) {
+      console.warn("[fusion-council-continuation-skipped]", { requestId: text(requestId, 120), stage: stageNumber, remainingMs: remainingMs(), keys: candidates.map((item) => item.key) });
+      return;
+    }
+    const timeoutMs = Math.max(1000, Math.min(flashTimeoutMs, remainingMs() - profile.tailReserveMs));
+    const prefix = buildFusionSectionPromptPrefix({ context, stage: stageNumber, priorSections: prior });
+    const systemPrompt = cacheSystemPrompt();
+    const outcomes = await Promise.allSettled(candidates.map(async ({ group, key, chars, target }) => {
+      const attemptId = councilContinuationAttemptId(key);
+      const reserved = typeof onAttempt === "function" ? await onAttempt(attemptId, {}) : null;
+      attemptCounts[attemptId] = reserved || Number(attemptCounts[attemptId] || 0) + 1;
+      const need = Math.max(300, Math.round(target - chars));
+      providerCalls += 1;
+      let response;
+      try {
+        response = await providerCall(env, `${prefix}\n\n${councilContinuationInstruction({ key, content: merged[key].content, need })}`, {
+          systemPrompt,
+          responseMimeType: "application/json",
+          responseSchema: COUNCIL_CONTINUATION_SCHEMA,
+          attempts: 1,
+          // 원칙 17: 출력 토큰 = 부족분 글자→토큰 환산(머리말·JSON 여유 1,500자 포함) + thinking. 16,384 상한이 회당 원가 천장.
+          maxOutputTokens: Math.min(16384, tokensRequiredForChars(need) + FUSION_PREMIUM_THINKING),
+          temperature: 0.62,
+          timeoutMs,
+          model: GEMINI_PROSE_MODEL,
+          thinkingBudget: FUSION_PREMIUM_THINKING,
+          taskType: "fortune",
+          fallbackToWorkersAI: false,
+          geminiCachedContent: contextCaches.get(GEMINI_PROSE_MODEL) || undefined,
+          logContext: { requestId: text(requestId, 120), featureKey: "fusion_fortune", stage: stageNumber, sectionGroup: group.id, continuation: key },
+        });
+      } catch (error) {
+        response = { ok: false, error: text(error?.code, 80) || "provider_exception" };
+      }
+      if (response?.provider) providers.add(text(response.provider, 40));
+      if (response?.model) models.add(text(response.model, 100));
+      if (!response?.ok) {
+        if (isUnbilledFusionFailure(response) && typeof onAttempt === "function") {
+          const returned = await onAttempt(attemptId, { unbilled: true }).catch(() => null);
+          if (Number.isInteger(returned) && returned >= 0) attemptCounts[attemptId] = returned;
+        }
+        return { key, ok: false, issue: text(response?.error, 80) || "provider_failed" };
+      }
+      const parsed = parseFusionFortuneLLMResponse(response.text);
+      const addition = parsed.ok && typeof parsed.value?.content === "string" ? parsed.value.content : "";
+      const extended = normalizeFusionProseWhitespace({ [key]: appendCouncilContinuation(merged[key], addition) })[key];
+      const next = { ...pickKeys(merged, group.keys), [key]: extended };
+      const checked = validateFusionFortuneGroup(next, group, validationOptions);
+      if (!checked.ok || extended.content.length <= chars) return { key, ok: false, issue: checked.ok ? "no_addition" : checked.issue };
+      await checkpoint({ ...group, stage: stageNumber }, { [key]: extended });
+      return { key, ok: true, added: extended.content.length - chars };
+    }));
+    const storageFailure = outcomes.find((outcome) => outcome.status === "rejected" && outcome.reason?.code === "RESULT_STORAGE_UNAVAILABLE");
+    if (storageFailure) throw storageFailure.reason;
+    console.warn("[fusion-council-continuation]", { requestId: text(requestId, 120), stage: stageNumber, fields: outcomes.map((outcome, index) => outcome.status === "fulfilled" ? outcome.value : { key: candidates[index].key, ok: false, issue: text(outcome.reason?.message, 80) }) });
+  };
+
   const failedGroups = [];
   // 반복으로 반려된 그룹만 따로 기억한다 — 보완 물결의 지시가 갈린다(buildFusionRepeatInstruction).
   const repeatedGroups = [];
@@ -1624,12 +1740,12 @@ export async function generateFusionFortuneWithRealLLM({
   // A cache is model-specific. Mixed Flash/Pro waves never share its handle.
   for (const group of waveGroups) {
     const model = modelFor(group);
-    if (profile.contextCache === false || contextCaches.has(model) || remainingMs() <= profile.tailReserveMs) continue;
+    if (!useContextCache || contextCaches.has(model) || remainingMs() <= profile.tailReserveMs) continue;
     contextCaches.set(model, await createGeminiContextCache(env, {
       prefix: buildFusionSectionPromptPrefix({ context, stage: stageNumber, priorSections: prior }),
-      systemPrompt: buildFusionSectionSystemPrompt(context),
+      systemPrompt: cacheSystemPrompt(),
       model,
-      reasoningTask: isPremiumFusion(context) && model === groupModel(group) ? fusionReasoningTask(group) : undefined,
+      reasoningTask: isPremiumFusion(context) && isProModel(model) && model === groupModel(group) ? fusionReasoningTask(group) : undefined,
     }));
   }
 
@@ -1647,6 +1763,7 @@ export async function generateFusionFortuneWithRealLLM({
       }
       Object.assign(merged, outcome.value.value);
     });
+    if (isFusionCouncilV3(context) && isPremiumFusion(context) && !abortSignal?.aborted) await continueCouncilV3Fields();
 
     // 실패한 그룹만 다시 부른다(분량 미달은 다시 부르지 않는다 — 2026-10-30). 그룹 단위라 예산 안에 들어온다.
     // 🔴 중복은 **모델이 쓴 본문끼리만** 본다. composed(결정론 폴백이 섞인 것)로 재면 폴백이 제
@@ -1706,12 +1823,13 @@ export async function generateFusionFortuneWithRealLLM({
   }
 
   await checkpointQueue;
-  const composed = { ...prior, ...merged, ...(isPremiumFusion(context) ? { reportVersion: context.reportVersion } : {}) };
+  // v3 결과에는 councilVersion 을 함께 싣는다 — 배달 판정(premiumTargetsFor·fusionGroupSpecsFor)이 v3 목표·심화 장을 보게 한다.
+  const composed = { ...prior, ...merged, ...(isPremiumFusion(context) ? { reportVersion: context.reportVersion } : {}), ...(isFusionCouncilV3(context) ? { councilVersion: context.councilVersion } : {}) };
   // 🔴 optional(분야 장) 묶음은 시도를 다 쓰면 기다리지 않는다 — 결제 뒤 배달이 우선이고, 빠진 장은
   //    배달 판정에서 domain_chapter_missing(강등)으로 남는다.
   const exhaustedOptional = (group) => group.optional && Number(attemptCounts[group.id] || 0) >= attemptLimit;
   const missing = groups.filter((group) => !exhaustedOptional(group)).filter((group) => !validateFusionFortuneGroup(composed, group, validationOptions).ok
-    || (context.version === FUSION_EXPERT_VERSION && group.stage === 1 && !group.systems.every((system) => validFusionSignals(composed[`${system}Section`], system, context))));
+    || (context.version === FUSION_EXPERT_VERSION && group.stage === 1 && !fusionSignalSystems(group).every((system) => validFusionSignals(composed[`${system}Section`], system, context))));
   if (missing.length) {
     return { result: composed, deliverable: false, generationSource: "gemini_partial", providerCalls, ...(modelFallbacks ? { modelFallbacks } : {}),
       // A group still waiting for the plan cannot run, so its unspent attempts never justify another try.
@@ -1736,8 +1854,15 @@ export async function generateFusionFortuneWithRealLLM({
     }
     Object.assign(composed, repair.updates);
     scrubFusionPlan2Assembly(composed, context, requestId);
+    // v3: 근거·시기·말투를 문장 단위로 교정한다(거부 없음, 장을 비우지 않음).
+    if (isFusionCouncilV3(context)) {
+      const quality = applyFusionCouncilQuality(composed, context, { proseKeys: ["openingMessage", ...FUSION_PROSE_KEYS], now });
+      if (quality.sections.length || quality.turns.removed || quality.turns.corrected || quality.nyang) console.warn("[fusion-council-quality]", { requestId: text(requestId, 120), ...quality });
+    }
   }
   if (context.version === FUSION_EXPERT_VERSION) composed.evidenceCrossCheck = buildFusionEvidenceCrossCheck(composed, context);
+  // v3: 1단계가 끝난 의견으로 회의 근거층을 만든다. 저장본이 같은 의견에서 나왔으면 다시 쓴다(복구 경로).
+  if (isFusionCouncilV3(context)) composed.councilEvidence = fusionCouncilEvidenceFor(context, composed);
   if (stageNumber === 1) return { result: composed, deliverable: true, generationSource: "gemini", providerCalls, qualityTier: "partial", stage: 1 };
   composed.visualization = normalizeFusionVisualization(composed.visualization, context, { now });
   // 🔴 검증만 정규화본을 보고 저장은 원본을 하던 탓에, R5의 adapt·pause·advance가 그대로 화면에
@@ -1919,6 +2044,8 @@ export async function generateFusionFortuneRequest({ input = {}, loadHistory = l
     if (!priorSnapshot?.context && !priorResult && isDomainFusion(contextResult.context)) contextResult.context = { ...contextResult.context, questionReportVersion: 1 };
     // 그룹 계획 2판도 새 계산 컨텍스트에만 박는다 — 진행 중인 세션은 저장된 컨텍스트(판 없음)대로 끝난다.
     if (!priorSnapshot?.context && !priorResult && shouldPinFusionGroupPlanV2(contextResult.context, env)) contextResult.context = { ...contextResult.context, groupPlanVersion: FUSION_GROUP_PLAN_VERSION };
+    // 마스터 회의(v3)도 새 계산 컨텍스트에만 박는다. 핀 없는 세션(진행 중 주문)은 v2 로 끝난다.
+    if (!priorSnapshot?.context && !priorResult && shouldPinFusionCouncilV3(contextResult.context, env)) contextResult.context = { ...contextResult.context, councilVersion: FUSION_PREMIUM_V3 };
     // 신살 사실 블록 핀도 새 전문가 판 계산 컨텍스트에만 박는다. 핀 없이 저장된 세션은 플래그를 켜도 끝까지 off 다.
     // 핀은 비공개 스냅샷 컨텍스트에만 남고 입력 식별자·캐시 접두사·프롬프트 투영에는 들어가지 않는다.
     if (!priorSnapshot?.context && !priorResult && contextResult.context?.version === FUSION_EXPERT_VERSION && selectShinsalFacts(env, "fusion")) contextResult.context = { ...contextResult.context, shinsalFacts: selectShinsalFacts(env, "fusion") };

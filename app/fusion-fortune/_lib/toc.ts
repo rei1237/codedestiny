@@ -10,7 +10,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { DOMAIN_SECTION_KEYS, SECTION_KEYS, SECTION_SYSTEM_KEYS, type Result } from "../fusion-thread";
+import { DOMAIN_SECTION_KEYS, SECTION_KEYS, SECTION_SYSTEM_KEYS, depthKeyAfter, depthShortLabel, type Result } from "../fusion-thread";
 import { isDomainFusion } from "@/lib/fusion-premium-report";
 import { countResultChars, countSectionChars, countTimingChars, countVerdictChars } from "./reading";
 import { useFusionSharedCopy } from "./copy";
@@ -46,6 +46,8 @@ export function useFusionToc(result: Result, scopeRef: RefObject<HTMLElement | n
       if (!result[key]?.content) return;
       const systemKey = SECTION_SYSTEM_KEYS[index];
       list.push({ key, label: systemKey === "fusion" ? copy.integratedShortLabel : copy.systemLabels[systemKey], chars: countSectionChars(result[key]), systemKey, collapsible: true });
+      const depth = depthKeyAfter(key);
+      if (depth && result[depth]?.content) list.push({ key: depth, label: depthShortLabel(depth), chars: countSectionChars(result[depth]), systemKey, collapsible: true });
     });
     DOMAIN_SECTION_KEYS.forEach((key, index) => {
       if (result[key]?.content) list.push({ key, label: premiumCopy.domainLabels[index], chars: countSectionChars(result[key]), systemKey: "fusion", collapsible: true });

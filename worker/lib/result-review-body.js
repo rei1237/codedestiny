@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { sourceLiterals } from './result-review-privacy.js';
-import { FUSION_DOMAIN_KEYS, isDomainFusion } from '../../lib/fusion-premium-report.js';
+import { FUSION_DOMAIN_KEYS, FUSION_DEPTH_KEYS, isDomainFusion } from '../../lib/fusion-premium-report.js';
 
 // Only customer-facing narrative fields. No recursive object flattening.
 export function reviewChapters(product, row) {
@@ -38,8 +38,9 @@ export function reviewChapters(product, row) {
     if (!v || r.expertMeta?.complete === false) return null;
     const chapters = [chapter(v.headline, ...(v.systemVerdicts || []).map(s => [s.label, s.note]), v.rationale, v.doNow, v.avoid)];
     if (r.openingMessage || r.executiveSummary) chapters.push(chapter(r.title, r.openingMessage, r.executiveSummary));
-    const keys = ['sajuSection','ziweiSection','vedicSection','sukuyoSection','astrologySection','tarotSection','integratedReading',
-      ...(isDomainFusion(r) ? FUSION_DOMAIN_KEYS : []), 'timingAndAction'];
+    // v3 심화 장은 체계 장 바로 뒤에 둔다. 저장된 v2 결과에는 이 키가 없어 장 목록이 바뀌지 않는다.
+    const keys = ['saju','ziwei','vedic','sukuyo','astrology','tarot'].flatMap(s => [`${s}Section`, ...FUSION_DEPTH_KEYS.filter(k => k === `${s}DepthSection`)]).concat('integratedReading',
+      ...(isDomainFusion(r) ? FUSION_DOMAIN_KEYS : []), 'timingAndAction');
     for (const k of keys) if (r[k]?.content) chapters.push(chapter(r[k].title, r[k].content, r[k].keyPoints, r[k].luckyActions, r[k].cautionPatterns));
     if (r.closingMessage) chapters.push(chapter('', r.closingMessage));
     return chapters;

@@ -13,7 +13,8 @@ import {questionSkyReading} from './fortune/question-sky-preparation';
 import {CONSULTATION_BUDGET_VERSION,consultationBudget,fusionPremiumManifest,allocateConsultationBudget,withRequestedPeriodScope} from './fortune/consultation-budget';
 import {QUESTION_POLICY_VERSION,questionDecision,questionTopic,assertQuestionOrder,questionManifest,LONG_QUESTION_BACKGROUND,type QuestionFish} from './fortune/ask/question-policy';
 import {lifeConsultationManifest,withLifeEditorial,withReportQuestion} from './fortune/life-consultation';
-import {LIFE_CONSULTATION_VERSION} from './fortune/life-consultation-contract';
+import {LIFE_CONSULTATION_VERSION,lifeAccuracyEnabled} from './fortune/life-consultation-contract';
+import {lifeAccuracyByChapter} from './fortune/life-accuracy';
 import {withQuestionTier,hasQuestionTier,QUESTION_TIER_VERSION} from './fortune/question-tier';
 import {editorialOverlap} from './fortune/editorial-review';
 import {COUNSEL_VERSION,counselManifest} from './fortune/counsel-purpose';
@@ -72,7 +73,7 @@ import { enqueueConsultation } from './queue.js';
 import { FortuneError, type DomainContext, type DomainId } from './fortune/shared/contracts';
 import { CodeDestinyProvider } from './providers/code-destiny';
 import {TUNA_PRO_MIN_CALL_MS,TUNA_QUALITY_POLICY,TUNA_REVIEW_MAX_REWRITES,auditTunaChapter,tunaProUnavailable,tunaChapterModel,tunaReasoningTask,tunaRoadmapEnd,tunaQualityApplies,tunaRewritesUsed} from './fortune/tuna-quality';
-import { StructuredChapterProvider, type ChatPersona } from './providers/chapter';
+import { StructuredChapterProvider, appendLifeContinuation, lifeContinuationNeed, lifeContinuationOrdinals, LIFE_CONTINUATION_MAX_PER_ORDER, type ChatPersona } from './providers/chapter';
 import { deliverChapter } from './providers/delivery';
 import { salvageTruncatedJsonObject } from '../../lib/llm-text.js';
 import { createRequest, commitTarotDraw, readRequest, attachPayment, claimChapter, finishChapter, failChapter, ownerId, saveAskAnalysis, saveChapterDraft, allowedChapterAttempts, holdAutoResumes, userCanRetry, reserveQuestionSkyFollowup } from './repository.js';
@@ -336,7 +337,7 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
   // manifest, so earlier paid books keep their chapter identities and budgets.
   const lifePlan=!spiritInput&&!body.mode&&(Boolean(decision)||product.readingKind!=='single');
   if(lifePlan){
-    manifest=lifeConsultationManifest(product,manifest,{chartReading:selectAnswerVoice(env)===CHART_READING_VOICE,decision,question:body.question||'',compact:Boolean(persona),spread:tarotOrder?.spread});
+    manifest=lifeConsultationManifest(product,manifest,{accuracy:lifeAccuracyEnabled(env),chartReading:selectAnswerVoice(env)===CHART_READING_VOICE,decision,question:body.question||'',compact:Boolean(persona),spread:tarotOrder?.spread});
     product.chapterCount=manifest.length;product.manifestVersion=READING_V6_VERSION;
   }
   analysis.consultation=createConsultation(body.question || '',analysis.topicId || 'general',clock,manifest,kind?.id==='ask');
@@ -427,6 +428,43 @@ async function reviewTunaChapter(env:Record<string,unknown>,row:any,requestId:st
     log('rewritten',{after});
     return {raw,body:{...body,selfReview:'rewritten'},receipt:reviewer.receipt};
   } catch(error:any) {
+    if(error instanceof FortuneError&&error.code==='LLM_CONTENT_BLOCKED')throw error;
+    log('failed',{error:String(error?.code||error?.message||'unknown').slice(0,80)});
+    return undefined;
+  }
+}
+
+/** Life-accuracy continuation: one call for a chapter under its 80% floor, appended to the written body.
+ * The per-order marker is stored before the call, so a re-entry or queue retry never calls again; any failure keeps the chapter. */
+async function continueLifeChapter(env:Record<string,unknown>,row:any,userId:string,requestId:string,token:string,source:string,input:any,generated:unknown,draft:any,natalFacts:unknown,startedAt:number){
+  const ordinal=row.chapters.length;
+  const chars=deliveredCharacterCount(draft);
+  const needChars=lifeContinuationNeed(input.chapter,chars);
+  const used=row.generationCheckpoint?.lifeContinuations||{};
+  const log=(outcome:string,extra:Record<string,unknown>={})=>console.info('[yeongnyangi-generation]',JSON.stringify({requestId,chapter:ordinal,code:'LIFE_CONTINUATION',outcome,chars,needChars,...extra}));
+  if(!needChars||used[ordinal]||Object.keys(used).length>=LIFE_CONTINUATION_MAX_PER_ORDER||!lifeContinuationOrdinals(row.snapshot.manifest).includes(ordinal))return undefined;
+  // Keep 60 seconds of the lease for validation and the persisted commit, as the tuna review does.
+  const remaining=chapterLeaseMs(row)-(Date.now()-startedAt)-60000;
+  if(remaining<60000){log('skipped-time');return undefined;}
+  try{await saveChapterDraft(env,userId,requestId,token,ordinal,{reservedAt:new Date().toISOString(),needChars},'lifeContinuations');}
+  catch{log('skipped-reservation');return undefined;}
+  const provider=new CodeDestinyProvider(env,{serviceId:row.featureKey,requestId,access:row.accessMethod || (row.paymentId?'DIRECT_KRW':''),
+    sectionGroup:`${ordinal+1}-cont`,attempt:Number(row.chapterAttempts?.[ordinal] || 1),generationSource:source},
+    {owner:String(row.userId),skipRead:true},Math.min(chapterTimeoutMs(row),remaining));
+  try{
+    const text=(draft.blocks||[]).filter((b:any)=>b?.id!=='evidence').flatMap((b:any)=>b?.paragraphs||[]).join('\n\n');
+    const raw=await new StructuredChapterProvider(provider).generateChapter({...input,continuation:{text,needChars}});
+    const content=(typeof raw==='string'?JSON.parse(raw):raw as any)?.content;
+    const merged=appendLifeContinuation(generated,content);
+    if(!merged){log('kept-draft',{reason:'no-new-paragraph'});return undefined;}
+    // The same correction and validation as the first draft; a failure keeps it.
+    const body:any=deliverChapter(JSON.stringify(merged),input);
+    if(natalFacts)assertSajuPillarClaims(body,natalFacts);
+    const after=deliveredCharacterCount(body);
+    if(after<=chars){log('kept-draft',{after});return undefined;}
+    log('continued',{after});
+    return {raw:JSON.stringify(merged),body,receipt:provider.receipt};
+  }catch(error:any){
     if(error instanceof FortuneError&&error.code==='LLM_CONTENT_BLOCKED')throw error;
     log('failed',{error:String(error?.code||error?.message||'unknown').slice(0,80)});
     return undefined;
@@ -602,6 +640,10 @@ export async function generateNextChapter(env: Record<string, unknown>, userId: 
         console.info('[yeongnyangi-generation]',JSON.stringify({requestId,chapter:ordinal,code:'CHAPTER_SHORT_DELIVERED',
           chars:deliveredCharacterCount(result),target:input.chapter.minimumChars,kept:best===kept}));
       }
+      if(input.chapter.accuracyVersion&&!result.shortDelivery){
+        const continued=await continueLifeChapter(env,row,userId,requestId,token,source,input,generated,result,natalFacts,startedAt);
+        if(continued){generated=continued.raw;result=continued.body;}
+      }
       if(input.tunaQuality&&input.locale==='ko'&&!repair&&!result.shortDelivery&&tunaRewritesUsed(row.chapters)<TUNA_REVIEW_MAX_REWRITES){
         const reviewed=await reviewTunaChapter(env,row,requestId,source,input,result,natalFacts,startedAt);
         if(reviewed){generated=reviewed.raw;result=reviewed.body;draftReceipt=reviewed.receipt;}
@@ -658,8 +700,12 @@ export function presentFortune(row: any) {
     refundPending,providerNeeded:!complete&&!blocked&&!awaitingFollowup&&!awaitingDraw&&row.chapters.length<row.snapshot.manifest.length,retryable:!complete&&!awaitingFollowup&&!awaitingDraw&&!blocked&&!held,
     canRetryNow,nextAttemptAt:row.nextAttemptAt || null,reviewRequired:held,
     nextAction:complete?'reread':awaitingDraw?'draw':blocked?'support':canRetryNow?'retry':held?'held':'wait',autoResume:held&&holdAutoResumes(row)};
+  const chartAccess=!symbolic && hasRequestAccess(row) && row.state!=='REFUNDED',analysis=chartAccess?snapshotAnalysis(row.snapshot):undefined;
+  // Read-time recompute (not stored): only manifests stamped with accuracyVersion produce it.
+  const lifeAccuracy=analysis?lifeAccuracyByChapter(row.snapshot.manifest,analysis.contexts,analysis.consultation?.asOf||analysis.asOf):undefined;
   return {id:row._id,locale:readingLocale(row.snapshot.locale),profileId:row.profileId,productId:row.productId,state:row.state,
-    charts:!symbolic && hasRequestAccess(row) && row.state!=='REFUNDED'?readingCharts(snapshotAnalysis(row.snapshot),row.snapshot.manifest,row.snapshot.answerVoice, row.snapshot.locale || 'ko').map(chart=>correctionApplied?{...chart,source:"검수된 정정 계산 근거"}:chart):undefined,
+    charts:analysis?readingCharts(analysis,row.snapshot.manifest,row.snapshot.answerVoice, row.snapshot.locale || 'ko').map(chart=>correctionApplied?{...chart,source:"검수된 정정 계산 근거"}:chart):undefined,
+    ...(lifeAccuracy?{lifeAccuracy}:{}),
     ...(correctionApplied?{correction:{reason:row.correction.reason,appliedAt:row.correction.appliedAt}}:{}),
     paid:hasRequestAccess(row),accessMethod:row.accessMethod || (row.paymentId?'DIRECT_KRW':undefined),product:row.snapshot.product,manifest:symbolic ? row.snapshot.manifest.map(({id,title,ordinal,part}:any)=>({id,title,ordinal,part})) : row.snapshot.manifest.map(({counsel:_counsel,...chapter}:any)=>chapter),
     consultation:(row.snapshot.analysis.consultation?Object.fromEntries(Object.entries(row.snapshot.analysis.consultation).filter(([key])=>key!=='counselVersion')):undefined) || {topicId:row.snapshot.analysis.topicId || 'general',question:row.snapshot.analysis.question || '',asOf:row.snapshot.analysis.asOf},

@@ -21,7 +21,10 @@ import {readingLocale,readingLanguageInstruction,readingOutputContext,validateRe
 import {spiritEvidence,spiritRules,validateSpiritChapter} from '../fortune/spirit';
 import {readsRequestedPeriod} from '../fortune/consultation-budget';
 import {systemNames} from '../payments/catalog';
-import {fitChapterFacts} from './input-budget';
+import {estimateRequestTokens,fitChapterFacts} from './input-budget';
+import {LIFE_ACCURACY_VERSION} from '../fortune/life-consultation-contract';
+import {lifeAccuracyEvidence} from '../fortune/life-accuracy';
+import {correctLifeAccuracyChapter} from '../../lib/fusion-council-quality.js';
 import {READING_V6_VERSION,READING_V7_VERSION,QUESTION_SKY_TWO_STAGE_VERSION,QUESTION_LAYOUT_VERSION,hasReadingSections,isStructuredReading,PROMPT_VERSION,readingPolicies} from '../fortune/reading-policy';
 import {sanitizeQuestionSkyBody,validateQuestionSkyTwoStage} from '../fortune/question-sky-reading';
 import {buildV7ChapterPrompt,v7TimeTheme,v7Carry,type V7PromptChapter,type V7Previous} from '../fortune/reading-v7-prompt';
@@ -74,6 +77,8 @@ export interface ChapterRequest {
   analysis: MasterAnalysis;
   previous: (Pick<ChapterBody, "summary" | "example" | "topics"> & Partial<ChapterBody>)[];
   repair?: { code: string; issues?: string[] };
+  /** Life-accuracy chapters only: one continuation of an already-written short chapter (service.ts). */
+  continuation?: { text: string; needChars: number };
   /** The order carries TUNA_QUALITY_POLICY: citations and question links are required, and one self-review rewrite may follow. */
   tunaQuality?: boolean;
   ask?: {analysis: AskAnalysis; evidence: EvidencePacket};
@@ -260,6 +265,11 @@ export function validateChapter(
   const aligned=input.analysis.consultation?alignRelativeYears(v,input.analysis.consultation.asOf,input.locale):{body:v,count:0};
   if(aligned.count){v=aligned.body;console.log('[yeongnyangi-year-alignment]',JSON.stringify({chapter:input.chapter.ordinal,count:aligned.count}));}
   v=correctQuestionTiming(v,input);
+  // 정확도 계층(accuracyVersion) 장만: 다른 체계 전용 용어·근거에 없는 별/카드·시기표 밖 연도 문장을 예산(10%) 안에서 지운다(거부 없음).
+  if(input.chapter.accuracyVersion){
+    const accuracy=correctLifeAccuracyChapter(v,{chapter:input.chapter,contexts:input.analysis.contexts,asOf:input.analysis.consultation?.asOf||input.analysis.asOf,question:input.analysis.question||''});
+    if(accuracy.removed){v=accuracy.body as ChapterBody;console.log('[yeongnyangi-accuracy-correction]',JSON.stringify({chapter:input.chapter.ordinal,removed:accuracy.removed,kinds:accuracy.kinds}));}
+  }
   // Section targets may exceed the paragraph cap: split at sentence ends before any check reads the blocks.
   if(hasReadingSections(input.chapter.version))v=normalizeSectionParagraphs(v);
   // A sentence copied inside the chapter or from an earlier one is dropped before the duplicate check can fail it.
@@ -278,6 +288,9 @@ export function validateChapter(
       :monthly?.months.flatMap(month=>month.evidence)||[];
     for (const item of evidence) allowed.add(item.source.factId);
   }
+  // Accuracy-layer chapters: a system another block already cites, or the prose names, gets its ID on the evidence
+  // block before the coverage check below, the same correction the delivery fallback applies. The rule is unchanged.
+  if(input.chapter.accuracyVersion&&!input.ask)v=supplementSystemSources(v,input);
   if (
     !Array.isArray(v.sources) ||
     !v.sources.length ||
@@ -492,6 +505,77 @@ function systemSlots(chapter:ChapterSpec,facts:DomainContext){
   return {rule:'질문에 대한 답을 체계마다 한 칸씩 세운다. slots의 체계마다 본문에서 그 체계 이름과 근거를 한 문장 이상 밝히고, 그 문단의 block과 id가 evidence인 block의 sources에 그 체계의 ID를 1개 이상 넣는다. 질문과 맞는 근거가 없으면 그 체계의 한계를 한 문장으로 밝히고 빈칸으로 두지 않는다. 같은 천문 관측을 공유하는 체계를 독립 증거로 세지 않는다.',
     slots:systems.map(system=>({system,name:systemNames[system],sources:facts.facts.map(f=>f.id).filter(id=>id.startsWith(system+'.')).slice(0,3)}))};
 }
+// Accuracy-layer chapters (LIFE_ACCURACY_VERSION) only. The live 20261203 run cited 2-5 of 6 systems in the evidence
+// block and stopped at 0.7-1k of a 2.8-3.6k target. These keys come after lifeAccuracy, so the cached prefix of
+// older orders stays unchanged.
+const LIFE_EARLY_STOP='새 정보가 부족하면 짧게 끝내며 분량을 채우지 않는다. ';
+export const LIFE_FLOOR_RATIO=0.8;
+export function lifeLengthRule(chapter:ChapterSpec,text:string):string;
+export function lifeLengthRule(chapter:ChapterSpec,text:string|undefined):string|undefined;
+export function lifeLengthRule(chapter:ChapterSpec,text:string|undefined){return chapter.accuracyVersion&&text?text.replace(LIFE_EARLY_STOP,''):text;}
+/** Every system the chapter's facts come from, with all of its IDs: the evidence check requires one per system. */
+export function lifeEvidenceSlots(chapter:ChapterSpec,facts:DomainContext){
+  const ids=facts.facts.map(f=>f.id);
+  const order:string[]=chapter.systems||[];
+  const systems=[...new Set(ids.map(id=>id.split('.')[0]))].sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+  if(!chapter.accuracyVersion||systems.length<2)return undefined;
+  const names=systems.map(system=>systemNames[system as keyof typeof systemNames]||system);
+  return {rule:`이 장의 체계: ${names.join(', ')}. id가 evidence인 block의 sources에 체계마다 아래 slots의 근거 ID를 최소 1개씩, 모두 ${systems.length}개 이상 넣는다. evidence 본문에서 체계마다 이름과 그 근거의 뜻을 한 문장 이상 밝힌다. 이번 질문과 맞는 근거가 약한 체계도 빼지 않고 그 한계를 한 문장으로 밝힌다. 목록에 없는 ID를 만들지 않는다.`,
+    slots:systems.map(system=>({system,name:systemNames[system as keyof typeof systemNames]||system,minimum:1,sources:ids.filter(id=>id.startsWith(system+'.'))}))};
+}
+export function lifeDepthContract(chapter:ChapterSpec){
+  const target=chapter.targetChars;
+  if(!chapter.accuracyVersion||!target?.[0])return undefined;
+  const floor=Math.ceil(target[0]*LIFE_FLOOR_RATIO);
+  return {floor,target,rule:`blocks 본문 합계를 ${floor}자 이상 쓰고 ${target[0]}~${target[1]}자를 목표로 한다. 새 결론이 떨어지면 같은 말을 되풀이하지 말고 체계별 근거의 차이, 조건별 갈림길, 이 장 주제의 생활 장면, 확인할 신호와 시기를 더한다. conciseReading의 간결 지침은 반복 금지로 적용하고, 이 분량 하한보다 앞세워 일찍 끝내지 않는다.`};
+}
+// Life-accuracy continuation (approved 2026-12-04: at most +600 KRW per order, 20261203 path only).
+// Hard ceiling per call at Flash $0.30/$2.50 per 1M tokens and 1,400 KRW/USD:
+// input: estimateRequestTokens <= 39,000 is checked before the call; billed/estimated input measured 0.91-1.79
+// on the 2026-12-04 live order, so the bound is 39,000 x 1.8 = 70,200 tokens = 29.48 KRW;
+// output <= tokensRequiredForChars(target 3,499)+thinking 1,024 = 8,523 tokens = 29.83 KRW; total 59.31 KRW.
+// 10 calls = 593 KRW <= 600 KRW. Docs: docs/analysis/fusion-council-cost-2026-12.md.
+export const LIFE_CONTINUATION_INPUT_CEILING=39000;
+export const LIFE_CONTINUATION_MAX_PER_ORDER=10;
+export const LIFE_CONTINUATION_MIN_CHARS=300;
+const LIFE_CONTINUATION_SCHEMA={type:'object',required:['content'],properties:{content:{type:'string'}}};
+/** Chapters that may get a continuation: the largest floors first (largest expected deficit), then manifest order. */
+export function lifeContinuationOrdinals(manifest:ChapterSpec[]):number[]{
+  return manifest.map((chapter,ordinal)=>({ordinal,floor:lifeDepthContract(chapter)?.floor||0}))
+    .filter(item=>item.floor>0).sort((a,b)=>b.floor-a.floor||a.ordinal-b.ordinal)
+    .slice(0,LIFE_CONTINUATION_MAX_PER_ORDER).map(item=>item.ordinal);
+}
+/** Characters to ask for, or 0 when the chapter already meets its 80% floor. Never above the target's lower bound. */
+export function lifeContinuationNeed(chapter:ChapterSpec,chars:number):number{
+  const depth=lifeDepthContract(chapter);
+  if(!depth||chars>=depth.floor)return 0;
+  return Math.min(depth.target[0],Math.max(LIFE_CONTINUATION_MIN_CHARS,depth.target[0]-chars));
+}
+/** Same system and domain rules as the chapter call, plus the written body and a continuation-only schema. */
+export function lifeContinuationRequest(request:any,{text,needChars}:{text:string;needChars:number}){
+  return {...request,
+    domainRules:JSON.stringify({...JSON.parse(request.domainRules),continuation:{
+      instruction:`writtenBody는 이 장에 이미 쓴 본문이다. 앞 본문에 바로 이어지는 해석 문단을 약 ${needChars}자 더 쓴다. 이미 쓴 문장·사례·결론을 반복하지 않고, 제공된 근거로 새 각도(체계별 차이, 조건별 갈림길, 생활 장면, 확인할 신호와 시기)를 더한다. 제목·목록·근거 ID·인사말 없이 본문 문단만 쓰고 문단 사이는 빈 줄로 나눈다.`,
+      writtenBody:text}}),
+    outputSchema:LIFE_CONTINUATION_SCHEMA,
+    maxOutputTokens:tokensRequiredForChars(needChars)};
+}
+/** Appends new paragraphs to the last interpretation block (not evidence or action). Null when nothing new survives. */
+export function appendLifeContinuation(raw:unknown,content:unknown):any{
+  let body:any;
+  try{body=typeof raw==='string'?JSON.parse(raw):structuredClone(raw);}catch{return null;}
+  const block=Array.isArray(body?.blocks)?[...body.blocks].reverse().find((b:any)=>b&&!['evidence','action'].includes(b.id)&&Array.isArray(b.paragraphs)):undefined;
+  if(!block||typeof content!=='string')return null;
+  const seen:string[]=body.blocks.flatMap((b:any)=>Array.isArray(b?.paragraphs)?b.paragraphs.filter((p:unknown)=>typeof p==='string'):[]);
+  const added:string[]=[];
+  for(const paragraph of content.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean)){
+    if([...seen,...added].some(p=>repeatedPassage(paragraph,p)))continue;
+    added.push(paragraph);
+  }
+  if(!added.length)return null;
+  block.paragraphs.push(...added);
+  return body;
+}
 const PREVENTION_ANCHOR_CONTRACT='conditions·signals 소절은 사주 주의점마다 saju.preventionEvidence의 saju.candidates에서 rank가 앞선 후보의 tensionNames(실제 성립한 충·형·파·해 이름)와 그 period를 그대로 밝히고, 그 block의 sources에 saju.preventionEvidence를 넣는다. rankRule을 따르고 tensionNames가 없는 후보를 충·파 근거로 부르지 않는다. 후보에 없는 형충파해를 만들지 않는다.';
 /** C14: how many earlier chapters cited each evidence ID; only IDs cited by two or more chapters are listed. */
 function claimLedger(previous:ChapterRequest['previous']){
@@ -601,7 +685,7 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
       locale,intent:item.intent,
     })).join('\n'):'';
     const voiceBlock=[questionFit,answerVoiceBlock(input.answerVoice??null,{master:input.persona||'yeongnyangi',locale,domains:sky||spirit?[]:contexts.map(c=>c.domain)}),
-      ...(input.chapter.editorialVersion===LIFE_CONSULTATION_VERSION?[LIFE_CHAPTER_RULE,
+      ...(input.chapter.editorialVersion===LIFE_CONSULTATION_VERSION?[lifeLengthRule(input.chapter,LIFE_CHAPTER_RULE),
         'Write all reader-facing prose in the selected output language. Each chapter owns one distinct life question; do not answer the original question again in every chapter. Keep the provided output schema. In topics use short stable English concept tags: scene: for the concrete example, action: for the proposed action, avoid: for an action advised against, conclusion: for a new conclusion. Reuse an existing concept tag when paraphrasing the same idea. Compare them with lifeChapterCarry: do not repeat a conclusion, scene or action. If advice changes, explain the changed condition; do not quietly contradict earlier advice. In highlights record only this chapter\'s new conclusions.',
         input.chapter.editorialShape==='sections'?'questionAnswers는 짧은 핵심 답이다. 이 한 장의 nature 소절에서 성향·현재 태도를, meaning 소절에서 상세한 질문 판단을, 나머지 소절에서 각 생활 영역을 다룬다. 다른 장은 없다.':input.chapter.key==='life-nature'?'questionAnswers에는 핵심 답을 간결하게 쓰고 본문은 성향·현재 태도부터 설명한다. 같은 질문의 상세 판단은 답변 장에 맡긴다.':'이번 장의 focus를 첫 문단부터 다룬다. 앞 장의 요약·질문 답·기질 설명으로 시작하지 않는다.']:[])].filter(Boolean).join('\n');
     // combined는 fact만 합치므로 승인 판정 규칙은 원래 context에서 읽는다.
@@ -657,7 +741,7 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
         citationContract: '최상위 sources에는 모든 blocks[].sources의 합집합을 빠짐없이 넣는다. sources는 CALCULATED_DATA.facts의 id를 그대로 사용한다. label이나 새 ID를 만들지 않는다.',
         blockContract: hasReadingSections(input.chapter.version)?'sections의 각 ID에 대응하는 blocks를 순서대로 생성한다. title은 구매 언어로 된 자연스러운 소제목. paragraphs는 각각 500자 이하, 보통 150~350자. 소절 목표 분량이 500자를 넘으면 문장 단위로 끊어 여러 문단으로 나눈다. 본문은 blocks에만 쓰고 analysis는 빈 배열, example과 advice는 빈 문자열이다. 각 block의 sources에 실제 사용한 제공 근거 ID를 넣는다. evidence 소절에는 근거가 제공된 각 체계의 출처를 포함하고 모든 생선에서 서로 다른 실제 근거를 교차 검토하고 근거가 부족하면 개수를 채우기 위해 만들지 않는다. 소절별 minimumChars와 역할을 충족한다.':isStructuredReading(input.chapter.version)?'blocks는 requiredSections의 모든 제목을 그대로 사용하고 문단당 500자 이하의 짧은 해설 문단을 담는다. analysis는 빈 배열. example과 advice는 blocks를 반복하지 않는 사례와 실행이다.':undefined,
         expertSubchapterContract: isStructuredReading(input.chapter.version)?expertSubchapterPromptLines({feature:'전문가 상담',compact:true}):undefined,
-        narrativeTask: input.chapter.editorialVersion===LIFE_CONSULTATION_VERSION?input.chapter.focus:!isStructuredReading(input.chapter.version)&&tier==='mackerel'?[
+        narrativeTask: input.chapter.editorialVersion===LIFE_CONSULTATION_VERSION?lifeLengthRule(input.chapter,input.chapter.focus):!isStructuredReading(input.chapter.version)&&tier==='mackerel'?[
           '첫인상만 다룬다. 말이나 일을 시작하기 전에 무엇을 관찰하는 사람인지 한 가지 장면으로 보여준다. 책임 분배 조언은 하지 않는다.',
           '내면의 선택 기준만 다룬다. 두 선택지 사이에서 마음이 움직이는 기준과 그 반대 가능성을 설명한다. 첫인상과 책임 분배를 재설명하지 않는다.',
           '강점이 유용해지는 조건만 다룬다. 막연한 칭찬 대신 어떤 방식으로 강점을 써볼지 보여준다. 앞선 성격 소개를 반복하지 않는다.',
@@ -714,6 +798,11 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
         ...(isConciseReading(input.chapter)?conciseReadingPrompt(input.chapter,{domains:contexts.map(c=>c.domain),plainLanguageOnly:Boolean(sky||spirit),questionCount}):{}),
         ...(nativeSymbolic?{blockContract:nativeSymbolic.blockContract,sectionContract:input.chapter.sections||nativeSymbolic.sections}:{}),
         readerCounsel:readerCounsel(input.chapter.ordinal===0,Boolean(sky)||Object.keys(input.analysis.contexts).every(domain=>domain==='tarot')),
+        // Fusion accuracy layer (new fusion orders only): the engine's own timing rows for this chapter's systems, last so the cached prefix is unchanged.
+        ...(input.chapter.accuracyVersion&&input.chapter.crossFactSelectors?.length?{lifeAccuracy:lifeAccuracyEvidence(input.chapter,input.analysis.contexts,input.analysis.consultation?.asOf||input.analysis.asOf)}:{}),
+        // Accuracy-layer chapters only, after lifeAccuracy: one evidence ID per system and an 80% length floor.
+        ...(lifeEvidenceSlots(input.chapter,facts)?{lifeEvidenceSlots:lifeEvidenceSlots(input.chapter,facts)}:{}),
+        ...(lifeDepthContract(input.chapter)?{lifeDepth:lifeDepthContract(input.chapter)}:{}),
       })),
       calculatedData: {
         ...readerEvidence(facts),
@@ -728,12 +817,20 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
       }}},blockAnchors),
       sectionTitles: [input.chapter.title],
       outputBudgetVersion:input.chapter.outputBudgetVersion,
-      promptVersion: (v7Parts?v7Parts.promptVersion:askPrompt?'ask-chapter-v1':input.chapter.version===READING_V6_VERSION?"chapter-v6":hasReadingSections(input.chapter.version)?"chapter-v5":isStructuredReading(input.chapter.version)?PROMPT_VERSION:input.chapter.systems?"chapter-v3":"chapter-v2")+(!sky&&!spirit?`-${RECOGNITION_VERSION}`:"")+`-${READER_COUNSEL_VERSION}`+(purposeCounsel?`-${COUNSEL_VERSION}`:"")+(isConciseReading(input.chapter)?"-concise-20260930":"")+(hasPrevention(input.chapter)?`-${PREVENTION_VERSION}`:""),
+      promptVersion: (v7Parts?v7Parts.promptVersion:askPrompt?'ask-chapter-v1':input.chapter.version===READING_V6_VERSION?"chapter-v6":hasReadingSections(input.chapter.version)?"chapter-v5":isStructuredReading(input.chapter.version)?PROMPT_VERSION:input.chapter.systems?"chapter-v3":"chapter-v2")+(!sky&&!spirit?`-${RECOGNITION_VERSION}`:"")+`-${READER_COUNSEL_VERSION}`+(purposeCounsel?`-${COUNSEL_VERSION}`:"")+(isConciseReading(input.chapter)?"-concise-20260930":"")+(hasPrevention(input.chapter)?`-${PREVENTION_VERSION}`:"")+(input.chapter.accuracyVersion?`-${LIFE_ACCURACY_VERSION}`:""),
       // Books keep their purchase-time manifest; a later cap increase must still reach retries of those chapters.
       ...(spirit||sky?{maxProviderAttempts:1}:{}),
       maxOutputTokens:truncatedRetry(isConciseReading(input.chapter)||hasReadingSections(input.chapter.version)?v5Tokens:questionCount?Math.min(16384,Math.max(baseTokens || 8192,tokensRequiredForChars((input.chapter.targetChars?.[1] || 2000)+questionCount*answerChars))):baseTokens),
     });
     const {request}=fitChapterFacts(facts,buildRequest);
+    if(input.continuation){
+      const next=lifeContinuationRequest(request,input.continuation);
+      // The cost ceiling assumes this input bound; a larger prompt skips the call (service keeps the chapter).
+      if(estimateRequestTokens(next)>LIFE_CONTINUATION_INPUT_CEILING)throw new FortuneError('LIFE_CONTINUATION_TOO_LARGE',503);
+      const response=await this.provider.generate(next);
+      this.receipt={provider:response.provider,model:response.model};
+      return response.result;
+    }
     const response = await this.provider.generate(request);
     this.receipt = { provider: response.provider, model: response.model };
     let candidate:any=response.result;
