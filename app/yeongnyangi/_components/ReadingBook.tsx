@@ -21,6 +21,7 @@ import {AtAGlance,AnswerTable,Interlude,KeyPoints,MascotBubble,SajuBoard,SceneAr
 import {expressionFor,interludes,isRichReading,sajuFacts,sceneArt,timingRows,yearFocus} from '../_lib/reading-visuals';
 import styles from './reading-v5.module.css';
 import {LIFE_CONSULTATION_VERSION} from '@/worker/yeongnyangi/fortune/life-consultation-contract';
+import LifeTimingConcordance,{concordancePlacement} from './LifeTimingConcordance';
 
 export default memo(function ReadingBook({row}:{row:FortuneRecord}){
  const [current,setCurrent]=useState(''),[saved,setSaved]=useState(''),[open,setOpen]=useState(false);
@@ -62,6 +63,8 @@ export default memo(function ReadingBook({row}:{row:FortuneRecord}){
  const saju=visual?sajuFacts(row.charts || []):null;
  const years=yearFocus(row.consultation?.period?.years,row.consultation?.asOf),focus=years.map(y=>y.year);
  // v3 tarot: the spread map sits between the core answer (chapter 1) and the per-position chapter.
+ // Accuracy chapters (accuracyVersion) carry a read-time timing table; each distinct table shows once.
+ const concordance=concordancePlacement(row.manifest,row.chapters.length,row.lifeAccuracy,row.locale);
  const spreadMap=row.tarotSpread?spreadCards(row.tarotSpread,row.charts?.find(chart=>chart.domain==='tarot')):undefined;
  return <div className={styles.book} lang={row.locale || 'ko'}>
   {first&&<section className={styles.overview} aria-labelledby="reading-focus-title" data-reading-focus>
@@ -96,6 +99,7 @@ export default memo(function ReadingBook({row}:{row:FortuneRecord}){
      <p>{answer.answer}</p>{visual?<AnswerTable label={answer.mode?answerCopy.answer:copy.answer} rows={[[answer.mode?answerCopy.reason:copy.reason,answer.reason],[answer.mode?answerCopy.timing:copy.timing,answer.timing],[answer.mode?answerCopy.action:copy.action,answer.action]]}/>:<><h4>{answer.mode?answerCopy.reason:copy.reason}</h4><p>{answer.reason}</p><h4>{answer.mode?answerCopy.timing:copy.timing}</h4><p>{answer.timing}</p><h4>{answer.mode?answerCopy.action:copy.action}</h4><p>{answer.action}</p></>}{answer.review&&<div className={styles.answerReview}><h4>{answerCopy.review}</h4><p>{answer.review}</p></div>}</section>)}
     {readingBodyBlocks(chapter).map((block,b)=><section key={block.id || b}>{block.title&&<h3>{block.title}</h3>}{block.id?scene(index,block.id):null}<BlockChartHints block={block} charts={row.charts} locale={row.locale}/>{block.paragraphs.map((text,i)=><p key={i}>{text}</p>)}</section>)}
     {chapter.example&&<section><h3>{copy.example}</h3>{scene(index)}<p>{chapter.example}</p></section>}{chapter.advice&&(index>0||!!firstAnswer)&&<section><h3>{copy.next}</h3><p>{chapter.advice}</p></section>}
+    {concordance.has(index)&&<LifeTimingConcordance view={concordance.get(index)!} id={row.manifest[index].id}/>}
     {index===timingAt&&timingLate&&<TimingTimeline rows={timing} focus={focus} locale={row.locale}/>}
     {visual&&index===0&&saju&&<SajuBoard pillars={saju.pillars} elements={saju.elements} surface={saju.surface} tombs={saju.tombs} locale={row.locale}/>}
     {visual&&chapter.persona?<MascotBubble expression={expressionFor(row.manifest[index].theme,index)} text={chapter.persona} locale={row.locale}/>:<blockquote>{chapter.persona}</blockquote>}<a href="#reading-progress">{copy.top}</a>

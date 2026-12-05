@@ -57,6 +57,30 @@
 
 검증 커밋은 `cf33d53c446b4a8c3bb217d1cf091b7b31d71970`이다. 재현 시 `CD_NEW_YEAR_TRACE=1`을 설정하고 `npm.cmd run test:jest -- --runInBand --silent=false --runTestsByPath __tests__/worker/new-year-order-journey.test.js -t PayPal`을 실행한다. 새 실행에서는 결과 ID와 그에 연결된 배달 작업 ID가 달라진다. 관측 범위는 외부 네트워크를 차단한 Worker 라우트와 인메모리 저장소다. PayPal 샌드박스 영수증, 실제 메일 수신과 운영 미전달률은 별도 확인 항목이다. [합성 주문 회귀](../../__tests__/worker/new-year-order-journey.test.js)
 
+### 2026-12-05 신년운세 월정석 상담
+
+신년운세(`new-year-ai-consultation`) 1건의 월정석 비용은 상품 등록소 기준 3,000개였다. 이미 지급받은 합성 잔액 6,000개로 시작했다. 결제 전에는 보유 잔액이 있어도 상담 준비가 402였고 차감 행은 없었다. 결제·배달·보관함 경로는 같은 메모리 DB를 사용했다. 모델과 메일은 모의 응답으로 실행했다.
+
+기준 커밋 `05161f484c48ae49135cb7931f9170fc62dd63a5`에서 차감은 한 번이었으나 생성이 끝나도 결과가 `delivery_pending`에 머물렀다. 신년운세가 원장에서 차감을 확인하고도 완료 처리에 `usageAlreadyApplied`를 전달하지 않아 `RESULT_DELIVERY_PENDING`으로 재시도했다. `42e2890743829ef3d84f73f6ef098a3c6b035508`에서 기존 원장 증빙을 확인한 분기에 차감 완료 상태를 전달했다. [신년운세 수정과 회귀 검사](https://github.com/rei1237/codedestiny/commit/42e2890743829ef3d84f73f6ef098a3c6b035508)
+
+| 같은 요청의 확인 시점 | 차감 원장 행 | 월정석 잔액 |
+|---|---:|---:|
+| 결제 전 | 0 | 6,000 |
+| 첫 차감 정산 | 1 | 3,000 |
+| 첫 장 생성 중 모델 503 | 1 | 3,000 |
+| 같은 결제 요청 재전송 | 1 | 3,000 |
+| 같은 배달 작업 재시도 후 완료 | 1 | 3,000 |
+| 재로그인 후 보관함 두 번 열람 | 1 | 3,000 |
+
+모든 차감 후 관측에서 원장 ID·정산 시각·차감량·차감 전후 잔액, 지급분의 잔량, 누적 사용량과 요청 ID 목록이 같았다. 미완성 결과는 검수함 목록 0건·상세 404였고 완료 안내도 0건이었다. 복구 후 결과 1건과 모의 완료 메일 1건을 확인했다. 구매자가 보관함에서 두 번 읽은 본문은 저장한 7장을 순서대로 이은 원문과 글자 단위 및 SHA-256이 일치했다. 결과 API의 장별 제목·순서·해시도 같았다. 재열람 중 추가 모델 호출·메일은 0건이었다. 관리자 검수본은 7장 모두 합성 이름을 가렸고 다른 구매자 계정의 보관함 상세는 404였다.
+
+한 실행의 요청은 `synthetic-new-year-moonstone-20261205`, 차감 원장 ID는 `6b122cb0ae58b18df1df9932`, 배달 작업 ID는 `e29dc551dd95a0d3ebac243e31f0f47e4da7a07fb93222fc8eb9548b49739b26`, 결과 ID는 `nyai_00000081_mx8ebc00_3f3d2j4p`였다. 보관함 원문의 SHA-256은 `0695fe5f5bed3492e7620bb8ae6b962376d069842390fe2171c371707b266625`였다. 재현 시 새 원장·작업·결과 ID를 기준으로 대조한다. [합성 상담 회귀](../../__tests__/worker/new-year-order-journey.test.js)
+
+```powershell
+$env:CD_NEW_YEAR_TRACE = '1'
+npm.cmd run test:jest -- --runInBand --silent=false --runTestsByPath __tests__/worker/new-year-order-journey.test.js -t moonstone
+```
+
 ## 수정과 재현
 
 | 관측한 문제 | 수정 | 모의 재검증 |

@@ -25,6 +25,8 @@ import {FortuneError} from '../fortune/shared/contracts';
 // S9-Y: truncated queues replies cut at the token cap (their partial text); throwCode is a coded provider failure.
 export class StructuredChapterProvider{async generateChapter(input){const f=globalThis.__paidRecovery,n=input.previous.length;f.lastInput=input;f.providerCalls.push(n);if(f.failOnce){f.failOnce=false;throw new Error('temporary provider failure')}
 const cut=f.truncated?.shift();if(cut!==undefined)throw Object.assign(new FortuneError('CHAPTER_TRUNCATED',502),{truncatedText:cut});if(f.throwCode)throw new FortuneError(f.throwCode);return {summary:'generated-'+n,analysis:'analysis',example:'example',advice:'advice',persona:'persona',highlights:[],topics:[],blocks:[],sources:[]};}}
+// Life-accuracy continuation is off here: these chapters carry no accuracyVersion.
+export const LIFE_CONTINUATION_MAX_PER_ORDER=10,lifeContinuationOrdinals=()=>[],lifeContinuationNeed=()=>0,appendLifeContinuation=()=>null;
 export const validateChapter=value=>{const f=globalThis.__paidRecovery;if(f.rejectQuality>0){f.rejectQuality--;throw new Error('invalid answer evidence');}
 // D8: shortChars queues each reply's outcome: 0 full, -1 empty/cut-off, n a length-only shortfall of n characters.
 const n=f.shortChars?.shift();if(n===-1)throw new Error('empty reply');if(n>0)throw Object.assign(new Error('CHAPTER_TOO_SHORT'),{shortCandidate:{...value,blocks:[{id:'b',title:'t',paragraphs:['흐'.repeat(n)]}]}});return value;};

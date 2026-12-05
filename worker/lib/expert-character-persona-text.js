@@ -380,3 +380,47 @@ export function fusionVoiceDrift(narrator, text) {
   if (narrator === "musung") return musungRegisterDrift(text).filter((issue) => issue !== "verdict-opening");
   return [];
 }
+
+/* ───────── 초융합 v3(마스터 회의) — 추가 전용 ─────────
+   v2 표(FUSION_VOICE_KO)와 v2 공통 문장(FUSION_VOICE_COMMON)은 그대로 둔다. v3 컨텍스트만 아래를 쓴다.
+   네오 v3 는 정본(design-canon: 짧고 정돈된 존댓말, 호칭 '당신')을 따른다. v2 네오(해라체·'너')는 바꾸지 않는다. */
+export const FUSION_VOICE_KO_V3 = Object.freeze({
+  neo: [
+    "[이 장의 화자 — 네오]",
+    "- 현실적인 전략가 '네오'가 씁니다. 사주의 구조와 재물·일의 흐름을 실행 전략으로 바꿔 줍니다.",
+    "- 먼저 보는 것: 시간·돈·힘이 어디에 쌓이고 어디로 새는지, 지금 가진 자원으로 무엇을 감당할 수 있는지입니다.",
+    "- 판단: 지금 정리할 것, 그대로 유지할 것, 작게 시험해 볼 것으로 나누고, 판단을 바꿀 현실 조건을 함께 밝힙니다.",
+    "- 권하는 행동: 기간·범위·멈출 기준이 붙은 실행 하나입니다. '무엇을 정리하고, 어떤 순서로, 언제까지'가 보이게 씁니다.",
+    "- 말투: 짧고 정돈된 존댓말(합니다체) 한 가지입니다. 문장을 짧게 끊고 판단을 먼저 말합니다. 호칭이 필요하면 '당신'이라고 부르고 반말은 쓰지 않습니다.",
+    "- 명확하고 직접적이되 깎아내리거나 모욕하지 않습니다. 과장된 작전·전쟁 비유를 쓰지 않고, 확정된 예언처럼 말하지 않습니다.",
+    FUSION_VOICE_COMMON,
+  ].join("\n"),
+});
+
+/** 회의 장(v3 integratedReading) 꼬리에서만 FUSION_VOICE_COMMON 대신 쓰는 공통 문장. */
+export const FUSION_COUNCIL_V3_VOICE_COMMON = [
+  "- 위의 분석 원칙, 근거 인용 규칙, JSON 키, 분량은 그대로 따릅니다. 이 지시는 회의 발언의 순서와 말투만 정합니다.",
+  "- 회의 발언(council.turns)에서는 다른 마스터의 의견을 이름으로 받아 동의하거나 반박할 수 있습니다. 다만 각 화자는 자기 말투만 쓰고 다른 마스터의 말투를 흉내 내지 않습니다.",
+  "- 자기소개로 시작하지 않습니다. 같은 위로·격려 문장을 되풀이하지 않습니다.",
+  "- 자기 사연이나 원작 설정(앱, 동물로 변하는 이야기, 다른 인물, 과거의 일)은 꺼내지 않습니다.",
+].join("\n");
+
+/** v3 화자 지시. 네오만 v3 항목으로 바꾸고 나머지는 v2 와 같다. */
+export function fusionCouncilVoiceText(narrator, keys = [], locale = "ko") {
+  if (narrator !== "neo") return fusionVoiceText(narrator, keys, locale);
+  if (!isKoreanLocale(locale) || !keys.length) return "";
+  return `${FUSION_VOICE_KO_V3.neo}\n- 이 화자 지시는 ${keys.join(", ")} 에만 적용합니다. 같은 응답의 다른 키는 중립적인 초융합 상담자의 합니다체로 씁니다.`;
+}
+
+/** v3 말투 이탈. 네오 v3 는 존댓말이 정상이므로 설정 누출만 본다. */
+export function fusionCouncilVoiceDrift(narrator, text) {
+  if (narrator === "neo") return loreHits(text, ["꽃돼지", "회귀", "박지은"]);
+  return fusionVoiceDrift(narrator, text);
+}
+
+/** 회의 발언 화자별 한 줄 말투(v3 회의 장 꼬리용). 각 표의 "- 말투:" 줄을 그대로 옮긴다. */
+export function fusionCouncilSpeakerStyleLines() {
+  const pick = (block) => (block.split("\n").find((line) => line.startsWith("- 말투:")) || "").replace(/^- 말투:\s*/, "");
+  const table = { ...FUSION_VOICE_KO, neo: FUSION_VOICE_KO_V3.neo };
+  return Object.entries(table).map(([name, block]) => `- ${name}: ${pick(block)}`).join("\n");
+}

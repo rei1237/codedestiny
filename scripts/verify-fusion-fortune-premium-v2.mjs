@@ -79,7 +79,7 @@ async function run({ fail = () => false } = {}) {
   for (const stage of [1, 2]) for (let wave = 0; wave < 12; wave++) {
     generated = await generateFusionFortuneWithRealLLM({ context, stage, requestId: 'premium-v2', env, priorResult: prior, priorSnapshot: { attempts }, onCheckpoint: async result => { prior = { ...prior, ...result }; }, onAttempt: async id => { attempts[id] = (attempts[id] || 0) + 1; return attempts[id]; }, providerCall: async (_env, _prompt, options) => {
       const id = options.logContext.sectionGroup; calls.push(id);
-      assert.equal(options.model, ['integration', 'verdict'].includes(id) ? 'gemini-2.5-pro' : 'gemini-2.5-flash', id);
+      assert.equal(options.model, 'gemini-2.5-flash', id); assert.equal(options.reasoningTask, undefined, id);
       if (fail(id)) return { ok: false, error: 'timeout' };
       return { ok: true, text: JSON.stringify(payload(all.find(g => g.id === id))), provider: 'gemini', model: options.model };
     } });
