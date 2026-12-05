@@ -188,6 +188,8 @@ export function heukwolStarPalaceMismatches(sentence, analysis) {
     out.push({ raw, palace, stars, to: owners.length === 1 ? owners[0] : null });
   };
   for (const m of sentence.matchAll(new RegExp(`(${palaces})(?:의|에\\s*있는|에\\s*앉은|에\\s*자리한|에\\s*놓인|에\\s*든|에는)?\\s*(${STAR_GROUP})`, 'gu'))) check(m[1], m[2], m[0]);
+  // '<궁>에 <별> 화기가 들고'(앞에 '운의 중심 자리' 같은 수식): 사화는 그 별이 앉은 궁에 떨어지므로 별의 자리와 맞춘다. 2026-12-05 live3 26장.
+  for (const m of sentence.matchAll(new RegExp(`(${palaces})에\\s*(${STAR_GROUP})\\s*화[록권과기]`, 'gu'))) check(m[1], m[2], m[0]);
   for (const m of sentence.matchAll(new RegExp(`(${STAR_GROUP})(?:이|가|은|는)?\\s*[·]?\\s*(${palaces})(?=에|에서|으로|의|[\\s,.)]|$)`, 'gu'))) check(m[2], m[1], m[0]);
   return out;
 }
