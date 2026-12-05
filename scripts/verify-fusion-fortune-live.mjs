@@ -38,7 +38,8 @@
  *   node --env-file=.env.local scripts/verify-fusion-fortune-live.mjs --live --council-v3 --out   🔴 실호출(승인 필수)
  *   --council-v3  이 프로세스 env 에만 FUSION_COUNCIL_V3_ENABLED=true 를 두고, 라우트와 같은 핀
  *                 (questionReportVersion·groupPlanVersion·councilVersion)을 새 컨텍스트에 박는다. 운영 vars 는 건드리지 않는다.
- *   --budget=queue 운영 큐 주문과 같은 예산 프로필(240초, v3 는 컨텍스트 캐시 사용). 기본 interactive.
+ *   --budget=queue 운영 큐 주문과 같은 예산 프로필(240초, v3 는 컨텍스트 캐시 사용). 기본 interactive, 단 --council-v3 는 queue.
+ *                 (운영 웹 주문은 deferFusionDelivery 로 늘 큐 워커에서 돈다 — 2026-12-05 실호출의 82초 초과는 interactive 기본값 탓이었다.)
  *   --out[=<경로>] 원문 JSON(<경로>.json)과 읽기용 .md(<경로>.md)를 남긴다. 기본 .tmp/live/fusion-<시각>.
  *                 --live 없이 --out(또는 --mock)을 주면 공급자 자리에 결정적 mock 을 꽂아 같은 경로를 끝까지 돈다.
  *   단계마다 generateFusionFortuneWithRealLLM 을 한 번씩만 부른다(라우트의 재진입 물결·재시도 루프를 스크립트가 더하지 않는다).
@@ -81,7 +82,7 @@ const outBase = outArg ? (outArg.startsWith("--out=") ? outArg.slice(6).replace(
 const mockRun = !live && (Boolean(outArg) || args.includes("--mock"));
 const origin = (args.find((arg) => arg.startsWith("--origin=")) || "--origin=https://code-destiny.com/").slice(9);
 // 운영 큐 주문은 queue 프로필(240초·컨텍스트 캐시는 v3만)로 돈다. 기본은 라우트 즉답 경로(interactive).
-const budgetArg = (args.find((arg) => arg.startsWith("--budget=")) || "").slice(9);
+const budgetArg = (args.find((arg) => arg.startsWith("--budget=")) || "").slice(9) || (councilV3 ? "queue" : "");
 if (budgetArg && !["interactive", "queue", "background"].includes(budgetArg)) throw new Error(`--budget=${budgetArg} 는 interactive|queue|background 중 하나여야 합니다`);
 // 판정 ③ 의 예산도 같은 프로필을 따른다(interactive 는 FUSION_GENERATION_DEADLINE_MS 그대로).
 const STAGE_DEADLINE_MS = budgetArg ? fusionBudgetProfile(budgetArg).deadlineMs : FUSION_GENERATION_DEADLINE_MS;

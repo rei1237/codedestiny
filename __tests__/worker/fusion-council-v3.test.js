@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it, jest } from "@jest/globals";
 import { FUSION_PREMIUM_VERSION, FUSION_PREMIUM_V2, FUSION_PREMIUM_V3, FUSION_PREMIUM_TARGETS_V2 as targets, premiumTargetsFor, fusionSubchapters } from "../../lib/fusion-premium-report.js";
-import { buildFusionCouncilEvidence, fusionCouncilEvidenceFor, normalizeFusionCouncil, normalizeSectionOpinions } from "../../lib/fusion-council/council-v3.mjs";
+import { buildFusionCouncilEvidence, fusionCouncilEvidenceFor, normalizeFusionCouncil, normalizeSectionOpinions, councilV3SubchapterCount, councilV3ParagraphCount } from "../../lib/fusion-council/council-v3.mjs";
 import { FUSION_EXPERT_VERSION, fusionEvidenceReferences } from "../../worker/lib/fusion-expert-contract.js";
 import { FUSION_VOICE_KO, fusionCouncilVoiceDrift, fusionCouncilVoiceText, fusionVoiceText } from "../../worker/lib/expert-character-persona-text.js";
 import { buildFusionSectionGroupPrompt, fusionGroupsForStage, fusionGeminiSchemaIssues, FUSION_COUNCIL_V3_ENUM_CHAR_BUDGET } from "../../worker/lib/fusion-fortune-prompt.js";
@@ -88,7 +88,9 @@ describe("v3 prompt: same prefix, instructions appended at the end", () => {
     }
   });
   // 🔴 2026-12-05: Flash 는 문자열 필드 하나를 약 1.4k 토큰에서 끝낸다. v3 는 소챕터 body·근거 조각을 받고 영역 장을 한 호출에 하나씩 쓴다.
-  it("asks v3 for per-subchapter bodies and one call per domain chapter, leaving v2 untouched", () => {
+  // 🔴 2026-12-05 2차 실호출: 소챕터 body 도 문단 1개(약 480자)로 끝났다 → 분량을 항목 수(minItems)로 건다.
+  it("asks v3 for per-subchapter paragraph arrays sized from chapter targets and one call per domain chapter, leaving v2 untouched", () => {
+    const targets = premiumTargetsFor(v3);
     const stage2 = fusionGroupsForStage(2, v3);
     const domain = stage2.filter((group) => group.id.startsWith("domain"));
     expect(domain.map((group) => group.id)).toEqual(["domainNature", "domainLifeCycle", "domainLove", "domainMarriage", "domainWealth", "domainCareer", "domainHealth", "domainRelations"]);
@@ -100,18 +102,24 @@ describe("v3 prompt: same prefix, instructions appended at the end", () => {
         const section = prompt.geminiSchema.properties[key];
         if (section?.properties?.subchapters) {
           expect([key, section.properties.content, section.properties.subchapters.items.properties.start]).toEqual([key, undefined, undefined]);
-          expect(section.properties.subchapters.items.properties.body.description).toMatch(/약 \d[\d,]*자 목표, 최소/);
-          expect(section.properties.subchapters.minItems).toBe(3);
+          const items = section.properties.subchapters.items.properties;
+          expect([key, items.body, items.paragraphs.items.description]).toEqual([key, undefined, expect.stringMatching(/약 450자, 최소 350자/)]);
+          expect([key, section.properties.subchapters.minItems, items.paragraphs.minItems]).toEqual([key, councilV3SubchapterCount(targets[key]), councilV3ParagraphCount(targets[key])]);
+          expect(section.properties.subchapters.minItems * items.paragraphs.minItems * 450).toBeGreaterThanOrEqual(targets[key] * 0.8);
         }
         if (key === "finalVerdict") {
           expect(section.properties.rationale).toBeUndefined();
-          expect(section.properties.rationaleParts.minItems).toBe(3);
+          expect([section.properties.rationaleParts.minItems, section.properties.rationaleParts.maxItems]).toEqual([8, undefined]);
+        }
+        if (["executiveSummary", "closingMessage"].includes(key)) {
+          expect(prompt.geminiSchema.properties[key]).toBeUndefined();
+          expect(prompt.geminiSchema.properties[`${key}Parts`].minItems).toBe(key === "executiveSummary" ? 4 : 2);
         }
       }
     }
     const plan2Saju = buildFusionSectionGroupPrompt({ context: plan2, group: fusionGroupsForStage(1, plan2).find((group) => group.id === "saju"), priorSections: prior });
     expect(plan2Saju.geminiSchema.properties.sajuSection.properties.content).toBeTruthy();
-    expect(plan2Saju.geminiSchema.properties.sajuSection.properties.subchapters.items.properties.body).toBeUndefined();
+    expect(plan2Saju.geminiSchema.properties.sajuSection.properties.subchapters.items.properties.paragraphs).toBeUndefined();
   });
   // 🔴 2026-12-04 실호출: 통합 묶음이 Flash 400 "too many states". 실제 근거 키 이름·개수로 v3 전송 스키마를 잰다.
   it("keeps every v3 schema under the council enum budget with only the speaker enum on the council", () => {
@@ -214,7 +222,7 @@ describe("v3 mock generation delivers with and without a council", () => {
       if (group.stage === 1) out[key].opinions = [opinion(system, unsafe ? { claim: `상대는 ${unsafe}` } : {}), opinion(system)];
       if (bodies) {
         const paragraphs = content.split(SEP);
-        out[key].subchapters = out[key].subchapters.map(({ start, end, ...meta }) => ({ ...meta, body: paragraphs.slice(start, end).join(SEP) }));
+        out[key].subchapters = out[key].subchapters.map(({ start, end, ...meta }) => (bodies === "paragraphs" ? { ...meta, paragraphs: paragraphs.slice(start, end) } : { ...meta, body: paragraphs.slice(start, end).join(SEP) }));
         delete out[key].content;
       }
     }
@@ -222,6 +230,11 @@ describe("v3 mock generation delivers with and without a council", () => {
       const paragraphs = out.finalVerdict.rationale.split(SEP);
       out.finalVerdict.rationaleParts = [0, 1, 2].map((i) => paragraphs.slice(Math.floor(i * paragraphs.length / 3), Math.floor((i + 1) * paragraphs.length / 3)).join(SEP));
       delete out.finalVerdict.rationale;
+    }
+    for (const key of bodies === "paragraphs" ? ["executiveSummary", "closingMessage"] : []) {
+      if (typeof out[key] !== "string") continue;
+      out[`${key}Parts`] = out[key].split(SEP);
+      delete out[key];
     }
     if (group.id === "integration" && council) out.council = council;
     return out;
@@ -252,8 +265,8 @@ describe("v3 mock generation delivers with and without a council", () => {
     expect(generated.result.integratedReading.content).toBeTruthy();
     expect(JSON.stringify(generated.result)).not.toContain("반드시 돌아온다");
   });
-  it("assembles subchapter bodies and verdict parts into content and rationale", async () => {
-    const generated = await runBook({ council, bodies: true });
+  it.each([[true], ["paragraphs"]])("assembles subchapter bodies (%s) and verdict/summary parts into content and rationale", async (bodies) => {
+    const generated = await runBook({ council, bodies });
     expect(generated.deliverable).toBe(true);
     for (const key of ["sajuSection", "integratedReading", "wealthSection"]) {
       const section = generated.result[key];
@@ -264,6 +277,10 @@ describe("v3 mock generation delivers with and without a council", () => {
     }
     expect(generated.result.finalVerdict.rationale.length).toBeGreaterThan(500);
     expect(generated.result.finalVerdict.rationaleParts).toBeUndefined();
+    for (const key of ["executiveSummary", "closingMessage"]) {
+      expect([key, typeof generated.result[key], generated.result[`${key}Parts`]]).toEqual([key, "string", undefined]);
+      expect(generated.result[key].length).toBeGreaterThan(200);
+    }
   });
   it("falls back to the v2 body when the council is missing", async () => {
     const generated = await runBook({});
