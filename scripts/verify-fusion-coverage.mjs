@@ -7,6 +7,8 @@ import { fusionChapterCatalog, lifeProductCatalogs, tarotGeneralFromSource } fro
 
 // 워커는 TS 를 임포트하는 coverage-matrix 를 직접 물 수 없어(jest 에 TS 로더가 없다) 생성 표를 읽는다.
 // `node scripts/verify-fusion-coverage.mjs --write` 로 다시 만들고, 기본 실행은 표가 낡으면 실패한다.
+// 윈도우 체크아웃(core.autocrlf)은 생성 표를 CRLF 로 꺼낸다 — 줄끝만 다른 것은 낡은 것이 아니다.
+const readLf = (url) => fs.readFileSync(url, "utf8").replace(/\r\n/g, "\n");
 const FOCUS_TABLE = new URL("../lib/fusion-council/fusion-coverage-focus.generated.mjs", import.meta.url);
 function renderFocusTable(fusionChapters) {
   const table = {};
@@ -47,12 +49,12 @@ try {
   errors.push(...auditCoverage({ items, map: COVERAGE_MAP, fusionChapters, lifeProducts }));
   const focusTable = renderFocusTable(fusionChapters);
   if (process.argv.includes("--write")) fs.writeFileSync(FOCUS_TABLE, focusTable);
-  else if (!fs.existsSync(FOCUS_TABLE) || fs.readFileSync(FOCUS_TABLE, "utf8") !== focusTable) {
+  else if (!fs.existsSync(FOCUS_TABLE) || readLf(FOCUS_TABLE) !== focusTable) {
     errors.push("lib/fusion-council/fusion-coverage-focus.generated.mjs is stale — run node scripts/verify-fusion-coverage.mjs --write");
   }
   const lifeFocusTable = renderLifeFocusTable();
   if (process.argv.includes("--write")) fs.writeFileSync(LIFE_FOCUS_TABLE, lifeFocusTable);
-  else if (!fs.existsSync(LIFE_FOCUS_TABLE) || fs.readFileSync(LIFE_FOCUS_TABLE, "utf8") !== lifeFocusTable) {
+  else if (!fs.existsSync(LIFE_FOCUS_TABLE) || readLf(LIFE_FOCUS_TABLE) !== lifeFocusTable) {
     errors.push("lib/fusion-council/life-coverage-focus.generated.mjs is stale — run node scripts/verify-fusion-coverage.mjs --write");
   }
   if (!errors.length) {
