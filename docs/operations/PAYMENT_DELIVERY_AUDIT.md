@@ -76,3 +76,49 @@ human-design 원장 2건은 retry 0 으로 멈춰 있다. 이번 S2 변경(10분
 1. 미전달 의심 6건: 건별로 재생성 또는 환불을 결정한다. dry-run 목록 = 위 표.
 2. 멈춘 원장 4건: 관리자 HQ에서 상태를 확인한다.
 3. 영냥이 감사 범위: 스크립트 보강 완료(2026-11-28). 운영 재조회는 사용자 판단으로 보류.
+
+## 2026-12-06 재조회 (읽기 전용 1회, 사용자 승인 2026-12-05)
+
+명령: `node scripts/audit-paid-orphans.mjs --db code_destiny` (기본 90일, 결제 후 24시간 이상). 출력의 `readOnly: true` 확인. 쓰기·복구·환불은 하지 않았다. 이 실행부터 스크립트가 건별 금액과 결제 수단을 함께 낸다(해시 ref 만, 고객 식별 정보 없음).
+
+| 항목 | 2026-11-28 | 2026-12-06 | 판정 |
+|---|---:|---:|---|
+| 스캔한 결제(단건 LLM 상품, paid) | 145 | 147 | — |
+| 전달 확인 | 28 | 137 | PASS |
+| 미전달 의심(결과 partial/생성 중) | 6 | 6 | **FAIL — 같은 6건, 결정 대기** |
+| 증빙 미발견 | 109 | 4 | 109 → 4 로 줄었고 같은 기간 전달 확인이 28 → 137 로 늘었다(영냥이 대조 보강의 효과). 남은 4건은 아래 |
+| 멈춘 실행 기록(paid_execution_records) | 1 | 0 | PASS |
+| 멈춘 서비스 실행 원장 | 3 | 3 | 같은 3건(2건은 미전달 의심과 같은 결제) |
+| 토스 고아 구매 · 카드 환불 실패 · 보류된 유료 서사 · 수동 검토 상담 | 0 | 0 | PASS |
+
+스캔 범위: payments 147, paid_execution_records 16, serviceexecutiontransactions 22, 결과 문서 60, yeongnyangi_requests 109, toss_purchases 0.
+
+### 미전달 의심 6건 — 건별 처리표 (결정 7: 환불 우선, 재생성은 고객이 원할 때만)
+
+| ref | 상품 | 금액 | 수단 | 결제일(UTC) | 현재 상태 | 추천 처리 |
+|---|---|---:|---|---|---|---|
+| 756a1430e24c | fusion-fortune-consultation | 50,000원 | card_general | 2026-10-14 | 결과 partial | 환불 |
+| 291a1da67f47 | fusion-fortune-consultation | 50,000원 | kakaopay | 2026-10-14 | 결과 partial | 환불 |
+| 7c986fced41e | destiny-compass-future-sim | 7,000원 | card_general | 2026-10-14 | 원장 generating | 환불 |
+| 42c29352eafd | human-design-report | 7,000원 | card_general | 2026-10-17 | 결과 partial · 원장 98fdfecfae0f generating | 환불 |
+| 15d7a355b006 | human-design-report | 7,000원 | kakaopay | 2026-10-29 | 결과 partial · 원장 0aab94e0dc22 generating | 환불 |
+| 70ddbcfa109e | new-year-ai-consultation | 30,000원 | card_general | 2026-11-05 | 결과 partial | 환불 |
+
+합계 151,000원. 여섯 건 모두 자동 재시도·재개 창을 넘겼다. **사용자가 이 목록을 확인하기 전에는 환불·재생성·DB 쓰기를 하지 않는다.** 확인 뒤에는 결제 문서(`docs/context/payment-gating.md`)의 승인 절차로 진행한다. 운영자 본인의 시험 결제가 섞여 있으면 그 건은 목록에서 뺀다 — 이 스크립트로는 구분할 수 없다.
+
+### 그 밖에 확인이 필요한 5건
+
+| ref | 상품 | 금액 | 수단 | 날짜(UTC) | 상태 | 메모 |
+|---|---|---:|---|---|---|---|
+| 35f99ca465c7 (원장) | vedic_ai_prompt_generator | 출력에 없음 | 출력에 없음 | 2026-11-10 | generating · `PAID_NARRATIVE_REVIEW_REQUIRED` | 결제 행과 연결되지 않은 원장. 운영자 확인 필요 |
+| b6b4bf838ab0 | compat-saju-compatibility | 3,000원 | card_general | 2026-10-03 | 증빙 미발견 | 미전달 증거가 아니다. 이 상품의 결과 저장 위치를 스크립트가 보지 않는다 |
+| 19ad11c7d6be | compat-saju-compatibility | 10,000원 | card_general | 2026-11-04 | 증빙 미발견 | 위와 같음 |
+| 6d4d2187de83 | fortune-tea-house-saju-consultation | 10,000원 | card_general | 2026-10-29 | 증빙 미발견 | 결제 연결 키가 달라 대조되지 않았을 수 있다(추정) |
+| bc3f3803bd27 | fortune-tea-house-saju-joint-consultation | 15,000원 | kakaopay | 2026-11-20 | 증빙 미발견 | 위와 같음 |
+
+2026-11-28 의 "증빙 미발견 fortune-chat-consultation 1건"은 이번 목록에 없다. 전달 확인으로 넘어갔는지 환불로 대상에서 빠졌는지는 이 출력으로 구분하지 못했다(미확인).
+
+### 운영 감시
+
+- `production-health-watch.yml`: 30분 크론으로 실행 중. 2026-12-06 00:20 KST 조회에서 최근 100회 모두 success(`gh run list --workflow production-health-watch.yml --limit 100`). `SERVICE_HEALTH_AUDIT.md` 의 "워크플로 미실행"은 2026-11-28 시점 기록이다.
+- 실행 성공은 알림이 사람에게 도착한다는 증거가 아니다. 알림 수신은 사용자가 직접 확인해야 한다(미검증).
