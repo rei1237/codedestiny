@@ -121,6 +121,9 @@ GUARDIAN_FORTUNE_LLM_PROVIDER = "gemini"
 #    (2026-08-30 배선). 되돌릴 때도 키는 양쪽에 남기고 값만 "false" 로 둔다 —
 #    verify:worker-config-parity 가 두 파일을 대조하고, 지워지면 verify:env-parity 가 잡는다.
 GUARDIAN_FORTUNE_RATE_LIMIT_ENABLED = "true"
+# 흑월의 경고 3판(27장). 새 세션만 3판, 진행 중 2판 세션은 버전 핀으로 2판으로 끝난다(worker/lib/heukwol-report.js heukwolReportV3Enabled).
+# 2026-12-05 사용자 승인("운영에 반영해줘"). 되돌리기: 값만 "false"(키는 양쪽 toml 에 남긴다). HEUKWOL_DELIVERY_V2_ENABLED 를 끄면 3판도 꺼진다.
+HEUKWOL_REPORT_V3_ENABLED = "true"
 # Fusion Fortune stays fail-closed until the separate sales, API, and real-LLM
 # activation checklist has been approved and completed in production.
 ENABLE_FUSION_FORTUNE_UI = "true"
