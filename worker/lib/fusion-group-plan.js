@@ -168,14 +168,14 @@ export function fusionCrossRepeatSentences(prose, priorProses = []) {
   return priorProses.length ? codexCrossRepeatSentences(prose, priorProses) : [];
 }
 
-/** 덜어 낸 본문이 원본의 85% 이상 남을 때만 덜어 낸다. 하나도 남지 않으면 원본. */
-export function boundedFusionScrub(section, sentences, proseOf) {
+/** 덜어 낸 본문이 원본의 keepRatio(기본 85%) 이상 남을 때만 덜어 낸다. 하나도 남지 않으면 원본. */
+export function boundedFusionScrub(section, sentences, proseOf, keepRatio = FUSION_PLAN2_SCRUB_KEEP_RATIO) {
   if (!sentences.length) return section;
   const drop = new Set(sentences.map(sentenceKey));
   const next = scrubFusionSection(section, (sentence) => drop.has(sentenceKey(sentence)));
   const before = proseOf(section).length;
   const after = proseOf(next).length;
-  return after > 0 && after >= before * FUSION_PLAN2_SCRUB_KEEP_RATIO ? next : section;
+  return after > 0 && after >= before * keepRatio ? next : section;
 }
 
 export function fusionSoftIssueHint(issues = []) {

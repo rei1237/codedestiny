@@ -3,11 +3,11 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it, jest } from "@jest/globals";
 import { FUSION_PREMIUM_VERSION, FUSION_PREMIUM_V2, FUSION_PREMIUM_V3, FUSION_PREMIUM_TARGETS_V2 as targets, premiumTargetsFor, fusionSubchapters } from "../../lib/fusion-premium-report.js";
-import { buildFusionCouncilEvidence, fusionCouncilEvidenceFor, normalizeFusionCouncil, normalizeSectionOpinions, councilV3SubchapterCount, councilV3ParagraphCount } from "../../lib/fusion-council/council-v3.mjs";
+import { buildFusionCouncilEvidence, fusionCouncilEvidenceFor, normalizeFusionCouncil, normalizeSectionOpinions, councilV3SubchapterCount, councilV3ParagraphCount, COUNCIL_V3_ITEM_COUNT_CHARS } from "../../lib/fusion-council/council-v3.mjs";
 import { FUSION_EXPERT_VERSION, fusionEvidenceReferences } from "../../worker/lib/fusion-expert-contract.js";
 import { FUSION_VOICE_KO, fusionCouncilVoiceDrift, fusionCouncilVoiceText, fusionVoiceText } from "../../worker/lib/expert-character-persona-text.js";
 import { buildFusionSectionGroupPrompt, fusionGroupsForStage, fusionGeminiSchemaIssues, FUSION_COUNCIL_V3_ENUM_CHAR_BUDGET } from "../../worker/lib/fusion-fortune-prompt.js";
-import { createMemoryFusionFortuneStore, generateFusionFortuneRequest, generateFusionFortuneWithRealLLM } from "../../worker/lib/fusion-fortune.js";
+import { createMemoryFusionFortuneStore, generateFusionFortuneRequest, generateFusionFortuneWithRealLLM, scrubFusionPlan2Assembly } from "../../worker/lib/fusion-fortune.js";
 import { tokensRequiredForChars } from "../../worker/lib/llm-budget.js";
 import { FUSION_PREMIUM_THINKING } from "../../lib/fusion-premium-report.js";
 
@@ -105,21 +105,40 @@ describe("v3 prompt: same prefix, instructions appended at the end", () => {
           const items = section.properties.subchapters.items.properties;
           expect([key, items.body, items.paragraphs.items.description]).toEqual([key, undefined, expect.stringMatching(/약 450자, 최소 350자/)]);
           expect([key, section.properties.subchapters.minItems, items.paragraphs.minItems]).toEqual([key, councilV3SubchapterCount(targets[key]), councilV3ParagraphCount(targets[key])]);
-          expect(section.properties.subchapters.minItems * items.paragraphs.minItems * 450).toBeGreaterThanOrEqual(targets[key] * 0.8);
+          // 🔴 2026-12-06 실호출: 문단 항목은 "약 450자" 지시에도 약 260자로 나왔다 — 개수는 실측 길이로 목표의 85% 이상을 채운다.
+          expect(section.properties.subchapters.minItems * items.paragraphs.minItems * COUNCIL_V3_ITEM_COUNT_CHARS).toBeGreaterThanOrEqual(targets[key] * 0.85);
         }
         if (key === "finalVerdict") {
           expect(section.properties.rationale).toBeUndefined();
-          expect([section.properties.rationaleParts.minItems, section.properties.rationaleParts.maxItems]).toEqual([8, undefined]);
+          expect([section.properties.rationaleParts.minItems, section.properties.rationaleParts.maxItems]).toEqual([16, undefined]);
         }
         if (["executiveSummary", "closingMessage"].includes(key)) {
           expect(prompt.geminiSchema.properties[key]).toBeUndefined();
-          expect(prompt.geminiSchema.properties[`${key}Parts`].minItems).toBe(key === "executiveSummary" ? 4 : 2);
+          expect(prompt.geminiSchema.properties[`${key}Parts`].minItems).toBe(key === "executiveSummary" ? 6 : 3);
         }
       }
     }
     const plan2Saju = buildFusionSectionGroupPrompt({ context: plan2, group: fusionGroupsForStage(1, plan2).find((group) => group.id === "saju"), priorSections: prior });
     expect(plan2Saju.geminiSchema.properties.sajuSection.properties.content).toBeTruthy();
     expect(plan2Saju.geminiSchema.properties.sajuSection.properties.subchapters.items.properties.paragraphs).toBeUndefined();
+  });
+  // 🔴 2026-12-06 실호출: 관계 장이 숙요 장 문단 7문장을 통째로 옮겼다(약 22%) — v2 의 85% 한도로는 남았다.
+  it("drops a block copied from an earlier chapter in v3 while v2 keeps it", () => {
+    const words = ["바람", "골목", "서랍", "편지", "계단", "창가", "우산", "시계", "노트", "찻잔", "화분", "열쇠", "지도", "등불", "모래", "구름", "다리", "선반", "거울", "의자", "담요", "액자", "연필"];
+    const filler = (seed, step, length) => Array.from({ length }, (_, i) => `${seed}에서 ${[1, 2, 3, 4, 5].map((k) => words[(i * step + k * (step + 3) + seed.length) % words.length]).join(" ")}을 차례로 적어 둡니다.`).join(" ");
+    const copied = ["관계에서는 상대의 속도를 먼저 살피고 내 결정을 서두르지 않는 편이 오래 가는 관계를 만드는 바탕이 됩니다.", "의견이 갈릴 때 내 논리를 바로 관철하려 하면 상대는 방어적인 태도를 취하거나 거리를 두기 쉽습니다."].join(" ");
+    const build = () => ({ sukuyoSection: { content: `${filler("숙요", 7, 12)}
+
+${copied}`, keyPoints: ["가", "나", "다"] }, relationsSection: { content: `${filler("관계", 11, 14)}
+
+${copied}` } });
+    const v2Composed = build();
+    scrubFusionPlan2Assembly(v2Composed, plan2);
+    expect(v2Composed.relationsSection.content).toContain(copied);
+    const v3Composed = build();
+    scrubFusionPlan2Assembly(v3Composed, v3);
+    expect(v3Composed.sukuyoSection.content).toContain(copied);
+    expect(v3Composed.relationsSection.content).not.toContain(copied);
   });
   // 🔴 2026-12-04 실호출: 통합 묶음이 Flash 400 "too many states". 실제 근거 키 이름·개수로 v3 전송 스키마를 잰다.
   it("keeps every v3 schema under the council enum budget with only the speaker enum on the council", () => {

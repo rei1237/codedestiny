@@ -10,7 +10,7 @@ import { fusionEvidenceReferences, fusionLocaleLengthScale, fusionExpertEvidence
 import { tokensRequiredForChars } from "./llm-budget.js";
 import { fusionVoiceDrift, fusionCouncilVoiceDrift } from "./expert-character-persona-text.js";
 import { applyFusionCouncilQuality, councilDebateMetrics, councilDebateReasons } from "./fusion-council-quality.js";
-import { isFusionCouncilV3, FUSION_PREMIUM_V3, shouldPinFusionCouncilV3, normalizeSectionOpinions, fusionCouncilTiming, normalizeFusionCouncil, synthesizeCouncilReading, fusionCouncilEvidenceFor, councilV3ExtraChars, councilV3FieldFloor, COUNCIL_V3_CONTINUATION_LIMIT, COUNCIL_V3_CONTINUATIONS_PER_REQUEST, COUNCIL_CONTINUATION_SCHEMA, councilContinuationAttemptId, councilContinuationInstruction, appendCouncilContinuation, assembleCouncilV3Response } from "../../lib/fusion-council/council-v3.mjs";
+import { isFusionCouncilV3, COUNCIL_V3_CROSS_REPEAT_KEEP_RATIO, FUSION_PREMIUM_V3, shouldPinFusionCouncilV3, normalizeSectionOpinions, fusionCouncilTiming, normalizeFusionCouncil, synthesizeCouncilReading, fusionCouncilEvidenceFor, councilV3ExtraChars, councilV3FieldFloor, COUNCIL_V3_CONTINUATION_LIMIT, COUNCIL_V3_CONTINUATIONS_PER_REQUEST, COUNCIL_CONTINUATION_SCHEMA, councilContinuationAttemptId, councilContinuationInstruction, appendCouncilContinuation, assembleCouncilV3Response } from "../../lib/fusion-council/council-v3.mjs";
 import { isFusionGroupPlanV2, shouldPinFusionGroupPlanV2, FUSION_GROUP_PLAN_VERSION, FUSION_PLAN2_REPAIR_LIMIT, FUSION_PLAN2_REQUOTE_LIMIT, FUSION_PLAN2_SCRUB_KEEP_RATIO, scrubFusionGroupValue, dedupeFusionFieldSentences, normalizeFusionPlan2Subchapters, fallbackFusionConsultationPlan, fusionPlan2QuestionOwner, fusionRequotedSentences, fusionCrossRepeatSentences, boundedFusionScrub, fusionSoftIssueHint } from "./fusion-group-plan.js";
 import { FusionFortuneGenerationAttempt } from "./models.js";
 import { countPaidReportBodyChars, PAID_REPORT_MIN_BODY_CHARS } from "./paid-report-quality.js";
@@ -1323,7 +1323,8 @@ export function scrubFusionPlan2Assembly(composed, context, requestId = "") {
     const prose = proseOf(value);
     if (!prose) continue;
     const sentences = [...new Set([...(ownerKeys.has(key) ? [] : fusionRequotedSentences(prose, context?.customerQuestion)), ...fusionCrossRepeatSentences(prose, earlier)])];
-    const next = boundedFusionScrub(value, sentences, proseOf);
+    // v3: 1단계 체계 장 문단을 영역 장이 통째로 옮긴 경우(2026-12-06 실호출 관계 장 7문장)를 덜어 내도록 한도를 넓힌다.
+    const next = boundedFusionScrub(value, sentences, proseOf, isFusionCouncilV3(context) ? COUNCIL_V3_CROSS_REPEAT_KEEP_RATIO : undefined);
     if (next !== value) {
       removed[key] = prose.length - proseOf(next).length;
       if (verdict) composed.finalVerdict = { ...composed.finalVerdict, rationale: next };

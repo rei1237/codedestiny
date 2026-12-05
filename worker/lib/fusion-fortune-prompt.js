@@ -4,7 +4,7 @@ import { engineFactPrompt } from './engine-fact-snapshot.js';
 import { FUSION_PREMIUM_VERSION, FUSION_DOMAIN_CHAPTERS, FUSION_DEPTH_CHAPTERS, FUSION_NARRATOR_BY_KEY, isPremiumFusion, isDomainFusion, premiumGroupTarget, premiumLengthFor, premiumTargetsFor } from "../../lib/fusion-premium-report.js";
 import { fusionLocaleLengthScale, FUSION_EXPERT_VERSION, FUSION_SYSTEM_KEYS, buildFusionEvidenceCrossCheck, fusionEvidenceReferences } from "./fusion-expert-contract.js";
 import { fusionVoiceText, fusionCouncilVoiceText, fusionCouncilSpeakerStyleLines, FUSION_COUNCIL_V3_VOICE_COMMON } from "./expert-character-persona-text.js";
-import { isFusionCouncilV3, councilDepthTail, COUNCIL_OPINION_SCHEMA, COUNCIL_SCHEMA, COUNCIL_SPEAKERS, COUNCIL_LIMITS, councilStageOneTail, councilIntegrationTail, councilVerdictTail, councilFocusLines, fusionCouncilEvidenceFor, councilV3ContentDescriptor, councilV3ParagraphDescriptor, councilV3VerdictPartDescriptor, councilV3StringPartDescriptor, councilV3SubchapterCount, councilV3ParagraphCount, councilV3PartCount, COUNCIL_V3_STRING_PART_KEYS, COUNCIL_V3_BODY_INSTRUCTION, COUNCIL_V3_VERDICT_PARTS } from "../../lib/fusion-council/council-v3.mjs";
+import { isFusionCouncilV3, councilDepthTail, COUNCIL_OPINION_SCHEMA, COUNCIL_SCHEMA, COUNCIL_SPEAKERS, COUNCIL_LIMITS, councilStageOneTail, councilIntegrationTail, councilVerdictTail, councilFocusLines, fusionCouncilEvidenceFor, councilV3ContentDescriptor, councilV3ParagraphDescriptor, councilV3VerdictPartDescriptor, councilV3StringPartDescriptor, councilV3SubchapterCount, councilV3ParagraphCount, councilV3PartCount, COUNCIL_V3_VERDICT_ITEM_COUNT_CHARS, COUNCIL_V3_STRING_PART_KEYS, COUNCIL_V3_BODY_INSTRUCTION, COUNCIL_V3_VERDICT_PARTS } from "../../lib/fusion-council/council-v3.mjs";
 import { COUNCIL_DOMAINS, OPINION_STANCES, OPINION_STRENGTHS } from "../../lib/fusion-council/opinion-schema.mjs";
 import { sajuTemperamentPromptLines } from './saju-temperament.js';
 import { expertSubchapterPromptLines } from './expert-subchapter-prompt.js';
@@ -1093,7 +1093,7 @@ function fusionCouncilV3Schema(geminiSchema, group, context) {
       paragraphs.minItems = councilV3ParagraphCount(target);
     }
     const parts = property?.properties?.rationaleParts;
-    if (parts) parts.minItems = councilV3PartCount(target, COUNCIL_V3_VERDICT_PARTS);
+    if (parts) parts.minItems = councilV3PartCount(target, COUNCIL_V3_VERDICT_PARTS, COUNCIL_V3_VERDICT_ITEM_COUNT_CHARS);
     const stringParts = geminiSchema.properties?.[`${key}Parts`];
     if (stringParts) stringParts.minItems = councilV3PartCount(target, 2);
   }
