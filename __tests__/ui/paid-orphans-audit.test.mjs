@@ -30,6 +30,34 @@ test('refunded and fresh orders are excluded; stuck ledgers and palm orders are 
   assert.equal(report.stuckTransactions.length, 1);
 });
 
+// 2026-12-06: production flagged a completed archive purchase and showed human-design ledgers as unlinked.
+test('a closed ledger (status success) is delivered even with the default deliveryStatus', () => {
+  const archived = { _id: 't1', userId: 'owner', status: 'success', deliveryStatus: 'generating', paymentId: 'p1', createdAt: old };
+  const report = state => classifyPaidOrphans({ now, payments: [pay({ featureKey: 'destiny-compass-future-sim' })],
+    transactions: [{ ...archived, ...state }] });
+  assert.deepEqual(report({}).byFeature['destiny-compass-future-sim'], { delivered: 1, undelivered: 0, evidenceNotFound: 0 });
+  assert.equal(report({}).leads.length, 0);
+  // An open or failed ledger is still a lead, and another account's closed ledger proves nothing.
+  for (const state of [{ status: 'pending' }, { status: 'failed', deliveryStatus: 'refund_failed' }]) {
+    assert.deepEqual(report(state).leads.map(row => row.state), ['undelivered']);
+  }
+  assert.deepEqual(report({ userId: 'other' }).leads.map(row => row.state), ['evidenceNotFound']);
+});
+
+test('a ledger that only stores the Payment _id as sourceTransactionId is linked to its order', () => {
+  const ledger = { _id: 't1', userId: 'owner', status: 'pending', deliveryStatus: 'generating', sourceTransactionId: 'p1', createdAt: old };
+  const report = (row, results = []) => classifyPaidOrphans({ now, payments: [pay({ featureKey: 'human-design-report' })],
+    transactions: [row], results });
+  const open = report(ledger).leads[0];
+  assert.deepEqual([open.state, open.deliveryStatuses], ['undelivered', ['generating']]);
+  assert.equal(report({ ...ledger, status: 'success' }).leads.length, 0);
+  // The ledger id carries on to the result document, as the other ledger links do.
+  assert.equal(report(ledger, [{ _id: 'r1', userId: 'owner', paymentId: 't1', status: 'completed' }]).leads.length, 0);
+  assert.deepEqual(report({ ...ledger, userId: 'other' }).leads.map(row => row.state), ['evidenceNotFound']);
+  assert.deepEqual(report({ ...ledger, sourceTransactionId: 'point-history-id' }).leads.map(row => row.state), ['evidenceNotFound']);
+  assert.ok(!JSON.stringify(report(ledger)).includes('owner'));
+});
+
 test('a toss purchase without a saved native result is an orphan lead', () => {
   const report = classifyPaidOrphans({ now,
     tossPurchases: [{ _id: 'tp1', ownerId: 'o', status: 'PURCHASED', verifiedAt: old },

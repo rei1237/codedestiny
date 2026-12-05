@@ -19,6 +19,9 @@ const PAID = ['paid', 'success', 'fulfilled'];
 const DONE_RESULT = new Set(['completed', 'complete', 'delivered', 'ready']);
 const DONE_EXECUTION = new Set(['completed']);
 const DONE_TRANSACTION = new Set(['delivered']);
+// A closed ledger is delivered even when deliveryStatus kept the schema default: the paid result archive
+// (worker/lib/paid-result-archive.js) writes status "success" and never sets deliveryStatus.
+const deliveredTransaction = row => row.status === 'success' || DONE_TRANSACTION.has(row.deliveryStatus);
 const PALM = 'palm-reading-general';
 // worker/lib/payment-refund.js REFUND_RETRY_NOT_BEFORE: the 10-minute retry only picks failures from this instant on.
 const REFUND_RETRY_NOT_BEFORE = Date.parse('2026-11-28T15:00:00.000Z'), REFUND_RETRY_LOOKBACK_MS = 3 * 86400000;
@@ -42,8 +45,10 @@ export function classifyPaidOrphans({ payments = [], executions = [], transactio
     const tokens = new Set([order.merchantUid, id(order._id), order.impUid].filter(Boolean));
     const mine = row => id(row.userId) === owner;
     const exec = executions.filter(row => mine(row) && (tokens.has(row.orderId) || tokens.has(row.paymentId)));
-    const tx = transactions.filter(row => mine(row) && [row.merchantUid, row.orderId, row.paymentId, row.paymentRef?.merchantUid]
-      .some(value => value && tokens.has(value)));
+    // sourceTransactionId: per-use routes that open the ledger from verifyPerUsePayment store only the
+    // proof row id there, which is the Payment _id for a card purchase (human-design-report and the routes shaped like it).
+    const tx = transactions.filter(row => mine(row) && [row.merchantUid, row.orderId, row.paymentId, row.paymentRef?.merchantUid,
+      row.sourceTransactionId].some(value => value && tokens.has(value)));
     const resultTokens = new Set([...tokens, ...exec.flatMap(row => [id(row._id), row.resultId]),
       ...tx.flatMap(row => [id(row._id), row.reportId, row.sessionId])].filter(Boolean));
     const docs = results.filter(row => mine(row) && ((key && row.idempotencyKey === key)
@@ -55,7 +60,7 @@ export function classifyPaidOrphans({ payments = [], executions = [], transactio
       || (row.perUseSource === 'payment' && tokens.has(row.perUseEvidenceId))
       || (key && key === `${row.persona ? 'fc' : 'yn'}-${id(row._id)}`)));
     const delivered = docs.some(row => DONE_RESULT.has(row.status)) || exec.some(row => DONE_EXECUTION.has(row.status))
-      || tx.some(row => DONE_TRANSACTION.has(row.deliveryStatus)) || yn.some(row => row.state === 'COMPLETED');
+      || tx.some(deliveredTransaction) || yn.some(row => row.state === 'COMPLETED');
     const state = delivered ? 'delivered' : (docs.length || exec.length || tx.length || yn.length) ? 'undelivered' : 'evidenceNotFound';
     orders.push({ ref: ref(order._id), featureKey: order.featureKey, paidAt: order.paidAt || order.createdAt, state,
       amount: Number(order.paymentAmount ?? order.amount ?? 0), method: order.paymentMethod || '',
@@ -138,6 +143,7 @@ async function main() {
       { userId: 1, status: 1, featureId: 1, accessMethod: 1, orderId: 1, paymentId: 1, resultId: 1, createdAt: 1 });
     const transactions = await read('serviceexecutiontransactions', recent,
       { userId: 1, status: 1, deliveryStatus: 1, featureKey: 1, merchantUid: 1, orderId: 1, paymentId: 1, 'paymentRef.merchantUid': 1,
+        sourceTransactionId: 1,
         reportId: 1, sessionId: 1, reasonCode: 1, retryCount: 1, createdAt: 1, 'metadata.tossPaidNarrative': 1,
         'metadata.paidNarrativeRetry.heldAt': 1, 'metadata.paidNarrativeRetry.holdCode': 1, 'metadata.paidNarrativeRetry.refundFailedAt': 1,
         'metadata.paidNarrativeRetry.alertedAt': 1 });
