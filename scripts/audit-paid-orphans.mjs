@@ -58,6 +58,7 @@ export function classifyPaidOrphans({ payments = [], executions = [], transactio
       || tx.some(row => DONE_TRANSACTION.has(row.deliveryStatus)) || yn.some(row => row.state === 'COMPLETED');
     const state = delivered ? 'delivered' : (docs.length || exec.length || tx.length || yn.length) ? 'undelivered' : 'evidenceNotFound';
     orders.push({ ref: ref(order._id), featureKey: order.featureKey, paidAt: order.paidAt || order.createdAt, state,
+      amount: Number(order.paymentAmount ?? order.amount ?? 0), method: order.paymentMethod || '',
       resultStatuses: docs.map(row => row.status), yeongnyangiStates: yn.map(row => row.state), executionStatuses: exec.map(row => row.status),
       deliveryStatuses: tx.map(row => row.deliveryStatus), palm: order.featureKey === PALM });
   }
@@ -131,7 +132,7 @@ async function main() {
     const recent = { createdAt: { $gte: since } };
     const payments = await read('payments', { ...recent, status: { $in: PAID }, featureKey: { $in: PER_USE_PAID_FEATURE_KEYS } },
       { userId: 1, status: 1, featureKey: 1, merchantUid: 1, impUid: 1, requestId: 1, idempotencyKey: 1, paidAt: 1, createdAt: 1,
-        refundLock: 1, 'metadata.refundStatus': 1, 'metadata.unlockRevoked': 1, paymentAmount: 1, amount: 1, lastErrorAt: 1,
+        refundLock: 1, 'metadata.refundStatus': 1, 'metadata.unlockRevoked': 1, paymentAmount: 1, amount: 1, paymentMethod: 1, lastErrorAt: 1,
         'metadata.refundFailedAt': 1, 'metadata.refundRetry.count': 1, 'metadata.refundRetry.manualReview': 1 });
     const executions = await read('paid_execution_records', recent,
       { userId: 1, status: 1, featureId: 1, accessMethod: 1, orderId: 1, paymentId: 1, resultId: 1, createdAt: 1 });

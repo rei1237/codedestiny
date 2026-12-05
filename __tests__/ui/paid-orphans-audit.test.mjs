@@ -8,11 +8,12 @@ const pay = (over = {}) => ({ _id: 'p1', userId: 'owner', status: 'paid', featur
   merchantUid: 'order-1', requestId: 'req-1', paidAt: old, ...over });
 
 test('a paid order is delivered only through evidence owned by the same account', () => {
-  const report = classifyPaidOrphans({ now, payments: [pay(), pay({ _id: 'p2', merchantUid: 'order-2', requestId: 'req-2' })],
+  const report = classifyPaidOrphans({ now, payments: [pay(), pay({ _id: 'p2', merchantUid: 'order-2', requestId: 'req-2', paymentAmount: 30000, paymentMethod: 'card' })],
     results: [{ _id: 'r1', userId: 'owner', idempotencyKey: 'req-1', status: 'completed', body: 'PRIVATE PROSE' },
       { _id: 'r2', userId: 'other', idempotencyKey: 'req-2', status: 'completed' }] });
   assert.deepEqual(report.byFeature['life-book-ai-consultation'], { delivered: 1, undelivered: 0, evidenceNotFound: 1 });
   assert.equal(report.leads.length, 1);
+  assert.deepEqual([report.leads[0].amount, report.leads[0].method], [30000, 'card']);
   assert.ok(!JSON.stringify(report).includes('PRIVATE PROSE'));
   assert.ok(!JSON.stringify(report).includes('owner'));
 });
