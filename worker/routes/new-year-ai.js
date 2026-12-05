@@ -1374,7 +1374,10 @@ async function resolveBillingGateAccess({ env, auth, user, body, pricing, idempo
     tokens,
   });
   if (monthlyEvidence) {
-    return { ok: true, accessType: "subscription", paymentId: clean(monthlyEvidence.ledgerId, 160), evidenceRequestId: clean(monthlyEvidence.sourceId, 180), prepaid: true };
+    return {
+      ok: true, accessType: "subscription", prepaid: true, usageAlreadyApplied: true,
+      paymentId: clean(monthlyEvidence.ledgerId, 160), evidenceRequestId: clean(monthlyEvidence.sourceId, 180),
+    };
   }
 
   const deferredClauses = deferredTokenClauses(tokens);

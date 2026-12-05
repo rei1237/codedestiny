@@ -42,12 +42,16 @@ function cursor(rows, options = {}) {
   };
 }
 
-function collection() {
+function collection(name) {
   const rows = [];
   const select = query => rows.filter(sift(mongoTypes(query)));
   function insert(row) {
     const doc = copy({ _id: new mongoose.Types.ObjectId(), ...row });
     if (rows.some(item => String(item._id) === String(doc._id))) throw Object.assign(new Error('Duplicate test id'), { code: 11000 });
+    // MonthlyCreditLedger reserves a spend with its unique (userId, type, sourceId) index.
+    if (name === 'monthly_credit_ledger' && select({ userId: doc.userId, type: doc.type, sourceId: doc.sourceId }).length) {
+      throw Object.assign(new Error('Duplicate monthly credit ledger entry'), { code: 11000 });
+    }
     rows.push(doc);
     return doc;
   }
@@ -103,7 +107,7 @@ export function newYearOrderStore() {
   return {
     clear() { collections.clear(); },
     collection(name) {
-      if (!collections.has(name)) collections.set(name, collection());
+      if (!collections.has(name)) collections.set(name, collection(name));
       return collections.get(name);
     },
   };
