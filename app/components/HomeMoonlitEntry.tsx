@@ -28,5 +28,5 @@ export default function HomeMoonlitEntry(){
    <span className={styles.features}>{invite.features.map(feature=><span key={feature}>{feature}</span>)}</span>
    <b>{invite.action}<ArrowRight size={18} strokeWidth={1.5} aria-hidden="true"/></b>
   </span>
- </Link><Link href="/moonlit-lotus/story/" className={styles.storyLink} lang="ko" data-cd-no-trans><BookOpen size={16} strokeWidth={1.5} aria-hidden="true"/><span>열심히 살아온 나에게, 잠깐의 달빛<small>연이의 15컷 웹툰 읽기</small></span><ArrowRight size={15} strokeWidth={1.5} aria-hidden="true"/></Link></div>;
+ </Link><Link href="/moonlit-lotus/story/" className={styles.storyLink} lang="ko" data-cd-no-trans><BookOpen size={16} strokeWidth={1.5} aria-hidden="true"/><span>잠깐 숨을 돌리고 싶은 날, 연이의 연화당<small>연이의 네 컷 웹툰 읽기</small></span><ArrowRight size={15} strokeWidth={1.5} aria-hidden="true"/></Link></div>;
 }

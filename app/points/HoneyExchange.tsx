@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { authFetch } from '@/app/_lib/auth-client';
 import { getApiUrl } from '@/app/_lib/api-config';
+import ReadingComic from '@/app/components/webtoon/ReadingComic';
 import css from './honey-exchange.module.css';
 
 type Offer = { featureKey: string; title: string; href: string; price: number; stoneCost: number };
@@ -14,16 +15,8 @@ const number = (n: number) => n.toLocaleString('ko-KR');
 const date = (d: string | number) => new Date(d).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric' });
 
 function HoneyComic({ policy }: { policy: Policy }) {
-  const scenes = [
-    ['영냥이가 꿀방울을 향해 혀를 쏙 내밀어요. 연이는 두 앞발로 빈 유리병을 받쳐 들어요.', '영냥이', '딱 한 방울만. 차가 좀 심심해서 그래.', '연이', '날름 금지! 오늘 출석해서 받은 마지막 한 방울이에요.'],
-    ['영냥이가 턱을 괴고 주판을 들여다봐요. 연이가 탁자 위의 보랏빛 월정석을 가리켜요.', '영냥이', `잠깐. 방금 그거까지 ${number(policy.drops)}방울인데?`, '연이', `맞아요. 모아 둔 ${number(policy.drops)}방울을 바꾸면 월정석 ${number(policy.stones)}개예요.`],
-    ['연이가 묶어 둔 주머니에 한쪽 앞발을 얹고, 다른 앞발로 영냥이에게 운세 카드를 건네요.', '영냥이', '그럼 오늘 운세는 얼마야? 방금 부자 됐거든.', '연이', '그 주머니 닫으셔도 돼요. 무료 운세는 오늘도 그냥 펼쳐 보세요.'],
-    ['영냥이가 꼬리로 월정석 주머니를 감싸고 차를 따라요. 연이는 앞발로 입을 가리고 웃어요.', '연이', `이 상담에 월정석 ${number(policy.stones)}개를 쓰면 ${number(policy.discountKRW)}원 할인돼요. 필요한 만큼 모으면 전액도 쓸 수 있어요.`, '영냥이', '…차는 그냥 마시자. 내 꿀은 이제 상담용이야.'],
-  ];
-  return <ol className={css.comic}>{scenes.map(([alt, first, a, second, b], i) => <li key={alt}>
-    <div role="img" aria-label={alt} className={css.scene} style={{ backgroundPosition: ['left top', 'right top', 'left bottom', 'right bottom'][i] }} />
-    <p><b>{first}</b> {a}</p><p><b>{second}</b> {b}</p>
-  </li>)}</ol>;
+  return <><ReadingComic id="honey" />
+    <p>꿀방울 {number(policy.drops)}방울을 모으면 월정석 {number(policy.stones)}개로 바꿀 수 있어요. 이렇게 받은 월정석을 대상 상담에 쓰면 {number(policy.discountKRW)}원이 할인돼요.</p></>;
 }
 
 export default function HoneyExchange({ owner, onGrant }: { owner: string; onGrant: (balance: number) => void }) {
@@ -125,7 +118,7 @@ export default function HoneyExchange({ owner, onGrant }: { owner: string; onGra
           {receipt && receipt.stoneBalance >= o.stoneCost && <> · 월정석 {number(o.stoneCost)}개로 전액 이용 가능</>}</li>)}</ul>
       </details>
     </>}
-    <details id="honey-comic" open={comic} onToggle={e => setComic(e.currentTarget.open)}><summary>네 컷 웹툰 · 영냥아, 그 꿀은 차에 넣는 게 아니에요!</summary>
+    <details id="honey-comic" open={comic} onToggle={e => setComic(e.currentTarget.open)}><summary>연이와 영냥이의 월정석 교환 안내</summary>
       {comic && policy && <HoneyComic policy={policy} />}</details>
   </section>;
 }

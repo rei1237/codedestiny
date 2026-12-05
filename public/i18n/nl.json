@@ -2744,20 +2744,20 @@
       "warningText24": "oktober · Trends en keuzes",
       "warningText25": "november · Trends en keuzes",
       "warningText26": "december · Trends en keuzes",
-      "storyText0": "Tussen schrijven en wissen lezen Yeoni en Hanbi hetzelfde bericht verschillend.",
-      "storyText1": "Neo vouwt een kaart van twaalf maanden open. Welke maand nodigt uit tot een eerste stap?",
-      "storyText2": "Yundal en een witte kat openen een oud boek. Keuzes van vroeger komen bladzijde voor bladzijde samen.",
-      "storyText3": "Yeoni schenkt een aarzelende gast thee. Zin voor zin komen de woorden.",
-      "storyText4": "Twee dingen kunnen niet tegelijk. Welke heeft vandaag een antwoord nodig?",
-      "storyText5": "Bekijk relatiepatronen met Saju en Zi Wei samen.",
-      "storyText6": "Zwarte Maan spreekt een gast op een kruispunt. Yeoni en Neo zoeken een andere weg.",
-      "storyText7": "Museong volgt de sterren in twaalf paleizen om te zien waar kracht samenkomt.",
-      "storyText8": "Yundal verkent gevoel en gedrag in de ronde geboortehoroscoop.",
-      "storyText9": "Yundal duidt de huidige periode via de geboortehoroscoop en de dasha’s.",
-      "storyText10": "Hanbi vergelijkt twee maanhuizen om de afstand tussen partners te begrijpen.",
-      "storyText11": "Vergelijk betekenis en klank van elke naam met de Saju.",
-      "storyText12": "Neo en Hanbi volgen terugkerende keuzes en relatieknopen.",
-      "storyText13": "De meesters vergelijken hun duidingen en stellen één stap voor.",
+      "storyText0": "Ontdek hoe je genegenheid toont, welke patronen terugkomen en welk advies past bij je vraag.",
+      "storyText1": "Bekijk werk, geld en relaties per maand voor het gekozen jaar.",
+      "storyText2": "Lees over je talenten, werk en liefde vanuit je geboortekaart en de langere levenscycli.",
+      "storyText3": "Kies Vier Pilaren, tarot of een relatieduiding op basis van je vraag.",
+      "storyText4": "Gebruik de gekozen methode om je situatie te begrijpen en te bepalen wat je doet en wanneer je opnieuw afweegt.",
+      "storyText5": "De individuele lezing gaat over je liefdespatronen, de relatielezing over aantrekkingskracht en conflicten.",
+      "storyText6": "Bekijk met Vier Pilaren en Zi Wei waar je elke maand op kunt letten bij werk, geld en relaties.",
+      "storyText7": "Lees je aanleg in de Zi Wei-kaart en ontdek een concrete stap voor je vraag.",
+      "storyText8": "Verbind zon, maan, ascendant en planeetaspecten met je recente keuzes.",
+      "storyText9": "Bekijk je karakter, werk, geld en relaties in het licht van de huidige planeetperiode.",
+      "storyText10": "De twee maanhuizen geven inzicht in aantrekkingskracht, gesprekstempo en het bijleggen van ruzies.",
+      "storyText11": "Vergelijk de betekenis, de klank en de reden voor elke naam die op basis van de Vier Pilaren wordt voorgesteld.",
+      "storyText12": "Bekijk terugkerende keuzes met vijf methoden en vind iets om de volgende keer te proberen.",
+      "storyText13": "Vergelijk waar zes methoden dezelfde vraag anders of juist op dezelfde manier duiden.",
       "greet": "Yeoni begroeten",
       "wink": "Zullen we het tussen ons houden?",
       "hum": "De warme thee staat klaar. Lalala ♪",
@@ -2789,17 +2789,17 @@
     },
     "consultationShelf": {
       "sajuTitle": "Basislezing van Saju",
-      "sajuIntro": "Ontdek je temperament en de vijf elementen in je geboortekaart.",
+      "sajuIntro": "Dagmeester en seizoen · Vijf elementen · Temperament",
       "byFortune": "Op methode",
       "byConcern": "Op vraag",
       "direct_saju": "Bekijk Saju",
       "direct_ziwei": "Bekijk Zi Wei Dou Shu",
-      "saju": "Past deze baan bij mij?",
-      "tarot": "Zal ik als eerste een bericht sturen?",
-      "ziwei": "Waarom zeg ik zo weinig tijdens vergaderingen?",
-      "sukuyo": "Waarom stel ik altijd voor om af te spreken?",
-      "vedic": "Is dit een goed moment om iets nieuws te leren?",
-      "astrology": "Ik heb zelf afgesproken. Waarom wil ik thuisblijven?",
+      "saju": "Dagmeester en seizoen · Vijf elementen · Temperament",
+      "tarot": "Het verloop tot nu toe · Het heden · De volgende keuze",
+      "ziwei": "Loopbaanpaleis · Kwaliteiten volgens de sterren · Geld en levensfasen",
+      "sukuyo": "Persoonlijkheid · Liefde en relaties · Werk en geld",
+      "vedic": "Maanhuis · Dashaperioden · Werk, geld en relaties",
+      "astrology": "Zon, Maan en ascendant · Huidige transits · De komende twaalf maanden",
       "pause": "Diavoorstelling pauzeren",
       "play": "Diavoorstelling starten",
       "starlight": "Wat je kind van nature meebrengt",
@@ -2817,7 +2817,46 @@
       "draw": "Open een kaart",
       "opening": "De vraag",
       "clue": "De aanwijzingen",
-      "finale": "De laatste scène"
+      "finale": "De laatste scène",
+      "readingTopics": "Bekijk de onderwerpen"
+    },
+    "comicChapters": {
+      "saju": {
+        "1": "Vier geboortepijlers",
+        "2": "Dagmeester en seizoen",
+        "3": "Vijf elementen",
+        "4": "Temperament"
+      },
+      "tarot": {
+        "1": "Drie kaarten",
+        "2": "Het verloop tot nu toe",
+        "3": "Het heden",
+        "4": "De volgende keuze"
+      },
+      "ziwei": {
+        "1": "Twaalf paleizen",
+        "2": "Loopbaanpaleis",
+        "3": "Kwaliteiten volgens de sterren",
+        "4": "Geld en levensfasen"
+      },
+      "sukuyo": {
+        "1": "Maanhuis bij geboorte",
+        "2": "Persoonlijkheid",
+        "3": "Liefde en relaties",
+        "4": "Werk en geld"
+      },
+      "vedic": {
+        "1": "Ascendant en geboortehoroscoop",
+        "2": "Maanhuis",
+        "3": "Dashaperioden",
+        "4": "Werk, geld en relaties"
+      },
+      "astrology": {
+        "1": "Geboortehoroscoop",
+        "2": "Zon, Maan en ascendant",
+        "3": "Huidige transits",
+        "4": "De komende twaalf maanden"
+      }
     }
   },
   "terms": {

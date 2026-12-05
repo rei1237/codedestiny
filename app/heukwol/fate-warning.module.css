@@ -14,7 +14,7 @@
 .title {
   padding: 78px 30px 110px;
   text-align: center;
-  background: linear-gradient(#17132230, #171322), url("/images/consultation-webtoons/heukwol/portraits/moon-library.webp") center 15% / cover;
+  background: linear-gradient(#171322aa, #171322), url("/images/reading-comics/heukwol/cover-640.webp") center / cover;
 }
 .title > p:first-child { color: var(--story-gold); font-size: 14px; letter-spacing: .2em; }
 .title h2 { margin: 24px 0; color: #fff1d5; font-size: clamp(30px, 6vw, 45px); font-weight: 500; }
@@ -66,7 +66,7 @@
 .answer .portrait { width: 100%; }
 .answer p { font-size: 16px; line-height: 1.9; }
 .answer strong { display: block; font: 600 13px sans-serif; margin-bottom: 12px; color: var(--story-gold); }
-.ending { text-align: center; padding: 38px 28px 90px; background: linear-gradient(#171322, #17132288), url("/images/consultation-webtoons/heukwol/portraits/moon-library.webp") center bottom / cover; }
+.ending { text-align: center; padding: 38px 28px 90px; background: #171322; }
 .ending p { line-height: 2; font-size: 20px; margin-bottom: 30px; }
 .ending a { display: inline-flex; align-items: center; gap: 26px; min-height: 52px; padding: 12px 25px; margin-top: 30px; border: 1px solid var(--story-gold); color: #f7e6c8; font-size: 17px; text-decoration: none; }
 .ending a:focus-visible { outline: 2px solid #fff1d5; outline-offset: 5px; }

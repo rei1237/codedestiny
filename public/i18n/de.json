@@ -2744,20 +2744,20 @@
       "warningText24": "Oktober · Tendenzen und Entscheidungen",
       "warningText25": "November · Tendenzen und Entscheidungen",
       "warningText26": "Dezember · Tendenzen und Entscheidungen",
-      "storyText0": "Zwischen geschriebenen und gelöschten Antworten lesen Yeoni und Hanbi dieselbe Nachricht anders.",
-      "storyText1": "Neo entfaltet eine Karte mit zwölf Monaten. Welcher lädt zum ersten Schritt ein?",
-      "storyText2": "Yundal und eine weiße Katze öffnen ein altes Buch. Frühere Entscheidungen verbinden sich Seite für Seite.",
-      "storyText3": "Yeoni reicht einem zögernden Gast Tee. Satz für Satz lösen sich die Worte.",
-      "storyText4": "Zwei Dinge gehen nicht gleichzeitig. Welches braucht heute eine Antwort?",
-      "storyText5": "Beziehungsmuster mit Saju und Zi Wei erkunden.",
-      "storyText6": "Schwarzer Mond trifft einen Gast am Scheideweg. Yeoni und Neo suchen einen anderen Weg.",
-      "storyText7": "Museong folgt den Sternen in zwölf Palästen und findet gebündelte Stärken.",
-      "storyText8": "Yundal erkundet Gefühl und Handeln im runden Geburtshoroskop.",
-      "storyText9": "Yundal deutet die Gegenwart anhand von Geburtshoroskop und Dashas.",
-      "storyText10": "Hanbi vergleicht zwei Mondhäuser und erkundet die Nähe der Partner.",
-      "storyText11": "Vergleiche Bedeutung und Klang der Namen mit dem Saju.",
-      "storyText12": "Neo und Hanbi gehen wiederkehrenden Entscheidungen und Beziehungsknoten nach.",
-      "storyText13": "Die Meister vergleichen ihre Deutungen und schlagen einen Schritt vor.",
+      "storyText0": "Erkunde, wie du Zuneigung zeigst, welche Muster sich wiederholen und was zu deiner Frage passt.",
+      "storyText1": "Lies für jeden Monat deines gewählten Jahres über Arbeit, Geld und Beziehungen.",
+      "storyText2": "Entdecke Talente, Beruf und Liebe im Geburtshoroskop und verfolge die größeren Lebenszyklen.",
+      "storyText3": "Wähle je nach Frage zwischen Vier Säulen, Tarot und einer Partnerschaftsdeutung.",
+      "storyText4": "Ordne deine Situation mit der gewählten Methode ein und finde einen nächsten Schritt sowie einen Zeitpunkt zum Überdenken.",
+      "storyText5": "Die Einzeldeutung zeigt deine Beziehungsmuster, die Partnerdeutung Anziehung und Konflikte.",
+      "storyText6": "Erkunde mit Vier Säulen und Zi Wei, worauf du bei Arbeit, Geld und Beziehungen Monat für Monat achten kannst.",
+      "storyText7": "Lies dein Wesen im Zi-Wei-Horoskop und finde einen konkreten Schritt zu deiner Frage.",
+      "storyText8": "Setze Sonne, Mond, Aszendent und Planetenaspekte zu deinen letzten Entscheidungen in Beziehung.",
+      "storyText9": "Betrachte Temperament, Beruf, Geld und Beziehungen im Licht deiner aktuellen Planetenperiode.",
+      "storyText10": "Die beiden Mondhäuser geben Hinweise auf Anziehung, Gesprächsrhythmus und den Umgang mit Konflikten.",
+      "storyText11": "Vergleiche Bedeutung, Klang und Begründung der Namensvorschläge aus den Vier Säulen.",
+      "storyText12": "Betrachte wiederkehrende Entscheidungen mit fünf Methoden und finde etwas, das du beim nächsten Mal ausprobieren kannst.",
+      "storyText13": "Vergleiche, wo sechs Methoden deine Frage ähnlich deuten und wo sie sich unterscheiden.",
       "greet": "Yeoni begrüßen",
       "wink": "Bleibt das unter uns?",
       "hum": "Warmer Tee wartet schon. Lalala ♪",
@@ -2789,17 +2789,17 @@
     },
     "consultationShelf": {
       "sajuTitle": "Saju-Grunddeutung",
-      "sajuIntro": "Entdecke dein Temperament und die fünf Elemente in deinem Geburtsbild.",
+      "sajuIntro": "Tagesstamm und Jahreszeit · Fünf Elemente · Temperament",
       "byFortune": "Nach Methode",
       "byConcern": "Nach Anliegen",
       "direct_saju": "Saju öffnen",
       "direct_ziwei": "Zi Wei Dou Shu öffnen",
-      "saju": "Passt dieser Job zu mir?",
-      "tarot": "Soll ich zuerst schreiben?",
-      "ziwei": "Warum sage ich in Besprechungen so wenig?",
-      "sukuyo": "Warum schlage immer ich ein Treffen vor?",
-      "vedic": "Ist jetzt ein guter Zeitpunkt, etwas Neues zu lernen?",
-      "astrology": "Ich habe das Treffen vorgeschlagen. Warum will ich zu Hause bleiben?",
+      "saju": "Tagesstamm und Jahreszeit · Fünf Elemente · Temperament",
+      "tarot": "Der bisherige Weg · Die Gegenwart · Die nächste Entscheidung",
+      "ziwei": "Berufspalast · Stärken im Sternbild · Geld und Lebensphasen",
+      "sukuyo": "Persönlichkeit · Liebe und Beziehungen · Arbeit und Geld",
+      "vedic": "Mondhaus · Dasha-Perioden · Beruf, Geld und Beziehungen",
+      "astrology": "Sonne, Mond und Aszendent · Aktuelle Transite · Die nächsten zwölf Monate",
       "pause": "Automatischen Wechsel anhalten",
       "play": "Automatischen Wechsel starten",
       "starlight": "Was Ihr Kind mitbringt",
@@ -2817,7 +2817,46 @@
       "draw": "Eine Karte aufdecken",
       "opening": "Die Frage",
       "clue": "Hinweise zur Deutung",
-      "finale": "Die letzte Szene"
+      "finale": "Die letzte Szene",
+      "readingTopics": "Themen der Deutung"
+    },
+    "comicChapters": {
+      "saju": {
+        "1": "Vier Säulen",
+        "2": "Tagesstamm und Jahreszeit",
+        "3": "Fünf Elemente",
+        "4": "Temperament"
+      },
+      "tarot": {
+        "1": "Drei Karten",
+        "2": "Der bisherige Weg",
+        "3": "Die Gegenwart",
+        "4": "Die nächste Entscheidung"
+      },
+      "ziwei": {
+        "1": "Zwölf Paläste",
+        "2": "Berufspalast",
+        "3": "Stärken im Sternbild",
+        "4": "Geld und Lebensphasen"
+      },
+      "sukuyo": {
+        "1": "Geburtsmondhaus",
+        "2": "Persönlichkeit",
+        "3": "Liebe und Beziehungen",
+        "4": "Arbeit und Geld"
+      },
+      "vedic": {
+        "1": "Aszendent und Horoskop",
+        "2": "Mondhaus",
+        "3": "Dasha-Perioden",
+        "4": "Beruf, Geld und Beziehungen"
+      },
+      "astrology": {
+        "1": "Geburtshoroskop",
+        "2": "Sonne, Mond und Aszendent",
+        "3": "Aktuelle Transite",
+        "4": "Die nächsten zwölf Monate"
+      }
     }
   },
   "terms": {

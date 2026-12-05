@@ -1,0 +1,185 @@
+{
+  "tool": "Codex ImageGen",
+  "sources": {
+    "basic-saju": {
+      "references": [
+        "yeoni-profile-v1.png"
+      ],
+      "prompt": "Original Korean editorial manhwa comic art board. FOUR equal square illustrations arranged exactly as a 2x2 grid, no outer margin or gutters. Distinct compositions, clear sequential action, restrained hand-inked lines with watercolor texture, warm vellum, cinematic light. Friendly flower pig opens a Four Pillars chart of four pairs of blank vertical tiles; closeup pairs against four seasons; orders five colored wooden element tokens; guest marks a finished task in notebook. Maintain the attached official character sheet design exactly, including hair, outfit, face, species and accessories across all panels. Sharp silhouettes readable at small mobile sizes. Keep essential faces above midpoint, bottom fifth quieter for later lettering. No text, words, letters, numbers, speech bubbles, pseudo-script, watermarks or UI."
+    },
+    "basic-tarot": {
+      "references": [
+        "yeoni-profile-v1.png"
+      ],
+      "prompt": "Original Korean editorial manhwa comic art board. FOUR equal square illustrations arranged exactly as a 2x2 grid, no outer margin or gutters. Distinct compositions, clear sequential action, restrained hand-inked lines with watercolor texture, warm vellum, cinematic light. Pig spreads three illustrated tarot cards on indigo velvet; first card shows a winding road; second an open cup; final guest compares two paths with lantern card, leaves a note. Maintain the attached official character sheet design exactly, including hair, outfit, face, species and accessories across all panels. Sharp silhouettes readable at small mobile sizes. Keep essential faces above midpoint, bottom fifth quieter for later lettering. No text, words, letters, numbers, speech bubbles, pseudo-script, watermarks or UI."
+    },
+    "basic-sukuyo": {
+      "references": [
+        "서한비 프로필 시트.png"
+      ],
+      "prompt": "A newly drawn premium Korean webtoon page using the attached OFFICIAL turnaround as the exact acting and style model for the named guide. Seo Hanbi, poised adult woman, long side parted black hair, elegant black off-shoulder lace gown and intricate choker, dark red accent jewelry, exact facial proportions and restrained knowing expression of attached original. Only ONE Seo Hanbi. The ordinary guest is a distinctly different woman with ginger cropped hair, cream sweater, teal backpack and round glasses; her friend wears blue denim. Four equal square scenes in a strict 2x2 full-bleed grid with straight boundaries at center, no gutter, no borders. Each guide appears at most once within each scene, clear visual identities across frames. Grounded scenes with expressive close-ups and changes of camera distance, fine ink, understated atmospheric colors like the original sheet. DO NOT copy character sheet layout or any labels, lettering, bubbles or fake writing. Leave lower fifth of each scene quiet, keep important faces and objects near center. Scenes in order, left to right then down: 서한비가 숙요 책을 펼친다 / 달과 별들이 책 위로 보인다 / 손님이 서한비와 이야기를 나눈다 / 친구와 시간을 맞추는 손님. Show objects and actual actions distinctly so the reader can follow the four scenes."
+    },
+    "basic-vedic": {
+      "references": [
+        "윤달 프로필 시트.png"
+      ],
+      "prompt": "Original Korean editorial manhwa comic art board. FOUR equal square illustrations arranged exactly as a 2x2 grid, no outer margin or gutters. Distinct compositions, clear sequential action, restrained hand-inked lines with watercolor texture, warm vellum, cinematic light. Male Vedic astrologer unfolds traditional square Indian horoscope; indicates moon and lunar mansion in a night-sky inset; follows a colored dasha timeline with finger; sets two periods alongside a desk calendar. No western zodiac wheels. Maintain the attached official character sheet design exactly, including hair, outfit, face, species and accessories across all panels. Sharp silhouettes readable at small mobile sizes. Keep essential faces above midpoint, bottom fifth quieter for later lettering. No text, words, letters, numbers, speech bubbles, pseudo-script, watermarks or UI."
+    },
+    "basic-astrology": {
+      "references": [
+        "윤달 프로필 시트.png"
+      ],
+      "prompt": "A newly drawn premium Korean webtoon page using the attached OFFICIAL turnaround as the exact acting and style model for the named guide. Yundal, black tousled fringe with small low ponytail, soft warm face, bronze circular pendant, embroidered long dark robe over ivory layers, exactly as on attached original. Only ONE Yundal. The visitor is a visibly different adult woman in a light aqua sweater, chestnut bob and round glasses. She never wears Yundal’s period clothes. Four equal square scenes in a strict 2x2 full-bleed grid with straight boundaries at center, no gutter, no borders. Each guide appears at most once within each scene, clear visual identities across frames. Grounded scenes with expressive close-ups and changes of camera distance, fine ink, understated atmospheric colors like the original sheet. DO NOT copy character sheet layout or any labels, lettering, bubbles or fake writing. Leave lower fifth of each scene quiet, keep important faces and objects near center. Scenes in order, left to right then down: 윤달이 원형 출생 차트를 편다 / 차트 위 해와 달을 바라보는 손님 / 출생 차트 위에 투명한 원을 겹친다 / 손님이 달력을 펼친다. Show objects and actual actions distinctly so the reader can follow the four scenes."
+    },
+    "ziwei": {
+      "references": [
+        "무성 프로필 시트.png"
+      ],
+      "prompt": "Original Korean editorial manhwa comic art board. FOUR equal square illustrations arranged exactly as a 2x2 grid, no outer margin or gutters. Distinct compositions, clear sequential action, restrained hand-inked lines with watercolor texture, warm vellum, cinematic light. Hooded raven counselor opens a bound report next to twelve-palace square chart; closeup of chart corners with annotations; turn spread from work tools to savings notebook; finish on open personal question and two possible choices. Hood intact. Maintain the attached official character sheet design exactly, including hair, outfit, face, species and accessories across all panels. Sharp silhouettes readable at small mobile sizes. Keep essential faces above midpoint, bottom fifth quieter for later lettering. No text, words, letters, numbers, speech bubbles, pseudo-script, watermarks or UI."
+    },
+    "tea": {
+      "references": [
+        "여_연이 프로필 사복버전.webp"
+      ],
+      "prompt": "Original Korean editorial manhwa comic art board. FOUR equal square illustrations arranged exactly as a 2x2 grid, no outer margin or gutters. Distinct compositions, clear sequential action, restrained hand-inked lines with watercolor texture, warm vellum, cinematic light. Human rose-haired Yeoni opens her tea house reading menu with three small illustrations: chart, cards, two profiles; guest picks cards; closeup two cups plus spread; guest writes what she wants to say. Maintain the attached official character sheet design exactly, including hair, outfit, face, species and accessories across all panels. Sharp silhouettes readable at small mobile sizes. Keep essential faces above midpoint, bottom fifth quieter for later lettering. No text, words, letters, numbers, speech bubbles, pseudo-script, watermarks or UI."
+    },
+    "neo": {
+      "references": [
+        "네오 인간 프로필1.png"
+      ],
+      "prompt": "Original Korean editorial manhwa comic art board. FOUR equal square illustrations arranged exactly as a 2x2 grid, no outer margin or gutters. Distinct compositions, clear sequential action, restrained hand-inked lines with watercolor texture, warm vellum, cinematic light. Silver haired Neo in a strategy office opens a briefing on two work options; marks one condition on an index card; guest blocks a single calendar slot; Neo places a follow-up marker on board. Maintain the attached official character sheet design exactly, including hair, outfit, face, species and accessories across all panels. Sharp silhouettes readable at small mobile sizes. Keep essential faces above midpoint, bottom fifth quieter for later lettering. No text, words, letters, numbers, speech bubbles, pseudo-script, watermarks or UI."
+    },
+    "love-secret": {
+      "references": [
+        "여_연이 프로필 사복버전.webp",
+        "서한비 프로필 시트.png"
+      ],
+      "prompt": "Original Korean editorial manhwa comic art board. FOUR equal square illustrations arranged exactly as a 2x2 grid, no outer margin or gutters. Distinct compositions, clear sequential action, restrained hand-inked lines with watercolor texture, warm vellum, cinematic light. Two distinct counselors rose-haired Yeoni and black-haired Hanbi open a love reading; guest rereads her own message; opposite perspectives on expression of affection; listens to partner at cafe. Maintain the attached official character sheet design exactly, including hair, outfit, face, species and accessories across all panels. Sharp silhouettes readable at small mobile sizes. Keep essential faces above midpoint, bottom fifth quieter for later lettering. No text, words, letters, numbers, speech bubbles, pseudo-script, watermarks or UI."
+    },
+    "new-year": {
+      "references": [
+        "네오 인간 프로필1.png"
+      ],
+      "prompt": "Original Korean editorial manhwa comic art board. FOUR equal square illustrations arranged exactly as a 2x2 grid, no outer margin or gutters. Distinct compositions, clear sequential action, restrained hand-inked lines with watercolor texture, warm vellum, cinematic light. Silver-haired Neo unfolds annual calendar, twelve small blank tiles in a tidy arrangement; closeup a circled month; guest compares work diary and small expense notebook; turns to next month with a pencil. Maintain the attached official character sheet design exactly, including hair, outfit, face, species and accessories across all panels. Sharp silhouettes readable at small mobile sizes. Keep essential faces above midpoint, bottom fifth quieter for later lettering. No text, words, letters, numbers, speech bubbles, pseudo-script, watermarks or UI."
+    },
+    "life-book": {
+      "references": [
+        "윤달 프로필 시트.png"
+      ],
+      "prompt": "Original Korean editorial manhwa comic art board. FOUR equal square illustrations arranged exactly as a 2x2 grid, no outer margin or gutters. Distinct compositions, clear sequential action, restrained hand-inked lines with watercolor texture, warm vellum, cinematic light. The counselor opens a book of a life; guest at an old drawing table absorbed in work; hands pair milestones and a family photo; next spread opens on a long chronological ribbon. Maintain the attached official character sheet design exactly, including hair, outfit, face, species and accessories across all panels. Sharp silhouettes readable at small mobile sizes. Keep essential faces above midpoint, bottom fifth quieter for later lettering. No text, words, letters, numbers, speech bubbles, pseudo-script, watermarks or UI."
+    },
+    "codex": {
+      "references": [],
+      "prompt": "Original Korean editorial manhwa comic art board. FOUR equal square illustrations arranged exactly as a 2x2 grid, no outer margin or gutters. Distinct compositions, clear sequential action, restrained hand-inked lines with watercolor texture, warm vellum, cinematic light. Character-neutral hands binding an exquisite ivory and rose relationship book; a single bookmark by one natal chart; double bookmark and two distinct charts; two people listening across a cafe table. Avoid identifiable counselor.  Sharp silhouettes readable at small mobile sizes. Keep essential faces above midpoint, bottom fifth quieter for later lettering. No text, words, letters, numbers, speech bubbles, pseudo-script, watermarks or UI."
+    },
+    "vedic": {
+      "references": [
+        "윤달 프로필 시트.png"
+      ],
+      "prompt": "Original Korean editorial manhwa comic art board. FOUR equal square illustrations arranged exactly as a 2x2 grid, no outer margin or gutters. Distinct compositions, clear sequential action, restrained hand-inked lines with watercolor texture, warm vellum, cinematic light. Counselor opens Indian chart and long Vedic reading at study; follows a mahadasha time band; turns to profession and livelihood spread illustrated with work desk; guest pencils a next step. Maintain the attached official character sheet design exactly, including hair, outfit, face, species and accessories across all panels. Sharp silhouettes readable at small mobile sizes. Keep essential faces above midpoint, bottom fifth quieter for later lettering. No text, words, letters, numbers, speech bubbles, pseudo-script, watermarks or UI."
+    },
+    "astrology": {
+      "references": [
+        "윤달 프로필 시트.png"
+      ],
+      "prompt": "Original Korean editorial manhwa comic art board. FOUR equal square illustrations arranged exactly as a 2x2 grid, no outer margin or gutters. Distinct compositions, clear sequential action, restrained hand-inked lines with watercolor texture, warm vellum, cinematic light. Astrologer opens a large Western birth-wheel folio; sun moon and rising horizon as three visual vignettes; interlocking planetary angles over a workshop; current planet movement drawn on translucent overlay. Maintain the attached official character sheet design exactly, including hair, outfit, face, species and accessories across all panels. Sharp silhouettes readable at small mobile sizes. Keep essential faces above midpoint, bottom fifth quieter for later lettering. No text, words, letters, numbers, speech bubbles, pseudo-script, watermarks or UI."
+    },
+    "sukuyo-compat": {
+      "references": [
+        "서한비 프로필 시트.png"
+      ],
+      "prompt": "A newly drawn premium Korean webtoon page using the attached OFFICIAL turnaround as the exact acting and style model for the named guide. Seo Hanbi, poised adult woman, long side parted black hair, elegant black off-shoulder lace gown and intricate choker, dark red accent jewelry, exact facial proportions and restrained knowing expression of attached original. Only ONE Seo Hanbi. The two clients must be visually distinct ordinary people, one short ginger pixie cut adult in denim and one chestnut wavy-haired adult wearing a cream knit sweater. Four equal square scenes in a strict 2x2 full-bleed grid with straight boundaries at center, no gutter, no borders. Each guide appears at most once within each scene, clear visual identities across frames. Grounded scenes with expressive close-ups and changes of camera distance, fine ink, understated atmospheric colors like the original sheet. DO NOT copy character sheet layout or any labels, lettering, bubbles or fake writing. Leave lower fifth of each scene quiet, keep important faces and objects near center. Scenes in order, left to right then down: 서한비가 두 사람의 숙을 펼친다 / 두 사람이 거리를 두고 마주 선다 / 둘이 달력을 확인한다 / 둘이 다음 만날 시간을 정한다. Show objects and actual actions distinctly so the reader can follow the four scenes."
+    },
+    "legacy-naming": {
+      "references": [],
+      "prompt": "Original Korean editorial manhwa comic art board. FOUR equal square illustrations arranged exactly as a 2x2 grid, no outer margin or gutters. Distinct compositions, clear sequential action, restrained hand-inked lines with watercolor texture, warm vellum, cinematic light. No fantasy character; parents open a naming dossier; three clean name cards with different botanical emblems; two parents taking turns saying a name aloud beside crib; compare meaning and sound together.  Sharp silhouettes readable at small mobile sizes. Keep essential faces above midpoint, bottom fifth quieter for later lettering. No text, words, letters, numbers, speech bubbles, pseudo-script, watermarks or UI."
+    },
+    "karma": {
+      "references": [
+        "네오 인간 프로필1.png",
+        "서한비 프로필 시트.png"
+      ],
+      "prompt": "Original Korean editorial manhwa comic art board. FOUR equal square illustrations arranged exactly as a 2x2 grid, no outer margin or gutters. Distinct compositions, clear sequential action, restrained hand-inked lines with watercolor texture, warm vellum, cinematic light. Neo and Hanbi spread five distinct reading notes side by side; guest notices she keeps accepting another task; compares old and new decisions; returns one folder and leaves work on time. Maintain the attached official character sheet design exactly, including hair, outfit, face, species and accessories across all panels. Sharp silhouettes readable at small mobile sizes. Keep essential faces above midpoint, bottom fifth quieter for later lettering. No text, words, letters, numbers, speech bubbles, pseudo-script, watermarks or UI."
+    },
+    "fusion": {
+      "references": [
+        "무성 프로필 시트.png",
+        "윤달 프로필 시트.png",
+        "여_연이 프로필 사복버전.webp",
+        "네오 인간 프로필1.png",
+        "서한비 프로필 시트.png"
+      ],
+      "prompt": "Original Korean editorial manhwa comic art board. FOUR equal square illustrations arranged exactly as a 2x2 grid, no outer margin or gutters. Distinct compositions, clear sequential action, restrained hand-inked lines with watercolor texture, warm vellum, cinematic light. Ensemble opens a book, show small group of five distinct canon advisers; still life six distinct instruments: four pillar tablets, twelve-palace grid, Vedic square, lunar mansion arc, western wheel, tarot card; two advisers compare notes; guest highlights convergence and divergence. Maintain the attached official character sheet design exactly, including hair, outfit, face, species and accessories across all panels. Sharp silhouettes readable at small mobile sizes. Keep essential faces above midpoint, bottom fifth quieter for later lettering. No text, words, letters, numbers, speech bubbles, pseudo-script, watermarks or UI."
+    },
+    "heukwol": {
+      "references": [
+        "여_연이 프로필 사복버전.webp",
+        "네오 인간 프로필1.png"
+      ],
+      "prompt": "Original Korean editorial manhwa comic art board. FOUR equal square illustrations arranged exactly as a 2x2 grid, no outer margin or gutters. Distinct compositions, clear sequential action, restrained hand-inked lines with watercolor texture, warm vellum, cinematic light. Black moon eclipse emblem above monthly dossier with human Yeoni and Neo; Yeoni points to calendar row; guest checks a date in an appointment notebook; Neo and Yeoni lay two preparations side by side. No humanoid eclipse character. Maintain the attached official character sheet design exactly, including hair, outfit, face, species and accessories across all panels. Sharp silhouettes readable at small mobile sizes. Keep essential faces above midpoint, bottom fifth quieter for later lettering. No text, words, letters, numbers, speech bubbles, pseudo-script, watermarks or UI."
+    },
+    "neo-education": {
+      "references": [
+        "네오 인간 프로필1.png"
+      ],
+      "prompt": "Original Korean editorial manhwa comic art board. FOUR equal square illustrations arranged exactly as a 2x2 grid, no outer margin or gutters. Distinct compositions, clear sequential action, restrained hand-inked lines with watercolor texture, warm vellum, cinematic light. Silver-haired Neo opens child learning and career journal with mother; child builds prototype from colored blocks; mother watches child try another method; they plan a weekend workshop. Maintain the attached official character sheet design exactly, including hair, outfit, face, species and accessories across all panels. Sharp silhouettes readable at small mobile sizes. Keep essential faces above midpoint, bottom fifth quieter for later lettering. No text, words, letters, numbers, speech bubbles, pseudo-script, watermarks or UI."
+    },
+    "yeoni-beauty": {
+      "references": [
+        "yeoni-profile-v1.png"
+      ],
+      "prompt": "Original Korean editorial manhwa comic art board. FOUR equal square illustrations arranged exactly as a 2x2 grid, no outer margin or gutters. Distinct compositions, clear sequential action, restrained hand-inked lines with watercolor texture, warm vellum, cinematic light. Same pink flower pig with purple scarf opens a color consultation folio; sets three fabric swatches beside each other; holds lip color against shirt collar; selects outfit and small accessory. Maintain the attached official character sheet design exactly, including hair, outfit, face, species and accessories across all panels. Sharp silhouettes readable at small mobile sizes. Keep essential faces above midpoint, bottom fifth quieter for later lettering. No text, words, letters, numbers, speech bubbles, pseudo-script, watermarks or UI."
+    },
+    "crystals": {
+      "references": [
+        "yeoni-profile-v1.png",
+        "영냥이 프로필 시트.webp"
+      ],
+      "prompt": "Original Korean editorial manhwa comic art board. FOUR equal square illustrations arranged exactly as a 2x2 grid, no outer margin or gutters. Distinct compositions, clear sequential action, restrained hand-inked lines with watercolor texture, warm vellum, cinematic light. Same pink pig and white wizard cat open a stone recommendation tray; cat compares five element tokens and seasonal note; pig holds two different real gems; cat points to label beside blue-green stone. Maintain the attached official character sheet design exactly, including hair, outfit, face, species and accessories across all panels. Sharp silhouettes readable at small mobile sizes. Keep essential faces above midpoint, bottom fifth quieter for later lettering. No text, words, letters, numbers, speech bubbles, pseudo-script, watermarks or UI."
+    },
+    "daily": {
+      "references": [
+        "yeoni-profile-v1.png"
+      ],
+      "prompt": "Original Korean editorial manhwa comic art board. FOUR equal square illustrations arranged exactly as a 2x2 grid, no outer margin or gutters. Distinct compositions, clear sequential action, restrained hand-inked lines with watercolor texture, warm vellum, cinematic light. Pink pig opens an illustrated daily almanac beside a calendar; visitor selects their zodiac animal; closeup today and tomorrow date tabs; visitor prepares for an afternoon appointment. Maintain the attached official character sheet design exactly, including hair, outfit, face, species and accessories across all panels. Sharp silhouettes readable at small mobile sizes. Keep essential faces above midpoint, bottom fifth quieter for later lettering. No text, words, letters, numbers, speech bubbles, pseudo-script, watermarks or UI."
+    },
+    "cat": {
+      "references": [
+        "영냥이 프로필 시트.webp"
+      ],
+      "prompt": "Original Korean editorial manhwa comic art board. FOUR equal square illustrations arranged exactly as a 2x2 grid, no outer margin or gutters. Distinct compositions, clear sequential action, restrained hand-inked lines with watercolor texture, warm vellum, cinematic light. White wizard cat alone opens a personal question letter by star window; guest writes a question; cat compares facts and an open book; guest places a bookmark in saved reading. Maintain the attached official character sheet design exactly, including hair, outfit, face, species and accessories across all panels. Sharp silhouettes readable at small mobile sizes. Keep essential faces above midpoint, bottom fifth quieter for later lettering. No text, words, letters, numbers, speech bubbles, pseudo-script, watermarks or UI."
+    },
+    "moonlit": {
+      "references": [
+        "yeoni-profile-v1.png"
+      ],
+      "prompt": "Original Korean editorial manhwa comic art board. FOUR equal square illustrations arranged exactly as a 2x2 grid, no outer margin or gutters. Distinct compositions, clear sequential action, restrained hand-inked lines with watercolor texture, warm vellum, cinematic light. Same flower pig enters quiet private lotus meditation room; sits on cushion and releases breath; writes one affirmation at a low wooden desk; closes the dated practice journal. Maintain the attached official character sheet design exactly, including hair, outfit, face, species and accessories across all panels. Sharp silhouettes readable at small mobile sizes. Keep essential faces above midpoint, bottom fifth quieter for later lettering. No text, words, letters, numbers, speech bubbles, pseudo-script, watermarks or UI."
+    },
+    "honey": {
+      "references": [
+        "영냥이 프로필 시트.webp",
+        "yeoni-profile-v1.png"
+      ],
+      "prompt": "Original Korean editorial manhwa comic art board. FOUR equal square illustrations arranged exactly as a 2x2 grid, no outer margin or gutters. Distinct compositions, clear sequential action, restrained hand-inked lines with watercolor texture, warm vellum, cinematic light. Cat and pig open a honey exchange ledger; pig shows a jar of honey drops; cat checks the exchange selection on a tablet; both inspect the receipt. No real numbers, coins or pricing. Maintain the attached official character sheet design exactly, including hair, outfit, face, species and accessories across all panels. Sharp silhouettes readable at small mobile sizes. Keep essential faces above midpoint, bottom fifth quieter for later lettering. No text, words, letters, numbers, speech bubbles, pseudo-script, watermarks or UI."
+    },
+    "faq": {
+      "references": [
+        "영냥이 프로필 시트.webp"
+      ],
+      "prompt": "Original Korean editorial manhwa comic art board. FOUR equal square illustrations arranged exactly as a 2x2 grid, no outer margin or gutters. Distinct compositions, clear sequential action, restrained hand-inked lines with watercolor texture, warm vellum, cinematic light. White wizard cat greets reader at doorway of its room; opens a menu of reading sizes; points to a receipt; opens a library of saved readings. Maintain the attached official character sheet design exactly, including hair, outfit, face, species and accessories across all panels. Sharp silhouettes readable at small mobile sizes. Keep essential faces above midpoint, bottom fifth quieter for later lettering. No text, words, letters, numbers, speech bubbles, pseudo-script, watermarks or UI."
+    },
+    "guide": {
+      "references": [
+        "yeoni-profile-v1.png",
+        "영냥이 프로필 시트.webp"
+      ],
+      "prompt": "Original Korean editorial manhwa comic art board. FOUR equal square illustrations arranged exactly as a 2x2 grid, no outer margin or gutters. Distinct compositions, clear sequential action, restrained hand-inked lines with watercolor texture, warm vellum, cinematic light. Flower pig and wizard cat open their two different consultation rooms; guest chooses a natal chart or a tarot deck; holds a profile booklet next to an open reading; returns to a small reading library. Maintain the attached official character sheet design exactly, including hair, outfit, face, species and accessories across all panels. Sharp silhouettes readable at small mobile sizes. Keep essential faces above midpoint, bottom fifth quieter for later lettering. No text, words, letters, numbers, speech bubbles, pseudo-script, watermarks or UI."
+    },
+    "basic-ziwei": {
+      "references": [
+        "무성 프로필 시트.png"
+      ],
+      "prompt": "Create an original finished art sheet for a Korean vertical manhwa about reading a Zi Wei Dou Shu chart. Reference image is the binding design for Musung: purple eyes, black raven-beak hood fully worn in every frame, black feather cape, purple tassel. Four equal square panels, precisely 2x2 regular grid no gutters, no lettering, text, glyphs, bubbles, or words anywhere. All four panels in the same intimate ink-and-flat-watercolor editorial manhwa world, plum ink, vellum and subdued celadon, warm contemporary studio with window, cropped compositions readable at phone size. Upper left Musung opens a 4x4 traditional square astrological chart with blank center and twelve outer chambers for a visitor to see; upper right same visitor with short brown hair, pale blue button-down points to a chart compartment as Musung listens; lower left same visitor at a workshop introducing two people with complementary interests, face alive and expressive; lower right Musung and visitor look down at the full chart framed by books. Keep faces and key gestures upper or center, leave space at bottom for later lettering. No generic western zodiac circles, gold sparkles, collage of unrelated outfits, modern interface or typography."
+    }
+  }
+}
