@@ -2744,20 +2744,20 @@
       "warningText24": "octobre · Tendances et choix",
       "warningText25": "novembre · Tendances et choix",
       "warningText26": "décembre · Tendances et choix",
-      "storyText0": "Au fil des réponses écrites puis effacées, Yeoni et Hanbi lisent un même message différemment.",
-      "storyText1": "Neo déplie une carte de douze mois. Quel mois choisir pour se lancer ?",
-      "storyText2": "Yundal et un chat blanc ouvrent un vieux livre. Les choix passés se relient au fil des pages.",
-      "storyText3": "Yeoni tend du thé à un visiteur hésitant et l’aide à trouver ses mots.",
-      "storyText4": "Impossible de faire les deux à la fois. À laquelle répondre aujourd’hui ?",
-      "storyText5": "Explorez les liens à travers le Saju et le Zi Wei.",
-      "storyText6": "Lune noire s’adresse à un visiteur à la croisée des chemins. Yeoni et Neo cherchent une autre voie.",
-      "storyText7": "Museong suit les étoiles des douze palais pour repérer où se concentrent les forces.",
-      "storyText8": "Yundal explore émotions et actions à travers le thème natal circulaire.",
-      "storyText9": "Yundal lit la période actuelle à partir du thème natal et des dashas.",
-      "storyText10": "Hanbi compare deux demeures lunaires pour lire la distance entre les partenaires.",
-      "storyText11": "Comparez le sens et la sonorité de chaque nom avec le Saju.",
-      "storyText12": "Neo et Hanbi suivent les choix récurrents et les nœuds relationnels.",
-      "storyText13": "Les maîtres comparent leurs lectures puis proposent une action.",
+      "storyText0": "Découvrez votre manière d’aimer, vos habitudes affectives et un conseil lié à votre question.",
+      "storyText1": "Parcourez le travail, l’argent et les relations mois par mois pour l’année choisie.",
+      "storyText2": "Du thème de naissance aux grands cycles, explorez vos talents, votre travail et vos liens amoureux.",
+      "storyText3": "Choisissez les Quatre Piliers, le tarot ou la compatibilité selon votre question.",
+      "storyText4": "Appuyez-vous sur la méthode choisie pour décider quoi faire et quand réexaminer la situation.",
+      "storyText5": "La lecture individuelle explore vos habitudes amoureuses, celle du couple son attirance et ses tensions.",
+      "storyText6": "Les Quatre Piliers et le Zi Wei éclairent les précautions à prendre chaque mois au travail, dans les finances et les relations.",
+      "storyText7": "Lisez votre tempérament dans la carte Zi Wei et trouvez un geste adapté à votre question.",
+      "storyText8": "Rapprochez Soleil, Lune, ascendant et aspects planétaires de vos choix récents.",
+      "storyText9": "Reliez tempérament, travail, finances et relations à la période planétaire actuelle.",
+      "storyText10": "Les deux demeures lunaires éclairent l’attirance, le rythme des échanges et les moyens d’apaiser un conflit.",
+      "storyText11": "Comparez le sens, la sonorité et les raisons du choix des prénoms proposés selon les Quatre Piliers.",
+      "storyText12": "Examinez vos choix récurrents sous cinq angles et cherchez un geste à essayer la prochaine fois.",
+      "storyText13": "Comparez les points d’accord et les différences entre six lectures de la même question.",
       "greet": "Saluer Yeoni",
       "wink": "Et si cela restait entre nous ?",
       "hum": "Le thé chaud vous attend. La la la ♪",
@@ -2789,17 +2789,17 @@
     },
     "consultationShelf": {
       "sajuTitle": "Lecture de Saju",
-      "sajuIntro": "Découvrez votre tempérament et les cinq éléments de votre thème natal.",
+      "sajuIntro": "Maître du jour et saison · Cinq éléments · Tempérament",
       "byFortune": "Par méthode",
       "byConcern": "Par question",
       "direct_saju": "Ouvrir le Saju",
       "direct_ziwei": "Ouvrir le Zi Wei Dou Shu",
-      "saju": "Ce travail me convient-il ?",
-      "tarot": "Et si j’envoyais le premier message ?",
-      "ziwei": "Pourquoi est-ce que je me tais en réunion ?",
-      "sukuyo": "Pourquoi est-ce toujours moi qui propose de se voir ?",
-      "vedic": "Est-ce le bon moment pour apprendre quelque chose ?",
-      "astrology": "J’ai proposé cette sortie. Pourquoi ai-je envie de rester chez moi ?",
+      "saju": "Maître du jour et saison · Cinq éléments · Tempérament",
+      "tarot": "Le parcours passé · Le présent · Le prochain choix",
+      "ziwei": "Palais de la carrière · Les forces selon les astres · Argent et cycles de vie",
+      "sukuyo": "Personnalité · Amour et relations · Travail et argent",
+      "vedic": "Demeure lunaire · Périodes du dasha · Travail, argent et relations",
+      "astrology": "Soleil, Lune et ascendant · Transits actuels · Les douze prochains mois",
       "pause": "Suspendre le défilement",
       "play": "Lancer le défilement",
       "starlight": "Les dispositions de votre enfant",
@@ -2817,7 +2817,46 @@
       "draw": "Retourner une carte",
       "opening": "La question",
       "clue": "Les indices",
-      "finale": "La dernière scène"
+      "finale": "La dernière scène",
+      "readingTopics": "Découvrir les thèmes"
+    },
+    "comicChapters": {
+      "saju": {
+        "1": "Quatre piliers",
+        "2": "Maître du jour et saison",
+        "3": "Cinq éléments",
+        "4": "Tempérament"
+      },
+      "tarot": {
+        "1": "Trois cartes",
+        "2": "Le parcours passé",
+        "3": "Le présent",
+        "4": "Le prochain choix"
+      },
+      "ziwei": {
+        "1": "Douze palais",
+        "2": "Palais de la carrière",
+        "3": "Les forces selon les astres",
+        "4": "Argent et cycles de vie"
+      },
+      "sukuyo": {
+        "1": "Demeure lunaire de naissance",
+        "2": "Personnalité",
+        "3": "Amour et relations",
+        "4": "Travail et argent"
+      },
+      "vedic": {
+        "1": "Ascendant et thème natal",
+        "2": "Demeure lunaire",
+        "3": "Périodes du dasha",
+        "4": "Travail, argent et relations"
+      },
+      "astrology": {
+        "1": "Thème natal",
+        "2": "Soleil, Lune et ascendant",
+        "3": "Transits actuels",
+        "4": "Les douze prochains mois"
+      }
     }
   },
   "terms": {

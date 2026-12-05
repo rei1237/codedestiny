@@ -75,8 +75,8 @@ try {
         await page.locator('#homeConcerns').evaluate(node=>{node.open=true;});
         await page.locator('[data-yh-concern="love"]').click();
       }
-      // 상담 목록(/consultations/)은 dc8e22d81부터 소개 그림 대신 웹툰 표지를 보여준다.
-      const images=page.locator(path==='/consultations/'?'img[src*="/consultation-webtoons/"]':'img[src*="/service-introductions/"]').filter({visible:true});
+      // 상담 목록은 현재 공개 중인 풀이 웹툰 표지를 사용한다.
+      const images=page.locator(path==='/consultations/'?'img[src*="/reading-comics/"]':'img[src*="/service-introductions/"]').filter({visible:true});
       await expect.poll(()=>images.count(),{timeout:120000}).toBeGreaterThan(0);
       await images.first().scrollIntoViewIfNeeded();
       await expect.poll(()=>images.first().evaluate(n=>n.complete&&n.naturalWidth>0),{timeout:30000}).toBe(true);

@@ -13,11 +13,11 @@ function reader(id: string) {
 type HomeStory = (typeof homeStories)[number];
 
 function Cover({ id }: { id: string }) {
-  const directory = '/images/consultation-webtoons/covers';
+  const directory = '/images/reading-comics/' + id;
   return <picture className={styles.cover}>
-    <source media="(max-width:430px) and (max-resolution:2dppx), (max-resolution:1dppx)" srcSet={`${directory}/mobile/${id}.webp`} />
+    <source media="(max-width:430px) and (max-resolution:2dppx), (max-resolution:1dppx)" srcSet={`${directory}/shelf.webp`} />
     {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img src={`${directory}/${id}.webp`} width={720} height={480} loading="lazy" decoding="async" alt="" />
+    <img src={`${directory}/cover-640.webp`} width={720} height={480} loading="lazy" decoding="async" alt="" />
   </picture>;
 }
 

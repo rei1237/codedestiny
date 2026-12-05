@@ -2744,20 +2744,20 @@
       "warningText24": "October · Trends and choices",
       "warningText25": "November · Trends and choices",
       "warningText26": "December · Trends and choices",
-      "storyText0": "Yeoni and Hanbi read the same message differently as a reply is written and erased.",
-      "storyText1": "Neo unfolds a twelve-month map. Which month invites a first step?",
-      "storyText2": "Yundal and a white cat open an old book. Past choices unfold one page at a time.",
-      "storyText3": "Yeoni offers tea to a hesitant guest, helping the words come one sentence at a time.",
-      "storyText4": "Two things cannot be done at once. Which one needs an answer today?",
-      "storyText5": "Read relationship patterns through Saju and Zi Wei together.",
-      "storyText6": "Black Moon meets a guest at a crossroads. Yeoni and Neo look for another way.",
-      "storyText7": "Museong traces the stars in twelve palaces to find where strength gathers.",
-      "storyText8": "Yundal explores feelings and actions through the circular birth chart.",
-      "storyText9": "Yundal uses the birth chart and dasha periods to read the present cycle.",
-      "storyText10": "Hanbi compares two lunar mansions to explore the distance between partners.",
-      "storyText11": "Compare each name’s meaning and sound alongside the Saju chart.",
-      "storyText12": "Neo and Hanbi follow recurring choices and knots in relationships.",
-      "storyText13": "The masters compare where their readings meet and differ, then suggest one action.",
+      "storyText0": "Your approach to love, recurring ways of showing affection, and advice for your question.",
+      "storyText1": "Explore work, money and relationships in your chosen year, month by month.",
+      "storyText2": "Follow your birth chart through talents, work, love and the turning points of longer cycles.",
+      "storyText3": "Choose Four Pillars, tarot or compatibility and see what each reading covers.",
+      "storyText4": "Use your chosen method to weigh a situation, decide what to do and know when to reconsider.",
+      "storyText5": "Read your own relationship patterns or explore attraction and conflict as a couple.",
+      "storyText6": "Use Four Pillars and Zi Wei to see what needs care each month in work, money and relationships.",
+      "storyText7": "Explore your nature through the Zi Wei chart and find a practical step for your question.",
+      "storyText8": "Connect your Sun, Moon, rising sign and planetary aspects with recent choices.",
+      "storyText9": "See how temperament, work, money and relationships relate to your current planetary period.",
+      "storyText10": "See how your two lunar mansions describe attraction, the space between conversations and ways to ease tension.",
+      "storyText11": "Compare suggested names by meaning, sound and how each fits the birth chart.",
+      "storyText12": "Look at a recurring choice through five methods and find something to try next time.",
+      "storyText13": "Compare where six methods agree on your question and where their readings differ.",
       "greet": "Say hello to Yeoni",
       "wink": "Shall we keep it between us?",
       "hum": "Warm tea is waiting. La la la ♪",
@@ -2789,17 +2789,17 @@
     },
     "consultationShelf": {
       "sajuTitle": "Birth chart reading",
-      "sajuIntro": "Explore your temperament and the five elements in your birth chart.",
+      "sajuIntro": "Day master and season · Five elements · Temperament",
       "byFortune": "By tradition",
       "byConcern": "By concern",
       "direct_saju": "Open Saju",
       "direct_ziwei": "Open Zi Wei Dou Shu",
-      "saju": "Does this job suit me?",
-      "tarot": "Should I text first?",
-      "ziwei": "Why do I go quiet in meetings?",
-      "sukuyo": "Why am I always the one making plans?",
-      "vedic": "Is now a good time to learn something new?",
-      "astrology": "I made the plans. Why do I feel like staying in?",
+      "saju": "Day master and season · Five elements · Temperament",
+      "tarot": "The story so far · The present · Your next choice",
+      "ziwei": "Career palace · Strengths in the stars · Money and life cycles",
+      "sukuyo": "Personality · Love and relationships · Work and money",
+      "vedic": "Moon mansion · Dasha periods · Work, money and relationships",
+      "astrology": "Sun, Moon and ascendant · Current transits · The next twelve months",
       "pause": "Pause slideshow",
       "play": "Play slideshow",
       "starlight": "Your child’s starting point",
@@ -2817,7 +2817,46 @@
       "draw": "Open a card",
       "opening": "The question",
       "clue": "Inside the reading",
-      "finale": "The turning point"
+      "finale": "The turning point",
+      "readingTopics": "Explore the reading"
+    },
+    "comicChapters": {
+      "saju": {
+        "1": "Four birth pillars",
+        "2": "Day master and season",
+        "3": "Five elements",
+        "4": "Temperament"
+      },
+      "tarot": {
+        "1": "Three cards",
+        "2": "The story so far",
+        "3": "The present",
+        "4": "Your next choice"
+      },
+      "ziwei": {
+        "1": "Twelve palaces",
+        "2": "Career palace",
+        "3": "Strengths in the stars",
+        "4": "Money and life cycles"
+      },
+      "sukuyo": {
+        "1": "Birth mansion",
+        "2": "Personality",
+        "3": "Love and relationships",
+        "4": "Work and money"
+      },
+      "vedic": {
+        "1": "Ascendant and chart",
+        "2": "Moon mansion",
+        "3": "Dasha periods",
+        "4": "Work, money and relationships"
+      },
+      "astrology": {
+        "1": "Birth chart",
+        "2": "Sun, Moon and ascendant",
+        "3": "Current transits",
+        "4": "The next twelve months"
+      }
     }
   },
   "terms": {

@@ -1,3 +1,4 @@
+import ReadingComic from '@/app/components/webtoon/ReadingComic';
 import { ENTRY_WEBTOON, entryCuts } from '@/lib/brand/entry-webtoon.mjs';
 import { Fragment } from 'react';
 import { SERVICE_GUIDE_LABEL } from '@/lib/brand/service-guide-webtoon.mjs';
@@ -132,8 +133,8 @@ export default function EntryWebtoon() {
   const entryHref = freeEntryHref(null, FROM);
   const images = entryCuts().filter(cut => cut.kind === 'image');
   const firstImageId = images[0]?.id ?? '';
-  // 고정 바는 두 번째 그림 컷이 화면 위로 지나가면 나타난다.
-  const watchId = `entry-cut-${images[1]?.id ?? images[0]?.id ?? ''}`;
+  // 서비스 목차를 지나면 상담 바로가기를 표시한다.
+  const watchId = 'service-guide';
 
   return <div className={styles.page} data-entry-webtoon="">
     <EntryTracker />
@@ -141,13 +142,15 @@ export default function EntryWebtoon() {
     <header className={styles.hero}>
       <a href="/ggulggul/#homeStoryTitle">꿀꿀운세 웹툰 서가로</a>
       <h1 id="homeCardTitle" className={styles.title}>{SERVICE_GUIDE_LABEL}</h1>
-      <p className={styles.byline}>찻집의 문을 열면, 고민마다 다른 이야기가 기다려요.<br/>사주부터 타로, 대표 상담과 전문가 상담까지.</p>
+      <p className={styles.byline}>성격과 일, 돈, 인연 중 무엇이 궁금하세요?<br/>사주 명식과 카드, 상담서에서 어떻게 풀어 가는지 먼저 읽어 보세요.</p>
       <p className={styles.byline}>{founder.byline}</p>
       <a className={styles.ctaButton} data-entry-skip="" href="#service-guide">
-        내게 맞는 이야기 고르기<span aria-hidden="true"> →</span>
+        궁금한 상담 고르기<span aria-hidden="true"> →</span>
       </a>
     </header>
-    {ENTRY_WEBTOON.chapters.map(chapter => <Fragment key={chapter.id}><section id={`entry-${chapter.id}`} className={styles.chapter}
+    <section id="entry-imagine" aria-label="상담 결과 미리보기"><ReadingComic id="guide" eager /></section>
+    <ServiceGuide />
+    {ENTRY_WEBTOON.chapters.filter(chapter => chapter.id !== 'imagine').map(chapter => <Fragment key={chapter.id}><section id={`entry-${chapter.id}`} className={styles.chapter}
       data-chapter={chapter.id} aria-labelledby={`entry-${chapter.id}-title`}>
       <h2 id={`entry-${chapter.id}-title`} className={styles.srOnly}>{CHAPTER_LABEL[chapter.id]}</h2>
       <ol className={styles.cuts}>
@@ -155,7 +158,7 @@ export default function EntryWebtoon() {
           <CutBody cut={cut} prices={prices} firstImageId={firstImageId} entryHref={entryHref} />
         </li>)}
       </ol>
-    </section>{chapter.id === 'imagine' && <ServiceGuide />}</Fragment>)}
+    </section></Fragment>)}
     <p className={styles.fine}>{trustStories.trustStoriesCopy.fine}</p>
   </div>;
 }

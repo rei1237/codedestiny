@@ -2744,20 +2744,20 @@
       "warningText24": "Oktober · Aliran dan pilihan",
       "warningText25": "November · Aliran dan pilihan",
       "warningText26": "Disember · Aliran dan pilihan",
-      "storyText0": "Pada malam membalas lalu memadam, Yeoni dan Hanbi membaca mesej yang sama dengan cara berbeza.",
-      "storyText1": "Neo membentangkan peta dua belas bulan. Bilakah masa sesuai untuk langkah pertama?",
-      "storyText2": "Yundal dan seekor kucing putih membuka buku lama. Pilihan silam terjalin halaman demi halaman.",
-      "storyText3": "Yeoni menghulurkan teh kepada tetamu yang ragu-ragu dan membantunya mula berbicara.",
-      "storyText4": "Dua perkara tidak boleh dibuat serentak. Yang mana memerlukan jawapan hari ini?",
-      "storyText5": "Terokai corak hubungan melalui Saju dan Zi Wei.",
-      "storyText6": "Bulan Hitam menyapa tetamu di persimpangan. Yeoni dan Neo mencari jalan lain.",
-      "storyText7": "Museong meneliti bintang dalam dua belas istana untuk mencari tumpuan kekuatan.",
-      "storyText8": "Yundal meneroka hubungan antara perasaan dan tindakan melalui carta kelahiran bulat.",
-      "storyText9": "Yundal membaca kitaran semasa melalui carta kelahiran dan tempoh dasha.",
-      "storyText10": "Hanbi membandingkan kedudukan lunar dua orang untuk memahami jarak hubungan.",
-      "storyText11": "Bandingkan makna dan bunyi setiap nama bersama carta Saju.",
-      "storyText12": "Neo dan Hanbi menelusuri pilihan berulang dan simpulan hubungan.",
-      "storyText13": "Para guru membandingkan tafsiran mereka dan mencadangkan satu tindakan.",
+      "storyText0": "Kenali cara anda menunjukkan kasih sayang, corak yang berulang dan nasihat untuk soalan anda.",
+      "storyText1": "Terokai kerja, wang dan hubungan bulan demi bulan bagi tahun pilihan anda.",
+      "storyText2": "Baca tentang bakat, kerjaya dan cinta melalui carta kelahiran serta perubahan dalam kitaran hidup yang panjang.",
+      "storyText3": "Pilih Empat Tiang, tarot atau keserasian mengikut perkara yang ingin diketahui.",
+      "storyText4": "Gunakan kaedah pilihan untuk memahami keadaan, menentukan tindakan dan bila perlu menilai semula.",
+      "storyText5": "Bacaan individu melihat corak percintaan anda, manakala bacaan pasangan melihat tarikan dan konflik.",
+      "storyText6": "Gunakan Empat Tiang dan Zi Wei untuk melihat perkara yang memerlukan perhatian setiap bulan dalam kerja, wang dan hubungan.",
+      "storyText7": "Fahami sifat diri melalui carta Zi Wei dan cari langkah yang sesuai dengan soalan anda.",
+      "storyText8": "Kaitkan Matahari, Bulan, asenden dan sudut antara planet dengan pilihan anda baru-baru ini.",
+      "storyText9": "Lihat kaitan antara sifat diri, pekerjaan, wang dan hubungan dengan tempoh planet semasa.",
+      "storyText10": "Bandingkan dua kedudukan bulan kelahiran untuk memahami tarikan, rentak berbual dan cara meredakan konflik.",
+      "storyText11": "Bandingkan makna, bunyi dan sebab setiap nama dicadangkan mengikut Empat Tiang.",
+      "storyText12": "Tinjau pilihan yang sering berulang melalui lima kaedah dan cari tindakan untuk dicuba.",
+      "storyText13": "Bandingkan persamaan dan perbezaan apabila enam kaedah menafsirkan soalan yang sama.",
       "greet": "Sapa Yeoni",
       "wink": "Kita rahsiakannya bersama, ya?",
       "hum": "Teh hangat menanti. La la la ♪",
@@ -2789,17 +2789,17 @@
     },
     "consultationShelf": {
       "sajuTitle": "Bacaan asas Saju",
-      "sajuIntro": "Kenali sifat diri dan aliran lima unsur dalam carta kelahiran anda.",
+      "sajuIntro": "Unsur hari dan musim · Lima unsur · Perwatakan",
       "byFortune": "Mengikut kaedah",
       "byConcern": "Mengikut persoalan",
       "direct_saju": "Lihat Saju",
       "direct_ziwei": "Lihat Zi Wei Dou Shu",
-      "saju": "Adakah kerja ini sesuai dengan saya?",
-      "tarot": "Patutkah saya menghantar mesej dahulu?",
-      "ziwei": "Mengapa saya diam dalam mesyuarat?",
-      "sukuyo": "Mengapa saya yang selalu mengajak berjumpa?",
-      "vedic": "Adakah sekarang masa untuk belajar sesuatu yang baharu?",
-      "astrology": "Saya yang mengajak keluar. Mengapa sekarang saya mahu duduk di rumah?",
+      "saju": "Unsur hari dan musim · Lima unsur · Perwatakan",
+      "tarot": "Perjalanan lalu · Keadaan semasa · Pilihan seterusnya",
+      "ziwei": "Istana kerjaya · Kekuatan mengikut bintang · Wang dan kitaran hidup",
+      "sukuyo": "Keperibadian · Cinta dan hubungan · Kerja dan wang",
+      "vedic": "Rumah bulan · Tempoh dasha · Kerja, wang dan hubungan",
+      "astrology": "Matahari, Bulan dan asenden · Transit semasa · Dua belas bulan akan datang",
       "pause": "Jeda pertukaran automatik",
       "play": "Mulakan pertukaran automatik",
       "starlight": "Sifat semula jadi anak",
@@ -2817,7 +2817,46 @@
       "draw": "Buka satu kad",
       "opening": "Persoalannya",
       "clue": "Petunjuk bacaan",
-      "finale": "Babak terakhir"
+      "finale": "Babak terakhir",
+      "readingTopics": "Terokai bacaan"
+    },
+    "comicChapters": {
+      "saju": {
+        "1": "Empat tiang kelahiran",
+        "2": "Unsur hari dan musim",
+        "3": "Lima unsur",
+        "4": "Perwatakan"
+      },
+      "tarot": {
+        "1": "Tiga kad",
+        "2": "Perjalanan lalu",
+        "3": "Keadaan semasa",
+        "4": "Pilihan seterusnya"
+      },
+      "ziwei": {
+        "1": "Dua belas istana",
+        "2": "Istana kerjaya",
+        "3": "Kekuatan mengikut bintang",
+        "4": "Wang dan kitaran hidup"
+      },
+      "sukuyo": {
+        "1": "Rumah bulan kelahiran",
+        "2": "Keperibadian",
+        "3": "Cinta dan hubungan",
+        "4": "Kerja dan wang"
+      },
+      "vedic": {
+        "1": "Asenden dan carta kelahiran",
+        "2": "Rumah bulan",
+        "3": "Tempoh dasha",
+        "4": "Kerja, wang dan hubungan"
+      },
+      "astrology": {
+        "1": "Carta kelahiran",
+        "2": "Matahari, Bulan dan asenden",
+        "3": "Transit semasa",
+        "4": "Dua belas bulan akan datang"
+      }
     }
   },
   "terms": {

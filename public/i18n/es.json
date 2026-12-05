@@ -2744,20 +2744,20 @@
       "warningText24": "octubre · Tendencias y decisiones",
       "warningText25": "noviembre · Tendencias y decisiones",
       "warningText26": "diciembre · Tendencias y decisiones",
-      "storyText0": "Una noche de escribir y borrar, Yeoni y Hanbi leen un mensaje de dos maneras.",
-      "storyText1": "Neo despliega un mapa de doce meses. ¿Cuándo dar el primer paso?",
-      "storyText2": "Yundal y un gato blanco abren un libro antiguo. Las decisiones pasadas se enlazan página a página.",
-      "storyText3": "Yeoni ofrece té y ayuda a un huésped indeciso a hablar, frase a frase.",
-      "storyText4": "No puedes hacer ambas cosas a la vez. ¿Cuál necesita respuesta hoy?",
-      "storyText5": "Explora vínculos a través de Saju y Zi Wei.",
-      "storyText6": "Luna Negra habla a un visitante en una encrucijada. Yeoni y Neo buscan otra vía.",
-      "storyText7": "Museong sigue las estrellas de los doce palacios para localizar las fortalezas.",
-      "storyText8": "Yundal explora sentimientos y acciones con la carta natal circular.",
-      "storyText9": "Yundal interpreta el momento actual con la carta natal y los dashas.",
-      "storyText10": "Hanbi compara dos mansiones lunares para explorar la distancia entre ambos.",
-      "storyText11": "Compara el significado y sonido de cada nombre junto al Saju.",
-      "storyText12": "Neo y Hanbi siguen las elecciones repetidas y los nudos en las relaciones.",
-      "storyText13": "Los maestros contrastan sus lecturas y proponen una acción.",
+      "storyText0": "Descubre cómo expresas el afecto y qué consejo se ajusta a tu pregunta.",
+      "storyText1": "Consulta el trabajo, el dinero y las relaciones de enero a diciembre del año elegido.",
+      "storyText2": "Recorre tus talentos, el trabajo y el amor desde la carta natal hasta los grandes ciclos de vida.",
+      "storyText3": "Elige Cuatro Pilares, tarot o compatibilidad según lo que quieras saber.",
+      "storyText4": "Usa el método elegido para entender la situación, decidir qué hacer y cuándo reconsiderarlo.",
+      "storyText5": "La lectura individual explora tus patrones afectivos y la de pareja, la atracción y los conflictos.",
+      "storyText6": "Consulta con los Cuatro Pilares y Zi Wei qué conviene preparar cada mes en el trabajo, el dinero y las relaciones.",
+      "storyText7": "Lee tu temperamento en la carta Zi Wei y encuentra un paso concreto para tu pregunta.",
+      "storyText8": "Relaciona el Sol, la Luna, el ascendente y los aspectos planetarios con tus decisiones recientes.",
+      "storyText9": "Explora tu temperamento, trabajo, dinero y relaciones a la luz del período planetario actual.",
+      "storyText10": "Compara las dos mansiones lunares para entender la atracción, el ritmo de la conversación y los desacuerdos.",
+      "storyText11": "Compara el significado, el sonido y el motivo de cada nombre sugerido según los Cuatro Pilares.",
+      "storyText12": "Revisa decisiones recurrentes con cinco métodos y encuentra algo que probar la próxima vez.",
+      "storyText13": "Compara en qué coinciden seis métodos al leer tu pregunta y dónde difieren.",
       "greet": "Saludar a Yeoni",
       "wink": "¿Lo dejamos entre nosotros?",
       "hum": "Hay té caliente esperándote. La la la ♪",
@@ -2789,17 +2789,17 @@
     },
     "consultationShelf": {
       "sajuTitle": "Lectura básica de Saju",
-      "sajuIntro": "Explora tu temperamento y los cinco elementos en tu carta natal.",
+      "sajuIntro": "Maestro del día y estación · Cinco elementos · Temperamento",
       "byFortune": "Por método",
       "byConcern": "Por inquietud",
       "direct_saju": "Ver Saju",
       "direct_ziwei": "Ver Zi Wei Dou Shu",
-      "saju": "¿Este trabajo va conmigo?",
-      "tarot": "¿Le escribo primero?",
-      "ziwei": "¿Por qué me quedo en silencio en las reuniones?",
-      "sukuyo": "¿Por qué siempre propongo yo vernos?",
-      "vedic": "¿Es buen momento para aprender algo nuevo?",
-      "astrology": "Yo propuse salir. ¿Por qué ahora quiero quedarme en casa?",
+      "saju": "Maestro del día y estación · Cinco elementos · Temperamento",
+      "tarot": "El camino recorrido · El presente · La próxima decisión",
+      "ziwei": "Palacio de la profesión · Fortalezas según los astros · Dinero y ciclos de vida",
+      "sukuyo": "Personalidad · Amor y relaciones · Trabajo y dinero",
+      "vedic": "Mansión lunar · Períodos dasha · Trabajo, dinero y relaciones",
+      "astrology": "Sol, Luna y ascendente · Tránsitos actuales · Los próximos doce meses",
       "pause": "Pausar el pase automático",
       "play": "Iniciar el pase automático",
       "starlight": "El punto de partida de tu hijo",
@@ -2817,7 +2817,46 @@
       "draw": "Abrir una carta",
       "opening": "La pregunta",
       "clue": "Las pistas",
-      "finale": "La última escena"
+      "finale": "La última escena",
+      "readingTopics": "Explorar la lectura"
+    },
+    "comicChapters": {
+      "saju": {
+        "1": "Cuatro pilares",
+        "2": "Maestro del día y estación",
+        "3": "Cinco elementos",
+        "4": "Temperamento"
+      },
+      "tarot": {
+        "1": "Tres cartas",
+        "2": "El camino recorrido",
+        "3": "El presente",
+        "4": "La próxima decisión"
+      },
+      "ziwei": {
+        "1": "Doce palacios",
+        "2": "Palacio de la profesión",
+        "3": "Fortalezas según los astros",
+        "4": "Dinero y ciclos de vida"
+      },
+      "sukuyo": {
+        "1": "Mansión lunar natal",
+        "2": "Personalidad",
+        "3": "Amor y relaciones",
+        "4": "Trabajo y dinero"
+      },
+      "vedic": {
+        "1": "Ascendente y carta natal",
+        "2": "Mansión lunar",
+        "3": "Períodos dasha",
+        "4": "Trabajo, dinero y relaciones"
+      },
+      "astrology": {
+        "1": "Carta natal",
+        "2": "Sol, Luna y ascendente",
+        "3": "Tránsitos actuales",
+        "4": "Los próximos doce meses"
+      }
     }
   },
   "terms": {

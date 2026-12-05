@@ -4,9 +4,9 @@ import { pageOpenGraph } from '@/lib/seo/page-open-graph';
 import { toCanonicalUrl } from '@/lib/seo/siteSeo';
 
 const title = `${SERVICE_GUIDE_LABEL} | 꿀꿀 운세`;
-const description = "사주·타로부터 대표 상담과 전문가 상담까지, 연이와 네오의 이야기로 알아보세요. 서비스별 해석 방식과 이용 순서를 살피고 내 고민에 맞는 상담을 골라보세요.";
+const description = "사주·타로·자미두수 등에서 성격과 일, 돈, 인연을 어떻게 읽는지 웹툰으로 미리 살펴보고 내 질문에 맞는 상담을 골라보세요.";
 const canonical = toCanonicalUrl("/entry-webtoon/");
-const images = [{ url: "/images/entry-webtoon/imagine-desk-720.webp", width: 720, height: 480, alt: "사직서와 통장이 나란히 놓인 상담 이야기 속 책상" }];
+const images = [{ url: "/images/reading-comics/guide/1.webp", width: 720, height: 840, alt: "연이와 영냥이가 궁금한 이야기를 묻는 상담 안내 웹툰 첫 컷" }];
 export const metadata = {
   title, description,
   openGraph: { ...pageOpenGraph(canonical), title, description, images },

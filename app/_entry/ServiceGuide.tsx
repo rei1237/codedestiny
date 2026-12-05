@@ -1,20 +1,19 @@
-import CutReader, { type WebtoonCut } from '@/app/components/webtoon/CutReader';
+import ReadingComic from '@/app/components/webtoon/ReadingComic';
+import { readingComics } from '@/lib/brand/reading-comics.mjs';
 import { quickGuideStories, guideGroups } from '@/lib/brand/service-guide-webtoon.mjs';
-import { consultationWebtoons } from '@/lib/brand/consultation-webtoons.mjs';
 import { consultationStories } from '@/lib/brand/consultation-stories.mjs';
 import { RECORD_SERVICES } from '@/lib/records/service-registry';
 import styles from './service-guide.module.css';
 import {keepDotRuns} from '@/app/components/keep-dot-runs';
 
-const webtoons = consultationWebtoons as Record<string, { title: string; episode?: string }>;
+const webtoons: Record<string, (typeof readingComics)[keyof typeof readingComics]> = readingComics;
 const stories = consultationStories as Record<string, { basis: string }>;
 
 export default function ServiceGuide() {
   return <section id="service-guide" className={styles.guide} aria-labelledby="service-guide-title">
     <header className={styles.heading}>
-      <h2 id="service-guide-title">오늘, 어느 문을 열까요?</h2>
-      <p>“운세가 이렇게 많은데, 저는 어디로 가죠?”<br/>연이가 찻잔 옆에 이야기 지도를 펼쳤어요.</p>
-      <p>마음에 걸리는 제목부터 골라 보세요. 짧은 웹툰 속 손님을 따라가면, 무엇을 입력하고 어떤 해석을 만나는지 알 수 있어요.</p>
+      <h2 id="service-guide-title">어떤 풀이가 궁금하세요?</h2>
+      <p>마음에 걸리는 제목부터 골라 보세요. 명반·카드·상담서에서 실제로 어떤 풀이를 읽는지 미리 볼 수 있어요.</p>
       <nav className={styles.tabs} aria-label="이용 안내 웹툰 목차">
         <a href="#guide-quick">가볍게 시작하는 운세</a><a href="#guide-signature">대표 상담</a><a href="#guide-expert">전문가 상담</a>
       </nav>
@@ -24,9 +23,9 @@ export default function ServiceGuide() {
       <h3 id="guide-quick-title">가볍게 시작하는 다섯 이야기</h3>
       <p>나의 기질, 오늘의 흐름, 마음에 걸리는 질문. 궁금한 편을 펼쳐 읽어요.</p>
       {quickGuideStories.map(story => <details key={story.id} className={styles.episode}>
-        <summary><span><strong>{story.title}</strong><small>{story.name}</small></span><span className={styles.toggle} aria-hidden="true"/></summary>
-        <p className={styles.episodeLead}>{story.lead}</p>
-        <CutReader cuts={story.cuts as WebtoonCut[]} eager={0} tone="lantern"/>
+        <summary><span><strong>{webtoons[story.comic].title}</strong><small>{story.name}</small></span><span className={styles.toggle} aria-hidden="true"/></summary>
+        <p className={styles.episodeLead}>{webtoons[story.comic].summary}</p>
+        <ReadingComic id={story.comic as keyof typeof readingComics} />
         <a className={styles.action} href={story.href}>{story.action}<span aria-hidden="true"> →</span></a>
       </details>)}
     </section>
@@ -36,8 +35,8 @@ export default function ServiceGuide() {
         const service = RECORD_SERVICES.find(item => item.id === id)!;
         return <li key={id}><a className={styles.story} href={`/consultations/${id}/`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/images/consultation-webtoons/covers/${id}.webp`} alt="" width={720} height={480} loading="lazy" decoding="async"/>
-          <span><small>{service.name}</small><strong>{webtoons[id].episode}</strong><span className={styles.basis}>{keepDotRuns(stories[id].basis)}</span><span className={styles.read}>이야기 읽기 <span aria-hidden="true">→</span></span></span>
+          <img src={`/images/reading-comics/${id}/cover-640.webp`} alt="" width={720} height={480} loading="lazy" decoding="async"/>
+          <span><small>{service.name}</small><strong>{webtoons[id].title}</strong><span className={styles.basis}>{keepDotRuns(stories[id].basis)}</span><span className={styles.read}>이야기 읽기 <span aria-hidden="true">→</span></span></span>
         </a></li>;
       })}</ul>
     </section>)}

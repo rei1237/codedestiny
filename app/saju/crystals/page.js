@@ -1,13 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import Link from "next/link";
-import CutReader from "../../components/webtoon/CutReader";
+import ReadingComic from '@/app/components/webtoon/ReadingComic';
+import { readingComics } from '@/lib/brand/reading-comics.mjs';
 import { generatePageMetadata } from "../../../lib/generate-page-metadata";
 import { buildBreadcrumbJsonLd, buildWebPageJsonLd } from "../../../lib/structured-data";
 import { CRYSTAL_ELEMENTS, CRYSTAL_ELEMENT_KO, crystalsForElement } from "../../../lib/saju/crystal-catalog.mjs";
 import CrystalCta from "./CrystalCta";
 import StoneCard, { ElementChip } from "./StoneCard";
-import { availableStoneIds, sajuCrystalWebtoonCuts } from "./crystal-assets";
+import { availableStoneIds } from "./crystal-assets";
 import styles from "./crystals.module.css";
 
 const PATH = "/saju/crystals";
@@ -103,7 +104,7 @@ const jsonLd = JSON.stringify({
 
 export default function SajuCrystalsLandingPage() {
   const stoneImages = new Set(availableStoneIds());
-  const cuts = sajuCrystalWebtoonCuts();
+
   const byId = Object.fromEntries(CRYSTAL_ELEMENTS.flatMap((el) => crystalsForElement(el)).map((c) => [c.id, c]));
   const previewStones = PREVIEW.stones.map((s) => ({ ...s, crystal: byId[s.id] })).filter((s) => s.crystal);
 
@@ -159,13 +160,13 @@ export default function SajuCrystalsLandingPage() {
       </section>
 
       <section className={styles.section} aria-labelledby="crystal-webtoon">
-        <h2 id="crystal-webtoon">연이와 영냥이의 원석 이야기</h2>
-        <p className={styles.lead}>사주 원석 추천이 어떻게 이뤄지는지 10컷으로 먼저 살펴보세요.</p>
+        <h2 id="crystal-webtoon">{readingComics.crystals.title}</h2>
+        <p className={styles.lead}>{readingComics.crystals.summary}</p>
         <div className={styles.ctaRow}>
           <CrystalCta from="landing_webtoon" variant="ghost" />
         </div>
         <div className={styles.webtoon}>
-          <CutReader cuts={cuts} eager={1} />
+          <ReadingComic id="crystals" />
         </div>
         <div className={styles.ctaRow}>
           <CrystalCta from="landing_webtoon_end" />
