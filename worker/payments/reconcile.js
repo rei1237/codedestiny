@@ -32,7 +32,7 @@ export const PENDING_EXPIRY_MS = 30 * 60_000;
  * "PAID 인데 권한이 없다" 조건. 재지급(regrantUnfulfilledOrders)과 미지급 알림(alertPaymentAnomalies)이
  * 같은 정의를 쓴다 — 둘이 갈라지면 알림은 오는데 재지급은 안 도는(또는 그 반대) 주문이 생긴다.
  */
-function unfulfilledClause() {
+export function unfulfilledClause() {
   return { $or: [
     { entitlementGrantedAt: null },
     { paymentType: "digital_content", featureKey: { $in: listProducts().filter(p => p.billingType === "per_use").map(p => p.featureKey) }, "metadata.purchaseGrantVersion": { $ne: 1 } },

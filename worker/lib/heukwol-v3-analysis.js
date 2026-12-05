@@ -191,7 +191,7 @@ function createZiweiContext(base, birth, calc) {
     const huaJi = [
       { layer: 'natal', label: '생년 화기', ...huaJiOf(natalSihua) },
       ...(decade ? [{ layer: 'decade', label: '대한 화기', ...huaJiOf(decade.sihua) }] : []),
-      { layer: 'yearly', label: `${year}년 유년 화기`, ...huaJiOf(yearlySihua) },
+      { layer: 'yearly', label: `${year}년 한 해 화기`, ...huaJiOf(yearlySihua) },
     ].filter((h) => h.palaceName);
     return { year, age, decade, next, yearlyPalace: yearlyPalace ? palaceName(yearlyPalace.name) : null, yearlySihua,
       minor: minorEntry ? { age: minorEntry.age, palaceName: minorPalace } : null, huaJi, overlaps: huaJiOverlaps(huaJi) };
@@ -237,7 +237,7 @@ function buildZiweiDecadeBlock(zc, year) {
   // 명반이 이미 낸 대상 연도 소한과 다르면 근거가 두 벌이 된다 — 블록을 내지 않는다.
   if (target && f.minor && (target.palaceName !== f.minor.palaceName || target.age !== f.minor.age)) throw new Error('HEUKWOL_V3_MINOR_LIMIT_MISMATCH');
   const yearLayers = f.huaJi;
-  const monthly = zc.lunarMonths.filter((s) => s.huaJi).map((s) => ({ layer: `month-${s.key}`, label: `${lunarLabel(s, year)} 유월 화기`,
+  const monthly = zc.lunarMonths.filter((s) => s.huaJi).map((s) => ({ layer: `month-${s.key}`, label: `${lunarLabel(s, year)} 화기`,
     star: s.huaJi.star, palaceName: s.huaJi.palaceName, period: { start: s.start, end: s.end } }));
   const decade = f.decade && { palaceName: f.decade.palaceName, branch: f.decade.branch, stem: f.decade.stem,
     ageRange: [f.decade.startAge, f.decade.endAge], years: [f.decade.startYear, f.decade.endYear], direction: f.decade.direction,
@@ -387,7 +387,7 @@ function buildMonthsBlock(zc, base, year) {
   const yearLayers = yearFacts.huaJi.filter((h) => h.layer !== 'natal');
   return (base.months || []).map((m) => {
     const n = m.month;
-    const sajuSegs = (m.saju || []).map((s, k) => ({ id: `month-${n}-saju-${k + 1}`, label: `${s.month}월 절입 구간`, start: s.start, end: s.end,
+    const sajuSegs = (m.saju || []).map((s, k) => ({ id: `month-${n}-saju-${k + 1}`, label: `월운 ${s.pillar}`, start: s.start, end: s.end,
       pillar: s.pillar, tenGod: s.tenGod, verdictCaution: s.luckJudgement?.verdict === '조심할 흐름', raw: s }));
     const ziweiSegs = (m.ziwei || []).map((s, k) => {
       const mark = (s.marks || []).find((x) => x.type === 'huaJi');
@@ -406,7 +406,7 @@ function buildMonthsBlock(zc, base, year) {
         return { seg: s, score, level: levelOf(score, HEUKWOL_V3_THRESHOLDS.monthSaju) };
       });
       const zBySeg = ziweiSegs.map((s) => {
-        const layer = s.huaJi ? [{ layer: 'monthly', label: `${s.label} 유월 화기`, ...s.huaJi }] : [];
+        const layer = s.huaJi ? [{ layer: 'monthly', label: `${s.label} 화기`, ...s.huaJi }] : [];
         const ov = layer.length ? zc.huaJiOverlaps(layer, yearLayers) : [];
         const z = ziweiDomainScore(zc, palacesInDomain, layer, ov);
         return { seg: s, score: z.score, reasons: z.reasons, level: levelOf(z.score, HEUKWOL_V3_THRESHOLDS.monthZiwei) };
@@ -505,6 +505,37 @@ export function buildHeukwolV3Analysis(birth, requestedYear, now = new Date(), {
   };
 }
 
+/* ---------------- 사람이 읽는 날짜 ---------------- */
+
+// 'YYYY-MM-DD HH:mm' 구간 → "7월 1일~3일". 끝 시각은 배타적이라 자정(00:00)이면 전날까지다(UI rangeLabel 과 같은 규칙).
+// 보고서 해(year)와 다른 해만 연도를 붙인다. ISO 원문은 근거 이름·본문 어디에도 내보내지 않는다(결함 f).
+const TS_RE = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/;
+function parseTs(ts) {
+  const m = String(ts || '').match(TS_RE);
+  return m ? { y: +m[1], mo: +m[2], d: +m[3], midnight: !m[4] || (m[4] === '00' && m[5] === '00') } : null;
+}
+const sameDay = (a, b) => a.y === b.y && a.mo === b.mo && a.d === b.d;
+export function heukwolV3HumanDay(ts, year) {
+  const p = parseTs(ts);
+  return p ? `${p.y !== year ? `${p.y}년 ` : ''}${p.mo}월 ${p.d}일` : '';
+}
+export function heukwolV3HumanRange(start, end, year) {
+  const s = parseTs(start);
+  let e = parseTs(end);
+  if (!s) return '';
+  if (!e) return heukwolV3HumanDay(start, year);
+  if (e.midnight && !sameDay(s, e)) { const d = new Date(Date.UTC(e.y, e.mo - 1, e.d - 1)); e = { y: d.getUTCFullYear(), mo: d.getUTCMonth() + 1, d: d.getUTCDate() }; }
+  const from = heukwolV3HumanDay(start, year);
+  if (sameDay(s, e)) return from;
+  if (e.y === s.y && e.mo === s.mo) return `${from}~${e.d}일`;
+  return `${from}~${e.y !== s.y && e.y !== year ? `${e.y}년 ` : ''}${e.mo}월 ${e.d}일`;
+}
+const huaJiName = (o) => {
+  const [a, b] = o.items;
+  if (o.relation === 'same') return `${a.label}와 ${b.label}가 ${a.palaceName}에 겹침`;
+  return `${a.label} ${a.palaceName}과 ${b.label} ${b.palaceName}이 마주 봄`;
+};
+
 /* ---------------- 근거 묶음 ---------------- */
 
 /**
@@ -527,9 +558,9 @@ export function buildHeukwolV3EvidenceItems(analysis) {
     add('ziwei-natal-sihua', '생년 사화', 'ziwei-sihua', { landings: zd.natalSihua });
     if (zd.current) add('ziwei-decade-current', `현재 대한 ${zd.current.palaceName}(${zd.current.ageRange[0]}~${zd.current.ageRange[1]}세)`, 'ziwei-decade', zd.current);
     if (zd.next) add('ziwei-decade-next', `다음 대한 ${zd.next.palaceName}(${zd.next.startYear}년, ${zd.next.startAge}세부터)`, 'ziwei-decade', zd.next);
-    add(`ziwei-year-${zd.year}`, `${zd.year}년 유년 ${zd.yearly.palaceName}`, 'ziwei-yearly', { yearly: zd.yearly, minor: zd.minor });
+    add(`ziwei-year-${zd.year}`, `${zd.year}년 한 해를 맡은 ${zd.yearly.palaceName}`, 'ziwei-yearly', { yearly: zd.yearly, minor: zd.minor });
     zd.huaJiOverlaps.forEach((o) => add(`ziwei-huaji-${o.layers.join('-')}-${o.relation}-${o.palaceNames.join('-')}`,
-      `${o.items.map((i) => i.label).join('·')} ${o.relationLabel}(${o.palaceNames.join('·')})`, 'ziwei-huaji-overlap', o));
+      huaJiName(o), 'ziwei-huaji-overlap', o));
   }
   const sd = analysis.sajuDaeun;
   for (const r of sd?.natalRelations || []) add(r.id, `원국 ${r.label}`, 'saju-natal-relation', r);
@@ -543,17 +574,18 @@ export function buildHeukwolV3EvidenceItems(analysis) {
   const rs = analysis.riskScan10;
   if (rs) {
     for (const y of rs.years) {
-      add(`risk-${y.year}`, `${y.year}년 영역별 위험 등급`, 'risk-year', y);
-      if (zd && y.year !== zd.year) add(`ziwei-year-${y.year}`, `${y.year}년 유년 ${y.yearlyPalace}`, 'ziwei-yearly', { yearlyPalace: y.yearlyPalace, minorPalace: y.minorPalace, huaJi: y.huaJi });
+      add(`risk-${y.year}`, `${y.year}년 연간 등급`, 'risk-year', y);
+      if (zd && y.year !== zd.year) add(`ziwei-year-${y.year}`, `${y.year}년 한 해를 맡은 ${y.yearlyPalace}`, 'ziwei-yearly', { yearlyPalace: y.yearlyPalace, minorPalace: y.minorPalace, huaJi: y.huaJi });
       add(`saju-year-${y.year}`, `${y.year}년 세운 ${y.annualPillar}`, 'saju-annual', { pillar: y.annualPillar, tenGod: y.annualTenGod, verdict: y.sajuVerdict });
       if (y.daeunPillar) add(`saju-daeun-cycle-${y.daeunPillar}`, `대운 ${y.daeunPillar}`, 'saju-daeun', { pillar: y.daeunPillar });
     }
-    add('risk-top', `${rs.fromYear}~${rs.toYear}년 가장 조심할 해`, 'risk-top', { top3: rs.top3 });
+    add('risk-top', `${rs.fromYear}~${rs.toYear}년 가장 조심할 해 ${rs.top3.map((t) => `${t.year}년`).join('·')}`, 'risk-top', { top3: rs.top3 });
   }
   for (const m of analysis.monthsV3 || []) {
-    for (const s of m.sajuSegments) add(s.id, `${m.month}월 사주 ${s.label}(${s.start}~${s.end})`, 'month-saju', s);
-    for (const s of m.ziweiSegments) add(s.id, `${m.month}월 자미두수 ${s.label}(${s.start}~${s.end})`, 'month-ziwei', s);
-    for (const a of m.mainAlerts) add(a.id, `${m.month}월 주경보 ${a.domainTitle}(${a.grade})`, 'month-alert', a);
+    const when = (s) => heukwolV3HumanRange(s.start, s.end, analysis.year);
+    for (const s of m.sajuSegments) add(s.id, `${m.month}월 사주 월운 ${s.pillar}(${when(s)})`, 'month-saju', s);
+    for (const s of m.ziweiSegments) add(s.id, `${m.month}월 자미두수 ${s.label}(${when(s)})`, 'month-ziwei', s);
+    for (const a of m.mainAlerts) add(a.id, `${m.month}월 핵심 경보 ${a.domainTitle}(${a.grade})`, 'month-alert', a);
     if (m.breather) add(m.breather.id, `${m.month}월 숨 돌릴 구간`, 'month-breather', m.breather);
   }
   return items;

@@ -63,12 +63,15 @@ export function typesetHeukwolV3(pdf: Pdf, fonts: PdfFonts, report: HeukwolV3Rep
   const room = () => CONTENT_BOTTOM_MM - writer.y;
   const fullPage = CONTENT_BOTTOM_MM - MARGIN_TOP_MM;
   /** 묶음 블록: 이 쪽에 다 안 들어가면 다음 쪽에서 시작한다. 한 쪽보다 길면 줄 단위로 나눠 쪽마다 같은 상자를 그린다. */
-  function card(lines: string[], o: { pt: number; f?: number; pad?: number; bg?: Rgb; border?: Rgb; ink: Rgb; head?: { text: string; rgb: Rgb }; family?: string; indent?: number; art?: Uint8Array | null; gap?: number }) {
-    const pad = o.pad ?? 4.5, f = o.f ?? 1.7, line = lh(o.pt, f), headH = o.head ? lh(8.5, 1.6) + 1.5 : 0, indent = o.indent ?? 0;
+  function card(lines: string[], o: { pt: number; f?: number; pad?: number; bg?: Rgb; border?: Rgb; ink: Rgb; head?: { text: string; rgb: Rgb }; family?: string; indent?: number; art?: Uint8Array | null; gap?: number; split?: boolean }) {
+    const pad = o.pad ?? 4, f = o.f ?? 1.7, line = lh(o.pt, f), headH = o.head ? lh(8.5, 1.6) + 1.5 : 0, indent = o.indent ?? 0;
     let rest = [...lines], first = true;
     while (rest.length || first) {
       const fits = Math.floor((fullPage - pad * 2 - (first ? headH : 0)) / line);
-      const take = Math.max(1, Math.min(rest.length, fits));
+      let take = Math.max(1, Math.min(rest.length, fits));
+      // split: 남은 자리에 머리와 3줄 이상이 들어가고 뒤에 2줄 이상 남으면 이 쪽에서 나눠 그린다(긴 상자가 통째로 넘어가 빈 반쪽이 남지 않게).
+      const here = Math.floor((room() - pad * 2 - (first ? headH : 0)) / line);
+      if (o.split && take * line + pad * 2 + (first ? headH : 0) > room() && here >= 3 && take - here >= 2) take = here;
       const height = pad * 2 + (first ? headH : 0) + take * line;
       if (height > room()) writer.newPage();
       const top = writer.y - 4;
@@ -78,7 +81,7 @@ export function typesetHeukwolV3(pdf: Pdf, fonts: PdfFonts, report: HeukwolV3Rep
       let y = top + pad;
       if (first && o.head) { font(8.5); color(o.head.rgb); pdf.text(o.head.text, X + pad + indent, y + 8.5 * PT_TO_MM); y += headH; }
       write(rest.slice(0, take), X + pad + indent, y, o.pt, o.ink, f, o.family);
-      writer.space(height + (o.gap ?? 5));
+      writer.space(height + (o.gap ?? 4));
       rest = rest.slice(take); first = false;
     }
   }
@@ -89,15 +92,15 @@ export function typesetHeukwolV3(pdf: Pdf, fonts: PdfFonts, report: HeukwolV3Rep
     const x = X + (img ? 13 : 0);
     font(12, fonts.title); color(voice === 'neo' ? C.neo : C.rose); pdf.text(voices[voice].name, x, y + 0.6);
     font(8.5); color(C.muted); pdf.text(voices[voice].role, x + pdf.getTextWidth(voices[voice].name) * 12 / 8.5 + 3, y + 0.6);
-    writer.space(11);
+    writer.space(10);
   };
-  // 본문은 10pt·행간 1.68. 문단 첫머리는 두 줄 이상 남을 때만 시작한다(쪽 끝 외톨이 줄 방지).
-  const PROSE_PT = 10, PROSE_LINE = lh(PROSE_PT, 1.68);
+  // 본문은 10pt·행간 1.6. 문단 첫머리는 두 줄 이상 남을 때만 시작한다(쪽 끝 외톨이 줄 방지).
+  const PROSE_PT = 10, PROSE_LINE = lh(PROSE_PT, 1.6);
   const paragraphs = (text: string) => readingParagraphs(cleanTerms(text)).forEach(p => {
     const lines = split(p, PROSE_PT, W);
     writer.ensureSpace(PROSE_LINE * Math.min(2, lines.length));
     for (const line of lines) { writer.ensureSpace(PROSE_LINE); font(PROSE_PT); color(C.ink); pdf.text(line, X, writer.y); writer.space(PROSE_LINE); }
-    writer.space(2.6);
+    writer.space(2.2);
   });
 
   // ── 1쪽: 흑월의 판결
@@ -125,7 +128,7 @@ export function typesetHeukwolV3(pdf: Pdf, fonts: PdfFonts, report: HeukwolV3Rep
     });
     y += 4;
   };
-  listBlock('먼저 대비할 영역', verdict.areas.map(x => ({ label: x.title, grade: x.grade, note: x.months.length ? `${x.months.join('·')}월` : '' })));
+  listBlock('먼저 대비할 영역', verdict.areas.map(x => ({ label: x.title, grade: x.grade, note: x.note })));
   listBlock('가장 무거운 달', verdict.months.map(x => ({ label: `${x.month}월`, grade: x.grade, note: x.areas.join('·') })));
   listBlock('10년 안에서 단단히 준비할 해', verdict.years.map(x => ({ label: `${x.year}년`, grade: x.grade, note: `${x.areas.join('·')}${x.cross ? ' · 두 체계 교차' : ''}` })));
   if (verdict.timeline.length) {
@@ -187,7 +190,7 @@ export function typesetHeukwolV3(pdf: Pdf, fonts: PdfFonts, report: HeukwolV3Rep
   }
 
   // ── 27장
-  // 파트가 바뀔 때만 새 쪽에서 시작한다. 같은 파트 안의 장은 이어 흐르되, 제목과 첫 블록이 쪽 끝에 홀로 남지 않게 자리를 확인한다.
+  // 파트가 바뀌고 남은 자리가 40% 미만일 때만 새 쪽에서 시작한다. 나머지 장은 이어 흐르되, 제목과 첫 블록이 쪽 끝에 홀로 남지 않게 자리를 확인한다.
   const inlineChapter = (kicker: string, title: string, needMm: number) => {
     writer.ensureSpace(needMm); writer.space(6);
     stroke(C.line); pdf.line(X, writer.y - 6, X + W, writer.y - 6);
@@ -198,18 +201,21 @@ export function typesetHeukwolV3(pdf: Pdf, fonts: PdfFonts, report: HeukwolV3Rep
   let previousPart = '';
   for (const [index, c] of chapters.entries()) {
     const part = chapterPart(c), kicker = `${PART_LABELS[part] || '상담'} · ${c.no || index + 1} / ${chapters.length}장`;
-    if (part !== previousPart) writer.chapter(kicker, cleanTerms(c.title)); else inlineChapter(kicker, cleanTerms(c.title), chapterMonth(c) ? 72 : 60);
+    // 파트 첫 장도 이 쪽에 40% 이상 남았으면 이어서 시작한다(파트 끝마다 반쪽 빈 쪽이 쌓여 50쪽이 되던 문제).
+    if (part !== previousPart && (index === 0 || room() < fullPage * 0.4)) writer.chapter(kicker, cleanTerms(c.title)); else inlineChapter(kicker, cleanTerms(c.title), chapterMonth(c) ? 64 : 52);
     previousPart = part;
     mark(cleanTerms(c.title));
     if (c.fallback) card(split('이 장은 문장 생성이 끝나지 않아 저장된 계산 근거로만 정리했어요. 근거와 대응은 다른 장과 같은 기준이에요.', 9, W - 9), { pt: 9, ink: C.muted, border: C.gold, head: { text: '근거 기반 요약', rgb: C.rose } });
     monthBlock(c);
     card(split(cleanTerms(c.warning), 10.5, W - 24, fonts.title), { pt: 10.5, f: 1.65, bg: C.quote, ink: C.quoteInk, family: fonts.title, indent: 16, art: art.moon, head: { text: '흑월의 예고', rgb: C.quoteHead }, pad: 4.5, gap: 4 });
     voiceHead('yeoni'); paragraphs(c.interpretation);
-    if (c.scene) card(split(cleanTerms(c.scene), 9.5, W - 9), { pt: 9.5, f: 1.6, bg: C.blush, ink: C.ink, head: { text: '연이가 그려 본 장면', rgb: C.rose } });
-    voiceHead('neo'); strategyGrid(c);
+    if (c.scene) card(split(cleanTerms(c.scene), 9.5, W - 9), { pt: 9.5, f: 1.55, bg: C.blush, ink: C.ink, head: { text: '연이가 그려 본 장면', rgb: C.rose }, split: true });
     // 질문 카드가 체크리스트 뒤에 홀로 다음 쪽으로 넘어가지 않게 둘을 함께 둔다.
     const linkLines = c.questionLink ? split(cleanTerms(c.questionLink), 9.5, W - 9) : null;
-    if (c.checkpoints?.length) checkList(c.checkpoints.map(cleanTerms), linkLines ? 9 + lh(8.5, 1.6) + 1.5 + linkLines.length * lh(9.5, 1.6) + 4 : 0);
+    const linkH = linkLines ? 9 + lh(8.5, 1.6) + 1.5 + linkLines.length * lh(9.5, 1.6) + 4 : 0;
+    const checks = (c.checkpoints || []).map(cleanTerms);
+    voiceHead('neo'); strategyGrid(c, checks.length ? checkListHeight(checks) + linkH : 0);
+    if (checks.length) checkList(checks, linkH);
     if (linkLines) card(linkLines, { pt: 9.5, f: 1.6, ink: C.ink, border: C.gold, head: { text: '내 질문과 이어 보기', rgb: C.rose } });
   }
 
@@ -238,44 +244,47 @@ export function typesetHeukwolV3(pdf: Pdf, fonts: PdfFonts, report: HeukwolV3Rep
     for (const p of placed) chip(p.text, X + 4.5 + p.x, barY + 6.4 + p.row * 6.6, p.level, 8);
     writer.space(height + 4);
   }
-  function strategyGrid(c: HeukwolV3Chapter) {
+  /** keepWith: 마지막 줄과 함께 다음 쪽으로 가야 할 뒤 블록 높이("다시 확인할 기준" 상자가 홀로 넘어가지 않게). */
+  function strategyGrid(c: HeukwolV3Chapter, keepWith = 0) {
     const plan = c.strategyPlan;
     if (!plan) { paragraphs(c.strategy); return; }
     const cells = STRATEGY_CELLS.filter(cell => plan[cell.key]).map(cell => ({ ...cell, lines: split(cleanTerms(plan[cell.key]), 8.8, (W - 4) / 2 - 7) }));
     for (let i = 0; i < cells.length; i += 2) {
-      const pair = cells.slice(i, i + 2), rowH = 9.5 + Math.max(...pair.map(p => p.lines.length)) * lh(8.8, 1.5);
-      if (rowH > room()) writer.newPage();
+      const pair = cells.slice(i, i + 2), rowH = 8.5 + Math.max(...pair.map(p => p.lines.length)) * lh(8.8, 1.5);
+      if (rowH + (i + 2 >= cells.length ? keepWith : 0) > room()) writer.newPage();
       const top = writer.y - 4;
       pair.forEach((p, j) => {
         const cx = X + j * ((W + 4) / 2), cw = (W - 4) / 2; fill(C.cream); stroke(C.line); pdf.roundedRect(cx, top, cw, rowH, 2, 2, 'FD');
-        font(9); color(p.key === 'avoid' || p.key === 'stopSignal' ? C.rose : C.neo); pdf.text(p.label, cx + 3.5, top + 5.8);
-        write(p.lines, cx + 3.5, top + 7.2, 8.8, C.ink, 1.5);
+        font(9); color(p.key === 'avoid' || p.key === 'stopSignal' ? C.rose : C.neo); pdf.text(p.label, cx + 3.5, top + 5.3);
+        write(p.lines, cx + 3.5, top + 6.4, 8.8, C.ink, 1.5);
       });
-      writer.space(rowH + 3);
+      writer.space(rowH + 2.5);
     }
     writer.space(2);
   }
+  function checkListHeight(items: string[]) { return 11 + items.map(t => split(t, 9, W - 18)).reduce((n, r) => n + r.length * lh(9, 1.5) + 1.4, 0) + 4; }
   function checkList(items: string[], keepWith = 0) {
-    const rows = items.map(t => split(t, 9.5, W - 18));
-    const height = 11 + rows.reduce((n, r) => n + r.length * lh(9.5, 1.55) + 1.6, 0);
+    const rows = items.map(t => split(t, 9, W - 18));
+    const height = 11 + rows.reduce((n, r) => n + r.length * lh(9, 1.5) + 1.4, 0);
     if (height + keepWith > room()) writer.newPage();
     const top = writer.y - 4; stroke(C.line); pdf.roundedRect(X, top, W, height, 2, 2, 'S');
     font(8.5); color(C.rose); pdf.text('다시 확인할 기준', X + 4.5, top + 7);
     let ry = top + 10;
-    for (const r of rows) { stroke(C.rose, 0.35); pdf.rect(X + 5, ry + 0.8, 3.4, 3.4, 'S'); ry += write(r, X + 12, ry, 9.5, C.ink, 1.55) + 1.6; }
-    writer.space(height + 5);
+    for (const r of rows) { stroke(C.rose, 0.35); pdf.rect(X + 5, ry + 0.8, 3.4, 3.4, 'S'); ry += write(r, X + 12, ry, 9, C.ink, 1.5) + 1.4; }
+    writer.space(height + 4);
   }
 
   // ── 부록
-  writer.chapter('부록', '월별 계산 근거'); mark('부록 · 월별 계산 근거');
-  writer.body('사주는 절입 구간, 자미두수는 음력 달 구간으로 따로 계산해요. 두 체계의 등급은 합치지 않고, 같은 시기·같은 영역을 함께 가리킬 때만 교차로 표시해요.');
+  if (room() < fullPage * 0.4) writer.chapter('부록', '월별 계산 근거'); else inlineChapter('부록', '월별 계산 근거', 60);
+  mark('부록 · 월별 계산 근거');
+  writer.body('사주는 절기 구간, 자미두수는 음력 달 구간으로 따로 계산해요. 두 체계의 등급은 합치지 않고, 같은 시기·같은 영역을 함께 가리킬 때만 교차로 표시해요.');
   const rel = relationLabels(a);
   if (rel.natal.length) writer.caption(`원국의 관계 · ${[...new Set(rel.natal)].join(' · ')}`);
   if (rel.daeun.length) writer.caption(`지금 대운과 원국 · ${[...new Set(rel.daeun)].join(' · ')}`);
   for (const card2 of monthEvidenceCards(a)) {
     const lines = [`사주`, ...card2.saju.map(s => `· ${s}`), `자미두수`, ...card2.ziwei.map(s => `· ${s}`), ...(card2.alerts.length ? ['경보', ...card2.alerts.map(s => `· ${s}`)] : []), ...(card2.breather ? [card2.breather] : [])]
       .flatMap(line => split(line, 8.8, W - 9));
-    card(lines, { pt: 8.8, f: 1.6, bg: C.cream, ink: C.ink, head: { text: `${card2.month}월 · ${card2.period}`, rgb: C.rose }, gap: 4 });
+    card(lines, { pt: 8.8, f: 1.6, bg: C.cream, ink: C.ink, head: { text: `${card2.month}월 · ${card2.period}`, rgb: C.rose }, gap: 4, split: true });
   }
   writer.caption(cleanTerms(a.method)); writer.caption(cleanTerms(a.limitation)); (a.uncertainty || []).forEach(line => writer.caption(cleanTerms(line)));
 

@@ -14,7 +14,7 @@ const date=freePromoEndDateIso(FREE_PROMO.endsAt);
 const catalog=FREE_PROMO_CATALOG as Record<string,{image:string;description:string;minutes:number}|undefined>;
 export const metadata:Metadata={
  title:'무료 운세 전체 목록 | 사주·타로·자미두수·점성술 · 꿀꿀 운세',
- description:'무료로 시작할 수 있는 사주·타로·자미두수·숙요점·베다점·점성술을 한곳에서 살펴보세요.',
+ description:'무료로 시작할 수 있는 사주와 타로, 자미두수·숙요점·베다점·점성술을 살펴보세요. 풀이마다 다루는 주제와 예상 소요 시간을 비교해 내 고민에 맞는 운세를 골라 보세요.',
  alternates:{canonical:url},
  robots:FREE_LIST_PAGE_ENABLED?undefined:{index:false,follow:true},
  openGraph:{...pageOpenGraph(url),title:'무료 운세 전체 목록 · 꿀꿀 운세',description:'무료로 시작할 수 있는 운세와 각 풀이의 구성을 한곳에서 확인하세요.'},

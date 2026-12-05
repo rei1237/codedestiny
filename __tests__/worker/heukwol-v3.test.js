@@ -82,14 +82,15 @@ describe('B0 고객 결함 회귀 (검증기·프롬프트)', () => {
     for (const ch of R.HEUKWOL_V3_CHAPTERS) {
       const p = R.heukwolV3Prompt(a, ch, QUESTION, [], '', { questionDomain: 'work' });
       expect(p.includes(QUESTION)).toBe(ch.question === true);
-      if (!ch.question) expect(p).toContain('관심 영역: 일');
+      if (ch.question) expect(p).toContain('관심 영역: 일');
+      else { expect(p).toContain('질문 답 장이 아닙니다'); expect(p).not.toContain('관심 영역'); }
     }
     const love = byKey('love'), g = goodFor(a, love);
     const dominated = { ...g, interpretation: `${g.interpretation} 지인과 디자인 일을 시작하는 문제가 걸려요. 지인과 디자인 일이 커지는 때예요.` };
     expect(await issueOf(gen(a, love, dominated))).toBe('HEUKWOL_V3_QUESTION_DOMINANT');
     const fixed = await gen(a, love, dominated, { relaxed: true });
     expect(fixed.corrections).toContain('question-trim');
-    expect(fixed.content.split('지인과 디자인').length - 1).toBe(1);
+    expect(fixed.content).not.toContain('지인과 디자인'); // 결함 e: 질문 답 장 밖에서는 한 문장도 남기지 않는다
   });
 
   test('#2 #3 대운·대한·10년 위험 연도 장이 있고 근거가 여러 해에 걸친다', () => {
@@ -194,6 +195,88 @@ describe('B0 고객 결함 회귀 (검증기·프롬프트)', () => {
     // 3판은 원국 합충 이름을 장 근거와 같은 표기(을·신 충(乙辛沖))로 바꾼다. 표기를 걷어 내면 2판과 같은 값이어야 한다.
     const plain = v => JSON.parse(JSON.stringify(v), (_k, x) => typeof x === 'string' ? x.replace(/\([^)]*\)/g, '').replace(/[·\s]/g, '') : x);
     expect(plain(v3.neoBasis.saju)).toEqual(plain(v2.neoBasis.saju));
+  });
+});
+
+// 2026-12-04 실호출 1회 본문(report.json)에서 나온 결함 문장을 그대로 고정한다.
+const LIVE = {
+  riskTop: "특히 '2027~2036년 가장 조심할 해' 분석에서 2031년과 함께 2027년은 '2027년 영역별 위험 등급'상 금전, 직장, 건강 등 여러 영역에서 경계와 주의가 겹치는 해로 꼽혀요.",
+  table: '또한 2027년 영역별 위험 등급에서 2027년 직장·일 영역은 경계 등급으로 분류되며, 2027년 유년 전택궁에는 거문이 화기를 받아 집안 문서가 흔들려요.',
+  scene: '2027년 오후, 공유 오피스 회의실에서 지인과 나란히 앉아 노트북 화면을 보며 디자인 작업 범위를 논의하고 있어요.',
+};
+const ISO = /\d{4}-\d{2}-\d{2}/;
+const LIVE_RISK = { fromYear: 2027, toYear: 2036, top3: [{ year: 2031 }, { year: 2034 }, { year: 2035 }] };
+
+describe('3판 실호출 결함 (a)~(g)', () => {
+  test('(a) 가장 조심할 해는 top3 뿐: 2027년을 끼우면 엄격 시도는 막고 완화 시도는 그 문장을 뺀다, 프롬프트에 세 해를 고정한다', async () => {
+    expect(V.heukwolRiskTopMismatch(LIVE.riskTop, LIVE_RISK)).toBe(true);
+    expect(V.heukwolRiskTopMismatch('2031년과 2034년이 가장 조심할 해예요.', LIVE_RISK)).toBe(false);
+    const a = { ...analysis(), riskScan10: { ...analysis().riskScan10, ...LIVE_RISK } }, love = byKey('love'), g = goodFor(a, love);
+    const bad = { ...g, interpretation: `${g.interpretation} ${LIVE.riskTop}` };
+    expect(await issueOf(gen(a, love, bad))).toBe('HEUKWOL_V3_RISK_TOP_MISMATCH');
+    const fixed = await gen(a, love, bad, { relaxed: true });
+    expect(fixed.corrections).toContain('risk-top-drop');
+    expect(fixed.content).not.toMatch(/2031년과 함께 2027년/);
+    const top = analysis().riskScan10.top3.map(t => `${t.year}년`).join(', ');
+    expect(R.heukwolV3Prompt(analysis(), byKey('risk-map'), QUESTION)).toContain(`가장 조심할 해(고정 사실): ${top}`);
+  });
+
+  test('(b) 근거 이름은 사람이 읽는 말: 유년·주경보·절입·ISO 날짜가 없고, 구간은 끝을 빼고 적는다', () => {
+    const a = analysis();
+    const labels = R.HEUKWOL_V3_CHAPTERS.flatMap(ch => R.heukwolV3ChapterEvidence(a, ch).items.map(i => i.label));
+    expect(labels.length).toBeGreaterThan(50);
+    for (const l of labels) expect(l).not.toMatch(/유년|유월|주경보|절입|\d{4}-\d{2}-\d{2}/);
+    expect(labels.some(l => /^2027년 한 해를 맡은 \S+궁$/u.test(l))).toBe(true);
+    expect(A.heukwolV3HumanRange('2027-07-01 00:00', '2027-07-04 00:00', 2027)).toBe('7월 1일~3일');
+    expect(A.heukwolV3HumanRange('2026-12-30 00:00', '2027-01-03 00:00', 2027)).toBe('2026년 12월 30일~1월 2일');
+  });
+
+  test('(c) 근거 이름을 따옴표째 옮기면 따옴표만 벗기고, 장면 대사 따옴표는 둔다', () => {
+    const out = V.fixHeukwolV3Prose(LIVE.riskTop, { year: 2027 });
+    expect(out).not.toMatch(/['‘’"“”]/);
+    expect(V.fixHeukwolV3Prose('그가 "오늘 안에 정하자"라고 말해요.', { year: 2027 })).toContain('"오늘 안에 정하자"');
+  });
+
+  test('(d) 오타 사전과 날짜 없는 장면 시각', async () => {
+    expect(V.fixHeukwolV3Prose('상대가 계약을 채촉하고 지인의 말씀으로만 정하면 안 돼요.', { year: 2027 })).toBe('상대가 계약을 재촉하고 지인의 말로만 정하면 안 돼요.');
+    expect(V.heukwolUndatedTime(LIVE.scene)).toBe(true);
+    expect(V.heukwolUndatedTime('2027년 3월 5일 오후, 회의실이에요.')).toBe(false);
+    const a = analysis(), ch = byKey('question-answer'), g = goodFor(a, ch);
+    expect(await issueOf(gen(a, ch, { ...g, scene: `${LIVE.scene} ${g.scene}` }))).toBe('HEUKWOL_V3_SCENE_UNDATED');
+    const fixed = await gen(a, ch, { ...g, scene: `${LIVE.scene} ${g.scene}` }, { relaxed: true });
+    expect(fixed.corrections).toContain('scene-date');
+    expect(fixed.scene).toMatch(/2027년 어느 날 오후/);
+  });
+
+  test('(e) 질문 언급은 1·26·27장만: 다른 장은 "질문하신" 한 문장도 받지 않고, 질문 장 발췌를 넘기지 않는다', async () => {
+    const a = analysis(), love = byKey('love'), g = goodFor(a, love);
+    const mention = { ...g, interpretation: `${g.interpretation} 이 흐름은 질문하신 새 출발과도 이어져요.` };
+    expect(await issueOf(gen(a, love, mention))).toBe('HEUKWOL_V3_QUESTION_DOMINANT');
+    const fixed = await gen(a, love, mention, { relaxed: true });
+    expect(fixed.content).not.toMatch(/질문/);
+    expect(fixed.questionLink || '').toBe('');
+    const prev = [{ key: 'verdict', title: '판정', warning: '지인과의 디자인 동업 경고문' }, { key: 'year-flow', title: '한 해', warning: '한 해 경고문' }];
+    expect(R.heukwolV3Prompt(a, love, QUESTION, prev)).not.toContain('디자인 동업 경고문');
+    expect(R.heukwolV3Prompt(a, byKey('action-plan'), QUESTION, prev)).toContain('디자인 동업 경고문');
+  });
+
+  test('(f) ISO 날짜: 프롬프트에는 사람 날짜만 넣고, 본문에 남은 ISO 는 "7월 1일~3일"로 고친다', async () => {
+    const a = analysis();
+    // 머리말의 금지 예시('2027-07-01 같은')를 뺀 장별 사실 부분에는 ISO 날짜가 없다.
+    for (const ch of R.HEUKWOL_V3_CHAPTERS) expect(R.heukwolV3Prompt(a, ch, QUESTION).split('지정된 장:')[1]).not.toMatch(ISO);
+    expect(V.fixHeukwolV3Prose('2027-07-01 00:00 ~ 2027-07-04 00:00 사이에 서명을 미뤄요.', { year: 2027 })).toBe('7월 1일~3일 사이에 서명을 미뤄요.');
+    const love = byKey('love'), g = goodFor(a, love);
+    const r = await gen(a, love, { ...g, interpretation: `${g.interpretation} 2027-03-05 에 문서가 와요.` });
+    expect(r.content).not.toMatch(ISO);
+    expect(r.content).toContain('3월 5일');
+  });
+
+  test('(g) 내부 용어·표 낭독: 주경보·절입 구간·유년 X궁·영역별 위험 등급·분류되며를 고친다', () => {
+    const out = V.fixHeukwolV3Prose(`${LIVE.table} 이달의 주경보는 일이고 12월 절입 구간을 따로 봐요.`, { year: 2027 });
+    expect(out).not.toMatch(/주경보|절입|유년|영역별 위험 등급|분류/);
+    expect(out).toContain('핵심 경보');
+    expect(out).toContain('절기 구간');
+    expect(out).toContain('한 해를 맡은 전택궁');
   });
 });
 
