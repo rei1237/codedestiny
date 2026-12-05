@@ -4,7 +4,7 @@
 import { buildHeukwolV3Analysis } from '../../worker/lib/heukwol-v3-analysis.js';
 import { heukwolProfileBirth } from '../../worker/lib/heukwol-analysis.js';
 import {
-  HEUKWOL_V3_CHAPTERS, HEUKWOL_DELIVERY_PLAN_VERSION_V3, classifyHeukwolQuestionDomain, heukwolV3ChapterEvidence, heukwolV3MonthAnchor,
+  HEUKWOL_V3_CHAPTERS, HEUKWOL_DELIVERY_PLAN_VERSION_V3, heukwolV3ChapterTitle, classifyHeukwolQuestionDomain, heukwolV3ChapterEvidence, heukwolV3MonthAnchor,
 } from '../../worker/lib/heukwol-report.js';
 import { buildHeukwolV3FallbackChapter } from '../../worker/lib/heukwol-fallback-chapter.js';
 import { flattenHeukwolStrategy } from '../../worker/lib/heukwol-v3-validate.js';
@@ -38,7 +38,7 @@ function mockChapter(def, analysis) {
   const questionLink = def.question ? '[검증용] 지인과 시작하려는 일에 이 장의 조건을 대어 보면, 시작 시점보다 역할표를 먼저 정하는 쪽이 안전해요.' : undefined;
   const strategy = flattenHeukwolStrategy(strategyPlan);
   const content = [warning, interpretation, scene, strategy, checkpoints.join('\n'), questionLink || ''].join('\n');
-  return { key: def.key, no: def.no, part: def.part, title: def.title, warning, interpretation, scene, strategy, strategyPlan, checkpoints,
+  return { key: def.key, no: def.no, part: def.part, title: heukwolV3ChapterTitle(analysis, def), warning, interpretation, scene, strategy, strategyPlan, checkpoints,
     ...(questionLink ? { questionLink } : {}), evidenceIds: evidence.map(item => item.id), content, totalChars: content.replace(/\s/g, '').length };
 }
 

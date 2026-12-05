@@ -54,12 +54,15 @@ function goodFor(analysis, ch, salt = 0) {
   const cite = items.slice(0, 2).map(i => i.label.replace(/\([^)]*\)/g, '').trim());
   const pad = Array.from({ length: 34 }, (_, i) => TEMPLATES[i % 3](w(), w(), w())).join(' ');
   let interpretation = `${cite[0]}과 ${cite[1]}이 함께 걸려 있어요. ${pad}`;
-  if (anchor) interpretation += ` 이달의 주경보는 ${anchor.domainTitle}이고 ${anchor.boundaryDays[0]}을 기준으로 흐름이 갈려요. ${anchor.lunarSplit.map(s => s.label).join('과 ')}은 따로 봐야 해요.`;
+  if (anchor) interpretation += ` ${anchor.domainTitle ? `이달의 주경보는 ${anchor.domainTitle}이고` : '이달은 큰 경보가 없고'} ${anchor.boundaryDays[0]}을 기준으로 흐름이 갈려요. ${anchor.lunarSplit.map(s => s.label).join('과 ')}은 따로 봐야 해요.`;
   return { warning: `${w()} ${w()}을 서두르면 문이 닫혀. ${w()} 없이 ${w()}에 서명할 때 대가를 치러.`, interpretation,
-    scene: `${w()} 날 오후 ${w()} 카페에서 ${w()} 씨가 ${w()} 서류를 내밀며 오늘 안에 정하자고 말하는 장면이에요. 그 자리에서 ${w()} 칸이 비어 있는 걸 보게 돼요.`,
-    strategy: { doNow: `${w()} 금액과 ${w()} 기한을 글로 받아 둬.`, avoid: `${w()} 약속만 믿고 ${w()}을 먼저 보내지 마.`, stopSignal: `${w()} 쪽이 기한을 하루씩 미루면 멈춰.`, goSignal: `${w()} 조건을 모두 글로 받았으면 그때 진행해.` },
+    // 장면 주어는 '당신', 장소·날짜는 장마다 다르게(2차 결함 4·5 검사가 정상 초안을 막지 않게).
+    scene: `${w()} 날 오후 ${SCENE_SPOTS[ch.no % SCENE_SPOTS.length]}에서 당신이 ${w()} 서류를 내밀며 오늘 안에 정하자고 말하는 장면이에요. 그 자리에서 ${w()} 칸이 비어 있는 걸 보게 돼요.`,
+    strategy: { doNow: `${w()} ${ACTIONS[ch.no % ACTIONS.length]}`, avoid: `${w()} 약속만 믿고 ${w()}을 먼저 보내지 마.`, stopSignal: `${w()} 쪽이 기한을 하루씩 미루면 멈춰.`, goSignal: `${w()} 조건을 모두 글로 받았으면 그때 진행해.` },
     checkpoints: [`${w()} 칸이 채워졌는지`, `${w()} 기한이 날짜로 적혔는지`, `${w()} 책임자가 누구인지`], evidenceIds: items.slice(0, 2).map(i => i.id) };
 }
+const ACTIONS=['영수증을 날짜순으로 모아 봉투에 넣어 둬.','통화 기록을 다시 듣고 약속한 숫자만 받아 적어.','달력에 마감일 세 개를 빨간색으로 표시해.','메모장 첫 장에 이번 주에 미룰 일 두 가지를 써.','계약서 사본을 한 부 더 만들어 서랍에 넣어.','통장 내역에서 정기 결제 세 건을 골라 해지 여부를 정해.','일정표에서 겹치는 약속 하나를 다른 주로 옮겨.','부탁받은 일 목록을 만들고 거절할 것 하나를 골라.','점심시간에 십 분 걸으며 내일 할 말을 정리해.','받은 견적서 두 장을 나란히 놓고 빠진 항목을 찾아.','가족에게 보낼 안부 문자를 오늘 저녁에 먼저 보내.','책상 위 서류를 세 더미로 나누고 버릴 것부터 치워.','다음 회의 안건을 한 줄로 줄여 미리 보내 둬.','카드 한 장을 지갑에서 빼서 집에 두고 나가.','잠들기 전 휴대폰을 거실에 두고 열 시 반에 불을 꺼.','미뤄 둔 병원 예약을 이번 주 안에 잡아.','공동 비용 정산표를 만들어 상대와 같이 열어 봐.','하루 지출 상한을 정해 휴대폰 메모 첫 줄에 적어.','약속 장소에 십오 분 먼저 가서 할 말을 정리해.','이번 달 받을 돈과 줄 돈을 두 칸으로 나눠 적어.','부모님과 통화할 날을 정해 달력에 적어 둬.','작업 파일을 날짜별 폴더로 옮기고 백업을 하나 더 떠.','운전 전에 타이어와 브레이크 등을 직접 확인해.','같이 일하는 사람에게 맡은 일 범위를 문자로 다시 보내.','하루 한 번 저녁 여덟 시에만 업무 메시지를 확인해.','다음 달 큰 지출 하나를 골라 그 전에 쓸 돈을 따로 떼어 둬.','주말 하루는 일정 없이 비워 두고 아무 약속도 받지 마.','한 해를 돌아보는 표를 만들어 잘된 일 세 가지를 적어.'];
+const SCENE_SPOTS = ['현관 앞', '주차장', '택배 보관함 앞', '동네 산책길', '부엌 창가', '역 대합실', '버스 정류장', '세탁실', '베란다', '학원 앞', '꽃집 앞', '빵집 앞', '주유소', '체육관 탈의실', '전시장', '서점 계산대', '세무서 민원실', '구청 민원실', '우체국 창구', '자동차 정비소', '이삿짐 사이', '가구점', '안경점', '동사무소', '야외 벤치', '시장 골목', '기차 안', '공항 출국장'];
 const chapterOf = prompt => R.HEUKWOL_V3_CHAPTERS[Number(prompt.match(/지정된 장: (\d+)장/)[1]) - 1];
 const currentAnalysis = () => [...rows.values()][0].metadata.analysis;
 const byKey = key => R.HEUKWOL_V3_CHAPTERS.find(c => c.key === key);
@@ -110,12 +113,15 @@ describe('B0 고객 결함 회귀 (검증기·프롬프트)', () => {
     const a = analysis();
     const anchors = Array.from({ length: 12 }, (_, i) => R.heukwolV3MonthAnchor(a, i + 1));
     expect(new Set(anchors.map(x => x.boundaryDays.join('|'))).size).toBe(12);
-    const m3 = byKey('month-3'), g = goodFor(a, m3);
-    const bare = { ...g, interpretation: g.interpretation.split(' 이달의')[0] };
-    expect(await issueOf(gen(a, m3, bare))).toBe('HEUKWOL_V3_MONTH_ANCHOR');
-    const fixed = await gen(a, m3, bare, { relaxed: true });
+    // 경보가 있고 음력 구간이 둘인 달(2차 수정 뒤 평이 달은 경보가 없다).
+    const k = anchors.findIndex(x => x.domain && x.lunarSplit.length > 1) + 1;
+    expect(k).toBeGreaterThan(0);
+    const m3 = byKey('month-3'), g = goodFor(a, m3), mk = byKey(`month-${k}`), gk = goodFor(a, mk);
+    const bare = { ...gk, interpretation: gk.interpretation.split(' 이달의')[0] };
+    expect(await issueOf(gen(a, mk, bare))).toBe('HEUKWOL_V3_MONTH_ANCHOR');
+    const fixed = await gen(a, mk, bare, { relaxed: true });
     expect(fixed.corrections).toEqual(expect.arrayContaining(['month-anchor', 'lunar-split']));
-    expect(fixed.content).toContain(anchors[2].boundaryDays[0]);
+    expect(fixed.content).toContain(anchors[k - 1].boundaryDays[0]);
     const m4 = byKey('month-4'), g4 = goodFor(a, m4), prior = await gen(a, m3, g);
     const copy = { ...g4, interpretation: `${prior.interpretation} ${g4.interpretation}` };
     expect(V.heukwolJaccard(copy.interpretation, prior.content)).toBeGreaterThan(V.HEUKWOL_V3_MONTH_SIMILARITY_CAP);
@@ -226,7 +232,7 @@ describe('3판 실호출 결함 (a)~(g)', () => {
     const labels = R.HEUKWOL_V3_CHAPTERS.flatMap(ch => R.heukwolV3ChapterEvidence(a, ch).items.map(i => i.label));
     expect(labels.length).toBeGreaterThan(50);
     for (const l of labels) expect(l).not.toMatch(/유년|유월|주경보|절입|\d{4}-\d{2}-\d{2}/);
-    expect(labels.some(l => /^2027년 한 해를 맡은 \S+궁$/u.test(l))).toBe(true);
+    expect(labels.some(l => /^2027년 운의 중심 자리 \S+궁$/u.test(l))).toBe(true);
     expect(A.heukwolV3HumanRange('2027-07-01 00:00', '2027-07-04 00:00', 2027)).toBe('7월 1일~3일');
     expect(A.heukwolV3HumanRange('2026-12-30 00:00', '2027-01-03 00:00', 2027)).toBe('2026년 12월 30일~1월 2일');
   });
@@ -276,7 +282,171 @@ describe('3판 실호출 결함 (a)~(g)', () => {
     expect(out).not.toMatch(/주경보|절입|유년|영역별 위험 등급|분류/);
     expect(out).toContain('핵심 경보');
     expect(out).toContain('절기 구간');
-    expect(out).toContain('한 해를 맡은 전택궁');
+    expect(out).toContain('2027년 한 해의 전택궁');
+  });
+});
+
+// 2026-12-05 2차 실호출(report.json, live2) 고객 검수 결함 문장을 그대로 고정한다.
+const LIVE2 = {
+  grade21: '올해 금전은 위험 등급이에요.',
+  grade26: '사주 원국 네 기둥의 일주가 辛巳이고 월주가 壬午로 이어지는 구조 속에서, 올해는 직장과 일 영역에서 사주 관점의 주의 등급이 들어와 있어 새로운 판을 벌일 때 신중해야 해요.',
+  cross12: '이어지는 2034년과 2035년은 2034년 연간 등급과 2035년 연간 등급에서 볼 수 있듯 사주와 자미두수의 기운이 동시에 충돌하면서 금전과 연애, 직장, 건강까지 모든 축이 무너지기 쉬운 위험 등급에 도달해요.',
+  peak10: '이 거대한 계절의 전환점 속에서 무게중심이 크게 흔들리는 시기는 바로 이천이십칠년 세운 丁未가 찾아오는 해예요. 이때는 십년의 흐름 속에서도 특히 압박과 긴장이 최고조에 달하며, 어떤 선택을 하느냐에 따라 앞으로의 방향이 완전히 달라질 수 있는 중대한 변곡점을 맞이하게 된답니다.',
+  alert5: '특히 5월 핵심 경보 연애(평이) 구간인 오월 초순부터 월말 사이에는 평소에는 그냥 넘겼던 일들도 유독 예민하게 다가오기 쉬워요.',
+  list12: '특히 2027~2036년 가장 조심할 해 2031년·2034년·2035년 목록에서 꼽히는 세 해는 삶의 여러 영역에서 가장 깊은 균열이 생기는 시기예요.',
+  seen12: '2031년에는 2031년 연간 등급에 나타나듯 인간관계와 금전, 직장 등 전반적인 영역에서 위험과 경계의 신호가 교차하며 압박이 거세져요.',
+  table16: '3월의 문을 여는 시기는 3월 1일~6일 동안 3월 숨 돌릴 구간과 3월 사주 월운 壬寅(3월 1일~6일)의 영향 아래 비교적 평온하게 시작돼요.',
+  dup4: '특히 2027년 한 해 동안 2027년 한 해 화기가 전택궁에 머무르고, 음력 4월에는 음력 4월 화기가 다시 부모궁에 겹쳐요.',
+  palace1: '2027년 한 해를 맡은 질액궁에는 2027년 한 해 화기 거문이 전택궁에 자리 잡고 있고, 대한 화기 문곡이 자녀궁에 있어 이 두 화기가 마주 보고 있어요.',
+  doNow21: '8월 2일 경계선에 도래하기 전, 최근 한 달 동안 사용한 모든 계좌 이체 내역과 카드 결제 건을 은행 앱에서 열어 고정 지출과 변동 지출을 노트에 직접 적어내려가며 새어나가는 구멍이 있는지 확인해.',
+  doNow22: '9월 8일 경계선에 도래하기 전, 최근 한 달 동안 사용한 모든 계좌 이체 내역과 카드 결제 건을 은행 앱에서 열어 고정 지출과 변동 지출을 노트에 직접 적어내려가며 새어나가는 구멍이 있는지 확인해.',
+  scene9: '오후 네 시, 지방 출장을 마치고 돌아오는 지하철역 환승 통로에서 네오가 피로에 찌든 얼굴로 걸음을 멈춰 서요. 네오는 이미 다리가 후들거리고 머리가 지끈거림에도 불구하고 무거운 발걸음을 억지로 옮기려 해요.',
+  scene12: '2034년 3월 중순, 서울의 한 오래된 세무 사무실 안에서 김 팀장이 책상 위에 쌓인 서류 더미를 거칠게 밀어내며 협력업체 대표를 향해 목소리를 높인다. 상대가 당황하며 변명하려 들자, 김 팀장은 계약서를 바닥에 내던지며 자리를 박차고 나가요.',
+  scene16: '3월 12일 오후 세 시, 회사 회의실에서 팀원들이 모여 신규 프로젝트의 중간 보고서를 검토하고 있어요. 너는 서둘러 일정을 맞추려다 팀장에게 지적을 받는다.',
+  typos: '마주 앉은 동료가 항의하자, 당신은 소리를 높이에요. 피로가 역연한 얼굴로 계약서 작장을 미뤄요. 노복궁에 문창 화기가 들어오 여전히 경계해야 해요. 구체적인 기간은 7월 4일부턴 31일까지 이어져요. 중요한 시기에요.',
+  numerals: '이십이 년부터 삼십삼 년까지 이어지는 현재 대운 丙戌(2024~2033년) 속에서 긴장이 피어나요. 이천이십칠년 칠월 중순, 서재에 앉아 있어요. 매년 예산과 지출 사이에 십 퍼센트 이상의 오차가 생기는지 확인하기',
+  fear9: '피로가 쌓여 몸이 굳어갈 때 무리한 이동을 강행하면, 그 작은 균열이 너를 주저앉혀. 질액궁과 천이궁의 흐름이 위태로운 이때를 가볍게 넘긴다면, 감당할 수 없는 통증과 사고가 너를 덮칠 것이다.',
+  qscene: '1월 12일 저녁, 동네 서점 계산대 앞에서 당신이 지인과 디자인 외주 계약서를 펼쳐 놓고 수익 배분을 따져요. 상대가 오늘 안에 서명하자고 재촉해요.',
+};
+
+describe('2차 실호출 결함 1~10 (live2)', () => {
+  test('1 등급 사실: 연간·월·교차를 섞은 주장은 엄격 시도에서 막고, 완화 시도에서 분석값으로 고치거나 뺀다', async () => {
+    const a = analysis();
+    expect(V.heukwolGradeClaimMismatch(LIVE2.grade21, a)).toEqual({ claimed: '위험', expected: '경계' });
+    expect(V.heukwolGradeClaimMismatch(LIVE2.grade26, a)).toEqual({ claimed: '주의', expected: '경계' });
+    expect(V.heukwolGradeClaimMismatch('올해 금전은 경계 등급이에요.', a)).toBeNull();
+    expect(V.heukwolGradeClaimMismatch('8월 금전은 위험 등급이에요.', a)).toBeNull();
+    expect(V.heukwolCrossClaimMismatch(LIVE2.cross12, a)).toBe(true);
+    expect(V.heukwolCrossClaimMismatch('2031년에는 사주와 자미두수가 인간관계에서 함께 경계 이상으로 겹쳐요.', a)).toBe(false);
+    const money = byKey('money'), g = goodFor(a, money);
+    const bad = { ...g, interpretation: `${g.interpretation} ${LIVE2.grade21}` };
+    expect(await issueOf(gen(a, money, bad))).toBe('HEUKWOL_V3_GRADE_MISMATCH');
+    const fixed = await gen(a, money, bad, { relaxed: true });
+    expect(fixed.content).toContain('올해 금전은 경계 등급이에요.');
+    const rm = byKey('risk-map'), gr = goodFor(a, rm), crossBad = { ...gr, interpretation: `${gr.interpretation} ${LIVE2.cross12}` };
+    expect(await issueOf(gen(a, rm, crossBad))).toBe('HEUKWOL_V3_CROSS_MISMATCH');
+    expect((await gen(a, rm, crossBad, { relaxed: true })).content).not.toContain('동시에 충돌');
+    // 10장 '2027 압박 최고조': 한글 연도도 아라비아로 바꾼 뒤 가장 조심할 해 밖 단정으로 뺀다(이어 받는 '이때는 … 최고조' 문장까지).
+    const dn = byKey('daeun'), gd = goodFor(a, dn), peak = { ...gd, interpretation: `${gd.interpretation} ${LIVE2.peak10}` };
+    expect(await issueOf(gen(a, dn, peak))).toBe('HEUKWOL_V3_RISK_TOP_MISMATCH');
+    expect((await gen(a, dn, peak, { relaxed: true })).content).not.toMatch(/최고조|크게 흔들리는 시기는/);
+    const p = R.heukwolV3Prompt(a, money, QUESTION);
+    expect(p).toContain('등급 사실(혼동 금지): 올해(2027년) 연간 등급: ');
+    expect(p).toMatch(/교차 경보\(두 체계가 같은 영역에서 함께 경계 이상\): 2031년 인간관계/);
+    expect(R.heukwolV3Prompt(a, byKey('natal-saju'), QUESTION)).not.toContain('등급 사실(혼동 금지)');
+  });
+
+  test('2 근거 이름은 짧은 별칭이고, 본문에 남은 낭독(괄호 등급·목록에서·나타나듯·표 이름·같은 연도 반복)은 고친다', () => {
+    const a = analysis();
+    const labels = R.HEUKWOL_V3_CHAPTERS.flatMap(ch => R.heukwolV3ChapterEvidence(a, ch).items.map(i => i.label));
+    for (const l of labels) expect(l).not.toMatch(/핵심 경보|\((?:평이|주의|경계|위험)\)|사주 월운|한 해를 맡은|연간 등급/);
+    expect(labels).toContain('가장 조심할 해(2031·2034·2035년)');
+    const fix = s => V.fixHeukwolV3Prose(s, { year: 2027 });
+    expect(fix(LIVE2.alert5)).toBe('특히 5월 연애 흐름 구간인 5월 초순부터 월말 사이에는 평소에는 그냥 넘겼던 일들도 유독 예민하게 다가오기 쉬워요.');
+    expect(fix(LIVE2.list12)).toBe('특히 가장 조심할 세 해인 2031년·2034년·2035년은 삶의 여러 영역에서 가장 깊은 균열이 생기는 시기예요.');
+    expect(fix(LIVE2.seen12)).toMatch(/^2031년 흐름을 보면 인간관계와/);
+    expect(fix(LIVE2.table16)).toBe('3월의 문을 여는 시기는 3월 1일~6일 동안 숨 돌릴 구간과 壬寅월의 영향 아래 비교적 평온하게 시작돼요.');
+    expect(fix(LIVE2.dup4)).toMatch(/^특히 2027년 한 해 화기가 전택궁에/);
+    expect(fix(LIVE2.cross12)).toContain('2034년과 2035년은 흐름을 보면');
+  });
+
+  test('3 평이 달은 경보가 없고, 숨 돌릴 구간이 없는 달은 없다고 쓰며, 월 장 제목은 달마다 다르다', async () => {
+    const a = analysis();
+    const titles = R.HEUKWOL_V3_CHAPTERS.filter(c => c.month).map(c => R.heukwolV3ChapterTitle(a, c));
+    expect(titles[2]).toBe('3월 · 큰 경보 없이 다지는 달');
+    expect(titles[6]).toBe('7월 · 금전 위험, 숨 돌릴 틈 없음');
+    expect(titles[5]).toBe('6월 · 직장·일 위험 · 금전 경계');
+    expect(titles.filter(t => /경보와 숨 돌릴 틈/.test(t))).toEqual([]);
+    expect(R.heukwolV3Prompt(a, byKey('month-3'), QUESTION)).toContain('이 달은 큰 경보가 없는 달입니다(평이)');
+    expect(R.heukwolV3Prompt(a, byKey('month-7'), QUESTION)).toContain('이 달에는 숨 돌릴 구간이 없습니다');
+    const m7 = byKey('month-7'), g = goodFor(a, m7);
+    const fake = { ...g, interpretation: `${g.interpretation} 7월 1일~3일은 숨 돌릴 구간이라 한숨 돌릴 수 있어요.` };
+    expect(await issueOf(gen(a, m7, fake))).toBe('HEUKWOL_V3_MONTH_CALM');
+    const fixed = await gen(a, m7, fake, { relaxed: true });
+    expect(fixed.content).not.toMatch(/숨 돌릴 구간이라/);
+    expect(fixed.title).toBe('7월 · 금전 위험, 숨 돌릴 틈 없음');
+  });
+
+  test('4·9 앞 장과 같은 행동·같은 장소 장면은 다시 쓰게 하고, 마지막 시도는 통과시킨다(결과 미생성 금지)', async () => {
+    const a = analysis(), m9 = byKey('month-9'), g = goodFor(a, m9);
+    const prev = [{ key: 'month-8', title: '8월', content: '', strategyPlan: { doNow: LIVE2.doNow21 }, scene: '8월 10일 오후, 회의실에서 서류를 봐요.' },
+      { key: 'month-6', title: '6월', content: '', strategyPlan: { doNow: '다른 행동이야.' }, scene: '6월 3일 오전, 회의실에서 회의를 해요.' }];
+    expect(V.heukwolJaccard(LIVE2.doNow22, LIVE2.doNow21, 3)).toBeGreaterThan(V.HEUKWOL_V3_ACTION_SIMILARITY_CAP);
+    const same = { ...g, strategy: { ...g.strategy, doNow: LIVE2.doNow22 } };
+    expect(await issueOf(gen(a, m9, same, {}, prev))).toBe('HEUKWOL_V3_ACTION_REPEAT');
+    expect(await issueOf(gen(a, m9, same, { relaxed: true }, prev))).toBe('HEUKWOL_V3_ACTION_REPEAT');
+    expect(await issueOf(gen(a, m9, same, { relaxed: true, finalAttempt: true }, prev))).toBe('ok');
+    const room = { ...g, scene: '9월 20일 저녁, 회의실에서 당신이 서류를 넘기며 동료에게 일정을 물어요. 동료가 대답을 미뤄요.' };
+    expect(await issueOf(gen(a, m9, room, { relaxed: true }, prev))).toBe('HEUKWOL_V3_SCENE_REPEAT');
+    expect(await issueOf(gen(a, m9, room, { relaxed: true, finalAttempt: true }, prev))).toBe('ok');
+    const p = R.heukwolV3Prompt(a, m9, QUESTION, prev);
+    expect(p).toContain("앞 장에서 이미 쓴 '지금 할 일'");
+    expect(p).toContain('회의실(2회)');
+  });
+
+  test('5 장면 주인공은 당신: 화자 이름·성+직함은 엄격 시도에서 막고 완화 시도에서 고친다', async () => {
+    expect(V.heukwolScenePeople(LIVE2.scene9)).toEqual(['네오가', '네오는']);
+    expect(V.fixHeukwolSceneSubject(LIVE2.scene9)).toMatch(/환승 통로에서 당신이 피로에 찌든 얼굴로.*당신은 이미 다리가/);
+    const fixed12 = V.fixHeukwolSceneSubject(LIVE2.scene12);
+    expect(fixed12).not.toMatch(/김 팀장/);
+    expect(fixed12).toContain('당신이 책상 위에');
+    const a = analysis(), rm = byKey('risk-map'), g = goodFor(a, rm), named = { ...g, scene: LIVE2.scene12 };
+    expect(await issueOf(gen(a, rm, named))).toBe('HEUKWOL_V3_SCENE_SUBJECT');
+    const r = await gen(a, rm, named, { relaxed: true });
+    expect(r.scene).not.toMatch(/김 팀장|높인다\./);
+    expect(r.scene).toContain('목소리를 높여요.');
+  });
+
+  test('6 오탈자 사전 확장·한글 숫자 정규화(틀린 짧은 연도는 괄호 연도가 있으면 지운다)', () => {
+    const fix = s => V.fixHeukwolV3Prose(s, { year: 2027 });
+    expect(fix(LIVE2.typos)).toBe('마주 앉은 동료가 항의하자, 당신은 소리를 높여요. 피로가 역력한 얼굴로 계약서 작성을 미뤄요. 노복궁에 문창 화기가 들어와 여전히 경계해야 해요. 구체적인 기간은 7월 4일부터 31일까지 이어져요. 중요한 시기예요.');
+    expect(fix(LIVE2.numerals)).toBe('현재 대운 丙戌(2024~2033년) 속에서 긴장이 피어나요. 2027년 7월 중순, 서재에 앉아 있어요. 매년 예산과 지출 사이에 10% 이상의 오차가 생기는지 확인하기');
+    expect(fix('아니에요. 사람이에요.')).toBe('아니에요. 사람이에요.');
+  });
+
+  test('7 말투 정규화: 연이 ~다·습니다·반말 대명사 → 해요체, 네오 존댓말 → 반말, 점검 기준은 ~하기 한 형식', () => {
+    const yeoni = s => V.normalizeHeukwolRegister(s, 'yeoni'), neo = s => V.normalizeHeukwolRegister(s, 'neo');
+    expect(yeoni('당신은 판을 뒤엎을 제안을 꺼내든다.')).toBe('당신은 판을 뒤엎을 제안을 꺼내들어요.');
+    expect(yeoni('통장 잔고는 이미 줄어든 상태다.')).toBe('통장 잔고는 이미 줄어든 상태예요.');
+    expect(yeoni('중대한 변곡점을 맞이하게 된답니다.')).toBe('중대한 변곡점을 맞이하게 돼요.');
+    expect(yeoni('마음을 다잡는 힘을 느낍니다.')).toBe('마음을 다잡는 힘을 느껴요.');
+    expect(yeoni(LIVE2.scene16)).toBe('3월 12일 오후 세 시, 회사 회의실에서 팀원들이 모여 신규 프로젝트의 중간 보고서를 검토하고 있어요. 당신은 서둘러 일정을 맞추려다 팀장에게 지적을 받아요.');
+    expect(yeoni('그가 "너는 왜 그래"라고 말해요.')).toContain('"너는 왜 그래"');
+    expect(neo('계약서를 먼저 확인하세요.')).toBe('계약서를 먼저 확인해.');
+    expect(neo('조건을 글로 받아 두세요.')).toBe('조건을 글로 받아 둬.');
+    const cp = ['감을 드러내지 않는가?', '반복되는지 관찰하세요.', '체감되는지 점검할 것.', '계좌 내역을 직접 확인했는가?', '변동이 생겼는지 여부', '감정의 동요를 관찰한다.', 'X 칸이 채워졌는지'];
+    expect(cp.map(V.normalizeHeukwolCheckpointForm)).toEqual(['감을 드러내지 않는지 확인하기', '반복되는지 관찰하기', '체감되는지 점검하기', '계좌 내역을 직접 확인하기', '변동이 생겼는지 확인하기', '감정의 동요를 관찰하기', 'X 칸이 채워졌는지 확인하기']);
+  });
+
+  test('8 등급보다 센 공포 표현: 위험 장이 아니면 엄격 시도에서 막고 완화 시도에서 누그러뜨린다', async () => {
+    const a = analysis(), health = byKey('health'), g = goodFor(a, health);
+    expect(V.heukwolChapterPeakLevel(a, health)).toBeLessThan(3);
+    const scary = { ...g, warning: LIVE2.fear9 };
+    expect(await issueOf(gen(a, health, scary))).toBe('HEUKWOL_V3_FEAR_EXCESS');
+    const r = await gen(a, health, scary, { relaxed: true });
+    expect(r.warning).not.toMatch(/감당할 수 없는|덮칠/);
+    expect(r.corrections).toContain('fear-soften');
+    expect(V.heukwolChapterPeakLevel(a, byKey('risk-map'))).toBe(3);
+    expect(V.heukwolChapterPeakLevel(a, byKey('month-7'))).toBe(3);
+  });
+
+  test('9 질문 장이 아닌 장의 장면에 질문 상황(지인·디자인 계약)을 쓰면 엄격 시도에서 막고 완화 시도에서 뺀다', async () => {
+    const a = analysis(), money = byKey('money'), g = goodFor(a, money);
+    const q = { ...g, scene: `${LIVE2.qscene} ${g.scene}` };
+    expect(await issueOf(gen(a, money, q))).toBe('HEUKWOL_V3_QUESTION_DOMINANT');
+    expect((await gen(a, money, q, { relaxed: true })).scene).not.toMatch(/지인|디자인/);
+  });
+
+  test('10 질문 답 장은 가벼운 달·무거운 달로 "언제"를 말하고, 1장 질액궁·전택궁 꼬임을 푼다', async () => {
+    const a = analysis(), qa = byKey('question-answer'), g = goodFor(a, qa);
+    const w = V.heukwolV3MonthWeights(a);
+    expect(w.heavyText).toBe('6~9월·11월');
+    expect(w.lightText).toBe('2~5월·12월');
+    expect(await issueOf(gen(a, qa, g))).toBe('HEUKWOL_V3_ANSWER_WHEN');
+    const r = await gen(a, qa, g, { relaxed: true });
+    expect(r.strategyPlan.doNow).toContain('확정할 일은 2~5월·12월에 마쳐. 6~9월·11월에는 새로 벌이지 마.');
+    expect(R.heukwolV3Prompt(a, qa, QUESTION)).toContain('달의 무게(고정 사실): 무거운 달 6~9월·11월');
+    expect(V.fixHeukwolV3Prose(LIVE2.palace1, { year: 2027 })).toMatch(/^2027년 운의 중심 자리는 질액궁이고, 2027년 한 해 화기 거문이 전택궁에/);
   });
 });
 

@@ -15,7 +15,7 @@ import { buildHeukwolAnalysis, heukwolProfileBirth } from '../lib/heukwol-analys
 import { buildHeukwolV3Analysis } from '../lib/heukwol-v3-analysis.js';
 import { flattenHeukwolStrategy } from '../lib/heukwol-v3-validate.js';
 import { HEUKWOL_FEATURE_KEY, HEUKWOL_CHAPTERS, HEUKWOL_MIN_CHARS, HEUKWOL_DELIVERY_PLAN_VERSION, HEUKWOL_TRANSIENT_ATTEMPTS, heukwolDeliveryV2Enabled, generateHeukwolChapter, isHeukwolTransientError, heukwolRemedyCases,
-  HEUKWOL_V3_CHAPTERS, HEUKWOL_DELIVERY_PLAN_VERSION_V3, heukwolReportV3Enabled, generateHeukwolChapterV3, classifyHeukwolQuestionDomain, heukwolV3ChapterEvidence, heukwolV3MonthAnchor } from "../lib/heukwol-report.js";
+  HEUKWOL_V3_CHAPTERS, HEUKWOL_DELIVERY_PLAN_VERSION_V3, heukwolReportV3Enabled, generateHeukwolChapterV3, classifyHeukwolQuestionDomain, heukwolV3ChapterEvidence, heukwolV3MonthAnchor, heukwolV3ChapterTitle } from "../lib/heukwol-report.js";
 import { json, readJson, handleRouteError } from '../lib/http.js';
 import { selectTraitFirst, TRAIT_FIRST_META } from '../lib/trait-profile/index.js';
 import { selectShinsalFacts, shinsalFactsPinned, selectRemedyFacts, remedyFactsPinned } from '../lib/engine-rollout.js';
@@ -238,7 +238,7 @@ async function failHeukwolWaveV2(env,userId,id,owned,claimed,attempts,cause) {
 /** A2 결정적 기본 장: LLM·질문 없이 계산 근거만으로 남은 한 장을 체크포인트한다. 마지막 장이면 완료 저장까지 한다. */
 async function fillHeukwolFallbackV2(env,userId,id,owned,meta,next,rounds,{changed,answer}) {
   const fallback=isV3(meta)
-    ?buildHeukwolV3FallbackChapter(meta.analysis,next,{evidence:heukwolV3ChapterEvidence(meta.analysis,next),
+    ?buildHeukwolV3FallbackChapter(meta.analysis,{...next,title:heukwolV3ChapterTitle(meta.analysis,next)},{evidence:heukwolV3ChapterEvidence(meta.analysis,next),
       anchor:next.month?heukwolV3MonthAnchor(meta.analysis,next.month):null,flattenStrategy:flattenHeukwolStrategy})
     :buildHeukwolFallbackChapter(meta.analysis,next);
   const chapters=[...(meta.chapters||[]).filter(c=>c.key!==next.key),fallback];
