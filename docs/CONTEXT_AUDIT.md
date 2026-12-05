@@ -466,3 +466,21 @@ PR 생성 후 필수 검사와 최신 base 충돌을 확인하고 에이전트�
   - 분홍은 쓰지 않는다.
 - **남은 위험**: 모바일 히어로는 사진에 이미 매화가 그려져 있어 연꽃을 숨기고 모션만 둔다. 방 380px 미만도 캡션과 붙어 연꽃을 숨긴다.
 - **롤백**: H 화면 커밋을 `git revert`. 모션만 끄려면 `lib/master-motion/flags.mjs` 의 `MASTER_MOTION_ENABLED`(F 스프라이트와 함께 꺼진다).
+
+## 2026-12-06 SEO 문서의 "최소 1800자" 본문 게이트 ↔ scripts/verify-adsense-readiness.mjs 에 그 검사가 없음
+
+- **충돌**: `docs/context/seo-and-adsense.md:10` 은 광고 불가·색인 가능 라우트에 `verifyBlockedIndexableSitemapRouteQuality` 가 렌더 텍스트 최소 1800자를 요구하고, 임계값은 같은 파일 상단 `minimumBlockedIndexableVisibleTextLength` 상수라고 적는다. 코드에는 그 상수가 없다(`git grep minimumBlockedIndexableVisibleTextLength -- scripts/verify-adsense-readiness.mjs` 0건).
+  - 함수는 남아 있지만(`scripts/verify-adsense-readiness.mjs:1491`) `getVisibleText` 결과를 쓰지 않고 `assertPublisherBody` 만 부른다. 길이 단언이 없다.
+  - 파일에 남은 1800 은 `adsenseContentFingerprintLength`(`:46`)뿐이고, 본문 지문을 자르는 길이라 최소 분량과 무관하다.
+  - 상수와 길이 단언 두 곳은 `b1e6b84c0d`(2026-09-09 fix(adsense): correct editorial review and ad criteria)에서 지워졌다.
+- **해소**: 미해소. 기록만 한다(2026-12-06 서비스 완성 Phase 7 은 문서 분류 전용이라 규칙 문서와 검증기를 고치지 않았다). 그때까지 코드가 정본이다 — 1,800자를 지금 강제되는 게이트로 전제하지 않는다. 문서를 코드에 맞출지 검사를 되살릴지는 소유자 결정이다.
+- **남은 위험**: 같은 전제가 주석 세 곳에도 남아 있다 — `app/saju-fpti/page.tsx:57`, `scripts/audit-content-headroom.mjs:5`, `scripts/verify-indexable-prose-depth.mjs:7`. 얕은 색인 페이지가 이 게이트에 걸릴 것이라고 믿고 작업하면 그대로 통과한다.
+
+## 2026-12-06 docs/purchase-journey/README.md 의 작업 브랜치·초안 PR·검증 스크립트 ↔ main 에 없음
+
+- **충돌**: `docs/purchase-journey/README.md:9`·`:11`·`:100`·`:101` 은 작업 위치를 브랜치 `codex/purchase-journey` 와 초안 PR #1858 로 적고 다음 할 일을 "PR 상태 확인"으로 둔다. `:21` 은 실제 팝업을 `node scripts/verify-feature-popup-journey.mjs` 로 검증한다고 적는다.
+  - PR #1858 은 2026-09-08 에 머지됐다(`gh pr view 1858` 로 확인). 브랜치는 origin 에 없고 로컬 참조만 남았으며(마지막 커밋 `28bbd07750`, 2026-09-09) main 에 없는 커밋이 6개 있다.
+  - 그 스크립트(`scripts/` 아래 `verify-feature-popup-journey.mjs`)는 `1f37e3634f`(2026-09-09)로 들어왔다가 `b64003fb54`(2026-11-04 chore(scripts): 호출처 없는 일회성 화면 검증 스크립트 삭제)로 지워졌다. `docs/purchase-journey/IMPLEMENTATION.md` 도 같은 스크립트를 가리킨다.
+  - 브랜치·PR 절차 자체가 2026-09-12 에 폐지됐다.
+- **해소**: 미해소. 기록만 한다. main 에 남은 것은 `scripts/build-purchase-journey-review.mjs`·`scripts/verify-purchase-journey-review.mjs`(목업 인벤토리)뿐이고 실제 팝업 여정 검증기는 없다. 이 README 의 브랜치·PR·스크립트 안내는 과거 기록으로 읽는다.
+- **남은 위험**: README 를 따라 검증 명령을 실행하면 파일이 없어 실패한다. 로컬 브랜치의 미머지 커밋 6개가 버려도 되는 것인지는 확인하지 않았다(다른 세션 소유).
