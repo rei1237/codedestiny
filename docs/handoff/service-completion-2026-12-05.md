@@ -1,0 +1,176 @@
+---
+status: in-progress
+updated: 2026-12-06
+next: Phase 0 — 대표 6개 구매 여정·결제 후 42칸·5초 표를 재고 docs/ux-audit/2026-12-05-service-completion-phase0.md 를 커밋한다
+---
+
+# 꿀꿀 운세 서비스 완성 (두 공간의 차별화 · 구매 여정 · 결제 후 전달 · 상세 · 마감)
+
+## 첫 행동
+
+1. 이 문서와 지시서 `docs/prompts/2026-12-05-service-completion.md` 를 읽는다. 지시서가 범위·완료 기준(§10)의 정본이고, 이 문서의 "설계" 절이 최신 main 실측으로 지시서를 보정한 것이다. 둘이 다르면 이 문서를 따른다.
+2. 워크트리에서만 작업한다. `git status` 로 브랜치를 확인하고 "단계"의 첫 미완료 항목부터 한다.
+
+## 지금 상태
+
+- 워크트리 `D:/Development/codedestiny-worktrees/service-completion-20261206-001147`, 브랜치 `wt/service-completion-20261206-001147`, 기준 `origin/main` 16858dd4b6.
+- 루트 체크아웃 `D:/Development/code-destiny` 는 272커밋 뒤처져 있고 다른 세션의 미커밋 변경이 있다. 건드리지 않는다.
+- 세션 상태 파일: `D:/Development/code-destiny/.claude/state/de6241f3.md`.
+
+## 승인 상태
+
+- 2026-12-05 사용자 "추천안대로 진행해줘": 지시서 §2 결정 1~8 확정(다시 묻지 않는다). 결정 8 = `node scripts/audit-paid-orphans.mjs --db code_destiny` 읽기 전용 **1회**. 결정 7 = 건별 목록을 보이고 확인받기 전에는 환불·재생성·DB 쓰기 없음.
+- 2026-12-06 계획 승인 + 지시서 §11 답(아래 "설계" 끝 절). 왼쪽 공간 호칭 "연이의 꽃정원", 영냥이 = 고민별 세부 카테고리 먼저 + 가성비(사실만), 영냥이 호칭은 2026-11-13 결정 유지.
+- 승인되지 않은 것: 과금 LLM 실호출, 실결제, 운영 DB 쓰기, 운영 승격, 시트 주소화(A2).
+
+## 작업 규칙과 함정
+
+- 반영은 워크트리에서 `origin/main` 위로 rebase → `npm run check:pre-push` → `git push origin HEAD:main`. PR 없음. rebase 뒤와 정적 셸 수정 뒤에는 `npm run sync:public` 을 다시 돌려 미러를 함께 커밋한다.
+- mock 개발 서버(`npm run dev`)는 결제 API 를 전부 402 로 막는다. 결제 후 화면은 Playwright `page.route` 주입으로만 띄운다. 스크래치는 `.tmp/service-completion/`(gitignore).
+- 결제 선택창 렌더러 3종·`billing-client.ts`·`useCoinGate.ts`·`lib/payment/portone.ts` 는 동결. 고치지 않는다.
+- 스크린샷은 `visual-checker` 에게, 위치 조회는 `code-locator` 에게 보낸다. 워크트리 jest 는 `node scripts/run-mock-tests.mjs jest <패턴>`.
+- 다른 세션의 dev 서버·워크트리·문서는 건드리지 않는다. dev 서버 포트는 `MOCK_DEV_PORT`·`MOCK_DEV_API_PORT` 로 겹치지 않게 잡는다.
+
+## 단계
+
+- [ ] Phase 0 재현과 기준선 (문서만 커밋) → 방향·성공 기준·새 충돌을 한 번 공유
+- [ ] Phase 1 결제 후 전달 신뢰 (RED, 단독 커밋)
+- [ ] Phase 2 두 공간의 차별화
+- [ ] Phase 3 구매 동선
+- [ ] Phase 4 상세 표준
+- [ ] Phase 5 일관성과 마감 (5-4 이용권 상점은 RED, 단독 커밋)
+- [ ] Phase 6 신뢰 요소와 카탈로그
+- [ ] Phase 7 열린 일 정리
+- [ ] 최종 보고(지시서 §12 의 8항목) · 워크트리 배수 · 스크래치 삭제 · 이 문서 `status: done`
+
+## 설계
+
+
+### Context
+
+사용자가 붙여 준 지시서(`Claude outputs/2026-12-05-service-completion-prompt.md`, 미추적, 283줄)를 실행한다. 지시서의 관점: 기능은 충분하고(서비스 88개·카탈로그 175행·유료 LLM 38종), 약점은 ① 두 공간(꿀꿀 운세/영냥이)이 왜 둘인지 화면이 설명하지 못함 ② 구매 길이 길고 말이 어긋남 ③ 결제 뒤 상태가 상품마다 다름 ④ 마감(개발 용어·영어 잔재)이다. 새로 만들지 않고 줄이고·맞추고·가르고·전달을 증명한다.
+
+이 계획은 지시서를 다시 쓰지 않는다. 지시서 Phase 0~7·완료 기준(§10)·확정 결정 8건(§2)을 그대로 따르고, **최신 `origin/main`(5e288d9298, 2026-12-05) 실측으로 달라진 점만 보정**한다. 가격·상품 구성·결제 게이트·라우트·featureKey·보관함 분리는 불변.
+
+권장: 주력 모델 / effort high (Phase 1·5-4 는 RED).
+
+### 실측으로 보정하는 점 (지시서 ↔ origin/main)
+
+| # | 지시서 전제 | 실측 | 계획 보정 |
+|---|---|---|---|
+| 1 | 결제 후 상태를 "로컬 mock 으로" 화면 재현 | `npm run dev` mock 은 `/api/billing/*`·`/api/payments/*` 전부 402 `MOCK_PAYMENT_REQUIRED`(`scripts/mock-dev-api.mjs:174`). 기존 mock 검수는 jest 단위였고 화면이 아니었다 | 제품 코드는 안 건드리고, mock 개발 서버 위에서 Playwright `page.route` 로 결제·생성 상태 응답을 fixture 로 주입하고 `page.clock` 으로 10초·60초·5분을 넘긴다(스크래치는 워크트리 `.tmp/`). 주입으로도 못 띄운 칸은 "코드 대조만·화면 미검증"으로 적는다 |
+| 2 | 꿀꿀 검색 → 영냥이 넘겨주기는 "기존 `?question=` 경로" | `?question=` 은 프리셋 ID 전용(`app/components/QuestionJourney.tsx:45`). 자유 문장은 `saveQuestionEntry`(`lib/fortune/question-entry.ts`) 저장소로만 넘어간다. 검색 제출(`js/core/home-service-finder.js:1301`)은 영냥이로 안 넘긴다 | 문장형 검색어일 때 결과 위 한 줄 링크가 같은 저장 키에 질문을 쓰고 `/yeongnyangi/#questions` 로 보낸다. 새 파라미터·라우트 없음 |
+| 3 | 로그인 벽에서 "깨지는 곳만 기존 초안 장치로" | 초안 보존은 영냥이만(`Consultation.tsx:258`). 꿀꿀 5개는 "로그인 후 다시 시도" 문구만, 질문 텍스트 소실 | `app/_lib/feature-session-draft.ts` 를 꿀꿀 5개 클라이언트에 적용(제출 직전 저장 → 마운트 시 복원). 동결 파일 `billing-client.ts` 는 건드리지 않는다 |
+| 4 | 약속 문장을 "결제 선택창 직전에" | 결제 선택창 렌더러 3종 전부 동결(`config/payment-freeze.json`). 창 제목은 호출부 `reason`(예: `NewYearAiClient.tsx:367` "신년운세 전문가 상담")에서 온다 | 창 안은 안 고친다. 약속 문장은 CTA 바로 위(서비스 페이지·시트·영냥이 `ProductGuide`)에 둔다. 창 제목의 "전문가"는 호출부 `reason` 만 고친다 |
+| 5 | 예상 소요 시간을 "실제 정책과 일치하게" | 6개 어디에도 고객용 예상 시간이 없고 정책 문서에도 숫자가 없다(`GenerationProgress.tsx` 의 `typicalRange` 미사용) | 코드·운영 기록에 실측 근거가 있는 상품만 범위를 쓰고, 없으면 숫자 없이 "분량에 따라 달라요 · 닫아도 보관함에서 이어져요"로 쓴다. 지어낸 숫자 금지 |
+| 6 | 약속의 근거 | 정본은 약관 제12조(`app/terms-of-service/TermsContent.jsx:178`). 지금은 `ReviewProof.tsx:53-54` 한 곳에만 있다 | 그 문장을 한 상수로 뽑아 세 위치에서 같은 문장으로 쓴다 |
+| 7 | "전문가" 제거(결정 1) | 정본 소스에 "전문가 상담" 약 430줄(app 227·index.html 77·lib 53·i18n 69·js 3), 미러 포함 1,274줄. 면책 문구("필요한 경우 전문가 상담")도 섞여 있다 | 상품명·라벨·버튼·title·H1·JSON-LD name 만 바꾸고 면책 문구는 둔다. 분류표를 먼저 만들고 `regression-scout` 로 테스트·verify·결제 문구 사전 단언을 확인한 뒤 한 커밋 묶음으로 |
+| 8 | AI 생성 고지와 충돌 | 유료 상품 manifest 의 `notice`("상담 내용은 AI가 생성합니다…")를 그리는 렌더러가 없다(`js/feature-detail-panels.mjs:27`) | 결정 1 의 신뢰 문장 + AI 고지를 상세 고지 묶음(틀 ⑧)에서 실제로 그린다 |
+| 9 | 상세 문구는 생성 JSON | 진짜 소스는 `content/product-details/<id>/manifest.json`(36곳에 "기존 결제 화면…"), `js/free-crafted-panel-policy.mjs`, `index.html:38681`, `public/i18n/ko.json:3589`, `app/consultations/page.tsx:15` | 소스만 고치고 `npm run sync:public`(→ `sync:marketing-copy`)으로 재생성 |
+| 10 | 대표 6개 이름 정본 | `serviceFeatureRegistry.ts` 에는 인생의 책만 있고, 나머지는 `js/core/service-registry.js`(이미 "신년운세"·"연애 비책"·"인생의 책"). 인생의 책 `priceLabel` "10,000원" vs 결제 30,000원 불일치 의심 | 이름 정본은 `service-registry.js`. 가격 불일치는 Phase 0 에서 실측 후 표시 라벨만 서버 가격(`resolveServerFeaturePricing`)에 맞춘다(가격 자체 불변, `paid-gate-auditor` 선감사) |
+| 11 | 영냥이 등급표 | 광어 vs 참치 표만 있다(`ProductGuide.tsx:79`, `_lib/reading-depth-copy.ts:57`). 챕터 수는 계약 버전별 4벌 | 현행 판매 계약 버전을 Phase 0 에서 확정하고 그 값으로 전 등급 표를 만든다(`worker/yeongnyangi/**` 값 그대로) |
+| 12 | `/points/` "확인 중" | 비로그인은 fetch 자체가 안 돌아 `idle` 이 영원히 로딩으로 판정된다(`PointsClient.tsx:3392`, `:4698`) | 비로그인 분기에서 로그인 안내 한 장만 그린다 |
+| 13 | 주인 없는 톤 | `/login/`·`/signup/` 은 토큰 없이 네오 팔레트 고정, 들어온 공간 신호 없음. `/points/` 는 `?context=yeongnyangi` 만 | 새 신호를 만들지 않고 기존 `returnTo`/`next` 경로 접두(`/yeongnyangi/`)와 `context` 로 표면 계열(DESIGN.md §8)을 고른다 |
+| 14 | 열린 인수인계 80개+ | 288개 중 162개가 `status: done` 아님(값 표기도 4종) | Phase 7 은 서브에이전트로 나눠 분류. 다른 세션 문서 상태는 안 바꾼다 |
+| 15 | 문서·코드 어긋남 | `seo-and-adsense.md` 의 1,800자 기준이 코드에 없음, `purchase-journey/README.md` 가 없는 스크립트·브랜치를 가리킴, 영냥이 화면의 "Code Destiny 로그인" 옛 라벨 | 앞 둘은 `docs/CONTEXT_AUDIT.md` 에 기록만. 옛 라벨은 Phase 5 금지어에 추가 |
+
+### 실행 방식
+
+1. `git fetch origin` → `scripts/create-safe-worktree.ps1 -Slug service-completion`(기준 `origin/main`) → 워크트리에서 `npm run fortune:build-data`. 루트 체크아웃(262커밋 뒤, 다른 세션 미커밋 5파일)과 다른 세션 워크트리는 손대지 않는다.
+2. 지시서를 워크트리 `docs/prompts/2026-12-05-service-completion.md` 로 보관(Phase 0 문서와 함께 커밋). 원본은 그대로 둔다.
+3. 세션 상태 파일 `.claude/state/de6241f3.md` 에 목표·요청 원문·체크리스트·실측·실패 시도를 적고 Phase 마다 갱신.
+4. 반영: 워크트리에서 `origin/main` 위로 rebase → `npm run check:pre-push` → `git push origin HEAD:main`(fast-forward, PR 없음). push 직전 main CI 1회 확인. 정적 셸 수정 뒤와 rebase 뒤에는 `npm run sync:public` 을 다시 돌려 미러를 함께 커밋.
+5. 컨텍스트가 길어지면 전역 규칙대로 `docs/handoff/service-completion-2026-12-05.md` 를 쓰고 Phase 단위 새 에이전트로 이어 간다. 스크린샷은 메인에서 읽지 않고 `visual-checker` 로, 위치 조회는 `code-locator` 로 보낸다.
+6. UI 변경은 headed 브라우저로 띄워 전후를 확인하고(360·390·430·1280), 캡처 경로를 보고에 붙인다.
+
+### Phase 0 — 재현과 기준선 (문서만 커밋)
+
+- 지시서 §4 표(A~G)를 위 보정표 반영해 최신 기준으로 다시 판정.
+- 대표 6개: 신년운세 `app/new-year-ai-consultation/NewYearAiClient.tsx` · 초융합 `app/fusion-fortune/FusionFortuneClient.tsx` · 연애 비책 `app/love-secret-ai/LoveSecretAiClient.tsx` · 인생의 책 `app/life-book-ai/LifeBookAiClient.tsx` · 마스터 인연의 서 `src/features/master-love-codex/MasterLoveCodexPage.tsx` · 영냥이 사주 고등어 `app/yeongnyangi/_components/Consultation.tsx`.
+- 구매 여정 표(탭 수·누적 스크롤·이름·가격·약속·톤·캡처): 기존 `verify-mobile-journeys.mjs`·`mobile:journey-matrix` 는 탭·스크롤을 재지 않으므로 스크래치 Playwright 로 잰다.
+- 결제 후 상태 표 6×7=42칸: 보정 1 의 주입 방식. 상태별 문구 출처는 이미 파악됨(예: 신년 `NewYearAiClient.tsx:636-655`, 인연의 서 `_lib/copy.ts`, 영냥이 `_lib/result-state-copy.ts`). 현재 빈 칸 후보: 연애 비책·인연의 서 "결제 직후", 연애 비책·영냥이 "자동 재시도", 영냥이 "결제 취소".
+- 겹침 목록, 5초 표(`visual-checker`), "전문가" 분류표.
+- 산출물: `docs/ux-audit/2026-12-05-service-completion-phase0.md` 커밋 → 방향·성공 기준·새로 나온 충돌만 한 번 공유하고 계속 진행.
+
+### Phase 1 — 결제 후 전달 신뢰 (RED · 단독 커밋)
+
+위험: 결제 표시 문구 변경이 문구 사전·법적 문구 검증에 걸릴 수 있음. 검증: 아래 명령. 롤백: 커밋 단위 `git revert`.
+
+- 상태 문구 한 벌: 꿀꿀 공용 `components/fortune/GenerationProgress.tsx`(`LEAVE_SAFE_NOTICE`, `typicalRange`)와 각 클라이언트 문구 상수, 영냥이 `ReadingLoading.tsx`·`result-state-copy.ts` 로 빈 칸만 메운다. 새 폴링·재시도·캐시 없음(`app/_lib/consultationResultPolling.ts` 는 그대로).
+- 약속 문장 상수화(보정 6) → 대표 6개 상세·CTA 위.
+- 결정 8: 워크트리의 `scripts/audit-paid-orphans.mjs --db code_destiny` 를 **1회** 실행(읽기 전용, `find()` 만). `.env*` 는 복사·수정하지 않는다. 결과는 마스킹해 `docs/operations/PAYMENT_DELIVERY_AUDIT.md`(최신 2026-11-28)에 덧붙인다.
+- 결정 7: 미전달 의심 6건 + 멈춘 기록(1+3, 2건 중복) + 재조회 신규분의 건별 표를 사용자에게 보인다. **확인 전 환불·재생성·DB 쓰기 없음.**
+- F3 `gh run list --workflow production-health-watch.yml`(30분 크론), F4 `GEMINI_MONTHLY_BUDGET_USD` 설정 여부(값 출력 금지), F5 모델 연결 — 보고만. 실호출이 필요하면 1회 승인을 따로 요청.
+- 검증: `verify:paid-llm-delivery` · `check:payment` · `verify:payment-freeze` · `verify:payment-choice-parity` · `verify:payment-copy-dictionary` · `verify:payment-legal-copy` + `paid-gate-auditor`.
+
+### Phase 2 — 두 공간의 차별화
+
+축(2026-12-06 사용자 답으로 지시서 §3.2 를 보정): **연이의 꽃정원 = 큰 주제를 골라 한 권으로 읽는 곳 / 영냥이 = 내 고민에 딱 맞는 세부 카테고리를 골라, 필요한 깊이만큼만 값을 내는 가성비 상담**. 색·말투·캐릭터·가격·상품 불변.
+
+- 결정 기록 먼저: `lib/brand/brand-facts.mjs` 에 "왼쪽 공간 호칭 = 연이의 꽃정원(공식명 '꿀꿀 운세'·URL·title 불변)"과 "영냥이 컨셉 = 세부 고민 카테고리 + 가성비"를 날짜와 함께 적고, 메모리 `brand-and-product-naming-decisions.md` 도 갱신. 지시서 §3.2 표·§10 "가장 큰 행동"과 달라진 점은 Phase 0 문서에 적는다.
+- `/` : `app/page.js:68-70`(카드 태그), `:122`(웹 카드 h2 "꿀꿀운세" → "연이의 꽃정원"), `:151`(안내 문장), 카드 아래 신뢰 한 줄(`lib/brand/founder.ts` byline · `lib/marketing/trust-record.mjs` 사실 그대로, `/about/#author` 링크) → 그다음 `HomeMoonlitEntry`(결정 4). 영냥이 카드에는 "세부 고민별 · 1만 원부터"를 사실대로. `data-cd-no-trans`·`lib/i18n/native-home-copy.json`·`scripts/design/verify-home-entry-locale.cjs` 유지. title·description·JSON-LD 의 브랜드명은 안 바꾼다.
+- `/ggulggul/` : `index.html:9115-9133` 히어로의 가장 큰 행동 = 상담 고르기. 검색 넘겨주기 한 줄(보정 2, `js/core/home-service-finder.js`).
+- `/yeongnyangi/` : 가장 큰 행동 = **고민별 세부 카테고리 고르기**. 지금 `QuestionJourney.tsx:103` 의 `<details>` "다른 고민 찾기"에 접힌 `concernGuides`(`lib/fortune/question-journey.ts:26`, `question-concerns.ts`)를 첫 화면에 펼친 카테고리로 올리고, "내 고민 직접 적기"(`textarea#home-question`)는 그 옆·아래에 둔다. `NightHero.tsx` 한 줄과 CTA 를 이에 맞춘다. 기존 프리셋 `?question=<id>` 딥링크는 그대로 동작해야 한다.
+- 가성비는 사실만: 시작 가격(`worker/lib/paid-feature-registry.js:214-221` — 고등어 10,000원)과 등급별 분량·추가 질문 수 표(보정 11). 꿀꿀 상품을 깎아내리는 비교·"최저가" 같은 근거 없는 표현 금지. 결제 문구 사전·법적 문구 검증과 `paid-gate-auditor` 를 거친다.
+- 꿀꿀 안의 대화형 상담(연이·네오 상담실, 운명 찻집 질문 상담) 입구는 **옮기지 않는다**(내 해석: 사용자는 입구 재배치 대신 영냥이 컨셉으로 가르기를 택했다). 상세 첫 문장과 라벨로만 가른다.
+- 긴 리포트를 찾는 사람용 안내 한 줄은 기존 `FortuneHome.tsx:162-189` 다리 섹션을 쓰고, 링크 문구는 "연이의 꽃정원"으로 통일한다.
+- 경계 규칙 3·4·6: 신년 질문 칸 라벨(`NewYearAiClient.tsx:2504`), 초융합·오마카세 첫 문장(`content/product-details/fusion-fortune/manifest.json:9`, `yeongnyangi-fusion-all/manifest.json:9`), 등급표(보정 11).
+- E3: `FortuneHome.tsx:131-132`, `_components/ServiceEntryScene.tsx:25,29` 를 `lib/brand/brand-facts.mjs:47-55` 정본으로.
+- 12개 접점 전후 표, 5초 표 재측정, 말버릇 침범 `git grep`, SEO 동반 점검.
+
+### Phase 3 — 구매 동선
+
+- 상세 한 벌(결정 5): 시트 렌더 순서 `js/feature-detail-panels.mjs:213-216` 에 3화면 요약 구성, 서비스 페이지는 폼을 첫 2화면 안으로(신년: `NewYearAiClient.tsx:2341-2387` 의 소개 블록을 폼 아래로·접기). 내용 삭제 없음.
+- 이름 한 벌(보정 7·10) + 대조표(시트·페이지·버튼·TOP5·보관함·결제창 제목·영수증 메일).
+- 출생 입력: `GuidedBirthSteps.tsx` 수준(인라인 오류·시간 모름·저장 프로필)을 기준으로 `lib/birthDateInputProps.ts`·`app/components/BirthTimeInput.tsx` 를 맞춘다. 신년 폼에 "태어난 시간 모름" 추가, `08:35` placeholder 교체. 엔진 계약(`saju-time-contract-20260930.md`: 시간 모름 = null 유지) 불변.
+- 로그인 벽(보정 3). A2 시트 주소화는 구현하지 않고 선택지·추천만 보고.
+- 검증: 여정 표 재측정, `verify:all-fortunes-journey`, `verify:mobile-journeys`.
+
+### Phase 4 — 상세 표준
+
+- 꿀꿀 틀(무엇이 담기는가) / 영냥이 틀(이렇게 답한다)을 manifest + `scripts/lib/build-visual-details.mjs` + `js/feature-detail-panels.mjs`, 영냥이 `ProductGuide.tsx`·`LocalizedProductGuide.tsx` 로 구현. 생성 JSON 직접 수정 금지.
+- B1 `index.html:38214` 대체 제목, B2(보정 9), B4 반복 월 목차 묶기(현재 접힘 기준 28장 → 신년 18장은 안 접힘), B6 `.nyai-empty`(`NewYearAiClient.tsx:2549-2572`), B7·B3(보정 8).
+- 나머지 상세 무작위 10개 캡처 점검. 검증: `verify:mobile-detail-nonintrusive`·`verify:hero-contrast`·`measure:locale-text-fit`·`verify:feature-marketing-schema`.
+
+### Phase 5 — 일관성과 마감 (5-4 는 RED · 단독 커밋)
+
+- 금지어 0건: `PointsClient.tsx:5158,5176-5178,5204`, `points/history/PointHistoryClient.tsx:213-214,891`, `auth/AuthShell.tsx:705`(Show/Hide), `index.html:40873`(FUN FORTUNES), `index.html:38681`, "Code Destiny 로그인"(`ServiceNavigation.tsx:40`, `FortuneHome.tsx:276`).
+- 비로그인·빈·오류 3상태: `/points/`(보정 12), `/points/history/`, `/records/`(`lib/records/copy.ts`), `/yeongnyangi/library/`(`_lib/reading-copy.ts`).
+- 이용권 상점: `#moonlight-plans` 진입 시 이용권 먼저, 두 묶음, 칩은 실제 적용 범위만(`lib/payment/pass-fish-coverage.js` 의 `usable`), 소멸 규칙 첫 줄(`PointsClient.tsx:2343`). 정책 불변, `paid-gate-auditor` 감사.
+- 톤(보정 13), 푸터 순서(`app/page.js:161`, `SiteFooterHub.jsx:190-192`, `index.html:19329`), D3 빈 그림 자리, 하단 내비(`index.html:8913`·`:10737` 동일 유지, `styles/mobile-bottom-nav.css`).
+- 인상이 바뀌는 변경은 impeccable critique → 수정 → audit·polish.
+
+### Phase 6 — 신뢰 요소와 카탈로그 (표시만)
+
+- 결정 2: `js/public-reviews.mjs:34`, `app/reviews/ReviewsClient.tsx:1196-1200`, `app/components/ReviewProof.tsx:37` — 공개 후기 10개 미만이면 평균·개수 강조 없이 본문만. 기준을 넘으면 원래 표시로.
+- 결정 3: `js/core/popular-top5.mjs`(행의 `source: "sales"|"curated"`) — sales 3개 미만이면 "운영진이 고른 상담", 순위 숫자 제거. `PopularTop5.tsx:27` aria 동기화.
+- 결정 6: `js/core/home-service-finder.js` 기본 보기 = `badge:"대표"`(`js/core/service-registry.js`) + 인기 무료, 나머지는 "전체 보기". 가격 라벨에 `bucketOfWon`(:201) 범위 병기(i18n `home.gardenCopy.allPrice*`). `node --test __tests__/ui/home-catalogue-coverage.test.js`. 이후 DOM 노드·높이 재측정.
+
+### Phase 7 — 열린 일 정리 (문서만)
+
+162개 문서 세 묶음 분류표(끝남+근거 커밋 / 유효+다음 행동 / 무효+이유) → `docs/CURRENT_DEV_BASELINE.md` Current Focus 한 단락. 문서·코드 어긋남은 `docs/CONTEXT_AUDIT.md`.
+
+### 멈추는 지점 (그 밖에는 멈추지 않는다)
+
+1. 결정 7 의 건별 목록 확인(환불·재생성 실행 전).
+2. 과금 LLM 실호출이 필요해질 때(1회 승인).
+3. A2 시트 주소화 등 승인 범위 밖 RED.
+4. Phase 0 에서 새로 나온 기존 설정 충돌.
+5. 운영 승격 — 하지 않는다. 명시적 1회 요청 때만.
+
+### 검증 (끝에서 끝)
+
+- Phase 마다: `npm run check:fast` 1회 → 커밋. push 전 `npm run check:pre-push`.
+- 화면: mock 개발 서버 + Playwright(headed) 로 대표 6개 여정·42칸 상태·계정 4곳 3상태를 360/390/430/1280 에서 전후 캡처 → `visual-checker` 판정.
+- 수치: `measure:touch-targets` 미달 0, `measure:mobile-routes` 가로 넘침 0, 대비 4.5:1, 금지어·말버릇 `git grep` 0건.
+- 결제: 위 Phase 1 검증기 + 동결 해시 불변 확인.
+- 최종 보고는 지시서 §12 의 8항목. 합격선 미달 칸은 미달·미검증으로 적는다.
+- 정리: 워크트리 배수(`npm run worktree:remove`), 스크래치 삭제, 인수인계 문서를 썼다면 `status: done`.
+
+### 지시서 §11 남은 질문 — 답 받음 (2026-12-06, 다시 묻지 않는다)
+
+1. 왼쪽 공간 이름: **"연이의 꽃정원"**. 플랫폼 공식명 "꿀꿀 운세"·URL·title 은 그대로, 카드와 공간 호칭만.
+2. 꿀꿀 안의 대화형 상담: 사용자 답 원문 "영냥이는 좀 더 세부적인 카테고리를 볼 수 있는 컨셉으로 가면 좋을것 같다 오히려 가성비가 좋다는 부분을 강조해주면 좋을것 같아" → 영냥이 첫 화면은 **고민별 세부 카테고리 먼저**(후속 질문에서 확정), 가성비는 사실만. 상담실 입구 재배치는 하지 않는다(내 해석).
+3. 영냥이 호칭: **2026-11-13 결정 유지**. 이름 자리는 "영냥이", "운세보는 고양이"는 설명 문장에만.
+
+완료 기준 보정: §10 "첫 화면의 가장 큰 행동"은 영냥이의 경우 질문 입력이 아니라 세부 고민 카테고리 고르기로 판정한다.
