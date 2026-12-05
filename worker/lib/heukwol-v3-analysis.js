@@ -430,7 +430,8 @@ function buildMonthsBlock(zc, base, year) {
     const picked = [];
     for (const c of cells) {
       if (picked.length === 2) break;
-      if (picked.length && (c.level < 1 || picked.some((p) => p.domain.id === c.domain.id))) continue;
+      // 평이(0) 칸은 경보가 아니다: 모든 칸이 평이인 달은 경보 없이 "큰 경보 없음"으로 둔다(2차 실호출 결함 3).
+      if (c.level < 1 || picked.some((p) => p.domain.id === c.domain.id)) continue;
       picked.push(c);
     }
     const alerts = picked.map((c, i) => ({ id: `month-${n}-alert-${i + 1}`, domain: c.domain.id, domainTitle: c.domain.title,
@@ -443,10 +444,15 @@ function buildMonthsBlock(zc, base, year) {
   });
 }
 
-// 숨 돌릴 구간: 주경보 기간과 겹치지 않는 조각 중 가장 낮은 등급. 모두 겹치면 전체에서 고른다.
+// 숨 돌릴 구간: 주경보 기간과 겹치지 않는 조각 중 두 체계가 모두 평이인 조각(없으면 경보 영역이 두 체계 모두 평이이고
+// 나머지도 주의 이하인 조각). 그런 조각이 없으면 숨 돌릴 구간이 없다(null) — 위험·경계 조각을 쉬는 때로 부르지 않는다(2차 결함 3).
 function pickBreather(n, m, sajuSegs, ziweiSegs, cells, alerts) {
-  const segMax = new Map();
-  for (const c of cells) segMax.set(c.seg.id, Math.max(segMax.get(c.seg.id) ?? 0, c.level));
+  const segMax = new Map(), segDomain = new Map();
+  for (const c of cells) {
+    segMax.set(c.seg.id, Math.max(segMax.get(c.seg.id) ?? 0, c.level));
+    segDomain.set(`${c.seg.id}:${c.domain.id}`, Math.max(segDomain.get(`${c.seg.id}:${c.domain.id}`) ?? 0, c.level));
+  }
+  const alertDomains = [...new Set(alerts.map((a) => a.domain))];
   const cuts = [...new Set([m.start, m.end, ...sajuSegs.flatMap((s) => [s.start, s.end]), ...ziweiSegs.flatMap((s) => [s.start, s.end])])]
     .filter((t) => t >= m.start && t <= m.end).sort();
   const spans = [];
@@ -454,15 +460,17 @@ function pickBreather(n, m, sajuSegs, ziweiSegs, cells, alerts) {
     const [a, b] = [cuts[i], cuts[i + 1]];
     const s = sajuSegs.find((x) => x.start <= a && x.end >= b), z = ziweiSegs.find((x) => x.start <= a && x.end >= b);
     const sl = s ? segMax.get(s.id) ?? 0 : 0, zl = z ? segMax.get(z.id) ?? 0 : 0;
-    spans.push({ start: a, end: b, sajuLevel: sl, ziweiLevel: zl, peak: Math.max(sl, zl), ms: toMs(b) - toMs(a),
+    const alertLevel = Math.max(0, ...alertDomains.flatMap((d) => [s, z].filter(Boolean).map((x) => segDomain.get(`${x.id}:${d}`) ?? 0)));
+    spans.push({ start: a, end: b, sajuLevel: sl, ziweiLevel: zl, peak: Math.max(sl, zl), alertLevel, ms: toMs(b) - toMs(a),
       evidenceIds: [s?.id, z?.id].filter(Boolean) });
   }
   const clear = spans.filter((sp) => !alerts.some((a) => sp.start < a.period.end && sp.end > a.period.start));
-  const pool = clear.length ? clear : spans;
+  const calm = clear.filter((sp) => sp.peak === 0);
+  const pool = calm.length ? calm : clear.filter((sp) => alertDomains.length && sp.alertLevel === 0 && sp.peak <= 1);
   pool.sort((x, y) => x.peak - y.peak || y.ms - x.ms || x.start.localeCompare(y.start));
   const best = pool[0];
   return best ? { id: `month-${n}-breather`, start: best.start, end: best.end, sajuGrade: heukwolV3Grade(best.sajuLevel),
-    ziweiGrade: heukwolV3Grade(best.ziweiLevel), overlapsAlert: !clear.length, evidenceIds: best.evidenceIds } : null;
+    ziweiGrade: heukwolV3Grade(best.ziweiLevel), overlapsAlert: false, evidenceIds: best.evidenceIds } : null;
 }
 
 /* ---------------- 진입점 ---------------- */
@@ -558,7 +566,8 @@ export function buildHeukwolV3EvidenceItems(analysis) {
     add('ziwei-natal-sihua', '생년 사화', 'ziwei-sihua', { landings: zd.natalSihua });
     if (zd.current) add('ziwei-decade-current', `현재 대한 ${zd.current.palaceName}(${zd.current.ageRange[0]}~${zd.current.ageRange[1]}세)`, 'ziwei-decade', zd.current);
     if (zd.next) add('ziwei-decade-next', `다음 대한 ${zd.next.palaceName}(${zd.next.startYear}년, ${zd.next.startAge}세부터)`, 'ziwei-decade', zd.next);
-    add(`ziwei-year-${zd.year}`, `${zd.year}년 한 해를 맡은 ${zd.yearly.palaceName}`, 'ziwei-yearly', { yearly: zd.yearly, minor: zd.minor });
+    // 2차 결함 10: '한 해를 맡은 질액궁'이 그해 화기 자리(전택궁)와 섞여 읽혔다. 운의 중심 자리라고 부른다.
+    add(`ziwei-year-${zd.year}`, `${zd.year}년 운의 중심 자리 ${zd.yearly.palaceName}`, 'ziwei-yearly', { yearly: zd.yearly, minor: zd.minor });
     zd.huaJiOverlaps.forEach((o) => add(`ziwei-huaji-${o.layers.join('-')}-${o.relation}-${o.palaceNames.join('-')}`,
       huaJiName(o), 'ziwei-huaji-overlap', o));
   }
@@ -574,19 +583,20 @@ export function buildHeukwolV3EvidenceItems(analysis) {
   const rs = analysis.riskScan10;
   if (rs) {
     for (const y of rs.years) {
-      add(`risk-${y.year}`, `${y.year}년 연간 등급`, 'risk-year', y);
-      if (zd && y.year !== zd.year) add(`ziwei-year-${y.year}`, `${y.year}년 한 해를 맡은 ${y.yearlyPalace}`, 'ziwei-yearly', { yearlyPalace: y.yearlyPalace, minorPalace: y.minorPalace, huaJi: y.huaJi });
+      add(`risk-${y.year}`, `${y.year}년 영역별 흐름`, 'risk-year', y);
+      if (zd && y.year !== zd.year) add(`ziwei-year-${y.year}`, `${y.year}년 운의 중심 자리 ${y.yearlyPalace}`, 'ziwei-yearly', { yearlyPalace: y.yearlyPalace, minorPalace: y.minorPalace, huaJi: y.huaJi });
       add(`saju-year-${y.year}`, `${y.year}년 세운 ${y.annualPillar}`, 'saju-annual', { pillar: y.annualPillar, tenGod: y.annualTenGod, verdict: y.sajuVerdict });
       if (y.daeunPillar) add(`saju-daeun-cycle-${y.daeunPillar}`, `대운 ${y.daeunPillar}`, 'saju-daeun', { pillar: y.daeunPillar });
     }
-    add('risk-top', `${rs.fromYear}~${rs.toYear}년 가장 조심할 해 ${rs.top3.map((t) => `${t.year}년`).join('·')}`, 'risk-top', { top3: rs.top3 });
+    // 근거 이름은 짧은 자연어 별칭(2차 결함 2: '…목록에서', '(평이)', '사주 월운 壬寅(3월 1일~6일)'을 그대로 읽었다).
+    add('risk-top', `가장 조심할 해(${rs.top3.map((t) => t.year).join('·')}년)`, 'risk-top', { top3: rs.top3 });
   }
   for (const m of analysis.monthsV3 || []) {
     const when = (s) => heukwolV3HumanRange(s.start, s.end, analysis.year);
-    for (const s of m.sajuSegments) add(s.id, `${m.month}월 사주 월운 ${s.pillar}(${when(s)})`, 'month-saju', s);
-    for (const s of m.ziweiSegments) add(s.id, `${m.month}월 자미두수 ${s.label}(${when(s)})`, 'month-ziwei', s);
-    for (const a of m.mainAlerts) add(a.id, `${m.month}월 핵심 경보 ${a.domainTitle}(${a.grade})`, 'month-alert', a);
-    if (m.breather) add(m.breather.id, `${m.month}월 숨 돌릴 구간`, 'month-breather', m.breather);
+    for (const s of m.sajuSegments) add(s.id, `${s.pillar}월(${when(s)})`, 'month-saju', s);
+    for (const s of m.ziweiSegments) add(s.id, `자미두수 ${s.label}(${when(s)})`, 'month-ziwei', s);
+    for (const a of m.mainAlerts) add(a.id, `${m.month}월 ${a.domainTitle} ${a.grade} 신호`, 'month-alert', a);
+    if (m.breather) add(m.breather.id, `${m.month}월 숨 돌릴 때(${when(m.breather)})`, 'month-breather', m.breather);
   }
   return items;
 }

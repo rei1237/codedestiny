@@ -152,26 +152,29 @@ test('two lunar months inside one civil month are split into separate periods wi
   }
 });
 
-test('each month has 1-2 main alerts on distinct domains and one breather clear of them when possible', () => {
+// 2차 실호출 결함 3(2026-12-05): 평이 칸은 경보가 아니고, 숨 돌릴 구간은 경보와 겹치지 않으면서 두 체계가 낮은 조각뿐이다.
+test('each month has 0-2 main alerts (주의 이상) on distinct domains and a breather only where both systems are calm', () => {
   for (const a of Object.values(results)) for (const m of a.monthsV3) {
-    expect(m.mainAlerts.length).toBeGreaterThanOrEqual(1);
     expect(m.mainAlerts.length).toBeLessThanOrEqual(2);
+    expect(m.mainAlerts.length === 0).toBe(m.domains.every((d) => d.saju.level === 0 && d.ziwei.level === 0));
+    for (const x of m.mainAlerts) expect(x.level).toBeGreaterThanOrEqual(1);
     expect(new Set(m.mainAlerts.map((x) => x.domain)).size).toBe(m.mainAlerts.length);
     for (const x of m.mainAlerts) {
       expect(x.evidenceIds.length).toBeGreaterThan(0);
       expect(x.period.start >= m.start && x.period.end <= m.end).toBe(true);
     }
-    expect(m.breather).toBeTruthy();
-    if (!m.breather.overlapsAlert) {
-      for (const x of m.mainAlerts) expect(m.breather.end <= x.period.start || m.breather.start >= x.period.end).toBe(true);
-    }
+    if (!m.breather) continue;
+    expect(m.breather.overlapsAlert).toBe(false);
+    for (const x of m.mainAlerts) expect(m.breather.end <= x.period.start || m.breather.start >= x.period.end).toBe(true);
+    const peak = Math.max(...[m.breather.sajuGrade, m.breather.ziweiGrade].map((g) => ['평이', '주의', '경계', '위험'].indexOf(g)));
+    expect(peak).toBeLessThanOrEqual(m.mainAlerts.length ? 1 : 0);
   }
 });
 
 // risk-2 보정(2026-12-04): risk-1 은 골든 5인 60개월 중 위험 40·평이 0 으로 포화했다. 달 등급은 체계마다 가장 긴 조각 하나로만 매긴다.
 test('month grades stay spread (risk-2): customer has a calm month, at most 3 위험 months, and alerts sit on the dominant segment', () => {
   const months = results.customerLike.monthsV3;
-  const grades = months.map((m) => m.mainAlerts[0].grade);
+  const grades = months.map((m) => m.mainAlerts[0]?.grade || '평이');
   expect(grades.filter((g) => g === '평이').length).toBeGreaterThanOrEqual(1);
   expect(grades.filter((g) => g === '위험').length).toBeLessThanOrEqual(3);
   const span = (s) => Date.parse(s.end) - Date.parse(s.start);
@@ -179,6 +182,13 @@ test('month grades stay spread (risk-2): customer has a calm month, at most 3 �
     const segs = x.system === 'saju' ? m.sajuSegments : m.ziweiSegments;
     expect(span(segs.find((s) => s.id === x.evidenceIds[0]))).toBe(Math.max(...segs.map(span)));
   }
+});
+
+test('customer-like 2027: calm months carry no alert, and no breather sits on a 위험·경계 segment (live2 7·8·12월)', () => {
+  const months = results.customerLike.monthsV3;
+  expect(months.filter((m) => !m.mainAlerts.length).map((m) => m.month)).toEqual([2, 3, 4, 5, 12]);
+  for (const n of [7, 8]) expect(months[n - 1].breather).toBeNull();
+  expect([months[11].breather.sajuGrade, months[11].breather.ziweiGrade]).toEqual(['평이', '평이']);
 });
 
 test('a failing calculator removes only the blocks that depend on it', () => {
