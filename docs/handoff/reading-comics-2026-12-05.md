@@ -1,14 +1,14 @@
 ---
-status: in-progress
+status: done
 updated: 2026-12-05
-next: 최종 변경 검사의 결과를 확인하고 커밋된 트리에서 check:pre-push 후 main에 전달한다.
+next: 이후 원화나 대본을 변경할 때 해당 편의 공식 시트와 결과 챕터를 기준으로 재생성한다.
 ---
 
 # 상담 소개 웹툰
 
 ## 첫 행동
 
-최종 검사가 진행 중이면 `.tmp/comics-delivery-check.log`에서 결과를 확인한다. 다음 작업에서 원화를 바꿀 때는 `content/reading-comics/provenance.json`에서 편별 참조 시트와 장면 지시를 먼저 읽는다.
+다음 작업에서 원화를 바꿀 때는 `content/reading-comics/provenance.json`에서 편별 참조 시트와 장면 지시를 먼저 읽는다. 구현 커밋을 기준으로 원화, 대본, 완성 원고를 한 번에 대조할 수 있다.
 
 ## 지금 상태
 
@@ -34,4 +34,5 @@ next: 최종 변경 검사의 결과를 확인하고 커밋된 트리에서 chec
 - [x] 기본 6종, 전문가·대표 상담 및 개별 서비스의 결과 범위와 목차를 확인하고 소개를 교체
 - [x] 공식 캐릭터 시트 대조, 360·390·430·1280px 화면 검수, 전체 상담 서가 경로 및 모의 교환·FAQ 검증
 - [x] 소개 전용 테스트 10개와 비한국어 전환 11개 통과
-- [ ] 최종 변경 검사, 전달 전 검사, main push와 CI 상태 1회 확인
+- [x] `npm run check:fast` 통과. Node 6,494개 통과·1개 건너뜀, Jest 9,638개 통과·1개 건너뜀
+- [x] `npm run check:pre-push` 통과. 홈 미러, 사이트맵 1,118개 URL, SEO 레지스트리와 저장소 자산 검사 확인
