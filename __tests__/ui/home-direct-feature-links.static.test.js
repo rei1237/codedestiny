@@ -91,7 +91,7 @@ const registryEntries = JSON.parse(read("lib/marketing/yehwa-home.generated.json
 const basicIds = ["saju", "ziwei", "tarot", "sukuyo", "vedic", "astrology"];
 const covers = [...basic.querySelectorAll(".basic-fortune-cover")];
 assert.deepEqual(covers.map(a => a.getAttribute("href")), basicIds.map(id => id === "saju" ? registryEntries.find(row => row.id === id).href : "/" + id + "/guide/#story"));
-assert.deepEqual(covers.map(a => a.querySelector("img").getAttribute("src")), basicIds.map(id => "/images/reading-comics/basic-" + id + "/cover-320.webp"));
+assert.deepEqual(covers.map(a => a.querySelector("img").getAttribute("src")), basicIds.map(id => "/images/story-comics/basic-" + id + "/cover-320.webp"));
 assert.deepEqual([...basic.querySelectorAll(".basic-fortune-card [data-action]")].map(a => [a.getAttribute("href"),a.dataset.action]),
   basicIds.map(id => {const row = registryEntries.find(s => s.id === id); return [row.href,row.action];}));
 assert.equal(homeDocument.querySelectorAll("[data-featured-carousel] .yh-featured-grid > article").length, 12);

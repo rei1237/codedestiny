@@ -13,7 +13,7 @@ function reader(id: string) {
 type HomeStory = (typeof homeStories)[number];
 
 function Cover({ id }: { id: string }) {
-  const directory = '/images/reading-comics/' + id;
+  const directory = '/images/story-comics/' + id;
   return <picture className={styles.cover}>
     <source media="(max-width:430px) and (max-resolution:2dppx), (max-resolution:1dppx)" srcSet={`${directory}/shelf.webp`} />
     {/* eslint-disable-next-line @next/next/no-img-element */}

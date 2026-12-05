@@ -24,7 +24,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
  if(!service||!story||!webtoon)return {};
  const title=`${service.name} · 상담 이야기`;
  const canonical=toCanonicalUrl(`/consultations/${slug}/`);
- const images=[{url:`/images/reading-comics/${slug}/cover-640.webp`,width:640,height:427,alt:`${webtoon.title} 웹툰 표지`}];
+ const images=[{url:`/images/story-comics/${slug}/cover-640.webp`,width:640,height:427,alt:`${webtoon.title} 웹툰 표지`}];
  return {
   title,description:webtoon.summary,robots:{index:false,follow:false},alternates:{canonical},
   openGraph:{...pageOpenGraph(canonical),title,description:webtoon.summary,images},

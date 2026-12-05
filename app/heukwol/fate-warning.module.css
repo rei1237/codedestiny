@@ -14,7 +14,7 @@
 .title {
   padding: 78px 30px 110px;
   text-align: center;
-  background: linear-gradient(#171322aa, #171322), url("/images/reading-comics/heukwol/cover-640.webp") center / cover;
+  background: linear-gradient(#171322aa, #171322), url("/images/story-comics/heukwol/cover-640.webp") center / cover;
 }
 .title > p:first-child { color: var(--story-gold); font-size: 14px; letter-spacing: .2em; }
 .title h2 { margin: 24px 0; color: #fff1d5; font-size: clamp(30px, 6vw, 45px); font-weight: 500; }

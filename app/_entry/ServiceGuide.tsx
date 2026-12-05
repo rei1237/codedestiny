@@ -35,7 +35,7 @@ export default function ServiceGuide() {
         const service = RECORD_SERVICES.find(item => item.id === id)!;
         return <li key={id}><a className={styles.story} href={`/consultations/${id}/`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/images/reading-comics/${id}/cover-640.webp`} alt="" width={720} height={480} loading="lazy" decoding="async"/>
+          <img src={`/images/story-comics/${id}/cover-640.webp`} alt="" width={720} height={480} loading="lazy" decoding="async"/>
           <span><small>{service.name}</small><strong>{webtoons[id].title}</strong><span className={styles.basis}>{keepDotRuns(stories[id].basis)}</span><span className={styles.read}>이야기 읽기 <span aria-hidden="true">→</span></span></span>
         </a></li>;
       })}</ul>

@@ -5,7 +5,9 @@ import {createRequire} from 'node:module';
 import {extname} from 'node:path';
 import {unzipSync} from 'fflate';
 import {chromium} from 'playwright';
-import {consultationWebtoons} from '../../../lib/brand/consultation-webtoons.mjs';
+import {readingComics} from '../../../lib/brand/reading-comics.mjs';
+import {homeStories} from '../../../lib/brand/home-stories.mjs';
+import {RECORD_SERVICES} from '../../../lib/records/service-registry.js';
 import {quickGuideStories,guideGroups} from '../../../lib/brand/service-guide-webtoon.mjs';
 
 let archiveServer;
@@ -49,7 +51,7 @@ try {
     }
     if(url.origin===origin)return route.continue();
     // Release art is fulfilled with the exact local original; simulation art must be same-origin.
-    if(url.origin==='https://code-destiny.com'&&/^\/images\/(?:consultation-webtoons|entry-webtoon)\/[a-z0-9/-]+\.(?:avif|webp)$/.test(url.pathname)){
+    if(url.origin==='https://code-destiny.com'&&/^\/images\/story-comics\/[a-z0-9/-]+\.(?:avif|webp)$/.test(url.pathname)){
       const bytes=await readFile(new URL('../../../public'+url.pathname,import.meta.url));
       return route.fulfill({body:bytes,contentType:url.pathname.endsWith('.avif')?'image/avif':'image/webp'});
     }
@@ -67,7 +69,10 @@ try {
   }
   await page.setViewportSize({width:360,height:740});
   const quickRoutes={'saju':'/manse','daily':'/today','tarot':'/tarot-library','compatibility':'/sukuyo','cat':'/yeongnyangi/'};
-  const entries=[...quickGuideStories.map(s=>({...s,key:'guide-'+s.id,target:quickRoutes[s.id]})),...Object.entries(consultationWebtoons).map(([key,s])=>({...s,key,target:key==='heukwol'?'/heukwol/?consult=1':s.ending.href}))];
+  const entries=[
+    ...quickGuideStories.map(s=>({...readingComics[s.comic],key:'guide-'+s.id,target:quickRoutes[s.id]})),
+    ...homeStories.map(({id})=>({...readingComics[id],key:id,target:id==='heukwol'?'/heukwol/?consult=1':RECORD_SERVICES.find(row=>row.id===id).href})),
+  ];
   for(const story of entries){
     if(story.key.startsWith('guide-'))await page.locator('.story-quick button').filter({hasText:story.title}).click();
     else if(story.key==='heukwol')await page.locator('.story-afterword').click();
@@ -79,12 +84,12 @@ try {
     }
     assert.equal(new URL(page.url()).searchParams.get('story'),story.key);
     await page.locator('.story-library figure').first().waitFor();
-    assert.equal(await page.locator('.story-library figure').count(),story.cuts.length);
+    assert.equal(await page.locator('.story-library figure').count(),story.panels.length);
     for(const img of await page.locator('.story-library figure img').all()){
       await img.scrollIntoViewIfNeeded();await img.evaluate(el=>el.decode());
       assert.ok(await img.evaluate(el=>el.naturalWidth>0));
     }
-    assert.deepEqual(await page.locator('.story-library figcaption p').allTextContents(),story.cuts.flatMap(c=>c.lines.map(l=>l.speaker+l.text+(l.note||''))));
+    assert.deepEqual(await page.locator('.story-library details p').allTextContents(),story.panels.map(p=>p.speaker+' '+p.text));
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     assert.equal(await page.locator('.story-library footer>a').getAttribute('href'),story.target);
     if(output&&story.key==='guide-saju')await page.screenshot({path:output+'/guide-saju-360.png',fullPage:true});
@@ -101,7 +106,7 @@ try {
     await page.locator('.story-library>header h1').filter({hasText:'달빛 상담 웹툰 서가'}).waitFor();
     const restoredGroup=guideGroups.find(g=>g.ids.includes(story.key));
     if(restoredGroup)assert.ok(await page.locator('.story-group').filter({has:page.locator('summary').filter({hasText:restoredGroup.title})}).evaluate(el=>el.open));
-    console.log('PASS webtoon',story.key,story.cuts.length,story.target);
+    console.log('PASS webtoon',story.key,story.panels.length,story.target);
   }
   assert.equal(writes.length,0);
   console.log('PASS no mutation POST; blocked home-view analytics:',analytics.length);

@@ -20,7 +20,7 @@ test('published comic pages and book covers match the reader dimensions', async 
     if (expertIds.has(id) || id.startsWith('basic-')) sizes.push(['cover-640.webp',640,427]);
     if (expertIds.has(id)) sizes.push(['shelf.webp',320,400]);
     for (const [file,width,height] of sizes) {
-      const meta = await sharp('public/images/reading-comics/' + id + '/' + file).metadata();
+      const meta = await sharp('public/images/story-comics/' + id + '/' + file).metadata();
       assert.deepEqual([meta.width, meta.height],[width,height],id + '/' + file);
     }
   }

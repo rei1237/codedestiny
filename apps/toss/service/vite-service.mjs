@@ -93,15 +93,6 @@ export default function serviceCompat(){
  let privateArt=false;
  const storyAssets=new Map();
  const storySource=src=>privateArt?'/__story-art'+src:'https://code-destiny.com'+src;
- const projectCuts=cuts=>cuts.map(cut=>{
-  if(privateArt&&cut.src){
-   // Pack one mobile illustration per cut for the offline reader.
-   const width=Math.min(480,cut.fallback);
-   storyAssets.set(cut.src+'-'+width+'.webp',{original:cut.src+'-'+cut.fallback+'.webp',width});
-   return {...cut,src:storySource(cut.src),widths:[],fallback:width};
-  }
-  return {...cut,src:cut.src?storySource(cut.src):''};
- });
  return {name:'canonical-service-runtime',enforce:'pre',
   config(){return {define:{__TOSS_BUILD_ID__:JSON.stringify(tossBuildId())}};},
   configResolved(config){privateArt=config.mode==='private-simulation';},
@@ -134,7 +125,6 @@ export default function serviceCompat(){
   resolveId(id,importer){
    if(id.replaceAll('\\','/').endsWith('/lib/r2-public-url')&&/\/(?:neo-war-room|fortune-tea-house)\/data\/assets\.ts$/.test(importer?.replaceAll('\\','/')||''))return fileURLToPath(new URL('./character-room-art.ts',import.meta.url));
    if(id==='virtual:service-guide')return '\0toss-service-guide';
-   if(id==='virtual:consultation-webtoons')return '\0toss-consultation-webtoons';
    if(id==='virtual:destiny-island')return '\0toss-destiny-island';
    if(id==='virtual:secret-house-page')return '\0toss-secret-house';
    if(id==='virtual:rpg-sheet')return '\0toss-rpg-sheet';
@@ -164,23 +154,34 @@ export default function serviceCompat(){
   },
   async load(id){
    if(id==='\0toss-service-guide'){
-    const file=resolve(publicRoot,'../lib/brand/service-guide-webtoon.mjs');this.addWatchFile(file);
-    const {quickGuideStories,guideGroups}=await import(pathToFileURL(file).href+'?v='+(await stat(file)).mtimeMs);
-    return 'export const guideGroups='+JSON.stringify(guideGroups)+';export const quickGuideStories='+JSON.stringify(quickGuideStories.map(story=>({...story,cuts:projectCuts(story.cuts)})))+';';
-   }
-   if(id==='\0toss-consultation-webtoons'){
-    // Readers stream original full-size panels. Keep other services' bundled portraits local.
-    const file=resolve(publicRoot,'../lib/brand/consultation-webtoons.mjs');
-    this.addWatchFile(file);
-    const {consultationWebtoons}=await import(pathToFileURL(file).href+'?v='+(await stat(file)).mtimeMs);
-    const stories=Object.fromEntries(Object.entries(consultationWebtoons).map(([key,story])=>[key,{
-     ...story,cuts:projectCuts(story.cuts),
-    }]));
-    if(privateArt)for(const key of Object.keys(stories)){
-     const original='/images/consultation-webtoons/covers/mobile/'+key+'.webp';
-     storyAssets.set(original,{original,width:320});
+    const canonical = async path => {
+     const file = resolve(publicRoot, '..', path);
+     this.addWatchFile(file);
+     return import(pathToFileURL(file).href + '?v=' + (await stat(file)).mtimeMs);
+    };
+    const [{quickGuideStories, guideGroups}, {homeStories}, {readingComics}, {RECORD_SERVICES}] = await Promise.all([
+     canonical('lib/brand/service-guide-webtoon.mjs'), canonical('lib/brand/home-stories.mjs'),
+     canonical('lib/brand/reading-comics.mjs'), canonical('lib/records/service-registry.js'),
+    ]);
+    const artRoot = '/images/story-comics';
+    const destinations = Object.fromEntries(homeStories.map(({id}) => [
+     id, id === 'heukwol' ? '/heukwol/?consult=1' : RECORD_SERVICES.find(service => service.id === id).href,
+    ]));
+    if(privateArt){
+     const ids = new Set([...homeStories.map(s => s.id), ...quickGuideStories.map(s => s.comic)]);
+     for(const id of ids){
+      for(const [index] of readingComics[id].panels.entries()){
+       const original = artRoot + '/' + id + '/' + (index + 1) + '.webp';
+       storyAssets.set(original, {original, width:480});
+      }
+     }
+     for(const {id} of homeStories){
+      const original = artRoot + '/' + id + '/shelf.webp';
+      storyAssets.set(original, {original, width:160});
+     }
     }
-    return 'export const coverDirectory='+JSON.stringify(storySource('/images/consultation-webtoons/covers/mobile/'))+';export default '+JSON.stringify(stories);
+    return 'export const guideGroups='+JSON.stringify(guideGroups)+';export const quickGuideStories='+JSON.stringify(quickGuideStories)+
+     ';export const destinations='+JSON.stringify(destinations)+';export const artRoot='+JSON.stringify(storySource(artRoot))+';';
    }
    if(id==='\0toss-destiny-island'){
     const file=resolve(publicRoot,'destiny-island.html');this.addWatchFile(file);
@@ -230,6 +231,8 @@ export default function serviceCompat(){
     const lotusReader=entry.type==='chunk'&&Object.keys(entry.modules).some(id=>id.replaceAll('\\','/').endsWith('/service/TossMoonlitLotus.jsx'));
     for(const match of source.matchAll(asset)){
      const ref=match[1];
+     // The shared web reader streams these images, the simulation emits only its selected stories above.
+     if(ref.startsWith('/images/story-comics'))continue;
      if(lotusReader&&ref.startsWith('/assets/profile-pets/'))throw Error('Unscoped web pet art in Toss Moonlit Lotus');
      // The Moonlit Lotus adapter resolves each original to its web or private art URL.
      if(ref.startsWith('/assets/moonlit-lotus/'))continue;

@@ -51,7 +51,7 @@ export default function ConsultationHub({ children }: { children?: ReactNode }) 
     const {service,name}=describe(id);
     return <article className={styles.storyCard} key={id} data-service={id}>
       <a className={styles.storyPreview} href={'/consultations/'+id+'/'} aria-label={name+' 웹툰으로 알아보기'} style={{aspectRatio:'3 / 2'}}>
-        <Image src={'/images/reading-comics/'+id+'/cover-640.webp'} width={720} height={480} alt="" loading="lazy"/>
+        <Image src={'/images/story-comics/'+id+'/cover-640.webp'} width={720} height={480} alt="" loading="lazy"/>
       </a>
       <h3>{name}</h3><p className={styles.storyConcern}>{readingComics[id as keyof typeof readingComics].summary}</p>
       <ul className={styles.storyBenefits} aria-label="상담에서 얻는 것">{storyBenefits[id].map(benefit=><li key={benefit}>{benefit}</li>)}</ul>
@@ -116,7 +116,7 @@ export default function ConsultationHub({ children }: { children?: ReactNode }) 
       </nav>
       <section id="signature" className={styles.section} aria-labelledby="signature-title">
         <div className={styles.sectionHeading}><h2 id="signature-title">{copy.signatureTitle}</h2><p>{copy.signatureLead}</p></div>
-        <div className={styles.deck}>{groups.signature.map(renderCard)}<article className={styles.tarot} data-service="heukwol"><a href="/heukwol/"><span className={styles.tarotTop} aria-hidden="true"><b>Ⅶ</b></span><span className={styles.tarotArt}><img src="/images/consultation-webtoons/heukwol/portraits/moon-library.webp" alt="흑월의 경고 이야기가 열리는 달빛 서재" width="900" height="1600" loading="lazy"/></span><div className={styles.tarotBody}><h3>흑월의 경고</h3><span className={styles.tarotLine}>선택한 해의 열두 달, 주의할 조건과 대응할 방법</span><span className={styles.prices}><PriceBadge featureKey="heukwol-warning-consultation" className={styles.price}/></span><span className={styles.tertiary}>이야기 펼치기<ArrowUpRight size={15} aria-hidden="true"/></span></div></a></article></div>
+        <div className={styles.deck}>{groups.signature.map(renderCard)}<article className={styles.tarot} data-service="heukwol"><a href="/heukwol/"><span className={styles.tarotTop} aria-hidden="true"><b>Ⅶ</b></span><span className={styles.tarotArt}><img src="/images/story-comics/heukwol/shelf.webp" alt="흑월의 월별 상담 이야기" width="320" height="400" loading="lazy"/></span><div className={styles.tarotBody}><h3>흑월의 경고</h3><span className={styles.tarotLine}>선택한 해의 열두 달, 주의할 조건과 대응할 방법</span><span className={styles.prices}><PriceBadge featureKey="heukwol-warning-consultation" className={styles.price}/></span><span className={styles.tertiary}>이야기 펼치기<ArrowUpRight size={15} aria-hidden="true"/></span></div></a></article></div>
       </section>
       <section id="others" className={styles.section} aria-labelledby="others-title">
         <div className={styles.sectionHeading}><h2 id="others-title">{copy.othersTitle}</h2><p>{copy.othersLead}</p></div>
