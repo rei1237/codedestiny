@@ -4,7 +4,7 @@
 import { jest } from '@jest/globals';
 
 const DAY = 86400000, NOW = Date.parse('2026-11-28T00:00:00Z'), UID = '64b7f2a1c3d4e5f601234567';
-let settleRefund, runReviews, ledger;
+let settleRefund, runReviews, watchedModels, ledger;
 const alertReviews = (env, options) => runReviews(env, { ledger, ...options });
 beforeEach(() => { ledger = memoryLedger(); });
 const get = (doc, path) => path.split('.').reduce((v, k) => (v == null ? undefined : v[k]), doc);
@@ -89,7 +89,7 @@ beforeAll(async () => {
   const db = await import('../../worker/lib/db.js');
   jest.unstable_mockModule('../../worker/lib/db.js', () => ({ ...db, connectDb: async () => {}, withMongoRetry: async (_env, fn) => fn() }));
   ({ settlePaidNarrativeRefund: settleRefund } = await import('../../worker/routes/paid-narrative-retry.js'));
-  ({ alertPaidDeliveryReviews: runReviews } = await import('../../worker/lib/paid-delivery-review-alert.js'));
+  ({ alertPaidDeliveryReviews: runReviews, CONSULTATION_MODELS: watchedModels } = await import('../../worker/lib/paid-delivery-review-alert.js'));
 });
 
 test('입력 승격이 보류된 결제 의도도 원본을 보존한 채 운영자에게 한 번 알린다', async () => {
@@ -197,6 +197,73 @@ test('오래돼도 완료·환불 대기·관리자·유효한 생성 잠금은 
   ]);
   const notify = jest.fn();
   expect(await alertReviews({}, { notify, now: NOW, executionModel: store([]), consultationModels: { 'new-year-ai': model } })).toEqual({ alerted: 0 });
+  expect(notify).not.toHaveBeenCalled();
+});
+
+// 2026-12-06 재발 방지: 운영에서 7일 넘게 멈춘 휴먼 디자인 2건은 어떤 알림 조건에도 들지 않았다.
+const HD_ID = `human-design-report:${UID}:inputhash:ko`;
+const hdReport = (over = {}) => consult({ _id: '6750aa11bb22cc33dd44ee55', id: HD_ID, status: 'partial', createdAt: new Date(NOW - 20 * DAY),
+  updatedAt: new Date(NOW - 19 * DAY), accessType: 'paid', accessSource: 'payment', billingRequestId: 'req-hd-1',
+  sections: [{ key: 'type', body: 'private hd chapter' }], llmMeta: null, ...over });
+
+test('7일이 지난 휴먼 디자인 리포트도 기본 감시 대상이고, 한 번 알린 뒤 주문·본문은 그대로 둔다', async () => {
+  const { HumanDesignReport } = await import('../../worker/lib/models.js');
+  expect(watchedModels['human-design-report']).toBe(HumanDesignReport);
+  const doc = hdReport(), original = structuredClone(doc), model = store([doc]);
+  const notify = jest.fn(async () => ({ delivered: true }));
+  const run = () => alertReviews({}, { notify, now: NOW, executionModel: store([]), consultationModels: { 'human-design-report': model } });
+  expect(await run()).toEqual({ alerted: 1 });
+  const { text } = notify.mock.calls[0][0];
+  expect(text).toContain('human-design-report 6750aa11bb22 DELIVERY_WINDOW_EXPIRED_UNSETTLED');
+  expect(text).toContain('자동 재생성·환불 없음');
+  for (const secret of [UID, 'inputhash', 'private hd chapter', 'req-hd-1']) expect(text).not.toContain(secret);
+  // 쓰는 것은 알림 표식뿐이다: 상태·결제 필드·본문은 그대로다.
+  expect({ ...doc, llmMeta: null }).toEqual(original);
+  expect(Object.keys(doc.llmMeta).sort()).toEqual(['operatorAlertedAt', 'operatorReviewVersion']);
+  expect(await run()).toEqual({ alerted: 0 });
+  expect(notify).toHaveBeenCalledTimes(1);
+});
+
+test('휴먼 디자인: 완료·관리자·7일 이내 문서는 알리지 않는다', async () => {
+  const model = store([hdReport({ _id: 'a1', status: 'completed' }), hdReport({ _id: 'a2', accessType: 'admin' }),
+    hdReport({ _id: 'a3', status: 'generating', createdAt: new Date(NOW - 6 * DAY) })]);
+  const notify = jest.fn();
+  expect(await alertReviews({}, { notify, now: NOW, executionModel: store([]), consultationModels: { 'human-design-report': model } })).toEqual({ alerted: 0 });
+  expect(notify).not.toHaveBeenCalled();
+});
+
+// 결제 전 접수(v2) 표식이 없는 질문 상품 원장은 7일 정산 조건 밖이라 스윕이 매일 다시 보류만 했다(운영 1건).
+const legacyQuestion = (over = {}) => narrative({ _id: 'exec-legacy-q-0001', featureKey: 'vedic_ai_prompt_generator', reportType: 'featureQuestionConsultation',
+  reasonCode: 'PAID_NARRATIVE_REVIEW_REQUIRED', createdAt: new Date(NOW - 9 * DAY), updatedAt: new Date(NOW - DAY), ...over });
+
+test('7일이 지난 구형 질문 원장은 한 번 알리고 환불·상태·저장된 부분은 바꾸지 않는다', async () => {
+  const doc = legacyQuestion(), original = structuredClone(doc), model = store([doc]);
+  const notify = jest.fn(async () => ({ delivered: true }));
+  const run = () => alertReviews({}, { notify, now: NOW, executionModel: model, consultationModels: {} });
+  expect(await run()).toEqual({ alerted: 1 });
+  const { text } = notify.mock.calls[0][0];
+  expect(text).toContain('exec-legacy- vedic_ai_prompt_generator PAID_NARRATIVE_REVIEW_REQUIRED');
+  expect(text).toContain('자동 환불·재생성 없음');
+  for (const secret of [UID, 'saved A', 'req-1']) expect(text).not.toContain(secret);
+  const { paidNarrativeRetry, ...metadata } = doc.metadata;
+  expect(paidNarrativeRetry).toEqual({ alertPending: false, alertedAt: new Date(NOW) });
+  expect({ ...doc, metadata }).toEqual(original);
+  expect(await run()).toEqual({ alerted: 0 });
+  expect(notify).toHaveBeenCalledTimes(1);
+});
+
+test('구형 질문 원장: v2 접수·7일 이내·환불 진행·완료·보류 코드 없음·정산 대상 상품은 이 알림에 들지 않는다', async () => {
+  const model = store([
+    legacyQuestion({ _id: 'q-v2', metadata: { ...narrative().metadata, paidNarrativeProof: { deliveryVersion: 2 } } }),
+    legacyQuestion({ _id: 'q-recent', createdAt: new Date(NOW - 6 * DAY) }),
+    legacyQuestion({ _id: 'q-refunding', refundStatus: 'pending' }),
+    legacyQuestion({ _id: 'q-done', status: 'success' }),
+    legacyQuestion({ _id: 'q-progressing', reasonCode: '' }),
+    legacyQuestion({ _id: 'q-claimed', reasonCode: 'PAID_NARRATIVE_EXHAUSTION_CLAIMED' }),
+    legacyQuestion({ _id: 'q-settle-scope', featureKey: 'geomancy' }),
+  ]);
+  const notify = jest.fn();
+  expect(await alertReviews({}, { notify, now: NOW, executionModel: model, consultationModels: {} })).toEqual({ alerted: 0 });
   expect(notify).not.toHaveBeenCalled();
 });
 
