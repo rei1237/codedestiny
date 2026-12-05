@@ -44,4 +44,5 @@ next: origin/main CI 가 초록으로 돌아오면 이 워크트리에서 git fe
 - [x] 8e (2026-12-05 "권장안으로 마지막까지") v3 소챕터 body 분할 조립(lib/fusion-council/council-v3.mjs assembleCouncilV3Response)·최종 근거 rationaleParts·영역 장 1장 1호출(FUSION_DOMAIN_SPLIT_GROUP_SPECS, +3호출)·live 지표 countFusionReportBodyChars 로 교체. jest 23+244, node --test 26, mock 평가 통과. 원가 §B6: 현실 +132~287원(한도 안), 🔴 하드 상한 +약 496원 > 승인 +420원 → 플래그 ON 전 사용자 결정 필요((a) +500원 승인 / (b) 이어쓰기 2→1회, 상한 약 430원)
 - [ ] main 초록 확인 → 재머지 → push → CI 1회 확인 (2026-12-05 재확인: origin/main eb1add3f9d PR CI run 47300929144 여전히 failure, 새 커밋 없음 → 보류)
 - [ ] 워크트리 배수, scratchpad 로그·캡처 삭제
-- [ ] 사용자 결정 대기: §B6 하드 상한 초과 처리((a)/(b)), 효과 측정 실호출 1회(새 정확 승인 필요), 오마카세 실호출, 플래그 ON·운영 배포
+- [x] 8f 2026-12-05 사용자 결정 "(b)로 이어쓰기 1회로 줄여줘" → COUNCIL_V3_CONTINUATION_LIMIT=1·요청당 1, 하드 상한 약 430원/건(§B6). 부족분 순서 테스트의 정규식 백슬래시 누락(fail-open) 수정, 변이(2로 되돌림) 시 2 failed 확인.
+- [ ] 사용자 결정 대기: 효과 측정 실호출 1회(새 정확 승인 필요), 오마카세 실호출, 플래그 ON·운영 배포

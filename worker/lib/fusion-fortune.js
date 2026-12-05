@@ -1654,7 +1654,7 @@ export async function generateFusionFortuneWithRealLLM({
 
   // v3 이어쓰기(2026-12-04 실호출 15,131자 — 모든 묶음 STOP 인데 목표의 15~50%). 하한(목표 80%) 미달 본문 필드만
   // 같은 접두사로 "앞 본문에 이어 N자 더"를 한 번 부르고 결정적으로 붙인다. 저장소 예약 `cont-<키>`가 기록이라
-  // 재진입·복구에서 다시 부르지 않고 주문 누적 횟수로 센다. 요청당 2호출·주문당 2회(원가 천장 — council-v3.mjs)·마감 예산
+  // 재진입·복구에서 다시 부르지 않고 주문 누적 횟수로 센다. 주문당 1회(원가 천장 — council-v3.mjs)·마감 예산
   // 안에서만 돌고, 하한 대비 부족분이 큰 필드부터 고른다. 실패·마감 부족이면 로그만 남기고 원본을 둔다.
   const continueCouncilV3Fields = async () => {
     const targets = premiumTargetsFor(context);

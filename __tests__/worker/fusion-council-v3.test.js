@@ -272,7 +272,7 @@ describe("v3 mock generation delivers with and without a council", () => {
     expect(generated.result.integratedReading.content).toBeTruthy();
   });
   const extra = (key) => ({ ok: true, provider: "gemini", model: "flash", text: JSON.stringify({ content: Array.from({ length: 12 }, (_, i) => `${key} 이어쓰기 ${i}번째 장면에서는 새 조건 ${i}개를 비교하고 기록해 확인 기준을 세웁니다.`).join("\n\n") }) });
-  it("continues each short field once, at most 2 per order and 2 per request, never on re-entry", async () => {
+  it("continues one short field once per order, never on re-entry", async () => {
     const generated = await runBook({ council, ratio: 0.4 }, (key, prompt, opts) => {
       expect(prompt).toContain(`[이어쓰기 — ${key}]`);
       expect(opts.responseSchema.properties.content).toBeTruthy();
@@ -280,9 +280,8 @@ describe("v3 mock generation delivers with and without a council", () => {
     });
     const continued = generated.requests.flat();
     expect(generated.deliverable).toBe(true);
-    expect(continued.length).toBe(2);
-    expect(new Set(continued).size).toBe(continued.length);
-    expect(Math.max(...generated.requests.map((keys) => keys.length))).toBeLessThanOrEqual(2);
+    expect(continued.length).toBe(1);
+    expect(Math.max(...generated.requests.map((keys) => keys.length))).toBeLessThanOrEqual(1);
     for (const key of continued) {
       expect(generated.attempts[`cont-${key}`]).toBe(1);
       expect(generated.result[key].content).toContain(`${key} 이어쓰기 11번째`);
@@ -298,12 +297,13 @@ describe("v3 mock generation delivers with and without a council", () => {
     const ratio = { default: 0.9, integratedReading: 0.55, natureSection: 0.45, healthSection: 0.3 };
     const budgets = [];
     const generated = await runBook({ council, ratio }, (key, prompt, opts) => {
-      const need = Number(prompt.match(/약 (d+)자 더/)[1]);
+      const need = Number(prompt.match(/약 ([\d,]+)자 더/)[1].replace(/,/g, ""));
       budgets.push(opts.maxOutputTokens);
       expect(opts.maxOutputTokens).toBe(Math.min(16384, tokensRequiredForChars(need) + FUSION_PREMIUM_THINKING));
       return extra(key);
     });
-    expect(generated.requests.flat()).toEqual(["integratedReading", "healthSection"]);
+    expect(generated.requests.flat()).toEqual(["integratedReading"]);
+    expect(budgets).toHaveLength(1);
     expect(budgets.every((value) => value <= 16384)).toBe(true);
   });
   it("counts stored continuation reservations across re-entry and stops at the order limit", async () => {
