@@ -97,10 +97,11 @@ async function findMonthlyLedger(env, userId, featureKey, requestId) {
  *
  * @param {object} env
  * @param {{ userId:string, featureKey:string, coinPrice:number, requestId:string, requireExisting?:boolean }} input
- * @returns {Promise<{proven:(boolean|null), source:string, reason:string, transactionId?:string, passRefund?:{cycleKey:string, cost:number}}>}
+ * @returns {Promise<{proven:(boolean|null), source:string, reason:string, transactionId?:string, passRefund?:{cycleKey:string, cost:number}, paymentRef?:{merchantUid:string, impUid:string}}>}
  *   passRefund : source==="pass" 로 monthlySpendCoin 을 실제로 차감했을 때만 있다 — 뒤 단계(생성)가
  *     실패하면 호출부가 이 정보로 그 차감을 되돌려야 한다(worker/lib/service-execution-task.js
  *     runPassQuotaRefund).
+ *   paymentRef : source==="payment" 일 때만 있다 — 그 Payment 의 PG 결제 참조(카드 취소용).
  *   proven === true  : 증빙됨
  *   proven === false : 증빙 못 찾음
  *   proven === null  : 🔴 판단 보류(DB 일시 장애). 절대 402 로 바꾸지 말 것 — 503 이다.
@@ -125,7 +126,18 @@ export async function verifyPerUsePayment(env, { userId, featureKey, coinPrice =
     //    셋만 읽으므로 이 추가는 무해하다.
     const payment = await withMongoRetry(env, () => findPaidPayment(uid, key, rid));
     if (payment) {
-      return { proven: true, source: "payment", reason: "", transactionId: clean(payment?._id, 120) };
+      // 🔴 paymentRef 도 **가산 필드**다(2026-12-06). 실행 원장에 PG 결제 참조가 없으면 생성 실패 때
+      //    카드 취소(service-execution-task.js runPaymentCancel)가 찾을 열쇠가 없어 환불을 건너뛴다.
+      //    서버가 읽은 Payment 문서의 값만 싣고, 호출부가 startServiceExecution 의 payment 로 넘길 때만 쓰인다.
+      const merchantUid = clean(payment.merchantUid, 120);
+      const impUid = clean(payment.impUid, 120);
+      return {
+        proven: true,
+        source: "payment",
+        reason: "",
+        transactionId: clean(payment?._id, 120),
+        ...(merchantUid || impUid ? { paymentRef: { merchantUid, impUid } } : {}),
+      };
     }
 
     // 2) 코인 / 3) 월정석 — 같은 컬렉션에서 accessType 으로 갈린다.

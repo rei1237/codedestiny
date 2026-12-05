@@ -110,6 +110,24 @@ describe("회당 결제 증빙 — 5경로", () => {
       .resolves.toMatchObject({ proven: true, source: "payment" });
   });
 
+  // 2026-12-06: 실행 원장에 실을 PG 결제 참조는 클라이언트 값이 아니라 여기서 읽은 Payment 문서의 값이다.
+  it("단건결제 증빙만 서버가 읽은 PG 결제 참조를 돌려주고, 나머지 증빙의 모양은 그대로다", async () => {
+    const input = { userId: USER_ID, featureKey: CHAT_FEATURE_KEY, coinPrice: 50, requestId: REQUEST_ID };
+    paymentFindOne.mockReturnValue(query({ _id: "pay-1", merchantUid: "cd-order-1", impUid: "pg-tx-1" }));
+    await expect(verifyPerUsePayment({}, input)).resolves.toEqual({ proven: true, source: "payment", reason: "", transactionId: "pay-1",
+      paymentRef: { merchantUid: "cd-order-1", impUid: "pg-tx-1" } });
+    paymentFindOne.mockReturnValue(query({ _id: "pay-2" }));
+    await expect(verifyPerUsePayment({}, input)).resolves.toEqual({ proven: true, source: "payment", reason: "", transactionId: "pay-2" });
+
+    paymentFindOne.mockReturnValue(query(null));
+    pointHistoryFindOne.mockReturnValue(query({ _id: "ph-1", merchantUid: "never-read", metadata: { requestId: REQUEST_ID } }));
+    await expect(verifyPerUsePayment({}, input)).resolves.toEqual({ proven: true, source: "coin", reason: "", transactionId: "ph-1" });
+    pointHistoryFindOne.mockReturnValue(query({ _id: "ph-2", metadata: { accessType: "membership_credit" } }));
+    await expect(verifyPerUsePayment({}, input)).resolves.toEqual({ proven: true, source: "monthly", reason: "", transactionId: "ph-2" });
+    pointHistoryFindOne.mockReturnValue(query({ _id: "ph-3", metadata: { accessType: "membership_pass" } }));
+    await expect(verifyPerUsePayment({}, input)).resolves.toEqual({ proven: true, source: "pass", reason: "", transactionId: "ph-3" });
+  });
+
   it("코인 차감(PointHistory deduct)을 증빙으로 인정한다", async () => {
     pointHistoryFindOne.mockReturnValue(query({ _id: "ph-1", metadata: { requestId: REQUEST_ID } }));
     await expect(verifyPerUsePayment({}, { userId: USER_ID, featureKey: CHAT_FEATURE_KEY, coinPrice: 50, requestId: REQUEST_ID }))

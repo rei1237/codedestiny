@@ -24,7 +24,8 @@ const EXECUTION_ID = "64b7f2a1c3d4e5f6012345aa";
 const PAYMENT_ID = "64b7f2a1c3d4e5f6012345cc";
 const MERCHANT_UID = "cd-order-v2-001";
 
-let failServiceExecution, runPaymentCancel;
+let failServiceExecution, runPaymentCancel, startServiceExecution, sweepStaleServiceExecutions;
+let hdReport;
 let cancelPortOnePaymentMock;
 let fetchPortOnePaymentMock;
 let executions;
@@ -79,8 +80,15 @@ beforeAll(async () => {
           ([field, value]) => (field === "userId" ? String(doc.userId) === String(value) : String(doc[field]) === String(value)),
         )) || null,
       ),
-      findOneAndUpdate: (filter, update) => {
-        const target = executions.find((doc) => String(doc._id) === String(filter._id) && doc.status === filter.status);
+      findOneAndUpdate: (filter, update, options = {}) => {
+        // _id 없는 호출은 둘뿐이다: startServiceExecution 의 upsert(executionKey)와 타임아웃 스윕의 잠금(status pending).
+        // 이 목은 시각 조건을 보지 않으므로 pending 인 원장은 전부 타임아웃된 것으로 스윕에 잡힌다.
+        let target = executions.find((doc) => (filter._id ? String(doc._id) === String(filter._id)
+          : !filter.executionKey || doc.executionKey === filter.executionKey) && (!filter.status || doc.status === filter.status));
+        if (!target && options.upsert) {
+          target = { _id: EXECUTION_ID, ...update.$setOnInsert };
+          executions.push(target);
+        }
         if (!target) return thenableWithLean(null);
         applySet(target, update);
         return thenableWithLean(target);
@@ -106,6 +114,12 @@ beforeAll(async () => {
       },
     },
     User: { findById: () => thenableWithLean(null), findByIdAndUpdate: () => thenableWithLean(null) },
+    // checkpoint-refund-guard.js 가 환불 전에 저장된 리포트를 읽는다(완료·이어쓰기 가능이면 환불하지 않는다).
+    HumanDesignReport: { findOne: () => ({ select: () => ({ lean: async () => hdReport }) }) },
+  }));
+  // 이용권 사용 증빙 id 만 쓴다(runPassQuotaRefund). 카드 주문에는 그 증빙 행이 없다 — PointHistory 목이 null 을 돌려준다.
+  jest.unstable_mockModule("../../worker/payments/passes.js", () => ({
+    passUsageEvidenceId: (userId, featureKey, requestId) => `pass-use:${userId}:${featureKey}:${requestId}`,
   }));
 
   jest.unstable_mockModule("../../worker/lib/monthly-credit-store.js", () => ({
@@ -126,7 +140,7 @@ beforeAll(async () => {
   }));
 
   jest.unstable_mockModule('../../worker/payments/db.js',()=>({createPaymentContext:x=>x,withPaymentDb:async(_e,_c,fn)=>fn({transaction:async cb=>cb({findOne:async()=>null})})}));
-  ({ failServiceExecution, runPaymentCancel } = await import("../../worker/lib/service-execution-task.js"));
+  ({ failServiceExecution, runPaymentCancel, startServiceExecution, sweepStaleServiceExecutions } = await import("../../worker/lib/service-execution-task.js"));
 });
 
 /** 카드 단건 결제로 열린 실행 1건 + 그 Payment 1건을 세운다. */
@@ -239,4 +253,84 @@ test('parallel attempts for one payment issue a single cancel POST',async()=>{
 test('partial cancellation is not treated as full refund or access revocation',async()=>{
  seed('paid');fetchPortOnePaymentMock.mockResolvedValue({status:'cancelled',rawV2:{status:'PARTIAL_CANCELLED'}});
  expect(await runPaymentCancel({}, {merchantUid:MERCHANT_UID},'failed',executions[0])).toMatchObject({cancelled:false,adminReviewRequired:true});expect(payments[0].status).toBe('paid');
+});
+
+
+// ── 2026-12-06 재발 방지: 휴먼 디자인 카드·간편결제 주문 ────────────────────────────────────────
+// 그 라우트는 실행 원장에 Payment _id(sourceTransactionId)만 남겨, 생성 실패를 확정해도 카드 취소가
+// 찾을 PG 참조가 없어 건너뛰었다(원장 failed/refund_failed, Payment 는 paid 그대로).
+const HD = "human-design-report", HD_REQUEST = "hd-req-001", HD_REPORT_ID = `${HD}:${USER_ID}:inputhash:ko`;
+const HD_PAYMENT_REF = { merchantUid: MERCHANT_UID, impUid: "pg-tx-v2-001" };
+
+/** worker/routes/human-design-report.js openRefundableExecution 이 보내는 모양 그대로 새 원장을 연다. */
+async function openHumanDesign({ payment, reportStatus = "generation_failed" } = {}) {
+  seed("paid");
+  Object.assign(payments[0], { featureKey: HD, requestId: HD_REQUEST });
+  executions = [];
+  hdReport = { status: reportStatus, idempotencyKey: HD_REQUEST, billingRequestId: HD_REQUEST };
+  await startServiceExecution({}, USER_ID, {
+    executionKey: `${HD}:${HD_REQUEST}`, requestId: `${HD}:${HD_REQUEST}`, featureKey: HD, cost: 300,
+    sourceTransactionId: PAYMENT_ID, ...(payment ? { payment } : {}), reportId: HD_REPORT_ID,
+    reportType: "humanDesignPremiumReport", idempotencyKey: HD_REQUEST, metadata: { featureKey: HD, reportId: HD_REPORT_ID },
+  });
+}
+/** 같은 라우트의 refundExecution 이 보내는 모양(즉시 실패·정체 확정 공통). */
+const failHumanDesign = () => failServiceExecution({}, USER_ID, {
+  executionKey: `${HD}:${HD_REQUEST}`, requestId: `${HD}:${HD_REQUEST}`, reportId: HD_REPORT_ID,
+  reasonCode: "human_design_report_generation_failed", reasonMessage: "delivery stuck", failureStage: "generation", forceRefundOnClose: true,
+});
+
+test("휴먼 디자인 카드 주문: PG 참조가 실린 원장은 실패 확정 때 카드 취소가 정확히 1회 나가고, 다시 닫거나 스윕해도 더 나가지 않는다", async () => {
+  await openHumanDesign({ payment: HD_PAYMENT_REF });
+  expect(executions[0]).toMatchObject({ status: "pending", sourceTransactionId: PAYMENT_ID, paymentRef: HD_PAYMENT_REF, merchantUid: MERCHANT_UID });
+
+  const first = await failHumanDesign();
+  expect(first.settlement).toMatchObject({ status: "refunded", paymentResult: { cancelled: true } });
+  expect(cancelPortOnePaymentMock).toHaveBeenCalledTimes(1);
+  expect(cancelPortOnePaymentMock).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+    merchantUid: MERCHANT_UID, checksum: 9900, idempotencyKey: expect.stringContaining(PAYMENT_ID),
+  }));
+  expect(payments[0]).toMatchObject({ status: "cancelled", orderState: "CANCELLED" });
+  expect(executions[0]).toMatchObject({ status: "refunded", refundStatus: "refunded" });
+
+  // 두 번째 실패 신고와 타임아웃 스윕 두 번: 닫힌 원장은 다시 정산하지 않는다.
+  expect(await failHumanDesign()).toMatchObject({ idempotent: true });
+  expect(await sweepStaleServiceExecutions({}, { limit: 5 })).toMatchObject({ scanned: 0, refunded: 0 });
+  expect(await sweepStaleServiceExecutions({}, { limit: 5 })).toMatchObject({ scanned: 0, refunded: 0 });
+  expect(cancelPortOnePaymentMock).toHaveBeenCalledTimes(1);
+});
+
+test("휴먼 디자인 카드 주문: 실패 신고 없이 남은 생성 실패 원장도 스윕이 한 번만 취소한다", async () => {
+  await openHumanDesign({ payment: HD_PAYMENT_REF });
+  expect(await sweepStaleServiceExecutions({}, { limit: 5 })).toMatchObject({ scanned: 1, refunded: 1 });
+  expect(await sweepStaleServiceExecutions({}, { limit: 5 })).toMatchObject({ scanned: 0, refunded: 0 });
+  expect(cancelPortOnePaymentMock).toHaveBeenCalledTimes(1);
+  expect(payments[0].status).toBe("cancelled");
+});
+
+test.each([
+  ["completed", { status: "success", deliveryStatus: "delivered" }],
+  ["partial", { status: "pending" }],
+  ["delivery_pending", { status: "pending" }],
+])("휴먼 디자인 카드 주문: 전달됐거나 저장분이 있는 리포트(%s)는 PG 참조가 있어도 환불하지 않는다", async (reportStatus, ledger) => {
+  await openHumanDesign({ payment: HD_PAYMENT_REF, reportStatus });
+  await failHumanDesign();
+  await sweepStaleServiceExecutions({}, { limit: 2 });
+  expect(cancelPortOnePaymentMock).not.toHaveBeenCalled();
+  expect(payments[0]).toMatchObject({ status: "paid", orderState: "PAID_VERIFIED" });
+  expect(payments[0].metadata?.serviceRefundClaimedAt).toBeUndefined();
+  expect(executions[0]).toMatchObject({ ...ledger, refundStatus: "none" });
+});
+
+test("휴먼 디자인 카드 주문: PG 참조 없이 열린 기존 원장은 소급하지 않는다(취소 0회, 결제 그대로)", async () => {
+  await openHumanDesign();
+  expect(executions[0].paymentRef).toMatchObject({ merchantUid: "", impUid: "" });
+  const result = await failHumanDesign();
+  expect(result.settlement).toMatchObject({ status: "failed", paymentResult: { cancelled: false, skipped: true } });
+  // 같은 요청이 PG 참조와 함께 다시 와도 이미 있는 원장은 바뀌지 않는다($setOnInsert).
+  await startServiceExecution({}, USER_ID, { executionKey: `${HD}:${HD_REQUEST}`, featureKey: HD, sourceTransactionId: PAYMENT_ID, payment: HD_PAYMENT_REF });
+  expect(executions).toHaveLength(1);
+  expect(executions[0].paymentRef).toMatchObject({ merchantUid: "", impUid: "" });
+  expect(cancelPortOnePaymentMock).not.toHaveBeenCalled();
+  expect(payments[0].status).toBe("paid");
 });

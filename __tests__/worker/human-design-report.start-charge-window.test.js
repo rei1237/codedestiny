@@ -235,6 +235,46 @@ test("③ 저장부가 실패하면 즉시 환불하지 않되 만료 스윕이 
   expect(failServiceExecutionMock).not.toHaveBeenCalled();
 });
 
+// 2026-12-06 재발 방지: 카드 주문의 실행 원장에 PG 결제 참조가 없어 생성 실패 때 카드 취소가 건너뛰어졌다.
+const LEDGER_KEYS = ["cost", "executionKey", "featureKey", "idempotencyKey", "metadata", "reportId", "reportType", "requestId", "sourceTransactionId"];
+
+test("카드·간편결제 증빙이면 서버가 읽은 PG 결제 참조를 실행 원장에 함께 싣는다(가격·키는 그대로)", async () => {
+  await handleHumanDesignReportRoutes(startRequest("req-coin"), ENV);
+  const coin = startServiceExecutionMock.mock.calls[0][2];
+  startServiceExecutionMock.mockClear();
+  reports.length = 0; // 같은 차트의 저장본이 있으면 두 번째 /start 는 결제 검사 없이 재열람으로 끝난다.
+  verifyPerUsePaymentMock.mockResolvedValueOnce({ proven: true, source: "payment", transactionId: "64b7f2a1c3d4e5f6012345cc",
+    paymentRef: { merchantUid: "cd-order-hd-1", impUid: "pg-tx-hd-1" } });
+
+  const response = await handleHumanDesignReportRoutes(startRequest("req-card"), ENV);
+
+  expect(response.status).toBe(200);
+  expect(startServiceExecutionMock).toHaveBeenCalledTimes(1);
+  const card = startServiceExecutionMock.mock.calls[0][2];
+  expect(card.payment).toEqual({ merchantUid: "cd-order-hd-1", impUid: "pg-tx-hd-1" });
+  expect(card).toMatchObject({ executionKey: "human-design-report:req-card", sourceTransactionId: "64b7f2a1c3d4e5f6012345cc", cost: coin.cost });
+  expect(Object.keys(card).sort()).toEqual([...LEDGER_KEYS, "payment"].sort());
+  expect(reports[0]).toMatchObject({ accessType: "paid", accessSource: "payment" });
+});
+
+test.each([
+  ["코인", { source: "coin", transactionId: "tx-coin" }],
+  ["월정석", { source: "monthly", transactionId: "tx-monthly" }],
+  ["이용권", { source: "pass", passRefund: { cycleKey: "cycle-1", cost: 300 } }],
+  ["PG 참조가 없는 카드 증빙", { source: "payment", transactionId: "64b7f2a1c3d4e5f6012345cc" }],
+  ["카드가 아닌데 참조가 섞여 온 증빙", { source: "coin", transactionId: "tx-coin", paymentRef: { merchantUid: "stray", impUid: "stray" } }],
+])("%s 통과는 실행 원장에 결제 참조를 싣지 않는다(기존 모양 그대로)", async (_label, proof) => {
+  verifyPerUsePaymentMock.mockResolvedValueOnce({ proven: true, ...proof });
+
+  expect((await handleHumanDesignReportRoutes(startRequest("req-other"), ENV)).status).toBe(200);
+
+  expect(startServiceExecutionMock).toHaveBeenCalledTimes(1);
+  const ledger = startServiceExecutionMock.mock.calls[0][2];
+  expect(Object.keys(ledger).sort()).toEqual(LEDGER_KEYS);
+  expect(ledger.sourceTransactionId).toBe(proof.transactionId || "");
+  expect(ledger.metadata.passRefund).toEqual(proof.passRefund);
+});
+
 test("차감이 없는 통과(관리자 등)는 실행 기록도 환불도 만들지 않는다", async () => {
   verifyPerUsePaymentMock.mockResolvedValueOnce({ proven: true, source: "admin", transactionId: "" });
   calculateHumanDesignChartMock.mockRejectedValue(new Error("ephemeris down"));

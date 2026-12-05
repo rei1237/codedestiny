@@ -201,7 +201,9 @@ async function releaseLock(env, userId, reportId, token) {
 
 // ── 결제 · 환불 ──────────────────────────────────────────────────────────────
 
-async function openRefundableExecution(env, userId, requestId, reportId, transactionId, passRefund) {
+// paymentRef: 카드·간편결제 증빙의 PG 결제 참조(verifyPerUsePayment 가 Payment 문서에서 읽은 값). 원장에 이 값이 있어야
+// 생성 실패 확정 때 공용 환불(runPaymentCancel)이 카드 취소를 건너뛰지 않는다. 새 원장을 만들 때만 기록된다($setOnInsert).
+async function openRefundableExecution(env, userId, requestId, reportId, transactionId, passRefund, paymentRef) {
   // 관리자 통과는 차감이 없으므로 되돌릴 것도 없다. 이용권 통과는 passRefund 가 있으면
   // monthlySpendCoin 을 실제로 차감했다는 뜻이라 되돌릴 것이 있다(2026-09-12 실사고 수정).
   const hasPassRefund = Number(passRefund?.cost) > 0 && Boolean(passRefund?.cycleKey);
@@ -214,6 +216,7 @@ async function openRefundableExecution(env, userId, requestId, reportId, transac
     featureKey: FEATURE_KEY,
     cost: transactionId ? COIN_PRICE : 0,
     sourceTransactionId: transactionId || "",
+    ...(paymentRef ? { payment: paymentRef } : {}),
     reportId,
     reportType: "humanDesignPremiumReport",
     idempotencyKey: requestId,
@@ -411,7 +414,8 @@ async function handleStart(request, env, recoveryAuth = null) {
   //    실행 기록보다 뒤에서 실패하면 sweepStaleServiceExecutions(service-execution-task.js)도
   //    잠글 건이 없어 그냥 지나치고, 차감은 회수 경로 없이 고아로 남는다(2026-09-19 실측).
   const reportId = `${native ? "toss:" : ""}${FEATURE_KEY}:${auth.userId}:${inputHash}:${locale}`;
-  const refundable = native ? false : await openRefundableExecution(env, auth.userId, requestId, reportId, clean(proof.transactionId, 120), proof.passRefund);
+  const refundable = native ? false : await openRefundableExecution(env, auth.userId, requestId, reportId, clean(proof.transactionId, 120), proof.passRefund,
+    proof.source === "payment" ? proof.paymentRef : undefined);
 
   // 🔴 클라이언트가 보낸 차트를 믿지 않는다 — 믿으면 결제 없이도 리포트를 받을 수 있다.
   let calculation = archived?.calculation || null;
