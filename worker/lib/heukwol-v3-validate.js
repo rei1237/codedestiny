@@ -90,7 +90,8 @@ const HAEYO_RULES = [
 ];
 // 이로 끝나는 동사 어간(높이다·줄이다): '이다'를 서술격 조사로 읽으면 '높이에요'가 된다(2차 결함 6).
 const NOUN_DA = /(?:상태|모양|분위기|차례|단계|처지|자세|태도|기세|시기|무대|문제)다$/u;
-const VERB_I_DA = /(높|줄|늘|보|쌓|놓|붙|숙|기울|들|속|녹|끓|섞|엮|묶|꺾|먹|죽|쓰)이다$/u;
+// '들이다'는 대개 복수 명사 + 이다(시간들이다)라 뺀다(3차 실호출 '시간들여요').
+const VERB_I_DA = /(높|줄|늘|보|쌓|놓|붙|숙|기울|속|녹|끓|섞|엮|묶|꺾|먹|죽|쓰)이다$/u;
 // 장면·해석은 '당신'을 쓴다. 연이 칸의 '너'(반말 대명사)를 바꾼다(2차 결함 5·7).
 const YOU_FIXES = [[/(?<![가-힣])너(는|를|의|에게|도|와|랑|한테|만)(?![가-힣])/gu, (_, p) => `당신${p === '는' ? '은' : p === '를' ? '을' : p === '와' ? '과' : p}`], [/(?<![가-힣])네가(?![가-힣])/gu, '당신이'], [/(?<![가-힣])너\s/gu, '당신 ']];
 // 따옴표 안 대사는 그대로 둔다.
@@ -290,7 +291,12 @@ export function heukwolGradeClaimMismatch(sentence, analysis) {
   const domains = DOMAIN_DETECT.filter(([, re]) => re.test(s)).map(([id]) => id);
   if (domains.length !== 1) return null;
   const rs = analysis?.riskScan10, year = analysis?.year;
-  const months = monthsIn(s), years = yearsIn(s, rs), annual = ANNUAL_MARK.test(s);
+  let months = monthsIn(s);
+  const years = yearsIn(s, rs), annual = ANNUAL_MARK.test(s);
+  // 3차 실호출: '2027년 영역별 흐름에서 인간관계는 사주 주의 등급으로 나타나며, 특히 11월 …' — 등급어 앞에 연도·연간 표시만 있고
+  // 달은 모두 등급어 뒤에 나오면 그 등급은 연간 주장이다(달 칸으로 잘못 고치지 않는다).
+  const gi = s.search(/(평이|주의|경계|위험)\s*등급/u);
+  if (months.length && [...s.matchAll(/(?<!음력\s?)(?<![\d~])(\d{1,2})월/gu)].every(m => m.index > gi) && (/20\d\d년/u.test(s.slice(0, gi)) || ANNUAL_MARK.test(s.slice(0, gi)))) months = [];
   let cell = null;
   if (months.length === 1 && !annual && !years.some(y => y !== year)) cell = analysis?.monthsV3?.find(m => m.month === months[0])?.domains?.find(d => d.id === domains[0]);
   else if (!months.length && years.length === 1) cell = rs?.years?.find(y => y.year === years[0])?.domains?.find(d => d.id === domains[0]);

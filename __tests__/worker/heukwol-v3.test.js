@@ -19,7 +19,8 @@ jest.unstable_mockModule('../../worker/lib/auth.js', () => ({ requireAuth: async
 jest.unstable_mockModule('../../worker/lib/db.js', () => ({ connectDb: async () => {}, withMongoRetry: async (_env, run) => run() }));
 jest.unstable_mockModule('../../worker/lib/models.js', () => ({ ServiceExecutionTransaction: Model, ProfileCard: { findOne: () => ({ lean: async () => ({ profileId: 'profile' }) }) }, PointHistory: { findOne: () => ({ lean: async () => null }) } }));
 jest.unstable_mockModule('../../worker/lib/paid-content-read-access.js', () => ({ profileCardSolarBirth: () => ({ ...CUSTOMER }) }));
-jest.unstable_mockModule('../../worker/lib/nakshatra-paid-access.js', () => ({ verifyPerUsePayment: async () => ({ proven: true, source: 'payment', transactionId: 'proof' }) }));
+let paymentChecks = 0;
+jest.unstable_mockModule('../../worker/lib/nakshatra-paid-access.js', () => ({ verifyPerUsePayment: async () => { paymentChecks++; return { proven: true, source: 'payment', transactionId: 'proof' }; } }));
 jest.unstable_mockModule('../../worker/lib/billing-evidence-claim.js', () => ({ claimRequestBillingEvidence: async () => ({ ok: true }) }));
 jest.unstable_mockModule('../../worker/lib/paid-result-revocation.js', () => ({ isStoredPaidResultRevoked: async () => false }));
 jest.unstable_mockModule('../../worker/lib/service-execution-task.js', () => ({
@@ -450,6 +451,40 @@ describe('2차 실호출 결함 1~10 (live2)', () => {
   });
 });
 
+// 2026-12-05 3차(마지막) 실호출(live3) 저장 원문의 결함 문장을 그대로 고정한다.
+describe('3차 실호출 결함 (live3)', () => {
+  test('해요체 교정이 르·ㅂ 불규칙·ㄹ 어간과 복수 명사+이다를 깨지 않는다', () => {
+    const cases = [
+      ['마음의 여유를 잃는 순간, 긴장감이 현실의 갈등으로 표출되기 쉽습니다.', '표출되기 쉬워요.'],
+      ['아무 말도 하지 못하고 내 카드를 먼저 내민다.', '내 카드를 먼저 내밀어요.'],
+      ['제자리에서 잠시 멈춰 서서 가쁜 숨을 고른다.', '가쁜 숨을 골라요.'],
+      ['더 이상 책임을 떠안기 버겁다는 생각이 차오른다.', '생각이 차올라요.'],
+      ['차분하게 손을 움직이는 시간이다.', '손을 움직이는 시간이에요.'],
+      ['서랍을 꾸민다.', '서랍을 꾸며요.'],
+    ];
+    for (const [raw, want] of cases) expect(V.normalizeHeukwolRegister(raw, 'yeoni')).toContain(want);
+    expect(V.fixHeukwolV3Prose('내실을 다지기에 알맞은 시간들이에요.', { year: 2027 })).toBe('내실을 다지기에 알맞은 시간들이에요.');
+    expect(V.fixHeukwolV3Prose('소리를 높이에요.', { year: 2027 })).toBe('소리를 높여요.');
+  });
+  test('모델 오탈자와 근거 이름 낭독을 사람 말로 고친다', () => {
+    const fix = t => V.fixHeukwolV3Prose(t, { year: 2027 });
+    expect(fix('상대가 가벼운투로 다가와 주말 약속을 제안해요.')).toContain('가벼운 투로');
+    expect(fix('일정 조율을 즉흥적으로 약속하지 마기')).toBe('일정 조율을 즉흥적으로 약속하지 말기');
+    expect(fix('여기에 질액궁 주성 없음 자리에 좌보와 우필이 따르고 있어요.')).toContain('주성이 비어 있는 질액궁에 좌보와');
+    expect(fix('1월 인간관계 주의 신호가 가리키는 바와 같이 이번 달은 주의가 필요한 시기예요.')).toMatch(/^1월 인간관계 주의 신호를 보면 이번 달은/);
+    expect(fix('이 기간은 3월 숨 돌릴 때에 해당해요.')).toBe('이 기간은 숨 돌릴 때에 해당해요.');
+    expect(fix('9월 30일 하루만이 9월 30일 숨 돌릴 때에 해당해요.')).toBe('9월 30일 하루만이 숨 돌릴 때에 해당해요.');
+  });
+  test('연간 등급 주장 뒤에 달 경보가 이어져도 달 칸으로 잘못 고치지 않는다', () => {
+    const a = analysis();
+    const s = '2027년 영역별 흐름에서 인간관계는 사주 주의 등급으로 나타나며, 특히 11월 인간관계 경계 신호가 겹치는 시기에는 부탁을 거절하지 못할 수 있어요.';
+    expect(V.heukwolGradeClaimMismatch(s, a)).toBeNull();
+    expect(V.heukwolGradeClaimMismatch(s.replace('사주 주의', '사주 위험'), a)).toEqual({ claimed: '위험', expected: '주의' });
+    expect(V.heukwolGradeClaimMismatch('11월 인간관계는 사주 경계 등급이에요.', a)).toBeNull();
+    expect(V.heukwolGradeClaimMismatch('11월 인간관계는 사주 주의 등급이에요.', a)).toEqual({ claimed: '주의', expected: '경계' });
+  });
+});
+
 describe('3판 라우트·플래그', () => {
   test('플래그가 꺼져 있으면 새 세션은 2판 그대로다(\'true\' 만 켬, 2판 스위치가 꺼지면 1판)', async () => {
     llm = () => null;
@@ -485,6 +520,36 @@ describe('3판 라우트·플래그', () => {
     expect(done.report.totalChars).toBeGreaterThanOrEqual(27 * R.HEUKWOL_V3_CHAPTER_MIN_CHARS);
     const asked = prompts.filter(p => p.includes(QUESTION)).map(promptNo);
     expect([...new Set(asked)].sort((x, y) => x - y)).toEqual([1, 26, 27]);
+    expect(refunds).toBe(0);
+  });
+
+  test('운영 켜기: 켜기 전에 시작한 2판 세션은 2판으로 남고, 끝난 3판 결과 재열람은 LLM·결제 확인 없이 저장본을 돌려준다', async () => {
+    llm = () => null;
+    const v2 = await (await start({}, { ...body, requestId: 'heukwol-v2-before-flag' })).json();
+    expect(meta(v2.id).deliveryPlanVersion).toBe(2);
+    const v2Analysis = structuredClone(meta(v2.id).analysis);
+    await advanceHeukwol(ON, 'owner', v2.id);
+    expect(meta(v2.id).deliveryPlanVersion).toBe(2);
+    expect(meta(v2.id).analysis).toEqual(v2Analysis);
+    expect(prompts.some(p => p.startsWith(R.HEUKWOL_V3_PROMPT_PREFIX))).toBe(false);
+
+    rows.clear(); prompts = []; llm = prompt => goodFor(currentAnalysis(), chapterOf(prompt));
+    const data = await (await start(ON)).json();
+    const done = await drive(ON, data.id);
+    expect(done.status).toBe('completed');
+    expect(done.report.deliveryPlanVersion).toBe(3);
+    const calls = prompts.length, checks = paymentChecks;
+    expect(checks).toBeGreaterThan(0); // 시작 때는 결제 확인을 거친다
+    llm = () => { throw new Error('reopen must not call the LLM'); };
+    const reopen = async env => (await handleHeukwolRoutes(new Request(`https://test.invalid/api/heukwol/result?id=${encodeURIComponent(data.id)}`), env)).json();
+    // 플래그를 다시 꺼도(롤백) 이미 끝난 3판 결과는 그대로 열린다.
+    for (const env of [ON, {}]) {
+      const again = await reopen(env);
+      expect(again.status).toBe('completed');
+      expect(again.report).toEqual(done.report);
+    }
+    expect(prompts.length).toBe(calls);
+    expect(paymentChecks).toBe(checks);
     expect(refunds).toBe(0);
   });
 

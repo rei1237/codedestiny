@@ -33,6 +33,8 @@ export function particleFor(word, particle) {
 const PARTICLE_RE = '(이에요|예요|이라는|라는|이야|으로|이고|이며|이나|이|가|은|는|을|를|과|와|로|야|고|며|나)?';
 
 /* ---------- 활용: 어간 → 해요체·반말 ---------- */
+// ㅂ 불규칙 어간 끝(입·잡·좁·씹·뽑·업·접·굽 같은 규칙 활용은 넣지 않는다).
+const B_IRREGULAR = /(?:스럽|롭|쉽|렵|볍|겁|껍|맙|갑|깝|덥|춥|맵|밉|눕|줍|섭|엽|럽|그립|답|돕|곱)$/u;
 /** 어간(…하, 높이, 먹 …) → 반말 어미형(해, 높여, 먹어). */
 export function banmalFromStem(stem) {
   const s = String(stem || '');
@@ -40,6 +42,14 @@ export function banmalFromStem(stem) {
   if (!isSyl(last)) return s;
   if (last === '하') return `${head}해`;
   const p = parts(last);
+  // 3차 실호출(live3): 르 불규칙(고르→골라, 차오르→차올라)·ㅂ 불규칙(쉽→쉬워, 돕→도와)
+  if (last === '르' && isSyl(head.slice(-1))) {
+    const pv = parts(head.slice(-1)), bright = [J.a, J.o].includes(pv.jung);
+    if (/(?:따|치|들)$/u.test(head)) return head + (bright ? '라' : '러'); // 으 탈락(따라·치러·들러)
+    if (/^(?:이|푸)$/u.test(head)) return `${s}러`; // 러 불규칙(이르러·푸르러)
+    if (!pv.jong) return head.slice(0, -1) + make(pv.cho, pv.jung, JONG.l) + (bright ? '라' : '러');
+  }
+  if (p.jong === JONG.b && B_IRREGULAR.test(s)) return head + make(p.cho, p.jung) + (/(?:돕|곱)$/u.test(s) ? '와' : '워');
   if (p.jong) return s + ([J.a, J.o].includes(p.jung) ? '아' : '어');
   switch (p.jung) {
     case J.o: return head + make(p.cho, J.wa);
@@ -76,6 +86,7 @@ export function stemOfEnding(core) {
   if ((m = c.match(/^(.*)([가-힣])다$/u))) {
     const x = m[2]; if (!isSyl(x) || NOT_VERB_N.has(x)) return null;
     if (x === '든') return `${m[1]}들`; // 든다(들다: 꺼내든다·만든다)는 ㄹ 탈락
+    if (x === '민' && /(?:^|\s|내|떠|들이)$/u.test(m[1])) return `${m[1]}밀`; // 내민다(내밀다)·민다(밀다). 꾸민다는 그대로
     const p = parts(x);
     return p.jong === JONG.n ? m[1] + make(p.cho, p.jung) : null;
   }
@@ -128,14 +139,16 @@ export const HEUKWOL_V3_LABEL_SPEECH = Object.freeze([
     (_, n, d, g, grade, p) => withParticle(g === '평이' ? `${n}월 ${d} 흐름` : `${n}월 ${d} ${g} ${grade ? '등급' : '신호'}`, p)],
   [new RegExp(`(\\d{1,2})월\\s*사주\\s*월운\\s*${PILLAR}${PARTICLE_RE}`, 'gu'), (_, _n, pillar, p) => withParticle(`${pillar}월`, p)],
   [/(\d{1,2})월\s*자미두수\s*(음력\s*\d{1,2}월(?:\(윤달\))?)/gu, '$2'],
-  [/(\d{1,2})월\s*숨\s*돌릴\s*구간/gu, '숨 돌릴 구간'],
+  [/(\d{1,2})월(?:\s*\d{1,2}일)?\s*숨\s*돌릴\s*(구간|때)/gu, '숨 돌릴 $2'],
+  // 3차 실호출: '질액궁 주성 없음 자리에' → '주성이 비어 있는 질액궁에'
+  [/([가-힣]{1,3}궁)\s*주성\s*없음(?:\s*자리)?/gu, '주성이 비어 있는 $1'],
   // '2027~2036년 가장 조심할 해 2031년·2034년·2035년 목록에서 꼽히는 세 해는' → '가장 조심할 세 해인 2031년·2034년·2035년은'
   [new RegExp(`(?:\\d{4}~\\d{4}년\\s*)?가장\\s*조심할\\s*해\\s*((?:\\d{4}년[·,\\s]*)+?)\\s*목록(?:에서|에|상)?\\s*(?:꼽히는|꼽힌|든|나온)?\\s*(?:세\\s*해)?${PARTICLE_RE}`, 'gu'),
     (_, years, p) => withParticle(`가장 조심할 세 해인 ${years.trim().replace(/[·,\s]+$/u, '')}`, p)],
   [/\d{4}~\d{4}년\s*가장\s*조심할\s*해\s*(?:분석|목록)(?:에서|에|상)?/gu, '10년 흐름에서'],
   [/(\d{4})년\s*연간\s*등급과\s*(\d{4})년\s*연간\s*등급/gu, '$1년과 $2년 연간 등급'],
   [/(\d{4})년\s*연간\s*등급(?:에|에서|이|을|으로)?\s*(?:나타나듯|볼\s*수\s*있듯|보이듯|보여\s*주듯|드러나듯|가리키듯)(?:이)?/gu, '$1년 흐름을 보면'],
-  [/(등급|신호|흐름|구간|경보)(?:이|가|에|에서|을|를)?\s*(?:나타나듯|볼\s*수\s*있듯|보이듯|보여\s*주듯|드러나듯|가리키듯)(?:이)?/gu, (_, w) => `${withParticle(w, '을')} 보면`],
+  [/(등급|신호|흐름|구간|경보)(?:이|가|에|에서|을|를)?\s*(?:나타나듯|볼\s*수\s*있듯|보이듯|보여\s*주듯|드러나듯|가리키듯|가리키는\s*바와\s*같이)(?:이)?/gu, (_, w) => `${withParticle(w, '을')} 보면`],
   // '2027년 한 해를 맡은 질액궁에는 2027년 한 해 화기 거문이 전택궁에' — 운의 중심 자리와 화기 자리를 섞지 않게 나눈다.
   [/(\d{4})년\s*한\s*해를\s*맡은\s*([가-힣]{1,3}궁)(?:에는|에선|에서는)\s*/gu, (_, y, palace) => `${y}년 운의 중심 자리는 ${withParticle(palace, '이고')}, `],
   [/한\s*해를\s*맡은/gu, '운의 중심 자리인'],
@@ -158,7 +171,9 @@ export function rewriteHeukwolLabelSpeech(text) {
 /* ---------- 오탈자 (결함 6) ---------- */
 const VERB_I_STEMS = ['높이', '줄이', '늘이', '보이', '쌓이', '놓이', '붙이', '숙이', '기울이', '들이', '속이', '녹이', '끓이', '섞이', '엮이', '묶이', '꺾이', '먹이', '죽이', '쓰이', '바뀌'];
 export const HEUKWOL_V3_TYPO_FIXES_2 = Object.freeze([
-  [new RegExp(`(${VERB_I_STEMS.join('|')})에요`, 'gu'), (_, stem) => haeyoFromStem(stem)],
+  // '들이에요'는 대개 복수 명사 + 이에요(시간들이에요)라 동사로 고치지 않는다(3차 실호출 '시간들여요').
+  [new RegExp(`(${VERB_I_STEMS.filter((v) => v !== '들이').join('|')})에요`, 'gu'), (_, stem) => haeyoFromStem(stem)],
+  [/하지\s*마기(?![가-힣])/gu, '하지 말기'], [/([가-힣](?:운|은|는|던))투(?=로|가|를|에)/gu, '$1 투'],
   [/보예요/gu, '봐요'], [/역연한/gu, '역력한'], [/역연히/gu, '역력히'],
   [/작장(?=을|를|이|은|하|해)/gu, '작성'],
   [/(들어|나|돌아|다가|찾아|넘어|내려|올라|걸어|뛰어)오\s(?=[가-힣])/gu, '$1와 '],
