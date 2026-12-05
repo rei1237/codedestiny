@@ -4,7 +4,7 @@ import { engineFactPrompt } from './engine-fact-snapshot.js';
 import { FUSION_PREMIUM_VERSION, FUSION_DOMAIN_CHAPTERS, FUSION_DEPTH_CHAPTERS, FUSION_NARRATOR_BY_KEY, isPremiumFusion, isDomainFusion, premiumGroupTarget, premiumLengthFor, premiumTargetsFor } from "../../lib/fusion-premium-report.js";
 import { fusionLocaleLengthScale, FUSION_EXPERT_VERSION, FUSION_SYSTEM_KEYS, buildFusionEvidenceCrossCheck, fusionEvidenceReferences } from "./fusion-expert-contract.js";
 import { fusionVoiceText, fusionCouncilVoiceText, fusionCouncilSpeakerStyleLines, FUSION_COUNCIL_V3_VOICE_COMMON } from "./expert-character-persona-text.js";
-import { isFusionCouncilV3, councilDepthTail, COUNCIL_OPINION_SCHEMA, COUNCIL_SCHEMA, COUNCIL_SPEAKERS, COUNCIL_LIMITS, councilStageOneTail, councilIntegrationTail, councilVerdictTail, councilFocusLines, fusionCouncilEvidenceFor, councilV3ContentDescriptor, councilV3BodyDescriptor, councilV3VerdictPartDescriptor, COUNCIL_V3_BODY_INSTRUCTION, COUNCIL_V3_SUBCHAPTER_MIN, COUNCIL_V3_VERDICT_PARTS } from "../../lib/fusion-council/council-v3.mjs";
+import { isFusionCouncilV3, councilDepthTail, COUNCIL_OPINION_SCHEMA, COUNCIL_SCHEMA, COUNCIL_SPEAKERS, COUNCIL_LIMITS, councilStageOneTail, councilIntegrationTail, councilVerdictTail, councilFocusLines, fusionCouncilEvidenceFor, councilV3ContentDescriptor, councilV3ParagraphDescriptor, councilV3VerdictPartDescriptor, councilV3StringPartDescriptor, councilV3SubchapterCount, councilV3ParagraphCount, councilV3PartCount, COUNCIL_V3_STRING_PART_KEYS, COUNCIL_V3_BODY_INSTRUCTION, COUNCIL_V3_VERDICT_PARTS } from "../../lib/fusion-council/council-v3.mjs";
 import { COUNCIL_DOMAINS, OPINION_STANCES, OPINION_STRENGTHS } from "../../lib/fusion-council/opinion-schema.mjs";
 import { sajuTemperamentPromptLines } from './saju-temperament.js';
 import { expertSubchapterPromptLines } from './expert-subchapter-prompt.js';
@@ -1070,7 +1070,7 @@ function fusionCouncilV3Tail(context, group, prior, referenceDate) {
  *    의견·회의를 더한 뒤 이 예산을 넘으면 소챕터 근거 경로 enum 을 프롬프트 목록으로 옮긴다.
  */
 export const FUSION_COUNCIL_V3_ENUM_CHAR_BUDGET = 1500;
-function fusionCouncilV3Schema(geminiSchema, group) {
+function fusionCouncilV3Schema(geminiSchema, group, context) {
   for (const system of group.stage === 1 ? fusionSignalSystems(group) : []) {
     const opinions = geminiSchema.properties[`${system}Section`]?.properties?.opinions;
     if (!opinions) continue;
@@ -1079,12 +1079,23 @@ function fusionCouncilV3Schema(geminiSchema, group) {
     opinions.items.properties.stance.enum = [...OPINION_STANCES];
     opinions.items.properties.strength.enum = [...OPINION_STRENGTHS];
   }
-  // 소챕터 body 를 받는 장은 최소 3개를 요구한다(본문을 한 소챕터에 몰아 짧게 끝내지 않게). 근거 조각도 같다.
-  for (const property of Object.values(geminiSchema.properties || {})) {
+  // 🔴 2026-12-05 실호출: 분량은 글자 수 지시가 아니라 항목 수로 정한다 — 장 목표에서 소챕터 수·소챕터당 문단 수·
+  //    근거/요약/맺음 조각 수를 계산해 minItems 로 건다(최대 개수는 걸지 않는다 — "too many states" 여유).
+  const targets = premiumTargetsFor(context);
+  for (const key of group.keys) {
+    const target = targets[key];
+    if (!target) continue;
+    const property = geminiSchema.properties?.[key];
     const chapters = property?.properties?.subchapters;
-    if (chapters?.items?.properties?.body) chapters.minItems = COUNCIL_V3_SUBCHAPTER_MIN;
+    const paragraphs = chapters?.items?.properties?.paragraphs;
+    if (paragraphs) {
+      chapters.minItems = councilV3SubchapterCount(target);
+      paragraphs.minItems = councilV3ParagraphCount(target);
+    }
     const parts = property?.properties?.rationaleParts;
-    if (parts) { parts.minItems = COUNCIL_V3_VERDICT_PARTS; parts.maxItems = COUNCIL_V3_VERDICT_PARTS + 1; }
+    if (parts) parts.minItems = councilV3PartCount(target, COUNCIL_V3_VERDICT_PARTS);
+    const stringParts = geminiSchema.properties?.[`${key}Parts`];
+    if (stringParts) stringParts.minItems = councilV3PartCount(target, 2);
   }
   const council = geminiSchema.properties.council;
   if (council) {
@@ -1115,22 +1126,29 @@ function buildExpertGroupPrompt(context, group, prior, extraInstruction, schemaI
       if (!responseSchema[key]?.content) continue;
       responseSchema[key].subchapters = [{ title: "string (고객 질문에 맞춘 소제목)", start: "number (content를 빈 줄로 나눈 문단의 시작 인덱스, 0부터)", end: "number (마지막 문단 다음 인덱스)", questionIds: ["string (상담 계획의 q1 등)"], evidenceKeys: ["string (제공된 근거 경로)"], artKey: `string (${subchapterArtKey(group, key)})` }];
     }
-    // v3(2026-12-05): 장 본문을 한 필드로 받지 않고 소챕터별 body 로 받는다 — 서버가 content·start/end 를 조립한다
-    // (assembleCouncilV3Section). 최종 판정 근거도 조각으로 받는다. v2 스키마는 바이트 그대로다.
+    // v3(2026-12-05): 장 본문을 한 필드로 받지 않고 소챕터별 문단 배열(paragraphs)로 받는다 — 서버가 content·start/end 를
+    // 조립한다(assembleCouncilV3Section). 최종 판정 근거·요약·맺음도 문단 조각으로 받는다. 항목 수는 fusionCouncilV3Schema.
+    // v2 스키마는 바이트 그대로다.
     if (councilV3) {
       const targets = premiumTargetsFor(context);
-      for (const key of group.keys) {
-        const section = responseSchema[key];
+      const reordered = {};
+      for (const [key, section] of Object.entries(responseSchema)) {
+        if (targets[key] && COUNCIL_V3_STRING_PART_KEYS.includes(key) && typeof section === "string") {
+          reordered[`${key}Parts`] = [councilV3StringPartDescriptor(key)];
+          continue;
+        }
+        reordered[key] = section;
         if (!targets[key] || !section || typeof section !== "object") continue;
         if (section.content && Array.isArray(section.subchapters)) {
           const { title, questionIds, evidenceKeys, artKey } = section.subchapters[0];
           delete section.content;
-          section.subchapters = [{ title, body: councilV3BodyDescriptor(targets[key]), questionIds, evidenceKeys, artKey }];
+          section.subchapters = [{ title, paragraphs: [councilV3ParagraphDescriptor()], questionIds, evidenceKeys, artKey }];
         } else if (key === "finalVerdict" && section.rationale) {
           delete section.rationale;
-          section.rationaleParts = [councilV3VerdictPartDescriptor(targets[key])];
+          section.rationaleParts = [councilV3VerdictPartDescriptor()];
         }
       }
+      responseSchema = reordered;
     }
   }
   // V2 comparisons use referenced conclusions; no generated score chart.
@@ -1224,7 +1242,7 @@ function buildExpertGroupPrompt(context, group, prior, extraInstruction, schemaI
   }
   // 🔴 v3 지시는 userPrompt 맨 끝에만 붙인다 — 접두사·v2 바이트는 그대로다.
   if (councilV3) {
-    fusionCouncilV3Schema(geminiSchema, group);
+    fusionCouncilV3Schema(geminiSchema, group, context);
     // 의견·회의 enum 을 더한 뒤 다시 예산을 잰다(v2 예산 검사는 그 전에 돈다).
     if (fusionGeminiSchemaEnumChars(geminiSchema) > FUSION_COUNCIL_V3_ENUM_CHAR_BUDGET) {
       const references = new Set();

@@ -1554,7 +1554,7 @@ export async function generateFusionFortuneWithRealLLM({
     // 🔴 검증·분량 계수보다 **먼저** 공백 런을 접는다. 안 접으면 공백만 9만 자인 본문이 그룹
     //    검증을 통과해 총 분량 상한을 넘기고, 유료 사용자에게 품질 저하 고지가 나간다(8차 실측).
     // v3: 소챕터 body·근거 조각을 content·rationale 로 먼저 조립한다(공백 정규화·검증은 조립된 본문을 본다).
-    const rawPicked = isFusionCouncilV3(context) ? assembleCouncilV3Response(pickKeys(parsed.value, group.keys)) : pickKeys(parsed.value, group.keys);
+    const rawPicked = isFusionCouncilV3(context) ? pickKeys(assembleCouncilV3Response(parsed.value), group.keys) : pickKeys(parsed.value, group.keys);
     const picked = normalizeFusionProseWhitespace(rawPicked);
     if (appliedHistory && typeof picked.finalVerdict?.rationale === "string") {
       group.keys.forEach(key => personalizedKeys.add(key));
