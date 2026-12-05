@@ -46,7 +46,8 @@ type Pdf = InstanceType<typeof import('jspdf').jsPDF>;
 /** 조판만 한다(내려받기·요청 없음). 검수 스크립트가 같은 함수로 쪽수를 잰다. */
 export function typesetHeukwolV3(pdf: Pdf, fonts: PdfFonts, report: HeukwolV3Report, art: Art) {
   const a = report.analysis, chapters = report.chapters;
-  const writer = createTypesetWriter(pdf, fonts, { accent: C.rose, title: C.ink, body: C.ink, gold: C.rose });
+  // muted 도 흑월 토큰으로 준다(기본 인쇄 회색은 종이 위 4.47:1 이라 부록 맺음 각주가 4.5:1 에 못 미쳤다).
+  const writer = createTypesetWriter(pdf, fonts, { accent: C.rose, title: C.ink, body: C.ink, gold: C.rose, muted: C.muted });
   const lh = (pt: number, f = 1.7) => lineHeightMm(pt, f);
   const color = (rgb: Rgb) => pdf.setTextColor(rgb[0], rgb[1], rgb[2]);
   const fill = (rgb: Rgb) => pdf.setFillColor(rgb[0], rgb[1], rgb[2]);
@@ -85,14 +86,16 @@ export function typesetHeukwolV3(pdf: Pdf, fonts: PdfFonts, report: HeukwolV3Rep
       rest = rest.slice(take); first = false;
     }
   }
-  const voiceHead = (voice: 'yeoni' | 'neo') => {
-    writer.ensureSpace(30);
+  // keepMm: 이름 줄과 함께 이 쪽에 있어야 할 첫 블록 높이(이름과 아바타만 쪽 끝에 남지 않게).
+  const VOICE_HEAD_MM = 13;
+  const voiceHead = (voice: 'yeoni' | 'neo', keepMm = PROSE_LINE * 2) => {
+    writer.ensureSpace(VOICE_HEAD_MM + keepMm);
     const y = writer.y, img = art[voice];
     if (img) { try { pdf.addImage(img, 'JPEG', X, y - 3.5, 10, 10); } catch { /* 이름은 남긴다 */ } }
     const x = X + (img ? 13 : 0);
     font(12, fonts.title); color(voice === 'neo' ? C.neo : C.rose); pdf.text(voices[voice].name, x, y + 0.6);
     font(8.5); color(C.muted); pdf.text(voices[voice].role, x + pdf.getTextWidth(voices[voice].name) * 12 / 8.5 + 3, y + 0.6);
-    writer.space(10);
+    writer.space(VOICE_HEAD_MM); // 아바타(10mm) 아래와 첫 상자 사이 여백을 둔다
   };
   // 본문은 10pt·행간 1.6. 문단 첫머리는 두 줄 이상 남을 때만 시작한다(쪽 끝 외톨이 줄 방지).
   const PROSE_PT = 10, PROSE_LINE = lh(PROSE_PT, 1.6);
@@ -117,20 +120,26 @@ export function typesetHeukwolV3(pdf: Pdf, fonts: PdfFonts, report: HeukwolV3Rep
   stroke(C.gold, 0.4); pdf.line(X, y, X + W, y);
   write(conclusionLines, X + 4, y + 3, 12, C.nightInk, 1.7, fonts.title);
   y = bandH + 10;
+  const coverLists = [
+    { heading: '먼저 대비할 영역', rows: verdict.areas.map(x => ({ label: x.title, grade: x.grade, note: x.note })) },
+    { heading: '가장 무거운 달', rows: verdict.months.map(x => ({ label: `${x.month}월`, grade: x.grade, note: x.areas.join('·') })) },
+    { heading: '10년 안에서 단단히 준비할 해', rows: verdict.years.map(x => ({ label: `${x.year}년`, grade: x.grade, note: `${x.areas.join('·')}${x.cross ? ' · 두 체계 교차' : ''}` })) },
+  ];
+  // 등급 배지와 설명은 세 목록 모두 같은 열에 세운다(이름 길이마다 들쭉날쭉하던 배지).
+  font(10.5);
+  const labelW = Math.max(0, ...coverLists.flatMap(l => l.rows.map((row, i) => pdf.getTextWidth(`${i + 1}. ${row.label}`))));
+  const badgeX = X + 6 + labelW, noteX = badgeX + 14;
   const listBlock = (heading: string, rows: { label: string; grade: string; note: string }[]) => {
     font(10.5, fonts.title); color(C.rose); pdf.text(heading, X, y + 4); y += 8;
     rows.forEach((row, i) => {
       font(10.5); color(C.ink); pdf.text(`${i + 1}. ${row.label}`, X + 2, y + 4);
-      const w = pdf.getTextWidth(`${i + 1}. ${row.label}`);
-      chip(row.grade, X + 6 + w, y + 0.6, GRADE_LEVEL[row.grade] ?? 1);
-      font(9); color(C.muted); pdf.text(row.note, X + 26 + w, y + 4);
+      chip(row.grade, badgeX, y + 0.6, GRADE_LEVEL[row.grade] ?? 1);
+      font(9); color(C.muted); pdf.text(row.note, noteX, y + 4);
       y += 7;
     });
     y += 4;
   };
-  listBlock('먼저 대비할 영역', verdict.areas.map(x => ({ label: x.title, grade: x.grade, note: x.note })));
-  listBlock('가장 무거운 달', verdict.months.map(x => ({ label: `${x.month}월`, grade: x.grade, note: x.areas.join('·') })));
-  listBlock('10년 안에서 단단히 준비할 해', verdict.years.map(x => ({ label: `${x.year}년`, grade: x.grade, note: `${x.areas.join('·')}${x.cross ? ' · 두 체계 교차' : ''}` })));
+  for (const list of coverLists) listBlock(list.heading, list.rows);
   if (verdict.timeline.length) {
     font(10.5, fonts.title); color(C.rose); pdf.text('대운과 대한', X, y + 4); y += 8;
     for (const t of verdict.timeline) { const lines = split(`${t.system} · 지금 ${t.now}${t.next ? ` → 다음 ${t.next}` : ''}`, 9.5, W - 4); y += write(lines, X + 2, y, 9.5, C.ink); }
@@ -206,51 +215,69 @@ export function typesetHeukwolV3(pdf: Pdf, fonts: PdfFonts, report: HeukwolV3Rep
     previousPart = part;
     mark(cleanTerms(c.title));
     if (c.fallback) card(split('이 장은 문장 생성이 끝나지 않아 저장된 계산 근거로만 정리했어요. 근거와 대응은 다른 장과 같은 기준이에요.', 9, W - 9), { pt: 9, ink: C.muted, border: C.gold, head: { text: '근거 기반 요약', rgb: C.rose } });
-    monthBlock(c);
-    card(split(cleanTerms(c.warning), 10.5, W - 24, fonts.title), { pt: 10.5, f: 1.65, bg: C.quote, ink: C.quoteInk, family: fonts.title, indent: 16, art: art.moon, head: { text: '흑월의 예고', rgb: C.quoteHead }, pad: 4.5, gap: 4 });
+    // 달 머리 상자가 쪽 끝에 홀로 남지 않게 흑월의 예고 상자와 함께 둔다.
+    const warningLines = split(cleanTerms(c.warning), 10.5, W - 24, fonts.title);
+    monthBlock(c, Math.min(fullPage / 2, 9 + lh(8.5, 1.6) + 1.5 + warningLines.length * lh(10.5, 1.65)));
+    card(warningLines, { pt: 10.5, f: 1.65, bg: C.quote, ink: C.quoteInk, family: fonts.title, indent: 16, art: art.moon, head: { text: '흑월의 예고', rgb: C.quoteHead }, pad: 4.5, gap: 4 });
     voiceHead('yeoni'); paragraphs(c.interpretation);
     if (c.scene) card(split(cleanTerms(c.scene), 9.5, W - 9), { pt: 9.5, f: 1.55, bg: C.blush, ink: C.ink, head: { text: '연이가 그려 본 장면', rgb: C.rose }, split: true });
     // 질문 카드가 체크리스트 뒤에 홀로 다음 쪽으로 넘어가지 않게 둘을 함께 둔다.
     const linkLines = c.questionLink ? split(cleanTerms(c.questionLink), 9.5, W - 9) : null;
     const linkH = linkLines ? 9 + lh(8.5, 1.6) + 1.5 + linkLines.length * lh(9.5, 1.6) + 4 : 0;
     const checks = (c.checkpoints || []).map(cleanTerms);
-    voiceHead('neo'); strategyGrid(c, checks.length ? checkListHeight(checks) + linkH : 0);
+    const keepAfterGrid = checks.length ? checkListHeight(checks) + linkH : 0;
+    voiceHead('neo', strategyFirstRowHeight(c, keepAfterGrid)); strategyGrid(c, keepAfterGrid);
     if (checks.length) checkList(checks, linkH);
     if (linkLines) card(linkLines, { pt: 9.5, f: 1.6, ink: C.ink, border: C.gold, head: { text: '내 질문과 이어 보기', rgb: C.rose } });
   }
 
-  function monthBlock(c: HeukwolV3Chapter) {
+  function monthBlock(c: HeukwolV3Chapter, keepWith = 0) {
     const month = chapterMonth(c); const h = month ? monthHeader(a.monthsV3?.find(m => m.month === month)) : null;
     if (!h) return;
     // 경보·숨 돌릴 틈·이달 영역을 글자 칩으로 흘려 놓는다(색만으로 구분하지 않게 등급·기간을 글로 적는다).
     const alertDomains = new Set(h.alerts.map(x => x.title));
     const chips = [
       ...h.alerts.map(x => ({ text: `${x.title} ${x.grade}${x.cross ? '·교차' : ''} ${x.period}`, level: x.level })),
-      ...(h.breather ? [{ text: `숨 돌릴 틈 ${h.breather.period}`, level: 0 }] : []),
+      ...(h.breather ? [{ text: `숨 돌릴 틈 ${h.breather.period}`, level: 0, breather: true }] : []),
       ...h.domains.filter(d => !alertDomains.has(d.title)).map(d => ({ text: `${d.title} ${d.grade}${d.cross ? '·교차' : ''}`, level: d.level })),
     ];
-    font(8); const placed: { text: string; level: number; x: number; row: number }[] = [];
+    font(8); const placed: { text: string; level: number; x: number; row: number; breather?: boolean }[] = [];
     let cx = 0, row = 0; const maxW = W - 9;
     for (const ch of chips) { const w = pdf.getTextWidth(ch.text) + 4; if (cx && cx + w > maxW) { row++; cx = 0; } placed.push({ ...ch, x: cx, row }); cx += w + 2; }
     const height = 21 + (chips.length ? (row + 1) * 6.6 : 0);
-    if (height > room()) writer.newPage();
+    if (height + keepWith > room()) writer.newPage();
     const top = writer.y - 4; fill(C.cream); pdf.roundedRect(X, top, W, height, 2, 2, 'F');
     font(11, fonts.title); color(C.ink); pdf.text(`${h.month}월`, X + 4.5, top + 8);
     chip(h.grade, X + 18, top + 3.6, h.level, 8.5);
     font(8.5); color(C.muted); pdf.text(`${h.period} · 한국 표준시`, X + 36, top + 8);
     const barY = top + 12, barW = W - 9; fill(C.paper); stroke(C.line); pdf.roundedRect(X + 4.5, barY, barW, 3.6, 1, 1, 'FD');
-    if (h.breather?.span) { fill(C.blush); pdf.rect(X + 4.5 + (barW * h.breather.span.left) / 100, barY + 0.3, (barW * h.breather.span.width) / 100, 3, 'F'); }
+    if (h.breather?.span) { fill(C.neo); /* 화면 .breather 와 같은 색. blush 는 종이 위 1.1:1 이라 안 보였다 */ pdf.rect(X + 4.5 + (barW * h.breather.span.left) / 100, barY + 0.3, (barW * h.breather.span.width) / 100, 3, 'F'); }
     [...h.alerts].sort((p, q) => p.level - q.level).forEach(x => { if (!x.span) return; fill(x.level >= 3 ? C.rose : C.goldDeep); pdf.rect(X + 4.5 + (barW * x.span.left) / 100, barY + 0.3, (barW * x.span.width) / 100, 3, 'F'); });
-    for (const p of placed) chip(p.text, X + 4.5 + p.x, barY + 6.4 + p.row * 6.6, p.level, 8);
+    for (const p of placed) {
+      const cy = barY + 6.4 + p.row * 6.6, w = chip(p.text, X + 4.5 + p.x, cy, p.level, 8);
+      // 막대의 숨 돌릴 틈 색과 칩을 잇는다(화면 범례 점과 같은 역할).
+      if (p.breather) { stroke(C.neo, 0.5); pdf.roundedRect(X + 4.5 + p.x, cy, w, 8 * PT_TO_MM + 2.4, 1.2, 1.2, 'S'); }
+    }
     writer.space(height + 4);
+  }
+  function strategyCells(c: HeukwolV3Chapter) {
+    const plan = c.strategyPlan;
+    return plan ? STRATEGY_CELLS.filter(cell => plan[cell.key]).map(cell => ({ ...cell, lines: split(cleanTerms(plan[cell.key]), 8.8, (W - 4) / 2 - 7) })) : [];
+  }
+  function strategyRowHeight(pair: { lines: string[] }[]) { return 8.5 + Math.max(...pair.map(p => p.lines.length)) * lh(8.8, 1.5); }
+  /** 네오 이름 줄과 함께 둘 첫 줄 높이. 한 줄짜리 격자면 뒤에 붙는 상자까지 함께 잰다. */
+  function strategyFirstRowHeight(c: HeukwolV3Chapter, keepWith: number) {
+    const cells = strategyCells(c);
+    if (!cells.length) return PROSE_LINE * 2;
+    return strategyRowHeight(cells.slice(0, 2)) + (cells.length <= 2 ? keepWith : 0);
   }
   /** keepWith: 마지막 줄과 함께 다음 쪽으로 가야 할 뒤 블록 높이("다시 확인할 기준" 상자가 홀로 넘어가지 않게). */
   function strategyGrid(c: HeukwolV3Chapter, keepWith = 0) {
     const plan = c.strategyPlan;
     if (!plan) { paragraphs(c.strategy); return; }
-    const cells = STRATEGY_CELLS.filter(cell => plan[cell.key]).map(cell => ({ ...cell, lines: split(cleanTerms(plan[cell.key]), 8.8, (W - 4) / 2 - 7) }));
+    const cells = strategyCells(c);
     for (let i = 0; i < cells.length; i += 2) {
-      const pair = cells.slice(i, i + 2), rowH = 8.5 + Math.max(...pair.map(p => p.lines.length)) * lh(8.8, 1.5);
+      const pair = cells.slice(i, i + 2), rowH = strategyRowHeight(pair);
       if (rowH + (i + 2 >= cells.length ? keepWith : 0) > room()) writer.newPage();
       const top = writer.y - 4;
       pair.forEach((p, j) => {
