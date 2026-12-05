@@ -1,7 +1,7 @@
 ---
-status: in-progress
-updated: 2026-12-04
-next: B4 실호출 — 사용자 1회 승인 대기(명령: node scripts/heukwol-v3-golden.mjs --live --out "D:\Development\Temp\claude\40e1d9fc07e84b89\9a4d44de-af8a-4875-8919-fd226c275a7c\scratchpad\live" --env-file "D:\Development\codedestiny-worktrees\heukwol-v3-reliability-20261203-144816\.env" --approve=38308bcfe422ed58)
+status: done
+updated: 2026-12-05
+next: 없음 — 실호출 3회로 종료(마지막 3차 2026-12-05). 결과는 heukwol-v3-reliability-2026-12-03.md "3차 실호출 + 운영 반영"
 ---
 
 # 흑월 v3 골든 5종 채점 (B4, 2026-12-03)

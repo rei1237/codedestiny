@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-05
-next: v3 2차 품질 수정 완료 — 사용자: 3차 실호출 1회 승인 여부·v3 플래그
+next: 메인 세션 — origin/main 이 승인 시점(5e288d9298) 이후 다른 세션 커밋 6개로 이동해 production dispatch 보류. 사용자 범위 재확인 후 dispatch 1회
 ---
 
 # 흑월 신뢰성 보강 + v3 재설계 + 결과 UI 개편 (2026-12-03)
@@ -63,6 +63,7 @@ next: v3 2차 품질 수정 완료 — 사용자: 3차 실호출 1회 승인 여
 - [x] B4 월 등급 보정 risk-2 (2026-12-04, 사용자 결정 "월 임계값 먼저 보정", `d10d99fa94`): 월 평이/주의/경계/위험 합계 0/1/19/40 → 13/16/26/5, 새 토큰 `38308bcfe422ed58`
 - [x] B4 실호출 1회 → 전문+PDF 전달 → 사용자 "오케이"(2026-12-04, 아래 "B4 실호출 + 출시 승인" 절)
 - [x] v3 2차 품질 수정(live2 결함 1~11, 2026-12-05, 아래 절)
+- [x] 3차(마지막) 실호출·결정적 교정·v3 플래그 ON 커밋·main push (2026-12-05, 아래 "3차 실호출 + 운영 반영" 절)
 - [ ] 출시: main merge → sync:public → check:pre-push → push → CI 녹색 → (OK 후) production dispatch 1회 → v3·fallback 플래그 질문 → 정리(워크트리 배수, 이 문서 done)
 
 ## 결과 기록
@@ -252,6 +253,16 @@ next: v3 2차 품질 수정 완료 — 사용자: 3차 실호출 1회 승인 여
 - 골든 mock 5종(networkCalls 0): 전부 27/27 전달·실패 0. v3-clean strict/relaxed/final = 19~21/6~8/0, v3-defect 1/22/4, v2 불변(27/0/0). callBudget 27×3=81 불변.
 - PDF(실측, 교정된 live2 report 를 mock dev 서버 `?result=heukwol:golden-live` 의 PDF 버튼으로 받음): 43쪽→43쪽, 빈 쪽 0, 3줄 이하 쪽 0, 화자 머리 고아 p25→0, 달 머리 상자 고아 p27·p34→0. visual-checker 5항목 PASS(6쪽 표본).
 - 범위 밖(보고만): 2031 sajuVerdict good 인데 사주 5영역이 모두 경계 — `sajuDomainScore` 는 세운·대운 간지의 영역 관련도(sibylEvidencePriority) 합 + caution 일 때만 +1 이고, good 판정은 점수에 반영되지 않는다. 버그라기보다 공식 설계 문제(등급=살펴볼 순서). 바꾸려면 risk-3 공식 변경(예: good 이면 −1 또는 경계 상한)과 사용자 결정이 필요.
+
+### 3차 실호출 + 운영 반영 — 2026-12-05
+- 승인 원문(2026-12-05): "이번이 마지막 실호출이고 고객이 결제 이후에 결과를 정확히 받을 수 있고 pdf로도 다운 받을 수 있도록해서 운영에 반영해줘" → 실호출 정확히 1회(이후 없음)·HEUKWOL_REPORT_V3_ENABLED ON·production 1회. risk-3 공식 보정은 승인 밖. 승인 시점 origin/main = 5e288d9298.
+- 실호출 1회(토큰 3382a150dbee4247): 27/27장, 실패 0, 제공자 호출 60회(예산 81), 토큰 입력 392,276·출력 45,696, $0.2286(약 320원). strict/relaxed/final = 2/17/8 (live2 12/15/0). 총 31,880자(live2 38,604). 산출물: 세션 scratchpad 의 live3 폴더(원본)와 live3-fixed 폴더(오프라인 교정본·PDF·캡처).
+- 실호출 결함(원본 기준) → 결정적 교정(커밋 f847ee1398, 재호출 없음, 저장 원문 오프라인 재교정으로 확인): 오탈자 8→0(쉽어요·내며요·고러요×2·차오러요·시간들여요는 우리 해요체 변환기 결함 — 르·ㅂ 불규칙·ㄹ 어간 '민'·'들이에요'; 마기·가벼운투는 모델), 7장 '인간관계 사주 주의'를 11월 칸 등급(경계)으로 잘못 고치던 등급 귀속 결함 수정, 라벨 낭독 '주성 없음'·'N월 숨 돌릴 때'·'가리키는 바와 같이' 정리. 남은 'N월 금전 위험 신호' 꼴 6건은 교정기가 만든 사람 말이라 유지.
+- 출시 차단 판정(교정본): 생성 실패 0, 위험 해 top3·연간/월 등급·대운 불일치 0, 내부 키·ISO·주경보 0, 오탈자 0, 화자 이름 장면 주인공 0 → 통과.
+- PDF(교정본, mock dev 서버 실제 버튼): 40쪽, 빈 쪽 0, 3줄 이하 쪽 0. /records/ → 흑월 카드 "다시 보기" → /records/view 결과 → PDF 버튼으로 같은 40쪽 PDF(실측). visual-checker 조건부 PASS(1280 고정 진행 바가 장면 상자 첫 줄을 가리는 스크롤 위치 1건).
+- 결제→결과 경로(mock 테스트 heukwol-v3.test.js '운영 켜기'): 켜기 전 시작한 2판 세션은 2판 유지, 3판 27장 완료, 재열람은 LLM 0·결제 확인 0, 플래그를 꺼도 3판 결과 열림(버전 핀 변이로 실패 확인).
+- 플래그: worker/wrangler.toml·wrangler.staging.toml [vars] 에 HEUKWOL_REPORT_V3_ENABLED = "true" (reference-basics vars 예외, 커밋 b0f5786952). 바인딩: 마지막 워커 업로드 124/128 → 125 예상(원격 시크릿 수는 미확인, 추정). HEUKWOL_DELIVERY_V2_ENABLED·fallback 플래그 변경 없음.
+- 범위 밖(보고만): 26장 "질액궁에 거문 화기가 들고"(실제 2027 화기 거문은 전택궁) — heukwolStarPalaceMismatches 가 못 잡음. 장면 장소 '마트'가 '스마트폰'에 걸리는 SCENE_REPEAT 오탐(재시도 비용). 3차는 CHAPTER_SHORT 13회로 재시도가 늘어 호출 60회·분량 −17%.
 
 ## 범위 밖 보고
 - (A1, 2026-12-03) `settleOrderFromReconcile`(`worker/payments/index.js:2369`)·확정 경로: afterSettle 에서 늦게 성공한 지급(`granted` 지역 변수)과 달리 디스패치(`notifyConfirmedConsultation`, L983/L1011)는 정산 시점의 `settled.granted` 를 받는다. 1차 지급 실패→afterSettle 재지급 성공 주문은 그 자리에서 디스패치되지 않고 prepared outbox(+5분)에 기댄다. 상담 채널 주문은 `consultationDispatch` pending 이라 recovery cron 이 이어받는다. (추정: 실제 빈도는 A0 실측 필요)
