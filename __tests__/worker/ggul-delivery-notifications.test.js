@@ -157,7 +157,7 @@ test('viewing partial content shortly before completion does not suppress the co
 });
 test('original narrative and new-year links use the existing library without creating another result', () => {
   expect(link({ service: 'paid-narrative', recordId: 'paid-narrative:abc' }).href).toBe('/records/view/?source=executions&id=paid-narrative%3Aabc');
-  expect(link({ service: 'new-year-ai', recordId: 'saved' }).serviceName).toBe('신년운세 상담');
+  expect(link({ service: 'new-year-ai', recordId: 'saved' }).serviceName).toBe('신년운세');
 });
 
 test('operator notification marks only successfully delivered, bounded review rows', async () => {

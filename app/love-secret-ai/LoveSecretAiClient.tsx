@@ -369,7 +369,7 @@ const LOVE_SECRET_CLIENT_COPY: Partial<Record<LoadingLocale, LoveSecretClientCop
     generatingElapsedLabel: "경과",
     generatingCountUnit: "갈래 완성",
     leaveSafeNotice: LEAVE_SAFE_NOTICE,
-    heroTitle: "연애 비책 AI",
+    heroTitle: "연애 비책",
     heroSubtitle: "당신만을 위한 연애 컨설턴트",
     heroDescription: "사주 명식과 연애 심리를 함께 읽어, 오늘 무엇을 하고 무엇을 미뤄야 하는지까지 짚어 드립니다.",
     heroStartCta: "연애 비책 시작하기",

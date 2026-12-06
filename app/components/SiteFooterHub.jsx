@@ -54,7 +54,7 @@ export const SEO_LINK_GROUPS = [
       { href: "/ziwei/chart/", text: "자미두수 12궁 명반" },
       { href: "/saju/sibyl/", text: "시빌라 시스템" },
       { href: "/life-book-ai/", text: "인생의 책" },
-      { href: "/love-secret-ai/", text: "연애 비책 AI 상담" },
+      { href: "/love-secret-ai/", text: "연애 비책" },
       // 🔴 아래 링크들은 사이트맵에 있는데 홈에서 링크를 따라가 도달할 수 없었다
       //    (2026-08-24 out/ 내부 링크 그래프 실측: 한국어 라우트 11개가 도달 불가).
       //    고아 라우트는 크롤 우선순위가 서지 않는다 — 위 기간 허브 4개를 건 것과 같은 이유다.

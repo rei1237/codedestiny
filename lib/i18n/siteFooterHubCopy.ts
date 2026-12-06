@@ -204,7 +204,7 @@ export const SITE_FOOTER_HUB_COPY: Record<Locale, SiteFooterHubCopy> = {
       "/ziwei/chart/": "자미두수 12궁 명반",
       "/saju/sibyl/": "시빌라 시스템",
       "/life-book-ai/": "인생의 책",
-      "/love-secret-ai/": "연애 비책 AI 상담",
+      "/love-secret-ai/": "연애 비책",
       "/fortune/": "별자리·띠 운세 허브",
       "/destiny-compass/": "운명의 나침반",
       "/saju/destiny-meeting-place/": "사주로 보는 인연의 장소",
