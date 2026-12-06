@@ -362,13 +362,18 @@ test('summary sheet puts value, receives, one example and the paid promise befor
     const doc = JSDOM.fragment(renderFeatureDetailPanels(detail, { conversionPrompt: true, summary: true }));
     const order = [...doc.querySelector('article').children].map(node => node.matches('details') ? 'more' : node.matches('header') ? 'hero' : node.classList.contains('fortuneBenefits') ? 'receives' : node.matches('.consultation-guide,.fortuneSample') ? 'example' : node.classList.contains('featureDetailPromise') ? 'promise' : node.classList.contains('featureDetailBasis') ? 'basis' : node.classList.contains('featureDetailNotice') ? 'notice' : node.classList.contains('fortunePriceOptions') ? 'price' : node.matches('[data-feature-share-section]') ? 'share' : 'other');
     // 꿀꿀 상세 틀(Phase 4): ① 표지 → ② 가격 → ③ 받는 것 → ④ 예시 → ⑤ 근거 → ⑥ 결제부터 결과까지 → ⑧ 고지 한 묶음 → 더 보기.
-    assert.deepEqual(order.filter(name => name !== 'price'), detail.basis ? ['hero', 'receives', 'example', 'basis', 'promise', 'notice', 'more', 'share'] : ['hero', 'receives', 'example', 'promise', 'notice', 'more', 'share'], slug);
+    // 시트 3화면: 유료 시트의 공유 칸은 지우지 않고 "더 보기" 안으로 접는다.
+    assert.deepEqual(order.filter(name => name !== 'price'), detail.basis ? ['hero', 'receives', 'example', 'basis', 'promise', 'notice', 'more'] : ['hero', 'receives', 'example', 'promise', 'notice', 'more'], slug);
+    assert.equal(doc.querySelectorAll('details[data-detail-more] [data-feature-share-section]').length, 1, slug + ': share folds into more');
     assert.ok(detail.basis, slug + ': basis paragraph is sourced');
     assert.ok(doc.querySelector('.fortuneBenefits .featureDetailReceipt'), slug + ': receipt line (분량·형식·재열람·PDF)');
     // 고지는 한 묶음에만: 신뢰 문장 + AI 생성 고지가 같은 자리에 있고, 접힌 상담 카드는 같은 고지를 다시 그리지 않는다.
     const bundle = doc.querySelector('.featureDetailNotice');
     assert.ok(bundle.querySelector('.featureDetailTrustLine')?.textContent.includes('명리학자'), slug);
     assert.match(bundle.textContent, /AI가 생성|AI가 작성|AI 작성/, slug);
+    // 펼쳐 둔 신뢰 문장이 AI 작성을 밝히고, 같은 고지 본문은 접힌 칸 안에 그대로 있다.
+    assert.match(bundle.querySelector(':scope > .featureDetailTrustLine').textContent, /AI가/, slug);
+    assert.ok(bundle.querySelector(':scope > details.featureDetailNoticeMore p'), slug + ': folded notice body kept');
     assert.equal(doc.querySelectorAll('.craftedDetailNotice').length, 0, slug + ': edition notices fold into the bundle');
     assert.ok(doc.querySelectorAll('.fortuneBenefits li').length >= 3 && doc.querySelectorAll('.fortuneBenefits li').length <= 5, slug);
     assert.equal(doc.querySelector('.featureDetailPromise').textContent, PAID_DELIVERY_PROMISE);
