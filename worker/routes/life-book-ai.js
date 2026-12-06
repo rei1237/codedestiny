@@ -56,7 +56,7 @@ const LIFE_FORTUNE_FEATURE_KEY = "life-fortune-ai-consultation";
 const LEGACY_LIFE_FORTUNE_FEATURE_KEY = FEATURE_KEY;
 const ACCESS_TOKEN_TYPE = "life-book-ai-access";
 const ACCESS_TOKEN_TTL = "45m";
-const ORDER_NAME = "인생의 책 전문가 상담";
+const ORDER_NAME = "인생의 책";
 
 const GEMINI_ENV_KEYS = [
   "GEMINIF_API_KEY",

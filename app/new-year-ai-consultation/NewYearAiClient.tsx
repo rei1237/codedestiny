@@ -368,7 +368,7 @@ const FEATURE_KEY = "new-year-ai-consultation";
 const FEATURE_COST = 300;
 const FEATURE_AMOUNT_KRW = 30000;
 const FEATURE_MEMBERSHIP_CREDIT_COST = 3000;
-const FEATURE_REASON = "신년운세 전문가 상담";
+const FEATURE_REASON = "신년운세";
 const TOSS_NEW_YEAR_JA={title:'新年運勢の専門相談',intro:'転職や人間関係を見直したいとき、新しい年の優先順位を考えたいときに。生まれ持った命式と一年の流れを読み、月ごとの着眼点と行動のヒントを整理します。',badges:['命式','年の流れ','月ごとの流れ','行動のヒント'],form:'相談に必要な情報を入力してください',name:'名前またはニックネーム',gender:'性別',select:'選択',female:'女性',male:'男性',unknown:'非公開',birth:'生年月日',time:'出生時刻',timeUnknown:'出生時刻がわかりません',timeUnknownHint:'時柱を除いて読み解きます。',calendar:'暦',solar:'太陽暦',lunar:'太陰暦',year:'相談する年',thisYear:'今年',nextYear:'来年',otherYear:'別の年',enterYear:'直接入力',customYear:'入力した年の流れを確認します。',focus:'詳しく見たいテーマ',questionTitle:'この質問を優先してお答えします',questionHelp:'現在の状況と迷っている選択を入力してください。',question:'相談したいこと',placeholder:'今の流れについて知りたいこと',start:'新年運勢の相談を始める',reply:'新年の相談結果',empty:'相談結果はここに表示されます。',emptyHelp:'生年月日と質問を入力すると、命式と一年の流れを読み解きます。',resultLanguage:'相談結果は韓国語で生成されます。',records:'記録を確認する',newConsultation:'新しい相談を始める',invalid:'生年月日、性別、暦、相談年と質問の入力内容を確認してください。',statuses:{preparing:'相談を準備しています',payment:'決済画面をご確認ください',reading:'一年の流れを読み解いています',ready:'相談結果をお届けしました',idle:'新年の相談を始められます'},focusNames:{overall:'総合運',love:'恋愛・復縁',money:'金運・収入',career:'仕事・転職',health:'健康・心',relationship:'家族・人間関係',study:'学び・成長',custom:'自由な質問'}} as const;
 const FOCUS_AREA_OPTIONS: Array<{ value: FocusAreaType; label: string; prompt: string; glyph: string }> = [
   { value: "overall", label: "종합운", glyph: "年", prompt: "올해 제 명식에서 가장 먼저 붙잡아야 할 흐름과, 무리하지 않아야 할 시기를 함께 짚어주세요." },
@@ -2174,7 +2174,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
       featureKey: FEATURE_KEY,
       requestId: idempotencyKey,
       title: "이용권 확인",
-      reason: "신년운세 전문가 상담",
+      reason: "신년운세",
       paymentMode: "MEMBERSHIP_PASS",
     });
     // 이용권 판정(unlock-status)을 아래 ensure-access 왕복과 겹쳐 돌린다 — 결제 게이트가 같은 키로 재사용해 직렬 왕복이 1회 준다.
@@ -2197,7 +2197,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           featureKey: FEATURE_KEY,
           requestId: idempotencyKey,
           title: "이용권 확인 완료",
-          reason: "신년운세 전문가 상담",
+          reason: "신년운세",
           paymentMode: "MEMBERSHIP_PASS",
           message: "이용권 확인이 끝났습니다. 새해의 흐름을 읽고 있습니다.",
         });
@@ -2255,7 +2255,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
         featureKey: FEATURE_KEY,
         requestId: idempotencyKey,
         title: accessConfirmed ? "상담 생성이 잠시 중단됐어요" : "이용권 확인을 다시 시도해 주세요",
-        reason: "신년운세 전문가 상담",
+        reason: "신년운세",
         paymentMode: "MEMBERSHIP_PASS",
         message,
         cancelled: paymentCancelled,

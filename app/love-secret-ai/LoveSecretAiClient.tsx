@@ -326,7 +326,7 @@ const LOVE_SECRET_CLIENT_COPY: Partial<Record<LoadingLocale, LoveSecretClientCop
     phaseReady: "상담 리포트가 준비되었습니다",
     phaseIdle: "연애 비책을 펼칠 준비가 되어 있습니다",
     passCheckTitle: "이용권 확인",
-    passCheckReason: "연애 비책 전문가 상담",
+    passCheckReason: "연애 비책",
     passCheckCompleteTitle: "이용권 확인 완료",
     passCheckCompleteMessage: "이용권 확인이 끝났습니다. 마음의 흐름을 읽고 있습니다.",
     passCheckFailedTitle: "이용권 확인 실패",

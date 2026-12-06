@@ -89,7 +89,7 @@ const LOVE_SECRET_AI_QUALITY_REPAIR_ATTEMPTS = 2;
 const LOVE_SECRET_AI_GENERATING_FRESH_MS = EDGE_RESPONSE_DEADLINE_MS + 20000;
 const ACCESS_TOKEN_TYPE = "love-secret-ai-access";
 const ACCESS_TOKEN_TTL = "45m";
-const ORDER_NAME = "연애 비책 전문가 상담";
+const ORDER_NAME = "연애 비책";
 const GEMINI_ENV_KEYS = Object.freeze([
   "GEMINIF_API_KEY",
   "GEMINI_API_KEY",

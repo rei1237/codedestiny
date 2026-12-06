@@ -559,7 +559,7 @@ const FUSION_FORTUNE_COPY: Partial<Record<LoadingLocale, FusionFortuneCopy>> = {
     guardianHandoffPrefix: "연이가 남긴 ",
     guardianHandoffSuffix: " 주제만 이어받았어요. 개인 대화와 결과 원문은 가져오지 않았습니다.",
     birthInputRequiredMessage: "생년월일과 생시를 입력하거나, 생시를 모르는 경우를 선택해 주세요.",
-    paymentReason: "초융합 운세 상담 1회",
+    paymentReason: "초융합 심층 리딩",
     paymentFailedMessage: "결제를 완료하지 못했어요. 잠시 후 다시 시도해 주세요.",
     stageDefaultProgressMessage: "초융합 리딩을 정리하고 있어요.",
     resultGenerationFailedMessage: "결과를 생성하지 못했어요.",
