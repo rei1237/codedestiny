@@ -6,9 +6,9 @@ jest.unstable_mockModule('../../worker/lib/ggul-delivery-adapters.js', () => ({
   isTossGgulDelivery: async (_env, _job, row) => row.accessSource === 'toss',
   ggulDeliveryState: row => row?.status || 'missing',
 }));
-let enqueueGgulDelivery, consumeGgulDeliveryQueue, consumeGgulDeliveryDeadLetters, dispatchGgulDeliveryOutbox, inGgulDeliveryWorker;
+let GGUL_PROVIDER_RETRY_DELAY_SECONDS, enqueueGgulDelivery, consumeGgulDeliveryQueue, consumeGgulDeliveryDeadLetters, dispatchGgulDeliveryOutbox, inGgulDeliveryWorker;
 beforeAll(async () => {
-  ({ enqueueGgulDelivery, consumeGgulDeliveryQueue, consumeGgulDeliveryDeadLetters, dispatchGgulDeliveryOutbox } = await import('../../worker/lib/ggul-delivery-queue.js'));
+  ({ GGUL_PROVIDER_RETRY_DELAY_SECONDS, enqueueGgulDelivery, consumeGgulDeliveryQueue, consumeGgulDeliveryDeadLetters, dispatchGgulDeliveryOutbox } = await import('../../worker/lib/ggul-delivery-queue.js'));
   ({ inGgulDeliveryWorker } = await import('../../worker/lib/ggul-delivery-context.js'));
 });
 function matches(doc, filter) {
@@ -189,6 +189,20 @@ test('checkpoint reread failure keeps transport retry and releases only its own 
   const read = jest.fn().mockResolvedValueOnce({ status: 'pending' }).mockRejectedValueOnce(new Error('storage'));
   await consumeGgulDeliveryQueue({ messages: [msg] }, env, { model, read, resume: async () => ({ status: 200 }) });
   expect(msg.ack).not.toHaveBeenCalled(); expect(msg.retry).toHaveBeenCalled(); expect(job.leaseToken).toBe(''); expect(job.completedAt).toBeUndefined();
+  expect(msg.retry).toHaveBeenCalledWith({ delaySeconds: 180 });
+});
+test('provider 5xx waits 180s on both the transport retry and the durable outbox schedule', async () => {
+  expect(GGUL_PROVIDER_RETRY_DELAY_SECONDS).toBe(180);
+  const { model, env, job } = await setup(), msg = message(job._id), started = Date.now();
+  await consumeGgulDeliveryQueue({ messages: [msg] }, env, { model, read: async () => ({ status: 'pending' }), resume: async () => ({ status: 503 }) });
+  expect(msg.ack).not.toHaveBeenCalled(); expect(msg.retry).toHaveBeenCalledWith({ delaySeconds: 180 });
+  expect(job.code).toBe('PROVIDER_OR_STORAGE_PENDING'); expect(+job.nextAttemptAt - started).toBeGreaterThanOrEqual(180000);
+});
+test('a failed republication after a saved schedule keeps the short transport retry', async () => {
+  const send = jest.fn().mockResolvedValueOnce(undefined).mockRejectedValue(new Error('queue'));
+  const { model, env, job } = await setup(send), msg = message(job._id);
+  await consumeGgulDeliveryQueue({ messages: [msg] }, env, { model, read: async () => ({ status: 'pending' }), resume: async () => ({ status: 429 }) });
+  expect(msg.retry).toHaveBeenCalledWith({ delaySeconds: 30 });
 });
 test('another owner cannot share a delivery id', async () => {
   const { model, env, job } = await setup();
@@ -207,7 +221,12 @@ test.each(['unpaid', 'admitted', 'review_required', 'busy'])('prepared %s admiss
 test('prepared admission outage retries without acknowledging an unconfirmed result', async () => {
   const msg = {body:{version:1,intentId:'a'.repeat(64)},ack:jest.fn(),retry:jest.fn()};
   await consumeGgulDeliveryQueue({messages:[msg]},{},{processPrepared:async()=>{throw Error('db');}});
-  expect(msg.ack).not.toHaveBeenCalled(); expect(msg.retry).toHaveBeenCalled();
+  expect(msg.ack).not.toHaveBeenCalled(); expect(msg.retry).toHaveBeenCalledWith({ delaySeconds: 180 });
+});
+test('paid order dispatch outage retries after the provider delay', async () => {
+  const msg = {body:{version:1,paidOrderId:'cd'+'a'.repeat(38)},ack:jest.fn(),retry:jest.fn()};
+  await consumeGgulDeliveryQueue({messages:[msg]},{},{dispatchOrder:async()=>{throw Error('db');}});
+  expect(msg.ack).not.toHaveBeenCalled(); expect(msg.retry).toHaveBeenCalledWith({ delaySeconds: 180 });
 });
 
 test('a held job reopens only after the existing service explicitly accepts a later manual retry', async () => {

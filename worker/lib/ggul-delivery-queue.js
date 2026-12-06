@@ -7,6 +7,9 @@ import { GGUL_QUEUE_SERVICES, readGgulDelivery, resumeGgulDelivery, ggulDelivery
 import { stagingLlmEnvForUser } from './staging-real-llm.js';
 
 const MAX_DELAY_SECONDS = 43200;
+// Thrown provider/storage/infrastructure failures wait this long before the next
+// transport attempt; the explicit value overrides the consumer retry_delay.
+export const GGUL_PROVIDER_RETRY_DELAY_SECONDS = 180;
 // Only an explicit 'quality' retry header shortens the wait; anything else keeps
 // the exponential provider/outage backoff below.
 const GGUL_QUALITY_RETRY_MS = 10000;
@@ -90,7 +93,7 @@ export async function consumeGgulDeliveryQueue(batch, env, options = {}) {
         const { deliverFusionFollowup } = await import('./fusion-followup.js');
         await deliverFusionFollowup(env, message.body.fusionFollowupId);
         message.ack();
-      } catch { message.retry({ delaySeconds: 30 }); }
+      } catch { message.retry({ delaySeconds: GGUL_PROVIDER_RETRY_DELAY_SECONDS }); }
       continue;
     }
     if (message.body?.version === 1 && isV2OrderId(message.body.paidOrderId)) {
@@ -98,7 +101,7 @@ export async function consumeGgulDeliveryQueue(batch, env, options = {}) {
         const dispatch = options.dispatchOrder || (await import('../payments/consultation-dispatch.js')).dispatchConsultationOrder;
         await dispatch(env, message.body.paidOrderId);
         message.ack();
-      } catch { message.retry({ delaySeconds: 30 }); }
+      } catch { message.retry({ delaySeconds: GGUL_PROVIDER_RETRY_DELAY_SECONDS }); }
       continue;
     }
     if (message.body?.version === 1 && /^[a-f0-9]{64}$/.test(message.body?.intentId || '')) {
@@ -112,7 +115,7 @@ export async function consumeGgulDeliveryQueue(batch, env, options = {}) {
           await env.GGUL_DELIVERY_QUEUE.send(message.body, { delaySeconds: 60 });
         }
         message.ack();
-      } catch { message.retry({ delaySeconds: 30 }); }
+      } catch { message.retry({ delaySeconds: GGUL_PROVIDER_RETRY_DELAY_SECONDS }); }
       continue;
     }
     const id = message.body?.jobId;
@@ -178,10 +181,10 @@ export async function consumeGgulDeliveryQueue(batch, env, options = {}) {
       }
     } catch (error) {
       if (token) await withMongoRetry(env, () => model.updateOne({ _id: id, leaseToken: token }, {
-        $set: { leaseToken: '', leaseUntil: null, queuedUntil: null, code: codeOf(error), nextAttemptAt: new Date(Date.now() + 30000) },
+        $set: { leaseToken: '', leaseUntil: null, queuedUntil: null, code: codeOf(error), nextAttemptAt: new Date(Date.now() + GGUL_PROVIDER_RETRY_DELAY_SECONDS * 1000) },
       }), { retries: 0 }).catch(() => {});
       console.warn('[ggul-delivery]', JSON.stringify({ jobId: id, code: codeOf(error) }));
-      message.retry({ delaySeconds: 30 });
+      message.retry({ delaySeconds: GGUL_PROVIDER_RETRY_DELAY_SECONDS });
     }
   }
 }

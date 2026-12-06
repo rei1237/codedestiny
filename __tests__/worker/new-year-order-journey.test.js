@@ -152,7 +152,7 @@ async function consumeNextMessage(expectRetry = false) {
   await consumeGgulDeliveryQueue({ messages: [{ body, ack, retry }] }, env);
   if (expectRetry) {
     expect(ack).not.toHaveBeenCalled();
-    expect(retry.mock.calls).toEqual([[{ delaySeconds: 30 }]]);
+    expect(retry.mock.calls).toEqual([[{ delaySeconds: 180 }]]);
     messages.push(body);
   } else {
     expect(retry).not.toHaveBeenCalled();
