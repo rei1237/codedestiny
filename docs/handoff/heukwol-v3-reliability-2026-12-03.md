@@ -1,7 +1,7 @@
 ---
-status: in-progress
-updated: 2026-12-05
-next: 메인 세션 — origin/main 이 승인 시점(5e288d9298) 이후 다른 세션 커밋 6개로 이동해 production dispatch 보류. 사용자 범위 재확인 후 dispatch 1회
+status: done
+updated: 2026-12-06
+next: 없음 — 완료(v3 운영 ON, 26장 궁 교정 fc36d2742c 포함 배포 run 47620279544 는 다른 세션 dispatch)
 ---
 
 # 흑월 신뢰성 보강 + v3 재설계 + 결과 UI 개편 (2026-12-03)
@@ -307,3 +307,8 @@ next: 메인 세션 — origin/main 이 승인 시점(5e288d9298) 이후 다른 
 - (B4) 반복 검사는 이전 장 전체를 합친 8-gram 집합과 비교한다. 그래서 뒤쪽 장일수록 거부가 쉬워진다(mock 에서 관찰). 실제 오탐률은 실호출로 확인한다.
 - (B4) v2 `hapnidaDrift` 는 합니다체 2문장 이하를 통과시킨다. v3 는 교정한다. v2 는 버전 핀 때문에 그대로 둔다.
 - (B4) `scripts/run-mock-tests.mjs node` 는 전체 node:test 패턴을 항상 붙인다. 단일 파일만 돌릴 수 없다(도구 한계).
+
+## 마감 (2026-12-06)
+- 사용자 선택 "6개 포함 승인·CI 녹색 후 배포". 다른 세션 production run 47534992740(16858dd4b6)·47541129085(218ceceda3)에 v3 플래그 ON 이 포함돼 운영 적용됨(워커 code-destiny-web 배포 로그 실측).
+- 26장 "질액궁에 거문 화기" 궁 오류: 생성 시점 교정 fc36d2742c(+회귀 테스트) push. 이후 다른 세션 run 47620279544(13a82ac380, fc36d2742c 포함) 진행 중 — 이 세션은 별도 dispatch 안 함.
+- 남은 선택 사항(사용자 미결정): risk-3 계산식(2031 사주 good 인데 5영역 경계), wrangler 큐 값 제안, fallback 플래그 OFF 유지.
