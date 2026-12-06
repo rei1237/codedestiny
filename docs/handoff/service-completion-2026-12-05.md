@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-06
-next: Phase 1 나머지(상태 문구 한 벌·약속 문장)
+next: Phase 2 두 공간의 차별화
 ---
 
 # 꿀꿀 운세 서비스 완성 (두 공간의 차별화 · 구매 여정 · 결제 후 전달 · 상세 · 마감)
@@ -46,7 +46,7 @@ next: Phase 1 나머지(상태 문구 한 벌·약속 문장)
    - B 는 `page.route` 주입 + `page.clock` 으로 띄운다. 못 띄운 칸은 "화면 미검증"으로 적는다. 스크린샷 판정은 `visual-checker` 에게 보낸다.
    - 두 파일을 합쳐 `docs/ux-audit/2026-12-05-service-completion-phase0.md` 로 커밋하고, 사용자에게 방향·성공 기준·아래 "사용자에게 물을 것"을 한 번에 짧게 공유한 뒤 기다리지 않고 진행한다.
 2. **첫 push — 끝남(2026-12-06, `2dabefcf3c..629e79a6b2`).** 아래는 기록용. UI 를 고치기 전에 지금까지의 커밋을 올려 main CI 로 확인한다. `docs/CURRENT_DEV_BASELINE.md` 의 `Last curated` 가 2026-11-23 이라 2026-12-08 부터 `verify:doc-freshness` 가 실패하므로 날짜를 먼저 올린다. 순서: `git fetch origin` → rebase → `npm run sync:public`(미러가 낡았으면 커밋) → `npm run check:pre-push` → `git push origin HEAD:main`. `npm run check:payment` 는 이 워크트리에서 `verify:fusion-coverage` 가 `lib/fusion-council/*.generated.mjs` 의 CRLF 체크아웃 때문에 실패해 뒤 단계가 안 돈다(이 작업의 변경과 무관, 우회 금지) — 재발 방지 3커밋의 전체 게이트는 **main CI 로만 확인된다(미검증)**.
-3. Phase 1 나머지(상태 문구 한 벌, 약속 문장 상수화) → Phase 2 → 3 → 4 → 5 → 6. 화면 기준선이 끝났으니 이때부터 UI 소스를 고쳐도 된다.
+3. ~~Phase 1 나머지(상태 문구 한 벌, 약속 문장 상수화)~~ 끝남(39d100f0ab·c3b761d767·a0ee5411c4, "Phase 1 결과" 절) → **Phase 2** → 3 → 4 → 5 → 6. 화면 기준선이 끝났으니 이때부터 UI 소스를 고쳐도 된다.
 
 ### 사용자에게 물을 것 (Phase 0 공유 때 한 번에)
 
@@ -77,7 +77,7 @@ next: Phase 1 나머지(상태 문구 한 벌·약속 문장)
 ## 단계
 
 - [x] Phase 0 재현과 기준선 (3708132c3b) — `docs/ux-audit/2026-12-05-service-completion-phase0.md`. 결제 후 42칸 통과 0 · 미달 42 · 화면 미검증 0, 계정 화면 같은 틀 3/12, 구매 동선 5탭 이내 0/6. 사용자 1회 공유는 그 문서 §11 로 한다(기다리지 않음)
-- [ ] Phase 1 결제 후 전달 신뢰 — 운영 재조회·결정 7 종결·재발 방지 3커밋 끝(main CI 미확인), **상태 문구 한 벌·약속 문장 남음**
+- [x] Phase 1 결제 후 전달 신뢰 — 운영 재조회·결정 7 종결·재발 방지 3커밋, 상태 문구 한 벌 39d100f0ab · 약속 문장 c3b761d767 · 사이트맵 서명 a0ee5411c4(2026-12-06). 42칸 재측정 **통과 22 · 미달 20 · 화면 미검증 0**(Phase 0 은 0 · 42 · 0). 아래 "Phase 1 결과" 절
 - [ ] Phase 2 두 공간의 차별화
 - [ ] Phase 3 구매 동선
 - [ ] Phase 4 상세 표준
@@ -85,6 +85,38 @@ next: Phase 1 나머지(상태 문구 한 벌·약속 문장)
 - [ ] Phase 6 신뢰 요소와 카탈로그
 - [x] Phase 7 열린 일 정리 (1202ec87ed)
 - [ ] 최종 보고(지시서 §12 의 8항목) · 워크트리 배수 · 스크래치 삭제 · 이 문서 `status: done`
+
+## Phase 1 결과 (2026-12-06, 상태 문구 한 벌 · 약속 문장)
+
+- 커밋: 39d100f0ab(상태 문구), c3b761d767(약속 문장), a0ee5411c4(사이트맵 서명). 결제 동결 파일·구간, 결제 선택창 렌더러, `js/destiny-profile.js`, usePaidResume 실행부 반환값은 그대로(`paid-gate-auditor` 선감사).
+- 검증: `check:fast` 통과(node test 0 fail, jest 538 suite 통과), `check:payment` 통과, `verify:payment-freeze`·`payment-choice-parity`·`payment-copy-dictionary`·`payment-legal-copy`·`paid-llm-delivery` 통과.
+- 화면 재측정(Phase 0 스크립트 재사용, mock dev 서버 + page.route/page.clock, 390×844, 판정은 DOM + `visual-checker`). 원자료 `.tmp/service-completion/phase1/remeasure/result.md`(§재측정 2·3 포함, gitignore).
+
+| 상품 | ① | ② | ③ | ④ | ⑤ | ⑥ | ⑦ | 통과 |
+|---|---|---|---|---|---|---|---|---|
+| 신년운세 | 통과 | 통과 | 통과(1/3 회 스크롤 경합) | 미달 Q1·Q2 (A) | 미달 Q1·Q2 (A) | 미달 Q1·Q3 (B) | 미달 Q2 (C) | 3/7 |
+| 초융합 | 통과 | 미달 Q1·Q2(5분) (A·D) | 통과 | 미달 Q1·Q2 (A·D) | 미달 Q1·Q2 (A) | 미달 Q1·Q3 (B) | 미달 Q2 (C) | 2/7 |
+| 연애 비책 | 통과 | 통과 | 통과 | 미달 Q1·Q2 (A) | 미달 Q1·Q2 (A·E) | 미달 Q1·Q3 (B) | 통과 | 4/7 |
+| 인생의 책 | 통과 | 통과 | 미달 Q1·Q3 (F) | 통과 | 미달 Q1·Q2 (A·E) | 미달 Q1·Q3 (B) | 통과 | 4/7 |
+| 마스터 인연의 서 | 통과 | 통과 | 미달 Q1·Q2·Q3 (F) | 통과 | 통과 | 미달 Q1·Q3 (B) | 통과 | 5/7 |
+| 영냥이 사주 고등어 | 통과 | 통과 | 미달 Q1·Q2·Q3 (F) | 통과 | 통과 | 미달 Q3 (B) | 미달 Q2 (G) | 4/7 |
+
+남은 미달의 원인(고치지 않은 이유):
+- **A 동결·결제 재개 계약**: 공용 복귀 카드 "결제가 완료되었습니다 … 지금 열기"(`js/destiny-profile.js:5164-5178`)가 실패·환불에도 뜬다(8칸). 실행부가 false 를 돌려주면 카드, true 면 티켓 정리·영수증 소비라 반환값 변경은 결제 재개 계약 변경(RED). `destiny-profile.js` 는 한 글자만 고쳐도 동결 파일 `billing-client.ts:474` 캐시 핀 재기록 + `verify-payment-freeze --update` 가 연쇄된다. 후속 RED 후보: 서버가 환불 확정(`refunded===true`)을 돌려줄 때만 true 반환.
+- **B 동결·범위 밖**: PG 리다이렉트 취소·실패 alert 의 "(PAYMENT_CANCELLED)" 코드 노출(같은 파일 4985-4988, 위 핀 연쇄), 인페이지 취소 시트는 동결 렌더러. 비취소 실패의 코드 노출은 `__tests__/ui/direct-payment-resume.behavior.test.js:407-421` 가 "문의 단서"로 고정한다 — 고칠 때 취소 분기에만.
+- **C** `/records/` 목록에서 두 줄 행의 "다시 보기"가 하단 내비에 가린다. 행 제목을 결과 링크로 바꿔 Q3 는 풀렸지만 제목이 눌린다는 표시가 약하다(visual-checker 불확실). 진행 카드 변형은 통과.
+- **D** 초융합 5분·자동 재시도 화면 제목이 "상담이 중간에 멈췄어요"이고 자동 재시도 중 문장이 없다(`FusionFortuneClient.tsx` 실패 블록, 12로케일 사전). "사유 코드 X" 줄은 문의용으로 의도된 표시라 유지.
+- **E** 연애 비책 환불 문구 "차감된 내역이 있다면 자동으로 복구됩니다"·인생의 책 "잉크가 번졌습니다…"가 환불 예정이라고 말하지 않는다(결제 표시 문구 — 다음 결제 문구 작업에서 감사와 함께).
+- **F** 재방문(③): 인생의 책은 진행 중인 책을 찾는 호출이 없고, 인연의 서 랜딩은 "이어서 집필"/"상담 시작"이 경쟁, 영냥이 결제 확인 주소는 질문 폼만 — 새 조회·라우팅이 필요해 범위 밖.
+- **G** 영냥이 보관함(`Library.tsx`) 고객센터 토글이 행과 같은 무게(이번에 손대지 않음 — Phase 5 계정 화면 3상태와 함께).
+
+함정·실패한 시도(다시 하지 말 것):
+- 처음엔 대기 패널 끝에 보관함 링크를 붙였더니 패널이 길어져 신년 ④ 의 재시도 안내(→ 안내를 패널 위로 옮겨 해결), 그다음 링크 자체(→ 링크를 떠남 안내 위로 올려 해결)가 화면 아래 약 180px 를 덮는 동결 카드 밑에 깔렸다. 동결 카드가 뜨는 화면에서는 중요한 줄을 y≈650 위에 둔다.
+- 결제 복귀 자동 스크롤이 초융합의 숨어 있던 원문 오류("signal is aborted without reason")를 첫 화면으로 끌어올렸다 → 상한 중단은 일반 실패 문장으로 바꿨다.
+- 복귀 스크롤을 넣으면 실행부를 vm 으로 떼어 도는 테스트(`locale-request-boundaries`, `fusion-wake-recovery`)에 스텁을 더해야 한다. `app/**`·`components/**` 를 고칠 때마다 `npm run sitemap:generate` 로 서명을 다시 맞춰야 `check:fast` 가 통과한다.
+- Bash 도구는 `\\` 를 한 겹 줄인다 — 이스케이프가 든 치환은 Write 로 스크립트 파일을 만들어 돌린다.
+- 영냥이 약속 문장: 지시는 "대표 6개 같은 문장"이었으나 감사 판정(영냥이 안내는 원래 "진행 상태 확인 → 문의 → 환불 정책")에 따라 영냥이는 기존 영냥이 문장을 상수로 썼다(`lib/records/delivery-promise.ts`). 꿀꿀 5개는 같은 문장.
+- 범위 밖 결함(보고만): 서버 `report-failure` 가 `code`/`message` 대신 `reasonCode`/`reasonMessage` 를 읽어 PG 코드가 `client_failure` 로 기록된다(`worker/routes/payments.js:2934-2936`). paid-flow-gates 트리거에 `app/checkout/**` 없음, change-risk 가 `js/destiny-profile.js` 를 medium 으로 분류. 신년 ③ 재방문 스크롤 1/3 회 실패, 하이드레이션 불일치 1회(재현 안 됨).
 
 ## 설계
 
