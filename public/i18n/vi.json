@@ -2744,20 +2744,20 @@
       "warningText24": "Tháng 10 · Xu hướng và lựa chọn",
       "warningText25": "Tháng 11 · Xu hướng và lựa chọn",
       "warningText26": "Tháng 12 · Xu hướng và lựa chọn",
-      "storyText0": "Nhận ra cách mình yêu, những thói quen khi bày tỏ và lời khuyên cho câu hỏi hiện tại.",
-      "storyText1": "Xem công việc, tiền bạc và các mối quan hệ theo từng tháng của năm đã chọn.",
-      "storyText2": "Từ lá số và tính cách, khám phá năng khiếu, công việc, tình yêu và những chuyển biến theo đại vận.",
-      "storyText3": "Chọn Tứ trụ, tarot hoặc xem độ hòa hợp tùy điều bạn muốn biết.",
-      "storyText4": "Dùng phương pháp đã chọn để nhìn lại tình huống, quyết định bước tiếp theo và lúc cần cân nhắc lại.",
-      "storyText5": "Bản cá nhân đọc thói quen yêu của bạn; bản dành cho hai người xem sức hút và xung đột.",
-      "storyText6": "Dùng Tứ trụ và Tử vi để xem điều cần lưu ý theo từng tháng trong công việc, tiền bạc và các mối quan hệ.",
-      "storyText7": "Từ lá số Tử vi, tìm hiểu tính cách và điều bạn có thể làm cho vấn đề đang hỏi.",
-      "storyText8": "Đối chiếu Mặt Trời, Mặt Trăng, cung Mọc và góc hợp với những lựa chọn gần đây.",
-      "storyText9": "Xem tính cách, công việc, tiền bạc và các mối quan hệ trong vận kỳ hiện tại.",
-      "storyText10": "Từ hai sao bản mệnh, tìm hiểu sức hút, nhịp trò chuyện và cách hóa giải bất đồng.",
-      "storyText11": "So sánh ý nghĩa, âm đọc và lý do đề xuất từng tên theo Tứ trụ.",
-      "storyText12": "Nhìn lại lựa chọn thường lặp lại qua năm phương pháp và tìm cách thử khác đi.",
-      "storyText13": "So sánh điểm chung và khác biệt khi sáu phương pháp cùng đọc một câu hỏi.",
+      "storyText0": "Khám phá cách bạn yêu, người thu hút bạn, thói quen khi yêu và lúc thích hợp để tiến gần hơn.",
+      "storyText1": "Xem vận trình cả năm về tiền bạc, công việc, tình yêu, các mối quan hệ và sức khỏe, rồi đọc từng tháng từ tháng 1 đến tháng 12.",
+      "storyText2": "Từ lá số Tứ trụ, tìm hiểu khí chất, tài năng, công việc, tiền bạc, duyên gặp gỡ, nhịp sinh hoạt và các vận hạn theo năm hay giai đoạn.",
+      "storyText3": "Chọn tarot cho quyết định trước mắt, Tứ trụ cho tính cách, hoặc đối chiếu Tứ trụ hay Tú Diệu để tìm hiểu mối quan hệ.",
+      "storyText4": "Chọn câu hỏi về tình yêu, nghề nghiệp, tài chính hoặc quan hệ để tìm hiểu căn cứ của lời luận và việc có thể làm tiếp theo.",
+      "storyText5": "Bản cá nhân tìm hiểu sức hút và thói quen khi yêu. Bản dành cho hai người xem tính cách, bất đồng và cách trò chuyện.",
+      "storyText6": "Tứ trụ và Tử Vi gợi ra những điều cần lưu tâm từng tháng về công việc, tài chính, quan hệ và nhịp sống.",
+      "storyText7": "Từ khí chất và mười hai cung, tìm hiểu công việc, tiền bạc, duyên gặp gỡ, thời điểm và hướng hành động cho câu hỏi của bạn.",
+      "storyText8": "Lá số khai sinh cho thấy khí chất và cách bạn gắn kết. Chuyển động hiện tại của các hành tinh giúp soi câu hỏi về sự nghiệp, tài chính hoặc tình yêu.",
+      "storyText9": "Từ cung mọc và vị trí Mặt Trăng, tìm hiểu sự nghiệp, tiền bạc và quan hệ, rồi xem giai đoạn hiện tại trong chu kỳ dasha.",
+      "storyText10": "Đối chiếu tú bản mệnh của hai người để hiểu sức hút, nhịp trò chuyện, cách hòa giải và mối quan hệ lâu dài.",
+      "storyText11": "So sánh các tên gợi ý theo Tứ trụ và tính danh học, từ nghĩa chữ Hán đến âm khi ghép với họ và lý do chọn từng tên.",
+      "storyText12": "Nhìn lại những lựa chọn lặp lại trong quan hệ, tình yêu, tài chính và công việc để nhận ra tài năng và hướng phát triển.",
+      "storyText13": "Đối chiếu cách Tứ trụ, Tử Vi, Tú Diệu, chiêm tinh Vệ Đà, chiêm tinh phương Tây và tarot luận công việc, tiền bạc, quan hệ và thời điểm.",
       "greet": "Chào Yeoni",
       "wink": "Mình giữ bí mật này nhé?",
       "hum": "Trà ấm đang đợi bạn. La la la ♪",
@@ -2789,17 +2789,17 @@
     },
     "consultationShelf": {
       "sajuTitle": "Luận giải Tứ trụ cơ bản",
-      "sajuIntro": "Nhật chủ và mùa sinh · Ngũ hành · Khí chất",
+      "sajuIntro": "Tìm hiểu tính cách và thói quen trong công việc, các mối quan hệ qua ngày sinh, mùa sinh và ngũ hành.",
       "byFortune": "Theo phương pháp",
       "byConcern": "Theo mối bận tâm",
       "direct_saju": "Xem Tứ trụ",
       "direct_ziwei": "Xem Tử vi Đẩu số",
-      "saju": "Nhật chủ và mùa sinh · Ngũ hành · Khí chất",
-      "tarot": "Diễn biến đã qua · Tình hình hiện tại · Lựa chọn tiếp theo",
-      "ziwei": "Cung Quan Lộc · Thế mạnh qua các sao · Tài Bạch và đại hạn",
-      "sukuyo": "Tính cách · Tình yêu và quan hệ · Công việc và tiền bạc",
-      "vedic": "Chòm sao Mặt Trăng · Các thời kỳ dasha · Công việc, tài chính và quan hệ",
-      "astrology": "Mặt Trời, Mặt Trăng và cung mọc · Các hành tinh hiện tại · Mười hai tháng tới",
+      "saju": "Tìm hiểu tính cách và thói quen trong công việc, các mối quan hệ qua ngày sinh, mùa sinh và ngũ hành.",
+      "tarot": "Chọn câu hỏi về tình yêu, công việc hoặc tiền bạc. Ba lá bài gợi mở chuyện đã qua, tình hình hiện tại và lựa chọn tiếp theo.",
+      "ziwei": "Khám phá tính cách, sự nghiệp, tiền bạc, nhân duyên và các giai đoạn cuộc đời qua mười hai cung.",
+      "sukuyo": "Vị trí Mặt Trăng lúc sinh gợi mở tính cách và cách bạn ứng xử trong tình yêu, các mối quan hệ, công việc và tiền bạc.",
+      "vedic": "Cung mọc và Mặt Trăng gợi mở tính cách. Các thời kỳ hành tinh giúp bạn nhìn lại công việc, tiền bạc và các mối quan hệ.",
+      "astrology": "Khám phá tính cách, cảm xúc và ấn tượng ban đầu qua lá số, rồi xem vị trí hành tinh hiện tại và xu hướng mười hai tháng tới.",
       "pause": "Tạm dừng tự động chuyển",
       "play": "Bắt đầu tự động chuyển",
       "starlight": "Ánh sao bẩm sinh của con",
@@ -2822,40 +2822,40 @@
     },
     "comicChapters": {
       "saju": {
-        "1": "Tứ trụ",
-        "2": "Nhật chủ và mùa sinh",
-        "3": "Ngũ hành",
-        "4": "Khí chất"
+        "1": "Bốn trụ lúc sinh",
+        "2": "Ngày sinh và mùa sinh",
+        "3": "Phân bố ngũ hành",
+        "4": "Tính cách trong công việc và quan hệ"
       },
       "tarot": {
-        "1": "Ba lá bài",
-        "2": "Diễn biến đã qua",
-        "3": "Tình hình hiện tại",
-        "4": "Lựa chọn tiếp theo"
+        "1": "Câu hỏi về tình yêu, công việc và tiền bạc",
+        "2": "Lá đầu và chuyện đã qua",
+        "3": "Lá thứ hai và hiện tại",
+        "4": "Lá thứ ba và lựa chọn tiếp theo"
       },
       "ziwei": {
-        "1": "Mười hai cung",
-        "2": "Cung Quan Lộc",
-        "3": "Thế mạnh qua các sao",
-        "4": "Tài Bạch và đại hạn"
+        "1": "Mười hai cung và tính cách",
+        "2": "Công việc và tiền bạc",
+        "3": "Nhân duyên và gia đình",
+        "4": "Các giai đoạn cuộc đời"
       },
       "sukuyo": {
-        "1": "Tú bản mệnh",
-        "2": "Tính cách",
-        "3": "Tình yêu và quan hệ",
+        "1": "Chòm sao Mặt Trăng ngày sinh",
+        "2": "Sao bản mệnh và nội tâm",
+        "3": "Tình yêu và các mối quan hệ",
         "4": "Công việc và tiền bạc"
       },
       "vedic": {
-        "1": "Cung mọc và lá số",
-        "2": "Chòm sao Mặt Trăng",
+        "1": "Lá số và cung mọc",
+        "2": "Mặt Trăng và thói quen cảm xúc",
         "3": "Các thời kỳ dasha",
-        "4": "Công việc, tài chính và quan hệ"
+        "4": "Công việc, tiền bạc và quan hệ"
       },
       "astrology": {
-        "1": "Bản đồ sao",
+        "1": "Lá số lúc sinh của bạn",
         "2": "Mặt Trời, Mặt Trăng và cung mọc",
-        "3": "Các hành tinh hiện tại",
-        "4": "Mười hai tháng tới"
+        "3": "Công việc và quan hệ hiện tại",
+        "4": "Mười hai tháng tiếp theo"
       }
     }
   },
