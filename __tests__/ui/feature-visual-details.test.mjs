@@ -56,9 +56,12 @@ test('paid introductions keep an honest sample in the authored essay or before t
           return;
         }
         const sceneCover=essay.panels.some(panel=>panel.textBelowImage);
-        const images=[...essays[index].querySelectorAll(sceneCover ? ':scope > div > img' : ':scope > div[aria-hidden] img')];
-        assert.equal(images.length, essay.panels.length);
-        images.forEach((image,i)=>assert.equal(image.getAttribute('alt'),essay.panels[i].textBelowImage ? essay.panels[i].alt : ''));
+        // textCard panels (stale burned-in copy) are drawn as text, so the wrapper is no longer aria-hidden.
+        const imagePanels=essay.panels.filter(panel=>!panel.textCard);
+        const images=[...essays[index].querySelectorAll(sceneCover||imagePanels.length<essay.panels.length ? ':scope > div > img' : ':scope > div[aria-hidden] img')];
+        assert.equal(images.length, imagePanels.length);
+        images.forEach((image,i)=>assert.equal(image.getAttribute('alt'),imagePanels[i].textBelowImage ? imagePanels[i].alt : ''));
+        assert.equal(essays[index].querySelectorAll(':scope > div > [data-text-card]').length, essay.panels.length-imagePanels.length);
         if(sceneCover){
           const copy=essays[index].querySelector('.craftedCoverCopy');
           assert.ok(copy.textContent.includes(essay.panels[0].title));
@@ -293,6 +296,10 @@ test('published visual introductions have proven sources, real assets, and disti
           assert.ok(card, entry.slug + ': replacement access card missing');
           assert.ok(card.textContent.includes(FREE_CRAFTED_NOTICE));
           for (const line of currentPanel.text.split('\n').filter(Boolean)) assert.ok(card.textContent.includes(line), entry.slug + ': corrected transcript missing: ' + line);
+        } else if (panel.textCard) {
+          assert.ok(!rendered.includes('src="' + panel.src + '"'), entry.slug + ': stale burned-in copy must not remain in pixels');
+          const card = [...JSDOM.fragment(rendered).querySelectorAll('[data-text-card]')].find(node => node.querySelector('h3')?.textContent === panel.title);
+          assert.ok(card, entry.slug + ': text card missing: ' + panel.title);
         } else if(essay.layout!=='editorial'||index===0||panel.showImage) {
           assert.ok(rendered.includes('src="' + panel.src + '"'), entry.slug + ': authored artwork missing');
         }
