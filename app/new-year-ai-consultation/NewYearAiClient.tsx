@@ -2503,11 +2503,11 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           </div>
           <div className="nyai-question-card">
             <div className="nyai-question-head">
-              <strong>{tossJapanese?.questionTitle||'이 질문에 최우선으로 답해드립니다'}</strong>
-              <span>{tossJapanese?.questionHelp||'현재 상황과 고민 중인 선택을 적어 주세요. 답과 그 이유를 먼저 설명해 드려요.'}</span>
+              <strong>{tossJapanese?.questionTitle||'이 리포트가 가장 먼저 답할 초점'}</strong>
+              <span>{tossJapanese?.questionHelp||'올해 가장 먼저 짚어 볼 고민을 적어 주세요. 이 초점에 먼저 답하고 그 이유를 설명한 뒤, 한 해 전체 흐름을 이어서 읽어요.'}</span>
             </div>
             <label className="nyai-topic">
-              {tossJapanese?.question||'명리학자에게 맡길 질문'}
+              {tossJapanese?.question||'리포트의 첫 초점'}
               <textarea
                 value={form.question}
                 onChange={updateField("question")}
