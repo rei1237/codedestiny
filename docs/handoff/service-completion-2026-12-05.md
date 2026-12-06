@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-06
-next: 첫 push(문서 신선도 날짜 갱신 → rebase → sync:public → check:pre-push → push)
+next: Phase 1 나머지(상태 문구 한 벌·약속 문장)
 ---
 
 # 꿀꿀 운세 서비스 완성 (두 공간의 차별화 · 구매 여정 · 결제 후 전달 · 상세 · 마감)
@@ -13,8 +13,9 @@ next: 첫 push(문서 신선도 날짜 갱신 → rebase → sync:public → che
 
 ## 지금 상태
 
-- 워크트리 `D:/Development/codedestiny-worktrees/service-completion-20261206-001147`, 브랜치 `wt/service-completion-20261206-001147`, 기준 `origin/main` 16858dd4b6. 마지막 커밋은 `git log --oneline -10` 으로 본다. **아직 한 번도 push 하지 않았다.**
-- 2026-12-06 낮, 사용량 한도로 세션을 넘긴다. 끝난 것: Phase 1 의 운영 재조회·재발 방지 3커밋, Phase 7. 하다 만 것: Phase 0 화면 기준선 → 같은 날 저녁 이어받아 끝냄(3708132c3b). 아직 push 전.
+- 워크트리 `D:/Development/codedestiny-worktrees/service-completion-20261206-001147`, 브랜치 `wt/service-completion-20261206-001147`, 처음 기준 `origin/main` 16858dd4b6. 마지막 커밋은 `git log --oneline -10` 으로 본다.
+- **2026-12-06 첫 push 끝**: `origin/main` 2dabefcf3c 위로 rebase(충돌 없음) → `git push origin HEAD:main` 으로 `2dabefcf3c..629e79a6b2`(12커밋, 재발 방지 3커밋 포함). sync:public 미러 diff 없음, `check:pre-push` 통과. rebase 로 커밋 SHA 가 바뀌었다 — 아래 본문의 옛 SHA(3708132c3b·99a9f67890·6b0ec47fcf·e92a94d984·1202ec87ed)는 각각 938c07fad3·e81b2d053c·d53a0b4eb6·839ee1378c·e311f869bd 다. 재발 방지 3커밋의 전체 게이트 결과는 그 push 의 main CI 로 본다.
+- 2026-12-06 낮, 사용량 한도로 세션을 넘긴다. 끝난 것: Phase 1 의 운영 재조회·재발 방지 3커밋, Phase 7. 하다 만 것: Phase 0 화면 기준선 → 같은 날 저녁 이어받아 끝냄(3708132c3b).
 - mock 개발 서버가 127.0.0.1:23417(웹)·23418(API)에서 아직 떠 있을 수 있다(이 작업이 띄운 것, 2026-12-06 확인 시 PID 24548·25196). 살아 있으면 그대로 쓰고, 죽었으면 워크트리에서 `MOCK_DEV_PORT=23417 MOCK_DEV_API_PORT=23418 npm run dev` 로 다시 띄운다. 끝나면 이 두 포트의 프로세스만 PID 로 끈다.
 - 루트 체크아웃 `D:/Development/code-destiny` 는 272커밋 뒤처져 있고 다른 세션의 미커밋 변경이 있다. 건드리지 않는다.
 - 세션 상태 파일: `D:/Development/code-destiny/.claude/state/de6241f3.md`.
@@ -34,6 +35,8 @@ next: 첫 push(문서 신선도 날짜 갱신 → rebase → sync:public → che
 - 결제 선택창 렌더러 3종·`billing-client.ts`·`useCoinGate.ts`·`lib/payment/portone.ts` 는 동결. 고치지 않는다.
 - 스크린샷은 `visual-checker` 에게, 위치 조회는 `code-locator` 에게 보낸다. 워크트리 jest 는 `node scripts/run-mock-tests.mjs jest <패턴>`.
 - 다른 세션의 dev 서버·워크트리·문서는 건드리지 않는다. dev 서버 포트는 `MOCK_DEV_PORT`·`MOCK_DEV_API_PORT` 로 겹치지 않게 잡는다.
+- main 의 `Secret Scan`(gitleaks, git 이력 전체 검사)은 2026-12-03 d06c2a7523 부터 push 마다 실패한다. 원인은 842a4a663d(i18n 동기화)의 `worker/lib/saju-section/runtime.generated.mjs:14` 로케일 라벨(`sajuQuantum.sq_8978_prop_label`:"Taman Emas")을 `generic-api-key` 로 잡은 오탐이다. 이력 검사라 어떤 push 든 같은 결과가 난다. 공식 게이트는 PR CI(`CI required`)이므로 push 를 막는 사유로 보지 않는다. 고치려면 gitleaks 허용 목록 변경(CI·가드 = RED)이라 이 작업 범위 밖이다. 보고만 한다.
+- 2026-12-06 rebase 뒤 `npm run verify:fusion-coverage` 가 통과한다(origin/main abe062a38b 가 CRLF 차이를 무시하도록 고쳤다). 아래 2번의 check:payment 함정은 풀린 것으로 보이지만 `check:payment` 전체는 아직 돌려 보지 않았다.
 
 ## 이어받는 순서 (2026-12-06)
 
@@ -42,7 +45,7 @@ next: 첫 push(문서 신선도 날짜 갱신 → rebase → sync:public → che
    - `screen.md`(542줄): C(5초 표)·A(구매 여정, 부록 포함)는 채워졌다. **D(계정 화면 3상태)·E(수치 기준선)·B(결제 후 42칸)·F 는 제목만 있거나 덜 찼다.** `logs/d-accounts.log`·`logs/e-baseline.log`·`parts/`·`cap/`·`scripts/`·`fixtures/` 에 하다 만 측정과 스크립트가 있으니 먼저 보고 재사용한다. 끊기기 직전 하던 일은 "로그인 상태 계정 화면을 실제 폼 로그인으로 다시 재기"였다.
    - B 는 `page.route` 주입 + `page.clock` 으로 띄운다. 못 띄운 칸은 "화면 미검증"으로 적는다. 스크린샷 판정은 `visual-checker` 에게 보낸다.
    - 두 파일을 합쳐 `docs/ux-audit/2026-12-05-service-completion-phase0.md` 로 커밋하고, 사용자에게 방향·성공 기준·아래 "사용자에게 물을 것"을 한 번에 짧게 공유한 뒤 기다리지 않고 진행한다.
-2. **첫 push.** UI 를 고치기 전에 지금까지의 커밋을 올려 main CI 로 확인한다. `docs/CURRENT_DEV_BASELINE.md` 의 `Last curated` 가 2026-11-23 이라 2026-12-08 부터 `verify:doc-freshness` 가 실패하므로 날짜를 먼저 올린다. 순서: `git fetch origin` → rebase → `npm run sync:public`(미러가 낡았으면 커밋) → `npm run check:pre-push` → `git push origin HEAD:main`. `npm run check:payment` 는 이 워크트리에서 `verify:fusion-coverage` 가 `lib/fusion-council/*.generated.mjs` 의 CRLF 체크아웃 때문에 실패해 뒤 단계가 안 돈다(이 작업의 변경과 무관, 우회 금지) — 재발 방지 3커밋의 전체 게이트는 **main CI 로만 확인된다(미검증)**.
+2. **첫 push — 끝남(2026-12-06, `2dabefcf3c..629e79a6b2`).** 아래는 기록용. UI 를 고치기 전에 지금까지의 커밋을 올려 main CI 로 확인한다. `docs/CURRENT_DEV_BASELINE.md` 의 `Last curated` 가 2026-11-23 이라 2026-12-08 부터 `verify:doc-freshness` 가 실패하므로 날짜를 먼저 올린다. 순서: `git fetch origin` → rebase → `npm run sync:public`(미러가 낡았으면 커밋) → `npm run check:pre-push` → `git push origin HEAD:main`. `npm run check:payment` 는 이 워크트리에서 `verify:fusion-coverage` 가 `lib/fusion-council/*.generated.mjs` 의 CRLF 체크아웃 때문에 실패해 뒤 단계가 안 돈다(이 작업의 변경과 무관, 우회 금지) — 재발 방지 3커밋의 전체 게이트는 **main CI 로만 확인된다(미검증)**.
 3. Phase 1 나머지(상태 문구 한 벌, 약속 문장 상수화) → Phase 2 → 3 → 4 → 5 → 6. 화면 기준선이 끝났으니 이때부터 UI 소스를 고쳐도 된다.
 
 ### 사용자에게 물을 것 (Phase 0 공유 때 한 번에)
