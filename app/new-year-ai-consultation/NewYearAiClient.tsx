@@ -3595,6 +3595,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
 
         .nyai-empty span {
           font-size: 14px;
+          word-break: keep-all;
         }
 
         .nyai-message {
