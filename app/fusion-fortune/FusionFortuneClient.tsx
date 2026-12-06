@@ -3032,10 +3032,6 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
       </div>
     </section>
 
-    {copy === FUSION_FORTUNE_COPY.ko && <details className={styles.councilDossier}>
-      <summary>다섯 마스터의 상담 분야</summary>
-      <ProductMasterStrip label="초융합 운세 마스터" masters={productMasters.fusion} />
-    </details>}
     <FusionRecentList items={recentList} activeId={openedConsultationId} busyId={reopeningId} onOpen={(id) => void openConsultation(id)} />
 
     <section className={styles.panel}>
@@ -3110,6 +3106,12 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
           🔴 공유 컴포넌트(ExpertConsultationFrame)는 9개 유료 페이지가 함께 쓰므로 수정하지
              않는다. 이 화면에서 쓰지 않을 뿐이다. */}
     </section>
+
+    {/* Phase 4: 접힌 마스터 소개는 폼 아래에 둔다(긴 설명은 폼 아래 — 결정 5). 휴대폰에서 첫 입력칸이 두 화면 안에 온다. */}
+    {copy === FUSION_FORTUNE_COPY.ko && <details className={styles.councilDossier}>
+      <summary>다섯 마스터의 상담 분야</summary>
+      <ProductMasterStrip label="초융합 운세 마스터" masters={productMasters.fusion} />
+    </details>}
 
     {/* 생성과 결과는 끊기지 않는 하나의 대화다. 진행 표시는 서버가 실제로 보낸 stage/compose
         이벤트에서만 오고, 결과 말풍선의 순차 등장은 진행 흉내가 아니라 등장 연출이다. */}
