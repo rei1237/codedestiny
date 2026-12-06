@@ -79,10 +79,12 @@ test('대표 상담 상세의 마스터는 master-profiles 에서 읽어 붙이�
 const craftedOf = slug => JSON.parse(fs.readFileSync(`public/feature-details/${slug}.json`, 'utf8')).crafted[0];
 const render = detail => JSDOM.fragment(renderCraftedDetail(detail, { eager: false })).querySelector('.craftedDetail');
 
-test('마스터 섹션은 목차 앞에 서고, 연애 비책은 두 마스터를 나란히 둔다', () => {
+test('마스터 섹션은 목차 뒤 근거 자리에 서고, 연애 비책은 두 마스터를 나란히 둔다', () => {
   const love = render(craftedOf('love-secret-ai'));
   assert.ok(love.firstElementChild.matches('header'));
-  assert.ok(love.querySelector('header + .craftedEditorialMasters'));
+  // 꿀꿀 상세 틀(Phase 4): ③ 받는 것(목차) → ④ 예시 → ⑤ 근거. 마스터 소개는 ⑤ 근거 자리다.
+  const masters = love.querySelector('.craftedEditorialMasters');
+  assert.ok(masters && love.querySelector('.craftedChapters').compareDocumentPosition(masters) & 4, '마스터 소개는 목차 뒤');
   assert.deepEqual([...love.querySelectorAll('.craftedMaster strong')].map(node => node.textContent), ['연이', '서한비']);
   for (const image of love.querySelectorAll('.craftedMaster img')) {
     assert.deepEqual([image.getAttribute('width'), image.getAttribute('height'), image.getAttribute('loading'), image.getAttribute('alt')], ['64', '64', 'lazy', '']);
@@ -102,8 +104,9 @@ test('마스터마다 포인트 색 자리를 달고, 원칙과 초상은 산출
   for (const slug of ['love-secret-ai', 'new-year-ai', 'life-book-ai']) {
     const detail = craftedOf(slug);
     const node = render(detail);
-    const principles = node.querySelector('.craftedOutcomes + .craftedPrinciples');
-    assert.ok(principles, `${slug}: 원칙은 산출물 바로 뒤`);
+    const principles = node.querySelector('.craftedEditorialMasters + .craftedPrinciples');
+    assert.ok(principles, `${slug}: 원칙은 마스터 소개 바로 뒤`);
+    assert.ok(node.querySelector('.craftedOutcomes').compareDocumentPosition(principles) & 4, `${slug}: 원칙은 산출물 뒤`);
     assert.deepEqual([...principles.querySelectorAll('.craftedPrinciple')].map(item => item.dataset.master), detail.masters.map(master => master.key));
     assert.deepEqual([...principles.querySelectorAll('.craftedPrinciple li')].map(item => item.textContent), detail.masters.flatMap(master => master.principles));
     for (const image of principles.querySelectorAll('img')) {
@@ -134,7 +137,14 @@ test('묶음 목차는 번호를 이어 가고, 30장 목록은 첫 묶음만 �
   assert.ok(more && !more.open && !more.contains(groups[0]) && groups.slice(1).every(group => more.contains(group)));
   assert.equal(more.querySelector('summary').textContent, `나머지 ${detail.chapters.length - groups[0].querySelectorAll('li').length}개 장 펼쳐 보기`);
   assert.deepEqual([...love.querySelectorAll('.craftedChapters li strong')].map(node => node.textContent), detail.chapters.map(chapter => chapter.title));
-  assert.equal(render(craftedOf('new-year-ai')).querySelector('.craftedChaptersMore'), null, '18장은 접지 않는다');
+  // B4(Phase 4): 18장 전체는 접지 않고, 반복되는 열두 달 묶음만 첫 장 + "펼쳐 보기" 한 줄로 접는다. 글은 모두 남는다.
+  const newYear = craftedOf('new-year-ai');
+  const ny = render(newYear);
+  const runs = [...ny.querySelectorAll('details.craftedChapterRun')];
+  assert.equal(runs.length, 1, '열두 달 묶음 하나만 접힌다');
+  assert.ok(!runs[0].open);
+  assert.match(runs[0].querySelector('summary').textContent, /[0-9]+개 장 펼쳐 보기/);
+  assert.deepEqual([...ny.querySelectorAll('.craftedChapters li strong')].map(node => node.textContent), newYear.chapters.map(chapter => chapter.title));
 });
 
 test('원본 manifest 의 마스터 키는 그리지 않고, 산출물 카드는 이스케이프해 목차 뒤에 둔다', () => {
