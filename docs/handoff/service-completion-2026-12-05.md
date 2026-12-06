@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-06
-next: Phase 0 화면 기준선의 남은 D·E·B 를 채우고 source.md 와 합쳐 docs/ux-audit/2026-12-05-service-completion-phase0.md 를 커밋한다
+next: 첫 push(문서 신선도 날짜 갱신 → rebase → sync:public → check:pre-push → push)
 ---
 
 # 꿀꿀 운세 서비스 완성 (두 공간의 차별화 · 구매 여정 · 결제 후 전달 · 상세 · 마감)
@@ -14,7 +14,7 @@ next: Phase 0 화면 기준선의 남은 D·E·B 를 채우고 source.md 와 합
 ## 지금 상태
 
 - 워크트리 `D:/Development/codedestiny-worktrees/service-completion-20261206-001147`, 브랜치 `wt/service-completion-20261206-001147`, 기준 `origin/main` 16858dd4b6. 마지막 커밋은 `git log --oneline -10` 으로 본다. **아직 한 번도 push 하지 않았다.**
-- 2026-12-06 낮, 사용량 한도로 세션을 넘긴다. 끝난 것: Phase 1 의 운영 재조회·재발 방지 3커밋, Phase 7. 하다 만 것: Phase 0 화면 기준선.
+- 2026-12-06 낮, 사용량 한도로 세션을 넘긴다. 끝난 것: Phase 1 의 운영 재조회·재발 방지 3커밋, Phase 7. 하다 만 것: Phase 0 화면 기준선 → 같은 날 저녁 이어받아 끝냄(3708132c3b). 아직 push 전.
 - mock 개발 서버가 127.0.0.1:23417(웹)·23418(API)에서 아직 떠 있을 수 있다(이 작업이 띄운 것, 2026-12-06 확인 시 PID 24548·25196). 살아 있으면 그대로 쓰고, 죽었으면 워크트리에서 `MOCK_DEV_PORT=23417 MOCK_DEV_API_PORT=23418 npm run dev` 로 다시 띄운다. 끝나면 이 두 포트의 프로세스만 PID 로 끈다.
 - 루트 체크아웃 `D:/Development/code-destiny` 는 272커밋 뒤처져 있고 다른 세션의 미커밋 변경이 있다. 건드리지 않는다.
 - 세션 상태 파일: `D:/Development/code-destiny/.claude/state/de6241f3.md`.
@@ -37,7 +37,7 @@ next: Phase 0 화면 기준선의 남은 D·E·B 를 채우고 source.md 와 합
 
 ## 이어받는 순서 (2026-12-06)
 
-1. **Phase 0 마무리.** 스크래치는 전부 `.tmp/service-completion/phase0/`(gitignore)에 있다.
+1. **Phase 0 마무리 — 끝남(3708132c3b).** 아래는 기록용. 다시 잴 때 함정: `npm run measure:mobile-routes` 에 경로 `/` 를 Git Bash 로 넘기면 `/C:/Program Files/Git/` 로 바뀌어 무효가 된다(PowerShell 이나 `MSYS_NO_PATHCONV=1`), `scripts/measure-touch-targets.mjs` 는 dev 서버에서 `/`·`/ggulggul/`·`/yeongnyangi/` 가 `networkidle` 60초를 못 넘긴다. 스크래치는 전부 `.tmp/service-completion/phase0/`(gitignore)에 있다.
    - `source.md`(1,868줄, 끝남): 통째로 읽지 말고 절 단위로 grep. 맨 위 "계획서와 다른 점" 표와 §4(상품·상태별 엔드포인트·응답 필드·타이머)가 핵심.
    - `screen.md`(542줄): C(5초 표)·A(구매 여정, 부록 포함)는 채워졌다. **D(계정 화면 3상태)·E(수치 기준선)·B(결제 후 42칸)·F 는 제목만 있거나 덜 찼다.** `logs/d-accounts.log`·`logs/e-baseline.log`·`parts/`·`cap/`·`scripts/`·`fixtures/` 에 하다 만 측정과 스크립트가 있으니 먼저 보고 재사용한다. 끊기기 직전 하던 일은 "로그인 상태 계정 화면을 실제 폼 로그인으로 다시 재기"였다.
    - B 는 `page.route` 주입 + `page.clock` 으로 띄운다. 못 띄운 칸은 "화면 미검증"으로 적는다. 스크린샷 판정은 `visual-checker` 에게 보낸다.
@@ -73,7 +73,7 @@ next: Phase 0 화면 기준선의 남은 D·E·B 를 채우고 source.md 와 합
 
 ## 단계
 
-- [ ] Phase 0 재현과 기준선 — 소스 끝, 화면 C·A 끝, **D·E·B·F 와 문서 합치기·커밋·1회 공유 남음**
+- [x] Phase 0 재현과 기준선 (3708132c3b) — `docs/ux-audit/2026-12-05-service-completion-phase0.md`. 결제 후 42칸 통과 0 · 미달 42 · 화면 미검증 0, 계정 화면 같은 틀 3/12, 구매 동선 5탭 이내 0/6. 사용자 1회 공유는 그 문서 §11 로 한다(기다리지 않음)
 - [ ] Phase 1 결제 후 전달 신뢰 — 운영 재조회·결정 7 종결·재발 방지 3커밋 끝(main CI 미확인), **상태 문구 한 벌·약속 문장 남음**
 - [ ] Phase 2 두 공간의 차별화
 - [ ] Phase 3 구매 동선
