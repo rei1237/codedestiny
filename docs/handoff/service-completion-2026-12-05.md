@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-06
-next: Phase 2 두 공간의 차별화
+next: Phase 3 구매 동선 (먼저 Yeongnyangi Browser Shadow 시나리오를 정정하고 Phase 2 커밋을 push — "Phase 2 결과" 절의 push 보류)
 ---
 
 # 꿀꿀 운세 서비스 완성 (두 공간의 차별화 · 구매 여정 · 결제 후 전달 · 상세 · 마감)
@@ -16,7 +16,7 @@ next: Phase 2 두 공간의 차별화
 - 워크트리 `D:/Development/codedestiny-worktrees/service-completion-20261206-001147`, 브랜치 `wt/service-completion-20261206-001147`, 처음 기준 `origin/main` 16858dd4b6. 마지막 커밋은 `git log --oneline -10` 으로 본다.
 - **2026-12-06 첫 push 끝**: `origin/main` 2dabefcf3c 위로 rebase(충돌 없음) → `git push origin HEAD:main` 으로 `2dabefcf3c..629e79a6b2`(12커밋, 재발 방지 3커밋 포함). sync:public 미러 diff 없음, `check:pre-push` 통과. rebase 로 커밋 SHA 가 바뀌었다 — 아래 본문의 옛 SHA(3708132c3b·99a9f67890·6b0ec47fcf·e92a94d984·1202ec87ed)는 각각 938c07fad3·e81b2d053c·d53a0b4eb6·839ee1378c·e311f869bd 다. 재발 방지 3커밋의 전체 게이트 결과는 그 push 의 main CI 로 본다.
 - 2026-12-06 낮, 사용량 한도로 세션을 넘긴다. 끝난 것: Phase 1 의 운영 재조회·재발 방지 3커밋, Phase 7. 하다 만 것: Phase 0 화면 기준선 → 같은 날 저녁 이어받아 끝냄(3708132c3b).
-- mock 개발 서버가 127.0.0.1:23417(웹)·23418(API)에서 아직 떠 있을 수 있다(이 작업이 띄운 것, 2026-12-06 확인 시 PID 24548·25196). 살아 있으면 그대로 쓰고, 죽었으면 워크트리에서 `MOCK_DEV_PORT=23417 MOCK_DEV_API_PORT=23418 npm run dev` 로 다시 띄운다. 끝나면 이 두 포트의 프로세스만 PID 로 끈다.
+- mock 개발 서버가 127.0.0.1:23417(웹)·23418(API)에서 아직 떠 있을 수 있다(이 작업이 띄운 것, 2026-12-06 Phase 2 끝 확인 시 웹 next dev PID 20088→19900, API --watch PID 17568→28644. 이전 기록 24548·25196 은 낡음). 살아 있으면 그대로 쓰고, 죽었으면 워크트리에서 `MOCK_DEV_PORT=23417 MOCK_DEV_API_PORT=23418 npm run dev` 로 다시 띄운다. 끝나면 이 두 포트의 프로세스만 PID 로 끈다.
 - 루트 체크아웃 `D:/Development/code-destiny` 는 272커밋 뒤처져 있고 다른 세션의 미커밋 변경이 있다. 건드리지 않는다.
 - 세션 상태 파일: `D:/Development/code-destiny/.claude/state/de6241f3.md`.
 
@@ -46,7 +46,7 @@ next: Phase 2 두 공간의 차별화
    - B 는 `page.route` 주입 + `page.clock` 으로 띄운다. 못 띄운 칸은 "화면 미검증"으로 적는다. 스크린샷 판정은 `visual-checker` 에게 보낸다.
    - 두 파일을 합쳐 `docs/ux-audit/2026-12-05-service-completion-phase0.md` 로 커밋하고, 사용자에게 방향·성공 기준·아래 "사용자에게 물을 것"을 한 번에 짧게 공유한 뒤 기다리지 않고 진행한다.
 2. **첫 push — 끝남(2026-12-06, `2dabefcf3c..629e79a6b2`).** 아래는 기록용. UI 를 고치기 전에 지금까지의 커밋을 올려 main CI 로 확인한다. `docs/CURRENT_DEV_BASELINE.md` 의 `Last curated` 가 2026-11-23 이라 2026-12-08 부터 `verify:doc-freshness` 가 실패하므로 날짜를 먼저 올린다. 순서: `git fetch origin` → rebase → `npm run sync:public`(미러가 낡았으면 커밋) → `npm run check:pre-push` → `git push origin HEAD:main`. `npm run check:payment` 는 이 워크트리에서 `verify:fusion-coverage` 가 `lib/fusion-council/*.generated.mjs` 의 CRLF 체크아웃 때문에 실패해 뒤 단계가 안 돈다(이 작업의 변경과 무관, 우회 금지) — 재발 방지 3커밋의 전체 게이트는 **main CI 로만 확인된다(미검증)**.
-3. ~~Phase 1 나머지(상태 문구 한 벌, 약속 문장 상수화)~~ 끝남(39d100f0ab·c3b761d767·a0ee5411c4, "Phase 1 결과" 절) → **Phase 2** → 3 → 4 → 5 → 6. 화면 기준선이 끝났으니 이때부터 UI 소스를 고쳐도 된다.
+3. ~~Phase 1 나머지(상태 문구 한 벌, 약속 문장 상수화)~~ 끝남(39d100f0ab·c3b761d767·a0ee5411c4, "Phase 1 결과" 절) → ~~Phase 2~~ 끝남("Phase 2 결과" 절) → **Phase 3** → 4 → 5 → 6. 화면 기준선이 끝났으니 이때부터 UI 소스를 고쳐도 된다.
 
 ### 사용자에게 물을 것 (Phase 0 공유 때 한 번에)
 
@@ -78,7 +78,7 @@ next: Phase 2 두 공간의 차별화
 
 - [x] Phase 0 재현과 기준선 (3708132c3b) — `docs/ux-audit/2026-12-05-service-completion-phase0.md`. 결제 후 42칸 통과 0 · 미달 42 · 화면 미검증 0, 계정 화면 같은 틀 3/12, 구매 동선 5탭 이내 0/6. 사용자 1회 공유는 그 문서 §11 로 한다(기다리지 않음)
 - [x] Phase 1 결제 후 전달 신뢰 — 운영 재조회·결정 7 종결·재발 방지 3커밋, 상태 문구 한 벌 39d100f0ab · 약속 문장 c3b761d767 · 사이트맵 서명 a0ee5411c4(2026-12-06). 42칸 재측정 **통과 22 · 미달 20 · 화면 미검증 0**(Phase 0 은 0 · 42 · 0). 아래 "Phase 1 결과" 절
-- [ ] Phase 2 두 공간의 차별화
+- [x] Phase 2 두 공간의 차별화 — 937703b1b0 brand-facts · 95ba3f3696 `/` · 0da3c56b35 `/ggulggul/` · f43bfc9dee `/yeongnyangi/` · 97573b28dc 등급표(감사 PASS, 단독) · f8986eb88b 연이·네오 설명 · 7de22fcf0a 초점·첫 문장 · b66dbebfe4 캡처 결함 · 7b16b82828 사이트맵. 5초 표 차이 1부분+2아니오 → 3/3 예, 12접점 중 5곳(1·2·3·4·12) 축 일치. "Phase 2 결과" 절과 `docs/ux-audit/2026-12-05-service-completion-phase0.md` §14
 - [ ] Phase 3 구매 동선
 - [ ] Phase 4 상세 표준
 - [ ] Phase 5 일관성과 마감 (5-4 이용권 상점은 RED, 단독 커밋)
@@ -117,6 +117,57 @@ next: Phase 2 두 공간의 차별화
 - Bash 도구는 `\\` 를 한 겹 줄인다 — 이스케이프가 든 치환은 Write 로 스크립트 파일을 만들어 돌린다.
 - 영냥이 약속 문장: 지시는 "대표 6개 같은 문장"이었으나 감사 판정(영냥이 안내는 원래 "진행 상태 확인 → 문의 → 환불 정책")에 따라 영냥이는 기존 영냥이 문장을 상수로 썼다(`lib/records/delivery-promise.ts`). 꿀꿀 5개는 같은 문장.
 - 범위 밖 결함(보고만): 서버 `report-failure` 가 `code`/`message` 대신 `reasonCode`/`reasonMessage` 를 읽어 PG 코드가 `client_failure` 로 기록된다(`worker/routes/payments.js:2934-2936`). paid-flow-gates 트리거에 `app/checkout/**` 없음, change-risk 가 `js/destiny-profile.js` 를 medium 으로 분류. 신년 ③ 재방문 스크롤 1/3 회 실패, 하이드레이션 불일치 1회(재현 안 됨).
+
+## Phase 2 결과 (2026-12-06, 두 공간의 차별화)
+
+- 커밋(워크트리, push 전 SHA — rebase 하면 바뀐다):
+  - 937703b1b0 brand-facts `spaces`(version 5)
+  - 95ba3f3696 `/` 카드·안내·신뢰 줄
+  - 0da3c56b35 `/ggulggul/` 히어로 전폭 CTA·영냥이 3차 링크·검색 고민 문장 넘겨주기
+  - f43bfc9dee `/yeongnyangi/` 고민 분야 칩 펼침·NightHero·헤더/진입 장면 "영냥이"·다리 "연이의 꽃정원"
+  - 97573b28dc 등급표(`app/yeongnyangi/_lib/fish-value-rows.ts` 한 벌, paid-gate-auditor PASS 뒤 단독)
+  - f8986eb88b 연이·네오 상담 설명 "리포트를 읽은 뒤 연이·네오에게 이어 묻는 상담"(12로케일, 결제 사유 불변)
+  - 7de22fcf0a 신년 "이 리포트가 가장 먼저 답할 초점"·초융합/오마카세 첫 문장
+  - b66dbebfe4 visual-checker 결함 수정
+  - 7b16b82828 사이트맵 서명
+- 표·판정: `docs/ux-audit/2026-12-05-service-completion-phase0.md` §14.
+  - 5초 표: `/` 예/부분 → 예/예, `/ggulggul/`·`/yeongnyangi/` 예/아니오 → 예/예.
+  - 12접점은 1·2·3·4·12 를 축에 맞췄다. 5~11 은 이후 Phase 몫이다.
+  - 말버릇: 다른 화자의 '~냥'은 0건이다. 영냥이 카메오 약 20줄(출석 카드·연화당 명상·만세력·사주 영냥이 판·커리어 스토리)과 영냥이 범위 안의 '당신'·'편지' 3건은 보고만 했다.
+  - SEO: title·description·H1·canonical·hreflang·robots 불변, sitemap 갱신.
+- 검증:
+  - node --test 관련 스위트 전부 통과(영냥이 33, 등급표·가이드 27, 문구·카탈로그 132, 홈 75+11).
+  - verify:payment-copy-dictionary PASS, verify:payment-legal-copy PASS.
+  - paid-gate-auditor(verify:payment-freeze·payment-choice-parity·paid-service-offer·paid-gate-price-coverage·krw-copy-canonical·i18n-price-drift PASS).
+  - build-home-funnel --check current, verify-i18n-public-parity --all OK, verify:sitemap-drift OK.
+  - check:fast(--base=d3fa3fc5a2, critical 자동 승격, 34단계) 통과 — typecheck 통과, node test 6,501건 실패 0, jest 538 suite 통과.
+  - verify-home-entry-locale: 12로케일 PASS, 일본어 딥링크 PASS. 원본 스크립트는 mock API 에 없는 `/api/popular-services`·`/api/reviews` 때문에 networkidle 에서 멈춘다. 그래서 그 두 경로만 응답하는 스크래치 사본으로 돌렸고, 딥링크는 load 대기로 확인했다.
+- **push 보류(2026-12-06)**: origin/main 은 d3fa3fc5a2 그대로(뒤처짐 0). 지난 push d3fa3fc5a2 의 CI 는 다음과 같다.
+  - PR CI·Paid Flow Gates·Main drift watchdog 는 success 다.
+  - 기존 red 2개(Secret Scan·AI Locale Gate)는 그대로다.
+  - **새 red: Yeongnyangi Browser Shadow**(run 47655993077). 이전 push 들은 모두 success 였다.
+    - 원인: Phase 1 39d100f0ab 가 `Result.tsx` 에서 REFUNDED·DELIVERY_REFUND_PENDING 일 때 "N / M개 챕터 저장됨" 줄을 숨겼다.
+    - 그런데 `scripts/lib/yeongnyangi-mobile-payment.mjs:555` 의 `chromium-delivery-refund-pending` 시나리오는 여전히 `1 / 5개 챕터 저장됨` 을 기다린다.
+    - 지시("새 red 가 보이면 멈추고 보고한다")에 따라 Phase 2 커밋을 push 하지 않았다.
+  - 다음 할 일(오케스트레이터 결정): 시나리오 기대를 Phase 1 의도(환불 대기 중에는 저장 진행률을 보이지 않는다)에 맞춰 고친다. 고친 뒤 `node scripts/verify-yeongnyangi-browser.mjs`(mock) 로 확인하고, fetch → rebase → sync:public → check:pre-push → `git push origin HEAD:main` 순서로 올린다.
+- 캡처: `.tmp/service-completion/phase2/cap/{before,after,after2}/`(360·390·430·1280, clean·full·firstvisit). 판정은 visual-checker 2회(1차 결함 7건 → 범위 안 5건 수정 → 재판정 5/5 고쳐짐, 새 결함 없음).
+- 남은 것·다음 Phase 로 넘기는 것:
+  - 영냥이 고민 분야 칩은 모바일 첫 뷰포트 밖이다(히어로가 뷰포트를 채운다). CTA "내 고민 분야 고르기"가 바로 칩으로 간다. 히어로 축소는 큰 화면 개편이라 하지 않았다.
+  - 영냥이 상세 manifest 25개가 옛 장 수 6/11/15/24/28/36 기준 목차를 담고 있다(오마카세 notice "36장"). 판매 계약 8/14/19/30/35/45 로 맞추려면 목차와 렌더 패널을 다시 써야 한다. **Phase 4 상세 표준에서 한다.**
+  - `/` 360 에서는 두 카드가 세로로 쌓여 영냥이 카드가 첫 화면 밖에 있다(전후 같음).
+  - `/ggulggul/` 360 에서는 히어로 CTA(330×52)와 "연이에게 인사하기" 그림 버튼(136×136)의 면적 차가 7% 다. 시각 판정은 CTA 하나로 분명하다.
+  - 꽃정원 3차 링크 알약이 2차 알약과 무게가 비슷하다는 의문이 있다(visual-checker).
+  - 범위 밖(보고만):
+    - `__tests__/ui/home-service-separation.test.cjs` "service home owns discovery…"가 `.yh-featured-grid > article` 4개를 기대하지만 12개가 나와 이전부터 실패한다.
+    - dev 경고 2건이 이전부터 있다: HomeDisclosure 로 넘기는 guide 요소에 key 가 없고, YeongnyangiExampleToon 에 key 를 spread 한다.
+    - mock API 에 `/api/popular-services` 가 없어 `/` 가 networkidle 에 닿지 않는다. 그래서 `verify-home-entry-locale` 은 그 경로만 응답하는 스크래치 사본으로 돌렸다.
+    - `Product.chapterCount`(5/8/11/15/9/12, 상담 종류를 골라 시작할 때)가 `/yeongnyangi/1000-won-fortune/`·`/channel/`·체크아웃에 그대로 보인다(표시 정책은 기존).
+    - Playwright 정식 chromium-1228 이 설치돼 있지 않다(headless shell 만 있음). headed 캡처를 하지 못해 headless 로 찍었다.
+- 함정:
+  - `Product.chapterCount`·`CONSULTATION_CHAPTERS`(6/11/15/24/28/36)는 판매 계약 장 수가 아니다. 표시는 `EXPANDED_CHAPTERS` 만 쓴다.
+  - check:fast 는 기본 베이스가 HEAD 라 커밋 뒤에는 "변경 없음"으로 끝난다. `npm run check:fast -- --base=<시작 SHA>` 로 돌린다.
+  - JSX 글자에 NBSP 문자를 직접 넣지 말고 `&nbsp;` 을 쓴다.
+  - Page 에서 클라이언트 컴포넌트 prop 으로 넘기는 서버 요소에는 key 를 준다(dev 경고).
 
 ## 설계
 
