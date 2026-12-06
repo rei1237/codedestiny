@@ -28,6 +28,18 @@ export { formatElapsed } from "./useElapsed";
 export const LEAVE_SAFE_NOTICE =
   "화면을 닫아도 결제한 상담은 사라지지 않아요. 다시 열면 이어서 쓰고, 오래 비워 두면 서버가 마저 완성해 기록함에 저장해요.";
 
+/**
+ * 예상 시간 근거(실측·서버 계약)가 없는 상품의 시간 줄. 숫자를 지어내지 않는다.
+ * "닫아도 이어져요"는 떠남 안내와 같은 약속이라 웹 대기 화면에서만 쓴다(토스·실패·환불 블록 금지).
+ */
+export const GENERATION_TIME_VARIES = "분량에 따라 달라요 · 닫아도 보관함에서 이어져요";
+/** 같은 자리에서 오래 기다린 뒤(GENERATION_SLOW_AFTER_MS) 바꿔 보여 주는 시간 줄. */
+export const GENERATION_TIME_LONG = "오래 걸리고 있어요 · 닫아도 보관함에서 이어져요";
+export const GENERATION_SLOW_AFTER_MS = 180_000;
+/** 대기 화면의 보관함 링크 라벨. 실패·환불 블록은 다시 볼 결과가 없으므로 GENERATION_ARCHIVE_STATUS_LABEL 을 쓴다. */
+export const GENERATION_ARCHIVE_LABEL = "보관함에서 다시 보기";
+export const GENERATION_ARCHIVE_STATUS_LABEL = "보관함에서 상태 확인";
+
 export type GenerationStepState = "done" | "current" | "pending";
 
 export type GenerationStep = {
@@ -75,17 +87,24 @@ export type GenerationProgressProps = {
   /** true 인 동안 경과 시간을 센다. false 면 경과 시간을 숨긴다. */
   timing?: boolean;
   elapsedLabel?: string;
-  /** "보통 1~2분". 근거가 없으면 넘기지 않는다. */
+  /** "보통 1~2분". 근거가 없으면 넘기지 않거나 GENERATION_TIME_VARIES 를 넘긴다. */
   typicalRange?: string;
+  /** timing 중 GENERATION_SLOW_AFTER_MS 가 지나면 typicalRange 대신 보여 줄 줄(선택). */
+  slowTypicalRange?: string;
   /** 떠나도 안전하다는 안내. 기본은 LEAVE_SAFE_NOTICE, null 이면 숨긴다. */
   leaveNotice?: string | null;
   /** 막대의 접근성 이름. */
   progressLabel?: string;
+  /** 다시 볼 곳(꿀꿀 /records/). 떠남 안내 아래 한 줄 링크. */
+  archiveHref?: string;
+  archiveLabel?: string;
   persona?: "yeoni" | "neo";
   /** 상담사 그림(장식). 이미 있는 에셋만. */
   roomMaster?: RoomMaster;
   counselor?: { src: string; srcSet?: string };
   className?: string;
+  /** 결제 복귀 뒤 이 블록으로 스크롤할 때 쓰는 앵커(선택). */
+  id?: string;
 };
 
 export default function GenerationProgress({
@@ -100,13 +119,18 @@ export default function GenerationProgress({
   timing = false,
   elapsedLabel = "경과",
   typicalRange,
+  slowTypicalRange,
   leaveNotice = LEAVE_SAFE_NOTICE,
   progressLabel,
+  archiveHref,
+  archiveLabel = GENERATION_ARCHIVE_LABEL,
   persona = "yeoni",
   counselor, roomMaster,
   className,
+  id,
 }: GenerationProgressProps) {
   const elapsed = useElapsed(timing);
+  const rangeText = timing && slowTypicalRange && elapsed >= GENERATION_SLOW_AFTER_MS ? slowTypicalRange : typicalRange;
   const count = resolveGenerationCount(completed, total);
   const countText = count
     ? `${count.completed} / ${count.total}${countUnit ? ` ${countUnit}` : ""}`
@@ -118,7 +142,7 @@ export default function GenerationProgress({
   const rootClass = [styles.root, className].filter(Boolean).join(" ");
 
   return (
-    <section className={rootClass} data-persona={persona} data-gp-mode={count ? "determinate" : "indeterminate"}>
+    <section id={id} className={rootClass} data-persona={persona} data-gp-mode={count ? "determinate" : "indeterminate"}>
       {roomMaster ? <MasterRoomScene master={roomMaster}/> : counselor ? (
         <div className={styles.scene} aria-hidden="true">
           <span className={styles.halo} />
@@ -164,17 +188,20 @@ export default function GenerationProgress({
           </div>
         )}
 
-        {timing || typicalRange ? (
+        {timing || rangeText ? (
           <p className={styles.meta}>
             {timing ? (
               <span className={styles.elapsed}>
                 {elapsedLabel} <time dateTime={`PT${Math.floor(elapsed / 1000)}S`}>{formatElapsed(elapsed)}</time>
               </span>
             ) : null}
-            {typicalRange ? <span className={styles.typical}>{typicalRange}</span> : null}
+            {rangeText ? <span className={styles.typical}>{rangeText}</span> : null}
           </p>
         ) : null}
 
+        {/* 다시 볼 곳은 시간 줄("닫아도 보관함에서 이어져요") 바로 아래 — 화면 아래쪽을 덮는 공용 복귀 카드에 가리지 않게
+            긴 떠남 안내보다 위에 둔다(순서: 무슨 일 → 얼마나 → 닫아도 되는지 → 어디서). */}
+        {archiveHref ? <a className={styles.archive} href={archiveHref}>{archiveLabel}</a> : null}
         {steps && steps.length > 0 ? (
           <ol className={styles.steps}>
             {steps.map((step, index) => (

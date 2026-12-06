@@ -11,6 +11,7 @@
  */
 
 import MasterRoomScene from '@/app/components/expert-consulting/MasterRoomScene';
+import { GENERATION_ARCHIVE_LABEL, GENERATION_ARCHIVE_STATUS_LABEL, GENERATION_TIME_VARIES } from "@/components/fortune/GenerationProgress";
 import { useEffect, useState } from "react";
 import { PriceBadge } from "@/app/components/PriceBadge";
 import { actsForMode } from "../data/acts";
@@ -91,6 +92,10 @@ export default function CodexGenerating({
   const percent = Number.isFinite(rawPercent) ? Math.min(100, Math.max(0, Math.round(rawPercent))) : null;
   const step = percent === null ? "" : String(progress?.step || "");
   const stepLabel = error ? copy.chapterStateBlocked : codexStepLabel(copy, step);
+  // 이어 쓸 수단이 없는 실패(자동 환불 등)는 닫힌 상태다 — "쓰는 중"·"이어서 완성" 문장과 함께 두지 않는다.
+  const closed = Boolean(error) && !onRetry;
+  // 소요 시간·보관함 줄은 한국어 사전에만 있다(다른 로케일은 현행 유지).
+  const statusKo = locale === "ko";
   const current = progress?.currentChapter || null;
   // 궁합판은 막 제목이 다르다 — 개인판 목록으로 고정하면 진행 중에 엉뚱한 제목이 뜬다.
   const acts = actsForMode(mode);
@@ -180,9 +185,16 @@ export default function CodexGenerating({
           {percent === null ? null : <> · {percent}%</>}
         </p>
 
-        <p className="mt-3" style={{ fontSize: "var(--codex-caption)", color: "var(--codex-ink-text-muted)" }}>
-          {name ? copy.generatingNameLine(name) : copy.generatingNamelessLine}
-        </p>
+        {closed ? null : (
+          <p className="mt-3" style={{ fontSize: "var(--codex-caption)", color: "var(--codex-ink-text-muted)" }}>
+            {name ? copy.generatingNameLine(name) : copy.generatingNamelessLine}
+          </p>
+        )}
+        {statusKo && !error ? (
+          <p className="mt-2" style={{ fontSize: "var(--codex-caption)", color: "var(--codex-ink-text-muted)" }}>
+            {GENERATION_TIME_VARIES}
+          </p>
+        ) : null}
 
         {/* 배경 문구 — 어떤 작업인지 설명할 뿐, 진행 단계를 말하지 않는다. */}
         {error ? null : (
@@ -224,9 +236,16 @@ export default function CodexGenerating({
           </div>
         ) : null}
 
-        <p className="mt-12 leading-7" style={{ fontSize: "var(--codex-caption)", color: "var(--codex-ink-text-muted)" }}>
-          {copy.generatingFooterNote}
-        </p>
+        {closed ? null : (
+          <p className="mt-8 leading-7" style={{ fontSize: "var(--codex-caption)", color: "var(--codex-ink-text-muted)" }}>
+            {copy.generatingFooterNote}
+          </p>
+        )}
+        {statusKo ? (
+          <a className={`${styles.quiet} mt-2 inline-flex min-h-[44px] items-center px-4 underline`} href="/records/">
+            {error ? GENERATION_ARCHIVE_STATUS_LABEL : GENERATION_ARCHIVE_LABEL}
+          </a>
+        ) : null}
       </div>
     </section>
   );

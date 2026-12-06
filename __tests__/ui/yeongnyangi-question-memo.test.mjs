@@ -56,7 +56,7 @@ test('the result screen leads with progress and shows the question once',()=>{
  assert.ok(result.indexOf('id="reading-progress"')<result.indexOf('<QuestionMemo row={row} context/>'),'progress card comes before the question');
  assert.match(result,/row\.state!=='COMPLETED'&&!row\.chapters\.length&&<QuestionMemo/,'once a chapter is saved the memo lives in the reading opening only');
  // The completion-mail note lives inside the progress card, replaces its old leave hint, and stays off the Toss surface.
- assert.match(result,/leaveNote=\{interpreting&&paymentSurface!=='toss'\?questionMemoCopy\(row!\.locale\)\.leaveOk:undefined\}/);
+ assert.match(result,/leaveNote=\{paymentSurface==='toss'\?undefined:row!\.state==='FORTUNE_FAILED'\?stateCopy\.serverResume:interpreting\?questionMemoCopy\(row!\.locale\)\.leaveOk:undefined\}/);
  assert.match(read('app/yeongnyangi/_components/ReadingLoading.tsx'),/leaveHint=stage!=='generating'\?'':leaveNote\|\|/);
  assert.match(book,/<QuestionMemo row=\{row\} question=\{firstQuestion\|\|row\.consultation\?\.question\}\/>/);
  assert.doesNotMatch(book,/originalQuestion/);

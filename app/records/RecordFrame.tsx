@@ -6,6 +6,9 @@ import { recordsCopy } from '@/lib/records/copy';
 import styles from './records.module.css';
 import neoTheme from '@/src/features/neo-war-room/neo-operation-room-result.module.css';
 export const recordButton = styles.button;
+/** 진행 카드의 주 행동(채운 알약)과 보조 행동(밑줄 글자). 두 버튼이 같은 무게로 보이지 않게 한다. */
+export const recordPrimaryAction = styles.recordOpen;
+export const recordQuietAction = styles.recordReview;
 export default function RecordFrame({ title, lead, children, view = 'library', reading = '', cover, paymentSurface = 'web' }: { title: string; lead?: string; children: ReactNode; view?: 'library' | 'hub' | 'result'; reading?: string; cover?: 'garden' | 'neo'; paymentSurface?: 'web' | 'toss' }) {
   const c = recordsCopy(useLocale());
   const theme = view === 'library' ? styles.lightFrame : reading === 'tea' ? styles.letterFrame : [neoTheme.savedDocuments, styles.nightFrame].join(' ');

@@ -46,6 +46,7 @@ import { FusionFollowup } from './FusionFollowup';
 import { FusionResultThread } from "./FusionResultThread";
 import { FusionConvergence } from "./FusionConvergence";
 import SavedRecordLink from "@/components/fortune/SavedRecordLink";
+import { GENERATION_ARCHIVE_LABEL, GENERATION_ARCHIVE_STATUS_LABEL, GENERATION_TIME_VARIES } from "@/components/fortune/GenerationProgress";
 import ExpertRetryPanel, { expertRetryHoldOf, type ExpertRetryHold } from "@/app/components/ExpertRetryPanel";
 import ProductMasterStrip from "@/app/components/ProductMasterStrip";
 import { productMasters } from "@/components/fortune/master-profiles";
@@ -2133,6 +2134,18 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
   const runGenerationRef = useRef<((requestId: string, requestBody: FusionRequestBody, startStage: 1 | 2, fortuneChatSessionId: string) => Promise<boolean>) | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const threadRef = useRef<HTMLElement>(null);
+  /* PG 복귀 뒤 화면이 히어로(scrollY 0)에 머물러 상태 문장이 y≈2,900 에 있었다. 기존 대화 블록이
+     그려지면 그쪽으로 한 번만 옮긴다(표시만 — 재개 반환값·생성 호출은 그대로). */
+  const revealThread = useCallback(() => {
+    if (typeof window === "undefined") return;
+    let tries = 0;
+    const attempt = () => {
+      const target = threadRef.current;
+      if (!target) { if (++tries < 10) window.setTimeout(attempt, 200); return; }
+      try { target.scrollIntoView({ behavior: "smooth", block: "start" }); } catch { /* 표시 보조 */ }
+    };
+    window.setTimeout(attempt, 160);
+  }, []);
   const heroRef = useRef<HTMLElement>(null);
   /** 상시 주문 바 — 히어로와 폼이 **둘 다** 화면 밖일 때만 뜬다(둘 중 하나가 보이면 CTA 가 겹친다). */
   const [orderBarVisible, setOrderBarVisible] = useState(false);
@@ -2235,6 +2248,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
     autoResumeRef.current = true;
     rememberPaidRequest(requestId, body);
     restoreFormFromBody(body);
+    revealThread();
     return await run(requestId, body, 1, "");
   });
 
@@ -2378,10 +2392,11 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
         void loadRecentList();
         rememberPaidRequest("");
       } else if (recovered === "partial" || body) {
+        if (!autoRetryRef.current.count) revealThread();
         await runGenerationRef.current?.(stored.requestId, paidRequestBodyRef.current || body || {}, recoveredStageRef.current, "");
       }
     })();
-  }, [pendingPaidRequest, loading, recoverPaidResult, loadRecentList, rememberPaidRequest, copy.resultCompletedNotice, resumeEpoch, linkedTossResult]);
+  }, [pendingPaidRequest, loading, recoverPaidResult, loadRecentList, rememberPaidRequest, copy.resultCompletedNotice, resumeEpoch, linkedTossResult, revealThread]);
 
   useEffect(() => {
     const resume = () => {
@@ -2744,7 +2759,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
         setStageTwoFailed(true);
       } else if (cancelled) setNotice(copy.analysisCancelledNotice);
       else setFailure({
-        message: cause instanceof Error ? cause.message : copy.resultGenerationFailedMessage,
+        message: cause instanceof Error && !aborted ? cause.message : copy.resultGenerationFailedMessage,
         // 결제 증빙이 남아 있으면(=paidRequestIdRef) 같은 id 재시도에 추가 결제가 없다.
         retryable: Boolean(paidRequestIdRef.current) || (cause as { retryable?: boolean })?.retryable === true,
         reason: [(cause as { errorCode?: string })?.errorCode, ...((cause as { issues?: string[] })?.issues || [])]
@@ -3102,6 +3117,11 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
                 ? failure.retryable ? copy.threadSubFailure : failure.message
                 : fusionStages.find((stage) => stageStates[stage.key] === "active")?.message || copy.threadSubIdle}
           </p>
+          {/* 지금 무슨 일 → 얼마나 → 닫아도 되는지 → 어디서 다시 보는지. 근거 있는 소요 시간이 없어 숫자는 쓰지 않는다. */}
+          {!result && (loading || failure) && paymentSurface !== "toss" && getCurrentLoadingLocale() === "ko" && <p className="m-0 mt-2 flex flex-wrap items-center gap-x-3 text-[0.82rem] leading-relaxed text-[var(--fx-ink-3)]">
+            {loading && <span>{GENERATION_TIME_VARIES}</span>}
+            <a className="inline-flex min-h-11 items-center font-semibold text-[var(--fx-ink-1)] underline underline-offset-4" href="/records/">{loading ? GENERATION_ARCHIVE_LABEL : GENERATION_ARCHIVE_STATUS_LABEL}</a>
+          </p>}
           {(!result || result.expertMeta?.complete === false) && loading && <p className="m-0 mt-2 text-[0.82rem] text-[var(--fx-ink-4)]">{copy.stagesCompletedPrefix}<b className="font-display text-[var(--fx-gold)]">{completedStageCount}</b>{copy.stagesCompletedSuffix}</p>}
         </div>
       </header>

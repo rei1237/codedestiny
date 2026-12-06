@@ -300,9 +300,12 @@
   text-decoration: none;
 }
 .recordReview { color: var(--record-rose); text-decoration: underline; text-underline-offset: 4px; }
+.recordTitleLink { color: inherit; text-decoration: none; }
+.recordTitleLink:focus-visible { outline: 2px solid var(--cd-focus-ring, var(--cd-accent)); outline-offset: 2px; }
 @media (hover: hover) {
   .recordOpen:hover { background: var(--record-ink); color: var(--record-paper); }
   .recordReview:hover { color: var(--record-ink); }
+  .recordTitleLink:hover { text-decoration: underline; text-underline-offset: 4px; }
 }
 .lightFrame [role='alert'], .lightFrame [role='status'] { border-color: var(--record-border); }
 .emptyState { display: grid; justify-items: start; gap: 12px; padding: 28px; border: 1px solid var(--record-border); border-radius: var(--cd-r-card); background: var(--record-surface); }

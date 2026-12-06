@@ -50,6 +50,7 @@
 .checkout button.pay:not([aria-pressed]):hover:not(:disabled) {background:var(--yn-gold-hover);transform:translateY(-1px)}
 .feedback {line-height:1.7;font-size:.95rem;scroll-margin-bottom:160px}
 .feedback:empty {margin:0}
+.libraryLink {display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:650;text-decoration:underline;text-underline-offset:4px}
 .legal {font-size:.8rem;margin:14px 0 0;color:var(--yn-muted);line-height:1.7}
 .checkout button:focus-visible,.checkout input:focus-visible,.checkout summary:focus-visible,.checkout a:focus-visible,.feedback:focus-visible {outline:2px solid var(--yn-gold);outline-offset:4px}
 .checkout a {text-underline-offset:4px}

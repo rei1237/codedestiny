@@ -50,7 +50,7 @@ import {
 } from "./_lib/answer-sections";
 import AiResultProse from "@/components/fortune/AiResultProse";
 import ConsultationIllustration from "@/components/fortune/ConsultationIllustration";
-import GenerationProgress from "@/components/fortune/GenerationProgress";
+import GenerationProgress, { GENERATION_ARCHIVE_STATUS_LABEL, GENERATION_TIME_LONG, GENERATION_TIME_VARIES } from "@/components/fortune/GenerationProgress";
 import { readDevPreviewState } from "@/lib/dev-preview/core";
 import { buildNewYearPreviewPayload } from "@/lib/dev-preview/fixtures/new-year";
 import SajuPillarTable from "@/components/fortune/SajuPillarTable";
@@ -649,6 +649,8 @@ const NEW_YEAR_REFUND_REQUESTED_MESSAGE = "환불 요청을 받았습니다. 처
 const NEW_YEAR_REFUNDED_MESSAGE = "이용권과 결제를 되돌려 드렸습니다.";
 const NEW_YEAR_REFUND_REQUEST_FAILED_MESSAGE = "환불 요청을 전하지 못했습니다. 잠시 뒤 다시 눌러 주세요.";
 const NEW_YEAR_PAID_NOTICE = "결제·이용권 확인이 끝났어요. 새해 상담문을 쓰기 시작했어요. 다 쓴 분야는 바로 저장돼요.";
+// 결제한 상담이 멈추거나 환불·다시 시도로 닫힐 때의 문장 — 이 오류 옆에만 보관함 링크를 둔다(입력 검증 오류에는 두지 않는다).
+const NEW_YEAR_PAID_ISSUE_MESSAGES = new Set([NEW_YEAR_STALLED_MESSAGE, NEW_YEAR_REFUND_NOTICE, NEW_YEAR_RETRY_MESSAGE, NEW_YEAR_RETRY_FAILED_MESSAGE]);
 const NEW_YEAR_AUTO_RESUME_ROUNDS = 4;
 const NEW_YEAR_AUTO_RESUME_DELAY_MS = 15000;
 
@@ -702,6 +704,9 @@ function NewYearGenerationPanel({ count, toss }: { count: { completed: number; t
         timing
         progressLabel={copy.progressAria}
         leaveNotice={toss ? NEW_YEAR_TOSS_LEAVE_NOTICE : undefined}
+        typicalRange={toss ? undefined : GENERATION_TIME_VARIES}
+        slowTypicalRange={toss ? undefined : GENERATION_TIME_LONG}
+        archiveHref={toss ? undefined : "/records/"}
       />
     </div>
   );
@@ -2515,6 +2520,8 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           </fieldset>
           {notice && <p className="nyai-notice">{notice}</p>}
           {error && <p ref={errorRef} role="alert" className="nyai-error">{error}</p>}
+          {/* 결제한 상담(sid)이 멈추거나 환불로 닫히면 그 상태를 다시 볼 곳을 한 줄로 둔다. 토스는 아래 자체 링크. */}
+          {paymentSurface!=='toss'&&error&&(Boolean(retryOffer)||NEW_YEAR_PAID_ISSUE_MESSAGES.has(error)||Boolean(new URLSearchParams(typeof window!=='undefined'?window.location.search:'').get('sid')))&&<a className="nyai-records-link" href="/records/">{GENERATION_ARCHIVE_STATUS_LABEL}</a>}
           {paymentSurface!=='toss'&&retryOffer&&(
             <div className="nyai-retry">
               <button type="button" className="nyai-primary" disabled={retryBusy||isBusy} onClick={()=>void handleFreeRetry()}>
@@ -2562,8 +2569,8 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
             )}
           </div>
           <div className="nyai-messages" ref={resultRef}>
-            {status === "reading" ? <NewYearGenerationPanel count={readingCount} toss={paymentSurface === 'toss'} /> : null}
             {status === "reading" && notice && paymentSurface !== 'toss' ? <p className="nyai-notice">{notice}</p> : null}
+            {status === "reading" ? <NewYearGenerationPanel count={readingCount} toss={paymentSurface === 'toss'} /> : null}
             {assistantMessages.length === 0 ? (
               status === "reading" ? null : (
               <div className="nyai-empty">
@@ -3386,6 +3393,18 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           color: var(--nyai-danger);
           background: rgba(96, 20, 38, .34);
           border: 1px solid rgba(224, 138, 138, .28);
+        }
+
+        .nyai-records-link {
+          display: inline-flex;
+          align-items: center;
+          min-height: 44px;
+          margin-top: 6px;
+          color: var(--nyai-gold-bright);
+          font-size: 14px;
+          font-weight: 600;
+          text-decoration: underline;
+          text-underline-offset: 3px;
         }
 
         .nyai-retry {

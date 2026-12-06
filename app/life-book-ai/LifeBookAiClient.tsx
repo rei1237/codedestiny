@@ -26,7 +26,7 @@ import CraftedProductDisclosure from "@/app/components/CraftedProductDisclosure"
 import ReviewProof from "@/app/components/ReviewProof";
 import ProductMasterStrip from "@/app/components/ProductMasterStrip";
 import MasterProfile from "@/components/fortune/MasterProfile";
-import GenerationProgress, { LEAVE_SAFE_NOTICE } from "@/components/fortune/GenerationProgress";
+import GenerationProgress, { GENERATION_ARCHIVE_STATUS_LABEL, GENERATION_TIME_LONG, GENERATION_TIME_VARIES, LEAVE_SAFE_NOTICE } from "@/components/fortune/GenerationProgress";
 import { masterProfiles, productMasters } from "@/components/fortune/master-profiles";
 import { ExpertStickyCta, ExpertValueCards } from "@/app/components/expert-consulting/ExpertConsultationFrame";
 import { toDisplayText } from "@/lib/llm-text";
@@ -1265,6 +1265,21 @@ const ROUTE = "/life-book-ai";
    모드(인생책/총운)에서 갈리는데 결제 복귀 직후에는 기본 모드로 마운트되므로, 모드별 키로 등록하면
    결제 때와 다른 kind 가 되어 재개가 실패한다. 고정값을 쓴다. */
 const RESUME_KIND = "life-book-ai";
+const LIFE_BOOK_GENERATION_ID = "life-book-generation";
+const LIFE_BOOK_STATUS_ID = "life-book-status";
+
+/** 결제 복귀 뒤 기존 상태 블록을 첫 화면에 둔다. 표시만 — 실패해도 재개 흐름에 영향을 주지 않는다. */
+function revealLifeBookStatus(id: string) {
+  if (typeof window === "undefined") return;
+  // 블록은 상태가 바뀐 뒤 그려진다 — 잠깐(최대 약 2초) 기다렸다가 한 번만 옮긴다.
+  let tries = 0;
+  const attempt = () => {
+    const target = document.getElementById(id);
+    if (!target) { if (++tries < 10) window.setTimeout(attempt, 200); return; }
+    try { target.scrollIntoView({ behavior: "smooth", block: "start" }); } catch { /* 표시 보조 */ }
+  };
+  window.setTimeout(attempt, 160);
+}
 // 클라가 /generate 를 반복 호출해 웨이브를 진행시킨다(master-love-codex runBatches 패턴).
 // 한 요청 = 한 섹션. 총운 판 3은 25섹션 + 보강·재시도 여유, 나머지는 결과 화면 이어 받기·복구 크론이 맡는다.
 const MAX_GENERATE_WAVES = 36;
@@ -1449,6 +1464,7 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
   const canStart = paymentSurface !== "toss" || recoveringOrder || tossPrice?.featureKey === MODE_FEATURE_KEY[form.mode];
   useProductView(MODE_FEATURE_KEY[form.mode], 'consultation');
   const [status, setStatus] = useState<FlowStatus>("idle");
+  const lifeBookWaitKo = status === "generating" && paymentSurface !== "toss" && copy === LIFE_BOOK_CLIENT_COPY.ko;
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [resultUrl, setResultUrl] = useState("");
@@ -1599,10 +1615,15 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
     setNotice("");
     setRefunded(false);
     setWaveProgress(null);
+    // PG 복귀 뒤 히어로에 머물지 않게 기존 집필 카드·실패 안내로 스크롤만 한다. 반환값·생성 호출은 그대로.
+    revealLifeBookStatus(LIFE_BOOK_GENERATION_ID);
     try {
-      return await runGeneration(payload, requestId, access);
+      const opened = await runGeneration(payload, requestId, access);
+      if (!opened) revealLifeBookStatus(LIFE_BOOK_STATUS_ID);
+      return opened;
     } catch (err) {
       if (!isCurrent()) return false;
+      revealLifeBookStatus(LIFE_BOOK_STATUS_ID);
       const message = friendlyErrorMessage(err, paymentNotice ? TOSS_UNCERTAIN_DELIVERY_MESSAGE : SERVER_ERROR_MESSAGE);
       setRefunded((err as { refunded?: boolean })?.refunded === true);
       setRetryOffer((err as { retryOffer?: LifeBookRetryOffer })?.retryOffer || null);
@@ -1998,8 +2019,9 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
                 {isBusy ? copy.openingCta : copy.openCta(form.mode || "lifeBook")}
               </button>
 
-              {(notice || error) && (
+              {(error || (notice && !isBusy)) && (
                 <div
+                  id={LIFE_BOOK_STATUS_ID}
                   role={error ? "alert" : "status"}
                   aria-live="polite"
                   className={`mt-4 rounded-2xl border px-4 py-3 text-sm font-semibold ${error ? "border-[#fb718540] bg-[#3b111bcc] text-[#fecdd3]" : "border-[#f4d27a38] bg-[#302513cc] text-[#ffe8b0]"}`}
@@ -2009,6 +2031,7 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
                       <p className="font-semibold text-[#ffd8de]">{FAILURE_COPY.headline}</p>
                       <p className="mt-1 leading-6">{error}</p>
                       {refunded && <p className="mt-1 leading-6 text-[#fecdd3]/85">{FAILURE_COPY.refunded}</p>}
+                      {status === "error" && paymentSurface !== "toss" && copy === LIFE_BOOK_CLIENT_COPY.ko && <a href="/records/" className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-[#ffe4e8] underline underline-offset-4">{GENERATION_ARCHIVE_STATUS_LABEL}</a>}
                       {retryOffer ? (
                         <div className="mt-3 flex flex-col items-start gap-2">
                           <button
@@ -2083,6 +2106,10 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
             )}
 
             {isBusy && (
+              <div id={LIFE_BOOK_GENERATION_ID} className="grid gap-3">
+              {notice && !error && (
+                <p role="status" aria-live="polite" className="rounded-2xl border border-[#f4d27a38] bg-[#302513cc] px-4 py-3 text-sm font-semibold text-[#ffe8b0]">{notice}</p>
+              )}
               <GenerationProgress
                 persona="neo"
                 roomMaster={status === "generating" ? "yun" : undefined}
@@ -2097,7 +2124,11 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
                 elapsedLabel={copy.writingElapsedLabel}
                 progressLabel={copy.writingProgressAria}
                 leaveNotice={status !== "generating" ? null : paymentSurface === "toss" ? LIFE_BOOK_TOSS_LEAVE_NOTICE : copy.leaveSafeNotice}
+                typicalRange={lifeBookWaitKo ? GENERATION_TIME_VARIES : undefined}
+                slowTypicalRange={lifeBookWaitKo ? GENERATION_TIME_LONG : undefined}
+                archiveHref={lifeBookWaitKo ? "/records/" : undefined}
               />
+              </div>
             )}
 
             {status === "completed" && resultUrl && (

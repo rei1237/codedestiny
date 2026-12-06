@@ -256,7 +256,7 @@ export default function Result({paymentSurface}:{paymentSurface?:"toss"}={}){
  const waitedFor=useRef("");
  useEffect(()=>{if(interpreting && row)waitedFor.current=row.id;},[interpreting,row]);
  const justCompleted=row?.state==="COMPLETED" && row.paid && waitedFor.current===row.id;
- const loading=interpreting||serverWorking?<ReadingLoading stage={row!.manifest.length>0&&row!.chapters.length===row!.manifest.length?'verifying':'generating'} saved={row!.chapters.length} total={row!.manifest.length} product={row!.product} locale={row!.locale} leaveNote={interpreting&&paymentSurface!=='toss'?questionMemoCopy(row!.locale).leaveOk:undefined} compact={row!.chapters.length>0} manifest={row!.manifest} timing libraryHref={paymentSurface==='toss'?undefined:`/yeongnyangi/library/?lang=${siteLocale}`}/>:null;
+ const loading=interpreting||serverWorking?<ReadingLoading stage={row!.manifest.length>0&&row!.chapters.length===row!.manifest.length?'verifying':'generating'} saved={row!.chapters.length} total={row!.manifest.length} product={row!.product} locale={row!.locale} leaveNote={paymentSurface==='toss'?undefined:row!.state==='FORTUNE_FAILED'?stateCopy.serverResume:interpreting?questionMemoCopy(row!.locale).leaveOk:undefined} compact={row!.chapters.length>0} manifest={row!.manifest} timing libraryHref={paymentSurface==='toss'?undefined:`/yeongnyangi/library/?lang=${siteLocale}`}/>:null;
  if(row?.consultation?.spirit||row?.consultation?.questionSky)return <section className={styles.reader}>
   {paymentSurface==='toss'&&row.paid&&row.chapters.length>0&&<p role="note">AI가 작성한 상담 결과예요.</p>}
   {row.paid&&row.state!=='REFUNDED'&&row.state!=='COMPLETED'&&<FishReceipt product={row.product} locale={row.locale}/>}
@@ -280,7 +280,8 @@ export default function Result({paymentSurface}:{paymentSurface?:"toss"}={}){
     {row.consultation?.question && <p>{row.consultation.question}</p>}
     {justCompleted?<YeongnyangiRoomScene domain={row.product.readingKind === "single" ? row.product.domain : "fusion"} shot="complete"/>:<ReportIllustration scene="cover" header/>}{locale==='ko'&&row.manifest[0]&&<a className={styles.primaryAction} href={`#chapter-${row.manifest[0].id}`}>첫 장 읽기</a>}</>}
   </header>}
-  {row&&row.state!=='COMPLETED'&&<OrderReference id={row.id} locale={row.locale}/>}
+  {/* While the paid reading is being written the waiting card leads; the order number moves below it (2026-12-06). */}
+  {row&&row.state!=='COMPLETED'&&!(row.paid&&loading)&&<OrderReference id={row.id} locale={row.locale}/>}
 
   {row&&<QuestionConversationEntry row={row}/>}
   {!row&&!error&&<p className={styles.readingPending} role="status">{copy.loading}</p>}
@@ -289,14 +290,16 @@ export default function Result({paymentSurface}:{paymentSurface?:"toss"}={}){
    {loading}
   {soundControl}
    <div id="reading-progress" className={styles.progress} data-state={row.state} hidden={interpreting&&!row.correction}>
-     <div>{row.correction&&<p role="status">{row.correction.reason}</p>}{!unpaid&&!interpreting&&<p>{row.state==='COMPLETED'?copy.complete:askReading?stateCopy.answering:stateCopy.saved(row.chapters.length,row.manifest.length)}</p>}
+     <div>{row.correction&&<p role="status">{row.correction.reason}</p>}{!unpaid&&!interpreting&&row.state!=='REFUNDED'&&row.errorCode!=='DELIVERY_REFUND_PENDING'&&<p>{row.state==='COMPLETED'?copy.complete:askReading?stateCopy.answering:stateCopy.saved(row.chapters.length,row.manifest.length)}</p>}
       {/* The waiting card draws the chapter graph itself; one progress display is enough (2026-11-25). */}{!unpaid&&!(loading&&row.manifest.length>0)&&<progress value={row.chapters.length+(row.state==='COMPLETED'?1:0)} max={row.manifest.length+1} aria-label={askReading?stateCopy.answerProgress:stateCopy.progress}/>}
      {row.paid&&!interpreting&&row.state!=='REFUNDED'&&row.state!=='COMPLETED'&&(row.errorCode==='DELIVERY_REFUND_PENDING'?<p role="status">{deliveryRefundCopy(row.locale)}</p>:row.recovery?.canRetryNow?<><p role="alert">{stateCopy.recoveryStopped}</p><button className={styles.retryButton} disabled={busy} onClick={()=>void generate(row.id)}><PawPrint size={18} aria-hidden="true"/>{busy?stateCopy.recovering:copy.recovery}</button></>:['GENERATION_REVIEW_REQUIRED','AUTOMATIC_RECOVERY_STOPPED','ASK_LIMITED_REVIEW_REQUIRED','DELIVERY_REFUND_PENDING'].includes(row.errorCode||'')?<><p role="status">{stateCopy.reviewRequired}</p>{paymentSurface!=='toss'&&heldRefundable(row)&&<p role="note">{heldRefundHint(row.locale)}</p>}</>:<p role="status">{row.errorCode==='PAYMENT_NOT_ACTIVE'?copy.support:row.chapters.length===row.manifest.length?copy.reviewing:copy.generating}</p>)}
      {row.state==='REFUNDED'&&<p>{autoRefundCopy(row.locale,row.errorCode)||stateCopy.refunded}</p>}
+     {(row.state==='REFUNDED'||row.errorCode==='DELIVERY_REFUND_PENDING')&&paymentSurface!=='toss'&&<p><a className={styles.libraryLink} href={`/yeongnyangi/library/?lang=${siteLocale}`}>{copy.library}</a></p>}
      {!row.paid&&row.state!=='REFUNDED'&&<><p>{stateCopy.unpaid}</p>{payWatching&&<p role="status">{stateCopy.paymentWaiting}</p>}<button onClick={()=>window.location.reload()}>{stateCopy.checkPayment}</button>{!error&&<a className={styles.primaryAction} href={checkoutPath(row,siteLocale)}>{copy.checkout}</a>}</>}
     </div>
    </div>
    {supportLink}
+   {row.paid&&loading&&<OrderReference id={row.id} locale={row.locale}/>}
    {/* The progress card leads; the question follows as a folded memo. Once a chapter is saved the memo moves into the reading's opening (2026-11-23). */}
    {row.state!=='COMPLETED'&&!row.chapters.length&&<QuestionMemo row={row} context/>}
    {!unpaid&&<><FusionBookIntroduction row={row}/><ReadingBook row={row}/><FusionBookExtras row={row}/></>}

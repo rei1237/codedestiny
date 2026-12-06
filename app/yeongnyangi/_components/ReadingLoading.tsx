@@ -5,6 +5,7 @@ import YeongnyangiReadingSprite from './YeongnyangiReadingSprite';
 import type {Product} from '@/worker/yeongnyangi/payments/catalog';
 import type {ChapterSpec} from '@/worker/yeongnyangi/fortune/book-contracts';
 import {formatElapsed,useElapsed} from '@/components/fortune/useElapsed';
+import {GENERATION_TIME_VARIES} from '@/components/fortune/GenerationProgress';
 import {readingCopy} from '../_lib/reading-copy';
 import {resultStateCopy} from '../_lib/result-state-copy';
 import {v7Label} from '../_lib/reading-v7-copy';
@@ -30,7 +31,7 @@ const leaveKo='창을 닫아도 괜찮아. 남은 장은 서버가 이어서 써
 export default function ReadingLoading({stage='fetching',saved=0,total=0,product,locale,compact=false,manifest,timing=false,libraryHref,leaveNote}:{stage?:'fetching'|'generating'|'verifying';saved?:number;total?:number;product?:Product;locale?:ReadingLocale;compact?:boolean;manifest?:ChapterSpec[];timing?:boolean;libraryHref?:string;leaveNote?:string}){
  const copy=readingCopy(locale),stateCopy=resultStateCopy(locale),wait=waitCopy[locale||'ko']||waitCopy.ko;
  const ko=!locale||locale==='ko';
- const title=stage==='fetching'?copy.loading:stage==='verifying'?copy.reviewing:ko?(product?`영냥이가 ${product.name} 운세를 봐 주고 있어.`:'영냥이가 네 질문의 흐름을 읽고 있어.'):copy.generating;
+ const title=stage==='fetching'?copy.loading:stage==='verifying'?copy.reviewing:ko?(product?`영냥이가 ${product.name} 운세를 살펴보고 있어.`:'영냥이가 네 질문의 흐름을 살펴보고 있어.'):copy.generating;
  // 한국어 생성 제목은 영냥이 말투라 서버 이어쓰기 안내가 빠진다. 기다리는 동안 나가도 된다는 사실을 따로 알린다.
  // A paid result passes the completion-mail note instead (2026-11-23); it replaces this hint so the card says it once.
  const leaveHint=stage!=='generating'?'':leaveNote||(title!==copy.generating?leaveKo:'');
@@ -52,8 +53,10 @@ export default function ReadingLoading({stage='fetching',saved=0,total=0,product
    {counted&&stage!=='fetching'&&<ol className={styles.graph} aria-hidden="true">{Array.from({length:total},(_,index)=><li key={index} data-yn-segment={index<saved?'done':stage==='generating'&&index===saved?'current':'pending'}/>)}</ol>}
    {!counted&&stage!=='fetching'&&<span className={styles.flow} aria-hidden="true"/>}
    {timing&&stage!=='fetching'&&<p className={styles.elapsed}>{wait.elapsed} <time dateTime={`PT${Math.floor(elapsed/1000)}S`}>{formatElapsed(elapsed)}</time></p>}
+   {/* 소요 시간 근거가 없어 숫자를 쓰지 않는다. 서버 큐가 이어 쓰므로(위 leaveKo 주석) 웹 대기 화면에서만 "닫아도 이어져요". */}
+   {ko&&libraryHref&&timing&&stage==='generating'&&<p className={styles.detail}>{GENERATION_TIME_VARIES}</p>}
    {leaveHint&&<p className={styles.detail}>{leaveHint}</p>}
-   {libraryHref&&timing&&elapsed>=10000&&<a className={styles.libraryReturn} href={libraryHref}>{copy.library}</a>}
+   {libraryHref&&timing&&stage!=='fetching'&&<a className={styles.libraryReturn} href={libraryHref}>{copy.library}</a>}
   </div>
  </div>;
 }

@@ -18,6 +18,8 @@ import {resolveCheckoutPolicyHrefs} from './checkout-copy';
 import type {Product} from '@/worker/yeongnyangi/payments/catalog';
 import styles from './yeongnyangi-checkout.module.css';
 
+const CHECKOUT_CANCELLED_MESSAGE='결제를 취소했어요. 상담 내용은 그대로 남아 있어요.';
+
 export type ConsultationCheckoutDraft={product:Product;question:string;chapters:number;children:ReactNode;ready:boolean;hint?:string;onLogin?:()=>void;onPrepare:()=>Promise<FortuneRecord|undefined>};
 const won=(value:number)=>value.toLocaleString('ko-KR')+'원';
 async function readCheckoutPacks(){
@@ -111,7 +113,7 @@ export default function YeongnyangiCheckout({draft}:{draft:ConsultationCheckoutD
    const code=String(result.error?.code||'');
    if(result.ok||code==='FORTUNE_ALREADY_PAID'){window.location.replace(returnTo);return;}
    if(['AUTH_REQUIRED','UNAUTHORIZED'].includes(code)){loginForCurrentPage();return;}
-   setMessage(['PAYMENT_CANCELLED','PG_PAYMENT_CANCELLED'].includes(code)?'결제를 취소했어요. 상담 내용은 그대로 남아 있어요.':result.error?.message||result.message||'결제 상태를 확인하지 못했어요. 같은 상담에서 다시 확인해 주세요.');
+   setMessage(['PAYMENT_CANCELLED','PG_PAYMENT_CANCELLED'].includes(code)?CHECKOUT_CANCELLED_MESSAGE:result.error?.message||result.message||'결제 상태를 확인하지 못했어요. 같은 상담에서 다시 확인해 주세요.');
   }catch(error){if(error instanceof ServicePackError&&error.status===401){loginForCurrentPage();return;}setMessage(error instanceof ServicePackError?'이용권 적용 상태를 확인하지 못했어요. 같은 상담에서 다시 확인해 주세요.':error instanceof Error?error.message:'상담 준비 중 문제가 생겼어요. 다시 시도해 주세요.');}
   finally{lock.current=false;setBusy(false);}
  }
@@ -142,6 +144,8 @@ export default function YeongnyangiCheckout({draft}:{draft:ConsultationCheckoutD
     <p className={styles.legal}>결제 전 필요한 정보를 모두 확인해요. 저장된 결과는 영냥이 보관함에서 다시 볼 수 있어요.</p>
     <p className={styles.legal}><a href={policyHrefs.terms}>이용약관</a> · <a href={policyHrefs.refund}>환불 안내</a> · <a href={policyHrefs.support}>문의하기</a></p>
     <p ref={feedback} tabIndex={-1} className={styles.feedback} role="status">{message}</p>
+    {/* 취소한 상담도 영냥이 보관함에 결제 대기로 남는다 — 다시 볼 곳을 한 줄로 둔다. 게이트 호출은 그대로. */}
+    {message===CHECKOUT_CANCELLED_MESSAGE&&<a className={styles.libraryLink} href="/yeongnyangi/library/">영냥이 보관함에서 다시 보기</a>}
     {message&&!busy&&signedIn&&<button type="button" onClick={()=>setRevision(value=>value+1)}>보유 혜택 다시 확인하기</button>}
    </aside>
   </div>

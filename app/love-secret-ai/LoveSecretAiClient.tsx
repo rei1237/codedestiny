@@ -48,7 +48,7 @@ import ReviewProof from "@/app/components/ReviewProof";
 import ProductMasterStrip from "@/app/components/ProductMasterStrip";
 import { MasterProfileGroup } from "@/components/fortune/MasterProfile";
 import { masterProfiles, productMasters } from "@/components/fortune/master-profiles";
-import GenerationProgress, { LEAVE_SAFE_NOTICE } from "@/components/fortune/GenerationProgress";
+import GenerationProgress, { GENERATION_ARCHIVE_STATUS_LABEL, GENERATION_TIME_LONG, GENERATION_TIME_VARIES, LEAVE_SAFE_NOTICE } from "@/components/fortune/GenerationProgress";
 import { ExpertStickyCta, ExpertValueCards } from "@/app/components/expert-consulting/ExpertConsultationFrame";
 import {
   getActivePaidAttemptSession,
@@ -1655,6 +1655,20 @@ const FOCUS_AREAS_KO: Array<{ value: FocusArea; label: string; desc: string }> =
 const FOCUS_VALUES: FocusArea[] = FOCUS_AREAS_KO.map((item) => item.value);
 
 const FORM_ANCHOR_ID = "love-secret-form";
+const LOVE_SECRET_STATUS_ID = "love-secret-status";
+
+/** 결제 복귀 뒤 기존 상태 블록을 첫 화면에 둔다. 표시만 — 실패해도 재개 흐름에 영향을 주지 않는다. */
+function revealLoveSecretStatus(id: string) {
+  if (typeof window === "undefined") return;
+  // 블록은 상태가 바뀐 뒤 그려진다 — 잠깐(최대 약 2초) 기다렸다가 한 번만 옮긴다.
+  let tries = 0;
+  const attempt = () => {
+    const target = document.getElementById(id);
+    if (!target) { if (++tries < 10) window.setTimeout(attempt, 200); return; }
+    try { target.scrollIntoView({ behavior: "smooth", block: "start" }); } catch { /* 표시 보조 */ }
+  };
+  window.setTimeout(attempt, 160);
+}
 // 히어로 시작 버튼 — 고정 CTA 와 같은 행동이라, 이 버튼이 보이는 동안은 고정 CTA 를 숨긴다.
 const HERO_START_ID = "love-secret-hero-start";
 
@@ -1949,6 +1963,7 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
   const [form, setForm] = useState<ConsultationForm>(() => buildInitialForm());
   const [step, setStep] = useState(0);
   const [phase, setPhase] = useState<Phase>("idle");
+  const loveSecretWebKo = paymentSurface !== "toss" && copy === LOVE_SECRET_CLIENT_COPY.ko && phase === "generating";
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [resultUrl, setResultUrl] = useState("");
@@ -2229,10 +2244,15 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
     setError("");
     setNotice("");
     setGroupProgress(null);
+    // PG 에서 돌아오면 화면이 히어로에 머문다 — 기존 상태 블록(생성 카드·오류 안내)을 첫 화면으로 데려온다. 반환값은 그대로.
+    revealLoveSecretStatus(FORM_ANCHOR_ID);
     try {
-      return await startConsultation(payload, idempotencyKey, extractPayment(grant?.payload, idempotencyKey));
+      const opened = await startConsultation(payload, idempotencyKey, extractPayment(grant?.payload, idempotencyKey));
+      if (!opened) revealLoveSecretStatus(LOVE_SECRET_STATUS_ID);
+      return opened;
     } catch (caught) {
       if (!isCurrent()) return false;
+      revealLoveSecretStatus(LOVE_SECRET_STATUS_ID);
       const message = caught instanceof TypeError ? copy.errorMessages.networkError : caught instanceof Error ? caught.message : serverFailure;
       clearTossResultOnError();
       markPaidAttemptFailed(message || "love_secret_ai_generate_failed");
@@ -2424,6 +2444,9 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
                   elapsedLabel={copy.generatingElapsedLabel}
                   leaveNotice={phase === "generating" ? copy.leaveSafeNotice : null}
                   progressLabel={copy.progressGeneratingSrLabel}
+                  typicalRange={loveSecretWebKo ? GENERATION_TIME_VARIES : undefined}
+                  slowTypicalRange={loveSecretWebKo ? GENERATION_TIME_LONG : undefined}
+                  archiveHref={loveSecretWebKo ? "/records/" : undefined}
                 />
               ) : (
                 <>
@@ -2513,6 +2536,7 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
 
             {(notice || error) && (
               <div
+                id={LOVE_SECRET_STATUS_ID}
                 role={error ? "alert" : undefined}
                 className={cx(
                   "mt-4 flex gap-3 rounded-2xl border p-4 text-sm leading-6",
@@ -2522,7 +2546,10 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
                 )}
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ls-accent)]" aria-hidden="true" />
-                <p>{error || notice}</p>
+                <div>
+                  <p>{error || notice}</p>
+                  {error && phase === "error" && paymentSurface !== "toss" && copy === LOVE_SECRET_CLIENT_COPY.ko && <a className={`${theme.focusRing} mt-1 inline-flex min-h-11 items-center font-semibold underline underline-offset-4`} href="/records/">{GENERATION_ARCHIVE_STATUS_LABEL}</a>}
+                </div>
               </div>
             )}
 

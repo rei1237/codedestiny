@@ -33,6 +33,7 @@ test('blocked receipt storage still resumes the owner-scoped original purchase h
   const context = { linkedTossResult: "", pendingPaidRequest: true, loading: false, autoResumeRef: { current: false }, document: { visibilityState: 'visible' }, navigator: { onLine: true },
     readFusionPaidRequest: () => null, currentFusionOwner: () => 'original-owner', paidRequestIdRef: { current: 'original-paid-run' }, paidRequestBodyRef: { current: body },
     recoverPaidResult: async () => 'partial', recoveredStageRef: { current: 2 }, runGenerationRef: { current: async (...args) => calls.push(args) },
+    autoRetryRef: { current: { requestId: '', count: 0 } }, revealThread() {},
   };
   vm.runInNewContext('(' + effect + ')()', context);
   await new Promise(resolve => setImmediate(resolve));

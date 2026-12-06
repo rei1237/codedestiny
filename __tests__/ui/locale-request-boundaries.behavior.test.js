@@ -367,7 +367,7 @@ for (const file of [fusionFile, astroFile]) {
         usePaidResume: (_feature, callback) => callback,
         unpackPaidResumeArg: value => value,
         runGenerationRef: { current: async () => delivered }, autoResumeRef: { current: false },
-        rememberPaidRequest() {}, restoreFormFromBody() {},
+        rememberPaidRequest() {}, restoreFormFromBody() {}, revealThread() {},
         lockRef: { current: false }, idempotencyKeyRef: { current: '' },
         setError() {}, setNotice() {}, startConsultation: async () => delivered,
         extractPaymentContext: value => value,

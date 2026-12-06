@@ -104,7 +104,8 @@ export default function RecordsClient({ showWebReception = true, refreshKey = 0,
           {service?.image ? <img className={styles.recordArt} src={service.image} alt="" width="76" height="100" loading="lazy" /> : <span className={styles.recordSymbol} aria-hidden="true">{item.group === 'chat' ? <MessageCircleHeart size={26} /> : <BookOpen size={26} />}</span>}
           <div className={styles.recordBody}>
             <div className={styles.recordMeta}><strong>{item.serviceName}</strong><span>{statusLabel(item.status)}</span>{item.character && <span>{item.character === 'neo' ? '네오' : '연이'}</span>}</div>
-            <h2 className="line-clamp-2">{item.title}</h2>{item.question && <p className={`${styles.recordQuestion} line-clamp-2`}>{item.question}</p>}
+            {/* 제목도 결과로 가는 길이다 — 행이 길어 "다시 보기"가 하단 내비 아래로 밀려도 첫 화면에서 1탭으로 연다. */}
+            <h2 className="line-clamp-2"><a className={styles.recordTitleLink} href={item.href}>{item.title}</a></h2>{item.question && <p className={`${styles.recordQuestion} line-clamp-1 sm:line-clamp-2`}>{item.question}</p>}
             <div className={styles.recordFooter}>
               {item.createdAt && <time dateTime={item.createdAt}>{new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'Asia/Seoul' }).format(new Date(item.createdAt))}</time>}
               <div className={styles.recordActions}>
