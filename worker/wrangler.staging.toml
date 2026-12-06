@@ -398,9 +398,9 @@ queue = "ggul-delivery-staging"
 queue = "ggul-delivery-staging"
 max_batch_size = 1
 max_batch_timeout = 1
-max_concurrency = 1
+max_concurrency = 2
 max_retries = 5
-retry_delay = 30
+retry_delay = 180
 dead_letter_queue = "ggul-delivery-dlq-staging"
 
 [[queues.consumers]]
