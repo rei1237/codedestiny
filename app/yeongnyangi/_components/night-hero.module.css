@@ -47,7 +47,7 @@
 .actions .roomLink{min-height:44px;padding:7px 12px;color:var(--yn-ivory);border:1px solid var(--yn-line);border-radius:999px;background:var(--yn-night);font-size:.875rem}
 .actions .roomLink:hover{border-color:var(--yn-gold);background:var(--yn-raised)}
 @media(max-width:699px){
- .desktopIntro{display:none}
+ .copy .intro{margin:0 0 14px;font-size:15px;line-height:1.6}
  .copy h1 .brandPrefix{font-size:clamp(1.05rem,5vw,1.5rem)}
  .copy h1 .brandName{font-size:clamp(1.75rem,7vw,2.3rem)}
  .actions .roomLink{width:auto;margin-inline:auto}

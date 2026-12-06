@@ -518,7 +518,7 @@ export async function verifyMobilePayments({base,products,systemNames}){
      assert.equal(f.state.sdk.length,0);assert.equal(await f.page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
       await roomConsultation.click();
       await f.page.waitForURL('**/yeongnyangi/#questions');
-      await f.page.getByRole('heading',{name:'지금 마음에 걸리는 질문은?',exact:true}).waitFor();
+      await f.page.getByRole('heading',{name:'내 고민부터 골라요',exact:true}).waitFor();
       assert.equal(f.state.creates,1);assert.equal(f.state.sdk.length,0);assert.equal(f.state.orders.size,0);
     });
     for(const scenario of ['handler-delay','idle-return','no-redirect-poll','pending-webhook','read-503','activate-503','generation-failure','generation-interrupted','refund','delivery-refund-pending','delivery-refund-partial','foreign-request','foreign-order','wrong-product','external-return','abandon-back','abandon-from-result','tampered-url','reload-checkout','back-forward','double-click','concurrent-tabs','concurrent-pending-tabs','expired-login','pg-cancel-return','pg-failed-return','inline-payment','inline-cancel','inline-failure']){

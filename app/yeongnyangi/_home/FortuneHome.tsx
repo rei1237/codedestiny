@@ -128,8 +128,8 @@ export default function FortuneHome({offers,guide,passBenefits}:{offers:ProductO
           <a href="#home" className={`brand ${homeStyle.homeBrand}`}>
             <img src={imagePath("avatar")} width="42" height="34" alt="" />
             <span>
-              사주보는 <strong>영냥이</strong>
-              <small>FORTUNE SOUL CAT</small>
+              <strong>영냥이</strong>
+              <small>달빛 점술방</small>
             </span>
           </a>
           <nav className="desktop-nav" aria-label="주 메뉴">
@@ -174,9 +174,10 @@ export default function FortuneHome({offers,guide,passBenefits}:{offers:ProductO
                 />
               </div>
               <div className="ggulggul-bridge__copy">
-                <h2 id="ggulggul-title">달빛 따라, <span>꿀꿀운세로.</span></h2>
+                <h2 id="ggulggul-title">달빛 따라, <span>연이의 꽃정원으로.</span></h2>
+                <p>한 해 전체나 인생 전체를 한 권으로 읽고 싶다면, 주제별 리포트가 있는 연이의 꽃정원이 맞아요.</p>
                 <div className="ggulggul-bridge__actions">
-                  <a href="/ggulggul/#homeStoryTitle">꿀꿀운세 웹툰 서가</a>
+                  <a href="/ggulggul/#homeStoryTitle">연이의 꽃정원 웹툰 서가</a>
                   <a className="ggulggul-bridge__entry" href={ggulggulFortuneHref("/yeongnyangi/fortune/")}>
                     연이의 꽃정원 둘러보기 <ArrowRight size={17} aria-hidden="true" />
                   </a>

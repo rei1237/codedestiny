@@ -86,7 +86,7 @@ test('search, empty state, categories, pagination and selected consultation work
  async function type(value){await act(async()=>{Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set.call(search,value);search.dispatchEvent(new window.Event('input',{bubbles:true}));});}
  await type('없는검색어xyz');assert.equal(document.querySelectorAll('.results button').length,0);assert.match(document.body.textContent,/검색어를 줄이거나/);
  await type('이직');assert.ok(document.querySelectorAll('.results button').length>0);
- await type('');const select=document.querySelector('select');await act(async()=>{select.value='일상·균형';select.dispatchEvent(new window.Event('change',{bubbles:true}));});assert.equal(document.querySelectorAll('.results button').length,9);
+ await type('');const chip=[...document.querySelectorAll('.groups button')].find(button=>button.textContent.startsWith('일상·균형'));assert.equal(chip.getAttribute('aria-pressed'),'false');await click(chip);assert.equal(chip.getAttribute('aria-pressed'),'true');assert.equal(document.querySelectorAll('.groups button').length,m.concernGroups.length+1);assert.equal(document.querySelectorAll('.results button').length,9);
  await click(document.querySelector('.results button'));assert.equal(document.querySelectorAll('.results button[aria-pressed=true]').length,1);assert.match(document.querySelector('#question-reading').textContent,/하루가 바쁜데/);assert.match(document.querySelector('#question-reading a').href,/questionId=daily-01/);
  assert.ok(!JSON.stringify(globalThis.__events).includes('없는검색어xyz'));assert.ok(!JSON.stringify(globalThis.__events).includes('하루가 바쁜데'));
  await act(async()=>root.unmount());dom.window.close();

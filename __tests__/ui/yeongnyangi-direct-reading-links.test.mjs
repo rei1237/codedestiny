@@ -11,7 +11,7 @@ test('Korean landing has one inline chooser; localized home preserves its explic
  assert.ok(home.indexOf('<NightHero/>')<home.indexOf('<QuestionJourney source="home"/>'));
  assert.ok(home.indexOf('<QuestionJourney source="home"/>')<home.indexOf('<HeavenLightCinema/>'));
  const hero=read(root+'_components/NightHero.tsx');
- assert.match(hero,/href="#questions"[^>]*>[^\n]*고민 적고 운세 고르기/);
+ assert.match(hero,/href="#questions"[^>]*>[^\n]*내 고민 분야 고르기/);
  assert.doesNotMatch(home,/<DirectReadingLinks/);
  const localized=read(root+'_components/LocalizedFortuneHome.tsx');
  assert.match(localized,/<\/section>\s*<DirectReadingLinks locale=\{locale\}/);

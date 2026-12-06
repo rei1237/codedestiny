@@ -88,16 +88,19 @@
 .entry .price { border-color: var(--qj-rule)!important; }
 .entry a.primary { background: var(--qj-accent); color: var(--yn-deep); border-radius: var(--cd-r-control); box-shadow: none; }
 .entry a.primary:hover { background: var(--yn-gold-hover); color: var(--yn-deep); }
-.entry .discovery { border-top: 0; padding: 0; margin: 0; }
-.discovery summary { display: flex; align-items: center; justify-content: space-between; gap: var(--cd-sp-md); padding: var(--cd-sp-sm) 0; color: var(--qj-text); list-style: none; font-size: var(--yn-t-body); font-weight: 500; }
-.discovery summary::-webkit-details-marker { display: none; }
-.discovery summary small { display: inline-block; margin-left: var(--cd-sp-sm); color: var(--qj-muted); font-size: var(--yn-t-caption); font-weight: 400; }
-.discovery summary svg { flex-shrink: 0; color: var(--qj-accent); }
-.discovery[open] summary svg { transform: rotate(180deg); }
 .entry .explore { gap: var(--cd-sp-xs) var(--cd-sp-lg); border-top: 1px solid var(--qj-rule); padding-top: var(--cd-sp-md); margin-top: var(--cd-sp-md); }
 .entry .explore a { font-size: var(--yn-t-caption); color: var(--qj-muted); }
 .entry .explore a:hover { color: var(--qj-accent); }
 .entry .finder :is(input, select), .entry .more { border-color: var(--yn-line); border-radius: var(--cd-r-control); }
+/* 2026-12-06: 첫 화면의 가장 큰 행동은 세부 고민 분야 고르기 — 접혀 있던 분야를 펼친 칩으로 둔다. */
+.groups { display: flex; flex-wrap: wrap; gap: var(--cd-sp-xs); margin: 0 0 var(--cd-sp-sm); }
+.groupLabel { flex-basis: 100%; margin: 0 0 2px; color: var(--qj-text); font-size: 1.06rem; font-weight: 700; }
+.entry .groups button { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 8px 14px; border: 1px solid var(--yn-line); border-radius: 999px; background: var(--yn-night); color: var(--yn-ivory); font: inherit; font-size: .95rem; font-weight: 600; cursor: pointer; }
+.entry .groups button small { color: var(--qj-muted); font-size: var(--yn-t-caption); font-weight: 400; font-variant-numeric: tabular-nums; }
+.entry .groups button:hover { background: var(--yn-raised); }
+.entry .groups button[aria-pressed=true] { border-color: var(--yn-gold); background: var(--yn-raised); color: var(--yn-gold); }
+.entry .groups button[aria-pressed=true] small { color: var(--yn-ivory); }
+.entry .groups button:focus-visible { outline: 3px solid var(--qj-accent); outline-offset: 3px; }
 .entry .more:hover { background: var(--yn-raised); }
 .entry :is(a, button, summary, input, select, textarea):focus-visible { outline: 2px solid var(--qj-accent); outline-offset: 4px; }
 .entry ::selection { color: var(--yn-deep); background: var(--qj-accent); }
@@ -112,7 +115,6 @@
   .choices { grid-template-columns: minmax(0, 1fr); }
   .entry .choices button { min-height: 72px; gap: var(--cd-sp-sm); padding: var(--cd-sp-md) 0; }
   .entry .offer { padding: var(--cd-sp-md); }
-  .discovery summary small { display: block; margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .entry .choices button, .entry .results button { transition: none; }
