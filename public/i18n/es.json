@@ -1626,7 +1626,9 @@
       "go": "Ver →",
       "sajuAll": "Ver todos los servicios de saju →",
       "profileHeading": "Mi destino",
-      "recommendations": "Explora lecturas según tus intereses"
+      "recommendations": "Explora lecturas según tus intereses",
+      "askYeongnyangi": "Ask Yeongnyangi about this →",
+      "askYeongnyangiWhy": "If you want an answer focused on one question"
     },
     "appInstall": {
       "title": "Keep Code Destiny on your home screen",
@@ -2583,7 +2585,7 @@
       "choose": "Elegir servicio",
       "motion": "Animar el rostro de Yeoni",
       "welcome": "¿Qué te gustaría explorar hoy?",
-      "welcomeNote": "Explora lo que te preocupa o conócete mejor con una lectura.",
+      "welcomeNote": "Yeoni's Flower Garden: pick a big topic and read it as one book.",
       "findMine": "Buscar una consulta para mí",
       "find": "Buscar consulta",
       "concern": "¿Sobre qué te gustaría consultar?",
@@ -2776,7 +2778,8 @@
       "methods": "Métodos de lectura",
       "topics": "Lecturas por tema",
       "storiesGuides": "Historias y guías",
-      "media": "Webcómics · Novelas · Música"
+      "media": "Webcómics · Novelas · Música",
+      "askYeongnyangi": "Only one question to ask? Go to Yeongnyangi"
     },
     "neoEducation": {
       "alt": "Neo en forma humana abre un libro en una biblioteca iluminada por estrellas",

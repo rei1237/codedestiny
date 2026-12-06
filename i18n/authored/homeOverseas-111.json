@@ -56,18 +56,18 @@
     "ms": "Apa yang bermain di fikiran anda hari ini?"
   },
   "home.shelf.welcomeNote": {
-    "ko": "마음에 걸린 고민부터, 나를 알아가는 운세까지.",
-    "en": "Explore a concern or get to know yourself through a reading.",
-    "ja": "気がかりな悩みから、自分を知るための占いまで。",
-    "zh-CN": "从心里的烦恼，到更了解自己的解读。",
-    "zh-TW": "從心裡的煩惱，到更了解自己的解讀。",
-    "vi": "Khám phá điều khiến bạn bận tâm hoặc hiểu thêm về chính mình.",
-    "hi": "अपनी उलझनों पर विचार करें और खुद को बेहतर जानें।",
-    "es": "Explora lo que te preocupa o conócete mejor con una lectura.",
-    "fr": "Éclairez une préoccupation ou apprenez à mieux vous connaître.",
-    "de": "Erkunde eine Frage oder lerne dich durch eine Deutung besser kennen.",
-    "nl": "Verken een vraag of leer jezelf beter kennen met een duiding.",
-    "ms": "Terokai kebimbangan anda atau kenali diri melalui bacaan."
+    "ko": "큰 주제를 골라 한 권으로 읽는 연이의 꽃정원이에요.",
+    "en": "Yeoni's Flower Garden: pick a big topic and read it as one book.",
+    "ja": "大きなテーマを選んで一冊として読む、ヨニの花の庭です。",
+    "zh-CN": "这里是Yeoni的花园：挑一个大主题，读成一本完整的书。",
+    "zh-TW": "這裡是Yeoni的花園：挑一個大主題，讀成一本完整的書。",
+    "vi": "Yeoni's Flower Garden: pick a big topic and read it as one book.",
+    "hi": "Yeoni's Flower Garden: pick a big topic and read it as one book.",
+    "es": "Yeoni's Flower Garden: pick a big topic and read it as one book.",
+    "fr": "Yeoni's Flower Garden: pick a big topic and read it as one book.",
+    "de": "Yeoni's Flower Garden: pick a big topic and read it as one book.",
+    "nl": "Yeoni's Flower Garden: pick a big topic and read it as one book.",
+    "ms": "Yeoni's Flower Garden: pick a big topic and read it as one book."
   },
   "home.shelf.findMine": {
     "ko": "나에게 맞는 상담 찾기",
@@ -82,6 +82,20 @@
     "de": "Passende Beratung finden",
     "nl": "Passend advies vinden",
     "ms": "Cari konsultasi yang sesuai"
+  },
+  "home.shelf.askYeongnyangi": {
+    "ko": "질문 하나만 콕 집어 묻고 싶다면 영냥이에게",
+    "en": "Only one question to ask? Go to Yeongnyangi",
+    "ja": "聞きたいことが一つだけならヨンニャンイへ",
+    "zh-CN": "只想问一个问题？去找Yeongnyangi",
+    "zh-TW": "只想問一個問題？去找Yeongnyangi",
+    "vi": "Only one question to ask? Go to Yeongnyangi",
+    "hi": "Only one question to ask? Go to Yeongnyangi",
+    "es": "Only one question to ask? Go to Yeongnyangi",
+    "fr": "Only one question to ask? Go to Yeongnyangi",
+    "de": "Only one question to ask? Go to Yeongnyangi",
+    "nl": "Only one question to ask? Go to Yeongnyangi",
+    "ms": "Only one question to ask? Go to Yeongnyangi"
   },
   "home.shelf.find": {
     "ko": "상담 찾기",

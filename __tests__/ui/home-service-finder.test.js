@@ -953,3 +953,39 @@ test("초융합 검색 카드는 레지스트리의 해상도 후보를 사용�
   assert.ok(image.dataset.cdFallback);
   assert.ok(!image.getAttribute("src").includes("fusion-fortune-masters"));
 });
+
+// 2026-12-06 경계 규칙 2: 고민 문장으로 검색하면 결과 위 한 줄이 영냥이 질문 입구로 넘긴다.
+// 저장 키·형식·도착 주소는 lib/fortune/question-entry.ts(saveQuestionEntry)와 같아야 Consultation 이 복원한다.
+test("고민 문장 검색은 결과 위 한 줄로 영냥이 질문 입구에 같은 저장 형식으로 넘긴다", async () => {
+  const entry = fs.readFileSync(path.join(root, "lib/fortune/question-entry.ts"), "utf8");
+  const key = /CONSULTATION_DRAFT_KEY='([^']+)'/.exec(entry)[1];
+  const href = /QUESTION_ENTRY_HREF='([^']+)'/.exec(entry)[1];
+  const { doc, window } = await boot();
+  const panel = doc.getElementById("fortuneGatewayRecs");
+  const input = doc.getElementById("fortuneGatewaySearch");
+  const search = async (value) => {
+    input.value = value;
+    input.dispatchEvent(new window.Event("input"));
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    return panel.querySelector(".fortune-gateway__ask a[data-cd-yeongnyangi-handoff]");
+  };
+  assert.equal(await search("이직"), null, "단어 검색에는 넘겨주기 줄을 두지 않는다");
+  assert.equal(await search("신년 운세"), null, "문장이 아닌 두 단어 검색에도 두지 않는다");
+  const question = "올해 이직해도 괜찮을까요?";
+  const link = await search(question);
+  assert.ok(link, "고민 문장에는 넘겨주기 줄이 있다");
+  assert.equal(panel.firstElementChild.className, "fortune-gateway__ask", "넘겨주기 줄은 결과 맨 위에 있다");
+  assert.equal(link.getAttribute("href"), href);
+  assert.ok(!link.getAttribute("href").includes(encodeURIComponent("이직")), "질문 문장을 주소에 싣지 않는다");
+  assert.equal(window.CodeDestinyAllFortunes.isQuestionSentence("그 사람 마음이 궁금해"), true);
+  // jsdom 은 location 을 바꿔 끼울 수 없다 — 기본 이동을 막고 스크립트가 같은 탭으로 옮기는지(assign)는 소스로 본다.
+  const click = new window.MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
+  link.dispatchEvent(click);
+  assert.equal(click.defaultPrevented, true, "저장 뒤 스크립트가 이동한다");
+  assert.match(fs.readFileSync(path.join(root, "js/core/home-service-finder.js"), "utf8"), /saveYeongnyangiEntry\(text\);\s*window\.location\.assign\(YN_ENTRY_HREF\)/);
+  const draft = JSON.parse(window.sessionStorage.getItem(key));
+  assert.equal(draft.path, href);
+  assert.equal(draft.question, question);
+  assert.equal(draft.chatStep, "question");
+  assert.ok(Number.isFinite(draft.savedAt));
+});

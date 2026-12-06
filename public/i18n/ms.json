@@ -1626,7 +1626,9 @@
       "go": "Lihat →",
       "sajuAll": "Lihat semua perkhidmatan saju →",
       "profileHeading": "Takdir saya",
-      "recommendations": "Terokai bacaan yang sesuai dengan minat anda"
+      "recommendations": "Terokai bacaan yang sesuai dengan minat anda",
+      "askYeongnyangi": "Ask Yeongnyangi about this →",
+      "askYeongnyangiWhy": "If you want an answer focused on one question"
     },
     "appInstall": {
       "title": "Keep Code Destiny on your home screen",
@@ -2583,7 +2585,7 @@
       "choose": "Pilih perkhidmatan",
       "motion": "Animasi wajah Yeoni",
       "welcome": "Apa yang bermain di fikiran anda hari ini?",
-      "welcomeNote": "Terokai kebimbangan anda atau kenali diri melalui bacaan.",
+      "welcomeNote": "Yeoni's Flower Garden: pick a big topic and read it as one book.",
       "findMine": "Cari konsultasi yang sesuai",
       "find": "Cari konsultasi",
       "concern": "Apakah yang ingin anda tanyakan?",
@@ -2776,7 +2778,8 @@
       "methods": "Kaedah bacaan",
       "topics": "Bacaan mengikut topik",
       "storiesGuides": "Cerita dan panduan",
-      "media": "Webtoon · Novel · Muzik"
+      "media": "Webtoon · Novel · Muzik",
+      "askYeongnyangi": "Only one question to ask? Go to Yeongnyangi"
     },
     "neoEducation": {
       "alt": "Neo dalam rupa manusia membuka buku di perpustakaan bercahaya bintang",

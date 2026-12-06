@@ -1626,7 +1626,9 @@
       "go": "去看看 →",
       "sajuAll": "查看全部四柱八字服務 →",
       "profileHeading": "我的命運",
-      "recommendations": "為你找到感興趣的解讀"
+      "recommendations": "為你找到感興趣的解讀",
+      "askYeongnyangi": "把這個煩惱直接問Yeongnyangi →",
+      "askYeongnyangiWhy": "如果需要只針對一個問題的回答"
     },
     "appInstall": {
       "title": "將應用程式加入主畫面",
@@ -2583,7 +2585,7 @@
       "choose": "選擇服務",
       "motion": "Yeoni的表情動畫",
       "welcome": "今天你想聊些什麼？",
-      "welcomeNote": "從心裡的煩惱，到更了解自己的解讀。",
+      "welcomeNote": "這裡是Yeoni的花園：挑一個大主題，讀成一本完整的書。",
       "findMine": "找到適合我的諮詢",
       "find": "尋找諮詢",
       "concern": "你想諮詢什麼問題？",
@@ -2776,7 +2778,8 @@
       "methods": "解讀方式",
       "topics": "依主題解讀",
       "storiesGuides": "故事與指南",
-      "media": "條漫 · 小說 · 音樂"
+      "media": "條漫 · 小說 · 音樂",
+      "askYeongnyangi": "只想問一個問題？去找Yeongnyangi"
     },
     "neoEducation": {
       "alt": "人形尼奧在星光圖書館中翻開書本",

@@ -1626,7 +1626,9 @@
       "go": "Xem ngay →",
       "sajuAll": "Xem tất cả dịch vụ tứ trụ →",
       "profileHeading": "Vận mệnh của tôi",
-      "recommendations": "Khám phá luận giải phù hợp với bạn"
+      "recommendations": "Khám phá luận giải phù hợp với bạn",
+      "askYeongnyangi": "Ask Yeongnyangi about this →",
+      "askYeongnyangiWhy": "If you want an answer focused on one question"
     },
     "appInstall": {
       "title": "Keep Code Destiny on your home screen",
@@ -2583,7 +2585,7 @@
       "choose": "Chọn dịch vụ",
       "motion": "Chuyển động biểu cảm của Yeoni",
       "welcome": "Hôm nay bạn đang băn khoăn điều gì?",
-      "welcomeNote": "Khám phá điều khiến bạn bận tâm hoặc hiểu thêm về chính mình.",
+      "welcomeNote": "Yeoni's Flower Garden: pick a big topic and read it as one book.",
       "findMine": "Tìm tư vấn phù hợp",
       "find": "Tìm tư vấn",
       "concern": "Bạn muốn được tư vấn điều gì?",
@@ -2776,7 +2778,8 @@
       "methods": "Phương pháp luận giải",
       "topics": "Luận giải theo chủ đề",
       "storiesGuides": "Câu chuyện và hướng dẫn",
-      "media": "Truyện tranh · Tiểu thuyết · Âm nhạc"
+      "media": "Truyện tranh · Tiểu thuyết · Âm nhạc",
+      "askYeongnyangi": "Only one question to ask? Go to Yeongnyangi"
     },
     "neoEducation": {
       "alt": "Neo trong hình dạng con người mở sách trong thư viện đầy ánh sao",

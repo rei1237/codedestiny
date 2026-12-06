@@ -1475,7 +1475,9 @@
       "go": "보러 가기 →",
       "sajuAll": "사주 서비스 전체 보기 →",
       "profileHeading": "마이 데스티니",
-      "recommendations": "찾으시는 운세를 골랐어요"
+      "recommendations": "찾으시는 운세를 골랐어요",
+      "askYeongnyangi": "이 고민, 영냥이에게 바로 물어보기 →",
+      "askYeongnyangiWhy": "질문 하나에 집중한 답이 필요하면"
     },
     "appInstall": {
       "title": "홈 화면에 앱으로 담아 두세요",
@@ -2432,7 +2434,7 @@
       "choose": "서비스 선택",
       "motion": "연이 표정 움직임",
       "welcome": "오늘은 어떤 이야기가 궁금하세요?",
-      "welcomeNote": "마음에 걸린 고민부터, 나를 알아가는 운세까지.",
+      "welcomeNote": "큰 주제를 골라 한 권으로 읽는 연이의 꽃정원이에요.",
       "findMine": "나에게 맞는 상담 찾기",
       "find": "상담 찾기",
       "concern": "어떤 고민이 있으세요?",
@@ -2625,7 +2627,8 @@
       "methods": "운세 방식",
       "topics": "주제별 운세",
       "storiesGuides": "이야기와 가이드",
-      "media": "웹툰 · 노벨 · 음악"
+      "media": "웹툰 · 노벨 · 음악",
+      "askYeongnyangi": "질문 하나만 콕 집어 묻고 싶다면 영냥이에게"
     },
     "neoEducation": {
       "alt": "별빛 도서관에서 책을 펼치는 인간형 네오",

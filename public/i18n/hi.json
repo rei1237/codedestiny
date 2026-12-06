@@ -1626,7 +1626,9 @@
       "go": "देखें →",
       "sajuAll": "सभी साजू सेवाएँ देखें →",
       "profileHeading": "मेरी नियति",
-      "recommendations": "अपनी रुचि के अनुसार रीडिंग देखें"
+      "recommendations": "अपनी रुचि के अनुसार रीडिंग देखें",
+      "askYeongnyangi": "Ask Yeongnyangi about this →",
+      "askYeongnyangiWhy": "If you want an answer focused on one question"
     },
     "appInstall": {
       "title": "Keep Code Destiny on your home screen",
@@ -2583,7 +2585,7 @@
       "choose": "सेवा चुनें",
       "motion": "योनी के भावों का ऐनिमेशन",
       "welcome": "आज आपके मन में क्या है?",
-      "welcomeNote": "अपनी उलझनों पर विचार करें और खुद को बेहतर जानें।",
+      "welcomeNote": "Yeoni's Flower Garden: pick a big topic and read it as one book.",
       "findMine": "अपने लिए परामर्श खोजें",
       "find": "परामर्श खोजें",
       "concern": "आप किस बारे में सलाह चाहते हैं?",
@@ -2776,7 +2778,8 @@
       "methods": "फलादेश की विधियाँ",
       "topics": "विषयवार फलादेश",
       "storiesGuides": "कहानियाँ और गाइड",
-      "media": "वेबटून · उपन्यास · संगीत"
+      "media": "वेबटून · उपन्यास · संगीत",
+      "askYeongnyangi": "Only one question to ask? Go to Yeongnyangi"
     },
     "neoEducation": {
       "alt": "तारों की रोशनी वाले पुस्तकालय में मानव रूप में किताब खोलता नियो",

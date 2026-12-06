@@ -686,10 +686,50 @@
   }
 
   /* 운명의 문 디스커버용 — 이름/설명/가격 3단 카드 */
+  /* 2026-12-06 경계 규칙 2(넘겨주기): 검색어가 고민 문장이면 결과 위에 영냥이 질문 입구로 넘기는 한 줄을 둔다.
+     문장은 URL·계측에 싣지 않는다. 영냥이 질문 입구(lib/fortune/question-entry.ts saveQuestionEntry)와 같은
+     탭 저장 키·형식에 쓰고 같은 탭으로 이동한다. 읽는 쪽(Consultation.tsx)은 draft.path 가 주소와 정확히 같아야 복원한다. */
+  var YN_ENTRY_KEY = "yeongnyangi:consultation-login-draft";
+  var YN_ENTRY_HREF = "/yeongnyangi/fortune/?flow=question";
+  var YN_ENTRY_LIMIT = 1000;
+  function isQuestionSentence(query) {
+    var text = String(query || "").trim();
+    if (text.length < 6 || text.length > YN_ENTRY_LIMIT) return false;
+    if (/[?？]$/.test(text)) return true;
+    return /\s/.test(text) && /(까|요|죠|지|나|니|냐|데|어|아|해|돼|다)[.!~…]*$/.test(text);
+  }
+  function saveYeongnyangiEntry(question) {
+    try {
+      window.sessionStorage.setItem(YN_ENTRY_KEY, JSON.stringify({ path: YN_ENTRY_HREF, question: question, chatStep: "question", savedAt: Date.now() }));
+      return true;
+    } catch (_) { return false; }
+  }
+  function askYeongnyangiLine(query) {
+    var text = String(query || "").trim();
+    var line = document.createElement("p");
+    line.className = "fortune-gateway__ask";
+    var why = document.createElement("span");
+    why.textContent = translate("home.svcFinder.askYeongnyangiWhy", "질문 하나에 집중한 답이 필요하면");
+    var link = document.createElement("a");
+    link.href = YN_ENTRY_HREF;
+    link.setAttribute("data-cd-yeongnyangi-handoff", "");
+    link.textContent = translate("home.svcFinder.askYeongnyangi", "이 고민, 영냥이에게 바로 물어보기 →");
+    link.addEventListener("click", function (event) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      saveYeongnyangiEntry(text);
+      window.location.assign(YN_ENTRY_HREF);
+    });
+    line.appendChild(why);
+    line.appendChild(link);
+    return line;
+  }
+
   function renderRichResults(panel, list, state, opts) {
     opts = opts || {};
     // Source collection/locale events invalidate the image index; typing does not rescan the document.
     panel.textContent = "";
+    if (state && isQuestionSentence(state.query)) panel.appendChild(askYeongnyangiLine(state.query));
     if (!list.length && opts.emptyState) {
       panel.appendChild(opts.emptyState());
       panel.hidden = false;
@@ -1340,7 +1380,8 @@
   window.CodeDestinyAllFortunes = {
     attach: attachAllFortunes,
     createOpener: openerNode,
-    filter: function (state) { return filterServices(state || {}); }
+    filter: function (state) { return filterServices(state || {}); },
+    isQuestionSentence: isQuestionSentence
   };
 
   function boot() {

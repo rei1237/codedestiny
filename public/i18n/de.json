@@ -1626,7 +1626,9 @@
       "go": "Ansehen →",
       "sajuAll": "Alle Saju-Angebote ansehen →",
       "profileHeading": "Mein Schicksal",
-      "recommendations": "Entdecke passende Deutungen"
+      "recommendations": "Entdecke passende Deutungen",
+      "askYeongnyangi": "Ask Yeongnyangi about this →",
+      "askYeongnyangiWhy": "If you want an answer focused on one question"
     },
     "appInstall": {
       "title": "Keep Code Destiny on your home screen",
@@ -2583,7 +2585,7 @@
       "choose": "Dienst wählen",
       "motion": "Yeonis Mimik animieren",
       "welcome": "Was beschäftigt dich heute?",
-      "welcomeNote": "Erkunde eine Frage oder lerne dich durch eine Deutung besser kennen.",
+      "welcomeNote": "Yeoni's Flower Garden: pick a big topic and read it as one book.",
       "findMine": "Passende Beratung finden",
       "find": "Beratung finden",
       "concern": "Wozu suchst du Rat?",
@@ -2776,7 +2778,8 @@
       "methods": "Deutungsmethoden",
       "topics": "Deutungen nach Thema",
       "storiesGuides": "Geschichten und Ratgeber",
-      "media": "Webtoons · Romane · Musik"
+      "media": "Webtoons · Romane · Musik",
+      "askYeongnyangi": "Only one question to ask? Go to Yeongnyangi"
     },
     "neoEducation": {
       "alt": "Neo in menschlicher Gestalt öffnet ein Buch in einer sternenhellen Bibliothek",

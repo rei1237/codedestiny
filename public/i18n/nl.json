@@ -1626,7 +1626,9 @@
       "go": "Bekijken →",
       "sajuAll": "Alle saju-diensten bekijken →",
       "profileHeading": "Mijn bestemming",
-      "recommendations": "Ontdek lezingen die bij je interesses passen"
+      "recommendations": "Ontdek lezingen die bij je interesses passen",
+      "askYeongnyangi": "Ask Yeongnyangi about this →",
+      "askYeongnyangiWhy": "If you want an answer focused on one question"
     },
     "appInstall": {
       "title": "Keep Code Destiny on your home screen",
@@ -2583,7 +2585,7 @@
       "choose": "Dienst kiezen",
       "motion": "Yeoni’s mimiek animeren",
       "welcome": "Wat houdt je vandaag bezig?",
-      "welcomeNote": "Verken een vraag of leer jezelf beter kennen met een duiding.",
+      "welcomeNote": "Yeoni's Flower Garden: pick a big topic and read it as one book.",
       "findMine": "Passend advies vinden",
       "find": "Advies zoeken",
       "concern": "Waarover zoek je advies?",
@@ -2776,7 +2778,8 @@
       "methods": "Duidingsmethoden",
       "topics": "Duidingen per thema",
       "storiesGuides": "Verhalen en gidsen",
-      "media": "Webtoons · Romans · Muziek"
+      "media": "Webtoons · Romans · Muziek",
+      "askYeongnyangi": "Only one question to ask? Go to Yeongnyangi"
     },
     "neoEducation": {
       "alt": "Neo in menselijke gedaante opent een boek in een bibliotheek vol sterrenlicht",

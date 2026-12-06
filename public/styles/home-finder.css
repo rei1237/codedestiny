@@ -86,6 +86,21 @@ html.neo-mode .yh-finder, html[data-cd-theme="neo"] .yh-finder {
 @media(prefers-reduced-motion:reduce) { .yh-reaction-art { animation:none; } }
 @media(max-width:699px) { .yh-home .yh-entry-scene { grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); padding:20px 14px; gap:5px; } .yh-home .yh-entry-scene h1 { font-size:clamp(1.48rem,5.4vw,2.2rem); } .yh-home .yh-entry-scene .yh-greeting p { line-height:1.5; } .yh-home .yh-free-start { padding:10px 15px; font-size:15px; } .yh-home .yh-free-start::after { display:none; } .yh-character-caption { max-width:100%; } .yh-moon-rule { width:54px; font-size:19px; } }
 @media(max-width:22em) { .yh-home .yh-entry-scene { grid-template-columns:1fr; } }
+/* 2026-12-06 두 공간 차별화: 히어로의 가장 큰 행동은 "상담 고르기" 하나다. 폰에서는 버튼을 두 칸에 걸쳐 넓히고,
+   영냥이로 가는 한 줄(.yh-space-swap)은 그 아래 3차 링크로 둔다. 글·그림 배치는 기존 두 칸 그대로다. */
+.yh-space-swap { display:flex; width:fit-content; align-items:center; gap:4px; min-height:44px; margin-top:8px; color:var(--cd-text-muted); font-size:.875rem; line-height:1.45; text-decoration:underline; text-underline-offset:4px; }
+.yh-space-swap:focus-visible { outline:3px solid var(--cd-focus-ring); outline-offset:3px; border-radius:6px; }
+@media(max-width:699px) {
+  .yh-home .yh-entry-scene { grid-template-areas:"rule art" "title art" "note art" "cta cta" "swap swap"; }
+  .yh-home .yh-entry-scene .yh-greeting { display:contents; }
+  .yh-home .yh-entry-scene .yh-moon-rule { grid-area:rule; }
+  .yh-home .yh-entry-scene .yh-greeting h1 { grid-area:title; }
+  .yh-home .yh-entry-scene .yh-greeting p { grid-area:note; }
+  .yh-home .yh-entry-scene .yh-character { grid-area:art; align-self:center; }
+  .yh-home .yh-entry-scene .yh-finder-cta { grid-area:cta; justify-self:stretch; justify-content:center; min-height:52px; margin-top:12px; }
+  .yh-home .yh-entry-scene .yh-space-swap { grid-area:swap; justify-self:center; margin-top:2px; }
+}
+@media(max-width:22em) { .yh-home .yh-entry-scene { grid-template-areas:"rule" "title" "note" "art" "cta" "swap"; } }
 .yh-more-consults>summary,.yh-footer-directory>summary,.yh-shelf-more>summary { display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:50px; padding:10px 16px; cursor:pointer; list-style:none; font-weight:700; }
 .yh-more-consults>summary::-webkit-details-marker,.yh-footer-directory>summary::-webkit-details-marker,.yh-shelf-more>summary::-webkit-details-marker { display:none; }
 .yh-more-consults>summary { color:#fff8ec; background:#413145; border:1px solid #bb9972; border-radius:15px; }

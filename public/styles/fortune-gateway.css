@@ -850,6 +850,27 @@ html.neo-mode body .fortune-gateway__door:focus-visible { outline-color: #e8d5a3
   text-underline-offset: 4px;
 }
 html.neo-mode body .fortune-gateway__saju-all { color: #c9a84c; }
+/* 고민 문장 검색일 때 결과 위 한 줄(경계 규칙 2) — 이유 한 마디 + 영냥이 질문 입구 링크. */
+.fortune-gateway__ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 8px;
+  margin: 0 0 10px;
+  color: var(--cd-text-muted, #6b5560);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.fortune-gateway__ask a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #9f1c52;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+html.neo-mode body .fortune-gateway__ask a { color: #c9a84c; }
 .fortune-gateway__recs-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));

@@ -1626,7 +1626,9 @@
       "go": "見に行く →",
       "sajuAll": "四柱推命サービスをすべて見る →",
       "profileHeading": "マイデスティニー",
-      "recommendations": "ご希望に合わせた占いをご紹介します"
+      "recommendations": "ご希望に合わせた占いをご紹介します",
+      "askYeongnyangi": "この悩みをヨンニャンイにすぐ聞く →",
+      "askYeongnyangiWhy": "ひとつの質問に絞った答えが欲しいなら"
     },
     "appInstall": {
       "title": "ホーム画面にアプリとして追加",
@@ -2583,7 +2585,7 @@
       "choose": "サービス選択",
       "motion": "ヨニの表情アニメーション",
       "welcome": "今日はどんなことが気になりますか？",
-      "welcomeNote": "気がかりな悩みから、自分を知るための占いまで。",
+      "welcomeNote": "大きなテーマを選んで一冊として読む、ヨニの花の庭です。",
       "findMine": "自分に合う相談を探す",
       "find": "相談を探す",
       "concern": "どんなお悩みですか？",
@@ -2776,7 +2778,8 @@
       "methods": "占いの方式",
       "topics": "テーマ別の占い",
       "storiesGuides": "物語とガイド",
-      "media": "ウェブトゥーン・小説・音楽"
+      "media": "ウェブトゥーン・小説・音楽",
+      "askYeongnyangi": "聞きたいことが一つだけならヨンニャンイへ"
     },
     "neoEducation": {
       "alt": "星明かりの図書館で本を開く人間姿のネオ",
