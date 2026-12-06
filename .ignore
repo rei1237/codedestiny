@@ -153,6 +153,8 @@
 /public/js/core/checkout-entry.d.ts
 /public/js/core/checkout-entry.js
 /public/js/core/cms-static.js
+/public/js/core/delivery-promise.d.mts
+/public/js/core/delivery-promise.mjs
 /public/js/core/dream/crafted-details.mjs
 /public/js/core/feature-pricing-store.js
 /public/js/core/first-visit-guide.mjs

@@ -4854,7 +4854,7 @@
         {
           "id": "new-year-expert",
           "featureKey": "new-year-ai-consultation",
-          "title": "신년운세 전문가 상담",
+          "title": "신년운세",
           "hook": "한 해의 기대와 걱정을 펼쳐 놓고, 준비할 일과 힘을 아낄 때를 살펴보세요.",
           "chaptersLabel": "네오의 신년 작전 브리핑 목차",
           "masters": [

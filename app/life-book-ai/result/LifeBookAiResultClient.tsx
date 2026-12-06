@@ -334,7 +334,7 @@ const LIFE_BOOK_RESULT_COPY: Partial<Record<LoadingLocale, LifeBookResultCopy>> 
     writingBody: "사주의 뼈대와 시간의 흐름을 엮어 각 장을 차례로 완성하고 있습니다. 이 창은 닫지 않아도 곧 첫 장이 열립니다.",
     progressAriaLabel: (percent) => `책 진도 ${percent}%`,
     pdfQuickSave: "PDF로 빠르게 저장",
-    reportKicker: "인생의 책 전문가 상담 리포트",
+    reportKicker: "인생의 책 리포트",
     reportSubtitleDefault: "타고난 사주와 시간의 흐름으로 읽는 삶의 장면",
     fieldName: "이름",
     fieldBirthDate: "생년월일",

@@ -179,67 +179,6 @@ export default function CodexBirthGate({
           <hr className={`${styles.rule} mt-9`} />
         </CodexReveal>
 
-        <CodexReveal index={1} className="mt-10">
-          <p className={`${styles.numeral} text-[0.6875rem]`} style={{ letterSpacing: "0.24em", color: "var(--codex-gold-dim)" }}>
-            {copy.crossReadEyebrow}
-          </p>
-          <dl className="mt-6 space-y-6">
-            {CODEX_VALUE_AXES.map((axis) => (
-              <div key={axis.source} className="border-l pl-5" style={{ borderColor: "var(--codex-rule)" }}>
-                <dt className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span className={`${styles.numeral} text-[0.875rem]`} style={{ letterSpacing: "0.1em", color: "var(--codex-gold)" }}>
-                    {axis.source}
-                  </span>
-                  <span className="text-[0.9375rem] leading-7" style={{ color: "var(--codex-ink-text)" }}>
-                    {axis.reads}
-                  </span>
-                </dt>
-                <dd className="mt-1.5 leading-7" style={{ fontSize: "var(--codex-caption)", color: "var(--codex-ink-text-muted)" }}>
-                  {axis.detail}
-                </dd>
-              </div>
-            ))}
-          </dl>
-
-          <p className={`${styles.numeral} mt-11 text-[0.6875rem]`} style={{ letterSpacing: "0.24em", color: "var(--codex-gold-dim)" }}>
-            {copy.chaptersActsEyebrow}
-          </p>
-          <ol className="mt-5 space-y-3">
-            {CODEX_ACTS.map((act) => (
-              <li key={act.order} className="flex gap-4">
-                <span
-                  className={`${styles.numeral} w-6 shrink-0 pt-0.5 text-[0.8125rem]`}
-                  style={{ letterSpacing: "0.06em", color: "var(--codex-gold-dim)" }}
-                  aria-hidden="true"
-                >
-                  {act.numeral}
-                </span>
-                <span className="min-w-0">
-                  <span className="text-[0.9375rem] leading-7" style={{ color: "var(--codex-ink-text)" }}>
-                    {act.title}
-                  </span>
-                  <span className="mt-0.5 block leading-7" style={{ fontSize: "var(--codex-caption)", color: "var(--codex-ink-text-muted)" }}>
-                    {act.line}
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ol>
-
-          <p className={`${styles.numeral} mt-11 text-[0.6875rem]`} style={{ letterSpacing: "0.24em", color: "var(--codex-gold-dim)" }}>
-            {copy.honestNoteEyebrow}
-          </p>
-          <ul className="mt-5 space-y-3">
-            {CODEX_HONEST_LIMITS.map((limit) => (
-              <li key={limit} className="leading-7" style={{ fontSize: "var(--codex-caption)", color: "var(--codex-ink-text-muted)" }}>
-                {limit}
-              </li>
-            ))}
-          </ul>
-
-          <hr className={`${styles.rule} mt-11`} />
-        </CodexReveal>
-
         <CodexReveal index={2} className="mt-10 space-y-9">
           <div className="flex justify-end">
             <ProfilePicker disabled={busy} {...(!native ? {onClear:()=>patch({historyProfileId:undefined})} : {})} onSelect={next => patch({historyProfileId:native ? undefined : next.profileId, name:next.name || "", birthDate:next.birthDate || "", birthTime:next.birthTime || "", birthTimeUnknown:Boolean(next.birthTimeUnknown), gender:next.gender === "male" || next.gender === "female" ? next.gender : "", calendarType:next.calendarType || "solar", isLeapMonth:Boolean(next.isLeapMonth)})} />
@@ -453,6 +392,68 @@ export default function CodexBirthGate({
         {error ? (
           <p role="alert" className="mt-9 leading-8" style={{ fontSize: "var(--codex-caption)", color: "#ffb4b4" }}>{error}</p>
         ) : null}
+
+        {/* 무엇을 읽는지·목차·한계는 입력 뒤, 결제 버튼 앞에 둔다(2026-12-07 Phase 3: 입력이 첫 두 화면 안에, 한계는 결제 전에 읽힌다). */}
+        <CodexReveal index={1} className="mt-10">
+          <p className={`${styles.numeral} text-[0.6875rem]`} style={{ letterSpacing: "0.24em", color: "var(--codex-gold-dim)" }}>
+            {copy.crossReadEyebrow}
+          </p>
+          <dl className="mt-6 space-y-6">
+            {CODEX_VALUE_AXES.map((axis) => (
+              <div key={axis.source} className="border-l pl-5" style={{ borderColor: "var(--codex-rule)" }}>
+                <dt className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <span className={`${styles.numeral} text-[0.875rem]`} style={{ letterSpacing: "0.1em", color: "var(--codex-gold)" }}>
+                    {axis.source}
+                  </span>
+                  <span className="text-[0.9375rem] leading-7" style={{ color: "var(--codex-ink-text)" }}>
+                    {axis.reads}
+                  </span>
+                </dt>
+                <dd className="mt-1.5 leading-7" style={{ fontSize: "var(--codex-caption)", color: "var(--codex-ink-text-muted)" }}>
+                  {axis.detail}
+                </dd>
+              </div>
+            ))}
+          </dl>
+
+          <p className={`${styles.numeral} mt-11 text-[0.6875rem]`} style={{ letterSpacing: "0.24em", color: "var(--codex-gold-dim)" }}>
+            {copy.chaptersActsEyebrow}
+          </p>
+          <ol className="mt-5 space-y-3">
+            {CODEX_ACTS.map((act) => (
+              <li key={act.order} className="flex gap-4">
+                <span
+                  className={`${styles.numeral} w-6 shrink-0 pt-0.5 text-[0.8125rem]`}
+                  style={{ letterSpacing: "0.06em", color: "var(--codex-gold-dim)" }}
+                  aria-hidden="true"
+                >
+                  {act.numeral}
+                </span>
+                <span className="min-w-0">
+                  <span className="text-[0.9375rem] leading-7" style={{ color: "var(--codex-ink-text)" }}>
+                    {act.title}
+                  </span>
+                  <span className="mt-0.5 block leading-7" style={{ fontSize: "var(--codex-caption)", color: "var(--codex-ink-text-muted)" }}>
+                    {act.line}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ol>
+
+          <p className={`${styles.numeral} mt-11 text-[0.6875rem]`} style={{ letterSpacing: "0.24em", color: "var(--codex-gold-dim)" }}>
+            {copy.honestNoteEyebrow}
+          </p>
+          <ul className="mt-5 space-y-3">
+            {CODEX_HONEST_LIMITS.map((limit) => (
+              <li key={limit} className="leading-7" style={{ fontSize: "var(--codex-caption)", color: "var(--codex-ink-text-muted)" }}>
+                {limit}
+              </li>
+            ))}
+          </ul>
+
+          <hr className={`${styles.rule} mt-11`} />
+        </CodexReveal>
 
         {/* 결제가 붙은 버튼이다 — 누르기 전에 금액이 버튼 안에서 보여야 한다.
             문구는 "결과 보기" 하나로 유지한다(가격은 priceSlot 이 서버에서 읽어 온다). */}

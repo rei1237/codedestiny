@@ -340,7 +340,7 @@ const RAW_FEATURE_KEY_PRICE_TABLE = Object.freeze({
   // 과거 주문·환불 이력이 참조하므로 키와 가격은 그대로 남긴다.
   "palm-reading-general": { cost: 50, reason: "손금 정밀 판독 + 심층 해석" },
   "palm-reading-ai-consult": { cost: 100, reason: "손금 전문가 상담 생성" },
-  "life-book-ai-consultation": { cost: 300, amountKRW: 30000, reason: "인생의 책 전문가 상담" },
+  "life-book-ai-consultation": { cost: 300, amountKRW: 30000, reason: "인생의 책" },
   // 인생 총운은 분량이 3배(30,000자 vs 10,000자)라 2026-08-01 부터 별도 SKU 로 분리했다.
   "life-fortune-ai-consultation": { cost: 300, amountKRW: 30000, reason: "인생 총운 전문가 상담" },
   "astrology-ai-consultation": { cost: 300, amountKRW: 30000, reason: "점성술 전문가 상담" },
@@ -369,8 +369,8 @@ const RAW_FEATURE_KEY_PRICE_TABLE = Object.freeze({
   "astro_stellar_growth_room": { cost: 50, reason: "점성술 봉인된 별의 방 과제와 변화" },
   "astro_monthly_transit": { cost: 50, reason: "점성술 월간 트랜짓 운세" },
   "astro_yearly_transit": { cost: 50, reason: "점성술 앞으로 12개월 흐름" },
-  "new-year-ai-consultation": { cost: 300, amountKRW: 30000, reason: "신년운세 전문가 상담" },
-  "love-secret-ai-consultation": { cost: 300, amountKRW: 30000, reason: "연애 비책 전문가 상담" },
+  "new-year-ai-consultation": { cost: 300, amountKRW: 30000, reason: "신년운세" },
+  "love-secret-ai-consultation": { cost: 300, amountKRW: 30000, reason: "연애 비책" },
   // 2026-11-20 사주 고급 궁합(사용자 승인): 두 사람 명식의 결정적 계산 + LLM 4장. 기존 compat-saju-compatibility 와 별개 SKU다.
   "saju-compat-premium": { cost: 100, amountKRW: 10000, reason: "사주 고급 궁합" },
   // 2026-11-26 사주 라이트 궁합(사용자 지시, 11-11 계산형 무료 결정의 예외): 사주 화면 기본 궁합의 정적 전체 풀이. LLM 없음.
@@ -404,7 +404,7 @@ const RAW_FEATURE_KEY_PRICE_TABLE = Object.freeze({
   // 만 적용된다. 횟수 제한은 없다 — FAMILY_PREMIUM_MIN_COIN_COST 와 "이용권 기간당 10회"는
   // 2026-08-24 에 폐지된 제도이고 그 상수는 레포에 존재하지 않는다(2026-09-03 정정).
   // 전수 가드: scripts/verify-billing-pass-policy.mjs 의 "family must cover every paid service".
-  "fusion-fortune-consultation": { cost: 500, amountKRW: 50000, reason: "초융합 운세 상담 1회" },
+  "fusion-fortune-consultation": { cost: 500, amountKRW: 50000, reason: "초융합 심층 리딩" },
   "premium-sibyl-dominator": { cost: 200, reason: "시빌라 연간 대비 리포트" },
   "ziwei_decade_luck": { cost: 50, reason: "자미두수 대한 흐름 해금" },
   "ziwei_love_deep": { cost: 50, reason: "자미두수 부부궁 심화 상담 해금" },

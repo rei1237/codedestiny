@@ -685,10 +685,10 @@ const SERVICE_FEATURE_TRANSLATIONS = {
       "premiumOptions": []
     },
     "saju-lifebook": {
-      "title": "인생의 책 전문가 상담",
+      "title": "인생의 책",
       "subtitle": "명식과 지금의 질문으로 읽는 나의 인생 서사",
       "description": "생년월일, 성별, 출생시간, 상담 주제를 바탕으로 삶의 흐름과 반복 패턴을 따뜻한 1:1 상담처럼 풀어드립니다.",
-      "heroImageAlt": "인생의 책 전문가 상담 대표 이미지",
+      "heroImageAlt": "인생의 책 대표 이미지",
       "priceLabel": "10,000원",
       "tags": ["전문가 상담", "명리학", "인생 서사"],
       "highlights": ["명식 기반 상담", "삶의 핵심 주제", "추가 질문 대화"],
@@ -721,8 +721,8 @@ const SERVICE_FEATURE_TRANSLATIONS = {
         }
       ],
       "seo": {
-        "title": "인생의 책 전문가 상담 | 꿀꿀 운세",
-        "description": "명식과 상담 주제를 바탕으로 삶의 흐름을 따뜻하게 읽어주는 인생의 책 전문가 상담입니다.",
+        "title": "인생의 책 | 꿀꿀 운세",
+        "description": "명식과 상담 주제를 바탕으로 삶의 흐름을 따뜻하게 읽어주는 인생의 책입니다.",
         "keywords": ["인생의 책 전문가 상담", "명리학 상담", "사주 상담", "인생 상담"]
       },
       "premiumOptions": []

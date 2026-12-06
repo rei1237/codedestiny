@@ -1,7 +1,7 @@
 ---
 status: in-progress
-updated: 2026-12-06
-next: Phase 3 구매 동선 (Shadow red 수정 d3a18e5f06 끝남 — Phase 2 커밋과 함께 push)
+updated: 2026-12-07
+next: Phase 4 상세 표준
 ---
 
 # 꿀꿀 운세 서비스 완성 (두 공간의 차별화 · 구매 여정 · 결제 후 전달 · 상세 · 마감)
@@ -15,6 +15,7 @@ next: Phase 3 구매 동선 (Shadow red 수정 d3a18e5f06 끝남 — Phase 2 커
 
 - 워크트리 `D:/Development/codedestiny-worktrees/service-completion-20261206-001147`, 브랜치 `wt/service-completion-20261206-001147`, 처음 기준 `origin/main` 16858dd4b6. 마지막 커밋은 `git log --oneline -10` 으로 본다.
 - **2026-12-06 첫 push 끝**: `origin/main` 2dabefcf3c 위로 rebase(충돌 없음) → `git push origin HEAD:main` 으로 `2dabefcf3c..629e79a6b2`(12커밋, 재발 방지 3커밋 포함). sync:public 미러 diff 없음, `check:pre-push` 통과. rebase 로 커밋 SHA 가 바뀌었다 — 아래 본문의 옛 SHA(3708132c3b·99a9f67890·6b0ec47fcf·e92a94d984·1202ec87ed)는 각각 938c07fad3·e81b2d053c·d53a0b4eb6·839ee1378c·e311f869bd 다. 재발 방지 3커밋의 전체 게이트 결과는 그 push 의 main CI 로 본다.
+- **2026-12-07 Phase 3 push**: `origin/main` 7079cc1794 위로 rebase(충돌 없음, 다른 세션 2커밋 9a43e5c04a·7079cc1794 아래로) → `git push origin HEAD:main`. sync:public 미러 diff 없음. 아래 "Phase 3 결과"의 옛 SHA → 새 SHA: cce35d590c→d7a9d5ceed · dfea2d131a→6fe42cd648 · 6890617f93→93480eece6 · 7875bf0726→f6d54c4c0f · 87964a2da1→0be4183667 · bca0c85ebf→24ab13cd80 · 1b10a8204c→31c30ab00d · c20fe25e51→a6711b7b37 · e19257d17b→8a7333de0c · 5642095841→88686fad27. 직전 push(4acd719289) main CI: PR CI 47665445451·Paid Flow 47665445410·Yeongnyangi Browser Shadow 47665445391 성공, 알려진 red 2개(AI Locale Gate 47665445413·Secret Scan 47665445390)만.
 - 2026-12-06 낮, 사용량 한도로 세션을 넘긴다. 끝난 것: Phase 1 의 운영 재조회·재발 방지 3커밋, Phase 7. 하다 만 것: Phase 0 화면 기준선 → 같은 날 저녁 이어받아 끝냄(3708132c3b).
 - mock 개발 서버가 127.0.0.1:23417(웹)·23418(API)에서 아직 떠 있을 수 있다(이 작업이 띄운 것, 2026-12-06 Phase 2 끝 확인 시 웹 next dev PID 20088→19900, API --watch PID 17568→28644. 이전 기록 24548·25196 은 낡음). 살아 있으면 그대로 쓰고, 죽었으면 워크트리에서 `MOCK_DEV_PORT=23417 MOCK_DEV_API_PORT=23418 npm run dev` 로 다시 띄운다. 끝나면 이 두 포트의 프로세스만 PID 로 끈다.
 - 루트 체크아웃 `D:/Development/code-destiny` 는 272커밋 뒤처져 있고 다른 세션의 미커밋 변경이 있다. 건드리지 않는다.
@@ -26,7 +27,11 @@ next: Phase 3 구매 동선 (Shadow red 수정 d3a18e5f06 끝남 — Phase 2 커
 - 2026-12-06 계획 승인 + 지시서 §11 답(아래 "설계" 끝 절). 왼쪽 공간 호칭 "연이의 꽃정원", 영냥이 = 고민별 세부 카테고리 먼저 + 가성비(사실만), 영냥이 호칭은 2026-11-13 결정 유지.
 - 2026-12-06 결정 8 실행 완료(운영 읽기 전용 1회). **다시 돌리지 않는다.** 결과는 `docs/operations/PAYMENT_DELIVERY_AUDIT.md` "2026-12-06 재조회" 절.
 - 2026-12-06 결정 7 종결. 사용자 원문: "환불은 내가 따로 한것 같고 요청이 없었으므로 그냥 다음부터 이런 문제가 없도록 해주도록해". 미전달 의심 6건은 환불·재생성·DB 쓰기를 하지 않는다. 대신 Phase 1 에 재발 방지를 넣는다(멈춘 유료 주문이 사람 없이 완성 또는 자동 환불로 끝나고, 못 끝나면 운영자가 알림을 받는다). 진단은 `.tmp/service-completion/phase1/prevention.md`. 전달 로직 변경은 RED — mock 테스트로만 검증하고 단독 커밋.
-- 승인되지 않은 것: 과금 LLM 실호출, 실결제, 운영 DB 쓰기, 운영 승격, 시트 주소화(A2).
+- 2026-12-07 사용자 원문: "추천안대로 진행해줘 마무리 후 운영에 반영된것까지 확인해" (Phase 0 공유 질문 2개의 답 + 운영 배포 1회 승인, 다시 묻지 않는다)
+  - 질문 1(연이·네오 질문 상담) = 추천안. 상품은 그대로 두고 설명은 "리포트를 읽은 뒤 그 마스터에게 이어 묻는 상담"으로 고정한다(f8986eb88b 로 반영됨).
+  - 질문 2(재발 방지 추가분) = 추천안. 이번 3커밋을 운영에서 관찰한 뒤 결정한다. 이번 작업에서는 추가 구현하지 않는다.
+  - 운영 배포 **1회** 승인. 시점은 모든 Phase(6까지)가 끝나고 최종 push 와 main CI 확인이 끝난 뒤다. 그때 오케스트레이터가 `gh workflow run cloudflare-pages-deploy.yml --ref main -f mode=production` 을 dispatch 하고 운영 반영을 확인한다. **Phase 에이전트는 운영 배포를 하지 않는다.** dispatch 직전에 승인 시점(2026-12-07) 뒤 main 에 다른 세션 커밋이 올라왔는지 확인하고, 있으면 범위를 사용자에게 다시 묻는다.
+- 승인되지 않은 것: 과금 LLM 실호출, 실결제, 운영 DB 쓰기, 시트 주소화(A2). 운영 승격은 위 2026-12-07 조건의 1회만.
 
 ## 작업 규칙과 함정
 
@@ -46,7 +51,7 @@ next: Phase 3 구매 동선 (Shadow red 수정 d3a18e5f06 끝남 — Phase 2 커
    - B 는 `page.route` 주입 + `page.clock` 으로 띄운다. 못 띄운 칸은 "화면 미검증"으로 적는다. 스크린샷 판정은 `visual-checker` 에게 보낸다.
    - 두 파일을 합쳐 `docs/ux-audit/2026-12-05-service-completion-phase0.md` 로 커밋하고, 사용자에게 방향·성공 기준·아래 "사용자에게 물을 것"을 한 번에 짧게 공유한 뒤 기다리지 않고 진행한다.
 2. **첫 push — 끝남(2026-12-06, `2dabefcf3c..629e79a6b2`).** 아래는 기록용. UI 를 고치기 전에 지금까지의 커밋을 올려 main CI 로 확인한다. `docs/CURRENT_DEV_BASELINE.md` 의 `Last curated` 가 2026-11-23 이라 2026-12-08 부터 `verify:doc-freshness` 가 실패하므로 날짜를 먼저 올린다. 순서: `git fetch origin` → rebase → `npm run sync:public`(미러가 낡았으면 커밋) → `npm run check:pre-push` → `git push origin HEAD:main`. `npm run check:payment` 는 이 워크트리에서 `verify:fusion-coverage` 가 `lib/fusion-council/*.generated.mjs` 의 CRLF 체크아웃 때문에 실패해 뒤 단계가 안 돈다(이 작업의 변경과 무관, 우회 금지) — 재발 방지 3커밋의 전체 게이트는 **main CI 로만 확인된다(미검증)**.
-3. ~~Phase 1 나머지(상태 문구 한 벌, 약속 문장 상수화)~~ 끝남(39d100f0ab·c3b761d767·a0ee5411c4, "Phase 1 결과" 절) → ~~Phase 2~~ 끝남("Phase 2 결과" 절) → **Phase 3** → 4 → 5 → 6. 화면 기준선이 끝났으니 이때부터 UI 소스를 고쳐도 된다.
+3. ~~Phase 1 나머지(상태 문구 한 벌, 약속 문장 상수화)~~ 끝남(39d100f0ab·c3b761d767·a0ee5411c4, "Phase 1 결과" 절) → ~~Phase 2~~ 끝남("Phase 2 결과" 절) → ~~Phase 3~~ 끝남("Phase 3 결과" 절) → **Phase 4** → 5 → 6. 화면 기준선이 끝났으니 이때부터 UI 소스를 고쳐도 된다.
 
 ### 사용자에게 물을 것 (Phase 0 공유 때 한 번에)
 
@@ -79,7 +84,7 @@ next: Phase 3 구매 동선 (Shadow red 수정 d3a18e5f06 끝남 — Phase 2 커
 - [x] Phase 0 재현과 기준선 (3708132c3b) — `docs/ux-audit/2026-12-05-service-completion-phase0.md`. 결제 후 42칸 통과 0 · 미달 42 · 화면 미검증 0, 계정 화면 같은 틀 3/12, 구매 동선 5탭 이내 0/6. 사용자 1회 공유는 그 문서 §11 로 한다(기다리지 않음)
 - [x] Phase 1 결제 후 전달 신뢰 — 운영 재조회·결정 7 종결·재발 방지 3커밋, 상태 문구 한 벌 39d100f0ab · 약속 문장 c3b761d767 · 사이트맵 서명 a0ee5411c4(2026-12-06). 42칸 재측정 **통과 22 · 미달 20 · 화면 미검증 0**(Phase 0 은 0 · 42 · 0). 아래 "Phase 1 결과" 절
 - [x] Phase 2 두 공간의 차별화 — 937703b1b0 brand-facts · 95ba3f3696 `/` · 0da3c56b35 `/ggulggul/` · f43bfc9dee `/yeongnyangi/` · 97573b28dc 등급표(감사 PASS, 단독) · f8986eb88b 연이·네오 설명 · 7de22fcf0a 초점·첫 문장 · b66dbebfe4 캡처 결함 · 7b16b82828 사이트맵. 5초 표 차이 1부분+2아니오 → 3/3 예, 12접점 중 5곳(1·2·3·4·12) 축 일치. "Phase 2 결과" 절과 `docs/ux-audit/2026-12-05-service-completion-phase0.md` §14
-- [ ] Phase 3 구매 동선
+- [x] Phase 3 구매 동선 — cce35d590c 출생 입력 · dfea2d131a 로그인 벽 · 6890617f93 연애 비책 STEP 버그 · 7875bf0726 시트 3화면 요약 · 87964a2da1 폼 첫 2화면 · bca0c85ebf 결제 이름(단독, 감사 PASS) · 1b10a8204c "전문가 상담" 제거 · c20fe25e51 사이트맵 · e19257d17b 보관함·히어로 이름(2026-12-07). 입력 보존 1/6 → 6/6, +α 0, 이름 불일치 약 16 → 5. "Phase 3 결과" 절
 - [ ] Phase 4 상세 표준
 - [ ] Phase 5 일관성과 마감 (5-4 이용권 상점은 RED, 단독 커밋)
 - [ ] Phase 6 신뢰 요소와 카탈로그
@@ -169,6 +174,58 @@ next: Phase 3 구매 동선 (Shadow red 수정 d3a18e5f06 끝남 — Phase 2 커
   - check:fast 는 기본 베이스가 HEAD 라 커밋 뒤에는 "변경 없음"으로 끝난다. `npm run check:fast -- --base=<시작 SHA>` 로 돌린다.
   - JSX 글자에 NBSP 문자를 직접 넣지 말고 `&nbsp;` 을 쓴다.
   - Page 에서 클라이언트 컴포넌트 prop 으로 넘기는 서버 요소에는 key 를 준다(dev 경고).
+
+## Phase 3 결과 (2026-12-07, 구매 동선)
+
+- 커밋(워크트리, push 전 SHA — rebase 하면 바뀐다. 모두 `4acd719289` 위)
+  - cce35d590c 출생 입력: 인라인 날짜·시간 오류, "예: 14:30" placeholder, 신년 "태어난 시간 모름"(화면 표시만, 요청은 birthTime "" 그대로 — 엔진 계약 불변)
+  - dfea2d131a 로그인 벽: `app/_lib/login-wall-draft.ts`(feature-session-draft 위, 60분·같은 탭·같은 경로). 꿀꿀 5개(신년·인생의 책·연애 비책·초융합·인연의 서)가 비로그인 제출 때 입력을 맡기고 `/login/?next=&returnTo=` 로 자동 이동, 돌아오면 되살리고 제출 자리로 스크롤. `billing-client.ts` 불변
+  - 6890617f93 연애 비책 STEP 3 "다음"이 STEP 4 전에 제출되던 버튼 재사용 버그(두 버튼에 key)
+  - 7875bf0726 상세 시트 3화면 요약(`renderFeatureDetailPanels(…, {summary:true})` 는 시트에서만. 가치→가격→받는 것 ≤5→예시 1→전달 약속→접힌 "목차·구성·자주 묻는 질문 더 보기"→공유). `/features/`·React 페이지 출력은 바이트 동일(legacy fixture). 약속 문장은 `js/core/delivery-promise.mjs` 로 옮기고 `lib/records/delivery-promise.ts` 는 재수출
+  - 87964a2da1 서비스 페이지 폼을 첫 2화면 안으로(후기·상품 고지를 폼 아래로, 인연의 서 가치 설명을 결제 버튼 직전으로). 내용 삭제 없음
+  - bca0c85ebf 결제창 제목·영수증 이름 한 벌(단독, paid-gate-auditor PASS): reason/ORDER_NAME 인생의 책·신년운세·연애 비책·초융합 심층 리딩. 옛 주문은 저장된 productName 스냅샷 그대로
+  - 1b10a8204c 이름에서 "전문가 상담" 제거(37파일 86곳: 홈 타일·서비스 페이지 JSON-LD·빵부스러기·소개 라벨·버튼·푸터·가디언 CTA·crafted manifest·ko 사전·워커 안내문, sync:public 미러 포함). 제목·H1 불변
+  - c20fe25e51 사이트맵 서명
+  - e19257d17b 보관함·배송 알림 "신년운세 상담"→"신년운세", 연애 비책 히어로·푸터 "연애 비책 AI(상담)"→"연애 비책"
+- 여정 재측정(390, mock, 비로그인 시작 → 결제 선택창 직전. 탭 = 이동/입력/합계, 연애 비책·인연의 서는 로그인 왕복 2/2 포함)
+
+  | 상품 | Phase 0 탭 | 지금 탭 | Phase 0 누적 스크롤 | 지금 | 로그인 왕복 뒤 입력 보존 | 서비스 페이지 첫 입력 y(Phase 0 → 지금) |
+  |---|---|---|---|---|---|---|
+  | 신년운세 | 8/6/14 +α | 7/4/11 | 2,367 | 1,993 | 0/5 → 5/5 | 1,852 → 1,275 |
+  | 초융합 | 9/8/17 | 8/5/13 | 10,431 | 9,654 | 0/4 → 4/4 | 1,700 → 1,700(2화면 1,688 보다 12px 넘음) |
+  | 연애 비책 | 14/10/24 +α | 11/6/17 | 1,801 이상 | 1,823 | 0/5 → 5/5(STEP 복원) | 2,022 → 1,354 |
+  | 인생의 책 | 11/8/19 +α | 10/5/15 | 2,112 | 1,959 | 0/4 → 4/4 | 2,059 → 1,334 |
+  | 마스터 인연의 서 | 14/8/22 +α | 10/5/15 | 3,751 이상 | 2,781 | 0/4 → 4/4 | 입력 오버레이 1,764 → 673 |
+  | 영냥이 사주 고등어 | 9/7/16 | 재측정 안 함(이번 변경 없음) | 1,554 | — | 보존(Phase 0) | 1,031 |
+
+  - "+α"(로그인 진입점 0개라 사람이 주소를 쳐야 했던 몫)는 5개 모두 사라졌다. 입력 보존 1/6 → 6/6. §10 합격선 "5탭 이내"는 여전히 0/6(입력 탭이 4~6 남는다).
+  - 시트 높이 7,420~8,586 → 2,293~2,605(인연의 서 4,268 →, 인생의 책만 3.09화면).
+  - 폭별(360·430·1280): 가로 넘침 0. 연애 비책 첫 입력 360 2,055→1,363 · 430 2,044→1,377 · 1280 1,802→1,258. 인연의 서 출생 첫 필수 칸 360 1,928→673 · 430(전 미측정)→650.
+- 이름 대조표(시트·페이지·버튼·TOP5·보관함·결제창 제목·영수증): 불일치 약 16 → 5.
+  - 남은 것: 초융합 시트·보관함 "초융합 운세"(SEO 개체 주 키워드라 상품 결정 필요), 인연의 서 결제창 제목 잘림, 연애 비책 H1 "짝사랑 운세…"·인생의 책 H1 "인생 총운"(검색 의도 H1, 제목·H1 불변 규칙으로 유지).
+- "전문가" 적용: 원본 97곳(결제 reason·주문명 11 + 이름 86). sync:public 미러까지 센 diff 로는 170곳. 대표 상품 파일에 남은 것과 이유:
+  - 오류 문구 "전문가 상담문을 생성…"(신년·연애 비책 클라이언트·워커 4곳): 이름·라벨·버튼·제목·H1·결제 사유가 아니다
+  - 초융합 "여섯 전문가" 콘셉트 문구 10곳: 상품 콘셉트라 상품 결정 필요
+  - SEO keywords 2곳, LLM 프롬프트 2곳: 고객 화면 아님
+  - 신년 공유 카드 그림 글자 1곳: `drawShareCard` 가 `__tests__/fixtures/result-presentation-preservation.json` 에 해시로 묶여 되돌림
+  - 인생 총운·토스·다른 로케일·다른 상품(베다·숙요·자미두수 등 reason 10곳): 범위 밖
+- 검증: check:fast critical(base 4acd719289) 통과 — test:node 6,502/0, jest 9,662 통과·1 건너뜀, 결제 verify 일체. verify:payment-freeze·choice-parity·copy-dictionary·legal-copy PASS, verify:all-fortunes-journey OK 9 viewports, verify:mobile-journeys 통과. 관련 jest(guardian-fortune-llm 10/10, ggul-delivery-notifications 13/13). 시트 행동 테스트 45/45.
+- 화면 판정(visual-checker): 조건부 통과. 5개 상품 × 360·390·430·1280 시트·서비스 상단 모두 깨짐·잘림·넘침·로딩 실패 0, "전문가 상담" 노출 0, 대비 AA 이상. 조건: 인연의 서 출생 오버레이 스크롤 0 에서 하단 고정 바("PREMIUM CONSULTATION 30,000원 / 결과 보기")가 성별 버튼 아래 절반을, 430 에서 소리 버튼이 "남성" 모서리를 가린다(고정 요소 위치는 전과 같고, 폼이 올라와 그 띠에 들어감). "결과 전달 약속"·"더 보기"는 390 시트 3화면 캡처로 앞서 판정.
+- 캡처: 전 `.tmp/service-completion/phase0/cap/<상품>/`, 후 `.tmp/service-completion/phase3/j/cap/<상품>/`(390 `390-p3b-*`, 360·430·1280 `<폭>-p3w-*`, 연애 비책·인연의 서 `<폭>-w-*`), 시트 3화면 `.tmp/service-completion/phase3/j/sheet/`.
+- A2 시트 주소화(구현 안 함, 선택지만):
+  1. **(추천) 지금 그대로.** 공유·광고 착지는 서비스 페이지 URL(정본·색인 대상). 시트는 `/ggulggul/` 위 임시 창이고 뒤로가기 닫기는 이미 `js/mobile-backstack-navigation.js`(tilePvwOverlay pushState)가 맡는다. 라우팅·색인 변화 없음.
+  2. `/ggulggul/?detail=<id>` 로 시트를 여는 딥링크. 워커가 `/` 의 기능 키를 `/ggulggul/` 로 302 하는 규칙·canonical·noindex·sitemap 을 함께 정해야 하는 RED(라우팅·공유).
+  3. `#detail-<id>` 해시. 서버 영향은 없지만 LegacyHomeEntry 의 옛 해시 딥링크 처리와 겹치고, 공유 미리보기는 `/ggulggul/` 것이 나온다.
+- 남은 것·미검증
+  - 초융합 첫 입력 y 1,700(2화면 선 12px 초과) — 히어로 높이 조정은 Phase 4 상세 표준에서.
+  - 영냥이 여정은 재측정하지 않았다(이번 변경 없음).
+  - 결제창 제목은 walk 고정값(j1-lib.mjs 의 옛 orderName 주입)이라 화면에는 옛 이름이 찍혔다. 실제 제목은 서버 registry reason 으로 확인(`신년운세`·`인생의 책`·`연애 비책`·`마스터 인연의 서`).
+  - 430 신년·초융합 첫 실행은 dev 서버 "Unexpected end of JSON input"(Phase 0 #8 과 같은 dev 잡음)으로 빈 화면 → 재실행해 정상.
+- 범위 밖 결함(보고만): 인연의 서 출생 오버레이·서비스 화면 하단 고정 바가 입력·"리딩 선택하기" 버튼을 덮음 · `app/points/history/order-view-model.ts:60` "초융합 운세 상담권" · `change-risk.mjs:162` 초융합 가격 옛 값 · 비-ko reason 캐시 미스 · 토스 "전문가" 이름 · `verify-seo-entity-registry.mjs:150-151` 낡은 단언 · 신년 PDF 대체 제목 "신년운세 상담"(`new-year-pdf-chapters.ts:19`).
+- 함정(이번에 밟은 것)
+  - app/** 를 고칠 때마다 check:fast 가 sitemap-drift 로 막힌다. 마지막 app 편집 뒤 `npm run sitemap:generate` → check:fast.
+  - NewYearAiClient 의 이름 있는 함수(`drawShareCard` 등)는 해시 고정. 문구를 바꾸려면 새 함수를 만들거나 고정 해시 갱신을 별도 결정으로.
+  - 이름 일괄 치환은 "X 전문가 상담으로" 같은 문장을 깨뜨린다(`saju-new-year.js` 안내문 수동 교정).
 
 ## 설계
 

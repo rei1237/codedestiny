@@ -100,7 +100,7 @@ export function createMockApiServer() {
       if (route === 'GET /api/records/delivery') {
         if (!loggedIn) return send(401, { ok: false, reason: 'LOGIN_REQUIRED' });
         return send(200, { ok: true, items: [
-          { id: 'a'.repeat(64), serviceName: '신년운세 상담', status: 'pending', href: '/records/view/?source=new-year&id=mock-pending' },
+          { id: 'a'.repeat(64), serviceName: '신년운세', status: 'pending', href: '/records/view/?source=new-year&id=mock-pending' },
           { id: 'b'.repeat(64), serviceName: '인생의 책', status: 'completed', href: '/records/view/?source=life-book&id=mock-completed' },
           { id: 'c'.repeat(64), serviceName: '서양 점성술 상담', status: 'review_required', href: '/points/history/' },
         ] });

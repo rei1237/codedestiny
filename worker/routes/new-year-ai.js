@@ -74,7 +74,7 @@ const SERVICE_KEY = "new-year-ai";
 const FEATURE_KEY = "new-year-ai-consultation";
 const ACCESS_TOKEN_TYPE = "new-year-ai-access";
 const ACCESS_TOKEN_TTL = "45m";
-const ORDER_NAME = "신년운세 전문가 상담";
+const ORDER_NAME = "신년운세";
 const SERVER_ERROR_MESSAGE = "상담을 준비하다 연결이 중단됐어요. 같은 상담에서 다시 시도해 주세요. 저장된 내용과 이용 내역을 먼저 확인합니다.";
 const LLM_ERROR_MESSAGE = "전문가 상담 답변을 생성하지 못했습니다. 이용권 또는 결제 권한은 보존되었으니 다시 시도해 주세요.";
 const PAYMENT_VERIFY_FAILED_MESSAGE = "결제 확인이 완료되지 않았습니다. 결제가 완료되었다면 잠시 후 다시 시도해 주세요.";
@@ -3207,7 +3207,7 @@ async function handleMessage(request, env) {
   return json({
     ok: false,
     reason: "FOLLOW_UP_DISABLED",
-    message: "신년운세 전문가 상담은 처음 입력한 흐름을 기준으로 한 번 생성됩니다. 더 깊게 보고 싶은 내용은 상담 시작 전에 입력해 주세요.",
+    message: "신년운세는 처음 입력한 흐름을 기준으로 한 번 생성됩니다. 더 깊게 보고 싶은 내용은 상담 시작 전에 입력해 주세요.",
   }, { status: 410 });
 }
 

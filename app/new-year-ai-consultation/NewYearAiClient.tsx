@@ -7,6 +7,7 @@ import ResultReference from '@/components/fortune/ResultReference';
 import SavedBirthProfilePicker from "@/app/components/SavedBirthProfilePicker";
 import { trackConsultationCompleted } from '@/lib/analytics';
 import BirthTimeInput from "@/app/components/BirthTimeInput";
+import { clearLoginWallDraft, goToLoginKeepingDraft, keepLoginWallDraft, mergeDraftShape, revealLoginWallResume, takeLoginWallDraft } from "@/app/_lib/login-wall-draft";
 
 import CraftedProductDisclosure from "@/app/components/CraftedProductDisclosure";
 import ReviewProof from "@/app/components/ReviewProof";
@@ -85,7 +86,7 @@ const NEW_YEAR_AI_COPY: Partial<Record<LoadingLocale, NewYearAiCopy>> = {
   ko: {
     qaCardAria: "나만의 질문에 대한 답변", domainResultsAria: "분야별 상담 결과", progressAria: "상담문 생성 진행률",
     letterAccordionAria: "새해 상담 편지지 — 월을 누르면 펼쳐집니다", monthDomainGridAria: "도메인별 강약과 근거",
-    monthCalendarAria: "월별 운세 캘린더 — 달을 누르면 도메인별 운세가 열립니다", introSectionAria: "신년운세 전문가 상담",
+    monthCalendarAria: "월별 운세 캘린더 — 달을 누르면 도메인별 운세가 열립니다", introSectionAria: "신년운세",
     consultCardAria: "상담 준비 요약", heroBadgesAria: "상담 구성", profileLoadAria: "프로필 카드에서 출생 정보 불러오기",
     yearChipsAria: "상담 연도 선택", yearInputAria: "상담 연도 직접 입력", categoryGridAria: "집중 상담 분야",
     shareCardAria: "공유 카드 이미지 만들기", recentListAria: "지난 신년운세 다시 보기",
@@ -216,6 +217,8 @@ type ConsultationForm = {
   gender: GenderType;
   birthDate: string;
   birthTime: string;
+  /** 화면 전용 표시. 요청에는 싣지 않는다 — 시간 모름은 지금처럼 birthTime "" 으로만 보낸다(엔진 계약: 시주 null). */
+  birthTimeUnknown: boolean;
   calendarType: CalendarType;
   targetYear: string;
   focusArea: FocusAreaType;
@@ -352,7 +355,7 @@ function tossNewYearFailure(error:unknown){
 }
 
 const LOGIN_REQUIRED_MESSAGE = "상담을 시작하려면 로그인이 필요합니다. 로그인 후 다시 시도해 주세요.";
-const PAYMENT_REQUIRED_MESSAGE = "신년운세 전문가 상담 이용권이 필요합니다. 결제창을 열어드릴게요.";
+const PAYMENT_REQUIRED_MESSAGE = "신년운세 이용권이 필요합니다. 결제창을 열어드릴게요.";
 const PAYMENT_VERIFY_FAILED_MESSAGE = "결제 확인이 완료되지 않았습니다. 결제가 완료되었다면 잠시 후 다시 시도해 주세요.";
 const PAYMENT_CANCELLED_MESSAGE = "결제가 취소되었습니다. 필요할 때 다시 진행할 수 있습니다.";
 const SERVER_ERROR_MESSAGE = "상담을 준비하다 연결이 중단됐어요. 같은 상담에서 다시 시도해 주세요. 저장된 내용과 이용 내역을 먼저 확인합니다.";
@@ -365,8 +368,8 @@ const FEATURE_KEY = "new-year-ai-consultation";
 const FEATURE_COST = 300;
 const FEATURE_AMOUNT_KRW = 30000;
 const FEATURE_MEMBERSHIP_CREDIT_COST = 3000;
-const FEATURE_REASON = "신년운세 전문가 상담";
-const TOSS_NEW_YEAR_JA={title:'新年運勢の専門相談',intro:'転職や人間関係を見直したいとき、新しい年の優先順位を考えたいときに。生まれ持った命式と一年の流れを読み、月ごとの着眼点と行動のヒントを整理します。',badges:['命式','年の流れ','月ごとの流れ','行動のヒント'],form:'相談に必要な情報を入力してください',name:'名前またはニックネーム',gender:'性別',select:'選択',female:'女性',male:'男性',unknown:'非公開',birth:'生年月日',time:'出生時刻',calendar:'暦',solar:'太陽暦',lunar:'太陰暦',year:'相談する年',thisYear:'今年',nextYear:'来年',otherYear:'別の年',enterYear:'直接入力',customYear:'入力した年の流れを確認します。',focus:'詳しく見たいテーマ',questionTitle:'この質問を優先してお答えします',questionHelp:'現在の状況と迷っている選択を入力してください。',question:'相談したいこと',placeholder:'今の流れについて知りたいこと',start:'新年運勢の相談を始める',reply:'新年の相談結果',empty:'相談結果はここに表示されます。',emptyHelp:'生年月日と質問を入力すると、命式と一年の流れを読み解きます。',resultLanguage:'相談結果は韓国語で生成されます。',records:'記録を確認する',newConsultation:'新しい相談を始める',invalid:'生年月日、性別、暦、相談年と質問の入力内容を確認してください。',statuses:{preparing:'相談を準備しています',payment:'決済画面をご確認ください',reading:'一年の流れを読み解いています',ready:'相談結果をお届けしました',idle:'新年の相談を始められます'},focusNames:{overall:'総合運',love:'恋愛・復縁',money:'金運・収入',career:'仕事・転職',health:'健康・心',relationship:'家族・人間関係',study:'学び・成長',custom:'自由な質問'}} as const;
+const FEATURE_REASON = "신년운세";
+const TOSS_NEW_YEAR_JA={title:'新年運勢の専門相談',intro:'転職や人間関係を見直したいとき、新しい年の優先順位を考えたいときに。生まれ持った命式と一年の流れを読み、月ごとの着眼点と行動のヒントを整理します。',badges:['命式','年の流れ','月ごとの流れ','行動のヒント'],form:'相談に必要な情報を入力してください',name:'名前またはニックネーム',gender:'性別',select:'選択',female:'女性',male:'男性',unknown:'非公開',birth:'生年月日',time:'出生時刻',timeUnknown:'出生時刻がわかりません',timeUnknownHint:'時柱を除いて読み解きます。',calendar:'暦',solar:'太陽暦',lunar:'太陰暦',year:'相談する年',thisYear:'今年',nextYear:'来年',otherYear:'別の年',enterYear:'直接入力',customYear:'入力した年の流れを確認します。',focus:'詳しく見たいテーマ',questionTitle:'この質問を優先してお答えします',questionHelp:'現在の状況と迷っている選択を入力してください。',question:'相談したいこと',placeholder:'今の流れについて知りたいこと',start:'新年運勢の相談を始める',reply:'新年の相談結果',empty:'相談結果はここに表示されます。',emptyHelp:'生年月日と質問を入力すると、命式と一年の流れを読み解きます。',resultLanguage:'相談結果は韓国語で生成されます。',records:'記録を確認する',newConsultation:'新しい相談を始める',invalid:'生年月日、性別、暦、相談年と質問の入力内容を確認してください。',statuses:{preparing:'相談を準備しています',payment:'決済画面をご確認ください',reading:'一年の流れを読み解いています',ready:'相談結果をお届けしました',idle:'新年の相談を始められます'},focusNames:{overall:'総合運',love:'恋愛・復縁',money:'金運・収入',career:'仕事・転職',health:'健康・心',relationship:'家族・人間関係',study:'学び・成長',custom:'自由な質問'}} as const;
 const FOCUS_AREA_OPTIONS: Array<{ value: FocusAreaType; label: string; prompt: string; glyph: string }> = [
   { value: "overall", label: "종합운", glyph: "年", prompt: "올해 제 명식에서 가장 먼저 붙잡아야 할 흐름과, 무리하지 않아야 할 시기를 함께 짚어주세요." },
   { value: "love", label: "연애/재회", glyph: "緣", prompt: "올해 인연이 열리는 결, 다시 다가오는 마음, 관계에서 서두르지 말아야 할 때를 깊게 봐주세요." },
@@ -393,6 +396,7 @@ const defaultForm = (): ConsultationForm => ({
   gender: "",
   birthDate: "",
   birthTime: "",
+  birthTimeUnknown: false,
   calendarType: "solar",
   targetYear: String(new Date().getFullYear() + 1),
   focusArea: "overall",
@@ -411,6 +415,13 @@ function applyProfileSeedToForm(form: ConsultationForm, profile: AiPrefillSeed):
     birthTime: profile.birthTimeUnknown ? "" : (profile.birthTime ?? form.birthTime),
     calendarType: profile.calendarType || form.calendarType,
   };
+}
+
+/** 저장 프로필을 반영하고, 프로필이 "시간 모름"이면 화면의 시간 모름 표시도 함께 켠다(요청 값은 birthTime "" 그대로). */
+function applyProfileSeedWithTimeUnknown(form: ConsultationForm, profile: AiPrefillSeed): ConsultationForm {
+  const next = applyProfileSeedToForm(form, profile);
+  if (next === form) return form;
+  return { ...next, birthTimeUnknown: profile.birthTimeUnknown === true ? true : profile.birthTime ? false : form.birthTimeUnknown };
 }
 
 function buildInitialForm(): ConsultationForm {
@@ -1604,7 +1615,8 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
   const copy = useNewYearAiCopy();
   const {locale:tossLocale,copy:tossCopy}=useTossConsultationCopy(paymentSurface === 'toss');
   const tossJapanese=paymentSurface==='toss'&&tossLocale==='ja'?TOSS_NEW_YEAR_JA:null;
-  const [form, setForm] = useState<ConsultationForm>(() => paymentSurface === 'toss' ? defaultForm() : buildInitialForm());
+  const [form, setForm] = useState<ConsultationForm>(() => paymentSurface === 'toss' ? defaultForm() : applyProfileSeedWithTimeUnknown(buildInitialForm(), readAiProfileSeed()));
+  const [birthDateInvalid, setBirthDateInvalid] = useState(false);
   const [status, setStatus] = useState<FlowStatus>("idle");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -1651,9 +1663,25 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
   // 서버에서 프로필 카드가 뒤늦게 도착해도, 사용자가 입력을 시작하기 전이라면 폼에 반영
   useEffect(() => {
     if (paymentSurface === 'toss' || !profileSeed) return;
-    setForm((prev) => (formTouchedRef.current ? prev : applyProfileSeedToForm(prev, profileSeed)));
+    setForm((prev) => (formTouchedRef.current ? prev : applyProfileSeedWithTimeUnknown(prev, profileSeed)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seedVersion]);
+
+  // 저장 프로필을 골라 시각이 채워지면 "시간 모름" 표시를 끈다 — 화면 표시와 요청 값(birthTime)이 어긋나지 않게.
+  useEffect(() => {
+    if (form.birthTimeUnknown && form.birthTime) setForm((prev) => ({ ...prev, birthTimeUnknown: false }));
+  }, [form.birthTime, form.birthTimeUnknown]);
+
+  // 로그인 벽에서 맡겨 둔 입력을 되살린다(로그인하고 같은 주소로 돌아온 경우). 저장 프로필보다 앞선다.
+  useEffect(() => {
+    if (paymentSurface === 'toss') return;
+    const kept = takeLoginWallDraft<ConsultationForm>(FEATURE_KEY);
+    if (!kept) return;
+    formTouchedRef.current = true;
+    setForm((prev) => mergeDraftShape(prev, kept));
+    revealLoginWallResume('#new-year-form button[type="submit"]');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function loadFormFromProfileCard(selectedSeed?: AiPrefillSeed) {
     if (selectedSeed) formTouchedRef.current = true;
@@ -2131,6 +2159,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
       return;
     }
     startLockRef.current = true;
+    keepLoginWallDraft(FEATURE_KEY, form);
     const idempotencyKey = idempotencyKeyRef.current;
     const payload = {
       ...buildConsultationPayload(form),
@@ -2145,7 +2174,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
       featureKey: FEATURE_KEY,
       requestId: idempotencyKey,
       title: "이용권 확인",
-      reason: "신년운세 전문가 상담",
+      reason: "신년운세",
       paymentMode: "MEMBERSHIP_PASS",
     });
     // 이용권 판정(unlock-status)을 아래 ensure-access 왕복과 겹쳐 돌린다 — 결제 게이트가 같은 키로 재사용해 직렬 왕복이 1회 준다.
@@ -2163,11 +2192,12 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
       const access = checked.data as EnsureAccessResult;
       if (access.ok) {
         accessConfirmed = true;
+        clearLoginWallDraft(FEATURE_KEY);
         completePaidFeatureGateCheck({
           featureKey: FEATURE_KEY,
           requestId: idempotencyKey,
           title: "이용권 확인 완료",
-          reason: "신년운세 전문가 상담",
+          reason: "신년운세",
           paymentMode: "MEMBERSHIP_PASS",
           message: "이용권 확인이 끝났습니다. 새해의 흐름을 읽고 있습니다.",
         });
@@ -2199,6 +2229,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
         }
         if (!isCurrent()) return;
         accessConfirmed = true;
+        clearLoginWallDraft(FEATURE_KEY);
         await startConsultation(payload, idempotencyKey, { billingGate: gate.data as Record<string, unknown> });
         return;
       }
@@ -2224,11 +2255,13 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
         featureKey: FEATURE_KEY,
         requestId: idempotencyKey,
         title: accessConfirmed ? "상담 생성이 잠시 중단됐어요" : "이용권 확인을 다시 시도해 주세요",
-        reason: "신년운세 전문가 상담",
+        reason: "신년운세",
         paymentMode: "MEMBERSHIP_PASS",
         message,
         cancelled: paymentCancelled,
       });
+      // 로그인 벽: 입력을 이 탭에 맡기고 로그인 화면으로 보낸다. 돌아오면 위 복원 효과가 입력을 되살린다.
+      if (message === LOGIN_REQUIRED_MESSAGE) goToLoginKeepingDraft(FEATURE_KEY, form);
     } finally {
       if (isCurrent()) startLockRef.current = false;
     }
@@ -2259,7 +2292,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           byline: NEW_YEAR_PDF_SPEAKER,
           coverTheme: "newYear",
           date: new Date().toISOString().slice(0, 10),
-          fileName: `신년운세_전문가상담_${safeName}_${form.targetYear}.pdf`,
+          fileName: `신년운세_${safeName}_${form.targetYear}.pdf`,
           chapters: buildNewYearPdfChapters({ sections: serverSections, messages }),
         });
         return;
@@ -2269,7 +2302,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
       const { exportResultPdf } = await import("@/lib/pdf/export-result-pdf");
       await exportResultPdf({
         captureTargets: [".nyai-messages [data-pdf-section]"],
-        fileName: `신년운세_전문가상담_${safeName}_${form.targetYear}.pdf`,
+        fileName: `신년운세_${safeName}_${form.targetYear}.pdf`,
         backgroundColor: "#170b0f",
         cover: {
           theme: "newYear",
@@ -2368,7 +2401,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           {/* While writing, GenerationProgress plays the one waiting film; two Neo films must not run together (2026-11-25). */}
           {status !== "reading" && <MasterRoomScene master="neo" shot="intro" />}
           {!tossJapanese&&<span className="nyai-eyebrow">서비스 소개</span>}
-          <h2><Moon size={20} aria-hidden="true" /> {tossJapanese?.title||'신년운세 전문가 상담'}</h2>
+          <h2><Moon size={20} aria-hidden="true" /> {tossJapanese?.title||'신년운세'}</h2>
           {paymentSurface!=='toss' && copy === NEW_YEAR_AI_COPY.ko && <ProductMasterStrip label="신년운세 마스터" masters={productMasters.newYear} profileHref={!isBusy && messages.length === 0 ? "#new-year-master" : undefined} />}
           <p>{tossJapanese?.intro||'이직을 준비할 때, 관계를 돌아볼 때, 새해의 우선순위를 정하고 싶을 때. 내 사주와 한 해의 흐름을 함께 읽고, 월별로 살펴볼 점과 현실적인 행동 조언을 정리해 드립니다.'}</p>
           <div className="nyai-hero-badges" aria-label={copy.heroBadgesAria}>
@@ -2386,9 +2419,6 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
         </div>
       </section>
 
-      {/* 위 소개 판·아래 작업 영역과 같은 폭(최대 1180). 540으로 묶여 768에서 본문 744보다 좁았다(2026-10-30 QA). */}
-      {paymentSurface!=='toss' && copy === NEW_YEAR_AI_COPY.ko && !isBusy && messages.length === 0 && <div style={{ width: "100%", maxWidth: 1180, margin: "0 auto" }}><ReviewProof brand="ggulggul" productId="new-year" sampleHref="#service-samples-new-year" /></div>}
-      {paymentSurface!=='toss' && copy === NEW_YEAR_AI_COPY.ko && <div style={{ width: "100%", maxWidth: 1180, margin: "24px auto" }}><CraftedProductDisclosure featureKey={FEATURE_KEY} /></div>}
       <section className="nyai-workspace">
         {clientReady && (<form data-moonlit-form="" id="new-year-form" className="nyai-form nyai-panel" onSubmit={event=>{if(price.confirm(event))void handleSubmit(event);}}>
           <fieldset disabled={paymentSurface==='toss'&&(isBusy||tossRecovery!=='none')} style={{border:0,margin:0,padding:0,minWidth:0}}>
@@ -2414,12 +2444,20 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
             </label>
             <label>
               {tossJapanese?.birth||'생년월일'}
-              <input {...birthDateTextInputProps(form.birthDate, (nextBirthDate) => { formTouchedRef.current = true; setForm((prev) => ({ ...prev, birthDate: nextBirthDate })); resetAttempt(); })} required />
+              <input {...birthDateTextInputProps(form.birthDate, (nextBirthDate) => { formTouchedRef.current = true; setForm((prev) => ({ ...prev, birthDate: nextBirthDate })); resetAttempt(); }, setBirthDateInvalid)} aria-describedby={birthDateInvalid ? "nyai-birth-date-error" : undefined} required />
+              {birthDateInvalid && <span className="nyai-field-error" id="nyai-birth-date-error" role="alert">{tossJapanese ? '日付をご確認ください。例：1990-05-15' : '날짜를 다시 확인해 주세요. 예: 1990-05-15'}</span>}
             </label>
-            <label>
-              {tossJapanese?.time||'출생시간'}
-              <BirthTimeInput  value={form.birthTime} onChange={updateField("birthTime")} />
-            </label>
+            <div className="nyai-time-field">
+              <label>
+                {tossJapanese?.time||'출생시간'}
+                <BirthTimeInput value={form.birthTimeUnknown ? "" : form.birthTime} onChange={updateField("birthTime")} disabled={form.birthTimeUnknown} />
+              </label>
+              <label className="nyai-time-unknown">
+                <input type="checkbox" checked={form.birthTimeUnknown} onChange={(event) => { const unknown = event.target.checked; formTouchedRef.current = true; setForm((prev) => ({ ...prev, birthTimeUnknown: unknown, birthTime: unknown ? "" : prev.birthTime })); resetAttempt(); }} />
+                {tossJapanese?.timeUnknown||'태어난 시간 모름'}
+              </label>
+              {form.birthTimeUnknown && <span className="nyai-field-hint">{tossJapanese?.timeUnknownHint||'시주를 빼고 풀어 드려요.'}</span>}
+            </div>
             <label>
               {tossJapanese?.calendar||'양력/음력'}
               <select value={form.calendarType} onChange={updateField("calendarType")} required>
@@ -2546,11 +2584,11 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           </div>
           <button className="nyai-primary" type="submit" disabled={isBusy||!price.canStart||(paymentSurface==='toss'&&tossRecovery!=='none')}>
             {isBusy ? <Loader2 size={18} className="nyai-spin" /> : <WalletCards size={18} />}
-            <span>{isBusy ? statusText : (tossJapanese?.start||"신년운세 전문가 상담 받기")}</span>
+            <span>{isBusy ? statusText : (tossJapanese?.start||"신년운세 상담 받기")}</span>
           </button>
         </form>)}
         {/* 다른 대표 상담 두 곳과 같은 규칙 — 폼이 아직 아래에 있을 때만, 제출 버튼과 같은 라벨로 뜬다. 폼(.nyai-panel)은 backdrop-filter 라 fixed 기준 상자가 되므로 폼 밖에 둔다. */}
-        {!isBusy && (paymentSurface!=='toss'||tossRecovery==='none') && (clientReady && (<ExpertStickyCta theme="newYear" targetId="new-year-form" label={tossJapanese?.start||"신년운세 전문가 상담 받기"} price={paymentSurface==='toss'?null:<PriceBadge featureKey="new-year-ai-consultation" prefix="상담 이용 가격 " />} />))}
+        {!isBusy && (paymentSurface!=='toss'||tossRecovery==='none') && (clientReady && (<ExpertStickyCta theme="newYear" targetId="new-year-form" label={tossJapanese?.start||"신년운세 상담 받기"} price={paymentSurface==='toss'?null:<PriceBadge featureKey="new-year-ai-consultation" prefix="상담 이용 가격 " />} />))}
 
         <section ref={chatRef} className="nyai-chat nyai-panel" aria-live="polite">
           <div className="nyai-chat-head">
@@ -2655,6 +2693,9 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
         </section>
       </section>
 
+      {/* 후기·구성 공개는 폼 아래(2026-12-07 Phase 3: 390 첫 두 화면 안에 입력 폼). 폭은 위 소개 판·작업 영역과 같은 최대 1180. */}
+      {paymentSurface!=='toss' && copy === NEW_YEAR_AI_COPY.ko && !isBusy && messages.length === 0 && <div style={{ width: "100%", maxWidth: 1180, margin: "0 auto" }}><ReviewProof brand="ggulggul" productId="new-year" sampleHref="#service-samples-new-year" /></div>}
+      {paymentSurface!=='toss' && copy === NEW_YEAR_AI_COPY.ko && <div style={{ width: "100%", maxWidth: 1180, margin: "24px auto" }}><CraftedProductDisclosure featureKey={FEATURE_KEY} /></div>}
       {paymentSurface!=='toss' && status === "ready" && assistantMessages.length > 0 && <ReviewRewardBanner afterResult reviewProductId="new-year"/>}
       {/* 소개용 마스터 프로필 — 상담 진행·결과 화면에서는 내리고, 사전이 없는 다른 로케일에는 띄우지 않는다. */}
       {paymentSurface!=='toss' && copy === NEW_YEAR_AI_COPY.ko && !isBusy && messages.length === 0 && <MasterProfile id="new-year-master" palette="page" profile={masterProfiles.neoNewYear} />}
@@ -3270,6 +3311,46 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
 
         .nyai-form select option {
           color: #141922;
+        }
+
+        .nyai-time-field {
+          display: grid;
+          gap: 8px;
+          align-content: start;
+        }
+
+        .nyai-form .nyai-time-unknown {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          min-height: 44px;
+          font-weight: 600;
+          cursor: pointer;
+        }
+
+        .nyai-form .nyai-time-unknown input {
+          width: 20px;
+          height: 20px;
+          min-height: 20px;
+          margin: 0;
+          padding: 0;
+          flex: none;
+          accent-color: var(--nyai-gold);
+        }
+
+        .nyai-field-error,
+        .nyai-field-hint {
+          font-size: 0.8125rem;
+          font-weight: 500;
+          line-height: 1.45;
+        }
+
+        .nyai-field-error {
+          color: var(--nyai-danger);
+        }
+
+        .nyai-field-hint {
+          color: var(--nyai-text-dim);
         }
 
         .nyai-focus-panel {

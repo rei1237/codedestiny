@@ -9,7 +9,24 @@
 import type { ChangeEvent, FocusEvent } from "react";
 import { maskBirthDateInput, normalizeBirthDateInput } from "./birthDateInput";
 
-export function birthDateTextInputProps(value: string, onValue: (next: string) => void) {
+// 못 읽는 날짜를 떠날 때의 안내(단계형 입력 GuidedBirthSteps 의 birth.dateInvalid 와 같은 뜻).
+const INVALID_BIRTH_DATE = {
+  ko: "날짜를 다시 확인해 주세요. 예: 1990-05-15",
+  en: "Check the date again. e.g. 1990-05-15",
+  ja: "日付をご確認ください。例：1990-05-15",
+  zh: "请再次确认日期。例：1990-05-15",
+} as const;
+
+function invalidBirthDateMessage(node: HTMLElement) {
+  const lang = (node.closest("[lang]")?.getAttribute("lang") || document.documentElement.lang || "ko").split("-")[0];
+  return INVALID_BIRTH_DATE[(lang in INVALID_BIRTH_DATE ? lang : "en") as keyof typeof INVALID_BIRTH_DATE];
+}
+
+/**
+ * onInvalidChange(선택): 못 읽는 값을 떠나 칸이 비워졌을 때 true, 다시 입력하면 false.
+ * 호출부가 칸 아래 안내를 그릴 때 쓴다. 주지 않아도 칸 자체가 aria-invalid 와 제출 시 안내를 가진다.
+ */
+export function birthDateTextInputProps(value: string, onValue: (next: string) => void, onInvalidChange?: (invalid: boolean) => void) {
   return {
     type: "text" as const,
     inputMode: "numeric" as const,
@@ -18,7 +35,25 @@ export function birthDateTextInputProps(value: string, onValue: (next: string) =
     // 달력 피커를 쓰지 않는 생년월일 입력의 표식. CSS 선택자와 전수 가드가 이걸 본다.
     "data-cd-birth-date": "",
     value: maskBirthDateInput(value),
-    onChange: (event: ChangeEvent<HTMLInputElement>) => onValue(maskBirthDateInput(event.target.value)),
-    onBlur: (event: FocusEvent<HTMLInputElement>) => onValue(normalizeBirthDateInput(event.target.value)),
+    onChange: (event: ChangeEvent<HTMLInputElement>) => {
+      if (event.currentTarget.getAttribute("aria-invalid") === "true") {
+        event.currentTarget.removeAttribute("aria-invalid");
+        event.currentTarget.setCustomValidity("");
+        onInvalidChange?.(false);
+      }
+      onValue(maskBirthDateInput(event.target.value));
+    },
+    onBlur: (event: FocusEvent<HTMLInputElement>) => {
+      const raw = event.target.value;
+      const normalized = normalizeBirthDateInput(raw);
+      // 못 읽는 값은 지금처럼 "" 으로 비우되(제출 검사 계약), 비운 이유를 칸에 남긴다 — 조용히 사라지지 않게.
+      const invalid = Boolean(raw.trim()) && !normalized;
+      if (invalid) {
+        event.currentTarget.setAttribute("aria-invalid", "true");
+        event.currentTarget.setCustomValidity(invalidBirthDateMessage(event.currentTarget));
+        onInvalidChange?.(true);
+      }
+      onValue(normalized);
+    },
   };
 }

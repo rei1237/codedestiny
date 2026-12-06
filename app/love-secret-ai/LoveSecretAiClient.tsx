@@ -5,6 +5,7 @@ import type {TossTeaPriceComponent} from "@/src/features/fortune-tea-house/lib/t
 import {tossExpertResultHref} from "@/lib/fortune/toss-expert-result.mjs";
 import SavedBirthProfilePicker from "@/app/components/SavedBirthProfilePicker";
 import BirthTimeInput from "@/app/components/BirthTimeInput";
+import { clearLoginWallDraft, goToLoginKeepingDraft, keepLoginWallDraft, mergeDraftShape, revealLoginWallResume, takeLoginWallDraft } from "@/app/_lib/login-wall-draft";
 
 import { usePaidDeliveryScope } from "@/app/hooks/usePaidDeliveryScope";
 import { friendlyErrorMessage } from "@/app/_lib/friendly-error";
@@ -308,7 +309,7 @@ const LOVE_SECRET_CLIENT_COPY: Partial<Record<LoadingLocale, LoveSecretClientCop
     ],
     errorMessages: {
       loginRequired: "상담을 시작하려면 로그인이 필요합니다. 로그인 후 다시 시도해 주세요.",
-      paymentRequired: "연애 비책 전문가 상담 이용권이 필요합니다. 결제창을 열어드릴게요.",
+      paymentRequired: "연애 비책 이용권이 필요합니다. 결제창을 열어드릴게요.",
       paymentVerifyFailed: "결제 확인이 완료되지 않았습니다. 결제가 완료되었다면 잠시 후 다시 시도해 주세요.",
       paymentCancelled: "결제가 취소되었습니다. 필요할 때 다시 진행할 수 있습니다.",
       invalidInput: "연애 비책 상담에 필요한 정보가 부족해요. 생년월일, 성별, 연애 상황을 다시 확인해 주세요.",
@@ -325,7 +326,7 @@ const LOVE_SECRET_CLIENT_COPY: Partial<Record<LoadingLocale, LoveSecretClientCop
     phaseReady: "상담 리포트가 준비되었습니다",
     phaseIdle: "연애 비책을 펼칠 준비가 되어 있습니다",
     passCheckTitle: "이용권 확인",
-    passCheckReason: "연애 비책 전문가 상담",
+    passCheckReason: "연애 비책",
     passCheckCompleteTitle: "이용권 확인 완료",
     passCheckCompleteMessage: "이용권 확인이 끝났습니다. 마음의 흐름을 읽고 있습니다.",
     passCheckFailedTitle: "이용권 확인 실패",
@@ -368,7 +369,7 @@ const LOVE_SECRET_CLIENT_COPY: Partial<Record<LoadingLocale, LoveSecretClientCop
     generatingElapsedLabel: "경과",
     generatingCountUnit: "갈래 완성",
     leaveSafeNotice: LEAVE_SAFE_NOTICE,
-    heroTitle: "연애 비책 AI",
+    heroTitle: "연애 비책",
     heroSubtitle: "당신만을 위한 연애 컨설턴트",
     heroDescription: "사주 명식과 연애 심리를 함께 읽어, 오늘 무엇을 하고 무엇을 미뤄야 하는지까지 짚어 드립니다.",
     heroStartCta: "연애 비책 시작하기",
@@ -2021,6 +2022,18 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seedVersion]);
 
+  // 로그인 벽에서 맡겨 둔 입력을 되살린다(로그인하고 같은 주소로 돌아온 경우). 제출하던 마지막 단계로 돌려놓는다.
+  useEffect(() => {
+    if (paymentSurface === "toss") return;
+    const kept = takeLoginWallDraft<ConsultationForm>(SERVICE_TYPE);
+    if (!kept) return;
+    formTouchedRef.current = true;
+    setForm((prev) => mergeDraftShape(prev, kept));
+    setStep(LAST_STEP);
+    revealLoginWallResume(`#${FORM_ANCHOR_ID} button[type="submit"]`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   function loadFormFromProfileCard(selectedSeed?: AiPrefillSeed) {
     if (selectedSeed) formTouchedRef.current = true;
     void (selectedSeed ? Promise.resolve(selectedSeed) : reloadProfileSeed()).then((seed) => {
@@ -2285,6 +2298,7 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
       return;
     }
     startLockRef.current = true;
+    if (paymentSurface !== "toss") keepLoginWallDraft(SERVICE_TYPE, form);
     const idempotencyKey = idempotencyKeyRef.current;
     openPendingResultWindow(idempotencyKey);
     const payload = buildPayload(form, idempotencyKey);
@@ -2329,6 +2343,7 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
       if (!isCurrent()) return;
       if (paymentNotice && accessResponse.status === 403) throw new Error(permissionFailure);
       if (access.ok) {
+        clearLoginWallDraft(SERVICE_TYPE);
         completePaidFeatureGateCheck({
           featureKey: SERVICE_TYPE,
           requestId: idempotencyKey,
@@ -2354,6 +2369,7 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
           payload: packPaidResumeArg(payload),
         }), Boolean(paymentNotice));
         if (!isCurrent()) return;
+        clearLoginWallDraft(SERVICE_TYPE);
         await startConsultation(buildPayload(form, idempotencyKey), idempotencyKey, payment);
         return;
       }
@@ -2376,6 +2392,8 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
         cancelled: paymentCancelled,
       });
       if (paymentSurface !== "toss") setResultOpenMessage(copy.resultFailedSubmit);
+      // 로그인 벽: 입력을 이 탭에 맡기고 로그인 화면으로 보낸다. 돌아오면 마지막 단계에서 입력이 되살아난다.
+      if (paymentSurface !== "toss" && message === copy.errorMessages.loginRequired) goToLoginKeepingDraft(SERVICE_TYPE, form);
     } finally {
       if (isCurrent()) startLockRef.current = false;
     }
@@ -2410,8 +2428,6 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
 
       <section className={`${intro.shell} flex flex-col gap-6`}>
         <LoveSecretHero showWebPrice={paymentSurface !== "toss"} onStart={focusFirstStepField} busy={busy} mastersHref={!busy && !resultUrl ? `#${LOVE_MASTERS_ANCHOR_ID}` : undefined} />
-        {paymentSurface !== "toss" && copy === LOVE_SECRET_CLIENT_COPY.ko && !busy && !resultUrl && <ReviewProof brand="ggulggul" productId="love-coach" sampleHref="#service-samples-love-secret" />}
-        {copy === LOVE_SECRET_CLIENT_COPY.ko && <CraftedProductDisclosure featureKey="love-secret-ai-consultation" />}
 
         {/* 생성 중에는 레일을 숨긴다. 진행은 아래 GenerationProgress 가 실제 완성 수로만 말한다. */}
         {!busy && (
@@ -2568,6 +2584,7 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
                 </button>
                 {step < LAST_STEP ? (
                   <button
+                    key="next-step"
                     type="button"
                     className={`${theme.focusRing} inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-[image:var(--ls-cta)] px-5 text-sm font-semibold text-[var(--ls-cta-ink)] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-55`}
                     onClick={goNext}
@@ -2578,6 +2595,7 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
                   </button>
                 ) : (
                   <button
+                    key="submit-step"
                     type="submit"
                     className={`${theme.focusRing} inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-[image:var(--ls-cta)] px-5 text-sm font-semibold text-[var(--ls-cta-ink)] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-55`}
                     disabled={busy || (!price.canStart && !pendingGenerationRef.current)}
@@ -2622,6 +2640,8 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
           </aside>
         </div>
           <ExpertStickyCta theme="love" targetId={FORM_ANCHOR_ID} watchId={HERO_START_ID} label={copy.heroStartCta} price={paymentSurface === "toss" ? undefined : <PriceBadge featureKey="love-secret-ai-consultation" prefix="상담 이용 가격 " />} />
+        {paymentSurface !== "toss" && copy === LOVE_SECRET_CLIENT_COPY.ko && !busy && !resultUrl && <ReviewProof brand="ggulggul" productId="love-coach" sampleHref="#service-samples-love-secret" />}
+        {copy === LOVE_SECRET_CLIENT_COPY.ko && <CraftedProductDisclosure featureKey="love-secret-ai-consultation" />}
       </section>
       {/* 소개용 공동 마스터 프로필 — 상담 진행·결과 안내 중에는 내리고, 사전이 없는 다른 로케일에는 띄우지 않는다. */}
       {copy === LOVE_SECRET_CLIENT_COPY.ko && !busy && !resultUrl && <MasterProfileGroup id={LOVE_MASTERS_ANCHOR_ID}

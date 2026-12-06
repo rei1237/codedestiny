@@ -9,6 +9,7 @@ import type { AiPrefillSeed } from "@/app/_lib/ai-prefill-seed";
 import SavedBirthProfilePicker from "@/app/components/SavedBirthProfilePicker";
 import { trackConsultationCompleted } from '@/lib/analytics';
 import BirthTimeInput from "@/app/components/BirthTimeInput";
+import { clearLoginWallDraft, goToLoginKeepingDraft, keepLoginWallDraft, mergeDraftShape, revealLoginWallResume, takeLoginWallDraft } from "@/app/_lib/login-wall-draft";
 
 import { fusionAdviceTopics } from '@/js/recommendations-context.mjs';
 import { RecommendationResult } from "@/app/components/recommendations/RecommendationResult";
@@ -558,7 +559,7 @@ const FUSION_FORTUNE_COPY: Partial<Record<LoadingLocale, FusionFortuneCopy>> = {
     guardianHandoffPrefix: "연이가 남긴 ",
     guardianHandoffSuffix: " 주제만 이어받았어요. 개인 대화와 결과 원문은 가져오지 않았습니다.",
     birthInputRequiredMessage: "생년월일과 생시를 입력하거나, 생시를 모르는 경우를 선택해 주세요.",
-    paymentReason: "초융합 운세 상담 1회",
+    paymentReason: "초융합 심층 리딩",
     paymentFailedMessage: "결제를 완료하지 못했어요. 잠시 후 다시 시도해 주세요.",
     stageDefaultProgressMessage: "초융합 리딩을 정리하고 있어요.",
     resultGenerationFailedMessage: "결과를 생성하지 못했어요.",
@@ -2473,6 +2474,18 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
     }));
   }, [profileSeed, seedVersion]);
 
+  // 로그인 벽에서 맡겨 둔 입력을 되살린다(로그인하고 같은 주소로 돌아온 경우). 저장 프로필보다 앞선다.
+  useEffect(() => {
+    if (paymentSurface === "toss") return;
+    const kept = takeLoginWallDraft<{ form: typeof form; questionDetails: typeof questionDetails }>(PAID_FEATURE_KEY);
+    if (!kept) return;
+    profileTouchedRef.current = true;
+    setForm((previous) => mergeDraftShape(previous, kept.form));
+    setQuestionDetails((previous) => mergeDraftShape(previous, kept.questionDetails));
+    revealLoginWallResume('#fusion-form button[type="submit"]');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     try {
       const raw = window.sessionStorage.getItem(FUSION_HANDOFF_KEY);
@@ -2538,7 +2551,8 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
     // (BAILOUT_TO_CLIENT_SIDE_RENDERING) 히어로 H1 을 포함한 서버 렌더 HTML 이 통째로 사라진다.
     // 이 값은 제출 시점에만 필요하므로 그때 URL 에서 직접 읽는다.
     const fortuneChatSessionId = new URLSearchParams(window.location.search).get("fortuneChatSession") || "";
-    if (status.nextAction === "login") { window.location.assign(status.cta?.targetPath || "/auth/login"); return; }
+    // 로그인 벽: 입력을 이 탭에 맡기고 돌아올 주소와 함께 로그인으로 보낸다(전에는 next 없이 /login 으로 가 입력이 사라졌다).
+    if (status.nextAction === "login") { goToLoginKeepingDraft(PAID_FEATURE_KEY, { form, questionDetails }, 0); return; }
     if (!pendingPaidRequest && !readFusionPaidRequest({ ownerId: currentFusionOwner() }) && (!form.birthDate || !form.birthTime)) { setError(expertCopy.required); return; }
 
     // 앞선 시도가 결제까지 끝났다면 그 requestId 를 재사용한다 — 새 id 로 보내면 증빙을
@@ -2605,12 +2619,13 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
       });
       if (!sameOwner()) return;
       if (!gate.ok) {
-        if (gate.code === "AUTH_REQUIRED") { window.location.assign("/auth/login"); return; }
+        if (gate.code === "AUTH_REQUIRED") { goToLoginKeepingDraft(PAID_FEATURE_KEY, { form, questionDetails }, 0); return; }
         if (gate.code !== "PAYMENT_CANCELLED") setError(gate.message || copy.paymentFailedMessage);
         return;
       }
       // 결제 전에 준비한 입력도 즉시 보관한다. 첫 stream 이전 종료에도 같은 질문으로 재개한다.
       rememberPaidRequest(requestId, formRequestBody);
+      clearLoginWallDraft(PAID_FEATURE_KEY);
     }
 
     {

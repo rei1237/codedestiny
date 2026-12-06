@@ -41,6 +41,7 @@ import CodexShell from "./components/CodexShell";
 import type { CodexChapter } from "./components/CodexReader";
 import { masterLoveCodexBgmTracks } from "./data/assets";
 import { EMPTY_CONSULTATION } from "./_lib/consultation";
+import { clearLoginWallDraft, goToLoginKeepingDraft, keepLoginWallDraft, mergeDraftShape, takeLoginWallDraft } from "@/app/_lib/login-wall-draft";
 import { codexPrologueStageOrder, type CodexPrologueChoiceKey, type CodexPrologueStage } from "./data/prologue";
 import {
   MASTER_LOVE_CODEX_PROLOGUE_SEEN_KEY,
@@ -164,6 +165,9 @@ function buildBillingGateInput(
     membershipCreditCost: toNumber(runtimeGate.membershipCreditCost ?? paymentPayload.membershipCreditCost, cost * 10),
   };
 }
+
+/** 로그인 벽 입력 보관 키(app/_lib/login-wall-draft.ts). 결제 식별자가 아니라 이 화면의 입력 묶음 이름이다. */
+const CODEX_LOGIN_DRAFT_KEY = "master-love-codex";
 
 export default function MasterLoveCodexPage() {
   const router = useRouter();
@@ -505,6 +509,20 @@ export default function MasterLoveCodexPage() {
     router.replace(`/master-love-codex/result?sessionId=${encodeURIComponent(sessionIdRef.current)}`);
   }, [router]);
 
+  // 로그인 벽에서 맡겨 둔 입력을 되살린다(로그인하고 같은 주소로 돌아온 경우). 프롤로그 대신 입력 화면을 연다.
+  useEffect(() => {
+    const kept = takeLoginWallDraft<{ birth?: Partial<CodexBirthInput>; prologueChoice?: string }>(CODEX_LOGIN_DRAFT_KEY);
+    if (!kept?.birth) return;
+    const keptBirth = kept.birth;
+    setBirth((current) => ({
+      ...mergeDraftShape({ ...current, historyProfileId: undefined }, keptBirth),
+      consultation: keptBirth.consultation ? mergeDraftShape({ ...EMPTY_CONSULTATION }, keptBirth.consultation) : current.consultation,
+      partner: keptBirth.partner ? mergeDraftShape({ ...EMPTY_CODEX_PARTNER }, keptBirth.partner) : null,
+    }));
+    if (typeof kept.prologueChoice === "string" && kept.prologueChoice) setPrologueChoice(kept.prologueChoice as CodexPrologueChoiceKey);
+    setPhase("birth");
+  }, []);
+
   async function startCodex() {
     const isCurrent = captureOwner();
     if (busyRef.current) return;
@@ -567,6 +585,7 @@ export default function MasterLoveCodexPage() {
         await runBatches(started.data.sessionId, toText(started.data.accessToken), started.data);
         return;
       }
+      keepLoginWallDraft(CODEX_LOGIN_DRAFT_KEY, { birth, prologueChoice });
       beginPaidFeatureGateCheck({
         featureKey: gateBilling.featureKey,
         requestId: idempotencyKey,
@@ -624,6 +643,7 @@ export default function MasterLoveCodexPage() {
       }
 
       releasePaidFeatureGate(idempotencyKey);
+      clearLoginWallDraft(CODEX_LOGIN_DRAFT_KEY);
       pendingResumeRef.current = { args: { idempotencyKey, payload: packPaidResumeArg(startBody) }, grant: null };
       generationStartedRef.current = true;
       setPhase("generating");
@@ -661,6 +681,8 @@ export default function MasterLoveCodexPage() {
         });
       }
       setPhase("birth");
+      // 로그인 벽: 입력을 이 탭에 맡기고 로그인 화면으로 보낸다. 돌아오면 위 복원 효과가 입력 화면을 다시 연다.
+      if (message === errorText.LOGIN_REQUIRED) goToLoginKeepingDraft(CODEX_LOGIN_DRAFT_KEY, { birth, prologueChoice });
       // 결제까지 성공했는데 /start 가 실패한 경우엔 키를 버리면 안 된다 — ensure-access 는
       // 결제 이력을 보지 않으므로 새 키로 재시도하면 402 를 다시 받고 이중 결제된다.
       // 같은 키를 유지하면 resolveStartAccess 의 findBillingEvidence 가 결제를 찾아 통과시킨다.

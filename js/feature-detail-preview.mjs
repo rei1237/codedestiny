@@ -17,7 +17,7 @@ function ensureFeatureDetailStyles() {
     style.rel = 'stylesheet';
     // /styles/*.css 는 1년 immutable 로 나간다(_headers). 무버전 URL 이면 9/14 전 옛 시트가 굳어
     // 새 상세창 버튼이 회색 네이티브 버튼으로 보였다. ?v= 는 sync:public 이 내용 해시로 다시 쓴다.
-    style.href = '/styles/feature-visual-detail.css?v=build-59014ab2d3d3';
+    style.href = '/styles/feature-visual-detail.css?v=build-df72a9621a43';
     style.addEventListener('load', resolve, { once: true });
     style.addEventListener('error', () => {
       stylePromise = undefined;
@@ -67,7 +67,8 @@ export async function mountFeatureDetailPreview(overlay, keys, inlineDetail) {
       host.remove();
       return;
     }
-    host.innerHTML = renderFeatureDetailPanels(detail, { conversionPrompt: true });
+    // 시트는 요약형(결정 5): 세 화면 안에 가치·가격·받는 것·예시·약속·CTA, 나머지는 "더 보기"로 접는다.
+    host.innerHTML = renderFeatureDetailPanels(detail, { conversionPrompt: true, summary: true });
     host.dataset.consultationItem = detail.featureKey || detail.slug || '';
     const stopSamples = observeConsultationSamples(host.parentElement, (name, params) => window.cdTrack?.(name, params));
     host.addEventListener('error', revealCraftedTranscript, true);
