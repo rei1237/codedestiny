@@ -39,7 +39,7 @@ function assertNotIncludes(source, needle, label) {
 assertIncludes(indexSource, 'href="/karma-destiny-ai/"', "main entry");
 assertIncludes(indexSource, 'data-feature-key="karma-destiny-ai-consultation"', "main entry feature key");
 assertIncludes(indexSource, "/images/service-introductions/karma-destiny-ai-320.webp", "image asset preserved");
-assertIncludes(indexSource, "전문가 상담 · 30,000원", "price marker");
+assertIncludes(indexSource, "심층 상담 · 30,000원", "price marker");
 assertNotIncludes(indexSource, "openSoulOriginModal", "legacy modal action removed");
 assertNotIncludes(indexSource, "soulOriginModal", "legacy modal removed");
 assertNotIncludes(indexSource, "/js/soul-origin-book.js", "legacy client script removed");

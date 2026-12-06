@@ -97,23 +97,23 @@
       "vedicMeta": "조티쉬 · 카르마",
       "nakshatra": "나크샤트라",
       "nakshatraMeta": "27수 달자리",
-      "aiConsult": "전문가 상담",
-      "aiConsultAria": "전문가 상담 바로가기",
+      "aiConsult": "심층 상담",
+      "aiConsultAria": "심층 상담 바로가기",
       "aiNaming": "전문가 작명소",
       "aiNamingMeta": "이름 풀이 · 작명",
-      "aiAll": "전체 전문가 상담 보기",
+      "aiAll": "전체 심층 상담 보기",
       "aiAllMeta": "검색으로 찾기",
       "story": "스토리",
       "allServices": "전체 서비스",
-      "aiLifeFortune": "인생 총운 전문가 상담",
+      "aiLifeFortune": "인생 총운 상담",
       "aiLifeFortuneMeta": "명식·대운으로 보는 인생 흐름",
-      "aiZiwei": "자미두수 전문가 상담",
+      "aiZiwei": "자미두수 상담",
       "aiZiweiMeta": "무성 · 막힌 별을 녹으로 바꾸는 판결",
-      "aiAstro": "점성술 전문가 상담",
+      "aiAstro": "점성술 상담",
       "aiAstroMeta": "윤달 · 생시부터 묻는 점성술",
-      "aiVedic": "베다점 전문가 상담",
+      "aiVedic": "베다점 상담",
       "aiVedicMeta": "라시·나크샤트라 리딩",
-      "aiSukuyo": "숙요점 궁합 전문가 상담",
+      "aiSukuyo": "숙요점 궁합 상담",
       "aiSukuyoMeta": "서한비 · 두 달집 사이의 거리",
       "aiKarma": "운명의 업",
       "aiKarmaMeta": "카르마·전생 통합 상담"
@@ -269,7 +269,7 @@
         "title": "VVIP 운명 서고",
         "subtitle": "당신의 별자리와 사주, 인연의 기록을 한 권의 비밀 문서로 엮어드립니다.",
         "lede": "가볍게 스쳐 보는 운세가 아니라, 삶·사랑·돈·관계·전환점을 깊게 펼쳐 읽는 프리미엄 해석 컬렉션입니다.",
-        "featureline": "전문가 상담 · 초융합 운세",
+        "featureline": "심층 상담 · 초융합 운세",
         "aria": "VVIP 운명 서고 열기"
       },
       "misc": {
@@ -367,7 +367,7 @@
       "psychoDreamTitle": "🕯️ 정신분석 해몽",
       "psychoDreamDesc": "Freud · British Study",
       "sukuyoPremiumTitle": "숙요점 프리미엄 궁합",
-      "astroReportTitle": "점성술 전문가 상담",
+      "astroReportTitle": "점성술 상담",
       "soulKarmaTitle": "네오와 서한비의 붉은 실",
       "soulKarmaDesc": "네오와 서한비가 반복되는 선택과 관계의 매듭을 함께 읽습니다.",
       "psychotestHubTitle": "🧠 심리테스트 허브",
@@ -805,7 +805,7 @@
       "toggleHint": "봉인된 리포트 펼치기",
       "pointsAria": "핵심 포인트",
       "personalMeta": "개인",
-      "total12Meta": "전문가 상담",
+      "total12Meta": "심층 상담",
       "soulPoint1": "사주·베다점·서양 점성술 통합 상담",
       "soulPoint2": "반복되는 관계·돈·가족·선택 패턴 해석",
       "soulPoint3": "화면에서 바로 받는 해방 방향과 행동 전략",
@@ -1960,7 +1960,7 @@
     "masterArchive": {
       "fusionTitle": "초융합 운세",
       "fusionDesc": "다섯 마스터가 여섯 체계를 교차해 삶의 흐름과 다음 선택을 읽습니다.",
-      "fusionPrice": "전문가 상담 · 50,000원"
+      "fusionPrice": "심층 상담 · 50,000원"
     },
     "focused": {
       "find": "원하는 운세 찾기",
@@ -2190,7 +2190,7 @@
       "lightBannerSub": "대표 상담을 제외한 라이트 운세를 횟수 제한 없이 이용하세요. 중간·큰·패밀리 꿀단지에도 똑같이 포함돼요.",
       "lightLine": "라이트 운세 {count}종 횟수 제한 없이 · 이 중 {free}종은 꿀단지 없이도 무료",
       "lightWorth": "지금 유료인 운세 기준 {amount}원 상당",
-      "consultLine": "전문가 상담 이용 한도",
+      "consultLine": "심층 상담 이용 한도",
       "consultAmount": "{amount}원",
       "consultCap": "(건당 {amount}원 이하)",
       "consultNoCap": "(건당 금액 상한 없음)",
@@ -2371,7 +2371,7 @@
       "return": "다음에도 바로 찾아오세요",
       "installDescription": "홈 화면의 아이콘으로 꿀꿀 운세를 열어요.",
       "expertsTitle": "다른 시선으로 읽는 내 이야기",
-      "expertsIntro": "전문가 상담도 웹툰으로 먼저 살펴보세요.",
+      "expertsIntro": "심층 상담도 웹툰으로 먼저 살펴보세요.",
       "ziweiName": "자미두수 상담",
       "astrologyName": "서양 점성술 상담",
       "vedicName": "베다점 상담",
@@ -5083,7 +5083,7 @@
       },
       "lifebookTileLabelRow": {
         "n30000": "상담 시 30,000원",
-        "n10000": "전문가 상담 · 10,000원"
+        "n10000": "심층 상담 · 10,000원"
       }
     },
     "logoArea": {
@@ -5101,7 +5101,7 @@
     "lovebibleTileCoinGroup": {
       "lovebibleTileCoinBadge": {
         "n30000": "30,000원",
-        "k1tna4h3": "전문가 상담"
+        "k1tna4h3": "심층 상담"
       }
     },
     "lovebibleTileInner": {
@@ -5150,19 +5150,19 @@
           "ariaLabel": "인생의 나침반 — 사주·자미두수로 지금 나아갈 방향을 잡는 길잡이"
         },
         "k1q7t6kn": {
-          "ariaLabel": "인생 총운 전문가 상담 열기"
+          "ariaLabel": "인생 총운 상담 열기"
         },
         "ksb1e44": {
-          "ariaLabel": "숙요점 궁합 전문가 상담"
+          "ariaLabel": "숙요점 궁합 상담"
         },
         "kb3asmd": {
-          "ariaLabel": "자미두수 전문가 상담 보기"
+          "ariaLabel": "자미두수 상담 보기"
         },
         "k1v6dzf8": {
-          "ariaLabel": "점성술 전문가 상담 보기"
+          "ariaLabel": "점성술 상담 보기"
         },
         "k1v8klir": {
-          "ariaLabel": "베다점 전문가 상담 보러 가기"
+          "ariaLabel": "베다점 상담 보러 가기"
         },
         "k10411ib": {
           "ariaLabel": "사주 맞춤 프리미엄 전문가 작명 시작하기"
@@ -5264,10 +5264,10 @@
         "n2727Nakshatra": "동양 27宿 × 인도 27 Nakshatra — 하나의 별, 두 개의 언어. 천 년 전 갈라진 두 별자리 체계가 당신의 사주 위에서 다시 만납니다.",
         "k1ovtqnv": "인생의 나침반",
         "k1p1xzy7": "지금 어디로 가야 할지 모르겠을 때, 사주와 자미두수를 함께 놓고 나아갈 방향을 잡아 드립니다.",
-        "k18jn96d": "인생 총운 전문가 상담",
-        "ksb1e44": "숙요점 궁합 전문가 상담",
-        "kdyem8n": "자미두수 전문가 상담",
-        "k1jaids8": "점성술 전문가 상담",
+        "k18jn96d": "인생 총운 상담",
+        "ksb1e44": "숙요점 궁합 상담",
+        "kdyem8n": "자미두수 상담",
+        "k1jaids8": "점성술 상담",
         "kdriwl7": "윤달의 베다점 상담",
         "k1ncgm2q": "사주와 오행, 소리와 한자의 뜻을 엮어 전문가가 직접 이름을 짓고, 그 프롬프트 원문까지 함께 드립니다.",
         "kyx3hb8": "휴먼 디자인",
@@ -5282,16 +5282,16 @@
         },
         "koe32kc": "출석 꿀방울",
         "ktgbfsy": "NEW · 결정판",
-        "k1dw3t0h": "명반 무료 · 전문가 상담 유료",
+        "k1dw3t0h": "명반 무료 · 심층 상담 유료",
         "kg12w8e": "신규 · 인생의 나침반",
         "n110000": "기본 무료 · 심화 1회 5,000원",
-        "n30000": "전문가 상담 · 30,000원",
-        "n300002": "전문가 상담 · 30,000원",
-        "n300003": "전문가 상담 · 30,000원",
-        "n300004": "전문가 상담 · 30,000원",
-        "n300005": "전문가 상담 · 30,000원",
-        "k1tna4h3": "전문가 상담",
-        "n300006": "전문가 상담 · 30,000원",
+        "n30000": "심층 상담 · 30,000원",
+        "n300002": "심층 상담 · 30,000원",
+        "n300003": "심층 상담 · 30,000원",
+        "n300004": "심층 상담 · 30,000원",
+        "n300005": "심층 상담 · 30,000원",
+        "k1tna4h3": "심층 상담",
+        "n300006": "심층 상담 · 30,000원",
         "n300007": "전문가 작명 · 30,000원",
         "krpmzd9": "NEW · 휴먼 디자인",
         "khdfree1": "무료 공개",
@@ -5329,9 +5329,9 @@
         "kmuahqh": "사주 · 자미두수",
         "k1gd6g4k": "방향 설계",
         "km02jru": "길 찾기",
-        "k1tna4h3": "전문가 상담",
-        "k1tna4h32": "전문가 상담",
-        "k1tna4h33": "전문가 상담",
+        "k1tna4h3": "심층 상담",
+        "k1tna4h32": "심층 상담",
+        "k1tna4h33": "심층 상담",
         "k1cn6ns4": "바디그래프",
         "kznzdv9": "AI 개인 해석",
         "k1pwdig4": "내 설계도 보기"
@@ -5408,14 +5408,14 @@
           "ariaLabel": "스토리 링크"
         },
         "k1lyzj38": {
-          "ariaLabel": "전문가 상담 링크"
+          "ariaLabel": "심층 상담 링크"
         },
         "ki07z7y": {
           "ariaLabel": "기능 가이드 링크"
         }
       },
-      "kdyem8n": "자미두수 전문가 상담",
-      "kdriwl7": "베다점 전문가 상담"
+      "kdyem8n": "자미두수 상담",
+      "kdriwl7": "베다점 상담"
     },
     "moonHeroCopy": {
       "moonHeroActions": {
@@ -13521,7 +13521,7 @@
       "fallbackCta": "이용권 확인하기"
     },
     "gotoZiweiPremium": {
-      "fallbackTitle": "자미두수 전문가 상담"
+      "fallbackTitle": "자미두수 상담"
     },
     "openNamingPromptModal": {
       "fallbackTitle": "훈민정음 작명소"

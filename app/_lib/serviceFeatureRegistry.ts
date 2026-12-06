@@ -690,7 +690,7 @@ const SERVICE_FEATURE_TRANSLATIONS = {
       "description": "생년월일, 성별, 출생시간, 상담 주제를 바탕으로 삶의 흐름과 반복 패턴을 따뜻한 1:1 상담처럼 풀어드립니다.",
       "heroImageAlt": "인생의 책 대표 이미지",
       "priceLabel": "10,000원",
-      "tags": ["전문가 상담", "명리학", "인생 서사"],
+      "tags": ["심층 상담", "명리학", "인생 서사"],
       "highlights": ["명식 기반 상담", "삶의 핵심 주제", "추가 질문 대화"],
       "howItWorks": [
         {
@@ -728,10 +728,10 @@ const SERVICE_FEATURE_TRANSLATIONS = {
       "premiumOptions": []
     },
     "ziwei-ai": {
-      "title": "자미두수 전문가 상담",
+      "title": "자미두수 상담",
       "subtitle": "명궁과 12궁으로 여는 운명의 궁위",
       "description": "자미두수 명반을 바탕으로 명궁, 신궁, 사화, 14주성, 12궁, 대한과 유년 흐름을 상담형으로 깊이 있게 풀어냅니다.",
-      "heroImageAlt": "자미두수 전문가 상담 대표 이미지",
+      "heroImageAlt": "자미두수 상담 대표 이미지",
       "tags": ["ZIWEI", "EXPERT CONSULTATION", "12 PALACES", "STAR CHART"],
       "highlights": ["명반 기반 1:1 상담", "명궁·신궁·12궁 기반", "대한·유년 흐름 조언"],
       "howItWorks": [
@@ -744,7 +744,7 @@ const SERVICE_FEATURE_TRANSLATIONS = {
           "description": "로컬 자미두수 엔진으로 명궁, 신궁, 12궁, 사화, 대한 데이터를 먼저 계산합니다."
         },
         {
-          "title": "전문가 상담 시작",
+          "title": "상담 시작",
           "description": "계산된 명반을 바탕으로 지금의 질문에 맞는 상담 답변을 엽니다."
         }
       ],

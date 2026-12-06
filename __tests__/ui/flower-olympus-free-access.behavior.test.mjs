@@ -462,7 +462,7 @@ test('five-system free cards show one free badge and retain the paid Ziwei exper
     const line=html.split('\n').find(s=>s.includes('data-cd-price-key="'+key+'"'));
     assert.ok(line);assert.equal((line.match(/<span/g)||[]).length,1);assert.ok(!line.includes('기본 무료'));assert.match(line,/data-price-krw="0"/);
   }
-  assert.match(html,/data-cd-price-key="ziwei-ai-consultation"[^>]*data-price-krw="30000">명반 무료 · 전문가 상담 30,000원/);
+  assert.match(html,/data-cd-price-key="ziwei-ai-consultation"[^>]*data-price-krw="30000">명반 무료 · 심층 상담 30,000원/);
 });
 test('main and React handoff signatures use the same semantic birth/location contract',()=>{
   const jsx=read('OlympusVIPLounge.jsx');const start=jsx.indexOf('  function olympusProfileReadingFields('),end=jsx.indexOf('function olympusStoredIdentity(',start);const c=vm.createContext({});vm.runInContext(fn(olympus,'profileReadingFields')+jsx.slice(start,end),c);

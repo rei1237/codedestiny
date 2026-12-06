@@ -87,7 +87,7 @@ test('banner and panel copy', () => {
     const includes = text(panel.querySelector('.pb__includes'));
     assert.ok(includes.includes(`라이트 운세 ${data.count}종 횟수 제한 없이`), includes);
     assert.ok(text(panel.querySelector('.pb__comparison')).includes(`지금 유료인 운세 기준 ${won(data.paidValueKRW)} 상당`));
-    assert.ok(includes.includes('전문가 상담 이용 한도'), includes);
+    assert.ok(includes.includes('심층 상담 이용 한도'), includes);
     assert.ok(includes.includes(won(offer.consultLimit)), includes);
     assert.ok(text(panel.querySelector('.pb__conditions')).includes(offer.family ? '건당 금액 상한 없음' : `건당 ${won(offer.cap)} 이하`), includes);
     // 비교액과 그 근거는 같은 영역에서 함께 보인다.

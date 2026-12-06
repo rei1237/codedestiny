@@ -1,7 +1,7 @@
 {
   "_comment": "VVIP 아카이브 블록의 비-ko 문구 교정 5키. shellCopy-04 와 같은 표면 — ko 는 셸 마크업과 맞는데 나머지 11개 로케일이 옛 문구에서 기계번역된 채 남아 뜻이 어긋나 있었다. total12Meta 는 '전문가 상담'인데 en 이 '12 chapters', soulPoint1 은 ko 가 3개 체계(사주·베다점·서양 점성술)를 말하는데 en 이 5개(saju, astrology, sukuyo, ziwei, Vedic)를 나열해 **유료 상품 구성이 로케일마다 달라 보였다**. ko 값은 현재 ko.json 에서 그대로 읽어 담아 마크업과의 일치를 깨지 않는다.",
   "home.premiumArchive.total12Meta": {
-    "ko": "전문가 상담",
+    "ko": "심층 상담",
     "en": "Expert consultation",
     "ja": "専門家相談",
     "zh-CN": "专家咨询",

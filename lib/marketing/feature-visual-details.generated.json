@@ -1342,7 +1342,7 @@
     },
     {
       "slug": "ziwei-ai",
-      "title": "자미두수 전문가 상담",
+      "title": "자미두수 상담",
       "href": "/ziwei-ai",
       "featureKey": "ziwei-ai-consultation",
       "accessType": "paid",
@@ -1476,7 +1476,7 @@
     },
     {
       "slug": "sukuyo-compatibility-ai",
-      "title": "숙요점 궁합 전문가 상담",
+      "title": "숙요점 궁합 상담",
       "href": "/sukuyo-compatibility-ai/",
       "featureKey": "sukuyo-compatibility-ai",
       "accessType": "unknown",
@@ -1495,7 +1495,7 @@
     },
     {
       "slug": "astrology-ai",
-      "title": "점성술 전문가 상담",
+      "title": "점성술 상담",
       "href": "/astrology-ai",
       "featureKey": "astrology-ai-consultation",
       "accessType": "paid",
@@ -5731,7 +5731,7 @@
         {
           "id": "karma-destiny",
           "featureKey": "karma-destiny-ai-consultation",
-          "title": "운명의 업 전문가 상담",
+          "title": "운명의 업 상담",
           "notice": "삽화 속 마스터는 상담을 안내하는 캐릭터이며, 상담 내용은 AI가 생성합니다. 사람이 결과마다 직접 작성하는 상담이 아닙니다. 소개 문장은 풀이 방식을 설명하는 편집 예시이며 고객의 실제 결과·후기가 아닙니다. 실제 내용은 입력 정보와 생성된 결과에 따라 달라집니다. 미래나 상대의 마음을 확정하지 않습니다. 제작자의 과거 직접 1:1 상담 후기는 이 디지털 상품의 구매 후기가 아닙니다.",
           "panels": [
             {
@@ -10870,7 +10870,7 @@
     },
     "ziwei-ai": {
       "slug": "ziwei-ai",
-      "title": "자미두수 전문가 상담",
+      "title": "자미두수 상담",
       "href": "/ziwei-ai",
       "featureKey": "ziwei-ai-consultation",
       "featureKeyTo": "",
@@ -10923,7 +10923,7 @@
         "action": "도움을 요청할 수 있는 일을 하나 골라보세요.",
         "note": "풀이의 문체와 구성을 보여주는 예시입니다. 실제 카드·입력 정보에 따라 내용이 달라집니다."
       },
-      "imageAlt": "무성의 자미두수 전문가 상담 상담 장면",
+      "imageAlt": "무성의 자미두수 상담 장면",
       "journey": {
         "questions": [
           "지금 이직해도 괜찮을까요?",
@@ -10950,7 +10950,7 @@
         {
           "id": "ziwei-expert",
           "featureKey": "ziwei-ai-consultation",
-          "title": "자미두수 별궁 전문가 상담",
+          "title": "자미두수 별궁 상담",
           "notice": "삽화 속 마스터는 상담을 안내하는 캐릭터이며, 상담 내용은 AI가 생성합니다. 사람이 결과마다 직접 작성하는 상담이 아닙니다. 소개 문장은 풀이 방식을 설명하는 편집 예시이며 고객의 실제 결과·후기가 아닙니다. 실제 내용은 입력 정보와 생성된 결과에 따라 달라집니다. 미래나 상대의 마음을 확정하지 않습니다. 제작자의 과거 직접 1:1 상담 후기는 이 디지털 상품의 구매 후기가 아닙니다.",
           "panels": [
             {
@@ -10960,7 +10960,7 @@
               "src": "/images/service-introductions/ziwei-ai.webp",
               "width": 1536,
               "height": 1024,
-              "alt": "무성의 자미두수 전문가 상담 상담 장면",
+              "alt": "무성의 자미두수 상담 장면",
               "variants": [
                 {
                   "src": "/images/service-introductions/ziwei-ai-320.webp",
@@ -11694,7 +11694,7 @@
     },
     "sukuyo-compatibility-ai": {
       "slug": "sukuyo-compatibility-ai",
-      "title": "숙요점 궁합 전문가 상담",
+      "title": "숙요점 궁합 상담",
       "href": "/sukuyo-compatibility-ai/",
       "featureKey": "sukuyo-compatibility-ai",
       "featureKeyTo": "",
@@ -11752,13 +11752,13 @@
         "trustNotes": [],
         "faq": []
       },
-      "imageAlt": "서한비의 숙요점 궁합 전문가 상담 상담 장면",
+      "imageAlt": "서한비의 숙요점 궁합 상담 장면",
       "theme": "indigo",
       "crafted": [
         {
           "id": "sukuyo-compatibility-expert",
           "featureKey": "sukuyo-compatibility-ai",
-          "title": "숙요점 궁합 전문가 상담",
+          "title": "숙요점 궁합 상담",
           "notice": "삽화 속 마스터는 상담을 안내하는 캐릭터이며, 상담 내용은 AI가 생성합니다. 사람이 결과마다 직접 작성하는 상담이 아닙니다. 소개 문장은 풀이 방식을 설명하는 편집 예시이며 고객의 실제 결과·후기가 아닙니다. 실제 내용은 입력 정보와 생성된 결과에 따라 달라집니다. 미래나 상대의 마음을 확정하지 않습니다. 제작자의 과거 직접 1:1 상담 후기는 이 디지털 상품의 구매 후기가 아닙니다.",
           "panels": [
             {
@@ -11768,7 +11768,7 @@
               "src": "/images/service-introductions/sukuyo-compatibility-ai.webp",
               "width": 1536,
               "height": 1024,
-              "alt": "서한비의 숙요점 궁합 전문가 상담 상담 장면",
+              "alt": "서한비의 숙요점 궁합 상담 장면",
               "variants": [
                 {
                   "src": "/images/service-introductions/sukuyo-compatibility-ai-320.webp",
@@ -11885,7 +11885,7 @@
     },
     "astrology-ai": {
       "slug": "astrology-ai",
-      "title": "점성술 전문가 상담",
+      "title": "점성술 상담",
       "href": "/astrology-ai",
       "featureKey": "astrology-ai-consultation",
       "featureKeyTo": "",
@@ -11946,7 +11946,7 @@
         "trustNotes": [],
         "faq": []
       },
-      "imageAlt": "윤달의 점성술 전문가 상담 상담 장면",
+      "imageAlt": "윤달의 점성술 상담 장면",
       "theme": "indigo",
       "crafted": [
         {
@@ -11962,7 +11962,7 @@
               "src": "/images/service-introductions/astrology-ai.webp",
               "width": 1536,
               "height": 1024,
-              "alt": "윤달의 점성술 전문가 상담 상담 장면",
+              "alt": "윤달의 점성술 상담 장면",
               "variants": [
                 {
                   "src": "/images/service-introductions/astrology-ai-320.webp",
@@ -12146,7 +12146,7 @@
         {
           "id": "vedic-expert",
           "featureKey": "vedic-ai-consultation",
-          "title": "베다점 전문가 상담",
+          "title": "베다점 상담",
           "notice": "삽화 속 마스터는 상담을 안내하는 캐릭터이며, 상담 내용은 AI가 생성합니다. 사람이 결과마다 직접 작성하는 상담이 아닙니다. 소개 문장은 풀이 방식을 설명하는 편집 예시이며 고객의 실제 결과·후기가 아닙니다. 실제 내용은 입력 정보와 생성된 결과에 따라 달라집니다. 미래나 상대의 마음을 확정하지 않습니다. 제작자의 과거 직접 1:1 상담 후기는 이 디지털 상품의 구매 후기가 아닙니다.",
           "panels": [
             {
