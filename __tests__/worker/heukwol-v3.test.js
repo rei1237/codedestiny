@@ -483,6 +483,18 @@ describe('3차 실호출 결함 (live3)', () => {
     expect(V.heukwolGradeClaimMismatch('11월 인간관계는 사주 경계 등급이에요.', a)).toBeNull();
     expect(V.heukwolGradeClaimMismatch('11월 인간관계는 사주 주의 등급이에요.', a)).toEqual({ claimed: '주의', expected: '경계' });
   });
+  test('26장 "운의 중심 자리 질액궁에 거문 화기가 들고": 사화 별의 궁을 분석값(2027년 한 해 화기 거문=전택궁)으로 고치고, 맞는 서술은 두다', async () => {
+    const a = analysis();
+    const s = '특히 2027년 운의 중심 자리 질액궁에 거문 화기가 들고 현재 대한 전택궁에서 문곡 화기가 자녀궁으로 향하는 시기에는 자금과 계약 조건에서 예상치 못한 마찰이 생기기 쉬워요.';
+    expect(V.heukwolStarPalaceMismatches(s, a)).toEqual([expect.objectContaining({ palace: '질액궁', stars: ['거문'], to: '전택궁' })]);
+    const ok = '특히 2027년 운의 중심 자리는 질액궁이고, 전택궁에 거문 화기가 들고 현재 대한 전택궁에서 문곡 화기가 자녀궁으로 향하는 시기에는 마찰이 생기기 쉬워요.';
+    expect(V.heukwolStarPalaceMismatches(ok, a)).toEqual([]);
+    const nat = byKey('natal-ziwei'), gn = goodFor(a, nat), bad = { ...gn, interpretation: `${gn.interpretation} ${s}` };
+    expect(await issueOf(gen(a, nat, bad))).toBe('HEUKWOL_V3_EVIDENCE_MISMATCH');
+    const fixed = await gen(a, nat, bad, { relaxed: true });
+    expect(fixed.interpretation).toContain('운의 중심 자리 전택궁에 거문 화기가 들고');
+    expect(fixed.interpretation).not.toMatch(/질액궁에 거문/);
+  });
 });
 
 describe('3판 라우트·플래그', () => {

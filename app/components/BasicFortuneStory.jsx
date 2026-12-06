@@ -9,7 +9,7 @@ export default function BasicFortuneStory({ id }) {
   return <section id="story" className={styles.story} lang="ko" aria-labelledby="story-title">
     <header><span>{service.name} · {story.guide}의 웹툰</span><h2 id="story-title">{story.comic.title}</h2>
       <p>{story.comic.summary}</p><a className={styles.enter} href={'/ggulggul/' + new URL(service.href, 'https://code-destiny.com').search}>{story.cta}</a> <a href="#guide-body">가이드 본문으로</a></header>
-    <ReadingComic id={'basic-' + id} chapterTitles={story.chapters} eager />
+    <ReadingComic id={'basic-' + id} chapterLinks eager />
     <a className={styles.enter} href={'/ggulggul/' + new URL(service.href, 'https://code-destiny.com').search}>{story.cta} <span aria-hidden="true">→</span></a>
     <a href="/ggulggul/#basic-fortune">다른 기본 운세 살펴보기</a>
   </section>;

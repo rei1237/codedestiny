@@ -1,8 +1,7 @@
 .reader { max-width: 38rem; margin: 1rem auto; text-align: start; }
-.reader .note { font-size: .875rem; margin: .5rem 0; }
 .reader .panel { margin: 0 0 .6rem; padding: 0; scroll-margin-top: 5rem; }
 .reader .panel img { display: block; width: 100%; height: auto; max-height: none; border-radius: .25rem; }
-.reader h3 { margin: 1.4rem 0 .5rem; font-size: 1.15rem; }
+.reader h3 { margin: 1.4rem .6rem .5rem; font-size: 1.15rem; }
 .transcript { margin-top: .75rem; }
 .transcript summary { cursor: pointer; padding: .8rem 0; text-decoration: underline; text-underline-offset: .22em; }
 .transcript p { line-height: 1.65; }

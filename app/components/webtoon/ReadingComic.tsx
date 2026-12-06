@@ -1,22 +1,22 @@
-import { readingComics } from '../../../lib/brand/reading-comics.mjs';
+import { readingComics, readingComicArtRevision, readingComicPanelSize } from '../../../lib/brand/reading-comics.mjs';
 import styles from './reading-comic.module.css';
 
 export type ReadingComicId = keyof typeof readingComics;
 
-export default function ReadingComic({ id, chapterTitles, eager = false, artRoot = '/images/story-comics' }: {
+export default function ReadingComic({ id, chapterLinks = false, eager = false, artRoot = '/images/story-comics' }: {
   id: ReadingComicId;
-  chapterTitles?: string[];
+  chapterLinks?: boolean;
   eager?: boolean;
   artRoot?: string;
 }) {
   const comic = readingComics[id];
   return <div className={styles.reader} lang="ko" data-cd-no-trans data-reading-comic={id}>
-    <p className={styles.note}>{['faq', 'honey', 'guide', 'moonlit'].includes(id) ? '이용 예시' : '풀이 예시'}</p>
     {comic.panels.map((panel, index) => <figure key={panel.alt} className={styles.panel}
-      id={chapterTitles?.[index] ? 'chapter-' + (index + 1) : undefined}>
-      {chapterTitles?.[index] && <h3>{chapterTitles[index]}</h3>}
+      id={chapterLinks ? 'chapter-' + (index + 1) : undefined}>
+      <h3>{panel.topic}</h3>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={artRoot + '/' + id + '/' + (index + 1) + '.webp'} width={720} height={840}
+      <img src={artRoot + '/' + id + '/' + (index + 1) + '.webp?v=' + readingComicArtRevision}
+        width={readingComicPanelSize.width} height={readingComicPanelSize.height}
         loading={index === 0 && eager ? 'eager' : 'lazy'} decoding="async" alt={panel.alt} />
     </figure>)}
     <details className={styles.transcript}><summary>대사 글로 읽기</summary>
