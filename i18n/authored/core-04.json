@@ -57,18 +57,18 @@
     "ms": "Keserasian yang menindih dua garis takdir"
   },
   "home.svcDesc.fortune-chat": {
-    "ko": "연이·네오와 나누는 운명 대화",
-    "en": "A destiny conversation with Yeoni and Neo",
-    "ja": "ヨニ・ネオと交わす運命の対話",
-    "zh-CN": "与 Yeoni、Neo 展开的命运对话",
-    "zh-TW": "與 Yeoni、Neo 展開的命運對話",
-    "vi": "Cuộc trò chuyện về vận mệnh cùng Yeoni và Neo",
-    "hi": "Yeoni और Neo के साथ भाग्य पर संवाद",
-    "es": "Una conversación sobre el destino con Yeoni y Neo",
-    "fr": "Une conversation sur le destin avec Yeoni et Neo",
-    "de": "Ein Schicksalsgespräch mit Yeoni und Neo",
-    "nl": "Een gesprek over je lot met Yeoni en Neo",
-    "ms": "Perbualan takdir bersama Yeoni dan Neo"
+    "ko": "리포트를 읽은 뒤 연이·네오에게 이어 묻는 상담",
+    "en": "Ask Yeoni or Neo follow-up questions after reading your report",
+    "ja": "レポートを読んだあと、ヨニ・ネオに続けて聞く相談",
+    "zh-CN": "读完报告后，继续向 Yeoni、Neo 追问的咨询",
+    "zh-TW": "讀完報告後，繼續向 Yeoni、Neo 追問的諮詢",
+    "vi": "Ask Yeoni or Neo follow-up questions after reading your report",
+    "hi": "Ask Yeoni or Neo follow-up questions after reading your report",
+    "es": "Ask Yeoni or Neo follow-up questions after reading your report",
+    "fr": "Ask Yeoni or Neo follow-up questions after reading your report",
+    "de": "Ask Yeoni or Neo follow-up questions after reading your report",
+    "nl": "Ask Yeoni or Neo follow-up questions after reading your report",
+    "ms": "Ask Yeoni or Neo follow-up questions after reading your report"
   },
   "home.svcDesc.neo-operation-room": {
     "ko": "직설적인 네오가 짚는 현실 전략",

@@ -114,7 +114,7 @@
     "id": "fortune-chat",
     "name": "대화형 운명 상담",
     "question": "내 상황에서는 어느 쪽이 나을까?",
-    "desc": "연이·네오와 나누는 운명 대화",
+    "desc": "리포트를 읽은 뒤 연이·네오에게 이어 묻는 상담",
     "href": "/fortune-chat/",
     "featureKey": "fortune-chat-consultation",
     "price": "5,000원",
