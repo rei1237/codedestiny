@@ -234,6 +234,8 @@ html.neo-mode,body.neo-mode,html[data-cd-theme="neo"]{--fd-paper:#0d1325;--fd-ra
 #tilePvwOverlay.pvw-visual #tilePvwTitle{margin:0;padding:20px 64px 18px 22px;color:var(--fd-ink);font:700 20px/1.4 var(--font-serif,Georgia,serif);letter-spacing:-.02em}
 #tilePvwOverlay.pvw-visual .tile-pvw-close{position:absolute;z-index:3;margin:0;top:8px;right:10px;left:auto;min-width:44px;min-height:44px;border-color:var(--fd-line);background:var(--fd-paper);color:var(--fd-ink);-webkit-backdrop-filter:none;backdrop-filter:none}
 #tilePvwOverlay.pvw-visual #tilePvwPriceSec{margin:32px 24px 0;padding:24px 0;border:0;border-top:1px solid var(--fd-line);border-radius:0;background:none}
+/* 상세 시트에서는 혜택 목록(#tilePvwPremiumBlock)을 상세가 대신하므로, 결제 안내(paywall)가 숨은 시트에서 이 칸은 선과 여백(49px)만 남는다. 그때만 칸을 접는다. */
+#tilePvwOverlay.pvw-visual #tilePvwPriceSec:has(> #tilePvwPaywall[style*="none"]){display:none}
 #tilePvwOverlay.pvw-visual #tilePvwPaywall{display:flex;align-items:flex-start;gap:14px;margin:0;padding:0;border:0;border-radius:0;background:none;color:var(--fd-ink)}
 #tilePvwOverlay.pvw-visual .tile-pvw-paywall-icon{display:none}
 #tilePvwOverlay.pvw-visual .tile-pvw-paywall-body{min-width:0}
@@ -339,8 +341,14 @@ html.cd-detail-open{scrollbar-gutter:auto;overflow:hidden!important}
 .featureVisualDetail .featureDetailBasis p{margin:0;color:var(--fortune-ink);font-size:15px;line-height:1.75;word-break:keep-all}
 .featureVisualDetail .featureDetailNotice p,.featureVisualDetail .featureDetailNotice li{margin:0 0 8px;color:var(--fortune-quiet);font-size:13px;line-height:1.7;word-break:keep-all}
 .featureVisualDetail .featureDetailNotice .featureDetailTrustLine{color:var(--fortune-ink);font-size:14px;font-weight:600}
-.featureVisualDetail .featureDetailNoticeMore summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--fortune-ink);font-size:14px;font-weight:600}
-.featureVisualDetail .featureDetailNoticeMore[open] summary{margin-bottom:6px}
+.featureVisualDetail .featureDetailNoticeMore{margin:8px 0 0}
+.featureVisualDetail .featureDetailNoticeMore>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:10px 14px;border:1px solid var(--fortune-gold);border-radius:12px;list-style:none;cursor:pointer;color:var(--fortune-ink);font-size:14px;font-weight:600;line-height:1.5}
+.featureVisualDetail .featureDetailNoticeMore>summary::-webkit-details-marker{display:none}
+.featureVisualDetail .featureDetailNoticeMore>summary:after{content:"";flex:0 0 auto;width:7px;height:7px;margin-right:2px;border-right:1.5px solid var(--fortune-gold);border-bottom:1.5px solid var(--fortune-gold);transform:rotate(45deg);transition:transform 180ms ease-out}
+.featureVisualDetail .featureDetailNoticeMore[open]>summary{margin-bottom:10px}
+.featureVisualDetail .featureDetailNoticeMore[open]>summary:after{transform:rotate(225deg)}
+.featureVisualDetail .featureDetailNoticeMore>summary:focus-visible{outline:2px solid var(--fortune-gold);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.featureVisualDetail .featureDetailNoticeMore>summary:after{transition:none}}
 .craftedDetailNotice .craftedDetailTrust{font-weight:600}
 .featureVisualDetail .featureDetailMore>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin:0 max(22px,calc((100% - 720px) / 2));padding:12px 16px;border:1px solid var(--fortune-gold);border-radius:14px;list-style:none;cursor:pointer;color:var(--fortune-ink);font-size:1rem;font-weight:600;line-height:1.5}
 .featureVisualDetail .featureDetailMore>summary::-webkit-details-marker{display:none}
