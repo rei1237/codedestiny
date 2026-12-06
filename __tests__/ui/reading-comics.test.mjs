@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import sharp from 'sharp';
 import {JSDOM} from 'jsdom';
-import {readingComics} from '../../lib/brand/reading-comics.mjs';
+import {readingComics, readingComicPanelSize} from '../../lib/brand/reading-comics.mjs';
 import {basicFortuneStories} from '../../lib/brand/basic-fortune-stories.mjs';
 import {homeStories} from '../../lib/brand/home-stories.mjs';
 
@@ -12,9 +12,11 @@ test('published comic pages and book covers match the reader dimensions', async 
   for (const [id, comic] of Object.entries(readingComics)) {
     assert.ok(comic.title && comic.summary, id);
     assert.equal(comic.panels.length, 4, id);
+    assert.equal(new Set(comic.panels.map(panel => panel.topic)).size, 4, id);
     const sizes = comic.panels.map((panel, index) => {
-      assert.ok(panel.alt && panel.speaker && panel.text, id);
-      return [(index + 1) + '.webp', 720, 840];
+      assert.ok(panel.alt && panel.speaker && panel.text && panel.topic, id);
+      assert.ok(Number.isInteger(panel.speakerX) && panel.speakerX > 0 && panel.speakerX < 100, id);
+      return [(index + 1) + '.webp', readingComicPanelSize.width, readingComicPanelSize.height];
     });
     if (id.startsWith('basic-') || ['guide','moonlit'].includes(id)) sizes.push(['cover-320.webp',320,213]);
     if (expertIds.has(id) || id.startsWith('basic-')) sizes.push(['cover-640.webp',640,427]);
@@ -24,6 +26,14 @@ test('published comic pages and book covers match the reader dimensions', async 
       assert.deepEqual([meta.width, meta.height],[width,height],id + '/' + file);
     }
   }
+});
+
+test('the new year preview follows the speakers and introduces the yearly reading domains', () => {
+  const panels = readingComics['new-year'].panels;
+  assert.equal(panels[1].speaker, '네오');
+  assert.ok(panels[0].speakerX < 40 && panels[1].speakerX > 50);
+  const copy = panels.map(panel => panel.topic + ' ' + panel.text).join(' ');
+  for (const domain of ['총운','재물','직업','애정','대인관계','건강','12월']) assert.ok(copy.includes(domain), domain);
 });
 
 test('home basic contents match the published guides and links', async () => {

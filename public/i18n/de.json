@@ -2744,20 +2744,20 @@
       "warningText24": "Oktober · Tendenzen und Entscheidungen",
       "warningText25": "November · Tendenzen und Entscheidungen",
       "warningText26": "Dezember · Tendenzen und Entscheidungen",
-      "storyText0": "Erkunde, wie du Zuneigung zeigst, welche Muster sich wiederholen und was zu deiner Frage passt.",
-      "storyText1": "Lies für jeden Monat deines gewählten Jahres über Arbeit, Geld und Beziehungen.",
-      "storyText2": "Entdecke Talente, Beruf und Liebe im Geburtshoroskop und verfolge die größeren Lebenszyklen.",
-      "storyText3": "Wähle je nach Frage zwischen Vier Säulen, Tarot und einer Partnerschaftsdeutung.",
-      "storyText4": "Ordne deine Situation mit der gewählten Methode ein und finde einen nächsten Schritt sowie einen Zeitpunkt zum Überdenken.",
-      "storyText5": "Die Einzeldeutung zeigt deine Beziehungsmuster, die Partnerdeutung Anziehung und Konflikte.",
-      "storyText6": "Erkunde mit Vier Säulen und Zi Wei, worauf du bei Arbeit, Geld und Beziehungen Monat für Monat achten kannst.",
-      "storyText7": "Lies dein Wesen im Zi-Wei-Horoskop und finde einen konkreten Schritt zu deiner Frage.",
-      "storyText8": "Setze Sonne, Mond, Aszendent und Planetenaspekte zu deinen letzten Entscheidungen in Beziehung.",
-      "storyText9": "Betrachte Temperament, Beruf, Geld und Beziehungen im Licht deiner aktuellen Planetenperiode.",
-      "storyText10": "Die beiden Mondhäuser geben Hinweise auf Anziehung, Gesprächsrhythmus und den Umgang mit Konflikten.",
-      "storyText11": "Vergleiche Bedeutung, Klang und Begründung der Namensvorschläge aus den Vier Säulen.",
-      "storyText12": "Betrachte wiederkehrende Entscheidungen mit fünf Methoden und finde etwas, das du beim nächsten Mal ausprobieren kannst.",
-      "storyText13": "Vergleiche, wo sechs Methoden deine Frage ähnlich deuten und wo sie sich unterscheiden.",
+      "storyText0": "Erkunde, wer dich anzieht, welche Muster du in der Liebe wiederholst und wann du mehr Nähe suchst.",
+      "storyText1": "Lies den Jahresüberblick zu Geld, Beruf, Liebe, Beziehungen und Gesundheit und schau dir danach Januar bis Dezember einzeln an.",
+      "storyText2": "Die Vier Säulen verbinden Wesenszüge und Talente mit Beruf, Geld, Beziehungen, Lebensrhythmus sowie Jahres- und längeren Zyklen.",
+      "storyText3": "Wähle Tarot für eine Entscheidung, die Vier Säulen für dein Wesen oder eine Partnerdeutung nach den Vier Säulen oder Sukuyo für eine Beziehung.",
+      "storyText4": "Wähle eine Frage zu Liebe, Beruf, Geld oder Beziehungen und erfahre, worauf die Deutung beruht und was du als Nächstes tun kannst.",
+      "storyText5": "Die Einzellesung betrachtet Anziehung und wiederkehrende Liebesmuster. Die Paarlesung behandelt Temperament, Konflikte und Gespräche.",
+      "storyText6": "Vier Säulen und Zi Wei zeigen Monat für Monat, worauf du bei Arbeit, Geld, Beziehungen und Alltagsrhythmus achten kannst.",
+      "storyText7": "Wesen und zwölf Paläste bilden die Grundlage für Fragen zu Beruf, Geld, Bindungen, Zeitpunkten und einem nächsten Schritt.",
+      "storyText8": "Das Geburtshoroskop beleuchtet Wesen und Beziehungsmuster. Aktuelle Planetenbewegungen ergänzen deine Frage zu Beruf, Geld oder Liebe.",
+      "storyText9": "Aszendent und Mond beleuchten Beruf, Geld und Beziehungen. Der Dasha-Zyklus ordnet die gegenwärtige Phase ein.",
+      "storyText10": "Eure beiden Geburtshäuser der Sukuyo-Lehre beleuchten Anziehung, Gesprächsrhythmus, Konfliktlösung und das langfristige Miteinander.",
+      "storyText11": "Vergleiche Namensvorschläge nach den Vier Säulen und der traditionellen Namensdeutung, der Zeichenbedeutung, dem Klang mit dem Nachnamen und den Gründen für jede Wahl.",
+      "storyText12": "Erkunde wiederkehrende Entscheidungen in Beziehungen, Liebe, Geld und Beruf sowie deine Begabungen und Entwicklungsmöglichkeiten.",
+      "storyText13": "Vergleiche, wie Vier Säulen, Zi Wei, Sukuyo, vedische und westliche Astrologie und Tarot Beruf, Geld, Beziehungen und Zeiträume deuten.",
       "greet": "Yeoni begrüßen",
       "wink": "Bleibt das unter uns?",
       "hum": "Warmer Tee wartet schon. Lalala ♪",
@@ -2789,17 +2789,17 @@
     },
     "consultationShelf": {
       "sajuTitle": "Saju-Grunddeutung",
-      "sajuIntro": "Tagesstamm und Jahreszeit · Fünf Elemente · Temperament",
+      "sajuIntro": "Geburtstag, Jahreszeit und die fünf Elemente geben Hinweise auf Gewohnheiten im Beruf und im Umgang mit anderen.",
       "byFortune": "Nach Methode",
       "byConcern": "Nach Anliegen",
       "direct_saju": "Saju öffnen",
       "direct_ziwei": "Zi Wei Dou Shu öffnen",
-      "saju": "Tagesstamm und Jahreszeit · Fünf Elemente · Temperament",
-      "tarot": "Der bisherige Weg · Die Gegenwart · Die nächste Entscheidung",
-      "ziwei": "Berufspalast · Stärken im Sternbild · Geld und Lebensphasen",
-      "sukuyo": "Persönlichkeit · Liebe und Beziehungen · Arbeit und Geld",
-      "vedic": "Mondhaus · Dasha-Perioden · Beruf, Geld und Beziehungen",
-      "astrology": "Sonne, Mond und Aszendent · Aktuelle Transite · Die nächsten zwölf Monate",
+      "saju": "Geburtstag, Jahreszeit und die fünf Elemente geben Hinweise auf Gewohnheiten im Beruf und im Umgang mit anderen.",
+      "tarot": "Wähle eine Frage zu Liebe, Beruf oder Geld. Drei Karten beleuchten Vorgeschichte, Gegenwart und die nächste Entscheidung.",
+      "ziwei": "Die zwölf Paläste zeigen Facetten von Persönlichkeit, Beruf, Geld und Beziehungen sowie Themen verschiedener Lebensphasen.",
+      "sukuyo": "Die Mondstation bei der Geburt gibt Hinweise auf Temperament, Liebe und Beziehungen sowie den Umgang mit Arbeit und Geld.",
+      "vedic": "Aszendent und Mond beschreiben das Temperament. Die planetaren Perioden ordnen Beruf, Geld und Beziehungen zeitlich ein.",
+      "astrology": "Entdecke Persönlichkeit, Gefühle und ersten Eindruck im Geburtshoroskop und betrachte die aktuellen Planetenstände sowie die nächsten zwölf Monate.",
       "pause": "Automatischen Wechsel anhalten",
       "play": "Automatischen Wechsel starten",
       "starlight": "Was Ihr Kind mitbringt",
@@ -2822,39 +2822,39 @@
     },
     "comicChapters": {
       "saju": {
-        "1": "Vier Säulen",
-        "2": "Tagesstamm und Jahreszeit",
-        "3": "Fünf Elemente",
-        "4": "Temperament"
+        "1": "Die vier Geburtssäulen",
+        "2": "Geburtstag und Jahreszeit",
+        "3": "Verteilung der fünf Elemente",
+        "4": "Temperament in Beruf und Beziehungen"
       },
       "tarot": {
-        "1": "Drei Karten",
-        "2": "Der bisherige Weg",
-        "3": "Die Gegenwart",
-        "4": "Die nächste Entscheidung"
+        "1": "Fragen zu Liebe, Arbeit und Geld",
+        "2": "Erste Karte und Vorgeschichte",
+        "3": "Zweite Karte und Gegenwart",
+        "4": "Dritte Karte und nächste Entscheidung"
       },
       "ziwei": {
-        "1": "Zwölf Paläste",
-        "2": "Berufspalast",
-        "3": "Stärken im Sternbild",
-        "4": "Geld und Lebensphasen"
+        "1": "Zwölf Paläste und Persönlichkeit",
+        "2": "Beruf und Geld",
+        "3": "Beziehungen und Familie",
+        "4": "Die einzelnen Lebensphasen"
       },
       "sukuyo": {
-        "1": "Geburtsmondhaus",
-        "2": "Persönlichkeit",
+        "1": "Mondstation bei der Geburt",
+        "2": "Geburtsstation und Wesen",
         "3": "Liebe und Beziehungen",
-        "4": "Arbeit und Geld"
+        "4": "Beruf und Geld"
       },
       "vedic": {
-        "1": "Aszendent und Horoskop",
-        "2": "Mondhaus",
+        "1": "Geburtshoroskop und Aszendent",
+        "2": "Mond und Gefühlsmuster",
         "3": "Dasha-Perioden",
         "4": "Beruf, Geld und Beziehungen"
       },
       "astrology": {
-        "1": "Geburtshoroskop",
+        "1": "Dein Geburtshoroskop",
         "2": "Sonne, Mond und Aszendent",
-        "3": "Aktuelle Transite",
+        "3": "Beruf und Beziehungen heute",
         "4": "Die nächsten zwölf Monate"
       }
     }

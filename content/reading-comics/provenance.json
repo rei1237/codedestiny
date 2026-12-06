@@ -7,63 +7,92 @@
         "무성 프로필 시트.png"
       ],
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: Musung black raven hood, violet eyes and dangling earring. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 작은 전시를 마친 손님이 명찰 두 개를 무성에게 내민다 / 2. 무성이 명반에서 관록궁을 짚어 준다 / 3. 손님이 전시장에서 두 작가의 작품을 나란히 걸어 주던 순간을 떠올린다 / 4. 손님이 명반 옆에 전시 명찰을 두고 다른 궁을 살핀다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
-      "original": "exec-fa8d72c7-6660-4953-91cf-264506ff9ad6.png"
+      "original": "exec-fa8d72c7-6660-4953-91cf-264506ff9ad6.png",
+      "readingSources": [
+        "app/ziwei/guide/page.js",
+        "lib/brand/basic-fortune-stories.mjs"
+      ]
     },
     "basic-saju": {
       "references": [
         "yeoni-profile-v1.png"
       ],
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: Yeoni small pink lotus pig with purple scarf, NOT human. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 꽃돼지 연이 앞에 손님이 새싹 화분 세 개를 내려놓는다 / 2. 연이가 화분 곁에 사주의 네 기둥을 펼친다 / 3. 손님이 새 씨앗 봉투에 손을 뻗다가 멈춘다 / 4. 손님이 새 씨앗을 내려놓고 싹에 물을 준다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
-      "original": "exec-970920ca-43cc-465e-918a-61ae4fc3ad5b.png"
+      "original": "exec-970920ca-43cc-465e-918a-61ae4fc3ad5b.png",
+      "readingSources": [
+        "app/saju/guide/page.js"
+      ]
     },
     "basic-tarot": {
       "references": [
         "yeoni-profile-v1.png"
       ],
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: Yeoni small pink lotus pig with purple scarf, NOT human. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 꽃돼지 연이에게 손님이 쓰다 만 메시지를 보여 준다 / 2. 연이가 첫 카드를 뒤집으며 손님을 바라본다 / 3. 손님이 두 번째 카드를 보고 휴대폰을 잠시 내려놓는다 / 4. 연이가 마지막 카드를 뒤집고 손님이 짧은 안부를 다시 쓴다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
-      "original": "exec-3426700e-3ee8-4bde-ac40-decf0f8f934b.png"
+      "original": "exec-3426700e-3ee8-4bde-ac40-decf0f8f934b.png",
+      "readingSources": [
+        "app/tarot/guide/page.js",
+        "lib/brand/basic-fortune-stories.mjs"
+      ]
     },
     "basic-sukuyo": {
       "references": [
         "서한비 프로필 시트.png"
       ],
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: Seo Hanbi long black hair black lace evening dress and red jewelry. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 짧은 밤색 머리의 손님이 서한비 곁에서 약속 두 개가 겹친 수첩을 펼친다 / 2. 서한비가 숙요 책 위의 달과 별자리를 손끝으로 가리킨다 / 3. 손님이 야근을 부탁하는 동료에게 고개를 끄덕이던 자신을 떠올린다 / 4. 손님이 달력의 빈 토요일을 짚으며 친구에게 전화를 건다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
-      "original": "exec-af1ca37d-4700-4352-b138-a98a5cc239cb.png"
+      "original": "exec-af1ca37d-4700-4352-b138-a98a5cc239cb.png",
+      "readingSources": [
+        "app/sukuyo/guide/page.js"
+      ]
     },
     "basic-vedic": {
       "references": [
         "윤달 프로필 시트.png"
       ],
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: Yundal dark tied hair, long dark lunar robe and round bronze pendant. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 윤달 앞에서 손님이 작은 연습 노트를 펼친다 / 2. 윤달이 사각 출생 차트에서 달이 있는 곳을 가리킨다 / 3. 윤달이 노트 옆에 다샤 시기표를 길게 펼친다 / 4. 손님이 달력 속 연습 일정 사이에 여백을 남긴다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
-      "original": "exec-949920d0-27f4-4338-86e2-3e52fe1293cc.png"
+      "original": "exec-949920d0-27f4-4338-86e2-3e52fe1293cc.png",
+      "readingSources": [
+        "app/vedic/guide/page.js"
+      ]
     },
     "basic-astrology": {
       "references": [
         "윤달 프로필 시트.png"
       ],
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: Yundal dark tied hair, long dark lunar robe and round bronze pendant. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 발표를 마친 손님이 무대 배지를 만지며 윤달에게 말을 건다 / 2. 윤달이 원형 출생 차트에서 해와 달을 가리킨다 / 3. 윤달이 출생 차트 위로 투명한 현재 하늘 원판을 포갠다 / 4. 손님이 다음 발표 날의 저녁을 비워 두고 가볍게 외투를 챙긴다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
-      "original": "exec-317e8f8d-a6c5-4f6f-8290-13c3326f7877.png"
+      "original": "exec-317e8f8d-a6c5-4f6f-8290-13c3326f7877.png",
+      "readingSources": [
+        "app/astrology/guide/page.js"
+      ]
     },
     "ziwei": {
       "references": [
         "무성 프로필 시트.png"
       ],
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: Musung black raven hood, violet eyes and dangling earring. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 단골의 새 가게 열쇠를 앞에 두고 손님이 무성에게 상담한다 / 2. 무성이 책을 펴고 명반 속 일하는 자리를 짚는다 / 3. 손님이 손님맞이용 종과 장부를 양손에 들어 본다 / 4. 손님이 단골을 만나 장부를 사이에 두고 마주 앉는다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
-      "original": "exec-7e3b7543-762c-420a-b854-3d151e0c8054.png"
+      "original": "exec-7e3b7543-762c-420a-b854-3d151e0c8054.png",
+      "readingSources": [
+        "lib/ziwei/ziwei-ai-chapters.ts"
+      ]
     },
     "tea": {
       "references": [
         "여_연이 프로필 사복버전.webp"
       ],
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: human Yeoni. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 사복 차림의 인간 연이가 손님 앞으로 찻잔을 밀어 준다 / 2. 손님이 전송하지 못한 메시지를 보여 준다 / 3. 연이가 명식과 카드 중 카드를 손님 쪽으로 옮긴다 / 4. 손님이 찻잔을 한 모금 마시고 짧은 메시지를 적는다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
-      "original": "exec-bc211935-a5ee-43ad-b637-36489d0a6965.png"
+      "original": "exec-bc211935-a5ee-43ad-b637-36489d0a6965.png",
+      "readingSources": [
+        "app/fortune-tea-house/page.tsx"
+      ]
     },
     "neo": {
       "references": [
         "네오 인간 프로필1.png"
       ],
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: human Neo. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 네오 앞에 손님이 두 장의 제안서를 겹쳐 놓는다 / 2. 네오가 마감 표시가 있는 한 장만 앞으로 꺼낸다 / 3. 네오가 서류 옆에 상담서와 작은 달력을 놓는다 / 4. 손님이 첫 제안의 담당자에게 전화를 건다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
-      "original": "exec-2c86c5a6-99ca-4ba7-9e6e-f5cbf8c872fc.png"
+      "original": "exec-2c86c5a6-99ca-4ba7-9e6e-f5cbf8c872fc.png",
+      "readingSources": [
+        "worker/lib/neo-operation-room-prompt.js"
+      ]
     },
     "love-secret": {
       "references": [
@@ -71,52 +100,78 @@
         "서한비 프로필 시트.png"
       ],
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: human Yeoni, Seo Hanbi long black hair black lace evening dress and red jewelry. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 인간 연이가 찻상 건너 휴대폰을 쥔 손님을 바라본다 / 2. 서한비가 같은 대화의 두 말풍선을 손가락으로 가리킨다 / 3. 손님이 지웠던 긴 답장을 연이와 함께 돌아본다 / 4. 손님이 다음 날 연인과 휴대폰을 내려놓고 이야기한다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
-      "original": "exec-1b927374-af28-483a-966d-c5d9fa004081.png"
+      "original": "exec-1b927374-af28-483a-966d-c5d9fa004081.png",
+      "readingSources": [
+        "app/love-secret-ai/result/love-secret-sections.ts"
+      ]
     },
     "new-year": {
       "references": [
         "네오 인간 프로필1.png"
       ],
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: human Neo. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 네오 앞에서 손님이 한 달에 몰아 붙인 일정표를 편다 / 2. 네오가 달력을 열두 장으로 펴고 한 장을 따로 놓는다 / 3. 손님이 이사 비용과 시험 일정을 따로 놓는다 / 4. 손님이 다음 달 달력으로 일정 하나를 옮긴다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
-      "original": "exec-e2120e30-1b5e-43b6-8897-7a3de13009d6.png"
+      "original": "exec-e2120e30-1b5e-43b6-8897-7a3de13009d6.png",
+      "readingSources": [
+        "app/new-year-ai-consultation/_lib/answer-sections.ts",
+        "app/new-year-ai-consultation/_lib/new-year-pdf-chapters.ts"
+      ]
     },
     "life-book": {
       "references": [
         "윤달 프로필 시트.png"
       ],
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: Yundal dark tied hair, long dark lunar robe and round bronze pendant. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 윤달의 책상에 손님이 사진 세 장을 꺼내 놓는다 / 2. 윤달이 세 사진 속 손님이 사람들을 안내하는 장면을 가리킨다 / 3. 손님이 옛 전시 안내장을 보고 작게 웃는다 / 4. 윤달이 인생의 책에 사진을 책갈피처럼 끼운다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
-      "original": "exec-63d59307-d891-4308-a8c7-7ed07937f537.png"
+      "original": "exec-63d59307-d891-4308-a8c7-7ed07937f537.png",
+      "readingSources": [
+        "app/life-book-ai/result/life-book-pdf-chapters.ts"
+      ]
     },
     "codex": {
       "references": [],
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: . Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 카페 테이블에 손님이 한 사람과 두 사람 표지가 있는 책을 나란히 놓는다 / 2. 손님이 한 사람 표지 책에 책갈피를 끼운다 / 3. 연인이 맞은편에 앉고 두 사람이 각자의 달력을 펼친다 / 4. 두 사람이 책 두 권 중 함께 읽을 책을 고른다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
-      "original": "exec-ca5e4269-bf85-4c6e-8247-4aa1e283cd0b.png"
+      "original": "exec-ca5e4269-bf85-4c6e-8247-4aa1e283cd0b.png",
+      "readingSources": [
+        "worker/lib/master-love-codex-prompt.mjs",
+        "worker/lib/master-love-codex-compat-prompt.mjs"
+      ]
     },
     "vedic": {
       "references": [
         "윤달 프로필 시트.png"
       ],
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: Yundal dark tied hair, long dark lunar robe and round bronze pendant. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 윤달의 탁자에 손님이 낡은 공구와 새 공방 열쇠를 놓는다 / 2. 윤달이 사각 차트와 행성 시기표를 나란히 펼친다 / 3. 손님이 작업 노트에서 유난히 오래 연습한 부분을 찾는다 / 4. 손님이 공방 문 앞에서 열쇠와 비용 수첩을 함께 꺼낸다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
-      "original": "exec-52e1c921-4019-42ba-b11a-42fbdbd97360.png"
+      "original": "exec-52e1c921-4019-42ba-b11a-42fbdbd97360.png",
+      "readingSources": [
+        "worker/lib/vedic-premium-chapters.js"
+      ]
     },
     "astrology": {
       "references": [
         "윤달 프로필 시트.png"
       ],
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: Yundal dark tied hair, long dark lunar robe and round bronze pendant. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 윤달에게 손님이 팀장 이름표를 보여 준다 / 2. 윤달이 원형 차트의 해와 달 사이를 손가락으로 잇는다 / 3. 손님이 지난 회의에서 동료에게 먼저 발언을 건네던 때를 떠올린다 / 4. 윤달이 두 원판을 포개고 손님이 첫 회의 계획을 적는다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
-      "original": "exec-de7190c0-14af-4838-b9f5-109084d050a2.png"
+      "original": "exec-de7190c0-14af-4838-b9f5-109084d050a2.png",
+      "readingSources": [
+        "worker/lib/astrology-ai-prompt-templates.mjs"
+      ]
     },
     "sukuyo-compat": {
       "references": [
         "서한비 프로필 시트.png"
       ],
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: Seo Hanbi long black hair black lace evening dress and red jewelry. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 서한비 앞에서 짧은 머리 손님이 식어 버린 커피 두 잔을 바라본다 / 2. 어느 쪽도 서한비와 닮지 않은 두 손님이 각자의 달력을 보여 준다 / 3. 서한비가 두 본명숙의 표시를 나란히 짚는다 / 4. 두 사람이 다음 약속의 시계를 함께 가리킨다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
-      "original": "exec-f6ac3e31-f290-4169-8996-ecbdc256218c.png"
+      "original": "exec-f6ac3e31-f290-4169-8996-ecbdc256218c.png",
+      "readingSources": [
+        "lib/sukuyo/sukuyo-compat-chapters.ts"
+      ]
     },
     "legacy-naming": {
       "references": [],
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: . Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 아기 곁에서 부모가 이름 후보 두 장을 손에 든다 / 2. 부모가 작명서의 후보 옆에 소리와 뜻을 표시한다 / 3. 부모가 창문 옆 아기에게 몸을 기울여 한 이름을 불러 본다 / 4. 둘이 나란히 앉아 이름 카드를 작명서 위에 올린다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
-      "original": "exec-2f5ebd90-c8eb-408f-ad86-fc8faaeed5c7.png"
+      "original": "exec-2f5ebd90-c8eb-408f-ad86-fc8faaeed5c7.png",
+      "readingSources": [
+        "worker/naming-engine/report.ts"
+      ]
     },
     "karma": {
       "references": [
@@ -124,7 +179,10 @@
         "네오 인간 프로필1.png"
       ],
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: Seo Hanbi long black hair black lace evening dress and red jewelry, human Neo. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 서한비와 네오 앞에서 손님이 손도 대지 못한 도시락을 연다 / 2. 서한비가 쌓인 부탁 쪽지 사이로 손님의 일정표를 찾아 준다 / 3. 네오가 일정표에서 점심시간 한 칸을 손끝으로 가린다 / 4. 다음 날 손님이 책상을 떠나 동료와 도시락을 연다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
-      "original": "exec-f08399b8-2e85-4fde-9318-f4f5643ec647.png"
+      "original": "exec-f08399b8-2e85-4fde-9318-f4f5643ec647.png",
+      "readingSources": [
+        "app/karma-destiny-ai/result/karma-pdf-chapters.ts"
+      ]
     },
     "fusion": {
       "references": [
@@ -133,7 +191,12 @@
         "서한비 프로필 시트.png"
       ],
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: Musung black raven hood, violet eyes and dangling earring, Yundal dark tied hair, long dark lunar robe and round bronze pendant, Seo Hanbi long black hair black lace evening dress and red jewelry. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 손님이 무성에게 이직 제안이 담긴 봉투를 건넨다 / 2. 무성과 서한비가 각각 명반과 숙요표에서 다른 자리를 짚는다 / 3. 윤달이 행성 시기표를 더하고 손님이 세 해석을 비교한다 / 4. 손님이 상담서 위에 팀에 물어볼 질문을 적는다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
-      "original": "exec-10cce4bb-994d-42ba-9f89-4f7984ac643b.png"
+      "original": "exec-10cce4bb-994d-42ba-9f89-4f7984ac643b.png",
+      "readingSources": [
+        "lib/brand/consultation-stories.mjs",
+        "lib/fusion-council/coverage-matrix.mjs",
+        "worker/lib/fusion-fortune-prompt.js"
+      ]
     },
     "heukwol": {
       "references": [
@@ -142,21 +205,31 @@
         "여_연이 프로필 사복버전.webp"
       ],
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: Heukwol: a BLACK MOON in the sky, not a human character, matching the attached celestial asset, human Neo, human Yeoni. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 검은 달이 뜬 창가에서 손님이 약속 세 개가 겹친 달력을 편다. 흑월은 하늘의 검은 달이다 / 2. 사복 차림의 인간 연이가 월별 상담서에서 한 달을 펼친다 / 3. 네오가 정산 봉투와 달력 속 빈 날짜를 짚는다 / 4. 손님이 달력에 시간을 비워 장부를 책상 한가운데 놓는다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
-      "original": "exec-4d02fc45-f6f8-47eb-8dda-8d6b2a1d27a8.png"
+      "original": "exec-4d02fc45-f6f8-47eb-8dda-8d6b2a1d27a8.png",
+      "readingSources": [
+        "app/heukwol/page.tsx",
+        "worker/lib/heukwol-report.js"
+      ]
     },
     "neo-education": {
       "references": [
         "네오 인간 프로필1.png"
       ],
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: human Neo. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 아이의 블록 탑이 무너지고 보호자가 네오를 돌아본다 / 2. 네오가 아이가 밑단을 바꾸는 손을 보호자에게 보여 준다 / 3. 아이가 새 탑을 세우고 보호자가 옆에 앉아 같은 블록을 건넨다 / 4. 네오와 보호자가 주말 체험 일정을 적는다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
-      "original": "exec-5b711f14-cec5-4a70-a6d8-1a49b9d4f2ab.png"
+      "original": "exec-5b711f14-cec5-4a70-a6d8-1a49b9d4f2ab.png",
+      "readingSources": [
+        "lib/neo-education/report.mjs"
+      ]
     },
     "yeoni-beauty": {
       "references": [
         "yeoni-profile-v1.png"
       ],
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: Yeoni small pink lotus pig with purple scarf, NOT human. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 꽃돼지 연이 앞에서 손님이 같은 색 셔츠 세 벌을 펼친다 / 2. 연이가 배색 상담서 옆에 세 천 조각을 펼친다 / 3. 손님이 거울 앞에서 작은 스카프 두 장을 번갈아 대 본다 / 4. 손님이 평소 셔츠에 작은 스카프를 묶고 연이에게 웃는다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
-      "original": "exec-ab70eb6d-865f-4ed8-a045-899db949ebea.png"
+      "original": "exec-ab70eb6d-865f-4ed8-a045-899db949ebea.png",
+      "readingSources": [
+        "lib/lifestyle/yeoni-aura-chapters.mjs"
+      ]
     },
     "crystals": {
       "references": [
@@ -164,28 +237,41 @@
         "영냥이 프로필 시트.webp"
       ],
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: Yeoni small pink lotus pig with purple scarf, NOT human, Yeongnyangi small cat. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 영냥이와 꽃돼지 연이 앞에서 손님이 두 원석을 들어 본다 / 2. 영냥이가 계절 그림과 오행 조각 옆에 원석을 둔다 / 3. 연이가 손님의 손바닥에 다른 빛의 원석을 나란히 놓는다 / 4. 손님이 책상 창가에 원석 하나를 놓는다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
-      "original": "exec-1e11524b-116f-43c9-9240-697d84d38a22.png"
+      "original": "exec-1e11524b-116f-43c9-9240-697d84d38a22.png",
+      "readingSources": [
+        "app/saju/crystals/page.js"
+      ]
     },
     "daily": {
       "references": [
         "yeoni-profile-v1.png"
       ],
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: Yeoni small pink lotus pig with purple scarf, NOT human. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 꽃돼지 연이가 발표 카드를 쥔 손님을 만난다 / 2. 연이가 띠와 별자리 그림 중 손님이 고른 쪽을 펼친다 / 3. 손님이 오늘 카드 곁에 빈 연습 종이를 놓는다 / 4. 다음 날 아침 손님이 창문을 열고 새날 카드를 펼친다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
-      "original": "exec-6f8a3fd6-63ee-4b99-ab04-5bb906499c96.png"
+      "original": "exec-6f8a3fd6-63ee-4b99-ab04-5bb906499c96.png",
+      "readingSources": [
+        "lib/fortune/daily-webtoon.ts"
+      ]
     },
     "cat": {
       "references": [
         "영냥이 프로필 시트.webp"
       ],
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: Yeongnyangi small cat. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 영냥이가 책상에 앉은 손님이 여러 번 구긴 편지를 본다 / 2. 영냥이가 편지지 한 줄을 앞발로 톡 건드린다 / 3. 손님이 작은 가게의 열쇠 옆에서 질문을 다시 적는다 / 4. 영냥이가 그 편지를 담은 상담서를 손님에게 건넨다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
-      "original": "exec-8b0f8456-29e6-4613-ab7d-40b2e2eaab98.png"
+      "original": "exec-8b0f8456-29e6-4613-ab7d-40b2e2eaab98.png",
+      "readingSources": [
+        "app/yeongnyangi/faq/page.tsx",
+        "worker/yeongnyangi/fortune/consultation-layout.ts"
+      ]
     },
     "moonlit": {
       "references": [
         "yeoni-profile-v1.png"
       ],
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: Yeoni small pink lotus pig with purple scarf, NOT human. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 꽃돼지 연이가 연화당 문 앞에서 어깨의 가방을 내려놓는다 / 2. 연이가 낮은 방석에 앉아 숨을 길게 내쉰다 / 3. 연이가 낮은 책상에서 짧은 확언 한 줄을 쓴다 / 4. 연이가 가방을 다시 메고 연화당 창문을 살짝 연다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
-      "original": "exec-57a23cba-3c79-4935-a113-cde4990c3c11.png"
+      "original": "exec-57a23cba-3c79-4935-a113-cde4990c3c11.png",
+      "readingSources": [
+        "app/moonlit-lotus/story/page.tsx"
+      ]
     },
     "honey": {
       "references": [
@@ -193,14 +279,20 @@
         "영냥이 프로필 시트.webp"
       ],
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: Yeoni small pink lotus pig with purple scarf, NOT human, Yeongnyangi small cat. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 꽃돼지 연이가 모은 꿀방울 병을 영냥이의 장부 옆에 놓는다 / 2. 영냥이가 교환표 아래 대상 상담 목록을 앞발로 가리킨다 / 3. 연이가 바꿀 묶음을 고르고 남을 잔액을 짚는다 / 4. 영냥이와 연이가 교환 내역의 잔액과 만료일을 확인한다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
-      "original": "exec-b6991cb9-334e-47bb-9ae3-575c3325e844.png"
+      "original": "exec-b6991cb9-334e-47bb-9ae3-575c3325e844.png",
+      "readingSources": [
+        "app/points/HoneyExchange.tsx"
+      ]
     },
     "faq": {
       "references": [
         "영냥이 프로필 시트.webp"
       ],
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: Yeongnyangi small cat. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 영냥이 앞에서 손님이 생선 모양 상담 메뉴 둘을 번갈아 본다 / 2. 영냥이가 두 메뉴의 장 구성과 추가 질문 표시를 가리킨다 / 3. 손님이 상담 메뉴에서 선택한 항목의 이용 안내를 펼친다 / 4. 영냥이가 보관함에서 상담 한 권을 꺼내 보여 준다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
-      "original": "exec-8b3e2d27-54e4-4dac-b045-7ef0d327f3fd.png"
+      "original": "exec-8b3e2d27-54e4-4dac-b045-7ef0d327f3fd.png",
+      "readingSources": [
+        "app/yeongnyangi/faq/page.tsx"
+      ]
     },
     "guide": {
       "references": [
@@ -208,7 +300,10 @@
         "영냥이 프로필 시트.webp"
       ],
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: Yeoni small pink lotus pig with purple scarf, NOT human, Yeongnyangi small cat. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 꽃돼지 연이와 영냥이 앞에서 손님이 새 팀의 초대장을 내민다 / 2. 연이가 출생 명식과 카드 한 벌을 서로 다른 곳에 펼친다 / 3. 손님이 명반을 펴서 일과 관계를 보는 부분에 손을 얹는다 / 4. 영냥이가 손님에게 고른 상담의 미리보기를 열어 준다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
-      "original": "exec-c2ea5fc6-d5b8-4fb8-9cdb-78b65d73ef77.png"
+      "original": "exec-c2ea5fc6-d5b8-4fb8-9cdb-78b65d73ef77.png",
+      "readingSources": [
+        "lib/brand/service-guide-webtoon.mjs"
+      ]
     }
   }
 }
