@@ -1,6 +1,6 @@
 # Current Dev Baseline
 
-Last curated: `2026-11-23`
+Last curated: `2026-12-06`
 
 ## Curation Rules
 
