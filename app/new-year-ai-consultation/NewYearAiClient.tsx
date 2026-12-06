@@ -2614,7 +2614,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
             {status === "reading" ? <NewYearGenerationPanel count={readingCount} toss={paymentSurface === 'toss'} /> : null}
             {assistantMessages.length === 0 ? (
               status === "reading" ? null : (
-              <div className="nyai-empty">
+              <div className={recentSessions.length > 0 ? "nyai-empty" : "nyai-empty nyai-empty-compact"}>
                 <p>{tossJapanese?.empty||'아직 새해의 첫 문장이 열리지 않았습니다.'}</p>
                 <span>{tossJapanese?.emptyHelp||'생년월일과 궁금한 흐름을 남기면, 원국과 세운이 맞물리는 지점부터 차분히 짚어드립니다.'}</span>
                 {recentSessions.length > 0 && (
@@ -3577,6 +3577,12 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           min-height: 330px;
           text-align: center;
           color: var(--nyai-text-dim);
+        }
+
+        /* B6(Phase 4): 결과도 지난 상담도 없는 구매 전에는 330px 빈 자리 대신 두 줄 안내만 남긴다. */
+        .nyai-empty.nyai-empty-compact {
+          min-height: 0;
+          padding: 18px 8px;
         }
 
         .nyai-empty p {
