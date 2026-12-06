@@ -74,13 +74,17 @@ function renderChapters(detail, masters) {
   const chapters = (Array.isArray(detail.chapters) ? detail.chapters : []).filter(item => item?.title);
   if (!chapters.length) return '';
   const title = `<p class="craftedChaptersTitle">${escape(detail.chaptersLabel || '받게 될 상담지 목차')}<span>${chapters.length}개</span></p>`;
-  if (!masters.length && !chapters.some(item => item.gain || item.master)) return `<section class="craftedChapters">${title}<ol>${chapters.map(item => `<li><strong>${escape(item.title)}</strong>${item.detail ? `<span>${escape(item.detail)}</span>` : ''}</li>`).join('')}</ol></section>`;
+  if (!masters.length && !chapters.some(item => item.gain || item.master)) return `<section class="craftedChapters">${title}<ol>${chapters.map((item, index) => `<li><strong>${escape(item.title)}</strong>${item.detail && item.detail !== chapters[index - 1]?.detail ? `<span>${escape(item.detail)}</span>` : ''}</li>`).join('')}</ol></section>`;
   const raw = chapterGroups(chapters);
   const groups = raw.map(group => {
     const master = masters.find(item => item.key === group.master);
     const chip = master ? `<span class="craftedChapterMaster">${masterAvatar(master, 24)}${escape(master.name)}</span>` : '';
     const heading = group.detail || chip ? `<p class="craftedChapterGroupTitle">${group.detail ? `<span>${escape(group.detail)}</span>` : ''}${chip}</p>` : '';
-    return `<div class="craftedChapterGroup"${masterAttr(master)}>${heading}<ol${group.start > 1 ? ` start="${group.start}"` : ''}>${group.items.map(item => `<li><strong>${escape(item.title)}</strong>${item.gain ? `<span>${escape(item.gain)}</span>` : ''}</li>`).join('')}</ol></div>`;
+    const row = item => `<li><strong>${escape(item.title)}</strong>${item.gain ? `<span>${escape(item.gain)}</span>` : ''}</li>`;
+    const list = (items, start) => `<ol${start > 1 ? ` start="${start}"` : ''}>${items.map(row).join('')}</ol>`;
+    // 같은 묶음이 8장 이상 이어지면(신년 "열두 달 작전표" 13장) 첫 장을 한 줄 요약으로 두고 나머지는 펼치기 안에 둔다(B4). 글은 그대로 SSR 에 남는다.
+    const run = group.items.length >= 8;
+    return `<div class="craftedChapterGroup"${masterAttr(master)}>${heading}${run ? `${list(group.items.slice(0, 1), group.start)}<details class="craftedChaptersMore craftedChapterRun"><summary>${escape(group.detail || '이어지는 장')} ${group.items.length - 1}개 장 펼쳐 보기</summary>${list(group.items.slice(1), group.start + 1)}</details>` : list(group.items, group.start)}</div>`;
   });
   // 긴 목차는 첫 묶음만 펼쳐 둔다. 나머지도 SSR 텍스트로 남아 검색·보조기기가 그대로 읽는다.
   const folded = chapters.length >= 28 && groups.length > 1;
@@ -102,9 +106,22 @@ function panelSources(panel) {
   return ` srcset="${escape(srcset)}" sizes="(max-width: 560px) 100vw, 540px"`;
 }
 
+// 꿀꿀 상세 틀 ⑧(2026-12-07 Phase 4): 신뢰 문장(설계는 명리학자, 글은 AI)과 AI 생성·예시 고지를 한 자리에서만 그린다.
+const craftedNotice = detail => {
+  const notice = currentFreeCraftedNotice(detail);
+  return detail.trustLine ? `<div class="craftedDetailNotice"><p class="craftedDetailTrust">${escape(detail.trustLine)}</p><p>${escape(notice)}</p></div>` : `<p class="craftedDetailNotice">${escape(notice)}</p>`;
+};
+const uniqueTexts = list => [...new Set(list.map(text => String(text || '').trim()).filter(Boolean))];
+function renderNoticeBundle(detail, crafted, heading) {
+  const notices = uniqueTexts(crafted.map(item => currentFreeCraftedNotice(item)));
+  const cautions = uniqueTexts(detail.journey?.trustNotes || []);
+  if (!detail.trustLine && !notices.length && !cautions.length) return '';
+  return `<section class="featureDetailPanel featureDetailNotice" data-purchase-stage="trust" aria-label="이용 전 알아 둘 점"><${heading}>이용 전 알아 둘 점</${heading}>${detail.trustLine ? `<p class="featureDetailTrustLine">${escape(detail.trustLine)}</p>` : ''}${notices.map(text => `<p>${escape(text)}</p>`).join('')}${cautions.length ? `<ul class="featureDetailItems">${cautions.map(note => `<li>${escape(note)}</li>`).join('')}</ul>` : ''}</section>`;
+}
+
 /** Keep the full essay available as text, without duplicate image-alt narration. */
-export function renderCraftedDetail(detail, { eager = true } = {}) {
-  if (detail.layout === 'editorial') return renderEditorialDetail(detail, { eager });
+export function renderCraftedDetail(detail, { eager = true, notice = true } = {}) {
+  if (detail.layout === 'editorial') return renderEditorialDetail(detail, { eager, notice });
   const basic = renderBasicFortuneDetail(detail);
   if (basic) {
     const notice = isFreeFortuneFeatureKey(detail.featureKey) ? currentFreeCraftedNotice(detail).trim() : '';
@@ -114,11 +131,12 @@ export function renderCraftedDetail(detail, { eager = true } = {}) {
   const panels = craftedPanels(detail);
   if (!panels.length) return '';
   const masters = craftedMasters(detail);
-  return `<div class="craftedDetail">${renderMasters(masters)}${renderChapters(detail, masters)}${renderOutcomes(detail)}${renderPrinciples(masters)}<div${panels.some(panel => panel.textBelowImage || asText(panel)) ? '' : ' aria-hidden="true"'}>${panels.map((panel, index) => panel.currentFreeAccess ? currentAccessCard(panel) : panel.textCard ? textCard(panel) : `<img src="${escape(safeImage(panel.src))}"${panelSources(panel)} alt="${panel.textBelowImage ? escape(panel.alt || panel.title) : ''}" width="${Number(panel.width) || 1080}" height="${Number(panel.height) || 1440}" loading="${index || !eager ? 'lazy' : 'eager'}" decoding="async"${index || !eager ? '' : ' fetchpriority="high" data-lcp-candidate="1"'}>${panel.textBelowImage ? `<section class="craftedCoverCopy"><h3>${escape(panel.title)}</h3><p>${escape(transcriptBody(panel))}</p></section>` : ''}`).join('')}</div><p class="craftedDetailNotice">${escape(currentFreeCraftedNotice(detail))}</p><details class="craftedDetailTranscript"><summary>상세 안내를 글로 읽기</summary>${panels.map(panel => `<section><h3>${escape(panel.title)}</h3><p>${escape(transcriptBody(panel))}</p></section>`).join('')}</details></div>`;
+  return `<div class="craftedDetail">${renderMasters(masters)}${renderChapters(detail, masters)}${renderOutcomes(detail)}${renderPrinciples(masters)}<div${panels.some(panel => panel.textBelowImage || asText(panel)) ? '' : ' aria-hidden="true"'}>${panels.map((panel, index) => panel.currentFreeAccess ? currentAccessCard(panel) : panel.textCard ? textCard(panel) : `<img src="${escape(safeImage(panel.src))}"${panelSources(panel)} alt="${panel.textBelowImage ? escape(panel.alt || panel.title) : ''}" width="${Number(panel.width) || 1080}" height="${Number(panel.height) || 1440}" loading="${index || !eager ? 'lazy' : 'eager'}" decoding="async"${index || !eager ? '' : ' fetchpriority="high" data-lcp-candidate="1"'}>${panel.textBelowImage ? `<section class="craftedCoverCopy"><h3>${escape(panel.title)}</h3><p>${escape(transcriptBody(panel))}</p></section>` : ''}`).join('')}</div>${notice ? craftedNotice(detail) : ''}<details class="craftedDetailTranscript"><summary>상세 안내를 글로 읽기</summary>${panels.map(panel => `<section><h3>${escape(panel.title)}</h3><p>${escape(transcriptBody(panel))}</p></section>`).join('')}</details></div>`;
 }
 
 /** Text stays readable when artwork fails; only opted-in products use this layout. */
-function renderEditorialDetail(detail, { eager }) {
+const EDITORIAL_ROLES = { 'editorial-2': 'basis', approach: 'basis', 'editorial-3': 'receives', scope: 'receives', 'editorial-4': 'example', takeaway: 'example', 'editorial-5': 'prepare', prepare: 'prepare' };
+function renderEditorialDetail(detail, { eager, notice = true }) {
   const panels = craftedPanels(detail);
   if (!panels.length) return '';
   const masters = craftedMasters(detail);
@@ -126,7 +144,10 @@ function renderEditorialDetail(detail, { eager }) {
   const [hero, ...sections] = panels;
   const introduction = masters.length ? `<section class="craftedEditorialMasters"><h3>이 상담을 읽어 주는 마스터</h3><ul>${masters.map(master => `<li class="craftedMaster"${masterAttr(master)}><div class="craftedEditorialMasterHead">${masterAvatar(master, 64, false)}<div><strong>${escape(master.name)}</strong><p>${escape(master.role || master.part)}</p></div></div><p class="craftedEditorialMasterVoice">${escape(master.signature)}</p>${master.basis || master.part ? `<details class="craftedEditorialMasterNotes"><summary>${escape(master.name)}의 풀이 방식</summary><dl class="craftedMasterDossier"><div><dt>읽는 근거</dt><dd>${escape(master.basis)}</dd></div><div class="craftedMasterPart"><dt>맡는 부분</dt><dd>${escape(master.part)}</dd></div></dl></details>` : ''}</li>`).join('')}</ul></section>` : '';
   const section = panel => panel.currentFreeAccess ? currentAccessCard(panel) : `<section class="craftedEditorialSection"${panel.sampleKind ? ' data-example-kind="' + escape(panel.sampleKind) + '"' : ''}>${panel.showImage ? art(panel) : ''}<h3>${escape(panel.title)}</h3><p>${escape(panel.text)}</p></section>`;
-  return `<article class="craftedDetail craftedEditorial"${sections.some(panel => panel.sampleKind) ? ` data-consultation-item="${escape(detail.featureKey || detail.id)}"` : ''}><header>${hero.currentFreeAccess ? currentAccessCard(hero) : art(hero, true)}<div class="craftedEditorialCopy"${hero.currentFreeAccess ? ' hidden' : ''}><h3>${escape(hero.title)}</h3><p>${escape(hero.text)}</p></div></header>${sections.filter(panel => panel.sampleKind).map(section).join('')}${introduction}${sections.filter(panel => !panel.sampleKind).map(section).join('')}${renderChapters(detail, masters)}${renderOutcomes(detail)}${renderPrinciples(masters)}<p class="craftedDetailNotice">${escape(currentFreeCraftedNotice(detail))}</p></article>`;
+  const role = panel => panel.sampleKind ? 'example' : EDITORIAL_ROLES[panel.id] || 'receives';
+  const part = name => sections.filter(panel => role(panel) === name).map(section).join('');
+  // 꿀꿀 상세 틀(2026-12-07 Phase 4): ① 표지 → ③ 받는 것(내용·목차·산출물) → ④ 예시 → ⑤ 근거(풀이 방식·마스터·원칙) → ② 시작 방법 → ⑧ 고지 한 묶음.
+  return `<article class="craftedDetail craftedEditorial"${sections.some(panel => panel.sampleKind) ? ` data-consultation-item="${escape(detail.featureKey || detail.id)}"` : ''}><header>${hero.currentFreeAccess ? currentAccessCard(hero) : art(hero, true)}<div class="craftedEditorialCopy"${hero.currentFreeAccess ? ' hidden' : ''}><h3>${escape(hero.title)}</h3><p>${escape(hero.text)}</p></div></header>${part('receives')}${renderChapters(detail, masters)}${renderOutcomes(detail)}${part('example')}${part('basis')}${introduction}${renderPrinciples(masters)}${part('prepare')}${notice ? craftedNotice(detail) : ''}</article>`;
 }
 
 export function revealCraftedTranscript(event) {
@@ -172,8 +193,8 @@ function craftedMeta(item) {
 }
 
 /** One product card per edition; a single edition stays open because it is the whole page. */
-function renderCraftedEditions(items, heading, sharedBadge) {
-  if (items.length === 1) return `<section class="featureDetailPanel craftedEditions" data-purchase-stage="interest"><${heading}>상담 구성 한눈에 보기</${heading}><p class="craftedEditionsLead">${escape(craftedMeta(items[0]))}</p><div class="craftedEdition" data-crafted-card>${renderCraftedDetail(items[0], { eager: false })}</div></section>`;
+function renderCraftedEditions(items, heading, sharedBadge, notice = true) {
+  if (items.length === 1) return `<section class="featureDetailPanel craftedEditions" data-purchase-stage="interest"><${heading}>상담 구성 한눈에 보기</${heading}><p class="craftedEditionsLead">${escape(craftedMeta(items[0]))}</p><div class="craftedEdition" data-crafted-card>${renderCraftedDetail(items[0], { eager: false, notice })}</div></section>`;
   const prefix = items.every(item => String(item.title || '').includes(' · ')) ? String(items[0].title).split(' · ')[0] + ' · ' : '';
   const shared = prefix && items.every(item => item.title.startsWith(prefix));
   const cards = items.map(item => {
@@ -181,7 +202,7 @@ function renderCraftedEditions(items, heading, sharedBadge) {
     // 72px 표지에 1080×1440 원본 대신 생성기의 144px 썸네일(2x)을 쓴다. 없으면 첫 그림 그대로.
     const thumb = safeImage(item.cover?.src) && Number(item.cover.width) > 0 ? item.cover : cover;
     const badge = item.badge && item.badge !== sharedBadge ? `<span class="craftedCardBadge">${escape(item.badge)}</span>` : '';
-    return `<details class="craftedEdition" data-crafted-card><summary>${asText(cover) ? '' : `<img class="craftedCardCover" src="${escape(safeImage(thumb.src))}" alt="" width="${Number(thumb.width) || 1080}" height="${Number(thumb.height) || 1440}" loading="lazy" decoding="async">`}<span class="craftedCardText"><strong>${escape(item.cardTitle || (shared ? item.title.slice(prefix.length) : item.title))}</strong><span class="craftedCardHook">${escape(item.hook || cover.title)}</span><span class="craftedCardMeta">${escape(craftedMeta(item))}</span>${badge}</span>${chevron}</summary><div class="craftedEditionBody">${renderCraftedDetail(item, { eager: false })}</div></details>`;
+    return `<details class="craftedEdition" data-crafted-card><summary>${asText(cover) ? '' : `<img class="craftedCardCover" src="${escape(safeImage(thumb.src))}" alt="" width="${Number(thumb.width) || 1080}" height="${Number(thumb.height) || 1440}" loading="lazy" decoding="async">`}<span class="craftedCardText"><strong>${escape(item.cardTitle || (shared ? item.title.slice(prefix.length) : item.title))}</strong><span class="craftedCardHook">${escape(item.hook || cover.title)}</span><span class="craftedCardMeta">${escape(craftedMeta(item))}</span>${badge}</span>${chevron}</summary><div class="craftedEditionBody">${renderCraftedDetail(item, { eager: false, notice })}</div></details>`;
   }).join('');
   return `<section class="featureDetailPanel craftedEditions" data-purchase-stage="interest"><${heading}>${items.length}가지 상담 중에서 골라 보세요</${heading}><p class="craftedEditionsLead">상담을 펼치면 실제 목차와 그림 안내를 차례로 볼 수 있어요.</p>${cards}</section>`;
 }
@@ -214,20 +235,25 @@ export function renderFeatureDetailPanels(detail, { headingLevel = 3, conversion
   // 목차·구성·자주 묻는 질문은 지우지 않고 "더 보기" 안으로 접는다. 기본 출력(서비스 소개 페이지·/features/)은 그대로다.
   const paidDetail = !freeDetail && detail.accessType !== 'free';
   const receives = (detail.benefits?.length ? detail.benefits : (detail.contents || []).map(item => item.title)).filter(Boolean).slice(0, 5);
-  const summaryBenefits = receives.length ? `<section class="featureDetailPanel fortuneBenefits"><${heading}>이 운세에서 알 수 있어요</${heading}><ul>${receives.map(item => `<li>${escape(item)}</li>`).join('')}</ul></section>` : '';
+  const receipt = detail.receipt || {};
+  const receiptText = [receipt.text, receipt.records && !/다시/.test(receipt.text || '') ? '완성된 결과는 꿀꿀운세 보관함에서 다시 열 수 있어요.' : ''].filter(Boolean).join(' ');
+  const receiptLine = paidReceipt => paidReceipt && (receipt.chapters || receiptText) ? `<p class="featureDetailReceipt">${receipt.chapters ? `<strong>목차 ${escape(receipt.chapters)}장</strong>${receiptText ? ' · ' : ''}` : ''}${escape(receiptText)}</p>` : '';
+  const summaryBenefits = receives.length || receiptLine(paidDetail) ? `<section class="featureDetailPanel fortuneBenefits"><${heading}>이 운세에서 알 수 있어요</${heading}>${receives.length ? `<ul>${receives.map(item => `<li>${escape(item)}</li>`).join('')}</ul>` : ''}${receiptLine(paidDetail)}</section>` : '';
+  const basis = paidDetail && detail.basis ? `<section class="featureDetailPanel featureDetailBasis"><${heading}>어떤 근거로 풀이하나요</${heading}><p>${escape(detail.basis)}</p></section>` : '';
   const promise = paidDetail ? `<section class="featureDetailPanel featureDetailPromise" aria-label="결과 전달 약속"><p>${escape(PAID_DELIVERY_PROMISE)}</p></section>` : '';
   const more = inner => inner ? `<details class="featureDetailMore" data-detail-more><summary>목차·구성·자주 묻는 질문 더 보기</summary>${inner}</details>` : '';
   const crafted = (detail.crafted || []).filter(item => craftedPanels(item).length);
+  const noticeBundle = paidDetail ? renderNoticeBundle(detail, crafted, heading) : '';
   if (crafted.length) {
     const sharedBadge = crafted.every(item => item.badge && item.badge === crafted[0].badge) ? crafted[0].badge : '';
     const art = portrait || (hero ? `<img class="craftedHeroArt" src="${escape(hero)}"${srcset ? ` srcset="${srcset}" sizes="(max-width: 699px) 100vw, 880px"` : ''} width="${Number(detail.imageWidth) || 960}" height="${Number(detail.imageHeight) || 540}" alt="${escape(detail.imageAlt || `${detail.title}의 이야기를 담은 일러스트`)}" loading="eager" decoding="async" fetchpriority="high" data-lcp-candidate="1">` : '');
     const badge = sharedBadge ? `<p class="craftedBadge"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M5 5h14v10H10l-4 4v-4H5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>${escape(sharedBadge)}</p>` : '';
     const craftedHero = `<header class="featureDetailPanel featureDetailHero craftedHero" data-purchase-stage="awareness">${art}<div class="featureDetailBody">${material ? '' : `<p class="fortuneCategory">${escape(detail.category || detail.title)}</p>`}<${heading}>${escape(hook || detail.title)}</${heading}>${detail.description ? `<p data-cms-record="description">${escape(detail.description)}</p>` : ''}${detail.edition ? `<p class="fortuneEdition">${escape(detail.edition)}</p>` : ''}${badge}<div data-fortune-hero-action>${heroActionHtml || prompt}</div></div></header>`;
-    if (summary) return `<article class="featureVisualDetail" data-fortune-theme="${theme}"${material ? ` data-fortune-material="${material}"` : ''} data-crafted-introduction data-detail-summary>${craftedHero}${priceOptions}${summaryBenefits}${detail.consultationGuide ? renderConsultationSampleGuide(detail.consultationGuide, {headingLevel: Number(heading.slice(1)), part: 'lead'}) : renderSample(detail, heading)}${promise}${more((detail.consultationGuide ? renderConsultationSampleGuide(detail.consultationGuide, {headingLevel: Number(heading.slice(1)), part: 'rest'}) : '') + renderCraftedEditions(crafted, heading, sharedBadge) + faq)}${share}</article>`;
+    if (summary) return `<article class="featureVisualDetail" data-fortune-theme="${theme}"${material ? ` data-fortune-material="${material}"` : ''} data-crafted-introduction data-detail-summary>${craftedHero}${priceOptions}${summaryBenefits}${detail.consultationGuide ? renderConsultationSampleGuide(detail.consultationGuide, {headingLevel: Number(heading.slice(1)), part: 'lead'}) : renderSample(detail, heading)}${basis}${promise}${noticeBundle}${more((detail.consultationGuide ? renderConsultationSampleGuide(detail.consultationGuide, {headingLevel: Number(heading.slice(1)), part: 'rest'}) : '') + renderCraftedEditions(crafted, heading, sharedBadge, !noticeBundle) + faq)}${share}</article>`;
     return `<article class="featureVisualDetail" data-fortune-theme="${theme}"${material ? ` data-fortune-material="${material}"` : ''} data-crafted-introduction>${craftedHero}${detail.consultationGuide ? renderConsultationSampleGuide(detail.consultationGuide, {headingLevel: Number(heading.slice(1))}) : ""}${renderCraftedEditions(crafted, heading, sharedBadge)}${detail.consultationGuide ? "" : renderSample(detail, heading)}${priceOptions}${benefits}${faq}${share}</article>`;
   }
   const plainHero = `<header data-purchase-stage="awareness" class="featureDetailPanel featureDetailHero">${portrait || (hero ? `<img class="featureDetailArt" src="${escape(hero)}"${srcset ? ` srcset="${srcset}" sizes="(max-width: 699px) 100vw, 720px"` : ''} width="${Number(detail.imageWidth) || 960}" height="${Number(detail.imageHeight) || 540}" alt="${escape(detail.imageAlt || `${detail.title}의 이야기를 담은 일러스트`)}" loading="eager" decoding="async" fetchpriority="high">` : '')}<div class="featureDetailBody">${material ? '' : `<p class="fortuneCategory">${escape(detail.category || detail.title)}</p>`}<${heading}>${escape(hook)}</${heading}><p data-cms-record="description">${escape(detail.description)}</p>${detail.edition ? `<p class="fortuneEdition">${escape(detail.edition)}</p>` : ''}<div data-fortune-hero-action>${heroActionHtml || prompt}</div></div></header>`;
-  if (summary) return `<article class="featureVisualDetail" data-fortune-theme="${theme}"${material ? ` data-fortune-material="${material}"` : ''} data-detail-summary>${plainHero}${priceOptions}${summaryBenefits}${detail.consultationGuide ? renderConsultationSampleGuide(detail.consultationGuide, {headingLevel: Number(heading.slice(1)), part: 'lead'}) : renderSample(detail, heading)}${promise}${more((detail.consultationGuide ? renderConsultationSampleGuide(detail.consultationGuide, {headingLevel: Number(heading.slice(1)), part: 'rest'}) : '') + renderContents(detail, heading) + renderFounder(detail.founder, heading) + questionList + method + renderStory(detail.storySections?.[0], heading) + renderStory(detail.storySections?.[1], heading) + trust + faq + related)}${share}</article>`;
+  if (summary) return `<article class="featureVisualDetail" data-fortune-theme="${theme}"${material ? ` data-fortune-material="${material}"` : ''} data-detail-summary>${plainHero}${priceOptions}${summaryBenefits}${detail.consultationGuide ? renderConsultationSampleGuide(detail.consultationGuide, {headingLevel: Number(heading.slice(1)), part: 'lead'}) : renderSample(detail, heading)}${basis}${promise}${noticeBundle}${more((detail.consultationGuide ? renderConsultationSampleGuide(detail.consultationGuide, {headingLevel: Number(heading.slice(1)), part: 'rest'}) : '') + renderContents(detail, heading) + renderFounder(detail.founder, heading) + questionList + method + renderStory(detail.storySections?.[0], heading) + renderStory(detail.storySections?.[1], heading) + (noticeBundle ? '' : trust) + faq + related)}${share}</article>`;
   return `<article class="featureVisualDetail" data-fortune-theme="${theme}"${material ? ` data-fortune-material="${material}"` : ''}>${plainHero}${detail.consultationGuide ? renderConsultationSampleGuide(detail.consultationGuide, {headingLevel: Number(heading.slice(1))}) : renderSample(detail, heading)}${priceOptions}${benefits}${renderContents(detail, heading)}${renderFounder(detail.founder, heading)}${questionList}${method}${renderStory(detail.storySections?.[0], heading)}${renderStory(detail.storySections?.[1], heading)}${trust}${faq}${related}${share}</article>`;
 }
 

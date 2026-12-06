@@ -360,8 +360,16 @@ test('summary sheet puts value, receives, one example and the paid promise befor
     const detail = JSON.parse(fs.readFileSync(`public/feature-details/${slug}.json`, 'utf8'));
     const full = JSDOM.fragment(renderFeatureDetailPanels(detail, { conversionPrompt: true }));
     const doc = JSDOM.fragment(renderFeatureDetailPanels(detail, { conversionPrompt: true, summary: true }));
-    const order = [...doc.querySelector('article').children].map(node => node.matches('details') ? 'more' : node.matches('header') ? 'hero' : node.classList.contains('fortuneBenefits') ? 'receives' : node.matches('.consultation-guide,.fortuneSample') ? 'example' : node.classList.contains('featureDetailPromise') ? 'promise' : node.classList.contains('fortunePriceOptions') ? 'price' : node.matches('[data-feature-share-section]') ? 'share' : 'other');
-    assert.deepEqual(order.filter(name => name !== 'price'), ['hero', 'receives', 'example', 'promise', 'more', 'share'], slug);
+    const order = [...doc.querySelector('article').children].map(node => node.matches('details') ? 'more' : node.matches('header') ? 'hero' : node.classList.contains('fortuneBenefits') ? 'receives' : node.matches('.consultation-guide,.fortuneSample') ? 'example' : node.classList.contains('featureDetailPromise') ? 'promise' : node.classList.contains('featureDetailBasis') ? 'basis' : node.classList.contains('featureDetailNotice') ? 'notice' : node.classList.contains('fortunePriceOptions') ? 'price' : node.matches('[data-feature-share-section]') ? 'share' : 'other');
+    // 꿀꿀 상세 틀(Phase 4): ① 표지 → ② 가격 → ③ 받는 것 → ④ 예시 → ⑤ 근거 → ⑥ 결제부터 결과까지 → ⑧ 고지 한 묶음 → 더 보기.
+    assert.deepEqual(order.filter(name => name !== 'price'), detail.basis ? ['hero', 'receives', 'example', 'basis', 'promise', 'notice', 'more', 'share'] : ['hero', 'receives', 'example', 'promise', 'notice', 'more', 'share'], slug);
+    assert.ok(detail.basis, slug + ': basis paragraph is sourced');
+    assert.ok(doc.querySelector('.fortuneBenefits .featureDetailReceipt'), slug + ': receipt line (분량·형식·재열람·PDF)');
+    // 고지는 한 묶음에만: 신뢰 문장 + AI 생성 고지가 같은 자리에 있고, 접힌 상담 카드는 같은 고지를 다시 그리지 않는다.
+    const bundle = doc.querySelector('.featureDetailNotice');
+    assert.ok(bundle.querySelector('.featureDetailTrustLine')?.textContent.includes('명리학자'), slug);
+    assert.match(bundle.textContent, /AI가 생성|AI가 작성|AI 작성/, slug);
+    assert.equal(doc.querySelectorAll('.craftedDetailNotice').length, 0, slug + ': edition notices fold into the bundle');
     assert.ok(doc.querySelectorAll('.fortuneBenefits li').length >= 3 && doc.querySelectorAll('.fortuneBenefits li').length <= 5, slug);
     assert.equal(doc.querySelector('.featureDetailPromise').textContent, PAID_DELIVERY_PROMISE);
     assert.ok(doc.querySelector('[data-feature-conversion-request]'), slug);

@@ -1,15 +1,15 @@
 {
  "detail/animal-destiny.json": {
-  "input": "b1ba73d5b42210cb",
-  "output": "8b0f9acc8ff734ba"
+  "input": "6c50e67c79e9a472",
+  "output": "63ec824781382820"
  },
  "detail/animal-totem.json": {
-  "input": "6d872cdba06d16b2",
-  "output": "68682e06218622cd"
+  "input": "7177a1fdcca494b6",
+  "output": "dd19477ac3c4509a"
  },
  "detail/astrology-ai.json": {
-  "input": "218a8d2a88f0af9e",
-  "output": "8d7a509ca91b8b56"
+  "input": "667f01e097c626aa",
+  "output": "1c06077ee9a62018"
  },
  "detail/astrology-flower.json": {
   "input": "2c16c5f3cb4d6cd4",
@@ -20,20 +20,20 @@
   "output": "a8ec923cf720d110"
  },
  "detail/bias-destiny.json": {
-  "input": "cf20af65845044fc",
-  "output": "a4570053d6510933"
+  "input": "11c9b10c1d9e94b6",
+  "output": "5f5af933bf7d56da"
  },
  "detail/cosmic-soul-meditation.json": {
   "input": "edc43491cbdb1255",
   "output": "6c7c8f1f538b9229"
  },
  "detail/daily-fortune.json": {
-  "input": "c8de7f2782feab7c",
-  "output": "d16a567c7a187e37"
+  "input": "e914359381561dc3",
+  "output": "e91b0f8c31661a59"
  },
  "detail/destiny-compass.json": {
-  "input": "2bb0916ef7399d35",
-  "output": "0dc62ba8b3b53247"
+  "input": "748175334f2258b4",
+  "output": "8f65b5521696e2bf"
  },
  "detail/destiny-flower.json": {
   "input": "47044e8c95f41087",
@@ -44,39 +44,39 @@
   "output": "f51925bcc6c0016f"
  },
  "detail/dream-psycho-analysis.json": {
-  "input": "91723a2902ef9ccf",
+  "input": "905d1890be9647ab",
   "output": "d77da68a2275ae5d"
  },
  "detail/dream.json": {
-  "input": "3cd6c10215ae7f26",
-  "output": "6eb7a4995ffc0930"
+  "input": "da3b6fa54979f806",
+  "output": "20588c59b7bef769"
  },
  "detail/face-reading.json": {
   "input": "0bf51c567e7ac65d",
   "output": "237741656849ba26"
  },
  "detail/famous-saju.json": {
-  "input": "c3df1442a571d29d",
+  "input": "7da615418595df56",
   "output": "2b8068e2049b23a2"
  },
  "detail/fortune-chat.json": {
-  "input": "8d7dc48fe117030f",
-  "output": "2464efe9c652d39a"
+  "input": "715aa5478bb77ab4",
+  "output": "6d3440c907970066"
  },
  "detail/fortune-tea-house.json": {
-  "input": "dffb170ba55c0961",
-  "output": "d71806d05f12cc54"
+  "input": "e0c72b4826b01369",
+  "output": "60ca95e46aed4371"
  },
  "detail/fusion-fortune.json": {
-  "input": "3c9c275ae9fd0419",
-  "output": "91b76ab0f926477f"
+  "input": "51c4852f810eb277",
+  "output": "f0a19d10b6bfddbe"
  },
  "detail/geomancy-oracle.json": {
-  "input": "960b3e815beeeead",
+  "input": "01d1c9a347e9e498",
   "output": "45bf034b870b662a"
  },
  "detail/human-design.json": {
-  "input": "c7e52a7b54575f7b",
+  "input": "b80d0201637a92ee",
   "output": "f60726fa0eed05d9"
  },
  "detail/ifa-oracle.json": {
@@ -84,55 +84,55 @@
   "output": "674085e25b30d6fe"
  },
  "detail/juyuk-turtle.json": {
-  "input": "190ebf05a3b101fa",
-  "output": "93a5573b28bafda8"
+  "input": "8fb300a0cfc82268",
+  "output": "90d2cbf1660dd1f8"
  },
  "detail/karma-destiny-ai.json": {
-  "input": "b787863046ab2426",
-  "output": "9c3fe9cc418f77ba"
+  "input": "8be27d8036ad7021",
+  "output": "9f20953ed37dc6cb"
  },
  "detail/kemet-oracle.json": {
   "input": "f01a096241cbcb13",
   "output": "79ab059ade5d1b96"
  },
  "detail/life-book-ai.json": {
-  "input": "5b67670e4e361640",
-  "output": "2f8a90c760701f05"
+  "input": "a57bedd5f6a43dae",
+  "output": "5c92727cd92e1d61"
  },
  "detail/love-secret-ai.json": {
-  "input": "3c5ed101592a729d",
-  "output": "e372d8239abdd198"
+  "input": "29b2071def44d201",
+  "output": "aa256e6efcc2d459"
  },
  "detail/love-simulation.json": {
   "input": "ecd29f629663e340",
   "output": "1e5a85ecbf6457f6"
  },
  "detail/luck-sync-diary.json": {
-  "input": "8bd6075ba46fafbf",
+  "input": "e858d09df2aafb82",
   "output": "987d3f24bf9a25a2"
  },
  "detail/manse.json": {
-  "input": "5fc2828e4d641af5",
+  "input": "af7c62aa98427013",
   "output": "5b6293ee45ae666a"
  },
  "detail/master-love-codex.json": {
-  "input": "495e6712018153d4",
-  "output": "49d77afcc6181be4"
+  "input": "50e7df741f131362",
+  "output": "42b68cf2fce2dab4"
  },
  "detail/maya.json": {
-  "input": "d2ec8296572ce4d1",
+  "input": "97d1bf788270d459",
   "output": "9f22565c3367fd79"
  },
  "detail/mbti-animal-compat.json": {
-  "input": "1cf4320b0004cf38",
-  "output": "0bf54cdb0e0b98be"
+  "input": "b78825a9a1e502d5",
+  "output": "74047957950b5d70"
  },
  "detail/music.json": {
-  "input": "151f37cefb3fcaab",
+  "input": "d2f56de5d81e241f",
   "output": "14be53d03dbc634a"
  },
  "detail/nakshatra-ai.json": {
-  "input": "fb9dcd209681a408",
+  "input": "53ef13ac63f5a386",
   "output": "8a4d95022c97f6d0"
  },
  "detail/nakshatra-compat.json": {
@@ -140,51 +140,51 @@
   "output": "8921567a2a0d4a62"
  },
  "detail/nakshatra-muhurta.json": {
-  "input": "8b7ed119de9ad151",
-  "output": "bf7303b301884277"
+  "input": "304893be56473edb",
+  "output": "0ee2b75ecfb628b2"
  },
  "detail/nakshatra-vvip-codex.json": {
-  "input": "9fa0eadcd62d3686",
-  "output": "0c13f7725e060daa"
+  "input": "a89006de1220dd4d",
+  "output": "f5316c836eba47eb"
  },
  "detail/nakshatra.json": {
-  "input": "54dd1406eec44876",
-  "output": "3a273f0caadca517"
+  "input": "2fc164b09bb99749",
+  "output": "7de0525d1de4fd0e"
  },
  "detail/naming-ai.json": {
-  "input": "b79c80093a1b06f3",
+  "input": "ca9ee72e79e5d925",
   "output": "dba3f8f1fd9d361e"
  },
  "detail/neo-operation-room.json": {
-  "input": "b42d56f9f246b28f",
-  "output": "942fa5c9873d0ab6"
+  "input": "eb59c05dd5102643",
+  "output": "06a50834ee16cf34"
  },
  "detail/neville-meditation.json": {
   "input": "c44d972dd44e16c3",
   "output": "a8942105428f69f3"
  },
  "detail/new-year-ai.json": {
-  "input": "2d0e7b0c52ba4c18",
-  "output": "6014ad89c99cfe8c"
+  "input": "f4022d779500846c",
+  "output": "e7773d93d8cd3620"
  },
  "detail/novel.json": {
-  "input": "e42d5dcdf71f2034",
+  "input": "81867e053d4f8176",
   "output": "4efe911c59aeeb98"
  },
  "detail/olympus-oracle.json": {
-  "input": "6014520832123e57",
-  "output": "c9695b5957682428"
+  "input": "ad1105da0b5b8eb3",
+  "output": "7af383473607f91d"
  },
  "detail/omikuji.json": {
-  "input": "581be2ea66da5b90",
-  "output": "e03b9f3b197f39b5"
+  "input": "c4e0e7a8e0e43d46",
+  "output": "7b9435d92b06ba88"
  },
  "detail/palm-reading.json": {
-  "input": "ab5d46e62b774fe3",
+  "input": "144c1cc7c8a93a1d",
   "output": "0ebb4b85948ee2d6"
  },
  "detail/physiognomy.json": {
-  "input": "6a6f15eed7b384be",
+  "input": "ee8d63ef17b1cb96",
   "output": "4633dd042d67f2c4"
  },
  "detail/psychotest.json": {
@@ -196,24 +196,24 @@
   "output": "d7dfd3ec3785830a"
  },
  "detail/saju-guardian.json": {
-  "input": "58bac2144dc57e6f",
+  "input": "4c2b78ea5541d760",
   "output": "8e15a2487fcfc14b"
  },
  "detail/saju-sibyl.json": {
-  "input": "c958896cb025a35c",
+  "input": "53044bc02c201673",
   "output": "80ac05c943294108"
  },
  "detail/saju.json": {
-  "input": "cb92a8541eeecab4",
-  "output": "370abde7f6677c14"
+  "input": "dc6afc93bfe14387",
+  "output": "4334ab1c3e6b1b88"
  },
  "detail/stonehenge-runes.json": {
-  "input": "ca87f865916203d5",
-  "output": "e7d1ab8b8cedae4b"
+  "input": "9d120dbeb59cc941",
+  "output": "a42a39b7b5af6c56"
  },
  "detail/sukuyo-compatibility-ai.json": {
-  "input": "b2ce48ed54d0cb05",
-  "output": "7e25f6918a4dd04a"
+  "input": "a0ad649fb4395507",
+  "output": "c75f8c0575d51e1b"
  },
  "detail/sukuyo-flower.json": {
   "input": "9a1edf33aef3dcb1",
@@ -228,64 +228,64 @@
   "output": "f83c89dc3e8c5051"
  },
  "detail/tarot-celestial-harmony.json": {
-  "input": "01b02c5f01095fc6",
+  "input": "2d18c51da8526dd9",
   "output": "3b288ee1c28e56d5"
  },
  "detail/tarot-crystal-soul.json": {
-  "input": "4de35a86540291cc",
-  "output": "7cebfb2522ecad17"
+  "input": "c37d06b6db42eeaf",
+  "output": "fcc2d4f1febafaf0"
  },
  "detail/tarot-ijik.json": {
-  "input": "3955609c16a1d95f",
-  "output": "5b383358d60b274b"
+  "input": "8ed5eeb190c6b2fa",
+  "output": "feba829f895c6bac"
  },
  "detail/tarot-love-relationship.json": {
-  "input": "adfa1fa065f25a4d",
+  "input": "dc4673818a9d552f",
   "output": "81dd37cdd45a1528"
  },
  "detail/tarot-mindscan.json": {
-  "input": "9089f4f2c60b2269",
+  "input": "01148b92f1141609",
   "output": "a67d736868fd9cc9"
  },
  "detail/tarot-numerology.json": {
-  "input": "e18556ec8e7ae61e",
-  "output": "f6afea0b2c45c537"
+  "input": "be251cfdc3c763cb",
+  "output": "a06510c61dbeff32"
  },
  "detail/tarot-prompt-maker.json": {
-  "input": "e9b5f83b5319eb62",
-  "output": "95b2798450283d5d"
+  "input": "33ba3a63dcbca044",
+  "output": "39f8c99adf9bef0c"
  },
  "detail/tarot-reunion.json": {
-  "input": "9725a02578d338fd",
-  "output": "d201d0b4fca70071"
+  "input": "25ab6384ed961e6b",
+  "output": "c3d50d5a2085e186"
  },
  "detail/tarot-year-fortune.json": {
-  "input": "f8acdc6bc0afa7fa",
-  "output": "8f93f3a6502489e9"
+  "input": "e3e474e4bd5026e1",
+  "output": "574353860a97fa12"
  },
  "detail/tarot.json": {
-  "input": "ab288229625886c7",
+  "input": "041f576af69b0a7a",
   "output": "c33613b32b63d528"
  },
  "detail/today-hub.json": {
-  "input": "e2d4e7a843fc5adb",
-  "output": "c573d697bae3bdff"
+  "input": "a9507ebc492bead0",
+  "output": "de2bf7f130c1c4ad"
  },
  "detail/vedic-ai.json": {
-  "input": "b1e8975413660814",
-  "output": "70c3fc7a6a7803e4"
+  "input": "27c25b2b4d63974a",
+  "output": "f3b0dca429bc8a84"
  },
  "detail/vedic.json": {
   "input": "3271c1d2de0b184e",
   "output": "71073922e65f137a"
  },
  "detail/yoga-guru.json": {
-  "input": "3f0e5647541cfc4d",
+  "input": "45fb944e3446ab5a",
   "output": "2a0e25916dce8821"
  },
  "detail/ziwei-ai.json": {
-  "input": "6e6e8b394b3e4859",
-  "output": "4d5cc8586c28f331"
+  "input": "007bbde322b29411",
+  "output": "efc5c8da01e5ff6d"
  },
  "detail/ziwei-flower.json": {
   "input": "423406b994716ea5",
@@ -360,8 +360,8 @@
   "output": "6104273972739d5f"
  },
  "crafted/astrology-expert": {
-  "input": "af461af9742a3c1d",
-  "output": "f886f21f16f1cca5"
+  "input": "1184bb238e0cb2a5",
+  "output": "a4da67dee6df59ce"
  },
  "crafted/career-transition-tarot": {
   "input": "21fc38b4714ab6bf",
@@ -372,28 +372,28 @@
   "output": "dfe9b19f8e906b46"
  },
  "crafted/chat-engine-neo": {
-  "input": "0fda7ad3acbbd484",
-  "output": "41fe2fc92c0da05e"
+  "input": "a675191137bba9bc",
+  "output": "dc9dc9daef385b41"
  },
  "crafted/chat-engine-yeoni": {
-  "input": "27b2316f63af7ec2",
-  "output": "257de1b2ff2246fd"
+  "input": "9e30578e107d2f0b",
+  "output": "48051b77cdf2184b"
  },
  "crafted/chat-neo": {
-  "input": "5425be705e4faec6",
-  "output": "ea8b76264f4a50d0"
+  "input": "e21bf0fac280fd29",
+  "output": "cc228364e36fdd64"
  },
  "crafted/chat-yeoni": {
-  "input": "56dabfbae293fec6",
-  "output": "4baa5efcce2547e9"
+  "input": "cec7baaf9791833e",
+  "output": "b5b039e3137fca3a"
  },
  "crafted/compass-crossroads": {
   "input": "9cd4eaa965050cc1",
   "output": "255d156812566e76"
  },
  "crafted/compass-deep-report": {
-  "input": "a5808933c23e718d",
-  "output": "532c8e4e8879cc6c"
+  "input": "216805bd91064f97",
+  "output": "535d20b71f46e718"
  },
  "crafted/compass-future-sim": {
   "input": "2a03b59c1f5308aa",
@@ -420,8 +420,8 @@
   "output": "4c75d9350a42db93"
  },
  "crafted/dream-psycho": {
-  "input": "50541989ffd47669",
-  "output": "0518b3839d802011"
+  "input": "5cc9abfc7d48d44d",
+  "output": "4cee0449ccf26356"
  },
  "crafted/energy-travel": {
   "input": "c8cb2c7c50f70b18",
@@ -436,8 +436,8 @@
   "output": "b0050cc9826bc4bc"
  },
  "crafted/fusion-fortune": {
-  "input": "a5629783df18840b",
-  "output": "b4ed0b07b1a83514"
+  "input": "178b3a10505cdedf",
+  "output": "046bebc48b1255b7"
  },
  "crafted/geomancy-oracle": {
   "input": "fdeb16f286ec33ec",
@@ -464,20 +464,20 @@
   "output": "b77af6d3efedddea"
  },
  "crafted/karma-destiny": {
-  "input": "6f75844d02909c7e",
-  "output": "17160f451d8c02d0"
+  "input": "7896cef231cd4288",
+  "output": "d50ac6b3eea01b99"
  },
  "crafted/kemet-oracle": {
   "input": "45ea2fe5fc2e416e",
   "output": "8b32603a50215310"
  },
  "crafted/life-book": {
-  "input": "1c880c9faeed8740",
-  "output": "28a537a1527cbdc1"
+  "input": "b02bb81bc747c7c2",
+  "output": "9a6fe4d98bec8f0b"
  },
  "crafted/life-fortune": {
-  "input": "28e6f9738974fe65",
-  "output": "0bc923deba18c96a"
+  "input": "e3a3ba42f4d5cf9c",
+  "output": "2a5d9ce71ded4033"
  },
  "crafted/life-skill-tree": {
   "input": "3e76b04ee3f4b3fa",
@@ -492,16 +492,16 @@
   "output": "ad87663d5e336841"
  },
  "crafted/love-secret": {
-  "input": "6963bf71afa67966",
-  "output": "ab214013503862ea"
+  "input": "109dd4286c9ab2ae",
+  "output": "c542243503ea5b29"
  },
  "crafted/master-love-codex": {
-  "input": "4394b55fd20123c3",
-  "output": "f3a7f3279952d1fe"
+  "input": "d4b2cbe92969ed08",
+  "output": "c66fed95b3c23b65"
  },
  "crafted/master-love-codex-compat": {
-  "input": "591a7ab51a6046da",
-  "output": "349a1f5a2d3f2567"
+  "input": "3db28dcf44c57618",
+  "output": "afcf1d03e713d7c6"
  },
  "crafted/maya-prompt": {
   "input": "9a199d15c281d9b2",
@@ -524,8 +524,8 @@
   "output": "379b11a0590f1ac5"
  },
  "crafted/nakshatra-compat": {
-  "input": "7a6514aaa57b80d7",
-  "output": "e7573eaf62f6aaa2"
+  "input": "0cd16b96585d035d",
+  "output": "d1af58fb126f6c58"
  },
  "crafted/nakshatra-dasha": {
   "input": "33e9656be615e624",
@@ -536,8 +536,8 @@
   "output": "ceceb6b616534e5f"
  },
  "crafted/nakshatra-muhurta": {
-  "input": "6f63b2177c2124ee",
-  "output": "10909d97de9b4ee8"
+  "input": "3aefc6866c83b9e2",
+  "output": "5b7072e20906f2b4"
  },
  "crafted/nakshatra-vvip": {
   "input": "4468b5f0136fef55",
@@ -548,24 +548,24 @@
   "output": "a34a01813fe5e14a"
  },
  "crafted/neo-operation-room": {
-  "input": "0e8c78f063c86728",
-  "output": "ae59f8e7f64e49a5"
+  "input": "34d9b96f8b884162",
+  "output": "3c8430dfc7b896bf"
  },
  "crafted/neville-meditation": {
   "input": "d8ad2841f66a1c94",
   "output": "9633462bea2cdb53"
  },
  "crafted/new-year-expert": {
-  "input": "4cfe1b7b8cdd4eab",
-  "output": "62940752f3040180"
+  "input": "9fc7234f923407ea",
+  "output": "5ecdf3907a7057fd"
  },
  "crafted/numerology-tarot": {
   "input": "72eae0cbe51d58a8",
   "output": "7b66f117fcb1d4bf"
  },
  "crafted/olympus-oracle": {
-  "input": "8ae50d68b1f2edfb",
-  "output": "a7ff48fdd20620d6"
+  "input": "c50168439d4b4619",
+  "output": "2654a3c925006233"
  },
  "crafted/palm-reading": {
   "input": "57bcc059e646dd2f",
@@ -592,8 +592,8 @@
   "output": "80c48049e0744632"
  },
  "crafted/physiognomy-pastlife": {
-  "input": "008b8b3ab5f61b9c",
-  "output": "5e7beafe95eec99e"
+  "input": "4aa77d015691df71",
+  "output": "8e0cb6727bda133a"
  },
  "crafted/quantum-saju": {
   "input": "93dd2127e67b7716",
@@ -604,7 +604,7 @@
   "output": "a495dc7573dd6a89"
  },
  "crafted/relationship-boundary-test": {
-  "input": "638f5b1241146a13",
+  "input": "c4c457492771916f",
   "output": "08a3bb65861a6edc"
  },
  "crafted/reunion-tarot": {
@@ -632,16 +632,16 @@
   "output": "10c17919f86bac19"
  },
  "crafted/saju-compatibility": {
-  "input": "d8a41ce235c8edc9",
-  "output": "7ba8047325d64c09"
+  "input": "5a751c9d221cb159",
+  "output": "a26da8437a7f79b4"
  },
  "crafted/saju-daewun": {
   "input": "b85e38113bdc329a",
   "output": "e22b2c2f46b851d8"
  },
  "crafted/saju-guardian": {
-  "input": "0da07ee32e4aa7c5",
-  "output": "bd159aa753e712e6"
+  "input": "4c240ea8a4ec394d",
+  "output": "55754f20265509da"
  },
  "crafted/saju-question-ai": {
   "input": "a45c772aebc71919",
@@ -668,8 +668,8 @@
   "output": "3076f23a471472db"
  },
  "crafted/sukuyo-compatibility-expert": {
-  "input": "39460aa1cb2f0ca6",
-  "output": "c2ffd9d1979f6ced"
+  "input": "8798ccdae8e84d33",
+  "output": "def88b111bb180ba"
  },
  "crafted/sukuyo-compatibility-precision": {
   "input": "9bf397595b090c0b",
@@ -692,40 +692,40 @@
   "output": "5093fdbe297ca185"
  },
  "crafted/tarot-oracle-context": {
-  "input": "9d3b41f4b545efa2",
-  "output": "cbf66a3ca7754a2b"
+  "input": "57b7112649e6cd1e",
+  "output": "89bde09252056201"
  },
  "crafted/tarot-oracle-depth": {
-  "input": "30361fa6277f305a",
-  "output": "7dc20694148c1ee4"
+  "input": "30e9475adb88d13e",
+  "output": "0f8b059a1de4f6ef"
  },
  "crafted/tarot-oracle-focus": {
-  "input": "e716c6978ad640dd",
-  "output": "a4e2988390b69891"
+  "input": "d997098c9dee4cac",
+  "output": "c5ff228cac777613"
  },
  "crafted/tarot-oracle-horizon": {
-  "input": "07752237c60a78e7",
-  "output": "5ea290751f860e00"
+  "input": "3fc74316201f7c95",
+  "output": "d91328263fd33062"
  },
  "crafted/tea-saju": {
-  "input": "7234ccaf036a51bb",
-  "output": "e279059b4bb035b5"
+  "input": "6297f0936251d2d4",
+  "output": "4cb041248269c818"
  },
  "crafted/tea-saju-compat": {
-  "input": "7ccdc358ff209e50",
-  "output": "762d4f1ba9dbf734"
+  "input": "4fc1505c54fb5f72",
+  "output": "dff6d5ead3fb12c4"
  },
  "crafted/tea-sukuyo": {
-  "input": "ad71d51b694ba758",
-  "output": "dd009183aeb91653"
+  "input": "0694c9b943c20c48",
+  "output": "e4b877c0716a6e23"
  },
  "crafted/tea-tarot-five": {
-  "input": "e33b0a014fdd8a03",
-  "output": "caf265a95f7997e4"
+  "input": "2c49e5860353abf2",
+  "output": "2f7da9c7933ffc06"
  },
  "crafted/tea-tarot-three": {
-  "input": "e9d87134a364e8b9",
-  "output": "dd94b5360488c06a"
+  "input": "a78d79a3436bbbc9",
+  "output": "aefc70357379c642"
  },
  "crafted/teto-egen-deep": {
   "input": "005d57e49fc372a2",
@@ -740,8 +740,8 @@
   "output": "3f0c887fe2a9544f"
  },
  "crafted/vedic-expert": {
-  "input": "2f03ef3cd031f865",
-  "output": "0167e59c769406c4"
+  "input": "854da5bfa65ea204",
+  "output": "d30128f02899b734"
  },
  "crafted/vedic-prashna-prompt": {
   "input": "734947e2ad2b6e2a",
@@ -756,124 +756,124 @@
   "output": "bcad2ebe5bbb46cb"
  },
  "crafted/yeongnyangi-astrology-flounder": {
-  "input": "4e61b35e01be735b",
-  "output": "3e4167b7159c39c8"
+  "input": "77413c7324d9a410",
+  "output": "3b8e638c2c8b143a"
  },
  "crafted/yeongnyangi-astrology-mackerel": {
-  "input": "86337b28b1f10e36",
-  "output": "5ade2b5ba6800e6d"
+  "input": "8350122c4e76099e",
+  "output": "6fad376380d50e93"
  },
  "crafted/yeongnyangi-astrology-salmon": {
-  "input": "71815d11c20e8f47",
-  "output": "15493fb14f69ad4a"
+  "input": "06b365743c2f447f",
+  "output": "cd052cc1b906c91b"
  },
  "crafted/yeongnyangi-astrology-tuna": {
-  "input": "79c328e5a349ff4a",
-  "output": "542bc4fe873d32d2"
+  "input": "797641d47b18c2ba",
+  "output": "d0146cebadfafd28"
  },
  "crafted/yeongnyangi-fusion-all": {
-  "input": "93308e0cca84d884",
-  "output": "cf408b0ce06b5688"
+  "input": "2f77dffc59446ba9",
+  "output": "51ee321ed3fa41f0"
  },
  "crafted/yeongnyangi-fusion-astrology-tarot": {
-  "input": "9188ce1216be3ca8",
-  "output": "fcb7cca0f4f556a6"
+  "input": "44ac332430af2877",
+  "output": "a2a1496fc52b3a94"
  },
  "crafted/yeongnyangi-fusion-saju-ziwei": {
-  "input": "f871ca45925c5a06",
-  "output": "763f0ca4e0d6fb04"
+  "input": "f6b40b480cdfa6e6",
+  "output": "df121b9578454b75"
  },
  "crafted/yeongnyangi-fusion-sukuyo-vedic": {
-  "input": "a3eea6d2dd6d6db9",
-  "output": "fb4951798f13f1a9"
+  "input": "07a6771458e54344",
+  "output": "bb95954f56c1e152"
  },
  "crafted/yeongnyangi-overview": {
-  "input": "329391f75682c601",
-  "output": "570bddb6e33ff26c"
+  "input": "8a4d65e75b83d171",
+  "output": "c23b70cfaaf37215"
  },
  "crafted/yeongnyangi-prashna": {
   "input": "3e61d524fbba38c2",
   "output": "ba6ced3c6df01aec"
  },
  "crafted/yeongnyangi-saju-flounder": {
-  "input": "3f1dcf5d3a4282de",
-  "output": "e2671738641f9c74"
+  "input": "7b0e68f2ca052115",
+  "output": "be3c7729dcba2957"
  },
  "crafted/yeongnyangi-saju-mackerel": {
-  "input": "4684265d0624a68a",
-  "output": "044476f9e368f69a"
+  "input": "1fcb40a7a4470e85",
+  "output": "a19098099a9e8407"
  },
  "crafted/yeongnyangi-saju-salmon": {
-  "input": "c42484e736f996be",
-  "output": "e4a1bef137425ce1"
+  "input": "49ebe22ba1bb3186",
+  "output": "1ac52bab97c1d4a4"
  },
  "crafted/yeongnyangi-saju-tuna": {
-  "input": "caa558ffaa51c478",
-  "output": "688f4dc6649a0744"
+  "input": "8e5db70625353c3b",
+  "output": "e1ec22bcfb672736"
  },
  "crafted/yeongnyangi-sukuyo-flounder": {
-  "input": "7b90262ca2175534",
-  "output": "5e10ae3c96f6e292"
+  "input": "e37851e5e02cd8cc",
+  "output": "431c09f57e933c27"
  },
  "crafted/yeongnyangi-sukuyo-mackerel": {
-  "input": "020ed09efecfa092",
-  "output": "11dcb9a7c1a3c8c7"
+  "input": "89e2907f17cca0be",
+  "output": "6f629284880771a4"
  },
  "crafted/yeongnyangi-sukuyo-salmon": {
-  "input": "82db2d35acc4c5bb",
-  "output": "3a92c91d179d5df4"
+  "input": "5cef4ec2a124079e",
+  "output": "156aa6b21b5e8d10"
  },
  "crafted/yeongnyangi-sukuyo-tuna": {
-  "input": "591dcff6e52d2fcb",
-  "output": "fb4e05074d7f63bd"
+  "input": "cbb2260f66abc0e6",
+  "output": "91e651afdb3a3016"
  },
  "crafted/yeongnyangi-tarot-flounder": {
-  "input": "e0c579ad4d434e29",
-  "output": "9943dad9e6480020"
+  "input": "6634d84f40582d2d",
+  "output": "bee136d6da051fc1"
  },
  "crafted/yeongnyangi-tarot-mackerel": {
-  "input": "41b1f6784249f75b",
-  "output": "a6bfa615a5aa82fa"
+  "input": "baa626c7d94f820d",
+  "output": "1521863ca4058479"
  },
  "crafted/yeongnyangi-tarot-salmon": {
-  "input": "6c8026bf2a520c5b",
-  "output": "917d02e52e3ee32e"
+  "input": "611e358de9076980",
+  "output": "dcbea21d272f6c61"
  },
  "crafted/yeongnyangi-tarot-tuna": {
-  "input": "d21424e9aa139092",
-  "output": "06808ba236e83ddb"
+  "input": "ca56655ce7eeba2c",
+  "output": "6a53d95b00bdaf7f"
  },
  "crafted/yeongnyangi-vedic-flounder": {
-  "input": "a16f2b7f216f4431",
-  "output": "11c8b41b37516cad"
+  "input": "f87f12f486ef3d1d",
+  "output": "c958f9cb0139fec9"
  },
  "crafted/yeongnyangi-vedic-mackerel": {
-  "input": "0173a7dde731c1ed",
-  "output": "2da8e84dfb72d2b7"
+  "input": "61ef52a6cad6fd53",
+  "output": "4a1d07e5c7f7de6a"
  },
  "crafted/yeongnyangi-vedic-salmon": {
-  "input": "2c96b3ae123722d2",
-  "output": "3621f20c0225dfcd"
+  "input": "4a54866cd76e4deb",
+  "output": "0d02144b35c50124"
  },
  "crafted/yeongnyangi-vedic-tuna": {
-  "input": "03a3875ad511eda6",
-  "output": "8597374f59efe4a7"
+  "input": "c17e8871ec176104",
+  "output": "a14bb070a9cc4491"
  },
  "crafted/yeongnyangi-ziwei-flounder": {
-  "input": "0b3dd3ca6e1bd17b",
-  "output": "17bae26a8b848e04"
+  "input": "f7ad1a85848973f1",
+  "output": "dbe2d447a13778d1"
  },
  "crafted/yeongnyangi-ziwei-mackerel": {
-  "input": "e5fc8f3bcef2c0ea",
-  "output": "6f6d3ba2a81aab19"
+  "input": "533dcf355bd916d1",
+  "output": "c40ff4e979f4647a"
  },
  "crafted/yeongnyangi-ziwei-salmon": {
-  "input": "eab41a051fd79c05",
-  "output": "a41d9e19b291db35"
+  "input": "764e1caf71c0bb06",
+  "output": "6f946fc5f4ad872c"
  },
  "crafted/yeongnyangi-ziwei-tuna": {
-  "input": "13f2e21fc9d99431",
-  "output": "c568ba685b106c6e"
+  "input": "6a19bf41e3d3028a",
+  "output": "3834518b78fc6b11"
  },
  "crafted/ziwei-compatibility": {
   "input": "3f70af8250194137",
@@ -888,8 +888,8 @@
   "output": "5df1261fe3253401"
  },
  "crafted/ziwei-expert": {
-  "input": "abb577676c044a5e",
-  "output": "097d32f6a2006452"
+  "input": "8383261e4a5c9279",
+  "output": "6d316486c61533c1"
  },
  "crafted/ziwei-life-yearly": {
   "input": "9cf11904cfe14df9",

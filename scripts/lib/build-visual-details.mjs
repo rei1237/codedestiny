@@ -7,6 +7,8 @@ import sharp from 'sharp';
 import { loadTsModule } from './load-ts-module.mjs';
 import { extractObjectLiteral } from './feature-marketing-extract.mjs';
 import { applyDetailCopy } from '../../lib/cms/detail-copy.mjs';
+import { isFreeFortuneFeatureKey } from '../../js/core/free-fortune-policy.mjs';
+import { RECORD_SERVICES } from '../../lib/records/service-registry.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const cleanPath = value => String(value || '').replace(/\/+$/, '');
@@ -32,6 +34,7 @@ const discoveryOptions = {
   ],
 };
 let masterSource;
+let founderTrust;
 // Master copy is read from master-profiles.ts, never copied into a manifest; unknown keys fail the build.
 export function craftedMasters(manifest) {
   if (!manifest.masters) return undefined;
@@ -294,6 +297,17 @@ export function buildVisualDetails(html, book) {
     if (['book', 'letter'].includes(final.material)) {
       final.founder = { credential: founder.credential, method: founder.method };
     }
+    // 꿀꿀 상세 틀(2026-12-07 Phase 4): ③ 받는 것·⑤ 근거·⑧ 고지 묶음의 재료. 새 사실을 만들지 않고 이미 있는 정본에서만 모은다 —
+    // 장 수는 작성된 목차, 형식·재열람·PDF 는 상담 안내(result-samples.json)의 전달 문장, 근거는 풀이 방식 문단, 신뢰 문장은 founder.ts.
+    if (final.verification === 'verified' && final.accessType !== 'free' && !isFreeFortuneFeatureKey(final.featureKey)) {
+      final.trustLine = founder.detailTrust;
+      const counts = [...new Set(crafted.map(item => item.chapters?.length).filter(Boolean))].sort((a, b) => a - b);
+      const facts = String(final.consultationGuide?.delivery || '').split(/(?<=[.요다])\s+/).filter(line => /다시|PDF|저장|계정/.test(line) && !/예시|발췌|가상/.test(line));
+      if (counts.length || facts.length) final.receipt = { chapters: counts.length > 1 ? `${counts[0]}~${counts.at(-1)}` : String(counts[0] || ''), text: facts.join(' '), records: RECORD_SERVICES.some(service => service.featureKey && [final.featureKey, ...crafted.map(item => item.featureKey)].includes(service.featureKey)) };
+      const basis = final.method?.text || crafted.flatMap(item => item.panels || []).find(panel => ['editorial-2', 'approach'].includes(panel.id))?.text;
+      if (basis) final.basis = basis;
+      for (const item of crafted) if (!isFreeFortuneFeatureKey(item.featureKey)) item.trustLine = founder.detailTrust;
+    }
     // These inline wrappers are source evidence, never browser asset requests.
     if (['destiny-flower', 'astrology-flower', 'ziwei-flower', 'sukuyo-flower'].includes(record.slug)) {
       final.evidence = [...new Set(['js/core/index-inline-runtime.js', ...final.evidence])];
@@ -443,7 +457,7 @@ export async function writeVisualDetails(html, book) {
     const authored = fs.existsSync(authoredFile) ? JSON.parse(fs.readFileSync(authoredFile, 'utf8')) : null;
     // Editorial editions publish from the authored source, including resolved master identities.
     const manifest = authored?.layout === 'editorial'
-      ? { ...authored, masters: craftedMasters(authored) }
+      ? { ...authored, masters: craftedMasters(authored), ...(isFreeFortuneFeatureKey(authored.featureKey) ? {} : { trustLine: (founderTrust ||= loadTsModule('lib/brand/founder.ts').founder.detailTrust) }) }
       : JSON.parse(fs.readFileSync(file, 'utf8'));
     if (authored?.panels?.[0]?.src?.startsWith('/images/service-introductions/')) {
       manifest.panels[0] = { ...authored.panels[0] };
