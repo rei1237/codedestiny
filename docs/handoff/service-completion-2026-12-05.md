@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-06
-next: Phase 0 — 대표 6개 구매 여정·결제 후 42칸·5초 표를 재고 docs/ux-audit/2026-12-05-service-completion-phase0.md 를 커밋한다
+next: Phase 0 화면 기준선의 남은 D·E·B 를 채우고 source.md 와 합쳐 docs/ux-audit/2026-12-05-service-completion-phase0.md 를 커밋한다
 ---
 
 # 꿀꿀 운세 서비스 완성 (두 공간의 차별화 · 구매 여정 · 결제 후 전달 · 상세 · 마감)
@@ -13,7 +13,9 @@ next: Phase 0 — 대표 6개 구매 여정·결제 후 42칸·5초 표를 재�
 
 ## 지금 상태
 
-- 워크트리 `D:/Development/codedestiny-worktrees/service-completion-20261206-001147`, 브랜치 `wt/service-completion-20261206-001147`, 기준 `origin/main` 16858dd4b6.
+- 워크트리 `D:/Development/codedestiny-worktrees/service-completion-20261206-001147`, 브랜치 `wt/service-completion-20261206-001147`, 기준 `origin/main` 16858dd4b6. 마지막 커밋은 `git log --oneline -10` 으로 본다. **아직 한 번도 push 하지 않았다.**
+- 2026-12-06 낮, 사용량 한도로 세션을 넘긴다. 끝난 것: Phase 1 의 운영 재조회·재발 방지 3커밋, Phase 7. 하다 만 것: Phase 0 화면 기준선.
+- mock 개발 서버가 127.0.0.1:23417(웹)·23418(API)에서 아직 떠 있을 수 있다(이 작업이 띄운 것, 2026-12-06 확인 시 PID 24548·25196). 살아 있으면 그대로 쓰고, 죽었으면 워크트리에서 `MOCK_DEV_PORT=23417 MOCK_DEV_API_PORT=23418 npm run dev` 로 다시 띄운다. 끝나면 이 두 포트의 프로세스만 PID 로 끈다.
 - 루트 체크아웃 `D:/Development/code-destiny` 는 272커밋 뒤처져 있고 다른 세션의 미커밋 변경이 있다. 건드리지 않는다.
 - 세션 상태 파일: `D:/Development/code-destiny/.claude/state/de6241f3.md`.
 
@@ -33,16 +35,52 @@ next: Phase 0 — 대표 6개 구매 여정·결제 후 42칸·5초 표를 재�
 - 스크린샷은 `visual-checker` 에게, 위치 조회는 `code-locator` 에게 보낸다. 워크트리 jest 는 `node scripts/run-mock-tests.mjs jest <패턴>`.
 - 다른 세션의 dev 서버·워크트리·문서는 건드리지 않는다. dev 서버 포트는 `MOCK_DEV_PORT`·`MOCK_DEV_API_PORT` 로 겹치지 않게 잡는다.
 
+## 이어받는 순서 (2026-12-06)
+
+1. **Phase 0 마무리.** 스크래치는 전부 `.tmp/service-completion/phase0/`(gitignore)에 있다.
+   - `source.md`(1,868줄, 끝남): 통째로 읽지 말고 절 단위로 grep. 맨 위 "계획서와 다른 점" 표와 §4(상품·상태별 엔드포인트·응답 필드·타이머)가 핵심.
+   - `screen.md`(542줄): C(5초 표)·A(구매 여정, 부록 포함)는 채워졌다. **D(계정 화면 3상태)·E(수치 기준선)·B(결제 후 42칸)·F 는 제목만 있거나 덜 찼다.** `logs/d-accounts.log`·`logs/e-baseline.log`·`parts/`·`cap/`·`scripts/`·`fixtures/` 에 하다 만 측정과 스크립트가 있으니 먼저 보고 재사용한다. 끊기기 직전 하던 일은 "로그인 상태 계정 화면을 실제 폼 로그인으로 다시 재기"였다.
+   - B 는 `page.route` 주입 + `page.clock` 으로 띄운다. 못 띄운 칸은 "화면 미검증"으로 적는다. 스크린샷 판정은 `visual-checker` 에게 보낸다.
+   - 두 파일을 합쳐 `docs/ux-audit/2026-12-05-service-completion-phase0.md` 로 커밋하고, 사용자에게 방향·성공 기준·아래 "사용자에게 물을 것"을 한 번에 짧게 공유한 뒤 기다리지 않고 진행한다.
+2. **첫 push.** UI 를 고치기 전에 지금까지의 커밋을 올려 main CI 로 확인한다. `docs/CURRENT_DEV_BASELINE.md` 의 `Last curated` 가 2026-11-23 이라 2026-12-08 부터 `verify:doc-freshness` 가 실패하므로 날짜를 먼저 올린다. 순서: `git fetch origin` → rebase → `npm run sync:public`(미러가 낡았으면 커밋) → `npm run check:pre-push` → `git push origin HEAD:main`. `npm run check:payment` 는 이 워크트리에서 `verify:fusion-coverage` 가 `lib/fusion-council/*.generated.mjs` 의 CRLF 체크아웃 때문에 실패해 뒤 단계가 안 돈다(이 작업의 변경과 무관, 우회 금지) — 재발 방지 3커밋의 전체 게이트는 **main CI 로만 확인된다(미검증)**.
+3. Phase 1 나머지(상태 문구 한 벌, 약속 문장 상수화) → Phase 2 → 3 → 4 → 5 → 6. 화면 기준선이 끝났으니 이때부터 UI 소스를 고쳐도 된다.
+
+### 사용자에게 물을 것 (Phase 0 공유 때 한 번에)
+
+- "연이·네오 질문 상담 · 생선 등급"(`worker/lib/paid-feature-registry.js:234-238`)은 영냥이와 같은 엔진·가격·등급을 꿀꿀 화자로 판다. 문구만으로는 안 갈린다. 추천: 상품은 그대로 두고 "리포트를 읽은 뒤 그 마스터에게 이어 묻는 상담"으로 설명을 고정한다.
+- 재발 방지 추가분을 넣을지: ① 7일 넘은 미완 문서의 종결 정리(자동 환불 범위 확대) ② 카드가 아닌 초융합 미전달의 자동 복원. 추천: 이번 3커밋을 운영에서 본 뒤 결정.
+- 영냥이 장 수가 홈·주문(8/14/19/30)과 상세 manifest(6/11/15/24)에서 다르다. 실제 생성 분량을 mock 실행으로 확인해 한쪽으로 맞춘다 — 확인 결과를 보고한다(질문이 아니라 보고).
+
+### Phase 0 소스 재판정이 계획을 고친 점 (아래 "설계"보다 이쪽이 우선)
+
+- 넘겨주기 도착 주소는 `/yeongnyangi/fortune/?flow=question`. 읽는 쪽이 `draft.path` 와 현재 주소의 정확한 일치를 요구한다(`Consultation.tsx:211`). 같은 탭 이동.
+- 이미 있는 것: 영냥이 결제 취소 문구(`app/checkout/YeongnyangiCheckout.tsx:114`), 4등급 비교(`QuestionFishPicker.tsx:11-18`)와 6등급 목록, 후기 3건 기준 분기(`app/components/ReviewProof.tsx:78` → 10으로 올리고 `js/public-reviews.mjs:34` 만 맞춘다), 못 쓰는 생선 칩 흐리게(`PointsClient.tsx:2553`).
+- 인생의 책 `priceLabel` "10,000원"은 금액으로 그려지지 않는다. 가격 불일치가 아니다.
+- 신년 목차는 문장 18개가 다 다르고, 반복되는 것은 라벨 "열두 달 작전표" 13회다.
+- "전문가" 872건 중 바꿀 것 612(규칙 기반 추정 — 적용 전 눈으로 확인). 깨지는 단언: verify 4개(5곳), `__tests__` 4곳, `apps/toss/test` 여러 곳. `index.html` 동결 구간 3곳과 겹치는지 먼저 대조한다. 분류 스크립트 `D:/Development/Temp/claude/s/417356265083/scratchpad/classify-expert.mjs`(재부팅으로 사라졌으면 source.md §2 로 다시 만든다).
+- 42칸: 예상 소요 시간 문장은 6개 모두 없다. "결제 직후"는 신년만, "자동 재시도 중" 전용 문구는 6개 모두 없다.
+- 영냥이 판매 계약(질문 상담, 장 수는 추정): 고등어 10,000원·8장·추가 0 / 연어 15,000·14·1 / 광어 20,000·19·2 / 참치 30,000·30·6 / 모둠 50,000·35·5 / 오마카세 70,000·45·7. `concernGuides` 103개, 분류 10개.
+- 대표 이름 갈림: 초융합 5가지, 연애 비책 title·h1 "짝사랑 운세", 인생의 책 h1 "인생 총운", 레지스트리 "전문가 작명소".
+- 금지어는 대소문자 무시로 검사("Account", "위험 구역 — Danger Zone"). AuthShell 은 `app/components/auth/AuthShell.tsx`.
+- 미확인으로 남은 §4 행: A2, B7, D4 일부, E4·E5, F4~F6. 영냥이 대기 문구의 "메일로 알려 드리고" 발송 경로.
+
+### 끝난 것의 기록
+
+- 운영 재조회·건별 표·운영자 결정: `docs/operations/PAYMENT_DELIVERY_AUDIT.md` "2026-12-06 재조회" 절.
+- 재발 방지 진단과 구현 결과: `.tmp/service-completion/phase1/prevention.md`(gitignore). 커밋 99a9f67890(알림 범위)·6b0ec47fcf(감사 정확도)·e92a94d984(휴먼디자인 결제 참조). 배포되면 휴먼디자인 카드 실패 주문이 실제로 카드 취소된다. 알림 메일 수신은 배포 뒤 사람이 확인한다.
+- F3: `production-health-watch.yml` 최근 100회 success. F4: `GEMINI_MONTHLY_BUDGET_USD` 운영 설정 여부 미확인 — `.env*` 조회는 권한에서 거부됐다. **다시 시도하지 말고** 사용자 확인 사항으로 둔다.
+- Phase 7: `docs/ux-audit/2026-12-06-open-handoff-triage.md`(끝남 39 · 유효 96 · 무효 26).
+
 ## 단계
 
-- [ ] Phase 0 재현과 기준선 (문서만 커밋) → 방향·성공 기준·새 충돌을 한 번 공유
-- [ ] Phase 1 결제 후 전달 신뢰 (RED, 단독 커밋)
+- [ ] Phase 0 재현과 기준선 — 소스 끝, 화면 C·A 끝, **D·E·B·F 와 문서 합치기·커밋·1회 공유 남음**
+- [ ] Phase 1 결제 후 전달 신뢰 — 운영 재조회·결정 7 종결·재발 방지 3커밋 끝(main CI 미확인), **상태 문구 한 벌·약속 문장 남음**
 - [ ] Phase 2 두 공간의 차별화
 - [ ] Phase 3 구매 동선
 - [ ] Phase 4 상세 표준
 - [ ] Phase 5 일관성과 마감 (5-4 이용권 상점은 RED, 단독 커밋)
 - [ ] Phase 6 신뢰 요소와 카탈로그
-- [ ] Phase 7 열린 일 정리
+- [x] Phase 7 열린 일 정리 (1202ec87ed)
 - [ ] 최종 보고(지시서 §12 의 8항목) · 워크트리 배수 · 스크래치 삭제 · 이 문서 `status: done`
 
 ## 설계
