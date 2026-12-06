@@ -7,7 +7,7 @@ import styles from "./consultation-master-intro.module.css";
 
 const rooms = {
   karma: { title: "네오와 서한비의 붉은 실", label: "운명의 업 · 공동 마스터 상담", image: "karma-destiny-ai", alt: "네오와 서한비가 반복되는 관계를 상징하는 붉은 실의 매듭을 살피는 상담", lead: "반복되는 선택과 관계의 매듭을 살피고, 지금 바꿀 수 있는 한 걸음을 찾습니다." },
-  vedic: { title: "윤달의 베다점 상담실", label: "베다점 전문가 상담 · 마스터 윤달", image: "vedic-ai", alt: "윤달이 베다 차트와 달의 별자리, 시기의 흐름을 살피는 상담", lead: "라그나·나크샤트라·다샤를 삶의 언어로 풀어, 지금 지나가는 시기와 선택의 방향을 읽습니다." },
+  vedic: { title: "윤달의 베다점 상담실", label: "베다점 상담 · 마스터 윤달", image: "vedic-ai", alt: "윤달이 베다 차트와 달의 별자리, 시기의 흐름을 살피는 상담", lead: "라그나·나크샤트라·다샤를 삶의 언어로 풀어, 지금 지나가는 시기와 선택의 방향을 읽습니다." },
 };
 
 const translated: Record<LoadingLocale, [string, string, string]> = {

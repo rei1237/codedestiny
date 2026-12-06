@@ -200,25 +200,25 @@ export default function PromptHubPage() {
         <ul className="mt-4 space-y-2 text-sm leading-7 text-slate-700 dark:text-[rgba(255,214,232,0.86)]">
           <li>
             <Link href="/life-book-ai" className="font-bold text-rose-600 underline underline-offset-4 dark:text-[#ffc4de]">
-              인생의 책 전문가 상담
+              인생의 책
             </Link>{" "}
             — 사주 명식을 세워 성향·시기·관계를 한 권으로 정리합니다.
           </li>
           <li>
             <Link href="/ziwei-ai" className="font-bold text-rose-600 underline underline-offset-4 dark:text-[#ffc4de]">
-              자미두수 전문가 상담
+              자미두수 상담
             </Link>{" "}
             — 12궁 명반을 배치해 궁별 흐름을 문답으로 풀어냅니다.
           </li>
           <li>
             <Link href="/astrology-ai" className="font-bold text-rose-600 underline underline-offset-4 dark:text-[#ffc4de]">
-              점성술 전문가 상담
+              점성술 상담
             </Link>{" "}
             — 천체력으로 네이탈 차트를 계산해 행성 배치를 해석합니다.
           </li>
           <li>
             <Link href="/vedic-ai" className="font-bold text-rose-600 underline underline-offset-4 dark:text-[#ffc4de]">
-              베다점 전문가 상담
+              베다점 상담
             </Link>{" "}
             — 라시와 나크샤트라를 산출해 전통 베다 관점으로 읽습니다.
           </li>
@@ -227,13 +227,13 @@ export default function PromptHubPage() {
               href="/sukuyo-compatibility-ai"
               className="font-bold text-rose-600 underline underline-offset-4 dark:text-[#ffc4de]"
             >
-              숙요점 궁합 전문가 상담
+              숙요점 궁합 상담
             </Link>{" "}
             — 두 사람의 27숙을 계산해 관계의 격각과 흐름을 짚습니다.
           </li>
           <li>
             <Link href="/karma-destiny-ai" className="font-bold text-rose-600 underline underline-offset-4 dark:text-[#ffc4de]">
-              운명의 업 전문가 상담
+              운명의 업 상담
             </Link>{" "}
             — 명식 위에서 카르마와 전생의 결을 함께 읽습니다.
           </li>

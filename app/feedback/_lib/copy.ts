@@ -459,7 +459,7 @@ const FEEDBACK_COPY: Partial<Record<LoadingLocale, FeedbackCopy>> = {
       "ai-quality": {
         label: "AI 결과 품질", hint: "답변이 이상해요",
         fields: {
-          featureName: { label: "어떤 기능인가요?", placeholder: "예) 사주 전문가 상담, 타로 리딩" },
+          featureName: { label: "어떤 기능인가요?", placeholder: "예) 사주 상담, 타로 리딩" },
           inputSummary: { label: "입력한 내용", placeholder: "어떤 질문·정보를 넣으셨나요?" },
           outputSummary: { label: "받은 답변에서 이상했던 부분", placeholder: "답변을 붙여넣거나 요약해 주세요" },
         },

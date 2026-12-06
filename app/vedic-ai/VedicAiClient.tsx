@@ -449,7 +449,7 @@ const VEDIC_AI_COPY_EN: VedicAiCopy = {
 
 const VEDIC_AI_COPY: Partial<Record<LoadingLocale, VedicAiCopy>> = {
   ko: {
-    heroTitle: "베다점 전문가 상담",
+    heroTitle: "베다점 상담",
     heroLead: "나크샤트라와 행성의 흐름, 다샤의 리듬 위로 지금의 질문이 조용히 비춥니다.",
     heroPrice: "30,000원",
     heroDashaBadge: "다샤 흐름",
@@ -497,7 +497,7 @@ const VEDIC_AI_COPY: Partial<Record<LoadingLocale, VedicAiCopy>> = {
     },
     questionLabel: "자유 질문",
     questionPlaceholder: "지금 가장 궁금한 흐름을 자연스럽게 적어 주세요.",
-    submitButtonIdle: "베다점 전문가 상담 받기",
+    submitButtonIdle: "베다점 상담 받기",
     pricePrefix: "상담 이용 가격 ",
     phaseAccess: "이용권을 확인하는 중...",
     phasePayment: "결제 정보를 확인하는 중...",

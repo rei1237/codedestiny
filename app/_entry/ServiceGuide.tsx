@@ -15,7 +15,7 @@ export default function ServiceGuide() {
       <h2 id="service-guide-title">어떤 풀이가 궁금하세요?</h2>
       <p>마음에 걸리는 제목부터 골라 보세요. 명반·카드·상담서에서 실제로 어떤 풀이를 읽는지 미리 볼 수 있어요.</p>
       <nav className={styles.tabs} aria-label="이용 안내 웹툰 목차">
-        <a href="#guide-quick">가볍게 시작하는 운세</a><a href="#guide-signature">대표 상담</a><a href="#guide-expert">전문가 상담</a>
+        <a href="#guide-quick">가볍게 시작하는 운세</a><a href="#guide-signature">대표 상담</a><a href="#guide-expert">심층 상담</a>
       </nav>
       <p className={styles.note}>서비스를 설명하는 창작 이야기예요. 등장인물의 대사는 개인 분석 결과나 실제 이용 후기가 아닙니다.</p>
     </header>

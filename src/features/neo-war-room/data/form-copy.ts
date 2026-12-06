@@ -244,7 +244,7 @@ const NEO_FORM_COPY_KO: NeoFormCopyTable = {
   "statusPanel.inProgress": "작전 진행 중",
   "launchConfirm.title": "상담 내용 확인",
   "launchConfirm.ctaPayment": "결제 확인 중",
-  "launchConfirm.ctaGenerating": "전문가 상담 생성 중",
+  "launchConfirm.ctaGenerating": "상담 생성 중",
   "launchConfirm.ctaAnalyzing": "작전 지도 분석 중",
   "launchConfirm.ctaStart": "상담 시작하기",
   "launchConfirm.hint": "이용권·월정석·단건 결제로 상담할 수 있어요. 사자 휘장은 상담 보상이에요.",

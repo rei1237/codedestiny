@@ -103,7 +103,7 @@ export default function VedicAiPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(vedicAiJsonLd) }}
       />
             <VedicAiRouteClient />
-            <ServiceIntroSection label="베다 점성술 전문가 상담 안내">
+            <ServiceIntroSection label="베다 점성술 상담 안내">
         <h1>윤달의 베다점 전문가 상담 — 나크샤트라와 다샤의 흐름</h1>
         <p>
           윤달이 안내하는 베다점 전문가 상담은 인도 조티쉬 전통을 따라 사이더리얼 황도대 위에 라시 차트를 세우고,

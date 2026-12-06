@@ -212,7 +212,7 @@ export const SITE_FOOTER_HUB_COPY: Record<Locale, SiteFooterHubCopy> = {
       "/saju/crystals/": "사주 원석 추천",
       "/fortune-tea-house/": "운명 찻집 상담",
       "/heukwol/": "흑월의 주의 시기 상담",
-      "/karma-destiny-ai/": "운명의 업 전문가 상담",
+      "/karma-destiny-ai/": "운명의 업 상담",
       "/new-year-ai-consultation/": "신년운세",
       "/yeon-star-hug/": "연이 별빛 포옹",
       "/insights/sukuyo-basics/": "숙요점 기초 가이드",

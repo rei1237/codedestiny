@@ -1365,8 +1365,8 @@ export default function ZiweiAiPage({paymentSurface="web",ProfilePicker,TossPric
         )}
         <div className="heroBackdropText" aria-hidden="true">紫微斗數</div>
         <div className="heroCopy">
-          <p className="eyebrow"><Stars size={16} /> {tossJapanese?.eyebrow || (musungOn ? `${getExpertCharacterName("musung")} · ${getExpertCharacterTitle("musung")}` : "紫微斗數 · 별궁 전문가 상담")}</p>
-          <h2>{tossJapanese?.title || '자미두수 전문가 상담'}</h2>
+          <p className="eyebrow"><Stars size={16} /> {tossJapanese?.eyebrow || (musungOn ? `${getExpertCharacterName("musung")} · ${getExpertCharacterTitle("musung")}` : "紫微斗數 · 별궁 상담")}</p>
+          <h2>{tossJapanese?.title || '자미두수 상담'}</h2>
           <p>{tossJapanese?.subtitle || '명궁과 12궁의 별 흐름을 따라 지금 가장 궁금한 질문을 차분히 풀어드립니다.'}</p>
         </div>
         {/* heroCopy 밖에 둔다 — 안에 두면 .heroCopy p:last-child 가 대사창 글자를 덮는다. */}
@@ -1460,7 +1460,7 @@ export default function ZiweiAiPage({paymentSurface="web",ProfilePicker,TossPric
           </div>
           <button className="primaryBtn" type="submit" disabled={busy || !price.canStart || (paymentSurface === "toss" && tossRecovery !== "none")}>
             {busy ? <Loader2 className="spin" size={18} /> : <WalletCards size={18} />}
-            {busy ? (tossJapanese?.busy || '명반의 별을 읽는 중...') : (tossJapanese?.submit || '별궁 전문가 상담 받기')}
+            {busy ? (tossJapanese?.busy || '명반의 별을 읽는 중...') : (tossJapanese?.submit || '별궁 상담 받기')}
           </button>
 
           {notice && <p className="notice"><Moon size={16} />{notice}</p>}
@@ -1528,7 +1528,7 @@ export default function ZiweiAiPage({paymentSurface="web",ProfilePicker,TossPric
                   <strong>지난 별궁 기록 다시 보기</strong>
                   {recentList.slice(0, 5).map((item) => (
                     <button key={item.id} type="button" onClick={() => void loadRecentConsultation(item.id)} disabled={busy}>
-                      <span>{item.topic || "자미두수 전문가 상담"}{item.name ? ` · ${item.name}` : ""}</span>
+                      <span>{item.topic || "자미두수 상담"}{item.name ? ` · ${item.name}` : ""}</span>
                       <small>{item.chartSummary?.slice(0, 60) || item.lifePalace || ""}</small>
                     </button>
                   ))}

@@ -1899,7 +1899,7 @@ const app = {
         return withCorsHeaders(request, env, jsonResponse(request, env, {
           ok: false,
           code: "SUKUYO_COMPATIBILITY_PDF_REMOVED",
-          message: "숙요점 궁합은 숙요점 궁합 전문가 상담으로 전환되었습니다.",
+          message: "숙요점 궁합은 숙요점 궁합 상담으로 전환되었습니다.",
           next: "/sukuyo-compatibility-ai",
         }, { status: 410 }));
       }
@@ -1914,7 +1914,7 @@ const app = {
         return withCorsHeaders(request, env, jsonResponse(request, env, {
           ok: false,
           code: "ASTROLOGY_PDF_REMOVED",
-          message: "점성술 상담은 점성술 전문가 상담으로 전환되었습니다.",
+          message: "점성술 상담은 /astrology-ai 에서 새롭게 제공됩니다.",
           next: "/astrology-ai",
         }, { status: 410 }));
       }

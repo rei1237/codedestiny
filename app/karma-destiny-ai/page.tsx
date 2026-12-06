@@ -111,7 +111,7 @@ export default function KarmaDestinyAiPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(karmaJsonLd) }}
       />
             <KarmaDestinyAiRouteClient />
-            <ServiceIntroSection label="운명의 업 전문가 상담 안내">
+            <ServiceIntroSection label="운명의 업 상담 안내">
         <h1>네오와 서한비의 붉은 실 — 운명의 업 상담</h1>
         <p>
           네오와 서한비의 붉은 실은 삶에서 되풀이되는 문양을 읽는 운명의 업 상담입니다. 다섯 개의 운세를 각각
