@@ -1613,7 +1613,7 @@ const app = {
         return runWithRouteMetrics("api/premium", env, () => jsonResponse(request, env, {
           ok: false,
           error: "removed_feature",
-          message: "프리미엄 통합 PDF 엔드포인트는 제거되었습니다. 인생의 책 전문가 상담은 /life-book-ai에서 시작해 주세요.",
+          message: "프리미엄 통합 PDF 엔드포인트는 제거되었습니다. 인생의 책은 /life-book-ai에서 시작해 주세요.",
           supported: ["/api/life-book-ai/ensure-access", "/api/life-book-ai/start", "/api/life-book-ai/message"],
         }, { status: 410 }));
       }
@@ -1622,7 +1622,7 @@ const app = {
         return runWithRouteMetrics("api/premium-report", env, () => jsonResponse(request, env, {
           ok: false,
           error: "removed_feature",
-          message: "premium-report 엔드포인트는 제거되었습니다. 인생의 책 전문가 상담은 /life-book-ai에서 시작해 주세요.",
+          message: "premium-report 엔드포인트는 제거되었습니다. 인생의 책은 /life-book-ai에서 시작해 주세요.",
           supported: ["/api/life-book-ai/ensure-access", "/api/life-book-ai/start", "/api/life-book-ai/message"],
         }, { status: 410 }));
       }
@@ -1714,7 +1714,7 @@ const app = {
         return runWithRouteMetrics("api/lifebook-legacy", env, () => jsonResponse(request, env, {
           ok: false,
           error: "removed_feature",
-          message: "이전 인생의 책 생성 경로는 종료되었습니다. 인생의 책 전문가 상담은 /life-book-ai에서 시작해 주세요.",
+          message: "이전 인생의 책 생성 경로는 종료되었습니다. 인생의 책은 /life-book-ai에서 시작해 주세요.",
           supported: ["/api/life-book-ai/ensure-access", "/api/life-book-ai/start", "/api/life-book-ai/message"],
         }, { status: 410 }));
       }

@@ -86,7 +86,7 @@ const NEW_YEAR_AI_COPY: Partial<Record<LoadingLocale, NewYearAiCopy>> = {
   ko: {
     qaCardAria: "나만의 질문에 대한 답변", domainResultsAria: "분야별 상담 결과", progressAria: "상담문 생성 진행률",
     letterAccordionAria: "새해 상담 편지지 — 월을 누르면 펼쳐집니다", monthDomainGridAria: "도메인별 강약과 근거",
-    monthCalendarAria: "월별 운세 캘린더 — 달을 누르면 도메인별 운세가 열립니다", introSectionAria: "신년운세 전문가 상담",
+    monthCalendarAria: "월별 운세 캘린더 — 달을 누르면 도메인별 운세가 열립니다", introSectionAria: "신년운세",
     consultCardAria: "상담 준비 요약", heroBadgesAria: "상담 구성", profileLoadAria: "프로필 카드에서 출생 정보 불러오기",
     yearChipsAria: "상담 연도 선택", yearInputAria: "상담 연도 직접 입력", categoryGridAria: "집중 상담 분야",
     shareCardAria: "공유 카드 이미지 만들기", recentListAria: "지난 신년운세 다시 보기",
@@ -355,7 +355,7 @@ function tossNewYearFailure(error:unknown){
 }
 
 const LOGIN_REQUIRED_MESSAGE = "상담을 시작하려면 로그인이 필요합니다. 로그인 후 다시 시도해 주세요.";
-const PAYMENT_REQUIRED_MESSAGE = "신년운세 전문가 상담 이용권이 필요합니다. 결제창을 열어드릴게요.";
+const PAYMENT_REQUIRED_MESSAGE = "신년운세 이용권이 필요합니다. 결제창을 열어드릴게요.";
 const PAYMENT_VERIFY_FAILED_MESSAGE = "결제 확인이 완료되지 않았습니다. 결제가 완료되었다면 잠시 후 다시 시도해 주세요.";
 const PAYMENT_CANCELLED_MESSAGE = "결제가 취소되었습니다. 필요할 때 다시 진행할 수 있습니다.";
 const SERVER_ERROR_MESSAGE = "상담을 준비하다 연결이 중단됐어요. 같은 상담에서 다시 시도해 주세요. 저장된 내용과 이용 내역을 먼저 확인합니다.";
@@ -2292,7 +2292,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           byline: NEW_YEAR_PDF_SPEAKER,
           coverTheme: "newYear",
           date: new Date().toISOString().slice(0, 10),
-          fileName: `신년운세_전문가상담_${safeName}_${form.targetYear}.pdf`,
+          fileName: `신년운세_${safeName}_${form.targetYear}.pdf`,
           chapters: buildNewYearPdfChapters({ sections: serverSections, messages }),
         });
         return;
@@ -2302,7 +2302,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
       const { exportResultPdf } = await import("@/lib/pdf/export-result-pdf");
       await exportResultPdf({
         captureTargets: [".nyai-messages [data-pdf-section]"],
-        fileName: `신년운세_전문가상담_${safeName}_${form.targetYear}.pdf`,
+        fileName: `신년운세_${safeName}_${form.targetYear}.pdf`,
         backgroundColor: "#170b0f",
         cover: {
           theme: "newYear",
@@ -2401,7 +2401,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           {/* While writing, GenerationProgress plays the one waiting film; two Neo films must not run together (2026-11-25). */}
           {status !== "reading" && <MasterRoomScene master="neo" shot="intro" />}
           {!tossJapanese&&<span className="nyai-eyebrow">서비스 소개</span>}
-          <h2><Moon size={20} aria-hidden="true" /> {tossJapanese?.title||'신년운세 전문가 상담'}</h2>
+          <h2><Moon size={20} aria-hidden="true" /> {tossJapanese?.title||'신년운세'}</h2>
           {paymentSurface!=='toss' && copy === NEW_YEAR_AI_COPY.ko && <ProductMasterStrip label="신년운세 마스터" masters={productMasters.newYear} profileHref={!isBusy && messages.length === 0 ? "#new-year-master" : undefined} />}
           <p>{tossJapanese?.intro||'이직을 준비할 때, 관계를 돌아볼 때, 새해의 우선순위를 정하고 싶을 때. 내 사주와 한 해의 흐름을 함께 읽고, 월별로 살펴볼 점과 현실적인 행동 조언을 정리해 드립니다.'}</p>
           <div className="nyai-hero-badges" aria-label={copy.heroBadgesAria}>
@@ -2584,11 +2584,11 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           </div>
           <button className="nyai-primary" type="submit" disabled={isBusy||!price.canStart||(paymentSurface==='toss'&&tossRecovery!=='none')}>
             {isBusy ? <Loader2 size={18} className="nyai-spin" /> : <WalletCards size={18} />}
-            <span>{isBusy ? statusText : (tossJapanese?.start||"신년운세 전문가 상담 받기")}</span>
+            <span>{isBusy ? statusText : (tossJapanese?.start||"신년운세 상담 받기")}</span>
           </button>
         </form>)}
         {/* 다른 대표 상담 두 곳과 같은 규칙 — 폼이 아직 아래에 있을 때만, 제출 버튼과 같은 라벨로 뜬다. 폼(.nyai-panel)은 backdrop-filter 라 fixed 기준 상자가 되므로 폼 밖에 둔다. */}
-        {!isBusy && (paymentSurface!=='toss'||tossRecovery==='none') && (clientReady && (<ExpertStickyCta theme="newYear" targetId="new-year-form" label={tossJapanese?.start||"신년운세 전문가 상담 받기"} price={paymentSurface==='toss'?null:<PriceBadge featureKey="new-year-ai-consultation" prefix="상담 이용 가격 " />} />))}
+        {!isBusy && (paymentSurface!=='toss'||tossRecovery==='none') && (clientReady && (<ExpertStickyCta theme="newYear" targetId="new-year-form" label={tossJapanese?.start||"신년운세 상담 받기"} price={paymentSurface==='toss'?null:<PriceBadge featureKey="new-year-ai-consultation" prefix="상담 이용 가격 " />} />))}
 
         <section ref={chatRef} className="nyai-chat nyai-panel" aria-live="polite">
           <div className="nyai-chat-head">

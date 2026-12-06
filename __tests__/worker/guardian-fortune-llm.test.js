@@ -41,7 +41,7 @@ describe("Guardian Fortune guarded LLM", () => {
       topicAdvice: "오늘은 확신을 서두르기보다 상대의 반응과 내가 조절할 수 있는 행동을 구분해보세요. 한 문장으로 표현을 정리하면 관계의 부담을 줄일 수 있습니다.",
       cautionPattern: "상대의 침묵을 전체 결론으로 해석하는 패턴은 잠시 멈춰보세요.",
       luckyAction: "연락하기 전 하고 싶은 말을 한 문장으로 줄여보세요.",
-      premiumCta: { ctaKey: "love_strategy_ai", label: "연애 비책 전문가 상담", targetPath: "/love-secret-ai", reason: "반복되는 관계 패턴을 더 깊게 살펴볼 수 있어요." },
+      premiumCta: { ctaKey: "love_strategy_ai", label: "연애 비책", targetPath: "/love-secret-ai", reason: "반복되는 관계 패턴을 더 깊게 살펴볼 수 있어요." },
       shareText: "오늘 관계의 속도를 차분히 정리해봤어요.",
     }) }));
     const metricSink = jest.fn();

@@ -81,12 +81,12 @@ export const GUARDIAN_FORTUNE_CTA_BY_TOPIC = Object.freeze({
     Object.freeze({ ctaKey: "life_compass", label: "운명의 지도에서 더 보기", targetPath: "/destiny-compass" }),
   ]),
   love: Object.freeze([
-    Object.freeze({ ctaKey: "love_strategy_ai", label: "연애 비책 전문가 상담", targetPath: "/love-secret-ai" }),
+    Object.freeze({ ctaKey: "love_strategy_ai", label: "연애 비책", targetPath: "/love-secret-ai" }),
     Object.freeze({ ctaKey: "master_love_codex", label: "마스터 인연의 서", targetPath: "/master-love-codex" }),
     Object.freeze({ ctaKey: "sukuyo_compatibility", label: "숙요 궁합 전문가 상담", targetPath: "/sukuyo-compatibility-ai" }),
   ]),
   money_work: Object.freeze([
-    Object.freeze({ ctaKey: "life_book_consultation", label: "인생의 책 전문가 상담", targetPath: "/life-book-ai" }),
+    Object.freeze({ ctaKey: "life_book_consultation", label: "인생의 책", targetPath: "/life-book-ai" }),
     Object.freeze({ ctaKey: "neo_strategy_room", label: "네오 전략실", targetPath: "/neo-operation-room" }),
   ]),
   relationship: Object.freeze([
@@ -96,7 +96,7 @@ export const GUARDIAN_FORTUNE_CTA_BY_TOPIC = Object.freeze({
   mind: Object.freeze([
     Object.freeze({ ctaKey: "destiny_cafe", label: "운명의 찻집에서 이어보기", targetPath: "/fortune-tea-house" }),
     Object.freeze({ ctaKey: "tarot_healing", label: "따뜻한 회복 타로", targetPath: "/tarot/healing" }),
-    Object.freeze({ ctaKey: "life_book_consultation", label: "인생의 책 전문가 상담", targetPath: "/life-book-ai" }),
+    Object.freeze({ ctaKey: "life_book_consultation", label: "인생의 책", targetPath: "/life-book-ai" }),
   ]),
   decision: Object.freeze([
     Object.freeze({ ctaKey: "tarot", label: "타로로 선택의 결 보기", targetPath: "/tarot/mingri" }),

@@ -1,7 +1,7 @@
 module.exports={
   "id": "new-year-expert",
   "featureKey": "new-year-ai-consultation",
-  "title": "신년운세 전문가 상담",
+  "title": "신년운세",
   "hook": "명식 위에 올해의 세운을 겹쳐, 열두 달 어디에 힘을 쓸지 짚어 주는 작전 브리핑",
   "chaptersLabel": "네오의 신년 작전 브리핑 목차",
   "chapters": [
@@ -127,7 +127,7 @@ module.exports={
       "id": "01-a-year-you-can-read-month-by-month",
       "title": "새로운 한 해, 무엇을 준비하고 어디서 쉬어갈까요?",
       "alt": "새로운 한 해, 무엇을 준비하고 어디서 쉬어갈까요?",
-      "html": "<h2>새로운 한 해,<br>어디에 힘을 쓸까요?</h2><img class=\"hero\" src=\"/images/feature-details/new-year-ai-hero-v3.webp\" alt=\"\"><p>해가 바뀌어도 고민은 이어지죠.<br>나의 명식과 선택한 연도의 흐름을<br>겹쳐 읽으며, 일과 관계의 선택을<br>열두 달의 계획으로 풀어보세요.</p><p class=\"note\">신년운세 전문가 상담 · AI 해설</p>"
+      "html": "<h2>새로운 한 해,<br>어디에 힘을 쓸까요?</h2><img class=\"hero\" src=\"/images/feature-details/new-year-ai-hero-v3.webp\" alt=\"\"><p>해가 바뀌어도 고민은 이어지죠.<br>나의 명식과 선택한 연도의 흐름을<br>겹쳐 읽으며, 일과 관계의 선택을<br>열두 달의 계획으로 풀어보세요.</p><p class=\"note\">신년운세 · AI 해설</p>"
     },
     {
       "id": "02-select-a-year-and-a-question",

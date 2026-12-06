@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     siteName: siteSeo.brandName,
     title: PAGE_TITLE,
     description: PAGE_DESCRIPTION,
-    images: [{ url: siteSeo.defaultOgImage, width: 1200, height: 630, alt: "신년운세 전문가 상담" }],
+    images: [{ url: siteSeo.defaultOgImage, width: 1200, height: 630, alt: "신년운세" }],
   },
   twitter: {
     card: siteSeo.twitterCard,
@@ -51,14 +51,14 @@ const newYearFaqItems = [
       "현재 상황과 고민 중인 선택을 함께 적어 주세요. 예를 들어 ‘지금 직장에 남을지 이직을 준비할지 고민이에요. 올해 어떤 점을 살피면 좋을까요?’처럼 질문하면, 월별 흐름과 질문에 대한 조언을 함께 읽기 좋습니다. 운세는 선택을 돌아보는 참고 자료이며 채용·수익·관계의 결과를 보장하지 않습니다.",
   },
   {
-    question: "신년운세 전문가 상담은 무엇을 알려주나요?",
+    question: "신년운세는 무엇을 알려주나요?",
     answer:
       "새해 한 해의 큰 흐름을 사주 명식의 세운(歲運) 관점에서 읽어 드립니다. 재물·관계·커리어의 결이 어느 계절에 열리고 어느 시기에 숨을 고르면 좋은지, 월별 체크포인트와 함께 상담 문장으로 정리합니다.",
   },
   {
     question: "2027 토정비결과 사주 신년운세는 무엇이 다른가요?",
     answer:
-      "토정비결은 나이와 음력 생월·생일로 세 자리 괘를 뽑아 144괘 가운데 하나의 정해진 풀이를 읽는 방식입니다. 신년운세 전문가 상담은 생년월일시로 세운 사주 명식 위에 그해의 간지(2027년은 정미)가 만드는 세운을 겹쳐 개인별로 계산합니다. 같은 괘를 받은 사람끼리도 명식이 다르면 풀이가 갈립니다.",
+      "토정비결은 나이와 음력 생월·생일로 세 자리 괘를 뽑아 144괘 가운데 하나의 정해진 풀이를 읽는 방식입니다. 신년운세는 생년월일시로 세운 사주 명식 위에 그해의 간지(2027년은 정미)가 만드는 세운을 겹쳐 개인별로 계산합니다. 같은 괘를 받은 사람끼리도 명식이 다르면 풀이가 갈립니다.",
   },
   {
     question: "2027년 정미년은 어떤 해인가요?",
@@ -104,7 +104,7 @@ const newYearFaqItems = [
 
 const newYearJsonLd = [
   buildServiceJsonLd({
-    name: "신년운세 전문가 상담",
+    name: "신년운세",
     description: PAGE_DESCRIPTION,
     path: PAGE_PATH,
     serviceType: "신년운세 상담 서비스",
@@ -115,7 +115,7 @@ const newYearJsonLd = [
   buildFaqPageJsonLd(newYearFaqItems),
   buildBreadcrumbJsonLd([
     { name: "홈", path: "/" },
-    { name: "신년운세 전문가 상담", path: PAGE_PATH },
+    { name: "신년운세", path: PAGE_PATH },
   ]),
 ];
 
@@ -130,11 +130,11 @@ export default function NewYearAiConsultationPage() {
       />
             <NewYearAiRouteClient />
       <ResultSamples ids={["new-year"]}/>
-            <ServiceIntroSection label="신년운세 전문가 상담 안내">
+            <ServiceIntroSection label="신년운세 안내">
         {/* 문서 H1은 이 서버 영역의 하나뿐이다. 공개 상담 소개도 서버 HTML에 포함하며, 그 화면 제목을 h1로 올리면 하이드레이션 뒤 H1이 2개가 된다(verify:hydrated-h1-integrity). 그래서 화면 제목은 h2로 둔다. */}
         <h1><span>{SEASON_YEAR} 신년운세 보는 곳 — 정미년 흐름과 월별 운세 풀이</span>올해 나에게 가장 중요한 일은 뭘까?</h1>
         <p>
-          신년운세 전문가 상담은 생년월일로 세운 사주 명식 위에 새해의 간지가 만드는 세운의 흐름을
+          신년운세는 생년월일로 세운 사주 명식 위에 새해의 간지가 만드는 세운의 흐름을
           겹쳐 읽습니다. {SEASON_YEAR}년 정미년이라면 丁화와 未토가 내 일간과 어떤 관계를 맺는지부터 계산합니다. 한 해의 재물운과 관계운, 일과 커리어의 결이 어느 달에 열리는지,
           어느 시기에 무리하지 않고 숨을 고르는 편이 좋은지 월별 체크포인트로 정리해 드립니다.
         </p>

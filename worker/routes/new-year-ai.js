@@ -3207,7 +3207,7 @@ async function handleMessage(request, env) {
   return json({
     ok: false,
     reason: "FOLLOW_UP_DISABLED",
-    message: "신년운세 전문가 상담은 처음 입력한 흐름을 기준으로 한 번 생성됩니다. 더 깊게 보고 싶은 내용은 상담 시작 전에 입력해 주세요.",
+    message: "신년운세는 처음 입력한 흐름을 기준으로 한 번 생성됩니다. 더 깊게 보고 싶은 내용은 상담 시작 전에 입력해 주세요.",
   }, { status: 410 });
 }
 

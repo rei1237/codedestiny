@@ -309,7 +309,7 @@ const LOVE_SECRET_CLIENT_COPY: Partial<Record<LoadingLocale, LoveSecretClientCop
     ],
     errorMessages: {
       loginRequired: "상담을 시작하려면 로그인이 필요합니다. 로그인 후 다시 시도해 주세요.",
-      paymentRequired: "연애 비책 전문가 상담 이용권이 필요합니다. 결제창을 열어드릴게요.",
+      paymentRequired: "연애 비책 이용권이 필요합니다. 결제창을 열어드릴게요.",
       paymentVerifyFailed: "결제 확인이 완료되지 않았습니다. 결제가 완료되었다면 잠시 후 다시 시도해 주세요.",
       paymentCancelled: "결제가 취소되었습니다. 필요할 때 다시 진행할 수 있습니다.",
       invalidInput: "연애 비책 상담에 필요한 정보가 부족해요. 생년월일, 성별, 연애 상황을 다시 확인해 주세요.",

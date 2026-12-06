@@ -13,7 +13,7 @@ export const MODE_FEATURE_KEY: Record<LifeBookMode, string> = {
 };
 
 export const MODE_TITLE: Record<LifeBookMode, string> = {
-  lifeBook: "인생의 책 전문가 상담",
+  lifeBook: "인생의 책",
   lifeFortune: "인생 총운 전문가 상담",
 };
 

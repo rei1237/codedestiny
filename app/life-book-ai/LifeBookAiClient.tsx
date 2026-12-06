@@ -262,7 +262,7 @@ const LIFE_BOOK_CLIENT_COPY: Partial<Record<LoadingLocale, LifeBookCopy>> = {
     genderMale: "남성",
     genderUnknown: "비공개",
     genderUnselected: "미선택",
-    heroTitle: "인생의 책 전문가 상담",
+    heroTitle: "인생의 책",
     heroDescription: "당신이 타고난 사주의 문장과 지나온 시간의 결을 엮어, 앞으로 펼쳐질 인생의 장면을 한 권의 책처럼 읽어드립니다.",
     passCheckTitle: "이용권 확인",
     passCheckCompleteTitle: "이용권 확인 완료",
