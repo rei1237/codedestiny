@@ -330,3 +330,13 @@ html.cd-detail-open{scrollbar-gutter:auto;overflow:hidden!important}
 
 /* Product-specific choices: readable amounts, no image overlays. */
 .fortunePriceOptions dl{margin:0;display:grid;gap:12px}.fortunePriceOptions dl>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;padding-block:12px;border-bottom:1px solid var(--fortune-line)}.fortunePriceOptions dt{color:var(--fortune-ink);font-size:var(--cd-t-body);line-height:1.6}.fortunePriceOptions dd{margin:0;color:var(--fortune-ink);font-size:var(--cd-t-card);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* 요약형 상세 시트(2026-12-07 Phase 3, 결정 5): 전달 약속 한 줄과 "더 보기" 접기. 접힌 안쪽 섹션은 원래 모양 그대로. */
+.featureVisualDetail section.featureDetailPromise{padding-block:var(--cd-sp-md,16px)}
+.featureVisualDetail .featureDetailPromise p{margin:0;padding:12px 14px;border-left:3px solid var(--fortune-gold);background:color-mix(in srgb,var(--fortune-gold) 8%,transparent);color:var(--fortune-ink);font-size:14px;line-height:1.7;word-break:keep-all}
+.featureVisualDetail .featureDetailMore{margin:0;padding:var(--cd-sp-md,16px) 0 0}
+.featureVisualDetail .featureDetailMore>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin:0 max(22px,calc((100% - 720px) / 2));padding:12px 16px;border:1px solid var(--fortune-gold);border-radius:14px;list-style:none;cursor:pointer;color:var(--fortune-ink);font-size:1rem;font-weight:600;line-height:1.5}
+.featureVisualDetail .featureDetailMore>summary::-webkit-details-marker{display:none}
+.featureVisualDetail .featureDetailMore>summary:after{content:"";flex:0 0 auto;width:7px;height:7px;margin-right:2px;border-right:1.5px solid var(--fortune-gold);border-bottom:1.5px solid var(--fortune-gold);transform:rotate(45deg);transition:transform 180ms ease-out}
+.featureVisualDetail .featureDetailMore[open]>summary:after{transform:rotate(225deg)}
+.featureVisualDetail .featureDetailMore>summary:focus-visible{outline:2px solid var(--fortune-gold);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.featureVisualDetail .featureDetailMore>summary:after{transition:none}}

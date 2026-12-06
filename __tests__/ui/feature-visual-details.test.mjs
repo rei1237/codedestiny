@@ -347,6 +347,27 @@ test('popup journey preserves image previews and escapes FAQ without adding chec
   assert.match(html, /&lt;svg onload=x&gt;/);
 });
 
+test('summary sheet puts value, receives, one example and the paid promise before one folded "more" without dropping content', async () => {
+  const { PAID_DELIVERY_PROMISE } = await import('../../js/core/delivery-promise.mjs');
+  for (const slug of ['new-year-ai', 'fusion-fortune', 'love-secret-ai', 'life-book-ai', 'master-love-codex']) {
+    const detail = JSON.parse(fs.readFileSync(`public/feature-details/${slug}.json`, 'utf8'));
+    const full = JSDOM.fragment(renderFeatureDetailPanels(detail, { conversionPrompt: true }));
+    const doc = JSDOM.fragment(renderFeatureDetailPanels(detail, { conversionPrompt: true, summary: true }));
+    const order = [...doc.querySelector('article').children].map(node => node.matches('details') ? 'more' : node.matches('header') ? 'hero' : node.classList.contains('fortuneBenefits') ? 'receives' : node.matches('.consultation-guide,.fortuneSample') ? 'example' : node.classList.contains('featureDetailPromise') ? 'promise' : node.classList.contains('fortunePriceOptions') ? 'price' : node.matches('[data-feature-share-section]') ? 'share' : 'other');
+    assert.deepEqual(order.filter(name => name !== 'price'), ['hero', 'receives', 'example', 'promise', 'more', 'share'], slug);
+    assert.ok(doc.querySelectorAll('.fortuneBenefits li').length >= 3 && doc.querySelectorAll('.fortuneBenefits li').length <= 5, slug);
+    assert.equal(doc.querySelector('.featureDetailPromise').textContent, PAID_DELIVERY_PROMISE);
+    assert.ok(doc.querySelector('[data-feature-conversion-request]'), slug);
+    // 접었을 뿐 지우지 않는다: 목차 카드와 자주 묻는 질문이 "더 보기" 안에 그대로 있다.
+    for (const selector of ['.craftedEditions', '.featureDetailFaq', '.consultation-guide__outline']) assert.equal(doc.querySelectorAll(`details[data-detail-more] ${selector}`).length, full.querySelectorAll(selector).length, slug + selector);
+    // 예시는 첫 하나만 요약에, 나머지는 더 보기 안에 — 합치면 원래 수와 같다.
+    assert.equal(doc.querySelectorAll('article > .consultation-guide .consultation-guide__example').length, 1, slug);
+    assert.equal(doc.querySelectorAll('.consultation-guide__example').length, full.querySelectorAll('.consultation-guide__example').length, slug);
+  }
+  const free = JSON.parse(fs.readFileSync('public/feature-details/' + catalog.find(entry => isFreeFortuneFeatureKey(entry.featureKey))?.slug + '.json', 'utf8'));
+  assert.doesNotMatch(renderFeatureDetailPanels(free, { conversionPrompt: true, summary: true }), /featureDetailPromise/);
+});
+
 test('authored premium introductions retain founder provenance and complete portrait panels', async () => {
   const { loadTsModule } = await import('../../scripts/lib/load-ts-module.mjs');
   const founder = loadTsModule('lib/brand/founder.ts').founder;

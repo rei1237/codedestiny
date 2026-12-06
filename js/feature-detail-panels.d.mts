@@ -18,7 +18,7 @@ export type VisualDetail = {
   relatedProducts?: string[]; related?: { slug: string; title: string; hook: string; image: string }[];
   panels: { title: string; text?: string; visualPreview?: 'feature-map' | 'book' | 'animal' | 'master-codex' | 'love-code' | 'nakshatra-compat' | 'neo' | 'saju' | 'ziwei' | 'sukuyo' | 'vedic' | 'astrology' | 'tarot-love' | 'tarot-reunion' | 'tarot-mindscan'; previewTone?: string; items?: string[]; steps?: {label: string; detail?: string}[]; verifiedCapture?: {src: string; alt: string; label: string; width?: number; height?: number} }[];
 };
-export function renderFeatureDetailPanels(detail: VisualDetail, options?: {headingLevel?: number; conversionPrompt?: boolean; startPriceLabel?: string}): string;
+export function renderFeatureDetailPanels(detail: VisualDetail, options?: {headingLevel?: number; conversionPrompt?: boolean; startPriceLabel?: string; summary?: boolean}): string;
 export function loadFeatureDetail(keys: (string | undefined)[]): Promise<VisualDetail | null>;
 /** Resolved by the visual-details generator from components/fortune/master-profiles.ts; raw manifests carry the key only. */
 export type CraftedMaster = { key: string; name: string; epithet?: string; signature?: string; role?: string; part?: string; basis?: string; principles?: string[]; avatar: string; portrait?: string; portraitSrcSet?: string };
