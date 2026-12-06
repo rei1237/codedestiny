@@ -6,6 +6,7 @@ import { getApiBaseUrl } from "@/app/_lib/api-config";
 import { reviewCardRewardLabel } from "@/js/review-reward-copy.mjs";
 import { reviewDayPillarLabel } from "@/js/review-public-contract.mjs";
 import styles from "./ReviewProof.module.css";
+import { PAID_DELIVERY_PROMISE, YEONGNYANGI_DELIVERY_PROMISE } from "@/lib/records/delivery-promise";
 
 // 결정 지점 신뢰 블록: 가격·시작 버튼 근처에 구매 인증 후기만 보여 준다(운영진 등록 후기 제외).
 // 🔴 클라이언트에서만 받는 데이터라 AggregateRating·JSON-LD를 만들지 않는다. 후기 본문은 분석 이벤트로 보내지 않는다.
@@ -51,7 +52,7 @@ export const REVIEW_PROOF_FACTS: Record<ReviewProofBrand, { facts: Fact[]; links
       // usePaidResume + worker/lib/consultation-recovery-task.js
       { text: "화면을 닫아도 결제한 상담은 사라지지 않아요. 다시 열면 이어서 쓰고, 오래 비워 두면 서버가 마저 완성해 보관함에 저장해요." },
       // 이용약관 12조(환불): 결과 미제공·시스템 오류 시 확인 후 재생성 또는 환불
-      { text: "결과를 받지 못했다면 확인한 뒤 다시 만들어 드리거나 환불 기준에 따라 처리해요." },
+      { text: PAID_DELIVERY_PROMISE },
     ],
     links: (sampleHref) => [
       { label: "환불 안내 보기", href: "/refund-policy/" },
@@ -65,7 +66,7 @@ export const REVIEW_PROOF_FACTS: Record<ReviewProofBrand, { facts: Fact[]; links
       // 가격 안내 FAQ "결제하고 나면 결과는 언제, 어디서 보나요?" (서버 큐 생성)
       { text: "결제가 확인되면 영냥이가 상담을 쓰기 시작해요. 화면을 닫아도 같은 계정의 내\u00a0상담에서 이어서 확인할 수 있어요." },
       // 가격 안내 FAQ "상담이 만들어지지 않으면 어떻게 되나요?"
-      { text: "상담이 만들어지지 않으면 내\u00a0상담에서 진행 상태를 확인하고, 문제가 계속되면 문의해 주세요. 환불 기준은 환불 정책을 따라요." },
+      { text: YEONGNYANGI_DELIVERY_PROMISE },
     ],
     links: (sampleHref) => [
       { label: "환불 정책 보기", href: "/refund-policy/" },

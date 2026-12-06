@@ -46,6 +46,7 @@ import { FusionFollowup } from './FusionFollowup';
 import { FusionResultThread } from "./FusionResultThread";
 import { FusionConvergence } from "./FusionConvergence";
 import SavedRecordLink from "@/components/fortune/SavedRecordLink";
+import { PAID_DELIVERY_PROMISE } from "@/lib/records/delivery-promise";
 import { GENERATION_ARCHIVE_LABEL, GENERATION_ARCHIVE_STATUS_LABEL, GENERATION_TIME_VARIES } from "@/components/fortune/GenerationProgress";
 import ExpertRetryPanel, { expertRetryHoldOf, type ExpertRetryHold } from "@/app/components/ExpertRetryPanel";
 import ProductMasterStrip from "@/app/components/ProductMasterStrip";
@@ -3081,6 +3082,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
           <p className={styles.error} role="alert">{error}</p>
           {statusUnavailable && <button type="button" className={styles.profileReload} onClick={() => { setError(""); void refresh(); }}>{copy.statusRetryCta}</button>}
         </div>}
+        {paymentSurface !== "toss" && getCurrentLoadingLocale() === "ko" && <p className={`${styles.wide} m-0 text-[0.84rem] leading-relaxed text-[var(--fx-ink-2)]`}>{PAID_DELIVERY_PROMISE}</p>}
         {paymentSurface === "toss" && !pendingPaidRequest && TossPrice && <TossPrice featureKey="fusion-fortune-consultation" onPrice={price.onPrice}/>}
         {failure?.retryable !== false && <button disabled={loading || isPaying || status.nextAction === "disabled" || (!price.canStart && !pendingPaidRequest && status.nextAction !== "login")} type="submit">
           <span>{buttonLabel}</span>

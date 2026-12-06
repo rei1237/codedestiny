@@ -10,6 +10,7 @@ import BirthTimeInput from "@/app/components/BirthTimeInput";
 
 import CraftedProductDisclosure from "@/app/components/CraftedProductDisclosure";
 import ReviewProof from "@/app/components/ReviewProof";
+import { PAID_DELIVERY_PROMISE } from "@/lib/records/delivery-promise";
 import ProductMasterStrip from "@/app/components/ProductMasterStrip";
 import MasterProfile from "@/components/fortune/MasterProfile";
 import { masterAvatars, masterProfiles, productMasters } from "@/components/fortune/master-profiles";
@@ -2538,6 +2539,8 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           {paymentSurface==='toss'&&['LOGIN_REQUIRED','SESSION_EXPIRED'].includes(tossFailureCode)&&<a href={'/login/?next='+encodeURIComponent('/new-year-ai-consultation/'+(typeof window!=='undefined'?window.location.search:''))}>{tossCopy.loginLink}</a>}
           {paymentSurface==='toss'&&error&&<a href="/records/">{tossJapanese?.records||'기록 보관함 확인하기'}</a>}
           {paymentSurface==='toss'&&tossRecovery==='allowed'&&status==='ready'&&<button type="button" style={{minHeight:44}} disabled={isBusy} onClick={()=>{const url=new URL(window.location.href);url.searchParams.delete('sid');url.searchParams.delete('orderId');window.history.replaceState(null,'',url.toString());tossViewedId.current='';tossRevision.current++;tossBusy.current=false;idempotencyKeyRef.current=createIdempotencyKey();clearTossResult();setError('');setNotice('');setStatus('idle');setTossRecovery('none');}}>{tossJapanese?.newConsultation||'새 상담 시작하기'}</button>}
+          {/* 결과를 못 받았을 때의 약속 — 약관 제12조 요약(lib/records/delivery-promise.ts). 대표 6개 CTA 위에 같은 문장. */}
+          {paymentSurface!=='toss'&&<p className="nyai-promise">{PAID_DELIVERY_PROMISE}</p>}
           <div className="flex items-center justify-end">
             {paymentSurface==='toss'?(TossPrice&&<TossPrice featureKey="new-year-ai-consultation" onPrice={price.onPrice}/>):<PriceBadge featureKey="new-year-ai-consultation" prefix="상담 이용 가격 " />}
           </div>
@@ -3393,6 +3396,13 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           color: var(--nyai-danger);
           background: rgba(96, 20, 38, .34);
           border: 1px solid rgba(224, 138, 138, .28);
+        }
+
+        .nyai-promise {
+          margin: 14px 0 0;
+          font-size: 13px;
+          line-height: 1.6;
+          color: var(--nyai-gold-bright);
         }
 
         .nyai-records-link {

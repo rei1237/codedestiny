@@ -45,6 +45,7 @@ import { PriceBadge } from "@/app/components/PriceBadge";
 import ProductJourneyLinks, { useProductView } from "@/app/components/ProductJourneyLinks";
 import CraftedProductDisclosure from "@/app/components/CraftedProductDisclosure";
 import ReviewProof from "@/app/components/ReviewProof";
+import { PAID_DELIVERY_PROMISE } from "@/lib/records/delivery-promise";
 import ProductMasterStrip from "@/app/components/ProductMasterStrip";
 import { MasterProfileGroup } from "@/components/fortune/MasterProfile";
 import { masterProfiles, productMasters } from "@/components/fortune/master-profiles";
@@ -2553,6 +2554,7 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
               </div>
             )}
 
+            {step === LAST_STEP && !busy && paymentSurface !== "toss" && copy === LOVE_SECRET_CLIENT_COPY.ko && <p className="mt-4 text-sm leading-6 text-[var(--ls-text-muted)]">{PAID_DELIVERY_PROMISE}</p>}
             <div className="sticky bottom-3 z-10 mt-5 rounded-[22px] border border-[var(--ls-line)] bg-[var(--ls-veil)] p-3 shadow-[var(--ls-glow)] backdrop-blur-xl [padding-bottom:calc(0.75rem+env(safe-area-inset-bottom))]">
               <div className="flex items-center justify-between gap-3">
                 <button

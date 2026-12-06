@@ -14,6 +14,7 @@ import LaunchPlannedPrice from '@/app/components/LaunchPlannedPrice';
 import {plannedPriceFor} from '@/lib/brand/launch-offer';
 import {YEONGNYANGI_TESTIMONIAL as testimonial} from '@/lib/brand/trust-stories.mjs';
 import CraftedProductDisclosure from '@/app/components/CraftedProductDisclosure';
+import {YEONGNYANGI_DELIVERY_PROMISE} from '@/lib/records/delivery-promise';
 import {REPORT_TIERS,type ReportTier} from '../_lib/image-report';
 
 /** One line on what the paid image report holds for a tier (see _lib/image-report). */
@@ -79,6 +80,7 @@ export default function ProductGuide({domain,offers,surface='home_catalog'}:{dom
   {offers.some(p=>p.fish==='flounder')&&offers.some(p=>p.fish==='tuna')&&(()=>{const c=tierComparison('ko',FOLLOWUP_LIMITS);return <table className={styles.comparison} data-tier-comparison><caption>{c.title}</caption><thead><tr><th scope="col"></th><th scope="col">광어</th><th scope="col">참치</th></tr></thead><tbody>{c.rows.map(row=><tr key={row.label}><th scope="row">{row.label}</th><td>{row.flounder}</td><td>{row.tuna}</td></tr>)}</tbody></table>;})()}
   <p aria-live="polite"><strong>{offer.price.toLocaleString('ko-KR')}원 · {offer.chapters.length}개 챕터</strong> <span>{offer.fishName}</span><br/><span data-reading-tier-depth={offer.fish}>{offer.chapters.slice(0,2).join(' · ')}</span>{reportSummary(offer.fish,offer.chapters.length)&&<><br/><span data-report-summary={offer.fish}>{reportSummary(offer.fish,offer.chapters.length)}</span></>}</p>
   <CraftedProductDisclosure featureKey={offer.itemId}/>
+  <p className={styles.note}>{YEONGNYANGI_DELIVERY_PROMISE}</p>
   <a className={styles.cta} href={`/yeongnyangi/fortune/?flow=legacy&domain=${domain}&fish=${offer.fish}`} onClick={()=>trackProductStep('product_start_click',domain,offer.itemId,surface)}>이 구성으로 상담 준비하기 →</a>
   <p className={styles.note}>아래는 기본 해석의 목차예요. 다음 화면에서 궁합·질문 등 상담 종류를 바꾸면 그에 맞는 목차를 다시 확인할 수 있어요.</p>
   <ol className={styles.chapters}>{offer.chapters.map((title,i)=><li key={`${offer.id}-${i}`}>{title}</li>)}</ol>

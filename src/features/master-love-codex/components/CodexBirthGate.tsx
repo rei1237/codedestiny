@@ -27,7 +27,8 @@ import { useAiProfileSeed } from "@/app/hooks/useAiProfileSeed";
 import CodexReveal from "./CodexReveal";
 import { CODEX_ACTS } from "../data/acts";
 import { CODEX_HONEST_LIMITS, CODEX_VALUE_AXES } from "../data/value";
-import { useMasterLoveCodexCopy } from "../_lib/copy";
+import { useMasterLoveCodexCopy, useMasterLoveCodexLocale } from "../_lib/copy";
+import { PAID_DELIVERY_PROMISE } from "@/lib/records/delivery-promise";
 import styles from "../styles/codex.module.css";
 
 export interface CodexBirthInput {
@@ -105,6 +106,7 @@ export default function CodexBirthGate({
   floatingCta,
 }: CodexBirthGateProps) {
   const copy = useMasterLoveCodexCopy();
+  const promiseKo = useMasterLoveCodexLocale() === "ko";
   const { seed, seedVersion } = useAiProfileSeed({enabled:!native});
   const ProfilePicker=native?.ProfilePicker||SavedBirthProfilePicker;
 
@@ -455,6 +457,9 @@ export default function CodexBirthGate({
         {/* 결제가 붙은 버튼이다 — 누르기 전에 금액이 버튼 안에서 보여야 한다.
             문구는 "결과 보기" 하나로 유지한다(가격은 priceSlot 이 서버에서 읽어 온다). */}
         <CodexReveal index={4} className="mt-12 flex flex-col items-center gap-5">
+          {promiseKo && !native ? (
+            <p className="max-w-[36ch] text-center leading-7" style={{ fontSize: "var(--codex-caption)", color: "var(--codex-ink-text-muted)" }}>{PAID_DELIVERY_PROMISE}</p>
+          ) : null}
           <button type="button" onClick={onSubmit} disabled={busy||Boolean(native&&!native.ready)} className={styles.cta}>
             {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
             {busy ? busyLabel : (
