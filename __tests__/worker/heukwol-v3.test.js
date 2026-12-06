@@ -441,12 +441,12 @@ describe('2차 실호출 결함 1~10 (live2)', () => {
   test('10 질문 답 장은 가벼운 달·무거운 달로 "언제"를 말하고, 1장 질액궁·전택궁 꼬임을 푼다', async () => {
     const a = analysis(), qa = byKey('question-answer'), g = goodFor(a, qa);
     const w = V.heukwolV3MonthWeights(a);
-    expect(w.heavyText).toBe('6~9월·11월');
+    expect(w.heavyText).toBe('6~9월'); // risk-3: 11월 월운이 좋은 흐름이라 인간관계 사주 경계→주의
     expect(w.lightText).toBe('2~5월·12월');
     expect(await issueOf(gen(a, qa, g))).toBe('HEUKWOL_V3_ANSWER_WHEN');
     const r = await gen(a, qa, g, { relaxed: true });
-    expect(r.strategyPlan.doNow).toContain('확정할 일은 2~5월·12월에 마쳐. 6~9월·11월에는 새로 벌이지 마.');
-    expect(R.heukwolV3Prompt(a, qa, QUESTION)).toContain('달의 무게(고정 사실): 무거운 달 6~9월·11월');
+    expect(r.strategyPlan.doNow).toContain('확정할 일은 2~5월·12월에 마쳐. 6~9월에는 새로 벌이지 마.');
+    expect(R.heukwolV3Prompt(a, qa, QUESTION)).toContain('달의 무게(고정 사실): 무거운 달 6~9월');
     expect(V.fixHeukwolV3Prose(LIVE2.palace1, { year: 2027 })).toMatch(/^2027년 운의 중심 자리는 질액궁이고, 2027년 한 해 화기 거문이 전택궁에/);
   });
 });
@@ -480,8 +480,9 @@ describe('3차 실호출 결함 (live3)', () => {
     const s = '2027년 영역별 흐름에서 인간관계는 사주 주의 등급으로 나타나며, 특히 11월 인간관계 경계 신호가 겹치는 시기에는 부탁을 거절하지 못할 수 있어요.';
     expect(V.heukwolGradeClaimMismatch(s, a)).toBeNull();
     expect(V.heukwolGradeClaimMismatch(s.replace('사주 주의', '사주 위험'), a)).toEqual({ claimed: '위험', expected: '주의' });
-    expect(V.heukwolGradeClaimMismatch('11월 인간관계는 사주 경계 등급이에요.', a)).toBeNull();
-    expect(V.heukwolGradeClaimMismatch('11월 인간관계는 사주 주의 등급이에요.', a)).toEqual({ claimed: '주의', expected: '경계' });
+    // risk-3: 11월 인간관계 사주는 주의로 내려가 달 경계 칸 예시를 6월 금전으로 옮겼다.
+    expect(V.heukwolGradeClaimMismatch('6월 금전은 사주 경계 등급이에요.', a)).toBeNull();
+    expect(V.heukwolGradeClaimMismatch('6월 금전은 사주 주의 등급이에요.', a)).toEqual({ claimed: '주의', expected: '경계' });
   });
   test('26장 "운의 중심 자리 질액궁에 거문 화기가 들고": 사화 별의 궁을 분석값(2027년 한 해 화기 거문=전택궁)으로 고치고, 맞는 서술은 두다', async () => {
     const a = analysis();
@@ -495,6 +496,15 @@ describe('3차 실호출 결함 (live3)', () => {
     expect(fixed.interpretation).toContain('운의 중심 자리 전택궁에 거문 화기가 들고');
     expect(fixed.interpretation).not.toMatch(/질액궁에 거문/);
   });
+});
+
+// risk-3(2026-12-07): 사주 운 판정이 '좋은 흐름'(good)인 해는 사주 점수를 1 깎는다. 고객 2031년은 good 인데 5영역이 모두 경계였다.
+test('risk-3: 고객 2031년(사주 good)은 사주 5영역이 모두 경계로 포화되지 않는다', () => {
+  const y = analysis().riskScan10.years.find(x => x.year === 2031);
+  expect(y.sajuVerdict).toBe('good');
+  expect(y.domains).toHaveLength(5);
+  expect(y.domains.every(d => d.saju.grade === '경계')).toBe(false);
+  expect(y.domains.filter(d => d.saju.level < A.HEUKWOL_V3_ALERT_LEVEL).map(d => d.id)).toEqual(['money', 'love', 'health']);
 });
 
 describe('3판 라우트·플래그', () => {

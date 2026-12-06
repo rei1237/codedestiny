@@ -14,7 +14,7 @@ import { buildMinorLimitEntries, resolveSexagenaryBaseYear } from '../../lib/ziw
 import { sexagenaryYearIndexes, STEM_HANJA, BRANCH_HANJA } from '../../lib/korean-calendar/index.js';
 
 export const HEUKWOL_V3_VERSION = 'heukwol-v3';
-export const HEUKWOL_V3_RISK_FORMULA_VERSION = 'heukwol-v3-risk-2';
+export const HEUKWOL_V3_RISK_FORMULA_VERSION = 'heukwol-v3-risk-3';
 export const HEUKWOL_V3_SCAN_YEARS = 10;
 export const HEUKWOL_V3_BLOCKS = Object.freeze(['ziweiDecade', 'sajuDaeun', 'riskScan10', 'monthsV3']);
 export const HEUKWOL_V3_GRADES = Object.freeze(['평이', '주의', '경계', '위험']);
@@ -323,9 +323,10 @@ function ziweiDomainScore(zc, palacesInDomain, layers, overlaps, extraPalaces = 
   return { score, reasons };
 }
 
-function sajuDomainScore(evidences, domain, verdictCaution) {
-  const score = evidences.reduce((s, e) => s + sibylEvidencePriority(e, domain), 0) + (verdictCaution ? 1 : 0);
-  return score;
+// 운 판정 보정(risk-3): '조심' +1, '좋은 흐름' −1(0 아래로 내리지 않음). 좋은 해·달에도 충·형 근거는 남지만 한 단계 덜 무겁게 본다.
+function verdictAdjust(verdict) { return verdict === 'caution' ? 1 : verdict === 'good' ? -1 : 0; }
+function sajuDomainScore(evidences, domain, verdict) {
+  return Math.max(0, evidences.reduce((s, e) => s + sibylEvidencePriority(e, domain), 0) + verdictAdjust(verdict));
 }
 
 function buildRiskScanBlock(zc, sc, year) {
@@ -336,10 +337,10 @@ function buildRiskScanBlock(zc, sc, year) {
     const annual = sc.evidence(sc.yearPillar(y), `${y}년 세운`);
     const daeun = cycle?.pillar ? sc.evidence(cycle.pillar, '대운') : null;
     const verdict = sc.luckDynamics(sc.natalPillars, { daeun: cycle?.pillar || null, seun: annual.pillar });
-    const verdictCaution = verdict?.status === 'ok' && verdict.verdict === 'caution';
+    const verdictCode = verdict?.status === 'ok' ? verdict.verdict : null;
     const sajuIds = [`saju-year-${y}`, ...(daeun ? [`saju-daeun-cycle-${cycle.pillar}`] : [])];
     const domains = HEUKWOL_V3_DOMAINS.map((d) => {
-      const sScore = sajuDomainScore([annual, ...(daeun ? [daeun] : [])], d, verdictCaution);
+      const sScore = sajuDomainScore([annual, ...(daeun ? [daeun] : [])], d, verdictCode);
       const z = ziweiDomainScore(zc, HEUKWOL_V3_DOMAIN_PALACES[d.id], zf.huaJi, zf.overlaps, [zf.minor?.palaceName, zf.yearlyPalace]);
       const sl = levelOf(sScore, HEUKWOL_V3_THRESHOLDS.yearSaju), zl = levelOf(z.score, HEUKWOL_V3_THRESHOLDS.yearZiwei);
       return { id: d.id, title: d.title,
@@ -382,13 +383,14 @@ function dominantSegmentId(segs) {
   return best?.id ?? null;
 }
 
+const MONTH_VERDICT_CODE = Object.freeze({ '조심할 흐름': 'caution', '좋은 흐름': 'good' });
 function buildMonthsBlock(zc, base, year) {
   const yearFacts = zc.yearFacts(year);
   const yearLayers = yearFacts.huaJi.filter((h) => h.layer !== 'natal');
   return (base.months || []).map((m) => {
     const n = m.month;
     const sajuSegs = (m.saju || []).map((s, k) => ({ id: `month-${n}-saju-${k + 1}`, label: `월운 ${s.pillar}`, start: s.start, end: s.end,
-      pillar: s.pillar, tenGod: s.tenGod, verdictCaution: s.luckJudgement?.verdict === '조심할 흐름', raw: s }));
+      pillar: s.pillar, tenGod: s.tenGod, verdictCode: MONTH_VERDICT_CODE[s.luckJudgement?.verdict] || null, raw: s }));
     const ziweiSegs = (m.ziwei || []).map((s, k) => {
       const mark = (s.marks || []).find((x) => x.type === 'huaJi');
       const whole = zc.lunarMonths.find((x) => x.key === s.key);
@@ -402,7 +404,7 @@ function buildMonthsBlock(zc, base, year) {
     const domains = HEUKWOL_V3_DOMAINS.map((d) => {
       const palacesInDomain = HEUKWOL_V3_DOMAIN_PALACES[d.id];
       const sBySeg = sajuSegs.map((s) => {
-        const score = sibylEvidencePriority(s.raw, d) + (s.verdictCaution ? 1 : 0);
+        const score = sajuDomainScore([s.raw], d, s.verdictCode);
         return { seg: s, score, level: levelOf(score, HEUKWOL_V3_THRESHOLDS.monthSaju) };
       });
       const zBySeg = ziweiSegs.map((s) => {
