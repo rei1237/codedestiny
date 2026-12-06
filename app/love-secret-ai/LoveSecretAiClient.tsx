@@ -2586,6 +2586,7 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
                 </button>
                 {step < LAST_STEP ? (
                   <button
+                    key="next-step"
                     type="button"
                     className={`${theme.focusRing} inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-[image:var(--ls-cta)] px-5 text-sm font-semibold text-[var(--ls-cta-ink)] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-55`}
                     onClick={goNext}
@@ -2596,6 +2597,7 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
                   </button>
                 ) : (
                   <button
+                    key="submit-step"
                     type="submit"
                     className={`${theme.focusRing} inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-[image:var(--ls-cta)] px-5 text-sm font-semibold text-[var(--ls-cta-ink)] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-55`}
                     disabled={busy || (!price.canStart && !pendingGenerationRef.current)}
