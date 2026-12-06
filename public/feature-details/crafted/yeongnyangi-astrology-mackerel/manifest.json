@@ -2,7 +2,7 @@
   "id": "yeongnyangi-astrology-mackerel",
   "featureKey": "yeongnyangi-astrology-mackerel",
   "title": "영냥이 서양 점성술 고등어 상담",
-  "notice": "서양 점성술 고등어는 출생 차트의 태양·달·상승점과 행성의 배치에서 일상 질문을 읽는 상담입니다. 자기이해 질문은 6장, 질문 없이 읽는 기본 성향 리포트는 5장으로 다릅니다. 출생시간·지역·시간대가 필요하며, 현재 출생 차트에 실시간 트랜짓은 포함되지 않습니다. 별자리 하나로 성격이나 미래 사건을 확정하지 않습니다. 설명용 사례는 가상 편집이며 AI가 계산 근거를 바탕으로 작성합니다. 가격과 추가 질문 조건은 기존 화면에서 확인하세요.",
+  "notice": "서양 점성술 고등어는 출생 차트의 태양·달·상승점과 행성의 배치에서 일상 질문을 읽는 상담입니다. 자기이해 질문은 8장, 질문 없이 읽는 기본 성향 리포트는 5장으로 다릅니다. 출생시간·지역·시간대가 필요하며, 현재 출생 차트에 실시간 트랜짓은 포함되지 않습니다. 별자리 하나로 성격이나 미래 사건을 확정하지 않습니다. 설명용 사례는 가상 편집이며 AI가 계산 근거를 바탕으로 작성합니다. 가격과 추가 질문 조건은 기존 화면에서 확인하세요.",
   "panels": [
     {
       "id": "01-more-than-one-sign",
@@ -65,13 +65,14 @@
       "src": "/feature-details/crafted/yeongnyangi-astrology-mackerel/04-six-chapters-to-an-action.webp",
       "width": 1080,
       "height": 1440,
-      "text": "마음의 반응을 읽고,\n다음 말을 준비해요.\n\n자기이해 질문 · 6장\n\n1–2장 · 나의 바탕\n\n출생 차트의 바탕 · 마음의 반응\n강점과 부담이 되는 순간\n\n3–4장 · 이 질문의 실마리\n\n내 마음과 선택의 실마리\n판단의 근거와 달라지는 조건\n\n5–6장 · 현실로 가져올 일\n\n현재의 기회와 주의 조건\n종합 해석과 실행 계획\n\n읽은 흐름을 행동으로 옮겨 봐요.",
+      "text": "마음의 반응을 읽고,\n다음 말을 준비해요.\n\n자기이해 질문 · 8장\n\n1. 나의 기질과 선택 습관\n2. 이번 질문에 대한 답과 판단 근거\n3. 일과 적성\n4. 돈과 자원 관리\n5. 사랑과 사람 사이\n6. 건강 리듬과 회복\n7. 현재 흐름과 변화 조건\n8. 지금의 우선순위와 첫 행동\n\n‘현재 흐름’도 실시간 트랜짓 예측이 아니에요.\n읽은 흐름을 행동으로 옮겨 봐요.",
       "variants": [
         {
           "src": "/feature-details/crafted/yeongnyangi-astrology-mackerel/04-six-chapters-to-an-action-540.webp",
           "width": 540
         }
-      ]
+      ],
+      "textCard": true
     },
     {
       "id": "05-a-strength-with-an-edge",
@@ -95,13 +96,14 @@
       "src": "/feature-details/crafted/yeongnyangi-astrology-mackerel/06-a-five-chapter-portrait.webp",
       "width": 1080,
       "height": 1440,
-      "text": "질문 없이 읽는다면,\n다섯 장의 나의 초상.\n태양·달·상승점으로 보는 나\n감정과 안정감을 만드는 조건\n재능과 표현 방식\n사랑과 친밀감의 방식\n지금의 선택과 실행 계획\n\n이 목차는 기본 성향 리포트예요.\n질문 상담 6장과 함께 묶인 구성은 아닙니다.",
+      "text": "질문 없이 읽는다면,\n다섯 장의 나의 초상.\n태양·달·상승점으로 보는 나\n감정과 안정감을 만드는 조건\n재능과 표현 방식\n사랑과 친밀감의 방식\n지금의 선택과 실행 계획\n\n이 목차는 기본 성향 리포트예요.\n질문 상담 8장과 함께 묶인 구성은 아닙니다.",
       "variants": [
         {
           "src": "/feature-details/crafted/yeongnyangi-astrology-mackerel/06-a-five-chapter-portrait-540.webp",
           "width": 540
         }
-      ]
+      ],
+      "textCard": true
     },
     {
       "id": "07-the-chart-needs-a-time",
