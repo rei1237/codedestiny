@@ -2419,9 +2419,6 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
         </div>
       </section>
 
-      {/* 위 소개 판·아래 작업 영역과 같은 폭(최대 1180). 540으로 묶여 768에서 본문 744보다 좁았다(2026-10-30 QA). */}
-      {paymentSurface!=='toss' && copy === NEW_YEAR_AI_COPY.ko && !isBusy && messages.length === 0 && <div style={{ width: "100%", maxWidth: 1180, margin: "0 auto" }}><ReviewProof brand="ggulggul" productId="new-year" sampleHref="#service-samples-new-year" /></div>}
-      {paymentSurface!=='toss' && copy === NEW_YEAR_AI_COPY.ko && <div style={{ width: "100%", maxWidth: 1180, margin: "24px auto" }}><CraftedProductDisclosure featureKey={FEATURE_KEY} /></div>}
       <section className="nyai-workspace">
         {clientReady && (<form data-moonlit-form="" id="new-year-form" className="nyai-form nyai-panel" onSubmit={event=>{if(price.confirm(event))void handleSubmit(event);}}>
           <fieldset disabled={paymentSurface==='toss'&&(isBusy||tossRecovery!=='none')} style={{border:0,margin:0,padding:0,minWidth:0}}>
@@ -2696,6 +2693,9 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
         </section>
       </section>
 
+      {/* 후기·구성 공개는 폼 아래(2026-12-07 Phase 3: 390 첫 두 화면 안에 입력 폼). 폭은 위 소개 판·작업 영역과 같은 최대 1180. */}
+      {paymentSurface!=='toss' && copy === NEW_YEAR_AI_COPY.ko && !isBusy && messages.length === 0 && <div style={{ width: "100%", maxWidth: 1180, margin: "0 auto" }}><ReviewProof brand="ggulggul" productId="new-year" sampleHref="#service-samples-new-year" /></div>}
+      {paymentSurface!=='toss' && copy === NEW_YEAR_AI_COPY.ko && <div style={{ width: "100%", maxWidth: 1180, margin: "24px auto" }}><CraftedProductDisclosure featureKey={FEATURE_KEY} /></div>}
       {paymentSurface!=='toss' && status === "ready" && assistantMessages.length > 0 && <ReviewRewardBanner afterResult reviewProductId="new-year"/>}
       {/* 소개용 마스터 프로필 — 상담 진행·결과 화면에서는 내리고, 사전이 없는 다른 로케일에는 띄우지 않는다. */}
       {paymentSurface!=='toss' && copy === NEW_YEAR_AI_COPY.ko && !isBusy && messages.length === 0 && <MasterProfile id="new-year-master" palette="page" profile={masterProfiles.neoNewYear} />}

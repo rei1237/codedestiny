@@ -1911,8 +1911,6 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
             {copy === LIFE_BOOK_CLIENT_COPY.ko && !isBusy && <ProductJourneyLinks sampleId="life-book" />}
           </div>
         </header>
-        {paymentSurface !== "toss" && copy === LIFE_BOOK_CLIENT_COPY.ko && !isBusy && !resultUrl && <ReviewProof brand="ggulggul" productId="life-book" sampleHref="#service-samples-life-book" />}
-        {copy === LIFE_BOOK_CLIENT_COPY.ko && <CraftedProductDisclosure featureKey={MODE_FEATURE_KEY[form.mode]} />}
         <div className={intro.formLayout}>
           <aside className={intro.preparation}>
             <div className="flex items-start justify-between gap-3">
@@ -2171,6 +2169,8 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
 
           </section>
         </div>
+        {paymentSurface !== "toss" && copy === LIFE_BOOK_CLIENT_COPY.ko && !isBusy && !resultUrl && <ReviewProof brand="ggulggul" productId="life-book" sampleHref="#service-samples-life-book" />}
+        {copy === LIFE_BOOK_CLIENT_COPY.ko && <CraftedProductDisclosure featureKey={MODE_FEATURE_KEY[form.mode]} />}
       </section>
       {/* 소개용 마스터 프로필 — 상담 진행·결과 안내 중에는 내리고, 사전이 없는 다른 로케일에는 띄우지 않는다. */}
       {copy === LIFE_BOOK_CLIENT_COPY.ko && !isBusy && !resultUrl && <MasterProfile id="life-book-master" palette="page" profile={masterProfiles.yunLifeBook} />}

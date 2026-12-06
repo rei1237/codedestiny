@@ -2428,8 +2428,6 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
 
       <section className={`${intro.shell} flex flex-col gap-6`}>
         <LoveSecretHero showWebPrice={paymentSurface !== "toss"} onStart={focusFirstStepField} busy={busy} mastersHref={!busy && !resultUrl ? `#${LOVE_MASTERS_ANCHOR_ID}` : undefined} />
-        {paymentSurface !== "toss" && copy === LOVE_SECRET_CLIENT_COPY.ko && !busy && !resultUrl && <ReviewProof brand="ggulggul" productId="love-coach" sampleHref="#service-samples-love-secret" />}
-        {copy === LOVE_SECRET_CLIENT_COPY.ko && <CraftedProductDisclosure featureKey="love-secret-ai-consultation" />}
 
         {/* 생성 중에는 레일을 숨긴다. 진행은 아래 GenerationProgress 가 실제 완성 수로만 말한다. */}
         {!busy && (
@@ -2642,6 +2640,8 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
           </aside>
         </div>
           <ExpertStickyCta theme="love" targetId={FORM_ANCHOR_ID} watchId={HERO_START_ID} label={copy.heroStartCta} price={paymentSurface === "toss" ? undefined : <PriceBadge featureKey="love-secret-ai-consultation" prefix="상담 이용 가격 " />} />
+        {paymentSurface !== "toss" && copy === LOVE_SECRET_CLIENT_COPY.ko && !busy && !resultUrl && <ReviewProof brand="ggulggul" productId="love-coach" sampleHref="#service-samples-love-secret" />}
+        {copy === LOVE_SECRET_CLIENT_COPY.ko && <CraftedProductDisclosure featureKey="love-secret-ai-consultation" />}
       </section>
       {/* 소개용 공동 마스터 프로필 — 상담 진행·결과 안내 중에는 내리고, 사전이 없는 다른 로케일에는 띄우지 않는다. */}
       {copy === LOVE_SECRET_CLIENT_COPY.ko && !busy && !resultUrl && <MasterProfileGroup id={LOVE_MASTERS_ANCHOR_ID}
