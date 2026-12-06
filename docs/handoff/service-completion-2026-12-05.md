@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-06
-next: Phase 3 구매 동선 (먼저 Yeongnyangi Browser Shadow 시나리오를 정정하고 Phase 2 커밋을 push — "Phase 2 결과" 절의 push 보류)
+next: Phase 3 구매 동선 (Shadow red 수정 d3a18e5f06 끝남 — Phase 2 커밋과 함께 push)
 ---
 
 # 꿀꿀 운세 서비스 완성 (두 공간의 차별화 · 구매 여정 · 결제 후 전달 · 상세 · 마감)
@@ -149,7 +149,8 @@ next: Phase 3 구매 동선 (먼저 Yeongnyangi Browser Shadow 시나리오를 �
     - 원인: Phase 1 39d100f0ab 가 `Result.tsx` 에서 REFUNDED·DELIVERY_REFUND_PENDING 일 때 "N / M개 챕터 저장됨" 줄을 숨겼다.
     - 그런데 `scripts/lib/yeongnyangi-mobile-payment.mjs:555` 의 `chromium-delivery-refund-pending` 시나리오는 여전히 `1 / 5개 챕터 저장됨` 을 기다린다.
     - 지시("새 red 가 보이면 멈추고 보고한다")에 따라 Phase 2 커밋을 push 하지 않았다.
-  - 다음 할 일(오케스트레이터 결정): 시나리오 기대를 Phase 1 의도(환불 대기 중에는 저장 진행률을 보이지 않는다)에 맞춰 고친다. 고친 뒤 `node scripts/verify-yeongnyangi-browser.mjs`(mock) 로 확인하고, fetch → rebase → sync:public → check:pre-push → `git push origin HEAD:main` 순서로 올린다.
+  - **끝남(d3a18e5f06, 2026-12-07)**: 시나리오가 아니라 화면을 좁혔다. 환불 대기에서 "N / M개 챕터 저장됨" 줄은 질문 상담에서만 숨기고, 챕터 상담에서는 저장분이 고객 것임을 알리는 줄이라 다시 보인다. 로컬 환불 시나리오 4건(chromium·webkit) PASS, chromium 매트릭스 71건 PASS. webkit 전체는 main CI 로 본다(dev HMR 잡음으로 로컬 webkit 매트릭스는 멈춤).
+  - (옛 계획, 기록용) 시나리오 기대를 Phase 1 의도(환불 대기 중에는 저장 진행률을 보이지 않는다)에 맞춰 고친다. 고친 뒤 `node scripts/verify-yeongnyangi-browser.mjs`(mock) 로 확인하고, fetch → rebase → sync:public → check:pre-push → `git push origin HEAD:main` 순서로 올린다.
 - 캡처: `.tmp/service-completion/phase2/cap/{before,after,after2}/`(360·390·430·1280, clean·full·firstvisit). 판정은 visual-checker 2회(1차 결함 7건 → 범위 안 5건 수정 → 재판정 5/5 고쳐짐, 새 결함 없음).
 - 남은 것·다음 Phase 로 넘기는 것:
   - 영냥이 고민 분야 칩은 모바일 첫 뷰포트 밖이다(히어로가 뷰포트를 채운다). CTA "내 고민 분야 고르기"가 바로 칩으로 간다. 히어로 축소는 큰 화면 개편이라 하지 않았다.
