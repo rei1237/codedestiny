@@ -124,6 +124,9 @@ GUARDIAN_FORTUNE_RATE_LIMIT_ENABLED = "true"
 # 흑월의 경고 3판(27장). 새 세션만 3판, 진행 중 2판 세션은 버전 핀으로 2판으로 끝난다(worker/lib/heukwol-report.js heukwolReportV3Enabled).
 # 2026-12-05 사용자 승인("운영에 반영해줘"). 되돌리기: 값만 "false"(키는 양쪽 toml 에 남긴다). HEUKWOL_DELIVERY_V2_ENABLED 를 끄면 3판도 꺼진다.
 HEUKWOL_REPORT_V3_ENABLED = "true"
+# 초융합 v3(마스터 회의). 새 주문만 v3, 진행 중 v2 주문은 context.councilVersion 핀으로 v2 로 끝난다(lib/fusion-council/council-v3.mjs).
+# 2026-12-06 사용자 승인("1회 승인 + 통과 시 운영", 실호출 66,907자·full). 되돌리기: 값만 "false"(키는 양쪽 toml 에 남긴다).
+FUSION_COUNCIL_V3_ENABLED = "true"
 # Fusion Fortune stays fail-closed until the separate sales, API, and real-LLM
 # activation checklist has been approved and completed in production.
 ENABLE_FUSION_FORTUNE_UI = "true"

@@ -131,6 +131,9 @@ BUSINESS_API_SALES = ""
 # 흑월의 경고 3판(27장). 새 세션만 3판, 진행 중 2판 세션은 버전 핀으로 2판으로 끝난다(worker/lib/heukwol-report.js heukwolReportV3Enabled).
 # 2026-12-05 사용자 승인("운영에 반영해줘"). 되돌리기: 값만 "false"(키는 양쪽 toml 에 남긴다). HEUKWOL_DELIVERY_V2_ENABLED 를 끄면 3판도 꺼진다.
 HEUKWOL_REPORT_V3_ENABLED = "true"
+# 초융합 v3(마스터 회의). 새 주문만 v3, 진행 중 v2 주문은 context.councilVersion 핀으로 v2 로 끝난다(lib/fusion-council/council-v3.mjs).
+# 2026-12-06 사용자 승인("1회 승인 + 통과 시 운영", 실호출 66,907자·full). 되돌리기: 값만 "false"(키는 양쪽 toml 에 남긴다).
+FUSION_COUNCIL_V3_ENABLED = "true"
 # 🔴 NODE_ENV 를 development 로 내리지 말 것. worker/lib/auth.js 의 isExplicitLocalDevEnv 가
 # development/test 에서만 dev 시크릿 폴백을 여는데, 스테이징이 그 문을 열면 "실제와 동일"이 깨진다.
 # 환경 구분은 아래 APP_ENV 가 맡는다.
