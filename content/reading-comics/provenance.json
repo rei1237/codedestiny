@@ -10,7 +10,7 @@
       "original": "exec-fa8d72c7-6660-4953-91cf-264506ff9ad6.png",
       "readingSources": [
         "app/ziwei/guide/page.js",
-        "lib/brand/basic-fortune-stories.mjs"
+        "js/core/saju/basicFortunePresentation.js"
       ]
     },
     "basic-saju": {
@@ -20,7 +20,8 @@
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: Yeoni small pink lotus pig with purple scarf, NOT human. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 꽃돼지 연이 앞에 손님이 새싹 화분 세 개를 내려놓는다 / 2. 연이가 화분 곁에 사주의 네 기둥을 펼친다 / 3. 손님이 새 씨앗 봉투에 손을 뻗다가 멈춘다 / 4. 손님이 새 씨앗을 내려놓고 싹에 물을 준다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
       "original": "exec-970920ca-43cc-465e-918a-61ae4fc3ad5b.png",
       "readingSources": [
-        "app/saju/guide/page.js"
+        "app/saju/guide/page.js",
+        "js/core/saju/reportDashboard.js"
       ]
     },
     "basic-tarot": {
@@ -31,7 +32,7 @@
       "original": "exec-3426700e-3ee8-4bde-ac40-decf0f8f934b.png",
       "readingSources": [
         "app/tarot/guide/page.js",
-        "lib/brand/basic-fortune-stories.mjs"
+        "js/core/tarot/master-reading.mjs"
       ]
     },
     "basic-sukuyo": {
@@ -41,7 +42,8 @@
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: Seo Hanbi long black hair black lace evening dress and red jewelry. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 짧은 밤색 머리의 손님이 서한비 곁에서 약속 두 개가 겹친 수첩을 펼친다 / 2. 서한비가 숙요 책 위의 달과 별자리를 손끝으로 가리킨다 / 3. 손님이 야근을 부탁하는 동료에게 고개를 끄덕이던 자신을 떠올린다 / 4. 손님이 달력의 빈 토요일을 짚으며 친구에게 전화를 건다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
       "original": "exec-af1ca37d-4700-4352-b138-a98a5cc239cb.png",
       "readingSources": [
-        "app/sukuyo/guide/page.js"
+        "app/sukuyo/guide/page.js",
+        "js/saju-engine-tarot-sukuyo-quantum.js"
       ]
     },
     "basic-vedic": {
@@ -51,7 +53,8 @@
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: Yundal dark tied hair, long dark lunar robe and round bronze pendant. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 윤달 앞에서 손님이 작은 연습 노트를 펼친다 / 2. 윤달이 사각 출생 차트에서 달이 있는 곳을 가리킨다 / 3. 윤달이 노트 옆에 다샤 시기표를 길게 펼친다 / 4. 손님이 달력 속 연습 일정 사이에 여백을 남긴다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
       "original": "exec-949920d0-27f4-4338-86e2-3e52fe1293cc.png",
       "readingSources": [
-        "app/vedic/guide/page.js"
+        "app/vedic/guide/page.js",
+        "js/saju-engine.js"
       ]
     },
     "basic-astrology": {
@@ -61,7 +64,8 @@
       "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: Yundal dark tied hair, long dark lunar robe and round bronze pendant. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 발표를 마친 손님이 무대 배지를 만지며 윤달에게 말을 건다 / 2. 윤달이 원형 출생 차트에서 해와 달을 가리킨다 / 3. 윤달이 출생 차트 위로 투명한 현재 하늘 원판을 포갠다 / 4. 손님이 다음 발표 날의 저녁을 비워 두고 가볍게 외투를 챙긴다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
       "original": "exec-317e8f8d-a6c5-4f6f-8290-13c3326f7877.png",
       "readingSources": [
-        "app/astrology/guide/page.js"
+        "app/astrology/guide/page.js",
+        "js/core/astro/transit-reading.js"
       ]
     },
     "ziwei": {
