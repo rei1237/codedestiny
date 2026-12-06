@@ -56,7 +56,7 @@ function Art({
   );
 }
 
-export default function FortuneHome({offers,guide,passBenefits}:{offers:ProductOffers;guide?:ReactNode;passBenefits?:ReactNode}) {
+export default function FortuneHome({offers,guide,passBenefits,valueTable}:{offers:ProductOffers;guide?:ReactNode;passBenefits?:ReactNode;valueTable?:ReactNode}) {
   const {siteLocale}=useReadingLanguage();
   const [panel, setPanel] = useState<Panel>(null);
   const [authMode, setAuthMode] = useState<"login" | "signup">("login");
@@ -147,6 +147,7 @@ export default function FortuneHome({offers,guide,passBenefits}:{offers:ProductO
         <main>
           <NightHero/>
           <QuestionJourney source="home"/>
+          {valueTable}
           {desktopHome ? <><HeavenLightCinema/><FirstVisitGuide/></> : <div className={homeStyle.shortcuts}>
             <details onToggle={event => setFirstVisitOpen(event.currentTarget.open)}>
               <summary>처음 방문했어요</summary>

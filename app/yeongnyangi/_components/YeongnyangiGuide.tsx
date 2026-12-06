@@ -1,14 +1,13 @@
 import PublicRecordLink from '@/app/components/PublicRecordLink';
-import {products,packages} from '@/worker/yeongnyangi/payments/catalog';
 import {questionManifest,QUESTION_POLICY_VERSION} from '@/worker/yeongnyangi/fortune/ask/question-policy';
 import {lifeConsultationManifest} from '@/worker/yeongnyangi/fortune/life-consultation';
 import {LIFE_TIER_SCOPES} from '@/worker/yeongnyangi/fortune/life-consultation-contract';
-import {won,single,tierRows,LOWEST_PRICE,YEONGNYANGI_FAQS} from '@/worker/yeongnyangi/support-knowledge';
+import {won,single,LOWEST_PRICE,YEONGNYANGI_FAQS} from '@/worker/yeongnyangi/support-knowledge';
+import {fishRows} from '../_lib/fish-value-rows';
 import styles from './yeongnyangi-guide.module.css';
 import CraftedProductDetail from '@/app/components/CraftedProductDetail';
 import craftedOverview from '@/content/product-details/yeongnyangi-overview/manifest.json';
 import {FUSION_BOOK_CHAPTERS,FUSION_BOOK_TARGETS} from '@/worker/yeongnyangi/fortune/fusion-book';
-import {consultationBudget} from '@/worker/yeongnyangi/fortune/consultation-budget';
 import {EXPANDED_CHAPTERS} from '@/worker/yeongnyangi/fortune/consultation-expansion';
 import ReviewProof from '@/app/components/ReviewProof';
 import YeongnyangiFaqToon from './YeongnyangiFaqToon';
@@ -25,8 +24,6 @@ const EXAMPLE_QUESTION='헤어진 뒤 연락이 없어요. 제가 먼저 연락�
 const exampleDecision={version:QUESTION_POLICY_VERSION,category:'love',target:'self',horizon:'current',period:'',situation:'헤어진 뒤 연락이 끊겼어요',options:'',constraints:'',confirmed:true} as const;
 const mackerelChapters=lifeConsultationManifest(single('saju','mackerel'),questionManifest('saju','mackerel',exampleDecision,undefined,EXAMPLE_QUESTION),{decision:exampleDecision,question:EXAMPLE_QUESTION});
 if(mackerelChapters.length!==EXPANDED_CHAPTERS.mackerel)throw new Error(`영냥이 고등어 장 구성이 ${mackerelChapters.length}개다.`);
-
-const fishRows=[...tierRows.map(row=>({...row,href:'/yeongnyangi/fortune/?flow=question&domain=saju&fish='+row.tier})),...(['assorted','omakase'] as const).map(tier=>{const product=products.find(p=>p.fishId===tier)!;return {tier,name:packages[tier].name,price:product.priceKRW,followups:consultationBudget(tier).followups,depth:tier==='assorted'?'두 체계의 해석과 생활 분야를 엮은 상세 상담서':'여섯 체계의 해석과 삶의 흐름을 담은 초융합 상담서',href:tier==='omakase'?'/yeongnyangi/fortune/?product=fusion_all':'/yeongnyangi/fortune/?domain=fusion'};})];
 
 // 2026-10-28 단순화: 가격은 한 줄 행, 예시·깊은 구성·FAQ는 "결제 전에 알아두기" 한 묶음으로 접어 둔다. 접힌 본문도 서버 HTML에 남아 색인된다.
 export default function YeongnyangiGuide(){
