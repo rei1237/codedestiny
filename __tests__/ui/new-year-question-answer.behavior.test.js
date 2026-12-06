@@ -67,7 +67,7 @@ async function submit({ failAccessOnce = false, generationError = false, denied 
     ts.forEachChild(node, visit);
   }
   visit(ast);
-  const calls = { checks: [], starts: [], failed: [], errors: [] };
+  const calls = { checks: [], starts: [], failed: [], errors: [], kept: [], cleared: 0, login: [] };
   const ctx = vm.createContext({
     paymentSurface: 'web',
     setTimeout, clearTimeout,
@@ -81,6 +81,8 @@ async function submit({ failAccessOnce = false, generationError = false, denied 
     runBillingCoinGate: async () => ({ ok: true, data: { receipt: 'paid' } }),
     friendlyErrorMessage: load('app/_lib/friendly-error').friendlyErrorMessage,
     beginPaidFeatureGateCheck: () => {}, completePaidFeatureGateCheck: () => {},
+    keepLoginWallDraft: (key, value) => calls.kept.push([key, value]), clearLoginWallDraft: () => { calls.cleared += 1; },
+    goToLoginKeepingDraft: (key, value) => calls.login.push([key, value]),
     failPaidFeatureGateCheck: event => calls.failed.push(event),
     FEATURE_KEY: 'new-year-ai-consultation', SERVER_ERROR_MESSAGE: 'server',
     LOGIN_REQUIRED_MESSAGE: 'login', PAYMENT_VERIFY_FAILED_MESSAGE: 'payment failed',
@@ -114,6 +116,16 @@ test('확정 인증 실패는 재시도하거나 생성을 시작하지 않는�
   const calls = await submit({ denied: true });
   assert.equal(calls.checks.length, 1);
   assert.equal(calls.starts.length, 0);
+  // 로그인 벽: 입력을 맡기고 로그인 화면으로 보낸다(같은 기능 키).
+  assert.equal(calls.kept.length, 1);
+  assert.deepEqual(calls.login.map(row => row[0]), ['new-year-ai-consultation']);
+  assert.equal(calls.cleared, 0);
+});
+test('이용권이 확인되면 로그인 벽에 맡긴 입력을 지운다', async () => {
+  const calls = await submit({});
+  assert.equal(calls.starts.length, 1);
+  assert.equal(calls.cleared, 1);
+  assert.equal(calls.login.length, 0);
 });
 test('이용권 확인 후 생성 실패를 이용권 오류로 안내하지 않는다', async () => {
   const calls = await submit({ generationError: true });

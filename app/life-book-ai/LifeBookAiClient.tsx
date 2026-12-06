@@ -2,6 +2,7 @@
 import MasterRoomScene from "@/app/components/expert-consulting/MasterRoomScene";
 import SavedBirthProfilePicker from "@/app/components/SavedBirthProfilePicker";
 import BirthTimeInput from "@/app/components/BirthTimeInput";
+import { clearLoginWallDraft, goToLoginKeepingDraft, keepLoginWallDraft, mergeDraftShape, revealLoginWallResume, takeLoginWallDraft } from "@/app/_lib/login-wall-draft";
 
 import { usePaidDeliveryScope } from "@/app/hooks/usePaidDeliveryScope";
 
@@ -1493,6 +1494,17 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seedVersion]);
 
+  // 로그인 벽에서 맡겨 둔 입력을 되살린다(로그인하고 같은 주소로 돌아온 경우). 저장 프로필보다 앞선다.
+  useEffect(() => {
+    if (paymentSurface === "toss") return;
+    const kept = takeLoginWallDraft<ConsultationForm>(FEATURE_KEY);
+    if (!kept) return;
+    formTouchedRef.current = true;
+    setForm((prev) => mergeDraftShape(prev, kept));
+    revealLoginWallResume('#life-book-form button[type="submit"]');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   function loadFormFromProfileCard(selectedSeed?: AiPrefillSeed) {
     if (selectedSeed) formTouchedRef.current = true;
     void (selectedSeed ? Promise.resolve(selectedSeed) : reloadProfileSeed()).then((seed) => {
@@ -1661,6 +1673,7 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
     }
 
     startLockRef.current = true;
+    if (paymentSurface !== "toss") keepLoginWallDraft(FEATURE_KEY, form);
     const payload = buildConsultationPayload(form, requestId);
     setError("");
     setNotice("");
@@ -1688,6 +1701,7 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
       }
 
       if (access.ok) {
+        clearLoginWallDraft(FEATURE_KEY);
         completePaidFeatureGateCheck({
           featureKey: modeFeatureKey,
           requestId,
@@ -1705,6 +1719,8 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
       if (denied.reason === "LOGIN_REQUIRED") {
         setError(denied.message || LOGIN_REQUIRED_MESSAGE);
         setStatus("error");
+        // 로그인 벽: 입력을 이 탭에 맡기고 로그인 화면으로 보낸다. 돌아오면 입력이 되살아난다.
+        if (paymentSurface !== "toss") goToLoginKeepingDraft(FEATURE_KEY, form);
         return;
       }
       if (denied.reason === "INVALID_INPUT") {
@@ -1753,6 +1769,7 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
         });
         retryRef.current = { payload, requestId, access: { billingGate: gate.data as Record<string, unknown> }, mode };
         if (!isCurrent()) return;
+        clearLoginWallDraft(FEATURE_KEY);
         await runGeneration(payload, requestId, { billingGate: gate.data as Record<string, unknown> });
         return;
       }
@@ -1777,6 +1794,7 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
         message,
         cancelled: paymentCancelled,
       });
+      if (paymentSurface !== "toss" && message === LOGIN_REQUIRED_MESSAGE) goToLoginKeepingDraft(FEATURE_KEY, form);
     } finally {
       if (isCurrent()) startLockRef.current = false;
     }

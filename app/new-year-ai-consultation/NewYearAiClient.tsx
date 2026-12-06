@@ -7,6 +7,7 @@ import ResultReference from '@/components/fortune/ResultReference';
 import SavedBirthProfilePicker from "@/app/components/SavedBirthProfilePicker";
 import { trackConsultationCompleted } from '@/lib/analytics';
 import BirthTimeInput from "@/app/components/BirthTimeInput";
+import { clearLoginWallDraft, goToLoginKeepingDraft, keepLoginWallDraft, mergeDraftShape, revealLoginWallResume, takeLoginWallDraft } from "@/app/_lib/login-wall-draft";
 
 import CraftedProductDisclosure from "@/app/components/CraftedProductDisclosure";
 import ReviewProof from "@/app/components/ReviewProof";
@@ -1671,6 +1672,17 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
     if (form.birthTimeUnknown && form.birthTime) setForm((prev) => ({ ...prev, birthTimeUnknown: false }));
   }, [form.birthTime, form.birthTimeUnknown]);
 
+  // 로그인 벽에서 맡겨 둔 입력을 되살린다(로그인하고 같은 주소로 돌아온 경우). 저장 프로필보다 앞선다.
+  useEffect(() => {
+    if (paymentSurface === 'toss') return;
+    const kept = takeLoginWallDraft<ConsultationForm>(FEATURE_KEY);
+    if (!kept) return;
+    formTouchedRef.current = true;
+    setForm((prev) => mergeDraftShape(prev, kept));
+    revealLoginWallResume('#new-year-form button[type="submit"]');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   function loadFormFromProfileCard(selectedSeed?: AiPrefillSeed) {
     if (selectedSeed) formTouchedRef.current = true;
     void (selectedSeed ? Promise.resolve(selectedSeed) : reloadProfileSeed()).then((seed) => {
@@ -2147,6 +2159,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
       return;
     }
     startLockRef.current = true;
+    keepLoginWallDraft(FEATURE_KEY, form);
     const idempotencyKey = idempotencyKeyRef.current;
     const payload = {
       ...buildConsultationPayload(form),
@@ -2179,6 +2192,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
       const access = checked.data as EnsureAccessResult;
       if (access.ok) {
         accessConfirmed = true;
+        clearLoginWallDraft(FEATURE_KEY);
         completePaidFeatureGateCheck({
           featureKey: FEATURE_KEY,
           requestId: idempotencyKey,
@@ -2215,6 +2229,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
         }
         if (!isCurrent()) return;
         accessConfirmed = true;
+        clearLoginWallDraft(FEATURE_KEY);
         await startConsultation(payload, idempotencyKey, { billingGate: gate.data as Record<string, unknown> });
         return;
       }
@@ -2245,6 +2260,8 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
         message,
         cancelled: paymentCancelled,
       });
+      // 로그인 벽: 입력을 이 탭에 맡기고 로그인 화면으로 보낸다. 돌아오면 위 복원 효과가 입력을 되살린다.
+      if (message === LOGIN_REQUIRED_MESSAGE) goToLoginKeepingDraft(FEATURE_KEY, form);
     } finally {
       if (isCurrent()) startLockRef.current = false;
     }

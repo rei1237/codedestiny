@@ -5,6 +5,7 @@ import type {TossTeaPriceComponent} from "@/src/features/fortune-tea-house/lib/t
 import {tossExpertResultHref} from "@/lib/fortune/toss-expert-result.mjs";
 import SavedBirthProfilePicker from "@/app/components/SavedBirthProfilePicker";
 import BirthTimeInput from "@/app/components/BirthTimeInput";
+import { clearLoginWallDraft, goToLoginKeepingDraft, keepLoginWallDraft, mergeDraftShape, revealLoginWallResume, takeLoginWallDraft } from "@/app/_lib/login-wall-draft";
 
 import { usePaidDeliveryScope } from "@/app/hooks/usePaidDeliveryScope";
 import { friendlyErrorMessage } from "@/app/_lib/friendly-error";
@@ -2021,6 +2022,18 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seedVersion]);
 
+  // 로그인 벽에서 맡겨 둔 입력을 되살린다(로그인하고 같은 주소로 돌아온 경우). 제출하던 마지막 단계로 돌려놓는다.
+  useEffect(() => {
+    if (paymentSurface === "toss") return;
+    const kept = takeLoginWallDraft<ConsultationForm>(SERVICE_TYPE);
+    if (!kept) return;
+    formTouchedRef.current = true;
+    setForm((prev) => mergeDraftShape(prev, kept));
+    setStep(LAST_STEP);
+    revealLoginWallResume(`#${FORM_ANCHOR_ID} button[type="submit"]`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   function loadFormFromProfileCard(selectedSeed?: AiPrefillSeed) {
     if (selectedSeed) formTouchedRef.current = true;
     void (selectedSeed ? Promise.resolve(selectedSeed) : reloadProfileSeed()).then((seed) => {
@@ -2285,6 +2298,7 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
       return;
     }
     startLockRef.current = true;
+    if (paymentSurface !== "toss") keepLoginWallDraft(SERVICE_TYPE, form);
     const idempotencyKey = idempotencyKeyRef.current;
     openPendingResultWindow(idempotencyKey);
     const payload = buildPayload(form, idempotencyKey);
@@ -2329,6 +2343,7 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
       if (!isCurrent()) return;
       if (paymentNotice && accessResponse.status === 403) throw new Error(permissionFailure);
       if (access.ok) {
+        clearLoginWallDraft(SERVICE_TYPE);
         completePaidFeatureGateCheck({
           featureKey: SERVICE_TYPE,
           requestId: idempotencyKey,
@@ -2354,6 +2369,7 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
           payload: packPaidResumeArg(payload),
         }), Boolean(paymentNotice));
         if (!isCurrent()) return;
+        clearLoginWallDraft(SERVICE_TYPE);
         await startConsultation(buildPayload(form, idempotencyKey), idempotencyKey, payment);
         return;
       }
@@ -2376,6 +2392,8 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
         cancelled: paymentCancelled,
       });
       if (paymentSurface !== "toss") setResultOpenMessage(copy.resultFailedSubmit);
+      // 로그인 벽: 입력을 이 탭에 맡기고 로그인 화면으로 보낸다. 돌아오면 마지막 단계에서 입력이 되살아난다.
+      if (paymentSurface !== "toss" && message === copy.errorMessages.loginRequired) goToLoginKeepingDraft(SERVICE_TYPE, form);
     } finally {
       if (isCurrent()) startLockRef.current = false;
     }
