@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-07
-next: Phase 4 상세 표준
+next: Phase 5 일관성과 마감
 ---
 
 # 꿀꿀 운세 서비스 완성 (두 공간의 차별화 · 구매 여정 · 결제 후 전달 · 상세 · 마감)
@@ -51,7 +51,7 @@ next: Phase 4 상세 표준
    - B 는 `page.route` 주입 + `page.clock` 으로 띄운다. 못 띄운 칸은 "화면 미검증"으로 적는다. 스크린샷 판정은 `visual-checker` 에게 보낸다.
    - 두 파일을 합쳐 `docs/ux-audit/2026-12-05-service-completion-phase0.md` 로 커밋하고, 사용자에게 방향·성공 기준·아래 "사용자에게 물을 것"을 한 번에 짧게 공유한 뒤 기다리지 않고 진행한다.
 2. **첫 push — 끝남(2026-12-06, `2dabefcf3c..629e79a6b2`).** 아래는 기록용. UI 를 고치기 전에 지금까지의 커밋을 올려 main CI 로 확인한다. `docs/CURRENT_DEV_BASELINE.md` 의 `Last curated` 가 2026-11-23 이라 2026-12-08 부터 `verify:doc-freshness` 가 실패하므로 날짜를 먼저 올린다. 순서: `git fetch origin` → rebase → `npm run sync:public`(미러가 낡았으면 커밋) → `npm run check:pre-push` → `git push origin HEAD:main`. `npm run check:payment` 는 이 워크트리에서 `verify:fusion-coverage` 가 `lib/fusion-council/*.generated.mjs` 의 CRLF 체크아웃 때문에 실패해 뒤 단계가 안 돈다(이 작업의 변경과 무관, 우회 금지) — 재발 방지 3커밋의 전체 게이트는 **main CI 로만 확인된다(미검증)**.
-3. ~~Phase 1 나머지(상태 문구 한 벌, 약속 문장 상수화)~~ 끝남(39d100f0ab·c3b761d767·a0ee5411c4, "Phase 1 결과" 절) → ~~Phase 2~~ 끝남("Phase 2 결과" 절) → ~~Phase 3~~ 끝남("Phase 3 결과" 절) → **Phase 4** → 5 → 6. 화면 기준선이 끝났으니 이때부터 UI 소스를 고쳐도 된다.
+3. ~~Phase 1 나머지(상태 문구 한 벌, 약속 문장 상수화)~~ 끝남(39d100f0ab·c3b761d767·a0ee5411c4, "Phase 1 결과" 절) → ~~Phase 2~~ 끝남("Phase 2 결과" 절) → ~~Phase 3~~ 끝남("Phase 3 결과" 절) → ~~Phase 4~~ 끝남("Phase 4 결과" 절) → **Phase 5** → 6. 화면 기준선이 끝났으니 이때부터 UI 소스를 고쳐도 된다.
 
 ### 사용자에게 물을 것 (Phase 0 공유 때 한 번에)
 
@@ -85,7 +85,7 @@ next: Phase 4 상세 표준
 - [x] Phase 1 결제 후 전달 신뢰 — 운영 재조회·결정 7 종결·재발 방지 3커밋, 상태 문구 한 벌 39d100f0ab · 약속 문장 c3b761d767 · 사이트맵 서명 a0ee5411c4(2026-12-06). 42칸 재측정 **통과 22 · 미달 20 · 화면 미검증 0**(Phase 0 은 0 · 42 · 0). 아래 "Phase 1 결과" 절
 - [x] Phase 2 두 공간의 차별화 — 937703b1b0 brand-facts · 95ba3f3696 `/` · 0da3c56b35 `/ggulggul/` · f43bfc9dee `/yeongnyangi/` · 97573b28dc 등급표(감사 PASS, 단독) · f8986eb88b 연이·네오 설명 · 7de22fcf0a 초점·첫 문장 · b66dbebfe4 캡처 결함 · 7b16b82828 사이트맵. 5초 표 차이 1부분+2아니오 → 3/3 예, 12접점 중 5곳(1·2·3·4·12) 축 일치. "Phase 2 결과" 절과 `docs/ux-audit/2026-12-05-service-completion-phase0.md` §14
 - [x] Phase 3 구매 동선 — cce35d590c 출생 입력 · dfea2d131a 로그인 벽 · 6890617f93 연애 비책 STEP 버그 · 7875bf0726 시트 3화면 요약 · 87964a2da1 폼 첫 2화면 · bca0c85ebf 결제 이름(단독, 감사 PASS) · 1b10a8204c "전문가 상담" 제거 · c20fe25e51 사이트맵 · e19257d17b 보관함·히어로 이름(2026-12-07). 입력 보존 1/6 → 6/6, +α 0, 이름 불일치 약 16 → 5. "Phase 3 결과" 절
-- [ ] Phase 4 상세 표준
+- [x] Phase 4 상세 표준 — 45f4abc36d 영냥이 장 수 8/14/19/30/35/45 · ea33cbb0f3·38caa603ab B2(단독, 감사 조건부 PASS) · e5b0d4bee5 textCard · 825ec56b2a 꿀꿀 틀 ①~⑨·B3·B4·B7 · 340773afd0 B1 · 170ff1fb4f 영냥이 틀 ①~⑧ · 9d3d62050c·9b23f87e8b B6 · adaa46a08c·2833ffdc0d 초융합 폼 2화면 · bd4c191088·1eed376bf7 시트 3화면 · 사이트맵 7fbcb09a2f·b98ebc955d(2026-12-07). 시트 390 2,113~2,505(3화면 안), 초융합 첫 입력 1,700 → 1,600, 신년 빈 패널 460 → 208. "Phase 4 결과" 절
 - [ ] Phase 5 일관성과 마감 (5-4 이용권 상점은 RED, 단독 커밋)
 - [ ] Phase 6 신뢰 요소와 카탈로그
 - [x] Phase 7 열린 일 정리 (1202ec87ed)
@@ -226,6 +226,54 @@ next: Phase 4 상세 표준
   - app/** 를 고칠 때마다 check:fast 가 sitemap-drift 로 막힌다. 마지막 app 편집 뒤 `npm run sitemap:generate` → check:fast.
   - NewYearAiClient 의 이름 있는 함수(`drawShareCard` 등)는 해시 고정. 문구를 바꾸려면 새 함수를 만들거나 고정 해시 갱신을 별도 결정으로.
   - 이름 일괄 치환은 "X 전문가 상담으로" 같은 문장을 깨뜨린다(`saju-new-year.js` 안내문 수동 교정).
+
+## Phase 4 결과 (2026-12-07, 상세 표준)
+
+- 커밋(워크트리, 모두 `6e805878c1` 위. rebase 하면 SHA 가 바뀐다)
+  - 45f4abc36d 영냥이 질문 상담 장 수를 판매 계약에 맞춤: 고등어 6→8 · 연어 11→14 · 광어 15→19 · 참치 24→30 · 모둠 28→35 · 오마카세 36→45. 워커 `lifeConsultationManifest`(core 7 → +연어 6 → +광어 5 → +참치 11, 마무리 장, 융합 장)를 실제로 돌려 센 값이라 "총 N장" 대체는 쓰지 않았다
+  - ea33cbb0f3 · 38caa603ab B2 내부 문구 → 고객 문장(결제 문구라 각각 단독, paid-gate-auditor 조건부 PASS 뒤 교정 문장 적용). manifest·시트 singleDesc·`/consultations/`·시빌라 trustNotes·ko 사전
+  - e5b0d4bee5 `textCard` 패널: 옛 글자가 박힌 그림 패널을 글 카드로 그림(렌더러 1ffce8b0ba 삭제로 그림 재생성 불가)
+  - 0c834d31ef crafted manifest 공개본 동기화 · 테스트
+  - 825ec56b2a 꿀꿀 틀 ①~⑨: 시트 요약 = 표지 → 가격 → ③ 받는 것 + "목차 N장 · 재열람·PDF" 한 줄 → ④ 예시 1 → ⑤ 근거 → ⑥ 결제부터 결과까지 약속 → ⑧ 고지 한 묶음 → 더 보기. 편집형 상세(서비스 페이지 펼침)도 같은 순서(마스터 소개는 ⑤ 근거 자리). B4 같은 묶음 8장 이상은 첫 장 + "N개 장 펼쳐 보기". B3·B7 신뢰 문장 `lib/brand/founder.ts` `detailTrust`("풀이 방식은 10년 경력 명리학자 박병하가 설계했고, 글은 AI가 내 정보로 계산한 결과를 바탕으로 써요.") 하나와 AI 생성 고지를 한 자리에. legacy 렌더 fixture 재기록(입력 불변 행의 출력 변화 0)
+  - 340773afd0 B1 시트 대체 제목 "기능 상세" → "상담 안내"(상품명이 있으면 상품명)
+  - 170ff1fb4f 영냥이 틀 ①~⑧(`ProductGuide.tsx`·`LocalizedProductGuide.tsx`, 기존 FishValueTable 재사용, 틀 가드 테스트)
+  - 1e760cf1db B6 빈 결과 자리 compact(+ 초융합 히어로 min-height — 효과 없음, 2833ffdc0d 에서 되돌림) · 9d3d62050c 휴대폰 빈 채팅 패널 460px 해제(`data-idle`) · 9b23f87e8b 빈 자리 문장 keep-all
+  - adaa46a08c · 2833ffdc0d 초융합 첫 입력 2화면 안(휴대폰 간격 조정 + 접힌 "다섯 마스터의 상담 분야"를 폼 아래로)
+  - bd4c191088 · 1eed376bf7 시트 3화면: 신뢰 문장만 펼치고 AI 생성·예시 고지·유의할 점은 "AI 생성 안내와 유의할 점 펼쳐 보기"로 접음, 유료 시트 공유 칸은 "더 보기" 안으로, 결제 안내가 없는 시트 끝의 빈 가격 칸(선 + 49px) 숨김, 접힘 줄을 "더 보기"와 같은 모양으로
+  - ae76a93d63 테스트를 새 순서(마스터 소개 = 근거 자리, 열두 달 묶음 접힘)에 맞춤 · 7fbcb09a2f · b98ebc955d 사이트맵 서명
+- 대표 6개 틀 대조(390, mock, 시트 요약 / 영냥이는 서비스 페이지)
+
+  | 상품 | ① 누구의 어떤 고민 | ② 가격 | ③ 받는 것 + 분량 줄 | ④ 예시 | ⑤ 근거 | ⑥ 결제→결과 | ⑦ 후기 | ⑧ 고지 한 묶음 | ⑨ CTA |
+  |---|---|---|---|---|---|---|---|---|---|
+  | 신년운세 | 표지 | 하단 고정 바 | 5개 + "목차 18장 · 상담 기록과 PDF" | 1 | 있음 | 있음 | 데이터 없음 → 생략 | 1(신뢰 1·AI 펼침 1/2) | 고정 바 |
+  | 초융합 | 표지 | 하단 고정 바 | 4개 + 재열람·PDF(장 수 원천 없음) | 1 | 있음 | 있음 | 생략 | 1 | 고정 바 |
+  | 연애 비책 | 표지 | 하단 고정 바 | 5개 + "목차 30장" | 1 | 있음 | 있음 | 생략 | 1 | 고정 바 |
+  | 인생의 책 | 표지 | 하단 고정 바 + 결제 안내 칸 | 5개 + "목차 17장" | 1 | 있음 | 있음 | 생략 | 1 | 고정 바 |
+  | 마스터 인연의 서 | 표지 | 가격 칸 | 4개 + "목차 20장" | 1 | 있음 | 있음 | 생략 | 1 | 고정 바 |
+
+  - 영냥이 사주 고등어(이렇게 답한다): ① 질문 예시 → ② 답 예시(결론→근거→할 일) → ③ 등급표·가격 → ④ 이어 묻기 → ⑤ 결제부터 결과 → ⑥ 후기 → ⑦ 고지 → ⑧ 시작. 질문 상담 8장 글 카드. 첫 CTA y(390) 1,523 → 1,085(타로 1,492 → 1,008, en 2,866 → 1,121). 가상 예시 고지는 ② 옆에 둔다(⑦에 몰지 않음).
+- 전후 실측(mock dev 23417, 시트는 `#tilePvwScroll` scrollHeight, 3화면 = 2,532)
+  - 시트 390: Phase 3 2,293~2,605 → 틀 적용 직후 2,645~3,024(초과) → 최종 신년 2,113 · 인생의 책 2,505 · 인연의 서 2,314 · 연애 비책 2,217 · 초융합 2,245(뒤 둘은 빈 가격 칸 숨김 전 값, 상한). 360 2,174~2,521 · 430 2,186~2,430 · 1280 1,834~2,057(빈 가격 칸 숨김 전). 가로 넘침 0, 대비 실패 0, 빈 제목 0, 고지 묶음 1/1, 신뢰 문장 1/1
+  - 초융합 첫 입력 위/아래 끝: 360 1,719 → 1,620/1,670 · 390 1,700 → 1,600/1,650 · 430 1,700 → 1,598/1,648 · 1280 1,703 → 1,637(2화면 1,688 / 1280 은 1,800)
+  - 신년 빈 결과 자리(휴대폰): 패널 460 → 208px, 문서 높이 390 11,492 → 11,006. 1280 은 폼 옆 패널이라 560 유지
+  - 신년 상세 펼침: "열두 달 작전표 12개 장 펼쳐 보기" 한 줄, 고지 1, "전문가 상담" 0
+- 무작위 10개(seed 20261207): nakshatra-muhurta · animal-totem · fortune-tea-house · karma-destiny-ai · ziwei-ai · dream · tarot-numerology · manse · ziwei-flower · daily-fortune. 깨짐·넘침·빈 제목·대비 실패 0. 시트로 열리는 3개(animal-totem · fortune-tea-house · karma-destiny-ai) 390 높이 2,509 · 2,651 · 2,495 → 1,843 · 2,170 · 2,014. 주의만: animal-totem 처럼 사주가 아닌 상품에도 "명리학자… 계산" 신뢰 문장이 붙는다, `uniqueTexts` 는 글자가 같은 고지만 합친다, karma receipt 없음, ziwei-ai 제목 "자미두수 전문가 상담"·첫 AI 고지 약 2,900px
+- 검증: check:fast critical(base 6e805878c1 → ae76a93d63) 통과 — test:node 6,503/0, jest 9,663 통과·1 건너뜀. 후속 커밋 check:fast critical(base ae76a93d63 → b98ebc955d)도 통과 — test:node 6,503/0, jest 9,663 통과·1 건너뜀. verify:feature-marketing-schema · verify:payment-freeze · payment-choice-parity · payment-copy-dictionary · payment-legal-copy · verify:hero-contrast · verify:mobile-detail-nonintrusive · verify:public-mirror-fresh 통과. measure:locale-text-fit(dev 23417, 360x800, 12 로케일, Git Bash 는 `MSYS_NO_PATHCONV=1` 필요): `/yeongnyangi/readings/saju/`·`/new-year-ai-consultation/` ko 대비 신규 0, `/fusion-fortune/` ja 신규 2(주문 요약 li "六体系の独立した解釈" 141px 넘침 · 리포트 미리보기 신뢰 문장 영어 노출 19.7px — 이번 diff 가 건드리지 않은 요소, 범위 밖)
+- 화면 판정(visual-checker, 17장): 조건부 통과 → 지적 4개(AI 접힘 줄이 눌러 볼 수 있어 보이지 않음, 시트 끝 빈 가격 칸, 초융합 360 입력칸 12px 만 보임, 빈 자리 문장 단어 중간 줄바꿈)를 1eed376bf7 · 2833ffdc0d · 9b23f87e8b 로 고침 → 재판정 통과(7장, 4건 해소, 새 문제 0)
+- SEO 변경 점검: 영향 URL `/ggulggul/`(시트, 색인), `/new-year-ai-consultation/` · `/fusion-fortune/` · `/yeongnyangi/readings/*` · `/features/<slug>/`(본문 순서·고지), `/consultations/`(noindex). title·description·H1·canonical·hreflang·robots 불변, 본문 삭제 없음(접힘·순서만, SSR 텍스트 유지), 이미지 alt 일부가 옛 그림 설명(아래 범위 밖). sitemap 서명 7fbcb09a2f · b98ebc955d. 광고 적합성 영향 없음
+- 캡처: Phase 3 전 `.tmp/service-completion/phase3/j/sheet/`, 후 `.tmp/service-completion/phase4/cap/{sheet,service,random}/`(최종 재촬영 `after2/`·`after3/` 로그), 영냥이 `.tmp/service-completion/phase4/yn/{before,after3}/`
+- 남은 것·미검증
+  - 시트 ⑦ 후기는 상품별 실제 후기 데이터가 없어 그리지 않았다(규칙: 있을 때만)
+  - 초융합 receipt 에 장 수가 없다(crafted chapters 원천 없음). 연애 비책 receipt "목차 30장" vs 편집본 "6부 28개 섹션" 표기 불일치
+  - 휴대폰 mock 에서 시트 CTA 가 "가격 확인 중 / 가격을 확인하지 못했어요"(1280 정상, 로컬 가격 API 로 추정, 미확인)
+  - 실기기는 주소창 때문에 화면 높이가 844 보다 작다. 초융합 입력 여유 18~40px
+- 범위 밖 결함(보고만): 광어·참치 질문 없는 리포트 경로의 예방 장 1장이 상세·주문 미리보기에서 빠짐 · textCard 패널 alt 가 옛 그림 설명 · `yeongnyangi-ziwei-salmon` 10 "상담 준비 화면" · `compass-deep-report` 10 가격 안내 두 번 · `index.html:38683-38685` "순서로 확인" 문장과 자미 30,000원 하드코딩 · 다른 로케일 singleDesc·시빌라 en/ja/zh 옛 문장 · 예시 라벨 불일치(`js/consultation-sample-guide.mjs:16`) · 시트 닫기 X 가 위쪽 콜아웃 모서리와 겹침 · 1280 예시 블록 39px 어긋남 · 휴대폰 왼쪽 아래 고정 카드 버튼이 신년·초융합 글자를 가림 · 1280 신년 채팅 패널·생년월일 칸 높이 어긋남 · 영냥이 questionGuideHref 가 꿀꿀 홈으로 감, 같은 목적지 CTA 3개 · 신년 결제 버튼 위 금색 안내문 "환불 기준/에 따라" 단어 중간 줄바꿈 · 초융합 ja 주문 요약 li 넘침·영어 신뢰 문장
+- 함정(이번에 밟은 것)
+  - 초융합 히어로는 `.hero:has(.councilPortrait){min-height:0}` 와 `@media(max-width:600px){.hero{min-height:0}}` 때문에 높이 = 내용이다. `.hero` min-height 를 바꿔도 아무 일도 안 일어난다
+  - 신년 빈 자리는 `.nyai-empty` 만 줄여도 바깥 `.nyai-chat` 의 min-height(휴대폰 460·데스크톱 560)가 남는다. `className="nyai-chat nyai-panel"` 문자열은 `new-year-paid-delivery.behavior.test.js` 가 고정 — 상태는 data 속성으로
+  - `signature-detail-chapters.test.mjs` 가 편집형 상세 순서(마스터 위치·원칙 위치·18장 접힘)를 고정한다. 순서를 바꾸면 같이 고친다(feature-visual-details 만 돌리면 놓친다)
+  - Bash 도구가 `\\` 를 한 겹 벗긴다 — 정규식이 든 패치는 `[0-9]` 처럼 백슬래시 없는 형태로
+  - 시트(pvw-visual)는 `#tilePvwPremiumBlock` 을 항상 숨긴다. 그래서 결제 안내가 없는 시트에서 `#tilePvwPriceSec` 은 빈 칸이 된다
 
 ## 설계
 
