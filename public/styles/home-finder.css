@@ -88,7 +88,7 @@ html.neo-mode .yh-finder, html[data-cd-theme="neo"] .yh-finder {
 @media(max-width:22em) { .yh-home .yh-entry-scene { grid-template-columns:1fr; } }
 /* 2026-12-06 두 공간 차별화: 히어로의 가장 큰 행동은 "상담 고르기" 하나다. 폰에서는 버튼을 두 칸에 걸쳐 넓히고,
    영냥이로 가는 한 줄(.yh-space-swap)은 그 아래 3차 링크로 둔다. 글·그림 배치는 기존 두 칸 그대로다. */
-.yh-space-swap { display:flex; width:fit-content; align-items:center; gap:4px; min-height:44px; margin-top:8px; color:var(--cd-text-muted); font-size:.875rem; line-height:1.45; text-decoration:underline; text-underline-offset:4px; }
+.yh-space-swap { display:flex; width:fit-content; align-items:center; gap:4px; min-height:44px; margin-top:8px; padding:0 12px; border-radius:999px; background:color-mix(in srgb, var(--cd-surface) 92%, transparent); color:var(--cd-text-muted); font-size:.875rem; line-height:1.45; text-decoration:underline; text-underline-offset:4px; }
 .yh-space-swap:focus-visible { outline:3px solid var(--cd-focus-ring); outline-offset:3px; border-radius:6px; }
 @media(max-width:699px) {
   .yh-home .yh-entry-scene { grid-template-areas:"rule art" "title art" "note art" "cta cta" "swap swap"; }

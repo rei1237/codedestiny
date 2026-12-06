@@ -20,5 +20,5 @@ test('the value table shows facts only and is placed right after the question jo
  assert.doesNotMatch(table,/\d{1,3},\d{3}원|\d+만 ?원/,'prices are not typed');
  assert.doesNotMatch(table,/최저가|꿀꿀|연이/,'no lowest-price claim or comparison with the other space');
  assert.match(readFileSync('app/yeongnyangi/_home/FortuneHome.tsx','utf8'),/<QuestionJourney source="home"\/>\r?\n\s*\{valueTable\}/);
- assert.match(readFileSync('app/yeongnyangi/page.tsx','utf8'),/valueTable=\{<KoreanOnly><FishValueTable\/><\/KoreanOnly>\}/);
+ assert.match(readFileSync('app/yeongnyangi/page.tsx','utf8'),/valueTable=\{<KoreanOnly key="value-table"><FishValueTable\/><\/KoreanOnly>\}/);
 });

@@ -50,7 +50,7 @@ export default function NightHero(){
   <div className={styles.copy}>
    <EntryOrnament fish />
    <h1 id="hero-title"><span className={styles.brandPrefix}>{mascotPrefix}</span>{' '}<span className={styles.brandName}>{mascotName}</span></h1>
-   <p className={styles.intro}>내 고민에 딱 맞는 세부 상담을 골라, 필요한 깊이만큼만 물어요. 한 권짜리 리포트는 연이의 꽃정원에서 읽어요.</p>
+   <p className={styles.intro}>내 고민에 딱 맞는 세부 상담을 골라, 필요한 깊이만큼만 물어요. 한&nbsp;권짜리 리포트는 연이의 꽃정원에서 읽어요.</p>
    <div className={styles.actions}>
     <a className={styles.primary} href="#questions" data-cd-business-entry="question"><PawPrint size={20} aria-hidden="true"/>내 고민 분야 고르기<ArrowRight size={19} aria-hidden="true"/></a>
     <a className={styles.roomLink} href="/yeongnyangi/room/"><Moon size={16} aria-hidden="true"/>영냥이의 방</a>

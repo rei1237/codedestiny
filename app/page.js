@@ -74,7 +74,7 @@ export const metadata = {
 // /ggulggul/ 은 Next RSC 페이로드가 없는 정적 셸이라 next/link 대신 <a> 로 연다(external).
 const CARDS = [
   { key: "yeoni", className: "yeoniCard", art: "yeoni", name: "꽃돼지 꿀꿀운세", href: service.appEntryPath, external: true, webName: YEONI_SPACE.name, tag: "큰 주제를 골라 한 권으로 읽어요", nativeTag: "사주·타로부터 주제별 운세와 상담을 골라보세요.", action: "꿀꿀운세 들어가기", webAction: "꽃정원 들어가기" },
-  { key: "yn", className: "ynCard", art: "yeongnyangi", name: YEONGNYANGI.serviceName, href: YEONGNYANGI.path, webName: YEONGNYANGI.name, tag: `세부 고민별 상담 · ${YN_STARTER_LABEL}`, nativeTag: "궁금한 질문과 상황을 중심으로 깊이 살펴보세요.", action: "영냥이 만나기", night: true },
+  { key: "yn", className: "ynCard", art: "yeongnyangi", name: YEONGNYANGI.serviceName, href: YEONGNYANGI.path, webName: YEONGNYANGI.name, tag: `세부 고민별 상담\u00a0· ${YN_STARTER_LABEL.replace(" ", "\u00a0")}`, nativeTag: "궁금한 질문과 상황을 중심으로 깊이 살펴보세요.", action: "영냥이 만나기", night: true },
 ];
 const CARD_ART_SIZES = "(min-width: 800px) 306px, (min-width: 641px) 38vw, 42vw";
 function discoveryTracking(serviceKey, placement = "directory") {

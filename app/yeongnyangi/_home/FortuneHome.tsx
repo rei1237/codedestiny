@@ -129,7 +129,6 @@ export default function FortuneHome({offers,guide,passBenefits,valueTable}:{offe
             <img src={imagePath("avatar")} width="42" height="34" alt="" />
             <span>
               <strong>영냥이</strong>
-              <small>달빛 점술방</small>
             </span>
           </a>
           <nav className="desktop-nav" aria-label="주 메뉴">
