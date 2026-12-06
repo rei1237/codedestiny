@@ -16,6 +16,8 @@ import HomeMoonlitEntry from "./components/HomeMoonlitEntry";
 import PopularTop5 from "./components/PopularTop5";
 import { POPULAR_TOP5_ENABLED, POPULAR_TOP5_HOME_BODY_ENABLED } from "../js/core/popular-top5.mjs";
 import { trustRecordCopy } from "../lib/marketing/trust-record.mjs";
+import { founder } from "../lib/brand/founder";
+import { products as yeongnyangiProducts } from "../worker/yeongnyangi/payments/catalog";
 import { NativeHomeRoot, NativeHomeNav, NativeHomeText, NativeHomeCardLink, NativeHomeDictionaryText } from "./components/NativeHomeCopy";
 import "./yeongnyangi/night-tokens.css";
 import "./yeongnyangi/yehwa-night.generated.css";
@@ -27,8 +29,13 @@ import { alternatesFor, HOME_HREFLANG_ROUTES, toNextLanguages } from "../lib/seo
 // `/` 는 꿀꿀 운세의 공식 대표 홈이다(2026-10-15). 상담 앱 입구는 /ggulggul/ 이고,
 // 기능 쿼리가 붙은 `/` 요청은 워커가 앱으로 보낸다(public/_worker.js 루트 분기).
 // 두 서비스 선택은 이 화면에서, 상담 탐색과 이용 안내는 각 서비스 홈에서 제공한다.
-const { service, characters } = BRAND_FACTS;
+const { service, characters, spaces } = BRAND_FACTS;
 const YEONGNYANGI = characters.find((character) => character.key === "yeongnyangi");
+// 2026-12-06: 웹 카드의 공간 호칭은 brand-facts 의 spaces 를 따른다(공식명·title·구조화 데이터는 그대로).
+const YEONI_SPACE = spaces.find((space) => space.key === "yeoni");
+// 영냥이 카드의 시작 가격은 결제 카탈로그(서버 가격표)의 고등어 질문 상담에서 읽는다. 숫자를 여기 적지 않는다.
+const YN_STARTER_PRICE = yeongnyangiProducts.find((product) => product.id === "saju_mackerel").priceKRW;
+const YN_STARTER_LABEL = YN_STARTER_PRICE % 10000 === 0 ? `${YN_STARTER_PRICE / 10000}만 원부터` : `${YN_STARTER_PRICE.toLocaleString("ko-KR")}원부터`;
 const HOME_TITLE = "꿀꿀 운세 | 사주·타로·자미두수 운세 상담";
 const HOME_DESCRIPTION = "꿀꿀 운세는 명리학자 박병하(네오)가 만든 운세 서비스예요. 사주·궁합·타로·자미두수를 살펴보고, 고민은 영냥이 상담에서 챕터별로 읽어 보세요.";
 // summary_large_image 카드라 1200×630 공유 이미지를 쓴다. 정적 홈 셸(index.html)과 같은 그림이다.
@@ -66,8 +73,8 @@ export const metadata = {
 // 두 상담가의 역할과 실제 진입을 한 링크로 묶는다.
 // /ggulggul/ 은 Next RSC 페이로드가 없는 정적 셸이라 next/link 대신 <a> 로 연다(external).
 const CARDS = [
-  { key: "yeoni", className: "yeoniCard", art: "yeoni", name: "꽃돼지 꿀꿀운세", href: service.appEntryPath, external: true, tag: "사주·타로부터 주제별 상담과 웹툰까지", nativeTag: "사주·타로부터 주제별 운세와 상담을 골라보세요.", action: "꿀꿀운세 들어가기" },
-  { key: "yn", className: "ynCard", art: "yeongnyangi", name: YEONGNYANGI.serviceName, href: YEONGNYANGI.path, tag: "내 질문과 상황에 맞춰 깊이 나누는 운세 상담", nativeTag: "궁금한 질문과 상황을 중심으로 깊이 살펴보세요.", action: "영냥이 만나기", night: true },
+  { key: "yeoni", className: "yeoniCard", art: "yeoni", name: "꽃돼지 꿀꿀운세", href: service.appEntryPath, external: true, webName: YEONI_SPACE.name, tag: "큰 주제를 골라 한 권으로 읽어요", nativeTag: "사주·타로부터 주제별 운세와 상담을 골라보세요.", action: "꿀꿀운세 들어가기", webAction: "꽃정원 들어가기" },
+  { key: "yn", className: "ynCard", art: "yeongnyangi", name: YEONGNYANGI.serviceName, href: YEONGNYANGI.path, webName: YEONGNYANGI.name, tag: `세부 고민별 상담 · ${YN_STARTER_LABEL}`, nativeTag: "궁금한 질문과 상황을 중심으로 깊이 살펴보세요.", action: "영냥이 만나기", night: true },
 ];
 const CARD_ART_SIZES = "(min-width: 800px) 306px, (min-width: 641px) 38vw, 42vw";
 function discoveryTracking(serviceKey, placement = "directory") {
@@ -119,11 +126,11 @@ export default function HomePage() {
               </picture>
               <div className={styles.cardCopy}><h2 className={styles.cardName}>
                 {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-                {IS_APP_BUILD ? <NativeHomeCardLink {...linkProps} name={card.name} action={card.action} external={card.external} /> : card.key === "yeoni" ? "꿀꿀운세" : "영냥이"}
+                {IS_APP_BUILD ? <NativeHomeCardLink {...linkProps} name={card.name} action={card.action} external={card.external} /> : card.webName}
               </h2>
               <p id={`${card.key}CardTag`} className={styles.cardTag}><NativeHomeText>{IS_APP_BUILD ? card.nativeTag : card.tag}</NativeHomeText></p>
 
-              <span className={styles.cardAction} aria-hidden="true"><NativeHomeText>{card.action}</NativeHomeText><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 12h15m-6-6 6 6-6 6" /></svg></span></div>
+              <span className={styles.cardAction} aria-hidden="true"><NativeHomeText>{IS_APP_BUILD ? card.action : card.webAction || card.action}</NativeHomeText><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 12h15m-6-6 6 6-6 6" /></svg></span></div>
               <span className={styles.cardFoil} aria-hidden="true" />
               </CardSurface>
             </li>;
@@ -148,7 +155,9 @@ export default function HomePage() {
             </div>
           </div>
         </section>}
-        {!IS_APP_BUILD && <p className={styles.entryChoiceNote}>여러 상담을 둘러보고 싶다면 꿀꿀운세로, 떠오른 질문이 있다면 영냥이에게 가보세요.</p>}
+        {!IS_APP_BUILD && <p className={styles.entryChoiceNote}>큰 주제를 한 권으로 읽고 싶다면 연이의 꽃정원, 고민 하나를 콕 집어 묻고 싶다면 영냥이에게 가보세요.</p>}
+        {/* 결정 4(2026-12-05): 두 카드 아래 신뢰 한 줄 → 그다음 달빛 연화당. 사실은 lib/brand/founder.ts 정본 그대로(결과마다 사람이 검토한다는 뜻은 쓰지 않는다). */}
+        {!IS_APP_BUILD && <p className={styles.entryTrust}><Link href="/about/#author" prefetch={false}>{founder.byline}</Link> · 풀이 글은 AI가 내 사주로 써요. 무료 운세부터 시작할 수 있어요.</p>}
         {/* 달빛 연화당: 두 서비스 카드 아래 혼자만의 온라인 절 참배 입구(2026-11-25 사용자 요청). 끄기: app/moonlit-lotus/_lib/config.ts */}
         {!IS_APP_BUILD && <HomeMoonlitEntry />}
         {/* 실제 인기 순위 TOP5(최근 30일 구매). 첫 화면 카드 아래, 스켈레톤으로 자리 예약·요청은 하이드레이션 뒤(2026-11-24 "두 홈 모두 복귀"). 끄기: js/core/popular-top5.mjs 의 POPULAR_TOP5_HOME_BODY_ENABLED */}

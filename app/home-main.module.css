@@ -375,6 +375,9 @@
 .page .entrySpread .cardTag { text-wrap:balance; font-size:clamp(.8rem,2.8vw,1rem); }
 .page .entrySpread .deck[data-selecting] .card:not([data-selected]) { opacity:1; transform:rotate(var(--hm-card-angle)); }
 .page:has(.entryChoiceNote) .entryChoiceNote { margin-top: 30px; color: #6b4a2f; font-size: .9375rem; line-height: 1.75; letter-spacing: .005em; }
+.entryTrust { max-width:34em; margin:-8px auto 0; text-align:center; text-wrap:balance; color:var(--hm-gold-ink); font-size:.875rem; line-height:1.7; }
+.entryTrust a { display:inline-flex; align-items:center; min-height:44px; color:inherit; font-weight:600; text-decoration:underline; text-underline-offset:4px; }
+.entryTrust a:focus-visible { outline:3px solid var(--cd-text); outline-offset:3px; border-radius:4px; }
 @media (prefers-reduced-motion:no-preference) {
   .entrySpread .card:has(.cardLink:active) { transform:translateY(-3px) rotate(0) scale(1.012); }
   .entrySpread .card:has(.cardLink:active) .cardFoil::after { opacity:1; }
