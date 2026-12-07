@@ -47,6 +47,7 @@
 
 .card[data-tone] .message {
   margin: 0;
+  color: var(--as-ink);
   max-width: 40ch;
   font-size: 1.0625rem;
   font-weight: 600;

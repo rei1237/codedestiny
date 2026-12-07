@@ -13,6 +13,7 @@ import {friendlyErrorMessage} from '@/app/_lib/friendly-error';
 import {readDestinyProfileAccountId} from '@/app/_lib/profile-card-storage';
 import {subscribeAuth} from '@/app/_lib/auth-store';
 import styles from '../yeongnyangi.module.css';
+import AccountStateCard from '@/app/components/account/AccountStateCard';
 const ART={login:['/assets/yeongnyangi/original/login.webp',440,557],signup:['/assets/yeongnyangi/original/signup.webp',440,445],hero:['/assets/yeongnyangi/hero.webp',480,480]} as const;
 export default function Library({paymentSurface}:{paymentSurface?:'toss'}={}){
  const {siteLocale:locale}=useReadingLanguage();
@@ -105,8 +106,10 @@ export default function Library({paymentSurface}:{paymentSurface?:'toss'}={}){
  const scene=needsLogin?'login':rows?.length===0&&!error?'signup':'hero',[art,artWidth,artHeight]=ART[scene];
  // 빈 보관함은 안내 바로 아래에서 첫 상담으로 데려간다. 같은 링크를 목록 아래에 한 번 더 두지 않는다.
  const empty=rows?.length===0&&!error,startHref=`/yeongnyangi/fortune/?lang=${locale}`;
+ // 첫 쪽을 못 불러온 오류만 제목 아래 카드로 올린다. 목록을 이미 보여 준 뒤 '더 불러오기'가 실패하면 그 자리(목록 아래)에 남긴다.
+ const pageError=Boolean(error)&&Boolean(requestedCursor.current)&&Boolean(rows?.length);
  return <section className={styles.consultation}><header className={styles.spiritIntro}><img className={scene==='signup'?styles.libraryFade:undefined} src={art} width={artWidth} height={artHeight} alt=""/><div className={styles.libraryIntro}><h1>{copy.library}</h1>
-  {needsLogin?<div role="alert"><p>{copy.loginHint}</p><button onClick={loginForCurrentPage}>{copy.login}</button></div>:rows===null&&loading?<p role="status">{copy.loading}</p>:empty&&<><p>{copy.empty}</p><a className={styles.primaryAction} href={startHref}>{consultationLocaleCopy(locale).libraryStart}</a></>}</div></header>
+  {needsLogin?<AccountStateCard state="logged-out" tone="night" message={copy.loginHint} action={{label:copy.login,onClick:loginForCurrentPage}}/>:error&&!pageError?<AccountStateCard state="error" tone="night" message={locale==='ko'?error:stateCopy.loadFailed} action={{label:loading?copy.loading:copy.retry,onClick:retry,disabled:loading}}/>:rows===null&&loading?<p role="status">{copy.loading}</p>:empty&&<AccountStateCard state="empty" tone="night" message={copy.empty} action={{label:consultationLocaleCopy(locale).libraryStart,href:startHref}}/>}</div></header>
   {locale==='ko'&&<SupportDesk orderLookup={false}/>}
   <OrderLookup locale={locale}/>
   <div className={styles.library} onClick={rememberResultPosition}>{rows?.map(row=><div key={row.id} className={styles.libraryItem}><a href={`${resultPath(row.id,locale)}&source=library`}><img src={row.product?readingArtwork(row.product):ART.hero[0]} width={120} height={80} loading="lazy" alt=""/><div><h2>{!row.product?(row.kindLabel||copy.library):locale==='ko'?`${row.kindLabel||row.product.name} · ${row.product.fishName}`:`${row.consultationKind?localizedKind(row.consultationKind,locale):localizedSystem(row.product.readingKind==='single'?row.product.domain:'fusion',locale)} · ${localizedTier(row.product.fishId,locale)}`}</h2>{row.participants&&<p>{row.participants.self} · {row.participants.partner}</p>}<p>{new Date(row.createdAt).toLocaleDateString(locale)} · {row.state==='REFUNDED'?copy.refunded:row.state==='COMPLETED'?copy.view:row.paid?row.recovering?copy.recoveringItems(row.completedChapters||0,row.totalChapters||row.product?.chapterCount||0):copy.continue:copy.checkout}</p><p>{copy.language}: {readingLanguageNames[row.locale || 'ko']}</p></div></a>
@@ -115,7 +118,7 @@ export default function Library({paymentSurface}:{paymentSurface?:'toss'}={}){
    {row.state==='COMPLETED'&&<a className={styles.reviewAction} href="/reviews/?write=1&product=yeongnyangi">후기 남기기</a>}
    {recoverError?.id===row.id&&<p role="alert">{recoverError.message}</p>}</div>)}</div>
   {cursor&&!error&&<button disabled={loading} onClick={()=>void load(cursor)}>{loading?copy.loading:copy.more}</button>}
-  {error&&!needsLogin&&<div role="alert"><p>{locale==='ko'?error:stateCopy.loadFailed}</p><button disabled={loading} onClick={retry}>{loading?copy.loading:copy.retry}</button></div>}
+  {pageError&&!needsLogin&&<div role="alert"><p>{locale==='ko'?error:stateCopy.loadFailed}</p><button disabled={loading} onClick={retry}>{loading?copy.loading:copy.retry}</button></div>}
   {!empty&&<a href={startHref}>{consultationLocaleCopy(locale).start}</a>}
  </section>;
 }
