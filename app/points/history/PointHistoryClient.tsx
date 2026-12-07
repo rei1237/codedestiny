@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getCurrentLoadingLocale, type LoadingLocale } from "@/constants/loadingMessages";
 import { authFetch, clearClientAuthState } from "../../_lib/auth-client";
+import { getAuthState, refreshAuth, useAuthStore } from "../../_lib/auth-store";
 import { useUserAccess } from "../../_lib/user-session-cache";
 import { getApiBaseUrl } from "../../_lib/api-config";
 import { normalizeMonthlyStoneBalance, resolveMonthlyStoneBalance } from "../../_lib/monthly-stone";
@@ -16,6 +17,7 @@ import OrderDetailModal from "./OrderDetailModal";
 import { adaptOrderToViewModel, type OrderDetailViewModel, type PaymentOrderRecord } from "./order-view-model";
 import PassCycleCard from "../../components/PassCycleCard";
 import ReviewRewardBanner from "../../components/ReviewRewardBanner";
+import AccountStateCard, { accountLoginHref } from "../../components/account/AccountStateCard";
 import { getPassTierLabel } from "@/lib/payment/pass-eligibility";
 import { isOpenEndedPassExpiry, openEndedPassLabel } from "@/lib/payment/pass-expiry";
 import styles from "./PointHistoryClient.module.css";
@@ -139,6 +141,12 @@ type PointHistoryCopy = {
   serverBalance: string;
   pointLookupFailed: (message: string) => string;
   retry: string;
+  /** 계정 상태 카드(문장 1 + 행동 1). 비로그인·오류·빈 상태. */
+  loginReason: string;
+  loginAction: string;
+  historyLoadFailed: string;
+  historyEmpty: string;
+  browsePasses: string;
   userSummary: (name: string) => string;
   ledgerNote: string;
   currentMembership: string;
@@ -205,17 +213,22 @@ const POINT_HISTORY_COPY: Record<LoadingLocale, PointHistoryCopy> = {
       success: "결제완료",
     },
     loadingPage: "이용권 혜택 내역을 불러오는 중...",
-    headerEyebrow: "Honey Jar Pass",
+    headerEyebrow: "꿀단지 이용권",
     title: "결제·이용권 기록",
     subtitle: "꿀단지 이용권과 결제 상태를 한 곳에서 확인하세요.",
     backToPoints: "← 꿀단지 이용권 관리",
     backToService: "서비스 화면으로",
-    contentUnitAria: "콘텐츠 가치 단위 안내",
-    contentUnitLabel: "콘텐츠 가치 단위",
+    contentUnitAria: "기록 기준 안내",
+    contentUnitLabel: "기록 기준",
     benefitBalance: "이용권 혜택",
     serverBalance: "서버 기준 잔액",
     pointLookupFailed: (message) => `이용권 정보 조회 실패: ${message}`,
     retry: "다시 조회",
+    loginReason: "결제·이용권 기록은 로그인한 계정에만 보여요.",
+    loginAction: "로그인",
+    historyLoadFailed: "결제·이용권 기록을 불러오지 못했어요.",
+    historyEmpty: "아직 결제했거나 받은 이용권 기록이 없어요.",
+    browsePasses: "이용권 고르기",
     userSummary: (name) => `${name} 님의 결제 내역과 이용권 혜택을 확인하세요.`,
     ledgerNote: "이용권 혜택 잔액과 이용 내역은 서버 원장 기준으로 표시됩니다.",
     currentMembership: "현재 멤버십",
@@ -302,6 +315,11 @@ const POINT_HISTORY_COPY: Record<LoadingLocale, PointHistoryCopy> = {
     serverBalance: "Server balance",
     pointLookupFailed: (message) => `Pass information failed to load: ${message}`,
     retry: "Retry",
+    loginReason: "Payment and pass history is shown only to the signed-in account.",
+    loginAction: "Sign in",
+    historyLoadFailed: "We could not load your payment and pass history.",
+    historyEmpty: "No payments or pass benefits yet.",
+    browsePasses: "Choose a pass",
     userSummary: (name) => `Review ${name}'s payments and pass benefits.`,
     ledgerNote: "Pass benefit balances and usage history are shown from the server ledger.",
     currentMembership: "Current membership",
@@ -384,6 +402,11 @@ POINT_HISTORY_COPY.ja = {
   paymentsTitle: "決済履歴",
   emptyPayments: "完了した決済履歴はありません。",
   guideTitle: "決済・メンバーシップ利用案内",
+  loginReason: "決済・利用券の記録はログインしたアカウントにだけ表示されます。",
+  loginAction: "ログイン",
+  historyLoadFailed: "決済・利用券の記録を読み込めませんでした。",
+  historyEmpty: "決済や利用券の記録はまだありません。",
+  browsePasses: "利用券を選ぶ",
 };
 
 POINT_HISTORY_COPY["zh-CN"] = {
@@ -410,6 +433,11 @@ POINT_HISTORY_COPY["zh-CN"] = {
   paymentsTitle: "付款记录",
   emptyPayments: "暂无已完成的付款记录。",
   guideTitle: "付款与会员使用说明",
+  loginReason: "付款与通行证记录仅对已登录的账户显示。",
+  loginAction: "登录",
+  historyLoadFailed: "无法加载付款与通行证记录。",
+  historyEmpty: "还没有付款或通行证记录。",
+  browsePasses: "选择通行证",
 };
 
 POINT_HISTORY_COPY["zh-TW"] = {
@@ -427,6 +455,11 @@ POINT_HISTORY_COPY["zh-TW"] = {
   emptyLedger: "尚無通行證權益紀錄。",
   paymentsTitle: "付款紀錄",
   emptyPayments: "尚無已完成的付款紀錄。",
+  loginReason: "付款與通行證紀錄僅對已登入的帳戶顯示。",
+  loginAction: "登入",
+  historyLoadFailed: "無法載入付款與通行證紀錄。",
+  historyEmpty: "還沒有付款或通行證紀錄。",
+  browsePasses: "選擇通行證",
 };
 
 for (const locale of ["vi", "hi", "es", "fr", "de", "nl", "ms"] as LoadingLocale[]) {
@@ -580,8 +613,13 @@ export default function PointHistoryPage() {
   const [lang, setLang] = useState<LoadingLocale>(() => getCurrentLoadingLocale());
   const copy = POINT_HISTORY_COPY[lang] || POINT_HISTORY_COPY.ko;
   const formatLocale = FORMAT_LOCALE_BY_LANG[lang] || FORMAT_LOCALE_BY_LANG.ko;
+  const auth = useAuthStore();
   const [isBooting, setIsBooting] = useState(true);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  // 비로그인은 /login 으로 튕기지 않고 화면 안 로그인 카드로 말한다.
+  const [needsLogin, setNeedsLogin] = useState(false);
+  // 이용권 기록이 하나라도 있으면(만료 포함) 빈 상태가 아니다.
+  const [hasSubscriptionRecord, setHasSubscriptionRecord] = useState(false);
   const [pointsError, setPointsError] = useState<string | null>(null);
   const [paymentsError, setPaymentsError] = useState<string | null>(null);
   const [subscriptionError, setSubscriptionError] = useState<string | null>(null);
@@ -689,7 +727,7 @@ export default function PointHistoryPage() {
       const res = await fetchPaymentsMe();
       if (res.status === 401 || res.status === 403) {
         clearClientAuthState();
-        router.replace("/login?next=%2Fpoints%2Fhistory");
+        setNeedsLogin(true);
         return;
       }
       const ct = res.headers.get("content-type") ?? "";
@@ -718,14 +756,14 @@ export default function PointHistoryPage() {
     } catch (e: unknown) {
       setPointsError(friendlyErrorMessage(e, copy.pointLoadFailed));
     }
-  }, [copy, fetchPaymentsMe, router]);
+  }, [copy, fetchPaymentsMe]);
 
   const fetchPaymentsSection = useCallback(async () => {
     try {
       const res = await fetchPaymentsMe();
       if (res.status === 401 || res.status === 403) {
         clearClientAuthState();
-        router.replace("/login?next=%2Fpoints%2Fhistory");
+        setNeedsLogin(true);
         return;
       }
       const ct = res.headers.get("content-type") ?? "";
@@ -751,6 +789,7 @@ export default function PointHistoryPage() {
       const activeSubscription = Array.isArray(normalized.subscriptions)
         ? normalized.subscriptions.find((sub) => sub?.isActive) || normalized.subscriptions[0]
         : null;
+      setHasSubscriptionRecord(Boolean(activeSubscription));
       if (activeSubscription) {
         setSubscriptionSummary(buildSubscriptionSummaryText(activeSubscription, copy, formatLocale));
         setSubscriptionError(null);
@@ -759,7 +798,7 @@ export default function PointHistoryPage() {
     } catch (e: unknown) {
       setPaymentsError(friendlyErrorMessage(e, copy.paymentLoadFailed));
     }
-  }, [copy, fetchPaymentsMe, formatLocale, router]);
+  }, [copy, fetchPaymentsMe, formatLocale]);
 
   const fetchSubscriptionSection = useCallback(async () => {
     try {
@@ -820,10 +859,16 @@ export default function PointHistoryPage() {
     setIsBooting(false);
   }, [router]);
 
+  // 이 화면에는 로그인 여부를 확정해 주는 위젯이 없다. 확정한 뒤 로그인한 계정만 조회한다 —
+  // 비로그인 조회는 401 → 토큰 갱신 실패 → 보호 경로 이동으로 번져 화면 안 로그인 카드를 덮는다.
+  useEffect(() => { if (!getAuthState().authReady) void refreshAuth({ silent: true }).catch(() => {}); }, []);
+
   useEffect(() => {
-    if (isBooting) return;
+    if (isBooting || !auth.authReady) return;
+    if (!auth.isAuthenticated) { setNeedsLogin(true); setIsLoading(false); return; }
+    setNeedsLogin(false);
     fetchData();
-  }, [isBooting, fetchData]);
+  }, [isBooting, auth.authReady, auth.isAuthenticated, fetchData]);
 
   /* ── 탭 필터링 ─────────────────────────────────────────────── */
   const filteredHistories = useMemo(() => {
@@ -858,7 +903,7 @@ export default function PointHistoryPage() {
   ), [displayedPassCycleCapWon, displayedPassCycleSpentWon]);
 
   /* ── 부팅 중 ─────────────────────────────────────────────────── */
-  if (isBooting) {
+  if (isBooting || !auth.authReady) {
     return (
       <main className={styles.loadingPage}>
         <div className={styles.loadingContent}>
@@ -868,6 +913,14 @@ export default function PointHistoryPage() {
       </main>
     );
   }
+
+  // 머리 바로 아래 계정 상태 카드 한 장. 오류는 섹션마다 따로 말하지 않고 카드가 한 번 말한다(다시 조회 = 두 섹션).
+  // 빈 상태는 결제·이용권 혜택·이용권 기록이 모두 없을 때이며, 그때는 0건 섹션들을 겹쳐 보이지 않는다.
+  const loadFailed = Boolean(pointsError || paymentsError);
+  const historyEmpty = !isLoading && !loadFailed && histories.length === 0 && payments.length === 0
+    && !hasSubscriptionRecord && !displayedPassCycleTier;
+  const showLedger = !historyEmpty && !pointsError;
+  const showPayments = !historyEmpty && !paymentsError;
 
   /* ── 메인 렌더 ─────────────────────────────────────────────────── */
   return (
@@ -886,9 +939,36 @@ export default function PointHistoryPage() {
           </nav>
         </section>
 
+        {needsLogin ? (
+          <AccountStateCard
+            state="logged-out"
+            tone="moon"
+            message={copy.loginReason}
+            action={{ label: copy.loginAction, href: accountLoginHref("/points/history/") }}
+          />
+        ) : (
+        <>
+        {loadFailed ? (
+          <AccountStateCard
+            state="error"
+            tone="moon"
+            message={copy.historyLoadFailed}
+            action={{ label: copy.retry, onClick: () => { void fetchData(); }, disabled: isLoading }}
+          />
+        ) : historyEmpty ? (
+          <AccountStateCard
+            state="empty"
+            tone="moon"
+            message={copy.historyEmpty}
+            action={{ label: copy.browsePasses, href: "/points/#moonlight-plans" }}
+          />
+        ) : null}
+
+        {/* 후기 보상 안내는 계정 상태 다음이다. */}
         <ReviewRewardBanner />
 
-        {/* 콘텐츠 가치 단위 안내 */}
+        {/* 기록 기준 안내 */}
+        {showLedger && (
         <section aria-label={copy.contentUnitAria} className={styles.highlight}>
           <div className={styles.highlightBody}>
             <p className={styles.sectionLabel}>{copy.contentUnitLabel}</p>
@@ -899,28 +979,17 @@ export default function PointHistoryPage() {
                 <span className={styles.balanceHint}>{copy.serverBalance}</span>
               </span>
             </div>
-            {pointsError ? (
-              <div className={styles.error}>
-                <p>{copy.pointLookupFailed(pointsError)}</p>
-                <button
-                  type="button"
-                  onClick={() => { fetchPointsSection(); }}
-                  className={styles.errorAction}
-                >
-                  {copy.retry}
-                </button>
-              </div>
-            ) : (
-              <p className={styles.bodyText}>
-                {copy.userSummary(userName)}
-              </p>
-            )}
+            <p className={styles.bodyText}>
+              {copy.userSummary(userName)}
+            </p>
             <p className={styles.bodyText}>
               {copy.ledgerNote}
             </p>
           </div>
         </section>
+        )}
 
+        {showPayments && (
         <section className={styles.surface}>
           <p className={styles.sectionLabel}>{copy.currentMembership}</p>
           <p className={styles.membershipSummary}>{subscriptionSummary}</p>
@@ -934,6 +1003,7 @@ export default function PointHistoryPage() {
             </button>
           )}
         </section>
+        )}
 
         {/* 이용권 월 이용 한도 — 이용권 보유 + 서버가 캡을 내려줄 때만 표시 */}
         {displayedPassCycleTier && displayedPassCycleCapWon !== null && displayedPassCycleSpentWon !== null && displayedPassCycleRemainingWon !== null && (
@@ -955,6 +1025,7 @@ export default function PointHistoryPage() {
         )}
 
         {/* 요약 통계 */}
+        {showLedger && (
         <section
           aria-label={copy.summaryAria}
           className={styles.stats}
@@ -974,8 +1045,10 @@ export default function PointHistoryPage() {
             </div>
           ))}
         </section>
+        )}
 
         {/* 이용권 혜택 흐름 내역 */}
+        {showLedger && (
         <section
           aria-label={copy.flowAria}
           className={styles.surface}
@@ -1008,17 +1081,6 @@ export default function PointHistoryPage() {
               <div className={styles.loadingState}>
                 <div className="text-2xl" aria-hidden="true">✦</div>
                 <p>{copy.loadingList}</p>
-              </div>
-            ) : pointsError ? (
-              <div className={styles.error} role="alert">
-                <p>{pointsError}</p>
-                <button
-                  type="button"
-                  onClick={() => { fetchPointsSection(); }}
-                  className={styles.errorAction}
-                >
-                  {copy.retry}
-                </button>
               </div>
             ) : filteredHistories.length === 0 ? (
               <div className={styles.emptyState}>
@@ -1061,25 +1123,16 @@ export default function PointHistoryPage() {
             )}
           </div>
         </section>
+        )}
 
         {/* 결제 내역 (결제 성공 건) */}
+        {showPayments && (
         <section
           aria-label={copy.paymentsAria}
           className={styles.surface}
         >
           <h2 className={styles.sectionTitle}>{copy.paymentsTitle}</h2>
-          {paymentsError ? (
-            <div className={styles.error} role="alert">
-              <p>{paymentsError}</p>
-              <button
-                type="button"
-                onClick={() => { fetchPaymentsSection(); }}
-                className={styles.errorAction}
-              >
-                {copy.retryPayments}
-              </button>
-            </div>
-          ) : payments.length === 0 && !isLoading ? (
+          {payments.length === 0 && !isLoading ? (
             <div className={styles.emptyState}>
               <p>{copy.emptyPayments}</p>
             </div>
@@ -1115,6 +1168,7 @@ export default function PointHistoryPage() {
             </div>
           )}
         </section>
+        )}
 
         {selectedOrder ? (
           <OrderDetailModal
@@ -1136,6 +1190,8 @@ export default function PointHistoryPage() {
             ))}
           </ul>
         </section>
+        </>
+        )}
 
       </div>
     </main>
