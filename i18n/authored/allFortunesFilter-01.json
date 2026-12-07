@@ -222,5 +222,19 @@
     "de": "Show all",
     "nl": "Show all",
     "ms": "Show all"
+  },
+  "home.gardenCopy.allFilterMore": {
+    "ko": "방식·가격으로 좁히기",
+    "en": "Narrow by method or price",
+    "ja": "方式・価格で絞り込む",
+    "zh-CN": "按方式和价格筛选",
+    "zh-TW": "按方式和價格篩選",
+    "vi": "Narrow by method or price",
+    "hi": "Narrow by method or price",
+    "es": "Narrow by method or price",
+    "fr": "Narrow by method or price",
+    "de": "Narrow by method or price",
+    "nl": "Narrow by method or price",
+    "ms": "Narrow by method or price"
   }
 }

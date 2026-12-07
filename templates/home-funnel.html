@@ -97,19 +97,6 @@
           </div>
 
           <div class="cd-af__group">
-            <span class="cd-af__label" id="cdAllFortunesMethodTitle" data-cd-trans="shell.fortuneGatewayFilters.fortuneGatewayFilterRow.kx2ok">방식</span>
-            <div class="cd-af__chips" role="group" aria-labelledby="cdAllFortunesMethodTitle">
-              <button type="button" class="cd-af__fchip" data-method="saju" aria-pressed="false" data-cd-trans="shell.fortuneGatewayFilterRow.fortuneGatewayFilterChips.kxvio">사주</button>
-              <button type="button" class="cd-af__fchip" data-method="tarot" aria-pressed="false" data-cd-trans="shell.fortuneGatewayFilterRow.fortuneGatewayFilterChips.k10ios">타로</button>
-              <button type="button" class="cd-af__fchip" data-method="ziwei" aria-pressed="false" data-cd-trans="shell.fortuneGatewayFilterRow.fortuneGatewayFilterChips.kpyjtww">자미두수</button>
-              <button type="button" class="cd-af__fchip" data-method="sukuyo" aria-pressed="false" data-cd-trans="shell.fortuneGatewayFilterRow.fortuneGatewayFilterChips.ktecid">숙요점</button>
-              <button type="button" class="cd-af__fchip" data-method="astrology" aria-pressed="false" data-cd-trans="shell.fortuneGatewayFilterRow.fortuneGatewayFilterChips.ku8un3">점성술</button>
-              <button type="button" class="cd-af__fchip" data-method="vedic" aria-pressed="false" data-cd-trans="shell.fortuneGatewayFilterRow.fortuneGatewayFilterChips.ksi53g">베다점</button>
-              <button type="button" class="cd-af__fchip" data-method="ai" aria-pressed="false" data-cd-trans="shell.fortuneGatewayFilterRow.fortuneGatewayFilterChips.k11zo0b">AI 상담</button>
-              <button type="button" class="cd-af__fchip" data-method="etc" aria-pressed="false" data-cd-trans="home.gardenCopy.allMethodEtc">기타</button>
-            </div>
-          </div>
-          <div class="cd-af__group">
             <span class="cd-af__label" id="cdAllFortunesPurposeTitle" data-cd-trans="home.gardenCopy.allPurpose">고민</span>
             <div class="cd-af__chips" role="group" aria-labelledby="cdAllFortunesPurposeTitle">
               <button type="button" class="cd-af__chip" data-purpose="love" aria-pressed="false" data-cd-trans="home.cro.love">연애·재회</button>
@@ -123,17 +110,35 @@
               <button type="button" class="cd-af__chip" data-purpose="self" aria-pressed="false" data-cd-trans="shell.fortuneGatewayDiscover.fortuneGatewayChips.k17f5hqf">🔮 나 자신</button>
             </div>
           </div>
-          <div class="cd-af__group">
-            <span class="cd-af__label" id="cdAllFortunesPriceTitle" data-cd-trans="home.gardenCopy.allPrice">가격</span>
-            <div class="cd-af__chips" role="group" aria-labelledby="cdAllFortunesPriceTitle">
-              <button type="button" class="cd-af__fchip" data-price="free" aria-pressed="false"><span data-cd-trans="home.gardenCopy.allPriceFree">무료</span></button>
-              <button type="button" class="cd-af__fchip" data-price="low" aria-pressed="false"><span data-cd-trans="home.gardenCopy.allPriceLow">가벼운</span></button>
-              <button type="button" class="cd-af__fchip" data-price="mid" aria-pressed="false"><span data-cd-trans="home.gardenCopy.allPriceMid">보통</span></button>
-              <button type="button" class="cd-af__fchip" data-price="high" aria-pressed="false"><span data-cd-trans="home.gardenCopy.allPriceHigh">든든한</span></button>
-              <button type="button" class="cd-af__fchip" data-price="premium" aria-pressed="false"><span data-cd-trans="home.gardenCopy.allPricePremium">프리미엄</span></button>
-              <button type="button" class="cd-af__fchip" data-price="vvip" aria-pressed="false"><span data-cd-trans="home.gardenCopy.allPriceVvip">최고가·이용권</span></button>
+          <details class="cd-af__filters" data-cd-filter-panel>
+            <summary class="cd-af__filters-toggle"><span data-cd-trans="home.gardenCopy.allFilterMore">방식·가격으로 좁히기</span> <b class="cd-af__filters-count" data-cd-filter-count hidden></b></summary>
+            <div class="cd-af__filters-body">
+              <div class="cd-af__group">
+                <span class="cd-af__label" id="cdAllFortunesMethodTitle" data-cd-trans="shell.fortuneGatewayFilters.fortuneGatewayFilterRow.kx2ok">방식</span>
+                <div class="cd-af__chips" role="group" aria-labelledby="cdAllFortunesMethodTitle">
+                  <button type="button" class="cd-af__fchip" data-method="saju" aria-pressed="false" data-cd-trans="shell.fortuneGatewayFilterRow.fortuneGatewayFilterChips.kxvio">사주</button>
+                  <button type="button" class="cd-af__fchip" data-method="tarot" aria-pressed="false" data-cd-trans="shell.fortuneGatewayFilterRow.fortuneGatewayFilterChips.k10ios">타로</button>
+                  <button type="button" class="cd-af__fchip" data-method="ziwei" aria-pressed="false" data-cd-trans="shell.fortuneGatewayFilterRow.fortuneGatewayFilterChips.kpyjtww">자미두수</button>
+                  <button type="button" class="cd-af__fchip" data-method="sukuyo" aria-pressed="false" data-cd-trans="shell.fortuneGatewayFilterRow.fortuneGatewayFilterChips.ktecid">숙요점</button>
+                  <button type="button" class="cd-af__fchip" data-method="astrology" aria-pressed="false" data-cd-trans="shell.fortuneGatewayFilterRow.fortuneGatewayFilterChips.ku8un3">점성술</button>
+                  <button type="button" class="cd-af__fchip" data-method="vedic" aria-pressed="false" data-cd-trans="shell.fortuneGatewayFilterRow.fortuneGatewayFilterChips.ksi53g">베다점</button>
+                  <button type="button" class="cd-af__fchip" data-method="ai" aria-pressed="false" data-cd-trans="shell.fortuneGatewayFilterRow.fortuneGatewayFilterChips.k11zo0b">AI 상담</button>
+                  <button type="button" class="cd-af__fchip" data-method="etc" aria-pressed="false" data-cd-trans="home.gardenCopy.allMethodEtc">기타</button>
+                </div>
+              </div>
+              <div class="cd-af__group">
+                <span class="cd-af__label" id="cdAllFortunesPriceTitle" data-cd-trans="home.gardenCopy.allPrice">가격</span>
+                <div class="cd-af__chips" role="group" aria-labelledby="cdAllFortunesPriceTitle">
+                  <button type="button" class="cd-af__fchip" data-price="free" aria-pressed="false"><span data-cd-trans="home.gardenCopy.allPriceFree">무료</span></button>
+                  <button type="button" class="cd-af__fchip" data-price="low" aria-pressed="false"><span data-cd-trans="home.gardenCopy.allPriceLow">가벼운</span></button>
+                  <button type="button" class="cd-af__fchip" data-price="mid" aria-pressed="false"><span data-cd-trans="home.gardenCopy.allPriceMid">보통</span></button>
+                  <button type="button" class="cd-af__fchip" data-price="high" aria-pressed="false"><span data-cd-trans="home.gardenCopy.allPriceHigh">든든한</span></button>
+                  <button type="button" class="cd-af__fchip" data-price="premium" aria-pressed="false"><span data-cd-trans="home.gardenCopy.allPricePremium">프리미엄</span></button>
+                  <button type="button" class="cd-af__fchip" data-price="vvip" aria-pressed="false"><span data-cd-trans="home.gardenCopy.allPriceVvip">최고가·이용권</span></button>
+                </div>
+              </div>
             </div>
-          </div>
+          </details>
           <div class="cd-af__status">
             <p class="cd-af__summary" id="cdAllFortunesSummary" aria-live="polite"></p>
             <label class="cd-af__sort"><span data-cd-trans="home.gardenCopy.allSort">정렬</span>

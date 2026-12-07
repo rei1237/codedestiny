@@ -195,6 +195,10 @@ try {
       if ((await page.locator(CARDS).count()) !== full) fail(tag, 'reset did not restore full list');
 
       // 5) 방식 칩 → 고민 칩으로 좁힌다.
+      // 방식·가격은 '방식·가격으로 좁히기' 아래 접혀 있다 — 고민 칩이 주 분류다(2026-12-05 결정 6 D1).
+      if (await page.locator(`${ROOT} [data-cd-filter-panel]`).evaluate((node) => node.open)) fail(tag, 'method/price panel should start folded');
+      if (!(await page.locator(`${ROOT} .cd-af__chip[data-purpose="love"]`).isVisible())) fail(tag, 'concern chips must stay visible');
+      await page.click(`${ROOT} [data-cd-filter-panel] > summary`);
       await page.click(`${ROOT} .cd-af__fchip[data-method="saju"]`);
       await page.click(`${ROOT} .cd-af__fchip[data-method="tarot"]`);
       await page.waitForTimeout(250);

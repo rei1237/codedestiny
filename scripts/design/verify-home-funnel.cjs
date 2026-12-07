@@ -201,6 +201,8 @@ async function assertEssentials(page, label) {
       await page.waitForTimeout(250);
       assert.ok(await page.locator('#cdAllFortunesResults a, #cdAllFortunesResults button').count() > 0, `${width}px a collection-only service is searchable`);
       await search.fill('');
+      const filterPanel = page.locator('#cdAllFortunesRoot [data-cd-filter-panel]');
+      if (!(await filterPanel.evaluate((node) => node.open))) await filterPanel.locator('summary').click();
       await page.locator('#cdAllFortunesRoot [data-method="tarot"]').click();
       assert.equal(await page.locator('#cdAllFortunesRoot [data-method="tarot"]').getAttribute('aria-pressed'), 'true', `${width}px method chip toggles on`);
       await page.waitForTimeout(250);

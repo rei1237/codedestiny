@@ -967,7 +967,7 @@
     var clearButton = root.querySelector('[data-cd-search-clear]');
     var resetButton = root.querySelector('[data-cd-finder-reset]');
     var summary = document.getElementById(config.summaryId || 'fortuneGatewayResultSummary');
-    var filterPanel = root.querySelector('.fortune-gateway__filter-panel');
+    var filterPanel = root.querySelector('.fortune-gateway__filter-panel, [data-cd-filter-panel]');
     var filterCount = root.querySelector('[data-cd-filter-count]');
     var sortSelect = root.querySelector('[data-cd-sort]');
     /* 홈(꿀꿀운세)에서는 입력·칩을 고르기 전에는 결과를 깔지 않는다(2026-10-01 홈 개편).
@@ -1252,6 +1252,9 @@
         chip.setAttribute("aria-pressed", wanted[attr].indexOf(chip.getAttribute(attr)) !== -1 ? "true" : "false");
       });
     });
+    /* 방식·가격은 접힌 보조 필터다(2026-12-05 결정 6 D1). 복원한 선택이 있으면 펼쳐서 보이게 한다. */
+    var filterPanel = root.querySelector("[data-cd-filter-panel]");
+    if (filterPanel && (wanted["data-method"].length || wanted["data-price"].length)) filterPanel.open = true;
   }
 
   function afEmptyState(reset) {

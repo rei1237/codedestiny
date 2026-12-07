@@ -1795,7 +1795,8 @@
       "allPriceRangeUnder": "Under ₩{max}",
       "allPriceRangeBetween": "₩{min}–{max}",
       "allPriceRangeOver": "₩{min}+",
-      "allShowAll": "Show all"
+      "allShowAll": "Show all",
+      "allFilterMore": "Narrow by method or price"
     },
     "chatEntry": {
       "title": "अभी मन में जो सबसे बड़ा सवाल है, Yeoni और Neo से पूछें",

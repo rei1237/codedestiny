@@ -1795,7 +1795,8 @@
       "allPriceRangeUnder": "低于{max}韩元",
       "allPriceRangeBetween": "{min}–{max}韩元",
       "allPriceRangeOver": "{min}韩元以上",
-      "allShowAll": "查看全部"
+      "allShowAll": "查看全部",
+      "allFilterMore": "按方式和价格筛选"
     },
     "chatEntry": {
       "title": "向 Yeoni 和 Neo 问出此刻最想知道的一件事",

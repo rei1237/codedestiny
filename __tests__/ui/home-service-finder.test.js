@@ -921,6 +921,28 @@ test("모든 운세 기본 보기는 대표 상담·인기 무료만 보이고, 
   assert.equal(names(panel).length, total);
 });
 
+test("모든 운세는 고민 칩을 주 분류로 먼저 두고 방식·가격은 접힌 패널에 두며, 고른 수를 패널 제목에 센다", async () => {
+  const { doc } = await bootAllFortunes();
+  const root = doc.getElementById("cdAllFortunesRoot");
+  const filterPanel = root.querySelector("[data-cd-filter-panel]");
+  assert.ok(filterPanel && !filterPanel.open, "방식·가격 패널이 접혀 있지 않다");
+  assert.equal(filterPanel.querySelector("[data-purpose]"), null, "고민 칩이 접힌 패널 안에 있다");
+  assert.ok(filterPanel.querySelector('[data-method="saju"]') && filterPanel.querySelector('[data-price="free"]'), "방식·가격 칩이 패널 밖에 있다");
+  const purposeGroup = root.querySelector('[data-purpose="love"]').closest(".cd-af__group");
+  assert.ok(purposeGroup.compareDocumentPosition(filterPanel) & 4, "고민 칩이 방식·가격보다 뒤에 있다");
+  const count = filterPanel.querySelector("[data-cd-filter-count]");
+  assert.equal(count.hidden, true);
+  root.querySelector('[data-method="tarot"]').click();
+  root.querySelector('[data-price="free"]').click();
+  assert.equal(count.hidden, false);
+  assert.equal(count.textContent, "2");
+});
+
+test("모든 운세는 저장된 방식·가격 선택을 복원하면 접힌 패널을 펼친다", async () => {
+  const { doc } = await bootAllFortunes({ query: "", purposes: [], methods: ["tarot"], buckets: [] });
+  assert.equal(doc.querySelector("#cdAllFortunesRoot [data-cd-filter-panel]").open, true);
+});
+
 test("모든 운세에서 접힌 항목도 검색으로 찾고, 초기화하면 기본 보기로 다시 접힌다", async () => {
   const { window, doc, panel, search } = await bootAllFortunes();
   const folded = window.__cdServiceRegistry.find((item) => !isLeadService(item));

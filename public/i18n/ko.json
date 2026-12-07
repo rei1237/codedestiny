@@ -1644,7 +1644,8 @@
       "allPriceRangeUnder": "{max}원 미만",
       "allPriceRangeBetween": "{min}~{max}원",
       "allPriceRangeOver": "{min}원 이상",
-      "allShowAll": "전체 보기"
+      "allShowAll": "전체 보기",
+      "allFilterMore": "방식·가격으로 좁히기"
     },
     "chatEntry": {
       "title": "연이와 네오에게, 지금 가장 궁금한 한 가지",
