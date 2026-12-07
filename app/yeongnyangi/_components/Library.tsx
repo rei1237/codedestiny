@@ -119,6 +119,6 @@ export default function Library({paymentSurface}:{paymentSurface?:'toss'}={}){
    {recoverError?.id===row.id&&<p role="alert">{recoverError.message}</p>}</div>)}</div>
   {cursor&&!error&&<button disabled={loading} onClick={()=>void load(cursor)}>{loading?copy.loading:copy.more}</button>}
   {pageError&&!needsLogin&&<div role="alert"><p>{locale==='ko'?error:stateCopy.loadFailed}</p><button disabled={loading} onClick={retry}>{loading?copy.loading:copy.retry}</button></div>}
-  {!empty&&<a href={startHref}>{consultationLocaleCopy(locale).start}</a>}
+  {!empty&&<a className={styles.libraryLink} href={startHref}>{consultationLocaleCopy(locale).start}</a>}
  </section>;
 }

@@ -3,7 +3,7 @@
    moon 글자 #e3e6ff / #12153a 14.3:1, 행동 #151832 / #f4c86a 11.0:1.
    night 글자 --yn-ivory / --yn-night 15.0:1, 행동 --yn-deep / --yn-gold 11.3:1.
    🔴 안쪽 규칙은 .card[data-tone] 에서 시작한다. 들어가는 화면이 button·a 를 넓게 칠하기 때문이다
-   (영냥이 .page button (0,1,1)·.page a { color: inherit }·.libraryIntro button { margin-top }).
+   (영냥이 .page button (0,1,1)·.page a { color: inherit }).
    hover 는 영냥이 .page button:not([aria-pressed]):not(.retryButton):hover:not(:disabled) (0,5,1) 보다
    높아야 금 버튼이 어두운 라인 버튼으로 바뀌지 않는다 — 그래서 [data-account-state] 까지 붙여 (0,6,0) 이다. */
 .card {
