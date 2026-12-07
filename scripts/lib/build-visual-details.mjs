@@ -33,6 +33,30 @@ const discoveryOptions = {
     ['tarot-prompt-maker-deep', '카드 8~10장'], ['tarot-prompt-maker-master', '카드 11~14장'],
   ],
 };
+// 신뢰 문장(founder.detailTrust — "풀이 방식은 10년 경력 명리학자 박병하가 설계")은 명리 계산을 쓰는 상품에만 붙인다(2026-12-07 Phase 5).
+// /about/ 이 밝힌 경력은 명리학이라, 타로·점성술·베다·자미두수·숙요·휴먼디자인 상품에 같은 문장을 달면 근거가 없다.
+// 판정은 새 목록이 아니라 기존 운세 방식 축(js/core/service-registry.js 의 methods)이다 — 'saju' 가 있으면 명리 기반.
+// 방식 정보가 없는 상품(레지스트리 밖)에는 붙이지 않는다. 운명 찻집은 한 항목에 상담 방식이 여럿이라
+// 상담별 방식은 찻집 가격표(consultPricing.ts)의 모드에서 읽는다.
+// 🔴 새 찻집 모드는 아래 표에 분류하기 전까지 생성을 멈춘다(조용히 통과시키지 않는다).
+const TEA_MODE_METHODS = { tarot: 'tarot', tarotFive: 'tarot', saju: 'saju', sajuJoint: 'saju', sajuCompatibility: 'saju', sukuyo: 'sukuyo' };
+let featureMethodIndex;
+export function methodsByFeatureKey() {
+  if (featureMethodIndex) return featureMethodIndex;
+  const context = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'js/core/service-registry.js'), 'utf8'), context);
+  const index = new Map();
+  for (const item of context.window.__cdServiceRegistry) {
+    for (const key of [item.featureKey, item.featureKeyTo]) if (key && Array.isArray(item.methods)) index.set(key, item.methods);
+  }
+  const tea = loadTsModule('src/features/fortune-tea-house/data/consultPricing.ts').fortuneTeaHouseConsultPricing;
+  for (const [mode, { featureKey }] of Object.entries(tea)) {
+    if (!TEA_MODE_METHODS[mode]) throw new Error(`Unclassified fortune tea house mode for the trust line: ${mode}`);
+    index.set(featureKey, [TEA_MODE_METHODS[mode]]);
+  }
+  return (featureMethodIndex = index);
+}
+export const isMyeongriBased = methods => Array.isArray(methods) && methods.includes('saju');
 let masterSource;
 let founderTrust;
 // Master copy is read from master-profiles.ts, never copied into a manifest; unknown keys fail the build.
@@ -209,12 +233,15 @@ export function buildVisualDetails(html, book) {
       href: item.href || `/index.html?action=${encodeURIComponent(item.action)}`,
       visualHref: item.visualHref || item.href,
       featureKey: item.featureKey, featureKeyTo: item.featureKeyTo, priceFrom: item.priceFrom, action: item.action, aliases: item.aliases, accessType: item.price === '무료' ? 'free' : undefined,
+      methods: item.methods,
     })),
     ...react.map(item => ({ ...item, href: item.launchRoute })),
     ...Object.entries(verified).filter(([,item]) => item.sourceAction).map(([slug,item]) => ({ slug, title:item.title, href:item.href, action:item.sourceAction })),
   ];
-  const items = {}, seen = new Set();
+  const items = {}, seen = new Set(), slugMethods = new Map();
   for (const source of sources) {
+    // 같은 slug 를 뒤 출처(React 레지스트리)가 다시 쓸 때도 앞 출처의 운세 방식을 잃지 않는다.
+    if (Array.isArray(source.methods) && !slugMethods.has(source.slug)) slugMethods.set(source.slug, source.methods);
     if (!/^[a-z0-9-]+$/.test(source.slug) || !source.href?.startsWith('/') || source.href.startsWith('//')) continue;
     const route = cleanPath(source.href);
     const visualRoute = cleanPath(source.visualHref || source.href);
@@ -300,13 +327,16 @@ export function buildVisualDetails(html, book) {
     // 꿀꿀 상세 틀(2026-12-07 Phase 4): ③ 받는 것·⑤ 근거·⑧ 고지 묶음의 재료. 새 사실을 만들지 않고 이미 있는 정본에서만 모은다 —
     // 장 수는 작성된 목차, 형식·재열람·PDF 는 상담 안내(result-samples.json)의 전달 문장, 근거는 풀이 방식 문단, 신뢰 문장은 founder.ts.
     if (final.verification === 'verified' && final.accessType !== 'free' && !isFreeFortuneFeatureKey(final.featureKey)) {
-      final.trustLine = founder.detailTrust;
+      const itemMethods = slugMethods.get(record.slug) || methodsByFeatureKey().get(final.featureKey);
+      if (isMyeongriBased(itemMethods)) final.trustLine = founder.detailTrust;
+      else delete final.trustLine;
       const counts = [...new Set(crafted.map(item => item.chapters?.length).filter(Boolean))].sort((a, b) => a - b);
       const facts = String(final.consultationGuide?.delivery || '').split(/(?<=[.요다])\s+/).filter(line => /다시|PDF|저장|계정/.test(line) && !/예시|발췌|가상/.test(line));
       if (counts.length || facts.length) final.receipt = { chapters: counts.length > 1 ? `${counts[0]}~${counts.at(-1)}` : String(counts[0] || ''), text: facts.join(' '), records: RECORD_SERVICES.some(service => service.featureKey && [final.featureKey, ...crafted.map(item => item.featureKey)].includes(service.featureKey)) };
       const basis = final.method?.text || crafted.flatMap(item => item.panels || []).find(panel => ['editorial-2', 'approach'].includes(panel.id))?.text;
       if (basis) final.basis = basis;
-      for (const item of crafted) if (!isFreeFortuneFeatureKey(item.featureKey)) item.trustLine = founder.detailTrust;
+      // 상담 카드마다 자기 상품 키의 방식으로 다시 판정한다(찻집 타로·숙요 카드는 사주 카드와 같은 항목 안에 있다).
+      for (const item of crafted) if (!isFreeFortuneFeatureKey(item.featureKey) && isMyeongriBased(methodsByFeatureKey().get(item.featureKey) || itemMethods)) item.trustLine = founder.detailTrust;
     }
     // These inline wrappers are source evidence, never browser asset requests.
     if (['destiny-flower', 'astrology-flower', 'ziwei-flower', 'sukuyo-flower'].includes(record.slug)) {
@@ -457,7 +487,7 @@ export async function writeVisualDetails(html, book) {
     const authored = fs.existsSync(authoredFile) ? JSON.parse(fs.readFileSync(authoredFile, 'utf8')) : null;
     // Editorial editions publish from the authored source, including resolved master identities.
     const manifest = authored?.layout === 'editorial'
-      ? { ...authored, masters: craftedMasters(authored), ...(isFreeFortuneFeatureKey(authored.featureKey) ? {} : { trustLine: (founderTrust ||= loadTsModule('lib/brand/founder.ts').founder.detailTrust) }) }
+      ? { ...authored, masters: craftedMasters(authored), ...(isFreeFortuneFeatureKey(authored.featureKey) || !isMyeongriBased(methodsByFeatureKey().get(authored.featureKey)) ? {} : { trustLine: (founderTrust ||= loadTsModule('lib/brand/founder.ts').founder.detailTrust) }) }
       : JSON.parse(fs.readFileSync(file, 'utf8'));
     if (authored?.panels?.[0]?.src?.startsWith('/images/service-introductions/')) {
       manifest.panels[0] = { ...authored.panels[0] };

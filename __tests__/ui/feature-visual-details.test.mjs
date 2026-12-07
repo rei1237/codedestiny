@@ -388,6 +388,22 @@ test('summary sheet puts value, receives, one example and the paid promise befor
   assert.doesNotMatch(renderFeatureDetailPanels(free, { conversionPrompt: true, summary: true }), /featureDetailPromise/);
 });
 
+// 신뢰 문장("풀이 방식은 10년 경력 명리학자 박병하가 설계")은 명리 계산을 쓰는 상품에만 붙는다(2026-12-07 Phase 5).
+// 판정은 js/core/service-registry.js 의 methods 에 'saju' 가 있는지다. 찻집은 상담 카드마다 자기 모드로 갈린다.
+test('founder trust line stays on saju-based (명리) products only', () => {
+  const detail = slug => JSON.parse(fs.readFileSync(`public/feature-details/${slug}.json`, 'utf8'));
+  const manifest = id => JSON.parse(fs.readFileSync(`public/feature-details/crafted/${id}/manifest.json`, 'utf8'));
+  for (const slug of ['new-year-ai', 'life-book-ai', 'love-secret-ai', 'naming-ai', 'fusion-fortune', 'master-love-codex']) assert.match(detail(slug).trustLine || '', /명리학자/, slug);
+  for (const slug of ['tarot', 'tarot-mindscan', 'astrology-ai', 'vedic-ai', 'ziwei-ai', 'sukuyo-compatibility-ai', 'human-design', 'karma-destiny-ai', 'nakshatra-ai', 'maya']) {
+    assert.equal(detail(slug).trustLine, undefined, slug);
+    for (const item of detail(slug).crafted || []) assert.equal(item.trustLine, undefined, `${slug}/${item.id}`);
+  }
+  const tea = Object.fromEntries(detail('fortune-tea-house').crafted.map(item => [item.id, Boolean(item.trustLine)]));
+  assert.deepEqual(tea, { 'tea-saju': true, 'tea-saju-compat': true, 'tea-sukuyo': false, 'tea-tarot-three': false, 'tea-tarot-five': false });
+  for (const id of ['tea-saju', 'life-book', 'new-year-expert']) assert.ok(manifest(id).trustLine, id);
+  for (const id of ['tea-tarot-three', 'tea-sukuyo', 'astrology-expert', 'ziwei-expert', 'vedic-expert', 'karma-destiny']) assert.equal(manifest(id).trustLine, undefined, id);
+});
+
 test('authored premium introductions retain founder provenance and complete portrait panels', async () => {
   const { loadTsModule } = await import('../../scripts/lib/load-ts-module.mjs');
   const founder = loadTsModule('lib/brand/founder.ts').founder;
