@@ -599,6 +599,7 @@ html.neo-mode .cd-af__status,body.neo-mode .cd-af__status{--cd-af-bg:#171126}
 .cd-af__sort select{min-height:44px;padding:0 10px;border:1px solid var(--cd-af-line);border-radius:12px;background:var(--cd-af-field);color:var(--cd-af-ink);font:inherit;font-size:.9rem;font-weight:700}
 .cd-af__fchip:disabled{opacity:.4;cursor:not-allowed}
 .cd-af__count{margin-left:6px;font-size:.72rem;font-weight:800;opacity:.7}
+.cd-af__range{margin-left:6px;font-size:.75rem;font-weight:700;opacity:.85}
 .cd-af__more{justify-self:center;margin:12px auto 0;display:block;min-height:44px;padding:0 18px;border:1px solid var(--cd-af-line);border-radius:12px;background:transparent;color:var(--cd-af-ink);font:inherit;font-weight:800;cursor:pointer}
 .cd-af__results .fortune-gateway__rec{content-visibility:auto;contain-intrinsic-size:auto 320px}
 .cd-af__summary{margin:0;color:var(--cd-af-muted);font-size:.85rem}

@@ -922,6 +922,20 @@ test("모든 운세 가격 칩은 방식 칩과 함께 AND 로 좁히고, 방식
   for (const card of panel.querySelectorAll(".fortune-gateway__rec")) assert.equal(card.hasAttribute("data-pvw-paid"), false);
 });
 
+test("모든 운세 가격 칩은 이름 옆에 가격대 금액 범위를 보이고, 무료 칩에는 범위를 붙이지 않는다", async () => {
+  const { doc } = await bootAllFortunes();
+  const root = doc.getElementById("cdAllFortunesRoot");
+  const range = (bucket) => root.querySelector(`[data-price="${bucket}"] .cd-af__range`)?.textContent || "";
+  assert.equal(range("free"), "");
+  assert.equal(range("low"), "2,000원 미만");
+  assert.equal(range("mid"), "2,000~4,000원");
+  assert.equal(range("high"), "4,000~8,000원");
+  assert.equal(range("premium"), "8,000~20,000원");
+  assert.equal(range("vvip"), "20,000원 이상");
+  const chip = root.querySelector('[data-price="mid"]');
+  assert.ok(chip.querySelector(".cd-af__range").compareDocumentPosition(chip.querySelector(".cd-af__count")) & 4, "건수가 범위보다 앞에 붙었다");
+});
+
 test("모든 운세 정렬은 낮은 가격순에서 무료가 앞, 가격 불명이 뒤에 오고 초기화로 추천순에 돌아온다", async () => {
   const { window, doc, panel } = await bootAllFortunes();
   const root = doc.getElementById("cdAllFortunesRoot");

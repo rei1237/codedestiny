@@ -1791,7 +1791,10 @@
       "allSortRecommended": "Recommended",
       "allSortPriceAsc": "Price: low to high",
       "allSortPriceDesc": "Price: high to low",
-      "allMore": "Show more"
+      "allMore": "Show more",
+      "allPriceRangeUnder": "Under ₩{max}",
+      "allPriceRangeBetween": "₩{min}–{max}",
+      "allPriceRangeOver": "₩{min}+"
     },
     "chatEntry": {
       "title": "Hỏi Yeoni và Neo điều bạn đang băn khoăn nhất",

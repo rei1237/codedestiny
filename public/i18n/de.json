@@ -1791,7 +1791,10 @@
       "allSortRecommended": "Recommended",
       "allSortPriceAsc": "Price: low to high",
       "allSortPriceDesc": "Price: high to low",
-      "allMore": "Show more"
+      "allMore": "Show more",
+      "allPriceRangeUnder": "Under ₩{max}",
+      "allPriceRangeBetween": "₩{min}–{max}",
+      "allPriceRangeOver": "₩{min}+"
     },
     "chatEntry": {
       "title": "Frag Yeoni und Neo, was dich gerade am meisten beschäftigt",

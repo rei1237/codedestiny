@@ -1640,7 +1640,10 @@
       "allSortRecommended": "추천순",
       "allSortPriceAsc": "낮은 가격순",
       "allSortPriceDesc": "높은 가격순",
-      "allMore": "더 보기"
+      "allMore": "더 보기",
+      "allPriceRangeUnder": "{max}원 미만",
+      "allPriceRangeBetween": "{min}~{max}원",
+      "allPriceRangeOver": "{min}원 이상"
     },
     "chatEntry": {
       "title": "연이와 네오에게, 지금 가장 궁금한 한 가지",

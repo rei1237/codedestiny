@@ -199,12 +199,13 @@
   }
 
   var BUCKET_ORDER = ["free", "low", "mid", "high", "premium", "vvip"];
+  /* 유료 가격대 경계(원). low < 2000 ≤ mid < 4000 ≤ high < 8000 ≤ premium < 20000 ≤ vvip.
+     bucketOfWon() 과 가격 칩 금액 범위(priceRangeText) 가 이 배열 하나를 같이 읽는다 —
+     scripts/verify-home-service-registry.mjs 의 readPrice() 도 같은 경계다. */
+  var PRICE_EDGES = [2000, 4000, 8000, 20000];
 
   function bucketOfWon(won) {
-    if (won < 2000) return "low";
-    if (won < 4000) return "mid";
-    if (won < 8000) return "high";
-    if (won < 20000) return "premium";
+    for (var i = 0; i < PRICE_EDGES.length; i += 1) if (won < PRICE_EDGES[i]) return BUCKET_ORDER[i + 1];
     return "vvip";
   }
 
@@ -677,6 +678,20 @@
     }
   }
 
+  /* 가격 칩 금액 범위(2026-12-05 결정 6) — "가벼운 2,000원 미만"처럼 이름 옆에 붙인다.
+     🔴 숫자는 사전·정적 셸에 적지 않는다: 경계값(2,000·4,000·8,000)은 판매 가격이 아니라서
+        verify-krw-copy-canonical 이 폐지 가격으로 본다. 사전에는 {min}·{max} 자리표시자만 두고 여기서 채운다. */
+  function groupedWon(won) { return String(won).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function priceRangeText(bucket) {
+    var index = BUCKET_ORDER.indexOf(bucket) - 1;
+    if (index < 0) return "";
+    var min = index > 0 ? PRICE_EDGES[index - 1] : 0;
+    var max = index < PRICE_EDGES.length ? PRICE_EDGES[index] : 0;
+    if (!min) return translate("home.gardenCopy.allPriceRangeUnder", "{max}원 미만", { max: groupedWon(max) });
+    if (!max) return translate("home.gardenCopy.allPriceRangeOver", "{min}원 이상", { min: groupedWon(min) });
+    return translate("home.gardenCopy.allPriceRangeBetween", "{min}~{max}원", { min: groupedWon(min), max: groupedWon(max) });
+  }
+
   var AF_BATCH = 24;
   var SAJU_WORDS = SYNONYM_GROUPS.filter(function (group) { return group[0] === norm("사주"); })[0];
   function isSajuIntent(state) {
@@ -1010,6 +1025,10 @@
       Array.prototype.forEach.call(chipNodes, function (chip) {
         var bucket = chip.getAttribute(config.priceAttr);
         var n = counts[bucket] || 0;
+        var rangeText = priceRangeText(bucket);
+        var range = chip.querySelector(".cd-af__range");
+        if (rangeText && !range) { range = document.createElement("small"); range.className = "cd-af__range"; chip.insertBefore(range, chip.querySelector(".cd-af__count")); }
+        if (range) range.textContent = rangeText;
         var badge = chip.querySelector(".cd-af__count");
         if (!badge) { badge = document.createElement("small"); badge.className = "cd-af__count"; chip.appendChild(badge); }
         badge.textContent = String(n);

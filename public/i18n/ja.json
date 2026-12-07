@@ -1791,7 +1791,10 @@
       "allSortRecommended": "おすすめ順",
       "allSortPriceAsc": "価格の安い順",
       "allSortPriceDesc": "価格の高い順",
-      "allMore": "もっと見る"
+      "allMore": "もっと見る",
+      "allPriceRangeUnder": "{max}ウォン未満",
+      "allPriceRangeBetween": "{min}〜{max}ウォン",
+      "allPriceRangeOver": "{min}ウォン以上"
     },
     "chatEntry": {
       "title": "ヨニとネオに、今いちばん気になるひとつを",

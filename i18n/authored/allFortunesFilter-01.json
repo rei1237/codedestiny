@@ -97,6 +97,48 @@
     "nl": "Top tier / Pass",
     "ms": "Top tier / Pass"
   },
+  "home.gardenCopy.allPriceRangeUnder": {
+    "ko": "{max}원 미만",
+    "en": "Under ₩{max}",
+    "ja": "{max}ウォン未満",
+    "zh-CN": "低于{max}韩元",
+    "zh-TW": "低於{max}韓元",
+    "vi": "Under ₩{max}",
+    "hi": "Under ₩{max}",
+    "es": "Under ₩{max}",
+    "fr": "Under ₩{max}",
+    "de": "Under ₩{max}",
+    "nl": "Under ₩{max}",
+    "ms": "Under ₩{max}"
+  },
+  "home.gardenCopy.allPriceRangeBetween": {
+    "ko": "{min}~{max}원",
+    "en": "₩{min}–{max}",
+    "ja": "{min}〜{max}ウォン",
+    "zh-CN": "{min}–{max}韩元",
+    "zh-TW": "{min}–{max}韓元",
+    "vi": "₩{min}–{max}",
+    "hi": "₩{min}–{max}",
+    "es": "₩{min}–{max}",
+    "fr": "₩{min}–{max}",
+    "de": "₩{min}–{max}",
+    "nl": "₩{min}–{max}",
+    "ms": "₩{min}–{max}"
+  },
+  "home.gardenCopy.allPriceRangeOver": {
+    "ko": "{min}원 이상",
+    "en": "₩{min}+",
+    "ja": "{min}ウォン以上",
+    "zh-CN": "{min}韩元以上",
+    "zh-TW": "{min}韓元以上",
+    "vi": "₩{min}+",
+    "hi": "₩{min}+",
+    "es": "₩{min}+",
+    "fr": "₩{min}+",
+    "de": "₩{min}+",
+    "nl": "₩{min}+",
+    "ms": "₩{min}+"
+  },
   "home.gardenCopy.allSort": {
     "ko": "정렬",
     "en": "Sort",
