@@ -103,7 +103,7 @@ export default function ZiweiAiPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(ziweiAiJsonLd) }}
       />
             <ZiweiAiRouteClient />
-            <ServiceIntroSection label="자미두수 전문가 상담 안내">
+            <ServiceIntroSection label="자미두수 상담 안내">
         <h1>자미두수 전문가 상담 — 명궁·사화·대운 풀이</h1>
         <p>
           자미두수 전문가 상담은 생년월일과 태어난 시간으로 12궁 명반을 세우고, 명궁과 신궁의 별자리

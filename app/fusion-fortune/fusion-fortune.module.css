@@ -1948,7 +1948,13 @@
   background: #27212d;
 }
 @media (max-width: 760px) {
-  .hero:has(.councilPortrait) { grid-template: "crest" auto "art" auto "copy" auto / minmax(0, 1fr); gap: 16px; }
+  /* Phase 4: 휴대폰(390×844)에서 첫 입력칸이 두 화면(1,688px) 안에 오도록 히어로~폼 사이 간격만 줄인다.
+     히어로는 위 :has() 규칙으로 min-height:0 이라 높이 = 내용이다. 문안·그림·버튼은 그대로 둔다. */
+  .hero:has(.councilPortrait) { grid-template: "crest" auto "art" auto "copy" auto / minmax(0, 1fr); gap: 12px; }
+  .panel { padding-top: 14px; }
+  .status { margin-bottom: 12px; }
+  .form { row-gap: 12px; }
+  .systemsLegend { margin-top: 10px; }
   .councilPortrait figcaption { margin-top: 5px; font-size: .78rem; }
   .hero .heroCopy > p { line-height: 1.65; }
   .writingRoom { grid-template-columns: minmax(0, 1fr); }

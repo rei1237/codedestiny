@@ -56,9 +56,12 @@ test('paid introductions keep an honest sample in the authored essay or before t
           return;
         }
         const sceneCover=essay.panels.some(panel=>panel.textBelowImage);
-        const images=[...essays[index].querySelectorAll(sceneCover ? ':scope > div > img' : ':scope > div[aria-hidden] img')];
-        assert.equal(images.length, essay.panels.length);
-        images.forEach((image,i)=>assert.equal(image.getAttribute('alt'),essay.panels[i].textBelowImage ? essay.panels[i].alt : ''));
+        // textCard panels (stale burned-in copy) are drawn as text, so the wrapper is no longer aria-hidden.
+        const imagePanels=essay.panels.filter(panel=>!panel.textCard);
+        const images=[...essays[index].querySelectorAll(sceneCover||imagePanels.length<essay.panels.length ? ':scope > div > img' : ':scope > div[aria-hidden] img')];
+        assert.equal(images.length, imagePanels.length);
+        images.forEach((image,i)=>assert.equal(image.getAttribute('alt'),imagePanels[i].textBelowImage ? imagePanels[i].alt : ''));
+        assert.equal(essays[index].querySelectorAll(':scope > div > [data-text-card]').length, essay.panels.length-imagePanels.length);
         if(sceneCover){
           const copy=essays[index].querySelector('.craftedCoverCopy');
           assert.ok(copy.textContent.includes(essay.panels[0].title));
@@ -293,6 +296,10 @@ test('published visual introductions have proven sources, real assets, and disti
           assert.ok(card, entry.slug + ': replacement access card missing');
           assert.ok(card.textContent.includes(FREE_CRAFTED_NOTICE));
           for (const line of currentPanel.text.split('\n').filter(Boolean)) assert.ok(card.textContent.includes(line), entry.slug + ': corrected transcript missing: ' + line);
+        } else if (panel.textCard) {
+          assert.ok(!rendered.includes('src="' + panel.src + '"'), entry.slug + ': stale burned-in copy must not remain in pixels');
+          const card = [...JSDOM.fragment(rendered).querySelectorAll('[data-text-card]')].find(node => node.querySelector('h3')?.textContent === panel.title);
+          assert.ok(card, entry.slug + ': text card missing: ' + panel.title);
         } else if(essay.layout!=='editorial'||index===0||panel.showImage) {
           assert.ok(rendered.includes('src="' + panel.src + '"'), entry.slug + ': authored artwork missing');
         }
@@ -353,8 +360,21 @@ test('summary sheet puts value, receives, one example and the paid promise befor
     const detail = JSON.parse(fs.readFileSync(`public/feature-details/${slug}.json`, 'utf8'));
     const full = JSDOM.fragment(renderFeatureDetailPanels(detail, { conversionPrompt: true }));
     const doc = JSDOM.fragment(renderFeatureDetailPanels(detail, { conversionPrompt: true, summary: true }));
-    const order = [...doc.querySelector('article').children].map(node => node.matches('details') ? 'more' : node.matches('header') ? 'hero' : node.classList.contains('fortuneBenefits') ? 'receives' : node.matches('.consultation-guide,.fortuneSample') ? 'example' : node.classList.contains('featureDetailPromise') ? 'promise' : node.classList.contains('fortunePriceOptions') ? 'price' : node.matches('[data-feature-share-section]') ? 'share' : 'other');
-    assert.deepEqual(order.filter(name => name !== 'price'), ['hero', 'receives', 'example', 'promise', 'more', 'share'], slug);
+    const order = [...doc.querySelector('article').children].map(node => node.matches('details') ? 'more' : node.matches('header') ? 'hero' : node.classList.contains('fortuneBenefits') ? 'receives' : node.matches('.consultation-guide,.fortuneSample') ? 'example' : node.classList.contains('featureDetailPromise') ? 'promise' : node.classList.contains('featureDetailBasis') ? 'basis' : node.classList.contains('featureDetailNotice') ? 'notice' : node.classList.contains('fortunePriceOptions') ? 'price' : node.matches('[data-feature-share-section]') ? 'share' : 'other');
+    // 꿀꿀 상세 틀(Phase 4): ① 표지 → ② 가격 → ③ 받는 것 → ④ 예시 → ⑤ 근거 → ⑥ 결제부터 결과까지 → ⑧ 고지 한 묶음 → 더 보기.
+    // 시트 3화면: 유료 시트의 공유 칸은 지우지 않고 "더 보기" 안으로 접는다.
+    assert.deepEqual(order.filter(name => name !== 'price'), detail.basis ? ['hero', 'receives', 'example', 'basis', 'promise', 'notice', 'more'] : ['hero', 'receives', 'example', 'promise', 'notice', 'more'], slug);
+    assert.equal(doc.querySelectorAll('details[data-detail-more] [data-feature-share-section]').length, 1, slug + ': share folds into more');
+    assert.ok(detail.basis, slug + ': basis paragraph is sourced');
+    assert.ok(doc.querySelector('.fortuneBenefits .featureDetailReceipt'), slug + ': receipt line (분량·형식·재열람·PDF)');
+    // 고지는 한 묶음에만: 신뢰 문장 + AI 생성 고지가 같은 자리에 있고, 접힌 상담 카드는 같은 고지를 다시 그리지 않는다.
+    const bundle = doc.querySelector('.featureDetailNotice');
+    assert.ok(bundle.querySelector('.featureDetailTrustLine')?.textContent.includes('명리학자'), slug);
+    assert.match(bundle.textContent, /AI가 생성|AI가 작성|AI 작성/, slug);
+    // 펼쳐 둔 신뢰 문장이 AI 작성을 밝히고, 같은 고지 본문은 접힌 칸 안에 그대로 있다.
+    assert.match(bundle.querySelector(':scope > .featureDetailTrustLine').textContent, /AI가/, slug);
+    assert.ok(bundle.querySelector(':scope > details.featureDetailNoticeMore p'), slug + ': folded notice body kept');
+    assert.equal(doc.querySelectorAll('.craftedDetailNotice').length, 0, slug + ': edition notices fold into the bundle');
     assert.ok(doc.querySelectorAll('.fortuneBenefits li').length >= 3 && doc.querySelectorAll('.fortuneBenefits li').length <= 5, slug);
     assert.equal(doc.querySelector('.featureDetailPromise').textContent, PAID_DELIVERY_PROMISE);
     assert.ok(doc.querySelector('[data-feature-conversion-request]'), slug);
@@ -366,6 +386,22 @@ test('summary sheet puts value, receives, one example and the paid promise befor
   }
   const free = JSON.parse(fs.readFileSync('public/feature-details/' + catalog.find(entry => isFreeFortuneFeatureKey(entry.featureKey))?.slug + '.json', 'utf8'));
   assert.doesNotMatch(renderFeatureDetailPanels(free, { conversionPrompt: true, summary: true }), /featureDetailPromise/);
+});
+
+// 신뢰 문장("풀이 방식은 10년 경력 명리학자 박병하가 설계")은 명리 계산을 쓰는 상품에만 붙는다(2026-12-07 Phase 5).
+// 판정은 js/core/service-registry.js 의 methods 에 'saju' 가 있는지다. 찻집은 상담 카드마다 자기 모드로 갈린다.
+test('founder trust line stays on saju-based (명리) products only', () => {
+  const detail = slug => JSON.parse(fs.readFileSync(`public/feature-details/${slug}.json`, 'utf8'));
+  const manifest = id => JSON.parse(fs.readFileSync(`public/feature-details/crafted/${id}/manifest.json`, 'utf8'));
+  for (const slug of ['new-year-ai', 'life-book-ai', 'love-secret-ai', 'naming-ai', 'fusion-fortune', 'master-love-codex']) assert.match(detail(slug).trustLine || '', /명리학자/, slug);
+  for (const slug of ['tarot', 'tarot-mindscan', 'astrology-ai', 'vedic-ai', 'ziwei-ai', 'sukuyo-compatibility-ai', 'human-design', 'karma-destiny-ai', 'nakshatra-ai', 'maya']) {
+    assert.equal(detail(slug).trustLine, undefined, slug);
+    for (const item of detail(slug).crafted || []) assert.equal(item.trustLine, undefined, `${slug}/${item.id}`);
+  }
+  const tea = Object.fromEntries(detail('fortune-tea-house').crafted.map(item => [item.id, Boolean(item.trustLine)]));
+  assert.deepEqual(tea, { 'tea-saju': true, 'tea-saju-compat': true, 'tea-sukuyo': false, 'tea-tarot-three': false, 'tea-tarot-five': false });
+  for (const id of ['tea-saju', 'life-book', 'new-year-expert']) assert.ok(manifest(id).trustLine, id);
+  for (const id of ['tea-tarot-three', 'tea-sukuyo', 'astrology-expert', 'ziwei-expert', 'vedic-expert', 'karma-destiny']) assert.equal(manifest(id).trustLine, undefined, id);
 });
 
 test('authored premium introductions retain founder provenance and complete portrait panels', async () => {

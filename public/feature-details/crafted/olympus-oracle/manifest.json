@@ -146,13 +146,14 @@
       "src": "/feature-details/crafted/olympus-oracle/10-your-own-direction.webp",
       "width": 1080,
       "height": 1440,
-      "text": "신탁은 하나의 이야기,\n방향은 나의 선택.\n익숙한 나를\n낯선 신화의 언어로\n다시 만나보세요.\n\n기존 화면에서 이용 조건을 확인하고\n프로필과 궁합, 신탁을 펼쳐보세요.\n\n재미있게 읽되, 중요한 결정은\n실제 정보와 내 판단을 함께 놓고 해요.\n\n수익·관계·시기·행운을 보장하지 않아요.\nAI 자유상담이나 PDF는 포함하지 않아요.\n예시는 실제 고객 결과·후기가 아닙니다.",
+      "text": "신탁은 하나의 이야기,\n방향은 나의 선택.\n익숙한 나를\n낯선 신화의 언어로\n다시 만나보세요.\n\n공개 올림푸스 화면에서 직접 입력해\n프로필과 궁합, 신탁을 무료로 펼쳐보세요.\n\n재미있게 읽되, 중요한 결정은\n실제 정보와 내 판단을 함께 놓고 해요.\n\n수익·관계·시기·행운을 보장하지 않아요.\nAI 자유상담이나 PDF는 포함하지 않아요.\n예시는 실제 고객 결과·후기가 아닙니다.",
       "variants": [
         {
           "src": "/feature-details/crafted/olympus-oracle/10-your-own-direction-540.webp",
           "width": 540
         }
-      ]
+      ],
+      "textCard": true
     }
   ]
 }

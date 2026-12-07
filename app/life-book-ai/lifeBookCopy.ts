@@ -14,7 +14,7 @@ export const MODE_FEATURE_KEY: Record<LifeBookMode, string> = {
 
 export const MODE_TITLE: Record<LifeBookMode, string> = {
   lifeBook: "인생의 책",
-  lifeFortune: "인생 총운 전문가 상담",
+  lifeFortune: "인생 총운 상담",
 };
 
 // 서버 레지스트리(worker/lib/paid-feature-registry.js)와 같은 값. degraded 로 서버 금액을

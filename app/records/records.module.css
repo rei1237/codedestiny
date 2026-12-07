@@ -311,8 +311,6 @@
 .emptyState { display: grid; justify-items: start; gap: 12px; padding: 28px; border: 1px solid var(--record-border); border-radius: var(--cd-r-card); background: var(--record-surface); }
 .emptyState img { width: 112px; height: 112px; object-fit: contain; border-radius: var(--cd-r-md); }
 .emptyState p { color: var(--record-secondary); }
-.emptyActions { display: flex; flex-wrap: wrap; gap: var(--cd-sp-sm); }
-.emptyActions a { min-height: var(--cd-btn-h); }
 
 /* The archive uses the same cream-and-rose dock as the static home screen. */
 :global(body):has(.lightFrame) :global(.cd-mnav) {

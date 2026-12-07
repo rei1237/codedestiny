@@ -2590,7 +2590,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
         {/* 다른 대표 상담 두 곳과 같은 규칙 — 폼이 아직 아래에 있을 때만, 제출 버튼과 같은 라벨로 뜬다. 폼(.nyai-panel)은 backdrop-filter 라 fixed 기준 상자가 되므로 폼 밖에 둔다. */}
         {!isBusy && (paymentSurface!=='toss'||tossRecovery==='none') && (clientReady && (<ExpertStickyCta theme="newYear" targetId="new-year-form" label={tossJapanese?.start||"신년운세 상담 받기"} price={paymentSurface==='toss'?null:<PriceBadge featureKey="new-year-ai-consultation" prefix="상담 이용 가격 " />} />))}
 
-        <section ref={chatRef} className="nyai-chat nyai-panel" aria-live="polite">
+        <section ref={chatRef} className="nyai-chat nyai-panel" data-idle={assistantMessages.length === 0 && status !== "reading" && recentSessions.length === 0 ? "" : undefined} aria-live="polite">
           <div className="nyai-chat-head">
             <div className="nyai-chat-title">
               <Sparkles size={18} />
@@ -2614,7 +2614,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
             {status === "reading" ? <NewYearGenerationPanel count={readingCount} toss={paymentSurface === 'toss'} /> : null}
             {assistantMessages.length === 0 ? (
               status === "reading" ? null : (
-              <div className="nyai-empty">
+              <div className={recentSessions.length > 0 ? "nyai-empty" : "nyai-empty nyai-empty-compact"}>
                 <p>{tossJapanese?.empty||'아직 새해의 첫 문장이 열리지 않았습니다.'}</p>
                 <span>{tossJapanese?.emptyHelp||'생년월일과 궁금한 흐름을 남기면, 원국과 세운이 맞물리는 지점부터 차분히 짚어드립니다.'}</span>
                 {recentSessions.length > 0 && (
@@ -3579,6 +3579,12 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           color: var(--nyai-text-dim);
         }
 
+        /* B6(Phase 4): 결과도 지난 상담도 없는 구매 전에는 330px 빈 자리 대신 두 줄 안내만 남긴다. */
+        .nyai-empty.nyai-empty-compact {
+          min-height: 0;
+          padding: 18px 8px;
+        }
+
         .nyai-empty p {
           margin: 0 0 8px;
           color: var(--nyai-gold-bright);
@@ -3589,6 +3595,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
 
         .nyai-empty span {
           font-size: 14px;
+          word-break: keep-all;
         }
 
         .nyai-message {
@@ -3823,6 +3830,11 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
 
           .nyai-chat {
             min-height: 460px;
+          }
+
+          /* B6(Phase 4): 결과도 지난 상담도 없는 구매 전 휴대폰 화면에서는 460px 빈 패널 대신 안내 두 줄 높이만 쓴다. */
+          .nyai-chat[data-idle] {
+            min-height: 0;
           }
 
           .nyai-pillar-grid {

@@ -1,0 +1,117 @@
+/* 계정 화면 상태 카드 — 세 톤이 같은 기하를 쓰고 색 세트만 바꾼다(표면·글자·행동을 한 벌로 바꾼다).
+   대비(합성색 기준): garden 글자 #3c1830 / 흰 표면 15.3:1, 행동 흰 글자 / #b31955 6.6:1.
+   moon 글자 #e3e6ff / #12153a 14.3:1, 행동 #151832 / #f4c86a 11.0:1.
+   night 글자 --yn-ivory / --yn-night 15.0:1, 행동 --yn-deep / --yn-gold 11.3:1.
+   🔴 안쪽 규칙은 .card[data-tone] 에서 시작한다. 들어가는 화면이 button·a 를 넓게 칠하기 때문이다
+   (영냥이 .page button (0,1,1)·.page a { color: inherit }).
+   hover 는 영냥이 .page button:not([aria-pressed]):not(.retryButton):hover:not(:disabled) (0,5,1) 보다
+   높아야 금 버튼이 어두운 라인 버튼으로 바뀌지 않는다 — 그래서 [data-account-state] 까지 붙여 (0,6,0) 이다. */
+.card {
+  --as-surface: rgba(255, 255, 255, 0.96);
+  --as-line: rgba(216, 63, 120, 0.2);
+  --as-ink: #3c1830;
+  --as-cta: #b31955;
+  --as-cta-hover: #9a1449;
+  --as-on-cta: #ffffff;
+  --as-focus: #b31955;
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  margin: 0 0 24px;
+  padding: 20px;
+  border: 1px solid var(--as-line);
+  border-radius: var(--cd-r-card, 20px);
+  background: var(--as-surface);
+  color: var(--as-ink);
+}
+
+.card[data-tone="moon"] {
+  --as-surface: #12153a;
+  --as-line: rgba(200, 206, 255, 0.22);
+  --as-ink: #e3e6ff;
+  --as-cta: #f4c86a;
+  --as-cta-hover: #f7d68c;
+  --as-on-cta: #151832;
+  --as-focus: #f4c86a;
+}
+
+.card[data-tone="night"] {
+  --as-surface: var(--yn-night, #101b2c);
+  --as-line: var(--yn-line, #52677e);
+  --as-ink: var(--yn-ivory, #f3eee5);
+  --as-cta: var(--yn-gold, #e5c58e);
+  --as-cta-hover: var(--yn-gold-hover, #f4d9ab);
+  --as-on-cta: var(--yn-deep, #0b1220);
+  --as-focus: var(--yn-gold, #e5c58e);
+}
+
+.card[data-tone] .message {
+  margin: 0;
+  color: var(--as-ink);
+  max-width: 40ch;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.card[data-tone] .action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  min-width: 48px;
+  margin: 0;
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--cd-r-control, 12px);
+  background: var(--as-cta);
+  color: var(--as-on-cta);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card[data-tone][data-account-state] .action:hover:not(:disabled) {
+  background: var(--as-cta-hover);
+  color: var(--as-on-cta);
+  transform: none;
+}
+
+.card[data-tone][data-account-state] .action:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.card[data-tone] .action:focus-visible {
+  outline: 2px solid var(--as-focus);
+  outline-offset: 3px;
+}
+
+.card[data-tone] .action:disabled {
+  opacity: 0.6;
+  cursor: default;
+  transform: none;
+}
+
+@media (max-width: 480px) {
+  .card[data-tone] .action {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card[data-tone] .action {
+    transition: none;
+  }
+  .card[data-tone][data-account-state] .action:active:not(:disabled) {
+    transform: none;
+  }
+}

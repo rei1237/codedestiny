@@ -79,7 +79,7 @@ const TIMELINE_STEPS = [
 
 function SukuyoStorySection() {
   return (
-    <section className={styles.story} aria-label="숙요점 궁합 전문가 상담 안내">
+    <section className={styles.story} aria-label="숙요점 궁합 상담 안내">
       {/* 🔴 이 페이지의 H1 은 서버 본문이 소유한다(십수 개 페이지의 관례).
           클라이언트 히어로와 로딩 셸은 h2 로 남는다. */}
       <h1 className={styles.pageTitle}>숙요 궁합 상담 — 27숙 관계 유형으로 읽는 두 사람</h1>
@@ -174,7 +174,7 @@ function SukuyoTimelineSection() {
 
 function SukuyoFaqSection({ items }: { items: FaqItem[] }) {
   return (
-    <section className={styles.faq} aria-label="숙요점 궁합 전문가 상담 자주 묻는 질문">
+    <section className={styles.faq} aria-label="숙요점 궁합 상담 자주 묻는 질문">
       <YehwaMotifUse id="skVine" className={styles.sectionMark} width={200} height={20} />
       <h2 className={styles.sectionTitle}>자주 묻는 질문</h2>
       {/* 🔴 <details> 여야 답변 본문이 DOM 에 남아 색인·prose-depth 에 세어진다.

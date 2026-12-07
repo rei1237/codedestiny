@@ -372,7 +372,7 @@ const PREMIUM_SALES_COPY: Partial<Record<LoadingLocale, PremiumSalesCopy>> = {
     expertReadingsHeading: "명식의 깊은 판독",
     expertReadingFallbackTitle: (index) => `깊은 판독 ${index + 1}`,
     idleGeneratingBadge: "인생 지도를 그리는 중",
-    idleBadgeDefault: "인생 총운 전문가 상담",
+    idleBadgeDefault: "인생 총운 상담",
     idleHeadingDefault: "삶의 강은 타고난 명식을 따라 천천히 방향을 드러냅니다.",
     idleDescDefault: "탄생의 자리에서 현재의 선택, 그리고 다가오는 전환까지 이어지는 시간의 선을 따라 당신의 인생 총운을 펼칩니다.",
     generatingNote: "연이가 명식의 결을 따라 당신의 서사를 한 장씩 이어가고 있어요.",

@@ -301,7 +301,7 @@ const ASTROLOGY_CLIENT_COPY: Partial<Record<LoadingLocale, AstrologyClientCopy>>
     },
     errorText: {
       LOGIN_REQUIRED: "상담을 시작하려면 로그인이 필요합니다. 로그인 후 다시 시도해 주세요.",
-      PAYMENT_REQUIRED: "점성술 전문가 상담 이용권이 필요합니다. 결제창을 열어드릴게요.",
+      PAYMENT_REQUIRED: "점성술 상담 이용권이 필요합니다. 결제창을 열어드릴게요.",
       PAYMENT_VERIFY_FAILED: "결제 확인이 완료되지 않았습니다. 결제가 완료되었다면 잠시 후 다시 시도해 주세요.",
       PAYMENT_CANCELLED: "결제가 취소되었습니다. 필요할 때 다시 진행할 수 있습니다.",
       INVALID_INPUT: "생년월일, 출생시간, 출생지 정보를 다시 확인해 주세요.",
@@ -334,7 +334,7 @@ const ASTROLOGY_CLIENT_COPY: Partial<Record<LoadingLocale, AstrologyClientCopy>>
     resultOpenedNewTab: "결과 페이지를 새 탭으로 열었습니다.",
     resultBlockedPopup: "브라우저가 자동 새 탭 열기를 막았습니다. 아래 버튼으로 결과를 열어 주세요.",
     birthTimeUnknownNote: "출생시간 미상으로 상승궁과 하우스는 제한적으로 다루고, 태양·달·행성 각도를 중심으로 상담합니다.",
-    heroTitle: "점성술 전문가 상담",
+    heroTitle: "점성술 상담",
     heroDescription: "태어난 순간의 하늘과 지금의 별빛을 한 자리 위에 올려, 질문의 핵심과 선택의 방향을 차분히 비춥니다.",
     heroSteps: ["출생 정보", "차트 계산", "상담 전문"],
     profileLoadAria: "프로필 카드에서 출생 정보 불러오기",

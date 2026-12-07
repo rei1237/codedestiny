@@ -1342,7 +1342,7 @@
     },
     {
       "slug": "ziwei-ai",
-      "title": "자미두수 전문가 상담",
+      "title": "자미두수 상담",
       "href": "/ziwei-ai",
       "featureKey": "ziwei-ai-consultation",
       "accessType": "paid",
@@ -1476,7 +1476,7 @@
     },
     {
       "slug": "sukuyo-compatibility-ai",
-      "title": "숙요점 궁합 전문가 상담",
+      "title": "숙요점 궁합 상담",
       "href": "/sukuyo-compatibility-ai/",
       "featureKey": "sukuyo-compatibility-ai",
       "accessType": "unknown",
@@ -1495,7 +1495,7 @@
     },
     {
       "slug": "astrology-ai",
-      "title": "점성술 전문가 상담",
+      "title": "점성술 상담",
       "href": "/astrology-ai",
       "featureKey": "astrology-ai-consultation",
       "accessType": "paid",
@@ -1911,7 +1911,8 @@
               "portrait": "/images/master-profiles/master-love-portrait.webp"
             }
           ],
-          "priceKRW": 30000
+          "priceKRW": 30000,
+          "trustLine": "풀이 방식은 10년 경력 명리학자 박병하가 설계했고, 글은 AI가 내 정보로 계산한 결과를 바탕으로 써요."
         },
         {
           "id": "master-love-codex-compat",
@@ -2075,9 +2076,17 @@
               "portrait": "/images/master-profiles/master-love-portrait.webp"
             }
           ],
-          "priceKRW": 50000
+          "priceKRW": 50000,
+          "trustLine": "풀이 방식은 10년 경력 명리학자 박병하가 설계했고, 글은 AI가 내 정보로 계산한 결과를 바탕으로 써요."
         }
       ],
+      "trustLine": "풀이 방식은 10년 경력 명리학자 박병하가 설계했고, 글은 AI가 내 정보로 계산한 결과를 바탕으로 써요.",
+      "receipt": {
+        "chapters": "20",
+        "text": "각 챕터의 해석과 사례, 행동 조언을 이어 읽고 완성된 결과를 PDF로 저장해요. 실제 글 길이와 PDF 페이지 수는 생성 결과와 편집에 따라 달라져요.",
+        "records": true
+      },
+      "basis": "사주의 일간·십성·오행과 자미두수의 명궁·부부궁을 함께 살핍니다. 두 체계가 만나는 부분과 다르게 읽히는 부분을 나란히 두며, 관계의 결말을 단정하지 않습니다.",
       "imageWidth": 1536,
       "imageHeight": 1024,
       "heroVariants": [
@@ -2348,7 +2357,7 @@
             {
               "id": "editorial-5",
               "title": "상담을 준비해 주세요",
-              "text": "상담에서 요청하는 정보와 지금 가장 궁금한 질문을 준비해 주세요.\n\n이용권·월정석·단건 결제의 적용 여부와 금액은 기존 결제 화면에서 확인해 주세요.",
+              "text": "상담에서 요청하는 정보와 지금 가장 궁금한 질문을 준비해 주세요.\n\n결제창에서 금액과 이 상담에 쓸 수 있는 결제 방법을 보여 드려요. 꿀단지 이용권은 결제창에서 누르면 이 상담에 적용되는지 바로 확인돼요.",
               "src": "/images/consultation-editorial/yeoni.webp",
               "width": 1536,
               "height": 1024,
@@ -2376,6 +2385,7 @@
             }
           ],
           "priceKRW": 10000,
+          "trustLine": "풀이 방식은 10년 경력 명리학자 박병하가 설계했고, 글은 AI가 내 정보로 계산한 결과를 바탕으로 써요.",
           "cover": {
             "src": "/images/service-introductions/tea-saju-320.webp",
             "width": 320,
@@ -2512,7 +2522,7 @@
             {
               "id": "editorial-5",
               "title": "상담을 준비해 주세요",
-              "text": "상담에서 요청하는 정보와 지금 가장 궁금한 질문을 준비해 주세요.\n\n이용권·월정석·단건 결제의 적용 여부와 금액은 기존 결제 화면에서 확인해 주세요.",
+              "text": "상담에서 요청하는 정보와 지금 가장 궁금한 질문을 준비해 주세요.\n\n결제창에서 금액과 이 상담에 쓸 수 있는 결제 방법을 보여 드려요. 꿀단지 이용권은 결제창에서 누르면 이 상담에 적용되는지 바로 확인돼요.",
               "src": "/images/consultation-editorial/yeoni.webp",
               "width": 1536,
               "height": 1024,
@@ -2540,6 +2550,7 @@
             }
           ],
           "priceKRW": 10000,
+          "trustLine": "풀이 방식은 10년 경력 명리학자 박병하가 설계했고, 글은 AI가 내 정보로 계산한 결과를 바탕으로 써요.",
           "cover": {
             "src": "/images/service-introductions/tea-saju-compat-320.webp",
             "width": 320,
@@ -2668,7 +2679,7 @@
             {
               "id": "editorial-5",
               "title": "상담을 준비해 주세요",
-              "text": "상담에서 요청하는 정보와 지금 가장 궁금한 질문을 준비해 주세요.\n\n이용권·월정석·단건 결제의 적용 여부와 금액은 기존 결제 화면에서 확인해 주세요.",
+              "text": "상담에서 요청하는 정보와 지금 가장 궁금한 질문을 준비해 주세요.\n\n결제창에서 금액과 이 상담에 쓸 수 있는 결제 방법을 보여 드려요. 꿀단지 이용권은 결제창에서 누르면 이 상담에 적용되는지 바로 확인돼요.",
               "src": "/images/consultation-editorial/yeoni.webp",
               "width": 1536,
               "height": 1024,
@@ -2820,7 +2831,7 @@
             {
               "id": "editorial-5",
               "title": "상담을 준비해 주세요",
-              "text": "상담에서 요청하는 정보와 지금 가장 궁금한 질문을 준비해 주세요.\n\n이용권·월정석·단건 결제의 적용 여부와 금액은 기존 결제 화면에서 확인해 주세요.",
+              "text": "상담에서 요청하는 정보와 지금 가장 궁금한 질문을 준비해 주세요.\n\n결제창에서 금액과 이 상담에 쓸 수 있는 결제 방법을 보여 드려요. 꿀단지 이용권은 결제창에서 누르면 이 상담에 적용되는지 바로 확인돼요.",
               "src": "/images/consultation-editorial/yeoni.webp",
               "width": 1536,
               "height": 1024,
@@ -2972,7 +2983,7 @@
             {
               "id": "editorial-5",
               "title": "상담을 준비해 주세요",
-              "text": "상담에서 요청하는 정보와 지금 가장 궁금한 질문을 준비해 주세요.\n\n이용권·월정석·단건 결제의 적용 여부와 금액은 기존 결제 화면에서 확인해 주세요.",
+              "text": "상담에서 요청하는 정보와 지금 가장 궁금한 질문을 준비해 주세요.\n\n결제창에서 금액과 이 상담에 쓸 수 있는 결제 방법을 보여 드려요. 꿀단지 이용권은 결제창에서 누르면 이 상담에 적용되는지 바로 확인돼요.",
               "src": "/images/consultation-editorial/yeoni.webp",
               "width": 1536,
               "height": 1024,
@@ -3007,6 +3018,13 @@
           }
         }
       ],
+      "trustLine": "풀이 방식은 10년 경력 명리학자 박병하가 설계했고, 글은 AI가 내 정보로 계산한 결과를 바탕으로 써요.",
+      "receipt": {
+        "chapters": "9~12",
+        "text": "완료된 상담은 기록에서 다시 열어볼 수 있어요.",
+        "records": true
+      },
+      "basis": "명식의 기질과 삶의 흐름를 바탕으로 감정과 상황을 풀어 드립니다. 관계의 결말이나 상대의 마음을 단정하지 않습니다.",
       "theme": "navy",
       "imageWidth": 1536,
       "imageHeight": 1024,
@@ -3507,7 +3525,7 @@
             {
               "id": "editorial-5",
               "title": "상담을 준비해 주세요",
-              "text": "나의 출생 정보와 관계의 상황을 준비해 주세요. 상대 정보는 알고 있는 범위에서 입력합니다.\n\n이용권·월정석·단건 결제의 적용 여부와 금액은 기존 결제 화면에서 확인해 주세요.",
+              "text": "나의 출생 정보와 관계의 상황을 준비해 주세요. 상대 정보는 알고 있는 범위에서 입력합니다.\n\n결제창에서 금액과 이 상담에 쓸 수 있는 결제 방법을 보여 드려요. 꿀단지 이용권은 결제창에서 누르면 이 상담에 적용되는지 바로 확인돼요.",
               "src": "/images/consultation-editorial/love.webp",
               "width": 1536,
               "height": 1024,
@@ -3521,7 +3539,8 @@
             }
           ],
           "layout": "editorial",
-          "priceKRW": 30000
+          "priceKRW": 30000,
+          "trustLine": "풀이 방식은 10년 경력 명리학자 박병하가 설계했고, 글은 AI가 내 정보로 계산한 결과를 바탕으로 써요."
         }
       ],
       "founder": {
@@ -3529,6 +3548,13 @@
         "method": "현장 상담 경험을 서비스에 담았습니다. 각 체계의 계산 결과를 바탕으로 AI가 해설하며, 상담사가 결과마다 직접 답하는 방식은 아닙니다."
       },
       "catalogImage": "/feature-details/assets/love-secret-ai-catalog-320.webp",
+      "trustLine": "풀이 방식은 10년 경력 명리학자 박병하가 설계했고, 글은 AI가 내 정보로 계산한 결과를 바탕으로 써요.",
+      "receipt": {
+        "chapters": "30",
+        "text": "핵심 요약부터 상세 해석까지 나누어 읽고 PDF로 저장해요.",
+        "records": true
+      },
+      "basis": "일간·일지·십성으로 사랑을 표현하는 방식을 보고, 관계궁과 대운·세운으로 가까워지고 멀어지는 시기를 살핍니다. 한 요소만으로 상대의 마음이나 관계의 결말을 단정하지 않습니다.",
       "imageWidth": 1536,
       "imageHeight": 1024,
       "heroVariants": [
@@ -3688,7 +3714,7 @@
             {
               "id": "editorial-5",
               "title": "상담을 준비해 주세요",
-              "text": "상담에서 요청하는 정보와 지금 가장 궁금한 질문을 준비해 주세요.\n\n이용권·월정석·단건 결제의 적용 여부와 금액은 기존 결제 화면에서 확인해 주세요.",
+              "text": "상담에서 요청하는 정보와 지금 가장 궁금한 질문을 준비해 주세요.\n\n결제창에서 금액과 이 상담에 쓸 수 있는 결제 방법을 보여 드려요. 꿀단지 이용권은 결제창에서 누르면 이 상담에 적용되는지 바로 확인돼요.",
               "src": "/images/consultation-editorial/chat.webp",
               "width": 1536,
               "height": 1024,
@@ -3716,6 +3742,7 @@
             }
           ],
           "priceKRW": 5000,
+          "trustLine": "풀이 방식은 10년 경력 명리학자 박병하가 설계했고, 글은 AI가 내 정보로 계산한 결과를 바탕으로 써요.",
           "cover": {
             "src": "/images/service-introductions/fortune-chat-320.webp",
             "width": 320,
@@ -3800,7 +3827,7 @@
             {
               "id": "editorial-5",
               "title": "상담을 준비해 주세요",
-              "text": "상담에서 요청하는 정보와 현재의 선택지를 준비해 주세요.\n\n이용권·월정석·단건 결제의 적용 여부와 금액은 기존 결제 화면에서 확인해 주세요.",
+              "text": "상담에서 요청하는 정보와 현재의 선택지를 준비해 주세요.\n\n결제창에서 금액과 이 상담에 쓸 수 있는 결제 방법을 보여 드려요. 꿀단지 이용권은 결제창에서 누르면 이 상담에 적용되는지 바로 확인돼요.",
               "src": "/images/consultation-editorial/neo.webp",
               "width": 1536,
               "height": 1024,
@@ -3829,6 +3856,7 @@
             }
           ],
           "priceKRW": 5000,
+          "trustLine": "풀이 방식은 10년 경력 명리학자 박병하가 설계했고, 글은 AI가 내 정보로 계산한 결과를 바탕으로 써요.",
           "cover": {
             "src": "/images/service-introductions/fortune-chat-320.webp",
             "width": 320,
@@ -3837,6 +3865,8 @@
         }
       ],
       "catalogImage": "/feature-details/assets/fortune-chat-catalog-320.webp",
+      "trustLine": "풀이 방식은 10년 경력 명리학자 박병하가 설계했고, 글은 AI가 내 정보로 계산한 결과를 바탕으로 써요.",
+      "basis": "선택한 상담 방식과 질문을 바탕으로 감정과 상황을 풀어 드립니다. 관계의 결말이나 상대의 마음을 단정하지 않습니다.",
       "theme": "navy",
       "imageWidth": 1536,
       "imageHeight": 1024,
@@ -4457,7 +4487,7 @@
             {
               "id": "editorial-5",
               "title": "상담을 준비해 주세요",
-              "text": "현재 상황과 선택지, 현실적인 제약을 구체적으로 적어 주세요.\n\n이용권·월정석·단건 결제의 적용 여부와 금액은 기존 결제 화면에서 확인해 주세요.",
+              "text": "현재 상황과 선택지, 현실적인 제약을 구체적으로 적어 주세요.\n\n결제창에서 금액과 이 상담에 쓸 수 있는 결제 방법을 보여 드려요. 꿀단지 이용권은 결제창에서 누르면 이 상담에 적용되는지 바로 확인돼요.",
               "src": "/images/consultation-editorial/neo.webp",
               "width": 1536,
               "height": 1024,
@@ -4485,9 +4515,17 @@
               "portraitSrcSet": "/images/consultation-rooms/neo.webp 960w"
             }
           ],
-          "priceKRW": 30000
+          "priceKRW": 30000,
+          "trustLine": "풀이 방식은 10년 경력 명리학자 박병하가 설계했고, 글은 AI가 내 정보로 계산한 결과를 바탕으로 써요."
         }
       ],
+      "trustLine": "풀이 방식은 10년 경력 명리학자 박병하가 설계했고, 글은 AI가 내 정보로 계산한 결과를 바탕으로 써요.",
+      "receipt": {
+        "chapters": "12",
+        "text": "선택한 상담의 결과와 다시 읽기 방법은 상담 화면에서 확인할 수 있어요.",
+        "records": true
+      },
+      "basis": "선택한 사주·자미두수·베다점·점성술의 근거와 질문을 연결해 판세를 읽습니다. 계산되지 않은 내용을 확신처럼 덧붙이지 않습니다.",
       "theme": "navy",
       "imageWidth": 1536,
       "imageHeight": 1024,
@@ -4678,6 +4716,7 @@
         "faq": []
       },
       "catalogImage": "/feature-details/assets/saju-sibyl-catalog-320.webp",
+      "trustLine": "풀이 방식은 10년 경력 명리학자 박병하가 설계했고, 글은 AI가 내 정보로 계산한 결과를 바탕으로 써요.",
       "theme": "navy",
       "imageWidth": 1536,
       "imageHeight": 1024,
@@ -5064,7 +5103,7 @@
             {
               "id": "editorial-5",
               "title": "상담을 준비해 주세요",
-              "text": "출생 정보와 올해 집중하고 싶은 목표를 준비해 주세요.\n\n이용권·월정석·단건 결제의 적용 여부와 금액은 기존 결제 화면에서 확인해 주세요.",
+              "text": "출생 정보와 올해 집중하고 싶은 목표를 준비해 주세요.\n\n결제창에서 금액과 이 상담에 쓸 수 있는 결제 방법을 보여 드려요. 꿀단지 이용권은 결제창에서 누르면 이 상담에 적용되는지 바로 확인돼요.",
               "src": "/images/consultation-editorial/year.webp",
               "width": 1536,
               "height": 1024,
@@ -5078,10 +5117,18 @@
             }
           ],
           "layout": "editorial",
-          "priceKRW": 30000
+          "priceKRW": 30000,
+          "trustLine": "풀이 방식은 10년 경력 명리학자 박병하가 설계했고, 글은 AI가 내 정보로 계산한 결과를 바탕으로 써요."
         }
       ],
       "catalogImage": "/feature-details/assets/new-year-ai-catalog-320.webp",
+      "trustLine": "풀이 방식은 10년 경력 명리학자 박병하가 설계했고, 글은 AI가 내 정보로 계산한 결과를 바탕으로 써요.",
+      "receipt": {
+        "chapters": "18",
+        "text": "선택한 연도의 리포트는 상담 기록과 PDF로 다시 읽을 수 있어요.",
+        "records": true
+      },
+      "basis": "타고난 명식과 현재 대운을 바탕에 두고, 선택한 해의 세운이 어느 영역을 북돋거나 부담을 주는지 살핍니다. 월별 흐름은 사건을 단정하기보다 준비와 선택의 속도를 조절하는 기준으로 풀이합니다.",
       "imageWidth": 1536,
       "imageHeight": 1024,
       "heroVariants": [
@@ -5552,7 +5599,7 @@
             {
               "id": "editorial-5",
               "title": "상담을 준비해 주세요",
-              "text": "출생 정보와 돌아보고 싶은 삶의 장면을 준비해 주세요.\n\n이용권·월정석·단건 결제의 적용 여부와 금액은 기존 결제 화면에서 확인해 주세요.",
+              "text": "출생 정보와 돌아보고 싶은 삶의 장면을 준비해 주세요.\n\n결제창에서 금액과 이 상담에 쓸 수 있는 결제 방법을 보여 드려요. 꿀단지 이용권은 결제창에서 누르면 이 상담에 적용되는지 바로 확인돼요.",
               "src": "/images/consultation-editorial/life.webp",
               "width": 1536,
               "height": 1024,
@@ -5566,7 +5613,8 @@
             }
           ],
           "layout": "editorial",
-          "priceKRW": 30000
+          "priceKRW": 30000,
+          "trustLine": "풀이 방식은 10년 경력 명리학자 박병하가 설계했고, 글은 AI가 내 정보로 계산한 결과를 바탕으로 써요."
         }
       ],
       "founder": {
@@ -5574,6 +5622,13 @@
         "method": "현장 상담 경험을 서비스에 담았습니다. 각 체계의 계산 결과를 바탕으로 AI가 해설하며, 상담사가 결과마다 직접 답하는 방식은 아닙니다."
       },
       "catalogImage": "/feature-details/assets/life-book-ai-catalog-320.webp",
+      "trustLine": "풀이 방식은 10년 경력 명리학자 박병하가 설계했고, 글은 AI가 내 정보로 계산한 결과를 바탕으로 써요.",
+      "receipt": {
+        "chapters": "17",
+        "text": "디지털 리포트를 계정에서 다시 읽고 PDF로 저장할 수 있어요.",
+        "records": true
+      },
+      "basis": "사주의 일간·오행·십성으로 삶의 기본 결을 읽고, 대운과 세운을 겹쳐 변화의 시기를 살핍니다. 한 요소만으로 단정하지 않고 서로 다른 근거가 만나는 지점을 중심으로 풀이합니다.",
       "imageWidth": 1536,
       "imageHeight": 1024,
       "heroVariants": [
@@ -5671,7 +5726,7 @@
         {
           "id": "karma-destiny",
           "featureKey": "karma-destiny-ai-consultation",
-          "title": "운명의 업 전문가 상담",
+          "title": "운명의 업 상담",
           "notice": "삽화 속 마스터는 상담을 안내하는 캐릭터이며, 상담 내용은 AI가 생성합니다. 사람이 결과마다 직접 작성하는 상담이 아닙니다. 소개 문장은 풀이 방식을 설명하는 편집 예시이며 고객의 실제 결과·후기가 아닙니다. 실제 내용은 입력 정보와 생성된 결과에 따라 달라집니다. 미래나 상대의 마음을 확정하지 않습니다. 제작자의 과거 직접 1:1 상담 후기는 이 디지털 상품의 구매 후기가 아닙니다.",
           "panels": [
             {
@@ -5746,7 +5801,7 @@
             {
               "id": "editorial-5",
               "title": "상담을 준비해 주세요",
-              "text": "반복된다고 느끼는 상황과 이번에는 달라지고 싶은 선택을 적어 주세요.\n\n이용권·월정석·단건 결제의 적용 여부와 금액은 기존 결제 화면에서 확인해 주세요.",
+              "text": "반복된다고 느끼는 상황과 이번에는 달라지고 싶은 선택을 적어 주세요.\n\n결제창에서 금액과 이 상담에 쓸 수 있는 결제 방법을 보여 드려요. 꿀단지 이용권은 결제창에서 누르면 이 상담에 적용되는지 바로 확인돼요.",
               "src": "/images/consultation-editorial/karma.webp",
               "width": 1536,
               "height": 1024,
@@ -5789,6 +5844,7 @@
         }
       ],
       "catalogImage": "/feature-details/assets/karma-destiny-ai-catalog-320.webp",
+      "basis": "실제 상담에 전달된 운세 근거를 바탕으로 반복되는 행동과 관계를 해석합니다. 전생이나 미래의 사건을 확인된 사실로 단정하지 않습니다.",
       "theme": "navy",
       "imageWidth": 1536,
       "imageHeight": 1024,
@@ -5882,6 +5938,7 @@
         ]
       },
       "catalogImage": "/feature-details/assets/saju-guardian-catalog-320.webp",
+      "trustLine": "풀이 방식은 10년 경력 명리학자 박병하가 설계했고, 글은 AI가 내 정보로 계산한 결과를 바탕으로 써요.",
       "theme": "navy",
       "imageWidth": 1536,
       "imageHeight": 1024,
@@ -5981,6 +6038,7 @@
         ]
       },
       "catalogImage": "/feature-details/assets/naming-ai-catalog-320.webp",
+      "trustLine": "풀이 방식은 10년 경력 명리학자 박병하가 설계했고, 글은 AI가 내 정보로 계산한 결과를 바탕으로 써요.",
       "theme": "navy",
       "imageWidth": 1536,
       "imageHeight": 1024,
@@ -6226,7 +6284,7 @@
             {
               "id": "editorial-5",
               "title": "상담을 준비해 주세요",
-              "text": "출생 정보와 지금 고민하는 선택을 준비해 주세요. 질문에는 현재 상황과 생각하는 기간을 함께 적으면 좋습니다.\n\n이용권·월정석·단건 결제의 적용 여부와 금액은 기존 결제 화면에서 확인해 주세요.",
+              "text": "출생 정보와 지금 고민하는 선택을 준비해 주세요. 질문에는 현재 상황과 생각하는 기간을 함께 적으면 좋습니다.\n\n결제창에서 금액과 이 상담에 쓸 수 있는 결제 방법을 보여 드려요. 꿀단지 이용권은 결제창에서 누르면 이 상담에 적용되는지 바로 확인돼요.",
               "src": "/images/consultation-editorial/fusion.webp",
               "width": 1536,
               "height": 1024,
@@ -6305,10 +6363,18 @@
             "yun": "베다점 · 서양 점성술 · 인생의 시기 · 생활 리듬",
             "musung": "자미두수 · 타고난 성향"
           },
-          "priceKRW": 50000
+          "priceKRW": 50000,
+          "trustLine": "풀이 방식은 10년 경력 명리학자 박병하가 설계했고, 글은 AI가 내 정보로 계산한 결과를 바탕으로 써요."
         }
       ],
       "catalogImage": "/feature-details/assets/fusion-fortune-catalog-320.webp",
+      "trustLine": "풀이 방식은 10년 경력 명리학자 박병하가 설계했고, 글은 AI가 내 정보로 계산한 결과를 바탕으로 써요.",
+      "receipt": {
+        "chapters": "",
+        "text": "완성된 상담은 계정에 저장되어 다시 읽고 PDF로 저장할 수 있어요.",
+        "records": true
+      },
+      "basis": "먼저 각 체계가 말하는 것을 독립적으로 읽습니다. 그다음 같은 주제와 시기에 해당하는 근거를 나란히 놓고, 함께 가리키는 방향과 서로 다른 해석을 살핍니다.\n\n종합 판단은 시기·관계·심리·일의 영역에 맞는 근거를 고려합니다. 의견이 모인 개수를 확률이나 적중률로 바꾸지 않습니다.",
       "theme": "navy",
       "imageWidth": 1200,
       "imageHeight": 800,
@@ -6687,7 +6753,8 @@
               "src": "/feature-details/crafted/nakshatra-muhurta/07-your-inputs.webp",
               "width": 1080,
               "height": 1440,
-              "text": "내 정보와 목적,\n시작일을 확인해주세요.\n\n저장된 프로필의 출생 정보를 확인하고\n원하는 목적과 시작 날짜를 골라주세요.\n\n새 조건으로 조회하기 전에는\n기존 화면의 이용 조건을 확인합니다.\n날짜 예약이나 일정 알림,\n자유 질문 AI 답변은 제공하지 않습니다.\n\n현재 화면에는 PDF 내보내기나\n별도 결과 보관함이 없습니다.",
+              "text": "내 정보와 목적,\n시작일을 확인해주세요.\n\n저장된 프로필의 출생 정보를 확인하고\n원하는 목적과 시작 날짜를 골라주세요.\n\n새 목적이나 시작일을 고르면\n무료로 다시 계산할 수 있어요.\n날짜 예약이나 일정 알림,\n자유 질문 AI 답변은 제공하지 않습니다.\n\n현재 화면에는 PDF 내보내기나\n별도 결과 보관함이 없습니다.",
+              "textCard": true,
               "variants": [
                 {
                   "src": "/feature-details/crafted/nakshatra-muhurta/07-your-inputs-540.webp",
@@ -7812,6 +7879,7 @@
         "faq": []
       },
       "catalogImage": "/feature-details/assets/manse-catalog-320.webp",
+      "trustLine": "풀이 방식은 10년 경력 명리학자 박병하가 설계했고, 글은 AI가 내 정보로 계산한 결과를 바탕으로 써요.",
       "theme": "navy",
       "imageWidth": 1536,
       "imageHeight": 1024,
@@ -7871,6 +7939,7 @@
         "faq": []
       },
       "catalogImage": "/feature-details/assets/famous-saju-catalog-320.webp",
+      "trustLine": "풀이 방식은 10년 경력 명리학자 박병하가 설계했고, 글은 AI가 내 정보로 계산한 결과를 바탕으로 써요.",
       "theme": "navy",
       "imageWidth": 1536,
       "imageHeight": 1024,
@@ -9967,6 +10036,7 @@
         "faq": []
       },
       "catalogImage": "/feature-details/assets/luck-sync-diary-catalog-320.webp",
+      "trustLine": "풀이 방식은 10년 경력 명리학자 박병하가 설계했고, 글은 AI가 내 정보로 계산한 결과를 바탕으로 써요.",
       "theme": "saffron",
       "imageWidth": 1536,
       "imageHeight": 1024,
@@ -10777,7 +10847,7 @@
     },
     "ziwei-ai": {
       "slug": "ziwei-ai",
-      "title": "자미두수 전문가 상담",
+      "title": "자미두수 상담",
       "href": "/ziwei-ai",
       "featureKey": "ziwei-ai-consultation",
       "featureKeyTo": "",
@@ -10830,7 +10900,7 @@
         "action": "도움을 요청할 수 있는 일을 하나 골라보세요.",
         "note": "풀이의 문체와 구성을 보여주는 예시입니다. 실제 카드·입력 정보에 따라 내용이 달라집니다."
       },
-      "imageAlt": "무성의 자미두수 전문가 상담 상담 장면",
+      "imageAlt": "무성의 자미두수 상담 장면",
       "journey": {
         "questions": [
           "지금 이직해도 괜찮을까요?",
@@ -10857,7 +10927,7 @@
         {
           "id": "ziwei-expert",
           "featureKey": "ziwei-ai-consultation",
-          "title": "자미두수 별궁 전문가 상담",
+          "title": "자미두수 별궁 상담",
           "notice": "삽화 속 마스터는 상담을 안내하는 캐릭터이며, 상담 내용은 AI가 생성합니다. 사람이 결과마다 직접 작성하는 상담이 아닙니다. 소개 문장은 풀이 방식을 설명하는 편집 예시이며 고객의 실제 결과·후기가 아닙니다. 실제 내용은 입력 정보와 생성된 결과에 따라 달라집니다. 미래나 상대의 마음을 확정하지 않습니다. 제작자의 과거 직접 1:1 상담 후기는 이 디지털 상품의 구매 후기가 아닙니다.",
           "panels": [
             {
@@ -10867,7 +10937,7 @@
               "src": "/images/service-introductions/ziwei-ai.webp",
               "width": 1536,
               "height": 1024,
-              "alt": "무성의 자미두수 전문가 상담 상담 장면",
+              "alt": "무성의 자미두수 상담 장면",
               "variants": [
                 {
                   "src": "/images/service-introductions/ziwei-ai-320.webp",
@@ -10932,7 +11002,7 @@
             {
               "id": "editorial-5",
               "title": "상담을 준비해 주세요",
-              "text": "출생 정보와 특히 살펴보고 싶은 삶의 영역을 준비해 주세요.\n\n이용권·월정석·단건 결제의 적용 여부와 금액은 기존 결제 화면에서 확인해 주세요.",
+              "text": "출생 정보와 특히 살펴보고 싶은 삶의 영역을 준비해 주세요.\n\n결제창에서 금액과 이 상담에 쓸 수 있는 결제 방법을 보여 드려요. 꿀단지 이용권은 결제창에서 누르면 이 상담에 적용되는지 바로 확인돼요.",
               "src": "/images/consultation-editorial/musung.webp",
               "width": 1536,
               "height": 1024,
@@ -10963,6 +11033,7 @@
         }
       ],
       "catalogImage": "/feature-details/assets/ziwei-ai-catalog-320.webp",
+      "basis": "명궁과 열두 궁, 별의 배치와 시기 흐름을 살핍니다. 화기라는 막힘과 화록이라는 풀림을 삶에서 반복되는 선택과 행동으로 설명합니다.",
       "theme": "navy",
       "imageWidth": 1536,
       "imageHeight": 1024,
@@ -11566,7 +11637,8 @@
               "src": "/feature-details/crafted/olympus-oracle/10-your-own-direction.webp",
               "width": 1080,
               "height": 1440,
-              "text": "신탁은 하나의 이야기,\n방향은 나의 선택.\n익숙한 나를\n낯선 신화의 언어로\n다시 만나보세요.\n\n기존 화면에서 이용 조건을 확인하고\n프로필과 궁합, 신탁을 펼쳐보세요.\n\n재미있게 읽되, 중요한 결정은\n실제 정보와 내 판단을 함께 놓고 해요.\n\n수익·관계·시기·행운을 보장하지 않아요.\nAI 자유상담이나 PDF는 포함하지 않아요.\n예시는 실제 고객 결과·후기가 아닙니다.",
+              "text": "신탁은 하나의 이야기,\n방향은 나의 선택.\n익숙한 나를\n낯선 신화의 언어로\n다시 만나보세요.\n\n공개 올림푸스 화면에서 직접 입력해\n프로필과 궁합, 신탁을 무료로 펼쳐보세요.\n\n재미있게 읽되, 중요한 결정은\n실제 정보와 내 판단을 함께 놓고 해요.\n\n수익·관계·시기·행운을 보장하지 않아요.\nAI 자유상담이나 PDF는 포함하지 않아요.\n예시는 실제 고객 결과·후기가 아닙니다.",
+              "textCard": true,
               "variants": [
                 {
                   "src": "/feature-details/crafted/olympus-oracle/10-your-own-direction-540.webp",
@@ -11597,7 +11669,7 @@
     },
     "sukuyo-compatibility-ai": {
       "slug": "sukuyo-compatibility-ai",
-      "title": "숙요점 궁합 전문가 상담",
+      "title": "숙요점 궁합 상담",
       "href": "/sukuyo-compatibility-ai/",
       "featureKey": "sukuyo-compatibility-ai",
       "featureKeyTo": "",
@@ -11655,13 +11727,13 @@
         "trustNotes": [],
         "faq": []
       },
-      "imageAlt": "서한비의 숙요점 궁합 전문가 상담 상담 장면",
+      "imageAlt": "서한비의 숙요점 궁합 상담 장면",
       "theme": "indigo",
       "crafted": [
         {
           "id": "sukuyo-compatibility-expert",
           "featureKey": "sukuyo-compatibility-ai",
-          "title": "숙요점 궁합 전문가 상담",
+          "title": "숙요점 궁합 상담",
           "notice": "삽화 속 마스터는 상담을 안내하는 캐릭터이며, 상담 내용은 AI가 생성합니다. 사람이 결과마다 직접 작성하는 상담이 아닙니다. 소개 문장은 풀이 방식을 설명하는 편집 예시이며 고객의 실제 결과·후기가 아닙니다. 실제 내용은 입력 정보와 생성된 결과에 따라 달라집니다. 미래나 상대의 마음을 확정하지 않습니다. 제작자의 과거 직접 1:1 상담 후기는 이 디지털 상품의 구매 후기가 아닙니다.",
           "panels": [
             {
@@ -11671,7 +11743,7 @@
               "src": "/images/service-introductions/sukuyo-compatibility-ai.webp",
               "width": 1536,
               "height": 1024,
-              "alt": "서한비의 숙요점 궁합 전문가 상담 상담 장면",
+              "alt": "서한비의 숙요점 궁합 상담 장면",
               "variants": [
                 {
                   "src": "/images/service-introductions/sukuyo-compatibility-ai-320.webp",
@@ -11736,7 +11808,7 @@
             {
               "id": "editorial-5",
               "title": "상담을 준비해 주세요",
-              "text": "두 사람의 출생 정보와 현재 관계, 가장 궁금한 장면을 준비해 주세요.\n\n이용권·월정석·단건 결제의 적용 여부와 금액은 기존 결제 화면에서 확인해 주세요.",
+              "text": "두 사람의 출생 정보와 현재 관계, 가장 궁금한 장면을 준비해 주세요.\n\n결제창에서 금액과 이 상담에 쓸 수 있는 결제 방법을 보여 드려요. 꿀단지 이용권은 결제창에서 누르면 이 상담에 적용되는지 바로 확인돼요.",
               "src": "/images/consultation-editorial/hanbi.webp",
               "width": 1536,
               "height": 1024,
@@ -11767,6 +11839,7 @@
         }
       ],
       "catalogImage": "/feature-details/assets/sukuyo-compatibility-ai-catalog-320.webp",
+      "basis": "태어난 날의 달의 자리인 27숙과 두 사람의 숙요 관계를 바탕으로 해석합니다. 상대의 속마음을 확정하지 않고, 관계에서 드러날 수 있는 반응과 조건을 설명합니다.",
       "imageWidth": 1536,
       "imageHeight": 1024,
       "heroVariants": [
@@ -11785,7 +11858,7 @@
     },
     "astrology-ai": {
       "slug": "astrology-ai",
-      "title": "점성술 전문가 상담",
+      "title": "점성술 상담",
       "href": "/astrology-ai",
       "featureKey": "astrology-ai-consultation",
       "featureKeyTo": "",
@@ -11846,7 +11919,7 @@
         "trustNotes": [],
         "faq": []
       },
-      "imageAlt": "윤달의 점성술 전문가 상담 상담 장면",
+      "imageAlt": "윤달의 점성술 상담 장면",
       "theme": "indigo",
       "crafted": [
         {
@@ -11862,7 +11935,7 @@
               "src": "/images/service-introductions/astrology-ai.webp",
               "width": 1536,
               "height": 1024,
-              "alt": "윤달의 점성술 전문가 상담 상담 장면",
+              "alt": "윤달의 점성술 상담 장면",
               "variants": [
                 {
                   "src": "/images/service-introductions/astrology-ai-320.webp",
@@ -11927,7 +12000,7 @@
             {
               "id": "editorial-5",
               "title": "상담을 준비해 주세요",
-              "text": "생년월일·출생지와 알고 있는 출생시간을 준비해 주세요. 모르는 시간은 임의로 맞추지 않습니다.\n\n이용권·월정석·단건 결제의 적용 여부와 금액은 기존 결제 화면에서 확인해 주세요.",
+              "text": "생년월일·출생지와 알고 있는 출생시간을 준비해 주세요. 모르는 시간은 임의로 맞추지 않습니다.\n\n결제창에서 금액과 이 상담에 쓸 수 있는 결제 방법을 보여 드려요. 꿀단지 이용권은 결제창에서 누르면 이 상담에 적용되는지 바로 확인돼요.",
               "src": "/images/consultation-editorial/yun.webp",
               "width": 1536,
               "height": 1024,
@@ -11958,6 +12031,7 @@
         }
       ],
       "catalogImage": "/feature-details/assets/astrology-ai-catalog-320.webp",
+      "basis": "행성·사인·하우스·애스펙트를 근거로 읽습니다. 태어난 시간을 모르면 상승궁과 하우스 해석의 한계를 먼저 구분합니다.",
       "imageWidth": 1536,
       "imageHeight": 1024,
       "heroVariants": [
@@ -12043,7 +12117,7 @@
         {
           "id": "vedic-expert",
           "featureKey": "vedic-ai-consultation",
-          "title": "베다점 전문가 상담",
+          "title": "베다점 상담",
           "notice": "삽화 속 마스터는 상담을 안내하는 캐릭터이며, 상담 내용은 AI가 생성합니다. 사람이 결과마다 직접 작성하는 상담이 아닙니다. 소개 문장은 풀이 방식을 설명하는 편집 예시이며 고객의 실제 결과·후기가 아닙니다. 실제 내용은 입력 정보와 생성된 결과에 따라 달라집니다. 미래나 상대의 마음을 확정하지 않습니다. 제작자의 과거 직접 1:1 상담 후기는 이 디지털 상품의 구매 후기가 아닙니다.",
           "panels": [
             {
@@ -12118,7 +12192,7 @@
             {
               "id": "editorial-5",
               "title": "상담을 준비해 주세요",
-              "text": "출생일·시간·장소와 현재 고민을 준비해 주세요.\n\n이용권·월정석·단건 결제의 적용 여부와 금액은 기존 결제 화면에서 확인해 주세요.",
+              "text": "출생일·시간·장소와 현재 고민을 준비해 주세요.\n\n결제창에서 금액과 이 상담에 쓸 수 있는 결제 방법을 보여 드려요. 꿀단지 이용권은 결제창에서 누르면 이 상담에 적용되는지 바로 확인돼요.",
               "src": "/images/consultation-editorial/vedic.webp",
               "width": 1536,
               "height": 1024,
@@ -12158,6 +12232,7 @@
         }
       ],
       "catalogImage": "/feature-details/assets/vedic-ai-catalog-320.webp",
+      "basis": "인도 조티쉬의 사이더리얼 차트를 바탕으로 라그나·나크샤트라·다샤를 읽습니다. 라그나는 삶을 바라보는 출발점, 다샤는 시기를 읽는 틀로 쉽게 풀어 설명합니다. 서양 점성술과 같은 체계로 섞지 않습니다.",
       "imageWidth": 1536,
       "imageHeight": 1024,
       "heroVariants": [

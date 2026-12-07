@@ -63,7 +63,17 @@ export function MoonlightShopHero() {
         <span />
         <span />
       </div>
-      <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+      {/* 머리 이동은 Tertiary 링크 한 줄이다(DESIGN.md Button Tiers — 첫 뷰의 채움 CTA 는 하나).
+          예전에는 채움 버튼 둘 + 라인 버튼 하나가 세로로 쌓였고, 그중 둘이 같은 "/" 로 갔다. */}
+      <nav aria-label="상점 바로가기" className="relative z-10 -mt-3 mb-2 flex flex-wrap items-center justify-between gap-x-4">
+        <Link href="/" prefetch={false} className="inline-flex min-h-11 items-center text-sm font-bold text-[color:var(--moon-silver)] underline-offset-4 hover:text-white hover:underline">
+          ← 홈 화면으로
+        </Link>
+        <Link href="/points/history" className="inline-flex min-h-11 items-center text-sm font-bold text-[color:var(--moon-gold)] underline underline-offset-4">
+          이용권 주문 내역
+        </Link>
+      </nav>
+      <div className="relative z-10">
         <div className="flex min-w-0 flex-1 flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
           <img
             src="/images/home/honey-pot-duo-480.webp"
@@ -85,17 +95,6 @@ export function MoonlightShopHero() {
               이용권은 원화 단건 결제로만 구매할 수 있습니다. 월정석으로는 이용권을 구매할 수 없습니다.
             </p>
           </div>
-        </div>
-        <div className="relative z-10 flex flex-col gap-2 sm:flex-row lg:flex-col">
-          <Link href="/" prefetch={false} className="btn-moonlight inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-black">
-            홈 화면 바로가기
-          </Link>
-          <Link href="/points/history" className="btn-moonlight inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-black">
-            이용권 주문 내역
-          </Link>
-          <Link href="/" prefetch={false} className="btn-moonlight-ghost inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-black">
-            ← 서비스 화면으로
-          </Link>
         </div>
       </div>
     </header>

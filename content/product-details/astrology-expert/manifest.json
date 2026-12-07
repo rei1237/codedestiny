@@ -11,7 +11,7 @@
       "src": "/images/service-introductions/astrology-ai.webp",
       "width": 1536,
       "height": 1024,
-      "alt": "윤달의 점성술 전문가 상담 상담 장면",
+      "alt": "윤달의 점성술 상담 장면",
       "variants": [
         {
           "src": "/images/service-introductions/astrology-ai-320.webp",
@@ -76,7 +76,7 @@
     {
       "id": "editorial-5",
       "title": "상담을 준비해 주세요",
-      "text": "생년월일·출생지와 알고 있는 출생시간을 준비해 주세요. 모르는 시간은 임의로 맞추지 않습니다.\n\n이용권·월정석·단건 결제의 적용 여부와 금액은 기존 결제 화면에서 확인해 주세요.",
+      "text": "생년월일·출생지와 알고 있는 출생시간을 준비해 주세요. 모르는 시간은 임의로 맞추지 않습니다.\n\n결제창에서 금액과 이 상담에 쓸 수 있는 결제 방법을 보여 드려요. 꿀단지 이용권은 결제창에서 누르면 이 상담에 적용되는지 바로 확인돼요.",
       "src": "/images/consultation-editorial/yun.webp",
       "width": 1536,
       "height": 1024,

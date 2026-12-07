@@ -37,7 +37,7 @@ function sukuyoCompatibilityAiMovedResponse() {
   return json({
     ok: false,
     code: "SUKUYO_COMPATIBILITY_AI_ROUTE_MOVED",
-    message: "숙요점 궁합 전문가 상담은 새 상담 전용 API를 사용합니다.",
+    message: "숙요점 궁합 상담은 새 상담 전용 API를 사용합니다.",
     next: "/api/sukuyo-compatibility-ai/start",
   }, { status: 410 });
 }

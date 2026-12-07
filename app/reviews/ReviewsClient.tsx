@@ -3,7 +3,7 @@
 import { ReviewBody, ReviewFeature, ReviewDestination, type ReviewFeatureData } from "../components/review/ReviewFeature";
 import Image from "next/image";
 import ReviewAuthorFields, { EMPTY_AUTHOR_PREVIEW, reviewAuthorPayload, type ReviewAuthorPreview } from "../components/review/ReviewAuthorFields";
-import { reviewDayPillarLabel } from "@/js/review-public-contract.mjs";
+import { reviewDayPillarLabel, REVIEW_SUMMARY_MIN_COUNT } from "@/js/review-public-contract.mjs";
 import Link from "next/link";
 import { ArrowLeft, BadgeCheck, PenLine, RefreshCw, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -1192,7 +1192,10 @@ export default function ReviewsClient() {
         <ReviewRewardHistory key={historyVersion} />
         <section className="rounded-3xl border border-[#f0d4de] bg-white px-5 py-7 dark:border-[#5a3348] dark:bg-[#2b0c1f] sm:px-8">
           <h2 className="cd-review-section-title">함께 나눈 이야기</h2>
-          {summaryState !== "ready" ? <p role="status">{summaryState === "loading" ? "공개 후기 집계를 확인하고 있어요." : "공개 후기 집계를 확인하지 못했어요. 잠시 후 다시 확인해 주세요."}</p> : summary.total > 0 ? <><div className="mt-3 flex flex-wrap items-end gap-x-4 gap-y-2">
+          {summaryState !== "ready" ? <p role="status">{summaryState === "loading" ? "공개 후기 집계를 확인하고 있어요." : "공개 후기 집계를 확인하지 못했어요. 잠시 후 다시 확인해 주세요."}</p> : summary.total > 0 && summary.total < REVIEW_SUMMARY_MIN_COUNT ? (
+            // 결정 2(2026-12-05): 공개 후기가 기준 미만이면 평균·개수·분포를 강조하지 않고 아래 후기 본문만 보인다.
+            <p className="mt-3 text-sm leading-relaxed text-[#70445c] dark:text-[#c99cb2]">후기가 {REVIEW_SUMMARY_MIN_COUNT}개 모이면 평균 별점을 함께 보여드릴게요. 지금은 남겨 주신 이야기를 그대로 읽어 보세요.</p>
+          ) : summary.total > 0 ? <><div className="mt-3 flex flex-wrap items-end gap-x-4 gap-y-2">
             <p className="text-4xl font-black leading-none">{summary.average ? summary.average.toFixed(1) : "-"}</p>
             <div>
               <Stars rating={Math.round(summary.average)} label={copy.averageRatingAriaLabel(summary.average)} />

@@ -1,7 +1,7 @@
 {
   "_comment": "셸 잔여 한국어 배치 3 — 전문가 상담 타일, 라이트 노벨 진입, 피드백 카드, 연간 타로, 토템, 오늘의 운세 CTA.",
   "shell.tarotTile.tarotTileImgWrap.n30000": {
-    "ko": "전문가 상담 · 30,000원",
+    "ko": "심층 상담 · 30,000원",
     "en": "Expert reading · ₩30,000",
     "ja": "専門家相談・30,000ウォン",
     "zh-CN": "专家咨询 · 30,000韩元",
@@ -15,7 +15,7 @@
     "ms": "Rundingan pakar · ₩30,000"
   },
   "shell.tarotTile.tarotTileBody.k18jn96d": {
-    "ko": "인생 총운 전문가 상담",
+    "ko": "인생 총운 상담",
     "en": "Expert Reading: Life Overview",
     "ja": "人生総運の専門家相談",
     "zh-CN": "人生总运专家咨询",
@@ -29,7 +29,7 @@
     "ms": "Rundingan Pakar: Gambaran Hidup"
   },
   "shell.tarotTile.tarotTileImgWrap.n300002": {
-    "ko": "전문가 상담 · 30,000원",
+    "ko": "심층 상담 · 30,000원",
     "en": "Expert reading · ₩30,000",
     "ja": "専門家相談・30,000ウォン",
     "zh-CN": "专家咨询 · 30,000韩元",
@@ -43,7 +43,7 @@
     "ms": "Rundingan pakar · ₩30,000"
   },
   "shell.tarotTile.tarotTileBody.ksb1e44": {
-    "ko": "숙요점 궁합 전문가 상담",
+    "ko": "숙요점 궁합 상담",
     "en": "Expert Reading: Sukuyo Compatibility",
     "ja": "宿曜相性の専門家相談",
     "zh-CN": "宿曜合婚专家咨询",
@@ -57,7 +57,7 @@
     "ms": "Rundingan Pakar: Keserasian Sukuyo"
   },
   "shell.tarotTileBody.pvcPremMeta.k1tna4h3": {
-    "ko": "전문가 상담",
+    "ko": "심층 상담",
     "en": "Expert reading",
     "ja": "専門家相談",
     "zh-CN": "专家咨询",
@@ -71,7 +71,7 @@
     "ms": "Rundingan pakar"
   },
   "shell.tarotTile.tarotTileImgWrap.n300003": {
-    "ko": "전문가 상담 · 30,000원",
+    "ko": "심층 상담 · 30,000원",
     "en": "Expert reading · ₩30,000",
     "ja": "専門家相談・30,000ウォン",
     "zh-CN": "专家咨询 · 30,000韩元",
@@ -85,7 +85,7 @@
     "ms": "Rundingan pakar · ₩30,000"
   },
   "shell.tarotTile.tarotTileBody.kdyem8n": {
-    "ko": "자미두수 전문가 상담",
+    "ko": "자미두수 상담",
     "en": "Expert Reading: Zi Wei Dou Shu",
     "ja": "紫微斗数の専門家相談",
     "zh-CN": "紫微斗数专家咨询",
@@ -99,7 +99,7 @@
     "ms": "Rundingan Pakar: Zi Wei Dou Shu"
   },
   "shell.tarotTileBody.pvcPremMeta.k1tna4h32": {
-    "ko": "전문가 상담",
+    "ko": "심층 상담",
     "en": "Expert reading",
     "ja": "専門家相談",
     "zh-CN": "专家咨询",
@@ -113,7 +113,7 @@
     "ms": "Rundingan pakar"
   },
   "shell.tarotTile.tarotTileImgWrap.n300004": {
-    "ko": "전문가 상담 · 30,000원",
+    "ko": "심층 상담 · 30,000원",
     "en": "Expert reading · ₩30,000",
     "ja": "専門家相談・30,000ウォン",
     "zh-CN": "专家咨询 · 30,000韩元",
@@ -127,7 +127,7 @@
     "ms": "Rundingan pakar · ₩30,000"
   },
   "shell.tarotTile.tarotTileBody.k1jaids8": {
-    "ko": "점성술 전문가 상담",
+    "ko": "점성술 상담",
     "en": "Expert Reading: Western Astrology",
     "ja": "西洋占星術の専門家相談",
     "zh-CN": "占星专家咨询",
@@ -141,7 +141,7 @@
     "ms": "Rundingan Pakar: Astrologi"
   },
   "shell.tarotTile.tarotTileImgWrap.n300005": {
-    "ko": "전문가 상담 · 30,000원",
+    "ko": "심층 상담 · 30,000원",
     "en": "Expert reading · ₩30,000",
     "ja": "専門家相談・30,000ウォン",
     "zh-CN": "专家咨询 · 30,000韩元",
@@ -155,7 +155,7 @@
     "ms": "Rundingan pakar · ₩30,000"
   },
   "shell.tarotTile.tarotTileBody.kdriwl7": {
-    "ko": "베다점 전문가 상담",
+    "ko": "윤달의 베다점 상담",
     "en": "Expert Reading: Vedic Astrology",
     "ja": "ヴェーダ占星術の専門家相談",
     "zh-CN": "吠陀占星专家咨询",
@@ -169,7 +169,7 @@
     "ms": "Rundingan Pakar: Astrologi Veda"
   },
   "shell.tarotTile.tarotTileImgWrap.k1tna4h3": {
-    "ko": "전문가 상담",
+    "ko": "심층 상담",
     "en": "Expert reading",
     "ja": "専門家相談",
     "zh-CN": "专家咨询",
@@ -183,7 +183,7 @@
     "ms": "Rundingan pakar"
   },
   "shell.tarotTile.tarotTileImgWrap.n300006": {
-    "ko": "전문가 상담 · 30,000원",
+    "ko": "심층 상담 · 30,000원",
     "en": "Expert reading · ₩30,000",
     "ja": "専門家相談・30,000ウォン",
     "zh-CN": "专家咨询 · 30,000韩元",
@@ -239,7 +239,7 @@
     "ms": "Hasil penamaan lengkap daripada pakar + simpan PDF"
   },
   "shell.tarotTileBody.pvcPremMeta.k1tna4h33": {
-    "ko": "전문가 상담",
+    "ko": "심층 상담",
     "en": "Expert reading",
     "ja": "専門家相談",
     "zh-CN": "专家咨询",
@@ -435,7 +435,7 @@
     "ms": "Rundingan Pakar: Panduan Asmara"
   },
   "shell.lovebibleTileCoinGroup.lovebibleTileCoinBadge.k1tna4h3": {
-    "ko": "전문가 상담",
+    "ko": "심층 상담",
     "en": "Expert reading",
     "ja": "専門家相談",
     "zh-CN": "专家咨询",
@@ -491,7 +491,7 @@
     "ms": "Rundingan Pakar: Tahun Mendatang"
   },
   "shell.wrap.kdyem8n": {
-    "ko": "자미두수 전문가 상담",
+    "ko": "자미두수 상담",
     "en": "Expert Reading: Zi Wei Dou Shu",
     "ja": "紫微斗数の専門家相談",
     "zh-CN": "紫微斗数专家咨询",
@@ -505,7 +505,7 @@
     "ms": "Rundingan Pakar: Zi Wei Dou Shu"
   },
   "shell.wrap.kdriwl7": {
-    "ko": "베다점 전문가 상담",
+    "ko": "베다점 상담",
     "en": "Expert Reading: Vedic Astrology",
     "ja": "ヴェーダ占星術の専門家相談",
     "zh-CN": "吠陀占星专家咨询",

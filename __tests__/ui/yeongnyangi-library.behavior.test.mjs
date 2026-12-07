@@ -24,6 +24,7 @@ const fixtures = {
   '@/app/_lib/auth-store': 'export const subscribeAuth=listener=>{globalThis.__yn.listeners.add(listener);return()=>globalThis.__yn.listeners.delete(listener);};',
   '../_lib/api': 'export const fortuneApi=(...args)=>globalThis.__yn.request(...args),FortuneApiError=globalThis.__yn.Error,loginForCurrentPage=()=>{},resultPath=id=>"/yeongnyangi/result/?id="+id;',
   '../yeongnyangi.module.css': 'export default {};',
+  './AccountStateCard.module.css': 'export default {};',
 };
 const bundle = await build({entryPoints:[entry],bundle:true,write:false,format:'cjs',platform:'node',jsx:'automatic',external:['react','react/jsx-runtime'],plugins:[{name:'library-boundaries',setup(b){
   b.onResolve({filter:/.*/},args=>Object.hasOwn(fixtures,args.path)?{path:args.path,namespace:'fixture'}:undefined);

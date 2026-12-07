@@ -274,7 +274,7 @@ export default function FortuneHome({offers,guide,passBenefits,valueTable}:{offe
                 </span>
               </div>
               <a className="primary-cta" href={authMode === 'signup' ? signupHref(returnTo) : loginHref(returnTo)}>
-                {authMode === 'signup' ? 'Code Destiny 회원가입 화면 열기' : 'Code Destiny 로그인 화면 열기'}
+                {authMode === 'signup' ? '회원가입 화면 열기' : '로그인 화면 열기'}
                 <ArrowRight size={18} />
               </a>
             </div>

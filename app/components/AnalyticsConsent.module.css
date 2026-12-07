@@ -60,6 +60,9 @@
 @media (max-width: 768px) {
   .banner { padding: 12px 16px; }
   .banner[data-entry] { bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
+  /* 하단 탭바가 붙은 화면에서는 고정 100px 대신 탭바 바깥 높이(--cd-mnav-offset, safe-area 포함) 위 12px 에 띄운다.
+     2026-12-07 탭바 손잡이가 44px 줄이 되며(바 92 → 108) 100px 배너가 탭바 윗변과 손잡이를 8px 덮었다. */
+  :global(body.cd-mnav-mounted) .banner:not(.inPage):not([data-entry]) { bottom: calc(var(--cd-mnav-offset, 100px) + 12px); }
   .banner:not(.inPage) .heading { margin-bottom: 4px; }
   .banner:not(.inPage) p { margin-bottom: 0; }
   .details { margin-bottom: 4px; }

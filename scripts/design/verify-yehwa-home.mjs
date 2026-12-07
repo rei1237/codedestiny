@@ -94,6 +94,8 @@ try {
    await search.fill('나크샤트라');
    await page.waitForFunction(()=>document.querySelectorAll('#cdAllFortunesResults a,#cdAllFortunesResults button').length>0);
    await search.fill('');
+   const filterPanel=page.locator('#cdAllFortunesRoot [data-cd-filter-panel]');
+   if(!(await filterPanel.evaluate(node=>node.open)))await filterPanel.locator('summary').click();
    await page.locator('#cdAllFortunesRoot [data-method="tarot"]').click();
    assert.equal(await page.locator('#cdAllFortunesRoot [data-method="tarot"]').getAttribute('aria-pressed'),'true');
    await page.locator('#cdAllFortunesRoot [data-cd-finder-reset]').click();

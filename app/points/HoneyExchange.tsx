@@ -99,8 +99,9 @@ export default function HoneyExchange({ owner, onGrant }: { owner: string; onGra
     {policy && <>
       <p>무료 운세는 그대로 펼쳐 보세요. 월정석은 {number(policy.minimumPrice)}원 이상 대상 상담에서 쓸 수 있어요.</p>
       {owner ? <>
-        <p>내 꿀단지 <b>{honey === null ? '확인 중' : number(honey) + '방울'}</b>
-          {honey !== null && honey < policy.drops && <> · 다음 교환까지 {policy.drops - honey}방울</>}</p>
+        {/* 잔량 조회가 실패하면 위 오류 한 줄만 둔다 — "확인 중"을 오류와 함께 띄우지 않는다. */}
+        {(honey !== null || !loadFailed) && <p>내 꿀단지 <b>{honey === null ? '확인 중' : number(honey) + '방울'}</b>
+          {honey !== null && honey < policy.drops && <> · 다음 교환까지 {policy.drops - honey}방울</>}</p>}
         <label className={css.quantity}>교환할 묶음 수 <input type="number" min="1" step="1" inputMode="numeric" disabled={busy || !!pending}
           max={honey === null ? undefined : Math.floor(honey / policy.drops)} value={quantity} onChange={e => { setQuantity(e.target.value); setError(''); }} /></label>
         {valid && honey !== null && <p aria-live="polite">꿀방울 {number(bundles * policy.drops)}방울 사용 · 남은 꿀방울 {number(honey - bundles * policy.drops)}방울<br />

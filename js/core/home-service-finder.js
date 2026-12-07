@@ -199,12 +199,13 @@
   }
 
   var BUCKET_ORDER = ["free", "low", "mid", "high", "premium", "vvip"];
+  /* 유료 가격대 경계(원). low < 2000 ≤ mid < 4000 ≤ high < 8000 ≤ premium < 20000 ≤ vvip.
+     bucketOfWon() 과 가격 칩 금액 범위(priceRangeText) 가 이 배열 하나를 같이 읽는다 —
+     scripts/verify-home-service-registry.mjs 의 readPrice() 도 같은 경계다. */
+  var PRICE_EDGES = [2000, 4000, 8000, 20000];
 
   function bucketOfWon(won) {
-    if (won < 2000) return "low";
-    if (won < 4000) return "mid";
-    if (won < 8000) return "high";
-    if (won < 20000) return "premium";
+    for (var i = 0; i < PRICE_EDGES.length; i += 1) if (won < PRICE_EDGES[i]) return BUCKET_ORDER[i + 1];
     return "vvip";
   }
 
@@ -292,6 +293,16 @@
     return !item.roles.length && item.buckets[0] === "free";
   }).slice(0, 6); }
   var DEFAULT_PICKS = defaultPicks();
+
+  /* 모든 운세 기본 보기(2026-12-05 결정 6): 유료 대표 상담 + 인기 무료만 먼저 보인다.
+     - 대표 상담 = badge "대표" 또는 roles "recommended"(홈 대표 상담 섹션과 같은 기준 — badge 가 "최종 판정"인
+       초융합도 여기 든다).
+     - 인기 무료 = roles "quick"(무료로 시작하는 체계 입구 6종). 무료 운세는 판매 집계가 없어 이 배치를 쓴다.
+     나머지는 지우지 않고 '전체 보기'로 접는다. 검색·고민·방식·가격·지역·정렬을 켜면 접지 않고 전부에서 찾는다. */
+  function isLeadService(item) {
+    var roles = (item && item.roles) || [];
+    return item.badge === "대표" || roles.indexOf("recommended") !== -1 || roles.indexOf("quick") !== -1;
+  }
 
   /* ── 원본 컬렉션 병합 (명시한 체계·고민·예화 보존) ────────── */
   var TILE_SELECTOR = [
@@ -677,6 +688,20 @@
     }
   }
 
+  /* 가격 칩 금액 범위(2026-12-05 결정 6) — "가벼운 2,000원 미만"처럼 이름 옆에 붙인다.
+     🔴 숫자는 사전·정적 셸에 적지 않는다: 경계값(2,000·4,000·8,000)은 판매 가격이 아니라서
+        verify-krw-copy-canonical 이 폐지 가격으로 본다. 사전에는 {min}·{max} 자리표시자만 두고 여기서 채운다. */
+  function groupedWon(won) { return String(won).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function priceRangeText(bucket) {
+    var index = BUCKET_ORDER.indexOf(bucket) - 1;
+    if (index < 0) return "";
+    var min = index > 0 ? PRICE_EDGES[index - 1] : 0;
+    var max = index < PRICE_EDGES.length ? PRICE_EDGES[index] : 0;
+    if (!min) return translate("home.gardenCopy.allPriceRangeUnder", "{max}원 미만", { max: groupedWon(max) });
+    if (!max) return translate("home.gardenCopy.allPriceRangeOver", "{min}원 이상", { min: groupedWon(min) });
+    return translate("home.gardenCopy.allPriceRangeBetween", "{min}~{max}원", { min: groupedWon(min), max: groupedWon(max) });
+  }
+
   var AF_BATCH = 24;
   var SAJU_WORDS = SYNONYM_GROUPS.filter(function (group) { return group[0] === norm("사주"); })[0];
   function isSajuIntent(state) {
@@ -876,16 +901,26 @@
       return node;
     }
 
+    var foldAfter = opts.foldAfter > 0 && opts.foldAfter < visibleList.length ? opts.foldAfter : 0;
     function appendBatch(from) {
       var frag = document.createDocumentFragment();
-      var to = Math.min(visibleList.length, from + BATCH);
+      var to = Math.min(visibleList.length, from + BATCH, foldAfter || Infinity);
       for (var i = from; i < to; i += 1) frag.appendChild(cardFor(visibleList[i]));
       grid.appendChild(frag);
       return to;
     }
     var shown = appendBatch(0);
     panel.appendChild(grid);
-    if (shown < visibleList.length) {
+    if (foldAfter) {
+      /* 접힌 기본 보기 — 사용자가 고를 때만 펼친다(스크롤 자동 이어 붙이기 없음). */
+      var showAll = document.createElement("button");
+      showAll.type = "button";
+      showAll.className = "cd-af__more cd-af__more--all";
+      showAll.setAttribute("data-cd-af-show-all", "");
+      showAll.textContent = translate("home.gardenCopy.allShowAll", "전체 보기") + " (" + visibleList.length + ")";
+      showAll.addEventListener("click", function () { opts.onShowAll(shown); });
+      panel.appendChild(showAll);
+    } else if (shown < visibleList.length) {
       var more = document.createElement("button");
       more.type = "button";
       more.className = "cd-af__more";
@@ -932,7 +967,7 @@
     var clearButton = root.querySelector('[data-cd-search-clear]');
     var resetButton = root.querySelector('[data-cd-finder-reset]');
     var summary = document.getElementById(config.summaryId || 'fortuneGatewayResultSummary');
-    var filterPanel = root.querySelector('.fortune-gateway__filter-panel');
+    var filterPanel = root.querySelector('.fortune-gateway__filter-panel, [data-cd-filter-panel]');
     var filterCount = root.querySelector('[data-cd-filter-count]');
     var sortSelect = root.querySelector('[data-cd-sort]');
     /* 홈(꿀꿀운세)에서는 입력·칩을 고르기 전에는 결과를 깔지 않는다(2026-10-01 홈 개편).
@@ -976,7 +1011,19 @@
       }
       /* 아무것도 고르지 않은 상태 = 기본 목록. 필터를 켰다가 모두 끄면 이리로 되돌아온다. */
       var list = active || config.showAll ? sortServices(filterServices(current), current.sort) : DEFAULT_PICKS;
-      renderRichResults(panel, list, current, renderOpts);
+      var opts = renderOpts;
+      if (config.showAll && !active) {
+        /* 기본 보기: 대표 상담·인기 무료를 앞에 두고 나머지는 '전체 보기' 뒤로 접는다. 펼쳐도 같은 순서라
+           이미 보던 카드는 제자리에 있고 새 카드는 그 아래에 붙는다. */
+        var lead = list.filter(isLeadService);
+        if (lead.length && lead.length < list.length) {
+          list = lead.concat(list.filter(function (item) { return !isLeadService(item); }));
+          if (root.getAttribute("data-cd-af-expanded") !== "true") {
+            opts = Object.assign({}, renderOpts, { foldAfter: lead.length, onShowAll: showAllServices });
+          }
+        }
+      }
+      renderRichResults(panel, list, current, opts);
       if (config.showAll && config.priceAttr) updatePriceCounts(current);
       if (summary) summary.textContent = active
         ? '조건에 맞는 서비스 ' + list.length + '개'
@@ -997,6 +1044,15 @@
       if (config.onRender) config.onRender(current);
     }
 
+    /* '전체 보기' — 펼친 뒤 새로 드러난 첫 카드로 초점을 옮긴다(화면은 움직이지 않는다). */
+    function showAllServices(revealFrom) {
+      root.setAttribute("data-cd-af-expanded", "true");
+      render();
+      var next = panel.querySelectorAll(".fortune-gateway__rec")[revealFrom];
+      if (!next || typeof next.focus !== "function") return;
+      try { next.focus({ preventScroll: true }); } catch (_) { next.focus(); }
+    }
+
     /* 가격 칩 건수: 가격 축을 뺀 나머지 조건으로 거른 결과를 버킷별로 센다. 0건 칩은 비활성화. */
     root.addEventListener('cd:finder-refresh', render);
 
@@ -1010,6 +1066,10 @@
       Array.prototype.forEach.call(chipNodes, function (chip) {
         var bucket = chip.getAttribute(config.priceAttr);
         var n = counts[bucket] || 0;
+        var rangeText = priceRangeText(bucket);
+        var range = chip.querySelector(".cd-af__range");
+        if (rangeText && !range) { range = document.createElement("small"); range.className = "cd-af__range"; chip.insertBefore(range, chip.querySelector(".cd-af__count")); }
+        if (range) range.textContent = rangeText;
         var badge = chip.querySelector(".cd-af__count");
         if (!badge) { badge = document.createElement("small"); badge.className = "cd-af__count"; chip.appendChild(badge); }
         badge.textContent = String(n);
@@ -1022,6 +1082,7 @@
       if (sortSelect) sortSelect.value = "recommended";
       if (input) input.value = '';
       if (config.showAll) root.setAttribute("data-cd-region", "all");
+      if (config.showAll) root.removeAttribute("data-cd-af-expanded");
       var pressed = root.querySelectorAll('[aria-pressed="true"]');
       Array.prototype.forEach.call(pressed, function (chip) { chip.setAttribute('aria-pressed', 'false'); });
       if (progressive) progressive.hidden = false;
@@ -1178,6 +1239,8 @@
     var input = document.getElementById("cdAllFortunesSearch");
     if (input && typeof saved.query === "string") input.value = saved.query;
     root.setAttribute("data-cd-region", norm(saved.query) ? "all" : regionById(saved.region).id);
+    if (saved.expanded === true) root.setAttribute("data-cd-af-expanded", "true");
+    else root.removeAttribute("data-cd-af-expanded");
     var wanted = { "data-purpose": Array.isArray(saved.purposes) ? saved.purposes.slice(0, 1) : [],
       "data-method": Array.isArray(saved.methods) ? saved.methods.slice(0, 1) : [],
       "data-price": Array.isArray(saved.buckets) ? saved.buckets.filter(function (b) { return BUCKET_ORDER.indexOf(b) !== -1; }) : [] };
@@ -1189,6 +1252,9 @@
         chip.setAttribute("aria-pressed", wanted[attr].indexOf(chip.getAttribute(attr)) !== -1 ? "true" : "false");
       });
     });
+    /* 방식·가격은 접힌 보조 필터다(2026-12-05 결정 6 D1). 복원한 선택이 있으면 펼쳐서 보이게 한다. */
+    var filterPanel = root.querySelector("[data-cd-filter-panel]");
+    if (filterPanel && (wanted["data-method"].length || wanted["data-price"].length)) filterPanel.open = true;
   }
 
   function afEmptyState(reset) {
@@ -1230,7 +1296,8 @@
       showAll: true,
       emptyState: afEmptyState,
       onRender: function (current) {
-        afWrite({ query: current.query, purposes: current.purposes, methods: current.methods, buckets: current.buckets, sort: current.sort, region: current.region });
+        afWrite({ query: current.query, purposes: current.purposes, methods: current.methods, buckets: current.buckets, sort: current.sort, region: current.region,
+          expanded: root.getAttribute("data-cd-af-expanded") === "true" });
       }
     });
     root.addEventListener("click", function (event) {

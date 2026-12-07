@@ -98,7 +98,7 @@ try {
   assert.equal(first.status(), 200);
   const html = await first.text();
   assert.ok(html.includes('self.__next_f.push') && html.includes('/_next/static/'));
-  await expect(page.getByRole('button', { name: '별궁 전문가 상담 받기', exact: true })).toBeVisible({ timeout: 90000 });
+  await expect(page.getByRole('button', { name: '별궁 상담 받기', exact: true })).toBeVisible({ timeout: 90000 });
   console.log(JSON.stringify({ caseId, mounted: true, errors, blockedAssets: blocked.length }));
   if (!process.argv.includes('--inspect')) {
     const essentialCookies = page.getByRole('button', { name: '필수만 사용', exact: true });
@@ -109,7 +109,7 @@ try {
     await page.locator('label').filter({ hasText: '성별' }).locator('select').selectOption('male');
     await page.getByLabel('생년월일', { exact: true }).fill(mode === 'unsupported' ? '1999-02-04' : '2023-02-04');
     await page.getByRole('textbox', { name: '태어난 시간', exact: true }).fill('11:42');
-    await page.getByRole('button', { name: '별궁 전문가 상담 받기', exact: true }).click();
+    await page.getByRole('button', { name: '별궁 상담 받기', exact: true }).click();
     // An out-of-table 1999 birth now pins the supported legacy calendar before checkout.
     await expect(page.getByRole('dialog', { name: '합성 PG 결제' })).toBeVisible();
     const initialDocument = await page.evaluate(() => window.__audit.documentId);

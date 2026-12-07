@@ -133,14 +133,14 @@ export const GUARDIAN_FORTUNE_PREMIUM_CTA_BY_TOPIC = {
   love: [
     { ctaKey: "love_strategy_ai", label: "연애 비책", targetPath: "/love-secret-ai" },
     { ctaKey: "master_love_codex", label: "마스터 인연의 서", targetPath: "/master-love-codex" },
-    { ctaKey: "sukuyo_compatibility", label: "숙요 궁합 전문가 상담", targetPath: "/sukuyo-compatibility-ai" },
+    { ctaKey: "sukuyo_compatibility", label: "숙요 궁합 상담", targetPath: "/sukuyo-compatibility-ai" },
   ],
   money_work: [
     { ctaKey: "life_book_consultation", label: "인생의 책", targetPath: "/life-book-ai" },
     { ctaKey: "neo_strategy_room", label: "네오 전략실", targetPath: "/neo-operation-room" },
   ],
   relationship: [
-    { ctaKey: "sukuyo_relationship", label: "숙요 궁합 전문가 상담", targetPath: "/sukuyo-compatibility-ai" },
+    { ctaKey: "sukuyo_relationship", label: "숙요 궁합 상담", targetPath: "/sukuyo-compatibility-ai" },
     { ctaKey: "relationship_analysis", label: "관계 흐름 더 보기", targetPath: "/master-love-codex" },
   ],
   mind: [

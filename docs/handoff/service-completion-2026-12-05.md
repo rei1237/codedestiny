@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-07
-next: Phase 4 상세 표준
+next: Phase 6 push 보류 해제 판단(직전 push ce52522842 의 새 red 2건 — PR CI 는 c45669469e 로 고침, Shadow 는 재실행 결과 확인) → fetch·rebase·sync:public·check:pre-push·push → main CI 확인 → 운영 배포(승인됨, 오케스트레이터) → 운영 반영 확인 → §12 최종 보고 → 워크트리 배수 → status: done
 ---
 
 # 꿀꿀 운세 서비스 완성 (두 공간의 차별화 · 구매 여정 · 결제 후 전달 · 상세 · 마감)
@@ -51,7 +51,7 @@ next: Phase 4 상세 표준
    - B 는 `page.route` 주입 + `page.clock` 으로 띄운다. 못 띄운 칸은 "화면 미검증"으로 적는다. 스크린샷 판정은 `visual-checker` 에게 보낸다.
    - 두 파일을 합쳐 `docs/ux-audit/2026-12-05-service-completion-phase0.md` 로 커밋하고, 사용자에게 방향·성공 기준·아래 "사용자에게 물을 것"을 한 번에 짧게 공유한 뒤 기다리지 않고 진행한다.
 2. **첫 push — 끝남(2026-12-06, `2dabefcf3c..629e79a6b2`).** 아래는 기록용. UI 를 고치기 전에 지금까지의 커밋을 올려 main CI 로 확인한다. `docs/CURRENT_DEV_BASELINE.md` 의 `Last curated` 가 2026-11-23 이라 2026-12-08 부터 `verify:doc-freshness` 가 실패하므로 날짜를 먼저 올린다. 순서: `git fetch origin` → rebase → `npm run sync:public`(미러가 낡았으면 커밋) → `npm run check:pre-push` → `git push origin HEAD:main`. `npm run check:payment` 는 이 워크트리에서 `verify:fusion-coverage` 가 `lib/fusion-council/*.generated.mjs` 의 CRLF 체크아웃 때문에 실패해 뒤 단계가 안 돈다(이 작업의 변경과 무관, 우회 금지) — 재발 방지 3커밋의 전체 게이트는 **main CI 로만 확인된다(미검증)**.
-3. ~~Phase 1 나머지(상태 문구 한 벌, 약속 문장 상수화)~~ 끝남(39d100f0ab·c3b761d767·a0ee5411c4, "Phase 1 결과" 절) → ~~Phase 2~~ 끝남("Phase 2 결과" 절) → ~~Phase 3~~ 끝남("Phase 3 결과" 절) → **Phase 4** → 5 → 6. 화면 기준선이 끝났으니 이때부터 UI 소스를 고쳐도 된다.
+3. ~~Phase 1 나머지(상태 문구 한 벌, 약속 문장 상수화)~~ 끝남(39d100f0ab·c3b761d767·a0ee5411c4, "Phase 1 결과" 절) → ~~Phase 2~~ 끝남("Phase 2 결과" 절) → ~~Phase 3~~ 끝남("Phase 3 결과" 절) → ~~Phase 4~~ 끝남("Phase 4 결과" 절) → ~~Phase 5~~ 끝남("Phase 5 결과" 절) → ~~Phase 6~~ 끝남("Phase 6 결과" 절) → **최종 push·배포·§12 보고·배수**. 화면 기준선이 끝났으니 이때부터 UI 소스를 고쳐도 된다.
 
 ### 사용자에게 물을 것 (Phase 0 공유 때 한 번에)
 
@@ -85,9 +85,9 @@ next: Phase 4 상세 표준
 - [x] Phase 1 결제 후 전달 신뢰 — 운영 재조회·결정 7 종결·재발 방지 3커밋, 상태 문구 한 벌 39d100f0ab · 약속 문장 c3b761d767 · 사이트맵 서명 a0ee5411c4(2026-12-06). 42칸 재측정 **통과 22 · 미달 20 · 화면 미검증 0**(Phase 0 은 0 · 42 · 0). 아래 "Phase 1 결과" 절
 - [x] Phase 2 두 공간의 차별화 — 937703b1b0 brand-facts · 95ba3f3696 `/` · 0da3c56b35 `/ggulggul/` · f43bfc9dee `/yeongnyangi/` · 97573b28dc 등급표(감사 PASS, 단독) · f8986eb88b 연이·네오 설명 · 7de22fcf0a 초점·첫 문장 · b66dbebfe4 캡처 결함 · 7b16b82828 사이트맵. 5초 표 차이 1부분+2아니오 → 3/3 예, 12접점 중 5곳(1·2·3·4·12) 축 일치. "Phase 2 결과" 절과 `docs/ux-audit/2026-12-05-service-completion-phase0.md` §14
 - [x] Phase 3 구매 동선 — cce35d590c 출생 입력 · dfea2d131a 로그인 벽 · 6890617f93 연애 비책 STEP 버그 · 7875bf0726 시트 3화면 요약 · 87964a2da1 폼 첫 2화면 · bca0c85ebf 결제 이름(단독, 감사 PASS) · 1b10a8204c "전문가 상담" 제거 · c20fe25e51 사이트맵 · e19257d17b 보관함·히어로 이름(2026-12-07). 입력 보존 1/6 → 6/6, +α 0, 이름 불일치 약 16 → 5. "Phase 3 결과" 절
-- [ ] Phase 4 상세 표준
-- [ ] Phase 5 일관성과 마감 (5-4 이용권 상점은 RED, 단독 커밋)
-- [ ] Phase 6 신뢰 요소와 카탈로그
+- [x] Phase 4 상세 표준 — 45f4abc36d 영냥이 장 수 8/14/19/30/35/45 · ea33cbb0f3·38caa603ab B2(단독, 감사 조건부 PASS) · e5b0d4bee5 textCard · 825ec56b2a 꿀꿀 틀 ①~⑨·B3·B4·B7 · 340773afd0 B1 · 170ff1fb4f 영냥이 틀 ①~⑧ · 9d3d62050c·9b23f87e8b B6 · adaa46a08c·2833ffdc0d 초융합 폼 2화면 · bd4c191088·1eed376bf7 시트 3화면 · 사이트맵 7fbcb09a2f·b98ebc955d(2026-12-07). 시트 390 2,113~2,505(3화면 안), 초융합 첫 입력 1,700 → 1,600, 신년 빈 패널 460 → 208. "Phase 4 결과" 절
+- [x] Phase 5 일관성과 마감 (5-4 이용권 상점은 RED, 단독 커밋) — "Phase 5 결과" 절, 5-4 = `2301a94a8c`(rebase 전)
+- [x] Phase 6 신뢰 요소와 카탈로그 — 4b9abbcc38 후기 10개 기준 · 2b49dd440e 운영진이 고른 상담 · 5ce2c5cc81 가격 범위 · 53cd1095fe 기본 보기 14개 · c24a0f419b 고민 칩 주 분류 · 756581c62c sitemap(rebase 전). 시트 기본 카드 24→14·칩 31→9·스크롤 높이 390 11615→7775, 5초 차이 3/3 유지("Phase 6 결과" 절)
 - [x] Phase 7 열린 일 정리 (1202ec87ed)
 - [ ] 최종 보고(지시서 §12 의 8항목) · 워크트리 배수 · 스크래치 삭제 · 이 문서 `status: done`
 
@@ -226,6 +226,199 @@ next: Phase 4 상세 표준
   - app/** 를 고칠 때마다 check:fast 가 sitemap-drift 로 막힌다. 마지막 app 편집 뒤 `npm run sitemap:generate` → check:fast.
   - NewYearAiClient 의 이름 있는 함수(`drawShareCard` 등)는 해시 고정. 문구를 바꾸려면 새 함수를 만들거나 고정 해시 갱신을 별도 결정으로.
   - 이름 일괄 치환은 "X 전문가 상담으로" 같은 문장을 깨뜨린다(`saju-new-year.js` 안내문 수동 교정).
+
+## Phase 4 결과 (2026-12-07, 상세 표준)
+
+- 커밋(워크트리, 모두 `6e805878c1` 위. rebase 하면 SHA 가 바뀐다)
+  - 45f4abc36d 영냥이 질문 상담 장 수를 판매 계약에 맞춤: 고등어 6→8 · 연어 11→14 · 광어 15→19 · 참치 24→30 · 모둠 28→35 · 오마카세 36→45. 워커 `lifeConsultationManifest`(core 7 → +연어 6 → +광어 5 → +참치 11, 마무리 장, 융합 장)를 실제로 돌려 센 값이라 "총 N장" 대체는 쓰지 않았다
+  - ea33cbb0f3 · 38caa603ab B2 내부 문구 → 고객 문장(결제 문구라 각각 단독, paid-gate-auditor 조건부 PASS 뒤 교정 문장 적용). manifest·시트 singleDesc·`/consultations/`·시빌라 trustNotes·ko 사전
+  - e5b0d4bee5 `textCard` 패널: 옛 글자가 박힌 그림 패널을 글 카드로 그림(렌더러 1ffce8b0ba 삭제로 그림 재생성 불가)
+  - 0c834d31ef crafted manifest 공개본 동기화 · 테스트
+  - 825ec56b2a 꿀꿀 틀 ①~⑨: 시트 요약 = 표지 → 가격 → ③ 받는 것 + "목차 N장 · 재열람·PDF" 한 줄 → ④ 예시 1 → ⑤ 근거 → ⑥ 결제부터 결과까지 약속 → ⑧ 고지 한 묶음 → 더 보기. 편집형 상세(서비스 페이지 펼침)도 같은 순서(마스터 소개는 ⑤ 근거 자리). B4 같은 묶음 8장 이상은 첫 장 + "N개 장 펼쳐 보기". B3·B7 신뢰 문장 `lib/brand/founder.ts` `detailTrust`("풀이 방식은 10년 경력 명리학자 박병하가 설계했고, 글은 AI가 내 정보로 계산한 결과를 바탕으로 써요.") 하나와 AI 생성 고지를 한 자리에. legacy 렌더 fixture 재기록(입력 불변 행의 출력 변화 0)
+  - 340773afd0 B1 시트 대체 제목 "기능 상세" → "상담 안내"(상품명이 있으면 상품명)
+  - 170ff1fb4f 영냥이 틀 ①~⑧(`ProductGuide.tsx`·`LocalizedProductGuide.tsx`, 기존 FishValueTable 재사용, 틀 가드 테스트)
+  - 1e760cf1db B6 빈 결과 자리 compact(+ 초융합 히어로 min-height — 효과 없음, 2833ffdc0d 에서 되돌림) · 9d3d62050c 휴대폰 빈 채팅 패널 460px 해제(`data-idle`) · 9b23f87e8b 빈 자리 문장 keep-all
+  - adaa46a08c · 2833ffdc0d 초융합 첫 입력 2화면 안(휴대폰 간격 조정 + 접힌 "다섯 마스터의 상담 분야"를 폼 아래로)
+  - bd4c191088 · 1eed376bf7 시트 3화면: 신뢰 문장만 펼치고 AI 생성·예시 고지·유의할 점은 "AI 생성 안내와 유의할 점 펼쳐 보기"로 접음, 유료 시트 공유 칸은 "더 보기" 안으로, 결제 안내가 없는 시트 끝의 빈 가격 칸(선 + 49px) 숨김, 접힘 줄을 "더 보기"와 같은 모양으로
+  - ae76a93d63 테스트를 새 순서(마스터 소개 = 근거 자리, 열두 달 묶음 접힘)에 맞춤 · 7fbcb09a2f · b98ebc955d 사이트맵 서명
+- 대표 6개 틀 대조(390, mock, 시트 요약 / 영냥이는 서비스 페이지)
+
+  | 상품 | ① 누구의 어떤 고민 | ② 가격 | ③ 받는 것 + 분량 줄 | ④ 예시 | ⑤ 근거 | ⑥ 결제→결과 | ⑦ 후기 | ⑧ 고지 한 묶음 | ⑨ CTA |
+  |---|---|---|---|---|---|---|---|---|---|
+  | 신년운세 | 표지 | 하단 고정 바 | 5개 + "목차 18장 · 상담 기록과 PDF" | 1 | 있음 | 있음 | 데이터 없음 → 생략 | 1(신뢰 1·AI 펼침 1/2) | 고정 바 |
+  | 초융합 | 표지 | 하단 고정 바 | 4개 + 재열람·PDF(장 수 원천 없음) | 1 | 있음 | 있음 | 생략 | 1 | 고정 바 |
+  | 연애 비책 | 표지 | 하단 고정 바 | 5개 + "목차 30장" | 1 | 있음 | 있음 | 생략 | 1 | 고정 바 |
+  | 인생의 책 | 표지 | 하단 고정 바 + 결제 안내 칸 | 5개 + "목차 17장" | 1 | 있음 | 있음 | 생략 | 1 | 고정 바 |
+  | 마스터 인연의 서 | 표지 | 가격 칸 | 4개 + "목차 20장" | 1 | 있음 | 있음 | 생략 | 1 | 고정 바 |
+
+  - 영냥이 사주 고등어(이렇게 답한다): ① 질문 예시 → ② 답 예시(결론→근거→할 일) → ③ 등급표·가격 → ④ 이어 묻기 → ⑤ 결제부터 결과 → ⑥ 후기 → ⑦ 고지 → ⑧ 시작. 질문 상담 8장 글 카드. 첫 CTA y(390) 1,523 → 1,085(타로 1,492 → 1,008, en 2,866 → 1,121). 가상 예시 고지는 ② 옆에 둔다(⑦에 몰지 않음).
+- 전후 실측(mock dev 23417, 시트는 `#tilePvwScroll` scrollHeight, 3화면 = 2,532)
+  - 시트 390: Phase 3 2,293~2,605 → 틀 적용 직후 2,645~3,024(초과) → 최종 신년 2,113 · 인생의 책 2,505 · 인연의 서 2,314 · 연애 비책 2,217 · 초융합 2,245(뒤 둘은 빈 가격 칸 숨김 전 값, 상한). 360 2,174~2,521 · 430 2,186~2,430 · 1280 1,834~2,057(빈 가격 칸 숨김 전). 가로 넘침 0, 대비 실패 0, 빈 제목 0, 고지 묶음 1/1, 신뢰 문장 1/1
+  - 초융합 첫 입력 위/아래 끝: 360 1,719 → 1,620/1,670 · 390 1,700 → 1,600/1,650 · 430 1,700 → 1,598/1,648 · 1280 1,703 → 1,637(2화면 1,688 / 1280 은 1,800)
+  - 신년 빈 결과 자리(휴대폰): 패널 460 → 208px, 문서 높이 390 11,492 → 11,006. 1280 은 폼 옆 패널이라 560 유지
+  - 신년 상세 펼침: "열두 달 작전표 12개 장 펼쳐 보기" 한 줄, 고지 1, "전문가 상담" 0
+- 무작위 10개(seed 20261207): nakshatra-muhurta · animal-totem · fortune-tea-house · karma-destiny-ai · ziwei-ai · dream · tarot-numerology · manse · ziwei-flower · daily-fortune. 깨짐·넘침·빈 제목·대비 실패 0. 시트로 열리는 3개(animal-totem · fortune-tea-house · karma-destiny-ai) 390 높이 2,509 · 2,651 · 2,495 → 1,843 · 2,170 · 2,014. 주의만: animal-totem 처럼 사주가 아닌 상품에도 "명리학자… 계산" 신뢰 문장이 붙는다, `uniqueTexts` 는 글자가 같은 고지만 합친다, karma receipt 없음, ziwei-ai 제목 "자미두수 전문가 상담"·첫 AI 고지 약 2,900px
+- 검증: check:fast critical(base 6e805878c1 → ae76a93d63) 통과 — test:node 6,503/0, jest 9,663 통과·1 건너뜀. 후속 커밋 check:fast critical(base ae76a93d63 → b98ebc955d)도 통과 — test:node 6,503/0, jest 9,663 통과·1 건너뜀. verify:feature-marketing-schema · verify:payment-freeze · payment-choice-parity · payment-copy-dictionary · payment-legal-copy · verify:hero-contrast · verify:mobile-detail-nonintrusive · verify:public-mirror-fresh 통과. measure:locale-text-fit(dev 23417, 360x800, 12 로케일, Git Bash 는 `MSYS_NO_PATHCONV=1` 필요): `/yeongnyangi/readings/saju/`·`/new-year-ai-consultation/` ko 대비 신규 0, `/fusion-fortune/` ja 신규 2(주문 요약 li "六体系の独立した解釈" 141px 넘침 · 리포트 미리보기 신뢰 문장 영어 노출 19.7px — 이번 diff 가 건드리지 않은 요소, 범위 밖)
+- 화면 판정(visual-checker, 17장): 조건부 통과 → 지적 4개(AI 접힘 줄이 눌러 볼 수 있어 보이지 않음, 시트 끝 빈 가격 칸, 초융합 360 입력칸 12px 만 보임, 빈 자리 문장 단어 중간 줄바꿈)를 1eed376bf7 · 2833ffdc0d · 9b23f87e8b 로 고침 → 재판정 통과(7장, 4건 해소, 새 문제 0)
+- SEO 변경 점검: 영향 URL `/ggulggul/`(시트, 색인), `/new-year-ai-consultation/` · `/fusion-fortune/` · `/yeongnyangi/readings/*` · `/features/<slug>/`(본문 순서·고지), `/consultations/`(noindex). title·description·H1·canonical·hreflang·robots 불변, 본문 삭제 없음(접힘·순서만, SSR 텍스트 유지), 이미지 alt 일부가 옛 그림 설명(아래 범위 밖). sitemap 서명 7fbcb09a2f · b98ebc955d. 광고 적합성 영향 없음
+- 캡처: Phase 3 전 `.tmp/service-completion/phase3/j/sheet/`, 후 `.tmp/service-completion/phase4/cap/{sheet,service,random}/`(최종 재촬영 `after2/`·`after3/` 로그), 영냥이 `.tmp/service-completion/phase4/yn/{before,after3}/`
+- 남은 것·미검증
+  - 시트 ⑦ 후기는 상품별 실제 후기 데이터가 없어 그리지 않았다(규칙: 있을 때만)
+  - 초융합 receipt 에 장 수가 없다(crafted chapters 원천 없음). 연애 비책 receipt "목차 30장" vs 편집본 "6부 28개 섹션" 표기 불일치
+  - 휴대폰 mock 에서 시트 CTA 가 "가격 확인 중 / 가격을 확인하지 못했어요"(1280 정상, 로컬 가격 API 로 추정, 미확인)
+  - 실기기는 주소창 때문에 화면 높이가 844 보다 작다. 초융합 입력 여유 18~40px
+- 범위 밖 결함(보고만): 광어·참치 질문 없는 리포트 경로의 예방 장 1장이 상세·주문 미리보기에서 빠짐 · textCard 패널 alt 가 옛 그림 설명 · `yeongnyangi-ziwei-salmon` 10 "상담 준비 화면" · `compass-deep-report` 10 가격 안내 두 번 · `index.html:38683-38685` "순서로 확인" 문장과 자미 30,000원 하드코딩 · 다른 로케일 singleDesc·시빌라 en/ja/zh 옛 문장 · 예시 라벨 불일치(`js/consultation-sample-guide.mjs:16`) · 시트 닫기 X 가 위쪽 콜아웃 모서리와 겹침 · 1280 예시 블록 39px 어긋남 · 휴대폰 왼쪽 아래 고정 카드 버튼이 신년·초융합 글자를 가림 · 1280 신년 채팅 패널·생년월일 칸 높이 어긋남 · 영냥이 questionGuideHref 가 꿀꿀 홈으로 감, 같은 목적지 CTA 3개 · 신년 결제 버튼 위 금색 안내문 "환불 기준/에 따라" 단어 중간 줄바꿈 · 초융합 ja 주문 요약 li 넘침·영어 신뢰 문장
+- 함정(이번에 밟은 것)
+  - 초융합 히어로는 `.hero:has(.councilPortrait){min-height:0}` 와 `@media(max-width:600px){.hero{min-height:0}}` 때문에 높이 = 내용이다. `.hero` min-height 를 바꿔도 아무 일도 안 일어난다
+  - 신년 빈 자리는 `.nyai-empty` 만 줄여도 바깥 `.nyai-chat` 의 min-height(휴대폰 460·데스크톱 560)가 남는다. `className="nyai-chat nyai-panel"` 문자열은 `new-year-paid-delivery.behavior.test.js` 가 고정 — 상태는 data 속성으로
+  - `signature-detail-chapters.test.mjs` 가 편집형 상세 순서(마스터 위치·원칙 위치·18장 접힘)를 고정한다. 순서를 바꾸면 같이 고친다(feature-visual-details 만 돌리면 놓친다)
+  - Bash 도구가 `\\` 를 한 겹 벗긴다 — 정규식이 든 패치는 `[0-9]` 처럼 백슬래시 없는 형태로
+  - 시트(pvw-visual)는 `#tilePvwPremiumBlock` 을 항상 숨긴다. 그래서 결제 안내가 없는 시트에서 `#tilePvwPriceSec` 은 빈 칸이 된다
+
+## Phase 5 결과 (2026-12-07)
+
+- 커밋(시작 `95066ea09a` 이후, rebase 전 SHA)
+  - 이름: `df5c5f535f`·`939fc2c454`·`153ca356ea`(전문가 상담 라벨), `9528ecb403`(푸터·웹툰 남은 2곳), `812e4a23ad`(Code Destiny 로그인)
+  - 셸: `b2865aaf77`(FUN FORTUNES), `41b8c18b32`(C4 푸터), `ab9e00a99f`(E4 하단 내비)
+  - 계정 틀: `7c9ab7d7db`(/points/ + AccountStateCard), `d0a519c4fc`(/points/history/ 화면 안 로그인 카드), `5f6e3c2bff`(/records/), `d2b85dac39`(영냥이 보관함), `8b92d71a70`(결제 복귀 토스트·오프라인 때 로그인 카드 금지 — 사후 감사 조건), `7b90fa02ad`·`75a1331e4b`(records 오류 때 진행 상태 오류 문장 접기, 기록 0건 오류에 도구 숨김)
+  - 톤·문구: `778e670498`(로그인·가입 영냥이 밤 표면, next 가 /yeongnyangi 일 때만), `82f53c1b44`(비밀번호 보기/숨기기 12로케일 키), `0e9d277e1f`(창업자 신뢰 문장 사주 상품만: 상세 35→14, crafted 21→11, manifest 21→13, 기준 = 레지스트리 methods 에 saju)
+  - **5-4 상점(RED 단독)** `2301a94a8c`. 그 뒤 GREEN `fee0e89483`(상점 머리 Tertiary 한 줄)
+  - polish: `3868c2b26a`·`39d18ffbae`·`3789da5ea4`·`02637c7fe5`(motion-safe)·`3b3415fc6d`(쿠키 배너를 탭바 위로)·`de1cf03c4b`
+  - sitemap: `6cdfafe0a6`·`88e35fee72`
+- 금지어(고객 노출, 관리자·문서·테스트 제외) 전체 1205 → 535
+  - 한국어 화면 노출은 0이다. 남은 것은 en 로케일 값("Account", "Show"/"Hide"), 주석("콘텐츠 가치 단위 카드"), 영어 전용 문구("Speech Danger Zone"), "기능 상세"·"기존 결제 화면"(주석·검색 키)
+  - "전문가 상담"은 1102 → 449다. 라벨 자리는 정리했고, 남은 것은 설명문·검색 키·karma 제목·워커 reason·ORDER_NAME·토스·로케일 푸터
+- 계정 12화면 같은 틀(visual-checker, 390): 변경 전 0/12(Phase 0 JSON 기준 3/12) → **10/12**(마감 판정 7/12 + records 오류 수정 뒤 재판정 PASS + records 빈·영냥이 로그아웃 확인). 남은 경계 2건 = points 빈·오류에서 교환소 오류 줄이 탭바 밑으로 7px 비침(mock attendance 401 산물, 운영에서는 로그인 사용자에게 401 이 아님). 캡처 `.tmp/service-completion/phase5/cap/{before,after,after-360,after-430,after-1280,after-fix}/`
+- 하단 내비 높이
+  - 셸 /ggulggul/: 114 → 102px, 손잡이 87×16 → 334×44, 탭 44×5
+  - App Router: 손잡이 16 → 44px, 바 92 → 108px. 손잡이를 44로 키운 대가다
+- 터치 타깃: 360·390 기준 /points/·history·records·login·ggulggul 실패 0. 기존 영냥이 레이아웃 헤더·푸터 5~6건은 범위 밖이다
+- mobile-routes: 가로 넘침 0
+- 대비: 카드 본문 14.1~14.9, 행동 6.6~11.3, 상점 칩 5.48, 최저 5.41
+- 5-4 paid-gate-auditor
+  - 사전: GO-with-conditions(5조건)
+  - 사후: GO-with-conditions였고 조건 셋을 반영했다
+    - 묶음 제목을 "꿀꿀운세에서 쓰고, 등급에 따라 영냥이 상담까지 쓰는 꿀단지"로 바꿨다. 지시 문구 "어디서나"는 작은 꿀단지에 사실이 아니어서 바꿨다
+    - 결제 복귀 토스트
+    - ResizeObserver 가드
+  - 영냥이 전용 그룹은 만들지 않았다. 판매 0(`SERVICE_PACK_SALE_IDS=[]`)
+- 검증
+  - `check:payment` exit 0
+  - `check:fast --base=95066ea09a` critical exit 0(node 6508, jest 9663)
+  - 결제 verify 9종(freeze·choice-parity·copy-dictionary·legal-copy 포함) PASS
+  - typecheck 0
+- 미달·남은 위험
+  - 12화면 목표는 미달이다(경계 4건, 위 참고)
+  - 로그인 화면을 앱 안 링크로 열면 로딩 화면이 잠깐 네오 톤으로 보일 수 있다
+  - 상점 진입 맞춤은 Chrome 에서만 실측했다(iOS Safari 미검증)
+  - 키가 커진 App Router 탭바가 `activation.module.css .entry`(bottom 84px) 등 고정 bottom 값을 더 많이 덮는다
+  - 손잡이 셰브런과 막대가 떨어져 보인다(미관)
+- 범위 밖(보고만)
+  - `verify:mobile-bottom-nav-clearance` 가 변경 전 HEAD 에서도 "대상 0건"으로 실패한다
+  - 결제 기록 화면에서 구독이 없으면 "구독 상태 확인 중"이 계속 남는다
+  - /points/ 오류 때 OwnedServicePacks 경고가 함께 보인다
+  - 상점 "원화 단건 결제로 구매하는 이용권" 줄이 모든 로케일에서 한국어로 고정돼 있다
+  - MoonShopSkeleton 이 영냥이 맥락에서도 꿀꿀 히어로를 그린다
+  - 영냥이 보관함에 "Yeongnyangi" 영문이 노출된다
+  - `lib/records/service-registry.js:50` "사주 전문가 상담"은 사용자 결정을 기다린다
+  - `payment-gating.md:9,246-247` 에 폐기된 "한도 소진 시 종료" 서술이 남아 있다
+  - PointsClient 의 change-risk `deepRequired=false`
+  - impeccable 스킬 업데이트(v3.9.1→v4.13.2)를 묻지 못했다
+
+### 진행 중 기록(Phase 5 중간)
+
+- 시작 SHA `95066ea09a`. 지금까지 커밋
+  - `df5c5f535f`·`939fc2c454`·`153ca356ea`: "전문가 상담" 상품명·라벨 정리(소스 536→341, 미러 566→110; 남은 것 = 설명문·검색 키). 남은 라벨 `SiteFooterHub.jsx:116`("운명의 업 전문가 상담"), `lib/brand/service-guide-webtoon.mjs:14`, 결정 대기 `lib/records/service-registry.js:50`("사주 전문가 상담")
+  - `b2865aaf77`: FUN FORTUNES 제거(index.html CSS ::before)
+  - `41b8c18b32`: C4 푸터 — 기업·개발자(API) 링크를 사업자 정보 뒤로(app/page.js·SiteFooterHub·index.html)
+  - `5dc0823341`: E4 하단 내비 — 셸 114→102px(손잡이 줄 44·탭 44·하단 12+safe·테두리 2, 폴백 두 곳 102 동일), App Router 손잡이 16→44px(바 92→108px, 대가로 보고)
+- 미커밋: `app/components/account/AccountStateCard.tsx`·`.module.css`(상태 문장 1 + 행동 1 공용 카드, tone garden|moon|night, 대비 주석 포함). 아직 import 없음
+- impeccable critique 종합(변경 전): 휴리스틱 21/40. A·B 는 격리 서브에이전트로 돌렸다
+  - P1: `/points/` 첫 프레임에 계정 상태 없음(교환소가 먼저, 로그아웃에도 로더 4개, 오류와 "확인 중" 동시)
+  - P1: 상점 헤더 채움 버튼 2개, 이용권 범위 모순("어디서나" vs 작은 꿀단지 "영냥이 대상 아님"), 조건 첫 줄이 생선 개수
+  - P1: 로그인·가입이 출발지 무시(영냥이에서 와도 네오 보라)
+  - P2: 이력·보관함·영냥이 보관함 상태 위치(영냥이 오류가 고객센터 아래, 이력은 후기 배너가 첫 뷰·오류 2번, 빈 보관함에 검색·칩이 먼저)
+  - P2: App Router 손잡이 16px
+  - detector: TSX 1건(`PointsClient.tsx:4745` animate-bounce), 브라우저 /points/ 42요소(계정 카드 slate-400 2.5:1 라벨 5건 실제), /records/·영냥이 보관함 본문 0
+  - 스냅샷 `.impeccable/critique/` 저장은 저장소 산출물이 생겨 건너뜀. impeccable 스킬 UPDATE_AVAILABLE(v3.9.1→v4.13.2) — 서브에이전트라 묻지 못함, 최종 보고에 적는다
+- 5-4 paid-gate-auditor 사전 판정 **GO-with-conditions**
+  1. 순서는 바꾸지 않는다. `#moonlight-plans` 는 `authReady` 와 `ownedPacks!=="loading"` 뒤 해시가 그대로면 한 번만 다시 스크롤(보유자가 구매 카드를 먼저 보는 위험, `payment-gating.md:248`)
+  2. 영냥이 전용 이용권은 판매 0(`SERVICE_PACK_SALE_IDS=[]`) → 그룹을 만들지 않는다. 제목 하나 "꿀꿀운세와 영냥이 어디서나 쓰는 꿀단지"(copy 객체 + en·ja·zh-CN·zh-TW). PointsClient 금지 문자열: "두 사이트 공통", "꿀꿀운세 이용권", "프로필 최대"
+  3. 칩은 `reachable` 만 렌더, 비면 `<ul>` 생략. `passFishCoverage` 호출 유지, `copy.passReachNone` 유지, `lg:grid-cols-4` 유지. `단건 결제 기준 이용 가치 <s>{formatWon(comparison.paidValueKRW + …` 줄·`comparison`·`lowerTierBlocked`/`ctaDisabled` 식은 글자 그대로(`pass-light-status.test.mjs:114-124`)
+  4. "자세한 조건" 첫 줄 = `openEndedPassLabel(lang)`("기간 제한 없음 · 자동 갱신 없음"). 30일(월정석)·90일(옛 영냥이)·"한도 소진 시 종료"(폐기) 금지
+  5. 상담 방법 가이드 공개 URL 없음 → 실제 있는 `/consultation-samples/` 또는 `/ggulggul/#home-consultation-methods` 로 링크
+  - 커밋 전: `node --test __tests__/ui/pass-consolidation-shop.test.mjs __tests__/ui/pass-light-status.test.mjs __tests__/ui/pass-fish-coverage.test.mjs __tests__/ui/points-shop-request-budget.static.test.js`, `npm run verify:pass-tier-policy`·`verify:billing-pass-policy`·`verify:checkout-pass-card`·`verify:portone-single-payment`·`verify:overseas-payment-notice`·`verify:payment-freeze`·`check:payment`
+- 남은 일(묶음)
+  - [x] 계정 3상태(AccountStateCard): /points/(로그아웃 = 히어로 + 카드 하나, 계정 설정 절은 로그인 때만, 탈퇴 유지), /points/history/(401 은 화면 안 로그인 카드, 후기 배너는 아래로), /records/(대비 1.08:1, 빈 상태 "첫 권을 채워 보세요"), 영냥이 보관함(머리 안, 빈 상태 "첫 질문을 남겨 보세요") + 이 파일들의 금지어(ACCOUNT·콘텐츠 가치 단위·가격 산정 전용·Danger Zone·HONEY JAR PASS)
+  - [x] 톤: AuthShell 표면(next 가 /yeongnyangi/ → yn 밤, 그 밖 기존 유지 범위는 결과 절에), /points/?context=yeongnyangi → night 카드. 금지어 Show/Hide → copy 키, "Code Destiny 로그인"(FortuneHome·ServiceNavigation), 남은 "전문가 상담" 라벨 2곳
+  - [x] 신뢰 문장 founder.detailTrust → 사주·명리 상품만
+  - [x] 5-4 상점(단독 커밋, 위 조건)
+  - [x] D3 확인만, after 캡처 4폭 + visual-checker 12화면, touch-targets·mobile-routes·대비, impeccable audit·polish, 결제 verify 4종, check:fast, sitemap 서명 커밋, push
+- 함정(이번에 밟은 것)
+  - `npm run sync:public` 은 index.html 의 OG `?v=build-…` 해시·생성 패널 데이터도 갱신한다(생성물이라 같이 커밋). `public/styles/mobile-bottom-nav.css` 도 미러다
+  - `verify:mobile-bottom-nav-clearance` 는 HEAD(변경 전)에서도 "하단 고정 UI 0건"으로 실패한다 — 기존 결함, 범위 밖
+  - 캡처: `node .tmp/service-completion/phase5/scripts/p5-accounts.mjs <label> [widths] [only]`(phase0 walklib 재사용, mock dev 23417). Next 개발 배지 "N" 이 "홈" 탭을 가린다
+  - index.html 한 파일에 관심사가 섞이면 `git diff -U0` 를 hunk 별로 나눠 `git apply --unidiff-zero` 로 한 묶음씩 커밋(`.tmp/.../split-index.mjs`)
+
+## Phase 6 결과 (2026-12-07, 신뢰 요소와 카탈로그 — 표시만)
+
+- 시작 SHA `ce52522842`. 커밋(rebase 전 SHA)
+  - `4b9abbcc38` 결정 2 — 공개 후기 10개 기준 `REVIEW_SUMMARY_MIN_COUNT`(js/review-public-contract.mjs)를 홈 후기(js/public-reviews.mjs)·ReviewProof·/reviews/ 가 같이 쓴다. 0건 사실 안내, 1~9건 본문만, 10건 이상 원래 표시(평균·개수). "작성 보상(월정석) 지급 후기" 라벨 유지
+  - `2b49dd440e` 결정 3 — 실제 판매 순위 자리가 3개(`POPULAR_TOP5_MIN_SALES_ROWS`) 미만이면 제목 "운영진이 고른 상담", 순위 숫자·"추천" 꼬리표 없음(ol→ul). 3개 이상이면 원래 TOP5. aria(PopularTop5.tsx·정적 셸 생성기)·verify-popular-top5-contrast(3모드, 1506측정 미달 0) 동기화. 분석용 rank·source 는 유지
+  - `5ce2c5cc81` 결정 6 가격 칩 금액 범위 — "가벼운 2,000원 미만 / 보통 2,000~4,000원 / 든든한 4,000~8,000원 / 프리미엄 8,000~20,000원 / 최고가·이용권 20,000원 이상". 경계는 `PRICE_EDGES` 배열 하나를 bucketOfWon 과 같이 읽는다
+  - `53cd1095fe` 결정 6 기본 보기 — 검색·필터·지역·정렬이 없을 때 대표 상담(badge "대표" 7 + roles recommended 인 초융합 1) + 인기 무료(roles quick 6) = 14개만, 나머지는 "전체 보기 (88)" 버튼 뒤. 펼치면 앞 카드는 제자리·새 첫 카드로 초점(preventScroll)·세션 저장, 초기화하면 다시 접힘. 삭제 없음(검색·필터·펼친 목록에 88개 전부)
+  - `c24a0f419b` 결정 6 D1 — 고민 칩 한 줄이 주 분류(먼저, 늘 보임). 방식·가격은 "방식·가격으로 좁히기" 접힌 패널 안, 고른 수 배지, 저장된 방식·가격 복원 시 펼침. 필터 기능 삭제 없음
+  - `756581c62c` sitemap 서명
+- 결정 4: 확인만 — app/page.js 160 신뢰 줄(founder.byline) → 162 `<HomeMoonlitEntry />` → 164 PopularTop5. 변경 없음
+- 가정(보고용): "대표" = badge "대표" 또는 roles recommended(홈 대표 상담 섹션과 같은 기준이라 badge 가 "최종 판정"인 초융합 포함, Phase 0 N2). "인기 무료" = roles quick(무료 운세는 판매 집계가 없음)
+- 현재 운영 데이터(GET 읽기 전용, 2026-12-07) 기준 표시
+  - 꿀꿀 홈 후기 2개 → 본문 카드만. 영냥이 홈 후기·결정 지점 후기 7개 → 본문 카드만(전에는 3개 이상이라 평균·개수 표시)
+  - /reviews/ 9개 → "후기가 10개 모이면 평균 별점을 함께 보여드릴게요…" 한 줄, 평균·별 분포 없음
+  - 인기 상담 sales 2자리 → "운영진이 고른 상담", 순위 숫자 없음(/·/ggulggul/ 4폭)
+  - 연애 비책·인생의 책·신년운세 ReviewProof 구매 인증 0건 → 사실 안내(변화 없음)
+  - visual-checker: 신뢰 요소 요소 캡처 17장 PASS, /reviews/ 안내 2장 PASS
+- E5 재측정(같은 조건 `.tmp/service-completion/phase6/scripts/e6.mjs`, mock dev 23417)
+
+  | 폭 | /ggulggul/ 노드 전→후 | 높이 | 시트 기본 카드 | 보이는 칩 | 시트 스크롤 높이 전→후 |
+  |---|---|---|---|---|---|
+  | 360 | 4378→4363 | 6748 그대로 | 24→14 | 31→9 | 11494→7654 |
+  | 390 | 4378→4363 | 6662 그대로 | 24→14 | 31→9 | 11615→7775 |
+  | 430 | 4378→4363 | 6643 그대로 | 24→14 | 31→9 | 11793→7953 |
+  | 1280 | 6887→6872 | 6969 그대로 | 24→14 | 31→9 | 4896→3684 |
+
+  - 시트를 연 뒤 문서 노드 390: 4839→4733. 결과 첫 카드 시작 위치 모바일 −60px, 1280 −113px(visual-checker). 전부 펼친 88개 상태는 전후 비슷(5466→5457 노드)
+  - visual-checker 시트 16장: 360·390·1280 PASS, 430 조건부 PASS("전체 보기" 버튼 아래쪽이 캡처 프레임 밖이라 c 항목만 판정 불가). 가격 범위 글자 대비 7.7~8.0:1, 건수 4.9~5.1:1
+- 5초 표 최종(390, `.tmp/service-completion/phase6/cap/final5/`, visual-checker)
+
+  | 경로 | 무엇 | 첫 행동 | 다른 공간과 차이 | 가격·신뢰 단서 | 종합 |
+  |---|---|---|---|---|---|
+  | / | 예 | 예(두 카드) | 예 | 일부(영냥이 "1만 원부터"만, 첫 방문 화면은 쿠키 배너가 신뢰 줄을 가림) | PASS |
+  | /ggulggul/ | 예 | 예("나에게 맞는 상담 찾기") | 예 | 아니오(첫 화면에 가격·신뢰 없음) | 라 항목만 미달 |
+  | /yeongnyangi/ | 예 | 예("내 고민 분야 고르기") | 예 | 배너 닫으면 예(10,000원부터·명리학자 신뢰 줄) | PASS |
+
+  - Phase 2 기준(5초 안에 차이가 읽힘)은 3/3 유지. 첫 화면 가격·신뢰는 추가 관찰이며 /ggulggul/ 은 이번 범위(표시만)에서 손대지 않았다
+- 검증
+  - `node --test`: home-service-finder·home-catalogue-coverage·home-direct-feature-links 59 PASS, review-proof·public-reviews·review-consent-flow·popular-top5 PASS
+  - `verify:krw-copy-canonical` PASS, `verify-home-service-registry` OK, `verify-all-fortunes-journey` 375·390·430·1280 OK(기본 14·전체 보기 24·D1 패널)
+  - check:fast(critical 34단계, base ce52522842): exit 0 — jest 538 스위트 9663 PASS(1 skip), typecheck·lint·결제 verify 전부 통과
+  - touch-targets(load 대기 사본, 360·390): /ggulggul/ 미달 0. / 1건·/yeongnyangi/ 4건·/reviews/ 1종은 기존 링크(founder 줄은 Next 개발 배지 겹침, 영냥이 신뢰 줄 링크 높이 26~27, ContentIntegrityNote 류 밑줄 링크) — 이번 변경 영역 아님
+  - mobile-routes(360·390, inset 0·47): OF-C 0. OF-A 는 장식 레이어(cd-atmos, MasterMotion 마퀴)뿐
+  - SEO: 정적 셸 3개 title·description·robots·canonical·H1 동일, /reviews/ 는 noindex·AggregateRating 없음, sitemap 서명 단독 커밋
+- 함정(이번에 밟은 것)
+  - verify-krw-copy-canonical 은 `/* … */` 블록 주석 줄도 문구로 읽는다(`//`·`*`·`/*`로 시작하는 줄만 건너뜀). 주석에 "8,000원" 을 쓰면 실패 → 단위 없이 적는다
+  - jsdom 창의 배열(`window.__cdServiceRegistry.filter`)과 node 배열은 deepStrictEqual 이 다르다고 본다 → `[...arr]`로 옮겨 비교
+  - 요소 위치로 스크롤한 뒤 page.screenshot 은 스크롤이 초기화돼 엉뚱한 곳을 찍었다 → `locator.screenshot()`(요소 캡처)
+  - measure-touch-targets 는 `networkidle` 대기라 next dev(HMR)에서 60초 타임아웃 → load 대기 사본으로 쟀다(사본은 지움)
+  - `scripts/design/verify-home-funnel.cjs` 는 AF 구간 전 assertEssentials(`.cd-picker-tabs` hidden)에서 실패한다 — package.json·CI 미배선, 이번 변경과 무관(범위 밖)
+- **push 보류(2026-12-07)**: 직전 push `ce52522842`(Phase 5)의 main CI 에 새 red 2건 — 지시("새 red 면 멈추고 보고")대로 Phase 6 커밋을 push 하지 않았다
+  - PR CI(run 47748247849) Critical checks › "Verify Toss miniapp and offline platform contracts": `apps/toss/test/records-{access,recheck,refresh}.test.mjs` 가 RecordsClient 를 esbuild mock 경계로 묶는데, Phase 5 `1b429c9a31` 이 들인 `@/app/components/account/AccountStateCard`(default + `accountLoginHref`)를 경계가 몰라 빌드 실패. 이전 push 들은 success. **고침 `c45669469e`**(테스트 경계에 같은 마크업 스텁 + 오류 문장 기대 errorLead→errorState). 로컬 3/3 PASS. 토스 전체 `node --test test/*.test.mjs` 1826 중 실패 3은 워크트리에 apps/toss node_modules(`@apps-in-toss/web-framework`)가 없어서다 — CI 에서는 이 3개가 실패 목록에 없었다
+  - Yeongnyangi Browser Shadow(run 47748247917): chromium 시나리오는 foreign-order 까지 전부 PASS 뒤 `ProtocolError: Page.handleJavaScriptDialog … session closed`(페이지가 닫힐 때 뜬 대화상자를 Playwright 가 닫으려다 난 미처리 예외)로 프로세스가 죽었다. 경합으로 보인다(추정). 실패 job 만 1회 재실행을 걸었다(attempt 2) — 결과 확인 필요
+  - Paid Flow Gates·Business Identity Gate·Main drift watchdog success. Secret Scan·AI Locale Gate 는 알려진 red
+- 남은 것·범위 밖
+  - /reviews/ 상품 필터 칩의 개수 "(1)·(7)"은 그대로 뒀다(탐색용 개수, 요약 강조가 아님). 10개 미만에서 숨길지는 사용자 결정
+  - 영냥이 결정 지점 ReviewProof 는 모바일 폭 캡처에서 20초 안에 보이지 않았다(1280 만 확인)
+  - AF 칩 높이는 모바일 40px(기존 설계, 44 미만) — 이번에 바꾸지 않음
+  - /ggulggul/ 첫 화면 가격·신뢰 단서 없음(5초 표 라 항목)
 
 ## 설계
 

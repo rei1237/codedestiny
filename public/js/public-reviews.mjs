@@ -1,4 +1,4 @@
-import { reviewLocalPath, reviewDayPillarLabel, REVIEW_SERVICE_LABELS } from './review-public-contract.mjs';
+import { reviewLocalPath, reviewDayPillarLabel, REVIEW_SERVICE_LABELS, REVIEW_SUMMARY_MIN_COUNT } from './review-public-contract.mjs';
 import { reviewCardRewardLabel } from './review-reward-copy.mjs';
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const text = value => typeof value === 'string' ? value.trim() : '';
@@ -31,7 +31,8 @@ function stars(rating) {
 export function renderPublicReviewState(state) {
   if (state.status === 'error') return '<div class="cd-public-reviews__state"><strong>이야기를 잠시 불러오지 못했어요.</strong><p>잠시 후 다시 펼쳐 주세요.</p><button type="button" data-review-retry>후기 다시 불러오기</button></div>';
   if (!state.total || !state.items.length) return '<div class="cd-public-reviews__state"><strong>첫 이야기를 기다리고 있어요.</strong><p>공개에 동의한 후기가 승인되면 이곳에 차곡차곡 담아둘게요.</p><a href="/reviews/?write=1">내 상담 후기 남기기</a></div>';
-  const summary = '<p class="cd-public-reviews__summary"><strong>' + state.total.toLocaleString('ko-KR') + '개의 공개 후기</strong><span>평균 ' + state.average.toFixed(1) + ' / 5</span><span>최근 작성순</span></p>';
+  // 결정 2: 공개 후기가 기준(REVIEW_SUMMARY_MIN_COUNT) 미만이면 개수·평균 줄을 그리지 않고 후기 본문만 보인다.
+  const summary = state.total < REVIEW_SUMMARY_MIN_COUNT ? '' : '<p class="cd-public-reviews__summary"><strong>' + state.total.toLocaleString('ko-KR') + '개의 공개 후기</strong><span>평균 ' + state.average.toFixed(1) + ' / 5</span><span>최근 작성순</span></p>';
   return summary + '<ol class="cd-public-reviews__list">' + state.items.map(item => {
     const body = item.body || item.quickTags.join(' · ') || '별점으로 마음을 남겨주셨어요.';
     const excerpt = Array.from(body).slice(0, 160).join('');

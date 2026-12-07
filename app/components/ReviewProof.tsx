@@ -4,7 +4,7 @@ import { ReviewBody, ReviewDestination, ReviewFeature, type ReviewFeatureData } 
 import { useEffect, useId, useState } from "react";
 import { getApiBaseUrl } from "@/app/_lib/api-config";
 import { reviewCardRewardLabel } from "@/js/review-reward-copy.mjs";
-import { reviewDayPillarLabel } from "@/js/review-public-contract.mjs";
+import { reviewDayPillarLabel, REVIEW_SUMMARY_MIN_COUNT } from "@/js/review-public-contract.mjs";
 import styles from "./ReviewProof.module.css";
 import { PAID_DELIVERY_PROMISE, YEONGNYANGI_DELIVERY_PROMISE } from "@/lib/records/delivery-promise";
 
@@ -76,10 +76,10 @@ export const REVIEW_PROOF_FACTS: Record<ReviewProofBrand, { facts: Fact[]; links
   },
 };
 
-/** 구매 인증 후기 수에 따른 표시 방식: 0건 사실 안내, 1~2건 카드만, 3건 이상 평균·개수·카드. */
+/** 구매 인증 후기 수에 따른 표시 방식: 0건 사실 안내, 1~9건 카드만, 10건 이상 평균·개수·카드(2026-12-05 결정 2). */
 export function reviewProofMode(count: number): ReviewProofMode {
   const n = Number.isFinite(count) ? Math.floor(count) : 0;
-  if (n >= 3) return "summary";
+  if (n >= REVIEW_SUMMARY_MIN_COUNT) return "summary";
   if (n >= 1) return "cards";
   return "facts";
 }

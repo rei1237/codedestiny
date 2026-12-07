@@ -2724,7 +2724,7 @@ async function handleEnsureAccess(request, env) {
   return json({
     ok: false,
     reason: "PAYMENT_REQUIRED",
-    message: "운명의 업 전문가 상담 이용권이 필요합니다. 결제창을 열어드릴게요.",
+    message: "운명의 업 상담 이용권이 필요합니다. 결제창을 열어드릴게요.",
     paymentPayload: buildBillingGatePayload(pricing, idempotencyKey),
   }, { status: 402 });
 }

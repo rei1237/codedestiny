@@ -16,6 +16,16 @@ test('public cards show only public author, pillar and actual purchase/reward fl
  const anonymous=new JSDOM(renderPublicReviewState({status:'ready',...normalize([{...item,authorName:'',dayPillar:'',isVerifiedPurchase:false}])})).window.document;
  assert.match(anonymous.body.textContent,/익명의 운세손님/);assert.doesNotMatch(anonymous.body.textContent,/구매 인증|갑자일주/);
 });
+// 2026-12-05 결정 2: 공개 후기가 10개 미만이면 개수·평균 줄 없이 본문만, 10개부터 원래 요약으로 돌아간다.
+test('summary line (count and average) appears only from ten public reviews',()=>{
+ const ready=total=>new JSDOM(renderPublicReviewState({status:'ready',...normalizePublicReviews({ok:true,total,average:4.9},{ok:true,items:[item]})})).window.document;
+ const few=ready(9);
+ assert.equal(few.querySelector('.cd-public-reviews__summary'),null);
+ assert.doesNotMatch(few.body.textContent,/평균|개의 공개 후기/);
+ assert.match(few.querySelector('.cd-public-reviews__body').textContent,/상담 후기/);
+ const many=ready(10);
+ assert.match(many.querySelector('.cd-public-reviews__summary').textContent,/10개의 공개 후기.*평균 4\.9 \/ 5/s);
+});
 test('empty, error and long reviews have distinct accessible actions and service links',()=>{
  const empty=new JSDOM(renderPublicReviewState({status:'ready',...normalize([])})).window.document;
  assert.match(empty.body.textContent,/첫 이야기/);assert.equal(empty.querySelector('a').getAttribute('href'),'/reviews/?write=1');

@@ -167,7 +167,6 @@ export default function HomePage() {
       </main>
 
       <footer className={styles.footer}>
-        {!IS_APP_BUILD && <nav className={styles.footerNav} aria-labelledby="home-business-audience"><b id="home-business-audience"><NativeHomeDictionaryText translationKey="footer.businessAudience">기업·개발자</NativeHomeDictionaryText></b><a href="/business/api/"><NativeHomeDictionaryText translationKey="footer.businessApiLink">운세 API · 요금 및 연동</NativeHomeDictionaryText></a></nav>}
         <div className={styles.footerGroups}>
           {!IS_APP_BUILD && <nav className={styles.entryHelp} aria-label="주요 운세 바로가기">
             <h2>운세 바로가기</h2>
@@ -202,6 +201,7 @@ export default function HomePage() {
           <span><NativeHomeText>주소</NativeHomeText> {BUSINESS_IDENTITY.address}</span>
         </p>
         <p className={styles.notice}><NativeHomeDictionaryText translationKey="footer.disclaimerNote">{FOOTER_NOTICE}</NativeHomeDictionaryText></p>
+        {!IS_APP_BUILD && <nav className={styles.footerNav} aria-labelledby="home-business-audience"><b id="home-business-audience"><NativeHomeDictionaryText translationKey="footer.businessAudience">기업·개발자</NativeHomeDictionaryText></b><a href="/business/api/"><NativeHomeDictionaryText translationKey="footer.businessApiLink">운세 API · 요금 및 연동</NativeHomeDictionaryText></a></nav>}
       </footer>
     </NativeHomeRoot>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd([webPageJsonLd, founderJsonLd, ...serviceJsonLd])}} />

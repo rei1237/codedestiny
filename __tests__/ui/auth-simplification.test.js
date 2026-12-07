@@ -51,6 +51,16 @@ test("shared auth shell keeps email and social login in one mobile-first surface
   assert.doesNotMatch(shell, /socialPhoneProvided/);
 });
 
+test("password toggle label comes from locale copy, not English literals", () => {
+  // 2026-12-07 Phase 5 금지어: 한국어 화면에 영어 "Show"/"Hide" 가 그대로 보였다. aria(showPassword·hidePassword)와 같은 구조의 로케일 키를 쓴다.
+  const shell = read("app/components/auth/AuthShell.tsx");
+  assert.doesNotMatch(shell, /\? "Hide" : "Show"/);
+  assert.ok(shell.includes("{showPassword ? copy.passwordToggleHide : copy.passwordToggleShow}"));
+  // EN + 11 locale blocks (ko ja zh-CN zh-TW vi hi es fr de nl ms) all carry both labels.
+  assert.equal(shell.match(/passwordToggleShow: "[^"]+", passwordToggleHide: "[^"]+"/g)?.length, 12);
+  assert.match(shell, /passwordToggleShow: "보기", passwordToggleHide: "숨기기"/);
+});
+
 test("web auth response does not expose bearer tokens and post-login bootstrap is bounded", () => {
   const workerAuth = read("worker/routes/auth.js");
   const authStore = read("app/_lib/auth-store.ts");

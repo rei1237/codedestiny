@@ -22,6 +22,8 @@ import { formatKoreanPhoneInput, normalizeKoreanPhoneNumber } from "../../_lib/k
 import { resolveAuthReturnPath, sanitizeAuthReturnPath } from "../../_lib/auth-return";
 import { hydrateAuthSuccessUser, login } from "../../_lib/auth-store";
 import { AUTH_INPUT, AUTH_LABEL } from "./styles";
+import { resolveAuthSpace, type AuthSpace } from "./auth-space";
+import "./auth-space.css";
 import { SHELL_HOME_PATH } from "@/lib/navigation/shellHome";
 
 type AuthMode = "login" | "signup";
@@ -80,7 +82,7 @@ type Copy = {
   moonstoneBadgeTitle: string; moonstoneBadgeDetail: string;
   socialLabel: string; google: string; naver: string; kakao: string; moving: string; orEmail: string;
   email: string; password: string; phone: string; phoneHint: string; invalidPhone: string;
-  showPassword: string; hidePassword: string; capsLock: string; passwordHint: string; login: string; signup: string;
+  showPassword: string; hidePassword: string; passwordToggleShow: string; passwordToggleHide: string; capsLock: string; passwordHint: string; login: string; signup: string;
   processing: string; switchToSignup: string; switchToLogin: string; noAccount: string; hasAccount: string;
   privacy: string; privacySummary: string; terms: string; birthYear: string; invalidAge: string; agreeOnSubmit: string; finishTitle: string;
   finishDescription: string; finish: string; invalidEmail: string; invalidSignup: string;
@@ -99,7 +101,7 @@ const EN: Copy = {
   email: "Email", password: "Password", phone: "Mobile number",
   phoneHint: "Used to identify your account and to process card payments. Korean mobile numbers only (010…).",
   invalidPhone: "Enter a valid Korean mobile number.",
-  showPassword: "Show password", hidePassword: "Hide password", capsLock: "Caps Lock is on.",
+  showPassword: "Show password", hidePassword: "Hide password", passwordToggleShow: "Show", passwordToggleHide: "Hide", capsLock: "Caps Lock is on.",
   passwordHint: `At least ${MIN_NEW_PASSWORD_LENGTH} characters. Passwords found in known breaches are rejected.`,
   login: "Log in", signup: "Create account", processing: "Checking securely…",
   switchToSignup: "Create account", switchToLogin: "Log in", noAccount: "New here?", hasAccount: "Already have an account?",
@@ -128,7 +130,7 @@ const COPY: Partial<Record<LoadingLocale, Copy>> = {
     email: "이메일", password: "비밀번호", phone: "휴대폰 번호",
     phoneHint: "계정 확인과 카드 결제 진행에 사용해요. 국내 휴대폰 번호(010…)만 받아요.",
     invalidPhone: "휴대폰 번호를 정확히 입력해 주세요.",
-    showPassword: "비밀번호 보기", hidePassword: "비밀번호 숨기기", capsLock: "Caps Lock이 켜져 있어요.",
+    showPassword: "비밀번호 보기", hidePassword: "비밀번호 숨기기", passwordToggleShow: "보기", passwordToggleHide: "숨기기", capsLock: "Caps Lock이 켜져 있어요.",
     passwordHint: `${MIN_NEW_PASSWORD_LENGTH}자 이상이어야 하고, 이미 유출된 것으로 알려진 비밀번호는 쓸 수 없어요.`,
     login: "로그인", signup: "가입하고 바로 시작하기", processing: "안전하게 확인 중…",
     switchToSignup: "회원가입", switchToLogin: "로그인", noAccount: "처음 오셨나요?", hasAccount: "이미 계정이 있나요?",
@@ -156,7 +158,7 @@ const COPY: Partial<Record<LoadingLocale, Copy>> = {
     email: "メールアドレス", password: "パスワード", phone: "携帯電話番号",
     phoneHint: "アカウント確認とカード決済に使用します。韓国の携帯電話番号(010…)のみ対応しています。",
     invalidPhone: "有効な韓国の携帯電話番号を入力してください。",
-    showPassword: "パスワードを表示", hidePassword: "パスワードを隠す", capsLock: "Caps Lockがオンになっています。",
+    showPassword: "パスワードを表示", hidePassword: "パスワードを隠す", passwordToggleShow: "表示", passwordToggleHide: "隠す", capsLock: "Caps Lockがオンになっています。",
     passwordHint: `${MIN_NEW_PASSWORD_LENGTH}文字以上で入力してください。漏えいが確認されているパスワードは使用できません。`,
     login: "ログイン", signup: "登録して始める", processing: "安全に確認しています…",
     switchToSignup: "会員登録", switchToLogin: "ログイン", noAccount: "はじめてですか?", hasAccount: "すでにアカウントをお持ちですか?",
@@ -184,7 +186,7 @@ const COPY: Partial<Record<LoadingLocale, Copy>> = {
     email: "电子邮箱", password: "密码", phone: "手机号码",
     phoneHint: "用于账户验证和银行卡支付。仅支持韩国手机号码(010开头)。",
     invalidPhone: "请输入有效的韩国手机号码。",
-    showPassword: "显示密码", hidePassword: "隐藏密码", capsLock: "大写锁定已开启。",
+    showPassword: "显示密码", hidePassword: "隐藏密码", passwordToggleShow: "显示", passwordToggleHide: "隐藏", capsLock: "大写锁定已开启。",
     passwordHint: `至少${MIN_NEW_PASSWORD_LENGTH}个字符。已知泄露的密码将被拒绝。`,
     login: "登录", signup: "注册并开始", processing: "正在安全验证…",
     switchToSignup: "注册", switchToLogin: "登录", noAccount: "第一次使用?", hasAccount: "已有账号?",
@@ -212,7 +214,7 @@ const COPY: Partial<Record<LoadingLocale, Copy>> = {
     email: "電子郵件", password: "密碼", phone: "手機號碼",
     phoneHint: "用於帳戶驗證與卡片付款。僅支援韓國手機號碼(010開頭)。",
     invalidPhone: "請輸入有效的韓國手機號碼。",
-    showPassword: "顯示密碼", hidePassword: "隱藏密碼", capsLock: "大寫鎖定已開啟。",
+    showPassword: "顯示密碼", hidePassword: "隱藏密碼", passwordToggleShow: "顯示", passwordToggleHide: "隱藏", capsLock: "大寫鎖定已開啟。",
     passwordHint: `至少需要${MIN_NEW_PASSWORD_LENGTH}個字元。已知外洩的密碼將被拒絕。`,
     login: "登入", signup: "註冊並開始", processing: "正在安全驗證中…",
     switchToSignup: "註冊", switchToLogin: "登入", noAccount: "第一次使用嗎?", hasAccount: "已經有帳號了嗎?",
@@ -240,7 +242,7 @@ const COPY: Partial<Record<LoadingLocale, Copy>> = {
     email: "Email", password: "Mật khẩu", phone: "Số điện thoại di động",
     phoneHint: "Dùng để xác minh tài khoản và xử lý thanh toán thẻ. Chỉ hỗ trợ số điện thoại di động Hàn Quốc (010…).",
     invalidPhone: "Vui lòng nhập số điện thoại di động Hàn Quốc hợp lệ.",
-    showPassword: "Hiện mật khẩu", hidePassword: "Ẩn mật khẩu", capsLock: "Caps Lock đang bật.",
+    showPassword: "Hiện mật khẩu", hidePassword: "Ẩn mật khẩu", passwordToggleShow: "Hiện", passwordToggleHide: "Ẩn", capsLock: "Caps Lock đang bật.",
     passwordHint: `Tối thiểu ${MIN_NEW_PASSWORD_LENGTH} ký tự. Mật khẩu từng bị rò rỉ sẽ không được chấp nhận.`,
     login: "Đăng nhập", signup: "Tạo tài khoản", processing: "Đang xác thực an toàn…",
     switchToSignup: "Tạo tài khoản", switchToLogin: "Đăng nhập", noAccount: "Lần đầu đến đây?", hasAccount: "Đã có tài khoản?",
@@ -268,7 +270,7 @@ const COPY: Partial<Record<LoadingLocale, Copy>> = {
     email: "ईमेल", password: "पासवर्ड", phone: "मोबाइल नंबर",
     phoneHint: "खाता सत्यापन और कार्ड भुगतान के लिए उपयोग किया जाता है। केवल कोरियाई मोबाइल नंबर (010…) स्वीकार किए जाते हैं।",
     invalidPhone: "कृपया मान्य कोरियाई मोबाइल नंबर दर्ज करें।",
-    showPassword: "पासवर्ड दिखाएँ", hidePassword: "पासवर्ड छिपाएँ", capsLock: "Caps Lock चालू है।",
+    showPassword: "पासवर्ड दिखाएँ", hidePassword: "पासवर्ड छिपाएँ", passwordToggleShow: "दिखाएँ", passwordToggleHide: "छिपाएँ", capsLock: "Caps Lock चालू है।",
     passwordHint: `कम से कम ${MIN_NEW_PASSWORD_LENGTH} अक्षर होने चाहिए। ज्ञात रूप से लीक हुए पासवर्ड स्वीकार नहीं किए जाते।`,
     login: "लॉग इन करें", signup: "खाता बनाएँ", processing: "सुरक्षित रूप से जाँच रहे हैं…",
     switchToSignup: "खाता बनाएँ", switchToLogin: "लॉग इन करें", noAccount: "पहली बार आए हैं?", hasAccount: "पहले से खाता है?",
@@ -296,7 +298,7 @@ const COPY: Partial<Record<LoadingLocale, Copy>> = {
     email: "Correo electrónico", password: "Contraseña", phone: "Número de móvil",
     phoneHint: "Se usa para verificar tu cuenta y procesar pagos con tarjeta. Solo se admiten números de móvil coreanos (010…).",
     invalidPhone: "Introduce un número de móvil coreano válido.",
-    showPassword: "Mostrar contraseña", hidePassword: "Ocultar contraseña", capsLock: "Bloq Mayús está activado.",
+    showPassword: "Mostrar contraseña", hidePassword: "Ocultar contraseña", passwordToggleShow: "Mostrar", passwordToggleHide: "Ocultar", capsLock: "Bloq Mayús está activado.",
     passwordHint: `Al menos ${MIN_NEW_PASSWORD_LENGTH} caracteres. Se rechazan las contraseñas encontradas en filtraciones conocidas.`,
     login: "Iniciar sesión", signup: "Crear cuenta", processing: "Verificando de forma segura…",
     switchToSignup: "Crear cuenta", switchToLogin: "Iniciar sesión", noAccount: "¿Primera vez aquí?", hasAccount: "¿Ya tienes una cuenta?",
@@ -324,7 +326,7 @@ const COPY: Partial<Record<LoadingLocale, Copy>> = {
     email: "E-mail", password: "Mot de passe", phone: "Numéro de mobile",
     phoneHint: "Utilisé pour vérifier votre compte et traiter les paiements par carte. Seuls les numéros de mobile coréens (010…) sont acceptés.",
     invalidPhone: "Veuillez saisir un numéro de mobile coréen valide.",
-    showPassword: "Afficher le mot de passe", hidePassword: "Masquer le mot de passe", capsLock: "Le verrouillage majuscules est activé.",
+    showPassword: "Afficher le mot de passe", hidePassword: "Masquer le mot de passe", passwordToggleShow: "Afficher", passwordToggleHide: "Masquer", capsLock: "Le verrouillage majuscules est activé.",
     passwordHint: `Au moins ${MIN_NEW_PASSWORD_LENGTH} caractères. Les mots de passe connus pour avoir été compromis sont refusés.`,
     login: "Se connecter", signup: "Créer un compte", processing: "Vérification sécurisée en cours…",
     switchToSignup: "Créer un compte", switchToLogin: "Se connecter", noAccount: "Première visite ?", hasAccount: "Vous avez déjà un compte ?",
@@ -352,7 +354,7 @@ const COPY: Partial<Record<LoadingLocale, Copy>> = {
     email: "E-Mail", password: "Passwort", phone: "Mobilnummer",
     phoneHint: "Wird zur Kontoprüfung und für Kartenzahlungen verwendet. Es werden nur koreanische Mobilnummern (010…) unterstützt.",
     invalidPhone: "Bitte gib eine gültige koreanische Mobilnummer ein.",
-    showPassword: "Passwort anzeigen", hidePassword: "Passwort verbergen", capsLock: "Feststelltaste ist aktiviert.",
+    showPassword: "Passwort anzeigen", hidePassword: "Passwort verbergen", passwordToggleShow: "Anzeigen", passwordToggleHide: "Verbergen", capsLock: "Feststelltaste ist aktiviert.",
     passwordHint: `Mindestens ${MIN_NEW_PASSWORD_LENGTH} Zeichen. Passwörter aus bekannten Datenlecks werden abgelehnt.`,
     login: "Anmelden", signup: "Konto erstellen", processing: "Sichere Überprüfung läuft…",
     switchToSignup: "Konto erstellen", switchToLogin: "Anmelden", noAccount: "Zum ersten Mal hier?", hasAccount: "Bereits ein Konto?",
@@ -380,7 +382,7 @@ const COPY: Partial<Record<LoadingLocale, Copy>> = {
     email: "E-mail", password: "Wachtwoord", phone: "Mobiel nummer",
     phoneHint: "Wordt gebruikt om je account te verifiëren en kaartbetalingen te verwerken. Alleen Koreaanse mobiele nummers (010…) worden ondersteund.",
     invalidPhone: "Voer een geldig Koreaans mobiel nummer in.",
-    showPassword: "Wachtwoord tonen", hidePassword: "Wachtwoord verbergen", capsLock: "Caps Lock staat aan.",
+    showPassword: "Wachtwoord tonen", hidePassword: "Wachtwoord verbergen", passwordToggleShow: "Tonen", passwordToggleHide: "Verbergen", capsLock: "Caps Lock staat aan.",
     passwordHint: `Minimaal ${MIN_NEW_PASSWORD_LENGTH} tekens. Wachtwoorden die bekend zijn van datalekken worden geweigerd.`,
     login: "Inloggen", signup: "Account aanmaken", processing: "Veilig aan het controleren…",
     switchToSignup: "Account aanmaken", switchToLogin: "Inloggen", noAccount: "Voor het eerst hier?", hasAccount: "Heb je al een account?",
@@ -408,7 +410,7 @@ const COPY: Partial<Record<LoadingLocale, Copy>> = {
     email: "E-mel", password: "Kata laluan", phone: "Nombor telefon bimbit",
     phoneHint: "Digunakan untuk mengesahkan akaun anda dan memproses bayaran kad. Hanya nombor telefon bimbit Korea (010…) disokong.",
     invalidPhone: "Sila masukkan nombor telefon bimbit Korea yang sah.",
-    showPassword: "Tunjukkan kata laluan", hidePassword: "Sembunyikan kata laluan", capsLock: "Caps Lock sedang aktif.",
+    showPassword: "Tunjukkan kata laluan", hidePassword: "Sembunyikan kata laluan", passwordToggleShow: "Tunjuk", passwordToggleHide: "Sembunyi", capsLock: "Caps Lock sedang aktif.",
     passwordHint: `Sekurang-kurangnya ${MIN_NEW_PASSWORD_LENGTH} aksara. Kata laluan yang diketahui pernah bocor tidak akan diterima.`,
     login: "Log masuk", signup: "Cipta akaun", processing: "Sedang menyemak dengan selamat…",
     switchToSignup: "Cipta akaun", switchToLogin: "Log masuk", noAccount: "Kali pertama di sini?", hasAccount: "Sudah ada akaun?",
@@ -482,6 +484,14 @@ export default function AuthShell({ initialMode }: { initialMode: AuthMode }) {
   // 쓰지 않는다 — 네이티브 SIWA 는 다음 Phase 다.
   const [appleAvailable, setAppleAvailable] = useState(false);
   const apiBase = useMemo(() => getApiBaseUrl(), []);
+  // 표면(네오 다크 | 영냥이 밤)은 첫 렌더에서 한 번 정한다 — ./auth-space.ts. 이 셸은 ssr:false 로만 그려지므로
+  // (LoginRouteClient·SignupRouteClient) 서버 HTML 과 맞출 일이 없어 hydration 경고도, 그려진 뒤 바뀌는 깜빡임도 없다.
+  const [space] = useState<AuthSpace>(() => (typeof window === "undefined" ? "neo" : resolveAuthSpace(window.location.search)));
+  // 로그인↔가입을 오가는 클라이언트 이동에서는 부트 스크립트가 다시 돌지 않는다. 다음 스켈레톤이 같은 표면을 입도록 html 값을 맞춰 둔다.
+  useEffect(() => {
+    if (space === "yeongnyangi") document.documentElement.setAttribute("data-auth-space", space);
+    else document.documentElement.removeAttribute("data-auth-space");
+  }, [space]);
 
   useEffect(() => {
     const sync = () => setLocale(getCurrentLoadingLocale());
@@ -685,16 +695,16 @@ export default function AuthShell({ initialMode }: { initialMode: AuthMode }) {
 
   const isSignup = mode === "signup" || Boolean(ticket);
   const needsBirthYear = isSignup && !ageVerifiedByProvider;
-  return <main className="relative min-h-[100dvh] overflow-x-hidden bg-[#090b1a] px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-[calc(1.25rem+env(safe-area-inset-top))] text-white [color-scheme:dark] sm:px-6">
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_50%_-10%,rgba(125,92,190,.32),transparent_42%),linear-gradient(180deg,#11132a_0%,#090b1a_72%)]" />
+  return <main data-auth-space={space} className="relative min-h-[100dvh] overflow-x-hidden bg-[color:var(--auth-bg)] px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-[calc(1.25rem+env(safe-area-inset-top))] text-[color:var(--auth-text)] [color-scheme:dark] sm:px-6">
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 bg-[image:var(--auth-glow)]" />
     <div className="relative mx-auto flex min-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-2.5rem)] w-full max-w-[440px] py-3">
-      <section className="my-auto w-full rounded-[24px] border border-[#c9b7f0]/20 bg-[#12152b] p-5 shadow-[0_24px_70px_rgba(0,0,0,.38)] sm:p-7" aria-labelledby="auth-title">
-        <header className="text-center"><img src="/icons/app-logo-96.png" width="52" height="52" alt="" className="mx-auto h-[52px] w-[52px] rounded-2xl" /><h1 id="auth-title" className="mt-4 text-balance text-[1.55rem] font-black tracking-[-0.025em]">{appReturnUrl ? copy.returnToApp : ticket ? copy.finishTitle : isSignup ? copy.signupTitle : copy.loginTitle}</h1><p className="mx-auto mt-2 max-w-[38ch] text-pretty text-sm leading-6 text-[#d8d0ea]">{appReturnUrl ? copy.returnToAppHint : ticket ? copy.finishDescription : isSignup ? copy.signupDescription : copy.loginDescription}</p>
-          {isSignup && !ticket && !appReturnUrl && <div className="mt-4 rounded-2xl border border-[#F4C86A]/35 bg-[linear-gradient(135deg,rgba(244,200,106,.16),rgba(124,92,191,.14))] px-4 py-3.5 text-left shadow-[0_0_22px_rgba(244,200,106,.14),inset_0_1px_0_rgba(255,255,255,.08)]"><div className="flex items-start gap-3"><MoonIcon phase="crescent" className="mt-0.5 h-9 w-9 shrink-0" /><div><p className="text-sm font-black leading-5 text-[#FCEFC0]">{copy.moonstoneBadgeTitle}</p><p className="mt-1 text-xs font-semibold leading-5 text-[#E6D9C2] break-keep">{copy.moonstoneBadgeDetail}</p></div></div></div>}
+      <section className="my-auto w-full rounded-[24px] border border-[color:var(--auth-card-line)] bg-[color:var(--auth-card)] p-5 shadow-[0_24px_70px_rgba(0,0,0,.38)] sm:p-7" aria-labelledby="auth-title">
+        <header className="text-center"><img src={space === "yeongnyangi" ? "/icons/yeongnyangi-96.webp" : "/icons/app-logo-96.png"} width="52" height="52" alt="" className="mx-auto h-[52px] w-[52px] rounded-2xl" /><h1 id="auth-title" className="mt-4 text-balance text-[1.55rem] font-black tracking-[-0.025em]">{appReturnUrl ? copy.returnToApp : ticket ? copy.finishTitle : isSignup ? copy.signupTitle : copy.loginTitle}</h1><p className="mx-auto mt-2 max-w-[38ch] text-pretty text-sm leading-6 text-[color:var(--auth-lead)]">{appReturnUrl ? copy.returnToAppHint : ticket ? copy.finishDescription : isSignup ? copy.signupDescription : copy.loginDescription}</p>
+          {isSignup && !ticket && !appReturnUrl && <div className="mt-4 rounded-2xl border border-[#F4C86A]/35 bg-[image:var(--auth-badge-bg)] px-4 py-3.5 text-left shadow-[0_0_22px_rgba(244,200,106,.14),inset_0_1px_0_rgba(255,255,255,.08)]"><div className="flex items-start gap-3"><MoonIcon phase="crescent" className="mt-0.5 h-9 w-9 shrink-0" /><div><p className="text-sm font-black leading-5 text-[#FCEFC0]">{copy.moonstoneBadgeTitle}</p><p className="mt-1 text-xs font-semibold leading-5 text-[#E6D9C2] break-keep">{copy.moonstoneBadgeDetail}</p></div></div></div>}
         </header>
         <div className="my-4 min-h-6" aria-live="polite">{error ? <p id="auth-error" role="alert" className="rounded-xl border border-[#ff8ca5]/40 bg-[#421d2a] px-3 py-2.5 text-sm text-[#ffd7df]">{error}</p> : null}</div>
-        {appReturnUrl ? <a href={appReturnUrl} className="flex min-h-12 w-full items-center justify-center rounded-xl border border-[#b89ae8]/45 bg-[#7c5cbf] px-4 text-sm font-black text-white shadow-[0_10px_28px_rgba(65,42,116,.36)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dbc9ff]">{copy.returnToApp}</a> : null}
-        {!ticket && <><section aria-label={copy.socialLabel}><div className="grid gap-3">{(["kakao", "naver", "google"] as const).map((provider) => <button key={provider} type="button" disabled={Boolean(socialBusy) || busy} onClick={() => startSocial(provider)} className={`min-h-12 rounded-xl border px-4 text-sm font-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-55 ${provider === "google" ? "border-[#d9dce5] bg-white text-[#252735]" : provider === "naver" ? "border-[#03a94d] bg-[#03C75A] text-white" : "border-[#e3cb00] bg-[#FEE500] text-[#191919]"}`}>{socialBusy === provider ? copy.moving : provider === "google" ? copy.google : provider === "naver" ? copy.naver : copy.kakao}</button>)}{appleAvailable && <button type="button" disabled={Boolean(socialBusy) || busy} onClick={() => startSocial("apple")} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-black bg-black px-4 text-sm font-black text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-55">{socialBusy === "apple" ? copy.moving : <><svg aria-hidden="true" viewBox="0 0 17 20" width="15" height="18" fill="currentColor"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM11.6 3c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>{appleCopy.apple}</>}</button>}</div><p className="mt-3 text-center text-xs leading-5 text-[#a99dbd]">{copy.providerPolicy}</p><section aria-label={copy.agreeOnSubmit} className="mt-3 space-y-1.5 rounded-xl border border-[#c9b7f0]/18 bg-[#0d1022] p-3 text-[11px] leading-5 text-[#aa9fbd]"><p className="text-[#cfc4e5]">{copy.agreeOnSubmit}</p><p className="flex flex-wrap items-center gap-x-3"><Link href="/terms" target="_blank" className="min-h-11 py-2.5 font-bold text-[#d7c1ff] underline underline-offset-4">{copy.terms}</Link><Link href="/privacy" target="_blank" className="min-h-11 py-2.5 font-bold text-[#d7c1ff] underline underline-offset-4">{copy.privacy}</Link></p><p>{copy.privacySummary}</p></section></section><div className="my-5 flex items-center gap-3 text-xs text-[#aa9fbd]"><span className="h-px flex-1 bg-[#c9b7f0]/15" /><span>{copy.orEmail}</span><span className="h-px flex-1 bg-[#c9b7f0]/15" /></div></>}
+        {appReturnUrl ? <a href={appReturnUrl} className="flex min-h-12 w-full items-center justify-center rounded-xl border border-[color:var(--auth-primary-line)] bg-[color:var(--auth-primary-bg)] px-4 text-sm font-black text-[color:var(--auth-primary-text)] [box-shadow:var(--auth-primary-shadow)] hover:bg-[color:var(--auth-primary-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--auth-focus)]">{copy.returnToApp}</a> : null}
+        {!ticket && <><section aria-label={copy.socialLabel}><div className="grid gap-3">{(["kakao", "naver", "google"] as const).map((provider) => <button key={provider} type="button" disabled={Boolean(socialBusy) || busy} onClick={() => startSocial(provider)} className={`min-h-12 rounded-xl border px-4 text-sm font-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-55 ${provider === "google" ? "border-[#d9dce5] bg-white text-[#252735]" : provider === "naver" ? "border-[#03a94d] bg-[#03C75A] text-white" : "border-[#e3cb00] bg-[#FEE500] text-[#191919]"}`}>{socialBusy === provider ? copy.moving : provider === "google" ? copy.google : provider === "naver" ? copy.naver : copy.kakao}</button>)}{appleAvailable && <button type="button" disabled={Boolean(socialBusy) || busy} onClick={() => startSocial("apple")} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-black bg-black px-4 text-sm font-black text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-55">{socialBusy === "apple" ? copy.moving : <><svg aria-hidden="true" viewBox="0 0 17 20" width="15" height="18" fill="currentColor"><path d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM11.6 3c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg>{appleCopy.apple}</>}</button>}</div><p className="mt-3 text-center text-xs leading-5 text-[color:var(--auth-muted-policy)]">{copy.providerPolicy}</p><section aria-label={copy.agreeOnSubmit} className="mt-3 space-y-1.5 rounded-xl border border-[color:var(--auth-panel-line)] bg-[color:var(--auth-panel)] p-3 text-[11px] leading-5 text-[color:var(--auth-muted)]"><p className="text-[color:var(--auth-panel-title)]">{copy.agreeOnSubmit}</p><p className="flex flex-wrap items-center gap-x-3"><Link href="/terms" target="_blank" className="min-h-11 min-w-11 py-2.5 text-center font-bold text-[color:var(--auth-link)] underline underline-offset-4">{copy.terms}</Link><Link href="/privacy" target="_blank" className="min-h-11 min-w-11 py-2.5 text-center font-bold text-[color:var(--auth-link)] underline underline-offset-4">{copy.privacy}</Link></p><p>{copy.privacySummary}</p></section></section><div className="my-5 flex items-center gap-3 text-xs text-[color:var(--auth-muted)]"><span className="h-px flex-1 bg-[color:var(--auth-divider)]" /><span>{copy.orEmail}</span><span className="h-px flex-1 bg-[color:var(--auth-divider)]" /></div></>}
         {!appReturnUrl && <form onSubmit={ticket ? finishSocialSignup : submitEmail} className="space-y-4" noValidate aria-describedby={error ? "auth-error" : undefined}>
           {/* 🔴 이름은 받지 않는다(2026-08-25). 소셜은 공급자가 항상 넘겨 주고(mapSocialProfile 이
               없으면 "<provider> user" 로 채운다), 이메일은 서버가 이메일 아이디에서 파생한다.
@@ -702,10 +712,10 @@ export default function AuthShell({ initialMode }: { initialMode: AuthMode }) {
           {/* 🔴 휴대폰 번호는 필수 입력이다(2026-08-19 정책). 유일한 예외는 카카오·네이버가
               동의항목으로 번호를 이미 넘긴 경우(social_phone=1)이고, 그때만 칸을 감춘다.
               고지 문구는 아래 개인정보 동의 체크(privacySummary)와 개인정보처리방침 2항에 맞춘다. */}
-          {!ticket && <><Field id="auth-email" label={copy.email}><input id="auth-email" type="email" inputMode="email" autoComplete={isSignup ? "email" : "username"} value={email} onChange={(event) => setEmail(event.target.value)} className={inputClass} /></Field><Field id="auth-password" label={copy.password}><div className="relative"><input id="auth-password" type={showPassword ? "text" : "password"} autoComplete={isSignup ? "new-password" : "current-password"} minLength={isSignup ? MIN_NEW_PASSWORD_LENGTH : 8} value={password} onChange={(event) => setPassword(event.target.value)} onKeyUp={(event) => setCapsLock(event.getModifierState("CapsLock"))} className={`${inputClass} pr-14`} /><button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? copy.hidePassword : copy.showPassword} className="absolute inset-y-0 right-0 min-w-12 px-3 text-xs font-bold text-[#d6c9eb] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#dbc9ff]">{showPassword ? "Hide" : "Show"}</button></div>{isSignup && <p className="mt-1.5 text-xs leading-5 text-[#b9aecf]">{copy.passwordHint}</p>}{capsLock && <p className="mt-1.5 text-xs text-[#ffd18a]">{copy.capsLock}</p>}</Field></>}
+          {!ticket && <><Field id="auth-email" label={copy.email}><input id="auth-email" type="email" inputMode="email" autoComplete={isSignup ? "email" : "username"} value={email} onChange={(event) => setEmail(event.target.value)} className={inputClass} /></Field><Field id="auth-password" label={copy.password}><div className="relative"><input id="auth-password" type={showPassword ? "text" : "password"} autoComplete={isSignup ? "new-password" : "current-password"} minLength={isSignup ? MIN_NEW_PASSWORD_LENGTH : 8} value={password} onChange={(event) => setPassword(event.target.value)} onKeyUp={(event) => setCapsLock(event.getModifierState("CapsLock"))} className={`${inputClass} pr-24`} /><button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? copy.hidePassword : copy.showPassword} className="absolute inset-y-0 right-0 min-w-12 px-3 text-xs font-bold text-[color:var(--auth-toggle)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--auth-focus)]">{showPassword ? copy.passwordToggleHide : copy.passwordToggleShow}</button></div>{isSignup && <p className="mt-1.5 text-xs leading-5 text-[color:var(--auth-hint)]">{copy.passwordHint}</p>}{capsLock && <p className="mt-1.5 text-xs text-[#ffd18a]">{copy.capsLock}</p>}</Field></>}
           {/* 🔴 번호 칸은 **이메일 가입 전용**이다(2026-08-25). 소셜은 공급자가 주거나(카카오·네이버)
               주지 않으면 첫 결제 화면이 받는다(구글) — 가입 화면에서 다시 묻지 않는다. */}
-          {isSignup && !ticket && <Field id="auth-phone" label={copy.phone}><input id="auth-phone" type="tel" inputMode="numeric" autoComplete="tel" maxLength={13} placeholder="010-1234-5678" value={phone} onChange={(event) => setPhone(formatKoreanPhoneInput(event.target.value))} aria-describedby="auth-phone-hint" className={inputClass} /><p id="auth-phone-hint" className="mt-1.5 text-xs leading-5 text-[#b9aecf]">{copy.phoneHint}</p></Field>}
+          {isSignup && !ticket && <Field id="auth-phone" label={copy.phone}><input id="auth-phone" type="tel" inputMode="numeric" autoComplete="tel" maxLength={13} placeholder="010-1234-5678" value={phone} onChange={(event) => setPhone(formatKoreanPhoneInput(event.target.value))} aria-describedby="auth-phone-hint" className={inputClass} /><p id="auth-phone-hint" className="mt-1.5 text-xs leading-5 text-[color:var(--auth-hint)]">{copy.phoneHint}</p></Field>}
           {/* 🔴 만 14세 확인은 체크박스가 아니라 **생년**이다(2026-08-25). 체크박스는 눌러서
               지나가는 것이라 미만 연령을 실제로 걸러내지 못했다. 카카오 가입만 예외인데,
               카카오계정 로그인이 그 확인을 이미 받기 때문이다(social_age=1). 판정 정본은 서버다. */}
@@ -714,13 +724,13 @@ export default function AuthShell({ initialMode }: { initialMode: AuthMode }) {
               연령을 공급자가 다 넘긴 경로에서는 이 화면에 채울 것이 하나도 남지 않아야 한다는 요구다.
               고지(privacySummary)는 그대로 화면에 남고 동의 시각·버전 기록도 서버가 그대로 남긴다
               (worker/routes/auth.js legalConsents) — 없앤 것은 클릭이지 고지도 기록도 아니다. */}
-          {Boolean(ticket) && <section aria-label={copy.agreeOnSubmit} className="mt-3 space-y-1.5 rounded-xl border border-[#c9b7f0]/18 bg-[#0d1022] p-3 text-[11px] leading-5 text-[#aa9fbd]"><p className="text-[#cfc4e5]">{copy.agreeOnSubmit}</p><p className="flex flex-wrap items-center gap-x-3"><Link href="/terms" target="_blank" className="min-h-11 py-2.5 font-bold text-[#d7c1ff] underline underline-offset-4">{copy.terms}</Link><Link href="/privacy" target="_blank" className="min-h-11 py-2.5 font-bold text-[#d7c1ff] underline underline-offset-4">{copy.privacy}</Link></p><p>{copy.privacySummary}</p></section>}
+          {Boolean(ticket) && <section aria-label={copy.agreeOnSubmit} className="mt-3 space-y-1.5 rounded-xl border border-[color:var(--auth-panel-line)] bg-[color:var(--auth-panel)] p-3 text-[11px] leading-5 text-[color:var(--auth-muted)]"><p className="text-[color:var(--auth-panel-title)]">{copy.agreeOnSubmit}</p><p className="flex flex-wrap items-center gap-x-3"><Link href="/terms" target="_blank" className="min-h-11 min-w-11 py-2.5 text-center font-bold text-[color:var(--auth-link)] underline underline-offset-4">{copy.terms}</Link><Link href="/privacy" target="_blank" className="min-h-11 min-w-11 py-2.5 text-center font-bold text-[color:var(--auth-link)] underline underline-offset-4">{copy.privacy}</Link></p><p>{copy.privacySummary}</p></section>}
           {/* 광고 메일 수신은 필수 동의와 섞지 않는 별도 선택 항목이다(기본 미체크). 저장되는 문구는 버전이 붙은
               한국어 원문(lib/marketing/email-marketing.mjs)이라 펼쳐 보기에는 언어와 무관하게 그 원문을 보인다. */}
-          {isSignup && <div className="rounded-xl border border-[#c9b7f0]/18 bg-[#0d1022] p-3 text-xs leading-5 text-[#aa9fbd]"><label className="flex min-h-11 cursor-pointer items-start gap-2.5 text-[#cfc4e5]"><input type="checkbox" checked={marketingEmail} onChange={(event) => setMarketingEmail(event.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#7c5cbf]" /><span>{locale === "ko" ? "(선택) 이벤트·혜택 등 광고성 정보 이메일 수신 동의" : "(Optional) Receive promotional emails about events and offers"}</span></label><details className="mt-1"><summary className="min-h-11 cursor-pointer py-2.5 font-bold text-[#d7c1ff]">{locale === "ko" ? "내용 보기" : "Details (Korean)"}</summary><p>{EMAIL_MARKETING_CONSENT_TEXT}</p></details></div>}
-          <button type="submit" disabled={busy || Boolean(socialBusy)} aria-busy={busy} className="min-h-12 w-full rounded-xl border border-[#b89ae8]/45 bg-[#7c5cbf] px-4 text-sm font-black text-white shadow-[0_10px_28px_rgba(65,42,116,.36)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dbc9ff] disabled:opacity-55">{busy ? copy.processing : ticket ? copy.finish : isSignup ? copy.signup : copy.login}</button>
+          {isSignup && <div className="rounded-xl border border-[color:var(--auth-panel-line)] bg-[color:var(--auth-panel)] p-3 text-xs leading-5 text-[color:var(--auth-muted)]"><label className="flex min-h-11 cursor-pointer items-start gap-2.5 text-[color:var(--auth-panel-title)]"><input type="checkbox" checked={marketingEmail} onChange={(event) => setMarketingEmail(event.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[color:var(--auth-accent)]" /><span>{locale === "ko" ? "(선택) 이벤트·혜택 등 광고성 정보 이메일 수신 동의" : "(Optional) Receive promotional emails about events and offers"}</span></label><details className="mt-1"><summary className="min-h-11 cursor-pointer py-2.5 font-bold text-[color:var(--auth-link)]">{locale === "ko" ? "내용 보기" : "Details (Korean)"}</summary><p>{EMAIL_MARKETING_CONSENT_TEXT}</p></details></div>}
+          <button type="submit" disabled={busy || Boolean(socialBusy)} aria-busy={busy} className="min-h-12 w-full rounded-xl border border-[color:var(--auth-primary-line)] bg-[color:var(--auth-primary-bg)] px-4 text-sm font-black text-[color:var(--auth-primary-text)] [box-shadow:var(--auth-primary-shadow)] hover:bg-[color:var(--auth-primary-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--auth-focus)] disabled:opacity-55">{busy ? copy.processing : ticket ? copy.finish : isSignup ? copy.signup : copy.login}</button>
         </form>}
-        {!ticket && <p className="mt-5 text-center text-sm text-[#cfc4e1]">{isSignup ? copy.hasAccount : copy.noAccount} <Link href={isSignup ? `/login?next=${encodeURIComponent(nextPath())}` : `/signup?next=${encodeURIComponent(nextPath())}`} onClick={() => { setMode(isSignup ? "login" : "signup"); setError(""); }} className="ml-1 min-h-11 font-black text-[#d7c1ff] underline underline-offset-4">{isSignup ? copy.switchToLogin : copy.switchToSignup}</Link></p>}
+        {!ticket && <p className="mt-5 text-center text-sm text-[color:var(--auth-switch-text)]">{isSignup ? copy.hasAccount : copy.noAccount} <Link href={isSignup ? `/login?next=${encodeURIComponent(nextPath())}` : `/signup?next=${encodeURIComponent(nextPath())}`} onClick={() => { setMode(isSignup ? "login" : "signup"); setError(""); }} className="ml-1 inline-flex min-h-11 items-center font-black text-[color:var(--auth-link)] underline underline-offset-4">{isSignup ? copy.switchToLogin : copy.switchToSignup}</Link></p>}
       </section>
     </div>
   </main>;

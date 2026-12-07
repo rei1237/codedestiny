@@ -1055,7 +1055,7 @@ export default function IslandConsultClient() {
           <ExpertValueCards theme="island" points={[{ title: "궁의 주제", description: "12궁 중 지금 질문이 머무는 삶의 영역을 먼저 고릅니다." }, { title: "별과 사화", description: "해당 궁의 별 배치와 움직임을 현재 고민에 맞춰 풀어냅니다." }, { title: "다음 전략", description: "연이의 마음 읽기와 네오의 현실 조언을 한 상담으로 정리합니다." }]} />
           <form data-moonlit-form="" id="island-consultation-form" className="ic-form" onSubmit={startConsult}>
           <div className="ic-lead">
-            <span className="ic-lead__tag">전문가 상담</span>
+            <span className="ic-lead__tag">심층 상담</span>
             <p className="ic-lead__desc"><strong>{palace.name} 하나</strong>를 지금 고민에 맞춰 연이·네오가 새로 읽어 드려요.</p>
           </div>
           <SavedBirthProfilePicker disabled={reportLoading || reportExporting} onSelect={next=>{setReport(null);setReportError("");reportFetchedRef.current=false;formTouchedRef.current=true;chooseProfile(next);applySeedToForm(next,true);setBirthEditing(true);}} />
@@ -1143,7 +1143,7 @@ export default function IslandConsultClient() {
           <div className="ic-result__foot">
             <button type="button" className="ic-back-btn" onClick={saveConsultPdf} disabled={consultPdfBusy || pendingConsult}>{consultPdfBusy ? "PDF 만드는 중…" : "📄 PDF로 소장하기"}</button>
             <button type="button" className="ic-back-btn" disabled={pendingConsult} onClick={() => { setResult(null); setPhase("hub"); setPalace(null); }}>무료 섬 탐험으로</button>
-            <a className="ic-back" href="/ziwei-ai/" onClick={() => rememberZiweiAiPreset(result.palaceKey, form.question)}>명반 전체로 더 묻기 · 전문가 상담</a>
+            <a className="ic-back" href="/ziwei-ai/" onClick={() => rememberZiweiAiPreset(result.palaceKey, form.question)}>명반 전체로 더 묻기 · 심층 상담</a>
             <a className="ic-back" href="/destiny-island">← 운명의 섬으로</a>
           </div>
           {result.status === "completed" && <ReviewRewardBanner afterResult reviewProductId="destiny-island"/>}

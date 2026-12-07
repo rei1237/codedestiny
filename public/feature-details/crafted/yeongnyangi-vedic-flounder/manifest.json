@@ -2,7 +2,7 @@
   "id": "yeongnyangi-vedic-flounder",
   "featureKey": "yeongnyangi-vedic-flounder",
   "title": "영냥이 베다점 광어 상담",
-  "notice": "베다 광어의 질문 상담은 두 사람의 출생 차트와 실제 비교 근거를 바탕으로 관계의 차이와 합의할 조건을 읽습니다. 두 사람 궁합 질문은 15장, 질문 없이 읽는 기본 성향 리포트는 13장으로 구성이 다릅니다. 별도 레거시 궁합·건강 등 상담 종류를 고르면 해당 화면의 목차를 확인해 주세요. 아슈타쿠타 등 전통 비교는 결혼·재회 여부나 상대의 속마음을 확정하지 않습니다. 성인 연인·배우자 관계의 친밀감은 편안함·속도·대화·경계로만 다룹니다. 예시는 가상 편집이며 AI가 작성하는 상담입니다. 가격과 추가 질문 조건은 기존 화면에서 확인하세요.",
+  "notice": "베다 광어의 질문 상담은 두 사람의 출생 차트와 실제 비교 근거를 바탕으로 관계의 차이와 합의할 조건을 읽습니다. 두 사람 궁합 질문은 19장, 질문 없이 읽는 기본 성향 리포트는 13장으로 구성이 다릅니다. 별도 레거시 궁합·건강 등 상담 종류를 고르면 해당 화면의 목차를 확인해 주세요. 아슈타쿠타 등 전통 비교는 결혼·재회 여부나 상대의 속마음을 확정하지 않습니다. 성인 연인·배우자 관계의 친밀감은 편안함·속도·대화·경계로만 다룹니다. 예시는 가상 편집이며 AI가 작성하는 상담입니다. 가격과 추가 질문 수는 상담을 시작할 때 고른 구성에 맞춰 표시됩니다.",
   "panels": [
     {
       "id": "01-two-rhythms-one-conversation",
@@ -60,18 +60,19 @@
     },
     {
       "id": "04-where-the-question-begins",
-      "title": "“우리는 왜 이럴까?” 이유를 찾는 첫 다섯 장.",
+      "title": "“우리는 왜 이럴까?” 이유를 찾는 첫 일곱 장.",
       "alt": "실제질문1~5장기질강점판단근거기회조건을두단계로안내.",
       "src": "/feature-details/crafted/yeongnyangi-vedic-flounder/04-where-the-question-begins.webp",
       "width": 1080,
       "height": 1440,
-      "text": "“우리는 왜 이럴까?”\n이유를 찾는 첫 다섯 장.\n\n두 사람 궁합 질문 · 15장 중 1–5장\n\n1–2장 · 나를 이해하는 바탕\n\n라그나와 달의 성향\n강점과 부담이 되는 순간\n\n3–5장 · 두 사람에 대한 판단\n\n잘 맞는 점과 조율할 차이\n판단의 근거와 달라지는 조건\n현재의 기회와 주의 조건\n\n관계를 점수로 닫지 않고,\n해석이 달라질 수 있는 조건까지 읽어요.",
+      "text": "“우리는 왜 이럴까?”\n이유를 찾는 첫 일곱 장.\n\n두 사람 궁합 질문 · 19장 중 1–7장\n\n1. 나의 기질과 선택 습관\n2. 이번 질문에 대한 답과 판단 근거\n3. 일과 적성\n4. 돈과 자원 관리\n5. 사랑과 사람 사이\n6. 건강 리듬과 회복\n7. 현재 흐름과 변화 조건\n\n관계를 점수로 닫지 않고,\n해석이 달라질 수 있는 조건까지 읽어요.",
       "variants": [
         {
           "src": "/feature-details/crafted/yeongnyangi-vedic-flounder/04-where-the-question-begins-540.webp",
           "width": 540
         }
-      ]
+      ],
+      "textCard": true
     },
     {
       "id": "05-a-path-back-to-each-other",
@@ -80,13 +81,14 @@
       "src": "/feature-details/crafted/yeongnyangi-vedic-flounder/05-a-path-back-to-each-other.webp",
       "width": 1080,
       "height": 1440,
-      "text": "차이를 알았다면,\n함께 지킬 방법으로.\n6–7장 · 우리의 기본 리듬\n\n두 사람의 구조 · 끌림과 충돌\n\n8장 · 역할과 책임의 분담\n\n자연스럽게 맡는 일과 합의할 일\n\n9–10장 · 흔들릴 때의 약속\n\n관계가 흔들리는 시기 · 회복의 조건\n\n시기는 계산된 근거의 범위에서 읽습니다.\n상대가 돌아올 날짜를 정해주지는 않아요.",
+      "text": "차이를 알았다면,\n함께 지킬 방법으로.\n\n두 사람 궁합 질문 · 19장 중 8–13장\n\n8. 마음이 안정되는 조건\n9. 가족 안에서 지킬 나의 몫\n10. 협력과 관계의 경계\n11. 배움과 성장의 방식\n12. 나를 돕는 생활환경\n13. 질문 속 선택지 비교\n\n시기는 계산된 근거의 범위에서 읽습니다.\n상대가 돌아올 날짜를 정해주지는 않아요.",
       "variants": [
         {
           "src": "/feature-details/crafted/yeongnyangi-vedic-flounder/05-a-path-back-to-each-other-540.webp",
           "width": 540
         }
-      ]
+      ],
+      "textCard": true
     },
     {
       "id": "06-our-lives-outside-the-relationship",
@@ -95,13 +97,14 @@
       "src": "/feature-details/crafted/yeongnyangi-vedic-flounder/06-our-lives-outside-the-relationship.webp",
       "width": 1080,
       "height": 1440,
-      "text": "관계 밖의 삶도,\n둘 사이로 들어옵니다.\n\n질문 11–15장 · 생활과 실행\n\n11–14장 · 질문 밖에서 보이는 흐름\n\n재물 · 일과 적성\n건강 리듬과 회복 · 올해의 흐름\n\n15장 · 종합 해석과 실행 계획\n\n차이를 생활 속 합의로 옮겨 봐요.\n\n성인 연인·배우자의 친밀감도\n편안함과 대화, 속도와 경계로 읽어요.\n\n성적 특성이나 만족도를 지어내지 않습니다.\n다른 관계에는 같은 항목을 강요하지 않아요.",
+      "text": "관계 밖의 삶도,\n둘 사이로 들어옵니다.\n\n두 사람 궁합 질문 · 19장 중 14–19장\n\n14. 돈·시간·관계가 충돌할 때\n15. 현실에서 꺼낼 대화\n16. 감수할 부담과 멈춤 기준\n17. 순조로울 때와 막힐 때의 대응\n18. 판단을 바꿔야 할 현실 신호\n19. 지금의 우선순위와 첫 행동\n\n차이를 생활 속 합의로 옮겨 봐요.\n성적 특성이나 만족도를 지어내지 않습니다.",
       "variants": [
         {
           "src": "/feature-details/crafted/yeongnyangi-vedic-flounder/06-our-lives-outside-the-relationship-540.webp",
           "width": 540
         }
-      ]
+      ],
+      "textCard": true
     },
     {
       "id": "07-a-small-agreement",
@@ -125,13 +128,14 @@
       "src": "/feature-details/crafted/yeongnyangi-vedic-flounder/08-the-personal-book-is-different.webp",
       "width": 1080,
       "height": 1440,
-      "text": "질문 없이 읽는다면,\n나의 삶을 펼치는 13장.\n1–4장 · 나와 사랑\n\n라그나 · 달 · 연애 · 배우자와 결혼\n\n5–7장 · 자원과 사회적 자리\n\n돈을 모으는 힘 · 이익과 인맥 · 일\n\n8–10장 · 관계의 뿌리\n\n형제와 소통 · 스승과 믿음 · 집과 어머니\n\n11–13장 · 힘을 쓰고 쉬는 법\n\n몸과 회복 · 위기와 변화 · 소모와 쉼\n\n위 목차는 기본 성향 리포트예요.\n두 사람 질문 15장과는 별도 구성입니다.",
+      "text": "질문 없이 읽는다면,\n나의 삶을 펼치는 13장.\n1–4장 · 나와 사랑\n\n라그나 · 달 · 연애 · 배우자와 결혼\n\n5–7장 · 자원과 사회적 자리\n\n돈을 모으는 힘 · 이익과 인맥 · 일\n\n8–10장 · 관계의 뿌리\n\n형제와 소통 · 스승과 믿음 · 집과 어머니\n\n11–13장 · 힘을 쓰고 쉬는 법\n\n몸과 회복 · 위기와 변화 · 소모와 쉼\n\n위 목차는 기본 성향 리포트예요.\n두 사람 질문 19장과는 별도 구성입니다.",
       "variants": [
         {
           "src": "/feature-details/crafted/yeongnyangi-vedic-flounder/08-the-personal-book-is-different-540.webp",
           "width": 540
         }
-      ]
+      ],
+      "textCard": true
     },
     {
       "id": "09-bring-both-stories",

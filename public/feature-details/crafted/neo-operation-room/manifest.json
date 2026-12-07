@@ -129,7 +129,7 @@
     {
       "id": "editorial-5",
       "title": "상담을 준비해 주세요",
-      "text": "현재 상황과 선택지, 현실적인 제약을 구체적으로 적어 주세요.\n\n이용권·월정석·단건 결제의 적용 여부와 금액은 기존 결제 화면에서 확인해 주세요.",
+      "text": "현재 상황과 선택지, 현실적인 제약을 구체적으로 적어 주세요.\n\n결제창에서 금액과 이 상담에 쓸 수 있는 결제 방법을 보여 드려요. 꿀단지 이용권은 결제창에서 누르면 이 상담에 적용되는지 바로 확인돼요.",
       "src": "/images/consultation-editorial/neo.webp",
       "width": 1536,
       "height": 1024,
@@ -156,5 +156,6 @@
       "portrait": "/images/consultation-rooms/neo.webp",
       "portraitSrcSet": "/images/consultation-rooms/neo.webp 960w"
     }
-  ]
+  ],
+  "trustLine": "풀이 방식은 10년 경력 명리학자 박병하가 설계했고, 글은 AI가 내 정보로 계산한 결과를 바탕으로 써요."
 }

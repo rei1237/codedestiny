@@ -107,7 +107,7 @@ try {
     await earlyPage.locator('#cdMobileBottomNav [data-nav-key="fortunes"]').click();
     releaseFinder();
     await earlyPage.locator('#cdAllFortunesSearch').waitFor({ state: 'visible', timeout: 15000 });
-    await earlyPage.waitForFunction(() => document.querySelectorAll('#cdAllFortunesResults .fortune-gateway__rec').length > 20);
+    await earlyPage.waitForFunction(() => document.querySelectorAll('#cdAllFortunesResults .fortune-gateway__rec').length >= 8);
     console.log('[all-fortunes] delayed finder: first bottom-tab tap recovered');
   } finally { releaseFinder(); await earlyContext.close(); }
 
@@ -135,13 +135,19 @@ try {
       // 2) 전체에는 레지스트리와 컬렉션이 모두 포함되고 첫 결과는 첫 화면에 보인다.
       const registryCount = await page.evaluate(() => window.CodeDestinyAllFortunes.filter({}).length);
       const full = await page.locator(CARDS).count();
-      // 24개씩 이어 그린다 — 첫 묶음은 24개, 나머지는 '더 보기'로 붙는다.
+      // 기본 보기는 대표 상담·인기 무료만 그리고 나머지는 '전체 보기'로 접는다(2026-12-05 결정 6).
+      // 펼치면 24개씩 이어 그린다 — 첫 묶음은 24개, 나머지는 '더 보기'로 붙는다.
       const firstBatch = Math.min(24, registryCount);
-      if (full !== firstBatch || full < 20) fail(tag, `default cards ${full} != first batch ${firstBatch} (registry ${registryCount})`);
-      if (registryCount > 24 && !(await page.locator('.cd-af__more').count())) fail(tag, 'missing show-more button');
+      if (full < 8 || full >= firstBatch) fail(tag, `default lead cards ${full} (first batch ${firstBatch}, registry ${registryCount})`);
+      if (!(await page.locator('#cdAllFortunesResults .cd-af__more--all').count())) fail(tag, 'missing show-all button');
       const firstTop = await page.locator(CARDS).first().evaluate(node => node.getBoundingClientRect().top);
       if (firstTop >= vp.h - 60) fail(tag, `first results below fold: ${firstTop}`);
       await page.screenshot({ path: path.join(evidence, `${tag}-search.png`) });
+      await page.click('#cdAllFortunesResults .cd-af__more--all');
+      await page.waitForTimeout(250);
+      const expanded = await page.locator(CARDS).count();
+      if (expanded !== firstBatch) fail(tag, `show-all cards ${expanded} != first batch ${firstBatch}`);
+      if (registryCount > 24 && !(await page.locator('#cdAllFortunesResults .cd-af__more:not(.cd-af__more--all)').count())) fail(tag, 'missing show-more button');
       if (vp.mobile) {
         // The bug lived above 768px on touch tablets; every chrome category must expose real cards.
         const ids = await page.locator('#cdMobileCollectionChromeBar [data-collection-id]').evaluateAll(nodes => nodes.map(node => node.dataset.collectionId).filter(id => id !== '__overview'));
@@ -189,11 +195,15 @@ try {
       if ((await page.locator(CARDS).count()) !== full) fail(tag, 'reset did not restore full list');
 
       // 5) 방식 칩 → 고민 칩으로 좁힌다.
+      // 방식·가격은 '방식·가격으로 좁히기' 아래 접혀 있다 — 고민 칩이 주 분류다(2026-12-05 결정 6 D1).
+      if (await page.locator(`${ROOT} [data-cd-filter-panel]`).evaluate((node) => node.open)) fail(tag, 'method/price panel should start folded');
+      if (!(await page.locator(`${ROOT} .cd-af__chip[data-purpose="love"]`).isVisible())) fail(tag, 'concern chips must stay visible');
+      await page.click(`${ROOT} [data-cd-filter-panel] > summary`);
       await page.click(`${ROOT} .cd-af__fchip[data-method="saju"]`);
       await page.click(`${ROOT} .cd-af__fchip[data-method="tarot"]`);
       await page.waitForTimeout(250);
       const tarot = await page.locator(CARDS).count();
-      if (!tarot || tarot >= full) fail(tag, `tarot chip count ${tarot}/${full}`);
+      if (!tarot || tarot >= firstBatch) fail(tag, `tarot chip count ${tarot}/${firstBatch}`);
       if (await page.locator(`${ROOT} [data-method="saju"][aria-pressed="true"]`).count()) fail(tag, 'previous method remained selected');
       await page.click(`${ROOT} .cd-af__chip[data-purpose="love"]`);
       await page.waitForTimeout(250);

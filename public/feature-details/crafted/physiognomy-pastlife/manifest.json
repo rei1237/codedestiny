@@ -94,13 +94,14 @@
       "src": "/feature-details/crafted/physiognomy-pastlife/07-ready.webp",
       "width": 1080,
       "height": 1440,
-      "text": "내 전생 관상을 열고,\n상대 사진을 더해요.\n\n내 기본 분석 결과 확인\n\n기존 화면에서 이용 조건 확인\n\n상대 사진 올리기 · 분석\n\n두 인물의 궁합 이야기 읽기\n\nJPG·PNG·WebP 등 이미지 파일,\n20MB 이하 사진을 준비해 주세요.\n상대 사진의 이용 동의를 확인하고,\n밝고 가림이 적은 정면을 사용해요.",
+      "text": "내 전생 관상을 열고,\n상대 사진을 더해요.\n\n내 기본 분석 결과 확인\n\n별도 결제 없이 무료로 이어가기\n\n상대 사진 올리기 · 분석\n\n두 인물의 궁합 이야기 읽기\n\nJPG·PNG·WebP 등 이미지 파일,\n20MB 이하 사진을 준비해 주세요.\n상대 사진의 이용 동의를 확인하고,\n밝고 가림이 적은 정면을 사용해요.",
       "variants": [
         {
           "src": "/feature-details/crafted/physiognomy-pastlife/07-ready-540.webp",
           "width": 540
         }
-      ]
+      ],
+      "textCard": true
     },
     {
       "id": "08-back-to-now",

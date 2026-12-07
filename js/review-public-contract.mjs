@@ -2,6 +2,9 @@ const LEGACY_AUTHOR_VERSION = "masked-email-day-pillar-v1";
 export const REVIEW_AUTHOR_CONSENT_VERSION = "masked-email-domain-day-pillar-v2";
 export const ANONYMOUS_REVIEW_AUTHOR = "익명의 운세손님";
 export const REVIEW_SERVICE_LABELS = Object.freeze({ggulggul: "꿀꿀 운세", yeongnyangi: "영냥이"});
+// 2026-12-05 결정 2: 공개 후기가 이 수보다 적으면 평균·개수를 강조하지 않고 후기 본문만 보인다.
+// 데이터가 늘어 이 수에 닿으면 원래 표시(평균·개수)로 돌아간다. 홈 후기·결정 지점 후기·/reviews/ 가 같은 기준을 쓴다.
+export const REVIEW_SUMMARY_MIN_COUNT = 10;
 
 export function maskReviewEmail(value, showDomain = true) {
   const email = String(value || "").trim();

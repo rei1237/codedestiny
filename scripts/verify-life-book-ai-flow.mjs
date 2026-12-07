@@ -256,7 +256,7 @@ for (const shellFile of SHELL_FILES) {
   // 인생 총운은 인생의 책과 별도 SKU(300코인=30,000원) — 분량이 3배라 2026-08-01 분리.
   assert(card && card.includes('data-feature-key="life-fortune-ai-consultation"'), `${shellFile}: life fortune card must carry the dedicated SKU`);
   assert(card && card.includes('data-coin-cost="300"'), `${shellFile}: life fortune card must carry coin cost data attribute`);
-  assert(card && card.includes("전문가 상담 · 30,000원"), `${shellFile}: life fortune card must show the KRW price`);
+  assert(card && card.includes("심층 상담 · 30,000원"), `${shellFile}: life fortune card must show the KRW price`);
 }
 
 for (const marker of [

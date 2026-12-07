@@ -26,9 +26,10 @@ const card=(id,extra={})=>({id,rating:5,title:'',body:`후기 ${id}`,quickTags:[
 const ready=(total,items,average=null)=>({status:'ready',total,average,items});
 const DISCLAIMER='개인 경험에 따른 후기이며 결과를 보장하지 않습니다.';
 
-test('verified review count picks facts (0), cards only (1-2) or summary (3+)',async()=>{
+// 2026-12-05 결정 2: 10개 미만이면 평균·개수를 강조하지 않고 후기 본문만 보인다.
+test('verified review count picks facts (0), cards only (1-9) or summary (10+)',async()=>{
  const {reviewProofMode}=await load();
- assert.deepEqual([0,1,2,3,12,-1,Number.NaN].map(reviewProofMode),['facts','cards','cards','summary','summary','facts','facts']);
+ assert.deepEqual([0,1,2,3,9,10,12,-1,Number.NaN].map(reviewProofMode),['facts','cards','cards','cards','cards','summary','summary','facts','facts']);
 });
 
 test('no verified reviews or a failed fetch shows only verifiable facts with real links',async()=>{
@@ -54,7 +55,7 @@ test('one or two verified reviews show cards without an average, with reward lab
  const doc=await render({brand:'ggulggul',productId:'love-coach',state:ready(2,[card('a',{rewarded:true}),card('b',{body:'',quickTags:['구체적이에요','위로가 됐어요']})],4.5)});
  const text=doc.body.textContent;
  assert.equal(doc.querySelectorAll('li').length,2);
- assert.ok(!text.includes('평균'),'no average below three reviews');
+ assert.ok(!text.includes('평균'),'no average below ten reviews');
  assert.equal(text.split('작성 보상(월정석) 지급 후기').length-1,1);
  assert.ok(text.includes('구체적이에요 · 위로가 됐어요'));
  assert.ok(text.includes(DISCLAIMER));
@@ -62,9 +63,13 @@ test('one or two verified reviews show cards without an average, with reward lab
  assert.equal(doc.querySelector('a').textContent,'후기 더 보기');
 });
 
-test('three or more verified reviews add the average and count',async()=>{
- const doc=await render({brand:'yeongnyangi',productId:'yeongnyangi',state:ready(7,[card('a'),card('b'),card('c')],4.57)});
- assert.ok(doc.body.textContent.includes('평균 별점 4.6점 · 구매 인증 후기 7개'));
+test('nine verified reviews stay cards only; ten or more add the average and count',async()=>{
+ const nine=await render({brand:'yeongnyangi',productId:'yeongnyangi',state:ready(9,[card('a'),card('b'),card('c')],4.57)});
+ assert.equal(nine.querySelector('section').getAttribute('data-review-proof'),'cards');
+ assert.ok(!nine.body.textContent.includes('평균')&&!nine.body.textContent.includes('후기 9개'),'no average or count below ten');
+ assert.equal(nine.querySelectorAll('li').length,3);
+ const doc=await render({brand:'yeongnyangi',productId:'yeongnyangi',state:ready(12,[card('a'),card('b'),card('c')],4.57)});
+ assert.ok(doc.body.textContent.includes('평균 별점 4.6점 · 구매 인증 후기 12개'));
  assert.equal(doc.querySelectorAll('li').length,3);
  assert.equal(doc.querySelector('a').getAttribute('href'),'/reviews/?product=yeongnyangi');
 });

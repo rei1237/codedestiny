@@ -181,7 +181,7 @@ const APP_SHELL_COPY: Partial<Record<LoadingLocale, AppShellCopy>> = {
     spotlightTeaHouseSubtitle: "연이의 달빛 상담",
     spotlightTeaHouseDescription: "따뜻한 타로와 사주 상담이 차분히 열립니다.",
     spotlightNeoRoomTitle: "네오의 팩폭 운명 전략실",
-    spotlightNeoRoomSubtitle: "전문가 상담형 전략실",
+    spotlightNeoRoomSubtitle: "심층 상담형 전략실",
     spotlightNeoRoomDescription: "질문을 날카롭게 정리하고 다음 선택을 비춥니다.",
     spotlightNeoRoomBadge: "이용권·월정석·결제 적용",
 
