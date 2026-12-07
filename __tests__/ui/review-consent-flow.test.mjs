@@ -200,3 +200,24 @@ test('author identity is opt-in and only the chosen profile ID is submitted from
  }
  globalThis.fetch=previous;
 });
+// 2026-12-05 결정 2: 공개 후기가 10개 미만이면 /reviews 머리에 평균·개수·분포를 그리지 않고 본문만 보인다. 10개부터 원래 표시.
+test('/reviews summary hides average, count and distribution with fewer than ten public reviews',async()=>{
+ const realFetch=globalThis.fetch;
+ const guest=async()=>({status:401,ok:false,json:async()=>({})});
+ const card={authorName:'익명',authorImage:'',productId:'tarot',productName:'타로',rating:5,title:'',isVerifiedPurchase:true,displayedAt:'2026-11-01T00:00:00.000Z'};
+ for(const [total,shown] of [[2,false],[9,false],[10,true],[12,true]]){
+  globalThis.fetch=async url=>String(url).includes('/api/reviews/products')?response({items:[{productId:'tarot',name:'타로',total}]})
+   :String(url).includes('/api/reviews/summary')?response({total,average:4.9,distribution:{5:total-1,4:1}})
+   :response({items:[{...card,id:'r1',body:'남겨 주신 후기 본문'}],pagination:{totalPages:1}});
+  const ui=await mount('app/reviews/ReviewsClient.tsx',guest);
+  try{
+   const head=document.querySelector('.cd-review-section-title').parentElement;
+   assert.equal(Boolean(head.querySelector('p.text-4xl')),shown,`${total}: average number`);
+   assert.equal(/공개된 후기 \d+건/.test(head.textContent),shown,`${total}: emphasized count`);
+   assert.equal(head.querySelectorAll('ul li').length,shown?5:0,`${total}: distribution bars`);
+   assert.equal(head.textContent.includes('후기가 10개 모이면 평균 별점을 함께 보여드릴게요'),!shown);
+   assert.ok(document.body.textContent.includes('남겨 주신 후기 본문'),'review bodies stay visible');
+  }finally{await ui.close();}
+ }
+ globalThis.fetch=realFetch;
+});
