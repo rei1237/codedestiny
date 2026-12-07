@@ -128,7 +128,7 @@ export function OwnedServicePacks({locale,onWalletChange,context=null}:{context?
   </div>}
   {message&&<p role="status" className="mt-3 text-sm font-bold text-[color:var(--moon-silver)]">{message}</p>}
   <div ref={ownedRef} className="mt-6 scroll-mt-24 border-t border-[color:var(--moon-rim)] pt-5">
-   <div className="flex flex-wrap items-center justify-between gap-2"><h2 id="fish-packs-title" className="text-lg font-black text-white">{copy.owned}</h2><Link className="text-sm font-bold" href="/gift/box/" prefetch={false}>{copy.giftBox}</Link></div>
+   <div className="flex flex-wrap items-center justify-between gap-2"><h2 id="fish-packs-title" className="text-lg font-black text-white">{copy.owned}</h2><Link className="inline-flex min-h-11 items-center text-sm font-bold" href="/gift/box/" prefetch={false}>{copy.giftBox}</Link></div>
    {!ownerId?<button type="button" className={`mt-3 ${ghost}`} onClick={loginForCurrentPage}>{copy.login}</button>:!currentWallet||currentWallet.loading&&!currentWallet.packs.length?<p role="status" className="mt-3 text-sm text-[color:var(--moon-mist)]">{copy.loading}</p>:<>
     {currentWallet.error&&<p role="alert" className="mt-3 text-sm text-[color:var(--moon-mist)]">{copy.unavailable} <button type="button" className={ghost} onClick={()=>void refreshWallet()}>{copy.retry}</button></p>}
     {currentWallet.packs.length?<PackRows packs={currentWallet.packs} locale={locale}/>:null}
