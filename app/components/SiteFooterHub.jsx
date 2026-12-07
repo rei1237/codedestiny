@@ -187,10 +187,6 @@ export default function SiteFooterHub() {
           )}
         </nav>
 
-        <nav aria-labelledby="site-footer-business-audience">
-          <strong id="site-footer-business-audience" data-cd-trans="footer.businessAudience">기업·개발자</strong>{" "}
-          <a className={styles.sfhPolicyLink} href="/business/api/" data-cd-trans="footer.businessApiLink">운세 API · 요금 및 연동</a>
-        </nav>
         <p className={styles.sfhNotice} data-cd-trans="footer.disclaimerNote">{FOOTER_NOTICE}</p>
 
         <section aria-label="사업자 정보" className={styles.sfhBusiness}>
@@ -203,6 +199,11 @@ export default function SiteFooterHub() {
             </span>
           ))}
         </section>
+
+        <nav aria-labelledby="site-footer-business-audience">
+          <strong id="site-footer-business-audience" data-cd-trans="footer.businessAudience">기업·개발자</strong>{" "}
+          <a className={styles.sfhPolicyLink} href="/business/api/" data-cd-trans="footer.businessApiLink">운세 API · 요금 및 연동</a>
+        </nav>
 
         {/* 서비스 링크는 검색 신호 전용이라 앱 번들에서는 렌더하지 않는다(2026-09-03 사용자 결정 — 앱에는 하단 탭바와 홈 IA 가 있다). */}
         {!IS_APP_BUILD && (
