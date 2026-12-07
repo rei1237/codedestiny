@@ -4732,13 +4732,19 @@ export default function PointsPage() {
   //    기하가 세 번 바뀌면서 CLS 0.524 가 났다. 셋이 같은 껍데기를 쓰면 히어로는 움직이지 않는다.
   // 로그인 여부가 아직 정해지지 않았고 기억된 계정도 없으면 같은 껍데기를 유지한다 — 비로그인 방문자에게
   // 교환소·보유 이용권·주문 내역의 "확인 중" 로더를 먼저 그렸다가 걷어내지 않기 위해서다.
+  // 결제 복귀 안내(토스트)는 세션이 늦게 복원되는 동안에도 보여야 한다 — 조기 반환 분기에도 같은 컨테이너를 둔다.
+  const returnToasts = <ToastContainer toasts={toasts} onDismiss={dismissToast} closeLabel={copy.toastCloseLabel} />;
   if (isBooting || (!authState.authReady && !authUser)) {
-    return <MoonShopSkeleton />;
+    return <><MoonShopSkeleton />{returnToasts}</>;
   }
 
   // 비로그인: 히어로와 로그인 카드 한 장만 그린다. 계정 설정·탈퇴 절과 지갑·교환소·주문 조회는 로그인 뒤에만 있다.
   const stateTone = consultationShop ? "night" : "moon";
-  if (authState.authReady && !authState.isAuthenticated) {
+  // 서버 확인이 잠시 끊긴 상태(temporarilyOffline)나 결제 복귀 중에는 "로그아웃"으로 단정하지 않는다 —
+  // 결제 확인이 뒤에서 도는 동안 로그인 카드가 그 안내를 가리지 않게 기존 화면을 그대로 둔다.
+  const paymentReturnPending = typeof window !== "undefined"
+    && /[?&](portone_redirect|portone_subscription_redirect|paymentId|payment_id|imp_uid|imp_success|service_pack_return)=/.test(window.location.search);
+  if (authState.authReady && !authState.isAuthenticated && authState.status !== "temporarilyOffline" && !paymentReturnPending) {
     return (
       <MoonShopMain>
         <div className="relative mx-auto w-full max-w-6xl space-y-5">
@@ -4750,6 +4756,7 @@ export default function PointsPage() {
             action={{ label: "로그인", href: accountLoginHref("/points/") }}
           />
         </div>
+        {returnToasts}
       </MoonShopMain>
     );
   }
