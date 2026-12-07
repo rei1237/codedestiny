@@ -1,7 +1,7 @@
 ---
-status: in-progress
+status: done
 updated: 2026-12-07
-next: Phase 6 push 보류 해제 판단(직전 push ce52522842 의 새 red 2건 — PR CI 는 c45669469e 로 고침, Shadow 는 재실행 결과 확인) → fetch·rebase·sync:public·check:pre-push·push → main CI 확인 → 운영 배포(승인됨, 오케스트레이터) → 운영 반영 확인 → §12 최종 보고 → 워크트리 배수 → status: done
+next: 없음(최종 보고 docs/ux-audit/2026-12-07-service-completion-final.md)
 ---
 
 # 꿀꿀 운세 서비스 완성 (두 공간의 차별화 · 구매 여정 · 결제 후 전달 · 상세 · 마감)
@@ -51,7 +51,7 @@ next: Phase 6 push 보류 해제 판단(직전 push ce52522842 의 새 red 2건 
    - B 는 `page.route` 주입 + `page.clock` 으로 띄운다. 못 띄운 칸은 "화면 미검증"으로 적는다. 스크린샷 판정은 `visual-checker` 에게 보낸다.
    - 두 파일을 합쳐 `docs/ux-audit/2026-12-05-service-completion-phase0.md` 로 커밋하고, 사용자에게 방향·성공 기준·아래 "사용자에게 물을 것"을 한 번에 짧게 공유한 뒤 기다리지 않고 진행한다.
 2. **첫 push — 끝남(2026-12-06, `2dabefcf3c..629e79a6b2`).** 아래는 기록용. UI 를 고치기 전에 지금까지의 커밋을 올려 main CI 로 확인한다. `docs/CURRENT_DEV_BASELINE.md` 의 `Last curated` 가 2026-11-23 이라 2026-12-08 부터 `verify:doc-freshness` 가 실패하므로 날짜를 먼저 올린다. 순서: `git fetch origin` → rebase → `npm run sync:public`(미러가 낡았으면 커밋) → `npm run check:pre-push` → `git push origin HEAD:main`. `npm run check:payment` 는 이 워크트리에서 `verify:fusion-coverage` 가 `lib/fusion-council/*.generated.mjs` 의 CRLF 체크아웃 때문에 실패해 뒤 단계가 안 돈다(이 작업의 변경과 무관, 우회 금지) — 재발 방지 3커밋의 전체 게이트는 **main CI 로만 확인된다(미검증)**.
-3. ~~Phase 1 나머지(상태 문구 한 벌, 약속 문장 상수화)~~ 끝남(39d100f0ab·c3b761d767·a0ee5411c4, "Phase 1 결과" 절) → ~~Phase 2~~ 끝남("Phase 2 결과" 절) → ~~Phase 3~~ 끝남("Phase 3 결과" 절) → ~~Phase 4~~ 끝남("Phase 4 결과" 절) → ~~Phase 5~~ 끝남("Phase 5 결과" 절) → ~~Phase 6~~ 끝남("Phase 6 결과" 절) → **최종 push·배포·§12 보고·배수**. 화면 기준선이 끝났으니 이때부터 UI 소스를 고쳐도 된다.
+3. ~~Phase 1 나머지(상태 문구 한 벌, 약속 문장 상수화)~~ 끝남(39d100f0ab·c3b761d767·a0ee5411c4, "Phase 1 결과" 절) → ~~Phase 2~~ 끝남("Phase 2 결과" 절) → ~~Phase 3~~ 끝남("Phase 3 결과" 절) → ~~Phase 4~~ 끝남("Phase 4 결과" 절) → ~~Phase 5~~ 끝남("Phase 5 결과" 절) → ~~Phase 6~~ 끝남("Phase 6 결과" 절) → ~~최종 push·배포·§12 보고·배수~~ 끝남(2026-12-07, 배포 run 47773221063 · 최종 보고 `docs/ux-audit/2026-12-07-service-completion-final.md`). 화면 기준선이 끝났으니 이때부터 UI 소스를 고쳐도 된다.
 
 ### 사용자에게 물을 것 (Phase 0 공유 때 한 번에)
 
@@ -89,7 +89,7 @@ next: Phase 6 push 보류 해제 판단(직전 push ce52522842 의 새 red 2건 
 - [x] Phase 5 일관성과 마감 (5-4 이용권 상점은 RED, 단독 커밋) — "Phase 5 결과" 절, 5-4 = `2301a94a8c`(rebase 전)
 - [x] Phase 6 신뢰 요소와 카탈로그 — 4b9abbcc38 후기 10개 기준 · 2b49dd440e 운영진이 고른 상담 · 5ce2c5cc81 가격 범위 · 53cd1095fe 기본 보기 14개 · c24a0f419b 고민 칩 주 분류 · 756581c62c sitemap(rebase 전). 시트 기본 카드 24→14·칩 31→9·스크롤 높이 390 11615→7775, 5초 차이 3/3 유지("Phase 6 결과" 절)
 - [x] Phase 7 열린 일 정리 (1202ec87ed)
-- [ ] 최종 보고(지시서 §12 의 8항목) · 워크트리 배수 · 스크래치 삭제 · 이 문서 `status: done`
+- [x] 최종 보고(지시서 §12 의 8항목) `docs/ux-audit/2026-12-07-service-completion-final.md` · 운영 반영 확인(배포 run 47773221063, `0b1cd42a45`, 8항목 반영됨) · 워크트리 배수 · 스크래치 삭제 · 이 문서 `status: done` (2026-12-07)
 
 ## Phase 1 결과 (2026-12-06, 상태 문구 한 벌 · 약속 문장)
 
