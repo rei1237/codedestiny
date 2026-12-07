@@ -896,17 +896,39 @@ test('지역·담당자·개수 문구는 12개 사전과 한국어 복원 원�
   assert.ok(text.dataset.cdOriginText.includes('별과 시간'));
 });
 
-test("모든 운세는 처음 24개만 그리고 더 보기로 이어 붙이며, 같은 카드 노드를 재사용한다", async () => {
+const isLeadService = (item) => item.badge === "대표" || (item.roles || []).some((role) => role === "recommended" || role === "quick");
+const shownNames = (panel) => Array.from(panel.querySelectorAll(".fortune-gateway__rec-name")).map((n) => n.firstChild.textContent.trim());
+
+test("모든 운세 기본 보기는 대표 상담·인기 무료만 보이고, 전체 보기로 펼치면 24개씩 이어 붙이며 같은 카드 노드를 재사용한다", async () => {
   const { window, doc, panel } = await bootAllFortunes();
   const total = window.__cdServiceRegistry.length + 1;
-  assert.equal(panel.querySelectorAll(".fortune-gateway__rec").length, 24);
-  const more = panel.querySelector(".cd-af__more");
-  assert.ok(more, "더 보기 버튼이 없다");
+  const lead = window.__cdServiceRegistry.filter(isLeadService);
+  const shownIds = Array.from(panel.querySelectorAll(".fortune-gateway__rec")).map((card) => card.getAttribute("data-cd-service-id"));
+  assert.deepEqual([...shownIds].sort(), [...lead].map((item) => item.id).sort(), "기본 보기가 대표 상담·인기 무료와 다르다");
+  const showAll = panel.querySelector(".cd-af__more--all");
+  assert.ok(showAll, "전체 보기 버튼이 없다");
+  assert.ok(showAll.textContent.includes(`(${total})`), showAll.textContent);
   const first = panel.querySelector(".fortune-gateway__rec");
+  showAll.click();
+  assert.equal(panel.querySelectorAll(".fortune-gateway__rec").length, 24);
+  assert.equal(panel.querySelector(".fortune-gateway__rec"), first, "펼친 뒤 앞 카드가 바뀌었다");
+  assert.equal(doc.activeElement, panel.querySelectorAll(".fortune-gateway__rec")[lead.length], "새로 드러난 첫 카드로 초점이 가지 않았다");
+  assert.ok(panel.querySelector(".cd-af__more:not(.cd-af__more--all)"), "더 보기 버튼이 없다");
+  assert.equal(JSON.parse(window.sessionStorage.getItem("cd.allFortunes.v1")).expanded, true, "펼친 상태가 저장되지 않았다");
   doc.querySelector('#cdAllFortunesRoot [data-method="saju"]').click();
   doc.querySelector('#cdAllFortunesRoot [data-method="saju"]').click();
   assert.equal(panel.querySelector(".fortune-gateway__rec"), first, "카드 노드가 재사용되지 않았다");
   assert.equal(names(panel).length, total);
+});
+
+test("모든 운세에서 접힌 항목도 검색으로 찾고, 초기화하면 기본 보기로 다시 접힌다", async () => {
+  const { window, doc, panel, search } = await bootAllFortunes();
+  const folded = window.__cdServiceRegistry.find((item) => !isLeadService(item));
+  assert.equal(panel.querySelector(`.fortune-gateway__rec[data-cd-service-id="${folded.id}"]`), null, "접혀야 할 항목이 기본 보기에 있다");
+  assert.ok((await search(folded.name)).includes(folded.name), "접힌 항목이 검색되지 않는다");
+  doc.querySelector("#cdAllFortunesRoot [data-cd-finder-reset]").click();
+  assert.ok(panel.querySelector(".cd-af__more--all"), "초기화 뒤 기본 보기로 접히지 않았다");
+  assert.equal(doc.getElementById("cdAllFortunesRoot").hasAttribute("data-cd-af-expanded"), false);
 });
 
 test("모든 운세 가격 칩은 방식 칩과 함께 AND 로 좁히고, 방식을 바꿔도 가격이 남는다", async () => {

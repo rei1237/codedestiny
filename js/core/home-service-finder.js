@@ -294,6 +294,16 @@
   }).slice(0, 6); }
   var DEFAULT_PICKS = defaultPicks();
 
+  /* 모든 운세 기본 보기(2026-12-05 결정 6): 유료 대표 상담 + 인기 무료만 먼저 보인다.
+     - 대표 상담 = badge "대표" 또는 roles "recommended"(홈 대표 상담 섹션과 같은 기준 — badge 가 "최종 판정"인
+       초융합도 여기 든다).
+     - 인기 무료 = roles "quick"(무료로 시작하는 체계 입구 6종). 무료 운세는 판매 집계가 없어 이 배치를 쓴다.
+     나머지는 지우지 않고 '전체 보기'로 접는다. 검색·고민·방식·가격·지역·정렬을 켜면 접지 않고 전부에서 찾는다. */
+  function isLeadService(item) {
+    var roles = (item && item.roles) || [];
+    return item.badge === "대표" || roles.indexOf("recommended") !== -1 || roles.indexOf("quick") !== -1;
+  }
+
   /* ── 원본 컬렉션 병합 (명시한 체계·고민·예화 보존) ────────── */
   var TILE_SELECTOR = [
     "#inputPage .moon-preview-card",
@@ -891,16 +901,26 @@
       return node;
     }
 
+    var foldAfter = opts.foldAfter > 0 && opts.foldAfter < visibleList.length ? opts.foldAfter : 0;
     function appendBatch(from) {
       var frag = document.createDocumentFragment();
-      var to = Math.min(visibleList.length, from + BATCH);
+      var to = Math.min(visibleList.length, from + BATCH, foldAfter || Infinity);
       for (var i = from; i < to; i += 1) frag.appendChild(cardFor(visibleList[i]));
       grid.appendChild(frag);
       return to;
     }
     var shown = appendBatch(0);
     panel.appendChild(grid);
-    if (shown < visibleList.length) {
+    if (foldAfter) {
+      /* 접힌 기본 보기 — 사용자가 고를 때만 펼친다(스크롤 자동 이어 붙이기 없음). */
+      var showAll = document.createElement("button");
+      showAll.type = "button";
+      showAll.className = "cd-af__more cd-af__more--all";
+      showAll.setAttribute("data-cd-af-show-all", "");
+      showAll.textContent = translate("home.gardenCopy.allShowAll", "전체 보기") + " (" + visibleList.length + ")";
+      showAll.addEventListener("click", function () { opts.onShowAll(shown); });
+      panel.appendChild(showAll);
+    } else if (shown < visibleList.length) {
       var more = document.createElement("button");
       more.type = "button";
       more.className = "cd-af__more";
@@ -991,7 +1011,19 @@
       }
       /* 아무것도 고르지 않은 상태 = 기본 목록. 필터를 켰다가 모두 끄면 이리로 되돌아온다. */
       var list = active || config.showAll ? sortServices(filterServices(current), current.sort) : DEFAULT_PICKS;
-      renderRichResults(panel, list, current, renderOpts);
+      var opts = renderOpts;
+      if (config.showAll && !active) {
+        /* 기본 보기: 대표 상담·인기 무료를 앞에 두고 나머지는 '전체 보기' 뒤로 접는다. 펼쳐도 같은 순서라
+           이미 보던 카드는 제자리에 있고 새 카드는 그 아래에 붙는다. */
+        var lead = list.filter(isLeadService);
+        if (lead.length && lead.length < list.length) {
+          list = lead.concat(list.filter(function (item) { return !isLeadService(item); }));
+          if (root.getAttribute("data-cd-af-expanded") !== "true") {
+            opts = Object.assign({}, renderOpts, { foldAfter: lead.length, onShowAll: showAllServices });
+          }
+        }
+      }
+      renderRichResults(panel, list, current, opts);
       if (config.showAll && config.priceAttr) updatePriceCounts(current);
       if (summary) summary.textContent = active
         ? '조건에 맞는 서비스 ' + list.length + '개'
@@ -1010,6 +1042,15 @@
         else if (selected.right > bounds.right - 4) rail.scrollLeft += selected.right - bounds.right + 4;
       });
       if (config.onRender) config.onRender(current);
+    }
+
+    /* '전체 보기' — 펼친 뒤 새로 드러난 첫 카드로 초점을 옮긴다(화면은 움직이지 않는다). */
+    function showAllServices(revealFrom) {
+      root.setAttribute("data-cd-af-expanded", "true");
+      render();
+      var next = panel.querySelectorAll(".fortune-gateway__rec")[revealFrom];
+      if (!next || typeof next.focus !== "function") return;
+      try { next.focus({ preventScroll: true }); } catch (_) { next.focus(); }
     }
 
     /* 가격 칩 건수: 가격 축을 뺀 나머지 조건으로 거른 결과를 버킷별로 센다. 0건 칩은 비활성화. */
@@ -1041,6 +1082,7 @@
       if (sortSelect) sortSelect.value = "recommended";
       if (input) input.value = '';
       if (config.showAll) root.setAttribute("data-cd-region", "all");
+      if (config.showAll) root.removeAttribute("data-cd-af-expanded");
       var pressed = root.querySelectorAll('[aria-pressed="true"]');
       Array.prototype.forEach.call(pressed, function (chip) { chip.setAttribute('aria-pressed', 'false'); });
       if (progressive) progressive.hidden = false;
@@ -1197,6 +1239,8 @@
     var input = document.getElementById("cdAllFortunesSearch");
     if (input && typeof saved.query === "string") input.value = saved.query;
     root.setAttribute("data-cd-region", norm(saved.query) ? "all" : regionById(saved.region).id);
+    if (saved.expanded === true) root.setAttribute("data-cd-af-expanded", "true");
+    else root.removeAttribute("data-cd-af-expanded");
     var wanted = { "data-purpose": Array.isArray(saved.purposes) ? saved.purposes.slice(0, 1) : [],
       "data-method": Array.isArray(saved.methods) ? saved.methods.slice(0, 1) : [],
       "data-price": Array.isArray(saved.buckets) ? saved.buckets.filter(function (b) { return BUCKET_ORDER.indexOf(b) !== -1; }) : [] };
@@ -1249,7 +1293,8 @@
       showAll: true,
       emptyState: afEmptyState,
       onRender: function (current) {
-        afWrite({ query: current.query, purposes: current.purposes, methods: current.methods, buckets: current.buckets, sort: current.sort, region: current.region });
+        afWrite({ query: current.query, purposes: current.purposes, methods: current.methods, buckets: current.buckets, sort: current.sort, region: current.region,
+          expanded: root.getAttribute("data-cd-af-expanded") === "true" });
       }
     });
     root.addEventListener("click", function (event) {

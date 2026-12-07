@@ -186,6 +186,10 @@ async function assertEssentials(page, label) {
       await search.fill('');
       await page.locator('#cdAllFortunesRoot [data-cd-finder-reset]').evaluate((button) => { if (!button.hidden) button.click(); });
       await page.waitForTimeout(150);
+      // 기본 보기는 대표 상담·인기 무료만 — '전체 보기'로 펼쳐야 전부 나온다(2026-12-05 결정 6).
+      const showAll = page.locator('#cdAllFortunesResults .cd-af__more--all');
+      assert.ok(await showAll.isVisible(), `${width}px the lead list offers show-all`);
+      await showAll.click();
       assert.ok(await page.locator('#cdAllFortunesResults a, #cdAllFortunesResults button').count() > 20, `${width}px the list shows every fortune before input`);
       await search.fill('zzzzzz-no-match-987654321');
       await page.waitForTimeout(250);

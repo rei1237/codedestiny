@@ -1794,7 +1794,8 @@
       "allMore": "もっと見る",
       "allPriceRangeUnder": "{max}ウォン未満",
       "allPriceRangeBetween": "{min}〜{max}ウォン",
-      "allPriceRangeOver": "{min}ウォン以上"
+      "allPriceRangeOver": "{min}ウォン以上",
+      "allShowAll": "すべて見る"
     },
     "chatEntry": {
       "title": "ヨニとネオに、今いちばん気になるひとつを",

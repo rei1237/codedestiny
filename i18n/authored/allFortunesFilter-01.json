@@ -208,5 +208,19 @@
     "de": "Show more",
     "nl": "Show more",
     "ms": "Show more"
+  },
+  "home.gardenCopy.allShowAll": {
+    "ko": "전체 보기",
+    "en": "Show all",
+    "ja": "すべて見る",
+    "zh-CN": "查看全部",
+    "zh-TW": "查看全部",
+    "vi": "Show all",
+    "hi": "Show all",
+    "es": "Show all",
+    "fr": "Show all",
+    "de": "Show all",
+    "nl": "Show all",
+    "ms": "Show all"
   }
 }
