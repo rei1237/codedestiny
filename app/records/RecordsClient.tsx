@@ -10,6 +10,7 @@ import { recordService } from '@/lib/records/service-registry';
 import styles from './records.module.css';
 import DeliveryProgress from './DeliveryProgress';
 import { reviewWriteHref } from '@/app/components/review/review-ui';
+import AccountStateCard, { accountLoginHref } from '@/app/components/account/AccountStateCard';
 
 export type SavedRecord = { id: string; source: string; key: string; serviceId: string; serviceName: string; title: string; question: string; createdAt: string | null; status: string; character: string; group: string; href: string; startHref: string; nativeHref: string; recoveryHref?: string; reviewProductId?: string };
 type Page = { ok: boolean; items: SavedRecord[]; failures: { source: string; name: string }[]; nextCursor?: string | null; retryCursor?: string };
@@ -87,17 +88,19 @@ export default function RecordsClient({ showWebReception = true, refreshKey = 0,
     finally { if (current === epoch.current) setLoading(false); }
   }
   const statusLabel = (status: string) => (c as Record<string, string>)[status] || c.saved;
+  // 검색·필터 없이 0건이면 도구(검색·칩·정렬)를 숨기고 제목 아래 카드 한 장만 남긴다.
+  const bareEmpty = !loading && !error && !failures.length && !items.length && !cursor && !search && group === 'all';
   return <RecordFrame title={c.title} lead={c.lead} paymentSurface={paymentSurface}>
-    {auth.status === 'error' || auth.status === 'temporarilyOffline' ? <section role="alert" className="space-y-3 py-8"><h2 className="text-xl font-semibold">{c.error}</h2><p>{c.errorLead}</p><button className={recordButton} onClick={() => void refreshAuth({ silent: true }).catch(() => {})}>{c.retry}</button></section> : auth.authReady && !auth.isAuthenticated ? <section className="space-y-3 py-8"><h2 className="text-xl font-semibold">{c.loginTitle}</h2><p>{c.loginLead}</p><a className={recordButton} href="/login/?next=%2Frecords%2F">{c.login}</a></section> : paymentSurface === 'toss' && auth.authReady && auth.isAuthenticated && !userKey ? <section role="alert"><p>로그인 계정을 확인하지 못했어요. 다시 시도해 주세요.</p><button className={recordButton} onClick={() => void refreshAuth({ silent: true }).catch(() => {})}>{c.retry}</button></section> : !auth.authReady || readyUser !== userKey ? <p role="status">{c.loading}</p> : <>
+    {auth.status === 'error' || auth.status === 'temporarilyOffline' ? <AccountStateCard state="error" tone="garden" message={c.errorState} action={{ label: c.retry, onClick: () => void refreshAuth({ silent: true }).catch(() => {}) }} /> : auth.authReady && !auth.isAuthenticated ? <AccountStateCard state="logged-out" tone="garden" message={c.loginLead} action={{ label: c.login, href: accountLoginHref('/records/') }} /> : paymentSurface === 'toss' && auth.authReady && auth.isAuthenticated && !userKey ? <section role="alert"><p>로그인 계정을 확인하지 못했어요. 다시 시도해 주세요.</p><button className={recordButton} onClick={() => void refreshAuth({ silent: true }).catch(() => {})}>{c.retry}</button></section> : !auth.authReady || readyUser !== userKey ? <p role="status">{c.loading}</p> : <>
+      {error ? <AccountStateCard state="error" tone="garden" message={error === 'denied' ? '구매 내역에 접근할 권한을 확인할 수 없어요. 구매한 계정과 주문 내역을 확인해 주세요.' : c.errorState} action={{ label: c.retry, onClick: () => cursor ? void loadMore() : setRetry(old => old + 1), disabled: loading }} /> : bareEmpty ? <AccountStateCard state="empty" tone="garden" message={c.emptyState} action={{ label: c.hub, href: paymentSurface === 'toss' ? '/' : '/consultations/' }} /> : null}
       {showWebReception && locale === 'ko' && <p className={styles.neoRecords}><a href="/neo-consultation/#neo-records">네오 작전 결정서 접수 내역 확인하기</a> · 답변은 받으신 이메일에서 확인해 주세요.</p>}
       {paymentSurface === 'web' && locale === 'ko' && userKey && <DeliveryProgress userId={userKey} />}
-      <div className={styles.tools}>
+      {!bareEmpty && <div className={styles.tools}>
         <label className={styles.search}><Search size={20} aria-hidden /><span className="sr-only">{c.search}</span><input type="search" value={search} onChange={event => { restore.current = { y: 0, pages: 1 }; setSearch(event.target.value); }} placeholder={c.search} className="min-w-0 flex-1 bg-transparent py-3 text-base outline-none" /></label>
         <div className={styles.filters} aria-label={c.title}>{(['all','report','chat','chart'] as const).map(value => <button key={value} type="button" className={recordButton} aria-pressed={group === value} onClick={() => { restore.current = { y: 0, pages: 1 }; setGroup(value); }}>{c[value]}</button>)}</div>
         <p className={styles.sortLabel}>{c.latest}</p>
-      </div>
+      </div>}
       {!!failures.length && <section role="status" className="mb-5 rounded-[var(--cd-r-card)] border border-[var(--cd-border)] p-4"><p className="font-semibold">{c.partialError}</p><p className="my-2 text-sm">{failures.map(item => item.name).join(' · ')}</p><button className={recordButton} onClick={() => void loadMore()} disabled={loading}>{c.retry}</button></section>}
-      {error && <section role="alert" className="mb-5 space-y-3 rounded-[var(--cd-r-card)] border border-[var(--cd-border)] p-5"><h2 className="font-semibold">{error === 'denied' ? '구매 내역에 접근할 권한을 확인할 수 없어요.' : c.error}</h2><p>{error === 'denied' ? '구매한 계정과 주문 내역을 확인해 주세요.' : c.errorLead}</p><button className={recordButton} onClick={() => cursor ? void loadMore() : setRetry(old => old + 1)} disabled={loading}>{c.retry}</button></section>}
       <div className={styles.shelf}>{items.map(item => {
         const service = recordService(item.source);
         return <article key={item.key} className={styles.record}>
@@ -119,16 +122,10 @@ export default function RecordsClient({ showWebReception = true, refreshKey = 0,
       })}</div>
       {loading && <div role="status" className="my-5 space-y-3"><p className="text-sm">{c.loading}</p>{!items.length && [1,2,3].map(id => <div key={id} aria-hidden className="h-36 animate-pulse rounded-[var(--cd-r-card)] bg-[var(--cd-surface)]" />)}</div>}
       {!loading && !error && !failures.length && !items.length && cursor && <p role="status">일치하는 기록을 더 확인할 수 있어요.</p>}
-      {!loading && !error && !failures.length && !items.length && !cursor && <section className={styles.emptyState}>
+      {!loading && !error && !failures.length && !items.length && !cursor && !bareEmpty && <section className={styles.emptyState}>
         <img src="/images/yeoni/garden/yeoni-garden-library-empty-v1-320.webp" width="160" height="160" alt="" />
-        <h2 className="text-xl font-semibold">{search || group !== 'all' ? c.emptySearch : c.empty}</h2>
-        {search || group !== 'all' ? <button className={recordButton} onClick={() => { setGroup('all'); setSearch(''); }}>{c.back}</button> : <>
-          <p>{c.emptyLead}</p>
-          {paymentSurface === 'toss' ? <a className={recordButton} href="/">{c.hub}</a> : <div className={styles.emptyActions}>
-            <a className={recordButton} href="/fortune-tea-house/">{c.yeoni}</a>
-            <a className={recordButton} href="/neo-operation-room/">{c.neo}</a>
-          </div>}
-        </>}
+        <h2 className="text-xl font-semibold">{c.emptySearch}</h2>
+        <button className={recordButton} onClick={() => { setGroup('all'); setSearch(''); }}>{c.back}</button>
       </section>}
       {cursor && !loading && <button className={`${recordButton} mt-5 w-full`} onClick={() => void loadMore()}>{c.more}</button>}
     </>}
