@@ -80,7 +80,7 @@ type Copy = {
   moonstoneBadgeTitle: string; moonstoneBadgeDetail: string;
   socialLabel: string; google: string; naver: string; kakao: string; moving: string; orEmail: string;
   email: string; password: string; phone: string; phoneHint: string; invalidPhone: string;
-  showPassword: string; hidePassword: string; capsLock: string; passwordHint: string; login: string; signup: string;
+  showPassword: string; hidePassword: string; passwordToggleShow: string; passwordToggleHide: string; capsLock: string; passwordHint: string; login: string; signup: string;
   processing: string; switchToSignup: string; switchToLogin: string; noAccount: string; hasAccount: string;
   privacy: string; privacySummary: string; terms: string; birthYear: string; invalidAge: string; agreeOnSubmit: string; finishTitle: string;
   finishDescription: string; finish: string; invalidEmail: string; invalidSignup: string;
@@ -99,7 +99,7 @@ const EN: Copy = {
   email: "Email", password: "Password", phone: "Mobile number",
   phoneHint: "Used to identify your account and to process card payments. Korean mobile numbers only (010…).",
   invalidPhone: "Enter a valid Korean mobile number.",
-  showPassword: "Show password", hidePassword: "Hide password", capsLock: "Caps Lock is on.",
+  showPassword: "Show password", hidePassword: "Hide password", passwordToggleShow: "Show", passwordToggleHide: "Hide", capsLock: "Caps Lock is on.",
   passwordHint: `At least ${MIN_NEW_PASSWORD_LENGTH} characters. Passwords found in known breaches are rejected.`,
   login: "Log in", signup: "Create account", processing: "Checking securely…",
   switchToSignup: "Create account", switchToLogin: "Log in", noAccount: "New here?", hasAccount: "Already have an account?",
@@ -128,7 +128,7 @@ const COPY: Partial<Record<LoadingLocale, Copy>> = {
     email: "이메일", password: "비밀번호", phone: "휴대폰 번호",
     phoneHint: "계정 확인과 카드 결제 진행에 사용해요. 국내 휴대폰 번호(010…)만 받아요.",
     invalidPhone: "휴대폰 번호를 정확히 입력해 주세요.",
-    showPassword: "비밀번호 보기", hidePassword: "비밀번호 숨기기", capsLock: "Caps Lock이 켜져 있어요.",
+    showPassword: "비밀번호 보기", hidePassword: "비밀번호 숨기기", passwordToggleShow: "보기", passwordToggleHide: "숨기기", capsLock: "Caps Lock이 켜져 있어요.",
     passwordHint: `${MIN_NEW_PASSWORD_LENGTH}자 이상이어야 하고, 이미 유출된 것으로 알려진 비밀번호는 쓸 수 없어요.`,
     login: "로그인", signup: "가입하고 바로 시작하기", processing: "안전하게 확인 중…",
     switchToSignup: "회원가입", switchToLogin: "로그인", noAccount: "처음 오셨나요?", hasAccount: "이미 계정이 있나요?",
@@ -156,7 +156,7 @@ const COPY: Partial<Record<LoadingLocale, Copy>> = {
     email: "メールアドレス", password: "パスワード", phone: "携帯電話番号",
     phoneHint: "アカウント確認とカード決済に使用します。韓国の携帯電話番号(010…)のみ対応しています。",
     invalidPhone: "有効な韓国の携帯電話番号を入力してください。",
-    showPassword: "パスワードを表示", hidePassword: "パスワードを隠す", capsLock: "Caps Lockがオンになっています。",
+    showPassword: "パスワードを表示", hidePassword: "パスワードを隠す", passwordToggleShow: "表示", passwordToggleHide: "隠す", capsLock: "Caps Lockがオンになっています。",
     passwordHint: `${MIN_NEW_PASSWORD_LENGTH}文字以上で入力してください。漏えいが確認されているパスワードは使用できません。`,
     login: "ログイン", signup: "登録して始める", processing: "安全に確認しています…",
     switchToSignup: "会員登録", switchToLogin: "ログイン", noAccount: "はじめてですか?", hasAccount: "すでにアカウントをお持ちですか?",
@@ -184,7 +184,7 @@ const COPY: Partial<Record<LoadingLocale, Copy>> = {
     email: "电子邮箱", password: "密码", phone: "手机号码",
     phoneHint: "用于账户验证和银行卡支付。仅支持韩国手机号码(010开头)。",
     invalidPhone: "请输入有效的韩国手机号码。",
-    showPassword: "显示密码", hidePassword: "隐藏密码", capsLock: "大写锁定已开启。",
+    showPassword: "显示密码", hidePassword: "隐藏密码", passwordToggleShow: "显示", passwordToggleHide: "隐藏", capsLock: "大写锁定已开启。",
     passwordHint: `至少${MIN_NEW_PASSWORD_LENGTH}个字符。已知泄露的密码将被拒绝。`,
     login: "登录", signup: "注册并开始", processing: "正在安全验证…",
     switchToSignup: "注册", switchToLogin: "登录", noAccount: "第一次使用?", hasAccount: "已有账号?",
@@ -212,7 +212,7 @@ const COPY: Partial<Record<LoadingLocale, Copy>> = {
     email: "電子郵件", password: "密碼", phone: "手機號碼",
     phoneHint: "用於帳戶驗證與卡片付款。僅支援韓國手機號碼(010開頭)。",
     invalidPhone: "請輸入有效的韓國手機號碼。",
-    showPassword: "顯示密碼", hidePassword: "隱藏密碼", capsLock: "大寫鎖定已開啟。",
+    showPassword: "顯示密碼", hidePassword: "隱藏密碼", passwordToggleShow: "顯示", passwordToggleHide: "隱藏", capsLock: "大寫鎖定已開啟。",
     passwordHint: `至少需要${MIN_NEW_PASSWORD_LENGTH}個字元。已知外洩的密碼將被拒絕。`,
     login: "登入", signup: "註冊並開始", processing: "正在安全驗證中…",
     switchToSignup: "註冊", switchToLogin: "登入", noAccount: "第一次使用嗎?", hasAccount: "已經有帳號了嗎?",
@@ -240,7 +240,7 @@ const COPY: Partial<Record<LoadingLocale, Copy>> = {
     email: "Email", password: "Mật khẩu", phone: "Số điện thoại di động",
     phoneHint: "Dùng để xác minh tài khoản và xử lý thanh toán thẻ. Chỉ hỗ trợ số điện thoại di động Hàn Quốc (010…).",
     invalidPhone: "Vui lòng nhập số điện thoại di động Hàn Quốc hợp lệ.",
-    showPassword: "Hiện mật khẩu", hidePassword: "Ẩn mật khẩu", capsLock: "Caps Lock đang bật.",
+    showPassword: "Hiện mật khẩu", hidePassword: "Ẩn mật khẩu", passwordToggleShow: "Hiện", passwordToggleHide: "Ẩn", capsLock: "Caps Lock đang bật.",
     passwordHint: `Tối thiểu ${MIN_NEW_PASSWORD_LENGTH} ký tự. Mật khẩu từng bị rò rỉ sẽ không được chấp nhận.`,
     login: "Đăng nhập", signup: "Tạo tài khoản", processing: "Đang xác thực an toàn…",
     switchToSignup: "Tạo tài khoản", switchToLogin: "Đăng nhập", noAccount: "Lần đầu đến đây?", hasAccount: "Đã có tài khoản?",
@@ -268,7 +268,7 @@ const COPY: Partial<Record<LoadingLocale, Copy>> = {
     email: "ईमेल", password: "पासवर्ड", phone: "मोबाइल नंबर",
     phoneHint: "खाता सत्यापन और कार्ड भुगतान के लिए उपयोग किया जाता है। केवल कोरियाई मोबाइल नंबर (010…) स्वीकार किए जाते हैं।",
     invalidPhone: "कृपया मान्य कोरियाई मोबाइल नंबर दर्ज करें।",
-    showPassword: "पासवर्ड दिखाएँ", hidePassword: "पासवर्ड छिपाएँ", capsLock: "Caps Lock चालू है।",
+    showPassword: "पासवर्ड दिखाएँ", hidePassword: "पासवर्ड छिपाएँ", passwordToggleShow: "दिखाएँ", passwordToggleHide: "छिपाएँ", capsLock: "Caps Lock चालू है।",
     passwordHint: `कम से कम ${MIN_NEW_PASSWORD_LENGTH} अक्षर होने चाहिए। ज्ञात रूप से लीक हुए पासवर्ड स्वीकार नहीं किए जाते।`,
     login: "लॉग इन करें", signup: "खाता बनाएँ", processing: "सुरक्षित रूप से जाँच रहे हैं…",
     switchToSignup: "खाता बनाएँ", switchToLogin: "लॉग इन करें", noAccount: "पहली बार आए हैं?", hasAccount: "पहले से खाता है?",
@@ -296,7 +296,7 @@ const COPY: Partial<Record<LoadingLocale, Copy>> = {
     email: "Correo electrónico", password: "Contraseña", phone: "Número de móvil",
     phoneHint: "Se usa para verificar tu cuenta y procesar pagos con tarjeta. Solo se admiten números de móvil coreanos (010…).",
     invalidPhone: "Introduce un número de móvil coreano válido.",
-    showPassword: "Mostrar contraseña", hidePassword: "Ocultar contraseña", capsLock: "Bloq Mayús está activado.",
+    showPassword: "Mostrar contraseña", hidePassword: "Ocultar contraseña", passwordToggleShow: "Mostrar", passwordToggleHide: "Ocultar", capsLock: "Bloq Mayús está activado.",
     passwordHint: `Al menos ${MIN_NEW_PASSWORD_LENGTH} caracteres. Se rechazan las contraseñas encontradas en filtraciones conocidas.`,
     login: "Iniciar sesión", signup: "Crear cuenta", processing: "Verificando de forma segura…",
     switchToSignup: "Crear cuenta", switchToLogin: "Iniciar sesión", noAccount: "¿Primera vez aquí?", hasAccount: "¿Ya tienes una cuenta?",
@@ -324,7 +324,7 @@ const COPY: Partial<Record<LoadingLocale, Copy>> = {
     email: "E-mail", password: "Mot de passe", phone: "Numéro de mobile",
     phoneHint: "Utilisé pour vérifier votre compte et traiter les paiements par carte. Seuls les numéros de mobile coréens (010…) sont acceptés.",
     invalidPhone: "Veuillez saisir un numéro de mobile coréen valide.",
-    showPassword: "Afficher le mot de passe", hidePassword: "Masquer le mot de passe", capsLock: "Le verrouillage majuscules est activé.",
+    showPassword: "Afficher le mot de passe", hidePassword: "Masquer le mot de passe", passwordToggleShow: "Afficher", passwordToggleHide: "Masquer", capsLock: "Le verrouillage majuscules est activé.",
     passwordHint: `Au moins ${MIN_NEW_PASSWORD_LENGTH} caractères. Les mots de passe connus pour avoir été compromis sont refusés.`,
     login: "Se connecter", signup: "Créer un compte", processing: "Vérification sécurisée en cours…",
     switchToSignup: "Créer un compte", switchToLogin: "Se connecter", noAccount: "Première visite ?", hasAccount: "Vous avez déjà un compte ?",
@@ -352,7 +352,7 @@ const COPY: Partial<Record<LoadingLocale, Copy>> = {
     email: "E-Mail", password: "Passwort", phone: "Mobilnummer",
     phoneHint: "Wird zur Kontoprüfung und für Kartenzahlungen verwendet. Es werden nur koreanische Mobilnummern (010…) unterstützt.",
     invalidPhone: "Bitte gib eine gültige koreanische Mobilnummer ein.",
-    showPassword: "Passwort anzeigen", hidePassword: "Passwort verbergen", capsLock: "Feststelltaste ist aktiviert.",
+    showPassword: "Passwort anzeigen", hidePassword: "Passwort verbergen", passwordToggleShow: "Anzeigen", passwordToggleHide: "Verbergen", capsLock: "Feststelltaste ist aktiviert.",
     passwordHint: `Mindestens ${MIN_NEW_PASSWORD_LENGTH} Zeichen. Passwörter aus bekannten Datenlecks werden abgelehnt.`,
     login: "Anmelden", signup: "Konto erstellen", processing: "Sichere Überprüfung läuft…",
     switchToSignup: "Konto erstellen", switchToLogin: "Anmelden", noAccount: "Zum ersten Mal hier?", hasAccount: "Bereits ein Konto?",
@@ -380,7 +380,7 @@ const COPY: Partial<Record<LoadingLocale, Copy>> = {
     email: "E-mail", password: "Wachtwoord", phone: "Mobiel nummer",
     phoneHint: "Wordt gebruikt om je account te verifiëren en kaartbetalingen te verwerken. Alleen Koreaanse mobiele nummers (010…) worden ondersteund.",
     invalidPhone: "Voer een geldig Koreaans mobiel nummer in.",
-    showPassword: "Wachtwoord tonen", hidePassword: "Wachtwoord verbergen", capsLock: "Caps Lock staat aan.",
+    showPassword: "Wachtwoord tonen", hidePassword: "Wachtwoord verbergen", passwordToggleShow: "Tonen", passwordToggleHide: "Verbergen", capsLock: "Caps Lock staat aan.",
     passwordHint: `Minimaal ${MIN_NEW_PASSWORD_LENGTH} tekens. Wachtwoorden die bekend zijn van datalekken worden geweigerd.`,
     login: "Inloggen", signup: "Account aanmaken", processing: "Veilig aan het controleren…",
     switchToSignup: "Account aanmaken", switchToLogin: "Inloggen", noAccount: "Voor het eerst hier?", hasAccount: "Heb je al een account?",
@@ -408,7 +408,7 @@ const COPY: Partial<Record<LoadingLocale, Copy>> = {
     email: "E-mel", password: "Kata laluan", phone: "Nombor telefon bimbit",
     phoneHint: "Digunakan untuk mengesahkan akaun anda dan memproses bayaran kad. Hanya nombor telefon bimbit Korea (010…) disokong.",
     invalidPhone: "Sila masukkan nombor telefon bimbit Korea yang sah.",
-    showPassword: "Tunjukkan kata laluan", hidePassword: "Sembunyikan kata laluan", capsLock: "Caps Lock sedang aktif.",
+    showPassword: "Tunjukkan kata laluan", hidePassword: "Sembunyikan kata laluan", passwordToggleShow: "Tunjuk", passwordToggleHide: "Sembunyi", capsLock: "Caps Lock sedang aktif.",
     passwordHint: `Sekurang-kurangnya ${MIN_NEW_PASSWORD_LENGTH} aksara. Kata laluan yang diketahui pernah bocor tidak akan diterima.`,
     login: "Log masuk", signup: "Cipta akaun", processing: "Sedang menyemak dengan selamat…",
     switchToSignup: "Cipta akaun", switchToLogin: "Log masuk", noAccount: "Kali pertama di sini?", hasAccount: "Sudah ada akaun?",
@@ -702,7 +702,7 @@ export default function AuthShell({ initialMode }: { initialMode: AuthMode }) {
           {/* 🔴 휴대폰 번호는 필수 입력이다(2026-08-19 정책). 유일한 예외는 카카오·네이버가
               동의항목으로 번호를 이미 넘긴 경우(social_phone=1)이고, 그때만 칸을 감춘다.
               고지 문구는 아래 개인정보 동의 체크(privacySummary)와 개인정보처리방침 2항에 맞춘다. */}
-          {!ticket && <><Field id="auth-email" label={copy.email}><input id="auth-email" type="email" inputMode="email" autoComplete={isSignup ? "email" : "username"} value={email} onChange={(event) => setEmail(event.target.value)} className={inputClass} /></Field><Field id="auth-password" label={copy.password}><div className="relative"><input id="auth-password" type={showPassword ? "text" : "password"} autoComplete={isSignup ? "new-password" : "current-password"} minLength={isSignup ? MIN_NEW_PASSWORD_LENGTH : 8} value={password} onChange={(event) => setPassword(event.target.value)} onKeyUp={(event) => setCapsLock(event.getModifierState("CapsLock"))} className={`${inputClass} pr-14`} /><button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? copy.hidePassword : copy.showPassword} className="absolute inset-y-0 right-0 min-w-12 px-3 text-xs font-bold text-[#d6c9eb] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#dbc9ff]">{showPassword ? "Hide" : "Show"}</button></div>{isSignup && <p className="mt-1.5 text-xs leading-5 text-[#b9aecf]">{copy.passwordHint}</p>}{capsLock && <p className="mt-1.5 text-xs text-[#ffd18a]">{copy.capsLock}</p>}</Field></>}
+          {!ticket && <><Field id="auth-email" label={copy.email}><input id="auth-email" type="email" inputMode="email" autoComplete={isSignup ? "email" : "username"} value={email} onChange={(event) => setEmail(event.target.value)} className={inputClass} /></Field><Field id="auth-password" label={copy.password}><div className="relative"><input id="auth-password" type={showPassword ? "text" : "password"} autoComplete={isSignup ? "new-password" : "current-password"} minLength={isSignup ? MIN_NEW_PASSWORD_LENGTH : 8} value={password} onChange={(event) => setPassword(event.target.value)} onKeyUp={(event) => setCapsLock(event.getModifierState("CapsLock"))} className={`${inputClass} pr-24`} /><button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? copy.hidePassword : copy.showPassword} className="absolute inset-y-0 right-0 min-w-12 px-3 text-xs font-bold text-[#d6c9eb] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#dbc9ff]">{showPassword ? copy.passwordToggleHide : copy.passwordToggleShow}</button></div>{isSignup && <p className="mt-1.5 text-xs leading-5 text-[#b9aecf]">{copy.passwordHint}</p>}{capsLock && <p className="mt-1.5 text-xs text-[#ffd18a]">{copy.capsLock}</p>}</Field></>}
           {/* 🔴 번호 칸은 **이메일 가입 전용**이다(2026-08-25). 소셜은 공급자가 주거나(카카오·네이버)
               주지 않으면 첫 결제 화면이 받는다(구글) — 가입 화면에서 다시 묻지 않는다. */}
           {isSignup && !ticket && <Field id="auth-phone" label={copy.phone}><input id="auth-phone" type="tel" inputMode="numeric" autoComplete="tel" maxLength={13} placeholder="010-1234-5678" value={phone} onChange={(event) => setPhone(formatKoreanPhoneInput(event.target.value))} aria-describedby="auth-phone-hint" className={inputClass} /><p id="auth-phone-hint" className="mt-1.5 text-xs leading-5 text-[#b9aecf]">{copy.phoneHint}</p></Field>}
