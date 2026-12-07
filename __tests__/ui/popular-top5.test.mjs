@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
-import { mountPopularTop5, mountPopularTop5InShell, popularTop5Copy, popularTop5SkeletonHtml, toPopularRows } from '../../js/core/popular-top5.mjs';
+import { mountPopularTop5, mountPopularTop5InShell, popularTop5Copy, popularTop5SkeletonHtml, toPopularRows, POPULAR_TOP5_CURATED_TITLE, POPULAR_TOP5_MIN_SALES_ROWS } from '../../js/core/popular-top5.mjs';
 
 // 2026-11-21 메인 인기 TOP5 → 2026-11-22: 모든 줄에 1~5위 숫자, 추천으로 채운 줄에만 "추천" 꼬리표.
-// API 가 실패·지연되면 추천 목록으로 자리를 지키고, 오늘 받은 응답은 캐시로 바로 그린다.
+// → 2026-12-05 결정 3: 판매 순위 자리가 3개 미만이면 "운영진이 고른 상담", 순위 숫자·꼬리표 없음. 3개 이상이면 원래 표시.
+// API 가 실패·지연되면 운영진이 고른 목록으로 자리를 지키고, 오늘 받은 응답은 캐시로 바로 그린다.
 const items = (sources) => [
   'new-year-ai-consultation', 'love-secret-ai-consultation', 'life-book-ai-consultation', 'master-love-codex', 'fortune-tea-house-tarot-consultation',
 ].map((featureKey, index) => ({ featureKey, rank: index + 1, source: sources[index] }));
@@ -15,26 +16,54 @@ function dom() {
   return window;
 }
 
-test('모든 줄에 순위 숫자, 추천 자리는 꼬리표와 기간 문구', async () => {
+test('판매 순위가 3자리 이상이면 TOP5 제목, 모든 줄에 순위 숫자, 추천 자리는 꼬리표와 기간 문구', async () => {
+  assert.equal(POPULAR_TOP5_MIN_SALES_ROWS, 3);
   const window = dom();
   const tracked = [];
   window.cdTrack = (name, params) => tracked.push([name, params]);
   const section = window.document.createElement('section');
   window.document.body.append(section);
-  const ok = await mountPopularTop5(section, { fetchImpl: reply({ ok: true, asOf: '2026-11-21', windowDays: 30, items: items(['sales', 'sales', 'curated', 'curated', 'curated']) }) });
+  const ok = await mountPopularTop5(section, { fetchImpl: reply({ ok: true, asOf: '2026-11-21', windowDays: 30, items: items(['sales', 'sales', 'sales', 'curated', 'curated']) }) });
   assert.equal(ok, true);
+  assert.equal(section.querySelector('.cd-pop5__title').textContent, '지금 많이 찾는 상담 TOP5');
+  assert.equal(section.dataset.cdPop5Mode, 'ranked');
+  assert.equal(section.querySelector('.cd-pop5__list').tagName, 'OL');
   const ranks = [...section.querySelectorAll('.cd-pop5__rank')].map((node) => node.textContent);
   assert.deepEqual(ranks, ['1', '2', '3', '4', '5']);
   const tagged = [...section.querySelectorAll('.cd-pop5__link')].map((link) => Boolean(link.querySelector('.cd-pop5__tag')));
-  assert.deepEqual(tagged, [false, false, true, true, true]);
+  assert.deepEqual(tagged, [false, false, false, true, true]);
   assert.match(section.querySelector('.cd-pop5__period .cd-pop5__detail').textContent, /추천/);
   assert.match(section.querySelector('.cd-pop5__period').textContent, /최근 30일 구매 순위 · 11월 21일 기준/);
   assert.equal(section.querySelector('a').getAttribute('href'), '/new-year-ai-consultation/');
   section.querySelectorAll('a')[2].dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }));
-  assert.deepEqual(tracked, [['popular_top5_click', { rank: 3, source: 'curated', service_id: 'life-book-ai', surface: 'home' }]]);
+  assert.deepEqual(tracked, [['popular_top5_click', { rank: 3, source: 'sales', service_id: 'life-book-ai', surface: 'home' }]]);
 });
 
-test('API 실패면 숫자 순위 없이 추천 목록으로 자리를 지킨다(CLS 방지), 이상한 응답은 행으로 쓰지 않는다', async () => {
+test('판매 순위가 3자리 미만이면 "운영진이 고른 상담", 순위 숫자·추천 꼬리표 없이 그린다', async () => {
+  for (const sources of [['sales', 'sales', 'curated', 'curated', 'curated'], ['sales', 'curated', 'curated', 'curated', 'curated'], ['curated', 'curated', 'curated', 'curated', 'curated']]) {
+    const window = dom();
+    const tracked = [];
+    window.cdTrack = (name, params) => tracked.push([name, params]);
+    const section = window.document.createElement('section');
+    window.document.body.append(section);
+    assert.equal(await mountPopularTop5(section, { fetchImpl: reply({ ok: true, asOf: '2026-12-07', windowDays: 30, items: items(sources) }) }), true);
+    assert.equal(section.querySelector('.cd-pop5__title').textContent, POPULAR_TOP5_CURATED_TITLE);
+    assert.equal(section.getAttribute('aria-labelledby'), section.querySelector('.cd-pop5__title').id);
+    assert.equal(section.dataset.cdPop5Mode, 'curated');
+    assert.equal(section.querySelector('.cd-pop5__list').tagName, 'UL');
+    assert.equal(section.querySelectorAll('.cd-pop5__rank').length, 0, sources.join(','));
+    assert.equal(section.querySelectorAll('.cd-pop5__tag').length, 0);
+    assert.equal(section.querySelectorAll('.cd-pop5__link').length, 5);
+    assert.doesNotMatch(section.textContent, /TOP5|구매 순위|\d위/);
+    assert.match(section.querySelector('.cd-pop5__period').textContent, /구매 표본이 적어요/);
+    section.querySelectorAll('a')[0].dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }));
+    assert.equal(tracked[0][1].source, sources[0], '분석에는 원래 출처가 남는다');
+  }
+  // 스켈레톤(데이터 전)도 순위를 주장하지 않는다.
+  assert.match(popularTop5SkeletonHtml(), new RegExp(`<h2 class="cd-pop5__title">${POPULAR_TOP5_CURATED_TITLE}</h2>`));
+});
+
+test('API 실패면 순위 없이 운영진이 고른 목록으로 자리를 지킨다(CLS 방지), 이상한 응답은 행으로 쓰지 않는다', async () => {
   for (const fetchImpl of [reply({ ok: false, items: [] }, false), async () => { throw new Error('offline'); }]) {
     const window = dom();
     window.fetch = fetchImpl;
@@ -46,8 +75,9 @@ test('API 실패면 숫자 순위 없이 추천 목록으로 자리를 지킨다
     assert.ok(kept, '실패해도 예약한 자리를 지운다면 아래 내용이 밀려 올라온다');
     assert.equal(kept.dataset.cdPop5State, 'ready');
     assert.ok('cdPop5Fallback' in kept.dataset);
-    assert.deepEqual([...kept.querySelectorAll('.cd-pop5__rank')].map((node) => node.textContent), ['1', '2', '3', '4', '5']);
-    assert.equal(kept.querySelectorAll('.cd-pop5__tag').length, 5);
+    assert.equal(kept.querySelectorAll('.cd-pop5__rank').length, 0);
+    assert.equal(kept.querySelectorAll('.cd-pop5__tag').length, 0);
+    assert.equal(kept.querySelector('.cd-pop5__title').textContent, POPULAR_TOP5_CURATED_TITLE);
     assert.match(kept.querySelector('.cd-pop5__period').textContent, /운영진이 고른 추천 상담/);
   }
   assert.equal(toPopularRows({ ok: true, items: [{ featureKey: 'unknown', rank: 1, source: 'sales' }, ...items(['sales', 'sales', 'sales', 'sales']).slice(1)] }), null);
@@ -91,7 +121,8 @@ test('요청이 타임아웃되면 추천 목록으로 채운다', async () => {
   const ok = await mountPopularTop5(section, { fetchImpl: () => new Promise(() => {}), timeoutMs: 5 });
   assert.equal(ok, true);
   assert.ok('cdPop5Fallback' in section.dataset);
-  assert.equal(section.querySelectorAll('.cd-pop5__rank').length, 5);
+  assert.equal(section.querySelectorAll('.cd-pop5__link').length, 5);
+  assert.equal(section.querySelectorAll('.cd-pop5__rank').length, 0);
 });
 
 test('비한국어 셸은 미리 그린 자리도 치운다', () => {

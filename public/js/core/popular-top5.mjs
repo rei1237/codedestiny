@@ -1,8 +1,11 @@
 // 메인 "지금 많이 찾는 상담 TOP5" 화면 조각(2026-11-21 사용자 요청: 도화서원처럼 실제 인기 순위).
 //
 // - 데이터: GET /api/popular-services (최근 30일 실제 구매 순위, 건수 없음). 표본이 적은 자리는 "추천".
-// - 1~5위 숫자는 늘 붙인다(2026-11-22 사용자 결정). 판매 표본이 적어 운영진 추천으로 채운 줄에는 "추천" 꼬리표를 달아
-//   판매 순위와 구분한다. 응답이 없거나 이상하면 전부 추천 꼬리표인 목록을 그리고 머리글에 그 사실을 적는다.
+// - 2026-12-05 결정 3(2026-11-22 "1~5위 숫자는 늘 붙인다"를 대체): 실제 판매 순위로 채운 자리가 3개
+//   (POPULAR_TOP5_MIN_SALES_ROWS) 미만이면 제목을 "운영진이 고른 상담"으로 바꾸고 순위 숫자·"추천" 꼬리표를 뺀다.
+//   3개 이상이면 원래 표시(제목 TOP5, 1~5위 숫자, 추천으로 채운 줄에만 "추천" 꼬리표)로 돌아간다. 집계·API 는 그대로다.
+//   응답이 없거나 이상하면 운영진이 고른 목록으로 자리를 지키고 머리글에 그 사실을 적는다.
+// - 스켈레톤 제목·자리 aria-label 은 데이터 전이라 순위를 주장하지 않는 "운영진이 고른 상담"을 쓴다.
 // - 즉시 표시(2026-11-22): 스타일은 styles/popular-top5.css(정적), 자리와 스켈레톤은 정적 셸 생성기·React SSR 이 미리 그린다.
 //   직전 응답은 localStorage 에 KST 날짜 키로 두고 마운트 즉시 그린 뒤, 요청(3초 타임아웃)으로 새로 고친다.
 // - 분석은 popular_top5_click 하나만 쏜다 — data-cd-service-id·data-cd-funnel-section 을 달지 않아
@@ -21,11 +24,15 @@ export const POPULAR_TOP5_ENDPOINT = '/api/popular-services';
 const CACHE_KEY = 'cd-pop5-cache-v1';
 export const POPULAR_TOP5_FETCH_TIMEOUT_MS = 3000;
 const TITLE = '지금 많이 찾는 상담 TOP5';
+/** 판매 순위가 모자랄 때·데이터 전(스켈레톤) 제목. React 자리(PopularTop5.tsx)·정적 셸 생성기의 aria-label 도 이 값을 쓴다. */
+export const POPULAR_TOP5_CURATED_TITLE = '운영진이 고른 상담';
+/** 실제 판매 순위 자리가 이 수 이상일 때만 TOP5 제목과 순위 숫자를 보인다(결정 3). */
+export const POPULAR_TOP5_MIN_SALES_ROWS = 3;
 
 /** 첫 페인트용 스켈레톤(정적 셸 생성기·React SSR·모듈이 같은 마크업을 쓴다). 스타일은 styles/popular-top5.css. */
 export function popularTop5SkeletonHtml() {
   const row = '<li class="cd-pop5__item"><span class="cd-pop5__link cd-pop5__link--skel"><span class="cd-pop5__skel cd-pop5__skel--rank"></span><span class="cd-pop5__skel cd-pop5__skel--thumb"></span><span class="cd-pop5__skel cd-pop5__skel--name"></span></span></li>';
-  return `<div class="cd-pop5__head"><h2 class="cd-pop5__title">${TITLE}</h2><p class="cd-pop5__period">불러오는 중이에요</p></div><ol class="cd-pop5__list" aria-hidden="true">${row.repeat(POPULAR_TOP_N)}</ol>`;
+  return `<div class="cd-pop5__head"><h2 class="cd-pop5__title">${POPULAR_TOP5_CURATED_TITLE}</h2><p class="cd-pop5__period">불러오는 중이에요</p></div><ol class="cd-pop5__list" aria-hidden="true">${row.repeat(POPULAR_TOP_N)}</ol>`;
 }
 
 /**
@@ -34,7 +41,7 @@ export function popularTop5SkeletonHtml() {
  */
 export function popularTop5Copy() {
   return [
-    TITLE, '불러오는 중이에요', '순위를 불러오지 못했어요.', '운영진이 고른 추천 상담을 보여 드려요.',
+    TITLE, POPULAR_TOP5_CURATED_TITLE, '불러오는 중이에요', '순위를 불러오지 못했어요.', '운영진이 고른 추천 상담을 보여 드려요.',
     `최근 ${POPULAR_WINDOW_DAYS}일 구매 순위 · `, `최근 ${POPULAR_WINDOW_DAYS}일 구매 표본이 적어요.`,
     '‘추천’은 운영진이 고른 상담이에요.', '월 일 기준', '추천', '위', '›', '0123456789',
     ...POPULAR_SERVICES.map((service) => service.name),
@@ -78,11 +85,13 @@ export function renderPopularTop5(section, payload, { surface = 'home', fallback
   const doc = section.ownerDocument;
   const rows = toPopularRows(payload);
   if (!rows) return false;
-  const hasSales = rows.some((row) => row.source === 'sales');
+  const salesRows = rows.filter((row) => row.source === 'sales').length;
   const hasCurated = rows.some((row) => row.source === 'curated');
+  // 결정 3: 판매 순위 자리가 모자라면(대체 목록 포함) 순위가 아니라 운영진이 고른 목록으로 보인다.
+  const ranked = !fallback && salesRows >= POPULAR_TOP5_MIN_SALES_ROWS;
 
   const head = el(doc, 'div', 'cd-pop5__head');
-  const title = el(doc, 'h2', 'cd-pop5__title', TITLE);
+  const title = el(doc, 'h2', 'cd-pop5__title', ranked ? TITLE : POPULAR_TOP5_CURATED_TITLE);
   title.id = `cdPop5Title-${surface}`;
   section.setAttribute('aria-labelledby', title.id);
   section.removeAttribute('aria-label');
@@ -91,8 +100,8 @@ export function renderPopularTop5(section, payload, { surface = 'home', fallback
   let summary = '순위를 불러오지 못했어요.';
   let detail = '운영진이 고른 추천 상담을 보여 드려요.';
   if (!fallback) {
-    summary = hasSales ? `최근 ${POPULAR_WINDOW_DAYS}일 구매 순위` : `최근 ${POPULAR_WINDOW_DAYS}일 구매 표본이 적어요.`;
-    if (hasSales) {
+    summary = ranked ? `최근 ${POPULAR_WINDOW_DAYS}일 구매 순위` : `최근 ${POPULAR_WINDOW_DAYS}일 구매 표본이 적어요.`;
+    if (ranked) {
       if (asOf) summary += ` · ${asOf}`;
       detail = hasCurated ? '‘추천’은 운영진이 고른 상담이에요.' : '';
     }
@@ -101,7 +110,7 @@ export function renderPopularTop5(section, payload, { surface = 'home', fallback
   if (detail) period.append(el(doc, 'span', 'cd-pop5__detail', detail));
   head.append(title, period);
 
-  const list = el(doc, 'ol', 'cd-pop5__list');
+  const list = el(doc, ranked ? 'ol' : 'ul', 'cd-pop5__list');
   for (const row of rows) {
     const item = el(doc, 'li', 'cd-pop5__item');
     const link = el(doc, 'a', 'cd-pop5__link');
@@ -109,8 +118,6 @@ export function renderPopularTop5(section, payload, { surface = 'home', fallback
     link.dataset.cdPop5Rank = String(row.rank);
     link.dataset.cdPop5Source = row.source;
     link.dataset.cdPop5Service = row.service.id;
-    const badge = el(doc, 'span', `cd-pop5__rank cd-pop5__rank--${row.rank}`, String(row.rank));
-    badge.setAttribute('aria-label', `${row.rank}위`);
     const thumb = el(doc, 'span', 'cd-pop5__thumb');
     const img = el(doc, 'img', 'cd-pop5__img');
     img.src = row.service.image;
@@ -122,21 +129,27 @@ export function renderPopularTop5(section, payload, { surface = 'home', fallback
     thumb.append(img);
     const body = el(doc, 'span', 'cd-pop5__body');
     body.append(el(doc, 'span', 'cd-pop5__name', row.service.name));
-    if (row.source === 'curated') body.append(el(doc, 'span', 'cd-pop5__tag', '추천'));
+    if (ranked && row.source === 'curated') body.append(el(doc, 'span', 'cd-pop5__tag', '추천'));
     const arrow = el(doc, 'span', 'cd-pop5__arrow', '›');
     arrow.setAttribute('aria-hidden', 'true');
-    link.append(badge, thumb, body, arrow);
+    if (ranked) {
+      const badge = el(doc, 'span', `cd-pop5__rank cd-pop5__rank--${row.rank}`, String(row.rank));
+      badge.setAttribute('aria-label', `${row.rank}위`);
+      link.append(badge);
+    }
+    link.append(thumb, body, arrow);
     item.append(link);
     list.append(item);
   }
 
   section.replaceChildren(head, list);
   section.dataset.cdPop5State = 'ready';
+  section.dataset.cdPop5Mode = ranked ? 'ranked' : 'curated';
   if (fallback) section.dataset.cdPop5Fallback = ''; else delete section.dataset.cdPop5Fallback;
   return true;
 }
 
-/** API 가 없거나 이상할 때 쓰는 추천 목록(전부 curated — 순위 숫자 + "추천" 꼬리표). */
+/** API 가 없거나 이상할 때 쓰는 추천 목록(전부 curated — "운영진이 고른 상담", 순위 숫자·꼬리표 없음). */
 export function popularFallbackPayload() {
   return { ok: true, asOf: '', windowDays: POPULAR_WINDOW_DAYS, items: rankPopularServices([]) };
 }

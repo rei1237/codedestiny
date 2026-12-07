@@ -67,10 +67,12 @@ function prepareTextProbes() {
   return spans;
 }
 
-async function measureText(page, record, loading = false) {
+// mode: 'loading' (skeleton) | 'curated' (운영진이 고른 상담 — no rank or tag) | 'ranked' (TOP5 with ranks and tags).
+async function measureText(page, record, mode = 'ranked') {
   const spans = await page.evaluate(prepareTextProbes);
   const expected = ['title', 'period'];
-  if (!loading) expected.push('detail', 'name', 'tag', 'arrow', 'rank-1', 'rank-2', 'rank-3', 'rank-4', 'rank-5');
+  if (mode !== 'loading') expected.push('detail', 'name', 'arrow');
+  if (mode === 'ranked') expected.push('tag', 'rank-1', 'rank-2', 'rank-3', 'rank-4', 'rank-5');
   assert.deepEqual([...new Set(spans.map(rect => rect.name))].sort(), expected.sort(), 'expected visible card text');
   const hideGlyphs = '[data-qa-ink]{-webkit-text-fill-color:transparent!important}';
   const backdrop = await pixels(page, hideGlyphs);
@@ -146,7 +148,7 @@ async function main() {
       import { rankPopularServices } from '/js/core/popular-services.mjs';
       window.drawCard = fallback => {
         const payload = fallback ? popularFallbackPayload() : {ok:true, asOf:'2026-12-04',
-          items:rankPopularServices([{featureKey:'new-year-ai-consultation',n:8},{featureKey:'fusion-fortune-consultation',n:4}])};
+          items:rankPopularServices([{featureKey:'new-year-ai-consultation',n:8},{featureKey:'fusion-fortune-consultation',n:4},{featureKey:'life-book-ai-consultation',n:3}])};
         return renderPopularTop5(document.querySelector('.cd-pop5'), payload, {fallback});
       };
     </script></html>`;
@@ -177,16 +179,19 @@ async function main() {
         if (theme === 'neo' && surface !== 'home') document.documentElement.classList.add('neo-mode');
       }, { surface, theme });
       const recorded = (state) => (part, ratio, target) => measurements.push({ width, surface, theme, state, part, ratio, target });
-      await measureText(page, recorded('loading'), true);
+      await measureText(page, recorded('loading'), 'loading');
       if (theme === 'neo' && surface !== 'home') await page.evaluate(() => {
         document.documentElement.classList.remove('neo-mode');
         document.body.classList.add('neo-mode');
       });
       assert.equal(await page.evaluate(() => window.drawCard(true)), true);
-      assert.equal(await page.locator('.cd-pop5__tag').count(), 5);
-      await measureText(page, recorded('fallback'));
+      // 2026-12-05 결정 3: 대체 목록은 "운영진이 고른 상담" — 순위 숫자·꼬리표 없음.
+      assert.equal(await page.locator('.cd-pop5__tag').count(), 0);
+      assert.equal(await page.locator('.cd-pop5__rank').count(), 0);
+      await measureText(page, recorded('fallback'), 'curated');
       assert.equal(await page.evaluate(() => window.drawCard(false)), true);
-      assert.equal(await page.locator('.cd-pop5__tag').count(), 3);
+      assert.equal(await page.locator('.cd-pop5__tag').count(), 2);
+      assert.equal(await page.locator('.cd-pop5__rank').count(), 5);
       const links = page.locator('.cd-pop5__link');
       assert.equal(await links.count(), 5);
       if (artifacts && width === 390 && surface === 'home') {
