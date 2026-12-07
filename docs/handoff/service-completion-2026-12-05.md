@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-07
-next: Phase 5 일관성과 마감 — "Phase 5 진행" 절의 남은 일부터
+next: Phase 6 신뢰 요소와 카탈로그
 ---
 
 # 꿀꿀 운세 서비스 완성 (두 공간의 차별화 · 구매 여정 · 결제 후 전달 · 상세 · 마감)
@@ -51,7 +51,7 @@ next: Phase 5 일관성과 마감 — "Phase 5 진행" 절의 남은 일부터
    - B 는 `page.route` 주입 + `page.clock` 으로 띄운다. 못 띄운 칸은 "화면 미검증"으로 적는다. 스크린샷 판정은 `visual-checker` 에게 보낸다.
    - 두 파일을 합쳐 `docs/ux-audit/2026-12-05-service-completion-phase0.md` 로 커밋하고, 사용자에게 방향·성공 기준·아래 "사용자에게 물을 것"을 한 번에 짧게 공유한 뒤 기다리지 않고 진행한다.
 2. **첫 push — 끝남(2026-12-06, `2dabefcf3c..629e79a6b2`).** 아래는 기록용. UI 를 고치기 전에 지금까지의 커밋을 올려 main CI 로 확인한다. `docs/CURRENT_DEV_BASELINE.md` 의 `Last curated` 가 2026-11-23 이라 2026-12-08 부터 `verify:doc-freshness` 가 실패하므로 날짜를 먼저 올린다. 순서: `git fetch origin` → rebase → `npm run sync:public`(미러가 낡았으면 커밋) → `npm run check:pre-push` → `git push origin HEAD:main`. `npm run check:payment` 는 이 워크트리에서 `verify:fusion-coverage` 가 `lib/fusion-council/*.generated.mjs` 의 CRLF 체크아웃 때문에 실패해 뒤 단계가 안 돈다(이 작업의 변경과 무관, 우회 금지) — 재발 방지 3커밋의 전체 게이트는 **main CI 로만 확인된다(미검증)**.
-3. ~~Phase 1 나머지(상태 문구 한 벌, 약속 문장 상수화)~~ 끝남(39d100f0ab·c3b761d767·a0ee5411c4, "Phase 1 결과" 절) → ~~Phase 2~~ 끝남("Phase 2 결과" 절) → ~~Phase 3~~ 끝남("Phase 3 결과" 절) → ~~Phase 4~~ 끝남("Phase 4 결과" 절) → **Phase 5** → 6. 화면 기준선이 끝났으니 이때부터 UI 소스를 고쳐도 된다.
+3. ~~Phase 1 나머지(상태 문구 한 벌, 약속 문장 상수화)~~ 끝남(39d100f0ab·c3b761d767·a0ee5411c4, "Phase 1 결과" 절) → ~~Phase 2~~ 끝남("Phase 2 결과" 절) → ~~Phase 3~~ 끝남("Phase 3 결과" 절) → ~~Phase 4~~ 끝남("Phase 4 결과" 절) → ~~Phase 5~~ 끝남("Phase 5 결과" 절) → **Phase 6**. 화면 기준선이 끝났으니 이때부터 UI 소스를 고쳐도 된다.
 
 ### 사용자에게 물을 것 (Phase 0 공유 때 한 번에)
 
@@ -86,7 +86,7 @@ next: Phase 5 일관성과 마감 — "Phase 5 진행" 절의 남은 일부터
 - [x] Phase 2 두 공간의 차별화 — 937703b1b0 brand-facts · 95ba3f3696 `/` · 0da3c56b35 `/ggulggul/` · f43bfc9dee `/yeongnyangi/` · 97573b28dc 등급표(감사 PASS, 단독) · f8986eb88b 연이·네오 설명 · 7de22fcf0a 초점·첫 문장 · b66dbebfe4 캡처 결함 · 7b16b82828 사이트맵. 5초 표 차이 1부분+2아니오 → 3/3 예, 12접점 중 5곳(1·2·3·4·12) 축 일치. "Phase 2 결과" 절과 `docs/ux-audit/2026-12-05-service-completion-phase0.md` §14
 - [x] Phase 3 구매 동선 — cce35d590c 출생 입력 · dfea2d131a 로그인 벽 · 6890617f93 연애 비책 STEP 버그 · 7875bf0726 시트 3화면 요약 · 87964a2da1 폼 첫 2화면 · bca0c85ebf 결제 이름(단독, 감사 PASS) · 1b10a8204c "전문가 상담" 제거 · c20fe25e51 사이트맵 · e19257d17b 보관함·히어로 이름(2026-12-07). 입력 보존 1/6 → 6/6, +α 0, 이름 불일치 약 16 → 5. "Phase 3 결과" 절
 - [x] Phase 4 상세 표준 — 45f4abc36d 영냥이 장 수 8/14/19/30/35/45 · ea33cbb0f3·38caa603ab B2(단독, 감사 조건부 PASS) · e5b0d4bee5 textCard · 825ec56b2a 꿀꿀 틀 ①~⑨·B3·B4·B7 · 340773afd0 B1 · 170ff1fb4f 영냥이 틀 ①~⑧ · 9d3d62050c·9b23f87e8b B6 · adaa46a08c·2833ffdc0d 초융합 폼 2화면 · bd4c191088·1eed376bf7 시트 3화면 · 사이트맵 7fbcb09a2f·b98ebc955d(2026-12-07). 시트 390 2,113~2,505(3화면 안), 초융합 첫 입력 1,700 → 1,600, 신년 빈 패널 460 → 208. "Phase 4 결과" 절
-- [ ] Phase 5 일관성과 마감 (5-4 이용권 상점은 RED, 단독 커밋)
+- [x] Phase 5 일관성과 마감 (5-4 이용권 상점은 RED, 단독 커밋) — "Phase 5 결과" 절, 5-4 = `2301a94a8c`(rebase 전)
 - [ ] Phase 6 신뢰 요소와 카탈로그
 - [x] Phase 7 열린 일 정리 (1202ec87ed)
 - [ ] 최종 보고(지시서 §12 의 8항목) · 워크트리 배수 · 스크래치 삭제 · 이 문서 `status: done`
@@ -275,7 +275,57 @@ next: Phase 5 일관성과 마감 — "Phase 5 진행" 절의 남은 일부터
   - Bash 도구가 `\\` 를 한 겹 벗긴다 — 정규식이 든 패치는 `[0-9]` 처럼 백슬래시 없는 형태로
   - 시트(pvw-visual)는 `#tilePvwPremiumBlock` 을 항상 숨긴다. 그래서 결제 안내가 없는 시트에서 `#tilePvwPriceSec` 은 빈 칸이 된다
 
-## Phase 5 진행 (2026-12-07, 중간 기록 — 끝나면 "Phase 5 결과" 로 바꾼다)
+## Phase 5 결과 (2026-12-07)
+
+- 커밋(시작 `95066ea09a` 이후, rebase 전 SHA)
+  - 이름: `df5c5f535f`·`939fc2c454`·`153ca356ea`(전문가 상담 라벨), `9528ecb403`(푸터·웹툰 남은 2곳), `812e4a23ad`(Code Destiny 로그인)
+  - 셸: `b2865aaf77`(FUN FORTUNES), `41b8c18b32`(C4 푸터), `ab9e00a99f`(E4 하단 내비)
+  - 계정 틀: `7c9ab7d7db`(/points/ + AccountStateCard), `d0a519c4fc`(/points/history/ 화면 안 로그인 카드), `5f6e3c2bff`(/records/), `d2b85dac39`(영냥이 보관함), `8b92d71a70`(결제 복귀 토스트·오프라인 때 로그인 카드 금지 — 사후 감사 조건), `7b90fa02ad`·`75a1331e4b`(records 오류 때 진행 상태 오류 문장 접기, 기록 0건 오류에 도구 숨김)
+  - 톤·문구: `778e670498`(로그인·가입 영냥이 밤 표면, next 가 /yeongnyangi 일 때만), `82f53c1b44`(비밀번호 보기/숨기기 12로케일 키), `0e9d277e1f`(창업자 신뢰 문장 사주 상품만: 상세 35→14, crafted 21→11, manifest 21→13, 기준 = 레지스트리 methods 에 saju)
+  - **5-4 상점(RED 단독)** `2301a94a8c`. 그 뒤 GREEN `fee0e89483`(상점 머리 Tertiary 한 줄)
+  - polish: `3868c2b26a`·`39d18ffbae`·`3789da5ea4`·`02637c7fe5`(motion-safe)·`3b3415fc6d`(쿠키 배너를 탭바 위로)·`de1cf03c4b`
+  - sitemap: `6cdfafe0a6`·`88e35fee72`
+- 금지어(고객 노출, 관리자·문서·테스트 제외) 전체 1205 → 535
+  - 한국어 화면 노출은 0이다. 남은 것은 en 로케일 값("Account", "Show"/"Hide"), 주석("콘텐츠 가치 단위 카드"), 영어 전용 문구("Speech Danger Zone"), "기능 상세"·"기존 결제 화면"(주석·검색 키)
+  - "전문가 상담"은 1102 → 449다. 라벨 자리는 정리했고, 남은 것은 설명문·검색 키·karma 제목·워커 reason·ORDER_NAME·토스·로케일 푸터
+- 계정 12화면 같은 틀(visual-checker, 390): 변경 전 0/12(Phase 0 JSON 기준 3/12) → **10/12**(마감 판정 7/12 + records 오류 수정 뒤 재판정 PASS + records 빈·영냥이 로그아웃 확인). 남은 경계 2건 = points 빈·오류에서 교환소 오류 줄이 탭바 밑으로 7px 비침(mock attendance 401 산물, 운영에서는 로그인 사용자에게 401 이 아님). 캡처 `.tmp/service-completion/phase5/cap/{before,after,after-360,after-430,after-1280,after-fix}/`
+- 하단 내비 높이
+  - 셸 /ggulggul/: 114 → 102px, 손잡이 87×16 → 334×44, 탭 44×5
+  - App Router: 손잡이 16 → 44px, 바 92 → 108px. 손잡이를 44로 키운 대가다
+- 터치 타깃: 360·390 기준 /points/·history·records·login·ggulggul 실패 0. 기존 영냥이 레이아웃 헤더·푸터 5~6건은 범위 밖이다
+- mobile-routes: 가로 넘침 0
+- 대비: 카드 본문 14.1~14.9, 행동 6.6~11.3, 상점 칩 5.48, 최저 5.41
+- 5-4 paid-gate-auditor
+  - 사전: GO-with-conditions(5조건)
+  - 사후: GO-with-conditions였고 조건 셋을 반영했다
+    - 묶음 제목을 "꿀꿀운세에서 쓰고, 등급에 따라 영냥이 상담까지 쓰는 꿀단지"로 바꿨다. 지시 문구 "어디서나"는 작은 꿀단지에 사실이 아니어서 바꿨다
+    - 결제 복귀 토스트
+    - ResizeObserver 가드
+  - 영냥이 전용 그룹은 만들지 않았다. 판매 0(`SERVICE_PACK_SALE_IDS=[]`)
+- 검증
+  - `check:payment` exit 0
+  - `check:fast --base=95066ea09a` critical exit 0(node 6508, jest 9663)
+  - 결제 verify 9종(freeze·choice-parity·copy-dictionary·legal-copy 포함) PASS
+  - typecheck 0
+- 미달·남은 위험
+  - 12화면 목표는 미달이다(경계 4건, 위 참고)
+  - 로그인 화면을 앱 안 링크로 열면 로딩 화면이 잠깐 네오 톤으로 보일 수 있다
+  - 상점 진입 맞춤은 Chrome 에서만 실측했다(iOS Safari 미검증)
+  - 키가 커진 App Router 탭바가 `activation.module.css .entry`(bottom 84px) 등 고정 bottom 값을 더 많이 덮는다
+  - 손잡이 셰브런과 막대가 떨어져 보인다(미관)
+- 범위 밖(보고만)
+  - `verify:mobile-bottom-nav-clearance` 가 변경 전 HEAD 에서도 "대상 0건"으로 실패한다
+  - 결제 기록 화면에서 구독이 없으면 "구독 상태 확인 중"이 계속 남는다
+  - /points/ 오류 때 OwnedServicePacks 경고가 함께 보인다
+  - 상점 "원화 단건 결제로 구매하는 이용권" 줄이 모든 로케일에서 한국어로 고정돼 있다
+  - MoonShopSkeleton 이 영냥이 맥락에서도 꿀꿀 히어로를 그린다
+  - 영냥이 보관함에 "Yeongnyangi" 영문이 노출된다
+  - `lib/records/service-registry.js:50` "사주 전문가 상담"은 사용자 결정을 기다린다
+  - `payment-gating.md:9,246-247` 에 폐기된 "한도 소진 시 종료" 서술이 남아 있다
+  - PointsClient 의 change-risk `deepRequired=false`
+  - impeccable 스킬 업데이트(v3.9.1→v4.13.2)를 묻지 못했다
+
+### 진행 중 기록(Phase 5 중간)
 
 - 시작 SHA `95066ea09a`. 지금까지 커밋
   - `df5c5f535f`·`939fc2c454`·`153ca356ea`: "전문가 상담" 상품명·라벨 정리(소스 536→341, 미러 566→110; 남은 것 = 설명문·검색 키). 남은 라벨 `SiteFooterHub.jsx:116`("운명의 업 전문가 상담"), `lib/brand/service-guide-webtoon.mjs:14`, 결정 대기 `lib/records/service-registry.js:50`("사주 전문가 상담")
@@ -299,11 +349,11 @@ next: Phase 5 일관성과 마감 — "Phase 5 진행" 절의 남은 일부터
   5. 상담 방법 가이드 공개 URL 없음 → 실제 있는 `/consultation-samples/` 또는 `/ggulggul/#home-consultation-methods` 로 링크
   - 커밋 전: `node --test __tests__/ui/pass-consolidation-shop.test.mjs __tests__/ui/pass-light-status.test.mjs __tests__/ui/pass-fish-coverage.test.mjs __tests__/ui/points-shop-request-budget.static.test.js`, `npm run verify:pass-tier-policy`·`verify:billing-pass-policy`·`verify:checkout-pass-card`·`verify:portone-single-payment`·`verify:overseas-payment-notice`·`verify:payment-freeze`·`check:payment`
 - 남은 일(묶음)
-  - [ ] 계정 3상태(AccountStateCard): /points/(로그아웃 = 히어로 + 카드 하나, 계정 설정 절은 로그인 때만, 탈퇴 유지), /points/history/(401 은 화면 안 로그인 카드, 후기 배너는 아래로), /records/(대비 1.08:1, 빈 상태 "첫 권을 채워 보세요"), 영냥이 보관함(머리 안, 빈 상태 "첫 질문을 남겨 보세요") + 이 파일들의 금지어(ACCOUNT·콘텐츠 가치 단위·가격 산정 전용·Danger Zone·HONEY JAR PASS)
-  - [ ] 톤: AuthShell 표면(next 가 /yeongnyangi/ → yn 밤, 그 밖 기존 유지 범위는 결과 절에), /points/?context=yeongnyangi → night 카드. 금지어 Show/Hide → copy 키, "Code Destiny 로그인"(FortuneHome·ServiceNavigation), 남은 "전문가 상담" 라벨 2곳
-  - [ ] 신뢰 문장 founder.detailTrust → 사주·명리 상품만
-  - [ ] 5-4 상점(단독 커밋, 위 조건)
-  - [ ] D3 확인만, after 캡처 4폭 + visual-checker 12화면, touch-targets·mobile-routes·대비, impeccable audit·polish, 결제 verify 4종, check:fast, sitemap 서명 커밋, push
+  - [x] 계정 3상태(AccountStateCard): /points/(로그아웃 = 히어로 + 카드 하나, 계정 설정 절은 로그인 때만, 탈퇴 유지), /points/history/(401 은 화면 안 로그인 카드, 후기 배너는 아래로), /records/(대비 1.08:1, 빈 상태 "첫 권을 채워 보세요"), 영냥이 보관함(머리 안, 빈 상태 "첫 질문을 남겨 보세요") + 이 파일들의 금지어(ACCOUNT·콘텐츠 가치 단위·가격 산정 전용·Danger Zone·HONEY JAR PASS)
+  - [x] 톤: AuthShell 표면(next 가 /yeongnyangi/ → yn 밤, 그 밖 기존 유지 범위는 결과 절에), /points/?context=yeongnyangi → night 카드. 금지어 Show/Hide → copy 키, "Code Destiny 로그인"(FortuneHome·ServiceNavigation), 남은 "전문가 상담" 라벨 2곳
+  - [x] 신뢰 문장 founder.detailTrust → 사주·명리 상품만
+  - [x] 5-4 상점(단독 커밋, 위 조건)
+  - [x] D3 확인만, after 캡처 4폭 + visual-checker 12화면, touch-targets·mobile-routes·대비, impeccable audit·polish, 결제 verify 4종, check:fast, sitemap 서명 커밋, push
 - 함정(이번에 밟은 것)
   - `npm run sync:public` 은 index.html 의 OG `?v=build-…` 해시·생성 패널 데이터도 갱신한다(생성물이라 같이 커밋). `public/styles/mobile-bottom-nav.css` 도 미러다
   - `verify:mobile-bottom-nav-clearance` 는 HEAD(변경 전)에서도 "하단 고정 UI 0건"으로 실패한다 — 기존 결함, 범위 밖
