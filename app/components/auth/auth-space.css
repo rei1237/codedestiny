@@ -1,0 +1,84 @@
+/* 로그인·가입 표면 토큰(2026-12-07 Phase 5 톤, 보정 13). 판정은 ./auth-space.ts.
+ *
+ * - 기본값은 지금까지의 네오 다크 값 그대로다(이 파일 전의 Tailwind 리터럴과 계산값이 같다 — 픽셀 동일).
+ * - 복귀 경로가 /yeongnyangi/ 아래면 영냥이 밤 표면이다. 값은 app/yeongnyangi/night-tokens.css 의 --yn-* 와 같다
+ *   (deep #0b1220 · night #101b2c · surface #18263a · gold #e5c58e · gold-hover #f4d9ab · ivory #f3eee5 · muted #bac9da · line #52677e).
+ *   버튼은 DESIGN.md Button Tiers 의 영냥이 Primary(금 채움 + 남색 글자), 링크는 금 텍스트다. 보라 채움은 쓰지 않는다.
+ * - 스켈레톤(data-auth-space="boot")은 정적 HTML 이라, 첫 페인트 전 부트 스크립트가 html 에 단 값을 따른다.
+ *
+ * 대비(WCAG, 실측 계산): 본문 아이보리/surface 13.2 · 설명 muted/surface 9.0 · 보조 #a9b9cc/surface 7.6 ·
+ * 입력 글자 아이보리/deep 16.2 · 자리표시 #8798ad/deep 6.4 · 금 링크/surface 9.2 · 버튼 deep/gold 11.3. */
+[data-auth-space] {
+  --auth-bg: #090b1a;
+  --auth-glow: radial-gradient(circle at 50% -10%, rgba(125, 92, 190, .32), transparent 42%), linear-gradient(180deg, #11132a 0%, #090b1a 72%);
+  --auth-text: rgb(255 255 255);
+  --auth-card: #12152b;
+  --auth-card-line: rgb(201 183 240 / 0.2);
+  --auth-lead: #d8d0ea;
+  --auth-panel: #0d1022;
+  /* 예전 클래스 border-[#c9b7f0]/18 은 Tailwind 기본 불투명도 단계(…15·20…)에 18 이 없어 생성되지 않았고,
+     실제 화면은 preflight 기본 테두리색 #e5e7eb 였다. 네오 픽셀을 그대로 두려고 그 값을 적는다(의도한 연보라 18% 와 다름 — 후속 과제로 보고). */
+  --auth-panel-line: rgb(229 231 235);
+  --auth-divider: rgb(201 183 240 / 0.15);
+  --auth-panel-title: #cfc4e5;
+  --auth-switch-text: #cfc4e1;
+  --auth-muted: #aa9fbd;
+  --auth-muted-policy: #a99dbd;
+  --auth-hint: #b9aecf;
+  --auth-link: #d7c1ff;
+  --auth-toggle: #d6c9eb;
+  --auth-focus: #dbc9ff;
+  --auth-label: #e7def7;
+  --auth-input-bg: #0a0818;
+  --auth-input-text: #f4eeff;
+  --auth-input-line: rgb(196 181 253 / 0.25);
+  --auth-input-line-hover: rgb(196 181 253 / 0.4);
+  --auth-input-focus: #c4b5fd;
+  --auth-input-ring: rgb(196 181 253 / 0.4);
+  --auth-placeholder: #9a8cc0;
+  --auth-primary-bg: #7c5cbf;
+  --auth-primary-hover: #7c5cbf;
+  --auth-primary-text: rgb(255 255 255);
+  --auth-primary-line: rgb(184 154 232 / 0.45);
+  --auth-primary-shadow: 0 10px 28px rgba(65, 42, 116, .36);
+  --auth-primary-ghost: rgb(124 92 191 / 0.45);
+  --auth-accent: #7c5cbf;
+  --auth-badge-bg: linear-gradient(135deg, rgba(244, 200, 106, .16), rgba(124, 92, 191, .14));
+}
+
+[data-auth-space="yeongnyangi"],
+html[data-auth-space="yeongnyangi"] [data-auth-space="boot"] {
+  --auth-bg: #0b1220;
+  --auth-glow: radial-gradient(circle at 50% -10%, rgba(229, 197, 142, .14), transparent 42%), linear-gradient(180deg, #101b2c 0%, #0b1220 72%);
+  --auth-text: #f3eee5;
+  --auth-card: #18263a;
+  --auth-card-line: rgb(229 197 142 / 0.26);
+  --auth-lead: #bac9da;
+  --auth-panel: #101b2c;
+  --auth-panel-line: rgb(82 103 126 / 0.8);
+  --auth-divider: rgb(82 103 126 / 0.7);
+  --auth-panel-title: #d6dfe9;
+  --auth-switch-text: #d6dfe9;
+  --auth-muted: #a9b9cc;
+  --auth-muted-policy: #a9b9cc;
+  --auth-hint: #bac9da;
+  --auth-link: #e5c58e;
+  --auth-toggle: #e5c58e;
+  --auth-focus: #f4d9ab;
+  --auth-label: #f3eee5;
+  --auth-input-bg: #0b1220;
+  --auth-input-text: #f3eee5;
+  --auth-input-line: #52677e;
+  --auth-input-line-hover: #6f86a0;
+  --auth-input-focus: #e5c58e;
+  --auth-input-ring: rgb(229 197 142 / 0.4);
+  --auth-placeholder: #8798ad;
+  --auth-primary-bg: #e5c58e;
+  --auth-primary-hover: #f4d9ab;
+  --auth-primary-text: #0b1220;
+  --auth-primary-line: #e5c58e;
+  --auth-primary-shadow: 0 10px 28px rgba(0, 0, 0, .32);
+  --auth-primary-ghost: rgb(229 197 142 / 0.45);
+  --auth-accent: #e5c58e;
+  --auth-badge-bg: linear-gradient(135deg, rgba(229, 197, 142, .16), rgba(102, 80, 135, .16));
+}

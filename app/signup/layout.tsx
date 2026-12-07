@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ROBOTS_META } from "../../lib/seo/index-policy.mjs";
+import { AUTH_SPACE_BOOT_SCRIPT } from "../components/auth/auth-space";
 
 const SIGNUP_LAYOUT_TEXT_TRANSLATIONS = {
   ko: {
@@ -32,5 +33,7 @@ export default function SignupLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <>{children}</>;
+  // 첫 페인트 전에 복귀 경로로 표면(네오 다크 | 영냥이 밤)을 정해, 스켈레톤부터 같은 표면을 입힌다(깜빡임 방지).
+  // 새 신호 없이 next·returnTo 만 읽는다 — app/components/auth/auth-space.ts.
+  return <><script dangerouslySetInnerHTML={{ __html: AUTH_SPACE_BOOT_SCRIPT }} />{children}</>;
 }
