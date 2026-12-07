@@ -34,11 +34,13 @@ import { consultationResumePath, isLegacyPackShopEntry, readConsultationContext 
 import { OwnedServicePacks } from "../components/service-packs/ServicePacks";
 import { passFishCoverage } from "@/lib/payment/pass-fish-coverage.js";
 import { localizedTier } from "@/app/yeongnyangi/_lib/consultation-locale-copy";
-import {OwnedPassesSummary, type PackWalletView} from "../components/service-packs/OwnedPassesSummary";
+import {OwnedPassesSummary, usablePacks, type PackWalletView} from "../components/service-packs/OwnedPassesSummary";
+import AccountStateCard, { accountLoginHref } from "../components/account/AccountStateCard";
 import SubscriptionStatusCard from "./SubscriptionStatusCard";
 import { authFetch, clearClientAuthState } from "../_lib/auth-client";
 import { getApiBaseUrl } from "../_lib/api-config";
 import { useAuthStore } from "../_lib/auth-store";
+import { getAuthState, refreshAuth } from "../_lib/auth-store";
 import { clearSubscriptionSnapshotForUser, saveSubscriptionSnapshotForUser } from "../_lib/billing-client";
 import {
   clearMoonlightStoreSnapshot,
@@ -2276,7 +2278,6 @@ function MoonlightMonthlyCreditCard({
   formatLocale,
   isLoading,
   hasError,
-  onRetry,
 }: {
   balance: number;
   expiresAt?: string | null;
@@ -2285,7 +2286,6 @@ function MoonlightMonthlyCreditCard({
   formatLocale: string;
   isLoading: boolean;
   hasError: boolean;
-  onRetry: () => void;
 }) {
   const expiresLine = balance > 0 ? formatMonthlyStoneExpiry(expiresAt) : null;
   if (isLoading) {
@@ -2322,9 +2322,6 @@ function MoonlightMonthlyCreditCard({
           <p className="mt-2 max-w-md text-sm font-semibold leading-6 text-[color:var(--moon-mist)]">
             잔량과 사용 내역은 곧 다시 확인할 수 있어요.
           </p>
-          <button type="button" onClick={onRetry} className="btn-moonlight mt-5 inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-black">
-            다시 확인하기
-          </button>
         </div>
       </section>
     );
@@ -2611,7 +2608,6 @@ function MoonlightOrderHistory({
   isLoading,
   hasError,
   historyDeferred,
-  onRetry,
 }: {
   payments: PaymentHistoryItem[];
   cancelingPaymentId: string | null;
@@ -2621,7 +2617,6 @@ function MoonlightOrderHistory({
   isLoading: boolean;
   hasError: boolean;
   historyDeferred: boolean;
-  onRetry: () => void;
 }) {
   if (isLoading) {
     return (
@@ -2647,9 +2642,6 @@ function MoonlightOrderHistory({
           <p className="mt-2 max-w-md text-sm font-semibold leading-6 text-[color:var(--moon-mist)]">
             결제 기능은 그대로 유지되며, 내역은 잠시 뒤 다시 확인할 수 있어요.
           </p>
-          <button type="button" onClick={onRetry} className="btn-moonlight mt-5 inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-black">
-            다시 확인하기
-          </button>
         </div>
       </section>
     );
@@ -3382,6 +3374,10 @@ export default function PointsPage() {
 
     setIsBooting(false);
   }, [router]);
+
+  // 이 화면에는 로그인 여부를 확정해 주는 위젯이 없다(헤더는 상점에서 숨는다). 확정되지 않으면 비로그인 방문자가
+  // 로그인 카드 대신 끝나지 않는 "확인 중"을 보므로, 보관함(/records/)과 같은 방식으로 한 번 확인한다.
+  useEffect(() => { if (!getAuthState().authReady) void refreshAuth({ silent: true }).catch(() => {}); }, []);
 
   useEffect(() => {
     if (!authState.authReady) return;
@@ -4688,8 +4684,28 @@ export default function PointsPage() {
   // 🔴 next/dynamic 로딩 폴백과 **같은 컴포넌트**를 쓴다(2026-09-07).
   //    예전에는 여기서 가운데 정렬 로더를 그렸는데, 폴백(2열 그리드) → 이 화면 → 본 렌더로
   //    기하가 세 번 바뀌면서 CLS 0.524 가 났다. 셋이 같은 껍데기를 쓰면 히어로는 움직이지 않는다.
-  if (isBooting) {
+  // 로그인 여부가 아직 정해지지 않았고 기억된 계정도 없으면 같은 껍데기를 유지한다 — 비로그인 방문자에게
+  // 교환소·보유 이용권·주문 내역의 "확인 중" 로더를 먼저 그렸다가 걷어내지 않기 위해서다.
+  if (isBooting || (!authState.authReady && !authUser)) {
     return <MoonShopSkeleton />;
+  }
+
+  // 비로그인: 히어로와 로그인 카드 한 장만 그린다. 계정 설정·탈퇴 절과 지갑·교환소·주문 조회는 로그인 뒤에만 있다.
+  const stateTone = consultationShop ? "night" : "moon";
+  if (authState.authReady && !authState.isAuthenticated) {
+    return (
+      <MoonShopMain>
+        <div className="relative mx-auto w-full max-w-6xl space-y-5">
+          {!consultationShop && <MoonlightShopHero />}
+          <AccountStateCard
+            state="logged-out"
+            tone={stateTone}
+            message="이용권과 월정석은 로그인한 뒤 확인할 수 있어요."
+            action={{ label: "로그인", href: accountLoginHref("/points/") }}
+          />
+        </div>
+      </MoonShopMain>
+    );
   }
 
   // 잔량이 "확정적으로" 부족할 때만 버튼을 잠근다. 미확정(서버가 확인 못 함)이면 열어두고
@@ -4726,17 +4742,34 @@ export default function PointsPage() {
   const passCyclePercent = passCycleCapWon > 0
     ? Math.min(100, Math.round((passCycleSpentWon / passCycleCapWon) * 100))
     : 0;
+  // 히어로 바로 아래 상태 카드 한 장. 오류는 조회 실패(재조회 = retryPointState), 빈 상태는 조회가 끝났는데
+  // 쓸 수 있는 꿀단지 이용권·영냥이 이용권·월정석이 하나도 없을 때다. 잔량이 미확정이면 비었다고 말하지 않는다.
+  const ownsNothing = pointStateStatus === "ready"
+    && !pointStateHasError
+    && !monthlyStoneUnverified
+    && monthlyStoneBalance <= 0
+    && !(subscription.isActive && subscription.tier !== "free")
+    && Array.isArray(ownedPacks)
+    && usablePacks(ownedPacks).length === 0;
+  const accountState = pointStateHasError ? (
+    <AccountStateCard
+      state="error"
+      tone={stateTone}
+      message="이용권과 월정석 정보를 불러오지 못했어요."
+      action={{ label: "다시 불러오기", onClick: retryPointState }}
+    />
+  ) : ownsNothing ? (
+    <AccountStateCard
+      state="empty"
+      tone={stateTone}
+      message="아직 가진 이용권이나 월정석이 없어요."
+      action={{ label: "이용권 고르기", href: "#moonlight-plans" }}
+    />
+  ) : null;
 
   /* ── 메인 렌더 ─────────────────────────────────────────────────── */
   return (
     <MoonShopMain>
-      <HoneyExchange key={authStoreUserId} owner={authStoreUserId} onGrant={balance => {
-        setMonthlyStoneBalance(balance);
-        clearMoonlightStoreSnapshot(authStoreUserId, apiBase);
-        void fetchMyPointState({ force: true }).catch(() => {});
-        void refreshUserAccessAfterPayment().catch(() => {});
-      }} />
-      <a href="/gift/box/" className="mb-4 inline-flex min-h-11 items-center rounded-xl border border-current px-4 font-bold">보낸 선물 · 받은 선물</a>
       {/* ── 결제 성공 StarBurst 이펙트 ───────────────────────────── */}
       {showStarBurst && (
         <div className="pointer-events-none fixed inset-0 z-[90]" aria-hidden="true">
@@ -4879,6 +4912,15 @@ export default function PointsPage() {
       {/* ── 페이지 콘텐츠 ────────────────────────────────────────── */}
       <div className="relative mx-auto w-full max-w-6xl space-y-5">
         {!consultationShop&&<MoonlightShopHero />}
+        {accountState}
+        {/* 교환소·선물함은 히어로·계정 상태 다음이다(예전에는 히어로 위에 있어 첫 화면에 계정 상태가 없었다). */}
+        <HoneyExchange key={authStoreUserId} owner={authStoreUserId} onGrant={balance => {
+          setMonthlyStoneBalance(balance);
+          clearMoonlightStoreSnapshot(authStoreUserId, apiBase);
+          void fetchMyPointState({ force: true }).catch(() => {});
+          void refreshUserAccessAfterPayment().catch(() => {});
+        }} />
+        <a href="/gift/box/" className="inline-flex min-h-11 items-center rounded-xl border border-current px-4 font-bold">보낸 선물 · 받은 선물</a>
         {/* 이용권 남은 한도는 접지 않고 항상 보여 준다(얼마 남았는지가 이용권 화면의 첫 질문이다). */}
         {passUsage?.tier && passCycleCapWon > 0 && (
           <PassCycleCard
@@ -4929,7 +4971,6 @@ export default function PointsPage() {
           formatLocale={formatLocale}
           isLoading={pointStateIsLoading}
           hasError={pointStateHasError}
-          onRetry={retryPointState}
         />
         </details>
         <OwnedServicePacks locale={lang} onWalletChange={setOwnedPacks} context={consultationContext}/>
@@ -4958,7 +4999,6 @@ export default function PointsPage() {
           isLoading={pointStateIsLoading}
           hasError={pointStateHasError}
           historyDeferred={paymentHistoryDeferred}
-          onRetry={retryPointState}
         />
 
         {false && (
@@ -5139,7 +5179,7 @@ export default function PointsPage() {
 
         <div className="flex items-center gap-3 px-1 pt-2">
           <div className="h-px flex-1 bg-gradient-to-r from-transparent via-slate-400 to-transparent opacity-40" />
-          <span className="text-[11px] font-extrabold uppercase tracking-widest text-slate-500">
+          <span className="text-[11px] font-extrabold uppercase tracking-widest text-slate-400">
             계정 설정
           </span>
           <div className="h-px flex-1 bg-gradient-to-l from-transparent via-slate-400 to-transparent opacity-40" />
@@ -5154,10 +5194,7 @@ export default function PointsPage() {
           <div className="px-5 py-4 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white">
             <div className="flex items-center gap-2">
               <span className="text-lg" aria-hidden="true">👤</span>
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Account</p>
-                <h2 className="text-base font-bold text-slate-700">내 계정 정보</h2>
-              </div>
+              <h2 className="text-base font-bold text-slate-700">내 계정 정보</h2>
             </div>
           </div>
 
@@ -5165,21 +5202,15 @@ export default function PointsPage() {
           <div className="p-5 space-y-3">
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="rounded-[14px] border border-slate-100 bg-slate-50/80 px-4 py-3">
-                <p className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mb-1">이름</p>
+                <p className="mb-1 text-xs font-bold text-slate-600">이름</p>
                 <p className="text-sm font-semibold text-slate-700 truncate">{authUser?.name || "—"}</p>
               </div>
               <div className="rounded-[14px] border border-slate-100 bg-slate-50/80 px-4 py-3">
-                <p className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mb-1">아이디 (이메일)</p>
+                <p className="mb-1 text-xs font-bold text-slate-600">아이디 (이메일)</p>
                 <p className="text-sm font-semibold text-slate-700 truncate">{authUser?.email || "—"}</p>
               </div>
               <div className="rounded-[14px] border border-slate-100 bg-slate-50/80 px-4 py-3">
-                <p className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mb-1">콘텐츠 가치 단위</p>
-                <p className="text-sm font-semibold text-amber-700">
-                  콘텐츠 기준은 가격 산정 전용
-                </p>
-              </div>
-              <div className="rounded-[14px] border border-slate-100 bg-slate-50/80 px-4 py-3">
-                <p className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mb-1">현재 이용권</p>
+                <p className="mb-1 text-xs font-bold text-slate-600">현재 이용권</p>
                 <p className="text-sm font-semibold text-slate-700">
                   {subscription.isActive ? MOONLIGHT_TIER_LABELS[subscription.tier] : MOONLIGHT_TIER_LABELS.free}
                 </p>
@@ -5201,7 +5232,7 @@ export default function PointsPage() {
                     d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495ZM10 5a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 10 5Zm0 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"
                     clipRule="evenodd" />
                 </svg>
-                <p className="text-[12px] font-extrabold text-red-700 uppercase tracking-wide">위험 구역 — Danger Zone</p>
+                <p className="text-[13px] font-extrabold text-red-700">회원 탈퇴 안내</p>
               </div>
 
               <div className="p-4 space-y-3">
