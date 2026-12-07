@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-07
-next: Phase 5 일관성과 마감
+next: Phase 5 일관성과 마감 — "Phase 5 진행" 절의 남은 일부터
 ---
 
 # 꿀꿀 운세 서비스 완성 (두 공간의 차별화 · 구매 여정 · 결제 후 전달 · 상세 · 마감)
@@ -274,6 +274,41 @@ next: Phase 5 일관성과 마감
   - `signature-detail-chapters.test.mjs` 가 편집형 상세 순서(마스터 위치·원칙 위치·18장 접힘)를 고정한다. 순서를 바꾸면 같이 고친다(feature-visual-details 만 돌리면 놓친다)
   - Bash 도구가 `\\` 를 한 겹 벗긴다 — 정규식이 든 패치는 `[0-9]` 처럼 백슬래시 없는 형태로
   - 시트(pvw-visual)는 `#tilePvwPremiumBlock` 을 항상 숨긴다. 그래서 결제 안내가 없는 시트에서 `#tilePvwPriceSec` 은 빈 칸이 된다
+
+## Phase 5 진행 (2026-12-07, 중간 기록 — 끝나면 "Phase 5 결과" 로 바꾼다)
+
+- 시작 SHA `95066ea09a`. 지금까지 커밋
+  - `df5c5f535f`·`939fc2c454`·`153ca356ea`: "전문가 상담" 상품명·라벨 정리(소스 536→341, 미러 566→110; 남은 것 = 설명문·검색 키). 남은 라벨 `SiteFooterHub.jsx:116`("운명의 업 전문가 상담"), `lib/brand/service-guide-webtoon.mjs:14`, 결정 대기 `lib/records/service-registry.js:50`("사주 전문가 상담")
+  - `b2865aaf77`: FUN FORTUNES 제거(index.html CSS ::before)
+  - `41b8c18b32`: C4 푸터 — 기업·개발자(API) 링크를 사업자 정보 뒤로(app/page.js·SiteFooterHub·index.html)
+  - `5dc0823341`: E4 하단 내비 — 셸 114→102px(손잡이 줄 44·탭 44·하단 12+safe·테두리 2, 폴백 두 곳 102 동일), App Router 손잡이 16→44px(바 92→108px, 대가로 보고)
+- 미커밋: `app/components/account/AccountStateCard.tsx`·`.module.css`(상태 문장 1 + 행동 1 공용 카드, tone garden|moon|night, 대비 주석 포함). 아직 import 없음
+- impeccable critique 종합(변경 전): 휴리스틱 21/40. A·B 는 격리 서브에이전트로 돌렸다
+  - P1: `/points/` 첫 프레임에 계정 상태 없음(교환소가 먼저, 로그아웃에도 로더 4개, 오류와 "확인 중" 동시)
+  - P1: 상점 헤더 채움 버튼 2개, 이용권 범위 모순("어디서나" vs 작은 꿀단지 "영냥이 대상 아님"), 조건 첫 줄이 생선 개수
+  - P1: 로그인·가입이 출발지 무시(영냥이에서 와도 네오 보라)
+  - P2: 이력·보관함·영냥이 보관함 상태 위치(영냥이 오류가 고객센터 아래, 이력은 후기 배너가 첫 뷰·오류 2번, 빈 보관함에 검색·칩이 먼저)
+  - P2: App Router 손잡이 16px
+  - detector: TSX 1건(`PointsClient.tsx:4745` animate-bounce), 브라우저 /points/ 42요소(계정 카드 slate-400 2.5:1 라벨 5건 실제), /records/·영냥이 보관함 본문 0
+  - 스냅샷 `.impeccable/critique/` 저장은 저장소 산출물이 생겨 건너뜀. impeccable 스킬 UPDATE_AVAILABLE(v3.9.1→v4.13.2) — 서브에이전트라 묻지 못함, 최종 보고에 적는다
+- 5-4 paid-gate-auditor 사전 판정 **GO-with-conditions**
+  1. 순서는 바꾸지 않는다. `#moonlight-plans` 는 `authReady` 와 `ownedPacks!=="loading"` 뒤 해시가 그대로면 한 번만 다시 스크롤(보유자가 구매 카드를 먼저 보는 위험, `payment-gating.md:248`)
+  2. 영냥이 전용 이용권은 판매 0(`SERVICE_PACK_SALE_IDS=[]`) → 그룹을 만들지 않는다. 제목 하나 "꿀꿀운세와 영냥이 어디서나 쓰는 꿀단지"(copy 객체 + en·ja·zh-CN·zh-TW). PointsClient 금지 문자열: "두 사이트 공통", "꿀꿀운세 이용권", "프로필 최대"
+  3. 칩은 `reachable` 만 렌더, 비면 `<ul>` 생략. `passFishCoverage` 호출 유지, `copy.passReachNone` 유지, `lg:grid-cols-4` 유지. `단건 결제 기준 이용 가치 <s>{formatWon(comparison.paidValueKRW + …` 줄·`comparison`·`lowerTierBlocked`/`ctaDisabled` 식은 글자 그대로(`pass-light-status.test.mjs:114-124`)
+  4. "자세한 조건" 첫 줄 = `openEndedPassLabel(lang)`("기간 제한 없음 · 자동 갱신 없음"). 30일(월정석)·90일(옛 영냥이)·"한도 소진 시 종료"(폐기) 금지
+  5. 상담 방법 가이드 공개 URL 없음 → 실제 있는 `/consultation-samples/` 또는 `/ggulggul/#home-consultation-methods` 로 링크
+  - 커밋 전: `node --test __tests__/ui/pass-consolidation-shop.test.mjs __tests__/ui/pass-light-status.test.mjs __tests__/ui/pass-fish-coverage.test.mjs __tests__/ui/points-shop-request-budget.static.test.js`, `npm run verify:pass-tier-policy`·`verify:billing-pass-policy`·`verify:checkout-pass-card`·`verify:portone-single-payment`·`verify:overseas-payment-notice`·`verify:payment-freeze`·`check:payment`
+- 남은 일(묶음)
+  - [ ] 계정 3상태(AccountStateCard): /points/(로그아웃 = 히어로 + 카드 하나, 계정 설정 절은 로그인 때만, 탈퇴 유지), /points/history/(401 은 화면 안 로그인 카드, 후기 배너는 아래로), /records/(대비 1.08:1, 빈 상태 "첫 권을 채워 보세요"), 영냥이 보관함(머리 안, 빈 상태 "첫 질문을 남겨 보세요") + 이 파일들의 금지어(ACCOUNT·콘텐츠 가치 단위·가격 산정 전용·Danger Zone·HONEY JAR PASS)
+  - [ ] 톤: AuthShell 표면(next 가 /yeongnyangi/ → yn 밤, 그 밖 기존 유지 범위는 결과 절에), /points/?context=yeongnyangi → night 카드. 금지어 Show/Hide → copy 키, "Code Destiny 로그인"(FortuneHome·ServiceNavigation), 남은 "전문가 상담" 라벨 2곳
+  - [ ] 신뢰 문장 founder.detailTrust → 사주·명리 상품만
+  - [ ] 5-4 상점(단독 커밋, 위 조건)
+  - [ ] D3 확인만, after 캡처 4폭 + visual-checker 12화면, touch-targets·mobile-routes·대비, impeccable audit·polish, 결제 verify 4종, check:fast, sitemap 서명 커밋, push
+- 함정(이번에 밟은 것)
+  - `npm run sync:public` 은 index.html 의 OG `?v=build-…` 해시·생성 패널 데이터도 갱신한다(생성물이라 같이 커밋). `public/styles/mobile-bottom-nav.css` 도 미러다
+  - `verify:mobile-bottom-nav-clearance` 는 HEAD(변경 전)에서도 "하단 고정 UI 0건"으로 실패한다 — 기존 결함, 범위 밖
+  - 캡처: `node .tmp/service-completion/phase5/scripts/p5-accounts.mjs <label> [widths] [only]`(phase0 walklib 재사용, mock dev 23417). Next 개발 배지 "N" 이 "홈" 탭을 가린다
+  - index.html 한 파일에 관심사가 섞이면 `git diff -U0` 를 hunk 별로 나눠 `git apply --unidiff-zero` 로 한 묶음씩 커밋(`.tmp/.../split-index.mjs`)
 
 ## 설계
 
