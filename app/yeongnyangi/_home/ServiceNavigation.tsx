@@ -37,7 +37,7 @@ export default function ServiceNavigation() {
     <div className="service-navigation__links">
       <nav aria-label="영냥이 서비스 연결">
         {mainServiceLinks.map(link => <a key={link.label} href={link.href}>{link.label}</a>)}
-        <a href={login}>Code Destiny 로그인</a>
+        <a href={login}>로그인</a>
       </nav>
       <nav aria-label="법적 안내">
         {legalLinks.map(link => <a key={link.label} href={link.href}>{link.label}</a>)}
