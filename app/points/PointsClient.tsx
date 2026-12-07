@@ -4826,10 +4826,10 @@ export default function PointsPage() {
       {/* ── 결제 성공 StarBurst 이펙트 ───────────────────────────── */}
       {showStarBurst && (
         <div className="pointer-events-none fixed inset-0 z-[90]" aria-hidden="true">
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-5xl animate-ping">💰</div>
-          <div className="absolute left-[42%] top-[44%] text-2xl animate-pulse">✨</div>
-          <div className="absolute left-[57%] top-[43%] text-3xl animate-bounce">🐷</div>
-          <div className="absolute left-[49%] top-[57%] text-2xl animate-ping">💰</div>
+          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-5xl motion-safe:animate-ping">💰</div>
+          <div className="absolute left-[42%] top-[44%] text-2xl motion-safe:animate-pulse">✨</div>
+          <div className="absolute left-[57%] top-[43%] text-3xl motion-safe:animate-bounce">🐷</div>
+          <div className="absolute left-[49%] top-[57%] text-2xl motion-safe:animate-ping">💰</div>
         </div>
       )}
 
