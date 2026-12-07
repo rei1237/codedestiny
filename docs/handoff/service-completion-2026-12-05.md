@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-07
-next: Phase 6 신뢰 요소와 카탈로그
+next: Phase 6 push 보류 해제 판단(직전 push ce52522842 의 새 red 2건 — PR CI 는 c45669469e 로 고침, Shadow 는 재실행 결과 확인) → fetch·rebase·sync:public·check:pre-push·push → main CI 확인 → 운영 배포(승인됨, 오케스트레이터) → 운영 반영 확인 → §12 최종 보고 → 워크트리 배수 → status: done
 ---
 
 # 꿀꿀 운세 서비스 완성 (두 공간의 차별화 · 구매 여정 · 결제 후 전달 · 상세 · 마감)
@@ -51,7 +51,7 @@ next: Phase 6 신뢰 요소와 카탈로그
    - B 는 `page.route` 주입 + `page.clock` 으로 띄운다. 못 띄운 칸은 "화면 미검증"으로 적는다. 스크린샷 판정은 `visual-checker` 에게 보낸다.
    - 두 파일을 합쳐 `docs/ux-audit/2026-12-05-service-completion-phase0.md` 로 커밋하고, 사용자에게 방향·성공 기준·아래 "사용자에게 물을 것"을 한 번에 짧게 공유한 뒤 기다리지 않고 진행한다.
 2. **첫 push — 끝남(2026-12-06, `2dabefcf3c..629e79a6b2`).** 아래는 기록용. UI 를 고치기 전에 지금까지의 커밋을 올려 main CI 로 확인한다. `docs/CURRENT_DEV_BASELINE.md` 의 `Last curated` 가 2026-11-23 이라 2026-12-08 부터 `verify:doc-freshness` 가 실패하므로 날짜를 먼저 올린다. 순서: `git fetch origin` → rebase → `npm run sync:public`(미러가 낡았으면 커밋) → `npm run check:pre-push` → `git push origin HEAD:main`. `npm run check:payment` 는 이 워크트리에서 `verify:fusion-coverage` 가 `lib/fusion-council/*.generated.mjs` 의 CRLF 체크아웃 때문에 실패해 뒤 단계가 안 돈다(이 작업의 변경과 무관, 우회 금지) — 재발 방지 3커밋의 전체 게이트는 **main CI 로만 확인된다(미검증)**.
-3. ~~Phase 1 나머지(상태 문구 한 벌, 약속 문장 상수화)~~ 끝남(39d100f0ab·c3b761d767·a0ee5411c4, "Phase 1 결과" 절) → ~~Phase 2~~ 끝남("Phase 2 결과" 절) → ~~Phase 3~~ 끝남("Phase 3 결과" 절) → ~~Phase 4~~ 끝남("Phase 4 결과" 절) → ~~Phase 5~~ 끝남("Phase 5 결과" 절) → **Phase 6**. 화면 기준선이 끝났으니 이때부터 UI 소스를 고쳐도 된다.
+3. ~~Phase 1 나머지(상태 문구 한 벌, 약속 문장 상수화)~~ 끝남(39d100f0ab·c3b761d767·a0ee5411c4, "Phase 1 결과" 절) → ~~Phase 2~~ 끝남("Phase 2 결과" 절) → ~~Phase 3~~ 끝남("Phase 3 결과" 절) → ~~Phase 4~~ 끝남("Phase 4 결과" 절) → ~~Phase 5~~ 끝남("Phase 5 결과" 절) → ~~Phase 6~~ 끝남("Phase 6 결과" 절) → **최종 push·배포·§12 보고·배수**. 화면 기준선이 끝났으니 이때부터 UI 소스를 고쳐도 된다.
 
 ### 사용자에게 물을 것 (Phase 0 공유 때 한 번에)
 
@@ -87,7 +87,7 @@ next: Phase 6 신뢰 요소와 카탈로그
 - [x] Phase 3 구매 동선 — cce35d590c 출생 입력 · dfea2d131a 로그인 벽 · 6890617f93 연애 비책 STEP 버그 · 7875bf0726 시트 3화면 요약 · 87964a2da1 폼 첫 2화면 · bca0c85ebf 결제 이름(단독, 감사 PASS) · 1b10a8204c "전문가 상담" 제거 · c20fe25e51 사이트맵 · e19257d17b 보관함·히어로 이름(2026-12-07). 입력 보존 1/6 → 6/6, +α 0, 이름 불일치 약 16 → 5. "Phase 3 결과" 절
 - [x] Phase 4 상세 표준 — 45f4abc36d 영냥이 장 수 8/14/19/30/35/45 · ea33cbb0f3·38caa603ab B2(단독, 감사 조건부 PASS) · e5b0d4bee5 textCard · 825ec56b2a 꿀꿀 틀 ①~⑨·B3·B4·B7 · 340773afd0 B1 · 170ff1fb4f 영냥이 틀 ①~⑧ · 9d3d62050c·9b23f87e8b B6 · adaa46a08c·2833ffdc0d 초융합 폼 2화면 · bd4c191088·1eed376bf7 시트 3화면 · 사이트맵 7fbcb09a2f·b98ebc955d(2026-12-07). 시트 390 2,113~2,505(3화면 안), 초융합 첫 입력 1,700 → 1,600, 신년 빈 패널 460 → 208. "Phase 4 결과" 절
 - [x] Phase 5 일관성과 마감 (5-4 이용권 상점은 RED, 단독 커밋) — "Phase 5 결과" 절, 5-4 = `2301a94a8c`(rebase 전)
-- [ ] Phase 6 신뢰 요소와 카탈로그
+- [x] Phase 6 신뢰 요소와 카탈로그 — 4b9abbcc38 후기 10개 기준 · 2b49dd440e 운영진이 고른 상담 · 5ce2c5cc81 가격 범위 · 53cd1095fe 기본 보기 14개 · c24a0f419b 고민 칩 주 분류 · 756581c62c sitemap(rebase 전). 시트 기본 카드 24→14·칩 31→9·스크롤 높이 390 11615→7775, 5초 차이 3/3 유지("Phase 6 결과" 절)
 - [x] Phase 7 열린 일 정리 (1202ec87ed)
 - [ ] 최종 보고(지시서 §12 의 8항목) · 워크트리 배수 · 스크래치 삭제 · 이 문서 `status: done`
 
@@ -359,6 +359,66 @@ next: Phase 6 신뢰 요소와 카탈로그
   - `verify:mobile-bottom-nav-clearance` 는 HEAD(변경 전)에서도 "하단 고정 UI 0건"으로 실패한다 — 기존 결함, 범위 밖
   - 캡처: `node .tmp/service-completion/phase5/scripts/p5-accounts.mjs <label> [widths] [only]`(phase0 walklib 재사용, mock dev 23417). Next 개발 배지 "N" 이 "홈" 탭을 가린다
   - index.html 한 파일에 관심사가 섞이면 `git diff -U0` 를 hunk 별로 나눠 `git apply --unidiff-zero` 로 한 묶음씩 커밋(`.tmp/.../split-index.mjs`)
+
+## Phase 6 결과 (2026-12-07, 신뢰 요소와 카탈로그 — 표시만)
+
+- 시작 SHA `ce52522842`. 커밋(rebase 전 SHA)
+  - `4b9abbcc38` 결정 2 — 공개 후기 10개 기준 `REVIEW_SUMMARY_MIN_COUNT`(js/review-public-contract.mjs)를 홈 후기(js/public-reviews.mjs)·ReviewProof·/reviews/ 가 같이 쓴다. 0건 사실 안내, 1~9건 본문만, 10건 이상 원래 표시(평균·개수). "작성 보상(월정석) 지급 후기" 라벨 유지
+  - `2b49dd440e` 결정 3 — 실제 판매 순위 자리가 3개(`POPULAR_TOP5_MIN_SALES_ROWS`) 미만이면 제목 "운영진이 고른 상담", 순위 숫자·"추천" 꼬리표 없음(ol→ul). 3개 이상이면 원래 TOP5. aria(PopularTop5.tsx·정적 셸 생성기)·verify-popular-top5-contrast(3모드, 1506측정 미달 0) 동기화. 분석용 rank·source 는 유지
+  - `5ce2c5cc81` 결정 6 가격 칩 금액 범위 — "가벼운 2,000원 미만 / 보통 2,000~4,000원 / 든든한 4,000~8,000원 / 프리미엄 8,000~20,000원 / 최고가·이용권 20,000원 이상". 경계는 `PRICE_EDGES` 배열 하나를 bucketOfWon 과 같이 읽는다
+  - `53cd1095fe` 결정 6 기본 보기 — 검색·필터·지역·정렬이 없을 때 대표 상담(badge "대표" 7 + roles recommended 인 초융합 1) + 인기 무료(roles quick 6) = 14개만, 나머지는 "전체 보기 (88)" 버튼 뒤. 펼치면 앞 카드는 제자리·새 첫 카드로 초점(preventScroll)·세션 저장, 초기화하면 다시 접힘. 삭제 없음(검색·필터·펼친 목록에 88개 전부)
+  - `c24a0f419b` 결정 6 D1 — 고민 칩 한 줄이 주 분류(먼저, 늘 보임). 방식·가격은 "방식·가격으로 좁히기" 접힌 패널 안, 고른 수 배지, 저장된 방식·가격 복원 시 펼침. 필터 기능 삭제 없음
+  - `756581c62c` sitemap 서명
+- 결정 4: 확인만 — app/page.js 160 신뢰 줄(founder.byline) → 162 `<HomeMoonlitEntry />` → 164 PopularTop5. 변경 없음
+- 가정(보고용): "대표" = badge "대표" 또는 roles recommended(홈 대표 상담 섹션과 같은 기준이라 badge 가 "최종 판정"인 초융합 포함, Phase 0 N2). "인기 무료" = roles quick(무료 운세는 판매 집계가 없음)
+- 현재 운영 데이터(GET 읽기 전용, 2026-12-07) 기준 표시
+  - 꿀꿀 홈 후기 2개 → 본문 카드만. 영냥이 홈 후기·결정 지점 후기 7개 → 본문 카드만(전에는 3개 이상이라 평균·개수 표시)
+  - /reviews/ 9개 → "후기가 10개 모이면 평균 별점을 함께 보여드릴게요…" 한 줄, 평균·별 분포 없음
+  - 인기 상담 sales 2자리 → "운영진이 고른 상담", 순위 숫자 없음(/·/ggulggul/ 4폭)
+  - 연애 비책·인생의 책·신년운세 ReviewProof 구매 인증 0건 → 사실 안내(변화 없음)
+  - visual-checker: 신뢰 요소 요소 캡처 17장 PASS, /reviews/ 안내 2장 PASS
+- E5 재측정(같은 조건 `.tmp/service-completion/phase6/scripts/e6.mjs`, mock dev 23417)
+
+  | 폭 | /ggulggul/ 노드 전→후 | 높이 | 시트 기본 카드 | 보이는 칩 | 시트 스크롤 높이 전→후 |
+  |---|---|---|---|---|---|
+  | 360 | 4378→4363 | 6748 그대로 | 24→14 | 31→9 | 11494→7654 |
+  | 390 | 4378→4363 | 6662 그대로 | 24→14 | 31→9 | 11615→7775 |
+  | 430 | 4378→4363 | 6643 그대로 | 24→14 | 31→9 | 11793→7953 |
+  | 1280 | 6887→6872 | 6969 그대로 | 24→14 | 31→9 | 4896→3684 |
+
+  - 시트를 연 뒤 문서 노드 390: 4839→4733. 결과 첫 카드 시작 위치 모바일 −60px, 1280 −113px(visual-checker). 전부 펼친 88개 상태는 전후 비슷(5466→5457 노드)
+  - visual-checker 시트 16장: 360·390·1280 PASS, 430 조건부 PASS("전체 보기" 버튼 아래쪽이 캡처 프레임 밖이라 c 항목만 판정 불가). 가격 범위 글자 대비 7.7~8.0:1, 건수 4.9~5.1:1
+- 5초 표 최종(390, `.tmp/service-completion/phase6/cap/final5/`, visual-checker)
+
+  | 경로 | 무엇 | 첫 행동 | 다른 공간과 차이 | 가격·신뢰 단서 | 종합 |
+  |---|---|---|---|---|---|
+  | / | 예 | 예(두 카드) | 예 | 일부(영냥이 "1만 원부터"만, 첫 방문 화면은 쿠키 배너가 신뢰 줄을 가림) | PASS |
+  | /ggulggul/ | 예 | 예("나에게 맞는 상담 찾기") | 예 | 아니오(첫 화면에 가격·신뢰 없음) | 라 항목만 미달 |
+  | /yeongnyangi/ | 예 | 예("내 고민 분야 고르기") | 예 | 배너 닫으면 예(10,000원부터·명리학자 신뢰 줄) | PASS |
+
+  - Phase 2 기준(5초 안에 차이가 읽힘)은 3/3 유지. 첫 화면 가격·신뢰는 추가 관찰이며 /ggulggul/ 은 이번 범위(표시만)에서 손대지 않았다
+- 검증
+  - `node --test`: home-service-finder·home-catalogue-coverage·home-direct-feature-links 59 PASS, review-proof·public-reviews·review-consent-flow·popular-top5 PASS
+  - `verify:krw-copy-canonical` PASS, `verify-home-service-registry` OK, `verify-all-fortunes-journey` 375·390·430·1280 OK(기본 14·전체 보기 24·D1 패널)
+  - check:fast(critical 34단계, base ce52522842): exit 0 — jest 538 스위트 9663 PASS(1 skip), typecheck·lint·결제 verify 전부 통과
+  - touch-targets(load 대기 사본, 360·390): /ggulggul/ 미달 0. / 1건·/yeongnyangi/ 4건·/reviews/ 1종은 기존 링크(founder 줄은 Next 개발 배지 겹침, 영냥이 신뢰 줄 링크 높이 26~27, ContentIntegrityNote 류 밑줄 링크) — 이번 변경 영역 아님
+  - mobile-routes(360·390, inset 0·47): OF-C 0. OF-A 는 장식 레이어(cd-atmos, MasterMotion 마퀴)뿐
+  - SEO: 정적 셸 3개 title·description·robots·canonical·H1 동일, /reviews/ 는 noindex·AggregateRating 없음, sitemap 서명 단독 커밋
+- 함정(이번에 밟은 것)
+  - verify-krw-copy-canonical 은 `/* … */` 블록 주석 줄도 문구로 읽는다(`//`·`*`·`/*`로 시작하는 줄만 건너뜀). 주석에 "8,000원" 을 쓰면 실패 → 단위 없이 적는다
+  - jsdom 창의 배열(`window.__cdServiceRegistry.filter`)과 node 배열은 deepStrictEqual 이 다르다고 본다 → `[...arr]`로 옮겨 비교
+  - 요소 위치로 스크롤한 뒤 page.screenshot 은 스크롤이 초기화돼 엉뚱한 곳을 찍었다 → `locator.screenshot()`(요소 캡처)
+  - measure-touch-targets 는 `networkidle` 대기라 next dev(HMR)에서 60초 타임아웃 → load 대기 사본으로 쟀다(사본은 지움)
+  - `scripts/design/verify-home-funnel.cjs` 는 AF 구간 전 assertEssentials(`.cd-picker-tabs` hidden)에서 실패한다 — package.json·CI 미배선, 이번 변경과 무관(범위 밖)
+- **push 보류(2026-12-07)**: 직전 push `ce52522842`(Phase 5)의 main CI 에 새 red 2건 — 지시("새 red 면 멈추고 보고")대로 Phase 6 커밋을 push 하지 않았다
+  - PR CI(run 47748247849) Critical checks › "Verify Toss miniapp and offline platform contracts": `apps/toss/test/records-{access,recheck,refresh}.test.mjs` 가 RecordsClient 를 esbuild mock 경계로 묶는데, Phase 5 `1b429c9a31` 이 들인 `@/app/components/account/AccountStateCard`(default + `accountLoginHref`)를 경계가 몰라 빌드 실패. 이전 push 들은 success. **고침 `c45669469e`**(테스트 경계에 같은 마크업 스텁 + 오류 문장 기대 errorLead→errorState). 로컬 3/3 PASS. 토스 전체 `node --test test/*.test.mjs` 1826 중 실패 3은 워크트리에 apps/toss node_modules(`@apps-in-toss/web-framework`)가 없어서다 — CI 에서는 이 3개가 실패 목록에 없었다
+  - Yeongnyangi Browser Shadow(run 47748247917): chromium 시나리오는 foreign-order 까지 전부 PASS 뒤 `ProtocolError: Page.handleJavaScriptDialog … session closed`(페이지가 닫힐 때 뜬 대화상자를 Playwright 가 닫으려다 난 미처리 예외)로 프로세스가 죽었다. 경합으로 보인다(추정). 실패 job 만 1회 재실행을 걸었다(attempt 2) — 결과 확인 필요
+  - Paid Flow Gates·Business Identity Gate·Main drift watchdog success. Secret Scan·AI Locale Gate 는 알려진 red
+- 남은 것·범위 밖
+  - /reviews/ 상품 필터 칩의 개수 "(1)·(7)"은 그대로 뒀다(탐색용 개수, 요약 강조가 아님). 10개 미만에서 숨길지는 사용자 결정
+  - 영냥이 결정 지점 ReviewProof 는 모바일 폭 캡처에서 20초 안에 보이지 않았다(1280 만 확인)
+  - AF 칩 높이는 모바일 40px(기존 설계, 44 미만) — 이번에 바꾸지 않음
+  - /ggulggul/ 첫 화면 가격·신뢰 단서 없음(5초 표 라 항목)
 
 ## 설계
 
