@@ -854,6 +854,10 @@ type PointsPageCopy = {
   /** 이용권 카드의 라이트 운세 줄. */
   passLightLine: (count: number, amount: string) => string;
   passCommonLine: (count: number) => string;
+  /** 이용권 카드 묶음 제목. 판매 중인 영냥이 전용 이용권이 없어(SERVICE_PACK_SALE_IDS=[]) 묶음은 하나다. */
+  passGroupTitle: string;
+  /** 상점 머리의 상담 방법 안내 링크(Tertiary). */
+  passMethodsLink: string;
   passConsultLimit: (amount: string) => string;
   passReachNone: string;
   passReachFish: (fish: string) => string;
@@ -924,7 +928,10 @@ const POINTS_PAGE_COPY: Record<LoadingLocale, PointsPageCopy> = {
     defaultMemberName: "회원",
     periodLabel: "기간 제한 없음",
     passTerminationNote: "상담 한도를 다 써도 이용권은 유지되고 라이트 운세를 계속 이용할 수 있습니다. 다시 구매하면 새 상담 한도로 시작합니다. 이용 가능한 가장 낮은 상담 금액보다 남은 한도가 적으면 상담 한도가 소진됩니다. 이때 다시 구매하면 남은 한도는 이월되지 않습니다.",
-    passCommonLine: (count) => `모든 꿀단지 공통: 라이트 운세 ${count}종 무제한 · 꿀꿀운세와 영냥이 어디서나 · 기간 제한 없음`,
+    // 영냥이 범위는 등급마다 다르다(작은 꿀단지는 대상 아님) — "모든 꿀단지 공통"에 넣지 않는다. 정본 pass-fish-coverage.js
+    passCommonLine: (count) => `모든 꿀단지 공통: 라이트 운세 ${count}종 무제한 · 기간 제한 없음 · 영냥이 상담 범위는 꿀단지마다 달라요`,
+    passGroupTitle: "꿀꿀운세에서 쓰고, 등급에 따라 영냥이 상담까지 쓰는 꿀단지",
+    passMethodsLink: "상담 방법과 결과 예시 보기",
     passConsultLimit: (amount) => `상담 한도 ${amount}`,
     passReachNone: "영냥이 상담은 대상이 아니에요",
     passReachFish: (fish) => `영냥이 ${fish}까지`,
@@ -1059,7 +1066,9 @@ const POINTS_PAGE_COPY: Record<LoadingLocale, PointsPageCopy> = {
     defaultMemberName: "Member",
     periodLabel: "No time limit",
     passTerminationNote: "Even after the consultation allowance is used up, the pass stays active and Light Readings remain available. Buying again starts a new consultation allowance. When the remaining allowance is below the lowest eligible consultation price, it is considered used up. That remainder does not carry over if you buy again.",
-    passCommonLine: (count) => `Every Honey Jar includes ${count} Light Readings with no use limit · Works on both Ggulggul and Yeongnyangi · No expiry`,
+    passCommonLine: (count) => `Every Honey Jar includes ${count} Light Readings with no use limit · No expiry · Yeongnyangi coverage differs by jar`,
+    passGroupTitle: "Honey Jars for Ggulggul, reaching Yeongnyangi consultations by tier",
+    passMethodsLink: "See how consultations work and sample results",
     passConsultLimit: (amount) => `Consultation allowance ${amount}`,
     passReachNone: "Yeongnyangi consultations are not included",
     passReachFish: (fish) => `Yeongnyangi up to ${fish}`,
@@ -1201,9 +1210,9 @@ const POINTS_PAGE_COPY: Record<LoadingLocale, PointsPageCopy> = {
   ms: null as unknown as PointsPageCopy,
 };
 
-POINTS_PAGE_COPY.ja = { ...POINTS_PAGE_COPY.en, passCommonLine: (count) => `すべてのパス共通: ライト占い${count}種を回数制限なし · 꿀꿀 운세とヨンニャンイのどちらでも · 期間制限なし`, passConsultLimit: (amount) => `相談上限 ${amount}`, passReachNone: "ヨンニャンイの相談は対象外です", passReachFish: (fish) => `ヨンニャンイ ${fish}まで`, passReachFusion: (assorted, omakase) => `ヨンニャンイ ${assorted}・${omakase}まで`, passCount: (fish, count) => `${fish} ${count}回`, passCountsLine: (counts) => `1種類だけ使う場合 ${counts}`, passDetails: "詳しい条件", passBackToConsultation: "この相談に戻る", defaultUserName: "ユーザー", defaultMemberName: "会員", periodLabel: "期間制限なし", passTerminationNote: "相談上限を使い切ってもパスは維持され、ライト占いは引き続き利用できます。再度購入すると新しい相談上限で始まります。 残額が対象の相談の最低料金を下回ると、相談枠は消化済みとなります。この状態で再購入しても残額は繰り越されません。", passLightLine: (count, amount) => `ライト占い${count}種を回数制限なし · 現在有料の占いだけで${amount}相当`, passAlt: "はちみつ壺利用券", closeLabel: "閉じる", passCycleAria: "今回の利用券の利用上限", passCycleTitle: "今回の利用券の利用上限", passCycleSummary: (spent, cap) => `${spent} / ${cap} 利用`, passCycleRemaining: (remaining) => `残り ${remaining}`, subscriptionPaymentChoiceTitle: "はちみつ壺利用券の決済方法を選択", passWonOnlyNotice: "利用券はウォン単発決済でのみ購入できます。", passConditionsTitle: "利用券の条件", giftActivationNotice: "サーバー決済確認後にギフトリンクを作成でき、受取人がログインして受け取った日から利用券が有効になります。", selfActivationNotice: "決済完了と同時にアカウントで有効化され、利用期間の定めなく維持されます。相談上限を使い切ってもライト占いは引き続き利用できます。", passWonOnlyActivationNotice: "利用券はウォン単発決済でのみ有効化でき、月精石では購入できません。", monthlyStoneNotUsableForPass: "保有している月精石は利用券の購入に使用できません。月精石自体は購入・チャージや現金払い戻しができず、各付与分は付与日から30日間のみ有効で未使用分は消滅します。", giftPendingRefundNotice: "未受領のギフトは既存の払い戻し規定に従って払い戻し審査を依頼できます。受領済みのギフトは運営確認が必要です。", passRefundWindowNotice: "ウォンで決済された利用券は、有料機能利用前であれば決済日から7日以内に払い戻しを申請でき、利用権の特典利用が開始された部分は払い戻しが制限される場合があります。", refundPolicyLinkLabel: "払い戻し規定の詳細を見る", giftPrepareLegend: "運命のギフトを準備する", giftNoAccountNotice: "受取人のアカウント情報なしでギフトリンクを送ることができます。", giftSenderNameLabel: "送り主の名前(任意)", giftRecipientNameLabel: "受取人の名前(任意)", giftMessageLabel: "ギフトメッセージ(任意)", giftGuidanceSummaryLabel: "ギフトの受け取り・利用・払い戻し案内", contentValueWonNotice: "コンテンツの価値はウォンで表示され、安全な決済ウィンドウで決済します。" };
-POINTS_PAGE_COPY["zh-CN"] = { ...POINTS_PAGE_COPY.en, passCommonLine: (count) => `所有蜜罐通用：${count}种轻量运势不限次数 · 꿀꿀 운세与灵喵均可使用 · 不限期限`, passConsultLimit: (amount) => `咨询额度 ${amount}`, passReachNone: "不适用于灵喵咨询", passReachFish: (fish) => `灵喵可用至${fish}`, passReachFusion: (assorted, omakase) => `灵喵可用至${assorted}、${omakase}`, passCount: (fish, count) => `${fish} ${count}次`, passCountsLine: (counts) => `只用一种鱼时：${counts}`, passDetails: "详细条件", passBackToConsultation: "返回本次咨询", defaultUserName: "用户", defaultMemberName: "会员", periodLabel: "不限期限", passTerminationNote: "咨询额度用完后，通行证仍然保留，轻量运势可继续使用。重新购买将以新的咨询额度开始。 剩余额度低于适用咨询的最低价格时，视为额度用尽。此时重新购买，剩余额度不会结转。", passLightLine: (count, amount) => `${count}种轻量运势不限次数 · 仅计目前收费的运势，价值${amount}`, passAlt: "蜜罐通行证", closeLabel: "关闭", passCycleAria: "本次通行证的使用额度", passCycleTitle: "本次通行证使用额度", passCycleSummary: (spent, cap) => `已使用 ${spent} / ${cap}`, passCycleRemaining: (remaining) => `剩余 ${remaining}`, subscriptionPaymentChoiceTitle: "选择蜜罐通行证的支付方式", passWonOnlyNotice: "通行证仅支持韩元单笔支付购买。", passConditionsTitle: "通行证条件", giftActivationNotice: "服务器确认支付后即可生成礼物链接,通行证从接收人登录领取当天起生效。", selfActivationNotice: "支付完成后立即在账户中激活,不设使用期限。咨询额度用完后,轻量运势仍可继续使用。", passWonOnlyActivationNotice: "通行证仅可通过韩元单笔支付激活,无法使用月精石购买。", monthlyStoneNotUsableForPass: "您持有的月精石无法用于购买通行证。月精石本身无法购买、充值或兑换现金,每笔发放自发放之日起仅30天内有效,未使用部分将失效。", giftPendingRefundNotice: "未领取的礼物可依据现行退款政策申请退款审核。已领取的礼物需要运营方确认。", passRefundWindowNotice: "以韩元支付的通行证可在付费功能使用前、自付款日起7天内申请退款,通行证权益已开始使用的部分退款可能受限。", refundPolicyLinkLabel: "查看退款政策详情", giftPrepareLegend: "准备命运之礼", giftNoAccountNotice: "无需接收人的账户信息即可发送礼物链接。", giftSenderNameLabel: "赠送人姓名(选填)", giftRecipientNameLabel: "接收人姓名(选填)", giftMessageLabel: "礼物留言(选填)", giftGuidanceSummaryLabel: "礼物领取、使用与退款说明", contentValueWonNotice: "内容价值以韩元显示,通过安全支付窗口完成支付。" };
-POINTS_PAGE_COPY["zh-TW"] = { ...POINTS_PAGE_COPY["zh-CN"], passCommonLine: (count) => `所有蜜罐通用：${count}種輕量運勢不限次數 · 꿀꿀 운세與靈喵皆可使用 · 不限期限`, passConsultLimit: (amount) => `諮詢額度 ${amount}`, passReachNone: "不適用於靈喵諮詢", passReachFish: (fish) => `靈喵可用至${fish}`, passReachFusion: (assorted, omakase) => `靈喵可用至${assorted}、${omakase}`, passCount: (fish, count) => `${fish} ${count}次`, passCountsLine: (counts) => `只用一種魚時：${counts}`, passDetails: "詳細條件", passBackToConsultation: "返回本次諮詢", defaultUserName: "使用者", defaultMemberName: "會員", passTerminationNote: "諮詢額度用完後，通行證仍然保留，輕量運勢可繼續使用。重新購買將以新的諮詢額度開始。 剩餘額度低於適用諮詢的最低價格時，視為額度用盡。此時重新購買，剩餘額度不會結轉。", passLightLine: (count, amount) => `${count}種輕量運勢不限次數 · 僅計目前收費的運勢，價值${amount}`, passAlt: "蜜罐通行證", closeLabel: "關閉", passCycleAria: "本次通行證的使用額度", passCycleTitle: "本次通行證使用額度", passCycleSummary: (spent, cap) => `已使用 ${spent} / ${cap}`, passCycleRemaining: (remaining) => `剩餘 ${remaining}`, subscriptionPaymentChoiceTitle: "選擇蜜罐通行證的支付方式", passWonOnlyNotice: "通行證僅支援韓元單筆支付購買。", passConditionsTitle: "通行證條件", giftActivationNotice: "伺服器確認支付後即可產生禮物連結,通行證從接收人登入領取當天起生效。", selfActivationNotice: "支付完成後立即在帳戶中啟用,不設使用期限。諮詢額度用完後,輕量運勢仍可繼續使用。", passWonOnlyActivationNotice: "通行證僅可透過韓元單筆支付啟用,無法使用月精石購買。", monthlyStoneNotUsableForPass: "您持有的月精石無法用於購買通行證。月精石本身無法購買、儲值或兌換現金,每筆發放自發放之日起僅30天內有效,未使用部分將失效。", giftPendingRefundNotice: "未領取的禮物可依現行退款政策申請退款審核。已領取的禮物需要營運方確認。", passRefundWindowNotice: "以韓元支付的通行證可在付費功能使用前、自付款日起7天內申請退款,通行證權益已開始使用的部分退款可能受限。", refundPolicyLinkLabel: "查看退款政策詳情", giftPrepareLegend: "準備命運之禮", giftNoAccountNotice: "無需接收人的帳戶資訊即可傳送禮物連結。", giftSenderNameLabel: "贈送人姓名(選填)", giftRecipientNameLabel: "接收人姓名(選填)", giftMessageLabel: "禮物留言(選填)", giftGuidanceSummaryLabel: "禮物領取、使用與退款說明", contentValueWonNotice: "內容價值以韓元顯示,並透過安全支付頁面完成付款。" };
+POINTS_PAGE_COPY.ja = { ...POINTS_PAGE_COPY.en, passCommonLine: (count) => `すべてのパス共通: ライト占い${count}種を回数制限なし · 期間制限なし · ヨンニャンイの相談範囲はパスごとに異なります`, passGroupTitle: "꿀꿀 운세で使え、等級によってヨンニャンイの相談にも使えるはちみつ壺", passMethodsLink: "相談の進め方と結果の例を見る", passConsultLimit: (amount) => `相談上限 ${amount}`, passReachNone: "ヨンニャンイの相談は対象外です", passReachFish: (fish) => `ヨンニャンイ ${fish}まで`, passReachFusion: (assorted, omakase) => `ヨンニャンイ ${assorted}・${omakase}まで`, passCount: (fish, count) => `${fish} ${count}回`, passCountsLine: (counts) => `1種類だけ使う場合 ${counts}`, passDetails: "詳しい条件", passBackToConsultation: "この相談に戻る", defaultUserName: "ユーザー", defaultMemberName: "会員", periodLabel: "期間制限なし", passTerminationNote: "相談上限を使い切ってもパスは維持され、ライト占いは引き続き利用できます。再度購入すると新しい相談上限で始まります。 残額が対象の相談の最低料金を下回ると、相談枠は消化済みとなります。この状態で再購入しても残額は繰り越されません。", passLightLine: (count, amount) => `ライト占い${count}種を回数制限なし · 現在有料の占いだけで${amount}相当`, passAlt: "はちみつ壺利用券", closeLabel: "閉じる", passCycleAria: "今回の利用券の利用上限", passCycleTitle: "今回の利用券の利用上限", passCycleSummary: (spent, cap) => `${spent} / ${cap} 利用`, passCycleRemaining: (remaining) => `残り ${remaining}`, subscriptionPaymentChoiceTitle: "はちみつ壺利用券の決済方法を選択", passWonOnlyNotice: "利用券はウォン単発決済でのみ購入できます。", passConditionsTitle: "利用券の条件", giftActivationNotice: "サーバー決済確認後にギフトリンクを作成でき、受取人がログインして受け取った日から利用券が有効になります。", selfActivationNotice: "決済完了と同時にアカウントで有効化され、利用期間の定めなく維持されます。相談上限を使い切ってもライト占いは引き続き利用できます。", passWonOnlyActivationNotice: "利用券はウォン単発決済でのみ有効化でき、月精石では購入できません。", monthlyStoneNotUsableForPass: "保有している月精石は利用券の購入に使用できません。月精石自体は購入・チャージや現金払い戻しができず、各付与分は付与日から30日間のみ有効で未使用分は消滅します。", giftPendingRefundNotice: "未受領のギフトは既存の払い戻し規定に従って払い戻し審査を依頼できます。受領済みのギフトは運営確認が必要です。", passRefundWindowNotice: "ウォンで決済された利用券は、有料機能利用前であれば決済日から7日以内に払い戻しを申請でき、利用権の特典利用が開始された部分は払い戻しが制限される場合があります。", refundPolicyLinkLabel: "払い戻し規定の詳細を見る", giftPrepareLegend: "運命のギフトを準備する", giftNoAccountNotice: "受取人のアカウント情報なしでギフトリンクを送ることができます。", giftSenderNameLabel: "送り主の名前(任意)", giftRecipientNameLabel: "受取人の名前(任意)", giftMessageLabel: "ギフトメッセージ(任意)", giftGuidanceSummaryLabel: "ギフトの受け取り・利用・払い戻し案内", contentValueWonNotice: "コンテンツの価値はウォンで表示され、安全な決済ウィンドウで決済します。" };
+POINTS_PAGE_COPY["zh-CN"] = { ...POINTS_PAGE_COPY.en, passCommonLine: (count) => `所有蜜罐通用：${count}种轻量运势不限次数 · 不限期限 · 灵喵咨询范围因蜜罐而异`, passGroupTitle: "用于꿀꿀 운세、按等级还可用于灵喵咨询的蜜罐", passMethodsLink: "查看咨询方式与结果示例", passConsultLimit: (amount) => `咨询额度 ${amount}`, passReachNone: "不适用于灵喵咨询", passReachFish: (fish) => `灵喵可用至${fish}`, passReachFusion: (assorted, omakase) => `灵喵可用至${assorted}、${omakase}`, passCount: (fish, count) => `${fish} ${count}次`, passCountsLine: (counts) => `只用一种鱼时：${counts}`, passDetails: "详细条件", passBackToConsultation: "返回本次咨询", defaultUserName: "用户", defaultMemberName: "会员", periodLabel: "不限期限", passTerminationNote: "咨询额度用完后，通行证仍然保留，轻量运势可继续使用。重新购买将以新的咨询额度开始。 剩余额度低于适用咨询的最低价格时，视为额度用尽。此时重新购买，剩余额度不会结转。", passLightLine: (count, amount) => `${count}种轻量运势不限次数 · 仅计目前收费的运势，价值${amount}`, passAlt: "蜜罐通行证", closeLabel: "关闭", passCycleAria: "本次通行证的使用额度", passCycleTitle: "本次通行证使用额度", passCycleSummary: (spent, cap) => `已使用 ${spent} / ${cap}`, passCycleRemaining: (remaining) => `剩余 ${remaining}`, subscriptionPaymentChoiceTitle: "选择蜜罐通行证的支付方式", passWonOnlyNotice: "通行证仅支持韩元单笔支付购买。", passConditionsTitle: "通行证条件", giftActivationNotice: "服务器确认支付后即可生成礼物链接,通行证从接收人登录领取当天起生效。", selfActivationNotice: "支付完成后立即在账户中激活,不设使用期限。咨询额度用完后,轻量运势仍可继续使用。", passWonOnlyActivationNotice: "通行证仅可通过韩元单笔支付激活,无法使用月精石购买。", monthlyStoneNotUsableForPass: "您持有的月精石无法用于购买通行证。月精石本身无法购买、充值或兑换现金,每笔发放自发放之日起仅30天内有效,未使用部分将失效。", giftPendingRefundNotice: "未领取的礼物可依据现行退款政策申请退款审核。已领取的礼物需要运营方确认。", passRefundWindowNotice: "以韩元支付的通行证可在付费功能使用前、自付款日起7天内申请退款,通行证权益已开始使用的部分退款可能受限。", refundPolicyLinkLabel: "查看退款政策详情", giftPrepareLegend: "准备命运之礼", giftNoAccountNotice: "无需接收人的账户信息即可发送礼物链接。", giftSenderNameLabel: "赠送人姓名(选填)", giftRecipientNameLabel: "接收人姓名(选填)", giftMessageLabel: "礼物留言(选填)", giftGuidanceSummaryLabel: "礼物领取、使用与退款说明", contentValueWonNotice: "内容价值以韩元显示,通过安全支付窗口完成支付。" };
+POINTS_PAGE_COPY["zh-TW"] = { ...POINTS_PAGE_COPY["zh-CN"], passCommonLine: (count) => `所有蜜罐通用：${count}種輕量運勢不限次數 · 不限期限 · 靈喵諮詢範圍依蜜罐而異`, passGroupTitle: "用於꿀꿀 운세、依等級還可用於靈喵諮詢的蜜罐", passMethodsLink: "查看諮詢方式與結果範例", passConsultLimit: (amount) => `諮詢額度 ${amount}`, passReachNone: "不適用於靈喵諮詢", passReachFish: (fish) => `靈喵可用至${fish}`, passReachFusion: (assorted, omakase) => `靈喵可用至${assorted}、${omakase}`, passCount: (fish, count) => `${fish} ${count}次`, passCountsLine: (counts) => `只用一種魚時：${counts}`, passDetails: "詳細條件", passBackToConsultation: "返回本次諮詢", defaultUserName: "使用者", defaultMemberName: "會員", passTerminationNote: "諮詢額度用完後，通行證仍然保留，輕量運勢可繼續使用。重新購買將以新的諮詢額度開始。 剩餘額度低於適用諮詢的最低價格時，視為額度用盡。此時重新購買，剩餘額度不會結轉。", passLightLine: (count, amount) => `${count}種輕量運勢不限次數 · 僅計目前收費的運勢，價值${amount}`, passAlt: "蜜罐通行證", closeLabel: "關閉", passCycleAria: "本次通行證的使用額度", passCycleTitle: "本次通行證使用額度", passCycleSummary: (spent, cap) => `已使用 ${spent} / ${cap}`, passCycleRemaining: (remaining) => `剩餘 ${remaining}`, subscriptionPaymentChoiceTitle: "選擇蜜罐通行證的支付方式", passWonOnlyNotice: "通行證僅支援韓元單筆支付購買。", passConditionsTitle: "通行證條件", giftActivationNotice: "伺服器確認支付後即可產生禮物連結,通行證從接收人登入領取當天起生效。", selfActivationNotice: "支付完成後立即在帳戶中啟用,不設使用期限。諮詢額度用完後,輕量運勢仍可繼續使用。", passWonOnlyActivationNotice: "通行證僅可透過韓元單筆支付啟用,無法使用月精石購買。", monthlyStoneNotUsableForPass: "您持有的月精石無法用於購買通行證。月精石本身無法購買、儲值或兌換現金,每筆發放自發放之日起僅30天內有效,未使用部分將失效。", giftPendingRefundNotice: "未領取的禮物可依現行退款政策申請退款審核。已領取的禮物需要營運方確認。", passRefundWindowNotice: "以韓元支付的通行證可在付費功能使用前、自付款日起7天內申請退款,通行證權益已開始使用的部分退款可能受限。", refundPolicyLinkLabel: "查看退款政策詳情", giftPrepareLegend: "準備命運之禮", giftNoAccountNotice: "無需接收人的帳戶資訊即可傳送禮物連結。", giftSenderNameLabel: "贈送人姓名(選填)", giftRecipientNameLabel: "接收人姓名(選填)", giftMessageLabel: "禮物留言(選填)", giftGuidanceSummaryLabel: "禮物領取、使用與退款說明", contentValueWonNotice: "內容價值以韓元顯示,並透過安全支付頁面完成付款。" };
 
 for (const locale of ["vi", "hi", "es", "fr", "de", "nl", "ms"] as LoadingLocale[]) {
   POINTS_PAGE_COPY[locale] = POINTS_PAGE_COPY.en;
@@ -2435,6 +2444,8 @@ function useOverseasCharge(): OverseasCharge | null {
   }, []);
   return charge;
 }
+// 사용자가 화면을 만지면 #moonlight-plans 진입 맞춤을 멈춘다.
+const PLANS_ENTRY_STOP_EVENTS = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
 function MoonlightShopPlans({
   subscription,
   onSubscribe,
@@ -2446,8 +2457,11 @@ function MoonlightShopPlans({
   formatLocale,
   consultationExhausted,
   lang,
+  entrySettled,
 }: {
   lang: LoadingLocale;
+  /** 로그인 확인과 보유 이용권 첫 조회가 끝났는가(#moonlight-plans 진입 맞춤용). */
+  entrySettled: boolean;
   subscription: SubscriptionStatus;
   onSubscribe: (plan: SubscriptionPlan) => void;
   onGift: (plan: SubscriptionPlan) => void;
@@ -2461,11 +2475,36 @@ function MoonlightShopPlans({
   const promoActive = useFortunePromoActive();
   const comparison = promoActive ? lightFortunes : lightFortunes.afterPromo;
   const { ready: saleReady, status: saleStatus, refresh: refreshSale } = usePassSaleAvailabilityDetails();
+  // #moonlight-plans 로 들어오면 이용권 머리에 맞춘다(렌더 순서는 그대로). 들어올 때의 해시만 본다.
+  // 첫 조회(로그인·보유 이용권)가 끝나면 다시 맞추고, 그 뒤 위 카드(교환소·남은 한도·상태 카드)가 늦게 커지면
+  // 사용자가 화면을 만지기 전 잠깐만 따라 맞춘다(실측: 교환소가 168→567px 로 커지며 이용권을 밀어냈다).
+  // 그다음은 움직이지 않으므로 페이지 안 링크(#moonlight-plans)는 브라우저 스크롤에 맡긴다.
+  const plansEntry = useRef<"pending" | "done" | null>(null);
   useEffect(() => {
-    if (window.location.hash === "#moonlight-plans") {
-      document.getElementById("moonlight-plans")?.scrollIntoView({ block: "start" });
+    if (plansEntry.current === null) plansEntry.current = window.location.hash === "#moonlight-plans" ? "pending" : "done";
+    if (plansEntry.current !== "pending") return;
+    const plans = document.getElementById("moonlight-plans");
+    if (!entrySettled) {
+      if (window.location.hash === "#moonlight-plans") plans?.scrollIntoView({ block: "start" });
+      return;
     }
-  }, []);
+    plansEntry.current = "done";
+    if (window.location.hash !== "#moonlight-plans" || !plans?.parentElement) return;
+    const align = () => plans.scrollIntoView({ block: "start", behavior: "instant" });
+    align();
+    // ResizeObserver 가 없는 옛 브라우저는 진입 맞춤 한 번으로 끝낸다(따라 맞추기 생략).
+    if (typeof ResizeObserver !== "function") return;
+    const follow = new ResizeObserver(align);
+    follow.observe(plans.parentElement);
+    const stop = () => {
+      follow.disconnect();
+      window.clearTimeout(timer);
+      for (const type of PLANS_ENTRY_STOP_EVENTS) window.removeEventListener(type, stop);
+    };
+    const timer = window.setTimeout(stop, 6000);
+    for (const type of PLANS_ENTRY_STOP_EVENTS) window.addEventListener(type, stop, { passive: true });
+    return stop;
+  }, [entrySettled]);
   const activeTierRank = subscription.isActive ? getSubscriptionTierRank(subscription.tier) : 0;
   const overseasCharge = useOverseasCharge();
 
@@ -2473,8 +2512,9 @@ function MoonlightShopPlans({
     <section id="moonlight-plans" className="moon-pass-benefits moon-card scroll-mt-24 rounded-[24px] p-5 sm:p-6" aria-label={copy.subscriptionAria}>
       <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-
           <h2 className="mt-2 text-2xl font-black text-white">꿀단지 이용권</h2>
+          {/* Tertiary: 상담 방법 전용 공개 페이지가 없어 상담 비교·결과 예시 페이지로 보낸다. */}
+          <Link href="/consultation-samples/" prefetch={false} className="inline-flex min-h-11 items-center text-sm font-bold text-[color:var(--moon-gold)] underline underline-offset-4 [word-break:keep-all]" data-pass-methods-link>{copy.passMethodsLink}</Link>
         </div>
         {subscription.isActive && subscription.tier !== "free" ? (
           <button
@@ -2488,7 +2528,8 @@ function MoonlightShopPlans({
         ) : null}
       </div>
 
-      <p className="mb-4 text-sm font-black leading-relaxed text-[color:var(--moon-gold)] [word-break:keep-all]" data-pass-common>{copy.passCommonLine(lightFortunes.count)}</p>
+      <h3 className="text-lg font-black leading-snug text-white [word-break:keep-all]" data-pass-group>{copy.passGroupTitle}</h3>
+      <p className="mb-4 mt-1 text-sm font-black leading-relaxed text-[color:var(--moon-gold)] [word-break:keep-all]" data-pass-common>{copy.passCommonLine(lightFortunes.count)}</p>
       {saleStatus === "error" ? (
         <div role="status" className="mb-4 rounded-xl border border-[color:var(--moon-rim)] p-4 text-sm text-[color:var(--moon-mist)]">
           <p>이용권 판매 정보를 불러오지 못했어요. 다시 확인해 주세요.</p>
@@ -2544,15 +2585,18 @@ function MoonlightShopPlans({
               ) : null}
               <p className="mt-2 text-sm font-black text-white">{copy.passConsultLimit(formatWon((currentPassPlan(plan.tier)?.monthlyLimitCoin || 0) * 100, copy, formatLocale))}</p>
               <p className="text-xs font-bold leading-relaxed text-[color:var(--moon-silver)] [word-break:keep-all]">{formatSubscriptionPlanPolicy(plan, copy, formatLocale)}</p>
-              {/* 생선 사다리: 쓸 수 있는 생선은 밝게. 뜻은 아래 글자가 전달하므로 그림은 장식이다. */}
-              <ul className="mt-3 grid grid-cols-4 gap-1" aria-hidden="true" data-pass-fish-ladder>
-                {coverage.fish.map((fish) => (
-                  <li key={fish.id} data-usable={fish.usable} className={`min-w-0 text-center ${fish.usable ? "" : "opacity-35 grayscale"}`}>
-                    <Image src={`/assets/yeongnyangi/fish/${fish.id}.webp`} alt="" width={240} height={160} sizes="56px" loading="lazy" className="mx-auto h-auto w-full max-w-14 object-contain" />
-                    <span className="block text-[10px] font-bold leading-tight text-[color:var(--moon-silver)] [word-break:keep-all]">{localizedTier(fish.id, lang)}</span>
-                  </li>
-                ))}
-              </ul>
+              {/* 생선 칩: 이 등급으로 실제 열 수 있는 생선만 그린다(범위 정본 passFishCoverage). 하나도 없으면 목록을 생략한다.
+                  뜻은 아래 글자가 전달하므로 그림은 장식이다. */}
+              {reachable.length ? (
+                <ul className="mt-3 grid grid-cols-4 gap-1" aria-hidden="true" data-pass-fish-ladder>
+                  {reachable.map((fish) => (
+                    <li key={fish.id} data-usable={fish.usable} className="min-w-0 text-center">
+                      <Image src={`/assets/yeongnyangi/fish/${fish.id}.webp`} alt="" width={240} height={160} sizes="56px" loading="lazy" className="mx-auto h-auto w-full max-w-14 object-contain" />
+                      <span className="block text-[10px] font-bold leading-tight text-[color:var(--moon-silver)] [word-break:keep-all]">{localizedTier(fish.id, lang)}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
               <p className="mt-2 text-sm font-black text-[color:var(--moon-teal)] [word-break:keep-all]" data-pass-reach>{reach}</p>
               <div className="mt-auto pt-3">
                 <button
@@ -2574,8 +2618,10 @@ function MoonlightShopPlans({
               </div>
               <details className="mt-3 border-t border-[color:var(--moon-rim)] pt-1 text-xs leading-relaxed text-[color:var(--moon-mist)]">
                 <summary className="flex min-h-11 cursor-pointer items-center font-bold text-[color:var(--moon-silver)]">{copy.passDetails}</summary>
+                {/* 첫 줄은 기간 조건. 생선 개수는 그 아래로 내린다(예전에는 첫 줄이 생선 개수였다). */}
+                <p className="font-bold text-[color:var(--moon-silver)]" data-pass-details-first>{openEndedPassLabel(lang)}</p>
+                <p className="mb-2 font-bold">원화 단건 결제로 구매하는 이용권</p>
                 {reachable.length ? <p className="mb-2 font-bold text-[color:var(--moon-silver)] [word-break:keep-all]">{copy.passCountsLine(reachable.map((fish) => copy.passCount(localizedTier(fish.id, lang), fish.count)).join(" · "))}</p> : null}
-                <p className="font-bold">원화 단건 결제로 구매하는 이용권 · 기간 제한 없음</p>
                 {promoActive !== null && <p className="mt-1 font-black text-[color:var(--moon-gold)]">{copy.passLightLine(lightFortunes.count, formatWon(comparison.paidValueKRW, copy, formatLocale))}</p>}
                 <div className="mt-2 flex flex-wrap gap-1">
                   {features.map((feature) => (
@@ -4988,6 +5034,7 @@ export default function PointsPage() {
           copy={copy}
           formatLocale={formatLocale}
           consultationExhausted={consultationExhausted}
+          entrySettled={authState.authReady && ownedPacks !== "loading"}
         />
         <MoonlightPaymentNotice />
         <MoonlightOrderHistory
