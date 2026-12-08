@@ -499,7 +499,7 @@ async function pollNewYearResult(sessionId: string, isCurrent = () => true): Pro
     if (response.status === 429) throw new Error(SERVER_ERROR_MESSAGE);
     const payload = (await response.json().catch(() => ({}))) as ConsultationResult;
     if (response.status === 202 && payload.status === "generating") continue;
-    if (response.status === 202) return payload;
+    if (response.status === 202 || newYearRetryOffer(payload) || newYearTerminalDelivery(payload)) return payload;
     // 일시적 DB/인증 장애(503·retryable)는 하드 종료하지 말고 계속 폴링해 자가 복구한다.
     if (isRetriableResultPollFailure(response.status, payload)) continue;
     if (!response.ok) throw new Error(payload.message || LLM_ERROR_MESSAGE);
@@ -1748,6 +1748,19 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
     // 결제창의 "이용권이 필요합니다" 안내를 생성 시작 안내로 바꾼다. 같은 상담 이어쓰기(access 없음)는 비운다.
     setError("");
     setNotice(access.billingGate || access.accessToken ? NEW_YEAR_PAID_NOTICE : "");
+    const finishTerminalDelivery = (result: ConsultationResult) => {
+      const offer = newYearRetryOffer(result);
+      const terminal = offer ? null : newYearTerminalDelivery(result);
+      if (offer || terminal) {
+        pendingGenerationRef.current = null;
+        window.clearTimeout(autoResumeRef.current.timer); autoResumeRef.current = { timer: 0, rounds: 0, best: 0 };
+        setRetryOffer(offer);
+        setNotice(""); setError(terminal?.message || NEW_YEAR_RETRY_MESSAGE); setStatus("error");
+        reportPaidResumeOutcome(FEATURE_KEY, terminal?.status || "failed");
+        return true;
+      }
+      return false;
+    };
     let transientFailures = 0, pollFailures = 0;
     for (let wave = 0; wave < 18; wave += 1) {
       if (!isCurrent()) return false;
@@ -1773,16 +1786,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
         pendingGenerationRef.current = { payload: { resumeSessionId: sessionId }, key: idempotencyKey, access: {} };
         rememberNewYearSession(sessionId);
       }
-      const offer = newYearRetryOffer(result);
-      const terminal = offer ? null : newYearTerminalDelivery(result);
-      if (offer || terminal) {
-        pendingGenerationRef.current = null;
-        window.clearTimeout(autoResumeRef.current.timer); autoResumeRef.current = { timer: 0, rounds: 0, best: 0 };
-        setRetryOffer(offer);
-        setNotice(""); setError(terminal?.message || NEW_YEAR_RETRY_MESSAGE); setStatus("error");
-        reportPaidResumeOutcome(FEATURE_KEY, terminal?.status || "failed");
-        return false;
-      }
+      if (finishTerminalDelivery(result)) return false;
       if (!response.ok || !result.ok) {
         if (!isRetriableResultPollFailure(response.status, result)) throw new Error(result.message || SERVER_ERROR_MESSAGE);
         if (++transientFailures > 2) return scheduleAutoResume();
@@ -1800,6 +1804,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
         }
       }
       if (!isCurrent()) return false;
+      if (finishTerminalDelivery(result)) return false;
       if (result.status === "completed" && result.saved === true) {
         applyResult(result); pendingGenerationRef.current = null;
         window.clearTimeout(autoResumeRef.current.timer); autoResumeRef.current = { timer: 0, rounds: 0, best: 0 };

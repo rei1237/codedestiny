@@ -909,6 +909,28 @@ for (const [label, response, expected, outcome] of terminalCases) {
     assert.equal(h.pendingGenerationRef.current, null);
     assert.equal(h.log.outcomes.at(-1).status, outcome);
   });
+  test('진행 중 조회가 종결 상태를 받으면 자동 재요청 없이 같은 안내로 끝난다: ' + label, async () => {
+    let reads = 0;
+    const h = newYearStart({
+      responses: [{ status: 202, body: { ok: true, status: 'generating', sessionId: 'ny-1' } }],
+      poll: (id, current) => h.ctx.realPoll(id, current),
+    });
+    h.ctx.RESULT_POLL_MAX_ATTEMPTS = 3;
+    h.ctx.RESULT_POLL_BACKOFF_MS = [0];
+    h.ctx.authFetch = async url => {
+      assert.match(url, /\/result\?sessionId=ny-1$/);
+      reads++;
+      return { status: response.status, ok: false, json: async () => response.body };
+    };
+    vm.runInContext(newYearSource(NY_CLIENT, ['pollNewYearResult']) + '\nvar realPoll = pollNewYearResult;', h.ctx);
+    assert.equal(await h.run(), false);
+    assert.equal(reads, 1);
+    assert.equal(h.log.requests.length, 1);
+    assert.equal(h.log.scheduled, 0);
+    assert.equal(h.pendingGenerationRef.current, null);
+    assert.match(h.last('error'), expected);
+    assert.equal(h.log.outcomes.at(-1).status, outcome);
+  });
   test(`신년 상담을 다시 열었을 때 종결 실패면 이어 쓰지 않고 같은 상태를 안내한다: ${label}`, async () => {
     const h = newYearLoad({ status: response.status, body: response.body, pending: { payload: { resumeSessionId: 'ny-1' }, key: 'paid-request', access: {} } });
     assert.equal(await h.run(), false);
