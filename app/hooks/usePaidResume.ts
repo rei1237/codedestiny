@@ -34,9 +34,17 @@ export type { PaidResumeDescriptor, PaidResumeGrant };
 /** 서술자에 실을 수 있는 값. checkout-entry 가 나머지는 조용히 버린다. */
 export type PaidResumeArgs = Record<string, string | number | boolean | null>;
 
+export type PaidResumeOutcome = "retrying" | "failed" | "refunding";
+
+/** 표시 전용 신호. 반환값·결제 증빙의 소비 계약은 바꾸지 않는다. */
+export function reportPaidResumeOutcome(kind: string, status: PaidResumeOutcome): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent("cd:paid-resume-outcome", { detail: { kind, status } }));
+}
+
 /**
- * 재개 실행부. `false` 를 돌려주면 복귀 처리가 '지금 열기' 카드를 그린다(재개 실패는 화면을
- * 멈추는 것이 아니라 사용자가 직접 여는 경로로 떨어진다).
+ * 재개 실행부. `false`는 영수증을 보존한다. 보고된 상태가 있으면 상태 카드,
+ * 없으면 기존 '지금 열기' 카드로 이어진다. 상태 객체를 반환하지 않는다.
  */
 export type PaidResumeRunner = (
   args: PaidResumeArgs,

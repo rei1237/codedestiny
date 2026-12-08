@@ -4,6 +4,23 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const ts = require('typescript');
 const source = fs.readFileSync('app/hooks/usePaidResume.ts', 'utf8');
+
+test('outcome reporter is display-only, preserves kind/status, and is safe without a browser', () => {
+  const ast = ts.createSourceFile('usePaidResume.ts', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  const fn = ast.statements.find(node => ts.isFunctionDeclaration(node) && node.name?.text === 'reportPaidResumeOutcome');
+  assert.ok(fn);
+  const code = ts.transpileModule(fn.getText(ast).replace(/^export /, ''), { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
+  const events = [];
+  const ctx = vm.createContext({ window: { dispatchEvent: event => events.push(event) }, CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init.detail; } } });
+  vm.runInContext(code, ctx);
+  for (const status of ['retrying', 'failed', 'refunding']) {
+    assert.equal(ctx.reportPaidResumeOutcome('life-book-ai', status), undefined);
+    assert.equal(events.at(-1).type, 'cd:paid-resume-outcome');
+    assert.equal(events.at(-1).detail.kind, 'life-book-ai');
+    assert.equal(events.at(-1).detail.status, status);
+  }
+  vm.runInNewContext(code + '\nreportPaidResumeOutcome("fixture", "failed");', {});
+});
 function mount({ready = false, user = null} = {}) {
   let state = {authReady: ready, user}, release, refreshes = 0;
   const handlers = new Map(), cleanups = [], calls = [];

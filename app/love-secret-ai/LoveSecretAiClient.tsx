@@ -39,7 +39,7 @@ import {
   runBillingCoinGate,
   primePaymentEligibility,
 } from "@/app/_lib/billing-client";
-import { packPaidResumeArg, unpackPaidResumeArg, usePaidResume, type PaidResumeDescriptor } from "@/app/hooks/usePaidResume";
+import { packPaidResumeArg, reportPaidResumeOutcome, unpackPaidResumeArg, usePaidResume, type PaidResumeDescriptor } from "@/app/hooks/usePaidResume";
 import { readAiProfileSeed, type AiPrefillSeed } from "@/app/_lib/ai-prefill-seed";
 import { useAiProfileSeed } from "@/app/hooks/useAiProfileSeed";
 import { PriceBadge } from "@/app/components/PriceBadge";
@@ -2272,6 +2272,7 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
       markPaidAttemptFailed(message || "love_secret_ai_generate_failed");
       setError(message || serverFailure);
       setPhase("error");
+      reportPaidResumeOutcome(SERVICE_TYPE, message === copy.errorMessages.resultTimeout ? "retrying" : "failed");
       return false;
     } finally {
       if (isCurrent()) startLockRef.current = false;

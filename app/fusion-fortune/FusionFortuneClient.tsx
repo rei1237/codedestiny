@@ -36,7 +36,7 @@ import { usePaidDeliveryScope } from "../hooks/usePaidDeliveryScope";
 import { getApiBaseUrl } from "../_lib/api-config";
 import { useAiProfileSeed } from "../hooks/useAiProfileSeed";
 import { useCoinGate } from "../hooks/useCoinGate";
-import { packPaidResumeArg, unpackPaidResumeArg, usePaidResume } from "../hooks/usePaidResume";
+import { packPaidResumeArg, reportPaidResumeOutcome, unpackPaidResumeArg, usePaidResume } from "../hooks/usePaidResume";
 import { PriceBadge } from "../components/PriceBadge";
 import { ExpertValueCards } from "../components/expert-consulting/ExpertConsultationFrame";
 import DestinyIcon, { type DestinyIconName } from "../components/icons/DestinyIcon";
@@ -2326,6 +2326,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
           setStageTwoFailed(false);
           setRetryHold(hold);
           setFailure({ message: copy.resultGenerationFailedMessage, retryable: false, reason: refund.reason });
+          reportPaidResumeOutcome(PAID_FEATURE_KEY, "failed");
           return "stale";
         }
         if (refund.reason === "PAYMENT_REFUNDED" || refund.reason === "REFUND_PENDING") {
@@ -2333,15 +2334,18 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
           if (done) rememberPaidRequest("");
           const message = done ? copy.refundedMessage || FUSION_FORTUNE_EN.refundedMessage : copy.refundPendingMessage || FUSION_FORTUNE_EN.refundPendingMessage;
           setFailure({ message: message || copy.storedResultLoadFailedMessage, retryable: false, reason: refund.reason });
+          reportPaidResumeOutcome(PAID_FEATURE_KEY, "refunding");
           return "stale";
         }
         if (refund.retryable === false) {
           setStageTwoFailed(false);
           setFailure({ message: refund.message || copy.storedResultLoadFailedMessage, retryable: false, reason: refund.reason || refund.code || (typeof refund.error === "string" ? refund.error : refund.error?.code) });
+          reportPaidResumeOutcome(PAID_FEATURE_KEY, "failed");
           return "stale";
         }
         if (response.status === 403) {
           setFailure({ message: copy.storedResultLoadFailedMessage, retryable: false, reason: "RESULT_ACCESS_REVOKED" });
+          reportPaidResumeOutcome(PAID_FEATURE_KEY, "failed");
           return "stale";
         }
         return false;
@@ -2684,7 +2688,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
       // v2 는 분야 8장이 더해져 2단계만 4물결이다 — 1단계 4물결 + 보완을 합쳐 20 안에서 끝난다.
       for (let wave = 0; wave < 20; wave += 1) {
         if (document.visibilityState === "hidden" || navigator.onLine === false) {
-          setStageTwoFailed(true); return false;
+          setStageTwoFailed(true); reportPaidResumeOutcome(PAID_FEATURE_KEY, "failed"); return false;
         }
         reachedStage = stage as 1 | 2;
         recoveredStageRef.current = reachedStage;
@@ -2703,13 +2707,14 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
         if (payload.status === "completed" || (stage === 2 && payload.status !== "partial")) break;
         if (payload.automaticRetryAllowed === false) {
           setStageTwoFailed(true);
+          reportPaidResumeOutcome(PAID_FEATURE_KEY, "failed");
           return false;
         }
         setNotice(copy.stageOnePartialNotice);
         stage = payload.nextStage === 1 ? 1 : payload.nextStage === 2 ? 2 : stage === 1 ? 2 : stage;
         recoveredStageRef.current = stage;
       }
-      if (payload.status === "partial") { setStageTwoFailed(true); return false; }
+      if (payload.status === "partial") { setStageTwoFailed(true); reportPaidResumeOutcome(PAID_FEATURE_KEY, "failed"); return false; }
       const streamResult = payload.result as Result | undefined;
       const fusionStatus = payload.fusionStatus as Status | undefined;
       if (!streamResult || !fusionStatus) throw new Error(String(payload.message || copy.resultGenerationFailedMessage));
@@ -2736,6 +2741,8 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
       return true;
     } catch (cause) {
       if (!isCurrent()) return false;
+      const outcomeCode = String((cause as { errorCode?: string })?.errorCode || "");
+      reportPaidResumeOutcome(PAID_FEATURE_KEY, outcomeCode === "PAYMENT_REFUNDED" || outcomeCode === "REFUND_PENDING" ? "refunding" : "failed");
       if ((cause as { retryable?: boolean })?.retryable === false) {
         setStageTwoFailed(false);
         setFailure({ message: cause instanceof Error ? cause.message : copy.resultGenerationFailedMessage, retryable: false, reason: String((cause as { errorCode?: string })?.errorCode || "") });
@@ -2761,6 +2768,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
             autoResumeRef.current = false;
             setResumeEpoch(value => value + 1);
           }, 4000);
+          reportPaidResumeOutcome(PAID_FEATURE_KEY, "retrying");
         }
       }
       if (recovered === "completed") {

@@ -125,6 +125,65 @@ function resumeCard(window) {
   return window.document.getElementById("cdDirectResumeCard");
 }
 
+for (const [status, title] of [
+  ['retrying', '상담을 이어서 준비하고 있어요'],
+  ['failed', '상담을 끝까지 만들지 못했어요'],
+  ['refunding', '결제를 되돌리고 있어요'],
+]) {
+  test(`재개 ${status} 보고 후 false: 상태 카드·보관함·영수증 보존과 리스너 해제`, async () => {
+    const listeners = new Set();
+    const { window, calls } = boot({
+      url: 'https://code-destiny.com/new-year-ai-consultation/?portone_redirect=1&paymentId=ord_1',
+      ticket: { resume: { kind: 'outcome-fixture', action: '', args: {} } },
+      beforeProfile(win) {
+        const add = win.addEventListener.bind(win), remove = win.removeEventListener.bind(win);
+        win.addEventListener = (name, fn, ...rest) => { if (name === 'cd:paid-resume-outcome') listeners.add(fn); return add(name, fn, ...rest); };
+        win.removeEventListener = (name, fn, ...rest) => { if (name === 'cd:paid-resume-outcome') listeners.delete(fn); return remove(name, fn, ...rest); };
+        win.__cdCheckoutEntry.registerPaidResumeHandler('outcome-fixture', () => {
+          assert.equal(listeners.size, 1, '핸들러 실행 전에 리스너 부착');
+          win.dispatchEvent(new win.CustomEvent('cd:paid-resume-outcome', { detail: { kind: 'outcome-fixture', status: 'failed' } }));
+          win.dispatchEvent(new win.CustomEvent('cd:paid-resume-outcome', { detail: { kind: 'outcome-fixture', status } }));
+          win.dispatchEvent(new win.CustomEvent('cd:paid-resume-outcome', { detail: { kind: 'other-product', status: 'failed' } }));
+          win.dispatchEvent(new win.CustomEvent('cd:paid-resume-outcome', { detail: { kind: 'outcome-fixture', status: 'unknown' } }));
+          return false;
+        });
+      },
+    });
+    try {
+      await waitFor(() => calls.events.length === 1 && resumeCard(window), '상태 카드');
+      const card = resumeCard(window);
+      assert.equal(card.querySelector('.cd-direct-resume-title').textContent, title);
+      assert.doesNotMatch(card.textContent, /결제가 완료되었습니다|지금 열기/);
+      assert.equal(card.querySelectorAll('a').length, 1);
+      assert.equal(card.querySelector('a').getAttribute('href'), '/records/');
+      assert.equal(card.querySelectorAll('button').length, 1, '닫기만 버튼이며 재생성 버튼 없음');
+      assert.ok(window.localStorage.getItem(RESUME_KEY));
+      assert.ok(window.__cdCheckoutEntry.peekPaidGrantReceipt({ featureKey: 'neville-meditation', contentKey: '', profileId: '' }));
+      assert.equal(calls.events[0].resumed, false);
+      assert.equal(calls.confirm.length, 1);
+      assert.equal(listeners.size, 0, '완료 후 리스너 해제');
+    } finally { window.close(); }
+  });
+}
+
+test('다른 상품의 상태는 기존 false 복귀 카드를 바꾸지 않는다', async () => {
+  const { window, calls } = boot({
+    url: 'https://code-destiny.com/?portone_redirect=1&paymentId=ord_1',
+    ticket: { resume: { kind: 'no-outcome', action: '', args: {} } },
+    beforeProfile(win) {
+      win.__cdCheckoutEntry.registerPaidResumeHandler('no-outcome', () => {
+        win.dispatchEvent(new win.CustomEvent('cd:paid-resume-outcome', { detail: { kind: 'other', status: 'refunding' } }));
+        return false;
+      });
+    },
+  });
+  try {
+    await waitFor(() => calls.events.length === 1, '기존 카드');
+    assert.match(resumeCard(window).textContent, /결제가 완료되었습니다/);
+    assert.ok(resumeCard(window).querySelector('.cd-direct-resume-open'));
+  } finally { window.close(); }
+});
+
 /* 🔴 "10분째 새로고침"(2026-11-05): 홈 셸에서 재개가 changeLanguage 를 부르면 문서가 다시 열려 재개가
    끊기고, 티켓이 남아 다음 문서가 같은 일을 반복했다. 실제 cd-lang-native 를 올려 재이동을 잰다. */
 const HOME_RETURN_URL = "https://code-destiny.com/ggulggul/?portone_redirect=1&paymentId=ord_1";

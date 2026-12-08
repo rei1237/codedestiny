@@ -98,6 +98,12 @@
       directResumeCardOpenGeneric: '지금 열기',
       directResumeCardDismiss: '닫기',
       directStatusLibrary: '보관함에서 확인하기',
+      directStatusRetryingTitle: '상담을 이어서 준비하고 있어요',
+      directStatusRetryingDesc: '다시 결제하지 않아도 돼요. 완성되면 보관함에 저장돼요.',
+      directStatusFailedTitle: '상담을 끝까지 만들지 못했어요',
+      directStatusFailedDesc: '다시 결제하지 않아도 돼요. 화면의 안내나 보관함에서 이어서 확인해 주세요.',
+      directStatusRefundingTitle: '결제를 되돌리고 있어요',
+      directStatusRefundingDesc: '상담을 완성하지 못해 환불을 진행하고 있어요. 처리 상태는 보관함에서 확인할 수 있어요.',
       directStatusCancelledTitle: '결제를 취소했어요',
       directStatusCancelledDesc: '결제되지 않았어요. 필요할 때 다시 진행해 주세요.',
       directStatusPaymentFailedTitle: '결제가 완료되지 않았어요',
@@ -155,6 +161,12 @@
       directResumeCardOpenGeneric: 'Open now',
       directResumeCardDismiss: 'Close',
       directStatusLibrary: 'Check your library',
+      directStatusRetryingTitle: 'We are continuing your consultation',
+      directStatusRetryingDesc: 'You do not need to pay again. It will be saved in your library when complete.',
+      directStatusFailedTitle: 'We could not finish your consultation',
+      directStatusFailedDesc: 'You do not need to pay again. Follow the on-screen guidance or check your library to continue.',
+      directStatusRefundingTitle: 'Your payment is being refunded',
+      directStatusRefundingDesc: 'We could not complete your consultation and are processing a refund. Check its status in your library.',
       directStatusCancelledTitle: 'Payment cancelled',
       directStatusCancelledDesc: 'You were not charged. You can try again whenever you are ready.',
       directStatusPaymentFailedTitle: 'Payment was not completed',
@@ -211,6 +223,12 @@
       directResumeCardOpenGeneric: '今すぐ開く',
       directResumeCardDismiss: '閉じる',
       directStatusLibrary: 'ライブラリで確認する',
+      directStatusRetryingTitle: '相談を引き続き準備しています',
+      directStatusRetryingDesc: '再度お支払いいただく必要はありません。完成するとライブラリに保存されます。',
+      directStatusFailedTitle: '相談を最後まで作成できませんでした',
+      directStatusFailedDesc: '再度お支払いいただく必要はありません。画面の案内やライブラリで続きをご確認ください。',
+      directStatusRefundingTitle: '返金を進めています',
+      directStatusRefundingDesc: '相談を完成できなかったため、返金を進めています。処理状況はライブラリで確認できます。',
       directStatusCancelledTitle: '決済をキャンセルしました',
       directStatusCancelledDesc: '決済されていません。必要なときにもう一度お進みください。',
       directStatusPaymentFailedTitle: '決済が完了しませんでした',
@@ -267,6 +285,12 @@
       directResumeCardOpenGeneric: '立即打开',
       directResumeCardDismiss: '关闭',
       directStatusLibrary: '在记录库中查看',
+      directStatusRetryingTitle: '正在继续准备您的咨询',
+      directStatusRetryingDesc: '无需再次支付。完成后会保存到记录库。',
+      directStatusFailedTitle: '未能完成您的咨询',
+      directStatusFailedDesc: '无需再次支付。请按照页面提示或在记录库中查看后续处理。',
+      directStatusRefundingTitle: '正在办理退款',
+      directStatusRefundingDesc: '由于未能完成咨询，我们正在办理退款。您可以在记录库中查看处理状态。',
       directStatusCancelledTitle: '已取消支付',
       directStatusCancelledDesc: '未产生扣款。需要时可以重新操作。',
       directStatusPaymentFailedTitle: '支付未完成',
@@ -323,6 +347,12 @@
       directResumeCardOpenGeneric: '立即開啟',
       directResumeCardDismiss: '關閉',
       directStatusLibrary: '在紀錄庫中查看',
+      directStatusRetryingTitle: '正在繼續準備您的諮詢',
+      directStatusRetryingDesc: '無需再次付款。完成後會儲存至紀錄庫。',
+      directStatusFailedTitle: '未能完成您的諮詢',
+      directStatusFailedDesc: '無需再次付款。請按照頁面提示或在紀錄庫中查看後續處理。',
+      directStatusRefundingTitle: '正在辦理退款',
+      directStatusRefundingDesc: '由於未能完成諮詢，我們正在辦理退款。您可以在紀錄庫中查看處理狀態。',
       directStatusCancelledTitle: '已取消付款',
       directStatusCancelledDesc: '未產生扣款。需要時可以重新操作。',
       directStatusPaymentFailedTitle: '付款未完成',
@@ -5215,16 +5245,28 @@
         _dpDismissDirectResumeCard();
         _dpShowPaymentCompleteOverlay(_dpText('paymentCompleteOverlay'));
       }
-      var resumeOpened = canResume
-        ? await _dpRunPaidResume(resumeDescriptor, {
-          featureKey: resumeFeatureKey,
-          contentKey: resumeConfirmBody.contentKey || resumeConfirmBody.contentId || '',
-          profileId: resumeConfirmBody.profileId || resumeConfirmBody.selectedProfileId || '',
-          requestId: resumeRequestId,
-          merchantUid: paymentId,
-          payload: confirmRes.payload,
-        })
-        : false;
+      var resumeOutcome = '';
+      var recordResumeOutcome = function (event) {
+        var detail = event && event.detail;
+        if (detail && resumeDescriptor && detail.kind === resumeDescriptor.kind
+          && ['retrying', 'failed', 'refunding'].indexOf(detail.status) >= 0) resumeOutcome = detail.status;
+      };
+      var resumeOpened;
+      if (canResume) window.addEventListener('cd:paid-resume-outcome', recordResumeOutcome);
+      try {
+        resumeOpened = canResume
+          ? await _dpRunPaidResume(resumeDescriptor, {
+            featureKey: resumeFeatureKey,
+            contentKey: resumeConfirmBody.contentKey || resumeConfirmBody.contentId || '',
+            profileId: resumeConfirmBody.profileId || resumeConfirmBody.selectedProfileId || '',
+            requestId: resumeRequestId,
+            merchantUid: paymentId,
+            payload: confirmRes.payload,
+          })
+          : false;
+      } finally {
+        if (canResume) window.removeEventListener('cd:paid-resume-outcome', recordResumeOutcome);
+      }
       if (resumeOpened) {
         delete _dpDirectResumeSettled[paymentId];
         _dpClearDirectResumeAttempts(paymentId);
@@ -5242,18 +5284,23 @@
         // 생성/결과 화면이 이미 열렸다. 완료 안내를 다시 덮어 띄우지 않는다.
       } else {
         _dpDirectResumeSettled[paymentId] = true;
-        var resumeFeatureLabel = String(resumeConfirmBody.reason || resumeConfirmBody.title || '').trim();
-        var resumeAction = String((resumeDescriptor && resumeDescriptor.action) || '').trim();
-        _dpShowDirectResumeCard(
-          resumeFeatureLabel,
-          resumeDescriptor ? function () {
-            // 게이트를 다시 열면 회당 결제가 반복될 수 있다. 원래 입력/증빙으로 재개한다.
-            // 주문을 직접 지정한다 — 쿼리 없고 60초 미만인 티켓에서 버튼이 무동작이 되지 않게.
-            _dpResumeDirectPaymentAfterRedirect({ pollingPaymentId: paymentId, userInitiated: true });
-          } : (resumeAction ? function () { _dpOpenRouteAction(resumeAction); } : null),
-          // 열기 버튼이 없으면 "다시 누르면 무료"가 사용자가 할 수 있는 유일한 행동이다.
-          resumeAction ? '' : _dpDirectResumeText('directResumeComplete', resumeMethod),
-        );
+        if (resumeOutcome) {
+          var outcomeKey = resumeOutcome === 'retrying' ? 'Retrying' : resumeOutcome === 'refunding' ? 'Refunding' : 'Failed';
+          _dpShowDirectStatusCard(_dpText('directStatus' + outcomeKey + 'Title'), _dpText('directStatus' + outcomeKey + 'Desc'));
+        } else {
+          var resumeFeatureLabel = String(resumeConfirmBody.reason || resumeConfirmBody.title || '').trim();
+          var resumeAction = String((resumeDescriptor && resumeDescriptor.action) || '').trim();
+          _dpShowDirectResumeCard(
+            resumeFeatureLabel,
+            resumeDescriptor ? function () {
+              // 게이트를 다시 열면 회당 결제가 반복될 수 있다. 원래 입력/증빙으로 재개한다.
+              // 주문을 직접 지정한다 — 쿼리 없고 60초 미만인 티켓에서 버튼이 무동작이 되지 않게.
+              _dpResumeDirectPaymentAfterRedirect({ pollingPaymentId: paymentId, userInitiated: true });
+            } : (resumeAction ? function () { _dpOpenRouteAction(resumeAction); } : null),
+            // 열기 버튼이 없으면 "다시 누르면 무료"가 사용자가 할 수 있는 유일한 행동이다.
+            resumeAction ? '' : _dpDirectResumeText('directResumeComplete', resumeMethod),
+          );
+        }
       }
       // ⑧ 후속 훅이 붙을 자리(계측·외부 위젯). 재개 자체는 위에서 끝났다.
       try {

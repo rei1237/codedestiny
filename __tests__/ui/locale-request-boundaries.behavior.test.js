@@ -31,19 +31,21 @@ function fixture(extra = {}) {
   const changes = [];
   let timerId = 0;
   const ctx = vm.createContext({
-    console, Promise, AbortController, Date, Error, exports: {}, locale: 'ko',
+    console, Promise, AbortController, CustomEvent, Date, Error, exports: {}, locale: 'ko',
     useRef: value => ({ current: value }), useCallback: fn => fn,
     useEffect: fn => effects.push(fn),
     useState: initial => { let value = initial; return [value, next => { value = typeof next === 'function' ? next(value) : next; changes.push(value); }]; },
     toAiLocale: value => value,
     window: {
       addEventListener: target.addEventListener.bind(target), removeEventListener: target.removeEventListener.bind(target),
+      dispatchEvent: target.dispatchEvent.bind(target),
       setTimeout: fn => { timers.set(++timerId, fn); return timerId; }, clearTimeout: id => timers.delete(id),
     },
     ...extra,
   });
   ctx.detectLocale = () => ctx.locale;
   load(ctx, 'app/hooks/useLocaleRequestScope.ts', ['useLocaleRequestScope']);
+  load(ctx, 'app/hooks/usePaidResume.ts', ['reportPaidResumeOutcome']);
   return {
     ctx, changes, timers,
     mount: () => effects.splice(0).map(fn => fn()),
@@ -70,6 +72,7 @@ function fusionFixture() {
   const applied = [], receipts = [], loading = [];
   let owner = 'owner-a';
   const f = fixture({
+    PAID_FEATURE_KEY: 'fusion-fortune-consultation',
     captureOwner: () => { const initial = owner; return () => owner === initial; },
     currentFusionOwner: () => owner,
     document: { visibilityState: 'visible' }, navigator: { onLine: true },
@@ -144,10 +147,14 @@ test('fusion resumes the unfinished stage with the original paid request until d
 
 test('fusion bounds partial waves and keeps the receipt when no report is completed', async () => {
   const f = fusionFixture(); let calls = 0;
+  const outcomes = [];
+  f.ctx.window.addEventListener('cd:paid-resume-outcome', event => outcomes.push(event.detail));
   f.ctx.runStage = async () => { calls++; return { result: { text: 'saved partial' }, status: 'partial', nextStage: 1 }; };
   assert.equal(await f.run('paid-1', {}, 1, ''), false);
   assert.equal(calls, 20); // v2: 체계 6장 + 분야 8장이라 wave 상한이 20이다.
   assert.equal(f.receipts.some(([id]) => id === ''), false);
+  assert.equal(outcomes.at(-1).status, 'failed');
+  assert.equal(outcomes.at(-1).kind, 'fusion-fortune-consultation');
 });
 test('fusion drops recovery result after a locale switch and does not clear receipt', async () => {
   const f = fusionFixture(), recovery = deferred();

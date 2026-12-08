@@ -28,7 +28,7 @@ import {
   runBillingCoinGate,
   primePaymentEligibility,
 } from "@/app/_lib/billing-client";
-import { packPaidResumeArg, unpackPaidResumeArg, usePaidResume } from "@/app/hooks/usePaidResume";
+import { packPaidResumeArg, reportPaidResumeOutcome, unpackPaidResumeArg, usePaidResume } from "@/app/hooks/usePaidResume";
 import { readAiProfileSeed, type AiPrefillSeed } from "@/app/_lib/ai-prefill-seed";
 import { authFetch } from "@/app/_lib/auth-client";
 import { friendlyErrorMessage } from "@/app/_lib/friendly-error";
@@ -1711,6 +1711,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
 
   // 이번 호출로 생성을 끝내지 못하면 오류로 닫지 않고 같은 상담을 잠시 뒤 이어 쓴다. 한도를 넘으면 저장 보존 안내와 버튼으로 바꾼다.
   const scheduleAutoResume = useCallback(() => {
+    reportPaidResumeOutcome(FEATURE_KEY, "retrying");
     const state = autoResumeRef.current;
     window.clearTimeout(state.timer);
     const rounds = state.rounds + 1;
@@ -1745,7 +1746,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
       // 숨은 탭: 상담이 이미 있으면 생성 화면을 그대로 두고 멈춘다. 복귀하면 ?sid= 로 저장된 분야부터 이어 쓴다(loadSession).
       // 결제 직후 상담이 아직 없으면 시작 요청은 보내 서버에 상담을 만든다(그 뒤로는 복구 크론도 이어 쓴다).
       const knownSession = typeof pending.payload.resumeSessionId === "string" ? pending.payload.resumeSessionId : "";
-      if (document.hidden && knownSession) { rememberNewYearSession(knownSession); setNotice(NEW_YEAR_PAUSED_NOTICE); return false; }
+      if (document.hidden && knownSession) { rememberNewYearSession(knownSession); setNotice(NEW_YEAR_PAUSED_NOTICE); reportPaidResumeOutcome(FEATURE_KEY, "retrying"); return false; }
       let response: Response, result: ConsultationResult;
       try {
         const started = await postJson<ConsultationResult>("/api/new-year-ai/start", { ...pending.payload, ...pending.access }, pending.key);
@@ -1769,6 +1770,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
         window.clearTimeout(autoResumeRef.current.timer); autoResumeRef.current = { timer: 0, rounds: 0, best: 0 };
         setRetryOffer(offer);
         setNotice(""); setError(refund); setStatus("error");
+        reportPaidResumeOutcome(FEATURE_KEY, offer ? "failed" : "refunding");
         return false;
       }
       if (!response.ok || !result.ok) {
@@ -2063,6 +2065,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
       if (!isCurrent()) return false;
       setError(friendlyErrorMessage(caught, SERVER_ERROR_MESSAGE));
       setStatus("error");
+      reportPaidResumeOutcome(FEATURE_KEY, "failed");
       return false;
     } finally {
       if (isCurrent()) startLockRef.current = false;

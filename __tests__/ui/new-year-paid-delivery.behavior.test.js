@@ -753,7 +753,7 @@ const NY_COPY = ['SERVER_ERROR_MESSAGE', 'LLM_ERROR_MESSAGE', 'NEW_YEAR_PAUSED_N
   'NEW_YEAR_RETRY_MESSAGE', 'NEW_YEAR_RETRY_STARTED_NOTICE', 'NEW_YEAR_RETRY_FAILED_MESSAGE', 'NEW_YEAR_REFUND_REQUESTED_MESSAGE', 'NEW_YEAR_REFUNDED_MESSAGE', 'NEW_YEAR_REFUND_REQUEST_FAILED_MESSAGE', 'newYearRetryOffer'];
 const friendly = (caught, fallback) => caught && /[가-힣]/.test(caught.message || '') ? caught.message : fallback;
 function trail() {
-  const log = { status: [], notice: [], error: [], retryOffer: [], events: [], requests: [], scheduled: 0, remembered: [] };
+  const log = { status: [], notice: [], error: [], retryOffer: [], events: [], requests: [], scheduled: 0, remembered: [], outcomes: [] };
   const last = key => log[key][log[key].length - 1];
   const setter = key => value => { const next = typeof value === 'function' ? value(last(key)) : value; log[key].push(next); log.events.push(`${key}:${next}`); };
   return { log, last, setStatus: setter('status'), setNotice: setter('notice'), setError: setter('error'), setRetryOffer: setter('retryOffer') };
@@ -763,7 +763,8 @@ function newYearStart({ responses, hidden = () => false, poll } = {}) {
   const ctx = vm.createContext({
     document: { get hidden() { return hidden(t.log); } },
     captureDeliveryScope: () => () => true, READING_SECTION_TOTAL: 6, pendingGenerationRef,
-    autoResumeRef: { current: { timer: 0, rounds: 0, best: 0 } }, window: { clearTimeout() {} },
+    autoResumeRef: { current: { timer: 0, rounds: 0, best: 0 } }, CustomEvent,
+    window: { clearTimeout() {}, dispatchEvent: event => t.log.outcomes.push(event.detail) },
     setStatus: t.setStatus, setNotice: t.setNotice, setError: t.setError, setRetryOffer: t.setRetryOffer,
     applyResult: result => { t.setNotice(''); t.setError(''); t.setStatus(result.status && result.status !== 'completed' ? 'reading' : 'ready'); },
     sleep: async () => {}, rememberNewYearSession: id => t.log.remembered.push(id),
@@ -776,7 +777,7 @@ function newYearStart({ responses, hidden = () => false, poll } = {}) {
       return { response: { status: next.status, ok: next.status >= 200 && next.status < 300 }, payload: next.body };
     },
   });
-  vm.runInContext(POLLING_SOURCE() + newYearSource(NY_CLIENT, [...NY_COPY, 'startConsultation']), ctx);
+  vm.runInContext(newYearSource('app/hooks/usePaidResume.ts', ['reportPaidResumeOutcome']) + POLLING_SOURCE() + newYearSource(NY_CLIENT, ['FEATURE_KEY', ...NY_COPY, 'startConsultation']), ctx);
   return { ctx, ...t, pendingGenerationRef, run: () => ctx.startConsultation({ birth: 'original' }, 'paid-request', { billingGate: { receipt: 'paid' } }) };
 }
 const partial = (completed = 1) => ({ status: 202, body: { ok: true, status: 'partial', sessionId: 'ny-1', progress: { completed, total: 6 } } });
@@ -815,6 +816,8 @@ test('신년 생성 중 탭이 숨으면 생성 화면을 유지한 채 멈추�
   assert.equal(h.last('status'), 'reading');
   assert.equal(h.last('notice'), vm.runInContext('NEW_YEAR_PAUSED_NOTICE', h.ctx));
   assert.ok(h.log.remembered.includes('ny-1'));
+  assert.equal(h.log.outcomes.at(-1).status, 'retrying');
+  assert.equal(h.log.outcomes.at(-1).kind, 'new-year-ai-consultation');
 });
 test('신년 결제 직후 상담이 아직 없으면 탭이 숨어 있어도 시작 요청은 보낸다', async () => {
   const h = newYearStart({ responses: [completedResult], hidden: () => true });
@@ -834,10 +837,11 @@ function newYearScheduler() {
   let fired = 0;
   const ctx = vm.createContext({
     autoResumeRef: { current: { timer: 0, rounds: 0, best: 0 } }, resumeGenerationRef: { current: () => { fired += 1; } },
-    window: { setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; }, clearTimeout() {} },
+    CustomEvent,
+    window: { setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; }, clearTimeout() {}, dispatchEvent: event => t.log.outcomes.push(event.detail) },
     setStatus: t.setStatus, setNotice: t.setNotice, setError: t.setError,
   });
-  vm.runInContext(newYearSource(NY_CLIENT, [...NY_COPY, 'NEW_YEAR_AUTO_RESUME_ROUNDS', 'NEW_YEAR_AUTO_RESUME_DELAY_MS', 'scheduleAutoResume']), ctx);
+  vm.runInContext(newYearSource('app/hooks/usePaidResume.ts', ['reportPaidResumeOutcome']) + newYearSource(NY_CLIENT, ['FEATURE_KEY', ...NY_COPY, 'NEW_YEAR_AUTO_RESUME_ROUNDS', 'NEW_YEAR_AUTO_RESUME_DELAY_MS', 'scheduleAutoResume']), ctx);
   return { ctx, ...t, timers, fired: () => fired };
 }
 test('신년 자동 이어쓰기는 간격을 늘려 몇 번 더 잇고, 한도를 넘으면 저장 보존 안내와 다시 시도 버튼으로 바꾼다', () => {
@@ -845,6 +849,7 @@ test('신년 자동 이어쓰기는 간격을 늘려 몇 번 더 잇고, 한도�
   const rounds = vm.runInContext('NEW_YEAR_AUTO_RESUME_ROUNDS', h.ctx);
   for (let i = 0; i < rounds; i += 1) { assert.equal(h.ctx.scheduleAutoResume(), false); assert.equal(h.last('status'), 'reading'); }
   assert.equal(h.timers.length, rounds);
+  assert.ok(h.log.outcomes.every(outcome => outcome.status === 'retrying'));
   assert.ok(h.timers.every((row, i) => i === 0 || row.ms > h.timers[i - 1].ms));
   assert.equal(h.last('notice'), vm.runInContext('NEW_YEAR_SLOW_NOTICE', h.ctx));
   h.timers[0].fn(); assert.equal(h.fired(), 1);
@@ -899,6 +904,7 @@ for (const [label, response, expected] of terminalCases) {
     assert.equal(h.last('status'), 'error');
     assert.equal(h.last('error'), expected === 'notice' ? vm.runInContext('NEW_YEAR_REFUND_NOTICE', h.ctx) : expected);
     assert.equal(h.pendingGenerationRef.current, null);
+    assert.equal(h.log.outcomes.at(-1).status, 'refunding');
   });
   test(`신년 상담을 다시 열었을 때 종결 실패면 이어 쓰지 않고 환불 안내를 보인다: ${label}`, async () => {
     const h = newYearLoad({ status: response.status, body: response.body, pending: { payload: { resumeSessionId: 'ny-1' }, key: 'paid-request', access: {} } });
@@ -920,6 +926,7 @@ test('R4: 신년 결제 생성이 다시 시도 가능 실패면 환불 안내 �
   assert.equal(h.last('error'), vm.runInContext('NEW_YEAR_RETRY_MESSAGE', h.ctx));
   assert.match(h.last('error'), /추가 결제·차감은 없어요/);
   assert.equal(h.last('retryOffer'), 'ny-1'); assert.equal(h.pendingGenerationRef.current, null);
+  assert.equal(h.log.outcomes.at(-1).status, 'failed');
 });
 test('R4: 신년 상담을 다시 열었을 때 다시 시도 가능 실패면 다시 시도 버튼을 연다', async () => {
   const h = newYearLoad({ status: 409, body: { ...retryFailure.body, reason: 'GENERATION_FAILED' } });

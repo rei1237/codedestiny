@@ -16,6 +16,17 @@ function clientFunction(name) {
  return ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
 }
 const noop=()=>{};
+function installOutcomeReporter(context) {
+ const source=ts.createSourceFile('usePaidResume.ts',fs.readFileSync('app/hooks/usePaidResume.ts','utf8'),ts.ScriptTarget.Latest,true,ts.ScriptKind.TS);
+ const fn=source.statements.find(node=>ts.isFunctionDeclaration(node)&&node.name?.text==='reportPaidResumeOutcome');
+ assert.ok(fn);
+ const outcomes=[];
+ context.PAID_FEATURE_KEY='fusion-fortune-consultation';
+ context.CustomEvent=CustomEvent;
+ context.window={...context.window,dispatchEvent:event=>outcomes.push(event.detail)};
+ vm.runInContext(ts.transpileModule(fn.getText(source).replace(/^export /,''),{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText,context);
+ return outcomes;
+}
 
 test('actual Fusion stream reader retains terminal and transient native errors in JSON and SSE',async()=>{
  const context=vm.createContext({TextDecoder,Error});
@@ -41,10 +52,12 @@ test('actual Fusion stage catch stops terminal orders before recovery, retries o
    recoverPaidResult:async()=>{recoveries++;return 'partial'},autoRetryRef:{current:{requestId:'paid',count:0}},
    window:{setTimeout:()=>{timers++}},setFailure:x=>{failure=x},copy:{},
   });
+  const outcomes=installOutcomeReporter(context);
   vm.runInContext(clientFunction('runGeneration')+'globalThis.run=runGeneration;',context);
   assert.equal(await context.run('paid',{birthDate:'1995-04-18'},stage,''),false);
   assert.equal(recoveries,0);assert.equal(timers,0);assert.equal(continuation,false);
   assert.equal(failure.retryable,false);assert.equal(failure.reason,'ORDER_REFUNDED');
+  assert.equal(outcomes.at(-1).status,'failed');
  }
 });
 
@@ -56,10 +69,12 @@ test('actual Fusion saved-result recovery honors native denial before foreground
    authFetch:async()=>Response.json({ok:false,error:{code},code,retryable},{status}),parseJson:async r=>r.json(),
    applyOpenedConsultation:()=>{applied=true},rememberPaidRequest:()=>{throw Error('denied purchase identity must be retained')},setFailure:x=>{failure=x},setStageTwoFailed:noop,
   });
+  const outcomes=installOutcomeReporter(context);
   vm.runInContext(clientFunction('recoverPaidResult')+'globalThis.run=recoverPaidResult;',context);
   assert.equal(await context.run('paid'),retryable?false:'stale');
   assert.equal(applied,false);
   if(!retryable){assert.equal(failure.retryable,false);assert.equal(failure.reason,code);}
+  assert.equal(outcomes.length,retryable?0:1);
  }
 });
 
