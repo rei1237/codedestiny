@@ -44,7 +44,7 @@ next: main Secret Scan 실패 해소 뒤 이 워크트리에서 전달 재개; �
 - [x] RED 선보고·게이트 감사·영향 경로 확인
 - [x] mock 서버 PID 기록 및 390×844 변경 전 14칸 측정
 - [x] B 구현·동결 연쇄·검증·단독 커밋 (`3bcdf8bb3c`)
-- [x] A 구현·동결 연쇄·검증 (단독 커밋 SHA는 아래 전달 기록)
+- [x] A 구현·동결 연쇄·검증·단독 커밋 (`3af4b04e56`)
 - [ ] 변경 후 14칸 Q1/Q2/Q3 및 독립 시각 판정
 - [ ] fetch/rebase·check:pre-push·CI 확인·HEAD:main push
 - [ ] 문서 done·자기 프로세스/스크래치 정리·워크트리 배수
@@ -109,3 +109,12 @@ next: main Secret Scan 실패 해소 뒤 이 워크트리에서 전달 재개; �
 - 인생 kind life-book-ai(상품키 life-book-ai-consultation), POST /api/life-book-ai/generate: ⑤422 `{ok:false,status:'failed',reason:'LLM_ERROR',refunded:true}`.
 - B6: 각 실제 라우트(new-year-ai-consultation/fusion-fortune/love-secret-ai/life-book-ai/master-love-codex/yeongnyangi/fortune)에 code PAYMENT_CANCELLED/message PG_RAW_MESSAGE. 별도 실패 표본은 code FAILURE_TYPE_PG_PROVIDER. report-failure만200, confirm 호출 없음.
 - 원자료 JSON과 캡처는 자기 스크래치이므로 종료 시 삭제한다. 이 문서에 판정·수치·입력을 남기며, 보지 않은 캡처를 독립 시각 판정 완료로 간주하지 않는다.
+
+## 최종 전달 기록
+- 제품 커밋 B `3bcdf8bb3c34eccbdc6d49f7369bbe9e104176df`, A `3af4b04e5633a81d740461b78060d6fe74111b9e`. 문서 최초 `ae20e2bde2492f2ac25f5d7d002e7f6f582352cf`. 모두 로컬, push 없음.
+- `git fetch origin` 성공, origin/main `c2a508b045b5490b2971570ae6f89249c6a94c80`; `git rebase origin/main` up to date.
+- `npm run check:pre-push` exit0: registry·public mirror·sitemap(URL1118)·SEO entity·repo hygiene 통과. llms 생성기의 /fusion-fortune 사이트맵 제외 안내는 비차단 출력이며 트리 변경 없음.
+- 본 세션이 시작한 mock launcher PID12656과 그 자식만 식별 후 종료했다. 자기 측정 스크래치/로그/캡처는 삭제한다. 테스트·빌드가 생성한 gitignore 캐시와 공유 node_modules 정션은 임의 삭제하지 않는다.
+- 원격 red로 전달·배수 미완료. `status: blocked` 유지. 새 브랜치/PR·운영 배포·실결제·실LLM·운영 DB 쓰기 없음. 루트 체크아웃 파일 수정 없음.
+- 재개 첫 행동: main Secret Scan 해결 여부를 확인한다. 해결 전 push/배수 금지. 해결 후 이 워크트리에서 fetch/rebase → check:pre-push → `git push origin HEAD:main` → CI1회 확인. 초융합 장기 상태 미달과 독립 시각 미검증을 해결하지 않은 채 14/14 완료로 보고하지 않는다.
+- 재개 지시: `D:\Development\codedestiny-worktrees\post-payment-status-red-20261207-230812`에서 `D:\Development\codedestiny-worktrees\post-payment-status-red-20261207-230812\docs\handoff\post-payment-status-red-2026-12-07.md`를 읽고, clean 상태와 제품 마지막 커밋 `3af4b04e5633a81d740461b78060d6fe74111b9e` 보존을 확인한 뒤 main Secret Scan 실패 해소 확인부터 진행한다. 그 뒤 문서만 추가 커밋될 수 있으므로 실제 HEAD는 git log로 확인한다.
