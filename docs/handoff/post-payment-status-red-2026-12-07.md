@@ -1,10 +1,27 @@
 ---
 status: blocked
 updated: 2026-12-08
-next: main Secret Scan 실패 해소 뒤 이 워크트리에서 전달 재개; 초융합 장기 상태 설계 후속 필요
+next: main Secret Scan 오탐 해소 확인 뒤 최신 14칸 시각 검증 및 전달 재개
 ---
 
 # 결제 후 상태 표시 RED 후속 A·B
+
+## 2026-12-08 재개 검증 (18시대 KST, 위 기록보다 최신)
+- 초융합 복귀 핸들러가 상태 이벤트 없이 false를 반환하면 기존 성공 카드와 ‘지금 열기’가 출력되는 문제를 새 회귀 테스트로 수정 전 재현했다. 상태를 추측하지 않고 ‘결제는 확인됐지만 상담을 바로 열지 못했어요’와 같은 주문 다시 확인 동작을 표시한다. 신년·초융합·연애·인생 상담의 실제 재개 시도에만 적용. 취소·환불·실패 이벤트 처리, 기존 일반 모달 복귀, 영수증 소비/재발급 및 같은 주문 재확인은 불변.
+- A 후속 d6a2558688, B/인페이지 취소 후속 e0e244896b 로컬 커밋. 수정 전 신규 테스트 1 실패 → 수정 후 direct resume 36/36 및 대상 node 모의 테스트 123/123. 동결·parity·문구·법적 문구·LLM 전달·UI·직접 confirm 검사 통과. 공개 사본 해시 동일, 사이트맵 1118개 일치. billing-client 캐시 핀 build-b2eb7c4fa6c4 반영; 동결 매니페스트는 해당 파일 해시 한 건만 변경, 동결 구간 4개 불변.
+- 390×844 최신 14칸 전체 재검증 및 독립 화면 판정은 미검증. 실결제·실LLM·운영 DB 쓰기 없음. 원격 main Secret Scan의 실제 탐지값은 12개 언어 공개 번역 키로 확인. 보안 오탐 지문 한 건 교정안은 main 기준 별도 분리 워크트리에 보존. 제품 변경과 섞지 않음. 운영 및 push 보류.
+
+## 2026-12-08 후속 결과 (이전 기록보다 우선)
+- 사용자 요청 "남은 작업 수정 후 운영에도 반영해": 운영1회 승인. 개발 검증은 mock만.
+- 초융합: 후속 이벤트에 requestId를 실어 현재 같은 구매 카드만 갱신. 완료 시 제거, 닫기/교체 시 구독 해제. 최초 재개 수집도 다른 requestId는 무시. 영수증·boolean 계약 유지.
+- 인페이지 취소: PaymentProcessingContext의 취소 안내는 사전 문구만 사용하고 PG원문/실패제목/가격/캐릭터 진행 문구를 숨김. 결제상품 대신 서비스 보관함 링크. 동결 선택 렌더러는 수정하지 않음.
+- 연애: 서버 REFUND_PENDING/PAYMENT_REFUNDED/refunded/refundStatus 증거만 환불 안내로 구분, 진행/완료는 기존12로케일 사전 재사용. 일반 LLM실패 자동복구 약속 제거. 폴링 환불에도 이어쓰기 입력 정리.
+- 인생: 실패/환불 문구 명료화, 환불 완료/진행 증거를 구분하고 환불 상태의 재생성 버튼을 숨김. 실제 환불 API/정책 변경 없음.
+- 실측390×844: 초융합503 5호출+clock5분 뒤 실패카드로 갱신(기존 미달 해결), 연애환불1호출후 환불카드. React 인페이지 꿀꿀/영냥이 취소2표면 코드/실패제목/결제상품CTA0. 링크 높이49.9/48px·hit true. 실제 렌더 Provider 상태 주입 검증이며 PG 실결제 취소는 하지 않음. 14칸 전체 재측정 및 독립 시각 판정은 미검증, 14/14 선언하지 않음.
+- targeted242/242, 최종 환불/취소169/169, 새 취소2/2, mock Jest184/184. parity/copy/legal/paid-llm/freeze/direct-confirm/paid-gate-ui 개별 통과. 전체 check:fast 최신 결과는 다음 전달 기록에 기재.
+- 시행착오: 새 VM테스트의 비관련 사전 상수 의존성2회 실패→취소 항목만 AST추출해 검증하도록 변경. 옛 취소제목 소스문자열 가드 실패→새 문구 및 PG원문 배제 단언으로 갱신. 검사 삭제/우회 없음.
+- 동결핀 build-3a223b45ae2b. region4개 불변, whole-file 변경은 billing-client 핀뿐. sitemap 정식 재생성, 기존 라우트·가격·게이트 유지.
+- 배포 차단 지속: 원격 main c2a508b045의 Secret Scan47782565174 failure. 과거842a4a663dff200cdf4c3e3e06e9e43334e50ac4의 runtime.generated.mjs14행에서 `Api Karma` 옆 공개 번역 키 지문1건임을 redacted로그+해당부분 소스로 확인. .gitleaksignore/보안규칙은 변경하지 않음. 상위 규칙상 red위에 push/운영배포하지 않음. 보안 기준선 수정은 별도 작업으로 해결해야 함.
 
 ## 첫 행동
 승인 계획 `C:\Users\user\.claude\plans\pasted-content-id-f22d-validated-ladybug-of-406aee7e-d7a1-4dd5-b292-7fd1465a7822.md`를 따른다. 아래 전용 워크트리에서만 작업한다.
@@ -16,6 +33,7 @@ next: main Secret Scan 실패 해소 뒤 이 워크트리에서 전달 재개; �
 - 세션 기록: `.claude/state/406aee7e.md`(gitignore 대상).
 
 ## 승인 상태
+2026-12-08 후속 사용자 요청: "남은 작업 수정 후 운영에도 반영해". 장기 상태 미달·인페이지 취소·환불 표시 후속 수정과 운영 반영1회를 요청했다. 실결제/실LLM/운영 DB 쓰기 검증 승인은 아니다. 기존 main red를 무시하는 권한으로 해석하지 않는다.
 사용자 원문(2026-12-07):
 > 위 A·B 를 고치는 데 필요한 결제 동결 파일 수정과 동결 매니페스트 갱신(payment-freeze 절차대로, 사유 기록)을 승인한다. 그 밖의 동결 파일은 건드리지 않는다. 운영 배포는 하지 않는다. 내가 따로 1회 요청할 때만 한다.
 
@@ -111,6 +129,10 @@ next: main Secret Scan 실패 해소 뒤 이 워크트리에서 전달 재개; �
 - 원자료 JSON과 캡처는 자기 스크래치이므로 종료 시 삭제한다. 이 문서에 판정·수치·입력을 남기며, 보지 않은 캡처를 독립 시각 판정 완료로 간주하지 않는다.
 
 ## 최종 전달 기록
+아래는 첫 작업 종료 기록이며, 현재 후속 수정 진행 중이다. 시작 HEAD42add483ac723d8e36871b079bcfdee6b0b9e8f1 clean 확인, fetch 결과 origin/main c2a508b045 그대로. Secret Scan1회 재확인 결과 여전히 실패. 탐지는 생성 런타임 이력842a4a663dff200cdf4c3e3e06e9e43334e50ac4의14행 i18n `Api Karma` 옆 번역 키이며, 기존 기준선과 같은 유형이다. 보안 규칙을 임의 완화하거나 실패를 숨기지 않는다.
+
+후속 설계: 상태 카드가 존재할 때만 같은 kind+requestId 후속 이벤트로 텍스트를 갱신하고, 닫기/교체/완료에 해제. boolean·영수증 처리는 유지. React 안내 Provider 취소 상태는 PG 원문 대신 번역 사전, 결제상품CTA 대신 보관함. 연애 환불은 서버 reason/refunded/refundStatus 증거로만 표시. 인생 문구는 실패/환불을 명료하게 구분. 실제 환불 동작 변경 없음.
+
 - 제품 커밋 B `3bcdf8bb3c34eccbdc6d49f7369bbe9e104176df`, A `3af4b04e5633a81d740461b78060d6fe74111b9e`. 문서 최초 `ae20e2bde2492f2ac25f5d7d002e7f6f582352cf`. 모두 로컬, push 없음.
 - `git fetch origin` 성공, origin/main `c2a508b045b5490b2971570ae6f89249c6a94c80`; `git rebase origin/main` up to date.
 - `npm run check:pre-push` exit0: registry·public mirror·sitemap(URL1118)·SEO entity·repo hygiene 통과. llms 생성기의 /fusion-fortune 사이트맵 제외 안내는 비차단 출력이며 트리 변경 없음.
