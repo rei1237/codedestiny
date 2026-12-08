@@ -290,6 +290,16 @@
     ]
   },
   {
+    "file": "scripts/yeongnyangi-question-golden.mjs",
+    "matches": [
+      {
+        "line": 216,
+        "kind": "provider-url",
+        "symbol": "direct REST"
+      }
+    ]
+  },
+  {
     "file": "scripts/yeongnyangi-v7-golden.mjs",
     "matches": [
       {
@@ -1056,6 +1066,16 @@
         "line": 136,
         "kind": "call",
         "symbol": "callGeminiText"
+      }
+    ]
+  },
+  {
+    "file": "worker/routes/result-review.js",
+    "matches": [
+      {
+        "line": 3,
+        "kind": "import-or-injected-call",
+        "symbol": "../../lib/gemini-tariffs.mjs"
       }
     ]
   },
