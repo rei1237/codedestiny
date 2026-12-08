@@ -43,10 +43,10 @@ export const WRITING_STAGES = [
 ];
 
 export const FAILURE_COPY = {
-  headline: "잠시 운명의 잉크가 번졌습니다.",
+  headline: "상담을 끝까지 만들지 못했어요.",
   retrying: "다시 한 번 이야기를 이어가겠습니다.",
   exhausted: "오늘은 잉크가 자꾸 번지네요. 잠시 뒤 다시 펼쳐 주세요.",
-  refunded: "이용권과 결제는 이미 되돌려 드렸습니다. 새로 한 권을 여시겠어요?",
+  refunded: "이용권과 결제를 되돌려 드렸어요. 처리 내역은 보관함에서 확인해 주세요.",
   // 2026-11-19 다시 시도 우선: 같은 결제 건으로 빠진 장만 다시 쓴다. 기한(일수)은 약속하지 않는다.
   retryAvailable: "몇몇 장의 잉크가 번졌습니다. 이미 쓴 장은 그대로 두고 빠진 장만 다시 써 드립니다.",
   retryFreeLabel: "다시 시도 · 추가 결제·차감 없음",
@@ -61,9 +61,11 @@ export const FAILURE_COPY = {
 
 // 서버 reason → 세계관 문구. 여기에 없는 reason 은 friendlyErrorMessage 가 걸러 준다.
 export const REASON_COPY: Record<string, string> = {
-  LLM_ERROR: "책장을 넘기다 잉크가 번졌습니다. 다시 펼쳐 주세요.",
-  GENERATION_ALREADY_FAILED: "이 원고는 잉크가 번진 채로 남았습니다. 새 원고로 다시 시작해 주세요.",
-  GENERATION_STALLED: "집필이 오래 멈춰 있었습니다. 새 원고로 다시 시작합니다.",
+  LLM_ERROR: "상담을 완성하지 못했어요. 다시 결제하지 말고 보관함에서 처리 상태를 확인해 주세요.",
+  GENERATION_ALREADY_FAILED: "이 상담은 생성을 마치지 못했어요. 다시 결제하지 말고 보관함에서 처리 상태를 확인해 주세요.",
+  GENERATION_STALLED: "상담 생성이 오래 멈춰 있어요. 다시 결제하지 말고 보관함에서 처리 상태를 확인해 주세요.",
+  REFUND_PENDING: "환불을 진행하고 있어요. 처리 상태는 보관함에서 확인해 주세요.",
+  PAYMENT_REFUNDED: "결제를 되돌려 드렸어요. 처리 내역은 보관함에서 확인해 주세요.",
   LIFE_FORTUNE_REPORT_INVALID: "총운의 장이 다 채워지지 않았습니다. 다시 펼쳐 주세요.",
   PAYMENT_VERIFY_FAILED: "결제 확인이 아직 책방에 닿지 않았습니다. 잠시 후 다시 시도해 주세요.",
   PAYMENT_REQUIRED: "이 책은 이용권 또는 결제 확인 후 펼쳐집니다. 결제창을 확인해 주세요.",

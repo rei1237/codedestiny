@@ -166,6 +166,32 @@ for (const [status, title] of [
   });
 }
 
+test('신호 없이 상담 재개 실패: 성공 문구 없이 같은 주문과 영수증을 보존한다', async () => {
+  const { window, calls } = boot({
+    url: 'https://code-destiny.com/fusion-fortune/?portone_redirect=1&paymentId=ord_1',
+    ticket: { confirmBody: { featureKey: 'fusion-fortune-consultation', requestId: 'paid-request', merchantUid: 'ord_1' }, resume: { kind: 'fusion-fortune-consultation', action: '', args: { requestId: 'paid-request' } } },
+    beforeProfile(win) {
+      win.__cdCheckoutEntry.registerPaidResumeHandler('fusion-fortune-consultation', () => false);
+    },
+  });
+  try {
+    await waitFor(() => calls.events.length === 1 && resumeCard(window), '미확정 카드');
+    const card = resumeCard(window);
+    assert.match(card.textContent, /결제는 확인됐지만 상담을 바로 열지 못했어요/);
+    assert.doesNotMatch(card.textContent, /결제가 완료되었습니다|지금 열기|환불/);
+    assert.equal(card.querySelector('.cd-direct-resume-open').textContent, '같은 주문 다시 확인하기');
+    const receipt = () => window.__cdCheckoutEntry.peekPaidGrantReceipt({ featureKey: 'fusion-fortune-consultation', contentKey: '', profileId: '' });
+    assert.ok(receipt());
+    assert.ok(window.localStorage.getItem(RESUME_KEY));
+    assert.equal(calls.confirm.length, 1);
+    card.querySelector('.cd-direct-resume-open').click();
+    await waitFor(() => calls.events.length === 2, '같은 주문 수동 확인');
+    assert.equal(calls.confirm.length, 2);
+    assert.deepEqual(calls.confirm[1], calls.confirm[0]);
+    assert.ok(receipt());
+  } finally { window.close(); }
+});
+
 test('다른 상품의 상태는 기존 false 복귀 카드를 바꾸지 않는다', async () => {
   const { window, calls } = boot({
     url: 'https://code-destiny.com/?portone_redirect=1&paymentId=ord_1',
@@ -183,6 +209,38 @@ test('다른 상품의 상태는 기존 false 복귀 카드를 바꾸지 않는�
     assert.ok(resumeCard(window).querySelector('.cd-direct-resume-open'));
   } finally { window.close(); }
 });
+
+for (const ending of ['completed', 'dismissed']) {
+  test(`후속 상태는 같은 요청 카드만 갱신하며 ${ending} 이후 되살리지 않는다`, async () => {
+    const { window, calls } = boot({
+      url: 'https://code-destiny.com/fusion-fortune/?portone_redirect=1&paymentId=ord_1',
+      ticket: { confirmBody: { featureKey: 'fusion-fortune-consultation', requestId: 'paid-request', merchantUid: 'ord_1' }, resume: { kind: 'fusion-fortune-consultation', action: '', args: { requestId: 'paid-request' } } },
+      beforeProfile(win) {
+        win.__cdCheckoutEntry.registerPaidResumeHandler('fusion-fortune-consultation', () => {
+          win.dispatchEvent(new win.CustomEvent('cd:paid-resume-outcome', { detail: { kind: 'fusion-fortune-consultation', requestId: 'paid-request', status: 'retrying' } }));
+          return false;
+        });
+      },
+    });
+    const report = (status, requestId = 'paid-request') => window.dispatchEvent(new window.CustomEvent('cd:paid-resume-outcome', { detail: { kind: 'fusion-fortune-consultation', requestId, status } }));
+    try {
+      await waitFor(() => calls.events.length === 1, '복귀 종료');
+      report('failed', 'another-request');
+      assert.match(resumeCard(window).textContent, /이어서 준비/);
+      report('failed');
+      assert.match(resumeCard(window).textContent, /끝까지 만들지 못했어요/);
+      report('refunding');
+      assert.match(resumeCard(window).textContent, /결제를 되돌리고/);
+      assert.equal(calls.confirm.length, 1, '표시 갱신은 confirm 재호출 없음');
+      assert.ok(window.__cdCheckoutEntry.peekPaidGrantReceipt({ featureKey: 'fusion-fortune-consultation', contentKey: '', profileId: '' }));
+      if (ending === 'completed') report('completed');
+      else resumeCard(window).querySelector('button').click();
+      assert.equal(resumeCard(window), null);
+      report('retrying');
+      assert.equal(resumeCard(window), null);
+    } finally { window.close(); }
+  });
+}
 
 /* 🔴 "10분째 새로고침"(2026-11-05): 홈 셸에서 재개가 changeLanguage 를 부르면 문서가 다시 열려 재개가
    끊기고, 티켓이 남아 다음 문서가 같은 일을 반복했다. 실제 cd-lang-native 를 올려 재이동을 잰다. */

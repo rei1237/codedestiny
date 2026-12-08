@@ -105,7 +105,9 @@ test("사용자에게 보이는 문구에 개발자 문자열이 없다", () => 
   assert.ok(!/["'][^"']*\b(Error|Failed|undefined|null)\b[^"']*["']/.test(
     copy.replace(/^\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, ""),
   ), "문구 정본에 개발자 문자열이 섞였다");
-  assert.ok(copy.includes("잠시 운명의 잉크가 번졌습니다."), "실패 문구는 세계관 문구여야 한다");
+  assert.ok(copy.includes("상담을 끝까지 만들지 못했어요."), "실패 문구는 상태를 명확히 알려야 한다");
+  assert.ok(copy.includes('REFUND_PENDING:') && copy.includes('PAYMENT_REFUNDED:'), '환불 진행과 완료를 구분한다');
+  assert.ok(!copy.includes('새 원고로 다시 시작'), '실패가 새 결제를 유도하지 않는다');
   assert.ok(copy.includes("다시 한 번 이야기를 이어가겠습니다."), "재시도 문구는 세계관 문구여야 한다");
 });
 

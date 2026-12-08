@@ -261,6 +261,9 @@ function clientFixture({ storageFailure = false, switchAccount = false, hidden =
     },
   });
   vm.runInContext(ts.transpileModule(fn.getText(ast), { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText, ctx);
+  const retryAst = ts.createSourceFile('retry.ts', fs.readFileSync('app/love-secret-ai/love-secret-retry.ts', 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  const helpers = retryAst.statements.filter(node => ts.isFunctionDeclaration(node) && ['loveSecretRefundNotice', 'loveSecretRetryClosed'].includes(node.name?.text));
+  vm.runInContext(ts.transpileModule(helpers.map(node => node.getText(retryAst).replace(/^export /, '')).join('\n'), { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText, ctx);
   const show = () => { document.hidden = false; [...listeners].forEach((listener) => listener()); };
   return { ctx, calls, groupProgress, resultUrls, moved, listeners, show, pendingGenerationRef, get completed() { return completed; } };
 }
@@ -293,6 +296,16 @@ test('연애 화면은 무료 다시 시도가 열린 생성 실패를 결과 �
   assert.deepEqual(f.moved, ['/result/stored-session']);
   assert.equal(f.completed, 0);
 });
+
+for (const reason of ['REFUND_PENDING', 'PAYMENT_REFUNDED']) {
+  test(`연애 화면은 ${reason} 서버 증거를 환불 표시로 전달하고 이어쓰기를 중단한다`, async () => {
+    const f = clientFixture({ respond: () => ({ response: { status: 409 }, payload: { ok: false, reason } }) });
+    f.ctx.getLoveSecretRetryCopy = () => ({ refundClosed: '환불 진행 중', refunded: '환불 완료' });
+    await assert.rejects(f.ctx.startConsultation({}, 'paid-request', {}), error => error.paidResumeOutcome === 'refunding' && /환불/.test(error.message));
+    assert.equal(f.pendingGenerationRef.current, null);
+    assert.equal(f.calls.length, 1);
+  });
+}
 test('연애 다시 시도 문구는 12개 로케일 모두 채워져 있고 기한(일수·날짜)을 약속하지 않는다', () => {
   const ast = ts.createSourceFile('retry.ts', fs.readFileSync('app/love-secret-ai/love-secret-retry.ts', 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
   const js = ts.transpileModule(ast.getText().replace(/^import .*$/m, 'const getCurrentLoadingLocale = () => "ko";'), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;

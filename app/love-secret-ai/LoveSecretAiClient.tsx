@@ -60,7 +60,7 @@ import {
 } from "@/app/_lib/paid-attempt-session";
 import { detectLocale } from "@/lib/i18n/dictionary";
 import { getCurrentLoadingLocale, type LoadingLocale } from "@/constants/loadingMessages";
-import { getLoveSecretRetryCopy, loveSecretRetryOffer } from "./love-secret-retry";
+import { getLoveSecretRetryCopy, loveSecretRefundNotice, loveSecretRetryOffer } from "./love-secret-retry";
 
 type AccessType = "pass" | "paid" | "subscription" | "admin";
 type CalendarType = "solar" | "lunar";
@@ -316,7 +316,7 @@ const LOVE_SECRET_CLIENT_COPY: Partial<Record<LoadingLocale, LoveSecretClientCop
       questionRequired: "지금 가장 궁금한 연애 질문을 한 줄이라도 적어주세요.",
       birthTimeRequired: "출생시간을 입력하거나 출생시간 모름을 선택해 주세요.",
       serverError: "연애 비책 상담을 준비하는 중 문제가 발생했어요. 결제나 이용권은 차감되지 않았습니다.",
-      llmError: "전문가 상담문을 생성하는 중 문제가 발생했어요. 차감된 내역이 있다면 자동으로 복구됩니다.",
+      llmError: "상담을 끝까지 만들지 못했어요. 다시 결제하지 말고 보관함에서 다시 시도 또는 환불 처리 상태를 확인해 주세요.",
       networkError: "연결이 불안정해요. 잠시 후 다시 시도해 주세요.",
       resultTimeout: "상담 결과 생성이 예상보다 오래 걸리고 있어요. 결과 페이지에서 잠시 후 다시 확인해 주세요.",
     },
@@ -1622,6 +1622,7 @@ type ConsultationResult = {
   // 2026-11-19 다시 시도 우선(웹): 같은 결제 건의 무료 다시 시도. 최상위 retryable(계속 폴링)과 다르다.
   retry?: { available?: boolean; refundAt?: string; sessionId?: string };
   refunded?: boolean;
+  refundStatus?: string;
 };
 
 const SERVICE_TYPE = "love-secret-ai-consultation";
@@ -2159,6 +2160,11 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
       const { response, payload } = await getJson<ConsultationResult>(`/api/love-secret-ai/result?${query.toString()}`);
       if (!isCurrent()) return { ok: false } as ConsultationResult;
       if (paymentNotice && response.status === 403) throw new Error(permissionFailure);
+      const refund = loveSecretRefundNotice(payload);
+      if (refund) {
+        pendingGenerationRef.current = null;
+        throw Object.assign(new Error(refund), { paidResumeOutcome: "refunding" });
+      }
       if (response.status === 202 && payload.status !== "partial") continue;
       if (payload?.ok && payload.sessionId) return payload;
       if (!response.ok || payload?.ok === false) throw new Error(payload?.message || generationFailure);
@@ -2217,6 +2223,12 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
     }
     const completed = result.status === "completed" && result.saved === true ? result : null;
 
+    const refund = paymentSurface === "toss" ? "" : loveSecretRefundNotice(result);
+    if (refund) {
+      pendingGenerationRef.current = null;
+      throw Object.assign(new Error(refund), { paidResumeOutcome: "refunding" });
+    }
+
     if (completed?.ok && completed.sessionId) {
       const url = buildResultUrl({ sessionId: completed.sessionId, attemptId: attemptId || undefined }, paymentSurface);
       setNotice("");
@@ -2272,7 +2284,7 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
       markPaidAttemptFailed(message || "love_secret_ai_generate_failed");
       setError(message || serverFailure);
       setPhase("error");
-      reportPaidResumeOutcome(SERVICE_TYPE, message === copy.errorMessages.resultTimeout ? "retrying" : "failed");
+      reportPaidResumeOutcome(SERVICE_TYPE, (caught as { paidResumeOutcome?: string })?.paidResumeOutcome === "refunding" ? "refunding" : message === copy.errorMessages.resultTimeout ? "retrying" : "failed");
       return false;
     } finally {
       if (isCurrent()) startLockRef.current = false;

@@ -2326,7 +2326,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
           setStageTwoFailed(false);
           setRetryHold(hold);
           setFailure({ message: copy.resultGenerationFailedMessage, retryable: false, reason: refund.reason });
-          reportPaidResumeOutcome(PAID_FEATURE_KEY, "failed");
+          reportPaidResumeOutcome(PAID_FEATURE_KEY, "failed", requestId);
           return "stale";
         }
         if (refund.reason === "PAYMENT_REFUNDED" || refund.reason === "REFUND_PENDING") {
@@ -2334,18 +2334,18 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
           if (done) rememberPaidRequest("");
           const message = done ? copy.refundedMessage || FUSION_FORTUNE_EN.refundedMessage : copy.refundPendingMessage || FUSION_FORTUNE_EN.refundPendingMessage;
           setFailure({ message: message || copy.storedResultLoadFailedMessage, retryable: false, reason: refund.reason });
-          reportPaidResumeOutcome(PAID_FEATURE_KEY, "refunding");
+          reportPaidResumeOutcome(PAID_FEATURE_KEY, "refunding", requestId);
           return "stale";
         }
         if (refund.retryable === false) {
           setStageTwoFailed(false);
           setFailure({ message: refund.message || copy.storedResultLoadFailedMessage, retryable: false, reason: refund.reason || refund.code || (typeof refund.error === "string" ? refund.error : refund.error?.code) });
-          reportPaidResumeOutcome(PAID_FEATURE_KEY, "failed");
+          reportPaidResumeOutcome(PAID_FEATURE_KEY, "failed", requestId);
           return "stale";
         }
         if (response.status === 403) {
           setFailure({ message: copy.storedResultLoadFailedMessage, retryable: false, reason: "RESULT_ACCESS_REVOKED" });
-          reportPaidResumeOutcome(PAID_FEATURE_KEY, "failed");
+          reportPaidResumeOutcome(PAID_FEATURE_KEY, "failed", requestId);
           return "stale";
         }
         return false;
@@ -2356,6 +2356,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
       recoveredStageRef.current = payload.consultation.nextStage === 1 ? 1 : payload.consultation.result.expertMeta?.pendingStage || 2;
       if (payload.consultation.resumeBody) rememberPaidRequest(requestId, payload.consultation.resumeBody);
       applyOpenedConsultation(payload.consultation);
+      if (payload.consultation.status === "completed") reportPaidResumeOutcome(PAID_FEATURE_KEY, "completed", requestId);
       // 1단계만 저장된 보관본이면 화면에는 올리되 완성으로 치지 않는다 — 호출자가 2단계를 이어 간다.
       return payload.consultation.status === "partial" ? "partial" : "completed";
     } catch {
@@ -2688,7 +2689,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
       // v2 는 분야 8장이 더해져 2단계만 4물결이다 — 1단계 4물결 + 보완을 합쳐 20 안에서 끝난다.
       for (let wave = 0; wave < 20; wave += 1) {
         if (document.visibilityState === "hidden" || navigator.onLine === false) {
-          setStageTwoFailed(true); reportPaidResumeOutcome(PAID_FEATURE_KEY, "failed"); return false;
+          setStageTwoFailed(true); reportPaidResumeOutcome(PAID_FEATURE_KEY, "failed", requestId); return false;
         }
         reachedStage = stage as 1 | 2;
         recoveredStageRef.current = reachedStage;
@@ -2707,14 +2708,14 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
         if (payload.status === "completed" || (stage === 2 && payload.status !== "partial")) break;
         if (payload.automaticRetryAllowed === false) {
           setStageTwoFailed(true);
-          reportPaidResumeOutcome(PAID_FEATURE_KEY, "failed");
+          reportPaidResumeOutcome(PAID_FEATURE_KEY, "failed", requestId);
           return false;
         }
         setNotice(copy.stageOnePartialNotice);
         stage = payload.nextStage === 1 ? 1 : payload.nextStage === 2 ? 2 : stage === 1 ? 2 : stage;
         recoveredStageRef.current = stage;
       }
-      if (payload.status === "partial") { setStageTwoFailed(true); reportPaidResumeOutcome(PAID_FEATURE_KEY, "failed"); return false; }
+      if (payload.status === "partial") { setStageTwoFailed(true); reportPaidResumeOutcome(PAID_FEATURE_KEY, "failed", requestId); return false; }
       const streamResult = payload.result as Result | undefined;
       const fusionStatus = payload.fusionStatus as Status | undefined;
       if (!streamResult || !fusionStatus) throw new Error(String(payload.message || copy.resultGenerationFailedMessage));
@@ -2738,11 +2739,12 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
       }
       // 결과를 받았으면 이 결제는 소진됐다. 다음 상담은 새로 결제한다.
       rememberPaidRequest("");
+      reportPaidResumeOutcome(PAID_FEATURE_KEY, "completed", requestId);
       return true;
     } catch (cause) {
       if (!isCurrent()) return false;
       const outcomeCode = String((cause as { errorCode?: string })?.errorCode || "");
-      reportPaidResumeOutcome(PAID_FEATURE_KEY, outcomeCode === "PAYMENT_REFUNDED" || outcomeCode === "REFUND_PENDING" ? "refunding" : "failed");
+      reportPaidResumeOutcome(PAID_FEATURE_KEY, outcomeCode === "PAYMENT_REFUNDED" || outcomeCode === "REFUND_PENDING" ? "refunding" : "failed", requestId);
       if ((cause as { retryable?: boolean })?.retryable === false) {
         setStageTwoFailed(false);
         setFailure({ message: cause instanceof Error ? cause.message : copy.resultGenerationFailedMessage, retryable: false, reason: String((cause as { errorCode?: string })?.errorCode || "") });
@@ -2768,7 +2770,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
             autoResumeRef.current = false;
             setResumeEpoch(value => value + 1);
           }, 4000);
-          reportPaidResumeOutcome(PAID_FEATURE_KEY, "retrying");
+          reportPaidResumeOutcome(PAID_FEATURE_KEY, "retrying", requestId);
         }
       }
       if (recovered === "completed") {
@@ -2776,6 +2778,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
         void loadRecentList();
         // 결과를 실제로 받았으므로 이 결제는 소진됐다.
         rememberPaidRequest("");
+        reportPaidResumeOutcome(PAID_FEATURE_KEY, "completed", requestId);
         return true;
       } else if (recovered === "partial" || reachedStage === 2) {
         // 1단계는 서버에 있다. 결제 증빙을 지우지 않고 2단계만 다시 요청할 수 있게 한다.

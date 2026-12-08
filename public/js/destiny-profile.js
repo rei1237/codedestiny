@@ -92,6 +92,8 @@
       // 4초 안내는 복귀 직후 화면을 보고 있지 않은 사용자에게는 없는 것과 같았다.
       directResumeCardTitle: '결제가 완료되었습니다',
       directResumeRecoveryTitle: "결제 상태를 확인하고 있어요",
+      directResumeConsultationUnconfirmedTitle: "결제는 확인됐지만 상담을 바로 열지 못했어요",
+      directResumeConsultationUnconfirmedDesc: "다시 결제하지 말고 같은 주문을 다시 확인해 주세요.",
       directResumeRecoveryOpen: "같은 주문 다시 확인하기",
       directResumeCardDesc: '추가 결제 없이 바로 열 수 있어요.',
       directResumeCardOpen: '「{feature}」 지금 열기',
@@ -155,6 +157,8 @@
       directResumeCompleteGeneric: 'Your payment is confirmed.\nTap the content again to open it with no extra charge.',
       directResumeCardTitle: 'Payment complete',
       directResumeRecoveryTitle: "Checking your payment",
+      directResumeConsultationUnconfirmedTitle: "Your payment is confirmed, but we could not open the reading",
+      directResumeConsultationUnconfirmedDesc: "Check the same order again without making another payment.",
       directResumeRecoveryOpen: "Check this order again",
       directResumeCardDesc: 'You can open it right away at no extra charge.',
       directResumeCardOpen: 'Open “{feature}” now',
@@ -217,6 +221,8 @@
       directResumeCompleteGeneric: '決済が確認されました。\nコンテンツをもう一度押すと追加決済なしで開きます。',
       directResumeCardTitle: '決済が完了しました',
       directResumeRecoveryTitle: "お支払いを確認しています",
+      directResumeConsultationUnconfirmedTitle: "お支払いは確認できましたが、鑑定をすぐに開けませんでした",
+      directResumeConsultationUnconfirmedDesc: "再度支払わずに、同じ注文をご確認ください。",
       directResumeRecoveryOpen: "同じ注文を再確認",
       directResumeCardDesc: '追加決済なしですぐに開けます。',
       directResumeCardOpen: '「{feature}」を今すぐ開く',
@@ -279,6 +285,8 @@
       directResumeCompleteGeneric: '支付已确认。\n再次点击内容即可直接打开，无需额外付费。',
       directResumeCardTitle: '支付已完成',
       directResumeRecoveryTitle: "正在确认支付状态",
+      directResumeConsultationUnconfirmedTitle: "已确认付款，但暂时无法打开解读",
+      directResumeConsultationUnconfirmedDesc: "请重新查看同一订单，无需再次付款。",
       directResumeRecoveryOpen: "重新确认此订单",
       directResumeCardDesc: '无需额外付费，可以立即打开。',
       directResumeCardOpen: '立即打开「{feature}」',
@@ -341,6 +349,8 @@
       directResumeCompleteGeneric: '付款已確認。\n再次點擊內容即可直接開啟，無需額外付費。',
       directResumeCardTitle: '付款已完成',
       directResumeRecoveryTitle: "正在確認付款狀態",
+      directResumeConsultationUnconfirmedTitle: "已確認付款，但暫時無法開啟解讀",
+      directResumeConsultationUnconfirmedDesc: "請重新查看同一筆訂單，無須再次付款。",
       directResumeRecoveryOpen: "重新確認此訂單",
       directResumeCardDesc: '無需額外付費，可以立即開啟。',
       directResumeCardOpen: '立即開啟「{feature}」',
@@ -4729,7 +4739,9 @@
     document.head.appendChild(style);
   }
 
+  var _dpDirectStatusCleanup = null;
   function _dpDismissDirectResumeCard() {
+    if (_dpDirectStatusCleanup) { _dpDirectStatusCleanup(); _dpDirectStatusCleanup = null; }
     if (typeof document === 'undefined') return;
     var existing = document.getElementById('cdDirectResumeCard');
     if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
@@ -4775,6 +4787,25 @@
     try { library.focus({ preventScroll: true }); } catch (_focusError) {}
   }
 
+  // 카드가 살아 있는 동안만 같은 구매 요청의 후속 상태를 받는다. 닫기/교체는 구독도 끝낸다.
+  function _dpShowPaidResumeStatusCard(status, kind, requestId) {
+    var key = status === 'retrying' ? 'Retrying' : status === 'refunding' ? 'Refunding' : 'Failed';
+    _dpShowDirectStatusCard(_dpText('directStatus' + key + 'Title'), _dpText('directStatus' + key + 'Desc'));
+    var card = document.getElementById('cdDirectResumeCard');
+    if (!card || !requestId) return;
+    var onOutcome = function (event) {
+      var detail = event && event.detail;
+      if (!detail || detail.kind !== kind || detail.requestId !== requestId) return;
+      if (detail.status === 'completed') { _dpDismissDirectResumeCard(); return; }
+      if (['retrying', 'failed', 'refunding'].indexOf(detail.status) < 0) return;
+      var nextKey = detail.status === 'retrying' ? 'Retrying' : detail.status === 'refunding' ? 'Refunding' : 'Failed';
+      card.querySelector('.cd-direct-resume-title').textContent = _dpText('directStatus' + nextKey + 'Title');
+      card.querySelector('.cd-direct-resume-desc').textContent = _dpText('directStatus' + nextKey + 'Desc');
+    };
+    window.addEventListener('cd:paid-resume-outcome', onOutcome);
+    _dpDirectStatusCleanup = function () { window.removeEventListener('cd:paid-resume-outcome', onOutcome); };
+  }
+
   /* 기능 모달 딥링크. 🔴 새 라우팅을 만들지 않는다 — 셸이 이미 [data-action] 과 ?action= 둘 다
      해석한다(js/core/index-inline-runtime.js __cdGetRouteActionParam·__cdFindRouteActionElement).
      이 문서에 버튼이 있으면 새로고침 없이 그것을 누르고, 없으면 같은 경로에 ?action= 을 붙여 보낸다. */
@@ -4794,7 +4825,7 @@
 
   // featureLabel 이 있으면 '「{기능명}」 지금 열기', 없으면 '지금 열기'. onOpen 이 없으면 열기 버튼을
   // 그리지 않는다(영수증만으로 재클릭이 무료가 되는 경우 — 안내와 닫기만 남는다).
-  function _dpShowDirectResumeCard(featureLabel, onOpen, descText, pending) {
+  function _dpShowDirectResumeCard(featureLabel, onOpen, descText, pending, consultationUnconfirmed) {
     if (typeof document === 'undefined' || !document.body) return;
     _dpDismissDirectResumeCard();
     _dpEnsureDirectResumeCardStyle();
@@ -4804,7 +4835,7 @@
     card.setAttribute('aria-live', 'polite');
     var title = document.createElement('p');
     title.className = 'cd-direct-resume-title';
-    title.textContent = _dpText(pending ? 'directResumeRecoveryTitle' : 'directResumeCardTitle');
+    title.textContent = _dpText(consultationUnconfirmed ? 'directResumeConsultationUnconfirmedTitle' : pending ? 'directResumeRecoveryTitle' : 'directResumeCardTitle');
     var desc = document.createElement('p');
     desc.className = 'cd-direct-resume-desc';
     desc.textContent = String(descText || '').trim() || _dpText('directResumeCardDesc');
@@ -4817,7 +4848,7 @@
       openBtn.type = 'button';
       openBtn.className = 'cd-direct-resume-open';
       // 🔴 textContent 로만 넣는다 — 기능명은 주문 reason 에서 오므로 innerHTML 로 넣지 않는다.
-      openBtn.textContent = pending ? _dpText('directResumeRecoveryOpen') : featureLabel
+      openBtn.textContent = pending || consultationUnconfirmed ? _dpText('directResumeRecoveryOpen') : featureLabel
         ? _dpInterpolateText(_dpText('directResumeCardOpen'), { feature: featureLabel })
         : _dpText('directResumeCardOpenGeneric');
       openBtn.addEventListener('click', function () {
@@ -5249,6 +5280,7 @@
       var recordResumeOutcome = function (event) {
         var detail = event && event.detail;
         if (detail && resumeDescriptor && detail.kind === resumeDescriptor.kind
+          && (!detail.requestId || detail.requestId === resumeRequestId)
           && ['retrying', 'failed', 'refunding'].indexOf(detail.status) >= 0) resumeOutcome = detail.status;
       };
       var resumeOpened;
@@ -5285,9 +5317,10 @@
       } else {
         _dpDirectResumeSettled[paymentId] = true;
         if (resumeOutcome) {
-          var outcomeKey = resumeOutcome === 'retrying' ? 'Retrying' : resumeOutcome === 'refunding' ? 'Refunding' : 'Failed';
-          _dpShowDirectStatusCard(_dpText('directStatus' + outcomeKey + 'Title'), _dpText('directStatus' + outcomeKey + 'Desc'));
+          _dpShowPaidResumeStatusCard(resumeOutcome, resumeDescriptor.kind, resumeRequestId);
         } else {
+          // Without an outcome, keep the same-order retry without promising a ready result.
+          var consultationUnconfirmed = Boolean(canResume && ['new-year-ai-consultation', 'fusion-fortune-consultation', 'love-secret-ai-consultation', 'life-book-ai'].indexOf(resumeDescriptor.kind) >= 0);
           var resumeFeatureLabel = String(resumeConfirmBody.reason || resumeConfirmBody.title || '').trim();
           var resumeAction = String((resumeDescriptor && resumeDescriptor.action) || '').trim();
           _dpShowDirectResumeCard(
@@ -5298,7 +5331,9 @@
               _dpResumeDirectPaymentAfterRedirect({ pollingPaymentId: paymentId, userInitiated: true });
             } : (resumeAction ? function () { _dpOpenRouteAction(resumeAction); } : null),
             // 열기 버튼이 없으면 "다시 누르면 무료"가 사용자가 할 수 있는 유일한 행동이다.
-            resumeAction ? '' : _dpDirectResumeText('directResumeComplete', resumeMethod),
+            consultationUnconfirmed ? _dpText('directResumeConsultationUnconfirmedDesc') : resumeAction ? '' : _dpDirectResumeText('directResumeComplete', resumeMethod),
+            false,
+            consultationUnconfirmed,
           );
         }
       }

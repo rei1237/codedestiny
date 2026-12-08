@@ -166,3 +166,10 @@ export function loveSecretRetryOffer(body: { ok?: boolean; sessionId?: string; r
 export function loveSecretRetryClosed(body: { reason?: string } | null | undefined): boolean {
   return body?.reason === "RETRY_WINDOW_EXPIRED" || body?.reason === "REFUND_STARTED";
 }
+
+// 환불은 서버 증거가 있을 때만 표시한다. 일반 생성 실패·재시도 가능 상태를 환불로 바꾸지 않는다.
+export function loveSecretRefundNotice(body: { reason?: string; refunded?: boolean; refundStatus?: string } | null | undefined, copy: LoveSecretRetryCopy = getLoveSecretRetryCopy()): string {
+  if (body?.refunded === true || body?.reason === "PAYMENT_REFUNDED" || body?.refundStatus === "refunded") return copy.refunded;
+  if (body?.reason === "REFUND_PENDING" || loveSecretRetryClosed(body) || ["pending", "requested", "manual_review"].includes(body?.refundStatus || "")) return copy.refundClosed;
+  return "";
+}

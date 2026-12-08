@@ -1590,7 +1590,8 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
       }
       if (outcome.status === "failed") {
         const error = new Error(paymentNotice && outcome.httpStatus === 403 ? TOSS_PERMISSION_MESSAGE : paymentNotice && ['SERVER_ERROR','LLM_ERROR','RESULT_EMPTY','SAJU_CALCULATION_FAILED','GENERATION_ALREADY_FAILED','GENERATION_STALLED'].includes(String(outcome.reason || '').toUpperCase()) ? TOSS_UNCERTAIN_DELIVERY_MESSAGE : reasonCopy(outcome.reason, outcome.message || LLM_ERROR_MESSAGE));
-        (error as Error & { refunded?: boolean }).refunded = outcome.data?.refunded === true;
+        (error as Error & { refunded?: boolean }).refunded = outcome.data?.refunded === true || outcome.reason === "PAYMENT_REFUNDED";
+        (error as Error & { refundPending?: boolean }).refundPending = outcome.reason === "REFUND_PENDING";
         const offer = readLifeBookRetryOffer(outcome.data);
         if (offer) {
           error.message = FAILURE_COPY.retryAvailable;
@@ -1640,10 +1641,11 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
       revealLifeBookStatus(LIFE_BOOK_STATUS_ID);
       const message = friendlyErrorMessage(err, paymentNotice ? TOSS_UNCERTAIN_DELIVERY_MESSAGE : SERVER_ERROR_MESSAGE);
       setRefunded((err as { refunded?: boolean })?.refunded === true);
+      setRefundPending((err as { refundPending?: boolean })?.refundPending === true);
       setRetryOffer((err as { retryOffer?: LifeBookRetryOffer })?.retryOffer || null);
       setError(message);
       setStatus("error");
-      reportPaidResumeOutcome(RESUME_KIND, (err as { refunded?: boolean })?.refunded === true ? "refunding" : "failed");
+      reportPaidResumeOutcome(RESUME_KIND, (err as { refunded?: boolean; refundPending?: boolean })?.refunded === true || (err as { refundPending?: boolean })?.refundPending === true ? "refunding" : "failed");
       return false;
     } finally {
       if (isCurrent()) startLockRef.current = false;
@@ -1786,6 +1788,7 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
       const paymentCancelled = message === PAYMENT_CANCELLED_MESSAGE;
       setRefunded((err as { refunded?: boolean })?.refunded === true);
       setRetryOffer((err as { retryOffer?: LifeBookRetryOffer })?.retryOffer || null);
+      setRefundPending((err as { refundPending?: boolean })?.refundPending === true);
       setError(message);
       setStatus("error");
       failPaidFeatureGateCheck({
@@ -2072,7 +2075,7 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
                             {FAILURE_COPY.refundRequestLabel}
                           </button>
                         </div>
-                      ) : !refundPending && (
+                      ) : !refundPending && !refunded && (
                       <button
                         type="button"
                         onClick={() => void handleRetry()}
