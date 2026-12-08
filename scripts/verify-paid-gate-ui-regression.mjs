@@ -231,7 +231,7 @@ assertNotContains(billingClientSource, "BILLING_FETCH_MUTATION_TIMEOUT_MS", "Rea
 // 키가 3종(build-a300cf84f0f5 · build-4b96ba87f36f · 셸 키)으로 갈라져 있었고, destiny-profile.js
 // 를 고쳐도 그 참조들은 엣지 캐시(/*.js max-age 7일)의 옛 파일을 계속 받았다.
 // 지금은 셋을 셸 키로 통일했다. destiny-profile.js 를 고치면 이 값도 함께 올려야 한다.
-assertContains(billingClientSource, 'PAID_SERVICE_RUNTIME_SRC = "/js/destiny-profile.js?v=build-3c82777b9ef2"', "React paid runtime cache key carries the current profile runtime");
+assertContains(billingClientSource, 'PAID_SERVICE_RUNTIME_SRC = "/js/destiny-profile.js?v=build-b2eb7c4fa6c4"', "React paid runtime cache key carries the current profile runtime");
 assertNotContains(billingClientSource, "build-20260622-inicis-phone", "React paid runtime must not load stale Inicis phone runtime");
 assertContains(billingClientSource, "function isMonthlyCreditAccessType", "React billing has monthly-credit access resolver");
 assertContains(billingClientSource, "function resolveAppliedBillingPayment", "React billing resolves applied payment method from server response");
@@ -450,7 +450,8 @@ assertNotContains(reactProviderOverlayOwnershipSource, '"paymentWindowOpen"', "R
 assertContains(paymentProcessingContextSource, "function isMonthlyPaidFeatureDetail", "React provider has monthly paid-feature resolver");
 assertContains(paymentProcessingContextSource, "<PaidFeatureGateProvider>", "React app connects paid gate provider globally");
 assertContains(paymentProcessingContextSource, 'checkingEntitlement: { label: "확인 중", title: "이용권 확인"', "React paid gate checking entitlement copy");
-assertContains(paymentProcessingContextSource, 'cancelled: { label: "취소됨", title: "결제 선택 취소"', "React paid gate cancelled copy");
+assertContains(paymentProcessingContextSource, 'cancelled: { label: "취소됨", title: "결제를 취소했어요"', "React paid gate cancelled copy");
+assertContains(paymentProcessingContextSource, 'if (state.status === "cancelled") return localized;', "React cancelled copy never exposes stale failure title or raw PG message");
 assertNotContains(paymentProcessingContextSource, 'document.body.style.overflow = "hidden"', "React paid gate must not lock mobile body scroll");
 const reactProviderStatusOverlaySource = section(paymentProcessingContextSource, "function resolvePaidFeatureStatusOverlay(", "function nowForPaidGate", "React provider paid status overlay");
 assertBefore(reactProviderStatusOverlaySource, "isMonthlyPaidFeatureDetail(resolvedDetail)", "isPassPaidFeatureDetail(resolvedDetail)", "React provider resolves monthly success before pass success");

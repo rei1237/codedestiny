@@ -212,7 +212,7 @@ const PAID_GATE_COPY: Record<PaidFeatureGateStatus, PaidGateCopy> = {
   paymentWindowOpen: { label: "결제 진행", title: "단건 결제 준비 중", message: "주문 정보와 인증 흐름이 조용히 맞춰지고 있어요\n창을 닫지 말아 주세요" },
   savingUnlock: { label: "저장 중", title: "이용 권한 저장 중", message: "결과 화면으로 이어지도록 이용 권한을 저장하고 있습니다." },
   unlockSaving: { label: "저장 중", title: "이용 권한 저장 중", message: "결과 화면으로 이어지도록 이용 권한을 저장하고 있습니다." },
-  cancelled: { label: "취소됨", title: "결제 선택 취소", message: "결제 선택이 취소되었습니다. 필요할 때 다시 진행할 수 있습니다." },
+  cancelled: { label: "취소됨", title: "결제를 취소했어요", message: "결제를 진행하지 않았어요. 필요할 때 다시 진행해 주세요." },
 };
 
 const PAID_GATE_LOCALIZED_COPY: Record<Exclude<LoadingLocale, "ko">, Partial<Record<PaidFeatureGateStatus, PaidGateCopy>>> = {
@@ -747,6 +747,7 @@ function formatPaidGateCost(cost: number, locale: LoadingLocale) {
 function resolvePaidGateCopy(state: PaidFeatureGateState, locale: LoadingLocale) {
   const fallback = PAID_GATE_COPY[state.status] || PAID_GATE_COPY.checkingEntitlement;
   const localized = resolvePaidGateLocalizedCopy(state.status, locale);
+  if (state.status === "cancelled") return localized;
   return {
     label: localized.label,
     title: resolvePaidGateDisplayText(state.title, localized.title || fallback.title, locale),
@@ -1075,7 +1076,8 @@ function PaidFeatureGateProvider({ children }: PaymentProcessingProviderProps) {
       : state.status === "hasEntitlement" || state.status === "paymentSuccess" || state.status === "savingUnlock" || state.status === "unlockSaving"
         ? "result"
         : "pass";
-  const showPayAction = state.status === "readyToPay" || state.status === "noEntitlement" || state.status === "paymentFailed" || state.status === "cancelled";
+  const showPayAction = state.status === "readyToPay" || state.status === "noEntitlement" || state.status === "paymentFailed";
+  const libraryLabel: Record<LoadingLocale, string> = { ko: "보관함에서 확인하기", en: "Check your library", ja: "ライブラリで確認する", "zh-CN": "在记录库中查看", "zh-TW": "在紀錄庫中查看", vi: "Kiểm tra thư viện", hi: "अपनी लाइब्रेरी देखें", es: "Ver tu biblioteca", fr: "Consulter la bibliothèque", de: "Bibliothek öffnen", nl: "Bekijk je bibliotheek", ms: "Semak pustaka anda" };
 
   return (
     <PaidFeatureGateContext.Provider value={contextValue}>
@@ -1094,7 +1096,7 @@ function PaidFeatureGateProvider({ children }: PaymentProcessingProviderProps) {
             style={{ maxHeight: "min(88svh, 88dvh)", paddingBottom: "calc(1.25rem + env(safe-area-inset-bottom, 0px))", ...(isYeongnyangi ? { background: "linear-gradient(145deg, #302344, #1c152d)", borderColor: "#b99c6a", borderRadius: "28px 28px 0 0" } : {}) }}
           >
             <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-white/20 sm:hidden" />
-            {isYeongnyangi ? <div className="mb-4 flex flex-col items-center text-center" data-yeongnyangi-payment-host>
+            {state.status === "cancelled" ? null : isYeongnyangi ? <div className="mb-4 flex flex-col items-center text-center" data-yeongnyangi-payment-host>
               <img src="/assets/yeongnyangi/hero.webp" width={128} height={128} alt="" className="h-32 w-32 object-contain" />
               <p className="mt-1 text-sm font-bold text-amber-100">영냥이가 네 상담을 챙기고 있어.</p>
             </div> : <PaymentPigVisual tone={gateMotionTone} />}
@@ -1122,7 +1124,7 @@ function PaidFeatureGateProvider({ children }: PaymentProcessingProviderProps) {
                 labels={gateUiCopy.progressSteps}
               />
             ) : null}
-            {state.cost !== null ? (
+            {state.cost !== null && state.status !== "cancelled" ? (
               <p className="mt-3 inline-flex rounded-full border border-amber-200/30 bg-amber-300/10 px-3 py-1 text-xs font-extrabold text-amber-100">
                 {gateUiCopy.costPrefix} {formatPaidGateCost(state.cost, locale)}
               </p>
@@ -1133,6 +1135,11 @@ function PaidFeatureGateProvider({ children }: PaymentProcessingProviderProps) {
                 <span className="h-3 w-[82%] animate-pulse rounded-full bg-white/10" />
                 <span className="h-3 w-[64%] animate-pulse rounded-full bg-white/10" />
               </div>
+            ) : null}
+            {state.status === "cancelled" ? (
+              <a href={isYeongnyangi ? "/yeongnyangi/library/" : "/records/"} className="mt-5 flex min-h-12 w-full items-center justify-center rounded-[8px] bg-amber-100 px-4 text-sm font-black text-slate-950">
+                {libraryLabel[locale]}
+              </a>
             ) : null}
             {showPayAction ? (
               <button
