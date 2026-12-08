@@ -562,6 +562,7 @@
     "check:ui": "node scripts/check-changed.mjs --profile=ui --skip-build",
     "check:worker": "node scripts/check-changed.mjs --profile=worker --skip-build",
     "check:payment": "node scripts/check-changed.mjs --profile=payment --skip-build",
+    "check:payment-preflight": "npm run verify:new-year-ai-flow && node --test __tests__/ui/direct-payment-resume.behavior.test.js && node scripts/audit-ai-locale-calls.mjs --check && npm run verify:payment-freeze && npm run verify:payment-choice-parity",
     "check:all": "node scripts/check-changed.mjs --profile=all",
     "dev:live": "node scripts/dev-with-live-auth.mjs",
     "measure:dev-environment": "node scripts/measure-dev-environment.mjs",
