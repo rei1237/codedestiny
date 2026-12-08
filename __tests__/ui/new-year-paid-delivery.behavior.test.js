@@ -425,7 +425,7 @@ test('실제 신년 화면은 부분 결과를 완료로 오인하지 않고 결
   const ctx = vm.createContext({ document: { hidden: false }, captureDeliveryScope: () => () => true, READING_SECTION_TOTAL: 6,
     setStatus() {}, setNotice() {}, setError() {}, pendingGenerationRef, applyResult: result => states.push(result.status),
     window: { clearTimeout() {} }, autoResumeRef: { current: { timer: 0, rounds: 0, best: 0 } }, rememberNewYearSession() {},
-    isRetriableResultPollFailure: () => false, scheduleAutoResume: () => false, newYearRefundNotice: () => '', newYearRetryOffer: () => '', setRetryOffer() {},
+    isRetriableResultPollFailure: () => false, scheduleAutoResume: () => false, newYearTerminalDelivery: () => null, newYearRetryOffer: () => '', setRetryOffer() {},
     postJson: async (_path, payload, key) => {
       requests.push({ payload, key });
       return { response: { status: requests.length === 5 ? 200 : 202, ok: true }, payload: {
@@ -749,7 +749,7 @@ function newYearSource(file, names) {
   return ts.transpileModule(names.map(name => found.get(name)).join('\n'), { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
 }
 const POLLING_SOURCE = () => newYearSource('app/_lib/consultationResultPolling.ts', ['RETRYABLE_POLL_REASONS', 'isRetriableResultPollFailure']);
-const NY_COPY = ['SERVER_ERROR_MESSAGE', 'LLM_ERROR_MESSAGE', 'NEW_YEAR_PAUSED_NOTICE', 'NEW_YEAR_SLOW_NOTICE', 'NEW_YEAR_STALLED_MESSAGE', 'NEW_YEAR_REFUND_NOTICE', 'NEW_YEAR_PAID_NOTICE', 'newYearRefundNotice',
+const NY_COPY = ['SERVER_ERROR_MESSAGE', 'LLM_ERROR_MESSAGE', 'NEW_YEAR_PAUSED_NOTICE', 'NEW_YEAR_SLOW_NOTICE', 'NEW_YEAR_STALLED_MESSAGE', 'NEW_YEAR_UNCONFIRMED_FAILURE', 'NEW_YEAR_REFUND_PENDING', 'NEW_YEAR_REFUND_REVIEW', 'NEW_YEAR_REFUND_COMPLETE', 'NEW_YEAR_REFUND_NOTICE', 'NEW_YEAR_PAID_NOTICE', 'newYearTerminalDelivery', 'newYearRefundNotice',
   'NEW_YEAR_RETRY_MESSAGE', 'NEW_YEAR_RETRY_STARTED_NOTICE', 'NEW_YEAR_RETRY_FAILED_MESSAGE', 'NEW_YEAR_REFUND_REQUESTED_MESSAGE', 'NEW_YEAR_REFUNDED_MESSAGE', 'NEW_YEAR_REFUND_REQUEST_FAILED_MESSAGE', 'newYearRetryOffer'];
 const friendly = (caught, fallback) => caught && /[가-힣]/.test(caught.message || '') ? caught.message : fallback;
 function trail() {
@@ -890,29 +890,33 @@ test('신년 생성 상태 조회가 확정 실패하면 생성 중 스피너에
 
 // 종결 실패(생성 실패로 닫힘·환불 진행·환불 완료)는 자동 이어쓰기 대신 자동 환불 안내로 끝낸다.
 const terminalCases = [
-  ['생성 실패(LLM_ERROR 503)', { status: 503, body: { ok: false, reason: 'LLM_ERROR', message: '권한은 보존되었으니 다시 시도해 주세요.' } }, 'notice'],
-  ['이미 실패로 닫힌 상담(GENERATION_FAILED 409)', { status: 409, body: { ok: false, reason: 'GENERATION_FAILED', message: '권한은 보존되었으니 다시 시도해 주세요.' } }, 'notice'],
-  ['환불 진행(REFUND_PENDING 409)', { status: 409, body: { ok: false, reason: 'REFUND_PENDING', refundStatus: 'pending', retryable: true, message: '환불을 진행하고 있어요.' } }, '환불을 진행하고 있어요.'],
-  ['환불 완료(PAYMENT_REFUNDED 403)', { status: 403, body: { ok: false, reason: 'PAYMENT_REFUNDED', refundStatus: 'refunded', retryable: false, message: '결제가 환불됐어요.' } }, '결제가 환불됐어요.'],
+  ['생성 실패(LLM_ERROR 503)', { status: 503, body: { ok: false, reason: 'LLM_ERROR', message: '권한은 보존되었으니 다시 시도해 주세요.' } }, /완성하지 못했어요.*기록 보관함/, 'failed'],
+  ['이미 실패로 닫힌 상담(GENERATION_FAILED 409)', { status: 409, body: { ok: false, reason: 'GENERATION_FAILED', message: '권한은 보존되었으니 다시 시도해 주세요.' } }, /완성하지 못했어요.*기록 보관함/, 'failed'],
+  ['환불 진행(REFUND_PENDING 409)', { status: 409, body: { ok: false, reason: 'REFUND_PENDING', refundStatus: 'pending', retryable: true, message: '환불을 진행하고 있어요.' } }, /환불을 진행하고 있어요/, 'refunding'],
+  ['환불 완료(PAYMENT_REFUNDED 403)', { status: 403, body: { ok: false, reason: 'PAYMENT_REFUNDED', refundStatus: 'refunded', retryable: false, message: '결제가 환불됐어요.' } }, /돌려드렸어요/, 'refunded'],
+  ['환불 확인 중', { status: 409, body: { ok: false, reason: 'REFUND_PENDING', refundStatus: 'manual_review' } }, /환불 상태를 확인하고 있어요/, 'refunding'],
+  ['응답 필드로 환불 완료 확인', { status: 409, body: { ok: false, reason: 'GENERATION_FAILED', refunded: true } }, /돌려드렸어요/, 'refunded'],
 ];
-for (const [label, response, expected] of terminalCases) {
-  test(`신년 결제 생성이 종결 실패면 자동 환불 안내로 끝낸다: ${label}`, async () => {
+for (const [label, response, expected, outcome] of terminalCases) {
+  test(`신년 결제 생성이 종결 실패 시 서버에서 확인된 상태만 안내한다: ${label}`, async () => {
     const h = newYearStart({ responses: [response] });
     assert.equal(await h.run(), false);
     assert.equal(h.log.requests.length, 1);
     assert.equal(h.log.scheduled, 0);
     assert.equal(h.last('status'), 'error');
-    assert.equal(h.last('error'), expected === 'notice' ? vm.runInContext('NEW_YEAR_REFUND_NOTICE', h.ctx) : expected);
+    assert.match(h.last('error'), expected);
+    if (outcome === 'failed') assert.doesNotMatch(h.last('error'), /진행하고|돌려드렸/);
     assert.equal(h.pendingGenerationRef.current, null);
-    assert.equal(h.log.outcomes.at(-1).status, 'refunding');
+    assert.equal(h.log.outcomes.at(-1).status, outcome);
   });
-  test(`신년 상담을 다시 열었을 때 종결 실패면 이어 쓰지 않고 환불 안내를 보인다: ${label}`, async () => {
+  test(`신년 상담을 다시 열었을 때 종결 실패면 이어 쓰지 않고 같은 상태를 안내한다: ${label}`, async () => {
     const h = newYearLoad({ status: response.status, body: response.body, pending: { payload: { resumeSessionId: 'ny-1' }, key: 'paid-request', access: {} } });
     assert.equal(await h.run(), false);
     assert.equal(h.starts.length, 0);
     assert.equal(h.log.scheduled, 0);
     assert.equal(h.last('status'), 'error');
-    assert.equal(h.last('error'), expected === 'notice' ? vm.runInContext('NEW_YEAR_REFUND_NOTICE', h.ctx) : expected);
+    assert.match(h.last('error'), expected);
+    if (outcome === 'failed') assert.doesNotMatch(h.last('error'), /진행하고|돌려드렸/);
     assert.equal(h.ctx.pendingGenerationRef.current, null);
   });
 }

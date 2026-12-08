@@ -649,6 +649,10 @@ const NEW_YEAR_PAUSED_NOTICE = "화면을 벗어나 생성을 잠시 멈췄어�
 const NEW_YEAR_SLOW_NOTICE = "생성이 길어지고 있어요. 저장된 분야는 그대로 두고 잠시 뒤 자동으로 이어 갑니다. 다시 결제되지 않습니다.";
 const NEW_YEAR_STALLED_MESSAGE = "생성이 예상보다 오래 멈춰 있어요. 저장된 분야는 그대로 남아 있고 다시 결제되지 않아요. 아래 버튼을 누르면 같은 상담을 이어서 받고, 서버에서도 마저 완성해 기록 보관함에 남겨 둡니다.";
 // 생성이 실패로 닫히면 서버가 결제·이용권을 자동으로 되돌린다(settleNewYearFailureRefund·consultationRefundResponse).
+const NEW_YEAR_UNCONFIRMED_FAILURE = "새해 상담문을 완성하지 못했어요. 결제·이용권 처리 상태는 기록 보관함에서 확인할 수 있어요.";
+const NEW_YEAR_REFUND_PENDING = "환불을 진행하고 있어요.";
+const NEW_YEAR_REFUND_REVIEW = "환불 상태를 확인하고 있어요.";
+const NEW_YEAR_REFUND_COMPLETE = "결제 또는 이용권을 돌려드렸어요.";
 const NEW_YEAR_REFUND_NOTICE = "새해 상담문을 완성하지 못해 결제·이용권을 자동으로 되돌리고 있어요. 처리 상태는 기록 보관함과 결제 내역에서 확인할 수 있어요.";
 // 결제(단건·월정석·PG 복귀)·이용권 확인이 끝나 생성을 시작할 때 결제 안내를 이 문구로 바꾼다.
 // 2026-11-19 다시 시도 우선: 생성 실패는 바로 환불하지 않고 같은 결제 건으로 빠진 분야만 무료로 다시 쓴다. 기한(일수)은 약속하지 않는다.
@@ -662,7 +666,7 @@ const NEW_YEAR_REFUNDED_MESSAGE = "이용권과 결제를 되돌려 드렸습니
 const NEW_YEAR_REFUND_REQUEST_FAILED_MESSAGE = "환불 요청을 전하지 못했습니다. 잠시 뒤 다시 눌러 주세요.";
 const NEW_YEAR_PAID_NOTICE = "결제·이용권 확인이 끝났어요. 새해 상담문을 쓰기 시작했어요. 다 쓴 분야는 바로 저장돼요.";
 // 결제한 상담이 멈추거나 환불·다시 시도로 닫힐 때의 문장 — 이 오류 옆에만 보관함 링크를 둔다(입력 검증 오류에는 두지 않는다).
-const NEW_YEAR_PAID_ISSUE_MESSAGES = new Set([NEW_YEAR_STALLED_MESSAGE, NEW_YEAR_REFUND_NOTICE, NEW_YEAR_RETRY_MESSAGE, NEW_YEAR_RETRY_FAILED_MESSAGE]);
+const NEW_YEAR_PAID_ISSUE_MESSAGES = new Set([NEW_YEAR_STALLED_MESSAGE, NEW_YEAR_UNCONFIRMED_FAILURE, NEW_YEAR_REFUND_PENDING, NEW_YEAR_REFUND_REVIEW, NEW_YEAR_REFUND_COMPLETE, NEW_YEAR_REFUND_NOTICE, NEW_YEAR_RETRY_MESSAGE, NEW_YEAR_RETRY_FAILED_MESSAGE]);
 const NEW_YEAR_AUTO_RESUME_ROUNDS = 4;
 const NEW_YEAR_AUTO_RESUME_DELAY_MS = 15000;
 
@@ -672,12 +676,18 @@ function newYearRetryOffer(result: ConsultationResult) {
   return String(result.retry.sessionId || result.sessionId || "");
 }
 
-// 종결 실패면 이어 쓰지 않고 환불 안내로 끝낸다. 환불 상태 응답은 서버 문구(진행·확인 중·완료)를 그대로 쓴다.
-// REFUND_PENDING 은 retryable 일 수 있어 일시 장애 판정보다 먼저 본다.
+// 종결 실패라도 확인된 서버 상태 없이 환불이 진행 중이라고 표시하지 않는다.
+function newYearTerminalDelivery(result: ConsultationResult): { status: "failed" | "refunding" | "refunded"; message: string } | null {
+  if (result.ok) return null;
+  if (result.reason === "PAYMENT_REFUNDED" || result.refundStatus === "refunded" || result.refunded === true) return { status: "refunded", message: NEW_YEAR_REFUND_COMPLETE };
+  if (result.refundStatus === "manual_review") return { status: "refunding", message: NEW_YEAR_REFUND_REVIEW };
+  if (result.reason === "REFUND_PENDING" || result.refundStatus === "pending") return { status: "refunding", message: NEW_YEAR_REFUND_PENDING };
+  if (result.reason === "LLM_ERROR" || result.reason === "GENERATION_FAILED") return { status: "failed", message: NEW_YEAR_UNCONFIRMED_FAILURE };
+  return null;
+}
+
 function newYearRefundNotice(result: ConsultationResult) {
-  if (result.ok) return "";
-  if (result.reason === "PAYMENT_REFUNDED" || result.reason === "REFUND_PENDING") return result.message || NEW_YEAR_REFUND_NOTICE;
-  return result.reason === "LLM_ERROR" || result.reason === "GENERATION_FAILED" ? NEW_YEAR_REFUND_NOTICE : "";
+  return newYearTerminalDelivery(result)?.message || "";
 }
 
 // 생성이 시작되면(결제창·이용권 확인 뒤 포함) 생성 중 패널로, 생성이 오류로 닫히면 안내·버튼이 있는 폼으로 화면을 옮긴다.
@@ -1764,13 +1774,13 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
         rememberNewYearSession(sessionId);
       }
       const offer = newYearRetryOffer(result);
-      const refund = offer ? NEW_YEAR_RETRY_MESSAGE : newYearRefundNotice(result);
-      if (refund) {
+      const terminal = offer ? null : newYearTerminalDelivery(result);
+      if (offer || terminal) {
         pendingGenerationRef.current = null;
         window.clearTimeout(autoResumeRef.current.timer); autoResumeRef.current = { timer: 0, rounds: 0, best: 0 };
         setRetryOffer(offer);
-        setNotice(""); setError(refund); setStatus("error");
-        reportPaidResumeOutcome(FEATURE_KEY, offer ? "failed" : result.reason === "PAYMENT_REFUNDED" ? "refunded" : result.reason === "REFUND_PENDING" ? "refunding" : "failed");
+        setNotice(""); setError(terminal?.message || NEW_YEAR_RETRY_MESSAGE); setStatus("error");
+        reportPaidResumeOutcome(FEATURE_KEY, terminal?.status || "failed");
         return false;
       }
       if (!response.ok || !result.ok) {
