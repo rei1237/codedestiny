@@ -724,7 +724,17 @@ export async function verifyMobilePayments({base,products,systemNames}){
        assert.equal(await f.page.getByRole('button',{name:/상담 시작하기|상담 이어가기/}).count(),0);assert.equal(f.state.generates,0);return;
       }
       if(scenario==='reload-checkout'){
-       await f.page.goto(base+checkoutPath(f.row));await waitResult(f);assert.equal(f.state.sdk.length,1);
+       const checkoutUrl=base+checkoutPath(f.row);
+       // A paid checkout redirects immediately. WebKit can interrupt goto with that exact result navigation.
+       // Still exercise the checkout URL and verify order, rendered result, and no second payment below.
+       try{await f.page.goto(checkoutUrl,{waitUntil:'commit'});}
+       catch(error){
+        const interrupted=String(error?.message).match(/Navigation to "([^"]+)" is interrupted by another navigation to "([^"]+)"/);
+        if(engine.name()!=='webkit'||interrupted?.[1]!==checkoutUrl)throw error;
+        const destination=new URL(interrupted[2]);
+        if(destination.origin!==base||destination.pathname!=='/yeongnyangi/result/'||destination.searchParams.get('id')!==f.row.id)throw error;
+       }
+       await waitResult(f);assert.equal(f.state.sdk.length,1);
       }
       if(scenario==='back-forward'){
        await f.page.goBack();await waitResult(f);assert.equal(f.state.sdk.length,1);
