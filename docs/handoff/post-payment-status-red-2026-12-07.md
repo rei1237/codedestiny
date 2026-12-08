@@ -40,9 +40,9 @@ next: RED 선보고와 영향 감사 후 변경 전 14칸 측정
 
 ## 단계 체크박스
 - [x] 승인 계획·정책·시작 Git 상태 확인
-- [ ] 인수인계/세션 기록 작성 및 문서 커밋
-- [ ] RED 선보고·게이트 감사·영향 경로 확인
-- [ ] mock 서버 PID 기록 및 390×844 변경 전 14칸 측정
+- [x] 인수인계/세션 기록 작성 및 문서 커밋 (`ae20e2bde2`)
+- [x] RED 선보고·게이트 감사·영향 경로 확인
+- [x] mock 서버 PID 기록 및 390×844 변경 전 14칸 측정
 - [ ] B 구현·동결 연쇄·검증·단독 커밋
 - [ ] A 구현·동결 연쇄·검증·단독 커밋
 - [ ] 변경 후 14칸 Q1/Q2/Q3 및 독립 시각 판정
@@ -52,3 +52,15 @@ next: RED 선보고와 영향 감사 후 변경 전 14칸 측정
 검증: 각 구현마다 check:fast(--plan 포함), check:payment, verify:payment-freeze/payment-choice-parity/payment-copy-dictionary/payment-legal-copy/paid-llm-delivery, verify-direct-confirm-pending-recovery.mjs, 지정 UI node 테스트 4개, 관련 상품 jest(mock). 미실행은 미검증.
 
 남은 범위 밖 위험: 인페이지 취소 시트 ⑥, E 환불 문구, 연애 비책 클라이언트 환불 분기 없음. 14칸 전후 통과 수는 아직 미측정.
+
+## 감사 및 기준선 (2026-12-08)
+- 범위: js/destiny-profile.js 복귀/복구/프로필 지급 카드 본문, checkout-entry 반환 계약, app/components/lib/src 내 usePaidResume 참조, 지정 UI 테스트, 소스 검증기, paid-flow-gates.yml 및 change-risk.
+- 결제 게이트: 이번 변경은 서버 확정 이후 표시와 PG 거절 표시만 바꾼다. 로컬 스냅샷 진입·이용권 카드·단건 선택 후 주문·월정석·서버 증빙/멱등 경계 및 worker/payments 대응 구현은 변경 불필요. 기존 서버/렌더러 동결 hash를 보존하고 가드로 대조한다.
+- 공유 카드: 복구 카드는 기존 완료 카드 함수의 pending 인자를 사용. 프로필 지급은 같은 id를 사용하며 기존 카드가 있으면 자동 덮지 않는다. 새 카드도 동일 dismiss를 사용. usePaidResume 기존 등록/인증/정리/return은 변경하지 않고 보고 export만 추가한다.
+- CI: destiny-profile 정본/미러, billing-client, usePaidResume가 paid-flow-gates 트리거에 포함됨. check:fast --plan은 critical로 승격됨.
+- SEO: 기존 라우트의 일시적 결제 상태 표시만 변경. 공개 제목/H1/본문·canonical·hreflang·robots·sitemap은 변경하지 않고 기존 보관함 링크만 사용.
+- mock dev PID 12656, 포트 64219/64220. .tmp/post-payment-status/measure.cjs로 실제 로그인 폼 + 복귀 티켓 + page.route confirm/생성 응답 + page.clock. 외부 오리진 차단. 예전 보고의 수치를 재사용하지 않고 14칸 재측정.
+- 변경 전: A 8칸 모두 완료/지금 열기 오표시·카드 내 보관함 링크 0. B 6칸 모두 취소 코드 alert·지속 카드 0. 이 기준으로 합격 0/14. 캡처 독립 시각 판정은 미검증.
+- B 중간 측정: 6개 모두 취소 카드·alert 0·confirm/생성 0. 카드 x=12, 너비366, 하단828; 링크 높이49.9px. 꿀꿀 /records/, 영냥이 /yeongnyangi/library/.
+- B 자동 검사: 지정 UI 출력 47/47, 개별 verify 5종+direct-confirm 통과, mock jest 4 suites/191 tests 통과. critical 검사 실행 중.
+- 디자인 제한 검토: 상태·행동 계층은 제목/설명/주 링크/닫기로 단순화. detector 경고 1건은 기존 프로필 UI border-left(변경 범위 밖). 별도 서브에이전트·이미지 판정 미제공이므로 대비·가림 및 시각 총점은 미검증. DOM만으로 시각 합격을 선언하지 않는다.

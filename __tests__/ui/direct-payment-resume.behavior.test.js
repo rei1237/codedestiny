@@ -404,25 +404,53 @@ test("GRANT_PENDING(200+code): 실패도 완료도 아니다 — 티켓·URL 유
   }
 });
 
-test("PG 거절 복귀(code 있음): confirm 0회, 수단 이름+코드가 든 alert 1회, 티켓 회수, URL 정리, 실패 보고", async () => {
+test("PG 거절 복귀(code 있음): confirm 0회, 수단 이름+문의 코드 카드, 티켓 회수, URL 정리, 실패 보고", async () => {
   const { window, calls } = boot({
-    url: "https://code-destiny.com/?portone_redirect=1&paymentId=ord_1&code=FAILURE_TYPE_PG_PROVIDER&message=",
+    url: "https://code-destiny.com/?portone_redirect=1&paymentId=ord_1&code=FAILURE_TYPE_PG_PROVIDER&message=PG_RAW_MESSAGE",
   });
   try {
-    await waitFor(() => calls.alert.length === 1, "실패 alert");
+    await waitFor(() => resumeCard(window), "실패 카드");
 
     assert.equal(calls.confirm.length, 0, "거절 복귀는 confirm 을 부르지 않는다");
     assert.equal(calls.refresh, 0);
-    assert.match(calls.alert[0], /카카오페이 결제가 완료되지 않았습니다/);
-    assert.match(calls.alert[0], /FAILURE_TYPE_PG_PROVIDER/, "코드는 고객 문의의 유일한 단서다");
+    assert.equal(calls.alert.length, 0);
+    assert.match(resumeCard(window).textContent, /결제가 완료되지 않았어요/);
+    assert.match(resumeCard(window).textContent, /카카오페이 결제를 마치지 못했어요/);
+    assert.match(resumeCard(window).textContent, /문의 코드: FAILURE_TYPE_PG_PROVIDER/, "코드는 고객 문의의 단서다");
+    assert.doesNotMatch(resumeCard(window).textContent, /PG_RAW_MESSAGE/);
+    assert.equal(resumeCard(window).querySelector('a').getAttribute('href'), '/records/');
     assert.equal(window.localStorage.getItem(RESUME_KEY), null, "승인 안 된 복귀는 티켓을 회수한다");
     assert.doesNotMatch(window.location.search, /portone_redirect|code=/, "새로고침마다 같은 alert 가 뜨지 않게 URL 을 정리한다");
     await waitFor(() => calls.report.length === 1, "report-failure");
     assert.equal(calls.report[0].code, "FAILURE_TYPE_PG_PROVIDER");
     assert.equal(calls.report[0].stage, "pg_redirect_return");
+    assert.equal(calls.report[0].message, "PG_RAW_MESSAGE");
   } finally {
     window.close();
   }
+});
+
+test("PG 취소 복귀는 코드와 PG 원문 없이 취소 카드와 해당 서비스 보관함을 제공한다", async () => {
+  const { window, calls } = boot({
+    url: "https://code-destiny.com/yeongnyangi/fortune/?portone_redirect=1&paymentId=ord_1&code=PAYMENT_CANCELLED&message=PG_RAW_MESSAGE",
+  });
+  try {
+    await waitFor(() => resumeCard(window), "취소 카드");
+    const card = resumeCard(window);
+    assert.equal(calls.alert.length, 0);
+    assert.equal(calls.confirm.length, 0);
+    assert.match(card.textContent, /결제를 취소했어요/);
+    assert.match(card.textContent, /결제되지 않았어요/);
+    assert.doesNotMatch(card.textContent, /PAYMENT_CANCELLED|PG_RAW_MESSAGE|문의 코드/);
+    assert.equal(card.querySelectorAll('a').length, 1);
+    assert.equal(card.querySelector('a').getAttribute('href'), '/yeongnyangi/library/');
+    assert.equal(window.localStorage.getItem(RESUME_KEY), null);
+    assert.doesNotMatch(window.location.search, /portone_redirect|code=/);
+    await waitFor(() => calls.report.length === 1, "취소 보고 보존");
+    assert.equal(calls.report[0].code, 'PAYMENT_CANCELLED');
+    card.querySelector('.cd-direct-resume-dismiss').click();
+    assert.equal(resumeCard(window), null);
+  } finally { window.close(); }
 });
 
 /* 조용한 티켓 폴백(2026-09-11). PG 카드창 안의 "간편결제(카카오페이 등)" 하위 흐름은 상위 프레임을
@@ -630,13 +658,15 @@ test("영어 복귀: 문구를 만들 때 사전이 있으면 영어 수단 이�
   } finally { window.close(); }
 });
 
-test("영어 실패 복귀: 알림 문구에도 한글 라벨이 없다", async () => {
+test("영어 실패 복귀: 카드 문구에도 한글 라벨이 없다", async () => {
   const { window, calls } = boot(Object.assign(englishReturn(), {
     url: "https://code-destiny.com/en/?portone_redirect=1&paymentId=ord_1&code=FAILURE_TYPE_PG",
   }));
   try {
-    await waitFor(() => calls.alert.length === 1, "실패 알림");
-    assert.doesNotMatch(calls.alert[0], HANGUL);
+    await waitFor(() => resumeCard(window), "실패 카드");
+    assert.equal(calls.alert.length, 0);
+    assert.doesNotMatch(resumeCard(window).textContent, HANGUL);
+    assert.match(resumeCard(window).textContent, /Support code: FAILURE_TYPE_PG/);
   } finally { window.close(); }
 });
 

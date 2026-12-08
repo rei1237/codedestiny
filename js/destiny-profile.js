@@ -97,6 +97,11 @@
       directResumeCardOpen: '「{feature}」 지금 열기',
       directResumeCardOpenGeneric: '지금 열기',
       directResumeCardDismiss: '닫기',
+      directStatusLibrary: '보관함에서 확인하기',
+      directStatusCancelledTitle: '결제를 취소했어요',
+      directStatusCancelledDesc: '결제되지 않았어요. 필요할 때 다시 진행해 주세요.',
+      directStatusPaymentFailedTitle: '결제가 완료되지 않았어요',
+      directStatusSupportCode: '문의 코드: {code}',
       // 프로필 선택 지급(출생 기반 전환 전 주문의 지급 보류 해소). {name} 은 프로필 이름.
       birthClaimTitle: '결제한 콘텐츠를 열 프로필을 골라 주세요',
       birthClaimDesc: '결제는 확인됐어요. 고른 프로필의 생년월일로 열람 권한을 드려요. 다시 결제하지 않아도 돼요.',
@@ -105,8 +110,8 @@
       birthClaimConfirm: '「{name}」 프로필의 생년월일로 열람 권한을 적용할까요?\n적용한 뒤에는 바꿀 수 없어요.',
       birthClaimDone: '선택한 프로필로 열람 권한을 적용했어요.',
       birthClaimFailed: '열람 권한을 적용하지 못했어요. 잠시 후 다시 시도해 주세요.',
-      directResumeFailed: '{method} 결제가 완료되지 않았습니다. 다시 시도해 주세요.',
-      directResumeFailedGeneric: '결제가 완료되지 않았습니다. 다시 시도해 주세요.',
+      directResumeFailed: '{method} 결제를 마치지 못했어요. 보관함에서 결제 상태를 확인해 주세요.',
+      directResumeFailedGeneric: '결제를 마치지 못했어요. 보관함에서 결제 상태를 확인해 주세요.',
       directResumeError: '결제 상태를 확인하지 못했어요.\n다시 확인하기를 눌러 같은 주문으로 이어가 주세요.',
       subscriptionIncluded: '이용권으로 추가 결제 없이 이용합니다.',
       serviceTermDisclaimer: '결제 완료 후 즉시 서비스가 제공됩니다. 구매한 서비스는 결제가 확인되는 순간부터 이용이 시작됩니다.',
@@ -149,6 +154,11 @@
       directResumeCardOpen: 'Open “{feature}” now',
       directResumeCardOpenGeneric: 'Open now',
       directResumeCardDismiss: 'Close',
+      directStatusLibrary: 'Check your library',
+      directStatusCancelledTitle: 'Payment cancelled',
+      directStatusCancelledDesc: 'You were not charged. You can try again whenever you are ready.',
+      directStatusPaymentFailedTitle: 'Payment was not completed',
+      directStatusSupportCode: 'Support code: {code}',
       birthClaimTitle: 'Choose a profile for your purchase',
       birthClaimDesc: 'Your payment is confirmed. Access is granted for the birth date of the profile you choose. No need to pay again.',
       birthClaimPickPartner: 'Now choose the partner profile.',
@@ -156,8 +166,8 @@
       birthClaimConfirm: 'Apply access using the birth date of “{name}”?\nThis cannot be changed later.',
       birthClaimDone: 'Access applied to the selected profile.',
       birthClaimFailed: 'Could not apply access. Please try again shortly.',
-      directResumeFailed: 'Your {method} payment was not completed. Please try again.',
-      directResumeFailedGeneric: 'Your payment was not completed. Please try again.',
+      directResumeFailed: 'Your {method} payment did not finish. Check its status in your library.',
+      directResumeFailedGeneric: 'Your payment did not finish. Check its status in your library.',
       directResumeError: 'We could not confirm your payment status.\nSelect Check again to resume the same order.',
       subscriptionIncluded: 'Using your pass with no additional payment.',
       serviceTermDisclaimer: 'The service is provided immediately upon payment completion. Your purchased service begins the moment payment is confirmed.',
@@ -200,6 +210,11 @@
       directResumeCardOpen: '「{feature}」を今すぐ開く',
       directResumeCardOpenGeneric: '今すぐ開く',
       directResumeCardDismiss: '閉じる',
+      directStatusLibrary: 'ライブラリで確認する',
+      directStatusCancelledTitle: '決済をキャンセルしました',
+      directStatusCancelledDesc: '決済されていません。必要なときにもう一度お進みください。',
+      directStatusPaymentFailedTitle: '決済が完了しませんでした',
+      directStatusSupportCode: 'お問い合わせコード：{code}',
       birthClaimTitle: '購入したコンテンツを開くプロフィールを選んでください',
       birthClaimDesc: '決済は確認済みです。選んだプロフィールの生年月日で閲覧権限を付与します。再度お支払いいただく必要はありません。',
       birthClaimPickPartner: 'お相手のプロフィールも選んでください。',
@@ -207,8 +222,8 @@
       birthClaimConfirm: '「{name}」の生年月日で閲覧権限を適用しますか？\n適用後は変更できません。',
       birthClaimDone: '選んだプロフィールに閲覧権限を適用しました。',
       birthClaimFailed: '閲覧権限を適用できませんでした。しばらくしてから再度お試しください。',
-      directResumeFailed: '{method}の決済が完了しませんでした。もう一度お試しください。',
-      directResumeFailedGeneric: '決済が完了しませんでした。もう一度お試しください。',
+      directResumeFailed: '{method}の決済を完了できませんでした。ライブラリで決済状況をご確認ください。',
+      directResumeFailedGeneric: '決済を完了できませんでした。ライブラリで決済状況をご確認ください。',
       directResumeError: '決済状況を確認できませんでした。\n再確認ボタンから同じ注文で続けてください。',
       subscriptionIncluded: '利用券で追加決済なしに利用します。',
       serviceTermDisclaimer: '決済完了後、サービスが即座に提供されます。購入したサービスは、決済が確認された時点から利用が開始されます。',
@@ -251,6 +266,11 @@
       directResumeCardOpen: '立即打开「{feature}」',
       directResumeCardOpenGeneric: '立即打开',
       directResumeCardDismiss: '关闭',
+      directStatusLibrary: '在记录库中查看',
+      directStatusCancelledTitle: '已取消支付',
+      directStatusCancelledDesc: '未产生扣款。需要时可以重新操作。',
+      directStatusPaymentFailedTitle: '支付未完成',
+      directStatusSupportCode: '咨询代码：{code}',
       birthClaimTitle: '请选择用于打开已购内容的档案',
       birthClaimDesc: '付款已确认。将按所选档案的出生日期授予查看权限，无需再次付款。',
       birthClaimPickPartner: '请再选择对方的档案。',
@@ -258,8 +278,8 @@
       birthClaimConfirm: '要按「{name}」的出生日期授予查看权限吗？\n授予后无法更改。',
       birthClaimDone: '已为所选档案授予查看权限。',
       birthClaimFailed: '未能授予查看权限，请稍后再试。',
-      directResumeFailed: '{method}支付未完成。请重试。',
-      directResumeFailedGeneric: '支付未完成。请重试。',
+      directResumeFailed: '{method}支付未能完成。请在记录库中确认支付状态。',
+      directResumeFailedGeneric: '支付未能完成。请在记录库中确认支付状态。',
       directResumeError: '暂时无法确认支付状态。\n请点击再次确认，继续处理同一订单。',
       subscriptionIncluded: '使用券已生效，无需额外付款。',
       serviceTermDisclaimer: '付款完成后，服务将立即提供。购买的服务在付款确认的那一刻开始使用。',
@@ -302,6 +322,11 @@
       directResumeCardOpen: '立即開啟「{feature}」',
       directResumeCardOpenGeneric: '立即開啟',
       directResumeCardDismiss: '關閉',
+      directStatusLibrary: '在紀錄庫中查看',
+      directStatusCancelledTitle: '已取消付款',
+      directStatusCancelledDesc: '未產生扣款。需要時可以重新操作。',
+      directStatusPaymentFailedTitle: '付款未完成',
+      directStatusSupportCode: '諮詢代碼：{code}',
       birthClaimTitle: '請選擇用於開啟已購內容的檔案',
       birthClaimDesc: '付款已確認。將依所選檔案的出生日期授予檢視權限，無需再次付款。',
       birthClaimPickPartner: '請再選擇對方的檔案。',
@@ -309,8 +334,8 @@
       birthClaimConfirm: '要依「{name}」的出生日期授予檢視權限嗎？\n授予後無法變更。',
       birthClaimDone: '已為所選檔案授予檢視權限。',
       birthClaimFailed: '未能授予檢視權限，請稍後再試。',
-      directResumeFailed: '{method}付款未完成。請重試。',
-      directResumeFailedGeneric: '付款未完成。請重試。',
+      directResumeFailed: '{method}付款未能完成。請在紀錄庫中確認付款狀態。',
+      directResumeFailedGeneric: '付款未能完成。請在紀錄庫中確認付款狀態。',
       directResumeError: '暫時無法確認付款狀態。\n請點選再次確認，繼續處理同一訂單。',
       subscriptionIncluded: '使用券已生效，無需額外付款。',
       serviceTermDisclaimer: '付款完成後，服務將立即提供。購買的服務在付款確認的那一刻開始使用。',
@@ -4636,14 +4661,14 @@
       '  gap: 8px;',
       '  margin-top: 13px;',
       '}',
-      '#cdDirectResumeCard button {',
+      '#cdDirectResumeCard button, #cdDirectResumeCard .cd-direct-status-library {',
       '  font: inherit;',
       '  border-radius: 12px;',
       '  padding: 11px 12px;',
       '  cursor: pointer;',
       '  font-weight: 700;',
       '}',
-      '#cdDirectResumeCard .cd-direct-resume-open {',
+      '#cdDirectResumeCard .cd-direct-resume-open, #cdDirectResumeCard .cd-direct-status-library {',
       '  flex: 1 1 auto;',
       '  border: 1px solid rgba(232, 200, 112, 0.9);',
       '  background: linear-gradient(135deg, rgba(232, 200, 112, 0.96), rgba(198, 156, 62, 0.96));',
@@ -4655,7 +4680,18 @@
       '  background: transparent;',
       '  color: rgba(200, 168, 120, 0.95);',
       '}',
-      '#cdDirectResumeCard button:focus-visible {',
+      '#cdDirectResumeCard .cd-direct-status-library {',
+      '  text-align: center;',
+      '  text-decoration: none;',
+      '  min-height: 48px;',
+      '  box-sizing: border-box;',
+      '}',
+      '#cdDirectResumeCard .cd-direct-status-code {',
+      '  margin: 6px 0 0;',
+      '  font-size: 12px;',
+      '  overflow-wrap: anywhere;',
+      '}',
+      '#cdDirectResumeCard button:focus-visible, #cdDirectResumeCard a:focus-visible {',
       '  outline: 2px solid rgba(232, 200, 112, 0.96);',
       '  outline-offset: 2px;',
       '}'
@@ -4667,6 +4703,46 @@
     if (typeof document === 'undefined') return;
     var existing = document.getElementById('cdDirectResumeCard');
     if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+  }
+
+  function _dpShowDirectStatusCard(titleText, descText, supportCode) {
+    if (typeof document === 'undefined' || !document.body) return;
+    _dpDismissDirectResumeCard();
+    _dpEnsureDirectResumeCardStyle();
+    var card = document.createElement('div');
+    card.id = 'cdDirectResumeCard';
+    card.setAttribute('role', 'status');
+    card.setAttribute('aria-live', 'polite');
+    var title = document.createElement('p');
+    title.className = 'cd-direct-resume-title';
+    title.textContent = titleText;
+    var desc = document.createElement('p');
+    desc.className = 'cd-direct-resume-desc';
+    desc.textContent = descText;
+    card.appendChild(title);
+    card.appendChild(desc);
+    if (supportCode) {
+      var code = document.createElement('p');
+      code.className = 'cd-direct-status-code';
+      code.textContent = _dpInterpolateText(_dpText('directStatusSupportCode'), { code: supportCode });
+      card.appendChild(code);
+    }
+    var actions = document.createElement('div');
+    actions.className = 'cd-direct-resume-actions';
+    var library = document.createElement('a');
+    library.className = 'cd-direct-status-library';
+    library.href = window.location.pathname.indexOf('/yeongnyangi/') === 0 ? '/yeongnyangi/library/' : '/records/';
+    library.textContent = _dpText('directStatusLibrary');
+    var dismiss = document.createElement('button');
+    dismiss.type = 'button';
+    dismiss.className = 'cd-direct-resume-dismiss';
+    dismiss.textContent = _dpText('directResumeCardDismiss');
+    dismiss.addEventListener('click', _dpDismissDirectResumeCard);
+    actions.appendChild(library);
+    actions.appendChild(dismiss);
+    card.appendChild(actions);
+    document.body.appendChild(card);
+    try { library.focus({ preventScroll: true }); } catch (_focusError) {}
   }
 
   /* 기능 모달 딥링크. 🔴 새 라우팅을 만들지 않는다 — 셸이 이미 [data-action] 과 ?action= 둘 다
@@ -4980,11 +5056,13 @@
       } catch (_) {}
       // PG 결과 파라미터를 걷어낸다 — 안 하면 새로고침마다 같은 실패 알림이 다시 뜬다.
       _dpStripDirectResumeQuery();
-      // 코드가 있으면 함께 보여 준다 — 고객 문의에서 이 한 줄이 원인 특정의 유일한 근거가 된다.
+      // 취소 코드는 숨기고, 실패 코드는 문의 단서로만 남긴다. PG 원문은 보고·콘솔에서 보존한다.
       // 🔴 오버레이 'payment-failed' 로 바꾸지 않는다 — 셸 meta 가 "청구됐다면 자동 환불"이라 PG 거절엔 맞지 않는다.
-      window.alert(
-        (failMessage || _dpDirectResumeText('directResumeFailed', resumeMethod))
-        + (failCode ? '\n(' + failCode + ')' : ''),
+      var userCancelled = _dpIsPortOneUserCancelCode(failCode);
+      _dpShowDirectStatusCard(
+        _dpText(userCancelled ? 'directStatusCancelledTitle' : 'directStatusPaymentFailedTitle'),
+        userCancelled ? _dpText('directStatusCancelledDesc') : _dpDirectResumeText('directResumeFailed', resumeMethod),
+        userCancelled ? '' : failCode,
       );
       return;
     }
