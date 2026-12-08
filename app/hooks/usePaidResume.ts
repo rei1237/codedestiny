@@ -34,7 +34,7 @@ export type { PaidResumeDescriptor, PaidResumeGrant };
 /** 서술자에 실을 수 있는 값. checkout-entry 가 나머지는 조용히 버린다. */
 export type PaidResumeArgs = Record<string, string | number | boolean | null>;
 
-export type PaidResumeOutcome = "retrying" | "failed" | "refunding" | "completed";
+export type PaidResumeOutcome = "retrying" | "failed" | "refunding" | "refunded" | "completed";
 
 /** 표시 전용 신호. 반환값·결제 증빙의 소비 계약은 바꾸지 않는다. */
 export function reportPaidResumeOutcome(kind: string, status: PaidResumeOutcome, requestId?: string): void {

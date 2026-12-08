@@ -2163,7 +2163,7 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
       const refund = loveSecretRefundNotice(payload);
       if (refund) {
         pendingGenerationRef.current = null;
-        throw Object.assign(new Error(refund), { paidResumeOutcome: "refunding" });
+        throw Object.assign(new Error(refund), { paidResumeOutcome: payload.refunded === true || payload.reason === "PAYMENT_REFUNDED" || payload.refundStatus === "refunded" ? "refunded" : "refunding" });
       }
       if (response.status === 202 && payload.status !== "partial") continue;
       if (payload?.ok && payload.sessionId) return payload;
@@ -2226,7 +2226,7 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
     const refund = paymentSurface === "toss" ? "" : loveSecretRefundNotice(result);
     if (refund) {
       pendingGenerationRef.current = null;
-      throw Object.assign(new Error(refund), { paidResumeOutcome: "refunding" });
+      throw Object.assign(new Error(refund), { paidResumeOutcome: result.refunded === true || result.reason === "PAYMENT_REFUNDED" || result.refundStatus === "refunded" ? "refunded" : "refunding" });
     }
 
     if (completed?.ok && completed.sessionId) {
@@ -2284,7 +2284,8 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
       markPaidAttemptFailed(message || "love_secret_ai_generate_failed");
       setError(message || serverFailure);
       setPhase("error");
-      reportPaidResumeOutcome(SERVICE_TYPE, (caught as { paidResumeOutcome?: string })?.paidResumeOutcome === "refunding" ? "refunding" : message === copy.errorMessages.resultTimeout ? "retrying" : "failed");
+      const paidResumeOutcome = (caught as { paidResumeOutcome?: string })?.paidResumeOutcome;
+      reportPaidResumeOutcome(SERVICE_TYPE, paidResumeOutcome === "refunding" || paidResumeOutcome === "refunded" ? paidResumeOutcome : message === copy.errorMessages.resultTimeout ? "retrying" : "failed");
       return false;
     } finally {
       if (isCurrent()) startLockRef.current = false;

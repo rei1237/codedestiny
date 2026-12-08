@@ -1770,7 +1770,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
         window.clearTimeout(autoResumeRef.current.timer); autoResumeRef.current = { timer: 0, rounds: 0, best: 0 };
         setRetryOffer(offer);
         setNotice(""); setError(refund); setStatus("error");
-        reportPaidResumeOutcome(FEATURE_KEY, offer ? "failed" : "refunding");
+        reportPaidResumeOutcome(FEATURE_KEY, offer ? "failed" : result.reason === "PAYMENT_REFUNDED" ? "refunded" : result.reason === "REFUND_PENDING" ? "refunding" : "failed");
         return false;
       }
       if (!response.ok || !result.ok) {

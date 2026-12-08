@@ -2334,7 +2334,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
           if (done) rememberPaidRequest("");
           const message = done ? copy.refundedMessage || FUSION_FORTUNE_EN.refundedMessage : copy.refundPendingMessage || FUSION_FORTUNE_EN.refundPendingMessage;
           setFailure({ message: message || copy.storedResultLoadFailedMessage, retryable: false, reason: refund.reason });
-          reportPaidResumeOutcome(PAID_FEATURE_KEY, "refunding", requestId);
+          reportPaidResumeOutcome(PAID_FEATURE_KEY, done ? "refunded" : "refunding", requestId);
           return "stale";
         }
         if (refund.retryable === false) {
@@ -2744,7 +2744,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
     } catch (cause) {
       if (!isCurrent()) return false;
       const outcomeCode = String((cause as { errorCode?: string })?.errorCode || "");
-      reportPaidResumeOutcome(PAID_FEATURE_KEY, outcomeCode === "PAYMENT_REFUNDED" || outcomeCode === "REFUND_PENDING" ? "refunding" : "failed", requestId);
+      reportPaidResumeOutcome(PAID_FEATURE_KEY, outcomeCode === "PAYMENT_REFUNDED" ? "refunded" : outcomeCode === "REFUND_PENDING" ? "refunding" : "failed", requestId);
       if ((cause as { retryable?: boolean })?.retryable === false) {
         setStageTwoFailed(false);
         setFailure({ message: cause instanceof Error ? cause.message : copy.resultGenerationFailedMessage, retryable: false, reason: String((cause as { errorCode?: string })?.errorCode || "") });

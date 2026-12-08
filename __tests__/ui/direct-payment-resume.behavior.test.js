@@ -129,6 +129,7 @@ for (const [status, title] of [
   ['retrying', '상담을 이어서 준비하고 있어요'],
   ['failed', '상담을 끝까지 만들지 못했어요'],
   ['refunding', '결제를 되돌리고 있어요'],
+  ['refunded', '환불이 완료됐어요'],
 ]) {
   test(`재개 ${status} 보고 후 false: 상태 카드·보관함·영수증 보존과 리스너 해제`, async () => {
     const listeners = new Set();
@@ -231,6 +232,8 @@ for (const ending of ['completed', 'dismissed']) {
       assert.match(resumeCard(window).textContent, /끝까지 만들지 못했어요/);
       report('refunding');
       assert.match(resumeCard(window).textContent, /결제를 되돌리고/);
+      report('refunded');
+      assert.match(resumeCard(window).textContent, /환불이 완료됐어요/);
       assert.equal(calls.confirm.length, 1, '표시 갱신은 confirm 재호출 없음');
       assert.ok(window.__cdCheckoutEntry.peekPaidGrantReceipt({ featureKey: 'fusion-fortune-consultation', contentKey: '', profileId: '' }));
       if (ending === 'completed') report('completed');

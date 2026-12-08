@@ -301,7 +301,7 @@ for (const reason of ['REFUND_PENDING', 'PAYMENT_REFUNDED']) {
   test(`연애 화면은 ${reason} 서버 증거를 환불 표시로 전달하고 이어쓰기를 중단한다`, async () => {
     const f = clientFixture({ respond: () => ({ response: { status: 409 }, payload: { ok: false, reason } }) });
     f.ctx.getLoveSecretRetryCopy = () => ({ refundClosed: '환불 진행 중', refunded: '환불 완료' });
-    await assert.rejects(f.ctx.startConsultation({}, 'paid-request', {}), error => error.paidResumeOutcome === 'refunding' && /환불/.test(error.message));
+    await assert.rejects(f.ctx.startConsultation({}, 'paid-request', {}), error => error.paidResumeOutcome === (reason === 'PAYMENT_REFUNDED' ? 'refunded' : 'refunding') && /환불/.test(error.message));
     assert.equal(f.pendingGenerationRef.current, null);
     assert.equal(f.calls.length, 1);
   });

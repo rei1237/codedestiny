@@ -1645,7 +1645,7 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
       setRetryOffer((err as { retryOffer?: LifeBookRetryOffer })?.retryOffer || null);
       setError(message);
       setStatus("error");
-      reportPaidResumeOutcome(RESUME_KIND, (err as { refunded?: boolean; refundPending?: boolean })?.refunded === true || (err as { refundPending?: boolean })?.refundPending === true ? "refunding" : "failed");
+      reportPaidResumeOutcome(RESUME_KIND, (err as { refunded?: boolean; refundPending?: boolean })?.refunded === true ? "refunded" : (err as { refundPending?: boolean })?.refundPending === true ? "refunding" : "failed");
       return false;
     } finally {
       if (isCurrent()) startLockRef.current = false;

@@ -105,6 +105,8 @@
       directStatusFailedTitle: '상담을 끝까지 만들지 못했어요',
       directStatusFailedDesc: '다시 결제하지 않아도 돼요. 화면의 안내나 보관함에서 이어서 확인해 주세요.',
       directStatusRefundingTitle: '결제를 되돌리고 있어요',
+      directStatusRefundedTitle: '환불이 완료됐어요',
+      directStatusRefundedDesc: '같은 주문의 처리 내역은 보관함에서 확인할 수 있어요.',
       directStatusRefundingDesc: '상담을 완성하지 못해 환불을 진행하고 있어요. 처리 상태는 보관함에서 확인할 수 있어요.',
       directStatusCancelledTitle: '결제를 취소했어요',
       directStatusCancelledDesc: '결제되지 않았어요. 필요할 때 다시 진행해 주세요.',
@@ -170,6 +172,8 @@
       directStatusFailedTitle: 'We could not finish your consultation',
       directStatusFailedDesc: 'You do not need to pay again. Follow the on-screen guidance or check your library to continue.',
       directStatusRefundingTitle: 'Your payment is being refunded',
+      directStatusRefundedTitle: 'Your refund is complete',
+      directStatusRefundedDesc: 'Check the order status in your library.',
       directStatusRefundingDesc: 'We could not complete your consultation and are processing a refund. Check its status in your library.',
       directStatusCancelledTitle: 'Payment cancelled',
       directStatusCancelledDesc: 'You were not charged. You can try again whenever you are ready.',
@@ -234,6 +238,8 @@
       directStatusFailedTitle: '相談を最後まで作成できませんでした',
       directStatusFailedDesc: '再度お支払いいただく必要はありません。画面の案内やライブラリで続きをご確認ください。',
       directStatusRefundingTitle: '返金を進めています',
+      directStatusRefundedTitle: '返金が完了しました',
+      directStatusRefundedDesc: '同じ注文の処理状況はライブラリで確認できます。',
       directStatusRefundingDesc: '相談を完成できなかったため、返金を進めています。処理状況はライブラリで確認できます。',
       directStatusCancelledTitle: '決済をキャンセルしました',
       directStatusCancelledDesc: '決済されていません。必要なときにもう一度お進みください。',
@@ -298,6 +304,8 @@
       directStatusFailedTitle: '未能完成您的咨询',
       directStatusFailedDesc: '无需再次支付。请按照页面提示或在记录库中查看后续处理。',
       directStatusRefundingTitle: '正在办理退款',
+      directStatusRefundedTitle: '退款已完成',
+      directStatusRefundedDesc: '您可以在记录库中查看该订单的处理情况。',
       directStatusRefundingDesc: '由于未能完成咨询，我们正在办理退款。您可以在记录库中查看处理状态。',
       directStatusCancelledTitle: '已取消支付',
       directStatusCancelledDesc: '未产生扣款。需要时可以重新操作。',
@@ -362,6 +370,8 @@
       directStatusFailedTitle: '未能完成您的諮詢',
       directStatusFailedDesc: '無需再次付款。請按照頁面提示或在紀錄庫中查看後續處理。',
       directStatusRefundingTitle: '正在辦理退款',
+      directStatusRefundedTitle: '退款已完成',
+      directStatusRefundedDesc: '您可以在紀錄庫中查看該訂單的處理情況。',
       directStatusRefundingDesc: '由於未能完成諮詢，我們正在辦理退款。您可以在紀錄庫中查看處理狀態。',
       directStatusCancelledTitle: '已取消付款',
       directStatusCancelledDesc: '未產生扣款。需要時可以重新操作。',
@@ -4789,7 +4799,8 @@
 
   // 카드가 살아 있는 동안만 같은 구매 요청의 후속 상태를 받는다. 닫기/교체는 구독도 끝낸다.
   function _dpShowPaidResumeStatusCard(status, kind, requestId) {
-    var key = status === 'retrying' ? 'Retrying' : status === 'refunding' ? 'Refunding' : 'Failed';
+    var labels = { retrying: 'Retrying', failed: 'Failed', refunding: 'Refunding', refunded: 'Refunded' };
+    var key = labels[status] || 'Failed';
     _dpShowDirectStatusCard(_dpText('directStatus' + key + 'Title'), _dpText('directStatus' + key + 'Desc'));
     var card = document.getElementById('cdDirectResumeCard');
     if (!card || !requestId) return;
@@ -4797,8 +4808,8 @@
       var detail = event && event.detail;
       if (!detail || detail.kind !== kind || detail.requestId !== requestId) return;
       if (detail.status === 'completed') { _dpDismissDirectResumeCard(); return; }
-      if (['retrying', 'failed', 'refunding'].indexOf(detail.status) < 0) return;
-      var nextKey = detail.status === 'retrying' ? 'Retrying' : detail.status === 'refunding' ? 'Refunding' : 'Failed';
+      if (!Object.prototype.hasOwnProperty.call(labels, detail.status)) return;
+      var nextKey = labels[detail.status];
       card.querySelector('.cd-direct-resume-title').textContent = _dpText('directStatus' + nextKey + 'Title');
       card.querySelector('.cd-direct-resume-desc').textContent = _dpText('directStatus' + nextKey + 'Desc');
     };
@@ -5281,7 +5292,7 @@
         var detail = event && event.detail;
         if (detail && resumeDescriptor && detail.kind === resumeDescriptor.kind
           && (!detail.requestId || detail.requestId === resumeRequestId)
-          && ['retrying', 'failed', 'refunding'].indexOf(detail.status) >= 0) resumeOutcome = detail.status;
+          && ['retrying', 'failed', 'refunding', 'refunded'].indexOf(detail.status) >= 0) resumeOutcome = detail.status;
       };
       var resumeOpened;
       if (canResume) window.addEventListener('cd:paid-resume-outcome', recordResumeOutcome);
