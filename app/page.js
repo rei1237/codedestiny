@@ -161,8 +161,8 @@ export default function HomePage() {
           </div>
         </section>}
         {!IS_APP_BUILD && <nav className={styles.entryProof} aria-labelledby="homeEntryProofTitle">
-          <h2 id="homeEntryProofTitle">고르기 전에 가볍게 둘러보세요</h2>
-          <Link href="/saju/free/" prefetch={false}>무료 사주·운세 보기 <span aria-hidden="true">→</span></Link>
+          <h2 id="homeEntryProofTitle" className={styles.entryChoiceNote}>고르기 전에 가볍게 둘러보세요</h2>
+          <Link href="/today/" prefetch={false}>오늘의 무료 운세 보기 <span aria-hidden="true">→</span></Link>
           <Link href="/consultation-samples/" prefetch={false}>상담 결과 예시 보기 <span aria-hidden="true">→</span></Link>
         </nav>}
         {/* 결정 4(2026-12-05): 두 카드 아래 신뢰 한 줄 → 그다음 달빛 연화당. 사실은 lib/brand/founder.ts 정본 그대로(결과마다 사람이 검토한다는 뜻은 쓰지 않는다). */}

@@ -402,7 +402,7 @@
   background: var(--cd-surface);
   text-align: center;
 }
-.page .entryProof h2 { font: 700 .95rem/1.4 var(--font-body); }
+.page .entryProof .entryChoiceNote { font: 700 .95rem/1.4 var(--font-body); }
 .entryProof a { display: inline-flex; align-items: center; gap: .32rem; min-height: 44px; color: var(--cd-text); font-size: .875rem; font-weight: 650; text-underline-offset: .25em; }
 .entryProof a span { color: var(--hm-gold-ink); }
 @media (min-width: 780px) {
@@ -417,7 +417,7 @@
   .page .entrySpread .cardTag { font-size: .8rem; }
   .page .entrySpread .cardAction { font-size: .75rem; gap: .2rem; }
   .page .entrySpread .cardAction svg { width: .8rem; flex: none; }
-  .entryProof h2 { flex-basis: 100%; }
+  .entryProof .entryChoiceNote { flex-basis: 100%; }
 }
 .entryTrust { max-width:34em; margin:-8px auto 0; text-align:center; text-wrap:balance; color:var(--hm-gold-ink); font-size:.875rem; line-height:1.7; }
 .entryTrust a { display:inline-block; padding-block:10px; margin-block:-10px; color:inherit; font-weight:600; text-decoration:underline; text-underline-offset:4px; }
