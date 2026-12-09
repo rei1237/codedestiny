@@ -29,7 +29,7 @@ const locales = ['ko', 'ja', 'en', 'zh-CN', 'zh-TW', 'vi', 'hi', 'es', 'fr', 'de
         assert.equal(await page.locator('[data-home-card]').count(), 2, locale + ': cards survive hydration');
         const heading = page.locator(native ? '#homeCardTitle' : '#webServiceTitle');
         const appTitle = '꿀꿀 운세에서 어떤 운세를 만나볼까요?';
-        const expectedTitle = native ? (nativeCopy[appTitle][locale] || appTitle) : '오늘, 어떤 이야기를 만나볼까요?';
+        const expectedTitle = native ? (nativeCopy[appTitle][locale] || appTitle) : '그 명리학자가 만든 운세,꿀꿀 운세';
         assert.equal(await heading.textContent(), expectedTitle);
         if (!native) {
           assert.equal(await page.locator('header a[href="#homeCardTitle"]').count(), 0);

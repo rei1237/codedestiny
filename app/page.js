@@ -13,6 +13,7 @@ import { HOME_QUICK_LINKS } from "../lib/seo/home-discovery.mjs";
 import HomeAccountEntry from "./components/HomeAccountEntry";
 import HomeDailyEntry from "./components/HomeDailyEntry";
 import HomeMoonlitEntry from "./components/HomeMoonlitEntry";
+import HomeLandingSections from "./components/HomeLandingSections";
 import PopularTop5 from "./components/PopularTop5";
 import { POPULAR_TOP5_ENABLED, POPULAR_TOP5_HOME_BODY_ENABLED } from "../js/core/popular-top5.mjs";
 import { trustRecordCopy } from "../lib/marketing/trust-record.mjs";
@@ -29,10 +30,8 @@ import { alternatesFor, HOME_HREFLANG_ROUTES, toNextLanguages } from "../lib/seo
 // `/` 는 꿀꿀 운세의 공식 대표 홈이다(2026-10-15). 상담 앱 입구는 /ggulggul/ 이고,
 // 기능 쿼리가 붙은 `/` 요청은 워커가 앱으로 보낸다(public/_worker.js 루트 분기).
 // 두 서비스 선택은 이 화면에서, 상담 탐색과 이용 안내는 각 서비스 홈에서 제공한다.
-const { service, characters, spaces } = BRAND_FACTS;
+const { service, characters } = BRAND_FACTS;
 const YEONGNYANGI = characters.find((character) => character.key === "yeongnyangi");
-// 2026-12-06: 웹 카드의 공간 호칭은 brand-facts 의 spaces 를 따른다(공식명·title·구조화 데이터는 그대로).
-const YEONI_SPACE = spaces.find((space) => space.key === "yeoni");
 // 영냥이 카드의 시작 가격은 결제 카탈로그(서버 가격표)의 고등어 질문 상담에서 읽는다. 숫자를 여기 적지 않는다.
 const YN_STARTER_PRICE = yeongnyangiProducts.find((product) => product.id === "saju_mackerel").priceKRW;
 const YN_STARTER_LABEL = YN_STARTER_PRICE % 10000 === 0 ? `${YN_STARTER_PRICE / 10000}만 원부터` : `${YN_STARTER_PRICE.toLocaleString("ko-KR")}원부터`;
@@ -73,8 +72,8 @@ export const metadata = {
 // 두 상담가의 역할과 실제 진입을 한 링크로 묶는다.
 // /ggulggul/ 은 Next RSC 페이로드가 없는 정적 셸이라 next/link 대신 <a> 로 연다(external).
 const CARDS = [
-  { key: "yeoni", className: "yeoniCard", art: "yeoni", name: "꽃돼지 꿀꿀운세", href: service.appEntryPath, external: true, webName: YEONI_SPACE.name, webEyebrow: service.name, tag: "사주·타로를 둘러보고, 큰 주제의 흐름을 한 권으로 읽어요", nativeTag: "사주·타로부터 주제별 운세와 상담을 골라보세요.", action: "꿀꿀운세 들어가기", webAction: "꽃정원 카드 뽑기" },
-  { key: "yn", className: "ynCard", art: "yeongnyangi", name: YEONGNYANGI.serviceName, href: YEONGNYANGI.path, webName: YEONGNYANGI.name, webEyebrow: "운세 보는 고양이", tag: "지금 마음에 걸리는 질문 하나를 깊이 물어봐요", webPrice: YN_STARTER_LABEL, nativeTag: "궁금한 질문과 상황을 중심으로 깊이 살펴보세요.", action: "영냥이 만나기", webAction: "영냥이 카드 뽑기", night: true },
+  { key: "yeoni", className: "yeoniCard", art: "yeoni", name: "꽃돼지 꿀꿀운세", href: service.appEntryPath, external: true, webName: "연이의 운세 · 꽃정원", webEyebrow: `${service.name} · 꽃돼지 연이`, webTagLead: "넓게 읽어요.", tag: "사주와 여러 운세로 내 흐름 전체를", nativeTag: "사주·타로부터 주제별 운세와 상담을 골라보세요.", action: "꿀꿀운세 들어가기", webAction: `${service.name} 카드 뽑기` },
+  { key: "yn", className: "ynCard", art: "yeongnyangi", name: YEONGNYANGI.serviceName, href: YEONGNYANGI.path, webName: YEONGNYANGI.name, webEyebrow: "생선 주면 운세 봐주는", webTagLead: "깊게 읽어요.", tag: "마음에 걸린 질문 하나를 끝까지", webPrice: YN_STARTER_LABEL, nativeTag: "궁금한 질문과 상황을 중심으로 깊이 살펴보세요.", action: "영냥이 만나기", webAction: "영냥이 카드 뽑기", night: true },
 ];
 const CARD_ART_SIZES = "(min-width: 800px) 306px, (min-width: 641px) 38vw, 42vw";
 const WEB_CARD_ART_SIZES = "(min-width: 780px) 272px, (min-width: 420px) 42vw, 40vw";
@@ -102,18 +101,20 @@ export default function HomePage() {
       </header>
 
       <main className={styles.stage}>
-        <div className={IS_APP_BUILD ? styles.nativeSpread : styles.entrySpread} data-yn-night={IS_APP_BUILD ? undefined : ""}>
+        {/* 2026-12-10 웹 랜딩: 명리학자 기록 → 넓게/깊게 → 후기·리포트 → 두 장의 카드. H1(#webServiceTitle)은 랜딩 첫 화면에 있다. */}
+        {!IS_APP_BUILD && <HomeLandingSections />}
+        <div id={IS_APP_BUILD ? undefined : "home-cards"} className={IS_APP_BUILD ? styles.nativeSpread : styles.entrySpread} data-yn-night={IS_APP_BUILD ? undefined : ""}>
         {IS_APP_BUILD ? <div className={styles.head}>
           <h1 id="homeCardTitle" className={styles.title}><NativeHomeText>꿀꿀 운세에서 어떤 운세를 만나볼까요?</NativeHomeText></h1>
           <p className={styles.lead}><NativeHomeText>마음이 향하는 상담 공간을 골라보세요.</NativeHomeText></p>
         </div> : <div className={styles.head}>
-          <p className={styles.entryEyebrow}>사주와 타로, 두 개의 운세 공간</p>
-          <h1 id="webServiceTitle" tabIndex={-1} className={styles.title}>오늘, 어떤 이야기를 만나볼까요?</h1>
-          <p className={styles.entryLead}>내 운세를 넓게 둘러보는 꽃정원, 지금 가장 궁금한 한 가지를 깊이 묻는 영냥이. 마음에 드는 카드 한 장을 뽑으면 바로 그 공간으로 들어가요.</p>
+          <h2 id="homeCardsTitle" className={styles.title}>두 장 중에서,<br />지금 마음이 <em>가는 쪽</em>으로.</h2>
+          {/* 카드 아래 순서(entryChoiceNote → 연화당 → TOP5)는 __tests__/ui/home-moonlit-entry-card.test.mjs 가 지킨다. */}
+          <p className={styles.entryChoiceNote}>내 흐름 전체를 넓게 보고 싶다면 연이에게, 질문 하나를 깊게 묻고 싶다면 영냥이에게. 카드를 누르면 바로 들어가요.</p>
         </div>}
 
         {/* 카드 제목(h2)의 링크를 카드 크기로 늘려 카드 전체가 한 링크다. 설명 두 줄은 aria-describedby 로 읽힌다. */}
-        <ul className={styles.deck} aria-labelledby={IS_APP_BUILD ? "homeCardTitle" : "webServiceTitle"}>
+        <ul className={styles.deck} aria-labelledby={IS_APP_BUILD ? "homeCardTitle" : "homeCardsTitle"}>
           {CARDS.map((card, index) => {
             const CardSurface = IS_APP_BUILD ? "div" : "a";
             const linkProps = { href: card.href, className: styles.cardLink, "aria-describedby": `${card.key}CardTag`, ...discoveryTracking(card.key === "yeoni" ? "ggulggul" : "yeongnyangi", "primary") };
@@ -125,7 +126,7 @@ export default function HomePage() {
               <picture className={styles.cardArt}>
                 {!IS_APP_BUILD && <source type="image/avif" srcSet={`${art}-360.avif${revision} 360w, ${art}-600.avif${revision} 600w`} sizes={WEB_CARD_ART_SIZES} />}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`${art}-360.webp${revision}`} srcSet={`${art}-360.webp${revision} 360w, ${art}-600.webp${revision} 600w`} sizes={IS_APP_BUILD ? CARD_ART_SIZES : WEB_CARD_ART_SIZES} width={360} height={480} alt="" decoding="async" fetchPriority={index === 0 ? "high" : undefined} />
+                <img src={`${art}-360.webp${revision}`} srcSet={`${art}-360.webp${revision} 360w, ${art}-600.webp${revision} 600w`} sizes={IS_APP_BUILD ? CARD_ART_SIZES : WEB_CARD_ART_SIZES} width={360} height={480} alt="" decoding="async" loading={IS_APP_BUILD ? undefined : "lazy"} fetchPriority={IS_APP_BUILD && index === 0 ? "high" : undefined} />
               </picture>
               <div className={styles.cardCopy}>
               {!IS_APP_BUILD && <span id={`${card.key}CardBrand`} className={styles.cardBrand}>{card.webEyebrow}</span>}
@@ -133,7 +134,7 @@ export default function HomePage() {
                 {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
                 {IS_APP_BUILD ? <NativeHomeCardLink {...linkProps} name={card.name} action={card.action} external={card.external} /> : card.webName}
               </h2>
-              <p id={`${card.key}CardTag`} className={styles.cardTag}><NativeHomeText>{IS_APP_BUILD ? card.nativeTag : card.tag}</NativeHomeText>{!IS_APP_BUILD && card.webPrice && <span className={styles.cardPrice}>{card.webPrice}</span>}</p>
+              <p id={`${card.key}CardTag`} className={styles.cardTag}>{!IS_APP_BUILD && card.webTagLead && <><b>{card.webTagLead}</b> </>}<NativeHomeText>{IS_APP_BUILD ? card.nativeTag : card.tag}</NativeHomeText>{!IS_APP_BUILD && card.webPrice && <span className={styles.cardPrice}>{card.webPrice}</span>}</p>
 
               <span id={IS_APP_BUILD ? undefined : `${card.key}CardAction`} className={styles.cardAction} aria-hidden={IS_APP_BUILD ? true : undefined}><NativeHomeText>{IS_APP_BUILD ? card.action : card.webAction || card.action}</NativeHomeText><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 12h15m-6-6 6 6-6 6" /></svg></span></div>
               <span className={styles.cardFoil} aria-hidden="true" />
@@ -160,11 +161,6 @@ export default function HomePage() {
             </div>
           </div>
         </section>}
-        {!IS_APP_BUILD && <nav className={styles.entryProof} aria-labelledby="homeEntryProofTitle">
-          <h2 id="homeEntryProofTitle" className={styles.entryChoiceNote}>고르기 전에 가볍게 둘러보세요</h2>
-          <Link href="/today/" prefetch={false}>오늘의 무료 운세 보기 <span aria-hidden="true">→</span></Link>
-          <Link href="/consultation-samples/" prefetch={false}>상담 결과 예시 보기 <span aria-hidden="true">→</span></Link>
-        </nav>}
         {/* 결정 4(2026-12-05): 두 카드 아래 신뢰 한 줄 → 그다음 달빛 연화당. 사실은 lib/brand/founder.ts 정본 그대로(결과마다 사람이 검토한다는 뜻은 쓰지 않는다). */}
         {!IS_APP_BUILD && <p className={styles.entryTrust}><Link href="/about/#author" prefetch={false}>{founder.byline}</Link> · 풀이 글은 AI가 내 사주로 써요. 무료 운세부터 시작할 수 있어요.</p>}
         {/* 달빛 연화당: 두 서비스 카드 아래 혼자만의 온라인 절 참배 입구(2026-11-25 사용자 요청). 끄기: app/moonlit-lotus/_lib/config.ts */}

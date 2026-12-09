@@ -687,6 +687,8 @@ const eventNames = (calls) => events(calls).map((c) => c[1]);
     "FusionCrossSell.tsx": { marked: true },
     "ImmersiveRelatedLinks.tsx": { marked: true },
     "SeoLandingTemplate.jsx": { marked: true },
+    // 공용 홈 `/` 랜딩(2026-12-10): 상품으로 나가는 구역 컨테이너에 표식을 단다.
+    "HomeLandingSections.tsx": { marked: true },
     // GuideCta.jsx 가 이 표에서 표식(from)을 읽어 단다. 표식 자체는 verify:guide-feature-cta 가 지킨다.
     "guide-cta-targets.js": { marked: false, why: "데이터 표일 뿐 링크를 렌더하지 않는다" },
     // 라우트 이름 목록(몰입형 판정)이라 <a> 가 없다. 전역 크롬은 크로스셀 축이 아니다.

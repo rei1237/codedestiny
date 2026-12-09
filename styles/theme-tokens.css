@@ -448,6 +448,8 @@ html[data-cd-theme="neo"] {
   --cd-yehwa-champagne: #f4d69f;
   --cd-yehwa-pearl: #fffdf8;
   --cd-yehwa-pearl-muted: #f6e6ee;
+  /* 공용 홈 영냥이 쪽 은빛 테두리(2026-12-10). 장식선 전용 — 글자색으로 쓰지 않는다. */
+  --cd-yehwa-silver: #c9d3df;
 }
 
 html.neo-mode,
@@ -462,6 +464,7 @@ html[data-cd-theme="neo"] {
   --cd-yehwa-champagne: #f4d69f;
   --cd-yehwa-pearl: #fffdf8;
   --cd-yehwa-pearl-muted: #ede7f5;
+  --cd-yehwa-silver: #c9d3df;
 }
 
 /* Lunar floral controls: ornament stays in its own trailing gutter. */
