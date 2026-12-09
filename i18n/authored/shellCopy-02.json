@@ -883,18 +883,18 @@
     "ms": "Balang Madu Sederhana ialah pilihan paling seimbang jika anda kerap menggunakan kandungan sekitar KRW 10,000."
   },
   "home.passMini.footnote": {
-    "ko": "이용권은 기간 제한 없이 이용 한도를 모두 쓰면 종료됩니다. 이 이용권은 자동결제 상품이 아닙니다. 이용권 범위 밖 서비스는 상품별 원화 단건 결제로 이용할 수 있습니다.",
-    "en": "Passes have no time limit and end when the usage limit is fully used. This pass is not an auto-renewing subscription. Services outside the pass range can be used with one-time KRW payment by product.",
-    "ja": "パスに期間制限はなく、利用上限を使い切ると終了します。このパスは自動更新のサブスクリプションではありません。パス範囲外のサービスは、商品ごとに1回限りのウォン決済でご利用いただけます。",
-    "zh-CN": "通行证没有期限限制，额度用完即结束。此通行证不是自动续订订阅。通行证范围外的服务可通过按产品一次性支付韩元的方式使用。",
-    "zh-TW": "通行證沒有期限限制，額度用完即結束。此通行證不是自動續訂訂閱。通行證範圍外的服務可透過以產品一次支付韓元的方式使用。",
-    "vi": "Vé không giới hạn thời gian và kết thúc khi dùng hết hạn mức sử dụng. Vé này không phải là đăng ký tự động gia hạn. Các dịch vụ nằm ngoài phạm vi vé có thể được sử dụng bằng cách thanh toán KRW một lần cho từng sản phẩm.",
-    "hi": "पास की कोई समय-सीमा नहीं है और उपयोग सीमा पूरी होने पर यह समाप्त हो जाता है। यह पास स्वत: नवीनीकरण सदस्यता नहीं है। पास रेंज के बाहर की सेवाओं का उपयोग उत्पाद द्वारा एकमुश्त केआरडब्ल्यू भुगतान के साथ किया जा सकता है।",
-    "es": "Los pases no tienen límite de tiempo y terminan al agotar el límite de uso. Este pase no es una suscripción que se renueva automáticamente. Los servicios fuera del rango del pase se pueden utilizar con un pago único en KRW por producto.",
-    "fr": "Les pass n'ont pas de limite de durée et prennent fin à l'épuisement de la limite d'utilisation. Ce pass n'est pas un abonnement à renouvellement automatique. Les services en dehors de la gamme du pass peuvent être utilisés moyennant un paiement unique en KRW par produit.",
-    "de": "Pässe haben keine Laufzeitbegrenzung und enden, wenn das Nutzungslimit aufgebraucht ist. Bei diesem Pass handelt es sich nicht um ein Abonnement mit automatischer Verlängerung. Dienste außerhalb des Passbereichs können mit einer einmaligen KRW-Zahlung pro Produkt genutzt werden.",
-    "nl": "Passen hebben geen tijdslimiet en stoppen zodra de gebruikslimiet op is. Deze pas is geen abonnement dat automatisch wordt verlengd. Diensten buiten het pasbereik kunnen worden gebruikt met een eenmalige KRW-betaling per product.",
-    "ms": "Pas tiada had tempoh dan tamat apabila had penggunaan habis. Pas ini bukan langganan memperbaharui secara automatik. Perkhidmatan di luar julat pas boleh digunakan dengan pembayaran KRW sekali mengikut produk."
+    "ko": "이용권은 기간 제한이 없습니다. 이 이용권은 자동결제 상품이 아닙니다. 이용권 범위 밖 서비스는 상품별 원화 단건 결제로 이용할 수 있습니다.",
+    "en": "Passes do not expire. This pass is not an auto-renewing subscription. Services outside the pass range can be used with one-time KRW payment by product.",
+    "ja": "パスに期間制限はありません。このパスは自動更新のサブスクリプションではありません。パス範囲外のサービスは、商品ごとに1回限りのウォン決済でご利用いただけます。",
+    "zh-CN": "通行证没有期限限制。此通行证不是自动续订订阅。通行证范围外的服务可通过按产品一次性支付韩元的方式使用。",
+    "zh-TW": "通行證沒有期限限制。此通行證不是自動續訂訂閱。通行證範圍外的服務可透過以產品一次支付韓元的方式使用。",
+    "vi": "Vé không giới hạn thời gian. Vé này không phải là đăng ký tự động gia hạn. Các dịch vụ nằm ngoài phạm vi vé có thể được sử dụng bằng cách thanh toán KRW một lần cho từng sản phẩm.",
+    "hi": "पास की कोई समय-सीमा नहीं है। यह पास स्वत: नवीनीकरण सदस्यता नहीं है। पास रेंज के बाहर की सेवाओं का उपयोग उत्पाद द्वारा एकमुश्त केआरडब्ल्यू भुगतान के साथ किया जा सकता है।",
+    "es": "Los pases no caducan. Este pase no es una suscripción que se renueva automáticamente. Los servicios fuera del rango del pase se pueden utilizar con un pago único en KRW por producto.",
+    "fr": "Les pass n’expirent pas. Ce pass n'est pas un abonnement à renouvellement automatique. Les services en dehors de la gamme du pass peuvent être utilisés moyennant un paiement unique en KRW par produit.",
+    "de": "Pässe haben keine Laufzeitbegrenzung. Bei diesem Pass handelt es sich nicht um ein Abonnement mit automatischer Verlängerung. Dienste außerhalb des Passbereichs können mit einer einmaligen KRW-Zahlung pro Produkt genutzt werden.",
+    "nl": "Passen hebben geen tijdslimiet. Deze pas is geen abonnement dat automatisch wordt verlengd. Diensten buiten het pasbereik kunnen worden gebruikt met een eenmalige KRW-betaling per product.",
+    "ms": "Pas tiada had tempoh. Pas ini bukan langganan memperbaharui secara automatik. Perkhidmatan di luar julat pas boleh digunakan dengan pembayaran KRW sekali mengikut produk."
   },
   "home.tarotYear.badge": {
     "ko": "열두 수호신의 12개월 월운",

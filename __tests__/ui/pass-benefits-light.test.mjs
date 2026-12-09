@@ -102,6 +102,41 @@ test('banner and panel copy', () => {
   }
 });
 
+test('each tier shows its own Yeongnyangi scope without opening the conditions', () => {
+  const expected = [
+    '영냥이 상담은 대상이 아니에요',
+    '영냥이 고등어까지',
+    '영냥이 참치까지',
+    '영냥이 모둠·오마카세까지',
+  ];
+  for (const doc of [
+    body(renderPassBenefits('honey', 't')),
+    body(read('index.html')),
+    body(read('public/ggulggul/index.html')),
+  ]) {
+    const panels = [...doc.querySelectorAll('[data-pass-benefits] .pb__detail')];
+    assert.equal(panels.length, expected.length);
+    for (const [index, panel] of panels.entries()) {
+      assert.equal(text(panel.querySelector('.pb__includes .pb__coverage')), expected[index]);
+      assert.doesNotMatch(text(panel), /어디서나|어느 사이트든/);
+      assert.equal(panel.querySelector('.pb__conditions').hasAttribute('open'), false);
+    }
+  }
+});
+
+test('the quick guide distinguishes an exhausted allowance from an expired pass', () => {
+  for (const path of ['index.html', 'public/ggulggul/index.html']) {
+    const doc = body(read(path));
+    assert.doesNotMatch(text(doc.querySelector('[data-key="home.passMini.footnote"]')), /종료/);
+    assert.match(text(doc.querySelector('[data-key="home.passMini.terminationNote"]')), /이용권은 유지되고 라이트 운세/);
+  }
+  const copy = JSON.parse(read('i18n/authored/shellCopy-02.json'))['home.passMini.footnote'];
+  for (const [lang, value] of Object.entries(copy)) {
+    const runtime = JSON.parse(read(`public/i18n/${lang.toLowerCase()}.json`));
+    assert.equal(runtime.home.passMini.footnote, value);
+  }
+});
+
 test('the included list names every light fortune once', () => {
   const data = generated();
   const doc = body(renderPassBenefits('honey', 't'));

@@ -357,7 +357,7 @@ vars.pass = '<script type="module" src="/js/core/pass-duet.js?v=build-0000000000
     </a></li>`).join('')}
   </ul>
   <p class="cdh-pass__light">${passPeriodValue(...[lightFortunes, lightFortunes.afterPromo].map(phase => `<span data-cd-trans="home.gardenCopy.passLight" data-cd-vars='{"count":"${lightFortunes.count}","amount":"${phase.paidValueKRW.toLocaleString('en-US')}"}'>모든 꿀단지에 라이트 운세 ${lightFortunes.count}종이 횟수 제한 없이 포함돼요. 지금 무료로 열려 있는 운세를 빼면 각 1회 기준 ${won(phase.paidValueKRW)} 상당이며, 대표 상담은 제외예요.</span>`))}</p>
-  <p class="cdh-pass__note" data-cd-trans="home.gardenCopy.passNote">모든 꿀단지는 꿀꿀 운세와 영냥이에서 함께 쓸 수 있어요. 건당 상한 이하 상담에 적용됩니다. 이미 구매한 이용권의 상담 한도는 그대로이고, 라이트 운세 혜택은 사용 중인 이용권에도 적용됩니다.</p>
+  <p class="cdh-pass__note" data-cd-trans="home.gardenCopy.passNote">꿀단지는 꿀꿀 운세의 대상 상담에 쓸 수 있고, 영냥이 상담은 꿀단지 등급마다 적용 범위가 달라요. 상담 한도와 건당 상한을 확인해 주세요. 이미 구매한 이용권의 상담 한도는 그대로이고, 라이트 운세 혜택은 사용 중인 이용권에도 적용됩니다.</p>
   <a class="cdh-pass__btn" href="/points/?source=flower-membership" data-cd-trans="home.gardenCopy.passCta">나에게 맞는 이용권 확인하기</a>
 </section>`;
 const template = readFileSync('templates/home-funnel.html', 'utf8');

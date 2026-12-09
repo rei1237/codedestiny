@@ -2784,7 +2784,7 @@ function MoonlightOrderHistory({
 function MoonlightPaymentNotice() {
   return (
     <section className="moon-card rounded-[20px] px-5 py-4 text-sm font-semibold leading-7 text-[color:var(--moon-silver)]">
-      꿀단지는 상담 한도 안에서 건당 상한 이하 상담이면 꽃돼지와 영냥이 어디서나 적용됩니다. 영냥이 모둠·오마카세는 패밀리 꿀단지에 적용되며, 상품별 적용·제외 조건은 결제 화면에서 확인할 수 있습니다. 자동갱신은 없고, 기존 구매와 선물은 원래 조건을 유지합니다.
+      꿀단지는 꿀꿀 운세의 대상 상담에 쓸 수 있고, 영냥이 상담은 등급에 따라 적용 범위가 달라요. 작은 꿀단지는 영냥이 상담에 쓸 수 없고, 모둠·오마카세는 패밀리 꿀단지에만 적용돼요. 상품별 이용 가능 여부는 결제 전에 확인할 수 있어요. 자동 갱신은 없고, 기존 구매와 선물은 원래 조건을 유지해요.
     </section>
   );
 }
