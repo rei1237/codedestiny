@@ -132,7 +132,7 @@ test("fusion fortune consumes server-sent completion stages", () => {
 
 test("the generating view and the result live in one conversation thread", () => {
   const client = read(CLIENT);
-  // 생성 화면과 결과 화면이 갈라지면 3만원짜리 상담이 "로딩 → 리포트"로 끊긴다.
+  // 생성 화면과 결과 화면이 갈라지면 5만원짜리 상담이 "로딩 → 리포트"로 끊긴다.
   assert.match(client, /\{\(loading \|\| result \|\| failure\) && <section/);
   // 아리아 라벨 문구는 12로케일 카피 객체에서 온다(useFusionFortuneCopy) — 한국어 리터럴은
   // ko 로케일 항목으로 남아 있고, JSX 는 그 항목을 가리키는 copy.threadAriaLabel 을 쓴다.

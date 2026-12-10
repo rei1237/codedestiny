@@ -1,10 +1,16 @@
 ---
-status: blocked
-updated: 2026-12-08
-next: main Secret Scan 오탐 해소 확인 뒤 최신 14칸 시각 검증 및 전달 재개
+status: done
+updated: 2026-12-10
+next: 없음 — A·B 전달 완료(운영 승격은 사용자 별도 1회 요청)
 ---
 
 # 결제 후 상태 표시 RED 후속 A·B
+
+## 2026-12-10 종료 감사 (가장 최신)
+- A·B 제품 커밋은 모두 origin/main 에 있다: B f2cf8d9bb9, A 0e2c111a10, 후속 1209512581·cd79f87214·813b80e599·288fe463f8·ef8461eead·ee370fdf5c. 워크트리 브랜치 wt/post-payment-status-red-20261207-230812 는 미머지 커밋 0·clean.
+- 감사 기준 HEAD bf07847f4d 에서: 영수증은 true 에서만 소비, false+상태는 settled 표시만(이전 false 분기와 동일), 리스너는 finally 에서 해제, kind+requestId 일치, 카드 문구는 textContent, 5로케일 키 완비, 동결 매니페스트 변경은 billing-client 해시 1건, checkout-entry.js 불변, public 미러 바이트 동일.
+- 재실행 통과: check:payment(node 6542/0 fail, Jest 538 suites/9666), verify payment-freeze·choice-parity·copy-dictionary·legal-copy·paid-llm-delivery·public-mirror-fresh, direct-confirm-pending-recovery, paid-gate-ui-regression, UI node 277/277, 상품 mock Jest 11 suites/250. main CI(PR CI·Secret Scan·Paid Flow Gates·AI Locale Gate) green.
+- 계획과의 차이(사용자 후속 요청 범위로 수용): 상태 없는 false 는 4개 상담 kind 에서 "결제는 확인됐지만 상담을 바로 열지 못했어요" 카드(버튼 동작 동일), refunded/completed 상태 추가, 인페이지 취소 안내 문구 교정. 운영 배포는 이 문서 범위 밖.
 
 ## 2026-12-08 모바일 재검증과 환불 문구 보완
 - 기준선 보안 오탐 교정 6ffce46789만 먼저 origin/main에 전달했다. 로컬 Gitleaks 전체 과거 커밋 14,918개 통과, 원격 Secret Scan 48050899025 통과. 업무 트리는 기준선 위로 충돌 없이 리베이스했다.

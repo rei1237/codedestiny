@@ -250,7 +250,7 @@ describe("Fusion Fortune per-use billing and mock generation", () => {
   });
 
   it("🔴 treats an unverifiable payment as retryable 503, never as 402", async () => {
-    // 402 로 내리면 3만원을 낸 사용자가 결제창을 다시 보게 된다.
+    // 402 로 내리면 5만원을 낸 사용자가 결제창을 다시 보게 된다.
     const result = await generateFusionFortuneRequest({ input, userId: "user", requestId: "degraded", store: emptyStore(), resolvePaidAccess: degradedAccess, contextBuilder });
     expect(result).toMatchObject({ ok: false, status: 503, retryable: true, error: "FUSION_FORTUNE_PAYMENT_CHECK_DEGRADED" });
   });
@@ -263,7 +263,7 @@ describe("Fusion Fortune per-use billing and mock generation", () => {
   });
 
   it("lets a paid request retry on the same id after a failed generation", async () => {
-    // 결제 증빙이 requestId 에 묶여 있어, 실패한 시도를 409 로 잠그면 3만원을 낸 사용자가
+    // 결제 증빙이 requestId 에 묶여 있어, 실패한 시도를 409 로 잠그면 5만원을 낸 사용자가
     // 결과를 받을 길이 사라진다.
     const dateKey = getFusionFortuneDateKey();
     const store = emptyStore();
