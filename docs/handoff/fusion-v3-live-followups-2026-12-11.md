@@ -1,7 +1,7 @@
 ---
-status: in-progress
+status: done
 updated: 2026-12-11
-next: 6단계 — main CI 녹색 확인 후 git fetch && git merge origin/main → npm run check:pre-push → git push origin HEAD:main → 워크트리 배수·문서 done
+next: 없음 — 6단계 완료(다른 세션 9bf84d1e35 가 깨진 정적 테스트를 고친 뒤 origin/main 머지 dac59a4dc6, check:pre-push EXIT=0, push). 운영 반영·실호출은 별도 1회 승인 필요
 ---
 
 # 초융합 v3 실호출(2026-12-10) 후속 수정 — mock 검증만
