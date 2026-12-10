@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-11
-next: 1단계 — integratedReading 66% 원인(조립 덜어 내기) 분석과 최소 수정
+next: 6단계 — main CI 녹색 확인 후 git fetch && git merge origin/main → npm run check:pre-push → git push origin HEAD:main → 워크트리 배수·문서 done
 ---
 
 # 초융합 v3 실호출(2026-12-10) 후속 수정 — mock 검증만
@@ -37,9 +37,17 @@ next: 1단계 — integratedReading 66% 원인(조립 덜어 내기) 분석과 �
 
 ## 단계
 
-- [ ] 1. integratedReading 덜어 내기 원인 분석·수정·테스트
-- [ ] 2. 끝맺음 반복 지시·결정적 제거·테스트
-- [ ] 3. 긴 문단 분할·테스트
-- [ ] 4. 오타 교정·테스트
-- [ ] 5. mock 검증(verify-fusion-fortune-live --council-v3 --out, live 없이)·check-changed·pre-push
+- [x] 1. integratedReading 덜어 내기 원인 분석·수정·테스트
+- [x] 2. 끝맺음 반복 지시·결정적 제거·테스트
+- [x] 3. 긴 문단 분할·테스트
+- [x] 4. 오타 교정·테스트
+- [x] 5. mock 검증(완료: 73,523자 full PASS)(verify-fusion-fortune-live --council-v3 --out, live 없이)·check-changed·pre-push
 - [ ] 6. main 머지·push·CI 1회 확인·워크트리 배수·문서 done
+
+## 결과(2026-12-11)
+
+- 원인·변경·원가는 docs/analysis/fusion-council-cost-2026-12.md §B10.
+- 커밋: 3fcbeae39a(오타) · 6450dbec6a(이어쓰기 문단 분할) · c5fbea6b52(맺음 한 번 지시) · db63376633(회의 장 6×8).
+- 오프라인 재생(12-10 최종본): 1,117자 이어쓰기 문단 → 441·402·272자 3문단(글자 동일), 과부화 1건 교정. 덜어 내기 전 원본은 저장되지 않아 재생 불가 — 로그·역산으로 분해했다.
+- check-changed(fast, base f4bda99f71): whitespace·doc-freshness·lint·sitemap-drift·typecheck 통과, test:node 6,558개 중 1개 실패 — "the generating view and the result live in one conversation thread"(__tests__/ui/fusion-fortune.static.test.js:136). 이 실패는 origin/main 112e496837(다른 세션, FusionFortuneClient 에 autoRetrying 조건 추가)에서 온 것이고 main CI(PR CI, f4bda99f71)도 같은 이유로 빨갛다.
+- 🔴 CLAUDE.md: main 이 남의 커밋으로 빨가면 그 위에 push 하지 않는다 → push 보류. 4개 커밋은 브랜치 wt/fusion-v3-fixes-20261211-031800 에만 있다. 워크트리는 그대로 둔다.
