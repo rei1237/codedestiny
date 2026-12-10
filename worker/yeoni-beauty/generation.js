@@ -186,6 +186,12 @@ function assembleLetter(plan, selection, theme, preferences) {
   return { version: 3, contentVersion: 'yeoni-beauty-letter-v3', summary: letter.deck, ...base, letter };
 }
 
+export const SAVED_AURA_EDITIONS = Object.freeze({
+  'yeoni-aura-v4': 'aura-v4',
+  'yeoni-aura-v5': 'aura-v5',
+  [AURA_CONTENT_VERSION]: AURA_EDITION,
+});
+
 function snapshotHash(result, preferences, theme, plan) {
   // BSON key order need not match the order in the original JavaScript literal.
   const payload = JSON.stringify([result, parseYeoniBeautyPreferences(preferences), theme, plan], (_key, value) =>
@@ -203,9 +209,12 @@ export function generateAuraResult({ preferences, theme, aura }) {
 
 export function isSavedBeautyResult(result, { preferences, theme, aura, plan } = {}) {
   if (result?.version === 4) {
-    // Saved v4 orders keep their original edition; v5 adds the mood and handmade chapters.
-    const edition = result.contentVersion === 'yeoni-aura-v4' ? 'aura-v4' : result.contentVersion === AURA_CONTENT_VERSION ? AURA_EDITION : null;
-    return Boolean(aura && edition && plan?.edition === edition && plan.resultHash === snapshotHash(result,preferences,theme,{edition,aura}));
+    // Purchased results stay readable for the life of the service. Each edition ever saved is listed here and
+    // checked against the hash stored at delivery, never against the current builder. When the builder moves to
+    // a new edition, add it here and keep every earlier entry.
+    const edition = Object.hasOwn(SAVED_AURA_EDITIONS, result.contentVersion) ? SAVED_AURA_EDITIONS[result.contentVersion] : null;
+    return Boolean(aura && edition && plan?.edition === edition && typeof plan.resultHash === 'string'
+      && plan.resultHash === snapshotHash(result,preferences,theme,{edition,aura}));
   }
   if (result?.version === 3) {
     if (!theme || !plan || typeof plan.resultHash !== 'string' || result.contentVersion !== 'yeoni-beauty-letter-v3') return false;
