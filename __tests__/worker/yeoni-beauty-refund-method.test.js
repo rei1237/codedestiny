@@ -103,3 +103,65 @@ describe('refund method guard', () => {
     expect(h.cancelPayment).not.toHaveBeenCalled();
   });
 });
+
+describe('failed-order refund sweep', () => {
+  const minutes = n => n * 60000;
+  // The queue attaches funding before generation fails, so a failed row carries its payment ref.
+  const fail = (order, failedAt) => Object.assign(order.row(), { status: 'failed', payment: { ref: order.pgId, confirmedAt: failedAt },
+    generation: { ...order.row().generation, state: 'failed', attempts: 2, failedAt } });
+
+  test('refunds a stale failed card order exactly once and leaves fresh, cancelled and delivered orders alone', async () => {
+    const h = harness();
+    const now = new Date();
+    const stale = await h.buy('card_general', 'PaymentMethodCard');
+    const fresh = await h.buy('card_general', 'PaymentMethodCard');
+    const cancelled = await h.buy('card_general', 'PaymentMethodCard');
+    const delivered = await h.buy('card_general', 'PaymentMethodCard');
+    fail(stale, new Date(now.getTime() - minutes(31)));
+    fail(fresh, new Date(now.getTime() - minutes(5)));
+    fail(cancelled, new Date(now.getTime() - minutes(90)));
+    await h.beauty('cancel', { orderId: cancelled.id });
+    const userCancellation = structuredClone(cancelled.row().cancellation);
+    Object.assign(delivered.row(), { status: 'completed', delivery: { state: 'available', availableAt: now },
+      generation: { ...delivered.row().generation, state: 'saved', failedAt: new Date(now.getTime() - minutes(90)) } });
+    const deliveredBefore = structuredClone(delivered.row());
+    // The owner's cancel above used the real clock, so the cron runs a moment later.
+    const deps = { ...h.pgDeps, now: () => new Date(Date.now() + 1000) };
+    await recoverBeautyOrders(h.env, deps);
+    await recoverBeautyOrders(h.env, deps);
+    expect(stale.row()).toMatchObject({ status: 'refunded', cancellation: { origin: 'auto_failed', refund: { state: 'completed' } } });
+    expect(fresh.row().status).toBe('failed');
+    expect(cancelled.row().status).toBe('refunded');
+    expect(cancelled.row().cancellation.origin).toBe(userCancellation.origin);
+    expect(delivered.row()).toEqual(deliveredBefore);
+    const cancelledIds = h.cancelPayment.mock.calls.map(([, call]) => call.merchantUid);
+    expect(cancelledIds.filter(id => id === stale.pgId)).toHaveLength(1);
+    expect(cancelledIds).not.toContain(fresh.pgId);
+    expect(cancelledIds).not.toContain(delivered.pgId);
+  });
+
+  test('routes a stale failed virtual-account order to manual review without a PG cancel', async () => {
+    const h = harness();
+    const now = new Date();
+    const order = await h.buy('virtual_account', 'PaymentMethodVirtualAccount');
+    fail(order, new Date(now.getTime() - minutes(45)));
+    await recoverBeautyOrders(h.env, { ...h.pgDeps, now: () => now });
+    expect(order.row()).toMatchObject({ status: 'refund_review', cancellation: { origin: 'auto_failed', refund: { state: 'manual_review' } } });
+    expect(h.cancelPayment).not.toHaveBeenCalled();
+  });
+
+  test('an order the sweep cannot cancel does not block the next one', async () => {
+    const h = harness();
+    const now = new Date();
+    const orders = [];
+    for (let i = 0; i < 5; i += 1) orders.push(await h.buy('card_general', 'PaymentMethodCard'));
+    // Four orders without funding proof (already locked at the PG side) are older than the refundable one.
+    for (const [i, order] of orders.entries()) fail(order, new Date(now.getTime() - minutes(200 - i)));
+    for (const order of orders.slice(0, 4)) h.db.rows.find(row => row.merchantUid === order.pgId).refundLock = { at: now };
+    const deps = { ...h.pgDeps, now: () => now };
+    await recoverBeautyOrders(h.env, deps);
+    await recoverBeautyOrders(h.env, { ...deps, now: () => new Date(now.getTime() + minutes(5)) });
+    expect(orders.slice(0, 4).map(order => order.row().status)).toEqual(['failed', 'failed', 'failed', 'failed']);
+    expect(orders[4].row().status).toBe('refunded');
+  });
+});

@@ -11,6 +11,10 @@ import { createBeautyGeminiPlanner, generateAuraResult, generateBeautyResult, is
 const MAX_ATTEMPTS = 2;
 const RETRY_MS = 60000;
 const LEASE_MS = 90000;
+// A failed order is refunded without waiting for the buyer. The cancel button only makes it sooner.
+const FAILED_REFUND_AFTER_MS = 30 * 60000;
+const FAILED_REFUND_RECHECK_MS = 10 * 60000;
+const FAILED_REFUND_BATCH = 4;
 const statesBeforeDelivery = ['queued', 'generating', 'failed'];
 const bad = (status, code) => ({ status, data: { ok: false, code } });
 const ok = data => ({ status: 200, data: { ok: true, ...data } });
@@ -207,7 +211,7 @@ export function createBeautyOrderService(env, deps = {}) {
       if (['awaiting_payment','funding_pending'].includes(row.status) || canClaim(row, now)) await publish(env, owner, id);
       return ok(stateOf(row)); // Same budget, same due timestamp, no new debit.
     },
-    async cancel(owner, id) {
+    async cancel(owner, id, { origin } = {}) {
       const now = clock(deps);
       return run(db => db.transaction(async tx => {
         const filter = scoped(owner, id);
@@ -219,7 +223,7 @@ export function createBeautyOrderService(env, deps = {}) {
         const proof = await readBeautyFunding(tx, row, deps);
         if (!proof) return bad(409, 'PAYMENT_CONFIRMATION_REQUIRED');
         const reservation = await tx.findOneAndUpdate(BeautyOrder, { ...filter, status: { $in: statesBeforeDelivery }, 'payment.ref': proof.ref },
-          { $set: { status: 'refund_pending', cancellation: { state: 'accepted', requestedAt: now,
+          { $set: { status: 'refund_pending', cancellation: { state: 'accepted', requestedAt: now, ...(origin ? { origin } : {}),
             nextAt: now, refund: { state: 'pending' }, ...(proof.pass ? { pass: { id: String(proof.pass._id) } } : {}),
             ...(proof.monthly ? { monthly: { ledgerId: proof.monthly.ledgerId, amount: proof.monthly.amount } } : {}) },
             'generation.state': 'cancelled', updatedAt: now },
@@ -235,6 +239,21 @@ export async function recoverBeautyOrders(env, deps = {}) {
   const run = newView(env, deps, 'yeoni-beauty-recovery');
   const now = clock(deps);
   const { settleBeautyRefund } = await import('./refund.js');
+  // Failed orders move through the owner's cancel path, so funding proof, method review and
+  // the refund settlement below stay the single refund route. Only 'failed' rows are read.
+  const failed = await run(db => db.find(BeautyOrder, { ...spec, status: 'failed', cancellation: { $exists: false },
+    'generation.failedAt': { $lte: new Date(now.getTime() - FAILED_REFUND_AFTER_MS) },
+    $or: [{ autoRefundCheckedAt: { $exists: false } }, { autoRefundCheckedAt: { $lte: new Date(now.getTime() - FAILED_REFUND_RECHECK_MS) } }] },
+  { sort: { updatedAt: 1 }, limit: FAILED_REFUND_BATCH }));
+  for (const row of failed) {
+    // Stamp first: a row the cancel cannot take waits for the recheck instead of holding the batch.
+    const stamped = await run(db => db.updateOne(BeautyOrder, { ...beautyIdentity(row.userId, row.id), ...spec, status: 'failed' },
+      { $set: { autoRefundCheckedAt: now } }));
+    if (!stamped.modifiedCount || isSavedBeautyResult(row.result, { ...row.input, plan: row.generation?.plan })) continue;
+    // One bad row must not stop the settlement loops below; it is retried after the recheck delay.
+    try { await createBeautyOrderService(env, deps).cancel(String(row.userId), row.id, { origin: 'auto_failed' }); }
+    catch { console.error('[yeoni-beauty-recovery] failed-order refund deferred'); }
+  }
   const refundRows = await run(db => db.find(BeautyOrder, { ...spec, status: 'refund_pending', 'cancellation.nextAt': { $lte: now } },
     { sort: { 'cancellation.nextAt': 1 }, limit: 6 }));
   for (const row of refundRows) await settleBeautyRefund(env, row, deps);
