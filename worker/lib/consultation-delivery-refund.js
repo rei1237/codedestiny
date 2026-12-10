@@ -31,6 +31,14 @@ const pending = () => ({ ok: false, refundStatus: 'pending', retryable: true });
 const error = code => Object.assign(new Error(code), { code });
 const unwrap = value => value && 'value' in value && !('_id' in value) ? value.value : value;
 
+// Methods an automatic PortOne full cancel must not touch: overseas/app-store rails and
+// virtual-account (무통장) deposits, whose refund needs a payee account. Shared with yeoni-beauty.
+export function requiresManualProviderRefund(payment, pg) {
+  const method = [payment?.paymentMethod, pg?.pay_method, pg?.rawV2?.method?.type].map(clean).join(' ');
+  return Boolean(payment?.metadata?.paypalCharge || payment?.metadata?.googlePlay || payment?.metadata?.appStore
+    || /paypal|google.?play|apple|app.?store|vbank|virtual.?account/i.test(method));
+}
+
 export function assertPgAmount(pg, payment, cancelled = false) {
   const raw = pg?.rawV2 || {}, amount = raw.amount || {};
   const paid = Number(amount.paid ?? amount.total ?? pg?.amount), expected = Number(payment.paymentAmount);
@@ -218,9 +226,7 @@ export async function settleFailedConsultationRefund(env, { service, id, userId 
       assertPgAmount(pg, payment, pg.status === 'cancelled');
       if (pg.status !== 'cancelled') {
         if (pg.status !== 'paid' || !PAID.includes(payment.status)) throw error('REFUND_PAYMENT_REVIEW');
-        const method = [payment.paymentMethod, pg.pay_method, pg.rawV2?.method?.type].map(clean).join(' ');
-        if (payment.metadata?.paypalCharge || payment.metadata?.googlePlay || payment.metadata?.appStore
-          || /paypal|google.?play|apple|app.?store|vbank|virtual.?account/i.test(method)) throw error('REFUND_PROVIDER_REVIEW');
+        if (requiresManualProviderRefund(payment, pg)) throw error('REFUND_PROVIDER_REVIEW');
         const claimed = await run(db => claimRefund(db, { orderId: payment.merchantUid, now }));
         if (!claimed) return pending();
         await run(db => assertNoCompletedDelivery(db, doc, payment, deps));
