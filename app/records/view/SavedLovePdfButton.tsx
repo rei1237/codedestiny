@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Download, Loader2 } from 'lucide-react';
 import { recordReaderCopy } from '@/lib/records/reader-copy';
 import { asRecord as object, storedText as text } from '@/lib/records/reading-content';
-import { buildLoveReportSummary, loveCoverPortraits, loveReportSpeakerNames } from '@/app/love-secret-ai/result/love-report-overview';
+import { buildLoveReportSummary, buildLoveSajuAppendix, loveCoverPortraits, loveReportSpeakerNames } from '@/app/love-secret-ai/result/love-report-overview';
 
 /** 보관함의 연애 비책을 결과 화면과 같은 조판 PDF로 저장한다. 저장된 글만 쓰고 다시 생성하지 않는다. */
 export default function SavedLovePdfButton({ row, locale }: { row: Record<string, unknown>; locale: string }) {
@@ -32,6 +32,7 @@ export default function SavedLovePdfButton({ row, locale }: { row: Record<string
         fileName: `love-secret-reading-${id}.pdf`,
         chapters,
         summary: buildLoveReportSummary(row, locale),
+        appendix: buildLoveSajuAppendix(row, locale),
       });
     } catch {
       setError(copy.pdfError);

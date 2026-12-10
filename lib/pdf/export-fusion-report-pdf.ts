@@ -7,6 +7,7 @@ const FUSION_EDITORIAL = consultationEditorialTheme('codex');
 const COVER_KICKER = readableOnPaper(FUSION_EDITORIAL.motif);
 const COVER_MUTED = FUSION_EDITORIAL.muted;
 import {bookParagraphs} from './book-paragraphs';
+import { drawGridTable, gridTableHeightMm } from './grid-table';
 import {loadFusionArt} from './report-art';
 import {planLinkedContents,drawLinkedContents} from './linked-contents';
 import type { jsPDF as JsPDFInstance } from "jspdf";
@@ -158,7 +159,8 @@ function drawCover(pdf: JsPDFInstance, fonts: { title: string; body: string }, o
 export type FusionReportBlock =
   | { kind: "lead" | "body" | "heading" | "caption"; text: string }
   | { kind: "bullets"; items: string[] }
-  | { kind: "visual" };
+  | { kind: "visual" }
+  | { kind: "grid"; table: { headers: string[]; rows: string[][]; firstColumnMm?: number } };
 export type FusionReportChapter = { kicker: string; title: string; blocks: FusionReportBlock[] };
 
 export async function exportFusionReportPdf(options: ExportFusionReportPdfOptions): Promise<void> {
@@ -195,6 +197,12 @@ export async function exportFusionReportPdf(options: ExportFusionReportPdfOption
     toc.entries[index].destination = writer.page;
     let illustrated = false;
     for (const [blockIndex, block] of chapter.blocks.entries()) {
+      // 표 제목(과 설명 한 줄)이 표와 다른 쪽에 갈리지 않게, 한 쪽에 들어가는 표는 제목 앞에서 미리 쪽을 넘긴다.
+      const nextGrid = block.kind === 'heading' ? chapter.blocks.slice(blockIndex + 1, blockIndex + 3).find((next) => next.kind === 'grid') : undefined;
+      if (nextGrid && nextGrid.kind === 'grid') {
+        const need = gridTableHeightMm(pdf, fonts.body, nextGrid.table) + 26;
+        if (need < CONTENT_BOTTOM_MM - MARGIN_TOP_MM && writer.y + need > CONTENT_BOTTOM_MM) writer.newPage();
+      }
       if (!illustrated && blockIndex === Math.min(2, chapter.blocks.length - 1) && art[chapter.kicker]) {
         illustrated = true; const illustration = art[chapter.kicker];
         writer.image(illustration.dataUrl, CONTENT_WIDTH_MM, CONTENT_WIDTH_MM * illustration.ratio, `${chapter.kicker} 해설을 위한 상징 그림 · 계산 수치를 나타내지 않습니다`);
@@ -210,6 +218,8 @@ export async function exportFusionReportPdf(options: ExportFusionReportPdfOption
         continue;
       }
       if (block.kind === 'keyvalue') { writer.keyValueTable(block.rows); continue; }
+      // 회의 근거층 표(영역별 합의표·시기 근거). 저장된 councilEvidence 만 옮긴 것이라 모양이 안 맞으면 그리지 않는다.
+      if (block.kind === 'grid') { drawGridTable(pdf, fonts.body, writer, block.table, FUSION_EDITORIAL); continue; }
       if (block.kind === 'body') {
         const paragraphs = bookParagraphs(block.text);
         for (const [i, paragraph] of paragraphs.entries()) {

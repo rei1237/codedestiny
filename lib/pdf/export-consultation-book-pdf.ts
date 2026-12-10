@@ -7,6 +7,8 @@ import { ziweiReportBlocks } from './ziwei-report-plan';
 import { loadReportArt, type ReportArt } from './report-art';
 import { REPORT_COVER_THEMES, type ReportCoverTheme } from './report-cover-theme';
 import { drawRadarChart } from './radar-chart';
+import { drawGridTable, gridTableHeightMm, isDrawableGrid, type GridTable } from './grid-table';
+import { drawElementChart } from './element-chart';
 import { CONSULTATION_COVER_MASTERS, consultationEditorialTheme, drawEditorialBars, drawEditorialCover, drawEditorialPageMarks, drawEditorialTable, editorialWriterInk, loadConsultationBranch } from './consultation-book-editorial';
 
 /** 장 하나. kicker 는 부 이름, speaker 는 그 장을 쓰는 마스터의 표시 이름이다. */
@@ -21,7 +23,11 @@ export type ConsultationBookFigure =
   | { kind: 'bars'; title: string; rows: Array<{ label: string; value: number; note?: string }>; note?: string }
   | { kind: 'radar'; title: string; axes: Array<{ label: string; score: number }>; caption?: string }
   | { kind: 'list'; title: string; items: string[] }
-  | { kind: 'timeline'; title: string; columns?: { label: string; detail: string; source?: string }; items: Array<{ label: string; detail: string; source?: string }> };
+  | { kind: 'timeline'; title: string; columns?: { label: string; detail: string; source?: string }; items: Array<{ label: string; detail: string; source?: string }> }
+  /** 저장된 계산값의 격자 표(사주 원국표 등). 모양이 안 맞으면 싣지 않는다. */
+  | { kind: 'grid'; title: string; table: GridTable; caption?: string }
+  /** 저장된 오행 개수 다섯(목·화·토·금·수). */
+  | { kind: 'elements'; title: string; rows: Array<{ label: string; value: string }>; caption?: string };
 
 /** 요약 쪽. 차례 첫 줄(번호 없음)과 장 앞의 새 쪽으로 들어간다. 그릴 것이 없으면 싣지 않는다. */
 export type ConsultationBookSummary = { kicker?: string; title: string; figures: ConsultationBookFigure[] };
@@ -41,6 +47,8 @@ export type ConsultationBookOptions = {
   chapters: ConsultationBookChapter[];
   /** 장 앞에 싣는 요약·도표 쪽(선택). */
   summary?: ConsultationBookSummary | null;
+  /** 본문 뒤에 싣는 계산 근거 쪽(선택). 화면의 답 먼저 배치처럼 원국표는 장 뒤에 둔다. 그릴 것이 없으면 싣지 않는다. */
+  appendix?: ConsultationBookSummary | null;
 };
 
 /**
@@ -67,6 +75,8 @@ export function consultationSummaryFigures(summary?: ConsultationBookSummary | n
     if (figure.kind === 'radar') return figure.axes.filter((axis) => clean(axis.label) && Number.isFinite(Number(axis.score))).length >= 3;
     if (figure.kind === 'list') return figure.items.some((item) => clean(item));
     if (figure.kind === 'timeline') return figure.items.some((item) => clean(item.label) && clean(item.detail));
+    if (figure.kind === 'grid') return isDrawableGrid(figure.table);
+    if (figure.kind === 'elements') return Array.isArray(figure.rows) && figure.rows.length === 5;
     return false;
   });
 }
@@ -104,6 +114,20 @@ function drawSummaryFigure(pdf: JsPDFInstance, fonts: PdfFonts, writer: ReturnTy
     if (!drawRadarChart(pdf, writer, fonts.body, axes)) {
       writer.keyValueTable(axes.map((axis) => ({ label: clean(axis.label), value: `${Math.round(Number(axis.score))}%` })));
     }
+    if (clean(figure.caption)) writer.caption(clean(figure.caption));
+    return;
+  }
+  if (figure.kind === 'grid') {
+    const table = { ...figure.table, headers: figure.table.headers.map(clean), rows: figure.table.rows.map(row => row.map(clean)) };
+    // 한 쪽에 들어가는 표는 제목·표·캡션을 한 쪽에 묶는다(캡션이 다음 쪽에 홀로 남지 않게).
+    const height = gridTableHeightMm(pdf, fonts.body, table) + (clean(figure.caption) ? 12 : 0);
+    writer.heading(figure.title, height < 200 ? height : 44);
+    if (drawGridTable(pdf, fonts.body, writer, table, editorial) && clean(figure.caption)) writer.caption(clean(figure.caption));
+    return;
+  }
+  if (figure.kind === 'elements') {
+    writer.heading(figure.title, 70);
+    if (!drawElementChart(pdf, writer, figure.rows)) writer.keyValueTable(figure.rows);
     if (clean(figure.caption)) writer.caption(clean(figure.caption));
     return;
   }
@@ -148,7 +172,9 @@ export function typesetConsultationBook(pdf: JsPDFInstance, fonts: PdfFonts, opt
   const figures = consultationSummaryFigures(options.summary);
   const summaryTitle = figures.length ? clean(options.summary?.title) : '';
   const labels = chapters.map(consultationContentsLabel);
-  const toc = planLinkedContents(pdf, fonts, summaryTitle ? [summaryTitle, ...labels] : labels);
+  const appendixFigures = consultationSummaryFigures(options.appendix);
+  const appendixTitle = appendixFigures.length ? clean(options.appendix?.title) : '';
+  const toc = planLinkedContents(pdf, fonts, [...(summaryTitle ? [summaryTitle] : []), ...labels, ...(appendixTitle ? [appendixTitle] : [])]);
   const offset = summaryTitle ? 1 : 0;
   for (let page = 0; page < toc.pages; page += 1) { pdf.addPage(); paintPaper(pdf); }
   const writer = createTypesetWriter(pdf, fonts, editorialWriterInk(editorial));
@@ -165,11 +191,16 @@ export function typesetConsultationBook(pdf: JsPDFInstance, fonts: PdfFonts, opt
       else for (const paragraph of bookParagraphs(block.text)) writer.body(paragraph.replace(/\*\*([^*\n]+)\*\*/g, '$1'));
     }
   }
+  if (appendixTitle) {
+    writer.chapter(clean(options.appendix?.kicker), appendixTitle);
+    toc.entries[chapters.length + offset].destination = writer.page;
+    for (const figure of appendixFigures) drawSummaryFigure(pdf, fonts, writer, figure, editorial);
+  }
   drawLinkedContents(pdf, fonts, toc, editorial);
   drawEditorialPageMarks(pdf, editorial);
   drawFooters(pdf, fonts, `Code Destiny · ${options.productLabel}`, toc.pages + 2, editorial.muted);
   pdf.setProperties({ title: options.title || options.productLabel, subject: options.productLabel, author: options.byline || 'Code Destiny' });
-  return { pdf, chapters: chapters.length, summaryFigures: figures.length, contentsPages: toc.pages, destinations: toc.entries.map(entry => entry.destination) };
+  return { pdf, chapters: chapters.length, summaryFigures: figures.length, appendixFigures: appendixFigures.length, contentsPages: toc.pages, destinations: toc.entries.map(entry => entry.destination) };
 }
 
 /** 글꼴을 싣지 못하면 PdfFontError — 호출자는 캡처 저장으로 되돌아간다. */

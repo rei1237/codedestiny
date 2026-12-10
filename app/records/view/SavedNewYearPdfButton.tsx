@@ -13,9 +13,10 @@ export default function SavedNewYearPdfButton({ row, locale }: { row: Record<str
     if (loading) return;
     setLoading(true); setError('');
     try {
-      const [{ exportConsultationBookPdf }, { buildNewYearPdfChapters, NEW_YEAR_PDF_SPEAKER }] = await Promise.all([
+      const [{ exportConsultationBookPdf }, { buildNewYearPdfChapters, NEW_YEAR_PDF_SPEAKER }, { sajuChartAppendix, sajuChartFigures, storedSajuOf }] = await Promise.all([
         import('@/lib/pdf/export-consultation-book-pdf'),
         import('@/app/new-year-ai-consultation/_lib/new-year-pdf-chapters'),
+        import('@/lib/pdf/saju-pillar-figure'),
       ]);
       const chapters = buildNewYearPdfChapters(row as Parameters<typeof buildNewYearPdfChapters>[0]);
       if (!chapters.length) throw new Error('no chapters');
@@ -29,6 +30,7 @@ export default function SavedNewYearPdfButton({ row, locale }: { row: Record<str
         date: text(row.createdAt).slice(0, 10) || new Date().toISOString().slice(0, 10),
         fileName: `new-year-reading-${id}.pdf`,
         chapters,
+        appendix: sajuChartAppendix(sajuChartFigures(storedSajuOf(row))),
       });
     } catch {
       setError(copy.pdfError);

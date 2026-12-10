@@ -1,12 +1,16 @@
 import {createBookWriter} from './book-writer';
 import {bookParagraphs} from './book-paragraphs';
 import {drawElementChart} from './element-chart';
+import {drawGridTable,gridTableHeightMm,type GridPalette} from './grid-table';
+import {drawAstrologyWheel,drawZiweiPalaceChart} from './chart-figures';
+/** 책 writer 의 라벨·값 표와 같은 금빛 종이 팔레트(본문 대비 7:1 이상, 작은 글자 4.5:1 이상). */
+const CHART_PALETTE:GridPalette={ink:[42,43,51],accent:[111,88,45],muted:[102,84,48],rule:[218,210,194],wash:[244,239,228]};
 import {loadYeongnyangiArt,type ReportArt} from './report-art';
 import {planLinkedContents,drawLinkedContents} from './linked-contents';
 import type {jsPDF as Pdf} from 'jspdf';
 import {prefetchPdfFonts,registerPdfFontsSafely} from './export-result-pdf';
 import {drawFooters,paintPaper,PdfFontError,type PdfFonts} from './typeset-writer';
-import {CONTENT_WIDTH_MM,MARGIN_X_MM,PAGE_WIDTH_MM,PAGE_HEIGHT_MM} from './typeset-metrics';
+import {CONTENT_BOTTOM_MM,CONTENT_WIDTH_MM,MARGIN_X_MM,PAGE_WIDTH_MM,PAGE_HEIGHT_MM} from './typeset-metrics';
 import {buildYeongnyangiReportPlan,type ReadingReportInput} from './yeongnyangi-report-plan';
 export type ReadingPdfPhase='preparing'|'typesetting'|'saving';
 /** done/total counts typeset chapters, so the reader sees a real bar on a 43-chapter omakase book. */
@@ -41,7 +45,16 @@ export async function typesetYeongnyangiReport(pdf:Pdf,fonts:PdfFonts,options:Op
   const bodyIndex=options.row.manifest.findIndex(spec=>spec.id===chapter.id);
   const illustration=bodyIndex<0?undefined:bodyIndex===0?art[1]:bodyIndex===options.row.chapters.length-1?art[3]:bodyIndex===Math.floor(options.row.chapters.length/2)&&options.row.chapters.length>3?art[2]:undefined;
   for(const block of chapter.blocks){
-   if(block.kind==='table'){if(!block.text.includes('오행')||!drawElementChart(pdf,writer,block.rows||[]))writer.keyValueTable(block.rows||[]);}else if(block.kind==='body'){
+   if(block.kind==='grid'||block.kind==='ziwei'||block.kind==='wheel'){
+    // 도표는 표시 전용이다. plan(readingChartVisual)이 그릴 수 있는 모양만 넘기고, 명반·차트 원 아래에는 라벨·값 표가 그대로 남는다.
+    // 제목이 쪽 바닥에 홀로 남지 않게 도표 높이만큼 미리 잡는다(명반 약 130mm, 차트 원 약 95mm).
+    const need=(block.kind==='grid'?gridTableHeightMm(pdf,fonts.body,block.table):block.kind==='ziwei'?130:96)+16;
+    if(writer.y+need>CONTENT_BOTTOM_MM)writer.newPage();
+    writer.heading(block.text);
+    if(block.kind==='grid')drawGridTable(pdf,fonts.body,writer,block.table,CHART_PALETTE);
+    else if(block.kind==='ziwei')drawZiweiPalaceChart(pdf,fonts.body,writer,block.palaces,CHART_PALETTE);
+    else drawAstrologyWheel(pdf,fonts.body,writer,block.cusps,block.points,CHART_PALETTE);
+   }else if(block.kind==='table'){if(!block.text.includes('오행')||!drawElementChart(pdf,writer,block.rows||[]))writer.keyValueTable(block.rows||[]);}else if(block.kind==='body'){
     for(const paragraph of bookParagraphs(block.text)){writer.body(paragraph);bodyChars+=paragraph.length;
      if(!illustrated&&illustration&&bodyChars>=350){writer.image(illustration.dataUrl,CONTENT_WIDTH_MM,CONTENT_WIDTH_MM*illustration.ratio);illustrated=true;}
     }

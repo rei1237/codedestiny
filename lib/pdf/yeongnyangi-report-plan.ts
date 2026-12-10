@@ -2,7 +2,12 @@ import type {ChapterBody,ChapterSpec} from '@/worker/yeongnyangi/fortune/book-co
 import type {ReadingChart} from '@/worker/yeongnyangi/fortune/reading-presentation';
 
 export type ReadingReportInput={manifest:ChapterSpec[];chapters:ChapterBody[];charts?:ReadingChart[];consultation?:{question?:string;asOf?:string};createdAt:string;completedAt?:string;locale?:string;product:{name:string;readingKind:string};conversation?:{exchanges:{id:string;question:string;kind:string;text:string}[]}};
-export type ReadingReportBlock={kind:'heading'|'body'|'lead'|'table';text:string;rows?:{label:string;value:string}[]};
+import type {GridTable} from './grid-table';
+import type {WheelPoint,ZiweiPalaceCell} from './chart-figures';
+export type ReadingReportBlock={kind:'heading'|'body'|'lead'|'table';text:string;rows?:{label:string;value:string}[]}
+ |{kind:'grid';text:string;table:GridTable}
+ |{kind:'ziwei';text:string;palaces:ZiweiPalaceCell[]}
+ |{kind:'wheel';text:string;cusps?:number[];points:WheelPoint[]};
 export type ReadingReportChapter={id:string;title:string;part:string;blocks:ReadingReportBlock[]};
 const text=(value:unknown)=>typeof value==='string'?value.trim():'';
 const systems:Record<string,string>={saju:'사주',ziwei:'자미두수',sukuyo:'숙요점',vedic:'베다점',astrology:'서양점성술',tarot:'타로'};
@@ -17,7 +22,7 @@ export function readingPartHeading(manifest:ChapterSpec[],index:number){
 }
 export function readingChapterBlocks(chapter:ChapterBody):ReadingReportBlock[]{
  const blocks:ReadingReportBlock[]=[];
- const add=(kind:ReadingReportBlock['kind'],value:unknown)=>{const clean=text(value);if(clean)blocks.push({kind,text:clean});};
+ const add=(kind:'heading'|'body'|'lead',value:unknown)=>{const clean=text(value);if(clean)blocks.push({kind,text:clean});};
  add('lead',chapter.summary);
  for(const answer of chapter.questionAnswers||[]){
   add('heading','질문에 대한 답');add('body',answer.answer);
@@ -47,6 +52,35 @@ export function readingReportAppendices(row:ReadingReportInput):ReadingReportCha
   {id:'appendix-glossary',title:'내 리포트에 나온 용어',part:'다시 펼치는 상담 노트',blocks:glossary},
  ].filter(chapter=>chapter.blocks.length&&(chapter.id!=='appendix-actions'||actions.length));
 }
+const PILLARS=['시주','일주','월주','년주'];
+/** 글꼴에 없는 한자 풀이 "(甲子)"는 좁은 칸에서 빈칸이 되므로 걷는다. 한글 값은 그대로다. */
+const stripGloss=(value:string)=>value.replace(/\s?[(（][\u3400-\u9fff\uf900-\ufaff·,\s]+[)）]/g,'').trim();
+/**
+ * 화면 계산 근거와 같은 모양의 도표 블록(사주 만세력 격자·자미두수 명반·출생 차트 원). 저장된 차트 값만 옮긴다.
+ * 그릴 수 없는 모양이면 null — 그 차트는 예전처럼 라벨·값 표로만 실린다.
+ */
+export function readingChartVisual(chart:ReadingChart,locale?:string):Extract<ReadingReportBlock,{kind:'grid'|'ziwei'|'wheel'}>|null{
+ if(chart.domain==='saju'&&(!locale||locale==='ko')){
+  const pillars=PILLARS.map(label=>chart.groups.find(g=>g.label===label));
+  if(pillars.some(p=>!p))return null;
+  const rows=[...new Set(pillars.flatMap(p=>p!.items.map(i=>i.label)))];
+  if(!rows.length)return null;
+  return {kind:'grid',text:'사주 만세력 · 태어난 순간의 네 기둥',table:{headers:['구분',...PILLARS],rows:rows.map(label=>[label,...pillars.map(p=>stripGloss(text(p!.items.find(i=>i.label===label)?.value))||'미상')]),firstColumnMm:30,emphasizeFirstRow:true,emphasizeColumn:2}};
+ }
+ if(chart.domain==='ziwei'){
+  const cells=chart.groups.filter(g=>g.kind!=='timing');
+  if(cells.length!==12||!cells.every(g=>g.ziwei))return null;
+  const palaces=cells.map(g=>({name:g.ziwei!.name,branch:g.ziwei!.branch,body:g.ziwei!.body,stars:g.ziwei!.stars.filter(s=>s.kind==='main').map(s=>[s.name,s.hua].filter(Boolean).join(' '))}));
+  return new Set(palaces.map(p=>p.branch)).size===12?{kind:'ziwei',text:'자미두수 명반 · 열두 궁',palaces}:null;
+ }
+ if(chart.domain==='astrology'){
+  const points=chart.groups.filter(g=>typeof g.longitude==='number'&&Number.isFinite(g.longitude)).map(g=>({label:stripGloss(g.label),longitude:g.longitude!}));
+  const cusps=(chart.cusps||[]).filter(Number.isFinite);
+  if(points.length<3||(cusps.length&&cusps.length!==12))return null;
+  return {kind:'wheel',text:'출생 차트 · 하우스와 행성 위치',cusps,points};
+ }
+ return null;
+}
 export function buildYeongnyangiReportPlan(row:ReadingReportInput,{includeQuestion=false,includeFollowups=false}={}):ReadingReportChapter[]{
  const chapters=row.chapters.map((body,i)=>{
   const spec=row.manifest.find(spec=>body.chapterId&&spec.id===body.chapterId)||row.manifest[i];
@@ -54,7 +88,12 @@ export function buildYeongnyangiReportPlan(row:ReadingReportInput,{includeQuesti
   return {id:spec.id,title:row.locale&&row.locale!=='ko'?body.title||spec.title:spec.title,part:spec.part,blocks:readingChapterBlocks(body)};
  });
  const question=includeQuestion?text(row.consultation?.question):'';
- const charts=(row.charts||[]).map(chart=>({id:'chart-'+chart.domain,title:chart.title,part:'계산 근거',blocks:[...chart.groups.flatMap(group=>[{kind:'heading' as const,text:group.label},{kind:'table' as const,text:group.label,rows:group.items}]),...chart.limitations.map(text=>({kind:'body' as const,text}))]}));
+ const charts=(row.charts||[]).map(chart=>{
+  const visual=readingChartVisual(chart,row.locale);
+  // 격자에 이미 담긴 네 기둥 표는 다시 싣지 않는다. 명반·차트 원은 요약이라 상세 표를 그대로 둔다.
+  const groups=visual?.kind==='grid'?chart.groups.filter(g=>!PILLARS.includes(g.label)):chart.groups;
+  return {id:'chart-'+chart.domain,title:chart.title,part:'계산 근거',blocks:[...(visual?[visual]:[]),...groups.flatMap(group=>[{kind:'heading' as const,text:group.label},{kind:'table' as const,text:group.label,rows:group.items}]),...chart.limitations.map(text=>({kind:'body' as const,text}))] as ReadingReportBlock[]};
+ });
  const placed=new Set<string>();
  const body=chapters.flatMap(chapter=>{
   const spec=row.manifest.find(spec=>spec.id===chapter.id);

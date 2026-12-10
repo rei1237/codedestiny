@@ -2298,10 +2298,11 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
       const safeName = (form.userName.trim() || "new-year").replace(/[\\/:*?"<>|]/g, "_");
       const pdfTitle = `${form.userName || "당신"}님의 ${form.targetYear}년 신년운세`;
       // 받은 상담 전체를 글자로 조판한다. 글꼴을 못 실을 때만 화면 캡처로 되돌아간다.
-      const [{ exportConsultationBookPdf }, { PdfFontError }, { buildNewYearPdfChapters, NEW_YEAR_PDF_SPEAKER }] = await Promise.all([
+      const [{ exportConsultationBookPdf }, { PdfFontError }, { buildNewYearPdfChapters, NEW_YEAR_PDF_SPEAKER }, { sajuChartAppendix, sajuChartFigures }] = await Promise.all([
         import("@/lib/pdf/export-consultation-book-pdf"),
         import("@/lib/pdf/typeset-writer"),
         import("./_lib/new-year-pdf-chapters"),
+        import("@/lib/pdf/saju-pillar-figure"),
       ]);
       try {
         await exportConsultationBookPdf({
@@ -2312,6 +2313,8 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           date: new Date().toISOString().slice(0, 10),
           fileName: `신년운세_${safeName}_${form.targetYear}.pdf`,
           chapters: buildNewYearPdfChapters({ sections: serverSections, messages }),
+          // 화면 기본 사주 명식(SajuProfilePanel)과 같은 저장 값. 없으면 이 쪽 없이 예전과 같다.
+          appendix: sajuChartAppendix(sajuChartFigures(sajuProfile)),
         });
         return;
       } catch (error) {

@@ -45,7 +45,8 @@ function retryHeld(doc, status, now) {
   if (status === 'generation_failed' && held && !llm.deliveryRefund && !llm.refundEligibleAt && !llm.billingCleanupPending &&
     !held.settledAt && !held.refundRequestedAt && futureAt(held.refundAt, now)) return true;
   const execution = doc.metadata?.retryable;
-  if (status === 'pending' && execution && (!doc.refundStatus || doc.refundStatus === 'none') &&
+  // 실행 원장은 시작 때 premiumStatus:'generating' 이 들어가 파생 status 가 generating 이 된다. 보류 판정은 원장 status 로 한다.
+  if (doc.status === 'pending' && execution && (!doc.refundStatus || doc.refundStatus === 'none') &&
     !execution.refundRequestedAt && futureAt(execution.refundAt, now)) return true;
   const naming = doc.result?.namingPrompt, named = naming?.retryable;
   if (status === 'generation_failed' && named && !naming.refundEligibleAt && !naming.tossIntentId &&

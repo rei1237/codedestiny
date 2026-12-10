@@ -1,7 +1,7 @@
 ---
-status: in-progress
+status: done
 updated: 2026-12-10
-next: B0 — 묶음 B 착수 전 PDF 생성 경로·누락 표·위험/검증/롤백을 이 문서에 정리
+next: 없음 — 묶음 A·B 완료. 운영 배포 여부는 코디네이터가 사용자에게 묻는다(미승인)
 ---
 
 # 홈 랜딩 후속 과제 (2026-12-10)
@@ -82,21 +82,21 @@ next: B0 — 묶음 B 착수 전 PDF 생성 경로·누락 표·위험/검증/�
 - [x] **A4.** check:fast → 커밋 → check:pre-push → main push. 이 문서 체크박스를 갱신하고 커밋한다.
 
 ### 묶음 B (RED — PDF 표·차트)
-- [ ] **B0.** 착수 전에 이 문서에 정리한다.
+- [x] **B0.** 착수 전에 이 문서에 정리한다. (결과는 아래 "B0 정리" 절)
   - 상품별 PDF 생성 경로(클라이언트 렌더/서버, 파일:줄)
   - 결과 화면에는 있는데 PDF에는 없는 표·차트 목록
   - 위험·검증·롤백
   - 결과 화면에 이미 있는 컴포넌트: SajuPillarTable(life-book, new-year), 영냥이 NatalChartTable/ElementDistribution/ZiweiPalaceGrid/Wheel, FusionVisualization·FusionCouncil 합의표
-- [ ] **B1.** 초융합 PDF에 원국표와 합의표를 넣는다.
-- [ ] **B2.** 인생의 책·신년운세 PDF에 사주 원국표를 넣는다.
-- [ ] **B3.** 영냥이 PDF에 상품별 원국표·명반·출생 차트를 넣는다.
-- [ ] **B4.** 연애 비책(love-secret)·코덱스 PDF에 해당 표를 넣는다.
+- [x] **B1.** 초융합 PDF에 원국표와 합의표를 넣는다.
+- [x] **B2.** 인생의 책·신년운세 PDF에 사주 원국표를 넣는다.
+- [x] **B3.** 영냥이 PDF에 상품별 원국표·명반·출생 차트를 넣는다.
+- [x] **B4.** 연애 비책(love-secret)·코덱스 PDF에 해당 표를 넣는다.
 - 공통 조건
   - 결정적 엔진 데이터(이미 저장된 결과)로만 그린다. 새 LLM 호출 없음.
   - 기존 구매 결과를 다시 열거나 다시 PDF로 받을 때 추가 차감·생성 없이 동작해야 한다.
   - 저장된 결과에 차트 데이터가 없는 과거 기록은 차트를 생략하고 오류 없이 출력한다(fail-soft는 표시 한정).
   - 검증: mock 결과로 PDF를 실제 생성하고, 페이지 이미지로 깨짐·잘림을 visual-checker로 확인한다. 기존 PDF 테스트를 유지한다.
-- [ ] **B5.** check:fast(critical 자동) → 커밋 → pre-push → main push. 이 문서를 status: done으로 닫는다.
+- [x] **B5.** check:fast(critical 자동) → 커밋 → pre-push → main push. 이 문서를 status: done으로 닫는다.
   - 워크트리 배수는 루트 체크아웃에서 `npm run worktree:remove -- <경로>`로 한다.
   - 임시 파일을 지운다.
 
@@ -116,3 +116,41 @@ next: B0 — 묶음 B 착수 전 PDF 생성 경로·누락 표·위험/검증/�
 - A4: push 는 이 문서 커밋까지 `git push origin HEAD:main`(결과 SHA 는 코디네이터 보고에 있음). check:fast(critical) 1차는 sitemap 드리프트로 BLOCKED → npm run sitemap:generate 후 2차 EXIT=0(jest 538 suites / 9666 pass). payment-freeze 통과(region 4·file 3·상한 2). analytics-consent·next-home-critical-styles·home-moonlit-entry-card node 테스트 14/14.
   - SEO(/): title·description·H1·canonical·hreflang·robots 무변경, 카드 보조 줄만 추가. /fusion-fortune/ 는 주석만이라 영향 없음.
   - 캡처: D:\Development\Temp\claude\s\763852167544\scratchpad\a1\(before|after2)-(320|390|430)-fold.png, after-(390|320)-open.png / ...\scratchpad\a2\(before|after)-(320|390|430|1440)-cards.png, after2-320-cards.png
+
+### 묶음 B — B0 정리 (2026-12-10)
+PDF 는 전부 클라이언트 jsPDF 텍스트 조판이다(서버 생성 없음). 결과 화면과 보관함(/records) 버튼이 같은 빌더를 쓴다.
+
+| 상품 | PDF 경로(호출부) | 화면에 있고 PDF 에 없는 표·차트 | 저장 데이터(결정적) |
+|---|---|---|---|
+| 초융합 | lib/pdf/export-fusion-report-pdf.ts + fusion-report-plan.js (FusionFortuneClient.tsx:2920, SavedFusionReading.tsx:29) | 영역별 합의표(FusionCouncil.tsx CouncilMatrix), 시기 근거 행(CouncilTimeline) | result.councilEvidence.matrix.domains / timingRows. 도표(FusionVisualization)는 이미 캡처 이미지로 실림 |
+| 인생의 책 | lib/pdf/export-consultation-book-pdf.ts (LifeBookAiResultClient.tsx:1681, records/view/SavedLifeBookPdfButton.tsx) | 사주 원국표(SajuPillarTable)·오행 분포 | result.sajuResult(year/month/day/hourPillar, dayMaster, fiveElements) |
+| 신년운세 | 같은 엔진 (NewYearAiClient.tsx:2302, SavedNewYearPdfButton.tsx) | 기본 사주 명식(SajuProfilePanel) | sajuProfile.pillars[{label,value}]·dayMaster·strength·yongshin (보관함은 sajuResult/saju/sajuFacts/basis.saju — 화면 SavedSaju 와 같은 사슬) |
+| 연애 비책 | 같은 엔진 (LoveSecretAiResultClient.tsx:1119, SavedLovePdfButton.tsx) | 두 사람 사주 카드(SajuChartCard) | sajuSummary.myChart/partnerChart (보관함 sajuResult) |
+| 코덱스 | 같은 엔진 (codex-pdf-chapters.ts) | 없음 — 화면 도표는 연애 DNA 막대뿐이고 이미 요약 쪽에 있음 | 변경 없음 |
+| 영냥이 | lib/pdf/export-yeongnyangi-report-pdf.ts + yeongnyangi-report-plan.ts (FusionBookExtras.tsx) | 사주 만세력 격자(NatalChartTable), 자미두수 12궁 명반(ZiweiReadingChart), 점성 출생 차트 원(Wheel). 지금 PDF 는 같은 값을 라벨·값 표로만 싣는다 | row.charts(ReadingChart: groups·cusps·longitude·ziwei) |
+
+- 초융합 원국표: 배달된 결과 JSON 에 사주 기둥이 저장돼 있지 않다(기둥은 서버 컨텍스트에만, worker/lib/fusion-fortune.js:174). 저장 데이터로 그릴 수 없으므로 **넣지 않는다**(새 계산·생성 금지 조건). 보고 사항.
+- 연애 비책 체크리스트(actionSecrets)는 LLM 생성 문장이라 이번 "결정적 표" 범위 밖. 후속 보고만.
+- 설계
+  - 공용 격자 표 `lib/pdf/grid-table.ts`(N열, 머리행 반복, 줄바꿈). 사주 기둥 추출 `lib/pdf/saju-pillar-figure.ts`(SavedSaju 와 같은 관대한 입력, 한자→한글 읽기, 유효 기둥 3개 미만이면 null).
+  - 상담서 엔진에 figure kind `grid`·`elements` 와 선택 옵션 `appendix`(본문 뒤 "계산 근거" 쪽, 차례 마지막 줄)를 더한다. 답 먼저(ANSWER_FIRST) 배치와 같게 표는 본문 뒤에 둔다.
+  - 영냥이: 사주는 기둥 그룹들을 한 격자로, 자미두수는 12궁 4×4 명반, 점성은 원(커스프·행성 점) — 그릴 수 없으면 기존 라벨·값 표로 그대로 둔다.
+  - 초융합: 결론 장 뒤에 "영역별 합의표" 격자(+ 시기 근거 행 표)를 plan 블록 `grid` 로 싣는다.
+- 위험: 유료 결과 PDF 가 예외로 아예 안 받아지는 것(최악), 표 잘림·넘침, 글꼴에 없는 한자 빈칸, 과거 기록 모양 차이.
+- 대응·검증: 표 빌더는 순수 함수이고 모양이 안 맞으면 null → 표만 생략(본문은 그대로). 결제·이용권·차감·생성 코드는 건드리지 않음(동결 매니페스트 대상 파일 없음 확인). mock 결과로 node 에서 실제 PDF 를 만들고(NotoSansKR 로컬 글꼴) 페이지 이미지를 visual-checker 로 본다. 기존 PDF 테스트 유지 + 표 유무·과거 기록 무오류 테스트 추가. check:fast(critical 자동) → pre-push.
+- 롤백: 상품별 커밋을 나눠 `git revert <sha>` 하나로 되돌린다(데이터·서버 변경 없음 → 되돌림만으로 원상).
+
+### 묶음 B 결과 (2026-12-10)
+- 1c00625864 docs: B0 정리(위 표).
+- bd01060d5c `feat(pdf)` B2·B4: 상담서 엔진(lib/pdf/export-consultation-book-pdf.ts)에 figure `grid`·`elements` 와 선택 옵션 `appendix`(본문 뒤 "부록 · 계산 근거" 쪽, 차례 마지막 줄). 공용 lib/pdf/grid-table.ts, lib/pdf/saju-pillar-figure.ts(저장 간지 → 한글 격자 4행: 간지·천간·지지·천간 십성, 캡션 일간·강약·용신, 오행 5개 모두 숫자일 때만 막대).
+  - 인생의 책: LifeBookAiResultClient.tsx(result.sajuResult)·records SavedLifeBookPdfButton.tsx(storedSajuOf(row)).
+  - 신년운세: NewYearAiClient.tsx(sajuProfile)·SavedNewYearPdfButton.tsx.
+  - 연애 비책: love-report-overview.ts buildLoveSajuAppendix(두 사람, sajuSummary 또는 보관함 sajuResult 의 myChart/partnerChart, ko 만) → 결과 화면·SavedLovePdfButton.
+  - 코덱스: 화면 도표(연애 DNA)가 이미 요약 쪽에 있어 변경 없음.
+  - sitemap 서명·lastmod(관련 라우트 3개) 생성기로 갱신(드리프트 가드 요구).
+- 65dd3b40b4 `feat(pdf)` B3 영냥이: yeongnyangi-report-plan.ts readingChartVisual → 사주 만세력 격자(네 기둥 표는 격자로 대체), 자미두수 12궁 명반 4×4(lib/pdf/chart-figures.ts, 궁별 상세 표는 유지), 점성 출생 차트 원(커스프·행성 점, 가까운 점은 안쪽으로 엇갈림). 모양이 안 맞으면 예전 라벨·값 표만.
+- f6df16e4e7 `feat(pdf)` B1 초융합: fusion-report-plan.js councilEvidenceBlocks → 마스터 회의 장에 "영역별 합의표"(7열)·"체계별 시기 근거"(3열). 근거층 없는 결과는 예전 구성. 원국표는 저장 데이터가 없어 넣지 않음(B0).
+- 과거 기록: 원국·근거층·차트가 없으면 빌더가 null/[] → 부록 쪽·표 없이 예전과 같은 PDF(테스트로 쪽 목적지 동일 확인).
+- 검증: node --test pdf-saju-appendix·yeongnyangi-pdf-charts·fusion-pdf-council-tables(5/5) + 기존 PDF 테스트 9파일 40/40 + verify-fusion-fortune-pdf PASS. check:fast(critical) EXIT=0(jest 538 suites/9666, node 6547 pass). 1차 typecheck 실패(add() kind 유니온) 고친 뒤 통과. 600s 타임아웃 래퍼로 돌리면 critical 이 중간에 잘린다(EXIT=124) — 래퍼 없이 백그라운드로.
+- 화면 검증: mock 결과를 NotoSansKR 로 실제 PDF 생성 → pdf.js 래스터 → visual-checker. 1차 MED 2건(연애 비책 둘째 표 캡션이 다음 쪽에 홀로, 출생 차트 태양·상승점 점 겹침) 수정 후 2차 PASS(HIGH/MED 0). 대비 본문 10.4:1 이상, 작은 글자 4.7:1 이상.
+- 후속(범위 밖): 연애 비책 체크리스트(actionSecrets, LLM 문장)는 PDF 에 없음. 영냥이 꼬리말 색(122,112,136) 대비 약 4.47:1 경계(기존).

@@ -415,6 +415,8 @@ export async function handleHeukwolRoutes(request,env,recoveryAuth=null) {
     const passEvidence=proof.source==='pass' && proof.transactionId?await PointHistory.findOne({_id:proof.transactionId,userId,featureKey:HEUKWOL_FEATURE_KEY}).lean():null;
     const started=await startServiceExecution(env,userId,{executionKey:id,idempotencyKey:requestId,featureKey:HEUKWOL_FEATURE_KEY,reportType:'heukwol',reportId:id,
       profileId:input.profileId,sourceTransactionId:proof.transactionId||'',cost:pricing.cost,amountKRW:pricing.amountKRW,
+      // 카드·간편결제는 PG 참조를 원장에 실어야 실패·환불 확정 때 카드 취소(runPaymentCancel)가 결제를 찾는다. 없으면 refund_failed 로 굳는다.
+      ...(proof.source==='payment'&&proof.paymentRef?{payment:proof.paymentRef}:{}),
       timeoutSeconds:3600,metadata:{input,inputHash,analysis,chapters:[],attempts:0,accessType:proof.source,
         // 새 세션만 2판. 진행 중인 1판 세션은 옛 동작으로 끝난다. 되돌리기: HEUKWOL_DELIVERY_V2_ENABLED=false
         // 되돌리기(3판): HEUKWOL_REPORT_V3_ENABLED 를 끄면 새 세션부터 2판. 3판은 질문 영역만 저장해 1·26·27장 밖으로 질문 원문을 넘기지 않는다.
