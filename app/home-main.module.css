@@ -382,7 +382,7 @@
 .page .entrySpread .cardArt { aspect-ratio: 4 / 4.8; box-sizing: border-box; }
 .page .entrySpread .cardCopy { padding: .65rem .16rem .24rem; text-align: center; }
 .page .entrySpread .cardCopy::before { display: none; }
-.cardBrand { color: var(--hm-card-muted); font: 700 .75rem/1.4 var(--font-body); }
+.cardBrand { color: var(--hm-card-muted); font: 700 .8125rem/1.4 var(--font-body); }
 .page .entrySpread .cardName { margin-top: .17rem; font-size: clamp(1.04rem, 4vw, 1.6rem); }
 .page .entrySpread .cardTag { margin-block: .3rem .55rem !important; min-height: 0; font-size: clamp(.875rem, 2.4vw, .98rem); line-height: 1.43; }
 .page .entrySpread .cardPrice { margin-top: .26rem; font-size: .875rem; }
@@ -435,7 +435,7 @@
   justify-self: stretch;
   width: auto;
   margin-inline: calc(var(--hm-gutter) * -1);
-  padding: 64px max(var(--hm-gutter), calc((100% - 1120px) / 2 + var(--hm-gutter))) 72px;
+  padding: 64px max(var(--hm-gutter), calc((100% - 1160px) / 2 + var(--hm-gutter) * 2)) 72px;
   border: 0;
   border-radius: 0;
   background: radial-gradient(110% 70% at 12% 0%, color-mix(in srgb, var(--cd-yehwa-champagne) 12%, transparent), transparent 62%), var(--cd-yehwa-night-deep);
