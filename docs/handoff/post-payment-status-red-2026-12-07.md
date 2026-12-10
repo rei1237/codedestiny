@@ -6,6 +6,14 @@ next: 없음 — A·B 전달 완료(운영 승격은 사용자 별도 1회 요�
 
 # 결제 후 상태 표시 RED 후속 A·B
 
+## 2026-12-10 남은 위험 후속 (사용자 요청 "남은 위험 항목들도 수정해서 운영에 반영해")
+- 1 초융합: 자동 재시도가 예약된 동안 본문 실패 패널('생성이 멈췄어요') 대신 머리말에 자동으로 이어 간다는 문구(12로케일 threadSubAutoRetry). 재시도 소진 시에는 기존 실패 패널과 failed 카드. 1251e5f2b0 + 실화면에서 재시도 사이 스레드가 숨는 것을 찾아 e3bc627cb8 로 보완.
+- 2 인생의 책·연애 비책: reportPaidResumeOutcome 에 구매 requestId(인생 idempotencyKey/requestId, 연애 idempotencyKey)를 실어 이미 뜬 카드가 후속 상태를 따라가게 함. 29fb0b6052. 신년(NewYearAiClient)은 여전히 requestId 없이 보고하고, scheduleAutoResume 은 한도 초과 시에도 먼저 retrying 을 보낸 뒤 오류로 바뀐다 — 범위 밖 후속 과제.
+- 3 PG 거절 카드: '보관함에서 결제 상태를 확인해 주세요' → '다시 시도하거나 다른 결제 수단을 이용해 주세요'(5로케일). 문의 코드 줄·보관함 링크 유지(공유 카드 구조 유지, 14칸 기준은 취소 6칸·A 8칸이라 영향 없음). 075bbd5199, 동결은 billing-client 핀+매니페스트 1건.
+- 4 연애 환불 구분: 수정 안 함. 토스 서버 경로는 환불 증거를 보내지 않는다(restoreBillingGateAccessOnFailure 가 toss 즉시 반환, 재시도/환불 정산도 accessSource toss 제외, 토스 assertStored 는 refundedAt 문서를 404). 따라서 결과 분기의 토스 생략은 사용자에게 보이는 차이가 없다. 웹의 즉시 환불 경로(worker/routes/love-secret-ai.js 비재시도 LLM 실패)는 응답에 refunded 를 싣지 않아 일반 실패+보관함 안내로 보인다 — 서버 변경이 필요한 후속 과제.
+- 실화면(mock dev 390×844, page.route): 초융합 503 5회 — 재시도 중 본문 "자동으로 다시 이어 가고"+카드 "상담을 이어서 준비하고 있어요", 멈췄어요 0; 소진 후 본문 "멈췄어요"+카드 "상담을 끝까지 만들지 못했어요". PG 거절 카드 새 문구·문의 코드·/records/ 링크 49.9px·confirm 0. 독립 시각 판정: 문구·대비 통과. 기존 결함(범위 밖): 쿠키 동의 배너 버튼을 하단 상태 카드가 가린다.
+- 5 인페이지 취소 시트: 보류. 정적 셸의 취소 안내는 선택 렌더러가 아니라 동결 구간 _cdOpenPaidServiceGate 의 endSharedPaidGate('noEntitlement','결제를 취소했습니다.')에서 나오고, 상태값이 셸 게이트 시트의 열림·결제 버튼·React 전달을 결정한다. 'cancelled' 로 바꾸면 셸 시트가 열리지 않거나(현재 열림 조건에 없음) 셸 렌더러 동작까지 바뀌며, dp 독립 경로는 PG 원문 메시지로 throw 한다. 결제 선택·게이트 흐름 변경이라 승인 조건(취소 후 문구만)을 넘는다. 모바일은 리다이렉트라 B 카드가 처리한다. React 경로는 cd79f87214 에서 보관함 링크가 이미 있다.
+
 ## 2026-12-10 종료 감사 (가장 최신)
 - A·B 제품 커밋은 모두 origin/main 에 있다: B f2cf8d9bb9, A 0e2c111a10, 후속 1209512581·cd79f87214·813b80e599·288fe463f8·ef8461eead·ee370fdf5c. 워크트리 브랜치 wt/post-payment-status-red-20261207-230812 는 미머지 커밋 0·clean.
 - 감사 기준 HEAD bf07847f4d 에서: 영수증은 true 에서만 소비, false+상태는 settled 표시만(이전 false 분기와 동일), 리스너는 finally 에서 해제, kind+requestId 일치, 카드 문구는 textContent, 5로케일 키 완비, 동결 매니페스트 변경은 billing-client 해시 1건, checkout-entry.js 불변, public 미러 바이트 동일.
