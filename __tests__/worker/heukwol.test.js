@@ -50,6 +50,17 @@ test.each(['payment','pass','monthly'])('a delayed %s receipt starts once and a 
   expect(rows.size).toBe(1);expect(calls).toBe(27);expect(refunds).toBe(0);
  }finally{failArchive=false;proof.mockImplementation(async()=>({proven:paid,source:'payment',transactionId:'proof'}));}
 });
+test.each([['payment',true],['pass',false],['monthly',false]])('a %s purchase opens the ledger with the PG reference only for card payments so a failed run can cancel the charge',async(source,card)=>{
+ const proof=jest.mocked((await import('../../worker/lib/nakshatra-paid-access.js')).verifyPerUsePayment);
+ const paymentRef={merchantUid:'order-heukwol-1',impUid:'pg-tx-1'};
+ proof.mockImplementation(async()=>({proven:true,source,transactionId:'proof',...(source==='payment'?{paymentRef}:{})}));
+ try{
+  const started=await(await post('start')).json();
+  const row=rows.get('owner:'+started.id);
+  expect(row.sourceTransactionId).toBe('proof');
+  if(card)expect(row.payment).toEqual(paymentRef);else expect(row.payment).toBeUndefined();
+ }finally{proof.mockImplementation(async()=>({proven:paid,source:'payment',transactionId:'proof'}));}
+});
 const V1={HEUKWOL_DELIVERY_V2_ENABLED:'false'};
 test('prepare cannot call LLM or start billing; unproven purchase is blocked',async()=>{
  expect((await post('prepare')).status).toBe(200);expect(rows.size).toBe(0);expect(calls).toBe(0);
