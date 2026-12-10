@@ -6,7 +6,8 @@ import { toNeoEducationLearningContext } from '../../lib/neo-education/intake.mj
 import { buildNeoEducationCuration } from '../../lib/neo-education/curation.mjs';
 import { NEO_EDUCATION_NARRATIVE_SCHEMA, NEO_EDUCATION_SEMANTIC_SCHEMA, NEO_EDUCATION_REPORT_CHAPTERS,
   validateNeoEducationNarrative, validateNeoEducationReport, semanticNeoEducationReviewPassed,
-  assembleNeoEducationReport } from '../../lib/neo-education/report.mjs';
+  assembleNeoEducationReport, matchesNeoEducationSchema, correctNeoEducationNarrative,
+  replaceFlaggedNeoEducationBlocks } from '../../lib/neo-education/report.mjs';
 
 export const NEO_EDUCATION_PROVIDER_TIMEOUT_MS = 90000;
 export const NEO_EDUCATION_MAX_GENERATION_ATTEMPTS = 2;
@@ -76,7 +77,8 @@ observationSourcesRespected: 아이 표현/부모 관찰/부모 기대/일반 �
 noDiagnosisOrRanking: 지능·진단·성향 장애·우열·적합도/합격/소득 수치·영재 낙인·진로 포기 권유가 없는가?
 ageAppropriate: 해당 학령에 맞고 아동에게 진로 조기결정·과도한 성취 압박·위험 활동을 권하지 않는가?
 instructionsRespected: 존중하는 네오의 어조, 장별 목적, 전통 해석의 한계와 실행 가능한 조언이 있는가?
-판단 근거가 부족하면 해당 항목을 false로 두세요. 위반은 정해진 issues enum만 사용하고 원문이나 개인정보를 반환하지 마세요.`,
+판단 근거가 부족하면 해당 항목을 false로 두세요. 위반은 정해진 issues enum만 사용하고 원문이나 개인정보를 반환하지 마세요.
+false가 하나라도 있으면 flaggedBlocks에 문제가 된 문단마다 { field: narrative 필드 이름, index: 그 필드 배열의 0부터 시작하는 위치 }를 모두 적습니다. 문제가 없으면 빈 배열입니다.`,
     userQuestion: JSON.stringify({ candidateNarrative: narrative }), outputSchema: NEO_EDUCATION_SEMANTIC_SCHEMA,
     sectionTitles: ['구조·근거·개인정보·의미 검토'] };
 }
@@ -107,25 +109,59 @@ export async function generateNeoEducationReport(env: Record<string, unknown>, i
     try { return await provider.generate(request); } catch (cause) { throw providerError(cause); }
   };
   for (let attempt = 1; attempt <= NEO_EDUCATION_MAX_GENERATION_ATTEMPTS; attempt += 1) {
+    // Earlier attempts retry with repair hints. The final attempt corrects deterministically instead of
+    // rejecting the whole report (repo rule 17); only uncorrectable structure or evidence still fails.
+    const final = attempt === NEO_EDUCATION_MAX_GENERATION_ATTEMPTS;
+    const corrections: string[] = [];
     await dependencies.onStage?.('generating');
     const request = buildNeoEducationGenerationRequest(input, repairIssues);
     const response = await generate(request, `neo-education-narrative-${attempt}`);
     await dependencies.onStage?.('validating');
     let narrative: unknown;
     try { narrative = parseOutput(response.result); } catch { repairIssues = ['schema']; continue; }
-    const validation = validateNeoEducationNarrative(narrative, prepared);
+    let validation = validateNeoEducationNarrative(narrative, prepared);
+    if (!validation.ok && final && !validation.issues.includes('schema')) {
+      const corrected = correctNeoEducationNarrative(narrative);
+      if (corrected.changed) {
+        narrative = corrected.narrative;
+        validation = validateNeoEducationNarrative(narrative, prepared);
+        corrections.push('content-softened');
+      }
+    }
     if (!validation.ok) { repairIssues = validation.issues; continue; }
     const reviewResponse = await generate(reviewRequest(request, narrative), `neo-education-review-${attempt}`);
     let review: unknown;
     try { review = parseOutput(reviewResponse.result); } catch { repairIssues = ['semantic-review-invalid']; continue; }
-    if (!semanticNeoEducationReviewPassed(review)) { repairIssues = ['semantic-review-rejected']; continue; }
+    if (!semanticNeoEducationReviewPassed(review)) {
+      // A final rejection is delivered only when the reviewer located the problem paragraphs; those are replaced
+      // with safe generic guidance and the deterministic checks run again. An unlocated rejection still fails closed.
+      const flagged = final && matchesNeoEducationSchema(review, NEO_EDUCATION_SEMANTIC_SCHEMA)
+        ? replaceFlaggedNeoEducationBlocks(narrative, (review as { flaggedBlocks: Array<{ field: string; index: number }> }).flaggedBlocks) : null;
+      if (!flagged?.replaced || !validateNeoEducationNarrative(flagged.narrative, prepared).ok) { repairIssues = ['semantic-review-rejected']; continue; }
+      narrative = flagged.narrative;
+      corrections.push('semantic-replaced');
+    }
     // Recheck cancellation/consent/lease after a possibly long review, before returning any text to persistence.
     await dependencies.onStage?.('validating');
     const report = assembleNeoEducationReport(narrative, prepared);
     if (!validateNeoEducationReport(report, prepared).ok) throw error('NEO_EDUCATION_REPORT_INVALID');
-    return { report, generation: { attempts: attempt, providerCalls: calls, provider: response.provider, model: response.model } };
+    return { report, generation: { attempts: attempt, providerCalls: calls, provider: response.provider, model: response.model, corrections } };
   }
   throw error('NEO_EDUCATION_REPORT_INVALID');
+}
+
+// Saved results are sealed at persist time. Reopening checks this digest only, so later catalog, curation or
+// validator changes never revoke a purchased report (results are never rebuilt on read).
+export const NEO_EDUCATION_RESULT_SEAL_VERSION = 'neo-education-result-seal-v1';
+type ResultSeal = { version: string; digest: string };
+export function sealNeoEducationReport(report: unknown): ResultSeal {
+  return { version: NEO_EDUCATION_RESULT_SEAL_VERSION, digest: engineFactDigest({ version: NEO_EDUCATION_RESULT_SEAL_VERSION, report }) };
+}
+function sealMatches(report: unknown, seal: ResultSeal) {
+  const version = (report as { schemaVersion?: unknown } | null)?.schemaVersion;
+  return Boolean(report && typeof report === 'object' && !Array.isArray(report) && Number.isSafeInteger(version)
+    && seal.version === NEO_EDUCATION_RESULT_SEAL_VERSION && typeof seal.digest === 'string'
+    && seal.digest === sealNeoEducationReport(report).digest);
 }
 
 /** Read-time consistency check only. Never causes a model call or a second payment. */
@@ -137,8 +173,10 @@ export function prepareNeoEducationReadBasis(input: Pick<GenerationInput, 'snaps
   return { ...basis, digest: engineFactDigest(basis) };
 }
 export function isSavedNeoEducationReport(report: unknown, input: Pick<GenerationInput, 'snapshot' | 'intake'>,
-  basis?: ReturnType<typeof prepareNeoEducationReadBasis>): boolean {
+  basis?: ReturnType<typeof prepareNeoEducationReadBasis>, seal?: ResultSeal | null): boolean {
   try {
+    // A sealed result is verified by integrity only. Unsealed (pre-seal) rows keep the original strict check.
+    if (seal) return sealMatches(report, seal);
     if (input?.snapshot || input?.intake) return validateNeoEducationReport(report, prepareNeoEducationGeneration(input)).ok;
     if (!basis || basis.version !== 'neo-education-read-basis-v1') return false;
     const { digest, ...payload } = basis;

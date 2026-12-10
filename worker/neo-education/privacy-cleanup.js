@@ -58,7 +58,7 @@ export async function deleteNeoEducationProfileWithConsent(env, { userId, profil
     if (!profile) return null;
     await invalidateNeoEducationSubjects(tx, { userId, profileId, now });
     await tx.updateMany(NeoEducationOrder, { userId: toObjectId(userId), featureKey, 'subject.profileId': profileId }, {
-      $unset: { input: '', result: '', readBasis: '', 'subject.nickname': '', 'generation.token': '', 'generation.leaseUntil': '' },
+      $unset: { input: '', result: '', resultSeal: '', readBasis: '', 'subject.nickname': '', 'generation.token': '', 'generation.leaseUntil': '' },
       $set: { 'generation.state': 'stopped-for-withdrawal', updatedAt: now },
     });
     await deleteLifeRows(tx, userId, profileId);
@@ -96,7 +96,7 @@ export async function prepareNeoEducationAccountWithdrawal(env, userId, deps = {
     await invalidateNeoEducationSubjects(tx, { userId, now });
     // Privacy erasure never waits for PG or funding proof. Monetary evidence stays separate.
     await tx.updateMany(NeoEducationOrder, { userId: toObjectId(userId), featureKey }, {
-      $unset: { input: '', result: '', readBasis: '', 'subject.nickname': '', 'generation.token': '', 'generation.leaseUntil': '' },
+      $unset: { input: '', result: '', resultSeal: '', readBasis: '', 'subject.nickname': '', 'generation.token': '', 'generation.leaseUntil': '' },
       $set: { 'generation.state': 'stopped-for-withdrawal', updatedAt: now },
     });
     await deleteLifeRows(tx, userId);

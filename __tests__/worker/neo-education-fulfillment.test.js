@@ -7,6 +7,7 @@ jest.unstable_mockModule('../../worker/neo-education/context.ts', () => ({ build
 jest.unstable_mockModule('../../worker/neo-education/generation.ts', () => ({
   generateNeoEducationReport: async () => { throw new Error('USE_EXPLICIT_MOCK_PROVIDER'); },
   isSavedNeoEducationReport: () => false,
+  sealNeoEducationReport: report => ({ version: 'fixture-seal', digest: JSON.stringify(report) }),
 }));
 
 
@@ -139,7 +140,7 @@ test('completed retained report uses server read basis without a second generati
   f.deps.isSavedReport = jest.fn((result, input, readBasis) => result?.verified === true && !input.snapshot && readBasis?.checked === true);
   const reader = createNeoEducationOrderService(f.env, f.deps);
   expect((await reader.read(owner, f.id)).data.result.content).toBe('보관된 원문');
-  expect(f.deps.isSavedReport).toHaveBeenCalledWith(f.row().result, {}, basis);
+  expect(f.deps.isSavedReport).toHaveBeenCalledWith(f.row().result, {}, basis, f.row().resultSeal);
   expect((await reader.read(other, f.id)).status).toBe(404);
   f.revoke();
   await expect(reader.read(owner, f.id)).rejects.toThrow('NEO_EDUCATION_CONSENT_REQUIRED');
@@ -216,6 +217,30 @@ test('storage failure retains lease and error category; recovered saved result i
   expect((await f.work()).state).toBe('completed');
   expect(f.row().result).toEqual(report);
   expect(f.deps.generate).toHaveBeenCalledTimes(2);
+});
+
+test('publish-time integrity mismatch marks the order for review and never deletes the stored result', async () => {
+  const f = await fixture(); await f.paid();
+  // Fresh output passes the strict pre-save check (no seal yet); the sealed copy then fails at publish.
+  f.deps.isSavedReport = jest.fn((result, _input, _basis, seal) => result?.verified === true && !seal);
+  expect((await f.work()).state).toBe('failed');
+  expect(f.row().result).toEqual({ verified: true, content: '보관된 원문' });
+  expect(f.row().resultSeal).toEqual({ version: 'fixture-seal', digest: JSON.stringify({ verified: true, content: '보관된 원문' }) });
+  expect(f.row().generation).toMatchObject({ state: 'failed', failure: 'validation', reviewRequired: true });
+  expect(f.row().delivery).toEqual({ state: 'pending' });
+});
+
+test('sealed completed result reopens on the stored seal even when a rebuild would no longer match', async () => {
+  const f = await fixture(); await f.paid(); await f.work();
+  expect(f.row().status).toBe('completed');
+  const seal = f.row().resultSeal;
+  f.deps.isSavedReport = jest.fn((result, _input, _basis, stored) => Boolean(stored) && stored.digest === JSON.stringify(result));
+  const reader = createNeoEducationOrderService(f.env, f.deps);
+  expect((await reader.read(owner, f.id)).data.result.content).toBe('보관된 원문');
+  await f.db.updateOne(NeoEducationOrder, { id: f.id }, { $set: { 'result.content': '변조된 원문' } });
+  expect((await reader.read(owner, f.id)).status).toBe(403);
+  expect(f.row().resultSeal).toEqual(seal);
+  expect(f.deps.generate).toHaveBeenCalledTimes(1);
 });
 
 test('cancel during generation fences late save; duplicate cash refunds reconcile PG once after uncertain response', async () => {

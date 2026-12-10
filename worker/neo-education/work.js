@@ -6,7 +6,7 @@ import { findPassUsageEvidence } from '../payments/passes.js';
 import { findMoonstoneSpendEvidence } from '../lib/moonstone-spend-proof.js';
 import { NeoEducationOrder, neoEducationIdentity, neoEducationOrderId, neoEducationPaidStatuses,
   readNeoEducationDirectProof, assertNeoEducationOrderConsent } from './billing.js';
-import { generateNeoEducationReport, isSavedNeoEducationReport } from './generation.ts';
+import { generateNeoEducationReport, isSavedNeoEducationReport, sealNeoEducationReport } from './generation.ts';
 
 const AUTO_ATTEMPTS = 2, MAX_ATTEMPTS = 3, RETRY_MS = 60000, LEASE_MS = 600000;
 const spec = { featureKey: PRODUCT.key };
@@ -21,15 +21,16 @@ const newView = (env, deps, route) => {
   const ctx = createPaymentContext({ route });
   return fn => (deps.withDb || withPaymentDb)(env, ctx, fn);
 };
+// A sealed row is checked by its stored digest only; it is never rebuilt from the current catalog.
 const savedReport = (row, deps) => (deps.isSavedReport || isSavedNeoEducationReport)(row.result, row.input || {},
-  row.status === 'completed' ? row.readBasis : undefined);
+  row.status === 'completed' ? row.readBasis : undefined, row.resultSeal);
 const stateOf = row => ({ orderId: row.id, state: row.status, stage: row.generation?.state || row.status,
   ...(row.deliveryDueAt ? { deliveryDueAt: row.deliveryDueAt } : {}), paymentConfirmed: Boolean(row.payment), quote: { amount: row.purchase?.amount, currency: row.purchase?.currency,
     method: row.purchase?.method, productVersion: row.purchase?.productVersion, inputVersion: row.purchase?.inputVersion }, nickname: row.subject?.nickname || '', createdAt: row.createdAt,
   availableAt: row.delivery?.availableAt || null, firstViewedAt: row.delivery?.firstViewedAt || null,
   retryAllowed: row.status === 'failed' && Number(row.generation?.attempts) < MAX_ATTEMPTS,
   failure: row.generation?.failure || null, cancel: row.cancellation?.state || '', refund: row.cancellation?.refund || null });
-const clearedContent = { input: '', result: '', readBasis: '', 'generation.token': '', 'generation.leaseUntil': '' };
+const clearedContent = { input: '', result: '', resultSeal: '', readBasis: '', 'generation.token': '', 'generation.leaseUntil': '' };
 
 export async function readNeoEducationFunding(db, row, deps = {}) {
   if (!row || row.featureKey !== PRODUCT.key) return null;
@@ -84,8 +85,9 @@ const ownedLease = (identity, token, now) => ({ ...identity, status: { $in: runn
 
 async function makeAvailable(run, row, now, deps) {
   if (!savedReport(row, deps)) {
+    // Never delete a stored result on a publish-time mismatch. Mark the order for review; a manual retry may regenerate.
     await run(db => db.updateOne(NeoEducationOrder, { ...scoped(row.userId, row.id), status: 'persisted', 'generation.savedAt': row.generation.savedAt },
-      { $set: { status: 'failed', 'generation.state': 'failed', 'generation.failure': 'validation', updatedAt: now }, $unset: { result: '', delivery: '' } }));
+      { $set: { status: 'failed', 'generation.state': 'failed', 'generation.failure': 'validation', 'generation.reviewRequired': true, updatedAt: now } }));
     return false;
   }
   return run(db => db.transaction(async tx => {
@@ -199,7 +201,8 @@ export async function processNeoEducationOrder(env, owner, id, deps = {}) {
         if (touched.matchedCount !== 1) throw Object.assign(new Error('LEASE_LOST'), { code: 'LEASE_LOST' });
       },
     });
-    if (!generated?.report || !savedReport({ ...attempt, result: generated.report }, deps))
+    // Fresh output gets the full strict check against the current inputs before it is sealed.
+    if (!generated?.report || !savedReport({ ...attempt, result: generated.report, resultSeal: undefined }, deps))
       throw Object.assign(new Error('NEO_EDUCATION_REPORT_INVALID'), { code: 'NEO_EDUCATION_REPORT_INVALID' });
   } catch (error) {
     const failure = failureCode(error), finish = clock(deps);
@@ -222,7 +225,8 @@ export async function processNeoEducationOrder(env, owner, id, deps = {}) {
       await assertNeoEducationOrderConsent(tx, attempt, finish, deps);
       if (!await readNeoEducationFunding(tx, attempt, deps)) throw Object.assign(new Error('FUNDING_REVOKED'), { code: 'FUNDING_REVOKED' });
       return tx.findOneAndUpdate(NeoEducationOrder, ownedLease(identity, token, finish),
-        { $set: { status: 'persisted', result: generated.report, 'generation.state': 'persisted',
+        { $set: { status: 'persisted', result: generated.report, resultSeal: sealNeoEducationReport(generated.report), 'generation.state': 'persisted',
+          'generation.corrections': generated.generation?.corrections || [],
           'generation.savedAt': finish, 'generation.runtimeComplete': Number(attempt.generation.measuredAttempts || 0) + 1 === attempt.generation.attempts,
           'generation.provider': generated.generation?.provider || '',
           'generation.model': generated.generation?.model || '', delivery: { state: 'pending' }, updatedAt: finish },
