@@ -614,3 +614,32 @@ test('이용권 결제 증빙으로 되돌릴 실행을 열고, 환불 여부는
     assert.equal(payload.refunded, refunded, JSON.stringify(outcome));
   }
 });
+
+// 2026-12-10: 카드 주문의 실행 원장에 PG 참조가 없어 실패 확정 때 카드 취소(runPaymentCancel)가 결제를 못 찾고 refund_failed 로 굳었다
+// (흑월 d9e3367bb2 와 같은 결함). 참조는 카드·간편결제 증빙에만 싣고, 다른 증빙에 섞여 와도 원장 모양은 그대로다.
+test('카드·간편결제 증빙만 서버가 읽은 PG 결제 참조를 되돌릴 실행 원장에 싣는다', async () => {
+  const paymentRef = { merchantUid: 'cd-order-zw-1', impUid: 'pg-tx-zw-1' };
+  for (const [proof, card] of [
+    [{ source: 'payment', transactionId: 'pay-1', paymentRef }, true],
+    [{ source: 'payment', transactionId: 'pay-2' }, false],
+    [{ source: 'pass', passRefund: { cycleKey: '2026-11', cost: 300 }, paymentRef }, false],
+    [{ source: 'coin', transactionId: 'ph-1', paymentRef }, false],
+  ]) {
+    const f = fixture('paid'); const opened = [];
+    const none = { lean: async () => null };
+    Object.assign(f.ctx, { executionKeyOf: key => key, SERVICE_KEY: 'ziwei-deep-report', REPORT_TYPE: 'ziweiDeepReport', getPricing: () => ({ coinPrice: 300, amountKRW: 30000 }),
+      resolveSourceTransactionId: () => '', asObject: value => value || {}, verifyAccessToken: async () => ({}), isAdmin: () => false,
+      PaidExecutionRecord: { findOne: () => none }, Payment: { findOne: () => none }, PointHistory: { findOne: () => none }, MonthlyCreditLedger: { findOne: () => none },
+      findMoonstoneSpendEvidence: async () => null, canAccessPaidFeature: async () => ({ allowed: true, accessType: 'pass' }),
+      settlePerUseAccessDecision: async () => ({ allowed: true, reason: '', ...proof }),
+      startServiceExecution: async (_env, _owner, payload) => { opened.push(payload); return { execution: { status: 'pending' } }; },
+      failServiceExecution: async () => ({ ok: true, status: 200, idempotent: false, execution: { status: 'refunded' }, settlement: { ok: true, status: 'refunded' } }),
+      calculateZiweiConsumerChart: () => { throw new Error('mock chart failure'); } });
+    load(f.ctx, 'worker/routes/ziwei-deep-report.js', ['resolveGenerateAccess', 'startRefundableExecution', 'refundExecution']);
+    const payload = await (await f.post()).json();
+    assert.equal(payload.reason, 'CALCULATION_FAILED');
+    assert.equal(opened.length, 1, JSON.stringify(proof));
+    if (card) assert.deepEqual(opened[0].payment, paymentRef);
+    else assert.equal('payment' in opened[0], false, JSON.stringify(proof));
+  }
+});

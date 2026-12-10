@@ -255,7 +255,8 @@ export async function verifyPerUsePayment(env, { userId, featureKey, coinPrice =
  * acceptSettled: 판정이 거부여도 이번 requestId 가 이미 정산됐으면(앞 단계에서 차감해 한도가 소진된 경우)
  *   새로 차감하지 않고 인정한다. 시작→생성처럼 같은 주문을 두 번 확인하는 라우트의 뒤 단계용이다.
  *
- * @returns {Promise<{allowed:(boolean|null), source:string, reason:string, transactionId?:string, passRefund?:{cycleKey:string, cost:number}}>}
+ * @returns {Promise<{allowed:(boolean|null), source:string, reason:string, transactionId?:string, passRefund?:{cycleKey:string, cost:number}, paymentRef?:{merchantUid:string, impUid:string}}>}
+ *   paymentRef : source==="payment" 일 때만 있다(verifyPerUsePayment 와 같은 가산 필드). 실행 원장에 실어야 카드 취소가 결제를 찾는다.
  *   allowed === null : DB 일시 장애. 402 가 아니라 503 으로 돌려야 한다.
  */
 export async function settlePerUseAccessDecision(env, { decision, userId, featureKey, coinPrice = 0, requestId = "", profileId = "", acceptSettled = false } = {}) {
@@ -272,6 +273,7 @@ export async function settlePerUseAccessDecision(env, { decision, userId, featur
     reason: "",
     ...(proof.transactionId ? { transactionId: proof.transactionId } : {}),
     ...(proof.passRefund ? { passRefund: proof.passRefund } : {}),
+    ...(proof.paymentRef ? { paymentRef: proof.paymentRef } : {}),
   };
 }
 

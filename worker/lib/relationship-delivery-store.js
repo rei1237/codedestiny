@@ -91,7 +91,8 @@ export async function runRelationshipDelivery(env, auth, supplied, callbacks) {
   const filter = { userId, id: sessionId, status: { $in: ["generating", "partial", "delivery_pending"] }, "llmMeta.lease.token": token };
   try {
     if (await deferStoredGgulDelivery(env, 'relationship-boundary-test', userId, sessionId, access.source)) return pending(stored);
-    await callbacks.open(userId, body.idempotencyKey, sessionId, stored.paymentId, stored.llmMeta.passRefund);
+    // 카드·간편결제만 서버가 읽은 PG 참조를 원장에 싣는다 — 없으면 생성 실패 때 카드 취소가 결제를 못 찾아 refund_failed 로 굳는다.
+    await callbacks.open(userId, body.idempotencyKey, sessionId, stored.paymentId, stored.llmMeta.passRefund, access.source === 'payment' ? access.paymentRef : undefined);
     if (!relationshipDeliveryComplete(stored.llmMeta.delivery)) {
       const wave = await generateRelationshipWave(env, stored.llmMeta, async delivery => {
         const meta = { ...stored.llmMeta, delivery };

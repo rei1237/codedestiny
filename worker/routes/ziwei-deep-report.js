@@ -361,7 +361,9 @@ function resolveSourceTransactionId(body = {}) {
   );
 }
 
-async function startRefundableExecution(env, userId, sourceTransactionId, idempotencyKey, reportId, pricing, passRefund) {
+// paymentRef: 카드·간편결제 증빙의 PG 결제 참조(verifyPerUsePayment 가 Payment 문서에서 읽은 값). 원장에 이 값이 있어야 생성 실패 확정 때
+// 공용 환불(runPaymentCancel)이 카드 결제를 찾는다. 없으면 refund_failed 로 굳고 결제는 paid 로 남는다. 새 원장에만 기록된다($setOnInsert).
+async function startRefundableExecution(env, userId, sourceTransactionId, idempotencyKey, reportId, pricing, passRefund, paymentRef) {
   // 관리자·월정석 장부만 있는 통과는 되돌릴 실행 근거가 없다. 이용권 통과는 접근 판정이 찾은 사용 기록(sourceTransactionId)이나
   // passRefund(monthlySpendCoin 실제 차감)가 있으면 되돌릴 것이 있다(2026-11-24 승인 수선, human-design-report 와 같은 규칙).
   const hasPassRefund = Number(passRefund?.cost) > 0 && Boolean(passRefund?.cycleKey);
@@ -373,6 +375,7 @@ async function startRefundableExecution(env, userId, sourceTransactionId, idempo
     cost: sourceTransactionId ? pricing.coinPrice : 0,
     amountKRW: pricing.amountKRW,
     sourceTransactionId: sourceTransactionId || "",
+    ...(paymentRef ? { payment: paymentRef } : {}),
     reportId,
     reportType: REPORT_TYPE,
     idempotencyKey,
@@ -672,7 +675,9 @@ async function resolveGenerateAccess(request, env, auth, body, normalized, idemp
   // 되돌릴 근거(사용 기록 transactionId·이용권 passRefund)를 함께 넘긴다 — 결제 화면 영수증이 없는 이용권 결제도 실패 때 환불된다.
   return settled.allowed ? { ok: true, accessType: "paid", locale: normalized.locale,
     ...(settled.transactionId ? { transactionId: clean(settled.transactionId, 120) } : {}),
-    ...(settled.passRefund ? { passRefund: settled.passRefund } : {}) } : { ok: false, reason: settled.reason || "PAYMENT_REQUIRED" };
+    ...(settled.passRefund ? { passRefund: settled.passRefund } : {}),
+    // 카드·간편결제만 PG 참조를 넘긴다. 이용권·월정석·코인 통과의 원장 모양은 그대로다.
+    ...(settled.source === "payment" && settled.paymentRef ? { paymentRef: settled.paymentRef } : {}) } : { ok: false, reason: settled.reason || "PAYMENT_REQUIRED" };
 }
 
 /**
@@ -779,7 +784,7 @@ export async function runZiweiDeepReportDeliveryBatch(request, env, body, auth, 
     // 결제 확인 뒤에는 같은 입력으로 다시 해도 계산이 똑같이 실패한다. 원래 결제를 되돌린다(토스는 주문 쪽 정본).
     let refunded = false;
     if (!auth.assertTossReport) {
-      if (!stored) await startRefundableExecution(env, auth.userId, resolveSourceTransactionId(body) || access.transactionId, idempotencyKey, reportId, getPricing(), access.passRefund);
+      if (!stored) await startRefundableExecution(env, auth.userId, resolveSourceTransactionId(body) || access.transactionId, idempotencyKey, reportId, getPricing(), access.passRefund, access.paymentRef);
       refunded = await refundExecution(env, auth.userId, idempotencyKey, reportId, clean(error?.message || 'chart calculation failed', 300));
     }
     return json({ ok: false, reason: 'CALCULATION_FAILED', refunded, message: MESSAGES.calculationFailed }, { status: 422 });
@@ -799,7 +804,7 @@ export async function runZiweiDeepReportDeliveryBatch(request, env, body, auth, 
       if(auth.assertTossReport)await auth.assertTossReport(duplicate);
       return duplicate.status === 'completed' ? replayCompletedDeepReport(env, auth, duplicate) : json(publicStoredReport(duplicate), { status: 202 });
     }
-    if(!auth.assertTossReport)await startRefundableExecution(env, auth.userId, resolveSourceTransactionId(body) || access.transactionId, idempotencyKey, reportId, getPricing(), access.passRefund);
+    if(!auth.assertTossReport)await startRefundableExecution(env, auth.userId, resolveSourceTransactionId(body) || access.transactionId, idempotencyKey, reportId, getPricing(), access.passRefund, access.paymentRef);
   }
   if (await deferStoredGgulDelivery(env, 'ziwei-deep-report', auth.userId, reportId, access.accessType)) {
     const pending = stored || await loadStoredReport(env, auth.userId, { reportId });
