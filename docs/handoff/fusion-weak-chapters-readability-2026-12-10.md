@@ -174,7 +174,7 @@ next: B3 — 영냥이 ReadingBook 시각 요약(기존 ReadingVisuals·LifeTimi
 - `ReadingCharts.tsx`(휠·차트, `row.charts`), `NatalChartTable.tsx`, `BlockChartHints.tsx`(블록별 사주·점성·베다·숙요 힌트), `LifeTimingConcordance.tsx`(`lifeAccuracy` 뷰: timingRows·transitionConcordance), `ReadingBook.tsx` 장 목차(저장/준비 상태 표시가 이미 있음).
 - 데이터: `row.charts`(엔진 차트), `row.manifest`, `chapter.highlights`, `row.tarotSpread`, 정확도 뷰. B3 는 이 컴포넌트를 재사용한다.
 
-### B2 초융합 시각 요약 (2026-12-10)
+### B2 초융합 시각 요약 (2026-12-10) — 커밋 `4eec890abd`(미push)
 - 새 파일 `app/fusion-fortune/FusionCouncilGlance.tsx`: (a) `CouncilGlance`(질문·모인 결론·합의/갈림/한 체계만 영역 수·동조 구간), (d) `SystemEvidenceChips`, (e) `DomainAgreementStrip`(영역 장 → 회의 영역: 성향→마음, 시기→시기, 연애·결혼·인간관계→관계, 재물→돈, 직업→일, 건강→건강 리듬).
 - `FusionCouncil.tsx`: (b) 칸마다 기호(○ 같음·× 반대·△ 중립·– 근거 없음)+범례+영역 결론(입장 코드→추진·멈춤·조율·조건부), 390 은 3열 격자. (c) 시기 막대 그림을 390 에서도 보이게(이름 칸 3.75rem), 동조 구간 ◆·굵은 민트 테두리, 엇갈림 ◇. 회의 그리드에 `grid-cols-[minmax(0,1fr)]`(표가 칸을 밀어내던 1280 넘침 수정).
 - `FusionResultThread.tsx`: 세 컴포넌트는 `council`(v3 한국어 회의 결과)이 있을 때만, `!exporting` 에서만 그린다. v2·플래그 OFF·회의 없는 저장 결과는 렌더 경로가 그대로다. 그림 PDF 캡처 대상(`data-fusion-pdf-section`)이 아니다.
