@@ -5,7 +5,7 @@ import { FUSION_PREMIUM_V2, FUSION_PREMIUM_V3 } from "../../lib/fusion-premium-r
 import { FUSION_EXPERT_VERSION } from "../../worker/lib/fusion-expert-contract.js";
 import {
   applyFusionCouncilQuality, buildTimingAllowance, correctCouncilTurns, correctLifeAccuracyChapter,
-  councilDebateMetrics, councilDebateReasons, fixFusionTypos, foreignEvidenceTerm, stripNyangEndings, timingDefect,
+  councilDebateMetrics, councilDebateReasons, fixFusionAddress, fixFusionTypos, foreignEvidenceTerm, stripNyangEndings, timingDefect,
 } from "../../worker/lib/fusion-council-quality.js";
 import { fusionPlan2SoftIssues } from "../../worker/lib/fusion-fortune.js";
 
@@ -34,6 +34,32 @@ describe("deterministic typo fixes", () => {
     expect(composed.closingMessage).toContain("호흡을 가다듬고");
     expect(composed.council.turns[0].line).toBe("숨을 가다듬은 뒤 범위를 정합니다.");
     expect(composed.council.consensus).toBe("호흡을 가다듬고 작게 시험합니다.");
+  });
+});
+
+// 🔴 2026-12-06 실호출 2회차: "질문자께서" 5건·"질문자님을/의" 3건. v3 계약은 존댓말 '당신'이다. 높임 표지가 붙은 2인칭만 조사까지 맞춰 고친다.
+describe("deterministic address fixes", () => {
+  it("rewrites honorific 질문자 forms to 당신 with matching particles", () => {
+    expect(fixFusionAddress("질문자께서 마주한 흔들림은 길로 질문자님을 이끌고, 질문자님의 내면에 남습니다.")).toEqual({ text: "당신이 마주한 흔들림은 길로 당신을 이끌고, 당신의 내면에 남습니다.", count: 3 });
+    expect(fixFusionAddress("질문자님께서는 쉬고, 질문자께는 시간이, 질문자분이 정합니다.")).toEqual({ text: "당신은 쉬고, 당신에게는 시간이, 당신이 정합니다.", count: 3 });
+  });
+  it("leaves bare third-person 질문자 and unrelated words alone", () => {
+    const text = "질문자 카드가 바로 섰고, 질문자의 자리는 비어 있습니다. 비질문자님은 없습니다.";
+    expect(fixFusionAddress(text)).toEqual({ text, count: 0 });
+    expect(fixFusionAddress("당신의 속도로 가세요.")).toEqual({ text: "당신의 속도로 가세요.", count: 0 });
+  });
+  it("applies to prose chapters, finalVerdict rationale and council lines", () => {
+    const composed = {
+      closingMessage: `${filler}그 실천이 질문자님을 평온함으로 이끕니다.`,
+      finalVerdict: { headline: "준비부터", rationale: `${filler}질문자께서 겪는 혼란은 부족함이 아닙니다.` },
+      council: { turns: [{ speaker: "yun", domain: "work", line: "질문자께서 먼저 범위를 정하세요.", evidenceIds: ["vedic.x"] }, { speaker: "neo", domain: "work", line: "준비가 먼저입니다.", evidenceIds: ["saju.x"] }], consensus: "질문자님의 기준을 먼저 세웁니다.", split: [] },
+    };
+    const report = applyFusionCouncilQuality(composed, context, { proseKeys: ["closingMessage", "finalVerdict"], now });
+    expect(report.address).toBe(4);
+    expect(composed.closingMessage).toContain("당신을 평온함으로");
+    expect(composed.finalVerdict.rationale).toContain("당신이 겪는 혼란");
+    expect(composed.council.turns[0].line).toBe("당신이 먼저 범위를 정하세요.");
+    expect(composed.council.consensus).toBe("당신의 기준을 먼저 세웁니다.");
   });
 });
 

@@ -185,6 +185,25 @@ export function fixFusionTypos(value) {
   return { text, count };
 }
 
+/**
+ * 결정적 호칭 교정(초융합 v3). v3 계약은 존댓말 '당신'이다.
+ * 🔴 2026-12-06 실호출 2회차: "질문자께서" 5건, "질문자님을/의" 3건(타로·핵심 요약·판정 근거·맺음·연애 장).
+ * 높임 표지(님·분·께서·께)가 붙은 2인칭 쓰임만 바꾼다. '질문자님'·'질문자분'→'당신'은 받침이 같아 뒤 조사가 그대로 맞고,
+ * '께서'→'이'(께서는→은), '께'→'에게'로 조사를 맞춘다. 맨 '질문자'는 3인칭(타로 포지션 이름 등)일 수 있고 조사까지 바꿔야 해서 두지 않는다.
+ */
+const FUSION_ADDRESS_FIXES = Object.freeze([
+  [/(?<![가-힣])질문자(?:님|분)?께서(는|도|만)?(?![가-힣])/gu, (_, tail) => `당신${tail === "는" ? "은" : tail || "이"}`],
+  [/(?<![가-힣])질문자(?:님|분)?께(는|도|만)?(?![가-힣])/gu, (_, tail) => `당신에게${tail || ""}`],
+  [/(?<![가-힣])질문자(?:님|분)/gu, () => "당신"],
+]);
+export function fixFusionAddress(value) {
+  if (typeof value !== "string" || !value.includes("질문자")) return { text: value, count: 0 };
+  let count = 0;
+  let text = value;
+  for (const [pattern, replace] of FUSION_ADDRESS_FIXES) text = text.replace(pattern, (...args) => { count += 1; return replace(...args); });
+  return { text, count };
+}
+
 /** 같은 장 안에서 되풀이를 볼 최소 길이(공백 뺀 글자). 짧은 상투구("천천히 가세요.")는 되풀이돼도 둔다. */
 export const DUPLICATE_MIN_CHARS = 10;
 
@@ -281,7 +300,7 @@ function fusionEvidenceBySystem(context) {
  * @param {{ proseKeys: string[], now?: Date }} options proseKeys 는 호출부의 본문 키(FUSION_PROSE_KEYS)
  */
 export function applyFusionCouncilQuality(composed, context, { proseKeys = [], now = new Date() } = {}) {
-  const report = { sections: [], turns: { removed: 0, corrected: 0 }, nyang: 0, typos: 0 };
+  const report = { sections: [], turns: { removed: 0, corrected: 0 }, nyang: 0, typos: 0, address: 0 };
   if (!composed || typeof composed !== "object") return report;
   const allowanceFor = fusionAllowanceFactory(composed, context, now);
   const allowance = allowanceFor(null);
@@ -307,6 +326,11 @@ export function applyFusionCouncilQuality(composed, context, { proseKeys = [], n
       report.typos += typos.count;
       next = typeof next === "string" ? typos.text : { ...next, content: typos.text };
     }
+    const address = fixFusionAddress(proseOfSection(next));
+    if (address.count) {
+      report.address += address.count;
+      next = typeof next === "string" ? address.text : { ...next, content: address.text };
+    }
     if (next !== value) {
       if (verdict) composed.finalVerdict = { ...composed.finalVerdict, rationale: next };
       else composed[key] = next;
@@ -317,7 +341,13 @@ export function applyFusionCouncilQuality(composed, context, { proseKeys = [], n
     composed.council = fixed.council;
     report.turns = { removed: fixed.removed, corrected: fixed.corrected };
     report.nyang += fixed.nyang;
-    const fix = (value) => { const out = fixFusionTypos(value); report.typos += out.count; return out.text; };
+    const fix = (value) => {
+      const out = fixFusionTypos(value);
+      report.typos += out.count;
+      const addressed = fixFusionAddress(out.text);
+      report.address += addressed.count;
+      return addressed.text;
+    };
     composed.council = {
       ...composed.council,
       ...(typeof composed.council.consensus === "string" ? { consensus: fix(composed.council.consensus) } : {}),

@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it, jest } from "@jest/globals";
 import { FUSION_PREMIUM_VERSION, FUSION_PREMIUM_V2, FUSION_PREMIUM_V3, FUSION_PREMIUM_TARGETS_V2 as targets, premiumTargetsFor, fusionSubchapters } from "../../lib/fusion-premium-report.js";
-import { buildFusionCouncilEvidence, fusionCouncilEvidenceFor, normalizeFusionCouncil, normalizeSectionOpinions, councilV3SubchapterCount, councilV3ParagraphCount, councilV3ItemCountChars, assembleCouncilV3Response, councilMinTurns, isCouncilSchemaKeyLeak } from "../../lib/fusion-council/council-v3.mjs";
+import { buildFusionCouncilEvidence, fusionCouncilEvidenceFor, normalizeFusionCouncil, normalizeSectionOpinions, councilV3SubchapterCount, councilV3ParagraphCount, councilV3ItemCountChars, assembleCouncilV3Response, councilMinTurns, isCouncilSchemaKeyLeak, COUNCIL_V3_ADDRESS_RULE } from "../../lib/fusion-council/council-v3.mjs";
 import { FUSION_EXPERT_VERSION, fusionEvidenceReferences } from "../../worker/lib/fusion-expert-contract.js";
 import { FUSION_VOICE_KO, fusionCouncilVoiceDrift, fusionCouncilVoiceText, fusionVoiceText } from "../../worker/lib/expert-character-persona-text.js";
 import { buildFusionSectionGroupPrompt, fusionGroupsForStage, fusionGeminiSchemaIssues, FUSION_COUNCIL_V3_ENUM_CHAR_BUDGET } from "../../worker/lib/fusion-fortune-prompt.js";
@@ -59,6 +59,12 @@ describe("v3 prompt: same prefix, instructions appended at the end", () => {
     for (const group of allGroups(v3).filter((item) => item.id !== "integration")) {
       expect(buildFusionSectionGroupPrompt({ context: v3, group, priorSections: v3Prior }).geminiSchema.properties.council).toBeUndefined();
     }
+  });
+  // 🔴 2026-12-06 실호출 2회차: 본문에 "질문자께서/질문자님" 8건. v3 묶음 전부에만 '당신' 호칭 규칙을 붙인다(v2 는 위 해시로 고정).
+  it("asks for the '당신' address on every v3 group and never on plan2", () => {
+    for (const group of allGroups(v3)) expect(buildFusionSectionGroupPrompt({ context: v3, group, priorSections: v3Prior }).userPrompt).toContain(COUNCIL_V3_ADDRESS_RULE);
+    for (const group of allGroups(plan2)) expect(buildFusionSectionGroupPrompt({ context: plan2, group, priorSections: prior }).userPrompt).not.toContain("'질문자(님)'");
+    expect(COUNCIL_V3_ADDRESS_RULE).toContain("'당신'");
   });
   // 🔴 2026-12-04 실호출 15,131자: "짧아도 … 마무리한다" 설명자가 일찍 멈출 근거였다. v3 는 목표의 80% 하한을 밝힌다.
   it("states a per-field floor at 80% of target and drops the early-stop phrase on v3 only", () => {
