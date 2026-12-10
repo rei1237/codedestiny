@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it, jest } from "@jest/globals";
 import { FUSION_PREMIUM_VERSION, FUSION_PREMIUM_V2, FUSION_PREMIUM_V3, FUSION_PREMIUM_TARGETS_V2 as targets, premiumTargetsFor, fusionSubchapters } from "../../lib/fusion-premium-report.js";
-import { buildFusionCouncilEvidence, fusionCouncilEvidenceFor, normalizeFusionCouncil, normalizeSectionOpinions, councilV3SubchapterCount, councilV3ParagraphCount, councilV3ItemCountChars, assembleCouncilV3Response, councilMinTurns, isCouncilSchemaKeyLeak, COUNCIL_V3_ADDRESS_RULE, appendCouncilContinuation } from "../../lib/fusion-council/council-v3.mjs";
+import { buildFusionCouncilEvidence, fusionCouncilEvidenceFor, normalizeFusionCouncil, normalizeSectionOpinions, councilV3SubchapterCount, councilV3ParagraphCount, councilV3ItemCountChars, assembleCouncilV3Response, councilMinTurns, isCouncilSchemaKeyLeak, COUNCIL_V3_ADDRESS_RULE, COUNCIL_V3_INTEGRATION_CLOSING_RULE, appendCouncilContinuation } from "../../lib/fusion-council/council-v3.mjs";
 import { FUSION_EXPERT_VERSION, fusionEvidenceReferences } from "../../worker/lib/fusion-expert-contract.js";
 import { FUSION_VOICE_KO, fusionCouncilVoiceDrift, fusionCouncilVoiceText, fusionVoiceText } from "../../worker/lib/expert-character-persona-text.js";
 import { buildFusionSectionGroupPrompt, fusionGroupsForStage, fusionGeminiSchemaIssues, FUSION_COUNCIL_V3_ENUM_CHAR_BUDGET } from "../../worker/lib/fusion-fortune-prompt.js";
@@ -146,6 +146,14 @@ describe("v3 prompt: same prefix, instructions appended at the end", () => {
     const text = buildFusionSectionGroupPrompt({ context: v3, group: integration, priorSections: v3Prior }).userPrompt;
     expect(text).toMatch(/council\.turns: \d+~14개 발언/);
     expect(text).toContain("120~200자");
+  });
+  // 🔴 2026-12-10 실호출: 회의 장 끝에 "~바랍니다/응원합니다" 맺음 문단이 5~6번 되풀이됐다. 통합 꼬리에만 맺음 한 번 규칙을 붙인다.
+  it("asks the v3 integration group alone for a single closing paragraph", () => {
+    for (const group of allGroups(v3)) {
+      const text = buildFusionSectionGroupPrompt({ context: v3, group, priorSections: v3Prior }).userPrompt;
+      expect([group.id, text.includes(COUNCIL_V3_INTEGRATION_CLOSING_RULE)]).toEqual([group.id, group.id === "integration"]);
+    }
+    for (const group of allGroups(plan2)) expect(buildFusionSectionGroupPrompt({ context: plan2, group, priorSections: prior }).userPrompt).not.toContain("맺음 문단을 여러 번");
   });
   // 🔴 2026-12-10 실호출: 이어쓰기가 약 1,100자를 한 문단으로 돌려줬다. 거부하지 않고 문장 경계에서 약 450자씩 나눈다.
   it("splits an oversized continuation paragraph at sentence boundaries and extends the last subchapter", () => {
