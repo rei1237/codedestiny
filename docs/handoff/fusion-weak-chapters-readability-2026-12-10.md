@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-10
-next: B1 — 기존 시각 컴포넌트·저장된 결정적 데이터 인벤토리(초융합·영냥이)
+next: B3 — 영냥이 ReadingBook 시각 요약(기존 ReadingVisuals·LifeTimingConcordance 재사용)
 ---
 
 # 초융합 약한 장 보정 + 영냥이·초융합 결과 가독성(차트·표·이미지)
@@ -107,8 +107,8 @@ next: B1 — 기존 시각 컴포넌트·저장된 결정적 데이터 인벤토
 ## 단계
 - [x] A1 약한 장 3개 원인 진단(실호출 json 실측). 원인·수치를 이 문서에 기록
 - [x] A2 보정 구현 + 오타 교정 + 단위 테스트 + mock 검증 + 원가 문서 B9 → 커밋(원가 상한 불변)
-- [ ] B1 기존 시각 컴포넌트·데이터 인벤토리(어떤 결정적 값이 결과 객체에 저장돼 있는지) → 이 문서에 표로 기록
-- [ ] B2 초융합 결과 시각 요약 구현 + 390/1280 전후 캡처·visual-checker → 커밋
+- [x] B1 기존 시각 컴포넌트·데이터 인벤토리(어떤 결정적 값이 결과 객체에 저장돼 있는지) → 이 문서에 표로 기록
+- [x] B2 초융합 결과 시각 요약 구현 + 390/1280 전후 캡처·visual-checker → 커밋
 - [ ] B3 영냥이 ReadingBook 시각 요약 구현 + 캡처·visual-checker → 커밋
 - [ ] B4 PDF 표 확인
 - [ ] C 머지·check:pre-push·push·main CI 1회 확인, SEO 영향 기록, 이 문서 status: done, 워크트리 배수(다른 체크아웃에서 `npm run worktree:remove -- 'D:\Development\codedestiny-worktrees\change-20261210-164937'`), 캡처·임시 파일 삭제
@@ -146,3 +146,45 @@ next: B1 — 기존 시각 컴포넌트·저장된 결정적 데이터 인벤토
   - `node scripts/verify-fusion-coverage.mjs` → OK(생성 표 변화 없음)
 - mock: `node scripts/verify-fusion-fortune-live.mjs --council-v3 --out=.tmp/live/fusion-mock-a2`(`--live` 없음) → PASS, 73,523자, 등급 full. 서문 423/400, 성향 장 4,068/4,000이었다. 회의 장 7,019/8,000은 mock 이 v2 목표 7,000으로 채우기 때문이다. mock 은 목표를 늘 채우므로 파이프라인 확인용이다.
 - 남은 위험: 실제 분량 개선은 실호출로만 확인된다(미승인, 미검증). 회의 장 문단이 300자를 넘으면 잘림 재시도 가능성이 있다.
+
+### B1 인벤토리 (2026-12-10, origin/main `68431682c0` 머지 뒤)
+12-06 실호출 json(`books[0].result`)과 픽스처(`lib/dev-preview/fixtures/fusion-fortune.ts` `buildCouncilPreview`)로 실측했다.
+
+**초융합 — 결과 객체에 저장된 결정적·구조 값**
+
+| 값 | 위치 | 성격 | 이미 쓰는 화면 | B2 에서 쓴 곳 |
+|---|---|---|---|---|
+| 합의 매트릭스 `matrix.domains[d].{status,conclusion,cells}` | `councilEvidence` (`lib/fusion-council/agreement-matrix.mjs`) | 의견에서 결정적으로 계산. conclusion 은 입장 코드(advance·pause·adapt·conditional). 픽스처만 자유 글 | `FusionCouncil` CouncilMatrix(결론은 안 보였음) | (a) 수 세기, (b) 기호·결론, (e) 영역 장 머리 |
+| 동조·엇갈림 구간 `zones[]` | `councilEvidence` | 결정적 | CouncilTimeline | (a) 동조 목록, (c) 강조 |
+| 시기 행 `timingRows[]`(대운·세운·대한·소한·마하다샤·안타르다샤 이름과 기간) | `councilEvidence` | 엔진 계산(의견이 가리킨 행만) | CouncilTimeline | (d) 체계 장 "계산 근거" 칩 |
+| 시기 계산 여부 `timingStatus` | `councilEvidence` | 결정적. 숙요·점성·타로는 "해당 계산 없음" | CouncilTimeline | (c) 그대로 |
+| 의견 `opinions[].{system,domain,stance,strength,window,evidenceIds}` | `councilEvidence` | LLM 구조 필드를 정규화. evidenceIds 는 경로(값 아님) | 없음(프롬프트 꼬리만) | (d) "살핀 근거" 이름(뜻이 분명한 키만) |
+| 회의 `council.{turns,consensus,split}` | `result.council` | LLM 구조 필드 | CouncilTurns·Summary | (a) 모인 결론(4줄 클램프), 갈림 수(매트릭스 없을 때) |
+| 질문 `consultationPlan.question` | result | 사용자 입력 | 스레드 첫 말풍선 | (a) |
+| 타로 카드 `tarotCards[].{name,orientation}` | result | 뽑기 결과 | ExpertEvidence | (d) 타로 장 칩 |
+| 체계 판정 `finalVerdict.systemVerdicts[].stance` | result | LLM 구조 필드 | 판정 패널 | 안 씀(중복) |
+| 체계 장 `signals[]` | 각 `*Section` | LLM 구조 필드 | evidenceCrossCheck 경유 | 안 씀 |
+| `visualization` | result | v3 실호출에서 비어 있음(`systemScores:[]`) | v1 결과만 | 안 씀 |
+
+- 결과에 **값으로 저장되지 않은 것**: 명궁 주성, 본명숙, 태양·상승 별자리, 라그나 값. 근거 경로 이름만 있다. 그래서 (d)는 값이 있는 체계(사주·자미·베다 시기 이름, 타로 카드)만 "계산 근거"로, 나머지는 "살핀 근거"(항목 이름)로 보이고, 둘 다 없으면 숨긴다.
+- 숙요 1년운 해시 점수는 쓰지 않았다.
+
+**영냥이(B3 대상) — 이미 있는 시각 컴포넌트**
+- `app/yeongnyangi/_components/ReadingVisuals.tsx`: AtAGlance, TimingTimeline, ElementDistribution, SajuBoard, YearFocus, KeyPoints, AnswerTable, MascotBubble.
+- `ReadingCharts.tsx`(휠·차트, `row.charts`), `NatalChartTable.tsx`, `BlockChartHints.tsx`(블록별 사주·점성·베다·숙요 힌트), `LifeTimingConcordance.tsx`(`lifeAccuracy` 뷰: timingRows·transitionConcordance), `ReadingBook.tsx` 장 목차(저장/준비 상태 표시가 이미 있음).
+- 데이터: `row.charts`(엔진 차트), `row.manifest`, `chapter.highlights`, `row.tarotSpread`, 정확도 뷰. B3 는 이 컴포넌트를 재사용한다.
+
+### B2 초융합 시각 요약 (2026-12-10)
+- 새 파일 `app/fusion-fortune/FusionCouncilGlance.tsx`: (a) `CouncilGlance`(질문·모인 결론·합의/갈림/한 체계만 영역 수·동조 구간), (d) `SystemEvidenceChips`, (e) `DomainAgreementStrip`(영역 장 → 회의 영역: 성향→마음, 시기→시기, 연애·결혼·인간관계→관계, 재물→돈, 직업→일, 건강→건강 리듬).
+- `FusionCouncil.tsx`: (b) 칸마다 기호(○ 같음·× 반대·△ 중립·– 근거 없음)+범례+영역 결론(입장 코드→추진·멈춤·조율·조건부), 390 은 3열 격자. (c) 시기 막대 그림을 390 에서도 보이게(이름 칸 3.75rem), 동조 구간 ◆·굵은 민트 테두리, 엇갈림 ◇. 회의 그리드에 `grid-cols-[minmax(0,1fr)]`(표가 칸을 밀어내던 1280 넘침 수정).
+- `FusionResultThread.tsx`: 세 컴포넌트는 `council`(v3 한국어 회의 결과)이 있을 때만, `!exporting` 에서만 그린다. v2·플래그 OFF·회의 없는 저장 결과는 렌더 경로가 그대로다. 그림 PDF 캡처 대상(`data-fusion-pdf-section`)이 아니다.
+- 테스트: `__tests__/ui/fusion-council-ui.test.mjs` 에 2개 추가(값 표시·데이터 없을 때 숨김·회의 결과에만 배선).
+- SEO: `/fusion-fortune/` 결과는 로그인·결제 뒤 클라이언트 렌더라 공개 색인 본문·메타·링크 영향 없음.
+- 화면 검수: 로컬 `next dev -p 3217` + `/fusion-fortune/?preview=success&council=v3`(폼 `requestSubmit` 으로 프리뷰 결과를 띄움), headed Chrome, 390·1280 전후 캡처. 문서 가로 넘침 390·1280 모두 0. DOM 측정: 1280 합의표·시기 그림 폭 548(본문 칸 안), 390 합의표 307·시기 그림 322.
+- visual-checker 판정(3회):
+  - 1회차 실패: 1280 합의표·시기 그림이 본문 칸을 넘었다(회의 grid 항목이 표 폭만큼 늘어남) → `grid-cols-[minmax(0,1fr)]` 로 고침.
+  - 2회차: 1280 넘침 해결. 390 3열 격자, 직업 장 입장 줄(390 3열·1280 6열), 사주 "계산 근거" 칩 통과. 대비는 측정한 39곳 모두 4.5:1 이상(본문 15.1, ink-3 8.2+, ink-4 6.3+, 칩 6.1~9.8). 색 외에 기호로도 구분된다.
+  - 3회차: 390 시기 그림·2039 눈금·구간 카드 테두리 잘림 없음, 막대 16px, "해당 계산 없음" 7.9:1. 구간 날짜가 줄 중간에서 끊기던 것은 `whitespace-nowrap` 으로 고쳤다.
+- 남긴 저위험: 1280 표의 "– 근거 없음" 칩이 두 줄로 꺾인다(띄어쓰기에서 꺾여 읽기는 된다). 표 칩에 nowrap 을 다시 걸면 7열이 548px 를 넘어 가로 스크롤이 생기므로 그대로 뒀다. 사주 장 상징 이미지가 alt 만 보이는 빈 박스인 것은 변경 전과 같다(범위 밖).
+- 검증: `node --test __tests__/ui/fusion-council-ui.test.mjs` 8/8, `fusion-fortune.static`·`fusion-value-preview.static` 25/25, `verify-fusion-fortune-stage-flow` PASS, `npm run typecheck` 오류 0, 변경 파일 eslint 오류 0(기존 `<img>` 경고 1), `npm run test:jest` 538 suites·9,670 tests 통과(1 skipped), `node scripts/check-changed.mjs --profile=fast --skip-build`(critical 자동 승격) exit 0. 과금 LLM 호출 0.
+- 캡처(보고용 9장, git 무시 경로): `.tmp/captures/readability/` — before/after-390-top, after-390-glance, before/after-390-timeline, after-390-career-head, before/after-1280-matrix, after-1280-saju-head. C 단계에서 지운다.

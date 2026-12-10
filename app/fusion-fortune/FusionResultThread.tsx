@@ -18,6 +18,7 @@ import { ExpertEvidence, useFusionExpertCopy } from "./ExpertEvidence";
 import { FusionVisualization } from "./FusionVisualization";
 import { FusionChapterArt } from "./FusionChapterArt";
 import { FusionCouncil } from "./FusionCouncil";
+import { CouncilGlance, DomainAgreementStrip, SystemEvidenceChips } from "./FusionCouncilGlance";
 import {
   DOMAIN_SECTION_KEYS,
   SECTION_KEYS,
@@ -98,6 +99,10 @@ export function FusionResultThread({ result, openSections, onToggleSection, expo
     {!exporting && !readOnly && <li className="flex flex-wrap gap-3 text-[var(--fx-ink-1)]">
       <button type="button" onClick={() => onToggleSection("all")} className="min-h-11 rounded-full border border-white/20 px-4 text-sm">{premiumCopy.expandAll}</button>
       <button type="button" onClick={() => onToggleSection("none")} className="min-h-11 rounded-full border border-white/20 px-4 text-sm">{premiumCopy.collapseAll}</button>
+    </li>}
+    {/* v3 회의 결과에만: 맨 위 한눈 요약. 회의 없는 결과(v2·플래그 OFF)는 예전 그대로다. 그림 PDF 캡처 대상이 아니다. */}
+    {council && !exporting && <li data-council-glance-row className="animate-fade-in-up motion-reduce:animate-none">
+      <CouncilGlance question={result.consultationPlan?.question} council={council} evidence={result.councilEvidence} />
     </li>}
     {result.finalVerdict && result.expertMeta?.complete !== false && <li
       id="fusion-toc-verdict"
@@ -210,6 +215,8 @@ export function FusionResultThread({ result, openSections, onToggleSection, expo
               <b className="shrink-0 rounded-full border border-white/[0.16] px-3 py-1 text-[0.74rem] font-normal text-white/75">{expanded ? copy.collapseButton : copy.viewEvidenceButton}</b>
             </button>}
           </h3>
+          {council && !exporting && chapter.artKey === systemKey && systemKey !== "fusion" && <SystemEvidenceChips system={systemKey} evidence={result.councilEvidence} tarotCards={result.tarotCards} />}
+          {council && !exporting && (DOMAIN_SECTION_KEYS as readonly string[]).includes(key) && <DomainAgreementStrip chapterKey={key} evidence={result.councilEvidence} />}
           {!exporting && fusionSubchapters(section).length > 0 && <nav aria-label={section.title} className="mt-4 flex flex-col items-start gap-1">
             {fusionSubchapters(section).map((chapter: {title: string}, chapterIndex: number) => <a key={chapterIndex} href={`#fusion-sub-${key}-${chapterIndex}`} onClick={event => navigateSubchapter(event, key, chapterIndex, expanded)} className="min-h-11 py-2 text-sm text-[var(--fx-ink-2)] underline underline-offset-4">{chapter.title}</a>)}
           </nav>}

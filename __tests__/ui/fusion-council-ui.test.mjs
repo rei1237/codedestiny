@@ -17,14 +17,14 @@ let loadedModule;
 const nextImageStub={name:'next-image-stub',setup(b){b.onResolve({filter:/^next\/image$/},()=>({path:'next-image',namespace:'stub'}));b.onLoad({filter:/.*/,namespace:'stub'},()=>({contents:'import {createElement} from "react";export default function Image(props){return createElement("span",{"data-next-image":props.src});}',loader:'js',resolveDir:process.cwd()}));}};
 async function load(){
  if(loadedModule)return loadedModule;
- const contents=`export * from './app/fusion-fortune/FusionCouncil';export {buildCouncilPreview,buildFusionPreviewResult} from './lib/dev-preview/fixtures/fusion-fortune';`;
+ const contents=`export * from './app/fusion-fortune/FusionCouncil';export {CouncilGlance,SystemEvidenceChips,DomainAgreementStrip} from './app/fusion-fortune/FusionCouncilGlance';export {buildCouncilPreview,buildFusionPreviewResult} from './lib/dev-preview/fixtures/fusion-fortune';`;
  const bundle=await build({stdin:{contents,resolveDir:process.cwd(),loader:'tsx'},bundle:true,platform:'node',format:'cjs',write:false,jsx:'automatic',loader:{'.css':'empty','.module.css':'empty'},external:['react','react/jsx-runtime','react-dom'],plugins:[nextImageStub]});
  const loaded=new Module(path.resolve('fusion-council-ui-tests.cjs'));loaded.paths=Module._nodeModulePaths(process.cwd());loaded._compile(bundle.outputFiles[0].text,loaded.id);
  return loadedModule=loaded.exports;
 }
-async function render(props){
+async function render(props,name='FusionCouncil'){
  const mod=await load(),React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
- return renderToStaticMarkup(React.createElement(mod.FusionCouncil,props));
+ return renderToStaticMarkup(React.createElement(mod[name],props));
 }
 const count=(html,pattern)=>(html.match(pattern)||[]).length;
 
@@ -89,4 +89,34 @@ test('PDF adds a council chapter only when the result has one',async()=>{
  const text=JSON.stringify(chapter.blocks);
  for(const line of ['네오: ','윤달: ','무성: ','연이: ','의장: ','모인 결론','관계 — ','(판단 기준: '])assert.ok(text.includes(line),line);
  assert.deepEqual(buildFusionReportPlan({...base,council:{turns:[],consensus:'x'}}),buildFusionReportPlan(base));
+});
+
+test('glance, evidence chips and domain strip read only stored structured data and hide when it is missing',async()=>{
+ const {council,councilEvidence}=(await load()).buildCouncilPreview();
+ const glance=await render({question:'이직할까요?',council,evidence:councilEvidence},'CouncilGlance');
+ assert.match(glance,/data-council-glance/);assert.match(glance,/이직할까요\?/);
+ assert.match(glance,/data-status="resolved"[^]*?>2<span[^>]*>영역/);assert.match(glance,/data-status="split"[^]*?>1<span/);
+ assert.match(glance,/일 · <span class="whitespace-nowrap tabular-nums">2027-03 – 2027-09/);assert.doesNotMatch(glance,/2026 – 2027/,'crossed zones stay out of the together list');
+ const bare=await render({council:{turns:[{speaker:'chair',line:'x'}],consensus:'합의',split:[{summary:'a'}]}},'CouncilGlance');
+ assert.match(bare,/갈린 영역 <b[^>]*>1<\/b>/);assert.doesNotMatch(bare,/data-council-glance-zones/);
+ const saju=await render({system:'saju',evidence:councilEvidence},'SystemEvidenceChips');
+ assert.match(saju,/계산 근거/);assert.match(saju,/임오 대운/);assert.match(saju,/2027년 정미 세운/);assert.doesNotMatch(saju,/마하다샤/);
+ assert.equal(await render({system:'astrology',evidence:councilEvidence},'SystemEvidenceChips'),'','no stored values, no chips');
+ const consulted=await render({system:'astrology',evidence:{opinions:[{system:'astrology',domain:'work',evidenceIds:['astrology.expertEvidence.ascendant','astrology.expertEvidence.unknownKey']}]}},'SystemEvidenceChips');
+ assert.match(consulted,/살핀 근거/);assert.match(consulted,/상승궁/);assert.doesNotMatch(consulted,/unknownKey/);
+ const tarot=await render({system:'tarot',tarotCards:[{name:'바보',orientation:'upright'},{name:'마법사',orientation:'reversed'}]},'SystemEvidenceChips');
+ assert.match(tarot,/바보/);assert.match(tarot,/마법사 \(역\)/);
+ const career=await render({chapterKey:'careerSection',evidence:councilEvidence},'DomainAgreementStrip');
+ assert.match(career,/data-council-domain-strip="work"/);assert.match(career,/결론 옮길 준비/);assert.equal(count(career,/data-cell="/g),6);
+ const stance=await render({chapterKey:'lifeCycleSection',evidence:{matrix:{domains:{timing:{status:'split',conclusion:'conditional',cells:{saju:'agree'}}}}}},'DomainAgreementStrip');
+ assert.match(stance,/결론 조건부/);assert.match(stance,/갈림/);
+ assert.equal(await render({chapterKey:'healthSection',evidence:councilEvidence},'DomainAgreementStrip'),'','domain with no opinions stays hidden');
+ assert.equal(await render({chapterKey:'careerSection'},'DomainAgreementStrip'),'');
+});
+
+test('result thread adds the glance, chips and domain strip only for council results',()=>{
+ const source=readFileSync('app/fusion-fortune/FusionResultThread.tsx','utf8');
+ assert.match(source,/\{council && !exporting && <li data-council-glance-row/);
+ assert.match(source,/\{council && !exporting && chapter\.artKey === systemKey && systemKey !== "fusion" && <SystemEvidenceChips /);
+ assert.match(source,/\{council && !exporting && \(DOMAIN_SECTION_KEYS as readonly string\[\]\)\.includes\(key\) && <DomainAgreementStrip /);
 });
