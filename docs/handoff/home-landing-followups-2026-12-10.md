@@ -1,0 +1,101 @@
+---
+status: in-progress
+updated: 2026-12-10
+next: A0 — 워크트리를 만들고 이 문서를 docs/handoff/home-landing-followups-2026-12-10.md 로 커밋
+---
+
+# 홈 랜딩 후속 과제 (2026-12-10)
+
+## 첫 행동
+1. `git -C d:\Development\code-destiny fetch origin`
+2. 루트 체크아웃(d:\Development\code-destiny)은 **편집 금지**.
+   - 다른 세션의 미커밋 파일이 있다: index.html, public/ggulggul/index.html, lib/marketing/yehwa-home.mjs, app/mini-games/page.tsx, public/i18n/ko.json, 미추적 폰트 등.
+   - origin/main보다 수백 커밋 뒤처져 있다.
+3. `scripts/create-safe-worktree.ps1`로 origin/main에서 워크트리를 만든다. 이름은 home-landing-followups.
+4. 그 워크트리에 이 문서를 `docs/handoff/home-landing-followups-2026-12-10.md`로 커밋한다.
+
+## 지금 상태
+- 홈 랜딩 v2는 운영에 반영됐다.
+  - main a79e6c3c89, production run 48492516207. 웹·API가 같은 SHA다.
+  - 이전 문서: docs/handoff/home-landing-v5-2026-12-10.md (done, bf07847f4d)
+- 랜딩 코드
+  - app/page.js (웹 분기)
+  - app/components/HomeLandingSections.tsx
+  - app/components/home-landing.module.css
+  - app/home-main.module.css (카드 띠)
+  - scripts/optimize-next-home-styles.mjs (첫 CSS 허용 목록)
+
+## 승인 상태
+- 사용자 원문(2026-12-10): "남은 과제도 진행해주면 좋겠고 토큰을 아끼고 싶은데 인수인계해서 하는게 더 싸면 그렇게 진행해줘"
+  - 아래 4개 과제의 **구현·커밋·main push**가 승인됐다.
+- **운영(production) 배포는 승인되지 않았다.**
+  - 다 끝나면 코디네이터가 사용자에게 다시 묻는다. dispatch하지 말 것.
+- 금지
+  - 과금 LLM 실호출, 실결제, 운영 DB 쓰기
+  - 실제 가격 값 변경
+  - 테스트를 고쳐 우회하기
+  - 루트 체크아웃 편집
+  - 브랜치·PR 생성. 워크트리 브랜치는 main에 ff push만 한다(`git push origin HEAD:main`).
+
+## 작업 규칙과 함정
+- CLAUDE.md를 따른다.
+  - 단계마다 `npm run check:fast` → 커밋
+  - push 전에 `npm run check:pre-push`
+  - push 직전에 `git fetch` 후 ff 가능 여부를 확인한다. 안 되면 rebase한다.
+- 알려진 기존 실패: `__tests__/ui/home-service-separation.test.cjs`의 2번째 테스트(12 !== 4). base에서도 실패하므로 무관하다.
+- 빌드하면 rss.xml 4개가 다시 쓰인다. 커밋 전에 되돌린다.
+- 홈 폰트 서브셋을 다시 만들면 yeongnyangi 서브셋이 바뀐다. 무관하면 되돌린다.
+- 화면 검증
+  - Playwright 사용. headed는 `channel:'msedge'`다(chromium-1228 미설치).
+  - 스크린샷은 메인 컨텍스트에서 Read하지 말고 visual-checker 에이전트에 보낸다.
+- 디자인 기준
+  - 달빛 예화 톤을 쓴다. 새 hex 대신 styles/theme-tokens.css 토큰을 쓴다.
+  - 대비: 본문 7:1, 작은 글자 4.5:1
+  - 320/390/430/1440에서 넘침 0
+- 결제 관련 파일을 바꿀 때는 docs/context/payment-gating.md와 payment-freeze 절차(동결 매니페스트 --update)를 따른다. 필요하면 paid-gate-auditor 에이전트를 쓴다.
+- 사용자에게 보고할 때 '적중', 결과 보장 표현을 쓰지 않는다.
+
+## 단계
+
+### 묶음 A (홈·소규모)
+- [ ] **A0.** 워크트리를 만들고 이 문서를 커밋한다.
+- [ ] **A1. 쿠키 동의 배너**
+  - 문제: 390 첫 화면 하단 약 23%를 가려 '카드 고르러 가기'와 영냥이 행을 덮는다.
+  - 기존 consent 컴포넌트를 찾는다. `__tests__`의 analytics-consent 테스트가 slot과 쿠키 버튼을 단언한다.
+  - 동작과 동의 로직은 그대로 두고 배치만 고친다. 방법은 둘 중 하나다.
+    - 모바일에서 한 줄 컴팩트 바로 만든다(높이 ≤ 약 72px).
+    - 홈에서 배너 높이만큼 하단 여백을 확보한다.
+  - 테스트를 유지하고 390 캡처로 확인한다.
+- [ ] **A2. 카드 문구**
+  - 문제: 390에서 두 카드 설명의 줄바꿈이 어색하다. 가격 줄은 영냥이 카드에만 있다.
+  - 대상: app/page.js의 CARDS(webPrice 등)와 카드 CSS.
+  - 연이 카드에도 같은 높이의 보조 줄을 정직한 사실로 넣는다(예: 무료로 시작 가능한 진입이 실제로 있으면 그 사실). 다른 방법은 두 카드 보조 줄 높이를 맞추는 것이다. 가격 값은 바꾸지 않는다.
+  - keep-all/balance로 줄바꿈을 정리한다. 분석 data 속성은 유지한다.
+- [ ] **A3. 초융합 가격 불일치**
+  - 상품 레지스트리는 50,000원이고, 어딘가의 주석·문구는 30,000원이다.
+  - 실제 결제 정본(카탈로그·레지스트리·결제 서버 판정)을 git grep으로 확인한다.
+  - 정본이 하나로 명확하면 낡은 주석·문구만 정본에 맞춘다. 가격 값 자체는 바꾸지 않는다.
+  - 정본끼리 서로 다르거나(실제 청구액 불명) 사용자에게 보이는 가격이 엇갈리면 **수정하지 말고** 근거(파일:줄)를 정리해 보고한다. 사용자 결정 사항이다.
+- [ ] **A4.** check:fast → 커밋 → check:pre-push → main push. 이 문서 체크박스를 갱신하고 커밋한다.
+
+### 묶음 B (RED — PDF 표·차트)
+- [ ] **B0.** 착수 전에 이 문서에 정리한다.
+  - 상품별 PDF 생성 경로(클라이언트 렌더/서버, 파일:줄)
+  - 결과 화면에는 있는데 PDF에는 없는 표·차트 목록
+  - 위험·검증·롤백
+  - 결과 화면에 이미 있는 컴포넌트: SajuPillarTable(life-book, new-year), 영냥이 NatalChartTable/ElementDistribution/ZiweiPalaceGrid/Wheel, FusionVisualization·FusionCouncil 합의표
+- [ ] **B1.** 초융합 PDF에 원국표와 합의표를 넣는다.
+- [ ] **B2.** 인생의 책·신년운세 PDF에 사주 원국표를 넣는다.
+- [ ] **B3.** 영냥이 PDF에 상품별 원국표·명반·출생 차트를 넣는다.
+- [ ] **B4.** 연애 비책(love-secret)·코덱스 PDF에 해당 표를 넣는다.
+- 공통 조건
+  - 결정적 엔진 데이터(이미 저장된 결과)로만 그린다. 새 LLM 호출 없음.
+  - 기존 구매 결과를 다시 열거나 다시 PDF로 받을 때 추가 차감·생성 없이 동작해야 한다.
+  - 저장된 결과에 차트 데이터가 없는 과거 기록은 차트를 생략하고 오류 없이 출력한다(fail-soft는 표시 한정).
+  - 검증: mock 결과로 PDF를 실제 생성하고, 페이지 이미지로 깨짐·잘림을 visual-checker로 확인한다. 기존 PDF 테스트를 유지한다.
+- [ ] **B5.** check:fast(critical 자동) → 커밋 → pre-push → main push. 이 문서를 status: done으로 닫는다.
+  - 워크트리 배수는 루트 체크아웃에서 `npm run worktree:remove -- <경로>`로 한다.
+  - 임시 파일을 지운다.
+
+## 결과 기록
+(각 단계 끝에 커밋 SHA·명령 출력 요지·캡처 경로를 적는다)
