@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it, jest } from "@jest/globals";
 import { FUSION_PREMIUM_VERSION, FUSION_PREMIUM_V2, FUSION_PREMIUM_V3, FUSION_PREMIUM_TARGETS_V2 as targets, premiumTargetsFor, fusionSubchapters } from "../../lib/fusion-premium-report.js";
-import { buildFusionCouncilEvidence, fusionCouncilEvidenceFor, normalizeFusionCouncil, normalizeSectionOpinions, councilV3SubchapterCount, councilV3ParagraphCount, councilV3ItemCountChars, assembleCouncilV3Response, councilMinTurns, isCouncilSchemaKeyLeak, COUNCIL_V3_ADDRESS_RULE } from "../../lib/fusion-council/council-v3.mjs";
+import { buildFusionCouncilEvidence, fusionCouncilEvidenceFor, normalizeFusionCouncil, normalizeSectionOpinions, councilV3SubchapterCount, councilV3ParagraphCount, councilV3ItemCountChars, assembleCouncilV3Response, councilMinTurns, isCouncilSchemaKeyLeak, COUNCIL_V3_ADDRESS_RULE, appendCouncilContinuation } from "../../lib/fusion-council/council-v3.mjs";
 import { FUSION_EXPERT_VERSION, fusionEvidenceReferences } from "../../worker/lib/fusion-expert-contract.js";
 import { FUSION_VOICE_KO, fusionCouncilVoiceDrift, fusionCouncilVoiceText, fusionVoiceText } from "../../worker/lib/expert-character-persona-text.js";
 import { buildFusionSectionGroupPrompt, fusionGroupsForStage, fusionGeminiSchemaIssues, FUSION_COUNCIL_V3_ENUM_CHAR_BUDGET } from "../../worker/lib/fusion-fortune-prompt.js";
@@ -146,6 +146,21 @@ describe("v3 prompt: same prefix, instructions appended at the end", () => {
     const text = buildFusionSectionGroupPrompt({ context: v3, group: integration, priorSections: v3Prior }).userPrompt;
     expect(text).toMatch(/council\.turns: \d+~14개 발언/);
     expect(text).toContain("120~200자");
+  });
+  // 🔴 2026-12-10 실호출: 이어쓰기가 약 1,100자를 한 문단으로 돌려줬다. 거부하지 않고 문장 경계에서 약 450자씩 나눈다.
+  it("splits an oversized continuation paragraph at sentence boundaries and extends the last subchapter", () => {
+    const sentence = (n) => `이어 쓴 ${n}번째 문장은 아직 다루지 않은 근거와 생활 장면을 함께 담아 판단 조건과 확인 신호까지 차분하게 이어 갑니다.`;
+    const long = Array.from({ length: 16 }, (_, i) => sentence(i + 1)).join(" ");
+    const section = { content: "첫 문단입니다.\n\n둘째 문단입니다.", subchapters: [{ title: "a", start: 0, end: 1 }, { title: "b", start: 1, end: 2 }] };
+    const out = appendCouncilContinuation(section, long);
+    const added = out.content.split("\n\n").slice(2);
+    expect(long.length).toBeGreaterThan(1000);
+    expect(added.length).toBeGreaterThanOrEqual(3);
+    expect(added.every((paragraph) => paragraph.length <= 600)).toBe(true);
+    expect(added.join(" ")).toBe(long);
+    expect(out.subchapters[1]).toEqual({ title: "b", start: 1, end: 2 + added.length });
+    const short = `${sentence(1)} ${sentence(2)}`;
+    expect(appendCouncilContinuation(section, short).content.split("\n\n").slice(2)).toEqual([short]);
   });
   it("drops schema key names the model wrote into paragraph slots, keeping real prose", () => {
     const leaks = ["artKey", "questionIds", "evidenceKeys", "paragraphs[1] added note", "\"title\":"];
