@@ -85,7 +85,7 @@ function fusionFixture() {
     setResult: value => applied.push(value), setResultState: () => {},
     setLoading: value => loading.push(value), rememberPaidRequest: (...args) => receipts.push(args),
     setStageTwoFailed() {}, setStageStates() {}, setComposeProgress() {}, setOpenedConsultationId() {},
-    setStatus() {}, setNotice() {}, setFailure() {}, setQualityNotice() {}, setReopeningId() {},
+    setStatus() {}, setNotice() {}, setFailure() {}, setQualityNotice() {}, setReopeningId() {}, setAutoRetrying() {},
     readFusionPaidRequest: () => ({ requestId: 'paid-1' }), loadRecentList() {}, rememberConsultationUrl() {},
     applyOpenedConsultation: value => applied.push(value.result), parseJson: async response => response,
   });

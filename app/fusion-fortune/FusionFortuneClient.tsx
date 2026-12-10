@@ -369,6 +369,7 @@ type FusionFortuneCopy = {
   threadSubResultFresh: string;
   threadSubFailure: string;
   threadSubIdle: string;
+  threadSubAutoRetry: string;
   stagesCompletedPrefix: string;
   stagesCompletedSuffix: string;
   speakerFusionLabel: string;
@@ -507,6 +508,7 @@ const FUSION_FORTUNE_EN: FusionFortuneCopy = {
   threadSubResultFresh: "A conversation that reads all six systems separately, then cross-reads them into one at the end.",
   threadSubFailure: "We've kept everything as far as it got. You can retry and continue below.",
   threadSubIdle: "Getting ready to call in all six systems.",
+  threadSubAutoRetry: "The connection dropped briefly. We are continuing the same purchase automatically, with no extra charge.",
   stagesCompletedPrefix: "",
   stagesCompletedSuffix: " of six systems complete",
   speakerFusionLabel: "Fusion Core",
@@ -646,6 +648,7 @@ const FUSION_FORTUNE_COPY: Partial<Record<LoadingLocale, FusionFortuneCopy>> = {
     threadSubResultFresh: "여섯 체계를 각각 읽고, 마지막에 하나로 교차 판정한 대화입니다.",
     threadSubFailure: "진행된 곳까지 그대로 남겨 뒀어요. 아래에서 이어서 다시 시도할 수 있습니다.",
     threadSubIdle: "여섯 체계를 부를 준비를 하고 있어요.",
+    threadSubAutoRetry: "연결이 잠시 끊겼어요. 같은 구매 건으로 자동으로 다시 이어 가고 있으며 추가 결제는 없어요.",
     stagesCompletedPrefix: "여섯 체계 중 ",
     stagesCompletedSuffix: "개 완료",
     speakerFusionLabel: "Fusion Core",
@@ -784,6 +787,7 @@ const FUSION_FORTUNE_COPY: Partial<Record<LoadingLocale, FusionFortuneCopy>> = {
     threadSubResultFresh: "六体系をそれぞれ読み解き、最後にひとつにまとめたクロス判定の対話です。",
     threadSubFailure: "進んだところまでそのまま残しています。下から続けて再試行できます。",
     threadSubIdle: "六体系を呼び出す準備をしています。",
+    threadSubAutoRetry: "接続が一時的に途切れました。同じご購入のまま自動で続きを準備しています。追加のお支払いはありません。",
     stagesCompletedPrefix: "六体系のうち ",
     stagesCompletedSuffix: "個完了",
     speakerFusionLabel: "Fusion Core",
@@ -921,6 +925,7 @@ const FUSION_FORTUNE_COPY: Partial<Record<LoadingLocale, FusionFortuneCopy>> = {
     threadSubResultFresh: "分别解读六大体系，最后汇合为一次交叉判定的对话。",
     threadSubFailure: "已完整保留进行到的部分。您可以在下方继续重试。",
     threadSubIdle: "正在准备唤起六大体系。",
+    threadSubAutoRetry: "连接暂时中断。正在以同一笔购买自动继续准备，无需额外付款。",
     stagesCompletedPrefix: "六体系中已完成 ",
     stagesCompletedSuffix: " 个",
     speakerFusionLabel: "Fusion Core",
@@ -1058,6 +1063,7 @@ const FUSION_FORTUNE_COPY: Partial<Record<LoadingLocale, FusionFortuneCopy>> = {
     threadSubResultFresh: "分別解讀六大體系，最後匯合為一次交叉判定的對話。",
     threadSubFailure: "已完整保留進行到的部分。您可以在下方繼續重試。",
     threadSubIdle: "正在準備喚起六大體系。",
+    threadSubAutoRetry: "連線暫時中斷。正在以同一筆購買自動繼續準備，無需額外付款。",
     stagesCompletedPrefix: "六體系中已完成 ",
     stagesCompletedSuffix: " 個",
     speakerFusionLabel: "Fusion Core",
@@ -1193,6 +1199,7 @@ const FUSION_FORTUNE_COPY: Partial<Record<LoadingLocale, FusionFortuneCopy>> = {
     threadSubResultFresh: "Một cuộc trò chuyện đọc riêng sáu hệ thống, sau đó đọc chéo thành một vào cuối.",
     threadSubFailure: "Chúng tôi đã giữ nguyên mọi thứ đến chỗ nó dừng lại. Bạn có thể thử lại và tiếp tục bên dưới.",
     threadSubIdle: "Đang chuẩn bị gọi cả sáu hệ thống.",
+    threadSubAutoRetry: "Kết nối bị gián đoạn trong giây lát. Chúng tôi đang tự động tiếp tục với cùng giao dịch mua, không tính thêm phí.",
     stagesCompletedPrefix: "Đã hoàn thành ",
     stagesCompletedSuffix: " trong sáu hệ thống",
     speakerFusionLabel: "Fusion Core",
@@ -1328,6 +1335,7 @@ const FUSION_FORTUNE_COPY: Partial<Record<LoadingLocale, FusionFortuneCopy>> = {
     threadSubResultFresh: "एक बातचीत जो छह प्रणालियों को अलग-अलग पढ़ती है, फिर अंत में उन्हें एक क्रॉस रीडिंग में मिलाती है।",
     threadSubFailure: "जहां तक यह पहुंचा, हमने उसे वैसे ही रखा है। आप नीचे से जारी रखकर पुनः प्रयास कर सकते हैं।",
     threadSubIdle: "सभी छह प्रणालियों को बुलाने की तैयारी की जा रही है।",
+    threadSubAutoRetry: "कनेक्शन कुछ देर के लिए टूट गया। हम उसी खरीद के साथ अपने आप जारी रख रहे हैं, कोई अतिरिक्त शुल्क नहीं।",
     stagesCompletedPrefix: "छह में से ",
     stagesCompletedSuffix: " प्रणालियां पूर्ण",
     speakerFusionLabel: "Fusion Core",
@@ -1463,6 +1471,7 @@ const FUSION_FORTUNE_COPY: Partial<Record<LoadingLocale, FusionFortuneCopy>> = {
     threadSubResultFresh: "Una conversación que lee los seis sistemas por separado y luego los lee de forma cruzada en uno al final.",
     threadSubFailure: "Hemos conservado todo hasta donde llegó. Puedes reintentar y continuar abajo.",
     threadSubIdle: "Preparándonos para invocar los seis sistemas.",
+    threadSubAutoRetry: "La conexión se interrumpió un momento. Seguimos automáticamente con la misma compra, sin cargo adicional.",
     stagesCompletedPrefix: "",
     stagesCompletedSuffix: " de seis sistemas completos",
     speakerFusionLabel: "Fusion Core",
@@ -1598,6 +1607,7 @@ const FUSION_FORTUNE_COPY: Partial<Record<LoadingLocale, FusionFortuneCopy>> = {
     threadSubResultFresh: "Une conversation qui lit les six systèmes séparément, puis les lit de manière croisée en un seul à la fin.",
     threadSubFailure: "Nous avons conservé tout ce qui a été fait jusque-là. Vous pouvez réessayer et continuer ci-dessous.",
     threadSubIdle: "Préparation de l'appel aux six systèmes.",
+    threadSubAutoRetry: "La connexion a été brièvement interrompue. Nous reprenons automatiquement le même achat, sans frais supplémentaires.",
     stagesCompletedPrefix: "",
     stagesCompletedSuffix: " des six systèmes terminés",
     speakerFusionLabel: "Fusion Core",
@@ -1733,6 +1743,7 @@ const FUSION_FORTUNE_COPY: Partial<Record<LoadingLocale, FusionFortuneCopy>> = {
     threadSubResultFresh: "Ein Gespräch, das alle sechs Systeme separat liest und sie am Ende zu einem zusammenführt.",
     threadSubFailure: "Wir haben alles so belassen, wie weit es gekommen ist. Sie können unten fortfahren und es erneut versuchen.",
     threadSubIdle: "Bereitet sich vor, alle sechs Systeme aufzurufen.",
+    threadSubAutoRetry: "Die Verbindung war kurz unterbrochen. Wir setzen denselben Kauf automatisch fort, ohne zusätzliche Kosten.",
     stagesCompletedPrefix: "",
     stagesCompletedSuffix: " von sechs Systemen abgeschlossen",
     speakerFusionLabel: "Fusion Core",
@@ -1868,6 +1879,7 @@ const FUSION_FORTUNE_COPY: Partial<Record<LoadingLocale, FusionFortuneCopy>> = {
     threadSubResultFresh: "Een gesprek dat alle zes systemen afzonderlijk leest en ze aan het einde kruiselings tot één samenvoegt.",
     threadSubFailure: "We hebben alles bewaard tot waar het is gekomen. Je kunt hieronder doorgaan met opnieuw proberen.",
     threadSubIdle: "Bereidt zich voor om alle zes systemen op te roepen.",
+    threadSubAutoRetry: "De verbinding viel even weg. We gaan automatisch verder met dezelfde aankoop, zonder extra kosten.",
     stagesCompletedPrefix: "",
     stagesCompletedSuffix: " van zes systemen voltooid",
     speakerFusionLabel: "Fusion Core",
@@ -2003,6 +2015,7 @@ const FUSION_FORTUNE_COPY: Partial<Record<LoadingLocale, FusionFortuneCopy>> = {
     threadSubResultFresh: "Perbualan yang membaca kesemua enam sistem secara berasingan, kemudian membacanya secara silang menjadi satu pada akhirnya.",
     threadSubFailure: "Kami telah mengekalkan segalanya sehingga ke tahap ia terhenti. Anda boleh mencuba semula dan meneruskan di bawah.",
     threadSubIdle: "Bersedia untuk memanggil kesemua enam sistem.",
+    threadSubAutoRetry: "Sambungan terputus seketika. Kami menyambung secara automatik dengan pembelian yang sama tanpa caj tambahan.",
     stagesCompletedPrefix: "",
     stagesCompletedSuffix: " daripada enam sistem selesai",
     speakerFusionLabel: "Fusion Core",
@@ -2075,6 +2088,8 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
   const setResult = useCallback((next: Result) => setResultState(tidyFusionProse(next)), []);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  // 자동 재시도가 예약된 동안 본문은 실패가 아니라 이어서 준비 중이라고 말한다(하단 상태 카드와 같은 상태).
+  const [autoRetrying, setAutoRetrying] = useState(false);
   /** refresh() 가 실패해 status 가 EMPTY_STATUS(nextAction:"disabled")에 갇혔을 때만 켠다 —
    *  이때는 새로고침 없이 재확인할 방법이 폼 안에 없으면 생성 자체가 영구히 막힌다. */
   const [statusUnavailable, setStatusUnavailable] = useState(false);
@@ -2132,6 +2147,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
     setReopeningId("");
     setNotice("");
     setFailure(null);
+    setAutoRetrying(false);
   });
   const runGenerationRef = useRef<((requestId: string, requestBody: FusionRequestBody, startStage: 1 | 2, fortuneChatSessionId: string) => Promise<boolean>) | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -2170,7 +2186,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
     autoResumeRef.current = false;
     setResultState(null); setOpenedConsultationId(""); setOpenedSummary(null); setRecentList([]);
     setReadingRequestId("");
-    setLoading(false); setPendingPaidRequest(false); setStageTwoFailed(false); setFailure(null); setNotice("");
+    setLoading(false); setPendingPaidRequest(false); setStageTwoFailed(false); setFailure(null); setNotice(""); setAutoRetrying(false);
     setOwnerEpoch(value => value + 1);
   });
 
@@ -2675,6 +2691,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
     const isCurrent = () => scope.isCurrent() && requestAbortRef.current === controller;
     capAbortedRef.current = false;
     setStageTwoFailed(false);
+    setAutoRetrying(false);
     if (startStage === 1) setStageStates(initialStageStates());
     setComposeProgress(null);
     setOpenedConsultationId("");
@@ -2761,6 +2778,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
       if (!isCurrent() || recovered === "stale") return false;
       const cancelled = aborted && !capAbortedRef.current;
       const code = String((cause as { errorCode?: string })?.errorCode || "");
+      let retryScheduled = false;
       if (!cancelled && code !== "RESULT_ACCESS_REVOKED" && (recovered === "partial" || (cause as { retryable?: boolean })?.retryable === true || (cause as { httpStatus?: number })?.httpStatus === 503)) {
         if (autoRetryRef.current.requestId !== requestId) autoRetryRef.current = { requestId, count: 0 };
         if (autoRetryRef.current.count < 4) {
@@ -2771,6 +2789,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
             setResumeEpoch(value => value + 1);
           }, 4000);
           reportPaidResumeOutcome(PAID_FEATURE_KEY, "retrying", requestId);
+          retryScheduled = true;
         }
       }
       if (recovered === "completed") {
@@ -2785,6 +2804,8 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
         if (cancelled) setNotice(copy.analysisCancelledNotice);
         setStageTwoFailed(true);
       } else if (cancelled) setNotice(copy.analysisCancelledNotice);
+      // 자동 재시도가 예약됐으면 '멈췄어요' 실패 패널 대신 이어서 준비 중임을 알린다. 소진되면 다음 실패가 실패 패널을 띄운다.
+      else if (retryScheduled) { setFailure(null); setAutoRetrying(true); }
       else setFailure({
         message: cause instanceof Error && !aborted ? cause.message : copy.resultGenerationFailedMessage,
         // 결제 증빙이 남아 있으면(=paidRequestIdRef) 같은 id 재시도에 추가 결제가 없다.
@@ -3145,7 +3166,9 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
                 : copy.threadSubResultFresh
               : failure
                 ? failure.retryable ? copy.threadSubFailure : failure.message
-                : fusionStages.find((stage) => stageStates[stage.key] === "active")?.message || copy.threadSubIdle}
+                : autoRetrying && !loading
+                  ? copy.threadSubAutoRetry
+                  : fusionStages.find((stage) => stageStates[stage.key] === "active")?.message || copy.threadSubIdle}
           </p>
           {/* 지금 무슨 일 → 얼마나 → 닫아도 되는지 → 어디서 다시 보는지. 근거 있는 소요 시간이 없어 숫자는 쓰지 않는다. */}
           {!result && (loading || failure) && paymentSurface !== "toss" && getCurrentLoadingLocale() === "ko" && <p className="m-0 mt-2 flex flex-wrap items-center gap-x-3 text-[0.82rem] leading-relaxed text-[var(--fx-ink-3)]">

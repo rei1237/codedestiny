@@ -50,7 +50,7 @@ test('actual Fusion stage catch stops terminal orders before recovery, retries o
    rememberPaidRequest:noop,recoveredStageRef:{current:stage},lastEventAtRef:{current:0},startedAtRef:{current:0},
    runStage:async()=>{throw Object.assign(new Error('권한 확인 필요'),{errorCode:'ORDER_REFUNDED',httpStatus:409,retryable:false})},
    recoverPaidResult:async()=>{recoveries++;return 'partial'},autoRetryRef:{current:{requestId:'paid',count:0}},
-   window:{setTimeout:()=>{timers++}},setFailure:x=>{failure=x},copy:{},
+   window:{setTimeout:()=>{timers++}},setFailure:x=>{failure=x},copy:{},setAutoRetrying:noop,
   });
   const outcomes=installOutcomeReporter(context);
   vm.runInContext(clientFunction('runGeneration')+'globalThis.run=runGeneration;',context);
@@ -58,6 +58,31 @@ test('actual Fusion stage catch stops terminal orders before recovery, retries o
   assert.equal(recoveries,0);assert.equal(timers,0);assert.equal(continuation,false);
   assert.equal(failure.retryable,false);assert.equal(failure.reason,'ORDER_REFUNDED');
   assert.equal(outcomes.at(-1).status,'failed');
+ }
+});
+
+test('actual Fusion transient failure says it is retrying while an automatic retry is scheduled, then fails once exhausted',async()=>{
+ for(const count of [0,4]) {
+  let timers=0,failure=null,retrying=[];
+  const scope={locale:'ko',isCurrent:()=>true};
+  const context=vm.createContext({AbortController,document:{visibilityState:'visible'},navigator:{onLine:true},Date,Error,
+   setReadingRequestId:noop,requestAbortRef:{current:null},captureLocaleScope:()=>scope,captureOwner:()=>()=>true,toAiLocale:x=>x,
+   capAbortedRef:{current:false},setStageTwoFailed:noop,setStageStates:noop,initialStageStates:()=>({}),setComposeProgress:noop,setOpenedConsultationId:noop,setLoading:noop,
+   rememberPaidRequest:noop,recoveredStageRef:{current:1},lastEventAtRef:{current:0},startedAtRef:{current:0},paidRequestIdRef:{current:'paid'},
+   runStage:async()=>{throw Object.assign(new Error('busy'),{errorCode:'SERVER_BUSY',httpStatus:503,retryable:true})},
+   recoverPaidResult:async()=>'missing',autoRetryRef:{current:{requestId:'paid',count}},
+   window:{setTimeout:()=>{timers++}},setFailure:x=>{failure=x},setNotice:noop,setAutoRetrying:x=>{retrying.push(x)},copy:{resultGenerationFailedMessage:'failed'},
+  });
+  const outcomes=installOutcomeReporter(context);
+  vm.runInContext(clientFunction('runGeneration')+'globalThis.run=runGeneration;',context);
+  assert.equal(await context.run('paid',{birthDate:'1995-04-18'},1,''),false);
+  if(count===0){
+   assert.equal(timers,1);assert.equal(failure,null,'no stopped panel while the retry is scheduled');
+   assert.equal(retrying.at(-1),true);assert.equal(outcomes.at(-1).status,'retrying');
+  } else {
+   assert.equal(timers,0);assert.ok(failure&&failure.retryable,'exhausted retries show the failure panel');
+   assert.equal(retrying.at(-1),false);assert.equal(outcomes.at(-1).status,'failed');
+  }
  }
 });
 
