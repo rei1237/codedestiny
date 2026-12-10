@@ -4,7 +4,7 @@ import { engineFactPrompt } from './engine-fact-snapshot.js';
 import { FUSION_PREMIUM_VERSION, FUSION_DOMAIN_CHAPTERS, FUSION_DEPTH_CHAPTERS, FUSION_NARRATOR_BY_KEY, isPremiumFusion, isDomainFusion, premiumGroupTarget, premiumLengthFor, premiumTargetsFor } from "../../lib/fusion-premium-report.js";
 import { fusionLocaleLengthScale, FUSION_EXPERT_VERSION, FUSION_SYSTEM_KEYS, buildFusionEvidenceCrossCheck, fusionEvidenceReferences } from "./fusion-expert-contract.js";
 import { fusionVoiceText, fusionCouncilVoiceText, fusionCouncilSpeakerStyleLines, FUSION_COUNCIL_V3_VOICE_COMMON } from "./expert-character-persona-text.js";
-import { isFusionCouncilV3, councilDepthTail, COUNCIL_OPINION_SCHEMA, COUNCIL_SCHEMA, COUNCIL_SPEAKERS, COUNCIL_LIMITS, councilStageOneTail, councilIntegrationTail, councilVerdictTail, councilFocusLines, fusionCouncilEvidenceFor, councilV3ContentDescriptor, councilV3ParagraphDescriptor, councilV3VerdictPartDescriptor, councilV3StringPartDescriptor, councilV3SubchapterCount, councilV3ParagraphCount, councilV3PartCount, COUNCIL_V3_VERDICT_ITEM_COUNT_CHARS, COUNCIL_V3_STRING_PART_KEYS, COUNCIL_V3_BODY_INSTRUCTION, COUNCIL_V3_VERDICT_PARTS } from "../../lib/fusion-council/council-v3.mjs";
+import { isFusionCouncilV3, councilDepthTail, COUNCIL_OPINION_SCHEMA, COUNCIL_SCHEMA, COUNCIL_SPEAKERS, COUNCIL_LIMITS, councilStageOneTail, councilIntegrationTail, councilVerdictTail, councilFocusLines, fusionCouncilEvidenceFor, councilV3ContentDescriptor, councilV3ParagraphDescriptor, councilV3VerdictPartDescriptor, councilV3StringPartDescriptor, councilV3SubchapterCount, councilV3ParagraphCount, councilV3PartCount, councilV3StringPartCount, COUNCIL_V3_VERDICT_ITEM_COUNT_CHARS, COUNCIL_V3_STRING_PART_KEYS, COUNCIL_V3_BODY_INSTRUCTION, COUNCIL_V3_VERDICT_PARTS } from "../../lib/fusion-council/council-v3.mjs";
 import { COUNCIL_DOMAINS, OPINION_STANCES, OPINION_STRENGTHS } from "../../lib/fusion-council/opinion-schema.mjs";
 import { sajuTemperamentPromptLines } from './saju-temperament.js';
 import { expertSubchapterPromptLines } from './expert-subchapter-prompt.js';
@@ -1089,13 +1089,13 @@ function fusionCouncilV3Schema(geminiSchema, group, context) {
     const chapters = property?.properties?.subchapters;
     const paragraphs = chapters?.items?.properties?.paragraphs;
     if (paragraphs) {
-      chapters.minItems = councilV3SubchapterCount(target);
-      paragraphs.minItems = councilV3ParagraphCount(target);
+      chapters.minItems = councilV3SubchapterCount(target, key);
+      paragraphs.minItems = councilV3ParagraphCount(target, key);
     }
     const parts = property?.properties?.rationaleParts;
     if (parts) parts.minItems = councilV3PartCount(target, COUNCIL_V3_VERDICT_PARTS, COUNCIL_V3_VERDICT_ITEM_COUNT_CHARS);
     const stringParts = geminiSchema.properties?.[`${key}Parts`];
-    if (stringParts) stringParts.minItems = councilV3PartCount(target, 2);
+    if (stringParts) stringParts.minItems = councilV3StringPartCount(key, target);
   }
   const council = geminiSchema.properties.council;
   if (council) {
@@ -1184,7 +1184,10 @@ function buildExpertGroupPrompt(context, group, prior, extraInstruction, schemaI
   let userPrompt = [prefix, premiumInstructions, fusionPlan2Lines(context, group), `이 요청의 범위: ${group.id === "action" ? "실제 시기 계산과 독립 결론에 근거한 준비·선택·행동 계획. 계산에 없는 월별 사건이나 점수를 만들지 않는다." : group.focus}`,
     // 12개월 표는 프리미엄 분량(5,000자)에서만 담긴다. 일반 v2(1,500자)는 예전 범위 문장만 받는다.
     group.id === "action" && isPremiumFusion(context) ? fusionTwelveMonthInstruction(prior, referenceDate) : "",
-    group.keys.includes("openingMessage") ? "openingMessage는 사용자가 결정하려는 일과 중요하게 여기는 기준을 짧게 짚고, 이번 해석이 살필 질문으로 이어간다. 누구에게나 붙일 수 있는 위로나 결론 예고로 시작하지 않는다. 질문이 없으면 선택한 주제만 사용한다." : "",
+    // v3(2026-12-10): 서문을 조각(openingMessageParts)으로 받는다 — "짧게" 지시가 400자 목표와 부딪혀 두 번 다 42~50%였다. v2 문장은 바이트 그대로다.
+    group.keys.includes("openingMessage") ? (councilV3
+      ? "openingMessage(openingMessageParts)는 사용자가 결정하려는 일과 중요하게 여기는 기준을 짚고, 이번 해석이 살필 질문과 읽는 순서로 이어간다. 누구에게나 붙일 수 있는 위로나 결론 예고로 시작하지 않는다. 질문이 없으면 선택한 주제만 사용한다."
+      : "openingMessage는 사용자가 결정하려는 일과 중요하게 여기는 기준을 짧게 짚고, 이번 해석이 살필 질문으로 이어간다. 누구에게나 붙일 수 있는 위로나 결론 예고로 시작하지 않는다. 질문이 없으면 선택한 주제만 사용한다.") : "",
     group.keys.includes("closingMessage") ? "closingMessage는 종합에서 도출한 선택 기준 하나를 되짚고 사용자가 자기 속도로 실행할 여지를 남긴다. 새 예언·사건·근거를 추가하지 않고, 요약과 행동 목록을 다시 나열하지 않는다. 감정을 대신 확정하거나 성공을 약속하지 않는다." : "",
     context.questionReportVersion === 1 && group.id === 'integration' ? "integratedReading 첫 소챕터를 고객이 적은 질문에 대한 독립적인 상세 답장으로 쓴다. 전체 종합의 약 4분의 1을 여기에 배분한다. 상담 계획에 실제로 저장된 선택지만 비교하고, 일치하는 관찰 하나와 서로 다른 해석 하나를 근거 장에 연결한다. 예를 들어 이직 고민이면 보상·학습·생활 시간 중 고객이 언급한 기준으로 지금 제안받기와 현 직장에서 협상하기를 비교한다. 질문이 없으면 선택한 주제를 기준으로 이번 주 관찰 과제를 제시한다. 예시를 실제 고객의 경험으로 단정하지 않는다." : "",
     group.stage === 1 && group.depth ? `독립 전문가(심화 장): ${group.systems.join(", ")}. 다른 체계의 결론을 추측하지 않는다. 이 장은 signals·opinions 를 내지 않고 본문으로만 답한다.\n${JSON.stringify({ systems: own, topic: safeContext.topic, questionFocus: safeContext.questionFocus })}`

@@ -5,7 +5,7 @@ import { FUSION_PREMIUM_V2, FUSION_PREMIUM_V3 } from "../../lib/fusion-premium-r
 import { FUSION_EXPERT_VERSION } from "../../worker/lib/fusion-expert-contract.js";
 import {
   applyFusionCouncilQuality, buildTimingAllowance, correctCouncilTurns, correctLifeAccuracyChapter,
-  councilDebateMetrics, councilDebateReasons, foreignEvidenceTerm, stripNyangEndings, timingDefect,
+  councilDebateMetrics, councilDebateReasons, fixFusionTypos, foreignEvidenceTerm, stripNyangEndings, timingDefect,
 } from "../../worker/lib/fusion-council-quality.js";
 import { fusionPlan2SoftIssues } from "../../worker/lib/fusion-fortune.js";
 
@@ -17,6 +17,25 @@ const context = {
   systems: { ziwei: { expertEvidence: { lifePalace: "명궁 자미·천부" } }, tarot: { cards: [{ name: "마법사", orientation: "upright" }] } },
   tarotSpread: { cards: [{ name: "마법사" }] },
 };
+
+// 🔴 2026-12-06 실호출 2회: "호흡을 가듬고/가듬는/가듬으세요" 8건. 확실한 오타만 결정적으로 고친다.
+describe("deterministic typo fixes", () => {
+  it("fixes 가듬- to 가다듬- without touching correct or unrelated words", () => {
+    expect(fixFusionTypos("잠시 멈춰 호흡을 가듬고, 마음을 가듬는 시간을 두고 숨을 가듬으세요.")).toEqual({ text: "잠시 멈춰 호흡을 가다듬고, 마음을 가다듬는 시간을 두고 숨을 가다듬으세요.", count: 3 });
+    expect(fixFusionTypos("호흡을 가다듬고 기준을 다듬습니다.")).toEqual({ text: "호흡을 가다듬고 기준을 다듬습니다.", count: 0 });
+  });
+  it("applies to prose chapters and council lines and reports the count", () => {
+    const composed = {
+      closingMessage: `${filler}마음이 소란스러울 때는 호흡을 가듬고 한 가지에 집중하세요.`,
+      council: { turns: [{ speaker: "neo", domain: "work", line: "숨을 가듬은 뒤 범위를 정합니다.", evidenceIds: ["saju.x"] }, { speaker: "yun", domain: "work", line: "준비가 먼저입니다.", evidenceIds: ["vedic.x"] }], consensus: "호흡을 가듬고 작게 시험합니다.", split: [] },
+    };
+    const report = applyFusionCouncilQuality(composed, context, { proseKeys: ["closingMessage"], now });
+    expect(report.typos).toBe(3);
+    expect(composed.closingMessage).toContain("호흡을 가다듬고");
+    expect(composed.council.turns[0].line).toBe("숨을 가다듬은 뒤 범위를 정합니다.");
+    expect(composed.council.consensus).toBe("호흡을 가다듬고 작게 시험합니다.");
+  });
+});
 
 describe("evidence alignment", () => {
   it("drops another system's term only without attribution", () => {

@@ -1858,7 +1858,7 @@ export async function generateFusionFortuneWithRealLLM({
     // v3: 근거·시기·말투를 문장 단위로 교정한다(거부 없음, 장을 비우지 않음).
     if (isFusionCouncilV3(context)) {
       const quality = applyFusionCouncilQuality(composed, context, { proseKeys: ["openingMessage", ...FUSION_PROSE_KEYS], now });
-      if (quality.sections.length || quality.turns.removed || quality.turns.corrected || quality.nyang) console.warn("[fusion-council-quality]", { requestId: text(requestId, 120), ...quality });
+      if (quality.sections.length || quality.turns.removed || quality.turns.corrected || quality.nyang || quality.typos) console.warn("[fusion-council-quality]", { requestId: text(requestId, 120), ...quality });
     }
   }
   if (context.version === FUSION_EXPERT_VERSION) composed.evidenceCrossCheck = buildFusionEvidenceCrossCheck(composed, context);

@@ -172,6 +172,19 @@ export function stripNyangEndings(value) {
   return { text, count };
 }
 
+/**
+ * 결정적 오타 교정(초융합 v3). 과교정 위험이 없는 확실한 오타만 둔다.
+ * 🔴 2026-12-06 실호출 2회: "호흡을 가듬고/가듬는/가듬으세요" 8건(→ 가다듬-). '가듬'으로 시작하는 표준어 낱말은 없다.
+ */
+const FUSION_TYPO_FIXES = Object.freeze([[/(?<![가-힣])가듬(?=[가-힣])/gu, "가다듬"]]);
+export function fixFusionTypos(value) {
+  if (typeof value !== "string" || !value) return { text: value, count: 0 };
+  let count = 0;
+  let text = value;
+  for (const [pattern, replacement] of FUSION_TYPO_FIXES) text = text.replace(pattern, () => { count += 1; return replacement; });
+  return { text, count };
+}
+
 /** 같은 장 안에서 되풀이를 볼 최소 길이(공백 뺀 글자). 짧은 상투구("천천히 가세요.")는 되풀이돼도 둔다. */
 export const DUPLICATE_MIN_CHARS = 10;
 
@@ -268,7 +281,7 @@ function fusionEvidenceBySystem(context) {
  * @param {{ proseKeys: string[], now?: Date }} options proseKeys 는 호출부의 본문 키(FUSION_PROSE_KEYS)
  */
 export function applyFusionCouncilQuality(composed, context, { proseKeys = [], now = new Date() } = {}) {
-  const report = { sections: [], turns: { removed: 0, corrected: 0 }, nyang: 0 };
+  const report = { sections: [], turns: { removed: 0, corrected: 0 }, nyang: 0, typos: 0 };
   if (!composed || typeof composed !== "object") return report;
   const allowanceFor = fusionAllowanceFactory(composed, context, now);
   const allowance = allowanceFor(null);
@@ -289,6 +302,11 @@ export function applyFusionCouncilQuality(composed, context, { proseKeys = [], n
       report.nyang += nyang.count;
       next = typeof next === "string" ? nyang.text : { ...next, content: nyang.text };
     }
+    const typos = fixFusionTypos(proseOfSection(next));
+    if (typos.count) {
+      report.typos += typos.count;
+      next = typeof next === "string" ? typos.text : { ...next, content: typos.text };
+    }
     if (next !== value) {
       if (verdict) composed.finalVerdict = { ...composed.finalVerdict, rationale: next };
       else composed[key] = next;
@@ -299,6 +317,12 @@ export function applyFusionCouncilQuality(composed, context, { proseKeys = [], n
     composed.council = fixed.council;
     report.turns = { removed: fixed.removed, corrected: fixed.corrected };
     report.nyang += fixed.nyang;
+    const fix = (value) => { const out = fixFusionTypos(value); report.typos += out.count; return out.text; };
+    composed.council = {
+      ...composed.council,
+      ...(typeof composed.council.consensus === "string" ? { consensus: fix(composed.council.consensus) } : {}),
+      turns: composed.council.turns.map((turn) => (typeof turn?.line === "string" ? { ...turn, line: fix(turn.line) } : turn)),
+    };
   }
   return report;
 }

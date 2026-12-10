@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it, jest } from "@jest/globals";
 import { FUSION_PREMIUM_VERSION, FUSION_PREMIUM_V2, FUSION_PREMIUM_V3, FUSION_PREMIUM_TARGETS_V2 as targets, premiumTargetsFor, fusionSubchapters } from "../../lib/fusion-premium-report.js";
-import { buildFusionCouncilEvidence, fusionCouncilEvidenceFor, normalizeFusionCouncil, normalizeSectionOpinions, councilV3SubchapterCount, councilV3ParagraphCount, COUNCIL_V3_ITEM_COUNT_CHARS } from "../../lib/fusion-council/council-v3.mjs";
+import { buildFusionCouncilEvidence, fusionCouncilEvidenceFor, normalizeFusionCouncil, normalizeSectionOpinions, councilV3SubchapterCount, councilV3ParagraphCount, councilV3ItemCountChars, assembleCouncilV3Response, councilMinTurns, isCouncilSchemaKeyLeak } from "../../lib/fusion-council/council-v3.mjs";
 import { FUSION_EXPERT_VERSION, fusionEvidenceReferences } from "../../worker/lib/fusion-expert-contract.js";
 import { FUSION_VOICE_KO, fusionCouncilVoiceDrift, fusionCouncilVoiceText, fusionVoiceText } from "../../worker/lib/expert-character-persona-text.js";
 import { buildFusionSectionGroupPrompt, fusionGroupsForStage, fusionGeminiSchemaIssues, FUSION_COUNCIL_V3_ENUM_CHAR_BUDGET } from "../../worker/lib/fusion-fortune-prompt.js";
@@ -67,7 +67,8 @@ describe("v3 prompt: same prefix, instructions appended at the end", () => {
       expect(text).not.toContain("짧아도 핵심이 완결되면 마무리한다");
     }
     const saju = fusionGroupsForStage(1, v3).find((group) => group.id === "saju");
-    expect(buildFusionSectionGroupPrompt({ context: v3, group: saju, priorSections: v3Prior }).userPrompt).toMatch(/약 \d[\d,]*자 목표, 최소 \d[\d,]*자/);
+    // 2026-12-10: 서문도 조각(openingMessageParts)으로 받아 saju 묶음의 하한은 조각 설명자("약 N자, 최소 M자")가 밝힌다.
+    expect(buildFusionSectionGroupPrompt({ context: v3, group: saju, priorSections: v3Prior }).userPrompt).toMatch(/서문의 한 문단\. 한국어 약 \d[\d,]*자, 최소 \d[\d,]*자/);
     expect(buildFusionSectionGroupPrompt({ context: plan2, group: fusionGroupsForStage(1, plan2).find((group) => group.id === "saju"), priorSections: prior }).userPrompt).toContain("짧아도 핵심이 완결되면 마무리한다");
   });
   // 🔴 2026-12-04 실호출 15,131자: 체계 장 하나가 4천 자를 못 채웠다. v3 는 체계마다 본 장+심화 장 두 묶음으로 나눈다.
@@ -104,23 +105,57 @@ describe("v3 prompt: same prefix, instructions appended at the end", () => {
           expect([key, section.properties.content, section.properties.subchapters.items.properties.start]).toEqual([key, undefined, undefined]);
           const items = section.properties.subchapters.items.properties;
           expect([key, items.body, items.paragraphs.items.description]).toEqual([key, undefined, expect.stringMatching(/약 450자, 최소 350자/)]);
-          expect([key, section.properties.subchapters.minItems, items.paragraphs.minItems]).toEqual([key, councilV3SubchapterCount(targets[key]), councilV3ParagraphCount(targets[key])]);
-          // 🔴 2026-12-06 실호출: 문단 항목은 "약 450자" 지시에도 약 260자로 나왔다 — 개수는 실측 길이로 목표의 85% 이상을 채운다.
-          expect(section.properties.subchapters.minItems * items.paragraphs.minItems * COUNCIL_V3_ITEM_COUNT_CHARS).toBeGreaterThanOrEqual(targets[key] * 0.85);
+          expect([key, section.properties.subchapters.minItems, items.paragraphs.minItems]).toEqual([key, councilV3SubchapterCount(targets[key], key), councilV3ParagraphCount(targets[key], key)]);
+          // 🔴 2026-12-06 실호출: 문단 항목은 "약 450자" 지시에도 약 260자(회의 장은 약 190~250자)로 나왔다 — 개수는 실측 길이로 목표의 85% 이상을 채운다.
+          expect(section.properties.subchapters.minItems * items.paragraphs.minItems * councilV3ItemCountChars(key)).toBeGreaterThanOrEqual(targets[key] * 0.85);
         }
         if (key === "finalVerdict") {
           expect(section.properties.rationale).toBeUndefined();
           expect([section.properties.rationaleParts.minItems, section.properties.rationaleParts.maxItems]).toEqual([16, undefined]);
         }
-        if (["executiveSummary", "closingMessage"].includes(key)) {
+        if (["openingMessage", "executiveSummary", "closingMessage"].includes(key)) {
           expect(prompt.geminiSchema.properties[key]).toBeUndefined();
           expect(prompt.geminiSchema.properties[`${key}Parts`].minItems).toBe(key === "executiveSummary" ? 6 : 3);
         }
       }
     }
     const plan2Saju = buildFusionSectionGroupPrompt({ context: plan2, group: fusionGroupsForStage(1, plan2).find((group) => group.id === "saju"), priorSections: prior });
+    expect(plan2Saju.geminiSchema.properties.openingMessage).toBeTruthy();
+    expect(plan2Saju.geminiSchema.properties.openingMessageParts).toBeUndefined();
     expect(plan2Saju.geminiSchema.properties.sajuSection.properties.content).toBeTruthy();
     expect(plan2Saju.geminiSchema.properties.sajuSection.properties.subchapters.items.properties.paragraphs).toBeUndefined();
+  });
+  // 🔴 2026-12-10 진단(12-06 실호출 2회): 세 장이 두 번 다 짧았다 — 서문 42~50%·회의 장 65~77%·성향 장 60~72%.
+  it("sizes the three weak chapters from their own measured lengths and steers the council debate by contested domains", () => {
+    expect([councilV3SubchapterCount(4000, "natureSection"), councilV3ParagraphCount(4000, "natureSection")]).toEqual([6, 3]);
+    expect([councilV3SubchapterCount(8000, "integratedReading"), councilV3ParagraphCount(8000, "integratedReading")]).toEqual([6, 6]);
+    expect([councilV3SubchapterCount(4000, "loveSection"), councilV3ParagraphCount(4000, "loveSection")]).toEqual([4, 4]);
+    // 성향 장은 소챕터마다 실제 문단 2개(평균 349자)에서 멈췄다 — 그래도 6×2×349 가 목표의 85% 를 넘는다.
+    expect(6 * 2 * 349).toBeGreaterThanOrEqual(4000 * 0.85);
+    // 12-06 2회차 매트릭스: timing split · work conflict → 의장 2 + 마스터 5 + 반론 2×2 = 11.
+    const matrix = { domains: { timing: { status: "split", cells: {} }, work: { status: "resolved", cells: { saju: "agree", tarot: "conflict" } }, money: { status: "none", cells: {} } } };
+    expect(councilMinTurns(matrix)).toBe(11);
+    expect(councilMinTurns({ domains: {} })).toBe(7);
+    const integration = fusionGroupsForStage(2, v3).find((group) => group.id === "integration");
+    const text = buildFusionSectionGroupPrompt({ context: v3, group: integration, priorSections: v3Prior }).userPrompt;
+    expect(text).toMatch(/council\.turns: \d+~14개 발언/);
+    expect(text).toContain("120~200자");
+  });
+  it("drops schema key names the model wrote into paragraph slots, keeping real prose", () => {
+    const leaks = ["artKey", "questionIds", "evidenceKeys", "paragraphs[1] added note", "\"title\":"];
+    expect(leaks.every(isCouncilSchemaKeyLeak)).toBe(true);
+    expect(["Start small and keep going.", "The end of a cycle.", "사주 구조가 말하는 단단한 내면"].some(isCouncilSchemaKeyLeak)).toBe(false);
+    const prose = (n) => `성향 장의 ${n}번째 문단은 근거와 생활 장면을 함께 씁니다.`;
+    const out = assembleCouncilV3Response({
+      natureSection: { title: "성향", keyPoints: ["a"], subchapters: [
+        { title: "하나", paragraphs: [prose(1), prose(2), ...leaks.slice(0, 4)], questionIds: ["q1"], evidenceKeys: [], artKey: "nature" },
+        { title: "둘", paragraphs: [prose(3), "artKey"], questionIds: ["q2"], evidenceKeys: [], artKey: "nature" },
+      ] },
+      openingMessageParts: [prose(5), "artKey", prose(6)],
+    });
+    expect(out.natureSection.content.split("\n\n")).toEqual([prose(1), prose(2), prose(3)]);
+    expect(out.natureSection.subchapters.map(({ start, end }) => [start, end])).toEqual([[0, 2], [2, 3]]);
+    expect(out.openingMessage).toBe(`${prose(5)}\n\n${prose(6)}`);
   });
   // 🔴 2026-12-06 실호출: 관계 장이 숙요 장 문단 7문장을 통째로 옮겼다(약 22%) — v2 의 85% 한도로는 남았다.
   it("drops a block copied from an earlier chapter in v3 while v2 keeps it", () => {
@@ -250,7 +285,7 @@ describe("v3 mock generation delivers with and without a council", () => {
       out.finalVerdict.rationaleParts = [0, 1, 2].map((i) => paragraphs.slice(Math.floor(i * paragraphs.length / 3), Math.floor((i + 1) * paragraphs.length / 3)).join(SEP));
       delete out.finalVerdict.rationale;
     }
-    for (const key of bodies === "paragraphs" ? ["executiveSummary", "closingMessage"] : []) {
+    for (const key of bodies === "paragraphs" ? ["openingMessage", "executiveSummary", "closingMessage"] : []) {
       if (typeof out[key] !== "string") continue;
       out[`${key}Parts`] = out[key].split(SEP);
       delete out[key];
@@ -296,7 +331,7 @@ describe("v3 mock generation delivers with and without a council", () => {
     }
     expect(generated.result.finalVerdict.rationale.length).toBeGreaterThan(500);
     expect(generated.result.finalVerdict.rationaleParts).toBeUndefined();
-    for (const key of ["executiveSummary", "closingMessage"]) {
+    for (const key of ["openingMessage", "executiveSummary", "closingMessage"]) {
       expect([key, typeof generated.result[key], generated.result[`${key}Parts`]]).toEqual([key, "string", undefined]);
       expect(generated.result[key].length).toBeGreaterThan(200);
     }
