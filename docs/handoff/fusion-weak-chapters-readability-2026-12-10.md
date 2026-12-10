@@ -111,6 +111,8 @@ next: C — 머지·check:pre-push·push·main CI 1회 확인, SEO 영향 기록
 - [x] B2 초융합 결과 시각 요약 구현 + 390/1280 전후 캡처·visual-checker → 커밋
 - [x] B3 영냥이 ReadingBook 시각 요약 구현 + 캡처·visual-checker → 커밋
 - [x] B4 PDF 표 확인
+- [x] A3 v3 호칭 교정("질문자님/질문자께서" → '당신'): 원인·실측·v3 전용 프롬프트 규칙·결정적 교정·단위 테스트·mock → 커밋
+- [x] B3 보완: 진행 막대 금색 경계(`--yn-deep` 2px) 뒤 390 재캡처·visual-checker
 - [ ] C 머지·check:pre-push·push·main CI 1회 확인, SEO 영향 기록, 이 문서 status: done, 워크트리 배수(다른 체크아웃에서 `npm run worktree:remove -- 'D:\Development\codedestiny-worktrees\change-20261210-164937'`), 캡처·임시 파일 삭제
 
 ## 결과 기록
@@ -202,6 +204,30 @@ next: C — 머지·check:pre-push·push·main CI 1회 확인, SEO 영향 기록
 - 검증: 관련 node 테스트(`yeongnyangi-reading-evidence` 4, `yeongnyangi-reading-invariance`·`yeongnyangi-life-accuracy` 포함 28/28, result-focus·question-flow·memo·tarot-order 32/32), `npm run typecheck` 0, 변경 파일 eslint 오류 0(경고 6은 기존 `<img>`, 변경 전과 동일), `npm run test:jest` 538 suites·9,673 tests 통과(1 skipped), `npm run sitemap:check` 처음 FAIL(드리프트: 영냥이 로케일 경로 + 머지로 들어온 fortune-tea-house·heukwol 등) → `sitemap:generate` 후 통과, 별도 커밋. check:fast 는 아래 B4 줄.
 - SEO: `/yeongnyangi/result/` 는 로그인·결제 뒤 클라이언트 렌더라 공개 색인 본문·메타·링크 영향 없음. sitemap 은 소스 서명만 갱신.
 - 남은 위험·미검증: 진행 막대의 "저장 안 된 장이 섞인" 상태는 캡처하지 못했다(부분 저장 fixture 가 다른 화면으로 이어짐). 칩은 한국어 책만이라 외국어 책은 변경 없음. 실제 운영 주문의 블록 앵커(BlockChartHints)와 칩이 같은 값을 두 번 보일 수 있다(장 머리 요약 vs 소절 강조, 의도된 중복).
+
+### A3 v3 호칭 교정 (2026-12-10, 과금 호출 0)
+- 실측(`…T22-47-57-360Z.md`): "질문자께서" 5건, "질문자님을" 2건, "질문자님의" 1건, 합계 8건. 위치는 tarotSection 1, executiveSummary 1, finalVerdict.rationale 2, closingMessage 3, loveSection 1. 1회차(`…T15-10-27-318Z.md`)는 0건.
+- 원인: 초융합 프롬프트에 "질문자"라는 낱말은 없다(git grep 0). 대신 지시문이 읽는 사람을 3인칭 "사용자"·"고객"으로 가리키고, 호칭 규칙은 화자 표 일부(v3 네오·연이)에만 있다. 서두·요약·판정·맺음을 쓰는 중립 화자에는 호칭 규칙이 없어서, 모델이 운세 상담의 흔한 3인칭 "질문자(님)"를 골랐다.
+- 프롬프트(v3 전용): `lib/fusion-council/council-v3.mjs` 에 `COUNCIL_V3_ADDRESS_RULE` 을 추가했다. 내용은 "지시문의 '사용자'·'고객'은 읽는 사람이고, 부를 때는 존댓말 '당신'이며, '질문자(님)'·'고객(님)'·'사용자'·'내담자'는 쓰지 않는다"이다. 이 규칙은 `fusion-fortune-prompt.js` 의 v3 프리미엄 지시(`COUNCIL_V3_BODY_INSTRUCTION` 뒤)에만 붙는다. 그래서 v2·plan2 프롬프트 해시 테스트는 그대로 통과한다. 출력 토큰 상한은 바꾸지 않았다(원가 불변, 입력이 묶음마다 약 100자 늘 뿐이다).
+- 결정적 교정: `worker/lib/fusion-council-quality.js` 에 `fixFusionAddress` 를 추가했다. 높임 표지가 붙은 2인칭 쓰임만 바꾼다.
+  - "질문자(님|분)께서" → "당신이"(께서는 → 당신은)
+  - "질문자(님|분)께" → "당신에게"
+  - "질문자님/질문자분" → "당신". 받침이 같아서 뒤 조사가 그대로 맞는다.
+  - 맨 "질문자"(질문자가·질문자의 등)는 3인칭(타로 포지션 이름 등)일 수 있고 조사까지 바꿔야 해서 건드리지 않는다(과교정 방지).
+  - 앞 글자가 한글이면 바꾸지 않는다.
+  - 적용 범위는 오타 교정과 같다(본문 장 content, finalVerdict.rationale, 회의 발언, 합의문). 보고 필드는 `address` 이고 `[fusion-council-quality]` 로그 조건에 들어간다.
+- 산출물 2회차 md 에 교정기를 돌린 결과: 8건 → 8건 교정, 남은 "질문자" 0. 교정 뒤 문장(예: "당신이 마주한 지금의 흔들림은", "길로 당신을 이끌어 줄 것입니다")의 조사가 맞는다.
+- 테스트: `node scripts/run-mock-tests.mjs jest __tests__/worker/fusion-council-v3.test.js __tests__/worker/fusion-council-quality.test.js __tests__/worker/fusion-group-plan-v2.test.js __tests__/worker/fusion-fortune.test.js` → 4 suites, 163 tests 통과. 새 테스트는 4개다: v3 모든 묶음에 규칙이 있고 plan2 에는 없음, 호칭 교정·조사, 맨 질문자 불변, 장·판정·회의 적용.
+- mock: `node scripts/verify-fusion-fortune-live.mjs --council-v3 --out=.tmp/live/fusion-mock-a3`(`--live` 없음) → PASS, 73,523자, full, "질문자" 0건.
+- 남은 위험: 맨 "질문자가/질문자의" 형태가 실호출에 나오면 교정되지 않는다(프롬프트 규칙만 막는다). 실제 효과는 다음 실호출에서만 확인된다(미검증).
+
+### B3 보완 재캡처 (2026-12-10)
+- mock 주문(`scripts/yeongnyangi-life-live.mjs` 사본, `presentFortune` 출력 저장, 호출 45회 모두 mock, 토큰 0)을 `fixtures()` 로 띄웠다. 로컬 `next dev -p 3217` 와 headed Chrome(channel chrome)에서 `/yeongnyangi/result/?id=…` 390 의 목차 요약 행을 캡처했다. dev 서버는 PID 트리로 종료했다.
+- DOM: 막대 320×4, 금색 7px, `box-shadow: rgb(11,18,32) 2px 0 0`, 문서 가로 넘침 0.
+- visual-checker: 4항목 모두 통과.
+  - 금색 대 경계 11.33:1, 경계 대 회색 띠 4.75:1. 금색은 이제 띠와 맞닿지 않는다(금색 대 띠 2.38:1 은 그대로라 경계가 빠지면 다시 미달).
+  - 띠 대 행 배경 4.39:1, 요약 글자 14.95:1, 잘림·넘침 없음.
+  - 미확인: DPR 2·3 의 경계 두께, 진행률 100% 미만일 때 띠와 트랙의 경계.
 
 ### B4 PDF 표 확인 (2026-12-10)
 - 영냥이 PDF(`lib/pdf/export-yeongnyangi-report-pdf.ts`·`yeongnyangi-report-plan.ts`)는 저장된 행 데이터로 jsPDF 에 직접 조판한다. 화면 캡처(html2canvas·querySelector)가 없어 B3 칩·요지 표·진행 막대가 섞일 경로가 없다. 저장 차트 표는 `drawGridTable` 텍스트 격자로 나간다(origin/main `bd01060d5c`·`65dd3b40b4`). 체계 요지는 기존 부록 "체계별 핵심 해석 비교"가 텍스트로 싣는다.
