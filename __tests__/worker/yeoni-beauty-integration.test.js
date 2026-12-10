@@ -184,6 +184,36 @@ test('a lost publish is recovered; malformed response, timeout, user retry and d
   expect(() => JSON.stringify(f.row())).not.toThrow();
 });
 
+test('a card order that ends failed is refunded to the original charge through the owner cancel path', async () => {
+  const f = await fixture();
+  f.deps.planner.mockResolvedValue('{"lead":"invalid"}');
+  expect((await f.confirm()).ok).toBe(true);
+  expect((await f.work()).state).toBe('queued');
+  f.advance(61_000);
+  expect((await f.work()).state).toBe('failed');
+  expect(f.row().status).toBe('failed');
+  // Retry cannot run a third attempt or create a new debit; the panel therefore hides it in this state.
+  const sentBefore = f.env.YEONGNYANGI_QUEUE.send.mock.calls.length;
+  expect(await (await f.http('retry')).json()).toMatchObject({ ok: true, state: 'failed', paymentConfirmed: true });
+  expect(f.env.YEONGNYANGI_QUEUE.send.mock.calls.length).toBe(sentBefore);
+  expect((await f.http('cancel', { orderId: f.id }, '64b000000000000000000009')).status).toBe(404);
+  expect(await (await f.http('cancel')).json()).toMatchObject({ ok: true, state: 'refund_pending', cancel: 'accepted' });
+  let cancelled = false;
+  const pg = () => f.pg(cancelled ? { status: 'cancelled', rawV2: { currency: 'KRW', status: 'CANCELLED', amount: { total: f.quote.amount, cancelled: f.quote.amount } } } : {});
+  const cancelPayment = jest.fn(async () => { cancelled = true; });
+  const fetchPayment = jest.fn(async () => pg());
+  await recoverBeautyOrders(f.env, { ...f.deps, fetchPayment, cancelPayment });
+  expect(cancelPayment).toHaveBeenCalledTimes(1);
+  // The PG payment reference (PortOne V2 paymentId = merchantUid) and the paid amount travel with the cancel request.
+  const [, request] = cancelPayment.mock.calls[0];
+  expect(request).toMatchObject({ merchantUid: f.pgId, checksum: f.quote.amount, idempotencyKey: 'beauty-refund:' + f.id });
+  expect([undefined, f.pgId]).toContain(request.impUid);
+  expect(fetchPayment.mock.calls.every(([, id]) => id === f.pgId)).toBe(true);
+  expect(f.row()).toMatchObject({ status: 'refunded', cancellation: { refund: { state: 'completed', method: 'single_purchase', amount: f.quote.amount } } });
+  expect(f.db.rows.find(doc => doc.merchantUid === f.pgId).status).toBe('refunded');
+  expect(await (await f.http('status')).json()).toMatchObject({ state: 'refunded' });
+});
+
 test('a storage error can recover on lease expiry and a persisted valid result is sealed without regeneration', async () => {
   const f = await fixture();
   await f.confirm();

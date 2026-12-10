@@ -10,7 +10,7 @@ type State = { orderId: string; state: string; deliveryDueAt?: string; paymentCo
 const labels: Record<string, string> = {
   awaiting_payment: '결제 확인 전이에요.', funding_pending: '결제를 확인하고 있어요.',
   queued: '관리 정보를 정리할 차례를 기다리고 있어요.', generating: '관리 정보를 정리하고 있어요.',
-  completed: '뷰티 레시피가 준비됐어요.', failed: '결과를 저장하지 못했어요.',
+  completed: '뷰티 레시피가 준비됐어요.', failed: '결과를 만들지 못했어요. 결제 취소를 요청하면 결제한 수단으로 환불하고, 이용권·월정석은 차감을 복원해 드려요.',
   refund_pending: '취소 요청을 접수했어요. 환급을 확인 중이에요.', refund_review: '환급을 확인 중이에요. 고객센터에서 이어서 도와드려요.',
   refunded: '환급 또는 원 차감 복원이 확인됐어요.', unavailable: '현재 이 결과를 열 수 없어요.',
   content_deleted: '개인화 결과를 삭제했어요.',
@@ -100,11 +100,13 @@ export default function BeautyOrderPanel() {
     <h2 id="beauty-owned">내 뷰티 레시피</h2>
     {auth.authReady && !auth.isAuthenticated ? <a className={styles.primary} href={initial ? '/login/?next=' + encodeURIComponent('/yeoni-beauty/?orderId=' + initial.id + (initial.paymentId ? '&paymentId=' + initial.paymentId : '') + '#beauty-owned') : '/login/?next=%2Fyeoni-beauty%2F'}>로그인하고 결과 보기</a>
       : <div className={styles.actions}>
-        <button className={styles.primary} disabled={busy || !auth.authReady} onClick={() => void action(id ? 'status' : 'latest', id || undefined)}>내 뷰티 레시피 보기</button>
-        {record && ['queued','generating','failed'].includes(record.state) && <>
+        <button className={record?.state === 'failed' ? styles.secondary : styles.primary} disabled={busy || !auth.authReady} onClick={() => void action(id ? 'status' : 'latest', id || undefined)}>내 뷰티 레시피 보기</button>
+        {record && ['queued','generating'].includes(record.state) && <>
           <button className={styles.secondary} disabled={busy} onClick={() => void action('retry', id)}>이 주문의 생성 상태 확인</button>
           <button className={styles.secondary} disabled={busy} onClick={() => void action('cancel', id)}>결과 제공 전 취소 요청</button>
         </>}
+        {/* After the final attempt retry has nothing to run, so a failed order offers only the existing cancel and refund path. */}
+        {record?.state === 'failed' && <button className={styles.primary} disabled={busy} onClick={() => void action('cancel', id)}>결제 취소 요청하기</button>}
         {record && <a className={styles.textLink} href="/contact/">하자·누락 및 환급 문의</a>}
       </div>}
     <p role="status" className={styles.feedback}>{message || (busy ? '주문을 확인하고 있어요.' : labels[record?.state || ''])}</p>
