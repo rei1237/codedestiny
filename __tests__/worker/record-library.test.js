@@ -345,6 +345,9 @@ test('R7b: held retries show as retry_available with the service retry entry, ne
   }
   const pending={executionKey:'heukwol:held',featureKey:'heukwol-warning-consultation',status:'pending',metadata:{archive:{title:'흑월'},retryable:{since:earlier,refundAt:later}}};
   expect(library.recordStatus(pending,heukwol,now)).toBe('retry_available');
+  // 실제 원장 모양: startServiceExecution 이 premiumStatus:'generating' 을 넣는다. 보류 중이면 생성 중이 아니라 다시 시도 가능이다.
+  expect(library.recordStatus({...pending,premiumStatus:'generating'},heukwol,now)).toBe('retry_available');
+  expect(library.recordStatus({...pending,premiumStatus:'generating',metadata:{retryable:{refundAt:earlier}}},heukwol,now)).toBe('generating');
   expect(library.recordStatus({...pending,metadata:{retryable:{refundAt:earlier,refundRequestedAt:earlier}}},heukwol,now)).toBe('generating');
   expect(library.recordStatus({...pending,refundStatus:'pending'},heukwol,now)).toBe('refund_pending');
   const codex=recordService('codex');
