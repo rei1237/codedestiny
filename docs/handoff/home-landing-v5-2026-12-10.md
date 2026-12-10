@@ -1,7 +1,7 @@
 ---
-status: in-progress
+status: done
 updated: 2026-12-10
-next: 사용자 검수 → ff 머지 → push → production dispatch → 워크트리 배수
+next: 완료 — 운영 a79e6c3c89 배포·검증 끝(후속: B단계 PDF 차트, 초융합 가격 불일치, 쿠키 배너가 390 첫 화면 가림)
 ---
 
 # 공용 홈 `/` 랜딩 v5 구현 인수인계
@@ -69,3 +69,7 @@ next: 사용자 검수 → ff 머지 → push → production dispatch → 워크
 - 폰트 서브셋 +73KB(글자 수 증가). 첫 CSS +54KB(167661→222114B).
 - `scripts/optimize-next-home-styles.mjs`: 후기 시트(cd-public-reviews_*·cd-review-feature·cd-review-destination)를 첫 CSS 에 남기도록 변경 — 기존 홈 후기에도 적용됨(이전엔 첫 탭 전 별점이 세로로 쌓였음).
 - `--yn-*` 토큰은 `:where(.ynOriginal,[data-yn-night])` 스코프라 홈 랜딩의 영냥이 구역에 data-yn-night 를 붙였다.
+
+## 완료 (2026-12-10)
+- main a79e6c3c89 push, production run 48492516207 success. /version.json·/api/version 모두 a79e6c3c89.
+- 운영 / 검증: H1 1개, 390·1440 넘침 0, 별점 5개 1줄, 두 카드 이동·뒤로 가기 / 복귀.
