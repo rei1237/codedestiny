@@ -134,7 +134,9 @@ describe("v3 prompt: same prefix, instructions appended at the end", () => {
   // 🔴 2026-12-10 진단(12-06 실호출 2회): 세 장이 두 번 다 짧았다 — 서문 42~50%·회의 장 65~77%·성향 장 60~72%.
   it("sizes the three weak chapters from their own measured lengths and steers the council debate by contested domains", () => {
     expect([councilV3SubchapterCount(4000, "natureSection"), councilV3ParagraphCount(4000, "natureSection")]).toEqual([6, 3]);
-    expect([councilV3SubchapterCount(8000, "integratedReading"), councilV3ParagraphCount(8000, "integratedReading")]).toEqual([6, 6]);
+    // 🔴 12-10 실호출: 6×6 에서도 문단이 약 147자라 66% — 6×8 이면 147자로도 목표의 88%다.
+    expect([councilV3SubchapterCount(8000, "integratedReading"), councilV3ParagraphCount(8000, "integratedReading")]).toEqual([6, 8]);
+    expect(6 * 8 * 147).toBeGreaterThanOrEqual(8000 * 0.85);
     expect([councilV3SubchapterCount(4000, "loveSection"), councilV3ParagraphCount(4000, "loveSection")]).toEqual([4, 4]);
     // 성향 장은 소챕터마다 실제 문단 2개(평균 349자)에서 멈췄다 — 그래도 6×2×349 가 목표의 85% 를 넘는다.
     expect(6 * 2 * 349).toBeGreaterThanOrEqual(4000 * 0.85);
