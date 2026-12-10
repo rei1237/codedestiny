@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-10
-next: 3-1 after 빌드 → 홈 글리프 서브셋 갱신 → 재빌드 → Playwright·perf:home 비교
+next: 코디네이터 — 워크트리 브랜치를 main 에 ff 머지 → sync:public 재확인 → push → production dispatch → 워크트리 배수 후 이 문서 status done
 ---
 
 # 공용 홈 `/` 랜딩 v5 구현 인수인계
@@ -13,7 +13,7 @@ next: 3-1 after 빌드 → 홈 글리프 서브셋 갱신 → 재빌드 → Play
 ## 지금 상태
 - 워크트리: `D:\Development\codedestiny-worktrees\home-landing-v5-20261210-080916`
 - 브랜치: `wt/home-landing-v5-20261210-080916` (base `cd755d72f5`, origin/main 2026-12-10)
-- 커밋: cff6184092 handoff · af74f0e6ed feat(home) · 489d5ac836 docs(design) · f27bb1a98d chore(sitemap)
+- 커밋: cff6184092 handoff · af74f0e6ed feat(home) · 489d5ac836 docs(design) · f27bb1a98d chore(sitemap) · 96101ef7e3 chore(public) · c8b1615c51 handoff · 7e0503d644 chore(fonts) · 19dfb59719 fix(home)
 - push 안 함. 루트 체크아웃(`d:\Development\code-destiny`)에는 다른 세션의 미커밋 파일이 있으니 건드리지 않는다.
 
 ## 승인 상태
@@ -43,10 +43,16 @@ next: 3-1 after 빌드 → 홈 글리프 서브셋 갱신 → 재빌드 → Play
 
 ## 단계
 - [x] 2-1 구현 + check:fast(critical, jest 538 suites pass) + 커밋 af74f0e6ed
-- [ ] 2-2 홈 글리프 서브셋 갱신(필요 시) + CONTEXT_AUDIT·design-canon 기록
-- [ ] 3-1 홈 테스트·check:fast·빌드
-- [ ] 3-2 Playwright 320/390/430/1440 + 카드 이동·뒤로·초점·reduced-motion + /api/reviews 목
-- [ ] 3-3 perf:lcp-budget 전후 비교
-- [ ] 3-4 SEO 점검 기록
-- [ ] 3-5 캡처 + visual-checker 판정 반영
+- [x] 2-2 홈 글리프 서브셋 갱신(7e0503d644, `py -3 scripts/design/subset-next-home-fonts.py dist <PretendardVariable.woff2>`, 폰트 +73KB) + CONTEXT_AUDIT·design-canon 기록(489d5ac836)
+- [x] 3-1 홈 테스트·check:fast(critical, 538 suites/9666 pass)·빌드(verify-home-identity OK, 첫 CSS 973720→222114B)
+- [x] 3-2 Playwright 320/390/430/1440: 가로 넘침 0·깨진 이미지 0·콘솔 오류 0·후기 렌더(2/3), 클릭→/ggulggul/·Enter→/yeongnyangi/·뒤로→/, focus-visible 2px 샴페인 링 + -10px, hover -12px, reduced-motion transition 0s
+- [x] 3-3 perf:home mobile 3회 중앙값(perf:lcp-budget 은 #cdhTitle 고정이라 사용 불가): Perf 60→61, FCP 4055→3081ms, LCP 6696→5631ms, TBT 21→26ms, CLS 0.170→0.238(최대 0.347), 요청 108→100, 전송 1278→981KB. LCP 요소는 전후 모두 .page 꽃무늬 배경 div.
+- [x] 3-4 SEO: title·description·canonical·robots·JSON-LD 4개 소스 diff 0(hreflang 0 은 base 와 동일), H1 1개(#webServiceTitle), H2 15, 내부 링크 62, img 24개 alt 누락 0. sitemap 원장 갱신.
+- [x] 3-5 캡처(scratchpad\impl-shots before/after1/after) + visual-checker 2회. 2회차: 지적 9건 중 7 FIXED, '·' 줄머리는 이후 수정, 리포트 h4 는 rose(165,46,84)/pearl 측정으로 AA. 전체 캡처의 빈 이미지는 빠른 스크롤 캡처 착시(천천히 스크롤 시 미완료 0).
 - [ ] 3-6 check:pre-push
+
+## 남은 위험(후속)
+- CLS 0.238: 원인은 기존과 같은 웹폰트 swap(Lighthouse '웹 폰트 로드'), 이동 요소는 히어로 두 갈래 목록. 근본 해결은 CodeDestinyBody/Rounded 의 metric 맞춘 fallback(@font-face size-adjust·ascent-override) — 전역 폰트 변경이라 별도 작업.
+- 폰트 서브셋 +73KB(글자 수 증가). 첫 CSS +54KB(167661→222114B).
+- `scripts/optimize-next-home-styles.mjs`: 후기 시트(cd-public-reviews_*·cd-review-feature·cd-review-destination)를 첫 CSS 에 남기도록 변경 — 기존 홈 후기에도 적용됨(이전엔 첫 탭 전 별점이 세로로 쌓였음).
+- `--yn-*` 토큰은 `:where(.ynOriginal,[data-yn-night])` 스코프라 홈 랜딩의 영냥이 구역에 data-yn-night 를 붙였다.
