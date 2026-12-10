@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-10
-next: A1 — 쿠키 동의 배너 배치 수정
+next: B0 — 묶음 B 착수 전 PDF 생성 경로·누락 표·위험/검증/롤백을 이 문서에 정리
 ---
 
 # 홈 랜딩 후속 과제 (2026-12-10)
@@ -45,6 +45,8 @@ next: A1 — 쿠키 동의 배너 배치 수정
   - push 직전에 `git fetch` 후 ff 가능 여부를 확인한다. 안 되면 rebase한다.
 - 알려진 기존 실패: `__tests__/ui/home-service-separation.test.cjs`의 2번째 테스트(12 !== 4). base에서도 실패하므로 무관하다.
 - 빌드하면 rss.xml 4개가 다시 쓰인다. 커밋 전에 되돌린다.
+- app/** 를 고치면 check:fast 의 verify:sitemap-drift 가 막는다(라우트 서명). `npm run sitemap:generate` 후 config/sitemap-lastmod.json 을 같은 커밋에 넣는다(A2 실측).
+- Playwright 캡처 때 Next 개발 배지(nextjs-portal)가 좌하단 글자를 가린다. `page.addStyleTag({content:'nextjs-portal{display:none!important}'})` 로 숨긴다.
 - 홈 폰트 서브셋을 다시 만들면 yeongnyangi 서브셋이 바뀐다. 무관하면 되돌린다.
 - 화면 검증
   - Playwright 사용. headed는 `channel:'msedge'`다(chromium-1228 미설치).
@@ -60,24 +62,24 @@ next: A1 — 쿠키 동의 배너 배치 수정
 
 ### 묶음 A (홈·소규모)
 - [x] **A0.** 워크트리를 만들고 이 문서를 커밋한다.
-- [ ] **A1. 쿠키 동의 배너**
+- [x] **A1. 쿠키 동의 배너**
   - 문제: 390 첫 화면 하단 약 23%를 가려 '카드 고르러 가기'와 영냥이 행을 덮는다.
   - 기존 consent 컴포넌트를 찾는다. `__tests__`의 analytics-consent 테스트가 slot과 쿠키 버튼을 단언한다.
   - 동작과 동의 로직은 그대로 두고 배치만 고친다. 방법은 둘 중 하나다.
     - 모바일에서 한 줄 컴팩트 바로 만든다(높이 ≤ 약 72px).
     - 홈에서 배너 높이만큼 하단 여백을 확보한다.
   - 테스트를 유지하고 390 캡처로 확인한다.
-- [ ] **A2. 카드 문구**
+- [x] **A2. 카드 문구**
   - 문제: 390에서 두 카드 설명의 줄바꿈이 어색하다. 가격 줄은 영냥이 카드에만 있다.
   - 대상: app/page.js의 CARDS(webPrice 등)와 카드 CSS.
   - 연이 카드에도 같은 높이의 보조 줄을 정직한 사실로 넣는다(예: 무료로 시작 가능한 진입이 실제로 있으면 그 사실). 다른 방법은 두 카드 보조 줄 높이를 맞추는 것이다. 가격 값은 바꾸지 않는다.
   - keep-all/balance로 줄바꿈을 정리한다. 분석 data 속성은 유지한다.
-- [ ] **A3. 초융합 가격 불일치**
+- [x] **A3. 초융합 가격 불일치**
   - 상품 레지스트리는 50,000원이고, 어딘가의 주석·문구는 30,000원이다.
   - 실제 결제 정본(카탈로그·레지스트리·결제 서버 판정)을 git grep으로 확인한다.
   - 정본이 하나로 명확하면 낡은 주석·문구만 정본에 맞춘다. 가격 값 자체는 바꾸지 않는다.
   - 정본끼리 서로 다르거나(실제 청구액 불명) 사용자에게 보이는 가격이 엇갈리면 **수정하지 말고** 근거(파일:줄)를 정리해 보고한다. 사용자 결정 사항이다.
-- [ ] **A4.** check:fast → 커밋 → check:pre-push → main push. 이 문서 체크박스를 갱신하고 커밋한다.
+- [x] **A4.** check:fast → 커밋 → check:pre-push → main push. 이 문서 체크박스를 갱신하고 커밋한다.
 
 ### 묶음 B (RED — PDF 표·차트)
 - [ ] **B0.** 착수 전에 이 문서에 정리한다.
@@ -100,3 +102,17 @@ next: A1 — 쿠키 동의 배너 배치 수정
 
 ## 결과 기록
 (각 단계 끝에 커밋 SHA·명령 출력 요지·캡처 경로를 적는다)
+
+### 묶음 A (2026-12-10)
+- A0: 7219758246·145d74f321 — 문서 커밋·워크트리 경로 기록.
+- A1 c895ecc9a3 `fix(consent)`: app/components/AnalyticsConsent.module.css 만 수정. 홈(/) ≤768px 의 고정 배너([data-entry])를 제목·'쿠키 이용 안내'·버튼 2개 한 줄 그리드로 접음. 안내 문장은 details 를 펼치면(:has(.details[open])) 다시 보임. 동의 로직·문구·데스크톱 인페이지 슬롯 무변경.
+  - 실측(Playwright msedge, 쿠키 없음): 배너 높이 320 217→78px(33.9→12.2%), 390 195→62px(23.1→7.3%), 430 195→62px. '카드 고르러 가기'(390 y439–491)·320 CTA 가림 해소. 가로 넘침 0, 콘솔 오류 0. 1440 은 기존 인페이지 슬롯 그대로.
+  - visual-checker: HIGH/MED 0(대비 제목 15.5:1, 링크·본문 10.23:1). 펼친 상태는 전체 폭 텍스트 + 버튼 아래 한 줄.
+- A2 f1b7439839 `fix(home)`: app/page.js 연이 카드에 webPrice '무료 운세부터'(YEONI_STARTER_LABEL, 근거: js/core/service-registry.js 의 price: "무료" 항목 24개 — 오늘의 운세·꿈해몽·타로 등). app/home-main.module.css 에서 앞말(b) 단독 줄·keep-all. 연이 제목 '연이의 운세\u00a0· 꽃정원' 으로 320 에서 '·' 줄머리 제거('연이의 / 운세 · 꽃정원'). 가격 값·분석 data 속성(data-cd-cross-sell 등) 유지. 새 글자는 기존 홈 서브셋에 있음(무료로 먼저·1만 원부터) → 서브셋 재생성 불필요. config/sitemap-lastmod.json 의 / 서명만 갱신(lastmod 동일).
+  - 실측: 두 카드 설명 줄 수 320 3:5→5:5, 390/430 2:3→4:4, 1440 2:3→3:3. 넘침 0. visual-checker: 대비 '무료 운세부터' 11.78:1. 남은 MED(기존): 320 에서 연이 제목이 2줄이라 설명 블록이 영냥이보다 약 20px 아래(버튼 높이는 정렬됨).
+- A3 f4a9cfa485 `docs(fusion)`: 정본 단일 확인 → 주석만 수정. 정본: worker/lib/paid-feature-registry.js:407 (cost 500, 50,000원, 2026-09-23 bc2c873d00 에서 30,000→50,000), worker/lib/fusion-fortune.js:2017 402 문구 50,000원, app/fusion-fortune/FusionFortuneClient.tsx:113 PAID_AMOUNT_KRW 50000·heroPriceFallback 전부 50,000, js/core/service-registry.js 50,000원, FAQ·shellRuntime 50,000원. 사용자에게 보이는 30,000 초융합 가격 0.
+  - 고친 곳: FusionFortuneClient.tsx 주석 5곳, fusion-fortune.module.css 주석 2곳, .github/workflows/paid-flow-gates.yml 주석 1곳, 테스트 주석 4곳(3만→5만).
+  - 일부러 둔 곳(30,000원 시절 사고 기록): FusionRecentList.tsx:6, __tests__/ui/fusion-fortune.static.test.js:222, __tests__/worker/fusion-fortune.test.js:593, worker/lib/moonstone-spend-proof.js:13, worker/lib/nakshatra-paid-access.js:83, __tests__/worker/per-use-proof-roundtrip.test.js:12. 테스트 제목 'not a lost 30,000 KRW'(fusion-fortune-stream-termination.test.js:196)도 테스트 식별자라 그대로.
+- A4: push 는 이 문서 커밋까지 `git push origin HEAD:main`(결과 SHA 는 코디네이터 보고에 있음). check:fast(critical) 1차는 sitemap 드리프트로 BLOCKED → npm run sitemap:generate 후 2차 EXIT=0(jest 538 suites / 9666 pass). payment-freeze 통과(region 4·file 3·상한 2). analytics-consent·next-home-critical-styles·home-moonlit-entry-card node 테스트 14/14.
+  - SEO(/): title·description·H1·canonical·hreflang·robots 무변경, 카드 보조 줄만 추가. /fusion-fortune/ 는 주석만이라 영향 없음.
+  - 캡처: D:\Development\Temp\claude\s\763852167544\scratchpad\a1\(before|after2)-(320|390|430)-fold.png, after-(390|320)-open.png / ...\scratchpad\a2\(before|after)-(320|390|430|1440)-cards.png, after2-320-cards.png
