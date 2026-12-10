@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-10
-next: A0 — 워크트리를 만들고 이 문서를 docs/handoff/home-landing-followups-2026-12-10.md 로 커밋
+next: A1 — 쿠키 동의 배너 배치 수정
 ---
 
 # 홈 랜딩 후속 과제 (2026-12-10)
@@ -15,6 +15,7 @@ next: A0 — 워크트리를 만들고 이 문서를 docs/handoff/home-landing-f
 4. 그 워크트리에 이 문서를 `docs/handoff/home-landing-followups-2026-12-10.md`로 커밋한다.
 
 ## 지금 상태
+- 워크트리: D:\Development\codedestiny-worktrees\home-landing-followups-20261210-162713 (브랜치 wt/home-landing-followups-20261210-162713, base bf07847f4d). 묶음 B도 이 워크트리를 쓴다.
 - 홈 랜딩 v2는 운영에 반영됐다.
   - main a79e6c3c89, production run 48492516207. 웹·API가 같은 SHA다.
   - 이전 문서: docs/handoff/home-landing-v5-2026-12-10.md (done, bf07847f4d)
@@ -58,7 +59,7 @@ next: A0 — 워크트리를 만들고 이 문서를 docs/handoff/home-landing-f
 ## 단계
 
 ### 묶음 A (홈·소규모)
-- [ ] **A0.** 워크트리를 만들고 이 문서를 커밋한다.
+- [x] **A0.** 워크트리를 만들고 이 문서를 커밋한다.
 - [ ] **A1. 쿠키 동의 배너**
   - 문제: 390 첫 화면 하단 약 23%를 가려 '카드 고르러 가기'와 영냥이 행을 덮는다.
   - 기존 consent 컴포넌트를 찾는다. `__tests__`의 analytics-consent 테스트가 slot과 쿠키 버튼을 단언한다.
