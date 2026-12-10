@@ -2239,7 +2239,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
 
   /* 모바일 PortOne 은 상단 프레임을 리다이렉트해 ensurePaidAccess 의 await 가 페이지와 함께 죽는다.
      그러면 아래 rememberPaidRequest 가 실행되지 않아 저장소에도 아무것도 남지 않고, 복귀한 사용자는
-     빈 폼 앞에서 3만원을 낸 사실만 남는다. 재개 서술자가 그 id 와 입력을 대신 싣고 돌아온다. */
+     빈 폼 앞에서 5만원을 낸 사실만 남는다. 재개 서술자가 그 id 와 입력을 대신 싣고 돌아온다. */
   const buildResume = usePaidResume(PAID_FEATURE_KEY, async (args) => {
     const requestId = typeof args.requestId === "string" ? args.requestId : "";
     const body = unpackPaidResumeArg<FusionRequestBody>(args.body);
@@ -2306,7 +2306,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
    * 결제 키로 보관본을 되찾는다. 찾았으면 화면에 올리고 true.
    *
    * 🔴 서버는 result SSE 를 보내기 **전에** 저장한다(worker/routes/fusion-fortune.js 의 onDelivery).
-   * 그래서 스트림이 끊겨도 완성된 결과가 계정에 이미 있을 수 있다. 이 조회를 건너뛰면 3만원짜리
+   * 그래서 스트림이 끊겨도 완성된 결과가 계정에 이미 있을 수 있다. 이 조회를 건너뛰면 5만원짜리
    * 완성품을 실패 화면으로 덮게 된다. 실패는 조용히 삼킨다 — 회수는 부가 시도지 새 실패 원인이 아니다.
    */
   const recoverPaidResult = useCallback(async (requestId: string, scope: LocaleRequestScope = captureLocaleScope()): Promise<false | "partial" | "completed" | "stale"> => {
@@ -2538,7 +2538,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
   const submit = async (event: FormEvent) => {
     event.preventDefault(); setError(""); setNotice(""); setFailure(null); setQualityNotice(""); setOpenedSummary(null);
     // 🔴 dev-preview 단락은 로그인 확인·결제 게이트보다 **앞**이다 — 차례 레일·모바일 도크는
-    //    결과가 있어야 그려지고, 결과를 얻으려면 Gemini 실호출과 3만원짜리 결제를 타야 한다.
+    //    결과가 있어야 그려지고, 결과를 얻으려면 Gemini 실호출과 5만원짜리 결제를 타야 한다.
     //    레이아웃을 눈으로 보려고 그 값을 치를 수는 없다. 프로덕션에서는 readDevPreviewState() 가
     //    항상 null 이라 이 분기가 죽는다(lib/dev-preview/core.ts:14). 짝: app/ziwei-ai/ZiweiAiClient.tsx
     const previewState = readDevPreviewState();
@@ -2561,7 +2561,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
     if (!pendingPaidRequest && !readFusionPaidRequest({ ownerId: currentFusionOwner() }) && (!form.birthDate || !form.birthTime)) { setError(expertCopy.required); return; }
 
     // 앞선 시도가 결제까지 끝났다면 그 requestId 를 재사용한다 — 새 id 로 보내면 증빙을
-    // 못 찾아 이미 낸 3만원이 사라진다. 저장소까지 보는 이유는 새로고침으로 ref 가 비기 때문이다.
+    // 못 찾아 이미 낸 5만원이 사라진다. 저장소까지 보는 이유는 새로고침으로 ref 가 비기 때문이다.
     let requestId = paidRequestIdRef.current;
     if (!requestId) {
       const stored = readFusionPaidRequest({ ownerId: currentFusionOwner() });
@@ -3273,7 +3273,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
 
     <ExpertValueCards theme="fusion" points={expertCopy.valuePoints} />
 
-    {/* 리포트 미리보기 + 신뢰. 3만원짜리 결과물의 규모를 구매 전에 그려 볼 수 있어야 한다.
+    {/* 리포트 미리보기 + 신뢰. 5만원짜리 결과물의 규모를 구매 전에 그려 볼 수 있어야 한다.
         🔴 여기 적히는 차례는 지어낸 목차가 아니라 FusionResultThread 의 실제 렌더 순서이며,
            라벨도 결과 화면이 쓰는 FUSION_SHARED_COPY 키를 그대로 가져온다(신규 문안 0).
         🔴 data-fusion-toc / data-fusion-pdf-section / data-fusion-visual / id="fusion-toc-*" 를

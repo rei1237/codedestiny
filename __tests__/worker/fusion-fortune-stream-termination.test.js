@@ -160,7 +160,7 @@ describe("Fusion Fortune SSE stream termination", () => {
 
     expect(text).toContain("event: error");
     expect(text).toContain(fusionConstants.FUSION_FORTUNE_ERROR_CODES.STREAM_TIMEOUT);
-    // 🔴 결제 키가 반드시 실려야 한다 — 이게 없으면 30,000원짜리 요청을 화면에서 되찾을 수 없다.
+    // 🔴 결제 키가 반드시 실려야 한다 — 이게 없으면 50,000원짜리 요청을 화면에서 되찾을 수 없다.
     expect(text).toContain("stuck-request");
     expect(text).toContain('"retryable":true');
   });

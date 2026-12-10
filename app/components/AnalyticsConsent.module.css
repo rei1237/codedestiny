@@ -73,6 +73,31 @@
   .actions { gap: 4px 8px; }
   .actions button { padding-inline: 8px; }
 }
+/* 홈(/) 모바일 첫 화면에서는 배너가 화면 하단 약 23%를 가려 '카드 고르러 가기'를 덮었다(2026-12-10).
+   제목·'쿠키 이용 안내'·두 버튼만 남긴 컴팩트 바로 접고, 안내 문장은 '쿠키 이용 안내'를 펼치면 다시 보인다.
+   동의 로직·버튼 문구·처리방침 링크는 그대로다. */
+@media (max-width: 768px) {
+  .banner[data-entry]:not(.inPage) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "head actions" "more actions";
+    column-gap: 10px;
+    align-items: center;
+    inset-inline: 8px;
+    padding: 8px 12px 8px 14px;
+  }
+  .banner[data-entry]:not(.inPage) .heading { grid-area: head; margin: 0; }
+  .banner[data-entry]:not(.inPage) .ornament { display: none; }
+  .banner[data-entry]:not(.inPage) h2 { font: 600 13px/1.4 var(--font-body, sans-serif); }
+  .banner[data-entry]:not(.inPage) > p:not(.error) { display: none; }
+  .banner[data-entry]:not(.inPage) .details { grid-area: more; margin: 0; font-size: 12px; }
+  .banner[data-entry]:not(.inPage) .details summary { min-height: 24px; text-decoration: underline; text-underline-offset: 3px; }
+  .banner[data-entry]:not(.inPage) .actions { grid-area: actions; grid-template-columns: repeat(2, auto); gap: 6px; }
+  .banner[data-entry]:not(.inPage) .actions button { min-height: 44px; padding: 8px 10px; font-size: 13px; white-space: nowrap; }
+  .banner[data-entry]:not(.inPage):has(.details[open]) { grid-template-areas: "head head" "intro intro" "more more" "actions actions"; row-gap: 4px; }
+  .banner[data-entry]:not(.inPage):has(.details[open]) > p:not(.error) { display: block; grid-area: intro; }
+  .banner[data-entry]:not(.inPage) .error { grid-column: 1 / -1; }
+}
 @media (max-width:699px) and (min-height:641px) {
   .banner[data-entry] { bottom: calc(var(--cd-home-nav-height, 0px) + 8px); }
 }
