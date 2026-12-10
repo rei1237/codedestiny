@@ -24,6 +24,11 @@ describe("deterministic typo fixes", () => {
     expect(fixFusionTypos("잠시 멈춰 호흡을 가듬고, 마음을 가듬는 시간을 두고 숨을 가듬으세요.")).toEqual({ text: "잠시 멈춰 호흡을 가다듬고, 마음을 가다듬는 시간을 두고 숨을 가다듬으세요.", count: 3 });
     expect(fixFusionTypos("호흡을 가다듬고 기준을 다듬습니다.")).toEqual({ text: "호흡을 가다듬고 기준을 다듬습니다.", count: 0 });
   });
+  // 🔴 2026-12-10 실호출: "기존의 과부화를 정리하고" 1건.
+  it("fixes 과부화 to 과부하 and leaves 과부하 alone", () => {
+    expect(fixFusionTypos("기존의 과부화를 정리하고 업무과부화 신호를 봅니다.")).toEqual({ text: "기존의 과부하를 정리하고 업무과부하 신호를 봅니다.", count: 2 });
+    expect(fixFusionTypos("역할 과부하를 줄입니다.")).toEqual({ text: "역할 과부하를 줄입니다.", count: 0 });
+  });
   it("applies to prose chapters and council lines and reports the count", () => {
     const composed = {
       closingMessage: `${filler}마음이 소란스러울 때는 호흡을 가듬고 한 가지에 집중하세요.`,

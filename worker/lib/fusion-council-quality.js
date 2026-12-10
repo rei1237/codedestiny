@@ -175,8 +175,9 @@ export function stripNyangEndings(value) {
 /**
  * 결정적 오타 교정(초융합 v3). 과교정 위험이 없는 확실한 오타만 둔다.
  * 🔴 2026-12-06 실호출 2회: "호흡을 가듬고/가듬는/가듬으세요" 8건(→ 가다듬-). '가듬'으로 시작하는 표준어 낱말은 없다.
+ * 🔴 2026-12-10 실호출: "기존의 과부화를 정리하고"(→ 과부하). '과부화'는 표준어 낱말이 아니다.
  */
-const FUSION_TYPO_FIXES = Object.freeze([[/(?<![가-힣])가듬(?=[가-힣])/gu, "가다듬"]]);
+const FUSION_TYPO_FIXES = Object.freeze([[/(?<![가-힣])가듬(?=[가-힣])/gu, "가다듬"], [/과부화/gu, "과부하"]]);
 export function fixFusionTypos(value) {
   if (typeof value !== "string" || !value) return { text: value, count: 0 };
   let count = 0;
