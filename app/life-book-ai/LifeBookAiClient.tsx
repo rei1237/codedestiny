@@ -1571,7 +1571,7 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
 
     for (let wave = 0; wave < MAX_GENERATE_WAVES; wave += 1) {
       if (!isCurrent()) return false;
-      if (document.hidden) { reportPaidResumeOutcome(RESUME_KIND, "retrying"); goToResult(idempotencyKey); return false; }
+      if (document.hidden) { reportPaidResumeOutcome(RESUME_KIND, "retrying", idempotencyKey); goToResult(idempotencyKey); return false; }
       const outcome = await runGenerateWave(resumeSessionId ? { resumeSessionId } : payload, idempotencyKey, resumeSessionId ? {} : access, () => {
         if (isCurrent()) setNotice(FAILURE_COPY.retrying);
       });
@@ -1607,7 +1607,7 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
       }
     }
     // 요청 예산을 다 쓰면 결과 화면에서 저장된 섹션 다음부터 이어받는다.
-    reportPaidResumeOutcome(RESUME_KIND, "retrying");
+    reportPaidResumeOutcome(RESUME_KIND, "retrying", idempotencyKey);
     goToResult(idempotencyKey);
     return false;
   }, [goToResult, captureDeliveryScope, paymentNotice]);
@@ -1645,7 +1645,7 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
       setRetryOffer((err as { retryOffer?: LifeBookRetryOffer })?.retryOffer || null);
       setError(message);
       setStatus("error");
-      reportPaidResumeOutcome(RESUME_KIND, (err as { refunded?: boolean; refundPending?: boolean })?.refunded === true ? "refunded" : (err as { refundPending?: boolean })?.refundPending === true ? "refunding" : "failed");
+      reportPaidResumeOutcome(RESUME_KIND, (err as { refunded?: boolean; refundPending?: boolean })?.refunded === true ? "refunded" : (err as { refundPending?: boolean })?.refundPending === true ? "refunding" : "failed", requestId);
       return false;
     } finally {
       if (isCurrent()) startLockRef.current = false;

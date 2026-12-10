@@ -21,6 +21,18 @@ test('outcome reporter is display-only, preserves kind/status, and is safe witho
   }
   vm.runInNewContext(code + '\nreportPaidResumeOutcome("fixture", "failed");', {});
 });
+test('paid consultation clients tag every outcome with the purchase request so a shown status card can follow it', () => {
+  for (const file of ['app/fusion-fortune/FusionFortuneClient.tsx', 'app/life-book-ai/LifeBookAiClient.tsx', 'app/love-secret-ai/LoveSecretAiClient.tsx']) {
+    const ast = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    const calls = [];
+    (function visit(node) {
+      if (ts.isCallExpression(node) && node.expression.getText(ast) === 'reportPaidResumeOutcome') calls.push(node);
+      ts.forEachChild(node, visit);
+    })(ast);
+    assert.ok(calls.length > 0, file);
+    for (const call of calls) assert.equal(call.arguments.length, 3, file + ': ' + call.getText(ast));
+  }
+});
 function mount({ready = false, user = null} = {}) {
   let state = {authReady: ready, user}, release, refreshes = 0;
   const handlers = new Map(), cleanups = [], calls = [];

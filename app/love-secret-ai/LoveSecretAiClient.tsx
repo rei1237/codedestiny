@@ -2285,7 +2285,7 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
       setError(message || serverFailure);
       setPhase("error");
       const paidResumeOutcome = (caught as { paidResumeOutcome?: string })?.paidResumeOutcome;
-      reportPaidResumeOutcome(SERVICE_TYPE, paidResumeOutcome === "refunding" || paidResumeOutcome === "refunded" ? paidResumeOutcome : message === copy.errorMessages.resultTimeout ? "retrying" : "failed");
+      reportPaidResumeOutcome(SERVICE_TYPE, paidResumeOutcome === "refunding" || paidResumeOutcome === "refunded" ? paidResumeOutcome : message === copy.errorMessages.resultTimeout ? "retrying" : "failed", idempotencyKey);
       return false;
     } finally {
       if (isCurrent()) startLockRef.current = false;
