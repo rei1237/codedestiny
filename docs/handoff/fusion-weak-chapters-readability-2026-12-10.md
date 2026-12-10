@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-10
-next: A1 — 초융합 v3 약한 장 3개(openingMessage·integratedReading·natureSection) 원인 진단
+next: B1 — 기존 시각 컴포넌트·저장된 결정적 데이터 인벤토리(초융합·영냥이)
 ---
 
 # 초융합 약한 장 보정 + 영냥이·초융합 결과 가독성(차트·표·이미지)
@@ -20,7 +20,7 @@ next: A1 — 초융합 v3 약한 장 3개(openingMessage·integratedReading·nat
 - 결과물 오타: closingMessage 의 "가듬고"(→ 가다듬고). 같은 계열의 흔한 오타를 결정적으로 교정할 수 있는지 본다.
 
 ## 지금 상태
-- 워크트리: `D:\Development\codedestiny-worktrees\change-20261210-164937`, 브랜치 `wt/change-20261210-164937`, BASE `bf07847f4d`
+- 워크트리: `D:\Development\codedestiny-worktrees\change-20261210-164937`, 브랜치 `wt/change-20261210-164937`, BASE `bf07847f4d`, A2 커밋 `7ee2081f8c`(미push)
 - `node_modules`, `.env.local`, `.env.cloudflare.local` 은 정션이다. 절대 수정하거나 출력하지 않는다.
 - main 체크아웃(`D:\Development\code-destiny`)은 423커밋 뒤처져 있고, 다른 세션의 미커밋 파일이 있다. 거기서는 작업하지 않는다.
 - 운영 상태: 초융합 v3 플래그 `FUSION_COUNCIL_V3_ENABLED = "true"`(양쪽 toml, 12-06 운영 배포 run 47640360320). 영냥이 정확도 플래그 `YEONGNYANGI_LIFE_ACCURACY_V2_ENABLED` 는 OFF(미승인)이다.
@@ -67,7 +67,8 @@ next: A1 — 초융합 v3 약한 장 3개(openingMessage·integratedReading·nat
 - **오타 교정**: 결정적 교정 사전에 "가듬" → "가다듬" 같은 확실한 오타만 추가한다. 기존 교정 위치를 먼저 찾는다(`worker/lib/fusion-council-quality.js`, `paid-report-quality.js` 근처). 과교정 위험이 있는 패턴은 넣지 않는다.
 - **검증**:
   - jest: `__tests__/worker/fusion-council-v3.test.js`, `fusion-group-plan-v2`, `fusion-fortune.test.js`
-  - mock: `node scripts/verify-fusion-fortune-live.mjs --council-v3 --out`(`--live` 없이). mock 은 목표까지 채워 주므로 파이프라인 확인용이다.
+  - check:fast(`node scripts/check-changed.mjs --profile=fast --skip-build`) 는 lint·verify 들을 통과했지만 내가 건 `timeout 1500` 에 전체 jest 가 끊겼다(exit 143, 실패 아님). 그래서 따로 돌렸다: `npm run test:jest` → 538 suites·9,670 tests 통과(1 skipped), `npm run typecheck` 0, 변경 파일 eslint 0.
+- mock: `node scripts/verify-fusion-fortune-live.mjs --council-v3 --out`(`--live` 없이). mock 은 목표까지 채워 주므로 파이프라인 확인용이다.
   - 새 개수와 목표의 관계는 단위 테스트로 고정한다(곱 ≥ 목표 × 0.85).
   - 원가 문서 `docs/analysis/fusion-council-cost-2026-12.md` 에 §B9 를 추가한다.
 
@@ -104,8 +105,8 @@ next: A1 — 초융합 v3 약한 장 3개(openingMessage·integratedReading·nat
   5. `npm run check:fast` 가 통과한다(typecheck·lint·관련 테스트).
 
 ## 단계
-- [ ] A1 약한 장 3개 원인 진단(실호출 json 실측). 원인·수치를 이 문서에 기록
-- [ ] A2 보정 구현 + 오타 교정 + 단위 테스트 + mock 검증 + 원가 문서 B9 → 커밋(원가 상한이 늘면 멈추고 보고)
+- [x] A1 약한 장 3개 원인 진단(실호출 json 실측). 원인·수치를 이 문서에 기록
+- [x] A2 보정 구현 + 오타 교정 + 단위 테스트 + mock 검증 + 원가 문서 B9 → 커밋(원가 상한 불변)
 - [ ] B1 기존 시각 컴포넌트·데이터 인벤토리(어떤 결정적 값이 결과 객체에 저장돼 있는지) → 이 문서에 표로 기록
 - [ ] B2 초융합 결과 시각 요약 구현 + 390/1280 전후 캡처·visual-checker → 커밋
 - [ ] B3 영냥이 ReadingBook 시각 요약 구현 + 캡처·visual-checker → 커밋
@@ -113,4 +114,35 @@ next: A1 — 초융합 v3 약한 장 3개(openingMessage·integratedReading·nat
 - [ ] C 머지·check:pre-push·push·main CI 1회 확인, SEO 영향 기록, 이 문서 status: done, 워크트리 배수(다른 체크아웃에서 `npm run worktree:remove -- 'D:\Development\codedestiny-worktrees\change-20261210-164937'`), 캡처·임시 파일 삭제
 
 ## 결과 기록
-(각 단계가 끝날 때 채운다)
+
+### A1 원인 진단 (2026-12-10, 실호출 산출물 2회 실측, 과금 호출 0)
+12-06 실호출 2회(`…T15-10-27-318Z`, `…T22-47-57-360Z`)에서 같은 세 장이 두 번 다 짧았다. 실제 문단은 한글이 있고 60자 이상인 문단으로 셌다.
+
+| 장 | 1회차 | 2회차 | 원인 |
+|---|---|---|---|
+| openingMessage(400) | 198자 | 166자 | 문자열 한 필드로 받았다. 요약·맺음은 조각으로 바꾼 뒤 84→137%, 50→116%가 됐다. v3 지시 "짧게 짚고"도 400자 목표와 부딪혔다. |
+| integratedReading(8,000) | 6,121자, 24문단, 평균 253자 | 5,214자, 27문단, 평균 191자 | 개수를 260자 기준(6×5)으로 잡았다. 회의 장 문단은 다른 장보다 짧다. 회의 발언은 6개, 평균 약 50자였다(지시는 120자). 상충 영역 timing·work 가운데 work 에 반론이 없어 `COUNCIL_DEBATE_THIN` 이었다. 이어쓰기 1회는 saju 묶음에 쓰였다. |
+| natureSection(4,000) | 2,399자, 4×2, 평균 298자 | 2,888자, 실제 8문단 평균 349자와 누출 7칸 | 두 번 다 소챕터마다 실제 문단 2개에서 멈췄다. 2회차는 minItems 4를 채우려고 문단 칸에 스키마 키 이름을 적었다(`artKey`·`questionIds`·`evidenceKeys`·`paragraphs[1] added note`). 중복 문장 6개도 지워졌다. |
+
+- **스키마 키 누출**: tarotSection 5칸, natureSection 7칸, sajuDepthSection 5칸으로 모두 17칸이다. 화면(md)에 그대로 나갔다. 약한 장의 원인이자 표시 결함이다.
+- 오타: "가듬고" 4건, "가듬는" 3건, "가듬으세요" 1건으로 8건이다. 흔한 맞춤법 오류 30여 패턴을 두 산출물 md 에서 검색했는데 다른 오타는 0건이었다.
+- 범위 밖 관찰(보고만 함): 2회차 본문에 "질문자님", "질문자께서" 호칭이 있었다(v3 계약은 '당신'). "조가 보이면"처럼 낱말이 잘린 곳도 있었다.
+
+### A2 보정 — 커밋 `7ee2081f8c` (워크트리 브랜치, 미push)
+| 장 | 이전 개수 | 새 개수 | 근거 |
+|---|---|---|---|
+| integratedReading | 6×5(260자 기준) | 6×6(225자 기준) | 두 회 평균 문단 약 222자. 6×7은 253자 문단이면 회의 발언을 합쳐 `maxOutputTokens`(27,796)에 거의 닿는다. |
+| natureSection | 4×4 | 6×3(소챕터 6 고정) | 소챕터마다 2개만 써도 12×349 ≈ 4.2k |
+| openingMessage | 문자열 | `openingMessageParts` 3개(약 200자, 계산 150자) | 요약·맺음 조각화 실측 효과 |
+| council.turns | 지시 "6~14개, 120자 안팎" | 7+2×상충 영역 수(최대 14). 2회차라면 11개. 발언은 120~200자로 근거와 생활 장면을 하나씩 담는다. | DEBATE_THIN 원인 |
+| 나머지 장 | 그대로 | 그대로 | — |
+
+- 조립 단계에서 스키마 키 이름 문단(60자 미만, 키 형태)을 버린다(`isCouncilSchemaKeyLeak`). 대상은 소챕터 문단, 근거 조각, 요약·서문·맺음 조각이다.
+- v3 교정(`applyFusionCouncilQuality`)에 `fixFusionTypos`("가듬-"→"가다듬-")를 더했다. 대상은 본문 장, 회의 발언, 합의문이다. 보고 필드는 `typos` 다.
+- v2·플래그 OFF 프롬프트는 바이트 그대로다(v2 해시 테스트 통과). 저장된 결과와 렌더는 건드리지 않았다.
+- 원가: 묶음별 `maxOutputTokens` 는 불변이다(12-06 실호출 `calls[].maxOutputTokens` 와 같고, 23묶음 합계 351,488). 그래서 **하드 상한 +약 430원 그대로**다. 현실 추정은 +27~38원/건이다(`docs/analysis/fusion-council-cost-2026-12.md` §B9).
+- 테스트:
+  - `node scripts/run-mock-tests.mjs jest __tests__/worker/fusion-council-v3.test.js __tests__/worker/fusion-council-quality.test.js __tests__/worker/fusion-group-plan-v2.test.js __tests__/worker/fusion-fortune.test.js` → 4 suites, 159 tests 통과(최종 상수로 v3·quality 47 tests 재통과)
+  - `node scripts/verify-fusion-coverage.mjs` → OK(생성 표 변화 없음)
+- mock: `node scripts/verify-fusion-fortune-live.mjs --council-v3 --out=.tmp/live/fusion-mock-a2`(`--live` 없음) → PASS, 73,523자, 등급 full. 서문 423/400, 성향 장 4,068/4,000이었다. 회의 장 7,019/8,000은 mock 이 v2 목표 7,000으로 채우기 때문이다. mock 은 목표를 늘 채우므로 파이프라인 확인용이다.
+- 남은 위험: 실제 분량 개선은 실호출로만 확인된다(미승인, 미검증). 회의 장 문단이 300자를 넘으면 잘림 재시도 가능성이 있다.
