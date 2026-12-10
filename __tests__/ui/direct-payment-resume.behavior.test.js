@@ -536,6 +536,8 @@ test("PG 거절 복귀(code 있음): confirm 0회, 수단 이름+문의 코드 �
     assert.equal(calls.alert.length, 0);
     assert.match(resumeCard(window).textContent, /결제가 완료되지 않았어요/);
     assert.match(resumeCard(window).textContent, /카카오페이 결제를 마치지 못했어요/);
+    assert.doesNotMatch(resumeCard(window).textContent, /결제 상태를 확인/, "결제가 없었으니 보관함에서 결제 상태를 찾으라고 하지 않는다");
+    assert.match(resumeCard(window).textContent, /다시 시도하거나 다른 결제 수단/);
     assert.match(resumeCard(window).textContent, /문의 코드: FAILURE_TYPE_PG_PROVIDER/, "코드는 고객 문의의 단서다");
     assert.doesNotMatch(resumeCard(window).textContent, /PG_RAW_MESSAGE/);
     assert.equal(resumeCard(window).querySelector('a').getAttribute('href'), '/records/');

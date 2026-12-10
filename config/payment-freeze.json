@@ -32,7 +32,7 @@
     {
       "file": "app/_lib/billing-client.ts",
       "why": "React 결제 코어. 낙관 이용권 grant 와 결제창 렌더러가 여기 있다.",
-      "sha256": "7d81f73b2a42fd9d"
+      "sha256": "d3dc21bb7c5617c3"
     },
     {
       "file": "app/hooks/useCoinGate.ts",
