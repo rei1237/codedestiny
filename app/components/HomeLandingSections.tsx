@@ -17,6 +17,7 @@ import styles from "./home-landing.module.css";
 //  - 명리학자 기록: lib/marketing/trust-record.mjs (시점만 말한다. '적중'·보장 표현 금지)
 //  - 경력·고지: lib/brand/founder.ts · 네오 1:1 후기: lib/brand/customer-reviews.mjs(동의·노출 확인분만)
 //  - 리포트 목차·예시 문장: lib/marketing/result-samples.json · 영냥이 목차: worker/yeongnyangi/fortune/question-outlines.js
+// 2026-12-10 v2(사용자 피드백 "가독성·별점·고급스러운 랜딩"): 밤/펄 전폭 띠, 글자는 단색 면 위에만, 리포트는 책의 차례처럼.
 
 type Sample = {
   id: string; title: string; href: string; receives: string; kind?: string; excerpts?: string[];
@@ -41,23 +42,22 @@ const NEO_REVIEWS = NEO_REVIEW_PICKS.flatMap(({ id, part }) => {
 
 // 결과 화면에 실제로 그려지는 표·차트만 적는다(근거 컴포넌트를 주석에 남긴다).
 const REPORTS = [
-  { id: "fusion", cover: "fusion-fortune-masters-v3", archive: "records",
-    // app/fusion-fortune/FusionCouncil.tsx — 회의가 있는 결과에만 그린다.
-    charts: "마스터 회의 · 체계별 합의표" },
-  { id: "codex", cover: "master-love-codex", archive: "records", charts: "" },
+  // app/fusion-fortune/FusionCouncil.tsx — 회의가 있는 결과에만 그린다.
+  { id: "fusion", archive: "records", charts: "마스터 회의 · 체계별 합의표" },
+  { id: "codex", archive: "records", charts: "" },
   // 연애 비책 안내(guide.delivery): 날짜 카드와 체크리스트는 결과에 해당 내용이 있을 때 표시.
-  { id: "love-secret", cover: "love-secret-ai", archive: "records", charts: "날짜 카드 · 체크리스트" },
+  { id: "love-secret", archive: "records", charts: "날짜 카드 · 체크리스트" },
   // app/new-year-ai-consultation/NewYearAiClient.tsx — SajuPillarTable, 월별 달력(guide.outline).
-  { id: "new-year", cover: "new-year-ai", archive: "records", charts: "사주 원국표 · 1월부터 12월까지 달력" },
+  { id: "new-year", archive: "records", charts: "사주 원국표 · 1월부터 12월까지 달력" },
   // app/life-book-ai/result/LifeBookAiResultClient.tsx — SajuPillarTable.
-  { id: "life-book", cover: "life-book-ai", archive: "records", charts: "사주 원국표" },
+  { id: "life-book", archive: "records", charts: "사주 원국표" },
 ] as const;
 // app/yeongnyangi/_components/ReadingCharts.tsx — 사주 NatalChartTable·오행 분포, 자미두수 ZiweiReadingChart, 점성술 Wheel, 타로 카드.
 const YN_REPORTS = [
-  { id: "yn-saju", cover: "yeongnyangi-saju", charts: "사주 원국표 · 오행 분포" },
-  { id: "yn-ziwei", cover: "yeongnyangi-ziwei", charts: "자미두수 명반" },
-  { id: "yn-astrology", cover: "yeongnyangi-astrology", charts: "출생 차트" },
-  { id: "yn-tarot", cover: "yeongnyangi-tarot", charts: "카드 스프레드" },
+  { id: "yn-saju", charts: "사주 원국표 · 오행 분포" },
+  { id: "yn-ziwei", charts: "자미두수 명반" },
+  { id: "yn-astrology", charts: "출생 차트" },
+  { id: "yn-tarot", charts: "카드 스프레드" },
 ] as const;
 const RESULT_LABEL = "가상 프로필의 입력·AI 결과 원문 발췌 · 실제 고객 후기 아님";
 const FISH = ["mackerel", "salmon", "flounder", "tuna"] as const;
@@ -77,12 +77,11 @@ function ReportExample({ item }: { item: Sample }) {
   </figure>;
 }
 
-function Report({ item, cover, charts, archive, outline }: { item: Sample; cover: string; charts: string; archive: keyof typeof ARCHIVE; outline: string[] }) {
+// 책의 차례 한 줄(장 번호는 CSS 카운터). 펼치면 목차·표/차트·예시 문장·보관함 링크. JS 없이 <details> 로 접는다.
+function Report({ item, charts, archive, outline }: { item: Sample; charts: string; archive: keyof typeof ARCHIVE; outline: string[] }) {
   const place = ARCHIVE[archive];
   return <details className={styles.report}>
     <summary>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/images/service-introductions/${cover}-320.webp`} width={320} height={213} alt="" loading="lazy" decoding="async" />
       <span className={styles.reportName}><strong>{item.title}</strong><small>{item.receives}</small></span>
     </summary>
     <div className={styles.reportBody}>
@@ -103,75 +102,78 @@ function Report({ item, cover, charts, archive, outline }: { item: Sample; cover
 export default function HomeLandingSections() {
   const ynOutline = questionOutlines.money.map((step: { title: string }) => step.title);
   return <div className={styles.landing}>
-    {/* 1. 첫 화면: 누가 만들었나 → 무엇이 다른가 → 어디로 가나. LCP 는 H1 이다(첫 화면에는 새 큰 그림을 두지 않는다). */}
+    {/* 1. 첫 화면: 누가 만들었나 → 무엇이 다른가 → 어디로 가나. LCP 후보는 H1 이다(첫 화면에 새 큰 그림을 두지 않는다). */}
     <section className={`${styles.band} ${styles.night} ${styles.hero}`} aria-labelledby="webServiceTitle">
-      <div className={styles.wrap}>
+      <div className={`${styles.wrap} ${styles.heroGrid}`}>
         <div className={styles.heroCopy}>
           <p className={styles.eyebrow}>{RECORD_LEAD}</p>
           <h1 id="webServiceTitle" tabIndex={-1} className={styles.h1}>그 명리학자가 <span className={styles.nowrap}>만든 운세,</span><br /><em>꿀꿀 운세</em></h1>
           <p className={styles.heroLead}>연이는 <em>넓게</em>, 영냥이는 <em>깊게</em> 읽어요.</p>
           <p className={styles.record}>{founder.byline}<span aria-hidden="true"> ·</span> <span className={styles.nowrap}><Link href={trustRecordCopy.href} prefetch={false}>{trustRecordCopy.link}</Link></span></p>
-        </div>
-        <div className={styles.heroWays}>
-          <ul className={styles.ways} aria-label="두 공간">
-            <li>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/home/illustrated/yeoni-brand-96.webp" width={96} height={96} alt="" decoding="async" />
-              <span><small>넓게 읽기</small><strong>연이의 운세 · 꽃정원</strong>사주와 여러 운세로 내 흐름 전체를</span>
-            </li>
-            <li className={styles.ynWay} data-yn-night="">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/assets/yeongnyangi/original/avatar.webp" width={112} height={86} alt="" decoding="async" />
-              <span><small>깊게 읽기</small><strong>생선 주면 운세 봐주는 영냥이</strong>마음에 걸린 질문 하나를 끝까지</span>
-            </li>
-          </ul>
           <a className={styles.cta} href="#home-cards">카드 고르러 가기 <span aria-hidden="true">↓</span></a>
         </div>
+        <ul className={styles.ways} aria-label="두 공간">
+          <li>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/home/illustrated/yeoni-brand-96.webp" width={96} height={96} alt="" decoding="async" />
+            <span><small>넓게 읽기</small><strong>연이의 운세 · 꽃정원</strong>사주와 여러 운세로 내 흐름 전체를</span>
+          </li>
+          <li className={styles.ynWay} data-yn-night="">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/assets/yeongnyangi/original/avatar.webp" width={112} height={86} alt="" decoding="async" />
+            <span><small>깊게 읽기</small><strong>생선 주면 운세 봐주는 영냥이</strong>마음에 걸린 질문 하나를 끝까지</span>
+          </li>
+        </ul>
       </div>
     </section>
 
     {/* 2. 만든 사람. 사람 1:1 상담 후기와 지금의 AI 해설이 다르다는 고지를 함께 둔다. */}
-    <section className={`${styles.band} ${styles.night} ${styles.founder}`} aria-labelledby="homeFounderTitle">
-      <div className={styles.wrap}>
-        <div className={styles.split}>
-          <div>
-            <h2 id="homeFounderTitle" className={styles.h2}>10년 현장 상담의 경험을<br />풀이 방식에 담았어요.</h2>
-            <p className={styles.lead}>{founder.detailTrust}</p>
-          </div>
+    <section className={`${styles.band} ${styles.paper} ${styles.founder}`} aria-labelledby="homeFounderTitle">
+      <div className={`${styles.wrap} ${styles.split}`}>
+        <div className={styles.sectionHead}>
+          <p className={styles.kicker}>만든 사람</p>
+          <h2 id="homeFounderTitle" className={styles.h2}>10년 현장 상담의 경험을<br />풀이 방식에 담았어요.</h2>
+          <p className={styles.lead}>{founder.detailTrust}</p>
           <ul className={styles.facts}>
             <li><strong>{trustRecordCopy.full}</strong>{trustStoriesCopy.fine} <Link href={trustRecordCopy.href} prefetch={false}>{trustRecordCopy.link}</Link></li>
             <li><strong>{founder.credential}</strong>{founder.method}</li>
           </ul>
         </div>
-        <h3 className={styles.h3}>네오 1:1 상담 이용자 후기</h3>
-        <ul className={styles.neoReviews}>
-          {NEO_REVIEWS.map(({ review, text }) => <li key={review.id}>
-            {review.highlight && <p className={styles.pull} aria-hidden="true">{review.highlight}</p>}
-            <p className={styles.bubble}>{text}</p>
-            <p className={styles.meta}>실제 이용자 후기 · 원문 발췌 · 게시 동의 · <time dateTime={review.postedAt}>{postedMonth(review)} 블로그 게시</time></p>
-          </li>)}
-        </ul>
-        <p className={styles.note}>위 후기는 사람이 직접 진행한 네오 1:1 상담에 대한 것이에요. 지금의 마스터 상담은 계산 결과를 바탕으로 AI가 해설하며, 상담사가 결과마다 직접 답하는 방식은 아닙니다. 개인 경험에 따른 후기이며 결과를 보장하지 않습니다.</p>
+        <div>
+          <h3 className={styles.h3}>네오 1:1 상담 이용자 후기</h3>
+          <ul className={styles.neoReviews}>
+            {NEO_REVIEWS.map(({ review, text }) => <li key={review.id}>
+              {review.highlight && <p className={styles.pull} aria-hidden="true">{review.highlight}</p>}
+              <p className={styles.bubble}>{text}</p>
+              <p className={styles.meta}>실제 이용자 후기 · 원문 발췌 · 게시 동의 · <time dateTime={review.postedAt}>{postedMonth(review)} 블로그 게시</time></p>
+            </li>)}
+          </ul>
+          <p className={styles.note}>위 후기는 사람이 직접 진행한 네오 1:1 상담에 대한 것이에요. 지금의 마스터 상담은 계산 결과를 바탕으로 AI가 해설하며, 상담사가 결과마다 직접 답하는 방식은 아닙니다. 개인 경험에 따른 후기이며 결과를 보장하지 않습니다.</p>
+        </div>
       </div>
     </section>
 
     {/* 3. 실제 이용자 후기: 승인된 후기만 API 에서 그대로 불러온다(공용 렌더러 재사용). */}
-    <section className={`${styles.band} ${styles.paper}`} aria-labelledby="homeReviewsTitle">
+    <section className={`${styles.band} ${styles.paper} ${styles.reviews}`} aria-labelledby="homeReviewsTitle">
       <div className={styles.wrap}>
-        <h2 id="homeReviewsTitle" className={styles.h2}>먼저 받아 본 분들이<br />남긴 이야기예요.</h2>
-        <p className={styles.lead}>공개를 승인한 이용 후기를 고치지 않고 보여 드려요.</p>
+        <div className={styles.sectionHead}>
+          <p className={styles.kicker}>이용자 후기</p>
+          <h2 id="homeReviewsTitle" className={styles.h2}>먼저 받아 본 분들이<br />남긴 이야기예요.</h2>
+          <p className={styles.lead}>공개를 승인한 이용 후기를 고치지 않고 보여 드려요.</p>
+        </div>
         <div className={styles.reviewCols}>
           <div><p className={styles.colLabel}>연이 쪽 <small>넓게 읽기</small></p><HomePublicReviews service="ggulggul" /></div>
-          <div data-yn-night=""><p className={`${styles.colLabel} ${styles.colLabelYn}`}>영냥이 쪽 <small>깊게 읽기</small></p><HomePublicReviews service="yeongnyangi" /></div>
+          <div data-yn-night=""><p className={styles.colLabel}>영냥이 쪽 <small>깊게 읽기</small></p><HomePublicReviews service="yeongnyangi" /></div>
         </div>
       </div>
     </section>
 
     {/* 4. 연이는 넓게: 초융합 운세와 다섯 마스터(역할은 master-profiles 정본). */}
-    <section className={`${styles.band} ${styles.paper} ${styles.wide}`} aria-labelledby="homeWideTitle" data-cd-cross-sell="/">
+    <section className={`${styles.band} ${styles.night} ${styles.wide}`} aria-labelledby="homeWideTitle" data-cd-cross-sell="/">
       <div className={styles.wrap}>
         <div className={styles.wideHead}>
-          <div>
+          <div className={styles.sectionHead}>
+            <p className={styles.kicker}>연이의 운세 · 꽃정원</p>
             <h2 id="homeWideTitle" className={styles.h2}>연이는 <em>넓게</em> 읽어요.<br />여섯 체계를 겹쳐 내 흐름 전체를.</h2>
             <p className={styles.lead}>대표 상담 초융합 운세는 같은 생년월일시를 여섯 체계로 각각 계산하고, 체계마다 잘 보는 자리를 맡겨요. 한 체계에서 스쳐 간 이야기가 다른 체계에서 근거를 얻으면서 풀이가 한 겹씩 깊어져요.</p>
             <a className={styles.more} href="/fusion-fortune/">초융합 운세 구성 보기 <span aria-hidden="true">→</span></a>
@@ -195,8 +197,11 @@ export default function HomeLandingSections() {
     {/* 5. 영냥이는 깊게: 질문 → 주제별 7단계 목차 → 체계 → 깊이. */}
     <section className={`${styles.band} ${styles.yn}`} data-yn-night="" aria-labelledby="homeDeepTitle" data-cd-cross-sell="/">
       <div className={styles.wrap}>
-        <h2 id="homeDeepTitle" className={styles.h2}>영냥이는 <em>깊게</em> 읽어요.<br />마음에 걸린 질문 하나를 끝까지.</h2>
-        <p className={styles.lead}>질문을 먼저 읽고, 그 질문에 맞는 순서로 풀어요. 같은 돈 고민도 질문에 따라 목차가 달라져요.</p>
+        <div className={styles.sectionHead}>
+          <p className={styles.kicker}>생선 주면 운세 봐주는 영냥이</p>
+          <h2 id="homeDeepTitle" className={styles.h2}>영냥이는 <em>깊게</em> 읽어요.<br />마음에 걸린 질문 하나를 끝까지.</h2>
+          <p className={styles.lead}>질문을 먼저 읽고, 그 질문에 맞는 순서로 풀어요. 같은 돈 고민도 질문에 따라 목차가 달라져요.</p>
+        </div>
         <ol className={styles.flow}>
           <li><strong>질문 읽기</strong>일·돈·연애·관계처럼 질문이 어느 주제인지 먼저 가려요.</li>
           <li><strong>주제별 목차</strong>주제마다 다른 일곱 단계 목차로 짜요.</li>
@@ -223,25 +228,32 @@ export default function HomeLandingSections() {
       </div>
     </section>
 
-    {/* 6. 운세별 리포트: 목차·표/차트·예시 문장·보관함. 모바일에서 길어지지 않게 접어 둔다(JS 없음). */}
+    {/* 6. 운세별 리포트: 책의 차례처럼 한 줄씩. 펼치면 목차·표/차트·예시 문장·보관함(JS 없음). */}
     <section className={`${styles.band} ${styles.paper}`} aria-labelledby="homeReportsTitle" data-cd-cross-sell="/">
       <div className={styles.wrap}>
-        <h2 id="homeReportsTitle" className={styles.h2}>운세마다<br />한 권의 리포트로 받아요.</h2>
-        <p className={styles.lead}>펼쳐 보면 장 구성과 결과 화면의 표·차트, 실제 결과 문장을 미리 볼 수 있어요.</p>
+        <div className={styles.sectionHead}>
+          <p className={styles.kicker}>운세별 리포트</p>
+          <h2 id="homeReportsTitle" className={styles.h2}>운세마다<br />한 권의 리포트로 받아요.</h2>
+          <p className={styles.lead}>펼쳐 보면 장 구성과 결과 화면의 표·차트, 실제 결과 문장을 미리 볼 수 있어요.</p>
+        </div>
         <div className={styles.reportGroups}>
           <div>
             <h3 className={styles.groupTitle}>연이의 꽃정원 대표 상담</h3>
-            {REPORTS.map(({ id, cover, charts, archive }) => {
-              const item = sample(id);
-              return <Report key={id} item={item} cover={cover} charts={charts} archive={archive} outline={(item.guide?.outline || []).map((step) => step.title)} />;
-            })}
+            <div className={styles.reportList}>
+              {REPORTS.map(({ id, charts, archive }) => {
+                const item = sample(id);
+                return <Report key={id} item={item} charts={charts} archive={archive} outline={(item.guide?.outline || []).map((step) => step.title)} />;
+              })}
+            </div>
           </div>
           <div>
             <h3 className={styles.groupTitle}>영냥이 상담</h3>
-            {YN_REPORTS.map(({ id, cover, charts }) => {
-              const item = sample(id);
-              return <Report key={id} item={item} cover={cover} charts={charts} archive="library" outline={[...item.receives.split(" · "), "질문 주제에 맞춘 일곱 단계(고른 깊이만큼)"]} />;
-            })}
+            <div className={styles.reportList}>
+              {YN_REPORTS.map(({ id, charts }) => {
+                const item = sample(id);
+                return <Report key={id} item={item} charts={charts} archive="library" outline={[...item.receives.split(" · "), "질문 주제에 맞춘 일곱 단계(고른 깊이만큼)"]} />;
+              })}
+            </div>
           </div>
         </div>
         <div className={styles.archive}>
@@ -259,7 +271,8 @@ export default function HomeLandingSections() {
     {/* 7. 가볍게 먼저: 무료 진입. */}
     <section className={`${styles.band} ${styles.paper} ${styles.freeBand}`} aria-labelledby="homeFreeTitle" data-cd-cross-sell="/">
       <div className={`${styles.wrap} ${styles.split}`}>
-        <div>
+        <div className={styles.sectionHead}>
+          <p className={styles.kicker}>무료로 먼저</p>
           <h2 id="homeFreeTitle" className={styles.h2}>결제 없이 먼저<br />써 볼 수 있어요.</h2>
           <p className={styles.lead}>오늘의 운세와 만세력, 명반부터 가볍게 둘러보세요. 마스터 상담과 영냥이 상담은 유료예요.</p>
         </div>
