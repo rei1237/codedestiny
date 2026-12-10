@@ -14,6 +14,10 @@ function range(row:LifeTimingRow){
  return !row.end||row.start===row.end?row.start:`${row.start} – ${row.end}`;
 }
 
+// 이름 끝의 괄호 설명(예: "(만 27세, 대운수 8)")은 둘째 줄로 내린다 — 390px 에서 괄호 한가운데가 끊기지 않게.
+const splitLabel=(label:string):[string,string?]=>{const m=/^(.+?)\s*(\([^()]*\))$/.exec(label);return m?[m[1],m[2]]:[label];};
+function RowLabel({label}:{label:string}){const [main,sub]=splitLabel(label);return <><span>{main}</span>{sub&&<small className={styles.concordSub}>{sub}</small>}</>;}
+
 /** 저장된 장 가운데 처음 나오는 서로 다른 표만 둔다(교차 장 여섯 개가 같은 표를 되풀이하지 않게). */
 export function concordancePlacement(manifest:{id:string}[],saved:number,views:Record<string,LifeAccuracyView>|undefined,locale?:string){
  const out=new Map<number,LifeAccuracyView>();
@@ -49,11 +53,11 @@ export default function LifeTimingConcordance({view,id}:{view:LifeAccuracyView;i
    <ol>{rows.filter(r=>r.system===system).map((r,i)=>{
     const concord=shared.has(yearOf(r.start) ?? NaN);
     return <li key={`${r.kind}-${r.label}-${i}`} data-relation={r.relation||undefined} data-concord={concord||undefined}>
-     <span className={styles.concordLabel}>{r.label}{r.relation==='current'&&<em className={styles.nowBadge}>지금</em>}{r.relation==='next'&&<em className={styles.concordNext}>다음</em>}</span>
+     <span className={styles.concordLabel}>{r.relation==='current'&&<em className={styles.nowBadge}>지금</em>}{r.relation==='next'&&<em className={styles.concordNext}>다음</em>}<RowLabel label={r.label}/></span>
      <span className={styles.concordRange}>{range(r)}{r.approximate?` ${r.approximate}`:''}</span>
     </li>;})}</ol>
   </li>)}</ul>}
   {view.note&&<p className={styles.caption}>{view.note}</p>}
-  {missing.length>0&&<p className={styles.concordMissing}><b>{NO_CALCULATION}</b> {missing.map(([system])=>system).join(' · ')}</p>}
+  {missing.length>0&&<p className={styles.concordMissing}><b>{NO_CALCULATION}</b> {missing.map(([system])=><span key={system} className={styles.concordMissingChip}>– {system}</span>)}</p>}
  </section>;
 }

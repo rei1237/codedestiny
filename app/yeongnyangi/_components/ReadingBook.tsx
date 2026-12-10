@@ -17,7 +17,9 @@ import {spreadCards} from '../_lib/tarot-presentation-state';
 const TarotSpreadResult=dynamic(()=>import('./tarot/TarotSpreadReveal').then(module=>module.TarotSpreadResult),{ssr:false,loading:ReadingToolLoading});
 import BlockChartHints from './BlockChartHints';
 import QuestionMemo from './QuestionMemo';
-import {AtAGlance,AnswerTable,Interlude,KeyPoints,MascotBubble,SajuBoard,SceneArt,TimingTimeline,YearFocus} from './ReadingVisuals';
+import {AtAGlance,AnswerTable,ChapterEvidence,Interlude,KeyPoints,MascotBubble,SajuBoard,SceneArt,SystemConclusions,TimingTimeline,YearFocus} from './ReadingVisuals';
+import {chapterEvidence,comparisonIndex,systemConclusionRows} from '../_lib/chapter-evidence';
+import {localizedSystem} from '../_lib/consultation-locale-copy';
 import {expressionFor,interludes,isRichReading,sajuFacts,sceneArt,timingRows,yearFocus} from '../_lib/reading-visuals';
 import styles from './reading-v5.module.css';
 import {LIFE_CONSULTATION_VERSION} from '@/worker/yeongnyangi/fortune/life-consultation-contract';
@@ -65,6 +67,13 @@ export default memo(function ReadingBook({row}:{row:FortuneRecord}){
  // v3 tarot: the spread map sits between the core answer (chapter 1) and the per-position chapter.
  // Accuracy chapters (accuracyVersion) carry a read-time timing table; each distinct table shows once.
  const concordance=concordancePlacement(row.manifest,row.chapters.length,row.lifeAccuracy,row.locale);
+ // B3 (2026-12-10): chapter-head evidence chips and the per-system table read only the saved calculation snapshot; Korean books only.
+ const ko=!row.locale||row.locale==='ko',singleSystem=(row.product.systems?.length||0)<=1;
+ const compareAt=ko&&!singleSystem?comparisonIndex(row.manifest,row.chapters.length):-1;
+ const systemRows=compareAt>=0?systemConclusionRows(row.manifest,row.chapters,row.charts,title,row.lifeAccuracy?.[row.manifest[compareAt].id]?.status,id=>localizedSystem(id,'ko')):[];
+ const evidence=(index:number)=>{const spec=row.manifest[index];if(!ko||(index===compareAt&&systemRows.length>1))return [];
+  return chapterEvidence(row.charts,spec.id,spec.systems,singleSystem?{perDomain:3}:spec.systems?.length===1?{perDomain:3,core:true}:{});};
+ const position=Math.max(1,row.manifest.findIndex(c=>`chapter-${c.id}`===current)+1);
  const spreadMap=row.tarotSpread?spreadCards(row.tarotSpread,row.charts?.find(chart=>chart.domain==='tarot')):undefined;
  return <div className={styles.book} lang={row.locale || 'ko'}>
   {first&&<section className={styles.overview} aria-labelledby="reading-focus-title" data-reading-focus>
@@ -79,7 +88,8 @@ export default memo(function ReadingBook({row}:{row:FortuneRecord}){
     {firstAnswer.review&&<div className={styles.answerReview}><dt>{fusion&&(!row.locale||row.locale==='ko')?'판단을 바꿀 조건':answerCopy.review}</dt><dd>{firstAnswer.review}</dd></div>}
    </dl>:first.advice&&<div className={styles.focusAction}><h3>{copy.next}</h3><p>{first.advice}</p></div>}
   </section>}
-  <aside className={styles.navigation}><details open={open} onToggle={e=>setOpen(e.currentTarget.open)}><summary>{ask&&!fusion&&!lifeBook?answerCopy.answer:!row.chapters.length?copy.contents:`${copy.contents} · ${Math.max(1,row.manifest.findIndex(c=>`chapter-${c.id}`===current)+1)} / ${row.manifest.length}`}</summary>
+  <aside className={styles.navigation}><details open={open} onToggle={e=>setOpen(e.currentTarget.open)}><summary>{ask&&!fusion&&!lifeBook?answerCopy.answer:!row.chapters.length?copy.contents:<>{`${copy.contents} · ${position} / ${row.manifest.length}`}
+    {row.manifest.length>1&&<span className={styles.progress} data-reading-progress-bar aria-hidden="true"><i className={styles.progressSaved} style={{width:`${Math.min(100,row.chapters.length/row.manifest.length*100).toFixed(1)}%`}}/><i className={styles.progressAt} style={{width:`${(position/row.manifest.length*100).toFixed(1)}%`}}/></span>}</>}</summary>
    <nav aria-label={copy.contents}>{row.manifest.map((chapter,i)=>{
     const head=v7PartHead(row.manifest,i,row.locale)||(row.product.readingKind!=='single'&&(!row.locale||row.locale==='ko')?readingPartHeading(row.manifest,i):undefined);
      return <Fragment key={chapter.id}>{head&&<b className={styles.partHeading}>{head}</b>}<a href={available.has(chapter.id)?`#chapter-${chapter.id}`:'#reading-progress'} aria-current={current===`chapter-${chapter.id}`?'location':undefined}>{ask&&!fusion&&!lifeBook?'':`${i+1}. `}{title(i)}<span className={styles.chapterStatus}>{available.has(chapter.id)?journey.saved:recovery?journey.recovery:journey.preparing}</span></a></Fragment>;
@@ -91,6 +101,8 @@ export default memo(function ReadingBook({row}:{row:FortuneRecord}){
    {!!row.charts?.length&&<details className={styles.reference} data-reading-evidence onToggle={event=>{if(event.currentTarget.open)setEvidenceMounted(true);}}><summary>{chartCopy(row.locale).section}</summary>{evidenceMounted&&<ReadingCharts charts={row.charts} available={available} titles={Object.fromEntries(row.manifest.map((c,i)=>[c.id,title(i)]))} locale={row.locale}/>}</details>}
    {row.chapters.map((chapter,index)=><Fragment key={row.manifest[index].id}><article data-reading-chapter id={`chapter-${row.manifest[index].id}`} className={styles.chapter} tabIndex={-1}>
     <h2>{title(index)}</h2>{(index>0||!!firstAnswer)&&<p className={styles.chapterSummary}>{chapter.summary}</p>}
+    <ChapterEvidence chips={evidence(index)} showSystem={!singleSystem}/>
+    {index===compareAt&&<SystemConclusions rows={systemRows}/>}
     {(rich||index===0)&&!!chapter.highlights?.length&&<KeyPoints items={chapter.highlights} locale={row.locale}/>}
     {index===0&&years.length>0&&<YearFocus rows={years} expression="curious" locale={row.locale}/>}
     {index===timingAt&&!timingLate&&<TimingTimeline rows={timing} focus={focus} locale={row.locale}/>}

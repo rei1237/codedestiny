@@ -95,3 +95,42 @@
 .concordLabel .nowBadge{font-style:normal}
 .concordMissing{margin:1rem 0 0;color:var(--muted);font-size:.85rem;line-height:1.6}
 .concordMissing b{color:var(--gold);font-weight:600;margin-right:.35rem}
+/* B3 (2026-12-10) 장 머리 계산 근거 칩 — 글자와 테두리로 구분하고 색에만 기대지 않는다. */
+.evidence{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .5rem;margin:.6rem 0 1.1rem}
+.evidenceLabel{color:var(--muted);font-size:.8rem;font-weight:600;white-space:nowrap}
+.evidence ul{display:contents;list-style:none}
+.evidence li{display:inline-flex;align-items:baseline;gap:.3rem;padding:.2rem .65rem;border:1px solid var(--yn-line);border-radius:999px;background:var(--yn-night);font-size:.85rem;line-height:1.5;color:var(--ink);max-width:100%;flex-wrap:wrap;overflow-wrap:anywhere}
+.evidence li b{color:var(--gold);font-weight:700}
+.evidence li span{color:var(--muted)}
+.evidence li strong{font-weight:700;color:var(--ink)}
+/* 체계별로 본 요지 표 — 600px 이하에서는 행을 카드처럼 쌓아 가로 스크롤 없이 읽는다. */
+.systemTable th[scope=row]{width:9.5rem;min-width:9.5rem;color:var(--ink)}
+.systemName{display:block;color:var(--gold);font-weight:700}
+.systemTiming{display:block;margin-top:.2rem;white-space:nowrap;color:var(--muted);font-size:.78rem;font-weight:500;line-height:1.5}
+.systemTiming[data-timing=yes]{color:var(--ink)}
+.systemChips{list-style:none;margin:0;padding:0;display:grid;gap:.2rem;font-size:.88rem}
+.systemChips strong{color:var(--ink)}
+.systemNone{color:var(--muted);font-size:.85rem}
+.systemPoint{display:block;margin-top:.25rem;color:var(--ink);font-size:.92rem;line-height:1.7}
+@media(max-width:600px){
+ .systemTable thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .systemTable tr{display:grid;grid-template-columns:minmax(0,1fr);padding:.75rem 0;border-bottom:1px solid var(--yn-line)}
+ .systemTable tbody tr:last-child{border-bottom:0}
+ .systemTable :is(th,td){display:block;width:auto;padding:.2rem 0;border-bottom:0}
+ .systemTable th[scope=row]{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .6rem;width:auto;min-width:0}
+ .systemTable .systemTiming{margin-top:0}
+ .systemTable td[data-label]::before{content:attr(data-label);display:block;color:var(--muted);font-size:.75rem;font-weight:600}
+ .systemChips{display:flex;flex-wrap:wrap;gap:.2rem .8rem}
+}
+/* B3 시기 교차표 — 체계마다 카드로 묶고, 행은 어느 폭에서나 "배지·이름 / 기간" 두 줄로 맞춘다(1280 은 기간을 오른쪽 열로). */
+.concordSystem{padding:.75rem .85rem;border:1px solid var(--yn-line);border-radius:.8rem;background:var(--yn-night)}
+.concordSystem>strong{padding-bottom:.35rem;border-bottom:1px solid var(--yn-line)}
+.concordSystem li{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;gap:.1rem;padding:.6rem .55rem}
+.concordLabel{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .45rem}
+.concordLabel .nowBadge,.concordLabel .concordNext{order:-1;margin-left:0}
+.concordSub{flex-basis:100%;color:var(--muted);font-size:.82rem;line-height:1.5}
+.concordRange{font-variant-numeric:tabular-nums;font-size:.9rem}
+.concordNext{background:var(--yn-raised);border-color:var(--muted);color:var(--ink)}
+.concordMissing{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
+.concordMissingChip{padding:.05rem .55rem;border:1px dashed var(--muted);border-radius:999px;color:var(--ink);font-size:.8rem}
+@media(min-width:720px){.concordSystem li{grid-template-columns:minmax(0,1fr) auto;column-gap:1.2rem;align-items:baseline}.concordRange{text-align:right;white-space:nowrap}}

@@ -6,6 +6,8 @@ import {Divider,ElementIcon,Paw,ThemeIcon,elementColor} from './ReadingIcons';
 import styles from './reading-visuals.module.css';
 import SajuTombEvidence from './SajuTombEvidence';
 import type {SajuTombEvidence as TombEvidence} from '@/worker/yeongnyangi/fortune/charts';
+import type {EvidenceChip} from '../_lib/chapter-evidence';
+import {localizedSystem} from '../_lib/consultation-locale-copy';
 
 // Static presentation for long readings, drawn only from the saved chapters and calculation snapshot.
 export function AtAGlance({manifest,chapters,title,locale}:{manifest:ChapterSpec[];chapters:ChapterBody[];title:(i:number)=>string;locale?:ReadingLocale}){
@@ -114,4 +116,36 @@ export function Interlude({art}:{art:Art}){
 
 export function SceneArt({art}:{art:Scene}){
  return <figure className={styles.scene} aria-hidden="true"><img src={sceneSrc(art)} alt="" width={960} height={640} loading="lazy" decoding="async"/></figure>;
+}
+
+// 장 머리 "이 장의 계산 근거" 칩(B3). 값은 구매 때 저장된 계산 스냅숏에서 고른다(_lib/chapter-evidence.ts). 칩이 없으면 그리지 않는다.
+// 한국어 책에서만 쓴다 — 칩 머리말과 체계 이름은 아직 한국어 문구뿐이다.
+export function ChapterEvidence({chips,showSystem=true}:{chips:EvidenceChip[];showSystem?:boolean}){
+ if(!chips.length)return null;
+ return <div className={styles.evidence} data-chapter-evidence>
+  <span className={styles.evidenceLabel}>이 장의 계산 근거</span>
+  <ul aria-label="이 장의 계산 근거">{chips.map(chip=><li key={`${chip.domain}-${chip.label}`}>
+   {showSystem&&<b>{localizedSystem(chip.domain,'ko')}</b>}<span>{chip.label}</span> <strong lang={chip.domain==='saju'?'zh-Hant':undefined}>{chip.value}</strong>
+  </li>)}</ul>
+ </div>;
+}
+
+export interface SystemConclusionRow {domain:string;chapterId:string;title:string;point:string;chips:EvidenceChip[];timing?:string}
+// 체계 비교 장 머리의 "체계별로 본 요지" 표(B3). 행마다 그 체계 장의 저장된 요지와 계산 근거, 시기 계산 여부를 나란히 둔다.
+// 요지는 저장된 장의 첫 핵심 정리(없으면 요약) 그대로이며 본문에서 수치를 뽑아내지 않는다. 행이 둘 미만이면 그리지 않는다.
+export function SystemConclusions({rows}:{rows:SystemConclusionRow[]}){
+ if(rows.length<2)return null;
+ return <section className={styles.panel} aria-labelledby="reading-system-conclusions" data-system-conclusions>
+  <h3 id="reading-system-conclusions" className={styles.panelTitle}><Paw size={18}/>체계별로 본 요지</h3>
+  <p className={styles.caption}>체계마다 따로 읽은 장의 요지를 구매 당시 저장된 계산 근거와 나란히 놓았어. 요지를 누르면 그 장으로 가.</p>
+  <div className={styles.tableWrap}><table className={`${styles.table} ${styles.systemTable}`}>
+   <thead><tr><th scope="col">체계</th><th scope="col">계산 근거</th><th scope="col">요지</th></tr></thead>
+   <tbody>{rows.map(row=><tr key={row.domain}>
+    <th scope="row"><span className={styles.systemName}>{localizedSystem(row.domain,'ko')}</span>
+     {row.timing&&<span className={styles.systemTiming} data-timing={row.timing==='계산 있음'?'yes':'no'}>{row.timing==='계산 있음'?'● 시기 계산 있음':'– 시기 해당 계산 없음'}</span>}</th>
+    <td data-label="계산 근거">{row.chips.length?<ul className={styles.systemChips}>{row.chips.map(chip=><li key={chip.label}>{chip.label} <strong lang={chip.domain==='saju'?'zh-Hant':undefined}>{chip.value}</strong></li>)}</ul>:<span className={styles.systemNone}>저장된 계산 값 없음</span>}</td>
+    <td data-label="요지"><a href={`#chapter-${row.chapterId}`}>{row.title}</a><span className={styles.systemPoint}>{row.point}</span></td>
+   </tr>)}</tbody>
+  </table></div>
+ </section>;
 }

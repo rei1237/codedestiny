@@ -34,3 +34,8 @@
 .reference{border-bottom:1px solid var(--yn-line);margin-bottom:1rem}
 .reference>summary{cursor:pointer;min-height:48px;padding:.75rem 0;color:var(--gold);line-height:1.65;font-weight:600}
 .reference[open]{padding-bottom:1rem}
+/* B3 (2026-12-10) 목차 진행 막대 — 저장된 장(옅은 띠)과 지금 읽는 위치(금색)를 함께 보인다. 숫자 글자가 함께 있어 장식(aria-hidden)이다. */
+.progress{position:relative;display:block;height:4px;margin:.45rem 0 .1rem;border-radius:999px;background:var(--yn-deep);overflow:hidden}
+.progress i{position:absolute;inset:0 auto 0 0;border-radius:inherit}
+.progressSaved{background:color-mix(in srgb,var(--yn-line) 80%,var(--yn-ivory))}
+.progressAt{min-width:6px;background:var(--yn-gold);box-shadow:2px 0 0 var(--yn-deep)}
