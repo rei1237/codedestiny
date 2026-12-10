@@ -177,7 +177,7 @@ export default function HeukwolV3Result({ report, isCurrent = () => true }: { re
         <b>{y.year}</b><span>{y.grade}</span><small>{y.rank ? `${y.rank}순위` : y.cross ? `교차 ${y.cross}` : ' '}</small></li>)}</ol>
       <div className={styles.bands}>{(['사주 대운', '자미두수 대한'] as const).map(system => <div key={system} className={styles.bandRow}>
         <span className={styles.bandLabel}>{system}</span>
-        <div className={styles.bandTrack}>{decade.bands.filter(b => b.system === system).map(b => <span key={`${b.label}${b.from}`} style={{ left: `${((b.from - decade.from) / 10) * 100}%`, width: `${((b.to - b.from + 1) / 10) * 100}%` }}>{b.label} {b.from}~{b.to}</span>)}</div>
+        <div className={styles.bandTrack}>{decade.bands.filter(b => b.system === system).map(b => <span key={`${b.label}${b.from}`} style={{ left: `${((b.from - decade.from) / 10) * 100}%`, width: `${((b.to - b.from + 1) / 10) * 100}%` }}>{b.label} {b.from === b.to ? b.from : <>{b.from}~<wbr />{b.to}</>}</span>)}</div>
       </div>)}</div>
     </section>
 
