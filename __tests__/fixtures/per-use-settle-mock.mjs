@@ -13,7 +13,7 @@ export function withSettle(mod) {
       if (!decision?.allowed && proof?.proven === false) return denied;
       if (proof?.proven === null) return { allowed: null, source: "", reason: proof?.reason || "DB_DEGRADED" };
       if (!proof?.proven) return { allowed: false, source: "", reason: proof?.reason || "PAYMENT_REQUIRED" };
-      return { allowed: true, source: proof.source, reason: "", ...(proof.transactionId ? { transactionId: proof.transactionId } : {}), ...(proof.passRefund ? { passRefund: proof.passRefund } : {}) };
+      return { allowed: true, source: proof.source, reason: "", ...(proof.transactionId ? { transactionId: proof.transactionId } : {}), ...(proof.passRefund ? { passRefund: proof.passRefund } : {}), ...(proof.paymentRef ? { paymentRef: proof.paymentRef } : {}) };
     },
   };
 }

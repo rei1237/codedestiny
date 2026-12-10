@@ -349,6 +349,16 @@ describe("settlePerUseAccessDecision — 허용 판정은 차감 뒤에만 통�
       .resolves.toMatchObject({ allowed: false, reason: "MONTHLY_PASS_LIMIT_EXCEEDED" });
   });
 
+  // 2026-12-10: 정산 결과가 PG 참조를 버리면 이를 거쳐 원장을 여는 라우트(자미두수 심층)의 카드 주문이 실패 때 취소되지 않는다.
+  it("단건결제 증빙의 PG 결제 참조를 그대로 넘기고, 다른 증빙에는 싣지 않는다", async () => {
+    paymentFindOne.mockReturnValue(query({ _id: "pay-1", merchantUid: "cd-order-1", impUid: "pg-tx-1" }));
+    await expect(settle({ allowed: true, accessSource: "license_pass" })).resolves.toEqual({ allowed: true, source: "payment", reason: "",
+      transactionId: "pay-1", paymentRef: { merchantUid: "cd-order-1", impUid: "pg-tx-1" } });
+    paymentFindOne.mockReturnValue(query(null));
+    pointHistoryFindOne.mockReturnValue(query({ _id: "ph-1", merchantUid: "never-read", metadata: { requestId: REQUEST_ID } }));
+    await expect(settle({ allowed: true, accessSource: "license_pass" })).resolves.toEqual({ allowed: true, source: "coin", reason: "", transactionId: "ph-1" });
+  });
+
   it("🔴 DB 일시 장애는 거부가 아니라 판단 보류(null)다", async () => {
     paymentFindOne.mockImplementation(() => { throw transientError; });
     await expect(settle({ allowed: true, accessSource: "license_pass" })).resolves.toMatchObject({ allowed: null });
