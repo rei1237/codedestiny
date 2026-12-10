@@ -86,6 +86,12 @@ test('actual Fusion transient failure says it is retrying while an automatic ret
  }
 });
 
+test('actual Fusion thread stays visible with the retrying line while an automatic retry is pending',()=>{
+ const source=fs.readFileSync('app/fusion-fortune/FusionFortuneClient.tsx','utf8');
+ assert.match(source,/\{\(loading \|\| result \|\| failure \|\| autoRetrying\) && <section/);
+ assert.match(source,/autoRetrying && !loading\s*\?\s*copy\.threadSubAutoRetry/);
+});
+
 test('actual Fusion saved-result recovery honors native denial before foreground auto-resume',async()=>{
  for(const [status,retryable] of [[401,false],[403,false],[409,false],[502,true]]) {
   let failure,applied=false;

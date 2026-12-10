@@ -3147,7 +3147,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
 
     {/* 생성과 결과는 끊기지 않는 하나의 대화다. 진행 표시는 서버가 실제로 보낸 stage/compose
         이벤트에서만 오고, 결과 말풍선의 순차 등장은 진행 흉내가 아니라 등장 연출이다. */}
-    {(loading || result || failure) && <section
+    {(loading || result || failure || autoRetrying) && <section
       ref={threadRef}
       aria-label={copy.threadAriaLabel}
       className="relative z-[2] mx-auto mb-[26px] w-full max-w-[960px] overflow-clip rounded-[28px] border border-[rgba(200,177,235,0.27)] bg-[linear-gradient(145deg,rgba(24,19,48,0.94),rgba(13,11,29,0.97))] shadow-[0_24px_70px_rgba(0,0,0,0.3)]"
