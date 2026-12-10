@@ -183,7 +183,7 @@ test('timeout and validation failure share auto budget; simultaneous auto/manual
     .mockResolvedValueOnce({ report: { verified: false } });
   expect((await f.work()).state).toBe('queued');
   expect(f.row().generation.failure).toBe('timeout');
-  f.advance(61000);
+  f.advance(181000);
   expect((await f.work()).state).toBe('failed');
   expect(f.row().generation.failure).toBe('validation');
   await Promise.all([f.http('retry'), f.http('retry'), recoverNeoEducationOrders(f.env, f.deps)]);
@@ -484,7 +484,7 @@ test('measured generation runtime excludes retry wait and keeps recorded failure
   const f = await fixture(); await f.paid();
   f.deps.generate.mockImplementationOnce(async () => { f.advance(120); throw Object.assign(new Error('timeout'), { code: 'NEO_EDUCATION_PROVIDER_TIMEOUT' }); })
     .mockImplementationOnce(async () => { f.advance(230); return { report: { verified: true } }; });
-  await f.work(); f.advance(61000); await f.work();
+  await f.work(); f.advance(181000); await f.work();
   expect(f.row().generation).toMatchObject({ attempts: 2, measuredAttempts: 2, providerRuntimeMs: 350,
     runtimeComplete: true, metricsVersion: 1, failures: { timeout: 1 } });
 });

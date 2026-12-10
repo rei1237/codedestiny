@@ -8,7 +8,8 @@ import { NeoEducationOrder, neoEducationIdentity, neoEducationOrderId, neoEducat
   readNeoEducationDirectProof, assertNeoEducationOrderConsent } from './billing.js';
 import { generateNeoEducationReport, isSavedNeoEducationReport, sealNeoEducationReport } from './generation.ts';
 
-const AUTO_ATTEMPTS = 2, MAX_ATTEMPTS = 3, RETRY_MS = 60000, LEASE_MS = 600000;
+// RETRY_MS matches the shared consultation queue retry delay.
+const AUTO_ATTEMPTS = 2, MAX_ATTEMPTS = 3, RETRY_MS = 180000, LEASE_MS = 600000;
 const spec = { featureKey: PRODUCT.key };
 const preDelivery = ['queued', 'generating', 'validating', 'persisted', 'failed', 'processing_blocked'];
 const awaiting = ['awaiting_payment', 'funding_pending', 'cancelled_unpaid', 'consent_withdrawn'];
