@@ -49,7 +49,7 @@ next: 코디네이터 — 워크트리 브랜치를 main 에 ff 머지 → sync:
 - [x] 3-3 perf:home mobile 3회 중앙값(perf:lcp-budget 은 #cdhTitle 고정이라 사용 불가): Perf 60→61, FCP 4055→3081ms, LCP 6696→5631ms, TBT 21→26ms, CLS 0.170→0.238(최대 0.347), 요청 108→100, 전송 1278→981KB. LCP 요소는 전후 모두 .page 꽃무늬 배경 div.
 - [x] 3-4 SEO: title·description·canonical·robots·JSON-LD 4개 소스 diff 0(hreflang 0 은 base 와 동일), H1 1개(#webServiceTitle), H2 15, 내부 링크 62, img 24개 alt 누락 0. sitemap 원장 갱신.
 - [x] 3-5 캡처(scratchpad\impl-shots before/after1/after) + visual-checker 2회. 2회차: 지적 9건 중 7 FIXED, '·' 줄머리는 이후 수정, 리포트 h4 는 rose(165,46,84)/pearl 측정으로 AA. 전체 캡처의 빈 이미지는 빠른 스크롤 캡처 착시(천천히 스크롤 시 미완료 0).
-- [ ] 3-6 check:pre-push
+- [x] 3-6 check:pre-push (커밋된 트리, exit 0 — sitemap:check·seo-entity-registry·repo-hygiene PASS)
 
 ## 남은 위험(후속)
 - CLS 0.238: 원인은 기존과 같은 웹폰트 swap(Lighthouse '웹 폰트 로드'), 이동 요소는 히어로 두 갈래 목록. 근본 해결은 CodeDestinyBody/Rounded 의 metric 맞춘 fallback(@font-face size-adjust·ascent-override) — 전역 폰트 변경이라 별도 작업.
