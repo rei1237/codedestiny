@@ -152,6 +152,8 @@ const deepVerificationRules = [
   [/^worker\/lib\/refund-feature-alias\.js$/i, "환불 근거 기능 키 별칭"],
   [/^worker\/lib\/(paid-delivery-stuck|consultation-recovery-task)\.js$/i, "정체 자동 확정·복구 크론"],
   [/^worker\/lib\/paid-narrative-delivery\.js$/i, "서술형 공용 전달 엔진(실행 기록·환불 근거)"],
+  // 연이 뷰티 주문·환불 실행(2026-12-11). 실패 주문 자동 환불 크론이 PortOne 취소까지 가므로 전체 회귀를 돈다.
+  [/^worker\/yeoni-beauty\/(billing|refund|work)\.js$/i, "연이 뷰티 주문·환불·실패 자동 환불"],
 
   // ── 유료 기능 UI (정적 계약 테스트가 지키는 곳, preview 스모크는 게스트 경로만 두드린다)
   // 🔴 2026-08-22 실측: app/fusion-fortune/** 가 이 목록에도 paid-flow-gates.yml 트리거에도
@@ -348,6 +350,10 @@ export function selfTest() {
     ["worker/lib/paid-delivery-stuck.js", true],
     ["worker/lib/consultation-recovery-task.js", true],
     ["worker/lib/paid-narrative-delivery.js", true],
+    ["worker/yeoni-beauty/refund.js", true],
+    ["worker/yeoni-beauty/work.js", true],
+    ["worker/yeoni-beauty/billing.js", true],
+    ["worker/yeoni-beauty/letter-v3-copy.js", false],
     // 아래는 level=high 여도 전체 회귀까지는 필요 없다. 이 구분이 두 축의 요점이다.
     ["worker/routes/fortune-tea-house.js", false],
     ["worker/routes/ziwei-ai.js", false],
