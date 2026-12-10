@@ -154,3 +154,11 @@ PDF 는 전부 클라이언트 jsPDF 텍스트 조판이다(서버 생성 없음
 - 검증: node --test pdf-saju-appendix·yeongnyangi-pdf-charts·fusion-pdf-council-tables(5/5) + 기존 PDF 테스트 9파일 40/40 + verify-fusion-fortune-pdf PASS. check:fast(critical) EXIT=0(jest 538 suites/9666, node 6547 pass). 1차 typecheck 실패(add() kind 유니온) 고친 뒤 통과. 600s 타임아웃 래퍼로 돌리면 critical 이 중간에 잘린다(EXIT=124) — 래퍼 없이 백그라운드로.
 - 화면 검증: mock 결과를 NotoSansKR 로 실제 PDF 생성 → pdf.js 래스터 → visual-checker. 1차 MED 2건(연애 비책 둘째 표 캡션이 다음 쪽에 홀로, 출생 차트 태양·상승점 점 겹침) 수정 후 2차 PASS(HIGH/MED 0). 대비 본문 10.4:1 이상, 작은 글자 4.7:1 이상.
 - 후속(범위 밖): 연애 비책 체크리스트(actionSecrets, LLM 문장)는 PDF 에 없음. 영냥이 꼬리말 색(122,112,136) 대비 약 4.47:1 경계(기존).
+
+## 릴리스 검증 (2026-12-11, 재구현 없음)
+- 운영 SHA: web `/version.json`·API `/api/version` 모두 16e1a49eb9(정식 릴리스 48536842691, 이후 48578392680 은 target_sha=16e1a49 pages-only 재배포). 묶음 A·B 커밋 8개는 전부 운영에 포함됐다. 16e1a49..main 에 랜딩·PDF 파일 변경 0 → 랜딩·PDF 용 재배포 불필요.
+- 16e1a49..main(73d7887648) 은 결제·저장 결과(ziwei-deep·관계 경계 PG 참조 fd57f9666f·553d318bdf, 연이 뷰티 ea5a0e1393·e6f115aee2, PG 거절 카드 bfc2dec57b, resume requestId 95df4bc346, 환불 감사 971f9d6d93)와 초융합 v3·문서뿐이다. 이 문서의 승인으로 배포하지 않는다.
+- A 모바일(운영 URL, 쿠키 없음, Playwright msedge): 390/320 배너 62/78px, '카드 고르러 가기'·두 카드(CTA 이동 후) 겹침 0, href /ggulggul/·/yeongnyangi/, 연이 '무료 운세부터' 표시, Tab 순서 배너 summary→버튼 2→…→두 카드, Enter 로 안내 열기·닫기, 가로 넘침 0, 콘솔 오류 0, 동의 버튼 미클릭(쿠키 0). visual-checker PASS(LOW: 320 첫 화면에서 배너가 영냥이 행 하단 절반을 가림, 스크롤로 해소).
+- B PDF(mock): node PDF 테스트 9파일 pass, verify-fusion-fortune-pdf PASS, record-library jest 35/35(재열람 시 provider·계산·결제 쓰기 없음), 보관함 PDF 버튼 4종·FusionBookExtras 에 fetch·차감·생성 호출 0. 보관함 경로로 신(원국 있음 13쪽, 부록 2표)·구(원국 없음 12쪽, 부록 없음) 인생의 책 PDF 를 운영 글꼴로 생성 → 1~12쪽 픽셀 동일, 차례만 '계산 근거' 1줄 차이. 잘림·두부 글자 0. 한자 괄호는 stripPdfHanjaGloss 로 의도적으로 지워짐.
+- 후속(범위 밖, 보고만): 상담서 조언 줄이 '- ' 문자로 찍히고 장마다 조언 2줄만 있는 거의 빈 쪽이 생김(기존 동작).
+- 다음 행동: 없음. 운영 배포는 랜딩·PDF 기준으로 불필요. main 의 결제 변경 배포는 결제 담당 세션·사용자 결정.
