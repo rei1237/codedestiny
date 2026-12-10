@@ -35,6 +35,9 @@ const YEONGNYANGI = characters.find((character) => character.key === "yeongnyang
 // 영냥이 카드의 시작 가격은 결제 카탈로그(서버 가격표)의 고등어 질문 상담에서 읽는다. 숫자를 여기 적지 않는다.
 const YN_STARTER_PRICE = yeongnyangiProducts.find((product) => product.id === "saju_mackerel").priceKRW;
 const YN_STARTER_LABEL = YN_STARTER_PRICE % 10000 === 0 ? `${YN_STARTER_PRICE / 10000}만 원부터` : `${YN_STARTER_PRICE.toLocaleString("ko-KR")}원부터`;
+// 연이 카드의 보조 줄. /ggulggul/ 에는 오늘의 운세·꿈해몽·타로 등 무료 운세가 실제로 있다(js/core/service-registry.js 의 price: "무료").
+// 영냥이 카드의 시작 가격 줄과 높이를 맞추려고 둔 사실 문구이며 가격 값이 아니다.
+const YEONI_STARTER_LABEL = "무료 운세부터";
 const HOME_TITLE = "꿀꿀 운세 | 사주·타로·자미두수 운세 상담";
 const HOME_DESCRIPTION = "꿀꿀 운세는 명리학자 박병하(네오)가 만든 운세 서비스예요. 사주·궁합·타로·자미두수를 살펴보고, 고민은 영냥이 상담에서 챕터별로 읽어 보세요.";
 // summary_large_image 카드라 1200×630 공유 이미지를 쓴다. 정적 홈 셸(index.html)과 같은 그림이다.
@@ -72,7 +75,7 @@ export const metadata = {
 // 두 상담가의 역할과 실제 진입을 한 링크로 묶는다.
 // /ggulggul/ 은 Next RSC 페이로드가 없는 정적 셸이라 next/link 대신 <a> 로 연다(external).
 const CARDS = [
-  { key: "yeoni", className: "yeoniCard", art: "yeoni", name: "꽃돼지 꿀꿀운세", href: service.appEntryPath, external: true, webName: "연이의 운세 · 꽃정원", webEyebrow: `${service.name} · 꽃돼지 연이`, webTagLead: "넓게 읽어요.", tag: "사주와 여러 운세로 내 흐름 전체를", nativeTag: "사주·타로부터 주제별 운세와 상담을 골라보세요.", action: "꿀꿀운세 들어가기", webAction: `${service.name} 카드 뽑기` },
+  { key: "yeoni", className: "yeoniCard", art: "yeoni", name: "꽃돼지 꿀꿀운세", href: service.appEntryPath, external: true, webName: "연이의 운세\u00a0· 꽃정원", webEyebrow: `${service.name} · 꽃돼지 연이`, webTagLead: "넓게 읽어요.", tag: "사주와 여러 운세로 내 흐름 전체를", webPrice: YEONI_STARTER_LABEL, nativeTag: "사주·타로부터 주제별 운세와 상담을 골라보세요.", action: "꿀꿀운세 들어가기", webAction: `${service.name} 카드 뽑기` },
   { key: "yn", className: "ynCard", art: "yeongnyangi", name: YEONGNYANGI.serviceName, href: YEONGNYANGI.path, webName: YEONGNYANGI.name, webEyebrow: "생선 주면 운세 봐주는", webTagLead: "깊게 읽어요.", tag: "마음에 걸린 질문 하나를 끝까지", webPrice: YN_STARTER_LABEL, nativeTag: "궁금한 질문과 상황을 중심으로 깊이 살펴보세요.", action: "영냥이 만나기", webAction: "영냥이 카드 뽑기", night: true },
 ];
 const CARD_ART_SIZES = "(min-width: 800px) 306px, (min-width: 641px) 38vw, 42vw";
