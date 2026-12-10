@@ -110,7 +110,7 @@ export default function HomeLandingSections() {
           <p className={styles.eyebrow}>{RECORD_LEAD}</p>
           <h1 id="webServiceTitle" tabIndex={-1} className={styles.h1}>그 명리학자가 <span className={styles.nowrap}>만든 운세,</span><br /><em>꿀꿀 운세</em></h1>
           <p className={styles.heroLead}>연이는 <em>넓게</em>, 영냥이는 <em>깊게</em> 읽어요.</p>
-          <p className={styles.record}>{founder.byline} <span aria-hidden="true">·</span> <Link href={trustRecordCopy.href} prefetch={false}>{trustRecordCopy.link}</Link></p>
+          <p className={styles.record}>{founder.byline}<span aria-hidden="true"> ·</span> <span className={styles.nowrap}><Link href={trustRecordCopy.href} prefetch={false}>{trustRecordCopy.link}</Link></span></p>
         </div>
         <div className={styles.heroWays}>
           <ul className={styles.ways} aria-label="두 공간">
@@ -119,7 +119,7 @@ export default function HomeLandingSections() {
               <img src="/images/home/illustrated/yeoni-brand-96.webp" width={96} height={96} alt="" decoding="async" />
               <span><small>넓게 읽기</small><strong>연이의 운세 · 꽃정원</strong>사주와 여러 운세로 내 흐름 전체를</span>
             </li>
-            <li className={styles.ynWay}>
+            <li className={styles.ynWay} data-yn-night="">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/assets/yeongnyangi/original/avatar.webp" width={112} height={86} alt="" decoding="async" />
               <span><small>깊게 읽기</small><strong>생선 주면 운세 봐주는 영냥이</strong>마음에 걸린 질문 하나를 끝까지</span>
@@ -162,7 +162,7 @@ export default function HomeLandingSections() {
         <p className={styles.lead}>공개를 승인한 이용 후기를 고치지 않고 보여 드려요.</p>
         <div className={styles.reviewCols}>
           <div><p className={styles.colLabel}>연이 쪽 <small>넓게 읽기</small></p><HomePublicReviews service="ggulggul" /></div>
-          <div><p className={`${styles.colLabel} ${styles.colLabelYn}`}>영냥이 쪽 <small>깊게 읽기</small></p><HomePublicReviews service="yeongnyangi" /></div>
+          <div data-yn-night=""><p className={`${styles.colLabel} ${styles.colLabelYn}`}>영냥이 쪽 <small>깊게 읽기</small></p><HomePublicReviews service="yeongnyangi" /></div>
         </div>
       </div>
     </section>
@@ -193,7 +193,7 @@ export default function HomeLandingSections() {
     </section>
 
     {/* 5. 영냥이는 깊게: 질문 → 주제별 7단계 목차 → 체계 → 깊이. */}
-    <section className={`${styles.band} ${styles.yn}`} aria-labelledby="homeDeepTitle" data-cd-cross-sell="/">
+    <section className={`${styles.band} ${styles.yn}`} data-yn-night="" aria-labelledby="homeDeepTitle" data-cd-cross-sell="/">
       <div className={styles.wrap}>
         <h2 id="homeDeepTitle" className={styles.h2}>영냥이는 <em>깊게</em> 읽어요.<br />마음에 걸린 질문 하나를 끝까지.</h2>
         <p className={styles.lead}>질문을 먼저 읽고, 그 질문에 맞는 순서로 풀어요. 같은 돈 고민도 질문에 따라 목차가 달라져요.</p>

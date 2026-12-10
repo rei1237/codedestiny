@@ -119,6 +119,11 @@ export function optimizeNextHomeStyles(directory) {
     // Consent reads browser storage after hydration and can appear before any
     // interaction. Its fixed positioning prevents it from shifting the home.
     classes.add('AnalyticsConsent_*');
+    // Public reviews (js/public-reviews.mjs) also draw their letters after hydration.
+    // Keep every rule of their sheet, or stars and thumbnails stack until the first tap.
+    if (classes.has('cd-public-reviews')) {
+      for (const name of ['cd-public-reviews_*', 'cd-review-feature', 'cd-review-destination']) classes.add(name);
+    }
     // The popular TOP5 skeleton is server-rendered, but its ranked rows and
     // their copy arrive after hydration. Keep the whole block and its glyphs.
     const popularTop5 = classes.has('cd-pop5');

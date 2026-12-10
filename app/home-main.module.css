@@ -456,10 +456,16 @@
   transition: opacity 240ms ease-out, background-position 1100ms cubic-bezier(.22, 1, .36, 1);
 }
 .page .entrySpread .card:is(:hover, :focus-within) .cardFoil::after { opacity: 1; background-position: -30% 0; }
+.page .entrySpread .card:has(a:focus-visible) { outline: 2px solid var(--cd-yehwa-champagne); outline-offset: 4px; }
+.page .entrySpread .ynCard:has(a:focus-visible) { outline-color: var(--yn-gold); }
 .page .entrySpread .card:is(:hover, :focus-within) { z-index: 3; transform: translateY(-10px) rotate(0); box-shadow: 0 0 0 1px var(--cd-yehwa-champagne), 0 28px 48px -22px var(--yn-deep), 0 0 64px -10px color-mix(in srgb, var(--cd-yehwa-champagne) 42%, transparent); }
 .page .entrySpread .ynCard:is(:hover, :focus-within) { box-shadow: 0 0 0 1px var(--yn-gold), 0 28px 48px -22px var(--yn-deep), 0 0 64px -10px color-mix(in srgb, var(--yn-gold) 38%, transparent); }
 .page .entrySpread .card:has(.cardLink:active), .page .entrySpread .card:active { transform: translateY(-4px) rotate(0) scale(.985); transition-duration: 120ms; }
 @media (min-width: 641px) { .entrySpread { padding-block: 96px 104px; } }
+/* 기존 미세 호버(-2px, 위 hover 미디어 블록)보다 뒤·더 구체적으로 두어 카드가 제대로 들린다. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .page .entrySpread .deck:not([data-selecting]) .card:hover:not([data-hovered]):not([data-pressed]):not([data-selected]) { transform: translateY(-12px) rotate(0); }
+}
 @media (prefers-reduced-motion: reduce) {
   .page .entrySpread .card, .page .entrySpread .cardFoil::after { transition: none; }
   .page .entrySpread .card:is(:hover, :focus-within), .page .entrySpread .card:active, .page .entrySpread .card:has(.cardLink:active) { transform: rotate(var(--hm-card-angle)); }
