@@ -6,7 +6,7 @@ import { jest } from '@jest/globals';
 const timeoutPolicy = jest.requireActual('../../worker/lib/sync-llm-timeout.js');
 jest.unstable_mockModule('../../worker/lib/sync-llm-timeout.js', () => ({ ...timeoutPolicy, PAID_LLM_PARTS_PER_REQUEST: 4 }));
 
-let settleStuck, route, resumeOnServer, bindNative, nativeRecovery, docs, provider, accessMode, revoked, userId, fault, lost, fetchBlock, refunds, closes, executionMetadata, refundOutcome, webVerifications;
+let settleStuck, route, resumeOnServer, bindNative, nativeRecovery, docs, provider, accessMode, revoked, userId, fault, lost, fetchBlock, refunds, closes, executionMetadata, refundOutcome, webVerifications, executionInput, proofRef;
 const user='64b7f2a1c3d4e5f601234567';
 const clone=value=>structuredClone(value);
 const get=(doc,key)=>key.split('.').reduce((value,key)=>value?.[key],doc);
@@ -35,12 +35,12 @@ beforeAll(async()=>{
  const db=await import('../../worker/lib/db.js'),auth=await import('../../worker/lib/auth.js'),models=await import('../../worker/lib/models.js'),structured=await import('../../worker/lib/structured-consultation.js');
  jest.unstable_mockModule('../../worker/lib/db.js',()=>({...db,connectDb:async()=>{}}));
  jest.unstable_mockModule('../../worker/lib/auth.js',()=>({...auth,getOptionalUserFromRequest:async()=>({userId})}));
- jest.unstable_mockModule('../../worker/lib/nakshatra-paid-access.js',()=>withSettle({verifyPerUsePayment:async()=>{webVerifications++;return {proven:true,source:accessMode,...(accessMode==='pass'?{passRefund:docs.length?undefined:{cycleKey:'2026-10-01',cost:300}}:{transactionId:'original-'+accessMode})};}}));
+ jest.unstable_mockModule('../../worker/lib/nakshatra-paid-access.js',()=>withSettle({verifyPerUsePayment:async()=>{webVerifications++;return {proven:true,source:accessMode,...(accessMode==='pass'?{passRefund:docs.length?undefined:{cycleKey:'2026-10-01',cost:300}}:{transactionId:'original-'+accessMode}),...(proofRef?{paymentRef:proofRef}:{})};}}));
  jest.unstable_mockModule('../../worker/lib/models.js',()=>({...models,RelationshipBoundaryTest:model,
   PaidExecutionRecord:{findOne:()=>query(revoked?{}:null)},Payment:{findOne:()=>query(null)},PointHistory:{findOne:()=>query(null)},MonthlyCreditLedger:{findOne:()=>query(null)},
  }));
  jest.unstable_mockModule('../../worker/lib/structured-consultation.js',()=>({...structured,callGeminiJsonWithRetry:(...args)=>provider(...args)}));
- jest.unstable_mockModule('../../worker/lib/service-execution-task.js',()=>({startServiceExecution:async(_env,_user,input)=>{executionMetadata=input.metadata;return {};},completeServiceExecution:async()=>{expect(docs[0].status).toBe('completed');closes++;},failServiceExecution:async()=>{expect(docs[0].status).toBe('generation_failed');refunds++;return refundOutcome;}}));
+ jest.unstable_mockModule('../../worker/lib/service-execution-task.js',()=>({startServiceExecution:async(_env,_user,input)=>{executionMetadata=input.metadata;executionInput=input;return {};},completeServiceExecution:async()=>{expect(docs[0].status).toBe('completed');closes++;},failServiceExecution:async()=>{expect(docs[0].status).toBe('generation_failed');refunds++;return refundOutcome;}}));
  jest.unstable_mockModule('../../worker/toss/native-relationship.js',()=>({bindNativeRelationshipRecovery:(...args)=>nativeRecovery(...args)}));
  ({handleRelationshipBoundaryTestRoutes:route,resumeConsultationOnServer:resumeOnServer,settleStuckDelivery:settleStuck}=await import('../../worker/routes/relationship-boundary-test.js'));
  ({bindNativeTossRequest:bindNative}=await import('../../worker/toss/native-context.js'));
@@ -50,7 +50,7 @@ const REFUNDED_OUTCOME={ok:true,status:200,idempotent:false,execution:{status:"r
 const FAILED_OUTCOME={ok:true,status:202,idempotent:false,execution:{status:"failed",refundStatus:"refund_failed"},settlement:{ok:false,status:"failed"}};
 const ALREADY_REFUNDED_OUTCOME={ok:true,status:200,idempotent:true,execution:{status:"refunded",refundStatus:"refunded"}};
 const HELD_OUTCOME={ok:true,status:202,idempotent:false,execution:{status:"pending",refundStatus:"pending"},settlement:{ok:true,status:"pending",deferred:true}};
-beforeEach(()=>{docs=[];accessMode='pass';revoked=false;userId=user;fault=null;lost=false;refunds=0;closes=0;executionMetadata=null;refundOutcome=REFUNDED_OUTCOME;webVerifications=0;nativeRecovery=async()=>{throw new Error('native recovery evidence required');};
+beforeEach(()=>{docs=[];accessMode='pass';revoked=false;userId=user;fault=null;lost=false;refunds=0;closes=0;executionMetadata=null;refundOutcome=REFUNDED_OUTCOME;webVerifications=0;executionInput=null;proofRef=null;nativeRecovery=async()=>{throw new Error('native recovery evidence required');};
  provider=jest.fn(async(_env,prompt,options)=>{
   expect(options.timeoutMs).toBe(45000);expect(options.attempts).toBe(1);expect(options.fallbackToWorkersAI).toBe(false);
   const evidenceHash=prompt.match(/evidenceHash[":\s]+([a-f0-9]{64})/)[1];
@@ -175,6 +175,14 @@ test('pass evidence survives separate requests without a payment transaction id'
  expect(executionMetadata.passRefund).toEqual({cycleKey:'2026-10-01',cost:300});
  expect((await response.json()).refunded).toBe(true);expect(refunds).toBe(1);
  await resume();expect(refunds).toBe(1);
+});
+// 2026-12-10: 카드 주문의 실행 원장에 PG 참조가 없어 생성 실패 때 카드 취소(runPaymentCancel)가 결제를 못 찾고 refund_failed 로 굳었다(흑월 d9e3367bb2 와 같은 결함).
+// 참조는 카드·간편결제 증빙에만 싣는다. 다른 증빙에 참조가 섞여 와도 원장 모양은 그대로다.
+test.each([['payment',true],['pass',false],['monthly',false],['single',false]])('%s proof carries the PG reference to the ledger only for card payments',async(mode,card)=>{
+ accessMode=mode;proofRef={merchantUid:'cd-order-rbt-1',impUid:'pg-tx-rbt-1'};
+ await start();
+ expect(executionInput).not.toBeNull();
+ if(card)expect(executionInput.payment).toEqual(proofRef);else expect(executionInput).not.toHaveProperty('payment');
 });
 test('unsuccessful settlement is never reported as refunded',async()=>{
  refundOutcome=FAILED_OUTCOME;

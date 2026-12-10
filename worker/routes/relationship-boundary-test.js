@@ -218,11 +218,13 @@ async function handlePrepare(request, env) {
 // 형태는 human-design-report.js:230-275 와 같다(같은 verifyPerUsePayment 입력).
 const executionKeyOf = (requestId) => `${FEATURE_KEY}:${requestId}`;
 
-async function openRefundableExecution(env, userId, requestId, sessionId, transactionId, passRefund) {
+// paymentRef: 카드·간편결제 증빙의 PG 결제 참조. 원장에 있어야 실패 확정 때 runPaymentCancel 이 결제를 찾는다($setOnInsert, 새 원장만).
+async function openRefundableExecution(env, userId, requestId, sessionId, transactionId, passRefund, paymentRef) {
   if (!transactionId && !passRefund) return;
   await startServiceExecution(env, userId, {
     executionKey: executionKeyOf(requestId), requestId: executionKeyOf(requestId),
     featureKey: FEATURE_KEY, cost: COST, sourceTransactionId: transactionId,
+    ...(paymentRef ? { payment: paymentRef } : {}),
     reportId: sessionId, reportType: FEATURE_KEY, idempotencyKey: requestId,
     metadata: { featureKey: FEATURE_KEY, reportId: sessionId, ...(passRefund ? { passRefund } : {}) },
   }).catch((error) => { console.warn("[relationship-boundary-test] execution open failed", clean(error?.message || error, 200)); });
