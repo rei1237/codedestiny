@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-10
-next: B3 — 영냥이 ReadingBook 시각 요약(기존 ReadingVisuals·LifeTimingConcordance 재사용)
+next: C — 머지·check:pre-push·push·main CI 1회 확인, SEO 영향 기록, status done, 워크트리 배수, 캡처·임시 파일 삭제
 ---
 
 # 초융합 약한 장 보정 + 영냥이·초융합 결과 가독성(차트·표·이미지)
@@ -109,8 +109,8 @@ next: B3 — 영냥이 ReadingBook 시각 요약(기존 ReadingVisuals·LifeTimi
 - [x] A2 보정 구현 + 오타 교정 + 단위 테스트 + mock 검증 + 원가 문서 B9 → 커밋(원가 상한 불변)
 - [x] B1 기존 시각 컴포넌트·데이터 인벤토리(어떤 결정적 값이 결과 객체에 저장돼 있는지) → 이 문서에 표로 기록
 - [x] B2 초융합 결과 시각 요약 구현 + 390/1280 전후 캡처·visual-checker → 커밋
-- [ ] B3 영냥이 ReadingBook 시각 요약 구현 + 캡처·visual-checker → 커밋
-- [ ] B4 PDF 표 확인
+- [x] B3 영냥이 ReadingBook 시각 요약 구현 + 캡처·visual-checker → 커밋
+- [x] B4 PDF 표 확인
 - [ ] C 머지·check:pre-push·push·main CI 1회 확인, SEO 영향 기록, 이 문서 status: done, 워크트리 배수(다른 체크아웃에서 `npm run worktree:remove -- 'D:\Development\codedestiny-worktrees\change-20261210-164937'`), 캡처·임시 파일 삭제
 
 ## 결과 기록
@@ -188,3 +188,24 @@ next: B3 — 영냥이 ReadingBook 시각 요약(기존 ReadingVisuals·LifeTimi
 - 남긴 저위험: 1280 표의 "– 근거 없음" 칩이 두 줄로 꺾인다(띄어쓰기에서 꺾여 읽기는 된다). 표 칩에 nowrap 을 다시 걸면 7열이 548px 를 넘어 가로 스크롤이 생기므로 그대로 뒀다. 사주 장 상징 이미지가 alt 만 보이는 빈 박스인 것은 변경 전과 같다(범위 밖).
 - 검증: `node --test __tests__/ui/fusion-council-ui.test.mjs` 8/8, `fusion-fortune.static`·`fusion-value-preview.static` 25/25, `verify-fusion-fortune-stage-flow` PASS, `npm run typecheck` 오류 0, 변경 파일 eslint 오류 0(기존 `<img>` 경고 1), `npm run test:jest` 538 suites·9,670 tests 통과(1 skipped), `node scripts/check-changed.mjs --profile=fast --skip-build`(critical 자동 승격) exit 0. 과금 LLM 호출 0.
 - 캡처(보고용 9장, git 무시 경로): `.tmp/captures/readability/` — before/after-390-top, after-390-glance, before/after-390-timeline, after-390-career-head, before/after-1280-matrix, after-1280-saju-head. C 단계에서 지운다.
+
+### B3 영냥이 ReadingBook 시각 요약 (2026-12-10) — 커밋 `ae27d96e22`, sitemap 서명 `2fa63d6081`(미push)
+- 새 파일 `app/yeongnyangi/_lib/chapter-evidence.ts`: `chapterEvidence`(장에 연결된 저장 차트 그룹 `chapterIds` 에서 체계마다 근거 하나. 여러 체계 장은 이 장에 좁게 연결된 그룹 먼저, 한 체계 장은 중심 근거 먼저(일주·명궁·본명숙·라그나·태양·현재 카드). 시기 그룹·오행 분포·점성 각(두 행성 사이)·빈 자미 궁은 제외, 타로 역방향 표기), `comparisonIndex`, `systemConclusionRows`, `timingStatusLabel`.
+- `ReadingVisuals.tsx`: (a) `ChapterEvidence`(장 제목·요약 아래 "이 장의 계산 근거" 칩, 단품은 체계 이름 생략·최대 3개), (c) `SystemConclusions`(체계 비교 장 `*-comparison` 머리의 "체계별로 본 요지" 표: 체계·시기 계산 여부(●/–)·계산 근거·요지(그 체계 첫 장의 highlights[0] 또는 summary, 장 링크). 600px 이하에서 카드형으로 쌓음. 행이 2개 미만이면 숨김). 그 장에서는 칩 대신 표만 보인다.
+- `LifeTimingConcordance.tsx`: (b) 체계별 카드, 행은 "지금/다음 배지+이름 / 괄호 설명(둘째 줄) / 기간"으로 통일, 720px 이상은 기간 오른쪽 열. "다음" 배지 채움·테두리 강화, 해당 계산 없음 체계는 점선 칩. 기존 `<li data-relation…>` 구조와 테스트는 유지.
+- `ReadingBook.tsx`: (d) 목차 요약 아래 4px 진행 막대(`data-reading-progress-bar`, aria-hidden: 저장된 장 띠 + 금색 현재 위치). 칩·표는 한국어 책에서만(문구가 한국어뿐), 차트가 없으면(상징 상담·환불) 자동으로 숨김. 저장 데이터·매니페스트는 건드리지 않는다.
+- 영냥이 이미지: 새 이미지 없음(기존 Paw 아이콘만).
+- 테스트: 새 `__tests__/ui/yeongnyangi-reading-evidence.test.mjs`(4개: 칩 선택 규칙, 요지 표 행·빈 표 숨김, ReadingBook 한국어 한정·진행 막대 aria-hidden 배선, B4 PDF 비캡처).
+- 화면 검수: mock 주문을 `scripts/yeongnyangi-life-live.mjs` 사본(mock, 과금 0)으로 만들고 `presentFortune` 출력을 `scripts/lib/yeongnyangi-mobile-payment.mjs` `fixtures()` 의 `/api/yeongnyangi/requests/:id` 응답으로 넣어 `/yeongnyangi/result/?id=…` 를 열었다(로컬 `next dev -p 3217`, headed Chrome). 오마카세 fusion_all(45장)·모둠 fusion_saju_ziwei(35장)·단품 saju_salmon(8장) × 390·1280. 문서 가로 넘침 6경우 모두 0. 정확도 플래그는 그 스크립트 프로세스 안에서만 켰다(운영 OFF 그대로).
+- visual-checker(3회): 1회차(변경 전) — 근거가 장 머리에 없음, 시기표 괄호 중간 줄바꿈·배지 위치 들쭉날쭉, "다음" 배지 테두리 3.00:1, 목차 진행 표시 없음. 2회차(변경 후) — 넘침 없음, 칩 글자 10.5~15:1, 테두리 3.21:1, 시기표 정렬 통일, 요지 표 390 카드형 통과. 미달 2건(진행 띠 2.96:1, 점선 칩 2.73:1)과 1280 상태 문구 꺾임 → 띠 `color-mix(--yn-line 80%, --yn-ivory)`, 점선 `--muted`, 첫 열 9.5rem·nowrap, 칩 `max-width:100%`. 3회차 — 띠 4.39:1, 점선 9.45:1, 1280 상태 한 줄, 칩 넘침 없음. 금색 위치 대 띠 2.38:1 → 금색 끝에 `--yn-deep` 2px 경계를 넣었다(재캡처 판정은 안 함).
+- 캡처(보고용 12장): `.tmp/captures/readability/yn-{before,after}-*.png`. C 단계에서 지운다.
+- 검증: 관련 node 테스트(`yeongnyangi-reading-evidence` 4, `yeongnyangi-reading-invariance`·`yeongnyangi-life-accuracy` 포함 28/28, result-focus·question-flow·memo·tarot-order 32/32), `npm run typecheck` 0, 변경 파일 eslint 오류 0(경고 6은 기존 `<img>`, 변경 전과 동일), `npm run test:jest` 538 suites·9,673 tests 통과(1 skipped), `npm run sitemap:check` 처음 FAIL(드리프트: 영냥이 로케일 경로 + 머지로 들어온 fortune-tea-house·heukwol 등) → `sitemap:generate` 후 통과, 별도 커밋. check:fast 는 아래 B4 줄.
+- SEO: `/yeongnyangi/result/` 는 로그인·결제 뒤 클라이언트 렌더라 공개 색인 본문·메타·링크 영향 없음. sitemap 은 소스 서명만 갱신.
+- 남은 위험·미검증: 진행 막대의 "저장 안 된 장이 섞인" 상태는 캡처하지 못했다(부분 저장 fixture 가 다른 화면으로 이어짐). 칩은 한국어 책만이라 외국어 책은 변경 없음. 실제 운영 주문의 블록 앵커(BlockChartHints)와 칩이 같은 값을 두 번 보일 수 있다(장 머리 요약 vs 소절 강조, 의도된 중복).
+
+### B4 PDF 표 확인 (2026-12-10)
+- 영냥이 PDF(`lib/pdf/export-yeongnyangi-report-pdf.ts`·`yeongnyangi-report-plan.ts`)는 저장된 행 데이터로 jsPDF 에 직접 조판한다. 화면 캡처(html2canvas·querySelector)가 없어 B3 칩·요지 표·진행 막대가 섞일 경로가 없다. 저장 차트 표는 `drawGridTable` 텍스트 격자로 나간다(origin/main `bd01060d5c`·`65dd3b40b4`). 체계 요지는 기존 부록 "체계별 핵심 해석 비교"가 텍스트로 싣는다.
+- 초융합 PDF(`export-fusion-report-pdf.ts` + `fusion-report-plan.js`)도 데이터 조판이다. 합의·시기 표는 origin/main `f6df16e4e7` 가 텍스트 표로 넣었다. B2 의 CouncilGlance·SystemEvidenceChips·DomainAgreementStrip 은 `!exporting` 에서만 그리고 `data-fusion-pdf-section` 밖이라 글꼴 실패 때의 html2canvas 대체 경로(`captureTargets: [data-fusion-pdf-section]`)에도 들어가지 않는다.
+- 테스트: `fusion-pdf-council-tables` 1, `yeongnyangi-pdf-charts` 1, `yeongnyangi-report-pdf-export` 2, `yeongnyangi-pdf-lifecycle.behavior` 4, `fusion-council-ui` 8 모두 통과. 새 테스트에 "영냥이 PDF 는 화면을 캡처하지 않는다" 가드를 더했다.
+- check:fast: `node scripts/check-changed.mjs --profile=fast --skip-build --base=459ea390f1`(main 머지 포함 범위라 critical 자동 승격, 전체 jest 538 suites·9,673 tests 포함) exit 0. 과금 LLM 호출 0, 실결제 0.
+
