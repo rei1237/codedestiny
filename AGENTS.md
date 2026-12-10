@@ -39,3 +39,5 @@ Ignore snapshot, archive, and one-off audit paths unless the user explicitly ask
 로컬 전체 preflight는 폐기했다(2026-09-12). **유일한 공식 검증 게이트는 GitHub CI다.** 기본 흐름은 `main`에서 코드 수정 → 관련 targeted 검사(`npm run check:fast`) → commit → `npm run check:pre-push`(커밋된 트리, 약 15s) → (안정 시점에) push → main CI 통과 확인이다. 브랜치도 PR도 만들지 않는다. push 전에 전체 lint/typecheck/test/build를 로컬에서 반복하지 않는다. 회귀가 나면 조건·try/catch·CSS 오버라이드를 덧대지 말고 되돌린다(미커밋은 `git reset --hard HEAD`, 나쁜 커밋은 그 커밋만). 스테이징 검증은 선택이다 — 조건과 명령은 [CLAUDE.md](CLAUDE.md)의 2026-09-12 전달 흐름 절, 세부 규칙은 [전달 흐름과 위험 영역 검증](docs/context/delivery-and-ci.md#전달-흐름과-위험-영역-검증)을 따른다.
 
 push 뒤 CI·스테이징을 기다리거나 폴링하지 않는 규칙(main 이 이미 빨간불이면 그 커밋을 보고)은 [CLAUDE.md](CLAUDE.md)의 2026-09-12 전달 흐름 절 마지막 두 문단을 따른다.
+
+운영(production) 배포는 [CLAUDE.md](CLAUDE.md)의 "다중 세션 배포 창구"(2026-12-10 사용자 결정)를 따른다. 쓰는 세션(Claude·Codex 합산)이 둘 이상이면 각 세션은 main push 까지만 하고 production 을 따로 dispatch 하지 않는다. 운영 배포는 사용자가 지정한 한 세션이 하루 1~2회 묶어서 하며, dispatch 직전 `/api/version` 의 운영 SHA 부터 `origin/main` 까지 실릴 커밋을 나열해 자기 승인 범위 밖 커밋이 섞여 있으면 사용자 확인을 받는다.
