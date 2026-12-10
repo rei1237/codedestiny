@@ -1,7 +1,7 @@
 ---
-status: in-progress
+status: done
 updated: 2026-12-10
-next: C — 머지·check:pre-push·push·main CI 1회 확인, SEO 영향 기록, status done, 워크트리 배수, 캡처·임시 파일 삭제
+next: 없음(완료). 남은 확인은 다음 실호출 때 약한 장 분량·호칭 효과 실측
 ---
 
 # 초융합 약한 장 보정 + 영냥이·초융합 결과 가독성(차트·표·이미지)
@@ -113,7 +113,7 @@ next: C — 머지·check:pre-push·push·main CI 1회 확인, SEO 영향 기록
 - [x] B4 PDF 표 확인
 - [x] A3 v3 호칭 교정("질문자님/질문자께서" → '당신'): 원인·실측·v3 전용 프롬프트 규칙·결정적 교정·단위 테스트·mock → 커밋
 - [x] B3 보완: 진행 막대 금색 경계(`--yn-deep` 2px) 뒤 390 재캡처·visual-checker
-- [ ] C 머지·check:pre-push·push·main CI 1회 확인, SEO 영향 기록, 이 문서 status: done, 워크트리 배수(다른 체크아웃에서 `npm run worktree:remove -- 'D:\Development\codedestiny-worktrees\change-20261210-164937'`), 캡처·임시 파일 삭제
+- [x] C 머지·check:pre-push·push·main CI 1회 확인, SEO 영향 기록, 이 문서 status: done, 워크트리 배수(다른 체크아웃에서 `npm run worktree:remove -- 'D:\Development\codedestiny-worktrees\change-20261210-164937'`), 캡처·임시 파일 삭제
 
 ## 결과 기록
 
@@ -235,3 +235,8 @@ next: C — 머지·check:pre-push·push·main CI 1회 확인, SEO 영향 기록
 - 테스트: `fusion-pdf-council-tables` 1, `yeongnyangi-pdf-charts` 1, `yeongnyangi-report-pdf-export` 2, `yeongnyangi-pdf-lifecycle.behavior` 4, `fusion-council-ui` 8 모두 통과. 새 테스트에 "영냥이 PDF 는 화면을 캡처하지 않는다" 가드를 더했다.
 - check:fast: `node scripts/check-changed.mjs --profile=fast --skip-build --base=459ea390f1`(main 머지 포함 범위라 critical 자동 승격, 전체 jest 538 suites·9,673 tests 포함) exit 0. 과금 LLM 호출 0, 실결제 0.
 
+### C 마무리 (2026-12-10)
+- 머지: `git fetch origin && git merge --no-edit origin/main` → Already up to date. `npm run sitemap:check` → OK(1,118 URL, 재생성 불필요). `npm run check:pre-push` → exit 0.
+- push: `git push origin HEAD:main` → `0a3dd8e6a7..bbcb5874dc`(12커밋: A2·B2·B3·B4·A3·sitemap·문서). push 직전 main CI(`PR CI` run 48511775012)는 success였다. 이 push 의 CI 는 한 번만 확인했고, 결과는 보고에 적는다. 운영 배포(production dispatch)는 하지 않았다(미승인).
+- SEO 영향: 없음. `/fusion-fortune/` 결과와 `/yeongnyangi/result/` 는 로그인·결제 뒤에 클라이언트에서 렌더하는 화면이라 공개 색인 본문·title/description/H1·canonical·hreflang·robots/noindex·내부 링크가 바뀌지 않는다. A3 은 서버 생성 본문 교정이라 공개 URL 과 무관하다. sitemap 은 B3 때 소스 서명만 갱신했다(`2fa63d6081`).
+- 정리: 보고용 대표 캡처 4장은 `D:\Development\code-destiny\Claude outputs\readability-2026-12-10\` 로 옮기고, 나머지 캡처·mock 산출물·임시 스크립트는 지운다. 워크트리는 main 체크아웃에서 `npm run worktree:remove` 로 배수한다.
