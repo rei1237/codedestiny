@@ -78,3 +78,33 @@ test('server-rendered popular TOP5 skeleton keeps its whole block and the glyphs
   assert.doesNotMatch(home, /serif-tag.woff2/, 'families the TOP5 never draws drop its late glyph ranges');
   assert.doesNotMatch(critical('yeongnyangi/index.html'), /cd-pop5|tag.woff2/);
 });
+
+test('public review letters drawn after hydration keep their star row and thumbnail rules in the first sheet', t => {
+  // 2026-12-10: the trimmed first sheet dropped .cd-public-reviews__stars, so the preflight
+  // svg{display:block} stacked the five stars vertically until the first tap loaded the full sheet.
+  const root = mkdtempSync(path.join(tmpdir(), 'next-home-reviews-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  for (const dir of ['yeongnyangi', '_next/static/css', 'assets/fonts/home']) mkdirSync(path.join(root, dir), { recursive: true });
+  const cssPath = '/_next/static/css/bee.css';
+  const link = '<link rel="stylesheet" href="' + cssPath + '" data-precedence="next"/>';
+  const page = body => '<html><head>' + link + '</head><body><main class="home">' + body + '</main></body></html>';
+  writeFileSync(path.join(root, cssPath), [
+    'svg{display:block}.home{color:#111}.cd-public-reviews{padding:1px}',
+    '.cd-public-reviews__stars{display:inline-flex;gap:2px}.cd-public-reviews__rating{display:flex}',
+    '.cd-review-feature img{width:90px}.cd-review-destination{display:inline-flex}',
+  ].join(''));
+  writeFileSync(path.join(root, 'index.html'), page('<section class="cd-public-reviews" data-service="ggulggul"><div data-review-content>후기</div></section>'));
+  writeFileSync(path.join(root, 'yeongnyangi/index.html'), page('달'));
+  for (const name of ['entry', 'yeongnyangi']) writeFileSync(path.join(root, 'assets/fonts/home', name + '.css'), '');
+  optimizeNextHomeStyles(root);
+  const critical = name => {
+    const href = readFileSync(path.join(root, name), 'utf8').match(/data-cd-home-critical href="([^"]+)"/)[1];
+    return readFileSync(path.join(root, href), 'utf8');
+  };
+  const home = critical('index.html');
+  assert.match(home, /\.cd-public-reviews__stars\{display:inline-flex;gap:2px\}/, 'stars stay one horizontal row before the full sheet');
+  assert.match(home, /\.cd-public-reviews__rating\{display:flex\}/);
+  assert.match(home, /\.cd-review-feature img\{width:90px\}/);
+  assert.match(home, /\.cd-review-destination\{display:inline-flex\}/);
+  assert.doesNotMatch(critical('yeongnyangi/index.html'), /cd-public-reviews__stars/, 'pages without the review host do not carry its sheet');
+});
