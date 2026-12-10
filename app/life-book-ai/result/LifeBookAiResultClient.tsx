@@ -1677,10 +1677,11 @@ function LifeBookResultContent({ paymentSurface }: { paymentSurface?: "toss" }) 
     try {
       const date = new Date().toISOString().slice(0, 10);
       // 받은 책 전체를 글자로 조판한다. 글꼴을 못 실을 때만 화면 캡처로 되돌아간다.
-      const [{ exportConsultationBookPdf }, { PdfFontError }, { buildLifeBookPdfChapters, LIFE_BOOK_PDF_SPEAKER }] = await Promise.all([
+      const [{ exportConsultationBookPdf }, { PdfFontError }, { buildLifeBookPdfChapters, LIFE_BOOK_PDF_SPEAKER }, { sajuChartAppendix, sajuChartFigures }] = await Promise.all([
         import("@/lib/pdf/export-consultation-book-pdf"),
         import("@/lib/pdf/typeset-writer"),
         import("./life-book-pdf-chapters"),
+        import("@/lib/pdf/saju-pillar-figure"),
       ]);
       const fortune = result?.consultationType === "lifeFortune" || String(result?.featureKey || "").includes("life-fortune");
       try {
@@ -1692,6 +1693,8 @@ function LifeBookResultContent({ paymentSurface }: { paymentSurface?: "toss" }) 
           date,
           fileName: `life-book-reading-${safeFilePart(attemptId)}.pdf`,
           chapters: buildLifeBookPdfChapters({ reportJson: result?.reportJson, messages: result?.messages }),
+          // 화면 기본 명식과 같은 저장 원국(sajuResult). 없으면 이 쪽 없이 예전과 같다.
+          appendix: sajuChartAppendix(sajuChartFigures(result?.sajuResult)),
         });
         return;
       } catch (error) {

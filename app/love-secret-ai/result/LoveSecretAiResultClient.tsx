@@ -42,7 +42,7 @@ import PremiumResultShare from "@/components/fortune/PremiumResultShare";
 import { groupLoveSections, loveChapterKicker, resolveLoveSpeaker, splitLoveSecretAnswerByTitles, LOVE_SECRET_SECTION_TITLES_V1, type LoveCardVariant, type LoveSectionGroup, type LoveSpeaker } from "./love-secret-sections";
 import LoveSecretResultSection, { LoveSpeakerChip } from "./LoveReadingChapter";
 import { LoveReportMasters, LoveReportTiming } from "./LoveReportOverview";
-import { buildLoveReportSummary, loveCoverPortraits, loveReportSpeakerNames } from "./love-report-overview";
+import { buildLoveReportSummary, buildLoveSajuAppendix, loveCoverPortraits, loveReportSpeakerNames } from "./love-report-overview";
 import { ANSWER_FIRST_LAYOUT_V1 } from "@/lib/result-layout";
 import { getCurrentLoadingLocale, INTL_LOCALE_BY_LOADING_LOCALE, type LoadingLocale } from "@/constants/loadingMessages";
 import { getLoveSecretRetryCopy, loveSecretRetryClosed, loveSecretRetryOffer } from "../love-secret-retry";
@@ -1133,6 +1133,7 @@ export default function LoveSecretAiResultClient({ paymentSurface }: { paymentSu
           fileName,
           chapters: buildLoveSecretPdfChapters(consultation, names),
           summary: buildLoveReportSummary(consultation, locale),
+          appendix: buildLoveSajuAppendix(consultation, locale),
         });
         return;
       } catch (error) {

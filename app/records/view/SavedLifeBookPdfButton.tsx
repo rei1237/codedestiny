@@ -13,9 +13,10 @@ export default function SavedLifeBookPdfButton({ row, locale }: { row: Record<st
     if (loading) return;
     setLoading(true); setError('');
     try {
-      const [{ exportConsultationBookPdf }, { buildLifeBookPdfChapters, LIFE_BOOK_PDF_SPEAKER }] = await Promise.all([
+      const [{ exportConsultationBookPdf }, { buildLifeBookPdfChapters, LIFE_BOOK_PDF_SPEAKER }, { sajuChartAppendix, sajuChartFigures, storedSajuOf }] = await Promise.all([
         import('@/lib/pdf/export-consultation-book-pdf'),
         import('@/app/life-book-ai/result/life-book-pdf-chapters'),
+        import('@/lib/pdf/saju-pillar-figure'),
       ]);
       const chapters = buildLifeBookPdfChapters(row as Parameters<typeof buildLifeBookPdfChapters>[0]);
       if (!chapters.length) throw new Error('no chapters');
@@ -31,6 +32,7 @@ export default function SavedLifeBookPdfButton({ row, locale }: { row: Record<st
         date: text(row.createdAt).slice(0, 10) || new Date().toISOString().slice(0, 10),
         fileName: `life-book-reading-${id}.pdf`,
         chapters,
+        appendix: sajuChartAppendix(sajuChartFigures(storedSajuOf(row))),
       });
     } catch {
       setError(copy.pdfError);

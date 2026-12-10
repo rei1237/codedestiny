@@ -1,4 +1,5 @@
 import type { ConsultationBookSummary } from "@/lib/pdf/export-consultation-book-pdf";
+import { sajuChartAppendix, sajuChartFigures } from "@/lib/pdf/saju-pillar-figure";
 import type { LoveSpeaker } from "./love-secret-sections";
 
 export const loveReportMasters = {
@@ -69,6 +70,19 @@ export function loveReportOverview(source: unknown, locale = "ko") {
     })
   );
   return { diagnosis: text(reading.oneLineDiagnosis) || text(result.oneLineDiagnosis), months, dates };
+}
+
+/**
+ * 화면의 두 사람 사주 카드(SajuChartCard)를 본문 뒤 계산 근거 쪽으로 옮긴다. 저장된 원국만 쓴다.
+ * 결과 화면은 sajuSummary, 보관함 기록은 sajuResult 에 같은 모양이 있다. 원국이 없으면 null.
+ */
+export function buildLoveSajuAppendix(source: unknown, locale = "ko"): ConsultationBookSummary | null {
+  if (locale.split(/[-_]/)[0].toLowerCase() !== "ko") return null;
+  const result = record(source);
+  const summary = record(result.sajuSummary ?? result.sajuResult);
+  const me = text(record(result.myInfo).name) || "나";
+  const partner = text(record(result.partnerInfo).name) || "상대";
+  return sajuChartAppendix([...sajuChartFigures(summary.myChart, me), ...sajuChartFigures(summary.partnerChart, partner)]);
 }
 
 export function buildLoveReportSummary(source: unknown, locale = "ko"): ConsultationBookSummary {
