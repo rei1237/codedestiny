@@ -28,13 +28,13 @@ export async function minimizeNeoEducationCompletedInputs(env, deps = {}) {
       'generation.savedAt': { $exists: true, $ne: null }, 'generation.token': { $exists: false },
       'generation.leaseUntil': { $exists: false }, input: { $exists: true, $ne: null }, result: { $exists: true, $ne: null } };
     const rows = await db.find(NeoEducationOrder, filter, { limit: 20, sort: { 'delivery.availableAt': 1 },
-      projection: { _id: 1, input: 1, result: 1, 'delivery.availableAt': 1, 'generation.savedAt': 1 } });
+      projection: { _id: 1, input: 1, result: 1, resultSeal: 1, 'delivery.availableAt': 1, 'generation.savedAt': 1 } });
     const summary = { enabled: true, minimized: 0, skipped: 0, failed: 0 };
     for (const row of rows) {
       try {
-        if (!generation.isSavedNeoEducationReport(row.result, row.input)) { summary.skipped++; continue; }
+        if (!generation.isSavedNeoEducationReport(row.result, row.input, undefined, row.resultSeal)) { summary.skipped++; continue; }
         const readBasis = generation.prepareNeoEducationReadBasis(row.input);
-        if (!generation.isSavedNeoEducationReport(row.result, {}, readBasis)) { summary.skipped++; continue; }
+        if (!generation.isSavedNeoEducationReport(row.result, {}, readBasis, row.resultSeal)) { summary.skipped++; continue; }
         const result = await db.updateOne(NeoEducationOrder, { ...filter, _id: row._id,
           'delivery.availableAt': row.delivery.availableAt, 'generation.savedAt': row.generation.savedAt }, {
           $set: { readBasis, 'privacy.inputDeletedAt': now, 'privacy.inputRetentionPolicyVersion': policy.policyVersion },

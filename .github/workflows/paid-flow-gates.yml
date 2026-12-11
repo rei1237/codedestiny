@@ -506,6 +506,8 @@ on:
       - "lib/neo-education/**"
       - "app/neo-education/**"
       - "worker/yeongnyangi/terminal-refund.js"
+      # 연이의 아우라 사진관 단건·이용권·월정석 주문, 실패 자동 환불 크론, 환불 수단 검토(2026-12-11)
+      - "worker/yeoni-beauty/**"
       # 토스 네이티브 유료 생성
       - "worker/toss/routes.js"
       - "worker/toss/owned-narrative.js"

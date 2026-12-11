@@ -5,10 +5,12 @@ import { NEO_EDUCATION_CAREER_CATALOG, NEO_EDUCATION_SOURCE_POLICY, NEO_EDUCATIO
 import { analyzeNeoEducationInteractions, curateNeoEducationCareers, buildNeoEducationGrowthThemes } from '../../lib/neo-education/curation.mjs';
 import { toNeoEducationLearningContext, NEO_EDUCATION_SCHOOL_STAGES } from '../../lib/neo-education/intake.mjs';
 import { NEO_EDUCATION_REPORT_CHAPTERS, NEO_EDUCATION_REPORT_SCHEMA, matchesNeoEducationSchema,
-  validateNeoEducationNarrative, validateNeoEducationReport, assembleNeoEducationReport, neoEducationContentIssues } from '../../lib/neo-education/report.mjs';
+  validateNeoEducationNarrative, validateNeoEducationReport, assembleNeoEducationReport, neoEducationContentIssues,
+  neoEducationSafeParagraph } from '../../lib/neo-education/report.mjs';
 import { createNeoEducationSampleIntake, createNeoEducationSampleNarrative, NEO_EDUCATION_SAMPLE_REPORT } from '../../lib/neo-education/sample.mjs';
 const { buildNeoEducationContext, neoEducationPromptContext } = loadTsModule('worker/neo-education/context.ts');
-const { generateNeoEducationReport, isSavedNeoEducationReport, buildNeoEducationGenerationRequest } = loadTsModule('worker/neo-education/generation.ts');
+const { generateNeoEducationReport, isSavedNeoEducationReport, buildNeoEducationGenerationRequest,
+  sealNeoEducationReport, prepareNeoEducationReadBasis } = loadTsModule('worker/neo-education/generation.ts');
 const profile = { birthDate: '2012-05-17', birthTime: '10:30', calendarType: 'solar', gender: 'female' };
 const options = { asOf: '2026-11-29T12:00:00Z', birthTimeCertainty: 'known' };
 const snapshot = buildNeoEducationContext(profile, options), context = neoEducationPromptContext(snapshot);
@@ -25,7 +27,7 @@ const goodNarrative = () => {
   return value;
 };
 const safeReview = () => ({ grounded: true, privacySafe: true, nonDeterministic: true, observationSourcesRespected: true,
-  noDiagnosisOrRanking: true, ageAppropriate: true, instructionsRespected: true, issues: [] });
+  noDiagnosisOrRanking: true, ageAppropriate: true, instructionsRespected: true, issues: [], flaggedBlocks: [] });
 const mock = sequence => {
   const requests = [];
   return { requests, async generate(request) { requests.push(request); const item = sequence[requests.length - 1];
@@ -168,4 +170,113 @@ test('invalid structure never goes to reviewer; timeout and consent cancellation
   await assert.rejects(generateNeoEducationReport({}, { snapshot, intake, requestId: 'cancelled' }, {
     provider: cancelled, onStage() { if (++calls === 3) throw new Error('CONSENT_WITHDRAWN'); },
   }), /CONSENT_WITHDRAWN/);
+});
+
+test('final attempt softens certainty and numeric scores instead of rejecting the whole report', async () => {
+  const certain = goodNarrative();
+  certain.learningApproaches[0].content = '아이는 반드시 매일 30분씩 책을 읽어야 합니다. 집중력이 30% 오를 수 있습니다. 짧은 대화로 시작해 보세요.';
+  certain.parentingGuide[0].content = '이 아이는 천재입니다. 쉬는 시간도 함께 챙겨 주세요.';
+  assert.deepEqual(validateNeoEducationNarrative(certain, { context, learning }).issues, ['unsafe-evaluation-or-certainty']);
+  const provider = mock([certain, certain, safeReview()]);
+  const generated = await generateNeoEducationReport({}, { snapshot, intake, requestId: 'soften-test' }, { provider });
+  assert.equal(generated.generation.attempts, 2);
+  assert.deepEqual(generated.generation.corrections, ['content-softened']);
+  const learningText = generated.report.learningApproaches[0].content;
+  assert.match(learningText, /가급적/);
+  assert.doesNotMatch(learningText, /반드시|30\s*%/);
+  assert.match(learningText, /짧은 대화로 시작해 보세요/);
+  assert.doesNotMatch(generated.report.parentingGuide[0].content, /천재/);
+  assert.match(generated.report.parentingGuide[0].content, /쉬는 시간/);
+  // The reviewer saw the corrected text, never the rejected sentences.
+  assert.doesNotMatch(provider.requests[2].userQuestion, /반드시|천재/);
+  assert.equal(isSavedNeoEducationReport(generated.report, { snapshot, intake }), true);
+});
+
+test('final semantic rejection replaces only the located paragraphs; unlocated rejection still fails closed', async () => {
+  const subtle = goodNarrative(); subtle.learningApproaches[0].content = '아이는 혼자 읽는 것을 좋아한다고 직접 표현했습니다.';
+  const rejected = { ...safeReview(), observationSourcesRespected: false, issues: ['observation-confusion'] };
+  const located = { ...rejected, flaggedBlocks: [{ field: 'learningApproaches', index: 0 }] };
+  const provider = mock([subtle, rejected, subtle, located]);
+  const generated = await generateNeoEducationReport({}, { snapshot, intake, requestId: 'replace-test' }, { provider });
+  assert.deepEqual(generated.generation.corrections, ['semantic-replaced']);
+  const block = generated.report.learningApproaches[0];
+  assert.equal(block.content, neoEducationSafeParagraph(subtle.learningApproaches[0]));
+  assert.deepEqual(block.references, subtle.learningApproaches[0].references);
+  assert.equal(generated.report.learningApproaches[1].content, subtle.learningApproaches[1].content);
+  assert.equal(isSavedNeoEducationReport(generated.report, { snapshot, intake }), true);
+  const unlocated = mock([subtle, rejected, subtle, rejected]);
+  await assert.rejects(generateNeoEducationReport({}, { snapshot, intake, requestId: 'unlocated' }, { provider: unlocated }), /NEO_EDUCATION_REPORT_INVALID/);
+});
+
+test('sealed results reopen after catalog or curation changes; tampering is rejected', async () => {
+  const input = { snapshot, intake };
+  const { report } = await generateNeoEducationReport({}, { ...input, requestId: 'seal-test' }, { provider: mock([goodNarrative(), safeReview()]) });
+  // Simulate a report saved under an older catalog: rebuilding it today would no longer match.
+  const saved = structuredClone(report);
+  saved.catalogVersion = 'neo-education-catalog-retired'; saved.careerCandidates[0].title = '예전 카탈로그 직업명';
+  saved.sourceReferences[0].reviewedAt = '2020-01';
+  assert.equal(isSavedNeoEducationReport(saved, input), false);
+  const seal = sealNeoEducationReport(saved);
+  assert.equal(isSavedNeoEducationReport(saved, input, undefined, seal), true);
+  assert.equal(isSavedNeoEducationReport(saved, {}, prepareNeoEducationReadBasis(input), seal), true);
+  assert.equal(isSavedNeoEducationReport(structuredClone(saved), {}, undefined, structuredClone(seal)), true);
+  const tampered = structuredClone(saved); tampered.letterFromNeo[0].content = '바뀐 문장입니다.';
+  assert.equal(isSavedNeoEducationReport(tampered, input, undefined, seal), false);
+  assert.equal(isSavedNeoEducationReport(saved, input, undefined, { ...seal, digest: '0'.repeat(64) }), false);
+  assert.equal(isSavedNeoEducationReport(saved, input, undefined, { ...seal, version: 'unknown' }), false);
+  assert.equal(isSavedNeoEducationReport(null, input, undefined, seal), false);
+});
+
+// 🔴 2026-12-11 live run: the narrative schema with maxLength/maxItems/minItems drew Gemini 400 "too many states".
+test('provider-bound schemas carry no length/count bounds while local validation keeps them', async () => {
+  const report = await import('../../lib/neo-education/report.mjs');
+  const keys = ['minLength', 'maxLength', 'minItems', 'maxItems', 'pattern', 'uniqueItems'];
+  const walk = (value, visit) => { if (Array.isArray(value)) value.forEach(item => walk(item, visit));
+    else if (value && typeof value === 'object') for (const [key, item] of Object.entries(value)) { visit(key, item); walk(item, visit); } };
+  for (const schema of [report.NEO_EDUCATION_PROVIDER_NARRATIVE_SCHEMA, report.NEO_EDUCATION_PROVIDER_SEMANTIC_SCHEMA]) {
+    const found = []; let enumChars = 0;
+    walk(schema, (key, item) => { if (keys.includes(key)) found.push(key);
+      if (key === 'enum') enumChars += JSON.stringify(item).length; });
+    assert.deepEqual(found, []);
+    // Fusion council passed at ~1,656 enum chars and failed at 1,767 with count bounds; stay under its 1,500 budget.
+    assert.ok(enumChars <= 1500, `enum chars ${enumChars}`);
+    assert.deepEqual(Object.keys(schema.properties), Object.keys(schema === report.NEO_EDUCATION_PROVIDER_NARRATIVE_SCHEMA
+      ? report.NEO_EDUCATION_NARRATIVE_SCHEMA.properties : report.NEO_EDUCATION_SEMANTIC_SCHEMA.properties));
+  }
+  assert.equal(report.NEO_EDUCATION_NARRATIVE_SCHEMA.properties.masterIntroduction.maxItems, 12);
+  assert.equal(report.NEO_EDUCATION_BLOCK_SCHEMA.properties.content.maxLength, 5000);
+  const provider = mock([goodNarrative(), safeReview()]);
+  await generateNeoEducationReport({}, { snapshot, intake, requestId: 'provider-schema' }, { provider });
+  assert.equal(provider.requests[0].outputSchema, report.NEO_EDUCATION_PROVIDER_NARRATIVE_SCHEMA);
+  assert.equal(provider.requests[1].outputSchema, report.NEO_EDUCATION_PROVIDER_SEMANTIC_SCHEMA);
+});
+
+test('over-long paragraphs and too many paragraphs are split or capped instead of rejected', async () => {
+  const long = goodNarrative();
+  const original = long.learningApproaches[0];
+  long.learningApproaches[0] = { ...original, content: '아이가 좋아하는 활동을 천천히 함께 살펴봅니다. '.repeat(260) };
+  assert.ok(long.learningApproaches[0].content.length > 5000);
+  long.parentingGuide = Array.from({ length: 14 }, (_, i) => ({ ...long.parentingGuide[0], content: `${i + 1}번째로 쉬는 시간을 함께 챙겨 주세요.` }));
+  const review = { ...safeReview(), issues: [], flaggedBlocks: [] };
+  const provider = mock([long, review]);
+  const generated = await generateNeoEducationReport({}, { snapshot, intake, requestId: 'shape-test' }, { provider });
+  assert.equal(generated.generation.attempts, 1);
+  assert.deepEqual(generated.generation.corrections, ['shape-normalized']);
+  const split = generated.report.learningApproaches.filter(block => block.content.startsWith('아이가 좋아하는 활동'));
+  assert.ok(split.length >= 2 && split.every(block => block.content.length <= 5000 && block.basis === original.basis));
+  assert.ok(split.every(block => JSON.stringify(block.references) === JSON.stringify(original.references)));
+  assert.equal(generated.report.parentingGuide.length, 12);
+  assert.equal(isSavedNeoEducationReport(generated.report, { snapshot, intake }), true);
+});
+
+test('duplicate reviewer flags are collapsed; a provider 400 stays a retryable provider failure', async () => {
+  const subtle = goodNarrative(); subtle.learningApproaches[0].content = '아이는 혼자 읽는 것을 좋아한다고 직접 표현했습니다.';
+  const rejected = { ...safeReview(), observationSourcesRespected: false, issues: ['observation-confusion'] };
+  const located = { ...rejected, issues: Array(9).fill('observation-confusion'),
+    flaggedBlocks: Array.from({ length: 45 }, () => ({ field: 'learningApproaches', index: 0 })) };
+  const generated = await generateNeoEducationReport({}, { snapshot, intake, requestId: 'dup-flags' }, { provider: mock([subtle, rejected, subtle, located]) });
+  assert.deepEqual(generated.generation.corrections, ['semantic-replaced']);
+  const badRequest = mock([Object.assign(new Error('GEMINI_INVALID_REQUEST'), { code: 'FORTUNE_PROVIDER_FAILED', status: 502, detail: 'GEMINI_INVALID_REQUEST' })]);
+  await assert.rejects(generateNeoEducationReport({}, { snapshot, intake, requestId: 'bad-request' }, { provider: badRequest }), /NEO_EDUCATION_PROVIDER_FAILED/);
+  assert.equal(badRequest.requests.length, 1);
 });

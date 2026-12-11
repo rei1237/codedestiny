@@ -3,7 +3,7 @@ import { createPaymentContext, toObjectId, withPaymentDb } from '../payments/db.
 import { claimRefund, settleRefund } from '../payments/orders.js';
 import { revokePurchaseEntitlement } from '../payments/executions.js';
 import { releaseOrderMoonstones } from '../payments/moonstone.js';
-import { assertPgAmount, restoreMonthly, restorePass } from '../lib/consultation-delivery-refund.js';
+import { assertPgAmount, requiresManualProviderRefund, restoreMonthly, restorePass } from '../lib/consultation-delivery-refund.js';
 import { cancelPortOnePayment, fetchPortOnePayment } from '../lib/portone.js';
 import { BeautyOrder, beautyIdentity, beautyPaidStatuses, readBeautyDirectProof } from './billing.js';
 
@@ -40,6 +40,8 @@ export async function settleBeautyRefund(env, row, deps = {}) {
       check(pg, pg.status === 'cancelled');
       if (pg.status !== 'cancelled') {
         if (pg.status !== 'paid' || !beautyPaidStatuses.includes(payment.status)) throw err('REFUND_STATE_REVIEW');
+        // Same method policy as consultation refunds: a virtual-account deposit waits for an operator.
+        if (requiresManualProviderRefund(payment, pg)) throw err('REFUND_PROVIDER_REVIEW');
         const reserved = await run(db => claimRefund(db, { orderId: payment.merchantUid, now }));
         if (!reserved) throw err('REFUND_PENDING');
         await (deps.cancelPayment || cancelPortOnePayment)(env, { merchantUid: payment.merchantUid,
