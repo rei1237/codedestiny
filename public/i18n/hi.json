@@ -154,7 +154,7 @@
       "ziweiName": "ज़ी वेई",
       "ziweiMeta": "12-भाव चार्ट",
       "vedicName": "वैदिक",
-      "vedicMeta": "कर्म रीडिंग",
+      "vedicMeta": "Indian star map",
       "ichingName": "आई चिंग",
       "ichingMeta": "64 हेक्साग्राम",
       "yeonStarHugName": "येओनी स्टार हग",
@@ -356,7 +356,7 @@
       "divyaYogaTitle": "🪷दिव्य योग",
       "divyaYogaDesc": "व्यक्तिगत ध्यान और योग दिनचर्या",
       "cosmicSoulMeditationTitle": "🌌 कॉस्मिक सोल ध्यान",
-      "cosmicSoulMeditationDesc": "30 और 60 मिनट का यथार्थ रेंडरिंग प्रोटोकॉल",
+      "cosmicSoulMeditationDesc": "A meditation picturing who you wish to be",
       "tarotLoveTitle": "💕 हम क्या हैं?",
       "tarotLoveDesc": "शब्दों और व्यवहार के बीच की गर्माहट",
       "tarotHealingTitle": "☀ गर्म सूर्य उपचार टैरो",
@@ -366,7 +366,7 @@
       "tarotReunionTitle": "🌊 पुनर्मिलन प्रकाशस्तंभ टैरो",
       "tarotReunionDesc": "बची हुई ऊष्मा और सुरक्षित दूरी",
       "tarotPromptMakerTitle": "💘 टैरो प्रॉम्प्ट लाइब्रेरी",
-      "tarotPromptMakerDesc": "स्प्रेड चुनें · कार्ड खोलें · रीडिंग वाक्य पूरे करें",
+      "tarotPromptMakerDesc": "Draw cards and AI reads them",
       "tarotYearTitle": "🐉 राशि वर्ष टैरो",
       "tarotYearDesc": "बारह महीनों की संरक्षक मासिक ऊर्जा",
       "tarotNumerologyTitle": "🔢 अंक-ज्योतिष टैरो",
@@ -382,7 +382,7 @@
       "sajuTarotTitle": "🔮 साजू टैरो",
       "sajuTarotDesc": "कार्ड और दस देवताओं से चुनाव का आधार",
       "hwatuTitle": "🎴 ह्वातू भाग्य",
-      "hwatuDesc": "12 महीनों के फूल कार्ड से भाग्य",
+      "hwatuDesc": "Draw hwatu cards to see your luck",
       "egyptOracleTitle": "𓂀 मिस्री ओरैकल",
       "egyptOracleDesc": "केमेट ओरैकल भाग्य",
       "ifaOracleTitle": "🪬 IFÀ ओरैकल",
@@ -404,7 +404,7 @@
       "ziweiBasicTitle": "🌌 ज़ी वेई डोउ शू",
       "ziweiBasicDesc": "चार्ट, विस्तृत व्याख्या और अनुकूलता",
       "ziweiAdvancedTitle": "🌟 उन्नत ज़ी वेई",
-      "ziweiAdvancedDesc": "12-भाव जीवन रणनीति · मिंग पैलेस गहन विश्लेषण",
+      "ziweiAdvancedDesc": "Your life on a 12-box star map",
       "vedicAstrologyTitle": "🪐 वैदिक ज्योतिष",
       "vedicAstrologyDesc": "चार्ट, विस्तृत व्याख्या और अनुकूलता",
       "olympusOracleTitle": "⚡ ओलिंपस ओरैकल",
@@ -629,7 +629,7 @@
       "mayaDesc": "समय के पैटर्न के माध्यम से आज का प्रवाह",
       "dreamPromptShortTitle": "ड्रीम टैरो",
       "petSajuTitle": "🐾 एआई पेट साजू",
-      "petSajuDesc": "पंच तत्व और अनुकूलता",
+      "petSajuDesc": "Your pet's personality and today's luck",
       "petSajuAria": "एआई पेट साजू खोलें",
       "petSajuAlt": "एआई पेट साजू कवर छवि",
       "promptMakerPrice": "कार्ड संख्या अनुसार KRW 5,000-10,000",
@@ -8152,7 +8152,7 @@
         "k11sp370": {
           "ariaLabel": "येओनी की भाग्य चाय की दुकान की संरचना"
         },
-        "k11zwfx7": "जन्म चार्ट और वर्तमान ग्रहों के प्रवाह के आधार पर, आपके सबसे महत्वपूर्ण सवालों के जवाब देता है।",
+        "k11zwfx7": "Ask what you want to know, and Yundal answers from your star chart.",
         "k14fgb7z": {
           "ariaLabel": "नियो के भाग्य युद्ध कक्ष की संरचना"
         },
@@ -8161,8 +8161,8 @@
         "k1934dgw": "जन्म चार्ट, दस वर्षीय चक्र और वर्षफल से जीवन, काम, धन और रिश्तों के बड़े रुझान समझें।",
         "k1a78igt": "जीवन के कुल भविष्यफल AI परामर्श",
         "k1cu7bpm": "ज्योतिष AI परामर्श",
-        "k1eszqn1": "लग्न, नक्षत्र और ग्रहों के प्रवाह से आपके वर्तमान प्रश्नों को शांति से हल करता है।",
-        "k1hprjge": "जन्म महल, शरीर महल, 12 महल और चार परिवर्तनों के प्रवाह को आपके वर्तमान प्रश्नों के अनुसार हल करता है।",
+        "k1eszqn1": "Ask what you want to know, and Yundal answers with Indian astrology.",
+        "k1hprjge": "Ask what you want to know, and Museong answers from your star map.",
         "k1nhxtvn": "ज़ी वेई दोउ शू भाग्य का द्वीप",
         "k1ruvdto": "फोर पिलर्स (बाज़ी) प्रेम सिमुलेशन",
         "k1s3pj19": {
@@ -8503,7 +8503,7 @@
         "ariaLabel": "नक्षत्र पर जाएँ"
       },
       "moonPreviewCard": {
-        "k121t48l": "प्रकार के अनुसार प्रवृत्ति",
+        "k121t48l": "Personality and match by blood type",
         "k1lmbq6k": "आज का एक शब्द",
         "k1sdh2me": "AI पशु मुखाकृति",
         "k1ujvbvb": "हल्के में मन देखें",

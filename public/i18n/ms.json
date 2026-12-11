@@ -154,7 +154,7 @@
       "ziweiName": "Zi Wei",
       "ziweiMeta": "Carta 12 istana",
       "vedicName": "Veda",
-      "vedicMeta": "Bacaan karma",
+      "vedicMeta": "Indian star map",
       "ichingName": "I Ching",
       "ichingMeta": "64 heksagram",
       "yeonStarHugName": "Pelukan Bintang Yeon",
@@ -356,7 +356,7 @@
       "divyaYogaTitle": "🪷 Divya Yoga",
       "divyaYogaDesc": "Rutin meditasi dan yoga peribadi",
       "cosmicSoulMeditationTitle": "🌌 Meditasi Jiwa Kosmik",
-      "cosmicSoulMeditationDesc": "Protokol rendering realiti 30 dan 60 minit",
+      "cosmicSoulMeditationDesc": "A meditation picturing who you wish to be",
       "tarotLoveTitle": "💕 Kita ini apa?",
       "tarotLoveDesc": "Suhu antara kata-kata dan tindakan",
       "tarotHealingTitle": "☀ Tarot Pemulihan Matahari Hangat",
@@ -366,7 +366,7 @@
       "tarotReunionTitle": "🌊 Tarot Rumah Api Pertemuan Semula",
       "tarotReunionDesc": "Sisa kehangatan dan jarak yang selamat",
       "tarotPromptMakerTitle": "💘 Pustaka prompt Tarot",
-      "tarotPromptMakerDesc": "Pilih sebaran · Buka kad · Lengkapkan ayat bacaan",
+      "tarotPromptMakerDesc": "Draw cards and AI reads them",
       "tarotYearTitle": "🐉 Tarot Tahun Zodiak",
       "tarotYearDesc": "Tuah penjaga untuk dua belas bulan",
       "tarotNumerologyTitle": "🔢 Tarot Numerologi",
@@ -382,7 +382,7 @@
       "sajuTarotTitle": "🔮 Tarot Saju",
       "sajuTarotDesc": "Panduan pilihan melalui kad dan Sepuluh Dewa",
       "hwatuTitle": "🎴 Ramalan Hwatu",
-      "hwatuDesc": "Nasib melalui kad bunga 12 bulan",
+      "hwatuDesc": "Draw hwatu cards to see your luck",
       "egyptOracleTitle": "𓂀 Orakel Mesir",
       "egyptOracleDesc": "Ramalan orakel Kemet",
       "ifaOracleTitle": "🪬 Orakel IFÀ",
@@ -404,7 +404,7 @@
       "ziweiBasicTitle": "🌌 Zi Wei Dou Shu",
       "ziweiBasicDesc": "Carta, bacaan terperinci dan keserasian",
       "ziweiAdvancedTitle": "🌟 Zi Wei Lanjutan",
-      "ziweiAdvancedDesc": "Strategi hidup 12 istana · analisis mendalam Istana Ming",
+      "ziweiAdvancedDesc": "Your life on a 12-box star map",
       "vedicAstrologyTitle": "🪐 Astrologi Veda",
       "vedicAstrologyDesc": "Carta, bacaan terperinci dan keserasian",
       "olympusOracleTitle": "⚡ Orakel Olympus",
@@ -629,7 +629,7 @@
       "mayaDesc": "Aliran hari ini melalui corak masa",
       "dreamPromptShortTitle": "Tarot Mimpi",
       "petSajuTitle": "🐾 Saju Haiwan AI",
-      "petSajuDesc": "Lima unsur dan keserasian",
+      "petSajuDesc": "Your pet's personality and today's luck",
       "petSajuAria": "Buka Saju Haiwan AI",
       "petSajuAlt": "Imej kulit Saju Haiwan AI",
       "promptMakerPrice": "KRW 5,000-10,000 mengikut bilangan kad",
@@ -7985,7 +7985,7 @@
         "ariaLabel": "Pergi ke Nakshatra"
       },
       "moonPreviewCard": {
-        "k121t48l": "Kecenderungan mengikut jenis",
+        "k121t48l": "Personality and match by blood type",
         "k1lmbq6k": "Kata-kata Hari Ini",
         "k1sdh2me": "Bacaan Wajah Haiwan AI",
         "k1ujvbvb": "Lihat hati dengan ringan",
@@ -8286,7 +8286,7 @@
         "k11sp370": {
           "ariaLabel": "Komposisi Kedai Teh Takdir Yeoni"
         },
-        "k11zwfx7": "Berdasarkan carta natal dan aliran planet semasa, menjawab soalan yang paling anda ingin tahu sekarang.",
+        "k11zwfx7": "Ask what you want to know, and Yundal answers from your star chart.",
         "k14fgb7z": {
           "ariaLabel": "Komposisi Bilik Operasi Takdir Neo"
         },
@@ -8295,8 +8295,8 @@
         "k1934dgw": "Membentangkan aliran besar kehidupan, kerja, kekayaan, dan hubungan mengikut carta kelahiran, kitaran nasib, dan nasib tahunan.",
         "k1a78igt": "Konsultasi AI Bacaan Hidup Penuh",
         "k1cu7bpm": "Konsultasi AI Astrologi",
-        "k1eszqn1": "Dengan tenang menyelesaikan soalan anda sekarang melalui Lagna, Nakshatra, dan aliran planet.",
-        "k1hprjge": "Menyelesaikan aliran Istana Nasib, Istana Tubuh, 12 Istana, dan Empat Perubahan mengikut soalan anda sekarang.",
+        "k1eszqn1": "Ask what you want to know, and Yundal answers with Indian astrology.",
+        "k1hprjge": "Ask what you want to know, and Museong answers from your star map.",
         "k1nhxtvn": "Pulau Takdir Zi Wei Dou Shu",
         "k1ruvdto": "Simulasi Cinta Empat Tiang",
         "k1s3pj19": {

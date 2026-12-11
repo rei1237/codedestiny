@@ -154,7 +154,7 @@
       "ziweiName": "紫微鬥數",
       "ziweiMeta": "十二宮命盤",
       "vedicName": "吠陀",
-      "vedicMeta": "業力解讀",
+      "vedicMeta": "印度星圖",
       "ichingName": "易經",
       "ichingMeta": "64卦神諭",
       "yeonStarHugName": "Yeoni心之星座",
@@ -356,7 +356,7 @@
       "divyaYogaTitle": "🪷 Divya 瑜伽",
       "divyaYogaDesc": "個人化冥想瑜珈流程",
       "cosmicSoulMeditationTitle": "🌌 宇宙靈魂冥想",
-      "cosmicSoulMeditationDesc": "30/60分鐘現實渲染協議",
+      "cosmicSoulMeditationDesc": "想像理想自己的冥想",
       "tarotLoveTitle": "💕 我們是什麼關係？",
       "tarotLoveDesc": "語言與行動之間的溫度",
       "tarotHealingTitle": "☀ 溫暖太陽療癒塔羅",
@@ -366,7 +366,7 @@
       "tarotReunionTitle": "🌊 複合燈塔塔塔羅",
       "tarotReunionDesc": "殘留的溫度與安全距離",
       "tarotPromptMakerTitle": "💘 塔羅提示詞庫",
-      "tarotPromptMakerDesc": "選擇牌陣 · 翻開紙牌 · 寫成解讀文句",
+      "tarotPromptMakerDesc": "抽牌後由 AI 為你解讀",
       "tarotYearTitle": "🐉 十二生肖天運塔羅",
       "tarotYearDesc": "十二個月的守護月運",
       "tarotNumerologyTitle": "🔢 數秘塔羅",
@@ -382,7 +382,7 @@
       "sajuTarotTitle": "🔮 命理塔羅",
       "sajuTarotDesc": "以卡牌與十神讀取選擇標準",
       "hwatuTitle": "🎴 花牌佔",
-      "hwatuDesc": "12個月花牌運勢",
+      "hwatuDesc": "抽花牌看運勢",
       "egyptOracleTitle": "𓂀 埃及神諭",
       "egyptOracleDesc": "凱美特神諭運勢",
       "ifaOracleTitle": "🪬 IFÀ神諭",
@@ -404,7 +404,7 @@
       "ziweiBasicTitle": "🌌 紫微鬥數",
       "ziweiBasicDesc": "命盤、詳細解讀與合盤",
       "ziweiAdvancedTitle": "🌟 紫微鬥數進階",
-      "ziweiAdvancedDesc": "十二宮人生策略 · 命宮深度分析",
+      "ziweiAdvancedDesc": "用12格星星地圖看人生",
       "vedicAstrologyTitle": "🪐 吠陀占星",
       "vedicAstrologyDesc": "命盤、詳細解讀與合盤",
       "olympusOracleTitle": "⚡ 奧林匹斯神諭",
@@ -629,7 +629,7 @@
       "mayaDesc": "用時間紋樣讀取今日流向",
       "dreamPromptShortTitle": "夢境塔羅",
       "petSajuTitle": "🐾 AI寵物八字",
-      "petSajuDesc": "毛孩子的五行與合盤",
+      "petSajuDesc": "我家寶貝的性格和今日運勢",
       "petSajuAria": "開啟AI寵物八字",
       "petSajuAlt": "AI寵物八字封面圖",
       "promptMakerPrice": "依牌數 5,000~10,000 韓元",
@@ -7985,7 +7985,7 @@
         "ariaLabel": "前往 Nakshatra"
       },
       "moonPreviewCard": {
-        "k121t48l": "類型傾向",
+        "k121t48l": "按血型看性格與配對",
         "k1lmbq6k": "今日一句",
         "k1sdh2me": "AI 動物面相",
         "k1ujvbvb": "輕鬆看心境",
@@ -8286,7 +8286,7 @@
         "k11sp370": {
           "ariaLabel": "Yeoni 的命運茶館配置"
         },
-        "k11zwfx7": "根據本命盤與當前行星流動，回答您現在最想知道的問題。",
+        "k11zwfx7": "問出你想知道的事，Yundal 會用你的星座地圖回答。",
         "k14fgb7z": {
           "ariaLabel": "Neo 的直言命運作戰室配置"
         },
@@ -8295,8 +8295,8 @@
         "k1934dgw": "依循命盤與大運·流年紋理，深入展開人生、工作、財富、關係的宏觀流動。",
         "k1a78igt": "人生總運 AI 諮詢",
         "k1cu7bpm": "占星術 AI 諮詢",
-        "k1eszqn1": "透過拉格納、納克沙特拉與行星流動，為您平靜解答當前問題。",
-        "k1hprjge": "根據命宮、身宮、12宮與四化流動，為您解答當前問題。",
+        "k1eszqn1": "問出你想知道的事，Yundal 會用印度星占回答。",
+        "k1hprjge": "問出你想知道的事，武星會用你的星星地圖回答。",
         "k1nhxtvn": "紫微斗數命運之島",
         "k1ruvdto": "四柱八字戀愛模擬",
         "k1s3pj19": {

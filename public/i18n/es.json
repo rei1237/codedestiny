@@ -154,7 +154,7 @@
       "ziweiName": "Zi Wei",
       "ziweiMeta": "Carta de 12 palacios",
       "vedicName": "Védica",
-      "vedicMeta": "Lectura kármica",
+      "vedicMeta": "Indian star map",
       "ichingName": "I Ching",
       "ichingMeta": "64 hexagramas",
       "yeonStarHugName": "Abrazo estelar de Yeon",
@@ -356,7 +356,7 @@
       "divyaYogaTitle": "🪷Divya Yoga",
       "divyaYogaDesc": "Rutina personal de meditación y yoga",
       "cosmicSoulMeditationTitle": "🌌 Meditación del alma cósmica",
-      "cosmicSoulMeditationDesc": "Protocolo de renderizado real de 30 y 60 minutos",
+      "cosmicSoulMeditationDesc": "A meditation picturing who you wish to be",
       "tarotLoveTitle": "💕 ¿Qué somos?",
       "tarotLoveDesc": "La temperatura entre palabras y acciones",
       "tarotHealingTitle": "☀ Tarot de sanación solar",
@@ -366,7 +366,7 @@
       "tarotReunionTitle": "🌊 Tarot faro del reencuentro",
       "tarotReunionDesc": "Calor restante y distancia segura",
       "tarotPromptMakerTitle": "💘 Biblioteca de prompts de tarot",
-      "tarotPromptMakerDesc": "Elige la tirada · Abre las cartas · Completa las frases de lectura",
+      "tarotPromptMakerDesc": "Draw cards and AI reads them",
       "tarotYearTitle": "🐉 Tarot zodiacal anual",
       "tarotYearDesc": "Doce meses de fortuna guardiana",
       "tarotNumerologyTitle": "🔢 Tarot numerológico",
@@ -382,7 +382,7 @@
       "sajuTarotTitle": "🔮 Tarot Saju",
       "sajuTarotDesc": "Criterios de elección leídos con cartas y Diez Dioses",
       "hwatuTitle": "🎴 Fortuna Hwatu",
-      "hwatuDesc": "Fortuna con cartas florales de 12 meses",
+      "hwatuDesc": "Draw hwatu cards to see your luck",
       "egyptOracleTitle": "𓂀 Oráculo egipcio",
       "egyptOracleDesc": "Fortuna del oráculo Kemet",
       "ifaOracleTitle": "🪬 Oráculo IFÀ",
@@ -404,7 +404,7 @@
       "ziweiBasicTitle": "🌌 Zi Wei Dou Shu",
       "ziweiBasicDesc": "Carta, lecturas detalladas y compatibilidad",
       "ziweiAdvancedTitle": "🌟 Zi Wei avanzado",
-      "ziweiAdvancedDesc": "Estrategia vital de 12 palacios · análisis profundo del palacio Ming",
+      "ziweiAdvancedDesc": "Your life on a 12-box star map",
       "vedicAstrologyTitle": "🪐 Astrología védica",
       "vedicAstrologyDesc": "Carta, lecturas detalladas y compatibilidad",
       "olympusOracleTitle": "⚡ Oráculo del Olimpo",
@@ -629,7 +629,7 @@
       "mayaDesc": "El flujo de hoy a través de los patrones del tiempo",
       "dreamPromptShortTitle": "Tarot de Sueños",
       "petSajuTitle": "🐾 Saju de mascotas IA",
-      "petSajuDesc": "Cinco elementos y compatibilidad",
+      "petSajuDesc": "Your pet's personality and today's luck",
       "petSajuAria": "Abrir Saju de mascotas IA",
       "petSajuAlt": "Imagen de Saju de mascotas IA",
       "promptMakerPrice": "5000-10 000 KRW según el número de cartas",
@@ -7985,7 +7985,7 @@
         "ariaLabel": "Ir a Nakshatra"
       },
       "moonPreviewCard": {
-        "k121t48l": "Tendencia por tipo",
+        "k121t48l": "Personality and match by blood type",
         "k1lmbq6k": "Mensaje de hoy",
         "k1sdh2me": "Fisonomía animal AI",
         "k1ujvbvb": "Ver el corazón ligeramente",
@@ -8286,7 +8286,7 @@
         "k11sp370": {
           "ariaLabel": "Composición de la Casa de Té del Destino de Yeoni"
         },
-        "k11zwfx7": "Basado en tu carta natal y el flujo planetario actual, responde a tus preguntas más urgentes.",
+        "k11zwfx7": "Ask what you want to know, and Yundal answers from your star chart.",
         "k14fgb7z": {
           "ariaLabel": "Composición de la Sala de Operaciones del Destino de Neo"
         },
@@ -8295,8 +8295,8 @@
         "k1934dgw": "Despliega profundamente los grandes flujos de la vida, el trabajo, la riqueza y las relaciones siguiendo los patrones de la carta natal y los ciclos de fortuna.",
         "k1a78igt": "Consulta de Cuatro Pilares (BaZi) AI de vida completa",
         "k1cu7bpm": "Consulta de Astrología AI",
-        "k1eszqn1": "Resolvemos con calma tus preguntas actuales con el flujo de Lagna, Nakshatra y los planetas.",
-        "k1hprjge": "Resolvemos el flujo de los Palacios del Destino, Cuerpo, 12 Palacios y Cuatro Transformaciones según tu pregunta actual.",
+        "k1eszqn1": "Ask what you want to know, and Yundal answers with Indian astrology.",
+        "k1hprjge": "Ask what you want to know, and Museong answers from your star map.",
         "k1nhxtvn": "Isla del Destino Zi Wei Dou Shu",
         "k1ruvdto": "Simulación de romance de Cuatro Pilares (BaZi)",
         "k1s3pj19": {

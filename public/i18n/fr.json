@@ -154,7 +154,7 @@
       "ziweiName": "Zi Wei",
       "ziweiMeta": "Carte des 12 palais",
       "vedicName": "Védique",
-      "vedicMeta": "Lecture karmique",
+      "vedicMeta": "Indian star map",
       "ichingName": "Yi Jing",
       "ichingMeta": "64 hexagrammes",
       "yeonStarHugName": "Câlin stellaire de Yeon",
@@ -356,7 +356,7 @@
       "divyaYogaTitle": "🪷 Divya Yoga See More",
       "divyaYogaDesc": "Routine personnelle de méditation et yoga",
       "cosmicSoulMeditationTitle": "🌌 Méditation de l'âme cosmique",
-      "cosmicSoulMeditationDesc": "Protocole de rendu du réel en 30 et 60 minutes",
+      "cosmicSoulMeditationDesc": "A meditation picturing who you wish to be",
       "tarotLoveTitle": "💕 Que sommes-nous ?",
       "tarotLoveDesc": "La température entre les mots et les actes",
       "tarotHealingTitle": "☀ Tarot solaire de guérison",
@@ -366,7 +366,7 @@
       "tarotReunionTitle": "🌊 Tarot phare des retrouvailles",
       "tarotReunionDesc": "Chaleur restante et distance sûre",
       "tarotPromptMakerTitle": "💘 Bibliothèque de prompts de tarot",
-      "tarotPromptMakerDesc": "Choisissez le tirage · Ouvrez les cartes · Composez les phrases de lecture",
+      "tarotPromptMakerDesc": "Draw cards and AI reads them",
       "tarotYearTitle": "🐉 Tarot annuel du zodiaque",
       "tarotYearDesc": "Douze mois de fortune gardienne",
       "tarotNumerologyTitle": "🔢 Tarot numérologique",
@@ -382,7 +382,7 @@
       "sajuTarotTitle": "🔮 Tarot Saju",
       "sajuTarotDesc": "Critères de choix lus par les cartes et les Dix Dieux",
       "hwatuTitle": "🎴 Fortune Hwatu",
-      "hwatuDesc": "Fortune par les cartes florales des 12 mois",
+      "hwatuDesc": "Draw hwatu cards to see your luck",
       "egyptOracleTitle": "𓂀 Oracle égyptien",
       "egyptOracleDesc": "Fortune de l'oracle Kemet",
       "ifaOracleTitle": "🪬 Oracle IFÀ",
@@ -404,7 +404,7 @@
       "ziweiBasicTitle": "🌌Zi Wei Dou Shu See More",
       "ziweiBasicDesc": "Thème, interprétations détaillées et compatibilité",
       "ziweiAdvancedTitle": "🌟 Zi Wei avancé",
-      "ziweiAdvancedDesc": "Stratégie de vie des 12 palais · analyse profonde du palais Ming",
+      "ziweiAdvancedDesc": "Your life on a 12-box star map",
       "vedicAstrologyTitle": "🪐 Astrologie védique",
       "vedicAstrologyDesc": "Thème, interprétations détaillées et compatibilité",
       "olympusOracleTitle": "⚡ Oracle de l'Olympe",
@@ -629,7 +629,7 @@
       "mayaDesc": "Le flux d'aujourd'hui à travers les schémas du temps",
       "dreamPromptShortTitle": "Tarot des Rêves",
       "petSajuTitle": "🐾 Saju animal IA",
-      "petSajuDesc": "Cinq éléments et compatibilité",
+      "petSajuDesc": "Your pet's personality and today's luck",
       "petSajuAria": "Ouvrir le Saju animal IA",
       "petSajuAlt": "Image du Saju animal IA",
       "promptMakerPrice": "5 000-10 000 KRW selon le nombre de cartes",
@@ -7985,7 +7985,7 @@
         "ariaLabel": "Accéder au Nakshatra"
       },
       "moonPreviewCard": {
-        "k121t48l": "Tendances par type",
+        "k121t48l": "Personality and match by blood type",
         "k1lmbq6k": "Mot du jour",
         "k1sdh2me": "Physionomie animale AI",
         "k1ujvbvb": "Voir l'esprit légèrement",
@@ -8286,7 +8286,7 @@
         "k11sp370": {
           "ariaLabel": "Composition du Salon de Thé du Destin de Yeoni"
         },
-        "k11zwfx7": "Basé sur votre thème natal et le flux planétaire actuel, répond aux questions qui vous préoccupent le plus en ce moment.",
+        "k11zwfx7": "Ask what you want to know, and Yundal answers from your star chart.",
         "k14fgb7z": {
           "ariaLabel": "Composition de la Salle d'Opérations du Destin de Neo"
         },
@@ -8295,8 +8295,8 @@
         "k1934dgw": "Dévoile en profondeur les grands flux de la vie, du travail, de la richesse et des relations, suivant les nuances du thème natal et des cycles de chance.",
         "k1a78igt": "Consultation IA de lecture de vie complète",
         "k1cu7bpm": "Consultation IA d'astrologie",
-        "k1eszqn1": "Résout calmement vos questions actuelles à travers le Lagna, les Nakshatras et le flux planétaire.",
-        "k1hprjge": "Interprète le Palais de la Vie, le Palais du Corps, les 12 Palais et le flux des Quatre Transformations en fonction de vos questions actuelles.",
+        "k1eszqn1": "Ask what you want to know, and Yundal answers with Indian astrology.",
+        "k1hprjge": "Ask what you want to know, and Museong answers from your star map.",
         "k1nhxtvn": "L'île du destin Zi Wei Dou Shu",
         "k1ruvdto": "Simulation d'amour Quatre Piliers",
         "k1s3pj19": {

@@ -154,7 +154,7 @@
       "ziweiName": "紫微斗数",
       "ziweiMeta": "十二宮命盤",
       "vedicName": "ヴェーダ",
-      "vedicMeta": "カルマ鑑定",
+      "vedicMeta": "インドの星の地図",
       "ichingName": "易占",
       "ichingMeta": "64卦の神託",
       "yeonStarHugName": "ヨニのこころ星座",
@@ -356,7 +356,7 @@
       "divyaYogaTitle": "🪷 ディヴィヤ ヨガ",
       "divyaYogaDesc": "あなただけの瞑想ヨガルーティン",
       "cosmicSoulMeditationTitle": "🌌 コズミックソウル瞑想",
-      "cosmicSoulMeditationDesc": "現実レンダリング30・60分プロトコル",
+      "cosmicSoulMeditationDesc": "なりたい自分を思い描く瞑想",
       "tarotLoveTitle": "💕 私たちはどんな関係？",
       "tarotLoveDesc": "言葉と行動のあいだに残る温度",
       "tarotHealingTitle": "☀ あたたかな太陽回復タロット",
@@ -366,7 +366,7 @@
       "tarotReunionTitle": "🌊 再会運灯台タロット",
       "tarotReunionDesc": "残る温もりと安全な距離",
       "tarotPromptMakerTitle": "💘 タロットプロンプトライブラリ",
-      "tarotPromptMakerDesc": "スプレッド選択 · カードを開く · リーディング文を仕上げる",
+      "tarotPromptMakerDesc": "カードを引くとAIが読み解きます",
       "tarotYearTitle": "🐉 十二支天運タロット",
       "tarotYearDesc": "十二か月の守護運",
       "tarotNumerologyTitle": "🔢 数秘タロット",
@@ -382,7 +382,7 @@
       "sajuTarotTitle": "🔮 命理タロット",
       "sajuTarotDesc": "カードと十星で読む選択基準",
       "hwatuTitle": "🎴 花札占い",
-      "hwatuDesc": "12か月の花札で見る運勢",
+      "hwatuDesc": "花札を引いて運を見ます",
       "egyptOracleTitle": "𓂀 エジプト神託",
       "egyptOracleDesc": "ケメトのオラクル運勢",
       "ifaOracleTitle": "🪬 IFÀオラクル",
@@ -404,7 +404,7 @@
       "ziweiBasicTitle": "🌌 紫微斗数",
       "ziweiBasicDesc": "命盤・詳細な解説・相性",
       "ziweiAdvancedTitle": "🌟 紫微斗数深掘り",
-      "ziweiAdvancedDesc": "十二宮人生戦略 · 命宮深層分析",
+      "ziweiAdvancedDesc": "12マスの星の地図で見る人生",
       "vedicAstrologyTitle": "🪐 ヴェーダ占星術",
       "vedicAstrologyDesc": "命盤・詳細な解説・相性",
       "olympusOracleTitle": "⚡ オリンポス神託",
@@ -629,7 +629,7 @@
       "mayaDesc": "時間の模様で読む今日の流れ",
       "dreamPromptShortTitle": "ドリームタロット",
       "petSajuTitle": "🐾 AIペット四柱推命",
-      "petSajuDesc": "うちの子の五行と相性",
+      "petSajuDesc": "うちの子の性格と今日の運勢",
       "petSajuAria": "AIペット四柱推命を開く",
       "petSajuAlt": "AIペット四柱推命のイメージ",
       "promptMakerPrice": "枚数により 5,000~10,000ウォン",
@@ -7985,7 +7985,7 @@
         "ariaLabel": "ナクシャトラへ移動"
       },
       "moonPreviewCard": {
-        "k121t48l": "タイプ別傾向",
+        "k121t48l": "血液型別の性格・相性",
         "k1lmbq6k": "今日の一言",
         "k1sdh2me": "AI動物観相",
         "k1ujvbvb": "気軽に心を見る",
@@ -8286,7 +8286,7 @@
         "k11sp370": {
           "ariaLabel": "Yeoniの運命茶屋 構成"
         },
-        "k11zwfx7": "ネイタルチャートと現在の惑星の流れを基に、今最も気になる質問にお答えします。",
+        "k11zwfx7": "気になることを聞くと、ユンダルが星座の地図で答えます。",
         "k14fgb7z": {
           "ariaLabel": "Neoの核心運命作戦室 構成"
         },
@@ -8295,8 +8295,8 @@
         "k1934dgw": "命式と大運・歳運の筋に沿って、人生、仕事、財物、関係の大きな流れを深く展開します。",
         "k1a78igt": "人生総運AI相談",
         "k1cu7bpm": "占星術AI相談",
-        "k1eszqn1": "ラグナとナクシャトラ、惑星の流れで今の質問を穏やかに解き明かします。",
-        "k1hprjge": "命宮、身宮、12宮と四化の流れを今の質問に合わせて解き明かします。",
+        "k1eszqn1": "気になることを聞くと、ユンダルがインドの星占いで答えます。",
+        "k1hprjge": "気になることを聞くと、ムソンが星の地図で答えます。",
         "k1nhxtvn": "紫微斗数 運命の島",
         "k1ruvdto": "四柱推命 恋愛シミュレーション",
         "k1s3pj19": {

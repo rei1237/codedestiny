@@ -154,7 +154,7 @@
       "ziweiName": "Zi Wei",
       "ziweiMeta": "12-Paläste-Chart",
       "vedicName": "Vedisch",
-      "vedicMeta": "Karma-Deutung",
+      "vedicMeta": "Indian star map",
       "ichingName": "I Ging",
       "ichingMeta": "64 Hexagramme",
       "yeonStarHugName": "Yeons Sternenumarmung",
@@ -356,7 +356,7 @@
       "divyaYogaTitle": "🪷 Divya Yoga",
       "divyaYogaDesc": "Persönliche Meditations- und Yogaroutine",
       "cosmicSoulMeditationTitle": "🌌 Cosmic-Soul-Meditation",
-      "cosmicSoulMeditationDesc": "30- und 60-Minuten-Protokoll zur Realitätsgestaltung",
+      "cosmicSoulMeditationDesc": "A meditation picturing who you wish to be",
       "tarotLoveTitle": "💕 Was sind wir?",
       "tarotLoveDesc": "Die Temperatur zwischen Worten und Handlungen",
       "tarotHealingTitle": "☀ Warmes Sonnenheilungs-Tarot",
@@ -366,7 +366,7 @@
       "tarotReunionTitle": "🌊 Wiedersehens-Leuchtturm-Tarot",
       "tarotReunionDesc": "Verbleibende Wärme und sichere Distanz",
       "tarotPromptMakerTitle": "💘 Tarot-Prompt-Bibliothek",
-      "tarotPromptMakerDesc": "Legung wählen · Karten aufdecken · Deutungssätze fertigstellen",
+      "tarotPromptMakerDesc": "Draw cards and AI reads them",
       "tarotYearTitle": "🐉 Tierkreis-Jahrestarot",
       "tarotYearDesc": "Zwölf Monate Schutzenergie",
       "tarotNumerologyTitle": "🔢 Numerologie-Tarot",
@@ -382,7 +382,7 @@
       "sajuTarotTitle": "🔮 Saju-Tarot",
       "sajuTarotDesc": "Entscheidungskriterien durch Karten und Zehn Götter",
       "hwatuTitle": "🎴 Hwatu-Glück",
-      "hwatuDesc": "Glück durch 12 Monate Blumenkarten",
+      "hwatuDesc": "Draw hwatu cards to see your luck",
       "egyptOracleTitle": "𓂀 Ägyptisches Orakel",
       "egyptOracleDesc": "Kemet-Orakelglück",
       "ifaOracleTitle": "🪬 IFÀ-Orakel",
@@ -404,7 +404,7 @@
       "ziweiBasicTitle": "🌌 Zi Wei Dou Shu",
       "ziweiBasicDesc": "Horoskop, ausführliche Deutungen und Kompatibilität",
       "ziweiAdvancedTitle": "🌟 Fortgeschrittenes Zi Wei",
-      "ziweiAdvancedDesc": "12-Paläste-Lebensstrategie · tiefe Ming-Palast-Analyse",
+      "ziweiAdvancedDesc": "Your life on a 12-box star map",
       "vedicAstrologyTitle": "🪐 Vedische Astrologie",
       "vedicAstrologyDesc": "Horoskop, ausführliche Deutungen und Kompatibilität",
       "olympusOracleTitle": "⚡ Olympus-Orakel",
@@ -629,7 +629,7 @@
       "mayaDesc": "Der heutige Fluss durch die Muster der Zeit",
       "dreamPromptShortTitle": "Traum-Tarot",
       "petSajuTitle": "🐾 KI-Haustier-Saju",
-      "petSajuDesc": "Fünf Elemente und Harmonie",
+      "petSajuDesc": "Your pet's personality and today's luck",
       "petSajuAria": "KI-Haustier-Saju öffnen",
       "petSajuAlt": "Titelbild KI-Haustier-Saju",
       "promptMakerPrice": "5.000-10.000 KRW je nach Kartenanzahl",
@@ -7985,7 +7985,7 @@
         "ariaLabel": "Direkt zu Nakshatra"
       },
       "moonPreviewCard": {
-        "k121t48l": "Typische Neigungen",
+        "k121t48l": "Personality and match by blood type",
         "k1lmbq6k": "Wort des Tages",
         "k1sdh2me": "AI Tier-Physiognomie",
         "k1ujvbvb": "Leichtes Gedankenlesen",
@@ -8286,7 +8286,7 @@
         "k11sp370": {
           "ariaLabel": "Konfiguration von Yeonis Schicksals-Teestube"
         },
-        "k11zwfx7": "Basierend auf Ihrem Geburtshoroskop und den aktuellen Planetenbewegungen beantworten wir Ihre dringendsten Fragen.",
+        "k11zwfx7": "Ask what you want to know, and Yundal answers from your star chart.",
         "k14fgb7z": {
           "ariaLabel": "Konfiguration von Neos Schicksals-Operationsraum"
         },
@@ -8295,8 +8295,8 @@
         "k1934dgw": "Folgt den Mustern des Geburtsdiagramms und der Glückszyklen (Daeun, Seun) und entfaltet tiefgreifend die großen Strömungen von Leben, Arbeit, Reichtum und Beziehungen.",
         "k1a78igt": "AI-Beratung für das gesamte Lebensglück",
         "k1cu7bpm": "Astrologie AI-Beratung",
-        "k1eszqn1": "Wir lösen Ihre aktuellen Fragen ruhig mit den Strömungen von Lagna, Nakshatra und Planeten.",
-        "k1hprjge": "Wir lösen die Strömungen von Minggong, Shengong, den 12 Palästen und Siahwa entsprechend Ihrer aktuellen Frage.",
+        "k1eszqn1": "Ask what you want to know, and Yundal answers with Indian astrology.",
+        "k1hprjge": "Ask what you want to know, and Museong answers from your star map.",
         "k1nhxtvn": "Zi Wei Dou Shu Insel des Schicksals",
         "k1ruvdto": "Vier Säulen (BaZi) Liebes-Simulation",
         "k1s3pj19": {

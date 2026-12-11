@@ -154,7 +154,7 @@
       "ziweiName": "Zi Wei",
       "ziweiMeta": "12-palace chart",
       "vedicName": "Vedic",
-      "vedicMeta": "Karma reading",
+      "vedicMeta": "Indian star map",
       "ichingName": "I Ching",
       "ichingMeta": "64 hexagrams",
       "yeonStarHugName": "Yeon's Star Hug",
@@ -356,7 +356,7 @@
       "divyaYogaTitle": "🪷 Divya Yoga",
       "divyaYogaDesc": "Personal meditation and yoga routine",
       "cosmicSoulMeditationTitle": "🌌 Cosmic Soul Meditation",
-      "cosmicSoulMeditationDesc": "30 and 60 minute reality rendering protocol",
+      "cosmicSoulMeditationDesc": "A meditation picturing who you wish to be",
       "tarotLoveTitle": "💕 What Are We?",
       "tarotLoveDesc": "The temperature between words and actions",
       "tarotHealingTitle": "☀ Warm Sun Healing Tarot",
@@ -366,7 +366,7 @@
       "tarotReunionTitle": "🌊 Reunion Lighthouse Tarot",
       "tarotReunionDesc": "Remaining warmth and a safe distance",
       "tarotPromptMakerTitle": "💘 Tarot Prompt Library",
-      "tarotPromptMakerDesc": "Choose a spread · Draw the cards · Finish the reading lines",
+      "tarotPromptMakerDesc": "Draw cards and AI reads them",
       "tarotYearTitle": "🐉 Zodiac Year Tarot",
       "tarotYearDesc": "Twelve months of guardian fortune",
       "tarotNumerologyTitle": "🔢 Numerology Tarot",
@@ -382,7 +382,7 @@
       "sajuTarotTitle": "🔮 Saju Tarot",
       "sajuTarotDesc": "Choice guidance through cards and Ten Gods",
       "hwatuTitle": "🎴 Hwatu Fortune",
-      "hwatuDesc": "Fortune through 12 months of flower cards",
+      "hwatuDesc": "Draw hwatu cards to see your luck",
       "egyptOracleTitle": "𓂀 Egyptian Oracle",
       "egyptOracleDesc": "Kemet oracle fortune",
       "ifaOracleTitle": "🪬 IFÀ Oracle",
@@ -404,7 +404,7 @@
       "ziweiBasicTitle": "🌌 Zi Wei Dou Shu",
       "ziweiBasicDesc": "Chart, detailed readings and compatibility",
       "ziweiAdvancedTitle": "🌟 Advanced Zi Wei",
-      "ziweiAdvancedDesc": "12-palace life strategy · deep Ming Palace analysis",
+      "ziweiAdvancedDesc": "Your life on a 12-box star map",
       "vedicAstrologyTitle": "🪐 Vedic Astrology",
       "vedicAstrologyDesc": "Chart, detailed readings and compatibility",
       "olympusOracleTitle": "⚡ Olympus Oracle",
@@ -629,7 +629,7 @@
       "mayaDesc": "Today’s flow through the patterns of time",
       "dreamPromptShortTitle": "Dream Tarot",
       "petSajuTitle": "🐾 AI Pet Saju",
-      "petSajuDesc": "Five elements & pet compatibility",
+      "petSajuDesc": "Your pet's personality and today's luck",
       "petSajuAria": "Open AI Pet Saju",
       "petSajuAlt": "AI Pet Saju cover image",
       "promptMakerPrice": "KRW 5,000-10,000 by card count",
@@ -7985,7 +7985,7 @@
         "ariaLabel": "Go to Nakshatra"
       },
       "moonPreviewCard": {
-        "k121t48l": "Type Tendencies",
+        "k121t48l": "Personality and match by blood type",
         "k1lmbq6k": "Today's Message",
         "k1sdh2me": "AI Animal Physiognomy",
         "k1ujvbvb": "Lighthearted Mind Reading",
@@ -8286,7 +8286,7 @@
         "k11sp370": {
           "ariaLabel": "Yeoni's Destiny Teahouse Configuration"
         },
-        "k11zwfx7": "Based on your natal chart and current planetary transits, we answer your most pressing questions.",
+        "k11zwfx7": "Ask what you want to know, and Yundal answers from your star chart.",
         "k14fgb7z": {
           "ariaLabel": "Neo's Blunt Destiny Strategy Room Configuration"
         },
@@ -8295,8 +8295,8 @@
         "k1934dgw": "A deep exploration of the major flows in life, work, wealth, and relationships, following the nuances of your birth chart and luck cycles.",
         "k1a78igt": "Life Reading AI Consultation",
         "k1cu7bpm": "Astrology AI Reading",
-        "k1eszqn1": "We calmly unravel your current questions through the flow of Lagna, Nakshatra, and planets.",
-        "k1hprjge": "We interpret the flow of your Life Palace, Body Palace, 12 Palaces, and Four Transformations according to your current questions.",
+        "k1eszqn1": "Ask what you want to know, and Yundal answers with Indian astrology.",
+        "k1hprjge": "Ask what you want to know, and Museong answers from your star map.",
         "k1nhxtvn": "Zi Wei Dou Shu Island of Destiny",
         "k1ruvdto": "Four Pillars (BaZi) Love Simulation",
         "k1s3pj19": {

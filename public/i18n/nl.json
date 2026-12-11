@@ -154,7 +154,7 @@
       "ziweiName": "Zi Wei",
       "ziweiMeta": "12-paleizenkaart",
       "vedicName": "Vedisch",
-      "vedicMeta": "Karma-reading",
+      "vedicMeta": "Indian star map",
       "ichingName": "I Tjing",
       "ichingMeta": "64 hexagrammen",
       "yeonStarHugName": "Yeons sterrenknuffel",
@@ -356,7 +356,7 @@
       "divyaYogaTitle": "🪷Divya Yoga",
       "divyaYogaDesc": "Persoonlijke meditatie- en yogaroutine",
       "cosmicSoulMeditationTitle": "🌌 Kosmische zielmeditatie",
-      "cosmicSoulMeditationDesc": "30- en 60-minuten protocol voor realiteitsrendering",
+      "cosmicSoulMeditationDesc": "A meditation picturing who you wish to be",
       "tarotLoveTitle": "💕 Wat zijn wij?",
       "tarotLoveDesc": "De temperatuur tussen woorden en daden",
       "tarotHealingTitle": "☀ Warme zon-helingstarot",
@@ -366,7 +366,7 @@
       "tarotReunionTitle": "🌊 Hereniging vuurtorentarot",
       "tarotReunionDesc": "Resterende warmte en veilige afstand",
       "tarotPromptMakerTitle": "💘 Tarot-promptbibliotheek",
-      "tarotPromptMakerDesc": "Kies een legging · Open de kaarten · Maak de leeszinnen af",
+      "tarotPromptMakerDesc": "Draw cards and AI reads them",
       "tarotYearTitle": "🐉 Dierenriem jaartarot",
       "tarotYearDesc": "Twaalf maanden beschermende maandenergie",
       "tarotNumerologyTitle": "🔢 Numerologietarot",
@@ -382,7 +382,7 @@
       "sajuTarotTitle": "🔮 Saju-tarot",
       "sajuTarotDesc": "Keuzecriteria via kaarten en Tien Goden",
       "hwatuTitle": "🎴 Hwatu-fortuin",
-      "hwatuDesc": "Fortuin via 12 maanden bloemenkaarten",
+      "hwatuDesc": "Draw hwatu cards to see your luck",
       "egyptOracleTitle": "𓂀 Egyptisch orakel",
       "egyptOracleDesc": "Kemet-orakelfortuin",
       "ifaOracleTitle": "🪬 IFÀ-orakel",
@@ -404,7 +404,7 @@
       "ziweiBasicTitle": "🌌 Zi Wei Dou Shu",
       "ziweiBasicDesc": "Horoscoop, uitgebreide duidingen en compatibiliteit",
       "ziweiAdvancedTitle": "🌟 Gevorderde Zi Wei",
-      "ziweiAdvancedDesc": "12-paleizen levensstrategie · diepe Ming-paleisanalyse",
+      "ziweiAdvancedDesc": "Your life on a 12-box star map",
       "vedicAstrologyTitle": "🪐 Vedische astrologie",
       "vedicAstrologyDesc": "Horoscoop, uitgebreide duidingen en compatibiliteit",
       "olympusOracleTitle": "⚡ Olympus-orakel",
@@ -629,7 +629,7 @@
       "mayaDesc": "De stroom van vandaag door de patronen van de tijd",
       "dreamPromptShortTitle": "Droomtarot",
       "petSajuTitle": "🐾 AI-huisdier-saju",
-      "petSajuDesc": "Vijf elementen en harmonie",
+      "petSajuDesc": "Your pet's personality and today's luck",
       "petSajuAria": "AI-huisdier-saju openen",
       "petSajuAlt": "Omslagbeeld AI-huisdier-saju",
       "promptMakerPrice": "KRW 5.000-10.000 afhankelijk van het aantal kaarten",
@@ -7985,7 +7985,7 @@
         "ariaLabel": "Direct naar Nakshatra"
       },
       "moonPreviewCard": {
-        "k121t48l": "Persoonlijkheid per type",
+        "k121t48l": "Personality and match by blood type",
         "k1lmbq6k": "Woord van de dag",
         "k1sdh2me": "AI Dieren Fysiognomie",
         "k1ujvbvb": "Licht van hart bekijken",
@@ -8286,7 +8286,7 @@
         "k11sp370": {
           "ariaLabel": "Samenstelling van Yeoni's Lot Theehuis"
         },
-        "k11zwfx7": "Op basis van de geboortekaart en de huidige planetaire stromen, beantwoorden we de vragen die je nu het meest bezighouden.",
+        "k11zwfx7": "Ask what you want to know, and Yundal answers from your star chart.",
         "k14fgb7z": {
           "ariaLabel": "Samenstelling van Neo's Realistische Lot Operatiekamer"
         },
@@ -8295,8 +8295,8 @@
         "k1934dgw": "Volg de textuur van de geboortekaart en de geluk-cyclus/jaarlijkse cyclus, en ontvouw diep de grote stromen van leven, werk, rijkdom en relaties.",
         "k1a78igt": "Levensreading AI-consult",
         "k1cu7bpm": "Astrologie AI-consult",
-        "k1eszqn1": "Met de stromen van Lagna, Nakshatra's en planeten, beantwoorden we rustig je huidige vragen.",
-        "k1hprjge": "We ontrafelen de stromen van het Levenspaleis, Lichaamspaleis, 12 Paleizen en Vier Transformaties, afgestemd op je huidige vragen.",
+        "k1eszqn1": "Ask what you want to know, and Yundal answers with Indian astrology.",
+        "k1hprjge": "Ask what you want to know, and Museong answers from your star map.",
         "k1nhxtvn": "Zi Wei Dou Shu Eiland van het Lot",
         "k1ruvdto": "Vier Pijlers (BaZi) Liefdessimulatie",
         "k1s3pj19": {

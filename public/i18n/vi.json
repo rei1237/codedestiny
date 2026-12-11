@@ -154,7 +154,7 @@
       "ziweiName": "Tử Vi",
       "ziweiMeta": "Sơ đồ 12 cung",
       "vedicName": "kinh Vệ Đà",
-      "vedicMeta": "đọc nghiệp báo",
+      "vedicMeta": "Indian star map",
       "ichingName": "Tôi Chính",
       "ichingMeta": "64 quẻ",
       "yeonStarHugName": "Cái ôm của ngôi sao Yeon",
@@ -356,7 +356,7 @@
       "divyaYogaTitle": "🪷 Divya Yoga",
       "divyaYogaDesc": "Thói quen thiền và yoga cá nhân",
       "cosmicSoulMeditationTitle": "🌌 Thiền tâm hồn vũ trụ",
-      "cosmicSoulMeditationDesc": "Giao thức kết xuất thực tế 30 và 60 phút",
+      "cosmicSoulMeditationDesc": "A meditation picturing who you wish to be",
       "tarotLoveTitle": "💕 Chúng tôi là gì?",
       "tarotLoveDesc": "Nhiệt độ giữa lời nói và hành động",
       "tarotHealingTitle": "☀ Tarot chữa lành mặt trời ấm áp",
@@ -366,7 +366,7 @@
       "tarotReunionTitle": "🌊 Tarot Ngọn Hải Đăng Reunion",
       "tarotReunionDesc": "Còn lại hơi ấm và khoảng cách an toàn",
       "tarotPromptMakerTitle": "💘 Thư viện prompt Tarot",
-      "tarotPromptMakerDesc": "Chọn trải bài · Lật bài · Hoàn thiện câu đọc bài",
+      "tarotPromptMakerDesc": "Draw cards and AI reads them",
       "tarotYearTitle": "🐉 Bói bài năm hoàng đạo",
       "tarotYearDesc": "Mười hai tháng hộ mệnh tài lộc",
       "tarotNumerologyTitle": "🔢 Tarot số học",
@@ -382,7 +382,7 @@
       "sajuTarotTitle": "🔮 Tứ trụ Tarot",
       "sajuTarotDesc": "Hướng dẫn lựa chọn thông qua thẻ bài và Thập Thần",
       "hwatuTitle": "🎴 Hwatu Fortune",
-      "hwatuDesc": "Vận may qua 12 tháng thiệp hoa",
+      "hwatuDesc": "Draw hwatu cards to see your luck",
       "egyptOracleTitle": "𓂀 Nhà tiên tri Ai Cập",
       "egyptOracleDesc": "Kemet bói toán may mắn",
       "ifaOracleTitle": "🪬 NẾU Oracle",
@@ -404,7 +404,7 @@
       "ziweiBasicTitle": "🌌 Tử Vi Đấu Thụ",
       "ziweiBasicDesc": "Lá số, luận giải chi tiết và tương hợp",
       "ziweiAdvancedTitle": "🌟 Tử Vi nâng cao",
-      "ziweiAdvancedDesc": "Chiến lược sống 12 cung · Phân tích sâu sắc Minh Cung",
+      "ziweiAdvancedDesc": "Your life on a 12-box star map",
       "vedicAstrologyTitle": "🪐 Chiêm tinh học Vệ Đà",
       "vedicAstrologyDesc": "Lá số, luận giải chi tiết và tương hợp",
       "olympusOracleTitle": "⚡ Olympus Oracle",
@@ -629,7 +629,7 @@
       "mayaDesc": "Dòng chảy hôm nay theo dòng thời gian",
       "dreamPromptShortTitle": "Tarot Giấc mơ",
       "petSajuTitle": "🐾 Tứ trụ thú cưng AI",
-      "petSajuDesc": "Ngũ hành và hợp mệnh",
+      "petSajuDesc": "Your pet's personality and today's luck",
       "petSajuAria": "Mở Tứ trụ thú cưng AI",
       "petSajuAlt": "Ảnh bìa Tứ trụ thú cưng AI",
       "promptMakerPrice": "5.000-10.000 KRW theo số lá bài",
@@ -7985,7 +7985,7 @@
         "ariaLabel": "Đi đến Nakshatra"
       },
       "moonPreviewCard": {
-        "k121t48l": "Tính cách theo loại",
+        "k121t48l": "Personality and match by blood type",
         "k1lmbq6k": "Lời nói hôm nay",
         "k1sdh2me": "Xem tướng động vật AI",
         "k1ujvbvb": "Xem tâm trạng nhẹ nhàng",
@@ -8286,7 +8286,7 @@
         "k11sp370": {
           "ariaLabel": "Cấu hình Quán Trà Vận Mệnh của Yeoni"
         },
-        "k11zwfx7": "Dựa trên lá số Natal và dòng chảy hành tinh hiện tại, trả lời những câu hỏi bạn đang băn khoăn nhất.",
+        "k11zwfx7": "Ask what you want to know, and Yundal answers from your star chart.",
         "k14fgb7z": {
           "ariaLabel": "Cấu hình Phòng Tác Chiến Vận Mệnh Phân Tích Thực Tế của Neo"
         },
@@ -8295,8 +8295,8 @@
         "k1934dgw": "Theo dòng chảy của lá số, đại vận và tiểu vận, mở ra những dòng chảy lớn của cuộc sống, công việc, tài lộc và các mối quan hệ một cách sâu sắc.",
         "k1a78igt": "Tư vấn AI Tổng Vận Mệnh",
         "k1cu7bpm": "Tư vấn AI Chiêm Tinh Học",
-        "k1eszqn1": "Giải đáp bình tĩnh những câu hỏi hiện tại của bạn dựa trên Lagna, Nakshatra và dòng chảy của các hành tinh.",
-        "k1hprjge": "Giải đáp dòng chảy của Mệnh Cung, Thân Cung, 12 Cung và Tứ Hóa phù hợp với câu hỏi hiện tại của bạn.",
+        "k1eszqn1": "Ask what you want to know, and Yundal answers with Indian astrology.",
+        "k1hprjge": "Ask what you want to know, and Museong answers from your star map.",
         "k1nhxtvn": "Đảo Vận Mệnh Tử Vi Đẩu Số",
         "k1ruvdto": "Mô phỏng Tứ Trụ tình yêu",
         "k1s3pj19": {
