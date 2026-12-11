@@ -566,8 +566,9 @@ var SPECIES_FRAME = { dog:"puppyTan", cat:"catSilverTabby", turtle:"turtle", fis
 var ELEMENT_COLOR = { "목":"#5fd198", "화":"#f08a8a", "토":"#caa45a", "금":"#d9d3c1", "수":"#69a7f7" };
 var ELEMENT_HANJA = { "목":"木", "화":"火", "토":"土", "금":"金", "수":"水" };
 
-var PRICE = { report: { key:"pet-saju-ai-consultation", coin:30, krw:3000, title:"반려동물 사주 AI 심층 리포트" },
-              compat: { key:"pet-compatibility-ai",     coin:30, krw:3000, title:"반려동물 궁합 분석" } };
+/* 서버 등록소(worker/lib/paid-feature-registry.js)와 같은 값이다 — per-use-price-registry-parity 테스트가 묶는다. */
+var PRICE = { report: { key:"pet-saju-ai-consultation", coin:50, krw:5000, title:"반려동물 사주 AI 심층 리포트" },
+              compat: { key:"pet-compatibility-ai",     coin:50, krw:5000, title:"반려동물 궁합 분석" } };
 
 var STORE_KEY = "cd_pet_profiles_v1";
 var MAX_PETS = 5;
