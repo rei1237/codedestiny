@@ -89,3 +89,44 @@ test('source taxonomy rejects misspelled tags rather than silently losing servic
     }
   } finally { dom.window.close(); }
 });
+
+// 2026-12-11 category source of truth: lib/marketing/home-categories.mjs must name every runtime catalogue key.
+async function catalogueKeys(detached) {
+  const dom = await boot(detached);
+  try {
+    const { keyOf, filter } = dom.window.CodeDestinyAllFortunes;
+    const keys = filter({}).map(item => keyOf(item));
+    for (const key of keys) assert.ok(key, 'catalogue item without a stable key');
+    assert.equal(new Set(keys).size, keys.length, `duplicate catalogue keys: ${keys.filter((key, index) => keys.indexOf(key) !== index)}`);
+    return { keys, purposes: dom.window.__cdServiceRegistryMeta.purposes.slice() };
+  } finally { dom.window.close(); }
+}
+
+test('every catalogue key sits in exactly one of CATEGORY_BY_SERVICE or NON_FORTUNE_KEYS', async () => {
+  const { CATEGORY_BY_SERVICE, NON_FORTUNE_KEYS } = await import('../../lib/marketing/home-categories.mjs');
+  for (const detached of [false, true]) {
+    const { keys } = await catalogueKeys(detached);
+    for (const key of keys) {
+      const mapped = Object.prototype.hasOwnProperty.call(CATEGORY_BY_SERVICE, key);
+      const excluded = NON_FORTUNE_KEYS.includes(key);
+      assert.ok(mapped !== excluded, `${key}: ${mapped ? 'both mapped and excluded' : 'missing from home-categories.mjs'} (${detached ? 'detached' : 'desktop'})`);
+    }
+  }
+});
+
+test('category mapping names only real categories and live catalogue keys', async () => {
+  const { HOME_CATEGORIES, CATEGORY_BY_SERVICE, NON_FORTUNE_KEYS } = await import('../../lib/marketing/home-categories.mjs');
+  const ids = HOME_CATEGORIES.map(category => category.id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const [key, id] of Object.entries(CATEGORY_BY_SERVICE)) assert.ok(ids.includes(id), `${key}: unknown category ${id}`);
+  const { keys } = await catalogueKeys(false);
+  for (const key of [...Object.keys(CATEGORY_BY_SERVICE), ...NON_FORTUNE_KEYS]) assert.ok(keys.includes(key), `stale key not in catalogue: ${key}`);
+});
+
+test('legacy purpose hashes all resolve to a category', async () => {
+  const { HOME_CATEGORIES } = await import('../../lib/marketing/home-categories.mjs');
+  const { purposes } = await catalogueKeys(false);
+  assert.ok(purposes.length);
+  const covered = HOME_CATEGORIES.flatMap(category => category.legacyPurposes);
+  for (const purpose of purposes) assert.equal(covered.filter(entry => entry === purpose).length, 1, `legacy purpose ${purpose} must map to exactly one category`);
+});

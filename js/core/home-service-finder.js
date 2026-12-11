@@ -443,6 +443,18 @@
     if (!action && !featureKey && !path && collection) known["c:" + collection] = 1;
   }
 
+  /* 카탈로그 항목의 안정 키(카테고리 정본 lib/marketing/home-categories.mjs 의 키).
+     레지스트리 id 가 없으면 registerKeys 와 같은 순서로 action → featureKey → href → collection. */
+  function catalogueKey(item) {
+    if (!item) return "";
+    if (item.id) return String(item.id);
+    if (item.action) return "action:" + item.action;
+    if (item.featureKey) return "feature:" + item.featureKey;
+    var path = normHref(item.href);
+    if (path) return "href:" + path;
+    return item.collection ? "collection:" + item.collection : "";
+  }
+
   /* 액션·featureKey 가 있으면 그 식별자로만 판정한다 — 같은 href 를 공유하되 다른
      화면을 여는 항목(예: `/ziwei/` + `navigateToZiweiChart`)을 살려 두기 위해서다. */
   function isDuplicate(known, action, featureKey, href, collection) {
@@ -1448,6 +1460,7 @@
     attach: attachAllFortunes,
     createOpener: openerNode,
     filter: function (state) { return filterServices(state || {}); },
+    keyOf: catalogueKey,
     isQuestionSentence: isQuestionSentence
   };
 
