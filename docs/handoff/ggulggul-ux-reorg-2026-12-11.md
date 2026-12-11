@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-11
-next: P2 push 대기 — main 의 AI Locale Gate 가 baf95312ad(다른 세션, scripts/neo-education-golden.mjs LLM 호출 인벤토리 미등록)부터 빨강이라 push 보류. 초록이 되면 git fetch → git merge origin/main → sync 고정점·sitemap:generate·verify-public-mirror-fresh → npm run check:pre-push → git push origin HEAD:main. 그다음 7단계 — 태극 블록 리디자인(E-4~8) + 결과 화면 섹션 간격
+next: P2 push 대기 — main 의 AI Locale Gate 가 baf95312ad(다른 세션, scripts/neo-education-golden.mjs LLM 호출 인벤토리 미등록)부터 빨강이라 push 보류. 초록이 되면 git fetch → git merge origin/main → sync 고정점·sitemap:generate·verify-public-mirror-fresh → npm run check:pre-push → git push origin HEAD:main. 7단계는 커밋 완료(2ef17d4091, 미push). 다음은 8단계 — 모션 다듬기 + 옛 CSS 정리(3면 grep 뒤 별도 커밋). 8단계에서 E-10 의 A·C 규칙을 dist 첫 페인트 구간까지 재측정해 지울지 다시 정한다(아래 7단계 메모)
 ---
 
 # 꿀꿀 운세 UX 재구성 — 구현 인수인계 (2026-12-11)
@@ -19,7 +19,7 @@ next: P2 push 대기 — main 의 AI Locale Gate 가 baf95312ad(다른 세션, s
 
 - 브랜치: main (기획 시점 origin/main `b6ecb0993c`). 이 문서의 행 번호는 전부 그 커밋 기준이다. 수정 전 `git grep -n` 으로 다시 찾는다.
 - 워크트리: `D:\Development\codedestiny-worktrees\ggulggul-ux-reorg-20261211-051338`, 브랜치 `wt/ggulggul-ux-reorg-20261211-051338`. push 는 `git push origin HEAD:main`.
-- 6단계까지 커밋 완료. 마지막 코드 커밋 `064110bff7`(origin/main `cd8c2a30da` 머지 `cc17fc7936` 포함). 🔴 P2 push 는 아직 안 함(아래 next).
+- 7단계까지 커밋 완료(7단계 `2ef17d4091`, 미push). 6단계 마지막 코드 커밋 `064110bff7`(origin/main `cd8c2a30da` 머지 `cc17fc7936` 포함). 🔴 P2 push 는 아직 안 함(아래 next).
 
 ## 승인 상태
 
@@ -294,7 +294,7 @@ next: P2 push 대기 — main 의 AI Locale Gate 가 baf95312ad(다른 세션, s
 - [x] 4. `styles/ggulggul-kit.css`(토큰·카드·칩) → `4b508cbd56` (링크 안 함). 하네스 `.tmp/ux-reorg/kit/` 실측: 본문 대비 최저 연이 4.99(선택 칩·무료 배지)·네오 6.28, 선택 칩 테두리 6.36/10.72, CTA 테두리 3.63/13.65, 포커스 링 6.09/6.98, 칩·전체 보기 높이 44px, CTA 56px, 글자색 종류 연이 3·네오 5, 360 가로 넘침 0, 반복 애니메이션 0, reduced-motion 애니메이션·전환 0. body 에만 neo-mode 를 붙여도 결과 동일. visual-checker 4캡처 PASS. 판단: 네오 보조 글은 `--cd-card-meta-color`(같은 라벤더, 알파 .82)를 씀 — `--cd-text-muted` 도 4.93 으로 통과했으나 가는 한글 획이 약해 보인다는 판정. 선택 칩은 채움 대신 테두리+틴트+체크(DESIGN.md §5). 칩 줄은 `contain: inline-size`, 화면 끝까지 스크롤은 `.gk-chips--bleed`. 남은 선택 과제: 크림 밴드 위 카드 테두리(`--cd-card-border`) 대비 약 1.17:1
 - [x] 5. 홈 재배치(템플릿·빌드·CSS 교체·`route()` 분기) + 순서 테스트·verify 갱신 → `bd5c9970a4`(홈 설계 B) · `ea29b3686d`(브라우저 verify 9개) · `986fa025ba`(.ignore 미러 등록). 수치는 아래 '실측 메모 (5단계)'
 - [x] 6. 카탈로그 화면(C) → `4e0b56eb1c`(카탈로그 설계 C·미러) · `a83ef373e0`(테스트 7) · `f9efb9e241`(브라우저 verify 7) · `064110bff7`(home-service-registry 배치 범위). 수치는 아래 '실측 메모 (6단계)'. 🔴 P2 push 보류: main AI Locale Gate 빨강(baf95312ad, 다른 세션)
-- [ ] 7. 태극 블록 리디자인(E-4~8) + 결과 화면 섹션 간격
+- [x] 7. 태극 블록 리디자인(E-4~8) + 결과 화면 섹션 간격 → `2ef17d4091`(마크업·CSS·미러·sitemap 원장). E-10: 삭제 없음(규칙 유지) — 아래 '실측 메모 (7단계)'. 🔴 P2 push 여전히 보류(main AI Locale Gate 빨강)
 - [ ] 8. 모션 다듬기 + 옛 CSS 정리(3면 grep 뒤 별도 커밋)
 - [ ] 9. App Router 맞춤(G) — 밀리면 잘라서 후속 과제로 보고
 - [ ] 10. 감사 문서·`CONTEXT_AUDIT.md`·디자인 문서 갱신, 최종 검증, push, 워크트리 배수, 이 문서 `status: done`
@@ -354,3 +354,19 @@ next: P2 push 대기 — main 의 AI Locale Gate 가 baf95312ad(다른 세션, s
 - 카드에서 뺀 것: question·resultFormat 줄, 신년 바로가기 칩(카테고리 칩으로 대체).
 - 남은 디자인 과제(impeccable): P0 모바일 칩 레일 2줄(크롬 바 컬렉션 레일은 기존 기능 — 지우지 않음), P1 첫 카드 위 컨트롤 과다(390 에서 y≈445), 접힘 summary 스타일 3종 불일치, `padding-inline-end: 8.5rem`, `--gk-af-search-h` 를 JS 가 설정 안 함, 360px 다음 칩 힌트 약함.
 - 범위 밖(보고만): `&purpose=` 쿼리를 아무 코드도 안 읽음(HEAD 동일), id `cdFinder`·`home` 없음(base acce6f8959 부터), verify-premium-finder·measure-home-score 낡음(`#fortuneGatewayDiscover`·`#cdFinder` 없음), 데스크톱 시트는 카드 진입 때 닫혀 포커스 복귀 없음(기존), finder 빈 상태 문구 하드코딩(~806, 기존). main AI Locale Gate 빨강: baf95312ad 의 scripts/neo-education-golden.mjs 가 LLM 호출 인벤토리에 없음 → 그 세션이 `node scripts/audit-ai-locale-calls.mjs --write` 검토 후 커밋해야 함(로컬 재현). 🔴 우리 P1 머지 push(eb1d3e043a)도 이미 빨간 main 위에 올라갔다.
+
+## 실측 메모 (7단계, 태극 블록 E-4~8)
+- 마크업: 여는 태그·`data-marker`·`data-key` 그대로. 메달 `<span class="saju-result-guide__medal" aria-hidden="true">`(인라인 SVG, 반면 색 `--srg-medal-dark/light` = 연이 `--cd-yehwa-night`/`pearl`, 네오 `night-deep`/`pearl`, 링 `--cd-yehwa-line` 헤어라인, 모바일은 안쪽 링 숨김)과 장식용 단계 `<ol class="saju-result-guide__steps" aria-hidden="true">`(번호 카운터, `result.sajuGuide.nav.*` 재사용, 새 번역 키 0). 블록 바로 뒤에 등장 모션용 인라인 스크립트 1개.
+- 레이아웃: grid. 데스크톱 `minmax(0,38rem) auto`·메달 96px(세로 가운데), 640 이하 `"kicker medal" / "title title" / "desc desc" / "steps steps"`·메달 56px. `padding-right:138px`·`::after` 메달리온·640 `opacity:.22` 삭제. `max-width:calc(100% - 72px)` 는 이미 없었다(grep 0).
+- 모션: 블록은 기본이 보이는 상태. IntersectionObserver(rootMargin 아래 25%)가 아직 안 보이는 위치에서 들어올 때만 `data-srg-motion="enter"` → 8px 상승·페이드(`--cd-dur-emph`)·메달 rotate(-24deg→0) 600ms, 끝나면 속성 제거. 이미 화면 안에서 나타나면 모션 없음(깜빡임 방지). reduced-motion 은 무장 자체를 안 하고 CSS 도 no-preference 미디어 안. 실측: 1회 재생·재진입 재생 0·reduce 애니메이션 0(390/1280).
+- 섹션 간격: 결과 읽기 구간(표지~`#terms24Card`) 사이를 `--cd-sp-lg`(24px) 하나로. 전 16·20·24 혼재 → 후 13구간 모두 24(360·1280). `html body #resultPage :is(...)` 는 saju-reading.css:432 `margin:20px 0` 과 같은 무게로 맞춰 뒤에서 이기려는 것. 그 아래(`pf-showcase`~)는 16 유지. 남은 불규칙: destinySection 인라인 `margin:20px 0`, reportDashboard→lifebook 25, lifebook→더보기 1280 22(범위 밖으로 남김).
+- 대비(전→후, kicker/title/desc, 전환 직후 포함 4폭×2모드): 연이 6.0~6.05/14.47~14.59/7.53~7.59 → 6.0~6.21/14.6~14.84/7.53~7.59, 네오 12.8~13.14/16.39~16.73/12.23~12.29 → 동일 이상, 전환 직후 최저 kicker 6.0·desc 6.98. 단계 칩 포함 텍스트 8개 미달 0. 메달·칩이 글자와 겹침 0(4폭×2모드, 박스 교차 실측), 가로 넘침 0.
+- visual-checker: 1차 5항목 PASS, P1 1(구분선 위아래 25/11)·P2 4 → 수정 후 17/17, 모바일 링 3겹→2겹, 메달-제목 9→13px, 칩 굵기 600·desc 색. 설명 줄바꿈은 balance 로 바꿈(재판정은 안 받음). 전환 캡처 36px 어긋남은 재캡처에서 픽셀 차 0(캡처 타이밍).
+- impeccable: 감지기(추출 하네스) 경고 2(single-font·flat-type-hierarchy — 하네스에 본문 글꼴·주변 문맥이 없어서 생긴 것으로 판단). 가이드의 '등장 모션이 보이는 기본을 가리지 말 것'에 맞춰 처음의 opacity:0 무장 방식을 버렸다. 정식 critique(설계 리뷰·감지기 두 서브에이전트)는 visual-checker 판정으로 대신했다.
+- E-10 판정: **지우지 않음.** 공개 서빙(public/)에서 CSSOM 에서 규칙을 빼고 sticky 목차(nav·일반 링크·aria-current 링크)의 계산 스타일 전체(사용자 정의 속성 제외)를 비교(360·390·430·1280 × 연이·네오):
+  - A(index.html 모바일 시트 `html:not(.neo-mode)/html.neo-mode #resultPage .saju-result-guide__nav a`): 8조합 동일.
+  - C(readability 시트 `__nav a{font-size:.9rem;min-height:48px}`·640 `{font-size:.92rem}`): 8조합 동일.
+  - B(priority 시트 `__nav`·`__nav a`·`:focus-visible`·`:last-child`): 다름 — 링크 `display:flex→block`·align/justify/text-align/word-break 를 이 규칙이 준다(살아 있는 규칙). 컨테이너 규칙만 빼도 `grid-template-columns` 가 다름.
+  - deletion-auditor: A·C 3면 grep SAFE. 단 dist 에서는 `optimize-legacy-home-paint.mjs` 가 saju-reading.css 를 첫 페인트용 부분 시트로 바꾸며 nav 규칙(`a[aria-current]` 제외)이 빠진다 → 전체 시트가 붙기 전 구간에는 지금 A·C 가 목차 모양을 정한다. 지우면 그 구간에 B 의 검은 알약이 보인다. dist 를 빌드해 재지 않았으므로 '다르면 남긴다' 규칙에 따라 남겼다. 8단계에서 build:cf 뒤 그 구간을 재고, 같으면(또는 B 를 토큰 색으로 바꾼 뒤) 지운다.
+- 검증: sync 2회 해시 동일(`bb4af21f…`), 커밋 뒤 verify-public-mirror-fresh OK, sitemap:generate(서명 5개 갱신)·`--check` OK, node --test saju-classic + first-visit 22/22, verify:hero-contrast·verify:mobile-detail-nonintrusive exit 0, check:fast exit 0(paid-gate 93/0, npm test 통과). check:fast 이후 바뀐 것은 설명 `text-wrap` 값 하나(pretty→balance) — 그 뒤 node --test·sitemap --check 만 다시 돌림.
+
