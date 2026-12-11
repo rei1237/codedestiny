@@ -1,7 +1,7 @@
 {
   "_comment": "#cdFinder 추천 카드의 한 줄 설명. 원문 정본은 js/core/service-registry.js 의 desc 이고 ko 는 DOM 원문이 그대로 남으므로 여기 ko 값은 역인덱스(repairUnmarkedKoreanText)용이다. 재사용 8건은 같은 한국어 원문을 쓰는 home.tiles.*Desc 에서 그대로 가져왔다.",
   "home.svcDesc.master-love-codex": {
-    "ko": "연애가 왜 늘 비슷하게 흘러가는지 한 권의 책으로 풀어줘요",
+    "ko": "내 연애가 왜 늘 같은 모양으로 흘러가는지 한 권으로 풀어줘요",
     "en": "A whole book on why your love life keeps going the same way",
     "ja": "恋愛がいつも似た流れになる理由を、一冊の本で解き明かします",
     "zh-CN": "用一本书讲清你的恋爱为什么总是重复相似的模式",
@@ -827,18 +827,18 @@
     "ms": "Lihat →"
   },
   "home.svcDesc.heukwol": {
-    "ko": "해를 고르면 열두 달 중 언제 조심하고 뭘 준비할지 책으로 알려줘요",
-    "en": "Pick a year and get a book on when to take care and what to prepare, month by month",
-    "ja": "年を選ぶと、12か月のうちいつ気をつけて何を準備するかを本にして教えます",
-    "zh-CN": "选好年份，用一本书告诉你十二个月里何时该小心、该准备什么",
-    "zh-TW": "選好年份，用一本書告訴你十二個月裡何時該小心、該準備什麼",
-    "vi": "Pick a year and get a book on when to take care and what to prepare, month by month",
-    "hi": "Pick a year and get a book on when to take care and what to prepare, month by month",
-    "es": "Pick a year and get a book on when to take care and what to prepare, month by month",
-    "fr": "Pick a year and get a book on when to take care and what to prepare, month by month",
-    "de": "Pick a year and get a book on when to take care and what to prepare, month by month",
-    "nl": "Pick a year and get a book on when to take care and what to prepare, month by month",
-    "ms": "Pick a year and get a book on when to take care and what to prepare, month by month"
+    "ko": "해를 고르면 열두 달 중 언제 조심하고 뭘 준비할지 미리 알려줘요",
+    "en": "Pick a year and learn ahead, month by month, when to take care and what to prepare",
+    "ja": "年を選ぶと、12か月のうちいつ気をつけて何を準備するかを前もって教えます",
+    "zh-CN": "选好年份，提前告诉你十二个月里何时该小心、该准备什么",
+    "zh-TW": "選好年份，提前告訴你十二個月裡何時該小心、該準備什麼",
+    "vi": "Pick a year and learn ahead, month by month, when to take care and what to prepare",
+    "hi": "Pick a year and learn ahead, month by month, when to take care and what to prepare",
+    "es": "Pick a year and learn ahead, month by month, when to take care and what to prepare",
+    "fr": "Pick a year and learn ahead, month by month, when to take care and what to prepare",
+    "de": "Pick a year and learn ahead, month by month, when to take care and what to prepare",
+    "nl": "Pick a year and learn ahead, month by month, when to take care and what to prepare",
+    "ms": "Pick a year and learn ahead, month by month, when to take care and what to prepare"
   },
   "home.svcDesc.career-style": {
     "ko": "사주로 나에게 맞는 일하는 방식과 어울리는 일을 알려줘요",

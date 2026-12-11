@@ -1621,7 +1621,7 @@
       "royal-tea-oracle": "Pick a topic and your fortune is read from three tea-leaf shapes in the cup",
       "geomancy-oracle": "Write a question and 16 earth-reading patterns show whether things will go well",
       "stonehenge-runes": "Draw 1 to 12 rune stones to see the road behind you and the road ahead",
-      "heukwol": "Pick a year and get a book on when to take care and what to prepare, month by month",
+      "heukwol": "Pick a year and learn ahead, month by month, when to take care and what to prepare",
       "career-style": "Saju shows the way of working that suits you and the kinds of work that fit",
       "nakshatra-ai": "Japanese and Indian star readings combined into a report on your question",
       "nakshatra-vvip-codex": "Get your life story from Japanese and Indian star readings as a whole book",
@@ -2586,7 +2586,7 @@
       "manseStart": "अपनी जन्म-कुंडली मुफ़्त देखें",
       "signatureOpen": "प्रमुख परामर्श देखें",
       "heukwolTitle": "काले चाँद की चेतावनी",
-      "heukwolDescription": "Pick a year and get a book on when to take care and what to prepare, month by month",
+      "heukwolDescription": "Pick a year and learn ahead, month by month, when to take care and what to prepare",
       "heukwolFormat": "चार स्तंभ × ज़ीवेई · मासिक प्रवाह और सलाह",
       "heukwolCta": "सावधानी वाले समय देखें",
       "gardenAlt": "चाँदनी बगीचे में भाग्य की किताब खोलती फूलों वाली पिग योनी",
@@ -17995,8 +17995,8 @@
       ]
     },
     "heukwol": {
-      "tagline": "Pick a year and get a book on when to take care and what to prepare, month by month",
-      "premiumIntro": "Pick a year and get a book on when to take care and what to prepare, month by month",
+      "tagline": "Pick a year and learn ahead, month by month, when to take care and what to prepare",
+      "premiumIntro": "Pick a year and learn ahead, month by month, when to take care and what to prepare",
       "ctaNote": "Prepare your profile and question, then review the terms on the consultation page.",
       "fallbackCta": "Explore periods to watch",
       "premiumOutcomes": [
