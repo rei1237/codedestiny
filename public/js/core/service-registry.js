@@ -400,7 +400,7 @@ window.__cdServiceRegistry = [
     quickHref: "/?action=cdOneStepFreeSajuEntry",
     name: "사주",
     question: "나는 어떤 결의 사람일까?",
-    desc: "생일만 넣으면 내 사주 여덟 글자와 성격을 무료로 알려줘요",
+    desc: "생일만 넣으면 내 사주 여덟 글자와 한 줄 성격을 알려줘요",
     href: "/?action=cdOneStepFreeSajuEntry",
     action: "cdOneStepFreeSajuEntry",
     price: "무료 시작",

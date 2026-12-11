@@ -197,18 +197,18 @@
     "ms": "Six kinds of readings at once, sorted into where they agree and where they differ"
   },
   "home.svcDesc.saju": {
-    "ko": "생일만 넣으면 내 사주 여덟 글자와 성격을 무료로 알려줘요",
-    "en": "Just enter your birthday to see your eight saju characters and personality for free",
-    "ja": "誕生日を入れるだけで、四柱推命の8文字と性格を無料で教えます",
-    "zh-CN": "只要输入生日，就能免费看你的八字和性格",
-    "zh-TW": "只要輸入生日，就能免費看你的八字和性格",
-    "vi": "Just enter your birthday to see your eight saju characters and personality for free",
-    "hi": "Just enter your birthday to see your eight saju characters and personality for free",
-    "es": "Just enter your birthday to see your eight saju characters and personality for free",
-    "fr": "Just enter your birthday to see your eight saju characters and personality for free",
-    "de": "Just enter your birthday to see your eight saju characters and personality for free",
-    "nl": "Just enter your birthday to see your eight saju characters and personality for free",
-    "ms": "Just enter your birthday to see your eight saju characters and personality for free"
+    "ko": "생일만 넣으면 내 사주 여덟 글자와 한 줄 성격을 알려줘요",
+    "en": "Enter your birthday to see your eight saju characters and a one-line personality",
+    "ja": "誕生日を入れるだけで、四柱推命の8文字とひと言の性格を教えます",
+    "zh-CN": "只要输入生日，就能看到你的八字和一句话性格",
+    "zh-TW": "只要輸入生日，就能看到你的八字和一句話性格",
+    "vi": "Enter your birthday to see your eight saju characters and a one-line personality",
+    "hi": "Enter your birthday to see your eight saju characters and a one-line personality",
+    "es": "Enter your birthday to see your eight saju characters and a one-line personality",
+    "fr": "Enter your birthday to see your eight saju characters and a one-line personality",
+    "de": "Enter your birthday to see your eight saju characters and a one-line personality",
+    "nl": "Enter your birthday to see your eight saju characters and a one-line personality",
+    "ms": "Enter your birthday to see your eight saju characters and a one-line personality"
   },
   "home.svcDesc.tarot": {
     "ko": "고민 주제를 고르고 카드 3장을 뽑으면 지금과 다음 길을 알려줘요",
