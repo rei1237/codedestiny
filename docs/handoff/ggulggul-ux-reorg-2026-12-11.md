@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-11
-next: 3단계 — `lib/marketing/home-categories.mjs` + 커버리지 테스트 3개 + 변이 확인 (그 전에 P1 push 가 안 됐으면 먼저)
+next: 4단계 — `styles/ggulggul-kit.css`(토큰·카드·칩·섹션 머리·스켈레톤), 아직 링크하지 않음. 스크래치 하네스로 연이·네오 × 360·1280 검증
 ---
 
 # 꿀꿀 운세 UX 재구성 — 구현 인수인계 (2026-12-11)
@@ -288,9 +288,9 @@ next: 3단계 — `lib/marketing/home-categories.mjs` + 커버리지 테스트 3
 
 - [x] 0. 워크트리 생성, 변경 전 기준선 캡처·수치(대비 미달·카드 변형 수·CTA 수·탭 수·`home-funnel.css` 바이트와 `!important` 행 수)
 - [x] 1. 태극 블록 P0 가독성(E-1·2·3) — 단독 커밋 → `a08fe60d2c` (kicker/title/desc ≥6:1, 4폭×2모드, 전환 직후 포함)
-- [ ] 추가. 서비스 설명 문구 재작성(사용자 요청 2026-12-11: "리포트를 읽은 뒤에 보는게 아니고 그 상담 기능은 사주로 편하게 한가지 질문만 보고 싶을때 보는거야 실제 서비스에 맞는 문구를 쉽고 재밌게 서비스 전반을 다 조사해서 고쳐줘") — 레지스트리 desc·question, 번역, 홈 타일 부제
+- [x] 추가. 서비스 설명 문구 재작성(사용자 요청 2026-12-11: "리포트를 읽은 뒤에 보는게 아니고 그 상담 기능은 사주로 편하게 한가지 질문만 보고 싶을때 보는거야 실제 서비스에 맞는 문구를 쉽고 재밌게 서비스 전반을 다 조사해서 고쳐줘") — 레지스트리 desc·question, 번역, 홈 타일 부제 → `33c4e945cf` `660c5dc0f3` `27959e8abf` `eae7be3cb6` `5abfebe3cd`, 가격 표기 수정 `9262e41d81` `f7061cd3c6` (push `eb1d3e043a`)
 - [x] 2. 데스크톱 네오 반쪽 오버라이드 점검(F) → `26c783fc9f`(홈 푸터 고지문) · `cc3fd4b30a`(입력 폼 보조 글자) · `0c3bcfa790`(결과 부속 카드). 카탈로그는 미달 0 이라 커밋 없음
-- [ ] 3. `lib/marketing/home-categories.mjs` + 커버리지 테스트 3개 + 변이 확인
+- [x] 3. `lib/marketing/home-categories.mjs` + 커버리지 테스트 3개 + 변이 확인 → `68ff26a1db`
 - [ ] 4. `styles/ggulggul-kit.css`(토큰·카드·칩)
 - [ ] 5. 홈 재배치(템플릿·빌드·CSS 교체·`route()` 분기) + 순서 테스트·verify 갱신
 - [ ] 6. 카탈로그 화면(C)
@@ -309,3 +309,23 @@ next: 3단계 — `lib/marketing/home-categories.mjs` + 커버리지 테스트 3
 - 1280 네오 실미달(뷰포트 재측정 기준) 전→후: 홈 3→1(남은 1 = 비활성 이전 화살표, 예외), 카탈로그 0→0(픽셀 미달 6 은 dialog 안 샘플링 오탐, 계산색 9.9~14.8:1), 입력 3→0, 결과 22→14(남은 것: 장식 파티클 `.lb-p`(aria-hidden) 11, 이모지 `#heroAnimal`, 연애 비책 CTA(content-visibility 전환 순간 오탐, 정착 후 겹침 없음 실측), `.sim-rank-1` 3.92:1(테마 무관, 보고만)).
 - 연이 1280 결과·홈·입력 실미달 집합은 전후 동일(새 미달 0). 네오 360·390·430 도 새 미달 0.
 - 함정: 스캐너 정적 서버 `.tmp/ux-reorg/serve-public.mjs` 는 `createReadStream().pipe()` 만 해서 끊긴 요청의 파일 핸들을 놓지 않는다. 그 서버(4180)가 `public/feature-details/assets/new-year-ai-960.webp` 를 잡고 있어 `npm run sync:public` 의 2단계(`sync:marketing-copy`)가 EPERM 으로 죽는다. 이번엔 1단계(`sync-legacy-static-to-public.mjs`)만 고정점까지 돌리고 반쯤 쓰인 `public/feature-details/*.json` 은 되돌렸다(이 단계 입력은 안 바뀜, `verify-public-mirror-fresh` OK). 다음 sync 전에 4180 서버를 재시작하거나 `.tmp/ux-reorg/f/serve-public-fixed.mjs`(res close 시 stream.destroy)를 쓴다.
+
+## 실측 메모 (3단계, 카테고리 정본)
+- 필터 누락 버그 없음(실측): 런타임 카탈로그 88개(레지스트리 64 + 긁은 타일 24), 데스크톱·detached 동일, 미태깅 0, purpose 필터 누락 0. 문서 사실 4 는 현재 main 에서 재현되지 않는다. 카테고리 판정을 매핑으로 하는 설계는 그대로 간다.
+- 키 = `window.CodeDestinyAllFortunes.keyOf(item)`: 레지스트리 id, 없으면 `action:` → `feature:` → `href:`(finder 의 `normHref`: 쿼리·해시·끝 슬래시 제거) → `collection:`. registerKeys 와 같은 순서라 88개 키가 유일·비어 있지 않음(테스트가 단언).
+- 정본 `lib/marketing/home-categories.mjs`: `HOME_CATEGORIES`(7, icon 은 아이콘 식별자 sun·heart·coin·compass·mirror·cards·home — 그림은 4·5단계에서 정한다), `CATEGORY_BY_SERVICE`(84, 한 키를 두 카테고리에 적으면 로드 시 예외), `NON_FORTUNE_KEYS`(4), `categoryOf(key)`, `categoryForHash(value)`(카테고리 id 또는 옛 purpose → 카테고리, 6단계 칩 해석용). `HOME_CONCERN_GROUPS` 파생화는 5단계(보정 7).
+- 테스트(`home-catalogue-coverage.test.js`): ①모든 키가 매핑·제외 중 정확히 한 곳(데스크톱·detached) ②매핑 값은 유효 id, 매핑·제외 키는 모두 카탈로그에 있음 ③meta.purposes 9개가 각각 정확히 한 카테고리의 legacyPurposes 에. 변이: `tarot-ijik` 줄 삭제 → ① 실패("tarot-ijik: missing from home-categories.mjs (desktop)"), 가짜 `ghost-service` 추가 → ② 실패("stale key not in catalogue: ghost-service"), 되돌림.
+- 초안 대비 판단: `karma-destiny-ai`(붉은 실) love→flow — 실제 내용은 반복되는 선택·카르마(purposes life·self)로 연애 전용이 아니다. `action:openOlympusOracleModal` flow→today — 날짜별 '오늘의 신탁'. 나머지는 문서 초안 그대로(`career-style` 은 work).
+
+| 카테고리 | 수 | 키 |
+|---|---|---|
+| today 오늘의 운세 | 12 | daily-fortune, today-hub, omikuji, royal-tea-oracle, action:openHwatuModal, stonehenge-runes, href:/oracle/sikojen-povailu, nakshatra-muhurta, tarot-crystal-soul, tarot-numerology, href:/fortune-teller-fish.html, action:openOlympusOracleModal |
+| love 연애·궁합 | 12 | love-secret-ai, master-love-codex, fortune-tea-house, tarot-love-relationship, tarot-mindscan, tarot-reunion, nakshatra-compat, mbti-animal-compat, feature:sukuyo-compatibility-ai, saju-compatibility, href:/saju/destiny-meeting-place, action:openDestinyBias |
+| work 재물·일 | 3 | neo-operation-room, tarot-ijik, career-style |
+| flow 인생 흐름 | 23 | saju, new-year-ai, life-book-ai, fusion-fortune, feature:life-fortune-ai-consultation, heukwol, karma-destiny-ai, ziwei, action:navigateToZiweiChart, action:gotoZiweiPremium, astrology, action:gotoAstrologyPremium, vedic, feature:vedic-ai-consultation, href:/vedic, sukuyo, nakshatra-ai, nakshatra, manse, destiny-compass, href:/destiny-island.html, saju-sibyl, nakshatra-vvip-codex |
+| self 나·마음 | 20 | human-design, saju-fpti, psychotest, physiognomy, animal-destiny, action:openPastLifeFaceApp, palm-reading, animal-totem, saju-guardian, action:openYeonStarHug, famous-saju, neville-meditation, yoga-guru, action:openCosmicSoulMeditation, action:openTarotHealingModal, action:openTarotSelfEsteemModal, dream, dream-psycho-analysis, action:openDestinyFlowerStudio, href:/blood-type-app.html |
+| ask 질문·타로·신탁 | 12 | tarot, fortune-chat, neo-consultation, tarot-year-fortune, tarot-celestial-harmony, href:/tarot/prompt-maker, href:/fortune/prompt-hub, juyuk-turtle, kemet-oracle, ifa-oracle, maya, geomancy-oracle |
+| family 가족·생활 | 2 | naming-ai, href:/pet-saju.html |
+| (제외) NON_FORTUNE_KEYS | 4 | luck-sync-diary, music, novel, points |
+
+- 검증: `node --test home-catalogue-coverage + home-service-finder + profile-fortune-finder` 69/69, sync:public 2회 diff 해시 동일(`80546bae…`), sitemap 변화 0, `check:fast --base=7b57e8f72f` critical 승격 exit 0(jest 540 suites / 9699 pass), 커밋 뒤 `verify-public-mirror-fresh` OK.
