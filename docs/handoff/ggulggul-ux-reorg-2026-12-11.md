@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-11
-next: 0단계 — origin/main 기준 워크트리를 만들고 변경 전 기준선(캡처·수치)을 남긴 뒤 1단계(태극 블록 P0)를 단독 커밋한다
+next: 추가 작업(서비스 설명 문구 재작성 C1~C3, 승인 2026-12-11) 뒤 2단계 — 데스크톱 네오 반쪽 오버라이드 점검(F) → P1 push
 ---
 
 # 꿀꿀 운세 UX 재구성 — 구현 인수인계 (2026-12-11)
@@ -286,8 +286,9 @@ next: 0단계 — origin/main 기준 워크트리를 만들고 변경 전 기준
 
 ## 단계
 
-- [ ] 0. 워크트리 생성, 변경 전 기준선 캡처·수치(대비 미달·카드 변형 수·CTA 수·탭 수·`home-funnel.css` 바이트와 `!important` 행 수)
-- [ ] 1. 태극 블록 P0 가독성(E-1·2·3) — 단독 커밋
+- [x] 0. 워크트리 생성, 변경 전 기준선 캡처·수치(대비 미달·카드 변형 수·CTA 수·탭 수·`home-funnel.css` 바이트와 `!important` 행 수)
+- [x] 1. 태극 블록 P0 가독성(E-1·2·3) — 단독 커밋 → `a08fe60d2c` (kicker/title/desc ≥6:1, 4폭×2모드, 전환 직후 포함)
+- [ ] 추가. 서비스 설명 문구 재작성(사용자 요청 2026-12-11: "리포트를 읽은 뒤에 보는게 아니고 그 상담 기능은 사주로 편하게 한가지 질문만 보고 싶을때 보는거야 실제 서비스에 맞는 문구를 쉽고 재밌게 서비스 전반을 다 조사해서 고쳐줘") — 레지스트리 desc·question, 번역, 홈 타일 부제
 - [ ] 2. 데스크톱 네오 반쪽 오버라이드 점검(F)
 - [ ] 3. `lib/marketing/home-categories.mjs` + 커버리지 테스트 3개 + 변이 확인
 - [ ] 4. `styles/ggulggul-kit.css`(토큰·카드·칩)
@@ -297,3 +298,8 @@ next: 0단계 — origin/main 기준 워크트리를 만들고 변경 전 기준
 - [ ] 8. 모션 다듬기 + 옛 CSS 정리(3면 grep 뒤 별도 커밋)
 - [ ] 9. App Router 맞춤(G) — 밀리면 잘라서 후속 과제로 보고
 - [ ] 10. 감사 문서·`CONTEXT_AUDIT.md`·디자인 문서 갱신, 최종 검증, push, 워크트리 배수, 이 문서 `status: done`
+
+## 실측 메모 (0·1단계)
+- 문서 사실 4(목적 필터 누락 버그)는 origin/main 에서 재현되지 않음: 런타임 카탈로그 88개, 미태깅 0, 필터 누락 0(JSDOM 부트 실측).
+- 선행 실패(변경 전부터): `home-service-separation.test.cjs:24`(`.yh-featured-grid > article` 12≠4), `verify-home-funnel.cjs`·`verify-illustrated-home.cjs`·`verify-yehwa-home.mjs`(낡은 단언).
+- 태극 블록: 1280 neo 변경 전 kicker 1.7·title 1.0 → 변경 후 13.1·16.7. 옛 `::before` 후광 링은 표면 레이어로 바뀌어 사라짐(7단계에서 메달리온 교체).
