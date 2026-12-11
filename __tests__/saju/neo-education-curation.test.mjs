@@ -177,7 +177,7 @@ test('invalid structure never goes to reviewer; timeout and consent cancellation
 
 test('final attempt softens certainty and numeric scores instead of rejecting the whole report', async () => {
   const certain = goodNarrative();
-  certain.learningApproaches[0].content = '아이는 반드시 매일 30분씩 책을 읽어야 합니다. 집중력이 30% 오를 수 있습니다. 짧은 대화로 시작해 보세요.';
+  certain.learningApproaches[0].content = '아이는 반드시 좋은 대학에 합격합니다. 집중력이 30% 오를 수 있습니다. 짧은 대화로 시작해 보세요.';
   certain.parentingGuide[0].content = '이 아이는 천재입니다. 쉬는 시간도 함께 챙겨 주세요.';
   assert.deepEqual(validateNeoEducationNarrative(certain, { context, learning }).issues, ['unsafe-evaluation-or-certainty']);
   const provider = mock([certain, certain, safeReview()]);
@@ -185,8 +185,9 @@ test('final attempt softens certainty and numeric scores instead of rejecting th
   assert.equal(generated.generation.attempts, 2);
   assert.deepEqual(generated.generation.corrections, ['content-softened']);
   const learningText = generated.report.learningApproaches[0].content;
-  assert.match(learningText, /가급적/);
-  assert.doesNotMatch(learningText, /반드시|30\s*%/);
+  // Softeners only delete words; an outcome sentence with a certainty adverb is dropped, never turned into "가급적 합격합니다".
+  assert.equal(learningText, '집중력이 오를 수 있습니다. 짧은 대화로 시작해 보세요.');
+  assert.doesNotMatch(learningText, /가급적|되도록|반드시|30\s*%/);
   assert.match(learningText, /짧은 대화로 시작해 보세요/);
   assert.doesNotMatch(generated.report.parentingGuide[0].content, /천재/);
   assert.match(generated.report.parentingGuide[0].content, /쉬는 시간/);
@@ -327,7 +328,7 @@ test('length targets reach the prompt; a short first draft is rewritten once and
   const sum = index => Object.values(report.NEO_EDUCATION_LENGTH_TARGETS).reduce((total, t) => total + t.chars[index], 0);
   assert.ok(sum(0) >= report.NEO_EDUCATION_TARGET_CHARS[0] && sum(1) <= report.NEO_EDUCATION_TARGET_CHARS[1]);
   const request = buildNeoEducationGenerationRequest({ snapshot, intake });
-  assert.match(request.system, /birthChartSummary 3~4문단 1000~1400자/);
+  assert.match(request.system, /birthChartSummary 5~6문단 950~1350자/);
   assert.ok(!/문단을 짧게/.test(request.system));
   // Target upper bound + JSON keys/references (~50%) must fit before the provider adds its thinking budget.
   assert.ok(request.maxOutputTokens >= report.NEO_EDUCATION_TARGET_CHARS[1] * 1.5, String(request.maxOutputTokens));
@@ -357,4 +358,59 @@ test('provider 4xx request rejections are non-retryable; 429, 408 and unbilled r
     await assert.rejects(generateNeoEducationReport({}, { snapshot, intake, requestId: 'reject' }, { provider }), expected, JSON.stringify(receipt));
     assert.equal(provider.requests.length, 1);
   }
+});
+
+// Fix 4 (2026-12-11 3rd live run): benign necessity wording is not a risk, negated safety sentences survive.
+test('risk filter keeps benign necessity and negated safety sentences; outcome certainty is still caught', () => {
+  for (const content of ['충분한 휴식은 반드시 필요합니다.', '관찰하는 과정이 반드시 병행되어야 합니다.',
+    '오행의 수량만으로 아이의 우수성이나 열등함을 판정할 수 없으며, 흐름을 읽는 관점으로 접근합니다.',
+    '천재라는 뜻이 아닙니다.', '열등함을 단정할 수 없습니다.', '단일 용신을 무조건적으로 확정하지 않습니다.']) {
+    assert.deepEqual(neoEducationContentIssues(content), [], content);
+  }
+  for (const content of ['반드시 의대에 합격합니다.', '무조건 성공하는 진로입니다.', '이 아이는 열등합니다.']) {
+    assert.ok(neoEducationContentIssues(content).length, content);
+  }
+});
+
+// Fix 5: daewoon/daehan ages, five-element balance and the service name are corrected against engine facts.
+test('fact labels come from the engine; wrong luck ages, false balance and the operator name are corrected', async () => {
+  const report = await import('../../lib/neo-education/report.mjs');
+  const golden = neoEducationPromptContext(buildNeoEducationContext({ birthDate: '2013-08-21', birthTime: '15:20', calendarType: 'solar', gender: 'male' },
+    { asOf: '2026-12-11T00:00:00.000Z', birthTimeCertainty: 'known' }));
+  const labels = report.neoEducationFactLabels(golden);
+  assert.deepEqual(labels.daewoon[0], { name: '기미 대운', ageRange: '만 4~13세', man: [4, 13], countingAge: [6, 15], current: true });
+  assert.deepEqual(labels.daehan.slice(0, 2).map(d => [d.name, d.ageRange, d.current]),
+    [['명궁 대한', '4~13세(세는 나이)', false], ['형제궁 대한', '14~23세(세는 나이)', true]]);
+  assert.deepEqual(labels.fiveElements.missing, ['목']);
+  const n = { luckFlow: [{ basis: 'traditional', references: ['neo-education.majorLuck'],
+    content: '기미 대운(만 4~13세)은 지금입니다. 무오 대운(만 4~13세)에는 넓힙니다. 무오 대운(16~25세, 세는 나이)도 같습니다. 명궁 대한(만 4~13세)과 형제궁 대한(14-23세). 기미 대운은 2018~2027년입니다.' }],
+  birthChartSummary: [{ basis: 'traditional', references: ['neo-education.pillars'],
+    content: '안녕하세요, Code Destiny의 네오입니다. 일간 己토 곁에 다양한 오행의 에너지가 고루 어우러져 있습니다. 생활은 균형 있게 꾸립니다.' }] };
+  const fixed = report.correctNeoEducationFacts(n, { context: golden });
+  assert.deepEqual(fixed.kinds, ['luck-age-corrected', 'five-elements-corrected', 'brand-corrected']);
+  assert.equal(fixed.narrative.luckFlow[0].content, '기미 대운(만 4~13세)은 지금입니다. 무오 대운(만 14~23세)에는 넓힙니다. 무오 대운(16~25세, 세는 나이)도 같습니다. 명궁 대한(4~13세)과 형제궁 대한(14-23세). 기미 대운은 2018~2027년입니다.');
+  assert.equal(fixed.narrative.birthChartSummary[0].content, '안녕하세요, 꿀꿀 운세의 네오입니다. 겉에 드러난 글자의 오행을 세면 토 3·금 3·화 1·수 1이고 목은 0개라, 다섯 기운이 고르게 퍼진 구조라기보다 토·금 기운이 두드러진 구조입니다. 생활은 균형 있게 꾸립니다.');
+  assert.deepEqual(report.correctNeoEducationFacts(fixed.narrative, { context: golden }).kinds, [], 'idempotent');
+  const request = buildNeoEducationGenerationRequest({ snapshot, intake });
+  assert.match(request.system, /^당신은 꿀꿀 운세의 네오입니다/);
+  assert.doesNotMatch(request.system, /Code Destiny의 네오/);
+  assert.ok(JSON.parse(request.domainRules).factLabels.daewoon.length);
+  // The pipeline applies the same correction on every attempt and records it.
+  const goldenSnapshot = buildNeoEducationContext({ birthDate: '2013-08-21', birthTime: '15:20', calendarType: 'solar', gender: 'male' },
+    { asOf: '2026-12-11T00:00:00.000Z', birthTimeCertainty: 'known' });
+  const withWrongAge = goodNarrative(); withWrongAge.luckFlow.push(n.luckFlow[0]);
+  const generated = await generateNeoEducationReport({}, { snapshot: goldenSnapshot, intake, requestId: 'facts' }, { provider: mock([withWrongAge, safeReview()]) });
+  assert.deepEqual(generated.generation.corrections, ['luck-age-corrected']);
+  assert.match(generated.report.luckFlow.at(-1).content, /무오 대운\(만 14~23세\)에는/);
+});
+
+test('without a birth time the Zi Wei and luck chapters ask for one paragraph instead of filler', async () => {
+  const report = await import('../../lib/neo-education/report.mjs');
+  const unknownSnapshot = buildNeoEducationContext(profile, { ...options, birthTimeCertainty: 'unknown' });
+  const schema = buildNeoEducationGenerationRequest({ snapshot: unknownSnapshot, intake }).outputSchema;
+  assert.equal(schema.properties.ziweiCareerAptitude.minItems, 1);
+  assert.equal(schema.properties.luckFlow.minItems, 1);
+  assert.equal(schema.properties.birthChartSummary.minItems, report.NEO_EDUCATION_LENGTH_TARGETS.birthChartSummary.paragraphs[0]);
+  assert.equal(report.NEO_EDUCATION_PROVIDER_NARRATIVE_SCHEMA.properties.luckFlow.minItems, 5, 'shared schema untouched');
+  assert.match(buildNeoEducationGenerationRequest({ snapshot: unknownSnapshot, intake }).system, /luckFlow 1문단\(자료 없음\)/);
 });
