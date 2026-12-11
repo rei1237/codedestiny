@@ -1011,7 +1011,7 @@ html:not(.cd-mobile-runtime) .cd-home-guide { content-visibility: auto; contain-
 <meta property="og:description" content="꿀꿀 운세는 대통령 운세를 미리 짚은 명리학자 박병하(네오)가 만든 운세 서비스예요. 사주·자미두수·베다점·숙요점·타로·휴먼 디자인·MBTI를 만나보세요.">
 <meta property="og:url" content="https://code-destiny.com/">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:image" content="https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-c2389d868c8c">
+<meta property="og:image" content="https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-4a6369a213f6">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="꿀꿀운세 HONEY FORTUNE — 꽃돼지 연이 카메오와 서비스 소개가 담긴 CODE DESTINY 명함 카드">
@@ -1020,7 +1020,7 @@ html:not(.cd-mobile-runtime) .cd-home-guide { content-visibility: auto; contain-
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="대통령 운세를 미리 짚은 명리학자가 만든 운세 | 꿀꿀 운세">
 <meta name="twitter:description" content="꿀꿀 운세는 대통령 운세를 미리 짚은 명리학자 박병하(네오)가 만든 운세 서비스예요. 사주·자미두수·베다점·숙요점·타로·휴먼 디자인·MBTI를 만나보세요.">
-<meta name="twitter:image" content="https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-c2389d868c8c">
+<meta name="twitter:image" content="https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-4a6369a213f6">
 <meta name="twitter:image:alt" content="꿀꿀운세 HONEY FORTUNE — 꽃돼지 연이 카메오와 서비스 소개가 담긴 CODE DESTINY 명함 카드">
 <script type="application/ld+json">
 {
@@ -1142,7 +1142,7 @@ html:not(.cd-mobile-runtime) .cd-home-guide { content-visibility: auto; contain-
     {
       "@type": "ImageObject",
       "@id": "https://code-destiny.com/#primaryimage",
-      "url": "https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-c2389d868c8c",
+      "url": "https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-4a6369a213f6",
       "width": 1200,
       "height": 630
     },
@@ -4825,17 +4825,8 @@ body.cd-overlay-shell-open #langWrap{opacity:0;visibility:hidden;pointer-events:
   html.cd-mobile-runtime body.neo-mode :is(#animalCollection,#cosmicCollection,#flowerCollection,#meditationCollection,#miscCollection,#oracleCollection,#tarotCollection) :is(.tarot-tile__desc,.feature-card__desc){color:rgba(206,186,247,.88)!important}
   html.cd-mobile-runtime body.neo-mode :is(#animalCollection,#cosmicCollection,#flowerCollection,#meditationCollection,#miscCollection,#oracleCollection,#tarotCollection) :is(.tarot-tile__body,.feature-card__body){background:transparent!important}
 
-  /* ── 사주 결과 '태극의 첫 기운' 가이드: 클립 텍스트 해제 + 테마 정합 (잘림/유령 텍스트 수정) ── */
-  html.cd-mobile-runtime #resultPage .saju-result-guide__desc{background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important}
-  html:not(.neo-mode) #resultPage .saju-result-guide{background:radial-gradient(circle at 90% 12%,rgba(244,190,209,.35),transparent 40%),linear-gradient(150deg,#ffffff,#fff4f9 60%,#fdfaf3)!important;border:1px solid rgba(216,63,120,.16)!important;color:#3c1830!important;padding:18px 16px 17px!important}
-  html:not(.neo-mode) #resultPage .saju-result-guide__kicker{color:#b31955!important}
-  html:not(.neo-mode) #resultPage .saju-result-guide__title{color:#2a1420!important;max-width:100%!important;text-shadow:none!important}
-  html:not(.neo-mode) #resultPage .saju-result-guide__desc{color:#70445c!important}
+  /* ── 사주 결과 sticky 목차(.saju-result-guide__nav) 모바일 색. 태극 블록 자체 색은 #saju-result-priority-style-v20260616 의 --srg-* 토큰이 정한다(2026-12-11) ── */
   html:not(.neo-mode) #resultPage .saju-result-guide__nav a{background:linear-gradient(145deg,#ffffff,#fff2f8)!important;border:1px solid rgba(216,63,120,.22)!important;color:#6a3659!important;text-shadow:none!important}
-  html.neo-mode #resultPage .saju-result-guide{background:radial-gradient(circle at 88% 10%,rgba(167,139,250,.28),transparent 42%),linear-gradient(155deg,rgba(24,19,48,.98),rgba(11,9,24,.99))!important;border:1px solid rgba(196,181,253,.3)!important;color:#f4eeff!important;padding:18px 16px 17px!important}
-  html.neo-mode #resultPage .saju-result-guide__kicker{color:#e8d5a3!important}
-  html.neo-mode #resultPage .saju-result-guide__title{color:#f4eeff!important;max-width:100%!important}
-  html.neo-mode #resultPage .saju-result-guide__desc{color:rgba(214,196,255,.92)!important}
   html.neo-mode #resultPage .saju-result-guide__nav a{background:linear-gradient(150deg,rgba(31,25,62,.95),rgba(16,12,34,.97))!important;border:1px solid rgba(196,181,253,.3)!important;color:#e9ddff!important}
 
   /* ── 프리미엄 '심층 해석 2종 세트'(.pf-showcase) 연이 밝은 테마 정합 (네오는 기존 다크 유지) ── */
@@ -9458,14 +9449,15 @@ html:not(.neo-mode) .moon-story-entry__pig--yeon {
 .cd-banner-text{position:absolute;bottom:0;left:0;right:0;padding:14px 16px 16px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;}
     </style>
 <style id="saju-result-priority-style-v20260616">
-      #resultPage .saju-result-guide{position:relative;isolation:isolate;overflow:hidden;padding:18px 138px 18px 20px;border:1px solid rgba(17,17,17,.16);background:radial-gradient(circle at 90% 18%,rgba(255,255,255,.28),transparent 31%),linear-gradient(135deg,#fffaf0 0%,#f4ead9 46%,#111 47%,#050505 100%);box-shadow:0 18px 42px rgba(15,15,15,.16),inset 0 1px 0 rgba(255,255,255,.72);color:#171717}
-      #resultPage .saju-result-guide::before{content:"";position:absolute;inset:-58px -36px auto auto;width:228px;height:228px;border-radius:999px;background:radial-gradient(circle,rgba(255,255,255,.24),rgba(255,255,255,.08) 38%,rgba(0,0,0,.2) 39%,transparent 68%);z-index:0}
+      /* 태극 블록 색은 이 토큰 세트 하나가 정한다(2026-12-11). 테마는 세트를 통째로 바꾸고(미디어 조건 없음), 표면은 ::before 가 칠해 body.neo-mode .card 의 강제 배경 위를 덮는다. */
+      #resultPage .saju-result-guide{--srg-surface:var(--cd-yehwa-ivory);--srg-glow:color-mix(in srgb,var(--cd-accent) 12%,transparent);--srg-line:color-mix(in srgb,var(--cd-yehwa-line) 60%,transparent);--srg-kicker:var(--cd-accent);--srg-title:var(--cd-text);--srg-desc:var(--cd-text-muted);--srg-ring:transparent;position:relative;isolation:isolate;overflow:hidden;padding:18px 138px 18px 20px;border:1px solid var(--srg-line);background:transparent;box-shadow:var(--cd-shade-1);color:var(--srg-title)}
+      :is(html.neo-mode,body.neo-mode) #resultPage .saju-result-guide{--srg-surface:linear-gradient(155deg,var(--cd-yehwa-night),var(--cd-yehwa-night-deep));--srg-glow:color-mix(in srgb,var(--cd-accent) 22%,transparent);--srg-line:color-mix(in srgb,var(--cd-yehwa-line) 34%,transparent);--srg-kicker:var(--cd-gold);--srg-title:var(--cd-text);--srg-desc:color-mix(in srgb,var(--cd-text) 86%,transparent);--srg-ring:var(--srg-line)}
+      #resultPage .saju-result-guide::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at 88% 12%,var(--srg-glow),transparent 46%),var(--srg-surface);box-shadow:inset 0 0 0 1px var(--srg-ring);pointer-events:none;z-index:0}
       #resultPage .saju-result-guide::after{content:"";position:absolute;right:26px;top:18px;width:88px;height:88px;border-radius:50%;background:radial-gradient(circle at 50% 25%,#111 0 8px,transparent 9px),radial-gradient(circle at 50% 75%,#fffaf0 0 8px,transparent 9px),radial-gradient(circle at 50% 25%,#fffaf0 0 22px,transparent 23px),radial-gradient(circle at 50% 75%,#111 0 22px,transparent 23px),linear-gradient(90deg,#111 0 50%,#fffaf0 50% 100%);box-shadow:inset 0 0 0 1px rgba(17,17,17,.38),0 16px 30px rgba(0,0,0,.28);transform:rotate(32deg);z-index:0}
       #resultPage .saju-result-guide>*{position:relative;z-index:1}
-      #resultPage .saju-result-guide__kicker{margin:0 0 6px;color:#6f1d1b;font-size:.74rem;font-weight:900;letter-spacing:.12em}
-      #resultPage .saju-result-guide__title{margin:0;color:#101010;font-family:var(--font-display);font-size:1.12rem;line-height:1.35;font-weight:900;word-break:keep-all}
-      #resultPage .saju-result-guide__desc{margin:8px 0 0;color:#2a231d;font-size:.9rem;line-height:1.62;word-break:keep-all}
-      @supports ((-webkit-background-clip:text) or (background-clip:text)){#resultPage .saju-result-guide__desc{background:linear-gradient(90deg,#2a231d 0%,#2a231d 42%,#f8efe2 66%,#fff8ee 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;text-shadow:0 1px 0 rgba(255,250,240,.18)}}
+      #resultPage .saju-result-guide__kicker{margin:0 0 6px;color:var(--srg-kicker);font-size:.74rem;font-weight:900;letter-spacing:.12em}
+      #resultPage .saju-result-guide__title{margin:0;color:var(--srg-title);font-family:var(--font-display);font-size:1.12rem;line-height:1.35;font-weight:900;word-break:keep-all}
+      #resultPage .saju-result-guide__desc{margin:8px 0 0;color:var(--srg-desc);font-size:.9rem;line-height:1.62;word-break:keep-all}
       #resultPage .saju-result-guide__nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}
       #resultPage .saju-result-guide__nav a{display:flex;min-height:44px;align-items:center;justify-content:center;border:1px solid rgba(255,250,240,.28);border-radius:12px;background:linear-gradient(180deg,rgba(17,17,17,.92),rgba(0,0,0,.82));color:#fffaf0;font-size:.78rem;font-weight:900;line-height:1.25;text-align:center;text-decoration:none;word-break:keep-all;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
       #resultPage .saju-result-guide__nav a:focus-visible{outline:3px solid rgba(111,29,27,.28);outline-offset:2px}
@@ -9473,7 +9465,8 @@ html:not(.neo-mode) .moon-story-entry__pig--yeon {
       #resultPage .pf-showcase>summary::-webkit-details-marker{display:none}
       #resultPage .pf-showcase__summary-note{display:inline-flex;align-items:center;justify-content:center;margin-top:8px;padding:10px 18px;border-radius:999px;border:1px solid rgba(248,187,37,.34);background:linear-gradient(180deg,rgba(248,187,37,.14),rgba(248,187,37,.06));color:#ffe49a;font-size:.8rem;font-weight:900;letter-spacing:.08em;box-shadow:0 8px 22px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.08);white-space:nowrap}
       #resultPage .pf-showcase:not([open]){padding-bottom:18px}
-      @media (max-width:640px){#resultPage .saju-result-guide{padding:18px 16px 17px}#resultPage .saju-result-guide::before{width:172px;height:172px;inset:-48px -42px auto auto;opacity:.55}#resultPage .saju-result-guide::after{width:70px;height:70px;right:14px;top:14px;opacity:.22}#resultPage .saju-result-guide__title{max-width:calc(100% - 72px);font-size:1.04rem}#resultPage .saju-result-guide__desc{font-size:.86rem}#resultPage .saju-result-guide__nav{grid-template-columns:repeat(2,minmax(0,1fr))}#resultPage .saju-result-guide__nav a:last-child{grid-column:1/-1}}
+      @media (max-width:768px),(hover:none) and (pointer:coarse){#resultPage .saju-result-guide{padding:18px 16px 17px}}
+      @media (max-width:640px){#resultPage .saju-result-guide{padding:18px 16px 17px}#resultPage .saju-result-guide::after{width:70px;height:70px;right:14px;top:14px;opacity:.22}#resultPage .saju-result-guide__title{font-size:1.04rem}#resultPage .saju-result-guide__desc{font-size:.86rem}#resultPage .saju-result-guide__nav{grid-template-columns:repeat(2,minmax(0,1fr))}#resultPage .saju-result-guide__nav a:last-child{grid-column:1/-1}}
     </style>
 <style id="saju-result-readability-style-v20260617" data-marker="saju-result-readable-type-v20260617">
       #resultPage{font-size:16.5px;line-height:1.68;letter-spacing:0}
@@ -21287,7 +21280,7 @@ html:not(.neo-mode) #resultPage .pf-showcase__yeoni{display:block;width:96px;hei
     if (!shareUrl) return Promise.reject(new Error('share_url_missing'));
     // 지금 보고 있는 언어의 셸·미리보기 카드로 공유한다(js/share.js). 아직 안 실렸으면 서버 URL 그대로.
     if (typeof window.cdLocalizeShareUrl === 'function') shareUrl = window.cdLocalizeShareUrl(shareUrl);
-    var shareImageUrl = 'https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-c2389d868c8c';
+    var shareImageUrl = 'https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-4a6369a213f6';
     if (typeof window.cdLocalizeShareImage === 'function') shareImageUrl = window.cdLocalizeShareImage(shareImageUrl);
     renderShareUrl(shareUrl, tr('kakaoReferral.rewardReady', '초대 링크가 준비됐어요. 친구 가입 완료 시 추천 보상이 지급됩니다.'));
     return loadKakaoSdk(payload.kakaoJavascriptKey).then(function(ok){
@@ -35371,7 +35364,7 @@ function updateBadge() {
 (function(){
   'use strict';
   var D={
-    '#destinyCardForm':{cat:'사주 · 무료 운명 카드',fallbackTitle:'🌙 나의 달빛 운명 카드',tagline:'생년월일과 출생시간을 바탕으로 사주, 오늘의 흐름, 궁합, 별자리 서비스로 이어지는 기본 프로필을 만듭니다.',feats:['이름·생년월일·출생시간 기반 기본 운명 카드 생성','출생시간을 모를 때 낮 12시 기준으로 보수 계산','사주 결과와 주요 운세 서비스 바로가기 자동 연결','저장한 프로필로 무료·프리미엄 리딩을 더 빠르게 시작'],cost:'✨ 무료',ct:'free',img:'/fuctionassets/%EC%82%AC%EC%A3%BC%EB%B3%B4%EB%8A%94%20%EC%97%B0%EC%9D%B4.webp?v=build-c2389d868c8c',fallbackCta:'운명 카드 만들기'},
+    '#destinyCardForm':{cat:'사주 · 무료 운명 카드',fallbackTitle:'🌙 나의 달빛 운명 카드',tagline:'생년월일과 출생시간을 바탕으로 사주, 오늘의 흐름, 궁합, 별자리 서비스로 이어지는 기본 프로필을 만듭니다.',feats:['이름·생년월일·출생시간 기반 기본 운명 카드 생성','출생시간을 모를 때 낮 12시 기준으로 보수 계산','사주 결과와 주요 운세 서비스 바로가기 자동 연결','저장한 프로필로 무료·프리미엄 리딩을 더 빠르게 시작'],cost:'✨ 무료',ct:'free',img:'/fuctionassets/%EC%82%AC%EC%A3%BC%EB%B3%B4%EB%8A%94%20%EC%97%B0%EC%9D%B4.webp?v=build-4a6369a213f6',fallbackCta:'운명 카드 만들기'},
     gotoZiweiPremium:{cat:'프리미엄 · 자미두수 상담',fallbackTitle:'자미두수 상담',tagline:'명궁·신궁·12궁·사화·대운·세운 흐름을 바탕으로 지금의 질문에 답합니다.',feats:['입력은 무료 — 상담 생성 버튼을 누를 때 30,000원 단건 결제 또는 이용권·월정석 확인','결제 확인이 끝나면 상담문이 바로 생성','명궁·재백·관록·부부·질액궁을 질문에 맞춰 연결 해석','상담 결과를 화면에서 바로 확인하고 PDF로 저장'],cost:'30,000원 · 심층 상담',ct:'paid',img:"/images/service-introductions/ziwei-ai.webp",fallbackCta:'자미두수 상담 받기'},
     '/neo-operation-room':{cat:'프리미엄 · 팩폭 전략실',fallbackTitle:'네오의 팩폭 전략실',tagline:'사주·자미두수·베다점·점성술의 지도를 한 장의 전략처럼 펼쳐, 지금 밀리는 전선과 다시 잡아야 할 기준을 또렷하게 짚습니다.',feats:['30,000원 상담 이용권 확인','결제 완료 후 네오의 작전실로 바로 이동','사주·자미두수·베다·점성술 중 고른 점술 하나로 짚는 상담','현재 고민에 맞춘 선택 기준과 다음 행동 정리'],cost:'30,000원 · 심층 상담',ct:'paid',img:"/images/service-introductions/neo-operation-room.webp",fallbackCta:'작전실 열기'},
     openNamingPromptModal:{cat:'작명 · 심층 상담',fallbackTitle:'훈민정음 작명소',tagline:'생년월일시와 원하는 이름 조건을 바탕으로 용신·소리오행·한자 의미·수리 풀이를 종합해 사주에 맞춰 이름 후보를 짓고, 그 결과를 만든 프롬프트 원문까지 함께 드립니다.',feats:['입력과 무료 초안 추천은 무료로 열립니다','프리미엄 작명 시작 시 30,000원 단건 결제 또는 이용권·월정석 확인이 진행됩니다','사주 보완, 인명용 한자, 소리오행, 자원오행, 원형이정 수리를 종합한 완성형 결과 제공','결제 검증 후 전문가 작명 결과와 PDF 저장, 생성에 사용된 프롬프트 원문까지 다시 확인할 수 있습니다'],cost:'30,000원 · 이용권/월정석 가능',ct:'paid',img:"/images/service-introductions/naming-ai.webp",fallbackCta:'작명 시작하기'},
