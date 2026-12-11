@@ -90,26 +90,14 @@
       </div>
       <div class="cd-sheet__body">
         <!-- 모든 운세 검색 블록: 모바일에서는 home-service-finder.js 가 '모든 운세' 개요 패널 맨 위로 옮긴다. -->
-        <div class="cd-af" id="cdAllFortunesRoot">
+        <div class="cd-af gk-af" id="cdAllFortunesRoot">
           <div class="cd-af__search" id="homeFinder" role="search">
             <input type="search" id="cdAllFortunesSearch" class="cd-af__input" placeholder="이직, 재회, 궁합처럼 찾아보세요" autocomplete="off" aria-label="모든 운세 검색" data-cd-trans-attr="aria-label:home.gardenCopy.allSearchLabel,placeholder:home.gardenCopy.allSearchPlaceholder">
             <button type="button" class="cd-af__clear" data-cd-search-clear aria-label="검색어 지우기" data-cd-trans-attr="aria-label:home.gardenCopy.allClear" hidden><span aria-hidden="true">×</span></button>
           </div>
-
-          <div class="cd-af__group">
-            <span class="cd-af__label" id="cdAllFortunesPurposeTitle" data-cd-trans="home.gardenCopy.allPurpose">고민</span>
-            <div class="cd-af__chips" role="group" aria-labelledby="cdAllFortunesPurposeTitle">
-              <button type="button" class="cd-af__chip" data-purpose="love" aria-pressed="false" data-cd-trans="home.cro.love">연애·재회</button>
-              <button type="button" class="cd-af__chip" data-purpose="money" aria-pressed="false" data-cd-trans="home.cro.money">재물·사업</button>
-              <button type="button" class="cd-af__chip" data-purpose="career" aria-pressed="false" data-cd-trans="home.cro.career">직장·진로</button>
-              <button type="button" class="cd-af__chip" data-purpose="compatibility" aria-pressed="false" data-cd-trans="home.cro.relationship">궁합·인간관계</button>
-              <button type="button" class="cd-af__chip" data-search-query="신년" aria-pressed="false" data-cd-trans="home.cro.yearly">올해·내년 운세</button>
-              <button type="button" class="cd-af__chip" data-purpose="today" aria-pressed="false" data-cd-trans="shell.fortuneGatewayDiscover.fortuneGatewayChips.kl9lspj">🌙 오늘</button>
-              <button type="button" class="cd-af__chip" data-purpose="family" aria-pressed="false" data-cd-trans="shell.fortuneGatewayDiscover.fortuneGatewayChips.kfcewzb">🏠 가족/가정</button>
-              <button type="button" class="cd-af__chip" data-purpose="life" aria-pressed="false" data-cd-trans="shell.fortuneGatewayDiscover.fortuneGatewayChips.kl5e4s6">🧭 인생</button>
-              <button type="button" class="cd-af__chip" data-purpose="self" aria-pressed="false" data-cd-trans="shell.fortuneGatewayDiscover.fortuneGatewayChips.k17f5hqf">🔮 나 자신</button>
-            </div>
-          </div>
+          <!-- 2026-12-11 카탈로그(설계 C): 전체 + 홈 카테고리 7개. 판정은 #cdHomeCategoryMap(home-categories.mjs). 칩을 바꾸면 #services/<id> 를 history 에 쌓는다. -->
+          {{catalogChips}}
+          <div class="gk-af__bar">
           <details class="cd-af__filters" data-cd-filter-panel>
             <summary class="cd-af__filters-toggle"><span data-cd-trans="home.gardenCopy.allFilterMore">방식·가격으로 좁히기</span> <b class="cd-af__filters-count" data-cd-filter-count hidden></b></summary>
             <div class="cd-af__filters-body">
@@ -139,8 +127,6 @@
               </div>
             </div>
           </details>
-          <div class="cd-af__status">
-            <p class="cd-af__summary" id="cdAllFortunesSummary" aria-live="polite"></p>
             <label class="cd-af__sort"><span data-cd-trans="home.gardenCopy.allSort">정렬</span>
               <select data-cd-sort>
                 <option value="recommended" data-cd-trans="home.gardenCopy.allSortRecommended">추천순</option>
@@ -148,6 +134,9 @@
                 <option value="priceDesc" data-cd-trans="home.gardenCopy.allSortPriceDesc">높은 가격순</option>
               </select>
             </label>
+          </div>
+          <div class="cd-af__status">
+            <p class="cd-af__summary" id="cdAllFortunesSummary" aria-live="polite"></p>
             <button type="button" class="cd-af__reset" data-cd-finder-reset data-cd-trans="home.gardenCopy.allReset" hidden>조건 초기화</button>
           </div>
           <details class="cd-af__explore" data-cd-explore aria-labelledby="cdAllFortunesExploreTitle">
@@ -158,7 +147,8 @@
             <div class="cd-af__regions" data-cd-regions role="group" aria-labelledby="cdAllFortunesExploreTitle"></div>
             <div class="cd-af__region-intro" data-cd-region-intro hidden></div>
           </details>
-          <div class="cd-af__results" id="cdAllFortunesResults" aria-live="polite"></div>
+          <div class="cd-af__results gk-af__results" id="cdAllFortunesResults" aria-live="polite" aria-busy="true">{{catalogSkeleton}}</div>
+          {{concernsFold}}
           {{popularRanking}}
           <a class="cd-af__signature" href="/ggulggul/#cdSignatureConsult" data-cd-af-signature><span data-cd-trans="home.gardenCopy.allSignatureLink">대표 상담 둘러보기</span><span aria-hidden="true">→</span></a>
           <button type="button" class="cd-af__browse" data-cd-af-browse data-cd-trans="home.gardenCopy.allBrowse">카테고리로 둘러보기</button>

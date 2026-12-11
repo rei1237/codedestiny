@@ -186,9 +186,15 @@ export function mountYehwaHome(root) {
   // 2026-12-11 홈 재구성: 대표 상담(#cdSignatureConsult)·카테고리 섹션(#homeServices)은 히어로 섹션 밖 형제다.
   // 고민 피커·안내 투어는 홈 퍼널 전체(scope)에서 찾고, 계측은 홈 표면([data-yh-home]·[data-yh-surface])에서만 한다.
   const scope = root.closest('#cdHomeFunnel') || root;
+  // 6단계(2026-12-11): 고민별 상담 접힘(.yh-more-consults)은 카탈로그(#cdAllFortunesRoot) 안에 있다. 모바일에서는 그 블록이
+  // 홈 밖 '모든 운세' 패널로 옮겨지므로, 피커 질의와 클릭 위임은 홈 퍼널이 아니라 블록 자신에 건다.
+  // 카탈로그 대화상자(#cdAllFortunes)는 홈 퍼널 밖에 있어 scope 안에서 못 찾는다 — 문서 전체에서 하나뿐인 접힘을 쓴다.
+  const picker = scope.querySelector('.yh-more-consults') || root.ownerDocument.querySelector('#cdAllFortunesRoot .yh-more-consults');
+  const pickerScope = picker || scope;
+  const find = selector => scope.querySelector(selector) || picker?.querySelector(selector) || null;
   const surfaces = [root, ...scope.querySelectorAll('[data-yh-surface]')];
   const guide = root.querySelector('[data-yh-guide]');
-  const start = scope.querySelector('[data-yh-start]');
+  const start = find('[data-yh-start]');
   const desktop = root.ownerDocument.defaultView.matchMedia('(min-width:700px)');
   const concerns = scope.querySelector('.yh-find');
   const menu = root.closest('#cdHomeFunnel')?.querySelector('.yh-menu');
@@ -218,12 +224,12 @@ export function mountYehwaHome(root) {
   ];
   function close() {
     guide.hidden = true;
-    scope.querySelectorAll('[data-yh-highlight]').forEach(node => node.removeAttribute('data-yh-highlight'));
+    root.ownerDocument.querySelectorAll('[data-yh-highlight]').forEach(node => node.removeAttribute('data-yh-highlight'));
     start.focus({ preventScroll: true });
   }
   function show() {
-    scope.querySelectorAll('[data-yh-highlight]').forEach(node => node.removeAttribute('data-yh-highlight'));
-    const target = step > 0 ? scope.querySelector('[data-picker-card]:not([hidden]) .cd-picker-main') : scope.querySelector(`[data-yh-target="${step}"]`);
+    root.ownerDocument.querySelectorAll('[data-yh-highlight]').forEach(node => node.removeAttribute('data-yh-highlight'));
+    const target = step > 0 ? find('[data-picker-card]:not([hidden]) .cd-picker-main') : find(`[data-yh-target="${step}"]`);
     if (!target || target.hidden) { close(); return; }
     target.setAttribute('data-yh-highlight', '');
     target.after(guide);
@@ -249,7 +255,9 @@ export function mountYehwaHome(root) {
     const availableBottom = cookiePanel ? Math.min(window.innerHeight - 80, cookiePanel.getBoundingClientRect().top) : window.innerHeight - 80;
     if (rect.bottom > availableBottom || rect.top < 0) guide.scrollIntoView({block:'start',behavior:'instant'});
   }
-  scope.addEventListener('click', event => {
+  const onScopeClick = event => {
+    if (event.__yhHandled) return;
+    event.__yhHandled = true;
     const serviceLink = event.target.closest('a[data-cd-service-id],a[data-picker-service-id]');
     if (serviceLink && surfaces.some(surface => surface.contains(serviceLink))) {
       root.ownerDocument.defaultView.cdTrackDiscovery?.('select_item', {
@@ -257,7 +265,7 @@ export function mountYehwaHome(root) {
       });
     }
     const button = event.target.closest('button');
-    if (!button || !scope.contains(button)) return;
+    if (!button || !(scope.contains(button) || picker?.contains(button))) return;
     if (button.hasAttribute('data-yh-concern')) {
       selectConcern(button.dataset.yhConcern);
       if (!guide.hidden) show();
@@ -266,14 +274,17 @@ export function mountYehwaHome(root) {
     } else if (button.hasAttribute('data-picker-topic')) {
       selectConcern(selectedConcern, false, button.dataset.pickerTopic);
     } else if (button.hasAttribute('data-yh-start')) {
-      if (scope.querySelector('#yhResults')?.hidden) scope.querySelector('[data-yh-concern]')?.click();
+      if (pickerScope.querySelector('#yhResults')?.hidden) pickerScope.querySelector('[data-yh-concern]')?.click();
       step = 0;
       show();
     }
     else if (button.hasAttribute('data-yh-prev')) { step = Math.max(0,step - 1); show(); }
     else if (button.hasAttribute('data-yh-next')) { if (++step === lines.length) close(); else show(); }
     else if (button.matches('[data-yh-close],[data-yh-skip]')) close();
-  }, {signal:controller.signal});
+  };
+  scope.addEventListener('click', onScopeClick, {signal:controller.signal});
+  picker?.addEventListener('click', onScopeClick, {signal:controller.signal});
+  picker?.addEventListener('keydown', event=>{if(event.key==='Escape'&&guide&&!guide.hidden){event.preventDefault();event.stopPropagation();close();}}, {signal:controller.signal});
   scope.addEventListener('keydown', event=>{if(event.key==='Escape'&&guide&&!guide.hidden){event.preventDefault();close();}}, {signal:controller.signal});
   if (menu) {
     menu.addEventListener('click', event => {
@@ -288,31 +299,31 @@ export function mountYehwaHome(root) {
   }
   let selectedConcern = 'love', selectedTopic = 'all';
   function selectConcern(value, expanded = false, topic = 'all') {
-    if (!scope.querySelector('[data-yh-concern]')) return;
+    if (!pickerScope.querySelector('[data-yh-concern]')) return;
     selectedConcern = value;
     selectedTopic = topic;
     let matches = 0;
-    scope.querySelectorAll('[data-yh-concern]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.yhConcern === value)));
-    scope.querySelectorAll('[data-picker-card]').forEach(card => {
+    pickerScope.querySelectorAll('[data-yh-concern]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.yhConcern === value)));
+    pickerScope.querySelectorAll('[data-picker-card]').forEach(card => {
       const match = (value === 'all' || card.dataset.pickerGroups.split(' ').includes(value)) && (topic === 'all' || card.dataset.pickerTopics.split(' ').includes(topic));
       card.hidden = !match || (!expanded && matches >= 3);
       if (match) matches++;
     });
-    const more = scope.querySelector('[data-picker-more]');
+    const more = pickerScope.querySelector('[data-picker-more]');
     more.hidden = matches <= 3;
     more.setAttribute('aria-expanded', String(expanded));
     const moreKey = 'home.typographyPicker.' + (expanded ? 'less' : 'more');
     more.setAttribute('data-cd-trans', moreKey);
     more.textContent = window.cdTranslate?.(moreKey, null, expanded ? '접기' : '관련 상담 더 보기') || (expanded ? '접기' : '관련 상담 더 보기');
-    scope.querySelectorAll('[data-picker-topic]').forEach(button=>{
+    pickerScope.querySelectorAll('[data-picker-topic]').forEach(button=>{
       button.hidden = button.dataset.pickerTopic !== 'all' && value !== 'all' && button.dataset.pickerTopicGroup !== value;
       button.setAttribute('aria-pressed', String(button.dataset.pickerTopic === topic));
     });
-    scope.querySelector('[data-picker-topics]').hidden = ![...scope.querySelectorAll('[data-picker-topic]:not([hidden])')].some(button=>button.dataset.pickerTopic !== 'all');
-    scope.querySelector('[data-yh-selection]').textContent = scope.querySelector('[data-yh-concern="' + value + '"]').textContent;
+    pickerScope.querySelector('[data-picker-topics]').hidden = ![...pickerScope.querySelectorAll('[data-picker-topic]:not([hidden])')].some(button=>button.dataset.pickerTopic !== 'all');
+    pickerScope.querySelector('[data-yh-selection]').textContent = pickerScope.querySelector('[data-yh-concern="' + value + '"]').textContent;
   }
-  scope.querySelector('.cd-picker-tabs')?.addEventListener('keydown', event => {
-    const buttons = [...scope.querySelectorAll('[data-yh-concern]')], index = buttons.indexOf(event.target);
+  pickerScope.querySelector('.cd-picker-tabs')?.addEventListener('keydown', event => {
+    const buttons = [...pickerScope.querySelectorAll('[data-yh-concern]')], index = buttons.indexOf(event.target);
     const next = event.key === 'ArrowRight' ? (index + 1) % buttons.length : event.key === 'ArrowLeft' ? (index + buttons.length - 1) % buttons.length : event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 : -1;
     if (index < 0 || next < 0) return;
     event.preventDefault(); selectConcern(buttons[next].dataset.yhConcern); buttons[next].focus({preventScroll:true});

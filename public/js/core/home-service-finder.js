@@ -455,6 +455,32 @@
     return item.collection ? "collection:" + item.collection : "";
   }
 
+  /* 홈 카테고리 정본(lib/marketing/home-categories.mjs) — 빌드가 홈 구간 안 JSON 섬(#cdHomeCategoryMap)으로 싣는다.
+     카테고리 판정은 태그가 아니라 이 매핑으로 한다(태그 없는 타일도 빠지지 않는다). 섬이 없으면 카테고리 칩은 '전체'만 남는다. */
+  var categoryMapCache = null;
+  function homeCategoryMap() {
+    if (categoryMapCache) return categoryMapCache;
+    var node = document.getElementById("cdHomeCategoryMap");
+    try {
+      var parsed = node ? JSON.parse(node.textContent) : null;
+      if (parsed && Array.isArray(parsed.categories) && parsed.byService) categoryMapCache = parsed;
+    } catch (_) {}
+    return categoryMapCache;
+  }
+  function categoryOfItem(item) {
+    var map = homeCategoryMap();
+    return (map && map.byService[catalogueKey(item)]) || "";
+  }
+  /* 카테고리 id 또는 옛 purpose(#services/money 등) → 카테고리 id. 모르면 "". */
+  function categoryFor(value) {
+    var map = homeCategoryMap();
+    var clean = String(value || "").replace(/[^a-z]/g, "");
+    if (!map || !clean) return "";
+    for (var i = 0; i < map.categories.length; i += 1) if (map.categories[i].id === clean) return clean;
+    for (var j = 0; j < map.categories.length; j += 1) if ((map.categories[j].legacyPurposes || []).indexOf(clean) !== -1) return map.categories[j].id;
+    return "";
+  }
+
   /* 액션·featureKey 가 있으면 그 식별자로만 판정한다 — 같은 href 를 공유하되 다른
      화면을 여는 항목(예: `/ziwei/` + `navigateToZiweiChart`)을 살려 두기 위해서다. */
   function isDuplicate(known, action, featureKey, href, collection) {
@@ -578,6 +604,7 @@
     var purposes = state.purposes || [];
     var methods = state.methods || [];
     var buckets = state.buckets || [];
+    var category = state.category && state.category !== "all" ? state.category : "";
     var needsTags = purposes.length || methods.length || buckets.length;
     /* 기타 체계는 명시적으로 분류한다. 미분류 외부 타일도 검색/기타에서 접근은 보존한다. */
     var wantsEtc = methods.indexOf("etc") !== -1;
@@ -588,6 +615,7 @@
 
     return ensureCatalogue().filter(function (item) {
       if (state.region && state.region !== "all" && regionsOf(item).indexOf(state.region) === -1) return false;
+      if (category && categoryOfItem(item) !== category) return false;
       /* 태그가 없는 스크래핑 항목은 축 필터를 만족시킬 방법이 없다 —
          필터가 하나라도 켜지면 후보에서 빠지고, 순수 검색일 때만 나온다. */
       if (needsTags && !item.tagged && !(wantsEtc && !purposes.length && !buckets.length)) return false;
@@ -766,6 +794,7 @@
     opts = opts || {};
     // Source collection/locale events invalidate the image index; typing does not rescan the document.
     panel.textContent = "";
+    panel.removeAttribute("aria-busy");
     if (state && isQuestionSentence(state.query)) panel.appendChild(askYeongnyangiLine(state.query));
     if (!list.length && opts.emptyState) {
       panel.appendChild(opts.emptyState());
@@ -801,7 +830,7 @@
     }
 
     var grid = document.createElement("div");
-    grid.className = "fortune-gateway__recs-grid";
+    grid.className = opts.showAll ? "gk-grid gk-af__grid" : "fortune-gateway__recs-grid";
     var visibleList = opts.showAll || state.query || (state.purposes || []).length || (state.methods || []).length || (state.buckets || []).length
       ? list
       : list.slice(0, 6);
@@ -813,9 +842,67 @@
       var cacheKey = cacheMode + "|" + (item.id || item.href || item.name) + "|" + item.name;
       var hit = cardCache.get(cacheKey);
       if (hit) return hit;
-      var made = buildCard(item);
+      var made = opts.showAll ? buildCatalogCard(item) : buildCard(item);
       cardCache.set(cacheKey, made);
       return made;
+    }
+    /* 모든 운세 카탈로그(2026-12-11 설계 C): 표준 카드(.gk-card) 하나 = <a>/<button> 하나.
+       진입·결제 신호는 openerNode 그대로(가격 글자도 예전 카드와 같다). 그림 → 이름 → 설명 2줄 → 담당 마스터 → 배지·가격. */
+    function buildCatalogCard(item) {
+      var node = openerNode(item, "gk-card gk-af-card");
+      appendServiceImage(node, item, "gk-card__media", true);
+      var media = node.lastChild;
+      /* 초상·옛 썸네일은 잘리지 않게 카드 바탕 위에 통째로 보인다. */
+      if (media.classList.contains("is-master") || media.classList.contains("fortune-gateway__rec-media--legacy")) {
+        media.classList.remove("is-master", "fortune-gateway__rec-media--legacy");
+        media.classList.add("gk-card__media--contain");
+      }
+      var body = document.createElement("span");
+      body.className = "gk-card__body";
+      var title = document.createElement("span");
+      title.className = "gk-card__title";
+      var nameText = document.createElement("span");
+      nameText.setAttribute("data-pvw-title", "");
+      nameText.textContent = item.name;
+      title.appendChild(nameText);
+      body.appendChild(title);
+      if (item.desc) {
+        var desc = document.createElement("span");
+        desc.className = "gk-card__desc";
+        var descKey = "home.svcDesc." + item.id;
+        desc.setAttribute("data-cd-trans", "");
+        desc.setAttribute("data-key", descKey);
+        desc.setAttribute("data-cd-origin-text", item.desc);
+        desc.classList.add("notranslate");
+        desc.textContent = translate(descKey, item.desc);
+        body.appendChild(desc);
+      }
+      if (SERVICE_MASTERS[item.id]) {
+        var masters = document.createElement("span");
+        masters.className = "gk-af-card__masters cd-af__masters";
+        SERVICE_MASTERS[item.id].forEach(function (key, index) {
+          if (index) masters.appendChild(document.createTextNode(" · "));
+          var label = document.createElement("span");
+          worldText(label, "master_" + key, MASTER_NAMES[key]);
+          masters.appendChild(label);
+        });
+        body.appendChild(masters);
+      }
+      var meta = document.createElement("span");
+      meta.className = "gk-card__meta";
+      if (item.badge) {
+        var badge = document.createElement("b");
+        badge.className = "gk-card__badge";
+        badge.textContent = item.badge;
+        meta.appendChild(badge);
+      }
+      var price = document.createElement("span");
+      price.className = item.buckets[0] === "free" ? "gk-card__price gk-card__badge gk-card__badge--free" : "gk-card__price";
+      price.textContent = item.priceFrom ? translate("home.simple.priceFrom", "{amount}원부터", { amount: item.price.split("원")[0] }) : item.price;
+      meta.appendChild(price);
+      body.appendChild(meta);
+      node.appendChild(body);
+      return node;
     }
     function buildCard(item) {
       var node = openerNode(item, "fortune-gateway__rec");
@@ -996,6 +1083,7 @@
         methods: config.methodAttr ? pressedValues(root, config.methodAttr, config.filterChipSelector) : [],
         buckets: config.priceAttr ? pressedValues(root, config.priceAttr, config.filterChipSelector) : [],
         region: config.showAll ? (root.getAttribute("data-cd-region") || "all") : "all",
+        category: config.categoryAttr ? (pressedValues(root, config.categoryAttr, "")[0] || "all") : "all",
         sort: sortSelect ? sortSelect.value : "recommended"
       };
     }
@@ -1006,7 +1094,7 @@
       root.querySelectorAll('[data-search-query]').forEach(function (chip) {
         chip.setAttribute('aria-pressed', String(norm(chip.getAttribute('data-search-query')) === norm(current.query)));
       });
-      var active = current.query || current.purposes.length || current.methods.length || current.buckets.length || current.region !== "all" || current.sort !== "recommended";
+      var active = current.query || current.purposes.length || current.methods.length || current.buckets.length || current.region !== "all" || current.category !== "all" || current.sort !== "recommended";
       if (config.showAll) renderRegion(root, current);
       if (clearButton) clearButton.hidden = !current.query;
       if (resetButton) resetButton.hidden = !active;
@@ -1042,7 +1130,7 @@
         : '전체 서비스 ' + list.length + '개';
       if (summary && config.showAll) worldText(summary, active ? "summaryFiltered" : "summaryAll",
         active ? "조건에 맞는 서비스 {count}개" : "전체 서비스 {count}개", { count: list.length });
-      if (config.showAll) root.querySelectorAll('.cd-af__chips').forEach(function (rail) {
+      if (config.showAll) root.querySelectorAll('.cd-af__chips, .gk-af__chips').forEach(function (rail) {
         var focused = document.activeElement;
         var chip = rail.contains(focused) && focused.getAttribute('aria-pressed') === 'true'
           ? focused : rail.querySelector('[aria-pressed="true"]');
@@ -1050,8 +1138,10 @@
         var bounds = rail.getBoundingClientRect();
         var selected = chip.getBoundingClientRect();
         // Only the chip rail moves; search focus and vertical reading position stay put.
+        // 끝 여백은 칩 줄의 scroll-padding-inline-end 를 따른다(카탈로그 칩 줄은 오른쪽 흐림 폭만큼 비워 둔다).
+        var endPad = parseFloat(getComputedStyle(rail).scrollPaddingInlineEnd) || 4;
         if (selected.left < bounds.left + 4) rail.scrollLeft -= bounds.left + 4 - selected.left;
-        else if (selected.right > bounds.right - 4) rail.scrollLeft += selected.right - bounds.right + 4;
+        else if (selected.right > bounds.right - endPad) rail.scrollLeft += selected.right - bounds.right + endPad;
       });
       if (config.onRender) config.onRender(current);
     }
@@ -1060,7 +1150,7 @@
     function showAllServices(revealFrom) {
       root.setAttribute("data-cd-af-expanded", "true");
       render();
-      var next = panel.querySelectorAll(".fortune-gateway__rec")[revealFrom];
+      var next = panel.querySelectorAll(".gk-af-card, .fortune-gateway__rec")[revealFrom];
       if (!next || typeof next.focus !== "function") return;
       try { next.focus({ preventScroll: true }); } catch (_) { next.focus(); }
     }
@@ -1097,8 +1187,35 @@
       if (config.showAll) root.removeAttribute("data-cd-af-expanded");
       var pressed = root.querySelectorAll('[aria-pressed="true"]');
       Array.prototype.forEach.call(pressed, function (chip) { chip.setAttribute('aria-pressed', 'false'); });
+      setCategory("all");
       if (progressive) progressive.hidden = false;
       render();
+    }
+
+    /* 카테고리 칩(모든 운세) — 라디오처럼 늘 하나가 눌려 있다('전체' 포함). 보이지 않는 칩 값은 '전체'로 돌린다. */
+    function setCategory(value) {
+      if (!config.categoryAttr) return "all";
+      var catChips = root.querySelectorAll("[" + config.categoryAttr + "]");
+      var known = Array.prototype.some.call(catChips, function (chip) { return !chip.hidden && chip.getAttribute(config.categoryAttr) === value; });
+      if (!known) value = "all";
+      Array.prototype.forEach.call(catChips, function (chip) {
+        chip.setAttribute("aria-pressed", String(chip.getAttribute(config.categoryAttr) === value));
+      });
+      if (config.showAll && value !== "all") {
+        root.setAttribute("data-cd-region", "all");
+        var explore = root.querySelector("[data-cd-explore]");
+        if (explore) explore.open = false;
+      }
+      return value;
+    }
+    if (config.categoryAttr) {
+      Array.prototype.forEach.call(root.querySelectorAll("[" + config.categoryAttr + "]"), function (chip) {
+        chip.addEventListener("click", function (event) {
+          var value = chip.getAttribute(config.categoryAttr);
+          if (config.onCategoryPick) config.onCategoryPick(value, event);
+          else { setCategory(value); render(); }
+        });
+      });
     }
 
     /* 고민 칩 — 단일 선택(다시 누르면 해제) */
@@ -1195,6 +1312,7 @@
       button.addEventListener("click", function () {
         root.setAttribute("data-cd-region", button.getAttribute("data-region"));
         root.querySelectorAll('.cd-af__chip,.cd-af__fchip').forEach(function (chip) { chip.setAttribute('aria-pressed', 'false'); });
+        setCategory("all");
         if (input) input.value = "";
         render();
       });
@@ -1207,7 +1325,7 @@
     render();
     if (live) panel.setAttribute("aria-live", live);
 
-    return { render: render, reset: resetAll };
+    return { render: render, reset: resetAll, setCategory: setCategory, state: state };
   }
 
   function warmCatalogue() {
@@ -1256,6 +1374,11 @@
     var wanted = { "data-purpose": Array.isArray(saved.purposes) ? saved.purposes.slice(0, 1) : [],
       "data-method": Array.isArray(saved.methods) ? saved.methods.slice(0, 1) : [],
       "data-price": Array.isArray(saved.buckets) ? saved.buckets.filter(function (b) { return BUCKET_ORDER.indexOf(b) !== -1; }) : [] };
+    /* 카테고리(2026-12-11). 예전 세션 값(purposes)은 legacyPurposes 로 같은 카테고리에 잇는다. */
+    var category = categoryFor(saved.category) || categoryFor(Array.isArray(saved.purposes) ? saved.purposes[0] : "") || "all";
+    root.querySelectorAll("[data-category]").forEach(function (chip) {
+      chip.setAttribute("aria-pressed", String(chip.getAttribute("data-category") === category));
+    });
     var sortNode = root.querySelector("[data-cd-sort]");
     if (sortNode && (saved.sort === "priceAsc" || saved.sort === "priceDesc")) sortNode.value = saved.sort;
     Object.keys(wanted).forEach(function (attr) {
@@ -1303,15 +1426,20 @@
       chipSelector: ".cd-af__chip",
       filterChipSelector: ".cd-af__fchip",
       purposeAttr: "data-purpose",
+      categoryAttr: "data-category",
       methodAttr: "data-method",
       priceAttr: "data-price",
       showAll: true,
       emptyState: afEmptyState,
+      onCategoryPick: function (value, event) { afPickCategory(value, event && event.isTrusted !== false); },
       onRender: function (current) {
-        afWrite({ query: current.query, purposes: current.purposes, methods: current.methods, buckets: current.buckets, sort: current.sort, region: current.region,
+        afWrite({ query: current.query, purposes: current.purposes, category: current.category, methods: current.methods, buckets: current.buckets, sort: current.sort, region: current.region,
           expanded: root.getAttribute("data-cd-af-expanded") === "true" });
+        if (afNav.sid) afNav.steps[afNav.pos] = current.category;
       }
     });
+    /* 정본 섬이 없는 화면에서는 카테고리 칩을 '전체'만 남긴다(판정할 수 없는 칩을 보이지 않는다). */
+    if (!homeCategoryMap()) root.querySelectorAll('[data-category]:not([data-category="all"])').forEach(function (chip) { chip.hidden = true; });
     root.addEventListener("click", function (event) {
       var target = event.target instanceof Element ? event.target : null;
       if (!target) return;
@@ -1416,6 +1544,167 @@
     });
   }
 
+  /* ── 카테고리 칩 내비게이션(2026-12-11 설계 C) ─────────────────
+     칩을 누르면 #services/<id> 를 history 에 쌓고(pushState), 뒤로가기는 직전 카테고리와 그 스크롤로 돌아간다.
+     기존 장치 위에 얹는다: 카탈로그를 닫는 뒤로가기(모바일 오버레이 popstate·백스택 런타임·셸 시트)는 그대로 두고,
+     이 세션이 쌓은 항목 사이의 뒤로가기만 받아 소비한다(stopImmediatePropagation — 뒤에 등록된 백스택 런타임을 막는다).
+     window 대상 리스너는 capture 여부와 상관없이 등록 순서대로 불리므로, 먼저 등록된 모바일 오버레이 닫기 처리기는
+     ownsHistoryEntry() 로, route()(home-funnel.js)는 consumeHashNav() 로 먼저 물어 건너뛴다.
+     닫힌 뒤 남은 항목(옛 세션)으로 돌아오면 그 세션 앞 항목으로 건너뛴다.
+     카테고리별 scrollTop 은 메모리에만 둔다. */
+  var AF_SID = "cdCatalogSid";
+  var AF_STEP = "cdCatalogStep";
+  var afNav = { sid: "", pos: 0, steps: ["all"], scroll: Object.create(null), hash: "", skipHash: null };
+
+  function afCatalogVisible() {
+    var sheet = document.getElementById("cdAllFortunes");
+    if (sheet && sheet.open && allFortunes && sheet.contains(allFortunes.root)) return true;
+    var overlay = window.cdMobileCollectionFullscreen;
+    return !!(overlay && overlay.isOpen() && overlay.isOverview() && allFortunes && allFortunes.root.closest("#cdMobileFortuneOverview"));
+  }
+  function afEndSession() { afNav.sid = ""; afNav.pos = 0; afNav.steps = ["all"]; }
+  function afReducedMotion() {
+    try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; }
+  }
+  /* 칩 항목 사이 이동이 일으킨 hashchange 는 route()(home-funnel.js)가 먼저 묻고 건너뛴다. window 대상 리스너는 등록 순서대로
+     불려 여기서 capture 로 막아도 먼저 등록된 route() 를 막지 못한다(2026-12-11 실측). */
+  function afSwallowHashchange() {
+    var hash = location.hash;
+    afNav.skipHash = hash;
+    window.setTimeout(function () { if (afNav.skipHash === hash) afNav.skipHash = null; }, 600);
+  }
+  function afConsumeHashNav() {
+    if (afNav.skipHash == null || afNav.skipHash !== location.hash) return false;
+    afNav.skipHash = null;
+    return true;
+  }
+  /* 칩 줄이 sticky 로 붙는 높이(검색 + 칩). 그리드 머리를 그 아래에 맞춘다. */
+  function afGridTop(box) {
+    var results = document.getElementById("cdAllFortunesResults");
+    if (!results || !box) return 0;
+    var cats = allFortunes.root.querySelector(".gk-af__cats");
+    var search = allFortunes.root.querySelector(".cd-af__search");
+    var sticky = (cats ? cats.offsetHeight : 0) + (search ? search.offsetHeight : 0);
+    return Math.max(0, Math.round(results.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - sticky - 8));
+  }
+  function afScrollBoxTo(box, top) {
+    if (!box) return;
+    try { box.scrollTo({ top: top, behavior: "instant" }); } catch (_) { box.scrollTop = top; }
+  }
+  /* 칩 적용 + 스크롤. 저장된 위치가 있으면 되살리고, 없으면 그리드 머리가 칩 아래 오도록 위로만 당긴다. */
+  function afApplyCategory(value) {
+    if (!allFortunes) return;
+    var box = afScroller(allFortunes.root);
+    var run = function () {
+      var applied = allFortunes.api.setCategory(value);
+      allFortunes.api.render();
+      if (!box) return;
+      var saved = afNav.scroll[applied];
+      var top = afGridTop(box);
+      if (typeof saved === "number") afScrollBoxTo(box, saved);
+      else if (box.scrollTop > top) afScrollBoxTo(box, top);
+    };
+    if (typeof document.startViewTransition === "function" && !afReducedMotion() && afCatalogVisible()) {
+      try { document.startViewTransition(run); return; } catch (_) {}
+    }
+    run();
+  }
+  function afPickCategory(value, user) {
+    if (!allFortunes) return;
+    var current = allFortunes.api.state().category;
+    var box = afScroller(allFortunes.root);
+    if (value === current) { allFortunes.api.render(); return; }
+    if (box) afNav.scroll[current] = box.scrollTop;
+    if (user && afCatalogVisible()) {
+      if (!afNav.sid) { afNav.sid = String(Date.now()); afNav.pos = 0; afNav.steps = [current]; afNav.hash = location.hash; }
+      afNav.steps = afNav.steps.slice(0, afNav.pos + 1);
+      afNav.pos += 1;
+      afNav.steps[afNav.pos] = value;
+      var entry = Object.assign({}, history.state && typeof history.state === "object" ? history.state : {});
+      entry[AF_SID] = afNav.sid;
+      entry[AF_STEP] = afNav.pos;
+      try {
+        history.pushState(entry, "", location.pathname + location.search + "#services" + (value === "all" ? "" : "/" + value));
+        afNav.hash = location.hash;
+      } catch (_) {}
+    }
+    afApplyCategory(value);
+  }
+  /* 이 popstate 가 열린 카탈로그의 칩 항목(또는 그 세션의 첫 항목)으로 돌아가는 것인가. 오버레이 닫기 처리기가 먼저 묻는다. */
+  /* 카탈로그 위에 결제 선택창·상세 시트·다른 대화상자가 떠 있는가. 그때의 뒤로가기는 그 창 몫이다
+     (모바일 뒤로가기 런타임의 findTopTransientSurface 계약 — 결제창 1단계 복귀/취소가 칩보다 먼저). */
+  function afSurfaceOnTop() {
+    try {
+      var checkout = window.__cdCheckoutEntry;
+      if (checkout && typeof checkout.hasOpenPaymentChoiceModal === "function" && checkout.hasOpenPaymentChoiceModal()) return true;
+    } catch (_) {}
+    var preview = document.getElementById("tilePvwOverlay");
+    if (preview && preview.classList.contains("pvw-open")) return true;
+    return Array.prototype.some.call(document.querySelectorAll("dialog[open]"), function (dialog) { return dialog.id !== "cdAllFortunes"; });
+  }
+  function afOwnsHistoryEntry(event) {
+    if (!afNav.sid || !allFortunes || !afCatalogVisible() || afSurfaceOnTop()) return false;
+    var entry = event && event.state && typeof event.state === "object" ? event.state : {};
+    var marked = typeof entry[AF_SID] === "string" && entry[AF_SID];
+    return marked === afNav.sid || (!marked && afNav.pos > 0);
+  }
+  function afOnPopState(event) {
+    var entry = event.state && typeof event.state === "object" ? event.state : {};
+    var marked = typeof entry[AF_SID] === "string" && entry[AF_SID];
+    var prevHash = afNav.hash;
+    var swallow = function () {
+      event.stopImmediatePropagation();
+      if (location.hash !== prevHash) afSwallowHashchange();
+      afNav.hash = location.hash;
+    };
+    if (!afCatalogVisible()) afEndSession();
+    if (!afNav.sid) {
+      if (!marked || afSurfaceOnTop()) return;
+      /* 닫힌 카탈로그가 남긴 칩 항목: 그 세션 앞 항목으로 건너뛴다(카탈로그를 다시 열지 않는다). */
+      swallow();
+      var depth = Number(entry[AF_STEP]) || 0;
+      if (depth > 0) { try { history.go(-depth); } catch (_) {} }
+      return;
+    }
+    var target;
+    if (marked === afNav.sid) target = Number(entry[AF_STEP]) || 0;
+    else if (!marked && afNav.pos > 0) target = 0;
+    else return;
+    if (afSurfaceOnTop()) {
+      /* 위의 창은 런타임이 닫게 둔다(전파를 막지 않는다). 칩 기록 위치만 맞추고, 해시가 바뀌었으면 route() 가 다시 열지 않게 한다. */
+      if (location.hash !== prevHash) afSwallowHashchange();
+      afNav.hash = location.hash;
+      if (marked === afNav.sid) afNav.pos = target;
+      return;
+    }
+    var box = afScroller(allFortunes.root);
+    var current = allFortunes.api.state().category;
+    if (box) afNav.scroll[current] = box.scrollTop;
+    afNav.pos = target;
+    swallow();
+    afApplyCategory(afNav.steps[target] || "all");
+  }
+  window.addEventListener("popstate", afOnPopState, true);
+
+  /* 해시(#services/<x>)·딥링크로 칩을 고른다. 카테고리 id → 그 칩, 옛 purpose → legacyPurposes 카테고리,
+     tarot → 체계(방식) 칩. history 는 쌓지 않는다(이미 해시 이동으로 항목이 생겼다). */
+  function afSelect(filter) {
+    var af = ensureAllFortunes();
+    if (!af || !filter) return false;
+    if (filter === "tarot") {
+      var tarot = af.root.querySelector('[data-method="tarot"]');
+      af.api.setCategory("all");
+      if (tarot && tarot.getAttribute("aria-pressed") !== "true") { tarot.click(); return true; }
+      af.api.render();
+      return !!tarot;
+    }
+    var category = categoryFor(filter);
+    if (!category) return false;
+    af.api.setCategory(category);
+    af.api.render();
+    return true;
+  }
+
   function bootAllFortunes() {
     var search = document.querySelector('[data-home-search]');
     if (search) search.addEventListener('submit', function (event) {
@@ -1442,7 +1731,14 @@
       sheet.addEventListener("cd:sheet-open", function () {
         attachAllFortunes(sheet.querySelector(".cd-sheet__body"));
       });
+      sheet.addEventListener("cd:sheet-close", afEndSession);
     }
+    /* 모바일 '모든 운세' 오버레이가 닫히면(전체 화면 해제) 칩 세션도 끝난다. */
+    var lastFullscreenPage = null;
+    if (window.CodeDestinyNavigationStore) window.CodeDestinyNavigationStore.subscribe(function (next) {
+      if (lastFullscreenPage === "all-fortunes" && next.fullscreenPage !== "all-fortunes") afEndSession();
+      lastFullscreenPage = next.fullscreenPage;
+    });
     window.addEventListener("pageshow", function (event) {
       var saved = afRead();
       if (!saved || !saved.returnAt) return;
@@ -1461,6 +1757,10 @@
     createOpener: openerNode,
     filter: function (state) { return filterServices(state || {}); },
     keyOf: catalogueKey,
+    categoryOf: categoryOfItem,
+    select: afSelect,
+    ownsHistoryEntry: afOwnsHistoryEntry,
+    consumeHashNav: afConsumeHashNav,
     isQuestionSentence: isQuestionSentence
   };
 
@@ -1471,6 +1771,12 @@
     var pendingOverview = document.getElementById('cdMobileFortuneOverview');
     if (pendingOverview && pendingOverview.classList.contains('is-open')) {
       attachAllFortunes(pendingOverview, pendingOverview.firstChild);
+    }
+    /* 이 스크립트보다 먼저 들어온 #services/<x> 해시(home-funnel.js)가 남긴 칩 선택을 마저 적용한다. */
+    if (window.__cdAllFortunesPendingSelect) {
+      var pendingSelect = window.__cdAllFortunesPendingSelect;
+      window.__cdAllFortunesPendingSelect = "";
+      afSelect(pendingSelect);
     }
     var sourceRoot = document.getElementById('inputPage');
     if (sourceRoot) {

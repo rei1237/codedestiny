@@ -13,7 +13,7 @@ import { CONSULTATION_MASTERS } from '../../lib/marketing/consultation-discovery
 import { renderConsultationMethodGuide } from '../../lib/brand/consultation-methods.mjs';
 
 import { brandCopy } from '../../lib/seo/brand-copy.mjs';
-import { renderYehwaHome, renderSituationCards, renderLightSajuAndMasters, renderHomeCategorySections } from '../../lib/marketing/yehwa-home.mjs';
+import { renderYehwaHome, renderSituationCards, renderLightSajuAndMasters, renderHomeCategorySections, renderCatalogChips, renderCatalogSkeleton } from '../../lib/marketing/yehwa-home.mjs';
 import { renderTrustBar, renderCompareSection } from '../../lib/marketing/home-trust-compare.mjs';
 import { renderHomeConsultationPicker } from '../../lib/marketing/home-consultation-picker.mjs';
 import { renderStoryLibrary } from '../../lib/marketing/home-story-library.mjs';
@@ -292,6 +292,10 @@ const picker = renderHomeConsultationPicker({
 // 2026-12-11 홈 재구성(설계 B): 대표 상담(6)·카테고리 섹션(8)·이야기 웹툰 레일(9)을 템플릿 자리로 나눠 싣는다.
 vars.featured = '<div class="cdh-slot" id="cdhFeatured"><div id="cdhSignatureSlot"><span id="homeSignature"></span>' + picker.featured + '</div></div>';
 vars.basicStories = picker.basicStories;
+// 6단계 카탈로그(설계 C): 칩 내비·스켈레톤, 그리고 홈에서 옮겨 온 고민별 상담 접힘(#homeConcerns·#cdConcernPick).
+vars.concernsFold = picker.concerns;
+vars.catalogChips = renderCatalogChips();
+vars.catalogSkeleton = renderCatalogSkeleton();
 vars.categorySections = renderHomeCategorySections(registryWindow.__cdServiceRegistry, { questionCategories: QUESTION_CATEGORIES });
 
 // Mark the new comparison copy through the existing native locale contract.

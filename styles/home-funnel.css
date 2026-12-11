@@ -2019,3 +2019,83 @@ html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode) #cdHomeFunnel
 
 /* 키트 카드 그림은 칸(3:2, 대표 1:1)을 꽉 채운다 — 옛 img { height:auto } 규칙이 이겨서 그림 아래 빈 띠가 생기던 것을 막는다 */
 #cdHomeFunnel .gk-card__media > img { height: 100%; }
+
+/* ── 6단계 카탈로그(설계 C, 2026-12-11): 검색 → sticky 카테고리 칩 → 방식·가격·정렬 한 줄 → 2열 표준 카드 ──
+   같은 블록(#cdAllFortunesRoot)이 데스크톱 시트와 모바일 '모든 운세' 패널(#cdMobileFortuneOverview, 홈 밖)을 오간다.
+   그래서 #cdHomeFunnel 이 아니라 #cdAllFortunesRoot 로 범위를 잡는다. 색·간격·반경은 키트 토큰만 쓴다. */
+#cdAllFortunesRoot { --gk-af-gutter: 0px; }
+#cdAllFortunesRoot[data-cd-af-host="overview"] { --gk-af-gutter: 16px; }
+#cdAllFortunesRoot .gk-af__cats {
+  position: sticky;
+  top: var(--gk-af-search-h, 64px);
+  z-index: 2;
+  padding: 0 0 var(--cd-sp-xs);
+  /* 표면 토큰은 반투명(.96)이라 고정된 칩 줄 뒤로 카드 글자가 비친다 — 불투명 배경 위에 겹친다. */
+  background: linear-gradient(var(--cd-af-surface), var(--cd-af-surface)) var(--cd-bg);
+  /* 패널 여백(gutter)까지 배경·밑줄을 잇되 레이아웃 폭은 늘리지 않는다(음수 margin 은 블록 가로 넘침 14px 을 만들었다). */
+  box-shadow:
+    var(--gk-af-gutter) 0 0 var(--cd-af-surface),
+    calc(var(--gk-af-gutter) * -1) 0 0 var(--cd-af-surface),
+    0 1px 0 var(--cd-af-line),
+    var(--gk-af-gutter) 1px 0 var(--cd-af-line),
+    calc(var(--gk-af-gutter) * -1) 1px 0 var(--cd-af-line);
+}
+#cdAllFortunesRoot .gk-af__chips { scroll-padding-inline: var(--cd-sp-md); }
+/* 칩 줄은 패널 여백 안에서 끝난다. 오른쪽 끝을 흐려 옆으로 칩이 더 있음을 알리고, 끝 여백으로 마지막 칩이 흐림 밖까지 넘어오게 한다. */
+#cdAllFortunesRoot .gk-af__chips {
+  padding-inline-end: var(--cd-sp-lg, 24px);
+  scroll-padding-inline-end: calc(var(--cd-sp-lg, 24px) + var(--cd-sp-xs, 8px));
+  /* 키트의 x proximity 스냅이 선택 칩 맞춤 스크롤을 칩 시작점으로 되돌려 선택 칩이 흐림·가장자리에 걸렸다(390 실측). */
+  scroll-snap-type: none;
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - var(--cd-sp-lg, 24px)), transparent);
+  mask-image: linear-gradient(to right, black calc(100% - var(--cd-sp-lg, 24px)), transparent);
+}
+/* 카탈로그 카드는 배지와 가격을 늘 다른 줄에 둔다 — 줄바꿈 여부가 카드마다 달라 이웃 카드의 가격 기준선이 어긋났다. */
+#cdAllFortunesRoot .gk-af-card .gk-card__meta { flex-direction: column; align-items: flex-start; }
+#cdAllFortunesRoot .gk-af__chips > .gk-chip[hidden] { display: none; }
+#cdAllFortunesRoot .gk-af__bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: var(--cd-sp-sm);
+  min-width: 0;
+}
+#cdAllFortunesRoot .gk-af__bar > .cd-af__filters { grid-row: 1; grid-column: 1 / -1; }
+#cdAllFortunesRoot .gk-af__bar > .cd-af__filters > summary { padding-inline-end: 8.5rem; }
+#cdAllFortunesRoot .gk-af__bar > .cd-af__sort { grid-row: 1; grid-column: 2; margin-left: 0; }
+#cdAllFortunesRoot .cd-af__status { min-height: 0; padding: 0; }
+#cdAllFortunesRoot .cd-af__status:has(.cd-af__reset[hidden]) .cd-af__summary { line-height: 44px; }
+/* 결과 칸은 최소 높이를 잡아 짧은 카테고리로 바꿀 때 스크롤 위치가 잘려 화면이 튀지 않게 한다. */
+#cdAllFortunesRoot .gk-af__results { min-height: min(70svh, 720px); }
+#cdAllFortunesRoot .gk-af__grid { align-items: stretch; }
+#cdAllFortunesRoot .gk-af-card { content-visibility: auto; contain-intrinsic-size: auto 300px; }
+#cdAllFortunesRoot .gk-card__media > img { height: 100%; }
+#cdAllFortunesRoot .gk-af-card__masters {
+  color: var(--gk-ink-muted);
+  font-size: var(--cd-t-caption);
+  font-weight: 700;
+  line-height: 1.4;
+}
+#cdAllFortunesRoot .fortune-gateway__saju-all { justify-self: start; min-height: 44px; display: inline-flex; align-items: center; color: var(--gk-ink-accent); font-weight: 800; }
+/* 홈에서 옮겨 온 고민별 상담 접힘 — 머리 줄만 키트 모양으로, 안쪽 피커는 기존 규칙(home-consultation-picker.css) 그대로 */
+#cdAllFortunesRoot .gk-af-concerns { margin-top: var(--cd-sp-sm); border-top: 0; }
+#cdAllFortunesRoot .gk-af-concerns > summary {
+  min-height: 48px;
+  padding: var(--cd-sp-sm) var(--cd-sp-md);
+  border: 1px solid var(--gk-line-strong);
+  border-radius: var(--cd-r-control);
+  background: var(--gk-surface-raised);
+  color: var(--gk-ink-title);
+  font-family: var(--font-display);
+  font-size: var(--cd-t-card);
+}
+#cdAllFortunesRoot .gk-af-concerns > summary:focus-visible { outline: 2px solid var(--gk-ring); outline-offset: 2px; }
+#cdAllFortunesRoot .yh-guide .yh-portrait img { display: block; width: 400%; min-width: 400%; height: 100%; max-width: none; object-fit: fill; }
+#cdAllFortunesRoot .yh-guide .yh-guide-head button { min-width: 44px; padding: 0; border: 0; font-size: 24px; }
+#cdAllFortunesRoot .yh-guide [data-yh-skip] { margin-right: auto; border: 0; padding-inline: 0; background: transparent; font-size: 14px; }
+#cdAllFortunesRoot .yh-guide [data-yh-next] { background: var(--cd-accent); color: var(--cd-bg); border-color: var(--cd-cta-hairline); }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none; }
+}
