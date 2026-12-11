@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-11
-next: 6단계 — 카탈로그 화면(C). 홈 '전체 보기'(`.gk-home-cats__all`)·카테고리 해시(`#services/<id>`)가 이미 `openAllFortunes` 로 카탈로그를 연다. 접힌 `.yh-more-consults`(고민별 비교)를 카탈로그로 흡수하고 work·ask 칩 대체 처리를 정리한다
+next: P2 push 대기 — main 의 AI Locale Gate 가 baf95312ad(다른 세션, scripts/neo-education-golden.mjs LLM 호출 인벤토리 미등록)부터 빨강이라 push 보류. 초록이 되면 git fetch → git merge origin/main → sync 고정점·sitemap:generate·verify-public-mirror-fresh → npm run check:pre-push → git push origin HEAD:main. 그다음 7단계 — 태극 블록 리디자인(E-4~8) + 결과 화면 섹션 간격
 ---
 
 # 꿀꿀 운세 UX 재구성 — 구현 인수인계 (2026-12-11)
@@ -18,8 +18,8 @@ next: 6단계 — 카탈로그 화면(C). 홈 '전체 보기'(`.gk-home-cats__al
 ## 지금 상태
 
 - 브랜치: main (기획 시점 origin/main `b6ecb0993c`). 이 문서의 행 번호는 전부 그 커밋 기준이다. 수정 전 `git grep -n` 으로 다시 찾는다.
-- 워크트리: 없음(구현자가 만든다).
-- 코드 변경: 없음. 이 문서 커밋이 유일한 산출물이다.
+- 워크트리: `D:\Development\codedestiny-worktrees\ggulggul-ux-reorg-20261211-051338`, 브랜치 `wt/ggulggul-ux-reorg-20261211-051338`. push 는 `git push origin HEAD:main`.
+- 6단계까지 커밋 완료. 마지막 코드 커밋 `064110bff7`(origin/main `cd8c2a30da` 머지 `cc17fc7936` 포함). 🔴 P2 push 는 아직 안 함(아래 next).
 
 ## 승인 상태
 
@@ -293,7 +293,7 @@ next: 6단계 — 카탈로그 화면(C). 홈 '전체 보기'(`.gk-home-cats__al
 - [x] 3. `lib/marketing/home-categories.mjs` + 커버리지 테스트 3개 + 변이 확인 → `68ff26a1db`
 - [x] 4. `styles/ggulggul-kit.css`(토큰·카드·칩) → `4b508cbd56` (링크 안 함). 하네스 `.tmp/ux-reorg/kit/` 실측: 본문 대비 최저 연이 4.99(선택 칩·무료 배지)·네오 6.28, 선택 칩 테두리 6.36/10.72, CTA 테두리 3.63/13.65, 포커스 링 6.09/6.98, 칩·전체 보기 높이 44px, CTA 56px, 글자색 종류 연이 3·네오 5, 360 가로 넘침 0, 반복 애니메이션 0, reduced-motion 애니메이션·전환 0. body 에만 neo-mode 를 붙여도 결과 동일. visual-checker 4캡처 PASS. 판단: 네오 보조 글은 `--cd-card-meta-color`(같은 라벤더, 알파 .82)를 씀 — `--cd-text-muted` 도 4.93 으로 통과했으나 가는 한글 획이 약해 보인다는 판정. 선택 칩은 채움 대신 테두리+틴트+체크(DESIGN.md §5). 칩 줄은 `contain: inline-size`, 화면 끝까지 스크롤은 `.gk-chips--bleed`. 남은 선택 과제: 크림 밴드 위 카드 테두리(`--cd-card-border`) 대비 약 1.17:1
 - [x] 5. 홈 재배치(템플릿·빌드·CSS 교체·`route()` 분기) + 순서 테스트·verify 갱신 → `bd5c9970a4`(홈 설계 B) · `ea29b3686d`(브라우저 verify 9개) · `986fa025ba`(.ignore 미러 등록). 수치는 아래 '실측 메모 (5단계)'
-- [ ] 6. 카탈로그 화면(C)
+- [x] 6. 카탈로그 화면(C) → `4e0b56eb1c`(카탈로그 설계 C·미러) · `a83ef373e0`(테스트 7) · `f9efb9e241`(브라우저 verify 7) · `064110bff7`(home-service-registry 배치 범위). 수치는 아래 '실측 메모 (6단계)'. 🔴 P2 push 보류: main AI Locale Gate 빨강(baf95312ad, 다른 세션)
 - [ ] 7. 태극 블록 리디자인(E-4~8) + 결과 화면 섹션 간격
 - [ ] 8. 모션 다듬기 + 옛 CSS 정리(3면 grep 뒤 별도 커밋)
 - [ ] 9. App Router 맞춤(G) — 밀리면 잘라서 후속 과제로 보고
@@ -342,3 +342,15 @@ next: 6단계 — 카탈로그 화면(C). 홈 '전체 보기'(`.gk-home-cats__al
 - 선행 실패 → 해소: home-service-separation:24(12≠4), verify-home-funnel·illustrated-home·yehwa-home 의 낡은 단언, detail-first-entry 의 옛 덱 블록. 이번 변경이 만든 실패 → 해소: home-overseas-runtime(번역 누락 5), reading-comics(장 목록 복원), yeoni-beauty-flow·neo-education 계약(추가 카드 `<div>`).
 - 미검증: verify:internal-link-depth·verify:seo-heading-integrity 는 dist/out 이 없어 실행 불가(build:cf 안 돌림). title·description·canonical 은 HEAD 와 같고 H1 1개. verify-service-introduction-browser 는 홈(/)까지 PASS, 그 뒤 App Router 경로(/palm-reading/ 등)는 정적 서버에서 404라 미검증.
 - 후속(6단계 이후): work·ask 칩은 6단계 전까지 대체 동작, 접힌 `.yh-more-consults` 는 옛 클래스(`yh-home cd-choice`)를 달고 있음 → 6단계에서 카탈로그로 흡수. 옛 CSS 정리는 8단계. 고민 토픽 `future` 카드 0개(8e3c5fe41a 부터 있던 데이터 공백). 시각 경미: '흑월의 경고' 장 버튼 1280 3줄, 대표 카드 높이 차, '네오의 별빛 진로 지도' 그림 1280 레터박스(contain 의도), 섹션 머리 화살표 오른쪽 1~2px, 카드 1개뿐인 행(가족 1·일 3), '무료로 바로 시작' 제목 크기가 다른 섹션 머리와 다름(1280), 대표 카드 '웹툰으로 알아보기' 모바일 줄바꿈.
+
+## 실측 메모 (6단계, 카탈로그 C)
+- 구조(위→아래): 검색 → sticky 칩(전체 + 카테고리 7, 44px 이상, 선택 칩 자동 스크롤) → 방법·가격 필터 한 줄 접힘 → 2열 gk-card 격자 → "고민별 상담 더 살펴보기" 접힘(`.yh-more-consults`, 카드 4). work·ask 칩은 실제 필터. 칩 변경 = pushState `#services/<id>`, 뒤로 = 이전 칩+스크롤 복원, CLS 0, 스켈레톤, View Transition(reduced-motion 에서 무동작).
+- 영냥이·네오 1:1 비교(`#cdhYeongnyangiSlot`)는 홈 대표 상담에 남김: 스타일 72개 이상이 `#cdHomeFunnel` 범위라 카탈로그 안에서 CTA 가 19px 로 무너짐(복사하면 hex 16·!important 1 추가). HEAD 에서도 홈에서 늘 보이던 블록.
+- 실측: nav-check 390/1280×일반/reduced 140 PASS·0 FAIL(scrollTop 900→900, CLS 0.0000). 해시 회귀: `#services/*`(7+옛 목적), `#services`, tarot, `#homeFinder` → 올바른 칩(390·1280). 대비 스캔 카탈로그 실패 0(8조합), 홈 계산 실패 수 HEAD 와 동일. 44px 미만 탭 0(8조합), 열 수 2/2/2/4, 루트 가로 넘침 0. home-funnel.css 259,207 → 264,440 B, 추가 80행(hex 0·!important 0·infinite 0)·삭제 0. 새 i18n 키 0(기존 키 재사용).
+- 검증: check:fast PASS(540 스위트·9699 테스트), check:pre-push PASS, verify-public-mirror-fresh OK, sync 2회 해시 동일(머지 뒤 diff 0). 브라우저: verify-home-funnel·illustrated-home·yehwa-home(fixture·전체 셸)·detail-first-entry·world-search(8/8)·all-fortunes-journey(9 viewport)·consultation-home-browser(17)·typography-home(--home-only, 5) 전부 exit 0. paid-gate-auditor PASS(재확인), verify-payment-freeze 통과, visual-checker 통과(P2 4건 수정).
+- 🔴 함정: window 의 popstate/hashchange 리스너는 capture 여부와 상관없이 등록 순서대로 돈다 → 먼저 등록된 오버레이 인라인 popstate(index.html)·`route()` 를 capture+stopImmediatePropagation 으로 앞지를 수 없다. 그래서 `CodeDestinyAllFortunes.ownsHistoryEntry`·`consumeHashNav` 훅을 두 곳에 넣었다. 상세·결제 시트가 위에 있으면(`afSurfaceOnTop`) 카탈로그는 뒤로를 가로채지 않는다.
+- 🔴 함정: `cdOpenAllFortunes()` 를 인자 없이 부르면 모바일에서 마지막 컬렉션을 다시 연다(칩 없음). 해시·카테고리 진입은 `{search:true}`.
+- 🔴 함정: 카탈로그 시트는 `#cdHomeFunnel` 밖이다 → yehwa-home 의 `.yh-more-consults` 찾기는 `#cdAllFortunesRoot` 도 본다. 키트 `.gk-chips` 의 scroll-snap 이 선택 칩 스크롤을 되돌려 카탈로그에서는 snap none + scroll-padding-end. 모바일 백스택은 `#services` 프래그먼트 이동을 뒤로로 취급 → home-funnel.js 가 모바일에서 클릭을 가로채 카탈로그를 직접 연다.
+- 카드에서 뺀 것: question·resultFormat 줄, 신년 바로가기 칩(카테고리 칩으로 대체).
+- 남은 디자인 과제(impeccable): P0 모바일 칩 레일 2줄(크롬 바 컬렉션 레일은 기존 기능 — 지우지 않음), P1 첫 카드 위 컨트롤 과다(390 에서 y≈445), 접힘 summary 스타일 3종 불일치, `padding-inline-end: 8.5rem`, `--gk-af-search-h` 를 JS 가 설정 안 함, 360px 다음 칩 힌트 약함.
+- 범위 밖(보고만): `&purpose=` 쿼리를 아무 코드도 안 읽음(HEAD 동일), id `cdFinder`·`home` 없음(base acce6f8959 부터), verify-premium-finder·measure-home-score 낡음(`#fortuneGatewayDiscover`·`#cdFinder` 없음), 데스크톱 시트는 카드 진입 때 닫혀 포커스 복귀 없음(기존), finder 빈 상태 문구 하드코딩(~806, 기존). main AI Locale Gate 빨강: baf95312ad 의 scripts/neo-education-golden.mjs 가 LLM 호출 인벤토리에 없음 → 그 세션이 `node scripts/audit-ai-locale-calls.mjs --write` 검토 후 커밋해야 함(로컬 재현). 🔴 우리 P1 머지 push(eb1d3e043a)도 이미 빨간 main 위에 올라갔다.
