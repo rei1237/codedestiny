@@ -2,6 +2,8 @@
 
 status: done
 
+> **2026-12 대체**: 홈의 고민 입구 3개 계약은 2026-12-11 카테고리 7개(today·love·work·flow·self·ask·family) 구조로 대체됐다. 정본은 `lib/marketing/home-categories.mjs`, 감사 기록은 [ggulggul-ux-reorg-audit-2026-12.md](ggulggul-ux-reorg-audit-2026-12.md)다. 이 문서의 가격·결제·보관함 원칙은 그대로다.
+
 ## 승인된 범위
 
 사용자: "오케이 이렇게 수정을 깔끔한 UI/UX로 진행해주도록해줘"
