@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-11
-next: 4단계 — `styles/ggulggul-kit.css`(토큰·카드·칩·섹션 머리·스켈레톤), 아직 링크하지 않음. 스크래치 하네스로 연이·네오 × 360·1280 검증
+next: 5단계 — 홈 재배치(B). `ggulggul-kit.css` 를 home-funnel 링크 바로 앞에 `?v=build-000000000000` 로 걸고(보정 8) 템플릿·빌드·CSS 교체
 ---
 
 # 꿀꿀 운세 UX 재구성 — 구현 인수인계 (2026-12-11)
@@ -291,7 +291,7 @@ next: 4단계 — `styles/ggulggul-kit.css`(토큰·카드·칩·섹션 머리·
 - [x] 추가. 서비스 설명 문구 재작성(사용자 요청 2026-12-11: "리포트를 읽은 뒤에 보는게 아니고 그 상담 기능은 사주로 편하게 한가지 질문만 보고 싶을때 보는거야 실제 서비스에 맞는 문구를 쉽고 재밌게 서비스 전반을 다 조사해서 고쳐줘") — 레지스트리 desc·question, 번역, 홈 타일 부제 → `33c4e945cf` `660c5dc0f3` `27959e8abf` `eae7be3cb6` `5abfebe3cd`, 가격 표기 수정 `9262e41d81` `f7061cd3c6` (push `eb1d3e043a`)
 - [x] 2. 데스크톱 네오 반쪽 오버라이드 점검(F) → `26c783fc9f`(홈 푸터 고지문) · `cc3fd4b30a`(입력 폼 보조 글자) · `0c3bcfa790`(결과 부속 카드). 카탈로그는 미달 0 이라 커밋 없음
 - [x] 3. `lib/marketing/home-categories.mjs` + 커버리지 테스트 3개 + 변이 확인 → `68ff26a1db`
-- [ ] 4. `styles/ggulggul-kit.css`(토큰·카드·칩)
+- [x] 4. `styles/ggulggul-kit.css`(토큰·카드·칩) → `4b508cbd56` (링크 안 함). 하네스 `.tmp/ux-reorg/kit/` 실측: 본문 대비 최저 연이 4.99(선택 칩·무료 배지)·네오 6.28, 선택 칩 테두리 6.36/10.72, CTA 테두리 3.63/13.65, 포커스 링 6.09/6.98, 칩·전체 보기 높이 44px, CTA 56px, 글자색 종류 연이 3·네오 5, 360 가로 넘침 0, 반복 애니메이션 0, reduced-motion 애니메이션·전환 0. body 에만 neo-mode 를 붙여도 결과 동일. visual-checker 4캡처 PASS. 판단: 네오 보조 글은 `--cd-card-meta-color`(같은 라벤더, 알파 .82)를 씀 — `--cd-text-muted` 도 4.93 으로 통과했으나 가는 한글 획이 약해 보인다는 판정. 선택 칩은 채움 대신 테두리+틴트+체크(DESIGN.md §5). 칩 줄은 `contain: inline-size`, 화면 끝까지 스크롤은 `.gk-chips--bleed`. 남은 선택 과제: 크림 밴드 위 카드 테두리(`--cd-card-border`) 대비 약 1.17:1
 - [ ] 5. 홈 재배치(템플릿·빌드·CSS 교체·`route()` 분기) + 순서 테스트·verify 갱신
 - [ ] 6. 카탈로그 화면(C)
 - [ ] 7. 태극 블록 리디자인(E-4~8) + 결과 화면 섹션 간격
