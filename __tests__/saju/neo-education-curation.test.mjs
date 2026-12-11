@@ -505,6 +505,19 @@ test('fact labels come from the engine; wrong luck ages, false balance and the o
   assert.deepEqual(labels.ziweiStars.filter(star => star.dim).map(star => `${star.palace}:${star.star}:${star.brightness}`), ['명궁:태양:불', '관록궁:천량:함']);
 });
 
+// 🔴 2026-12-12 5th live run: intake option codes reached the customer text and prompt examples were copied verbatim.
+test('intake option codes become the answer labels; prompts forbid copying examples or codes', () => {
+  const n = { fitAndMismatch: [{ basis: 'parent-observation', references: ['intake.parentObservations.learningApproach'],
+    content: "아이는 'hands-on' 방식과 deep-focus 성향, “go-deeper” 성향을 보입니다. well-known 표현은 그대로 둡니다." }] };
+  const fixed = NEO_REPORT.correctNeoEducationFacts(n, { context });
+  assert.deepEqual(fixed.kinds, ['intake-code-labeled']);
+  assert.equal(fixed.narrative.fitAndMismatch[0].content, "아이는 '직접 해 보며 익혀요' 방식과 '한 가지를 깊이 파고들어요' 성향, '좋아하는 것을 더 하고 싶대요' 성향을 보입니다. well-known 표현은 그대로 둡니다.");
+  assert.deepEqual(NEO_REPORT.correctNeoEducationFacts(fixed.narrative, { context }).kinds, [], 'idempotent');
+  const system = buildNeoEducationGenerationRequest({ snapshot, intake }, [], 'guidance').system;
+  assert.match(system, /예시 문장과 활동을 그대로 옮기지 않고/);
+  assert.match(system, /선택지 코드\(영문\)는 쓰지 않고/);
+});
+
 test('without a birth time the Zi Wei and luck chapters ask for one paragraph instead of filler', async () => {
   const report = await import('../../lib/neo-education/report.mjs');
   const unknownSnapshot = buildNeoEducationContext(profile, { ...options, birthTimeCertainty: 'unknown' });
