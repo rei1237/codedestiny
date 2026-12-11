@@ -1,7 +1,7 @@
 ---
-status: in-progress
+status: done
 updated: 2026-12-11
-next: 8단계까지 main 에 push 완료(P3, P2 커밋 포함). 다음은 9단계 — App Router 맞춤(G, 선택: 밀리면 잘라 후속 과제로 보고) 또는 바로 10단계(감사 문서·CONTEXT_AUDIT·디자인 문서·최종 검증·워크트리 배수·status done). 남은 선택 과제: E-10 A·C 재측정(다른 세션 Next dev 서버가 없을 때 build:cf 뒤 .tmp/ux-reorg/s8/e10.mjs)
+next: 없음 — 후속 과제는 감사 문서 참조
 ---
 
 # 꿀꿀 운세 UX 재구성 — 구현 인수인계 (2026-12-11)
@@ -296,8 +296,8 @@ next: 8단계까지 main 에 push 완료(P3, P2 커밋 포함). 다음은 9단�
 - [x] 6. 카탈로그 화면(C) → `4e0b56eb1c`(카탈로그 설계 C·미러) · `a83ef373e0`(테스트 7) · `f9efb9e241`(브라우저 verify 7) · `064110bff7`(home-service-registry 배치 범위). 수치는 아래 '실측 메모 (6단계)'. 🔴 P2 push 보류: main AI Locale Gate 빨강(baf95312ad, 다른 세션)
 - [x] 7. 태극 블록 리디자인(E-4~8) + 결과 화면 섹션 간격 → `2ef17d4091`(마크업·CSS·미러·sitemap 원장). E-10: 삭제 없음(규칙 유지) — 아래 '실측 메모 (7단계)'. 🔴 P2 push 여전히 보류(main AI Locale Gate 빨강)
 - [x] 8. 모션 다듬기 + 옛 CSS 정리(3면 grep 뒤 별도 커밋) → `06de4f7709`(카드 등장 모션) · `469f56d5b0`(이미 그려진 카드 깜빡임 방지) · `f0dad6c798`(옛 규칙 756개 삭제) · `048874c4d8`(시각 잔여 3건). home-funnel.css 264,440 B → 171,392 B(시각 수정 뒤 172,098 B), `!important` 행 104 → 86. E-10 A·C: build:cf 실패(다른 세션 Next dev 서버 가드)로 재측정 못 함 → 규칙 유지. 수치는 아래 '실측 메모 (8단계)'
-- [ ] 9. App Router 맞춤(G) — 밀리면 잘라서 후속 과제로 보고
-- [ ] 10. 감사 문서·`CONTEXT_AUDIT.md`·디자인 문서 갱신, 최종 검증, push, 워크트리 배수, 이 문서 `status: done`
+- [~] 9. App Router 맞춤(G) — **후속 과제로 보류**: App Router 렌더를 로컬에서 검증할 수 없다(`build:cf` 는 다른 세션의 Next dev 서버 가드 `[no-dev-server] BLOCKED` 에 막히고, 정적 서버는 App Router 경로에 404). 구현하지 않음. 재개 조건은 `docs/design/ggulggul-ux-reorg-audit-2026-12.md` 7절
+- [x] 10. 감사 문서·`CONTEXT_AUDIT.md`·디자인 문서 갱신, 최종 검증, push, 워크트리 배수, 이 문서 `status: done`
 
 ## 실측 메모 (0·1단계)
 - 문서 사실 4(목적 필터 누락 버그)는 origin/main 에서 재현되지 않음: 런타임 카탈로그 88개, 미태깅 0, 필터 누락 0(JSDOM 부트 실측).
@@ -382,3 +382,15 @@ next: 8단계까지 main 에 push 완료(P3, P2 커밋 포함). 다음은 9단�
 - 대비: `--motion=full` 스캔에서 새 viewport 미달처럼 보인 항목(gk 카드 제목·하단 내비·카탈로그 가격 칩)은 재검사 순간 카드 상승 애니메이션이 끼어든 측정 흔적 — reduced-motion 으로 HEAD(오버레이 서버 4193)와 같은 조합을 다시 재면 viewport 미달 수 동일, 계산 미달 새 1건은 bgImage 표본 오탐(계산 14.73·viewport 15.05). 결과 화면 360/390 연이 태극 desc 2.15 는 HEAD 에도 같은 값(7단계 등장 모션 도중 측정 흔적).
 - E-10 A·C: `npm run build:cf` 가 `[no-dev-server] BLOCKED` 로 실패 — 다른 세션의 Next dev 서버가 떠 있다(이 워크트리엔 `.next` 없음). 우회 플래그는 쓰지 않았다. dist 첫 페인트 재측정 못 함 → '다르면 남긴다' 기본값대로 A·C 유지. 측정 스크립트는 `.tmp/ux-reorg/s8/e10.mjs`(전체 `saju-reading.css` 요청을 붙잡아 첫 페인트 구간을 만들고 CSSOM 에서 A·C 를 빼 계산 스타일 비교)로 남겨 두었다 — 다른 dev 서버가 없을 때 build:cf 뒤 `node .tmp/ux-reorg/serve-public.mjs <port> dist` + `node .tmp/ux-reorg/s8/e10.mjs http://127.0.0.1:<port>`.
 - 검증: sync 2회 해시 동일(커밋마다), 커밋 뒤 verify-public-mirror-fresh OK, sitemap:generate 갱신 0, node --test(홈·보정 9·캐시 키·free-promo) 238/238, verify:hero-firstpaint-lock·verify-paid-gate-ui-regression·verify-style-sync PASS, 브라우저 verify 8개(home-funnel·illustrated-home·yehwa-home fixture/전체 셸·detail-first-entry·all-fortunes-journey·consultation-home-browser 17·typography-home 5) exit 0(삭제 직후와 최종 두 번).
+
+## 실측 메모 (10단계, 마무리 2026-12-11)
+- 문서: 감사 문서 `docs/design/ggulggul-ux-reorg-audit-2026-12.md`(신규), `docs/CONTEXT_AUDIT.md` 2026-12-11 항목 5개, `concern-first-ux.md`·`ggulggul-illustrated-home.md` 에 "2026-12 대체" 표기 → `ee1d34fa87`.
+- 최종 push: 이 문서를 담은 커밋(`ee1d34fa87` 바로 다음 커밋)을 `git push origin HEAD:main`. push 직전 origin/main 에 새 커밋 0, 셸 변경 없음(sync 불필요). 직전 push `e9aaa32832` 의 main CI: Paid Flow Gates·AI Locale Gate·Main drift watchdog·Business Identity Gate·Secret Scan success, PR CI 는 확인 시점에 진행 중.
+- 최종 검증
+  - 통과: `check:ui`(test:node 6574개 중 6573 pass·1 skip·0 fail), `verify:mobile-journeys` OK, node --test coverage·saju-classic·first-visit 29/29, `i18n:check` OK, `verify-popular-top5-contrast.cjs`(1506 측정, 미달 0), `verify:hero-contrast`, `verify:mobile-detail-nonintrusive`, `generate-sitemap.mjs --check`(URL 1118), `check:fast`(문서 프로필).
+  - 실패
+    - `measure:touch-targets`(로컬 4197 `networkidle` 60초 시간 초과). 기준선에서도 같은 실패였다.
+    - `verify:internal-link-depth`·`verify:seo-heading-integrity`: dist/out 이 없어 실행 불가(build:cf 차단).
+- 최종 스캔(`scan-final`): 결과 화면 실미달 0. 홈 실미달은 모두 기준선에 있던 기존 요소다. 카탈로그 실미달은 계산 대비로 모두 통과(뷰포트 표본 오탐). 수치는 감사 문서 3절에 있다.
+- visual-checker: 6캡처 모두 PASS(P2 메모만). 캡처 사본은 `D:\Development\Temp\claude\s\739217146533\scratchpad\ux-reorg-final\` 에 있다.
+- 루트 `/`(H): `app/page.js` 는 이 작업에서 바뀌지 않았다(b6ecb0993c..HEAD 커밋 0). 연이 카드 href 는 `BRAND_FACTS` 의 `appEntryPath` = `/ggulggul/`, 영냥이 카드는 `/yeongnyangi/`. App Router 라 정적 서버에서는 렌더를 확인하지 못했다.
