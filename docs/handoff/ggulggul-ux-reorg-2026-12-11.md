@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-11
-next: 5단계 — 홈 재배치(B). `ggulggul-kit.css` 를 home-funnel 링크 바로 앞에 `?v=build-000000000000` 로 걸고(보정 8) 템플릿·빌드·CSS 교체
+next: 6단계 — 카탈로그 화면(C). 홈 '전체 보기'(`.gk-home-cats__all`)·카테고리 해시(`#services/<id>`)가 이미 `openAllFortunes` 로 카탈로그를 연다. 접힌 `.yh-more-consults`(고민별 비교)를 카탈로그로 흡수하고 work·ask 칩 대체 처리를 정리한다
 ---
 
 # 꿀꿀 운세 UX 재구성 — 구현 인수인계 (2026-12-11)
@@ -292,7 +292,7 @@ next: 5단계 — 홈 재배치(B). `ggulggul-kit.css` 를 home-funnel 링크 �
 - [x] 2. 데스크톱 네오 반쪽 오버라이드 점검(F) → `26c783fc9f`(홈 푸터 고지문) · `cc3fd4b30a`(입력 폼 보조 글자) · `0c3bcfa790`(결과 부속 카드). 카탈로그는 미달 0 이라 커밋 없음
 - [x] 3. `lib/marketing/home-categories.mjs` + 커버리지 테스트 3개 + 변이 확인 → `68ff26a1db`
 - [x] 4. `styles/ggulggul-kit.css`(토큰·카드·칩) → `4b508cbd56` (링크 안 함). 하네스 `.tmp/ux-reorg/kit/` 실측: 본문 대비 최저 연이 4.99(선택 칩·무료 배지)·네오 6.28, 선택 칩 테두리 6.36/10.72, CTA 테두리 3.63/13.65, 포커스 링 6.09/6.98, 칩·전체 보기 높이 44px, CTA 56px, 글자색 종류 연이 3·네오 5, 360 가로 넘침 0, 반복 애니메이션 0, reduced-motion 애니메이션·전환 0. body 에만 neo-mode 를 붙여도 결과 동일. visual-checker 4캡처 PASS. 판단: 네오 보조 글은 `--cd-card-meta-color`(같은 라벤더, 알파 .82)를 씀 — `--cd-text-muted` 도 4.93 으로 통과했으나 가는 한글 획이 약해 보인다는 판정. 선택 칩은 채움 대신 테두리+틴트+체크(DESIGN.md §5). 칩 줄은 `contain: inline-size`, 화면 끝까지 스크롤은 `.gk-chips--bleed`. 남은 선택 과제: 크림 밴드 위 카드 테두리(`--cd-card-border`) 대비 약 1.17:1
-- [ ] 5. 홈 재배치(템플릿·빌드·CSS 교체·`route()` 분기) + 순서 테스트·verify 갱신
+- [x] 5. 홈 재배치(템플릿·빌드·CSS 교체·`route()` 분기) + 순서 테스트·verify 갱신 → `bd5c9970a4`(홈 설계 B) · `ea29b3686d`(브라우저 verify 9개) · `986fa025ba`(.ignore 미러 등록). 수치는 아래 '실측 메모 (5단계)'
 - [ ] 6. 카탈로그 화면(C)
 - [ ] 7. 태극 블록 리디자인(E-4~8) + 결과 화면 섹션 간격
 - [ ] 8. 모션 다듬기 + 옛 CSS 정리(3면 grep 뒤 별도 커밋)
@@ -329,3 +329,16 @@ next: 5단계 — 홈 재배치(B). `ggulggul-kit.css` 를 home-funnel 링크 �
 | (제외) NON_FORTUNE_KEYS | 4 | luck-sync-diary, music, novel, points |
 
 - 검증: `node --test home-catalogue-coverage + home-service-finder + profile-fortune-finder` 69/69, sync:public 2회 diff 해시 동일(`80546bae…`), sitemap 변화 0, `check:fast --base=7b57e8f72f` critical 승격 exit 0(jest 540 suites / 9699 pass), 커밋 뒤 `verify-public-mirror-fresh` OK.
+
+## 실측 메모 (5단계, 홈 재배치 B)
+- 구조(위→아래): 히어로(`#cdhTitle` 그대로, 금색 CTA "무료로 내 사주 보기" 1개, 56px) → 카테고리 7+전체(`#homeExplore`, `<a href="#services/<id>">`) → 무료로 바로 시작(`#cdhStart`, `HOME_START_IDS` 7개) → 대표 상담 4(`#cdSignatureConsult`, `<article>` 4 + 추가 카드 2는 `<div>`) + 접힌 고민별 비교(`details.yh-more-consults`) → 카테고리 섹션(`#homeServices`, 섹션당 최대 4, 그림 있는 카드 우선) → 웹툰 이야기 6(카드 + 접힌 '볼 수 있는 풀이' 장 링크, subgrid 로 카드 높이 통일) → 뮤직비디오·후기/도움(`.gk-home-trust`) → 이용권(`#cdhPass`) → 푸터 목록.
+- 카테고리 전달: JSON 섬 `#cdHomeCategoryMap`(generated.json 형태 불변). `HOME_CONCERN_GROUPS` 는 home-categories 에서 파생. 키트 CSS 는 home-funnel.css 앞 `?v=` 링크.
+- 보존 id: `#cdhTitle`·`#cdSignatureConsult`·`#cdSigGrid`·`#homeConcerns`·`#cdConcernPick`·`#homeServices`·`#homeStoryTitle`·`#cdhPass`·`#cdhPassSlot`·`#cdhMoonlightMv` 유지(verify-home-funnel 고유 id 목록). 사라진 표면: `.yh-finder`·`.cdh-all-cta`·`[data-featured-carousel]`·덱 모드 탭(verify 가 부재를 단언).
+- 수치(전→후): home-funnel.css 247,452 B/1,792행 → 259,207 B/2,021행(추가만, 8단계에서 옛 규칙 정리). `!important` 선언 증가 0(행 수 103→104 는 주석 1줄), 새 색 리터럴 0. 금색 CTA 1개, 새 섹션 글자색 4종, 카드 변형 2종(표준·대표), 모바일 44px 미만 탭 0. 360 첫 화면에 히어로·카테고리 격자·'무료로 바로 시작' 머리가 들어옴(visual-checker).
+- 결제 검토(paid-gate-auditor): 새 결함 1건 발견·수정 — 행사 종료 시 gk 카드 '무료' 배지가 정가로 돌아가지 않음 → `feature-pricing-store.js` `restoreCampaignPrices` 가 `.gk-card__badge--free` 를 `.gk-card__price` 로 교체 + `free-promo-expiry.test.mjs` 변이 확인. 경미 1건 수정 — 범위 가격에 `data-cd-play-kind="from"`. 가격 결정·결제 흐름 변경 없음. 홈 유료 카드 19개 × 4폭 모두 상세 시트 먼저, 결제 요청 0(`verify:detail-first-entry`).
+- 해외 번역: 카드 이름 4개(스톤헨지 룬·이직 운명의 카드·숙요·나크샤트라 통합 상담·천체의 선율) `i18n/authored/homeOverseas-114.json`, 범위 가격은 기존 `home.yehwa.rangePrice`. 🔴 함정: `homeOverseas-*.json` 에 `_comment` 키를 넣으면 build-home-funnel.mjs:391 이 `value.ko` 를 읽다 죽는다.
+- 🔴 함정: sync:public 이 `.ignore` 에 새 미러 줄을 넣는 것은 정상이다(되돌리면 verify-public-mirror-fresh 가 실패). 홈 마크업이 바뀔 때마다 `sitemap:generate` 를 다시 돌려야 check:fast 의 sitemap-drift 가 통과한다.
+- 검증: check:fast PASS, check:pre-push PASS, verify-public-mirror-fresh OK, sync 2회 해시 동일. 브라우저: verify-home-funnel·illustrated-home·yehwa-home·consultation-home-browser(17)·typography-home(--home-only)·hero-firstpaint-lock·master-love-codex-flow·detail-first-entry(77)·world-search(6) PASS. node --test 홈 묶음 35/35 + home-overseas-runtime 11/11.
+- 선행 실패 → 해소: home-service-separation:24(12≠4), verify-home-funnel·illustrated-home·yehwa-home 의 낡은 단언, detail-first-entry 의 옛 덱 블록. 이번 변경이 만든 실패 → 해소: home-overseas-runtime(번역 누락 5), reading-comics(장 목록 복원), yeoni-beauty-flow·neo-education 계약(추가 카드 `<div>`).
+- 미검증: verify:internal-link-depth·verify:seo-heading-integrity 는 dist/out 이 없어 실행 불가(build:cf 안 돌림). title·description·canonical 은 HEAD 와 같고 H1 1개. verify-service-introduction-browser 는 홈(/)까지 PASS, 그 뒤 App Router 경로(/palm-reading/ 등)는 정적 서버에서 404라 미검증.
+- 후속(6단계 이후): work·ask 칩은 6단계 전까지 대체 동작, 접힌 `.yh-more-consults` 는 옛 클래스(`yh-home cd-choice`)를 달고 있음 → 6단계에서 카탈로그로 흡수. 옛 CSS 정리는 8단계. 고민 토픽 `future` 카드 0개(8e3c5fe41a 부터 있던 데이터 공백). 시각 경미: '흑월의 경고' 장 버튼 1280 3줄, 대표 카드 높이 차, '네오의 별빛 진로 지도' 그림 1280 레터박스(contain 의도), 섹션 머리 화살표 오른쪽 1~2px, 카드 1개뿐인 행(가족 1·일 3), '무료로 바로 시작' 제목 크기가 다른 섹션 머리와 다름(1280), 대표 카드 '웹툰으로 알아보기' 모바일 줄바꿈.
