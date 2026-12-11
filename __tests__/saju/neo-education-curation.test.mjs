@@ -328,7 +328,7 @@ test('length targets reach the prompt; a short first draft is rewritten once and
   const sum = index => Object.values(report.NEO_EDUCATION_LENGTH_TARGETS).reduce((total, t) => total + t.chars[index], 0);
   assert.ok(sum(0) >= report.NEO_EDUCATION_TARGET_CHARS[0] && sum(1) <= report.NEO_EDUCATION_TARGET_CHARS[1]);
   const request = buildNeoEducationGenerationRequest({ snapshot, intake });
-  assert.match(request.system, /birthChartSummary 5~6문단 950~1350자/);
+  assert.match(request.system, /birthChartSummary 3~4문단 1000~1400자/);
   assert.ok(!/문단을 짧게/.test(request.system));
   // Target upper bound + JSON keys/references (~50%) must fit before the provider adds its thinking budget.
   assert.ok(request.maxOutputTokens >= report.NEO_EDUCATION_TARGET_CHARS[1] * 1.5, String(request.maxOutputTokens));
@@ -411,6 +411,9 @@ test('without a birth time the Zi Wei and luck chapters ask for one paragraph in
   assert.equal(schema.properties.ziweiCareerAptitude.minItems, 1);
   assert.equal(schema.properties.luckFlow.minItems, 1);
   assert.equal(schema.properties.birthChartSummary.minItems, report.NEO_EDUCATION_LENGTH_TARGETS.birthChartSummary.paragraphs[0]);
-  assert.equal(report.NEO_EDUCATION_PROVIDER_NARRATIVE_SCHEMA.properties.luckFlow.minItems, 5, 'shared schema untouched');
+  assert.equal(report.NEO_EDUCATION_PROVIDER_NARRATIVE_SCHEMA.properties.luckFlow.minItems, 3, 'shared schema untouched');
+  // 🔴 4th live run: total minItems 51 drew Gemini 400 "too many states"; 31 is the last measured-good total.
+  const total = Object.values(report.NEO_EDUCATION_PROVIDER_NARRATIVE_SCHEMA.properties).reduce((sum, item) => sum + item.minItems, 0);
+  assert.ok(total <= report.NEO_EDUCATION_PROVIDER_MIN_ITEMS_MAX, `provider minItems total ${total}`);
   assert.match(buildNeoEducationGenerationRequest({ snapshot: unknownSnapshot, intake }).system, /luckFlow 1문단\(자료 없음\)/);
 });
