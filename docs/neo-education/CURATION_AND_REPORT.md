@@ -28,7 +28,7 @@
 
 `generateNeoEducationReport(env,{snapshot,intake,requestId},{provider?,onStage?})`는 `{report,generation}`을 반환한다. 개인정보 에이전트의 엄격한 입력 파서와 `toNeoEducationLearningContext`를 사용한다. 이름·생일·계정/프로필/동의 ID·연령 역산용 일부 값을 LLM payload에 넣지 않는다. 입력값과 원문은 로그에 기록하지 않는다.
 
-공통 `CodeDestinyProvider`를 재사용한다. 내부 생성 최대 2회이며 각각 독립된 의미검토 1회가 필요하므로 최대 4 provider 호출이다. 호출별 timeout은 90초, hidden provider retry는 기존 provider에서 1회로 제한된다. 프롬프트 목표 총 6500~10000자, 출력 20000토큰에 공통 thinking 여유를 더한다. 하드 분량 하한을 품질의 대리 지표로 강제하지 않는다. 최소 필수 문단/8장 데이터가 없으면 거부한다.
+공통 `CodeDestinyProvider`를 재사용한다. 2026-12-12부터 11개 서술 필드를 두 부분(chart 6필드·guidance 5필드)으로 나눠 병렬 생성한다. 부분마다 provider 스키마 minItems 합은 31 이하(28·23)이며, 400 스키마 거절이면 그 부분만 minItems를 뺀 스키마로 1회 다시 보낸다(`provider-schema-simplified`). 통과한 부분은 같은 실행 안에서 다시 부르지 않고, 실패·지적된 부분만 다시 쓴다. 두 부분을 합친 뒤 사실 교정과 의미검토 1회를 거친다. 최대 2시도, provider 호출 최대 8회(부분 4 + 대체 2 + 검토 2), 호출별 timeout 90초, 임계 경로 6호출 × 90초 = 540초로 600초 lease 안이다. 목표 총 9000~14000자, 부분 출력 24000토큰에 공통 thinking 여유를 더한다. 하한(6000자, 부분별 비례 몫)은 앞 시도에서만 재작성 근거이며 마지막 시도는 기록 후 전달한다. 한 부분이라도 없으면 결과를 내지 않는다.
 
 1. 입력 enum·봉인 snapshot 검증.
 2. 전통 후보·다섯 분야·연령활동·시기 계획·출처를 서버에서 구성.

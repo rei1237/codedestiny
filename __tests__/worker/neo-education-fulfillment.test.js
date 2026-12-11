@@ -209,6 +209,23 @@ test('provider request rejection fails without an automatic retry; manual retry 
   expect(f.row().status).toBe('completed');
 });
 
+// 2026-12-12 split generation: the schema fallback is recorded with the saved result; a part that still fails after the
+// in-run retry surfaces as an ordinary retryable provider failure (no half report is ever persisted).
+test('split generation: schema fallback is recorded; a part failure after the in-run retry re-queues without a result', async () => {
+  const f = await fixture(); await f.paid();
+  f.deps.generate.mockRejectedValueOnce(Object.assign(new Error('part timed out twice'), { code: 'NEO_EDUCATION_PROVIDER_TIMEOUT' }))
+    .mockResolvedValueOnce({ report: { verified: true, content: '보관된 원문' },
+      generation: { provider: 'mock', model: 'mock', corrections: ['provider-schema-simplified'] } });
+  expect((await f.work()).state).toBe('queued');
+  expect(f.row().result).toBeUndefined();
+  expect(f.row().generation.failure).toBe('timeout');
+  f.advance(181000);
+  await f.work();
+  expect(f.row().status).toBe('completed');
+  expect(f.row().generation.corrections).toEqual(['provider-schema-simplified']);
+  expect(f.deps.generate).toHaveBeenCalledTimes(2);
+});
+
 test('storage failure retains lease and error category; recovered saved result is never regenerated after response loss', async () => {
   const f = await fixture(); await f.paid();
   const save = f.db.findOneAndUpdate.bind(f.db);
