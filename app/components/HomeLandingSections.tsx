@@ -9,6 +9,8 @@ import RESULT_SAMPLES from "@/lib/marketing/result-samples.json";
 import { questionOutlines } from "@/worker/yeongnyangi/fortune/question-outlines.js";
 import { packages, systemNames } from "@/worker/yeongnyangi/payments/catalog";
 import { tierNames } from "@/app/yeongnyangi/_lib/concern-pages";
+import { homeDrawText } from "@/lib/marketing/home-draw-copy.mjs";
+import MoonCardDraw, { type MoonDrawCard } from "./MoonCardDraw";
 import styles from "./home-landing.module.css";
 
 // 공용 홈 `/` 웹 랜딩(2026-12-10 사용자 승인 v5). 정적 서버 컴포넌트 — 후기 두 묶음만 하이드레이션 뒤 불러온다.
@@ -27,6 +29,13 @@ const sample = (id: string) => (RESULT_SAMPLES as unknown as Sample[]).find((ite
 
 // 첫 화면 윗줄: 정본 문장의 앞부분("…미리 짚은 명리학자")만 쓴다.
 const RECORD_LEAD = trustRecordCopy.full.split(" 박병하")[0];
+
+// 첫 화면 제목·주장: 한 톤 낮출 부분과 금박 부분을 문구 모듈의 키로 나눈다.
+const splitAt = (text: string, part: string) => { const at = text.indexOf(part); if (at < 0) throw new Error(`home hero: "${part}" not in "${text}"`); return [text.slice(0, at), text.slice(at + part.length)]; };
+const TITLE_MUTED = homeDrawText("home.hero.titleMuted");
+const [TITLE_BEFORE, TITLE_AFTER] = splitAt(homeDrawText("home.hero.title"), TITLE_MUTED);
+const CLAIM_FOIL = homeDrawText("home.hero.claimFoil");
+const [CLAIM_BEFORE] = splitAt(homeDrawText("home.hero.claim"), CLAIM_FOIL);
 
 // 만든 사람 구역의 네오 1:1 후기 3건. 문장은 말풍선 원문에서 문단 단위로만 고른다(고치거나 합치지 않는다).
 const NEO_REVIEW_PICKS = [
@@ -99,31 +108,27 @@ function Report({ item, charts, archive, outline }: { item: Sample; charts: stri
   </details>;
 }
 
-export default function HomeLandingSections() {
+export default function HomeLandingSections({ drawCards }: { drawCards: MoonDrawCard[] }) {
   const ynOutline = questionOutlines.money.map((step: { title: string }) => step.title);
   return <div className={styles.landing}>
-    {/* 1. 첫 화면: 누가 만들었나 → 무엇이 다른가 → 어디로 가나. LCP 후보는 H1 이다(첫 화면에 새 큰 그림을 두지 않는다). */}
+    {/* 1. 첫 화면(2026-12-12 「달빛 예화」): 공개 기록 + 근거 링크 → 질문형 제목 → 두 장 카드 뽑기 → 고지문.
+        적중 주장·근거 링크·고지문은 이 한 구역 안에 함께 둔다(따로 옮기지 않는다). LCP 후보는 H1 텍스트다 — 카드 앞면 그림은 뒤집기 전까지 보이지 않아 늦게 받는다. */}
     <section className={`${styles.band} ${styles.night} ${styles.hero}`} aria-labelledby="webServiceTitle">
+      <span className={styles.heroStars} aria-hidden="true" />
+      <svg className={styles.heroClouds} viewBox="0 0 1200 80" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+        <path d="M0 70c60-18 120-18 180 0s120 18 180 0M140 52c0-12 18-16 26-6 6-14 28-12 28 2 14-4 20 12 6 18h-52c-10 0-14-8-8-14zM600 70c60-18 120-18 180 0s120 18 180 0M760 44c0-12 18-16 26-6 6-14 28-12 28 2 14-4 20 12 6 18h-52c-10 0-14-8-8-14zM1020 58c0-9 13-12 19-4 5-10 21-9 21 1 10-3 15 9 5 13h-38c-8 0-10-6-7-10z" />
+      </svg>
       <div className={`${styles.wrap} ${styles.heroGrid}`}>
         <div className={styles.heroCopy}>
-          <p className={styles.eyebrow}>{RECORD_LEAD}</p>
-          <h1 id="webServiceTitle" tabIndex={-1} className={styles.h1}>그 명리학자가 <span className={styles.nowrap}>만든 운세,</span><br /><em>꿀꿀 운세</em></h1>
-          <p className={styles.heroLead}>연이는 <em>넓게</em>, 영냥이는 <em>깊게</em> 읽어요.</p>
-          <p className={styles.record}>{founder.byline}<span aria-hidden="true"> ·</span> <span className={styles.nowrap}><Link href={trustRecordCopy.href} prefetch={false}>{trustRecordCopy.link}</Link></span></p>
-          <a className={styles.cta} href="#home-cards">카드 고르러 가기 <span aria-hidden="true">↓</span></a>
+          <p className={styles.eyebrow}>{RECORD_LEAD} <span className={styles.nowrap}><Link className={styles.proof} href={trustRecordCopy.href} prefetch={false}>{trustRecordCopy.link}</Link></span></p>
+          <h1 id="webServiceTitle" tabIndex={-1} className={`${styles.h1} ${styles.heroTitle}`}>{TITLE_BEFORE}<span className={styles.titleMuted}>{TITLE_MUTED}</span>{TITLE_AFTER}</h1>
+          <p className={styles.claim}>{CLAIM_BEFORE}<em className={styles.foil}>{CLAIM_FOIL}</em></p>
         </div>
-        <ul className={styles.ways} aria-label="두 공간">
-          <li>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/home/illustrated/yeoni-brand-96.webp" width={96} height={96} alt="" decoding="async" />
-            <span><small>넓게 읽기</small><strong>연이의 운세 · 꽃정원</strong>사주와 여러 운세로 내 흐름 전체를</span>
-          </li>
-          <li className={styles.ynWay} data-yn-night="">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/yeongnyangi/original/avatar.webp" width={112} height={86} alt="" decoding="async" />
-            <span><small>깊게 읽기</small><strong>생선 주면 운세 봐주는 영냥이</strong>마음에 걸린 질문 하나를 끝까지</span>
-          </li>
-        </ul>
+        <div id="home-cards" className={styles.heroDraw}>
+          <MoonCardDraw cards={drawCards} variant="hero" />
+          <p className={styles.disclaimer}>{homeDrawText("home.hero.disclaimer")}</p>
+        </div>
+        <p className={styles.heroBody}>{homeDrawText("home.hero.body")}</p>
       </div>
     </section>
 

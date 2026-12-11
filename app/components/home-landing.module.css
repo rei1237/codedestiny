@@ -33,9 +33,31 @@
 .band { position: relative; padding-block: var(--hl-pad); overflow: hidden; }
 .night { background: var(--hl-night); color: var(--hl-on-night); }
 .yn { background: var(--yn-night); color: var(--yn-muted); }
-.paper { background: var(--hl-pearl); color: var(--hl-ink); }
-.paper + .paper .wrap { position: relative; }
-.paper + .paper .wrap::before { content: ""; position: absolute; top: calc(var(--hl-pad) * -1); inset-inline: var(--hm-gutter, 20px); border-top: 1px solid var(--hl-rule); }
+/* 2026-12-12 톤 통일: 크림 띠를 없애고, 읽을 거리가 많은 띠는 밤 위의 반투명 한지 카드(한지 8% + 금박 1px + 노이즈 3%)에 담는다.
+   글자색은 같은 변수 이름을 밤 값으로 바꿔 따라오게 한다(문구·순서는 그대로). */
+.paper {
+  --hl-ink: #f4eeff;
+  --hl-muted: #d6cde3;
+  --hl-rose: #f2b8c6;
+  --hl-gold-deep: var(--hl-champagne);
+  --hl-rule: color-mix(in srgb, var(--hl-gold) 38%, transparent);
+  --hl-sheet: color-mix(in srgb, #fbf6ec 6%, #0a0818);
+  padding-inline: calc(var(--hm-gutter, 20px) - 8px);
+  background: transparent;
+  color: var(--hl-ink);
+}
+.paper > .wrap {
+  max-width: 1160px;
+  padding: 44px clamp(20px, 4vw, 56px);
+  border: 1px solid color-mix(in srgb, #e9c98b 42%, transparent);
+  border-radius: 20px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E"),
+    color-mix(in srgb, #fbf6ec 8%, #0a0818);
+}
+/* 띠 사이: 가운데 금박 헤어라인과 작은 마름모. */
+.landing > .band + .band::before { content: ""; position: absolute; top: 0; left: 50%; width: min(320px, 60%); height: 1px; transform: translateX(-50%); background: linear-gradient(90deg, transparent, color-mix(in srgb, #e9c98b 70%, transparent) 50%, transparent); }
+.landing > .band + .band::after { content: ""; position: absolute; top: -4px; left: 50%; width: 7px; height: 7px; transform: translateX(-50%) rotate(45deg); border: 1px solid color-mix(in srgb, #e9c98b 70%, transparent); background: #0a0818; }
 .nowrap { white-space: nowrap; }
 
 /* 기본 요소 */
@@ -54,7 +76,7 @@
 .h1 { font-size: clamp(2.375rem, 10vw, 4.75rem); line-height: 1.12; letter-spacing: -0.02em; }
 .h2 { font-size: clamp(1.875rem, 6.6vw, 3rem); line-height: 1.24; }
 .h3 { font-size: 1.375rem; line-height: 1.4; }
-.h1 em, .h2 em, .heroLead em { font-style: normal; color: var(--hl-champagne); }
+.h1 em, .h2 em { font-style: normal; color: var(--hl-champagne); }
 .paper .h2 em { color: var(--hl-rose); }
 .yn .h2 em { color: var(--yn-gold); }
 .sectionHead { max-width: 36em; }
@@ -77,25 +99,64 @@
 .landing .more span { transition: transform 220ms cubic-bezier(.22, 1, .36, 1); }
 .landing .more:hover span { transform: translateX(4px); }
 
-/* 1. 첫 화면 — 밤 띠 한 장, 큰 제목, 오른쪽에 두 공간을 선으로만 나눈 목록. */
-.hero { padding-block: 40px 56px; background: radial-gradient(90% 60% at 100% 0%, color-mix(in srgb, var(--hl-champagne) 9%, transparent), transparent 70%), var(--hl-night); }
-.heroGrid { display: grid; gap: 32px; }
-.eyebrow { max-width: 26em; margin-bottom: 16px !important; font-size: .9375rem; font-weight: 600; line-height: 1.6; color: var(--hl-champagne); text-wrap: balance; }
+/* 1. 첫 화면(2026-12-12 「달빛 예화」) — 밤 자주 그라데이션, 오른쪽 위 달무리, 별가루, 아래 운문 선화. 카드 두 장이 첫 화면에 들어온다.
+   모바일: 카피 → 카드 → 본문. 데스크톱: 왼쪽 카피·본문, 오른쪽 카드. */
+.hero {
+  isolation: isolate;
+  padding-block: 20px 40px;
+  background:
+    radial-gradient(circle at 88% 6%, color-mix(in srgb, #f6e3b4 24%, transparent) 0, color-mix(in srgb, #f6e3b4 8%, transparent) 13%, transparent 30%),
+    radial-gradient(80% 55% at 40% 0%, #3a1430 0%, transparent 72%),
+    linear-gradient(180deg, #2a0f24 0%, #1a0a1e 100%);
+}
+.heroStars, .heroStars::before, .heroStars::after { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+/* 별이 글자 사이에 찍히면 구두점처럼 보인다 → 모바일은 맨 위 띠, 데스크톱은 카드가 있는 오른쪽에만 둔다. */
+.heroStars { -webkit-mask-image: linear-gradient(180deg, #000 0, #000 4%, transparent 9%); mask-image: linear-gradient(180deg, #000 0, #000 4%, transparent 9%); }
+@media (min-width: 900px) {
+  .heroStars { -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 54%, #000 64%); mask-image: linear-gradient(90deg, transparent 0, transparent 54%, #000 64%); }
+}
+.heroStars::before, .heroStars::after { content: ""; background-repeat: no-repeat; animation: hl-twinkle 4.8s ease-in-out infinite alternate; }
+.heroStars::before {
+  background-image:
+    radial-gradient(1.4px 1.4px at 6% 14%, #fff7df 99%, transparent), radial-gradient(1px 1px at 14% 36%, #f6e3b4 99%, transparent), radial-gradient(1.6px 1.6px at 22% 8%, #fff 99%, transparent),
+    radial-gradient(1px 1px at 31% 52%, #f6e3b4 99%, transparent), radial-gradient(1.2px 1.2px at 38% 22%, #fff7df 99%, transparent), radial-gradient(1px 1px at 46% 70%, #d9def2 99%, transparent),
+    radial-gradient(1.5px 1.5px at 55% 12%, #fff 99%, transparent), radial-gradient(1px 1px at 61% 44%, #f6e3b4 99%, transparent), radial-gradient(1.2px 1.2px at 69% 28%, #fff7df 99%, transparent),
+    radial-gradient(1px 1px at 76% 62%, #d9def2 99%, transparent), radial-gradient(1.4px 1.4px at 83% 18%, #fff 99%, transparent), radial-gradient(1px 1px at 91% 40%, #f6e3b4 99%, transparent),
+    radial-gradient(1.2px 1.2px at 96% 74%, #fff7df 99%, transparent), radial-gradient(1px 1px at 10% 80%, #d9def2 99%, transparent), radial-gradient(1.3px 1.3px at 27% 90%, #fff 99%, transparent),
+    radial-gradient(1px 1px at 50% 86%, #f6e3b4 99%, transparent), radial-gradient(1.2px 1.2px at 66% 92%, #fff7df 99%, transparent), radial-gradient(1px 1px at 88% 88%, #d9def2 99%, transparent),
+    radial-gradient(1.4px 1.4px at 3% 58%, #fff 99%, transparent), radial-gradient(1px 1px at 42% 4%, #f6e3b4 99%, transparent);
+}
+.heroStars::after {
+  display: none;
+  animation-duration: 6.4s;
+  animation-delay: -3s;
+  background-image:
+    radial-gradient(1px 1px at 9% 26%, #fff 99%, transparent), radial-gradient(1.3px 1.3px at 18% 60%, #f6e3b4 99%, transparent), radial-gradient(1px 1px at 25% 30%, #d9def2 99%, transparent),
+    radial-gradient(1.4px 1.4px at 34% 76%, #fff7df 99%, transparent), radial-gradient(1px 1px at 41% 40%, #fff 99%, transparent), radial-gradient(1.2px 1.2px at 52% 58%, #f6e3b4 99%, transparent),
+    radial-gradient(1px 1px at 58% 24%, #d9def2 99%, transparent), radial-gradient(1.5px 1.5px at 64% 80%, #fff 99%, transparent), radial-gradient(1px 1px at 72% 10%, #f6e3b4 99%, transparent),
+    radial-gradient(1.2px 1.2px at 79% 46%, #fff7df 99%, transparent), radial-gradient(1px 1px at 86% 66%, #fff 99%, transparent), radial-gradient(1.3px 1.3px at 93% 24%, #d9def2 99%, transparent),
+    radial-gradient(1px 1px at 98% 52%, #f6e3b4 99%, transparent), radial-gradient(1.2px 1.2px at 15% 6%, #fff 99%, transparent), radial-gradient(1px 1px at 36% 94%, #fff7df 99%, transparent),
+    radial-gradient(1.4px 1.4px at 57% 96%, #d9def2 99%, transparent), radial-gradient(1px 1px at 74% 36%, #fff 99%, transparent), radial-gradient(1.2px 1.2px at 81% 94%, #f6e3b4 99%, transparent),
+    radial-gradient(1px 1px at 47% 32%, #fff7df 99%, transparent), radial-gradient(1.3px 1.3px at 2% 92%, #fff 99%, transparent);
+}
+.heroClouds { position: absolute; z-index: -1; inset: auto 0 0; width: 100%; height: 64px; fill: none; stroke: var(--hl-champagne); stroke-width: 1; opacity: .2; pointer-events: none; }
+.heroGrid { display: grid; grid-template-areas: "copy" "draw" "body"; gap: 20px; }
+.heroCopy { grid-area: copy; }
+.heroDraw { grid-area: draw; display: grid; justify-items: center; gap: 14px; scroll-margin-top: 16px; }
+.heroBody { grid-area: body; max-width: 36em; font-size: 1rem; line-height: 1.75; color: var(--hl-on-night); text-wrap: pretty; }
+.eyebrow { max-width: 30em; margin-bottom: 12px !important; font-size: .875rem; font-weight: 600; line-height: 1.6; color: var(--hl-champagne); text-wrap: balance; }
+.landing .proof { display: inline-block; padding-block: 10px; margin-block: -10px; color: var(--hl-pearl); font-weight: 700; text-decoration: underline; text-decoration-color: var(--hl-champagne); text-underline-offset: .28em; }
 .landing .h1 { color: var(--hl-pearl); }
-.heroLead { margin-top: 16px !important; font-family: var(--font-display); font-size: 1.375rem; line-height: 1.5; color: var(--hl-pearl); }
-.record { margin-top: 12px !important; font-size: .9375rem; color: var(--hl-on-night); }
-.landing .record a { display: inline-block; padding-block: 12px; margin-block: -12px; color: var(--hl-pearl); font-weight: 700; text-decoration: underline; text-decoration-color: var(--hl-champagne); }
-.landing .cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; margin-top: 24px; padding: 0 32px; border-radius: 999px; background: var(--hl-pearl); color: var(--hl-night); font-weight: 700; text-decoration: none; transition: transform 220ms cubic-bezier(.22, 1, .36, 1), background-color 220ms ease-out; }
-.landing .cta:hover { transform: translateY(-2px); background: var(--hl-champagne); }
-.landing .cta:active { transform: translateY(0) scale(.98); }
-.landing .cta:focus-visible { outline: 2px solid var(--hl-champagne); outline-offset: 4px; }
-.ways { list-style: none; display: grid; border-top: 1px solid var(--hl-rule-night); }
-.ways li { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 16px; align-items: center; padding-block: 20px; border-bottom: 1px solid var(--hl-rule-night); font-size: .9375rem; line-height: 1.6; color: var(--hl-on-night); }
-.ways img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: var(--hl-pearl); }
-.ynWay img { object-position: 50% 30%; background: var(--yn-surface); }
-.ways small { display: block; font-size: .875rem; font-weight: 700; letter-spacing: .04em; color: var(--hl-champagne); }
-.ynWay small { color: var(--yn-gold); }
-.ways strong { display: block; margin-block: 2px; font-family: var(--font-display); font-weight: 400; font-size: 1.25rem; line-height: 1.35; color: var(--hl-pearl); }
+.landing .heroTitle { font-size: clamp(2rem, 1.2rem + 2.6vw, 3.25rem); line-height: 1.25; letter-spacing: -0.025em; }
+.titleMuted { color: color-mix(in srgb, var(--hl-on-night) 70%, #2a0f24); }
+.claim { margin-top: 12px !important; font-family: var(--font-display); font-size: 1.25rem; line-height: 1.45; color: var(--hl-pearl); text-wrap: balance; }
+.foil { font-style: normal; color: var(--hl-champagne); }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .foil { background: linear-gradient(135deg, #f6e3b4 0%, #c9a45c 55%, #f6e3b4 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+}
+.disclaimer { max-width: 34em; font-size: .8125rem; line-height: 1.6; color: var(--hl-on-night); text-align: center; text-wrap: pretty; }
+
+@keyframes hl-twinkle { from { opacity: .35; } to { opacity: 1; } }
 
 /* 2. 만든 사람 */
 .split { display: grid; gap: 48px; }
@@ -217,15 +278,14 @@
 @media (min-width: 900px) {
   .landing { --hl-pad: 128px; }
   .lead { font-size: 1.125rem; }
-  .hero { padding-block: 112px 120px; }
+  .hero { padding-block: 40px 72px; }
+  .heroStars::after { display: block; }
   .wideArt img { outline: 1px solid var(--hl-rule-night); outline-offset: 8px; }
-  .heroGrid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 80px; align-items: end; }
-  .eyebrow { margin-bottom: 20px !important; }
-  .heroLead { margin-top: 20px !important; }
-  .landing .cta { margin-top: 32px; }
-  .ways li { grid-template-columns: 64px minmax(0, 1fr); }
-  .ways img { width: 64px; height: 64px; }
-  .ways strong { font-size: 1.375rem; }
+  .heroGrid { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "copy draw" "body draw"; grid-template-rows: auto 1fr; gap: 20px 56px; align-items: start; }
+  .heroCopy { align-self: end; padding-top: 24px; }
+  .eyebrow { margin-bottom: 20px !important; font-size: .9375rem; }
+  .claim { margin-top: 20px !important; font-size: 1.625rem; }
+  .heroBody { font-size: 1.0625rem; }
   .split { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 96px; align-items: start; }
   .founder .split > div:last-child { padding-top: 8px; }
   .reviewCols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; align-items: stretch; }
@@ -246,10 +306,12 @@
   .reportBody { padding-left: 0; }
 }
 @media (max-width: 359px) {
-  .h1 { font-size: 2.125rem; }
   .report summary { grid-template-columns: 32px minmax(0, 1fr) 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .landing .cta, .report summary::after, .free a > span:last-child, .landing .more span { transition: none; }
-  .landing .cta:hover, .landing .cta:active, .free a:hover > span:last-child, .landing .more:hover span { transform: none; }
+  .report summary::after, .free a > span:last-child, .landing .more span { transition: none; }
+  .free a:hover > span:last-child, .landing .more:hover span { transform: none; }
+  .heroStars { display: none; }
 }
+/* 2026-12-12 밤 톤: 후기 불러오기 실패 상태의 다시 불러오기 버튼(공용 렌더러)이 밤 카드 위에서 읽히게 한다. */
+.paper .reviewCols :global(.cd-public-reviews [data-review-retry]) { border: 1px solid color-mix(in srgb, #e9c98b 55%, transparent); background: transparent; color: var(--hl-ink); }

@@ -472,3 +472,23 @@
   .page .entrySpread .card, .page .entrySpread .cardFoil::after { transition: none; }
   .page .entrySpread .card:is(:hover, :focus-within), .page .entrySpread .card:active, .page .entrySpread .card:has(.cardLink:active) { transform: rotate(var(--hm-card-angle)); }
 }
+
+/* 2026-12-12 「달빛 예화」 톤 통일(웹 홈만, 앱 빌드는 그대로): 크림 바탕·꽃 장식을 걷고 한 장의 달밤으로 잇는다.
+   홈이 읽는 --cd-* 토큰을 이 범위에서만 밤 값으로 바꿔 연화당·TOP5·위젯·푸터가 함께 따라온다. */
+.webNight {
+  --cd-bg: #0a0818;
+  --cd-text: #f4eeff;
+  --cd-text-muted: #d6cde3;
+  --cd-surface: #16122a;
+  --cd-border: color-mix(in srgb, var(--cd-yehwa-line) 38%, transparent);
+  --hm-gold-ink: var(--cd-yehwa-champagne);
+  --hm-gold-line: color-mix(in srgb, var(--cd-yehwa-line) 45%, transparent);
+  background: #0a0818;
+  color: #f4eeff;
+  overflow-x: clip;
+}
+.webNight::before { display: none; }
+/* 헤더: 밤 자주 유리 + 아래 금박 헤어라인(전체 폭). */
+.webNight .brandRow { position: relative; z-index: 3; }
+.webNight .brandRow::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw); background: color-mix(in srgb, #2a0f24 70%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid color-mix(in srgb, #e9c98b 55%, transparent); }
+.webNight .wordmark { color: #f6e3b4; }

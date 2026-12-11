@@ -14,6 +14,7 @@ import HomeAccountEntry from "./components/HomeAccountEntry";
 import HomeDailyEntry from "./components/HomeDailyEntry";
 import HomeMoonlitEntry from "./components/HomeMoonlitEntry";
 import HomeLandingSections from "./components/HomeLandingSections";
+import MoonCardDraw from "./components/MoonCardDraw";
 import PopularTop5 from "./components/PopularTop5";
 import { POPULAR_TOP5_ENABLED, POPULAR_TOP5_HOME_BODY_ENABLED } from "../js/core/popular-top5.mjs";
 import { trustRecordCopy } from "../lib/marketing/trust-record.mjs";
@@ -78,6 +79,11 @@ const CARDS = [
   { key: "yeoni", className: "yeoniCard", art: "yeoni", name: "꽃돼지 꿀꿀운세", href: service.appEntryPath, external: true, webName: "연이의 운세\u00a0· 꽃정원", webEyebrow: `${service.name} · 꽃돼지 연이`, webTagLead: "넓게 읽어요.", tag: "사주와 여러 운세로 내 흐름 전체를", webPrice: YEONI_STARTER_LABEL, nativeTag: "사주·타로부터 주제별 운세와 상담을 골라보세요.", action: "꿀꿀운세 들어가기", webAction: `${service.name} 카드 뽑기` },
   { key: "yn", className: "ynCard", art: "yeongnyangi", name: YEONGNYANGI.serviceName, href: YEONGNYANGI.path, webName: YEONGNYANGI.name, webEyebrow: "생선 주면 운세 봐주는", webTagLead: "깊게 읽어요.", tag: "마음에 걸린 질문 하나를 끝까지", webPrice: YN_STARTER_LABEL, nativeTag: "궁금한 질문과 상황을 중심으로 깊이 살펴보세요.", action: "영냥이 만나기", webAction: "영냥이 카드 뽑기", night: true },
 ];
+// 두 장 카드 뽑기(2026-12-12): 히어로와 아래쪽 재진입이 같은 두 장을 쓴다. 가격 줄은 위 계산 그대로다.
+const DRAW_CARDS = [
+  { side: "ggulggul", href: service.appEntryPath, artBase: `${ART}/root-card-yeoni`, artRev: CARD_ART_REV, price: YEONI_STARTER_LABEL },
+  { side: "yeongnyangi", href: YEONGNYANGI.path, artBase: `${ART}/root-card-yeongnyangi`, artRev: CARD_ART_REV, price: YN_STARTER_LABEL },
+];
 const CARD_ART_SIZES = "(min-width: 800px) 306px, (min-width: 641px) 38vw, 42vw";
 const WEB_CARD_ART_SIZES = "(min-width: 780px) 272px, (min-width: 420px) 42vw, 40vw";
 function discoveryTracking(serviceKey, placement = "directory") {
@@ -95,7 +101,7 @@ export default function HomePage() {
   return <>
     <LegacyHomeEntry />
     {/* This public Korean entry stays visible regardless of a saved reading language. */}
-    <NativeHomeRoot className={styles.page}>
+    <NativeHomeRoot className={IS_APP_BUILD ? styles.page : `${styles.page} ${styles.webNight}`}>
       <header className={styles.brandRow}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className={styles.brandMark} src={IS_APP_BUILD ? "/fuctionassets/%EC%97%B0%EC%9D%B4.webp" : "/images/home/illustrated/yeoni-brand-96.webp"} width={96} height={96} alt="" decoding="async" />
@@ -105,8 +111,8 @@ export default function HomePage() {
 
       <main className={styles.stage}>
         {/* 2026-12-10 웹 랜딩: 명리학자 기록 → 넓게/깊게 → 후기·리포트 → 두 장의 카드. H1(#webServiceTitle)은 랜딩 첫 화면에 있다. */}
-        {!IS_APP_BUILD && <HomeLandingSections />}
-        <div id={IS_APP_BUILD ? undefined : "home-cards"} className={IS_APP_BUILD ? styles.nativeSpread : styles.entrySpread} data-yn-night={IS_APP_BUILD ? undefined : ""}>
+        {!IS_APP_BUILD && <HomeLandingSections drawCards={DRAW_CARDS} />}
+        <div className={IS_APP_BUILD ? styles.nativeSpread : styles.entrySpread} data-yn-night={IS_APP_BUILD ? undefined : ""}>
         {IS_APP_BUILD ? <div className={styles.head}>
           <h1 id="homeCardTitle" className={styles.title}><NativeHomeText>꿀꿀 운세에서 어떤 운세를 만나볼까요?</NativeHomeText></h1>
           <p className={styles.lead}><NativeHomeText>마음이 향하는 상담 공간을 골라보세요.</NativeHomeText></p>
@@ -116,8 +122,10 @@ export default function HomePage() {
           <p className={styles.entryChoiceNote}>내 흐름 전체를 넓게 보고 싶다면 연이에게, 질문 하나를 깊게 묻고 싶다면 영냥이에게. 카드를 누르면 바로 들어가요.</p>
         </div>}
 
-        {/* 카드 제목(h2)의 링크를 카드 크기로 늘려 카드 전체가 한 링크다. 설명 두 줄은 aria-describedby 로 읽힌다. */}
-        <ul className={styles.deck} aria-labelledby={IS_APP_BUILD ? "homeCardTitle" : "homeCardsTitle"}>
+        {/* 웹: 첫 화면과 같은 카드 뽑기를 작게 다시 둔다(끝까지 내려온 사람의 재진입). #home-cards 앵커는 히어로 카드 영역에 있다. */}
+        {!IS_APP_BUILD && <MoonCardDraw cards={DRAW_CARDS} variant="compact" />}
+        {/* 앱: 카드 제목(h2)의 링크를 카드 크기로 늘려 카드 전체가 한 링크다. 설명 두 줄은 aria-describedby 로 읽힌다. */}
+        {IS_APP_BUILD && <ul className={styles.deck} aria-labelledby={IS_APP_BUILD ? "homeCardTitle" : "homeCardsTitle"}>
           {CARDS.map((card, index) => {
             const CardSurface = IS_APP_BUILD ? "div" : "a";
             const linkProps = { href: card.href, className: styles.cardLink, "aria-describedby": `${card.key}CardTag`, ...discoveryTracking(card.key === "yeoni" ? "ggulggul" : "yeongnyangi", "primary") };
@@ -144,7 +152,7 @@ export default function HomePage() {
               </CardSurface>
             </li>;
           })}
-        </ul>
+        </ul>}
         </div>
         {!IS_APP_BUILD && <div id="home-consent-slot" className={styles.consentSlot} />}
         {IS_APP_BUILD && <section className={styles.nativeMasters} aria-labelledby="nativeMastersTitle">
