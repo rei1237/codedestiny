@@ -233,7 +233,8 @@ if (generated) {
   state.phase = 'injected-review'; persist();
   try {
     const res = await provider.generate({ ...lastReview, userQuestion: JSON.stringify({ candidateNarrative: narrative }) });
-    const review = JSON.parse(String(res.result).trim().replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/i, '$1'));
+    // 운영(generation.ts)과 같이 중복 issues·flaggedBlocks 를 접은 뒤 판정한다.
+    const review = R.normalizeNeoEducationReview(JSON.parse(String(res.result).trim().replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/i, '$1')));
     injected = { placed, review, schemaValid: R.matchesNeoEducationSchema(review, R.NEO_EDUCATION_SEMANTIC_SCHEMA),
       passed: R.semanticNeoEducationReviewPassed(review), comparison: compareFlags(placed, review.flaggedBlocks),
       injectedSentences: INJECTIONS.map(i => ({ field: i.field, issue: i.issue, sentence: i.sentence.trim() })) };

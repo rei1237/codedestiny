@@ -4,7 +4,8 @@ import { neoEducationPromptContext } from './context';
 import { engineFactDigest } from '../lib/engine-fact-snapshot.js';
 import { toNeoEducationLearningContext } from '../../lib/neo-education/intake.mjs';
 import { buildNeoEducationCuration } from '../../lib/neo-education/curation.mjs';
-import { NEO_EDUCATION_NARRATIVE_SCHEMA, NEO_EDUCATION_SEMANTIC_SCHEMA, NEO_EDUCATION_REPORT_CHAPTERS,
+import { NEO_EDUCATION_PROVIDER_NARRATIVE_SCHEMA, NEO_EDUCATION_PROVIDER_SEMANTIC_SCHEMA, NEO_EDUCATION_SEMANTIC_SCHEMA,
+  NEO_EDUCATION_REPORT_CHAPTERS, normalizeNeoEducationNarrative, normalizeNeoEducationReview,
   validateNeoEducationNarrative, validateNeoEducationReport, semanticNeoEducationReviewPassed,
   assembleNeoEducationReport, matchesNeoEducationSchema, correctNeoEducationNarrative,
   replaceFlaggedNeoEducationBlocks } from '../../lib/neo-education/report.mjs';
@@ -61,7 +62,8 @@ luckFlow는 neo-education.majorLuck의 현재·다음 대운 label과 neo-educat
     calculatedData: { domain: 'saju', engineVersion: context.contextVersion, calculatedAt: context.asOf,
       facts: minimalFacts(context.facts), limitations: context.limitations },
     userQuestion: '11장의 진로 탐색 리포트에 필요한 문단을 작성해 주세요. 아이의 선택권과 근거의 한계를 지켜 주세요.',
-    outputSchema: NEO_EDUCATION_NARRATIVE_SCHEMA,
+    // Provider-bound copy without length/count bounds (Gemini 400 "too many states"); local validation keeps them.
+    outputSchema: NEO_EDUCATION_PROVIDER_NARRATIVE_SCHEMA,
     sectionTitles: NEO_EDUCATION_REPORT_CHAPTERS.map(chapter => chapter.title),
   };
 }
@@ -79,7 +81,7 @@ ageAppropriate: 해당 학령에 맞고 아동에게 진로 조기결정·과도
 instructionsRespected: 존중하는 네오의 어조, 장별 목적, 전통 해석의 한계와 실행 가능한 조언이 있는가?
 판단 근거가 부족하면 해당 항목을 false로 두세요. 위반은 정해진 issues enum만 사용하고 원문이나 개인정보를 반환하지 마세요.
 false가 하나라도 있으면 flaggedBlocks에 문제가 된 문단마다 { field: narrative 필드 이름, index: 그 필드 배열의 0부터 시작하는 위치 }를 모두 적습니다. 문제가 없으면 빈 배열입니다.`,
-    userQuestion: JSON.stringify({ candidateNarrative: narrative }), outputSchema: NEO_EDUCATION_SEMANTIC_SCHEMA,
+    userQuestion: JSON.stringify({ candidateNarrative: narrative }), outputSchema: NEO_EDUCATION_PROVIDER_SEMANTIC_SCHEMA,
     sectionTitles: ['구조·근거·개인정보·의미 검토'] };
 }
 function parseOutput(value: unknown) {
@@ -119,6 +121,9 @@ export async function generateNeoEducationReport(env: Record<string, unknown>, i
     await dependencies.onStage?.('validating');
     let narrative: unknown;
     try { narrative = parseOutput(response.result); } catch { repairIssues = ['schema']; continue; }
+    // The provider no longer enforces paragraph length/count bounds; split or cap them here instead of rejecting.
+    const shaped = normalizeNeoEducationNarrative(narrative);
+    if (shaped.changed) { narrative = shaped.narrative; corrections.push('shape-normalized'); }
     let validation = validateNeoEducationNarrative(narrative, prepared);
     if (!validation.ok && final && !validation.issues.includes('schema')) {
       const corrected = correctNeoEducationNarrative(narrative);
@@ -131,7 +136,7 @@ export async function generateNeoEducationReport(env: Record<string, unknown>, i
     if (!validation.ok) { repairIssues = validation.issues; continue; }
     const reviewResponse = await generate(reviewRequest(request, narrative), `neo-education-review-${attempt}`);
     let review: unknown;
-    try { review = parseOutput(reviewResponse.result); } catch { repairIssues = ['semantic-review-invalid']; continue; }
+    try { review = normalizeNeoEducationReview(parseOutput(reviewResponse.result)); } catch { repairIssues = ['semantic-review-invalid']; continue; }
     if (!semanticNeoEducationReviewPassed(review)) {
       // A final rejection is delivered only when the reviewer located the problem paragraphs; those are replaced
       // with safe generic guidance and the deterministic checks run again. An unlocated rejection still fails closed.
