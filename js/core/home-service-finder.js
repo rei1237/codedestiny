@@ -1599,8 +1599,9 @@
             return;
           }
           gkRiseObserver.unobserve(card);
-          /* 위에서 내려오는 카드(점프·위로 스크롤)는 움직이지 않는다 — 아래에서 올라오는 카드만. */
-          var below = rect.top >= 0 && (card.__gkRise === "below" || rect.top >= bottom);
+          /* 아래 가장자리로 막 들어오는 카드만 움직인다. 위에서 내려오는 카드(점프·위로 스크롤)나, 빠른 스크롤로 이미 화면 안쪽까지
+             올라와 한 번 그려진 카드는 그대로 둔다 — 보이던 카드를 투명하게 되돌리면 깜빡인다. */
+          var below = (card.__gkRise === "below" && rect.top >= bottom - 96) || rect.top >= bottom;
           card.__gkRise = "done";
           if (!below) return;
           card.style.setProperty("--gk-i", String(order));
