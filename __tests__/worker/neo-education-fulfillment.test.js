@@ -194,6 +194,21 @@ test('timeout and validation failure share auto budget; simultaneous auto/manual
   expect(f.db.rows.filter(r => r.type === 'service_run')).toHaveLength(1);
 });
 
+// 🔴 2026-12-11: a provider request rejection (non-429 4xx, e.g. schema 400) repeats on every retry; stop auto retries.
+test('provider request rejection fails without an automatic retry; manual retry stays available', async () => {
+  const f = await fixture(); await f.paid();
+  f.deps.generate.mockRejectedValueOnce(Object.assign(new Error('schema rejected'), { code: 'NEO_EDUCATION_PROVIDER_REJECTED' }))
+    .mockResolvedValueOnce({ report: { verified: true, content: '보관된 원문' }, generation: { provider: 'mock', model: 'mock' } });
+  expect((await f.work()).state).toBe('failed');
+  expect(f.row().generation).toMatchObject({ attempts: 1, failure: 'provider', state: 'failed' });
+  f.advance(181000);
+  expect((await f.work()).state).toBe('failed');
+  expect(f.deps.generate).toHaveBeenCalledTimes(1);
+  await f.http('retry'); await f.work();
+  expect(f.deps.generate).toHaveBeenCalledTimes(2);
+  expect(f.row().status).toBe('completed');
+});
+
 test('storage failure retains lease and error category; recovered saved result is never regenerated after response loss', async () => {
   const f = await fixture(); await f.paid();
   const save = f.db.findOneAndUpdate.bind(f.db);

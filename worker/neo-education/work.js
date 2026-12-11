@@ -209,7 +209,10 @@ export async function processNeoEducationOrder(env, owner, id, deps = {}) {
     const failure = failureCode(error), finish = clock(deps);
     if (failure === 'funding') return blockFunding(run, identity, token, finish);
     if (failure === 'consent') { return stopAfterConsent(env, owner, id, deps); }
-    const state = attempt.generation.attempts < AUTO_ATTEMPTS ? 'queued' : 'failed';
+    // A request the provider rejected (non-429 4xx) fails the same way again: stop auto retries. A manual retry stays
+    // available (retryAllowed) for after a fix ships.
+    const retryable = !String(error?.code || '').includes('PROVIDER_REJECTED');
+    const state = retryable && attempt.generation.attempts < AUTO_ATTEMPTS ? 'queued' : 'failed';
     const nextAt = new Date(finish.getTime() + RETRY_MS);
     const written = await run(db => db.updateOne(NeoEducationOrder, ownedLease(identity, token, finish),
       { $set: { status: state, 'generation.state': state, 'generation.failure': failure, 'generation.nextAt': nextAt,
