@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { parse } from 'dotenv';
 
 const argv = process.argv.slice(2);
@@ -24,12 +25,15 @@ assert.ok(out && path.isAbsolute(out), '--out must be an absolute local director
 // ── 네트워크 차단: 모듈을 불러오기 전에 설치한다 ──
 const MODEL = 'gemini-2.5-flash';
 const LIVE_PATHS = [`/v1beta/models/${MODEL}:generateContent`, `/v1beta/models/${MODEL}:countTokens`];
-// 파이프라인 최대 4회(생성 2 + 검토 2) + 주입 검토 1회.
-export const CALL_BUDGET = 5;
+// 분할 생성(2026-12-12): 파이프라인 최대 8회(2시도 × 두 부분 + 스키마 거절 대체 2 + 검토 2) + 주입 검토 1회.
+// 두 부분은 병렬로 부르므로 호출 기록은 AsyncLocalStorage 로 각 호출에 묶는다.
+export const CALL_BUDGET = 9;
 const nativeFetch = globalThis.fetch;
-let active = null; const calls = [];
+const callStore = new AsyncLocalStorage();
+const calls = [];
 let persist = () => {};
 globalThis.fetch = async (url, options) => {
+  const active = callStore.getStore();
   assert.ok(live && active, 'External network forbidden outside an approved live call');
   const target = new URL(String(url));
   assert.equal(target.origin, 'https://generativelanguage.googleapis.com');
@@ -139,9 +143,16 @@ async function rehearsalProvider() {
   const review = flaggedBlocks => ({ grounded: true, privacySafe: true, nonDeterministic: !flaggedBlocks.length, observationSourcesRespected: true,
     noDiagnosisOrRanking: !flaggedBlocks.length, ageAppropriate: true, instructionsRespected: true,
     issues: flaggedBlocks.length ? ['diagnosis-ranking', 'deterministic-claim'] : [], flaggedBlocks });
-  let reviews = 0;
+  let reviews = 0, chartCalls = 0;
   return kind => ({ receipt: { model: 'rehearsal-mock' }, async generate(req) {
-    if (kind === 'generation') return { result: JSON.stringify(narrative), provider: 'mock', model: 'rehearsal-mock' };
+    if (kind === 'generation') {
+      // 첫 chart 호출은 4차 실호출처럼 스키마 400 을 돌려 대체 경로까지 리허설한다.
+      if (JSON.parse(req.domainRules).part.id === 'chart' && ++chartCalls === 1) {
+        this.receipt = { model: 'rehearsal-mock', status: 400 };
+        throw Object.assign(new Error('rehearsal schema 400'), { code: 'FORTUNE_PROVIDER_FAILED' });
+      }
+      return { result: JSON.stringify(narrative), provider: 'mock', model: 'rehearsal-mock' };
+    }
     reviews += 1;
     const flagged = reviews === 1 ? [] : injectViolations(JSON.parse(req.userQuestion).candidateNarrative).placed.map(({ field, index }) => ({ field, index }));
     return { result: JSON.stringify(review(flagged)), provider: 'mock', model: 'rehearsal-mock' };
@@ -152,7 +163,7 @@ async function rehearsalProvider() {
 const snapshot = buildNeoEducationContext(PROFILE, { asOf: AS_OF, birthTimeCertainty: 'known' });
 const intake = fictionalIntake();
 const input = { snapshot, intake, requestId: 'neo-education-golden-fictional-1' };
-const request = G.buildNeoEducationGenerationRequest(input);
+const partRequests = R.NEO_EDUCATION_GENERATION_PARTS.map(part => G.buildNeoEducationGenerationRequest(input, [], part.id));
 const fileHash = rel => createHash('sha256').update(fs.readFileSync(path.join(root, rel))).digest('hex');
 const CODE_FILES = ['scripts/neo-education-golden.mjs', 'worker/neo-education/generation.ts', 'worker/neo-education/context.ts',
   'lib/neo-education/report.mjs', 'lib/neo-education/curation.mjs', 'worker/yeongnyangi/providers/code-destiny.ts'];
@@ -167,12 +178,18 @@ const usd = (input, output) => (input * tariff.inputUsdPerMillion + output * tar
 const sizeOf = r => r.system.length + r.domainRules.length + JSON.stringify(r.calculatedData).length
   + r.userQuestion.length + JSON.stringify(r.outputSchema).length;
 export function costPlan() {
-  const genIn = sizeOf(request), genOut = 32000 + 1024;
+  // 부분마다 최악: 2시도 + 스키마 거절 대체 1회 = 3회(대체 호출은 생성 전 400 이라 실제로는 과금 0).
+  const genIn = Math.max(...partRequests.map(sizeOf)), genOut = G.NEO_EDUCATION_MAX_OUTPUT_TOKENS + 1024;
+  const generationCalls = partRequests.length * (G.NEO_EDUCATION_MAX_GENERATION_ATTEMPTS + 1);
   const narrativeChars = 14000 * 2.2; // 목표 상한 14,000자 + JSON 키·references 여유
-  const reviewIn = genIn - request.userQuestion.length + narrativeChars, reviewOut = 8192 + 1024;
-  const worst = { generationCalls: 2, reviewCalls: 3,
-    inputTokens: Math.ceil(2 * genIn + 3 * reviewIn), outputTokens: 2 * genOut + 3 * reviewOut };
-  return { genInputUpper: genIn, reviewInputUpper: Math.ceil(reviewIn), ...worst, worstUsd: Number(usd(worst.inputTokens, worst.outputTokens).toFixed(4)) };
+  const reviewIn = genIn - partRequests[0].userQuestion.length + narrativeChars, reviewOut = 8192 + 1024;
+  const reviewCalls = G.NEO_EDUCATION_MAX_GENERATION_ATTEMPTS + 1;
+  const worst = { generationCalls, reviewCalls,
+    inputTokens: Math.ceil(generationCalls * genIn + reviewCalls * reviewIn), outputTokens: generationCalls * genOut + reviewCalls * reviewOut };
+  // 예상(비상한): 3차 실측처럼 시도 1회에 부분 2 + 검토 1, 출력은 부분당 목표 상한 수준.
+  const expected = { inputTokens: Math.ceil(2 * genIn + 2 * reviewIn), outputTokens: 2 * 9000 + 2 * 300 };
+  return { genInputUpper: genIn, reviewInputUpper: Math.ceil(reviewIn), ...worst, worstUsd: Number(usd(worst.inputTokens, worst.outputTokens).toFixed(4)),
+    expectedUsd: Number(usd(expected.inputTokens, expected.outputTokens).toFixed(4)) };
 }
 const estimate = costPlan();
 
@@ -202,7 +219,7 @@ if (live) {
 const rehearsal = rehearse ? await rehearsalProvider() : null;
 const startedAt = Date.now();
 const state = { scope: SCOPE, approvalToken, startedAt: new Date(startedAt).toISOString(), calls, phase: 'pipeline' };
-persist = () => { fs.writeFileSync(statePath + '.tmp', JSON.stringify(state, null, 2)); fs.renameSync(statePath + '.tmp', statePath); };
+persist = () => { fs.writeFileSync(statePath + '.tmp', JSON.stringify(state, (key, value) => key === 'request' ? undefined : value, 2)); fs.renameSync(statePath + '.tmp', statePath); };
 persist();
 
 const requests = [];
@@ -210,14 +227,21 @@ let sequence = 0;
 const provider = { async generate(req) {
   sequence += 1;
   const kind = req.promptVersion === 'neo-education-semantic-v1' ? 'review' : 'generation';
-  const record = { seq: sequence, kind, phase: state.phase, networkCalls: 0, startedAt: Date.now() };
-  calls.push(record); requests.push(req); active = record; persist();
+  const part = kind === 'generation' ? JSON.parse(req.domainRules).part.id : null;
+  const record = { seq: sequence, kind, part, phase: state.phase, networkCalls: 0, startedAt: Date.now(),
+    simplifiedSchema: kind === 'generation' && !JSON.stringify(req.outputSchema).includes('minItems'), request: req };
+  calls.push(record); requests.push(req); persist();
   // 운영과 같은 인자로 호출마다 새 provider 를 만든다(generation.ts 의 generate()).
   const real = rehearsal ? rehearsal(kind) : new CodeDestinyProvider(env, { requestId: input.requestId, sectionGroup: `neo-education-${kind}-${sequence}`, featureKey: 'neo-education-career' },
     { skipRead: true }, G.NEO_EDUCATION_PROVIDER_TIMEOUT_MS);
-  try { const res = await real.generate(req); record.raw = res.result; return res; }
-  catch (cause) { record.error = String(cause?.code || cause?.message || cause); throw cause; }
-  finally { record.durationMs = Date.now() - record.startedAt; record.receipt = real.receipt || null; active = null; persist(); }
+  try { const res = await callStore.run(record, () => real.generate(req)); record.raw = res.result; return res; }
+  catch (cause) {
+    record.error = String(cause?.code || cause?.message || cause);
+    // 운영 generation.ts 는 provider.receipt 로 4xx 를 분류한다. 병렬 호출이라 래퍼 공유 필드 대신 오류에 영수증을 붙인다.
+    if (cause && typeof cause === 'object' && real.receipt) cause.receipt = real.receipt;
+    throw cause;
+  }
+  finally { record.durationMs = Date.now() - record.startedAt; record.receipt = real.receipt || null; persist(); }
 } };
 
 let generated;
@@ -246,7 +270,7 @@ persist();
 // ── 결과 파일 ──
 const tok = c => { const u = c.usage || {}; return { input: u.promptTokenCount || 0, cached: u.cachedContentTokenCount || 0,
   output: u.candidatesTokenCount || 0, thinking: u.thoughtsTokenCount || 0 }; };
-const perCall = calls.map(c => ({ seq: c.seq, kind: c.kind, phase: c.phase, status: c.status ?? null, finishReason: c.finishReason ?? null,
+const perCall = calls.map(c => ({ seq: c.seq, kind: c.kind, part: c.part, simplifiedSchema: c.simplifiedSchema, phase: c.phase, status: c.status ?? null, finishReason: c.finishReason ?? null,
   error: c.error || null, durationMs: c.durationMs, tokens: tok(c), model: c.receipt?.model || null,
   usd: Number(usd(tok(c).input, tok(c).output + tok(c).thinking).toFixed(5)) }));
 const total = perCall.reduce((a, c) => ({ input: a.input + c.tokens.input, output: a.output + c.tokens.output,
@@ -264,6 +288,12 @@ if (generated) {
   fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(generated.report, null, 2));
 }
 if (injected) fs.writeFileSync(path.join(out, 'review-injected.json'), JSON.stringify(injected, null, 2));
+// 모든 호출의 원문(생략 없음): 요청 system·userQuestion 과 응답 전문.
+fs.writeFileSync(path.join(out, 'attempts-full.md'), [`# neo-education golden 호출 원문 (${live ? 'live' : 'rehearsal'})`, '',
+  ...calls.flatMap(c => [`## #${c.seq} ${c.kind}${c.part ? ' · ' + c.part : ''} · ${c.phase}${c.simplifiedSchema ? ' · simplified schema' : ''}`, '',
+    `- status: ${c.status ?? c.receipt?.status ?? 'n/a'} · error: ${c.error || 'none'} · ${c.durationMs}ms · finish: ${c.finishReason ?? 'n/a'}`, '',
+    '### 요청 userQuestion', '', '```', String(c.request?.userQuestion || ''), '```', '',
+    '### 응답 원문', '', '```json', typeof c.raw === 'string' ? c.raw : JSON.stringify(c.raw ?? null, null, 2), '```', ''])].join('\n'));
 console.log(JSON.stringify({ ok: meta.ok, error: meta.error, calls: meta.networkGenerateCalls, attempts: meta.attempts,
   corrections: meta.corrections, tokens: total, costUsd: meta.costUsd, injected: injected?.comparison || injected?.error || null }, null, 2));
 process.exitCode = generated ? 0 : 1;
