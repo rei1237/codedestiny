@@ -1004,8 +1004,10 @@
     function appendBatch(from) {
       var frag = document.createDocumentFragment();
       var to = Math.min(visibleList.length, from + BATCH, foldAfter || Infinity);
-      for (var i = from; i < to; i += 1) frag.appendChild(cardFor(visibleList[i]));
+      var added = [];
+      for (var i = from; i < to; i += 1) added.push(frag.appendChild(cardFor(visibleList[i])));
       grid.appendChild(frag);
+      if (opts.showAll) armGkRise(added);
       return to;
     }
     var shown = appendBatch(0);
@@ -1566,6 +1568,63 @@
   function afReducedMotion() {
     try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; }
   }
+
+  /* 카드 등장 모션(2026-12-11 설계 D, styles/ggulggul-kit.css 의 .gk-rise/gkRiseIn). 카드는 기본이 보이는 상태다.
+     무장할 때 아직 아래쪽 화면 밖에 있던 카드만, 처음 들어올 때 한 번 8px 상승·페이드한다(같은 콜백에서 들어온 카드끼리 40ms 차,
+     지연은 6장째에서 멈춤 — CSS). 이미 보이던 카드·숨어 있던 카드·가로 레일 밖 카드는 움직이지 않는다. 한 번 들어온 카드는
+     다시 무장하지 않는다(카드 노드는 cardCache 로 재사용된다). 동작 줄이기면 아무것도 무장하지 않는다. */
+  var gkRiseObserver = null;
+  function gkRiseViewBottom(card) {
+    var box = card.closest("#cdMobileFortuneOverview, .cd-sheet__body");
+    var bottom = window.innerHeight;
+    if (box) bottom = Math.min(bottom, box.getBoundingClientRect().bottom);
+    return bottom;
+  }
+  function gkRiseClear(card) {
+    card.classList.remove("gk-rise");
+    card.style.removeProperty("--gk-i");
+  }
+  function armGkRise(cards) {
+    if (typeof IntersectionObserver !== "function" || !window.matchMedia) return;
+    try { if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return; } catch (_) { return; }
+    if (!gkRiseObserver) {
+      gkRiseObserver = new IntersectionObserver(function (entries) {
+        var order = 0;
+        entries.forEach(function (entry) {
+          var card = entry.target;
+          var rect = entry.boundingClientRect;
+          var bottom = gkRiseViewBottom(card);
+          if (!entry.isIntersecting) {
+            if (rect.height > 0 && rect.top >= bottom && rect.right > 0 && rect.left < window.innerWidth) card.__gkRise = "below";
+            return;
+          }
+          gkRiseObserver.unobserve(card);
+          /* 위에서 내려오는 카드(점프·위로 스크롤)는 움직이지 않는다 — 아래에서 올라오는 카드만. */
+          var below = rect.top >= 0 && (card.__gkRise === "below" || rect.top >= bottom);
+          card.__gkRise = "done";
+          if (!below) return;
+          card.style.setProperty("--gk-i", String(order));
+          order += 1;
+          card.classList.add("gk-rise");
+          var done = function (event) {
+            if (event.target !== card || event.animationName !== "gkRiseIn") return;
+            card.removeEventListener("animationend", done);
+            card.removeEventListener("animationcancel", done);
+            gkRiseClear(card);
+          };
+          card.addEventListener("animationend", done);
+          card.addEventListener("animationcancel", done);
+        });
+      }, { rootMargin: "0px 0px 48px 0px" });
+    }
+    Array.prototype.forEach.call(cards || [], function (card) {
+      if (!card || card.__gkRise === "done") return;
+      /* 다시 그린 뒤에는 처음부터 다시 잰다(unobserve → observe 가 새 첫 콜백을 낸다). */
+      gkRiseObserver.unobserve(card);
+      card.__gkRise = "armed";
+      gkRiseObserver.observe(card);
+    });
+  }
   /* 칩 항목 사이 이동이 일으킨 hashchange 는 route()(home-funnel.js)가 먼저 묻고 건너뛴다. window 대상 리스너는 등록 순서대로
      불려 여기서 capture 로 막아도 먼저 등록된 route() 를 막지 못한다(2026-12-11 실측). */
   function afSwallowHashchange() {
@@ -1761,7 +1820,8 @@
     select: afSelect,
     ownsHistoryEntry: afOwnsHistoryEntry,
     consumeHashNav: afConsumeHashNav,
-    isQuestionSentence: isQuestionSentence
+    isQuestionSentence: isQuestionSentence,
+    armRise: armGkRise
   };
 
   function boot() {

@@ -18,6 +18,10 @@
     pauseMoonlight();
   }
 
+  // 카드 등장 모션(1회): 아래쪽 화면 밖에 있던 카드만. 판정·동작 줄이기 처리는 home-service-finder.js 의 armRise 하나가 맡는다.
+  var allFortunesApi = window.CodeDestinyAllFortunes;
+  if (allFortunesApi && typeof allFortunesApi.armRise === 'function') allFortunesApi.armRise(home.querySelectorAll('.gk-card'));
+
   // Progressive tabs retain the existing cards, links and tracking attributes.
   var consultationTabs = home.querySelector('[data-consult-tabs]');
   if (consultationTabs) {
