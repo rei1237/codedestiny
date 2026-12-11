@@ -298,7 +298,8 @@ function sectionOf(id) {
 const byId = new Map(registry.map((item) => [item.id, item]));
 const PLACEMENTS = [
   { role: "quick", sectionIds: ["cdQuickServices"], label: "빠른 서비스" },
-  { role: "recommended", sectionIds: ["cdSignatureConsult"], label: "대표 상담" },
+  // 2026-12-11 6단계(설계 C): "고민별 상담 더 살펴보기" 접힘은 카탈로그(#cdAllFortunesRoot) 결과 아래로 옮겼다.
+  { role: "recommended", sectionIds: ["cdSignatureConsult", "cdAllFortunesRoot"], label: "대표 상담" },
 ];
 
 const placed = new Map();
