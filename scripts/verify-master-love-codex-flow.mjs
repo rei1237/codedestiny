@@ -565,7 +565,8 @@ for (const shell of [
   );
   // Unified comparison retains two introductions and eight curated products, including pinned Heukwol.
   // Additional concern cards share this grid but keep their own price keys.
-  const cards = [...source.matchAll(/<a class="cd-picker-main"[^>]*>/g)]
+  // 2026-12-11 설계 B: 대표 상담 4장은 키트 카드(gk-card--feature)로, 나머지 소개·상품은 고민 비교(cd-picker-main)에 남는다. 합계 계약은 같다.
+  const cards = [...source.matchAll(/<a class="(?:cd-picker-main|gk-card gk-card--feature)"[^>]*>/g)]
     .map(match => match[0]).filter(tag => /data-cd-(?:service|signature)-id=/.test(tag));
   const sectionHtml = cards.join('\n');
   assert(cards.length === 10, shell + ': 대표 상담 소개 2장과 상품 8장이 필요합니다 (현재 ' + cards.length + '장)');

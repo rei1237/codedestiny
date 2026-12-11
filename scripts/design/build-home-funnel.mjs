@@ -13,7 +13,7 @@ import { CONSULTATION_MASTERS } from '../../lib/marketing/consultation-discovery
 import { renderConsultationMethodGuide } from '../../lib/brand/consultation-methods.mjs';
 
 import { brandCopy } from '../../lib/seo/brand-copy.mjs';
-import { renderYehwaHome, renderSituationCards, renderLightSajuAndMasters } from '../../lib/marketing/yehwa-home.mjs';
+import { renderYehwaHome, renderSituationCards, renderLightSajuAndMasters, renderHomeCategorySections } from '../../lib/marketing/yehwa-home.mjs';
 import { renderTrustBar, renderCompareSection } from '../../lib/marketing/home-trust-compare.mjs';
 import { renderHomeConsultationPicker } from '../../lib/marketing/home-consultation-picker.mjs';
 import { renderStoryLibrary } from '../../lib/marketing/home-story-library.mjs';
@@ -280,7 +280,7 @@ const introCards = [
 ];
 // 달빛 이야기는 대표 상담이 아니라 MV 아래 슬롯({{moonStories}})에 둔다.
 vars.moonStories = readFileSync("templates/home-moon-stories.html", "utf8").replace("{{webtoonShelf}}", renderStoryLibrary());
-vars.signature = renderHomeConsultationPicker({
+const picker = renderHomeConsultationPicker({
   concernComparisonHtml: readFileSync("templates/home-concern-comparison.html", "utf8").replace("{{neoEmailConsultation}}", vars.neoEmailConsultation),
   catalog: registryWindow.__cdServiceRegistry,
   basicIds: FREE_CARDS.map(card => card.id),
@@ -288,6 +288,11 @@ vars.signature = renderHomeConsultationPicker({
   intros: introCards.map(card => card.id === 'yeongnyangi-question' ? {...card, featureKey:chatQuestionFeatureKey('mackerel'), priceLabel:signaturePrice(chatQuestionFeatureKey('mackerel'), '부터'), priceSuffix:'부터'} : card),
   categories: QUESTION_CATEGORIES.map(category => ({...category, questions:category.questions.map(question => ({...question, priceLabel:questionPriceLabel(question.price)}))})),
 });
+
+// 2026-12-11 홈 재구성(설계 B): 대표 상담(6)·카테고리 섹션(8)·이야기 웹툰 레일(9)을 템플릿 자리로 나눠 싣는다.
+vars.featured = '<div class="cdh-slot" id="cdhFeatured"><div id="cdhSignatureSlot"><span id="homeSignature"></span>' + picker.featured + '</div></div>';
+vars.basicStories = picker.basicStories;
+vars.categorySections = renderHomeCategorySections(registryWindow.__cdServiceRegistry, { questionCategories: QUESTION_CATEGORIES });
 
 // Mark the new comparison copy through the existing native locale contract.
 // Amounts and tier names remain derived from the shared purchase registry.
@@ -369,12 +374,11 @@ vars.myFortuneGuide = [
   renderTrustBar(),
 ].join('');
 
-vars.yehwaHome = renderYehwaHome(registryWindow.__cdServiceRegistry, {
-  popularHtml: popularTop5BodyHtml(),
-  consultationHtml: '<div class="cdh-slot" id="cdhFeatured"><div id="cdhSignatureSlot"><span id="homeSignature"></span>' + vars.signature + '</div></div>',
-  installHtml: "<aside class=\"cd-home-install-entry\" data-pwa-install-entry hidden aria-label=\"홈 화면에 추가\" lang=\"ko\" data-cd-no-trans><img src=\"/icons/moonlight-garden-v1-48.png\" srcset=\"/icons/moonlight-garden-v1-96.png 2x, /icons/moonlight-garden-v1-192.png 4x\" width=\"48\" height=\"48\" alt=\"\" loading=\"lazy\"><div><strong>다음에도 바로 찾아오세요</strong><p>홈 화면의 아이콘으로 꿀꿀 운세를 열어요.</p></div><button type=\"button\" data-pwa-install>홈 화면에 추가하기</button></aside>",
-  passHtml: '<link rel="stylesheet" href="/styles/public-reviews.css?v=build-000000000000"><section class="cd-public-reviews" data-service="ggulggul" data-public-review-service="ggulggul" data-cd-korean-only aria-labelledby="public-reviews-ggulggul">' + renderReviewShell('ggulggul') + '</section><script type="module" src="/js/core/public-reviews.js?v=build-000000000000"></script>' + '<div class="cdh-slot cdh-slot--pass" id="cdhPass"><div id="cdhPassSlot">' + vars.pass + '</div></div>',
-});
+vars.yehwaHome = renderYehwaHome(registryWindow.__cdServiceRegistry);
+vars.popularBody = popularTop5BodyHtml();
+vars.install = "<aside class=\"cd-home-install-entry\" data-pwa-install-entry hidden aria-label=\"홈 화면에 추가\" lang=\"ko\" data-cd-no-trans><img src=\"/icons/moonlight-garden-v1-48.png\" srcset=\"/icons/moonlight-garden-v1-96.png 2x, /icons/moonlight-garden-v1-192.png 4x\" width=\"48\" height=\"48\" alt=\"\" loading=\"lazy\"><div><strong>다음에도 바로 찾아오세요</strong><p>홈 화면의 아이콘으로 꿀꿀 운세를 열어요.</p></div><button type=\"button\" data-pwa-install>홈 화면에 추가하기</button></aside>";
+vars.reviews = '<link rel="stylesheet" href="/styles/public-reviews.css?v=build-000000000000"><section class="cd-public-reviews" data-service="ggulggul" data-public-review-service="ggulggul" data-cd-korean-only aria-labelledby="public-reviews-ggulggul">' + renderReviewShell('ggulggul') + '</section><script type="module" src="/js/core/public-reviews.js?v=build-000000000000"></script>';
+vars.passSlot = '<div class="cdh-slot cdh-slot--pass" id="cdhPass"><div id="cdhPassSlot">' + vars.pass + '</div></div>';
 let homeHtml = template.replace(/\{\{(\w+)\}\}/g, (_token, key) => {
   if (!(key in vars)) throw new Error(`Unknown home funnel template token: ${key}`);
   return vars[key];

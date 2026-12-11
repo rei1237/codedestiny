@@ -2875,6 +2875,47 @@
         "3": "近期工作與關係",
         "4": "未來十二個月"
       }
+    },
+    "gk": {
+      "heroLead": "只要告訴我們生日，蓮伊就用簡單有趣的方式為你解讀運勢。",
+      "heroCta": "免費查看我的命盤",
+      "catsTitle": "按類別查找",
+      "cat": {
+        "today": "今日運勢",
+        "love": "戀愛·合盤",
+        "work": "財運·工作",
+        "flow": "人生走向",
+        "self": "自我·內心",
+        "ask": "提問·塔羅·神諭",
+        "family": "家庭·生活"
+      },
+      "catAll": "查看全部",
+      "catDesc": {
+        "today": "輕鬆抽一籤，看看今天",
+        "love": "想知道對方心意和你們合不合的時候",
+        "work": "為錢和工作的下一步猶豫的時候",
+        "flow": "今年和未來，你人生的大圖景",
+        "self": "我是怎樣的人？看看自己的內心",
+        "ask": "有一個疑問？問問卡牌和神諭",
+        "family": "關於孩子和寵物"
+      },
+      "seeAll": "查看全部",
+      "todayKicker": "今日",
+      "startTitle": "免費馬上開始",
+      "startDesc": "今日運勢和六種占卜，先免費看看",
+      "questionsTitle": "大家想知道",
+      "featuredDesc": "蓮伊和大師們像寫一本書一樣細細為你解讀",
+      "mineTitle": "我的空間",
+      "storiesTitle": "故事",
+      "storiesDesc": "透過網漫和歌曲輕鬆認識占卜",
+      "webtoonTitle": "用網漫了解六種占卜",
+      "trustLabel": "評價與使用指南",
+      "svcName": {
+        "stonehengeRune": "巨石陣符文",
+        "careerCards": "轉職命運卡",
+        "sukuyoNakshatra": "宿曜·納沙特拉綜合諮詢",
+        "celestialHarmony": "天體之旋律"
+      }
     }
   },
   "terms": {

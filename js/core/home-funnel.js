@@ -210,7 +210,7 @@
     more.hidden = true;
     // 닫힌 영역 안에 포커스를 남기지 않는다 — 같은 자리의 '모든 운세 보기' 버튼으로 돌려준다.
     // 700px 미만에서는 하단 버튼이 숨으므로 첫 줄의 '모든 운세 보기'로 돌려준다.
-    var fallback = Array.prototype.filter.call(home.querySelectorAll('.cdh-all-cta__btn, .yh-all'), function (node) { return node.getClientRects().length > 0; })[0];
+    var fallback = Array.prototype.filter.call(home.querySelectorAll('.cdh-all-cta__btn, .yh-all, .gk-home-cats__all'), function (node) { return node.getClientRects().length > 0; })[0];
     if (focusInside && fallback) {
       try { fallback.focus({ preventScroll: true }); } catch (_) { fallback.focus(); }
     }
@@ -334,8 +334,39 @@
     window.cdOpenAllFortunes();
     var sheet = document.getElementById('cdAllFortunes');
     if (!filter || !sheet || !sheet.open) return;
-    var chip = sheet.querySelector(filter === 'tarot' ? '[data-method="tarot"]' : '[data-purpose="' + filter.replace(/[^a-z]/g, '') + '"]');
+    var chip = filterChip(sheet, filter);
     if (chip && chip.getAttribute('aria-pressed') !== 'true') chip.click();
+  }
+
+  // 홈 카테고리 정본(lib/marketing/home-categories.mjs)은 빌드가 홈 구간 안 JSON 섬(#cdHomeCategoryMap)으로 싣는다.
+  var homeCategoryList = null;
+  function homeCategories() {
+    if (homeCategoryList) return homeCategoryList;
+    var node = document.getElementById('cdHomeCategoryMap');
+    try { homeCategoryList = (node && JSON.parse(node.textContent).categories) || []; } catch (_) { homeCategoryList = []; }
+    return homeCategoryList;
+  }
+  function categoryForFilter(value) {
+    var list = homeCategories();
+    for (var i = 0; i < list.length; i += 1) if (list[i].id === value) return list[i];
+    for (var j = 0; j < list.length; j += 1) if (list[j].legacyPurposes.indexOf(value) !== -1) return list[j];
+    return null;
+  }
+  // #services/<x> 해석: tarot → 체계 칩, 카테고리 id → 카테고리 칩, 옛 purpose → 그 purpose 칩(옛 동작 그대로).
+  // 카테고리 칩이 아직 없는 표면에서는 카테고리의 첫 legacyPurposes 칩으로 좁힌다.
+  function filterChip(sheet, filter) {
+    if (filter === 'tarot') return sheet.querySelector('[data-method="tarot"]');
+    var clean = filter.replace(/[^a-z]/g, '');
+    var category = categoryForFilter(clean);
+    var chip = category ? sheet.querySelector('[data-category="' + category.id + '"]') : null;
+    if (chip) return chip;
+    chip = clean ? sheet.querySelector('[data-purpose="' + clean + '"]') : null;
+    if (chip || !category) return chip;
+    for (var i = 0; i < category.legacyPurposes.length; i += 1) {
+      chip = sheet.querySelector('[data-purpose="' + category.legacyPurposes[i] + '"]');
+      if (chip) return chip;
+    }
+    return null;
   }
 
   function route() {
@@ -353,7 +384,7 @@
       if (window.cdOpenAccount) openMySection();
       else window.addEventListener('load', openMySection, { once: true });
     }
-    var isFinder = hash === 'services' || hash.indexOf('services/') === 0 || hash === 'cdServiceIndex' || hash === 'cdFinder';
+    var isFinder = hash === 'services' || hash.indexOf('services/') === 0 || hash === 'cdServiceIndex' || hash === 'cdFinder' || hash === 'homeFinder';
     home.hidden = false;
     // 컬렉션 안의 앵커(#tarotCollection 등)로 들어오면 컬렉션 영역만 열고 대상으로 이동한다.
     var folded = hash && !isFinder ? document.getElementById(hash) : null;

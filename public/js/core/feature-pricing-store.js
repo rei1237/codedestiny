@@ -36,8 +36,10 @@
         if (node.hasAttribute('data-tile-lock-cost')) node.setAttribute('data-tile-lock-cost', offer.cost);
         if (node.hasAttribute('data-price-krw')) node.setAttribute('data-price-krw', offer.amountKRW);
       }
-      var label = node.matches('.tarot-tile__coin-badge, .cdh-light__copy small') ? node : node.querySelector('.cd-sig-card__price, .cd-concern__q-price');
+      var label = node.matches('.tarot-tile__coin-badge, .cdh-light__copy small') ? node : node.querySelector('.cd-sig-card__price, .cd-concern__q-price, .gk-card__badge--free');
       if (!label) return;
+      // 홈 gk 카드의 "무료" 배지는 행사가 끝나면 일반 가격 표기로 돌아간다(2026-12-11 홈 재구성).
+      if (label.classList.contains('gk-card__badge--free')) label.className = 'gk-card__price';
       label.removeAttribute('data-key');
       label.removeAttribute('data-cd-trans');
       if (offer.kind === 'sale' && window.__cdPlayDisplayPrice?.isApp()) {

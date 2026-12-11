@@ -27,7 +27,7 @@ test('the public record is reachable in context and service selection stays uncl
   assert.doesNotMatch(root, /<TrustRecordLine/);
   assert.match(readFileSync('app/yeongnyangi/_components/NightHero.tsx', 'utf8'), /<TrustRecordLine variant="short"/);
   const shell = renderYehwaHome([]);
-  assert.ok(shell.includes('href="#homeFinder"'));
+  assert.ok(shell.includes('class="gk-cta gk-cta--block yh-hero-cta"'));
   assert.ok(!shell.includes(trustRecordCopy.full));
   assert.ok(readFileSync('app/components/conversion/TrustRecordLine.tsx', 'utf8').includes('trustRecordCopy.publicLink'));
 });

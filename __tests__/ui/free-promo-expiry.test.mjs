@@ -13,6 +13,7 @@ import { FEATURE_KEY_PRICE_TABLE, UNLOCK_PRODUCT_BY_FEATURE_KEY } from '../../wo
 import { FREE_PROMO, FREE_PROMO_GROUPS, freePromoItemIsFree, freePromoItemStaysFree } from '../../lib/marketing/free-promo.mjs';
 import { expiredFortuneOffers, renderFreePromoShellBanner } from '../../lib/marketing/free-promo-shell.mjs';
 import { renderPassBenefits } from '../../lib/marketing/pass-benefits.mjs';
+import { renderServiceCard } from '../../lib/marketing/yehwa-home.mjs';
 
 const cutoff = Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT);
 const read = path => readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
@@ -48,7 +49,8 @@ test('the same built shell changes at KST midnight, including a resumed tab and 
     <button class="tarot-tile" data-feature-key="tarot-year-fortune" data-coin-cost="0"><span class="tarot-tile__coin-badge" data-cd-price-key="tarot-year-fortune" data-key="home.concernPick.price.free" data-price-krw="0">무료</span></button>
     <a class="cd-picker-main" data-cd-promo-key="animal-destiny-unlock" data-cd-price-free="true"><span class="cd-sig-card__price">무료</span></a>
     <a class="cd-picker-main" data-cd-promo-key="fun.quantumLotto.ritualReport"><span class="cd-sig-card__price">무료</span></a>
-    <a class="cd-picker-main" data-cd-promo-key="flower-fc" data-cd-price-free="true"><span class="cd-sig-card__price">무료</span></a>`;
+    <a class="cd-picker-main" data-cd-promo-key="flower-fc" data-cd-price-free="true"><span class="cd-sig-card__price">무료</span></a>`
+    + renderServiceCard({ id:'royal-tea-oracle', name:'로열 티 오라클', featureKey:'royal-tea-oracle', price:'3,000원', href:'/royal-tea-oracle/' });
   const dom = new JSDOM(html, { runScripts: 'outside-only', url:'http://localhost/' });
   const { window } = dom;
   const { document } = window;
@@ -102,6 +104,11 @@ test('the same built shell changes at KST midnight, including a resumed tab and 
     assert.equal(document.querySelector('[data-cd-promo-key="animal-destiny-unlock"] span').textContent, '라이트 사주 풀이');
     assert.equal(document.querySelector('[data-cd-promo-key="fun.quantumLotto.ritualReport"] span').textContent, '내 결과 다시 보기');
     assert.equal(document.querySelector('[data-cd-promo-key="flower-fc"] span').textContent, '무료');
+    // 홈 gk 카드(renderServiceCard)의 무료 배지도 같은 자정에 실제 가격으로 돌아간다.
+    const gkCard = document.querySelector('a.gk-card[data-cd-promo-key="royal-tea-oracle"]');
+    assert.equal(gkCard.hasAttribute('data-cd-price-free'), false);
+    assert.equal(gkCard.querySelector('.gk-card__badge--free'), null);
+    assert.equal(gkCard.querySelector('.gk-card__price').textContent, FEATURE_KEY_PRICE_TABLE['royal-tea-oracle'].amountKRW.toLocaleString('ko-KR') + '원');
     assert.equal(comparison.querySelector('[data-pass-period="after"]').hidden, false);
     assert.equal(comparison.querySelector('[data-pass-period="during"]').hidden, true);
     window.__cdPlayDisplayPrice = { isApp:()=>true, label:()=> 'Play 가격 확인 중', refresh() {} };

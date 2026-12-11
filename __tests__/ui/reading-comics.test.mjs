@@ -40,7 +40,8 @@ test('home basic contents match the published guides and links', async () => {
   const {window} = new JSDOM(await readFile('index.html','utf8'));
   try {
     for (const [id,story] of Object.entries(basicFortuneStories)) {
-      const tile = window.document.querySelector('[data-deck-basic="' + id + '"]');
+      // 2026-12-11 홈 재구성: 카드(<a data-deck-basic>) 아래 접힌 장 목록이 같은 항목(<li>)에 있다.
+      const tile = window.document.querySelector('[data-deck-basic="' + id + '"]').closest('li');
       assert.equal(tile.querySelector('summary').textContent, '볼 수 있는 풀이');
       const links = [...tile.querySelectorAll('details ol a')];
       assert.deepEqual(links.map(link => link.lastElementChild.textContent),story.chapters);

@@ -2724,6 +2724,47 @@
         "3": "요즘의 일과 관계",
         "4": "열두 달의 흐름"
       }
+    },
+    "gk": {
+      "heroLead": "생일만 알려 주면, 연이가 내 운세를 쉽고 재밌게 풀어줘요.",
+      "heroCta": "무료로 내 사주 보기",
+      "catsTitle": "카테고리로 찾기",
+      "cat": {
+        "today": "오늘의 운세",
+        "love": "연애·궁합",
+        "work": "재물·일",
+        "flow": "인생 흐름",
+        "self": "나·마음",
+        "ask": "질문·타로·신탁",
+        "family": "가족·생활"
+      },
+      "catAll": "전체 보기",
+      "catDesc": {
+        "today": "오늘 하루, 가볍게 뽑아 봐요",
+        "love": "그 사람 마음과 우리 궁합이 궁금할 때",
+        "work": "돈과 일, 다음 한 걸음이 고민될 때",
+        "flow": "올해와 앞으로, 내 인생의 큰 그림",
+        "self": "나는 어떤 사람일까? 마음 들여다보기",
+        "ask": "궁금한 거 하나, 카드와 신탁에게 물어봐요",
+        "family": "우리 아이와 반려동물 이야기"
+      },
+      "seeAll": "전체 보기",
+      "todayKicker": "오늘",
+      "startTitle": "무료로 바로 시작",
+      "startDesc": "오늘 운세와 여섯 가지 점, 먼저 무료로 봐요",
+      "questionsTitle": "이런 게 궁금해요",
+      "featuredDesc": "연이와 마스터들이 한 권의 책처럼 꼼꼼히 풀어줘요",
+      "mineTitle": "내 공간",
+      "storiesTitle": "이야기",
+      "storiesDesc": "웹툰과 노래로 운세를 쉽게 만나요",
+      "webtoonTitle": "웹툰으로 배우는 여섯 가지 운세",
+      "trustLabel": "후기와 이용 안내",
+      "svcName": {
+        "stonehengeRune": "스톤헨지 룬",
+        "careerCards": "이직 운명의 카드",
+        "sukuyoNakshatra": "숙요·나크샤트라 통합 상담",
+        "celestialHarmony": "천체의 선율"
+      }
     }
   },
   "footer": {

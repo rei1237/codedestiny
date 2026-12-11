@@ -60,7 +60,7 @@ test('흑월의 미리보기는 결제 전 공개 목차이며 단일 진입과 
   assert.deepEqual([...preview.querySelectorAll('ol li strong')].map(x => x.textContent), ['타고난 성향', '월별 흐름', '주제별 대응', '다음 선택']);
   assert.equal(preview.querySelectorAll('a, button, [onclick]').length, 0);
   assert.equal(paid.querySelectorAll('.yh-chapter-preview').length, 1);
-  assert.equal(paid.querySelector('.cd-picker-main').getAttribute('href'), heukwol.href);
+  assert.equal(paid.querySelector('a.gk-card').getAttribute('href'), heukwol.href);
   assert.equal(paid.querySelector('[data-cd-play-price]').textContent, heukwol.price);
   const source = read('worker/lib/heukwol-report.js');
   const sourceKeys = ["key:'temperament'", "key:`month-", "key:'money'", "key:'alternatives'"];

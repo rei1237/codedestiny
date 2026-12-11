@@ -12,8 +12,9 @@ test('service chooser retains two real doors without service-home or affiliate c
   assert.match(source, /<LegacyHomeEntry\s*\/>/);
   assert.doesNotMatch(source, /RecommendationFooter|<HomeMusicVideo|<YehwaHome|<ConsultationDiscovery|styles.bottomNav|buildFaqPageJsonLd/);
 });
+// 2026-12-11 홈 재구성(설계 B): 히어로 → 카테고리 → 오늘·무료 → 내 공간 → 대표 상담 → 카테고리 섹션 → 이야기 → 후기·도움·이용권 → 디렉터리.
 test('service home owns discovery, passes, saved results, help and the open film in order', () => {
-  const selectors = ['.yh-hero','.yh-finder','.yh-featured-grid','.yh-more-consults','#cdhPass','.cd-help-entry','#cdhMoonlightMv','.yh-story-entry','.yh-library'];
+  const selectors = ['.yh-hero','.gk-home-cats','#cdhStart','.gk-home-mine','#cdSignatureConsult','.yh-featured-grid','.yh-more-consults','#homeServices','.gk-home-stories','.yh-story-entry','.yh-library','#cdhMoonlightMv','.cd-help-entry','#cdhPass','.yh-footer-directory'];
   const nodes = selectors.map(selector => {
     assert.equal(doc.querySelectorAll(selector).length, 1, selector);
     return doc.querySelector(selector);
@@ -22,6 +23,9 @@ test('service home owns discovery, passes, saved results, help and the open film
   assert.equal(doc.querySelector('#cdhMoonlightMv').closest('details'), null);
   assert.equal(doc.querySelector('#cdhMoonlightMv video').autoplay, false);
   assert.equal(doc.querySelectorAll('.yh-featured-grid > article').length, 4);
+  assert.equal(doc.querySelectorAll('#cdHomeFunnel .gk-cta').length, 1, 'one gold primary action on the home');
+  assert.equal(doc.querySelectorAll('.gk-home-cats__tile[href^="#services/"]').length, 7, 'seven category shortcuts');
+  for (const card of doc.querySelectorAll('.gk-home-cat .gk-card')) assert.ok(card.tagName === 'A' && card.getAttribute('href'), 'category cards are crawlable links');
   for (const href of ['/records/','/yeongnyangi/library/']) assert.ok(doc.querySelector(`#myGardenRecords a[href="${href}"]`));
   assert.ok(doc.querySelector('#cdAllFortunesSearch'));
   assert.ok(doc.querySelector('[data-yh-guide] img[data-yh-portrait-src="/assets/yeoni/atelier/talking-pig.webp"]:not([src])'));

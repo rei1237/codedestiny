@@ -76,7 +76,7 @@ if (raw.includes('id="cdHomeFunnel"')) {
   const { JSDOM } = await import('jsdom');
   const sharp = (await import('sharp')).default;
   const start = raw.indexOf('<div class="yh-hero yh-entry-scene"');
-  const scene = raw.slice(start, raw.indexOf('<section class="yh-finder"', start));
+  const scene = raw.slice(start, raw.indexOf('<nav class="gk-home-band gk-home-cats"', start));
   const loader = readFileSync(resolve(root, 'js/core/home-yeoni-portrait.js'), 'utf8');
   // Verify both actual randomized forms and the responsive candidate dimensions.
   for (const [random, form] of [[0.2, 'human'], [0.8, 'pig']]) {

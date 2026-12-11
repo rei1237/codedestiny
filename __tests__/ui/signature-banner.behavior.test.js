@@ -8,7 +8,7 @@ test('대표 상담은 첫 렌더부터 네 장 모두 직접 선택할 수 있�
   try {
     const section = dom.window.document.getElementById('cdSignatureConsult');
     const cards = [...section.querySelectorAll('.yh-featured-grid > article[data-picker-featured]')];
-    assert.deepEqual(cards.map(card => card.querySelector('.cd-picker-main').dataset.featureKey), [
+    assert.deepEqual(cards.map(card => card.querySelector('a.gk-card').dataset.featureKey), [
       'new-year-ai-consultation', 'love-secret-ai-consultation', 'heukwol-warning-consultation', 'life-book-ai-consultation',
     ]);
     const comics = [
@@ -25,7 +25,7 @@ test('대표 상담은 첫 렌더부터 네 장 모두 직접 선택할 수 있�
       assert.match(comic.textContent, /웹툰으로 알아보기/);
       assert.equal(comic.parentElement.closest('a, button, summary'), null);
       assert.equal(card.closest('[hidden], [inert], details'), null);
-      assert.ok(card.querySelector('a.cd-picker-main[href]'));
+      assert.ok(card.querySelector('a.gk-card[href]'));
       assert.ok(card.querySelector('img[width][height]'));
     }
     assert.equal(section.querySelector('[data-sig-banner]'), null);

@@ -19,7 +19,8 @@ export function verifyNeoEducationPresentation({ page, client, homeHtml, product
     "'신규 판매 준비 중'", 'NEO_EDUCATION_SAMPLE_NOTICE', 'NEO_EDUCATION_SAMPLE_REPORT']) {
     if (!client?.includes(token)) errors.push(`전용 상담의 준비 상태·구매 차단 연결 누락: ${token}`);
   }
-  const card = homeHtml?.match(/<article\b[^>]*\bdata-neo-education-entry\b[^>]*>[\s\S]*?<\/article>/)?.[0] || '';
+  // 홈 대표 상담 줄의 추가 카드는 <div> 항목이다(2026-12-11 홈 재구성). 예전 <article> 도 받는다.
+  const card = homeHtml?.match(/<(article|div)\b[^>]*\bdata-neo-education-entry\b[^>]*>[\s\S]*?<\/\1>/)?.[0] || '';
   for (const token of [`href="${product?.path}"`, product?.title,
     `${settings?.priceKRW?.toLocaleString('ko-KR')}원 · 판매 준비 중`]) {
     if (!token || !card.includes(token)) errors.push('홈 진입점의 상품 이름·경로·가격·준비 상태가 일치하지 않습니다.');

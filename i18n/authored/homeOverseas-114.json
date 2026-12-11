@@ -1,0 +1,22 @@
+{
+  "home.gk.svcName.stonehengeRune": {
+    "ko": "스톤헨지 룬", "en": "Stonehenge Runes", "ja": "ストーンヘンジ・ルーン", "zh-CN": "巨石阵符文", "zh-TW": "巨石陣符文",
+    "vi": "Stonehenge Runes", "hi": "Stonehenge Runes", "es": "Stonehenge Runes", "fr": "Stonehenge Runes",
+    "de": "Stonehenge Runes", "nl": "Stonehenge Runes", "ms": "Stonehenge Runes"
+  },
+  "home.gk.svcName.careerCards": {
+    "ko": "이직 운명의 카드", "en": "Career Move Cards", "ja": "転職運命カード", "zh-CN": "转职命运卡", "zh-TW": "轉職命運卡",
+    "vi": "Career Move Cards", "hi": "Career Move Cards", "es": "Career Move Cards", "fr": "Career Move Cards",
+    "de": "Career Move Cards", "nl": "Career Move Cards", "ms": "Career Move Cards"
+  },
+  "home.gk.svcName.sukuyoNakshatra": {
+    "ko": "숙요·나크샤트라 통합 상담", "en": "Sukuyo & Nakshatra Combined Reading", "ja": "宿曜・ナクシャトラ統合鑑定", "zh-CN": "宿曜·纳沙特拉综合咨询", "zh-TW": "宿曜·納沙特拉綜合諮詢",
+    "vi": "Sukuyo & Nakshatra Combined Reading", "hi": "Sukuyo & Nakshatra Combined Reading", "es": "Sukuyo & Nakshatra Combined Reading", "fr": "Sukuyo & Nakshatra Combined Reading",
+    "de": "Sukuyo & Nakshatra Combined Reading", "nl": "Sukuyo & Nakshatra Combined Reading", "ms": "Sukuyo & Nakshatra Combined Reading"
+  },
+  "home.gk.svcName.celestialHarmony": {
+    "ko": "천체의 선율", "en": "Celestial Harmony", "ja": "天体の旋律", "zh-CN": "天体之旋律", "zh-TW": "天體之旋律",
+    "vi": "Celestial Harmony", "hi": "Celestial Harmony", "es": "Celestial Harmony", "fr": "Celestial Harmony",
+    "de": "Celestial Harmony", "nl": "Celestial Harmony", "ms": "Celestial Harmony"
+  }
+}

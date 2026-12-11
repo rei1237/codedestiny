@@ -94,7 +94,8 @@ test('failed results stay undelivered and owner cancellation clears the verified
 
 test('signature tile links to the beauty page and shows the open price without starting checkout on the home', async () => {
   const document = await readFile(new URL('../../public/ggulggul/index.html', import.meta.url), 'utf8');
-  const tile = document.match(/<article[^>]*data-yeoni-beauty-entry>[\s\S]*?<\/article>/)?.[0] ?? '';
+  // 2026-12-11 홈 재구성: 대표 상담 4개(<article>) 옆 추가 카드는 <div> 항목이다.
+  const tile = document.match(/<(article|div)\b[^>]*data-yeoni-beauty-entry>[\s\S]*?<\/\1>/)?.[0] ?? '';
   assert.match(tile, /href="\/yeoni-beauty\/"/);
   assert.match(tile, /moonlit-beauty-yeoni-v1-360\.webp 360w/);
   assert.match(tile, /moonlit-beauty-yeoni-v1-720\.webp 720w/);

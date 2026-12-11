@@ -2875,6 +2875,47 @@
         "3": "Công việc và quan hệ hiện tại",
         "4": "Mười hai tháng tiếp theo"
       }
+    },
+    "gk": {
+      "heroLead": "Tell us your birthday and Yeoni explains your fortune in a fun, easy way.",
+      "heroCta": "See my birth chart for free",
+      "catsTitle": "Browse by category",
+      "cat": {
+        "today": "Today",
+        "love": "Love & match",
+        "work": "Money & work",
+        "flow": "Life path",
+        "self": "Me & mind",
+        "ask": "Ask, tarot & oracles",
+        "family": "Family & life"
+      },
+      "catAll": "See all",
+      "catDesc": {
+        "today": "Draw a quick look at your day",
+        "love": "When you wonder how they feel and how well you match",
+        "work": "When money or work has you thinking about your next step",
+        "flow": "This year and beyond: the big picture of your life",
+        "self": "What kind of person am I? A look inside",
+        "ask": "Ask one question to the cards and oracles",
+        "family": "For your child and your pet"
+      },
+      "seeAll": "See all",
+      "todayKicker": "Today",
+      "startTitle": "Start free",
+      "startDesc": "Try today's fortune and six readings for free first",
+      "questionsTitle": "People also ask",
+      "featuredDesc": "Yeoni and the masters explain it carefully, like a whole book",
+      "mineTitle": "My space",
+      "storiesTitle": "Stories",
+      "storiesDesc": "Meet fortune-telling through webtoons and songs",
+      "webtoonTitle": "Learn six readings through webtoons",
+      "trustLabel": "Reviews and help",
+      "svcName": {
+        "stonehengeRune": "Stonehenge Runes",
+        "careerCards": "Career Move Cards",
+        "sukuyoNakshatra": "Sukuyo & Nakshatra Combined Reading",
+        "celestialHarmony": "Celestial Harmony"
+      }
     }
   },
   "terms": {

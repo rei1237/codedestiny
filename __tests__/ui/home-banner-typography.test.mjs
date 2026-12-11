@@ -6,7 +6,7 @@ import postcss from 'postcss';
 import { renderYehwaHome } from '../../lib/marketing/yehwa-home.mjs';
 
 const html = readFileSync('index.html', 'utf8');
-const hero = html.slice(html.indexOf('<div class="yh-hero yh-entry-scene"'), html.indexOf('<section class="yh-finder"'));
+const hero = html.slice(html.indexOf('<div class="yh-hero yh-entry-scene"'), html.indexOf('<nav class="gk-home-band gk-home-cats"'));
 const document = new JSDOM(hero).window.document;
 const css = postcss.parse(readFileSync('styles/yehwa-home.css', 'utf8'));
 const declarations = selector => {
@@ -15,18 +15,21 @@ const declarations = selector => {
   return result;
 };
 
-test('the welcome area links directly to the finder without a loading gate', () => {
+// 2026-12-11 홈 재구성(설계 B): 히어로의 유일한 골드 행동은 "무료로 내 사주 보기"이고, 예전 홈 무료 카드(natal)와 같은 목적지로 간다.
+test('the welcome area starts the free saju directly without a loading gate', () => {
   assert.equal(document.querySelector('#cdhTitle').textContent.replace(/\s/g,''), '오늘은어떤이야기가궁금하세요?');
-  const cta = document.querySelector('.yh-finder-cta');
-  assert.equal(cta.getAttribute('href'), '#homeFinder');
-  assert.equal(cta.textContent.trim(), '나에게 맞는 상담 찾기');
-  assert.ok(cta.classList.contains('cd-yehwa-button--primary'));
+  const cta = document.querySelector('.yh-hero-cta');
+  assert.equal(cta.getAttribute('href'), '/ggulggul/?action=cdOneStepFreeSajuEntry&section=sajuCard');
+  assert.equal(cta.dataset.action, 'cdOneStepFreeSajuEntry');
+  assert.equal(cta.textContent.trim(), '무료로 내 사주 보기');
+  assert.ok(cta.classList.contains('gk-cta'));
 });
 
-test('the finder action uses a paired foreground and background even after the link has been visited', () => {
-  const rules = declarations(/a\.yh-finder-cta.*:visited/s);
-  assert.ok(rules.some(rule => rule.color?.includes('--cd-cta-primary-ink') && rule.background?.includes('--cd-cta-primary-bg')));
-  assert.ok(declarations('.yh-greeting .yh-finder-cta span').some(rule => rule.color === 'inherit'));
+test('the hero action keeps its paired ink even after the link has been visited', () => {
+  const home = postcss.parse(readFileSync('styles/home-funnel.css', 'utf8'));
+  const rules = [];
+  home.walkRules(/\.yh-hero-cta:visited/, rule => rules.push(Object.fromEntries(rule.nodes.filter(node => node.type === 'decl').map(node => [node.prop, node.value]))));
+  assert.ok(rules.some(rule => rule.color === 'var(--gk-cta-ink)'));
 });
 
 test('each visit selects one correctly sized original character with a static fallback', () => {
@@ -80,7 +83,6 @@ test('banner typography and layout stay fluid instead of clipping enlarged or tr
 
 test('the welcome action remains available without catalog data or character frames', () => {
   const rendered = new JSDOM(renderYehwaHome([])).window.document;
-  const link = rendered.querySelector('.yh-finder-cta');
-  assert.equal(link.getAttribute('href'), '#homeFinder');
-  assert.ok(rendered.querySelector(link.getAttribute('href')));
+  const link = rendered.querySelector('.yh-hero-cta');
+  assert.match(link.getAttribute('href'), /^\/ggulggul\/\?action=cdOneStepFreeSajuEntry/);
 });

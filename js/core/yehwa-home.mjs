@@ -183,10 +183,14 @@ export function mountYehwaHome(root) {
   root.dataset.yhMounted = 'true';
   const controller = new root.ownerDocument.defaultView.AbortController();
   mountFeaturedCarousel(root, controller.signal);
+  // 2026-12-11 홈 재구성: 대표 상담(#cdSignatureConsult)·카테고리 섹션(#homeServices)은 히어로 섹션 밖 형제다.
+  // 고민 피커·안내 투어는 홈 퍼널 전체(scope)에서 찾고, 계측은 홈 표면([data-yh-home]·[data-yh-surface])에서만 한다.
+  const scope = root.closest('#cdHomeFunnel') || root;
+  const surfaces = [root, ...scope.querySelectorAll('[data-yh-surface]')];
   const guide = root.querySelector('[data-yh-guide]');
-  const start = root.querySelector('[data-yh-start]');
+  const start = scope.querySelector('[data-yh-start]');
   const desktop = root.ownerDocument.defaultView.matchMedia('(min-width:700px)');
-  const concerns = root.querySelector('.yh-find');
+  const concerns = scope.querySelector('.yh-find');
   const menu = root.closest('#cdHomeFunnel')?.querySelector('.yh-menu');
   const shell = root.closest('#cdHomeFunnel');
   const secondary = shell?.querySelectorAll('.yh-secondary') || [];
@@ -214,12 +218,12 @@ export function mountYehwaHome(root) {
   ];
   function close() {
     guide.hidden = true;
-    root.querySelectorAll('[data-yh-highlight]').forEach(node => node.removeAttribute('data-yh-highlight'));
+    scope.querySelectorAll('[data-yh-highlight]').forEach(node => node.removeAttribute('data-yh-highlight'));
     start.focus({ preventScroll: true });
   }
   function show() {
-    root.querySelectorAll('[data-yh-highlight]').forEach(node => node.removeAttribute('data-yh-highlight'));
-    const target = step > 0 ? root.querySelector('[data-picker-card]:not([hidden]) .cd-picker-main') : root.querySelector(`[data-yh-target="${step}"]`);
+    scope.querySelectorAll('[data-yh-highlight]').forEach(node => node.removeAttribute('data-yh-highlight'));
+    const target = step > 0 ? scope.querySelector('[data-picker-card]:not([hidden]) .cd-picker-main') : scope.querySelector(`[data-yh-target="${step}"]`);
     if (!target || target.hidden) { close(); return; }
     target.setAttribute('data-yh-highlight', '');
     target.after(guide);
@@ -245,15 +249,15 @@ export function mountYehwaHome(root) {
     const availableBottom = cookiePanel ? Math.min(window.innerHeight - 80, cookiePanel.getBoundingClientRect().top) : window.innerHeight - 80;
     if (rect.bottom > availableBottom || rect.top < 0) guide.scrollIntoView({block:'start',behavior:'instant'});
   }
-  root.addEventListener('click', event => {
+  scope.addEventListener('click', event => {
     const serviceLink = event.target.closest('a[data-cd-service-id],a[data-picker-service-id]');
-    if (serviceLink && root.contains(serviceLink)) {
+    if (serviceLink && surfaces.some(surface => surface.contains(serviceLink))) {
       root.ownerDocument.defaultView.cdTrackDiscovery?.('select_item', {
         itemId: serviceLink.dataset.cdServiceId || serviceLink.dataset.pickerServiceId, itemListId: 'home',
       });
     }
     const button = event.target.closest('button');
-    if (!button || !root.contains(button)) return;
+    if (!button || !scope.contains(button)) return;
     if (button.hasAttribute('data-yh-concern')) {
       selectConcern(button.dataset.yhConcern);
       if (!guide.hidden) show();
@@ -262,7 +266,7 @@ export function mountYehwaHome(root) {
     } else if (button.hasAttribute('data-picker-topic')) {
       selectConcern(selectedConcern, false, button.dataset.pickerTopic);
     } else if (button.hasAttribute('data-yh-start')) {
-      if (root.querySelector('#yhResults').hidden) root.querySelector('[data-yh-concern]').click();
+      if (scope.querySelector('#yhResults')?.hidden) scope.querySelector('[data-yh-concern]')?.click();
       step = 0;
       show();
     }
@@ -270,7 +274,7 @@ export function mountYehwaHome(root) {
     else if (button.hasAttribute('data-yh-next')) { if (++step === lines.length) close(); else show(); }
     else if (button.matches('[data-yh-close],[data-yh-skip]')) close();
   }, {signal:controller.signal});
-  root.addEventListener('keydown', event=>{if(event.key==='Escape'&&!guide.hidden){event.preventDefault();close();}}, {signal:controller.signal});
+  scope.addEventListener('keydown', event=>{if(event.key==='Escape'&&guide&&!guide.hidden){event.preventDefault();close();}}, {signal:controller.signal});
   if (menu) {
     menu.addEventListener('click', event => {
       if (!desktop.matches && event.target.closest('a[href^="#"]')) menu.open = false;
@@ -284,30 +288,31 @@ export function mountYehwaHome(root) {
   }
   let selectedConcern = 'love', selectedTopic = 'all';
   function selectConcern(value, expanded = false, topic = 'all') {
+    if (!scope.querySelector('[data-yh-concern]')) return;
     selectedConcern = value;
     selectedTopic = topic;
     let matches = 0;
-    root.querySelectorAll('[data-yh-concern]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.yhConcern === value)));
-    root.querySelectorAll('[data-picker-card]').forEach(card => {
+    scope.querySelectorAll('[data-yh-concern]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.yhConcern === value)));
+    scope.querySelectorAll('[data-picker-card]').forEach(card => {
       const match = (value === 'all' || card.dataset.pickerGroups.split(' ').includes(value)) && (topic === 'all' || card.dataset.pickerTopics.split(' ').includes(topic));
       card.hidden = !match || (!expanded && matches >= 3);
       if (match) matches++;
     });
-    const more = root.querySelector('[data-picker-more]');
+    const more = scope.querySelector('[data-picker-more]');
     more.hidden = matches <= 3;
     more.setAttribute('aria-expanded', String(expanded));
     const moreKey = 'home.typographyPicker.' + (expanded ? 'less' : 'more');
     more.setAttribute('data-cd-trans', moreKey);
     more.textContent = window.cdTranslate?.(moreKey, null, expanded ? '접기' : '관련 상담 더 보기') || (expanded ? '접기' : '관련 상담 더 보기');
-    root.querySelectorAll('[data-picker-topic]').forEach(button=>{
+    scope.querySelectorAll('[data-picker-topic]').forEach(button=>{
       button.hidden = button.dataset.pickerTopic !== 'all' && value !== 'all' && button.dataset.pickerTopicGroup !== value;
       button.setAttribute('aria-pressed', String(button.dataset.pickerTopic === topic));
     });
-    root.querySelector('[data-picker-topics]').hidden = ![...root.querySelectorAll('[data-picker-topic]:not([hidden])')].some(button=>button.dataset.pickerTopic !== 'all');
-    root.querySelector('[data-yh-selection]').textContent = root.querySelector('[data-yh-concern="' + value + '"]').textContent;
+    scope.querySelector('[data-picker-topics]').hidden = ![...scope.querySelectorAll('[data-picker-topic]:not([hidden])')].some(button=>button.dataset.pickerTopic !== 'all');
+    scope.querySelector('[data-yh-selection]').textContent = scope.querySelector('[data-yh-concern="' + value + '"]').textContent;
   }
-  root.querySelector('.cd-picker-tabs')?.addEventListener('keydown', event => {
-    const buttons = [...root.querySelectorAll('[data-yh-concern]')], index = buttons.indexOf(event.target);
+  scope.querySelector('.cd-picker-tabs')?.addEventListener('keydown', event => {
+    const buttons = [...scope.querySelectorAll('[data-yh-concern]')], index = buttons.indexOf(event.target);
     const next = event.key === 'ArrowRight' ? (index + 1) % buttons.length : event.key === 'ArrowLeft' ? (index + buttons.length - 1) % buttons.length : event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 : -1;
     if (index < 0 || next < 0) return;
     event.preventDefault(); selectConcern(buttons[next].dataset.yhConcern); buttons[next].focus({preventScroll:true});

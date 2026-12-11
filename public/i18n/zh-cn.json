@@ -2875,6 +2875,47 @@
         "3": "近期工作与关系",
         "4": "未来十二个月"
       }
+    },
+    "gk": {
+      "heroLead": "只要告诉我们生日，莲伊就用简单有趣的方式为你解读运势。",
+      "heroCta": "免费查看我的命盘",
+      "catsTitle": "按类别查找",
+      "cat": {
+        "today": "今日运势",
+        "love": "恋爱·合盘",
+        "work": "财运·工作",
+        "flow": "人生走向",
+        "self": "自我·内心",
+        "ask": "提问·塔罗·神谕",
+        "family": "家庭·生活"
+      },
+      "catAll": "查看全部",
+      "catDesc": {
+        "today": "轻松抽一签，看看今天",
+        "love": "想知道对方心意和你们合不合的时候",
+        "work": "为钱和工作的下一步犹豫的时候",
+        "flow": "今年和未来，你人生的大图景",
+        "self": "我是怎样的人？看看自己的内心",
+        "ask": "有一个疑问？问问卡牌和神谕",
+        "family": "关于孩子和宠物"
+      },
+      "seeAll": "查看全部",
+      "todayKicker": "今日",
+      "startTitle": "免费马上开始",
+      "startDesc": "今日运势和六种占卜，先免费看看",
+      "questionsTitle": "大家想知道",
+      "featuredDesc": "莲伊和大师们像写一本书一样细细为你解读",
+      "mineTitle": "我的空间",
+      "storiesTitle": "故事",
+      "storiesDesc": "通过网漫和歌曲轻松认识占卜",
+      "webtoonTitle": "用网漫了解六种占卜",
+      "trustLabel": "评价与使用指南",
+      "svcName": {
+        "stonehengeRune": "巨石阵符文",
+        "careerCards": "转职命运卡",
+        "sukuyoNakshatra": "宿曜·纳沙特拉综合咨询",
+        "celestialHarmony": "天体之旋律"
+      }
     }
   },
   "terms": {

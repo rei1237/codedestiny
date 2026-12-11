@@ -47,7 +47,7 @@ test('all 13 stories retain an existing service, art, three benefits and a dedic
     }
   }
   assert.ok(dom.window.document.querySelector('a[href="/ggulggul/#homeStoryTitle"]'));
-  assert.equal(dom.window.document.querySelectorAll('#cdSignatureConsult .cd-picker-main[data-cd-service-id][data-cd-popup-copy]').length,8);
+  assert.equal(dom.window.document.querySelectorAll('#cdSignatureConsult :is(.cd-picker-main, a.gk-card)[data-cd-service-id][data-cd-popup-copy]').length,8);
   assert.equal(dom.window.document.querySelectorAll('a a').length,0);
   dom.window.close();
 });

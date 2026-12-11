@@ -1790,3 +1790,232 @@ html.neo-mode #cdHomeFunnel .cdh-scene-art #honeypigLogo{box-shadow:none!importa
  .cdh-promo__groups {grid-template-columns:1fr;gap:12px;}
 }
 @media(prefers-reduced-motion:reduce){.cdh-promo__card{transition:none;}.cdh-promo__card:hover{transform:none;}}
+
+/* ── 2026-12-11 꿀꿀 홈 재구성(설계 B) 배치 ─────────────────────────────────────────
+   카드·칩·섹션 머리·CTA 모양은 styles/ggulggul-kit.css(gk-)가 정하고, 여기는 홈 배치만 둔다.
+   값은 --cd-*·--gk-* 토큰만 쓴다(새 색 리터럴·!important 없음). 옛 규칙 정리는 8단계에서 따로 한다. */
+#cdHomeFunnel .gk-home-band {
+  box-sizing: border-box;
+  width: min(100% - 2 * var(--cd-sp-md), 1120px);
+  margin: var(--cd-sp-xl) auto 0;
+}
+/* .yh-home 은 1152px 이상에서만 스스로 1120px 상자다. 그보다 좁으면(모바일은 화면 끝까지) 다른 띠와 같은 안쪽 여백을 쓴다 */
+@media (min-width: 1152px) { #cdHomeFunnel .yh-home > .gk-home-band { width: 100%; } }
+#cdHomeFunnel .yh-greeting .yh-hero-cta,
+#cdHomeFunnel .yh-greeting .yh-hero-cta:visited {
+  margin-top: var(--cd-sp-md);
+  color: var(--gk-cta-ink);
+  text-decoration: none;
+}
+
+/* 3 카테고리 바로가기: 모바일 4×2, 넓은 화면 8칸 한 줄 */
+#cdHomeFunnel .gk-home-cats { margin-top: var(--cd-sp-md); }
+#cdHomeFunnel .gk-home-cats__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--cd-sp-sm) var(--cd-sp-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#cdHomeFunnel .gk-home-cats__tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--cd-sp-xs);
+  box-sizing: border-box;
+  min-height: var(--gk-tap-min);
+  padding: 2px;
+  border-radius: var(--cd-r-control);
+  color: var(--gk-ink-title);
+  font-family: var(--font-body);
+  font-size: var(--cd-t-caption);
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+#cdHomeFunnel .gk-home-cats__icon {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--gk-card-line);
+  border-radius: var(--cd-r-md);
+  background: var(--gk-surface-card);
+  box-shadow: var(--cd-shade-1);
+  color: var(--gk-ink-accent);
+}
+#cdHomeFunnel .gk-home-cats__all .gk-home-cats__icon { background: var(--gk-accent-tint); border-color: transparent; }
+#cdHomeFunnel .gk-home-cats__tile:focus-visible { outline: 2px solid var(--gk-ring); outline-offset: 2px; }
+@media (hover: hover) {
+  #cdHomeFunnel .gk-home-cats__tile:hover .gk-home-cats__icon { border-color: var(--gk-line-hover); box-shadow: var(--cd-glow); }
+}
+@media (min-width: 768px) {
+  #cdHomeFunnel .gk-home-cats__grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  #cdHomeFunnel .gk-home-cats__tile { font-size: var(--cd-t-body); }
+}
+
+/* 가로 레일(4 오늘·무료, 6 대표 상담, 9 웹툰): 모바일은 화면 끝까지 밀어 넘기고, 넓은 화면은 한 줄에 다 보인다 */
+#cdHomeFunnel .gk-rail {
+  grid-template-columns: none;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(9.5rem, 42%);
+  gap: var(--cd-sp-sm);
+  margin: 0 calc(var(--cd-sp-md) * -1);
+  padding: 2px var(--cd-sp-md) var(--cd-sp-xs);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--cd-sp-md);
+  scrollbar-width: none;
+  list-style: none;
+}
+#cdHomeFunnel .gk-rail::-webkit-scrollbar { display: none; }
+#cdHomeFunnel .gk-rail > * {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cd-sp-xs);
+  min-width: 0;
+  margin: 0;
+  scroll-snap-align: start;
+}
+#cdHomeFunnel .gk-rail > * > .gk-card { flex: 1 0 auto; }
+#cdHomeFunnel .gk-rail--feature { grid-auto-columns: minmax(12.5rem, 64%); }
+@media (min-width: 768px) {
+  #cdHomeFunnel .gk-rail { grid-auto-columns: minmax(9.5rem, 1fr); margin-inline: 0; padding-inline: 0; }
+  #cdHomeFunnel .gk-rail--feature { grid-auto-columns: minmax(13rem, calc((100% - 3 * var(--cd-sp-sm)) / 4)); }
+}
+
+/* 5 내 공간: 이용권·출석·홈 화면 추가 중 보이는 것이 하나도 없으면 섹션째 숨긴다 */
+#cdHomeFunnel .gk-home-mine { display: grid; gap: var(--cd-sp-sm); }
+#cdHomeFunnel .gk-home-mine:not(:has(> :is(section, aside, div):not([hidden]))) { display: none; }
+
+/* 6 대표 상담: 카드 아래 보조 행동(목차·웹툰)은 카드 폭을 따른다 */
+#cdHomeFunnel .gk-home-featured__item > .yh-featured-actions { margin: 0; }
+
+/* 8 카테고리 섹션 */
+#cdHomeFunnel .gk-home-sections { display: grid; gap: var(--cd-sp-xl); }
+#cdHomeFunnel .gk-home-cat { scroll-margin-top: var(--cd-sp-xl); }
+#cdHomeFunnel .gk-home-cat .gk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 768px) {
+  #cdHomeFunnel .gk-home-cat .gk-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+#cdHomeFunnel .gk-home-cat__questions { margin-top: var(--cd-sp-sm); }
+#cdHomeFunnel .gk-home-cat__questions-title {
+  margin: 0 0 2px;
+  color: var(--gk-ink-kicker);
+  font-family: var(--font-body);
+  font-size: var(--cd-t-caption);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+}
+#cdHomeFunnel .gk-home-cat__questions ul { display: grid; margin: 0; padding: 0; list-style: none; }
+#cdHomeFunnel .gk-home-cat__question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cd-sp-sm);
+  box-sizing: border-box;
+  min-height: var(--gk-tap-min);
+  padding: var(--cd-sp-xs) 2px;
+  border-bottom: 1px solid var(--gk-line);
+  color: var(--gk-ink-body);
+  font-family: var(--font-body);
+  font-size: max(14px, var(--cd-t-body));
+  font-weight: 600;
+  line-height: 1.45;
+  text-decoration: none;
+  word-break: keep-all;
+}
+#cdHomeFunnel .gk-home-cat__question::after {
+  content: "";
+  flex: none;
+  width: 0.42em;
+  height: 0.42em;
+  border: solid var(--gk-ink-accent);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+#cdHomeFunnel .gk-home-cat__question:focus-visible { outline: 2px solid var(--gk-ring); outline-offset: 2px; }
+@media (hover: hover) {
+  #cdHomeFunnel .gk-home-cat__question:hover { color: var(--gk-ink-accent); }
+}
+
+/* 9 이야기 · 10 후기·도움·이용권: 옛 블록은 그대로 두고 섹션 간격만 맞춘다 */
+#cdHomeFunnel .gk-home-stories,
+#cdHomeFunnel .gk-home-trust { display: grid; gap: var(--cd-sp-lg); }
+#cdHomeFunnel .gk-home-stories > .gk-section-head { margin-bottom: 0; }
+/* 9 이야기 카드 아래 '볼 수 있는 풀이': 가이드 장별 링크를 접힌 목록으로 둔다(카드 안에 링크를 겹치지 않는다) */
+/* 카드 줄(1행)과 목록 줄(2행)을 나눈다: 한 카드의 목록을 펼쳐도 옆 카드는 늘어나지 않고, 카드 높이는 서로 맞춘다 */
+#cdHomeFunnel .gk-home-stories .gk-rail { grid-template-rows: auto auto; align-items: start; }
+#cdHomeFunnel .gk-home-stories .gk-rail > .gk-home-stories__item { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: var(--cd-sp-xs); }
+#cdHomeFunnel .gk-home-stories .gk-rail > .gk-home-stories__item > .gk-card { align-self: stretch; }
+#cdHomeFunnel .gk-home-stories .gk-card__action { word-break: keep-all; } /* 좁은 카드에서 '알아보/기'처럼 한 글자만 넘어가지 않게 낱말 단위로 줄을 바꾼다 */
+#cdHomeFunnel .gk-home-stories__chapters { color: var(--gk-ink-body); font-family: var(--font-body); font-size: max(14px, var(--cd-t-body)); }
+#cdHomeFunnel .gk-home-stories__chapters > summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--gk-tap-min);
+  padding-inline: var(--cd-sp-xs);
+  color: var(--gk-ink-accent);
+  font-weight: 700;
+  cursor: pointer;
+}
+#cdHomeFunnel .gk-home-stories__chapters ol { margin: 0; padding: 0; list-style: none; }
+#cdHomeFunnel .gk-home-stories__chapters a {
+  display: flex;
+  align-items: center;
+  gap: var(--cd-sp-xs);
+  min-height: var(--gk-tap-min);
+  padding-inline: var(--cd-sp-xs);
+  border-top: 1px solid var(--gk-card-line);
+  color: var(--gk-ink-body);
+  line-height: 1.45;
+  text-decoration: none;
+}
+#cdHomeFunnel .gk-home-stories__chapters small { color: var(--gk-ink-muted); font-variant-numeric: tabular-nums; }
+#cdHomeFunnel .gk-home-stories__chapters :focus-visible { outline: 2px solid var(--gk-ink-accent); outline-offset: 2px; }
+#cdHomeFunnel .gk-home-stories__sub {
+  margin: 0 0 calc(var(--cd-sp-sm) * -1);
+  color: var(--gk-ink-title);
+  font-family: var(--font-body);
+  font-size: var(--cd-t-body);
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+/* 6 대표 상담 카드 아래 챕터·웹툰 버튼: 키트 글자색 세 단계(본문·보조·강조)만 쓴다.
+   네오 모드에서는 이 버튼 면이 밝은 종이 그대로라 키트의 밝은 글자를 쓰면 안 보인다 — 연이 모드에만 적용한다. */
+html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode) #cdHomeFunnel .gk-home-featured .yh-featured-actions :is(.yh-chapter-preview__toggle, .yh-webtoon-action) { color: var(--gk-ink-body); }
+html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode) #cdHomeFunnel .gk-home-featured .yh-featured-actions .yh-chapter-preview__toggle > small { color: var(--gk-ink-muted); }
+html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode) #cdHomeFunnel .gk-home-featured .yh-featured-actions .yh-webtoon-action svg,
+html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode) #cdHomeFunnel .gk-home-featured .yh-featured-actions .yh-webtoon-action span:last-child { color: var(--gk-ink-accent); }
+
+/* 1 히어로: 좁은 화면에서는 금색 CTA 가 그림 칸 아래 전체 폭 줄(grid-area cta, home-finder.css 의 히어로 격자)을 쓴다 — 긴 번역도 한 줄에 들어간다 */
+@media (max-width: 699px) {
+  #cdHomeFunnel .yh-home .yh-entry-scene .yh-hero-cta { grid-area: cta; justify-self: stretch; margin-top: var(--cd-sp-sm); }
+}
+
+/* 6 대표 상담: 옛 어두운 달빛 띠(#cdHomeFunnel #cdSignatureConsult 배경·전체 폭)는 키트 머리·카드 뒤에서 걷어낸다.
+   접힌 "고민별 상담 더 살펴보기"는 옛 .yh-home·.cd-choice 문맥 클래스를 그대로 달고(home-consultation-picker.mjs), 네오 모드에서만 열렸을 때 어두운 판을 준다(6단계에서 흡수). */
+#cdHomeFunnel #cdSignatureConsult.gk-home-featured { width: min(100% - 2 * var(--cd-sp-md), 1120px); margin-inline: auto; background: none; }
+:is(html.neo-mode, html[data-cd-theme="neo"], body.neo-mode) #cdHomeFunnel #cdSignatureConsult.gk-home-featured > .yh-more-consults[open] { padding: var(--cd-sp-sm); border-radius: var(--cd-r-section); background: var(--reading-card-stock); }
+
+/* 길잡이 투어: 연이 안내(.yh-guide)는 대표 상담 아래 고민 비교 옆으로 옮겨 가 .yh-home 밖에 놓이므로, yehwa-home.css 의 .yh-home 범위 규칙을 그대로 잇는다 */
+#cdHomeFunnel .yh-guide .yh-portrait img { display: block; width: 400%; min-width: 400%; height: 100%; max-width: none; object-fit: fill; }
+#cdHomeFunnel .yh-guide .yh-guide-head button { min-width: 44px; padding: 0; border: 0; font-size: 24px; }
+#cdHomeFunnel .yh-guide [data-yh-skip] { margin-right: auto; border: 0; padding-inline: 0; background: transparent; font-size: 14px; }
+#cdHomeFunnel .yh-guide [data-yh-next] { background: var(--cd-accent); color: var(--cd-bg); border-color: var(--cd-cta-hairline); }
+/* 대표 상담 머리도 다른 섹션 머리와 같은 키트 글꼴을 쓴다(옛 덱 제목의 #cdSignatureTitle 명조 규칙을 덮는다) */
+#cdHomeFunnel #cdSignatureTitle.gk-section-head__title { font-family: var(--font-display); }
+
+/* 키트 카드 그림은 칸(3:2, 대표 1:1)을 꽉 채운다 — 옛 img { height:auto } 규칙이 이겨서 그림 아래 빈 띠가 생기던 것을 막는다 */
+#cdHomeFunnel .gk-card__media > img { height: 100%; }

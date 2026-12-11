@@ -12,14 +12,14 @@ const {JSDOM}=require("jsdom");
 const homeDocument=new JSDOM(home).window.document;
 
 // Service discovery is ordered by the first-time visitor's tasks.
-const flow = ['.yh-hero', '.yh-finder', '#cdSignatureConsult', '.yh-featured-grid', '.yh-more-consults'].map(selector => homeDocument.querySelector(selector));
+// 2026-12-11 홈 재구성(설계 B): 히어로 → 카테고리 바로가기 → 대표 상담 → 접힌 고민별 상담.
+const flow = ['.yh-hero', '.gk-home-cats', '#cdSignatureConsult', '.yh-featured-grid', '.yh-more-consults'].map(selector => homeDocument.querySelector(selector));
 assert.ok(flow.every(Boolean), 'home exposes each discovery surface');
-for (let i = 1; i < flow.length; i++) assert.ok(flow[i - 1].compareDocumentPosition(flow[i]) & 4, 'hero, finder and featured consultations appear in order');
-// 첫 화면 검색과 기존 하단 전체 운세 버튼은 같은 검색을 여는 별도 진입점이다.
-for (const entryClass of ['cdh-all-cta__btn']) {
-  const entry = template.match(new RegExp(`<a class="${entryClass}"[^>]*>`))?.[0] || '';
-  assert.match(entry, /href="\/\?action=cdOpenAllFortunes" data-action="cdOpenAllFortunes"/, `${entryClass}는 기존 전체 운세 검색을 열어야 합니다`);
-}
+for (let i = 1; i < flow.length; i++) assert.ok(flow[i - 1].compareDocumentPosition(flow[i]) & 4, 'hero, categories and featured consultations appear in order');
+// 카테고리 바로가기의 '전체 보기'가 기존 전체 운세 검색(시트)을 연다.
+const allEntry = homeDocument.querySelector('.gk-home-cats__all');
+assert.equal(allEntry.getAttribute('href'), '/ggulggul/?action=cdOpenAllFortunes');
+assert.equal(allEntry.dataset.action, 'cdOpenAllFortunes', '전체 보기는 기존 전체 운세 검색을 열어야 합니다');
 assert.ok(homeDocument.querySelector('#cdConcernPick').closest('#cdSignatureConsult'), 'concern and consultation selection share one entry');
 // 나머지 입구는 홈에 펼치지 않고 모든 운세 시트 하나로 연다.
 for (const gone of ['id="cdhMore"', 'id="cdhServices"', 'id="cdhConcern"', 'id="cdhTodaySlot"', 'id="cdhFlowerTitle"', 'data-cdh-chemi', '{{fusionRecommendation}}', '{{lightRecommendations}}', '{{consultationDiscovery}}']) {
@@ -55,7 +55,7 @@ const heukwol=homeDocument.querySelector('[data-picker-featured] [data-cd-servic
 assert.ok(heukwol&&!heukwol.hidden&&!heukwol.closest('details'));
 assert.equal(heukwol.getAttribute('href'),'/heukwol/');
 assert.equal(heukwol.hasAttribute('data-pvw-paid'),false,'흑월은 자체 상세·입력 페이지로 이동하며 공용 미리보기 시트가 가로채지 않는다');
-assert.equal(heukwol.querySelector('.cd-sig-card__price').textContent,'50,000원');
+assert.equal(heukwol.querySelector('.gk-card__price').textContent,'50,000원');
 const signatureLetter=homeDocument.querySelector('[data-signature-letter]');
 assert.ok(signatureLetter,'대표 상담 달빛 편지를 찾지 못했습니다');
 assert.equal(signatureLetter.tagName,'DIALOG','대표 상담 편지는 실제 팝업 대화상자로 표시합니다');
@@ -84,43 +84,38 @@ assert.deepEqual(
 );
 assert.deepEqual([...signatureSection.matchAll(/data-cd-signature-id="([^"]+)"/g)].map(match => match[1]), ['fortune-chat', 'yeongnyangi-question']);
 assert.doesNotMatch(signatureSection,/data-sig-next|data-sig-pause/,'comparison does not move automatically');
-const featured = [...homeDocument.querySelectorAll('.yh-featured-grid [data-picker-featured] .cd-picker-main')];
+const featured = [...homeDocument.querySelectorAll('.yh-featured-grid [data-picker-featured] > a.gk-card')];
 assert.deepEqual(featured.map(link => link.dataset.cdServiceId), ['new-year-ai','love-secret-ai','heukwol','life-book-ai']);
-const basic = homeDocument.querySelector("#cdSignatureConsult [data-featured-carousel]");
+// 기본 여섯 체계의 웹툰 안내는 9번 '이야기' 섹션의 표준 카드 레일이다(예전 덱 '운세별' 카드).
+const basic = homeDocument.querySelector(".gk-home-stories");
 const registryEntries = JSON.parse(read("lib/marketing/yehwa-home.generated.json"));
 const basicIds = ["saju", "ziwei", "tarot", "sukuyo", "vedic", "astrology"];
-const covers = [...basic.querySelectorAll(".basic-fortune-cover")];
-assert.deepEqual(covers.map(a => a.getAttribute("href")), basicIds.map(id => id === "saju" ? registryEntries.find(row => row.id === id).href : "/" + id + "/guide/#story"));
+const covers = [...basic.querySelectorAll("a.gk-card[data-deck-basic]")];
+assert.deepEqual(covers.map(a => a.getAttribute("href")), basicIds.map(id => "/" + id + "/guide/#story"));
 assert.deepEqual(covers.map(a => a.querySelector("img").getAttribute("src")), basicIds.map(id => "/images/story-comics/basic-" + id + "/cover-320.webp"));
-assert.deepEqual([...basic.querySelectorAll(".basic-fortune-card [data-action]")].map(a => [a.getAttribute("href"),a.dataset.action]),
-  basicIds.map(id => {const row = registryEntries.find(s => s.id === id); return [row.href,row.action];}));
-assert.equal(homeDocument.querySelectorAll("[data-featured-carousel] .yh-featured-grid > article").length, 12);
-for (const id of basicIds) {
-  assert.equal(basic.querySelectorAll('[data-deck-basic="' + id + '"] .deck-chapters li a').length, 4, id);
-}
-assert.deepEqual([...basic.querySelectorAll('.deck-shortcuts a')].map(link => link.dataset.action),
-  basicIds.slice(0, 2).map(id => registryEntries.find(row => row.id === id).action));
-assert.deepEqual([...basic.querySelectorAll('[role="tab"]')].map(tab => tab.dataset.deckMode), ['featured', 'fortune', 'concern']);
-assert.ok(basic.querySelector("[data-deck-draw]"));
-assert.ok(homeDocument.querySelector("[data-slide-play]"));
+// 각 체계의 시작 입구는 4번 '무료로 바로 시작' 레일이 레지스트리 액션 그대로 연다.
+assert.deepEqual(basicIds.map(id => homeDocument.querySelector('#cdhStart a[data-cd-service-id="' + id + '"]')).map(a => [a.getAttribute("href"), a.dataset.action]),
+  basicIds.map(id => {const row = registryEntries.find(s => s.id === id); return [row.href, row.action];}));
+assert.equal(homeDocument.querySelectorAll(".yh-featured-grid > article").length, 4);
+assert.equal(homeDocument.querySelector("[data-featured-carousel]"), null, '대표 상담은 자동 넘김 덱이 아니라 가로 레일이다');
 // Chapter counts follow each report's own table of contents (aura v5 has ten chapters).
 for (const [id, chapters] of [["neo-education", 11], ["yeoni-beauty", 10]]) {
   const tile = homeDocument.querySelector("[data-" + id + "-entry]");
   assert.equal(tile.querySelectorAll(".yh-chapter-preview__titles li").length, chapters, id);
-  assert.equal(tile.querySelector(".cd-picker-story").getAttribute("href"), tile.querySelector(".cd-picker-main").getAttribute("href") + "#story");
+  assert.equal(tile.querySelector(".cd-picker-story").getAttribute("href"), tile.querySelector("a.gk-card").getAttribute("href") + "#story");
 }
 const neoEducation = homeDocument.querySelectorAll('.yh-featured-grid [data-neo-education-entry]');
 assert.equal(neoEducation.length, 1, '신규 교육 진입은 기존 대표 상담 네 장과 별개로 한 번만 표시합니다');
-assert.equal(neoEducation[0].querySelector('.cd-picker-main').getAttribute('href'), '/neo-education/');
+assert.equal(neoEducation[0].querySelector('a.gk-card').getAttribute('href'), '/neo-education/');
 assert.equal(neoEducation[0].querySelector('[data-pvw-paid]'), null, '판매 준비 상품은 공용 결제 미리보기를 열지 않습니다');
 assert.equal(homeDocument.querySelector('[data-sig-banner]'), null);
 for (const link of featured) {
-  assert.ok(link.querySelector('img') && link.querySelector('.cd-picker-action'));
+  assert.ok(link.querySelector('img') && link.querySelector('.gk-card__action'));
   assert.equal(link.dataset.cdPriceKey, link.dataset.featureKey);
   if (link.dataset.cdServiceId === 'heukwol') continue;
   const letter = signatureLetter.querySelector('[data-cd-service="' + link.dataset.cdServiceId + '"]');
   assert.equal(link.getAttribute('href'), letter.querySelector('.cd-consult-letter__action a').getAttribute('href'));
-  assert.equal(link.querySelector('.cd-sig-card__price').textContent, letter.querySelector('.cd-consult-letter__price').textContent);
+  assert.equal(link.querySelector('.gk-card__price').textContent, letter.querySelector('.cd-consult-letter__price').textContent);
   assert.equal(link.dataset.pvwPaid,'true');
 }
 assert.equal(signatureLetter.querySelector('[data-cd-service="life-book-ai"] .cd-consult-letter__price').textContent,'30,000원');
@@ -152,7 +147,7 @@ const afFilters = template.indexOf('id="cdAllFortunesMethodTitle"');
 const afResults = template.indexOf('id="cdAllFortunesResults"');
 assert.ok(afRoot > 0 && afSearch > afRoot && afFilters > afSearch && afExplore > afFilters && afResults > afExplore && afLink > afResults, 'search and filters precede optional exploration and results; the home link stays after results');
 assert.match(template, /<details class="cd-af__explore" data-cd-explore aria-labelledby="cdAllFortunesExploreTitle">/, 'space exploration is collapsed by default');
-assert.match(template.slice(afRoot, afSearch), /^id="cdAllFortunesRoot">\s*<div class="cd-af__search" role="search">\s*<input type="search"\s*$/, 'search is the first content element');
+assert.match(template.slice(afRoot, afSearch), /^id="cdAllFortunesRoot">\s*<div class="cd-af__search" id="homeFinder" role="search">\s*<input type="search"\s*$/, 'search is the first content element');
 assert.ok(template.includes('href="/ggulggul/#cdSignatureConsult" data-cd-af-signature'), 'signature link points at the home deck');
 
 console.log("[home-direct-feature-links] PASS");
