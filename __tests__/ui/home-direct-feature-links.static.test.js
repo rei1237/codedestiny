@@ -12,15 +12,18 @@ const {JSDOM}=require("jsdom");
 const homeDocument=new JSDOM(home).window.document;
 
 // Service discovery is ordered by the first-time visitor's tasks.
-// 2026-12-11 홈 재구성(설계 B): 히어로 → 카테고리 바로가기 → 대표 상담 → 접힌 고민별 상담.
-const flow = ['.yh-hero', '.gk-home-cats', '#cdSignatureConsult', '.yh-featured-grid', '.yh-more-consults'].map(selector => homeDocument.querySelector(selector));
+// 2026-12-11 홈 재구성(설계 B): 히어로 → 카테고리 바로가기 → 대표 상담. 접힌 고민별 상담은 6단계에서 카탈로그(#cdAllFortunesRoot) 결과 아래로 옮겼다.
+const flow = ['.yh-hero', '.gk-home-cats', '#cdSignatureConsult', '.yh-featured-grid'].map(selector => homeDocument.querySelector(selector));
+const concernFold = homeDocument.querySelector('#cdAllFortunesRoot > .yh-more-consults');
+assert.ok(concernFold && homeDocument.querySelector('#cdAllFortunesResults').compareDocumentPosition(concernFold) & 4, 'concern comparison lives in the catalog after its results');
+assert.equal(homeDocument.querySelectorAll('.yh-more-consults').length, 1, 'concern comparison is not duplicated');
 assert.ok(flow.every(Boolean), 'home exposes each discovery surface');
 for (let i = 1; i < flow.length; i++) assert.ok(flow[i - 1].compareDocumentPosition(flow[i]) & 4, 'hero, categories and featured consultations appear in order');
 // 카테고리 바로가기의 '전체 보기'가 기존 전체 운세 검색(시트)을 연다.
 const allEntry = homeDocument.querySelector('.gk-home-cats__all');
 assert.equal(allEntry.getAttribute('href'), '/ggulggul/?action=cdOpenAllFortunes');
 assert.equal(allEntry.dataset.action, 'cdOpenAllFortunes', '전체 보기는 기존 전체 운세 검색을 열어야 합니다');
-assert.ok(homeDocument.querySelector('#cdConcernPick').closest('#cdSignatureConsult'), 'concern and consultation selection share one entry');
+assert.ok(homeDocument.querySelector('#cdConcernPick').closest('#cdAllFortunesRoot'), 'concern selection belongs to the catalog (all fortunes) surface');
 // 나머지 입구는 홈에 펼치지 않고 모든 운세 시트 하나로 연다.
 for (const gone of ['id="cdhMore"', 'id="cdhServices"', 'id="cdhConcern"', 'id="cdhTodaySlot"', 'id="cdhFlowerTitle"', 'data-cdh-chemi', '{{fusionRecommendation}}', '{{lightRecommendations}}', '{{consultationDiscovery}}']) {
   assert.ok(!template.includes(gone), `${gone} 는 홈 흐름에서 빠졌습니다`);
@@ -69,21 +72,22 @@ assert.equal(signatureLetter.querySelectorAll('[data-signature-letter-dot]').len
 assert.equal(signatureLetter.querySelector('[data-signature-letter-position]').textContent,'1 / 7');
 
 const signatureSection = homeDocument.querySelector('#cdSignatureConsult')?.outerHTML || '';
-assert.ok(homeDocument.querySelector('#cdSignatureConsult #cdConcernPick'), 'Concern selection belongs to the consultation section');
+assert.ok(homeDocument.querySelector('#cdAllFortunesRoot #cdConcernPick'), 'Concern selection belongs to the catalog surface');
 assert.ok(homeDocument.querySelector('#cdhMoonlightMv'), 'Music video stays on the home');
 assert.equal(homeDocument.querySelector('#cdhMoonlightMv').closest('details'), null, 'Music video stays visible outside disclosures');
 assert.ok(homeDocument.querySelector('.cdh-story .cdh-story__card--music[href="/music/"]'), 'Playlist remains in the story disclosure');
 assert.equal(homeDocument.querySelectorAll('#cdhMoonlightMv').length, 1);
 assert.doesNotMatch(template, /음악으로 쉬어가기/);
 assert.ok(signatureSection, '대표 운명 상담 섹션을 찾지 못했습니다');
-assert.ok(homeDocument.querySelector('#cdSignatureConsult .cd-picker-links a[href="/consultation-samples/"]'),'complete sample guide remains');
+assert.ok(homeDocument.querySelector('#cdAllFortunesRoot .yh-more-consults .cd-picker-links a[href="/consultation-samples/"]'),'complete sample guide remains (catalog concern fold, 2026-12-11)');
 assert.deepEqual(
   [...homeDocument.querySelectorAll('#cdSigGrid [data-cd-service-id], .yh-featured-grid [data-cd-service-id]')].map(node => node.dataset.cdServiceId).sort(),
   ['heukwol', 'fortune-tea-house', 'life-book-ai', 'new-year-ai', 'love-secret-ai', 'neo-operation-room', 'master-love-codex'].sort(),
   '목록과 대표 상담에서 각 상품을 한 번씩 유지합니다',
 );
-assert.deepEqual([...signatureSection.matchAll(/data-cd-signature-id="([^"]+)"/g)].map(match => match[1]), ['fortune-chat', 'yeongnyangi-question']);
-assert.doesNotMatch(signatureSection,/data-sig-next|data-sig-pause/,'comparison does not move automatically');
+const concernComparison = homeDocument.querySelector('#cdAllFortunesRoot .yh-more-consults').outerHTML;
+assert.deepEqual([...concernComparison.matchAll(/data-cd-signature-id="([^"]+)"/g)].map(match => match[1]), ['fortune-chat', 'yeongnyangi-question']);
+assert.doesNotMatch(signatureSection + concernComparison,/data-sig-next|data-sig-pause/,'comparison does not move automatically');
 const featured = [...homeDocument.querySelectorAll('.yh-featured-grid [data-picker-featured] > a.gk-card')];
 assert.deepEqual(featured.map(link => link.dataset.cdServiceId), ['new-year-ai','love-secret-ai','heukwol','life-book-ai']);
 // 기본 여섯 체계의 웹툰 안내는 9번 '이야기' 섹션의 표준 카드 레일이다(예전 덱 '운세별' 카드).

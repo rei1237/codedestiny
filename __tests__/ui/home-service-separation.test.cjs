@@ -14,7 +14,9 @@ test('service chooser retains two real doors without service-home or affiliate c
 });
 // 2026-12-11 홈 재구성(설계 B): 히어로 → 카테고리 → 오늘·무료 → 내 공간 → 대표 상담 → 카테고리 섹션 → 이야기 → 후기·도움·이용권 → 디렉터리.
 test('service home owns discovery, passes, saved results, help and the open film in order', () => {
-  const selectors = ['.yh-hero','.gk-home-cats','#cdhStart','.gk-home-mine','#cdSignatureConsult','.yh-featured-grid','.yh-more-consults','#homeServices','.gk-home-stories','.yh-story-entry','.yh-library','#cdhMoonlightMv','.cd-help-entry','#cdhPass','.yh-footer-directory'];
+  // 6단계(2026-12-11): 접힌 고민별 상담(.yh-more-consults)은 홈 흐름이 아니라 카탈로그(#cdAllFortunesRoot) 안이다.
+  assert.ok(doc.querySelector('#cdAllFortunesRoot > .yh-more-consults'), 'concern comparison lives in the catalog');
+  const selectors = ['.yh-hero','.gk-home-cats','#cdhStart','.gk-home-mine','#cdSignatureConsult','.yh-featured-grid','#homeServices','.gk-home-stories','.yh-story-entry','.yh-library','#cdhMoonlightMv','.cd-help-entry','#cdhPass','.yh-footer-directory'];
   const nodes = selectors.map(selector => {
     assert.equal(doc.querySelectorAll(selector).length, 1, selector);
     return doc.querySelector(selector);

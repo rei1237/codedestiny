@@ -77,7 +77,7 @@ const expandAll = (panel) => {
     more.click();
   }
 };
-const names = (panel) => (expandAll(panel), Array.from(panel.querySelectorAll(".fortune-gateway__rec-name")).map((n) =>
+const names = (panel) => (expandAll(panel), Array.from(panel.querySelectorAll(".fortune-gateway__rec-name, .gk-af-card .gk-card__title")).map((n) =>
     n.firstChild.textContent.trim(),
   ));
 
@@ -636,8 +636,9 @@ test("홈 안의 검색은 입력·칩을 고르기 전에는 결과를 그리�
 });
 
 // 모든 운세 화면(2026-10-03) — dialog#cdAllFortunes 안의 블록을 같은 엔진으로 띄운다.
+// 2026-12-11 카탈로그(설계 C): 카테고리 판정은 홈 구간의 JSON 섬(#cdHomeCategoryMap)으로 한다 — 같은 셸에서 함께 잘라 온다.
 async function bootAllFortunes(saved) {
-  const { window, doc } = await boot([sliceById(shell, "cdAllFortunes")]);
+  const { window, doc } = await boot([sliceById(shell, "cdAllFortunes"), sliceById(shell, "cdHomeCategoryMap")]);
   if (saved) window.sessionStorage.setItem("cd.allFortunes.v1", JSON.stringify(saved));
   assert.ok(window.CodeDestinyAllFortunes.attach(doc.querySelector("#cdAllFortunes .cd-sheet__body")));
   const panel = doc.getElementById("cdAllFortunesResults");
@@ -669,8 +670,9 @@ test('모든 운세 방식 전환은 이전 방식을 해제하고 고민과 함
   assert.equal(root.querySelectorAll('[data-method][aria-pressed="true"]').length, 1);
   let expected = Array.from(window.__cdServiceRegistry).filter(item => item.methods.includes('tarot')).map(item => item.name);
   assert.deepEqual(names(panel).sort(), expected.sort());
-  root.querySelector('[data-purpose="love"]').click();
-  expected = Array.from(window.__cdServiceRegistry).filter(item => item.methods.includes('tarot') && item.purposes.includes('love')).map(item => item.name);
+  root.querySelector('[data-category="love"]').click();
+  const byService = JSON.parse(doc.getElementById('cdHomeCategoryMap').textContent).byService;
+  expected = Array.from(window.__cdServiceRegistry).filter(item => item.methods.includes('tarot') && byService[item.id] === 'love').map(item => item.name);
   assert.deepEqual(names(panel).sort(), expected.sort());
 });
 
@@ -723,12 +725,13 @@ test("모든 운세는 결과가 없으면 빈 상태와 초기화를 보이고,
 test("모든 운세는 sessionStorage 에 남긴 검색어·칩을 다시 열 때 복원한다", async () => {
   const { window, doc, panel, input } = await bootAllFortunes({ query: "타로", purposes: ["love"], methods: [] });
   assert.equal(input.value, "타로");
-  assert.equal(doc.querySelector('#cdAllFortunesRoot [data-purpose="love"]').getAttribute("aria-pressed"), "true");
+  // 예전 세션 값(purposes: love)은 legacyPurposes 로 '연애·궁합' 카테고리 칩에 이어진다.
+  assert.equal(doc.querySelector('#cdAllFortunesRoot [data-category="love"]').getAttribute("aria-pressed"), "true");
   const hits = names(panel);
   assert.ok(hits.length > 0 && hits.length < window.__cdServiceRegistry.length, `복원한 조건으로 좁히지 못했다: ${hits.length}`);
-  doc.querySelector('#cdAllFortunesRoot [data-purpose="love"]').click();
+  doc.querySelector('#cdAllFortunesRoot [data-category="all"]').click();
   const saved = JSON.parse(window.sessionStorage.getItem("cd.allFortunes.v1"));
-  assert.deepEqual(saved.purposes, [], "칩을 끈 상태가 저장되지 않았다");
+  assert.equal(saved.category, "all", "카테고리를 '전체'로 돌린 상태가 저장되지 않았다");
   assert.equal(saved.query, "타로");
 });
 
@@ -739,10 +742,10 @@ test('세계관 지역은 검색 아래에 있고 상품명·설명·담당자·
   assert.equal(root.querySelectorAll('[data-region]').length, 8);
   assert.ok(names(panel).includes('따뜻한 태양 회복 타로'));
   const card = panel.querySelector('a[href="/love-secret-ai/"]');
-  const order = [...card.children].map(node => node.className.split(' ')[0]);
-  assert.ok(order.indexOf('fortune-gateway__rec-name') < order.indexOf('fortune-gateway__rec-desc'));
-  assert.ok(order.indexOf('fortune-gateway__rec-desc') < order.indexOf('cd-af__masters'));
-  assert.ok(order.indexOf('cd-af__masters') < order.indexOf('fortune-gateway__rec-foot'));
+  const order = [...card.querySelector('.gk-card__body').children].map(node => node.className.split(' ')[0]);
+  assert.ok(order.indexOf('gk-card__title') < order.indexOf('gk-card__desc'));
+  assert.ok(order.indexOf('gk-card__desc') < order.indexOf('gk-af-card__masters'));
+  assert.ok(order.indexOf('gk-af-card__masters') < order.indexOf('gk-card__meta'));
   assert.equal(card.querySelector('.cd-af__masters').textContent, '연이 · 서한비');
 });
 
@@ -754,13 +757,13 @@ test('지역과 방식·고민을 교차 적용하고 검색하면 전체 지역
   assert.ok(!names(panel).includes('인생의 책'));
   assert.equal(root.querySelector('[data-cd-region-intro]').hidden, false);
   root.querySelector('[data-method="tarot"]').click();
-  root.querySelector('[data-purpose="love"]').click();
+  root.querySelector('[data-category="love"]').click();
   assert.ok(names(panel).length > 0);
   await search('재회');
   assert.equal(root.dataset.cdRegion, 'all');
   assert.equal(root.querySelector('[data-cd-explore]').hidden, true);
   assert.equal(root.querySelector('[data-method="tarot"]').getAttribute('aria-pressed'), 'true');
-  assert.equal(root.querySelector('[data-purpose="love"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(root.querySelector('[data-category="love"]').getAttribute('aria-pressed'), 'true');
   assert.equal(JSON.parse(window.sessionStorage.getItem('cd.allFortunes.v1')).region, 'all');
   root.querySelector('[data-cd-search-clear]').click();
   assert.equal(root.querySelector('[data-cd-explore]').hidden, false);
@@ -774,14 +777,14 @@ test('공동 상담은 여러 지역에서 찾되 휴먼디자인에 마스터�
   const { doc, panel, window } = await bootAllFortunes();
   for (const region of ['strategy','tea','moon','sky','stars']) {
     doc.querySelector(`[data-region="${region}"]`).click();
-    const fusion = [...panel.querySelectorAll('.fortune-gateway__rec')].find(card => card.textContent.includes('초융합 심층 리딩'));
+    const fusion = [...panel.querySelectorAll('.gk-af-card')].find(card => card.textContent.includes('초융합 심층 리딩'));
     assert.ok(fusion, region);
     assert.equal(fusion.querySelector('.cd-af__masters').textContent, '네오 · 연이 · 서한비 · 윤달 · 무성');
   }
   assert.ok(window.CodeDestinyAllFortunes.filter({region:'book'}).some(item => item.id==='master-love-codex'));
   assert.ok(window.CodeDestinyAllFortunes.filter({region:'sky'}).some(item => item.id==='life-book-ai'));
   doc.querySelector('[data-region="archive"]').click();
-  const hd = [...panel.querySelectorAll('.fortune-gateway__rec')].find(card => card.textContent.includes('휴먼 디자인'));
+  const hd = [...panel.querySelectorAll('.gk-af-card')].find(card => card.textContent.includes('휴먼 디자인'));
   assert.ok(hd);
   assert.equal(hd.querySelector('.cd-af__masters'), null);
   assert.ok(!hd.querySelector('img').src.includes('/master-profiles/'));
@@ -825,8 +828,8 @@ test('같은 검색 DOM을 이동하고 뒤로 오면 지역·스크롤을 복�
   window.CodeDestinyAllFortunes.attach(mobile);
   root.querySelector('[data-region="book"]').click();
   mobile.scrollTop = 210;
-  panel.querySelector('.fortune-gateway__rec').addEventListener('click', e => e.preventDefault());
-  panel.querySelector('.fortune-gateway__rec').click();
+  panel.querySelector('.gk-af-card').addEventListener('click', e => e.preventDefault());
+  panel.querySelector('.gk-af-card').click();
   const saved = JSON.parse(window.sessionStorage.getItem('cd.allFortunes.v1'));
   assert.equal(saved.scrollTop, 210); assert.equal(saved.region, 'book');
   window.CodeDestinyAllFortunes.attach(doc.querySelector('#cdAllFortunes .cd-sheet__body'));
@@ -859,7 +862,7 @@ test('지역 이미지 오류는 초상 또는 공용 장식·최종 숨김으�
     assert.equal(fallback.hidden, true);
     assert.ok(fallback.parentElement.textContent.trim());
   }
-  const service = panel.querySelector('.fortune-gateway__rec img');
+  const service = panel.querySelector('.gk-af-card img');
   service.dispatchEvent(new window.Event('error'));
   service.dispatchEvent(new window.Event('error'));
   assert.equal(service.hidden, true);
@@ -869,15 +872,15 @@ test('세계관 표시가 무료·유료 진입 계약이나 가격을 바꾸지
   const { panel, window } = await bootAllFortunes();
   expandAll(panel);
   for (const item of window.__cdServiceRegistry) {
-    const card = [...panel.querySelectorAll('.fortune-gateway__rec')].find(node => node.querySelector('[data-pvw-title]').textContent===item.name);
+    const card = [...panel.querySelectorAll('.gk-af-card')].find(node => node.querySelector('[data-pvw-title]').textContent===item.name);
     assert.ok(card, item.id);
-    assert.equal(card.querySelector('.fortune-gateway__rec-price').textContent, item.priceFrom ? item.price.split('~')[0] + '부터' : item.price || '');
+    assert.equal(card.querySelector('.gk-card__price').textContent, item.priceFrom ? item.price.split('~')[0] + '부터' : item.price || '');
     assert.equal(card.hasAttribute('data-coin-cost'), false);
     assert.equal(card.hasAttribute('data-per-use-price'), false);
     if(item.action) assert.equal(card.getAttribute('data-action'), item.action);
     if(item.href) assert.equal(card.getAttribute('href'), item.href);
   }
-  const hd = [...panel.querySelectorAll('.fortune-gateway__rec')].find(node=>node.textContent.includes('휴먼 디자인'));
+  const hd = [...panel.querySelectorAll('.gk-af-card')].find(node=>node.textContent.includes('휴먼 디자인'));
   assert.equal(hd.getAttribute('data-pvw-free'),'1');
   assert.equal(hd.hasAttribute('data-feature-key'),false);
 });
@@ -897,38 +900,39 @@ test('지역·담당자·개수 문구는 12개 사전과 한국어 복원 원�
 });
 
 const isLeadService = (item) => item.badge === "대표" || (item.roles || []).some((role) => role === "recommended" || role === "quick");
-const shownNames = (panel) => Array.from(panel.querySelectorAll(".fortune-gateway__rec-name")).map((n) => n.firstChild.textContent.trim());
+const shownNames = (panel) => Array.from(panel.querySelectorAll(".gk-af-card .gk-card__title")).map((n) => n.firstChild.textContent.trim());
 
 test("모든 운세 기본 보기는 대표 상담·인기 무료만 보이고, 전체 보기로 펼치면 24개씩 이어 붙이며 같은 카드 노드를 재사용한다", async () => {
   const { window, doc, panel } = await bootAllFortunes();
   const total = window.__cdServiceRegistry.length + 1;
   const lead = window.__cdServiceRegistry.filter(isLeadService);
-  const shownIds = Array.from(panel.querySelectorAll(".fortune-gateway__rec")).map((card) => card.getAttribute("data-cd-service-id"));
+  const shownIds = Array.from(panel.querySelectorAll(".gk-af-card")).map((card) => card.getAttribute("data-cd-service-id"));
   assert.deepEqual([...shownIds].sort(), [...lead].map((item) => item.id).sort(), "기본 보기가 대표 상담·인기 무료와 다르다");
   const showAll = panel.querySelector(".cd-af__more--all");
   assert.ok(showAll, "전체 보기 버튼이 없다");
   assert.ok(showAll.textContent.includes(`(${total})`), showAll.textContent);
-  const first = panel.querySelector(".fortune-gateway__rec");
+  const first = panel.querySelector(".gk-af-card");
   showAll.click();
-  assert.equal(panel.querySelectorAll(".fortune-gateway__rec").length, 24);
-  assert.equal(panel.querySelector(".fortune-gateway__rec"), first, "펼친 뒤 앞 카드가 바뀌었다");
-  assert.equal(doc.activeElement, panel.querySelectorAll(".fortune-gateway__rec")[lead.length], "새로 드러난 첫 카드로 초점이 가지 않았다");
+  assert.equal(panel.querySelectorAll(".gk-af-card").length, 24);
+  assert.equal(panel.querySelector(".gk-af-card"), first, "펼친 뒤 앞 카드가 바뀌었다");
+  assert.equal(doc.activeElement, panel.querySelectorAll(".gk-af-card")[lead.length], "새로 드러난 첫 카드로 초점이 가지 않았다");
   assert.ok(panel.querySelector(".cd-af__more:not(.cd-af__more--all)"), "더 보기 버튼이 없다");
   assert.equal(JSON.parse(window.sessionStorage.getItem("cd.allFortunes.v1")).expanded, true, "펼친 상태가 저장되지 않았다");
   doc.querySelector('#cdAllFortunesRoot [data-method="saju"]').click();
   doc.querySelector('#cdAllFortunesRoot [data-method="saju"]').click();
-  assert.equal(panel.querySelector(".fortune-gateway__rec"), first, "카드 노드가 재사용되지 않았다");
+  assert.equal(panel.querySelector(".gk-af-card"), first, "카드 노드가 재사용되지 않았다");
   assert.equal(names(panel).length, total);
 });
 
-test("모든 운세는 고민 칩을 주 분류로 먼저 두고 방식·가격은 접힌 패널에 두며, 고른 수를 패널 제목에 센다", async () => {
+test("모든 운세는 카테고리 칩을 주 분류로 먼저 두고 방식·가격은 접힌 패널에 두며, 고른 수를 패널 제목에 센다", async () => {
   const { doc } = await bootAllFortunes();
   const root = doc.getElementById("cdAllFortunesRoot");
   const filterPanel = root.querySelector("[data-cd-filter-panel]");
   assert.ok(filterPanel && !filterPanel.open, "방식·가격 패널이 접혀 있지 않다");
-  assert.equal(filterPanel.querySelector("[data-purpose]"), null, "고민 칩이 접힌 패널 안에 있다");
+  assert.equal(filterPanel.querySelector("[data-category]"), null, "카테고리 칩이 접힌 패널 안에 있다");
+  assert.equal(root.querySelectorAll("[data-category]").length, 8, "칩은 전체 + 카테고리 7개다");
   assert.ok(filterPanel.querySelector('[data-method="saju"]') && filterPanel.querySelector('[data-price="free"]'), "방식·가격 칩이 패널 밖에 있다");
-  const purposeGroup = root.querySelector('[data-purpose="love"]').closest(".cd-af__group");
+  const purposeGroup = root.querySelector('[data-category="love"]').closest(".gk-af__cats");
   assert.ok(purposeGroup.compareDocumentPosition(filterPanel) & 4, "고민 칩이 방식·가격보다 뒤에 있다");
   const count = filterPanel.querySelector("[data-cd-filter-count]");
   assert.equal(count.hidden, true);
@@ -946,7 +950,7 @@ test("모든 운세는 저장된 방식·가격 선택을 복원하면 접힌 �
 test("모든 운세에서 접힌 항목도 검색으로 찾고, 초기화하면 기본 보기로 다시 접힌다", async () => {
   const { window, doc, panel, search } = await bootAllFortunes();
   const folded = window.__cdServiceRegistry.find((item) => !isLeadService(item));
-  assert.equal(panel.querySelector(`.fortune-gateway__rec[data-cd-service-id="${folded.id}"]`), null, "접혀야 할 항목이 기본 보기에 있다");
+  assert.equal(panel.querySelector(`.gk-af-card[data-cd-service-id="${folded.id}"]`), null, "접혀야 할 항목이 기본 보기에 있다");
   assert.ok((await search(folded.name)).includes(folded.name), "접힌 항목이 검색되지 않는다");
   doc.querySelector("#cdAllFortunesRoot [data-cd-finder-reset]").click();
   assert.ok(panel.querySelector(".cd-af__more--all"), "초기화 뒤 기본 보기로 접히지 않았다");
@@ -963,7 +967,7 @@ test("모든 운세 가격 칩은 방식 칩과 함께 AND 로 좁히고, 방식
   assert.equal(root.querySelector('[data-price="free"]').getAttribute("aria-pressed"), "true", "방식 선택이 가격 칩을 해제했다");
   const both = names(panel);
   assert.ok(both.length <= freeOnly.length);
-  for (const card of panel.querySelectorAll(".fortune-gateway__rec")) assert.equal(card.hasAttribute("data-pvw-paid"), false);
+  for (const card of panel.querySelectorAll(".gk-af-card")) assert.equal(card.hasAttribute("data-pvw-paid"), false);
 });
 
 test("모든 운세 가격 칩은 이름 옆에 가격대 금액 범위를 보이고, 무료 칩에는 범위를 붙이지 않는다", async () => {
@@ -1046,4 +1050,25 @@ test("고민 문장 검색은 결과 위 한 줄로 영냥이 질문 입구에 �
   assert.equal(draft.question, question);
   assert.equal(draft.chatStep, "question");
   assert.ok(Number.isFinite(draft.savedAt));
+});
+
+// 2026-12-11 카탈로그(설계 C): 카테고리는 태그가 아니라 정본 매핑(#cdHomeCategoryMap)으로 판정한다.
+test("모든 운세 카테고리 칩은 정본 매핑으로 좁히고(태그 없는 타일 포함), 해시 선택은 카테고리·옛 purpose·tarot 을 잇는다", async () => {
+  const { window, doc, panel } = await bootAllFortunes();
+  const root = doc.getElementById("cdAllFortunesRoot");
+  const api = window.CodeDestinyAllFortunes;
+  root.querySelector('[data-category="self"]').click();
+  const selfNames = names(panel);
+  assert.ok(selfNames.includes("따뜻한 태양 회복 타로"), "태그 없는 컬렉션 타일이 카테고리에서 빠졌다");
+  const expected = api.filter({}).filter((item) => api.categoryOf(item) === "self").map((item) => item.name);
+  assert.deepEqual([...selfNames].sort(), [...expected].sort());
+  assert.equal(api.select("money"), true);
+  assert.equal(root.querySelector('[data-category="work"]').getAttribute("aria-pressed"), "true", "옛 purpose money 가 재물·일로 이어지지 않았다");
+  assert.equal(api.select("ask"), true);
+  assert.equal(root.querySelector('[data-category="ask"]').getAttribute("aria-pressed"), "true");
+  assert.equal(api.select("tarot"), true);
+  assert.equal(root.querySelector('[data-category="all"]').getAttribute("aria-pressed"), "true");
+  assert.equal(root.querySelector('[data-method="tarot"]').getAttribute("aria-pressed"), "true");
+  assert.equal(api.select("unknownzz"), false);
+  assert.equal(root.querySelectorAll('[data-category][aria-pressed="true"]').length, 1);
 });

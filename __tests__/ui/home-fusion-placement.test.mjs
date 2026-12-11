@@ -10,11 +10,13 @@ const d=new JSDOM(html).window.document;
 test('fusion lives in both existing consultation section and popup without standalone duplicate',()=>{
  const section=d.querySelector('#cdSignatureConsult');
  const popup=section.querySelector('[data-signature-letter-slide][data-cd-service="fusion-fortune"]');
- const card=section.querySelector('[data-picker-fusion-featured] [data-picker-service-id="fusion-fortune"]');
+ // 2026-12-11 6단계: 고민별 비교(초융합 대표 카드 포함)는 카탈로그(#cdAllFortunesRoot) 접힘으로 옮겼다.
+ const fold=d.querySelector('#cdAllFortunesRoot .yh-more-consults');
+ const card=fold.querySelector('[data-picker-fusion-featured] [data-picker-service-id="fusion-fortune"]');
  assert.ok(popup); assert.ok(card);
  assert.equal(card.closest('article').hidden,false);
- assert.equal(section.querySelectorAll('[data-picker-service-id="fusion-fortune"]').length,1);
- assert.equal(section.querySelector('#cdSigGrid [data-picker-service-id="fusion-fortune"]'),null);
+ assert.equal(d.querySelectorAll('[data-picker-service-id="fusion-fortune"]').length,1);
+ assert.equal(fold.querySelector('#cdSigGrid [data-picker-service-id="fusion-fortune"]'),null);
  assert.equal(card.closest('article').nextElementSibling.hasAttribute('data-picker-more'),true);
  for(const link of [popup.querySelector('.cd-consult-letter__action a'),card]){
   assert.equal(link.getAttribute('href'),'/fusion-fortune/?from=home_signature');

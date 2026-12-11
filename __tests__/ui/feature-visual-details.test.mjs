@@ -217,7 +217,8 @@ test('restored hero artwork, catalog reuse, and collection previews stay in sync
     assert.ok(fs.existsSync(`public${preview}`));
   }
 
-  const signatureSources = Object.fromEntries([...fragment.querySelectorAll('#cdSignatureConsult [data-cd-service-id]')].map(card => [card.getAttribute('data-cd-service-id'), card.querySelector('img')?.getAttribute('src') || '']));
+  // 2026-12-11 6단계: 고민별 비교 피커 카드는 카탈로그(#cdAllFortunesRoot)의 접힘으로 옮겼다. 대표 상담 카드 묶음은 그대로다.
+  const signatureSources = Object.fromEntries([...fragment.querySelectorAll(':is(#cdSignatureConsult, #cdAllFortunesRoot > .yh-more-consults) [data-cd-service-id]')].map(card => [card.getAttribute('data-cd-service-id'), card.querySelector('img')?.getAttribute('src') || '']));
   const signatureArtwork = {
     heukwol: '/images/service-introductions/heukwol.webp',
     'neo-operation-room': '/images/feature-details/neo-operation-room-hero-v2-textless.webp',
