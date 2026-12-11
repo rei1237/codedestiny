@@ -5208,7 +5208,7 @@ body.neo-mode .travel-badge{background:rgba(255,215,0,.1)!important;color:#FFD70
 body.neo-mode .travel-chip li{color:#888!important}
 body.neo-mode .celeb-tab-btn{background:rgba(255,215,0,.06)!important;color:#FFD700!important;border-color:rgba(255,215,0,.22)!important}
 body.neo-mode .celeb-tab-btn:hover{background:rgba(255,215,0,.14)!important;border-color:rgba(255,215,0,.5)!important}
-body.neo-mode .celeb-tab-btn.active{background:linear-gradient(135deg,rgba(255,215,0,.45),rgba(255,215,0,.3))!important;color:#1A1A1B!important;border-color:rgba(255,215,0,.85)!important;box-shadow:0 3px 10px rgba(255,215,0,.25)!important}
+body.neo-mode .celeb-tab-btn.active{background:var(--cd-gold)!important;color:var(--cd-cta-text)!important;border-color:rgba(255,215,0,.85)!important;box-shadow:0 3px 10px rgba(255,215,0,.25)!important}
 body.neo-mode .celeb-name-area{scrollbar-color:rgba(255,215,0,.3) transparent}
 body.neo-mode .celeb-name-area::-webkit-scrollbar-thumb{background:rgba(255,215,0,.3)}
 body.neo-mode .celeb-btn{background:rgba(255,215,0,.06)!important;color:#FFD700!important;border-color:rgba(255,215,0,.2)!important}

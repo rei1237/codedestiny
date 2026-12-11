@@ -26144,7 +26144,7 @@ function renderSimilarCelebScores(card, resultArea, scores) {
 
   card.style.display = 'block';
 
-  var html = '<div style="font-size:0.85rem; color:#666; margin-bottom:12px;">사주의 핵심인 일간, 일지, 월지 및 전체 글자 구성을 분석하여 가장 비슷한 에너지를 가진 연예인을 찾았습니다.</div>';
+  var html = '<div style="font-size:0.85rem; color:var(--cd-text-muted); margin-bottom:12px;">사주의 핵심인 일간, 일지, 월지 및 전체 글자 구성을 분석하여 가장 비슷한 에너지를 가진 연예인을 찾았습니다.</div>';
   html += '<div class="sim-celeb-list">';
 
   top3.forEach(function(item, idx){

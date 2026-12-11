@@ -453,3 +453,11 @@ html body #resultPage #sajuCard #sajuTitle,
 html body #resultPage #sajuCard #sajuTitle > [data-key="result.sections.sajuTitle"] {color:var(--cd-text)!important;-webkit-text-fill-color:currentColor;background:var(--cd-bg);text-shadow:none;}
 html body #resultPage #sajuCard .ten-god-badge {color:var(--cd-text);background:var(--cd-bg);border:1px solid var(--cd-border);box-sizing:border-box;text-shadow:none;}
 html body #resultPage #sajuCard .ten-god-badge.day {color:var(--cd-accent);background:var(--cd-bg);border-color:var(--cd-accent);}
+
+/* 결과 화면 부속 카드의 네오 세트(2026-12-11, 데스크톱 네오 대비 점검 F).
+   옛 body.neo-mode 규칙이 카드 표면만 어둡게 바꾸고 글자·표면 일부를 연이 값으로 남겨 두던 곳이다.
+   연이 값은 각 컴포넌트의 원래 규칙 그대로 두고, 네오에서만 세트를 통째로 바꾼다. 미디어 조건은 두지 않는다. */
+:is(html.neo-mode,body.neo-mode) #resultPage .share-section {background:var(--cd-surface);border-color:var(--cd-border);box-shadow:var(--cd-shadow);}
+:is(html.neo-mode,body.neo-mode) #resultPage .share-title {color:var(--cd-gold);}
+:is(html.neo-mode,body.neo-mode) #resultPage .hero-correction-label {color:var(--cd-gold);}
+:is(html.neo-mode,body.neo-mode) #resultPage .form-helper-desc {color:var(--cd-text-muted);}
