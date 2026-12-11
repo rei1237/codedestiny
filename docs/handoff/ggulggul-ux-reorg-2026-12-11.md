@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-11
-next: P2 push 대기 — main 의 AI Locale Gate 가 baf95312ad(다른 세션, scripts/neo-education-golden.mjs LLM 호출 인벤토리 미등록)부터 빨강이라 push 보류. 초록이 되면 git fetch → git merge origin/main → sync 고정점·sitemap:generate·verify-public-mirror-fresh → npm run check:pre-push → git push origin HEAD:main. 7단계는 커밋 완료(2ef17d4091, 미push). 다음은 8단계 — 모션 다듬기 + 옛 CSS 정리(3면 grep 뒤 별도 커밋). 8단계에서 E-10 의 A·C 규칙을 dist 첫 페인트 구간까지 재측정해 지울지 다시 정한다(아래 7단계 메모)
+next: 8단계까지 main 에 push 완료(P3, P2 커밋 포함). 다음은 9단계 — App Router 맞춤(G, 선택: 밀리면 잘라 후속 과제로 보고) 또는 바로 10단계(감사 문서·CONTEXT_AUDIT·디자인 문서·최종 검증·워크트리 배수·status done). 남은 선택 과제: E-10 A·C 재측정(다른 세션 Next dev 서버가 없을 때 build:cf 뒤 .tmp/ux-reorg/s8/e10.mjs)
 ---
 
 # 꿀꿀 운세 UX 재구성 — 구현 인수인계 (2026-12-11)
@@ -19,7 +19,7 @@ next: P2 push 대기 — main 의 AI Locale Gate 가 baf95312ad(다른 세션, s
 
 - 브랜치: main (기획 시점 origin/main `b6ecb0993c`). 이 문서의 행 번호는 전부 그 커밋 기준이다. 수정 전 `git grep -n` 으로 다시 찾는다.
 - 워크트리: `D:\Development\codedestiny-worktrees\ggulggul-ux-reorg-20261211-051338`, 브랜치 `wt/ggulggul-ux-reorg-20261211-051338`. push 는 `git push origin HEAD:main`.
-- 7단계까지 커밋 완료(7단계 `2ef17d4091`, 미push). 6단계 마지막 코드 커밋 `064110bff7`(origin/main `cd8c2a30da` 머지 `cc17fc7936` 포함). 🔴 P2 push 는 아직 안 함(아래 next).
+- 8단계까지 커밋 완료, origin/main(`6ee68bea54`)을 머지(`1b0c525597`)한 뒤 P3 push(P2·7단계 커밋 포함) — `git push origin HEAD:main`. 8단계 커밋: `06de4f7709` `469f56d5b0` `f0dad6c798` `048874c4d8`. push 직전 main CI: AI Locale Gate·PR CI·Secret Scan·Main drift watchdog 모두 success(6ee68bea54).
 
 ## 승인 상태
 
@@ -295,7 +295,7 @@ next: P2 push 대기 — main 의 AI Locale Gate 가 baf95312ad(다른 세션, s
 - [x] 5. 홈 재배치(템플릿·빌드·CSS 교체·`route()` 분기) + 순서 테스트·verify 갱신 → `bd5c9970a4`(홈 설계 B) · `ea29b3686d`(브라우저 verify 9개) · `986fa025ba`(.ignore 미러 등록). 수치는 아래 '실측 메모 (5단계)'
 - [x] 6. 카탈로그 화면(C) → `4e0b56eb1c`(카탈로그 설계 C·미러) · `a83ef373e0`(테스트 7) · `f9efb9e241`(브라우저 verify 7) · `064110bff7`(home-service-registry 배치 범위). 수치는 아래 '실측 메모 (6단계)'. 🔴 P2 push 보류: main AI Locale Gate 빨강(baf95312ad, 다른 세션)
 - [x] 7. 태극 블록 리디자인(E-4~8) + 결과 화면 섹션 간격 → `2ef17d4091`(마크업·CSS·미러·sitemap 원장). E-10: 삭제 없음(규칙 유지) — 아래 '실측 메모 (7단계)'. 🔴 P2 push 여전히 보류(main AI Locale Gate 빨강)
-- [ ] 8. 모션 다듬기 + 옛 CSS 정리(3면 grep 뒤 별도 커밋)
+- [x] 8. 모션 다듬기 + 옛 CSS 정리(3면 grep 뒤 별도 커밋) → `06de4f7709`(카드 등장 모션) · `469f56d5b0`(이미 그려진 카드 깜빡임 방지) · `f0dad6c798`(옛 규칙 756개 삭제) · `048874c4d8`(시각 잔여 3건). home-funnel.css 264,440 B → 171,392 B(시각 수정 뒤 172,098 B), `!important` 행 104 → 86. E-10 A·C: build:cf 실패(다른 세션 Next dev 서버 가드)로 재측정 못 함 → 규칙 유지. 수치는 아래 '실측 메모 (8단계)'
 - [ ] 9. App Router 맞춤(G) — 밀리면 잘라서 후속 과제로 보고
 - [ ] 10. 감사 문서·`CONTEXT_AUDIT.md`·디자인 문서 갱신, 최종 검증, push, 워크트리 배수, 이 문서 `status: done`
 
@@ -370,3 +370,15 @@ next: P2 push 대기 — main 의 AI Locale Gate 가 baf95312ad(다른 세션, s
   - deletion-auditor: A·C 3면 grep SAFE. 단 dist 에서는 `optimize-legacy-home-paint.mjs` 가 saju-reading.css 를 첫 페인트용 부분 시트로 바꾸며 nav 규칙(`a[aria-current]` 제외)이 빠진다 → 전체 시트가 붙기 전 구간에는 지금 A·C 가 목차 모양을 정한다. 지우면 그 구간에 B 의 검은 알약이 보인다. dist 를 빌드해 재지 않았으므로 '다르면 남긴다' 규칙에 따라 남겼다. 8단계에서 build:cf 뒤 그 구간을 재고, 같으면(또는 B 를 토큰 색으로 바꾼 뒤) 지운다.
 - 검증: sync 2회 해시 동일(`bb4af21f…`), 커밋 뒤 verify-public-mirror-fresh OK, sitemap:generate(서명 5개 갱신)·`--check` OK, node --test saju-classic + first-visit 22/22, verify:hero-contrast·verify:mobile-detail-nonintrusive exit 0, check:fast exit 0(paid-gate 93/0, npm test 통과). check:fast 이후 바뀐 것은 설명 `text-wrap` 값 하나(pretty→balance) — 그 뒤 node --test·sitemap --check 만 다시 돌림.
 
+
+## 실측 메모 (8단계, 모션·옛 CSS 정리)
+- 카드 등장 모션: 관찰자 하나(`home-service-finder.js` 의 `armGkRise`, 공개 API `CodeDestinyAllFortunes.armRise`)가 홈 `#cdHomeFunnel .gk-card`(home-funnel.js 가 부름)와 카탈로그 카드(`appendBatch`)를 맡는다. 키트의 `.gk-rise`/`gkRiseIn`(220ms, `--gk-stagger` 40ms, 지연은 6장째에서 멈춤, no-preference 미디어 안) 재사용, 새 CSS 0. 무장 때 아래쪽 화면(또는 카탈로그 스크롤 상자) 밖에 있던 카드만, 아래 가장자리로 막 들어올 때(위 끝이 바닥에서 96px 이내 또는 48px 앞당김 띠 안) 1회. 이미 보이던·숨은·위에서 내려오는·가로 레일 밖 카드는 안 움직임. `animationend/cancel` 에서 클래스를 떼므로 시트를 다시 열어도 재생 0. reduced-motion 이면 무장 자체를 안 함.
+- 🔴 함정: 관찰자가 늦게 알리는 카드(빠른 스크롤·점프)는 이미 불투명하게 한 번 그려진 상태다 → 거기서 opacity 0 부터 시작하면 깜빡인다(`469f56d5b0` 로 막음). Playwright 의 `#cdCookieEssentialBtn` 클릭은 그 버튼(홈 아래쪽 `#cdhCookieSlot`, y≈8000)으로 화면을 점프시킨다 — 모션 측정 전에 쿠키 버튼을 누르면 결과가 오염된다.
+- 실측(정적 서버 4191, 휠 스크롤 60px×160): 390 카드 43 중 29 상승·1280 36 상승, 카드당 최대 1회, 재진입 0, 남은 `.gk-rise` 0. reduced-motion 32조합 애니메이션 0. 홈 CLS 0(전 조합). 카탈로그 모바일 스크롤 CLS 0.039(HEAD 오버레이 서버와 동일 — 컬렉션 머리 접힘, 모션 무관). 가로 넘침 0. 44px 미만 탭: 홈 `themeCheckbox`(1×1 숨은 input)·1280 테마 알약 81×34 — 기존, 카탈로그 0.
+- 옛 CSS: 스크래치 `.tmp/ux-reorg/s8/dead-rules.mjs`(postcss, :is/:where/:has/:not 안 토큰은 사망 근거로 안 씀, 생성 스크립트·i18n·worker 포함 말뭉치)로 후보 757 → deletion-auditor 3면 grep SAFE-WITH-EXCEPTIONS. 예외 1: `#cdHomeFunnel .cdh-scene-art img`(CI 게이트 `verify-hero-firstpaint-lock.mjs:112` 가 단언) → 남김. 756 규칙 + 빈 @media 41 삭제. 보정 9 의 테스트 6개 + `home-banner-typography` 단언은 그대로 통과(테스트 수정 없음). keyframes 고아 0, 사용자 정의 속성 위험 0.
+- 범위 밖(보고만): 같은 죽은 토큰 규칙이 `styles/concern-first-home.css`·`yehwa-home.css:199`·`theme-tokens.css:533`·`fortune-gateway.css` 에도 남아 있다. 지운 뒤 `#cdHomeFunnel .cd-sig-card--master{--tarot-hue}` 는 읽는 곳 없는 정의로 남음.
+- 시각 잔여 3건 수정: 대표 카드 "웹툰으로 알아보기" 360~430 한 줄(안쪽 여백 14→10·간격 9→6), '무료로 바로 시작' 제목 21.28/35.84px 로 다른 섹션 머리와 같게(.yh-home h2 22px 이 이기던 것), 섹션 머리 꺾쇠 2px 안쪽(visual-checker: 열 끝 1px 안). 
+- visual-checker 남은 지적(이번에 안 고침): 1280 '흑월의 경고' "챕터 자세히 보기" 3줄(5단계부터 알려진 것), 대표 카드 아래 버튼 높이 차, 추가 카드(`productActions`, 6단계 코드) 웹툰 버튼에 왼쪽 아이콘 없음, 네오에서 챕터 버튼 면이 밝은 분홍(웹툰 버튼은 어두움).
+- 대비: `--motion=full` 스캔에서 새 viewport 미달처럼 보인 항목(gk 카드 제목·하단 내비·카탈로그 가격 칩)은 재검사 순간 카드 상승 애니메이션이 끼어든 측정 흔적 — reduced-motion 으로 HEAD(오버레이 서버 4193)와 같은 조합을 다시 재면 viewport 미달 수 동일, 계산 미달 새 1건은 bgImage 표본 오탐(계산 14.73·viewport 15.05). 결과 화면 360/390 연이 태극 desc 2.15 는 HEAD 에도 같은 값(7단계 등장 모션 도중 측정 흔적).
+- E-10 A·C: `npm run build:cf` 가 `[no-dev-server] BLOCKED` 로 실패 — 다른 세션의 Next dev 서버가 떠 있다(이 워크트리엔 `.next` 없음). 우회 플래그는 쓰지 않았다. dist 첫 페인트 재측정 못 함 → '다르면 남긴다' 기본값대로 A·C 유지. 측정 스크립트는 `.tmp/ux-reorg/s8/e10.mjs`(전체 `saju-reading.css` 요청을 붙잡아 첫 페인트 구간을 만들고 CSSOM 에서 A·C 를 빼 계산 스타일 비교)로 남겨 두었다 — 다른 dev 서버가 없을 때 build:cf 뒤 `node .tmp/ux-reorg/serve-public.mjs <port> dist` + `node .tmp/ux-reorg/s8/e10.mjs http://127.0.0.1:<port>`.
+- 검증: sync 2회 해시 동일(커밋마다), 커밋 뒤 verify-public-mirror-fresh OK, sitemap:generate 갱신 0, node --test(홈·보정 9·캐시 키·free-promo) 238/238, verify:hero-firstpaint-lock·verify-paid-gate-ui-regression·verify-style-sync PASS, 브라우저 verify 8개(home-funnel·illustrated-home·yehwa-home fixture/전체 셸·detail-first-entry·all-fortunes-journey·consultation-home-browser 17·typography-home 5) exit 0(삭제 직후와 최종 두 번).
