@@ -164,8 +164,8 @@ const storySlugByProduct = {'love-secret-ai':'love-secret','new-year-ai':'new-ye
 const signatureProducts = [
   {
     id: 'heukwol', href: '/heukwol/', title: '흑월의 경고',
-    question: '주의가 필요한 시기를 미리 살피고, 나에게 맞는 대비 방향을 확인하세요',
-    popupCopy: '주의가 필요한 시기를 미리 살피고, 나에게 맞는 대비 방향을 확인하세요',
+    question: '해를 고르면 열두 달 중 언제 조심하고 뭘 준비할지 책으로 알려줘요',
+    popupCopy: '해를 고르면 열두 달 중 언제 조심하고 뭘 준비할지 책으로 알려줘요',
     featureKey: 'heukwol-warning-consultation', cta: '내가 주의할 시기 보기',
     resultFormat: '사주 × 자미두수 · 월별 흐름과 대응 조언'
   },
