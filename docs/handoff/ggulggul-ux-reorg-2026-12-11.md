@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-11
-next: 추가 작업(서비스 설명 문구 재작성 C1~C3, 승인 2026-12-11) 뒤 2단계 — 데스크톱 네오 반쪽 오버라이드 점검(F) → P1 push
+next: 3단계 — `lib/marketing/home-categories.mjs` + 커버리지 테스트 3개 + 변이 확인 (그 전에 P1 push 가 안 됐으면 먼저)
 ---
 
 # 꿀꿀 운세 UX 재구성 — 구현 인수인계 (2026-12-11)
@@ -289,7 +289,7 @@ next: 추가 작업(서비스 설명 문구 재작성 C1~C3, 승인 2026-12-11) 
 - [x] 0. 워크트리 생성, 변경 전 기준선 캡처·수치(대비 미달·카드 변형 수·CTA 수·탭 수·`home-funnel.css` 바이트와 `!important` 행 수)
 - [x] 1. 태극 블록 P0 가독성(E-1·2·3) — 단독 커밋 → `a08fe60d2c` (kicker/title/desc ≥6:1, 4폭×2모드, 전환 직후 포함)
 - [ ] 추가. 서비스 설명 문구 재작성(사용자 요청 2026-12-11: "리포트를 읽은 뒤에 보는게 아니고 그 상담 기능은 사주로 편하게 한가지 질문만 보고 싶을때 보는거야 실제 서비스에 맞는 문구를 쉽고 재밌게 서비스 전반을 다 조사해서 고쳐줘") — 레지스트리 desc·question, 번역, 홈 타일 부제
-- [ ] 2. 데스크톱 네오 반쪽 오버라이드 점검(F)
+- [x] 2. 데스크톱 네오 반쪽 오버라이드 점검(F) → `26c783fc9f`(홈 푸터 고지문) · `cc3fd4b30a`(입력 폼 보조 글자) · `0c3bcfa790`(결과 부속 카드). 카탈로그는 미달 0 이라 커밋 없음
 - [ ] 3. `lib/marketing/home-categories.mjs` + 커버리지 테스트 3개 + 변이 확인
 - [ ] 4. `styles/ggulggul-kit.css`(토큰·카드·칩)
 - [ ] 5. 홈 재배치(템플릿·빌드·CSS 교체·`route()` 분기) + 순서 테스트·verify 갱신
@@ -303,3 +303,9 @@ next: 추가 작업(서비스 설명 문구 재작성 C1~C3, 승인 2026-12-11) 
 - 문서 사실 4(목적 필터 누락 버그)는 origin/main 에서 재현되지 않음: 런타임 카탈로그 88개, 미태깅 0, 필터 누락 0(JSDOM 부트 실측).
 - 선행 실패(변경 전부터): `home-service-separation.test.cjs:24`(`.yh-featured-grid > article` 12≠4), `verify-home-funnel.cjs`·`verify-illustrated-home.cjs`·`verify-yehwa-home.mjs`(낡은 단언).
 - 태극 블록: 1280 neo 변경 전 kicker 1.7·title 1.0 → 변경 후 13.1·16.7. 옛 `::before` 후광 링은 표면 레이어로 바뀌어 사라짐(7단계에서 메달리온 교체).
+
+## 실측 메모 (2단계, F)
+- 모바일 전용 블록 `cd-clean-editorial-v20260706`(index.html 4698~5013)의 색 규칙 197개: 연이 125·네오 46·공통 26. 그중 `html.cd-mobile-runtime` 게이트가 없는(=미디어만 벗기면 데스크톱에도 걸릴) 네오 규칙은 4702-4703·4707·4711·4839·4892·4926-4931·5004-5006 뿐이고, 1280 네오 여정 스캔에서 이들 때문에 생긴 미달은 0건. 데스크톱 네오 미달은 "모바일에만 고친 것"이 아니라 모든 폭에 있던 옛 `body.neo-mode` 반쪽 규칙이 원인이었다(입력 폼만 예외: 모바일은 4772-4784 의 강제 규칙이 덮고 데스크톱은 `--moon-text-secondary` .6 그대로).
+- 1280 네오 실미달(뷰포트 재측정 기준) 전→후: 홈 3→1(남은 1 = 비활성 이전 화살표, 예외), 카탈로그 0→0(픽셀 미달 6 은 dialog 안 샘플링 오탐, 계산색 9.9~14.8:1), 입력 3→0, 결과 22→14(남은 것: 장식 파티클 `.lb-p`(aria-hidden) 11, 이모지 `#heroAnimal`, 연애 비책 CTA(content-visibility 전환 순간 오탐, 정착 후 겹침 없음 실측), `.sim-rank-1` 3.92:1(테마 무관, 보고만)).
+- 연이 1280 결과·홈·입력 실미달 집합은 전후 동일(새 미달 0). 네오 360·390·430 도 새 미달 0.
+- 함정: 스캐너 정적 서버 `.tmp/ux-reorg/serve-public.mjs` 는 `createReadStream().pipe()` 만 해서 끊긴 요청의 파일 핸들을 놓지 않는다. 그 서버(4180)가 `public/feature-details/assets/new-year-ai-960.webp` 를 잡고 있어 `npm run sync:public` 의 2단계(`sync:marketing-copy`)가 EPERM 으로 죽는다. 이번엔 1단계(`sync-legacy-static-to-public.mjs`)만 고정점까지 돌리고 반쯤 쓰인 `public/feature-details/*.json` 은 되돌렸다(이 단계 입력은 안 바뀜, `verify-public-mirror-fresh` OK). 다음 sync 전에 4180 서버를 재시작하거나 `.tmp/ux-reorg/f/serve-public-fixed.mjs`(res close 시 stream.destroy)를 쓴다.
