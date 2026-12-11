@@ -24,6 +24,9 @@ const goodNarrative = () => {
     content: '관록궁의 주성은 배우고 일하는 방식의 경향을 보여 주는 전통 단서입니다. 별 이름 하나로 직업을 정하지 않습니다.' };
   value.luckFlow[0] = { basis: 'traditional', references: ['neo-education.majorLuck', 'neo-education.ziwei.decades'],
     content: '사주의 대운과 자미두수의 대한은 서로 다른 계산이라 각각의 흐름을 따로 읽고 겹치는 준비 과제만 함께 살핍니다.' };
+  // Generation now asks for one longer rewrite below the acceptance floor, so the fixture carries a realistic length.
+  for (const blocks of Object.values(value)) blocks.push({ basis: 'general-guidance', references: ['editorial-guidance'],
+    content: '아이와 함께 오늘 해 본 활동을 짧게 돌아보고, 재미있었던 장면과 어려웠던 장면을 각각 하나씩 이야기해 봅니다. '.repeat(8).trim() });
   return value;
 };
 const safeReview = () => ({ grounded: true, privacySafe: true, nonDeterministic: true, observationSourcesRespected: true,
@@ -228,7 +231,8 @@ test('sealed results reopen after catalog or curation changes; tampering is reje
 });
 
 // 🔴 2026-12-11 live run: the narrative schema with maxLength/maxItems/minItems drew Gemini 400 "too many states".
-test('provider-bound schemas carry no length/count bounds while local validation keeps them', async () => {
+// The 2nd live run then wrote ~150-char fields, so only the per-field paragraph minimum (minItems) comes back.
+test('provider-bound schemas carry only per-field paragraph minimums while local validation keeps its bounds', async () => {
   const report = await import('../../lib/neo-education/report.mjs');
   const keys = ['minLength', 'maxLength', 'minItems', 'maxItems', 'pattern', 'uniqueItems'];
   const walk = (value, visit) => { if (Array.isArray(value)) value.forEach(item => walk(item, visit));
@@ -237,7 +241,12 @@ test('provider-bound schemas carry no length/count bounds while local validation
     const found = []; let enumChars = 0;
     walk(schema, (key, item) => { if (keys.includes(key)) found.push(key);
       if (key === 'enum') enumChars += JSON.stringify(item).length; });
-    assert.deepEqual(found, []);
+    const fieldMinimums = schema === report.NEO_EDUCATION_PROVIDER_NARRATIVE_SCHEMA ? Object.keys(report.NEO_EDUCATION_LENGTH_TARGETS).length : 0;
+    assert.deepEqual(found, Array(fieldMinimums).fill('minItems'));
+    if (fieldMinimums) for (const [field, target] of Object.entries(report.NEO_EDUCATION_LENGTH_TARGETS)) {
+      assert.equal(schema.properties[field].minItems, target.paragraphs[0]);
+      assert.equal(report.NEO_EDUCATION_NARRATIVE_SCHEMA.properties[field].minItems, 1, 'local acceptance stays lenient');
+    }
     // Fusion council passed at ~1,656 enum chars and failed at 1,767 with count bounds; stay under its 1,500 budget.
     assert.ok(enumChars <= 1500, `enum chars ${enumChars}`);
     assert.deepEqual(Object.keys(schema.properties), Object.keys(schema === report.NEO_EDUCATION_PROVIDER_NARRATIVE_SCHEMA
@@ -269,7 +278,7 @@ test('over-long paragraphs and too many paragraphs are split or capped instead o
   assert.equal(isSavedNeoEducationReport(generated.report, { snapshot, intake }), true);
 });
 
-test('duplicate reviewer flags are collapsed; a provider 400 stays a retryable provider failure', async () => {
+test('duplicate reviewer flags are collapsed; a provider error without a 4xx receipt stays a retryable provider failure', async () => {
   const subtle = goodNarrative(); subtle.learningApproaches[0].content = '아이는 혼자 읽는 것을 좋아한다고 직접 표현했습니다.';
   const rejected = { ...safeReview(), observationSourcesRespected: false, issues: ['observation-confusion'] };
   const located = { ...rejected, issues: Array(9).fill('observation-confusion'),
@@ -279,4 +288,73 @@ test('duplicate reviewer flags are collapsed; a provider 400 stays a retryable p
   const badRequest = mock([Object.assign(new Error('GEMINI_INVALID_REQUEST'), { code: 'FORTUNE_PROVIDER_FAILED', status: 502, detail: 'GEMINI_INVALID_REQUEST' })]);
   await assert.rejects(generateNeoEducationReport({}, { snapshot, intake, requestId: 'bad-request' }, { provider: badRequest }), /NEO_EDUCATION_PROVIDER_FAILED/);
   assert.equal(badRequest.requests.length, 1);
+});
+
+// Fix 1 (2026-12-11 2nd live run): basis/reference mismatches are corrected by fixed rules instead of failing the report.
+test('basis/reference mismatches and empty references are corrected deterministically', async () => {
+  const report = await import('../../lib/neo-education/report.mjs');
+  const n = goodNarrative();
+  n.masterIntroduction[0] = { ...n.masterIntroduction[0], basis: 'general-guidance', references: ['neo-education.pillars', 'neo-education.dayMaster'] };
+  n.learningApproaches[0] = { ...n.learningApproaches[0], basis: 'child-observation', references: ['intake.parentObservations.learningApproach'] };
+  n.parentingGuide[0] = { ...n.parentingGuide[0], basis: 'parent-concern', references: [] };
+  n.growthRoadmap[0] = { ...n.growthRoadmap[0], basis: 'traditional', references: ['career.science', 'neo-education.yearlyLuck', 'neo-education.yearlyLuck'] };
+  n.interestExploration[0] = { ...n.interestExploration[0], basis: 'child-observation', references: ['intake.childExpressions.interest', 'intake.parentConcerns.supportNeed'] };
+  assert.equal(validateNeoEducationNarrative(n, { context, learning }).ok, false);
+  const fixed = report.correctNeoEducationReferences(n, { context, learning });
+  assert.equal(fixed.changed, true);
+  assert.deepEqual([fixed.narrative.masterIntroduction[0].basis, fixed.narrative.masterIntroduction[0].references],
+    ['general-guidance', ['editorial-guidance']], 'general guidance is never upgraded');
+  assert.deepEqual([fixed.narrative.learningApproaches[0].basis, fixed.narrative.learningApproaches[0].references],
+    ['parent-observation', ['intake.parentObservations.learningApproach']], 'basis follows the cited source');
+  assert.deepEqual([fixed.narrative.parentingGuide[0].basis, fixed.narrative.parentingGuide[0].references], ['general-guidance', ['editorial-guidance']]);
+  assert.deepEqual(fixed.narrative.growthRoadmap[0].references, ['neo-education.yearlyLuck']);
+  assert.deepEqual(fixed.narrative.interestExploration[0].references, ['intake.childExpressions.interest']);
+  assert.equal(fixed.narrative.masterIntroduction[0].content, n.masterIntroduction[0].content, 'wording never changes');
+  assert.equal(validateNeoEducationNarrative(fixed.narrative, { context, learning }).ok, true);
+  assert.equal(report.correctNeoEducationReferences(fixed.narrative, { context, learning }).changed, false);
+  const provider = mock([n, safeReview()]);
+  const generated = await generateNeoEducationReport({}, { snapshot, intake, requestId: 'refs' }, { provider });
+  assert.equal(generated.generation.attempts, 1);
+  assert.deepEqual(generated.generation.corrections, ['references-corrected']);
+  assert.equal(isSavedNeoEducationReport(generated.report, { snapshot, intake }), true);
+});
+
+// Fix 2: per-field targets reach the prompt, the token cap covers the target, and a short draft is rewritten once, then delivered.
+test('length targets reach the prompt; a short first draft is rewritten once and a short final draft is still delivered', async () => {
+  const report = await import('../../lib/neo-education/report.mjs');
+  const G = loadTsModule('worker/neo-education/generation.ts');
+  assert.ok(report.NEO_EDUCATION_ACCEPT_FLOOR_CHARS <= report.NEO_EDUCATION_TARGET_CHARS[0] * 0.8);
+  const sum = index => Object.values(report.NEO_EDUCATION_LENGTH_TARGETS).reduce((total, t) => total + t.chars[index], 0);
+  assert.ok(sum(0) >= report.NEO_EDUCATION_TARGET_CHARS[0] && sum(1) <= report.NEO_EDUCATION_TARGET_CHARS[1]);
+  const request = buildNeoEducationGenerationRequest({ snapshot, intake });
+  assert.match(request.system, /birthChartSummary 3~4문단 1000~1400자/);
+  assert.ok(!/문단을 짧게/.test(request.system));
+  // Target upper bound + JSON keys/references (~50%) must fit before the provider adds its thinking budget.
+  assert.ok(request.maxOutputTokens >= report.NEO_EDUCATION_TARGET_CHARS[1] * 1.5, String(request.maxOutputTokens));
+  assert.ok(G.NEO_EDUCATION_PROVIDER_TIMEOUT_MS * G.NEO_EDUCATION_MAX_PROVIDER_CALLS < 600000, 'inside the queue lease');
+  const short = goodNarrative();
+  for (const field of Object.keys(short)) short[field] = short[field].slice(0, 1);
+  assert.ok(report.neoEducationNarrativeChars(short) < report.NEO_EDUCATION_ACCEPT_FLOOR_CHARS);
+  const retried = mock([short, goodNarrative(), safeReview()]);
+  const longer = await generateNeoEducationReport({}, { snapshot, intake, requestId: 'short-then-long' }, { provider: retried });
+  assert.equal(longer.generation.attempts, 2); assert.deepEqual(longer.generation.corrections, []);
+  assert.match(retried.requests[1].domainRules, /length-below-target/);
+  const stillShort = mock([short, short, safeReview()]);
+  const delivered = await generateNeoEducationReport({}, { snapshot, intake, requestId: 'short-twice' }, { provider: stillShort });
+  assert.deepEqual(delivered.generation.corrections, ['length-below-floor']);
+  assert.equal(isSavedNeoEducationReport(delivered.report, { snapshot, intake }), true);
+});
+
+// Fix 3: a request the provider rejected (non-429 4xx) is non-retryable; rate limits, 408 and unbilled refusals are not.
+test('provider 4xx request rejections are non-retryable; 429, 408 and unbilled refusals stay retryable', async () => {
+  const withReceipt = receipt => ({ requests: [], receipt: null, async generate(request) { this.requests.push(request); this.receipt = receipt;
+    throw Object.assign(new Error('provider detail'), { code: 'FORTUNE_PROVIDER_FAILED', status: 502 }); } });
+  const cases = [[{ status: 400 }, /NEO_EDUCATION_PROVIDER_REJECTED/], [{ status: 404 }, /NEO_EDUCATION_PROVIDER_REJECTED/],
+    [{ status: 429, unbilled: true }, /NEO_EDUCATION_PROVIDER_FAILED/], [{ status: 408 }, /NEO_EDUCATION_PROVIDER_FAILED/],
+    [{ status: 400, unbilled: true }, /NEO_EDUCATION_PROVIDER_FAILED/], [{ status: 503 }, /NEO_EDUCATION_PROVIDER_FAILED/]];
+  for (const [receipt, expected] of cases) {
+    const provider = withReceipt(receipt);
+    await assert.rejects(generateNeoEducationReport({}, { snapshot, intake, requestId: 'reject' }, { provider }), expected, JSON.stringify(receipt));
+    assert.equal(provider.requests.length, 1);
+  }
 });
