@@ -35,7 +35,7 @@ try {
     page.setDefaultNavigationTimeout(180000);
     await page.goto(base+'/ggulggul/',{waitUntil:'domcontentloaded'});
     await expect(page.locator('.cd-boot-gate__veil')).toBeHidden({timeout:120000});
-    const allFortunes=page.locator('.yh-all:visible, .cdh-all-cta__btn:visible').first();
+    const allFortunes=page.locator('.yh-all:visible, .gk-home-cats__all:visible, .cdh-all-cta__btn:visible').first(); // 2026-12-11 홈 재구성: '전체 보기' 타일
     await allFortunes.click();
     const search=page.locator('#cdAllFortunesSearch');
     for(const [slug,query]of [['palm-reading','손금'],['ziwei','자미두수'],['sukuyo','숙요'],['vedic','베다'],['astrology','점성술'],['life-book-ai','인생의 책']]){
@@ -72,7 +72,7 @@ try {
       // 홈의 상담 그림은 '고민으로 찾기' 결과 안에 있으므로 고민 하나를 골라 펼친 뒤 본다.
       if(path==='/'&&await page.locator('#homeConcerns').count()){
         await page.locator('[data-yh-mounted]').waitFor({state:'attached',timeout:120000});
-        await page.locator('#homeConcerns').evaluate(node=>{node.open=true;});
+        await page.locator('#homeConcerns').evaluate(node=>{node.open=true;const fold=node.closest('details');if(fold)fold.open=true;}); // 2026-12-11: 고민 탭은 대표 상담 아래 접힌 details 안에 있다
         await page.locator('[data-yh-concern="love"]').click();
       }
       // 상담 목록은 현재 공개 중인 풀이 웹툰 표지를 사용한다.

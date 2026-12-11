@@ -55,6 +55,8 @@ try {
     await page.evaluate(()=>scrollTo(0,0));
     await page.screenshot({path:`${output}/home-${width}.png`});
     await page.locator('#cdSignatureConsult').screenshot({path:`${output}/picker-${width}.png`});
+    // 2026-12-11 설계 B: 고민 탭은 대표 상담 아래 "고민별 상담 더 살펴보기" 접힘 안에 있다.
+    if(!(await page.locator(".yh-more-consults").evaluate(node=>node.open)))await page.locator(".yh-more-consults > summary").click();
     await page.locator('[data-yh-concern="work"]').click();
     await page.locator('[data-yh-concern="work"]').press('Home');
     await page.locator('[data-yh-concern="love"]').click();

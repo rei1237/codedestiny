@@ -31,13 +31,17 @@ for (const channel of ['chrome', 'msedge']) {
       const consent = page.locator('#cdCookieEssentialBtn');
       if (await consent.isVisible()) await consent.click();
       const main = page.locator('#cdHomeFunnel');
-      // 홈: 히어로 버튼 하나 → 대표 상담 덱 → 초융합 시그니처 → 무료로 먼저 → 꿀방울 → 1:1 상담 → 영냥이 배너 → 질문 카테고리 → 이용권 → 뮤직비디오 → 모든 운세 보기 → 링크 → 달빛 이야기.
-      assert.equal(await main.locator('.yh-hero .yh-free-start').getAttribute('href'), '/?action=cdOneStepFreeSajuEntry');
+      // 2026-12-11 설계 B: 히어로 금색 CTA 하나 → 카테고리 → 오늘·무료 → 대표 상담 → 카테고리별 섹션 → 이야기 → 뮤직비디오 → 후기·안내 → 이용권.
+      assert.equal(await main.locator('.yh-hero .yh-hero-cta').getAttribute('data-action'), 'cdOneStepFreeSajuEntry');
       assert.equal(await page.locator('#cdhMore').count(), 0, 'no folded catalog on home');
-      const order = await page.evaluate(() => ['.yh-hero','.cdh-free','#cdSignatureConsult','.yh-links','#cdhPass','.cd-help-entry','#cdhMoonlightMv','#cdhFusionSignature','#cdhYeongnyangiSlot','.cdh-story'].map(sel => document.querySelector(sel)).filter(Boolean).filter(item => item.closest('.yh-secondary:not([open])') || item.getClientRects().length).map(item => { /* 700px 미만에서 숨긴 무료로 먼저는 화면 순서에서 뺀다 */ return (item.closest('.yh-secondary:not([open])') || item).getBoundingClientRect().top + scrollY; }));
+      const order = await page.evaluate(() => ['.yh-hero','.gk-home-cats','#cdhStart','#cdSignatureConsult','#homeServices','.gk-home-stories','#cdhMoonlightMv','.gk-home-trust','#cdhPass'].map(sel => document.querySelector(sel)).filter(Boolean).filter(item => item.closest('.yh-secondary:not([open])') || item.getClientRects().length).map(item => { /* 700px 미만에서 숨긴 무료로 먼저는 화면 순서에서 뺀다 */ return (item.closest('.yh-secondary:not([open])') || item).getBoundingClientRect().top + scrollY; }));
       assert(order.every((top,i) => i===0 || top>order[i-1]), JSON.stringify(order));
       await assertHomePicker(page, width);
       const letter = main.locator('.cd-consult-letter');
+      // 편지는 대표 상담 머리의 "상담 편지 보기" 버튼으로만 열린다.
+      // 쿠키 안내가 늦게 뜨면 편지가 일부러 열리지 않는다(blocked) — 먼저 닫는다.
+      if (await consent.isVisible()) await consent.click();
+      await main.locator('[data-signature-open]').click();
       await letter.waitFor({ state: 'visible' });
       assert.equal(await letter.evaluate(node => node.matches('dialog') && node.open), true, 'consultation letter opens as a dialog popup');
       await letter.locator('img').first().evaluate(image => image.decode());
@@ -45,6 +49,9 @@ for (const channel of ['chrome', 'msedge']) {
       await letter.locator('[data-signature-letter-close]').click();
       const pass = main.locator('.pb--honey');
       assert(await pass.isVisible(), 'pass is inline on both mobile and desktop');
+      // 설계 B 에서 이용권은 홈 아래쪽(후기·안내 다음)이다. content-visibility:auto 라 화면에 들어와야 글자가 그려진다.
+      await pass.scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => document.querySelector('#cdHomeFunnel .pb--honey cd-pass-duet [data-play]')?.innerText.trim());
       const dialogue = pass.locator('cd-pass-duet');
       await dialogue.locator('[data-next]').waitFor({ state: 'visible' });
       assert.equal(await dialogue.locator('[data-play]').innerText(), '자동 재생', 'reduced motion starts paused');
@@ -68,7 +75,9 @@ for (const channel of ['chrome', 'msedge']) {
       await lightList.locator('summary').click();
       assert.ok((await lightList.locator('li').count()).toString() === (await lightList.locator('summary').innerText()).match(/\d+/)[0]);
       await lightList.locator('summary').click();
-      assert.equal(await main.locator('.yh-webtoon-link').getAttribute('href'), '/#homeStoryTitle');
+      // 옛 .yh-webtoon-link 는 8e3c5fe41a 이전에 사라졌다. 이야기로 가는 문은 달빛 이야기 카드(.yh-story-door)다.
+      assert.equal(await main.locator('.yh-story-door').getAttribute('href'), '#homeStoryTitle');
+      assert.equal(await page.locator('#homeStoryTitle').count(), 1);
       await pass.screenshot({ path: output + '/' + channel + '-pass-' + width + '.png' });
       await page.evaluate(() => window.scrollTo(0, 0));
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -88,7 +97,7 @@ for (const channel of ['chrome', 'msedge']) {
         await page.evaluate(() => { document.documentElement.classList.add('neo-mode'); document.body.classList.add('neo-mode'); window.scrollTo(0,0); });
         await page.screenshot({ path: output + '/' + channel + '-dark-' + width + '.png' });
       }
-      const primary = main.locator('.yh-free-start');
+      const primary = main.locator('.yh-hero-cta');
       await primary.focus();
       const focused = await primary.evaluate(el => ({ active: el === document.activeElement, height: el.getBoundingClientRect().height, focusId: document.activeElement.id, url: location.href }));
       assert(focused.active && focused.height >= 44, channel + ' ' + width + ' ' + JSON.stringify(focused));
@@ -109,16 +118,21 @@ for (const channel of ['chrome', 'msedge']) {
       const cookie = page.locator('#cdCookieEssentialBtn');
       if (await cookie.isVisible()) await cookie.click();
       const letter = page.locator('.cd-consult-letter');
+      // 자동 열기는 a1d38dafa9 에서 사라졌다 — 편지는 "상담 편지 보기" 버튼으로 연다.
+      await page.waitForLoadState('load');
+      if (await cookie.isVisible()) await cookie.click();
+      await page.locator('[data-signature-open]').click();
       await letter.waitFor({ state: 'visible' });
       const active = () => letter.locator('[data-signature-letter-slide]:not([hidden])');
+      const total = await letter.locator('[data-signature-letter-slide]').count();
       const first = await active().locator('.cd-consult-letter__action>a').getAttribute('href');
       await letter.locator('[data-signature-letter-next]').click();
       assert.notEqual(await active().locator('.cd-consult-letter__action>a').getAttribute('href'), first);
-      assert.equal(await letter.locator('[data-signature-letter-position]').textContent(), '2 / 6');
+      assert.equal(await letter.locator('[data-signature-letter-position]').textContent(), `2 / ${total}`);
       await letter.locator('[data-signature-letter-prev]').click();
       assert.equal(await active().locator('.cd-consult-letter__action>a').getAttribute('href'), first);
       await letter.locator('[data-signature-letter-stage]').press('End');
-      assert.equal(await letter.locator('[data-signature-letter-position]').textContent(), '6 / 6');
+      assert.equal(await letter.locator('[data-signature-letter-position]').textContent(), `${total} / ${total}`);
       assert.equal(await page.locator('dialog.cd-signature-popup,[data-signature-open]').count(), 2);
       await letter.locator('[data-signature-letter-today]').click();
       assert.ok(Number(await page.evaluate(() => localStorage.getItem('cd_signature_consult_hide_until_v1'))) > Date.now());
@@ -142,10 +156,12 @@ for (const channel of ['chrome', 'msedge']) {
       await desktopPage.waitForTimeout(1100);
       if (await desktopCookie.evaluate(node => node.classList.contains('is-visible'))) await desktopPage.locator('#cdCookieEssentialBtn').evaluate(button => button.click());
       const desktopLetter = desktopPage.locator('#cdSignatureConsult .cd-consult-letter');
+      await desktopPage.waitForLoadState('load');
+      await desktopPage.locator('#cdSignatureConsult [data-signature-open]').click();
       await desktopLetter.waitFor({ state: 'visible' });
       await desktopLetter.locator('[data-signature-letter-stage]').focus();
       await desktopPage.keyboard.press('ArrowRight');
-      assert.equal(await desktopLetter.locator('[data-signature-letter-position]').textContent(), '2 / 6');
+      assert.equal(await desktopLetter.locator('[data-signature-letter-position]').textContent(), `2 / ${await desktopLetter.locator('[data-signature-letter-slide]').count()}`);
       rows.push({ channel: 'chrome', width: 1440, popupLetter: true });
       await desktopContext.close();
     }

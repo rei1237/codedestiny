@@ -1,10 +1,12 @@
 import './lib/mock-network-guard.cjs';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { mkdir, readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, resolve, sep } from 'node:path';
 import { chromium, expect } from '@playwright/test';
 import { FEATURE_KEY_PRICE_TABLE } from '../worker/lib/paid-feature-registry.js';
+import { HOME_CATEGORIES } from '../lib/marketing/home-categories.mjs';
 
 // Without an explicit base, serve the tracked public/ build on a free port (CI guards job).
 let server;
@@ -70,11 +72,15 @@ try {
     const comparison = page.locator('details').filter({ has: page.locator('#cdSigGrid') });
     await expect(page.locator('[data-picker-featured]')).toHaveCount(4);
     await expect(page.locator('[data-picker-featured] a[href="/heukwol/"]')).toHaveCount(1);
-    const concernTab = page.locator('[data-deck-mode="concern"]');
-    await concernTab.click();
-    await expect(comparison).toHaveJSProperty('open', true);
+    // 2026-12-11 홈 재구성(설계 B): 고민별 비교는 대표 상담 아래 접힌 '고민별 상담 더 살펴보기'(details)다.
+    // 탭은 홈 카테고리 + '전체'. 예전 덱 모드 탭·카드 고르기 select 는 없어졌다.
+    const openComparison = async () => {
+      if (!await comparison.evaluate(element => element.open)) await comparison.locator('summary').first().click();
+      await expect(comparison).toHaveJSProperty('open', true);
+    };
+    await openComparison();
     await expect(page.locator('#cdSigGrid.cd-picker-grid')).toBeVisible();
-    await expect(page.locator('[data-yh-concern]')).toHaveCount(6);
+    await expect(page.locator('[data-yh-concern]')).toHaveCount(HOME_CATEGORIES.length + 1);
     await expect(page.locator('a[href="/ggulggul/#homeStoryTitle"]')).toHaveCount(1);
     const signatureCards = page.locator('#cdSignatureConsult :is([data-picker-featured], [data-picker-card]) > a[data-cd-service-id][data-pvw-paid]');
     await expect(signatureCards).toHaveCount(6);
@@ -96,9 +102,7 @@ try {
       const card = cards.nth(i);
       const id = await card.getAttribute('data-cd-service-id');
       const href = await card.getAttribute('href');
-      if (await card.evaluate(element => !!element.closest('.yh-more-consults, [data-picker-featured]'))) {
-        if (await concernTab.getAttribute('aria-selected') !== 'true') await concernTab.click();
-      }
+      if (await card.evaluate(element => !!element.closest('.yh-more-consults'))) await openComparison();
       const disclosure = card.locator('xpath=ancestor::details[1]');
       if (await disclosure.count() && !await disclosure.evaluate(element => element.open)) {
         await disclosure.locator('summary').first().click();
@@ -111,15 +115,16 @@ try {
         if (await more.getAttribute('aria-expanded') === 'false') await more.click();
         await expect(card).toBeVisible();
       }
-      const featured = card.locator('xpath=ancestor::*[@data-picker-featured][1]');
-      if (await featured.count()) {
-        const title = (await featured.locator('h3').textContent()).trim();
-        await page.locator('[data-deck-choice]').selectOption({ label: title });
-        await expect(card).toBeVisible();
-      }
       await card.scrollIntoViewIfNeeded();
       await card.click();
       const dialog = page.locator('#tilePvwOverlay');
+      // 그림 상세(feature-details/<id>.json)가 없는 유료 항목은 같은 시트의 글 상세를 연다(카탈로그 카드와 같은 동작).
+      // 2026-12-11 홈 재구성으로 카테고리 섹션의 유료 카드(예: neo-consultation)도 이 반복에 들어온다.
+      const visual = existsSync(`public/feature-details/${id}.json`);
+      if (!visual) {
+        await expect(page.locator('#tilePvwOverlay.pvw-open')).toBeVisible({ timeout: 30000 });
+        await expect(dialog.locator('#tilePvwCtaBtn')).toBeVisible();
+      } else {
       await expect(dialog.locator('.featureVisualDetail')).toBeVisible({ timeout: 30000 });
       await expect.poll(() => dialog.locator('.featureVisualDetail img').evaluateAll(images => images.filter(img => {
         const rect = img.getBoundingClientRect();
@@ -134,6 +139,7 @@ try {
         }));
         throw error;
       });
+      }
       assert.equal(new URL(page.url()).pathname, '/ggulggul/', 'card must stay on home until CTA');
       assert.deepEqual(paid, [], 'reading detail must not start paid work');
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
@@ -145,8 +151,13 @@ try {
       // The destination response is a mock; this verifies navigation, not service internals.
       await context.route(base + href, route => route.fulfill({ contentType: 'text/html', body: '<main>Mock service input</main>' }));
       await card.click();
-      await expect(dialog.locator('.featureVisualDetail')).toBeVisible();
-      await dialog.locator('.fortuneAction button').first().click();
+      if (visual) {
+        await expect(dialog.locator('.featureVisualDetail')).toBeVisible();
+        await dialog.locator('.fortuneAction button').first().click();
+      } else {
+        await expect(dialog.locator('#tilePvwCtaBtn')).toBeEnabled({ timeout: 15000 });
+        await dialog.locator('#tilePvwCtaBtn').click();
+      }
       await page.waitForURL(base + href);
       assert.deepEqual(paid, [], 'CTA navigation must not initiate a charge');
       await page.goBack({ waitUntil: 'domcontentloaded' });
@@ -155,39 +166,20 @@ try {
       console.log(`PASS ${id} ${width}px: detail, close/focus, CTA ${href}, back, no paid calls`);
     }
     if (width === 390) {
+      // 2026-12-11 홈 재구성(설계 B): 예전 대표 상담 카드 덱(12장 넘김·카드 한장 열기·운세별 덱)은 없어졌다.
+      // 대표 상담은 4장 레일이고, 무료 사주 입력은 '무료로 바로 시작' 레일의 사주 카드가 연다.
       await page.goto(base + '/ggulggul/', {waitUntil: 'load'});
-      const shelf = page.locator('[data-featured-carousel]');
-      const active = shelf.locator('.yh-featured-grid > article:visible');
-      const count = shelf.locator('[data-slide-count]');
-      await expect(shelf.locator('[data-deck-mode="featured"]')).toHaveAttribute('aria-selected', 'true');
-      await expect(active).toHaveCount(1);
-      await expect(count).toHaveText('1 / 12');
-      await page.emulateMedia({ reducedMotion: 'no-preference' });
-      await page.clock.install();
-      await shelf.locator('[data-deck-choice]').selectOption('10');
-      await shelf.locator('[data-slide-play]').tap();
-      await page.clock.fastForward(7000);
-      await expect(count).toHaveText('12 / 12');
-      await page.clock.fastForward(14000);
-      await expect(count).toHaveText('12 / 12');
-      await expect(shelf.locator('.deck-back')).toBeHidden();
-      await shelf.getByRole('button', {name:'카드 한장 열기', exact:true}).tap();
-      await expect(shelf.locator('.deck-back')).toBeVisible();
-      await expect(active).toHaveAttribute('data-moonlit-draw', '');
-      await expect(shelf.locator('.deck-back')).toBeHidden({ timeout: 5000 });
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      await shelf.locator('[data-deck-mode="fortune"]').tap();
-      const cover = shelf.locator('[data-deck-basic="saju"] .basic-fortune-cover');
+      await expect(page.locator('#cdSignatureConsult .yh-featured-grid > article')).toHaveCount(4);
+      const cover = page.locator('#cdhStart a.gk-card[data-cd-service-id="saju"]');
       await expect(cover).toHaveAttribute('data-action', 'cdOneStepFreeSajuEntry');
-      await expect(cover.locator('img')).toHaveJSProperty('complete', true);
       await cover.scrollIntoViewIfNeeded();
-      await shelf.screenshot({path: output + '/saju-duo-390.png'});
-      await cover.locator('img').tap();
+      await page.locator('#cdhStart').screenshot({path: output + '/saju-start-390.png'});
+      await cover.tap();
       await expect(page.locator('#destinyCardForm')).toBeVisible({timeout: 15000});
       await expect(page.locator('#tilePvwOverlay.pvw-open')).toHaveCount(0);
       await page.screenshot({path: output + '/saju-input-390.png'});
       assert.deepEqual(paid, [], 'saju entry must not start paid work');
-      console.log('PASS mobile: one pass, manual moonlit draw, duo illustration opens real saju input');
+      console.log('PASS mobile: four featured consultations, free saju start card opens real saju input');
     }
     assert.deepEqual(errors, []);
     await context.close();

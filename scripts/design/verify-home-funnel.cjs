@@ -1,5 +1,5 @@
-// Local-only visual and interaction verification for the simplified home (2026-10-17 "직관성").
-// 홈 흐름: 짧은 히어로(골드 Brand CTA) → 대표 상담 덱 Ⅰ–Ⅵ(2열/3열 격자) → 초융합 띠 → 무료로 먼저(6장) → 꿀방울 출석 → 1:1 상담(연이·네오) → 이용권 → 뮤직비디오 → "모든 운세 보기" 버튼 → 달빛 이야기(노벨·음악 카드) → 푸터.
+// Local-only visual and interaction verification for the rebuilt home (2026-12-11 설계 B, docs/handoff/ggulggul-ux-reorg-2026-12-11.md).
+// 홈 흐름: 히어로(유일한 금색 CTA "무료로 내 사주 보기") → 카테고리 8칸 → 오늘·무료 레일 → 내 공간 → 대표 상담 레일 → 카테고리별 섹션 → 이야기(웹툰·달빛·뮤직비디오) → 후기·안내·이용권 → 푸터.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -9,6 +9,8 @@ const origin = process.env.HOME_UI_ORIGIN || 'http://127.0.0.1:4180';
 if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin)) throw new Error('Local mock origin required');
 const out = path.resolve('build-cache/home-ui');
 fs.mkdirSync(out, { recursive: true });
+const loadCategories = import('../../lib/marketing/home-categories.mjs');
+const loadHome = import('../../lib/marketing/yehwa-home.mjs');
 
 function luminance(rgb) {
   const values = String(rgb).match(/[\d.]+/g).slice(0, 3).map((value) => {
@@ -26,28 +28,19 @@ function contrast(foreground, background) {
 // 첫 방문에 보여야 하는 것은 이것뿐이다. 접힌 곳(details)에 들어가 있으면 안 된다.
 async function assertEssentials(page, label) {
   assert.equal(await page.locator('a[href="/mini-games/"], a[href="/saju/love-simulation/"], a[href*="secret-house_real"]').count(), 0, label + ': paused content has no home entry');
-  if (page.viewportSize().width < 700) {
-    for (const fold of await page.locator('.yh-secondary').all()) {
-      assert.equal(await fold.evaluate(node => node.open), false, 'secondary mobile sections start closed');
-      await fold.locator(':scope > summary').click();
-    }
-    await page.evaluate(() => scrollTo(0, 0));
-  }
   const essentials = [
-    ['concern selection', '.cd-picker-tabs'],
-    ['signature deck', '#cdSignatureConsult'],
-    ['sample guide', '#cdSignatureConsult a[href="/consultation-samples/"]'],
-    // 700px 미만에서는 첫 줄 체계 선택지가 '무료로 먼저'와 '모든 운세 보기'를 맡는다(같은 선택지를 두 번 보이지 않는다).
-    ['free first', '#cdQuickServices'],
+    ['hero free saju CTA', '.yh-hero-cta'],
+    ['category tiles', '.gk-home-cats__tile'],
+    ['all fortunes tile', '.gk-home-cats__all'],
+    ['free start rail', '#cdhStart a.gk-card'],
+    ['signature consultations', '#cdSignatureConsult a.gk-card--feature'],
+    ['more consultations fold', '.yh-more-consults > summary'],
+    ['category sections', '#homeServices .gk-home-cat a.gk-card'],
+    ['webtoon stories', '.gk-home-stories a.gk-card'],
     ['pass', '#cdhPass .pb__cta'],
     ['light fortune banner', '#cdhPass .pb__banner'],
     ['light fortune list', '#cdhPass .pb__light-list > summary'],
-    ['all fortunes button', page.viewportSize().width < 700 ? '.yh-all' : '.cdh-all-cta__btn'],
-    // 미니게임은 쉬는 중이다(b8f2fcb7a). 마지막 줄은 "작은 운세 한 모금" 접힘이고, 접힘 버튼(summary)이 보이면 된다.
     ['light fortunes fold', '#cdhLightFortunes > summary'],
-    ['fusion consultation', '#cdhFusionSignature'],
-    ['neo letter consultation', '#cdhNeoLetterSlot .cdh-neo-letter'],
-    ['consultation comparison', '#cdhYeongnyangiSlot .cdh-choice-card--yeongnyangi .cdh-choice-card__cta'],
     ['music video', '.cdh-story > summary'],
     ['moonlight story toggle', '.cdh-story__toggle'],
   ];
@@ -58,10 +51,11 @@ async function assertEssentials(page, label) {
     // 닫힌 details 의 summary(접힘 버튼 자체)는 보이는 자리다 — 그 안쪽 내용만 접힌 곳으로 친다.
     assert.equal(await node.evaluate((el) => { const fold = el.closest('details:not([open])'); return Boolean(fold && !fold.querySelector(':scope > summary')?.contains(el)); }), false, `${label}: ${name} is outside any closed fold`);
   }
-  await page.locator('[data-yh-concern="love"]').click();
 }
 
 (async () => {
+  const { HOME_CATEGORIES } = await loadCategories;
+  const { HOME_START_IDS } = await loadHome;
   const browser = await chromium.launch({ headless: true });
   // Never let UI fixtures reach external services, even when the shell loads SDKs.
   const originalNewPage = browser.newPage.bind(browser);
@@ -93,20 +87,21 @@ async function assertEssentials(page, label) {
       await page.waitForTimeout(250);
       await assertEssentials(page, `${width}px first visit`);
 
-      // 강약: 대표 상담 → 초융합 시그니처 → 무료로 먼저 → 꿀방울 → 1:1 상담 → 영냥이 배너 → 질문 카테고리 → 이용권 → 뮤직비디오 → 모든 운세 버튼 → 링크 → 달빛 이야기. DOM 순서와 화면 순서가 같다.
+      // 설계 B 순서: DOM 순서와 화면 순서가 같다.
       const order = await page.evaluate(() => {
-        const nodes = ['.yh-hero', '.cdh-free', '#cdSignatureConsult', '.yh-links', '#cdhPass', '.cd-help-entry', '#cdhMoonlightMv', '#cdhFusionSignature', '#cdhYeongnyangiSlot', '.cdh-story'].map(selector => document.querySelector(selector));
+        const nodes = ['.yh-hero', '.gk-home-cats', '#cdhStart', '#cdSignatureConsult', '#homeServices', '.gk-home-stories', '#cdhMoonlightMv', '.gk-home-trust', '#cdhPass', '.yh-footer-directory'].map(selector => document.querySelector(selector));
         return {
-          dom: nodes.every((node, index) => index === 0 || Boolean(nodes[index - 1].compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)),
-          // 700px 미만에서 일부러 숨긴 블록(#cdQuickServices)은 화면 순서에서 뺀다.
-          visual: nodes.filter((node) => node.getClientRects().length).map((node) => node.getBoundingClientRect().top + scrollY),
+          missing: nodes.map((node, index) => node ? '' : String(index)).filter(Boolean),
+          dom: nodes.every((node, index) => index === 0 || Boolean(nodes[index - 1] && node && nodes[index - 1].compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)),
+          visual: nodes.filter((node) => node && node.getClientRects().length).map((node) => node.getBoundingClientRect().top + scrollY),
         };
       });
-      assert.ok(order.dom, `${width}px home flow keeps signature → fusion → free → honey → consult → questions → pass → MV → all fortunes → links → story in DOM`);
+      assert.deepEqual(order.missing, [], `${width}px every home section exists`);
+      assert.ok(order.dom, `${width}px home flow keeps hero → categories → start → signature → category sections → stories → MV → trust → pass → footer in DOM`);
       assert.ok(order.visual.every((top, index) => index === 0 || top > order.visual[index - 1]), `${width}px home flow keeps the same visual order (${order.visual.map(Math.round).join(' < ')})`);
 
       // 걷어낸 블록은 홈 마크업에 다시 생기지 않는다. 기능 페이지와 URL은 그대로다.
-      for (const selector of ['#cdhMore', '#cdhServices', '#cdTodayHub', '#cdhFlowerTitle', '[data-cdh-chemi]', '#cdhFeedbackSlot', '#cdhSignupBenefit', '.cdh-moonstone-guide', '#cdhSamples', '.cdh-portals']) {
+      for (const selector of ['#cdhMore', '#cdhServices', '#cdTodayHub', '#cdhFlowerTitle', '[data-cdh-chemi]', '#cdhFeedbackSlot', '#cdhSignupBenefit', '.cdh-moonstone-guide', '#cdhSamples', '.cdh-portals', '.yh-finder', '.cdh-all-cta', '[data-featured-carousel]']) {
         assert.equal(await page.locator(selector).count(), 0, `${width}px ${selector} is gone from home`);
       }
       // 홈 밖 셸 블록은 화면에서만 숨긴다(마크업과 기능은 다른 화면이 쓴다).
@@ -115,25 +110,29 @@ async function assertEssentials(page, label) {
       }
 
       assert.match(await page.locator('#cdhTitle').innerText(), /어떤 이야기/, 'hero introduces the first choice');
-      assert.equal(await page.locator('[data-yh-concern]').count(), 6, 'five concern groups');
-      assert.equal(await page.locator('.cdh-all-cta__btn').count(), 1, 'full catalog remains available');
-      assert.equal(await page.locator('#cdQuickServices .cdh-free-card').count(), 6, `${width}px free first offers the six methods`);
-      assert.equal(await page.locator('#cdQuickServices .cdh-free-card').first().getAttribute('data-cdh-free'), '', `${width}px the first free card opens the one-step saju`);
-      // 초융합 시그니처 띠: 다섯 마스터 · 50,000원 · 초융합 페이지로.
-      assert.equal(await page.locator('#cdhFusionSignature .cdh-fusion-sig__masters li').count(), 5, `${width}px fusion band shows the five masters`);
-      assert.equal(await page.locator('#cdhFusionSignature .cdh-fusion-sig__cta').getAttribute('href'), '/fusion-fortune/?from=home_signature', `${width}px fusion band CTA opens fusion fortune`);
-      assert.match(await page.locator('#cdhFusionSignature .cdh-fusion-sig__cta').textContent(), /50,000원/, `${width}px fusion band states 50,000원`);
+      assert.equal(await page.locator('#cdHomeFunnel .gk-cta').count(), 1, `${width}px one gold CTA on the home`);
+      assert.equal(await page.locator('.yh-hero-cta').getAttribute('data-action'), 'cdOneStepFreeSajuEntry', `${width}px hero CTA opens the one-step free saju`);
+      // 카테고리: 크롤 가능한 링크 7칸 + 전체 보기 1칸, 한 번 눌러 해당 카테고리 목록이 열린다.
+      assert.deepEqual(await page.locator('.gk-home-cats__tile[data-cd-home-category]').evaluateAll((tiles) => tiles.map((tile) => tile.getAttribute('href'))), HOME_CATEGORIES.map((category) => '#services/' + category.id), `${width}px category tiles link every category`);
+      assert.equal(await page.locator('.gk-home-cats__all').count(), 1, 'full catalog remains available');
+      assert.deepEqual(JSON.parse(await page.locator('#cdHomeCategoryMap').textContent()).categories.map((category) => category.id), HOME_CATEGORIES.map((category) => category.id), `${width}px category map reaches the shell`);
+      assert.deepEqual(await page.locator('#cdhStart a.gk-card').evaluateAll((cards) => cards.map((card) => card.dataset.cdServiceId)), HOME_START_IDS, `${width}px free start rail keeps the method order`);
+      assert.equal(await page.locator('#cdSignatureConsult .yh-featured-grid > article').count(), 4, `${width}px four signature consultations`);
+      assert.equal(await page.locator('#homeServices .gk-home-cat').count(), HOME_CATEGORIES.length, `${width}px one section per category`);
+      for (const tap of await page.locator('.gk-home-cats__tile, .gk-home-cats__all, #cdhStart a.gk-card').all()) {
+        const box = await tap.boundingBox();
+        assert.ok(box && box.height >= 44 && box.width >= 44, `${width}px category and start taps are at least 44px`);
+      }
+      assert.ok((await page.locator('.yh-hero-cta').boundingBox()).height >= 48, `${width}px hero CTA is at least 48px tall`);
       await assertHomePicker(page, width);
       assert.equal(await page.locator('#cdhLightFortunes').evaluate((node) => node.open), false, `${width}px light fortunes start folded`);
       assert.ok(await page.locator('#cdhLightFortunes .cdh-light__list a').count() > 0, `${width}px light fortunes fold holds its links`);
       assert.equal(await page.locator('#fortuneGatewayEntry').count(), 0, `${width}px no duplicate Yeoni panel`);
-      assert.deepEqual(await page.locator('#cdQuickServices .cdh-free-card').evaluateAll((cards) => cards.map((card) => card.dataset.cdSignatureId || card.dataset.cdServiceId)), ['saju', 'tarot', 'ziwei', 'sukuyo', 'vedic', 'astrology'], `${width}px free cards keep the method order`);
-      assert.equal(await page.locator('#cdQuickServices .cdh-free-card img').first().evaluate((img) => getComputedStyle(img).backgroundColor), 'rgba(0, 0, 0, 0)', `${width}px free card icon has no grey box`);
       // 달빛 이야기: 접혀 있다가 열면 노벨·음악 카드 두 장이 펼쳐진다.
       assert.equal(await page.locator('.cdh-story__card').first().isVisible(), false, `${width}px story cards start folded`);
       await page.locator('.cdh-story__toggle').click();
       const story = await page.locator('.cdh-story__card').evaluateAll((cards) => cards.map((card) => ({ href: card.getAttribute('href'), top: Math.round(card.getBoundingClientRect().top), visible: card.getBoundingClientRect().width > 0 })));
-      assert.deepEqual(story.map((card) => card.href), ['/codedestiny-novel.html', '/music/'], `${width}px story holds novel and music`);
+      assert.deepEqual(story.map((card) => card.href), ['#homeStoryTitle', '/codedestiny-novel.html', '/music/'], `${width}px story holds the story door, novel and music`);
       assert.ok(story.every(card => card.visible), 'novel remains visible inside the story');
       assert.equal(await page.locator('#cdhMoonlightMv').count(), 1, 'the existing music video remains on the home');
       assert.equal(await page.locator('details #cdhMoonlightMv').count(), 0, 'the music video stays outside collapsed disclosures');
@@ -141,38 +140,27 @@ async function assertEssentials(page, label) {
       assert.equal(await page.locator('.cdh-story a[href="/music/"]').count(), 1, 'one music destination without a duplicate card');
       await page.locator('.cdh-story__toggle').click();
 
-      // Concern-based comparison replaces the former autoplay rail.
-
       // 채움 CTA = 배경과 대비 1.5 이상인 불투명 채움이나 그라디언트를 가진 버튼 크기(72px 이하) 요소.
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       const fills = await page.evaluate(() => {
         const parse = (c) => { const n = (c.match(/-?[0-9.]+/g) || []).map(Number); if (n.length < 3) return { r: 0, g: 0, b: 0, a: 0 }; const k = c.startsWith('color(') ? 255 : 1; return { r: n[0] * k, g: n[1] * k, b: n[2] * k, a: n.length > 3 ? n[3] : 1 }; };
         const lum = ({ r, g, b }) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
         const backdrop = (node) => { for (let el = node; el; el = el.parentElement) { const c = parse(getComputedStyle(el).backgroundColor); if (c.a >= 0.5) return c; } return { r: 255, g: 255, b: 255, a: 1 }; };
-        // 그라디언트는 맨 위 층(버튼 면)의 색이 배경과 구분될 때만 채움이다. 하단 종이 질감 버튼(f0cd52449)은 면이 아이보리이고, 금박은 그 아래 테두리 층이다.
+        // 그라디언트는 맨 위 층(버튼 면)의 색이 배경과 구분될 때만 채움이다.
         const filled = (el) => { const cs = getComputedStyle(el); const back = lum(backdrop(el.parentElement)); const strong = (c) => { if (c.a < 0.5) return false; const [hi, lo] = [lum(c), back].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05) >= 1.5; }; const face = (cs.backgroundImage.match(/(?:repeating-)?(?:linear|radial|conic)-gradient\((?:[^()]|\([^()]*\))*\)/) || [''])[0]; return (face.match(/(?:rgba?|color)\([^)]*\)/g) || []).some((stop) => strong(parse(stop))) || strong(parse(cs.backgroundColor)); };
         // 상단 바·고정 유틸리티(언어 선택 등)는 콘텐츠 CTA가 아니다.
         const fixedAncestor = (node) => { if (node.closest('.cdh-top')) return true; for (let el = node; el; el = el.parentElement) { if (/fixed|sticky/.test(getComputedStyle(el).position)) return true; } return false; };
         const ctas = (root) => [...root.querySelectorAll('a,button')].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.height <= 72 && getComputedStyle(el).visibility !== 'hidden' && !fixedAncestor(el); });
         const label = (el) => el.className || el.textContent.trim().slice(0, 20);
         return {
-          firstViewport: ctas(document.getElementById('cdHomeFunnel')).filter((el) => { const r = el.getBoundingClientRect(); return r.top + scrollY < innerHeight && r.bottom + scrollY > 0; }).filter(filled).map(label),
-          allCta: filled(document.querySelector('.cdh-all-cta__btn')),
+          firstViewport: ctas(document.getElementById('cdHomeFunnel')).filter((el) => { const r = el.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }).filter(filled).map(label),
+          allCta: filled(document.querySelector('.gk-home-cats__all')),
           links: [...document.querySelectorAll('.cdh-links a')].some(filled),
         };
       });
-      if (width < 700) {
-        await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-        const entries = page.locator('.cdh-free-card');
-        assert.equal(await entries.count(),6);
-        for (const entry of await entries.all()) {
-          const r = await entry.boundingBox();
-          assert.ok(r && r.height >= 44 && r.width > 0, 'six free entries remain visible and touchable');
-        }
-      } else {
-        assert.equal(fills.firstViewport.length, 1, `${width}px first viewport has one filled CTA (${fills.firstViewport.join(', ')})`);
-        assert.match(fills.firstViewport[0], /(?:cdh-primary|yh-free-start)/, `${width}px the one fill is the hero CTA`);
-      }
-      assert.equal(fills.allCta, false, `${width}px "all fortunes" stays an outline button`);
+      assert.equal(fills.firstViewport.length, 1, `${width}px first viewport has one filled CTA (${fills.firstViewport.join(', ')})`);
+      assert.match(fills.firstViewport[0], /yh-hero-cta/, `${width}px the one fill is the hero CTA`);
+      assert.equal(fills.allCta, false, `${width}px "all fortunes" stays an outline tile`);
       assert.equal(fills.links, false, `${width}px the closing link row stays text`);
 
       // "모든 운세 보기" 버튼 하나가 검색·방식·고민 목록을 연다.
@@ -239,9 +227,9 @@ async function assertEssentials(page, label) {
       const layout = await page.evaluate(() => ({
         overflow: document.documentElement.scrollWidth > innerWidth,
         width: document.getElementById('cdHomeFunnel').getBoundingClientRect().width,
-        unique: ['cdQuickServices', 'cdSignatureConsult', 'cdhPass', 'cdAllFortunes', 'cdhTitle'].every((id) => document.querySelectorAll('#' + id).length === 1),
+        unique: ['cdhStart', 'homeExplore', 'homeServices', 'cdHomeCategoryMap', 'cdSignatureConsult', 'cdhPass', 'cdAllFortunes', 'cdhTitle'].every((id) => document.querySelectorAll('#' + id).length === 1),
         neoButton: Boolean(document.querySelector('#cdhThemeSlot [data-theme-mode="neo"]')),
-        moved: Boolean(document.querySelector('#cdhQuickSlot #cdQuickServices') && document.querySelector('#cdhPassSlot .pb--honey')),
+        moved: Boolean(document.querySelector('#cdhPassSlot .pb--honey')),
         profileCardOnHome: Boolean(document.querySelector('#cdHomeFunnel #dpMasterCard')),
       }));
       assert.equal(layout.overflow, false, `${width}px overflow`);
@@ -268,7 +256,7 @@ async function assertEssentials(page, label) {
           const parse = (c) => { const n = (c.match(/-?[0-9.]+/g) || []).map(Number); return { a: n.length > 3 ? n[3] : 1 }; };
           const backdrop = (node) => { for (let el = node; el; el = el.parentElement) { const bg = getComputedStyle(el).backgroundColor; if (parse(bg).a >= 0.5) return bg; } return 'rgb(255, 255, 255)'; };
           const pair = (selector) => { const node = document.querySelector(selector); return node ? { selector, color: getComputedStyle(node).color, background: backdrop(node) } : { selector, missing: true }; };
-          return ['#cdSignatureConsult h2', '.cdh-free h2', '.cdh-free-card', '.cdh-all-cta__btn', '.cdh-all-cta__label', '.cdh-links a', '.cdh-free-card__copy strong', '.cdh-story__label strong', '#cdhPass .pb__scene h2', '#cdhPass .pb__prices strong', '#cdhPass .pb__includes li', '#cdhPass .pb__cta'].map(pair);
+          return ['#cdSignatureConsult h2', '.gk-home-cats__tile', '.gk-home-cats__all', '#cdhStart .gk-section-head__title', '#cdhStart .gk-card__title', '#homeServices .gk-card__title', '#homeServices .gk-card__desc', '.cdh-links a', '.cdh-story__label strong', '#cdhPass .pb__scene h2', '#cdhPass .pb__prices strong', '#cdhPass .pb__includes li', '#cdhPass .pb__cta'].map(pair);
         });
         for (const item of pairs) {
           assert.ok(!item.missing, `${width}px ${mode} ${item.selector} exists`);
@@ -339,8 +327,8 @@ async function assertEssentials(page, label) {
     await member.goto(origin + '/static/index.html', { waitUntil: 'domcontentloaded' });
     await member.waitForSelector('#cdAuthLogoutBtn', { state: 'attached' });
     await assertEssentials(member, 'logged in');
-    // 같은 무료 사주 입구: 700px 미만은 첫 줄 사주, 그 이상은 무료로 먼저 첫 장.
-    await member.locator('[data-cdh-free]:visible, .yh-entry[data-cd-service-id="saju"]:visible').first().click();
+    // 같은 무료 사주 입구: 히어로의 금색 CTA 하나.
+    await member.locator('.yh-hero-cta').first().click();
     await member.locator('#nameInput').fill('꽃길 테스트');
     await member.locator('#birthDate').fill('1995-05-15');
     await member.locator('#birthDate').dispatchEvent('change');

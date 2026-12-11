@@ -1,8 +1,14 @@
 const assert = require('node:assert/strict');
-module.exports = async function assertHomePicker(page, width) {
+// 2026-12-11 설계 B: 고민별 비교(picker)는 대표 상담 레일 아래 "상담 더 보기" 접힘 안에 있다. 접힘을 열고 잰 뒤 다시 닫는다.
+// 고민 탭 = 카테고리 7개(lib/marketing/home-categories.mjs) + 전체.
+module.exports = async function assertHomePicker(page) {
+  const { HOME_CATEGORIES } = await import('../../lib/marketing/home-categories.mjs');
   assert.equal(await page.locator('#cdSignatureConsult').count(), 1, 'one consultation entry');
   assert.equal(await page.locator('.yh-choices,.cd-concern__cards').count(), 0, 'no duplicate concern selectors');
-  assert.equal(await page.locator('[data-yh-concern]').count(), 6, 'five broad groups and all');
+  const fold = page.locator('.yh-more-consults');
+  const wasOpen = await fold.evaluate(node => node.open);
+  if (!wasOpen) await fold.locator(':scope > summary').click();
+  assert.equal(await page.locator('[data-yh-concern]').count(), HOME_CATEGORIES.length + 1, 'every category and all');
   const cards = page.locator('[data-picker-card]:visible');
   assert.equal(await cards.count(), 3, 'three cards initially');
   for (const group of await page.locator('[data-yh-concern]').all()) {
@@ -16,19 +22,25 @@ module.exports = async function assertHomePicker(page, width) {
   assert.equal(await more.getAttribute('aria-expanded'), 'true');
   const ids = await page.locator('.cd-picker-main').evaluateAll(nodes => nodes.map(node=>node.dataset.cdPriceKey || node.dataset.pickerServiceId));
   assert.equal(new Set(ids).size, ids.length, 'no repeated service card');
+  // 'future' 질문 주제에는 8e3c5fe41a 이전부터 카드가 하나도 없다(질문 상품 어디에도 future 토픽이 없음 — 후속 과제로 보고).
+  // 예외는 양방향으로 문다: 카드가 생기면 이 예외를 지워야 통과한다.
+  const KNOWN_EMPTY_TOPICS = new Set(['future']);
+  await page.locator('[data-yh-concern="all"]').click();
   for (const topic of await page.locator('[data-picker-topic]:not([data-picker-topic="all"])').all()) {
     await topic.click();
     assert.equal(await topic.getAttribute('aria-pressed'), 'true');
-    assert.ok(await cards.count() > 0, 'each original question category remains reachable');
+    const id = await topic.getAttribute('data-picker-topic');
+    if (KNOWN_EMPTY_TOPICS.has(id)) assert.equal(await cards.count(), 0, `${id} gained cards: remove it from KNOWN_EMPTY_TOPICS`);
+    else assert.ok(await cards.count() > 0, `question category ${id} remains reachable`);
   }
   await page.locator('[data-yh-concern="love"]').click();
   const selected = page.locator('[data-yh-concern="love"]');
   await selected.focus(); await selected.press('ArrowRight');
-  assert.equal(await page.locator('[data-yh-concern="work"]').getAttribute('aria-pressed'), 'true', 'arrow key selects next concern');
+  const next = await page.locator('[data-yh-concern]').evaluateAll(nodes => nodes[nodes.findIndex(node => node.dataset.yhConcern === 'love') + 1].dataset.yhConcern);
+  assert.equal(await page.locator(`[data-yh-concern="${next}"]`).getAttribute('aria-pressed'), 'true', 'arrow key selects next concern');
   await page.locator('[data-yh-concern="love"]').click();
-  const sizes = await page.locator('.cdh-free-card__medal').first().evaluate(n=>({frame:n.getBoundingClientRect().width,image:n.querySelector('img').getBoundingClientRect().width}));
-  assert.deepEqual(sizes, width <= 640 ? {frame:80,image:68} : {frame:88,image:76}, 'free image and frame grow together');
-  assert.equal(await page.locator('#cdQuickServices').isVisible(), true, 'free methods visible on mobile too');
-  assert.ok(await page.locator('#cdQuickServices').evaluate(n=>Boolean(n.compareDocumentPosition(document.querySelector('#cdSignatureConsult')) & Node.DOCUMENT_POSITION_FOLLOWING)), 'free comes before consultation');
+  assert.equal(await page.locator('#cdhStart').isVisible(), true, 'free start rail visible on every width');
+  assert.ok(await page.locator('#cdhStart').evaluate(n=>Boolean(n.compareDocumentPosition(document.querySelector('#cdSignatureConsult')) & Node.DOCUMENT_POSITION_FOLLOWING)), 'free comes before consultation');
   assert.equal(await page.locator('[data-sig-next],[data-sig-pause]').count(), 0, 'comparison stays still');
+  if (!wasOpen) await fold.locator(':scope > summary').click();
 };

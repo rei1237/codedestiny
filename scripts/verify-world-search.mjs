@@ -54,7 +54,7 @@ try {
         else await page.evaluate(()=>{document.documentElement.classList.add('neo-mode');document.body.classList.add('neo-mode');});
       }
       // Use the existing, real entry control; no synthesized finder DOM or forced visibility.
-      const entry=width<500 ? page.locator('#cdMobileBottomNav [data-nav-key="fortunes"]') : page.locator('.cdh-all-cta__btn');
+      const entry=width<500 ? page.locator('#cdMobileBottomNav [data-nav-key="fortunes"]') : page.locator('.gk-home-cats__all'); // 2026-12-11 홈 재구성: 옛 .cdh-all-cta__btn 자리
       await entry.click();
       const finder=page.locator('#cdAllFortunesRoot'), input=page.locator('#cdAllFortunesSearch');
       await expect(input).toBeVisible();
