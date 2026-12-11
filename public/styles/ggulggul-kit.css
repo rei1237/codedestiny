@@ -365,6 +365,8 @@ body.neo-mode {
   height: 0.42em;
   border: solid currentColor;
   border-width: 2px 2px 0 0;
+  /* 45° 돌린 상자는 모서리가 약 2px 밖으로 나온다 — 그만큼 안으로 당겨 열 끝선을 넘지 않게 한다 */
+  margin-inline-end: 2px;
   transform: rotate(45deg);
 }
 .gk-section-head__link:focus-visible {
