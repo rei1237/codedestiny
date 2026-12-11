@@ -11287,14 +11287,14 @@
       "tagline": "The R=VD protocol broken into stages, designed as a session you complete in one sitting by following guided lines and a timer.",
       "premiumIntro": "This isn't a fortune interpretation -- it's a session you spend time completing. Instead of producing a result sheet, its stages and timing are built so you can follow it through to the end.",
       "fallbackCta": "Choose a Meditation Session",
-      "ctaNote": "Picking a course runs the pass/monthly-stone/single-payment check on the spot.",
+      "ctaNote": "Pick a course and it starts right after your access terms are checked.",
       "premiumAudience": {
         "0": "Those who've turned on a meditation app before and stopped within 5 minutes",
         "1": "Those who need time to immerse rather than to sort out thoughts",
         "2": "Those who want to set one goal and focus on it"
       },
       "premiumOutcomes": {
-        "0": "There's no free trial section -- the moment you pick a course, the pass/monthly-stone/single-payment check runs.",
+        "0": "When you pick a course, your access terms are checked first and then the session starts.",
         "1": "It doesn't substitute for therapy or medical treatment.",
         "2": "It doesn't guarantee an effect -- it's closer to a structure that helps you focus."
       },
@@ -11335,7 +11335,7 @@
         },
         "3": {
           "q": "How much does it cost?",
-          "a": "The 30-minute and 60-minute courses are priced differently. Once you pick a course, the payment screen shows the price and whether a pass or monthly-stone applies."
+          "a": "The 30-minute and 60-minute courses cost the same. You'll see the current price when you pick a course."
         }
       },
       "receives": {
