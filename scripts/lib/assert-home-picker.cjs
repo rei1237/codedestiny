@@ -1,11 +1,16 @@
 const assert = require('node:assert/strict');
-// 2026-12-11 설계 B: 고민별 비교(picker)는 대표 상담 레일 아래 "상담 더 보기" 접힘 안에 있다. 접힘을 열고 잰 뒤 다시 닫는다.
+// 2026-12-11 설계 C(6단계): 고민별 비교(picker)는 카탈로그(모든 운세, #cdAllFortunesRoot) 결과 아래 접힘 안에 있다.
+// 카탈로그를 열고 접힘을 연 뒤 재고, 끝나면 접힘·카탈로그를 닫는다.
 // 고민 탭 = 카테고리 7개(lib/marketing/home-categories.mjs) + 전체.
 module.exports = async function assertHomePicker(page) {
   const { HOME_CATEGORIES } = await import('../../lib/marketing/home-categories.mjs');
   assert.equal(await page.locator('#cdSignatureConsult').count(), 1, 'one consultation entry');
   assert.equal(await page.locator('.yh-choices,.cd-concern__cards').count(), 0, 'no duplicate concern selectors');
   const fold = page.locator('.yh-more-consults');
+  assert.equal(await fold.evaluate(node => !!node.closest('#cdAllFortunesRoot')), true, 'concern comparison lives in the catalog');
+  const catalogWasOpen = await fold.isVisible();
+  if (!catalogWasOpen) await page.evaluate(() => window.cdOpenAllFortunes());
+  await fold.waitFor({ state: 'visible' });
   const wasOpen = await fold.evaluate(node => node.open);
   if (!wasOpen) await fold.locator(':scope > summary').click();
   assert.equal(await page.locator('[data-yh-concern]').count(), HOME_CATEGORIES.length + 1, 'every category and all');
@@ -39,8 +44,12 @@ module.exports = async function assertHomePicker(page) {
   const next = await page.locator('[data-yh-concern]').evaluateAll(nodes => nodes[nodes.findIndex(node => node.dataset.yhConcern === 'love') + 1].dataset.yhConcern);
   assert.equal(await page.locator(`[data-yh-concern="${next}"]`).getAttribute('aria-pressed'), 'true', 'arrow key selects next concern');
   await page.locator('[data-yh-concern="love"]').click();
+  if (!wasOpen) await fold.locator(':scope > summary').click();
+  if (!catalogWasOpen) {
+    await page.keyboard.press('Escape');
+    await fold.waitFor({ state: 'hidden' });
+  }
   assert.equal(await page.locator('#cdhStart').isVisible(), true, 'free start rail visible on every width');
   assert.ok(await page.locator('#cdhStart').evaluate(n=>Boolean(n.compareDocumentPosition(document.querySelector('#cdSignatureConsult')) & Node.DOCUMENT_POSITION_FOLLOWING)), 'free comes before consultation');
   assert.equal(await page.locator('[data-sig-next],[data-sig-pause]').count(), 0, 'comparison stays still');
-  if (!wasOpen) await fold.locator(':scope > summary').click();
 };

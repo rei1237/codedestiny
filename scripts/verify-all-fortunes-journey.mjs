@@ -59,7 +59,7 @@ const fail = (tag, msg) => failures.push(`${tag}: ${msg}`);
 const browser = await chromium.launch();
 
 const ROOT = '#cdAllFortunesRoot';
-const CARDS = '#cdAllFortunesResults .fortune-gateway__rec';
+const CARDS = '#cdAllFortunesResults .gk-af-card'; // 2026-12-11 설계 C: 카탈로그 카드는 키트 카드
 
 async function rootVisible(page) {
   return page.evaluate((sel) => {
@@ -107,7 +107,7 @@ try {
     await earlyPage.locator('#cdMobileBottomNav [data-nav-key="fortunes"]').click();
     releaseFinder();
     await earlyPage.locator('#cdAllFortunesSearch').waitFor({ state: 'visible', timeout: 15000 });
-    await earlyPage.waitForFunction(() => document.querySelectorAll('#cdAllFortunesResults .fortune-gateway__rec').length >= 8);
+    await earlyPage.waitForFunction(() => document.querySelectorAll('#cdAllFortunesResults .gk-af-card').length >= 8);
     console.log('[all-fortunes] delayed finder: first bottom-tab tap recovered');
   } finally { releaseFinder(); await earlyContext.close(); }
 
@@ -194,10 +194,10 @@ try {
       if ((await page.inputValue('#cdAllFortunesSearch')) !== '') fail(tag, 'reset did not clear query');
       if ((await page.locator(CARDS).count()) !== full) fail(tag, 'reset did not restore full list');
 
-      // 5) 방식 칩 → 고민 칩으로 좁힌다.
-      // 방식·가격은 '방식·가격으로 좁히기' 아래 접혀 있다 — 고민 칩이 주 분류다(2026-12-05 결정 6 D1).
+      // 5) 방식 칩 → 카테고리 칩으로 좁힌다.
+      // 방식·가격은 '방식·가격으로 좁히기' 아래 접혀 있다 — 카테고리 칩(전체 + 7개, 하나만 고름)이 주 분류다(2026-12-11 설계 C).
       if (await page.locator(`${ROOT} [data-cd-filter-panel]`).evaluate((node) => node.open)) fail(tag, 'method/price panel should start folded');
-      if (!(await page.locator(`${ROOT} .cd-af__chip[data-purpose="love"]`).isVisible())) fail(tag, 'concern chips must stay visible');
+      if (!(await page.locator(`${ROOT} .gk-chip[data-category="love"]`).isVisible())) fail(tag, 'category chips must stay visible');
       await page.click(`${ROOT} [data-cd-filter-panel] > summary`);
       await page.click(`${ROOT} .cd-af__fchip[data-method="saju"]`);
       await page.click(`${ROOT} .cd-af__fchip[data-method="tarot"]`);
@@ -205,12 +205,12 @@ try {
       const tarot = await page.locator(CARDS).count();
       if (!tarot || tarot >= firstBatch) fail(tag, `tarot chip count ${tarot}/${firstBatch}`);
       if (await page.locator(`${ROOT} [data-method="saju"][aria-pressed="true"]`).count()) fail(tag, 'previous method remained selected');
-      await page.click(`${ROOT} .cd-af__chip[data-purpose="love"]`);
+      await page.click(`${ROOT} .gk-chip[data-category="love"]`);
       await page.waitForTimeout(250);
       const tarotLove = await page.locator(CARDS).count();
       if (!tarotLove || tarotLove > tarot) fail(tag, `tarot+love count ${tarotLove}/${tarot}`);
-      // '기타' 방식은 레지스트리 밖 컬렉션 타일만 받는다(고민 칩이 켜져 있으면 0이 맞다).
-      await page.click(`${ROOT} .cd-af__chip[data-purpose="love"]`);
+      // '기타' 방식은 레지스트리 밖 컬렉션 타일만 받는다(카테고리 칩이 켜져 있으면 0일 수 있다). 카테고리는 '전체'로 되돌린다.
+      await page.click(`${ROOT} .gk-chip[data-category="all"]`);
       await page.click(`${ROOT} .cd-af__fchip[data-method="tarot"]`);
       await page.click(`${ROOT} .cd-af__fchip[data-method="etc"]`);
       await page.waitForTimeout(400);
@@ -227,17 +227,17 @@ try {
 
       // 7) 카드로 떠났다가 뒤로 오면 다시 열리고 상태가 남는다.
       await typeQuery(page, '오늘');
-      await page.click(`${ROOT} .fortune-gateway__chip, ${ROOT} .cd-af__chip[data-purpose="today"]`);
+      await page.click(`${ROOT} .gk-chip[data-category="today"]`);
       await page.waitForTimeout(300);
-      const link = page.locator('#cdAllFortunesResults a.fortune-gateway__rec[href^="/"]:not([data-pvw-paid]):not([data-action])').first();
+      const link = page.locator('#cdAllFortunesResults a.gk-af-card[href^="/"]:not([data-pvw-paid]):not([data-action])').first();
       if (!(await link.count())) { fail(tag, 'no free same-origin card to follow'); continue; }
       await Promise.all([page.waitForURL((u) => !u.pathname.startsWith('/ggulggul'), { timeout: 15000 }), link.click()]);
       await page.goBack({ waitUntil: 'load' });
       await page.waitForTimeout(1500);
       if (await waitRoot(page, `${tag} back`, host)) {
         if ((await page.inputValue('#cdAllFortunesSearch')) !== '오늘') fail(tag, 'query not restored after back');
-        const pressed = await page.locator(`${ROOT} .cd-af__chip[data-purpose="today"][aria-pressed="true"]`).count();
-        if (pressed !== 1) fail(tag, 'purpose chip not restored after back');
+        const pressed = await page.locator(`${ROOT} .gk-chip[data-category="today"][aria-pressed="true"]`).count();
+        if (pressed !== 1) fail(tag, 'category chip not restored after back');
       }
 
       // 8) 새로고침은 자동으로 열지 않는다. 다시 열면 상태가 남아 있다.
@@ -264,8 +264,10 @@ try {
       await page.evaluate(() => window.cdOpenAllFortunes());
       if (await waitRoot(page, `${tag} paid`, host)) {
         await typeQuery(page, '');
-        const today = page.locator(`${ROOT} .cd-af__chip[data-purpose="today"][aria-pressed="true"]`);
-        if (await today.count()) await today.click();
+        const today = page.locator(`${ROOT} .gk-chip[data-category="today"][aria-pressed="true"]`);
+        if (await today.count()) await page.click(`${ROOT} .gk-chip[data-category="all"]`);
+        // 모바일은 칩 기록(#services/love)을 하나 쌓은 뒤 연다 — 뒤로가기는 칩보다 위의 상세 시트가 먼저 받아야 한다.
+        if (vp.mobile) await page.click(`${ROOT} .gk-chip[data-category="love"]`);
         await page.waitForTimeout(300);
         const paid = page.locator('#cdAllFortunesResults [data-pvw-paid]').first();
         if (!(await paid.count())) fail(tag, 'no paid card to open');
@@ -278,6 +280,12 @@ try {
             return { sheetOpen: !!document.getElementById('cdAllFortunes')?.open, overlay: !!o && getComputedStyle(o).display !== 'none', onTop: !!(el && el.closest('#tilePvwOverlay')) };
           });
           if (!top.overlay || !top.onTop || top.sheetOpen) fail(tag, `paid card detail not on top ${JSON.stringify(top)}`);
+          if (vp.mobile) {
+            await page.goBack();
+            await page.waitForTimeout(900);
+            const after = await page.evaluate(() => ({ overlay: !!document.getElementById('tilePvwOverlay')?.classList.contains('pvw-open'), chip: document.querySelector('#cdAllFortunesRoot [data-category][aria-pressed="true"]')?.dataset.category }));
+            if (after.overlay || after.chip !== 'love' || !(await rootVisible(page)).ok) fail(tag, `back over chip history must close the detail first ${JSON.stringify(after)}`);
+          }
         }
       }
 

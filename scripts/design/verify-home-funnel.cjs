@@ -34,7 +34,8 @@ async function assertEssentials(page, label) {
     ['all fortunes tile', '.gk-home-cats__all'],
     ['free start rail', '#cdhStart a.gk-card'],
     ['signature consultations', '#cdSignatureConsult a.gk-card--feature'],
-    ['more consultations fold', '.yh-more-consults > summary'],
+    // 6단계(2026-12-11): 고민별 상담 접힘은 카탈로그(#cdAllFortunesRoot)로 옮겼다. 홈에는 영냥이·네오 1:1 비교가 남는다.
+    ['yeongnyangi/neo comparison', '#cdSignatureConsult #cdhYeongnyangiSlot .cdh-choice-card__cta'],
     ['category sections', '#homeServices .gk-home-cat a.gk-card'],
     ['webtoon stories', '.gk-home-stories a.gk-card'],
     ['pass', '#cdhPass .pb__cta'],
@@ -86,6 +87,7 @@ async function assertEssentials(page, label) {
       await page.locator('#cdSigGrid').waitFor({ state: 'attached', timeout: 10000 });
       await page.waitForTimeout(250);
       await assertEssentials(page, `${width}px first visit`);
+      assert.equal(await page.evaluate(() => document.querySelectorAll('.yh-more-consults').length === 1 && Boolean(document.querySelector('#cdAllFortunesRoot > .yh-more-consults'))), true, `${width}px: concern fold lives once in the catalog`);
 
       // 설계 B 순서: DOM 순서와 화면 순서가 같다.
       const order = await page.evaluate(() => {
@@ -267,6 +269,12 @@ async function assertEssentials(page, label) {
       await page.evaluate(() => { document.documentElement.classList.remove('neo-mode'); document.body.classList.remove('neo-mode'); });
 
       if (width === 390) {
+        // 6단계: 이 카드는 카탈로그의 '고민별 상담' 접힘 안에 있다 — 카탈로그와 접힘을 실제 경로로 연다.
+        // 인자 없이 부르면 모바일은 앞서 본 컬렉션을 다시 연다 — 개요(검색·칩·접힘)로 연다.
+        await page.evaluate(() => window.cdOpenAllFortunes({ search: true }));
+        const fold = page.locator('#cdAllFortunesRoot > .yh-more-consults');
+        await fold.waitFor({ state: 'visible' });
+        if (!await fold.evaluate((node) => node.open)) await fold.locator(':scope > summary').click();
         const leadImage = page.locator('[data-cd-signature-id="fortune-chat"] > img');
         await leadImage.scrollIntoViewIfNeeded();
         await page.waitForFunction(() => document.querySelector('[data-cd-signature-id="fortune-chat"] > img')?.naturalWidth > 0);

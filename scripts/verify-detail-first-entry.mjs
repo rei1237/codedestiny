@@ -72,9 +72,11 @@ try {
     const comparison = page.locator('details').filter({ has: page.locator('#cdSigGrid') });
     await expect(page.locator('[data-picker-featured]')).toHaveCount(4);
     await expect(page.locator('[data-picker-featured] a[href="/heukwol/"]')).toHaveCount(1);
-    // 2026-12-11 홈 재구성(설계 B): 고민별 비교는 대표 상담 아래 접힌 '고민별 상담 더 살펴보기'(details)다.
-    // 탭은 홈 카테고리 + '전체'. 예전 덱 모드 탭·카드 고르기 select 는 없어졌다.
+    // 2026-12-11 6단계(설계 C): 고민별 비교('고민별 상담 더 살펴보기' details)는 카탈로그(모든 운세) 결과 아래로 옮겼다.
+    // 탭은 홈 카테고리 + '전체'. 카탈로그를 먼저 열고 접힘을 연다.
     const openComparison = async () => {
+      if (!await comparison.isVisible()) await page.evaluate(() => window.cdOpenAllFortunes());
+      await comparison.waitFor({ state: 'visible' });
       if (!await comparison.evaluate(element => element.open)) await comparison.locator('summary').first().click();
       await expect(comparison).toHaveJSProperty('open', true);
     };
@@ -82,7 +84,7 @@ try {
     await expect(page.locator('#cdSigGrid.cd-picker-grid')).toBeVisible();
     await expect(page.locator('[data-yh-concern]')).toHaveCount(HOME_CATEGORIES.length + 1);
     await expect(page.locator('a[href="/ggulggul/#homeStoryTitle"]')).toHaveCount(1);
-    const signatureCards = page.locator('#cdSignatureConsult :is([data-picker-featured], [data-picker-card]) > a[data-cd-service-id][data-pvw-paid]');
+    const signatureCards = page.locator(':is(#cdSignatureConsult, #cdAllFortunesRoot .yh-more-consults) :is([data-picker-featured], [data-picker-card]) > a[data-cd-service-id][data-pvw-paid]');
     await expect(signatureCards).toHaveCount(6);
     const signatureDestinations = await signatureCards.evaluateAll(cards => cards.map(card => ({
       id: card.getAttribute('data-cd-service-id'),
@@ -95,7 +97,8 @@ try {
     assert.equal(new Set(signatureDestinations.map(card => card.path)).size, 6, 'signature cards must keep distinct service destinations');
     assert.ok(signatureDestinations.every(card => /^\/[a-z0-9-]+\/$/.test(card.path)),
       `signature cards must link directly to service routes: ${JSON.stringify(signatureDestinations)}`);
-    const cards = page.locator('a[data-cd-service-id][data-pvw-paid]');
+    // 카탈로그 결과 카드(#cdAllFortunesResults)는 카탈로그를 열 때 그려져 순서가 바뀌므로 이 반복에서 뺀다(카탈로그 상세 진입은 verify-all-fortunes-journey 몫).
+    const cards = page.locator('a[data-cd-service-id][data-pvw-paid]:not(#cdAllFortunesResults a)');
     const count = await cards.count();
     assert.ok(count >= 4);
     for (let i = 0; i < count; i++) {
@@ -103,6 +106,12 @@ try {
       const id = await card.getAttribute('data-cd-service-id');
       const href = await card.getAttribute('href');
       if (await card.evaluate(element => !!element.closest('.yh-more-consults'))) await openComparison();
+      // 홈 카드는 카탈로그(모바일 전체 화면 패널·데스크톱 시트)에 가려지므로 실제 닫기 경로로 먼저 닫는다.
+      else await page.evaluate(() => {
+        const overlay = window.cdMobileCollectionFullscreen;
+        if (overlay?.isOpen?.()) overlay.close();
+        if (document.getElementById('cdAllFortunes')?.open) window.CodeDestinyShellSheet?.close?.('cdAllFortunes');
+      });
       const disclosure = card.locator('xpath=ancestor::details[1]');
       if (await disclosure.count() && !await disclosure.evaluate(element => element.open)) {
         await disclosure.locator('summary').first().click();
@@ -146,7 +155,9 @@ try {
       await page.screenshot({ path: `${output}/${id}-${width}.png` });
       await page.locator('#tilePvwClose').click();
       await expect(dialog).not.toBeVisible();
-      await expect(card).toBeFocused();
+      // 데스크톱 카탈로그 시트는 카드로 들어갈 때 닫힌다(기존 시트 동작) — 그 안의 고민별 접힘 카드는 초점 대신 시트를 다시 연다.
+      if (width >= 500 && await card.evaluate(element => !!element.closest('#cdAllFortunesRoot'))) await openComparison();
+      else await expect(card).toBeFocused();
       // Observe the unchanged launch destination without running a paid service.
       // The destination response is a mock; this verifies navigation, not service internals.
       await context.route(base + href, route => route.fulfill({ contentType: 'text/html', body: '<main>Mock service input</main>' }));

@@ -54,8 +54,10 @@ try {
   await page.locator('.yh-hero img').first().evaluate(image=>image.decode());
   await page.screenshot({path:path.join(out,`home-${width}.png`),fullPage:false});
   if (process.env.YEHWA_FULL_SHELL) {
-   // 길잡이 투어의 시작 버튼은 대표 상담 아래 "고민별 상담 더 살펴보기" 접힘 안에 있다(렌더러가 홈 전체를 그려야 생긴다).
+   // 길잡이 투어의 시작 버튼은 "고민별 상담 더 살펴보기" 접힘 안에 있다. 6단계(2026-12-11)부터 이 접힘은 카탈로그(모든 운세) 안이다.
    const fold=page.locator('.yh-more-consults');
+   if(!(await fold.isVisible()))await page.evaluate(()=>window.cdOpenAllFortunes());
+   await fold.waitFor({state:'visible'});
    if(!(await fold.evaluate(node=>node.open)))await fold.locator(':scope > summary').click();
    await page.locator('[data-yh-start]').click();
    assert.match(await page.locator('[data-yh-progress]').innerText(),/1 \/ 3/);
@@ -75,6 +77,8 @@ try {
    // 서비스별 보관함은 두 곳으로 나뉜 채 셸 메뉴에서 닿는다(꿀꿀운세 /records/, 영냥이 /yeongnyangi/library/).
    assert.ok(await page.locator('a[href^="/records/"]').count()>0);
    assert.ok(await page.locator('a[href*="/yeongnyangi/library/"]').count()>0);
+   await page.keyboard.press('Escape');
+   await fold.waitFor({state:'hidden'});
   }
   await page.evaluate(()=>document.documentElement.dataset.cdTheme='neo');
   await page.screenshot({path:path.join(out,`dark-${width}.png`)});

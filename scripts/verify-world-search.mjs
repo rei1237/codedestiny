@@ -73,9 +73,9 @@ try {
       await finder.locator('[data-cd-region-intro]').scrollIntoViewIfNeeded();
       await page.screenshot({path:`${output}/${stem}-region.png`});
       await input.fill('연애비책');
-      await expect(finder.locator('.fortune-gateway__rec')).toHaveCount(1);
+      await expect(finder.locator('.gk-af-card')).toHaveCount(1); // 2026-12-11 설계 C: 카탈로그 카드는 키트 카드
       await expect(finder.locator('[data-cd-explore]')).toBeHidden();
-      const card=finder.locator('.fortune-gateway__rec');
+      const card=finder.locator('.gk-af-card');
       await expect(card.locator('[data-pvw-title]')).toHaveText('연애 비책');
       await expect(card.locator('.cd-af__masters')).toHaveText('연이 · 서한비');
       await card.locator('img').evaluate(image=>image.decode());
@@ -94,8 +94,9 @@ try {
         const box=node.getBoundingClientRect();return box.width<44||box.height<44;
       }).map(node=>({text:node.textContent,box:node.getBoundingClientRect().toJSON()})));
       assert.deepEqual(smallTargets,[],'touch targets must be at least 44px');
-      const columns=await finder.locator('.fortune-gateway__recs-grid').evaluate(node=>getComputedStyle(node).gridTemplateColumns.split(' ').length);
-      assert.equal(columns,width<760?1:width<1200?2:3);
+      // 설계 C: 모바일 2열 표준 카드, 넓은 화면은 키트 최소 폭(--gk-card-min)으로 채운다.
+      const columns=await finder.locator('.gk-af__grid').evaluate(node=>getComputedStyle(node).gridTemplateColumns.split(' ').length);
+      if (width<500) assert.equal(columns,2); else assert.ok(columns>=2&&columns<=4,`columns ${columns}`);
       await page.evaluate(()=>window.cdApplyNativeTranslations('en'));
       await expect(finder.locator('#cdAllFortunesExploreTitle')).toHaveText('Follow your curiosity');
       await page.evaluate(()=>window.cdApplyNativeTranslations('ko'));
@@ -125,6 +126,8 @@ try {
       await name.evaluate(node=>{node.textContent=node.dataset.testOriginal;delete node.dataset.testOriginal;});
       const sticky=await input.evaluate(node=>{
         const box=node.closest('#cdMobileFortuneOverview')||node.closest('.cd-sheet__body');
+        // 설계 C 의 2열 카드는 첫 카드가 이미 보여 위 scrollIntoView 가 스크롤하지 않는다 — 목록을 직접 내려 sticky 를 잰다.
+        if(box.scrollTop<200) box.scrollTop=400;
         return {top:node.getBoundingClientRect().top,scrollTop:box.scrollTop,containerTop:box.getBoundingClientRect().top};
       });
       assert.ok(sticky.scrollTop>0 && sticky.top>=sticky.containerTop-2 && sticky.top<sticky.containerTop+30,JSON.stringify(sticky));
