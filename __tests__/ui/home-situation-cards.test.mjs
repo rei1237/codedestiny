@@ -54,6 +54,7 @@ test('흑월의 미리보기는 결제 전 공개 목차이며 단일 진입과 
   titles.splice(7, 0, ...Array.from({length:12}, (_, i) => `${i + 1}월 · 흐름과 선택`));
   assert.deepEqual([...preview.querySelectorAll('.yh-chapter-preview__titles li')].map(li => li.textContent), titles);
   assert.equal(preview.querySelector('summary').attributes.length, 1);
+  assert.equal(preview.querySelector('summary small'), null, '대표 카드 목차 버튼은 모두 같은 모양이다(흑월만 부·장 수를 달지 않는다)');
   assert.equal(preview.querySelector('.yh-chapter-preview__intro').textContent, '타고난 성향과 반복되는 선택부터 살펴봐요. 연애·재물·인간관계·안전·건강의 점검과 선택한 해의 열두 달 대응을 27장에 담아요.');
   assert.equal(preview.querySelector('.yh-chapter-preview__part--months .yh-chapter-preview__titles').children.length, 13);
   assert.doesNotMatch(preview.textContent, /단정 금지|사고 발생|결과 생성/);
