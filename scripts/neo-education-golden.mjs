@@ -25,9 +25,9 @@ assert.ok(out && path.isAbsolute(out), '--out must be an absolute local director
 // ── 네트워크 차단: 모듈을 불러오기 전에 설치한다 ──
 const MODEL = 'gemini-2.5-flash';
 const LIVE_PATHS = [`/v1beta/models/${MODEL}:generateContent`, `/v1beta/models/${MODEL}:countTokens`];
-// 분할 생성(2026-12-12): 파이프라인 최대 8회(2시도 × 두 부분 + 스키마 거절 대체 2 + 검토 2) + 주입 검토 1회.
-// 두 부분은 병렬로 부르므로 호출 기록은 AsyncLocalStorage 로 각 호출에 묶는다.
-export const CALL_BUDGET = 9;
+// 분할 생성(2026-12-12 3분할): 파이프라인 최대 11회(2시도 × 세 부분 + 스키마 거절 대체 3 + 검토 2) + 주입 검토 1회.
+// 세 부분은 병렬로 부르므로 호출 기록은 AsyncLocalStorage 로 각 호출에 묶는다.
+export const CALL_BUDGET = 12;
 const nativeFetch = globalThis.fetch;
 const callStore = new AsyncLocalStorage();
 const calls = [];
@@ -181,13 +181,13 @@ export function costPlan() {
   // 부분마다 최악: 2시도 + 스키마 거절 대체 1회 = 3회(대체 호출은 생성 전 400 이라 실제로는 과금 0).
   const genIn = Math.max(...partRequests.map(sizeOf)), genOut = G.NEO_EDUCATION_MAX_OUTPUT_TOKENS + 1024;
   const generationCalls = partRequests.length * (G.NEO_EDUCATION_MAX_GENERATION_ATTEMPTS + 1);
-  const narrativeChars = 14000 * 2.2; // 목표 상한 14,000자 + JSON 키·references 여유
+  const narrativeChars = R.NEO_EDUCATION_TARGET_CHARS[1] * 2.2; // 목표 상한 + JSON 키·references 여유
   const reviewIn = genIn - partRequests[0].userQuestion.length + narrativeChars, reviewOut = 8192 + 1024;
   const reviewCalls = G.NEO_EDUCATION_MAX_GENERATION_ATTEMPTS + 1;
   const worst = { generationCalls, reviewCalls,
     inputTokens: Math.ceil(generationCalls * genIn + reviewCalls * reviewIn), outputTokens: generationCalls * genOut + reviewCalls * reviewOut };
-  // 예상(비상한): 3차 실측처럼 시도 1회에 부분 2 + 검토 1, 출력은 부분당 목표 상한 수준.
-  const expected = { inputTokens: Math.ceil(2 * genIn + 2 * reviewIn), outputTokens: 2 * 9000 + 2 * 300 };
+  // 예상(비상한): 5차 실측처럼 시도 1회에 부분 3 + 검토 1(+주입 검토 1), 출력은 부분당 목표 상한 수준.
+  const expected = { inputTokens: Math.ceil(partRequests.length * genIn + 2 * reviewIn), outputTokens: partRequests.length * 7000 + 2 * 300 };
   return { genInputUpper: genIn, reviewInputUpper: Math.ceil(reviewIn), ...worst, worstUsd: Number(usd(worst.inputTokens, worst.outputTokens).toFixed(4)),
     expectedUsd: Number(usd(expected.inputTokens, expected.outputTokens).toFixed(4)) };
 }

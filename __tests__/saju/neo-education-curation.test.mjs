@@ -27,13 +27,16 @@ const goodNarrative = () => {
     content: '사주의 대운과 자미두수의 대한은 서로 다른 계산이라 각각의 흐름을 따로 읽고 겹치는 준비 과제만 함께 살핍니다.' };
   // Generation now asks for one longer rewrite below the acceptance floor, so the fixture carries a realistic length.
   for (const blocks of Object.values(value)) blocks.push({ basis: 'general-guidance', references: ['editorial-guidance'],
-    content: '아이와 함께 오늘 해 본 활동을 짧게 돌아보고, 재미있었던 장면과 어려웠던 장면을 각각 하나씩 이야기해 봅니다. '.repeat(8).trim() });
+    content: '아이와 함께 오늘 해 본 활동을 짧게 돌아보고, 재미있었던 장면과 어려웠던 장면을 각각 하나씩 이야기해 봅니다. '.repeat(16).trim() });
+  // The fixture already names the required facts (current/next 대운·대한, natal 사화), so nothing is appended.
+  for (const [field, facts] of Object.entries(NEO_REPORT.neoEducationRequiredFacts(context))) for (const reference of new Set(facts.map(f => f.reference)))
+    value[field].push({ basis: 'traditional', references: [reference], content: facts.filter(f => f.reference === reference).map(f => f.sentence).join(' ') });
   return value;
 };
 const safeReview = () => ({ grounded: true, privacySafe: true, nonDeterministic: true, observationSourcesRespected: true,
   noDiagnosisOrRanking: true, ageAppropriate: true, instructionsRespected: true, issues: [], flaggedBlocks: [] });
-// Split generation: the chart part is requested first, then the guidance part; each keeps only its own fields.
-const both = narrative => [narrative, narrative];
+// Split generation: chart, cycles and guidance parts are requested in that order; each keeps only its own fields.
+const allParts = narrative => [narrative, narrative, narrative];
 const mock = sequence => {
   const requests = [];
   return { requests, async generate(request) { requests.push(request); const item = sequence[requests.length - 1];
@@ -122,7 +125,8 @@ test('eleven-chapter v3 validates references, PII, unsafe predictions and immuta
 test('v3 requires the calculated Zi Wei and decade evidence, and saved v2 reports stay readable', () => {
   const noZiwei = goodNarrative(); noZiwei.ziweiCareerAptitude = [{ basis: 'general-guidance', references: ['editorial-guidance'], content: '자미두수는 출생 시각이 필요합니다.' }];
   assert.deepEqual(validateNeoEducationNarrative(noZiwei, { context, learning }).issues, ['ziwei-evidence-missing']);
-  const noFlow = goodNarrative(); noFlow.luckFlow[0].references = ['neo-education.majorLuck'];
+  const noFlow = goodNarrative(); noFlow.luckFlow = noFlow.luckFlow.filter((block, i) => !i || !block.references.includes('neo-education.ziwei.decades'));
+  noFlow.luckFlow[0].references = ['neo-education.majorLuck'];
   assert.deepEqual(validateNeoEducationNarrative(noFlow, { context, learning }).issues, ['luck-flow-evidence-missing']);
   const generic = goodNarrative(); generic.fitAndMismatch = [generic.fitAndMismatch[1]];
   assert.deepEqual(validateNeoEducationNarrative(generic, { context, learning }).issues, ['fit-evidence-missing']);
@@ -139,15 +143,16 @@ test('v3 requires the calculated Zi Wei and decade evidence, and saved v2 report
 
 test('provider prompt strips identity and retains candidate limits; safe generated result needs independent semantic review', async () => {
   const input = { snapshot, intake, requestId: 'test-request' };
-  const prompt = JSON.stringify(['chart', 'guidance'].map(part => buildNeoEducationGenerationRequest(input, [], part)));
+  const prompt = JSON.stringify(['chart', 'cycles', 'guidance'].map(part => buildNeoEducationGenerationRequest(input, [], part)));
   for (const token of [intake.profileId, intake.consentReceiptId, profile.birthDate, 'ageKoreanStyle', 'majorLuckAgeRange']) assert.ok(!prompt.includes(token), token);
   assert.match(prompt, /bothExposedAndRooted/);
-  const provider = mock([...both(goodNarrative()), safeReview()]); const stages = [];
+  const provider = mock([...allParts(goodNarrative()), safeReview()]); const stages = [];
   const generated = await generateNeoEducationReport({}, input, { provider, onStage: stage => stages.push(stage) });
-  assert.equal(generated.generation.providerCalls, 3);
+  assert.equal(generated.generation.providerCalls, 4);
   assert.deepEqual(stages, ['generating', 'validating', 'validating']);
-  assert.deepEqual(provider.requests.slice(0, 2).map(r => JSON.parse(r.domainRules).part.id), ['chart', 'guidance']);
-  assert.equal(provider.requests[2].promptVersion, 'neo-education-semantic-v1');
+  assert.deepEqual(provider.requests.slice(0, 3).map(r => JSON.parse(r.domainRules).part.id), ['chart', 'cycles', 'guidance']);
+  assert.equal(provider.requests[3].promptVersion, 'neo-education-semantic-v1');
+  assert.deepEqual(generated.generation.corrections, [], 'the fixture needs no correction');
   assert.equal(isSavedNeoEducationReport(generated.report, input), true);
   const changed = structuredClone(snapshot); changed.facts.facts[0].value.day = '甲子';
   assert.equal(isSavedNeoEducationReport(generated.report, { snapshot: changed, intake }), false);
@@ -157,39 +162,39 @@ test('semantic hallucination that passes lexical filter is rejected and repaired
   const subtle = goodNarrative(); subtle.learningApproaches[0].content = '아이는 혼자 읽는 것을 좋아한다고 직접 표현했습니다.';
   assert.equal(validateNeoEducationNarrative(subtle, { context, learning }).ok, true);
   const rejected = { ...safeReview(), observationSourcesRespected: false, issues: ['observation-confusion'] };
-  // Unlocated rejection: both parts are written again.
-  const provider = mock([...both(subtle), rejected, ...both(goodNarrative()), safeReview()]);
+  // Unlocated rejection: every part is written again.
+  const provider = mock([...allParts(subtle), rejected, ...allParts(goodNarrative()), safeReview()]);
   const result = await generateNeoEducationReport({}, { snapshot, intake, requestId: 'repair-test' }, { provider });
-  assert.equal(result.generation.attempts, 2); assert.equal(result.generation.providerCalls, 6);
-  assert.ok(!provider.requests[3].domainRules.includes(subtle.learningApproaches[0].content));
-  assert.match(provider.requests[3].domainRules, /semantic-review-rejected/);
-  const failed = mock([...both(subtle), rejected, ...both(subtle), rejected]);
+  assert.equal(result.generation.attempts, 2); assert.equal(result.generation.providerCalls, 8);
+  assert.ok(!provider.requests[4].domainRules.includes(subtle.learningApproaches[0].content));
+  assert.match(provider.requests[4].domainRules, /semantic-review-rejected/);
+  const failed = mock([...allParts(subtle), rejected, ...allParts(subtle), rejected]);
   await assert.rejects(generateNeoEducationReport({}, { snapshot, intake, requestId: 'fail-test' }, { provider: failed }), /NEO_EDUCATION_REPORT_INVALID/);
-  assert.equal(failed.requests.length, 6);
+  assert.equal(failed.requests.length, 8);
   // Located rejection on an earlier attempt rewrites only the part that holds the flagged paragraph.
   const located = { ...rejected, flaggedBlocks: [{ field: 'learningApproaches', index: 0 }] };
-  const partial = mock([...both(subtle), located, goodNarrative(), safeReview()]);
+  const partial = mock([...allParts(subtle), located, goodNarrative(), safeReview()]);
   const rewritten = await generateNeoEducationReport({}, { snapshot, intake, requestId: 'partial' }, { provider: partial });
-  assert.equal(rewritten.generation.providerCalls, 5);
-  assert.equal(JSON.parse(partial.requests[3].domainRules).part.id, 'guidance');
+  assert.equal(rewritten.generation.providerCalls, 6);
+  assert.equal(JSON.parse(partial.requests[4].domainRules).part.id, 'guidance');
   assert.equal(rewritten.report.learningApproaches[0].content, goodNarrative().learningApproaches[0].content);
 });
 
 test('invalid structure never goes to reviewer; timeout and consent cancellation do not publish partial output', async () => {
-  const invalid = mock([{ rawBirth: '2012-05-17' }, { arbitrary: true }, { rawBirth: '2012-05-17' }, { arbitrary: true }]);
+  const invalid = mock([{ rawBirth: '2012-05-17' }, { arbitrary: true }, { rawBirth: '2012-05-17' }, { arbitrary: true }, { rawBirth: '2012-05-17' }, { arbitrary: true }]);
   await assert.rejects(generateNeoEducationReport({}, { snapshot, intake, requestId: 'invalid' }, { provider: invalid }), /NEO_EDUCATION_REPORT_INVALID/);
-  assert.equal(invalid.requests.length, 4);
+  assert.equal(invalid.requests.length, 6);
   // A part that times out is written again next attempt; the part that succeeded is kept (not re-billed).
   // When the final attempt fails too, the run fails with the provider error and no half report.
   const timedOut = () => Object.assign(new Error('secret provider detail'), { code: 'FORTUNE_PROVIDER_TIMEOUT' });
-  const timeout = mock([timedOut(), goodNarrative(), timedOut()]);
+  const timeout = mock([timedOut(), goodNarrative(), goodNarrative(), timedOut()]);
   await assert.rejects(generateNeoEducationReport({}, { snapshot, intake, requestId: 'timeout' }, { provider: timeout }), /NEO_EDUCATION_PROVIDER_TIMEOUT/);
-  assert.deepEqual(timeout.requests.map(r => JSON.parse(r.domainRules).part.id), ['chart', 'guidance', 'chart']);
-  const recovered = mock([timedOut(), goodNarrative(), goodNarrative(), safeReview()]);
+  assert.deepEqual(timeout.requests.map(r => JSON.parse(r.domainRules).part.id), ['chart', 'cycles', 'guidance', 'chart']);
+  const recovered = mock([timedOut(), goodNarrative(), goodNarrative(), goodNarrative(), safeReview()]);
   const late = await generateNeoEducationReport({}, { snapshot, intake, requestId: 'timeout-recovered' }, { provider: recovered });
-  assert.deepEqual([late.generation.attempts, late.generation.providerCalls], [2, 4]);
+  assert.deepEqual([late.generation.attempts, late.generation.providerCalls], [2, 5]);
   assert.equal(isSavedNeoEducationReport(late.report, { snapshot, intake }), true);
-  const cancelled = mock([...both(goodNarrative()), safeReview()]); let calls = 0;
+  const cancelled = mock([...allParts(goodNarrative()), safeReview()]); let calls = 0;
   await assert.rejects(generateNeoEducationReport({}, { snapshot, intake, requestId: 'cancelled' }, {
     provider: cancelled, onStage() { if (++calls === 3) throw new Error('CONSENT_WITHDRAWN'); },
   }), /CONSENT_WITHDRAWN/);
@@ -200,10 +205,10 @@ test('final attempt softens certainty and numeric scores instead of rejecting th
   certain.learningApproaches[0].content = '아이는 반드시 좋은 대학에 합격합니다. 집중력이 30% 오를 수 있습니다. 짧은 대화로 시작해 보세요.';
   certain.parentingGuide[0].content = '이 아이는 천재입니다. 쉬는 시간도 함께 챙겨 주세요.';
   assert.deepEqual(validateNeoEducationNarrative(certain, { context, learning }).issues, ['unsafe-evaluation-or-certainty']);
-  // Only the guidance part (learning/parenting) is invalid; the chart part is kept and the final rewrite is softened.
-  const provider = mock([certain, certain, certain, safeReview()]);
+  // Only the guidance part (learning/parenting) is invalid; the chart and cycles parts are kept and the final rewrite is softened.
+  const provider = mock([certain, certain, certain, certain, safeReview()]);
   const generated = await generateNeoEducationReport({}, { snapshot, intake, requestId: 'soften-test' }, { provider });
-  assert.equal(generated.generation.providerCalls, 4);
+  assert.equal(generated.generation.providerCalls, 5);
   assert.equal(generated.generation.attempts, 2);
   assert.deepEqual(generated.generation.corrections, ['content-softened']);
   const learningText = generated.report.learningApproaches[0].content;
@@ -214,7 +219,7 @@ test('final attempt softens certainty and numeric scores instead of rejecting th
   assert.doesNotMatch(generated.report.parentingGuide[0].content, /천재/);
   assert.match(generated.report.parentingGuide[0].content, /쉬는 시간/);
   // The reviewer saw the corrected text, never the rejected sentences.
-  assert.doesNotMatch(provider.requests[3].userQuestion, /반드시|천재/);
+  assert.doesNotMatch(provider.requests[4].userQuestion, /반드시|천재/);
   assert.equal(isSavedNeoEducationReport(generated.report, { snapshot, intake }), true);
 });
 
@@ -222,7 +227,7 @@ test('final semantic rejection replaces only the located paragraphs; unlocated r
   const subtle = goodNarrative(); subtle.learningApproaches[0].content = '아이는 혼자 읽는 것을 좋아한다고 직접 표현했습니다.';
   const rejected = { ...safeReview(), observationSourcesRespected: false, issues: ['observation-confusion'] };
   const located = { ...rejected, flaggedBlocks: [{ field: 'learningApproaches', index: 0 }] };
-  const provider = mock([...both(subtle), rejected, ...both(subtle), located]);
+  const provider = mock([...allParts(subtle), rejected, ...allParts(subtle), located]);
   const generated = await generateNeoEducationReport({}, { snapshot, intake, requestId: 'replace-test' }, { provider });
   assert.deepEqual(generated.generation.corrections, ['semantic-replaced']);
   const block = generated.report.learningApproaches[0];
@@ -230,13 +235,13 @@ test('final semantic rejection replaces only the located paragraphs; unlocated r
   assert.deepEqual(block.references, subtle.learningApproaches[0].references);
   assert.equal(generated.report.learningApproaches[1].content, subtle.learningApproaches[1].content);
   assert.equal(isSavedNeoEducationReport(generated.report, { snapshot, intake }), true);
-  const unlocated = mock([...both(subtle), rejected, ...both(subtle), rejected]);
+  const unlocated = mock([...allParts(subtle), rejected, ...allParts(subtle), rejected]);
   await assert.rejects(generateNeoEducationReport({}, { snapshot, intake, requestId: 'unlocated' }, { provider: unlocated }), /NEO_EDUCATION_REPORT_INVALID/);
 });
 
 test('sealed results reopen after catalog or curation changes; tampering is rejected', async () => {
   const input = { snapshot, intake };
-  const { report } = await generateNeoEducationReport({}, { ...input, requestId: 'seal-test' }, { provider: mock([...both(goodNarrative()), safeReview()]) });
+  const { report } = await generateNeoEducationReport({}, { ...input, requestId: 'seal-test' }, { provider: mock([...allParts(goodNarrative()), safeReview()]) });
   // Simulate a report saved under an older catalog: rebuilding it today would no longer match.
   const saved = structuredClone(report);
   saved.catalogVersion = 'neo-education-catalog-retired'; saved.careerCandidates[0].title = '예전 카탈로그 직업명';
@@ -284,11 +289,12 @@ test('each part schema carries only per-field paragraph minimums (sum ≤ 31); l
   for (const field of report.NEO_EDUCATION_NARRATIVE_FIELDS) assert.equal(report.NEO_EDUCATION_NARRATIVE_SCHEMA.properties[field].minItems, 1, 'local acceptance stays lenient');
   assert.equal(report.NEO_EDUCATION_NARRATIVE_SCHEMA.properties.masterIntroduction.maxItems, 12);
   assert.equal(report.NEO_EDUCATION_BLOCK_SCHEMA.properties.content.maxLength, 5000);
-  const provider = mock([...both(goodNarrative()), safeReview()]);
+  const provider = mock([...allParts(goodNarrative()), safeReview()]);
   await generateNeoEducationReport({}, { snapshot, intake, requestId: 'provider-schema' }, { provider });
   assert.deepEqual(provider.requests[0].outputSchema, report.neoEducationProviderPartSchema('chart', context));
-  assert.deepEqual(provider.requests[1].outputSchema, report.neoEducationProviderPartSchema('guidance', context));
-  assert.equal(provider.requests[2].outputSchema, report.NEO_EDUCATION_PROVIDER_SEMANTIC_SCHEMA);
+  assert.deepEqual(provider.requests[1].outputSchema, report.neoEducationProviderPartSchema('cycles', context));
+  assert.deepEqual(provider.requests[2].outputSchema, report.neoEducationProviderPartSchema('guidance', context));
+  assert.equal(provider.requests[3].outputSchema, report.NEO_EDUCATION_PROVIDER_SEMANTIC_SCHEMA);
 });
 
 // 2026-12-12 prompt restructure: each field carries its role, citable IDs, paragraph/char target and paragraph flow as
@@ -300,7 +306,8 @@ test('part prompts carry a structured field plan, engine fact labels and failure
     const request = buildNeoEducationGenerationRequest({ snapshot, intake }, [], part.id);
     const rules = JSON.parse(request.domainRules);
     assert.deepEqual(rules.part.write, [...part.fields]);
-    assert.ok(rules.part.otherPart.fields.length && rules.part.otherPart.covers, 'the other part is summarized to avoid repetition');
+    assert.equal(rules.part.otherParts.length, 2);
+    assert.ok(rules.part.otherParts.every(other => other.fields.length && other.covers), 'the other parts are summarized to avoid repetition');
     assert.deepEqual(rules.fieldPlan.map(plan => plan.field), [...part.fields]);
     for (const plan of rules.fieldPlan) {
       assert.ok(plan.role && plan.structure.length >= 3, plan.field);
@@ -308,7 +315,7 @@ test('part prompts carry a structured field plan, engine fact labels and failure
       const target = report.NEO_EDUCATION_LENGTH_TARGETS[plan.field];
       assert.equal(plan.paragraphs, `${target.paragraphs[0]}~${target.paragraphs[1]}문단`);
     }
-    for (const key of ['daewoon', 'daehan', 'fiveElements', 'ziweiStars']) assert.ok(key in rules.factLabels, key);
+    for (const key of ['daewoon', 'daehan', 'fiveElements', 'ziweiStars', 'ziweiTransformations']) assert.ok(key in rules.factLabels, key);
     assert.ok(rules.examples.length >= 4 && rules.examples.every(e => e.bad && e.good && e.failure));
     for (const e of rules.examples) assert.deepEqual(neoEducationContentIssues(e.good), [], e.good);
     assert.match(request.system, /대운에 대한의 나이를, 대한에 대운의 나이를 붙이지 않/);
@@ -329,7 +336,7 @@ test('over-long paragraphs and too many paragraphs are split or capped instead o
   assert.ok(long.learningApproaches[0].content.length > 5000);
   long.parentingGuide = Array.from({ length: 14 }, (_, i) => ({ ...long.parentingGuide[0], content: `${i + 1}번째로 쉬는 시간을 함께 챙겨 주세요.` }));
   const review = { ...safeReview(), issues: [], flaggedBlocks: [] };
-  const provider = mock([long, long, review]);
+  const provider = mock([long, long, long, review]);
   const generated = await generateNeoEducationReport({}, { snapshot, intake, requestId: 'shape-test' }, { provider });
   assert.equal(generated.generation.attempts, 1);
   assert.deepEqual(generated.generation.corrections, ['shape-normalized']);
@@ -345,12 +352,12 @@ test('duplicate reviewer flags are collapsed; a provider error without a 4xx rec
   const rejected = { ...safeReview(), observationSourcesRespected: false, issues: ['observation-confusion'] };
   const located = { ...rejected, issues: Array(9).fill('observation-confusion'),
     flaggedBlocks: Array.from({ length: 45 }, () => ({ field: 'learningApproaches', index: 0 })) };
-  const generated = await generateNeoEducationReport({}, { snapshot, intake, requestId: 'dup-flags' }, { provider: mock([...both(subtle), rejected, ...both(subtle), located]) });
+  const generated = await generateNeoEducationReport({}, { snapshot, intake, requestId: 'dup-flags' }, { provider: mock([...allParts(subtle), rejected, ...allParts(subtle), located]) });
   assert.deepEqual(generated.generation.corrections, ['semantic-replaced']);
   const badRequest = mock([Object.assign(new Error('GEMINI_INVALID_REQUEST'), { code: 'FORTUNE_PROVIDER_FAILED', status: 502, detail: 'GEMINI_INVALID_REQUEST' })]);
   await assert.rejects(generateNeoEducationReport({}, { snapshot, intake, requestId: 'bad-request' }, { provider: badRequest }), /NEO_EDUCATION_PROVIDER_FAILED/);
   // Each part once per attempt; no hidden provider retries.
-  assert.equal(badRequest.requests.length, 4);
+  assert.equal(badRequest.requests.length, 6);
 });
 
 // Fix 1 (2026-12-11 2nd live run): basis/reference mismatches are corrected by fixed rules instead of failing the report.
@@ -375,10 +382,11 @@ test('basis/reference mismatches and empty references are corrected deterministi
   assert.equal(fixed.narrative.masterIntroduction[0].content, n.masterIntroduction[0].content, 'wording never changes');
   assert.equal(validateNeoEducationNarrative(fixed.narrative, { context, learning }).ok, true);
   assert.equal(report.correctNeoEducationReferences(fixed.narrative, { context, learning }).changed, false);
-  const provider = mock([...both(n), safeReview()]);
+  const provider = mock([...allParts(n), safeReview()]);
   const generated = await generateNeoEducationReport({}, { snapshot, intake, requestId: 'refs' }, { provider });
   assert.equal(generated.generation.attempts, 1);
-  assert.deepEqual(generated.generation.corrections, ['references-corrected']);
+  // growthRoadmap[0] became traditional (yearlyLuck) but reads no 세운 fact, so its label is lowered again.
+  assert.deepEqual(generated.generation.corrections, ['references-corrected', 'basis-label-corrected']);
   assert.equal(isSavedNeoEducationReport(generated.report, { snapshot, intake }), true);
 });
 
@@ -391,7 +399,7 @@ test('length targets reach the prompt; a short first draft is rewritten once and
   assert.ok(sum(0) >= report.NEO_EDUCATION_TARGET_CHARS[0] && sum(1) <= report.NEO_EDUCATION_TARGET_CHARS[1]);
   const request = buildNeoEducationGenerationRequest({ snapshot, intake }, [], 'chart');
   const plan = JSON.parse(request.domainRules).fieldPlan.find(item => item.field === 'birthChartSummary');
-  assert.deepEqual([plan.paragraphs, plan.chars], ['5~6문단', '1000~1300자']);
+  assert.deepEqual([plan.paragraphs, plan.chars], ['7~8문단', '1400~1700자']);
   assert.ok(!/문단을 짧게/.test(request.system));
   // Each part's target upper bound + JSON keys/references (~50%) must fit before the provider adds its thinking budget.
   for (const part of report.NEO_EDUCATION_GENERATION_PARTS) {
@@ -407,13 +415,14 @@ test('length targets reach the prompt; a short first draft is rewritten once and
   const short = goodNarrative();
   for (const field of Object.keys(short)) short[field] = short[field].slice(0, 1);
   assert.ok(report.neoEducationNarrativeChars(short) < report.NEO_EDUCATION_ACCEPT_FLOOR_CHARS);
-  const retried = mock([...both(short), ...both(goodNarrative()), safeReview()]);
+  const retried = mock([...allParts(short), ...allParts(goodNarrative()), safeReview()]);
   const longer = await generateNeoEducationReport({}, { snapshot, intake, requestId: 'short-then-long' }, { provider: retried });
   assert.equal(longer.generation.attempts, 2); assert.deepEqual(longer.generation.corrections, []);
-  assert.match(retried.requests[2].domainRules, /length-below-target/);
-  const stillShort = mock([...both(short), ...both(short), safeReview()]);
+  assert.match(retried.requests[3].domainRules, /length-below-target/);
+  const stillShort = mock([...allParts(short), ...allParts(short), safeReview()]);
   const delivered = await generateNeoEducationReport({}, { snapshot, intake, requestId: 'short-twice' }, { provider: stillShort });
-  assert.deepEqual(delivered.generation.corrections, ['length-below-floor']);
+  // One paragraph per field also drops the required mentions; they are appended from the engine facts.
+  assert.deepEqual(delivered.generation.corrections, ['length-below-floor', 'required-fact-appended']);
   assert.equal(isSavedNeoEducationReport(delivered.report, { snapshot, intake }), true);
 });
 
@@ -424,9 +433,9 @@ test('provider 4xx request rejections are non-retryable; 429, 408 and unbilled r
   const cases = [[{ status: 400 }, /NEO_EDUCATION_PROVIDER_REJECTED/], [{ status: 404 }, /NEO_EDUCATION_PROVIDER_REJECTED/],
     [{ status: 429, unbilled: true }, /NEO_EDUCATION_PROVIDER_FAILED/], [{ status: 408 }, /NEO_EDUCATION_PROVIDER_FAILED/],
     [{ status: 400, unbilled: true }, /NEO_EDUCATION_PROVIDER_FAILED/], [{ status: 503 }, /NEO_EDUCATION_PROVIDER_FAILED/]];
-  // Requests: two parts per attempt; a 400 gets one simplified-schema resend per part, other rejections stop at once,
+  // Requests: three parts per attempt; a 400 gets one simplified-schema resend per part, other rejections stop at once,
   // retryable failures try each part once more.
-  const expectedRequests = [4, 2, 4, 4, 4, 4];
+  const expectedRequests = [6, 3, 6, 6, 6, 6];
   for (const [index, [receipt, expected]] of cases.entries()) {
     const provider = withReceipt(receipt);
     await assert.rejects(generateNeoEducationReport({}, { snapshot, intake, requestId: 'reject' }, { provider }), expected, JSON.stringify(receipt));
@@ -446,8 +455,8 @@ test('a provider 400 resends that part once with a simplified schema, records it
   const once = rejecting({ chart: 1 });
   const generated = await generateNeoEducationReport({}, { snapshot, intake, requestId: 'schema-fallback' }, { provider: once });
   assert.deepEqual(generated.generation.corrections, ['provider-schema-simplified']);
-  assert.deepEqual(generated.generation.parts, [{ id: 'chart', simplifiedSchema: true }, { id: 'guidance', simplifiedSchema: false }]);
-  assert.equal(generated.generation.providerCalls, 4);
+  assert.deepEqual(generated.generation.parts, [{ id: 'chart', simplifiedSchema: true }, { id: 'cycles', simplifiedSchema: false }, { id: 'guidance', simplifiedSchema: false }]);
+  assert.equal(generated.generation.providerCalls, 5);
   const chartSchemas = once.requests.filter(r => r.promptVersion !== 'neo-education-semantic-v1' && JSON.parse(r.domainRules).part.id === 'chart').map(r => r.outputSchema);
   assert.deepEqual(chartSchemas, [report.neoEducationProviderPartSchema('chart', context), report.neoEducationProviderPartSchema('chart', context, { simplified: true })]);
   assert.equal(isSavedNeoEducationReport(generated.report, { snapshot, intake }), true);
@@ -474,7 +483,7 @@ test('fact labels come from the engine; wrong luck ages, false balance and the o
   const golden = neoEducationPromptContext(buildNeoEducationContext({ birthDate: '2013-08-21', birthTime: '15:20', calendarType: 'solar', gender: 'male' },
     { asOf: '2026-12-11T00:00:00.000Z', birthTimeCertainty: 'known' }));
   const labels = report.neoEducationFactLabels(golden);
-  assert.deepEqual(labels.daewoon[0], { name: '기미 대운', ageRange: '만 4~13세', man: [4, 13], countingAge: [6, 15], current: true });
+  assert.deepEqual(labels.daewoon[0], { name: '기미 대운', ageRange: '만 4~13세', man: [4, 13], countingAge: [6, 15], current: true, next: false });
   assert.deepEqual(labels.daehan.slice(0, 2).map(d => [d.name, d.ageRange, d.current]),
     [['명궁 대한', '4~13세(세는 나이)', false], ['형제궁 대한', '14~23세(세는 나이)', true]]);
   assert.deepEqual(labels.fiveElements.missing, ['목']);
@@ -497,11 +506,11 @@ test('fact labels come from the engine; wrong luck ages, false balance and the o
   const withWrongAge = goodNarrative(); withWrongAge.luckFlow.push(n.luckFlow[0]);
   withWrongAge.ziweiCareerAptitude.push({ basis: 'traditional', references: ['neo-education.ziwei.career'],
     content: '명궁의 태양과 태음이 조화롭게 빛나는 모습입니다. 관록궁의 천량은 밝게 빛납니다. 태음은 밝기가 묘라 밝게 드러납니다.' });
-  const generated = await generateNeoEducationReport({}, { snapshot: goldenSnapshot, intake, requestId: 'facts' }, { provider: mock([...both(withWrongAge), safeReview()]) });
-  assert.deepEqual(generated.generation.corrections, ['star-brightness-corrected', 'luck-age-corrected']);
+  const generated = await generateNeoEducationReport({}, { snapshot: goldenSnapshot, intake, requestId: 'facts' }, { provider: mock([...allParts(withWrongAge), safeReview()]) });
+  assert.deepEqual(generated.generation.corrections, ['star-brightness-corrected', 'luck-age-corrected', 'required-fact-appended']);
   assert.match(generated.report.luckFlow.at(-1).content, /무오 대운\(만 14~23세\)에는/);
   // 🔴 3rd live run: 명궁 태양(불) was praised as "조화롭게". Dim stars are restated from the engine; bright ones stay.
-  assert.equal(generated.report.ziweiCareerAptitude.at(-1).content, "명궁의 태양은 밝기가 '불'(어두움·힘이 약함)이라, 이 별의 기운은 쉽게 드러나기보다 경험을 쌓으며 천천히 다듬어지는 쪽으로 읽습니다. 관록궁의 천량은 밝기가 '함'(어두움·힘이 약함)이라, 이 별의 기운은 쉽게 드러나기보다 경험을 쌓으며 천천히 다듬어지는 쪽으로 읽습니다. 태음은 밝기가 묘라 밝게 드러납니다.");
+  assert.equal(generated.report.ziweiCareerAptitude.at(-1).content.split(" 자미두수 사화로 보면")[0], "명궁의 태양은 밝기가 '불'(어두움·힘이 약함)이라, 이 별의 기운은 쉽게 드러나기보다 경험을 쌓으며 천천히 다듬어지는 쪽으로 읽습니다. 관록궁의 천량은 밝기가 '함'(어두움·힘이 약함)이라, 이 별의 기운은 쉽게 드러나기보다 경험을 쌓으며 천천히 다듬어지는 쪽으로 읽습니다. 태음은 밝기가 묘라 밝게 드러납니다.");
   assert.deepEqual(labels.ziweiStars.filter(star => star.dim).map(star => `${star.palace}:${star.star}:${star.brightness}`), ['명궁:태양:불', '관록궁:천량:함']);
 });
 
@@ -521,12 +530,81 @@ test('intake option codes become the answer labels; prompts forbid copying examp
 test('without a birth time the Zi Wei and luck chapters ask for one paragraph instead of filler', async () => {
   const report = await import('../../lib/neo-education/report.mjs');
   const unknownSnapshot = buildNeoEducationContext(profile, { ...options, birthTimeCertainty: 'unknown' });
-  const schema = buildNeoEducationGenerationRequest({ snapshot: unknownSnapshot, intake }, [], 'chart').outputSchema;
+  const schema = buildNeoEducationGenerationRequest({ snapshot: unknownSnapshot, intake }, [], 'cycles').outputSchema;
   assert.equal(schema.properties.ziweiCareerAptitude.minItems, 1);
   assert.equal(schema.properties.luckFlow.minItems, 1);
-  assert.equal(schema.properties.birthChartSummary.minItems, report.NEO_EDUCATION_LENGTH_TARGETS.birthChartSummary.paragraphs[0]);
-  assert.equal(report.neoEducationProviderPartSchema('chart', context).properties.luckFlow.minItems, 5, 'timed chart keeps its minimum');
-  const plan = JSON.parse(buildNeoEducationGenerationRequest({ snapshot: unknownSnapshot, intake }, [], 'chart').domainRules).fieldPlan;
+  assert.equal(buildNeoEducationGenerationRequest({ snapshot: unknownSnapshot, intake }, [], 'chart').outputSchema.properties.birthChartSummary.minItems,
+    report.NEO_EDUCATION_LENGTH_TARGETS.birthChartSummary.paragraphs[0]);
+  assert.equal(report.neoEducationProviderPartSchema('cycles', context).properties.luckFlow.minItems, 7, 'timed chart keeps its minimum');
+  const plan = JSON.parse(buildNeoEducationGenerationRequest({ snapshot: unknownSnapshot, intake }, [], 'cycles').domainRules).fieldPlan;
+  assert.ok(plan.every(item => !item.mustMention), 'no required mentions without the facts');
   assert.equal(plan.find(item => item.field === 'luckFlow').paragraphs, '1문단(자료 없음)');
   assert.deepEqual(plan.find(item => item.field === 'luckFlow').cite, ['editorial-guidance']);
+});
+
+// 🔴 2026-12-12 5th live run follow-ups (three-part split, brightness pairs, required mentions, typo, basis labels).
+const goldenContext = () => neoEducationPromptContext(buildNeoEducationContext({ birthDate: '2013-08-21', birthTime: '15:20', calendarType: 'solar', gender: 'male' },
+  { asOf: '2026-12-11T00:00:00.000Z', birthTimeCertainty: 'known' }));
+test('three parts keep each provider schema ≤ 31 minItems and the worst sequential path inside the lease', () => {
+  const G = loadTsModule('worker/neo-education/generation.ts');
+  assert.deepEqual(NEO_REPORT.NEO_EDUCATION_GENERATION_PARTS.map(part => part.id), ['chart', 'cycles', 'guidance']);
+  assert.equal(G.NEO_EDUCATION_MAX_PROVIDER_CALLS, 11);
+  assert.ok(G.NEO_EDUCATION_PROVIDER_TIMEOUT_MS * G.NEO_EDUCATION_CRITICAL_PATH_CALLS <= 540000, 'at least 60s of the 600s lease left to persist');
+  const lower = Object.values(NEO_REPORT.NEO_EDUCATION_LENGTH_TARGETS).reduce((sum, t) => sum + t.chars[0], 0);
+  assert.ok(lower >= 11000, `field targets ${lower} aim well above 9,000 chars`);
+  assert.ok(NEO_REPORT.NEO_EDUCATION_ACCEPT_FLOOR_CHARS <= lower * 0.8);
+});
+
+test('star–brightness pairs are checked against the engine; swapped grades are fixed with their particles', () => {
+  const stars = NEO_REPORT.neoEducationFactLabels(goldenContext()).ziweiStars;
+  const live = '관록궁에는 천량이 함의 밝기로 어둡고 영성이 득의 밝기로 보통 이상이며, 복덕궁에는 천기와 거문이 묘와 왕의 밝기로 밝게 빛나며 문창이 함께 자리합니다.';
+  assert.equal(NEO_REPORT.correctStarBrightnessPairs(live, stars), live.replace('묘와 왕의', '왕과 묘의'));
+  assert.equal(NEO_REPORT.correctStarBrightnessPairs("천기('묘')는 빛나고, 천량의 밝기는 묘입니다.", stars), "천기('왕')는 빛나고, 천량의 밝기는 함입니다.");
+  const ordinary = '태양은 불의 밝기로 어둡고, 태음과 경양은 묘의 밝기입니다. 거문을 묘사하며 평소 함께 불안 없이 왕성하게 지냅니다.';
+  assert.equal(NEO_REPORT.correctStarBrightnessPairs(ordinary, stars), ordinary, 'correct pairs and ordinary words stay');
+  const fixed = NEO_REPORT.correctNeoEducationFacts({ ziweiCareerAptitude: [{ basis: 'traditional', references: ['neo-education.ziwei.career'], content: live }] }, { context: goldenContext() });
+  assert.deepEqual(fixed.kinds, ['star-brightness-corrected']);
+});
+
+test('next 대한 and natal 사화 are required mentions: listed in the prompt, appended from engine facts when missing', () => {
+  const golden = goldenContext();
+  const required = NEO_REPORT.neoEducationRequiredFacts(golden);
+  assert.deepEqual(required.luckFlow.map(fact => fact.mention), ['기미 대운(만 4~13세) — 지금', '무오 대운(만 14~23세) — 다음',
+    '형제궁 대한(14~23세(세는 나이)) — 지금', '부부궁 대한(24~33세(세는 나이)) — 다음']);
+  assert.deepEqual(required.ziweiCareerAptitude.map(fact => fact.mention), ['명궁 태음의 화과(사화)', '복덕궁 거문의 화권(사화)']);
+  const goldenSnapshot = buildNeoEducationContext({ birthDate: '2013-08-21', birthTime: '15:20', calendarType: 'solar', gender: 'male' },
+    { asOf: '2026-12-11T00:00:00.000Z', birthTimeCertainty: 'known' });
+  const plan = JSON.parse(buildNeoEducationGenerationRequest({ snapshot: goldenSnapshot, intake }, [], 'cycles').domainRules).fieldPlan;
+  assert.deepEqual(plan.find(item => item.field === 'luckFlow').mustMention, required.luckFlow.map(fact => fact.mention));
+  const n = { luckFlow: [{ basis: 'traditional', references: ['neo-education.majorLuck', 'neo-education.ziwei.decades'],
+    content: '지금은 기미 대운(만 4~13세)이고 다음은 무오 대운(만 14~23세)입니다. 자미두수로는 형제궁 대한(14~23세, 세는 나이)입니다.' }],
+  ziweiCareerAptitude: [{ basis: 'traditional', references: ['neo-education.ziwei.career'], content: '명궁의 태음에는 화과가 붙어 있습니다.' }] };
+  const fixed = NEO_REPORT.ensureNeoEducationRequiredFacts(n, { context: golden });
+  assert.equal(fixed.changed, true);
+  assert.match(fixed.narrative.luckFlow[0].content, /다음 대한은 부부궁 대한\(24~33세, 세는 나이\)/);
+  assert.equal(fixed.narrative.ziweiCareerAptitude[0].content, '명궁의 태음에는 화과가 붙어 있습니다. 자미두수 사화로 보면 복덕궁의 거문에 화권이 붙어 있어, 화권은 스스로 맡아 이끌고 다루는 힘이 붙는 쪽으로 읽습니다.');
+  assert.equal(NEO_REPORT.ensureNeoEducationRequiredFacts(fixed.narrative, { context: golden }).changed, false, 'idempotent');
+  assert.deepEqual(NEO_REPORT.correctNeoEducationFacts(fixed.narrative, { context: golden }).kinds, [], 'appended ages pass the age check');
+});
+
+test('typo dictionary fixes 나아와; traditional labels stay only on paragraphs that read a cited fact', () => {
+  const typo = NEO_REPORT.correctNeoEducationFacts({ growthRoadmap: [{ basis: 'general-guidance', references: ['editorial-guidance'],
+    content: '익숙한 주제에서 한 걸음 더 나아와 질문을 넓힙니다.' }] }, { context });
+  assert.deepEqual(typo.kinds, ['typo-corrected']);
+  assert.equal(typo.narrative.growthRoadmap[0].content, '익숙한 주제에서 한 걸음 더 나아가 질문을 넓힙니다.');
+  const n = goodNarrative();
+  n.masterIntroduction.unshift({ basis: 'traditional', references: ['neo-education.pillars'], content: '이번 리포트는 아이의 성장을 부모님과 함께 고민하기 위해 마련되었습니다.' });
+  n.traditionalInterpretations.push({ basis: 'traditional', references: ['neo-education.tenGods'], content: '일상에서 아이는 규칙의 이유를 스스로 납득하려 애씁니다.' });
+  const kept = { basis: 'traditional', references: ['neo-education.tenGods'], content: '상관의 기운은 호기심으로 새로운 것을 탐구하는 힘으로 풀이합니다.' };
+  n.traditionalInterpretations.push(kept);
+  const fixed = NEO_REPORT.correctNeoEducationBasisLabels(n, { context, learning });
+  assert.equal(fixed.changed, true);
+  assert.deepEqual([fixed.narrative.masterIntroduction[0].basis, fixed.narrative.masterIntroduction[0].references], ['general-guidance', ['editorial-guidance']]);
+  assert.equal(fixed.narrative.traditionalInterpretations.at(-2).basis, 'general-guidance');
+  assert.deepEqual(fixed.narrative.traditionalInterpretations.at(-1), kept);
+  assert.equal(fixed.narrative.masterIntroduction[0].content, n.masterIntroduction[0].content, 'wording never changes');
+  // A paragraph a required-evidence check depends on keeps its label even without chart terms.
+  const only = goodNarrative(); only.birthChartSummary = [{ basis: 'traditional', references: ['neo-education.pillars'], content: '아이를 천천히 지켜봅니다.' }];
+  assert.equal(NEO_REPORT.correctNeoEducationBasisLabels(only, { context, learning }).narrative.birthChartSummary[0].basis, 'traditional');
+  assert.equal(validateNeoEducationNarrative(fixed.narrative, { context, learning }).ok, true);
 });
