@@ -399,7 +399,7 @@ test('length targets reach the prompt; a short first draft is rewritten once and
   assert.ok(sum(0) >= report.NEO_EDUCATION_TARGET_CHARS[0] && sum(1) <= report.NEO_EDUCATION_TARGET_CHARS[1]);
   const request = buildNeoEducationGenerationRequest({ snapshot, intake }, [], 'chart');
   const plan = JSON.parse(request.domainRules).fieldPlan.find(item => item.field === 'birthChartSummary');
-  assert.deepEqual([plan.paragraphs, plan.chars], ['7~8문단', '1400~1700자']);
+  assert.deepEqual([plan.paragraphs, plan.chars, plan.paragraphChars], ['7~8문단', '1700~2200자', '문단마다 240~280자·4문장 이상']);
   assert.ok(!/문단을 짧게/.test(request.system));
   // Each part's target upper bound + JSON keys/references (~50%) must fit before the provider adds its thinking budget.
   for (const part of report.NEO_EDUCATION_GENERATION_PARTS) {
@@ -611,4 +611,85 @@ test('typo dictionary fixes 나아와; traditional labels stay only on paragraph
   const only = goodNarrative(); only.birthChartSummary = [{ basis: 'traditional', references: ['neo-education.pillars'], content: '아이를 천천히 지켜봅니다.' }];
   assert.equal(NEO_REPORT.correctNeoEducationBasisLabels(only, { context, learning }).narrative.birthChartSummary[0].basis, 'traditional');
   assert.equal(validateNeoEducationNarrative(fixed.narrative, { context, learning }).ok, true);
+});
+
+// 🔴 2026-12-13 6th live run follow-ups: copied text, repetition, zero-count contradiction, child vs parent, labels.
+const caution = '십성이 함께 있다는 사실과 구조의 성립은 다릅니다. 후보는 관찰 질문이며 능력이나 진로 판정이 아닙니다.';
+const general = content => ({ basis: 'general-guidance', references: ['editorial-guidance'], content });
+test('copied curation sentences and sentences repeating an earlier chapter are dropped when the paragraph still stands', () => {
+  const prepared = { context, learning };
+  const kept = '배운 내용을 자기 언어로 정리하는 연습이 지식을 온전히 내 것으로 만드는 과정이 됩니다. 이번 주에는 가장 흥미로웠던 부분을 짧은 글이나 그림으로 정리해 보세요.';
+  const luck = '지금은 기미 대운(만 4~13세) 시기이며, 자미두수로는 형제궁 대한(14~23세, 세는 나이)의 기운이 맞물리는 구간입니다.';
+  const n = { luckFlow: [general(`${luck} 이 시기는 기초 체력을 다지는 때입니다.`)],
+    learningApproaches: [general(`${caution} ${kept}`)],
+    growthRoadmap: [general(`지금은 기미 대운(만 4~13세) 시기이고, 자미두수로는 형제궁 대한(14~23세, 세는 나이)입니다. 두 흐름은 따로 읽습니다. 올해는 그동안 해 온 탐구를 되짚으며 의미를 다지는 시기로 삼습니다. 다음 달에는 한 가지 주제를 골라 실험 기록을 이어 갑니다.`)] };
+  const fixed = NEO_REPORT.correctNeoEducationCopies(n, prepared);
+  assert.deepEqual(fixed.kinds.sort(), ['copy-removed', 'repetition-removed']);
+  assert.equal(fixed.narrative.learningApproaches[0].content, kept);
+  assert.doesNotMatch(fixed.narrative.growthRoadmap[0].content, /형제궁|두 흐름은/, 'the repeated sentence and its short follow-up go');
+  assert.equal(fixed.narrative.luckFlow[0].content, n.luckFlow[0].content, 'the earlier chapter keeps it');
+  assert.deepEqual(fixed.unresolved, []);
+  assert.deepEqual(NEO_REPORT.correctNeoEducationCopies(fixed.narrative, prepared).kinds, [], 'idempotent');
+  // A copy that would leave no paragraph is unresolved; the final attempt removes that paragraph when the field keeps another.
+  const lone = { learningApproaches: [general(caution), general(kept)] };
+  assert.deepEqual(NEO_REPORT.correctNeoEducationCopies(lone, prepared).unresolved, [{ field: 'learningApproaches', index: 0 }]);
+  const removed = NEO_REPORT.correctNeoEducationCopies(lone, prepared, { removeUnresolved: true });
+  assert.deepEqual([removed.kinds, removed.unresolved, removed.narrative.learningApproaches.map(b => b.content)], [['copy-removed'], [], [kept]]);
+  // Prompt examples are format patterns now, not sentences to copy.
+  assert.ok(NEO_REPORT.NEO_EDUCATION_PROMPT_EXAMPLES.every(example => example.good.startsWith('[형식]')));
+});
+
+test('an unresolved copy makes an earlier attempt rewrite only that part', async () => {
+  const copied = goodNarrative();
+  copied.learningApproaches = [general(caution), ...copied.learningApproaches];
+  const provider = mock([goodNarrative(), goodNarrative(), copied, goodNarrative(), safeReview()]);
+  const generated = await generateNeoEducationReport({}, { snapshot, intake, requestId: 'copied-part' }, { provider });
+  assert.equal(generated.generation.attempts, 2);
+  assert.equal(JSON.parse(provider.requests[3].domainRules).part.id, 'guidance');
+  assert.deepEqual(JSON.parse(provider.requests[3].domainRules).repair.issues, ['copied-text']);
+  assert.ok(!JSON.stringify(generated.report).includes('구조의 성립은 다릅니다'));
+});
+
+test('a sentence denying a zero element count is replaced; "absence is not a flaw" stays', () => {
+  const golden = goldenContext();
+  const n = { birthChartSummary: [{ basis: 'traditional', references: ['neo-education.fiveElements'],
+    content: '오행은 토 3개, 금 3개, 화 1개, 수 1개이고 목은 0개입니다. 이처럼 목 기운이 0개라는 것은 특정 오행의 부재나 부족함을 뜻하는 것이 아니라, 토와 금의 기운이 두드러진 구조임을 의미합니다.' }],
+  fitAndMismatch: [general('특정 오행이 없다는 것은 부족함이나 한계가 아니라 채우고 다듬어갈 수 있는 조건입니다.')] };
+  const fixed = NEO_REPORT.correctNeoEducationFacts(n, { context: golden });
+  assert.deepEqual(fixed.kinds, ['five-elements-corrected']);
+  assert.equal(fixed.narrative.birthChartSummary[0].content, '오행은 토 3개, 금 3개, 화 1개, 수 1개이고 목은 0개입니다. 목 기운이 0개라는 것은 겉에 드러난 글자에 목이 없다는 뜻이고, 그만큼 토·금 기운이 상대적으로 두드러진 구조로 읽습니다.');
+  assert.equal(fixed.narrative.fitAndMismatch[0].content, n.fitAndMismatch[0].content);
+  assert.deepEqual(NEO_REPORT.correctNeoEducationFacts(fixed.narrative, { context: golden }).kinds, [], 'idempotent');
+  const system = buildNeoEducationGenerationRequest({ snapshot, intake }, [], 'chart').system;
+  assert.match(system, /0개를 '부재·부족이 아니다'라고 부정하지 않/);
+});
+
+test('a parent-observed answer is dropped from a child-stated paragraph; prompts group answers by source', () => {
+  const child = { basis: 'child-observation', references: ['intake.childExpressions.interest'],
+    content: '아이가 표현한 그림에 대한 관심은 색과 모양을 오래 바라보는 데서 출발합니다. 설명을 듣기보다는 손으로 만지고 눈으로 확인하며 배우는 방식을 선호합니다. 이번 주에는 좋아하는 색 세 가지를 골라 작은 그림을 그려 보세요.' };
+  const fixed = NEO_REPORT.separateNeoEducationObservations({ ziweiCareerAptitude: [child], letterFromNeo: [{ ...child }] }, { learning });
+  assert.equal(fixed.changed, true);
+  assert.doesNotMatch(fixed.narrative.ziweiCareerAptitude[0].content, /손으로/);
+  assert.equal(fixed.narrative.letterFromNeo[0].content, child.content, 'the letter keeps its wording');
+  const rules = JSON.parse(buildNeoEducationGenerationRequest({ snapshot, intake }, [], 'guidance').domainRules);
+  assert.deepEqual(rules.answers.parentObserved, [{ id: 'intake.parentObservations.learningApproach', answer: '직접 해 보며 익혀요' }]);
+  assert.deepEqual(rules.answers.childStated, [{ id: 'intake.childExpressions.interest', answer: '그림·음악·창작' }]);
+  assert.ok(rules.fieldPlan.every(plan => plan.notHere), 'each field names what other chapters own');
+  assert.ok(!rules.fieldPlan.find(plan => plan.field === 'learningApproaches').cite.includes('intake.childExpressions.explorationPreference'));
+});
+
+test('general paragraphs naming concrete engine values are promoted; category words alone are not; awkward phrase fixed', () => {
+  const golden = goldenContext();
+  const goldenLearning = toNeoEducationLearningContext({ ...intake, childExpressions: { interest: 'science', explorationPreference: 'go-deeper' } });
+  const n = goodNarrative();
+  n.ziweiCareerAptitude.push(general('복덕궁에는 천기와 거문 별이 자리하며 밝기가 각각 왕과 묘로 깊은 사고를 돕습니다. 충분한 사색의 시간을 주세요.'));
+  n.fitAndMismatch.push(general('오행 분포는 토 3개, 금 3개, 화 1개, 수 1개이며 목은 0개입니다. 환경을 조율해 봅니다.'));
+  n.luckFlow.push(general('사주 대운의 흐름과 자미두수 대한의 주기는 서로 다른 체계라 따로 읽습니다.'));
+  const fixed = NEO_REPORT.correctNeoEducationBasisLabels(n, { context: golden, learning: goldenLearning });
+  assert.deepEqual([fixed.narrative.ziweiCareerAptitude.at(-1).basis, fixed.narrative.ziweiCareerAptitude.at(-1).references], ['traditional', ['neo-education.ziwei.career']]);
+  assert.deepEqual(fixed.narrative.fitAndMismatch.at(-1).references, ['neo-education.fiveElements']);
+  assert.equal(fixed.narrative.luckFlow.at(-1).basis, 'general-guidance');
+  assert.equal(validateNeoEducationNarrative(fixed.narrative, { context: golden, learning: goldenLearning }).ok, true);
+  const phrase = NEO_REPORT.correctNeoEducationFacts({ fitAndMismatch: [general('주입받는 환경보다 큰 에너지를 아껴줍니다.')] }, { context });
+  assert.equal(phrase.narrative.fitAndMismatch[0].content, '주입받는 환경보다 에너지를 훨씬 덜 쓰게 합니다.');
 });
