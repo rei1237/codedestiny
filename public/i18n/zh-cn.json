@@ -2916,6 +2916,9 @@
         "sukuyoNakshatra": "宿曜·纳沙特拉综合咨询",
         "celestialHarmony": "天体之旋律"
       }
+    },
+    "install": {
+      "iosNote": "在 iPhone 和部分应用内浏览器中，可能无法通过按钮直接添加。请在 Safari 中点按分享 →“添加到主屏幕”。"
     }
   },
   "terms": {

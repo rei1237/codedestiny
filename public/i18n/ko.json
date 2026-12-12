@@ -2765,6 +2765,9 @@
         "sukuyoNakshatra": "숙요·나크샤트라 통합 상담",
         "celestialHarmony": "천체의 선율"
       }
+    },
+    "install": {
+      "iosNote": "iPhone·일부 앱 안 브라우저에서는 버튼으로 바로 추가되지 않을 수 있어요. Safari의 공유 버튼 → ‘홈 화면에 추가’로 담아 주세요."
     }
   },
   "footer": {

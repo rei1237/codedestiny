@@ -28,6 +28,7 @@ test('home survives an older runtime, refreshes on readiness and remount, and cl
   const require = name => {
     if (name === 'react') return {useEffect: effect => effects.push(effect)};
     if (name === 'react/jsx-runtime') return {jsx: () => null, jsxs: () => null};
+    if (name === 'framer-motion') return {motion: {aside: 'aside', span: 'span'}, useReducedMotion: () => true};
     return {default: {}};
   };
   vm.runInNewContext(source, {module: componentModule, exports: componentModule.exports, require, window: dom.window});

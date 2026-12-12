@@ -1011,7 +1011,7 @@ html:not(.cd-mobile-runtime) .cd-home-guide { content-visibility: auto; contain-
 <meta property="og:description" content="Explore Korean Saju, Zi Wei Dou Shu, Sukuyo and tarot in English. Compare traditions, check birth-chart inputs and choose a reading for your question.">
 <meta property="og:url" content="https://code-destiny.com/en/">
 <meta property="og:locale" content="en_US">
-<meta property="og:image" content="https://code-destiny.com/og/code-destiny-og-en.png?v=build-3887e8d7c54c">
+<meta property="og:image" content="https://code-destiny.com/og/code-destiny-og-en.png?v=build-b381592e5b84">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="꿀꿀운세 HONEY FORTUNE — a CODE DESTINY calling card with a cameo of Yeoni the flower pig and an overview of the service">
@@ -1020,7 +1020,7 @@ html:not(.cd-mobile-runtime) .cd-home-guide { content-visibility: auto; contain-
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Korean Saju, Tarot & Birth Charts | 꿀꿀 운세">
 <meta name="twitter:description" content="Explore Korean Saju, Zi Wei Dou Shu, Sukuyo and tarot in English. Compare traditions, check birth-chart inputs and choose a reading for your question.">
-<meta name="twitter:image" content="https://code-destiny.com/og/code-destiny-og-en.png?v=build-3887e8d7c54c">
+<meta name="twitter:image" content="https://code-destiny.com/og/code-destiny-og-en.png?v=build-b381592e5b84">
 <meta name="twitter:image:alt" content="꿀꿀운세 HONEY FORTUNE — a CODE DESTINY calling card with a cameo of Yeoni the flower pig and an overview of the service">
 <script type="application/ld+json">
 {
@@ -1185,7 +1185,7 @@ html:not(.cd-mobile-runtime) .cd-home-guide { content-visibility: auto; contain-
     {
       "@type": "ImageObject",
       "@id": "https://code-destiny.com/#primaryimage",
-      "url": "https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-3887e8d7c54c",
+      "url": "https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-b381592e5b84",
       "width": 1200,
       "height": 630
     },
@@ -6289,6 +6289,22 @@ html.neo-mode #cdHomeFunnel .cd-concern__free,body.neo-mode #cdHomeFunnel .cd-co
 .cd-home-install-entry{display:flex;align-items:center;gap:14px;padding:18px 0;margin:24px auto;border-block:1px solid var(--cdh-line);color:var(--cdh-ink)}
 .cd-home-install-entry[hidden]{display:none}.cd-home-install-entry img{flex:none;border-radius:12px}.cd-home-install-entry strong{font-size:15px}.cd-home-install-entry p{font-size:13px;margin:4px 0;line-height:1.6}.cd-home-install-entry button{margin-left:auto;min-height:48px;flex:none;background:transparent;color:inherit;border:1px solid currentColor;border-radius:12px;padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer}
 .cd-home-install-entry button:focus-visible,.cd-expert-stories a:focus-visible,#cdHomeFunnel .cd-story-entry__link:focus-visible{outline:3px solid var(--cdh-accent);outline-offset:4px}
+/* 홈 화면 바로가기: 아이콘이 살짝 떠오르고 꽃빛 후광이 숨 쉬며, 버튼에 금빛 광택이 지나간다. */
+.cd-home-install-entry{animation:cdInstallIn .7s cubic-bezier(.2,.7,.2,1) both}
+.cd-home-install-entry__icon{position:relative;flex:none;display:grid;place-items:center;isolation:isolate}
+.cd-home-install-entry__icon::before{content:"";position:absolute;inset:-7px;z-index:-1;border-radius:18px;background:radial-gradient(circle,color-mix(in srgb,var(--cdh-accent) 34%,transparent) 0,transparent 70%);animation:cdInstallHalo 3.2s ease-in-out infinite}
+.cd-home-install-entry__icon img{animation:cdInstallFloat 3.2s ease-in-out infinite}
+.cd-home-install-entry__note{color:var(--cdh-muted);word-break:keep-all;font-size:12px!important;line-height:1.5!important}
+.cd-home-install-entry button{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-color:var(--cdh-gold);background:linear-gradient(110deg,transparent 30%,color-mix(in srgb,var(--cdh-gold-soft) 85%,transparent) 50%,transparent 70%) -160% 0/250% 100% no-repeat;animation:cdInstallShine 4.5s ease-in-out 1.2s infinite;transition:transform .2s ease,box-shadow .2s ease}
+.cd-home-install-entry button::before{content:"✦" / "";color:var(--cdh-gold);font-size:12px;animation:cdInstallSpark 2.4s ease-in-out infinite}
+@media(hover:hover){.cd-home-install-entry button:hover{transform:translateY(-1px);box-shadow:0 6px 16px -10px var(--cdh-gold)}}
+.cd-home-install-entry button:active{transform:scale(.98)}
+@keyframes cdInstallIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes cdInstallFloat{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-3px) rotate(-3deg)}60%{transform:translateY(-1px) rotate(2deg)}}
+@keyframes cdInstallHalo{0%,100%{opacity:.35;transform:scale(.9)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes cdInstallShine{0%,55%{background-position:-160% 0}85%,100%{background-position:160% 0}}
+@keyframes cdInstallSpark{0%,100%{opacity:.5;transform:scale(.8) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(20deg)}}
+@media(prefers-reduced-motion:reduce){.cd-home-install-entry,.cd-home-install-entry *,.cd-home-install-entry__icon::before,.cd-home-install-entry button::before{animation:none!important;transition:none!important}}
 @media(max-width:599px){.cd-home-install-entry{flex-wrap:wrap}.cd-home-install-entry>div{flex:1}.cd-home-install-entry button{width:100%;margin:0}}
 
 .dp-home-entry-context, .logo-area p.dp-home-entry-context {padding:14px 16px;border:1px solid #b3935b;border-radius:12px;background:#fffdf8;color:#242139;font:500 16px/1.6 var(--font-body,sans-serif);}
@@ -10830,7 +10846,7 @@ root.querySelector('[data-cd-free-promo-share]').addEventListener('click',functi
     <div class="cdh-honey__actions"><button type="button" class="cdh-primary" data-cd-honey-attend disabled data-cd-trans="home.guideCopy.honeyAttend">출석 체크 하기</button><button type="button" class="cdh-honey__uses" data-cd-sheet-open="cdHoneySheet" aria-haspopup="dialog" aria-controls="cdHoneySheet" data-cd-trans="home.guideCopy.honeyUses">사용처 보기</button></div>
     <p data-cd-honey-status role="status" aria-live="polite"></p><button type="button" data-cd-honey-retry hidden data-cd-trans="home.guideCopy.retry">다시 확인하기</button></details>
   </section>
-    <aside class="cd-home-install-entry" data-pwa-install-entry hidden aria-label="홈 화면에 추가" data-cd-no-trans data-cd-trans-attr="aria-label:home.webtoonCopy.installLabel"><img src="/icons/moonlight-garden-v1-48.png" srcset="/icons/moonlight-garden-v1-96.png 2x, /icons/moonlight-garden-v1-192.png 4x" width="48" height="48" alt="" loading="lazy"><div><strong data-cd-trans="home.webtoonCopy.return">다음에도 바로 찾아오세요</strong><p data-cd-trans="home.webtoonCopy.installDescription">홈 화면의 아이콘으로 꿀꿀 운세를 열어요.</p></div><button type="button" data-pwa-install data-cd-trans="home.webtoonCopy.installAction">홈 화면에 추가하기</button></aside>
+    <aside class="cd-home-install-entry" data-pwa-install-entry hidden aria-label="홈 화면에 추가" data-cd-no-trans data-cd-trans-attr="aria-label:home.webtoonCopy.installLabel"><span class="cd-home-install-entry__icon"><img src="/icons/moonlight-garden-v1-48.png" srcset="/icons/moonlight-garden-v1-96.png 2x, /icons/moonlight-garden-v1-192.png 4x" width="48" height="48" alt="" loading="lazy"></span><div><strong data-cd-trans="home.webtoonCopy.return">다음에도 바로 찾아오세요</strong><p data-cd-trans="home.webtoonCopy.installDescription">홈 화면의 아이콘으로 꿀꿀 운세를 열어요.</p><p class="cd-home-install-entry__note" data-cd-trans="home.install.iosNote">iPhone·일부 앱 안 브라우저에서는 버튼으로 바로 추가되지 않을 수 있어요. Safari의 공유 버튼 → ‘홈 화면에 추가’로 담아 주세요.</p></div><button type="button" data-pwa-install data-cd-trans="home.webtoonCopy.installAction">홈 화면에 추가하기</button></aside>
   </section>
   <div class="cdh-slot" id="cdhFeatured"><div id="cdhSignatureSlot"><span id="homeSignature"></span><section class="gk-home-band gk-home-featured" id="cdSignatureConsult" aria-labelledby="cdSignatureTitle" data-cd-funnel-section="signature_consult" data-yh-surface>
     <header class="gk-section-head"><div class="gk-section-head__text"><h2 class="gk-section-head__title" id="cdSignatureTitle" data-cd-trans="home.guideCopy.signatureFeatured">대표 상담</h2><p class="gk-section-head__desc" data-cd-trans="home.gk.featuredDesc">연이와 마스터들이 한 권의 책처럼 꼼꼼히 풀어줘요</p></div><button type="button" class="gk-section-head__link gk-home-featured__letter" data-signature-open data-cd-no-trans data-cd-korean-only aria-haspopup="dialog" aria-controls="cdSignatureConsultPopup"><span>상담 편지 보기</span></button></header>
@@ -21037,7 +21053,7 @@ html:not(.neo-mode) #resultPage .pf-showcase__yeoni{display:block;width:96px;hei
     if (!shareUrl) return Promise.reject(new Error('share_url_missing'));
     // 지금 보고 있는 언어의 셸·미리보기 카드로 공유한다(js/share.js). 아직 안 실렸으면 서버 URL 그대로.
     if (typeof window.cdLocalizeShareUrl === 'function') shareUrl = window.cdLocalizeShareUrl(shareUrl);
-    var shareImageUrl = 'https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-3887e8d7c54c';
+    var shareImageUrl = 'https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-b381592e5b84';
     if (typeof window.cdLocalizeShareImage === 'function') shareImageUrl = window.cdLocalizeShareImage(shareImageUrl);
     renderShareUrl(shareUrl, tr('kakaoReferral.rewardReady', '초대 링크가 준비됐어요. 친구 가입 완료 시 추천 보상이 지급됩니다.'));
     return loadKakaoSdk(payload.kakaoJavascriptKey).then(function(ok){
@@ -35121,7 +35137,7 @@ function updateBadge() {
 (function(){
   'use strict';
   var D={
-    '#destinyCardForm':{cat:'사주 · 무료 운명 카드',fallbackTitle:'🌙 나의 달빛 운명 카드',tagline:'생년월일과 출생시간을 바탕으로 사주, 오늘의 흐름, 궁합, 별자리 서비스로 이어지는 기본 프로필을 만듭니다.',feats:['이름·생년월일·출생시간 기반 기본 운명 카드 생성','출생시간을 모를 때 낮 12시 기준으로 보수 계산','사주 결과와 주요 운세 서비스 바로가기 자동 연결','저장한 프로필로 무료·프리미엄 리딩을 더 빠르게 시작'],cost:'✨ 무료',ct:'free',img:'/fuctionassets/%EC%82%AC%EC%A3%BC%EB%B3%B4%EB%8A%94%20%EC%97%B0%EC%9D%B4.webp?v=build-3887e8d7c54c',fallbackCta:'운명 카드 만들기'},
+    '#destinyCardForm':{cat:'사주 · 무료 운명 카드',fallbackTitle:'🌙 나의 달빛 운명 카드',tagline:'생년월일과 출생시간을 바탕으로 사주, 오늘의 흐름, 궁합, 별자리 서비스로 이어지는 기본 프로필을 만듭니다.',feats:['이름·생년월일·출생시간 기반 기본 운명 카드 생성','출생시간을 모를 때 낮 12시 기준으로 보수 계산','사주 결과와 주요 운세 서비스 바로가기 자동 연결','저장한 프로필로 무료·프리미엄 리딩을 더 빠르게 시작'],cost:'✨ 무료',ct:'free',img:'/fuctionassets/%EC%82%AC%EC%A3%BC%EB%B3%B4%EB%8A%94%20%EC%97%B0%EC%9D%B4.webp?v=build-b381592e5b84',fallbackCta:'운명 카드 만들기'},
     gotoZiweiPremium:{cat:'프리미엄 · 자미두수 상담',fallbackTitle:'자미두수 상담',tagline:'명궁·신궁·12궁·사화·대운·세운 흐름을 바탕으로 지금의 질문에 답합니다.',feats:['입력은 무료 — 상담 생성 버튼을 누를 때 30,000원 단건 결제 또는 이용권·월정석 확인','결제 확인이 끝나면 상담문이 바로 생성','명궁·재백·관록·부부·질액궁을 질문에 맞춰 연결 해석','상담 결과를 화면에서 바로 확인하고 PDF로 저장'],cost:'30,000원 · 심층 상담',ct:'paid',img:"/images/service-introductions/ziwei-ai.webp",fallbackCta:'자미두수 상담 받기'},
     '/neo-operation-room':{cat:'프리미엄 · 팩폭 전략실',fallbackTitle:'네오의 팩폭 전략실',tagline:'사주·자미두수·베다점·점성술의 지도를 한 장의 전략처럼 펼쳐, 지금 밀리는 전선과 다시 잡아야 할 기준을 또렷하게 짚습니다.',feats:['30,000원 상담 이용권 확인','결제 완료 후 네오의 작전실로 바로 이동','사주·자미두수·베다·점성술 중 고른 점술 하나로 짚는 상담','현재 고민에 맞춘 선택 기준과 다음 행동 정리'],cost:'30,000원 · 심층 상담',ct:'paid',img:"/images/service-introductions/neo-operation-room.webp",fallbackCta:'작전실 열기'},
     openNamingPromptModal:{cat:'작명 · 심층 상담',fallbackTitle:'훈민정음 작명소',tagline:'생년월일시와 원하는 이름 조건을 바탕으로 용신·소리오행·한자 의미·수리 풀이를 종합해 사주에 맞춰 이름 후보를 짓고, 그 결과를 만든 프롬프트 원문까지 함께 드립니다.',feats:['입력과 무료 초안 추천은 무료로 열립니다','프리미엄 작명 시작 시 30,000원 단건 결제 또는 이용권·월정석 확인이 진행됩니다','사주 보완, 인명용 한자, 소리오행, 자원오행, 원형이정 수리를 종합한 완성형 결과 제공','결제 검증 후 전문가 작명 결과와 PDF 저장, 생성에 사용된 프롬프트 원문까지 다시 확인할 수 있습니다'],cost:'30,000원 · 이용권/월정석 가능',ct:'paid',img:"/images/service-introductions/naming-ai.webp",fallbackCta:'작명 시작하기'},

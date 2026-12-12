@@ -1,0 +1,16 @@
+{
+  "home.install.iosNote": {
+    "ko": "iPhone·일부 앱 안 브라우저에서는 버튼으로 바로 추가되지 않을 수 있어요. Safari의 공유 버튼 → ‘홈 화면에 추가’로 담아 주세요.",
+    "en": "On iPhone and some in-app browsers the button may not add the app directly. In Safari, tap Share → ‘Add to Home Screen’.",
+    "ja": "iPhoneや一部のアプリ内ブラウザでは、ボタンから直接追加できない場合があります。Safariの共有ボタン → 「ホーム画面に追加」で追加してください。",
+    "zh-CN": "在 iPhone 和部分应用内浏览器中，可能无法通过按钮直接添加。请在 Safari 中点按分享 →“添加到主屏幕”。",
+    "zh-TW": "在 iPhone 與部分 App 內建瀏覽器中，可能無法透過按鈕直接加入。請在 Safari 點按分享 →「加入主畫面」。",
+    "vi": "On iPhone and some in-app browsers the button may not add the app directly. In Safari, tap Share → ‘Add to Home Screen’.",
+    "hi": "On iPhone and some in-app browsers the button may not add the app directly. In Safari, tap Share → ‘Add to Home Screen’.",
+    "es": "On iPhone and some in-app browsers the button may not add the app directly. In Safari, tap Share → ‘Add to Home Screen’.",
+    "fr": "On iPhone and some in-app browsers the button may not add the app directly. In Safari, tap Share → ‘Add to Home Screen’.",
+    "de": "On iPhone and some in-app browsers the button may not add the app directly. In Safari, tap Share → ‘Add to Home Screen’.",
+    "nl": "On iPhone and some in-app browsers the button may not add the app directly. In Safari, tap Share → ‘Add to Home Screen’.",
+    "ms": "On iPhone and some in-app browsers the button may not add the app directly. In Safari, tap Share → ‘Add to Home Screen’."
+  }
+}

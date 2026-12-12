@@ -2916,6 +2916,9 @@
         "sukuyoNakshatra": "宿曜・ナクシャトラ統合鑑定",
         "celestialHarmony": "天体の旋律"
       }
+    },
+    "install": {
+      "iosNote": "iPhoneや一部のアプリ内ブラウザでは、ボタンから直接追加できない場合があります。Safariの共有ボタン → 「ホーム画面に追加」で追加してください。"
     }
   },
   "terms": {
