@@ -690,6 +690,10 @@ test('general paragraphs naming concrete engine values are promoted; category wo
   assert.deepEqual(fixed.narrative.fitAndMismatch.at(-1).references, ['neo-education.fiveElements']);
   assert.equal(fixed.narrative.luckFlow.at(-1).basis, 'general-guidance');
   assert.equal(validateNeoEducationNarrative(fixed.narrative, { context: golden, learning: goldenLearning }).ok, true);
+  // 🔴 7th live run: structural candidates (관인상생·상관패인) read the cited natal interactions, so the label stays.
+  const structure = goodNarrative();
+  structure.traditionalInterpretations.push({ basis: 'traditional', references: ['neo-education.natalInteractions'], content: '관인상생이나 상관패인 같은 구조는 후보 또는 보류 상태라 성립으로 단정하지 않습니다.' });
+  assert.equal(NEO_REPORT.correctNeoEducationBasisLabels(structure, { context, learning }).narrative.traditionalInterpretations.at(-1).basis, 'traditional');
   const phrase = NEO_REPORT.correctNeoEducationFacts({ fitAndMismatch: [general('주입받는 환경보다 큰 에너지를 아껴줍니다.')] }, { context });
   assert.equal(phrase.narrative.fitAndMismatch[0].content, '주입받는 환경보다 에너지를 훨씬 덜 쓰게 합니다.');
 });
