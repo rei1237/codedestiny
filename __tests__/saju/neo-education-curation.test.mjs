@@ -570,7 +570,7 @@ test('next 대한 and natal 사화 are required mentions: listed in the prompt, 
   const golden = goldenContext();
   const required = NEO_REPORT.neoEducationRequiredFacts(golden);
   assert.deepEqual(required.luckFlow.map(fact => fact.mention), ['기미 대운(만 4~13세) — 지금', '무오 대운(만 14~23세) — 다음',
-    '형제궁 대한(14~23세(세는 나이)) — 지금', '부부궁 대한(24~33세(세는 나이)) — 다음']);
+    '형제궁 대한(14~23세, 세는 나이) — 지금', '부부궁 대한(24~33세, 세는 나이) — 다음']);
   assert.deepEqual(required.ziweiCareerAptitude.map(fact => fact.mention), ['명궁 태음의 화과(사화)', '복덕궁 거문의 화권(사화)']);
   const goldenSnapshot = buildNeoEducationContext({ birthDate: '2013-08-21', birthTime: '15:20', calendarType: 'solar', gender: 'male' },
     { asOf: '2026-12-11T00:00:00.000Z', birthTimeCertainty: 'known' });
@@ -592,6 +592,10 @@ test('typo dictionary fixes 나아와; traditional labels stay only on paragraph
     content: '익숙한 주제에서 한 걸음 더 나아와 질문을 넓힙니다.' }] }, { context });
   assert.deepEqual(typo.kinds, ['typo-corrected']);
   assert.equal(typo.narrative.growthRoadmap[0].content, '익숙한 주제에서 한 걸음 더 나아가 질문을 넓힙니다.');
+  // 🔴 6th live run: nested age label copied from the prompt and a dropped syllable.
+  const live6 = NEO_REPORT.correctNeoEducationFacts({ growthRoadmap: [{ basis: 'general-guidance', references: ['editorial-guidance'],
+    content: '이 대한(14~23세(세는 나이))입니다. 집 주변 공이나 산책로를 걷습니다. 공을 차고 공원에 갑니다.' }] }, { context });
+  assert.equal(live6.narrative.growthRoadmap[0].content, '이 대한(14~23세, 세는 나이)입니다. 집 주변 공원이나 산책로를 걷습니다. 공을 차고 공원에 갑니다.');
   const n = goodNarrative();
   n.masterIntroduction.unshift({ basis: 'traditional', references: ['neo-education.pillars'], content: '이번 리포트는 아이의 성장을 부모님과 함께 고민하기 위해 마련되었습니다.' });
   n.traditionalInterpretations.push({ basis: 'traditional', references: ['neo-education.tenGods'], content: '일상에서 아이는 규칙의 이유를 스스로 납득하려 애씁니다.' });
