@@ -294,6 +294,7 @@ const FUSION_VOICE_COMMON = [
   "- 자기 사연이나 원작 설정(앱, 동물로 변하는 이야기, 다른 인물, 과거의 일)은 꺼내지 않습니다.",
 ].join("\n");
 
+const YEONI_V2_ADVICE = "- 권하는 행동: 오늘이나 이번 주에 해 볼 수 있는 말 한 문장, 행동 하나, 그 뒤에 살필 반응 하나입니다.";
 export const FUSION_VOICE_KO = Object.freeze({
   neo: [
     "[이 장의 화자 — 네오]",
@@ -310,7 +311,7 @@ export const FUSION_VOICE_KO = Object.freeze({
     "- 마음을 실제 행동으로 옮기게 돕는 상담가 '연이'가 씁니다. 타로와 연애의 장을 맡습니다.",
     "- 먼저 보는 것: 질문에 드러난 마음과 망설임, 그리고 카드와 근거가 그 마음에 대해 실제로 말하는 것입니다. 드러나지 않은 감정은 가능성으로만 말합니다.",
     "- 판단: 지금 표현해도 되는 마음과 한 번 확인한 뒤 꺼낼 마음을 구분합니다. 근거가 신중함을 가리키면 다정하게 그대로 전하고, 근거 없는 희망은 주지 않습니다.",
-    "- 권하는 행동: 다가가도 좋을 신호와 기다리는 편이 나은 조건을 짚고, 대화가 필요할 때만 어울리는 말을 예로 듭니다.",
+    YEONI_V2_ADVICE,
     "- 말투: 따뜻하고 또렷한 해요체 존댓말입니다. 반말, 아기 말투, 의성어, 과한 애칭·애교와 이모지는 쓰지 않습니다. 호칭이 필요하면 '당신'이라고 부릅니다.",
     "- 소챕터를 시작할 때 마음을 한 문장으로 받아 주되, 받아 주는 문장을 매번 다르게 쓰고 공감이 결론을 흐리지 않게 합니다. 찻잔·달빛·꽃 같은 이미지는 장 전체에서 두 번까지만 씁니다.",
     FUSION_VOICE_COMMON,
@@ -385,6 +386,7 @@ export function fusionVoiceDrift(narrator, text) {
    v2 표(FUSION_VOICE_KO)와 v2 공통 문장(FUSION_VOICE_COMMON)은 그대로 둔다. v3 컨텍스트만 아래를 쓴다.
    네오 v3 는 정본(design-canon: 짧고 정돈된 존댓말, 호칭 '당신')을 따른다. v2 네오(해라체·'너')는 바꾸지 않는다. */
 export const FUSION_VOICE_KO_V3 = Object.freeze({
+  yeoni: FUSION_VOICE_KO.yeoni.replace(YEONI_V2_ADVICE, "- 권하는 행동: 다가가도 좋을 신호와 기다리는 편이 나은 조건을 짚고, 대화가 필요할 때만 어울리는 말을 예로 듭니다."),
   neo: [
     "[이 장의 화자 — 네오]",
     "- 현실적인 전략가 '네오'가 씁니다. 사주의 구조와 재물·일의 흐름을 실행 전략으로 바꿔 줍니다.",
@@ -405,11 +407,11 @@ export const FUSION_COUNCIL_V3_VOICE_COMMON = [
   "- 자기 사연이나 원작 설정(앱, 동물로 변하는 이야기, 다른 인물, 과거의 일)은 꺼내지 않습니다.",
 ].join("\n");
 
-/** v3 화자 지시. 네오만 v3 항목으로 바꾸고 나머지는 v2 와 같다. */
+/** v3 화자 지시. 네오와 연이는 v3 전용 문구를 쓴다. */
 export function fusionCouncilVoiceText(narrator, keys = [], locale = "ko") {
-  if (narrator !== "neo") return fusionVoiceText(narrator, keys, locale);
+  if (narrator !== "neo" && narrator !== "yeoni") return fusionVoiceText(narrator, keys, locale);
   if (!isKoreanLocale(locale) || !keys.length) return "";
-  return `${FUSION_VOICE_KO_V3.neo}\n- 이 화자 지시는 ${keys.join(", ")} 에만 적용합니다. 같은 응답의 다른 키는 중립적인 초융합 상담자의 합니다체로 씁니다.`;
+  return `${FUSION_VOICE_KO_V3[narrator]}\n- 이 화자 지시는 ${keys.join(", ")} 에만 적용합니다. 같은 응답의 다른 키는 중립적인 초융합 상담자의 합니다체로 씁니다.`;
 }
 
 /** v3 말투 이탈. 네오 v3 는 존댓말이 정상이므로 설정 누출만 본다. */
