@@ -1,3 +1,4 @@
+import MoonTale from "../../components/MoonTale";
 import BasicFortuneStory from "../../components/BasicFortuneStory";
 import Link from "next/link";
 import GuideCta from "../../components/GuideCta";
@@ -172,6 +173,7 @@ export default function AstrologyGuidePage() {
         </p>
       </header>
       <BasicFortuneStory id="astrology" />
+      <MoonTale id="sky" />
       <div id="guide-body" />
 
       <ContentIntegrityNote

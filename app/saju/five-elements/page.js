@@ -1,3 +1,4 @@
+import MoonTale from "../../components/MoonTale";
 import Link from "next/link";
 import CrystalCta from "../crystals/CrystalCta";
 import GuideCta from "../../components/GuideCta";
@@ -129,6 +130,7 @@ export default function SajuFiveElementsPage() {
           오행은 목, 화, 토, 금, 수가 서로 돕고 제어하며 삶의 기질과 리듬을 이루는 명리학의 기본 언어입니다. 꿀꿀운세는 오행을 부족과 과다의 점수표로만 보지 않고, 계절과 배치 속에서 어떤 힘이 자연스럽게 흐르는지 살핍니다.
         </p>
       </header>
+      <MoonTale id="elements" />
 
       <section className="cd-card-grid">
         <article className="cd-card">

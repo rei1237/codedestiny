@@ -1,3 +1,4 @@
+import MoonTale from "../../components/MoonTale";
 /**
  * /saju/sinsal — 신살 뜻과 종류(2026-11-22).
  *
@@ -91,6 +92,7 @@ export default function SinsalHubPage() {
             지지에 붙는지를 표로 정리하고 개별 해설로 이어 줍니다.
           </p>
         </header>
+        <MoonTale id="signs" />
 
         <section className={`${CARD} mt-8`} aria-labelledby="bases-heading">
           <h2 id="bases-heading">신살이 붙는 네 가지 기준</h2>

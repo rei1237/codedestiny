@@ -1,3 +1,4 @@
+import { Bookshelf } from "../../components/MoonTale";
 import Link from "next/link";
 import Image from "next/image";
 import masks from "../../components/service-intro/yehwaIntroMasks.generated.module.css";
@@ -15,8 +16,8 @@ const motifs = {
 };
 
 
-function Panel({ file, alt, priority = false }) {
-  return <Image src={`/assets/ten-gods/${file}.webp`} alt={alt} width={504} height={504} unoptimized priority={priority} />;
+function Panel({ file, alt, collection = "ten-gods", priority = false }) {
+  return <Image src={`/assets/${collection}/${file}.webp`} alt={alt} width={504} height={504} unoptimized priority={priority} />;
 }
 
 function Voice({ speaker, children }) {
@@ -39,13 +40,13 @@ function Profile({ item, same }) {
       <Voice speaker={item.speaker}>{item.line}</Voice>
       <h5>{item.trait}</h5>
       <p>{item.meaning}</p>
+      <p className={styles.advice}>{item.advice}</p>
       <details>
         <summary>{item.name} · 강할 때와 없을 때</summary>
         <dl>
           <dt>강하게 드러날 때</dt><dd>{item.strong}</dd>
           <dt>이 글자가 보이지 않을 때</dt><dd>{item.missing}</dd>
           <dt>{item.where}</dt><dd>{item.example}</dd>
-          <dt>오늘 해 볼 일</dt><dd>{item.practice}</dd>
         </dl>
       </details>
     </section>
@@ -53,7 +54,7 @@ function Profile({ item, same }) {
 }
 
 function Chapter({ chapter, number }) {
-  const { key, group, title, relation, alt, yeoni, cat, principle, pair, absent, missing, excess } = chapter;
+  const { key, group, title, relation, alt, yeoni, cat, principle, pair, absent, missing, excess, ending } = chapter;
   return (
     <section id={key} className={styles.chapter}>
       <h3><span>{number}장 · {group}</span>{title}</h3>
@@ -68,6 +69,14 @@ function Chapter({ chapter, number }) {
       </div>
       <div className={styles.pair}>
         {pair.map((item, i) => <Profile key={item.name} item={item} same={i === 0} />)}
+      </div>
+      <div className={styles.scene}>
+        <Panel collection="moon-stories/bonds" file={number} alt={ending.alt} />
+        <div>
+          <Voice speaker="연이">{ending.yeoni}</Voice>
+          <Voice speaker="영냥이">{ending.cat}</Voice>
+          <p>{ending.meaning}</p>
+        </div>
       </div>
       <aside className={styles.memo}>
         <h4>{pair[0].name} · {pair[1].name} 함께 읽기</h4>
@@ -93,9 +102,10 @@ export default function TeaComic() {
   return (
     <article id="webtoon" className={`${styles.story} ${masks.masks}`} aria-labelledby="tea-title">
       <header className={styles.cover}>
-        <Panel file="moon-10" alt="벚꽃이 핀 연못가, 영냥이와 연이가 아침 햇살 속 찻집으로 걸어간다." priority />
+        <Panel collection="moon-stories/bonds" file={0} alt="꽃그늘 아래 연이와 영냥이가 함께 든 찻잔 위로 초승달이 떠오른다." priority />
         <div>
-          <h1 id="tea-title">열한 번째 찻잔<span>영냥이와 연이의 십성 해석 가이드</span></h1>
+          <span className={styles.byline}>달빛 예화　·　십성 편</span>
+          <h1 id="tea-title">열한 번째 찻잔<span>이기고 싶던 친구가 내 편이 된 날</span></h1>
           <nav aria-label="십성 가이드 목차">
             <Link href={jump("start")}>첫 장면부터 읽기</Link>
             <Link href={jump("guide")}>해석 가이드 보기</Link>
@@ -110,6 +120,7 @@ export default function TeaComic() {
         ))}
       </nav>
       <section id="start" className={styles.intro}>
+        <Panel file="moon-10" alt="벚꽃이 핀 연못가, 영냥이와 연이가 아침 햇살 속 찻집으로 걸어간다." />
         <h2>열 분이 오는데, 왜 열한 잔이야?</h2>
         <div className={styles.scene}>
           <Panel file="tea-0" alt="찻잔을 세던 연이에게 영냥이가 새싹 화분을 내민다." />
@@ -117,7 +128,7 @@ export default function TeaComic() {
             <Voice speaker="연이">하나, 둘… 열하나? 설마 그 화분도 손님이야?</Voice>
             <Voice speaker="영냥이">글쎄. 오늘은 내가 이 나무라고 해 보자. 옆 나무가 내 친구라면 물은 나한테 뭘까?</Voice>
             <p>사주에서 나를 나타내는 글자를 <b>일간</b>이라고 해요. 오늘 영냥이는 큰 나무에 비유하는 <b>갑목(甲木)</b>을 맡았어요.</p>
-            <p>나무가 나무·불·흙·쇠·물과 맺는 다섯 관계를 따라가 볼까요? 이 다섯 가지 기운를 오행이라고 불러요. 관계마다 음양이 같은지 다른지에 따라 이름이 둘씩 생겨요. 다섯 쌍, 모두 열 가지가 <b>십성</b>이에요.</p>
+            <p>나무가 나무·불·흙·쇠·물과 맺는 다섯 관계를 따라가 볼까요? 이 다섯 가지 기운을 오행이라고 불러요. 관계마다 음양이 같은지 다른지에 따라 이름이 둘씩 생겨요. 다섯 쌍, 모두 열 가지가 <b>십성</b>이에요.</p>
           </div>
         </div>
         <details className={styles.reading}>
@@ -137,7 +148,7 @@ export default function TeaComic() {
         <Panel file="moon-11" alt="영업을 마친 연이와 영냥이가 보름달 아래 나란히 앉아 찻잔을 맞댄다." />
         <Voice speaker="연이">잠깐, 그럼 내 잔은 언제 꺼냈어?</Voice>
         <Voice speaker="영냥이">네가 내 잔을 챙길 때. 열두 번째 잔까지 있어야 같이 마시지.</Voice>
-        <p>아침엔 같은 쟁반을 잡고 버티던 두 친구가 밤엔 서로의 잔을 채웠어요. 오늘 나는 누구와 나란히 걸었나요? 누가 말없이 내 잔을 채워 줬나요?</p>
+        <p>아침엔 같은 쟁반을 잡고 버티던 두 친구가 밤엔 서로의 잔을 채웠어요. 친구와 겨루던 힘으로 친구의 잔을 지켜 낸 것처럼, 같은 십성도 누구를 위해 어떻게 쓰느냐에 따라 다른 이야기가 됩니다.</p>
         <fieldset>
           <legend>내가 나무라면, 나를 키워 주는 물은 어떤 관계일까요?</legend>
           <div className={styles.answers}>
@@ -157,7 +168,7 @@ export default function TeaComic() {
         </details>
         <details>
           <summary>참고한 글 · 네이버 블로그 neosaju</summary>
-          <p>십성별 기본 성향과 각 쌍의 부재·혼잡·과다 해석을 참고했어요. 한쪽만 보이지 않을 때의 예시와 찻집 대사, 실천 제안은 웹툰을 위해 새로 썼어요.</p>
+          <p>십성별 기본 성향과 각 쌍의 부재·혼잡·과다 해석을 참고했어요. 한쪽만 보이지 않을 때의 예시와 찻집 대사, 상황별 조언은 웹툰을 위해 새로 썼어요.</p>
           {[...sources, ["222356148094", "편인(偏印)의 부정적 작용"], ["223844211949", "십성 다자(十星多者)의 심리에 대해서"]].map(([id, title]) => (
             <a key={id} href={`https://blog.naver.com/neosaju/${id}`}>{title}</a>
           ))}
@@ -167,6 +178,7 @@ export default function TeaComic() {
           <Link href={jump("guide")}>십성 해석 가이드 이어 읽기 ↓</Link>
         </nav>
       </section>
+      <Bookshelf />
     </article>
   );
 }

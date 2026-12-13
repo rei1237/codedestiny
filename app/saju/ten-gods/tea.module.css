@@ -28,7 +28,7 @@
   width: min(100%, 1040px);
   margin: 0 auto 5rem;
   color: #503744;
-  font: 400 1.0625rem/1.8 var(--font-body, Pretendard, system-ui), sans-serif;
+  font: 400 1.0625rem/1.8 "Yeongnyangi Noto", sans-serif;
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
@@ -36,8 +36,8 @@
 .story *, .story *::before, .story *::after { box-sizing: border-box; }
 .story :is(h1,h2,h3,h4,h5,legend) {
   margin: 0; color: var(--ink);
-  font-family: var(--font-display, "Jua", "Batang", serif);
-  font-weight: 400; line-height: 1.38; text-wrap: balance;
+  font-family: "Yeongnyangi Myeongjo", Batang, serif;
+  font-weight: 700; line-height: 1.46; text-wrap: balance;
 }
 .story p { max-width: none; margin: .75rem 0 0; color: inherit; font: inherit; }
 .story b, .story dt { color: var(--rose); font-weight: 700; }
@@ -53,10 +53,10 @@
 .cover {
   position: relative; isolation: isolate; overflow: hidden;
   display: grid; grid-template-columns: 1fr 1fr; align-items: center;
-  background: #fffbf1; border: 1px solid var(--edge); border-radius: 1.6rem;
+  background: radial-gradient(ellipse at 12% 8%, #ffe6e1, transparent 53%), #fffbef; border-radius: 1.6rem;
   box-shadow: 0 12px 32px -18px #8a523859;
 }
-.cover::after, .memo::after {
+.cover::after {
   content: ""; position: absolute; inset: 6px; border: 1px solid #c7915266;
   border-radius: calc(1.6rem - 6px); pointer-events: none;
 }
@@ -66,8 +66,11 @@
   content: ""; display: block; margin: 0 auto .9rem; width: min(84%, 24rem); aspect-ratio: 10;
   mask: var(--si-mask-vine) center/contain no-repeat; background: #a37537;
 }
-.cover h1 { font-size: clamp(2rem, 4.4vw, 3.45rem); letter-spacing: -.035em; color: #782642; }
-.cover h1 span { display: block; font: 400 1.0625rem/1.8 var(--font-body, system-ui); color: #503744; letter-spacing: normal; margin: .3rem 0 1.3rem; }
+.cover .byline { display: block; margin-bottom: .6rem; color: #8a4835; font-size: .92rem; font-weight: 600; letter-spacing: .13em; }
+.intro > img { max-width: 46rem; margin: 0 auto 2rem; aspect-ratio: 2.25; object-fit: cover; object-position: center 65%; }
+.profile .advice { padding-left: 1rem; margin: 1rem 0 1.25rem; border-left: 3px solid #d8a76d; color: #77334a; }
+.cover h1 { font-size: clamp(2rem, 4.7vw, 3.55rem); letter-spacing: -.035em; color: #782642; }
+.cover h1 span { display: block; font: 400 1.0625rem/1.8 "Yeongnyangi Noto", sans-serif; color: #503744; letter-spacing: normal; margin: .3rem 0 1.3rem; }
 .cover nav { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: .25rem 1.2rem; }
 .cover nav a:first-child {
   color: white; background: var(--rose); padding: .75rem 1.4rem;
@@ -86,22 +89,22 @@
 .story h2, .story h3 { text-align: center; font-size: clamp(1.6rem, 3vw, 2.25rem); margin: 0 0 1.4rem; }
 .story h3 span { display: block; margin-bottom: .4rem; color: var(--rose); font-size: 1.15rem; }
 .story h4 { display: flex; align-items: center; gap: .6rem; font-size: 1.42rem; margin: 1.25rem 0 .35rem; }
-.story h5 { font: 700 1.11em/1.55 var(--font-body, system-ui); margin: 1.2rem 0 0; }
+.story h5 { font: 700 1.11em/1.55 "Yeongnyangi Noto", sans-serif; margin: 1.2rem 0 0; }
 .intro, .chapter, .end { border-top: 1px solid var(--edge); padding: 3rem 0; }
 .story .bookTitle { margin: 1rem 0 0; color: var(--rose); }
 .chapter:first-of-type { border: none; padding-top: 2rem; }
 .scene, .pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: center; gap: clamp(2rem, 5vw, 4rem); }
 .scene .yeoni, .scene .cat, .profile .yeoni, .profile .cat, .end .yeoni, .end .cat {
-  color: #442333; background: #ffe3e6; border-radius: .2rem 1.3rem 1.3rem;
+  color: #442333; background: #ffebe7; border-radius: .2rem 1.3rem 1.3rem;
   padding: .85rem 1.1rem; margin: 1rem 0; line-height: 1.65;
   width: fit-content; max-width: 94%;
 }
-.scene .cat, .profile .cat, .end .cat { margin-left: auto; background: #ede8fa; border-radius: 1.3rem .2rem 1.3rem 1.3rem; color: #342d50; }
+.scene .cat, .profile .cat, .end .cat { margin-left: auto; background: #f0ebfc; border-radius: 1.3rem .2rem 1.3rem 1.3rem; color: #342d50; }
 .yeoni b, .cat b { display: inline-block; margin-right: .6rem; font-size: .92em; }
 .cat b { color: #544080; }
 .pair { align-items: start; margin: 2.25rem auto; }
 .profile h4 { margin-top: 0; margin-bottom: 1rem; color: var(--rose); font-size: 1.7rem; }
-.profile h4 span { font: 500 .92rem/1.5 var(--font-body, system-ui); color: #755663; }
+.profile h4 span { font: 500 .92rem/1.5 "Yeongnyangi Noto", sans-serif; color: #755663; }
 .story details { margin-top: 1rem; border-block: 1px solid #e6ccbb; }
 .story summary { padding: .7rem .2rem; justify-content: space-between; list-style: none; }
 .story summary::-webkit-details-marker { display: none; }
@@ -112,7 +115,7 @@
 .story dt { margin-top: .9rem; }
 .story dd { margin: .25rem 0 0; }
 .story .reading, .memo, .end { margin: 2rem auto 0; max-width: 42rem; }
-.memo { position: relative; background: #fffef9; border: 1px solid var(--edge); border-radius: 1.6rem; padding: clamp(1.5rem,4vw,3rem); }
+.memo { position: relative; background: linear-gradient(#fff1dc, transparent); border-radius: 1.6rem; padding: clamp(1.5rem,4vw,3rem); }
 .memo::before { content: ""; display: block; height: 2.7rem; mask: var(--si-mask-sprig) center/contain no-repeat; background: #ac7943; }
 .memo h4 { justify-content: center; text-align: center; color: var(--rose); margin: .5rem 0 1.5rem; }
 .memo p, .profile p { margin-top: .45rem; }
@@ -135,16 +138,18 @@
 @media (max-width: 760px) {
   .story { max-width: 504px; }
   .cover, .scene, .pair { display: block; }
-  .cover img { height: clamp(172px, 54vw, 260px); object-fit: cover; object-position: center 75%; mask-image: linear-gradient(#000 85%, transparent); }
+  .cover img { height: clamp(206px, 72vw, 370px); object-fit: cover; object-position: center 52%; mask-image: linear-gradient(#000 79%, transparent); }
   .cover > div { margin: -.55rem 0 0; padding: 0 .6rem 1.4rem; }
-  .cover > div::before { width: 72%; margin-bottom: .2rem; }
+  .cover > div::before { width: 55%; margin-bottom: .35rem; }
+  .cover .byline { font-size: .8rem; margin-bottom: .2rem; }
+  .cover h1 { font-size: clamp(1.65rem,8.4vw,2.55rem); }
   .cover h1 span { font-size: .96rem; margin: .15rem 0 .85rem; }
   .cover nav { gap: .3rem .9rem; }
   .cover nav a { font-size: .9rem; }
   .cover nav a:first-child { padding: .65rem .85rem; }
   .contents { margin: 1.1rem auto; }
   .contents i { display: block; height: 0; overflow: hidden; }
-  .contents span { font-size: .875rem; text-align: center; }
+  .contents span { display: none; }
   .contents b { font-size: 1rem; }
   .intro, .chapter, .end { padding: 2rem 0; }
   .profile + .profile { margin-top: 2.5rem; }
