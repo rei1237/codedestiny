@@ -1,3 +1,4 @@
+import styles from "./tea.module.css";
 import Link from "next/link";
 import TeaComic from "./TeaComic";
 import GuideCta from "../../components/GuideCta";
@@ -27,7 +28,7 @@ export function generateMetadata() {
     path: "/saju/ten-gods",
     title: tenGodsGuideText("metaTitle"),
     description:
-      "영냥이와 연이의 웹툰으로 갑목 일간과 음양오행의 관계를 따라가며 비견부터 정인까지 십성의 특징과 해석 방법을 배워 보세요.",
+      "영냥이와 연이의 찻집 웹툰에서 십성의 특징과 강할 때, 없는 경우의 차이를 배워 보세요. 갑목을 기준으로 비견부터 정인까지 열 가지 관계를 풀어 봅니다.",
     keywords: ["십성", "사주 십성", "비견", "식상", "재성", "관성", "인성", "꿀꿀운세"],
   });
 }
@@ -67,17 +68,7 @@ const faqItems = [
 
 export default function SajuTenGodsPage() {
   return (
-    <main className="cd-main-shell cd-guide">
-      <header className="cd-main-header">
-        <h1 className="cd-main-title">십성 해석 가이드</h1>
-        <p className="cd-main-intro">
-          친구와 힘을 합칠 때, 새 아이디어를 낼 때, 도움을 받을 때. 사주에서는 이런 관계에 붙인 열 가지 이름을 십성이라고 해요.
-        </p>
-        <nav className="cd-chip-wrap" aria-label="십성 가이드 목차">
-          <Link className="cd-chip" href="/saju/ten-gods/#webtoon">웹툰으로 배우기</Link>
-          <Link className="cd-chip" href="/saju/ten-gods/#guide">해석 가이드 보기</Link>
-        </nav>
-      </header>
+    <main className={`cd-main-shell cd-guide ${styles.page}`}>
 
       <TeaComic />
 

@@ -1,156 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
+import masks from "../../components/service-intro/yehwaIntroMasks.generated.module.css";
+import { chapters } from "./teaStories.mjs";
 import styles from "./tea.module.css";
 
-const scenes = [
-  {
-    title: "열 잔을 부탁해",
-    alt: "빈 찻잔이 수북한 아침, 영냥이가 놀란 연이에게 새싹 화분을 내민다.",
-    yeoni: "손님이 열 명이래! 그런데 그 화분도 손님이야?",
-    cat: "내가 이 나무라고 해 볼까? 옆 나무가 내 친구라면, 물은 나한테 뭘까?",
-    note: "사주에서 나를 나타내는 글자가 ‘일간’이에요. 오늘은 내가 큰 나무인 ‘갑목’이라고 생각해 봐요.",
-    rule: "나무, 불, 흙, 쇠, 물을 오행이라고 해요. 다섯 관계를 음과 양으로 한 번 더 나누면 딱 열 가지가 돼요."
-  },
-  {
-    title: "쟁반이 안 움직여!",
-    alt: "연이와 영냥이가 나무 쟁반을 서로 반대쪽으로 당긴다.",
-    yeoni: "내가 들게! 하나, 둘… 어라?",
-    cat: "나도 들고 있거든. 우리, 일단 같은 쪽으로 걸을까?",
-    note: "옆 나무처럼 나와 나란히 서는 사이예요. 힘을 합칠 수도, 같은 일을 두고 겨룰 수도 있죠.",
-    group: "비겁",
-    role: "나와 나란히 서요",
-    rule: "갑목도 을목도 나무예요. 같은 오행끼리 만나는 관계를 비겁이라고 해요.",
-    pair: [
-      {
-        stem: "갑목 甲",
-        name: "비견",
-        quote: "내 몫은 내가 해낼래",
-        tip: "혼자서도 잘 해내요. 벅찰 땐 쟁반 한쪽을 맡겨 보세요.",
-        id: "223416560315"
-      },
-      {
-        stem: "을목 乙",
-        name: "겁재",
-        quote: "나도 한번 해 볼래",
-        tip: "친구를 보면 의욕이 나요. 경쟁이 붙을 땐 서로 맡을 일을 먼저 정해요.",
-        id: "223418413047"
-      }
-    ]
-  },
-  {
-    title: "주전자에서 토끼가?",
-    alt: "장작불 위 주전자에서 토끼 모양 김이 피어오르자 두 친구가 눈을 동그랗게 뜬다.",
-    yeoni: "어제 배운 대로 차를 끓였어. 딱 한 가지만 바꿨지.",
-    cat: "그 한 가지가… 귀가 두 개 달린 저거야?",
-    note: "장작이 불을 키우듯, 내 안에서 솜씨나 아이디어가 밖으로 나와요.",
-    group: "식상",
-    role: "내가 키워요",
-    rule: "나무가 불을 키우듯 다른 기운이 자라도록 돕는 걸 생(生)이라고 해요. 갑목이 생하는 오행은 불이에요.",
-    pair: [
-      {
-        stem: "병화 丙",
-        name: "식신",
-        quote: "어제 그 맛을 또 내 볼게",
-        tip: "반복하면서 솜씨가 늘어요. 가끔은 익숙한 순서도 바꿔 봐요.",
-        id: "223403060592"
-      },
-      {
-        stem: "정화 丁",
-        name: "상관",
-        quote: "김으로 토끼를 만들면 어때?",
-        tip: "새로운 표현에 능해요. 방법을 바꾸기 전에 함께하는 사람에게도 알려 줘요.",
-        id: "223403064638"
-      }
-    ]
-  },
-  {
-    title: "두 잔에 귤 세 조각",
-    alt: "찻잔 두 개를 든 연이 앞에서 영냥이가 말린 귤 세 조각을 센다.",
-    yeoni: "이제 두 잔만 더 내면 돼. 남는 한 조각은 누가 먹지?",
-    cat: "한 조각씩 띄우고, 남은 건 주전자에 넣자. 향은 둘 다 가질 수 있잖아.",
-    note: "나무뿌리가 흙을 붙잡듯, 내가 가진 재료나 돈을 어떻게 쓸지 정해요.",
-    group: "재성",
-    role: "내가 다뤄요",
-    rule: "한 기운이 다른 기운을 조절하는 걸 극(剋)이라고 해요. 갑목이 극하는 오행은 흙이에요.",
-    pair: [
-      {
-        stem: "무토 戊",
-        name: "편재",
-        quote: "남은 귤로 새 차를 만들자",
-        tip: "쓸모를 새로 찾아내요. 일이 커지면 한 가지부터 시험해 봐요.",
-        id: "223403024537"
-      },
-      {
-        stem: "기토 己",
-        name: "정재",
-        quote: "한 잔에 한 조각이면 딱 맞아",
-        tip: "필요한 양을 꼼꼼히 챙겨요. 예상 밖의 주문에 대비해 조금 남겨 둬요.",
-        id: "223398842998"
-      }
-    ]
-  },
-  {
-    title: "딸랑! 또 주문이야?",
-    alt: "노을이 질 무렵 금속 종이 울리자 영냥이가 앞발을 번쩍 든다.",
-    yeoni: "벌써 해가 졌는데… 한 잔 더 끓일까?",
-    cat: "아차, 내가 맞춰 둔 마감 종이야. 하마터면 종한테 주문받을 뻔했네.",
-    note: "쇠로 만든 가위가 나뭇가지를 다듬듯, 약속과 규칙이 내 행동에 선을 그어 줘요.",
-    group: "관성",
-    role: "나를 다듬어요",
-    rule: "재성과 방향이 반대예요. 이번엔 쇠가 나무를 극해요. 갑목을 조절하는 쪽이 금이에요.",
-    pair: [
-      {
-        stem: "경금 庚",
-        name: "편관",
-        quote: "급한 일이면 내가 나설게",
-        tip: "갑작스러운 일에 빠르게 대응해요. 종이 울릴 때마다 긴장한다면 잠깐 숨을 돌려요.",
-        id: "223398841852"
-      },
-      {
-        stem: "신금 辛",
-        name: "정관",
-        quote: "약속한 시간에 문을 닫자",
-        tip: "약속을 지켜 신뢰를 쌓아요. 사정이 바뀌면 기준도 함께 조정해요.",
-        id: "223398840697"
-      }
-    ]
-  },
-  {
-    title: "오늘의 마지막 손님",
-    alt: "달빛이 드는 창가에 물병과 새싹이 놓여 있고, 연이가 눈을 감고 웃는 영냥이에게 차를 건넨다.",
-    yeoni: "열한 번째 잔은 네 거야. 오늘 물 한 모금도 못 마셨잖아.",
-    cat: "아침에 낸 문제, 기억나? 이 나무를 키워 준 건 너였네.",
-    note: "물이 나무를 키우듯, 누군가 건넨 차 한 잔도 배워 둔 요령도 내게 힘이 돼요.",
-    group: "인성",
-    role: "나를 키워요",
-    rule: "식상과 방향이 반대예요. 이번엔 물이 나무를 생해요. 갑목을 키워 주는 쪽이 수예요.",
-    pair: [
-      {
-        stem: "임수 壬",
-        name: "편인",
-        quote: "김 모양을 보니 알겠어",
-        tip: "작은 단서로 나만의 요령을 찾아요. 생각이 길어지면 한 번 직접 해 봐요."
-      },
-      {
-        stem: "계수 癸",
-        name: "정인",
-        quote: "배운 순서대로 해 볼게",
-        tip: "차근차근 배워서 내 것으로 만들어요. 익숙해졌다면 스스로 판단해 봐요.",
-        id: "223403068350"
-      }
-    ]
-  }
-];
-
-function TeaMoon() {
-  return (
-    <svg aria-hidden="true" width="110" height="52" viewBox="0 0 110 52" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M36 21Q37 42 55 42T74 21ZM74 24Q88 20 80 31L70 34M32 45Q55 50 78 45" />
-      <path d="M51 17C43 11 57 10 52 4M59 16C55 12 64 10 61 7M7 29H26M87 29H103" />
-      <path fill="currentColor" stroke="none" d="M24 7q0 8 7 8-7 0-7 8 0-8-7-8 7 0 7-8M87 2a9 9 0 1 0 9 13A10 10 0 0 1 87 2" />
-    </svg>
-  );
-}
+const jump = (id) => `/saju/ten-gods/#${id}`;
 
 const motifs = {
   비겁: "M12 21V10M12 16C6 16 3 13 3 7c6 0 9 3 9 9ZM12 12C12 6 15 3 21 3c0 6-3 9-9 9Z",
@@ -160,79 +14,141 @@ const motifs = {
   인성: "M12 2C10 6 4 12 4 15a8 7 0 0 0 16 0c0-3-6-9-8-13ZM8 15q0 3 4 3",
 };
 
-function Lesson({ scene }) {
-  const { group, role, note, pair, rule } = scene;
-  if (!pair) return (
-    <div className={styles.lesson}>
-      <h4>십성은 ‘나’와 맺는 열 가지 관계예요</h4>
-      <p>{note}</p>
-      <p>{rule}</p>
-    </div>
-  );
+
+function Panel({ file, alt, priority = false }) {
+  return <Image src={`/assets/ten-gods/${file}.webp`} alt={alt} width={504} height={504} unoptimized priority={priority} />;
+}
+
+function Voice({ speaker, children }) {
+  return <p className={speaker === "연이" ? styles.yeoni : styles.cat}><b>{speaker}</b>{children}</p>;
+}
+
+function Motif({ group }) {
   return (
-    <div className={styles.lesson}>
-      <h4>
-        <svg aria-hidden="true" viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-          <path d={motifs[group]} />
-        </svg>
-        <span>{group}</span> {role}
-      </h4>
-      <p>{note}</p>
-      <dl>
-        {pair.map(({ name, quote, tip }) => (
-          <div key={name}>
-            <dt>{name}</dt>
-            <dd><strong>“{quote}”</strong>{tip}</dd>
-          </div>
-        ))}
-      </dl>
-      <details>
-        <summary>{pair[0].name} · {pair[1].name}, 어떻게 구분할까?</summary>
-        <p>{rule}</p>
-        <p>기준인 갑목(甲木)은 양이에요. 두 글자 중 어느 쪽이 갑목과 같은 양인지 볼까요?</p>
-        {pair.map(({ stem, name }, i) => (
-          <p key={stem}><b>{stem}</b> · {i ? "음이라 달라요" : "양이라 같아요"} → {name}</p>
-        ))}
-      </details>
-    </div>
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d={motifs[group]} />
+    </svg>
   );
 }
 
+function Profile({ item, same }) {
+  return (
+    <section className={styles.profile} id={`star-${item.art}`}>
+      <h4>{item.name}<span>{item.stem} · {same ? "갑목과 같은 양" : "갑목과 다른 음"}</span></h4>
+      <Panel file={`moon-${item.art}`} alt={item.alt} />
+      <Voice speaker={item.speaker}>{item.line}</Voice>
+      <h5>{item.trait}</h5>
+      <p>{item.meaning}</p>
+      <details>
+        <summary>{item.name} · 강할 때와 없을 때</summary>
+        <dl>
+          <dt>강하게 드러날 때</dt><dd>{item.strong}</dd>
+          <dt>이 글자가 보이지 않을 때</dt><dd>{item.missing}</dd>
+          <dt>{item.where}</dt><dd>{item.example}</dd>
+          <dt>오늘 해 볼 일</dt><dd>{item.practice}</dd>
+        </dl>
+      </details>
+    </section>
+  );
+}
+
+function Chapter({ chapter, number }) {
+  const { key, group, title, relation, alt, yeoni, cat, principle, pair, absent, missing, excess } = chapter;
+  return (
+    <section id={key} className={styles.chapter}>
+      <h3><span>{number}장 · {group}</span>{title}</h3>
+      <div className={styles.scene}>
+        <Panel file={`tea-${number}`} alt={alt} />
+        <div>
+          <Voice speaker="연이">{yeoni}</Voice>
+          <Voice speaker="영냥이">{cat}</Voice>
+          <h4><Motif group={group} />{relation}</h4>
+          <p>{principle}</p>
+        </div>
+      </div>
+      <div className={styles.pair}>
+        {pair.map((item, i) => <Profile key={item.name} item={item} same={i === 0} />)}
+      </div>
+      <aside className={styles.memo}>
+        <h4>{pair[0].name} · {pair[1].name} 함께 읽기</h4>
+        <h5>둘 다 보이지 않는 {absent}</h5>
+        <p>{missing}</p>
+        <h5>{group} · 많거나 두 성향이 겹칠 때</h5>
+        <p>{excess}</p>
+      </aside>
+      <nav className={styles.turn} aria-label={`${group} 다음 읽을 곳`}>
+        <Link href={jump("contents")}>목차로 ↑</Link>
+        <Link href={jump(chapters[number]?.key || "ending")}>{chapters[number]?.title || "달빛 아래 두 잔"} →</Link>
+      </nav>
+    </section>
+  );
+}
+
+const sources = chapters.flatMap(({ pair, sources }) => [
+  ...pair.map(({ post, name }) => [post, name === "편인" ? "편인(偏印)의 긍정적 작용" : `명리학 십성 ${name}에 대하여`]),
+  ...sources,
+]);
+
 export default function TeaComic() {
   return (
-    <article id="webtoon" className={styles.story} aria-labelledby="tea-title">
-      <header>
-        <TeaMoon />
-        <h2 id="tea-title">열한 번째 찻잔</h2>
-        <p>영냥이와 연이의 찻집에서 배우는 십성</p>
+    <article id="webtoon" className={`${styles.story} ${masks.masks}`} aria-labelledby="tea-title">
+      <header className={styles.cover}>
+        <Panel file="moon-10" alt="벚꽃이 핀 연못가, 영냥이와 연이가 아침 햇살 속 찻집으로 걸어간다." priority />
+        <div>
+          <h1 id="tea-title">열한 번째 찻잔<span>영냥이와 연이의 십성 해석 가이드</span></h1>
+          <nav aria-label="십성 가이드 목차">
+            <Link href={jump("start")}>첫 장면부터 읽기</Link>
+            <Link href={jump("guide")}>해석 가이드 보기</Link>
+          </nav>
+        </div>
       </header>
-      {scenes.map((scene, index) => (
-        <section key={scene.title} className={styles.scene}>
+      <nav id="contents" className={styles.contents} aria-label="다섯 관계별 웹툰 목차">
+        {chapters.map(({ group, key, pair }) => (
+          <Link key={key} href={jump(key)}>
+            <Motif group={group} /><b>{group}</b><span>{pair[0].name}<i aria-hidden="true"> · </i>{pair[1].name}</span>
+          </Link>
+        ))}
+      </nav>
+      <section id="start" className={styles.intro}>
+        <h2>열 분이 오는데, 왜 열한 잔이야?</h2>
+        <div className={styles.scene}>
+          <Panel file="tea-0" alt="찻잔을 세던 연이에게 영냥이가 새싹 화분을 내민다." />
           <div>
-            <h3><small>0{index + 1}</small>{scene.title}</h3>
-            <Image src={`/assets/ten-gods/tea-${index}.webp`} alt={scene.alt} width={504} height={504} unoptimized priority={index === 0} />
+            <Voice speaker="연이">하나, 둘… 열하나? 설마 그 화분도 손님이야?</Voice>
+            <Voice speaker="영냥이">글쎄. 오늘은 내가 이 나무라고 해 보자. 옆 나무가 내 친구라면 물은 나한테 뭘까?</Voice>
+            <p>사주에서 나를 나타내는 글자를 <b>일간</b>이라고 해요. 오늘 영냥이는 큰 나무에 비유하는 <b>갑목(甲木)</b>을 맡았어요.</p>
+            <p>나무가 나무·불·흙·쇠·물과 맺는 다섯 관계를 따라가 볼까요? 이 다섯 가지 기운를 오행이라고 불러요. 관계마다 음양이 같은지 다른지에 따라 이름이 둘씩 생겨요. 다섯 쌍, 모두 열 가지가 <b>십성</b>이에요.</p>
           </div>
-          <div>
-            <p className={styles.yeoni}><b>연이</b>{scene.yeoni}</p>
-            <p className={styles.cat}><b>영냥이</b>{scene.cat}</p>
-            <Lesson scene={scene} />
-          </div>
-        </section>
-      ))}
-      <div className={styles.end}>
-        <h3>오늘, 내게 차를 건넨 사람은?</h3>
-        <p>연이는 아침엔 쟁반을 함께 들던 친구였고, 밤엔 영냥이를 챙겨 줬어요. 십성도 사람의 성격을 하나로 정하기보다 이런 여러 모습을 살펴볼 때 써요.</p>
+        </div>
+        <details className={styles.reading}>
+          <summary>읽기 전에 · ‘없다’와 ‘약하다’는 어떻게 다를까?</summary>
+          <p>예를 들어 갑목이 병화(丙)를 만나면 식신, 정화(丁)를 만나면 상관이에요. 병화가 안 보여도 정화가 있다면 식상이라는 한 쌍이 통째로 없는 건 아니에요.</p>
+          <p>여기서 ‘없다’는 겉에 해당 십성이 드러나지 않는다는 뜻이에요. 아래 글자인 지지 속에 담긴 천간을 지장간이라고 해요. 거기에 남아 있는지까지 봐야 겉에만 없는 경우와 구별할 수 있어요.</p>
+          <p>‘약하다’는 있어도 힘을 내기 어려운 상태예요. ‘많다’는 수를, ‘강하다’는 실제로 발휘하는 힘을 말해요. 태어난 계절과 주변 글자의 도움이나 견제에 따라 한 글자만 있어도 힘이 셀 수 있어요.</p>
+          <p>두 종류가 섞인 것과 한쪽이 지나치게 강한 것도 구분해요. 아래 이야기는 각 힘을 일상에 옮긴 예시예요. 한 장면으로 내 사주나 타인의 성격을 판정할 수는 없어요.</p>
+        </details>
+      </section>
+      <section aria-label="오행으로 읽는 다섯 관계">
+        <h2 className={styles.bookTitle}>나무가 만난 다섯 인연</h2>
+        {chapters.map((chapter, i) => <Chapter key={chapter.key} chapter={chapter} number={i + 1} />)}
+      </section>
+      <section id="ending" className={styles.end}>
+        <h2>달빛 아래 두 잔</h2>
+        <Panel file="moon-11" alt="영업을 마친 연이와 영냥이가 보름달 아래 나란히 앉아 찻잔을 맞댄다." />
+        <Voice speaker="연이">잠깐, 그럼 내 잔은 언제 꺼냈어?</Voice>
+        <Voice speaker="영냥이">네가 내 잔을 챙길 때. 열두 번째 잔까지 있어야 같이 마시지.</Voice>
+        <p>아침엔 같은 쟁반을 잡고 버티던 두 친구가 밤엔 서로의 잔을 채웠어요. 오늘 나는 누구와 나란히 걸었나요? 누가 말없이 내 잔을 채워 줬나요?</p>
         <fieldset>
-          <legend>나는 나무예요. 나를 키워 주는 물은 어떤 관계일까요?</legend>
+          <legend>내가 나무라면, 나를 키워 주는 물은 어떤 관계일까요?</legend>
           <div className={styles.answers}>
-            {["비겁", "인성", "식상"].map((name) => (
+            {["비겁", "인성", "식상"].map(name => (
               <label key={name}><input type="radio" name="tea-quiz" value={name} />{name}</label>
             ))}
           </div>
           <div aria-live="polite">
             <p>비겁은 옆에서 함께 자라는 나무예요. 물을 받아 자라는 쪽은 누구일까요?</p>
-            <p>맞아요! 물이 나무를 키우듯 나를 도와주는 관계가 인성이에요.</p>
-            <p>식상은 내가 키우는 불이에요. 이번엔 반대로 내가 도움을 받는 쪽이에요.</p>
+            <p>맞아요! 나를 키워 주는 인성이에요. 갑목과 같은 양의 물은 편인, 음의 물은 정인이에요.</p>
+            <p>식상은 내가 키우는 불이에요. 이번에는 반대로 내가 도움을 받아요.</p>
           </div>
         </fieldset>
         <details>
@@ -241,13 +157,16 @@ export default function TeaComic() {
         </details>
         <details>
           <summary>참고한 글 · 네이버 블로그 neosaju</summary>
-          {scenes.flatMap(({ pair = [] }) => pair.map(({ name, id }) => id &&
-            <a key={id} href={`https://blog.naver.com/neosaju/${id}`}>명리학 십성 {name}에 대하여</a>
+          <p>십성별 기본 성향과 각 쌍의 부재·혼잡·과다 해석을 참고했어요. 한쪽만 보이지 않을 때의 예시와 찻집 대사, 실천 제안은 웹툰을 위해 새로 썼어요.</p>
+          {[...sources, ["222356148094", "편인(偏印)의 부정적 작용"], ["223844211949", "십성 다자(十星多者)의 심리에 대해서"]].map(([id, title]) => (
+            <a key={id} href={`https://blog.naver.com/neosaju/${id}`}>{title}</a>
           ))}
-          <a href="https://blog.naver.com/neosaju/223420884077">명리학 십성 인성의 혼잡과 과다에 대하여</a>
         </details>
-        <Link href="/saju/ten-gods/#guide">십성 해석 가이드 이어 읽기 ↓</Link>
-      </div>
+        <nav className={styles.turn} aria-label="웹툰을 읽은 뒤">
+          <Link href={jump("contents")}>목차로 ↑</Link>
+          <Link href={jump("guide")}>십성 해석 가이드 이어 읽기 ↓</Link>
+        </nav>
+      </section>
     </article>
   );
 }
