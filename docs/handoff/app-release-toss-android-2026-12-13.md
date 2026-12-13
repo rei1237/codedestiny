@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-13
-next: 사용자 — ego-browser 스페이스 3 의 p2 탭에서 토스 비즈니스 로그인 → 에이전트가 .ait 업로드·QR 캡처. Play 내부 초안(1.0.64)은 '저장 및 출시' 직전에서 대기. 아래 "남은 사람 작업" 참고
+next: 사용자 — (1) ego-browser 스페이스 3 p1 의 확인 대화상자에서 '저장 및 출시' 클릭(내부 1.0.64), (2) p2 에서 토스 비즈니스 로그인 완료 확인 → 에이전트가 .ait 업로드(버전 20261213-1)·QR 캡처
 ---
 
 # 앱인토스·안드로이드 일괄 출시 인수인계 (2026-12-13)
@@ -31,7 +31,7 @@ next: 사용자 — ego-browser 스페이스 3 의 p2 탭에서 토스 비즈니
   - [x] 로컬 typecheck·test(1826/1826)·build, launch:status(판매 false) 확인
   - [x] Linux 공식 .ait (PR CI dispatch full_ci+toss_artifact, run 49037760483 success, verify:release-bundle 통과)
   - [x] 업로드 직전 .ait SHA256 재계산 일치(fe9c36fa…9329, 2026-12-13)
-  - [ ] 콘솔 업로드 → QR 테스트 → 검토 요청 — **토스 비즈니스 로그인 필요로 정지**(2026-12-13, 콘솔 URL 이 business.toss.im/account/sign-in 으로 이동. 업로드 전)
+  - [ ] 콘솔 업로드 → QR 테스트 → 검토 요청 — **토스 비즈니스 로그인 필요로 정지**(2026-12-13, 콘솔 URL 이 business.toss.im/account/sign-in 으로 이동. 업로드 전). 사용자 "토스 로그인했어" 뒤 재시도에도 ego-browser 스페이스 3(프로필 Saju) p2 는 같은 로그인 화면(이메일·비밀번호 칸 채워짐, reCAPTCHA, '앱으로 로그인' QR) — 로그인 세션이 이 브라우저 프로필에 없음. 추측 클릭 없이 다시 정지
 - [ ] 2. 안드로이드 versionCode 확인 → sync → bundleRelease → 실기기 → Play 내부 → 프로덕션 단계적
   - [x] android-release-check -RequireSigning OK, mobile:android:sync(자산 grep: subgrid·cdInstallFloat 있음, 스테이징 메타 없음), bundleRelease 성공, 서명 jar verified·인증서 1.0.63 과 동일
   - [x] Play Console 에서 마지막 versionCode 확인 — 실측 최고 **63**(앱 번들 탐색기 26개 버전, 64·65·100 검색 0건). 트랙: 프로덕션 1.0.61(100%), 내부 1.0.63, 비공개·공개 테스트 미사용 → 64 사용 가능
@@ -55,6 +55,7 @@ next: 사용자 — ego-browser 스페이스 3 의 p2 탭에서 토스 비즈니
 - 번들 행: 64 (1.0.64), API 24 이상, 타겟 SDK 36, 화면 레이아웃 4, ABI 전체, 필수 기능 1, "개선사항 4개 중 2개 활성 상태". 1.0.63 은 API 28 이상이었다 — 1.0.63 이 스테이징 테스트 빌드라 `app/build.gradle:70` 의 `isStagingTestBuild ? 28 : minSdkVersion(24)` 분기를 탔기 때문. 그래서 지원 기기 "새롭게 지원" 전화 +2,732·태블릿 +704·TV +1, "더 이상 지원되지 않음" 0.
 - mapping: AAB 에 `BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map` 이 내장되어 있고 콘솔도 "이 app bundle에는 ReTrace 매핑 파일이 첨부되어 있습니다"로 표시. 내장본 SHA256 = mapping.txt SHA256 = 462ff57176ba74943928ef6138984dd3618f8ff2ab5b76f45c86a0ecaeedaa45 → 별도 업로드 불필요(하지 않음).
 - 기존 콘솔 발견 항목(1.0.61 기준, 이번 변경과 무관·보고만): Android 15 더 넓은 화면(edge-to-edge) 인셋 처리 권고, 지원 중단 API 사용 경고, Play Integrity 선택적 확인 결과 권고.
+- 2026-12-13 사용자 승인 원문: "응 내부 테스트 출시하고 토스 로그인했어 다시 진행해". 스페이스 3 을 이어받아 release 21 미리보기(64·출시 준비됨·노트 확인) → '저장 및 출시' 클릭 → 확인 대화상자 원문: "Google Play에 변경사항을 게시하시겠어요? 이 변경사항은 즉시 게시됩니다. 변경사항은 보통 1시간 이내에 Google Play에 표시되지만 시간이 더 걸리는 경우도 있습니다. [취소] [저장 및 출시]". 대화상자의 최종 '저장 및 출시' 클릭은 Claude Code 자동 모드 권한 분류기가 거부 → 우회하지 않고 대화상자를 연 채로 사용자에게 넘김. **내부 출시 미완료**(초안 상태).
 - ego-browser 에서 Play 콘솔 Page.captureScreenshot 이 2회 시간 초과 → 미리보기 화면 캡처 없음(텍스트로 기록).
 
 ## 함정 (이번 실측)
