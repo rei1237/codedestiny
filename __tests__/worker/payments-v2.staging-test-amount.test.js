@@ -58,7 +58,9 @@ const PROD_ENV = { ...BASE_ENV, NODE_ENV: "production" };
 const STAGING_ENV = { ...BASE_ENV, NODE_ENV: "production", APP_ENV: "staging", PAYMENT_TEST_AMOUNT_KRW: "1000" };
 
 // 청구 금액 검증은 판매 중인 회당 상품을 사용한다. 등록 순서에는 판매 중지 상품도 포함된다.
-const PRODUCT = listProducts().find((item) => item.billingType === 'per_use' && assertFeatureEnabled(item).ok);
+// neo-education-career sells only through its own consent-bound checkout (neo-education-fulfillment tests).
+const PRODUCT = listProducts().find((item) => item.billingType === 'per_use' && assertFeatureEnabled(item).ok
+  && item.featureKey !== 'neo-education-career');
 if (!PRODUCT) throw new Error('판매 중인 회당 결제 fixture를 찾을 수 없습니다.');
 const TEST_CHARGE = 1000;
 

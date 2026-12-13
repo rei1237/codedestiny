@@ -116,6 +116,8 @@ test('a locally cancelled intent with pending PG confirmation still blocks accou
 });
 test('privacy recovery retries partial and failed cleanup and only marks explicit completion', async () => {
   const { db, deps } = await fixture();
+  // Input-retention minimization runs after recovery once the policy is effective; it has its own tests.
+  deps.policyActivation = () => ({ allowed: false, policyVersion: 'privacy-recovery-fixture' });
   await deleteNeoEducationProfileWithConsent({}, { userId: owner, profileId: 'profile-a' }, deps);
   await deleteNeoEducationProfileWithConsent({}, { userId: owner, profileId: 'profile-b' }, deps);
   deps.stopSubjectOrders = async (_env, _user, receiptId) => receiptId === 'receipt-a' ? { more: true } : Promise.reject(new Error('temporary'));

@@ -146,6 +146,7 @@ let acknowledgeCalls;
 function pickFeatureKey(billingType, { excludeTierId } = {}) {
   for (const key of Object.keys(registry.FEATURE_KEY_PRICE_TABLE)) {
     if (freeFortunePolicy.isFreeFortuneFeatureKey(key)) continue;
+    if (key === 'neo-education-career') continue; // web-only consent-bound checkout, never a Play SKU
     if (registry.getPaidFeatureBillingType(key) !== billingType) continue;
     const result = billingRegistry.getBillingFeaturePricing({ featureKey: key });
     if (!result?.ok || !result.pricing) continue;
@@ -1255,12 +1256,13 @@ test('historical restore for a newly free key retains receipt-bound feature and 
 });
 
 describe('neo education — unsupported native acquisition remains closed', () => {
-  test.each(['/google/intent', '/google/verify', '/free-grant'])('%s rejects new sale-off education before external verification or grant', async path => {
+  test.each(['/google/intent', '/google/verify', '/free-grant'])('%s rejects native education acquisition before external verification or grant', async path => {
     const { status, payload } = await callRoute(postJson(path, { featureKey: 'neo-education-career',
       productId: appPricing.resolveAppContentTier(300).productId, purchaseToken: 'must-not-contact-google',
       requestId: 'ne-' + 'f'.repeat(32) }));
     expect(status).toBe(409);
-    expect(payload.code).toBe('PRODUCT_SALE_DISABLED');
+    // Sale-off answers PRODUCT_SALE_DISABLED; once web sales open, no Play SKU exists for it.
+    expect(['PRODUCT_SALE_DISABLED', 'APP_PRODUCT_UNAVAILABLE']).toContain(payload.code);
     expect(mockIntentCreate).not.toHaveBeenCalled();
     expect(mockPaymentCreate).not.toHaveBeenCalled();
     expect(mockUserFindByIdAndUpdate).not.toHaveBeenCalled();

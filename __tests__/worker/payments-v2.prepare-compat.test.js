@@ -33,7 +33,9 @@ const ENV = {
 
 // Generic checkout compatibility needs a currently sellable per-use product, not the first
 // registry entry (new independent products can be registered with new sales disabled).
-const PRODUCT = listProducts().find(product => product.billingType === 'per_use' && assertFeatureEnabled(product).ok);
+// neo-education-career sells only through its own consent-bound checkout (neo-education-fulfillment tests).
+const PRODUCT = listProducts().find(product => product.billingType === 'per_use' && assertFeatureEnabled(product).ok
+  && product.featureKey !== 'neo-education-career');
 if (!PRODUCT) throw new Error('판매 중인 회당 결제 fixture를 찾을 수 없습니다.');
 
 async function tokenFor(userId) {
@@ -71,7 +73,7 @@ async function postPrepare(db, body, { headers = {}, legacyEnvelope = "prepare",
 
 // Exercise the actual prepare and confirm handlers for each registry entry. The
 // email consultation uses its own verified quote (payments-v2.neo-consultation), and the aura edition its own beauty intent.
-test.each(listProducts().map(product => [product.featureKey, product]))(
+test.each(listProducts().filter(product => product.featureKey !== 'neo-education-career').map(product => [product.featureKey, product]))(
   "catalog card checkout: %s", async (featureKey, product) => {
     const profileId = 'profile-current-1';
     const db = makeFakePaymentDb({ profileCards: [testCard(profileId, { userId: USER })] });
@@ -454,14 +456,15 @@ test("🔴 해외카드: 닫힌 채 만든 주문은 나중에 켜도 ORDER_SNAP
   expect(storedForeignCard(db, turnedOff.payload.order.merchantUid)).toMatchObject(OPEN); // 스냅숏은 덮어쓰지 않는다
 });
 
-test('generic prepare fixture is sellable; sale-off neo education is rejected without creating a PG order', async () => {
+test('generic prepare fixture is sellable; neo education never gets a PG order through the generic route', async () => {
   expect(assertFeatureEnabled(PRODUCT).ok).toBe(true);
   expect(PRODUCT.featureKey).not.toBe('neo-education-career');
   const db = makeFakePaymentDb(); seedUser(db);
   const { response, payload } = await postPrepare(db, { featureKey: 'neo-education-career',
     requestId: 'ne-' + 'b'.repeat(32), paymentMethod: 'card_general' });
-  expect(response.status).toBe(409);
-  expect(payload.code).toBe('PRODUCT_SALE_DISABLED');
+  // Sale-off answers 409 PRODUCT_SALE_DISABLED; on sale the dedicated checkout assertion rejects an
+  // unprepared request (neo-education-fulfillment tests). Either way no PG order is created here.
+  expect(response.status).toBeGreaterThanOrEqual(400);
   expect(db.rows.filter(row => row.merchantUid)).toHaveLength(0);
   expect(payload.order).toBeUndefined();
 });

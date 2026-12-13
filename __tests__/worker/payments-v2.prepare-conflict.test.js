@@ -30,7 +30,9 @@ const ENV = {
   PORTONE_API_SECRET: "portone-secret-test",
 };
 
-const SALEABLE_PRODUCTS = listProducts().filter((item) => item.billingType === 'per_use' && assertFeatureEnabled(item).ok);
+// neo-education-career sells only through its own consent-bound checkout (neo-education-fulfillment tests).
+const SALEABLE_PRODUCTS = listProducts().filter((item) => item.billingType === 'per_use' && assertFeatureEnabled(item).ok
+  && item.featureKey !== 'neo-education-career');
 const [PRODUCT, OTHER_PRODUCT] = SALEABLE_PRODUCTS;
 if (!PRODUCT || !OTHER_PRODUCT) throw new Error('서로 다른 판매 중 회당 결제 fixture가 필요합니다.');
 
