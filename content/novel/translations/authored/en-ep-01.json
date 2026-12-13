@@ -200,9 +200,9 @@
     },
     {
       "id": "ep-01:33",
-      "source": "처음엔 흰 고양이인 줄 알았다. 작고 둥글고 복슬복슬했다. 그런데 머리에 금빛 초승달이 달린 남색 마법사 모자를 쓰고 있었다. 나중에 연이는 이 고양이를 영냥이라고 부르게 된다.",
-      "sourceHash": "e6ee251beec552bc46d88f16df75fb1815aeadce1a95a92cd0ffd75e34a1e673",
-      "t": "At first she thought it was a white cat: small, round, and fluffy. But it wore a navy wizard's hat with a golden crescent moon. Later, Yeoni would call this cat Yeongnyangi."
+      "source": "처음엔 다 자란 흰 고양이인 줄 알았다. 복슬복슬한 꼬리를 앞발에 감고 앉아 있었다. 머리에는 금빛 초승달이 달린 남색 마법사 모자가 얹혀 있었다. 나중에 연이는 이 고양이를 영냥이라고 부르게 된다.",
+      "sourceHash": "865f1799fea80d0d326f9fe6e04da5cfeea1d8d23dd8f717849d13fb21897cb1",
+      "t": "At first she thought it was a full-grown white cat. It sat with its fluffy tail curled around its front paws. On its head perched a navy wizard's hat adorned with a golden crescent. Later, Yeoni would call this cat Yeongnyangi."
     },
     {
       "id": "ep-01:34",
@@ -242,9 +242,9 @@
     },
     {
       "id": "ep-01:40",
-      "source": "근데 왜 이렇게 작아? 손바닥만 해.",
-      "sourceHash": "0a7c98efe5a99049ce062904dea5e9004880c14a8a8b8969055e0dff2974de7d",
-      "t": "Then why are you so tiny? You'd fit in my palm."
+      "source": "그 모자 쓰니까 마법사 흉내 내는 고양이 같은데.",
+      "sourceHash": "d37435c594cf061dc8d3141b9805228f67b8b463a89238afca09b2f8bc6ec48b",
+      "t": "With that hat on, you look like a cat playing wizard."
     },
     {
       "id": "ep-01:41",
@@ -680,9 +680,9 @@
     },
     {
       "id": "ep-01:113",
-      "source": "영냥이가 연잎 끝에 착지했다. 손바닥만 한 몸이었다. 방금 그 움직임은 조금도 작지 않았다.",
-      "sourceHash": "d36789d8e9f833fa0b9c3bdf822d95b9e81b143a8bcada321e6561c9dda5e479",
-      "t": "Yeongnyangi landed at the leaf's edge. His body could fit in a palm. There had been nothing small about that movement."
+      "source": "영냥이가 연잎 끝에 착지했다. 앞발이 닿자 잎이 살짝 기울며 가장자리에서 잔물결이 퍼졌다.",
+      "sourceHash": "39a48482126946d4e80b0d87013dbf1634e8c42a39f35dcb13ffefe54cb99f85",
+      "t": "Yeongnyangi landed at the tip of the lotus leaf. It dipped under his forepaws, sending ripples out from the edge."
     },
     {
       "id": "ep-01:114",
