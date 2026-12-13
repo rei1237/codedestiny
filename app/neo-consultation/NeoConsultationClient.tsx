@@ -79,16 +79,19 @@ export default function NeoConsultationClient({native}: {native?: NeoNativeAdapt
   const [correction, setCorrection] = useState<Record<string,string>>({});
   const [mock, setMock] = useState(false);
   const [saleReady, setSaleReady] = useState(false);
+  const [saleChecked, setSaleChecked] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const inFlight = useRef(false);
   useEffect(() => {
     if (native) return;
-    fetch('/api/neo-consultations/status',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>setSaleReady(data?.enabled===true)).catch(()=>setSaleReady(false));
+    fetch('/api/neo-consultations/status',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>setSaleReady(data?.enabled===true)).catch(()=>setSaleReady(false)).finally(()=>setSaleChecked(true));
     // 로컬 테스트 서버의 별도 endpoint만 인식. 운영 URL·query·env로 켤 수 없다.
     if (!["localhost","127.0.0.1"].includes(location.hostname)) return;
     fetch("/__neo_mock__/status").then(r => r.ok ? r.json() : null).then(data => setMock(data?.mock === true)).catch(() => {});
   }, []);
   const canSubmit = native ? native.simulated : (NEO_EMAIL_SALE_ENABLED && saleReady) || mock;
+  // 판매 상태 응답 전에는 "판매 준비 중"으로 깜빡이지 않게 확인 중 문구를 쓴다.
+  const saleChecking = !native && !mock && NEO_EMAIL_SALE_ENABLED && !saleChecked;
   const signedIn = auth.isAuthenticated || mock;
   const ownerKey = mock ? "mock" : auth.user?.id || "";
   useEffect(() => { setOrder(null); setHistory([]); }, [ownerKey]);
@@ -179,7 +182,7 @@ export default function NeoConsultationClient({native}: {native?: NeoNativeAdapt
         <p className={styles.heroDescription}>상대의 사주와 두 사람의 궁합, 관계의 판세와 다음 선택까지. 대통령 두 사람의 2025년 흐름을 공개 글에서 짚은 명리학자 네오가 작전 결정서로 정리해 이메일로 전합니다.</p>
         <ul className={styles.trust} aria-label="네오 작전 결정서의 약속"><li>네오 직접 검수</li><li>보통 24시간 안에 이메일</li><li>발송 전 전액 환불</li></ul>
         <div className={styles.heroAction}><a className={styles.primary} href="#neo-form">내 질문 보내기 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg></a><p>사주 질문당 {priceLabel(neoUnitPrice())}부터</p></div>
-        <p className={styles.notice}>{native ? (native.simulated ? '로컬 모의 접수 · 실제 결제와 이메일 발송이 없습니다.' : '토스 판매 준비 중 · 표시한 금액은 웹 기준이며 토스 판매가는 아직 정해지지 않았어요.') : mock ? "MOCK 미리보기 · 실제 결제와 이메일 발송이 없습니다." : canSubmit ? NEO_POLICY.delivery : "판매 준비 중 · 질문 작성 화면을 먼저 살펴보세요."}</p>
+        <p className={styles.notice}>{native ? (native.simulated ? '로컬 모의 접수 · 실제 결제와 이메일 발송이 없습니다.' : '토스 판매 준비 중 · 표시한 금액은 웹 기준이며 토스 판매가는 아직 정해지지 않았어요.') : mock ? "MOCK 미리보기 · 실제 결제와 이메일 발송이 없습니다." : canSubmit ? NEO_POLICY.delivery : saleChecking ? "판매 정보를 확인하고 있어요 · 질문 작성 화면을 먼저 살펴보세요." : "판매 준비 중 · 질문 작성 화면을 먼저 살펴보세요."}</p>
       </m.div>
       <m.figure className={styles.portrait} initial={{ y: reducedMotion ? 0 : 24 }} animate={{ y: 0 }} transition={{ duration: 1.1, ease: [.16,1,.3,1] }}>
         <div role="img" aria-label="네오가 사주와 자미두수 자료를 살피며 상담 편지를 검토하는 장면" className={styles.portraitFrame}><MasterRoomScene master="neo-decision" shot="intro" /></div>
@@ -266,7 +269,7 @@ export default function NeoConsultationClient({native}: {native?: NeoNativeAdapt
           </>}
           {step === 2 && <>{goodPeriod && <p className={styles.periodSummary}>특별히 좋았던 시기: {goodPeriod}</p>}{difficultPeriod && <p className={styles.periodSummary}>힘들었던 시기: {difficultPeriod}</p>}<ol className={styles.summary}>{questions.map((q,i) => <li key={i}><p>{q.text}</p><span>{neoReadingLabel(q)} · {priceLabel(neoQuestionPrice(q))}</span></li>)}</ol><p>나의 출생정보: {neoBirthLabel(input().birth)}</p>{partnerEnabled && <p>상대방 출생정보: {neoBirthLabel(input().partnerBirth)}</p>}<p>회신 이메일: {email}</p><p>{replyLanguage(locale)}</p><p className={styles.small}>결제가 확인되면 자동으로 상담이 접수됩니다.</p><p>{NEO_POLICY.service} 답변 본문은 서비스 서버에 저장하지 않으니 이메일에서 확인해 주세요.</p><p className={styles.small}>한 질문에 여러 독립 질문이 포함되면 정정을 요청할 수 있습니다. 추가 과금은 자동으로 진행하지 않습니다.</p></>}
           <div className={styles.total} aria-live="polite"><span>질문 {questions.length}개</span><strong>{priceLabel(neoTotal(questions))}</strong></div>
-          <div className={styles.actions}>{step > 0 && <button className={styles.secondary} disabled={busy} onClick={() => setStep(step-1)}>이전</button>}{step < 2 ? <button className={styles.primary} onClick={next}>다음</button> : <button className={styles.primary} disabled={busy || !canSubmit || !signedIn} onClick={prepare}>{busy ? "주문 확인 중" : native?.simulated || mock ? "모의 결제로 상담 신청하기" : canSubmit ? `총 ${priceLabel(neoTotal(questions))} 결제하고 상담 신청하기` : "판매 준비 중"}</button>}</div>
+          <div className={styles.actions}>{step > 0 && <button className={styles.secondary} disabled={busy} onClick={() => setStep(step-1)}>이전</button>}{step < 2 ? <button className={styles.primary} onClick={next}>다음</button> : <button className={styles.primary} disabled={busy || !canSubmit || !signedIn} onClick={prepare}>{busy ? "주문 확인 중" : native?.simulated || mock ? "모의 결제로 상담 신청하기" : canSubmit ? `총 ${priceLabel(neoTotal(questions))} 결제하고 상담 신청하기` : saleChecking ? "판매 정보 확인 중" : "판매 준비 중"}</button>}</div>
           {!native && !signedIn && step === 2 && <p>상담 신청에는 <Link href="/login?next=%2Fneo-consultation%2F">로그인</Link>이 필요합니다.</p>}
         </>}
         {order && <><h3>{statusLabel(order.state)}</h3><p>{replyLanguage(order.locale)}</p><p>질문 {order.questions.length}개 · {priceLabel(order.quote?.totalKRW || neoTotal(order.questions))}</p>
