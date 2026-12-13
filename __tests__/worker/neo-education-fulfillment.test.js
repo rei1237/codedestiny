@@ -55,7 +55,7 @@ const secret = 'whsec_dGVzdC1zZWNyZXQtdmFsdWU=';
 const clone = value => value == null || typeof value !== 'object' || value instanceof Date || value._bsontype === 'ObjectId' ? value
   : Array.isArray(value) ? value.map(clone) : Object.fromEntries(Object.entries(value).map(([k, v]) => [k, clone(v)]));
 
-async function fixture(method = 'single_purchase') {
+async function fixture(method = 'single_purchase', { ageBand, paymentMethod = 'card_general' } = {}) {
   const db = makeFakePaymentDb({ uniqueKeys: [['_id'], ['merchantUid'], ['provider', 'eventId'], ['userId', 'type', 'sourceId']] });
   for (const name of ['findOne', 'findOneAndUpdate']) {
     const read = db[name].bind(db); db[name] = async (...args) => clone(await read(...args));
@@ -67,7 +67,7 @@ async function fixture(method = 'single_purchase') {
     version: 'neo-education-operations-v1', inputVersion: 1, productVersion: 1,
     bindingDigest: 'a'.repeat(64), policyVersions: ORDER_POLICY_VERSIONS, passCost: 300, monthlyCost: 180 };
   await db.insertOne(NeoEducationOrder, { ...neoEducationIdentity(owner, id), id, featureKey: key, status: 'awaiting_payment',
-    purchase: quote, subject: { subjectId: 'child-a', profileId: 'profile-a', nickname: '별이' },
+    purchase: quote, subject: { subjectId: 'child-a', profileId: 'profile-a', nickname: '별이', ...(ageBand ? { ageBand } : {}) },
     consent: { receiptId: 'receipt-a', revision: 1 }, input: { snapshot: { server: true }, intake: { schoolStage: 'middle' } },
     createdAt: now(), updatedAt: now() });
   const env = { PORTONE_WEBHOOK_SECRET: secret, PORTONE_STORE_ID: 'store-test', PORTONE_CHANNEL_KEY: 'channel-test',
@@ -79,7 +79,7 @@ async function fixture(method = 'single_purchase') {
       return { report: { verified: true, content: '보관된 원문' }, generation: { provider: 'mock', model: 'mock' } }; }) };
   if (method === 'single_purchase') await db.insertOne(Payment, { _id: toObjectId('64b000000000000000000007'), merchantUid: pgId,
     requestId: id, userId: toObjectId(owner), status: 'pending', orderState: 'PENDING', featureKey: key, productId: key,
-    paymentMethod: 'card_general', paymentType: 'digital_content', paymentAmount: quote.amount,
+    paymentMethod, paymentType: 'digital_content', paymentAmount: quote.amount,
     pricingSnapshot: { currency: 'KRW', neoEducation: quote }, policyVersions: ORDER_POLICY_VERSIONS, createdAt: now() });
   const row = () => db.rows.find(r => r.id === id), payment = () => db.rows.find(r => r.merchantUid === pgId);
   const pg = extra => ({ paymentId: pgId, status: 'paid', amount: quote.amount, currency: 'KRW', pay_method: 'card', ...extra });
@@ -166,6 +166,33 @@ test('server proof rejects snapshot substitution, owner/product/currency and rev
   f.payment().pricingSnapshot.currency = 'KRW';
   f.db.rows.find(r => r.type === 'service_run').status = 'refunded';
   expect(await readNeoEducationDirectProof(f.db, f.row())).toBeNull();
+});
+
+test('under 14: the confirmed card payment verifies the legal representative consent before generation', async () => {
+  const { NeoEducationConsent } = await import('../../worker/neo-education/privacy-models.js');
+  const f = await fixture('single_purchase', { ageBand: 'under-14' });
+  await f.db.insertOne(NeoEducationConsent, { userId: owner, receiptId: 'receipt-a', subjectId: 'child-a', status: 'awaiting-card',
+    revision: 1, ageBand: 'under-14', legalBasis: 'verified-legal-representative' });
+  expect((await f.confirm()).ok).toBe(true);
+  await f.work();
+  const receipt = f.db.rows.find(r => r.receiptId === 'receipt-a');
+  expect(receipt.status).toBe('verified');
+  expect(receipt.evidence).toMatchObject({ method: 'card-payment', reference: f.pgId, legalRepresentativeVerified: true });
+  expect(f.row().status).toBe('completed');
+  expect(f.deps.generate).toHaveBeenCalledTimes(1);
+});
+
+test('under 14: a non-card payment never verifies consent; no generation and the original payment goes to refund', async () => {
+  const { NeoEducationConsent } = await import('../../worker/neo-education/privacy-models.js');
+  const f = await fixture('single_purchase', { ageBand: 'under-14', paymentMethod: 'kakaopay' });
+  await f.db.insertOne(NeoEducationConsent, { userId: owner, receiptId: 'receipt-a', subjectId: 'child-a', status: 'awaiting-card',
+    revision: 1, ageBand: 'under-14', legalBasis: 'verified-legal-representative' });
+  await f.confirm({ pay_method: 'paymentmethodeasypay' });
+  await f.work();
+  expect(f.db.rows.find(r => r.receiptId === 'receipt-a').status).toBe('awaiting-card');
+  expect(f.row().status).toBe('refund_pending');
+  expect(f.row().generation.failure).toBe('consent');
+  expect(f.deps.generate).not.toHaveBeenCalled();
 });
 
 test('lost queue publication is recovered from paid row without the browser', async () => {

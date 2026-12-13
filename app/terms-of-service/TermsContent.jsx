@@ -9,6 +9,7 @@
  */
 import { OPERATOR_NAME, SUPPORT_EMAIL } from "../../lib/site-policy-config";
 import Link from "next/link";
+import { NEO_EDUCATION_POLICY } from "../../lib/neo-education/policy.mjs";
 
 export const TERMS_EFFECTIVE_DATE = "2026-11-05";
 
@@ -268,11 +269,19 @@ export default function TermsContent() {
         시행일: {TERMS_EFFECTIVE_DATE} / Effective Date: {TERMS_EFFECTIVE_DATE}
       </p>
 
-      <aside className="policy-doc__note" aria-label="신규 상품 준비 안내">
-        <strong>네오의 별빛 진로 지도 · 판매 준비 중</strong>
-        <p>이 상품의 개인화 신청과 결제는 아직 열려 있지 않습니다. 자녀 정보 처리와 제공·환급에 관한 부속정책은 미시행 초안이며, 현행 약관과 기존 구매 조건을 변경하지 않습니다.</p>
-        <Link href="/neo-education/policy/">신규 상품 부속정책 초안 보기</Link>
-      </aside>
+      {NEO_EDUCATION_POLICY.status === "effective" ? (
+        <aside className="policy-doc__note" aria-label="네오의 별빛 진로 지도 부속정책 안내">
+          <strong>네오의 별빛 진로 지도 · 부속정책 시행</strong>
+          <p>이 상품의 자녀 정보 처리, 결과 제공, 취소·환급에는 부속정책({NEO_EDUCATION_POLICY.effectiveAt} 시행)을 함께 적용합니다. 현행 약관과 기존 구매 조건은 바뀌지 않습니다.</p>
+          <Link href="/neo-education/policy/">부속정책 보기</Link>
+        </aside>
+      ) : (
+        <aside className="policy-doc__note" aria-label="신규 상품 준비 안내">
+          <strong>네오의 별빛 진로 지도 · 판매 준비 중</strong>
+          <p>이 상품의 개인화 신청과 결제는 아직 열려 있지 않습니다. 자녀 정보 처리와 제공·환급에 관한 부속정책은 미시행 초안이며, 현행 약관과 기존 구매 조건을 변경하지 않습니다.</p>
+          <Link href="/neo-education/policy/">신규 상품 부속정책 초안 보기</Link>
+        </aside>
+      )}
 
       {TERMS_SECTIONS.map((section) => (
         <section key={section.id} id={section.id} className="policy-embed-section">

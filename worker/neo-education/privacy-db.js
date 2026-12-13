@@ -7,16 +7,18 @@ export function createNeoEducationPrivacyDependencies(db, { onRevoked } = {}) {
   const owner = userId => toUserIdString(userId);
   return {
     loadProfile: ({ userId, profileId }) => db.findOne(ProfileCard, { userId: toObjectId(userId), profileId }),
-    listProfiles: ({ userId }) => db.find(ProfileCard, { userId: toObjectId(userId) }, { projection: { profileId: 1 }, limit: 100 }),
+    listProfiles: ({ userId }) => db.find(ProfileCard, { userId: toObjectId(userId) }, { projection: { profileId: 1, name: 1 }, limit: 100 }),
     loadSubjectForProfile: ({ userId, profileId }) => db.findOne(NeoEducationSubject, { userId: owner(userId), profileId }),
     loadSubject: ({ userId, subjectId }) => db.findOne(NeoEducationSubject, { userId: owner(userId), subjectId }),
-    loadPurchaser: ({ userId }) => db.findOne(NeoEducationVerification, { userId: owner(userId), kind: 'purchaser', status: 'verified' }, { sort: { verifiedAt: -1 } }),
+    loadPurchaser: ({ userId }) => db.findOne(NeoEducationVerification, { userId: owner(userId), kind: 'purchaser', status: { $in: ['verified', 'declared'] }, revokedAt: null }, { sort: { verifiedAt: -1 } }),
     loadSubjectVerification: ({ userId, verificationId }) => db.findOne(NeoEducationVerification, { userId: owner(userId), verificationId }),
     loadConsentReceipt: ({ userId, receiptId }) => db.findOne(NeoEducationConsent, { userId: owner(userId), receiptId }),
     loadActiveConsent: ({ userId, subjectId }) => db.findOne(NeoEducationConsent, { userId: owner(userId), subjectId, status: 'verified' }, { sort: { verifiedAt: -1 } }),
-    async touchConsent({ userId, subjectId, receiptId, expectedRevision, now }) {
+    loadLatestConsent: ({ userId, subjectId }) => db.findOne(NeoEducationConsent, { userId: owner(userId), subjectId,
+      status: { $in: ['verified', 'awaiting-card', 'awaiting-subject'] }, revokedAt: null, deletedAt: null }, { sort: { createdAt: -1 } }),
+    async touchConsent({ userId, subjectId, receiptId, expectedRevision, now, status = 'verified' }) {
       const result = await db.updateOne(NeoEducationConsent, { userId: owner(userId), subjectId, receiptId,
-        revision: expectedRevision, status: 'verified', revokedAt: null, deletedAt: null, expiresAt: { $gt: new Date(now) } },
+        revision: expectedRevision, status: status === 'awaiting-card' ? 'awaiting-card' : 'verified', revokedAt: null, deletedAt: null, expiresAt: { $gt: new Date(now) } },
       { $inc: { processingFence: 1 } });
       return result.matchedCount === 1;
     },
