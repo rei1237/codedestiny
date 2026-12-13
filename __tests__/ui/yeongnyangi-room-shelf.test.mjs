@@ -10,10 +10,10 @@ const links=load('../../app/yeongnyangi/_home/service-links.ts');
 const readPage=load('../../app/yeongnyangi/room/page.tsx');
 const dock=load('../../app/yeongnyangi/_home/YeongnyangiBottomDock.tsx');
 
-test('room directory connects the story, serial and four activities to their existing entry points',()=>{
+test('room directory keeps the story and four activities while the serial is unpublished',()=>{
  assert.equal((room.match(/href="#story"/g)||[]).length,1);
  assert.match(room,/aria-haspopup="dialog"/);
- assert.match(room,/href="\/yeongnyangi\/season-1\/"/);
+ assert.doesNotMatch(room,/href="\/yeongnyangi\/season-1\/"/);
  for(const [id,panel] of [['sorting-hat','SortingHat'],['daily','FreeFortune'],['daily-tarot','DailyTarotCard'],['room-chat','RoomInteractions']]){
   assert.match(room,new RegExp(`id: '${id}', [^\\n]*Panel: ${panel}\\b`));
  }
