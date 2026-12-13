@@ -71,9 +71,12 @@ export default function SajuTenGodsPage() {
       <header className="cd-main-header">
         <h1 className="cd-main-title">십성 해석 가이드</h1>
         <p className="cd-main-intro">
-          십성은 사주에서 사람과 일, 표현과 책임, 관계 안에서 반복되는 역할을 읽는 언어입니다. 꿀꿀운세는 십성을 성격을 고정하는 라벨로 보지 않고, 삶의 장면마다 어떤 힘이 자연스럽게 드러나는지 살피는 상담형 기준으로 풉니다.
+          친구와 힘을 합칠 때, 새 아이디어를 낼 때, 도움을 받을 때. 사주에서는 이런 관계에 붙인 열 가지 이름을 십성이라고 해요.
         </p>
-        <Link className="cd-chip" href="/saju/ten-gods/#webtoon">십성 웹툰 읽기</Link>
+        <nav className="cd-chip-wrap" aria-label="십성 가이드 목차">
+          <Link className="cd-chip" href="/saju/ten-gods/#webtoon">웹툰으로 배우기</Link>
+          <Link className="cd-chip" href="/saju/ten-gods/#guide">해석 가이드 보기</Link>
+        </nav>
       </header>
 
       <TeaComic />
