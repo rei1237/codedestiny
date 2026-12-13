@@ -30,6 +30,13 @@ for(const [file,seedName,adapterName,renderName] of [['love-tarot-delivery.js','
    off.prompt=off.prompt.slice(0,off.prompt.indexOf('\n\n[질문-컨셉 정합 계약 question-fit-v1]'));
   }
   assert.deepEqual(off,previous);
+  if (file !== 'mindscan-delivery.js') {
+    const advised = await run(current, { CONSULTATION_ANSWER_VOICE_V1: 'true' });
+    const prompts = advised.tasks.map(task => task.prompt).join(' ');
+    assert.match(prompts, /대응이 달라질 조건/);
+    assert.doesNotMatch(prompts, /오늘의 실천|오늘 실천할 행동/);
+    assert.deepEqual(clone(advised.tasks.map(task => task.id)), previous.tasks.map(task => task.id));
+  }
   const seeded=await run(current,env),state=clone({...seeded,body,locale:'ko',parts:{},attempts:{},evidenceHash:'same'});
   const missing=clone(state);delete missing.engineFacts;assert.throws(()=>assertTarotNarrativeSnapshot(missing),/SNAPSHOT_REQUIRED/);
   const digest=state.engineFacts.digest;assert.equal(readEngineFactSnapshot(state.engineFacts).support,'candidate');assert.ok(state.prompt.includes(digest));

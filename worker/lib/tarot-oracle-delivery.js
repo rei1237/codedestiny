@@ -27,6 +27,7 @@ const GENERAL = [
   ['action.2', '선택을 다시 검토할 기준', 200],
 ];
 // 카드 전체 목표(코인 가격별): 50코인 3,000자, 100코인 5,500자. 카드당 최소 450자.
+const LEGACY_ACTION_TITLES = { 'action.0': '오늘 실천할 행동과 확인 방법', 'action.1': '일주일 동안 점검할 행동' };
 const CARD_BUDGET = { 50: 3000, 100: 5500 };
 // A bare title let the closing part restate the whole consultation (B1a).
 const SCOPE = { closingLine: '앞의 해석을 요약해 다시 쓰지 않고, 질문에 대한 마지막 조언과 스스로 확인할 기준만 두세 문단으로 맺는다.' };
@@ -37,7 +38,11 @@ function seedOracle(body, env) {
   if (!validated.ok) throw createHttpError(400, '카드 정보를 확인해 주세요.', { reason: validated.reason });
   const input = validated.data;
   const built = buildOracleConsultationPrompt({ ...input, locale: getAmbientAiLocale() || body.locale || 'ko', env });
-  const tasks = GENERAL.map(([id, title, minChars]) => ({ id, title, prompt: SCOPE[id] ? `${title}: ${SCOPE[id]}` : title, minChars }));
+  const answerVoice = selectAnswerVoice(env);
+  const tasks = GENERAL.map(([id, currentTitle, minChars]) => {
+    const title = answerVoice ? currentTitle : (LEGACY_ACTION_TITLES[id] ?? currentTitle);
+    return { id, title, prompt: SCOPE[id] ? `${title}: ${SCOPE[id]}` : title, minChars };
+  });
   const cost = FEATURE_KEY_PRICE_TABLE[resolveOracleConsultationTier(input.cards.length).featureKey]?.cost;
   const cardMinimum = Math.max(450, Math.ceil((CARD_BUDGET[cost] || CARD_BUDGET[100]) / input.cards.length));
   const segments = Math.ceil(cardMinimum / 2200);
@@ -52,7 +57,6 @@ function seedOracle(body, env) {
   const pairs = input.cards.length < 3 ? [] : Array.from({ length: Math.min(3, input.cards.length - 1) }, (_, i) => [0, i + 1]);
   pairs.forEach(([a, b], index) => tasks.push({ id: `synergy.${index}`, title: `${a + 1}번 × ${b + 1}번`,
     prompt: `${a + 1}번과 ${b + 1}번 카드의 관계를 함께 해석한다. 각 카드의 단독 설명을 반복하지 말고 두 카드가 만날 때 달라지는 조건을 설명한다.`, minChars: 400 }));
-  const answerVoice = selectAnswerVoice(env);
   return pinTarotNarrativeSeed({ input, pairs, segments, tasks, ...(answerVoice ? { answerVoice } : {}),
     systemPrompt: appendAnswerVoice(built.systemPrompt, answerVoice, { service: 'tarot-oracle', question:input.question, owner:'coreQuestion', master: 'neutral', locale: getAmbientAiLocale() || body.locale || 'ko' }),
     // Keep canonical card/topic facts; the old whole-report JSON/short field limits
