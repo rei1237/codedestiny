@@ -149,6 +149,12 @@
 .landing .h1 { color: var(--hl-pearl); }
 .landing .heroTitle { font-size: clamp(2rem, 1.2rem + 2.6vw, 3.25rem); line-height: 1.25; letter-spacing: -0.025em; }
 .titleMuted { color: color-mix(in srgb, var(--hl-on-night) 70%, #2a0f24); }
+/* Phones draw the title in a fallback face first, and the rounded face that arrives later can
+   wrap it into one line fewer. Cap the measure so both faces break into three lines on wider
+   phones too, keep three lines of room and set the text on the bottom line, so
+   a late face only moves the title inside its box and the claim and card deck stay put
+   (production CLS 0.17 under a throttled first visit, 2026-12-13). */
+@media (max-width: 899px) { .landing .heroTitle { display: grid; align-content: end; min-height: 3lh; max-width: 10.5em; } }
 .claim { margin-top: 12px !important; font-family: var(--font-display); font-size: 1.25rem; line-height: 1.45; color: var(--hl-pearl); text-wrap: balance; }
 .foil { font-style: normal; color: var(--hl-champagne); }
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
