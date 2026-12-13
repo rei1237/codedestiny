@@ -1,0 +1,68 @@
+name: Purge retired Yeongnyangi webtoon cache
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      CLOUDFLARE_CACHE_PURGE_TOKEN: ${{ secrets.CLOUDFLARE_CACHE_PURGE_TOKEN }}
+      CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+    steps:
+      - name: Verify the retired content and purge its cache prefixes
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from urllib.error import HTTPError
+          from urllib.request import Request, urlopen
+
+          host = "code-destiny.com"
+          paths = [
+              "/yeongnyangi/season-1/ep4/",
+              "/yeongnyangi/season-1/ep5/",
+              "/images/webtoons/yeoni-prologue/01-720.webp",
+              "/assets/yeongnyangi/season-1/ep5/01-720.webp",
+          ]
+
+          for path in paths:
+              probe = f"https://{host}{path}?cdcb=retired-webtoon-{os.environ['GITHUB_RUN_ID']}"
+              try:
+                  with urlopen(probe, timeout=15) as response:
+                      status = response.status
+              except HTTPError as error:
+                  status = error.code
+              if status != 404:
+                  raise SystemExit(f"Origin still serves {path}: HTTP {status}; cache purge skipped")
+              print(f"Origin confirmed HTTP 404: {path}")
+
+          prefixes = [
+              f"{host}/yeongnyangi/season-1/",
+              f"{host}/images/webtoons/yeoni-prologue/",
+              f"{host}/assets/yeongnyangi/season-1/",
+          ]
+          endpoint = f"https://api.cloudflare.com/client/v4/zones/{os.environ['CLOUDFLARE_ZONE_ID']}/purge_cache"
+          request = Request(
+              endpoint,
+              data=json.dumps({"prefixes": prefixes}).encode(),
+              headers={
+                  "Authorization": f"Bearer {os.environ['CLOUDFLARE_CACHE_PURGE_TOKEN']}",
+                  "Content-Type": "application/json",
+              },
+              method="POST",
+          )
+          try:
+              with urlopen(request, timeout=25) as response:
+                  result = json.load(response)
+          except HTTPError as error:
+              details = json.load(error)
+              raise SystemExit(f"Cloudflare rejected the scoped purge: HTTP {error.code}, API errors {[item.get('code') for item in details.get('errors', [])]}")
+          if not result.get("success"):
+              raise SystemExit(f"Cloudflare did not confirm the purge: {[item.get('code') for item in result.get('errors', [])]}")
+          print(f"Cloudflare confirmed purge of {len(prefixes)} retired webtoon prefixes.")
+          PY
