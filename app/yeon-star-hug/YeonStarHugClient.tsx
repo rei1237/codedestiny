@@ -195,9 +195,9 @@ const YEON_STAR_HUG_COPY_KO: YeonStarHugCopy = {
   concernSamplesLabel: "이런 고민도 괜찮아요",
   generateButtonLoading: "연이가 별빛 흐름 정리중...",
   generateButtonIdle: "마음 별자리 읽기",
-  flowHint: "감정과 고민을 담으면, 편지와 작은 실천을 함께 읽을 수 있어요.",
+  flowHint: "감정과 고민을 담으면, 편지와 고민에 맞는 조언을 함께 읽을 수 있어요.",
   emptyStateTitle: "감정과 고민을 입력하면 연이가 별빛 상담을 준비해요.",
-  emptyStateHint: "마음 별자리 읽기를 누르면 연이의 편지와 오늘의 실천이 펼쳐져요.",
+  emptyStateHint: "마음 별자리 읽기를 누르면 연이의 편지와 지금 마음에 어울리는 조언이 펼쳐져요.",
   readingEyebrow: "오늘의 마음 리딩",
   readingTitle: "오늘의 점성술 상담",
   cheerLetterEyebrow: "연이의 응원 편지",
@@ -1409,16 +1409,6 @@ const LUCKY_ITEM_BY_CATEGORY: Record<ConcernCategory, string[]> = {
   legal: ["타임라인 정리 노트", "증빙 보관 파일", "체크리스트 메모패드", "상담 일정 캘린더"],
 };
 
-const ACTION_PLAN_BY_CATEGORY: Record<ConcernCategory, string[]> = {
-  love: ["감정 해석보다 사실 확인 질문 1개를 먼저 보내기", "답장을 재촉하기보다 내 상태를 먼저 한 문장으로 전달하기", "오늘은 관계 결론보다 감정 온도 맞추기를 우선하기"],
-  work: ["가장 큰 업무를 20분 단위로 쪼개 첫 블록만 시작하기", "완벽 기준 3개만 남기고 나머지는 내일로 미루기", "업무 종료 전 5분 회고로 내일의 첫 할 일 1개 적기"],
-  money: ["오늘 지출은 즉시 결제 전 10분 보류하기", "필요/위로 소비를 분리해 체크하기", "저녁에 1분만 써서 오늘의 소비 이유 기록하기"],
-  family: ["해결보다 안부와 공감 한 문장 먼저 보내기", "가족 대화에서 요구 1개만 명확히 말하기", "감정이 올라오면 5초 멈춘 뒤 말의 속도 낮추기"],
-  health: ["잠들기 1시간 전 화면 밝기 낮추기", "3분 복식호흡으로 긴장 신호 끊기", "오늘은 생산성보다 회복 루틴 1개 완료를 목표로 두기"],
-  self: ["내가 통제 가능한 일 1개만 적고 바로 실행하기", "비교 대신 오늘 기준의 작은 진전 1개 찾기", "결정은 정보 70%에서 일단 움직이고 보정하기"],
-  legal: ["사건 흐름을 날짜순으로 5줄 이내로 정리하기", "대화/문서/영수증 등 증빙을 한 폴더에 모아두기", "전문가 상담 질문 3개를 미리 적어 자신감 있게 확인하기"],
-};
-
 const ACTION_PLAN_BY_DOMAIN: Record<ConcernDomain, string[]> = {
   career: ["기대가 큰 자리일수록 내 역할이 어디까지인지 분명해야 마음이 놓여요.","상대가 기대하는 결과와 내가 맡기로 한 범위가 다르다면 그 차이부터 이야기하는 편이 좋아요.","눈에 띄는 성과만큼 다음에도 감당할 수 있는 조건이 중요해요."],
   study: ["배워도 제자리인 듯한 날에는 익숙해지는 과정이 눈에 잘 띄지 않아요.","막히는 부분을 말로 설명할 수 있다면 도움받을 지점도 꽤 또렷해진 거예요.","빨리 진도를 나가는 것보다 잊어도 돌아갈 기준이 있는 편이 든든할 때가 있어요."],
@@ -1429,6 +1419,16 @@ const ACTION_PLAN_BY_DOMAIN: Record<ConcernDomain, string[]> = {
   wellness: ["쉴 때 마음이 불편한 건 아직 해내고 싶은 일이 많아서일 수 있어요.","함께하는 사람이 있다면 지금 가능한 범위를 솔직히 알려도 괜찮아요.","회복하는 시간마저 잘 해내야 할 일로 만들 필요는 없어요."],
   growth: ["남의 속도가 부러울 때 그 사람이 누리는 자유가 부러운 건지도 몰라요.","비교가 자극이 되는 때와 나를 작게 만드는 때는 달라요.","다시 해 보고 싶은 마음이 남는 속도라야 오래 갈 수 있어요."],
   legal: ["불확실한 일이 마음을 많이 차지할수록 조급함이 커질 수 있어요.","서로 기억하는 내용이 다르면 짐작과 확인된 사실을 구분하는 게 도움이 돼요.","권리와 기한에 관한 판단은 실제 자료를 살필 수 있는 전문가의 설명이 필요해요."],
+};
+
+const ACTION_PLAN_BY_CATEGORY: Record<ConcernCategory, string[]> = {
+  love: ACTION_PLAN_BY_DOMAIN.romance,
+  work: ACTION_PLAN_BY_DOMAIN.career,
+  money: ACTION_PLAN_BY_DOMAIN.finance,
+  family: ACTION_PLAN_BY_DOMAIN.familyCare,
+  health: ACTION_PLAN_BY_DOMAIN.wellness,
+  self: ACTION_PLAN_BY_DOMAIN.growth,
+  legal: ACTION_PLAN_BY_DOMAIN.legal,
 };
 
 const CATEGORY_INDEX: Record<ConcernCategory, number> = {
@@ -2083,21 +2083,14 @@ function buildDetailedForecast(args: {
       : scores.money >= scores.overall
       ? "재정/현실"
       : "종합 균형";
-  const topTrack =
-    scores.love >= scores.money && scores.love >= scores.overall
-      ? "관계/연애 트랙"
-      : scores.money >= scores.overall
-      ? "재정/현실 트랙"
-      : "종합 균형 트랙";
-  const domainAction = ACTION_PLAN_BY_DOMAIN[concern.topDomain]?.[0] ?? ACTION_PLAN_BY_CATEGORY[concern.topCategory][0];
   const scoreSpan = Math.max(scores.overall, scores.love, scores.money) - Math.min(scores.overall, scores.love, scores.money);
-  const confidenceLabel = scoreSpan >= 2 ? "특정 영역 집중" : "균형 운영";
+  const emphasis = scoreSpan >= 2 ? `세 점수 중 ${dominantTrackLabel} 쪽이 조금 더 눈에 띄어. 이 차이는 지금 어디에 마음이 가는지 살펴볼 단서야.` : "세 점수가 비슷해. 어느 한쪽이 더 중요하다고 정하기보다 지금 마음에 걸리는 일부터 바라봐도 괜찮아.";
 
   return [
     `핵심 각도 해석: ${selectedSign} 기준 오늘 태양 ${todaySunSign}과 ${aspect.label} 구도이며, ${aspect.summary}`,
     `달 위상 해석: 달 나이 ${moon.age.toFixed(1)}일 · 조도 ${moonPct}% (${moon.label}) 상태라 ${DOMAIN_LABEL[concern.topDomain]} 이슈에서 감정 반응이 빠르게 올라올 수 있어.`,
-    `행성 리듬 해석: ${dayRuler.label}(${dayRuler.summary}) + ${elementRelation.label}(${elementRelation.detail}) 조합으로 오늘 결정 중심축은 ${dominantTrackLabel}이고, 운영 모드는 ${confidenceLabel}이 유리해.`,
-    `선택의 기준: 종합 ${scores.overall}점 · 관계 ${scores.love}점 · 재정 ${scores.money}점에서 눈여겨볼 건 ${topTrack} 쪽이야. ${domainAction}`,
+    `오늘을 상징하는 ${dayRuler.label}의 주제는 ${dayRuler.summary}이야. 두 별자리의 기운은 ${elementRelation.label}에 해당해. ${elementRelation.detail}`,
+    `종합 ${scores.overall}점 · 관계 ${scores.love}점 · 재정 ${scores.money}점. ${emphasis}`,
   ];
 }
 
@@ -3276,7 +3269,7 @@ export default function YeonStarHugPage({toss}:{toss?:TossHeartTools}={}) {
 
                     <div className="rounded-xl border border-rose-200/35 bg-white/90 p-3 text-slate-700">
                       <p className="text-xs font-semibold text-rose-700">{copy.actionStepsLabel}</p>
-                      <ol className="mt-2 list-inside list-decimal space-y-1 text-xs leading-relaxed text-slate-600">
+                      <ol className="mt-2 list-none space-y-3 text-sm leading-7 text-slate-700">
                         {reading.categories.slice(0, 3).map((section) => (
                           <li key={section.id} className="break-words">{section.tinyAction}</li>
                         ))}

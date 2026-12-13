@@ -48,7 +48,7 @@
   border-top: 1px solid #dfc7a3;
   padding-top: 2rem;
 }
-.shelf a, .shelf a:visited { display: block; color: #903555; font-size: .94rem; font-weight: 600; text-decoration: none; }
+nav.shelf > a, nav.shelf > a:visited { display: block; min-width: 0; color: #903555; font-size: .94rem; font-weight: 600; text-decoration: none; }
 .shelf a span { display: block; margin-top: .7rem; }
 .shelf a em { display: block; font-size: 1.14rem; margin-top: .2rem; }
 .shelf a:hover em, .tale summary:hover { text-decoration: underline; text-underline-offset: .25rem; }
