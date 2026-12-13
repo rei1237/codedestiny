@@ -24,6 +24,7 @@ export function mountStoryLibrary(library) {
   view.addEventListener("hashchange", revealShelf);
   const latest = library.querySelector('[data-serial-latest]');
   const resume = library.querySelector('[data-serial-resume]');
+  if (!latest || !resume) return;
   const prologue = { no:1, slug:'ep1', href:'/yeongnyangi/season-1/prologue/', pages:Number(library.dataset.prologuePages) };
   let episodes = [prologue];
   function update() {

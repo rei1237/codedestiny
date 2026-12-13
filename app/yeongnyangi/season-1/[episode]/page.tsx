@@ -15,7 +15,7 @@ type Episode = (typeof SEASON_ONE.episodes)[number] & { href: string; dir: strin
 export const dynamicParams = false;
 const published = () => publishedEpisodes(serialNow()) as Episode[];
 const COVER_W = PAGE_WIDTHS[PAGE_WIDTHS.length - 1];
-// output:'export'는 빈 경로 목록을 빌드 오류로 막는다. 공개 회차가 하나도 없으면 자리표시 경로 하나만 만들고 그 페이지는 목차·1화로 안내한다.
+// output:'export'는 빈 경로 목록을 빌드 오류로 막는다. 공개 회차가 하나도 없으면 자리표시 경로 하나만 만들고 그 페이지는 목차로 안내한다.
 // notFound()를 쓰면 Next가 noindex meta를 하나 더 넣어 verify-dist robots-meta-count에 걸린다.
 const NO_EPISODE_PLACEHOLDER = '_';
 export function generateStaticParams() {
@@ -26,9 +26,9 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { episode: slug } = await params;
   const episode = published().find(item => item.slug === slug);
-  if (!episode) return slug === NO_EPISODE_PLACEHOLDER ? { title: '영냥이 시즌 1 | 꿀꿀 운세', description: `영냥이의 점술방 시즌 1은 1화 「${SEASON_ONE.prologue.title}」부터 읽을 수 있어요. 새 회차는 매주 토요일 밤 9시에 공개돼요.`, alternates: { canonical: '/yeongnyangi/season-1/' }, robots: { index: false, follow: true } } : {};
+  if (!episode) return slug === NO_EPISODE_PLACEHOLDER ? { title: '영냥이 시즌 1 | 꿀꿀 운세', description: '공개된 웹툰 회차는 시즌 1 목차에서 확인할 수 있어요.', alternates: { canonical: '/yeongnyangi/season-1/' }, robots: { index: false, follow: true } } : {};
   const title = `영냥이 시즌 1 · ${episode.no}화 ${episode.title} | 꿀꿀 운세`;
-  // 회차는 빌드 시각에 따라 공개되므로 추적본 사이트맵에 넣을 수 없다. 색인은 시즌 목록·1화(사이트맵 등재)가 맡는다.
+  // 회차는 빌드 시각에 따라 공개되므로 추적본 사이트맵에 넣을 수 없다. 공개된 회차는 시즌 목록에서 찾을 수 있다.
   return { title, description: episode.logline, alternates: { canonical: episode.href }, robots: { index: false, follow: true },
     openGraph: { title, description: episode.logline, images: [{ url: `${episode.dir}/01-${COVER_W}.webp`, width: COVER_W, height: Math.round(episode.h * COVER_W / episode.w), alt: `${episode.no}화 ${episode.title} 표지` }] } };
 }
@@ -40,7 +40,7 @@ export default async function EpisodePage({ params }: Props) {
   const index = list.findIndex(item => item.slug === slug);
   if (index < 0 && slug === NO_EPISODE_PLACEHOLDER) return <article className={styles.wrap} lang="ko" data-serial-episode="none">
     <header className={styles.episodeHead}><small>{SEASON_ONE.title}</small><h1>아직 공개된 회차가 없어요</h1></header>
-    <p className={styles.links}><a href={SEASON_ONE.prologue.href}>1화 「{SEASON_ONE.prologue.title}」 읽기</a><a href="/yeongnyangi/season-1/">시즌 1 목차</a></p>
+    <p className={styles.links}><a href="/yeongnyangi/season-1/">시즌 1 목차</a></p>
   </article>;
   if (index < 0) notFound();
   const episode = list[index], next = list[index + 1], upcoming = next ? null : nextRelease(now);

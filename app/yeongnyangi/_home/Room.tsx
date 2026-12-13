@@ -1,7 +1,7 @@
 "use client";
 
 import {useEffect, useRef, useState} from 'react';
-import {ArrowLeft, BookOpen, BookOpenText, ChevronRight, Fish, MessageCircle, Stars, WandSparkles} from 'lucide-react';
+import {ArrowLeft, BookOpen, ChevronRight, Fish, MessageCircle, Stars, WandSparkles} from 'lucide-react';
 import dynamic from 'next/dynamic';
 import {RoomSoundControls, useRoomSoundtrack} from './RoomSoundtrack';
 import RoomInteractions from './RoomInteractions';
@@ -89,9 +89,6 @@ export default function Room() {
             )}
             <a id="choose-story" className={styles.tile} href="#story" aria-haspopup="dialog">
               <BookOpen aria-hidden="true"/><span><strong>프롤로그</strong><small>내 이름이 네오였던 밤</small></span><ChevronRight className={styles.arrow} aria-hidden="true"/>
-            </a>
-            <a className={styles.tile} href="/yeongnyangi/season-1/">
-              <BookOpenText aria-hidden="true"/><span><strong>시즌 1 웹툰</strong><small>회차 골라 읽기</small></span><ChevronRight className={styles.arrow} aria-hidden="true"/>
             </a>
           </nav>
           <p className={styles.reward}>로그인 후 출석으로 모은 멸치 3마리로 오늘의 운세와 타로를 함께 열어요.</p>

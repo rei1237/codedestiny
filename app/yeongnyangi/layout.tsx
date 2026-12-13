@@ -49,7 +49,7 @@ export default function Layout({children}:{children:ReactNode}){
  useEffect(()=>{setPaymentReturn(isPaymentReturnDocument());},[]);
  const resume=paymentReturn?<ResultPaymentResume/>:null;
  // 프롤로그 웹툰은 리더가 화면 전체를 쓰므로 공통 내비·푸터를 두르지 않는다.
- if(['/yeongnyangi','/yeongnyangi/','/yeongnyangi/room','/yeongnyangi/room/','/yeongnyangi/season-1/prologue','/yeongnyangi/season-1/prologue/'].includes(pagePath))return <>{resume}{children}</>;
+ if(['/yeongnyangi','/yeongnyangi/','/yeongnyangi/room','/yeongnyangi/room/'].includes(pagePath))return <>{resume}{children}</>;
  const readingResult=/^\/yeongnyangi\/result\/?$/.test(pagePath);
  const libraryLink=<a href={`/yeongnyangi/library/?lang=${siteLocale}`}>{copy.library}</a>;
  return <main className={styles.page} data-reading-result={readingResult || undefined} data-yn-night lang={siteLocale}>{resume}<nav className={styles.nav} aria-label={copy.home}><a href={`/yeongnyangi/?lang=${siteLocale}`}>{copy.home}</a><div>{!readingResult && libraryLink}<a href={`/?lang=${siteLocale}`}>꿀꿀운세</a><LocaleSwitcher preservePath locale={siteLocale}/></div></nav>

@@ -52,7 +52,6 @@ export default function YeongnyangiGuide(){
     <h2 id="yn-faq-teaser-title">결제 전에 궁금한 거 있냥?</h2>
     <p className={styles.teaserBubble}>가격, 상담 구성, 결과 보는 곳까지 영냥이가 컷으로 설명해 줄게냥.</p>
     <p><a className={styles.teaserLink} href="/yeongnyangi/faq/">영냥이에게 물어보기</a></p>
-    <p className={styles.note}>영냥이 이야기가 궁금하면 <a href="/yeongnyangi/season-1/">영냥이 웹툰 시즌 1</a>부터 읽어 보라냥.</p>
    </div>
   </section>
  </article>;
@@ -83,7 +82,7 @@ export function YeongnyangiBeforeGuide(){
     <h2>자주 묻는 질문</h2>
     <YeongnyangiFaqToon items={YEONGNYANGI_FAQS}/>
     <details className={styles.craftedOverview}><summary>상담 방식과 전체 구성 자세히 보기</summary><CraftedProductDetail detail={craftedOverview}/><PublicRecordLink/></details>
-    <p className={styles.note}>함께 보기: <a href="/ggulggul/">꿀꿀운세 홈</a> · <a href="/yeongnyangi/1000-won-fortune/">천원 사주 리포트</a> · <a href="/yeongnyangi/season-1/">영냥이 웹툰 시즌 1</a> · <a href="/yeongnyangi/library/">내 상담</a> · <a href="/privacy/">개인정보 처리방침</a></p>
+    <p className={styles.note}>함께 보기: <a href="/ggulggul/">꿀꿀운세 홈</a> · <a href="/yeongnyangi/1000-won-fortune/">천원 사주 리포트</a> · <a href="/yeongnyangi/library/">내 상담</a> · <a href="/privacy/">개인정보 처리방침</a></p>
    </div>
   </section>
  </article>;

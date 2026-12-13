@@ -1,4 +1,4 @@
-# 매주 토요일 21:05 KST, 영냥이 시즌 1의 새 회차가 실린 사이트를 다시 배포한다.
+# 새 웹툰 공개를 다시 시작할 때 수동으로 실행한다.
 #
 # 공개 게이트는 빌드 안에 있다 — prebuild:cf 의 scripts/publish-yeongnyangi-serial.mjs 가 빌드 시각에
 # 공개된 회차(status ready + 쪽·대체 텍스트·이미지 완비 + publishAt 경과)의 이미지만 public/ 으로 복사하고,
@@ -11,12 +11,9 @@
 # 재실행 멱등 — 기대 회차가 이미 운영에서 열리면 재배포 없이 성공으로 끝난다.
 # 과금 없음 — LLM·외부 API 호출이 없다.
 
-name: Yeongnyangi weekly publish (Saturday 21:00 KST)
+name: Yeongnyangi serial publish
 
 on:
-  schedule:
-    # 12:05 UTC 토요일 = 21:05 KST 토요일. 예약 실행 지연을 감안해 정각보다 5분 뒤에 뜬다.
-    - cron: "5 12 * * 6"
   workflow_dispatch:
 
 concurrency:

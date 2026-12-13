@@ -3,7 +3,7 @@
 //   node scripts/import-yeoni-webtoon-episode.mjs --pages            # script/pages.json → lib/yeongnyangi/season-1-pages.mjs(제목·로그라인·쪽 alt)
 //   node scripts/import-yeoni-webtoon-episode.mjs --ep 5 [--check]   # epN/out → 리포 이미지 + 출처 기록
 //   --from <빌드 폴더>  기본 D:/CodeDestiny-Build/yeoni-novel-webtoon-20261113
-// 1화는 프롤로그 경로(public/images/webtoons/yeoni-prologue/, 항상 공개), 2화부터는 content/yeongnyangi/season-1/epN/
+// 모든 회차 이미지는 content/yeongnyangi/season-1/epN/에 저장한다.
 // (공개 시각이 지나야 빌드 때 public/으로 복사된다 — scripts/publish-yeongnyangi-serial.mjs).
 // 쪽 수는 season-1-pages.mjs와 정확히 같아야 하고, 쪽마다 NN-{720,1122}.{avif,webp}가 있어야 한다. 하나라도 어긋나면 아무것도 복사하지 않는다.
 // 복사 뒤 docs/design/consultation-webtoon-assets.json에 쪽별 출처(work 'yn-s1-epN')를 다시 쓴다.
@@ -57,7 +57,7 @@ function writePagesModule() {
   ].join('\n')).join('\n');
   writeFileSync(PAGES_MODULE, `// 생성물: node scripts/import-yeoni-webtoon-episode.mjs --pages (원본 ${FROM}/script/pages.json, 리포 사본 docs/design/yeoni-novel-webtoon-script.md).\n`
     + '// 연이의 운명 노벨 웹툰 7편의 제목·로그라인·쪽 alt. 대사가 그림 안에 있어 alt에 그 쪽의 구도와 글자를 그대로 담는다.\n'
-    + '// 1화는 프롤로그(lib/yeongnyangi/prologue.mjs), 2~7화는 연재표(lib/yeongnyangi/season-1.mjs)가 쓴다.\n'
+    + '// 회차 공개 목록은 lib/yeongnyangi/season-1.mjs에서 관리한다.\n'
     + `export const SEASON_ONE_PAGES = {\n${body}\n};\n`);
   console.log(`[import-yeoni-webtoon] wrote ${PAGES_MODULE}: ${Object.entries(data).map(([slug, e]) => `${slug} ${e.pages.length}`).join(', ')}`);
 }
@@ -83,7 +83,7 @@ async function importEpisode(no) {
     const h = Math.round(SIZE.h * w / SIZE.w);
     if (meta.width !== w || Math.abs(meta.height - h) > 1) fail(`${slug} ${pad(n)}-${w}.webp is ${meta.width}x${meta.height}, expected ${w}x${h}`);
   }
-  const dst = no === 1 ? join('public', 'images', 'webtoons', 'yeoni-prologue') : join('content', 'yeongnyangi', 'season-1', slug);
+  const dst = join('content', 'yeongnyangi', 'season-1', slug);
   console.log(`[import-yeoni-webtoon] ${slug}: ${expected} pages ok (${src} -> ${dst})`);
   if (values.check) return;
 
@@ -109,9 +109,7 @@ async function importEpisode(no) {
     };
   });
   const assets = JSON.parse(readFileSync(PROVENANCE, 'utf8'));
-  // 1화 그림이 덮어쓴 옛 프롤로그 24쪽(yn-prologue) 기록은 1화를 들일 때 걷어 낸다.
-  const replaced = new Set([work, ...(no === 1 ? ['yn-prologue'] : [])]);
-  assets.cuts = [...assets.cuts.filter(cut => !replaced.has(cut.work)), ...entries];
+  assets.cuts = [...assets.cuts.filter(cut => cut.work !== work), ...entries];
   writeFileSync(PROVENANCE, `${JSON.stringify(assets, null, 1)}\n`);
   console.log(`[import-yeoni-webtoon] ${slug}: copied ${want.length} files, ${entries.length} provenance entries (${work})`);
 }
@@ -119,7 +117,7 @@ async function importEpisode(no) {
 if (values.pages) writePagesModule();
 if (values.ep) {
   const no = Number(values.ep);
-  if (!Number.isInteger(no) || no < 1 || no > 7) fail(`--ep must be 1..7, got ${values.ep}`);
+  if (!Number.isSafeInteger(no) || no < 1) fail(`--ep must be a positive integer, got ${values.ep}`);
   await importEpisode(no);
 }
 if (!values.pages && !values.ep) fail('usage: --pages | --ep N [--check] [--from <build folder>]');

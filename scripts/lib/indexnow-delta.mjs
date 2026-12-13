@@ -6,9 +6,6 @@ const PUBLIC_SERVICE_PAGES = new Set([
   '/business/api/docs/',
   '/yeongnyangi/',
   '/yeongnyangi/1000-won-fortune/',
-  '/yeongnyangi/season-1/',
-  // 1화(프롤로그)는 항상 공개·색인 대상이라 사이트맵에 있다. 2화부터의 회차는 noindex 라 넣지 않는다.
-  '/yeongnyangi/season-1/prologue/',
   // 0139351c3(11/14)에서 사이트맵에 들어갔지만 여기 빠져, 그 뒤 모든 운영 제출이 29행 throw 로 0건이었다.
   '/yeongnyangi/faq/',
 ]);
