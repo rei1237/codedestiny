@@ -47,8 +47,10 @@ function findGuideSurfaces(dir, found = []) {
     // className 안에서 **정확히** cd-guide 인 토큰만 — cd-guide-index(/insights 목록 패널)와
     // cd-guide-cta(CTA 블록 자신)는 접두사만 같을 뿐 가이드 표면이 아니다. 정규식 \b 는
     // 하이픈을 단어 경계로 보므로 그 둘까지 잡는다.
-    const isSurface = [...source.matchAll(/className="([^"]*)"/g)].some((match) =>
-      match[1].split(/\s+/).includes("cd-guide"),
+    // CSS 모듈을 조합한 템플릿에서도 공백으로 구분된 고정 클래스는 검사한다.
+    const classes = /className\s*=\s*(?:"([^"]*)"|\{\s*`([^`]*)`\s*\})/g;
+    const isSurface = [...source.matchAll(classes)].some((match) =>
+      (match[1] ?? match[2]).split(/\s+/).includes("cd-guide"),
     );
     if (isSurface) {
       found.push({ file: path.relative(rootDir, abs).replace(/\\/g, "/"), source });
