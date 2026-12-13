@@ -93,7 +93,7 @@ export function teaHouseShareChoices(result: {
   if (!result.resultId) return [];
   return availableChoices([
     { id: 'summary', label: '상담 한 줄 요약', text: result.synthesis?.summary },
-    { id: 'action', label: '오늘 해볼 작은 행동', text: result.actionPrescription },
+    { id: 'action', label: '상황에 맞는 조언', text: result.actionPrescription },
     { id: 'closing', label: '마음에 남은 마지막 말', text: result.closingLine },
   ]);
 }

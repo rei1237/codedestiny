@@ -29,12 +29,12 @@ async function seed(env, userId, body, buildBase) {
   const base = buildBase(presented ? { ...body, cards: presented.cards } : body, locale);
   if (presented) base.cards = presented.cards;
   const tasks = base.reading.positionBreakdown.map((card, index) => ({ id: `card-${index}`, title: card.positionTitle, cardIndex: index, paragraphs: 4, minChars: 1250,
-    prompt: `${index + 1}번 카드만 정확히 네 문단으로 해설한다. 첫 문단은 카드의 상징·방향·포지션 질문을 연결한 구체적인 생활 장면, 둘째 문단은 관계에서 드러나는 감정의 신호와 반대 조건, 셋째 문단은 사용자가 실행할 조언, 넷째 문단은 조심할 조건과 중단·재검토 기준이다. 다른 카드는 이름만 짧게 언급한다.\n${buildTarotPositionPin({ label: card.positionTitle,
+    prompt: `${index + 1}번 카드만 정확히 네 문단으로 해설한다. 첫 문단은 카드의 상징·방향·포지션 질문을 연결한 구체적인 생활 장면, 둘째 문단은 관계에서 드러나는 감정의 신호와 반대 조건, 셋째 문단은 그 마음을 어떻게 전하면 좋을지와 이유, 넷째 문단은 조심할 조건과 중단·재검토 기준이다. 다른 카드는 이름만 짧게 언급한다.\n${buildTarotPositionPin({ label: card.positionTitle,
       cards: [{ name: getTarotCardByAnyId(card.cardId)?.nameKo || card.cardName, orientation: card.orientation }] })}` }));
   tasks.push({ id: 'overview', title: '관계의 온도와 흐름', paragraphs: 3, minChars: 1800,
     prompt: '정확히 세 문단으로 현재 관계의 온도, 겉모습과 속마음의 간극, 현실 조건과 가까운 흐름을 순서대로 여섯 카드의 연결 근거와 함께 해석한다. 카드별 해설을 반복하지 않는다.' });
   tasks.push({ id: 'final', title: '실천과 계획', paragraphs: 4, minChars: 1100,
-    prompt: '정확히 네 문단으로 오늘의 실천, 대화의 방법, 관계의 경계, 일주일의 계획을 순서대로 현실적인 조언과 반대 조건, 사례와 함께 설명한다.' });
+    prompt: '정확히 네 문단으로 지금 상황에 맞는 선택, 대화가 필요한 경우의 말투, 지켜야 할 관계의 경계, 한 주 동안 상대의 반응에 따라 대응이 달라질 조건을 순서대로 설명한다. 같은 숙제를 반복하지 않고 카드의 흐름과 선택의 이유를 연결한다.' });
   tasks.push({ id: 'matrix', title: '여섯 카드의 연결과 구성', paragraphs: 8, minChars: 2200,
     prompt: `정확히 여덟 문단으로 ${MATRIX_SCOPE.join(', ')}을 순서대로 해설한다. 고정 입력의 카드와 방향을 바꾸지 않는다.` });
   const answerVoice = selectAnswerVoice(env);

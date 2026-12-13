@@ -169,7 +169,7 @@ const YEON_STAR_HUG_COPY_KO: YeonStarHugCopy = {
   heroTitle: "연이의 마음 별자리",
   heroSubtitle: "오늘의 감정과 고민을 별빛 흐름으로 다정하게 정리해줄게요.",
   heroDescription:
-    "오늘의 감정을 고르고 고민을 한 문장으로 남겨주세요. 별자리와 달의 흐름을 곁들여, 연이가 따뜻한 편지와 오늘 해볼 작은 행동을 전해요.",
+    "오늘의 감정을 고르고 고민을 한 문장으로 남겨주세요. 별자리와 달의 흐름을 곁들여, 연이가 따뜻한 편지와 지금 상황에 맞는 조언을 전해요.",
   heroArtLoading: "연이 아트 로딩중",
   heroImageAlt: "별빛을 품은 꽃돼지 연이와 마음을 잇는 별자리",
   inputPanelEyebrow: "입력 패널",
@@ -212,7 +212,7 @@ const YEON_STAR_HUG_COPY_KO: YeonStarHugCopy = {
   shareButtonLoading: "마음 카드 준비 중…",
   shareButtonIdle: "마음 카드 저장·공유",
   focusLabel: "핵심 포커스",
-  actionStepsLabel: "오늘의 실행 3단계",
+  actionStepsLabel: "마음에 남겨 둘 조언",
   faqSaveTitle: "결과 저장하고 다시 보기",
   faqSaveBody:
     "카드 이미지를 저장하면 오늘 뽑힌 행운 상징과 한 문장이 그대로 남아요. 하루가 지난 뒤 다시 열어보면 지금과 다르게 읽히는 부분이 있는지 확인해 보세요.",
@@ -1420,15 +1420,15 @@ const ACTION_PLAN_BY_CATEGORY: Record<ConcernCategory, string[]> = {
 };
 
 const ACTION_PLAN_BY_DOMAIN: Record<ConcernDomain, string[]> = {
-  career: ["이번 주 커리어 목표를 숫자 1개로 정의하기", "상사/팀과의 기대치를 일정 전에 한 번 확인하기", "성과 근거를 짧게 기록해 다음 기회에 바로 활용하기"],
-  study: ["학습 목표를 25분 1세션으로 잘라 첫 세션부터 시작하기", "틀린 문제 유형을 1개만 골라 집중 복습하기", "하루 마감 전에 내일의 핵심 1단원만 미리 지정하기"],
-  social: ["감정 추측 대신 사실 확인 질문을 먼저 던지기", "예민한 대화는 문자보다 짧은 통화로 톤 맞추기", "갈등 신호가 보이면 주장보다 요약 확인부터 하기"],
-  romance: ["답장 속도보다 표현의 명확성을 우선하기", "상대 반응 해석 전에 내 감정을 먼저 문장으로 정리하기", "오늘은 결론 대화보다 안정 대화 10분을 목표로 두기"],
-  familyCare: ["가족과의 대화에서 요청사항을 하나로 좁혀 말하기", "감정이 올라올 때 5초 멈춘 뒤 낮은 톤으로 시작하기", "대화 후 오해 방지용 확인 문장을 짧게 남기기"],
-  finance: ["오늘 지출 1건은 결제 전에 필요/욕구를 분리 체크하기", "정기 지출 점검 시간을 주 1회 캘린더에 고정하기", "소액이라도 소비 사유를 기록해 패턴을 확인하기"],
-  wellness: ["잠들기 전 10분 호흡 루틴으로 신경계 긴장 낮추기", "피로 신호가 오면 카페인보다 수분 보충 먼저 하기", "오늘 일정에서 1개를 비워 회복 시간을 확보하기"],
-  growth: ["내가 통제 가능한 과제를 1개만 즉시 실행하기", "완벽주의 대신 완료 기준을 70%로 설정하기", "오늘 배운 점 1줄을 남겨 내일의 방향을 선명히 하기"],
-  legal: ["사실관계와 일정표를 먼저 정리해 상황을 명료하게 보기", "핵심 증빙 3개부터 우선 확보해 대응 근거 만들기", "전문가 상담 전에 확인할 질문을 정리해 주도적으로 진행하기"],
+  career: ["기대가 큰 자리일수록 내 역할이 어디까지인지 분명해야 마음이 놓여요.","상대가 기대하는 결과와 내가 맡기로 한 범위가 다르다면 그 차이부터 이야기하는 편이 좋아요.","눈에 띄는 성과만큼 다음에도 감당할 수 있는 조건이 중요해요."],
+  study: ["배워도 제자리인 듯한 날에는 익숙해지는 과정이 눈에 잘 띄지 않아요.","막히는 부분을 말로 설명할 수 있다면 도움받을 지점도 꽤 또렷해진 거예요.","빨리 진도를 나가는 것보다 잊어도 돌아갈 기준이 있는 편이 든든할 때가 있어요."],
+  social: ["서운했다는 마음은 분명해도 상대가 왜 그랬는지는 아직 모를 수 있어요.","말의 뜻이 엇갈린다면 어떤 의미였는지 물어볼 여지가 있어요.","같은 오해가 자꾸 반복될 때는 더 잘 설명하는 것보다 적당한 거리가 편할 수 있어요."],
+  romance: ["답장이 늦어 서운한 마음과 관계가 식었다는 판단 사이에는 거리가 있어요.","연락 속도보다 서로 약속한 일을 얼마나 함께 지키는지가 더 분명한 단서가 돼요.","나만 애쓰는 느낌이 이어진다면 상대가 다가올 여백을 남겨도 괜찮아요."],
+  familyCare: ["가족을 아끼는 마음과 혼자 다 책임져야 한다는 부담은 다르게 봐도 돼요.","걱정을 말할 때 해결책보다 먼저 이야기를 들어 주길 바랄 수도 있어요.","함께 지킬 약속이라면 내 사정도 그 안에 들어가는 게 자연스러워요."],
+  finance: ["마음이 지친 날엔 물건보다 잠깐의 위로가 더 간절할 수 있어요.","돈 이야기에 서운함이 섞였다면 서로 생각한 몫이 달랐는지도 살펴볼 만해요.","나를 위한 즐거움도 내게 부담이 남지 않는 범위에서 더 편안하게 누릴 수 있어요."],
+  wellness: ["쉴 때 마음이 불편한 건 아직 해내고 싶은 일이 많아서일 수 있어요.","함께하는 사람이 있다면 지금 가능한 범위를 솔직히 알려도 괜찮아요.","회복하는 시간마저 잘 해내야 할 일로 만들 필요는 없어요."],
+  growth: ["남의 속도가 부러울 때 그 사람이 누리는 자유가 부러운 건지도 몰라요.","비교가 자극이 되는 때와 나를 작게 만드는 때는 달라요.","다시 해 보고 싶은 마음이 남는 속도라야 오래 갈 수 있어요."],
+  legal: ["불확실한 일이 마음을 많이 차지할수록 조급함이 커질 수 있어요.","서로 기억하는 내용이 다르면 짐작과 확인된 사실을 구분하는 게 도움이 돼요.","권리와 기한에 관한 판단은 실제 자료를 살필 수 있는 전문가의 설명이 필요해요."],
 };
 
 const CATEGORY_INDEX: Record<ConcernCategory, number> = {
@@ -2097,7 +2097,7 @@ function buildDetailedForecast(args: {
     `핵심 각도 해석: ${selectedSign} 기준 오늘 태양 ${todaySunSign}과 ${aspect.label} 구도이며, ${aspect.summary}`,
     `달 위상 해석: 달 나이 ${moon.age.toFixed(1)}일 · 조도 ${moonPct}% (${moon.label}) 상태라 ${DOMAIN_LABEL[concern.topDomain]} 이슈에서 감정 반응이 빠르게 올라올 수 있어.`,
     `행성 리듬 해석: ${dayRuler.label}(${dayRuler.summary}) + ${elementRelation.label}(${elementRelation.detail}) 조합으로 오늘 결정 중심축은 ${dominantTrackLabel}이고, 운영 모드는 ${confidenceLabel}이 유리해.`,
-    `실행 처방: 종합 ${scores.overall}점 · 관계 ${scores.love}점 · 재정 ${scores.money}점 기준, 첫 행동은 "${domainAction}". 이후 ${topTrack} 우선으로 일정 1개만 확정해.`,
+    `선택의 기준: 종합 ${scores.overall}점 · 관계 ${scores.love}점 · 재정 ${scores.money}점에서 눈여겨볼 건 ${topTrack} 쪽이야. ${domainAction}`,
   ];
 }
 
@@ -2141,7 +2141,7 @@ function buildWarmLetterMessage(args: {
     `달의 조도는 ${moonPct}%(${moon.label})이고, 요일 행성은 ${dayRuler.label}입니다. 그래서 결론을 서두르기보다 확인 가능한 사실부터 정리하시면 훨씬 안정적입니다.`,
     `${emotionCare}`,
     ...(astroCare ? [astroCare] : []),
-    `오늘의 실전 권장 순서는 "${priorityDomain} → ${CATEGORY_LABEL[concern.topCategory]}"입니다. 작은 실행 하나를 먼저 완료해 주세요.`,
+    `${priorityDomain} 문제로 마음이 무거울 땐 ${CATEGORY_LABEL[concern.topCategory]}에 대한 걱정까지 한꺼번에 해결하지 않아도 괜찮아요.`,
     `응원 키워드: #${safeKeyword} #${priorityDomain.replace(/\//g, "")} #연이응원`,
     closing,
     "연이는 오늘도 진심으로 응원합니다.",
@@ -2245,7 +2245,7 @@ function buildConsultation(
   const luckyItem = pickLuckyItem(concern.topCategory, `${selectedSign}-${selectedEmotion}-${date.toDateString()}-${concernText}`);
   const concernHint = concern.topKeywords.length > 0 ? concern.topKeywords.join(", ") : "오늘 네 마음 상태";
 
-  const practicalTip = `${CATEGORY_LABEL[concern.topCategory]} · ${DOMAIN_LABEL[concern.topDomain]} 고민은 "작게 쪼개서 실행"할수록 정확도가 올라가. ${DOMAIN_TIP[concern.topDomain]}`;
+  const practicalTip = `${CATEGORY_LABEL[concern.topCategory]} · ${DOMAIN_LABEL[concern.topDomain]} 고민이라면 이 점이 중요해. ${DOMAIN_TIP[concern.topDomain]}`;
 
   const astroEvidence = [
     ...(astroSignal?.evidence || []).map((line) => `정밀 별자리 신호: ${line}`),
@@ -2371,11 +2371,11 @@ function buildReadingFromConsultation(
       keywords: consultation.keywordSupportLines,
       yeonSprite: String(spriteFrame),
       tinyActions: {
-        heartWeather: consultation.actionPlan[0] || "잠들기 전, 오늘 머릿속에 남은 생각 3개를 적어보세요.",
-        loveRelation: consultation.actionPlan[1] || "오늘 먼저 건네고 싶은 말 한 문장을 보내보세요.",
-        moneyReality: consultation.actionPlan[2] || "결제 전 한 번 숨 고르고 필요/욕구를 나눠보세요.",
-        selfCare: "따뜻한 음료를 천천히 마시며 마음 속도를 낮춰보세요.",
-        luckyRitual: "복숭아빛 메모지에 오늘 고마웠던 일 하나를 적어보세요.",
+        heartWeather: consultation.actionPlan[0] || "자꾸 떠오르는 생각은 그만큼 마음을 썼다는 신호일 수 있어요.",
+        loveRelation: consultation.actionPlan[1] || "마음이 급할수록 상대도 이야기할 준비가 됐는지가 중요해요.",
+        moneyReality: consultation.actionPlan[2] || "내가 바라는 것과 감당할 수 있는 몫이 겹치는 자리가 편안해요.",
+        selfCare: "남을 배려하는 마음 안에 나를 위한 자리도 있어야 오래 갈 수 있어요.",
+        luckyRitual: "다정한 기억을 떠올리게 하는 물건이 작은 위안이 되기도 해요.",
       },
     },
     {
@@ -3217,7 +3217,7 @@ export default function YeonStarHugPage({toss}:{toss?:TossHeartTools}={}) {
                         <div className="rounded-lg border border-purple-100 bg-purple-50/50 px-3 py-2">
                           <p className="text-[11px] font-semibold text-purple-700">{copy.sevenReadingsEyebrow}</p>
                           <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                            {reading.categories.map((section) => (
+                            {reading.categories.map((section, index) => (
                               <div key={section.id} className="min-w-0 rounded-xl border border-white/70 bg-white/80 p-3">
                                 <p className="text-sm font-bold text-[#3c1830]">{section.icon} {section.label}</p>
                                 <div className="mt-1 flex flex-wrap gap-1.5">
@@ -3229,7 +3229,7 @@ export default function YeonStarHugPage({toss}:{toss?:TossHeartTools}={}) {
                                 </div>
                                 <p className="mt-2 text-sm font-semibold leading-7 text-[#3c1830]">{section.shortMessage}</p>
                                 <p className="mt-1 text-sm leading-7 text-[#70445c]">{section.healingReading}</p>
-                                <p className="mt-2 text-sm font-semibold leading-7 text-[#b31955]">오늘의 작은 행동: {section.tinyAction}</p>
+                                {index >= 3 && <p className="mt-2 text-sm font-semibold leading-7 text-[#b31955]">{section.tinyAction}</p>}
                               </div>
                             ))}
                           </div>

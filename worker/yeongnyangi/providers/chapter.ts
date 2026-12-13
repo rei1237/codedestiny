@@ -388,7 +388,7 @@ const QUESTION_MACKEREL_TASKS=[
   '질문에 대한 직접 답만 다룬다. 결론을 첫 문단에 쓰고 기본 장의 설명은 한 줄로만 참조한다.',
   '답을 뒷받침하거나 제한하는 근거와 판단이 바뀌는 조건만 다룬다. 앞 장의 결론 문장을 다시 쓰지 않는다.',
   '질문 기간의 기회와 주의 조건만 다룬다. 근거 없는 달이나 날짜를 만들지 않는다.',
-  '앞 장들의 결론을 바꾸지 않고 오늘 시작할 행동과 다시 점검할 신호를 순서대로 준다.',
+  '앞 장의 결론을 지키며, 그 선택이 맞는 상황과 판단을 바꿀 신호를 구체적으로 구분한다.',
 ];
 const QUESTION_MACKEREL_SCENES=[
   '고민이 떠올라 휴대폰 메모를 여는 순간',
@@ -746,14 +746,14 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
           '내면의 선택 기준만 다룬다. 두 선택지 사이에서 마음이 움직이는 기준과 그 반대 가능성을 설명한다. 첫인상과 책임 분배를 재설명하지 않는다.',
           '강점이 유용해지는 조건만 다룬다. 막연한 칭찬 대신 어떤 방식으로 강점을 써볼지 보여준다. 앞선 성격 소개를 반복하지 않는다.',
           '부담의 조기 신호만 다룬다. 알아차릴 징후와 멈추는 기준에 집중한다. 다른 장의 성공 사례를 재사용하지 않는다.',
-          '오늘 해볼 작은 실험만 다룬다. 앞의 해설을 재탕하지 말고 시작 행동, 실행 문장 하나, 하루 뒤 확인 질문을 준다.',
+          '앞에서 읽은 힘이 가장 잘 쓰이는 상황과 오히려 부담이 되는 상황을 대비한다. 질문에 맞는 조언을 자연스럽게 맺고 일지나 하루 과제를 덧붙이지 않는다.',
         ][input.chapter.ordinal]:questionMackerel?(expansion?input.chapter.focus:QUESTION_MACKEREL_TASKS[originalQuestionIndex]):`이번 장의 고유 질문 '${input.chapter.focus||input.chapter.title}'에만 답한다.`,
         exampleScene: input.chapter.editorialVersion===LIFE_CONSULTATION_VERSION?`'${input.chapter.title}'의 고유한 판단을 확인할 가상 장면. lifeChapterCarry.usedScenes와 겹치지 않고 사용자 입력으로 확인되지 않은 상황은 조건부로 쓴다.`:!isStructuredReading(input.chapter.version)&&tier==='mackerel'?[
           '대화를 시작하기 전 상대의 말투를 듣는 짧은 순간',
           '할 일 목록에서 두 항목의 순서를 고르는 순간',
           '복잡한 생각을 메모 한 장으로 정리하는 순간',
           '예상치 못한 부탁을 받고 바로 대답하지 않는 순간',
-          '하루를 마치며 내일 하지 않을 일을 한 줄 적는 순간',
+          '친구의 부탁을 들어주고 싶지만 이미 한 약속도 소중한 순간',
         ][input.chapter.ordinal]:questionMackerel?(core?QUESTION_CORE_SCENE:expansion?`'${input.chapter.title}'를 실제 질문 상황에 적용하는 가상의 연습 장면`:QUESTION_MACKEREL_SCENES[originalQuestionIndex]):undefined,
         ...(isPremiumFusionBookLayout(input.chapter.consultationLayout)&&input.chapter.layoutRole==='answer'?{directAnswer:DIRECT_FUSION_ANSWER}:{}),
         writingContract:'previousConclusions와 previousExamples는 재사용 금지 목록이다. 기존 문장을 단어만 바꾸어 쓰지 않는다. exampleScene은 가상의 예시 소재이지 실제 경험의 증거가 아니다. 질문과 맞지 않으면 다른 장면을 고른다. 실제 직업이나 동료가 있다고 단정하지 않는다. summary는 이번 장의 고유 질문(chapter.focus)에 대한 답으로 쓰고, previousConclusions·fixedConclusions의 결론 문장을 다시 쓰지 않는다.',
