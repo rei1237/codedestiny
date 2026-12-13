@@ -13,13 +13,14 @@ const options = { asOf: '2026-11-29T12:00:00Z', birthTimeCertainty: 'known' };
 const input = { profileId: 'child-1', guardianConsentReceiptId: 'consent-1', schoolStage: 'middle', explorationGoal: 'undecided', birthTimeCertainty: 'known' };
 const factsOf = snapshot => Object.fromEntries(snapshot.facts.facts.map(f => [f.label, f.value]));
 
-test('registered independently; specified price does not enable sales before fulfillment release', () => {
+test('registered independently; registry sale flag follows the neo-education sale gate', () => {
   assert.equal(settings.priceKRW, 30000);
-  assert.equal(FEATURE_KEY_PRICE_TABLE[product.key].saleEnabled, false);
+  assert.equal(FEATURE_KEY_PRICE_TABLE[product.key].saleEnabled, canStartNeoEducationPurchase());
   assert.equal(getPaidFeatureBillingType(product.key), 'per_use');
-  assert.equal(assertFeatureEnabled({ featureKey: product.key }).code, 'PRODUCT_SALE_DISABLED');
+  assert.equal(assertFeatureEnabled({ featureKey: product.key })?.code === 'PRODUCT_SALE_DISABLED', !canStartNeoEducationPurchase());
   assert.equal(resolveProduct({ featureKey: product.key }).priceKRW, settings.priceKRW);
-  assert.equal(canStartNeoEducationPurchase({ ...settings, newSalesEnabled: true, priceKRW: 10000, inputRetentionDays: 1, consentRetentionDays: 1 }), false);
+  assert.equal(canStartNeoEducationPurchase({ ...settings, newSalesEnabled: false }), false);
+  assert.equal(canStartNeoEducationPurchase({ ...settings, priceKRW: 0 }), false);
   assert.ok(resolveProduct({ featureKey: 'neo-operation-room-consultation' }).priceKRW > 0);
 });
 

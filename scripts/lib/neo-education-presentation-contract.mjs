@@ -21,9 +21,11 @@ export function verifyNeoEducationPresentation({ page, client, homeHtml, product
   }
   // 홈 대표 상담 줄의 추가 카드는 <div> 항목이다(2026-12-11 홈 재구성). 예전 <article> 도 받는다.
   const card = homeHtml?.match(/<(article|div)\b[^>]*\bdata-neo-education-entry\b[^>]*>[\s\S]*?<\/\1>/)?.[0] || '';
-  for (const token of [`href="${product?.path}"`, product?.title,
-    `${settings?.priceKRW?.toLocaleString('ko-KR')}원 · 판매 준비 중`]) {
-    if (!token || !card.includes(token)) errors.push('홈 진입점의 상품 이름·경로·가격·준비 상태가 일치하지 않습니다.');
+  const homePrice = `${settings?.priceKRW?.toLocaleString('ko-KR')}원`;
+  // 판매 중이면 가격만, 아니면 "판매 준비 중"을 함께 보여야 한다.
+  const homeReady = canPurchase ? !card.includes('판매 준비 중') : card.includes(`${homePrice} · 판매 준비 중`);
+  for (const token of [`href="${product?.path}"`, product?.title, homePrice]) {
+    if (!token || !card.includes(token) || !homeReady) errors.push('홈 진입점의 상품 이름·경로·가격·준비 상태가 일치하지 않습니다.');
   }
   return errors;
 }

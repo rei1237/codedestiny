@@ -110,6 +110,7 @@ async function fixture(method = 'single_purchase', { ageBand, paymentMethod = 'c
 
 test('normal mock PG confirm and duplicate signed webhook grant one immutable order; queue/read survive browser closure and sale-off', async () => {
   const f = await fixture();
+  f.deps.canStartPurchase = () => false; // sale-off: existing orders keep working
   expect((await f.http('prepare', { input: {}, method: 'single_purchase' })).status).toBe(409);
   const returns = await Promise.all([f.confirm(), f.webhook('neo-paid'), f.webhook('neo-paid')]);
   expect(returns.every(r => r.ok)).toBe(true);
@@ -427,7 +428,7 @@ test('prepared order pins subject, normalized input, policy, price and server co
     prepareIntake: async () => ({ ok: true, subject: { subjectId: 'child-two', profileId: input.profileId, nickname: '달이' },
       consent: { receiptId: input.consentReceiptId, revision: 2 }, intake: input, birthProfile: { birthDate: 'PRIVATE_BIRTH_DATE' } }),
     buildContext: () => ({ pinned: 'server-chart' }) };
-  await expect(prepareNeoEducationIntent(f.db, owner, input, 'single_purchase', ORDER_POLICY_VERSIONS, f.now(), f.deps))
+  await expect(prepareNeoEducationIntent(f.db, owner, input, 'single_purchase', ORDER_POLICY_VERSIONS, f.now(), { ...f.deps, canStartPurchase: () => false }))
     .rejects.toMatchObject({ code: 'PRODUCT_SALE_DISABLED' });
   const result = await prepareNeoEducationIntent(f.db, owner, input, 'single_purchase', ORDER_POLICY_VERSIONS, f.now(), preparation);
   const saved = f.db.rows.find(row => row.id === result.id);

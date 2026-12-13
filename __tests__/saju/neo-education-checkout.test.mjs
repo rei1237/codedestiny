@@ -28,9 +28,9 @@ function fixture(method = 'single_purchase', sale = true) {
   return { current, quote, calls, pg, events, deps, create: () => createNeoEducationCheckout(deps) };
 }
 
-test('default sale gate prevents any input submission or PG invocation', async () => {
+test('closed sale gate prevents any input submission or PG invocation', async () => {
   let calls = 0;
-  const helper = createNeoEducationCheckout({ call: async () => { calls++; throw new Error('unexpected'); } });
+  const helper = createNeoEducationCheckout({ canStart: () => false, call: async () => { calls++; throw new Error('unexpected'); } });
   await assert.rejects(helper.purchaseNeoEducation({ input, method: 'single_purchase' }), { code: 'PRODUCT_SALE_DISABLED' });
   assert.equal(calls, 0);
 });

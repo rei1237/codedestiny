@@ -22,7 +22,7 @@ for (const [name, mutate] of [
   ['missing description of the reading scope', input => { input.page = input.page.replace('전공과 진로 탐색', ''); }],
   ['missing purchase-disabled guard', input => { input.client = input.client.replace('disabled={!saleEnabled ||', 'disabled={'); }],
   ['missing home entry', input => { input.homeHtml = input.homeHtml.replace('data-neo-education-entry', 'data-unrelated-entry'); }],
-  ['home price drift', input => { input.homeHtml = input.homeHtml.replace(`${settings.priceKRW.toLocaleString('ko-KR')}원 · 판매 준비 중`, '1원 · 판매 준비 중'); }],
+  ['home price drift', input => { input.homeHtml = input.homeHtml.replace(new RegExp(`(data-neo-education-entry[\\s\\S]*?)${settings.priceKRW.toLocaleString('ko-KR')}원`), (_, head) => head + '1원'); }],
   ['premature indexability', input => { input.page = input.page.replace('index: false', 'index: true'); }],
 ]) {
   test(`rejects ${name}`, () => {

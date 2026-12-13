@@ -128,9 +128,9 @@ test('profile listing shows only the owner\'s own label, never birth data; conse
   assert.doesNotMatch(JSON.stringify(result), /2018|birth|solar/);
   assert.equal((await saveNeoEducationProfileNickname({ userId: 'parent', input: { profileId: 'profile-a', consentReceiptId: 'receipt-a', nickname: '별이' }, dependencies: h.dependencies, now })).ok, false);
 });
-test('draft policy cannot be activated by supplied approval flags and preserves statutory rights', () => {
-  const result = neoEducationPolicyActivation({ status: 'effective', approved: true });
-  assert.equal(result.allowed, false); assert.equal(NEO_EDUCATION_POLICY.effectiveAt, null);
+test('policy cannot be activated by supplied approval flags and preserves statutory rights', () => {
+  const result = neoEducationPolicyActivation({ review: { status: 'effective', approved: true } });
+  assert.equal(result.allowed, false); assert.equal(NEO_EDUCATION_POLICY.effectiveAt, '2026-12-13');
   assert.ok(result.blockers.includes('processor-contracts')); assert.ok(result.blockers.includes('site-terms-child-scope'));
   assert.match(JSON.stringify(NEO_EDUCATION_POLICY.sections), /소급하여 줄이지/);
   assert.match(JSON.stringify(NEO_EDUCATION_POLICY.sections), /생성 시작만으로/);

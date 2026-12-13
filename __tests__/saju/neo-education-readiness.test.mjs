@@ -25,19 +25,20 @@ test('policy activation requires a real, reached effective date and matching rev
 
 test('review flags alone cannot stand in for a working consent issuer', () => {
   const launchReview = Object.fromEntries(NEO_EDUCATION_LAUNCH_CHECKS.map(({ id }) => [id, confirmed()]));
-  assert.deepEqual(neoEducationLaunchActivation({ review: launchReview, policyVersion: version, now }).blockers, ['identity-consent-issuer']);
+  assert.deepEqual(neoEducationLaunchActivation({ review: launchReview, policyVersion: version, now, capabilities: { verifiedConsentIssuer: false } }).blockers, ['identity-consent-issuer']);
   assert.equal(neoEducationLaunchActivation({ review: launchReview, policyVersion: version, now, capabilities: { verifiedConsentIssuer: true } }).allowed, true);
   delete launchReview['payment-refund-drill'];
   assert.equal(neoEducationLaunchActivation({ review: launchReview, policyVersion: version, now, capabilities: { verifiedConsentIssuer: true } }).allowed, false);
 });
 
-test('configuration remains blocked even with sale/price/retention toggles; old purchases are independent', () => {
+test('sales open only from the effective date with reviewed evidence; old purchases are independent', () => {
   const value = getNeoEducationSaleReadiness({ newSalesEnabled: true, priceKRW: 30000,
     inputRetentionDays: 30, consentRetentionDays: 30, inputRetentionCleanupEnabled: true }, { now });
   assert.equal(value.allowed, false);
-  assert.ok(value.blockers.includes('identity-consent-issuer'));
+  assert.ok(value.blockers.includes('policy-not-effective'));
   assert.ok(value.blockers.includes('processor-contracts'));
-  assert.ok(value.blockers.includes('fulfillment-not-ready'));
+  assert.equal(getNeoEducationSaleReadiness({ newSalesEnabled: false, priceKRW: 30000, inputRetentionDays: 30,
+    consentRetentionDays: 30, inputRetentionCleanupEnabled: true }).allowed, false);
   const order = { userId: 'owner', featureKey: 'neo-education-career', hasVerifiedAccess: true, state: 'completed' };
   assert.equal(resolveNeoEducationOrderAccess(order, 'owner').readResult, true);
   assert.equal(resolveNeoEducationOrderAccess(order, 'other').readResult, false);
@@ -45,6 +46,7 @@ test('configuration remains blocked even with sale/price/retention toggles; old 
   // 2026-12-03 operator decision; retention values alone never open sales.
   assert.equal(inspectNeoEducationReadiness(now).inputRetentionDays, 30);
   assert.equal(inspectNeoEducationReadiness(now).consentRetentionDays, 1825);
-  assert.equal(getNeoEducationSaleReadiness().allowed, false);
+  // 2026-12-14 user instruction opened sales (operator-accepted launch checks).
+  assert.deepEqual(getNeoEducationSaleReadiness().blockers, []);
   for (const id of ['input-retention-unconfirmed', 'consent-retention-unconfirmed', 'input-retention-cleanup-disabled']) assert.ok(!getNeoEducationSaleReadiness().blockers.includes(id));
 });
