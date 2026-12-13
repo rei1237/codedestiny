@@ -120,11 +120,12 @@ test('revocation stays durable if cleanup fails and repeated calls do not allow 
     assert.equal((await prepareNeoEducationIntake({ userId: 'parent', input: input(), now, dependencies: h.dependencies, settings })).code, 'CONSENT_INACTIVE');
   }
 });
-test('profile listing never exposes existing real names or birth data, and unverified new profile is rejected', async () => {
+test('profile listing shows only the owner\'s own label, never birth data; consent comes before selection', async () => {
   const h = await harness(); h.dependencies.listProfiles = async () => [h.profile]; h.dependencies.loadSubjectForProfile = async () => null;
   const result = await listNeoEducationIntakeProfiles({ userId: 'parent', dependencies: h.dependencies, now });
-  assert.equal(result.profiles[0].nickname, '아이 1'); assert.equal(result.canCreateProfile, false);
-  assert.doesNotMatch(JSON.stringify(result), /DO_NOT_SEND_NAME|2018/);
+  assert.equal(result.profiles[0].label, 'DO_NOT_SEND_NAME'); assert.equal(result.canCreateProfile, true);
+  assert.equal(result.profiles[0].personalizationAllowed, false); assert.equal(result.profiles[0].status, 'consent-required');
+  assert.doesNotMatch(JSON.stringify(result), /2018|birth|solar/);
   assert.equal((await saveNeoEducationProfileNickname({ userId: 'parent', input: { profileId: 'profile-a', consentReceiptId: 'receipt-a', nickname: '별이' }, dependencies: h.dependencies, now })).ok, false);
 });
 test('draft policy cannot be activated by supplied approval flags and preserves statutory rights', () => {

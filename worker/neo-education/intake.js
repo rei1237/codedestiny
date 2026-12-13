@@ -23,14 +23,14 @@ export function neoEducationBirthFromProfile(profile, certainty) {
     ...(p.tz && Number.isFinite(p.lat) && Number.isFinite(p.lng)
       ? { birthPlace: { latitude: p.lat, longitude: p.lng, timezone: p.tz } } : {}) };
 }
-export async function prepareNeoEducationIntake({ userId, input, now = new Date(), dependencies = {}, settings = NEO_EDUCATION_SETTINGS }) {
+export async function prepareNeoEducationIntake({ userId, input, now = new Date(), dependencies = {}, settings = NEO_EDUCATION_SETTINGS, allowAwaitingCard = false }) {
   const intake = parseNeoEducationIntake(input);
   if (!intake) return neoEducationPrivacyDenied('INTAKE_INVALID');
   if (!userId) return neoEducationPrivacyDenied('AUTH_REQUIRED');
   if (!['loadProfile', 'loadSubjectForProfile'].every(key => typeof dependencies[key] === 'function')) return neoEducationPrivacyDenied('CONSENT_VERIFICATION_UNAVAILABLE');
   const subject = await dependencies.loadSubjectForProfile({ userId, profileId: intake.profileId });
   if (!subject) return neoEducationPrivacyDenied('CONSENT_VERIFICATION_UNAVAILABLE');
-  const permission = await assertNeoEducationProcessingAllowed({ userId, subjectId: subject.subjectId, receiptId: intake.consentReceiptId, now, dependencies });
+  const permission = await assertNeoEducationProcessingAllowed({ userId, subjectId: subject.subjectId, receiptId: intake.consentReceiptId, now, dependencies, allowAwaitingCard });
   if (!permission.ok) return permission;
   if (![settings.inputRetentionDays, settings.consentRetentionDays].every(value => Number.isSafeInteger(value) && value > 0)) return neoEducationPrivacyDenied('RETENTION_POLICY_UNCONFIRMED');
   const profile = await dependencies.loadProfile({ userId, profileId: intake.profileId });
@@ -44,7 +44,7 @@ export async function prepareNeoEducationIntake({ userId, input, now = new Date(
 // The internal success object contains raw birth data. HTTP callers MUST use this whitelist.
 export function serializeNeoEducationPreparation(result) {
   if (!result?.ok) return neoEducationPrivacyDenied(result?.code || 'CONSENT_VERIFICATION_UNAVAILABLE');
-  return { ok: true, mode: 'personalized', personalizationAllowed: true,
+  return { ok: true, mode: 'personalized', personalizationAllowed: true, cardOnly: result.awaitingCard === true,
     subject: { profileId: result.subject.profileId, nickname: result.subject.nickname, ageBand: result.subject.ageBand },
     consent: { receiptId: result.consent.receiptId, policyVersion: result.consent.policyVersion },
     schoolStage: result.intake.schoolStage };
@@ -56,16 +56,24 @@ export async function listNeoEducationIntakeProfiles({ userId, dependencies = {}
   const items = [];
   for (const profile of profiles) {
     const subject = await dependencies.loadSubjectForProfile({ userId, profileId: profile.profileId });
-    const receipt = subject && typeof dependencies.loadActiveConsent === 'function'
-      ? await dependencies.loadActiveConsent({ userId, subjectId: subject.subjectId }) : null;
-    let permission = receipt ? await assertNeoEducationProcessingAllowed({ userId, subjectId: subject.subjectId, receiptId: receipt.receiptId, now, dependencies }) : neoEducationPrivacyDenied('CONSENT_VERIFICATION_UNAVAILABLE');
+    const active = subject?.status === 'active' ? subject : null;
+    const receipt = active && typeof dependencies.loadLatestConsent === 'function'
+      ? await dependencies.loadLatestConsent({ userId, subjectId: active.subjectId })
+      : active && typeof dependencies.loadActiveConsent === 'function' ? await dependencies.loadActiveConsent({ userId, subjectId: active.subjectId }) : null;
+    const waitingForChild = receipt?.status === 'awaiting-subject';
+    let permission = receipt && !waitingForChild ? await assertNeoEducationProcessingAllowed({ userId, subjectId: active.subjectId,
+      receiptId: receipt.receiptId, now, dependencies, allowAwaitingCard: true }) : neoEducationPrivacyDenied(waitingForChild ? 'SUBJECT_CONSENT_PENDING' : 'CONSENT_REQUIRED');
     if (permission.ok && ![NEO_EDUCATION_SETTINGS.inputRetentionDays, NEO_EDUCATION_SETTINGS.consentRetentionDays].every(value => Number.isSafeInteger(value) && value > 0)) permission = neoEducationPrivacyDenied('RETENTION_POLICY_UNCONFIRMED');
-    items.push({ profileId: profile.profileId, nickname: subject?.nickname || `아이 ${items.length + 1}`,
+    // The owner's own profile label lets them pick the right child. Birth data never leaves the server.
+    const label = typeof profile.name === 'string' ? profile.name.trim().slice(0, 20) : '';
+    items.push({ profileId: profile.profileId, nickname: active?.nickname || label || `프로필 ${items.length + 1}`, label,
       personalizationAllowed: permission.ok, consentReceiptId: permission.ok ? receipt.receiptId : '',
-      status: permission.ok ? 'verified' : 'verification-required', code: permission.ok ? null : permission.code });
+      ageBand: permission.ok ? permission.subject.ageBand : '', cardOnly: permission.ok && permission.awaitingCard === true,
+      status: permission.ok ? (permission.awaitingCard ? 'awaiting-card' : 'verified') : waitingForChild ? 'awaiting-subject' : 'consent-required',
+      code: permission.ok ? null : permission.code });
   }
-  return { ok: true, profiles: items, canCreateProfile: false, creationCode: 'CONSENT_VERIFICATION_UNAVAILABLE',
-    message: '별명으로 구분하며, 자녀별 연령·동의 확인 후 개인화 상담을 준비합니다.' };
+  return { ok: true, profiles: items, canCreateProfile: true, creationCode: null,
+    message: '별명으로 구분하며, 자녀별 동의를 받은 뒤 개인화 상담을 준비합니다.' };
 }
 
 export async function saveNeoEducationProfileNickname({ userId, input, now = new Date(), dependencies = {} }) {

@@ -6,6 +6,7 @@ import { getAuthState, refreshAuth, useAuthStore } from '@/app/_lib/auth-store';
 import { createNeoEducationIntakeDefaults, getNeoEducationQuestions, NEO_EDUCATION_SCHOOL_STAGES, NEO_EDUCATION_BIRTH_TIME_OPTIONS } from '@/lib/neo-education/intake.mjs';
 import { NEO_EDUCATION_SAMPLE_REPORT, NEO_EDUCATION_SAMPLE_NOTICE } from '@/lib/neo-education/sample.mjs';
 import { canStartNeoEducationPurchase } from '@/lib/neo-education/product.mjs';
+import { NEO_EDUCATION_CONSENT_NOTICE } from '@/lib/neo-education/consent.mjs';
 import type { NeoEducationPaymentMethod, NeoEducationQuote } from './checkout';
 import NeoReportBook from './NeoReportBook';
 import type { NeoReport } from './report-types';
@@ -15,7 +16,16 @@ type Option = { value: string; label: string };
 type Question = { id: string; label: string; options: Option[] };
 type Group = 'parentObservations' | 'childExpressions' | 'parentConcerns';
 type Intake = { profileId: string; consentReceiptId: string; schoolStage: string; birthTimeCertainty: string } & Record<Group, Record<string, string>>;
-type Profile = { profileId: string; nickname: string; personalizationAllowed: boolean; consentReceiptId?: string };
+type Profile = { profileId: string; nickname: string; label?: string; personalizationAllowed: boolean; consentReceiptId?: string; status?: string; ageBand?: string; cardOnly?: boolean };
+type ConsentForm = { nickname: string; agreeCollection: boolean; agreeOverseasTransfer: boolean; declareLegalRepresentative: boolean; subjectEmail: string };
+const emptyConsent: ConsentForm = { nickname: '', agreeCollection: false, agreeOverseasTransfer: false, declareLegalRepresentative: false, subjectEmail: '' };
+const profileStatus: Record<string, string> = { verified: '동의 확인됨', 'awaiting-card': '카드 결제로 법정대리인 확인', 'awaiting-subject': '자녀 본인의 동의를 기다리는 중', 'consent-required': '동의 필요' };
+const consentErrors: Record<string, string> = {
+  SUBJECT_EMAIL_REQUIRED: '만 14세 이상 자녀는 본인이 직접 동의해야 해요. 자녀 본인의 이메일을 입력해 주세요.',
+  SUBJECT_EMAIL_UNAVAILABLE: '동의 메일을 보내지 못했어요. 이메일 주소를 확인하고 다시 시도해 주세요.',
+  CONSENT_AGREEMENT_REQUIRED: '필수 동의 세 가지를 모두 확인해 주세요.', PROFILE_BIRTH_INVALID: '이 프로필의 생년월일을 확인할 수 없어요. 프로필을 먼저 고쳐 주세요.',
+  CONSENT_INPUT_INVALID: '별명은 16자 이내의 글자·숫자로, 이메일은 올바른 형식으로 입력해 주세요.',
+};
 type Order = { orderId: string; state: string; stage: string; deliveryDueAt?: string; nickname?: string; createdAt?: string; retryAllowed?: boolean; result?: NeoReport; quote?: NeoEducationQuote };
 const pending = ['queued', 'generating', 'validating', 'persisted'];
 const statusLabels: Record<string, string> = {
@@ -37,7 +47,9 @@ export default function NeoEducationClient() {
   const [initialId, setInitialId] = useState(''), [busy, setBusy] = useState(false), [message, setMessage] = useState(''), [intakeMessage, setIntakeMessage] = useState('');
   const [deleteConfirm, setDeleteConfirm] = useState(false), [withdrawConfirm, setWithdrawConfirm] = useState(false);
   const [method, setMethod] = useState<NeoEducationPaymentMethod>('single_purchase');
+  const [consentFor, setConsentFor] = useState(''), [consent, setConsent] = useState<ConsentForm>(emptyConsent);
   const saleEnabled = canStartNeoEducationPurchase();
+  const cardOnly = profiles.find(profile => profile.profileId === input.profileId)?.cardOnly === true;
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
     const id = query.get('orderId') || '';
@@ -87,8 +99,23 @@ export default function NeoEducationClient() {
       const data = await response.json();
       if (!isCurrentOwner()) return;
       setProfiles(data.ok && Array.isArray(data.profiles) ? data.profiles : []);
-      if (!data.ok || !data.profiles?.length) setIntakeMessage('동의와 정보주체 확인이 완료된 자녀 프로필이 아직 없어요. 지금은 아래의 일반 예시를 살펴볼 수 있어요.');
+      if (!data.ok || !data.profiles?.length) setIntakeMessage('저장된 프로필이 없어요. 꿀꿀운세 사주 화면에서 자녀의 생년월일을 프로필로 저장한 뒤 다시 확인해 주세요.');
     } catch { setIntakeMessage('프로필을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.'); }
+    finally { setBusy(false); }
+  }
+  async function submitConsent() {
+    if (busy || !consentFor) return;
+    setBusy(true); setIntakeMessage('');
+    try {
+      const result = await request('intake/consent', { profileId: consentFor, ...consent, nickname: consent.nickname.trim(), subjectEmail: consent.subjectEmail.trim() });
+      if (!isCurrentOwner()) return;
+      if (!result.ok) { setIntakeMessage(consentErrors[result.code] || '동의를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.'); return; }
+      setConsentFor(''); setConsent(emptyConsent);
+      setIntakeMessage(result.state === 'awaiting-subject' ? '자녀에게 동의 메일을 보냈어요. 자녀가 동의하면 이 화면에서 프로필을 다시 확인해 주세요.'
+        : result.state === 'awaiting-card' ? '동의를 받았어요. 만 14세 미만 자녀는 법정대리인 명의 카드로 결제하면 법정대리인 확인이 완료돼요.' : '이미 동의가 확인된 프로필이에요.');
+      await loadProfiles();
+      if (result.state !== 'awaiting-subject' && result.consentReceiptId) setInput(current => ({ ...current, profileId: result.profileId, consentReceiptId: result.consentReceiptId }));
+    } catch { setIntakeMessage('동의를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.'); }
     finally { setBusy(false); }
   }
   async function prepare() {
@@ -97,7 +124,8 @@ export default function NeoEducationClient() {
     setBusy(true);
     try {
       const result = await request('intake/prepare', input);
-      if (isCurrentOwner()) setIntakeMessage(result.ok ? '입력과 동의 상태를 확인했어요. 현재 신규 판매는 준비 중입니다.' : '개인정보 처리 근거를 확인하지 못해 개인화 상담을 진행할 수 없어요. 일반 예시를 이용해 주세요.');
+      if (isCurrentOwner()) setIntakeMessage(result.ok ? (saleEnabled ? (result.cardOnly ? '입력과 동의를 확인했어요. 만 14세 미만 자녀는 법정대리인 명의 카드 단건 결제로 신청해요.' : '입력과 동의를 확인했어요. 아래에서 결제 방식을 골라 주세요.') : '입력과 동의 상태를 확인했어요. 현재 신규 판매는 준비 중입니다.') : '개인정보 처리 근거를 확인하지 못해 개인화 상담을 진행할 수 없어요. 일반 예시를 이용해 주세요.');
+      if (isCurrentOwner() && result.ok && result.cardOnly) setMethod('single_purchase');
     } catch { setIntakeMessage('입력을 확인하지 못했어요. 잠시 후 다시 시도해 주세요.'); }
     finally { setBusy(false); }
   }
@@ -159,13 +187,24 @@ export default function NeoEducationClient() {
       <div className={styles.intakePanel}>
         {step === 0 ? <><h3>누구의 성장 기록을 펼칠까요?</h3><p>실명 대신 별명으로 구분합니다. 성인 구매자와 자녀의 개인정보 처리 근거는 각각 확인합니다.</p>
           {!auth.isAuthenticated ? <a className={styles.secondary} href={initialId ? '/login/?next=' + encodeURIComponent('/neo-education/?orderId=' + initialId + (returnPaymentId ? '&paymentId=' + returnPaymentId : '') + '#my-report') : '/login/?next=%2Fneo-education%2F'}>로그인하고 프로필 확인</a> : <button className={styles.secondary} disabled={busy} onClick={() => void loadProfiles()}>내 자녀 프로필 확인</button>}
-          <div className={styles.choices}>{profiles.map(profile => <label key={profile.profileId}><input type="radio" name="child" value={profile.profileId} disabled={!profile.personalizationAllowed} checked={input.profileId === profile.profileId} onChange={() => setInput({ ...input, profileId: profile.profileId, consentReceiptId: profile.consentReceiptId || '' })} /><span>{profile.nickname}{!profile.personalizationAllowed && <small>동의 확인 필요</small>}</span></label>)}</div>
-          <p className={styles.small}>법정대리인·정보주체 확인 체계를 준비하고 있어 새 자녀의 출생정보는 수집하지 않습니다. 주민등록번호나 가족관계 서류를 업로드하지 마세요.</p>
+          <div className={styles.choices}>{profiles.map(profile => <label key={profile.profileId}><input type="radio" name="child" value={profile.profileId} disabled={!profile.personalizationAllowed} checked={input.profileId === profile.profileId} onChange={() => { setInput({ ...input, profileId: profile.profileId, consentReceiptId: profile.consentReceiptId || '' }); if (profile.cardOnly) setMethod('single_purchase'); }} /><span>{profile.nickname}<small>{profileStatus[profile.status || ''] || '동의 필요'}</small></span></label>)}</div>
+          {profiles.some(profile => !profile.personalizationAllowed) && <div className={styles.actions}>{profiles.filter(profile => !profile.personalizationAllowed).map(profile => <button key={profile.profileId} className={styles.secondary} disabled={busy} onClick={() => { setConsentFor(profile.profileId); setConsent({ ...emptyConsent, nickname: profile.nickname.slice(0, 16) }); }}>{profile.nickname} {profile.status === 'awaiting-subject' ? '동의 메일 다시 보내기' : '동의하고 선택하기'}</button>)}</div>}
+          {consentFor && <fieldset className={styles.question}><legend>{NEO_EDUCATION_CONSENT_NOTICE.title}</legend>
+            <dl className={styles.small}>{NEO_EDUCATION_CONSENT_NOTICE.items.map(item => <div key={item.label}><dt><strong>{item.label}</strong></dt><dd>{item.text}</dd></div>)}</dl>
+            <label className={styles.selectLabel}>리포트에서 부를 별명 (실명 대신)<input value={consent.nickname} maxLength={16} onChange={event => setConsent({ ...consent, nickname: event.target.value })} /></label>
+            <label><input type="checkbox" checked={consent.agreeCollection} onChange={event => setConsent({ ...consent, agreeCollection: event.target.checked })} /> [필수] 자녀 개인정보 수집·이용에 동의합니다.</label>
+            <label><input type="checkbox" checked={consent.agreeOverseasTransfer} onChange={event => setConsent({ ...consent, agreeOverseasTransfer: event.target.checked })} /> [필수] 위 내용의 국외 이전(Google LLC, 미국)에 동의합니다.</label>
+            <label><input type="checkbox" checked={consent.declareLegalRepresentative} onChange={event => setConsent({ ...consent, declareLegalRepresentative: event.target.checked })} /> [필수] {NEO_EDUCATION_CONSENT_NOTICE.guardian[0]}</label>
+            <p className={styles.small}>{NEO_EDUCATION_CONSENT_NOTICE.guardian[1]} {NEO_EDUCATION_CONSENT_NOTICE.subject}</p>
+            <label className={styles.selectLabel}>자녀 본인의 이메일 (만 14세 이상일 때만)<input type="email" value={consent.subjectEmail} maxLength={254} autoComplete="off" onChange={event => setConsent({ ...consent, subjectEmail: event.target.value })} /></label>
+            <div className={styles.actions}><button className={styles.primary} disabled={busy || !consent.agreeCollection || !consent.agreeOverseasTransfer || !consent.declareLegalRepresentative || !consent.nickname.trim()} onClick={() => void submitConsent()}>동의하고 저장하기</button><button className={styles.secondary} onClick={() => { setConsentFor(''); setConsent(emptyConsent); }}>취소</button></div>
+          </fieldset>}
+          <p className={styles.small}>자녀 프로필은 꿀꿀운세 사주 화면에서 저장한 생년월일을 사용해요. 주민등록번호나 가족관계 서류는 받지 않으니 보내지 마세요.</p>
           <label className={styles.selectLabel}>학령<select value={input.schoolStage} onChange={event => setInput({ ...input, schoolStage: event.target.value })}><option value="">선택하지 않음</option>{(NEO_EDUCATION_SCHOOL_STAGES as Option[]).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
           <label className={styles.selectLabel}>출생 시간의 확실성<select value={input.birthTimeCertainty} onChange={event => setInput({ ...input, birthTimeCertainty: event.target.value })}>{(NEO_EDUCATION_BIRTH_TIME_OPTIONS as Option[]).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label><p className={styles.small}>시간을 모르거나 대략 알면 확인되지 않은 시주와 시기 판단은 제외합니다.</p>
         </> : <><h3>{step === 1 ? '아이가 즐거워한 순간을 떠올려 보세요' : '어떤 이야기를 함께 살펴볼까요?'}</h3><p>{questions.instruction || '아직 모른다면 건너뛰어도 괜찮습니다.'}</p>{groups.map(group => <div key={group}><p className={styles.groupLabel}>{group === 'childExpressions' ? '아이가 직접 말한 내용' : group === 'parentObservations' ? '부모가 관찰한 내용' : '부모의 질문 · 아이의 희망과 구분해요'}</p>{questions.groups[group].map(question => <fieldset className={styles.question} key={question.id}><legend>{question.label}</legend><div className={styles.choices}>{question.options.map(option => <label key={option.value}><input type="radio" name={`${group}-${question.id}`} checked={input[group][question.id] === option.value} onChange={() => setInput({ ...input, [group]: { ...input[group], [question.id]: option.value } })} /><span>{option.label}</span></label>)}</div></fieldset>)}</div>)}</>}
         <div className={styles.actions}>{step > 0 && <button className={styles.secondary} onClick={() => setStep(step - 1)}>이전</button>}{step < 2 ? <button className={styles.primary} onClick={() => setStep(step + 1)}>다음</button> : <button className={styles.primary} disabled={busy} onClick={() => void prepare()}>입력·동의 상태 확인하기</button>}<a href="#sample">입력 없이 일반 예시 보기</a></div>
-        <p role="status">{busy ? '확인하고 있어요.' : intakeMessage}</p>{step === 2 && <><p>{SAME_DAY_NOTICE}</p><label className={styles.selectLabel}>결제 방식<select value={method} onChange={event => setMethod(event.target.value as NeoEducationPaymentMethod)}><option value="single_purchase">단건 결제</option><option value="membership_pass">이용권</option><option value="moonlight_stone">월정석</option></select></label><p className={styles.small}>이용권·월정석 적용 여부와 차감량은 기존 서버 정책으로 확인합니다.{!saleEnabled && ' 새 개인화 상담은 판매 준비 중입니다.'}</p><button className={styles.primary} disabled={!saleEnabled || busy || !input.profileId || !input.schoolStage} onClick={() => void checkout()}>{saleEnabled ? '주문 조건 확인하고 결제하기' : '신규 판매 준비 중'}</button></>}
+        <p role="status">{busy ? '확인하고 있어요.' : intakeMessage}</p>{step === 2 && <><p>{SAME_DAY_NOTICE}</p><label className={styles.selectLabel}>결제 방식<select value={method} onChange={event => setMethod(event.target.value as NeoEducationPaymentMethod)}><option value="single_purchase">{cardOnly ? '카드 단건 결제' : '단건 결제'}</option>{!cardOnly && <><option value="membership_pass">이용권</option><option value="moonlight_stone">월정석</option></>}</select></label><p className={styles.small}>{cardOnly ? '만 14세 미만 자녀는 법정대리인 명의 카드 결제로 법정대리인 동의를 확인해요(개인정보 보호법 시행령 제17조의2).' : '이용권·월정석 적용 여부와 차감량은 기존 서버 정책으로 확인합니다.'}{!saleEnabled && ' 새 개인화 상담은 판매 준비 중입니다.'}</p><button className={styles.primary} disabled={!saleEnabled || busy || !input.profileId || !input.schoolStage} onClick={() => void checkout()}>{saleEnabled ? '주문 조건 확인하고 결제하기' : '신규 판매 준비 중'}</button></>}
         {input.consentReceiptId && <div className={styles.actions}>{withdrawConfirm ? <><p>동의를 철회하면 개인화 처리와 결과 접근이 중단됩니다. 필요한 거래 기록과 환급 처리는 별도로 확인합니다.</p><button disabled={busy} onClick={() => void revoke()}>동의 철회하기</button><button onClick={() => setWithdrawConfirm(false)}>돌아가기</button></> : <button onClick={() => setWithdrawConfirm(true)}>이 자녀의 동의·권리 관리</button>}</div>}
       </div>
     </section>

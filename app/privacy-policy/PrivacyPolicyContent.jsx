@@ -7,6 +7,7 @@
  * — PRIVACY_POLICY_SECTIONS는 목차(policy-doc__toc)와 본문이 공유한다. 여기만 고치면 둘 다 따라온다.
  */
 import Link from "next/link";
+import { NEO_EDUCATION_POLICY } from "../../lib/neo-education/policy.mjs";
 import { OPERATOR_NAME, SUPPORT_EMAIL, SUPPORT_MAILTO } from "../../lib/site-policy-config";
 
 // 🔴 worker/routes/auth.js 의 AUTH_PRIVACY_VERSION 과 **같은 값이어야 한다**(수동 동기화).
@@ -321,11 +322,19 @@ export default function PrivacyPolicyContent() {
         시행일: {PRIVACY_POLICY_EFFECTIVE_DATE} / Effective Date: {PRIVACY_POLICY_EFFECTIVE_DATE}
       </p>
 
-      <aside className="policy-doc__note" aria-label="신규 상품 개인정보 처리 준비 안내">
-        <strong>네오의 별빛 진로 지도 · 개인정보 처리 준비 중</strong>
-        <p>현재 이 상품을 위한 미성년 자녀 정보의 신규 수집·개인화 처리와 판매는 시작하지 않습니다. 자녀별 연령·동의 확인, 외부 처리 조건과 보관기간의 검토가 끝나기 전까지 일반 예시만 제공하며, 아래 현행 방침을 부속정책 초안으로 대체하지 않습니다.</p>
-        <Link href="/neo-education/policy/">자녀 정보 처리 부속정책 초안 보기</Link>
-      </aside>
+      {NEO_EDUCATION_POLICY.status === "effective" ? (
+        <aside className="policy-doc__note" aria-label="자녀 개인정보 처리 안내">
+          <strong>네오의 별빛 진로 지도 · 자녀 개인정보 처리</strong>
+          <p>만 14세 미만 자녀는 법정대리인의 동의를 받고 법정대리인 명의 카드 결제로 확인하며(개인정보 보호법 시행령 제17조의2), 만 14세 이상 자녀는 본인에게 이메일 링크로 직접 동의를 받습니다. 자녀 별명, 저장된 프로필의 생년월일·출생 시각·성별·출생지, 학령, 선택형 응답을 리포트 작성에 이용합니다. Google LLC(미국) Gemini API에는 계산된 명리 근거와 선택 응답만 보내며 이름·생년월일시는 보내지 않습니다. 입력 원문은 결과 제공 후 30일에 최소화하고 동의 기록은 5년간 보관합니다. 동의 철회·열람·삭제는 상품 화면과 고객센터에서 요청할 수 있습니다.</p>
+          <Link href="/neo-education/policy/">자녀 정보 처리 부속정책 보기</Link>
+        </aside>
+      ) : (
+        <aside className="policy-doc__note" aria-label="신규 상품 개인정보 처리 준비 안내">
+          <strong>네오의 별빛 진로 지도 · 개인정보 처리 준비 중</strong>
+          <p>현재 이 상품을 위한 미성년 자녀 정보의 신규 수집·개인화 처리와 판매는 시작하지 않습니다. 자녀별 연령·동의 확인, 외부 처리 조건과 보관기간의 검토가 끝나기 전까지 일반 예시만 제공하며, 아래 현행 방침을 부속정책 초안으로 대체하지 않습니다.</p>
+          <Link href="/neo-education/policy/">자녀 정보 처리 부속정책 초안 보기</Link>
+        </aside>
+      )}
 
       {PRIVACY_POLICY_SECTIONS.map((section) => (
         <section key={section.id} id={section.id} className="policy-embed-section">

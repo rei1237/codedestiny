@@ -15,10 +15,21 @@ export { NeoEducationOrder, neoEducationIdentity, neoEducationOrderId, neoEducat
 export const isNeoEducationProduct = value => value === PRODUCT.key;
 const methods = ['single_purchase', 'membership_pass', 'moonlight_stone'];
 export const neoEducationPrivacy = (db, deps = {}) => deps.privacyDependencies || createNeoEducationPrivacyDependencies(db);
-export async function assertNeoEducationOrderConsent(db, row, now, deps = {}) {
+/** Reopening a delivered result: its own bound receipt must still exist and not be withdrawn or deleted.
+ * Re-consent, a later age band or the consent record period never hides a purchased result. */
+export async function assertNeoEducationDeliveredConsent(db, row, deps = {}) {
+  if (deps.assertConsent) return assertNeoEducationOrderConsent(db, row, new Date(), deps);
+  const receipt = await neoEducationPrivacy(db, deps).loadConsentReceipt({ userId: String(row.userId), receiptId: row.consent?.receiptId });
+  if (!receipt || receipt.subjectId !== row.subject?.subjectId || receipt.revokedAt || receipt.deletedAt
+    || !['verified', 'superseded'].includes(receipt.status))
+    throw Object.assign(new Error('NEO_EDUCATION_CONSENT_REQUIRED'), { code: 'NEO_EDUCATION_CONSENT_REQUIRED' });
+  return { ok: true };
+}
+// allowAwaitingCard is only for steps before payment. Generation, release and reading always need a verified receipt.
+export async function assertNeoEducationOrderConsent(db, row, now, deps = {}, { allowAwaitingCard = false } = {}) {
   const check = await (deps.assertConsent || assertNeoEducationProcessingAllowed)({ userId: String(row.userId),
     subjectId: row.subject?.subjectId, receiptId: row.consent?.receiptId, expectedRevision: row.consent?.revision,
-    now, dependencies: neoEducationPrivacy(db, deps) });
+    now, dependencies: neoEducationPrivacy(db, deps), allowAwaitingCard });
   if (!check?.ok) throw Object.assign(new Error('NEO_EDUCATION_CONSENT_REQUIRED'), { code: 'NEO_EDUCATION_CONSENT_REQUIRED' });
   return check;
 }
@@ -28,8 +39,11 @@ export async function prepareNeoEducationIntent(db, owner, input, method, policy
   if (!methods.includes(method)) throw paymentError('INVALID_REQUEST', '결제 수단을 확인해 주세요.');
   return db.transaction(async tx => {
     const prepared = await (deps.prepareIntake || prepareNeoEducationIntake)({ userId: String(owner), input, now,
-      dependencies: neoEducationPrivacy(tx, deps) });
+      dependencies: neoEducationPrivacy(tx, deps), allowAwaitingCard: true });
     if (!prepared?.ok) throw paymentError('INVALID_REQUEST', '프로필과 정보주체의 동의 확인이 필요해요.');
+    // 시행령 제17조의2 제1항 제2호: an unconfirmed under-14 consent is confirmed by the legal representative's card.
+    if (prepared.awaitingCard && method !== 'single_purchase')
+      throw paymentError('INVALID_REQUEST', '만 14세 미만 자녀는 법정대리인 확인을 위해 카드 단건 결제로만 신청할 수 있어요.');
     const { subject, consent, intake } = prepared;
     const snapshot = (deps.buildContext || buildNeoEducationContext)(prepared.birthProfile,
       { asOf: now.toISOString(), birthTimeCertainty: intake.birthTimeCertainty });
@@ -43,7 +57,7 @@ export async function prepareNeoEducationIntent(db, owner, input, method, policy
       b => b.toString(16).padStart(2, '0')).join('');
     const row = { ...neoEducationIdentity(owner, id), id, featureKey: PRODUCT.key, status: 'awaiting_payment',
       subject, consent, purchase: quote, input: { intake, snapshot }, createdAt: now, updatedAt: now };
-    await assertNeoEducationOrderConsent(tx, row, now, deps);
+    await assertNeoEducationOrderConsent(tx, row, now, deps, { allowAwaitingCard: true });
     await tx.insertOne(NeoEducationOrder, row);
     return { id, orderId: id, quote };
   });
@@ -62,7 +76,9 @@ export async function assertNeoEducationCheckout(db, { userId, requestId, produc
   if (await db.findOne(Payment, { userId: row.userId, featureKey: PRODUCT.key, requestId: row.id,
     status: { $in: neoEducationPaidStatuses } }))
     throw paymentError('ORDER_NOT_CONFIRMABLE', '결제된 주문을 확인하고 있어요. 같은 주문의 상태를 다시 확인해 주세요.');
-  await assertNeoEducationOrderConsent(db, row, deps.now?.() || new Date(), deps);
+  const consent = await assertNeoEducationOrderConsent(db, row, deps.now?.() || new Date(), deps, { allowAwaitingCard: true });
+  if (consent.awaitingCard && paymentMethod !== 'card_general')
+    throw paymentError('INVALID_REQUEST', '만 14세 미만 자녀는 법정대리인 확인을 위해 카드 결제만 선택할 수 있어요.');
   return row.purchase;
 }
 

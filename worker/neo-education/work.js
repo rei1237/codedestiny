@@ -5,8 +5,9 @@ import { createPaymentContext, withPaymentDb } from '../payments/db.js';
 import { findPassUsageEvidence } from '../payments/passes.js';
 import { findMoonstoneSpendEvidence } from '../lib/moonstone-spend-proof.js';
 import { NeoEducationOrder, neoEducationIdentity, neoEducationOrderId, neoEducationPaidStatuses,
-  readNeoEducationDirectProof, assertNeoEducationOrderConsent } from './billing.js';
+  readNeoEducationDirectProof, assertNeoEducationOrderConsent, assertNeoEducationDeliveredConsent } from './billing.js';
 import { generateNeoEducationReport, isSavedNeoEducationReport, sealNeoEducationReport } from './generation.ts';
+import { issueNeoEducationCardConsent } from './consent-issue.js';
 
 // RETRY_MS matches the shared consultation queue retry delay.
 const AUTO_ATTEMPTS = 2, MAX_ATTEMPTS = 3, RETRY_MS = 180000, LEASE_MS = 600000;
@@ -70,11 +71,17 @@ async function attachFunding(db, row, now, deps) {
   if (!proof) return row;
   const confirmedAt = row.purchase?.deliveryRule === SAME_DAY_DELIVERY
     ? proof.payment?.paidAt || proof.pass?.createdAt || proof.monthly?.settledAt || now : now;
-  const cancelled = ['cancelled_unpaid', 'consent_withdrawn'].includes(row.status);
+  // Under 14: the confirmed card payment is the legal representative's verification. Without it no generation
+  // starts and the original payment is returned through the normal refund path.
+  const withdrawn = ['cancelled_unpaid', 'consent_withdrawn'].includes(row.status);
+  const unverified = !withdrawn && row.subject?.ageBand === 'under-14'
+    && !await (deps.issueCardConsent || issueNeoEducationCardConsent)(db, row, proof, now);
+  const cancelled = withdrawn || unverified;
   const attached = await db.findOneAndUpdate(NeoEducationOrder, { ...scoped(row.userId, row.id), status: row.status },
     { $set: { status: cancelled ? 'refund_pending' : 'queued', payment: { ref: proof.ref, confirmedAt },
       ...consultationDeliveryFields(row.purchase?.deliveryRule, confirmedAt),
-      generation: { state: cancelled ? 'cancelled' : 'queued', attempts: 0, nextAt: now }, updatedAt: now,
+      generation: { state: cancelled ? 'cancelled' : 'queued', attempts: 0, nextAt: now,
+        ...(unverified ? { failure: 'consent' } : {}) }, updatedAt: now,
       ...(cancelled ? { cancellation: refundReservation(proof, now) } : {}) } }, { returnDocument: 'after' });
   if (attached && proof.payment) await db.updateOne(Payment, { _id: proof.payment._id }, { $set: { 'metadata.neoEducationLinkedAt': now } });
   return attached || await db.findOne(NeoEducationOrder, scoped(row.userId, row.id));
@@ -288,7 +295,7 @@ export function createNeoEducationOrderService(env, deps = {}) {
         const row = await tx.findOne(NeoEducationOrder, scoped(owner, id));
         if (!row) return bad(404, 'NOT_FOUND');
         if (row.status !== 'completed' || row.delivery?.state !== 'available') return ok(stateOf(row));
-        await assertNeoEducationOrderConsent(tx, row, clock(deps), deps);
+        await assertNeoEducationDeliveredConsent(tx, row, deps);
         if (!await readNeoEducationFunding(tx, row, deps) || !savedReport(row, deps)) return bad(403, 'RESULT_REVOKED');
         const at = clock(deps);
         const current = await tx.findOneAndUpdate(NeoEducationOrder, { ...scoped(owner, id), status: 'completed',
