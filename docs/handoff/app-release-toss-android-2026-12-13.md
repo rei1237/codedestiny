@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-13
-next: 사람 작업 대기 — Play Console 에서 마지막 versionCode 확인(64 가 아니면 재빌드), 토스 콘솔 업로드·QR·검토 요청, Play 내부 업로드. 아래 "남은 사람 작업" 참고
+next: 사용자 — ego-browser 스페이스 3 의 p2 탭에서 토스 비즈니스 로그인 → 에이전트가 .ait 업로드·QR 캡처. Play 내부 초안(1.0.64)은 '저장 및 출시' 직전에서 대기. 아래 "남은 사람 작업" 참고
 ---
 
 # 앱인토스·안드로이드 일괄 출시 인수인계 (2026-12-13)
@@ -30,21 +30,32 @@ next: 사람 작업 대기 — Play Console 에서 마지막 versionCode 확인(
 - [ ] 1. 앱인토스 .ait 빌드·검증 → 콘솔 업로드 → QR 테스트 → 검토 요청
   - [x] 로컬 typecheck·test(1826/1826)·build, launch:status(판매 false) 확인
   - [x] Linux 공식 .ait (PR CI dispatch full_ci+toss_artifact, run 49037760483 success, verify:release-bundle 통과)
-  - [ ] 콘솔 업로드 → QR 테스트 → 검토 요청 (사용자 로그인 브라우저 필요)
+  - [x] 업로드 직전 .ait SHA256 재계산 일치(fe9c36fa…9329, 2026-12-13)
+  - [ ] 콘솔 업로드 → QR 테스트 → 검토 요청 — **토스 비즈니스 로그인 필요로 정지**(2026-12-13, 콘솔 URL 이 business.toss.im/account/sign-in 으로 이동. 업로드 전)
 - [ ] 2. 안드로이드 versionCode 확인 → sync → bundleRelease → 실기기 → Play 내부 → 프로덕션 단계적
   - [x] android-release-check -RequireSigning OK, mobile:android:sync(자산 grep: subgrid·cdInstallFloat 있음, 스테이징 메타 없음), bundleRelease 성공, 서명 jar verified·인증서 1.0.63 과 동일
-  - [ ] Play Console 에서 마지막 versionCode 확인 (기록상 최고 63 → 64 로 빌드함)
+  - [x] Play Console 에서 마지막 versionCode 확인 — 실측 최고 **63**(앱 번들 탐색기 26개 버전, 64·65·100 검색 0건). 트랙: 프로덕션 1.0.61(100%), 내부 1.0.63, 비공개·공개 테스트 미사용 → 64 사용 가능
   - [ ] 실기기/에뮬레이터 release 실행 (adb 기기 0대, bundletool 없음 — 미실행)
-  - [ ] Play 내부 테스트 업로드 → 사용자 기기 확인 → 프로덕션 20%
+  - [x] Play 내부 테스트 업로드(초안 release 21 저장, '저장 및 출시' 미클릭)
+  - [ ] 내부 출시('저장 및 출시') → 사용자 기기 확인 → 프로덕션 20%
 - [ ] 3. 기록 채우기, 워크트리 배수, 이 문서 status: done
 
 ## 기록 (2026-12-13 서브 세션)
 - 기준 SHA: 2a71fc1583d23c77e5ceb85c430ac83a2a21d2dd (main PR CI success). 워크트리 D:\Development\codedestiny-worktrees\app-release-20261213-062927 (wt/app-release-20261213-062927). 콘솔 단계가 남아 워크트리를 유지한다.
 - 토스 .ait(제출용 Linux): D:/Development/releases/codedestiny/toss-2a71fc1583/ai-saju-studio.ait, 85,741,417 B, 해제 99,037,406 B(한도 100,000,000 — 여유 약 0.96MB), SHA256 fe9c36fae21d0311a9e3fc59defc74d58f00337d175c01b31141fd300d5c9329, deploymentId 01a26c88-1eb6-7ad3-91f1-9fa15de24c31, CI run 49037760483 (아티팩트 보존 1일 — 로컬 사본이 정본). 검토 요청 시각/상태: 미진행.
 - 로컬 Windows .ait 는 Windows 경로 2063개로 verify:release-bundle 실패(예상된 동작) — 제출 금지. 워크트리 apps/toss/ai-saju-studio.ait(deploymentId 01a26c2c-…)는 버린다.
-- 안드로이드: versionCode 64 / versionName 1.0.64 (빌드 셸 환경 변수로만 지정, release-signing.properties 는 41/1.0.41 그대로·미수정). AAB D:/Development/releases/codedestiny/1.0.64/codedestiny-1.0.64-production.aab, 397,174,409 B, SHA256 b7e231f6552eb264af7d22ca687013015227c4c28bdcebed8b009247c994fe3f, mapping.txt 같은 폴더. 트랙/비율: 미업로드.
+- 안드로이드: versionCode 64 / versionName 1.0.64 (빌드 셸 환경 변수로만 지정, release-signing.properties 는 41/1.0.41 그대로·미수정). AAB D:/Development/releases/codedestiny/1.0.64/codedestiny-1.0.64-production.aab, 397,174,409 B, SHA256 b7e231f6552eb264af7d22ca687013015227c4c28bdcebed8b009247c994fe3f, mapping.txt 같은 폴더. 트랙/비율: 내부 테스트 초안 업로드됨(미출시, 아래 Play 콘솔 기록).
 - 용량: 1.0.63(340,684,163 B) 대비 +56MB. 비압축 기준 assets/yeongnyangi +29.6MB, images/consultation-rooms +7.7MB, images/story-comics +7.2MB, assets/fonts +5.1MB 등 11-23 이후 추가 콘텐츠. 네이티브 코드·Capacitor(8.4.3) 변경 없음(1.0.63 소스 6a76d36fce 대비 build.gradle 버전 검증만).
 - 운영 웹 배포 필요 여부: 미판정(앱은 운영 서버 API 를 쓴다 — 새 앱 화면이 아직 운영에 없는 엔드포인트를 쓰는지 3단계에서 확인).
+
+## Play 콘솔 기록 (2026-12-13 서브 세션, 실측)
+- 초안: 내부 테스트 트랙 4701642016388647854, release 21 (`.../tracks/4701642016388647854/releases/21/review`). 출시명 `1.0.64 · 대표 상담 정리`, 출시 노트 ko-KR 1개 언어 "대표 상담 목록을 더 보기 좋게 정리했어요. 홈 화면 바로가기 안내를 새로 단장했어요."(15개 언어 템플릿 중 ko-KR 만 남김). '임시보관함에 저장' → "저장되었습니다. 이제 게시하기 전에 출시 버전을 미리 볼 수 있습니다."
+- 미리보기 화면 메시지: "출시 준비됨", 오류·경고 없음. 하단 "변경사항이 Google Play에 즉시 게시됩니다." + 버튼 **'저장 및 출시'**(문서의 '내부 테스트 출시 시작'에 해당) — 누르지 않음.
+- 용량: 신규 설치 크기 394MB(이전 출시 대비 +56.3MB), 다운로드 시간 3분 34초(+30초). 용량 거부·경고 없음.
+- 번들 행: 64 (1.0.64), API 24 이상, 타겟 SDK 36, 화면 레이아웃 4, ABI 전체, 필수 기능 1, "개선사항 4개 중 2개 활성 상태". 1.0.63 은 API 28 이상이었다 — 1.0.63 이 스테이징 테스트 빌드라 `app/build.gradle:70` 의 `isStagingTestBuild ? 28 : minSdkVersion(24)` 분기를 탔기 때문. 그래서 지원 기기 "새롭게 지원" 전화 +2,732·태블릿 +704·TV +1, "더 이상 지원되지 않음" 0.
+- mapping: AAB 에 `BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map` 이 내장되어 있고 콘솔도 "이 app bundle에는 ReTrace 매핑 파일이 첨부되어 있습니다"로 표시. 내장본 SHA256 = mapping.txt SHA256 = 462ff57176ba74943928ef6138984dd3618f8ff2ab5b76f45c86a0ecaeedaa45 → 별도 업로드 불필요(하지 않음).
+- 기존 콘솔 발견 항목(1.0.61 기준, 이번 변경과 무관·보고만): Android 15 더 넓은 화면(edge-to-edge) 인셋 처리 권고, 지원 중단 API 사용 경고, Play Integrity 선택적 확인 결과 권고.
+- ego-browser 에서 Play 콘솔 Page.captureScreenshot 이 2회 시간 초과 → 미리보기 화면 캡처 없음(텍스트로 기록).
 
 ## 함정 (이번 실측)
 - 워크트리 스크립트가 연결하는 루트 node_modules 는 낡았다(main 잠금과 60개 패키지 불일치, next 15.5.15 vs 15.5.29). 정션을 cmd rmdir 로 끊고 워크트리에서 npm ci 했다. apps/toss/node_modules 는 잠금과 일치해 루트로 정션 연결.
@@ -53,6 +64,6 @@ next: 사람 작업 대기 — Play Console 에서 마지막 versionCode 확인(
 - 2026-11-22 사용자 제한 "모든 서비스의 이식과 필요한 운영 검증이 끝나기 전에는 공개 출시하지 마"(launch:status publicReleaseAuthorization=requires_final_approval…)와 12-13 승인(검토 요청까지)의 관계: 검토 요청은 승인 범위, 콘솔 '출시'(공개) 버튼은 별도 확인.
 
 ## 남은 사람 작업
-1. Play Console(앱 4971977067602742831) '앱 번들 탐색기'에서 마지막 versionCode 확인. 63 이하면 1.0.64 AAB 그대로 사용, 64 이상이 이미 있으면 그 값+1 을 알려 주면 같은 워크트리에서 환경 변수로 재빌드한다.
-2. 토스 개발자 콘솔(워크스페이스 21957, 앱 ai-saju-studio) 로그인 → 위 Linux .ait 업로드 → QR 테스트(첫 화면·대표 상담·무료 운세·보관함, 결제 버튼 누르지 않기) → 검토 요청 직전 화면 보고 후 요청.
-3. Play 내부 테스트에 1.0.64 AAB + mapping.txt 업로드 → 기기 확인 → 프로덕션 20% 단계적(출시 직전 화면 보고).
+1. ~~Play versionCode 확인~~ 완료(최고 63, 64 사용).
+2. 토스 개발자 콘솔(워크스페이스 21957, 앱 ai-saju-studio) 로그인(**사용자**: ego-browser 스페이스 3 의 p2 탭이 토스 비즈니스 로그인 화면에 있다. 로그인 후 에이전트가 takeOverTaskSpace(3) 로 이어받는다) → 버전 이름 제안 `20261213-1`(직전 형식 `20261123-22`) → 위 Linux .ait 업로드 → QR 테스트(첫 화면·대표 상담·무료 운세·보관함, 결제 버튼 누르지 않기) → 검토 요청 직전 화면 보고 후 요청.
+3. Play 내부 테스트: 초안 업로드 완료. 스페이스 3 의 p1 탭이 미리보기 화면('저장 및 출시' 직전). 출시 확인 후 '저장 및 출시' → 사용자 기기 확인 → 프로덕션 20% 단계적(출시 직전 화면 보고).
