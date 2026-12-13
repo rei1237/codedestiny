@@ -1,11 +1,12 @@
 import Link from "next/link";
+import TeaComic from "./TeaComic";
 import GuideCta from "../../components/GuideCta";
 import { GUIDE_CTA_TARGETS } from "../../components/guide-cta-targets";
 import { generatePageMetadata } from "../../../lib/generate-page-metadata";
 
 const TEN_GODS_GUIDE_TEXT_TRANSLATIONS = {
   ko: {
-    metaTitle: "십성 해석 가이드 | 꿀꿀 운세",
+    metaTitle: "십성 해석 가이드와 음양오행 웹툰 | 꿀꿀 운세",
     observe: "십성이 살피는 것",
     inputs: "필요한 입력값",
     useCases: "어떤 때 참고하면 좋은가",
@@ -26,7 +27,7 @@ export function generateMetadata() {
     path: "/saju/ten-gods",
     title: tenGodsGuideText("metaTitle"),
     description:
-      "사주 십성이 관계, 일, 책임, 표현 방식을 어떻게 비추는지와 입력값, 해석 흐름, 샘플 리딩, 주의사항을 안내합니다.",
+      "영냥이와 연이의 웹툰으로 갑목 일간과 음양오행의 관계를 따라가며 비견부터 정인까지 십성의 특징과 해석 방법을 배워 보세요.",
     keywords: ["십성", "사주 십성", "비견", "식상", "재성", "관성", "인성", "꿀꿀운세"],
   });
 }
@@ -72,11 +73,14 @@ export default function SajuTenGodsPage() {
         <p className="cd-main-intro">
           십성은 사주에서 사람과 일, 표현과 책임, 관계 안에서 반복되는 역할을 읽는 언어입니다. 꿀꿀운세는 십성을 성격을 고정하는 라벨로 보지 않고, 삶의 장면마다 어떤 힘이 자연스럽게 드러나는지 살피는 상담형 기준으로 풉니다.
         </p>
+        <Link className="cd-chip" href="/saju/ten-gods/#webtoon">십성 웹툰 읽기</Link>
       </header>
+
+      <TeaComic />
 
       <section className="cd-card-grid">
         <article className="cd-card">
-          <h2>{tenGodsGuideText("observe")}</h2>
+          <h2 id="guide" style={{ scrollMarginTop: "6rem" }}>{tenGodsGuideText("observe")}</h2>
           <p>
             십성은 일간과 다른 글자의 관계에서 생겨납니다. 비견과 겁재는 자기 힘과 동료성, 식신과 상관은 표현과 창작, 편재와 정재는 현실 감각과 관리, 편관과 정관은 규칙과 책임, 편인과 정인은 배움과 보호를 비춥니다.
           </p>
