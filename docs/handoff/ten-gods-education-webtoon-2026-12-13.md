@@ -13,8 +13,8 @@ next: neosaju 블로그의 십성 글을 실제로 열어 출처와 설명을 �
 ## 지금 상태
 
 - 교육 웹툰은 출처 조사, 콘티, 이미지 생성, 게시가 모두 시작 전이다.
-- 기준 브랜치는 `origin/main`이다. 이 문서를 만들 때 선행 변경은 `61b016d6d36458b7151b3e754d14572c23afdff0`까지 올라갔다.
-- 선행 작업은 영냥이 시즌 1의 1~5화를 내리고 6·7화 예약과 원고를 제거했으며, 라이트 노벨 1화에서 영냥이를 다 자란 흰 고양이로 묘사했다. 이 작업의 운영 반영은 [운영 배포 런](https://github.com/rei1237/codedestiny/actions/runs/49099414803)과 [시즌 1 공개 주소](https://code-destiny.com/yeongnyangi/season-1/)에서 확인한다.
+- 기준 브랜치는 `origin/main`이다. 이 문서를 만들 때 선행 변경은 `7fe1eec076c85c97164c112e1a79bf3213706ec4`까지 올라갔다.
+- 선행 작업은 영냥이 시즌 1의 1~5화를 내리고 6·7화 예약과 원고를 제거했으며, 라이트 노벨 1화에서 영냥이를 다 자란 흰 고양이로 묘사했다. 이 작업의 운영 반영은 [운영 배포 런](https://github.com/rei1237/codedestiny/actions/runs/49101217273)과 [시즌 1 공개 주소](https://code-destiny.com/yeongnyangi/season-1/)에서 확인한다.
 - 선행 세션의 워크트리는 `C:/Users/user/.codex/worktrees/retire-yeongnyangi-webtoon/code-destiny`다. 교육 웹툰 작업에는 최신 main을 기준으로 새 작업 디렉터리를 확보한다.
 
 ## 승인 상태
