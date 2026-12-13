@@ -13,7 +13,7 @@ jobs:
       CLOUDFLARE_CACHE_PURGE_TOKEN: ${{ secrets.CLOUDFLARE_CACHE_PURGE_TOKEN }}
       CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
     steps:
-      - name: Purge only the retired serial and image prefixes
+      - name: Purge exact retired page and image URLs
         shell: bash
         run: |
           python3 - <<'PY'
@@ -23,28 +23,33 @@ jobs:
           from urllib.request import Request, urlopen
 
           host = "code-destiny.com"
-          prefixes = [
-              f"{host}/yeongnyangi/season-1/",
-              f"{host}/images/webtoons/yeoni-prologue/",
-              f"{host}/assets/yeongnyangi/season-1/",
-          ]
+          public_paths = []
+          for slug in ["prologue", *[f"ep{number}" for number in range(2, 8)]]:
+              root = f"/yeongnyangi/season-1/{slug}"
+              public_paths.extend([root, f"{root}/", f"{root}.html", f"{root}/index.html"])
+          image_dirs = [("/images/webtoons/yeoni-prologue", 18)]
+          for episode, count in enumerate([20, 19, 20, 20, 19, 17], start=2):
+              image_dirs.append((f"/assets/yeongnyangi/season-1/ep{episode}", count))
+          for directory, count in image_dirs:
+              for page in range(1, count + 1):
+                  for width in [720, 1122]:
+                      for extension in ["avif", "webp"]:
+                          public_paths.append(f"{directory}/{page:02}-{width}.{extension}")
           endpoint = f"https://api.cloudflare.com/client/v4/zones/{os.environ['CLOUDFLARE_ZONE_ID']}/purge_cache"
-          request = Request(
-              endpoint,
-              data=json.dumps({"prefixes": prefixes}).encode(),
-              headers={
-                  "Authorization": f"Bearer {os.environ['CLOUDFLARE_CACHE_PURGE_TOKEN']}",
-                  "Content-Type": "application/json",
-              },
-              method="POST",
-          )
-          try:
-              with urlopen(request, timeout=25) as response:
-                  result = json.load(response)
-          except HTTPError as error:
-              details = json.load(error)
-              raise SystemExit(f"Cloudflare rejected the scoped purge: HTTP {error.code}, API errors {[item.get('code') for item in details.get('errors', [])]}")
-          if not result.get("success"):
-              raise SystemExit(f"Cloudflare did not confirm the purge: {[item.get('code') for item in result.get('errors', [])]}")
-          print(f"Cloudflare confirmed purge of {len(prefixes)} retired webtoon prefixes.")
+          headers = {
+              "Authorization": f"Bearer {os.environ['CLOUDFLARE_CACHE_PURGE_TOKEN']}",
+              "Content-Type": "application/json",
+          }
+          for index in range(0, len(public_paths), 30):
+              files = [f"https://{host}{path}" for path in public_paths[index:index + 30]]
+              request = Request(endpoint, data=json.dumps({"files": files}).encode(), headers=headers, method="POST")
+              try:
+                  with urlopen(request, timeout=20) as response:
+                      result = json.load(response)
+              except HTTPError as error:
+                  details = json.load(error)
+                  raise SystemExit(f"Cloudflare rejected scoped batch {index // 30 + 1}: HTTP {error.code}, API errors {[item.get('code') for item in details.get('errors', [])]}")
+              if not result.get("success"):
+                  raise SystemExit(f"Cloudflare did not confirm batch {index // 30 + 1}")
+          print(f"Cloudflare confirmed purge of {len(public_paths)} retired webtoon URLs.")
           PY
