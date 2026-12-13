@@ -2306,7 +2306,7 @@ function __cdEnsureSajuCoreLoaded() {
     '/js/core/saju/modalProfileState.js?v=build-70bc2c91ff63',
     '/js/core/saju/reportDashboard.js?v=build-21e2a9a7819a',
     '/js/saju-engine-continuation.js?v=build-f4d87e14c1c7',
-    '/js/entertain-engine.js?v=build-59f95bf8647d',
+    '/js/entertain-engine.js?v=build-b70fe305c3dd',
     /* 체인은 순차 reduce라 앞에 끼우면 이 파일의 실패가 뒤쪽 전체를 죽인다 — 신규 카드 스크립트는 맨 뒤에 둔다. */
     '/js/core/saju/dopamineResult.js?v=build-29e89ecdad4c',
     '/js/core/saju/manse-view.js?v=build-df1c517dfc8d'
