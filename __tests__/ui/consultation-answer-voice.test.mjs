@@ -82,3 +82,12 @@ test('different topics and questions keep their own facts under one lens', () =>
   assert.notEqual(work.userPrompt, love.userPrompt);
   assert.equal(lensOf(work.systemPrompt), lensOf(love.systemPrompt));
 });
+
+test('현재 한국어 상담은 기질의 쓰임을 설명하고 이전 버전의 조언은 보존한다', () => {
+  const options = { master: 'yeoni', locale: 'ko' };
+  const current = answerVoiceBlock(ANSWER_VOICE_VERSION, options);
+  assert.match(current, /힘이 될 때와 부담이 될 때/);
+  assert.match(current, /상대의 의사도 존중/);
+  assert.doesNotMatch(current, /오늘 할 수 있는 작고 안전한 첫걸음/);
+  assert.match(answerVoiceBlock('answer-voice-v3', options), /오늘 할 수 있는 작고 안전한 첫걸음/);
+});

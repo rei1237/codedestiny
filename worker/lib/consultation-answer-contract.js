@@ -47,7 +47,7 @@ const RULES_KO = [
   `[질문 직답 상담 계약 ${LEGACY_ANSWER_VOICE_VERSION}]`,
   '- 이 프롬프트의 출력 형식·JSON 키·섹션 구성·분량 지시가 이 계약보다 우선한다. 이 계약은 각 부분 안에서 무엇을 먼저 말할지만 정한다.',
   '- 첫 문단은 고객의 질문에 대한 답으로 시작한다. 질문이 넓으면(전체 운·총운) 지금 가장 두드러진 흐름 하나로 시작한다. 인사·자기소개·읽는 법·계산 원리·용어 설명으로 시작하지 않는다.',
-  '- 답 다음에는 그 명반·카드 특징이 일상에서 어떻게 드러나는지 장면으로 풀고, 같은 성향이 힘이 될 때와 부담이 될 때를 가르는 조건을 설명한다. 강한 기운을 곧 결점으로, 없는 글자를 능력의 결여로 단정하지 않는다. 조언은 질문에 맞춰 선택의 이유를 밝히고, 매번 기록·연습·기한을 과제로 붙이지 않는다.',
+  '- 답 다음에는 그 명반·카드 특징이 일상에서 어떻게 드러나는지 장면으로 풀고, 고객이 고를 수 있는 구체적인 행동으로 잇는다.',
   '- 근거는 해당 해석 바로 뒤에 쉬운 말 한 문장으로 붙인다. 출생 시각·계산 범위의 한계 안내가 필요하면 답을 먼저 쓴 뒤 이어서 한 문장으로 밝힌다.',
   '- 고객이 말하지 않은 직업·연애 상태·가족사·상대의 감정을 만들지 않는다. 예시는 "그런 상황이라면", "만약 ~하고 있다면" 같은 조건형으로 쓴다.',
   '- 시기·날짜는 제공된 근거가 있을 때만 특정한다.',
@@ -72,35 +72,35 @@ const RULES_EN = [
 // 등록된 마스터만. 공감 지점 / 장면 / 행동 제안. 말씨는 정하지 않는다.
 const LENSES = Object.freeze({
   yeoni: {
-    ko: ['연이', '질문 뒤에 있는 마음(불안·기대·서운함)을 한 문장으로 알아준다', '대화·기다림·하루의 작은 순간처럼 마음이 움직이는 장면', '내 마음을 지키면서 상대의 의사도 존중할 수 있는 선택과 그 이유'],
+    ko: ['연이', '질문 뒤에 있는 마음(불안·기대·서운함)을 한 문장으로 알아준다', '대화·기다림·하루의 작은 순간처럼 마음이 움직이는 장면', '오늘 할 수 있는 작고 안전한 첫걸음 하나와, 그 걸음 뒤에 살펴볼 신호 하나'],
     en: ['Yeoni', 'acknowledge, in one sentence, the feeling behind the question (worry, hope, hurt)', 'moments where feelings move: a conversation, waiting, small moments of the day', 'one small, safe first step for today and one sign to watch for after it'],
   },
   neo: {
-    ko: ['네오', '이미 버텨 온 상황과 판단 부담을 한 문장으로 인정한다(모욕·겁주기 금지)', '선택지·우선순위·자원과 시간 배분이 드러나는 장면', '지금 우선할 선택과 더 밀어붙이지 않아도 될 조건'],
+    ko: ['네오', '이미 버텨 온 상황과 판단 부담을 한 문장으로 인정한다(모욕·겁주기 금지)', '선택지·우선순위·자원과 시간 배분이 드러나는 장면', '지금 할 일 1~3개를 순서대로, 그리고 하지 않을 일 하나'],
     en: ['Neo', 'acknowledge, in one sentence, what the client has already handled and the weight of the decision (no insults, no fear)', 'scenes of options, priorities, and how time and resources are allocated', 'one to three actions in order, plus one thing not to do'],
   },
   yun: {
-    ko: ['윤달', '지나온 시간 속에서 같은 패턴을 반복해 온 수고를 알아준다', '지나온 장·지금의 장·다음 장처럼 이어지는 삶의 장면', '지금 밀고 나갈 조건과 때를 기다리는 편이 나을 조건'],
+    ko: ['윤달', '지나온 시간 속에서 같은 패턴을 반복해 온 수고를 알아준다', '지나온 장·지금의 장·다음 장처럼 이어지는 삶의 장면', '지금 장에서 해 볼 행동 하나와 다음 장을 위해 남겨 둘 준비 하나'],
     en: ['Yun', 'acknowledge the effort of living through a repeating pattern', 'life scenes that connect past, present and the next chapter', 'one action for the current chapter and one preparation for the next'],
   },
   musung: {
-    ko: ['무성', '막혀 있다고 느끼는 지점을 정확히 짚어 준다', '막힌 자리와 풀리는 자리가 갈리는 구체적인 생활 장면', '막힌 이유에 맞춰 방식을 바꿀 지점과 그대로 지켜도 될 부분'],
+    ko: ['무성', '막혀 있다고 느끼는 지점을 정확히 짚어 준다', '막힌 자리와 풀리는 자리가 갈리는 구체적인 생활 장면', '막힌 자리를 푸는 행동을 언제·무엇을·얼마나 할지로'],
     en: ['Museong', 'name precisely where the client feels blocked', 'concrete everyday scenes where blocked and flowing areas part', 'an action that unblocks it, stated as when, what and how much'],
   },
   hanbi: {
-    ko: ['서한비', '관계에서 반복되는 엇갈림의 피로를 비난 없이 알아준다', '두 사람 사이의 거리가 줄거나 벌어지는 장면', '관계가 편안해질 때와 거리를 둘 때를 구별하는 신호(감시·압박 금지)'],
+    ko: ['서한비', '관계에서 반복되는 엇갈림의 피로를 비난 없이 알아준다', '두 사람 사이의 거리가 줄거나 벌어지는 장면', '되풀이되는 관계 습관을 바꾸는 구체적인 행동 하나(감시·압박 금지)'],
     en: ['Seo Hanbi', 'acknowledge, without blame, the fatigue of a recurring misalignment', 'scenes where the distance between two people narrows or widens', 'one concrete action that changes the repeating habit (never surveillance or pressure)'],
   },
   yeongnyangi: {
-    ko: ['영냥이', '질문한 고객의 현재 고민을 가볍지 않게 받아 준다', '오늘·이번 주처럼 가까운 일상 장면', '그 기질을 어디에 쓰면 도움이 되고 언제 힘을 덜어도 되는지'],
+    ko: ['영냥이', '질문한 고객의 현재 고민을 가볍지 않게 받아 준다', '오늘·이번 주처럼 가까운 일상 장면', '바로 해 볼 수 있는 행동 하나와 피할 행동 하나'],
     en: ['Yeongnyangi', 'take the client\'s current concern seriously', 'near-term everyday scenes (today, this week)', 'one action to try now and one to avoid'],
   },
   master: {
-    ko: ['마스터', '고객이 이 질문을 꺼내기까지의 고민을 존중한다', '관계·일·돈 가운데 질문이 가리키는 현실 장면', '무엇을 우선할지와 판단이 달라질 조건'],
+    ko: ['마스터', '고객이 이 질문을 꺼내기까지의 고민을 존중한다', '관계·일·돈 가운데 질문이 가리키는 현실 장면', '우선순위가 분명한 행동 2~3개'],
     en: ['Master', 'respect what it took for the client to ask', 'real-life scenes in the area the question points to (love, work or money)', 'two or three actions with clear priority'],
   },
   neutral: {
-    ko: ['상담자', '질문의 핵심 고민을 한 문장으로 짚는다', '질문이 가리키는 영역의 현실 장면', '고객이 선택할 수 있는 현실적인 대안과 각각의 이유'],
+    ko: ['상담자', '질문의 핵심 고민을 한 문장으로 짚는다', '질문이 가리키는 영역의 현실 장면', '고객이 고를 수 있는 구체적인 행동 1~3개'],
     en: ['Advisor', 'name the core concern of the question in one sentence', 'real-life scenes in the area the question points to', 'one to three concrete actions the client can choose'],
   },
 });
@@ -123,13 +123,26 @@ function isKorean(locale) {
   return !value || value === 'ko' || value.startsWith('ko-');
 }
 
-function lensLines(key, korean) {
+// 이전 버전으로 시작한 상담은 재개 시에도 기존 조언 문구를 유지한다.
+const ADVICE_KO = Object.freeze({
+  "yeoni": "내 마음을 지키면서 상대의 의사도 존중할 수 있는 선택과 그 이유",
+  "neo": "지금 우선할 선택과 더 밀어붙이지 않아도 될 조건",
+  "yun": "지금 밀고 나갈 조건과 때를 기다리는 편이 나을 조건",
+  "musung": "막힌 이유에 맞춰 방식을 바꿀 지점과 그대로 지켜도 될 부분",
+  "hanbi": "관계가 편안해질 때와 거리를 둘 때를 구별하는 신호(감시·압박 금지)",
+  "yeongnyangi": "그 기질을 어디에 쓰면 도움이 되고 언제 힘을 덜어도 되는지",
+  "master": "무엇을 우선할지와 판단이 달라질 조건",
+  "neutral": "고객이 선택할 수 있는 현실적인 대안과 각각의 이유"
+});
+const CONTEXT_RULE_KO = '- 답 다음에는 그 명반·카드 특징이 일상에서 어떻게 드러나는지 장면으로 풀고, 같은 성향이 힘이 될 때와 부담이 될 때를 가르는 조건을 설명한다. 강한 기운을 곧 결점으로, 없는 글자를 능력의 결여로 단정하지 않는다. 조언은 질문에 맞춰 선택의 이유를 밝히고, 매번 기록·연습·기한을 과제로 붙이지 않는다.';
+
+function lensLines(key, korean, contextual) {
   const [name, empathy, scene, action] = LENSES[key][korean ? 'ko' : 'en'];
   return korean ? [
     `[조언 렌즈 — ${name}]`,
     `- 공감: ${empathy}.`,
     `- 장면: ${scene}.`,
-    `- 행동 제안: ${action}.`,
+    `- 행동 제안: ${contextual ? ADVICE_KO[key] : action}.`,
     '- 같은 사실이면 어느 상담자든 결론과 확실성은 같다. 달라지는 것은 공감 지점·장면·행동 제안이다.',
   ] : [
     `[Advice lens — ${name}]`,
@@ -148,9 +161,11 @@ function lensLines(key, korean) {
 export function answerVoiceBlock(version, { master = 'neutral', locale = 'ko', service, scope, domains = [] } = {}) {
   if (!SUPPORTED_VERSIONS.includes(version)) return '';
   const korean = isKorean(locale);
-  const rules=[...(korean ? RULES_KO : RULES_EN)];
+  const contextual = korean && version === ANSWER_VOICE_VERSION;
+  const rules = [...(korean ? RULES_KO : RULES_EN)];
+  if (contextual) rules[3] = CONTEXT_RULE_KO;
   if (version !== LEGACY_ANSWER_VOICE_VERSION) rules[0] = rules[0].replace(LEGACY_ANSWER_VOICE_VERSION, version);
-  const block=[...rules, ...lensLines(answerLensKey(master), korean)].join('\n');
+  const block=[...rules, ...lensLines(answerLensKey(master), korean, contextual)].join('\n');
   if(version===LEGACY_ANSWER_VOICE_VERSION)return block;
   const purpose=scope || (service ? undefined : ['yeoni','yeoniLove','hanbi','hanbiLove'].includes(master)?'relationship':master==='neo'?'strategy':'life');
   const editorial = consultationLifeEditorial({service,scope:purpose,locale,plainReading:version !== LIFE_ANSWER_VOICE_VERSION});
