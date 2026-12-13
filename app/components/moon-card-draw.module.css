@@ -27,6 +27,9 @@
 
 .hint { margin: 0; font-size: .875rem; font-weight: 600; line-height: 1.5; color: var(--md-champagne); text-align: center; }
 .prompt { margin: 4px 0 14px; font-family: var(--font-display); font-size: 1.0625rem; line-height: 1.5; color: var(--md-ink); text-align: center; text-wrap: balance; }
+/* On narrow phones the fallback face wraps the prompt to two lines and the late web face to one;
+   keep two lines of room so the deck below does not jump (2026-12-13). */
+@media (max-width: 399px) { .prompt { display: grid; align-content: end; min-height: 2lh; } }
 .compact .prompt { margin-top: 0; }
 
 .deck { display: grid; grid-template-columns: repeat(2, var(--md-w)); gap: var(--md-gap); justify-content: center; margin: 0; padding: 8px 0 0; list-style: none; }

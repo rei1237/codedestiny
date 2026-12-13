@@ -121,7 +121,7 @@ export default function HomeLandingSections({ drawCards }: { drawCards: MoonDraw
       <div className={`${styles.wrap} ${styles.heroGrid}`}>
         <div className={styles.heroCopy}>
           <p className={styles.eyebrow}>{RECORD_LEAD} <span className={styles.nowrap}><Link className={styles.proof} href={trustRecordCopy.href} prefetch={false}>{trustRecordCopy.link}</Link></span></p>
-          <h1 id="webServiceTitle" tabIndex={-1} className={`${styles.h1} ${styles.heroTitle}`}>{TITLE_BEFORE}<span className={styles.titleMuted}>{TITLE_MUTED}</span>{TITLE_AFTER}</h1>
+          <h1 id="webServiceTitle" tabIndex={-1} className={`${styles.h1} ${styles.heroTitle}`}><span className={styles.titleText}>{TITLE_BEFORE}<span className={styles.titleMuted}>{TITLE_MUTED}</span>{TITLE_AFTER}</span></h1>
           <p className={styles.claim}>{CLAIM_BEFORE}<em className={styles.foil}>{CLAIM_FOIL}</em></p>
         </div>
         <div id="home-cards" className={styles.heroDraw}>
