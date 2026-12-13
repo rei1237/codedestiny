@@ -52,19 +52,6 @@ export function initialStyles(css, classes, codepoints, lateCodepoints = []) {
 
 // Serialized into an async resource so React can hydrate the original head.
 function prepareHomeStyles() {
-  if (location.pathname === '/' && matchMedia('(max-width: 640px)').matches && !document.querySelector('link[data-home-floral]')) {
-    let theme = 'light';
-    try {
-      if (localStorage.getItem('fortuneThemeModeStateV1') === 'neo') theme = 'dark';
-    } catch { /* Storage is optional. */ }
-    const hint = document.createElement('link');
-    hint.rel = 'preload';
-    hint.as = 'image';
-    hint.fetchPriority = 'high';
-    hint.href = '/images/home/illustrated/moon-floral-' + theme + '-480.webp';
-    hint.setAttribute('data-home-floral', '');
-    document.head.append(hint);
-  }
   const events = ['pointerdown', 'keydown', 'focusin', 'beforeprint'];
   function activate() {
     for (const event of events) window.removeEventListener(event, activate, true);
@@ -165,12 +152,16 @@ export function optimizeNextHomeStyles(directory) {
     let output = html;
     let imageHint = '';
     if (route === 'index.html') {
-      // The floral LCP background otherwise waits for app/layout.js's inline hint, which runs
-      // behind the blocking sheet and then shares the line with the entry fonts (11-25).
-      // A static hint must stay a hoistable <link>: an inline <script> here breaks hydration
-      // (React #418). Neo-theme phones also fetch this 17KB light file; layout.js still adds
-      // the dark hint because this tag carries no data-home-floral marker.
-      imageHint = '<link rel="preload" as="image" media="(max-width: 640px)" href="/images/home/illustrated/moon-floral-light-480.webp" fetchpriority="high"/>';
+      // The web home hides the floral background since the night redesign (12-12), so its old
+      // image hint only competed with the LCP title. The hero copy instead needs both entry
+      // subsets before the first paint: the late rounded face re-wrapped the mobile H1 from three
+      // lines to two and moved the card deck 40px (production CLS 0.17, 12-13), and the late body
+      // face re-wrapped the desktop claim (CLS 0.06). Measured LCP was unchanged with both hints.
+      // A static hint must stay a hoistable <link>: an inline <script> here breaks hydration (React #418).
+      imageHint = ['CodeDestinyBody', 'CodeDestinyRounded'].map(family => {
+        const face = fonts.match(new RegExp('font-family:' + family + ';[^}]*?url\\((/assets/fonts/home/[^)]+\\.woff2)\\)'));
+        return face ? '<link rel="preload" as="font" type="font/woff2" crossorigin="" href="' + face[1] + '"/>' : '';
+      }).join('');
     } else {
       imageHint = '<link rel="preload" as="image" type="image/avif" media="(max-width: 699px)" href="/assets/yeongnyangi/night/consultation-room-mobile.avif" fetchpriority="high"/>';
     }

@@ -11,6 +11,7 @@ import "../styles/fortune-reading-actions.css";
 import { ToastProvider } from "./components/Toast";
 import { PaymentProcessingProvider } from "./components/PaymentProcessingContext";
 import Script from "next/script";
+import { IS_APP_BUILD } from "../lib/app-build-target";
 import NavigationProvider from "./providers/NavigationProvider";
 import UserSessionProvider from "./providers/UserSessionProvider";
 import UnlockProvider from "./providers/UnlockProvider";
@@ -27,6 +28,19 @@ import {
   buildWebsiteJsonLd,
 } from "../lib/structured-data";
 import { ROBOTS_META } from "../lib/seo/index-policy.mjs";
+
+// The floral home background only stays on the app bundle's home; the web home is night-toned
+// (12-12) and hides it, so the web build does not fetch the image ahead of the LCP title.
+const HOME_FLORAL_HINT = IS_APP_BUILD ? `
+  if (location.pathname === '/' && window.matchMedia && window.matchMedia('(max-width: 640px)').matches && !document.querySelector('link[data-home-floral]')) {
+    var floralPreload = document.createElement('link');
+    floralPreload.rel = 'preload';
+    floralPreload.as = 'image';
+    floralPreload.fetchPriority = 'high';
+    floralPreload.setAttribute('data-home-floral', '');
+    floralPreload.href = '/images/home/illustrated/moon-floral-' + (document.documentElement.dataset.cdTheme === 'neo' ? 'dark' : 'light') + '-480.webp';
+    document.head.appendChild(floralPreload);
+  }` : "";
 
 const notoSansKRVariable = "font-noto-sans-kr-offline";
 
@@ -212,15 +226,7 @@ export default function RootLayout({ children }) {
             __html: `try {
               if (localStorage.getItem('fortuneThemeModeStateV1') === 'neo') document.documentElement.dataset.cdTheme = 'neo';
             } catch (e) {}
-            if (location.pathname === '/' && window.matchMedia && window.matchMedia('(max-width: 640px)').matches && !document.querySelector('link[data-home-floral]')) {
-              var floralPreload = document.createElement('link');
-              floralPreload.rel = 'preload';
-              floralPreload.as = 'image';
-              floralPreload.fetchPriority = 'high';
-              floralPreload.setAttribute('data-home-floral', '');
-              floralPreload.href = '/images/home/illustrated/moon-floral-' + (document.documentElement.dataset.cdTheme === 'neo' ? 'dark' : 'light') + '-480.webp';
-              document.head.appendChild(floralPreload);
-            }`,
+            ${HOME_FLORAL_HINT}`,
           }}
         />
         {/* 청크 로드 실패 1회 재시도 — 실패한 URL 에 캐시 우회 쿼리를 붙여 다시 받는다.
