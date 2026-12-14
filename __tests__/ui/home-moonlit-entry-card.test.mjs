@@ -20,9 +20,9 @@ test('notice has a defined light foreground; link exposes both title and invitat
  assert.match(css,/\.entry:focus-visible\s*\{\s*outline:3px solid/);
  assert.match(css,/\.entry b\s*\{[^}]*min-height:48px/);
 });
-test('web home shows the temple entry under the two service cards, after the choice note',()=>{
+test('web home shows the temple entry after the link back to the hero cards',()=>{
  const page=readFileSync('app/page.js','utf8');
- const note=page.indexOf('className={styles.entryChoiceNote}'),entry=page.indexOf('{!IS_APP_BUILD && <HomeMoonlitEntry />}');
- assert.ok(note>0&&entry>note,'lotus entry follows the web choice note');
+ const back=page.indexOf('className={styles.backToCards}'),entry=page.indexOf('{!IS_APP_BUILD && <HomeMoonlitEntry />}');
+ assert.ok(back>0&&entry>back,'lotus entry follows the back-to-cards link');
  assert.ok(entry<page.indexOf('<PopularTop5 />'),'lotus entry precedes the TOP5');
 });

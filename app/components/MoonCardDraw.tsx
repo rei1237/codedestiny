@@ -1,24 +1,22 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { trackEvent } from "@/lib/analytics";
 import { attachMoonCardDraw } from "@/lib/navigation/moon-card-draw.mjs";
 import { homeDrawText as t } from "@/lib/marketing/home-draw-copy.mjs";
 import styles from "./moon-card-draw.module.css";
 
-// 공용 홈 `/` 두 장 카드 뽑기(2026-12-12). hero 는 첫 화면, compact 는 아래쪽 재진입용이다.
-// 카드는 서버 HTML 에서 실제 <a href> 다(크롤러·JS 없는 환경은 바로 이동). 뽑기 흐름은 lib/navigation/moon-card-draw.mjs.
+// 공용 홈 `/` 첫 화면의 두 장 카드(2026-12-14 「두 세계의 문」). 카드는 각 세계로 들어가는 문이라 그림 면이 위다.
+// 카드는 서버 HTML 에서 실제 <a href> 다(크롤러·JS 없는 환경은 바로 이동). 누른 뒤 연출은 lib/navigation/moon-card-draw.mjs.
 // 추적: 카드 목록의 data-cd-cross-sell 이 cross_sell_click 을(카드 클릭 한 번), 컨트롤러가 home_card_pick 을 남긴다.
-// 공개 CTA 는 목록 밖에 있어 cross_sell_click 을 두 번 세지 않는다.
 export type MoonDrawSide = "ggulggul" | "yeongnyangi";
 export type MoonDrawCard = { side: MoonDrawSide; href: string; artBase: string; artRev: string; price: string };
 
-const ART_SIZES: Record<"hero" | "compact", string> = {
-  hero: "(min-width: 900px) 232px, 156px",
-  compact: "(min-width: 900px) 200px, 148px",
-};
-const BURST = Array.from({ length: 10 }, (_, index) => index);
+const ART_SIZES = "(min-width: 900px) 216px, 46vw";
+// 화면을 덮는 순간 흩날리는 꽃잎(연이)·별가루(영냥이) 개수.
+const BITS = Array.from({ length: 14 }, (_, index) => index);
 
 function Ornament({ side }: { side: MoonDrawSide }) {
   return <svg className={styles.ornament} viewBox="0 0 100 150" aria-hidden="true" focusable="false">
@@ -57,15 +55,18 @@ function Ornament({ side }: { side: MoonDrawSide }) {
   </svg>;
 }
 
-export default function MoonCardDraw({ cards, variant = "hero" }: { cards: MoonDrawCard[]; variant?: "hero" | "compact" }) {
+export default function MoonCardDraw({ cards }: { cards: MoonDrawCard[] }) {
   const root = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  // 덮는 층은 첫 화면 구역(isolation)의 쌓임 맥락을 벗어나 머리 띠·동의 배너까지 덮어야 해서 body 에 그린다.
+  const [portalHost, setPortalHost] = useState<HTMLElement | null>(null);
+  useEffect(() => setPortalHost(document.body), []);
   useEffect(() => {
     const node = root.current;
     if (!node) return;
     const doc = node.ownerDocument;
     return attachMoonCardDraw(node, {
-      variant,
+      variant: "hero",
       track: trackEvent,
       // /ggulggul/ 은 Next 라우트가 아닌 정적 셸이라 문서 prefetch 힌트로 데운다. /yeongnyangi/ 는 App Router prefetch.
       prefetch: (href: string) => {
@@ -80,51 +81,45 @@ export default function MoonCardDraw({ cards, variant = "hero" }: { cards: MoonD
         else window.location.assign(href);
       },
     });
-  }, [router, variant]);
+  }, [router]);
 
-  return <div ref={root} className={`${styles.draw} ${styles[variant]}`} data-draw-root="" data-draw-variant={variant} data-draw-state="idle">
-    {variant === "hero" && <p className={styles.hint}>{t("home.draw.hint")}</p>}
-    {variant === "hero" && <p className={styles.prompt}>{t("home.draw.prompt")}</p>}
+  return <div ref={root} className={styles.draw} data-draw-root="" data-draw-variant="hero" data-draw-state="idle">
     <ul className={styles.deck} aria-label={t("home.draw.listLabel")} data-cd-cross-sell="/">
-      {cards.map((card, index) => <li key={card.side} className={styles.slot} style={{ "--md-i": index } as CSSProperties}>
-        <a href={card.href} className={`${styles.card} ${card.side === "ggulggul" ? styles.yeoni : styles.yn}`}
+      {cards.map((card, index) => <li key={card.side} className={`${styles.slot} ${card.side === "ggulggul" ? styles.yeoni : styles.yn}`} style={{ "--md-i": index } as CSSProperties}>
+        <p className={styles.bubble} aria-hidden="true">{t(`home.draw.${card.side}.line`)}</p>
+        <a href={card.href} className={styles.card}
           data-draw-card="" data-home-card="" data-side={card.side}
-          data-cd-target-service={card.side} data-cd-cta-placement={variant === "hero" ? "hero" : "primary"}
+          data-cd-target-service={card.side} data-cd-cta-placement="hero"
+          data-live={t(`home.draw.live.${card.side}`)}
           aria-label={t(`home.draw.${card.side}.aria`, { price: card.price })}>
-          <span className={styles.float}>
+          <span className={styles.face}>
             <span className={styles.tilt}>
               <span className={styles.flipper}>
-                <span className={styles.back}><Ornament side={card.side} /></span>
-                <span className={styles.front}>
+                <span className={styles.front} data-draw-art="">
                   <picture>
-                    <source type="image/avif" srcSet={`${card.artBase}-360.avif${card.artRev} 360w, ${card.artBase}-600.avif${card.artRev} 600w`} sizes={ART_SIZES[variant]} />
+                    <source type="image/avif" srcSet={`${card.artBase}-360.avif${card.artRev} 360w, ${card.artBase}-600.avif${card.artRev} 600w`} sizes={ART_SIZES} />
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`${card.artBase}-360.webp${card.artRev}`} srcSet={`${card.artBase}-360.webp${card.artRev} 360w, ${card.artBase}-600.webp${card.artRev} 600w`} sizes={ART_SIZES[variant]} width={360} height={480} alt="" decoding="async" loading="lazy" fetchPriority="low" />
+                    <img src={`${card.artBase}-360.webp${card.artRev}`} srcSet={`${card.artBase}-360.webp${card.artRev} 360w, ${card.artBase}-600.webp${card.artRev} 600w`} sizes={ART_SIZES} width={360} height={480} alt="" decoding="async" fetchPriority="high" />
                   </picture>
                 </span>
+                <span className={styles.back}><Ornament side={card.side} /></span>
               </span>
-              <span className={styles.sheen} aria-hidden="true" />
             </span>
-            <span className={styles.burst} aria-hidden="true">{BURST.map((i) => <i key={i} style={{ "--md-b": i } as CSSProperties} />)}</span>
           </span>
           <span className={styles.label}><strong>{t(`home.draw.${card.side}.label`)}</strong><small>{card.price}</small></span>
         </a>
       </li>)}
     </ul>
-    <div className={styles.foot}>
-      <button type="button" className={styles.random} data-draw-random="" data-live-shuffle={t("home.draw.live.shuffle")}>{t("home.draw.random")}</button>
-      {cards.map((card) => <div key={card.side} className={styles.reveal} data-draw-reveal={card.side} data-side={card.side}
-        data-live-auto={t(`home.draw.live.${card.side}`)} data-live-manual={t(`home.draw.live.${card.side}.manual`)} aria-hidden="true">
-        <p className={styles.bubble}><b>{t(`home.draw.${card.side}.speaker`)}</b> {t(`home.draw.${card.side}.line`)}</p>
-        <div className={styles.actions}>
-          <a href={card.href} className={styles.enter} data-draw-enter="">
-            <span>{t(`home.draw.enter.${card.side}`)}</span>
-            <svg className={styles.ring} viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" pathLength="100" /></svg>
-          </a>
-          <button type="button" className={styles.again} data-draw-again="">{t("home.draw.again")}</button>
-        </div>
-      </div>)}
-    </div>
+    <button type="button" className={styles.random} data-draw-random="" data-live-shuffle={t("home.draw.live.shuffle")}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h3.5c2.2 0 3.6 1 4.8 2.8l1.4 2.4c1.2 1.8 2.6 2.8 4.8 2.8H21m0 0-3-3m3 3-3 3M3 17h3.5c1.4 0 2.5-.4 3.4-1.2M21 7h-3.5c-1.4 0-2.5.4-3.4 1.2M21 7l-3-3m3 3-3 3" /></svg>
+      {t("home.draw.random")}
+    </button>
+    {/* 「카드 속으로」 층: 고른 카드 그림이 화면을 덮고, 도착 화면 색으로 이어진다. 평소에는 보이지 않는다. */}
+    {portalHost && createPortal(<div className={styles.portal} data-draw-portal="" aria-hidden="true">
+      <span className={styles.portalArt} data-draw-portal-art="" />
+      <span className={styles.veil} />
+      <span className={styles.bits}>{BITS.map((i) => <i key={i} style={{ "--md-b": i } as CSSProperties} />)}</span>
+    </div>, portalHost)}
     <p className={styles.srOnly} aria-live="polite" data-draw-live="" />
   </div>;
 }

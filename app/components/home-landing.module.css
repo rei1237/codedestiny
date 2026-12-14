@@ -31,8 +31,6 @@
 }
 .wrap { box-sizing: border-box; width: 100%; max-width: 1160px; margin-inline: auto; padding-inline: var(--hm-gutter, 20px); }
 .band { position: relative; padding-block: var(--hl-pad); overflow: hidden; }
-.night { background: var(--hl-night); color: var(--hl-on-night); }
-.yn { background: var(--yn-night); color: var(--yn-muted); }
 /* 2026-12-12 톤 통일: 크림 띠를 없애고, 읽을 거리가 많은 띠는 밤 위의 반투명 한지 카드(한지 8% + 금박 1px + 노이즈 3%)에 담는다.
    글자색은 같은 변수 이름을 밤 값으로 바꿔 따라오게 한다(문구·순서는 그대로). */
 .paper {
@@ -68,9 +66,7 @@
 .landing :where(a, summary):focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
 /* .page :where(h1,h2,a) (home-main) 가 글자색·굵기를 덮지 않게 .landing 으로 한 단계 올린다. */
 .landing :is(.h1, .h2, .h3) { font-weight: 400; }
-.landing .night :is(.h1, .h2, .h3) { color: var(--hl-pearl); }
 .landing .paper :is(.h1, .h2, .h3) { color: var(--hl-ink); }
-.landing .yn :is(.h1, .h2, .h3) { color: var(--yn-ivory); }
 
 /* 타이포 단계 */
 .h1 { font-size: clamp(2.375rem, 10vw, 4.75rem); line-height: 1.12; letter-spacing: -0.02em; }
@@ -78,44 +74,49 @@
 .h3 { font-size: 1.375rem; line-height: 1.4; }
 .h1 em, .h2 em { font-style: normal; color: var(--hl-champagne); }
 .paper .h2 em { color: var(--hl-rose); }
-.yn .h2 em { color: var(--yn-gold); }
 .sectionHead { max-width: 36em; }
 /* 구역 머리말: 짧은 금빛 선 + 작은 이름. 구역마다 하나의 강조색. */
 .kicker { display: flex; align-items: center; gap: 12px; margin-bottom: 20px !important; font-size: .875rem; font-weight: 700; line-height: 1.5; letter-spacing: .08em; color: var(--hl-muted); }
 .kicker::before { content: ""; flex: none; width: 32px; border-top: 1px solid var(--hl-gold-deep); }
-.night .kicker { color: var(--hl-champagne); }
-.night .kicker::before { border-color: var(--hl-champagne); }
-.yn .kicker { color: var(--yn-gold); }
-.yn .kicker::before { border-color: var(--yn-gold); }
 .lead { max-width: 36em; margin-top: 20px !important; font-size: 1.0625rem; line-height: 1.75; color: var(--hl-muted); text-wrap: pretty; }
-.night .lead { color: var(--hl-on-night); }
-.yn .lead { color: var(--yn-muted); }
 .note { max-width: 46em; margin-top: 32px !important; font-size: .875rem; line-height: 1.75; color: var(--hl-muted); }
-.night .note { color: var(--hl-on-night); }
 .note a { font-weight: 700; color: var(--hl-ink); }
 .landing .more { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; margin-top: 24px; font-weight: 700; color: var(--hl-ink); text-decoration: underline; text-decoration-color: var(--hl-gold-deep); }
-.landing .night .more { color: var(--hl-pearl); text-decoration-color: var(--hl-champagne); }
-.landing .yn .more { color: var(--yn-ivory); text-decoration-color: var(--yn-gold); }
 .landing .more span { transition: transform 220ms cubic-bezier(.22, 1, .36, 1); }
 .landing .more:hover span { transform: translateX(4px); }
 
-/* 1. 첫 화면(2026-12-12 「달빛 예화」) — 밤 자주 그라데이션, 오른쪽 위 달무리, 별가루, 아래 운문 선화. 카드 두 장이 첫 화면에 들어온다.
-   모바일: 카피 → 카드 → 본문. 데스크톱: 왼쪽 카피·본문, 오른쪽 카드. */
+/* 1. 첫 화면(2026-12-14 「두 세계의 문」) — 왼쪽 새벽 꽃정원(크림·연꽃 분홍), 오른쪽 밤 점술방(--yn-deep·금빛 별). 두 세계는 가운데에서 부드럽게 만난다.
+   글자는 단색 면 위에만 놓는다: 기록 줄·제목·설명은 가운데 종이 액자, 카드 이름은 각자 세계의 단색 위, 고지문은 종이 쪽지 위.
+   밤 쪽에는 분홍을 쓰지 않는다(연꽃 분홍 빛은 왼쪽 아래에만). 반복 반짝임은 없다. */
 .hero {
+  --hl-dawn: #fff6ef;
+  --hl-dawn-ink: #3c1830;
+  --hl-dawn-body: #4a2a3d;
+  --hl-dawn-muted: #6b3550;
+  --hl-paper-face: #fffaf3;
   isolation: isolate;
-  padding-block: 20px 40px;
+  padding-block: 20px 36px;
+  background: var(--yn-deep, #0b1220);
+}
+.heroWorlds, .heroStars, .heroStars::before { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.heroWorlds {
   background:
-    radial-gradient(circle at 88% 6%, color-mix(in srgb, #f6e3b4 24%, transparent) 0, color-mix(in srgb, #f6e3b4 8%, transparent) 13%, transparent 30%),
-    radial-gradient(80% 55% at 40% 0%, #3a1430 0%, transparent 72%),
-    linear-gradient(180deg, #2a0f24 0%, #1a0a1e 100%);
+    radial-gradient(34% 26% at 4% 72%, #f9d5e1 0%, transparent 70%),
+    radial-gradient(34% 24% at 4% 0%, #fbe9c9 0%, transparent 70%),
+    linear-gradient(90deg, var(--hl-dawn) 0, var(--hl-dawn) calc(50% - .5px), #b8955a calc(50% - .5px), #b8955a calc(50% + .5px), var(--yn-deep, #0b1220) calc(50% + .5px), var(--yn-deep, #0b1220) 100%);
 }
-.heroStars, .heroStars::before, .heroStars::after { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-/* 별이 글자 사이에 찍히면 구두점처럼 보인다 → 모바일은 맨 위 띠, 데스크톱은 카드가 있는 오른쪽에만 둔다. */
-.heroStars { -webkit-mask-image: linear-gradient(180deg, #000 0, #000 4%, transparent 9%); mask-image: linear-gradient(180deg, #000 0, #000 4%, transparent 9%); }
-@media (min-width: 900px) {
-  .heroStars { -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 54%, #000 64%); mask-image: linear-gradient(90deg, transparent 0, transparent 54%, #000 64%); }
-}
-.heroStars::before, .heroStars::after { content: ""; background-repeat: no-repeat; animation: hl-twinkle 4.8s ease-in-out infinite alternate; }
+/* 두 세계의 경계는 금빛 헤어라인 하나(문틀). 섞으면 가운데가 회색 홈이 된다. 아래 두 세계 띠의 경계와 같은 x(50%)다. */
+.heroDecor { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.heroDecor svg { position: absolute; display: block; height: auto; }
+.decoBranch { left: 0; top: 8px; width: clamp(150px, 22vw, 330px); }
+.decoLotus { left: 4px; bottom: 6px; width: clamp(110px, 17vw, 260px); opacity: .95; }
+.decoMoon { right: clamp(18px, 5vw, 96px); top: clamp(10px, 3vw, 44px); width: clamp(40px, 5vw, 76px); filter: drop-shadow(0 0 8px rgb(229 197 142 / .55)); }
+.decoSparks { right: 8px; bottom: 10px; width: clamp(130px, 20vw, 320px); }
+/* 휴대폰은 위쪽을 종이 액자가, 아래쪽을 고지 쪽지가 덮어 장식이 잘린 조각으로 보인다 → 밤 쪽 별가루만 남긴다. */
+@media (max-width: 899px) { .heroDecor :is(.decoBranch, .decoMoon, .decoLotus) { display: none; } .heroDecor .decoSparks { opacity: .75; } }
+/* 별은 밤 쪽에만 찍는다. */
+.heroStars { -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 56%, #000 64%); mask-image: linear-gradient(90deg, transparent 0, transparent 56%, #000 64%); }
+.heroStars::before { content: ""; background-repeat: no-repeat; }
 .heroStars::before {
   background-image:
     radial-gradient(1.4px 1.4px at 6% 14%, #fff7df 99%, transparent), radial-gradient(1px 1px at 14% 36%, #f6e3b4 99%, transparent), radial-gradient(1.6px 1.6px at 22% 8%, #fff 99%, transparent),
@@ -126,45 +127,59 @@
     radial-gradient(1px 1px at 50% 86%, #f6e3b4 99%, transparent), radial-gradient(1.2px 1.2px at 66% 92%, #fff7df 99%, transparent), radial-gradient(1px 1px at 88% 88%, #d9def2 99%, transparent),
     radial-gradient(1.4px 1.4px at 3% 58%, #fff 99%, transparent), radial-gradient(1px 1px at 42% 4%, #f6e3b4 99%, transparent);
 }
-.heroStars::after {
-  display: none;
-  animation-duration: 6.4s;
-  animation-delay: -3s;
-  background-image:
-    radial-gradient(1px 1px at 9% 26%, #fff 99%, transparent), radial-gradient(1.3px 1.3px at 18% 60%, #f6e3b4 99%, transparent), radial-gradient(1px 1px at 25% 30%, #d9def2 99%, transparent),
-    radial-gradient(1.4px 1.4px at 34% 76%, #fff7df 99%, transparent), radial-gradient(1px 1px at 41% 40%, #fff 99%, transparent), radial-gradient(1.2px 1.2px at 52% 58%, #f6e3b4 99%, transparent),
-    radial-gradient(1px 1px at 58% 24%, #d9def2 99%, transparent), radial-gradient(1.5px 1.5px at 64% 80%, #fff 99%, transparent), radial-gradient(1px 1px at 72% 10%, #f6e3b4 99%, transparent),
-    radial-gradient(1.2px 1.2px at 79% 46%, #fff7df 99%, transparent), radial-gradient(1px 1px at 86% 66%, #fff 99%, transparent), radial-gradient(1.3px 1.3px at 93% 24%, #d9def2 99%, transparent),
-    radial-gradient(1px 1px at 98% 52%, #f6e3b4 99%, transparent), radial-gradient(1.2px 1.2px at 15% 6%, #fff 99%, transparent), radial-gradient(1px 1px at 36% 94%, #fff7df 99%, transparent),
-    radial-gradient(1.4px 1.4px at 57% 96%, #d9def2 99%, transparent), radial-gradient(1px 1px at 74% 36%, #fff 99%, transparent), radial-gradient(1.2px 1.2px at 81% 94%, #f6e3b4 99%, transparent),
-    radial-gradient(1px 1px at 47% 32%, #fff7df 99%, transparent), radial-gradient(1.3px 1.3px at 2% 92%, #fff 99%, transparent);
+.heroGrid { display: grid; justify-items: center; gap: 22px; }
+/* 종이 액자: 펄 종이 + 금빛 이중 헤어라인(바깥 선 1px + 안쪽 선 1px, 사이 4px). */
+.plaque {
+  box-sizing: border-box;
+  width: min(100%, 640px);
+  padding: 20px 20px 22px;
+  border: 1px solid var(--hl-gold);
+  border-radius: 22px;
+  background: var(--hl-paper-face);
+  box-shadow: inset 0 0 0 4px var(--hl-paper-face), inset 0 0 0 5px color-mix(in srgb, var(--hl-gold) 55%, var(--hl-paper-face)), 0 24px 40px -30px rgb(10 8 24 / .6);
+  color: var(--hl-dawn-ink);
+  text-align: center;
 }
-.heroClouds { position: absolute; z-index: -1; inset: auto 0 0; width: 100%; height: 64px; fill: none; stroke: var(--hl-champagne); stroke-width: 1; opacity: .2; pointer-events: none; }
-.heroGrid { display: grid; grid-template-areas: "copy" "draw" "body"; gap: 20px; }
-.heroCopy { grid-area: copy; }
-.heroDraw { grid-area: draw; display: grid; justify-items: center; gap: 14px; scroll-margin-top: 16px; }
-.heroBody { grid-area: body; max-width: 36em; font-size: 1rem; line-height: 1.75; color: var(--hl-on-night); text-wrap: pretty; }
-.eyebrow { max-width: 30em; margin-bottom: 12px !important; font-size: .875rem; font-weight: 600; line-height: 1.6; color: var(--hl-champagne); text-wrap: balance; }
-.landing .proof { display: inline-block; padding-block: 10px; margin-block: -10px; color: var(--hl-pearl); font-weight: 700; text-decoration: underline; text-decoration-color: var(--hl-champagne); text-underline-offset: .28em; }
-.landing .h1 { color: var(--hl-pearl); }
-.landing .heroTitle { font-size: clamp(2rem, 1.2rem + 2.6vw, 3.25rem); line-height: 1.25; letter-spacing: -0.025em; }
-.titleMuted { color: color-mix(in srgb, var(--hl-on-night) 70%, #2a0f24); }
-/* Phones draw the title in a fallback face first, and the rounded face that arrives later can
-   wrap it into one line fewer. Cap the measure so both faces break into three lines on wider
-   phones too, keep three lines of room and set the text on the bottom line, so
-   a late face only moves the title inside its box and the claim and card deck stay put
-   (production CLS 0.17 under a throttled first visit, 2026-12-13). */
-@media (max-width: 899px) { .landing .heroTitle { display: grid; align-content: end; min-height: 3lh; max-width: 10.5em; } }
-.claim { margin-top: 12px !important; font-family: var(--font-display); font-size: 1.25rem; line-height: 1.45; color: var(--hl-pearl); text-wrap: balance; }
-.foil { font-style: normal; color: var(--hl-champagne); }
-@supports ((-webkit-background-clip: text) or (background-clip: text)) {
-  .foil { background: linear-gradient(135deg, #f6e3b4 0%, #c9a45c 55%, #f6e3b4 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-}
-.disclaimer { max-width: 34em; font-size: .8125rem; line-height: 1.6; color: var(--hl-on-night); text-align: center; text-wrap: pretty; }
+.eyebrow { max-width: 32em; margin: 0 auto 10px !important; font-size: .8125rem; font-weight: 600; line-height: 1.6; color: var(--hl-dawn-muted); text-wrap: balance; }
+.landing .proof { display: inline-block; padding-block: 10px; margin-block: -10px; color: var(--hl-dawn-ink); font-weight: 700; text-decoration: underline; text-decoration-color: var(--hl-gold); text-underline-offset: .28em; }
+.landing .heroTitle { font-size: clamp(1.625rem, 1.2rem + 1.9vw, 2.625rem); line-height: 1.3; letter-spacing: -0.02em; color: var(--hl-dawn-ink); }
+.heroBody { max-width: 30em; margin: 10px auto 0 !important; font-size: .9375rem; line-height: 1.65; color: var(--hl-dawn-body); text-wrap: pretty; }
+.heroDraw { display: grid; justify-items: center; gap: 18px; width: 100%; scroll-margin-top: 16px; }
+.disclaimer { box-sizing: border-box; max-width: 36em; padding: 8px 14px; border-radius: 12px; background: var(--hl-paper-face); color: var(--hl-dawn-muted); font-size: .75rem; line-height: 1.6; text-align: center; text-wrap: pretty; }
 
-@keyframes hl-twinkle { from { opacity: .35; } to { opacity: 1; } }
+/* 2. 두 세계 한눈에 — 첫 화면의 두 세계를 이어받는 반반 띠. 모바일은 위아래, 데스크톱은 좌우(안쪽 글은 가운데 경계 쪽으로 붙는다). */
+.worlds { display: grid; }
+.world { display: grid; padding: 56px var(--hm-gutter, 20px) 48px; }
+.worldInner { box-sizing: border-box; width: 100%; max-width: 32rem; }
+.worldDawn { background: linear-gradient(180deg, #fff6ef 0%, #fdeef1 100%); color: #4a2a3d; }
+.worldNight { background: var(--yn-deep, #0b1220); color: var(--yn-muted); }
+.landing .worldTitle { font-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.25rem); line-height: 1.3; }
+.landing .worldDawn .worldTitle { color: #3c1830; }
+.landing .worldNight .worldTitle { color: var(--yn-ivory); }
+.worldLead { margin-top: 10px !important; font-size: 1.0625rem; line-height: 1.7; text-wrap: pretty; }
+.worldLead em { font-style: normal; font-weight: 700; }
+.worldDawn .worldLead em { color: #9b1a4c; }
+.worldNight .worldLead em { color: var(--yn-gold); }
+.worldPoints { list-style: none; display: grid; gap: 10px; margin-top: 20px !important; }
+.worldPoints li { position: relative; padding-left: 20px; font-size: .9375rem; line-height: 1.65; text-wrap: pretty; }
+.worldPoints li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 6px; height: 6px; transform: rotate(45deg); border: 1px solid; }
+.worldDawn .worldPoints li::before { border-color: #b31955; }
+.worldNight .worldPoints li::before { border-color: var(--yn-gold); }
+.masterRow { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 24px !important; padding-top: 20px !important; border-top: 1px solid #ecd3dc; }
+.masterRow li { display: grid; justify-items: center; align-content: start; gap: 2px; text-align: center; }
+.masterRow img { width: 48px; height: 48px; margin-bottom: 4px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px var(--hl-gold); }
+.masterRow strong { font-family: var(--font-display); font-weight: 400; font-size: .9375rem; line-height: 1.3; color: #3c1830; }
+.masterRow small { font-size: .75rem; line-height: 1.4; color: #6b3550; word-break: keep-all; text-wrap: balance; }
+/* 휴대폰 다섯 칸(약 60px)에서는 역할이 가운뎃점 앞뒤로 쪼개져 이름만 둔다. 역할은 초융합 구성 보기에서 읽는다. */
+@media (max-width: 640px) { .masterRow small { display: none; } }
+.tiers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; margin-top: 24px !important; }
+.tiers div { padding-block: 14px; border-top: 1px solid var(--yn-line); }
+.tiers dt { font-family: var(--font-display); font-size: 1.125rem; color: var(--yn-ivory); }
+.tiers dd { font-size: .9375rem; color: var(--yn-muted); }
+.landing .worldDawn .more { color: #3c1830; text-decoration-color: #b31955; }
+.landing .worldNight .more { color: var(--yn-ivory); text-decoration-color: var(--yn-gold); }
 
-/* 2. 만든 사람 */
+/* 3. 만든 사람 */
 .split { display: grid; gap: 48px; }
 .facts { list-style: none; display: grid; margin-top: 32px !important; border-top: 1px solid var(--hl-rule); }
 .facts li { padding-block: 20px; border-bottom: 1px solid var(--hl-rule); font-size: .9375rem; line-height: 1.75; color: var(--hl-muted); }
@@ -179,7 +194,7 @@
 .bubble { margin-top: 12px !important; font-size: 1rem; line-height: 1.8; color: var(--hl-ink); white-space: pre-line; }
 .meta { margin-top: 12px !important; font-size: .875rem; color: var(--hl-muted); }
 
-/* 3. 후기 두 패널 — 공용 렌더러의 모양을 이 페이지 언어로만 덮는다(styles/public-reviews.css 는 그대로).
+/* 4. 후기 두 패널 — 공용 렌더러의 모양을 이 페이지 언어로만 덮는다(styles/public-reviews.css 는 그대로).
    상자 안의 상자를 없애고 편지를 선으로만 나눈다. 1440 에서 두 패널 높이를 맞춘다. */
 .reviewCols { display: grid; gap: 40px; margin-top: 48px; }
 .reviewCols > div { min-width: 0; display: flex; flex-direction: column; }
@@ -213,38 +228,7 @@
 .reviewCols :global(.cd-public-reviews .cd-public-reviews__foot p) { font-size: .875rem; line-height: 1.7; }
 .reviewCols :global(.cd-public-reviews .cd-public-reviews__state) { font-size: 1rem; border-bottom: 0; }
 
-/* 4. 연이는 넓게 — 밤 띠: 글 한 단 + 그림 한 장, 아래 다섯 마스터를 선 위에 한 줄로. */
-.wideHead { display: grid; gap: 48px; align-items: center; }
-.wideArt img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 8px; }
-.wideArt figcaption { margin-top: 20px; font-size: .875rem; color: var(--hl-on-night); text-align: center; }
-.masters { list-style: none; display: grid; gap: 24px; margin-top: 56px !important; padding-top: 32px !important; border-top: 1px solid var(--hl-rule-night); }
-.masters li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; align-items: start; font-size: .9375rem; line-height: 1.65; color: var(--hl-on-night); }
-.masters img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px var(--hl-champagne); }
-.masters strong { display: block; font-family: var(--font-display); font-weight: 400; font-size: 1.25rem; line-height: 1.3; color: var(--hl-pearl); }
-.masters small { display: block; margin-block: 2px 6px; font-size: .875rem; font-weight: 700; color: var(--hl-champagne); }
-
-/* 5. 영냥이는 깊게 — 밤 남색 띠: 네 단계 → 예시 질문의 차례 → 깊이·편지. */
-.flow { list-style: none; counter-reset: step; display: grid; margin-block: 48px !important; border-top: 1px solid var(--yn-line); }
-.flow li { counter-increment: step; position: relative; padding: 20px 0 20px 48px; border-bottom: 1px solid var(--yn-line); font-size: .9375rem; line-height: 1.7; color: var(--yn-muted); }
-.flow li::before { content: counter(step, decimal-leading-zero); position: absolute; left: 0; top: 21px; font-family: var(--font-display); font-size: 1.125rem; line-height: 1.3; color: var(--yn-gold); font-variant-numeric: tabular-nums; }
-.flow strong { display: block; margin-bottom: 4px; font-family: var(--font-display); font-weight: 400; font-size: 1.1875rem; color: var(--yn-ivory); }
-.demo { padding-block: 24px 8px; border-top: 1px solid var(--yn-gold); }
-.chip { font-size: .875rem; font-weight: 700; letter-spacing: .04em; color: var(--yn-gold); }
-.demoQ { margin-block: 12px 20px !important; font-family: var(--font-display); font-size: 1.5rem; line-height: 1.4; color: var(--yn-ivory); }
-.demo ol { list-style: none; counter-reset: toc; border-top: 1px solid var(--yn-line); }
-.demo ol li { counter-increment: toc; display: grid; grid-template-columns: 32px minmax(0, 1fr); padding-block: 10px; border-bottom: 1px solid var(--yn-line); font-size: 1rem; line-height: 1.6; color: var(--yn-ivory); }
-.demo ol li::before { content: counter(toc); color: var(--yn-gold); font-variant-numeric: tabular-nums; }
-.tiers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
-.tiers div { padding-block: 16px; border-top: 1px solid var(--yn-line); }
-.tiers dt { font-family: var(--font-display); font-size: 1.1875rem; color: var(--yn-ivory); }
-.tiers dd { font-size: .9375rem; color: var(--yn-muted); }
-.letter { margin-top: 32px !important; padding-top: 24px; border-top: 1px solid var(--yn-line); }
-.letter blockquote { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.45; color: var(--yn-ivory); }
-.letter blockquote::before { content: "“"; color: var(--yn-gold); }
-.letter blockquote::after { content: "”"; color: var(--yn-gold); }
-.letter figcaption { margin-top: 12px; font-size: .875rem; line-height: 1.7; color: var(--yn-muted); }
-
-/* 6. 운세별 리포트 — 책의 차례: 장 번호 · 제목 · 받는 것, 선으로만 나눈다. */
+/* 5. 운세별 리포트 — 책의 차례: 장 번호 · 제목 · 받는 것, 선으로만 나눈다. */
 .reportGroups { display: grid; gap: 56px; margin-top: 56px; align-items: start; }
 .groupTitle { padding-bottom: 12px; font-size: 1.25rem; color: var(--hl-ink); }
 .reportList { counter-reset: chapter; border-top: 1px solid var(--hl-ink); }
@@ -269,7 +253,7 @@
 .archive p { max-width: 40em; color: var(--hl-muted); }
 .archiveLinks { display: flex; flex-wrap: wrap; gap: 0 32px; }
 
-/* 7. 가볍게 먼저 */
+/* 6. 가볍게 먼저 */
 .free { list-style: none; display: grid; border-top: 1px solid var(--hl-ink); }
 .landing .free a { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 72px; padding-block: 12px; border-bottom: 1px solid var(--hl-rule); text-decoration: none; }
 .free strong { display: block; font-family: var(--font-display); font-weight: 400; font-size: 1.25rem; color: var(--hl-ink); }
@@ -284,25 +268,19 @@
 @media (min-width: 900px) {
   .landing { --hl-pad: 128px; }
   .lead { font-size: 1.125rem; }
-  .hero { padding-block: 40px 72px; }
-  .heroStars::after { display: block; }
-  .wideArt img { outline: 1px solid var(--hl-rule-night); outline-offset: 8px; }
-  .heroGrid { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "copy draw" "body draw"; grid-template-rows: auto 1fr; gap: 20px 56px; align-items: start; }
-  .heroCopy { align-self: end; padding-top: 24px; }
-  .eyebrow { margin-bottom: 20px !important; font-size: .9375rem; }
-  .claim { margin-top: 20px !important; font-size: 1.625rem; }
+  .hero { padding-block: 28px 48px; }
+  .plaque { padding: 22px 40px 24px; }
+  .eyebrow { font-size: .875rem; }
   .heroBody { font-size: 1.0625rem; }
+  .worlds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .world { padding: 96px 56px; }
+  .worldDawn .worldInner { justify-self: end; }
+  .worldNight .worldInner { justify-self: start; }
+  .masterRow img { width: 56px; height: 56px; }
   .split { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 96px; align-items: start; }
   .founder .split > div:last-child { padding-top: 8px; }
   .reviewCols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; align-items: stretch; }
   .reviewCols :global(.cd-public-reviews) { padding: 36px 36px 20px; }
-  .wideHead { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 96px; }
-  .masters { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 32px; }
-  .masters li { grid-template-columns: minmax(0, 1fr); justify-items: start; }
-  .masters img { width: 80px; height: 80px; margin-bottom: 8px; }
-  .flow { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; border-top: 0; }
-  .flow li { padding: 56px 0 24px; border-top: 1px solid var(--yn-line); border-bottom: 0; }
-  .flow li::before { top: 20px; }
   .reportGroups { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 80px; }
   .archive { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px 96px; align-items: start; }
   .archive .h3 { grid-row: span 2; font-size: 1.75rem; line-height: 1.35; }
@@ -317,7 +295,6 @@
 @media (prefers-reduced-motion: reduce) {
   .report summary::after, .free a > span:last-child, .landing .more span { transition: none; }
   .free a:hover > span:last-child, .landing .more:hover span { transform: none; }
-  .heroStars { display: none; }
 }
 /* 2026-12-12 밤 톤: 후기 불러오기 실패 상태의 다시 불러오기 버튼(공용 렌더러)이 밤 카드 위에서 읽히게 한다. */
 .paper .reviewCols :global(.cd-public-reviews [data-review-retry]) { border: 1px solid color-mix(in srgb, #e9c98b 55%, transparent); background: transparent; color: var(--hl-ink); }
