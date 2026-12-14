@@ -137,3 +137,48 @@
 .inPage .actions button { font-size: .9rem; word-break: keep-all; }
 .inPage .actions a { font-size: 0.85rem; }
 .inPage .actions button:hover, .inPage .actions button:active { background: var(--cd-samples-blush); }
+
+/* 2026-12-15 루트 입구(`/`) 쿠키 안내: 첫 화면 종이 액자와 같은 상아 편지 카드(금빛 이중 테·주아 제목).
+   동의 로직·문구·두 버튼의 같은 무게(어느 쪽도 채우지 않는다)는 그대로다. 다른 페이지의 밤빛 배너는 건드리지 않는다. */
+.banner[data-entry] {
+  --ac-night: #fffaf3;
+  --ac-ink: #3c1830;
+  --ac-muted: #6b3550;
+  --ac-gold: #9b1a4c;
+  --ac-line: rgb(201 164 106 / .7);
+  border-color: #c9a46a;
+  border-radius: 20px;
+  background: #fffaf3;
+  box-shadow: 0 14px 36px rgb(10 8 24 / .38), inset 0 0 0 4px #fffaf3, inset 0 0 0 5px rgb(201 164 106 / .5);
+  color-scheme: light;
+}
+.banner[data-entry] .ornament { background: #9b1a4c; }
+.banner[data-entry] h2 { font: 400 18px/1.45 var(--font-display, sans-serif); color: var(--ac-ink); }
+.banner[data-entry] .details summary { color: var(--ac-muted); text-decoration-color: #c9a46a; }
+.banner[data-entry] .actions button { border-color: #c9a46a; border-radius: 999px; background: #fffdf9; color: var(--ac-ink); }
+@media (hover: hover) {
+  .banner[data-entry] .actions button:hover { border-color: #9b1a4c; background: #f8ece4; }
+  .banner[data-entry] .details a:hover { color: var(--ac-ink); }
+}
+.banner[data-entry] .actions button:active { background: #f1e0d6; }
+@media (max-width: 768px) {
+  .banner[data-entry]:not(.inPage) { border-radius: 18px; padding: 9px 10px 9px 16px; }
+  .banner[data-entry]:not(.inPage) .heading h2 { font: 400 15px/1.35 var(--font-display, sans-serif); letter-spacing: -.01em; }
+  .banner[data-entry]:not(.inPage) .details { font-size: 12.5px; }
+  .banner[data-entry]:not(.inPage) .actions button { font-weight: 600; }
+}
+/* 데스크톱 `/` 는 랜딩 끝의 자리(#home-consent-slot)에 편지처럼 놓인다. */
+.banner.inPage[data-entry] {
+  max-width: 640px;
+  padding: 28px 32px 26px;
+  border: 1px solid #c9a46a;
+  border-radius: 22px;
+  background: #fffaf3;
+  box-shadow: 0 18px 44px rgb(10 8 24 / .35), inset 0 0 0 5px #fffaf3, inset 0 0 0 6px rgb(201 164 106 / .5);
+}
+.banner.inPage[data-entry] .heading { gap: 14px; margin-bottom: 10px; }
+.banner.inPage[data-entry] .ornament { flex-basis: 34px; width: 34px; height: 34px; }
+.banner.inPage[data-entry] h2 { font-size: 22px; }
+.banner.inPage[data-entry] > p:not(.error) { font-size: 15px; color: var(--ac-muted); }
+.banner.inPage[data-entry] .actions { gap: 12px; }
+.banner.inPage[data-entry] .actions button { min-height: 50px; font-size: 15px; }

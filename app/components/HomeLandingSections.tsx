@@ -113,6 +113,9 @@ const YN_REPORTS = [
 ] as const;
 const RESULT_LABEL = "가상 프로필의 입력·AI 결과 원문 발췌 · 실제 고객 후기 아님";
 const FISH = ["mackerel", "salmon", "flounder", "tuna"] as const;
+// 비교표의 점술 아이콘(두 곳이 같은 여섯 체계를 다룬다): 이름은 결제 카탈로그 systemNames, 그림은 기존 방법 아이콘.
+const SYSTEMS = (Object.keys(systemNames) as (keyof typeof systemNames)[]).map((key) => ({ key, name: systemNames[key], icon: `/images/home/illustrated/method-${key}-160.webp` }));
+const MASTER_NAMES = productMasters.fusion.map(({ name }) => name).join("·");
 const ARCHIVE = {
   records: { href: "/records/", label: "꿀꿀 운세 기록" },
   library: { href: "/yeongnyangi/library/", label: "영냥이 상담 기록" },
@@ -154,6 +157,7 @@ function Report({ item, charts, archive, outline }: { item: Sample; charts: stri
 export default function HomeLandingSections({ drawCards }: { drawCards: MoonDrawCard[] }) {
   // 영냥이 시작 가격 줄은 app/page.js 가 결제 카탈로그에서 계산해 카드에 넘긴 값을 그대로 쓴다.
   const YN_PRICE = drawCards.find((card) => card.side === "yeongnyangi")?.price;
+  const DAWN_PRICE = drawCards.find((card) => card.side === "ggulggul")?.price;
   return <div className={styles.landing}>
     {/* 1. 첫 화면(2026-12-14 「두 세계의 문」): 왼쪽 새벽 꽃정원 · 오른쪽 밤 점술방. 가운데 종이 액자에 공개 기록 + 근거 링크 → 제목 → 한 줄 설명,
         그 아래 두 세계의 문(카드) → 고지문. 기록 문구·근거 링크·고지문은 이 한 구역 안에 함께 둔다(따로 옮기지 않는다). */}
@@ -180,11 +184,6 @@ export default function HomeLandingSections({ drawCards }: { drawCards: MoonDraw
         <div className={styles.worldInner}>
           <h2 id="homeWideTitle" className={styles.worldTitle}>연이의 꽃정원</h2>
           <p className={styles.worldLead}>사주와 여러 운세를 겹쳐, 내 흐름 전체를 <em>넓게</em> 읽어요.</p>
-          <ul className={styles.worldPoints}>
-            <li>사주·타로·자미두수·점성술까지 한곳에서 봐요</li>
-            <li>오늘의 운세와 만세력은 결제 없이 먼저 써 봐요</li>
-            <li>대표 상담은 다섯 마스터가 한 권의 리포트로 풀어요</li>
-          </ul>
           <ul className={styles.masterRow} aria-label="장을 맡는 다섯 마스터">
             {productMasters.fusion.map(({ name, role, avatar }) => <li key={name}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -199,11 +198,6 @@ export default function HomeLandingSections({ drawCards }: { drawCards: MoonDraw
         <div className={styles.worldInner}>
           <h2 id="homeDeepTitle" className={styles.worldTitle}>영냥이의 점술방</h2>
           <p className={styles.worldLead}>마음에 걸린 질문 하나를 <em>깊게</em>, 끝까지 읽어요.</p>
-          <ul className={styles.worldPoints}>
-            <li>질문 주제마다 다른 일곱 단계 목차로 풀어요</li>
-            <li>{Object.values(systemNames).join("·")} 중에서 골라요</li>
-            <li>생선 등급이 곧 상담 크기예요{YN_PRICE ? ` · ${YN_PRICE}` : ""}</li>
-          </ul>
           <dl className={styles.tiers}>
             {FISH.map((fish) => <div key={fish}><dt>{packages[fish].name}</dt><dd>{tierNames[fish]}</dd></div>)}
           </dl>
@@ -211,6 +205,57 @@ export default function HomeLandingSections({ drawCards }: { drawCards: MoonDraw
         </div>
       </section>
     </div>
+
+    {/* 2-1. 한눈에 비교(2026-12-15 "이미지나 표로 차별점"): 다루는 점술은 같고 풀어 주는 이·받는 결과·시작 가격이 다르다.
+        값은 모두 정본(systemNames·packages·productMasters·카드 가격)에서 읽는다. 좁은 화면은 행 머리를 위로 올린 두 칸 격자라 표 역할을 명시한다. */}
+    <section className={styles.compare} data-home-compare="" aria-labelledby="homeCompareTitle">
+      <div className={styles.compareSheet}>
+        <h2 id="homeCompareTitle" className={styles.compareTitle}>두 곳은 이렇게 달라요</h2>
+        <p className={styles.compareLead}>다루는 점술은 같고, 풀어 주는 이와 받는 결과가 달라요.</p>
+        <table className={styles.compareTable} role="table" aria-labelledby="homeCompareTitle">
+          <thead role="rowgroup">
+            <tr role="row">
+              <td role="cell" aria-hidden="true" />
+              <th role="columnheader" scope="col" className={styles.colDawn}><span className={styles.colHead}><span className={styles.seal} aria-hidden="true">蓮</span>연이의 꽃정원</span></th>
+              <th role="columnheader" scope="col" className={styles.colNight}><span className={styles.colHead}><span className={styles.seal} aria-hidden="true">月</span>영냥이의 점술방</span></th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            <tr role="row">
+              <th role="rowheader" scope="row">다루는 점술</th>
+              <td role="cell" colSpan={2}>
+                <ul className={styles.systems}>
+                  {SYSTEMS.map(({ key, name, icon }) => <li key={key}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <span className={styles.sysIcon}><img src={icon} width={56} height={56} alt="" loading="lazy" decoding="async" /></span>{name}
+                  </li>)}
+                </ul>
+                <span className={styles.same}>두 곳 모두 같은 여섯 점술을 다뤄요</span>
+              </td>
+            </tr>
+            <tr role="row">
+              <th role="rowheader" scope="row">풀어 주는 이</th>
+              <td role="cell" className={styles.cellDawn}><strong>다섯 마스터</strong>가 장을 나눠 맡아요<small>{MASTER_NAMES}</small></td>
+              <td role="cell" className={styles.cellNight}><strong>영냥이</strong>가 질문 하나를 따라 읽어요</td>
+            </tr>
+            <tr role="row">
+              <th role="rowheader" scope="row">받는 결과</th>
+              <td role="cell" className={styles.cellDawn}>장마다 나뉜 <strong>한 권의 리포트</strong><small>대표 상담은 PDF로도 저장해요</small></td>
+              <td role="cell" className={styles.cellNight}>질문 주제에 맞춘 <strong>일곱 단계</strong><small>고른 깊이만큼 읽어요</small></td>
+            </tr>
+            <tr role="row">
+              <th role="rowheader" scope="row">시작 가격</th>
+              <td role="cell" className={styles.cellDawn}><strong>{DAWN_PRICE}</strong><small>오늘의 운세·만세력은 결제 없이</small></td>
+              <td role="cell" className={styles.cellNight}><strong>{YN_PRICE}</strong><small>생선 네 등급 · {FISH.map((fish) => packages[fish].name).join("·")}</small></td>
+            </tr>
+            <tr role="row">
+              <th role="rowheader" scope="row">다시 보기</th>
+              <td role="cell" colSpan={2}>두 곳 모두 산 결과는 <strong>추가 결제 없이</strong> 다시 열어요<small><Link href={ARCHIVE.records.href} prefetch={false}>{ARCHIVE.records.label}</Link> · <Link href={ARCHIVE.library.href} prefetch={false}>{ARCHIVE.library.label}</Link></small></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
     {/* 3. 만든 사람. 사람 1:1 상담 후기와 지금의 AI 해설이 다르다는 고지를 함께 둔다. */}
     <section className={`${styles.band} ${styles.paper} ${styles.founder}`} aria-labelledby="homeFounderTitle">

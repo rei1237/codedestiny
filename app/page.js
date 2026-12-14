@@ -178,7 +178,13 @@ export default function HomePage() {
         <a className={styles.widgetEntry} href={IS_APP_BUILD ? "/app/home-widget/index.html" : "/app/home-widget/"} data-cd-home-widget-entry><img src="/images/home/illustrated/yeoni-hanbok-240.webp" alt="" width="48" height="64" loading="lazy" /><span><strong><NativeHomeText>홈 화면 꾸미기</NativeHomeText></strong><small><NativeHomeText>연이의 한마디, 꽃말, 오늘의 운세와 부적을 골라 보세요.</NativeHomeText></small></span><span aria-hidden="true">→</span></a>
       </main>
 
-      <footer className={styles.footer}>
+      {/* 2026-12-15 웹 푸터: 누가 만드는지(브랜드·대표) → 세 묶음 링크(세로 목록) → 사업자 정보 표 → 고지. 앱 순서는 그대로다. */}
+      <footer className={`${styles.footer}${IS_APP_BUILD ? "" : ` ${styles.webFooter}`}`}>
+        {!IS_APP_BUILD && <div className={styles.footBrand}>
+          <p className={styles.footName}><span className={styles.footSeals} aria-hidden="true"><span>蓮</span><span>月</span></span>{service.name}</p>
+          <p className={styles.footSpaces}>연이의 꽃정원 · 영냥이의 점술방</p>
+          <p className={styles.byline}><Link prefetch={false} href="/about/#author">{FOOTER_BYLINE}</Link></p>
+        </div>}
         <div className={styles.footerGroups}>
           {!IS_APP_BUILD && <nav className={styles.entryHelp} aria-label="주요 운세 바로가기">
             <h2>운세 바로가기</h2>
@@ -206,12 +212,17 @@ export default function HomePage() {
             </NativeHomeNav>
           </div>
         </div>
-        <p className={styles.byline}><Link prefetch={IS_APP_BUILD ? false : undefined} href="/about/#author"><NativeHomeDictionaryText translationKey="footer.byline">{FOOTER_BYLINE}</NativeHomeDictionaryText></Link></p>
-        <p className={styles.business}>
-          <span><NativeHomeText>상호</NativeHomeText> {BUSINESS_IDENTITY.companyName}</span><span><NativeHomeText>대표</NativeHomeText> {BUSINESS_IDENTITY.representative}</span><span><NativeHomeText>사업자등록번호</NativeHomeText> {BUSINESS_IDENTITY.registrationNumber}</span>
-          <span><NativeHomeText>통신판매업 신고</NativeHomeText> {BUSINESS_IDENTITY.mailOrderNumber}</span><span><NativeHomeText>전화</NativeHomeText> {BUSINESS_IDENTITY.phone}</span><span><NativeHomeText>이메일</NativeHomeText> {BUSINESS_IDENTITY.email}</span>
-          <span><NativeHomeText>주소</NativeHomeText> {BUSINESS_IDENTITY.address}</span>
-        </p>
+        {IS_APP_BUILD && <p className={styles.byline}><Link prefetch={false} href="/about/#author"><NativeHomeDictionaryText translationKey="footer.byline">{FOOTER_BYLINE}</NativeHomeDictionaryText></Link></p>}
+        {!IS_APP_BUILD && <h2 className={styles.businessTitle}>사업자 정보</h2>}
+        <dl className={styles.business}>
+          <div><dt><NativeHomeText>상호</NativeHomeText></dt><dd>{BUSINESS_IDENTITY.companyName}</dd></div>
+          <div><dt><NativeHomeText>대표</NativeHomeText></dt><dd>{BUSINESS_IDENTITY.representative}</dd></div>
+          <div><dt><NativeHomeText>사업자등록번호</NativeHomeText></dt><dd>{BUSINESS_IDENTITY.registrationNumber}</dd></div>
+          <div><dt><NativeHomeText>통신판매업 신고</NativeHomeText></dt><dd>{BUSINESS_IDENTITY.mailOrderNumber}</dd></div>
+          <div><dt><NativeHomeText>전화</NativeHomeText></dt><dd>{BUSINESS_IDENTITY.phone}</dd></div>
+          <div><dt><NativeHomeText>이메일</NativeHomeText></dt><dd>{BUSINESS_IDENTITY.email}</dd></div>
+          <div><dt><NativeHomeText>주소</NativeHomeText></dt><dd>{BUSINESS_IDENTITY.address}</dd></div>
+        </dl>
         <p className={styles.notice}><NativeHomeDictionaryText translationKey="footer.disclaimerNote">{FOOTER_NOTICE}</NativeHomeDictionaryText></p>
         {!IS_APP_BUILD && <nav className={styles.footerNav} aria-labelledby="home-business-audience"><b id="home-business-audience"><NativeHomeDictionaryText translationKey="footer.businessAudience">기업·개발자</NativeHomeDictionaryText></b><a href="/business/api/"><NativeHomeDictionaryText translationKey="footer.businessApiLink">운세 API · 요금 및 연동</NativeHomeDictionaryText></a></nav>}
       </footer>

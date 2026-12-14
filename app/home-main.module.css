@@ -365,3 +365,71 @@
 .webNight .brandRow { position: relative; z-index: 3; }
 .webNight .brandRow::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw); background: color-mix(in srgb, #2a0f24 70%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid color-mix(in srgb, #e9c98b 55%, transparent); }
 .webNight .wordmark { color: #f6e3b4; }
+
+/* 2026-12-15 웹 푸터(앱 제외): 랜딩의 밤 종이 띠와 같은 고정 밤 팔레트(라이트 테마에서도 같다). 위 금빛 이중 헤어라인,
+   브랜드 → 세 묶음(두 칸 세로 목록) → 사업자 정보 표 → 고지. 앱은 같은 마크업을 예전처럼 한 줄씩 흘린다. */
+.business { margin: 0; }
+.business div { display: inline-flex; gap: .35em; }
+.business :is(dt, dd) { margin: 0; }
+.webFooter {
+  --wf-ink: #f6efff;
+  --wf-body: #e4dbee;
+  --wf-muted: #bdb2cf;
+  --wf-gold: #e2c387;
+  --wf-rose: #f2b8c6;
+  --wf-line: rgb(226 195 135 / .3);
+  position: relative;
+  isolation: isolate;
+  justify-items: stretch;
+  gap: 0;
+  margin-top: 24px;
+  padding-block: 0 calc(32px + env(safe-area-inset-bottom, 0px));
+  border-top: 0;
+  color: var(--wf-body);
+  font-size: .875rem;
+  text-align: left;
+}
+.webFooter::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw); border-top: 1px solid var(--wf-line); box-shadow: inset 0 4px 0 -3px var(--wf-line); background: #0c0a1b; }
+.footBrand { display: grid; gap: 4px; padding-block: 32px 22px; border-bottom: 1px solid var(--wf-line); }
+.footName { display: flex; align-items: center; gap: 12px; font: 400 1.5rem/1.3 var(--font-display); color: var(--wf-ink); }
+.footSeals { display: inline-flex; gap: 4px; }
+.footSeals span { display: inline-grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--wf-rose); border-radius: 50%; color: var(--wf-rose); font: 400 14px/1 var(--font-display); }
+.footSeals span + span { border-color: var(--wf-gold); color: var(--wf-gold); }
+.footSpaces { color: var(--wf-muted); font-size: .9375rem; }
+.webFooter .byline { margin: 6px 0 0 !important; font-size: .9375rem; color: var(--wf-gold); }
+.webFooter .byline a { min-height: 44px; text-decoration: underline; text-decoration-color: var(--wf-line); text-underline-offset: .3em; }
+.webFooter .footerGroups { gap: 24px 32px; padding-block: 24px; border-bottom: 1px solid var(--wf-line); }
+.webFooter .footerGroups h2 { margin: 0 0 6px; font: 400 1.0625rem/1.4 var(--font-display); color: var(--wf-gold); }
+.webFooter :is(.entryHelp, .policyGroup .footerNav) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; align-content: start; }
+.webFooter .entryHelp h2 { grid-column: 1 / -1; }
+.webFooter .footerGroups :is(a, button) { justify-content: flex-start; min-height: 44px; font-size: .9375rem; color: var(--wf-body); text-align: left; text-decoration: none; }
+.webFooter .footerGroups .footerStrong { color: var(--wf-ink); font-weight: 700; }
+.webFooter .footerQuiet { margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgb(226 195 135 / .22); }
+.webFooter .footerGroups .footerQuiet :is(a, button) { color: var(--wf-muted); font-size: .875rem; }
+.webFooter .entryNote { grid-column: 1 / -1; margin: 6px 0 0; }
+.webFooter .footerGroups .entryNote a { color: var(--wf-gold); text-decoration: underline; text-decoration-color: var(--wf-line); text-underline-offset: .3em; }
+.webFooter .businessTitle { margin: 22px 0 4px; font: 400 1.0625rem/1.4 var(--font-display); color: var(--wf-gold); }
+.webFooter .business { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 0 32px; max-width: none; font-size: .875rem; }
+.webFooter .business div { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 12px; align-items: baseline; padding-block: 8px; border-bottom: 1px solid rgb(226 195 135 / .14); }
+.webFooter .business dt { color: var(--wf-muted); font-size: .8125rem; }
+.webFooter .business dd { color: var(--wf-body); }
+.webFooter .notice { max-width: none; margin-top: 18px; padding: 12px 16px; border: 1px solid rgb(226 195 135 / .18); border-radius: 12px; color: var(--wf-muted); font-size: .8125rem; line-height: 1.7; text-wrap: pretty; }
+.webFooter > nav:last-child { justify-content: flex-start; align-items: center; gap: 0 12px; margin-top: 10px; }
+.webFooter > nav:last-child b { color: var(--wf-muted); font-weight: 600; }
+.webFooter > nav:last-child a { color: var(--wf-gold); text-decoration: underline; text-decoration-color: var(--wf-line); text-underline-offset: .3em; }
+.webFooter :focus-visible { outline: 2px solid var(--wf-gold); outline-offset: 2px; border-radius: 4px; }
+@media (hover: hover) {
+  .webFooter .footerGroups :is(a, button):hover, .webFooter > nav:last-child a:hover { color: var(--wf-ink); text-decoration: underline; text-decoration-color: var(--wf-gold); text-underline-offset: .25em; }
+}
+.webFooter .business div:last-child { grid-column: 1 / -1; }
+@media (max-width: 699px) {
+  .webFooter .footerGroups :is(a, button) { min-height: 40px; }
+  .webFooter .entryNote { grid-column: auto; margin: 0; align-self: center; }
+  .webFooter .policyGroup .footerQuiet { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 10px; }
+  .webFooter .business div { padding-block: 3px; border-bottom: 0; }
+}
+@media (min-width: 700px) {
+  .footBrand { grid-template-columns: auto 1fr; align-items: baseline; column-gap: 20px; }
+  .footBrand .byline { grid-column: 1 / -1; }
+  .webFooter .footerGroups :is(a, button) { min-height: 40px; }
+}
