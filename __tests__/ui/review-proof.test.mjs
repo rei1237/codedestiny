@@ -102,3 +102,15 @@ test('a new proof read sees an approval after a previous completed empty read',a
  globalThis.fetch=async(url,options)=>{assert.equal(options.cache,'no-store');return {ok:true,json:async()=>String(url).includes('/summary')?{ok:true,total:approved?1:0,average:approved?5:0}:{ok:true,items:approved?[{...card('fresh'),authorName:'mi***@example.com',dayPillar:'甲子',isVerifiedPurchase:true}]:[]}}};
  try{assert.equal((await loadReviewProof('new-year')).total,0);approved=true;const data=await loadReviewProof('new-year');assert.equal(data.items[0].authorName,'mi***@example.com');assert.equal(data.items[0].dayPillar,'甲子');}finally{globalThis.fetch=prev;}
 });
+
+// 상세 화면(/consultations/<slug>/)은 사실 안내를 가격 카드·FAQ 로 따로 둔다. 그곳에서는 구매 인증 후기가 있을 때만 블록을 그린다.
+test('factsFallback=false draws nothing until verified reviews exist, then the same cards',async()=>{
+ for(const state of [{status:'loading'},{status:'error'},ready(0,[]),ready(0,[card('a')])]){
+  const doc=await render({brand:'ggulggul',productId:'love-coach',state,factsFallback:false});
+  assert.equal(doc.body.innerHTML,'',state.status);
+ }
+ const doc=await render({brand:'ggulggul',productId:'love-coach',state:ready(2,[card('a'),card('b')]),factsFallback:false});
+ assert.equal(doc.querySelector('section').getAttribute('data-review-proof'),'cards');
+ assert.equal(doc.querySelectorAll('li').length,2);
+ assert.ok(doc.body.textContent.includes(DISCLAIMER));
+});

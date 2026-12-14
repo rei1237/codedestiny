@@ -144,15 +144,18 @@ type ViewProps = {
   headingLevel?: 2 | 3;
   headingId?: string;
   onRetry?: () => void;
+  /** false: 구매 인증 후기가 있을 때만 그린다(불러오는 중·0건·실패는 아무것도 그리지 않음). 상세 화면처럼 사실 안내를 따로 두는 곳용. */
+  factsFallback?: boolean;
 };
 
-export function ReviewProofView({ brand, productId, state, sampleHref, onRetry, headingLevel = 2, headingId = "review-proof-title" }: ViewProps) {
+export function ReviewProofView({ brand, productId, state, sampleHref, onRetry, headingLevel = 2, headingId = "review-proof-title", factsFallback = true }: ViewProps) {
   const rootClass = `${styles.root} ${brand === "yeongnyangi" ? styles.yeongnyangi : styles.ggulggul}`;
-  if (state.status === "loading") return <div className={`${rootClass} ${styles.loading}`} aria-hidden="true" />;
+  if (state.status === "loading") return factsFallback ? <div className={`${rootClass} ${styles.loading}`} aria-hidden="true" /> : null;
 
   const Heading = headingLevel === 3 ? "h3" : "h2";
   const items = state.status === "ready" ? state.items : [];
   const mode = state.status === "ready" && items.length ? reviewProofMode(state.total) : "facts";
+  if (mode === "facts" && !factsFallback) return null;
 
   if (mode === "facts") {
     const facts = REVIEW_PROOF_FACTS[brand];
@@ -206,9 +209,9 @@ export function ReviewProofView({ brand, productId, state, sampleHref, onRetry, 
   );
 }
 
-type Props = { brand: ReviewProofBrand; productId: string; sampleHref?: string; headingLevel?: 2 | 3 };
+type Props = { brand: ReviewProofBrand; productId: string; sampleHref?: string; headingLevel?: 2 | 3; factsFallback?: boolean };
 
-export default function ReviewProof({ brand, productId, sampleHref, headingLevel }: Props) {
+export default function ReviewProof({ brand, productId, sampleHref, headingLevel, factsFallback }: Props) {
   const headingId = `review-proof-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<ReviewProofState>({ status: "loading" });
@@ -226,5 +229,5 @@ export default function ReviewProof({ brand, productId, sampleHref, headingLevel
     return () => { alive = false; window.removeEventListener("focus", onReturn); document.removeEventListener("visibilitychange", onReturn); };
   }, [productId, attempt]);
 
-  return <ReviewProofView brand={brand} productId={productId} state={state} onRetry={() => setAttempt(count => count + 1)} sampleHref={sampleHref} headingLevel={headingLevel} headingId={headingId} />;
+  return <ReviewProofView brand={brand} productId={productId} state={state} onRetry={() => setAttempt(count => count + 1)} sampleHref={sampleHref} headingLevel={headingLevel} headingId={headingId} factsFallback={factsFallback} />;
 }
