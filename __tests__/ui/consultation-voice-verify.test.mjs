@@ -41,11 +41,15 @@ test('fail-closed: unclassified, stale and unknown-status products fail; pending
   assert.match(failures, /ghost-product: not in the product catalog/);
   assert.match(failures, /status must be enforced\|pending\|excluded/);
   const { pending } = verifyManifest(manifest, { productIds });
-  assert.ok(pending['2.1'].includes('yeongnyangi-saju-mackerel'));
+  // 2.1(2026-12-15): 영냥이 28개와 fortune-chat-question 4개는 enforced 로 올라갔고, 2.1 에 남은 pending 은 가디언 상담이다.
+  assert.ok(pending['2.1'].includes('fortune-chat-consultation'));
+  assert.ok(!pending['2.1'].includes('yeongnyangi-saju-mackerel'));
 });
 
 test('fail-closed: a manifest that scores nothing fails', () => {
-  const result = verifyManifest({ ...manifest, references: [] }, { productIds });
+  // 상품 표본도 채점되므로, 정본 표본을 빼고 enforced 상품도 pending 으로 내려야 '0건 채점'이 된다.
+  const products = Object.fromEntries(Object.entries(manifest.products).map(([id, entry]) => [id, entry.status === 'enforced' ? { status: 'pending', round: '2.1' } : entry]));
+  const result = verifyManifest({ ...manifest, references: [], products }, { productIds });
   assert.match(result.failures.join('\n'), /no enforced sample was scored/);
 });
 

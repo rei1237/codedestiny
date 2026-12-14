@@ -1,0 +1,50 @@
+{
+ "schema": "consultation-voice-sample-v1",
+ "id": "yeongnyangi-chat-question",
+ "note": "가상 입력으로 만든 mock 표본이다(실고객 결과·LLM 실호출 아님). 원문에 섞은 면책 문장은 voice-scrub 가 지웠다.",
+ "narrator": "연이",
+ "question": "지금 연애를 시작해도 될까요?",
+ "chapters": [
+  {
+   "id": "temperament-1",
+   "role": "temperament",
+   "title": "타고난 성향 — 봄비를 머금은 꽃나무",
+   "paragraphs": [
+    "당신은 乙木 일간이에요. 덩굴처럼 유연하게 사람 사이를 잇는 힘을 타고나서, 처음 만난 사람도 금세 편하게 만들어요.",
+    "월지에 정재가 있어 관계에서도 약속과 일상을 소중히 여겨요. 그래서 설렘보다 믿음이 먼저 쌓여야 마음을 여는 편이에요."
+   ]
+  },
+  {
+   "id": "counsel-2",
+   "role": "counsel",
+   "title": "약점과 고칠 점, 그리고 도움이 되는 행동",
+   "paragraphs": [
+    "유연함이 지나치면 상대에게 맞추느라 원하는 것을 말하지 못하고 혼자 서운함을 쌓아요.",
+    "이렇게 하면 도움이 돼요. 만남을 시작하기 전에 꼭 지키고 싶은 것 세 가지를 적어 두고, 세 번째 만남쯤 그중 하나를 부드럽게 꺼내 보세요."
+   ]
+  }
+ ],
+ "practice": {
+  "strengths": [
+   {
+    "label": "관계를 잇는 힘",
+    "score": 84,
+    "note": "乙木 일간."
+   }
+  ],
+  "improvements": [
+   {
+    "label": "원하는 것 말하기",
+    "score": 40,
+    "help": "세 번째 만남에 하나 꺼내기."
+   }
+  ],
+  "actionPlan": [
+   {
+    "period": "이번 달",
+    "action": "지키고 싶은 것 세 가지 적기",
+    "why": "맞추느라 서운함이 쌓이는 걸 막아요."
+   }
+  ]
+ }
+}
