@@ -353,6 +353,13 @@
   padding: 16px;
   border-radius: 12px;
 }
+/* 2026-12-15 consultation-voice: the one-line AI notice reads as a quiet note above the title, not as body text. */
+.reader [data-ai-result-note] {
+  margin: 0 0 8px;
+  font-size: .8125rem;
+  line-height: 1.5;
+  color: var(--yn-muted);
+}
 .reader {
   max-width: 1160px;
   margin: 44px auto;

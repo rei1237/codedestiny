@@ -28,6 +28,7 @@ import {RoomSoundControls,useRoomSoundtrack} from '../_home/RoomSoundtrack';
 import YeongnyangiRoomScene from './YeongnyangiRoomScene';
 import ReadingLoading from './ReadingLoading';
 const ResultSharing = dynamic(() => import('./ResultSharing'), { ssr: false });
+import {YEONGNYANGI_AI_RESULT_NOTE} from '../_lib/report-promise';
 const ImageReport = dynamic(() => import('./ImageReport'), { ssr: false });
 const SummaryReportView = dynamic(() => import('./SummaryReport'), { ssr: false });
 import FishReceipt from './FishReceipt';
@@ -258,7 +259,7 @@ export default function Result({paymentSurface}:{paymentSurface?:"toss"}={}){
  const justCompleted=row?.state==="COMPLETED" && row.paid && waitedFor.current===row.id;
  const loading=interpreting||serverWorking?<ReadingLoading stage={row!.manifest.length>0&&row!.chapters.length===row!.manifest.length?'verifying':'generating'} saved={row!.chapters.length} total={row!.manifest.length} product={row!.product} locale={row!.locale} leaveNote={paymentSurface==='toss'?undefined:row!.state==='FORTUNE_FAILED'?stateCopy.serverResume:interpreting?questionMemoCopy(row!.locale).leaveOk:undefined} compact={row!.chapters.length>0} manifest={row!.manifest} timing libraryHref={paymentSurface==='toss'?undefined:`/yeongnyangi/library/?lang=${siteLocale}`}/>:null;
  if(row?.consultation?.spirit||row?.consultation?.questionSky)return <section className={styles.reader}>
-  {paymentSurface==='toss'&&row.paid&&row.chapters.length>0&&<p role="note">AI가 작성한 상담 결과예요.</p>}
+  {row.paid&&row.chapters.length>0&&(paymentSurface==='toss'||(row.locale||'ko')==='ko')&&<p role="note" data-ai-result-note>{YEONGNYANGI_AI_RESULT_NOTE}</p>}
   {row.paid&&row.state!=='REFUNDED'&&row.state!=='COMPLETED'&&<FishReceipt product={row.product} locale={row.locale}/>}
   {loading}
   {soundControl}
@@ -271,7 +272,7 @@ export default function Result({paymentSurface}:{paymentSurface?:"toss"}={}){
   {error&&<><p role="alert">{row.locale&&row.locale!=='ko'?stateCopy.loadFailed:error} {stateCopy.paidWarning}</p><button className={styles.retryButton} disabled={busy} onClick={()=>void generate(row.id)}><PawPrint size={18} aria-hidden="true"/>{stateCopy.retry}</button></>}<OrderReference id={row.id} locale={row.locale}/>
  </section>;
  return <section className={styles.reader} lang={locale}>
-  {paymentSurface==='toss'&&row?.paid&&row.chapters.length>0&&<p role="note">AI가 작성한 상담 결과예요.</p>}
+  {row?.paid&&row.chapters.length>0&&(paymentSurface==='toss'||(row.locale||'ko')==='ko')&&<p role="note" data-ai-result-note>{YEONGNYANGI_AI_RESULT_NOTE}</p>}
   {(row || error) && <header className={row?.state==='COMPLETED' && row.chapters.length ? styles.bookCover : undefined}>
    <h1>{row?(locale==='ko'?`${row.product.name} · ${row.product.fishName}`:`${localizedSystem(row.product.readingKind==='single'?row.product.domain:'fusion',locale)} · ${localizedTier(row.product.fishId,locale)}`):stateCopy.result}</h1>
    {row?.state==='COMPLETED' && row.paid && row.chapters.length>0 && <>

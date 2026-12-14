@@ -42,7 +42,7 @@
 
 .reportPreview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0;align-items:start}
 .reportPreview img{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 2px 10px rgba(22,26,51,.12)}
-.reportPreview figcaption{grid-column:1/-1;font-size:.9rem;line-height:1.6;color:var(--yn-muted)}
+.reportPreview figcaption{grid-column:1/-1;font-size:.9rem;line-height:1.6;color:var(--yn-muted);word-break:keep-all}
 
 /* 영냥이 상세 틀(2026-12-07 Phase 4): ① 질문 예시 · ③ 등급표 자리 · ⑦ 고지 묶음 · ⑧ 마지막 시작 버튼 */
 .guide .questionsLead {margin:16px 0 4px;color:var(--yn-muted);font-size:14px;font-weight:600}

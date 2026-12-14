@@ -15,6 +15,7 @@ import {plannedPriceFor} from '@/lib/brand/launch-offer';
 import {YEONGNYANGI_TESTIMONIAL as testimonial} from '@/lib/brand/trust-stories.mjs';
 import CraftedProductDisclosure from '@/app/components/CraftedProductDisclosure';
 import {YEONGNYANGI_DELIVERY_PROMISE} from '@/lib/records/delivery-promise';
+import {YEONGNYANGI_REPORT_PROMISE} from '../_lib/report-promise';
 import {REPORT_TIERS,type ReportTier} from '../_lib/image-report';
 import FishValueTable from './FishValueTable';
 import {fishRows} from '../_lib/fish-value-rows';
@@ -22,7 +23,7 @@ import {fishRows} from '../_lib/fish-value-rows';
 /** One line on what the paid image report holds for a tier (see _lib/image-report). */
 export function reportSummary(fish:string,chapters:number){
  const plan=REPORT_TIERS[fish as ReportTier];
- return plan?`이미지 리포트 · 장별 하이라이트 ${chapters}개 · 처방 최대 ${plan.advice}개`:'';
+ return plan?`상담 후 이미지 리포트 · 장별 하이라이트 ${chapters}개 · 처방 최대 ${plan.advice}개`:'';
 }
 
 export type ProductOffer = {id:string; itemId:string; fish:string; fishName:string; price:number; paymentLabel:string; chapters:string[]; depth:string};
@@ -63,7 +64,7 @@ export default function ProductGuide({domain,offers,surface='home_catalog'}:{dom
    <figure className={styles.reportPreview}>
     <img src="/assets/yeongnyangi/report-preview/sample-cover.webp" width={720} height={1258} loading="lazy" alt="영냥이 이미지 리포트 예시 표지: 등급, 장 수, 핵심 키워드, 한 줄 요약"/>
     <img src="/assets/yeongnyangi/report-preview/sample-chapters.webp" width={720} height={1040} loading="lazy" alt="영냥이 이미지 리포트 예시: 장별 하이라이트 카드"/>
-    <figcaption>유료 결과는 이렇게 여러 장의 이미지 리포트로 저장할 수 있어요. 실제 리포트에는 내 결과의 장과 처방이 담겨요.</figcaption>
+    <figcaption>{YEONGNYANGI_REPORT_PROMISE} 실제 리포트에는 내 결과의 장과 처방이 담겨요.</figcaption>
    </figure>
    <div className={styles.sampleMethod}><strong>내 상담에서는 무엇이 달라질까요?</strong><p>{copy.method}</p><p>질문 상담을 선택하면 질문에 맞춰 답·근거·해볼 행동을 정리해요.</p></div>
   </section>
