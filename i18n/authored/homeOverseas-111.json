@@ -84,18 +84,18 @@
     "ms": "Cari konsultasi yang sesuai"
   },
   "home.shelf.askYeongnyangi": {
-    "ko": "질문 하나만 콕 집어 묻고 싶다면 영냥이에게",
-    "en": "Only one question to ask? Go to Yeongnyangi",
-    "ja": "聞きたいことが一つだけならヨンニャンイへ",
-    "zh-CN": "只想问一个问题？去找Yeongnyangi",
-    "zh-TW": "只想問一個問題？去找Yeongnyangi",
-    "vi": "Only one question to ask? Go to Yeongnyangi",
-    "hi": "Only one question to ask? Go to Yeongnyangi",
-    "es": "Only one question to ask? Go to Yeongnyangi",
-    "fr": "Only one question to ask? Go to Yeongnyangi",
-    "de": "Only one question to ask? Go to Yeongnyangi",
-    "nl": "Only one question to ask? Go to Yeongnyangi",
-    "ms": "Only one question to ask? Go to Yeongnyangi"
+    "ko": "질문 하나만 깊게 묻고 싶다면 영냥이에게",
+    "en": "One question to explore in depth? Ask Yeongnyangi",
+    "ja": "質問ひとつを深く聞きたいならヨンニャンイへ",
+    "zh-CN": "只想深入问一个问题？去找Yeongnyangi",
+    "zh-TW": "只想深入問一個問題？去找Yeongnyangi",
+    "vi": "One question to explore in depth? Ask Yeongnyangi",
+    "hi": "One question to explore in depth? Ask Yeongnyangi",
+    "es": "One question to explore in depth? Ask Yeongnyangi",
+    "fr": "One question to explore in depth? Ask Yeongnyangi",
+    "de": "One question to explore in depth? Ask Yeongnyangi",
+    "nl": "One question to explore in depth? Ask Yeongnyangi",
+    "ms": "One question to explore in depth? Ask Yeongnyangi"
   },
   "home.shelf.find": {
     "ko": "상담 찾기",

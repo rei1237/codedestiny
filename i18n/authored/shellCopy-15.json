@@ -112,18 +112,18 @@
     "ms": "Account settings"
   },
   "home.myGarden.garden": {
-    "ko": "나의 달빛 정원",
-    "en": "My moonlit garden",
-    "ja": "私の月明かりの庭",
-    "zh-CN": "我的月光花园",
-    "zh-TW": "我的月光花園",
-    "vi": "My moonlit garden",
-    "hi": "My moonlit garden",
-    "es": "My moonlit garden",
-    "fr": "My moonlit garden",
-    "de": "My moonlit garden",
-    "nl": "My moonlit garden",
-    "ms": "My moonlit garden"
+    "ko": "나의 꽃정원",
+    "en": "My flower garden",
+    "ja": "私の花の庭",
+    "zh-CN": "我的花园",
+    "zh-TW": "我的花園",
+    "vi": "My flower garden",
+    "hi": "My flower garden",
+    "es": "My flower garden",
+    "fr": "My flower garden",
+    "de": "My flower garden",
+    "nl": "My flower garden",
+    "ms": "My flower garden"
   },
   "home.myGarden.profileDescription": {
     "ko": "내 프로필과 함께, 오늘의 좋은 흐름을 가꿔요.",

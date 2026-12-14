@@ -1878,7 +1878,7 @@
       "usage": "Manage services",
       "pass": "Passes · Moonstones",
       "settings": "Account settings",
-      "garden": "My moonlit garden",
+      "garden": "My flower garden",
       "profileDescription": "Explore your profile and nurture everyday habits.",
       "emptyDescription": "Create a profile, and your Saju readings will be collected here.",
       "next": "{exp} EXP to the next level",
@@ -2794,7 +2794,7 @@
       "topics": "Readings by topic",
       "storiesGuides": "Stories and guides",
       "media": "Webtoons · Novels · Music",
-      "askYeongnyangi": "Only one question to ask? Go to Yeongnyangi"
+      "askYeongnyangi": "One question to explore in depth? Ask Yeongnyangi"
     },
     "neoEducation": {
       "alt": "Neo in human form opening a book in a starlit library",
@@ -2877,7 +2877,7 @@
       }
     },
     "gk": {
-      "heroLead": "Tell us your birthday and Yeoni explains your fortune in a fun, easy way.",
+      "heroLead": "Tell us your birthday and Yeoni walks you through it step by step, from your birth chart to today’s fortune.",
       "heroCta": "See my birth chart for free",
       "catsTitle": "Browse by category",
       "cat": {
@@ -2901,8 +2901,8 @@
       },
       "seeAll": "See all",
       "todayKicker": "Today",
-      "startTitle": "Start free",
-      "startDesc": "Try today's fortune and six readings for free first",
+      "startTitle": "Free first",
+      "startDesc": "Readings you can open without paying, like today’s fortune, Manseryeok and tarot",
       "questionsTitle": "People also ask",
       "featuredDesc": "Yeoni and the masters explain it carefully, like a whole book",
       "mineTitle": "My space",
