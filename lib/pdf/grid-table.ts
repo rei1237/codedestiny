@@ -14,6 +14,8 @@ export type GridTable = {
   emphasizeFirstRow?: boolean;
   /** 강조할 열(일주 등). 0 이 첫 열이다. */
   emphasizeColumn?: number;
+  /** 첫 열 밖 칸의 정렬. 기본은 가운데(간지·짧은 값), 문장 칸(실천표 등)은 'left'. */
+  align?: 'center' | 'left';
 };
 export type GridPalette = { ink: RGB; accent: RGB; muted: RGB; rule: RGB; wash: RGB };
 
@@ -73,7 +75,7 @@ export function drawGridTable(pdf: Pdf, fontName: string, writer: GridWriter, ta
     pdf.setTextColor(...palette.accent);
     table.headers.forEach((label, i) => {
       const text = (pdf.splitTextToSize(String(label || ''), widths[i] - PAD * 2) as string[])[0] || '';
-      if (i === 0) pdf.text(text, xs[i] + PAD, top + PAD + line * 0.78);
+      if (i === 0 || table.align === 'left') pdf.text(text, xs[i] + PAD, top + PAD + line * 0.78);
       else pdf.text(text, xs[i] + widths[i] / 2, top + PAD + line * 0.78, { align: 'center' });
     });
     pdf.setDrawColor(...palette.accent);
@@ -109,7 +111,7 @@ export function drawGridTable(pdf: Pdf, fontName: string, writer: GridWriter, ta
       const cellLine = i === 0 ? lineHeightMm(SIZE, 1.45) : rowLine;
       cell.forEach((text, k) => {
         const y = top + PAD + cellLine * 0.78 + k * cellLine;
-        if (i === 0) pdf.text(text, xs[i] + PAD, y);
+        if (i === 0 || table.align === 'left') pdf.text(text, xs[i] + PAD, y);
         else pdf.text(text, xs[i] + widths[i] / 2, y, { align: 'center' });
       });
     });

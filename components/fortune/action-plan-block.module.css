@@ -1,0 +1,214 @@
+/* 공용 실천 블록 — 막대(강점·보완점)와 시기별 실천표.
+   색은 사설 네임스페이스 --ap-* 로만 쓰고, 값은 테마 토큰에서 받는다(--cd-* 재선언 금지).
+   막대 색은 dataviz 검사(scripts/validate_palette.js)로 표면 대비 3:1 이상을 확인했다.
+   두 묶음은 제목과 막대 무늬(보완점은 빗금)로도 구분되므로 색만으로 구분하지 않는다. */
+
+.root {
+  --ap-ink: var(--cd-text);
+  --ap-muted: var(--cd-text-muted);
+  --ap-line: var(--cd-line-strong);
+  --ap-paper: var(--cd-surface-quiet);
+  --ap-track: var(--cd-line);
+  --ap-strength: var(--cd-accent);
+  --ap-improve: var(--cd-yehwa-line-deep);
+  --ap-head: var(--cd-accent);
+  --ap-shade: var(--ap-ink);
+  display: grid;
+  gap: 1.25rem;
+  margin: 1.5rem 0;
+  padding: 1.1rem 1rem 1.2rem;
+  border: 1px solid var(--ap-line);
+  border-radius: var(--cd-r-card);
+  background: var(--ap-paper);
+  color: var(--ap-ink);
+  min-width: 0;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.root[data-tone="night"] {
+  --ap-ink: var(--yn-ivory);
+  --ap-muted: var(--yn-muted);
+  --ap-line: var(--yn-line);
+  --ap-paper: var(--yn-surface);
+  --ap-track: var(--yn-raised);
+  --ap-strength: var(--yn-gold);
+  --ap-improve: var(--yn-muted);
+  --ap-head: var(--yn-gold);
+  --ap-shade: var(--ap-paper);
+  border-radius: var(--yn-radius);
+}
+
+/* 네오(밤 보라) 테마의 꽃빛 블록도 어두운 표면이다. */
+:global(html[data-cd-theme="neo"]) .root {
+  --ap-shade: var(--ap-paper);
+}
+
+.title {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.group {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.groupTitle {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--ap-head);
+  text-align: start;
+}
+
+.bars {
+  display: grid;
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.barHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.97rem;
+  line-height: 1.5;
+}
+
+.barLabel {
+  font-weight: 600;
+  min-width: 0;
+}
+
+.barValue {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--ap-muted);
+}
+
+.track {
+  height: 10px;
+  border-radius: 4px;
+  background: var(--ap-track);
+  overflow: hidden;
+}
+
+/* 바닥(왼쪽)에 붙은 막대, 끝만 4px 둥글게. */
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--ap-strength);
+}
+
+/* 빗금 두 색. 한 띠는 글자색 쪽, 다른 띠는 --ap-shade 쪽으로 섞는다. 밝은 꽃빛 표면은 shade=글자색이라 두 띠가
+   모두 짙어지고(트랙 대비 3.7·5.1:1), 밤 표면(네오·영냥이)은 shade=종이색이라 한 띠가 어두워져 줄무늬가 보인다.
+   (실측 2026-12-15: 섞지 않은 꽃빛 브론즈는 트랙 대비 2.84:1, 밤 표면에서 두 띠를 모두 밝히면 띠 사이 1.1:1 이었다.) */
+.group[data-kind="improve"] .fill {
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--ap-improve) 80%, var(--ap-ink)) 0 6px,
+    color-mix(in srgb, var(--ap-improve) 58%, var(--ap-shade)) 6px 9px
+  );
+}
+
+.note,
+.help {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--ap-muted);
+  text-wrap: pretty;
+}
+
+.helpLabel,
+.whyLabel {
+  font-weight: 700;
+  color: var(--ap-ink);
+}
+
+.helpLabel::after {
+  content: " —";
+}
+
+.plan {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.plan caption {
+  padding-bottom: 0.5rem;
+}
+
+.plan thead th {
+  padding: 0.45rem 0.5rem;
+  border-bottom: 1px solid var(--ap-head);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ap-muted);
+  text-align: start;
+}
+
+/* 시기는 두 줄로 접혀도 읽히므로 좁은 화면에서는 실천 칸에 폭을 넘긴다. */
+.periodHead {
+  width: 4.6rem;
+}
+
+.plan tbody tr + tr > * {
+  border-top: 1px solid var(--ap-track);
+}
+
+.period {
+  padding: 0.65rem 0.5rem;
+  vertical-align: top;
+  font-weight: 700;
+  color: var(--ap-head);
+  text-align: start;
+}
+
+.cell {
+  padding: 0.65rem 0.5rem;
+  vertical-align: top;
+}
+
+.action {
+  margin: 0;
+  font-weight: 600;
+  text-wrap: pretty;
+}
+
+.why {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  color: var(--ap-muted);
+  text-wrap: pretty;
+}
+
+.whyLabel::after {
+  content: " ·";
+}
+
+@media (min-width: 640px) {
+  .root {
+    padding: 1.35rem 1.4rem 1.5rem;
+  }
+
+  .periodHead {
+    width: 7rem;
+  }
+}
