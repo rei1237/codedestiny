@@ -1,7 +1,7 @@
 ---
-status: in-progress
-updated: 2026-12-13
-next: 사용자 명시 승인 대기 — 네오 진로 지도 점검표 4개(미실시 리허설)를 운영자 수용으로 기록하고 판매 스위치를 켤지. 승인되면 아래 "판매 켜기 패치" 적용 → 테스트 2건 갱신 → sync:public·sitemap → push → production dispatch
+status: done
+updated: 2026-12-14
+next: 없음(웹 완료). 후속은 아래 "남은 후속" 참고
 ---
 
 # 모든 서비스 판매 중 전환 → 웹·앱 재배포 (2026-12-13)
@@ -116,3 +116,16 @@ policy `neo-education-supplement-2026-11-29-draft1`.
 - 판매 켜기 패치 범위: policy status effective·effectiveAt 2026-12-13·version neo-education-supplement-2026-12-13, 점검표 confirmed(근거·날짜·정책 버전), verifiedConsentIssuer/newSalesEnabled/fulfillmentReady=true, readiness 테스트·fulfillment 첫 테스트(prepare→409) 기대값 갱신, sync:public(홈 카드 lib/marketing/home-consultation-picker.mjs 자동 전환)·sitemap.
 - 감사 보고만(미수정): 네오 진로는 공용 결제창이 아닌 자체 checkout(기존), 만 14세 미만 카드 한정을 payment-gating.md 예외로 미기재, 카드 주문 환불 뒤에도 영수증은 verified 유지, 나이는 보호자가 입력한 프로필 기준·14세 이상 이메일이 보호자 메일일 수 있음(법률 검토 권장).
 - 토스: lib/toss-release.mjs NEW_PURCHASES_AVAILABLE=false, 인앱 상품 등록 필요, 번들 여유 약 0.96MB. 20261213-23 검토 중. 안드로이드: Play 1.0.64 20% 검토 중. 둘 다 콘솔 작업·별도 승인.
+
+## 완료 (2026-12-14)
+
+- 사용자 승인 원문(2026-12-14): "판매 가능하도록 해서 좀 배포하라고" / "그외에 다른 커밋된 디자인 개편 등도 모두 운영에 반영시켜" / "테스트 끝나면 바로 운영 배포까지 진행해".
+- 1b94ca6280 판매 켜기(정책 2026-12-13 시행, 점검표 운영자 수용 기록). 4f11843895 공용 결제·개인정보 테스트가 판매 상태와 무관하도록 수정.
+- 🔴 첫 운영 배포 49138417378 는 배포 전 게이트에서 실패(운영 무변경): 공용 결제 테스트가 네오 진로를 집음 + 보관 정리가 개인정보 복구 테스트에서 돌기 시작. 수정 후 49275937892 success (main 4f11843895, 옆 세션 커밋 포함).
+- 운영 실측(curl): /neo-education/·/ggulggul/·/neo-consultation/·/neo-education/policy/·/neo-education/consent/ 모두 200, "판매 준비" 0건, 정책 "2026-12-13 시행", /api/neo-consultations/status enabled:true.
+
+## 남은 후속
+
+- 네오 진로 컬렉션 인덱스는 선언만 있고 운영 DB 에 미생성(autoIndex false). 운영 DB 쓰기 승인 후 생성 스크립트 필요.
+- 운영자 수용으로 기록한 실제 미실시 점검: DB 인덱스·큐 복구·결제 환급·보관 삭제 리허설, 생성 품질 검수(실호출 없음). 법률 검토 권장(보호자 입력 나이, 14세 이상 이메일).
+- 토스(NEW_PURCHASES_AVAILABLE=false, 인앱 상품 등록 필요)·안드로이드(Play 1.0.64 검토 중)는 콘솔 작업 별도.
