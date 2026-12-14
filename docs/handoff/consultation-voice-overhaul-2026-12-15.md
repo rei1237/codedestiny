@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-15
-next: "2.1b 영냥이 실천표 구조화 데이터(actionPlan → 웹 ActionPlanBlock·이미지 리포트) → 2.1e → (D6 답이 오면 2.1c) → 2.1f 묶음별 실호출(묶음마다 1회) → 2.1d fortune-chat-consultation. 그다음 2.2 진로 지도"
+next: "2.1c D6 구현(단일 7/12/16/24·타로 6/11/15/24, CONSULTATION_EXPANSION_VERSION 올림, 판매 문구·상세 notice·목차 이미지) → 2.1f 9묶음 실호출(묶음마다 1회) → 2.1d fortune-chat-consultation(가디언, 계획은 단계 절, 2.1c·2.1f와 파일이 겹치지 않아 병행 가능) → 2.2 진로 지도"
 ---
 
 # 전 상담 "마스터 직접 상담" 개편 (2026-12-15)
@@ -29,6 +29,7 @@ next: "2.1b 영냥이 실천표 구조화 데이터(actionPlan → 웹 ActionPla
 - **0단계 워크트리** `D:\Development\codedestiny-worktrees\consultation-voice-audit-20261215-030953`(브랜치 `wt/consultation-voice-audit-20261215-030953`)는 push 뒤 배수했다.
 - **1단계(공통 장치) 완료.** `bf435ebc84`·`2812353615`·`b78fcacc08`를 main에 push했다(기준 origin/main `602ed13f7c`). 워크트리 `consultation-voice-common-20261215-034043`은 push 뒤 배수했다. 상품 연결은 아직 0개다 — 2단계에서 상품별로 붙인다.
 - **2.1a(영냥이 말투·면책 정리) 완료.** `0bf73e62d6`(말투·교정) · `ea36119038`(웹 AI 1줄·리포트 문구) · `b8f7407792`(채점기 enforced)를 main에 push했다(기준 origin/main `78eef382ab`). 워크트리 `yeongnyangi-voice-20261215-050622`(브랜치 `wt/yeongnyangi-voice-20261215-050622`)는 push 뒤 배수했다. 남은 2.1b~e는 단계 절을 본다.
+- **2.1b(실천표)·2.1e(후속 답변 교정·타로 자리 보강·성향 장 엔진 사실) 완료.** `b0c5a4af81`(2.1b) · `0707c089ec`(2.1e)를 main에 push했다(기준 origin/main `32429b76bc`). 워크트리 `yeong-actionplan-20261215-063213`(브랜치 `wt/yeong-actionplan-20261215-063213`)는 push 뒤 배수했다. 2.1d는 코드를 고치지 않았고 조사 결과와 계획만 단계 절에 적었다. D6는 사용자가 1안으로 정했다(결정 기록).
 - **진로 워크트리** `D:\Development\codedestiny-worktrees\neo-counselor-voice-20261215-005847`
   - 브랜치 `wt/neo-counselor-voice-20261215-005847`, base `3555850e29`, 변경 0
   - 12-15 03시 기준 origin/main보다 5커밋 뒤
@@ -156,6 +157,17 @@ next: "2.1b 영냥이 실천표 구조화 데이터(actionPlan → 웹 ActionPla
 - **상세 이미지 렌더러가 없다.** 되살리는 방법은 위 "미러와 재생성" 항목에 있다.
 - **채점기 테스트가 2.1 pending 상품을 고정한다.** `__tests__/ui/consultation-voice-verify.test.mjs`는 2.1에 남은 pending으로 `fortune-chat-consultation`을 기대한다. 2.1d에서 enforced로 올리면 이 기대도 함께 고친다. "0건 채점" 실패 검사는 enforced 상품을 pending으로 내려 만든다.
 
+**2.1b·2.1e 실측 함정 (2026-12-15)**
+- **결과 화면 CSS가 실천 블록을 덮는다.** `app/yeongnyangi/_components/reading-v5.module.css`의 `.chapter h3`·`.chapter h4`·`.chapter p`가 `ActionPlanBlock`의 제목 글꼴·색, 글자 크기, 줄 간격을 이긴다(선택자 특정도). 블록 CSS를 `.root .title`처럼 두 단계로 올렸다. 다른 화면에 블록을 붙이면 같은 충돌부터 의심한다.
+- **보강은 manifest 표식으로만 켠다.** 2.1e 보강은 `prepareFortune`이 새 한국어·비영(spirit)·비모드 주문에 다는 `supplementVersion`이 있을 때만 돈다. 표식 없이 켜면 `validateChapter` 단위 테스트(섹션 하한, 영 장의 `INTERNAL_EVIDENCE_EXPOSED`)가 깨진다. 성향 장 사실 보충은 그 장의 `factSelectors`에 해당 사실이 있을 때만 한다.
+- **보강 문장마다 자리·카드 이름을 넣는다.** 같은 틀 문장이 되풀이되면 `pruneRepeats`의 근접 중복(문자 3-gram dice ≥0.8)에 걸려 지워진다.
+- **표본은 `--write` 때 키 순서가 바뀐다.** `normalizeActionPlan`이 `actionPlan`을 먼저 둔다. `lib/consultation/samples/yeongnyangi-*.json` 8개는 내용 변화 없이 diff가 났다.
+- **실천표 스키마 400은 1회만 다시 보낸다.** Gemini 400(`GEMINI_INVALID_REQUEST` 또는 코드 없는 400)이고 요청 스키마에 `practice`가 있으면, 남은 시간이 60초 이상일 때 `practice`를 뺀 스키마로 한 번 더 보낸다(`[yeongnyangi-schema-fallback]`). 다른 400은 그대로 실패한다.
+- **연이·네오 질문 상담(페르소나)에는 실천표가 없다.** `app/fortune-chat/ConsultationResult.tsx`에 블록이 없어서 `withPracticePlan`을 페르소나 주문에 걸지 않았다. 붙이려면 그 화면부터 만든다. 2.1e 보강(`supplementVersion`)은 페르소나 주문에도 건다.
+- **실천표 기간은 시기 검증기를 거치지 않는다.** 기간 칸은 프롬프트(`practicePlanContract`)로만 맞춘다. 2.1f 실호출에서 기간이 엔진 시기와 맞는지 눈으로 본다.
+- **커밋을 나눌 때 불변 표와 sitemap 원장을 커밋마다 다시 만든다.** 2.1b와 2.1e를 따로 커밋하면서 두 번씩 갱신했다(불변 갱신 약 2.5분).
+- **main CI:** `Yeongnyangi Browser Shadow`가 `32429b76bc`(다른 세션 커밋 "tidy the home")에서 실패했다. shadow라 게이트가 아니며 이 개편과 무관하다.
+
 ## 설계 — "마스터 상담" 정본
 
 1단계에서 이 절을 `docs/context/consultation-voice.md`로 옮기고, CLAUDE.md "작업별 필독"에 한 줄을 추가한다.
@@ -220,6 +232,12 @@ next: "2.1b 영냥이 실천표 구조화 데이터(actionPlan → 웹 ActionPla
   - 1안(추천): 일반 확장 장(filler)만 뺀다. 실측 filler는 단일 1/2/3/6장, 타로 2/3/4/6장이라 단일 7/12/16/24, 타로 6/11/15/24가 되고 융합은 그대로다. `CONSULTATION_EXPANSION_VERSION`을 올리면 요청 지문(`readingExpansionVersion`, `service.ts:261`)이 바뀌고, 저장된 manifest는 그대로라 기존·진행 중 주문은 영향이 없다. 장당 최대 목표는 약 1874/3032/3127/3536자로 이미 운영 중인 융합(약 3723자, 출력 토큰 최대 10613) 안이다. 장 타임아웃은 240s다.
   - 2안: 단일 5/8/10/14, 모둠 18, 오마카세 24. 질문 정책 배치(참치 생애 12행·보너스 영역·슬롯)를 다시 짜고 `expandConsultationManifest`에 `total=consultationBudget(fish).initial`을 넘겨야 한다. 상세 패널도 다시 출력해야 한다.
   - 어느 쪽이든 판매 화면의 장 수 문구, 상세 notice, 목차 이미지를 같은 변경에서 고친다.
+- **D6 결정 (2026-12-15, 사용자 AskUserQuestion 답, 메인 세션 전달):** "일반 확장 장만 줄이기 (Recommended)"
+  - 전달 원문: "일반 확장 장만 줄이기 (Recommended)" = single-system question consultations 7/12/16/24 chapters, tarot 6/11/15/24, 모둠·오마카세 unchanged, prices unchanged, bump CONSULTATION_EXPANSION_VERSION so saved and in-progress orders keep their old chapter counts; detail notices/images updated accordingly.
+  - 단일 체계 질문 상담은 7/12/16/24장, 타로는 6/11/15/24장이 된다. 모둠·오마카세와 가격은 그대로다.
+  - `CONSULTATION_EXPANSION_VERSION`을 올려 저장된 주문과 진행 중 주문은 기존 장 수를 유지한다.
+  - 상세 notice와 이미지도 같은 변경에서 맞춘다.
+  - 구현은 2.1c에서 한다. 2.1b·2.1e 세션은 기록만 했다.
 
 ## 단계
 
@@ -239,9 +257,20 @@ next: "2.1b 영냥이 실천표 구조화 데이터(actionPlan → 웹 ActionPla
     - 결과 교정: `worker/yeongnyangi/fortune/voice-scrub.ts`를 `correctChapterProse` 끝에 연결했다(한국어, 영·질문 하늘 제외). 거부하지 않고 문장만 지우며, 엔진 사실·카드명이 든 문장은 지우지 않고 필드를 비우지 않는다. 의료·사행성은 결과 전체 1회(D3).
     - 웹 결과 맨 위 "AI가 작성한 상담 결과예요." 1줄(한국어 웹과 Toss), D1 리포트 문구(ProductGuide 캡션·요약, 상세 manifest 28종 × 원본·public = 56개의 `notice`).
     - `config/consultation-voice-manifest.json`에서 32개를 enforced로 바꿨다(영냥이 28 + fortune-chat-question 4). 표본은 `lib/consultation/samples/yeongnyangi-*.json` 8개, 생성기는 `scripts/yeongnyangi-voice-rehearse.mjs`(mock, 인자 없이 돌리면 표본 낡음 검사)다.
-  - [ ] **2.1b 실천표 구조화 데이터:** 새 manifest 표식이 있는 종합 장에만 선택 필드 `practice`를 둔다(장 스키마는 `providers/chapter.ts` 820행 근처, `additionalProperties:false`). `normalizeActionPlan` → presentFortune 통과 → ReadingBook에 `ActionPlanBlock tone="night"` → 이미지 리포트 행. 저장된 결과는 필드가 없어 지금처럼 렌더된다. 요청 해시와 불변 표가 다시 바뀐다.
-  - [ ] **2.1c 장 축소(D6 답 뒤)와 상세 목차·"받는 것" 이미지 재출력**(렌더러 복원 필요)
-  - [ ] **2.1d `fortune-chat-consultation`**(가디언 파이프라인, 매니페스트 `pending` round 2.1) 말투·면책 정리 후 enforced
+  - [x] **2.1b 실천표 구조화 데이터** — `b0c5a4af81`
+    - 새 한국어 영냥이 manifest(페르소나·영·모드 주문 제외)의 종합 장(없으면 v6 `action` 장, 그것도 없으면 마지막 장)에 `practiceVersion`을 단다(`worker/yeongnyangi/fortune/practice-plan.ts`, `service.ts`). 그 장만 `practice`를 요청한다.
+    - 스키마: 객체 배열 3개(strengths·improvements는 minItems 1, actionPlan은 minItems 2). maxItems·문자열 길이·enum은 없다. 타로만 쓰는 주문은 actionPlan만 요청한다. Gemini 스키마 400이면 practice를 뺀 스키마로 1회 다시 보낸다(`providers/code-destiny.ts`).
+    - 교정: `correctChapterProse` 끝에서 `normalizeActionPlan`을 거치고 칸마다 면책 문장을 지운다. 표식 없는 장은 practice를 버린다. 결정적 fallback(`providers/delivery.ts`)도 practice를 싣는다.
+    - 렌더: `ReadingBook.tsx`의 `ActionPlanBlock tone="night"`(조언 절 뒤), 이미지 리포트 "실천 계획" 절, PDF 실천 블록(`lib/pdf/yeongnyangi-report-plan.ts` → `drawActionPlan`). 저장된 결과는 필드가 없어 지금처럼 렌더된다.
+  - [ ] **2.1c 장 축소(D6 결정 1안 "일반 확장 장만 줄이기")와 상세 목차·"받는 것" 이미지 재출력**(렌더러 복원 필요) — 단일 7/12/16/24·타로 6/11/15/24, 모둠·오마카세·가격 불변, `CONSULTATION_EXPANSION_VERSION`을 올린다. 판매 화면의 장 수 문구(FishValueTable·NightHero·YeongnyangiGuide·1000원 페이지·page.tsx JSON-LD), 상세 notice, 목차 이미지를 같은 변경에서 고친다(결정 기록 D6).
+  - [ ] **2.1d `fortune-chat-consultation`**(가디언 파이프라인, 매니페스트 `pending` round 2.1) 말투·면책 정리 후 enforced. 2.1b·2.1e 세션은 코드를 고치지 않았다. 조사 결과(기준 `32429b76bc`, 줄 번호는 조사 당시 값):
+    - 상품 경로: `scripts/lib/paid-delivery-inventory.mjs:53`이 `worker/routes/fortune-chat.js` route-delivery(가디언, "연이 운명 상담 1회", 5000원)로 잇는다. 영냥이 페르소나 행도 같은 featureKey(`CHAT_FEATURE_KEY`, `lib/fortune/chat-products.js`)를 쓰지만 그쪽은 2.1a에서 정리했다.
+    - `worker/lib/guardian-fortune-prompt.js`: 면책·단정 회피를 유도하는 지시가 19·22·33·39(`YEONI_ORDER_ANSWER_FIRST`)·201·202·211·212·218·219·227·229·247·249·336행에 있다. 261행 안전선은 남긴다.
+    - `worker/lib/guardian-fortune-fallback.js`: 결정적 fallback 문장 4개 — "계산 가능한 근거가 충분하지 않은 부분은 단정하지 않고…"(200행 근처), "계산되지 않은 영역은 억지로 단정하지 않고…"(230행 근처), "다만 한 체계의 근거만으로 모든 결론을 확정하지는 않고, 낮은 확신의 조언으로 정리합니다.", "생시나 출생지가 없는 부분은 확정하지 않고 낮은 확신으로 남겨 둡니다."
+    - `worker/lib/guardian-fortune-result.js`: 고정 문장 "오늘의 메시지는 정해진 미래가 아니라, 지금 선택할 수 있는 방향을 살펴보는 참고 자료로 받아들여 주세요."(350행)와 `applyUnsupportedClaimSafety`가 넣는 "낮은 확신으로만"(150행). `validateAndNormalizeGuardianFortuneResult`에 `createHedgeScrubber`(`lib/consultation/hedge-scrub.mjs`)를 연결한다. 대상 필드는 openingLine·innerState·coreReading·topicAdvice·cautionPattern·luckyAction과 title·shareText다.
+    - `worker/lib/guardian-fortune-context.js`: 맥락 문장 "생시 기반 궁위는 단정하지 않고…"(226행), "상승궁·하우스는 단정하지 않고…"(252행).
+    - `app/fortune-chat/ConsultationResult.tsx`의 `MODE_NOTE`(19행부터).
+    - 마무리: mock 표본을 만들고 매니페스트를 enforced(narrator 연이, coNarrators 네오)로 바꾼다. `__tests__/ui/consultation-voice-verify.test.mjs` 45행(2.1 pending에 `fortune-chat-consultation`을 기대)을 고친다. 가디언 jest 테스트와 `scripts/verify-guardian-fortune-failure-contract.mjs`를 같이 돌린다.
   - [ ] **2.1f 영냥이 묶음별 실호출(묶음마다 정확히 1회, 사용자 결정 1)** — 2.1b·2.1e(그리고 D6로 장 축소를 하기로 하면 2.1c)를 push한 뒤에 한다. 그 전에 돌리면 묶음당 1회 승인을 곧 바뀔 프롬프트에 써 버린다.
     - 도구: `scripts/yeongnyangi-life-live.mjs`를 넓힌다. 지금도 mock이 기본이고, 실제 `service.ts`(prepareFortune·generateNextChapter)·장 검증·교정을 그대로 쓰며, 저장소는 메모리, 키는 이름으로만 읽고, 가상 프로필 `seo-example-1997`을 쓴다. 다만 `consultationKind:"personal"`이 고정이고 질문 입력·비용 계획·묶음 폴더가 없다. 그래서 다음 세 가지를 더한다.
       - `--kind=ask --question="<가상 질문>"`
@@ -261,7 +290,10 @@ next: "2.1b 영냥이 실천표 구조화 데이터(actionPlan → 웹 ActionPla
       | live-yeong-report | 질문 없는 성향 리포트 | `saju_mackerel` personal | 대기 |
       | live-yeong-chat-question | 연이·네오 질문 상담 4종(`fortune-chat-question-*`) | 실행 경로 확인 필요(같은 `StructuredChapterProvider`, `input.persona`) | 대기 |
     - `fortune-chat-consultation`은 2.1d를 끝낸 뒤 별도 묶음으로 1회 돌린다.
-  - [ ] **2.1e 남은 작은 일:** 후속 질문 답변(`question-followup`)에도 voice-scrub 적용 검토, 타로 자리별 풀이 최소 길이(채점기 기준 150자) 결정적 보강 검토, 감사 문서 3.10 "사실 대조"(성향 장에 엔진 사실 — 일간·월령·격국·오행·십성, 자미 명궁 주성 등 — 인용을 강제하고 빠지면 결정적으로 보충). 2.1a는 프롬프트 순서만 바꿨고 결정적 보충은 하지 않았다.
+  - [x] **2.1e 남은 작은 일** — `0707c089ec`
+    - 후속 답변: `question-followup.ts`의 `scrubFollowupVoice`가 한국어 답변(kind `answer`)의 면책 문장을 장과 같은 규칙으로 지운다(D3 1회 주제는 장과 이전 답변 기준). 확인·부족·새 상담·정정·지지 답변은 그대로 둔다. 영·질문 하늘은 건너뛴다.
+    - 타로 자리 최소 길이: 표식(`supplementVersion`)이 있는 장에서 저장된 카드 자리 블록이 150자(채점기 기준) 미만이면 그 카드의 이름·방향·키워드·자리 질문으로 문장을 덧붙인다(`worker/yeongnyangi/fortune/reading-supplement.ts`). 거부하지 않는다.
+    - 성향 장 사실 대조: 첫 장(theme `self`)이 고른 엔진 사실을 하나도 인용하지 않으면 한 문장을 덧붙인다 — 사주 일간·월령, 자미 명궁 주성, 숙요 본명숙, 베다 라그나, 서양 점성술 태양·달·상승점. 장의 `factSelectors`에 있는 사실만 쓴다. 감사 문서 3.10의 격국·오행·십성 보충은 넣지 않았다.
 - [ ] **2.2 진로 지도 (P1)**
   - 기존 워크트리를 재사용하거나 새로 만든다.
   - 11장 → 6~7장(REPORT_VERSION 4)
@@ -320,3 +352,11 @@ next: "2.1b 영냥이 실천표 구조화 데이터(actionPlan → 웹 ActionPla
   - 화면 검수(mock 하네스, 360·390px, visual-checker 2회): 1차에서 AI 1줄이 본문처럼 보이는 점과 캡션의 단어 중간 줄바꿈을 지적받아 `.reader [data-ai-result-note]`(13px, `--yn-muted`, 11.1:1)와 캡션 `word-break:keep-all`을 넣었다. 2차는 모두 통과했고 가로 넘침은 0이다. 하네스에 전역 CSS가 없어 실제 페이지 여백에서의 줄 위치는 보지 못했다.
   - SEO: 바뀐 공개 문구는 영냥이 상품 페이지 본문(ProductGuide 캡션·요약)과 상세 펼침 notice뿐이다. title·description·H1·canonical·robots·sitemap URL은 그대로다. sitemap 원장은 서명만 27개 라우트에서 바뀌었다(lastmod 불변).
   - 범위 밖 발견: 390px 결과 머리 카드에서 질문이 "될 / 까?"처럼 단어 중간에서 끊긴다(기존 CSS, 2.1a 변경과 무관).
+- **2.1b·2.1e (2026-12-15):** `b0c5a4af81`(2.1b 실천표) · `0707c089ec`(2.1e)를 main에 push했다(기준 origin/main `32429b76bc`). 실호출 0회.
+  - 정확도 장치는 그대로다. `validateAskChapter`, 출생 차트·자미 주장 교정, 시기 검증, `validateReadingClaims`의 순서는 바뀌지 않았다. 2.1e 보강과 실천표 교정은 `correctChapterProse` 맨 끝(voice-scrub·prune 뒤)에서 돈다.
+  - 테스트: 새 `yeongnyangi-practice-plan.test.mjs` 4건, `yeongnyangi-reading-supplement.test.mjs` 4건, 후속 답변 교정 1건, 이미지 리포트 1건, PDF 1건을 더했고 페르소나 manifest 비교를 조정했다. 불변 17건 통과(2.1b: 준비·요청·validated 198행, 2.1e: 준비 198행·validated 108행, ID·카탈로그 manifest 불변).
+  - `npm run check:fast`(2.1b 상태): critical 등급 exit 0 — test:node 6633건 실패 0(건너뜀 1), jest 540 스위트 9702건 통과. 2.1e 상태: critical 등급 exit 0 — paid-gate 80건 통과·실패 0, test:node 6637건 실패 0(건너뜀 1), jest 540 스위트 9702건 통과. push 전 `npm run check:pre-push` exit 0.
+  - 리허설(mock): `D:\Development\Temp\claude\40e1d9fc07e84b89\9a4d44de-af8a-4875-8919-fd226c275a7c\scratchpad\yeong-rehearse2\rehearsal-mock.json` — 8표본 25장, 면책 11문장 제거, 실천표 포함. 표본 8개는 키 순서만 바뀌었다. `npm run verify:consultation-voice` OK(enforced 34, pending 122 중 2.1은 1).
+  - 화면 검수(mock 하네스, visual-checker 2회, 360·390·1280px): 1차에서 결과 화면 CSS가 블록 제목·본문 스타일을 덮는 것을 찾아 고쳤다. 2차 판정은 제목 17.92px·700·대비 13.2:1, 행 정렬 오차 0px, 넘침·잘림 0, 콘솔 오류 0이다. 실천표 없는 기존 결과는 바이트 단위로 같다. 남은 사소한 점: 조언 절과 블록 사이가 24px로 문단 간격(40px)보다 좁다.
+  - SEO: 공개 URL·title·description·H1·canonical·robots는 그대로다. sitemap 원장은 서명만 바뀌었다(2.1b 10개, 2.1e 9개, lastmod 불변).
+  - 범위 밖 발견: 영냥이 공유 문구 "운세는 선택을 돕는 참고 이야기예요."(`app/yeongnyangi/_lib/share-copy.ts`)가 남아 있다. main의 `Yeongnyangi Browser Shadow` 실패는 `32429b76bc`(다른 세션)부터다.
