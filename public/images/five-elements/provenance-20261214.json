@@ -1,0 +1,308 @@
+{
+  "week": "2026-12-14",
+  "generator": "OpenAI ImageGen",
+  "reference": "docs/design/character-references/yeoni-profile-v1.png",
+  "optimization": "2열 3행 원화에서 장면을 3px 안쪽으로 잘라 WebP quality 86 effort 5로 저장. 마지막 컷을 3:2로 편집한 1200×800 대표 이미지.",
+  "entries": [
+    {
+      "slug": "mandarin-napa-slaw",
+      "source": "exec-c6bcd942-aa96-448f-bc2a-a6b18f6f2f19.png",
+      "prompt": "Illustrate one wordless recipe storyboard for Tangerine napa cabbage winter salad, exactly TWO columns and THREE rows of equally sized rectangular panels in regular grid with no gutters. Six different scenes in reading order: basket of winter mandarins and yellow napa cabbage; thinly slice pale napa leaves; squeeze mandarin juice into bowl; whisk juice vinegar and oil; fold in cabbage and citrus segments gently with tongs; finished bright ivory and orange salad on plate. Hand painted 2D warm Korean winter picture book; match referenced official Yeoni pink pig round eyes, lotus and purple scarf with apron and chef cap tucked behind lotus. Vary composition, emphasize specified cooking tools and food. Center all important subjects in each individual cell. Final panel generous close up of complete dish for a landscape hero. No words, labels, buttons, bubbles, typography or photorealism.",
+      "original": [
+        1247,
+        1261
+      ],
+      "files": [
+        {
+          "file": "yeoni-mandarin-napa-slaw-1-2d.webp",
+          "width": 618,
+          "height": 414,
+          "format": "webp",
+          "bytes": 70034
+        },
+        {
+          "file": "yeoni-mandarin-napa-slaw-2-2d.webp",
+          "width": 617,
+          "height": 414,
+          "format": "webp",
+          "bytes": 62736
+        },
+        {
+          "file": "yeoni-mandarin-napa-slaw-3-2d.webp",
+          "width": 618,
+          "height": 415,
+          "format": "webp",
+          "bytes": 67312
+        },
+        {
+          "file": "yeoni-mandarin-napa-slaw-4-2d.webp",
+          "width": 617,
+          "height": 415,
+          "format": "webp",
+          "bytes": 64860
+        },
+        {
+          "file": "yeoni-mandarin-napa-slaw-5-2d.webp",
+          "width": 618,
+          "height": 414,
+          "format": "webp",
+          "bytes": 64426
+        },
+        {
+          "file": "yeoni-mandarin-napa-slaw-6-2d.webp",
+          "width": 617,
+          "height": 414,
+          "format": "webp",
+          "bytes": 64570
+        },
+        {
+          "file": "mandarin-napa-slaw-2d.webp",
+          "width": 1200,
+          "height": 800,
+          "format": "webp",
+          "bytes": 138476
+        }
+      ]
+    },
+    {
+      "slug": "cocoa-milk-agar",
+      "source": "exec-67a6992c-e080-4097-98fe-e61af38cf0fe.png",
+      "prompt": "Illustrate one wordless recipe storyboard for Unsweetened cocoa milk agar cups, exactly TWO columns and THREE rows of equally sized rectangular panels in regular grid with no gutters. Six different scenes in reading order: two small dessert cups beside cocoa and milk; whisk cocoa paste with cold milk; scatter powdered agar into saucepan of cold water; simmer clear agar while stirring; whisk in warm chocolate milk and fill cups; spoon cutting dark chocolate colored set milk jelly in clear cup. Hand painted 2D warm Korean winter picture book; match referenced official Yeoni pink pig round eyes, lotus and purple scarf with apron and chef cap tucked behind lotus. Vary composition, emphasize specified cooking tools and food. Center all important subjects in each individual cell. Final panel generous close up of complete dish for a landscape hero. No words, labels, buttons, bubbles, typography or photorealism.",
+      "original": [
+        1448,
+        1086
+      ],
+      "files": [
+        {
+          "file": "yeoni-cocoa-milk-agar-1-2d.webp",
+          "width": 718,
+          "height": 356,
+          "format": "webp",
+          "bytes": 56308
+        },
+        {
+          "file": "yeoni-cocoa-milk-agar-2-2d.webp",
+          "width": 718,
+          "height": 356,
+          "format": "webp",
+          "bytes": 50588
+        },
+        {
+          "file": "yeoni-cocoa-milk-agar-3-2d.webp",
+          "width": 718,
+          "height": 356,
+          "format": "webp",
+          "bytes": 49206
+        },
+        {
+          "file": "yeoni-cocoa-milk-agar-4-2d.webp",
+          "width": 718,
+          "height": 356,
+          "format": "webp",
+          "bytes": 46286
+        },
+        {
+          "file": "yeoni-cocoa-milk-agar-5-2d.webp",
+          "width": 718,
+          "height": 356,
+          "format": "webp",
+          "bytes": 52320
+        },
+        {
+          "file": "yeoni-cocoa-milk-agar-6-2d.webp",
+          "width": 718,
+          "height": 356,
+          "format": "webp",
+          "bytes": 47024
+        },
+        {
+          "file": "cocoa-milk-agar-2d.webp",
+          "width": 1200,
+          "height": 800,
+          "format": "webp",
+          "bytes": 88680
+        }
+      ]
+    },
+    {
+      "slug": "chestnut-carrot-rice",
+      "source": "exec-86afc979-a3e1-4e9e-b89a-fdad2b1cbdc9.png",
+      "prompt": "Illustrate one wordless recipe storyboard for Chestnut carrot pot rice, exactly TWO columns and THREE rows of equally sized rectangular panels in regular grid with no gutters. Six different scenes in reading order: peeled chestnuts and dry white rice in winter kitchen; slice raw peeled chestnuts and carrot into cubes; rinse rice in sieve; put soaked rice chestnuts and diced carrot into thick covered pot to cook; lift lid after steaming showing plump rice and tender chestnuts; two bowls white rice with pale gold chestnut chunks and orange carrot cubes. Hand painted 2D warm Korean winter picture book; match referenced official Yeoni pink pig round eyes, lotus and purple scarf with apron and chef cap tucked behind lotus. Vary composition, emphasize specified cooking tools and food. Center all important subjects in each individual cell. Final panel generous close up of complete dish for a landscape hero. No words, labels, buttons, bubbles, typography or photorealism.",
+      "original": [
+        1448,
+        1086
+      ],
+      "files": [
+        {
+          "file": "yeoni-chestnut-carrot-rice-1-2d.webp",
+          "width": 718,
+          "height": 356,
+          "format": "webp",
+          "bytes": 74796
+        },
+        {
+          "file": "yeoni-chestnut-carrot-rice-2-2d.webp",
+          "width": 718,
+          "height": 356,
+          "format": "webp",
+          "bytes": 68500
+        },
+        {
+          "file": "yeoni-chestnut-carrot-rice-3-2d.webp",
+          "width": 718,
+          "height": 356,
+          "format": "webp",
+          "bytes": 76164
+        },
+        {
+          "file": "yeoni-chestnut-carrot-rice-4-2d.webp",
+          "width": 718,
+          "height": 356,
+          "format": "webp",
+          "bytes": 76174
+        },
+        {
+          "file": "yeoni-chestnut-carrot-rice-5-2d.webp",
+          "width": 718,
+          "height": 356,
+          "format": "webp",
+          "bytes": 67568
+        },
+        {
+          "file": "yeoni-chestnut-carrot-rice-6-2d.webp",
+          "width": 718,
+          "height": 356,
+          "format": "webp",
+          "bytes": 71954
+        },
+        {
+          "file": "chestnut-carrot-rice-2d.webp",
+          "width": 1200,
+          "height": 800,
+          "format": "webp",
+          "bytes": 126426
+        }
+      ]
+    },
+    {
+      "slug": "pepper-mushroom-skewers",
+      "source": "exec-7bb4aff7-5769-4108-8d42-833f3d6bb802.png",
+      "prompt": "Illustrate one wordless recipe storyboard for Black pepper king oyster mushroom skewers, exactly TWO columns and THREE rows of equally sized rectangular panels in regular grid with no gutters. Six different scenes in reading order: whole king oyster mushrooms with pepper mill; cut stems into chunky thick round medallions; thread mushroom pieces on short wooden skewers; brown skewers in skillet flipping; sprinkle fine cracked black pepper over golden medallions; plated golden mushroom skewers. Hand painted 2D warm Korean winter picture book; match referenced official Yeoni pink pig round eyes, lotus and purple scarf with apron and chef cap tucked behind lotus. Vary composition, emphasize specified cooking tools and food. Center all important subjects in each individual cell. Final panel generous close up of complete dish for a landscape hero. No words, labels, buttons, bubbles, typography or photorealism.",
+      "original": [
+        1774,
+        887
+      ],
+      "files": [
+        {
+          "file": "yeoni-pepper-mushroom-skewers-1-2d.webp",
+          "width": 881,
+          "height": 290,
+          "format": "webp",
+          "bytes": 56686
+        },
+        {
+          "file": "yeoni-pepper-mushroom-skewers-2-2d.webp",
+          "width": 881,
+          "height": 290,
+          "format": "webp",
+          "bytes": 50854
+        },
+        {
+          "file": "yeoni-pepper-mushroom-skewers-3-2d.webp",
+          "width": 881,
+          "height": 289,
+          "format": "webp",
+          "bytes": 47856
+        },
+        {
+          "file": "yeoni-pepper-mushroom-skewers-4-2d.webp",
+          "width": 881,
+          "height": 289,
+          "format": "webp",
+          "bytes": 53626
+        },
+        {
+          "file": "yeoni-pepper-mushroom-skewers-5-2d.webp",
+          "width": 881,
+          "height": 290,
+          "format": "webp",
+          "bytes": 53404
+        },
+        {
+          "file": "yeoni-pepper-mushroom-skewers-6-2d.webp",
+          "width": 881,
+          "height": 290,
+          "format": "webp",
+          "bytes": 67128
+        },
+        {
+          "file": "pepper-mushroom-skewers-2d.webp",
+          "width": 1200,
+          "height": 800,
+          "format": "webp",
+          "bytes": 113616
+        }
+      ]
+    },
+    {
+      "slug": "anchovy-egg-ribbons",
+      "source": "exec-3bec75c4-d375-4799-84e4-b4224a07a8f9.png",
+      "prompt": "Illustrate one wordless recipe storyboard for Dried anchovy broth and egg ribbon soup, exactly TWO columns and THREE rows of equally sized rectangular panels in regular grid with no gutters. Six different scenes in reading order: Korean silver dried anchovies scallions and eggs on counter; remove heads and guts of dried anchovies; simmer anchovies in water; lift anchovies out with strainer then pour thin stream of beaten egg into broth; observe opaque egg ribbons setting and add green onion rings; two bowls of clear golden broth with delicate yellow ribbons and green scallions. Hand painted 2D warm Korean winter picture book; match referenced official Yeoni pink pig round eyes, lotus and purple scarf with apron and chef cap tucked behind lotus. Vary composition, emphasize specified cooking tools and food. Center all important subjects in each individual cell. Final panel generous close up of complete dish for a landscape hero. No words, labels, buttons, bubbles, typography or photorealism.",
+      "original": [
+        1448,
+        1086
+      ],
+      "files": [
+        {
+          "file": "yeoni-anchovy-egg-ribbons-1-2d.webp",
+          "width": 718,
+          "height": 356,
+          "format": "webp",
+          "bytes": 70506
+        },
+        {
+          "file": "yeoni-anchovy-egg-ribbons-2-2d.webp",
+          "width": 718,
+          "height": 356,
+          "format": "webp",
+          "bytes": 67558
+        },
+        {
+          "file": "yeoni-anchovy-egg-ribbons-3-2d.webp",
+          "width": 718,
+          "height": 356,
+          "format": "webp",
+          "bytes": 64294
+        },
+        {
+          "file": "yeoni-anchovy-egg-ribbons-4-2d.webp",
+          "width": 718,
+          "height": 356,
+          "format": "webp",
+          "bytes": 65846
+        },
+        {
+          "file": "yeoni-anchovy-egg-ribbons-5-2d.webp",
+          "width": 718,
+          "height": 356,
+          "format": "webp",
+          "bytes": 58458
+        },
+        {
+          "file": "yeoni-anchovy-egg-ribbons-6-2d.webp",
+          "width": 718,
+          "height": 356,
+          "format": "webp",
+          "bytes": 68518
+        },
+        {
+          "file": "anchovy-egg-ribbons-2d.webp",
+          "width": 1200,
+          "height": 800,
+          "format": "webp",
+          "bytes": 122612
+        }
+      ]
+    }
+  ]
+}
