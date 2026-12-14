@@ -90,6 +90,7 @@ test('shuffle draws one card at random, then enters it the same way', t => {
   assert.equal(f.events.at(-1).method, 'random');
   f.advance(DRAW_TIMING.spin + DRAW_TIMING.dive);
   assert.deepEqual(f.navigations, ['/yeongnyangi/']);
+  assert.equal(f.win.sessionStorage.getItem('cd-draw-arrival'), 'yeongnyangi', 'the night room plays its star-dust arrival only after this dive');
 });
 
 test('reduced motion skips the spin and dive and moves on at the tap', t => {
@@ -99,6 +100,10 @@ test('reduced motion skips the spin and dive and moves on at the tap', t => {
   assert.equal(f.portal.hasAttribute('data-side'), false, 'no covering layer is drawn');
   assert.equal(f.win.sessionStorage.getItem('cd-draw-arrival'), null, 'no dive, so no arrival petals');
   assert.equal(f.events.at(-1).side, 'ggulggul');
+  f.win.dispatchEvent(new f.win.Event('pageshow'));
+  f.click(f.yn);
+  assert.deepEqual(f.navigations, ['/ggulggul/', '/yeongnyangi/']);
+  assert.equal(f.win.sessionStorage.getItem('cd-draw-arrival'), null, 'no dive, so no arrival stars either');
 });
 
 test('Space draws, modified clicks stay native, and pageshow lifts the covering layer', t => {
