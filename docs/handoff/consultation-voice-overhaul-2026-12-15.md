@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-15
-next: "2.1 영냥이 — 착수 전에 '사용자 결정' 절 D1·D2(가능하면 D3 안전 문구) 답을 메인 세션에서 받는다. 새 워크트리에서 영냥이 28개·fortune-chat-* 를 consultation-voice 정본대로 고치고, 끝난 상품은 config/consultation-voice-manifest.json 에서 pending→enforced 로 바꿔 채점기를 문다"
+next: "2.1b 영냥이 실천표 구조화 데이터(actionPlan → 웹 ActionPlanBlock·이미지 리포트) → 2.1e → (D6 답이 오면 2.1c) → 2.1f 묶음별 실호출(묶음마다 1회) → 2.1d fortune-chat-consultation. 그다음 2.2 진로 지도"
 ---
 
 # 전 상담 "마스터 직접 상담" 개편 (2026-12-15)
@@ -28,6 +28,7 @@ next: "2.1 영냥이 — 착수 전에 '사용자 결정' 절 D1·D2(가능하�
 - **0단계(인벤토리) 완료.** 커밋 `f2fbb9355b`(감사 문서 + 이 문서)와 SHA 기록 후속 커밋, main에 push. 기준은 origin/main `d000fffab5`다. 1단계부터는 새 워크트리에서 시작한다.
 - **0단계 워크트리** `D:\Development\codedestiny-worktrees\consultation-voice-audit-20261215-030953`(브랜치 `wt/consultation-voice-audit-20261215-030953`)는 push 뒤 배수했다.
 - **1단계(공통 장치) 완료.** `bf435ebc84`·`2812353615`·`b78fcacc08`를 main에 push했다(기준 origin/main `602ed13f7c`). 워크트리 `consultation-voice-common-20261215-034043`은 push 뒤 배수했다. 상품 연결은 아직 0개다 — 2단계에서 상품별로 붙인다.
+- **2.1a(영냥이 말투·면책 정리) 완료.** `0bf73e62d6`(말투·교정) · `ea36119038`(웹 AI 1줄·리포트 문구) · `b8f7407792`(채점기 enforced)를 main에 push했다(기준 origin/main `78eef382ab`). 워크트리 `yeongnyangi-voice-20261215-050622`(브랜치 `wt/yeongnyangi-voice-20261215-050622`)는 push 뒤 배수했다. 남은 2.1b~e는 단계 절을 본다.
 - **진로 워크트리** `D:\Development\codedestiny-worktrees\neo-counselor-voice-20261215-005847`
   - 브랜치 `wt/neo-counselor-voice-20261215-005847`, base `3555850e29`, 변경 0
   - 12-15 03시 기준 origin/main보다 5커밋 뒤
@@ -65,6 +66,21 @@ next: "2.1 영냥이 — 착수 전에 '사용자 결정' 절 D1·D2(가능하�
   - 실측: 두 플래그는 이미 켜져 있다(함정 참고).
 - 결제, 운영 DB 쓰기, 환불은 금지다. 이미 저장된 구매 결과는 원본 그대로 재열람되어야 한다.
 
+**추가 사용자 지시 원문 (2026-12-15, 2.1 진행 중 메인 세션이 전달)**
+- "알겠어 끝나면 바로 진로 지도도 진행하고 순차적으로 모든 LLM 기반 상담 수정하고 정적으로 생성되는 상담들도 이런 문구 없이 각 분야 운세 전문가로서 근거를 통해서 확신에 찬 어조로 각 마스터들이 설명해주는 내용이 되도록 개선 후 배포해줘"
+- 해석(메인 세션): 2.1 뒤 2.2 진로 → 2.3 흑월 → 2.4 나머지 LLM 상담 전부 → 결정적·정적 생성 상담 전부를, 각 마스터가 근거를 들어 확신 있게 설명하는 말투로 면책 문구 없이 고친다.
+- 운영 배포: 개선을 마친 뒤의 배포는 사용자가 승인했다. 위 "운영 배포는 결과 검수 뒤 사용자에게 묻는다"를 이 지시가 대신한다. 배포 dispatch와 배포 범위 확인은 메인 세션이 하고, 단계 에이전트는 push까지만 한다.
+- 이 지시는 과금 LLM 실호출 승인 범위(흑월 1회·진로 1회, 그 밖은 상품별 승인)를 넓히지 않는다.
+
+**사용자 결정 원문 (2026-12-15, 메인 세션 AskUserQuestion → 2.1 에이전트에 전달)**
+1. "묶음별 1회 실호출 후 배포"
+   - 같은 프롬프트·파이프라인을 쓰는 상품 묶음마다, mock 통과와 push 뒤 정확히 1회 실호출이 승인됐다. 먼저 golden/plan으로 비용을 본다. 1회 상한은 $2이고, 실패해도 다시 돌리지 않는다. 실패한 묶음은 배포에서 빼고, 고친 뒤 보고한다.
+   - 생성 전문은 `D:\Development\Temp\claude\40e1d9fc07e84b89\9a4d44de-af8a-4875-8919-fd226c275a7c\scratchpad\live-<묶음>\`에 `attempts-full.md`와 `report-full.md`로 남긴다. 보고에는 절대 경로, 비용, 통과·실패, 엔진 출력과의 사실 대조를 담는다.
+   - 가상 프로필만 쓴다(실고객 데이터 금지). 키는 `node --env-file=<절대 경로>`로만 넣고 출력하지 않는다.
+2. "전부 끝난 뒤 한 번에 배포"
+   - 중간 배포는 없다. 모든 단계를 마친 뒤 메인 세션이 운영 배포를 1회 dispatch한다.
+- 이 결정으로 위 "그 밖은 상품별 승인"이 묶음별 1회 승인으로 바뀐다(2026-12-15). 흑월·진로의 1회 승인은 그대로다.
+
 ## 작업 규칙과 함정
 
 **작업 방식**
@@ -92,7 +108,7 @@ next: "2.1 영냥이 — 착수 전에 '사용자 결정' 절 D1·D2(가능하�
 **미러와 재생성**
 - `js/*`, 루트 html, `lib/saju/*.mjs`를 바꾸면 `npm run sync:public`을 실행하고 미러도 커밋한다.
 - `worker/lib/saju-section/paid-*.src.js`를 바꾸면 `node scripts/extract-saju-section-runtime.mjs --write`를 실행한다.
-- 상세 이미지는 `node scripts/render-crafted-detail.cjs <id>`로 다시 출력한다.
+- 상세 이미지 렌더러 `scripts/render-crafted-detail.cjs`는 `1ffce8b0ba`(2026-11-08, 부르지 않는 스크립트 228개 정리)에서 지워졌다(2.1 실측). 다시 출력하려면 `git show 1ffce8b0ba^:scripts/render-crafted-detail.cjs`로 되살려 쓰고, 되살린 파일을 커밋할지는 그때 정한다.
 
 **🔴 실측 함정**
 - **진로 지도는 이미 판매 중이다.** `1b94ca6280`(12-14)이 배포 run(headSha `3555850e29`, 성공)에 포함됐고, `getNeoEducationSaleReadiness()`도 `allowed:true`다.
@@ -127,6 +143,18 @@ next: "2.1 영냥이 — 착수 전에 '사용자 결정' 절 D1·D2(가능하�
 - **다크 표면 빗금:** 실천 블록의 보완 막대는 빗금 두 띠다. 어두운 표면에서는 한 띠를 `--ap-shade`(종이색) 쪽으로 섞어야 띠가 구분된다. 색을 바꾸면 garden·neo·night 3테마를 모두 다시 잰다(1단계 실측 garden 3.76/5.18, neo 10.12/3.66, night 8.10/3.33:1).
 - **테스트 러너:** `node scripts/run-mock-tests.mjs node <file>`는 파일 인자를 무시하고 node 스위트 전체를 돈다. 단일 파일은 `node --test <file>`로 돌린다.
 - **공유 체크아웃 node_modules:** 워크트리는 공유 체크아웃(약 596커밋 뒤)의 node_modules를 정션으로 쓴다. 1단계에서는 문제가 없었지만, 새 의존성이 필요하면 의심한다.
+
+**2.1 실측 함정 (영냥이, 2026-12-15)**
+- **줄바꿈:** `__tests__/ui/yeongnyangi-tarot-chapter-discipline.test.mjs` 등 일부 테스트는 작업 사본이 CRLF다(HEAD 블롭은 LF, `core.autocrlf=true`). 문자열 치환 스크립트는 `\r\n`을 고려해야 하고, 섞인 줄바꿈은 `git add` 때 LF로 정규화된다.
+- **`SPIRIT_TIMING`은 글자 그대로 일치해야 한다.** 영(spirit)·질문 하늘(questionSky) 상담은 고정 계약 문장이 있어 voice-scrub을 건너뛴다(`providers/chapter.ts` `correctChapterProse` 끝).
+- **`tarotSpreadRules`는 sha 고정(`99ec124a…`)이다.** 저장된 v3 주문의 요청 해시가 읽는다. 카드별 풀이 지시는 새 상수 `YEONGNYANGI_CARD_READING`(`spread-v3.ts`)에 두었다.
+- **불변 해시 두 곳:** 프롬프트·manifest 문구를 바꾸면 `__tests__/ui/yeongnyangi-life-accuracy.test.mjs`의 `BASELINE.prompts`·`BASELINE.manifests`와 `yeongnyangi-reading-invariance.test.mjs`의 EXPECTED가 바뀐다. 후자는 `YEONGNYANGI_INVARIANCE_UPDATE=1 node --require ./scripts/lib/mock-network-guard.cjs --test __tests__/ui/yeongnyangi-reading-invariance.test.mjs`(약 3.5분)로 갱신하고, 어느 열이 왜 바뀌었는지 주석을 단다. mock 픽스처가 `section.title`을 본문에 넣으므로 절 제목을 바꾸면 validated 열도 바뀐다(2.1a: 예방 장 "나를 돕는 조건").
+- **hedge-scrub 분류 공백:** "카드는 확정된 미래를 보여 주지 않아요"는 처음에 잡히지 않았다(`not-fixed` 패턴 보강). 새 면책 말투는 테스트에 먼저 넣고 `removed>0`을 단언해 0건 통과를 막는다.
+- **테스트 픽스처의 면책어:** 픽스처 문장에 "단정하지 않은 채" 같은 말이 있으면 scrub이 지워 기대값이 바뀐다(`yeongnyangi-minimum-delivery.test.mjs`).
+- **sitemap 원장:** `worker/yeongnyangi/**`도 앱 라우트의 import 그래프에 들어 있어 서명이 바뀐다(2.1a: 27개 라우트, lastmod 불변). 커밋을 나누면 커밋마다 `npm run sitemap:generate` 결과를 맞춘다.
+- **화면 검수 하네스:** 결과 화면(`Result`)은 `/api/activation-rewards/status`가 `policy.review`를 돌려주지 않으면 트리 전체가 죽는다. mock 하네스는 `scripts/qa/verify-yeongnyangi-checkout.mjs`의 응답을 그대로 쓴다.
+- **상세 이미지 렌더러가 없다.** 되살리는 방법은 위 "미러와 재생성" 항목에 있다.
+- **채점기 테스트가 2.1 pending 상품을 고정한다.** `__tests__/ui/consultation-voice-verify.test.mjs`는 2.1에 남은 pending으로 `fortune-chat-consultation`을 기대한다. 2.1d에서 enforced로 올리면 이 기대도 함께 고친다. "0건 채점" 실패 검사는 enforced 상품을 pending으로 내려 만든다.
 
 ## 설계 — "마스터 상담" 정본
 
@@ -177,6 +205,22 @@ next: "2.1 영냥이 — 착수 전에 '사용자 결정' 절 D1·D2(가능하�
 - **D4 운영 CMS:** 프롬프트·페르소나의 CMS 저장값을 읽기 전용으로 조회할지, 그리고 값이 있으면 어떻게 할지 정한다.
 - **D5 셀레스티얼 하모니 질문 입력 추가:** 추천은 이번 범위에서 제외하는 것이다.
 
+**결정 기록 (2026-12-15, 메인 세션이 2.1 착수 때 전달)**
+- **D1:** 사용자 답 "지금 방식 그대로 명시". 새 LLM 요약 단계는 만들지 않는다.
+  - 코드 근거: 이미지 리포트는 완료된 결과 화면에서 저장된 장 필드를 브라우저가 LLM 없이 그린다(`app/yeongnyangi/_lib/image-report.ts`). 보관함의 "이미지 리포트 만들기"는 `#image-report`로 간다(`Library.tsx:116`). 요약 공유 링크는 동의할 때만 만들고 30일 뒤 만료된다(`worker/yeongnyangi/report-share.js:24`).
+  - 문구 정본: `app/yeongnyangi/_lib/report-promise.ts`(`YEONGNYANGI_REPORT_PROMISE`·`YEONGNYANGI_REPORT_NOTICE`·`YEONGNYANGI_AI_RESULT_NOTE`).
+- **D2~D5:** 사용자가 정하지 않아 추천 기본값을 적용했다.
+  - D2 (A) 텍스트와 "받는 것" 패널만. 렌더러가 지워져 있어(함정 참고) 이미지는 다시 출력하지 못했다. 상세 manifest의 `notice` 텍스트(이미지 아래 글로 렌더)만 바꿨다.
+  - D3 의료·사행성 안전 문장은 결과 전체에서 1회. 정본 문서 "공통 장치" 절에 적었다.
+  - D4 읽기 전용 조회 허용. 영냥이 28개와 fortune-chat-question 4개는 프롬프트·페르소나를 CMS에서 읽지 않는다(`git grep -i cms -- worker/yeongnyangi` 0건, fortune-chat-question도 `worker/yeongnyangi/providers/chapter.ts` 경로 — `worker/lib/question-service-registry.js:31`). 그래서 운영 조회는 하지 않았다. 감사 문서 2절의 CMS 경로(2.4 상품)는 아직 조회 전이다.
+  - D5 셀레스티얼 질문 입력은 추가하지 않는다.
+- **D6 (새 결정, 사용자 답 필요) 영냥이 장 수 축소**
+  - 장 수는 사용자가 12-06에 확정한 판매 계약이다(`__tests__/ui/yeongnyangi-fish-value-table.test.mjs:14`). FishValueTable·NightHero·YeongnyangiGuide·1000원 페이지·page.tsx JSON-LD·상세 notice("질문 상담(N장)")·28개 상세 목차 이미지에 같은 숫자가 있다. 그래서 2.1a에서는 바꾸지 않았다.
+  - 지금(새 한국어 질문 상담 `EXPANDED_CHAPTERS`, `consultation-expansion.ts:6`): 고등어 8 · 연어 14 · 광어 19 · 참치 30 · 모둠 35 · 오마카세 45. 상세 notice의 "질문 상담(14장)"이 이 값이다. 감사 문서 3.10의 6/11/15/24/28/36은 확장 전 기본 예산 `CONSULTATION_CHAPTERS`(`consultation-budget.ts:15`)다. 성향 리포트(v6)는 5/8/11/15/18/28.
+  - 1안(추천): 일반 확장 장(filler)만 뺀다. 실측 filler는 단일 1/2/3/6장, 타로 2/3/4/6장이라 단일 7/12/16/24, 타로 6/11/15/24가 되고 융합은 그대로다. `CONSULTATION_EXPANSION_VERSION`을 올리면 요청 지문(`readingExpansionVersion`, `service.ts:261`)이 바뀌고, 저장된 manifest는 그대로라 기존·진행 중 주문은 영향이 없다. 장당 최대 목표는 약 1874/3032/3127/3536자로 이미 운영 중인 융합(약 3723자, 출력 토큰 최대 10613) 안이다. 장 타임아웃은 240s다.
+  - 2안: 단일 5/8/10/14, 모둠 18, 오마카세 24. 질문 정책 배치(참치 생애 12행·보너스 영역·슬롯)를 다시 짜고 `expandConsultationManifest`에 `total=consultationBudget(fish).initial`을 넘겨야 한다. 상세 패널도 다시 출력해야 한다.
+  - 어느 쪽이든 판매 화면의 장 수 문구, 상세 notice, 목차 이미지를 같은 변경에서 고친다.
+
 ## 단계
 
 - [x] **0 인벤토리 (읽기 전용)** → [consultation-voice-audit-2026-12-15](../context/consultation-voice-audit-2026-12-15.md) — `f2fbb9355b`
@@ -188,8 +232,36 @@ next: "2.1 영냥이 — 착수 전에 '사용자 결정' 절 D1·D2(가능하�
   - 커밋 → push
 - [ ] **2.1 영냥이 (최우선, 감사 문서 3.10)**
   - 대상: 영냥이 28개, `fortune-chat-question-*` 4개, `fortune-chat-consultation`
-  - 페르소나·헤지 정리 → 장 축소(새 manifest 핀) → 타로 카드별 풀이 → 실천표 → 웹 결과 AI 1줄 → D1·D2에 따른 리포트 문구(`ProductGuide.tsx`, 28개 원고·manifest, 결과 화면) + SEO 점검 → mock·골든 rehearse·채점기·화면 검수
   - 실호출은 별도 승인을 받는다.
+  - [x] **2.1a 말투·면책·타로·교정·AI 1줄·리포트 문구·채점기** — `0bf73e62d6`(말투·교정) · `ea36119038`(웹 AI 1줄·리포트 문구) · `b8f7407792`(채점기 enforced)
+    - 페르소나(영냥이·연이·네오)와 마스터 시스템 프롬프트를 "최고 수준 점술가의 1:1 상담, 성향 → 약점·고칠 점 → 도움이 되는 행동" 순서로 바꿨고 면책을 유도하던 지시를 지웠다. 안전선은 `YEONGNYANGI_SAFETY_LINE` 한 줄이다.
+    - 타로: 카드마다 ①상징·기본 뜻 ②정·역방향 ③자리 ④질문 연결과 이웃 카드와의 흐름(`YEONGNYANGI_CARD_READING`). `TIMING_LIMIT` 해명 주입은 `TIMING_ACTION`(실천 한 줄)으로 바꿨다.
+    - 결과 교정: `worker/yeongnyangi/fortune/voice-scrub.ts`를 `correctChapterProse` 끝에 연결했다(한국어, 영·질문 하늘 제외). 거부하지 않고 문장만 지우며, 엔진 사실·카드명이 든 문장은 지우지 않고 필드를 비우지 않는다. 의료·사행성은 결과 전체 1회(D3).
+    - 웹 결과 맨 위 "AI가 작성한 상담 결과예요." 1줄(한국어 웹과 Toss), D1 리포트 문구(ProductGuide 캡션·요약, 상세 manifest 28종 × 원본·public = 56개의 `notice`).
+    - `config/consultation-voice-manifest.json`에서 32개를 enforced로 바꿨다(영냥이 28 + fortune-chat-question 4). 표본은 `lib/consultation/samples/yeongnyangi-*.json` 8개, 생성기는 `scripts/yeongnyangi-voice-rehearse.mjs`(mock, 인자 없이 돌리면 표본 낡음 검사)다.
+  - [ ] **2.1b 실천표 구조화 데이터:** 새 manifest 표식이 있는 종합 장에만 선택 필드 `practice`를 둔다(장 스키마는 `providers/chapter.ts` 820행 근처, `additionalProperties:false`). `normalizeActionPlan` → presentFortune 통과 → ReadingBook에 `ActionPlanBlock tone="night"` → 이미지 리포트 행. 저장된 결과는 필드가 없어 지금처럼 렌더된다. 요청 해시와 불변 표가 다시 바뀐다.
+  - [ ] **2.1c 장 축소(D6 답 뒤)와 상세 목차·"받는 것" 이미지 재출력**(렌더러 복원 필요)
+  - [ ] **2.1d `fortune-chat-consultation`**(가디언 파이프라인, 매니페스트 `pending` round 2.1) 말투·면책 정리 후 enforced
+  - [ ] **2.1f 영냥이 묶음별 실호출(묶음마다 정확히 1회, 사용자 결정 1)** — 2.1b·2.1e(그리고 D6로 장 축소를 하기로 하면 2.1c)를 push한 뒤에 한다. 그 전에 돌리면 묶음당 1회 승인을 곧 바뀔 프롬프트에 써 버린다.
+    - 도구: `scripts/yeongnyangi-life-live.mjs`를 넓힌다. 지금도 mock이 기본이고, 실제 `service.ts`(prepareFortune·generateNextChapter)·장 검증·교정을 그대로 쓰며, 저장소는 메모리, 키는 이름으로만 읽고, 가상 프로필 `seo-example-1997`을 쓴다. 다만 `consultationKind:"personal"`이 고정이고 질문 입력·비용 계획·묶음 폴더가 없다. 그래서 다음 세 가지를 더한다.
+      - `--kind=ask --question="<가상 질문>"`
+      - `--plan`: 장 수 × 장당 토큰 추정 × 요금표로 비용을 보여 준다(`scripts/yeongnyangi-v7-golden.mjs:263`의 `V7_COST`·요금 계산 재사용). 추정이 $2를 넘으면 `--live`를 거부한다.
+      - `--out-dir=<scratchpad>\live-<묶음>`: `attempts-full.md`(모든 호출 원문)와 `report-full.md`(전달된 장 전문 + 토큰·비용 표)를 쓴다.
+    - 사실 대조: 장 본문의 주장을 `row.snapshot.analysis.contexts.<체계>.facts`(엔진 사실)와 맞춰 본다. 예: 사주는 일간·월령·격국·용신·대운, 자미는 명궁 주성·사화.
+    - 묶음(같은 프롬프트·파이프라인)과 실행할 상품 1개:
+      | 묶음 | 대상 상품 | 실행 1개 | 상태 |
+      |---|---|---|---|
+      | live-yeong-saju | 사주 질문 상담 4종 | `saju_mackerel` ask | 대기 |
+      | live-yeong-ziwei | 자미 질문 상담 4종 | `ziwei_mackerel` ask | 대기 |
+      | live-yeong-sukuyo | 숙요 질문 상담 4종 | `sukuyo_mackerel` ask | 대기 |
+      | live-yeong-vedic | 베다 질문 상담 4종 | `vedic_mackerel` ask | 대기 |
+      | live-yeong-astrology | 점성 질문 상담 4종 | `astrology_mackerel` ask | 대기 |
+      | live-yeong-tarot | 타로 4종(spread-v3) | `tarot_salmon` ask(카드별 풀이 지시가 들어가는 첫 등급) | 대기 |
+      | live-yeong-fusion | 모둠 3종·오마카세(life-consultation) | 모둠 1종, `--plan`이 $2를 넘으면 돌리지 않고 보고 | 대기 |
+      | live-yeong-report | 질문 없는 성향 리포트 | `saju_mackerel` personal | 대기 |
+      | live-yeong-chat-question | 연이·네오 질문 상담 4종(`fortune-chat-question-*`) | 실행 경로 확인 필요(같은 `StructuredChapterProvider`, `input.persona`) | 대기 |
+    - `fortune-chat-consultation`은 2.1d를 끝낸 뒤 별도 묶음으로 1회 돌린다.
+  - [ ] **2.1e 남은 작은 일:** 후속 질문 답변(`question-followup`)에도 voice-scrub 적용 검토, 타로 자리별 풀이 최소 길이(채점기 기준 150자) 결정적 보강 검토, 감사 문서 3.10 "사실 대조"(성향 장에 엔진 사실 — 일간·월령·격국·오행·십성, 자미 명궁 주성 등 — 인용을 강제하고 빠지면 결정적으로 보충). 2.1a는 프롬프트 순서만 바꿨고 결정적 보충은 하지 않았다.
 - [ ] **2.2 진로 지도 (P1)**
   - 기존 워크트리를 재사용하거나 새로 만든다.
   - 11장 → 6~7장(REPORT_VERSION 4)
@@ -219,6 +291,7 @@ next: "2.1 영냥이 — 착수 전에 '사용자 결정' 절 D1·D2(가능하�
   - 각각 `--plan` 비용을 보고한다($2 이하). 재실행은 금지다.
   - 엔진값과 사실을 대조한 뒤 전문을 전달한다(채팅 + 절대 경로, 흑월은 PDF도).
 - [ ] **5 배포 질문:** push와 main CI 확인까지만 한다. 운영 배포는 사용자에게 묻는다. 진로 판매와 흑월 v3 플래그는 이미 ON이므로 바꾸지 않는다.
+  - 2026-12-15 추가 지시로 개선 완료 뒤 운영 배포가 승인됐다(승인 상태 절 원문). 메인 세션이 배포 범위를 확인하고 dispatch한다.
 - [ ] **6 메모리:** `feedback` 메모리 1건을 쓴다.
   - 내용: 결과 면책 금지, 직접 상담 말투, 성향 먼저, 단점 → 도움 행동, 실천은 표·그래프, 장 축소, 타로 카드 상세, 영냥이 우선
   - 날짜: 2026-12-15
@@ -238,3 +311,12 @@ next: "2.1 영냥이 — 착수 전에 '사용자 결정' 절 D1·D2(가능하�
   - 화면 검수: 360·390·1024px × garden·neo·night를 visual-checker로 2회 판정했다. 가로 넘침은 0이다. 1차 판정의 대비 미달(꽃빛 빗금 2.84:1)과 2차 판정의 대비 미달(밤 표면 띠 사이 1.1:1)을 고친 뒤 계산한 값이 위 함정 절의 수치다.
   - 검사: `npm run check:fast` critical 등급 exit 0(typecheck, test:node 6620건 실패 0, jest 540 스위트 통과, sitemap-drift OK). rebase 뒤 `npm run check:pre-push` exit 0. 실호출 0회, 상품 연결 0개.
   - 남은 것: 한국어 구 단위 줄바꿈(NBSP)은 하지 않았다(사소함). 꽃빛 테마는 띠 사이 대비가 1.38로 낮지만 두 띠는 보인다. `source` 형식 표본(고정 문구 스캔)은 휴리스틱이다.
+- **2.1a (2026-12-15):** `0bf73e62d6`(말투·교정) · `ea36119038`(웹 AI 1줄·리포트 문구) · `b8f7407792`(채점기 enforced)를 main에 push했다(기준 `78eef382ab`).
+  - 장 수: 변경 없음(D6 대기). 제안 수치는 "결정 기록"에 있다.
+  - 정확도 장치는 그대로다. `validateAskChapter`, 출생 차트·자미 주장 교정, 시기 검증, `validateReadingClaims`는 코드 변경 없이 같은 순서로 돌고, voice-scrub은 그 뒤에 문장만 지운다.
+  - 테스트: 영냥이 node 126파일과 공통 4파일 966건 통과, 불변 17건 통과(요청 199·준비 198·validated 104·카탈로그 manifest 27 갱신, ID 199개 불변), life-accuracy 8건 통과, jest `__tests__/worker/yeongnyangi` 18 스위트 500건 통과, `npm run verify:consultation-voice` OK(enforced 34, pending 122), 리허설 표본 낡음 0.
+  - `npm run check:fast`: critical 등급 exit 0 — whitespace·doc-freshness, paid-gate 80건 통과·실패 0, lint, sitemap-drift, typecheck, test:node 6625건 통과·실패 0, build:worker, entry-encoding, jest 540 스위트(9702건) 통과. 앞선 세 번은 sitemap 원장(서명 갱신), voice-scrub 안전선 맵의 리터럴 타입(typecheck), 채점기 테스트 고정값(2.1 pending 기대)에서 멈췄고 고친 뒤 통과했다.
+  - 리허설(mock, 실호출 0회): `D:\Development\Temp\claude\40e1d9fc07e84b89\9a4d44de-af8a-4875-8919-fd226c275a7c\scratchpad\yeong-rehearse\rehearsal-mock.json` — 8표본 17장, 면책 11문장 제거, 안전 문장 유지 0.
+  - 화면 검수(mock 하네스, 360·390px, visual-checker 2회): 1차에서 AI 1줄이 본문처럼 보이는 점과 캡션의 단어 중간 줄바꿈을 지적받아 `.reader [data-ai-result-note]`(13px, `--yn-muted`, 11.1:1)와 캡션 `word-break:keep-all`을 넣었다. 2차는 모두 통과했고 가로 넘침은 0이다. 하네스에 전역 CSS가 없어 실제 페이지 여백에서의 줄 위치는 보지 못했다.
+  - SEO: 바뀐 공개 문구는 영냥이 상품 페이지 본문(ProductGuide 캡션·요약)과 상세 펼침 notice뿐이다. title·description·H1·canonical·robots·sitemap URL은 그대로다. sitemap 원장은 서명만 27개 라우트에서 바뀌었다(lastmod 불변).
+  - 범위 밖 발견: 390px 결과 머리 카드에서 질문이 "될 / 까?"처럼 단어 중간에서 끊긴다(기존 CSS, 2.1a 변경과 무관).

@@ -53,7 +53,7 @@ updated: 2026-12-15
 - 면책뿐인 문단은 다른 문단이 성립하고 그 문단의 사실이 다른 곳에도 있을 때만 통째로 지운다.
 - 남긴 문장은 `corrections`에 `hedge-kept`와 이유(`paragraph`·`fact`)로 남는다.
 - 안전선 주제(`medical`·`legal`·`investment`·`gambling`·`death`·`child`·`exam`)의 면책 문장은 상품마다 `safety: { medical: 'keep' | 'once' | 'drop' }`로 정한다. 기본은 `keep`이다.
-- 결정 D3(로또·의료 고지를 1회만 둘지)가 정해지면 해당 상품에 `once`를 쓴다.
+- 결정 D3(2026-12-15, 추천 기본값 채택): 로또·의료(`gambling`·`medical`) 안전 문장은 결과 전체에서 1회만 남긴다. 장 단위로 교정하는 상품은 앞 장에 이미 나온 주제를 `drop`, 아직 없으면 `once`로 준다. 참조 구현은 영냥이 `worker/yeongnyangi/fortune/voice-scrub.ts`다.
 
 **채점기 목록**
 - 카탈로그 176개 상품을 모두 분류한다.
