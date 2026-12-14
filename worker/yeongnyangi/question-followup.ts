@@ -29,6 +29,8 @@ import {TUNA_FOLLOWUP_THINKING_BUDGET,TUNA_FOLLOWUP_TIMEOUT_MS,tunaChapterModel,
 import {REPEAT_POLICY,pruneRestatements} from './fortune/reading-restatement';
 import {bodyCharacterCount} from './fortune/reading-quality';
 import type {ChapterBody} from './fortune/book-contracts';
+import {scrubChapterVoice} from './fortune/voice-scrub';
+import {savedTarotCards} from './fortune/tarot/master-reading';
 
 import {empty,reserveConversation,validateFollowup,finishConversation,offerConversationContinuation,continueConversation,type Conversation,type Exchange,type FollowupReply} from './fortune/ask/conversation';
 // The chapters' sentence-level repeat prune (fortune/reading-restatement.ts), never a second provider call. Each \n\n
@@ -42,6 +44,20 @@ function pruneFollowup(reply:FollowupReply,snapshot:any,chapters:any[],history:E
   exact:pruned.exact,near:pruned.near,previous:pruned.previous,chars:pruned.chars,kept:pruned.kept,remaining:bodyCharacterCount(pruned.body)}));
  if(!pruned.exact&&!pruned.near&&!pruned.previous)return reply;
  return {...reply,text:pruned.body.blocks!.map(block=>block.paragraphs.join('\n\n')).join('\n\n')};
+}
+// 2026-12-15 consultation-voice 2.1e: a Korean answer loses its disclaimer sentences the way a chapter does (voice-scrub.ts),
+// with the chapters and earlier answers as the result so far (D3: a medical or gambling line stays once). Clarification,
+// insufficient, new-consultation, correction and support replies explain a boundary on purpose and are stored as written.
+export function scrubFollowupVoice(reply:FollowupReply,snapshot:any,chapters:any[],history:Exchange[]):FollowupReply{
+ const consultation=snapshot?.analysis?.consultation;
+ if(reply.kind!=='answer'||readingLocale(snapshot?.locale)!=='ko'||consultation?.spirit||consultation?.questionSky)return reply;
+ const asBody=(text:string)=>({blocks:[{title:'',paragraphs:text.split('\n\n')}]}) as ChapterBody;
+ const tarot=snapshot?.analysis?.contexts?.tarot;
+ const cards=tarot?savedTarotCards(tarot).map(card=>String((card as any).nameKo||(card as any).nameKr||card.name||'')):[];
+ const voice=scrubChapterVoice(asBody(reply.text),{previous:[...(chapters||[]),...history.map(e=>asBody(e.reply.text))],facts:cards});
+ if(!voice.removed&&!voice.kept)return reply;
+ console.log('[yeongnyangi-voice-scrub]',JSON.stringify({section:'followup',removed:voice.removed,kept:voice.kept,categories:voice.categories}));
+ return voice.removed?{...reply,text:voice.body.blocks!.map(block=>block.paragraphs.join('\n\n')).join('\n\n')}:reply;
 }
 async function saveConversation(env:any,userId:string,id:string,before:Conversation|undefined,after:Conversation){
  const row=await withMongoRetry(env,()=>YeongnyangiRequest.findOneAndUpdate({
@@ -167,7 +183,7 @@ export async function questionConversation(env:any,userId:string,id:string,body:
     ? {kind:'support' as const,text:TAROT_SAFETY_NOTICE[locale]||TAROT_SAFETY_NOTICE.en,sources:[]}
     : blocked
     ? {kind:'support' as const,text:blockedFollowupNotice[locale],sources:[]}
-    : pruneFollowup(validateFollowup(response!.text,new Set(facts.map((f:any)=>f.id))),snapshot,row.chapters,next.exchanges,budgetGuide);
+    : scrubFollowupVoice(pruneFollowup(validateFollowup(response!.text,new Set(facts.map((f:any)=>f.id))),snapshot,row.chapters,next.exchanges,budgetGuide),snapshot,row.chapters,next.exchanges);
   if (usedHistory && !blocked) {
     reply.text=guardLifeHistoryContradiction(reply.text,usedHistory.facts).text;
     Object.assign(reply,{usedLifeHistory:true});

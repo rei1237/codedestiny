@@ -31,6 +31,8 @@ export interface ChapterSpec {
   baseChapters?: string[];
   /** 2026-12-15 consultation-voice 2.1b: PRACTICE_PLAN_VERSION on the one closing chapter of a new Korean 영냥이 order (practice-plan.ts). Absent on stored manifests. */
   practiceVersion?: string;
+  /** 2.1e: deterministic supplements from stored facts (fortune/reading-supplement.ts); set only on new Korean manifests. */
+  supplementVersion?: string;
   questionPolicy?: string;
   // QUESTION_LAYOUT_VERSION / FUSION_LAYOUT_VERSION and the chapter's role in that layout (foundation, question, bonus, life, synthesis).
   consultationLayout?: string;

@@ -65,6 +65,7 @@ import {tokensRequiredForChars} from '../../lib/llm-budget.js';
 import {attachTarotSafetyNotice,buildTarotMasterContract,savedTarotCards,validateTarotChapter} from '../fortune/tarot/master-reading';
 import {scrubChapterVoice} from '../fortune/voice-scrub';
 import {correctChapterPractice,practicePlanContract,practicePlanSchema} from '../fortune/practice-plan';
+import {supplementTarotPositions,supplementTemperamentFacts} from '../fortune/reading-supplement';
 import {TAROT_POSITION_RULE,TAROT_TIMING_RULE,TAROT_VERDICT_RULE,correctTarotChapter,tarotCardListing,tarotChapterDiscipline,validateTarotDiscipline} from '../fortune/tarot/chapter-discipline';
 import {correctNatalClaims} from '../fortune/saju/natal-claims';
 import {gyeokgukClaimFact,gyeokgukPromptRules} from '../../../lib/saju/gyeokguk-claim-guard.mjs';
@@ -166,6 +167,12 @@ export function correctChapterProse(v: ChapterBody, input: ChapterRequest): Chap
     const voice=scrubChapterVoice(v,{previous:input.previous,facts:cards});
     if(voice.removed||voice.kept){v=voice.body;console.log('[yeongnyangi-voice-scrub]',JSON.stringify({chapter:input.chapter.ordinal,removed:voice.removed,kept:voice.kept,categories:voice.categories}));}
   }
+  // 2.1e: a short stored-card position block and an opening temperament chapter that cites no engine fact are
+  // supplemented from the stored calculation, after every removal above (fortune/reading-supplement.ts).
+  const positions=supplementTarotPositions(v,input);
+  if(positions.supplemented){v=positions.body;console.log('[yeongnyangi-tarot-position-depth]',JSON.stringify({chapter:input.chapter.ordinal,supplemented:positions.supplemented}));}
+  const temperament=supplementTemperamentFacts(v,input);
+  if(temperament.added.length){v=temperament.body;console.log('[yeongnyangi-temperament-facts]',JSON.stringify({chapter:input.chapter.ordinal,systems:temperament.added}));}
   // 2.1b: only the marked closing chapter keeps a practice plan, normalized and without disclaimer sentences (practice-plan.ts).
   const practice=correctChapterPractice(v,input.chapter);
   v=practice.body;

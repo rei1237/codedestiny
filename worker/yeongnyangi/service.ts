@@ -60,6 +60,7 @@ import { getProduct, getChatProduct, resolveStoredProduct, chatTarotKinds } from
 import { analyze } from './fortune/analysis';
 import { readingManifest, questionFactSelectors } from './fortune/reading-manifest';
 import { withPracticePlan } from './fortune/practice-plan';
+import { withReadingSupplement } from './fortune/reading-supplement';
 import {withPreventionReading,withPreventionTiming,preventionEligible,PREVENTION_VERSION} from './fortune/prevention';
 import { computeCrossDaily } from './fortune/daily-cross';
 import { buildEvidencePacket } from './fortune/ask/packet';
@@ -398,6 +399,8 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
   manifest=withRepeatPolicy(conciseReadingManifest(manifest));
   // 2026-12-15 consultation-voice 2.1b: a new Korean 영냥이 book closes with a practice plan (practice-plan.ts). Stored manifests are never rewritten.
   if(locale==='ko'&&!persona&&!spiritInput&&!body.mode)manifest=withPracticePlan(manifest);
+  // 2.1e: the same new Korean books, 연이·네오 included, may supplement a short card position or a missing temperament fact.
+  if(locale==='ko'&&!spiritInput&&!body.mode)manifest=withReadingSupplement(manifest);
   sealPreparedAnalysis(analysis,v7Timing);
   const lifePin = !experience && !persona && !partner && !participants && !kind?.partner && !body.mode && profile.isSelf === true
     ? await pinConsultationHistory(env, "yeongnyangi", userId, body.profileId, loadLifeHistory) : undefined;

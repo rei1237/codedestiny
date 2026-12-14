@@ -65,6 +65,17 @@ test('insufficient evidence and clarification are persisted without spending a q
  assert.equal(t.row.generationCheckpoint.conversation.used,0);
  assert.equal(t.row.generationCheckpoint.conversation.exchanges[1].intentId,body.id);
 });
+test('2.1e: a Korean answer loses its disclaimer sentence; an insufficient reply keeps its limit as written',async()=>{
+ const t=globalThis.__conversationTest;t.row.snapshot.questionContract.followups=2;
+ t.reply={...t.reply,text:'계산된 근거를 오늘의 행동으로 옮기는 방법을 차근차근 정리한 답변입니다. 물론 사주는 정해진 미래가 아니에요.'};
+ await questionConversation({},user,id,body);
+ const [answer]=t.row.generationCheckpoint.conversation.exchanges.map(e=>e.reply);
+ assert.deepEqual(answer.text.split('\n\n'),['계산된 근거를 오늘의 행동으로 옮기는 방법을 차근차근 정리한 답변입니다.',t.reply.reason,t.reply.action]);
+ const limit='이 계산만으로 핵심 질문에 답할 수 없어요. 사주는 정해진 미래가 아니에요.';
+ t.reply={kind:'insufficient',answered:false,text:limit,sources:[]};
+ await questionConversation({},user,id,{...body,id:'44444444-4444-4444-8444-444444444444',question:'다른 질문이에요'});
+ assert.equal(t.row.generationCheckpoint.conversation.exchanges[1].reply.text,limit);
+});
 test('owner and historical funding proof protect followups; close never removes original result',async()=>{
  const t=globalThis.__conversationTest;
  await assert.rejects(questionConversation({},'other',id,body),/NOT_FOUND/);assert.equal(t.calls,0);
