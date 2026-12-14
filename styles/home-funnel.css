@@ -1663,10 +1663,41 @@ html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode) #cdHomeFunnel
 #cdHomeFunnel .gk-home-featured .yh-featured-actions :is(summary, a):focus-visible { outline: 2px solid var(--gk-ring); outline-offset: -3px; }
 #cdHomeFunnel .gk-home-featured .yh-chapter-preview :is(small, .yh-chapter-preview__number, .yh-chapter-preview__kicker, .yh-chapter-preview__note) { font-size: max(12px, 0.9em); }
 @media (max-width: 400px) {
-  /* 좁은 두 칸(약 160px)에서 "웹툰으로 알아보기"가 꺾이지 않게 끝 화살표만 감춘다(장식, aria-hidden) */
-  #cdHomeFunnel .gk-home-featured .gk-home-featured__item:not(:first-child) .yh-webtoon-action > span[aria-hidden="true"] { display: none; }
   #cdHomeFunnel .gk-home-featured .yh-featured-actions :is(.yh-webtoon-action, .yh-chapter-preview__toggle) { padding-inline: 10px; }
 }
+/* 작은 카드(신년운세·인생의 책)와 가로 카드(흑월·교육·아우라): 웹툰 | 목차 를 헤어라인 아래 한 줄 두 칸으로 합친다
+   (2026-12-15 검수 — 두 줄이 카드마다 약 90px 를 썼다). 큰 연애 비책 카드는 두 줄 그대로다.
+   두 행동(웹툰 링크·목차 펼침)은 그대로 두고 보이는 글자만 짧은 글자(.yh-featured-short, aria-hidden)로 바꾼다.
+   긴 글자는 화면에서만 감춰 읽기 이름으로 남긴다. 목차를 펼치면 그 칸이 다음 줄 전체로 넓어져 「챕터 접기」와 목차가 보인다.
+   칸 폭은 내용 기준(1 1 auto)이라 360px 의 약 144px 카드에서도 한 줄에 들어가고, 더 긴 번역은 칸째 다음 줄로 내려간다(넘침 없음). */
+/* 한 줄이 된 만큼 카드(그림·글)가 둘째 줄까지 늘어나고 행동 줄은 셋째 줄(큰 카드의 「챕터」 줄)에 놓인다 — 넓은 화면에서 큰 카드 옆 작은 카드의
+   행동 줄이 카드 맨 아래에 붙고, 목차를 펼쳐도 옆 카드의 행동 줄은 제자리에 있다. */
+#cdHomeFunnel .gk-home-featured .gk-home-featured__item:not(:first-child) > .gk-card { grid-row: span 2; }
+#cdHomeFunnel .gk-home-featured .gk-home-featured__item:not(:first-child) > .yh-featured-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-self: start;
+  margin: 0;
+  border-top: 1px solid var(--gk-line);
+}
+#cdHomeFunnel .gk-home-featured .gk-home-featured__item:not(:first-child) .yh-featured-actions > :is(.yh-webtoon-action, .yh-chapter-preview) { flex: 1 1 auto; min-width: 0; border-top: 0; }
+#cdHomeFunnel .gk-home-featured .gk-home-featured__item:not(:first-child) .yh-featured-actions > .yh-chapter-preview { border-inline-start: 1px solid var(--gk-line); }
+#cdHomeFunnel .gk-home-featured .gk-home-featured__item:not(:first-child) .yh-featured-actions > .yh-chapter-preview[open] { flex-basis: 100%; border-inline-start: 0; border-top: 1px solid var(--gk-line); }
+#cdHomeFunnel .gk-home-featured .gk-home-featured__item:not(:first-child) .yh-featured-actions :is(.yh-webtoon-action, .yh-chapter-preview__toggle) { position: relative; justify-content: center; gap: 5px; padding-inline: 6px; }
+#cdHomeFunnel .gk-home-featured .gk-home-featured__item:not(:first-child) .yh-featured-actions .yh-featured-short { display: inline; white-space: nowrap; }
+#cdHomeFunnel .gk-home-featured .gk-home-featured__item:not(:first-child) .yh-featured-actions :is(.yh-webtoon-action > span:not([aria-hidden]), .yh-chapter-preview:not([open]) .yh-chapter-preview__show) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#cdHomeFunnel .gk-home-featured .gk-home-featured__item:not(:first-child) .yh-webtoon-action > span[aria-hidden="true"]:not(.yh-featured-short) { display: none; }
+#cdHomeFunnel .gk-home-featured .gk-home-featured__item:not(:first-child) .yh-featured-actions .yh-chapter-preview__toggle::after { margin: 0 0 3px 2px; }
+#cdHomeFunnel .gk-home-featured .gk-home-featured__item:not(:first-child) .yh-chapter-preview[open] .yh-featured-short { display: none; }
+#cdHomeFunnel .gk-home-featured .gk-home-featured__item:not(:first-child) .yh-featured-actions .yh-chapter-preview[open] .yh-chapter-preview__toggle { justify-content: flex-start; padding-inline: 12px; }
+#cdHomeFunnel .gk-home-featured .gk-home-featured__item:not(:first-child) .yh-featured-actions .yh-chapter-preview[open] .yh-chapter-preview__toggle::after { margin: 0 2px 3px auto; }
 @media (min-width: 768px) {
   #cdHomeFunnel .gk-home-featured .gk-rail--feature { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
   #cdHomeFunnel .gk-home-featured .gk-rail--feature > .gk-home-featured__item:not([hidden]) { grid-column: span 4; }
@@ -1705,25 +1736,28 @@ html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode) #cdHomeFunnel
 }
 
 /* 도착 꽃잎(「카드 속으로」 다음 장면): `/` 카드 다이브로 들어왔을 때만 한 번(≤700ms). transform·opacity 만 움직이고 누르기를 막지 않는다.
-   그리기는 js/core/home-yeoni-portrait.js(히어로를 파싱하는 그 자리)가 sessionStorage 표식을 한 번 읽고 지운 뒤에 한다. */
-#cdHomeFunnel .yh-arrival-petals { position: absolute; inset: 0; z-index: 3; overflow: hidden; border-radius: inherit; pointer-events: none; }
+   그리기는 js/core/home-yeoni-portrait.js(히어로를 파싱하는 그 자리)가 sessionStorage 표식을 한 번 읽고 지운 뒤에 한다.
+   z-index:-1 — 히어로(isolation:isolate)의 정원 그림(.yh-garden-picture, 같은 -1·앞선 순서) 위, 제목·소개·CTA·연이·인사 칩 아래에 그린다.
+   꽃잎이 글자나 버튼을 덮어 깨진 화면처럼 보이지 않게 한다(2026-12-15 검수). 내려앉는 자리도 빈 곳만 고른다(js 쪽 좌표). */
+#cdHomeFunnel .yh-arrival-petals { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
 #cdHomeFunnel .yh-arrival-petals > i {
   position: absolute;
   top: var(--py, 30%);
   left: var(--px, 50%);
-  width: 12px;
-  height: 8px;
+  width: var(--pw, 12px);
+  height: calc(var(--pw, 12px) * .68);
   border-radius: 85% 15% 75% 30%;
-  background: var(--cd-accent-soft);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cd-primary) 18%, transparent);
+  /* 스티커처럼 납작해 보이지 않게: 테두리 선 대신 가운데가 밝고 끝이 짙어지는 면 + 아주 옅은 그림자, 크기는 장마다 9–14px */
+  background: radial-gradient(120% 100% at 28% 30%, color-mix(in srgb, var(--cd-accent-soft) 35%, #fff) 0%, var(--cd-accent-soft) 58%, color-mix(in srgb, var(--cd-accent-soft) 78%, var(--cd-primary)) 100%);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--cd-primary) 16%, transparent);
   opacity: 0;
   animation: yhArrivalPetal 560ms cubic-bezier(.22, .9, .32, 1) var(--pd, 0ms) both;
   will-change: transform, opacity;
 }
 @keyframes yhArrivalPetal {
   0% { opacity: 0; transform: translate3d(var(--dx, -18px), -150px, 0) rotate(-70deg); }
-  22% { opacity: 1; }
-  78% { opacity: 1; transform: translate3d(0, 0, 0) rotate(var(--pr, 18deg)); }
+  22% { opacity: .88; }
+  78% { opacity: .88; transform: translate3d(0, 0, 0) rotate(var(--pr, 18deg)); }
   100% { opacity: 0; transform: translate3d(0, 4px, 0) rotate(var(--pr, 18deg)); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1736,7 +1770,9 @@ html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode) #cdHomeFunnel
 }
 
 /* 쿠키 안내(홈 흐름 안 #cdhCookieSlot): `/` 와 같은 상아 편지 카드 — 금빛 이중 테, 주아 제목, 같은 무게의 테두리 버튼.
-   동의 로직·문구·버튼 순서는 그대로다. index.html 인라인 규칙이 !important 라 이 블록만 !important 로 덮는다. */
+   동의 로직·문구는 그대로다. 버튼 순서는 `/` 배너(app/components/AnalyticsConsent.tsx)와 같게 「필수만」 → 「동의하기」 → 설정이고(2026-12-15, 마크업 순서),
+   두 선택은 같은 무게다. 옛 영문 키커(MOONLIGHT COOKIE, 폐기된 달빛 명칭)는 마크업에서 뺐다.
+   index.html 인라인 규칙이 !important 라 이 블록만 !important 로 덮는다. */
 #cdHomeFunnel #cdhCookieSlot #cdCookieConsent .cd-cookie-consent__panel {
   width: 100% !important;
   max-width: 640px !important;
@@ -1750,7 +1786,6 @@ html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode) #cdHomeFunnel
 #cdHomeFunnel #cdhCookieSlot #cdCookieConsent .cd-cookie-consent__panel::before { content: none !important; }
 #cdHomeFunnel #cdhCookieSlot #cdCookieConsent .cd-cookie-consent__main { grid-template-columns: minmax(0, 1fr) !important; padding: 18px 18px 16px !important; gap: 6px !important; }
 #cdHomeFunnel #cdhCookieSlot #cdCookieConsent .cd-cookie-consent__moon { display: none !important; }
-#cdHomeFunnel #cdhCookieSlot #cdCookieConsent .cd-cookie-consent__kicker { display: block !important; color: #9b1a4c !important; font-size: 12px !important; font-weight: 700 !important; letter-spacing: .12em !important; }
 #cdHomeFunnel #cdhCookieSlot #cdCookieConsent :is(#cdCookieConsentTitle, .cd-cookie-consent__title) { color: #3c1830 !important; font: 400 18px/1.4 var(--font-display) !important; text-shadow: none !important; }
 #cdHomeFunnel #cdhCookieSlot #cdCookieConsent .cd-cookie-consent__text { color: #6b3550 !important; font-size: 13px !important; font-weight: 500 !important; line-height: 1.6 !important; }
 #cdHomeFunnel #cdhCookieSlot #cdCookieConsent .cd-cookie-consent__actions { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) auto !important; gap: 8px !important; margin-top: 8px !important; }
@@ -1778,7 +1813,6 @@ html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode) #cdHomeFunnel
 #cdHomeFunnel #cdhCookieSlot #cdCookieConsent .cd-cookie-consent__switch { border: 1px solid var(--cd-yehwa-line) !important; background: #fffaf3 !important; color: #6b3550 !important; font-size: 12px !important; }
 #cdHomeFunnel #cdhCookieSlot #cdCookieConsent #cdCookieSaveBtn { justify-self: start; }
 @media (max-width: 420px) {
-  #cdHomeFunnel #cdhCookieSlot #cdCookieConsent .cd-cookie-consent__kicker { display: none !important; }
   #cdHomeFunnel #cdhCookieSlot #cdCookieConsent .cd-cookie-consent__main { padding: 14px 14px 12px !important; }
   #cdHomeFunnel #cdhCookieSlot #cdCookieConsent .cd-cookie-consent__title { font-size: 16px !important; }
   #cdHomeFunnel #cdhCookieSlot #cdCookieConsent .cd-cookie-consent__btn { padding: 0 10px !important; }

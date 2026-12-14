@@ -201,3 +201,15 @@ test('home cookie slot hides only when the banner itself is hidden', () => {
   assert.match(css, /#cdhCookieSlot:has\(>#cdCookieConsent\[aria-hidden=true\]\)\{display:none\}/);
   assert.doesNotMatch(css, /#cdhCookieSlot:has\(\[aria-hidden=true\]\)/);
 });
+
+// 2026-12-15: the shell card lists its choices in the same order as the root `/` banner (AnalyticsConsent.tsx):
+// essential-only first, then analytics consent, then settings. The retired "MOONLIGHT COOKIE" eyebrow is gone.
+test('shell cookie card puts essential-only before analytics consent, like the root banner', () => {
+  const shell = readFileSync('index.html', 'utf8');
+  const banner = shell.slice(shell.indexOf('<div id="cdCookieConsent"'), shell.indexOf('id="cdCookieSettingsPanel"'));
+  const order = ['cdCookieEssentialBtn', 'cdCookieAcceptBtn', 'cdCookieSettingsBtn'].map(id => banner.indexOf(`id="${id}"`));
+  assert.ok(order.every((at, index) => at > 0 && (!index || at > order[index - 1])), String(order));
+  const root = readFileSync('app/components/AnalyticsConsent.tsx', 'utf8');
+  assert.ok(root.indexOf('choose("essential")') < root.indexOf('choose("accepted")'));
+  assert.doesNotMatch(shell, /MOONLIGHT COOKIE|cd-cookie-consent__kicker/);
+});

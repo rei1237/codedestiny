@@ -25,7 +25,7 @@
   stage.appendChild(image);
 })();
 // 2026-12-15 도착 꽃잎: `/` 카드 다이브(lib/navigation/moon-card-draw.mjs)가 남긴 표식을 한 번만 읽고 지운다.
-// 꽃잎 다섯 장이 히어로 위로 내려앉고 사라진다(≤700ms, transform·opacity 만, 누르기를 막지 않는다 — styles/home-funnel.css).
+// 꽃잎 다섯 장이 히어로 배경 위·글과 버튼 아래로 내려앉고 사라진다(≤700ms, transform·opacity 만, 누르기를 막지 않는다 — styles/home-funnel.css).
 // 바로 들어온 방문·모션 줄이기·연이 움직임 끔이면 그리지 않는다.
 (function () {
   var stage = document.currentScript && document.currentScript.parentElement;
@@ -42,10 +42,17 @@
   var layer = document.createElement('span');
   layer.className = 'yh-arrival-petals';
   layer.setAttribute('aria-hidden', 'true');
-  // [가로 %, 내려앉는 높이 %, 옆 흔들림 px, 마지막 기울기 deg, 늦춤 ms] — 늦춤 120 + 560 = 680ms 안에 끝난다.
-  [[14, 34, -22, 12, 0], [31, 22, 16, -24, 40], [52, 41, -12, 30, 90], [70, 26, 20, -14, 30], [87, 37, -16, 22, 120]].forEach(function (p) {
+  // [가로 %, 내려앉는 높이 %, 옆 흔들림 px, 마지막 기울기 deg, 늦춤 ms, 크기 px] — 늦춤 120 + 560 = 680ms 안에 끝난다.
+  // 내려앉는 자리는 글·버튼·인사 칩이 없는 빈 곳이다(실측 2026-12-15). 좁은 화면(≤699px, 그림 위·글 아래 한 단)은 연이 그림 양옆,
+  // 넓은 화면(글 왼쪽·그림 오른쪽 두 칸)은 글 칸과 그림 사이·그림 오른쪽 끝·CTA 오른쪽 빈자리.
+  var narrow = false;
+  try { narrow = window.matchMedia('(max-width: 699px)').matches; } catch (_) {}
+  (narrow
+    ? [[7, 9, -22, 12, 0, 11], [19, 24, 16, -24, 40, 13], [9, 35, -12, 30, 90, 9], [79, 7, 20, -14, 30, 12], [89, 19, -16, 22, 120, 10]]
+    : [[58, 12, -22, 12, 0, 12], [62, 62, 16, -24, 40, 14], [40, 80, -12, 30, 90, 10], [88, 20, 20, -14, 30, 13], [93, 56, -16, 22, 120, 11]]
+  ).forEach(function (p) {
     var petal = document.createElement('i');
-    petal.style.cssText = '--px:' + p[0] + '%;--py:' + p[1] + '%;--dx:' + p[2] + 'px;--pr:' + p[3] + 'deg;--pd:' + p[4] + 'ms';
+    petal.style.cssText = '--px:' + p[0] + '%;--py:' + p[1] + '%;--dx:' + p[2] + 'px;--pr:' + p[3] + 'deg;--pd:' + p[4] + 'ms;--pw:' + p[5] + 'px';
     layer.appendChild(petal);
   });
   hero.setAttribute('data-arrival', 'petals');

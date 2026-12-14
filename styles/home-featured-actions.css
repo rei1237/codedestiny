@@ -33,6 +33,8 @@
   text-decoration: none;
 }
 .yh-featured-actions svg { flex: 0 0 auto; }
+/* 짧은 글자(웹툰·목차)는 꿀꿀 홈의 작은·가로 카드 한 줄 행동에서만 보인다(styles/home-funnel.css). */
+.yh-featured-actions .yh-featured-short { display: none; }
 .yh-featured-actions .yh-webtoon-action svg,
 .yh-featured-actions .yh-webtoon-action span:last-child { color: var(--cdh-gold); }
 .yh-featured-actions .yh-webtoon-action span:last-child { margin-inline-start: auto; }

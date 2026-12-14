@@ -405,5 +405,19 @@
     "de": "Reviews and help",
     "nl": "Reviews and help",
     "ms": "Reviews and help"
+  },
+  "home.gk.featuredChaptersShort": {
+    "ko": "목차",
+    "en": "Contents",
+    "ja": "目次",
+    "zh-CN": "目录",
+    "zh-TW": "目錄",
+    "vi": "Contents",
+    "hi": "Contents",
+    "es": "Contents",
+    "fr": "Contents",
+    "de": "Contents",
+    "nl": "Contents",
+    "ms": "Contents"
   }
 }

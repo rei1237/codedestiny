@@ -23,6 +23,8 @@ test('대표 상담은 첫 렌더부터 네 장 모두 직접 선택할 수 있�
       const comic = card.querySelector('a.yh-webtoon-action');
       assert.equal(comic.getAttribute('href'), comics[index]);
       assert.match(comic.textContent, /웹툰으로 알아보기/);
+      // 작은·가로 카드의 한 줄 행동(웹툰 | 목차)용 짧은 글자는 읽기 이름에서 빠진다 — 긴 글자(또는 aria-label)가 이름을 맡는다.
+      for (const host of [comic, preview.querySelector('summary')]) assert.equal(host.querySelector('.yh-featured-short')?.getAttribute('aria-hidden'), 'true');
       assert.equal(comic.parentElement.closest('a, button, summary'), null);
       assert.equal(card.closest('[hidden], [inert], details'), null);
       assert.ok(card.querySelector('a.gk-card[href]'));
