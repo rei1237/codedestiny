@@ -25,7 +25,7 @@ next: "1 공통 장치 — 새 워크트리에서 docs/context/consultation-voic
 
 ## 지금 상태
 
-- **0단계(인벤토리) 완료.** 커밋은 단계 절의 결과에 적었다. 기준은 origin/main `d000fffab5`다.
+- **0단계(인벤토리) 완료.** 커밋 `f2fbb9355b`(감사 문서 + 이 문서)와 SHA 기록 후속 커밋, main에 push. 기준은 origin/main `d000fffab5`다. 1단계부터는 새 워크트리에서 시작한다.
 - **0단계 워크트리** `D:\Development\codedestiny-worktrees\consultation-voice-audit-20261215-030953`(브랜치 `wt/consultation-voice-audit-20261215-030953`)는 push 뒤 배수했다.
 - **진로 워크트리** `D:\Development\codedestiny-worktrees\neo-counselor-voice-20261215-005847`
   - 브랜치 `wt/neo-counselor-voice-20261215-005847`, base `3555850e29`, 변경 0
@@ -167,7 +167,7 @@ next: "1 공통 장치 — 새 워크트리에서 docs/context/consultation-voic
 
 ## 단계
 
-- [x] **0 인벤토리 (읽기 전용)** → [consultation-voice-audit-2026-12-15](../context/consultation-voice-audit-2026-12-15.md)
+- [x] **0 인벤토리 (읽기 전용)** → [consultation-voice-audit-2026-12-15](../context/consultation-voice-audit-2026-12-15.md) — `f2fbb9355b`
 - [ ] **1 공통 장치**
   - 정본 문서와 CLAUDE.md 한 줄
   - `hedge-scrub.mjs`와 테스트
@@ -217,4 +217,4 @@ next: "1 공통 장치 — 새 워크트리에서 docs/context/consultation-voic
 
 ## 결과 기록
 
-- **0단계 (2026-12-15):** 감사 문서와 이 문서를 커밋하고 push했다(SHA는 아래 줄에 갱신). check:fast와 check:pre-push 결과는 커밋 메시지와 최종 보고에 적었다.
+- **0단계 (2026-12-15):** `f2fbb9355b` docs(consultation-voice) — 감사 문서 430줄과 이 문서. `npm run check:fast` 결과 docs 등급(whitespace, verify:doc-freshness) exit 0, `verify:handoff-contract` OK. 그 뒤 SHA 기록 커밋 → `npm run check:pre-push` → `git push origin HEAD:main`. 실호출 0회, 제품 코드 변경 0.
