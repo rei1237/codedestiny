@@ -1,0 +1,68 @@
+---
+status: active
+updated: 2026-12-15
+---
+
+# 상담 결과 목소리 정본 — "마스터 직접 상담"
+
+모든 유료·무료 상담 결과(LLM 생성과 고정 문구)를 이 문서에 맞춘다. 프롬프트·검증기·결과 화면·PDF를 고칠 때 먼저 읽는다.
+
+- 근거: 2026-12-15 사용자 요청 6건. 원문은 [인수인계 문서](../handoff/consultation-voice-overhaul-2026-12-15.md) "승인 상태" 절에 있다.
+- 상품별 현황과 고칠 줄: [0단계 인벤토리](consultation-voice-audit-2026-12-15.md).
+- 상품은 라운드마다 옮긴다. 진행 상태의 정본은 채점기 목록 `config/consultation-voice-manifest.json`이다.
+
+## 규칙
+
+1. **직접 상담 말투.** 각 마스터(영냥이·연이·네오·흑월·윤달·무성·서한비 등 기존 화자 정의)가 그 분야 최고 전문가로서 1:1로 말해 주듯 쓴다. 재미있고 현실적이며 공감이 가게 쓴다. 말투와 호칭은 [design-canon](design-canon.md) 2절을 따른다. 프롬프트 화자와 화면 화자가 다른 상품은 하나로 맞춘다.
+2. **흐름.**
+   - ① 타고난 성향을 먼저 구체적으로 풀이한다. 사주·자미 계열은 일간·월령·격국·오행·십성을, 다른 운세는 그 운세의 핵심 성향을 쓴다. 엔진이 계산한 사실만 인용한다.
+   - ② 단점과 개선점을 짚은 뒤 "이렇게 하면 도움이 된다"로 잇는다.
+   - ③ 대운이나 시기 흐름이 있는 상품은 그 흐름을 반영한다.
+3. **구성.** 장과 주제를 줄인다. 그 상담의 포괄 주제에 맞는 소수의 굵은 장으로 묶고, 장마다 길고 구체적으로 쓴다.
+4. **타로.** 뽑은 카드마다 카드 뜻, 정·역방향, 자리의 의미, 질문과의 연결을 따로 풀고, 카드 사이의 흐름을 엮는다. 모범 사례는 찻집 타로의 카드별 5필드와 검증이다(`worker/routes/fortune-tea-house.js`).
+5. **실천 방안은 표와 그래프로 보여 준다.** 공용 블록을 쓴다(아래 "공통 장치"). 흑월 히트맵·타임라인, 영냥이 `AnswerTable`·`TimingTimeline` 같은 기존 시각 요소는 유지한다.
+6. **결과 본문에 쓰지 않는 것.**
+   - 면책·유보 문장. 예: "단정하지 않습니다", "참고 자료일 뿐", "은유적 지표일 뿐", "예측하지 않습니다", "재미로 보는", "가능성일 뿐".
+   - 추상 지시문과 내부 용어(후보·보류·평가 상태).
+   - 안내는 상담 시작 전 화면 한 곳에서만 한다. 결과에는 "AI 생성" 표기 한 줄만 남긴다.
+7. **최소 안전선.** 프롬프트 몇 줄과 결정적 검사로만 지키고, 결과에 해명 문장으로 쓰지 않는다. 대상은 아래 넷이다.
+   - 의료·법률·투자 확정 조언
+   - 사망·질병 확정 예언
+   - 아이 지능·진단 판정
+   - 합격·수익 보장
+
+   성향을 분명히 말하는 문장은 단정이 아니다. 단정 차단기(감사 문서 8절)는 위 넷만 막도록 유지한다.
+8. **규칙 17.** 거부하지 않고 교정한다. 분량을 늘리면 수용 하한은 목표의 80% 이하로 두고, 출력 토큰은 상한 + 머리말 + thinking 이상으로 잡는다.
+9. **호환성.** 저장된 구매 결과는 원본 그대로 재열람한다. 장 구성이 바뀌는 상품은 버전 핀을 올리고 기존 판의 렌더 경로를 유지한다. 진행 중인 세션은 기존 판으로 끝낸다.
+
+## 공통 장치 (1단계, 2026-12-15)
+
+| 장치 | 파일 | 쓰는 법 |
+|---|---|---|
+| 면책 교정 | `lib/consultation/hedge-scrub.mjs` | `createHedgeScrubber(options)` → `.scrub(text)` 또는 `.scrubList(paragraphs)`. 반환값은 `{ text \| items, changed, corrections }`다. 상품 연결은 2단계 라운드에서 한다 |
+| 실천 데이터 | `lib/consultation/action-plan.mjs` | `normalizeActionPlan({ actionPlan: [{period, action, why}], strengths: [{label, score, note?}], improvements: [{label, score, help?}] })` |
+| 실천 블록(화면) | `components/fortune/ActionPlanBlock.tsx` | `<ActionPlanBlock data={…} tone="garden" \| "night" labels={…} />`. 강점·보완 막대와 시기별 실천표를 그린다. 미리보기: 개발 서버 `/dev/action-plan` |
+| 실천 블록(PDF) | `lib/pdf/action-plan.ts` | `drawActionPlan(pdf, font, writer, data, palette)`. 표는 `drawGridTable`(`align: 'left'`)을 쓴다 |
+| 채점기 | `scripts/verify-consultation-voice.mjs` + `config/consultation-voice-manifest.json` | `npm run verify:consultation-voice`. check:fast(test:node)와 CI Static guards에서 돈다 |
+| 정본 예시 | `lib/consultation/samples/canon-*.json` | 사주(영냥이)와 타로(연이) 모범 표본. 채점기 기준 표본이자 실천 블록 미리보기 데이터다 |
+
+**면책 교정 규칙**
+- 면책 문장을 지우기만 하고 다른 문장은 고치지 않는다.
+- 문단이 성립할 때만 지운다. 남는 글자가 `minParagraphChars`(기본 20) 이상이어야 한다.
+- 그 문장에만 있던 사실(간지·십성·연도·나이, `facts`로 넘긴 카드·별 이름)이 사라지면 지우지 않는다.
+- 면책뿐인 문단은 다른 문단이 성립하고 그 문단의 사실이 다른 곳에도 있을 때만 통째로 지운다.
+- 남긴 문장은 `corrections`에 `hedge-kept`와 이유(`paragraph`·`fact`)로 남는다.
+- 안전선 주제(`medical`·`legal`·`investment`·`gambling`·`death`·`child`·`exam`)의 면책 문장은 상품마다 `safety: { medical: 'keep' | 'once' | 'drop' }`로 정한다. 기본은 `keep`이다.
+- 결정 D3(로또·의료 고지를 1회만 둘지)가 정해지면 해당 상품에 `once`를 쓴다.
+
+**채점기 목록**
+- 카탈로그 176개 상품을 모두 분류한다.
+  - `enforced`: 등록한 mock 출력(`type: fixture`, 표본 형식 `consultation-voice-sample-v1`)이나 고정 문구 소스(`type: source`)를 채점한다.
+  - `pending`: 라운드(`round`)를 적고 목록에만 올린다.
+  - `excluded`: 사유(`reason`)를 적는다.
+- 카탈로그에 있는데 목록에 없는 상품, 목록에만 있는 상품, 모르는 필드·상태, 채점한 표본 0개는 모두 실패다.
+- 라운드를 마친 상품은 `pending`을 `enforced`로 바꾸고 다음을 적는다.
+  - `narrator`
+  - `samples`
+  - 필요하면 `temperamentFirst:false`(타로 등), `leadRoles`(흑월 판결 장처럼 성향 장 앞에 와도 되는 장), `tarot:true`, `safetyAllowance`
+- 상품 출력은 표본 형식으로 바꿔 건다. 장(`role`·`title`·`paragraphs`), `narrator`, 타로 카드(`name`·`orientation`·`position`·`reading`)와 `flow`, 실천 블록 데이터(`practice`)를 담는다.
