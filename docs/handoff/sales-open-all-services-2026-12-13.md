@@ -126,6 +126,6 @@ policy `neo-education-supplement-2026-11-29-draft1`.
 
 ## 남은 후속
 
-- 네오 진로 컬렉션 인덱스는 선언만 있고 운영 DB 에 미생성(autoIndex false). 운영 DB 쓰기 승인 후 생성 스크립트 필요.
+- ~~네오 진로 컬렉션 인덱스 미생성~~ → 2026-12-14 사용자 승인("인덱스 생성도 진행해")으로 운영 code_destiny 에 12개 생성·재확인(`node scripts/provision-neo-education-indexes.mjs --db code_destiny [--apply]`, 루트에서 실행). 스테이징은 미적용.
 - 운영자 수용으로 기록한 실제 미실시 점검: DB 인덱스·큐 복구·결제 환급·보관 삭제 리허설, 생성 품질 검수(실호출 없음). 법률 검토 권장(보호자 입력 나이, 14세 이상 이메일).
 - 토스(NEW_PURCHASES_AVAILABLE=false, 인앱 상품 등록 필요)·안드로이드(Play 1.0.64 검토 중)는 콘솔 작업 별도.
