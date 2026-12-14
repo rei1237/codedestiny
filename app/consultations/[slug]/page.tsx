@@ -1,22 +1,34 @@
 import type {Metadata} from 'next';
+import type {CSSProperties} from 'react';
 import Image from 'next/image';
 import {notFound} from 'next/navigation';
 import {RECORD_SERVICES} from '@/lib/records/service-registry';
 import {PriceBadge} from '@/app/components/PriceBadge';
-import {consultationStories,storyBenefits} from '../stories';
+import ReviewProof from '@/app/components/ReviewProof';
+import {consultationStories,storyBenefits,consultationDetails,detailThemes} from '../stories';
 import {storyMasters,storyOutcomes} from '../story-masters';
-import ReadingComic from '@/app/components/webtoon/ReadingComic';
-import { readingComics } from '@/lib/brand/reading-comics.mjs';
+import { readingComics, readingComicArtRevision, readingComicPanelSize } from '@/lib/brand/reading-comics.mjs';
+import resultSamples from '@/lib/marketing/result-samples.json';
+import {masterProfiles} from '@/components/fortune/master-profiles';
+import {resolveServerFeaturePricing} from '@/lib/payment/server-feature-pricing';
+import {describePassEligibility} from '@/lib/payment/pass-eligibility';
+import {getPaidFeaturePaymentPolicy} from '@/worker/lib/paid-feature-registry.js';
+import {CURRENT_PASS_PLANS} from '@/lib/payment/pass-policy.js';
 import {pageOpenGraph} from '@/lib/seo/page-open-graph';
 import {toCanonicalUrl} from '@/lib/seo/siteSeo';
 import entryStyles from '@/app/_entry/entry-webtoon.module.css';
 import ProductMasterStrip from '@/app/components/ProductMasterStrip';
 import {FLAGSHIP_DETAIL_PREMIUM_ENABLED,FLAGSHIP_PREMIUM_SLUGS} from '@/lib/flagship-premium/flags.mjs';
+import HookCarousel,{type HookSlide} from './HookCarousel';
 import '@/styles/fonts-serif.css';
 import styles from './story.module.css';
 import {keepDotRuns} from '@/app/components/keep-dot-runs';
 type Props={params:Promise<{slug:string}>};
+type Sample={id:string;guide?:{examples:{title:string;text:string}[]}};
 const webtoons: Record<string, (typeof readingComics)[keyof typeof readingComics]> = readingComics;
+const profiles = masterProfiles as unknown as Record<string,{name:string;role:string;portrait:string;portraitSrcSet?:string}>;
+const passPlans = CURRENT_PASS_PLANS as unknown as Record<string,{name:string}>;
+const won=(amount:number)=>`${new Intl.NumberFormat('ko-KR').format(amount)}원`;
 export function generateStaticParams(){return Object.keys(consultationStories).map(slug=>({slug}));}
 export async function generateMetadata({params}:Props):Promise<Metadata>{
  const {slug}=await params;
@@ -31,33 +43,121 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
   twitter:{card:'summary_large_image',title,description:webtoon.summary,images},
  };
 }
+
+/** 가격·이용권 문구는 결제와 같은 등록소에서 읽는다(숫자를 적지 않는다). 모르면 null 이라 문구를 그리지 않는다. */
+function priceFacts(featureKey:string){
+ const pricing=resolveServerFeaturePricing({featureKey});
+ if(!pricing||!(pricing.amountKRW>0))return null;
+ // 서버 결제 정책에 이용권(PASS·FAMILY)이 없으면 이용권 줄을 그리지 않는다(fail-closed).
+ const methods:string[]=getPaidFeaturePaymentPolicy(featureKey)?.allowedPaymentMethods||[];
+ const tier=pricing.passExcluded||!methods.some(method=>method==='PASS'||method==='FAMILY')?null:pricing.familyPassOnly?'family':describePassEligibility(pricing.amountKRW,null,'ko').minimumTier;
+ return {price:won(pricing.amountKRW),passTier:tier?passPlans[tier]?.name??null:null};
+}
+
+/** 공개 결과 예시(/love-secret-ai/ 에 이미 보이는 가상 프로필 예시)만 쓴다. 유료 결과 원문은 DOM 에 넣지 않는다. */
+function publicPreview(sample:string,shown:number,blurred:number[]){
+ const examples=(resultSamples as Sample[]).find(item=>item.id===sample)?.guide?.examples||[];
+ const main=examples[shown];
+ if(!main)return null;
+ const [lead,...rest]=main.text.split(/\n\s*…\s*\n/);
+ return {title:main.title,lead:lead.replace(main.title+':','').trim(),hidden:[...rest.map(text=>text.trim()),...blurred.map(i=>examples[i]?.text||'')].filter(Boolean)};
+}
+
 export default async function ConsultationStory({params}:Props){
  const {slug}=await params,story=consultationStories[slug],service=RECORD_SERVICES.find(item=>item.id===slug),webtoon=webtoons[slug];
  if(!story||!service||!webtoon)notFound();
- // 대표 상담 3종만: 마스터 띠·예화 카드·신뢰 한 줄을 첫 행동 아래로 올리고, 같은 내용을 담던 아래 '이야기에서 상담으로' 칸은 그리지 않는다.
- const premium=FLAGSHIP_DETAIL_PREMIUM_ENABLED&&(FLAGSHIP_PREMIUM_SLUGS as readonly string[]).includes(slug);
- return <main className={`${entryStyles.page} ${styles.page}`} lang="ko" data-consultation-story={slug} data-cd-no-trans>
+ const detail=consultationDetails[slug];
+ // 대표 상담 3종만: 마스터 띠·예화 카드·신뢰 한 줄. D4 상세 데이터가 있는 슬러그(연애 비책)는 받는 것·읽어 주는 사람이 그 자리를 맡는다.
+ const premium=FLAGSHIP_DETAIL_PREMIUM_ENABLED&&(FLAGSHIP_PREMIUM_SLUGS as readonly string[]).includes(slug)&&!detail;
+ const theme=detail?.theme?detailThemes[detail.theme]:undefined;
+ // 밝은 테마는 main 바깥(넓은 화면 양옆·동의 배너가 띄운 아래 여백)도 같은 종이색이어야 한다. 키·값은 이 저장소 데이터뿐이다.
+ const themeCanvas=theme&&/^[a-z0-9-]+$/.test(detail?.theme||'')?`html:has(main[data-detail-theme=${detail?.theme}]),html:has(main[data-detail-theme=${detail?.theme}]) body{background:${theme.paper}}`:'';
+ const themeVars=theme?Object.fromEntries(Object.entries(theme).filter(([key])=>key!=='scheme').map(([key,value])=>['--dt-'+key.replace(/[A-Z]/g,c=>'-'+c.toLowerCase()),value])):undefined;
+ const facts=detail?priceFacts(service.featureKey):null;
+ const masters=storyMasters[slug]||[];
+ const slides:HookSlide[]=detail?.hook?.length
+  ?detail.hook.map(cut=>({src:cut.src,alt:cut.alt,bubbles:cut.bubbles,...readingComicPanelSize}))
+  :webtoon.panels.map((panel,index)=>({src:`/images/story-comics/${slug}/${index+1}.webp?v=${readingComicArtRevision}`,alt:panel.alt,caption:panel.topic,...readingComicPanelSize}));
+ const preview=detail?.preview?publicPreview(detail.preview.sample,detail.preview.shown,detail.preview.blurred):null;
+ const readers=(detail?.readers||[]).map(key=>profiles[key]).filter(Boolean);
+ const fill=(text:string)=>text.replace('{name}',service.name).replace('{price}',facts?.price||'').replace('{passTier}',facts?.passTier||'');
+ const faq=(detail?.faq||[]).filter(item=>!item.a.includes('{passTier}')||facts?.passTier);
+ const ctaLabel=detail?.ctaLabel&&facts?fill(detail.ctaLabel):slug==='tea'?'상담 고르기':'상담 시작하기';
+ const byline=masters.length?`${service.name} · ${masters.map(master=>master.name).join(' × ')}`:`${service.name} · 서비스 이용 안내 웹툰`;
+ return <main className={`${entryStyles.page} ${styles.page}`} lang="ko" data-consultation-story={slug} data-detail-theme={detail?.theme} data-cd-no-trans
+  style={themeVars?{...themeVars,colorScheme:theme?.scheme} as CSSProperties:undefined}>
   <link rel="stylesheet" href="/styles/service-intro-fonts.css"/>
+  {themeCanvas&&<style>{themeCanvas}</style>}
   <nav className={styles.nav}><a href="/ggulggul/#homeStoryTitle">웹툰 서가</a><a href="/entry-webtoon/#service-guide">이용 안내 웹툰 목차</a><a href={service.href}>상담 바로 가기</a></nav>
-  <header className={styles.cover}>
-   <h1>{webtoon.title}</h1><p className={styles.serviceName}>{service.name} · 서비스 이용 안내 웹툰</p><p className={styles.lead}>{webtoon.summary}</p>
-   <ul className={styles.benefits} aria-label="이 상담에서 얻는 것">{storyBenefits[slug].map(benefit=><li key={benefit}>{benefit}</li>)}</ul>
-   <div className={styles.actions}><a href="#story" className={styles.storyLink}>웹툰으로 알아보기 ↓</a>{premium?<a href={service.href} className={`${styles.startLink} ${styles.yehwaStart} cd-yehwa-button cd-yehwa-button--primary`}>상담 시작하기</a>:<a href={service.href} className={styles.startLink}>상담 시작하기 →</a>}</div>
-  </header>
-  {premium&&<section className={styles.premium} aria-labelledby="premium-outcomes">
-   <ProductMasterStrip label={`${service.name} 마스터`} masters={storyMasters[slug]||[]}/>
-   <h2 id="premium-outcomes" className={styles.premiumTitle}>이 상담에서 함께 읽는 것</h2>
-   <ul className={styles.yehwaCards}>{storyOutcomes[slug].map(([title,body])=><li key={title} className={styles.yehwaCard}><h3>{title}</h3><p>{keepDotRuns(body)}</p></li>)}</ul>
-   <p className={styles.trust}>완료된 상담지는 내 기록에 남아요. 다시 열어도 추가 결제나 차감이 없어요.</p>
-  </section>}
-  <section id="story" className={styles.story} aria-label={`${service.name} 이용 안내 웹툰`}>
-   <ReadingComic id={slug as keyof typeof readingComics} eager />
-   <a className={styles.startLink} href={service.href}>{slug === 'tea' ? '상담 고르기' : '내 상담 시작하기'} →</a>
+  <section id="story" className={styles.hook} aria-labelledby="detail-title">
+   <HookCarousel label={`${service.name} 웹툰`} slides={slides}/>
+   {!detail?.hook&&<details className={styles.transcript}><summary>대사 글로 읽기</summary>
+    {webtoon.panels.map(panel=><p key={panel.text}><strong>{panel.speaker}</strong> {panel.text}</p>)}
+   </details>}
+   <header className={styles.hookHead}>
+    <h1 id="detail-title">{detail?.headline||webtoon.title}</h1>
+    <p className={styles.byline}>{detail?byline:`${service.name} · 서비스 이용 안내 웹툰`}</p>
+    {!detail&&<p className={styles.lead}>{webtoon.summary}</p>}
+    <a href="#detail-receive" className={styles.moreLink}>자세히 보기 <span aria-hidden="true">↓</span></a>
+   </header>
   </section>
-  {!premium&&<section className={styles.reading} aria-label="이야기에서 상담으로">
-   {(storyMasters[slug]||[]).map(master=><div key={master.name} className={styles.master}><Image unoptimized src={master.avatar} width={72} height={72} alt=""/><div><h2>{master.name}</h2><p>{master.role}</p><p className={styles.voice}>{master.line}</p></div></div>)}
-   {storyOutcomes[slug].map(([title,body])=><article key={title}><h3>{title}</h3><p>{keepDotRuns(body)}</p></article>)}
-  </section>}
-  <section className={styles.invitation} data-cd-cross-sell={`/consultations/${slug}/`}><p className={styles.caption}>상담 이용 안내</p><h2>{story.invitation}</h2><p>{keepDotRuns(story.basis)}</p><div className={styles.price}>{slug==='codex'?'개인판 · ':''}<PriceBadge className={styles.priceBadge} featureKey={service.featureKey}/>{slug==='codex'&&<p>궁합판 · <PriceBadge featureKey="master-love-codex-compat"/></p>}</div><a className={styles.action} href={service.href}>{slug==='tea'?'상담 고르기':'상담 시작하기'}</a><p className={styles.caption}>상담 화면에서 저장한 프로필을 선택하거나 새로 만들 수 있어요. 이용 조건을 확인한 뒤 상담을 시작합니다.</p><a href="/consultations/">다른 상담 둘러보기</a></section>
+  <section id="detail-receive" className={styles.receive} aria-labelledby="detail-receive-title">
+   <h2 id="detail-receive-title" className={styles.sectionTitle}>이 상담에서 받는 것</h2>
+   <ol className={styles.steps}>{storyBenefits[slug].map((benefit,index)=><li key={benefit}>
+    <span className={styles.stepNo} aria-hidden="true">{index+1}</span>
+    <div><h3>{benefit}</h3>{detail?.benefitNotes?.[index]&&<p>{detail.benefitNotes[index]}</p>}</div>
+   </li>)}</ol>
+  </section>
+  {/* 시작 막대는 이 묶음 안에서만 화면 아래에 붙는다 — 첫 화면(훅)과 받는 것 목록에는 채운 버튼이 없다. */}
+  <div className={styles.body}>
+   <div className={styles.more}>
+    {premium&&<div className={styles.premium}>
+     <ProductMasterStrip label={`${service.name} 마스터`} masters={masters}/>
+     <h3 className={styles.premiumTitle}>이 상담에서 함께 읽는 것</h3>
+     <ul className={styles.yehwaCards}>{storyOutcomes[slug].map(([title,body])=><li key={title} className={styles.yehwaCard}><h4>{title}</h4><p>{keepDotRuns(body)}</p></li>)}</ul>
+     <p className={styles.trust}>완료된 상담지는 내 기록에 남아요. 다시 열어도 추가 결제나 차감이 없어요.</p>
+    </div>}
+    {!premium&&!detail&&<div className={styles.reading}>
+     {masters.map(master=><div key={master.name} className={styles.master}><Image unoptimized src={master.avatar} width={72} height={72} alt=""/><div><h3>{master.name}</h3><p>{master.role}</p><p className={styles.voice}>{master.line}</p></div></div>)}
+     {storyOutcomes[slug].map(([title,body])=><article key={title}><h3>{title}</h3><p>{keepDotRuns(body)}</p></article>)}
+    </div>}
+    {preview&&<figure className={styles.preview} aria-labelledby="detail-preview-title">
+     <h2 id="detail-preview-title" className={styles.sectionTitle}>미리 보는 한 페이지</h2>
+     <div className={styles.sheet}>
+      <p className={styles.sheetTitle}>{preview.title}</p>
+      <p className={styles.sheetLead}>{preview.lead}</p>
+      <div className={styles.sheetBlur} aria-hidden="true">{preview.hidden.map(text=><p key={text}>{text}</p>)}</div>
+      <p className={styles.lock}><span className={styles.lockIcon} aria-hidden="true"/>결제 후 전체가 열려요</p>
+     </div>
+     <figcaption className={styles.note}>가상 프로필로 생성한 결과 예시의 일부예요. 질문과 입력한 정보에 따라 결과가 달라져요.</figcaption>
+    </figure>}
+    {readers.length>0&&<section className={styles.readers} aria-labelledby="detail-readers-title">
+     <h2 id="detail-readers-title" className={styles.sectionTitle}>읽어 주는 사람</h2>
+     <ul>{readers.map(reader=><li key={reader.name}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={reader.portrait} srcSet={reader.portraitSrcSet} sizes="120px" width={120} height={144} alt="" loading="lazy" decoding="async"/>
+      <p><strong>{reader.name}</strong><span>{reader.role}</span></p>
+     </li>)}</ul>
+    </section>}
+   </div>
+   <section id="detail-start" className={styles.start} aria-labelledby="detail-start-title" data-cd-cross-sell={`/consultations/${slug}/`}>
+    {detail?.reviewProductId&&<ReviewProof brand="ggulggul" productId={detail.reviewProductId} headingLevel={2} factsFallback={false}/>}
+    {detail&&facts?<div className={styles.priceCard}>
+     <h2 id="detail-start-title" className={styles.srOnly}>가격과 시작</h2>
+     <p className={styles.priceLine}><strong>{facts.price}</strong><span>상담 1회 · 완성된 상담지는 보관함에 계속 남아요</span></p>
+     {facts.passTier&&<p className={styles.passLine}>{facts.passTier} 이상 이용권으로도 열 수 있어요</p>}
+    </div>:<div className={styles.invitation}>
+     <p className={styles.caption}>상담 이용 안내</p><h2 id="detail-start-title">{story.invitation}</h2><p>{keepDotRuns(story.basis)}</p>
+     <div className={styles.price}>{slug==='codex'?'개인판 · ':''}<PriceBadge className={styles.priceBadge} featureKey={service.featureKey}/>{slug==='codex'&&<p>궁합판 · <PriceBadge featureKey="master-love-codex-compat"/></p>}</div>
+     <p className={styles.caption}>상담 화면에서 저장한 프로필을 선택하거나 새로 만들 수 있어요. 이용 조건을 확인한 뒤 상담을 시작합니다.</p>
+    </div>}
+    {faq.length>0&&<div className={styles.faq}>
+     <h2 className={styles.srOnly}>자주 묻는 질문</h2>
+     {faq.map(item=><details key={item.q}><summary>{item.q}</summary><p>{fill(item.a)}{item.link&&<> <a href={item.link.href}>{item.link.label}</a></>}</p></details>)}
+    </div>}
+    <p className={styles.others}><a href="/consultations/">다른 상담 둘러보기</a></p>
+   </section>
+   <div className={styles.startBar} data-cd-cross-sell={`/consultations/${slug}/`}><a className={styles.startButton} href={service.href}>{ctaLabel}</a></div>
+  </div>
  </main>;
 }

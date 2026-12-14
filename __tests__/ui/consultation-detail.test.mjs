@@ -1,0 +1,102 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync,statSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import path from 'node:path';
+import {build} from 'esbuild';
+import {JSDOM} from 'jsdom';
+import sharp from 'sharp';
+import {consultationStories,storyBenefits,consultationDetails,detailThemes} from '../../lib/brand/consultation-stories.mjs';
+import samples from '../../lib/marketing/result-samples.json' with {type:'json'};
+
+// 상세 화면 D4 템플릿(2026-12-15): 웹툰 훅 캐러셀은 JS 없이도 넘겨 보는 목록이고, 연애 비책 데이터는 공개 근거만 쓴다.
+const require=createRequire(import.meta.url),Module=require('node:module');
+const CAROUSEL='app/consultations/[slug]/HookCarousel.tsx';
+let loaded;
+async function load(){
+ if(loaded)return loaded;
+ const bundle=await build({stdin:{contents:`export {default} from './${CAROUSEL}';`,resolveDir:process.cwd(),loader:'tsx'},bundle:true,platform:'node',format:'cjs',write:false,jsx:'automatic',loader:{'.css':'empty','.module.css':'empty'},external:['react','react/jsx-runtime','react-dom']});
+ const mod=new Module(path.resolve('consultation-detail-tests.cjs'));mod.paths=Module._nodeModulePaths(process.cwd());mod._compile(bundle.outputFiles[0].text,mod.id);
+ return loaded=mod.exports.default;
+}
+async function renderCarousel(slides){
+ const HookCarousel=await load();
+ const React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
+ return new JSDOM(renderToStaticMarkup(React.createElement(HookCarousel,{label:'연애 비책 웹툰',slides}))).window.document;
+}
+const love=consultationDetails['love-secret'];
+const slidesOf=detail=>detail.hook.map(cut=>({...cut,width:720,height:900}));
+
+test('server markup is a labelled carousel whose slides scroll without JS and read "n / total"',async()=>{
+ const doc=await renderCarousel(slidesOf(love));
+ const root=doc.querySelector('[aria-roledescription="carousel"]');
+ assert.equal(root.getAttribute('role'),'region');
+ assert.equal(root.getAttribute('aria-label'),'연애 비책 웹툰');
+ assert.equal(root.getAttribute('data-ready'),'false','controls stay hidden until hydration');
+ const track=root.querySelector('[data-carousel-track]');
+ assert.equal(track.getAttribute('tabindex'),'0','keyboard can reach the scroll area');
+ const slides=[...track.children];
+ assert.deepEqual(slides.map(s=>[s.getAttribute('role'),s.getAttribute('aria-roledescription'),s.getAttribute('aria-label')]),[['group','slide','1 / 3'],['group','slide','2 / 3'],['group','slide','3 / 3']]);
+ assert.deepEqual(slides.map(s=>s.querySelector('img').getAttribute('loading')),['eager','lazy','lazy']);
+ // 버튼은 JS 전에는 눌러도 아무 일이 없으니 비활성이고, 크기는 44px 이상(CSS)이다.
+ for(const sel of ['[data-carousel-prev]','[data-carousel-next]']){const b=root.querySelector(sel);assert.ok(b.hasAttribute('disabled'),sel);assert.ok(b.getAttribute('aria-label'),sel);}
+ assert.equal(root.querySelector('[aria-live="polite"]').textContent,'');
+ assert.equal(root.querySelectorAll('[data-carousel-dot]').length,3);
+ assert.equal(root.querySelector('[data-carousel-dot]').closest('[aria-hidden="true"]')!==null,true);
+ // 대사는 그림이 아닌 HTML 글자이고, 화자는 화면 낭독기에 알린다.
+ const text=track.textContent.replace(/ /g,' ');
+ for(const line of ['읽고 답이 없어…','읽음','급할수록 내 연애 습관부터 봐요.','다가갈 때와 지킬 거리, 둘 다 알려 줄게요.'])assert.ok(text.includes(line),line);
+ assert.ok(text.includes('연이: ')&&text.includes('서한비: '));
+});
+
+test('carousel source has no autoplay and honours reduced motion; CSS keeps 44px steps and snap',()=>{
+ const src=readFileSync(CAROUSEL,'utf8'),css=readFileSync('app/consultations/[slug]/hook-carousel.module.css','utf8');
+ assert.doesNotMatch(src,/setInterval|setTimeout|autoplay/i);
+ assert.match(src,/prefers-reduced-motion: reduce/);
+ assert.match(src,/ArrowLeft/);assert.match(src,/ArrowRight/);
+ assert.match(css,/scroll-snap-type:x mandatory/);
+ assert.match(css,/\.step\{[^}]*width:44px;height:44px/);
+ assert.match(css,/prefers-reduced-motion:reduce\)\{\s*\.track\{scroll-behavior:auto\}/);
+ assert.doesNotMatch(css,/infinite/);
+ const fontSizes=[...css.matchAll(/(?:font-size:|font:\s*\d+\s+)(?:clamp\()?(\d+)px/g)].map(m=>Number(m[1]));
+ assert.ok(fontSizes.length&&fontSizes.every(size=>size>=14),'bubble and caption text >= 14px');
+});
+
+test('love-secret detail uses the copy deck headline, text-free hook art and only public sources',async()=>{
+ assert.equal(love.headline,'그 사람과 나, 다가갈 때를 읽어요');
+ assert.equal(love.hook.length,3);
+ for(const cut of love.hook){
+  const file='public'+cut.src;
+  assert.ok(existsSync(file),file);
+  const meta=await sharp(file).metadata();
+  assert.deepEqual([meta.width,meta.height],[720,900],file);
+  assert.ok(statSync(file).size<=125*1024,file+' size');
+  for(const b of cut.bubbles){assert.ok(b.x>=0&&b.x<=100&&b.y>=0&&b.y<=100&&(!b.w||b.x+b.w<=100),b.text);}
+ }
+ assert.equal(love.benefitNotes.length,storyBenefits['love-secret'].length);
+ const sample=samples.find(item=>item.id===love.preview.sample);
+ for(const index of [love.preview.shown,...love.preview.blurred])assert.ok(sample.guide.examples[index]?.text,'public example '+index);
+ assert.deepEqual(love.faq.map(item=>item.q),['상담은 어떻게 진행되나요?','결과는 어디서 다시 보나요?','이용권으로도 볼 수 있나요?']);
+ assert.ok(existsSync('app/records/page.tsx'));
+ const copy=JSON.stringify(love);
+ assert.doesNotMatch(copy,/적중|반드시|100%|무조건|코인/);
+ assert.doesNotMatch(copy,/\d{1,3},\d{3}원/,'prices come from the registry, not the copy');
+});
+
+test('detail themes only point at existing fixed tokens, and every other story keeps the default look',()=>{
+ const tokens=readFileSync('styles/theme-tokens.css','utf8');
+ for(const [id,theme] of Object.entries(detailThemes)){
+  for(const [key,value] of Object.entries(theme)){
+   if(key==='scheme'){assert.match(value,/^(light|dark)$/);continue;}
+   const name=value.match(/^var\((--cd-[a-z0-9-]+)\)$/)?.[1];
+   assert.ok(name,`${id}.${key} must be a token reference`);
+   assert.ok(tokens.includes(name+':'),`${name} exists`);
+  }
+ }
+ for(const [slug,detail] of Object.entries(consultationDetails)){assert.ok(consultationStories[slug],slug);if(detail.theme)assert.ok(detailThemes[detail.theme],slug);}
+ assert.equal(Object.keys(consultationStories).length,13,'no story removed');
+ const page=readFileSync('app/consultations/[slug]/page.tsx','utf8');
+ assert.match(page,/id="story"/,'shelf links to #story keep working');
+ assert.match(page,/robots:\{index:false,follow:false\}/);
+ assert.match(page,/resolveServerFeaturePricing/);
+});
