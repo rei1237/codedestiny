@@ -9,11 +9,11 @@ test('대표 상담은 첫 렌더부터 네 장 모두 직접 선택할 수 있�
     const section = dom.window.document.getElementById('cdSignatureConsult');
     const cards = [...section.querySelectorAll('.yh-featured-grid > article[data-picker-featured]')];
     assert.deepEqual(cards.map(card => card.querySelector('a.gk-card').dataset.featureKey), [
-      'new-year-ai-consultation', 'love-secret-ai-consultation', 'heukwol-warning-consultation', 'life-book-ai-consultation',
+      'love-secret-ai-consultation', 'new-year-ai-consultation', 'life-book-ai-consultation', 'heukwol-warning-consultation',
     ]);
     const comics = [
-      '/consultations/new-year/#story', '/consultations/love-secret/#story',
-      '/heukwol/#heukwol-story', '/consultations/life-book/#story',
+      '/consultations/love-secret/#story', '/consultations/new-year/#story',
+      '/consultations/life-book/#story', '/heukwol/#heukwol-story',
     ];
     for (const [index, card] of cards.entries()) {
       const preview = card.querySelector('details.yh-chapter-preview');
