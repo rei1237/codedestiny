@@ -584,8 +584,8 @@
 .ynOriginal .brand small {
   display: block;
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 7px;
+  font-weight: 400;
+  font-size: 12px;
   letter-spacing: 2.6px;
   text-align: center;
   margin-top: 5px;
@@ -2428,3 +2428,7 @@
 .ynOriginal .ggulggul-bridge__entry{width:auto;min-height:44px;padding:0;border:0;background:none;color:var(--bridge-ink);gap:6px}
 .ynOriginal .ggulggul-bridge__entry:hover{background:none;text-decoration:underline}
 @media(max-width:760px){.ynOriginal .service-navigation__business{gap:4px;font-size:13px}.ynOriginal .service-navigation__business div{grid-template-columns:116px minmax(0,1fr);gap:8px}}
+/* D3 A안 가독성(2026-12-15): 꽃정원 다리의 글자 링크도 누르는 높이 44px 이상 */
+.ynOriginal .ggulggul-bridge__actions>a{display:inline-flex;align-items:center;min-height:44px}
+/* 주아(CodeDestinyRounded)는 400 한 굵기뿐이다(DESIGN.md) — 영냥이 홈에서 주아로 그리는 제목·이름의 굵기 선언을 400 으로 맞춘다(D3 A안, 2026-12-15) */
+.ynOriginal :is(.brand strong,.ggulggul-bridge__copy h2,.cd-public-reviews h2){font-weight:400}

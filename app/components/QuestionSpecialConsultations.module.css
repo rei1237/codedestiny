@@ -16,6 +16,7 @@
 .copy { display:grid; gap:4px; align-content:start; padding:10px; min-width:0; }
 .copy strong { display:block; color:var(--yn-ivory); font-size:.98rem; line-height:1.4; overflow-wrap:anywhere; word-break:keep-all; }
 .copy small { color:var(--yn-muted); font-size:.79rem; line-height:1.5; word-break:keep-all; }
+.copy .size { color:var(--yn-gold); font-weight:700; font-variant-numeric:tabular-nums; }
 .action { display:flex; align-items:center; gap:4px; color:var(--yn-gold); font-size:.75rem; line-height:1.45; }
 .action svg { flex-shrink:0; }
 .features > button { font:inherit; cursor:pointer; }

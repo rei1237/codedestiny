@@ -25,7 +25,13 @@ test('sample exposure fires only when visible, once, with no input or URL data',
 
 test('hero and hub read mackerel facts from the catalog and explain which flow has how many chapters',()=>{
  const hero=readFileSync('app/yeongnyangi/_components/NightHero.tsx','utf8');
- assert.match(hero,/고등어 질문 상담 \{starter\.priceKRW\.toLocaleString\('ko-KR'\)\}원 · 한 체계 · 신규 한국어 질문 기준 \{EXPANDED_CHAPTERS\.mackerel\}챕터 · \{FOLLOWUP_LIMITS\.mackerel===0\?'추가 질문 없음'/);
+ assert.match(hero,/const starter=products\.find\(product=>product\.id==='saju_mackerel'\)!/);
+ assert.match(hero,/질문 상담 \{starter\.priceKRW\.toLocaleString\('ko-KR'\)\}원부터/);
+ // 2026-12-15 D3 A안: 고등어 한 줄 요약(「상담 가격 보기」)은 「상담 크기 고르기」 표로 합쳤다 — 고등어 행·생선 단위 풀이도 같은 카탈로그 행에서 읽는다.
+ const block=readFileSync('app/yeongnyangi/_components/FishSizeChooser.tsx','utf8');
+ assert.match(block,/const smallest=fishRows\[0\]/);
+ assert.match(block,/\{row\.chapters\}챕터/);
+ assert.match(block,/\$\{row\.followups\}회/);
  const hub=readFileSync('app/yeongnyangi/1000-won-fortune/page.tsx','utf8');
  assert.match(hub,/새 질문으로 시작하는 사주 고등어 상담은 \{EXPANDED_CHAPTERS\.mackerel\}개 챕터/);
  assert.match(hub,/새 한국어 질문으로 시작하면 같은 \{PRICE\}에 \{EXPANDED_CHAPTERS\.mackerel\}개 챕터/);

@@ -11,6 +11,7 @@ import { CURRENT_PASS_PLANS } from '../../lib/payment/pass-policy.js';
 import { isFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
 import { buildLightFortunes } from '../../scripts/lib/build-light-fortunes.mjs';
 import { passBenefitOffers, renderPassBenefits } from '../../lib/marketing/pass-benefits.mjs';
+import { passFishCoverage } from '../../lib/payment/pass-fish-coverage.js';
 
 const read = (path) => readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
 const generated = () => JSON.parse(read('lib/payment/light-fortunes.generated.json'));
@@ -82,6 +83,12 @@ test('banner and panel copy', () => {
   const night = body(renderPassBenefits('honey', 't', { host:'yeongnyangi' }));
   assert.equal(night.querySelector('.pb__line b').textContent, '영냥이');
   assert.equal(doc.querySelector('.pb__line b').textContent, '연이');
+  // 꿀꿀 화면은 첫 꿀단지를, 영냥이 화면은 생선 상담에 쓸 수 있는 첫 꿀단지를 먼저 펼친다.
+  assert.equal(doc.querySelector('.pb__choice input:checked').value, '0');
+  const fishReady = passBenefitOffers('honey').findIndex((offer) => { const coverage = passFishCoverage(offer.id); return coverage.fusion || coverage.fish.some((fish) => fish.usable); });
+  assert.ok(fishReady > 0, 'the smallest pass does not cover a fish consultation');
+  assert.equal(night.querySelector('.pb__choice input:checked').value, String(fishReady));
+  assert.equal(night.querySelectorAll('.pb__choice input:checked').length, 1);
   for (const [index, offer] of passBenefitOffers('honey').entries()) {
     const panel = doc.querySelector('#t-panel-' + index);
     const includes = text(panel.querySelector('.pb__includes'));

@@ -39,7 +39,8 @@
 @media (min-width: 1024px) { .root.loading { min-height: 18rem; } }
 
 .root .title { margin: 0 0 var(--rp-gap); font: 700 1.125rem/1.45 var(--font-serif, serif); letter-spacing: -.01em; color: var(--rp-accent); }
-.yeongnyangi .title { font-family: var(--font-display, serif); }
+/* 영냥이 제목은 주아 — 주아는 400 한 굵기뿐이다 */
+.yeongnyangi .title { font-family: var(--font-display, serif); font-weight: 400; }
 
 .root .facts { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
 .root .facts > li { padding: 10px 0; border-top: 1px solid var(--rp-line); font-size: 0.9375rem; line-height: 1.65; }

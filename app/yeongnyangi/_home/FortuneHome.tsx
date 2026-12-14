@@ -4,7 +4,7 @@ import HomePublicReviews from "@/app/components/HomePublicReviews";
 import { IS_APP_BUILD } from "@/lib/app-build-target";
 import HomeDisclosure from "@/app/components/HomeDisclosure";
 import QuestionJourney from "@/app/components/QuestionJourney";
-import NightHero, {NightPriceDetails} from "../_components/NightHero";
+import NightHero from "../_components/NightHero";
 import homeStyle from "../_components/night-hero.module.css";
 import SessionControls from "./SessionControls";
 import YeongnyangiBottomDock from "./YeongnyangiBottomDock";
@@ -24,7 +24,9 @@ const LocalizedFortuneHome = dynamic(() => import('../_components/LocalizedFortu
 // 2026-10-28 단순화: 한국어 홈은 히어로 → 뮤직비디오 → 고민으로 시작하기 → 가격·결제 전 안내 → 꿀꿀운세 한 줄 순서다.
 // 상담 방식 3지선다(영냥이·꿀꿀·네오)와 첫 방문 인라인 그림 안내는 홈에서 뺐다. 네오 작전 결정서는 꿀꿀운세 /neo-consultation/ 소속이다.
 // 체계 카드·초융합·추천·영냥이의 방 같은 블록은 홈에서 뺐다. 각 주소(/yeongnyangi/room/ 등)는 그대로 열린다.
-// 가격표·상담 예시·FAQ 는 page.tsx 가 홈 아래에 붙이는 YeongnyangiGuide 가 맡는다.
+// 2026-12-15 D3 A안 「정돈」(2026-12-14 승인): 히어로의 채운 금색 버튼은 「고민 고르러 가기」 하나, 상담 예시는 글자 링크 하나다.
+// 가격은 고민 고르기 바로 아래 「상담 크기 고르기」(valueTable = FishSizeChooser) 한 블록이 맡는다 — 생선 등급표·범위·꿀단지 이용권까지.
+// 상담 예시·FAQ 는 page.tsx 가 홈 아래에 붙이는 YeongnyangiGuide 가 맡는다.
 type Panel = "auth" | null;
 const imagePath = (name: string) => `/assets/yeongnyangi/original/${name}.webp`;
 
@@ -56,7 +58,7 @@ function Art({
   );
 }
 
-export default function FortuneHome({offers,guide,passBenefits,valueTable}:{offers:ProductOffers;guide?:ReactNode;passBenefits?:ReactNode;valueTable?:ReactNode}) {
+export default function FortuneHome({offers,guide,valueTable}:{offers:ProductOffers;guide?:ReactNode;valueTable?:ReactNode}) {
   const {siteLocale}=useReadingLanguage();
   const [panel, setPanel] = useState<Panel>(null);
   const [authMode, setAuthMode] = useState<"login" | "signup">("login");
@@ -152,12 +154,10 @@ export default function FortuneHome({offers,guide,passBenefits,valueTable}:{offe
               <summary>처음 방문했어요</summary>
               {firstVisitOpen && <><FirstVisitGuide manualOnly/><HeavenLightCinema/></>}
             </details>
-            <NightPriceDetails/>
           </div>}
           <HomePublicReviews service="yeongnyangi" />
           <div className={homeStyle.reference}>
-            {passBenefits}
-            <HomeDisclosure className={homeStyle.homeFold} label="상담 가격과 이용 안내">{guide}</HomeDisclosure>
+            <HomeDisclosure className={homeStyle.homeFold} label="상담 예시와 자주 묻는 질문">{guide}</HomeDisclosure>
           </div>
           <div className="main-content">
             <section className="ggulggul-bridge" aria-labelledby="ggulggul-title">

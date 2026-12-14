@@ -11,7 +11,12 @@ test('Korean landing has one inline chooser; localized home preserves its explic
  assert.ok(home.indexOf('<NightHero/>')<home.indexOf('<QuestionJourney source="home"/>'));
  assert.ok(home.indexOf('<QuestionJourney source="home"/>')<home.indexOf('<HeavenLightCinema/>'));
  const hero=read(root+'_components/NightHero.tsx');
- assert.match(hero,/href="#questions"[^>]*>[^\n]*내 고민 분야 고르기/);
+ // D3 A안(2026-12-14 승인, 카피 덱 #14): 채운 금색 버튼은 「고민 고르러 가기」 하나, 상담 예시는 그 옆 글자 링크 하나.
+ assert.match(hero,/href="#questions"[^>]*>[^\n]*고민 고르러 가기/);
+ assert.equal((hero.match(/className=\{styles\.primary\}/g)||[]).length,1,'one gold-filled action in the hero');
+ const actions=hero.slice(hero.indexOf('className={styles.actions}'),hero.indexOf('</div>',hero.indexOf('className={styles.actions}')));
+ assert.equal((actions.match(/<a /g)||[]).length,2,'the hero actions are the primary button and one text link');
+ assert.match(actions,/className=\{styles\.example\} href="#yn-example">상담 예시 먼저 보기</);
  assert.doesNotMatch(home,/<DirectReadingLinks/);
  const localized=read(root+'_components/LocalizedFortuneHome.tsx');
  assert.match(localized,/<\/section>\s*<DirectReadingLinks locale=\{locale\}/);

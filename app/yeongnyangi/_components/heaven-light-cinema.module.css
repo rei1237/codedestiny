@@ -7,13 +7,13 @@
 .card[data-deal=pending]{opacity:0;transform:translateY(24px) rotate(0) scale(.96)}
 .card[data-deal=go]{animation:dealCard 750ms var(--mv-ease) backwards}
 .card::before{content:"";position:absolute;inset:4px;z-index:2;border:1px solid var(--yn-gold);border-radius:calc(var(--mv-radius) - 4px);pointer-events:none}
-.numeral{position:absolute;top:-15px;left:50%;z-index:3;display:grid;place-items:center;min-width:48px;height:26px;padding-inline:12px;border:1px solid var(--yn-gold);border-radius:999px;transform:translateX(-50%);background:var(--yn-night);color:var(--yn-gold);font:700 .8125rem/1 var(--font-display);letter-spacing:.14em}
+.numeral{position:absolute;top:-15px;left:50%;z-index:3;display:grid;place-items:center;min-width:48px;height:26px;padding-inline:12px;border:1px solid var(--yn-gold);border-radius:999px;transform:translateX(-50%);background:var(--yn-night);color:var(--yn-gold);font:400 .8125rem/1 var(--font-display);letter-spacing:.14em}
 .art{display:block;flex:none;width:100%;aspect-ratio:4/5;overflow:hidden;border:1px solid var(--yn-gold);border-radius:calc(var(--mv-radius) - 8px);background:var(--yn-deep)}
 .art img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 40%;transform:translate(var(--mv-px,0px),var(--mv-py,0px)) scale(1.04);transition:transform 450ms var(--mv-ease)}
 .copy{display:flex;flex-direction:column;align-items:center;padding:14px 10px 2px;text-align:center}
 .copy::before{content:"";width:28px;height:1px;margin-bottom:10px;background:var(--yn-gold)}
 .cinema .eyebrow{margin:0;font-size:var(--yn-t-caption);font-weight:700;line-height:1.5;letter-spacing:.08em;color:var(--yn-gold)}
-.cinema .name{margin:4px 0 0;font:700 clamp(1.4rem,5.4vw,1.65rem)/1.3 var(--font-display);letter-spacing:.05em;color:var(--yn-ivory)}
+.cinema .name{margin:4px 0 0;font:400 clamp(1.4rem,5.4vw,1.65rem)/1.3 var(--font-display);letter-spacing:.05em;color:var(--yn-ivory)}
 .cinema .cardLink{padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer}
 .cinema .cardLink::after{content:"";position:absolute;inset:0;z-index:4;border-radius:var(--mv-radius)}
 .cinema .cardLink:focus-visible{outline:none}

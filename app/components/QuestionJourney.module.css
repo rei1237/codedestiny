@@ -1,6 +1,6 @@
 .journey{--qj-bg:#1b1625;--qj-surface:#281d32;--qj-text:#fff7ef;--qj-muted:#dfd0e4;--qj-accent:#f1d3a3;position:relative;color:var(--qj-text);background:var(--qj-bg);border:1px solid #8d765f;border-radius:26px;padding:clamp(20px,4vw,36px);margin:28px auto;max-width:760px;text-align:left;line-height:1.8;scroll-margin-top:85px;overflow:hidden;overflow-wrap:anywhere;box-shadow:0 20px 48px rgb(5 3 13 / .32)}
-.journey h2{font-size:clamp(24px,5vw,34px);line-height:1.36;margin:0 0 10px;color:var(--qj-text);font-family:var(--serif,serif);text-wrap:balance}
-.journey h3{font-size:clamp(21px,4vw,26px);line-height:1.45;margin:0;color:var(--qj-text);font-family:var(--serif,serif);text-wrap:balance}
+.journey h2{font-size:clamp(24px,5vw,34px);font-weight:400;line-height:1.36;margin:0 0 10px;color:var(--qj-text);font-family:var(--serif,serif);text-wrap:balance}
+.journey h3{font-size:clamp(21px,4vw,26px);font-weight:400;line-height:1.45;margin:0;color:var(--qj-text);font-family:var(--serif,serif);text-wrap:balance}
 .journey h4{margin:22px 0 8px;color:var(--qj-accent);font-size:15px;letter-spacing:-.01em}
 .journey p{margin:10px 0;max-width:68ch;font-size:15px;color:var(--qj-muted)}
 .journey details{border-top:1px solid #68576d;margin-top:4px;padding-top:4px}
@@ -48,7 +48,7 @@
 .entry p { font-size: var(--yn-t-body); line-height: 1.7; }
 .entry .note { font-size: var(--yn-t-caption)!important; }
 .intro { display: grid; grid-template-columns: minmax(0, 1fr) 144px; gap: var(--cd-sp-lg); align-items: center; }
-.entry h2 { font-family: var(--font-serif, serif); font-size: clamp(1.75rem, 3.6vw, 2.5rem); font-weight: 600; line-height: 1.45; letter-spacing: -.035em; margin-bottom: var(--cd-sp-md); }
+.entry h2 { font-family: var(--font-serif, serif); font-size: clamp(1.75rem, 3.6vw, 2.5rem); font-weight: 400; line-height: 1.45; letter-spacing: -.035em; margin-bottom: var(--cd-sp-md); }
 .entry .intro p { font-size: 1rem; line-height: 1.8; margin: 0; word-break: keep-all; }
 .mascotScene { position: relative; padding-bottom: 24px; }
 .mascot { display: block; width: 100%; height: auto; pointer-events: none; }

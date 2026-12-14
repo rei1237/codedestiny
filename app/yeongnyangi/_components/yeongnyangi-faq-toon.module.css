@@ -17,7 +17,8 @@
 }
 /* 홈 상담 미리 보기 컷 */
 .cutStep { display: grid; gap: 8px; padding: 12px 14px 14px; border: 1px solid var(--yn-line); border-radius: 20px; background: var(--yn-surface); }
-.step { justify-self: start; padding: 4px 12px; border-radius: 999px; background: var(--yn-gold); color: var(--yn-deep); font-size: 0.8125rem; font-weight: 700; line-height: 1.5; }
+/* 금빛 채움은 화면당 행동 버튼 하나에만 쓴다. 단계 표시는 테두리만. */
+.step { justify-self: start; padding: 3px 11px; border: 1px solid var(--yn-gold); border-radius: 999px; background: transparent; color: var(--yn-gold); font-size: 0.8125rem; font-weight: 700; line-height: 1.5; }
 .askRow { display: flex; justify-content: flex-end; }
 .askRow .ask { margin: 0; }
 .askRow .ask::after { content: none; }

@@ -1,8 +1,7 @@
 import PublicRecordLink from '@/app/components/PublicRecordLink';
 import {questionManifest,QUESTION_POLICY_VERSION} from '@/worker/yeongnyangi/fortune/ask/question-policy';
 import {lifeConsultationManifest} from '@/worker/yeongnyangi/fortune/life-consultation';
-import {LIFE_TIER_SCOPES} from '@/worker/yeongnyangi/fortune/life-consultation-contract';
-import {won,single,LOWEST_PRICE,YEONGNYANGI_FAQS} from '@/worker/yeongnyangi/support-knowledge';
+import {single,LOWEST_PRICE,YEONGNYANGI_FAQS} from '@/worker/yeongnyangi/support-knowledge';
 import {fishRows} from '../_lib/fish-value-rows';
 import styles from './yeongnyangi-guide.module.css';
 import CraftedProductDetail from '@/app/components/CraftedProductDetail';
@@ -25,20 +24,12 @@ const exampleDecision={version:QUESTION_POLICY_VERSION,category:'love',target:'s
 const mackerelChapters=lifeConsultationManifest(single('saju','mackerel'),questionManifest('saju','mackerel',exampleDecision,undefined,EXAMPLE_QUESTION),{decision:exampleDecision,question:EXAMPLE_QUESTION});
 if(mackerelChapters.length!==EXPANDED_CHAPTERS.mackerel)throw new Error(`영냥이 고등어 장 구성이 ${mackerelChapters.length}개다.`);
 
-// 2026-10-28 단순화: 가격은 한 줄 행, 예시·깊은 구성·FAQ는 "결제 전에 알아두기" 한 묶음으로 접어 둔다. 접힌 본문도 서버 HTML에 남아 색인된다.
+// 2026-10-28 단순화: 예시·깊은 구성·FAQ는 "결제 전에 알아두기" 한 묶음으로 접어 둔다. 접힌 본문도 서버 HTML에 남아 색인된다.
+// 2026-12-15 D3 A안: 가격 목록(#yn-prices)은 고민 고르기 바로 아래 「상담 크기 고르기」(FishSizeChooser) 한 블록으로 옮겼다.
 export default function YeongnyangiGuide(){
- return <article className={styles.guide} aria-labelledby="yn-prices-title">
-  <section id="yn-prices" aria-labelledby="yn-prices-title">
-   <h2 id="yn-prices-title">상담 가격</h2>
-   <p>모든 생선에서 답과 근거, 생활 속 예시와 행동 조언을 담아요. 생선마다 다루는 범위와 추가 질문 횟수가 달라요.</p>
-   <ul className={styles.fishList}>{fishRows.map(row=><li key={row.tier}><a className={styles.fishRow} href={row.href}>
-    <img src={'/assets/yeongnyangi/fish/reaction-'+row.tier+'.webp'} width={128} height={128} alt="" loading="lazy"/>
-    <span className={styles.fishText}><strong>{row.name}</strong><span className={styles.fishMeta}>{EXPANDED_CHAPTERS[row.tier]+'챕터 · '}{row.followups?'추가 질문 '+row.followups+'회':'추가 질문 없음'}{['tuna','assorted','omakase'].includes(row.tier)?' · PDF':''}</span></span>
-    <span className={styles.fishPrice}>{won(row.price)}</span>
-   </a></li>)}</ul>
-   <details className={styles.panel}><summary>생선별로 살펴보는 범위</summary><dl className={styles.fishDepth}>{fishRows.map(row=><div key={row.tier}><dt>{row.name}</dt><dd>{LIFE_TIER_SCOPES[row.tier]}</dd></div>)}</dl></details>
-   <p className={styles.note}>챕터 수는 신규 질문 상담 기준이며 상담 종류와 기존 구매에 따라 달라질 수 있어요. 추가 질문은 저장된 상담 근거로 답할 수 있는 범위에서 이용해요. PDF는 한국어 상담 완료 후 저장할 수 있어요.</p>
-   <ReviewProof brand="yeongnyangi" productId="yeongnyangi" sampleHref="#yn-example" headingLevel={3}/>
+ return <article className={styles.guide} aria-labelledby="yn-example-title">
+  <section aria-label="구매 확인 후기">
+   <ReviewProof brand="yeongnyangi" productId="yeongnyangi" sampleHref="#yn-example" headingLevel={2}/>
   </section>
 
   <section id="yn-example" aria-labelledby="yn-example-title">

@@ -43,6 +43,7 @@
 }
 .guide h2 {
   font-family: var(--font-display);
+  font-weight: 400;
   color: var(--yn-gold);
   font-size: clamp(1.5rem, 2.6vw, 1.75rem);
   letter-spacing: -0.03em;
@@ -150,19 +151,6 @@
   }
 }
 
-.fishList { display: grid; gap: 8px; margin: 16px 0 4px; padding: 0; list-style: none; }
-.fishRow { display: grid; grid-template-columns: 48px minmax(0,1fr) auto; gap: 12px; align-items: center; min-height: 64px; padding: 8px 16px 8px 8px; border: 1px solid var(--yn-line); border-radius: var(--yn-btn-radius); background: var(--yn-surface); text-decoration: none; }
-.guide a.fishRow { color: var(--yn-ivory); }
-.fishRow:hover { border-color: var(--yn-gold); }
-.fishRow:focus-visible { outline: 2px solid var(--yn-gold); outline-offset: 3px; }
-.fishRow img { display: block; width: 48px; height: 48px; }
-.fishText { display: grid; min-width: 0; }
-.fishText strong { line-height: 1.45; }
-.fishMeta { color: var(--yn-muted); font-size: 0.8125rem; line-height: 1.5; }
-.fishPrice { color: var(--yn-gold); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.fishDepth { display: grid; gap: 10px; margin: 0 0 12px; }
-.fishDepth dt { color: var(--yn-gold); font-weight: 700; }
-.fishDepth dd { margin: 0; color: var(--yn-muted); }
 .panel { border-bottom: 1px solid var(--yn-line); }
 .panel > summary { font-weight: 700; }
 .chapters { margin: 12px 0; padding-inline-start: 1.5em; }

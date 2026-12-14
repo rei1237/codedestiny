@@ -20,7 +20,26 @@ test('the value table shows facts only and is placed right after the question jo
  assert.doesNotMatch(table,/\d{1,3},\d{3}원|\d+만 ?원/,'prices are not typed');
  assert.doesNotMatch(table,/최저가|꿀꿀|연이/,'no lowest-price claim or comparison with the other space');
  assert.match(readFileSync('app/yeongnyangi/_home/FortuneHome.tsx','utf8'),/<QuestionJourney source="home"\/>\r?\n\s*\{valueTable\}/);
- assert.match(readFileSync('app/yeongnyangi/page.tsx','utf8'),/valueTable=\{<KoreanOnly key="value-table"><FishValueTable\/><\/KoreanOnly>\}/);
+ assert.match(readFileSync('app/yeongnyangi/page.tsx','utf8'),/valueTable=\{<KoreanOnly key="value-table"><FishSizeChooser\/><\/KoreanOnly>\}/);
+});
+
+// 2026-12-14 D3 A안 승인(카피 덱 #15): 홈의 가격 안내 세 곳과 꿀단지 이용권을 「상담 크기 고르기」 한 블록·표 하나로 합친다.
+test('the home prices live in one "consultation size" block with one table, read from code',()=>{
+ const block=readFileSync('app/yeongnyangi/_components/FishSizeChooser.tsx','utf8').replace(/^\s*\/\/.*$/gm,'');
+ assert.match(block,/import \{fishRows\} from '\.\.\/_lib\/fish-value-rows'/);
+ assert.match(block,/import \{passFishCoverage\} from '@\/lib\/payment\/pass-fish-coverage\.js'/,'which pot reaches which fish comes from the pass policy');
+ assert.doesNotMatch(block,/\d{1,3},\d{3}원|\d+만 ?원|\d+챕터|\d+회/,'prices and counts are not typed');
+ assert.doesNotMatch(block,/최저가|꿀꿀|연이/,'no lowest-price claim or comparison with the other space');
+ assert.match(block,/<section id="yn-prices"/,'the #yn-prices anchor (header, llms.txt) lands on this block');
+ assert.match(block,/>상담 크기 고르기</);
+ assert.match(block,/>생선 등급이 곧 상담 크기예요\.</);
+ assert.match(block,/가장 작은 \{smallest\.name\} 상담은 \{won\(smallest\.price\)\}에 \{smallest\.chapters\}챕터/,'the fish unit is explained with its price and size on first appearance');
+ assert.equal((block.match(/<table>/g)||[]).length,1,'one table');
+ assert.match(block,/<PassBenefits kind="honey" id="home-fish-pass"\/>/,'the honey pass details stay, inside this block');
+ const home=readFileSync('app/yeongnyangi/_home/FortuneHome.tsx','utf8');
+ assert.doesNotMatch(home,/NightPriceDetails|passBenefits/,'no second or third price place on the home');
+ assert.doesNotMatch(readFileSync('app/yeongnyangi/_components/Home.tsx','utf8'),/<PassBenefits/);
+ assert.doesNotMatch(readFileSync('app/yeongnyangi/_components/YeongnyangiGuide.tsx','utf8'),/id="yn-prices"|fishRows\.map/,'the guide keeps examples and FAQ, not a second price list');
 });
 
 // 2026-12-07 서비스 완성 Phase 4: 영냥이 상세 틀 "이렇게 답한다" ①~⑧. 등급표는 위 표를 그대로 다시 쓰고 숫자를 새로 적지 않는다.

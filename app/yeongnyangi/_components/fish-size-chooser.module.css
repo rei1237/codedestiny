@@ -1,0 +1,55 @@
+/* 「상담 크기 고르기」(D3 A안, 2026-12-15). 밤색·금색·아이보리 토큰만 쓴다(night-tokens.css). 분홍 없음, 채운 금색 버튼 없음.
+   제목은 주아 400 한 굵기, 나머지는 Pretendard. 글자는 12px 이상, 누르는 곳은 44px 이상. */
+.size { max-width: 760px; margin: 28px auto; padding: clamp(22px, 4vw, 32px); border: 1px solid var(--yn-line); border-radius: var(--cd-r-section, 22px); background: var(--yn-night); color: var(--yn-ivory); text-align: left; scroll-margin-top: 24px; }
+.size h2 { margin: 0 0 6px; color: var(--yn-ivory); font-family: var(--font-display); font-size: clamp(1.5rem, 3.4vw, 1.875rem); font-weight: 400; line-height: 1.35; letter-spacing: -.02em; text-wrap: balance; }
+.size p { margin: 0 0 14px; color: var(--yn-muted); font-size: 1rem; line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+.size .lead { margin-bottom: 8px; color: var(--yn-gold); font-size: 1.0625rem; font-weight: 600; }
+.scroll { overflow-x: auto; margin-top: 18px; }
+.size table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.size th, .size td { padding: 8px; border-bottom: 1px solid var(--yn-line); font-size: 1rem; line-height: 1.4; text-align: right; white-space: nowrap; }
+.size thead th { padding: 0 8px 10px; color: var(--yn-muted); font-size: .875rem; font-weight: 600; }
+.size thead th:first-child, .size th[scope=row] { padding-left: 0; text-align: left; }
+.size th[scope=row] { white-space: normal; }
+.size th[scope=row] a { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 6px 4px 0; border-radius: 10px; color: var(--yn-ivory); text-decoration: none; }
+.size th[scope=row] a:hover strong { color: var(--yn-gold-hover); text-decoration: underline; text-underline-offset: 4px; }
+.size th[scope=row] a:focus-visible { outline: 2px solid var(--yn-gold); outline-offset: 2px; }
+.size th[scope=row] img { flex: none; width: 40px; height: 40px; object-fit: contain; }
+.size th[scope=row] span { display: grid; min-width: 0; }
+.size th[scope=row] strong { font-weight: 700; line-height: 1.4; }
+.size th[scope=row] small { color: var(--yn-muted); font-size: .8125rem; font-weight: 400; line-height: 1.45; }
+.size td:first-of-type { color: var(--yn-gold); font-weight: 700; }
+.size td:last-child, .size thead th:last-child { padding-right: 0; }
+.size .hint { margin: 12px 0 4px; font-size: .875rem; }
+.more { border-bottom: 1px solid var(--yn-line); }
+.more > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; color: var(--yn-ivory); font-weight: 700; cursor: pointer; list-style: none; }
+.more > summary::-webkit-details-marker { display: none; }
+.more > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-inline: 5px; border: solid var(--yn-gold); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.more[open] > summary::after { transform: rotate(225deg); }
+.more > summary:focus-visible { outline: 2px solid var(--yn-gold); outline-offset: 2px; }
+.more dl { display: grid; gap: 10px; margin: 0 0 14px; }
+.more dt { color: var(--yn-gold); font-weight: 700; }
+.more dd { margin: 0; color: var(--yn-muted); line-height: 1.65; word-break: keep-all; }
+.size .note { margin: 14px 0 0; font-size: .875rem; }
+.pass { margin-top: 22px; padding-top: 18px; border-top: 1px solid color-mix(in srgb, var(--yn-gold) 30%, transparent); }
+.pass > p:first-child { margin-bottom: 10px; }
+.pass > p:first-child strong { color: var(--yn-ivory); font-weight: 700; }
+.pass > ul { display: grid; gap: 6px; margin: 0 0 6px; padding: 0; list-style: none; }
+.pass > ul > li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 8px 0; border-bottom: 1px dashed color-mix(in srgb, var(--yn-line) 80%, transparent); color: var(--yn-gold); font-size: .9375rem; font-weight: 600; }
+.pass > ul > li span { color: var(--yn-ivory); font-weight: 600; }
+.pass > .note { margin-top: 8px; }
+.pass > .more { margin-top: 8px; border-top: 1px solid var(--yn-line); }
+.pass > .more[open] { padding-bottom: 12px; }
+/* 펼친 꿀단지 안내는 이 블록 안의 한 부분이라 바깥 카드 틀을 벗기고 제목을 낮춘다. */
+.pass :global(.pb.pb--honey) { --pb-accent: var(--yn-gold); --pb-on: var(--yn-deep); margin: 12px 0 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.pass :global(.pb .pb__scene h2) { font-size: 1.125rem; letter-spacing: -.02em; }
+@media (max-width: 560px) {
+  .size { margin: 20px 12px; padding: 22px 16px; border-radius: var(--cd-r-card, 18px); }
+  .size th, .size td { padding: 8px 4px; font-size: .9375rem; }
+  .size thead th { padding: 0 4px 10px; font-size: .8125rem; }
+  .size th[scope=row] a { gap: 6px; }
+  .size th[scope=row] img { width: 36px; height: 36px; }
+}
+@media (max-width: 374px) {
+  .size th[scope=row] img { display: none; }
+}
