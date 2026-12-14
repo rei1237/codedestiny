@@ -2,6 +2,7 @@ import type {FortuneRecord} from './api';
 import type {ReadingLocale} from '@/worker/yeongnyangi/fortune/reading-locale';
 import {localizedSystem,localizedTier} from './consultation-locale-copy';
 import {shareCopy} from './share-copy';
+import {hasActionPlanContent,normalizeActionPlan,type ActionPlanData} from '@/lib/consultation/action-plan.mjs';
 
 // Multi-page image report of a saved paid reading. It is drawn only in the owner's browser from the
 // stored result: no LLM call, no image generation, no upload. Art is the existing Yeongnyangi stills
@@ -14,6 +15,8 @@ export type ReportModel={
  locale:ReadingLocale;tier:ReportTier;tierName:string;title:string;systems:string[];asOf:string;
  keywords:string[];lead:string;chapters:ReportChapter[];answers:ReportAnswer[];advice:string[];closing:string;
  density:'full'|'compact';sample?:boolean;
+ /** 2.1b: the closing chapter's practice plan. Absent on earlier results, so their report is unchanged. */
+ practice?:ActionPlanData;
 };
 
 /** What each tier's report holds. The chapter list is always the whole reading. */
@@ -32,10 +35,12 @@ export const COMPACT_AFTER=8;
 const REPORT_COPY={
  ko:{badge:'영냥이 이미지 리포트',sample:'예시',chapters:(n:number)=>`${n}장`,keywords:'핵심 키워드',lead:'한 줄 요약',highlights:'장별 하이라이트',
   answers:'질문에 대한 답',advice:'영냥이의 처방',action:'해볼 행동',timing:'시기',chapter:(n:number)=>`제${n}장`,closing:'마지막 한마디',
+  practice:'실천 계획',strengths:'타고난 강점',improvements:'보완하면 좋은 점',help:'이렇게 하면 도움이 돼요',
   fallbackClosing:'읽은 내용 가운데 하나만 골라 오늘 해 보라냥.',all:'여섯 체계 종합 리포트',title:(name:string)=>`${name} 리포트`,
   footer:'영냥이 · CODE DESTINY',site:'code-destiny.com/yeongnyangi'},
  en:{badge:'Yeongnyangi image report',sample:'Sample',chapters:(n:number)=>`${n} chapters`,keywords:'Key words',lead:'In one line',highlights:'Chapter highlights',
   answers:'Answers to your questions',advice:"Yeongnyangi's prescriptions",action:'Try this',timing:'Timing',chapter:(n:number)=>`Chapter ${n}`,closing:'A last word',
+  practice:'Action plan',strengths:'Natural strengths',improvements:'Worth working on',help:'What helps',
   fallbackClosing:'Pick one thing you read and try it today, meow.',all:'Six-system report',title:(name:string)=>`${name} report`,
   footer:'Yeongnyangi · CODE DESTINY',site:'code-destiny.com/yeongnyangi'},
 };
@@ -72,9 +77,10 @@ export function buildReportModel(row:FortuneRecord,options:{sample?:boolean}={})
  const answers=(row.chapters||[]).flatMap(c=>c.questionAnswers||[]).map(a=>({question:cleanText(questions.find(q=>q.id===a.questionId)?.text),answer:cleanText(a.answer),timing:cleanText(a.timing)})).filter(a=>a.answer).slice(0,plan.answers);
  const advice=spread(unique(chapters.map(c=>c.advice)),plan.advice);
  const persona=cleanText([...(row.chapters||[])].reverse().find(c=>cleanText(c.persona))?.persona);
+ const practice=[...(row.chapters||[])].reverse().map(c=>c.practice?normalizeActionPlan(c.practice):null).find(p=>p&&hasActionPlanContent(p));
  return {locale,tier,tierName,title,systems:systems.length>1?systems:[],asOf:cleanText(row.consultation?.asOf||row.completedAt?.slice(0,10)||row.createdAt?.slice(0,10)),
   keywords,lead:answers[0]?.answer||chapters[0].summary,chapters,answers,advice,closing:persona||copy.fallbackClosing,
-  density:chapters.length>COMPACT_AFTER?'compact':'full',sample:options.sample};
+  density:chapters.length>COMPACT_AFTER?'compact':'full',sample:options.sample,...(practice?{practice}:{})};
 }
 
 export type Measure=(text:string)=>number;
@@ -143,6 +149,7 @@ function allReportText(model:ReportModel){
  return [model.title,model.tierName,model.asOf,model.lead,model.closing,...model.keywords,...model.systems,...model.advice,
   ...model.chapters.flatMap(c=>[c.title,c.part,c.highlight,c.summary,c.advice,copy.chapter(c.no)]),
   ...model.answers.flatMap(a=>[a.question,a.answer,a.timing]),
+  ...(model.practice?[...model.practice.strengths.flatMap(b=>[b.label,b.note||'']),...model.practice.improvements.flatMap(b=>[b.label,b.help||'']),...model.practice.actionPlan.flatMap(r=>[r.period,r.action,r.why])]:[]),
   ...Object.values(copy).filter(v=>typeof v==='string'),copy.chapters(model.chapters.length),share.disclaimer,share.asOf,
   '0123456789/ ·…:.-Q'].join(' ');
 }
@@ -253,6 +260,42 @@ function blocksFor(model:ReportModel,images:Images,ctx:Ctx):Block[]{
     c.fillStyle=LINE;c.fillRect(PAD+64,y+h-8,INNER-64,1);
    }});
   });
+ }
+
+ // 2.1b practice plan: strength and improvement bars with their notes, then one card per period.
+ if(model.practice){
+  const plan=model.practice;
+  blocks.push(heading(model.tierName,copy.practice));
+  const barGroup=(title:string,items:{label:string;score:number;note?:string;help?:string}[],fill:string,prefix:string)=>{
+   if(!items.length)return;
+   blocks.push({height:40,keepWithNext:true,draw:(c,y)=>write([title],FONT.strong,INK,PAD,y+26,0)});
+   for(const bar of items){
+    const extra=bar.note||bar.help||'',label=lines(bar.label,FONT.strong,INNER-120,1);
+    const notes=extra?lines(prefix?`${prefix} · ${extra}`:extra,FONT.small,INNER-48,3):[];
+    const h=28+10+12+(notes.length?notes.length*22+10:0)+18;
+    blocks.push({height:h+10,draw:(c,y)=>{
+     c.fillStyle=CARD;roundRect(c,PAD,y,INNER,h,16);c.fill();c.strokeStyle=LINE;c.lineWidth=1;c.stroke();
+     write(label,FONT.strong,INK,PAD+24,y+30,0);
+     c.font=FONT.strong;c.fillStyle=fill;c.textAlign='right';c.fillText(String(bar.score),PAD+INNER-24,y+30);c.textAlign='left';
+     c.fillStyle=LINE;roundRect(c,PAD+24,y+42,INNER-48,10,5);c.fill();
+     c.fillStyle=fill;roundRect(c,PAD+24,y+42,Math.max(10,(INNER-48)*bar.score/100),10,5);c.fill();
+     if(notes.length)write(notes,FONT.small,MUTED,PAD+24,y+52+22,22);
+    }});
+   }
+  };
+  barGroup(copy.strengths,plan.strengths,accent,'');
+  barGroup(copy.improvements,plan.improvements,MUTED,copy.help);
+  for(const row of plan.actionPlan){
+   const action=lines(row.action,FONT.strong,INNER-48,3),why=row.why?lines(row.why,FONT.small,INNER-48,3):[];
+   const h=36+action.length*25+(why.length?why.length*22+8:0)+16;
+   blocks.push({height:h+12,draw:(c,y)=>{
+    c.fillStyle=CARD;roundRect(c,PAD,y,INNER,h,16);c.fill();c.strokeStyle=LINE;c.lineWidth=1;c.stroke();
+    c.fillStyle=accent;c.fillRect(PAD,y+16,4,h-32);
+    write([row.period],FONT.label,accent,PAD+24,y+28,0);
+    write(action,FONT.strong,INK,PAD+24,y+56,25);
+    if(why.length)write(why,FONT.small,MUTED,PAD+24,y+56+action.length*25+6,22);
+   }});
+  }
  }
 
  // Closing: art, the cat's last line, brand and the reading's limits.

@@ -47,3 +47,15 @@ test('영냥이 계산 근거는 만세력 격자·12궁 명반·출생 차트 �
   await typesetYeongnyangiReport(new jsPDF('p', 'mm', 'a4'), fonts, {row, fileName: 'x.pdf'});
   assert.ok(pdf.getNumberOfPages() > 4);
 });
+
+test('2.1b: the closing chapter practice plan becomes one PDF block after its prose; chapters without it are unchanged', async () => {
+  const practice = {strengths: [{label: '꾸준함', score: 120, note: '근거'}], improvements: [{label: '속도', score: 40, help: '쉬기'}], actionPlan: [{period: '이번 주', action: '목록 쓰기', why: ''}, {period: '', action: '빈 시기'}]};
+  const row = {createdAt: '2026-12-15T00:00:00.000Z', product: {name: '고등어', readingKind: 'single'}, manifest: [{id: 'a', title: '첫 장', part: '1부'}, {id: 'b', title: '마감 장', part: '1부'}],
+    chapters: [{chapterId: 'a', summary: '요약', blocks: [{id: 'x', title: '흐름', paragraphs: ['본문']}]}, {chapterId: 'b', summary: '마감', blocks: [{id: 'y', title: '행동', paragraphs: ['본문']}], practice}]};
+  const [first, last] = buildYeongnyangiReportPlan(row);
+  assert.ok(!first.blocks.some((block) => block.kind === 'practice'));
+  const block = last.blocks.find((item) => item.kind === 'practice');
+  assert.deepEqual(block.data, {actionPlan: [{period: '이번 주', action: '목록 쓰기', why: ''}], strengths: [{label: '꾸준함', score: 100, note: '근거'}], improvements: [{label: '속도', score: 40, help: '쉬기'}]});
+  assert.equal(last.blocks.indexOf(block), last.blocks.length - 1);
+  await typesetYeongnyangiReport(new jsPDF('p', 'mm', 'a4'), fonts, {row, fileName: 'x.pdf'});
+});

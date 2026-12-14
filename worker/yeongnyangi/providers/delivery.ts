@@ -141,6 +141,8 @@ function deliverChapterBody(raw:unknown,input:ChapterRequest):ChapterBody {
     ...(prose(value.title)?{title:clipTitle(prose(value.title))}:{}),
     ...(Array.isArray(value.followUpSuggestions)?{followUpSuggestions:list(value.followUpSuggestions)}:{}),
     ...(value.visualSlots&&typeof value.visualSlots==='object'&&!Array.isArray(value.visualSlots)?{visualSlots:value.visualSlots}:{}),
+    // 2.1b: carried so correctChapterProse can normalize it (practice-plan.ts); an unmarked chapter drops it there.
+    ...(value.practice!==undefined?{practice:value.practice}:{}),
   },input.chapter);
   // The evidence check this draft may have failed is bypassed here; restore only sources the chapter already uses.
   body=supplementSystemSources(pruneV7Overlap(correctChapterProse(body,input),input,'fallback'),input);

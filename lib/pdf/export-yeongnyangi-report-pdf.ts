@@ -12,6 +12,7 @@ import {prefetchPdfFonts,registerPdfFontsSafely} from './export-result-pdf';
 import {drawFooters,paintPaper,PdfFontError,type PdfFonts} from './typeset-writer';
 import {CONTENT_BOTTOM_MM,CONTENT_WIDTH_MM,MARGIN_X_MM,PAGE_WIDTH_MM,PAGE_HEIGHT_MM} from './typeset-metrics';
 import {buildYeongnyangiReportPlan,type ReadingReportInput} from './yeongnyangi-report-plan';
+import {drawActionPlan} from './action-plan';
 export type ReadingPdfPhase='preparing'|'typesetting'|'saving';
 /** done/total counts typeset chapters, so the reader sees a real bar on a 43-chapter omakase book. */
 export type ReadingPdfProgress={done:number;total:number};
@@ -54,6 +55,9 @@ export async function typesetYeongnyangiReport(pdf:Pdf,fonts:PdfFonts,options:Op
     if(block.kind==='grid')drawGridTable(pdf,fonts.body,writer,block.table,CHART_PALETTE);
     else if(block.kind==='ziwei')drawZiweiPalaceChart(pdf,fonts.body,writer,block.palaces,CHART_PALETTE);
     else drawAstrologyWheel(pdf,fonts.body,writer,block.cusps,block.points,CHART_PALETTE);
+   }else if(block.kind==='practice'){
+    // 2.1b: strengths and improvements as bars, then the period table — the same data the result screen draws.
+    writer.heading(block.text);drawActionPlan(pdf,fonts.body,writer,block.data,CHART_PALETTE);
    }else if(block.kind==='table'){if(!block.text.includes('오행')||!drawElementChart(pdf,writer,block.rows||[]))writer.keyValueTable(block.rows||[]);}else if(block.kind==='body'){
     for(const paragraph of bookParagraphs(block.text)){writer.body(paragraph);bodyChars+=paragraph.length;
      if(!illustrated&&illustration&&bodyChars>=350){writer.image(illustration.dataUrl,CONTENT_WIDTH_MM,CONTENT_WIDTH_MM*illustration.ratio);illustrated=true;}

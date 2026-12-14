@@ -16,9 +16,9 @@ const outIndex=args.indexOf('--out');
 const OUT=outIndex>=0?args[outIndex+1]:'';
 if(outIndex>=0&&!OUT)throw new Error('--out 다음에 폴더 경로가 필요하다');
 
-const built=await build({stdin:{contents:"export {scrubChapterVoice} from './worker/yeongnyangi/fortune/voice-scrub';",resolveDir:process.cwd(),loader:'ts'},
+const built=await build({stdin:{contents:"export {scrubChapterVoice} from './worker/yeongnyangi/fortune/voice-scrub';export {correctPracticePlan} from './worker/yeongnyangi/fortune/practice-plan';",resolveDir:process.cwd(),loader:'ts'},
  bundle:true,platform:'node',format:'esm',write:false,logLevel:'error'});
-const {scrubChapterVoice}=await import('data:text/javascript;base64,'+Buffer.from(built.outputFiles[0].text).toString('base64'));
+const {scrubChapterVoice,correctPracticePlan}=await import('data:text/javascript;base64,'+Buffer.from(built.outputFiles[0].text).toString('base64'));
 
 const NOTE='가상 입력으로 만든 mock 표본이다(실고객 결과·LLM 실호출 아님). 원문에 섞은 면책 문장은 voice-scrub 가 지웠다.';
 // 각 표본: 장마다 [role, title, paragraphs(원문)], 실천 블록 데이터, 타로면 카드·흐름.
@@ -94,7 +94,13 @@ const TAROT={narrator:'영냥이',question:'이 사람과 다시 연락해도 �
 practice:{actionPlan:[{period:'연락 전',action:'이 대화에서 얻고 싶은 것을 한 줄로 적기',why:'소드 2 역방향의 결심을 말로 정리해 줘.'},{period:'연락 후 일주일',action:'답을 재촉하지 않고 내 일상 지키기',why:'별의 회복은 기다릴 때 더 순하게 와.'}]}};
 
 const toSample=(id,family,scrubbed,extra={})=>({schema:'consultation-voice-sample-v1',id,note:NOTE,narrator:family.narrator,question:family.question,
- chapters:scrubbed.map(row=>({id:row.id,role:row.role,title:row.title,paragraphs:row.paragraphs})),practice:family.practice,...extra});
+ chapters:scrubbed.map(row=>({id:row.id,role:row.role,title:row.title,paragraphs:row.paragraphs})),practice:practiceOf(id,family.practice),...extra});
+// 2.1b: the practice plan goes through the same generation-time correction as a closing chapter (practice-plan.ts).
+function practiceOf(id,practice){
+ const out=correctPracticePlan(practice);
+ report.push({id,chapter:'practice',removed:out.removed,kept:0,dropped:out.dropped,raw:practice,clean:out.data});
+ return out.data||undefined;
+}
 const report=[];
 function scrubChapters(id,rows,facts=[]){
  const previous=[];

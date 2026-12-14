@@ -24,6 +24,7 @@ import {expressionFor,interludes,isRichReading,sajuFacts,sceneArt,timingRows,yea
 import styles from './reading-v5.module.css';
 import {LIFE_CONSULTATION_VERSION} from '@/worker/yeongnyangi/fortune/life-consultation-contract';
 import LifeTimingConcordance,{concordancePlacement} from './LifeTimingConcordance';
+import ActionPlanBlock from '@/components/fortune/ActionPlanBlock';
 
 export default memo(function ReadingBook({row}:{row:FortuneRecord}){
  const [current,setCurrent]=useState(''),[saved,setSaved]=useState(''),[open,setOpen]=useState(false);
@@ -111,6 +112,8 @@ export default memo(function ReadingBook({row}:{row:FortuneRecord}){
      <p>{answer.answer}</p>{visual?<AnswerTable label={answer.mode?answerCopy.answer:copy.answer} rows={[[answer.mode?answerCopy.reason:copy.reason,answer.reason],[answer.mode?answerCopy.timing:copy.timing,answer.timing],[answer.mode?answerCopy.action:copy.action,answer.action]]}/>:<><h4>{answer.mode?answerCopy.reason:copy.reason}</h4><p>{answer.reason}</p><h4>{answer.mode?answerCopy.timing:copy.timing}</h4><p>{answer.timing}</p><h4>{answer.mode?answerCopy.action:copy.action}</h4><p>{answer.action}</p></>}{answer.review&&<div className={styles.answerReview}><h4>{answerCopy.review}</h4><p>{answer.review}</p></div>}</section>)}
     {readingBodyBlocks(chapter).map((block,b)=><section key={block.id || b}>{block.title&&<h3>{block.title}</h3>}{block.id?scene(index,block.id):null}<BlockChartHints block={block} charts={row.charts} locale={row.locale}/>{block.paragraphs.map((text,i)=><p key={i}>{text}</p>)}</section>)}
     {chapter.example&&<section><h3>{copy.example}</h3>{scene(index)}<p>{chapter.example}</p></section>}{chapter.advice&&(index>0||!!firstAnswer)&&<section><h3>{copy.next}</h3><p>{chapter.advice}</p></section>}
+    {/* 2.1b: the closing chapter's practice plan (strength/improvement bars and the period table). Earlier results have none. */}
+    {chapter.practice&&<ActionPlanBlock data={chapter.practice} tone="night"/>}
     {concordance.has(index)&&<LifeTimingConcordance view={concordance.get(index)!} id={row.manifest[index].id}/>}
     {index===timingAt&&timingLate&&<TimingTimeline rows={timing} focus={focus} locale={row.locale}/>}
     {visual&&index===0&&saju&&<SajuBoard pillars={saju.pillars} elements={saju.elements} surface={saju.surface} tombs={saju.tombs} locale={row.locale}/>}

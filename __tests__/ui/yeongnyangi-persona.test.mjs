@@ -78,7 +78,9 @@ test('yeoni and neo prepare the same birth data, facts, outline and evidence as 
   assert.equal(row.persona,persona);assert.equal(row.snapshot.persona,persona);
   assert.deepEqual(row.snapshot.natalInput,base.snapshot.natalInput);
   assert.deepEqual(untimed(row.snapshot.analysis),untimed(base.snapshot.analysis));
-  assert.deepEqual(row.snapshot.manifest,base.snapshot.manifest);
+  // 2.1b: only the Yeongnyangi book (ReadingBook) draws the practice plan, so the 연이·네오 outline carries no marker.
+  assert.ok(base.snapshot.manifest.some(r=>r.practiceVersion)&&!row.snapshot.manifest.some(r=>r.practiceVersion));
+  assert.deepEqual(row.snapshot.manifest,base.snapshot.manifest.map(({practiceVersion:_marker,...r})=>r));
   assert.deepEqual(untimed(row.generationCheckpoint),untimed(base.generationCheckpoint));
   assert.equal(row.productId,'chat_saju');assert.equal(row.featureKey,'fortune-chat-consultation');assert.equal(row.amountKRW,5000);
   assert.equal(row.snapshot.product.manifestVersion,base.snapshot.product.manifestVersion);

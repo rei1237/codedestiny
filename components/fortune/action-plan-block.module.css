@@ -44,8 +44,11 @@
   --ap-shade: var(--ap-paper);
 }
 
-.title {
+/* .root 를 앞에 붙여 상위 본문 규칙(예: 영냥이 ReadingBook 의 .chapter h3·h4·p)보다 우선한다(2.1b 화면 검수). */
+.root .title {
   margin: 0;
+  font-family: inherit;
+  color: inherit;
   font-size: 1.12rem;
   font-weight: 700;
   line-height: 1.45;
@@ -56,7 +59,7 @@
   gap: 0.6rem;
 }
 
-.groupTitle {
+.root .groupTitle {
   margin: 0;
   font-size: 0.95rem;
   font-weight: 700;
@@ -124,8 +127,8 @@
   );
 }
 
-.note,
-.help {
+.root .note,
+.root .help {
   margin: 0;
   font-size: 0.92rem;
   line-height: 1.65;
@@ -186,15 +189,18 @@
   vertical-align: top;
 }
 
-.action {
+.root .action {
   margin: 0;
+  font-size: inherit;
+  line-height: inherit;
   font-weight: 600;
   text-wrap: pretty;
 }
 
-.why {
+.root .why {
   margin: 0.25rem 0 0;
   font-size: 0.9rem;
+  line-height: inherit;
   color: var(--ap-muted);
   text-wrap: pretty;
 }

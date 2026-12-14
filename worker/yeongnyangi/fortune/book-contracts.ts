@@ -29,6 +29,8 @@ export interface ChapterSpec {
   questionTier?: {version:string;asOf:string;tier:string;layer:string};
   /** 이 장이 맡은 kind별 필수 기본 장(base-chapters.ts) id. */
   baseChapters?: string[];
+  /** 2026-12-15 consultation-voice 2.1b: PRACTICE_PLAN_VERSION on the one closing chapter of a new Korean 영냥이 order (practice-plan.ts). Absent on stored manifests. */
+  practiceVersion?: string;
   questionPolicy?: string;
   // QUESTION_LAYOUT_VERSION / FUSION_LAYOUT_VERSION and the chapter's role in that layout (foundation, question, bonus, life, synthesis).
   consultationLayout?: string;
@@ -92,6 +94,9 @@ export interface ChapterBody {
   // purchases deserialize exactly as originally saved.
   followUpSuggestions?: string[];
   visualSlots?: { opening?: string; verdict?: string; closing?: string; followup?: string };
+  // 2026-12-15 consultation-voice 2.1b: the practice plan of the marked closing chapter (practice-plan.ts), already
+  // normalized (lib/consultation/action-plan.mjs). Absent on every earlier result, which renders exactly as saved.
+  practice?: { strengths: { label: string; score: number; note?: string }[]; improvements: { label: string; score: number; help?: string }[]; actionPlan: { period: string; action: string; why: string }[] };
 }
 export interface Signal {
   theme: Theme;

@@ -59,6 +59,7 @@ import { domains } from './fortune';
 import { getProduct, getChatProduct, resolveStoredProduct, chatTarotKinds } from './payments/catalog';
 import { analyze } from './fortune/analysis';
 import { readingManifest, questionFactSelectors } from './fortune/reading-manifest';
+import { withPracticePlan } from './fortune/practice-plan';
 import {withPreventionReading,withPreventionTiming,preventionEligible,PREVENTION_VERSION} from './fortune/prevention';
 import { computeCrossDaily } from './fortune/daily-cross';
 import { buildEvidencePacket } from './fortune/ask/packet';
@@ -395,6 +396,8 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
     ...(partner?{partnerTimeKnown:product.systems.every(system=>Boolean(normalized[system].personB?.birthTime))}:{}),
   }) : undefined;
   manifest=withRepeatPolicy(conciseReadingManifest(manifest));
+  // 2026-12-15 consultation-voice 2.1b: a new Korean 영냥이 book closes with a practice plan (practice-plan.ts). Stored manifests are never rewritten.
+  if(locale==='ko'&&!persona&&!spiritInput&&!body.mode)manifest=withPracticePlan(manifest);
   sealPreparedAnalysis(analysis,v7Timing);
   const lifePin = !experience && !persona && !partner && !participants && !kind?.partner && !body.mode && profile.isSelf === true
     ? await pinConsultationHistory(env, "yeongnyangi", userId, body.profileId, loadLifeHistory) : undefined;

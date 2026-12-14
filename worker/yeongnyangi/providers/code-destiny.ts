@@ -21,6 +21,17 @@ function providerSchema(value: any): any {
   return Object.fromEntries(Object.entries(value).filter(([key,item])=>key!=='additionalProperties' && !(key==='enum' && Array.isArray(item) && item.includes(''))).map(([key,item])=>[key,providerSchema(item)]));
 }
 
+/** A request-body (schema) 400 before generation; the same rule as fusionSchemaRejected (worker/lib/fusion-fortune.js). */
+export function schemaRejected(response:any):boolean{
+  return Boolean(response&&!response.ok&&(response.providerCode==='GEMINI_INVALID_REQUEST'||(!response.providerCode&&Number(response.status)===400)));
+}
+/** 2.1b: the chapter schema without its optional practice plan (practice-plan.ts), or null when it has none. */
+export function withoutPracticeSchema(schema:any):any{
+  if(!schema?.properties?.practice)return null;
+  const {practice:_practice,...properties}=schema.properties;
+  return {...schema,properties,...(Array.isArray(schema.required)?{required:schema.required.filter((key:string)=>key!=='practice')}:{})};
+}
+
 // Gemini 2.5 thinking tokens eat into maxOutputTokens (lib/llm-client.ts), so the cap adds the thinking budget on top.
 export const CHAPTER_THINKING_BUDGET=1024;
 // A Flash call needs at least this much of the attempt's time to be worth sending after a Pro refusal.
@@ -78,7 +89,7 @@ export class CodeDestinyProvider implements LLMProvider {
       payload=JSON.stringify(data);
     }
     let history:any=null;
-    const send=async (model:string|undefined,reasoningTask:'tuna-synthesis'|undefined,timeoutMs:number)=>{
+    const send=async (model:string|undefined,reasoningTask:'tuna-synthesis'|undefined,timeoutMs:number,outputSchema:any=request.outputSchema)=>{
       history = this.cacheContext.historyReader ? await this.cacheContext.historyReader() : null;
       let text = payload;
       if (history) {
@@ -99,7 +110,7 @@ export class CodeDestinyProvider implements LLMProvider {
       // The durable chapter counter owns retries. Hidden provider retries would
       // multiply calls behind one recorded attempt and delay queue recovery.
       maxProviderAttempts:1,
-      systemPrompt:request.system,responseMimeType:'application/json',responseSchema:providerSchema(request.outputSchema),fallbackToWorkersAI:false,
+      systemPrompt:request.system,responseMimeType:'application/json',responseSchema:providerSchema(outputSchema),fallbackToWorkersAI:false,
       taskType:'yeongnyangi-chapter',
       cache:history ? undefined : chapterResponseCache(this.env,this.cacheContext.owner,this.logContext.requestId,String(this.logContext.sectionGroup),this.cacheContext.skipRead),
       logContext:this.logContext,
@@ -118,6 +129,14 @@ export class CodeDestinyProvider implements LLMProvider {
       response=await send(GEMINI_PROSE_MODEL,undefined,remaining);
     }
     const model=modelFallback?GEMINI_PROSE_MODEL:this.model;
+    // 2.1b: a 400 on the schema is refused before generation. The practice plan is the only optional addition, so the
+    // same attempt sends the chapter once more without it; the chapter is never lost to the table (principle 17).
+    const plain=schemaRejected(response)?withoutPracticeSchema(request.outputSchema):null;
+    const left=this.timeoutMs-(Date.now()-startedAt);
+    if(plain&&left>=PRO_FALLBACK_MIN_MS){
+      console.warn('[yeongnyangi-schema-fallback]',JSON.stringify({requestId:this.logContext.requestId,sectionGroup:this.logContext.sectionGroup,dropped:'practice',status:'status' in response?response.status:null}));
+      response=await send(model,modelFallback?undefined:this.reasoningTask,left,plain);
+    }
     if(!response.ok&&response.error==='LLM_CONTENT_BLOCKED')throw new FortuneError('LLM_CONTENT_BLOCKED',422);
     this.receipt={provider:response.provider || 'gemini',model:response.model || model || 'gemini-2.5-flash',
       finishReason:response.finishReason || '',inputTokens:response.usage?.inputTokens ?? null,...(response.usage?.cachedInputTokens?{cachedInputTokens:response.usage.cachedInputTokens}:{}),outputTokens:response.usage?.outputTokens ?? null,

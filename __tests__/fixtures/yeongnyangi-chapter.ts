@@ -73,5 +73,14 @@ export function mockReadingV5(input:ChapterRequest,sources:string[]):ChapterBody
  // Drawn after the blocks, so their prose is unchanged. A fixed suffix made parallel titles
  // ("첫 번째/다른 선택의 가능성과 부담") restate each other under CHAPTER_SUMMARY_REPEATED.
  const summary=`${c.title} · ${next()}와 ${next()} 점검`;
- return validateChapter({...(assigned.length?{questionAnswers:assigned.map(q=>({questionId:q.id,answer:'이 답변은 관계 상담 연결을 확인하기 위한 모의 문장입니다. 실제 해석이나 상대의 마음을 뜻하지 않습니다.',reason:'저장된 양쪽 계산 근거를 전달하는 구조를 확인합니다.',timing:'실제 시기 해석이 아닌 검증 자료입니다.',action:'상대의 의사와 경계를 존중하며 대화로 확인하세요.'}))}:{}),summary,analysis:[],blocks,example:'',advice:'',highlights:[c.title],sources,persona:'검증용 이야기야. 실제 상담 결과와는 구분해서 살펴봐.',topics:[c.title]},input);
+ return validateChapter({...(assigned.length?{questionAnswers:assigned.map(q=>({questionId:q.id,answer:'이 답변은 관계 상담 연결을 확인하기 위한 모의 문장입니다. 실제 해석이나 상대의 마음을 뜻하지 않습니다.',reason:'저장된 양쪽 계산 근거를 전달하는 구조를 확인합니다.',timing:'실제 시기 해석이 아닌 검증 자료입니다.',action:'상대의 의사와 경계를 존중하며 대화로 확인하세요.'}))}:{}),summary,analysis:[],blocks,example:'',advice:'',highlights:[c.title],sources,persona:'검증용 이야기야. 실제 상담 결과와는 구분해서 살펴봐.',topics:[c.title],...(c.practiceVersion?{practice:mockPractice(input)}:{})},input);
+}
+// 2.1b practice plan (practice-plan.ts) for the marked closing chapter only. Structural fixture, not a reading.
+export function mockPractice(input:ChapterRequest){
+ const cards=Object.keys(input.analysis.contexts).every(domain=>domain==='tarot');
+ const actionPlan=[{period:'이번 주',action:'이번 장에서 고른 행동 하나를 하루 10분씩 해 보기',why:'작은 반복이 판단 기준을 몸에 익게 해 줘.'},
+  {period:'이번 달',action:'한 주에 한 번 해 본 일과 달라진 점을 한 줄로 적기',why:'기록이 쌓이면 다음 선택을 감이 아니라 근거로 고를 수 있어.'},
+  {period:'석 달 안',action:'가장 효과가 컸던 행동 하나를 생활 규칙으로 정하기',why:'효과가 확인된 행동만 남기면 부담 없이 오래 이어 가.'}];
+ return cards?{actionPlan}:{strengths:[{label:'꾸준히 지키는 힘',score:78,note:'이 상담의 근거에서 가장 또렷하게 드러난 강점이야.'},{label:'관찰하는 눈',score:71}],
+  improvements:[{label:'속도 조절',score:42,help:'일을 맡기 전에 마감과 범위를 한 줄로 먼저 적어 봐.'},{label:'도움 청하기',score:38,help:'한 주에 한 번은 혼자 끌어안은 일 하나를 나눠 맡겨 봐.'}],actionPlan};
 }

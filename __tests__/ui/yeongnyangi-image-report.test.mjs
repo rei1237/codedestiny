@@ -32,6 +32,13 @@ test('omakase all-systems reading is titled as the six-system report',()=>{
  const model=buildReportModel(row('omakase',12,{product:{fishId:'omakase',fishName:'생선 오마카세',systems:['saju','ziwei','sukuyo','vedic','astrology','tarot'],name:'x'}}));
  assert.equal(model.title,'여섯 체계 종합 리포트');assert.equal(model.systems.length,6);assert.equal(model.advice.length,8);
 });
+test('practice plan of the closing chapter joins the report only when the saved result has one',()=>{
+ assert.equal('practice' in buildReportModel(row('tuna',3)),false);
+ const practice={strengths:[{label:'꾸준함',score:78,note:'근거 문장'}],improvements:[{label:'속도 조절',score:142,help:'하루 한 번 쉬기'}],actionPlan:[{period:'이번 주',action:'목록 쓰기',why:'흐름'},{period:'',action:'시기 없는 줄',why:''}]};
+ const model=buildReportModel(row('tuna',3,{chapters:Array.from({length:3},(_,i)=>({...chapter(i+1),...(i===2?{practice}:{})}))}));
+ assert.deepEqual(model.practice.improvements,[{label:'속도 조절',score:100,help:'하루 한 번 쉬기'}]);
+ assert.deepEqual(model.practice.actionPlan,[{period:'이번 주',action:'목록 쓰기',why:'흐름'}]);
+});
 test('Korean text wraps at word boundaries and only splits a word that overflows alone',()=>{
  assert.deepEqual(wrapText('오늘은 작은 선택이 흐름을 바꿔요',80,measure),['오늘은 작은','선택이 흐름을','바꿔요']);
  assert.deepEqual(wrapText('가나다라마바사아자차',40,measure),['가나다라','마바사아','자차']);

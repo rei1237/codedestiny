@@ -4,10 +4,12 @@ import type {ReadingChart} from '@/worker/yeongnyangi/fortune/reading-presentati
 export type ReadingReportInput={manifest:ChapterSpec[];chapters:ChapterBody[];charts?:ReadingChart[];consultation?:{question?:string;asOf?:string};createdAt:string;completedAt?:string;locale?:string;product:{name:string;readingKind:string};conversation?:{exchanges:{id:string;question:string;kind:string;text:string}[]}};
 import type {GridTable} from './grid-table';
 import type {WheelPoint,ZiweiPalaceCell} from './chart-figures';
+import {hasActionPlanContent,normalizeActionPlan,type ActionPlanData} from '../consultation/action-plan.mjs';
 export type ReadingReportBlock={kind:'heading'|'body'|'lead'|'table';text:string;rows?:{label:string;value:string}[]}
  |{kind:'grid';text:string;table:GridTable}
  |{kind:'ziwei';text:string;palaces:ZiweiPalaceCell[]}
- |{kind:'wheel';text:string;cusps?:number[];points:WheelPoint[]};
+ |{kind:'wheel';text:string;cusps?:number[];points:WheelPoint[]}
+ |{kind:'practice';text:string;data:ActionPlanData};
 export type ReadingReportChapter={id:string;title:string;part:string;blocks:ReadingReportBlock[]};
 const text=(value:unknown)=>typeof value==='string'?value.trim():'';
 const systems:Record<string,string>={saju:'사주',ziwei:'자미두수',sukuyo:'숙요점',vedic:'베다점',astrology:'서양점성술',tarot:'타로'};
@@ -29,6 +31,9 @@ export function readingChapterBlocks(chapter:ChapterBody):ReadingReportBlock[]{
   for(const [label,value] of [['그렇게 보는 이유',answer.reason],['시기와 조건',answer.timing],['지금 할 행동',answer.action],['판단을 바꿀 조건',answer.review]])if(text(value)){add('heading',label);add('body',value);}
  }
  for(const block of readingBodyBlocks(chapter)){add('heading',block.title);for(const paragraph of block.paragraphs)add('body',paragraph);}
+ // 2.1b: the closing chapter's practice plan, drawn as bars and a table (lib/pdf/action-plan.ts). Earlier results have none.
+ const practice=chapter.practice?normalizeActionPlan(chapter.practice):null;
+ if(practice&&hasActionPlanContent(practice))blocks.push({kind:'practice',text:'실천 계획',data:practice});
  if(chapter.highlights?.length){add('heading','기억할 핵심');for(const value of chapter.highlights)add('body',value);}
  for(const [label,value] of [['생활 속 예시',chapter.example],['실천과 점검',chapter.advice],['영냥이의 한마디',chapter.persona]])if(text(value)){add('heading',label);add('body',value);}
  return blocks;
