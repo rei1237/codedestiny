@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-15
-next: "1 공통 장치 — 새 워크트리에서 docs/context/consultation-voice.md 정본·lib/consultation/hedge-scrub.mjs·공용 실천표 블록·scripts/verify-consultation-voice.mjs(check:fast·CI 배선, 변이 확인)를 만든다. 2.1 착수 전에 '사용자 결정' 절 D1·D2 답을 메인 세션에서 받는다"
+next: "2.1 영냥이 — 착수 전에 '사용자 결정' 절 D1·D2(가능하면 D3 안전 문구) 답을 메인 세션에서 받는다. 새 워크트리에서 영냥이 28개·fortune-chat-* 를 consultation-voice 정본대로 고치고, 끝난 상품은 config/consultation-voice-manifest.json 에서 pending→enforced 로 바꿔 채점기를 문다"
 ---
 
 # 전 상담 "마스터 직접 상담" 개편 (2026-12-15)
@@ -27,6 +27,7 @@ next: "1 공통 장치 — 새 워크트리에서 docs/context/consultation-voic
 
 - **0단계(인벤토리) 완료.** 커밋 `f2fbb9355b`(감사 문서 + 이 문서)와 SHA 기록 후속 커밋, main에 push. 기준은 origin/main `d000fffab5`다. 1단계부터는 새 워크트리에서 시작한다.
 - **0단계 워크트리** `D:\Development\codedestiny-worktrees\consultation-voice-audit-20261215-030953`(브랜치 `wt/consultation-voice-audit-20261215-030953`)는 push 뒤 배수했다.
+- **1단계(공통 장치) 완료.** `bf435ebc84`·`2812353615`·`b78fcacc08`를 main에 push했다(기준 origin/main `602ed13f7c`). 워크트리 `consultation-voice-common-20261215-034043`은 push 뒤 배수했다. 상품 연결은 아직 0개다 — 2단계에서 상품별로 붙인다.
 - **진로 워크트리** `D:\Development\codedestiny-worktrees\neo-counselor-voice-20261215-005847`
   - 브랜치 `wt/neo-counselor-voice-20261215-005847`, base `3555850e29`, 변경 0
   - 12-15 03시 기준 origin/main보다 5커밋 뒤
@@ -116,6 +117,17 @@ next: "1 공통 장치 — 새 워크트리에서 docs/context/consultation-voic
 - **면책을 고정하는 테스트·가드:** 감사 문서 7절의 테스트와 가드는 문구를 지운 커밋에서 함께 고친다. 단, 안전 문장을 고정하는 테스트는 유지한다.
 - 다른 세션의 워크트리, 문서, 파일은 지우지 않고 보고만 한다.
 
+**공통 장치 쓰는 법과 함정 (1단계 실측)**
+- 사용법 정본은 [consultation-voice](../context/consultation-voice.md) "공통 장치" 절이다. 상품을 고칠 때마다 다음 순서를 따른다.
+  1. 생성 직후 `createHedgeScrubber({safety, facts}).scrub()`을 건다. 안전선 기본값은 keep이다. D3가 정해지면 상품별로 `once`나 `drop`을 준다. `corrections`는 기존 교정 로그에 함께 남긴다.
+  2. 실천 데이터(`actionPlan`·`strengths`·`improvements`)는 `normalizeActionPlan()`을 거친 뒤 웹은 `ActionPlanBlock`(영냥이는 `tone="night"`), PDF는 `drawActionPlan()`으로 그린다.
+  3. 매니페스트에서 그 상품을 `pending`→`enforced`로 바꾸고 `narrator`와 표본(`samples`)을 단다. 표본 형식은 정본 문서에 있다. 표본이 없으면 채점기가 실패한다.
+- **채점기 배선:** check:fast에서는 `__tests__/ui/consultation-voice-verify.test.mjs`(test:node)로, CI에서는 pr-ci.yml Static guards의 `npm run verify:consultation-voice`로 돈다. 미분류 상품, 목록에만 있는 상품, 모르는 필드, 채점 0건은 실패한다. 새 상품이 카탈로그(`buildPaidDeliveryInventory`)에 생기면 매니페스트에 분류를 넣어야 CI가 통과한다.
+- **`lib/pdf/grid-table.ts`를 고치면 sitemap 원장이 깨진다.** 이 파일을 import하는 신년·숙요 궁합·자미 경로 3개의 서명이 바뀌기 때문이다. `npm run sitemap:generate` 뒤 `config/sitemap-lastmod.json`을 같은 커밋에 담는다. lastmod는 그대로다.
+- **다크 표면 빗금:** 실천 블록의 보완 막대는 빗금 두 띠다. 어두운 표면에서는 한 띠를 `--ap-shade`(종이색) 쪽으로 섞어야 띠가 구분된다. 색을 바꾸면 garden·neo·night 3테마를 모두 다시 잰다(1단계 실측 garden 3.76/5.18, neo 10.12/3.66, night 8.10/3.33:1).
+- **테스트 러너:** `node scripts/run-mock-tests.mjs node <file>`는 파일 인자를 무시하고 node 스위트 전체를 돈다. 단일 파일은 `node --test <file>`로 돌린다.
+- **공유 체크아웃 node_modules:** 워크트리는 공유 체크아웃(약 596커밋 뒤)의 node_modules를 정션으로 쓴다. 1단계에서는 문제가 없었지만, 새 의존성이 필요하면 의심한다.
+
 ## 설계 — "마스터 상담" 정본
 
 1단계에서 이 절을 `docs/context/consultation-voice.md`로 옮기고, CLAUDE.md "작업별 필독"에 한 줄을 추가한다.
@@ -168,7 +180,7 @@ next: "1 공통 장치 — 새 워크트리에서 docs/context/consultation-voic
 ## 단계
 
 - [x] **0 인벤토리 (읽기 전용)** → [consultation-voice-audit-2026-12-15](../context/consultation-voice-audit-2026-12-15.md) — `f2fbb9355b`
-- [ ] **1 공통 장치**
+- [x] **1 공통 장치** — `bf435ebc84` hedge-scrub · `2812353615` 실천 블록(웹·PDF) · `b78fcacc08` 정본 문서·채점기·배선
   - 정본 문서와 CLAUDE.md 한 줄
   - `hedge-scrub.mjs`와 테스트
   - 공용 실천표 블록(웹과 PDF)
@@ -218,3 +230,11 @@ next: "1 공통 장치 — 새 워크트리에서 docs/context/consultation-voic
 ## 결과 기록
 
 - **0단계 (2026-12-15):** `f2fbb9355b` docs(consultation-voice) — 감사 문서 430줄과 이 문서. `npm run check:fast` 결과 docs 등급(whitespace, verify:doc-freshness) exit 0, `verify:handoff-contract` OK. 그 뒤 SHA 기록 커밋 → `npm run check:pre-push` → `git push origin HEAD:main`. 실호출 0회, 제품 코드 변경 0.
+- **1단계 (2026-12-15):** 공통 장치 3커밋을 main에 push했다(`602ed13f7c..b78fcacc08`).
+  - `bf435ebc84` `lib/consultation/hedge-scrub.mjs` + 테스트 9건.
+  - `2812353615` `lib/consultation/action-plan.mjs`, `components/fortune/ActionPlanBlock.tsx` + module.css, `lib/pdf/action-plan.ts`(`grid-table` `align:'left'` 추가, 기본값 불변), 정본 표본 `lib/consultation/samples/canon-{saju,tarot}.json`, 개발 전용 미리보기 `/dev/action-plan`(프로덕션 404, noindex), 테스트 4건, sitemap 원장 서명 3건.
+  - `b78fcacc08` `docs/context/consultation-voice.md`, CLAUDE.md 한 줄, `scripts/verify-consultation-voice.mjs` + `config/consultation-voice-manifest.json`(176개: enforced 표본 2, pending 154, excluded 22), 테스트 9건, `verify:consultation-voice` 스크립트·CI 배선.
+  - 변이 확인: `canon-saju.json`에 "이 풀이는 참고 자료일 뿐이에요."를 넣으면 exit 1(`hedge(reference-only)`), 원복하면 exit 0.
+  - 화면 검수: 360·390·1024px × garden·neo·night를 visual-checker로 2회 판정했다. 가로 넘침은 0이다. 1차 판정의 대비 미달(꽃빛 빗금 2.84:1)과 2차 판정의 대비 미달(밤 표면 띠 사이 1.1:1)을 고친 뒤 계산한 값이 위 함정 절의 수치다.
+  - 검사: `npm run check:fast` critical 등급 exit 0(typecheck, test:node 6620건 실패 0, jest 540 스위트 통과, sitemap-drift OK). rebase 뒤 `npm run check:pre-push` exit 0. 실호출 0회, 상품 연결 0개.
+  - 남은 것: 한국어 구 단위 줄바꿈(NBSP)은 하지 않았다(사소함). 꽃빛 테마는 띠 사이 대비가 1.38로 낮지만 두 띠는 보인다. `source` 형식 표본(고정 문구 스캔)은 휴리스틱이다.
