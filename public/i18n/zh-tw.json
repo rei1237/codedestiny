@@ -1878,7 +1878,7 @@
       "usage": "使用管理",
       "pass": "通行證 · 月精石",
       "settings": "帳戶設定",
-      "garden": "我的月光花園",
+      "garden": "我的花園",
       "profileDescription": "了解自己，用日常習慣迎接好的變化。",
       "emptyDescription": "建立檔案後，你的四柱八字解讀會匯集在這裡。",
       "next": "距下一級還需 {exp} 經驗",
@@ -2794,7 +2794,7 @@
       "topics": "依主題解讀",
       "storiesGuides": "故事與指南",
       "media": "條漫 · 小說 · 音樂",
-      "askYeongnyangi": "只想問一個問題？去找Yeongnyangi"
+      "askYeongnyangi": "只想深入問一個問題？去找Yeongnyangi"
     },
     "neoEducation": {
       "alt": "人形尼奧在星光圖書館中翻開書本",
@@ -2877,7 +2877,7 @@
       }
     },
     "gk": {
-      "heroLead": "只要告訴我們生日，蓮伊就用簡單有趣的方式為你解讀運勢。",
+      "heroLead": "只要告訴我們生日，Yeoni就會從命盤到今日運勢，一步步為你解讀。",
       "heroCta": "免費查看我的命盤",
       "catsTitle": "按類別查找",
       "cat": {
@@ -2901,8 +2901,8 @@
       },
       "seeAll": "查看全部",
       "todayKicker": "今日",
-      "startTitle": "免費馬上開始",
-      "startDesc": "今日運勢和六種占卜，先免費看看",
+      "startTitle": "先免費看看",
+      "startDesc": "像今日運勢、萬年曆、塔羅這樣不用花錢就能看的運勢",
       "questionsTitle": "大家想知道",
       "featuredDesc": "蓮伊和大師們像寫一本書一樣細細為你解讀",
       "mineTitle": "我的空間",

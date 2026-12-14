@@ -1727,7 +1727,7 @@
       "usage": "이용 관리",
       "pass": "이용권 · 월정석",
       "settings": "계정 설정",
-      "garden": "나의 달빛 정원",
+      "garden": "나의 꽃정원",
       "profileDescription": "내 프로필과 함께, 오늘의 좋은 흐름을 가꿔요.",
       "emptyDescription": "프로필을 만들면 내 사주 풀이가 여기에 모여요.",
       "next": "다음 레벨까지 경험치 {exp}",
@@ -2643,7 +2643,7 @@
       "topics": "주제별 운세",
       "storiesGuides": "이야기와 가이드",
       "media": "웹툰 · 노벨 · 음악",
-      "askYeongnyangi": "질문 하나만 콕 집어 묻고 싶다면 영냥이에게"
+      "askYeongnyangi": "질문 하나만 깊게 묻고 싶다면 영냥이에게"
     },
     "neoEducation": {
       "alt": "별빛 도서관에서 책을 펼치는 인간형 네오",
@@ -2726,7 +2726,7 @@
       }
     },
     "gk": {
-      "heroLead": "생일만 알려 주면, 연이가 내 운세를 쉽고 재밌게 풀어줘요.",
+      "heroLead": "생일만 알려 주면 연이가 사주부터 오늘 운세까지 차근차근 풀어 줘요.",
       "heroCta": "무료로 내 사주 보기",
       "catsTitle": "카테고리로 찾기",
       "cat": {
@@ -2750,8 +2750,8 @@
       },
       "seeAll": "전체 보기",
       "todayKicker": "오늘",
-      "startTitle": "무료로 바로 시작",
-      "startDesc": "오늘 운세와 여섯 가지 점, 먼저 무료로 봐요",
+      "startTitle": "무료로 먼저",
+      "startDesc": "오늘 운세·만세력·타로처럼 돈 내지 않고 보는 운세예요",
       "questionsTitle": "이런 게 궁금해요",
       "featuredDesc": "연이와 마스터들이 한 권의 책처럼 꼼꼼히 풀어줘요",
       "mineTitle": "내 공간",

@@ -89,7 +89,7 @@ const concernComparison = homeDocument.querySelector('#cdAllFortunesRoot .yh-mor
 assert.deepEqual([...concernComparison.matchAll(/data-cd-signature-id="([^"]+)"/g)].map(match => match[1]), ['fortune-chat', 'yeongnyangi-question']);
 assert.doesNotMatch(signatureSection + concernComparison,/data-sig-next|data-sig-pause/,'comparison does not move automatically');
 const featured = [...homeDocument.querySelectorAll('.yh-featured-grid [data-picker-featured] > a.gk-card')];
-assert.deepEqual(featured.map(link => link.dataset.cdServiceId), ['new-year-ai','love-secret-ai','heukwol','life-book-ai']);
+assert.deepEqual(featured.map(link => link.dataset.cdServiceId), ['love-secret-ai','new-year-ai','life-book-ai','heukwol']);
 // 기본 여섯 체계의 웹툰 안내는 9번 '이야기' 섹션의 표준 카드 레일이다(예전 덱 '운세별' 카드).
 const basic = homeDocument.querySelector(".gk-home-stories");
 const registryEntries = JSON.parse(read("lib/marketing/yehwa-home.generated.json"));

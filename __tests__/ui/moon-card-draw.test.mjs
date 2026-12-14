@@ -71,6 +71,7 @@ test('picking a card spins it, dives into its art and moves on within 0.7s', t =
   assert.deepEqual(f.navigations, []);
   f.advance(DRAW_TIMING.dive);
   assert.deepEqual(f.navigations, ['/ggulggul/']);
+  assert.equal(f.win.sessionStorage.getItem('cd-draw-arrival'), 'ggulggul', 'the garden plays its petal landing only after this dive');
   assert.ok(DRAW_TIMING.spin + DRAW_TIMING.dive <= 700, 'tap to navigation stays within 0.7s');
   f.click(f.yn);
   f.advance(5000);
@@ -96,6 +97,7 @@ test('reduced motion skips the spin and dive and moves on at the tap', t => {
   f.click(f.yeoni);
   assert.deepEqual(f.navigations, ['/ggulggul/']);
   assert.equal(f.portal.hasAttribute('data-side'), false, 'no covering layer is drawn');
+  assert.equal(f.win.sessionStorage.getItem('cd-draw-arrival'), null, 'no dive, so no arrival petals');
   assert.equal(f.events.at(-1).side, 'ggulggul');
 });
 
