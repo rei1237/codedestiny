@@ -42,7 +42,8 @@ const request=async(chapter)=>{
 const sent=r=>[r.system,r.domainRules,JSON.stringify(r.calculatedData),JSON.stringify(r.outputSchema),r.promptVersion,r.maxOutputTokens].join('\0');
 
 // 정확도 계층 작업 시작 전(2026-12-03, base 3f39c07c41) 실측 기준값.
-const BASELINE={manifests:'d2159aba30d02b26ffe28911563de53a607f618cab90fbcbb361cbf6a46b5749',prompts:'abf21790a5c9beb0f582e855a7fa6c59c4f39455a92922141c4ea9712495ff16'};
+// 2026-12-15 consultation-voice 2.1 의도 변경으로 갱신: 페르소나·면책 지시 정리, 확장 장 지시문의 면책 문구 제거, 예방 장 "나를 돕는 조건" 제목.
+const BASELINE={manifests:'8cc998940a484af261a089fddb7a1fdfafba1983941ee423d5a6995a6259e14f',prompts:'a02affc0a863dd31d1156f921e82b2063d1e06b36efbcd1fd77199c2ed0b9ff4'};
 
 test('flag off: every fusion manifest and fusion_all prompt stay byte-identical',async()=>{
  const manifests=fusion.map(p=>[p.id,m.lifeConsultationManifest(p,m.fusionPremiumManifest(p),{})]);

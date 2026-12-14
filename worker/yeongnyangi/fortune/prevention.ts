@@ -67,7 +67,7 @@ const sections:Pick<ReadingSectionSpec,'id'|'title'|'role'|'instruction'>[]=[
  {id:'conditions',title:'기회와 부담이 갈리는 조건',role:'interpretation',instruction:'선정한 주의점마다 활력·기회로 쓰일 조건과 갈등·부담으로 커질 조건을 비교한다. 근거가 있는 기간만 연결한다. 끌림과 안정성은 다르다.'},
  {id:'signals',title:'생활에서 알아차릴 신호',role:'interpretation',instruction:'선정한 주의점마다 사용자가 실제 생활에서 확인할 신호를 구체적으로 제시하되 이미 겪었다고 단정하지 않는다.'},
  {id:'action',title:'피할 행동과 대신 할 선택',role:'action',instruction:'선정한 주의점마다 피할 행동과 대신 할 행동을 짝지어 제시한다. 단순히 조심하라고 끝내지 않는다. 관계 속도·합의·책임 범위 등 해당 질문의 행동으로 풀어쓴다.'},
- {id:'limits',title:'나를 돕는 조건과 해석의 여지',role:'interpretation',instruction:'실제 근거에 있는 완충 요인과 판단의 불확실성을 밝힌다. 도움이 되는 구조도 사건 회피를 보장하지 않는다.'},
+ {id:'limits',title:'나를 돕는 조건',role:'interpretation',instruction:'실제 근거에 있는 완충 요인과 그것을 살리는 방법을 구체적으로 쓴다. 도움이 되는 구조도 사건 회피를 보장하지 않는다.'},
 ];
 // Only prepare() invokes this: saved chapter IDs, counts and contexts are never migrated.
 export function withPreventionReading(manifest:ChapterSpec[],analysis:MasterAnalysis,tier:PackageId):ChapterSpec[] {

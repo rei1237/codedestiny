@@ -94,7 +94,7 @@ test('all 28 catalog products share the explicit one-chapter identity and comple
   assert.equal(JSON.parse(sent.domainRules).completionContract.chapterId,chapter.id);
   const counsel=JSON.parse(sent.domainRules).readerCounsel;
   assert.match(counsel.numbers,/내부 점수/);
-  assert.match(counsel.counseling,/조건부로 공감/);
+  assert.match(counsel.counseling,/부담에 공감한 뒤/);
   assert.match(counsel.opening,p.systems.every(domain=>domain==='tarot')?/타고난 성격을 지어내지 않는다/:/신청한 주제와 구체적인 질문/);
   seen.add(p.id);
  }

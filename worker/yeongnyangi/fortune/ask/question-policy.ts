@@ -134,7 +134,7 @@ export function questionManifest(domain:DomainId,fish:QuestionFish,d:QuestionDec
   sections:step.sections.map(x=>section(x.id,x.title,x.instruction+(step.timing?` 이 체계의 시기 단위는 ${timingUnits[domain]}이다.`:'')))});
  const groups:Group[]=[
   {title:basics.title,role:'foundation',theme:'self',weight:1.1,sections:[section('nature',tarot?'지금의 태도와 마음':'타고난 성향과 나를 움직이는 기질',natureOverview(domain)),
-   section('empathy','이 고민이 마음에 남는 이유','성향과 현재 고민의 연결을 구체적으로 설명하고 사용자가 느꼈을 법한 어려움은 가능성으로 공감한다. 입력되지 않은 과거 경험을 실제 사실처럼 만들지 않는다.'),
+   section('empathy','이 고민이 마음에 남는 이유','성향과 현재 고민의 연결을 구체적으로 설명하고 사용자가 느꼈을 법한 어려움에 구체적으로 공감한다. 입력되지 않은 과거 경험을 실제 사실처럼 만들지 않는다.'),
    section('current-flow',tarot?'지금 흐르는 마음의 방향':'지금 지나고 있는 운의 흐름',currentFlowGuide[domain])]},
   {title:'나의 강점과 부담이 되는 순간',role:'foundation',theme:'self',weight:1,sections:[section('strength','살려 쓸 수 있는 강점','실제 근거에서 읽히는 장점을 생활 속 활용 방식과 함께 설명한다.'),section('shadow','강점의 그림자와 조정할 점','같은 성향이 과하거나 위축될 때 생길 부담과 약점을 비난 없이 설명하고 조정 방법을 제시한다.')]},
   {title:title+' · '+editorial.answer,role:'answer',theme:editorial.theme,weight:1.1,sections:[meaning]},
@@ -152,7 +152,7 @@ export function questionManifest(domain:DomainId,fish:QuestionFish,d:QuestionDec
   compositeSub(4),
   compositeGroup('실행 로드맵','roadmap','고민별 실행 로드맵','고민별 다음 행동을 우선순위 순서로 이어 하나의 흐름으로 정리한다. 앞 장의 설명을 반복하지 않는다.')];
  if(tarot){
-  const cards=[...spread!.positions].sort((a,b)=>a.readOrder-b.readOrder).map((p,i)=>section(i===0?'evidence':'position-'+p.id,p.label,`${p.id}: ${p.question} ${p.role} 저장된 카드 이름과 정역방향을 먼저 밝힌다. 그림의 핵심 상징과 일반적인 의미를 쉬운 말로 설명한 뒤, 이 자리에서 그 의미가 어떻게 달라지는지 해석한다. 사용자의 질문·기간·현재 상황에 적용하고 강점과 주의점, 구체적인 행동을 연결한다. 다른 자리에 나온 카드와의 연결을 설명하되 같은 설명을 반복하지 않는다. 카드 이름과 짧은 결론만 나열하지 않는다.`));
+  const cards=[...spread!.positions].sort((a,b)=>a.readOrder-b.readOrder).map((p,i)=>section(i===0?'evidence':'position-'+p.id,p.label,`${p.id}: ${p.question} ${p.role} 저장된 카드 이름과 정역방향을 먼저 밝힌다. 그림의 핵심 상징과 기본 뜻을 쉬운 말로 설명하고, 정방향과 역방향일 때 뜻이 어떻게 갈리며 지금 나온 방향이 무엇을 말하는지 짚은 뒤, 이 자리에서 그 의미가 어떻게 달라지는지 해석한다. 사용자의 질문·기간·현재 상황에 적용하고 강점과 주의점, 구체적인 행동을 연결한다. 다른 자리에 나온 카드와의 연결을 설명하되 같은 설명을 반복하지 않는다. 카드 이름과 짧은 결론만 나열하지 않는다.`));
   // Cards keep their weight: about two positions per chapter, leaving at least one slot for opportunity.
   const size=Math.ceil(cards.length/Math.max(1,Math.min(Math.ceil(cards.length/2),slots-1)));
   for(let i=0;i<cards.length;i+=size){const part=cards.slice(i,i+size);middle.push({title:part.map(x=>x.title).join(' · '),role:'question',theme:editorial.theme,weight:part.length/2,sections:part});}

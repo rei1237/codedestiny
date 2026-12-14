@@ -6,7 +6,8 @@ import { classifyHedgeSentence, createHedgeScrubber, scrubHedges, splitSentences
 
 test('the request-quoted hedge sentences are all classified as generic hedges', () => {
   for (const sentence of ['이 풀이는 운명을 단정하지 않습니다.', '명식만으로는 성격을 단정할 수 없어요.', '참고 자료일 뿐이에요.', '은유적 지표일 뿐입니다.',
-    '미래 사건을 예측하지 않습니다.', '참고로만 봐 줘.', '결과를 확정하지 않습니다.', '이건 예언이 아니라 흐름을 읽는 거야.', '재미로 보는 풀이예요.', '후보 상태인 직업이 둘 있어요.']) {
+    '미래 사건을 예측하지 않습니다.', '참고로만 봐 줘.', '결과를 확정하지 않습니다.', '이건 예언이 아니라 흐름을 읽는 거야.', '재미로 보는 풀이예요.', '후보 상태인 직업이 둘 있어요.',
+    '카드는 확정된 미래를 보여 주지 않아요.', '타로는 정해진 답을 알려 주지는 않아.']) {
     assert.equal(classifyHedgeSentence(sentence)?.kind, 'generic', sentence);
   }
 });

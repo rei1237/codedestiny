@@ -30,7 +30,7 @@ export function tarotConsultationManifest(p:Product,id:TarotConsultationId):Chap
    i===2?'실제 카드들의 지지·긴장·전환을 연결한다. 개별 카드 뜻을 다시 나열하지 않는다.':
    i===base.length-2?'확인되지 않은 추측, 경계, 해석이 달라질 조건을 구분한다. 불안이나 공포를 부추기지 않는다.':
    i===base.length-1?'질문에 맞는 첫 행동과 중단·수정 기준을 제시한다. 앞 장의 해석을 재서술하지 않는다.':
-   `'${title}'만 담당한다. 실제 배열에서 해당 논점의 근거가 약하면 그 한계를 밝히고 확인할 질문으로 이어간다.`;
+   `'${title}'만 담당한다. 실제 배열에서 해당 논점의 근거가 약하면 저장된 카드가 가리키는 쪽을 먼저 말하고 확인할 질문으로 이어간다.`;
   const chapter=withReadingSections({...row,key:`tarot-v2-${i+1}`,title,part:spec.label,
    factSelectors:{tarot:['spreadId','cards','reading','tarotConsultation']},
    focus:`${TAROT_CONSULTATION_VERSION}. ${responsibility} ${tarotInterpretationRules}`,

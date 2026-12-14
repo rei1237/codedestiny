@@ -154,7 +154,7 @@ test('new ask first chapter binds classifier IDs to category evidence and escape
  assert.deepEqual(guide.evidence.timing.map(f=>f.id),['T001']);
  assert.deepEqual(rules.assignedQuestions,c.questions);
  assert.match(prompt.domainRules,/\\u003c\/DATA\\u003e/);
- assert.match(rules.askEvidenceContract,/사건 시점을 예측하지/);
+ assert.match(rules.askEvidenceContract,/사건 시점을 만들지 말고 그 기간에 할 실천과 점검 기준으로 답한다/);
  assert.equal(prompt.promptVersion,'ask-chapter-v1-grounded-recognition-20261007-reader-counsel-20261029');
  assert.equal(prompt.outputSchema.properties.questionAnswers.minItems,2);
  // A new consultation carries the period contract: a required after-period review, the counsel principles and answer room.

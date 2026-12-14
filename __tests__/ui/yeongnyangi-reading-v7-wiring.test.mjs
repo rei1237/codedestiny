@@ -155,7 +155,8 @@ test('concise evidence-language contract bounds traits, tarot and unsupported pe
  const common=m.conciseReadingPrompt(chapter,{domains:['saju'],questionCount:8}).conciseReading;
  assert.equal(common.contractVersion,'concise-evidence-language-20260930-r2');
  assert.match(common.personalBasis,/알려주지 않은 현재 습관/);
- assert.match(common.honesty,/조건에 따라 확인할 가설/);
+ assert.match(common.honesty,/어떤 조건에서 강점이 되고 어떤 조건에서 약점이 되는지/);
+ assert.doesNotMatch(common.honesty,/가설|불확실성/);
  assert.match(common.questionPriority,/기간 근거가 없으면/);
  assert.match(common.questionPriority,/실천·관찰 기간으로만/);
  const tarot=m.conciseReadingPrompt(chapter,{domains:['tarot'],questionCount:8}).conciseReading;

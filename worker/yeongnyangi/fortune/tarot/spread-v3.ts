@@ -131,6 +131,10 @@ const purposeTitles:Record<string,string[]>={
 };
 const scaled=(row:any,f:number)=>({...row,minimumChars:Math.ceil((row.minimumChars||0)*f),targetChars:(row.targetChars||[0,0]).map((n:number)=>Math.ceil(n*f))});
 
+// 2026-12-15 consultation-voice: each drawn card is read in four steps, and the conditions chapter names the
+// conditions instead of a limitation note. New purchases only: stored manifests keep their own instructions.
+export const YEONGNYANGI_CARD_READING='이 자리에 저장된 카드 이름과 정역방향을 먼저 밝힌 뒤 ① 카드 그림의 핵심 상징과 기본 뜻 ② 정방향과 역방향일 때 뜻이 어떻게 갈리고 지금 나온 방향이 무엇을 말하는지 ③ 이 자리가 묻는 것에 비춘 의미 ④ 사용자의 질문과 지금 상황에 주는 답을 차례로 자세히 풀고, 앞뒤 자리 카드와 어떻게 이어지는지 엮는다.';
+const YEONGNYANGI_TAROT_CONDITIONS='현재 흐름이 어떤 조건에서 풀리고 어떤 조건에서 꼬이는지 저장된 카드를 근거로 분명하게 나눠 말한다. 불안이나 공포를 부추기지 않는다.';
 /** Chapter plan from the stored spread: ① answer ② positions ③ links ④ conditions ⑤ actions, plus purpose chapters. */
 export function tarotSpreadManifest(p:Product,spread:Spread):ChapterSpec[]{
  let base:any[]=readingManifestV6(p,manifestTopics[spread.topic]||'general','personal');
@@ -150,10 +154,10 @@ export function tarotSpreadManifest(p:Product,spread:Spread):ChapterSpec[]{
   const responsibility=i===0?TAROT_PART_ROLES.answer:
    i===1?`모든 자리를 읽는 순서대로 빠짐없이 읽는다: ${positionLine.join(' / ')}. 각 자리에 저장된 카드만 배정한다.`:
    i===2?(spread.cardCount===1?TAROT_PART_ROLES.singleLinks:TAROT_PART_ROLES.links):
-   i===last-1?TAROT_PART_ROLES.conditions:
+   i===last-1?YEONGNYANGI_TAROT_CONDITIONS:
    i===last?TAROT_PART_ROLES.actions:
    spread.purpose==='compare'&&i===3?TAROT_PART_ROLES.compare:
-   `'${title}'만 담당한다. 실제 배열에서 이 논점의 근거가 약하면 한계를 밝히고 확인할 질문으로 잇는다.`;
+   `'${title}'만 담당한다. 실제 배열에서 이 논점의 근거가 약하면 저장된 카드가 가리키는 쪽을 먼저 말하고 확인할 질문으로 잇는다.`;
   const chapter=withReadingSections({...row,key:`tarot-v3-${i+1}`,title,part:spread.title,
    factSelectors:{tarot:['spreadId','cards','reading','tarotConsultation']},
    focus:`${TAROT_SPREAD_VERSION}. ${responsibility}`,
@@ -163,7 +167,7 @@ export function tarotSpreadManifest(p:Product,spread:Spread):ChapterSpec[]{
    const sections=chapter.sections!,interpret=sections.filter(s=>s.role==='interpretation');
    const min=interpret.reduce((n,s)=>n+s.minimumChars,0),low=interpret.reduce((n,s)=>n+s.targetChars[0],0),high=interpret.reduce((n,s)=>n+s.targetChars[1],0);
    chapter.sections=[...positions.map((position,j)=>({id:j===0?'evidence':`position-${position.id}`,title:position.label,role:'interpretation' as const,
-    instruction:`${position.id}: ${position.question} ${position.role} 이 자리에 저장된 카드의 상징·정역방향을 이 자리의 질문과 사용자의 질문에 연결한다.`,
+    instruction:`${position.id}: ${position.question} ${position.role} ${YEONGNYANGI_CARD_READING}`,
     minimumChars:Math.ceil(min/positions.length),targetChars:[Math.ceil(low/positions.length),Math.ceil(high/positions.length)] as [number,number]})),...sections.filter(s=>s.role!=='interpretation')];
   }
   return chapter;

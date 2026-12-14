@@ -155,7 +155,8 @@ const ownsAnswers=(body:ChapterBody)=>(body.questionAnswers||[]).some(a=>typeof 
 // ── Timing ───────────────────────────────────────────────────────────────
 const PREDICTION=/가능성이\s*(?:크|높)|찾아올|일어날|이루어질|열릴|풀릴|올\s*거|생길\s*거/u;
 const TAROT_TIMING_DENIAL=/확정하지\s*않|보장하지\s*않|단정하지\s*않|정해\s*주지\s*않|알려\s*주지\s*않|말해\s*주지\s*않/u;
-const TIMING_LIMIT=['타로는 시기를 정해 주지 않아. 이 카드들은 질문한 기간에 무엇을 살필지를 보여 줄 뿐이야.','타로는 시기를 정해 주지 않아요. 이 카드들은 질문한 기간에 무엇을 살필지를 보여 줄 뿐이에요.'];
+// 2026-12-15 consultation-voice: a timing field emptied by the card-only rule gets a practice sentence, not a disclaimer.
+const TIMING_ACTION=['질문한 기간에는 카드가 짚어 준 한 가지를 먼저 해 보고, 그 반응을 보며 다음 걸음을 정해 봐.','질문한 기간에는 카드가 짚어 준 한 가지를 먼저 해 보고, 그 반응을 보며 다음 걸음을 정해 보세요.'];
 /** Cards only, no requested period: a sentence may name a period but cannot say it is favourable or that something happens then. */
 function cardOnlyTiming(input:TarotDisciplineInput,context:DomainContext){
  const keys=Object.entries(input.analysis.contexts).filter(([,value])=>value).map(([key])=>key);
@@ -193,7 +194,7 @@ export function tarotCardListing(body:ChapterBody,context:DomainContext,chapter:
 
 // ── Exports ──────────────────────────────────────────────────────────────
 export const TAROT_VERDICT_RULE='첫 장에서 답한 질문의 결론(fixedConclusions)을 뒤집지 않는다. 다른 쪽이 더 낫다고 쓰지 않고, 다른 쪽의 장점은 "~면에서는", "만약 ~라면"처럼 측면이나 조건으로만 쓴다.';
-export const TAROT_TIMING_RULE='타로 카드는 시기를 정해 주지 않는다. 질문에 나온 기간은 그대로 부를 수 있지만 특정 연도·반기·분기·월이 유리하거나 불리하다고, 그때 일이 일어날 가능성이 크다고 쓰지 않는다. questionAnswers의 timing에는 그 기간에 카드가 살피라고 하는 점만 쓴다.';
+export const TAROT_TIMING_RULE='질문에 나온 기간은 그대로 부를 수 있지만 카드로 특정 연도·반기·분기·월이 유리하거나 불리하다고, 그때 일이 일어날 가능성이 크다고 쓰지 않는다. questionAnswers의 timing에는 그 기간에 카드가 권하는 실천과 살필 신호를 쓴다. \'타로는 시기를 정해 주지 않는다\' 같은 해명 문장은 쓰지 않는다.';
 export const TAROT_POSITION_RULE='각 자리에는 savedCardsOnly에서 그 자리(positionKey·positionLabel)에 저장된 카드만 배정한다. 다른 자리의 카드를 이 자리의 카드로 쓰지 않는다.';
 
 /** Deterministic fixes for a Korean tarot chapter. counts names what changed, for the delivery log. */
@@ -220,7 +221,7 @@ export function correctTarotChapter(body:ChapterBody,input:TarotDisciplineInput)
   if(timing){
    const kept=filterSentences(value,claimsTiming);
    counts.timing+=kept.dropped;value=kept.text;
-   if(kept.residual&&((field==='answer.timing'&&!input.persona)||(input.chapter.questionPolicy&&input.analysis.consultation?.questionDecision))){counts.timing++;value=TIMING_LIMIT[polite?1:0];}
+   if(kept.residual&&((field==='answer.timing'&&!input.persona)||(input.chapter.questionPolicy&&input.analysis.consultation?.questionDecision))){counts.timing++;value=TIMING_ACTION[polite?1:0];}
   }
   return value;
  });

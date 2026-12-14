@@ -37,7 +37,7 @@ test('local recovery removes reworded copies while keeping the distinct answer a
 });
 
 test('recovered long prose is split for reading without truncating its content',()=>{
- const long=Array.from({length:8},(_,i)=>`${i+1}번째로 확인할 것은 기대와 실제 반응의 차이입니다. 질문에 필요한 기록을 한 가지씩 살펴보고 아직 모르는 부분은 단정하지 않은 채 다음 행동의 기준으로 남겨 두세요.`).join(' ');
+ const long=Array.from({length:8},(_,i)=>`${i+1}번째로 확인할 것은 기대와 실제 반응의 차이입니다. 질문에 필요한 기록을 한 가지씩 살펴보고 아직 모르는 부분은 메모해 두고 다음 행동의 기준으로 남겨 두세요.`).join(' '); // no disclaimer: the voice scrub (2026-12-15) would remove it
  assert.ok(Array.from(long).length>500);
  const result=deliverChapter({...body,blocks:[{id:'one',title:'확인할 신호',paragraphs:[long]}]},input);
  assert.ok(result.blocks[0].paragraphs.length>1);

@@ -80,10 +80,10 @@ test('a card-only chapter cannot assert when something will happen; the requeste
  const out=yn.correctChapterProse(ch,input(answerChapter));
  assert.deepEqual(paragraphs(out),['내년 상반기 이직을 고민하는 너에게 이 카드는 준비를 먼저 말해.']);
  assert.equal(out.questionAnswers[0].timing,'타로 카드는 특정 시점의 운세를 확정하지 않아.');
- // A timing answer that is only a period claim is replaced with the card limit in the order's voice.
+ // A timing answer that is only a period claim is replaced with a practice sentence in the order's voice (2026-12-15: no disclaimer).
  const only=body(['컵 식스 카드는 익숙함이야.'],{questionAnswers:[{...T_ANSWER,timing:'내년 상반기에 좋은 기회가 찾아올 가능성이 커.'}]});
- assert.match(yn.correctChapterProse(only,input(answerChapter)).questionAnswers[0].timing,/^타로는 시기를 정해 주지 않아\./);
- assert.match(yn.correctChapterProse(only,input(answerChapter,{voiceStyle:'honorific'})).questionAnswers[0].timing,/않아요\./);
+ assert.match(yn.correctChapterProse(only,input(answerChapter)).questionAnswers[0].timing,/^질문한 기간에는 카드가 짚어 준 한 가지를 먼저 해 보고[^\n]*정해 봐\./);
+ assert.match(yn.correctChapterProse(only,input(answerChapter,{voiceStyle:'honorific'})).questionAnswers[0].timing,/정해 보세요\./);
  const residual=body(['컵 식스 카드는 익숙함이야.'],{summary:'내년 상반기가 이직하기 좋은 시기야.'});
  assert.throws(()=>yn.validateTarotDiscipline(residual,input(answerChapter)),e=>e.code==='TAROT_UNGROUNDED_TIMING');
  assert.match(yn.tarotChapterDiscipline(input(answerChapter)).timingLimit,/시기/);
@@ -97,15 +97,16 @@ test('the prompt names the elder endings and the card name form',()=>{
  assert.equal(yn.tarotChapterDiscipline(input(linksChapter,{locale:'en'})),undefined);
 });
 
-test('a whole answer field with a predicted period becomes a usable limit, even on a period spread',()=>{
+test('a whole answer field with a predicted period becomes a practice sentence, even on a period spread',()=>{
  const ch=body(['컵 식스 카드는 익숙한 관계를 다시 점검하라고 말해.'],{summary:'내년 상반기에 좋은 기회가 찾아올 가능성이 커.',questionAnswers:[{...T_ANSWER,answer:'2027년 상반기에는 새로운 기회가 찾아올 가능성이 커.'}]});
  const questionInput=input({...answerChapter,questionPolicy:'question-consultation-20261007'},{analysis:{question:QUESTION,contexts:{tarot:ctx},consultation:{questionDecision:{}}}});
  const out=yn.correctChapterProse(ch,questionInput);
- assert.match(out.summary,/타로는 시기를 정해 주지 않아/);
- assert.match(out.questionAnswers[0].answer,/질문한 기간에 무엇을 살필지/);
- assert.match(yn.correctChapterProse(ch,{...questionInput,persona:'yeoni'}).summary,/않아요/);
+ assert.match(out.summary,/질문한 기간에는 카드가 짚어 준 한 가지/);
+ assert.match(out.questionAnswers[0].answer,/다음 걸음을 정해 봐/);
+ assert.doesNotMatch(out.summary+out.questionAnswers[0].answer,/시기를 정해 주지 않|보여 줄 뿐/);
+ assert.match(yn.correctChapterProse(ch,{...questionInput,persona:'yeoni'}).summary,/정해 보세요/);
  assert.doesNotThrow(()=>yn.validateTarotDiscipline(out,questionInput));
  const periodContext={...ctx,facts:ctx.facts.map(f=>f.label==='tarotConsultation'?{...f,value:{...f.value,inputs:{...f.value.inputs,period:'next_year'}}}:f)};
  const periodInput={...questionInput,analysis:{...questionInput.analysis,contexts:{tarot:periodContext}}};
- assert.match(yn.correctChapterProse(ch,periodInput).summary,/시기를 정해 주지 않아/);
+ assert.match(yn.correctChapterProse(ch,periodInput).summary,/카드가 짚어 준 한 가지/);
 });

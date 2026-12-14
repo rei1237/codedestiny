@@ -39,8 +39,8 @@ test('opening starts with the inborn-disposition overview, then ties it to the t
  assert.match(opening.opening,/신청한 주제와 구체적인 질문에 연결한다/);
  assert.doesNotMatch(opening.opening,/성격 총론은 쓰지 않는다/);
  assert.match(opening.opening,/재물은.*이직은.*연애는/);
- assert.match(opening.counseling,/선택의 비용·현실 조건·불확실성/);
- assert.match(opening.counseling,/조건부로 공감/);
+ assert.match(opening.counseling,/선택의 비용·현실 조건을 분명히 보는 태도/);
+ assert.match(opening.counseling,/부담에 공감한 뒤/);
  assert.match(opening.counseling,/작은 행동과 선택권/);
  assert.match(later.opening,/전체 성향 분석을 반복하지 않고/);
  assert.match(symbolic.opening,/타고난 성격을 지어내지 않는다/);
@@ -248,7 +248,7 @@ test('astrology question chapters are told up front that a birth chart cannot ra
   await provider.generateChapter({chapter,analysis:{contexts:{[domain]:contexts[domain]},question:'이직할까?',themes:[],signals:[]},previous:[]});
   return request.domainRules;};
  for(const chapter of m.questionManifest('astrology','salmon',decision,undefined,'이직할까?'))
-  assert.match(await sent('astrology',chapter),/출생 차트만으로는 요청 기간 안의 좋은 시기를 특정할 수 없다/,chapter.id);
+  assert.match(await sent('astrology',chapter),/어떤 신호로 점검하고 무엇을 실천할지를 쓴다\. 시기를 특정할 수 없다는 해명 문장은 쓰지 않는다/,chapter.id);
  for(const chapter of m.questionManifest('saju','salmon',decision,undefined,'이직할까?'))
   assert.doesNotMatch(await sent('saju',chapter),/timingLimit/,chapter.id);
 });
