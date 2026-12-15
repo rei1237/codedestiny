@@ -28,13 +28,20 @@ test("paid UI badges do not provide a numeric PriceBadge fallback", () => {
   assert.match(fs.readFileSync(path.join(root, "app/components/FeatureLandingPage.tsx"), "utf8"), /featureKey:\s*paidMeta\?\.featureKey/);
 });
 
-test("love-secret input steps repeat the intro registry price, never while generating, after a result or on Toss", () => {
+test("love-secret input steps show the registry price before input, never while generating, after a result or on Toss", () => {
   const source = fs.readFileSync(path.join(root, "app/love-secret-ai/LoveSecretAiClient.tsx"), "utf8");
   const at = source.indexOf("data-ls-step-price");
   const block = source.slice(source.lastIndexOf("{paymentSurface", at), source.indexOf("</div>", at));
   assert.ok(at > source.indexOf("<GenerationProgress"), "only in the non-busy input branch");
   assert.ok(source.indexOf("<header className=\"mb-6 flex items-start gap-3\">", at) - at < 600, "right above the step header");
-  assert.match(block, /^\{paymentSurface !== "toss" && !resultUrl && \(\s*<div[^>]*data-ls-step-price=""[^>]*>\s*<PriceBadge\s+featureKey="love-secret-ai-consultation"\s+prefix=\{copy\.priceLabelPrefix\}/);
+  // 다른 언어 화면은 단계 카드 안 배지를 그대로 쓴다.
+  assert.match(block, /^\{paymentSurface !== "toss" && !resultUrl && copy !== LOVE_SECRET_CLIENT_COPY\.ko && \(\s*<div[^>]*data-ls-step-price=""[^>]*>\s*<PriceBadge\s+featureKey="love-secret-ai-consultation"\s+prefix=\{copy\.priceLabelPrefix\}/);
+  // D5(카피 덱 #19, 2026-12-15): 한국어 웹은 첫 입력 위, 단계 레일 바로 앞에 가격·이용권 한 줄이 같은 조건으로 선다.
+  const line = source.indexOf('<PurchasePriceLine featureKey="love-secret-ai-consultation"');
+  const rail = source.indexOf("<LoveSecretProgressRail", line);
+  assert.ok(line > 0 && rail > line && rail - line < 400, "price line sits right above the step rail");
+  assert.ok(line < source.indexOf('<form data-moonlit-form=""', line), "and before the first input");
+  assert.match(source.slice(source.lastIndexOf("{", line), line), /^\{!busy && paymentSurface !== "toss" && !resultUrl && copy === LOVE_SECRET_CLIENT_COPY\.ko && $/);
 });
 
 test("targeted mobile cards keep paid registry prices and exact free display metadata", async () => {

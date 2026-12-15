@@ -3,9 +3,10 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import Image from 'next/image';
 import {refreshAuth,useAuthStore} from '@/app/_lib/auth-store';
-import {fetchPaymentEligibility,readSubscriptionSnapshotForUser,runPaidAccessGate,isMobileAppRuntime,type PaymentEligibility} from '@/app/_lib/billing-client';
+import {fetchPaymentEligibility,readSubscriptionSnapshotForUser,runPaidAccessGate,isMobileAppRuntime,isIosAppRuntime,type PaymentEligibility} from '@/app/_lib/billing-client';
 import {usePaidResume} from '@/app/hooks/usePaidResume';
 import {resolveServerFeaturePricing} from '@/lib/payment/server-feature-pricing';
+import {consultationPriceFacts} from '@/lib/payment/consultation-price-facts';
 import {trackEvent} from '@/lib/analytics';
 import {consultationShopPath,readConsultationContext} from '@/app/components/service-packs/consultation-context';
 import {passUpgradeNameForAmount} from '@/lib/payment/pass-fish-coverage.js';
@@ -44,8 +45,11 @@ export default function YeongnyangiCheckout({draft}:{draft:ConsultationCheckoutD
  const feedback=useRef<HTMLParagraphElement>(null);
  useEffect(()=>{if(message&&!busy){feedback.current?.focus({preventScroll:true});feedback.current?.scrollIntoView({block:'center'});}},[message,busy]);
  const pricing=resolveServerFeaturePricing({featureKey:draft.product.cdFeatureKey});
+ // 표시 전용(D5): 이 상담을 열 수 있는 가장 낮은 꿀단지 이름. 실제 이용 가능 여부는 아래 이용 방법과 서버가 판정한다.
+ const passTier=consultationPriceFacts(draft.product.cdFeatureKey)?.passTier;
  const policyHrefs=resolveCheckoutPolicyHrefs('ko');
- const native=isMobileAppRuntime(),quantity=Number(discount);
+ // iOS 앱은 Google Play 문구를 쓰지 않고(R2), 결제창이 이용권 카드를 숨기므로 차감 안내도 두지 않는다.
+ const native=isMobileAppRuntime(),ios=native&&isIosAppRuntime(),quantity=Number(discount);
  const amount=pricing?pricing.amountKRW-quantity*(pricing.amountKRW/pricing.membershipCreditCost):0;
  const validDiscount=Number.isSafeInteger(quantity)&&quantity>=0&&Number.isSafeInteger(amount)&&amount>=1000;
  const buildResume=usePaidResume(YEONGNYANGI_RESULT_RESUME_KIND,args=>openYeongnyangiResultFromResume(args));
@@ -128,6 +132,12 @@ export default function YeongnyangiCheckout({draft}:{draft:ConsultationCheckoutD
    <div className={styles.details}><fieldset disabled={busy} className={styles.inputs}>{draft.children}</fieldset></div>
    <aside className={styles.summary} aria-label="상담과 결제 요약">
     <div className={styles.product}><img src={`/assets/yeongnyangi/fish/${draft.product.fishId}.webp`} width={120} height={54} alt=""/><div><h2>{draft.product.name} · {draft.product.fishName}</h2><p>{draft.chapters}개 챕터로 살펴보는 나의 이야기</p></div></div>
+    {/* D5(카피 덱 #20): 이용 방법을 고르기 전에 가격·이용권·결과 보관을 한 번 더 확인한다. */}
+    <dl className={styles.facts} data-yn-checkout-facts="">
+     <div><dt>가격</dt><dd className={styles.factAmount}>{native?(ios?'앱 결제 화면에서 금액 확인':'Google Play에서 금액 확인'):won(pricing?.amountKRW||draft.product.priceKRW)}</dd></div>
+     {passTier&&!ios&&<div><dt>이용권</dt><dd>{passTier} 이상 이용권이 있으면 남은 한도 안에서 차감돼요</dd></div>}
+     <div><dt>결과 보관</dt><dd>영냥이 보관함에 남아요. 다시 열어도 추가 결제가 없어요.<a href="/yeongnyangi/library/">보관함 보기</a></dd></div>
+    </dl>
     <fieldset className={styles.methods} disabled={busy||checking}><legend>이용 방법</legend>
      {checking?<p role="status">보유 이용권과 월정석 확인 중</p>:!signedIn?<p>로그인하면 보유 이용권을 확인할 수 있어요.</p>:<>
       {current?.error&&<p role="alert">보유 혜택을 모두 확인하지 못했어요. <button type="button" onClick={()=>setRevision(value=>value+1)}>다시 확인하기</button></p>}
@@ -141,7 +151,7 @@ export default function YeongnyangiCheckout({draft}:{draft:ConsultationCheckoutD
      {method==='direct'&&!native&&pricing&&!pricing.monthlyExcluded&&pricing.monthlyCreditMultiplier===1&&<details><summary>월정석으로 일부 할인받기</summary><MoonstoneDiscountBalance signedIn={signedIn} userId={owner} maxDiscountStones={Math.floor((pricing.amountKRW-1000)/(pricing.amountKRW/pricing.membershipCreditCost))} selected={quantity} onUse={setDiscount}/><label>사용할 월정석<input type="number" min={0} step={1} max={Math.floor((pricing.amountKRW-1000)/(pricing.amountKRW/pricing.membershipCreditCost))} value={discount} onChange={event=>setDiscount(event.target.value)}/></label><p>단건 결제 잔액은 1,000원 이상이어야 해요.</p></details>}
     </fieldset>
     <div className={styles.action}><p>{checking?'보유 이용권을 확인하고 있어요.':signedIn&&!draft.ready?draft.hint||'상담 정보를 먼저 확인해 주세요.':deduction}</p><div className={styles.total}><span>추가 결제 금액</span><strong>{checking?'확인 중':method==='direct'?(native?'Google Play':validDiscount?won(amount):'수량 확인 필요'):won(0)}</strong></div><button type="button" className={styles.pay} disabled={busy||checking||signedIn&&(!draft.ready||!selectedValid)} onClick={()=>void pay()}>{busy?'상담 준비 중':checking?'이용권 확인 중':!signedIn?'로그인하고 이어가기':method==='direct'?'결제하고 상담 시작하기':'상담 시작하기'}</button></div>
-    <p className={styles.legal}>결제 전 필요한 정보를 모두 확인해요. 저장된 결과는 영냥이 보관함에서 다시 볼 수 있어요.</p>
+    <p className={styles.legal}>결제 전 필요한 정보를 모두 확인해요.</p>
     <p className={styles.legal}><a href={policyHrefs.terms}>이용약관</a> · <a href={policyHrefs.refund}>환불 안내</a> · <a href={policyHrefs.support}>문의하기</a></p>
     <p ref={feedback} tabIndex={-1} className={styles.feedback} role="status">{message}</p>
     {/* 취소한 상담도 영냥이 보관함에 결제 대기로 남는다 — 다시 볼 곳을 한 줄로 둔다. 게이트 호출은 그대로. */}

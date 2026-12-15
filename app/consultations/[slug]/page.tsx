@@ -10,16 +10,15 @@ import {storyMasters,storyOutcomes} from '../story-masters';
 import { readingComics, readingComicArtRevision, readingComicPanelSize } from '@/lib/brand/reading-comics.mjs';
 import resultSamples from '@/lib/marketing/result-samples.json';
 import {masterProfiles} from '@/components/fortune/master-profiles';
-import {resolveServerFeaturePricing} from '@/lib/payment/server-feature-pricing';
-import {describePassEligibility} from '@/lib/payment/pass-eligibility';
-import {getPaidFeaturePaymentPolicy} from '@/worker/lib/paid-feature-registry.js';
-import {CURRENT_PASS_PLANS} from '@/lib/payment/pass-policy.js';
+import {consultationPriceFacts} from '@/lib/payment/consultation-price-facts';
 import {pageOpenGraph} from '@/lib/seo/page-open-graph';
 import {toCanonicalUrl} from '@/lib/seo/siteSeo';
 import entryStyles from '@/app/_entry/entry-webtoon.module.css';
 import ProductMasterStrip from '@/app/components/ProductMasterStrip';
 import {FLAGSHIP_DETAIL_PREMIUM_ENABLED,FLAGSHIP_PREMIUM_SLUGS} from '@/lib/flagship-premium/flags.mjs';
 import HookCarousel,{type HookSlide} from './HookCarousel';
+import TargetYear from './TargetYear';
+import {defaultNewYearTargetYear} from '@/lib/fortune/new-year-target-year.mjs';
 import '@/styles/fonts-serif.css';
 import styles from './story.module.css';
 import {keepDotRuns} from '@/app/components/keep-dot-runs';
@@ -27,8 +26,6 @@ type Props={params:Promise<{slug:string}>};
 type Sample={id:string;guide?:{examples:{title:string;text:string}[]}};
 const webtoons: Record<string, (typeof readingComics)[keyof typeof readingComics]> = readingComics;
 const profiles = masterProfiles as unknown as Record<string,{name:string;role:string;portrait:string;portraitSrcSet?:string}>;
-const passPlans = CURRENT_PASS_PLANS as unknown as Record<string,{name:string}>;
-const won=(amount:number)=>`${new Intl.NumberFormat('ko-KR').format(amount)}원`;
 export function generateStaticParams(){return Object.keys(consultationStories).map(slug=>({slug}));}
 export async function generateMetadata({params}:Props):Promise<Metadata>{
  const {slug}=await params;
@@ -42,16 +39,6 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
   openGraph:{...pageOpenGraph(canonical),title,description:webtoon.summary,images},
   twitter:{card:'summary_large_image',title,description:webtoon.summary,images},
  };
-}
-
-/** 가격·이용권 문구는 결제와 같은 등록소에서 읽는다(숫자를 적지 않는다). 모르면 null 이라 문구를 그리지 않는다. */
-function priceFacts(featureKey:string){
- const pricing=resolveServerFeaturePricing({featureKey});
- if(!pricing||!(pricing.amountKRW>0))return null;
- // 서버 결제 정책에 이용권(PASS·FAMILY)이 없으면 이용권 줄을 그리지 않는다(fail-closed).
- const methods:string[]=getPaidFeaturePaymentPolicy(featureKey)?.allowedPaymentMethods||[];
- const tier=pricing.passExcluded||!methods.some(method=>method==='PASS'||method==='FAMILY')?null:pricing.familyPassOnly?'family':describePassEligibility(pricing.amountKRW,null,'ko').minimumTier;
- return {price:won(pricing.amountKRW),passTier:tier?passPlans[tier]?.name??null:null};
 }
 
 /** 공개 결과 예시(/love-secret-ai/ 에 이미 보이는 가상 프로필 예시)만 쓴다. 유료 결과 원문은 DOM 에 넣지 않는다. */
@@ -73,7 +60,8 @@ export default async function ConsultationStory({params}:Props){
  // 밝은 테마는 main 바깥(넓은 화면 양옆·동의 배너가 띄운 아래 여백)도 같은 종이색이어야 한다. 키·값은 이 저장소 데이터뿐이다.
  const themeCanvas=theme&&/^[a-z0-9-]+$/.test(detail?.theme||'')?`html:has(main[data-detail-theme=${detail?.theme}]),html:has(main[data-detail-theme=${detail?.theme}]) body{background:${theme.paper}}`:'';
  const themeVars=theme?Object.fromEntries(Object.entries(theme).filter(([key])=>key!=='scheme').map(([key,value])=>['--dt-'+key.replace(/[A-Z]/g,c=>'-'+c.toLowerCase()),value])):undefined;
- const facts=detail?priceFacts(service.featureKey):null;
+ // 가격·이용권 문구는 결제와 같은 등록소에서 읽는다(숫자를 적지 않는다). 서비스 시작 화면과 같은 함수이고, 모르면 null 이라 문구를 그리지 않는다.
+ const facts=detail?consultationPriceFacts(service.featureKey):null;
  const masters=storyMasters[slug]||[];
  const slides:HookSlide[]=detail?.hook?.length
   ?detail.hook.map(cut=>({src:cut.src,alt:cut.alt,bubbles:cut.bubbles,...readingComicPanelSize}))
@@ -96,7 +84,8 @@ export default async function ConsultationStory({params}:Props){
     {webtoon.panels.map(panel=><p key={panel.text}><strong>{panel.speaker}</strong> {panel.text}</p>)}
    </details>}
    <header className={styles.hookHead}>
-    <h1 id="detail-title">{detail?.headline||webtoon.title}</h1>
+    {/* {targetYear}(신년운세)는 시작 화면 기본 연도와 같은 함수로 채운다. 빌드 연도로 그리고 하이드레이션 뒤 다시 잰다. */}
+    <h1 id="detail-title">{detail?.headline?.includes('{targetYear}')?detail.headline.split('{targetYear}').map((part,index)=>index?<span key={index}><TargetYear initial={defaultNewYearTargetYear()}/>{part}</span>:part):detail?.headline||webtoon.title}</h1>
     <p className={styles.byline}>{detail?byline:`${service.name} · 서비스 이용 안내 웹툰`}</p>
     {!detail&&<p className={styles.lead}>{webtoon.summary}</p>}
     <a href="#detail-receive" className={styles.moreLink}>자세히 보기 <span aria-hidden="true">↓</span></a>

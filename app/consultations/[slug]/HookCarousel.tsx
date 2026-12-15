@@ -73,8 +73,9 @@ export default function HookCarousel({ label, slides, eager = true }: { label: s
         <figure className={styles.figure}>
           <div className={styles.art}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
+            {/* 첫 컷만 높은 우선순위(LCP). 나머지 컷도 곧바로 받되 낮은 우선순위라, 느린 망에서 넘겨도 빈 칸이 보이지 않고 첫 컷을 밀어내지 않는다. */}
             <img src={slide.src} width={slide.width} height={slide.height} alt={slide.alt} decoding="async"
-              loading={i === 0 && eager ? 'eager' : 'lazy'} {...(i === 0 && eager ? { fetchPriority: 'high' as const } : {})} />
+              loading={eager ? 'eager' : 'lazy'} {...(eager ? { fetchPriority: i === 0 ? 'high' as const : 'low' as const } : {})} />
             {slide.bubbles?.map(bubble => <p key={bubble.text} className={bubble.kind === 'chip' ? styles.chip : styles.bubble} data-tail={bubble.tail}
               style={{ left: `${bubble.x}%`, top: `${bubble.y}%`, maxWidth: bubble.w ? `${bubble.w}%` : undefined }}>
               {bubble.speaker && <span className={styles.srOnly}>{bubble.speaker}: </span>}

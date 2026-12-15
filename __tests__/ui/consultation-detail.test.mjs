@@ -37,7 +37,9 @@ test('server markup is a labelled carousel whose slides scroll without JS and re
  assert.equal(track.getAttribute('tabindex'),'0','keyboard can reach the scroll area');
  const slides=[...track.children];
  assert.deepEqual(slides.map(s=>[s.getAttribute('role'),s.getAttribute('aria-roledescription'),s.getAttribute('aria-label')]),[['group','slide','1 / 3'],['group','slide','2 / 3'],['group','slide','3 / 3']]);
- assert.deepEqual(slides.map(s=>s.querySelector('img').getAttribute('loading')),['eager','lazy','lazy']);
+ // 첫 컷은 LCP 라 높은 우선순위, 나머지 컷은 느린 망에서 빈 칸이 보이지 않게 곧바로 받되 낮은 우선순위다.
+ assert.deepEqual(slides.map(s=>s.querySelector('img').getAttribute('loading')),['eager','eager','eager']);
+ assert.deepEqual(slides.map(s=>s.querySelector('img').getAttribute('fetchpriority')),['high','low','low']);
  // 버튼은 JS 전에는 눌러도 아무 일이 없으니 비활성이고, 크기는 44px 이상(CSS)이다.
  for(const sel of ['[data-carousel-prev]','[data-carousel-next]']){const b=root.querySelector(sel);assert.ok(b.hasAttribute('disabled'),sel);assert.ok(b.getAttribute('aria-label'),sel);}
  assert.equal(root.querySelector('[aria-live="polite"]').textContent,'');
@@ -85,7 +87,7 @@ test('love-secret detail uses the copy deck headline, text-free hook art and onl
 
 // 5b(2026-12-15): 신년운세·인생의 책도 같은 템플릿이다. 제목은 카피 덱, 색은 담당 마스터의 세계, 대사는 짧게, 근거는 실제 상품 구성.
 const FLAGSHIP_5B={
- 'new-year':{headline:'2027년, 열두 달을 한 장씩 넘겨 봐요',theme:'neo-moon',readers:['neoNewYear'],review:'new-year',
+ 'new-year':{headline:'{targetYear}년, 열두 달을 한 장씩 넘겨 봐요',theme:'neo-moon',readers:['neoNewYear'],review:'new-year',
   // 받는 것·대사가 기대는 실제 구성: 월별 장과 연도 선택.
   grounds:[['worker/routes/new-year-ai.js','label: "1월~12월 월별 흐름"'],['app/new-year-ai-consultation/NewYearAiClient.tsx','[currentYear, currentYear + 1].map']]},
  'life-book':{headline:'일, 사랑, 돈. 내 인생을 한 권으로 읽어요',theme:'yun-moon',readers:['yunLifeBook'],review:'life-book',
@@ -151,5 +153,23 @@ test('detail themes only point at existing fixed tokens, and every other story k
  const page=readFileSync('app/consultations/[slug]/page.tsx','utf8');
  assert.match(page,/id="story"/,'shelf links to #story keep working');
  assert.match(page,/robots:\{index:false,follow:false\}/);
- assert.match(page,/resolveServerFeaturePricing/);
+ assert.ok(page.includes('consultationPriceFacts(service.featureKey)'),'detail reads the shared price helper');
+ assert.ok(readFileSync('lib/payment/consultation-price-facts.ts','utf8').includes('resolveServerFeaturePricing({ featureKey })'),'which reads the payment registry');
+});
+
+// FAQ 상자 테두리(2026-12-15): 강한 선 토큰을 카드색에 80% 섞은 색이 카드(안)·종이(밖) 양쪽에 3:1 이상이어야 한다.
+test('FAQ border mixes the strong line token and keeps 3:1 against sheet and paper on every flagship theme',()=>{
+ const css=readFileSync('app/consultations/[slug]/story.module.css','utf8');
+ const share=Number(css.match(/\.faq details\{border:1px solid color-mix\(in srgb,var\(--dt-line-strong\) (\d+)%,var\(--dt-sheet\)\)/)?.[1]);
+ assert.ok(share>0,'FAQ border uses the strong line token');
+ const tokens=readFileSync('styles/theme-tokens.css','utf8');
+ const hexOf=ref=>{const name=ref.match(/var\((--cd-[a-z0-9-]+)\)/)[1];const value=tokens.match(new RegExp(name+':\\s*(#[0-9a-f]{6})','i'))?.[1];assert.ok(value,name+' is a hex token');return [1,3,5].map(i=>parseInt(value.slice(i,i+2),16));};
+ const lum=rgb=>rgb.map(c=>{c/=255;return c<=0.03928?c/12.92:((c+0.055)/1.055)**2.4;}).reduce((sum,c,i)=>sum+c*[0.2126,0.7152,0.0722][i],0);
+ const ratio=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((m,n)=>n-m);return (x+0.05)/(y+0.05);};
+ for(const [id,theme] of Object.entries(detailThemes)){
+  const strong=hexOf(theme.lineStrong),sheet=hexOf(theme.sheet),paper=hexOf(theme.paper);
+  const border=strong.map((c,i)=>c*share/100+sheet[i]*(1-share/100));
+  assert.ok(ratio(border,sheet)>=3,`${id} border vs sheet ${ratio(border,sheet).toFixed(2)}`);
+  assert.ok(ratio(border,paper)>=3,`${id} border vs paper ${ratio(border,paper).toFixed(2)}`);
+ }
 });

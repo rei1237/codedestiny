@@ -84,7 +84,8 @@
 .priceLine span{font-size:14px;color:var(--dt-muted);text-wrap:balance}
 .page .passLine{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--dt-line);font-size:14px;color:var(--dt-muted)}
 .faq{display:grid;gap:10px;margin-top:24px}
-.faq details{border:1px solid var(--dt-line);border-radius:var(--cd-r-control,12px);background:var(--dt-sheet)}
+/* 접힌 질문 상자의 테두리는 바탕(종이)·안쪽(카드) 양쪽에 3:1 이상(연이 4.0·네오 5.9·윤달 7.3, 2026-12-15 실측). 강한 선 토큰을 카드색에 80% 섞는다. */
+.faq details{border:1px solid color-mix(in srgb,var(--dt-line-strong) 80%,var(--dt-sheet));border-radius:var(--cd-r-control,12px);background:var(--dt-sheet)}
 .faq summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:12px 16px;cursor:pointer;list-style:none;font-size:16px;font-weight:600;color:var(--dt-ink)}
 .faq summary::-webkit-details-marker{display:none}
 .faq summary::after{content:"";flex:none;width:9px;height:9px;margin-top:-4px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg)}
