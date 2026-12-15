@@ -25,6 +25,18 @@ test('heukwol golden mock run is deterministic and scores v3 against the B0 defe
   assert.ok(v2.evidenceErrors>0&&v3.evidenceErrors===0);
   assert.ok(v2.internalTerms>0&&v3.internalTerms===0);
   assert.equal(v3.monthAnchorOk,12);
+  // 4판(새 세션): 성향 장이 판결 다음에 오고, 실천표 두 장이 표로 남고, 면책·유보 문장이 없다.
+  const v4=customer.runs['v4-clean'];
+  assert.equal(v4.delivered,27);
+  assert.equal(v4.temperamentFirst,true);
+  assert.deepEqual(v4.practiceRows,{weakness:3,'action-plan':12});
+  assert.equal(v4.hedges,0);
+  // 분량은 문단 수로 건다: 초안이 문단 배열로 오면 장마다 정한 수만큼 문단이 남는다.
+  assert.deepEqual([v4.paragraphs.written,v4.paragraphs.shortChapters],[v4.paragraphs.planned,[]]);
+  assert.ok(v4.internalTerms===0&&v4.evidenceErrors===0&&v4.questionEchoChapters===0);
+  assert.equal(v4.monthAnchorOk,12);
+  const mock4=JSON.parse(fs.readFileSync(path.join(a,'customer-v4-mock-report.json'),'utf8'));
+  assert.equal(mock4.deliveryPlanVersion,4);
  }finally{fs.rmSync(a,{recursive:true,force:true});fs.rmSync(b,{recursive:true,force:true});}
 });
 
@@ -40,6 +52,9 @@ test('heukwol golden live path refuses without the bound approval token or env f
   assert.equal(plan.status,0,plan.stderr);
   const {approval}=JSON.parse(plan.stdout);
   assert.match(approval.token,/^[a-f0-9]{16}$/);
+  const {scope,usd}=JSON.parse(plan.stdout);
+  assert.equal(scope.deliveryPlanVersion,4);
+  assert.ok(usd.cap===2&&usd.worstCase<=2&&usd.uncappedCeiling81>usd.worstCase,JSON.stringify(usd));
   const noEnv=run('--live','--out',out,`--approve=${approval.token}`);
   assert.notEqual(noEnv.status,0);
   assert.match(noEnv.stderr,/--env-file/);
