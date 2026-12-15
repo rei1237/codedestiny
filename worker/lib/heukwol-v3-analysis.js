@@ -12,6 +12,8 @@ import { buildNeoBasisPayload } from './neo-operation-room-basis.js';
 import { sihuaLandings, yearStemIndex, yearBranchIndex } from '../../lib/ziwei-derived-facts.js';
 import { buildMinorLimitEntries, resolveSexagenaryBaseYear } from '../../lib/ziwei-minor-limit.js';
 import { sexagenaryYearIndexes, STEM_HANJA, BRANCH_HANJA } from '../../lib/korean-calendar/index.js';
+import { analyzeNatalCore, gyeokgukView } from '../../lib/saju/natal-core/index.mjs';
+import { buildSajuTemperamentProfile } from './saju-temperament.js';
 
 export const HEUKWOL_V3_VERSION = 'heukwol-v3';
 export const HEUKWOL_V3_RISK_FORMULA_VERSION = 'heukwol-v3-risk-3';
@@ -483,7 +485,7 @@ function pickBreather(n, m, sajuSegs, ziweiSegs, cells, alerts) {
  * @param {object} birth heukwolProfileBirth() 결과
  * @param {{env?: object, calculators?: Partial<typeof DEFAULT_CALCULATORS>}} [options] calculators 는 테스트 주입용
  */
-export function buildHeukwolV3Analysis(birth, requestedYear, now = new Date(), { env = {}, calculators = {} } = {}) {
+export function buildHeukwolV3Analysis(birth, requestedYear, now = new Date(), { env = {}, calculators = {}, temperament = false } = {}) {
   const base = buildHeukwolAnalysis(birth, requestedYear, now, { env });
   const calc = { ...DEFAULT_CALCULATORS, ...calculators };
   const b = normalizeBirth(birth);
@@ -512,8 +514,64 @@ export function buildHeukwolV3Analysis(birth, requestedYear, now = new Date(), {
     evidenceChecks: { droppedRelations: dropped },
     unavailable,
     uncertainty: base.uncertainty, limitation: HEUKWOL_V3_LIMITATION, method: HEUKWOL_V3_METHOD,
+    // 4판 새 세션만: 타고난 성향 블록. 3판 분석은 이 키가 없어 근거·묶음·프롬프트가 예전과 같다.
+    ...(temperament ? { temperament: run('temperament', () => buildHeukwolTemperament({ pillars: base.pillars, natal, chart: base.chart, ziweiDecade })) } : {}),
   };
 }
+
+/* ---------------- 4판: 타고난 성향 (2026-12-15 consultation-voice 2.3) ---------------- */
+// 엔진 사실만 담는다: 일간·월령·격국·강약·한난, 여덟 글자 오행, 십성 무리의 발달 상태와 대표 십성의 강점·그림자·조절법,
+// 용신 방향, 자미두수 명궁 주성과 밝기·신궁·생년 사화. 점수·내부 수치는 넣지 않는다.
+const EL_KO = Object.freeze({ wood: '목', fire: '화', earth: '토', metal: '금', water: '수' });
+const EL_HANJA = Object.freeze({ wood: '木', fire: '火', earth: '土', metal: '金', water: '水' });
+const REL_FAMILY = Object.freeze({ self: '비겁', parent: '인성', output: '식상', wealth: '재성', officer: '관성' });
+const SEASON_OF_BRANCH = Object.freeze({ 寅: '봄', 卯: '봄', 辰: '봄', 巳: '여름', 午: '여름', 未: '여름', 申: '가을', 酉: '가을', 戌: '가을', 亥: '겨울', 子: '겨울', 丑: '겨울' });
+const STATE_KO = Object.freeze({ 발달: '발달', 보통: '보통', 잠재: '지장간에만 있음', '겉·지장간에서 미관측': '없음' });
+const elList = list => (list || []).map(e => EL_KO[e]).filter(Boolean);
+export function buildHeukwolTemperament({ pillars = [], natal = {}, chart = null, ziweiDecade = null } = {}) {
+  const by = Object.fromEntries((pillars || []).map(p => [p.label, String(p.pillar || '')]));
+  const gj = label => (by[label]?.length === 2 ? { g: by[label][0], j: by[label][1] } : null);
+  const core = analyzeNatalCore({ y: gj('년주'), m: gj('월주'), d: gj('일주'), h: gj('시주') });
+  if (core.status !== 'ok') throw new Error(`natal core ${core.status}`);
+  const view = gyeokgukView(core);
+  const profile = buildSajuTemperamentProfile({ pillars: { year: by['년주'], month: by['월주'], day: by['일주'], hour: by['시주'] }, strength: { isStrong: core.strength?.isStrong } });
+  const dm = core.dayMaster;
+  const monthBranch = by['월주']?.[1] || '';
+  const families = (profile?.families || []).map(f => ({ family: f.family, state: STATE_KO[f.state] || f.state, monthMain: f.monthMain }));
+  // 대표 십성: 월지 본기 십성을 먼저, 그다음 겉으로 드러난 무리 순으로 무리마다 하나씩(최대 셋).
+  const gods = profile?.tenGods || [];
+  const order = [...(profile?.families || [])].sort((a, b) => (b.monthMain - a.monthMain) || (b.visible - a.visible));
+  const traits = [];
+  for (const f of order) {
+    if (traits.length >= 3 || !f.visible && !f.monthMain) continue;
+    const pick = gods.filter(g => g.family === f.family).sort((a, b) => (b.facts.monthMain - a.facts.monthMain) || (b.facts.visible - a.facts.visible))[0];
+    if (pick) traits.push({ god: pick.god, family: f.family, strength: pick.interpretation.strength, shadow: pick.interpretation.shadow, help: pick.interpretation.action });
+  }
+  const eokbu = core.yongsinMethods?.eokbu, johu = core.yongsinMethods?.johu;
+  const heat = core.climate?.hanNan?.type;
+  const life = chart?.palaces?.find(p => p.name === chart.lifePalace) || chart?.palaces?.find(p => p.name === '명궁');
+  const body = chart?.palaces?.find(p => p.name === chart?.bodyPalace);
+  const starsOf = p => (p?.mainStars || []).map(s => (p.brightness?.[s] ? `${s}(${p.brightness[s]})` : s));
+  return {
+    saju: {
+      dayMaster: `${dm.stem}${EL_HANJA[dm.el] || ''}`, dayMasterKo: `${koOf(dm.stem)}${EL_KO[dm.el] || ''}`, dayElement: EL_KO[dm.el], yinYang: dm.yang ? '양' : '음',
+      monthBranch, season: core.climate?.season || SEASON_OF_BRANCH[monthBranch] || '', monthGod: core.monthStructure?.tenGod || '',
+      gyeokguk: view?.name || core.gyeokguk?.name || '', gyeokgukBasis: core.gyeokguk?.reason || '',
+      strength: core.strength?.isStrong ? '신강' : '신약',
+      monthCommand: REL_FAMILY[core.strength?.evidence?.deukryeong] ? `월령이 ${REL_FAMILY[core.strength.evidence.deukryeong]}` : '',
+      climate: heatKo(heat), elements: { ...(natal?.elements || {}) },
+      families, leading: profile?.leading || [], traits,
+      useful: eokbu?.status === 'ok' ? elList(eokbu.useful) : [],
+      cooling: johu?.status === 'ok' && johu.severity && johu.severity !== 'none' ? elList(johu.useful) : [],
+    },
+    ziwei: life ? {
+      lifePalace: { branch: life.earthlyBranch, mainStars: starsOf(life), assistantStars: life.assistantStars || [], maleficStars: life.maleficStars || [] },
+      bodyPalace: chart.bodyPalace || '', bodyStars: starsOf(body),
+      natalSihua: (ziweiDecade?.natalSihua || []).map(s => `${s.slot} ${s.star}(${s.palaceName})`),
+    } : null,
+  };
+}
+function heatKo(type) { return type === 'hot' ? '뜨거운 편' : type === 'cold' ? '차가운 편' : '한난이 고른 편'; }
 
 /* ---------------- 사람이 읽는 날짜 ---------------- */
 
@@ -600,6 +658,22 @@ export function buildHeukwolV3EvidenceItems(analysis) {
     for (const a of m.mainAlerts) add(a.id, `${m.month}월 ${a.domainTitle} ${a.grade} 신호`, 'month-alert', a);
     if (m.breather) add(m.breather.id, `${m.month}월 숨 돌릴 때(${when(m.breather)})`, 'month-breather', m.breather);
   }
+  // 4판 성향 근거: analysis.temperament 가 있을 때만 맨 뒤에 붙는다(3판 근거 순서·내용은 그대로).
+  const ts = analysis.temperament?.saju, tz = analysis.temperament?.ziwei;
+  if (ts) {
+    const el = Object.entries(ts.elements || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(' · ');
+    add('saju-temperament-daymaster', `일간 ${ts.dayMasterKo}(${ts.dayMaster})`, 'saju-temperament',
+      { 일간: `${ts.dayMasterKo}(${ts.dayMaster})`, 음양: ts.yinYang, 오행: ts.dayElement, 태어난계절: ts.season, 월지: ts.monthBranch, 한난: ts.climate });
+    add('saju-temperament-structure', `${ts.gyeokguk} ${ts.strength}`, 'saju-temperament',
+      { 격국: ts.gyeokguk, 격국근거: ts.gyeokgukBasis, 강약: ts.strength, 월령: ts.monthCommand, 월지십성: ts.monthGod });
+    if (el) add('saju-temperament-elements', '오행 분포', 'saju-temperament', { 여덟글자오행: el });
+    add('saju-temperament-tengods', `십성 ${(ts.leading.length ? ts.leading : [ts.families.find(f => f.monthMain)?.family || '']).filter(Boolean).join('·')}`, 'saju-temperament',
+      { 무리: ts.families.map(f => `${f.family} ${f.state}${f.monthMain ? '(월지 본기)' : ''}`).join(', '),
+        대표십성: ts.traits.map(t => ({ 십성: t.god, 강점: t.strength, 과할때: t.shadow, 도움행동: t.help })) });
+    if (ts.useful.length) add('saju-temperament-useful', `용신 ${ts.useful.join('·')}`, 'saju-temperament',
+      { 힘을보태는기운: ts.useful.join('·'), ...(ts.cooling.length ? { 열기를고르는기운: ts.cooling.join('·') } : {}) });
+  }
+  if (tz?.bodyPalace) add('ziwei-temperament-body', `신궁 ${tz.bodyPalace}`, 'ziwei-temperament', { 신궁: tz.bodyPalace, 주성: tz.bodyStars, 명궁주성: tz.lifePalace.mainStars });
   return items;
 }
 
@@ -625,6 +699,12 @@ export function buildHeukwolV3EvidencePacks(analysis) {
     question: pick([...core, 'saju-natal-pillars', 'ziwei-natal-life']),
     plan: pick(['risk-top', `risk-${year}`, ...kinds('month-alert')]),
   };
+  if (analysis.temperament) {
+    const natalRel = kinds('saju-natal-relation');
+    packs['temperament-saju'] = pick(['saju-natal-pillars', 'saju-temperament-daymaster', 'saju-temperament-structure', 'saju-temperament-elements', 'saju-temperament-tengods', 'saju-temperament-useful', ...natalRel]);
+    packs['temperament-ziwei'] = pick(['ziwei-natal-life', 'ziwei-temperament-body', 'ziwei-natal-sihua', ...kinds('ziwei-palace')]);
+    packs.weakness = pick(['saju-temperament-tengods', 'saju-temperament-structure', 'saju-temperament-useful', 'saju-temperament-elements', ...natalRel, 'ziwei-natal-life', 'ziwei-natal-sihua', ...overlaps.slice(0, 3)]);
+  }
   for (const d of HEUKWOL_V3_DOMAINS) {
     const natalRel = (analysis.sajuDaeun?.natalRelations || []).filter((r) => r.withPillars.some((l) => d.pillars.includes(LABEL_KEY[l]))).map((r) => r.id);
     const alerts = (analysis.monthsV3 || []).flatMap((m) => m.mainAlerts.filter((a) => a.domain === d.id).map((a) => a.id));

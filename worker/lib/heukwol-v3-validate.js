@@ -190,7 +190,12 @@ export function heukwolStarPalaceMismatches(sentence, analysis) {
   for (const m of sentence.matchAll(new RegExp(`(${palaces})(?:의|에\\s*있는|에\\s*앉은|에\\s*자리한|에\\s*놓인|에\\s*든|에는)?\\s*(${STAR_GROUP})`, 'gu'))) check(m[1], m[2], m[0]);
   // '<궁>에 <별> 화기가 들고'(앞에 '운의 중심 자리' 같은 수식): 사화는 그 별이 앉은 궁에 떨어지므로 별의 자리와 맞춘다. 2026-12-05 live3 26장.
   for (const m of sentence.matchAll(new RegExp(`(${palaces})에\\s*(${STAR_GROUP})\\s*화[록권과기]`, 'gu'))) check(m[1], m[2], m[0]);
-  for (const m of sentence.matchAll(new RegExp(`(${STAR_GROUP})(?:이|가|은|는)?\\s*[·]?\\s*(${palaces})(?=에|에서|으로|의|[\\s,.)]|$)`, 'gu'))) check(m[2], m[1], m[0]);
+  for (const m of sentence.matchAll(new RegExp(`(${STAR_GROUP})(?:이|가|은|는)?\\s*[·]?\\s*(${palaces})(?=에|에서|으로|의|[\\s,.)]|$)`, 'gu'))) {
+    // '명궁의 무곡이 재백궁의 염정과 만나면'은 무곡의 자리가 아니라 염정의 자리를 말한다. 그 궁의 별이 바로 뒤에 오면 틀린 짝이 아니다(고치면 사실이 뒤집힌다).
+    const next = sentence.slice(m.index + m[0].length).match(new RegExp(`^의?\\s*(${STAR_GROUP})`, 'u'));
+    if (next && starNames(next[1]).every(s => index.get(m[2])?.has(s))) continue;
+    check(m[2], m[1], m[0]);
+  }
   return out;
 }
 const REL_CHAR = '[자축인묘진사오미신유술해갑을병정무기경임계]';
@@ -283,6 +288,8 @@ const GRADES = ['평이', '주의', '경계', '위험'];
 const DOMAIN_DETECT = [['money', /금전|재물|재정/u], ['love', /연애|애정/u], ['relationships', /인간관계|대인\s*관계|동업/u],
   ['work', /직장|일\s*영역|업무\s*영역|커리어/u], ['health', /건강|안전/u]];
 const monthsIn = s => [...new Set([...String(s).matchAll(/(?<!음력\s?)(?<![\d~])(\d{1,2})월/gu)].map(m => +m[1]).filter(n => n >= 1 && n <= 12))];
+// '6~9월'·'6월부터 9월까지'도 그 달들을 말한 것이다. 프롬프트의 '달의 무게'가 범위로 적혀 있어, 그대로 옮긴 답이 26장 '언제' 검사에서 거절되고 같은 말이 한 번 더 붙었다.
+const monthsSaid = s => [...new Set([...monthsIn(s), ...[...String(s).matchAll(/(\d{1,2})월?\s*(?:[~～–-]|부터)\s*(\d{1,2})월/gu)].flatMap(([, a, b]) => (+a >= 1 && +b <= 12 && +a <= +b ? Array.from({ length: b - a + 1 }, (_, i) => +a + i) : []))])];
 const yearsIn = (s, rs) => [...new Set([...String(s).replace(/20\d\d\s*[~～–-]\s*20\d\d년?/gu, '').matchAll(/(20\d\d)년/gu)].map(m => +m[1]))].filter(y => !rs || (y >= rs.fromYear && y <= rs.toYear));
 const ANNUAL_MARK = /올해|올\s*한\s*해|연간|한\s*해\s*(?:전체|동안)?(?=[가-힣\s])/u;
 /** 문장이 말하는 '영역 + 등급'이 분석값과 다르면 {claimed, expected}. 영역·등급어가 하나씩일 때만 본다. */
@@ -353,7 +360,8 @@ export function fixHeukwolSceneSubject(scene) {
   return out;
 }
 export const HEUKWOL_V3_SCENE_PLACES = Object.freeze(['공유 오피스', '회의실', '카페', '사무실', '거실', '서재', '식탁', '작업실', '로비', '지하철', '버스', '택시', '편의점', '은행', '병원', '헬스장', '공원', '주방', '식당', '차 안', '현관', '엘리베이터', '옥상', '마트', '시장', '약국', '도서관', '복도']);
-export const heukwolScenePlaces = scene => HEUKWOL_V3_SCENE_PLACES.filter(p => String(scene || '').includes(p));
+// '스마트폰'은 마트가 아니다.
+export const heukwolScenePlaces = scene => { const text = String(scene || '').replace(/스마트/gu, ''); return HEUKWOL_V3_SCENE_PLACES.filter(p => text.includes(p)); };
 const sceneDay = scene => { const m = String(scene || '').match(/\d{1,2}월\s*(\d{1,2})일/u); return m ? +m[1] : null; };
 /** 앞 장 장면들과 장소·날짜가 겹치는가. 같은 장소가 앞 장면 둘 이상, 질문 장 장면과 같은 장소, 같은 '일'이 앞 장면 둘 이상. */
 export function heukwolSceneRepeat(scene, previous = [], questionKeys = []) {
@@ -399,6 +407,8 @@ export function heukwolV3MonthWeights(analysis) {
 
 /* ---------- 본체 ---------- */
 const WARNING_CONDITION = /면|때|라면|거든|경우|순간|다면/u;
+// 4판: 성향(temperament)·약점(weakness) 장도 원국만 다룬다. 3판 장에는 이 두 part 가 없어 판정이 예전과 같다.
+export const heukwolNatalPart = part => part === 'natal' || part === 'temperament' || part === 'weakness';
 const STRATEGY_KEYS = ['doNow', 'avoid', 'stopSignal', 'goSignal'];
 const STRATEGY_LABELS = { doNow: '지금 할 일', avoid: '피할 선택', stopSignal: '멈출 신호', goSignal: '갈 신호' };
 export const flattenHeukwolStrategy = plan => STRATEGY_KEYS.filter(k => plan[k]).map(k => `${STRATEGY_LABELS[k]}: ${plan[k]}`).join('\n');
@@ -456,7 +466,8 @@ export function validateHeukwolChapterV3(value, ctx, { relaxed = false, finalAtt
   let warn = splitHeukwolSentences(t.warning);
   if (warn.length > 4) { warn = warn.slice(0, 4); t.warning = joinSentences(warn); note('warning-trim'); }
   if (!t.warning || !t.interpretation) throw soft('HEUKWOL_CHAPTER_INVALID');
-  if (!lenient && (warn.length < 2 || !WARNING_CONDITION.test(t.warning))) throw soft('HEUKWOL_V3_WARNING_SHAPE');
+  // 4판은 조건 표지(~면·~때)를 요구하지 않는다: 흑월은 근거를 짚어 단호하게 말한다(2026-12-15 consultation-voice).
+  if (!lenient && (warn.length < 2 || (ctx.version !== 4 && !WARNING_CONDITION.test(t.warning)))) throw soft('HEUKWOL_V3_WARNING_SHAPE');
   // 5) 멈춤·진행 신호: 둘 다 뒤바뀌면 맞바꾸고(항상), 하나만 어긋나면 엄격 시도에서 다시 쓴다
   const sw = heukwolSignalsSwapped(t.stopSignal, t.goSignal);
   if (sw.stopInverted && sw.goInverted) { [t.stopSignal, t.goSignal] = [t.goSignal, t.stopSignal]; note('signal-swap'); }
@@ -470,7 +481,7 @@ export function validateHeukwolChapterV3(value, ctx, { relaxed = false, finalAtt
     note('unsupported-scrub');
   }
   // 7) 별·궁 짝, 합충형파해 관계
-  const allowedRel = heukwolAllowedRelations(analysis, chapter.part === 'natal');
+  const allowedRel = heukwolAllowedRelations(analysis, heukwolNatalPart(chapter.part));
   for (const k of FIELDS) {
     const out = [];
     for (let s of splitHeukwolSentences(t[k])) {
@@ -543,7 +554,7 @@ export function validateHeukwolChapterV3(value, ctx, { relaxed = false, finalAtt
   }
   // 8-4) '사주와 자미두수가 동시에' 같은 교차 주장은 교차 경보가 있는 해·달에서만(2차 결함 1: 2034·2035 동시 충돌)
   const crossBad = s => heukwolCrossClaimMismatch(s, analysis);
-  if (chapter.part !== 'natal' && BODY_FIELDS.some(k => splitHeukwolSentences(t[k]).some(crossBad))) {
+  if (!heukwolNatalPart(chapter.part) && BODY_FIELDS.some(k => splitHeukwolSentences(t[k]).some(crossBad))) {
     if (!lenient) throw soft('HEUKWOL_V3_CROSS_MISMATCH');
     dropKeeping(crossBad, 'HEUKWOL_V3_CROSS_MISMATCH');
     note('cross-drop');
@@ -592,7 +603,8 @@ export function validateHeukwolChapterV3(value, ctx, { relaxed = false, finalAtt
     }
   }
   // 9-1) 앞 장과 같은 행동(doNow)·같은 장소·같은 날짜 장면은 다시 쓰게 한다. 고칠 방법이 없어 마지막 시도는 통과시킨다(2차 결함 4·9).
-  if (!finalAttempt) {
+  // 4판은 한 번만 다시 쓰게 하고 둘째 시도부터 받는다(원칙 17): 셋째 시도에는 문단 수 스키마가 없어 글이 짧아진다.
+  if (!finalAttempt && !(ctx.version === 4 && lenient)) {
     const prevDo = previous.map(c => c.strategyPlan?.doNow).filter(Boolean);
     if (t.doNow && prevDo.some(p => heukwolJaccard(t.doNow, p, 3) > HEUKWOL_V3_ACTION_SIMILARITY_CAP)) throw soft('HEUKWOL_V3_ACTION_REPEAT');
     if (t.scene && heukwolSceneRepeat(t.scene, previous, chapter.question ? [] : (ctx.questionKeys || HEUKWOL_V3_QUESTION_KEYS))) throw soft('HEUKWOL_V3_SCENE_REPEAT');
@@ -622,7 +634,7 @@ export function validateHeukwolChapterV3(value, ctx, { relaxed = false, finalAtt
     const split = anchor.lunarSplit || [];
     if (split.length > 1 && split.some(s => !all().includes(s.label))) {
       if (!lenient) throw soft('HEUKWOL_V3_LUNAR_SPLIT');
-      appendInterp(`${split.map(s => `${s.label}(${s.from}~${s.to})`).join('과 ')}은 유월의 별과 궁이 달라서 따로 봐야 해요.`);
+      appendInterp(`${split.map(s => `${s.label}(${s.period || `${s.from}~${s.to}`})`).join('과 ')}은 ${ctx.version === 4 ? '별과 궁이 서로' : '유월의 별과 궁이'} 달라서 따로 봐야 해요.`);
       note('lunar-split');
     }
   }
@@ -652,7 +664,7 @@ export function validateHeukwolChapterV3(value, ctx, { relaxed = false, finalAtt
   // 12-1) 질문 답 장은 '언제'를 말한다: 가장 무거운 달과 가벼운 달을 모두 짚는다(2차 결함 10)
   if (chapter.key === 'question-answer') {
     const w = heukwolV3MonthWeights(analysis);
-    const said = monthsIn([...BODY_FIELDS.map(k => t[k]), ...checkpoints].join(' '));
+    const said = monthsSaid([...BODY_FIELDS.map(k => t[k]), ...checkpoints].join(' '));
     const miss = list => list.length && !list.some(n => said.includes(n));
     if (miss(w.heavy) || miss(w.light)) {
       if (!lenient) throw soft('HEUKWOL_V3_ANSWER_WHEN');
