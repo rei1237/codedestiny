@@ -1,0 +1,131 @@
+// 결정적 상담의 표본 조립. 각 render() 는 실제 렌더러를 부르고, 손님 화면에 나오는 글만 장으로 옮긴다.
+// 시각·난수에 흔들리지 않게 입력을 모두 고정한다.
+import { buildIjikReading } from '../../lib/tarot/ijik-reading.mjs';
+import { buildCrystalSoulV3Reading } from '../../lib/tarot/crystal-soul-reading.mjs';
+import { buildFallbackInterpretation, buildNumerologyContext, normalizeCardInput } from '../../lib/tarot/numerology-tarot.mjs';
+import { buildLegacyReadingPayload, interpretTarotReading } from '../../lib/tarot/tarot-interpretation-engine.mjs';
+import { getTarotCardByAnyId } from '../../lib/tarot/tarot-cards.mjs';
+import { buildAuraLetter } from '../../worker/yeoni-beauty/aura.js';
+import { buildSajuSectionHtml } from '../../worker/lib/saju-section/report.js';
+
+const lines = (value) => String(value || '').split(/\n+/).map((line) => line.trim()).filter(Boolean);
+export const drawn = (spec) => spec.map(([id, orientation]) => {
+  const card = getTarotCardByAnyId(id);
+  return { id: card.code, cardId: card.code, code: card.code, nameKr: card.nameKo, nameKo: card.nameKo, nameEn: card.nameEn, orientation };
+});
+const CAREER = [['M08', 'upright'], ['M11', 'reversed'], ['M16', 'upright'], ['M07', 'upright'], ['M09', 'reversed'], ['M14', 'upright'], ['M19', 'upright']];
+
+function ijik({ cards = drawn(CAREER) } = {}) {
+  const blocks = buildIjikReading(cards).reading.split('✦ ').map(lines).filter((block) => block.length > 1);
+  const cardBlocks = blocks.filter((block) => /^카드 \d+ ·/.test(block[0]));
+  const flow = blocks.find((block) => block[0] === '일곱 장의 흐름').slice(1).join(' ');
+  return {
+    question: '지금 회사를 옮겨도 될까요?',
+    chapters: blocks.filter((block) => !cardBlocks.includes(block) && block[0] !== '일곱 장의 흐름')
+      .map((block, index) => ({ role: index ? 'advice' : 'answer', title: block[0], paragraphs: block.slice(1).filter((line) => !/^━+$/.test(line)) })),
+    tarot: {
+      cards: cardBlocks.map((block, index) => ({ name: cards[index].nameKo, orientation: cards[index].orientation, position: block[0].split(' · ')[1], reading: block.slice(2).filter((line) => !/^━+$/.test(line)).join(' ') })),
+      flow,
+    },
+  };
+}
+
+const FIVE = [['M06', 'upright'], ['M14', 'upright'], ['M18', 'reversed'], ['M02', 'upright'], ['M19', 'upright']];
+
+function crystal({ cards = drawn(FIVE), gem = 'amethyst' } = {}) {
+  const { readingData: data } = buildCrystalSoulV3Reading({ gem, cards });
+  return {
+    question: '오늘 마음이 흔들리는 이유가 무엇일까요?',
+    chapters: [{ role: 'answer', title: data.gem_name, paragraphs: [data.synthesis.gem_profile, data.synthesis.gem_message] }],
+    tarot: {
+      cards: data.cards.map((card) => ({ name: card.card_name, orientation: card.orientation, position: card.pos_name, reading: [card.reading, card.gem_reading, card.gem_focus, card.gem_shadow, card.gem_alignment].join(' ') })),
+      flow: data.synthesis.body,
+    },
+  };
+}
+
+const NUMBER_CARDS = [{ id: 1 }, { id: 11 }, { id: 3, orientation: 'reversed' }, { id: 7, orientation: 'reversed' }, { id: 10 }];
+
+function numerology({ cards: picked = NUMBER_CARDS, topic = 'love', birthDate = '1992-04-17' } = {}) {
+  const context = buildNumerologyContext({ birthDate, topic });
+  const cards = normalizeCardInput(picked, topic);
+  const reading = buildFallbackInterpretation({ numerology: context, cards, topic, name: '지우', question: '이 사람과 계속 만나도 될까요?' });
+  return {
+    question: reading.userQuestion,
+    chapters: [
+      { role: 'temperament', title: '숫자가 비추는 성향', paragraphs: [reading.numerologyReading, ...reading.numerologyInsight.relevantNumbers.map((item) => item.relevance)] },
+      { role: 'answer', title: reading.quintessence.cardName, paragraphs: [reading.quintessence.headline, reading.quintessence.summary] },
+      { role: 'advice', title: '지금 흐름과 다음 걸음', paragraphs: [reading.synthesis.currentSituation, reading.synthesis.likelyDirection, reading.counselorClosing] },
+    ],
+    tarot: {
+      cards: reading.cards.map((card) => ({ name: card.cardName, orientation: card.orientation, position: card.positionTitle, reading: [card.numerologyBridge, card.directMeaning, card.contextualInterpretation, card.caution, card.practicalAdvice].join(' ') })),
+      flow: reading.cardStory,
+    },
+  };
+}
+
+const spreadReading = (spreadId, cards, questionType, userQuestion) => {
+  const raw = interpretTarotReading({ serviceKey: 'tarot-reading', spreadId, questionType, drawnCards: cards, userQuestion });
+  return buildLegacyReadingPayload(raw, { spreadId, questionType, drawnCards: cards });
+};
+
+function reunion({ cards = drawn(FIVE) } = {}) {
+  const reading = spreadReading('reunion_lighthouse_five_card', cards, 'reunion', '헤어진 사람과 다시 만날 수 있을까요?');
+  return {
+    question: '헤어진 사람과 다시 만날 수 있을까요?',
+    chapters: [
+      { role: 'answer', title: '등대의 첫 불빛', paragraphs: [reading.opening, reading.summary.reunionChanceLabel, reading.summary.partnerState, reading.summary.bestContactTiming] },
+      { role: 'advice', title: '다가가기 전에', paragraphs: [reading.finalGuide.shouldContactNow, reading.finalGuide.avoidThis, reading.finalGuide.nextSevenDays] },
+    ],
+    tarot: {
+      cards: reading.positions.map((item) => ({ name: item.cardNameKo, orientation: item.orientation, position: item.title, reading: [item.cardMeaning, item.reunionInterpretation, item.caution, item.advice].join(' ') })),
+      flow: reading.lighthouseGuidance,
+    },
+  };
+}
+
+// 홍염살·문창귀인이 함께 있는 사진관 편지. 조리법은 재료·도구 표라 상담 글에서 뺀다.
+function aura({ theme = { candidates: ['fire', 'wood'] }, counts = { wood: 3, fire: 1, earth: 2, metal: 2, water: 1 }, stars = [{ id: 'munchang', position: 'day' }, { id: 'hongyeom', position: 'month' }], preferences = { routineMinutes: 10, texturePreference: 'light' } } = {}) {
+  const { letter } = buildAuraLetter(theme, { counts, stars }, preferences);
+  return {
+    question: '나에게 어울리는 색과 분위기는 무엇인가요?',
+    chapters: letter.chapters.map((chapter) => ({ role: chapter.id === 'elements' ? 'temperament' : 'answer', title: chapter.title, paragraphs: chapter.sections.flatMap((section) => section.paragraphs) })),
+  };
+}
+
+const ENTITIES = { '&middot;': '·', '&nbsp;': ' ', '&quot;': '"', '&#39;': "'", '&lt;': '<', '&gt;': '>', '&amp;': '&' };
+/** 서버가 만든 결과 HTML 을 손님이 읽는 글로 편다. heading 에 맞는 줄에서 장을 나눈다. */
+function htmlChapters(html, heading, opening) {
+  const texts = html.replace(/<(style|script|svg)[\s\S]*?<\/\1>/g, '')
+    .replace(/<(?:br|\/?(?:p|div|li|h\d|section|article|dt|dd|tr|td|th|summary|details|header|footer|nav|ul|ol|table|caption|button|strong))\b[^>]*>/g, '\n').replace(/<[^>]+>/g, ' ')
+    .replace(/&(?:middot|nbsp|quot|#39|lt|gt|amp);/g, (entity) => ENTITIES[entity])
+    .split('\n').map((line) => line.replace(/\s+/g, ' ').trim()).filter((line) => /[가-힣]/.test(line));
+  const chapters = [{ role: 'answer', title: opening, paragraphs: [] }];
+  for (const line of texts) {
+    if (heading.test(line)) chapters.push({ role: 'answer', title: line, paragraphs: [] });
+    else chapters.at(-1).paragraphs.push(line);
+  }
+  return chapters.filter((chapter) => chapter.paragraphs.length);
+}
+
+const SEOUL = { name: '대한민국 (서울)', timezone: 'Asia/Seoul', longitude: 127, latitude: 37.6, baseTzOffset: 9 };
+function ziweiCompat({ birth = { calendarDate: '1992-04-17', hour: 9, minute: 30 }, gender = 'M', partner = { date: '1994-08-21', time: '14:20' } } = {}) {
+  const report = buildSajuSectionHtml({ featureKey: 'compat-ziwei-compatibility', birth, gender, name: '지우', lang: 'ko', now: new Date('2026-12-16T03:00:00Z'), partner: { ...partner, city: SEOUL } });
+  return { question: '우리 두 사람은 잘 맞을까요?', chapters: htmlChapters(report.html, /^\d\. /, '리포트 제목').filter((chapter) => chapter.title !== '1. 관계의 큰 흐름2. 두 명반의 성향과 근거') };
+}
+
+function sukuyoCompat(part, { mine = 100, partner = 200 } = {}) {
+  const report = buildSajuSectionHtml({ featureKey: 'compat-sukuyo-compatibility', lang: 'ko', gender: 'M', partnerGender: 'F', now: new Date('2026-12-16T03:00:00Z'), sukuyo: { mine: { moonEclipticLongitude: mine }, partner: { moonEclipticLongitude: partner } } });
+  return { question: '이 사람과 나는 어떤 인연인가요?', chapters: htmlChapters(report[part], part === 'html' ? /^(?:판정 요약|인연 요약|핵심 구간|바로 쓸 관계 처방|주의 신호|누가 어느 자리에 서는가|관계 해설 14장|거리 수식자)/ : /^Section \d+/, '숙요 궁합') };
+}
+
+export const STATIC_VOICE_FAMILIES = Object.freeze({
+  'tarot-ijik': { narrator: '연이', render: ijik },
+  'tarot-crystal': { narrator: '연이', render: crystal },
+  'tarot-numerology': { narrator: '연이', render: numerology },
+  'tarot-reunion': { narrator: '연이', render: reunion },
+  'yeoni-beauty': { narrator: '연이', render: aura },
+  'ziwei-compat': { narrator: '무성', render: ziweiCompat },
+  'sukuyo-compat': { narrator: '서한비', render: (input) => sukuyoCompat('html', input) },
+  'sukuyo-precision': { narrator: '서한비', render: (input) => sukuyoCompat('precisionHtml', input) },
+});

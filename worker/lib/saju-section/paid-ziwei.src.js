@@ -3420,26 +3420,46 @@ function renderZiweiCompatPaid(input) {
         return uniq(out);
       };
       var starsTxt = function(list, emptyTxt) {
-        return (list && list.length) ? list.join(' · ') : (emptyTxt || '직접 공통성 약함');
+        return (list && list.length) ? list.join(' · ') : (emptyTxt || '서로 다른 별');
       };
       var coreTxt = function(p) {
         return (p && p.main && p.main.length) ? p.main[0] : '공궁';
       };
-      var supportText = function(meP, youP) {
-        var s = inter(meP.aux, youP.aux);
-        if (s.length) return '공통 길성 ' + s.slice(0, 3).join(' · ') + '이 관계 완충 역할을 합니다.';
-        var n = (meP.aux.length + youP.aux.length);
-        return n >= 3 ? '직접 공통 길성은 약하지만 각자 보조성이 있어 조율 여지가 큽니다.' : '보조 길성이 약한 편이라 소통 루틴을 의식적으로 설계하는 편이 좋습니다.';
+      // 이름 뒤 조사. 별 이름과 고객 이름이 섞이므로 마지막 글자로 고른다.
+      var withJosa = function(word, withFinal, withoutFinal) {
+        var text = String(word || '');
+        var code = text.charCodeAt(text.length - 1) - 0xac00;
+        return text + (code >= 0 && code <= 11171 && code % 28 !== 0 ? withFinal : withoutFinal);
       };
-      var riskText = function(meP, youP) {
+      var supportActions = {
+        '부부궁': '고마운 일이 생긴 그날 바로 말로 전하세요.',
+        '복덕궁': '지친 날에는 쉬고 싶다는 말을 먼저 꺼내세요.',
+        '관록궁': '맡은 일이 끝날 때마다 서로 한 번씩 확인해 주세요.'
+      };
+      var supportText = function(meP, youP, area) {
+        var s = inter(meP.aux, youP.aux);
+        if (s.length) return area + '에 ' + withJosa(s.slice(0, 3).join(' · '), '이', '가') + ' 함께 들어 있어, 다툰 뒤에도 서로를 도우려는 힘이 남습니다.';
+        var n = (meP.aux.length + youP.aux.length);
+        return n >= 3 ? area + '에는 각자 다른 길성이 들어 있어, 한 사람이 못 보는 곳을 다른 사람이 채웁니다.' : area + '에는 도와주는 별이 적습니다. 이렇게 하면 도움이 됩니다. ' + (supportActions[area] || supportActions['부부궁']);
+      };
+      var riskLines = {
+        love: ['마음의 자리에 살성이 모여 있어 감정이 빠르게 달아오릅니다. 이렇게 하면 도움이 됩니다. 서운한 이야기는 하루에 하나만 꺼내고, 목소리가 올라가면 20분 쉬었다가 다시 시작하세요.',
+          '마음의 자리에 살성이 몇 개 걸려 있어 연락 약속이 흐려질 때 부딪칩니다. 이렇게 하면 도움이 됩니다. 바쁜 날에 보낼 짧은 신호를 미리 정해 두세요.',
+          '사랑의 자리에 살성이 적어, 큰 굴곡 없이 마음이 이어집니다.'],
+        home: ['살림의 자리에 살성이 모여 있어 작은 집안일이 큰 다툼으로 번집니다. 이렇게 하면 도움이 됩니다. 집안일과 생활비를 표로 나누고 한 달에 한 번만 다시 정하세요.',
+          '살림의 자리에 살성이 몇 개 걸려 있어 돈과 일정의 기준이 다를 때 부딪칩니다. 이렇게 하면 도움이 됩니다. 함께 쓰는 돈의 상한을 먼저 적어 두세요.',
+          '살림의 자리에 살성이 적어, 한 번 정한 생활의 순서가 편안하게 굴러갑니다.'],
+        job: ['일의 자리에 살성이 모여 있어 서로의 방식을 고치려 들 때 크게 부딪칩니다. 이렇게 하면 도움이 됩니다. 결정하는 사람과 실행하는 사람을 일마다 한 명씩 정하세요.',
+          '일의 자리에 살성이 몇 개 걸려 있어 마감과 책임이 흐려질 때 부딪칩니다. 이렇게 하면 도움이 됩니다. 맡은 일과 날짜를 한 줄로 남겨 두세요.',
+          '일의 자리에 살성이 적어, 맡은 몫만 분명하면 손발이 잘 맞습니다.']
+      };
+      var riskText = function(meP, youP, area) {
         var r = meP.bad.length + youP.bad.length;
-        if (r >= 5) return '흉성 압력이 높은 편이라 오해 누적·감정 과열 구간을 주기적으로 환기해야 합니다.';
-        if (r >= 3) return '흉성 압력이 중간 수준이므로 일정·약속·돈 관련 기준 합의가 필요합니다.';
-        return '흉성 압력은 낮은 편으로 운행 규칙만 맞추면 안정적으로 굴러갑니다.';
+        return riskLines[area][r >= 5 ? 0 : (r >= 3 ? 1 : 2)];
       };
       var borrowedNote = function(meP, youP) {
         var b = meP.borrowedCount + youP.borrowedCount;
-        return b > 0 ? ('차성 개입(' + b + ')이 있어 상황/환경 변수에 따라 체감 궁합이 흔들릴 수 있습니다.') : '원성 중심 구조라 궁합 해석의 일관성이 비교적 높은 편입니다.';
+        return b > 0 ? '맞은편 궁의 별을 빌려 쓰는 자리가 있어, 이사나 이직처럼 환경이 바뀌면 살림의 분위기도 함께 바뀝니다.' : '두 사람 모두 제자리의 별로 살림을 꾸려, 한번 정한 방식이 오래갑니다.';
       };
 
       var loveSharedSpouse = inter(mePal.spouse.main, youPal.spouse.main);
@@ -3454,25 +3474,27 @@ function renderZiweiCompatPaid(input) {
       var pastSharedBok = inter(mePal.bok.main, youPal.bok.main);
       var pastSharedMeng = inter(mePal.meng.main, youPal.meng.main);
 
-      var loveDesc = '부부궁 핵심성: 나 ' + coreTxt(mePal.spouse) + ' × 상대 ' + coreTxt(youPal.spouse)
-        + ' / 공통 주성: ' + starsTxt(loveSharedSpouse)
-        + '. 명궁 공통성(' + starsTxt(loveSharedMeng) + ')이 끌림의 속도와 감정 표현 템포를 맞춥니다. '
-        + supportText(mePal.spouse, youPal.spouse) + ' ' + riskText(mePal.spouse, youPal.spouse);
+      var sharedLine = function(shared, yes, no) {
+        return shared.length ? yes.replace('{별}', withJosa(shared.join(' · '), '이', '가')) : no;
+      };
+      var loveDesc = '부부궁의 중심 별은 나 ' + coreTxt(mePal.spouse) + ', 상대 ' + coreTxt(youPal.spouse) + '입니다. '
+        + sharedLine(loveSharedSpouse, '부부궁에 {별} 함께 있어 사랑을 표현하는 방식이 닮았습니다.', '사랑을 표현하는 방식이 서로 달라, 상대의 방식을 배우는 만큼 깊어지는 사이입니다.') + ' '
+        + sharedLine(loveSharedMeng, '명궁에도 {별} 함께 있어 처음부터 말이 잘 통합니다.', '타고난 기질도 달라서, 끌림은 나에게 없는 매력에서 시작됩니다.') + ' '
+        + supportText(mePal.spouse, youPal.spouse, '부부궁') + ' ' + riskText(mePal.spouse, youPal.spouse, 'love');
 
-      var marriageDesc = '부부궁·전택궁·복덕궁을 합산한 결과입니다. 전택궁 공통 주성: ' + starsTxt(marriageSharedHome)
-        + ', 복덕궁 공통 주성: ' + starsTxt(marriageSharedBok)
-        + '. 생활 결합에서는 "역할 분담·재무 운행·가정 리듬"의 합이 관건이며, '
-        + borrowedNote(mePal.home, youPal.home) + ' ' + riskText(mePal.home, youPal.home);
+      var marriageDesc = '결혼은 부부궁에 집의 자리인 전택궁과 쉼의 자리인 복덕궁을 겹쳐 읽습니다. '
+        + sharedLine(marriageSharedHome, '전택궁에 {별} 함께 있어 집을 꾸리는 방식이 닮았습니다.', '전택궁의 별이 달라 집에서 편안해지는 방식이 서로 다르니, 함께 쓰는 자리와 혼자 쓰는 자리를 먼저 나누세요.') + ' '
+        + sharedLine(marriageSharedBok, '복덕궁에 {별} 함께 있어 쉬는 방법이 통합니다.', '쉬는 방법도 다르니 한 달에 하루는 각자의 방식으로 쉬는 날을 두세요.') + ' '
+        + borrowedNote(mePal.home, youPal.home) + ' ' + riskText(mePal.home, youPal.home, 'home');
 
-      var friendDesc = '명궁 공통 주성: ' + starsTxt(friendSharedMeng)
-        + ' / 복덕궁 공통 주성: ' + starsTxt(friendSharedBok)
-        + '. 대화 코드와 정서 회복 방식의 유사도를 반영했으며, '
-        + supportText(mePal.bok, youPal.bok) + ' 친구 관계에서는 감정 소모 시 회복 속도가 핵심입니다.';
+      var friendDesc = '친구로서의 두 사람은 기질의 자리인 명궁과 속마음의 자리인 복덕궁이 말해 줍니다. '
+        + sharedLine(friendSharedMeng, '같은 기질의 별 {별} 있어 긴 설명 없이도 통합니다.', '기질의 별이 서로 달라, 만날 때마다 새로운 이야기를 얻는 사이입니다.') + ' '
+        + sharedLine(friendSharedBok, '속마음의 자리에도 {별} 함께 있어 위로하는 방법이 닮았습니다.', '위로받고 싶은 방식은 다르니, 힘든 날에는 들어 줄지 함께 방법을 찾을지 먼저 물어보세요.') + ' '
+        + supportText(mePal.bok, youPal.bok, '복덕궁');
 
-      var workDesc = '관록궁 핵심성: 나 ' + coreTxt(mePal.job) + ' × 상대 ' + coreTxt(youPal.job)
-        + ' / 공통 주성: ' + starsTxt(workSharedJob)
-        + '. 업무 궁합은 "속도 vs 완성도" 배분에서 갈리며, '
-        + supportText(mePal.job, youPal.job) + ' ' + riskText(mePal.job, youPal.job);
+      var workDesc = '일의 자리인 관록궁의 중심 별은 나 ' + coreTxt(mePal.job) + ', 상대 ' + coreTxt(youPal.job) + '입니다. '
+        + sharedLine(workSharedJob, '{별} 두 사람의 일을 함께 이끌어 속도와 기준이 잘 맞습니다.', '일을 끌고 가는 별이 달라, 속도와 완성도의 몫을 나누면 서로의 빈틈이 메워집니다.') + ' '
+        + supportText(mePal.job, youPal.job, '관록궁') + ' ' + riskText(mePal.job, youPal.job, 'job');
 
       var businessDesc = '재백궁 공통 주성: ' + starsTxt(bizSharedWealth)
         + ', 관록궁 공통 주성: ' + starsTxt(bizSharedJob)
@@ -3533,13 +3555,13 @@ function renderZiweiCompatPaid(input) {
       var pastTypeTitle = pastTypeList.join(' + ');
       var pastRelation = '';
       if (pastTypeList.indexOf('숙명 연인형') >= 0) {
-        pastRelation = '처음 마주한 순간에도 오래전부터 서로를 알아본 듯한 정서적 익숙함이 강하게 흐를 수 있습니다.';
+        pastRelation = '처음 마주한 순간에도 오래전부터 서로를 알아본 듯한 정서적 익숙함이 강하게 흐릅니다.';
       } else if (pastTypeList.indexOf('karmic 빚의 인연') >= 0) {
-        pastRelation = '끌림과 갈등이 동시에 작동하며, 관계를 통해 서로의 미완의 과제를 배워가는 흐름이 나타나기 쉽습니다.';
+        pastRelation = '끌림과 갈등이 동시에 작동하며, 관계를 통해 서로에게 남은 숙제를 함께 풀어 갑니다.';
       } else if (pastTypeList.indexOf('스승과 제자 인연') >= 0) {
-        pastRelation = '감정보다 지적 교류가 먼저 연결되며, 서로의 시야를 넓혀주는 동반 성장형 인연으로 읽힙니다.';
+        pastRelation = '감정보다 지적 교류가 먼저 연결되며, 서로의 시야를 넓혀주는 함께 자라는 인연입니다.';
       } else if (pastTypeList.indexOf('운명의 라이벌') >= 0) {
-        pastRelation = '서로를 자극하며 밀어 올리는 긴장감이 강하고, 경쟁이 곧 성장의 장치로 작동할 가능성이 큽니다.';
+        pastRelation = '서로를 자극하며 밀어 올리는 긴장감이 강하고, 경쟁이 곧 성장의 힘이 됩니다.';
       } else if (pastTypeList.indexOf('보호자 인연') >= 0) {
         pastRelation = '연인이라기보다 가족 같은 보호 본능과 안정감이 먼저 작동하는 관계 결이 강합니다.';
       } else {
@@ -3670,28 +3692,28 @@ function renderZiweiCompatPaid(input) {
 
       var pastMeaning = '';
       if (pastLifeScore >= 80) {
-        pastMeaning = '강한 전생 인연 축이 감지됩니다. 이번 생에서는 "강한 끌림"을 "안정적인 합의"로 바꾸는 실천이 관계의 품질을 결정합니다. '
-          + '미션: 1) 다툼 후 24시간 내 재대화 규칙 확정 2) 월 1회 관계 운영 점검 3) 돈/시간/연락 기준 3줄 헌법 작성.';
+        pastMeaning = '전생의 인연이 짙게 남은 두 사람입니다. 이번 생에서는 강한 끌림을 오래갈 약속으로 바꿀 때 관계가 깊어집니다. '
+          + '다툰 다음 날 안에 다시 이야기하고, 한 달에 한 번 서로의 마음을 묻고, 돈과 시간과 연락의 기준을 세 줄로 적어 두세요.';
       } else if (pastLifeScore >= 60) {
-        pastMeaning = 'karmic 학습 과제가 남아 있을 가능성이 있습니다. 감정 반응을 즉시 확정하지 않고 대화 규칙을 세우면 성장 속도가 빨라집니다. '
-          + '미션: 1) 감정 언어(사실/감정/요청) 포맷 통일 2) 오해 누적 전에 10분 체크인 3) 갈등 키워드 기록 후 재발 방지.';
+        pastMeaning = '함께 풀 숙제를 안고 다시 만난 두 사람입니다. 올라온 감정에 바로 답하지 않고 말하는 순서를 정하면 숙제가 빨리 풀립니다. '
+          + '있었던 일과 감정과 바라는 것을 차례로 말하고, 오해가 쌓이기 전에 10분을 내어 묻고, 자주 다투는 말을 적어 두세요.';
       } else if (pastLifeScore >= 40) {
-        pastMeaning = '전생의 연결은 약하지만 의미 없는 만남은 아닙니다. 이번 생의 생활 리듬과 상호 존중이 인연의 깊이를 키우는 핵심 열쇠입니다. '
-          + '미션: 1) 주간 데이트/휴식 리듬 고정 2) 기대치 사전 합의 3) 긍정 피드백 1개를 매일 교환.';
+        pastMeaning = '스치듯 지나간 인연을 이번 생에서 다시 만났습니다. 생활의 리듬을 맞추고 서로를 존중할수록 인연이 깊어집니다. '
+          + '매주 만나는 날과 쉬는 날을 정하고, 바라는 것을 미리 말하고, 하루에 한 번 고마운 일을 전하세요.';
       } else {
-        pastMeaning = '전생보다 현생 중심의 인연으로 보입니다. 선입견 없이 지금의 선택과 행동으로 관계를 설계할수록 건강한 결과에 가까워집니다. '
-          + '미션: 1) 관계 목표를 작게 정의 2) 역할 분담 명확화 3) 문제 발생 시 원인보다 해결 순서를 먼저 합의.';
+        pastMeaning = '이번 생에서 처음 시작하는 인연입니다. 쌓인 빚이 없으니 지금의 선택과 행동이 그대로 두 사람의 이야기가 됩니다. '
+          + '함께 이룰 작은 목표를 하나 정하고, 맡을 몫을 나누고, 문제가 생기면 푸는 순서부터 정하세요.';
       }
 
       var pastMission = '';
       if (pastBand === '강한 전생 인연') {
-        pastMission = '서로를 너무 잘 안다는 착각을 경계하고, 합의 없는 직감을 줄이는 것.';
+        pastMission = '다 안다고 여기는 마음을 내려놓고, 한 번 더 물어보는 것.';
       } else if (pastBand === 'karmic 관계') {
-        pastMission = '반복되는 갈등 패턴을 기록해 "이번에는 다르게" 실행하는 것.';
+        pastMission = '되풀이되는 다툼을 적어 두고, 이번에는 다르게 대답해 보는 것.';
       } else if (pastBand === '스쳐가는 인연') {
-        pastMission = '작은 약속의 이행률을 높여 신뢰의 누적치를 만드는 것.';
+        pastMission = '작은 약속을 하나씩 지켜 믿음을 쌓는 것.';
       } else {
-        pastMission = '숙명 해석보다 현실 운영(시간·돈·표현)의 일관성을 먼저 세우는 것.';
+        pastMission = '시간과 돈, 표현에서 한결같은 모습을 보여 주는 것.';
       }
 
       var pastLifeDesc = '전생 인연 유형\n(' + pastTypeTitle + ')\n\n'
@@ -3801,7 +3823,7 @@ function renderZiweiCompatPaid(input) {
       var layer2Bonus = Math.min(20, matchedTraits.length * 10);
       var layer2Text = matchedTraits.length
         ? ('나의 이상적 배우자 코드('+myIdealTraits.join('·')+')와 상대 명궁 코드가 '+matchedTraits.join('·')+'에서 정합됩니다. 운명적 매칭 가산점 +'+layer2Bonus+'점이 적용됩니다.')
-        : '이상 배우자 코드와 상대 명궁 코드의 직접 정합은 약하지만, 역할 분담 설계로 매칭률을 끌어올릴 수 있습니다.';
+        : '이상 배우자 코드와 상대 명궁 코드의 직접 정합은 약하지만, 역할 분담 설계로 매칭률을 끌어올립니다.';
 
       var myHwagi = [];
       if (meData && meData.sihuaData) {
@@ -3962,7 +3984,7 @@ function renderZiweiCompatPaid(input) {
         + '<div class="zw-palace-pillar"><div class="zw-palace-beam" style="height:'+Math.max(24, Math.min(96, Math.round(pastAxisSpouse)))+'px;"></div><div class="zw-palace-name">부부궁 축 (Spouse)</div><div class="zw-palace-score">'+pastAxisSpouse+'</div></div>'
         + '<div class="zw-palace-pillar"><div class="zw-palace-beam" style="height:'+Math.max(24, Math.min(96, Math.round(pastAxisMove)))+'px;"></div><div class="zw-palace-name">천이궁 축 (Transition)</div><div class="zw-palace-score">'+pastAxisMove+'</div></div>'
         + '</div>'
-        + '<div class="zw-scroll-block" style="margin-bottom:0;color:#ecdcc1;">질액궁 축 '+pastAxisIllness+'점은 배경 파동으로 기록되어, 감정 회복 속도와 카르마 소모 패턴을 보조 해석합니다.</div>'
+        + '<div class="zw-scroll-block" style="margin-bottom:0;color:#ecdcc1;">질액궁 축 '+pastAxisIllness+'점은 다툰 뒤 마음이 회복되는 속도를 보여 줍니다. 다툰 다음 날 먼저 안부를 건네면 회복에 도움이 됩니다.</div>'
         + '</div>'
         + '</div>'
         + '</div>';
@@ -3970,45 +3992,45 @@ function renderZiweiCompatPaid(input) {
       var hasTara = (mePal.spouse.bad.concat(youPal.spouse.bad).indexOf('타라') >= 0) || (mePal.meng.bad.concat(youPal.meng.bad).indexOf('타라') >= 0);
       var hasMoonchangHwagi = myHwagi.indexOf('문창') >= 0;
       var warningSignal = hasMoonchangHwagi
-        ? '문창 화기 개입 시 말의 뉘앙스가 칼날처럼 전달되어 사소한 오해가 대형 균열로 번질 수 있습니다.'
+        ? '문창 화기 개입 시 말의 뉘앙스가 칼날처럼 전달되어 사소한 오해가 대형 균열로 번집니다.'
         : (hasTara
           ? '타라 개입으로 타이밍 어긋남(답장 템포, 약속 실행 시점)이 누적되면 감정 회로가 쉽게 과열됩니다.'
           : '흉성 압력 구간에서는 기대치 미정렬이 갈등의 시작점이 됩니다.');
       var patch1 = hasTara
-        ? '타이밍 어긋남이 보이면 10분 콜 대신 3줄 체크인 메시지(현재상태/요청/회복시간)를 고정 룰로 사용하세요.'
-        : '갈등 당일 결론을 강요하지 말고 24시간 후 재대화 슬롯을 고정하세요.';
+        ? '이렇게 하면 도움이 됩니다. 말이 엇갈리기 시작하면 통화 대신 세 줄로 적어 보내세요. 지금 상태, 바라는 것, 다시 이야기할 시간입니다.'
+        : '이렇게 하면 도움이 됩니다. 다툰 날에는 결론을 내리지 말고, 다음 날 같은 시간에 다시 이야기하기로 정하세요.';
       var patch2 = hasMoonchangHwagi
-        ? '문창 화기 구간에는 비난형 표현을 금지하고, 사실 1개 + 감정 1개 + 요청 1개 포맷으로만 대화하세요.'
-        : '주 1회 15분 관계 로그(좋았던 점 1개/아쉬운 점 1개/다음 액션 1개)를 합의해 누적 오해를 차단하세요.';
+        ? '말이 날카로워진 날에는 있었던 일 하나, 내 감정 하나, 바라는 것 하나만 차례로 말하세요.'
+        : '일주일에 한 번 15분씩 좋았던 일 하나, 아쉬운 일 하나, 다음에 해 볼 일 하나를 나누면 서운함을 그때그때 푸는 데 도움이 됩니다.';
 
       var bestCategory = catRows.slice().sort(function(a,b){ return b.val - a.val; })[0];
       var weakestCategory = catRows.slice().sort(function(a,b){ return a.val - b.val; })[0];
 
       var conflictTrigger = hasMoonchangHwagi
-        ? '문창 화기 신호로 인해 같은 말도 날카롭게 받아들여질 수 있어, 표현 톤이 갈등을 키우는 촉발점이 될 수 있습니다.'
+        ? '나의 문창에 화기가 붙어 있어, 같은 말도 상대에게는 날카롭게 닿습니다.'
         : (hasTara
-          ? '타라 개입으로 답장 템포·약속 실행 시점이 어긋날 때 신뢰 체감이 급격히 낮아지는 패턴이 나타날 수 있습니다.'
-          : '흉성 압력 구간에서는 기대치 미정렬(역할/시간/우선순위)이 반복 충돌의 시작점이 될 수 있습니다.');
+          ? '명궁과 부부궁에 타라가 걸려 있어, 답장이 늦거나 약속이 밀릴 때 믿음이 빠르게 식습니다.'
+          : '두 사람의 다툼은 역할과 시간, 먼저 할 일을 서로 다르게 짐작할 때 시작됩니다.');
 
-      var conflictScenario = weakestCategory.key + ' 점수(' + weakestCategory.val + '점)가 가장 낮아 이 축에서 갈등 체감이 커질 수 있습니다. '
+      var conflictScenario = weakestCategory.key + ' 점수(' + weakestCategory.val + '점)가 가장 낮아 이 축에서 갈등 체감이 커집니다. '
         + '특히 ' + weakestCategory.key + ' 관련 이슈가 발생하면 작은 의견 차이도 누적되기 쉬우므로, 기준(우선순위·시간·표현 방식)을 먼저 합의하는 것이 안전합니다.';
 
       // Static report: consume the existing chart snapshots and scores; no new request or calculation.
       var starReading = {
-        '자미': '관계의 중심을 잡고 책임을 맡으려는 성향입니다. 중요한 결정을 혼자 떠안기보다 상대의 결정권도 분명히 남겨두면 신뢰로 이어집니다.',
-        '천기': '가능성을 비교하고 대화로 방향을 찾는 성향입니다. 생각이 자주 바뀌는 때에는 결론보다 검토 중인 이유를 먼저 나누는 편이 좋습니다.',
-        '태양': '관심과 애정을 행동으로 드러내려는 성향입니다. 돕는 방식이 상대가 원하는 도움과 같은지 확인하면 과한 책임감을 줄일 수 있습니다.',
-        '무곡': '실행과 약속의 이행을 중요하게 보는 성향입니다. 실질적인 배려에 감정을 설명하는 한마디를 더하면 차갑다는 오해를 줄일 수 있습니다.',
-        '천동': '편안한 분위기와 정서적 안정을 소중히 여기는 성향입니다. 평화를 위해 불편함을 미루기보다 작은 요구부터 말하는 연습이 도움이 됩니다.',
-        '염정': '관계의 기준과 감정의 진정성을 세밀하게 살피는 성향입니다. 확인하고 싶은 마음을 평가나 시험 대신 구체적인 질문으로 전해보세요.',
-        '천부': '익숙한 생활과 자원을 안정적으로 지키려는 성향입니다. 변화가 필요한 순간에는 지켜야 할 것과 바꿔도 되는 것을 함께 구분해보세요.',
-        '태음': '미묘한 감정과 일상의 배려를 깊이 받아들이는 성향입니다. 상대가 마음을 알아주기를 기다리기보다 원하는 표현을 짧게 알려주면 좋습니다.',
-        '탐랑': '새로운 경험과 교류에서 활력을 얻는 성향입니다. 각자의 자유와 함께 보내는 시간의 기준을 정하면 호기심이 관계의 즐거움이 됩니다.',
-        '거문': '말의 의미와 문제의 원인을 깊이 따져보는 성향입니다. 분석에 앞서 상대의 감정을 확인하면 설명이 논쟁으로 번지는 일을 줄일 수 있습니다.',
-        '천상': '균형과 공정한 역할 분담을 중요하게 보는 성향입니다. 모두를 만족시키려 하기보다 자신의 한계와 요청도 대화에 포함해보세요.',
-        '천량': '돌보고 보호하며 원칙을 지키려는 성향입니다. 조언하기 전에 상대가 공감과 해결책 중 무엇을 원하는지 묻는 것이 도움이 됩니다.',
-        '칠살': '어려운 상황에서 빠르게 결단하고 독립적으로 움직이려는 성향입니다. 속도를 낼수록 함께 결정할 범위를 먼저 정하면 협력이 쉬워집니다.',
-        '파군': '익숙한 방식을 바꾸고 새로운 선택을 시도하려는 성향입니다. 변화의 이유와 감당할 범위를 공유하면 상대도 준비할 시간을 가질 수 있습니다.'
+        '자미': '하늘 한가운데서 움직이지 않는 별입니다. 관계의 중심을 잡고 책임을 맡습니다. 중요한 결정의 절반을 상대에게 맡기면 신뢰가 깊어집니다.',
+        '천기': '쉬지 않고 반짝이는 별입니다. 여러 길을 견주고 대화 속에서 방향을 찾습니다. 생각이 바뀔 때는 그 이유부터 들려주세요.',
+        '태양': '먼저 비추고 먼저 데우는 별입니다. 애정을 행동으로 드러냅니다. 돕기 전에 무엇이 필요한지 물으면 당신의 빛이 지치지 않습니다.',
+        '무곡': '단단한 쇠의 빛을 띤 별입니다. 말보다 지킨 약속으로 사랑을 증명합니다. 배려 끝에 마음을 전하는 한마디를 얹으면 그 빛이 따뜻해집니다.',
+        '천동': '고요한 물 위에 뜬 별입니다. 편안한 분위기 속에서 마음을 엽니다. 불편함을 미루지 말고 작은 요구부터 꺼내 말하면 도움이 됩니다.',
+        '염정': '붉은 등불을 안은 별입니다. 상대의 진심을 꿰뚫어 봅니다. 확인하고 싶은 마음이 들면 시험하지 말고 한 문장으로 물어보세요.',
+        '천부': '곳간을 지키는 별입니다. 함께 쌓은 생활을 든든하게 지킵니다. 변화가 찾아오면 지킬 것과 바꿀 것을 둘이 나눠 적어 보세요.',
+        '태음': '달빛을 머금은 별입니다. 작은 배려 하나도 오래 간직합니다. 알아주기를 기다리지 말고 듣고 싶은 말을 짧게 알려 주세요.',
+        '탐랑': '욕망과 매혹을 다스리는 별입니다. 새로운 경험에서 생기를 얻습니다. 혼자 보낼 시간과 함께 보낼 시간을 정해 두면 호기심이 둘의 즐거움이 됩니다.',
+        '거문': '어둠 속에서 문을 두드리는 별입니다. 말 뒤에 숨은 뜻까지 파고듭니다. 따지기 전에 상대의 기분부터 물으면 대화가 다툼으로 번지지 않습니다.',
+        '천상': '저울을 든 별입니다. 두 사람의 몫을 공평하게 맞춥니다. 남의 몫을 챙긴 뒤에는 내가 바라는 것도 하나 올려놓으세요.',
+        '천량': '큰 나무처럼 그늘을 드리우는 별입니다. 아끼는 사람을 끝까지 돌봅니다. 조언하기 전에 들어 주기만 해도 되는지 먼저 물으세요.',
+        '칠살': '칼끝에 달빛이 맺힌 별입니다. 어려운 순간에 망설임 없이 결단합니다. 둘이 함께 정할 일을 미리 나눠 두면 그 속도가 힘이 됩니다.',
+        '파군': '파도를 앞세우고 오는 별입니다. 낡은 방식을 허물고 새 길을 엽니다. 바꾸고 싶은 이유를 먼저 들려주면 상대도 함께 노를 젓습니다.'
       };
       var paragraph = function(text) { return '<p>'+safeText(text)+'</p>'; };
       var chapter = function(id, title, body) {
@@ -4018,10 +4040,21 @@ function renderZiweiCompatPaid(input) {
         var format = function(p) { return starsTxt(p.main, '주성 없음') + (p.borrowedCount ? ' (차성 포함)' : ''); };
         return '<tr><th scope="row">'+safeText(label)+'<small>'+safeText(meaning)+'</small></th><td>'+safeText(format(mePal[key]))+'</td><td>'+safeText(format(youPal[key]))+'</td></tr>';
       };
+      var readStars = Object.create(null);
       var coreReading = function(label, p) {
-        var text = p.main.map(function(star) { return starReading[star] ? star+' — '+starReading[star] : ''; }).filter(Boolean);
-        return '<h4>'+safeText(label)+'</h4>'+paragraph(text.join(' ') || '이 궁에는 직접 읽을 주성이 없습니다. 맞은편 궁과 보조성을 함께 살피며, 주성이 없다는 이유만으로 성향이나 관계를 약하다고 판단하지 않습니다.')
-          +(p.borrowedCount ? paragraph('차성이 포함되어 있습니다. 차성은 맞은편 궁에서 참고하는 주성으로, 이 궁에 직접 자리한 별과 구분해서 읽습니다.') : '');
+        var text = p.main.map(function(star) {
+          if (!starReading[star]) return '';
+          if (readStars[star] && readStars[star] !== label) {
+            // 두 별이 모두 겹치면 같은 안내를 두 번 적지 않고 한 문장에 별 이름을 모은다.
+            var shared = p.main.filter(function(name) { return starReading[name] && readStars[name] && readStars[name] !== label; });
+            return star === shared[0] ? shared.join(' · ')+' — 나와 같은 별입니다. 두 하늘에 같은 빛이 떠 있어 말이 빨리 통하고, 고집을 부리는 지점도 닮았습니다.' : '';
+          }
+          readStars[star] = label;
+          return star+' — '+starReading[star];
+        }).filter(Boolean);
+        var borrowedLine = p.borrowedCount && !readStars.borrowed ? paragraph('표에 차성 포함이라고 적힌 별은 맞은편 궁에서 빌려 온 별입니다. 함께 있는 사람과 환경의 색을 빨리 받아들이는 자리입니다.') : '';
+        if (borrowedLine) readStars.borrowed = 1;
+        return '<h4>'+safeText(label)+'</h4>'+paragraph(text.join(' ') || '명궁에 주성이 없어 맞은편 궁의 별과 함께 읽는 명반입니다. 곁에 있는 사람의 장점을 빨리 배우는 성향이니, 중요한 결정 앞에서는 혼자 하룻밤 생각할 시간을 먼저 챙기세요.')+borrowedLine;
       };
       var category = function(key, body, action, evidence) {
         var row = catRows.find(function(c) { return c.key === key; });
@@ -4038,34 +4071,34 @@ function renderZiweiCompatPaid(input) {
       var contents = '<nav class="fr-compat-contents" aria-label="궁합 리포트 목차">'+chapters.map(function(item, i) {
         return '<a href="#zwCompatChapter-'+item[0]+'">'+(i+1)+'. '+item[1]+'</a>';
       }).join('')+'</nav>';
-      var overview = paragraph('두 사람은 '+bestCategory.key+'에서 상대적으로 호흡을 맞추기 쉽고, '+weakestCategory.key+'에서는 기대와 역할을 더 세밀하게 나눠볼 필요가 있는 조합입니다. 가장 낮은 항목도 관계의 실패를 뜻하지 않습니다. 서로의 실제 경험과 맞는 부분부터 대화의 출발점으로 삼아보세요.')
-        +'<dl class="fr-compat-overview"><div><dt>함께 살릴 강점</dt><dd>'+safeText(bestCategory.key)+'</dd></div><div><dt>먼저 조율할 주제</dt><dd>'+safeText(weakestCategory.key)+'</dd></div><div><dt>종합 참고 지수</dt><dd>'+overallScore+' / 100</dd></div></dl>'
-        +paragraph('이 지수는 별의 공통성, 보조성, 주의 요소와 내부 보정 규칙을 요약한 참고값입니다. 성공 확률이나 상대의 마음을 측정한 결과가 아니며, 한 점의 차이보다 근거와 조언을 함께 읽는 것이 중요합니다.');
-      var basis = paragraph('명궁은 기본 성향, 부부궁은 친밀한 관계에서 기대하는 방식, 복덕궁은 마음이 쉬는 방식을 살펴보는 자리입니다. 같은 별이 있어도 행동이 같다는 뜻은 아니며, 다른 별의 조합 역시 서로 보완할 여지가 있습니다.')
+      var overview = paragraph(starsTxt(mePal.meng.main, '주성이 비어 맞은편 별을 비추는 하늘')+', 그리고 '+starsTxt(youPal.meng.main, '주성이 비어 맞은편 별을 비추는 하늘')+'. 두 하늘이 겹치는 자리에서 이 인연이 빛납니다.')+paragraph('두 사람은 '+bestCategory.key+'에서 가장 잘 맞고, '+weakestCategory.key+'에서는 기대와 역할을 세밀하게 나눌 때 편안해지는 사이입니다. 잘 맞는 자리에서 먼저 신뢰를 쌓고, 그 힘으로 '+weakestCategory.key+'의 숙제를 푸세요.')
+        +'<dl class="fr-compat-overview"><div><dt>함께 살릴 강점</dt><dd>'+safeText(bestCategory.key)+'</dd></div><div><dt>먼저 조율할 주제</dt><dd>'+safeText(weakestCategory.key)+'</dd></div><div><dt>종합 지수</dt><dd>'+overallScore+' / 100</dd></div></dl>'
+        +paragraph('지수는 두 사람의 궁에 함께 놓인 별, 도와주는 별, 조심할 별을 모아 셈한 값입니다. 높은 항목은 지금처럼 살리고, 낮은 항목은 아래의 함께 해볼 일부터 시작하면 도움이 됩니다.');
+      var basis = paragraph('명궁은 타고난 성향을, 부부궁은 가까운 사이에서 바라는 것을, 복덕궁은 마음이 쉬는 방식을 보여 줍니다. 같은 별이 있으면 설명 없이도 통하고, 다른 별이 있으면 서로의 빈 곳을 채웁니다.')
         +'<div class="fr-compat-table-wrap"><table><caption>주요 궁의 주성 비교</caption><thead><tr><th scope="col">살펴볼 영역</th><th scope="col">'+userLabel+'</th><th scope="col">'+partnerLabel+'</th></tr></thead><tbody>'
         +palaceLine('명궁','meng','기본 성향')+palaceLine('부부궁','spouse','관계의 기대')+palaceLine('복덕궁','bok','정서와 휴식')+palaceLine('전택궁','home','생활 기반')+palaceLine('관록궁','job','일하는 방식')+palaceLine('재백궁','wealth','자원 관리')+'</tbody></table></div>'
         +coreReading('나의 명궁에서 읽는 성향', mePal.meng)+coreReading('상대의 명궁에서 읽는 성향', youPal.meng)
-        +paragraph('관계의 기대를 읽는 부부궁 주성은 나 '+starsTxt(mePal.spouse.main, '주성 없음')+', 상대 '+starsTxt(youPal.spouse.main, '주성 없음')+'입니다. 기대하는 배려와 실제 표현 방식이 일치하는지는 대화로 확인해보세요.');
+        +paragraph('가까운 사이에서 바라는 것을 보여 주는 부부궁의 별은 나 '+starsTxt(mePal.spouse.main, '주성 없음')+', 상대 '+starsTxt(youPal.spouse.main, '주성 없음')+'입니다. 상대가 해 준 일 가운데 가장 고마웠던 것을 하나씩 말하면 도움이 됩니다. 서로가 바라는 배려의 모양이 바로 드러납니다.');
       var relationships = category('연애 궁합', loveDesc, '연락 횟수를 바로 정하기보다, 답이 늦을 때 각자가 어떻게 느끼는지 먼저 나눠보세요. 그 뒤 바쁜 날의 짧은 알림과 다시 연락할 시간을 합의해보세요.', '부부궁 50% · 명궁 30% · 복덕궁 20%')
-        +category('결혼 궁합', marriageDesc, '집안일·공동 지출·혼자 쉬는 시간을 각각 적고, 부담이 한쪽으로 쏠리는 항목 하나를 조정해보세요. 생활의 합은 애정의 크기와 별개로 연습할 수 있습니다.', '부부궁 45% · 전택궁 35% · 복덕궁 20%')
+        +category('결혼 궁합', marriageDesc, '집안일·공동 지출·혼자 쉬는 시간을 각각 적고, 부담이 한쪽으로 쏠리는 항목 하나를 조정해보세요. 한 항목만 바꿔도 집의 공기가 달라집니다.', '부부궁 45% · 전택궁 35% · 복덕궁 20%')
         +category('친구 궁합', friendDesc, '자주 만나기와 편안하게 만나기 중 각자가 중요하게 여기는 것을 확인해보세요. 조언이 필요한 날인지, 들어주기만 바라는 날인지 묻는 것도 좋습니다.', '명궁 50% · 복덕궁 50%');
       var work = category('직장 궁합', workDesc, '일을 시작하기 전에 결정 담당자, 완료 기준, 중간 확인 시점을 정해보세요. 방식이 다를 때는 누가 옳은지보다 어디에서 인계할지에 초점을 맞춰보세요.', '관록궁 55% · 명궁 45%')
-        +category('사업 궁합', '재백궁의 자원 관리, 관록궁의 실행 방식, 전택궁의 기반을 함께 살폈습니다. 재백궁 주성은 나 '+coreTxt(mePal.wealth)+', 상대 '+coreTxt(youPal.wealth)+'이며, 공통 주성은 '+starsTxt(bizSharedWealth)+'입니다. 별의 유사성은 재무 능력이나 수익을 보장하지 않습니다. 서로 다른 기준을 문서로 맞춰가는 과정이 중요합니다.', '지출 승인 범위, 정산 주기, 역할 변경 절차를 시작 전에 기록해보세요. 궁합 점수로 투자나 계약의 안전성을 판단하지 마세요.', '재백궁 45% · 관록궁 35% · 전택궁 20%');
-      var repair = paragraph(conflictTrigger)+paragraph('현재 비교에서 '+weakestCategory.key+'가 상대적으로 낮게 나타났습니다. 이 영역에서 실제 불편이 있었는지 먼저 확인하고, 경험과 맞지 않는 설명은 억지로 적용하지 않아도 됩니다.')
+        +category('사업 궁합', '사업은 재백궁으로 돈을, 관록궁으로 실행을, 전택궁으로 기반을 읽습니다. 돈의 자리인 재백궁의 중심 별은 나 '+coreTxt(mePal.wealth)+', 상대 '+coreTxt(youPal.wealth)+'입니다. '+sharedLine(bizSharedWealth, '{별} 돈의 자리에 함께 있어 쓰고 모으는 감각이 통합니다.', '돈을 다루는 별이 달라, 벌어들이는 일과 지키는 일을 나누어 맡을 때 힘이 납니다.'), '지출 승인 범위, 정산 주기, 역할 변경 절차를 시작 전에 적어 두세요. 투자와 계약은 숫자와 서류로 따로 확인하세요.', '재백궁 45% · 관록궁 35% · 전택궁 20%');
+      var repair = paragraph(conflictTrigger)+paragraph('두 사람이 가장 먼저 손볼 곳은 '+weakestCategory.key+'입니다. 최근 한 달 사이 이 자리에서 서운했던 일을 하나씩 꺼내고, 같은 일이 다시 생기면 어떻게 할지 정해 두세요.')
         +'<h4>대화를 다시 시작하는 방법</h4>'+paragraph(patch1)+paragraph(patch2)
-        +paragraph(myHwagi.length ? '나의 생년 사화 중 화기는 '+myHwagi.join(' · ')+'에서 확인됩니다. 화기는 집착이나 마찰을 점검하는 단서이며 상대가 이를 해결해준다는 보장은 아닙니다. 불편을 알아차렸을 때 기대·요청·경계를 직접 말하는 것이 중요합니다.' : '확인된 생년 사화 자료에서 나의 화기 주성을 특정하지 못했습니다. 이것만으로 갈등이 없거나 관계가 안전하다고 판단하지 않습니다.');
-      var timing = paragraph('대한은 각자의 명반에서 약 10년 단위로 관심 영역을 읽는 틀입니다. 이 계산의 중첩값은 두 사람의 나이 구간을 비교하며, 출생연도가 다르면 같은 나이라도 같은 달력 연도가 아닙니다. 따라서 만남·결혼의 특정 연도를 예측하는 자료로 사용하지 않습니다.')
-        +paragraph(periodOverlap.length ? '나이 구간의 비교 예: '+periodOverlap[0].st+'~'+periodOverlap[0].ed+'세에서 나의 '+periodOverlap[0].meP+'와 상대의 '+periodOverlap[0].youP+'가 겹칩니다. 각자가 그 나이에 중요하게 여길 생활 주제를 비교하는 참고 항목입니다.' : '주요 궁의 나이 구간에서 직접 겹치는 항목을 찾지 못했습니다. 서로의 시기가 맞지 않는다는 결론으로 확대하지 않습니다.')
-        +paragraph('가까운 시기의 선택은 현재 일정과 현실 조건을 함께 살펴보세요. 이 리포트에는 두 사람의 특정 연도별 세운을 교차 검증한 결과가 포함되어 있지 않습니다.');
-      var practice = '<ol class="fr-compat-practice"><li><strong>오늘 · 기대 하나씩 나누기</strong><p>관계에서 지키고 싶은 것과 바꾸고 싶은 것을 하나씩 적어보세요. 상대의 답을 바로 평가하지 않고, 이해한 내용을 되짚어주세요.</p></li><li><strong>이번 주 · 작은 약속 시험하기</strong><p>'+safeText(patch1)+'</p></li><li><strong>다음 대화 · 실제 변화 확인하기</strong><p>약속을 지키기 쉬웠는지, 부담은 없었는지 함께 확인하세요. 잘 맞지 않으면 더 작은 단위로 바꿔보세요.</p></li></ol>'
-        +paragraph('두 명반의 차이는 누가 더 좋은 사람인지를 가르는 기준이 아닙니다. 서로를 바꾸려 하기보다 이해할 수 있는 언어와 지킬 수 있는 약속을 찾는 데 이 리포트를 활용해보세요.');
+        +(myHwagi.length ? paragraph('나의 생년 화기는 '+myHwagi.join(' · ')+'에 있습니다. 마음이 가장 오래 머물고 쉽게 놓지 못하는 자리입니다. 여기에서 불편이 올라오면 바라는 것과 지켜 줄 것을 한 문장씩 바로 말하세요.') : '');
+      var timing = paragraph('대한은 약 10년마다 삶의 중심이 옮겨 가는 흐름입니다. 두 사람의 나이 구간을 나란히 놓고 같은 주제가 열리는 때를 찾았습니다.')
+        +paragraph(periodOverlap.length ? periodOverlap[0].st+'~'+periodOverlap[0].ed+'세에 나의 '+withJosa(periodOverlap[0].meP, '과', '와')+' 상대의 '+withJosa(periodOverlap[0].youP, '이', '가')+' 같은 나이에 열립니다. 그 나이에 겪은 일이나 이루고 싶은 일을 나누면 서로의 속도가 맞춰집니다.' : '두 사람의 대한은 서로 다른 나이에 주제를 바꿉니다. 한 사람이 바쁜 시기에 다른 사람이 받쳐 주는 짝이니, 올해 각자가 가장 힘을 쏟는 일을 하나씩 알려 주세요.')
+        +paragraph('가까운 결정은 두 사람의 일정표를 펼쳐 놓고, 서로의 바쁜 달을 피해 날짜를 잡으세요.');
+      var practice = '<ol class="fr-compat-practice"><li><strong>오늘 · 기대 하나씩 나누기</strong><p>관계에서 지키고 싶은 것과 바꾸고 싶은 것을 하나씩 적어보세요. 상대의 답을 바로 평가하지 않고, 이해한 내용을 되짚어주세요.</p></li><li><strong>이번 주 · 작은 약속 시험하기</strong><p>'+(hasTara ? '답이 늦어지는 날에는 언제 답할지 한 줄로 먼저 알리기. 이 약속 하나를 일주일 동안 지켜 보세요.' : '서운한 일이 생기면 하루를 재우고 다시 이야기하기. 이 약속 하나를 일주일 동안 지켜 보세요.')+'</p></li><li><strong>다음 대화 · 실제 변화 확인하기</strong><p>약속을 지키기 쉬웠는지, 부담은 없었는지 함께 확인하세요. 잘 맞지 않으면 더 작은 단위로 바꿔보세요.</p></li></ol>'
+        +paragraph('별이 다른 두 사람은 서로를 바꾸려 할 때 지칩니다. 지킬 약속을 하나씩 늘리면 도움이 됩니다.');
       var reference = '<details class="fr-report-reference"><summary>점수 구성과 입력 기준</summary>'
         +paragraph('분야별 원점수: 연애 '+loveScore+', 결혼 '+marriageScore+', 친구 '+friendScore+', 직장 '+workScore+', 사업 '+businessScore+'. 종합값은 이 순서로 30%·25%·14%·18%·13%를 반영하고 내부 보정값을 더한 뒤 범위를 제한합니다. 표시되는 분야별 지수에도 종합값과의 차이를 맞추는 보정이 들어갑니다.')
-        +paragraph('보정 항목: 주성 성향 '+layer1Bonus+', 관계 기대와 성향 비교 '+layer2Bonus+', 사화 관련 보정 '+layer3Bonus+', 나이 구간 중첩 '+layer4Bonus+'. 이 수치는 서비스 내부 규칙이며 전통 자미두수의 공인된 관계 점수가 아닙니다.')
+        +paragraph('보정 항목: 주성 성향 '+layer1Bonus+', 관계 기대와 성향 비교 '+layer2Bonus+', 사화 관련 보정 '+layer3Bonus+', 나이 구간 중첩 '+layer4Bonus+'. 점수 셈법은 이 서비스가 정한 규칙이며, 연도별 세운은 셈에 넣지 않았습니다.')
         +paragraph('상대 출생지: '+cityLabel+' · 입력 시각 '+bTime+' · 보정 시각 '+z2(correctedHour)+':'+z2(correctedMinute)+'. '+correctionMsg)
-        +paragraph('정확한 출생 시각에 따라 명궁과 별 배치가 달라질 수 있습니다. 정오 12:00이 기본 입력값으로 남아 있다면 실제 시각인지 확인해 주세요. 상대 성별 입력만으로 상대의 대한 방향까지 검증한 결과로 보지는 않습니다.')+'</details>'
-        +'<details class="fr-report-reference fr-compat-symbolic"><summary>상징으로 읽는 인연 이야기</summary>'+paragraph('아래는 별의 상징을 바탕으로 구성한 창작 이야기입니다. 실제 전생·장소·관계의 사실을 확인한 기록이 아니며, 인연 점수도 증거가 아닙니다. 앞의 명반 근거와 구분해 가볍게 읽어보세요.')+pastLifeHtml+'</details>';
-      outEl.innerHTML = '<article class="fr-compat-report"><header class="fr-compat-report-header"><h2>'+userLabel+'과 '+partnerLabel+'의 자미두수 궁합</h2>'
+        +paragraph('명궁과 별 배치는 태어난 시각을 따라갑니다. 상대의 입력 시각이 정오 12:00으로 남아 있다면 실제 시각으로 고쳐 다시 보세요.')+'</details>'
+        +'<details class="fr-report-reference fr-compat-symbolic"><summary>상징으로 읽는 인연 이야기</summary>'+paragraph('두 사람의 별자리를 이야기로 옮긴 인연의 장면입니다. 마음에 남는 장면 하나를 골라 서로에게 들려주세요.')+pastLifeHtml+'</details>';
+      outEl.innerHTML = '<article class="fr-compat-report"><header class="fr-compat-report-header"><h2>'+withJosa(userLabel, '과', '와')+' '+partnerLabel+'의 자미두수 궁합</h2>'
         +paragraph('두 명반의 근거를 따라 읽는 관계 종합 리포트')+'</header>'+contents
         +chapter('summary', '1. 관계의 큰 흐름', overview)+chapter('basis', '2. 두 명반의 성향과 근거', basis)
         +chapter('relationship', '3. 사랑·생활·친구로서의 호흡', relationships)+chapter('work', '4. 일과 협력의 방식', work)

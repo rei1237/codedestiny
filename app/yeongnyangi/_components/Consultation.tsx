@@ -10,7 +10,7 @@ import {CONSULTATION_DRAFT_KEY as loginDraftKey} from '@/lib/fortune/question-en
 import {type PreparationStep} from './QuestionCheckout';
 import {emptyIntakeDecision,intakeFish,type IntakeValue} from '../_lib/intake-chat';
 import {PREVENTION_TITLE} from '@/worker/lib/fortune-prevention.js';
-import {consultationBudget,fusionPremiumManifest,a4Label,A4_PAGE_NOTE} from '@/worker/yeongnyangi/fortune/consultation-budget';
+import {consultationBudget,fusionPremiumManifest} from '@/worker/yeongnyangi/fortune/consultation-budget';
 import {questionCandidate,recommendQuestion,QUESTION_POLICY_VERSION,questionTopics,questionDecision,questionManifest,questionScopes,FOLLOWUP_LIMITS,type QuestionDecision,type QuestionFish} from '@/worker/yeongnyangi/fortune/ask/question-policy';
 const RelationshipJourney = dynamic(() => import('./RelationshipJourney'), { ssr: false });
 import {additionalKindDescription} from '../_lib/consultation-kind-copy';
@@ -30,7 +30,7 @@ import {readDestinyProfileAccountId} from '@/app/_lib/profile-card-storage';
 import {authFetch} from '@/app/_lib/auth-client';
 import {ArrowRight,BookOpen,Check,ChevronRight,Compass,Fish,Layers3,MessagesSquare,Moon,Orbit,Sparkles,SquareStack,Sun} from 'lucide-react';
 import {products,systemNames,type Product} from '@/worker/yeongnyangi/payments/catalog';
-import {depthDescriptions,policyForReading} from '@/worker/yeongnyangi/fortune/reading-policy';
+import {depthDescriptions} from '@/worker/yeongnyangi/fortune/reading-policy';
 import {conciseReadingManifest} from '@/worker/yeongnyangi/fortune/concise-reading';
 import {topicCatalog} from '@/worker/yeongnyangi/fortune/topics';
 import {fortuneApi,FortuneApiError,loginForCurrentPage,resultPath,checkoutPath,type FortuneRecord} from '../_lib/api';
@@ -134,13 +134,6 @@ export default function Consultation({initialQuestion='',sajuOnly=false,inputNot
  const fusionPreview=siteLocale==='ko'&&product.readingKind!=='single';
  const previewCount=preview.length+(fusionPreview?1:0);
  // New purchase previews use the same concise manifest as preparation. Saved results keep their own manifest.
- const targetRange=(item:Product)=>{
-  const rows=siteLocale==='ko'&&item.readingKind!=='single'?fusionPremiumManifest(item,topicId):conciseReadingManifest(consultationManifest(item,kind,topicId,tarotSpread));
-  const target=rows.every(row=>row.targetChars?.every(n=>Number.isFinite(n)&&n>0))
-   ?[0,1].map(i=>rows.reduce((sum,row)=>sum+(row.targetChars?.[i]||0),0))
-   :policyForReading(item.fishId,item.manifestVersion).target;
-  return siteLocale==='ko'?a4Label(target as [number,number]):target.map(n=>n.toLocaleString(siteLocale)).join('~');
- };
  const choices=products.filter(p=>domain==='fusion'?p.readingKind!=='single':p.readingKind==='single'&&p.domain===domain).filter(p=>supportsKind(p,kind));
  const tarotOnly=product.domain==='tarot'&&product.readingKind==='single';
  const premium=!questionActive&&['flounder','tuna'].includes(product.fishId);
@@ -387,14 +380,14 @@ export default function Consultation({initialQuestion='',sajuOnly=false,inputNot
    {kind.id==='ask'&&siteLocale==='ko'&&<AskPeriodPicker question={question} onQuestion={setQuestion} disabled={busy}/>}
    </section>}
   {!questionActive&&<><h2 className={styles.selectionHeading} lang={siteLocale}>{ui.depth}</h2>
-  <p lang={siteLocale}>{ui.depthHint} {ui.questionHint}{siteLocale==='ko'&&domain!=='fusion'&&<small> {A4_PAGE_NOTE}</small>}</p>
+  <p lang={siteLocale}>{ui.depthHint} {ui.questionHint}</p>
   {domain!=='fusion'&&<p lang={siteLocale} data-reading-depth-note>{readingDepthCopy(siteLocale).sharedTopics}</p>}
   <div className={`${styles.fishes} ${domain==='fusion'?styles.fusionChoices:''}`} role="group" aria-label={siteLocale==='ko'?'생선 상품':ui.depth}>{choices.map(item=><button key={item.id} onClick={()=>{setProductId(item.id);setTierNotice('');}} aria-pressed={productId===item.id} disabled={!!tarotSpread&&!tierAllowsSpread(item.fishId,tarotSpread)}>
-   <img src={item.readingKind!=='single'?fusionIntroductionArt(item):productId===item.id?item.reactionAsset:"/assets/yeongnyangi/fish/"+item.fishId+"-ornament.webp"} alt="" width={240} height={108}/><strong>{tierLabel(item)}</strong><span className={styles.fishPrice}>{paymentSurface==='web'&&siteLocale==='ko'&&<LaunchPlannedPrice amount={plannedPriceFor(item.fishId,item.priceKRW)}/>}{paymentSurface==='web'&&siteLocale==='ko'&&plannedPriceFor(item.fishId,item.priceKRW)!==null&&<span className={styles.srOnly}>, 체험가 </span>}{productPrice(item)}</span><span className={styles.fishScope}>{siteLocale==='ko'&&item.readingKind!=='single'?fusionPremiumManifest(item,topicId).length+1:consultationManifest(item,kind,topicId).length} {ui.chapters}{productId===item.id&&<b>{ui.selected}</b>}</span>{domain!=='fusion'&&<small>{targetRange(item)} {ui.target}</small>}{siteLocale==='ko'&&item.readingKind==='single'&&<small data-question-scope={item.fishId}>{questionScopes[item.fishId as QuestionFish]}</small>}{tarotSpread&&!tierAllowsSpread(item.fishId,tarotSpread)&&tarotSpread.minTier&&<small>{tarotSpreadCopy.tierLocked(tarotSpread.cardCount,fishName(tarotSpread.minTier,siteLocale))}</small>}{readingTierDepth(item.fishId,siteLocale)?<small data-reading-tier-depth={item.fishId}>{readingTierDepth(item.fishId,siteLocale)}</small>:siteLocale==='ko'&&<small>{fusionDescription(item)||depthDescriptions[item.fishId]}</small>}
+   <img src={item.readingKind!=='single'?fusionIntroductionArt(item):productId===item.id?item.reactionAsset:"/assets/yeongnyangi/fish/"+item.fishId+"-ornament.webp"} alt="" width={240} height={108}/><strong>{tierLabel(item)}</strong><span className={styles.fishPrice}>{paymentSurface==='web'&&siteLocale==='ko'&&<LaunchPlannedPrice amount={plannedPriceFor(item.fishId,item.priceKRW)}/>}{paymentSurface==='web'&&siteLocale==='ko'&&plannedPriceFor(item.fishId,item.priceKRW)!==null&&<span className={styles.srOnly}>, 체험가 </span>}{productPrice(item)}</span><span className={styles.fishScope}>{siteLocale==='ko'&&item.readingKind!=='single'?fusionPremiumManifest(item,topicId).length+1:consultationManifest(item,kind,topicId).length} {ui.chapters}{productId===item.id&&<b>{ui.selected}</b>}</span>{siteLocale==='ko'&&item.readingKind==='single'&&<small data-question-scope={item.fishId}>{questionScopes[item.fishId as QuestionFish]}</small>}{tarotSpread&&!tierAllowsSpread(item.fishId,tarotSpread)&&tarotSpread.minTier&&<small>{tarotSpreadCopy.tierLocked(tarotSpread.cardCount,fishName(tarotSpread.minTier,siteLocale))}</small>}{readingTierDepth(item.fishId,siteLocale)?<small data-reading-tier-depth={item.fishId}>{readingTierDepth(item.fishId,siteLocale)}</small>:siteLocale==='ko'&&<small>{fusionDescription(item)||depthDescriptions[item.fishId]}</small>}
   </button>)}</div>
   </>}
    {siteLocale==='ko'&&product.readingKind!=='single'&&<p>운세별 심화 해석과 생활 분야 상담, 실행 노트를 한 권에 담아요. 추가 질문은 {consultationBudget(product.fishId).followups}회 이용할 수 있어요. PDF의 실제 페이지 수는 상담 내용과 조판에 따라 달라져요.</p>}
-   {siteLocale==='ko'&&questionActive&&product.readingKind==='single'&&<p>기본 상담과 추가 질문 {consultationBudget(product.fishId).followups}회를 합쳐 {a4Label(consultationBudget(product.fishId).total)} 분량으로 구성해요. 실제 분량은 질문과 근거에 따라 달라질 수 있어요. <small>{A4_PAGE_NOTE}</small></p>}
+   {siteLocale==='ko'&&questionActive&&product.readingKind==='single'&&consultationBudget(product.fishId).followups>0&&<p>기본 상담을 읽은 뒤 이어서 묻고 싶은 질문을 {consultationBudget(product.fishId).followups}번 더 남길 수 있어요.</p>}
    <details className={styles.manifestPreview}><summary>{questionActive?question.trim()||preview[0]?.part:tarotSpreadView?.title||kindLabel(kind.id)} · {previewCount} {ui.chapters} · {ui.contents}</summary><ol>{preview.map((chapter,i)=>{
     const head=v7PartHead(preview,i,siteLocale);
     return <li key={chapter.id}>{head&&<b className={styles.partHeading}>{head}</b>}{v7Label(chapter.titleKey,siteLocale)||(siteLocale==='ko'?chapter.title:`${localizedKind(kind.id,siteLocale)} · ${i+1}`)}{questionActive&&chapter.sections&&<ul>{chapter.sections.map(section=><li key={section.id}>{section.title}</li>)}</ul>}</li>;

@@ -11,15 +11,15 @@ const context = saved => ({ ...saved.input, plan: saved.plan });
 
 let isSavedBeautyResult, generateAuraResult;
 beforeAll(async () => {
-  // Simulate the next edition bump: the builder now writes v6 and the current constants no longer name v4 or v5.
+  // Simulate the next edition bump: the builder now writes v7 and the current constants no longer name v4 or v5.
   const actual = await import('../../worker/yeoni-beauty/aura.js');
   jest.unstable_mockModule('../../worker/yeoni-beauty/aura.js', () => ({
     ...actual,
-    AURA_CONTENT_VERSION: 'yeoni-aura-v6',
-    AURA_EDITION: 'aura-v6',
+    AURA_CONTENT_VERSION: 'yeoni-aura-v7',
+    AURA_EDITION: 'aura-v7',
     buildAuraLetter: (...args) => {
       const result = actual.buildAuraLetter(...args);
-      return result && { ...result, contentVersion: 'yeoni-aura-v6' };
+      return result && { ...result, contentVersion: 'yeoni-aura-v7' };
     },
   }));
   ({ isSavedBeautyResult, generateAuraResult } = await import('../../worker/yeoni-beauty/generation.js'));
@@ -31,7 +31,7 @@ test('purchased aura v4 and v5 results still open after the builder moves to a n
   expect(isSavedBeautyResult(savedV4.result, context(savedV4))).toBe(true);
   expect(isSavedBeautyResult(savedV5.result, context(savedV5))).toBe(true);
   const fresh = generateAuraResult(savedV5.input);
-  expect(fresh.result.contentVersion).toBe('yeoni-aura-v6');
+  expect(fresh.result.contentVersion).toBe('yeoni-aura-v7');
   expect(isSavedBeautyResult(fresh.result, { ...savedV5.input, plan: fresh.plan })).toBe(true);
 });
 
@@ -50,7 +50,7 @@ test('tampered, relabelled or unknown saved results are still rejected', () => {
   expect(isSavedBeautyResult({ ...savedV4.result, contentVersion: 'yeoni-aura-v5' }, { ...context(savedV4), plan: { ...savedV4.plan, edition: 'aura-v5' } })).toBe(false);
   expect(isSavedBeautyResult(savedV5.result, { ...context(savedV5), plan: { ...savedV5.plan, edition: 'aura-v4' } })).toBe(false);
   // Unknown editions are never accepted, even with a self-consistent plan.
-  for (const contentVersion of ['yeoni-aura-v7', 'constructor', 'hasOwnProperty', '__proto__', undefined]) {
+  for (const contentVersion of ['yeoni-aura-v8', 'constructor', 'hasOwnProperty', '__proto__', undefined]) {
     expect(isSavedBeautyResult({ ...savedV5.result, contentVersion }, context(savedV5))).toBe(false);
   }
 });

@@ -1,18 +1,18 @@
 {
   "_comment": "Directly authored palm reading and meeting-place guidance. Canonical Korean, four translations; English fallback for seven other locales. No translation API.",
   "featureMarketing.palm_reading.tagline": {
-    "ko": "주요선 4개와 보조선 9종, 손바닥 언덕 7구, 특수 문양 6종을 확인하고 3,000자 안팎을 목표로 종합 해석을 작성합니다.",
-    "en": "Examine four main lines, nine types of secondary lines, seven palm mounts and six special markings, then write an integrated reading targeting about 3,000 characters.",
-    "ja": "四つの主要線、九種類の補助線、七つの丘、六種類の特殊な印を確認し、3,000字前後を目標に総合解釈を作成します。",
-    "zh-CN": "确认四条主要线、九类辅助线、七个掌丘与六类特殊纹样，并以约3,000字为目标撰写综合解读。",
-    "zh-TW": "確認四條主要線、九類輔助線、七個掌丘與六類特殊紋樣，並以約3,000字為目標撰寫綜合解讀。",
-    "vi": "Examine four main lines, nine types of secondary lines, seven palm mounts and six special markings, then write an integrated reading targeting about 3,000 characters.",
-    "hi": "Examine four main lines, nine types of secondary lines, seven palm mounts and six special markings, then write an integrated reading targeting about 3,000 characters.",
-    "es": "Examine four main lines, nine types of secondary lines, seven palm mounts and six special markings, then write an integrated reading targeting about 3,000 characters.",
-    "fr": "Examine four main lines, nine types of secondary lines, seven palm mounts and six special markings, then write an integrated reading targeting about 3,000 characters.",
-    "de": "Examine four main lines, nine types of secondary lines, seven palm mounts and six special markings, then write an integrated reading targeting about 3,000 characters.",
-    "nl": "Examine four main lines, nine types of secondary lines, seven palm mounts and six special markings, then write an integrated reading targeting about 3,000 characters.",
-    "ms": "Examine four main lines, nine types of secondary lines, seven palm mounts and six special markings, then write an integrated reading targeting about 3,000 characters."
+    "ko": "주요선 4개와 보조선 9종, 손바닥 언덕 7구, 특수 문양 6종을 확인해 타고난 성향과 지금의 흐름을 하나로 풀어 드립니다.",
+    "en": "Four main lines, nine types of secondary lines, seven palm mounts and six special markings are examined, then read together as one story of your nature and where you are now.",
+    "ja": "四つの主要線、九種類の補助線、七つの丘、六種類の特殊な印を確認し、生まれ持った性質と今の流れを一つに読み解きます。",
+    "zh-CN": "确认四条主要线、九类辅助线、七个掌丘与六类特殊纹样，把先天本性与当下走势合为一体来解读。",
+    "zh-TW": "確認四條主要線、九類輔助線、七個掌丘與六類特殊紋樣，把先天本性與當下走勢合為一體來解讀。",
+    "vi": "Four main lines, nine types of secondary lines, seven palm mounts and six special markings are examined, then read together as one story of your nature and where you are now.",
+    "hi": "Four main lines, nine types of secondary lines, seven palm mounts and six special markings are examined, then read together as one story of your nature and where you are now.",
+    "es": "Four main lines, nine types of secondary lines, seven palm mounts and six special markings are examined, then read together as one story of your nature and where you are now.",
+    "fr": "Four main lines, nine types of secondary lines, seven palm mounts and six special markings are examined, then read together as one story of your nature and where you are now.",
+    "de": "Four main lines, nine types of secondary lines, seven palm mounts and six special markings are examined, then read together as one story of your nature and where you are now.",
+    "nl": "Four main lines, nine types of secondary lines, seven palm mounts and six special markings are examined, then read together as one story of your nature and where you are now.",
+    "ms": "Four main lines, nine types of secondary lines, seven palm mounts and six special markings are examined, then read together as one story of your nature and where you are now."
   },
   "featureMarketing.palm_reading.premiumIntro": {
     "ko": "사진에서 확인된 선과 문양만 근거로 씁니다. 흐릿하거나 잡히지 않은 선은 있다고 적지 않습니다.",
@@ -113,18 +113,18 @@
     "ms": "Bring lines, mounts and markings together into one integrated consultation"
   },
   "featureMarketing.palm_reading.feats.5": {
-    "ko": "상담문은 3,000자 안팎을 목표로 작성합니다",
-    "en": "The consultation targets about 3,000 characters",
-    "ja": "相談文は3,000字前後を目標に作成します",
-    "zh-CN": "咨询内容以约3,000字为目标撰写",
-    "zh-TW": "諮詢內容以約3,000字為目標撰寫",
-    "vi": "The consultation targets about 3,000 characters",
-    "hi": "The consultation targets about 3,000 characters",
-    "es": "The consultation targets about 3,000 characters",
-    "fr": "The consultation targets about 3,000 characters",
-    "de": "The consultation targets about 3,000 characters",
-    "nl": "The consultation targets about 3,000 characters",
-    "ms": "The consultation targets about 3,000 characters"
+    "ko": "타고난 기질과 지금 살펴볼 점을 상담하듯 풀어 드립니다",
+    "en": "Explains your natural temperament and what to look at now, the way a counselor would",
+    "ja": "生まれ持った気質と今見つめたい点を、相談するように読み解きます",
+    "zh-CN": "像面对面咨询一样，讲解先天气质与当下该留意的地方",
+    "zh-TW": "像面對面諮詢一樣，講解先天氣質與當下該留意的地方",
+    "vi": "Explains your natural temperament and what to look at now, the way a counselor would",
+    "hi": "Explains your natural temperament and what to look at now, the way a counselor would",
+    "es": "Explains your natural temperament and what to look at now, the way a counselor would",
+    "fr": "Explains your natural temperament and what to look at now, the way a counselor would",
+    "de": "Explains your natural temperament and what to look at now, the way a counselor would",
+    "nl": "Explains your natural temperament and what to look at now, the way a counselor would",
+    "ms": "Explains your natural temperament and what to look at now, the way a counselor would"
   },
   "featureMarketing.palm_reading.premiumAudience.0": {
     "ko": "손금을 근거와 함께 읽고 싶은 분",
@@ -393,18 +393,18 @@
     "ms": "Write the consultation"
   },
   "featureMarketing.palm_reading.analysisSteps.3.detail": {
-    "ko": "판독 결과를 묶어 3,000자 안팎을 목표로 종합 해석을 작성합니다.",
-    "en": "Combine the findings into an integrated reading targeting about 3,000 characters.",
-    "ja": "判読結果をまとめ、3,000字前後を目標に総合解釈を作成します。",
-    "zh-CN": "汇总识别结果，以约3,000字为目标撰写综合解读。",
-    "zh-TW": "彙總辨識結果，以約3,000字為目標撰寫綜合解讀。",
-    "vi": "Combine the findings into an integrated reading targeting about 3,000 characters.",
-    "hi": "Combine the findings into an integrated reading targeting about 3,000 characters.",
-    "es": "Combine the findings into an integrated reading targeting about 3,000 characters.",
-    "fr": "Combine the findings into an integrated reading targeting about 3,000 characters.",
-    "de": "Combine the findings into an integrated reading targeting about 3,000 characters.",
-    "nl": "Combine the findings into an integrated reading targeting about 3,000 characters.",
-    "ms": "Combine the findings into an integrated reading targeting about 3,000 characters."
+    "ko": "판독 결과를 묶어 타고난 성향과 지금의 흐름을 풀어 씁니다.",
+    "en": "Brings the findings together and explains your nature and current flow.",
+    "ja": "判読結果をまとめ、生まれ持った性質と今の流れを読み解きます。",
+    "zh-CN": "汇总判读结果，解读先天本性与当下走势。",
+    "zh-TW": "彙總判讀結果，解讀先天本性與當下走勢。",
+    "vi": "Brings the findings together and explains your nature and current flow.",
+    "hi": "Brings the findings together and explains your nature and current flow.",
+    "es": "Brings the findings together and explains your nature and current flow.",
+    "fr": "Brings the findings together and explains your nature and current flow.",
+    "de": "Brings the findings together and explains your nature and current flow.",
+    "nl": "Brings the findings together and explains your nature and current flow.",
+    "ms": "Brings the findings together and explains your nature and current flow."
   },
   "featureMarketing.palm_reading.faq.0.q": {
     "ko": "양손을 다 올려야 하나요?",
@@ -519,18 +519,18 @@
     "ms": "Each uploaded hand · four main lines · nine secondary lines · seven mounts"
   },
   "featureMarketing.palm_reading.valueCompare.1.axis": {
-    "ko": "해석 분량",
-    "en": "Reading length",
-    "ja": "解釈の分量",
-    "zh-CN": "解读篇幅",
-    "zh-TW": "解讀篇幅",
-    "vi": "Reading length",
-    "hi": "Reading length",
-    "es": "Reading length",
-    "fr": "Reading length",
-    "de": "Reading length",
-    "nl": "Reading length",
-    "ms": "Reading length"
+    "ko": "해석 내용",
+    "en": "What it covers",
+    "ja": "解釈の内容",
+    "zh-CN": "解读内容",
+    "zh-TW": "解讀內容",
+    "vi": "What it covers",
+    "hi": "What it covers",
+    "es": "What it covers",
+    "fr": "What it covers",
+    "de": "What it covers",
+    "nl": "What it covers",
+    "ms": "What it covers"
   },
   "featureMarketing.palm_reading.valueCompare.2.axis": {
     "ko": "양손 비교",

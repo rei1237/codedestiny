@@ -29,18 +29,18 @@
     "ms": "Assess palace strengths"
   },
   "featureMarketing.gotoZiweiPremium.faq.2.q": {
-    "ko": "얼마나 긴가요?",
-    "en": "How long is the reading?",
-    "ja": "どのくらいの分量ですか？",
-    "zh-CN": "篇幅有多长？",
-    "zh-TW": "篇幅有多長？",
-    "vi": "How long is the reading?",
-    "hi": "How long is the reading?",
-    "es": "How long is the reading?",
-    "fr": "How long is the reading?",
-    "de": "How long is the reading?",
-    "nl": "How long is the reading?",
-    "ms": "How long is the reading?"
+    "ko": "무엇을 풀어 주나요?",
+    "en": "What does the reading cover?",
+    "ja": "何を読み解いてくれますか？",
+    "zh-CN": "会解读哪些内容？",
+    "zh-TW": "會解讀哪些內容？",
+    "vi": "What does the reading cover?",
+    "hi": "What does the reading cover?",
+    "es": "What does the reading cover?",
+    "fr": "What does the reading cover?",
+    "de": "What does the reading cover?",
+    "nl": "What does the reading cover?",
+    "ms": "What does the reading cover?"
   },
   "featureMarketing.openNamingPromptModal.fallbackCta": {
     "ko": "작명 시작하기",
@@ -141,18 +141,18 @@
     "ms": "Hashtag untuk dikongsi"
   },
   "featureMarketing.gotoZiweiPremium.valueCompare.0.axis": {
-    "ko": "분량",
-    "en": "Length",
-    "ja": "分量",
-    "zh-CN": "篇幅",
-    "zh-TW": "篇幅",
-    "vi": "Length",
-    "hi": "Length",
-    "es": "Length",
-    "fr": "Length",
-    "de": "Length",
-    "nl": "Length",
-    "ms": "Length"
+    "ko": "상담 내용",
+    "en": "What it covers",
+    "ja": "相談の内容",
+    "zh-CN": "咨询内容",
+    "zh-TW": "諮詢內容",
+    "vi": "What it covers",
+    "hi": "What it covers",
+    "es": "What it covers",
+    "fr": "What it covers",
+    "de": "What it covers",
+    "nl": "What it covers",
+    "ms": "What it covers"
   },
   "featureMarketing.astrology_ai_consultation.valueCompare.0.axis": {
     "ko": "대상",
@@ -169,18 +169,18 @@
     "ms": "Focus"
   },
   "featureMarketing.astrology_ai_consultation.valueCompare.1.axis": {
-    "ko": "분량",
-    "en": "Length",
-    "ja": "分量",
-    "zh-CN": "篇幅",
-    "zh-TW": "篇幅",
-    "vi": "Length",
-    "hi": "Length",
-    "es": "Length",
-    "fr": "Length",
-    "de": "Length",
-    "nl": "Length",
-    "ms": "Length"
+    "ko": "상담 내용",
+    "en": "What it covers",
+    "ja": "相談の内容",
+    "zh-CN": "咨询内容",
+    "zh-TW": "諮詢內容",
+    "vi": "What it covers",
+    "hi": "What it covers",
+    "es": "What it covers",
+    "fr": "What it covers",
+    "de": "What it covers",
+    "nl": "What it covers",
+    "ms": "What it covers"
   },
   "featureMarketing.vedic_ai_consultation.valueCompare.0.axis": {
     "ko": "체계",
@@ -197,18 +197,18 @@
     "ms": "System"
   },
   "featureMarketing.vedic_ai_consultation.valueCompare.1.axis": {
-    "ko": "분량",
-    "en": "Length",
-    "ja": "分量",
-    "zh-CN": "篇幅",
-    "zh-TW": "篇幅",
-    "vi": "Length",
-    "hi": "Length",
-    "es": "Length",
-    "fr": "Length",
-    "de": "Length",
-    "nl": "Length",
-    "ms": "Length"
+    "ko": "시기",
+    "en": "Timing",
+    "ja": "時期",
+    "zh-CN": "时机",
+    "zh-TW": "時機",
+    "vi": "Timing",
+    "hi": "Timing",
+    "es": "Timing",
+    "fr": "Timing",
+    "de": "Timing",
+    "nl": "Timing",
+    "ms": "Timing"
   },
   "featureMarketing.vedic_ai_consultation.valueCompare.2.axis": {
     "ko": "구성",

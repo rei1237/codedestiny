@@ -6331,8 +6331,6 @@
     "scaleChapters": "{count} chương",
     "scaleSections": "{count} mục chi tiết",
     "scaleDataPoints": "{count} chỉ số phân tích",
-    "scaleMinWords": "Mục tiêu: {count} ký tự",
-    "scaleLengthNote": "Độ dài là mục tiêu khi viết và có thể thay đổi tùy theo thông tin bạn nhập và nội dung tư vấn.",
     "scaleReadMinutes": "Khoảng {count} phút đọc",
     "questionsLabel": "Hữu ích cho những câu hỏi này",
     "stepsLabel": "Phân tích được thực hiện như thế nào",
@@ -9586,10 +9584,10 @@
   "premiumUnlock": {
     "deliverable": {
       "title": "Bạn nhận được gì khi thanh toán",
-      "volumeLabel": "Độ dài",
-      "volumeValue": "30.000–60.000 ký tự",
+      "volumeLabel": "Nội dung",
+      "volumeValue": "Bản chất bẩm sinh · vận theo từng lĩnh vực · thời điểm mở ra",
       "chaptersLabel": "Cấu trúc",
-      "chaptersValue": "10 chương · mỗi chương trên 2.400 ký tự",
+      "chaptersValue": "10 chương · mỗi chương nêu căn cứ lá số",
       "keepLabel": "Lưu giữ",
       "keepValue": "Xuất PDF và giữ vĩnh viễn",
       "guarantee": "Chương nào chưa đạt độ dài tiêu chuẩn sẽ được tự động bổ sung thêm một lần. Nếu sau đó vẫn ngắn, chương sẽ được gửi nguyên trạng."
@@ -10340,7 +10338,7 @@
       "feats": {
         "0": "Builds your twelve-palace chart from your name, birth date, and time",
         "1": "You pick one of sixteen consultation topics and write your own concern",
-        "2": "Main text targeting 20,700 characters",
+        "2": "Begins with the nature you were born with, then moves to your chosen topic and the season you are in",
         "3": "Sums up the Life and Body palaces, the key stars, and the consultation keywords up front",
         "4": "You can download the finished consultation as a PDF"
       },
@@ -10353,12 +10351,12 @@
       "premiumChapters": {
         "0": "The twelve-palace chart and the decade timeline",
         "1": "A summary of the Life and Body palaces and the key stars",
-        "2": "Main text targeting 20,700 characters",
+        "2": "A reading that links your nature, your chosen topic and your timing",
         "3": "An answer to your question, and what to do about it",
         "4": "PDF saving and reopening past records"
       },
       "premiumOutcomes": {
-        "0": "You can review the structure and length before paying.",
+        "0": "You can review the structure before paying.",
         "1": "Pass, Moonstone and one-time payment eligibility follows the existing payment policy.",
         "2": "Fortune readings are for reference. Weigh important choices alongside practical judgment."
       },
@@ -10368,7 +10366,7 @@
         "2": "Is this a suitable year to make a major decision?"
       },
       "fallbackCta": "Open Zi Wei Dou Shu consultation",
-      "ctaNote": "After payment, the twelve-palace chart and a consultation of at least 20,700 characters open.",
+      "ctaNote": "See how the twelve palaces and their timing answer your own question.",
       "analysisSteps": {
         "0": {
           "label": "Construct the chart",
@@ -10389,8 +10387,8 @@
       },
       "valueCompare": {
         "0": {
-          "axis": "Length",
-          "premium": "Main text targeting 20,700 characters"
+          "axis": "What it covers",
+          "premium": "Your innate nature · chosen topic · current timing"
         },
         "1": {
           "axis": "Structure",
@@ -10411,13 +10409,13 @@
           "a": "If you stay signed in, past consultations remain in your list and reopen with no extra charge."
         },
         "2": {
-          "q": "How long is the reading?",
-          "a": "The main text targets 20,700 characters. Its length may vary with your input and the consultation."
+          "q": "What does the reading cover?",
+          "a": "It begins with the innate nature written in your Life and Body palaces, moves on to your chosen topic and the timing of your decade and yearly cycles, and closes with what to do now."
         }
       },
       "receives": {
         "0": {
-          "title": "Main text targeting 20,700 characters",
+          "title": "A consultation that answers your question",
           "detail": "From the order in which your chart is read through to the answer to your question and what to do about it, written out at length across separate pages."
         },
         "1": {
@@ -10508,9 +10506,9 @@
           "premium": "A strategy report split into 14 sections"
         },
         "2": {
-          "axis": "Length",
-          "free": "Summary level",
-          "premium": "20,000+ characters"
+          "axis": "Grounds",
+          "free": "General advice",
+          "premium": "Placements and timing calculated from your birth details"
         },
         "3": {
           "axis": "Guidance",
@@ -10587,7 +10585,7 @@
         "2": "If you enter your own candidates, it reviews them and suggests another three to five",
         "3": "Checks the name’s Five Elements against the favorable and supporting elements in the chart",
         "4": "Considers sound-based Five Elements alongside the four numerological frames of Won, Hyeong, I and Jeong",
-        "5": "The main text targets 5,000 characters",
+        "5": "Each chapter ties the meaning of the name back to the chart you were born with",
         "6": "Includes the original write-up used to produce the naming book"
       },
       "premiumIntro": "Input and the draft suggestions open for free. Payment happens when you take the eight-chapter naming book and the original write-up.",
@@ -10754,8 +10752,8 @@
           "premium": "Both people's Honmyoshuku and the full relationship type"
         },
         "1": {
-          "axis": "Length",
-          "premium": "18,000+ characters across 15 sections"
+          "axis": "Structure",
+          "premium": "15 sections, from the essence of your two stars to attraction and conflict"
         },
         "2": {
           "axis": "Over time",
@@ -10835,7 +10833,7 @@
       "feats": {
         "0": "Calculates planetary positions and houses from the birth details you enter",
         "1": "You pick one of fourteen consultation topics and write your own question",
-        "2": "The main text runs to at least 15,000 characters",
+        "2": "Begins with your inborn temperament and carries it through to the answer you asked for",
         "3": "Sets out the Sun, Moon, Ascendant, and chart ruler separately",
         "4": "You can download the finished consultation as a PDF"
       },
@@ -10847,7 +10845,7 @@
       },
       "premiumChapters": {
         "0": "Calculation of your own birth chart",
-        "1": "Main text targeting 15,000 characters",
+        "1": "A reading that links temperament, chosen topic and timing",
         "2": "Your natal chart wheel and chart signature",
         "3": "The grounds for the reading, and the raw chart",
         "4": "PDF saving and reopening"
@@ -10888,8 +10886,8 @@
           "premium": "Your individual chart calculated from the birth details you enter"
         },
         "1": {
-          "axis": "Length",
-          "premium": "Main text targeting 15,000 characters"
+          "axis": "What it covers",
+          "premium": "Inborn temperament · chosen topic · current timing"
         },
         "2": {
           "axis": "Keeping it",
@@ -10902,8 +10900,8 @@
           "a": "You can leave it as unknown and continue. In that case the Ascendant and houses are not fixed and are read only in a limited way."
         },
         "1": {
-          "q": "How long is the reading?",
-          "a": "The main text targets 15,000 characters."
+          "q": "What does the reading cover?",
+          "a": "It begins with the temperament shown by your Sun, Moon and Ascendant, moves on to your chosen topic and the timing of your transits, and then answers your question."
         },
         "2": {
           "q": "Can I see the result again later?",
@@ -10912,7 +10910,7 @@
       },
       "receives": {
         "0": {
-          "title": "A consultation of 15,000+ characters",
+          "title": "A consultation that answers your question",
           "detail": "Written at length across six groups, fitted to the topic you chose and the question you wrote down."
         },
         "1": {
@@ -11024,7 +11022,7 @@
       "receives": {
         "0": {
           "title": "A 15-chapter deep report",
-          "detail": "Based on your chart, you receive fifteen chapters in order, totaling at least 30,000 characters."
+          "detail": "Based on your chart, every chapter is read in order, from the root of the pattern to your next step."
         },
         "1": {
           "title": "The roots of repeating patterns",
@@ -11067,12 +11065,12 @@
       }
     },
     "vedic_ai_consultation": {
-      "tagline": "The origins of karma; material achievement and dharma; relationships and soul partners; your current Dasha period and Upaya practices. The main text targets 15,000 characters.",
+      "tagline": "The origins of karma; material achievement and dharma; relationships and soul partners; your current Dasha period and Upaya practices, read from the stars you were born under to the season you are in.",
       "feats": {
         "0": "Calculate the Rashi chart and lunar Nakshatra from the birth details you enter",
         "1": "Write four themes separately: karma’s origins, material achievement and dharma, relationships and soul partners, and the current Dasha with Upaya practices",
-        "2": "Each theme targets 3,800 characters",
-        "3": "The main text targets 15,000 characters",
+        "2": "Each theme weighs your innate nature together with your current timing",
+        "3": "Upaya practices matched to your current Dasha show you what to do",
         "4": "Show the patterns behind the interpretation in a separate summary"
       },
       "premiumIntro": "Use the Dasha timing system of Indian astrology to identify your current planetary period and consider what to do within it.",
@@ -11084,7 +11082,7 @@
       "premiumChapters": {
         "0": "Calculation of the Rashi chart and Nakshatra",
         "1": "A consultation in four themes",
-        "2": "Main text targeting 15,000 characters",
+        "2": "Dasha timing and Upaya practices",
         "3": "Summary of the patterns behind the reading"
       },
       "premiumOutcomes": {
@@ -11110,7 +11108,7 @@
         },
         "2": {
           "label": "Writing by theme",
-          "detail": "Write four separate themes, targeting 3,800 characters each."
+          "detail": "Read the four themes one by one."
         },
         "3": {
           "label": "Summarizing the reasoning",
@@ -11123,8 +11121,8 @@
           "premium": "Rashi chart · Nakshatra · Dasha"
         },
         "1": {
-          "axis": "Length",
-          "premium": "Main-text target: 15,000 characters (3,800 per theme)"
+          "axis": "Timing",
+          "premium": "Your current Dasha and what to do within it"
         },
         "2": {
           "axis": "Structure",
@@ -11137,8 +11135,8 @@
           "a": "It uses the Rashi chart together with the Dasha system, which identifies the planetary period you are currently experiencing."
         },
         "1": {
-          "q": "How long is the reading?",
-          "a": "The main text targets 15,000 characters, with 3,800 characters per theme."
+          "q": "What does the reading cover?",
+          "a": "Grounded in the innate nature held by your Lagna and the Moon’s Nakshatra, it moves through the four themes and your current Dasha, and closes with Upaya practices."
         },
         "2": {
           "q": "What is Upaya?",
@@ -11155,8 +11153,8 @@
           "detail": "Your reading is written across four topics, from the roots of your karma to your dasha and remedies."
         },
         "2": {
-          "title": "Main text targeting 15,000 characters",
-          "detail": "Each topic runs 3,800+ characters, adding up to a long, in-depth consultation."
+          "title": "Each theme read with its timing",
+          "detail": "Each of the four themes links your innate nature with your current Dasha."
         },
         "3": {
           "title": "Interpretation basis included",
@@ -13423,8 +13421,8 @@
           "premium": "A book-length reading in ten chapters"
         },
         "1": {
-          "axis": "Length",
-          "premium": "Target: 15,000 characters across ten chapters"
+          "axis": "What it covers",
+          "premium": "Your innate pattern · turning points of each decade cycle · advice for the years ahead"
         },
         "2": {
           "axis": "Saving",
@@ -13506,7 +13504,7 @@
     },
     "premium_unlock": {
       "fallbackTitle": "We trace the big flow of your life, work, wealth, and relationships all the way through, backed by your chart.",
-      "tagline": "If the Life Book is a narrative, Life Overall Fortune is a diagnosis. All ten chapters carry the grounds of your Day Master, Yongsin, Ten Gods, and Grand Fortune, unfolded across 30,000 characters.",
+      "tagline": "If the Life Book is a narrative, Life Overall Fortune is a diagnosis. All ten chapters carry the grounds of your Day Master, Yongsin, Ten Gods, and Grand Fortune, and name what you were born with and when it opens.",
       "premiumIntro": "Instead of well-wishes, this attaches grounds. Every sentence across the ten chapters also states which chart element it was drawn from.",
       "fallbackCta": "Unfold My Life Overall Fortune",
       "ctaNote": "Once you enter your birth date and time, it checks pass, monthly-stone, and single-payment eligibility in that order.",
@@ -13546,8 +13544,8 @@
           "premium": "10 chapters + 4 deep-reading pieces on your chart"
         },
         "1": {
-          "axis": "Length",
-          "premium": "30,000+ characters total"
+          "axis": "What it covers",
+          "premium": "Your innate core · fortune by life area · when it opens"
         },
         "2": {
           "axis": "Grounds",
@@ -13558,7 +13556,7 @@
       "faq": {
         "0": {
           "q": "How is this different from the Life Book?",
-          "a": "The Life Book is a narrative-style report; Life Overall Fortune is diagnostic. Overall Fortune is 3 times the length and attaches chart grounds to every sentence."
+          "a": "The Life Book is a narrative-style report; Life Overall Fortune is diagnostic. Overall Fortune goes area by area and attaches chart grounds to every chapter."
         },
         "1": {
           "q": "How long does generation take?",
@@ -13571,7 +13569,7 @@
       },
       "badge": "Expert consultation",
       "headline": "We trace the larger current of life, work, wealth, and relationships to the end, grounded in your chart.",
-      "hubTagline": "If the Book of Life is the story, Life Fortune is the diagnosis. All ten chapters carry the reasoning of day master, useful god, ten gods, and luck cycles, unpacked across 30,000 characters.",
+      "hubTagline": "If the Book of Life is the story, Life Fortune is the diagnosis. All ten chapters carry the reasoning of day master, useful god, ten gods, and luck cycles, and name what you were born with and when it opens.",
       "hubFallbackCta": "Open Life Fortune",
       "receives": {
         "0": {
@@ -13751,7 +13749,7 @@
         "2": "Those who want to sort out a whole year's flow at once"
       },
       "premiumChapters": {
-        "0": "20,000+ characters reading all six systems at expert depth",
+        "0": "Six systems and eight life areas, read at expert depth",
         "1": "Cross-verification organizing the signal where two or more systems point together",
         "2": "A per-system signal-strength radar and a 12-month timing line ahead",
         "3": "Action guidance split by period -- what to prepare, test, and settle"
@@ -13784,9 +13782,9 @@
           "premium": "A 12-month timing line ahead"
         },
         "3": {
-          "axis": "Length",
-          "free": "Summary level",
-          "premium": "20,000+ characters"
+          "axis": "Life areas",
+          "free": "One or two",
+          "premium": "Eight areas, each on its own"
         }
       },
       "faq": {
@@ -14934,8 +14932,8 @@
           "premium": "5 sections -- overall fortune, wealth, love, monthly flow, health"
         },
         "1": {
-          "axis": "Length",
-          "premium": "5 sections totaling 15,000+ characters"
+          "axis": "Month by month",
+          "premium": "Every month from January to December"
         },
         "2": {
           "axis": "Guidance",
@@ -15318,7 +15316,7 @@
         "6": "Your love-DNA profile · the next 3 years · a final letter"
       },
       "premiumOutcomes": {
-        "0": "You can review the structure and length before paying.",
+        "0": "You can review the structure before paying.",
         "1": "Pass, monthly-stone, and single-payment policy follows the existing standard.",
         "2": "This is a reference interpretation that doesn't guarantee a relationship outcome."
       },
@@ -15334,8 +15332,8 @@
           "premium": "A 20-chapter interpretation"
         },
         "1": {
-          "axis": "Length",
-          "premium": "20 chapters totaling 46,000+ characters"
+          "axis": "What it covers",
+          "premium": "Your innate way of loving · attraction and conflict · outlook by period"
         },
         "2": {
           "axis": "Grounds",
@@ -15451,7 +15449,7 @@
         "6": "A relationship-DNA profile · the next 3 years · a final letter"
       },
       "premiumOutcomes": {
-        "0": "You can review the structure and length before paying.",
+        "0": "You can review the structure before paying.",
         "1": "Pass, monthly-stone, and single-payment policy follows the existing standard.",
         "2": "This is a reference interpretation that doesn't guarantee a relationship outcome."
       },
@@ -15467,8 +15465,8 @@
           "premium": "Both people individually + the full meeting point"
         },
         "1": {
-          "axis": "Length",
-          "premium": "20 chapters totaling 46,000+ characters"
+          "axis": "What it covers",
+          "premium": "Each person’s temperament · attraction and conflict · what makes it last"
         },
         "2": {
           "axis": "Guidance",
@@ -15587,7 +15585,7 @@
         "5": "PDF saving and reopening past reports"
       },
       "premiumOutcomes": {
-        "0": "You can review the structure and length before paying.",
+        "0": "You can review the structure before paying.",
         "1": "Interpretation can vary by school.",
         "2": "The reading is for reference."
       },
@@ -15603,9 +15601,9 @@
           "premium": "15 chapters of chapter-by-chapter commentary"
         },
         "1": {
-          "axis": "Length",
+          "axis": "What it covers",
           "free": "Diagram and labels",
-          "premium": "15 chapters totaling 36,000+ characters"
+          "premium": "Your innate nature · all twelve palaces · the way ahead"
         },
         "2": {
           "axis": "Keeping it",
@@ -15714,7 +15712,7 @@
         "3": "Action to take from today and the three most important insights"
       },
       "premiumOutcomes": {
-        "0": "You can review the structure and length before paying.",
+        "0": "You can review the structure before paying.",
         "1": "Pass, monthly-stone, and single-payment policy follows the existing standard.",
         "2": "The reading is for reference."
       },
@@ -15730,8 +15728,8 @@
           "premium": "27-Lodge and Nakshatra together"
         },
         "1": {
-          "axis": "Length",
-          "premium": "21 pieces totaling 14,000+ characters"
+          "axis": "Structure",
+          "premium": "One integrated reading in 9 chapters, from essence to shadow"
         },
         "2": {
           "axis": "Timing",
@@ -15778,7 +15776,7 @@
         },
         "1": {
           "title": "9-chapter integrated reading",
-          "detail": "Your reading covers your nature, love, work, and shadow side across 9 chapters, running 8,000+ characters."
+          "detail": "Your nature, love, work, and shadow side are read in sequence across 9 chapters."
         },
         "2": {
           "title": "Your own question included",
@@ -16069,14 +16067,14 @@
       }
     },
     "palm_reading": {
-      "tagline": "Examine four main lines, nine types of secondary lines, seven palm mounts and six special markings, then write an integrated reading targeting about 3,000 characters.",
+      "tagline": "Four main lines, nine types of secondary lines, seven palm mounts and six special markings are examined, then read together as one story of your nature and where you are now.",
       "feats": {
         "0": "One hand is enough for an analysis; with both hands, each is read separately",
         "1": "Read the four main lines: life, head, heart and fate",
         "2": "Check nine types of secondary lines and seven palm mounts",
         "3": "Describe only those of the six special markings that are visible in the photo",
         "4": "Bring lines, mounts and markings together into one integrated consultation",
-        "5": "The consultation targets about 3,000 characters"
+        "5": "Explains your natural temperament and what to look at now, the way a counselor would"
       },
       "premiumIntro": "Use only lines and markings visible in the photo as evidence. Indistinct or undetected lines are not reported as present.",
       "premiumAudience": {
@@ -16088,7 +16086,7 @@
         "0": "Line readings for each uploaded hand",
         "1": "Summary of four main lines, nine secondary lines and seven mounts",
         "2": "An integrated reading of lines, mounts and markings",
-        "3": "A reading aimed at around 3,000 characters"
+        "3": "A reading that also covers what to look at now"
       },
       "premiumOutcomes": {
         "0": "Analysis accuracy varies with image quality.",
@@ -16116,7 +16114,7 @@
         },
         "3": {
           "label": "Write the consultation",
-          "detail": "Combine the findings into an integrated reading targeting about 3,000 characters."
+          "detail": "Brings the findings together and explains your nature and current flow."
         }
       },
       "valueCompare": {
@@ -16125,8 +16123,8 @@
           "premium": "Each uploaded hand · four main lines · nine secondary lines · seven mounts"
         },
         "1": {
-          "axis": "Reading length",
-          "premium": "A reading aimed at around 3,000 characters"
+          "axis": "What it covers",
+          "premium": "Your nature · current flow · what to look at"
         },
         "2": {
           "axis": "Comparison of both hands",
@@ -16165,8 +16163,8 @@
           "detail": "With both hands, also reads the difference between the hand you were born with and the hand you have lived."
         },
         "4": {
-          "title": "A reading aimed at ~3,000 characters",
-          "detail": "Organizes the reading results into a write-up aimed at around 3,000 characters."
+          "title": "One connected reading",
+          "detail": "Your results are set out in one flow, from your nature to what to look at now."
         }
       },
       "outline": {
@@ -16184,7 +16182,7 @@
         },
         "3": {
           "title": "Writing the reading",
-          "detail": "Ties the reading together into an overall interpretation aimed at around 3,000 characters."
+          "detail": "Brings the findings together and explains your nature and current flow."
         },
         "4": {
           "title": "Result",

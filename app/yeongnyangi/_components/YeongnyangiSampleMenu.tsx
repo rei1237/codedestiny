@@ -38,7 +38,7 @@ export default function YeongnyangiSampleMenu({samples,tarotFeature}:{samples:Ex
     <header className={styles.edition}>
      <span>{sample.kind==='result'?'공개 결과 발췌':'상담 구성 예시'}</span>
      <h3 data-sample-exposure="">{sample.label} 상담 미리 보기</h3>
-     <p>{sample.key==='tarot'?'가상 프로필로 생성한 타로·연어 샘플(전체 약 3.5만 자)의 일부예요. 실제 고객 후기나 보장 분량이 아니에요.'
+     <p>{sample.key==='tarot'?'가상 프로필로 생성한 타로·연어 샘플의 일부예요. 실제 고객 후기가 아니에요.'
       :sample.kind==='result'?'공개된 상담 결과의 일부예요. 삽화는 풀이의 분위기를 보여주며, 실제 고객 후기가 아니에요.'
       :'실제 결과 발췌가 아니라, 이런 질문을 어떤 순서로 살펴보는지 보여주는 예시예요.'}</p>
     </header>
