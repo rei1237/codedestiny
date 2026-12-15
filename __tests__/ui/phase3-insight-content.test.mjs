@@ -139,7 +139,7 @@ test("남은 우선 16편은 검증 근거와 공개 품질 기준을 충족한�
     const article = bySlug(slug);
     assert.ok(article, slug);
     assert.match(article.contentHtml, expectedMarkers[slug], slug);
-    assert.match(article.updatedAt, /^2026-09-26(?:T00:00:00\.000Z)?$/, slug);
+    assert.equal(article.updatedAt.slice(0, 10), slug === "sukuyo-27-mansions" ? "2026-12-16" : "2026-09-26", slug);
     const bodyChars = stripHtml(article.contentHtml).replace(/\s+/g, "").length;
     assert.ok(bodyChars >= 2500, `${slug}: ${bodyChars}`);
     assert.ok(internalLinks(article.contentHtml).length >= 3, slug);
@@ -180,4 +180,19 @@ test("여섯 허브가 계산·해석·한계를 분리한 안내를 제공한�
     assert.equal(guide.paragraphs.length, 3, topic);
     assert.match(guide.paragraphs.join(" "), marker, topic);
   }
+});
+
+test("27숙의 두 위숙과 여섯 관계, 자미두수·사주 용어를 실제 해설과 연결한다", () => {
+  const body = bySlug("sukuyo-27-mansions").contentHtml;
+  const names = [...body.matchAll(/<h3>([^<]+숙\(.宿\)) · [^<]+<\/h3>/g)].map(match => match[1]);
+  assert.equal(new Set(names).size, 27);
+  assert.ok(names.includes("위숙(危宿)") && names.includes("위숙(胃宿)"));
+  assert.equal(getPhase3HubGuide("sukuyo").terms.length, 7);
+  for (const topic of ["sukuyo", "saju", "ziwei"]) {
+    for (const { href, term, meaning } of getPhase3HubGuide(topic).terms) {
+      assert.ok(meaning.length > 25, term);
+      if (href.startsWith("/insights/")) assert.ok(bySlug(href.split("/")[2]), href);
+    }
+  }
+  assert.match(bySlug("why-saju-results-differ-between-services").contentHtml, /사주 잘 보는 사이트/);
 });

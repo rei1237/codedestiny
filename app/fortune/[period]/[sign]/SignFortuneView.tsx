@@ -183,6 +183,15 @@ export default function SignFortuneView({ vm: sourceVm, locale = "ko" }: { vm: S
           <YeoniPortrait mood={moodForScore(score.overall)} size={104} priority className="mt-1" />
         </header>
 
+        {yearLines.length > 0 && (period === "today" || period === "tomorrow") && (
+          <nav aria-label="띠별 운세 바로가기" className={tomorrowStyles.jumpLinks}>
+            <a href="#birth-year-heading">출생연도별 풀이</a>
+            <Link href={`/fortune/${period === "today" ? "tomorrow" : "today"}/${profile.id}/`}>
+              {profile.nameKo} {period === "today" ? "내일" : "오늘"} 운세
+            </Link>
+          </nav>
+        )}
+
         {period !== "tomorrow" && (
         <p className={`mt-5 break-keep text-sm leading-7 ${MUTED}`}>{FORTUNE_EDITORIAL_DISCLOSURE[locale]}</p>
         )}
@@ -280,8 +289,8 @@ export default function SignFortuneView({ vm: sourceVm, locale = "ko" }: { vm: S
 
         {yearLines.length > 0 && (
           <section lang="ko" data-cd-no-trans aria-labelledby="birth-year-heading" className={`mt-4 p-5 ${CARD}`}>
-            <h2 id="birth-year-heading" className="break-keep text-lg font-extrabold">
-              {`${profile.nameKo} 년생별 ${currentPeriodLabel} 한 줄`}
+            <h2 id="birth-year-heading" className="scroll-mt-24 break-keep text-lg font-extrabold">
+              {`${profile.nameKo} ${currentPeriodLabel} 운세, 출생연도별 한 줄 풀이`}
             </h2>
             <p className={`mt-1 break-keep text-xs leading-6 ${MUTED}`}>
               {`${BIRTH_YEAR_LINE_LABEL} · 일진 ${sourceVm.sky?.ilchin ?? ""}`}

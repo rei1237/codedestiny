@@ -6,12 +6,12 @@ import { buildBreadcrumbJsonLd, buildCollectionPageJsonLd } from "../../../lib/s
 const path = "/insights/ziwei";
 const INSIGHTS_ZIWEI_PAGE_TEXT_TRANSLATIONS = {
   ko: {
-    title: "자미두수 인사이트 허브 · 명반·12궁 해석 | 꿀꿀 운세",
-    description: "자미두수, 자미두수 명반, 자미두수 12궁, 명궁·재백궁·관록궁 해석을 집중 정리한 자미두수 전용 허브입니다.",
+    title: "자미두수 용어 사전 | 명궁·12궁·14주성·사화",
+    description: "자미두수 명반의 명궁과 신궁은 어떻게 다를까요? 재백궁·관록궁·부처궁의 뜻과 14주성, 삼방사정, 사화 읽는 순서를 예시로 알아보세요.",
     keywords: ["자미두수 공부", "자미두수 용어", "명궁 재백궁 관록궁", "12궁 이름"],
     breadcrumbs: ["꿀꿀운세 홈", "운세 인사이트", "자미두수 인사이트"],
-    archiveTitle: "자미두수 인사이트 허브",
-    intro: "자미두수 명반, 12궁, 사화, 궁합 해석을 실제 명반 읽기 순서에 맞춰 제공하는 자미두수 SEO 허브입니다.",
+    archiveTitle: "자미두수 용어 사전과 명반 읽는 순서",
+    intro: "자미두수 명반은 태어난 날짜와 시각을 바탕으로 열두 칸에 별을 배치한 표입니다. 궁은 일이나 관계처럼 살펴볼 주제를, 별은 그 안에서 드러날 수 있는 행동 방식을 가리킵니다.",
   },
   en: {
     title: "Zi Wei Dou Shu Insights Hub · Chart and 12 Palaces Guide | 꿀꿀 운세",
