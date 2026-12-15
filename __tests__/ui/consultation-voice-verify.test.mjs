@@ -41,9 +41,9 @@ test('fail-closed: unclassified, stale and unknown-status products fail; pending
   assert.match(failures, /ghost-product: not in the product catalog/);
   assert.match(failures, /status must be enforced\|pending\|excluded/);
   const { pending } = verifyManifest(manifest, { productIds });
-  // 2.1(2026-12-15): 영냥이 28개와 fortune-chat-question 4개는 enforced 로 올라갔고, 2.1 에 남은 pending 은 가디언 상담이다.
-  assert.ok(pending['2.1'].includes('fortune-chat-consultation'));
-  assert.ok(!pending['2.1'].includes('yeongnyangi-saju-mackerel'));
+  // 2.1(2026-12-15): 영냥이 28개·fortune-chat-question 4개·가디언 상담(2.1d)이 모두 enforced 로 올라가 2.1 에 남은 pending 은 없다.
+  assert.ok(Object.keys(pending).length > 0);
+  assert.ok(Object.values(pending).every((ids) => !ids.includes('fortune-chat-consultation') && !ids.includes('yeongnyangi-saju-mackerel')));
 });
 
 test('fail-closed: a manifest that scores nothing fails', () => {

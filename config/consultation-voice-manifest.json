@@ -41,7 +41,7 @@
     "dream-psycho-analysis": {"status":"pending","round":"2.4-5"},
     "egyptOracle": {"status":"excluded","reason":"registry-only — 결과를 만드는 전달 경로가 없는 별칭·묶음 키"},
     "egyptian_oracle_ai_prompt": {"status":"excluded","reason":"registry-only — 결과를 만드는 전달 경로가 없는 별칭·묶음 키"},
-    "fortune-chat-consultation": {"status":"pending","round":"2.1"},
+    "fortune-chat-consultation": {"status":"enforced","narrator":"연이","coNarrators":["네오"],"leadRoles":["answer"],"samples":[{"type":"fixture","path":"lib/consultation/samples/guardian-yeoni.json"},{"type":"fixture","path":"lib/consultation/samples/guardian-neo.json"}]},
     "fortune-chat-question-flounder": {"status":"enforced","narrator":"연이","coNarrators":["네오"],"samples":[{"type":"fixture","path":"lib/consultation/samples/yeongnyangi-chat-question.json"}]},
     "fortune-chat-question-mackerel": {"status":"enforced","narrator":"연이","coNarrators":["네오"],"samples":[{"type":"fixture","path":"lib/consultation/samples/yeongnyangi-chat-question.json"}]},
     "fortune-chat-question-salmon": {"status":"enforced","narrator":"연이","coNarrators":["네오"],"samples":[{"type":"fixture","path":"lib/consultation/samples/yeongnyangi-chat-question.json"}]},
