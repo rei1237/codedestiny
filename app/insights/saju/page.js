@@ -5,12 +5,12 @@ import { buildBreadcrumbJsonLd, buildCollectionPageJsonLd } from "../../../lib/s
 const path = "/insights/saju";
 const INSIGHTS_SAJU_PAGE_TEXT_TRANSLATIONS = {
   ko: {
-    title: "사주 인사이트 허브 · 사주팔자·만세력 | 꿀꿀 운세",
-    description: "사주 공부, 사주풀이, 만세력 보는 법, 오행·십성 해석을 깊이 있게 정리한 사주 인사이트 아카이브입니다.",
+    title: "사주 보는 법과 용어 풀이 | 일간·오행·십성·대운",
+    description: "만세력에서 내 일간을 찾고 오행과 십성을 읽는 순서를 알아보세요. 대운과 세운의 차이, 태어난 시간을 모를 때 볼 수 있는 범위도 짚습니다.",
     keywords: ["사주 공부", "사주 용어", "사주 독학", "명식 읽는 순서"],
     breadcrumbs: ["꿀꿀운세 홈", "운세 인사이트", "사주 인사이트"],
-    archiveTitle: "사주 인사이트 허브",
-    intro: "사주팔자, 만세력, 일간, 십성, 대운 해석을 단계별로 정리한 사주 전용 아카이브입니다.",
+    archiveTitle: "사주 보는 법과 사주팔자 용어 풀이",
+    intro: "만세력에 여덟 글자가 뜨면 태어난 날의 윗글자인 일간부터 찾으세요. 같은 오행도 내 일간과 맺는 관계에 따라 십성의 이름과 풀이가 달라집니다.",
   },
   en: {
     title: "Saju Insights Hub · Four Pillars and Manse Calendar Guide | 꿀꿀 운세",

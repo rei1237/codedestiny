@@ -114,7 +114,15 @@ const PHASE3_EDITORIAL_TRANSLATIONS = {
 <p>RWS 카드 도상과 당시 점복 의미는 A. E. Waite의 <a href="https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot"><cite>The Pictorial Key to the Tarot</cite></a>를 1차 자료로 참고했습니다. 위 사례 문장은 원문의 직역이나 실제 상담 후기가 아니라 Code Destiny가 만든 현대적 교육 프레임입니다.</p>`,
 
     "hub.saju": {
-      heading: "사주 인사이트를 읽는 법",
+      termsHeading: "만세력에 나오는 사주 용어는 무슨 뜻인가요?",
+      terms: [
+        { term: "일간과 월지", meaning: "일간이 나를 뜻한다면 월지는 태어난 달의 계절을 보여 줍니다. 목 기운이 강하면 시작이 빠를 수 있지만, 일을 많이 벌이면 힘이 흩어져 오히려 시작을 망설이는 모습도 나타납니다.", href: "/saju/guide/" },
+        { term: "오행과 십성", meaning: "오행은 목·화·토·금·수의 다섯 기운입니다. 십성은 그 기운이 일간과 맺는 관계를 음양에 따라 열 가지로 나눈 이름입니다. 가령 갑목에게 같은 목인 갑은 비견, 을은 겁재입니다.", href: "/saju/ten-gods/" },
+        { term: "대운과 세운", meaning: "대운은 약 10년의 큰 흐름, 세운은 한 해의 흐름입니다. 이직을 고민한다면 오래 키워 온 역량과 올해 달라진 근무 조건을 나누어 보세요.", href: "/insights/daewoon-sewoon-reading-complete-guide/" },
+        { term: "도화살·역마살·화개살", meaning: "사람의 관심이 모이는 순간, 새로운 환경을 찾는 때, 혼자 깊이 몰입하는 시간을 돌아보는 신살입니다. 이름 하나로 연애나 이직의 결과를 정하기는 어렵습니다.", href: "/saju/sinsal/" },
+        { term: "인터넷 사주 사이트 비교", meaning: "같은 생일인데 일주가 다르면 날짜를 바꾸는 시각부터, 여덟 글자가 같으면 해석의 근거부터 비교해 보세요.", href: "/insights/why-saju-results-differ-between-services/" },
+      ],
+      heading: "사주팔자에서 무엇부터 볼까요?",
       paragraphs: [
         "사주는 태어난 연·월·일·시를 네 기둥으로 세우고, 일간과 월령을 출발점으로 오행·십성·지장간의 관계를 읽는 전통 명리 체계입니다. 입력값과 절기·날짜 경계를 먼저 확인한 뒤 해석으로 넘어가야 계산과 설명을 섞지 않을 수 있습니다.",
         "처음에는 만세력과 네 기둥을 확인하고, 다음으로 오행과 십성을 익힌 뒤 대운·세운을 겹쳐 보세요. 용신은 단순히 부족한 오행을 채우는 말이 아니며 억부·조후·격국 등 접근에 따라 판단 기준이 달라질 수 있습니다.",
@@ -122,7 +130,16 @@ const PHASE3_EDITORIAL_TRANSLATIONS = {
       ],
     },
     "hub.ziwei": {
-      heading: "자미두수 인사이트를 읽는 법",
+      termsHeading: "명궁부터 사화까지, 내 명반의 낱말 찾기",
+      terms: [
+        { term: "명궁과 신궁", meaning: "명궁은 기본 기질을, 신궁은 그 기질이 행동으로 드러나기 쉬운 영역을 살핍니다. 신궁은 열두 궁 중 한 곳에 겹쳐 표시됩니다.", href: "/insights/ziwei-minggong/" },
+        { term: "12궁과 부처궁", meaning: "연애와 배우자 관계는 부처궁(부부궁), 돈을 관리하는 방식은 재백궁, 일에서 맡는 역할은 관록궁을 먼저 봅니다.", href: "/insights/ziwei-life-palaces/" },
+        { term: "14주성과 무주성", meaning: "주성은 해석의 중심이 되는 열네 별입니다. 명궁에 주성이 없는 무주성이라면 맞은편 천이궁의 별과 명궁의 보조성을 함께 살핍니다.", href: "/insights/ziwei-14-main-stars-complete-guide/" },
+        { term: "삼방사정", meaning: "기준 궁과 삼각을 이루는 두 궁, 맞은편 궁을 함께 읽는 방법입니다. 명궁이 기준이면 재백궁·관록궁·천이궁에서 돈과 일, 바깥 환경의 영향을 살핍니다.", href: "/insights/ziwei-chart-guide/" },
+        { term: "사화의 뜻", meaning: "화록은 기회가 모이는 곳, 화권은 주도권과 책임, 화과는 평판과 인정, 화기는 마음이 자주 걸리는 지점을 살피는 표시입니다.", href: "/insights/ziwei-four-transformations-lu-quan-ke-ji-guide/" },
+        { term: "대한과 유년", meaning: "대한은 약 10년 단위의 흐름이고 유년은 한 해의 흐름입니다. 관록궁을 읽을 때는 오랜 역할의 변화와 올해 맡은 새 업무를 나누어 보세요.", href: "/insights/ziwei-decade-and-annual-flow-reading-guide/" },
+      ],
+      heading: "명반에서 질문에 맞는 궁 찾기",
       paragraphs: [
         "자미두수는 출생 정보를 바탕으로 열두 궁과 성요를 배치해 삶의 여러 질문을 상징적으로 읽는 체계입니다. 명궁 한 곳이나 주성 하나가 사람 전체를 결정한다고 보지 않고, 궁·주성·보조성·사화와 연결 궁을 함께 확인합니다.",
         "입문자는 먼저 12궁이 어떤 영역을 묻는지 익히고, 14주성의 작동 방식을 궁과 함께 비교한 뒤 사화와 시기층으로 넘어가는 편이 좋습니다. 유파에 따라 배치표와 강조점이 다를 수 있으므로 사용한 기준을 밝힌 글부터 읽습니다.",
@@ -130,7 +147,17 @@ const PHASE3_EDITORIAL_TRANSLATIONS = {
       ],
     },
     "hub.sukuyo": {
-      heading: "숙요점 인사이트를 읽는 법",
+      termsHeading: "안괴와 영친은 어떻게 다를까요?",
+      terms: [
+        { term: "본명숙과 27숙", meaning: "각숙부터 진숙까지 내 숙의 한자와 성향을 찾아보세요. 소리가 같은 위숙도 危宿과 胃宿이 서로 다른 자리입니다.", href: "/insights/sukuyo-27-mansions/" },
+        { term: "안괴 관계", meaning: "익숙한 방식을 흔드는 매력이 때로는 부담이 될 수 있습니다. 갑자기 만나자는 제안에 “오늘은 어렵고 주말은 어때?”라고 말해도 편안한지 살펴보세요.", href: "/insights/sukuyo-ankai/" },
+        { term: "영친 관계", meaning: "서로 챙겨 주는 일이 자연스럽게 느껴질 수 있습니다. 원거리 영친의 ‘원거리’는 숙 배열의 간격입니다. 자주 만나지 못할 때도 부탁과 감사가 양쪽으로 오가는지 돌아보세요.", href: "/insights/sukuyo-eishin/" },
+        { term: "업태 관계", meaning: "가르치고 배우는 역할에 익숙해지기 쉽습니다. 늘 한쪽이 계획을 짠다면 다음 약속의 장소와 시간을 정하는 일부터 바꿔 보세요.", href: "/insights/sukuyo-antai/" },
+        { term: "우쇠 관계", meaning: "친구처럼 속을 털어놓기 편해도 듣는 쪽이 먼저 지칠 수 있습니다. 무거운 이야기를 꺼내기 전 “지금 잠깐 들어줄 여유가 있어?”라고 물어보세요.", href: "/insights/sukuyo-useo/" },
+        { term: "성위 관계", meaning: "함께 목표를 세우면 추진력이 생기지만 속도가 다를 수 있습니다. 같이 여행을 준비한다면 예약을 맡을 사람과 예산을 다시 정할 시점을 함께 정해 보세요.", href: "/insights/sukuyo-wiseong/" },
+        { term: "명 관계", meaning: "본명숙이 같은 두 사람입니다. 취향이 비슷해서 말하지 않아도 통한다고 느낄 때, 다툰 뒤 혼자 있을 시간도 비슷하게 필요한지 확인해 보세요.", href: "/insights/sukuyo-myeongseong/" },
+      ],
+      heading: "본명숙과 관계를 계산하는 기준",
       paragraphs: [
         "숙요는 달의 길을 27개의 숙으로 나누고 본명숙과 두 숙 사이의 거리를 읽는 전통 체계입니다. Code Destiny는 현재 입력 순간의 라히리 항성 달 황경을 27등분하므로 전통 날짜표와 현행 서비스 계산을 구분해 설명합니다.",
         "먼저 본명숙의 계산 기준과 시간 미상 한계를 확인하고, 27수의 상징을 읽은 뒤 명·업태·영친·우쇠·안괴·성위 여섯 관계군으로 넘어가세요. 근거리·중거리·원거리는 실제 지리적 거리가 아니라 숙 배열 위의 간격입니다.",

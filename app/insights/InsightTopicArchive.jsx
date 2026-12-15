@@ -215,6 +215,20 @@ export default function InsightTopicArchive({ topic, title, intro, serviceCtaPat
         </YehwaCard>
       ) : null}
 
+      {guide?.terms?.length > 0 && (
+        <YehwaCard as="section" ornament={false} className="mt-6">
+          <h2>{guide.termsHeading}</h2>
+          <dl className="mt-3 space-y-4">
+            {guide.terms.map(({ term, meaning, href }) => (
+              <div key={term} className="break-keep">
+                <dt><Link className="inline-flex min-h-11 items-center font-bold underline underline-offset-4" href={href}>{term}</Link></dt>
+                <dd className="text-sm leading-7">{meaning}</dd>
+              </div>
+            ))}
+          </dl>
+        </YehwaCard>
+      )}
+
       {sources.length > 0 ? (
         <YehwaCard as="section" ornament={false} className="mt-6">
           <h2>해석의 근거 — 참고 원전</h2>

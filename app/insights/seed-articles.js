@@ -888,7 +888,8 @@ function buildSeedArticle(article, index) {
   const phase3UpdatedAt = phase3PrimaryContentHtml
     ? PHASE3_ARTICLE_UPDATED_AT
     : (phase3Batch2ContentHtml ? PHASE3_BATCH2_UPDATED_AT : article?.updatedAt);
-  const updatedAt = actualContentDate(phase3UpdatedAt);
+  // 개별 원고가 공통 보충 해설 이후 다시 편집된 경우 그 수정일을 표시한다.
+  const updatedAt = actualContentDate(article?.revisedAt || phase3UpdatedAt);
   const internalLinks = normalizeLinkItems(article?.internalLinks);
   const faq = normalizeFaqItems(article?.faq);
   const ctaLinks = normalizeLinkItems(article?.cta?.links);

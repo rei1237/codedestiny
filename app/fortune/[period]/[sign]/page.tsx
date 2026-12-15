@@ -21,7 +21,8 @@ import { buildSignViewModel } from "@/lib/fortune/build-view";
 import { buildPeriodFaqs } from "@/lib/fortune/period-faqs";
 import { FORTUNE_PERIOD_IDS, PERIOD_LABEL, PERIOD_TITLE, isFortunePeriodId } from "@/lib/fortune/periods";
 import { SIGN_PROFILES, getSignProfile } from "@/lib/fortune/sign-profiles";
-import { buildFortuneTitle, titleVariantFor } from "@/lib/fortune/seo-title.mjs";
+import { birthYearLines } from "@/lib/fortune/birth-year-line.mjs";
+import { buildFortuneTitle, serpTitleWidth, titleVariantFor } from "@/lib/fortune/seo-title.mjs";
 import { fortuneArticleDates } from "@/lib/fortune/article-dates.mjs";
 import { koreanDailyText } from "@/lib/fortune/daily-copy";
 import KakaoChannelInvite from '@/app/components/KakaoChannelInvite';
@@ -56,6 +57,19 @@ function buildSignDescription(
   // 내일 페이지는 오늘 문구 풀을 그대로 쓰므로 본문(SignFortuneView)과 같이 "오늘"을 "내일"로 바꾼다.
   const daily = (text: string | undefined) => (text ? koreanDailyText(text, vm.period) : text);
   const keyword = daily(vm.entry.keyword?.kr?.trim());
+  if (vm.profile.kind === "animal" && vm.sky && (vm.period === "today" || vm.period === "tomorrow")) {
+    const years = birthYearLines({ rangeLabel: vm.profile.rangeLabel, ilchin: vm.sky.ilchin, dateKey: vm.dateKey });
+    if (years.length && keyword) {
+      const span = `${years[0].year}~${years[years.length - 1].year}년생`;
+      const summary = daily(vm.entry.sections.overall?.kr?.trim())?.match(/^[^.!?]+[.!?]/)?.[0];
+      const intro = `${nameKo} ${periodTitle} 운세(${vm.titleDateLabel}) · ${keyword}.`;
+      const action = `${span}의 출생연도별 풀이와 재물운·애정운을 확인하세요.`;
+      const detail = `${intro} ${summary} ${action}`;
+      if (summary && serpTitleWidth(detail) <= 160) return detail;
+      const brief = `${intro} ${action}`;
+      if (serpTitleWidth(brief) <= 160) return brief;
+    }
+  }
   const head = keyword
     ? `${vm.rangeLabel} ${nameKo} ${periodTitle} 운세 — ${keyword}. `
     : `${vm.rangeLabel} ${nameKo} ${periodTitle} 운세. `;

@@ -25,12 +25,12 @@
   },
   {
     "slug": "why-saju-results-differ-between-services",
-    "title": "같은 생년월일인데 사주가 다르게 나오는 네 가지 이유",
-    "manuscriptSha256": "29cbaae70d91dba61aa9deabd4b3bfed8a40e29951fe974253b89f5ca03c286a",
+    "title": "인터넷 사주 사이트 고르는 법과 같은 생일에 결과가 다른 네 가지 이유",
+    "manuscriptSha256": "c235ada6bec25deba64473b8530f85d5e9b5258df320e6f4e2f62082c681fa64",
     "status": "ai-edited",
     "reviewer": "OpenAI Codex (AI)",
-    "reviewedAt": "2026-10-18",
-    "finding": "현재 공통 원국 어댑터의 지역 평균시·역사 서머타임·23시 날짜 경계를 코드와 가상 입력 4건으로 대조. 글별 FAQ를 본문과 구조화 데이터에서 공유. 2026-10-18 재검토: 이전 검토 이후 본문 차이는 무료 사주 링크 /saju/basic/를 현재 정본 /saju/로 바꾼 한 곳뿐이며 계산 설명과 검토 한계는 유지.",
+    "reviewedAt": "2026-12-16",
+    "finding": "현재 공통 원국 어댑터의 지역 평균시·역사 서머타임·23시 날짜 경계를 코드와 가상 입력 4건으로 대조. 글별 FAQ를 본문과 구조화 데이터에서 공유. 2026-10-18 재검토: 이전 검토 이후 본문 차이는 무료 사주 링크 /saju/basic/를 현재 정본 /saju/로 바꾼 한 곳뿐이며 계산 설명과 검토 한계는 유지. / 2026-12-16 인터넷 사주 비교 시 입력 조건과 원국 일치 여부, 해석 근거를 구분하도록 도입부와 선택 사례를 추가했다. 절기·시각·야자시·음력 환산 설명은 유지했다.",
     "limits": "AI 편집과 로컬 어댑터 검증. 인간 검수·해외 역사 시간대 전수 검증·미래 예측 검증 아님",
     "humanReview": "unconfirmed",
     "adsAllowed": false
@@ -169,12 +169,12 @@
   },
   {
     "slug": "sukuyo-27-mansions",
-    "title": "27숙 이름과 본명숙 계산: 날짜표와 달의 위치 구분하기",
-    "manuscriptSha256": "ca83cad67247d60ce3b6c8bb4b78e6298fc1eaad583055d11806e8680815820d",
+    "title": "숙요점 27숙별 성격과 연애 특징, 내 본명숙 찾는 법",
+    "manuscriptSha256": "a5a1c301dda63ff6ef76c159a7a4530c54df3f9b8a3f25a2298df4a39b833439",
     "status": "ai-edited",
     "reviewer": "OpenAI Codex (AI)",
-    "reviewedAt": "2026-09-26",
-    "finding": "현행 라히리 항성 달 황경 코어와 대조하고 27숙·28수 구분, 경계 시각과 입력 재현 절차를 보강",
+    "reviewedAt": "2026-12-16",
+    "finding": "현행 라히리 항성 달 황경 코어와 대조하고 27숙·28수 구분, 경계 시각과 입력 재현 절차를 보강 / 2026-12-16 27개 숙의 한자와 두 위숙을 구별하고 기존 상징에 연애와 소통 예시를 덧붙였다. 날짜표와 달 황경의 차이를 유지하고 계산 예시를 현행 코어 테스트로 대조했다.",
     "limits": "계산 안내의 AI 코드 대조. 역사적 전승/성격 타당성에 대한 인간 전문가 검수 아님",
     "humanReview": "unconfirmed",
     "adsAllowed": false
