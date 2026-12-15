@@ -112,8 +112,11 @@ test('a late app language updates the crystal reader, retains card identity and 
       assert.equal(buttons[i].querySelector('img').classList.contains('is-reversed'), cards[i].orientation === 'reversed');
     }
     for (const [i, detail] of details.entries()) {
+      // 카드 풀이는 위에서 펼친 카드가 말하고, 상세에는 원석 풀이만 싣는다(같은 문단 반복 금지).
       const paragraph = detail.querySelector('p');
-      assert.equal(paragraph.textContent, reading.cards[i].reading);
+      assert.equal(paragraph.textContent, reading.cards[i].gem_reading);
+      assert.ok(!detail.textContent.includes(reading.cards[i].reading));
+      assert.equal(all('.card-reading-bubble > p')[i].lang, 'ko');
       assert.equal(paragraph.closest('[lang]').lang, 'ko');
       assert.equal(detail.querySelector('h3').closest('[lang]').lang, 'en');
     }
@@ -124,7 +127,7 @@ test('a late app language updates the crystal reader, retains card identity and 
     appLanguage('ko');
     await waitFor(() => one('.crystal-soul-shell').lang === 'ko', 'switch to Korean with the spread open');
     assert.deepEqual(all('.result-card h3').map(el => el.textContent), reading.cards.map(card => card.card_name + ' · ' + card.direction));
-    assert.deepEqual(all('.result-card > div > p:first-of-type').map(el => el.textContent), reading.cards.map(card => card.reading));
+    assert.deepEqual(all('.result-card > div > p:first-of-type').map(el => el.textContent), reading.cards.map(card => card.gem_reading));
     assert.deepEqual(requests.filter(([method]) => method !== 'GET'), [['POST', '/api/tarot/crystal-soul']]);
     assert.ok(requests.filter(([method]) => method === 'GET').every(([, pathname]) => pathname.startsWith('/i18n/')));
   } finally {

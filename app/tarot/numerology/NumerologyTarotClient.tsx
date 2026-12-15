@@ -1049,7 +1049,7 @@ export default function NumerologyTarotClient() {
 
     return {
       headline: `${lifeKeyword}이 피어나는 자리`,
-      summary: `생명수 ${numerology.lifePathNumber}의 기본 결은 ${base.trait}입니다. ${base.strength} ${topicFocus.focus} ${lifeMeaning} ${base.cardBridge}`,
+      summary: `생명수 ${numerology.lifePathNumber}의 기본 결은 ${base.trait}입니다. ${base.strength} ${topicFocus.focus} ${/[.!?]$/.test(lifeMeaning) ? lifeMeaning : `타고난 힘은 ${lifeMeaning}입니다.`} ${base.cardBridge}`,
       keySentence: `${toText(name) || "당신"}님의 매력은 억지로 크게 드러낼 때보다, 자기 속도를 잃지 않고 말과 태도에 온기를 남길 때 더 또렷하게 빛납니다.`,
       highlights: [
         { title: "생명수", value: String(numerology.lifePathNumber), accent: lifeKeyword },
@@ -1058,7 +1058,7 @@ export default function NumerologyTarotClient() {
       ],
       cards: [
         { title: "첫인상과 분위기", value: `${base.trait}의 기운이 먼저 드러납니다. ${base.strength} 그래서 처음 만나는 사람에게도 흐름을 살리는 사람, 분위기를 바꾸는 사람으로 비치기 쉽습니다.` },
-        { title: "표현의 방식", value: `${topicFocus.expression} ${lifeMeaning} 말, 글, 이미지, 태도 중 하나를 고르기보다 지금은 자신이 가장 자연스럽게 반응을 만드는 방식을 먼저 살리는 편이 좋습니다.` },
+        { title: "표현의 방식", value: `${topicFocus.expression} 말, 글, 이미지, 태도 가운데 손이 먼저 가는 방식 하나를 살리세요. 거기서 반응이 가장 빨리 돌아옵니다.` },
         { title: "타고난 매력", value: `${base.strength} 이 매력은 억지로 증명하려 할수록 흐려지고, 편안하게 자기 결을 지킬수록 은은하게 남습니다.` },
         { title: "관계에서 빛나는 지점", value: base.love },
         { title: "일과 창작에서의 활용", value: `${base.work} 적성은 ${base.aptitude.join(" / ")} 쪽으로 잘 열리며, 지금은 잘하는 것을 크게 벌리기보다 보여 줄 수 있는 형태로 정리하는 것이 중요합니다.` },
@@ -1886,18 +1886,37 @@ export default function NumerologyTarotClient() {
                 : "숫자의 흐름과 선택한 카드 5장을 함께 엮은 맞춤 상담입니다.";
               const sitterName = toText(name) || "내담자";
               const primaryAction = reading.nextActions?.[0] || reading.conclusion.doThis?.[0] || "오늘 떠오른 마음을 한 문장으로 남겨 보세요.";
+              // 같은 문장은 화면 전체에서 한 번만 보여 준다(저장된 원문은 그대로 둔다).
+              const shown = new Set<string>();
+              const once = (value?: string | null) => String(value || "").split(/(?<=[.!?])\s+/).filter((line) => {
+                const key = line.replace(/[\s\p{P}]/gu, "");
+                if (key.length < 16) return true;
+                if (shown.has(key)) return false;
+                shown.add(key);
+                return true;
+              }).join(" ").replace(/\s*이렇게 하면 도움이 됩니다\.$/u, "").trim();
+              // '도움이 되는 행동' 제목 아래에서는 같은 도입을 다시 적지 않는다.
+              const tip = (value?: string | null) => once(String(value || "").replace(/^이렇게 하면 도움이 됩니다\.\s*/u, ""));
+              const box = (title: string, value?: string | null) => {
+                const text = once(value);
+                return text ? <article className={styles.resultBox}><h5>{title}</h5><p>{text}</p></article> : null;
+              };
+              const lead = (value?: string | null, className = styles.resultLead) => {
+                const text = once(value);
+                return text ? <p className={className}>{text}</p> : null;
+              };
               const resultMoonHighlights = [
                 {
                   title: "첫인상과 분위기",
-                  value: reading.synthesis?.currentSituation || reading.categoryDeepDive.currentFlow,
+                  value: once(reading.synthesis?.currentSituation || reading.categoryDeepDive.currentFlow),
                 },
                 {
                   title: "표현의 방식",
-                  value: reading.numerologyInsight?.summary || reading.numerologyReading,
+                  value: once(reading.numerologyInsight?.summary || reading.numerologyReading),
                 },
                 {
                   title: "오늘의 작은 실행",
-                  value: primaryAction,
+                  value: once(primaryAction),
                 },
               ];
               return (
@@ -1910,7 +1929,7 @@ export default function NumerologyTarotClient() {
                     </div>
                   </div>
                   <div className={styles.resultMoonPanel}>
-                    {resultMoonHighlights.map((item) => (
+                    {resultMoonHighlights.filter((item) => item.value).map((item) => (
                       <article key={item.title} className={styles.resultMoonItem}>
                         <h4>{item.title}</h4>
                         <p>{item.value}</p>
@@ -1922,16 +1941,16 @@ export default function NumerologyTarotClient() {
                     <article className={`${styles.resultSection} ${styles.answerSection}`}>
                       <h4>표현과 매력이 피어나는 첫 답변</h4>
                       <p className={styles.resultLead}>{reading.opening || `${sitterName}님, 먼저 질문의 핵심부터 차분히 보겠습니다.`}</p>
-                      <p className={styles.resultCoreMessage}>{reading.directAnswer || reading.coreMessage}</p>
+                      {lead(reading.directAnswer || reading.coreMessage, styles.resultCoreMessage)}
                       <div className={styles.resultGrid}>
-                        <article className={styles.resultBox}><h5>현재 흐름</h5><p>{reading.synthesis?.currentSituation || reading.categoryDeepDive.currentFlow}</p></article>
-                        <article className={styles.resultBox}><h5>가장 중요한 조언</h5><p>{reading.synthesis?.likelyDirection || reading.categoryDeepDive.timing}</p></article>
+                        {box("현재 흐름", reading.synthesis?.currentSituation || reading.categoryDeepDive.currentFlow)}
+                        {box("가장 중요한 조언", reading.synthesis?.likelyDirection || reading.categoryDeepDive.timing)}
                       </div>
                     </article>
 
                     <article className={styles.resultSection}>
                       <h4>숫자가 비추는 매력의 방식</h4>
-                      <p className={styles.resultLead}>{reading.numerologyInsight?.summary || reading.numerologyReading}</p>
+                      {lead(reading.numerologyInsight?.summary || reading.numerologyReading)}
                       {reading.numerologyInsight?.relevantNumbers?.length ? (
                         <div className={styles.resultGrid}>
                           {reading.numerologyInsight.relevantNumbers.map((item) => (
@@ -1957,19 +1976,19 @@ export default function NumerologyTarotClient() {
                             <p className={styles.quintessenceTitle}>
                               {reading.quintessence.cardName || `${reading.quintessence.arcanaNumber}번`} · {reading.quintessence.keyword}
                             </p>
-                            <p className={styles.resultLead}>{reading.quintessence.headline}</p>
+                            {lead(reading.quintessence.headline)}
                           </div>
                         </div>
-                        <p className={styles.resultLead}>{reading.quintessence.summary}</p>
+                        {lead(reading.quintessence.summary)}
                         {reading.numberPattern?.summary ? (
-                          <p className={styles.resultLead}>{reading.numberPattern.summary}</p>
+                          lead(reading.numberPattern.summary)
                         ) : null}
                       </article>
                     ) : null}
 
                     <article className={styles.resultSection}>
                       <h4>다섯 장의 카드가 남긴 흐름</h4>
-                      <p className={styles.resultLead}>{reading.cardStory || reading.topicReading.topicOverview}</p>
+                      {lead(reading.cardStory || reading.topicReading.topicOverview)}
                     </article>
 
                     <article className={styles.resultSection}>
@@ -2002,8 +2021,8 @@ export default function NumerologyTarotClient() {
                             ) : null}
                             <p><strong>이 카드가 질문에 주는 답</strong><br />{item.directMeaning}</p>
                             <p><strong>현실에서 확인할 부분</strong><br />{item.contextualInterpretation}</p>
-                            {item.caution ? <p className={styles.cautionText}><strong>주의점</strong><br />{item.caution}</p> : null}
-                            <p className={styles.actionTip}><strong>도움이 되는 행동</strong><br />{item.practicalAdvice}</p>
+                            {item.caution ? <p className={styles.cautionText}><strong>주의점</strong><br />{once(item.caution)}</p> : null}
+                            <p className={styles.actionTip}><strong>도움이 되는 행동</strong><br />{tip(item.practicalAdvice)}</p>
                           </details>
                         ))}
                       </div>
@@ -2012,16 +2031,18 @@ export default function NumerologyTarotClient() {
                     <article className={styles.resultSection}>
                       <h4>상담사의 종합 정리</h4>
                       <div className={styles.resultGrid}>
-                        <article className={styles.resultBox}><h5>기회</h5><p>{reading.synthesis?.opportunity || reading.categoryDeepDive.opportunity}</p></article>
-                        <article className={styles.resultBox}><h5>주의할 부분</h5><p>{reading.synthesis?.challenge || reading.categoryDeepDive.hiddenIssue}</p></article>
-                        <article className={styles.resultBox}><h5>정리</h5><p>{reading.conclusion.summary}</p></article>
+                        {box("기회", reading.synthesis?.opportunity || reading.categoryDeepDive.opportunity)}
+                        {box("주의할 부분", reading.synthesis?.challenge || reading.categoryDeepDive.hiddenIssue)}
+                        {box("정리", reading.conclusion.summary)}
                       </div>
                     </article>
 
-                    <article className={styles.resultSection}>
+                    {(() => {
+                      const nextSteps = (reading.nextActions?.length ? reading.nextActions : reading.conclusion.doThis).slice(0, 3).map((item) => once(item)).filter(Boolean);
+                      return nextSteps.length || reading.conclusion.sevenDayPlan?.length ? <article className={styles.resultSection}>
                       <h4>현실적인 다음 행동</h4>
                       <ol className={styles.planList}>
-                        {(reading.nextActions?.length ? reading.nextActions : reading.conclusion.doThis).slice(0, 3).map((item, idx) => (
+                        {nextSteps.map((item, idx) => (
                           <li key={`${idx}-${item}`}>{item}</li>
                         ))}
                       </ol>
@@ -2035,7 +2056,8 @@ export default function NumerologyTarotClient() {
                           </ol>
                         </details>
                       ) : null}
-                    </article>
+                    </article> : null;
+                    })()}
 
                     <article className={styles.resultSection}>
                       <h4>따뜻한 마무리</h4>
