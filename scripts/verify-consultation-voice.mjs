@@ -23,6 +23,9 @@
  *      판정은 생성 뒤 보강과 같은 lib/consultation/weakness-help.mjs. 새 라운드는 목록 항목에 helpAfterWeakness 를 켜고 enforced 로 올린다.
  *      'answer' 는 절들이 한 답으로 이어지는 상담(연이 운명 상담)이다 — 앞 절의 약점을 뒤 절이 풀어도 되고, 근거 목록(evidence)은 계산 사실이라 뺀다.
  *
+ *   7. 흐린 예측 0 — "~할 수 있어요"(저절로 일어나는 일·상태), "가능성이 높아요", "~지도 몰라요". 능력·선택("직접 고를 수 있어요")은 걸지 않는다.
+ *      판정은 lib/consultation/hedged-prediction.mjs. 문구를 아직 고치지 못한 상품만 hedgedPredictionAllowance 로 남은 개수를 적는다(늘면 실패, 줄면 낮추라고 실패).
+ *
  * 고객 문구의 글자 수 약속도 함께 막는다(2.5a, scripts/lib/length-promise.mjs).
  * LLM 을 부르지 않는다. 실행: npm run verify:consultation-voice
  */
@@ -31,6 +34,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { classifyHedgeSentence, SAFETY_TOPICS, splitSentences } from '../lib/consultation/hedge-scrub.mjs';
+import { classifyHedgedPrediction, withoutQuotes } from '../lib/consultation/hedged-prediction.mjs';
 import { weaknessFollowUp } from '../lib/consultation/weakness-help.mjs';
 import { verifyNoLengthPromise } from './lib/length-promise.mjs';
 
@@ -39,7 +43,7 @@ export const MANIFEST_PATH = 'config/consultation-voice-manifest.json';
 export const MANIFEST_SCHEMA = 'consultation-voice-manifest-v1';
 export const SAMPLE_SCHEMA = 'consultation-voice-sample-v1';
 const STATUSES = ['enforced', 'pending', 'excluded'];
-const ENTRY_KEYS = new Set(['id', 'status', 'round', 'reason', 'note', 'narrator', 'coNarrators', 'temperamentFirst', 'leadRoles', 'tarot', 'safetyAllowance', 'samples', 'minCardChars', 'minFlowChars', 'helpAfterWeakness']);
+const ENTRY_KEYS = new Set(['id', 'status', 'round', 'reason', 'note', 'narrator', 'coNarrators', 'temperamentFirst', 'leadRoles', 'tarot', 'safetyAllowance', 'hedgedPredictionAllowance', 'samples', 'minCardChars', 'minFlowChars', 'helpAfterWeakness']);
 const DEFAULT_KEYS = new Set(['temperamentFirst', 'minCardChars', 'minFlowChars', 'minRepeatChars', 'helpAfterWeakness']);
 const SAMPLE_TYPES = ['fixture', 'source'];
 const HELP_SCOPES = [true, false, 'answer'];
@@ -82,6 +86,15 @@ function hedgeIssues(texts, entry) {
   return issues;
 }
 
+// 7. 흐린 예측. 남은 개수가 목록에 적은 수와 다르면 실패한다 — 고친 뒤에도 허용치가 남아 새 문장을 숨기지 않게.
+function hedgedPredictionIssues(texts, entry) {
+  const hits = texts.flatMap(({ where, text }) => splitSentences(withoutQuotes(text)).map((part) => ({ where, text: part.text.trim(), hit: classifyHedgedPrediction(part.text) })).filter((item) => item.hit));
+  const allowance = entry.hedgedPredictionAllowance ?? 0;
+  if (hits.length === allowance) return [];
+  if (hits.length < allowance) return [`hedged-prediction: hedgedPredictionAllowance is ${allowance} but only ${hits.length} left — lower it`];
+  return hits.map(({ where, text, hit }) => `hedged-prediction(${hit.category}) ${where}: "${hit.match}" in "${text}"`);
+}
+
 /** mock 출력 하나를 채점한다. @returns {string[]} 어긴 항목(없으면 통과) */
 export function scoreSample(sample, entry, defaults = {}) {
   const issues = [];
@@ -93,7 +106,7 @@ export function scoreSample(sample, entry, defaults = {}) {
     if (!Array.isArray(chapter?.paragraphs) || !chapter.paragraphs.length || !chapter.paragraphs.every(isText)) issues.push(`structure: chapters[${index}] needs non-empty paragraphs`);
   });
   const texts = resultTexts(sample);
-  issues.push(...hedgeIssues(texts, entry));
+  issues.push(...hedgeIssues(texts, entry), ...hedgedPredictionIssues(texts, entry));
 
   // 2. 성향 먼저
   if (entry.temperamentFirst ?? defaults.temperamentFirst ?? true) {
@@ -165,9 +178,10 @@ export function koreanLiterals(source) {
   return literals.map((literal) => literal.slice(1, -1).replace(/\$\{[^}]*\}/g, '○')).filter((text) => /[가-힣]/u.test(text));
 }
 
-/** 고정 문구 소스 하나를 채점한다(면책 문장만 본다 — 성향·반복·화자는 렌더 결과가 있어야 잴 수 있다). */
+/** 고정 문구 소스 하나를 채점한다(면책 문장과 흐린 예측만 본다 — 성향·반복·화자는 렌더 결과가 있어야 잴 수 있다). */
 export function scoreSource(source, entry) {
-  return hedgeIssues(koreanLiterals(source).map((text, index) => ({ where: `literal[${index}]`, text })), entry);
+  const texts = koreanLiterals(source).map((text, index) => ({ where: `literal[${index}]`, text }));
+  return [...hedgeIssues(texts, entry), ...hedgedPredictionIssues(texts, entry)];
 }
 
 function entryShapeIssues(id, entry) {
@@ -183,6 +197,7 @@ function entryShapeIssues(id, entry) {
     if (!Array.isArray(entry.samples) || !entry.samples.length) issues.push(`${id}: enforced needs samples`);
   }
   if (entry.helpAfterWeakness !== undefined && !HELP_SCOPES.includes(entry.helpAfterWeakness)) issues.push(`${id}: helpAfterWeakness must be true, false or 'answer'`);
+  if (entry.hedgedPredictionAllowance !== undefined && (!Number.isInteger(entry.hedgedPredictionAllowance) || entry.hedgedPredictionAllowance < 1)) issues.push(`${id}: hedgedPredictionAllowance must be a positive integer`);
   for (const [category, allowance] of Object.entries(entry.safetyAllowance || {})) {
     if (!SAFETY_CATEGORIES.has(category) || !Number.isInteger(allowance) || allowance < 0) issues.push(`${id}: bad safetyAllowance ${category}=${allowance}`);
   }

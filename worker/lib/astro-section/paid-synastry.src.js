@@ -31,7 +31,7 @@
         {deg:0, name:'합(Conjunction)', symbol:'☌', maxOrb:8, base:10, color:'#fbbf24'},
         {deg:60, name:'육합(Sextile)', symbol:'⚹', maxOrb:4, base:5, color:'#34d399'},
         {deg:90, name:'직각(Square)', symbol:'□', maxOrb:6, base:-6, color:'#f87171'},
-        {deg:120, name:'삼합(Trine)', symbol:'△', maxOrb:6, base:8, color:'#818cf8'},
+        {deg:120, name:'삼합(Trine)', symbol:'△', maxOrb:6, base:8, color:'#b4bfff'},
         {deg:150, name:'퀸컨스(Quincunx)', symbol:'⚻', maxOrb:3, base:-2, color:'#fb923c'},
         {deg:180, name:'충(Opposition)', symbol:'☍', maxOrb:7, base:-5, color:'#fb923c'}
       ];
@@ -298,9 +298,9 @@
       var accuracyNotes = Array.isArray(rel.accuracyNotes) ? rel.accuracyNotes.filter(Boolean) : [];
       var partnerName = String(partner.name || '상대방');
       var score = Number.isFinite(Number(rel.score)) ? Math.round(Number(rel.score)) + '/100' : '점수 미확인';
-      var sourceLabel = rel.source === 'celebrity' ? '셀럽 시너스트리' : (rel.source === 'direct' ? '직접 입력 시너스트리' : '시너스트리');
+      var sourceLabel = rel.source === 'celebrity' ? '셀럽 시나스트리' : (rel.source === 'direct' ? '직접 입력 시나스트리' : '시나스트리');
       var lines = [
-        '당신은 상담 경험이 풍부한 서양 점성술사입니다. 아래 시너스트리 궁합 결과를 바탕으로 두 사람의 관계를 깊고 신중하게 분석해 주세요.',
+        '당신은 상담 경험이 풍부한 서양 점성술사입니다. 아래 시나스트리 궁합 결과를 바탕으로 두 사람의 관계를 깊고 신중하게 분석해 주세요.',
         '근거 없는 단정은 피하고, 차트 근거 -> 관계 장면 -> 조율 행동 순서로 설명해 주세요.',
         '궁합 점수는 결론이 아니라 관계 지도의 압축값으로만 사용하고, 상대를 운명/악연으로 단정하지 마세요.',
         '',
@@ -368,7 +368,7 @@
         + '<div><div style="font-size:13px;color:#a5f3fc;font-weight:900;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;">Synastry Prompt Included</div><strong style="display:block;color:#fef3c7;font-size:0.96rem;">궁합 결과 기반 AI 상담 프롬프트</strong></div>'
         + '<span style="border:1px solid rgba(134,239,172,.35);background:rgba(22,101,52,.22);color:#bbf7d0;border-radius:999px;padding:4px 8px;font-size:13px;font-weight:900;">궁합 5,000원에 포함</span>'
         + '</div>'
-        + '<p style="margin:0 0 8px 0;color:#cbd5e1;font-size:14px;line-height:1.65;">방금 계산한 시너스트리 결과를 달·금성·화성·하우스 오버레이 중심의 깊은 관계 상담 흐름으로 이어갈 수 있습니다.</p>'
+        + '<p style="margin:0 0 8px 0;color:#cbd5e1;font-size:14px;line-height:1.65;">방금 계산한 시나스트리 결과를 달·금성·화성·하우스 오버레이 중심의 깊은 관계 상담 흐름으로 이어갈 수 있습니다.</p>'
         + '<textarea data-astro-synastry-prompt-output readonly style="width:100%;min-height:178px;border-radius:10px;border:1px solid rgba(125,211,252,.3);background:rgba(2,6,23,.74);color:#e0f2fe;padding:10px;font-size:13px;line-height:1.66;box-sizing:border-box;resize:vertical;">' + _astroPromptEscapeHtml(prompt) + '</textarea>'
         + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;">'
         + '<span data-astro-synastry-prompt-status style="color:#93c5fd;font-size:13px;">궁합 결제에 포함된 기본 프롬프트입니다.</span>'

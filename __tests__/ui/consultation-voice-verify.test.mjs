@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { buildPaidDeliveryInventory } from '../../scripts/lib/paid-delivery-inventory.mjs';
 import { MANIFEST_PATH, scoreSample, scoreSource, verifyManifest } from '../../scripts/verify-consultation-voice.mjs';
 import { splitSentences } from '../../lib/consultation/hedge-scrub.mjs';
+import { classifyHedgedPrediction } from '../../lib/consultation/hedged-prediction.mjs';
 import { weaknessFollowUp } from '../../lib/consultation/weakness-help.mjs';
 
 // 상담 목소리 채점기(scripts/verify-consultation-voice.mjs). test:node 로 check:fast 에서 돌고, CI 는 pr-ci.yml Static guards 가 같은 검사를 부른다.
@@ -128,4 +129,37 @@ test('fixed-copy sources are scanned for hedges in string literals, not comments
   const issues = scoreSource(source, { status: 'enforced' });
   assert.equal(issues.length, 1);
   assert.match(issues[0], /hedge\(reference-only\)/);
+});
+
+test('mutation: a hedged prediction injected into an enforced fixture fails, and ability or choice does not', () => {
+  const inject = (sentence) => {
+    const mutated = clone(saju);
+    mutated.chapters[1].paragraphs[0] += ` ${sentence}`;
+    return verifyManifest(manifest, {
+      productIds,
+      read: (path) => (path.endsWith('canon-saju.json') ? JSON.stringify(mutated) : readFileSync(path, 'utf8')),
+    }).failures.join('\n');
+  };
+  for (const sentence of ['올가을에는 관계가 달라질 수 있어.', '자리를 옮길 가능성이 높아.', '먼저 연락이 올지도 몰라.', '곧 좋은 소식이 올 것 같아.']) {
+    assert.match(inject(sentence), /canon-saju\.json: hedged-prediction\(/, sentence);
+  }
+  for (const sentence of ['이 가운데 하나는 네가 직접 고를 수 있어.', '오늘부터 고칠 수 있어.', '“될 것 같아.” 하고 소리 내어 말해 봐.', '가을에 다시 만날 수 있을까?']) {
+    assert.equal(inject(sentence), '', sentence);
+  }
+});
+
+test('the hedged-prediction rule separates what happens from what a person does', () => {
+  const hedged = ['망설임이 길어질 수 있습니다.', '원하는 것을 놓칠 수 있어요.', '말이 차갑게 들릴 수 있으니 천천히 말해요.', '부담을 느낄 수 있어요.', '상처를 줄 수 있습니다.', '표현이 서툴 수 있어요.', '기회가 올 수도 있어요.', '도움이 될 수 있어요.', '좋은 신호일 수 있습니다.', '재회 가능성도 있습니다.'];
+  const able = ['직접 고를 수 있어요.', '여유를 가질 수 있어요.', '부담을 덜 수 있어요.', '오해를 풀 수 있습니다.', '과부하를 막을 수 있어.', '책임질 수 있어요.', '속도를 높일 수 있어요.', '먼저 사과할 수 있어요.', '한 줄로 적을 수 있어요.', '빠르게 움직일 수 있어요.', '움직일 수 있는 문이 열렸습니다.', '예약할 수 있습니다.'];
+  for (const sentence of hedged) assert.ok(classifyHedgedPrediction(sentence), `missed: ${sentence}`);
+  for (const sentence of able) assert.equal(classifyHedgedPrediction(sentence), null, `false alarm: ${sentence}`);
+});
+
+test('a leftover allowance must equal what is left, so a fixed product cannot hide a new one', () => {
+  const entry = manifest.products['neo-education-career'];
+  const sample = JSON.parse(readFileSync(entry.samples[0].path, 'utf8'));
+  const issues = (allowance) => scoreSample(sample, { ...entry, hedgedPredictionAllowance: allowance }, manifest.defaults).filter((issue) => issue.startsWith('hedged-prediction'));
+  assert.deepEqual(issues(entry.hedgedPredictionAllowance), []);
+  assert.equal(issues(entry.hedgedPredictionAllowance - 1).length, entry.hedgedPredictionAllowance);
+  assert.match(issues(entry.hedgedPredictionAllowance + 1).join('\n'), /lower it/);
 });

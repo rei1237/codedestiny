@@ -74,7 +74,7 @@
     "nakshatra-compat": {"status":"enforced","narrator":"윤달","temperamentFirst":false,"helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/static-nakshatra-compat.json"}]},
     "nakshatra-muhurta": {"status":"enforced","narrator":"윤달","temperamentFirst":false,"helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/static-nakshatra-muhurta.json"}]},
     "nakshatra-vvip-codex": {"status":"pending","round":"2.4-6"},
-    "neo-education-career": {"status":"enforced","narrator":"네오","helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/neo-education.json"}]},
+    "neo-education-career": {"status":"enforced","narrator":"네오","helpAfterWeakness":true,"hedgedPredictionAllowance":3,"note":"LLM 상품 — 흐린 예측 3문장은 표본을 만드는 프롬프트 쪽에서 고친다(2026-12-16)","samples":[{"type":"fixture","path":"lib/consultation/samples/neo-education.json"}]},
     "neo-email-consultation": {"status":"excluded","reason":"사람이 직접 쓰는 메일 답변 — 생성 결과가 아님"},
     "neo-operation-room-consultation": {"status":"pending","round":"2.4-3"},
     "neville-meditation": {"status":"pending","round":"2.4-6"},
