@@ -6,7 +6,7 @@ const ts = require('typescript');
 const { JSDOM } = require('jsdom');
 const source = fs.readFileSync('js/saju-engine.js', 'utf8');
 const ast = ts.createSourceFile('saju.js', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
-const names = new Set(['_bindSajuQuestionPromptCard', '_sajuPromptOwnerId', '_sajuPromptPendingStorageKey', '_sajuPromptStorePendingJob', '_sajuPromptReadPendingJob', '_sajuPromptClearPendingJob', '_sajuPromptSavedResultsKey', '_sajuPromptReadSavedResult', '_sajuPromptStoreSavedResult', '_sajuPromptRenderChapters', '_sajuPromptReadPersonaMode', '_sajuPromptReadPersonaSummary', '_sajuPromptBuildPersonaSummaryText', '_sajuPromptBuildResultSummaryHtml', '_sajuPromptBuildCopyText', '_sajuPromptBuildShareText', '_sajuPromptChapterTitle', '_sajuPromptEscapeHtml']);
+const names = new Set(['_bindSajuQuestionPromptCard', '_sajuPromptOwnerId', '_sajuPromptPendingStorageKey', '_sajuPromptStorePendingJob', '_sajuPromptReadPendingJob', '_sajuPromptClearPendingJob', '_sajuPromptSavedResultsKey', '_sajuPromptReadSavedResult', '_sajuPromptStoreSavedResult', '_sajuPromptRenderChapters', '_sajuPromptPracticeTableHtml', '_sajuPromptReadPersonaMode', '_sajuPromptReadPersonaSummary', '_sajuPromptBuildPersonaSummaryText', '_sajuPromptBuildResultSummaryHtml', '_sajuPromptBuildCopyText', '_sajuPromptBuildShareText', '_sajuPromptChapterTitle', '_sajuPromptEscapeHtml']);
 const code = ast.statements.filter(n => ts.isFunctionDeclaration(n) && names.has(n.name?.text)).map(n => n.getText(ast)).join('\n');
 function setup() {
   const fields = ['question', 'count', 'generate', 'regenerate', 'resume', 'archive', 'output', 'output-panel', 'output-text', 'copy-result', 'save-result', 'share-result', 'reset-result', 'save-state', 'status', 'result-summary', 'result-question', 'result-basis', 'mode-status'];
@@ -319,5 +319,22 @@ test('a user-started failed continuation can recover on focus', async () => {
   h.w.dispatchEvent(new h.w.Event('focus')); await tick();
   assert.ok(h.posts.length>before);
   assert.match(h.root.querySelector('[data-saju-ai-output-text]').textContent,/복구된 상담/);
+  h.close();
+});
+test('a stored practice plan renders as a table and follows the temperament-first order; older results stay as paragraphs', () => {
+  const h=setup();
+  const line='1주 차 | 맡은 일을 <열 줄>로 적습니다 | 쌓은 것을 보면 힘이 납니다';
+  const text='1. 이 명식의 중심 성향\n성향 글입니다.\n2. 질문에 대한 핵심 답변\n답입니다.\n11. 30일 실천 가이드\n순서를 봅니다.\n'+line;
+  const practice={actionPlan:[{period:'1주 차',action:'맡은 일을 <열 줄>로 적습니다',why:'쌓은 것을 보면 힘이 납니다'}]};
+  const box=h.w.document.createElement('div');
+  box.innerHTML=h.ctx._sajuPromptRenderChapters(text,practice);
+  assert.deepEqual([...box.querySelectorAll('tbody th, tbody td')].map(cell=>cell.textContent),['1주 차','맡은 일을 <열 줄>로 적습니다','쌓은 것을 보면 힘이 납니다']);
+  assert.ok(!box.textContent.includes(' | '));
+  assert.equal(box.querySelector('.consultation-contents a').textContent,'성향과 반복 패턴');
+  h.ctx._sajuPromptStoreSavedResult({profileId:'p',resultId:'r3',resultText:text,practice});
+  assert.deepEqual(JSON.parse(JSON.stringify(h.ctx._sajuPromptReadSavedResult('p').practice)),practice);
+  box.innerHTML=h.ctx._sajuPromptRenderChapters('1. 질문에 대한 핵심 답변\n답입니다.\n11. 30일 실천 가이드\n'+line);
+  assert.equal(box.querySelector('table'),null);
+  assert.ok(box.textContent.includes(line));
   h.close();
 });

@@ -4,6 +4,7 @@ const vm = require("node:vm");
 const ts = require("typescript");
 const { webcrypto } = require("node:crypto");
 const prompt = require("../../worker/lib/saju-ai-prompt.js");
+const counsel = require("../../worker/lib/saju-ai-counsel.js");
 const quality = require("../../worker/lib/paid-report-quality.js");
 const { toAiLocale, AI_OUTPUT_LOCALES } = require("../../lib/i18n/ai-locale.js");
 const { isCompleteLlmResponse } = require("../../worker/lib/llm-result-delivery.js");
@@ -29,6 +30,7 @@ const names = new Set([
   "findSajuAIExecutionForRead", "handleSajuAIConsultationStatus", "handleSajuAIConsultationResult",
   "sajuAIDeliveryV2Enabled", "isSajuAIDeliveryV2", "readSajuAIBestSectionText", "assembleSajuAIBestEffortText",
   "settleStuckDelivery", "readSajuAIPromptMonthlyRefundContext",
+  "selectSajuAIDeliveryPlan", "attachSajuAICounselPlan", "sajuAISystemPrompt", "sameSajuAIInput",
   "estimateSajuAIPromptTokens", "sajuAIShinsalBlock", "attachSajuAIShinsalBlock", "attachSajuAILifeHistoryBlock",
 ]);
 const constants = new Set([
@@ -51,6 +53,7 @@ const constants = new Set([
   "SAJU_AI_PERSONA_SUMMARY_END",
   "SAJU_AI_PERSONA_SUMMARY_FIELDS",
   "SAJU_AI_DELIVERY_PLAN_VERSION",
+  "sajuAISectionGroups",
   "SAJU_AI_SHINSAL_MAX_CHARS",
   "SAJU_AI_SHINSAL_MAX_LUCK",
   "SAJU_AI_SHINSAL_PROMPT_BUDGET",
@@ -98,7 +101,7 @@ function harness(mode = "single", env = V1_ENV) {
   const ctx = {
     deferStoredGgulDelivery: async () => false, ggulNativeBudgetMs: value => value,
     toAiLocale, getAmbientAiLocale: () => 'ko',
-    ...prompt, ...quality, ...gyeokgukGuard, NATAL_CORE_VERSION, isCompleteLlmResponse,
+    ...prompt, ...counsel, ...quality, ...gyeokgukGuard, NATAL_CORE_VERSION, isCompleteLlmResponse,
     selectAnswerVoice, isChartReadingVoice, chartReadingGuide,
     selectShinsalFacts: rollout.selectShinsalFacts, shinsalFactsPinned: rollout.shinsalFactsPinned, selectLifeCalibration: rollout.selectLifeCalibration, lifeCalibrationPinned: rollout.lifeCalibrationPinned, ...lifeHistory, buildShinsalFactsBlock, GEMINI_INPUT_TOKEN_HARD_LIMIT, Request, Response, Headers, Date, crypto: webcrypto,
     console: { info() {}, warn() {}, error() {} },
@@ -504,6 +507,71 @@ describe("delivery plan v2", () => {
     expect(res.status).toBe(503);
     expect(h.record().status).toBe("generation_failed");
     expect(h.record().result.sections.find((row) => row.key === "life_domains")).toMatchObject({ qualityRepair: true, attempts: 1 });
+  });
+});
+
+// ── 배달 3판: 마스터 직접 상담 (새 기록 + 고정된 원국 판정일 때만, 끄는 스위치 SAJU_AI_COUNSEL_V3_ENABLED=false) ──
+describe("delivery plan v3 (master counsel)", () => {
+  let mock;
+  beforeAll(async () => { mock = await import("../../scripts/fixtures/saju-counsel-mock.mjs"); });
+  const ENV = { SAJU_GYEOKGUK_AUTHORITY_V2: "true" };
+  const input = (over = {}) => ({ question: mock.SAJU_COUNSEL_MOCK_QUESTION, domain: "career", sajuResult: mock.SAJU_COUNSEL_MOCK_RESULT, requestId: "same", ...over });
+  function run(env = ENV) {
+    const h = harness("single", env);
+    h.ctx.buildSajuAIPromptWithDomain = prompt.buildSajuAIPromptWithDomain;
+    h.ctx.validateSajuMyeongsikTenGodText = prompt.validateSajuMyeongsikTenGodText;
+    h.ctx.buildSajuAIPromptResultPayload = ({ resultText, personaSummaries, requestId, resultId }) => ({ ok: true, status: "completed", resultText, personaSummaries, requestId, resultId });
+    h.ctx.callGeminiText.mockImplementation(async (_env, text) => {
+      const own = text.slice(text.indexOf("[이번에 쓸 챕터]"), text.indexOf("다음 챕터"));
+      const group = text.includes("[명식 풀이 근거]") && counsel.SAJU_COUNSEL_SECTION_GROUPS.find((item) => item.chapters.every((chapter) => own.includes(`${chapter.no}. ${chapter.title}`)));
+      if (group) return { ok: true, text: mock.SAJU_COUNSEL_MOCK_SECTIONS[group.key], model: "mock", provider: "mock" };
+      const old = prompt.SAJU_AI_SECTION_GROUPS.find((item) => item.chapters.every((chapter) => own.includes(`${chapter.no}. ${chapter.title}`)));
+      return { ok: true, text: groupBody(old).replaceAll("진로 직업", "방향 전환 패턴 우선순위 진로 직업"), model: "mock", provider: "mock" };
+    });
+    return h;
+  }
+
+  test("a new record pins version 3 and the year, and stores temperament first with the practice table", async () => {
+    const h = run();
+    await h.post(input());
+    expect(h.record().result.deliveryPlanVersion).toBe(3);
+    expect(h.record().result.readingYear).toBeGreaterThanOrEqual(2026);
+    for (let i = 0; i < 4; i += 1) await h.post(input());
+    expect(h.record().status).toBe("completed");
+    expect(h.ctx.callGeminiText.mock.calls).toHaveLength(5);
+    const { consultation, promptVersion } = h.record().result;
+    expect(promptVersion).toContain(counsel.SAJU_COUNSEL_PROMPT_VERSION);
+    expect(consultation.resultText.indexOf("1. 이 명식의 중심 성향")).toBe(0);
+    expect(consultation.resultText).not.toMatch(/정해진 운명은 아니|용신 후보|CD_ACTION_PLAN|\*\*/);
+    expect(consultation.practice.actionPlan).toHaveLength(4);
+    expect(consultation.personaSummaries).toBeTruthy();
+    const reopened = await (await h.post(input())).json();
+    expect(reopened.practice).toEqual(consultation.practice);
+    expect(h.ctx.callGeminiText.mock.calls).toHaveLength(5);
+  });
+
+  test("a record started on version 2 finishes on its own plan after version 3 turns on", async () => {
+    const off = { ...ENV, SAJU_AI_COUNSEL_V3_ENABLED: "false" };
+    const plain = run(off); const moved = run(off);
+    const body = input({ domain: "life_direction" });
+    await plain.post(body); await moved.post(body);
+    expect(moved.record().result.deliveryPlanVersion).toBe(2);
+    moved.setEnv(ENV);
+    for (let i = 0; i < 4; i += 1) { await plain.post(body); await moved.post(body); }
+    const sent = (h) => h.ctx.callGeminiText.mock.calls.map((args) => args[1]);
+    expect(sent(moved)).toEqual(sent(plain));
+    expect(sent(moved)[0]).toContain("1. 질문에 대한 핵심 답변");
+    expect(moved.record().status).toBe("completed");
+    expect(moved.record().result.consultation.practice).toBeUndefined();
+  });
+
+  test("the same input continues after a deploy changed the prompt hash; a different question is still a conflict", async () => {
+    const h = run();
+    await h.post(input());
+    h.seed({ ...h.record(), result: { ...h.record().result, payloadHash: "before-deploy" } });
+    expect((await h.post(input({ question: "올해 이사를 가도 괜찮을까요?" }))).status).toBe(409);
+    expect((await h.post(input())).status).toBe(202);
+    expect(h.charges.size).toBe(1);
   });
 });
 

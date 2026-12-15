@@ -7278,6 +7278,7 @@ function _sajuPromptStoreSavedResult(payload) {
     analysisBasis: item.analysisBasis || null,
     tenGodSnapshot: item.tenGodSnapshot || null,
     personaSummaries: item.personaSummaries || null,
+    practice: item.practice || null,
     saved: true,
     savedAt: new Date().toISOString()
   };
@@ -7327,7 +7328,20 @@ function _sajuPromptChapterTitle(line) {
   return '';
 }
 
-function _sajuPromptRenderChapters(text) {
+function _sajuPromptPracticeTableHtml(rows) {
+  var hasWhy = rows.some(function(row) { return row.why; });
+  return '<table class="consultation-practice"><thead><tr><th scope="col">기간</th><th scope="col">할 일</th>' + (hasWhy ? '<th scope="col">도움이 되는 이유</th>' : '') + '</tr></thead><tbody>'
+    + rows.map(function(row) {
+      return '<tr><th scope="row">' + _sajuPromptEscapeHtml(row.period) + '</th><td>' + _sajuPromptEscapeHtml(row.action) + '</td>' + (hasWhy ? '<td>' + _sajuPromptEscapeHtml(row.why || '') + '</td>' : '') + '</tr>';
+    }).join('') + '</tbody></table>';
+}
+
+// practice: 서버가 저장한 실천표({actionPlan:[{period,action,why}]}). 있을 때만 같은 내용의 본문 줄을 표로 바꾼다.
+// 없는 옛 결과는 본문과 읽기 흐름 순서를 그대로 그린다.
+function _sajuPromptRenderChapters(text, practice) {
+  var practiceRows = practice && Array.isArray(practice.actionPlan) ? practice.actionPlan.filter(function(row) { return row && row.period && row.action; }) : [];
+  var practiceLines = practiceRows.map(function(row) { return row.period + ' | ' + row.action + (row.why ? ' | ' + row.why : ''); });
+  var currentTitle = '', practiceDrawn = false;
   var lines = String(text || '').split(/\n+/);
   var html = '', open = false, chapterIndex = 0, sections = [];
   var readingGroups = [
@@ -7351,14 +7365,28 @@ function _sajuPromptRenderChapters(text) {
     if (!trimmed) return;
     var title = _sajuPromptChapterTitle(trimmed);
     if (title) {
+      currentTitle = title;
       var displayTitle = trimmed.replace(/^#+\s*/, '').replace(/\*\*/g, '').replace(/^\d{1,2}[.)]\s*/, '').trim();
       ensureOpen(title, displayTitle);
       return;
     }
     if (!open) ensureOpen('핵심 상담');
+    if (currentTitle === '30일 실천 가이드' && practiceLines.indexOf(trimmed) !== -1) {
+      if (!practiceDrawn) html += _sajuPromptPracticeTableHtml(practiceRows);
+      practiceDrawn = true;
+      return;
+    }
     html += '<p>' + _sajuPromptEscapeHtml(trimmed) + '</p>';
   });
   if (open) html += '</section>';
+  // 성향을 먼저 푸는 새 상담은 읽기 흐름도 본문 순서를 따른다.
+  if (sections.length && sections[0].title === '이 명식의 중심 성향') {
+    var firstAt = function(group) {
+      for (var i = 0; i < sections.length; i += 1) if (group[1].indexOf(sections[i].title) !== -1) return i;
+      return sections.length;
+    };
+    readingGroups.sort(function(a, b) { return firstAt(a) - firstAt(b); });
+  }
   var contents = readingGroups.map(function(group) {
     var members = sections.filter(function(section) { return group[1].indexOf(section.title) !== -1; });
     if (!members.length) return '';
@@ -8452,7 +8480,7 @@ function _bindSajuQuestionPromptCard(rootEl) {
       saved: payload.saved === true && payload.savedAt ? true : isLocallySaved
     });
     outputEl.value = text;
-    outputTextEl.innerHTML = _sajuPromptRenderChapters(text);
+    outputTextEl.innerHTML = _sajuPromptRenderChapters(text, payload.practice);
     if (summaryEl) summaryEl.innerHTML = _sajuPromptBuildResultSummaryHtml(currentResultPayload, currentPersonaMode);
     if (questionEl) questionEl.innerHTML = _sajuPromptBuildQuestionHtml(currentResultPayload);
     if (basisEl) basisEl.innerHTML = _sajuPromptBuildBasisHtml(currentResultPayload);
