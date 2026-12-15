@@ -70,6 +70,12 @@ import {TAROT_POSITION_RULE,TAROT_TIMING_RULE,TAROT_VERDICT_RULE,correctTarotCha
 import {correctNatalClaims} from '../fortune/saju/natal-claims';
 import {gyeokgukClaimFact,gyeokgukPromptRules} from '../../../lib/saju/gyeokguk-claim-guard.mjs';
 import {correctZiweiClaims} from '../fortune/ziwei/claims';
+import {ASTROLOGY_ASPECT_CONTRACT,aspectPromptRows,correctAstrologyClaims,correctOpenPeriods} from '../fortune/astrology/claims';
+import {correctLatinTerms} from '../fortune/latin-terms';
+import {finishCounselChapter} from '../fortune/counsel-finish';
+import {READING_DEPTH_VERSION,depthLengthContract,depthMinParagraphs,depthOutputTokens,readingDepthPrompt,withParagraphFloor} from '../fortune/reading-depth';
+import {timingFacts,timingVoicePrompt} from '../fortune/timing-voice';
+import {registerOf} from '../fortune/speech-register';
 import {sexagenaryYearOfDate} from '../fortune/saju/sexagenary-year';
 import {TUNA_PROMPT_CONTRACT,tunaReviewInstruction} from '../fortune/tuna-quality';
 export interface ChapterRequest {
@@ -150,6 +156,18 @@ export function correctChapterProse(v: ChapterBody, input: ChapterRequest): Chap
   // A 삼합·대궁 pair or a year's 유년사화 is fixed by the palace order and the year's stem (fortune/ziwei/claims.ts).
   const ziwei=input.analysis.contexts?.ziwei?correctZiweiClaims(v,input.locale||'ko',input.chapter.questionPolicy?input.analysis.contexts.ziwei.facts.find(f=>f.label==='fourTransformations')?.value as Record<string,string>:undefined,input.voiceStyle!=='banmal'):{body:v,replaced:0,dropped:0};
   if(ziwei.replaced||ziwei.dropped){v=ziwei.body;console.log('[yeongnyangi-ziwei-correction]',JSON.stringify({chapter:input.chapter.ordinal,replaced:ziwei.replaced,dropped:ziwei.dropped}));}
+  // 2.1g: an engine code word ('천기 Star에', 'Venus') is read in Korean first, so the claim checks below see the planet names.
+  const latin=correctLatinTerms(v,input.analysis.question||'',input.locale||'ko');
+  if(latin.count){v=latin.body;console.log('[yeongnyangi-latin-terms]',JSON.stringify({chapter:input.chapter.ordinal,count:latin.count}));}
+  // An aspect the birth chart does not hold takes the stored aspect's name, or its sentence goes; 점성·숙요 alone calculate no
+  // period, so '앞으로 1년 동안' loses its length (fortune/astrology/claims.ts). A two-chart reading keeps its own comparison.
+  const astrology=input.analysis.contexts?.astrology,paired=astrology?.facts.some(f=>/synastry|partner|relationship/i.test(f.label));
+  if(astrology&&!paired){
+    const claims=correctAstrologyClaims(v,astrology.facts.find(f=>f.label==='aspects')?.value,input.locale||'ko');
+    if(claims.replaced||claims.dropped||claims.unresolved){v=claims.body;console.log('[yeongnyangi-astrology-correction]',JSON.stringify({chapter:input.chapter.ordinal,replaced:claims.replaced,dropped:claims.dropped,unresolved:claims.unresolved}));}
+  }
+  const periods=correctOpenPeriods(v,Object.keys(input.analysis.contexts),input.analysis.question||'',input.locale||'ko');
+  if(periods.count){v=periods.body;console.log('[yeongnyangi-open-period]',JSON.stringify({chapter:input.chapter.ordinal,count:periods.count}));}
   // Korean tarot: stored card names, 영냥이's own endings, the first chapter's answer and card-only timing (fortune/tarot/chapter-discipline.ts).
   const tarot=correctTarotChapter(v,input);
   if(Object.values(tarot.counts).some(Boolean)){v=tarot.body;console.log('[yeongnyangi-tarot-correction]',JSON.stringify({chapter:input.chapter.ordinal,...tarot.counts}));}
@@ -174,9 +192,9 @@ export function correctChapterProse(v: ChapterBody, input: ChapterRequest): Chap
   const temperament=supplementTemperamentFacts(v,input);
   if(temperament.added.length){v=temperament.body;console.log('[yeongnyangi-temperament-facts]',JSON.stringify({chapter:input.chapter.ordinal,systems:temperament.added}));}
   // 2.1b: only the marked closing chapter keeps a practice plan, normalized and without disclaimer sentences (practice-plan.ts).
-  const practice=correctChapterPractice(v,input.chapter);
+  const practice=correctChapterPractice(v,input.chapter,input.chapter.depthVersion?{asOf:input.analysis.consultation?.asOf,facts:timingFacts(input),register:registerOf(input,v)}:{});
   v=practice.body;
-  if(practice.removed||practice.dropped)console.log('[yeongnyangi-practice-correction]',JSON.stringify({chapter:input.chapter.ordinal,removed:practice.removed,dropped:practice.dropped}));
+  if(practice.removed||practice.dropped||practice.dated||practice.timed)console.log('[yeongnyangi-practice-correction]',JSON.stringify({chapter:input.chapter.ordinal,removed:practice.removed,dropped:practice.dropped,...(practice.dated?{dated:practice.dated}:{}),...(practice.timed?{timed:true}:{})}));
   return v;
 }
 // Only the approved question contract edits unsupported timing. Legacy/v7 validators keep rejecting invented dates.
@@ -371,6 +389,8 @@ export function validateChapter(
   // the other attempt; requiring a quality retry here would discard paid content and stop the whole book.
   // All hard checks above inspect the original text, so pruning cannot hide an unsupported claim or date.
   v=pruneV7Overlap(v,input);
+  // 2.1g: repeats, quote, dates, named timing and the weakness → help join, after every check and prune (fortune/counsel-finish.ts).
+  v=finishCounselChapter(v,input,repeatedSummary);
   // Safety/evidence/duplicate checks see the original field text, including
   // phrases at a split boundary. Only the validated return value is formatted.
   v=attachTarotSafetyNotice(v,input.analysis.question,readingLocale(input.locale),input.chapter.ordinal);
@@ -512,6 +532,8 @@ function chapterTimeContract(chapter:ChapterSpec,asOf?:string){
   const year=asOf?Number(asOf.slice(0,4)):undefined;
   if(chapter.timeScope)return ` 이 장의 시기는 질문한 기간 ${chapter.timeScope.start}~${chapter.timeScope.end}(${chapter.timeScope.years.join('·')}년)이다. 이 기간 밖의 해·달을 결론의 근거로 쓰지 않는다.`;
   if(chapter.key==='life-next-year')return ` 이 장은 기준 연도의 다음 해${year?`(${year+1}년)`:''}만 다룬다. 기준 연도의 세운·월운을 이 해의 흐름으로 옮기지 않는다.`;
+  // 2.1g: a marked current-luck chapter names the next year's 세운 and its direction in one paragraph (timing-voice.ts).
+  if(chapter.depthVersion&&(chapter.key==='life-year'||chapter.key==='life-current'))return ` 이 장은 기준 연도${year?` ${year}년`:''}의 세운·월운을 중심으로 다루고, 바로 이어지는 다음 해는 timingVoice에 적힌 이름과 방향만 한 문단으로 잇는다. 다음 해의 달을 따로 예측하지 않는다.`;
   if(chapter.key==='life-year'||chapter.key==='life-current'||chapter.key==='question-year')return ` 이 장은 기준 연도${year?` ${year}년`:''}의 세운·월운만 다룬다. 질문한 기간이 다른 해여도 그 해의 판단은 이 장에서 내리지 않는다.`;
   if(chapter.key==='life-decade')return ' 이 장은 현재 대운과 다음 대운(10년 주기)만 다룬다. 한 해나 한 달의 흐름으로 좁히지 않는다.';
   if(chapter.key==='prevention')return ' 이 장은 주의점 근거에 기록된 기간만 쓴다.';
@@ -532,7 +554,7 @@ const LIFE_EARLY_STOP='새 정보가 부족하면 짧게 끝내며 분량을 채
 export const LIFE_FLOOR_RATIO=0.8;
 export function lifeLengthRule(chapter:ChapterSpec,text:string):string;
 export function lifeLengthRule(chapter:ChapterSpec,text:string|undefined):string|undefined;
-export function lifeLengthRule(chapter:ChapterSpec,text:string|undefined){return chapter.accuracyVersion&&text?text.replace(LIFE_EARLY_STOP,''):text;}
+export function lifeLengthRule(chapter:ChapterSpec,text:string|undefined){return (chapter.accuracyVersion||chapter.depthVersion)&&text?text.replace(LIFE_EARLY_STOP,''):text;}
 /** Every system the chapter's facts come from, with all of its IDs: the evidence check requires one per system. */
 export function lifeEvidenceSlots(chapter:ChapterSpec,facts:DomainContext){
   const ids=facts.facts.map(f=>f.id);
@@ -644,7 +666,7 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
     // Keep original numeric/symbolic facts, omit duplicated prose and unrelated
     // lifetime triggers from chapters that are not about timing.
     combined.facts=combined.facts.map(f=>{
-      if(f.id.startsWith('astrology.'))return {...f,value:astrologyPromptValue(f.label,f.value)};
+      if(f.id.startsWith('astrology.'))return {...f,value:input.chapter.depthVersion&&f.label==='aspects'?aspectPromptRows(f.value):astrologyPromptValue(f.label,f.value)};
       if(f.label!=='advancedFactors'||!f.value||typeof f.value!=='object')return f;
       const value=f.value as Record<string,unknown>;
       const rows=Array.isArray(value.earthStorageOpenings)?value.earthStorageOpenings:[];
@@ -692,12 +714,15 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
     const baseTokens=isConciseReading(input.chapter)?input.chapter.outputTokens:isStructuredReading(input.chapter.version)&&input.chapter.tier?Math.max(input.chapter.outputTokens??0,readingPolicies[input.chapter.tier].outputTokens):input.chapter.outputTokens;
     const plannedTokens=isConciseReading(input.chapter)?conciseOutputTokens(input.chapter,questionCount,answerChars):v7Parts?v7Parts.maxOutputTokens:Math.max(baseTokens || 0,tokensRequiredForChars((input.chapter.targetChars?.[1] || 0)+600+questionCount*answerChars));
     // A long plan is capped, never refused: the paid chapter is still written within the cap.
-    const v5Tokens=hasReadingSections(input.chapter.version)?Math.min(plannedTokens,24576):plannedTokens;
+    const v5Tokens=hasReadingSections(input.chapter.version)?Math.min(Math.max(plannedTokens,depthOutputTokens(input.chapter,questionCount,answerChars)),24576):plannedTokens;
     // The retry after a draft cut at the cap gets twice the cap (up to 32,768) so it finishes instead of being cut again.
     const truncatedRetry=(tokens:number|undefined)=>input.repair?.code==='CHAPTER_TRUNCATED'&&tokens?Math.max(tokens,Math.min(32768,tokens*2)):tokens;
     if (JSON.stringify(facts).length > 180000)
       throw new FortuneError("CHAPTER_CONTEXT_TOO_LARGE", 503);
     const languageContract=readingLanguageInstruction(locale,Boolean(sky||spirit));
+    const symbolicReading=Boolean(sky||spirit)||locale!=='ko';
+    const timingVoice=symbolicReading?undefined:timingVoicePrompt(input),readingDepth=symbolicReading?undefined:readingDepthPrompt(input,{cardsOnly:contexts.every(c=>c.domain==='tarot')});
+    const length=readingDepth?depthLengthContract(input.chapter,questionTierLengthContract(input.chapter)):{...questionTierLengthContract(input.chapter),target:undefined};
     const persona=personaPrompt(input.persona,input.voiceStyle,input.answerVoice);
     // Placed after the persona; the register stays with the persona and voiceStyle.
     const questionFit=input.ask?.analysis.version==='ask-analysis-v2'?input.ask.analysis.questions.map(item=>questionFitBlock({
@@ -745,9 +770,10 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
         timeContract: (input.analysis.consultation?.asOf?`기준 연도는 ${input.analysis.consultation.asOf.slice(0,4)}년 ${yearGanji(Number(input.analysis.consultation.asOf.slice(0,4)))}이다.${lichunNote(input)} '올해'는 이 해, '내년'은 다음 해, '작년'은 앞 해만 가리킨다. ${periodChapter?'질문의 연도는 period.years에 이미 확정되어 있으니 그 해의 세운·월운으로 답하고, ':'각 해는 근거에 적힌 연도로 부르고, '}다른 해를 올해나 내년이라고 부르지 않는다. 시기 근거의 relation(past·current·future)을 따른다. `:'')+'consultation.asOf와 timezone이 상담 기준이다. '+(periodChapter?'period.label에 명시한 기간을 우선하되 제공된 계산 근거에 그 기간이 없으면 예측 불가와 실천·점검 범위를 설명한다. ':'이 장은 상담 질문의 요청 기간이 아니라 이 장의 주제와 제공된 계산 근거의 기간만 다룬다. ')+'출생 성향을 월운이나 사건 날짜로 바꾸지 않는다. 다른 챕터에서도 질문과 관련된 이유·시기·선택을 연결하되 앞선 답변을 반복하지 않는다.'+chapterTimeContract(input.chapter,input.analysis.consultation?.asOf),
         // First attempts carry the validator's exact rule (assertProfessionalProse), not only its retries.
         evidencePresentation: `${REPAIR_INSTRUCTIONS.INTERNAL_EVIDENCE_EXPOSED} `+(purposeCounsel?PLAIN_COUNSEL:'professionalEvidenceNames의 전문 용어로 실제 명식의 관계를 설명하고 바로 쉬운 뜻을 문장으로 풀어 쓴다. 용어 이름이나 정의 문구(예: 일간 — 나를 나타내는 천간)를 괄호에 넣지 않는다. 사주 이외의 체계는 해당 체계의 전문 용어를 유지한다.'),
-        sectionContract: questionTierLengthContract(input.chapter).sections,
-        depth,
-        lengthContract: isStructuredReading(input.chapter.version)?{minimum:questionTierLengthContract(input.chapter).minimum,target:input.chapter.targetChars,unit:'공백 포함 실제 해설 본문. 제목·목차·요약·배지·출처·반복 안내 제외. 분량을 반복으로 채우지 않는다.'}:undefined,
+        sectionContract: length.sections,
+        // 2.1g: a paragraph plan (readingDepth) replaces this key and expertSubchapterContract, which told the model to merge paragraphs when evidence was thin.
+        depth: readingDepth?undefined:depth,
+        lengthContract: isStructuredReading(input.chapter.version)?{minimum:length.minimum,target:length.target||input.chapter.targetChars,unit:'공백 포함 실제 해설 본문. 제목·목차·요약·배지·출처·반복 안내 제외. 분량을 반복으로 채우지 않는다.'}:undefined,
         ...(input.tunaQuality?{tunaQualityContract:TUNA_PROMPT_CONTRACT}:{}),
         correction: input.repair?{...input.repair,instruction:input.repair.code==='TUNA_SELF_REVIEW'?tunaReviewInstruction(input.repair.issues||[]):input.repair.code==='TIER_SCOPE_VIOLATION'&&allowsPreventionBalance(input.chapter)?preventionTierRule:input.repair.code==='INTERNAL_EVIDENCE_EXPOSED'&&(spirit||sky)?(sky?.evidenceVersion?SYMBOLIC_REPAIR:PLAIN_SYMBOLIC_REPAIR):REPAIR_INSTRUCTIONS[input.repair.code]}:undefined,
         excludedSubjects: input.chapter.excludes,
@@ -758,9 +784,11 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
         ...(input.analysis.contexts.saju&&!spirit?{sajuGyeokgukContract:gyeokgukPromptRules(gyeokgukClaimFact((input.analysis.contexts.saju.facts.find(f=>f.label==='advancedFactors')?.value as any)?.gyeokguk)).join(' ')}:{}),
         ...(input.chapter.questionPolicy&&input.analysis.contexts.ziwei?{ziweiFrameContract:'fourTransformations와 palaces.transformations는 생년 사화다. yearlyLuck·yearlyTimeline의 annualTransformations는 그 해 천간의 유년 사화다. 두 표가 같은 별에 다른 사화를 주더라도 서로 상쇄하거나 바꾸지 않는다. 올해 보너스 장에서도 생년·유년을 명시해서 구분한다.'}:{}),
         ...(input.chapter.questionPolicy&&input.analysis.contexts.astrology?{astrologyPeriodContract:'트랜짓 등 시기 계산이 제공되지 않으면 올해 보너스 장도 사건 예측으로 쓰지 않는다. 요청한 기간은 질문 또는 준비·점검 기간이며 그 기간에 전환점이나 새로운 기회가 찾아온다는 근거가 아니다. 특정 시기의 좋고 나쁨 대신 출생 기질에 맞는 선택 조건과 확인할 현실 신호를 설명한다.'}:{}),
+        // 2.1g: the aspect list is the whole list, and a birth chart calculates no period (fortune/astrology/claims.ts).
+        ...(input.chapter.depthVersion&&facts.facts.some(f=>f.id==='astrology.aspects')?{astrologyAspectContract:ASTROLOGY_ASPECT_CONTRACT}:{}),
         citationContract: '최상위 sources에는 모든 blocks[].sources의 합집합을 빠짐없이 넣는다. sources는 CALCULATED_DATA.facts의 id를 그대로 사용한다. label이나 새 ID를 만들지 않는다.',
-        blockContract: hasReadingSections(input.chapter.version)?'sections의 각 ID에 대응하는 blocks를 순서대로 생성한다. title은 구매 언어로 된 자연스러운 소제목. paragraphs는 각각 500자 이하, 보통 150~350자. 소절 목표 분량이 500자를 넘으면 문장 단위로 끊어 여러 문단으로 나눈다. 본문은 blocks에만 쓰고 analysis는 빈 배열, example과 advice는 빈 문자열이다. 각 block의 sources에 실제 사용한 제공 근거 ID를 넣는다. evidence 소절에는 근거가 제공된 각 체계의 출처를 포함하고 모든 생선에서 서로 다른 실제 근거를 교차 검토하고 근거가 부족하면 개수를 채우기 위해 만들지 않는다. 소절별 minimumChars와 역할을 충족한다.':isStructuredReading(input.chapter.version)?'blocks는 requiredSections의 모든 제목을 그대로 사용하고 문단당 500자 이하의 짧은 해설 문단을 담는다. analysis는 빈 배열. example과 advice는 blocks를 반복하지 않는 사례와 실행이다.':undefined,
-        expertSubchapterContract: isStructuredReading(input.chapter.version)?expertSubchapterPromptLines({feature:'전문가 상담',compact:true}):undefined,
+        blockContract: hasReadingSections(input.chapter.version)?'sections의 각 ID에 대응하는 blocks를 순서대로 생성한다. title은 구매 언어로 된 자연스러운 소제목. '+(input.chapter.depthVersion?'paragraphs는 문단마다 230~280자(네 문장 이상)로 쓰고, 소절마다 readingDepth.sections가 정한 문단 수를 모두 채운다.':'paragraphs는 각각 500자 이하, 보통 150~350자. 소절 목표 분량이 500자를 넘으면 문장 단위로 끊어 여러 문단으로 나눈다.')+' 본문은 blocks에만 쓰고 analysis는 빈 배열, example과 advice는 빈 문자열이다. 각 block의 sources에 실제 사용한 제공 근거 ID를 넣는다. evidence 소절에는 근거가 제공된 각 체계의 출처를 포함하고 모든 생선에서 서로 다른 실제 근거를 교차 검토하고 근거가 부족하면 개수를 채우기 위해 만들지 않는다. 소절별 minimumChars와 역할을 충족한다.':isStructuredReading(input.chapter.version)?'blocks는 requiredSections의 모든 제목을 그대로 사용하고 문단당 500자 이하의 짧은 해설 문단을 담는다. analysis는 빈 배열. example과 advice는 blocks를 반복하지 않는 사례와 실행이다.':undefined,
+        expertSubchapterContract: isStructuredReading(input.chapter.version)&&!readingDepth?expertSubchapterPromptLines({feature:'전문가 상담',compact:true}):undefined,
         narrativeTask: input.chapter.editorialVersion===LIFE_CONSULTATION_VERSION?lifeLengthRule(input.chapter,input.chapter.focus):!isStructuredReading(input.chapter.version)&&tier==='mackerel'?[
           '첫인상만 다룬다. 말이나 일을 시작하기 전에 무엇을 관찰하는 사람인지 한 가지 장면으로 보여준다. 책임 분배 조언은 하지 않는다.',
           '내면의 선택 기준만 다룬다. 두 선택지 사이에서 마음이 움직이는 기준과 그 반대 가능성을 설명한다. 첫인상과 책임 분배를 재설명하지 않는다.',
@@ -822,9 +850,13 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
         ...(input.chapter.accuracyVersion&&input.chapter.crossFactSelectors?.length?{lifeAccuracy:lifeAccuracyEvidence(input.chapter,input.analysis.contexts,input.analysis.consultation?.asOf||input.analysis.asOf)}:{}),
         // Accuracy-layer chapters only, after lifeAccuracy: one evidence ID per system and an 80% length floor.
         ...(lifeEvidenceSlots(input.chapter,facts)?{lifeEvidenceSlots:lifeEvidenceSlots(input.chapter,facts)}:{}),
-        ...(lifeDepthContract(input.chapter)?{lifeDepth:lifeDepthContract(input.chapter)}:{}),
+        // A marked chapter's paragraph plan (readingDepth) already carries that floor with its own numbers.
+        ...(lifeDepthContract(input.chapter)&&!readingDepth?{lifeDepth:lifeDepthContract(input.chapter)}:{}),
         // 2.1b: the marked closing chapter also writes the practice plan (practice-plan.ts). Last, so every other prefix is unchanged.
-        ...(input.chapter.practiceVersion?{practicePlan:practicePlanContract(contexts.map(c=>c.domain))}:{}),
+        ...(input.chapter.practiceVersion?{practicePlan:practicePlanContract(contexts.map(c=>c.domain),readingDepth?{asOf:input.analysis.consultation?.asOf,timed:Boolean(timingVoice?.names)}:{})}:{}),
+        // 2.1g: marked chapters only, after everything above: the calculated periods by name, then the paragraph plan and the weakness → help order.
+        ...(timingVoice?{timingVoice}:{}),
+        ...(readingDepth?{readingDepth}:{}),
       })),
       calculatedData: {
         ...readerEvidence(facts),
@@ -832,14 +864,14 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
           ? {chartDigest:contexts[0].engineFacts.digest} : {}),
       },
       userQuestion: askPrompt?escapeAskData(input.analysis.question||''):input.followupQuestion || input.analysis.question||"",
-      outputSchema: withBlockAnchorsSchema({...schema,required:[...(input.deliveryContract?['chapterId']:[]),...(locale!=='ko'?['title']:[]),...(isStructuredReading(input.chapter.version)?[...schema.required,"blocks"]:schema.required),...(questionCount?['questionAnswers',...(nativeSymbolic?['internalBasis']:[])]:[]),...(skyTwoStage&&input.chapter.ordinal===0?['followUpSuggestions','visualSlots']:skyTwoStage?['visualSlots']:[]),...(input.chapter.practiceVersion?['practice']:[])],properties:{...schema.properties,...(input.chapter.practiceVersion?{practice:practicePlanSchema(contexts.map(c=>c.domain))}:{}),...(nativeSymbolic&&questionCount?{internalBasis:symbolicBasisSchema(assignedQuestions.map(q=>q.id),sourceIds)}:{}),...(input.deliveryContract?{chapterId:{type:'string',enum:[input.chapter.id]}}:{}),...(locale!=='ko'?{title:{type:'string',description:'A concise chapter heading in the purchase language, faithfully reflecting chapter.title and focus.'}}:{}),...(hasReadingSections(input.chapter.version)?{example:{type:"string",enum:[""]},advice:{type:"string",enum:[""]},analysis:{type:"array",maxItems:0,items:{type:"string"}}}:{}),...(skyTwoStage?{visualSlots:{type:'object',additionalProperties:false,properties:input.chapter.ordinal===0?{opening:{type:'string',enum:['mystic','focus','sure','warm','wink']},verdict:{type:'string',enum:['mystic','focus','sure','warm','wink']},closing:{type:'string',enum:['mystic','focus','sure','warm','wink']}}:{followup:{type:'string',enum:['mystic','focus','sure','warm','wink']}}},...(input.chapter.ordinal===0?{followUpSuggestions:{type:'array',minItems:3,maxItems:3,items:{type:'string',minLength:5,maxLength:180}}}:{})}:{}),...(questionCount?{questionAnswers:{type:'array',minItems:questionCount,maxItems:questionCount,items:{type:'object',additionalProperties:false,required:['questionId','answer','reason','timing','action',...(askPrompt?['factIds','timingIds','evidenceStatus']:[]),...(answerReview?['review']:[])],properties:{...Object.fromEntries(['answer','reason','timing','action',...(answerReview?['review']:[])].map(k=>[k,{type:'string'}])),questionId:{type:'string',...(questionCount?{enum:assignedQuestions.map(q=>q.id)}:{})},...(askPrompt?{factIds:{type:'array',items:{type:'string',...(askFactIds.length?{enum:askFactIds}:{})}},timingIds:{type:'array',items:{type:'string',...(askTimingIds.length?{enum:askTimingIds}:{})}},evidenceStatus:{type:'string',enum:['grounded','limited']}}:{})}}}}:{}),...(isStructuredReading(input.chapter.version)?{blocks:{type:"array",minItems:blockSectionIds?.length || 2,maxItems:blockSectionIds?.length || 8,items:{type:"object",additionalProperties:false,required:blockSectionIds?["id","title","paragraphs","sources"]:["title","paragraphs"],properties:{...(blockSectionIds?{id:{type:"string",enum:blockSectionIds},sources:{type:"array",minItems:1,items:{type:"string",enum:sourceIds}}}:{}),title:{type:"string"},paragraphs:{type:"array",minItems:1,items:{type:"string"}}}}}}:{}),...(v7Parts?v7Parts.outputSchema:{}),sources:{
+      outputSchema: withParagraphFloor(withBlockAnchorsSchema({...schema,required:[...(input.deliveryContract?['chapterId']:[]),...(locale!=='ko'?['title']:[]),...(isStructuredReading(input.chapter.version)?[...schema.required,"blocks"]:schema.required),...(questionCount?['questionAnswers',...(nativeSymbolic?['internalBasis']:[])]:[]),...(skyTwoStage&&input.chapter.ordinal===0?['followUpSuggestions','visualSlots']:skyTwoStage?['visualSlots']:[]),...(input.chapter.practiceVersion?['practice']:[])],properties:{...schema.properties,...(input.chapter.practiceVersion?{practice:practicePlanSchema(contexts.map(c=>c.domain))}:{}),...(nativeSymbolic&&questionCount?{internalBasis:symbolicBasisSchema(assignedQuestions.map(q=>q.id),sourceIds)}:{}),...(input.deliveryContract?{chapterId:{type:'string',enum:[input.chapter.id]}}:{}),...(locale!=='ko'?{title:{type:'string',description:'A concise chapter heading in the purchase language, faithfully reflecting chapter.title and focus.'}}:{}),...(hasReadingSections(input.chapter.version)?{example:{type:"string",enum:[""]},advice:{type:"string",enum:[""]},analysis:{type:"array",maxItems:0,items:{type:"string"}}}:{}),...(skyTwoStage?{visualSlots:{type:'object',additionalProperties:false,properties:input.chapter.ordinal===0?{opening:{type:'string',enum:['mystic','focus','sure','warm','wink']},verdict:{type:'string',enum:['mystic','focus','sure','warm','wink']},closing:{type:'string',enum:['mystic','focus','sure','warm','wink']}}:{followup:{type:'string',enum:['mystic','focus','sure','warm','wink']}}},...(input.chapter.ordinal===0?{followUpSuggestions:{type:'array',minItems:3,maxItems:3,items:{type:'string',minLength:5,maxLength:180}}}:{})}:{}),...(questionCount?{questionAnswers:{type:'array',minItems:questionCount,maxItems:questionCount,items:{type:'object',additionalProperties:false,required:['questionId','answer','reason','timing','action',...(askPrompt?['factIds','timingIds','evidenceStatus']:[]),...(answerReview?['review']:[])],properties:{...Object.fromEntries(['answer','reason','timing','action',...(answerReview?['review']:[])].map(k=>[k,{type:'string'}])),questionId:{type:'string',...(questionCount?{enum:assignedQuestions.map(q=>q.id)}:{})},...(askPrompt?{factIds:{type:'array',items:{type:'string',...(askFactIds.length?{enum:askFactIds}:{})}},timingIds:{type:'array',items:{type:'string',...(askTimingIds.length?{enum:askTimingIds}:{})}},evidenceStatus:{type:'string',enum:['grounded','limited']}}:{})}}}}:{}),...(isStructuredReading(input.chapter.version)?{blocks:{type:"array",minItems:blockSectionIds?.length || 2,maxItems:blockSectionIds?.length || 8,items:{type:"object",additionalProperties:false,required:blockSectionIds?["id","title","paragraphs","sources"]:["title","paragraphs"],properties:{...(blockSectionIds?{id:{type:"string",enum:blockSectionIds},sources:{type:"array",minItems:1,items:{type:"string",enum:sourceIds}}}:{}),title:{type:"string"},paragraphs:{type:"array",minItems:1,items:{type:"string"}}}}}}:{}),...(v7Parts?v7Parts.outputSchema:{}),sources:{
         type:'array',minItems:1,
         description:'해석에 실제 사용한 FortuneFact.id만 그대로 선택한다. 괄호, 설명, 번역을 덧붙이지 않는다.',
         items:{type:'string',enum:sourceIds},
-      }}},blockAnchors),
+      }}},blockAnchors),readingDepth?depthMinParagraphs(input.chapter,questionCount):1),
       sectionTitles: [input.chapter.title],
       outputBudgetVersion:input.chapter.outputBudgetVersion,
-      promptVersion: (v7Parts?v7Parts.promptVersion:askPrompt?'ask-chapter-v1':input.chapter.version===READING_V6_VERSION?"chapter-v6":hasReadingSections(input.chapter.version)?"chapter-v5":isStructuredReading(input.chapter.version)?PROMPT_VERSION:input.chapter.systems?"chapter-v3":"chapter-v2")+(!sky&&!spirit?`-${RECOGNITION_VERSION}`:"")+`-${READER_COUNSEL_VERSION}`+(purposeCounsel?`-${COUNSEL_VERSION}`:"")+(isConciseReading(input.chapter)?"-concise-20260930":"")+(hasPrevention(input.chapter)?`-${PREVENTION_VERSION}`:"")+(input.chapter.accuracyVersion?`-${LIFE_ACCURACY_VERSION}`:""),
+      promptVersion: (v7Parts?v7Parts.promptVersion:askPrompt?'ask-chapter-v1':input.chapter.version===READING_V6_VERSION?"chapter-v6":hasReadingSections(input.chapter.version)?"chapter-v5":isStructuredReading(input.chapter.version)?PROMPT_VERSION:input.chapter.systems?"chapter-v3":"chapter-v2")+(!sky&&!spirit?`-${RECOGNITION_VERSION}`:"")+`-${READER_COUNSEL_VERSION}`+(purposeCounsel?`-${COUNSEL_VERSION}`:"")+(isConciseReading(input.chapter)?"-concise-20260930":"")+(hasPrevention(input.chapter)?`-${PREVENTION_VERSION}`:"")+(input.chapter.accuracyVersion?`-${LIFE_ACCURACY_VERSION}`:"")+(readingDepth?`-${READING_DEPTH_VERSION}`:""),
       // Books keep their purchase-time manifest; a later cap increase must still reach retries of those chapters.
       ...(spirit||sky?{maxProviderAttempts:1}:{}),
       maxOutputTokens:truncatedRetry(isConciseReading(input.chapter)||hasReadingSections(input.chapter.version)?v5Tokens:questionCount?Math.min(16384,Math.max(baseTokens || 8192,tokensRequiredForChars((input.chapter.targetChars?.[1] || 2000)+questionCount*answerChars))):baseTokens),

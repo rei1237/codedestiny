@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildPaidDeliveryInventory } from '../../scripts/lib/paid-delivery-inventory.mjs';
 import { MANIFEST_PATH, scoreSample, scoreSource, verifyManifest } from '../../scripts/verify-consultation-voice.mjs';
+import { splitSentences } from '../../lib/consultation/hedge-scrub.mjs';
+import { weaknessFollowUp } from '../../lib/consultation/weakness-help.mjs';
 
 // 상담 목소리 채점기(scripts/verify-consultation-voice.mjs). test:node 로 check:fast 에서 돌고, CI 는 pr-ci.yml Static guards 가 같은 검사를 부른다.
 const manifest = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
@@ -84,6 +86,28 @@ test('every tarot card needs its own reading that names the card and its positio
   assert.match(issues, /tarot\.cards\[1\] reading is \d+ chars/);
   assert.match(issues, /never names 완드 에이스/);
   assert.match(issues, /flow between cards/);
+});
+
+test('mutation: a weakness without what helps fails, and a lead-in with no action behind it is not help', () => {
+  assert.deepEqual(scoreSample(saju, sajuEntry), []);
+  const mute = clone(saju);
+  for (const chapter of mute.chapters) {
+    chapter.paragraphs = chapter.paragraphs.map((text) => splitSentences(text).filter((part) => !/도움이\s*(?:돼|되|됩)/u.test(part.text)).map((part) => part.text).join(' ')).filter(Boolean);
+  }
+  assert.match(scoreSample(mute, sajuEntry).join('\n'), /help-after-weakness: chapters\[\d+\] names a weakness/);
+  // 새 라운드는 목록 항목에 규칙을 켜기 전까지 채점하지 않는다.
+  assert.deepEqual(scoreSample(mute, { ...sajuEntry, helpAfterWeakness: false }).filter((issue) => issue.startsWith('help-after-weakness')), []);
+  const weak = '일이 몰리면 혼자 떠안다가 지치기 쉬워.';
+  for (const [paragraphs, followed] of [
+    [[weak, '이럴 때는 이렇게 하면 도움이 돼. 남은 일을 세 칸으로 나눠 적어 봐.'], true],
+    [[weak, '하루를 마칠 때 한 줄씩 적어 두면 도움이 돼.'], true],
+    [[weak, '이럴 때는 이렇게 하면 도움이 돼.'], false],
+    [[weak, '남은 일을 세 칸으로 나눠 적어 봐.'], false],
+    [['하루를 마칠 때 한 줄씩 적어 두면 도움이 돼.', weak], false],
+    [['지금은 충동적으로 판을 엎고 싶어져.'], false],
+    // 이미 풀린 상태와 예로 든 대사는 약점이 아니다.
+    [['부담 없이 시작하는 사람이야. 안정만 고집하지도 않아.', "친구가 '나 요즘 불안해' 하고 말하면 끝까지 들어 줘."], true],
+  ]) assert.equal(weaknessFollowUp(paragraphs).followed, followed, paragraphs.join(' / '));
 });
 
 test('fixed-copy sources are scanned for hedges in string literals, not comments', () => {

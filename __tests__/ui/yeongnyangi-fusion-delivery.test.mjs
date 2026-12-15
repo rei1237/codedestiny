@@ -60,8 +60,17 @@ for(const productId of ids)test(`${productId}: engine -> snapshot -> every promp
   const rules=JSON.parse(request.domainRules);
   assert.equal(rules.chapter.id,chapter.id);
   assert.deepEqual(rules.chapter.systems,chapter.systems);
-  // 질문 계층 장(2026-12-03)은 프롬프트 소절 하한만 목표 하한의 80%로 싣는다. manifest 는 그대로다.
-  assert.deepEqual(rules.sectionContract,chapter.questionTier?chapter.sections.map(section=>({...section,minimumChars:Math.max(section.minimumChars||0,Math.floor(section.targetChars[0]*.8))})):chapter.sections);
+  // 문단 계획이 켜진 새 장(2.1g)은 프롬프트 소절 목표를 그 계획 이상으로, 하한은 목표 하한의 80%로 싣는다. manifest 는 그대로다.
+  const plain=sections=>sections.map(({minimumChars,targetChars,...rest})=>rest);
+  assert.deepEqual(plain(rules.sectionContract),plain(chapter.sections));
+  for(const [index,section] of rules.sectionContract.entries()){
+   const own=chapter.sections[index].targetChars;
+   assert.ok(section.targetChars[0]>=own[0]&&section.targetChars[1]>=own[1]&&section.targetChars[0]>=rules.readingDepth.sections[section.id]*230,section.id);
+   assert.equal(section.minimumChars,Math.floor(section.targetChars[0]*.8),section.id);
+  }
+  // Gemini refused a schema whose minItems add up to 51 and accepted 31 (reading-depth.ts).
+  const minItems=(node,times=1)=>!node||typeof node!=='object'?0:Object.entries(node).reduce((sum,[key,value])=>sum+minItems(value,key==='items'&&node.minItems?times*node.minItems:times),node.type==='array'?(node.minItems||0)*times:0);
+  assert.ok(minItems(request.outputSchema)<=31&&request.outputSchema.properties.blocks.items.properties.paragraphs.minItems>1,`${chapter.key}: ${minItems(request.outputSchema)}`);
   for(const system of chapter.systems){
    const selected=m.selectChapterFacts(snapshot.analysis.contexts[system],chapter);
    assert.ok(selected.length,`${chapter.title}: ${system} facts`);
@@ -164,7 +173,8 @@ test('fusion_all accuracy chapters: the live evidence gap is still rejected, a c
  const row=await m.prepareFortune({...env,YEONGNYANGI_LIFE_ACCURACY_V2_ENABLED:'true'},'owner',{productId:'fusion_all',profileId:'self',timezone:'Asia/Seoul',consultationKind:'personal'});
  const c=row.snapshot.manifest[0];
  assert.equal(c.accuracyVersion,'life-consultation-20261203');
- const offChapter={...c};delete offChapter.accuracyVersion;
+ // A stored order from before both markers (2026-12-03 accuracy, 2.1g reading depth).
+ const offChapter={...c};delete offChapter.accuracyVersion;delete offChapter.depthVersion;
  const input={chapter:c,analysis:row.snapshot.analysis,previous:[]},offInput={...input,chapter:offChapter};
  const good=await new m.MockChapterProvider().generateChapter(input);
  const gap=['sukuyo','vedic','astrology'],own=(ids,s)=>(ids||[]).some(id=>id.startsWith(s+'.'));
@@ -191,12 +201,14 @@ test('fusion_all accuracy chapters: the live evidence gap is still rejected, a c
  const rules=JSON.parse(sent.domainRules),promptIds=new Set(sent.calculatedData.facts.map(f=>f.id));
  assert.deepEqual(rules.lifeEvidenceSlots.slots.map(s=>s.system),c.systems);
  for(const slot of rules.lifeEvidenceSlots.slots){assert.equal(slot.minimum,1);assert.ok(slot.sources.length&&slot.sources.every(id=>id.startsWith(slot.system+'.')&&promptIds.has(id)),slot.system);}
- assert.deepEqual(Object.keys(rules).slice(-2),['lifeEvidenceSlots','lifeDepth']);
- assert.equal(rules.lifeDepth.floor,Math.ceil(c.targetChars[0]*0.8));
+ // 2.1g: a new order plans its paragraphs, so readingDepth and lengthContract carry the floor lifeDepth used to repeat.
+ assert.deepEqual(Object.keys(rules).filter(key=>/^(?:lifeEvidenceSlots|lifeDepth|readingDepth)$/.test(key)),['lifeEvidenceSlots','readingDepth']);
+ assert.ok(rules.lengthContract.minimum>=Math.floor(c.targetChars[0]*0.8));
+ assert.deepEqual(Object.keys(rules.readingDepth.sections),c.sections.map(section=>section.id));
  assert.ok(!sent.system.includes('짧게 끝내며')&&!rules.narrativeTask.includes('짧게 끝내며'));
  await capture.generateChapter(offInput).catch(()=>{});
  const offRules=JSON.parse(sent.domainRules);
- assert.ok(!('lifeEvidenceSlots' in offRules)&&!('lifeDepth' in offRules)&&sent.system.includes('짧게 끝내며'));
+ assert.ok(!('lifeEvidenceSlots' in offRules)&&!('lifeDepth' in offRules)&&!('readingDepth' in offRules)&&sent.system.includes('짧게 끝내며'));
 });
 
 test('fusion_all accuracy chapters: a short chapter gets one continuation, a retry or re-entry never calls again, at most 10 per order, a failure keeps the chapter',async()=>{

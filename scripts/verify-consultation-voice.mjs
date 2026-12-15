@@ -19,6 +19,8 @@
  *   3. 틀 문장 반복 0 — 공백·문장부호를 뺀 minRepeatChars 자 이상 문장이 두 번 나오면 실패
  *   4. 화자 일치 — 표본 narrator·장 speaker 가 목록과 같고, 다른 마스터로 자기소개하지 않고, '~냥'은 영냥이만 쓴다
  *   5. 타로(tarot:true) — 카드마다 이름·자리·정역이 있고, 풀이가 minCardChars 자 이상이며 카드 이름과 자리를 말한다. 카드 사이 흐름(flow) 필수
+ *   6. 약점 → 도움(helpAfterWeakness:true) — 약점·마찰·위험을 짚은 장은 같은 장에서 "이렇게 하면 도움이 돼"와 실제 행동으로 잇는다.
+ *      판정은 생성 뒤 보강과 같은 lib/consultation/weakness-help.mjs. 새 라운드는 목록 항목에 helpAfterWeakness 를 켜고 enforced 로 올린다.
  *
  * LLM 을 부르지 않는다. 실행: npm run verify:consultation-voice
  */
@@ -27,14 +29,15 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { classifyHedgeSentence, SAFETY_TOPICS, splitSentences } from '../lib/consultation/hedge-scrub.mjs';
+import { weaknessFollowUp } from '../lib/consultation/weakness-help.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 export const MANIFEST_PATH = 'config/consultation-voice-manifest.json';
 export const MANIFEST_SCHEMA = 'consultation-voice-manifest-v1';
 export const SAMPLE_SCHEMA = 'consultation-voice-sample-v1';
 const STATUSES = ['enforced', 'pending', 'excluded'];
-const ENTRY_KEYS = new Set(['id', 'status', 'round', 'reason', 'note', 'narrator', 'coNarrators', 'temperamentFirst', 'leadRoles', 'tarot', 'safetyAllowance', 'samples', 'minCardChars', 'minFlowChars']);
-const DEFAULT_KEYS = new Set(['temperamentFirst', 'minCardChars', 'minFlowChars', 'minRepeatChars']);
+const ENTRY_KEYS = new Set(['id', 'status', 'round', 'reason', 'note', 'narrator', 'coNarrators', 'temperamentFirst', 'leadRoles', 'tarot', 'safetyAllowance', 'samples', 'minCardChars', 'minFlowChars', 'helpAfterWeakness']);
+const DEFAULT_KEYS = new Set(['temperamentFirst', 'minCardChars', 'minFlowChars', 'minRepeatChars', 'helpAfterWeakness']);
 const SAMPLE_TYPES = ['fixture', 'source'];
 // 기존 화자 정의(docs/context/design-canon.md 2절, worker/lib/expert-character-persona-text.js)의 마스터 이름.
 export const MASTERS = Object.freeze(['영냥이', '연이', '네오', '흑월', '윤달', '무성', '서한비', '꽃돼지']);
@@ -137,6 +140,14 @@ export function scoreSample(sample, entry, defaults = {}) {
     const minFlow = entry.minFlowChars ?? defaults.minFlowChars ?? 80;
     if (compact(sample.tarot?.flow).length < minFlow) issues.push(`tarot: flow between cards is ${compact(sample.tarot?.flow).length} chars (< ${minFlow})`);
   }
+
+  // 6. 약점 → 도움
+  if (entry.helpAfterWeakness ?? defaults.helpAfterWeakness ?? false) {
+    chapters.forEach((chapter, index) => {
+      const { weakness, followed } = weaknessFollowUp(Array.isArray(chapter?.paragraphs) ? chapter.paragraphs : []);
+      if (!followed) issues.push(`help-after-weakness: chapters[${index}] names a weakness and never says what helps: "${weakness}"`);
+    });
+  }
   return issues;
 }
 
@@ -178,6 +189,7 @@ function entryShapeIssues(id, entry) {
 export function verifyManifest(manifest, { productIds, read = (path) => readFileSync(resolve(root, path), 'utf8'), exists = (path) => existsSync(resolve(root, path)) }) {
   const failures = [];
   const scored = [];
+  let helpRule = 0;
   const pending = {};
   const excluded = [];
   if (manifest?.schema !== MANIFEST_SCHEMA) return { failures: [`manifest: schema must be ${MANIFEST_SCHEMA}`], scored, pending, excluded };
@@ -215,10 +227,11 @@ export function verifyManifest(manifest, { productIds, read = (path) => readFile
       }
       failures.push(...issues.map((issue) => `${at}: ${issue}`));
       scored.push(at);
+      if (sample.type === 'fixture' && (entry.helpAfterWeakness ?? defaults.helpAfterWeakness)) helpRule += 1;
     }
   }
   if (!scored.length) failures.push('manifest: no enforced sample was scored — a guard that checks nothing is not a guard');
-  return { failures, scored, pending, excluded };
+  return { failures, scored, pending, excluded, helpRule };
 }
 
 async function main() {
@@ -226,7 +239,7 @@ async function main() {
   const { buildPaidDeliveryInventory } = await import('./lib/paid-delivery-inventory.mjs');
   const productIds = buildPaidDeliveryInventory().products.map((row) => row.featureKey);
   const manifest = JSON.parse(readFileSync(resolve(root, MANIFEST_PATH), 'utf8'));
-  const { failures, scored, pending, excluded } = verifyManifest(manifest, { productIds });
+  const { failures, scored, pending, excluded, helpRule } = verifyManifest(manifest, { productIds });
   const pendingCount = Object.values(pending).reduce((sum, ids) => sum + ids.length, 0);
   const rounds = Object.entries(pending).sort(([a], [b]) => a.localeCompare(b)).map(([round, ids]) => `${round}=${ids.length}`).join(' ');
   if (failures.length) {
@@ -235,7 +248,7 @@ async function main() {
     process.exitCode = 1;
     return;
   }
-  console.log(`[verify-consultation-voice] OK: scored ${scored.length} enforced sample(s); pending ${pendingCount} (${rounds}); excluded ${excluded.length}; catalog ${productIds.length}`);
+  console.log(`[verify-consultation-voice] OK: scored ${scored.length} enforced sample(s), weakness→help on ${helpRule}; pending ${pendingCount} (${rounds}); excluded ${excluded.length}; catalog ${productIds.length}`);
   if (process.argv.includes('--report')) for (const [round, ids] of Object.entries(pending)) console.log(`  pending ${round}: ${ids.join(', ')}`);
 }
 

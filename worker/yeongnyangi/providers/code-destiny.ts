@@ -2,6 +2,7 @@ import {estimateLifeHistoryTokens,guardLifeHistoryContradiction} from '../../../
 import {CHAPTER_INPUT_TOKEN_TARGET} from './input-budget';
 import { jsonSchemaFromExample } from "../../lib/json-text-repair.js";
 import {CONCISE_READING_VERSION,CONCISE_MIN_OUTPUT_TOKENS} from '../fortune/concise-reading';
+import {withParagraphFloor} from '../fortune/reading-depth';
 import { callGeminiText } from '../../lib/gemini.js';
 import { GEMINI_PROSE_MODEL, isGeminiProModel, proFallbackCause, selectGeminiModel } from '../../../lib/gemini-model-policy.js';
 import { isUnbilledGeminiFailure } from '../../../lib/gemini-provider-errors.mjs';
@@ -30,6 +31,11 @@ export function withoutPracticeSchema(schema:any):any{
   if(!schema?.properties?.practice)return null;
   const {practice:_practice,...properties}=schema.properties;
   return {...schema,properties,...(Array.isArray(schema.required)?{required:schema.required.filter((key:string)=>key!=='practice')}:{})};
+}
+
+/** 2.1g: the same schema without its paragraph floor (reading-depth.ts), or null when every `paragraphs` array asks for one item. */
+export function withoutParagraphFloor(schema:any):any{
+  return Number(schema?.properties?.blocks?.items?.properties?.paragraphs?.minItems)>1?withParagraphFloor(schema,1):null;
 }
 
 // Gemini 2.5 thinking tokens eat into maxOutputTokens (lib/llm-client.ts), so the cap adds the thinking budget on top.
@@ -129,12 +135,16 @@ export class CodeDestinyProvider implements LLMProvider {
       response=await send(GEMINI_PROSE_MODEL,undefined,remaining);
     }
     const model=modelFallback?GEMINI_PROSE_MODEL:this.model;
-    // 2.1b: a 400 on the schema is refused before generation. The practice plan is the only optional addition, so the
-    // same attempt sends the chapter once more without it; the chapter is never lost to the table (principle 17).
-    const plain=schemaRejected(response)?withoutPracticeSchema(request.outputSchema):null;
-    const left=this.timeoutMs-(Date.now()-startedAt);
-    if(plain&&left>=PRO_FALLBACK_MIN_MS){
-      console.warn('[yeongnyangi-schema-fallback]',JSON.stringify({requestId:this.logContext.requestId,sectionGroup:this.logContext.sectionGroup,dropped:'practice',status:'status' in response?response.status:null}));
+    // 2.1b: a 400 on the schema is refused before generation, so the same attempt sends the chapter again with a lighter one:
+    // first without the paragraph floor (2.1g; the prompt still names the count), then without the practice plan. The chapter
+    // is never lost to its schema (principle 17).
+    let schema=request.outputSchema;
+    for(const [dropped,lighter] of [['paragraphs',withoutParagraphFloor],['practice',withoutPracticeSchema]] as const){
+      const plain=schemaRejected(response)?lighter(schema):null;
+      const left=this.timeoutMs-(Date.now()-startedAt);
+      if(!plain||left<PRO_FALLBACK_MIN_MS)continue;
+      schema=plain;
+      console.warn('[yeongnyangi-schema-fallback]',JSON.stringify({requestId:this.logContext.requestId,sectionGroup:this.logContext.sectionGroup,dropped,status:'status' in response?response.status:null}));
       response=await send(model,modelFallback?undefined:this.reasoningTask,left,plain);
     }
     if(!response.ok&&response.error==='LLM_CONTENT_BLOCKED')throw new FortuneError('LLM_CONTENT_BLOCKED',422);

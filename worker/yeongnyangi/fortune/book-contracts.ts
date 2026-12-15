@@ -33,6 +33,8 @@ export interface ChapterSpec {
   practiceVersion?: string;
   /** 2.1e: deterministic supplements from stored facts (fortune/reading-supplement.ts); set only on new Korean manifests. */
   supplementVersion?: string;
+  /** 2.1g: READING_DEPTH_VERSION on new Korean manifests — paragraph plan, weakness → help, named timing (fortune/reading-depth.ts). */
+  depthVersion?: string;
   questionPolicy?: string;
   // QUESTION_LAYOUT_VERSION / FUSION_LAYOUT_VERSION and the chapter's role in that layout (foundation, question, bonus, life, synthesis).
   consultationLayout?: string;

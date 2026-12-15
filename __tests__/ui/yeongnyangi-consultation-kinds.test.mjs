@@ -359,7 +359,8 @@ test('new question generation keeps expert evidence through the actual provider 
   await new loaded.exports.StructuredChapterProvider({generate:async req=>{captured=req;return {result:fixture,provider:'mock',model:'isolated'};}}).generateChapter(input);
   const labels=captured.calculatedData.facts.map(f=>f.label);
   for(const label of {saju:['usefulGod','jong','yearlyLuck'],ziwei:['palaces','sanFangSiZheng','businessBasis'],vedic:['planets','vimshottariDasha','yogas'],astrology:['aspects','houseRulers'],sukuyo:['personA']}[domain])assert.ok(labels.includes(label),domain+': '+label);
-  assert.match(JSON.parse(captured.domainRules).depth,/가장 깊은 분석/);
+  // 2.1g: a chapter with a paragraph plan sends this policy once, in conciseReading, instead of a second time under `depth`.
+  assert.match(JSON.parse(captured.domainRules).conciseReading.tierDepth.approach,/가장 깊은 분석/);
   assert.equal(JSON.parse(captured.domainRules).paidScope,undefined);
   const previous=[];
   for(const chapter of row.snapshot.manifest){const chapterInput={chapter,analysis:row.snapshot.analysis,previous,locale:'ko'};const result=await new loaded.exports.MockChapterProvider().generateChapter(chapterInput);loaded.exports.validateChapter(result,chapterInput);previous.push(result);}
@@ -384,7 +385,8 @@ test('D7 mackerel question chapters get distinct tasks and scenes; layout chapte
  const claim='2027년에는 옮기기보다 준비를 다지는 편이 유리합니다.';
  const previous=[{summary:'요약',example:'',topics:[],blocks:[{id:'meaning',title:'답',paragraphs:[claim+' 다른 문장입니다.',claim]}]}];
  const later=await capture(salmon.snapshot.manifest[3],salmon.snapshot.analysis,previous);
- assert.equal(later.narrativeTask,salmon.snapshot.manifest[3].focus);assert.match(later.exampleScene,/lifeChapterCarry.usedScenes/);
+ // 2.1g: a chapter with a paragraph plan drops only the old "stop early" sentence from its task.
+ assert.equal(later.narrativeTask,salmon.snapshot.manifest[3].focus.replace('새 정보가 부족하면 짧게 끝내며 분량을 채우지 않는다. ',''));assert.match(later.exampleScene,/lifeChapterCarry.usedScenes/);
  assert.deepEqual(later.previousYearClaims.claims,[claim]);
  // Chapters without the D7 layout marker keep their previous prompt.
  const legacy=await capture({...salmon.snapshot.manifest[3],consultationLayout:undefined},salmon.snapshot.analysis,previous);

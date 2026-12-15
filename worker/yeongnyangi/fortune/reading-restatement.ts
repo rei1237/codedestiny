@@ -26,8 +26,9 @@ export interface Restatement{body:ChapterBody;exact:number;near:number;previous:
  * the full pass also drops in-chapter near copies and sentences restating an earlier chapter. summary,
  * questionAnswers and block sources are never edited, a block keeps at least one sentence, and nothing is dropped
  * once the chapter or a section would fall under its floor (kept counts those).
+ * previousDice·window: counsel-finish.ts reads the last few chapters with a lower line (2.1g); every other caller keeps the defaults.
  */
-export function pruneRestatements(body:ChapterBody,previous:readonly Partial<ChapterBody>[],chapter:Pick<ChapterSpec,'minimumChars'|'targetChars'|'sections'>,{exactOnly=false}:{exactOnly?:boolean}={}):Restatement{
+export function pruneRestatements(body:ChapterBody,previous:readonly Partial<ChapterBody>[],chapter:Pick<ChapterSpec,'minimumChars'|'targetChars'|'sections'>,{exactOnly=false,previousDice=RESTATE_DICE_PREVIOUS,window}:{exactOnly?:boolean;previousDice?:number;window?:number}={}):Restatement{
   const none={body,exact:0,near:0,previous:0,chars:0,kept:0};
   if(!body||!Array.isArray(body.blocks))return none;
   const units:Unit[]=[];
@@ -35,12 +36,13 @@ export function pruneRestatements(body:ChapterBody,previous:readonly Partial<Cha
     if(typeof paragraph!=='string')return;
     v7SentenceParts(paragraph).forEach((part,index)=>{const plain=NORM(part);units.push({block:b,paragraph:p,index,plain,chars:Array.from(plain).length});});
   }));
-  const earlier=previous.flatMap(p=>p.blocks?.flatMap(b=>b?.paragraphs||[])||p.analysis||[])
+  const sentences=(rows:readonly Partial<ChapterBody>[])=>rows.flatMap(p=>p.blocks?.flatMap(b=>b?.paragraphs||[])||p.analysis||[])
     .filter((paragraph):paragraph is string=>typeof paragraph==='string')
     .flatMap(paragraph=>v7SentenceParts(paragraph).map(NORM)).filter(s=>s.length>SENTENCE_MIN);
+  const earlier=sentences(previous);
   const earlierExact=new Set(earlier);
   const cache=new Map<string,Set<string>>();
-  const earlierGrams=exactOnly?[]:earlier.map(s=>gramsOf(s,cache));
+  const earlierGrams=exactOnly?[]:(window?sentences(previous.slice(-window)):earlier).map(s=>gramsOf(s,cache));
   const seen=new Set<string>(),kept:Set<string>[]=[];
   for(const unit of units){
     if(unit.plain.length<=SENTENCE_MIN)continue;
@@ -49,7 +51,7 @@ export function pruneRestatements(body:ChapterBody,previous:readonly Partial<Cha
     if(exactOnly)continue;
     const grams=gramsOf(unit.plain,cache);
     if(kept.some(other=>dice(grams,other)>=RESTATE_DICE_CURRENT))unit.reason='near';
-    else if(earlierGrams.some(other=>dice(grams,other)>=RESTATE_DICE_PREVIOUS))unit.reason='previous';
+    else if(earlierGrams.some(other=>dice(grams,other)>=previousDice))unit.reason='previous';
     else kept.push(grams);
   }
   // Exact copies go first, then near copies, then restatements, while the chapter and each section stay above floor.

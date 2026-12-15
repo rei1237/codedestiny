@@ -1,5 +1,6 @@
 import type {ChapterBody,ChapterSpec} from './book-contracts';
 import {savedTarotConsultation} from './tarot/consultation-prompt';
+import {copula,objectParticle as object,registerOf,say,subjectParticle as subject,topicParticle as topic,type Register} from './speech-register';
 
 /**
  * 2026-12-15 consultation-voice 2.1e (docs/context/consultation-voice.md 2·4항, 감사 문서 3.10): two deterministic
@@ -8,7 +9,8 @@ import {savedTarotConsultation} from './tarot/consultation-prompt';
  *   name, orientation, keywords and the position's own question. The scorer's per-card floor is the same 150 chars.
  * - The opening temperament chapter that cites no engine fact of its system gets one sentence of those facts
  *   (사주 일간·월령, 자미 명궁 주성, 숙요 본명숙, 베다 라그나, 서양 점성술 태양·달·상승점).
- * Only stored calculation values are quoted, in 영냥이's voice (반말, or 해요체 for honorific and persona orders).
+ * Only stored calculation values are quoted, in the chapter's own speech level (speech-register.ts, 2.1g: 연이 answers in
+ * 합니다체, so a 해요체 sentence at the end of her paragraph read as another voice).
  * Both are idempotent: a second pass finds the length or the fact and adds nothing. Only chapters of a manifest prepared
  * after this version carry the marker (withReadingSupplement), so stored and in-progress books are generated as before.
  */
@@ -22,35 +24,20 @@ export function withReadingSupplement(manifest:ChapterSpec[]):ChapterSpec[]{
 
 type SupplementInput={locale?:string;chapter:ChapterSpec;analysis:any;persona?:string;voiceStyle?:string};
 const compact=(text:string)=>text.replace(/\s+/g,'');
-const DIGIT_BATCHIM='0136780';
-/** Final consonant of the word's last syllable: 0 none, 8 ㄹ, other >0, -1 unknown. */
-function finalConsonant(word:string){
- const last=word.replace(/\([^)]*\)$/u,'').trim().slice(-1);
- const code=last.charCodeAt(0);
- if(code>=0xac00&&code<=0xd7a3)return (code-0xac00)%28;
- if(/\d/.test(last))return DIGIT_BATCHIM.includes(last)?1:0;
- return -1;
-}
-const has=(word:string)=>finalConsonant(word)!==0;
-const topic=(word:string)=>has(word)?'은':'는';
-const subject=(word:string)=>has(word)?'이':'가';
-const object=(word:string)=>has(word)?'을':'를';
-const copula=(word:string,polite:boolean)=>polite?(has(word)?'이에요':'예요'):(has(word)?'이야':'야');
-const polite=(input:SupplementInput)=>input.voiceStyle==='honorific'||Boolean(input.persona);
 const plainKorean=(input:SupplementInput)=>Boolean(input.chapter.supplementVersion)&&(input.locale||'ko')==='ko'&&!input.analysis?.consultation?.spirit&&!input.analysis?.consultation?.questionSky;
 
 // ── Tarot positions ──────────────────────────────────────────────────────
-function positionLines(card:any,text:string,soft:boolean):string[]{
+function positionLines(card:any,text:string,register:Register):string[]{
  const name=String(card.name||''),label=String(card.positionLabel||''),dir=card.orientation==='reversed'?'역방향':'정방향';
  const keywords=(Array.isArray(card.meaning?.keywords)?card.meaning.keywords:[]).map(String).filter(Boolean).slice(0,3);
  const lines:string[]=[];
- if(!text.includes(name)||!text.includes(label))lines.push(`${label} 자리에는 ${name} ${dir}이 놓였${soft?'어요':'어'}.`);
- if(keywords.length)lines.push(`${name} ${dir}이 이 자리에서 건네는 열쇠말은 ${keywords.join('·')}${copula(keywords.at(-1)!,soft)}.`);
+ if(!text.includes(name)||!text.includes(label))lines.push(`${label} 자리에는 ${name} ${dir}이 놓였${say(register,'어','어요','습니다')}.`);
+ if(keywords.length)lines.push(`${name} ${dir}이 이 자리에서 건네는 열쇠말은 ${keywords.join('·')}${copula(keywords.at(-1)!,register)}.`);
  // Every line names its own position or card, so two cards' lines never read as near copies (reading-restatement.ts).
  const question=String(card.positionQuestion||'').trim();
- if(question&&keywords[0])lines.push(`${label} 자리가 묻는 '${question}'에 비춰 보면, 지금은 ${keywords[0]}${subject(keywords[0])} 가장 먼저 눈여겨볼 대목${copula('대목',soft)}.`);
- if(keywords.length)lines.push(`${label} 자리의 ${name}${topic(name)} ${keywords.at(-1)}${object(keywords.at(-1)!)} 어떻게 다루느냐가 다음 걸음을 정한다고 말${soft?'해요':'해'}.`);
- lines.push(`${label} 자리의 ${name}${topic(name)} 앞뒤 카드와 함께 읽을 때 뜻이 더 또렷해${soft?'져요':'져'}.`);
+ if(question&&keywords[0])lines.push(`${label} 자리가 묻는 '${question}'에 비춰 보면, 지금은 ${keywords[0]}${subject(keywords[0])} 가장 먼저 눈여겨볼 대목${copula('대목',register)}.`);
+ if(keywords.length)lines.push(`${label} 자리의 ${name}${topic(name)} ${keywords.at(-1)}${object(keywords.at(-1)!)} 어떻게 다루느냐가 다음 걸음을 정한다고 말${say(register,'해','해요','합니다')}.`);
+ lines.push(`${label} 자리의 ${name}${topic(name)} 앞뒤 카드와 함께 읽을 때 뜻이 더 또렷${say(register,'해져','해져요','해집니다')}.`);
  return lines;
 }
 /** Lengthens each stored-card position block of a Korean tarot chapter to TAROT_POSITION_MIN_CHARS. */
@@ -62,6 +49,7 @@ export function supplementTarotPositions(body:ChapterBody,input:SupplementInput)
  const sections=input.chapter.sections||[];
  if(!cards.length||!sections.some(section=>cards.some(card=>card.positionLabel===section.title)))return {body,supplemented:0};
  let supplemented=0;
+ const register=registerOf(input,body);
  const blocks=body.blocks.map(block=>{
   const title=sections.find(section=>section.id===block.id)?.title;
   const card=title?cards.find(row=>row.positionLabel===title):undefined;
@@ -69,7 +57,7 @@ export function supplementTarotPositions(body:ChapterBody,input:SupplementInput)
   if(!card||!paragraphs.length)return block;
   const text=paragraphs.join(' ');
   let extra='';
-  for(const line of positionLines(card,text,polite(input))){
+  for(const line of positionLines(card,text,register)){
    if(compact(text+extra).length>=TAROT_POSITION_MIN_CHARS)break;
    extra+=(extra?' ':'')+line;
   }
@@ -88,7 +76,7 @@ const BRANCH_KO:Record<string,string>={子:'자',丑:'축',寅:'인',卯:'묘',�
 const ELEMENT_HAN:Record<string,string>={목:'木',화:'火',토:'土',금:'金',수:'水'};
 const factValue=(context:any,label:string)=>(context?.facts||[]).find((fact:any)=>fact?.label===label)?.value;
 type FactLine={cited:(text:string)=>boolean;line:string};
-function sajuLine(context:any,soft:boolean):FactLine|undefined{
+function sajuLine(context:any,register:Register):FactLine|undefined{
  const details=factValue(context,'pillarDetails'),pillars=factValue(context,'pillars');
  const stem=String(details?.day?.heavenlyStem||factValue(context,'dayMaster')||'');
  const element=String(details?.day?.stemElement||'');
@@ -98,36 +86,36 @@ function sajuLine(context:any,soft:boolean):FactLine|undefined{
  const month=BRANCH_KO[branch]?`${BRANCH_KO[branch]}월(${branch}月)`:'';
  const day=`${ko}(${han})`;
  return {cited:text=>[ko.length>1?ko:'',han.length>1?han:'',`(${stem})`].some(token=>token&&text.includes(token))||(text.includes('일간')&&text.includes(stem)),
-  line:`${soft?'':'네 '}원국의 중심인 일간은 ${day}${month?`이고, 태어난 달의 기운인 월령은 ${month}${copula(month,soft)}`:copula(day,soft)}.`};
+  line:`${register==='banmal'?'네 ':''}원국의 중심인 일간은 ${day}${month?`이고, 태어난 달의 기운인 월령은 ${month}${copula(month,register)}`:copula(day,register)}.`};
 }
-function ziweiLine(context:any,soft:boolean):FactLine|undefined{
+function ziweiLine(context:any,register:Register):FactLine|undefined{
  const palaces=factValue(context,'palaces');
  const stars:string[]=(Array.isArray(palaces)?palaces.find((p:any)=>p?.name==='명궁')?.mainStars:[])?.map(String).filter(Boolean)||[];
  if(!stars.length)return undefined;
- return {cited:text=>stars.some(star=>text.includes(star)),line:`명궁의 주성은 ${stars.join('·')}${copula(stars.at(-1)!,soft)}.`};
+ return {cited:text=>stars.some(star=>text.includes(star)),line:`명궁의 주성은 ${stars.join('·')}${copula(stars.at(-1)!,register)}.`};
 }
-function sukuyoLine(context:any,soft:boolean):FactLine|undefined{
+function sukuyoLine(context:any,register:Register):FactLine|undefined{
  const person=factValue(context,'personA');
  const ko=String(person?.nameKo||''),han=String(person?.nameHan||'');
  if(!ko)return undefined;
  const name=`${ko}숙${han?`(${han}宿)`:''}`;
- return {cited:text=>text.includes(`${ko}숙`)||Boolean(han&&text.includes(han)),line:`본명숙은 ${name}${copula('숙',soft)}.`};
+ return {cited:text=>text.includes(`${ko}숙`)||Boolean(han&&text.includes(han)),line:`본명숙은 ${name}${copula('숙',register)}.`};
 }
-function vedicLine(context:any,soft:boolean):FactLine|undefined{
+function vedicLine(context:any,register:Register):FactLine|undefined{
  const lagna=factValue(context,'lagna');
  const sign=String(lagna?.signKo||lagna?.rashiKo||'');
  if(!sign)return undefined;
- return {cited:text=>text.includes(sign),line:`라그나${topic('라그나')} ${sign}${copula(sign,soft)}.`};
+ return {cited:text=>text.includes(sign),line:`라그나${topic('라그나')} ${sign}${copula(sign,register)}.`};
 }
-function astrologyLine(context:any,soft:boolean):FactLine|undefined{
+function astrologyLine(context:any,register:Register):FactLine|undefined{
  const planets=factValue(context,'planets'),ascendant=factValue(context,'ascendant');
  const sun=String(planets?.Sun?.signKo||''),moon=String(planets?.Moon?.signKo||''),rising=String(ascendant?.signKo||'');
  const parts=[sun&&`태양은 ${sun}`,moon&&`달은 ${moon}`,rising&&`상승점은 ${rising}`].filter(Boolean) as string[];
  if(!parts.length)return undefined;
  const last=[sun,moon,rising].filter(Boolean).at(-1)!;
- return {cited:text=>[sun,rising].some(sign=>sign&&text.includes(sign)),line:`${parts.join(', ')}${copula(last,soft)}.`};
+ return {cited:text=>[sun,rising].some(sign=>sign&&text.includes(sign)),line:`${parts.join(', ')}${copula(last,register)}.`};
 }
-const FACT_LINES:Record<string,(context:any,soft:boolean)=>FactLine|undefined>={saju:sajuLine,ziwei:ziweiLine,sukuyo:sukuyoLine,vedic:vedicLine,astrology:astrologyLine};
+const FACT_LINES:Record<string,(context:any,register:Register)=>FactLine|undefined>={saju:sajuLine,ziwei:ziweiLine,sukuyo:sukuyoLine,vedic:vedicLine,astrology:astrologyLine};
 /** The chapter may quote only facts its own selectors hand it (a spirit chapter selects fiveElements alone). */
 const FACT_SELECTORS:Record<string,string[]>={saju:['dayMaster','pillars','pillarDetails'],ziwei:['palaces'],sukuyo:['personA'],vedic:['lagna'],astrology:['ascendant','planets']};
 const selected=(chapter:ChapterSpec,system:string)=>((chapter.factSelectors as Record<string,string[]>|undefined)?.[system]||[])
@@ -137,9 +125,9 @@ const proseOf=(body:ChapterBody)=>[body.summary,body.example,body.advice,...(bod
 /** The opening temperament chapter cites at least one engine fact of each of its systems; a missing one is added. */
 export function supplementTemperamentFacts(body:ChapterBody,input:SupplementInput):{body:ChapterBody;added:string[]}{
  if(!plainKorean(input)||input.chapter.ordinal!==0||input.chapter.theme!=='self')return {body,added:[]};
- const text=proseOf(body),soft=polite(input),added:string[]=[],lines:string[]=[];
+ const text=proseOf(body),register=registerOf(input,body),added:string[]=[],lines:string[]=[];
  for(const system of input.chapter.systems||[]){
-  const fact=selected(input.chapter,system)?FACT_LINES[system]?.(input.analysis?.contexts?.[system],soft):undefined;
+  const fact=selected(input.chapter,system)?FACT_LINES[system]?.(input.analysis?.contexts?.[system],register):undefined;
   if(!fact||fact.cited(text))continue;
   added.push(system);lines.push(fact.line);
  }
