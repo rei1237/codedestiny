@@ -83,6 +83,51 @@ test('love-secret detail uses the copy deck headline, text-free hook art and onl
  assert.doesNotMatch(copy,/\d{1,3},\d{3}원/,'prices come from the registry, not the copy');
 });
 
+// 5b(2026-12-15): 신년운세·인생의 책도 같은 템플릿이다. 제목은 카피 덱, 색은 담당 마스터의 세계, 대사는 짧게, 근거는 실제 상품 구성.
+const FLAGSHIP_5B={
+ 'new-year':{headline:'2027년, 열두 달을 한 장씩 넘겨 봐요',theme:'neo-moon',readers:['neoNewYear'],review:'new-year',
+  // 받는 것·대사가 기대는 실제 구성: 월별 장과 연도 선택.
+  grounds:[['worker/routes/new-year-ai.js','label: "1월~12월 월별 흐름"'],['app/new-year-ai-consultation/NewYearAiClient.tsx','[currentYear, currentYear + 1].map']]},
+};
+for(const [slug,want] of Object.entries(FLAGSHIP_5B)){
+ test(`${slug} detail uses the copy deck headline, its master's world colours, short HTML bubbles and only public sources`,async()=>{
+  const detail=consultationDetails[slug];
+  assert.equal(detail.headline,want.headline);
+  assert.equal(detail.theme,want.theme);
+  assert.equal(detailThemes[want.theme].scheme,'dark');
+  assert.notEqual(detail.theme,love.theme,'not the love-secret garden');
+  assert.equal(detail.hook.length,3);
+  for(const cut of detail.hook){
+   const file='public'+cut.src;
+   assert.ok(cut.src.startsWith(`/images/story-comics/${slug}/hook-`),cut.src);
+   assert.ok(existsSync(file),file);
+   const meta=await sharp(file).metadata();
+   assert.deepEqual([meta.width,meta.height],[720,900],file);
+   assert.ok(statSync(file).size<=125*1024,file+' size');
+   assert.ok(cut.alt&&cut.bubbles.length,file);
+   for(const b of cut.bubbles){
+    assert.ok(b.x>=0&&b.x<=100&&b.y>=0&&b.y<=100&&(!b.w||b.x+b.w<=100),b.text);
+    assert.ok(b.text.replace(/ /g,' ').length<=22,'bubble <= 22 chars: '+b.text);
+   }
+  }
+  assert.equal(detail.benefitNotes.length,storyBenefits[slug].length);
+  const sample=samples.find(item=>item.id===detail.preview.sample);
+  assert.equal(sample.id,slug);
+  for(const index of [detail.preview.shown,...detail.preview.blurred])assert.ok(sample.guide.examples[index]?.text,'public example '+index);
+  const profiles=readFileSync('components/fortune/master-profiles.ts','utf8');
+  assert.deepEqual(detail.readers,want.readers);
+  for(const key of detail.readers)assert.match(profiles,new RegExp(`\\n  ${key}: \\{`),key);
+  assert.equal(detail.reviewProductId,want.review);
+  assert.match(readFileSync('worker/lib/review-product-catalog.js','utf8'),new RegExp(`productId: "${want.review}"`));
+  assert.equal(detail.faq.length,3);
+  assert.ok(detail.faq.some(item=>item.a.includes('{passTier}')),'pass answer is filled from the pass table');
+  for(const [file,needle] of want.grounds)assert.ok(readFileSync(file,'utf8').includes(needle),`${file} still has ${needle}`);
+  const copy=JSON.stringify(detail);
+  assert.doesNotMatch(copy,/적중|반드시|100%|무조건|코인|확실히|틀림없/);
+  assert.doesNotMatch(copy,/\d{1,3},\d{3}원/,'prices come from the registry, not the copy');
+ });
+}
+
 test('detail themes only point at existing fixed tokens, and every other story keeps the default look',()=>{
  const tokens=readFileSync('styles/theme-tokens.css','utf8');
  for(const [id,theme] of Object.entries(detailThemes)){
@@ -91,6 +136,7 @@ test('detail themes only point at existing fixed tokens, and every other story k
    const name=value.match(/^var\((--cd-[a-z0-9-]+)\)$/)?.[1];
    assert.ok(name,`${id}.${key} must be a token reference`);
    assert.ok(tokens.includes(name+':'),`${name} exists`);
+   assert.equal(tokens.split(name+':').length-1,1,`${name} is declared once, so neo mode cannot flip it`);
   }
  }
  for(const [slug,detail] of Object.entries(consultationDetails)){assert.ok(consultationStories[slug],slug);if(detail.theme)assert.ok(detailThemes[detail.theme],slug);}
