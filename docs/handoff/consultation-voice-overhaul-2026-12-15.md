@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-15
-next: "2.1c D6 구현(단일 7/12/16/24·타로 6/11/15/24, CONSULTATION_EXPANSION_VERSION 올림, 판매 문구·상세 notice·목차 이미지) → 2.1f 9묶음 실호출(묶음마다 1회) → 2.1d fortune-chat-consultation(가디언, 계획은 단계 절, 2.1c·2.1f와 파일이 겹치지 않아 병행 가능) → 2.2 진로 지도"
+next: "2.1f 묶음별 실호출(영냥이 9묶음 + fortune-chat-consultation 묶음, 묶음마다 정확히 1회 승인. 2.1b~2.1e 모두 push 완료) → 2.2 진로 지도"
 ---
 
 # 전 상담 "마스터 직접 상담" 개편 (2026-12-15)
@@ -31,6 +31,7 @@ next: "2.1c D6 구현(단일 7/12/16/24·타로 6/11/15/24, CONSULTATION_EXPANSI
 - **2.1a(영냥이 말투·면책 정리) 완료.** `0bf73e62d6`(말투·교정) · `ea36119038`(웹 AI 1줄·리포트 문구) · `b8f7407792`(채점기 enforced)를 main에 push했다(기준 origin/main `78eef382ab`). 워크트리 `yeongnyangi-voice-20261215-050622`(브랜치 `wt/yeongnyangi-voice-20261215-050622`)는 push 뒤 배수했다. 남은 2.1b~e는 단계 절을 본다.
 - **2.1b(실천표)·2.1e(후속 답변 교정·타로 자리 보강·성향 장 엔진 사실) 완료.** `b0c5a4af81`(2.1b) · `0707c089ec`(2.1e)를 main에 push했다(기준 origin/main `32429b76bc`). 워크트리 `yeong-actionplan-20261215-063213`(브랜치 `wt/yeong-actionplan-20261215-063213`)는 push 뒤 배수했다. 2.1d는 코드를 고치지 않았고 조사 결과와 계획만 단계 절에 적었다. D6는 사용자가 1안으로 정했다(결정 기록).
 - **2.1d(연이 운명 상담 `fortune-chat-consultation` 말투·면책 정리, 채점기 enforced) 완료.** `1f5a99c356`(프롬프트·교정·fallback·결과 화면) · `53f1611d33`(mock 표본·매니페스트 enforced)를 main에 push했다(기준 origin/main `4760343bce`). 워크트리 `guardian-voice-20261215-081112`(브랜치 `wt/guardian-voice-20261215-081112`)는 push 뒤 배수했다. 2.1f의 `fortune-chat-consultation` 별도 묶음 실호출은 이제 돌릴 수 있다(승인은 묶음마다 1회).
+- **2.1c(D6 장 축소·판매 문구·상세 notice·목차 이미지) 완료.** `a3c26c58f4`(장 축소·문구·상세 페이지·이미지) · `39a14683e2`(sitemap 서명)를 main에 push했다(기준 origin/main `a274edaece`). 워크트리 `yeong-chapters-d6-20261215-081107`(브랜치 `wt/yeong-chapters-d6-20261215-081107`)는 push 뒤 배수했다. 실호출 0회.
 - **진로 워크트리** `D:\Development\codedestiny-worktrees\neo-counselor-voice-20261215-005847`
   - 브랜치 `wt/neo-counselor-voice-20261215-005847`, base `3555850e29`, 변경 0
   - 12-15 03시 기준 origin/main보다 5커밋 뒤
@@ -174,6 +175,17 @@ next: "2.1c D6 구현(단일 7/12/16/24·타로 6/11/15/24, CONSULTATION_EXPANSI
 - **커밋을 나눌 때 불변 표와 sitemap 원장을 커밋마다 다시 만든다.** 2.1b와 2.1e를 따로 커밋하면서 두 번씩 갱신했다(불변 갱신 약 2.5분).
 - **main CI:** `Yeongnyangi Browser Shadow`가 `32429b76bc`(다른 세션 커밋 "tidy the home")에서 실패했다. shadow라 게이트가 아니며 이 개편과 무관하다.
 
+**2.1c 실측 함정 (2026-12-15)**
+- **받는 목차와 결제 미리보기 목차가 다르다.** 새 단일 질문 주문이 실제로 받는 장은 `lifeConsultationManifest`(삶의 영역 행)이고, `questionManifest`는 결제 미리보기(`Consultation.tsx`)와 `previous` 입력에만 쓴다. 장 수를 바꿀 때는 둘 다 `questionChapterCount(domain,fish)`에 맞춘다(`question-policy.ts`의 마지막 확장 호출). 미리보기 장 제목과 받는 장 제목이 서로 다른 것은 D6 전부터 있던 차이다(후속).
+- **지문 버전을 둘로 나눴다.** 단일 질문 주문은 `CONSULTATION_EXPANSION_VERSION='consultation-expanded-20261215'`, 모둠·오마카세는 `FUSION_EXPANSION_VERSION='consultation-expanded-20261019'`(예전 값)을 요청 지문에 넣는다(`service.ts`). 하나만 올리면 장 수가 그대로인 융합 주문의 지문까지 바뀐다.
+- **장 수 표는 하나만 둔다.** 결제 직전 생선 카드(`QuestionFishPicker`)가 따로 둔 `LIFE_CHAPTER_COUNTS`(8·14·19·30)를 읽고 있었다. `{…}장` 계산식이라 "8장" 문자열 grep으로는 안 잡힌다. `questionChapterCount`로 바꾸고 상수는 지웠다. 범위 문구 `LIFE_TIER_SCOPES`는 체계 공용(결제 카드·FAQ와 FAQPage JSON-LD·생선 고르기)이라 어느 한 체계에서라도 빠진 장은 적지 않는다.
+- **panels.cjs는 두 형식이다.** JS 작은따옴표(`html:'…'`)와 JSON(`"html": "…"`)이 섞여 있어 일괄 치환은 두 형식을 다 다뤄야 한다. `한글-원고.md`·`editable-layout.html`·`docs/product-details/verification/*/render.json`은 12월 편집 때도 갱신되지 않은 부산물이라 그대로 뒀다.
+- **목차 이미지 렌더러는 저장소에 없다.** `git show 1ffce8b0ba^:scripts/render-crafted-detail.cjs`로 꺼내 스크래치에서만 썼다(커밋 안 함). 출력 폴더는 `path.resolve`로 넘긴다 — 슬래시 경로면 내장 정적 서버의 `startsWith(base+path.sep)` 검사가 403을 내 모든 패널이 타임아웃난다. 1080×1440에서 아래 여백 55px 안에 안 들어가는 패널은 텍스트 카드로 둔다.
+- **이미지를 바꾸면 `npm run sync:public`이 540 변형과 `scripts/data/crafted-variants.lock.json`을 다시 만든다.** 텍스트 카드로 남길 패널은 manifest의 `textCard`를 그대로 둬야 `feature-visual-details` 일관성 테스트가 통과한다.
+- **Windows에서 TaskStop은 `npm run dev:next`의 node 트리를 남긴다.** 다음 실행이 EADDRINUSE로 바로 끝난다. 포트 소유 PID의 부모가 `next dev -p <내 포트>`인지 확인하고 `taskkill /PID <부모> /T /F`로 내 것만 끈다. 포트 12026의 dev 서버는 다른 세션 것이다.
+- **sitemap 원장:** `app/components/QuestionSpecialConsultations.tsx`가 `EXPANDED_CHAPTERS`를 import해서 영냥이 밖 페이지(/saju/·/tarot/·/love/ 등)의 서명도 바뀐다(27개 라우트, lastmod 2026-12-15).
+- **main CI `Static guards` 잡이 30분 한도에 걸린다.** 최근 main 실행에서 잡 시간이 1314~1814초다(`Run the static UI guards the release runs` 870~1254초). `e0973019c3`·`a274edaece`가 한도 초과로 취소돼 `CI required`가 실패했다. 취소 직전 단계는 정상 속도였고 코드 실패는 아니다(러너 속도 편차). 2.1c는 이를 확인하고 push했다. 같은 일이 반복되면 잡 한도나 단계 분할을 따로 다룬다.
+
 ## 설계 — "마스터 상담" 정본
 
 1단계에서 이 절을 `docs/context/consultation-voice.md`로 옮기고, CLAUDE.md "작업별 필독"에 한 줄을 추가한다.
@@ -268,7 +280,7 @@ next: "2.1c D6 구현(단일 7/12/16/24·타로 6/11/15/24, CONSULTATION_EXPANSI
     - 스키마: 객체 배열 3개(strengths·improvements는 minItems 1, actionPlan은 minItems 2). maxItems·문자열 길이·enum은 없다. 타로만 쓰는 주문은 actionPlan만 요청한다. Gemini 스키마 400이면 practice를 뺀 스키마로 1회 다시 보낸다(`providers/code-destiny.ts`).
     - 교정: `correctChapterProse` 끝에서 `normalizeActionPlan`을 거치고 칸마다 면책 문장을 지운다. 표식 없는 장은 practice를 버린다. 결정적 fallback(`providers/delivery.ts`)도 practice를 싣는다.
     - 렌더: `ReadingBook.tsx`의 `ActionPlanBlock tone="night"`(조언 절 뒤), 이미지 리포트 "실천 계획" 절, PDF 실천 블록(`lib/pdf/yeongnyangi-report-plan.ts` → `drawActionPlan`). 저장된 결과는 필드가 없어 지금처럼 렌더된다.
-  - [ ] **2.1c 장 축소(D6 결정 1안 "일반 확장 장만 줄이기")와 상세 목차·"받는 것" 이미지 재출력**(렌더러 복원 필요) — 단일 7/12/16/24·타로 6/11/15/24, 모둠·오마카세·가격 불변, `CONSULTATION_EXPANSION_VERSION`을 올린다. 판매 화면의 장 수 문구(FishValueTable·NightHero·YeongnyangiGuide·1000원 페이지·page.tsx JSON-LD), 상세 notice, 목차 이미지를 같은 변경에서 고친다(결정 기록 D6).
+  - [x] **2.1c 장 축소(D6 결정 1안 "일반 확장 장만 줄이기")와 상세 목차·"받는 것" 이미지 재출력** — `a3c26c58f4` · `39a14683e2` (결과는 결과 기록 2.1c) — 단일 7/12/16/24·타로 6/11/15/24, 모둠·오마카세·가격 불변, `CONSULTATION_EXPANSION_VERSION`을 올린다. 판매 화면의 장 수 문구(FishValueTable·NightHero·YeongnyangiGuide·1000원 페이지·page.tsx JSON-LD), 상세 notice, 목차 이미지를 같은 변경에서 고친다(결정 기록 D6).
   - [x] **2.1d `fortune-chat-consultation`**(가디언 파이프라인, 매니페스트 `pending` round 2.1) 말투·면책 정리 후 enforced — `1f5a99c356` · `53f1611d33`
     - 결과(2.1d):
       - 프롬프트(`guardian-fortune-prompt.js`): 연이·네오를 "고른 체계를 오래 읽어 온 최고 수준의 전문가 1:1 상담"으로 바꿨다. 성향 → 약점·고칠 점 → "이렇게 하면 도움이 돼요" 흐름(`GUARDIAN_MASTER_FLOW`, 필드별 흐름 줄, 체계별 성향 근거 `TEMPERAMENT_ANCHORS`)과 결과 면책 금지(`GUARDIAN_NO_DISCLAIMER`)를 안전선 한 줄 바로 뒤에 붙였다. 조사에 적힌 면책 유도 줄은 모두 고쳤고 안전선 줄은 그대로다. 테스트가 고정한 문구("따뜻하고 다정한 상담자", "현재 판세", 레거시 순서 문장, "결론을 첫 문장에 먼저")는 남겼다.
@@ -375,3 +387,19 @@ next: "2.1c D6 구현(단일 7/12/16/24·타로 6/11/15/24, CONSULTATION_EXPANSI
   - 화면 검수(mock 하네스, visual-checker 2회, 360·390·1280px): 1차에서 결과 화면 CSS가 블록 제목·본문 스타일을 덮는 것을 찾아 고쳤다. 2차 판정은 제목 17.92px·700·대비 13.2:1, 행 정렬 오차 0px, 넘침·잘림 0, 콘솔 오류 0이다. 실천표 없는 기존 결과는 바이트 단위로 같다. 남은 사소한 점: 조언 절과 블록 사이가 24px로 문단 간격(40px)보다 좁다.
   - SEO: 공개 URL·title·description·H1·canonical·robots는 그대로다. sitemap 원장은 서명만 바뀌었다(2.1b 10개, 2.1e 9개, lastmod 불변).
   - 범위 밖 발견: 영냥이 공유 문구 "운세는 선택을 돕는 참고 이야기예요."(`app/yeongnyangi/_lib/share-copy.ts`)가 남아 있다. main의 `Yeongnyangi Browser Shadow` 실패는 `32429b76bc`(다른 세션)부터다.
+- **2.1c (2026-12-15):** `a3c26c58f4`(장 축소·판매 문구·상세 페이지·이미지) · `39a14683e2`(sitemap 서명)를 main에 push했다(기준 origin/main `a274edaece`). 실호출 0회.
+  - 장 수(이전→이후, 빠진 장. 큰 생선은 작은 생선이 뺀 장을 계속 뺀다):
+    - 단일 5체계: 고등어 8→7(건강 리듬과 회복), 연어 14→12(+나를 돕는 생활환경), 광어 19→16(+순조로울 때와 막힐 때의 대응), 참치 30→24(+아직 충분히 쓰지 못한 강점·도움을 요청하고 나누는 방법·오래 성장할 일의 조건).
+    - 타로: 고등어 8→6(건강·현재 흐름과 변화 조건), 연어 14→11(+생활환경), 광어 19→15(+순조/막힘 대응), 참치 30→24(+강점·도움 요청. 오래 성장할 일의 조건은 남는다).
+    - 그대로: 모둠 35·오마카세 45, 페르소나 1장, 기본 성향 리포트, 기존 고정 메뉴, 가격, 추가 질문 횟수. 등급이 약속한 장(선택지 비교·대화·판단 신호·다음 10년·로드맵·돌아보기)과 마지막 "지금의 우선순위와 첫 행동"은 모두 남는다(테스트로 고정).
+    - 단일 참치는 건강 장이 빠져 회복 장이 소진 신호와 진단 금지 문장을 함께 맡는다(`RECOVERY_ALONE`, 예전 "회복 장의 설명 대신" 참조 제거).
+  - 버전: 단일 질문 지문 `CONSULTATION_EXPANSION_VERSION='consultation-expanded-20261215'`, 융합 지문 `FUSION_EXPANSION_VERSION='consultation-expanded-20261019'`(불변). `CONSULTATION_BUDGET_VERSION`·`LIFE_CONSULTATION_VERSION`은 그대로다. 저장된 manifest는 다시 계산하지 않으므로 기존·진행 중 주문은 예전 장 수로 다시 열리고 추가 결제·LLM 호출이 없다.
+  - 분량: 등급 총 예산(`consultationBudget(tier).initial`)은 그대로라 남는 장이 깊어진다. 장당 최대 목표 / 출력 토큰 상한(thinking 1024 포함) / 등급 타임아웃(실측, mock 계산): 고등어 2217자(타로 2563) / 9216 / 120s, 연어 3669(3991) / 9678(10161) / 150s, 광어 3814(4062) / 9895(10267) / 180s, 참치 4349 / 10698 / 240s. 바뀌지 않은 모둠·오마카세가 이미 4470~4493자 / 10879~10914토큰을 240s에서 돈다. 하한은 목표의 0.8(`LIFE_FLOOR_RATIO`, 삶의 영역 행 `minimumChars:0`), 리스는 타임아웃+90s 그대로다. 토큰 상한을 다 쓴다고 쳐도 필요한 속도는 타로 연어 67.7tok/s가 최대이고 실제 출력은 목표 글자 수 근처라 그보다 작다 — 처리량은 실측이 아니라 추정이므로 2.1f 실호출에서 장별 소요 시간을 본다.
+  - 판매 문구: `EXPANDED_CHAPTERS`를 읽는 FishValueTable·NightHero·YeongnyangiGuide·1000원 페이지·/yeongnyangi/ JSON-LD·FAQ(`support-knowledge.ts`)는 7/12/16/24로 바뀌었다. 결제 생선 카드는 사주 7/12/16/24·타로 6/11/15/24, 범위 문구는 빠진 장(회복·현재 흐름·생활환경·상황별 대응·장기 성장·도움 요청)을 뺐다.
+  - 상세 페이지: 단일 21개 상품(숙요·점성·타로 참치는 질문 장 수·목차를 싣지 않아 그대로)의 notice "질문 상담(N장)", 목차 번호·범위 머리글, alt를 고쳤다(content·public manifest, panels.cjs). 타로 연어의 "기존 A/B 배열 상담은 8장"·"연어 고정 질문 목차는 8장"은 별도 기존 메뉴라 그대로다.
+  - 이미지: 바뀐 목차·"받는 것" 패널 57개를 복원 렌더러로 다시 출력했다. 53개는 이미지로 바꿨고(540 변형·lock 갱신, 106파일 합계 -4.0%, 가로세로 불변), 4개(사주 참치 03·04, 타로 광어 04·05)는 1080×1440 안에 안 들어가(사주 참치 03 하단 1425·04 1580, 타로 광어 05 1425. 04는 05와 맞추려고) 텍스트 카드로 남겼다. 렌더 텍스트는 57개 모두 manifest 문구와 같다.
+  - 검사: `npm run check:fast` critical 등급 exit 0 — whitespace·doc-freshness·lint·sitemap-drift·typecheck, test:node 6643건(통과 6642·실패 0·건너뜀 1), 결제·이용권 verify 23종(paid-gate-ui PASS), build:worker, entry-encoding, jest 540 스위트 9704건 통과(건너뜀 1). 따로 돌린 것: 영냥이·상담 node 테스트 158파일, jest 영냥이 18 스위트 500건, fortune-chat 상담 라우트·융합 품질 jest 43건, 불변 17건(기대값 변경 없음), 골든 mock 1200계획 실패 0(`--chapter` 포함), `npm run verify:consultation-voice` OK(enforced 34·pending 122), 리허설 mock `D:\Development\Temp\claude\40e1d9fc07e84b89\9a4d44de-af8a-4875-8919-fd226c275a7c\scratchpad\yeong-rehearse3\rehearsal-mock.json`(8표본 25장, 면책 11문장 제거, 낡음 0). 새 단언 2개(공용 범위 문구, 결제 카드 장 수)는 변이로 무는 것을 확인했다. `npm run check:pre-push` exit 0. 결제 동결 파일(`config/payment-freeze.json`)은 건드리지 않았다.
+  - 화면 검수(visual-checker 3회, 모두 통과): ① 렌더 54패널 접촉 시트(잘림·겹침·번호 오류 0), ② 실제 페이지 360·390 16장(홈 가격표, 사주 가치표, 사주 연어 목차 이미지, 사주 참치 텍스트 카드, 타로 고등어 목차 이미지. 옛 장 수 0), ③ 결제 생선 카드(사주·타로)와 "생선별로 살펴보는 범위" 360·390 6장. 가로 넘침 0.
+  - SEO: 바뀐 공개 문구는 /yeongnyangi/(가격표 본문, Service JSON-LD offer 설명 "7챕터"), /yeongnyangi/faq/(답변과 FAQPage JSON-LD가 같은 원본), /yeongnyangi/1000-won-fortune/(본문 "7개 챕터"), /yeongnyangi/readings/[domain]/(가치표·상세 notice·목차 이미지 alt), `QuestionSpecialConsultations`를 싣는 페이지 본문이다. title·description·H1·canonical·hreflang·robots·sitemap URL은 그대로다(메타 설명에는 장 수가 없다). sitemap 원장은 27개 라우트의 서명과 lastmod(2026-12-15)만 바뀌었다. llms.txt는 변화 없음(--check 통과).
+  - 범위 밖 발견(보고만): 결제 미리보기 장 제목(`questionManifest`)과 받는 장 제목이 다르다(D6 전부터). 목차 이미지 각주 회색 대비가 4.34~4.41:1로 4.5에 못 미친다(기존 이미지도 같음). 타로 카드에도 체계 공용 문구 "기질"(범위)과 "대운"(`QUESTION_TIER_COPY` 참치)이 보인다. 사주 참치 03 텍스트 카드 제목이 360px에서 "시작해/요."로 끊긴다(기존 CSS). 개발 서버의 /api/reviews/* 500은 워커 없이 Next만 띄운 탓으로 보인다(운영 무관 추정). 홈 캡처에 스킵 링크가 포커스 상태로 찍혔는데 캡처 스크립트 탓인지 확인하지 않았다.
+  - 남은 것: 사주 참치 03·04와 타로 광어 04·05 목차를 이미지로 바꾸려면 다시 조판해야 한다(지금은 텍스트 카드라 내용은 맞다).
