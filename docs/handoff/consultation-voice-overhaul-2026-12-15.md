@@ -309,7 +309,7 @@ next: "2.1f 묶음별 실호출(영냥이 9묶음 + fortune-chat-consultation �
       |---|---|---|---|
       | live-yeong-saju | 사주 질문 상담 4종 | `saju_mackerel` ask | 완료 — 7/7장 · $0.0816(7회) · 7,924자(장마다 목표의 51~94%, minimumChars 0이라 1회에 그대로 전달) · 면책 0 · 성향 먼저 ✓ · 사실 일치(癸 일간·상관격·관성 우세·억부 약·乙巳 대운/丁未 기신) · 결함: 분량 미달, 1·2장 반복 문장 1, '이렇게 하면 도움이 돼' 흐름 약함(0회), 대운·세운 간지 미명시 · `live-yeong-saju\\report-full.md` |
       | live-yeong-ziwei | 자미 질문 상담 4종 | `ziwei_mackerel` ask | 완료 — 7/7장 · $0.0552(7회) · 9,738자(장마다 목표의 58~116%) · 면책 0 · 성향 먼저 ✓ · 사실 일치(명궁 거문(왕)·관록 태양(왕)·부부 태음(왕)·전택 무곡(리)·재백 무주성+영성(함)·대궁 복덕 천동(리)/천량(묘)) · 결함: 요약이 첫 문단과 같은 장 2개(delivery 대체 CHAPTER_SUMMARY_REPEATED, 결정적), 장 사이 반복 1, 영어 'Star' 혼입, 2026 천이궁 엔진 화기:천기 미언급(병년 화권만 씀), '이렇게 하면 도움이 돼' 0회 · `live-yeong-ziwei\\report-full.md` |
-      | live-yeong-sukuyo | 숙요 질문 상담 4종 | `sukuyo_mackerel` ask | 대기 |
+      | live-yeong-sukuyo | 숙요 질문 상담 4종 | `sukuyo_mackerel` ask | 완료 — 7/7장 · $0.0398(7회) · 7,302자(장마다 목표의 49~77%) · 면책 0 · 성향 먼저 ✓ · 사실 일치(본명숙 미(尾)숙, 투지·혁신, 회복력) · 결함: 분량 미달, 같은 예시 대사('이 부분은 어디까지 진행되었을까요?')가 3·5·6장에 반복, '도움이 돼' 0회 · `live-yeong-sukuyo\\report-full.md` |
       | live-yeong-vedic | 베다 질문 상담 4종 | `vedic_mackerel` ask | 대기 |
       | live-yeong-astrology | 점성 질문 상담 4종 | `astrology_mackerel` ask | 대기 |
       | live-yeong-tarot | 타로 4종(spread-v3) | `tarot_salmon` ask(카드별 풀이 지시가 들어가는 첫 등급) | 대기 |
