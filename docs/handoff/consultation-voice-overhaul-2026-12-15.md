@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-15
-next: "2.1f 묶음별 실호출(영냥이 9묶음 + fortune-chat-consultation 묶음, 묶음마다 정확히 1회 승인. 2.1b~2.1e 모두 push 완료) → 2.2 진로 지도"
+next: "2.3 흑월의 경고 v3 (진행 중) → 2.4-0 공통 레이어"
 ---
 
 # 전 상담 "마스터 직접 상담" 개편 (2026-12-15)
@@ -32,6 +32,7 @@ next: "2.1f 묶음별 실호출(영냥이 9묶음 + fortune-chat-consultation �
 - **2.1b(실천표)·2.1e(후속 답변 교정·타로 자리 보강·성향 장 엔진 사실) 완료.** `b0c5a4af81`(2.1b) · `0707c089ec`(2.1e)를 main에 push했다(기준 origin/main `32429b76bc`). 워크트리 `yeong-actionplan-20261215-063213`(브랜치 `wt/yeong-actionplan-20261215-063213`)는 push 뒤 배수했다. 2.1d는 코드를 고치지 않았고 조사 결과와 계획만 단계 절에 적었다. D6는 사용자가 1안으로 정했다(결정 기록).
 - **2.1d(연이 운명 상담 `fortune-chat-consultation` 말투·면책 정리, 채점기 enforced) 완료.** `1f5a99c356`(프롬프트·교정·fallback·결과 화면) · `53f1611d33`(mock 표본·매니페스트 enforced)를 main에 push했다(기준 origin/main `4760343bce`). 워크트리 `guardian-voice-20261215-081112`(브랜치 `wt/guardian-voice-20261215-081112`)는 push 뒤 배수했다. 2.1f의 `fortune-chat-consultation` 별도 묶음 실호출은 이제 돌릴 수 있다(승인은 묶음마다 1회).
 - **2.1c(D6 장 축소·판매 문구·상세 notice·목차 이미지) 완료.** `a3c26c58f4`(장 축소·문구·상세 페이지·이미지) · `39a14683e2`(sitemap 서명)를 main에 push했다(기준 origin/main `a274edaece`). 워크트리 `yeong-chapters-d6-20261215-081107`(브랜치 `wt/yeong-chapters-d6-20261215-081107`)는 push 뒤 배수했다. 실호출 0회.
+- **2.1f(묶음별 실호출) 완료.** 도구 `7350d7083a` + 머지 `e66b8e9b0a`를 push했다(`5e6871288c..e66b8e9b0a`). 9묶음 × 1회, 생성 53회, 합계 $0.4562, 재실행 0, 모둠은 $2 초과로 건너뜀. 워크트리 `yeong-live-2-1f-20261215-095835`는 push 뒤 배수했다. 원문은 `D:\Development\Temp\claude\40e1d9fc07e84b89\9a4d44de-af8a-4875-8919-fd226c275a7c\scratchpad\live-<묶음>\`.
 - **진로 워크트리** `D:\Development\codedestiny-worktrees\neo-counselor-voice-20261215-005847`
   - 브랜치 `wt/neo-counselor-voice-20261215-005847`, base `3555850e29`, 변경 0
   - 12-15 03시 기준 origin/main보다 5커밋 뒤
@@ -298,7 +299,7 @@ next: "2.1f 묶음별 실호출(영냥이 9묶음 + fortune-chat-consultation �
     - `worker/lib/guardian-fortune-context.js`: 맥락 문장 "생시 기반 궁위는 단정하지 않고…"(226행), "상승궁·하우스는 단정하지 않고…"(252행).
     - `app/fortune-chat/ConsultationResult.tsx`의 `MODE_NOTE`(19행부터).
     - 마무리: mock 표본을 만들고 매니페스트를 enforced(narrator 연이, coNarrators 네오)로 바꾼다. `__tests__/ui/consultation-voice-verify.test.mjs` 45행(2.1 pending에 `fortune-chat-consultation`을 기대)을 고친다. 가디언 jest 테스트와 `scripts/verify-guardian-fortune-failure-contract.mjs`를 같이 돌린다.
-  - [ ] **2.1f 영냥이 묶음별 실호출(묶음마다 정확히 1회, 사용자 결정 1)** — 2.1b·2.1e(그리고 D6로 장 축소를 하기로 하면 2.1c)를 push한 뒤에 한다. 그 전에 돌리면 묶음당 1회 승인을 곧 바뀔 프롬프트에 써 버린다.
+  - [x] **2.1f 영냥이 묶음별 실호출(묶음마다 정확히 1회, 사용자 결정 1)** — 완료: 도구 `7350d7083a`, 결과는 "결과 기록"의 2.1f. 2.1b·2.1e(그리고 D6로 장 축소를 하기로 하면 2.1c)를 push한 뒤에 한다. 그 전에 돌리면 묶음당 1회 승인을 곧 바뀔 프롬프트에 써 버린다.
     - 도구: `scripts/yeongnyangi-life-live.mjs`를 넓힌다. 지금도 mock이 기본이고, 실제 `service.ts`(prepareFortune·generateNextChapter)·장 검증·교정을 그대로 쓰며, 저장소는 메모리, 키는 이름으로만 읽고, 가상 프로필 `seo-example-1997`을 쓴다. 다만 `consultationKind:"personal"`이 고정이고 질문 입력·비용 계획·묶음 폴더가 없다. 그래서 다음 세 가지를 더한다.
       - `--kind=ask --question="<가상 질문>"`
       - `--plan`: 장 수 × 장당 토큰 추정 × 요금표로 비용을 보여 준다(`scripts/yeongnyangi-v7-golden.mjs:263`의 `V7_COST`·요금 계산 재사용). 추정이 $2를 넘으면 `--live`를 거부한다.
@@ -311,7 +312,7 @@ next: "2.1f 묶음별 실호출(영냥이 9묶음 + fortune-chat-consultation �
       | live-yeong-ziwei | 자미 질문 상담 4종 | `ziwei_mackerel` ask | 완료 — 7/7장 · $0.0552(7회) · 9,738자(장마다 목표의 58~116%) · 면책 0 · 성향 먼저 ✓ · 사실 일치(명궁 거문(왕)·관록 태양(왕)·부부 태음(왕)·전택 무곡(리)·재백 무주성+영성(함)·대궁 복덕 천동(리)/천량(묘)) · 결함: 요약이 첫 문단과 같은 장 2개(delivery 대체 CHAPTER_SUMMARY_REPEATED, 결정적), 장 사이 반복 1, 영어 'Star' 혼입, 2026 천이궁 엔진 화기:천기 미언급(병년 화권만 씀), '이렇게 하면 도움이 돼' 0회 · `live-yeong-ziwei\\report-full.md` |
       | live-yeong-sukuyo | 숙요 질문 상담 4종 | `sukuyo_mackerel` ask | 완료 — 7/7장 · $0.0398(7회) · 7,302자(장마다 목표의 49~77%) · 면책 0 · 성향 먼저 ✓ · 사실 일치(본명숙 미(尾)숙, 투지·혁신, 회복력) · 결함: 분량 미달, 같은 예시 대사('이 부분은 어디까지 진행되었을까요?')가 3·5·6장에 반복, '도움이 돼' 0회 · `live-yeong-sukuyo\\report-full.md` |
       | live-yeong-vedic | 베다 질문 상담 4종 | `vedic_mackerel` ask | 완료 — 7/7장 · $0.0518(7회) · 8,545자(장마다 목표의 50~100%) · 면책 0 · 성향 먼저 ✓ · 사실 일치(쌍둥이자리 라그나, 물고기자리 달 10하우스, 10하우스 달·토성·케투, 8하우스 염소자리 태양·수성·금성·목성, 4하우스 화성·라후, 수성 마하다샤·목성 안타르다샤) · 다샤 교정 1회(5장, 결정적) · 결함: 분량 미달, '이렇게 하면 도움이 돼' 흐름 0회, 오탈자 1('가듬는'), 목성 쇠약·화성 역행·안타르다샤 기간(2026-09~2028-12) 미언급, 실천표 기간(이번 주·이번 달·석 달 안)이 다샤와 무관 |
-      | live-yeong-astrology | 점성 질문 상담 4종 | `astrology_mackerel` ask | 완료 — 7/7장 · $0.0525(7회) · 9,744자(장마다 목표의 53~112%) · 면책 0 · 성향 먼저 ✓ · 사실 대부분 일치(게자리 상승, 처녀자리 달 3하우스·1하우스 주인, 천칭자리 금성 4하우스, 양자리 화성 10하우스, 금성↔화성 대립, 전갈자리 태양+명왕성, 목성 쌍둥이자리 11하우스 역행·10하우스 주인, 토성+천왕성 6하우스) · 사실 오류 1: '금성과 화성이 … 목성과 긴장각'(엔진은 금성-목성 트라인·화성-목성 섹스타일, 긴장각은 토성·천왕성) · 시기 근거 없는 '앞으로 1년 동안'(DOMAIN_CONTEXT timingLimit 위반) · 결함: 6장과 7장 '해 보고 확인할 것' 요점 3줄이 똑같음(모델이 프롬프트의 previousHighlights를 그대로 복사, 요점 목록에는 중복 제거 없음), '이렇게 하면 도움이 돼' 흐름 0회, 분량 미달 |
+      | live-yeong-astrology | 점성 질문 상담 4종 | `astrology_mackerel` ask | 완료 — 7/7장 · $0.0525(7회) · 9,744자(장마다 목표 하한의 61~112%) · 면책 0 · 성향 먼저 ✓ · 사실 대부분 일치(게자리 상승, 처녀자리 달 3하우스·1하우스 주인, 천칭자리 금성 4하우스, 양자리 화성 10하우스, 금성↔화성 대립, 전갈자리 태양+명왕성, 목성 쌍둥이자리 11하우스 역행·10하우스 주인, 토성+천왕성 6하우스) · 사실 오류 1: '금성과 화성이 … 목성과 긴장각'(엔진은 금성-목성 트라인·화성-목성 섹스타일, 긴장각은 토성·천왕성) · 시기 근거 없는 '앞으로 1년 동안'(DOMAIN_CONTEXT timingLimit 위반) · 결함: 6장과 7장 '해 보고 확인할 것' 요점 3줄이 똑같음(모델이 프롬프트의 previousHighlights를 그대로 복사, 요점 목록에는 중복 제거 없음), '이렇게 하면 도움이 돼' 흐름 0회, 분량 미달 |
       | live-yeong-tarot | 타로 4종(spread-v3) | `tarot_salmon` ask(카드별 풀이 지시가 들어가는 첫 등급) | 완료 — 11/11장 · $0.1105(11회) · 16,665자(장마다 목표 하한의 34~147%, 1·7장 34%) · 면책 0 · 스프레드 yn_crossed_six 6장: 카드 이름·정/역 방향 전부 일치(운명의 수레바퀴 역·소드 에잇 정·완드 포 역·완드 나인 정·펜타클 나인 역·완드 에잇 역, 틀린 방향 0회) · 카드별 자리 블록 2장에 6개, 블록당 310~388자(공백 제외, 150자 기준 통과) · 1장 엄격 검증 TAROT_POSITION_MISMATCH → 재생성 없이 로컬 전달(전달본의 카드-자리 대응은 엔진과 일치) · 실천표는 계획 3행(이번 주·이번 달·석 달 안, 타로 전용이라 강점·보완 없음은 설계대로) · 결함: 분량 미달 심함, 2장 결론 문장이 요점 목록에 그대로 반복, '이렇게 하면 도움이 돼' 흐름 사실상 0회 |
       | live-yeong-fusion | 모둠 3종·오마카세(life-consultation) | 모둠 1종, `--plan`이 $2를 넘으면 돌리지 않고 보고 | 건너뜀(실호출 0회) — 2026-12-15 머지 뒤 `--plan`: 모둠 1종 `fusion_saju_ziwei` 35장 · 최악 $4.1016(3회 시도 × 35장 = 105회, 입력 최대 38,290토큰) > 상한 $2라 `--live` 거부(plan exit 1). 1회 시도 추정 $1.0489. 돌리려면 상한 상향 승인 또는 장 일부만 도는 별도 도구가 필요 |
       | live-yeong-report | 질문 없는 성향 리포트 | `saju_mackerel` personal | 완료 — 5/5장 · $0.0435(5회) · 6,269자(장마다 목표 하한의 83~105%) · 면책 0 · 첫 장 첫 문장은 질문의 답, 둘째 문장이 성향('너는 기본적으로 책임감이 강하고…') · 성향 장 엔진 사실 보강 1회(2.1e 장치 작동) · 사실 일치(己 일간, 辰月 월령, 토 50%·신강, 월간 상관, 비겁·관성) · 5장 엄격 검증 CHAPTER_SECTION_TOO_SHORT(action 284/416자) → 로컬 전달 · 결함: 5장이 3장의 장면·행동 문장과 1장 결론 문장을 그대로 반복(모델 복사, 로컬 전달은 섹션을 비우지 않으려고 첫 문단을 남김), 실천표 2행 중 '올해 하반기'는 12-15 기준 2주 남은 기간, '이렇게 하면 도움이 돼' 흐름 사실상 0회 |
@@ -403,3 +404,28 @@ next: "2.1f 묶음별 실호출(영냥이 9묶음 + fortune-chat-consultation �
   - SEO: 바뀐 공개 문구는 /yeongnyangi/(가격표 본문, Service JSON-LD offer 설명 "7챕터"), /yeongnyangi/faq/(답변과 FAQPage JSON-LD가 같은 원본), /yeongnyangi/1000-won-fortune/(본문 "7개 챕터"), /yeongnyangi/readings/[domain]/(가치표·상세 notice·목차 이미지 alt), `QuestionSpecialConsultations`를 싣는 페이지 본문이다. title·description·H1·canonical·hreflang·robots·sitemap URL은 그대로다(메타 설명에는 장 수가 없다). sitemap 원장은 27개 라우트의 서명과 lastmod(2026-12-15)만 바뀌었다. llms.txt는 변화 없음(--check 통과).
   - 범위 밖 발견(보고만): 결제 미리보기 장 제목(`questionManifest`)과 받는 장 제목이 다르다(D6 전부터). 목차 이미지 각주 회색 대비가 4.34~4.41:1로 4.5에 못 미친다(기존 이미지도 같음). 타로 카드에도 체계 공용 문구 "기질"(범위)과 "대운"(`QUESTION_TIER_COPY` 참치)이 보인다. 사주 참치 03 텍스트 카드 제목이 360px에서 "시작해/요."로 끊긴다(기존 CSS). 개발 서버의 /api/reviews/* 500은 워커 없이 Next만 띄운 탓으로 보인다(운영 무관 추정). 홈 캡처에 스킵 링크가 포커스 상태로 찍혔는데 캡처 스크립트 탓인지 확인하지 않았다.
   - 남은 것: 사주 참치 03·04와 타로 광어 04·05 목차를 이미지로 바꾸려면 다시 조판해야 한다(지금은 텍스트 카드라 내용은 맞다).
+- **2.1f (2026-12-15):** 도구 `7350d7083a`(`scripts/lib/live-run-gate.mjs`, `scripts/yeongnyangi-life-live.mjs` 확장, 새 `scripts/guardian-fortune-live.mjs`, 테스트 `__tests__/ui/consultation-live-run-gate.test.mjs` 3건)와 origin/main 머지 `e66b8e9b0a`를 push했다(`5e6871288c..e66b8e9b0a`). 묶음별 결과 행은 위 2.1f 표에 있다.
+  - 게이트: `--plan`(호출 0회)이 토큰(sha256(범위·절대 출력 경로·코드 파일 해시) 앞 16자)과 최악 비용(시도 3회 × (입력 50k 상한 + 출력 상한))을 낸다. `--live`는 같은 `--approve` 토큰, 절대 `--env-file`·`--out-dir`, 최악 ≤ $2, 출력 폴더에 `run-state.json`이 없을 때만 돈다(`wx`로 선점해 재실행 금지). `--rehearse-live`는 실제 provider·llm-client를 네트워크 0회로 돌린다.
+  - 함정: Node 24는 스크립트 이름 뒤의 `--env-file=`도 가로챈다(파일이 없으면 exit 9, 있으면 env 전체를 process.env에 적재). 그래서 실호출은 `node scripts/yeongnyangi-life-live.mjs -- --live …`처럼 `--` 구분자가 필수이고, 없으면 두 스크립트가 fail-closed로 거부한다. 키는 `GEMINIF_API_KEY` 하나만 dotenv로 읽고 출력하지 않는다.
+  - 실행: 9묶음 × 정확히 1회(영냥이 8 + `fortune-chat-consultation` 1), 생성 호출 53회(전부 status 200·finish STOP, 출력 825~3,101토큰, 최장 12.5초, thinking 0), 재실행 0, 실패 0. 합계 $0.4562(요금표 추정, gemini-2.5-flash). 모둠은 plan 최악 $4.1016 > $2라 실행하지 않았다.
+  - 안전: 가상 프로필만 썼다(1997-02-10 14:30 여, 1995-04-18 08:30 여, 1988-11-03 21:15 남, 가디언 1994-03-21 07:40 여, 모두 서울). 운영 DB·결제·배포 없음.
+  - 원문: `D:\Development\Temp\claude\40e1d9fc07e84b89\9a4d44de-af8a-4875-8919-fd226c275a7c\scratchpad\live-<묶음>\` — `report-full.md`(전달 본문 전문 + 토큰·비용 표), `attempts-full.md`(모든 호출의 system·user·응답 원문), `run-meta.json`, `run.json`(엔진 사실 포함), `plan.json`, `run-state.json`. 묶음 이름: yeong-saju, yeong-ziwei, yeong-sukuyo, yeong-vedic, yeong-astrology, yeong-tarot, yeong-report, yeong-chat-question, guardian.
+  - 가디언(`fortune-chat-consultation`, 연이, 사주·연애 질문): 1회 호출로 전달 · $0.0050 · 본문 1,894자(계약 2,600~3,600의 73%. 구조가 완결된 첫 초안을 짧은 초안으로 받는 설계대로 수락) · 7.6초(타임아웃 40초) · 면책 0 · 채점기 0건 · 답 먼저 → 타고난 성향 → "약점과 고칠 점, 도움이 되는 행동" 순서 ✓ · 사실 일치(丙 일간, 목 2·화 3, 甲子 대운 26~35세, 2026 丙午 세운 비견). 2027 丁未(겁재)는 언급이 없다.
+  - 공통: 면책 문장 0(9/9 묶음), 출력 잘림 0, 틀린 간지·틀린 카드 방향 0, 사실 오류는 점성 1건. 성향 먼저는 단일 체계 7장형 5묶음과 페르소나에서 ✓, 리포트는 첫 문장이 질문의 답이고 둘째 문장이 성향이다.
+  - 결정적 결함(mock으로 고칠 수 있음, 이번에는 고치지 않음):
+    1. 요약 fallback 복제: `worker/yeongnyangi/providers/delivery.ts` `deliverChapterBody`는 요약이 앞 장 요약을 되풀이하면(`repeatedSummary`) 그 장 첫 문단 문장으로 바꾼다. 그래서 요약 인용과 본문 첫 문장이 똑같이 보인다(자미 5·7장).
+    2. 요점(highlights) 장간 완전 중복: 프롬프트의 `previousHighlights`(재사용 금지 목록)를 모델이 그대로 복사해도 걸러지지 않는다(점성 6·7장 3줄 동일). 앞 장 요점과 정규화 후 같은 줄을 지우는 교정이 필요하다.
+    3. 2.1e 성향 사실 보강 문장이 해요체("…인월(寅月)이에요")로 붙어 연이의 합니다체 답과 말투가 어긋난다(chat-question).
+    4. 라틴 낱말 누출: 자미 "천기 Star에 실려 있어".
+    5. 로컬 전달은 섹션을 비우지 않으려고 앞 장과 겹치는 첫 문단을 남긴다(S9-Y). 그래서 리포트 5장이 3장의 장면·행동 문장을 되풀이한다. 설계를 바꿀지 결정이 필요하다.
+  - 프롬프트·계약 결함(제안만):
+    1. 분량 미달: 단일 상담 장의 `minimumChars`가 0이라 첫 시도를 그대로 전달한다. 결과는 목표 하한의 34~147%, 대부분 50~90%이고 타로 1·7장은 34%다. 출력 상한보다 훨씬 일찍 STOP하므로 잘림이 아니라 모델이 짧게 쓰는 것이다. 섹션별 분량 지시를 강화하거나, 하한을 목표의 약 60~80%로 두고 1회 재시도하는 안을 제안한다(원칙 17: 하한은 목표 하한의 80% 이하).
+    2. "약점 → 이렇게 하면 도움이 돼" 흐름이 영냥이 8묶음 모두에서 사실상 0회다. 가디언에는 섹션으로 있다.
+    3. 장간 반복 예시: 숙요 3·5·6장, 리포트 5장←3장, 사주 1·2장. `previousExamples`가 있어도 모델이 복사한다.
+    4. 시기: 사주는 대운·세운 간지를 이름으로 쓰지 않는다. 자미는 엔진의 2026 화기(천기·천이궁) 대신 丙년 화권 천기를 쓴다. 베다는 안타르다샤 기간(2026-09~2028-12)을 쓰지 않는다. 실천표 기간은 거의 "이번 주·이번 달·석 달 안"으로 엔진 시기와 무관하고, 리포트는 12월에 "올해 하반기"를 쓴다.
+    5. 점성: "금성과 화성이 … 목성과 긴장각"(엔진은 금성-목성 트라인·화성-목성 섹스타일)과 근거 없는 "앞으로 1년 동안"이 주장·시기 검증을 통과했다. 점성 각 주장 검증 범위를 넓혀야 한다.
+    6. 가디언 1,894자 < 2,600: 짧은 초안 수락을 하한의 80% 미만이면 1회 더 시도하도록 바꿀지 결정이 필요하다(추가 최대 약 $0.03).
+    7. 모둠·오마카세: $2 상한 안에서는 35장을 돌릴 수 없다. 상한 상향 승인(최악 $4.10) 또는 일부 장만 도는 도구가 필요하다.
+  - 검사: 도구 커밋에서 `npm run check:fast` critical 등급 exit 0(test:node 약 6,645건 실패 0, jest 540 스위트 9,704건 통과·1 건너뜀). 머지 후 `npm run check:pre-push` exit 0.
+  - CI: `e66b8e9b0a`의 PR CI는 05:35Z 확인 때 Risk tier·Critical checks·Build·Typecheck and lint가 성공했고 Static guards는 진행 중이었다. 그 전 커밋 `5e6871288c`(다른 세션)는 Static guards가 30분 타임아웃으로 취소돼 `CI required`가 실패했다(알려진 타임아웃, CI는 바꾸지 않음).
+  - SEO: 영향 없음(스크립트·테스트·문서만, 공개 URL·문구 변경 0).
