@@ -307,7 +307,7 @@ next: "2.1f 묶음별 실호출(영냥이 9묶음 + fortune-chat-consultation �
     - 묶음(같은 프롬프트·파이프라인)과 실행할 상품 1개:
       | 묶음 | 대상 상품 | 실행 1개 | 상태 |
       |---|---|---|---|
-      | live-yeong-saju | 사주 질문 상담 4종 | `saju_mackerel` ask | 대기 |
+      | live-yeong-saju | 사주 질문 상담 4종 | `saju_mackerel` ask | 완료 — 7/7장 · $0.0816(7회) · 7,924자(장마다 목표의 51~94%, minimumChars 0이라 1회에 그대로 전달) · 면책 0 · 성향 먼저 ✓ · 사실 일치(癸 일간·상관격·관성 우세·억부 약·乙巳 대운/丁未 기신) · 결함: 분량 미달, 1·2장 반복 문장 1, '이렇게 하면 도움이 돼' 흐름 약함(0회), 대운·세운 간지 미명시 · `live-yeong-saju\\report-full.md` |
       | live-yeong-ziwei | 자미 질문 상담 4종 | `ziwei_mackerel` ask | 대기 |
       | live-yeong-sukuyo | 숙요 질문 상담 4종 | `sukuyo_mackerel` ask | 대기 |
       | live-yeong-vedic | 베다 질문 상담 4종 | `vedic_mackerel` ask | 대기 |
