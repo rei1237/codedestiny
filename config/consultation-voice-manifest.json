@@ -136,7 +136,7 @@
     "tarot-prompt-maker-master": {"status":"pending","round":"2.4-4"},
     "tarot-prompt-maker-standard": {"status":"pending","round":"2.4-4"},
     "tarot-reunion-reading": {"status":"enforced","narrator":"연이","temperamentFirst":false,"tarot":true,"helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/static-tarot-reunion.json"}]},
-    "tarot-year-fortune": {"status":"pending","round":"2.4-6"},
+    "tarot-year-fortune": {"status":"enforced","narrator":"연이","temperamentFirst":false,"tarot":true,"helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/static-tarot-year.json"}]},
     "tetogen_deep_report": {"status":"pending","round":"2.4-6"},
     "turtleIChing": {"status":"excluded","reason":"registry-only — 결과를 만드는 전달 경로가 없는 별칭·묶음 키"},
     "vedic-ai-consultation": {"status":"pending","round":"2.4-3"},

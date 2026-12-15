@@ -11,6 +11,7 @@ import { getTarotCardByAnyId } from '../../lib/tarot/tarot-cards.mjs';
 import { buildAuraLetter } from '../../worker/yeoni-beauty/aura.js';
 import { buildSajuSectionHtml } from '../../worker/lib/saju-section/report.js';
 import { turtleModule } from '../../apps/toss/canonical/turtle-oracle.mjs';
+import { buildPremiumYearReading, drawPremiumYearCards } from '../../lib/tarot/tarot-year-premium.mjs';
 import { buildAstroCelebSynastry, buildAstroDirectSynastry } from '../../worker/lib/astro-section/synastry.js';
 
 const lines = (value) => String(value || '').split(/\n+/).map((line) => line.trim()).filter(Boolean);
@@ -76,6 +77,29 @@ const spreadReading = (spreadId, cards, questionType, userQuestion) => {
   const raw = interpretTarotReading({ serviceKey: 'tarot-reading', spreadId, questionType, drawnCards: cards, userQuestion });
   return buildLegacyReadingPayload(raw, { spreadId, questionType, drawnCards: cards });
 };
+
+const YEAR_CARDS = drawPremiumYearCards({ seed: 'static-voice', year: 2027 });
+
+// 화면과 같은 순서: 한 해의 열쇠 → 총운 → 열두 달 → 분야 → 마지막 말.
+function tarotYear({ cards = YEAR_CARDS } = {}) {
+  const data = buildPremiumYearReading({ reading: spreadReading('yearly_twelve_card', cards, 'general', ''), year: 2027 });
+  const { annualSummary: summary, annualOverview: overview, mainCardReading: main } = data;
+  return {
+    question: '2027년 나의 한 해는 어떻게 흐를까요?',
+    chapters: [
+      { role: 'answer', title: '올해의 열쇠', paragraphs: [summary.oneLineMessage, summary.summary, summary.coreAdvice] },
+      { role: 'temperament', title: '올해의 핵심 카드', paragraphs: [main.basicMeaning, main.yearAppearance, main.brightSide, main.shadowSide, main.moneyMeaning, main.careerMeaning, main.relationshipMeaning, main.healthMeaning, main.combinationReading.summary, main.combinationReading.advice, main.avoidAttitude, main.bestUse] },
+      { role: 'basis', title: '1년 총운', paragraphs: [overview.overallFlow, summary.overallMood, overview.recurringTheme, overview.cautionPattern, overview.openingPattern, overview.stance] },
+      ...Object.values(data.categoryReadings).map((item) => ({ role: 'analysis', title: item.title, paragraphs: [item.reading, item.caution, item.action] })),
+      { role: 'advice', title: '전환점과 행동', paragraphs: [...data.turningPoints.map((item) => `${item.meaning} ${item.advice}`), ...data.luckyActions] },
+      { role: 'closing', title: '마지막 메시지', paragraphs: Object.values(data.finalMessage) },
+    ],
+    tarot: {
+      cards: data.monthlyReadings.map((month) => ({ name: month.mainCard.nameKo, orientation: month.orientation, position: `${month.month}월`, reading: [month.overall, month.combinationReading.summary, month.triadReading, month.advice, month.flow, month.money, month.work, month.relationship, month.health, month.caution, month.action].join(' ') })),
+      flow: data.yearNarrative.join(' '),
+    },
+  };
+}
 
 function reunion({ cards = drawn(FIVE) } = {}) {
   const reading = spreadReading('reunion_lighthouse_five_card', cards, 'reunion', '헤어진 사람과 다시 만날 수 있을까요?');
@@ -275,6 +299,7 @@ export const STATIC_VOICE_FAMILIES = Object.freeze({
   'tarot-ijik': { narrator: '연이', render: ijik },
   'tarot-crystal': { narrator: '연이', render: crystal },
   'tarot-numerology': { narrator: '연이', render: numerology },
+  'tarot-year': { narrator: '연이', render: tarotYear },
   'tarot-reunion': { narrator: '연이', render: reunion },
   'yeoni-beauty': { narrator: '연이', render: aura },
   'ziwei-compat': { narrator: '무성', render: ziweiCompat },

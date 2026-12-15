@@ -1178,7 +1178,7 @@ function buildMonthDetailHtml(monthly, spreadCards, triadReading, cat) {
     });
   }
   var triadStory = triadReading && triadReading.summary ? String(triadReading.summary || "") : getMonthlySectionText(monthly, "triadReading", "");
-  var triadAdvice = triadReading && triadReading.advice ? String(triadReading.advice || "") : getMonthlySectionText(monthly, "advice", "");
+  var triadAdvice = triadReading && triadReading.advice ? String(triadReading.advice || "") : "";
   var triadParts = Array.isArray(triadReading && triadReading.cardSections) ? triadReading.cardSections : [];
   var triadCardSections = triadParts.length
     ? triadParts.map(function (section) {
@@ -1203,7 +1203,7 @@ function buildMonthDetailHtml(monthly, spreadCards, triadReading, cat) {
       "원인 → 과정 → 결과 흐름",
       triadCardSections +
         '<p class="ty-month-detail-item"><strong>흐름 해석</strong> ' + escapeHtml(triadStory || "원인·전개·결과를 연결해 이번 달의 사건 흐름을 읽습니다.") + '</p>' +
-        '<p class="ty-month-detail-item"><strong>선택 기준</strong> ' + escapeHtml(triadAdvice || getMonthlySectionText(monthly, "advice", mainCard.advice || "")) + '</p>',
+        (triadAdvice ? '<p class="ty-month-detail-item"><strong>선택 기준</strong> ' + escapeHtml(triadAdvice) + '</p>' : ""),
       "ty-month-item--triad"
     ),
     buildMonthNarrativeItem("이달의 조언", '<p class="ty-month-detail-item">' + escapeHtml(getMonthlySectionText(monthly, "advice", mainCard.advice || "")) + '</p>', "ty-month-item--advice"),
@@ -1725,16 +1725,20 @@ function renderTarotYearResult() {
     var summaryEl = byId("tarotYearSummary");
     if (summaryEl) {
       var summaryLines = [];
-      if (Array.isArray(state.consultingHighlights) && state.consultingHighlights.length) {
+      // 총평과 마지막 조언은 제자리가 있으니 여기서 되풀이하지 않는다.
+      var freshHighlights = (Array.isArray(state.consultingHighlights) ? state.consultingHighlights : []).filter(function (line) {
+        return line !== annual.summary && line !== r.summary && line !== r.finalAdvice;
+      });
+      if (freshHighlights.length) {
         summaryLines.push("🔭 올해 먼저 읽히는 천운 신호");
-        summaryLines.push(state.consultingHighlights.map(function (line) { return "• " + line; }).join("\n"));
+        summaryLines.push(freshHighlights.map(function (line) { return "• " + line; }).join("\n"));
         summaryLines.push("");
       }
       if (annual.summary) summaryLines.push(annual.summary);
       if (annual.overallFlow) summaryLines.push(annual.overallFlow);
       summaryLines.push("한 해의 바탕 원소: " + (annual.dominantSuit || "메이저"));
-      summaryLines.push("속도를 낮춰 살필 달: " + (typeof annual.reversedCount === "number" ? annual.reversedCount + "개월" : "0개월"));
-      summaryLines.push("전환점이 드러나는 달: " + (typeof annual.majorCount === "number" ? annual.majorCount + "개월" : "0개월"));
+      if (typeof annual.reversedCount === "number") summaryLines.push("속도를 낮춰 살필 달: " + annual.reversedCount + "개월");
+      if (typeof annual.majorCount === "number") summaryLines.push("전환점이 드러나는 달: " + annual.majorCount + "개월");
       if (annual.bestMonth) summaryLines.push("기회가 또렷한 달: " + (annual.bestMonth.monthLabel || (annual.bestMonth.month + "월")));
       if (annual.cautionMonth) summaryLines.push("조심스럽게 건너갈 달: " + (annual.cautionMonth.monthLabel || (annual.cautionMonth.month + "월")));
       summaryEl.style.display = "block";
