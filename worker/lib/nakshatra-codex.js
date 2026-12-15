@@ -162,9 +162,9 @@ export function assembleNatalCodex({ moonLon, birthUtc, lunar, timeUnknown = fal
   const unified = japaneseSukuyo ? {
     fusionTitle: suk.nameKo + '숙과 ' + attrs.nameKo + ', 나를 읽는 두 시선',
     easternKeywords: suk.keywords || [], crosswalk: null, boundaryNote: null,
-    convergence: '일본 숙요는 구력 생일의 본명숙으로, 베다는 출생 시각의 항성 달 위치로 읽습니다. 각 체계의 근거를 나란히 살펴보세요.',
-    divergence: '달력의 날짜와 천문 좌표는 서로 다른 기준입니다. 두 이름의 차이가 계산 오류나 경계일을 뜻하지는 않습니다.',
-    fusionReading: '성향은 고정된 운명보다 반복되는 선택을 돌아보는 실마리입니다. 마음에 닿는 해석을 실제 생활에서 확인해 보세요.',
+    convergence: suk.nameKo + '숙은 태어난 날의 옛 달력이 불러 준 이름이고, ' + attrs.nameKo + ' 별은 태어난 순간의 달이 앉은 자리예요. 두 이름이 나란히 가리키는 당신은 ' + (suk.keywords || [])[0] + '의 마음으로 ' + attrs.deityKw[0] + '의 길을 걷는 사람이에요.',
+    divergence: '숙요는 사람들 사이에 서 있는 당신을 비추고, 베다는 문을 닫고 혼자 남은 당신을 비춰요. 두 얼굴이 달라 보여도 한 사람의 낮과 밤이에요.',
+    fusionReading: '큰 결정을 앞두면 두 별에게 한 번씩 물어보세요. 낮의 별 ' + suk.nameKo + '숙에게는 누구와 함께할지를, 밤의 별 ' + attrs.nameKo + '에게는 무엇이 남기를 바라는지를 물으면 도움이 돼요. 두 대답이 겹치는 쪽이 당신의 길이에요.',
   } : buildUnifiedView(suk ? suk.index : null, nak.index);
   const natalEvidence = buildNatalEvidence(rawChart, timeUnknown);
 

@@ -70,7 +70,7 @@
     "maya-prompt-generator": {"status":"excluded","reason":"복사용 프롬프트 생성기 — 상담 결과 본문이 아님(감사 문서 10절 제외)"},
     "mbti-animal-compat": {"status":"pending","round":"2.4-6"},
     "nakshatra-ai-consultation": {"status":"pending","round":"2.4-3"},
-    "nakshatra-basic-reading": {"status":"pending","round":"2.4-6"},
+    "nakshatra-basic-reading": {"status":"enforced","narrator":"윤달","helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/static-nakshatra-basic.json"}]},
     "nakshatra-compat": {"status":"enforced","narrator":"윤달","temperamentFirst":false,"helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/static-nakshatra-compat.json"}]},
     "nakshatra-muhurta": {"status":"enforced","narrator":"윤달","temperamentFirst":false,"helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/static-nakshatra-muhurta.json"}]},
     "nakshatra-vvip-codex": {"status":"pending","round":"2.4-6"},

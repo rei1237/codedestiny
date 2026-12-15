@@ -1,5 +1,5 @@
 import { GRAHA_KO, GRAHA_KEYWORDS, SIGN_LORDS, SIGNS_KO, signIndex, houseFromReference, nakshatraInfo } from "./vedic-derived-calculations.js";
-import { getPadaDetail } from "../../constants/nakshatra-attributes.js";
+import { getNakshatraAttributes, getPadaDetail } from "../../constants/nakshatra-attributes.js";
 
 const WORK = {
   Sun: ["판단 기준을 세우고 책임지는 일", "권한과 책임이 함께 주어지는 환경", "모든 결정을 혼자 떠안지 않는 것"],
@@ -41,39 +41,94 @@ export function buildNatalEvidence(raw, timeUnknown) {
     lagna: lagna == null ? null : SIGNS_KO[lagna], houses, planets, timeUnknown: Boolean(timeUnknown) };
 }
 
+const josa = (word, withFinal, withoutFinal) => {
+  const code = String(word).replace(/[^가-힣]+$/u, "").slice(-1).charCodeAt(0);
+  const final = code >= 0xac00 && code <= 0xd7a3 ? (code - 0xac00) % 28 : 0;
+  return word + (final && !(withFinal === "으로" && final === 8) ? withFinal : withoutFinal);
+};
+const HELP = "이렇게 하면 도움이 돼요. ";
+
+// 가나(기질) 셋이 사랑에서 드러나는 모습과, 아르타 넷(삶의 동기)이 고르는 사람.
+const GANA_LOVE = {
+  Deva: "맑고 온화하게 다가가고, 큰소리보다 고운 말에 마음이 열려요",
+  Manushya: "주고받는 온기로 사랑을 확인하고, 말과 행동이 같은 사람 앞에서 마음을 놓아요",
+  Rakshasa: "한번 끌리면 깊고 뜨겁게 들어가고, 미지근한 사이를 견디지 못해요",
+};
+const GANA_LOVE_ACTION = {
+  Deva: "서운한 일이 생기면 사흘을 넘기지 말고, 고마운 일 하나와 함께 짧게 말하세요.",
+  Manushya: "바라는 연락 횟수와 혼자 쉬는 요일을 하나씩 정해 먼저 말하세요.",
+  Rakshasa: "마음이 확 달아오른 날에는 답장을 한 시간 묵혔다가, 가장 다정한 문장만 남겨 보내세요.",
+};
+const MOTIVE_MATE = {
+  Dharma: "같은 뜻을 보고 걷는 사람", Artha: "생활을 차곡차곡 같이 쌓는 사람",
+  Kama: "설렘과 즐거움을 나누는 사람", Moksha: "혼자 있는 시간까지 존중하는 사람",
+};
+// 7하우스 주인이 그리는 짝.
+const LORD_MATE = {
+  Sun: "자기 일에 자부심이 있는 사람", Moon: "말보다 마음을 먼저 살피는 사람", Mars: "결정이 빠르고 숨기는 것이 없는 사람",
+  Mercury: "말이 잘 통하고 장난을 아는 사람", Jupiter: "품이 넓고 배울 점이 있는 사람",
+  Venus: "다정하고 감각이 고운 사람", Saturn: "느리게 다가와도 약속을 지키는 사람",
+};
+const MARRIAGE_ACTION = {
+  Dharma: "둘이 꼭 지킬 약속 하나를 종이에 적어 냉장고에 붙이세요.",
+  Artha: "한 달 생활비와 각자 쓰는 돈을 이번 주말에 숫자로 나누세요.",
+  Kama: "한 달에 하루, 집안일 이야기를 하지 않는 날을 달력에 표시하세요.",
+  Moksha: "집 안에 서로 방해하지 않는 자리와 시간을 하나씩 정하세요.",
+};
+
+/** 다섯 주제를 윤달이 한 번씩만 짚는다. 근거는 본명숙(숙요)과 달의 나크샤트라·하우스(베다)다. */
 export function buildLifeReading(sukuyo, india, evidence) {
-  const strengths = (sukuyo.strengths || []).slice(0, 2).join(" · ");
-  const shadow = (sukuyo.shadows || []).slice(0, 2).join(" · ");
-  const keywords = (sukuyo.keywords || []).slice(0, 3).join(" · ");
+  const [s0 = "버티는 힘", s1 = "살피는 눈"] = sukuyo.strengths || [];
+  const [sh0 = "지나친 열의", sh1 = "조바심"] = sukuyo.shadows || [];
+  const [k0 = "기운", k1 = "흐름"] = sukuyo.keywords || [];
   const lord = india.lord;
   const work = WORK[lord] || WORK.Moon;
+  const graha = GRAHA_KEYWORDS[lord] || GRAHA_KEYWORDS.Moon;
+  const attrs = getNakshatraAttributes(india.index) || {};
+  const [deityName, deityGift = deityName] = String(india.deityRole || "").split(" — ");
+  const star = sukuyo.nameKo + "숙";
   const vedicBase = india.nameKo + " · 지배성 " + india.lordKo;
-  const eastBase = sukuyo.nameKo + "(" + sukuyo.nameHan + ") · " + keywords;
+  const eastBase = sukuyo.nameKo + "(" + sukuyo.nameHan + ") · " + (sukuyo.keywords || []).slice(0, 3).join(" · ");
+  const house = n => evidence?.houses.find(row => row.house === n);
   const houseText = n => {
-    const h = evidence?.houses.find(row => row.house === n);
-    if (!h) return "출생시간이 없어 하우스 해석은 제외했습니다.";
+    const h = house(n);
+    if (!h) return "태어난 시각을 넣으면 " + n + "하우스까지 열려요";
     return n + "하우스 " + h.signKo + " · 지배성 " + h.lordKo
       + (h.planets.length ? " · 자리한 행성 " + h.planets.join(", ") : "");
   };
+  const roomLine = (n, room) => {
+    const h = house(n);
+    if (!h) return "";
+    return " " + room + "인 " + n + "하우스에는 " + josa(h.signKo, "이", "가") + " 걸려 있고, "
+      + (h.planets.length ? josa(h.planets.join("·"), "이", "가") + " 그 안에 들어와 있어요." : "주인 " + josa(h.lordKo, "이", "가") + " 밖에서 그 방을 지켜요.");
+  };
+  const spouse = house(7);
   const topic = (id, title, east, indiaText, action, extra = "") => ({
     id, title, sukuyo: east, vedic: indiaText, action,
     evidence: { sukuyo: eastBase, vedic: [vedicBase, extra].filter(Boolean).join(" / ") },
   });
   return [
-    topic("nature", "타고난 성향", strengths + "은 이 숙의 강점으로 읽습니다. 반면 " + shadow + "의 모습이 반복되는지 함께 살펴보세요.",
-      india.lordKo + "의 상징인 " + (GRAHA_KEYWORDS[lord] || []).join("·") + "을 통해 선택의 동기를 살펴봅니다. " + india.deityRole + "이라는 전통 상징도 함께 읽습니다.",
-      "강점이 도움이 된 장면과 지나쳐 부담이 된 장면을 하나씩 적어 보세요."),
-    topic("wellbeing", "차크라와 몸·마음 돌봄", keywords + "의 기질을 일상에서 쓰고 난 뒤 충분히 회복할 시간을 남겨 보세요.",
-      "차크라는 몸과 마음을 돌아보기 위한 전통적 상징입니다. 아래 일곱 주제는 출생 차트로 측정한 에너지나 건강 상태가 아닙니다.",
-      "지금 마음에 닿는 질문 한 가지를 선택하세요. 불편한 증상이 있다면 이 해석 대신 의료진의 평가를 받으세요."),
-    topic("career", "직업 적성과 일하는 방식", strengths + "을 업무에서 어떤 행동으로 쓰는지 살펴보세요. 직업 이름보다 역할과 협업 방식이 중요합니다.",
-      vedicBase + "의 상징은 " + work[0] + "을 탐색하는 실마리입니다. " + work[1] + "에서 강점을 시험해 보세요.",
-      work[2] + "부터 연습하세요. 실제 경험·기술·여건을 함께 판단하세요.", houseText(10)),
-    topic("love", "연애와 감정 표현", keywords + "의 성향은 친밀해지는 속도와 표현 방식에서도 드러날 수 있습니다. 상대도 같은 속도를 원한다고 가정하지 마세요.",
-      india.ganaKo + " 가나의 기질과 " + india.motiveKo + "의 동기를 나의 관계 욕구를 돌아보는 상징으로 읽습니다. 상대의 속마음을 확정하는 근거는 아닙니다.",
-      "연락 빈도와 혼자 쉬는 시간 중 바라는 것 한 가지를 구체적으로 말해 보세요.", houseText(5)),
-    topic("marriage", "결혼과 함께 사는 생활", "숙요의 " + strengths + "을 함께 사는 생활의 자원으로 쓰되, " + shadow + "이 갈등에서 반복되는지 점검하세요.",
-      "결혼은 한 사람의 별만으로 결정되지 않습니다. 확인된 7하우스와 나밤샤(D9)는 관계를 바라보는 전통적 보조 근거로만 사용합니다.",
-      "돈·집안일·가족과의 거리·갈등 후 회복 방식을 서로 이야기해 보세요. 두 사람의 비교는 별도 궁합에서 제공합니다.", houseText(7)),
+    topic("nature", "타고난 성향",
+      star + "은 " + josa(k0, "과", "와") + " " + k1 + "의 별이에요. " + josa(s0, "이", "가") + " 남보다 먼저 몸에 배어 있고, " + josa(s1, "이", "가") + " 그 힘을 끝까지 받쳐 줘요. 이 힘이 넘치는 날에는 " + josa(sh0, "이", "가") + " 앞장서고 " + josa(sh1, "이", "가") + " 뒤를 따라와요.",
+      "태어난 순간 달은 " + india.nameKo + "에 머물렀어요. " + (attrs.symbol ? "이 별의 그림은 " + attrs.symbol + "이고, " : "") + josa(deityName, "이", "가") + " 그 곁을 지켜요. 별의 주인 " + josa(india.lordKo, "은", "는") + " " + josa(graha[0], "과", "와") + " " + josa(graha[1], "을", "를") + " 당신이 무언가를 고르는 기준으로 세웠어요.",
+      HELP + josa(sh0, "이", "가") + " 올라오면 세 번 숨을 쉬고, 그날 할 일 가운데 " + josa(s1, "이", "가") + " 필요한 하나만 먼저 잡으세요."),
+    topic("wellbeing", "차크라와 몸·마음 돌봄",
+      josa(sh1, "이", "가") + " 잦아진 날은 " + star + "의 달이 쉬고 싶다고 보내는 신호예요. " + josa(k0, "을", "를") + " 온종일 썼으니, 저녁에는 아무것도 이루지 않는 시간이 있어야 다시 차올라요.",
+      "베다의 스승들은 몸과 마음을 발밑부터 정수리까지 일곱 자리로 나누어 돌봤어요. " + josa(deityGift, "을", "를") + " 품고 난 당신은 남을 챙기느라 자기 자리를 비워 두곤 해요. 아래 일곱 질문 가운데 읽다가 멈칫하는 곳이 지금 돌볼 자리예요.",
+      HELP + "멈칫한 질문 하나에 오늘 저녁 한 줄로 답해 보세요. 몸이 아픈 날에는 병원에 먼저 가세요."),
+    topic("career", "직업 적성과 일하는 방식",
+      "일터에서 " + josa(s0, "은", "는") + " 당신의 이름표예요. 처음 맡은 자리에서도 " + josa(s1, "으로", "로") + " 자기 몫을 또렷하게 남겨요. 직함보다 " + josa(k1, "을", "를") + " 맡기는 자리가 당신을 키워요.",
+      josa(india.lordKo, "이", "가") + " 당신 손에 쥐여 준 일은 " + work[0] + "이에요. " + work[1] + "에 놓이면 솜씨가 빠르게 자라요." + roomLine(10, "일의 방"),
+      HELP + josa(work[2], "을", "를") + " 이번 주의 연습으로 삼으세요.", houseText(10)),
+    topic("love", "연애와 감정 표현",
+      "마음이 깊어지면 " + josa(s0, "이", "가") + " 상대를 위해 움직여요. 서운함이 쌓이면 " + josa(sh0, "이", "가") + " 말투에 묻어나고, 정작 하고 싶던 말은 뒤로 숨어요.",
+      india.ganaKo + " 기질을 타고난 사람은 " + (GANA_LOVE[india.gana] || GANA_LOVE.Manushya) + ". 당신이 오래 곁에 두는 이는 " + (MOTIVE_MATE[india.motive] || MOTIVE_MATE.Dharma) + "이에요." + roomLine(5, "설렘의 방"),
+      HELP + (GANA_LOVE_ACTION[india.gana] || GANA_LOVE_ACTION.Manushya), houseText(5)),
+    topic("marriage", "결혼과 함께 사는 생활",
+      "한집에 살면 " + josa(s1, "이", "가") + " 살림의 기둥이 돼요. 다툼이 되풀이되는 날을 들여다보면 그 밑에는 늘 " + josa(sh1, "이", "가") + " 있어요.",
+      spouse
+        ? "짝의 방인 7하우스에는 " + josa(spouse.signKo, "이", "가") + " 걸려 있어요. 그 방의 주인 " + josa(spouse.lordKo, "은", "는") + " " + (LORD_MATE[spouse.lord] || LORD_MATE.Moon) + "을 당신 옆자리에 그려 두었어요." + (spouse.planets.length ? " " + josa(spouse.planets.join("·"), "이", "가") + " 그 방에 들어와 있어, 짝을 만나면 삶의 속도까지 달라져요." : "")
+        : josa(india.motiveKo, "을", "를") + " 품은 별이라, 함께 사는 일에서도 " + (MOTIVE_MATE[india.motive] || MOTIVE_MATE.Dharma) + " 곁에서 가장 편안하게 잠들어요. 태어난 시각을 넣으면 짝의 방까지 열려요.",
+      HELP + (MARRIAGE_ACTION[india.motive] || MARRIAGE_ACTION.Dharma), houseText(7)),
   ];
 }

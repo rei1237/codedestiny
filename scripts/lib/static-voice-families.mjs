@@ -139,7 +139,7 @@ let nakshatraModule;
 const nakshatra = () => (nakshatraModule ||= (async () => {
   const { build } = await import('esbuild');
   const out = await build({
-    stdin: { contents: "export { buildNakshatraMuhurta } from './worker/lib/nakshatra-muhurta.js'; export { assembleNakshatraCompat } from './worker/lib/nakshatra-compat.js'; export { getSukuyoByIndex } from './worker/lib/sukuyo-premium.js';", resolveDir: fileURLToPath(new URL('../../', import.meta.url)) },
+    stdin: { contents: "export { assembleNatalCodex } from './worker/lib/nakshatra-codex.js'; export { buildNakshatraMuhurta } from './worker/lib/nakshatra-muhurta.js'; export { assembleNakshatraCompat } from './worker/lib/nakshatra-compat.js'; export { getSukuyoByIndex } from './worker/lib/sukuyo-premium.js';", resolveDir: fileURLToPath(new URL('../../', import.meta.url)) },
     bundle: true, format: 'esm', platform: 'node', write: false, logLevel: 'silent',
   });
   return import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].contents).toString('base64')}`);
@@ -178,7 +178,26 @@ async function nakshatraCompat({ a = 47, b = 231, genderA = 'female', genderB = 
   };
 }
 
+// 달 황경·상승점·행성만 고정한 가상 출생. 일본 구력 본명숙은 번호로 준다.
+async function nakshatraBasic({ moonLon = 47, mansion = 3, ascendant = 100, timeUnknown = false, planets = { Sun: 12, Mars: 310, Mercury: 25, Jupiter: 95, Venus: 350, Saturn: 280, Rahu: 170, Ketu: 350 } } = {}) {
+  const { assembleNatalCodex, getSukuyoByIndex } = await nakshatra();
+  const codex = assembleNatalCodex({
+    moonLon, birthUtc: new Date('1992-04-17T00:30:00Z'), now: new Date('2026-12-16T03:00:00Z'), timeUnknown,
+    japaneseSukuyo: { ...getSukuyoByIndex(mansion), index: mansion, lunar: { convention: '구력' }, calculationBasis: '구력 생일' },
+    rawChart: { ascendantSidereal: ascendant, planets: { Moon: moonLon, ...planets } },
+  });
+  const { unified, dongyang, india, lifeReading } = codex;
+  return {
+    question: '나는 어떤 별의 사람인가요?',
+    chapters: [
+      ...lifeReading.map((topic, index) => ({ role: index ? 'answer' : 'temperament', title: topic.title, paragraphs: [topic.sukuyo, topic.vedic, topic.action] })),
+      { role: 'detail', title: unified.fusionTitle, paragraphs: [dongyang.easternExpert, india.indianExpert, unified.convergence, unified.divergence, unified.fusionReading].filter(Boolean) },
+    ],
+  };
+}
+
 export const STATIC_VOICE_FAMILIES = Object.freeze({
+  'nakshatra-basic': { narrator: '윤달', render: nakshatraBasic },
   'nakshatra-muhurta': { narrator: '윤달', render: muhurta },
   'nakshatra-compat': { narrator: '윤달', render: nakshatraCompat },
   'tarot-ijik': { narrator: '연이', render: ijik },
