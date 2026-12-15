@@ -2490,7 +2490,7 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
                       />
                     </div>
                   )}
-                  <header className="mb-6 flex items-start gap-3">
+                  <header className="mb-6 flex flex-wrap items-start gap-3">
                     <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[var(--ls-surface-sunken)] text-[var(--ls-accent)] ring-1 ring-[var(--ls-line)]">
                       <activeStep.Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
@@ -2503,8 +2503,11 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
                       </h2>
                       <p className="mt-1.5 text-sm leading-6 text-[var(--ls-text-muted)]">{copy.stepHelper[activeStep.id]}</p>
                     </div>
+                    {/* 저장 프로필 카드는 제목 옆이 아니라 아랫줄 전체 폭에 둔다 — 옆에 두면 제목 칸이 한 글자 폭으로 눌린다. */}
                     {activeStep.id === "me" && (
-                      <SavedBirthProfilePicker calendarMode="lunar" onSelect={loadFormFromProfileCard} />
+                      <div className="w-full">
+                        <SavedBirthProfilePicker calendarMode="lunar" onSelect={loadFormFromProfileCard} />
+                      </div>
                     )}
                   </header>
 
