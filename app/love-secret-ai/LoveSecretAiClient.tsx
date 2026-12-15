@@ -48,6 +48,8 @@ import CraftedProductDisclosure from "@/app/components/CraftedProductDisclosure"
 import ReviewProof from "@/app/components/ReviewProof";
 import { PAID_DELIVERY_PROMISE } from "@/lib/records/delivery-promise";
 import ProductMasterStrip from "@/app/components/ProductMasterStrip";
+import { PurchasePriceLine, PurchaseSummary } from "@/app/components/purchase-flow/PurchaseFacts";
+import { storyBenefits } from "@/lib/brand/consultation-stories.mjs";
 import { MasterProfileGroup } from "@/components/fortune/MasterProfile";
 import { masterProfiles, productMasters } from "@/components/fortune/master-profiles";
 import GenerationProgress, { GENERATION_ARCHIVE_STATUS_LABEL, GENERATION_TIME_LONG, GENERATION_TIME_VARIES, LEAVE_SAFE_NOTICE } from "@/components/fortune/GenerationProgress";
@@ -2444,10 +2446,13 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
         <LoveSecretHero showWebPrice={paymentSurface !== "toss"} onStart={focusFirstStepField} busy={busy} mastersHref={!busy && !resultUrl ? `#${LOVE_MASTERS_ANCHOR_ID}` : undefined} />
 
         {/* 생성 중에는 레일을 숨긴다. 진행은 아래 GenerationProgress 가 실제 완성 수로만 말한다. */}
+        {/* D5(카피 덱 #19): 첫 입력 위에서 가격과 이용권 차감을 먼저 보인다. 결제 직전에 처음 보면 이탈한다. 한국어 웹 화면만. */}
+        {!busy && paymentSurface !== "toss" && !resultUrl && copy === LOVE_SECRET_CLIENT_COPY.ko && <PurchasePriceLine featureKey="love-secret-ai-consultation" />}
         {!busy && (
           <LoveSecretProgressRail
             label={copy.stepLabelFormat(step + 1, copy.stepTitle[activeStep.id])}
             percent={stepPercent}
+            next={copy === LOVE_SECRET_CLIENT_COPY.ko ? (step < LAST_STEP ? `다음 · ${copy.stepTitle[STEPS[step + 1].id]}` : "마지막 단계 · 확인하고 시작해요") : undefined}
           />
         )}
 
@@ -2481,7 +2486,8 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
                 />
               ) : (
                 <>
-                  {paymentSurface !== "toss" && !resultUrl && (
+                  {/* 한국어 웹은 단계 레일 위 가격 한 줄(PurchasePriceLine)이 이 자리를 맡는다. */}
+                  {paymentSurface !== "toss" && !resultUrl && copy !== LOVE_SECRET_CLIENT_COPY.ko && (
                     <div className="-mt-1 mb-3 flex justify-end" data-ls-step-price="">
                       <PriceBadge
                         featureKey="love-secret-ai-consultation"
@@ -2561,7 +2567,7 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
                         disabled={busy}
                         onChange={(field, value) => setPersonField("partnerInfo", field, value)}
                       />
-                      <LoveSecretReadyCard form={form} topic={selectedTopic} />
+                      <LoveSecretReadyCard form={form} topic={selectedTopic} purchase={paymentSurface !== "toss" && copy === LOVE_SECRET_CLIENT_COPY.ko} />
                     </div>
                   )}
                 </>
@@ -2697,7 +2703,7 @@ function LoveSecretHero({ onStart, busy, mastersHref, showWebPrice }: { showWebP
   );
 }
 
-function LoveSecretProgressRail({ label, percent }: { label: string; percent: number }) {
+function LoveSecretProgressRail({ label, percent, next }: { label: string; percent: number; next?: string }) {
   const copy = useLoveSecretClientCopy();
   return (
     <div className="rounded-2xl border border-[var(--ls-line)] bg-[var(--ls-surface)] px-4 py-3">
@@ -2712,6 +2718,8 @@ function LoveSecretProgressRail({ label, percent }: { label: string; percent: nu
           style={{ "--ls-progress": percent / 100 } as CSSProperties}
         />
       </div>
+      {/* 지금 단계와 다음 단계를 같은 레일에서 말한다(새 단계 표시를 덧붙이지 않는다). */}
+      {next && <p className="mt-2 text-[13px] font-semibold text-[var(--ls-text-muted)]" data-ls-step-next="">{next}</p>}
       <span className="sr-only">{copy.progressFormSrLabel} {percent}%</span>
     </div>
   );
@@ -2935,7 +2943,7 @@ function LoveSecretTopicSelector({
   );
 }
 
-function LoveSecretReadyCard({ form, topic }: { form: ConsultationForm; topic: string }) {
+function LoveSecretReadyCard({ form, topic, purchase = false }: { form: ConsultationForm; topic: string; purchase?: boolean }) {
   const copy = useLoveSecretClientCopy();
   const mySummary = [
     form.myInfo.name || copy.meNameFallback,
@@ -2945,6 +2953,19 @@ function LoveSecretReadyCard({ form, topic }: { form: ConsultationForm; topic: s
   const partnerSummary = hasPartnerInfo(form.partnerInfo)
     ? [form.partnerInfo.name || copy.partnerNameFallback, form.partnerInfo.birthDate || copy.birthDateMissing, form.partnerInfo.birthTimeUnknown ? copy.birthTimeUnknownLabel : form.partnerInfo.birthTime || copy.birthTimeMissing].join(" · ")
     : copy.noPartnerInfoSummary;
+
+  // D5(카피 덱 #20): 한국어 웹은 결제 전에 무엇을 사는지(상담·읽어 주는 사람·입력·받는 것·가격·보관)를 한 장으로 확인한다.
+  if (purchase) {
+    return (
+      <PurchaseSummary
+        featureKey="love-secret-ai-consultation"
+        service="연애 비책"
+        readers={productMasters.love.map((master) => master.name)}
+        receives={storyBenefits["love-secret"]}
+        before={[{ label: copy.myInfoLabel, value: mySummary }, { label: copy.partnerInfoLabel, value: partnerSummary }, { label: copy.consultStyleLabel, value: topic }]}
+      />
+    );
+  }
 
   return (
     <section className="rounded-3xl border border-[var(--ls-gold)] bg-[var(--ls-surface-sunken)] p-5">
