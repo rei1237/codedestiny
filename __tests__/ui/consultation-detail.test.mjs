@@ -153,7 +153,8 @@ test('detail themes only point at existing fixed tokens, and every other story k
  const page=readFileSync('app/consultations/[slug]/page.tsx','utf8');
  assert.match(page,/id="story"/,'shelf links to #story keep working');
  assert.match(page,/robots:\{index:false,follow:false\}/);
- assert.match(page,/resolveServerFeaturePricing/);
+ assert.ok(page.includes('consultationPriceFacts(service.featureKey)'),'detail reads the shared price helper');
+ assert.ok(readFileSync('lib/payment/consultation-price-facts.ts','utf8').includes('resolveServerFeaturePricing({ featureKey })'),'which reads the payment registry');
 });
 
 // FAQ 상자 테두리(2026-12-15): 강한 선 토큰을 카드색에 80% 섞은 색이 카드(안)·종이(밖) 양쪽에 3:1 이상이어야 한다.
