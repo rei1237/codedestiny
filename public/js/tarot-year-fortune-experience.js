@@ -1734,7 +1734,8 @@ function renderTarotYearResult() {
         summaryLines.push(freshHighlights.map(function (line) { return "• " + line; }).join("\n"));
         summaryLines.push("");
       }
-      if (annual.summary) summaryLines.push(annual.summary);
+      // 총평은 맨 위 상자에 이미 있다. 그 자리가 없는 옛 화면에서만 여기 싣는다.
+      if (annual.summary && !byId("tarotYearPremiumTop")) summaryLines.push(annual.summary);
       if (annual.overallFlow) summaryLines.push(annual.overallFlow);
       summaryLines.push("한 해의 바탕 원소: " + (annual.dominantSuit || "메이저"));
       if (typeof annual.reversedCount === "number") summaryLines.push("거꾸로 선 카드: " + annual.reversedCount + "장");

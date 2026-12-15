@@ -46,7 +46,6 @@ const josa = (word, withFinal, withoutFinal) => {
   const final = code >= 0xac00 && code <= 0xd7a3 ? (code - 0xac00) % 28 : 0;
   return word + (final && !(withFinal === "으로" && final === 8) ? withFinal : withoutFinal);
 };
-const HELP = "이렇게 하면 도움이 돼요. ";
 
 // 가나(기질) 셋이 사랑에서 드러나는 모습과, 아르타 넷(삶의 동기)이 고르는 사람.
 const GANA_LOVE = {
@@ -111,24 +110,24 @@ export function buildLifeReading(sukuyo, india, evidence) {
     topic("nature", "타고난 성향",
       star + "은 " + josa(k0, "과", "와") + " " + k1 + "의 별이에요. " + josa(s0, "이", "가") + " 남보다 먼저 몸에 배어 있고, " + josa(s1, "이", "가") + " 그 힘을 끝까지 받쳐 줘요. 이 힘이 넘치는 날에는 " + josa(sh0, "이", "가") + " 앞장서고 " + josa(sh1, "이", "가") + " 뒤를 따라와요.",
       "태어난 순간 달은 " + india.nameKo + "에 머물렀어요. " + (attrs.symbol ? "이 별의 그림은 " + attrs.symbol + "이고, " : "") + josa(deityName, "이", "가") + " 그 곁을 지켜요. 별의 주인 " + josa(india.lordKo, "은", "는") + " " + josa(graha[0], "과", "와") + " " + josa(graha[1], "을", "를") + " 당신이 무언가를 고르는 기준으로 세웠어요.",
-      HELP + josa(sh0, "이", "가") + " 올라오면 세 번 숨을 쉬고, 그날 할 일 가운데 " + josa(s1, "이", "가") + " 필요한 하나만 먼저 잡으세요."),
+      "숨을 먼저 고르면 도움이 돼요. " + josa(sh0, "이", "가") + " 올라오면 세 번 숨을 쉬고, 그날 할 일 가운데 " + josa(s1, "이", "가") + " 필요한 하나만 먼저 잡으세요."),
     topic("wellbeing", "차크라와 몸·마음 돌봄",
       josa(sh1, "이", "가") + " 잦아진 날은 " + star + "의 달이 쉬고 싶다고 보내는 신호예요. " + josa(k0, "을", "를") + " 온종일 썼으니, 저녁에는 아무것도 이루지 않는 시간이 있어야 다시 차올라요.",
       "베다의 스승들은 몸과 마음을 발밑부터 정수리까지 일곱 자리로 나누어 돌봤어요. " + josa(deityGift, "을", "를") + " 품고 난 당신은 남을 챙기느라 자기 자리를 비워 두곤 해요. 아래 일곱 질문 가운데 읽다가 멈칫하는 곳이 지금 돌볼 자리예요.",
-      HELP + "멈칫한 질문 하나에 오늘 저녁 한 줄로 답해 보세요. 몸이 아픈 날에는 병원에 먼저 가세요."),
+      "하루를 한 줄로 닫으면 도움이 돼요. " + "멈칫한 질문 하나에 오늘 저녁 한 줄로 답해 보세요. 몸이 아픈 날에는 병원에 먼저 가세요."),
     topic("career", "직업 적성과 일하는 방식",
       "일터에서 " + josa(s0, "은", "는") + " 당신의 이름표예요. 처음 맡은 자리에서도 " + josa(s1, "으로", "로") + " 자기 몫을 또렷하게 남겨요. 직함보다 " + josa(k1, "을", "를") + " 맡기는 자리가 당신을 키워요.",
       josa(india.lordKo, "이", "가") + " 당신 손에 쥐여 준 일은 " + work[0] + "이에요. " + work[1] + "에 놓이면 솜씨가 빠르게 자라요." + roomLine(10, "일의 방"),
-      HELP + josa(work[2], "을", "를") + " 이번 주의 연습으로 삼으세요.", houseText(10)),
+      "하나를 골라 깊이 익히면 도움이 돼요. " + josa(work[2], "을", "를") + " 이번 주의 연습으로 삼으세요.", houseText(10)),
     topic("love", "연애와 감정 표현",
       "마음이 깊어지면 " + josa(s0, "이", "가") + " 상대를 위해 움직여요. 서운함이 쌓이면 " + josa(sh0, "이", "가") + " 말투에 묻어나고, 정작 하고 싶던 말은 뒤로 숨어요.",
       india.ganaKo + " 기질을 타고난 사람은 " + (GANA_LOVE[india.gana] || GANA_LOVE.Manushya) + ". 당신이 오래 곁에 두는 이는 " + (MOTIVE_MATE[india.motive] || MOTIVE_MATE.Dharma) + "이에요." + roomLine(5, "설렘의 방"),
-      HELP + (GANA_LOVE_ACTION[india.gana] || GANA_LOVE_ACTION.Manushya), houseText(5)),
+      "마음을 말로 옮기면 도움이 돼요. " + (GANA_LOVE_ACTION[india.gana] || GANA_LOVE_ACTION.Manushya), houseText(5)),
     topic("marriage", "결혼과 함께 사는 생활",
       "한집에 살면 " + josa(s1, "이", "가") + " 살림의 기둥이 돼요. 다툼이 되풀이되는 날을 들여다보면 그 밑에는 늘 " + josa(sh1, "이", "가") + " 있어요.",
       spouse
         ? "짝의 방인 7하우스에는 " + josa(spouse.signKo, "이", "가") + " 걸려 있어요. 그 방의 주인 " + josa(spouse.lordKo, "은", "는") + " " + (LORD_MATE[spouse.lord] || LORD_MATE.Moon) + "을 당신 옆자리에 그려 두었어요." + (spouse.planets.length ? " " + josa(spouse.planets.join("·"), "이", "가") + " 그 방에 들어와 있어, 짝을 만나면 삶의 속도까지 달라져요." : "")
         : josa(india.motiveKo, "을", "를") + " 품은 별이라, 함께 사는 일에서도 " + (MOTIVE_MATE[india.motive] || MOTIVE_MATE.Dharma) + " 곁에서 가장 편안하게 잠들어요. 태어난 시각을 넣으면 짝의 방까지 열려요.",
-      HELP + (MARRIAGE_ACTION[india.motive] || MARRIAGE_ACTION.Dharma), houseText(7)),
+      "둘만의 규칙을 눈에 보이게 두면 도움이 돼요. " + (MARRIAGE_ACTION[india.motive] || MARRIAGE_ACTION.Dharma), houseText(7)),
   ];
 }
