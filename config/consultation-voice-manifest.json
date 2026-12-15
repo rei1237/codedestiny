@@ -59,7 +59,7 @@
     "heukwol-warning-consultation": {"status":"enforced","narrator":"흑월","coNarrators":["연이","네오"],"leadRoles":["verdict"],"samples":[{"type":"fixture","path":"lib/consultation/samples/heukwol.json"}]},
     "human-design-chart": {"status":"excluded","reason":"과거 상품 — 신규 판매 없음, 저장 원본 재열람만 유지"},
     "human-design-report": {"status":"pending","round":"2.4-5"},
-    "ifa-oracle": {"status":"pending","round":"2.4-6"},
+    "ifa-oracle": {"status":"enforced","narrator":"윤달","temperamentFirst":false,"helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/static-ifa-oracle.json"}]},
     "karma-destiny-ai-consultation": {"status":"pending","round":"2.4-3"},
     "life-book-ai-consultation": {"status":"pending","round":"2.4-2"},
     "life-fortune-ai-consultation": {"status":"pending","round":"2.4-2"},

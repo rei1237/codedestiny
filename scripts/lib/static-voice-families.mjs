@@ -230,7 +230,21 @@ function rune(count, { runes = RUNES } = {}) {
   };
 }
 
+// '[제목]' 줄로 나뉜 신탁 글을 장으로 옮긴다.
+const bracketChapters = (text, intro, roles = {}) => String(text).split(/\n(?=\[)/).map((block, index) => {
+  const [head, ...rest] = lines(block);
+  const titled = /^\[(.+)\]$/.exec(head);
+  return { role: index ? roles[titled?.[1]] || 'detail' : 'answer', title: titled?.[1] || intro, paragraphs: titled ? rest : [head, ...rest] };
+});
+
+function ifa({ left = 4, right = 9, category = 'love' } = {}) {
+  const engine = runSlice('public/ifa-oracle.html', ['const O = [', 'async function cast(){'], ['getInterp', 'CATEGORY_META', 'setBits:(value)=>{bits=value}']);
+  engine.setBits([left, right].flatMap((pillar) => [0, 1, 2, 3].map((i) => (pillar >> i) & 1)));
+  return { question: '이 사람과의 관계는 어디로 가나요?', chapters: bracketChapters(engine.getInterp(left, right, category), '이파의 신탁') };
+}
+
 export const STATIC_VOICE_FAMILIES = Object.freeze({
+  'ifa-oracle': { narrator: '윤달', render: ifa },
   'rune-single': { narrator: '윤달', render: (input) => rune(1, input) },
   'rune-triad': { narrator: '윤달', render: (input) => rune(3, input) },
   'rune-deep': { narrator: '윤달', render: (input) => rune(5, input) },
