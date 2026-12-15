@@ -11977,7 +11977,7 @@ function renderAstroInsightLegacyNeon() {
       +'.astro-syn-score-card{background:rgba(2,6,23,.7);border:1px solid rgba(125,211,252,.18);border-radius:12px;padding:13px;text-align:center;min-width:84px;}'
       +'.astro-syn-score-label{font-size:13px;color:#a5b4fc;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;}'
       +'.astro-syn-score-val{font-size:34px;font-weight:900;line-height:1;}'
-      +'.astro-syn-score-unit{font-size:13px;color:#64748b;margin-top:2px;}'
+      +'.astro-syn-score-unit{font-size:13px;color:#a8b5c8;margin-top:2px;}'
       +'.astro-syn-summary{display:flex;flex-direction:column;gap:6px;}'
       +'.astro-syn-type{font-size:13px;color:#e2e8f0;line-height:1.5;font-weight:700;}'
       +'.astro-syn-sign-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:3px;}'
