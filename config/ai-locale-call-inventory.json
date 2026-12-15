@@ -193,12 +193,12 @@
     "file": "scripts/heukwol-v3-golden.mjs",
     "matches": [
       {
-        "line": 31,
+        "line": 34,
         "kind": "provider-url",
         "symbol": "direct REST"
       },
       {
-        "line": 393,
+        "line": 464,
         "kind": "call",
         "symbol": "callGeminiJsonWithRetry"
       }
@@ -253,7 +253,7 @@
     "file": "scripts/neo-education-golden.mjs",
     "matches": [
       {
-        "line": 35,
+        "line": 39,
         "kind": "provider-url",
         "symbol": "direct REST"
       }
@@ -303,7 +303,7 @@
     "file": "scripts/yeongnyangi-question-golden.mjs",
     "matches": [
       {
-        "line": 216,
+        "line": 217,
         "kind": "provider-url",
         "symbol": "direct REST"
       }
@@ -463,12 +463,17 @@
         "symbol": "./structured-consultation.js"
       },
       {
-        "line": 336,
+        "line": 338,
         "kind": "call",
         "symbol": "generate"
       },
       {
-        "line": 631,
+        "line": 655,
+        "kind": "call",
+        "symbol": "generate"
+      },
+      {
+        "line": 657,
         "kind": "call",
         "symbol": "generate"
       }
@@ -493,7 +498,7 @@
         "symbol": "./gemini.js"
       },
       {
-        "line": 85,
+        "line": 86,
         "kind": "call",
         "symbol": "callGeminiText"
       }
@@ -653,7 +658,7 @@
         "symbol": "./gemini.js"
       },
       {
-        "line": 106,
+        "line": 110,
         "kind": "call",
         "symbol": "callGeminiText"
       }
@@ -1273,27 +1278,27 @@
     "file": "worker/yeongnyangi/providers/code-destiny.ts",
     "matches": [
       {
-        "line": 5,
+        "line": 6,
         "kind": "import-or-injected-call",
         "symbol": "../../lib/gemini.js"
       },
       {
-        "line": 6,
+        "line": 7,
         "kind": "import-or-injected-call",
         "symbol": "../../../lib/gemini-model-policy.js"
       },
       {
-        "line": 7,
+        "line": 8,
         "kind": "import-or-injected-call",
         "symbol": "../../../lib/gemini-provider-errors.mjs"
       },
       {
-        "line": 54,
+        "line": 71,
         "kind": "call",
         "symbol": "callGeminiText"
       },
       {
-        "line": 90,
+        "line": 107,
         "kind": "call",
         "symbol": "callGeminiText"
       }
@@ -1308,7 +1313,7 @@
         "symbol": "../lib/gemini.js"
       },
       {
-        "line": 157,
+        "line": 173,
         "kind": "call",
         "symbol": "callGeminiText"
       }
