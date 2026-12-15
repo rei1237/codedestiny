@@ -16,9 +16,9 @@ const outIndex=args.indexOf('--out');
 const OUT=outIndex>=0?args[outIndex+1]:'';
 if(outIndex>=0&&!OUT)throw new Error('--out 다음에 폴더 경로가 필요하다');
 
-const built=await build({stdin:{contents:"export {scrubChapterVoice} from './worker/yeongnyangi/fortune/voice-scrub';export {correctPracticePlan} from './worker/yeongnyangi/fortune/practice-plan';",resolveDir:process.cwd(),loader:'ts'},
+const built=await build({stdin:{contents:"export {scrubChapterVoice} from './worker/yeongnyangi/fortune/voice-scrub';export {correctPracticePlan} from './worker/yeongnyangi/fortune/practice-plan';export {supplementCounselHelp} from './worker/yeongnyangi/fortune/counsel-help';export {READING_DEPTH_VERSION} from './worker/yeongnyangi/fortune/reading-depth';",resolveDir:process.cwd(),loader:'ts'},
  bundle:true,platform:'node',format:'esm',write:false,logLevel:'error'});
-const {scrubChapterVoice,correctPracticePlan}=await import('data:text/javascript;base64,'+Buffer.from(built.outputFiles[0].text).toString('base64'));
+const {scrubChapterVoice,correctPracticePlan,supplementCounselHelp,READING_DEPTH_VERSION}=await import('data:text/javascript;base64,'+Buffer.from(built.outputFiles[0].text).toString('base64'));
 
 const NOTE='가상 입력으로 만든 mock 표본이다(실고객 결과·LLM 실호출 아님). 원문에 섞은 면책 문장은 voice-scrub 가 지웠다.';
 // 각 표본: 장마다 [role, title, paragraphs(원문)], 실천 블록 데이터, 타로면 카드·흐름.
@@ -48,7 +48,8 @@ const FAMILIES={
    '각숙은 즐거움을 나누는 데서 힘을 얻어서, 모임에서 분위기가 가라앉으면 네가 먼저 농담을 꺼내 살리는 일이 많지.']],
   ['counsel','약점과 고칠 점',[
    '그 재주가 과해지면 모두에게 맞춰 주느라 정작 네 기분은 뒤로 밀려. 그래서 집에 오면 이유 없이 지치는 거야.',
-   '이렇게 하면 도움이 돼. 약속을 잡기 전에 이번 주에 쓸 수 있는 저녁을 먼저 두 개만 정해 두고, 나머지는 너를 위해 비워 둬.']],
+   // 2.1g: 모델이 흔히 내는 꼴 그대로 도움 문구 없이 행동만 쓴 장. supplementCounselHelp 가 "이렇게 하면 도움이 돼"로 잇는다.
+   '약속을 잡기 전에 이번 주에 쓸 수 있는 저녁을 먼저 두 개만 정해 두고, 나머지는 너를 위해 비워 둬.']],
  ],practice:{strengths:[{label:'말을 트는 재주',score:85,note:'본명숙 각숙.'}],improvements:[{label:'내 기분 챙기기',score:41,help:'주 2회만 약속 잡기.'}],actionPlan:[{period:'이번 주',action:'약속 가능한 저녁 두 개만 정하기',why:'맞춰 주느라 지치는 패턴을 끊어 줘.'}]}},
  'yeongnyangi-vedic':{narrator:'영냥이',question:'요즘 왜 이렇게 마음이 붕 떠 있을까?',chapters:[
   ['temperament','타고난 성향 — 사자 라그나와 로히니의 달',[
@@ -102,14 +103,18 @@ function practiceOf(id,practice){
  return out.data||undefined;
 }
 const report=[];
+const THEMES={'yeongnyangi-saju':'career','yeongnyangi-ziwei':'career','yeongnyangi-sukuyo':'relations','yeongnyangi-astrology':'love','yeongnyangi-tarot':'love','yeongnyangi-fusion':'wealth','yeongnyangi-chat-question':'love'};
 function scrubChapters(id,rows,facts=[]){
  const previous=[];
  return rows.map(([role,title,paragraphs],index)=>{
   const body={summary:'',analysis:[],example:'',advice:'',highlights:[],sources:[],persona:'',topics:[],blocks:[{id:role,title,paragraphs}]};
   const out=scrubChapterVoice(body,{previous,facts});
-  previous.push(out.body);
-  report.push({id,chapter:index,removed:out.removed,kept:out.kept,raw:paragraphs,clean:out.body.blocks[0].paragraphs});
-  return {id:`${role}-${index+1}`,role,title,paragraphs:out.body.blocks[0].paragraphs};
+  // 2.1g: the same weakness → help join a delivered chapter gets (counsel-help.ts).
+  const persona=FAMILIES[id]?.narrator==='연이'?'yeoni':undefined;
+  const help=supplementCounselHelp(out.body,{locale:'ko',persona,chapter:{id:role,title,part:title,theme:THEMES[id]||'self',ordinal:index,depthVersion:READING_DEPTH_VERSION},analysis:{contexts:{}},previous});
+  previous.push(help.body);
+  report.push({id,chapter:index,removed:out.removed,kept:out.kept,help:help.added,raw:paragraphs,clean:help.body.blocks[0].paragraphs});
+  return {id:`${role}-${index+1}`,role,title,paragraphs:help.body.blocks[0].paragraphs};
  });
 }
 const samples={};
@@ -135,5 +140,5 @@ if(OUT){
  fs.writeFileSync(path.join(OUT,'rehearsal-mock.json'),JSON.stringify({label:'MOCK — LLM 실호출 없음',samples,corrections:report},null,1));
 }
 const removed=report.reduce((n,row)=>n+row.removed,0);
-console.log(JSON.stringify({samples:Object.keys(samples).length,chapters:report.length,disclaimersRemoved:removed,kept:report.reduce((n,row)=>n+row.kept,0),written:WRITE,stale}));
+console.log(JSON.stringify({samples:Object.keys(samples).length,chapters:report.length,disclaimersRemoved:removed,kept:report.reduce((n,row)=>n+row.kept,0),helpJoined:report.reduce((n,row)=>n+(row.help?row.help.lead+row.help.sentence:0),0),written:WRITE,stale}));
 if(!WRITE&&stale)process.exit(1);

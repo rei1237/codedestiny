@@ -47,8 +47,10 @@ test('the opening temperament chapter quotes the engine facts it left out, once,
  assert.equal(out.body.blocks[0].paragraphs[0],'너는 조용히 오래 버티는 사람이야. 네 원국의 중심인 일간은 계수(癸水)이고, 태어난 달의 기운인 월령은 인월(寅月)이야. 명궁의 주성은 자미·천부야.');
  assert.deepEqual(m.supplementTemperamentFacts(out.body,{locale:'ko',chapter,analysis}).added,[]);
  assert.deepEqual(m.supplementTemperamentFacts(body('계수 일간이라 물처럼 스며들어. 명궁 자미가 중심을 잡아.'),{locale:'ko',chapter,analysis}).added,[]);
- assert.equal(m.supplementTemperamentFacts(body('나는 바람 같은 사람.'),{locale:'ko',chapter:{...chapter,systems:['astrology']},analysis,persona:'yeoni'}).body.blocks[0].paragraphs[0],
-  '나는 바람 같은 사람. 태양은 물병자리, 달은 물고기자리, 상승점은 쌍둥이자리예요.');
+ // 2.1g: a 연이·네오 order stores no speech level, so the added line takes the one its chapter is written in (합니다체 by default).
+ for(const [text,ending] of [['바람처럼 움직이는 분입니다.','입니다.'],['바람처럼 움직이는 분이에요.','예요.'],['나는 바람 같은 사람.','입니다.']])
+  assert.equal(m.supplementTemperamentFacts({...body(text),blocks:[{id:'nature',title:'기질',paragraphs:[text]}]},{locale:'ko',chapter:{...chapter,systems:['astrology']},analysis,persona:'yeoni'}).body.blocks[0].paragraphs[0],
+   `${text} 태양은 물병자리, 달은 물고기자리, 상승점은 쌍둥이자리${ending}`);
  for(const other of [{locale:'en',chapter,analysis},{locale:'ko',chapter:{...chapter,ordinal:1},analysis},{locale:'ko',chapter,analysis:{...analysis,consultation:{questionSky:{}}}},{locale:'ko',chapter:{...chapter,supplementVersion:undefined},analysis},{locale:'ko',chapter:{...chapter,factSelectors:{saju:['fiveElements'],ziwei:['bureau']}},analysis}])
   assert.deepEqual(m.supplementTemperamentFacts(body('너는 조용한 사람이야.'),other).added,[]);
 });

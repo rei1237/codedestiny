@@ -415,7 +415,7 @@ test('length targets reach the prompt; a short first draft is rewritten once and
   assert.ok(sum(0) >= report.NEO_EDUCATION_TARGET_CHARS[0] && sum(1) <= report.NEO_EDUCATION_TARGET_CHARS[1]);
   const request = buildNeoEducationGenerationRequest({ snapshot, intake }, [], 'chart');
   const plan = JSON.parse(request.domainRules).fieldPlan.find(item => item.field === 'birthChartSummary');
-  assert.deepEqual([plan.paragraphs, plan.chars, plan.paragraphChars], ['5~6문단', '1700~2100자', '문단마다 340~350자·4문장 이상']);
+  assert.deepEqual([plan.paragraphs, plan.chars, plan.paragraphChars], ['7~8문단', '1700~2100자', '문단마다 240~260자·4문장 이상']);
   assert.ok(!/문단을 짧게/.test(request.system));
   // Each part's target upper bound + JSON keys/references (~50%) must fit before the provider adds its thinking budget.
   for (const part of report.NEO_EDUCATION_GENERATION_PARTS) {
@@ -781,4 +781,19 @@ test('v4 view: the yearly flow and the practice plan are tables, the career tip 
   assert.deepEqual(appendix.figures.map(figure => figure.kind), ['grid', 'grid', 'grid', 'list']);
   const sources = appendix.figures.at(-1).items;
   assert.ok(sources.length > 0 && sources.every(item => item.includes('https://')), 'printed sources keep their links (saved v3 PDFs print them too)');
+});
+test('v4 keeps the summary opener once, in the first chapter, and drops the repeats that read as a template', async () => {
+  const n = goodNarrative();
+  assert.match(n.masterIntroduction[0].content, /^한마디로 이 아이는/);
+  const guide = n.parentingGuide[0].content;
+  n.parentingGuide[0].content = `한마디로 말하면, ${guide}`;
+  n.letterFromNeo[0].content = `${n.letterFromNeo[0].content} 한마디로 이 아이는 끝까지 해내는 아이입니다.`;
+  n.growthRoadmap[0].content = `${n.growthRoadmap[0].content} 이 시기를 한마디로 정리하면 다지는 때입니다.`;
+  const generated = await generateNeoEducationReport({}, { snapshot, intake, requestId: 'v4-opener' }, { provider: mock([...allParts(n), safeReview()]) });
+  assert.ok(generated.generation.corrections.includes('opener-deduplicated'));
+  assert.equal(generated.report.masterIntroduction[0].content, n.masterIntroduction[0].content, 'the first use stays');
+  assert.equal(generated.report.parentingGuide[0].content, guide);
+  assert.ok(generated.report.letterFromNeo[0].content.includes(' 이 아이는 끝까지 해내는 아이입니다.'));
+  assert.ok(!generated.report.letterFromNeo[0].content.includes('한마디로'));
+  assert.ok(generated.report.growthRoadmap[0].content.includes('이 시기를 한마디로 정리하면'), 'a mid-sentence use is not an opener');
 });

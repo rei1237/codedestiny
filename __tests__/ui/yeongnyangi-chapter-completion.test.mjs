@@ -139,7 +139,7 @@ test('recovery plan preserves legacy delivered content and fails closed on payme
  assert.equal(JSON.stringify(row),before);
 });
 
-test('a summary restating an earlier chapter is caught, replaced by the chapter\'s own opening, and falls back to that opening when nothing new is left',()=>{
+test('a summary restating an earlier chapter is caught, replaced by a sentence from the middle of the chapter, and falls back to its opening when nothing new is left',()=>{
  // T rerun 2026-10-10 ch3/ch4: the same conclusion reworded (whole 0.70).
  const earlier='지금 회사에 남아 사내 이동을 노리는 게 너의 핵심 가치와 현실적인 제약에 더 잘 맞아. 이직은 새로운 가능성이 있지만, 준비 과정에서 예상치 못한 복잡함에 휘말리거나 고립될 위험이 더 크다고 해.';
  const restated='지금 회사에 남아 사내 이동을 노리는 게 너의 핵심 가치와 현실적인 제약에 더 잘 맞을 수 있어. 이직은 새로운 가능성이 있지만, 혼자 감당해야 할 부담과 고립될 위험이 더 크다고 해.';
@@ -160,7 +160,9 @@ test('a summary restating an earlier chapter is caught, replaced by the chapter\
  const delivered=m.deliverChapter(raw,{...input,previous});
  const paragraphs=delivered.blocks.flatMap(b=>b.paragraphs);
  assert.notEqual(delivered.summary,restated);
- assert.ok(paragraphs.some(p=>p.startsWith(delivered.summary)),'the replacement is this chapter\'s own text');
+ assert.ok(paragraphs.some(p=>p.includes(delivered.summary)),'the replacement is this chapter\'s own text');
+ // 2.1g (5a): the live 자미 chapters 5 and 7 quoted the first body sentence, so the same line stood twice in a row.
+ assert.ok(!paragraphs[0].startsWith(delivered.summary),'the quote is not the sentence right below it');
  assert.equal(m.repeatedSummary(delivered.summary,earlier),false);
  assert.equal(chapterDeliveryFailure(delivered,input.chapter),'');
  assert.equal(raw.summary,restated,'delivery does not mutate the provider response');
@@ -168,7 +170,7 @@ test('a summary restating an earlier chapter is caught, replaced by the chapter\
  const joined={...raw,blocks:raw.blocks.map((b,i)=>i?b:{...b,paragraphs:b.paragraphs.map((p,j)=>j?p:`하지만 ${p}`)})};
  const lifted=m.deliverChapter(joined,{...input,previous});
  assert.doesNotMatch(lifted.summary,/^하지만/);
- assert.ok(lifted.blocks.flatMap(b=>b.paragraphs).some(p=>p===`하지만 ${lifted.summary}`||p.startsWith(`하지만 ${lifted.summary}`)),'the connective is the only edit');
+ assert.ok(lifted.blocks.flatMap(b=>b.paragraphs).some(p=>p.includes(lifted.summary)),'the quote is still the chapter\'s own sentence');
  // S9-Y: a summary is a format detail, never a reason to withhold or regenerate a paid chapter (principle 17).
  const exhausted=m.deliverChapter(raw,{...input,previous:[...previous,...paragraphs.map(summary=>({summary,example:'',topics:[]}))]});
  assert.equal(exhausted.complete,true);assert.ok(exhausted.summary);
@@ -191,13 +193,20 @@ test('S9-Y: misordered or split section blocks are put back in section order ins
  assert.throws(()=>m.deliverChapter({...raw,blocks:[b,a,...rest].slice(1)},input));
 });
 
-test('S9-Y: pruning copies of earlier chapters never empties a section; its first paragraph stays',()=>{
+test('S9-Y: pruning copies of earlier chapters never empties a section; only its least repeated sentence stays',()=>{
  const raw=complete(),copied=raw.blocks[4].paragraphs;
  const previous=[{summary:'앞 장',example:'',topics:[],blocks:[{id:'x',title:'t',paragraphs:copied}]}];
  const delivered=m.deliverChapter(raw,{...input,previous});
  assert.deepEqual(delivered.blocks.map(b=>b.id),input.chapter.sections.map(s=>s.id));
- assert.deepEqual(delivered.blocks[4].paragraphs,copied);
+ // 2.1g (5e): the copied first paragraph used to be delivered a second time. One sentence is the least a section can keep.
+ const kept=delivered.blocks[4].paragraphs.join(' ');
+ assert.ok(kept.trim()&&copied.some(p=>p.includes(kept)),'the section keeps its own text');
+ assert.equal(kept.split(/(?<=[.!?])\s+/u).length,1);assert.ok(kept.length<copied[0].length);
  assert.equal(chapterDeliveryFailure(delivered,input.chapter),'');
+ // A section that copies a paragraph and then says something new keeps only the new sentence.
+ const news='오늘은 할 일 하나만 정합니다.';
+ const mixed=m.deliverChapter({...raw,blocks:raw.blocks.map((b,i)=>i===4?{...b,paragraphs:copied.map((p,j)=>j?p:`${p} ${news}`)}:b)},{...input,previous});
+ assert.deepEqual(mixed.blocks[4].paragraphs,[news]);
 });
 
 test('S9-Y: near-copy pruning looks back six chapters; older chapters keep only the exact-copy check',()=>{
@@ -205,7 +214,8 @@ test('S9-Y: near-copy pruning looks back six chapters; older chapters keep only 
  const old={summary:'오래된 장의 결론',example:'',topics:[],blocks:[{id:'x',title:'t',paragraphs:raw.blocks[0].paragraphs.map(near)}]};
  const filler=Array.from({length:6},(_,i)=>({summary:`중간 장 ${i}의 결론`,example:'',topics:[],blocks:[]}));
  assert.deepEqual(m.deliverChapter(raw,{...input,previous:[old,...filler]}).blocks[0].paragraphs,raw.blocks[0].paragraphs);
- assert.ok(m.deliverChapter(raw,{...input,previous:[...filler,old]}).blocks[0].paragraphs.length<raw.blocks[0].paragraphs.length);
+ const pruned=m.deliverChapter(raw,{...input,previous:[...filler,old]}).blocks[0].paragraphs;
+ assert.ok(pruned.join('').length<raw.blocks[0].paragraphs.join('').length);
 });
 
 test('D8: tier timeouts and leases follow the delivery table only for orders carrying the timeout policy',()=>{

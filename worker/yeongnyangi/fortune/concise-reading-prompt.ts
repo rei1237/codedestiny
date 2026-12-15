@@ -30,13 +30,15 @@ export function conciseReadingPrompt(chapter: ChapterSpec, options: ConcisePromp
   return {
     conciseReading: {
       contractVersion: 'concise-evidence-language-20260930-r2',
-      goal: '분량보다 이 사람의 질문에 대한 구체적인 판단을 우선한다. 모든 해설은 구매 언어로 쓴다.',
+      // 2.1g: a chapter with a paragraph plan (reading-depth.ts) is not told to prefer brevity; the old wording made the model stop early.
+      goal: chapter.depthVersion ? '이 사람의 질문에 대한 구체적인 판단을 충분히 풀어 쓴다. readingDepth가 정한 문단 수와 문단 분량을 채워야 이 장이 완성된다. 모든 해설은 구매 언어로 쓴다.' : '분량보다 이 사람의 질문에 대한 구체적인 판단을 우선한다. 모든 해설은 구매 언어로 쓴다.',
       opening: 'summary는 이 장의 판단을 1~2문장으로 바로 말한다. 질문 복창·인사·상투적 위로·목차 예고는 생략한다. 직접 답한 뒤 그 판단이 달라지는 조건을 짧게 붙인다.',
       personalBasis: '사용자가 실제로 제공한 고민·상황과 계산된 근거만 연결한다. 이름만 바꾸어도 누구에게나 맞는 칭찬 대신 서로 다른 근거가 만드는 구체적인 선택 패턴을 짚는다. 알려주지 않은 직업·과거 사건·관계 상태를 맞혔다고 꾸미지 않는다. 알려주지 않은 현재 습관을 이미 반복해 왔거나 계속 유지 중이라고 전제하지 않는다.',
-      explanation: '해석 소절은 판단 → 실제 근거와 쉬운 뜻 → 그 해석이 드러날 수 있는 생활 신호로 이어간다. 소절마다 다른 정보를 더하고, 같은 결론을 표현만 바꾸어 늘리지 않는다. 모순되는 근거가 있으면 판단의 한계로 설명한다.',
+      // readingDepth.flow carries this order for a chapter with a paragraph plan.
+      ...(chapter.depthVersion ? {} : {explanation: '해석 소절은 판단 → 실제 근거와 쉬운 뜻 → 그 해석이 드러날 수 있는 생활 신호로 이어간다. 소절마다 다른 정보를 더하고, 같은 결론을 표현만 바꾸어 늘리지 않는다. 모순되는 근거가 있으면 판단의 한계로 설명한다.'}),
       recognition: '생활 장면은 사용자 경험의 단정이 아니라 스스로 확인할 수 있는 조건부 예시로 쓴다. 이 장의 고유 주제와 질문에 맞는 장면을 고르고 앞 장의 사례를 재사용하지 않는다.',
       action: '행동 소절에는 이 해석에서 나오는 우선 행동과 확인할 신호를 제시한다. 사용자가 통제할 수 있는 작고 구체적인 행동을 쓰고 막연한 마음가짐 목록은 줄인다. 관찰 시점은 운명적인 사건 날짜로 표현하지 않는다.',
-      economy: 'sectionContract와 insightUnits의 고유 논점·필수 질문은 모두 유지한다. 문장마다 판단·근거·조건·행동 중 새 정보를 더하고, 요약을 본문에 그대로 복사하지 않는다. 목표 분량을 채우기 위한 재서술은 하지 않는다.',
+      economy: 'sectionContract와 insightUnits의 고유 논점·필수 질문은 모두 유지한다. 문장마다 판단·근거·조건·행동 중 새 정보를 더하고, 요약을 본문에 그대로 복사하지 않는다. '+(chapter.depthVersion ? '같은 말을 되풀이해 채우지 않고 아직 말하지 않은 근거·장면·조건·행동으로 채운다.' : '목표 분량을 채우기 위한 재서술은 하지 않는다.'),
       ...(chapter.tier && tierDepth[chapter.tier] ? {tierDepth: {
         tier: chapter.tier,
         approach: tierDepth[chapter.tier],

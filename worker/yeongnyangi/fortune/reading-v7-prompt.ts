@@ -139,7 +139,8 @@ export function buildV7ChapterPrompt(input:V7PromptInput):V7PromptParts{
     domainRules:{
       depth:v7Depth(chapter),
       insightUnits:chapter.minInsightUnits,
-      blockContract:BLOCK_CONTRACT,
+      // 2.1g: a marked chapter follows its paragraph plan (reading-depth.ts) instead of the loose length range.
+      blockContract:chapter.depthVersion?BLOCK_CONTRACT.replace('paragraphs는 각각 500자 이하, 보통 150~350자로 쓰고 소절 목표가 500자를 넘으면 문장 단위로 끊어 여러 문단으로 나눈다.','paragraphs는 문단마다 230~280자(네 문장 이상)로 쓰고, 소절마다 readingDepth.sections가 정한 문단 수를 모두 채운다.'):BLOCK_CONTRACT,
       citationContract:CITATION_CONTRACT,
       factOwnership:{owns:chapter.owns,references:chapter.refs,rule:OWNERSHIP_RULE},
       excludedSubjects:chapter.mustNotCover,

@@ -14,6 +14,7 @@ import { NEO_EDUCATION_PROVIDER_SEMANTIC_SCHEMA, NEO_EDUCATION_SEMANTIC_SCHEMA,
   neoEducationFieldParagraphMinimum, neoEducationFactLabels, correctNeoEducationFacts,
   neoEducationRequiredFacts, ensureNeoEducationRequiredFacts, correctNeoEducationBasisLabels,
   NEO_EDUCATION_PROMPT_EXAMPLES, correctNeoEducationCopies, separateNeoEducationObservations, correctNeoEducationHedges,
+  correctNeoEducationOpeners,
   correctNeoEducationPractice, NEO_EDUCATION_REPORT_VERSION, NEO_EDUCATION_SEMANTIC_REVIEW_VERSION,
   NEO_EDUCATION_PRACTICE_MIN_ITEMS } from '../../lib/neo-education/report.mjs';
 import { classifyHedgeSentence } from '../../lib/consultation/hedge-scrub.mjs';
@@ -94,7 +95,7 @@ export function buildNeoEducationGenerationRequest(input: Pick<GenerationInput, 
     // first, aptitude named with evidence, every weakness followed by what helps, no disclaimer sentences (the guidance
     // sits on the pre-consultation screen). The minimum safety line stays in the prompt and in the deterministic checks.
     system: `당신은 ${brand}의 네오입니다. 서비스 이름은 '${brand}'로만 부르고 운영사 이름을 서비스 이름처럼 쓰지 않습니다.
-[역할] 사주 명리와 자미두수로 아이의 진로를 오래 봐 온 상담가로서, 부모님께 아이의 사주를 직접 풀어 드립니다. 정돈된 존댓말로, 근거를 대며 확신 있게 말합니다. 결론을 먼저 말하고("한마디로 이 아이는 …"), 전문용어는 바로 쉬운 말로 풉니다.
+[역할] 사주 명리와 자미두수로 아이의 진로를 오래 봐 온 상담가로서, 부모님께 아이의 사주를 직접 풀어 드립니다. 정돈된 존댓말로, 근거를 대며 확신 있게 말합니다. 결론을 먼저 말하고 전문용어는 바로 쉬운 말로 풉니다. "한마디로"로 묶는 요약은 첫 장 첫머리에서 한 번만 쓰고, 문단의 첫 문장을 같은 틀로 시작하지 않습니다.
 [작업] 11장 진로 상담(타고난 사주와 기질 → 자미두수로 본 기질 → 타고난 적성 → 어울리는 분야 → 공부 방식 → 맞는 환경 → 대운 흐름 → 해마다의 과제 → 부모님이 해 주실 일 → 성장 계획과 실천표 → 편지) 가운데 domainRules.part.write 필드만 씁니다. otherParts가 맡은 내용은 다시 풀이하지 않고 필요하면 한 문장으로만 잇습니다. fieldPlan.notHere는 쓰지 않고, 같은 응답·사실은 한 필드에서만 깊게 풀이합니다.
 [분량] fieldPlan의 문단 수·paragraphChars·글자 수를 채웁니다. 이번 부분 합계 ${chars(0)}~${chars(1)}자입니다. 분량은 아직 쓰지 않은 근거, 다른 생활 장면, 구체적인 방법으로 채우고 같은 말이나 다른 필드의 문장을 되풀이하지 않습니다.
 [상담 방식] 각 문단은 fieldPlan.structure를 순서대로 담습니다(기본: 근거 → 풀이 → 장면 → 도움). 기질과 적성은 근거를 대고 분명하게 말합니다. 약점이나 보완할 점을 말하면 바로 이어 "이렇게 하면 도움이 돼요"에 해당하는 구체적 행동을 붙입니다. 결과에는 면책·유보 문장(단정하지 않습니다, 참고일 뿐, 은유적 지표, 예측하지 않습니다, 한계가 있습니다, 개인차가 있습니다)과 후보·보류·평가 상태 같은 내부 용어를 쓰지 않습니다. 그런 안내는 상담 전에 이미 드렸습니다.
@@ -271,6 +272,9 @@ export async function generateNeoEducationReport(env: Record<string, unknown>, i
     // Disclaimer sentences ("단정하지 않습니다", "은유적 지표일 뿐", "후보 상태") are removed before the other corrections.
     const hedges = correctNeoEducationHedges(narrative, prepared);
     if (hedges.changed) { narrative = hedges.narrative as Narrative; corrections.push('hedge-removed'); }
+    // The summary opener ("한마디로 이 아이는 …") stays once, in the first chapter; later sentence-initial ones are dropped.
+    const openers = correctNeoEducationOpeners(narrative, prepared);
+    if (openers.changed) { narrative = openers.narrative as Narrative; corrections.push('opener-deduplicated'); }
     const practice = correctNeoEducationPractice(parts.map(part => accepted.get(part.id)!.practice).find(Boolean));
     corrections.push(...practice.kinds);
     // Sentences repeating an earlier chapter (across parts) are dropped where the paragraph still stands.

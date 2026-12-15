@@ -11,6 +11,7 @@ import { makeGuardianFortuneContext, guardianFortuneLlmInput } from "../fixtures
 import { GUARDIAN_FORTUNE_RESULT_LENGTH } from "../../worker/lib/guardian-fortune-runtime-contract.js";
 import { buildGuardianFortuneContext } from "../../worker/lib/guardian-fortune-context.js";
 import { classifyHedgeSentence, splitSentences } from "../../lib/consultation/hedge-scrub.mjs";
+import { weaknessFollowUp } from "../../lib/consultation/weakness-help.mjs";
 
 const RESULT_TEXT_FIELDS = ["title", "openingLine", "innerState", "coreReading", "topicAdvice", "cautionPattern", "luckyAction", "shareText"];
 function hedgeSentences(result) {
@@ -58,6 +59,10 @@ describe("Guardian Fortune high-quality fallback", () => {
             context: makeGuardianFortuneContext({ topic, mode, systems: [category], category }),
           });
           expect(hedgeSentences(result)).toEqual([]);
+          // 2.1g: 폴백도 짚은 약점을 도움 행동으로 잇고, 하한보다 넉넉하게 채운다.
+          expect(weaknessFollowUp([result.innerState, result.coreReading, result.topicAdvice]).followed).toBe(true);
+          expect(weaknessFollowUp([result.cautionPattern])).toMatchObject({ weakness: expect.any(String), followed: true });
+          expect(countGuardianFortuneVisibleTextLength(result)).toBeGreaterThanOrEqual(GUARDIAN_FORTUNE_RESULT_LENGTH.min + 100);
         }
       }
     }

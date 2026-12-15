@@ -12,6 +12,7 @@ import {hasOutOfTierTerm,nearDuplicate,splitSectionParagraph} from '../fortune/r
 import {sanitizeQuestionSkyBody} from '../fortune/question-sky-reading';
 import {blockAnchorNames,sanitizeBlockAnchors} from '../fortune/block-anchors';
 import {hasReadingSections} from '../fortune/reading-policy';
+import {finishCounselChapter,pullQuote,unsaidSentences} from '../fortune/counsel-finish';
 import {CHAPTER_DELIVERY_VERSION,chapterDeliveryFailure,chapterDeliveryFloor,deliveredCharacterCount} from '../chapter-delivery-contract.js';
 
 // The strict validator remains a diagnostic contract. Delivery accepts the
@@ -107,9 +108,10 @@ function deliverChapterBody(raw:unknown,input:ChapterRequest):ChapterBody {
   const allowed=new Set(Object.values(input.analysis.contexts).flatMap(c=>selectChapterFacts(c,input.chapter,input.analysis.topicId,input.answerVoice).map(f=>f.id)));
   if(input.ask)for(const item of [...input.ask.evidence.facts,...input.ask.evidence.timing])allowed.add(item.source.factId);
   const sources=(items:unknown)=>[...new Set(list(items).filter(id=>allowed.has(id)))];
-  // Pruning never empties a section the model wrote: its first paragraph stays even when it repeats an earlier chapter.
+  // Pruning never empties a section the model wrote. A section that only repeats earlier chapters keeps the sentences no chapter
+  // has said yet, or its least repeated one (2.1g, counsel-finish.ts); it used to send the copied first paragraph again.
   const sectionParagraphs=(items:unknown)=>{const kept=paragraphs(items);
-    return kept.length?kept:list(items).map(edit).filter(Boolean).slice(0,1).flatMap(p=>splitSectionParagraph(p));};
+    return kept.length?kept:unsaidSentences(list(items).map(edit).filter(Boolean),input.previous).flatMap(p=>splitSectionParagraph(p));};
   const blocks:NonNullable<ChapterBody['blocks']>=(Array.isArray(value.blocks)?value.blocks:[]).filter((b:any)=>b&&typeof b==='object').map((b:any)=>({
     ...(typeof b.id==='string'?{id:b.id}:{}),title:prose(b.title)||input.chapter.title,paragraphs:sectionParagraphs(b.paragraphs),sources:sources(b.sources),
     ...Object.fromEntries((['palaces','pillars','astroPoints','vedicPoints','mansions'] as const).filter(k=>Array.isArray(b[k])).map(k=>[k,b[k]])),
@@ -124,13 +126,15 @@ function deliverChapterBody(raw:unknown,input:ChapterRequest):ChapterBody {
   // A question must still have a substantive provider-authored answer. Citation
   // completeness and the optional timing/reason subdivisions do not buy retries.
   if(expected.some(q=>!answers.some(a=>a.questionId===q.id&&a.answer.trim())))throw new FortuneError('QUESTION_ANSWER_INCOMPLETE');
-  // A summary that restates an earlier chapter's is replaced by this chapter's own opening sentences. When
-  // none is new the first opening is still delivered: a summary never withholds a paid chapter (S9-Y).
+  // A summary that restates an earlier chapter's is replaced by a sentence from the middle of this chapter (2.1g: the opening
+  // sentence put the same line in the quote and right below it), then by its openings. When none is new the first opening is
+  // still delivered: a summary never withholds a paid chapter (S9-Y).
   const fresh=(text:string)=>Boolean(text)&&!input.previous.some(p=>repeatedSummary(text,String(p.summary||'')));
   const opening=(paragraph:string)=>paragraph.split(/(?<=[.!?。])\s+/u).slice(0,2).join(' ');
   // Body text lifted into the summary loses the sentence its leading connective pointed back to.
   const standalone=(text:string)=>text.replace(/^(?:하지만|그러나|그런데|그래서|그리고|또한|게다가|반면에?|따라서|그러니까?|그럼에도)(?:,\s*|\s+)/u,'');
-  let summary=[edit(value.summary),...[actual[0],...actual.map(opening)].map(standalone)].find(fresh);
+  const own=edit(value.summary);
+  let summary=fresh(own)?own:pullQuote({blocks,analysis},fresh)||[actual[0],...actual.map(opening)].map(standalone).find(fresh);
   if(!summary){
     summary=standalone(opening(actual[0]));
     console.warn('[yeongnyangi-summary-fallback]',JSON.stringify({chapter:input.chapter.ordinal}));
@@ -152,5 +156,7 @@ function deliverChapterBody(raw:unknown,input:ChapterRequest):ChapterBody {
   validatePreciseTiming(body,input.analysis.consultation,evidence);
   validateTarotDiscipline(body,input);
   validateReadingLanguage(body,readingLocale(input.locale));
+  // The same finishing pass as the strict path (fortune/counsel-finish.ts): marked Korean chapters only.
+  body=finishCounselChapter(body,input,repeatedSummary);
   return sanitizeBlockAnchors(attachTarotSafetyNotice(body,input.analysis.question,readingLocale(input.locale),input.chapter.ordinal),blockAnchorNames(input.analysis,input.chapter.systems));
 }

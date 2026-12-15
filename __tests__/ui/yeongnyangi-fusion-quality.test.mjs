@@ -359,11 +359,14 @@ test('v3 direct answer carries review conditions, distinct foundation facts and 
  for(const productId of ['fusion_saju_ziwei','fusion_sukuyo_vedic','fusion_astrology_tarot','fusion_all']){
   const row=await prepare(productId,'ask'),chapter=row.snapshot.manifest[0];
   const request=await captureRequest(row,chapter,true),rules=JSON.parse(request.domainRules);
-  const bare=sections=>sections.map(({minimumChars,...rest})=>rest);
+  const bare=sections=>sections.map(({minimumChars,targetChars,...rest})=>rest);
   assert.deepEqual(bare(rules.sectionContract),bare(chapter.sections),'all required sections survive the compact chapter projection');
-  // 질문 계층 장(2026-12-03)은 프롬프트 소절 하한만 목표 하한의 80%로 싣는다. manifest 하한 0은 그대로다.
-  assert.ok(rules.sectionContract.every((section,i)=>section.minimumChars===(chapter.questionTier?Math.floor(section.targetChars[0]*.8):chapter.sections[i].minimumChars)));
-  assert.equal(rules.narrativeTask,chapter.focus);
+  // 문단 계획이 켜진 새 장(2.1g)은 프롬프트 소절 목표를 계획 이상으로, 하한은 그 목표 하한의 80%로 싣는다. manifest 하한 0은 그대로다.
+  assert.ok(rules.sectionContract.every((section,i)=>section.targetChars[0]>=chapter.sections[i].targetChars[0]&&section.targetChars[1]>=chapter.sections[i].targetChars[1]&&section.minimumChars===Math.floor(section.targetChars[0]*.8)));
+  assert.ok(chapter.sections.every(section=>section.minimumChars===0));
+  // The old "stop early when there is nothing new" line contradicts that plan, so a planned chapter does not receive it.
+  assert.ok(chapter.focus.includes('새 정보가 부족하면 짧게 끝내며 분량을 채우지 않는다. '));
+  assert.equal(rules.narrativeTask,chapter.focus.replace('새 정보가 부족하면 짧게 끝내며 분량을 채우지 않는다. ',''));
   assert.deepEqual(rules.excludedSubjects,chapter.excludes);
   assert.equal(rules.periodScope,chapter.periodScope);
   assert.match(rules.chapter.focus,/narrativeTask/);

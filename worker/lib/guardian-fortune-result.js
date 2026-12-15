@@ -11,6 +11,7 @@ import {
 } from "./guardian-fortune-runtime-contract.js";
 import { GUARDIAN_TOPIC_ADAPTER_PRIORITY } from "./guardian-fortune-adapter-utils.js";
 import { buildContextDrivenGuardianFallback } from "./guardian-fortune-fallback.js";
+import { supplementGuardianHelp } from "./guardian-fortune-help.js";
 import { escapeRawControlCharsInJsonStrings } from "./json-text-repair.js";
 import { toAiLocale } from "../../lib/i18n/ai-locale.js";
 import { createHedgeScrubber } from "../../lib/consultation/hedge-scrub.mjs";
@@ -77,6 +78,26 @@ function safeText(value, max = 1200) {
   return String(value).replace(/\s+/g, " ").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, max);
 }
 
+// 모델은 산문 필드를 문단 배열로 쓴다(분량은 문단 수가 움직인다 — runtime-contract GUARDIAN_FORTUNE_FIELD_PARAGRAPHS).
+// 저장·화면 계약은 문자열 하나라 문단 사이를 빈 줄로 잇고, 말풍선(white-space: pre-wrap)이 그대로 문단으로 보여 준다.
+// 예전처럼 문자열로 와도 읽는다. 네 문단이 한 필드에 들어가므로 상한은 문장 중간이 잘리던 1,200자보다 넉넉히 두고,
+// 그래도 넘으면 마지막 온전한 문장까지만 남긴다.
+const PARAGRAPH_BREAK = "\n\n";
+const PROSE_FIELD_MAX = 2000;
+function proseText(value, max = PROSE_FIELD_MAX) {
+  const rows = Array.isArray(value) ? value : typeof value === "string" ? value.split(/\n\s*\n/) : [value];
+  const text = rows.map((row) => safeText(row, Infinity)).filter(Boolean).join(PARAGRAPH_BREAK);
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  return (cut.match(/^[\s\S]*[.!?…](?=\s|$)/)?.[0] || cut).trim();
+}
+const mapParagraphs = (value, change) => proseText(value).split(PARAGRAPH_BREAK).map(change).filter(Boolean).join(PARAGRAPH_BREAK);
+function joinProseFields(parsed) {
+  const next = { ...parsed };
+  for (const field of VISIBLE_RESULT_FIELDS) if (Array.isArray(next[field])) next[field] = proseText(next[field]);
+  return next;
+}
+
 function cloneObject(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
   return value;
@@ -118,22 +139,22 @@ export function parseGuardianFortuneLLMResponse(rawResponse) {
     const attempts = [candidate, removeTrailingCommas(candidate)];
     for (const attempt of attempts) {
       const parsed = tryParseJson(attempt) || tryParseJson(escapeRawControlCharsInJsonStrings(attempt));
-      if (parsed) return { ok: true, value: parsed };
+      if (parsed) return { ok: true, value: joinProseFields(parsed) };
     }
   }
 
   const recovered = salvageTruncatedJsonObject(source);
-  return recovered ? { ok: true, value: recovered } : { ok: false, errorCode: PARSE_ERROR, message: "LLM 결과가 JSON 형식이 아닙니다." };
+  return recovered ? { ok: true, value: joinProseFields(recovered) } : { ok: false, errorCode: PARSE_ERROR, message: "LLM 결과가 JSON 형식이 아닙니다." };
 }
 
 export function countGuardianFortuneVisibleTextLength(result = {}) {
-  const bodyLength = VISIBLE_RESULT_FIELDS.reduce((total, field) => total + safeText(result[field]).length, 0);
+  const bodyLength = VISIBLE_RESULT_FIELDS.reduce((total, field) => total + safeText(proseText(result[field]), PROSE_FIELD_MAX).length, 0);
   const ctaReasonLength = safeText(result?.premiumCta?.reason).length;
   return bodyLength + ctaReasonLength;
 }
 
-function applyForbiddenReplacements(value) {
-  let result = safeText(value);
+function applyForbiddenReplacements(value, max = 1200) {
+  let result = safeText(value, max);
   for (const rule of GUARDIAN_FORTUNE_FORBIDDEN_RESULT_PATTERNS) {
     rule.pattern.lastIndex = 0;
     result = result.replace(rule.pattern, rule.replacement);
@@ -168,9 +189,10 @@ function applyContextualClaimSafety(result = {}, context = {}) {
   const source = cloneObject(result);
   const safe = { ...source };
   for (const field of ALL_RESULT_TEXT_FIELDS) {
-    const replacement = field === "title" ? GUARDIAN_FORTUNE_SAFE_RESULT_DEFAULTS.title
-      : VISIBLE_RESULT_FIELDS.includes(field) ? UNSUPPORTED_CLAIM_REPLACEMENT : "";
-    safe[field] = applyUnsupportedClaimSafety(source[field], context, replacement);
+    if (VISIBLE_RESULT_FIELDS.includes(field)) {
+      const kept = mapParagraphs(source[field], (paragraph) => applyUnsupportedClaimSafety(paragraph, context));
+      safe[field] = kept || (proseText(source[field]) ? UNSUPPORTED_CLAIM_REPLACEMENT : "");
+    } else safe[field] = applyUnsupportedClaimSafety(source[field], context, field === "title" ? GUARDIAN_FORTUNE_SAFE_RESULT_DEFAULTS.title : "");
   }
   const cta = cloneObject(source.premiumCta);
   safe.premiumCta = {
@@ -239,7 +261,9 @@ function sanitizeResultList(value, limits) {
 export function sanitizeGuardianFortuneResult(result = {}) {
   const source = cloneObject(result);
   const sanitized = {};
-  for (const field of ALL_RESULT_TEXT_FIELDS) sanitized[field] = applyForbiddenReplacements(source[field]);
+  for (const field of ALL_RESULT_TEXT_FIELDS) {
+    sanitized[field] = VISIBLE_RESULT_FIELDS.includes(field) ? mapParagraphs(source[field], (paragraph) => applyForbiddenReplacements(paragraph, PROSE_FIELD_MAX)) : applyForbiddenReplacements(source[field]);
+  }
 
   sanitized.evidenceLines = sanitizeResultList(source.evidenceLines, GUARDIAN_FORTUNE_LIST_LIMITS.evidenceLines);
   sanitized.followUpQuestions = sanitizeResultList(source.followUpQuestions, GUARDIAN_FORTUNE_LIST_LIMITS.followUpQuestions);
@@ -337,9 +361,13 @@ function buildBaseFallback(args = {}) {
 function appendUnique(result, field, value) {
   const addition = safeText(value, 480);
   if (!addition) return;
-  const current = safeText(result[field], 4000);
+  const current = proseText(result[field]);
   if (!current.includes(addition)) result[field] = `${current} ${addition}`.trim();
 }
+
+// 하한에 딱 맞춰 멈추면 뒤의 정리 단계가 한 문장만 지워도 하한 아래로 떨어져 결과 전체가 거부된다(72조합 최소 2,601자,
+// 여유 1자였다). 보강은 하한보다 이만큼 더 채운다.
+export const GUARDIAN_FORTUNE_ENRICH_MARGIN = 150;
 
 export function enrichShortGuardianFortuneResult(result = {}, { context = {}, input = {} } = {}) {
   const next = sanitizeGuardianFortuneResult(result);
@@ -371,11 +399,11 @@ export function enrichShortGuardianFortuneResult(result = {}, { context = {}, in
     "결과가 마음에 들지 않았던 선택도 그 당시 가진 정보 안에서는 최선이었을 수 있습니다. 지난 판단을 탓하는 대신, 그때 없던 정보가 무엇이었는지만 확인해두면 다음에 쓸 기준이 하나 늘어납니다.",
   ].map((value) => safeText(value, 420)).filter(Boolean);
 
-  // 🔴 sanitizeGuardianFortuneResult 가 필드마다 1,200자로 자른다. 두 필드에만 덧붙이면
-  // 합산 상한이 2,400자라 하한(2,600자)에 구조적으로 도달할 수 없어 네 필드로 나눈다.
+  // 한두 필드에 몰아 붙이면 그 절만 길어지고 필드 상한(PROSE_FIELD_MAX)에 걸리므로 네 필드로 나눈다.
   const targetFields = ["coreReading", "topicAdvice", "innerState", "cautionPattern"];
   let index = 0;
-  while (countGuardianFortuneVisibleTextLength(next) < GUARDIAN_FORTUNE_RESULT_LENGTH.min && index < additions.length * 3) {
+  const target = GUARDIAN_FORTUNE_RESULT_LENGTH.min + GUARDIAN_FORTUNE_ENRICH_MARGIN;
+  while (countGuardianFortuneVisibleTextLength(next) < target && index < additions.length * 3) {
     appendUnique(next, targetFields[index % targetFields.length], additions[index % additions.length]);
     index += 1;
   }
@@ -389,18 +417,19 @@ function splitSentences(value) {
 }
 
 function removeLastSentence(result, field) {
-  const sentences = splitSentences(result[field]);
-  if (sentences.length <= 1) return false;
+  const paragraphs = proseText(result[field]).split(PARAGRAPH_BREAK);
+  const sentences = splitSentences(paragraphs.pop());
+  if (!paragraphs.length && sentences.length <= 1) return false;
   sentences.pop();
-  result[field] = sentences.join(" ").trim();
+  result[field] = [...paragraphs, sentences.join(" ").trim()].filter(Boolean).join(PARAGRAPH_BREAK);
   return true;
 }
 
-export function trimLongGuardianFortuneResult(result = {}) {
+export function trimLongGuardianFortuneResult(result = {}, max = GUARDIAN_FORTUNE_RESULT_LENGTH.max) {
   const next = sanitizeGuardianFortuneResult(result);
   const removableFields = ["coreReading", "topicAdvice", "innerState", "cautionPattern"];
   let index = 0;
-  while (countGuardianFortuneVisibleTextLength(next) > GUARDIAN_FORTUNE_RESULT_LENGTH.max && index < 100) {
+  while (countGuardianFortuneVisibleTextLength(next) > max && index < 100) {
     const field = removableFields[index % removableFields.length];
     if (!removeLastSentence(next, field)) {
       const fallbackField = removableFields.find((candidate) => splitSentences(next[candidate]).length > 1);
@@ -409,9 +438,9 @@ export function trimLongGuardianFortuneResult(result = {}) {
     }
     index += 1;
   }
-  if (countGuardianFortuneVisibleTextLength(next) > GUARDIAN_FORTUNE_RESULT_LENGTH.max) {
+  if (countGuardianFortuneVisibleTextLength(next) > max) {
     const field = "coreReading";
-    next[field] = safeText(next[field], Math.max(80, GUARDIAN_FORTUNE_RESULT_LENGTH.max - 500));
+    next[field] = proseText(next[field], Math.max(80, max - 500));
   }
   return next;
 }
@@ -469,6 +498,9 @@ export function isStructurallyCompleteGuardianFortuneResult(result) {
     && result[field].length >= limits.min && result[field].length <= limits.max);
 }
 
+// 약점 → 도움 보강이 한 결과에 더할 수 있는 최대 글자(도입 두 문장 또는 주제 처방 두 문장)보다 넉넉한 값.
+const GUARDIAN_HELP_RESERVE = 160;
+
 const GUARDIAN_HEDGE_SCRUB_FIELDS = Object.freeze([...VISIBLE_RESULT_FIELDS, "title", "shareText"]);
 
 function guardianScrubFacts(context = {}) {
@@ -482,8 +514,9 @@ function scrubGuardianHedges(result, context = {}) {
   const scrubber = createHedgeScrubber({ safety: { medical: "once", gambling: "once" }, facts: guardianScrubFacts(context) });
   const next = { ...result };
   for (const field of GUARDIAN_HEDGE_SCRUB_FIELDS) {
-    const text = safeText(next[field], 4000);
-    if (text) next[field] = safeText(scrubber.scrub(text).text, 4000);
+    const read = VISIBLE_RESULT_FIELDS.includes(field) ? proseText : (value) => safeText(value, 4000);
+    const text = read(next[field]);
+    if (text) next[field] = read(scrubber.scrub(text).text);
   }
   if (Array.isArray(next.evidenceLines) && next.evidenceLines.length) {
     next.evidenceLines = scrubber.scrubList(next.evidenceLines).items.map((line) => safeText(line, 120)).filter(Boolean);
@@ -495,10 +528,11 @@ function scrubGuardianHedges(result, context = {}) {
 // preserveShort keeps a short paid draft as written: no deterministic enrichment
 // and no length floor here. Structure, category, safety and sensitive-data checks
 // still apply; the delivery engine owns the length target and the total floor.
-export function validateAndNormalizeGuardianFortuneResult({ parsed, input = {}, context = {}, preserveShort = false } = {}) {
-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+export function validateAndNormalizeGuardianFortuneResult({ parsed: source, input = {}, context = {}, preserveShort = false } = {}) {
+  if (!source || typeof source !== "object" || Array.isArray(source)) {
     return { ok: false, errorCode: "GUARDIAN_RESULT_MISSING_FIELDS", issues: ["result_object"] };
   }
+  const parsed = joinProseFields(source);
 
   const category = context?.inputSummary?.category || input?.category || "";
   const availableSystems = Array.isArray(context?.availableSystems) ? context.availableSystems : [];
@@ -555,6 +589,15 @@ export function validateAndNormalizeGuardianFortuneResult({ parsed, input = {}, 
   if (countGuardianFortuneVisibleTextLength(normalized) > GUARDIAN_FORTUNE_RESULT_LENGTH.max) {
     normalized = trimLongGuardianFortuneResult(normalized);
     issues.push("trimmed_long_result");
+  }
+  if (locale === "ko") {
+    // 2.1g: 짚은 약점을 "이렇게 하면 도움이 돼요"와 행동으로 잇는다. 길이를 줄인 뒤라 잘려 나간 처방도 여기서 다시 선다.
+    const helped = supplementGuardianHelp(normalized, { topic });
+    if (helped.changed.length) issues.push("help_joined");
+    normalized = helped.value;
+    if (countGuardianFortuneVisibleTextLength(normalized) > GUARDIAN_FORTUNE_RESULT_LENGTH.max) {
+      normalized = supplementGuardianHelp(trimLongGuardianFortuneResult(normalized, GUARDIAN_FORTUNE_RESULT_LENGTH.max - GUARDIAN_HELP_RESERVE), { topic }).value;
+    }
   }
 
   normalized = sanitizeGuardianFortuneResult(normalized);

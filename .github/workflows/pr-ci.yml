@@ -215,7 +215,9 @@ jobs:
     needs: classify
     if: needs.classify.outputs.runs_guards == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # 녹색 실행도 25~30분이 걸려, 30분 한도에서는 러너 속도 편차만으로 취소됐다(2026-12-15 하루 5회).
+    # 검사는 그대로 두고 한도만 올린다.
+    timeout-minutes: 45
     # 평문 문서만 바뀐 PR은 fast lane의 문서 신선도 검사만 실행하고 이 무거운 lane은 skip한다.
     #
     # fast 잡에서 갈라져 나왔다(2026-09-06). 근거: run 34010746934 실측에서 fast 잡 3m27s 중
