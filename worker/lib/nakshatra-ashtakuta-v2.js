@@ -24,6 +24,31 @@ const PLANET_FRIENDS = {
   Saturn: { friend: ["Mercury", "Venus"], enemy: ["Sun", "Moon", "Mars"] },
 };
 
+const PLANET_KO = { Sun: "태양", Moon: "달", Mars: "화성", Mercury: "수성", Jupiter: "목성", Venus: "금성", Saturn: "토성" };
+const VASHYA_KO = { Chatushpada: "네발짐승", Manava: "사람", Jalachara: "물짐승", Vanachara: "사자", Keeta: "전갈" };
+const YONI_KO = { Horse: "말", Elephant: "코끼리", Goat: "양", Serpent: "뱀", Dog: "개", Cat: "고양이", Rat: "쥐", Cow: "소", Buffalo: "물소", Tiger: "호랑이", Deer: "사슴", Monkey: "원숭이", Mongoose: "몽구스", Lion: "사자" };
+
+// 항목마다 [잘 맞음, 중간, 어긋남] 한 줄. 점수는 계산값 그대로이고 여기서는 그 점수가 두 사람에게 무엇인지만 말한다.
+const KOOTA_READING = Object.freeze({
+  varna: ["이끌 때와 따를 때가 저절로 맞물려요.", "이끄는 자리가 상황마다 바뀌어요.", "서로 앞자리에 서려 해요. 집안일과 돈 관리의 담당을 정하면 도움이 돼요."],
+  vashya: ["눈이 마주치면 저절로 끌려가요.", "한 사람이 먼저 끌리고 한 사람이 천천히 따라와요.", "끌리는 때가 서로 달라요. 먼저 다가갈 날을 번갈아 정하면 도움이 돼요."],
+  tara: ["좋은 때가 함께 와요. 한 사람이 일어서면 다른 사람도 일어서요.", "한 사람이 오르막일 때 다른 사람은 숨을 골라요.", "힘이 빠지는 때가 겹쳐요. 각자 기댈 친구와 취미를 하나씩 두면 도움이 돼요."],
+  yoni: ["말보다 몸짓이 먼저 통해요.", "다가서는 걸음이 반 박자 어긋나요. 좋아하는 거리를 말로 알려 주면 금세 맞아요.", "다가서는 방식이 정반대예요. 좋은 손길과 싫은 손길을 말로 나누면 도움이 돼요."],
+  grahaMaitri: ["생각의 결이 닮아 밤새 이야기해도 할 말이 남아요.", "생각은 달라도 이유를 들으면 고개가 끄덕여져요.", "같은 일을 다르게 판단해요. 결론보다 이유를 먼저 말하면 도움이 돼요."],
+  gana: ["기질의 온도가 비슷해 곁에 있으면 숨이 편해요.", "한 사람이 조금 더 뜨겁고 한 사람이 조금 더 서늘해요.", "화내는 법과 푸는 법이 달라요. 다툰 날은 한 시간 떨어져 있다가 다시 앉으면 도움이 돼요."],
+  bhakoot: ["함께 살림을 꾸릴수록 곳간이 차는 별자리예요.", "살림의 손발이 절반쯤 맞아요.", "돈과 집을 보는 눈이 달라요. 함께 쓰는 돈과 각자 쓰는 돈을 나눠 두면 도움이 돼요."],
+  nadi: ["서로 다른 숨결이라 한 사람의 빈 곳을 다른 사람이 채워요.", "숨결이 절반쯤 겹쳐요.", "숨결이 너무 닮아 같은 때에 함께 지쳐요. 쉬는 날을 엇갈리게 잡으면 도움이 돼요."],
+});
+const kootaLevel = (score, max) => (score / max >= 0.75 ? 0 : score / max >= 0.5 ? 1 : 2);
+const kootaReading = (item, score) => KOOTA_READING[item.key][kootaLevel(score, item.max)];
+function totalVerdict(total) {
+  const ratio = total / 36;
+  if (ratio >= 0.75) return "두 달이 거의 포개진 하늘이에요. 애쓰지 않아도 발걸음이 맞아요.";
+  if (ratio >= 0.6) return "두 달이 나란히 걷는 하늘이에요. 닮은 곳에서 쉬고 다른 곳에서 새로워져요.";
+  if (ratio >= 0.5) return "두 달이 반쯤 겹친 하늘이에요. 잘 맞는 절반에서 먼저 시간을 보내면 나머지가 따라와요.";
+  return "두 달이 서로 먼 하늘에 떠 있어요. 멀어서 궁금하고, 궁금해서 자꾸 부르게 돼요.";
+}
+
 function rashiFromLongitude(siderealLon) {
   const lon = ((Number(siderealLon) % 360) + 360) % 360;
   if (!Number.isFinite(lon)) return null;
@@ -133,27 +158,26 @@ export function computeAshtakuta(a, b) {
   const nadi = kutaNadi(attrA.nadi, attrB.nadi);
 
   const items = [
-    { key: "varna", label: "바르나 (가치·역할)", ...varna, note: `${VARNA_KO[varna.va]} ↔ ${VARNA_KO[varna.vb]}` },
-    { key: "vashya", label: "바샤 (끌림·주도)", ...vashya, note: `${vashya.ga} ↔ ${vashya.gb}` },
-    { key: "tara", label: "타라 (관계의 리듬)", ...tara, note: `상호 타라 ${tara.tAB}·${tara.tBA}` },
-    { key: "yoni", label: "요니 (본능·친밀)", ...yoni, note: `${yoni.yoniA} ↔ ${yoni.yoniB}` },
-    { key: "grahaMaitri", label: "그라하 마이트리 (정신·가치관)", ...grahaMaitri, note: `${grahaMaitri.la} ↔ ${grahaMaitri.lb} (${grahaMaitri.r1}/${grahaMaitri.r2})` },
-    { key: "gana", label: "가나 (기질)", ...gana, note: `${attrA.ganaKo} ↔ ${attrB.ganaKo}` },
-    { key: "bhakoot", label: "바쿠트 (번영·가정)", ...bhakoot, note: bhakoot.dosha ? "바쿠트 도샤" : `${bhakoot.c1}·${bhakoot.c2}` },
-    { key: "nadi", label: "나디 (전통적 기질 분류)", ...nadi, note: nadi.dosha ? "나디 도샤(동일 나디)" : `${attrA.nadiKo} ↔ ${attrB.nadiKo}` },
+    { key: "varna", label: "바르나 · 역할", ...varna, note: VARNA_KO[varna.va] + " ↔ " + VARNA_KO[varna.vb] },
+    { key: "vashya", label: "바샤 · 끌림", ...vashya, note: VASHYA_KO[vashya.ga] + " ↔ " + VASHYA_KO[vashya.gb] },
+    { key: "tara", label: "타라 · 때", ...tara, note: "서로에게 " + tara.tAB + "번째 · " + tara.tBA + "번째 별" },
+    { key: "yoni", label: "요니 · 몸의 언어", ...yoni, note: YONI_KO[yoni.yoniA] + " ↔ " + YONI_KO[yoni.yoniB] },
+    { key: "grahaMaitri", label: "그라하 마이트리 · 생각", ...grahaMaitri, note: PLANET_KO[grahaMaitri.la] + " ↔ " + PLANET_KO[grahaMaitri.lb] },
+    { key: "gana", label: "가나 · 기질", ...gana, note: attrA.ganaKo + " ↔ " + attrB.ganaKo },
+    { key: "bhakoot", label: "바쿠트 · 살림", ...bhakoot, note: "서로에게 " + bhakoot.c1 + "번째 · " + bhakoot.c2 + "번째 달 별자리" },
+    { key: "nadi", label: "나디 · 숨결", ...nadi, note: attrA.nadiKo + " ↔ " + attrB.nadiKo },
   ];
 
   const total = items.reduce((s, it) => s + it.score, 0);
   const totalRounded = Math.round(total * 10) / 10;
   const pct = Math.round((total / 36) * 100);
-  const verdict = pct >= 75 ? "매우 좋은 궁합" : pct >= 60 ? "좋은 궁합" : pct >= 50 ? "보통 — 노력으로 보완" : "신중한 접근 권장";
 
   const doshas = [];
-  if (bhakoot.dosha) doshas.push("바쿠트 도샤(번영·가정 운영 주의)");
-  if (nadi.dosha) doshas.push("같은 나디 분류 — 건강·임신 가능성의 판단이 아닙니다");
-  if (gana.score === 0) doshas.push("가나 부조화(기질 충돌 주의)");
+  if (bhakoot.dosha) doshas.push("바쿠트 도샤 · 살림 방식이 달라요");
+  if (nadi.dosha) doshas.push("나디 도샤 · 숨결이 닮았어요");
+  if (gana.score === 0) doshas.push("가나 어긋남 · 기질이 달라요");
 
-  return { total: totalRounded, max: 36, pct, verdict, items, doshas };
+  return { total: totalRounded, max: 36, pct, verdict: totalVerdict(total), items, doshas };
 }
 
 // 달 시데리얼 황경으로부터 rashi를 구해 계산.
@@ -168,11 +192,14 @@ export function ashtakutaFromMoon({ nakIndexA, moonLonA, genderA, nakIndexB, moo
   const reverse = directed ? forward : computeAshtakuta(b, a);
   const totals = [forward.total, reverse.total].sort((x,y) => x-y);
   return { ...forward, totalRange: totals,
-    items: forward.items.map((item,i) => ({ ...item, scoreRange: [item.score, reverse.items[i].score].sort((x,y)=>x-y) })),
+    items: forward.items.map((item,i) => {
+      const scoreRange = [item.score, reverse.items[i].score].sort((x,y)=>x-y);
+      return { ...item, scoreRange, note: item.note + " — " + kootaReading(item, (scoreRange[0] + scoreRange[1]) / 2) };
+    }),
     method: 'ashtakuta-maitreya-tables-v2',
-    orientation: directed ? '전통 신랑·신부 방향 기준' : '전통 성별 역할을 지정하지 않아 두 방향의 범위를 병기합니다.',
+    orientation: directed ? '신랑 자리와 신부 자리를 나누어 셌어요.' : '두 사람을 번갈아 앞자리에 놓고 세어, 낮은 점수와 높은 점수를 함께 적었어요.',
     source: 'https://saravali.github.io/astrology/koota_yoni.html',
-    verdict: '전통 규칙의 항목별 비교입니다. 점수는 관계 성공 확률이 아닙니다.' };
+    verdict: totalVerdict((forward.total + reverse.total) / 2) };
 
 }
 

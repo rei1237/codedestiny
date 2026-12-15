@@ -1,5 +1,6 @@
 // 결정적 상담의 표본 조립. 각 render() 는 실제 렌더러를 부르고, 손님 화면에 나오는 글만 장으로 옮긴다.
 // 시각·난수에 흔들리지 않게 입력을 모두 고정한다.
+import { fileURLToPath } from 'node:url';
 import { buildIjikReading } from '../../lib/tarot/ijik-reading.mjs';
 import { buildCrystalSoulV3Reading } from '../../lib/tarot/crystal-soul-reading.mjs';
 import { buildFallbackInterpretation, buildNumerologyContext, normalizeCardInput } from '../../lib/tarot/numerology-tarot.mjs';
@@ -133,7 +134,53 @@ function astroSynastry(kind, { chart = sky({ Sun: 200.6, Moon: 148.9, Venus: 195
   return { question: '이 사람과 나는 어떤 하늘 아래 만났나요?', chapters: htmlChapters(body, /^(?:한눈에 보기|💕 연애 궁합|🤝 비즈니스 궁합|✨ 영적 궁합|📊 점수는|⚡ 두 하늘|🏠 서로의 방|⚖️ 빛과 그림자)/u, '두 하늘') };
 }
 
+// 확장자 없는 import 를 쓰는 워커 모듈은 번들해서 실제 코드를 그대로 부른다.
+let nakshatraModule;
+const nakshatra = () => (nakshatraModule ||= (async () => {
+  const { build } = await import('esbuild');
+  const out = await build({
+    stdin: { contents: "export { buildNakshatraMuhurta } from './worker/lib/nakshatra-muhurta.js'; export { assembleNakshatraCompat } from './worker/lib/nakshatra-compat.js'; export { getSukuyoByIndex } from './worker/lib/sukuyo-premium.js';", resolveDir: fileURLToPath(new URL('../../', import.meta.url)) },
+    bundle: true, format: 'esm', platform: 'node', write: false, logLevel: 'silent',
+  });
+  return import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].contents).toString('base64')}`);
+})());
+
+// 2027-03-01 부터 60일. 달은 하루 13.18° 씩 옮겨 간다(가상 하늘, 오늘 날짜와 무관).
+const muhurtaDays = (moon) => Array.from({ length: 60 }, (_, day) => {
+  const date = new Date(Date.UTC(2027, 2, 1 + day));
+  const moonLongitude = (moon + day * 13.18) % 360;
+  return { date: date.toISOString().slice(0, 10), weekdayIndex: date.getUTCDay(), moonLongitude, sukuyoIndex: (Math.floor(moonLongitude / (360 / 27)) + 14) % 27 };
+});
+async function muhurta({ purposeKey = 'marriage', myMansionIndex = 17, myNakIndex = 3, moon = 211 } = {}) {
+  const { buildNakshatraMuhurta } = await nakshatra();
+  const report = buildNakshatraMuhurta({ purposeKey, myMansionIndex, myNakIndex, days: muhurtaDays(moon) });
+  return {
+    question: '언제 날을 잡으면 좋을까요?',
+    chapters: [
+      { role: 'answer', title: '가장 좋은 날', paragraphs: report.best.map((day) => day.reason) },
+      ...(report.avoid.length ? [{ role: 'detail', title: '옮길 수 있으면 피할 날', paragraphs: report.avoid.map((day) => day.reason) }] : []),
+      ...report.sections.map((section) => ({ role: 'detail', title: section.title, paragraphs: [section.keyInsight, ...section.paragraphs] })),
+    ].filter((chapter) => chapter.paragraphs.length),
+  };
+}
+
+async function nakshatraCompat({ a = 47, b = 231, genderA = 'female', genderB = 'male' } = {}) {
+  const { assembleNakshatraCompat, getSukuyoByIndex } = await nakshatra();
+  const person = (moonLon, gender) => { const index = (Math.floor(moonLon / (360 / 27)) + 14) % 27; return { moonLon, gender, sukuyo: { ...getSukuyoByIndex(index), index } }; };
+  const { unified, india, dongyang } = assembleNakshatraCompat(person(a, genderA), person(b, genderB));
+  return {
+    question: '우리 두 사람은 어떤 인연인가요?',
+    chapters: [
+      { role: 'answer', title: unified.verdict, paragraphs: [unified.convergence, unified.divergence, `함께 이야기할 주제: ${unified.discussion.join(' · ')}`] },
+      { role: 'detail', title: '인도 — 아쉬타쿠타', paragraphs: [india.verdict, india.orientation, ...india.items.map((item) => `${item.label} ${item.note}`), ...india.doshas] },
+      { role: 'advice', title: '동양 — 숙요 격각', paragraphs: [`나 ${dongyang.roleActionGuide.meAction}`, `상대 ${dongyang.roleActionGuide.otherAction}`] },
+    ],
+  };
+}
+
 export const STATIC_VOICE_FAMILIES = Object.freeze({
+  'nakshatra-muhurta': { narrator: '윤달', render: muhurta },
+  'nakshatra-compat': { narrator: '윤달', render: nakshatraCompat },
   'tarot-ijik': { narrator: '연이', render: ijik },
   'tarot-crystal': { narrator: '연이', render: crystal },
   'tarot-numerology': { narrator: '연이', render: numerology },

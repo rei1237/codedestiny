@@ -25,44 +25,44 @@ import { getNakshatraAttributes } from "../../constants/nakshatra-attributes.js"
 const ACTIVITY_CLASS = Object.freeze({
   dhruva: {
     ko: "스티라(고정)",
-    gist: "뿌리내리고 오래 가는 일에 맞는 자리",
-    detail: "한번 놓으면 잘 움직이지 않는 성질입니다. 오래 지속되기를 바라는 일 — 혼례, 집을 짓거나 사는 일, 나무를 심는 일, 장기 계약 — 에 전통이 가장 먼저 꼽는 자리입니다. 반대로 곧 바꿀 생각이 있는 일을 여기서 시작하면 놓기가 어려워집니다.",
+    gist: "뿌리내리고 오래 머무는 하늘",
+    detail: "한번 놓은 것이 그 자리에서 자라요. 혼례, 집을 사는 일, 나무 심기, 오래 갈 계약이 여기서 힘을 받아요. 곧 바꿀 일을 이날 시작하면 놓기가 어려워져요.",
     indices: [3, 11, 20, 25],
   },
   chara: {
     ko: "차라(이동)",
-    gist: "움직임과 자리 옮김에 맞는 자리",
-    detail: "바람의 성질이라 옮기고 떠나는 일에 힘이 실립니다. 이사, 여행, 차량, 자리 이동, 새 환경으로의 전환. 다만 오래 붙들어야 하는 약속을 여기서 맺으면 자꾸 조건이 바뀝니다.",
+    gist: "바람이 등을 미는 하늘",
+    detail: "머물던 것이 움직여요. 이사, 여행, 자리 옮기기가 가볍게 풀려요. 오래 붙들 약속은 이날 맺으면 조건이 자꾸 바뀌어요.",
     indices: [6, 14, 21, 22, 23],
   },
   mridu: {
     ko: "므리두(부드러움)",
-    gist: "결이 고운 일과 사람을 얻는 데 맞는 자리",
-    detail: "부드럽고 온화한 성질입니다. 예술과 창작, 옷과 장신구, 친교와 화해, 배움의 시작, 몸을 돌보는 일. 강하게 밀어붙여야 하는 일에는 힘이 모자랍니다.",
+    gist: "굳은 마음이 풀리는 하늘",
+    detail: "손끝이 고와지고 말씨가 순해져요. 창작, 화해, 새 배움, 몸을 쉬게 하는 일이 잘 스며들어요. 세게 밀어붙일 일은 이날 힘이 모자라요.",
     indices: [4, 13, 16, 26],
   },
   kshipra: {
     ko: "크시프라(빠름)",
-    gist: "빨리 끝나야 하는 일에 맞는 자리",
-    detail: "속도의 자리입니다. 거래와 매매, 계약 체결, 학습과 시험, 의약과 처치, 짧은 여정. 하루 안에 결말이 나야 하는 일에 좋고, 긴 호흡의 일에는 오히려 성급함이 됩니다.",
+    gist: "그날 안에 매듭이 지어지는 하늘",
+    detail: "말이 빨리 닿고 답이 빨리 와요. 거래, 서명, 시험, 짧은 길이 여기서 트여요. 오래 익힐 일은 이날 시작하면 설익어요.",
     indices: [0, 7, 12],
   },
   ugra: {
     ko: "우그라(맹렬)",
-    gist: "허물고 밀어내는 일에만 쓰는 자리",
-    detail: "거센 성질이라 전통은 이 자리를 새 출발에 쓰지 않습니다. 헐고 정리하고 끊어 내는 일, 강하게 밀어야 하는 담판에는 오히려 힘이 됩니다. 혼례·개업 같은 시작에는 피하는 것이 원칙입니다.",
+    gist: "허물고 밀어내는 하늘",
+    detail: "불길이 거세요. 헌 것을 헐고 끝낼 것을 끝내는 힘이 여기서 나와요. 혼례나 개업처럼 새로 여는 일은 이 불길을 비켜서 잡아요.",
     indices: [1, 9, 10, 19, 24],
   },
   tikshna: {
     ko: "티크슈나(예리)",
-    gist: "잘라 내는 일에 맞는 자리",
-    detail: "날카로움의 자리입니다. 분리와 절개 — 수술, 관계의 정리, 오래 끌던 문제를 끊는 결단 — 에는 전통이 오히려 이 자리를 씁니다. 반대로 맺고 이어 가는 일에는 가장 맞지 않습니다.",
+    gist: "칼끝이 서는 하늘",
+    detail: "끊을 것이 또렷이 보여요. 오래 끌던 문제를 자르는 결단에 맞아요. 맺고 이어 가는 일은 이 칼끝을 비켜서 잡아요.",
     indices: [5, 8, 17, 18],
   },
   mishra: {
     ko: "미슈라(혼합)",
-    gist: "성질이 섞여 있어 무난하되 결정적이지 않은 자리",
-    detail: "두 성질이 겹쳐 있어 어느 쪽으로도 크게 기울지 않습니다. 일상적인 일과 사무, 준비 작업에는 무난하지만, 인생을 가르는 결정을 굳이 이 자리에 두지는 않습니다.",
+    gist: "두 빛이 섞이는 하늘",
+    detail: "어느 쪽으로도 크게 기울지 않아요. 사무와 준비 일을 해 두기 좋은 날이에요. 인생을 가르는 결정은 더 또렷한 날에 두세요.",
     indices: [2, 15],
   },
 });
@@ -80,51 +80,51 @@ const CLASS_BY_INDEX = (() => {
 const PURPOSES = Object.freeze({
   marriage: {
     ko: "결혼·약속",
-    lede: "평생 가기를 바라는 약속에는 '고정'의 자리를 씁니다. 오래 머무는 성질의 날에 맺은 약속이 오래 간다는 것이 무후르타의 기본 전제입니다.",
+    lede: "평생 갈 약속은 머무는 하늘에 걸어요. 달이 뿌리내리는 날에 맺은 말은 쉽게 흔들리지 않아요.",
     focus: "혼례, 약혼, 상견례, 평생을 걸 약속",
     classFit: { dhruva: 30, mridu: 18, mishra: 2, kshipra: -2, chara: -14, ugra: -28, tikshna: -30 },
     varaFit: [-4, 10, -10, 8, 12, 10, -12],
-    note: "화요일과 토요일은 전통이 혼례에 쓰지 않습니다. 목요일과 금요일이 가장 두터운 자리입니다.",
+    note: "목요일과 금요일이 혼례의 요일이에요. 화요일과 토요일은 점수를 덜어 냈어요.",
   },
   business: {
     ko: "개업·창업",
-    lede: "가게와 사업은 자리를 잡아야 하므로 '고정'을 먼저 보고, 손님과 돈이 도는 속도가 필요하므로 '빠름'을 함께 봅니다.",
+    lede: "가게는 자리를 잡아야 하고 손님은 돌아야 해요. 그래서 머무는 하늘을 먼저, 빠른 하늘을 그다음으로 골랐어요.",
     focus: "개업, 창업, 사업자 등록, 첫 영업일",
     classFit: { dhruva: 28, kshipra: 20, mridu: 10, chara: 0, mishra: 0, ugra: -22, tikshna: -20 },
     varaFit: [2, 6, -6, 12, 12, 8, -12],
-    note: "수요일과 목요일이 거래와 확장에 가장 두텁습니다. 토요일 개업은 전통이 꺼립니다.",
+    note: "수요일과 목요일이 장사의 요일이에요. 토요일은 점수를 덜어 냈어요.",
   },
   contract: {
     ko: "계약·거래",
-    lede: "계약은 그날 안에 매듭이 지어져야 하므로 '빠름'의 자리가 가장 잘 맞습니다. 오래 갈 계약이면 '고정'을 함께 봅니다.",
+    lede: "계약은 그날 안에 매듭이 지어져야 해요. 그래서 답이 빨리 오는 하늘을 먼저 골랐어요.",
     focus: "계약 체결, 매매, 투자 집행, 중요한 협상",
     classFit: { kshipra: 30, dhruva: 20, mridu: 8, mishra: 4, chara: -4, ugra: -20, tikshna: -18 },
     varaFit: [0, 6, -10, 12, 10, 6, -8],
-    note: "수요일이 문서와 말의 날입니다. 화요일은 다툼이 붙기 쉬워 큰 협상에는 피합니다.",
+    note: "수요일이 글과 말의 요일이에요. 화요일은 말싸움이 붙는 요일이라 점수를 덜어 냈어요.",
   },
   moving: {
     ko: "이사·이동",
-    lede: "옮기는 일에는 '이동'의 자리를 씁니다. 재미있게도 결혼에 가장 좋은 '고정'의 자리는 이사에는 오히려 무겁습니다 — 떠나기 어려워지는 성질이기 때문입니다.",
+    lede: "옮기는 일은 바람이 부는 하늘에 맡겨요. 혼례에 가장 좋은 머무는 하늘은 이사에는 무거워서 뒤로 뺐어요.",
     focus: "이사, 이주, 유학·파견 출발, 사무실 이전",
     classFit: { chara: 30, mridu: 16, kshipra: 14, mishra: 2, dhruva: -8, tikshna: -16, ugra: -26 },
     varaFit: [-2, 12, -12, 10, 8, 10, -10],
-    note: "월요일과 금요일이 이동에 부드럽습니다. 화요일 이사는 전통이 오래 꺼려 온 자리입니다.",
+    note: "월요일과 금요일이 길 떠나는 요일이에요. 화요일은 점수를 덜어 냈어요.",
   },
   newStart: {
     ko: "시작·착수",
-    lede: "새로 시작하는 일에는 첫걸음이 가벼워야 하므로 '빠름'을, 흐지부지되지 않으려면 '고정'을 함께 봅니다.",
+    lede: "첫걸음은 가벼워야 하고 다음 걸음은 이어져야 해요. 그래서 빠른 하늘과 머무는 하늘을 함께 골랐어요.",
     focus: "새 일의 착수, 학업·수련 시작, 프로젝트 킥오프, 첫 발표",
     classFit: { kshipra: 28, dhruva: 22, chara: 12, mridu: 10, mishra: 2, tikshna: -18, ugra: -22 },
     varaFit: [8, 4, 4, 10, 12, 4, -12],
-    note: "목요일이 시작에 가장 두텁습니다. 토요일 착수는 진행이 무거워지기 쉽습니다.",
+    note: "목요일이 시작의 요일이에요. 토요일은 발이 무거워서 점수를 덜어 냈어요.",
   },
   healing: {
     ko: "치유·회복",
-    lede: "몸을 돌보는 일에는 '빠름'(의약)과 '부드러움'(회복)을 씁니다. 다만 잘라 내는 처치 — 수술 — 는 예외로 '예리'의 자리를 오히려 좋게 봅니다.",
-    focus: "치료 시작, 수술, 요양, 습관 고치기, 마음 돌보기",
+    lede: "돌보는 일은 빠르게 듣고 부드럽게 스미는 하늘에 맡겨요. 쉬는 습관도, 마음 돌보기도 이 하늘에서 자리를 잡아요.",
+    focus: "돌봄 시작, 요양, 습관 고치기, 마음 돌보기",
     classFit: { kshipra: 30, mridu: 26, tikshna: 10, dhruva: 6, chara: 2, mishra: 0, ugra: -22 },
     varaFit: [2, 10, 0, 12, 10, 6, -6],
-    note: "수요일이 의약의 날입니다. 수술이라면 '예리'의 자리가 오히려 맞으니 아래 분류를 함께 보세요.",
+    note: "수요일이 돌봄의 요일이에요. 치료와 수술 날짜는 의료진과 정한 일정이 먼저예요.",
   },
 });
 
@@ -194,6 +194,7 @@ function buildDay({ date, weekdayIndex, sukuyoIndex, nakIndex, myMansionIndex, m
     easternLabel: eastern ? eastern.tierLabel : "",
     easternRole: eastern ? `${eastern.bRole}(${eastern.roleHan})` : "",
     easternAdvice: eastern ? eastern.advice : "",
+    taraKey: tara ? tara.key : "",
     taraKo: tara ? tara.ko : "",
     taraTier: tara ? tara.tier : "",
     taraDesc: tara ? tara.desc : "",
@@ -205,59 +206,130 @@ function buildDay({ date, weekdayIndex, sukuyoIndex, nakIndex, myMansionIndex, m
   };
 }
 
-function reasonFor(day, purpose) {
-  const parts = [];
-  if (day.agreement === "both-good") {
-    parts.push(`동양과 인도가 함께 좋게 봅니다 — 숙요는 ${day.easternRole} 자리로 ${day.easternLabel}, 타라발라는 ${day.taraKo}입니다.`);
-  } else if (day.agreement === "both-bad") {
-    parts.push(`두 체계가 함께 꺼립니다 — 숙요 ${day.easternLabel}, 타라발라 ${day.taraKo}(${day.taraDesc}).`);
-  } else {
-    parts.push(`두 체계가 갈립니다 — 숙요는 ${day.easternLabel}, 타라발라는 ${day.taraKo}입니다. 한쪽 근거만 있는 날이라 무리해서 잡을 자리는 아닙니다.`);
-  }
-  parts.push(`그날 달은 ${day.nakshatraKo}에 머물고, 이 자리는 ${day.activityKo} — ${day.activityGist}입니다. ${purpose.ko}에는 ${(purpose.classFit[day.activityKey] ?? 0) >= 14 ? "잘 맞습니다" : (purpose.classFit[day.activityKey] ?? 0) >= 0 ? "무난합니다" : "맞지 않습니다"}.`);
-  return parts.join(" ");
+// ── 날마다 다른 하늘 그림 27장 (그날 달이 머무는 나크샤트라의 상징에서만 가져온다) ──
+const SKY = [
+  "말이 고삐를 풀고 달려 나가요. 첫걸음이 빠른 날이에요.",
+  "묵은 것이 떠나고 새것이 태어나요. 비운 만큼 채워져요.",
+  "불꽃이 군더더기를 태워요. 꼭 필요한 것만 손에 남아요.",
+  "꽃을 실은 수레가 언덕을 올라요. 이날 심은 일은 자라나요.",
+  "사슴이 숲길을 찾아가요. 찾던 답이 눈앞에 나타나요.",
+  "떨어진 눈물이 보석으로 굳어요. 애쓴 자리부터 바뀌어요.",
+  "쏘아 보낸 화살이 화살통으로 돌아와요. 놓쳤던 기회가 다시 와요.",
+  "그릇에 젖이 차올라요. 돌보는 손길마다 힘이 붙어요.",
+  "뱀이 조용히 똬리를 틀어요. 말보다 속마음이 먼저 움직여요.",
+  "빈 왕좌에 불이 켜져요. 집안 어른의 힘이 실려요.",
+  "침상 머리맡에 등불이 켜져요. 사람 사이가 달콤해져요.",
+  "함께 앉은 자리가 단단해져요. 이날 한 말은 오래 남아요.",
+  "다섯 손가락이 천천히 오므려져요. 쥔 것을 놓치지 않아요.",
+  "진주에 빛이 들어요. 솜씨와 맵시가 사람들 눈에 띄어요.",
+  "여린 싹이 바람을 타요. 멀리 갈수록 자리가 넓어져요.",
+  "개선문에 화환이 걸려요. 오래 끈 일이 열매를 맺어요.",
+  "진흙 속에서 연꽃이 서요. 진심 한마디가 사람을 움직여요.",
+  "부적을 쥔 손이 앞장서요. 맡은 책임이 커지는 날이에요.",
+  "뿌리 다발이 통째로 뽑혀요. 바닥부터 다시 보게 돼요.",
+  "키질에 쭉정이가 날아가요. 기운이 맑게 올라와요.",
+  "코끼리 상아가 닫힌 문을 밀어요. 느려도 끝까지 가요.",
+  "귀가 먼 발소리를 들어요. 이날 들은 말이 길이 돼요.",
+  "북소리가 사람을 불러 모아요. 이름이 널리 퍼져요.",
+  "백 개의 별이 둥글게 둘러서요. 들뜬 마음이 가라앉아요.",
+  "칼날에 두 얼굴이 비쳐요. 속마음이 또렷이 갈려요.",
+  "깊은 물속 뱀이 비를 불러요. 메말랐던 일이 촉촉해져요.",
+  "물고기가 물길을 따라가요. 가던 길을 끝까지 마쳐요.",
+];
+
+// 숙요 격각 자리(동양)와 타라발라(인도)가 그날 나에게 무엇인지 — 판정값은 그대로, 말만 푼다.
+const ROLE_LINE = Object.freeze({
+  명: "나의 별이 제자리로 돌아오는", 영: "내가 환하게 피어나는", 친: "사람이 곁으로 다가오는", 안: "마음이 편안히 앉는",
+  우: "벗이 손을 보태는", 성: "벌인 일이 이루어지는", 쇠: "기운이 새어 나가는", 위: "발밑이 아슬아슬한",
+  괴: "맞춰 둔 것이 어긋나는", 업: "묵은 숙제가 따라오는", 태: "아직 여물지 않은",
+});
+const TARA_LINE = Object.freeze({
+  Janma: "몸과 마음이 쉬어 가는", Sampat: "재물이 걸어 들어오는", Vipat: "길에 돌이 놓이는", Kshema: "지붕이 든든한", Pratyari: "맞바람이 부는",
+  Sadhaka: "뜻한 일이 손에 잡히는", Vadha: "문이 닫히는", Mitra: "도움의 손이 오는", "Ati-Mitra": "깊은 인연이 곁에 서는",
+});
+// 요일을 다스리는 일곱 별(바라). 같은 별자리가 돌아온 날에 그날만의 빛을 하나 보탠다.
+const VARA_LINE = [
+  "해가 다스리는 일요일이라 자리가 환해요.", "달이 다스리는 월요일이라 마음이 순해요.", "화성이 다스리는 화요일이라 말보다 걸음이 앞서요.",
+  "수성이 다스리는 수요일이라 말과 글이 빨라요.", "목성이 다스리는 목요일이라 품이 넓어져요.", "금성이 다스리는 금요일이라 웃음이 많아요.", "토성이 다스리는 토요일이라 걸음이 묵직해요.",
+];
+const SPLIT_TIPS = ["조건 하나를 먼저 확인해 두면 도움이 돼요.", "중요한 말을 오전에 꺼내고 오후를 비워 두면 도움이 돼요.", "함께할 사람에게 하루 먼저 알려 두면 도움이 돼요."];
+const AVOID_TIPS = ["이날은 서명을 뒤로 미루고 이야기만 나누면 도움이 돼요.", "새로 벌이는 대신 하던 일을 마무리하면 도움이 돼요.", "결정을 하나만 남기고 나머지를 다음 날로 넘기면 도움이 돼요.", "시간을 넉넉히 잡고 서류를 하루 먼저 맞춰 두면 도움이 돼요."];
+
+const dayLabel = (iso) => `${Number(iso.slice(5, 7))}월 ${Number(iso.slice(8, 10))}일`;
+
+// 한 목록 안에서 같은 말을 두 번 하지 않는다. 같은 별이 돌아오면 먼저 나온 날짜에서 며칠 떨어졌는지로 잇고,
+// 같은 자리의 뜻은 한 번만 푼다(자리 이름은 날짜 카드가 날마다 보여 준다).
+function reasonWriter() {
+  const skies = new Map();
+  const places = new Set();
+  const varas = new Set();
+  let split = 0;
+  let avoid = 0;
+  return (day) => {
+    const parts = [];
+    const seen = skies.get(day.nakshatraIndex);
+    if (seen) {
+      const gap = Math.round((Date.parse(day.date) - Date.parse(seen)) / 86400000);
+      parts.push(gap > 0 ? `${dayLabel(seen)}에 열렸던 ${day.nakshatraKo}의 하늘이 ${gap}일 만에 돌아와요.` : `${dayLabel(seen)}에 열릴 ${day.nakshatraKo}의 하늘이 ${-gap}일 먼저 찾아와요.`);
+      const weekday = WEEKDAY_KO.indexOf(day.weekdayKo);
+      if (!varas.has(weekday)) parts.push(VARA_LINE[weekday]);
+      varas.add(weekday);
+    } else {
+      skies.set(day.nakshatraIndex, day.date);
+      parts.push(`달이 ${day.nakshatraKo}에 들면 ${SKY[day.nakshatraIndex]}`);
+    }
+    const place = `${day.easternRole}|${day.taraKo}`;
+    const role = ROLE_LINE[day.easternRole.slice(0, 1)];
+    const tara = TARA_LINE[day.taraKey];
+    if (!places.has(place) && role && tara) parts.push(`숙요로는 ${role} ${day.easternRole}의 날, 타라발라로는 ${tara} ${day.taraKo}의 날이에요.`);
+    places.add(place);
+    if (day.grade === "poor" || day.grade === "avoid") parts.push(AVOID_TIPS[avoid++] || "");
+    else if (day.agreement !== "both-good") parts.push(SPLIT_TIPS[split++] || "");
+    return parts.filter(Boolean).join(" ");
+  };
 }
 
-function buildGuide(purpose, myAttrs, mySuk, best, avoid, days) {
-  const sections = [];
-
-  sections.push({
+function buildGuide(purpose, myAttrs, mySuk, best, avoid) {
+  const ranked = Object.entries(purpose.classFit).sort((a, b) => b[1] - a[1]);
+  const fit = ACTIVITY_CLASS[ranked[0][0]];
+  const unfit = ACTIVITY_CLASS[ranked[ranked.length - 1][0]];
+  const first = best.find((day) => day.agreement === "both-good") || best[0];
+  const sections = [{
     id: "howChosen",
-    title: "이 날짜들이 어떻게 나왔나",
+    title: "이 날을 고른 하늘",
     icon: "◎",
-    keyInsight: "서로 다른 두 천문이 겹치는 날을 골랐습니다",
+    keyInsight: "내가 태어난 밤의 달과 그날의 달을 겹쳐 봤어요",
     paragraphs: [
-      `${purpose.lede}`,
-      `기준은 세 층입니다. 첫째, 동양 숙요의 격각 — 당신의 본명수 ${mySuk ? `${mySuk.nameKo}(${mySuk.nameHan})` : ""}에 대해 그날의 수가 어떤 자리인지를 봅니다. 둘째, 인도의 타라발라 — 당신이 태어날 때 달이 있던 ${myAttrs ? myAttrs.nameKo : ""}로부터 그날의 달까지를 아홉 구간으로 세어 봅니다. 셋째, 그날 달이 머무는 나크샤트라 자체의 성질이 ${purpose.ko}에 맞는지를 봅니다. 여기에 요일(바라)을 보태 최종 점수를 냅니다.`,
-      `🔴 두 개인축은 서로 다른 계산에서 나옵니다 — 숙요는 음력 날짜의 룩업이고, 타라발라는 그날 달의 실제 시데리얼 황경입니다. 그래서 둘이 같은 방향을 가리키는 날은 근거가 둘인 날이고, 갈리는 날은 한쪽 근거만 있는 날입니다. 아래 목록에서 "두 체계가 함께"라고 적힌 날을 먼저 보십시오.`,
+      purpose.lede,
+      `당신이 태어난 밤, 달은 ${myAttrs ? myAttrs.nameKo : ""}에 있었어요. ${mySuk ? `동양에서 그 자리의 이름은 ${mySuk.nameKo}(${mySuk.nameHan}), 스물일곱 별자리 가운데 하나예요. ` : ""}그날의 달이 이 자리에서 몇 걸음 떨어졌는지를 숙요와 타라발라, 두 자로 쟀어요.`,
+      `${purpose.ko}에는 ${fit.ko}의 하늘이 으뜸이에요. ${fit.detail}`,
+      `가장 멀리한 것은 ${unfit.ko}의 하늘이에요. ${unfit.detail}`,
       purpose.note,
     ],
-  });
-
-  const bothGood = days.filter((day) => day.agreement === "both-good").length;
-  sections.push({
+  }];
+  if (first) sections.push({
     id: "howToUse",
     title: "고른 날을 쓰는 법",
     icon: "✧",
-    keyInsight: `살펴본 ${days.length}일 중 두 체계가 함께 좋게 본 날은 ${bothGood}일`,
+    keyInsight: `첫째로 잡을 날은 ${dayLabel(first.date)} ${first.weekdayKo}요일`,
     paragraphs: [
-      `첫째, 최상(◎)이 없다고 실망하지 마십시오. 어떤 기간에는 한 번도 안 나옵니다. 그럴 때는 길(○) 중에서 "두 체계가 함께"인 날을 고르면 충분합니다.`,
-      `둘째, 택일은 일을 성사시키는 주문이 아닙니다. 준비가 끝난 일을 언제 꺼낼지 정하는 도구입니다. 좋은 날을 잡느라 준비 기간을 줄이면 순서가 뒤집힙니다.`,
-      `셋째, 피할 날(✕)은 금지가 아니라 "다른 날이 있으면 그날로 옮기라"는 뜻입니다. 옮길 수 없는 일정이라면 그날의 주의 항목만 챙기면 됩니다.`,
-      `넷째, 시각까지 정해야 하는 전통 무후르타는 그날의 라그나(상승궁)와 호라까지 봅니다. 이 리포트는 날짜 단위이므로, 정해진 날 안에서는 오전의 밝은 시간대를 일반적으로 낫게 봅니다.`,
+      first.agreement === "both-good"
+        ? `${dayLabel(first.date)}에는 숙요와 타라발라가 나란히 문을 열어요.`
+        : `${dayLabel(first.date)}이 이 기간에서 가장 밝은 날이에요. 두 자가 함께 활짝 열린 날은 아니니, 조건을 미리 맞춰 두면 도움이 돼요.`,
+      "날을 정했으면 하루 전까지 준비를 끝내세요. 문이 열릴 때 짐을 다 싸 둔 사람이 먼저 지나가요.",
+      "그날 안에서는 해가 오르는 오전에 첫 서명, 첫 연락, 첫걸음을 두세요.",
     ],
   });
 
   if (avoid.length) {
     sections.push({
       id: "avoidNote",
-      title: "피할 날에 대하여",
+      title: "비켜 갈 날",
       icon: "✕",
-      keyInsight: avoid.map((day) => `${day.date}(${day.weekdayKo})`).join(" · "),
+      keyInsight: avoid.map((day) => `${dayLabel(day.date)}(${day.weekdayKo})`).join(" · "),
       paragraphs: [
-        `아래 날들은 두 체계 중 하나 이상이 뚜렷하게 꺼내는 자리입니다. 이유는 날마다 다릅니다.`,
-        ...avoid.map((day) => `${day.date}(${day.weekdayKo}) — ${reasonFor(day, purpose)}`),
-        `다시 말하지만 재앙의 예고가 아닙니다. 같은 일을 하더라도 마찰이 더 생기기 쉬운 날이라는 뜻이고, 대안이 있으면 옮기는 편이 낫다는 정도입니다.`,
+        "이 날들은 당신의 달과 그날의 달이 등을 돌려요. 같은 일을 해도 말이 엇갈리고 손이 두 번 가요.",
+        first ? `옮길 수 있는 일은 ${dayLabel(first.date)} 쪽으로 당기거나 미루세요. 못 옮기는 일은 그날 할 일을 하나로 줄이면 도움이 돼요.` : "못 옮기는 일은 그날 할 일을 하나로 줄이면 도움이 돼요.",
       ],
     });
   }
@@ -301,20 +373,23 @@ export function buildNakshatraMuhurta({ purposeKey, myMansionIndex, myNakIndex, 
       myNakIndex,
       purpose,
     });
-    return { ...built, reason: reasonFor(built, purpose) };
+    return { ...built, reason: reasonWriter()(built) };
   });
 
+  const write = reasonWriter();
+  const withReason = (day) => ({ ...day, reason: write(day) });
   // 동점이면 이른 날짜가 앞 — 정렬이 안정적이어야 결정론이 유지된다.
   const byScore = [...scored].sort((a, b) => (b.score - a.score) || a.date.localeCompare(b.date));
-  const best = byScore.filter((day) => day.grade !== "avoid" && day.grade !== "poor").slice(0, 7);
+  const best = byScore.filter((day) => day.grade !== "avoid" && day.grade !== "poor").slice(0, 7).map(withReason);
   const avoid = [...scored]
     .sort((a, b) => (a.score - b.score) || a.date.localeCompare(b.date))
     .filter((day) => day.grade === "avoid" || day.grade === "poor")
-    .slice(0, 4);
+    .slice(0, 4)
+    .map(withReason);
 
   const myAttrs = getNakshatraAttributes(myNakIndex);
   const mySuk = getSukuyoByIndex(myMansionIndex);
-  const sections = buildGuide(purpose, myAttrs, mySuk, best, avoid, scored);
+  const sections = buildGuide(purpose, myAttrs, mySuk, best, avoid);
 
   return {
     meta: {

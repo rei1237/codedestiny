@@ -44,7 +44,7 @@
 }
 .purposeFocus {
   margin: -0.5rem 0 1.1rem;
-  color: var(--t-400);
+  color: var(--t-300);
   font-size: 0.78rem;
   line-height: 1.75;
   word-break: keep-all;
@@ -61,6 +61,7 @@
   color: var(--t-100);
   /* 16px 미만이면 iOS 가 포커스 시 화면을 확대한다. */
   font-size: 1rem;
+  color-scheme: dark;
 }
 
 /* ── 길일 카드 ── */
@@ -80,9 +81,9 @@
   margin-bottom: 0.5rem;
 }
 .mark { flex: none; font-size: 1rem; color: var(--gold); }
-.pickDate { color: var(--t-100); font-size: 0.98rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pickDate { white-space: nowrap; color: var(--t-100); font-size: 0.98rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .pickGrade { color: var(--gold-soft); font-size: 0.8rem; font-weight: 700; }
-.pickScore { margin-left: auto; color: var(--t-400); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+.pickScore { margin-left: auto; color: var(--t-300); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
 .pickMeta {
   display: flex;
   flex-wrap: wrap;
@@ -104,25 +105,27 @@
   font-size: 0.68rem;
   font-weight: 800;
 }
+/* 좁은 화면에서 점수 대신 칩이 다음 줄로 내려간다. */
+@media (max-width: 380px) { .agree { order: 1; } }
 .agreeBad { background: rgba(224, 81, 127, 0.16); color: var(--rose-soft); }
 
 /* ── 전체 목록 ── */
 .allTitle { margin: 1.6rem 0 0.3rem; color: var(--t-100); font-size: 1rem; font-weight: 800; }
-.allNote { margin: 0 0 0.9rem; color: var(--t-400); font-size: 0.78rem; line-height: 1.8; word-break: keep-all; overflow-wrap: anywhere; }
+.allNote { margin: 0 0 0.9rem; color: var(--t-300); font-size: 0.78rem; line-height: 1.8; word-break: keep-all; overflow-wrap: anywhere; }
 .rows { margin: 0; padding: 0; list-style: none; }
 .row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: max-content 1.1rem minmax(0, 1fr) max-content;
   align-items: baseline;
   gap: 0.25rem 0.6rem;
   padding: 0.55rem 0.3rem;
   border-top: 1px solid var(--line);
   font-size: 0.8rem;
 }
-.rowDate { flex: none; min-width: 7.2rem; color: var(--t-300); font-variant-numeric: tabular-nums; }
+.rowDate { white-space: nowrap; color: var(--t-300); font-variant-numeric: tabular-nums; }
 .rowMark { flex: none; width: 1.1rem; text-align: center; }
-.rowBody { color: var(--t-400); word-break: keep-all; overflow-wrap: anywhere; }
-.rowScore { margin-left: auto; color: var(--t-400); font-variant-numeric: tabular-nums; }
+.rowBody { color: var(--t-300); word-break: keep-all; overflow-wrap: anywhere; }
+.rowScore { text-align: right; color: var(--t-300); font-variant-numeric: tabular-nums; }
 .gradeBest { color: var(--gold); }
 .gradeGood { color: var(--gold-soft); }
 .gradeFair { color: var(--t-300); }

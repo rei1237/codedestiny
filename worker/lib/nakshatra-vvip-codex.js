@@ -23,7 +23,7 @@ import { buildNakshatraDashaMap } from "./nakshatra-dasha-map.js";
 
 // 격각 자리별 한 줄 — 27수 지형표의 각 행에 붙는다.
 const ROLE_GIST = Object.freeze({
-  명: "두 사람이 같은 별자리에 놓인 관계입니다. 비슷한 방식이 편할 수 있지만, 함께 결정할 때는 둘 다 놓친 조건이 없는지 한 번 더 살펴보세요.",
+  명: "거울의 자리. 너무 닮아 같은 것을 함께 놓칩니다. 결정 앞에서 조건을 한 번 더 읽으면 도움이 됩니다.",
   영: "나를 키워 주는 자리. 이쪽이 베풀면 저쪽이 자랍니다.",
   친: "나를 따르는 자리. 받는 쪽이라 고마움을 표현해야 오래 갑니다.",
   안: "서로 편안한 자리. 큰 파도 없이 길게 가는 관계입니다.",
@@ -99,7 +99,7 @@ function buildNatalChapter(dongyang, india, unified, attrs, padaDetail, dasha) {
   lines.push(
     padaDetail
       ? `파다는 ${padaDetail.pada}번째 — 나바암샤 ${padaDetail.navamsaSignKo}, 그 방의 주인은 ${GRAHA_KO[padaDetail.navamsaLord] || padaDetail.navamsaLord}입니다. 겉으로 드러나는 결과 안쪽의 결이 여기서 갈립니다.`
-      : `출생 시각이 없어 파다는 산출하지 않았습니다. 파다는 달의 위치를 3°20′ 단위로 다시 쪼개 정하므로 몇 분 차이로 방이 바뀝니다 — 근거 없이 고르면 이 책에서 가장 개인적인 대목이 가장 부정확해지기 때문입니다.`,
+      : `출생 시각이 없어 파다는 산출하지 않았습니다. 파다는 달이 선 자리를 3°20′씩 쪼갠 방이라, 태어난 시각을 알면 바로 열립니다.`,
   );
   if (dasha?.currentMahadasha) {
     lines.push(
@@ -129,7 +129,7 @@ function buildMastersChapter(dongyang, india, unified) {
   if (india.indianExpert) lines.push(`[베다 대가] ${india.indianExpert}`);
   if (unified?.convergence) lines.push(`[함께 말하는 것] ${unified.convergence}`);
   if (unified?.divergence) lines.push(`[갈라지는 것] ${unified.divergence}`);
-  lines.push(`두 전통이 갈릴 때 어느 한쪽이 틀린 것이 아닙니다. 동양 숙요는 음력 날짜의 자리에서, 인도 나크샤트라는 달의 실제 황경에서 출발합니다 — 출발점이 다르니 강조하는 결도 달라집니다. 겹치는 곳부터 믿고, 갈리는 곳은 두 가능성으로 남겨 두십시오.`);
+  lines.push(`두 전통은 같은 달을 다른 자로 잽니다. 숙요는 별자리 사이의 걸음 수를, 나크샤트라는 그 별을 다스리는 신과 행성을 봅니다. 두 목소리가 겹치는 대목이 당신의 뼈대이고, 갈리는 대목은 자리에 따라 꺼내 쓰는 두 얼굴입니다.`);
 
   return {
     id: "masters",
@@ -151,7 +151,7 @@ function buildTerrainChapter(terrain, mySuk) {
     paragraphs: [
       `숙요는 스물일곱 자리가 서로 정해진 관계를 맺습니다. 두 자리 사이의 거리(격각)가 관계의 성격을 정하고, 그 관계는 사람뿐 아니라 날짜·방위·시기에도 그대로 적용됩니다.`,
       `당신의 자리 ${mySuk.nameKo}(${mySuk.nameHan})에서 나머지 스물여섯을 보면, 순하게 흐르는 자리가 ${good}개, 버거운 자리가 ${hard}개입니다. 이 배치는 평생 바뀌지 않습니다 — 그래서 한 번 익혀 두면 사람을 만날 때마다, 날짜를 고를 때마다 같은 지도를 씁니다.`,
-      `주의할 것은 "버거운 자리 = 나쁜 사람"이 아니라는 점입니다. 쇠(衰)는 함께 있으면 내 기운이 새는 조합이고, 업(業)·태(胎)는 묵은 과제를 데려오는 조합입니다. 피하라는 뜻이 아니라 그 관계에서는 다른 방식으로 서야 한다는 뜻입니다.`,
+      `버거운 자리에는 서는 법이 따로 있습니다. 쇠(衰)의 사람과는 만나는 시간을 짧게 정하고, 업(業)·태(胎)의 사람과는 묵은 이야기를 하나씩만 꺼내면 도움이 됩니다.`,
       `아래 표에서 상대의 본명수를 찾으면 그 사람과 나의 자리가 바로 나옵니다. 날짜를 고를 때도 같습니다 — 그날의 수가 표에서 어디에 있는지를 보면 됩니다.`,
     ],
     terrain,

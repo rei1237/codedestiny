@@ -96,13 +96,11 @@ export default function CompatResultView({ result, onReset, linkSources = true }
         </section>
       )}
 
-      {result.calculationVersion && <p className="mt-5 text-xs leading-6 text-slate-300">쿠타 표: {linkSources ? <a className="underline" href="https://saravali.github.io/astrology/koota_yoni.html">Saravali / Maitreya</a> : "Saravali / Maitreya"} · CC BY-SA 4.0. 방향에 따른 차이를 보존한 표이며, 학파별 규칙과 점수는 다를 수 있습니다.</p>}
+      {result.calculationVersion && <p className="mt-5 text-xs leading-6 text-slate-300">쿠타 표: {linkSources ? <a className="underline" href="https://saravali.github.io/astrology/koota_yoni.html">Saravali / Maitreya</a> : "Saravali / Maitreya"} · CC BY-SA 4.0. 달의 자리는 Lahiri 항성황경, 숙요는 일본 구력(JST)으로 계산했습니다.</p>}
       <button onClick={onReset} className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-white/15 bg-white/[0.04] px-5 text-sm font-semibold text-amber-100 transition hover:border-amber-200/50">
         {copy.compatResetButton}
       </button>
-      <p className="mt-3 text-center text-xs leading-6 text-slate-300">
-        {result.calculationVersion ? "일본 구력 숙요는 JST 삭일·동지월 11월을 기준으로 하며, 13개월인 해의 첫 무중기월을 윤달로 정하고 본월의 숙 기점을 사용합니다. 베다는 Lahiri 항성황경과 Saravali 쿠타 규칙으로 비교합니다. 점수는 관계 성공률이나 건강·임신 가능성을 뜻하지 않습니다." : copy.compatMethodologyNote}
-      </p>
+      {!result.calculationVersion && <p className="mt-3 text-center text-xs leading-6 text-slate-300">{copy.compatMethodologyNote}</p>}
     </div>
   );
 }

@@ -278,7 +278,9 @@ console.log("\n[5b] 택일(무후르타) — 두 축이 독립인가 · 목적�
   check("길일·피할 날이 뽑힌다", report.best.length > 0 && report.avoid.length > 0);
   check("두 체계 합치 판정이 붙는다", report.days.every((day) => ["both-good", "both-bad", "split"].includes(day.agreement)));
   check("길일이 점수 내림차순", report.best.every((day, i) => i === 0 || report.best[i - 1].score >= day.score));
-  check("분량 ≥ 8000자", report.charCount >= 8000, `실측 ${report.charCount}`);
+  // 글자 수 하한 대신 반복이 없는지를 본다(2026-12-16 "글자수를 약속하지마 … 중복되고 반복되는 내용만 최소화").
+  const picked = [...report.best, ...report.avoid].flatMap((day) => day.reason.split(/(?<=[.!?])\s+/)).filter((line) => line.length >= 16);
+  check("고른 날의 해설이 날마다 다르다", new Set(picked).size === picked.length, `고유 ${new Set(picked).size}/${picked.length}`);
   const problems = scanText(report.sections, "muhurta");
   check("서사에 깨진 문장이 없다", problems.length === 0, problems.slice(0, 2).join(" | "));
   check("날짜 해설에 깨진 문장이 없다",
