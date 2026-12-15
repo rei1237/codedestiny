@@ -36,6 +36,9 @@ import { isRetriableResultPollFailure, runAccessCheckWithTransientRetry } from "
 import { useAiProfileSeed } from "@/app/hooks/useAiProfileSeed";
 import { useTossConsultationCopy } from "@/app/_lib/toss-consultation-copy";
 import { PriceBadge } from "@/app/components/PriceBadge";
+import { defaultNewYearTargetYear, newYearCurrentYear } from "@/lib/fortune/new-year-target-year.mjs";
+import { PurchasePriceLine, PurchaseSummary } from "@/app/components/purchase-flow/PurchaseFacts";
+import { storyBenefits } from "@/lib/brand/consultation-stories.mjs";
 import ProductJourneyLinks, { useProductView } from "@/app/components/ProductJourneyLinks";
 import { ExpertStickyCta } from "@/app/components/expert-consulting/ExpertConsultationFrame";
 import { toDisplayText } from "@/lib/llm-text";
@@ -398,7 +401,7 @@ const defaultForm = (): ConsultationForm => ({
   birthTime: "",
   birthTimeUnknown: false,
   calendarType: "solar",
-  targetYear: String(new Date().getFullYear() + 1),
+  targetYear: String(defaultNewYearTargetYear()),
   focusArea: "overall",
   question: "",
 });
@@ -1075,6 +1078,16 @@ async function drawShareCard(options: {
 // 이 블록에서 --nyai-accent(세운 오행색)는 월별 캘린더 안쪽에서만 쓴다.
 // 페이지 전반의 강조는 앤틱 골드(--nyai-gold-*)와 옥색(--nyai-jade-*)으로 고정한다.
 const NYAI_SEASON_CSS = `
+/* 구매 동선 D5: 가격 한 줄·결제 직전 요약(app/components/purchase-flow)의 색을 이 화면의 금빛·글자색으로 잇는다. */
+.nyai-purchase {
+  --pe-ink: var(--nyai-text);
+  --pe-muted: var(--nyai-text-dim);
+  --pe-line: var(--nyai-gold-dim);
+}
+.nyai-form .nyai-purchase-line { margin: 0 0 18px; }
+.nyai-form .nyai-purchase-summary { margin: 18px 0 0; }
+/* .nyai-page h3 의 700 은 주아체를 가짜 굵게 만든다 — 요약 제목은 주아 400. */
+.nyai-page .nyai-purchase h3 { font-family: var(--font-display); font-weight: 400; }
 .nyai-ganzi-chip {
   display: inline-block;
   margin-top: 6px;
@@ -2350,7 +2363,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
     "--nyai-accent-soft": seasonTheme.soft,
     "--nyai-accent-deep": seasonTheme.deep,
   } as CSSProperties;
-  const currentYear = new Date().getFullYear();
+  const currentYear = newYearCurrentYear();
 
   const selectTargetYear = useCallback((year: number) => {
     formTouchedRef.current = true;
@@ -2448,6 +2461,8 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
             <h2>{tossJapanese?.form||'새해 상담에 필요한 정보를 알려주세요'}</h2>
             {paymentSurface!=='toss'&&<SavedBirthProfilePicker calendarMode="lunar" onSelect={loadFormFromProfileCard} />}
           </div>
+          {/* D5(카피 덱 #19): 첫 입력 위에서 가격과 이용권 차감을 먼저 보인다. 한국어 웹 화면만. */}
+          {paymentSurface!=='toss' && copy === NEW_YEAR_AI_COPY.ko && <PurchasePriceLine featureKey={FEATURE_KEY} className="nyai-purchase nyai-purchase-line" />}
           {paymentSurface==='toss'&&ProfilePicker&&<div style={{marginBottom:16}}><ProfilePicker onSelect={loadFormFromProfileCard}/></div>}
           <div className="nyai-grid">
             <label>
@@ -2598,11 +2613,15 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           {paymentSurface==='toss'&&['LOGIN_REQUIRED','SESSION_EXPIRED'].includes(tossFailureCode)&&<a href={'/login/?next='+encodeURIComponent('/new-year-ai-consultation/'+(typeof window!=='undefined'?window.location.search:''))}>{tossCopy.loginLink}</a>}
           {paymentSurface==='toss'&&error&&<a href="/records/">{tossJapanese?.records||'기록 보관함 확인하기'}</a>}
           {paymentSurface==='toss'&&tossRecovery==='allowed'&&status==='ready'&&<button type="button" style={{minHeight:44}} disabled={isBusy} onClick={()=>{const url=new URL(window.location.href);url.searchParams.delete('sid');url.searchParams.delete('orderId');window.history.replaceState(null,'',url.toString());tossViewedId.current='';tossRevision.current++;tossBusy.current=false;idempotencyKeyRef.current=createIdempotencyKey();clearTossResult();setError('');setNotice('');setStatus('idle');setTossRecovery('none');}}>{tossJapanese?.newConsultation||'새 상담 시작하기'}</button>}
-          {/* 결과를 못 받았을 때의 약속 — 약관 제12조 요약(lib/records/delivery-promise.ts). 대표 6개 CTA 위에 같은 문장. */}
-          {paymentSurface!=='toss'&&<p className="nyai-promise">{PAID_DELIVERY_PROMISE}</p>}
-          <div className="flex items-center justify-end">
+          {/* D5(카피 덱 #20): 한국어 웹은 결제 전에 무엇을 사는지 한 장으로 확인한다. 가격도 이 안에 있다. */}
+          {paymentSurface!=='toss' && copy === NEW_YEAR_AI_COPY.ko ? <PurchaseSummary featureKey={FEATURE_KEY} service="신년운세" className="nyai-purchase nyai-purchase-summary"
+            readers={productMasters.newYear.map((master) => master.name)} receives={storyBenefits["new-year"]}
+            before={[{ label: "상담 연도", value: /^\d{4}$/.test(form.targetYear) ? `${form.targetYear}년` : "연도를 골라 주세요" }, { label: "먼저 볼 분야", value: selectedFocusOption.label }]} />
+          : <div className="flex items-center justify-end">
             {paymentSurface==='toss'?(TossPrice&&<TossPrice featureKey="new-year-ai-consultation" onPrice={price.onPrice}/>):<PriceBadge featureKey="new-year-ai-consultation" prefix="상담 이용 가격 " />}
-          </div>
+          </div>}
+          {/* 결과를 못 받았을 때의 약속 — 약관 제12조 요약(lib/records/delivery-promise.ts). 대표 6개 CTA 위에 같은 문장. 다른 대표 상담처럼 요약 아래·버튼 바로 위. */}
+          {paymentSurface!=='toss'&&<p className="nyai-promise">{PAID_DELIVERY_PROMISE}</p>}
           <button className="nyai-primary" type="submit" disabled={isBusy||!price.canStart||(paymentSurface==='toss'&&tossRecovery!=='none')}>
             {isBusy ? <Loader2 size={18} className="nyai-spin" /> : <WalletCards size={18} />}
             <span>{isBusy ? statusText : (tossJapanese?.start||"신년운세 상담 받기")}</span>

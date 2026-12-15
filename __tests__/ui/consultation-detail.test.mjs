@@ -37,7 +37,9 @@ test('server markup is a labelled carousel whose slides scroll without JS and re
  assert.equal(track.getAttribute('tabindex'),'0','keyboard can reach the scroll area');
  const slides=[...track.children];
  assert.deepEqual(slides.map(s=>[s.getAttribute('role'),s.getAttribute('aria-roledescription'),s.getAttribute('aria-label')]),[['group','slide','1 / 3'],['group','slide','2 / 3'],['group','slide','3 / 3']]);
- assert.deepEqual(slides.map(s=>s.querySelector('img').getAttribute('loading')),['eager','lazy','lazy']);
+ // 첫 컷은 LCP 라 높은 우선순위, 나머지 컷은 느린 망에서 빈 칸이 보이지 않게 곧바로 받되 낮은 우선순위다.
+ assert.deepEqual(slides.map(s=>s.querySelector('img').getAttribute('loading')),['eager','eager','eager']);
+ assert.deepEqual(slides.map(s=>s.querySelector('img').getAttribute('fetchpriority')),['high','low','low']);
  // 버튼은 JS 전에는 눌러도 아무 일이 없으니 비활성이고, 크기는 44px 이상(CSS)이다.
  for(const sel of ['[data-carousel-prev]','[data-carousel-next]']){const b=root.querySelector(sel);assert.ok(b.hasAttribute('disabled'),sel);assert.ok(b.getAttribute('aria-label'),sel);}
  assert.equal(root.querySelector('[aria-live="polite"]').textContent,'');
@@ -83,6 +85,58 @@ test('love-secret detail uses the copy deck headline, text-free hook art and onl
  assert.doesNotMatch(copy,/\d{1,3},\d{3}원/,'prices come from the registry, not the copy');
 });
 
+// 5b(2026-12-15): 신년운세·인생의 책도 같은 템플릿이다. 제목은 카피 덱, 색은 담당 마스터의 세계, 대사는 짧게, 근거는 실제 상품 구성.
+const FLAGSHIP_5B={
+ 'new-year':{headline:'{targetYear}년, 열두 달을 한 장씩 넘겨 봐요',theme:'neo-moon',readers:['neoNewYear'],review:'new-year',
+  // 받는 것·대사가 기대는 실제 구성: 월별 장과 연도 선택.
+  grounds:[['worker/routes/new-year-ai.js','label: "1월~12월 월별 흐름"'],['app/new-year-ai-consultation/NewYearAiClient.tsx','[currentYear, currentYear + 1].map']]},
+ 'life-book':{headline:'일, 사랑, 돈. 내 인생을 한 권으로 읽어요',theme:'yun-moon',readers:['yunLifeBook'],review:'life-book',
+  // "열 개의 장"·깊은 판독 4편·출생시간 모름은 실제 생성 계약에 기댄다.
+  grounds:[['worker/routes/life-book-ai.js','LIFE_BOOK_EXPECTED_CHAPTER_COUNT = 10'],['worker/routes/life-book-ai.js','"대운으로 보는 인생의 큰 장면"'],['worker/routes/life-book-ai.js','title: "대운과 세운이 비추는 선택의 시기"'],['app/life-book-ai/LifeBookAiClient.tsx','birthTimeUnknownLabel: "출생시간 모름"']]},
+};
+for(const [slug,want] of Object.entries(FLAGSHIP_5B)){
+ test(`${slug} detail uses the copy deck headline, its master's world colours, short HTML bubbles and only public sources`,async()=>{
+  const detail=consultationDetails[slug];
+  assert.equal(detail.headline,want.headline);
+  assert.equal(detail.theme,want.theme);
+  assert.equal(detailThemes[want.theme].scheme,'dark');
+  assert.notEqual(detail.theme,love.theme,'not the love-secret garden');
+  assert.equal(detail.hook.length,3);
+  for(const cut of detail.hook){
+   const file='public'+cut.src;
+   assert.ok(cut.src.startsWith(`/images/story-comics/${slug}/hook-`),cut.src);
+   assert.ok(existsSync(file),file);
+   const meta=await sharp(file).metadata();
+   assert.deepEqual([meta.width,meta.height],[720,900],file);
+   assert.ok(statSync(file).size<=125*1024,file+' size');
+   assert.ok(cut.alt&&cut.bubbles.length,file);
+   for(const b of cut.bubbles){
+    assert.ok(b.x>=0&&b.x<=100&&b.y>=0&&b.y<=100&&(!b.w||b.x+b.w<=100),b.text);
+    assert.ok(b.text.replace(/ /g,' ').length<=22,'bubble <= 22 chars: '+b.text);
+   }
+  }
+  assert.equal(detail.benefitNotes.length,storyBenefits[slug].length);
+  const sample=samples.find(item=>item.id===detail.preview.sample);
+  assert.equal(sample.id,slug);
+  for(const index of [detail.preview.shown,...detail.preview.blurred])assert.ok(sample.guide.examples[index]?.text,'public example '+index);
+  const profiles=readFileSync('components/fortune/master-profiles.ts','utf8');
+  assert.deepEqual(detail.readers,want.readers);
+  for(const key of detail.readers)assert.match(profiles,new RegExp(`\\n  ${key}: \\{`),key);
+  for(const [key,art] of Object.entries(detail.readerPortraits||{})){
+   assert.ok(detail.readers.includes(key),key);
+   for(const src of [art.src,...(art.srcSet||'').split(',').map(part=>part.trim().split(' ')[0]).filter(Boolean)])assert.ok(existsSync('public'+src),src);
+  }
+  assert.equal(detail.reviewProductId,want.review);
+  assert.match(readFileSync('worker/lib/review-product-catalog.js','utf8'),new RegExp(`productId: "${want.review}"`));
+  assert.equal(detail.faq.length,3);
+  assert.ok(detail.faq.some(item=>item.a.includes('{passTier}')),'pass answer is filled from the pass table');
+  for(const [file,needle] of want.grounds)assert.ok(readFileSync(file,'utf8').includes(needle),`${file} still has ${needle}`);
+  const copy=JSON.stringify(detail);
+  assert.doesNotMatch(copy,/적중|반드시|100%|무조건|코인|확실히|틀림없/);
+  assert.doesNotMatch(copy,/\d{1,3},\d{3}원/,'prices come from the registry, not the copy');
+ });
+}
+
 test('detail themes only point at existing fixed tokens, and every other story keeps the default look',()=>{
  const tokens=readFileSync('styles/theme-tokens.css','utf8');
  for(const [id,theme] of Object.entries(detailThemes)){
@@ -91,6 +145,7 @@ test('detail themes only point at existing fixed tokens, and every other story k
    const name=value.match(/^var\((--cd-[a-z0-9-]+)\)$/)?.[1];
    assert.ok(name,`${id}.${key} must be a token reference`);
    assert.ok(tokens.includes(name+':'),`${name} exists`);
+   assert.equal(tokens.split(name+':').length-1,1,`${name} is declared once, so neo mode cannot flip it`);
   }
  }
  for(const [slug,detail] of Object.entries(consultationDetails)){assert.ok(consultationStories[slug],slug);if(detail.theme)assert.ok(detailThemes[detail.theme],slug);}
@@ -98,5 +153,23 @@ test('detail themes only point at existing fixed tokens, and every other story k
  const page=readFileSync('app/consultations/[slug]/page.tsx','utf8');
  assert.match(page,/id="story"/,'shelf links to #story keep working');
  assert.match(page,/robots:\{index:false,follow:false\}/);
- assert.match(page,/resolveServerFeaturePricing/);
+ assert.ok(page.includes('consultationPriceFacts(service.featureKey)'),'detail reads the shared price helper');
+ assert.ok(readFileSync('lib/payment/consultation-price-facts.ts','utf8').includes('resolveServerFeaturePricing({ featureKey })'),'which reads the payment registry');
+});
+
+// FAQ 상자 테두리(2026-12-15): 강한 선 토큰을 카드색에 80% 섞은 색이 카드(안)·종이(밖) 양쪽에 3:1 이상이어야 한다.
+test('FAQ border mixes the strong line token and keeps 3:1 against sheet and paper on every flagship theme',()=>{
+ const css=readFileSync('app/consultations/[slug]/story.module.css','utf8');
+ const share=Number(css.match(/\.faq details\{border:1px solid color-mix\(in srgb,var\(--dt-line-strong\) (\d+)%,var\(--dt-sheet\)\)/)?.[1]);
+ assert.ok(share>0,'FAQ border uses the strong line token');
+ const tokens=readFileSync('styles/theme-tokens.css','utf8');
+ const hexOf=ref=>{const name=ref.match(/var\((--cd-[a-z0-9-]+)\)/)[1];const value=tokens.match(new RegExp(name+':\\s*(#[0-9a-f]{6})','i'))?.[1];assert.ok(value,name+' is a hex token');return [1,3,5].map(i=>parseInt(value.slice(i,i+2),16));};
+ const lum=rgb=>rgb.map(c=>{c/=255;return c<=0.03928?c/12.92:((c+0.055)/1.055)**2.4;}).reduce((sum,c,i)=>sum+c*[0.2126,0.7152,0.0722][i],0);
+ const ratio=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((m,n)=>n-m);return (x+0.05)/(y+0.05);};
+ for(const [id,theme] of Object.entries(detailThemes)){
+  const strong=hexOf(theme.lineStrong),sheet=hexOf(theme.sheet),paper=hexOf(theme.paper);
+  const border=strong.map((c,i)=>c*share/100+sheet[i]*(1-share/100));
+  assert.ok(ratio(border,sheet)>=3,`${id} border vs sheet ${ratio(border,sheet).toFixed(2)}`);
+  assert.ok(ratio(border,paper)>=3,`${id} border vs paper ${ratio(border,paper).toFixed(2)}`);
+ }
 });

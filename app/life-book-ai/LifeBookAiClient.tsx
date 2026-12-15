@@ -27,6 +27,8 @@ import CraftedProductDisclosure from "@/app/components/CraftedProductDisclosure"
 import ReviewProof from "@/app/components/ReviewProof";
 import { PAID_DELIVERY_PROMISE } from "@/lib/records/delivery-promise";
 import ProductMasterStrip from "@/app/components/ProductMasterStrip";
+import { PurchasePriceLine, PurchaseSummary } from "@/app/components/purchase-flow/PurchaseFacts";
+import { storyBenefits } from "@/lib/brand/consultation-stories.mjs";
 import MasterProfile from "@/components/fortune/MasterProfile";
 import GenerationProgress, { GENERATION_ARCHIVE_STATUS_LABEL, GENERATION_TIME_LONG, GENERATION_TIME_VARIES, LEAVE_SAFE_NOTICE } from "@/components/fortune/GenerationProgress";
 import { masterProfiles, productMasters } from "@/components/fortune/master-profiles";
@@ -1948,6 +1950,8 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
                 </div>
               </div>
 
+              {/* D5(카피 덱 #19): 첫 입력(리포트 종류) 위에서 가격과 이용권 차감을 먼저 보인다. 고른 종류의 가격을 따른다. 한국어 웹 화면만. */}
+              {paymentSurface !== "toss" && !Price && !paymentNotice && copy === LIFE_BOOK_CLIENT_COPY.ko && <PurchasePriceLine featureKey={MODE_FEATURE_KEY[form.mode || "lifeBook"]} className="mb-4" />}
               <div className="mb-4 grid grid-cols-2 gap-2" role="radiogroup" aria-label={copy.reportTypeAria}>
                 {MODE_VALUES.map((value) => (
                   <button
@@ -2032,10 +2036,15 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
                 <p className="text-sm leading-6 text-[#d8c6a7] sm:hidden">{copy.focusHint[form.focusArea]}</p>
               </div>
 
-              <div className="mt-4 flex items-center justify-end">
+              {/* D5(카피 덱 #20): 한국어 웹은 결제 전에 무엇을 사는지 한 장으로 확인한다. 가격도 이 안에 있다. */}
+              {paymentSurface !== "toss" && !Price && !paymentNotice && copy === LIFE_BOOK_CLIENT_COPY.ko ? <PurchaseSummary className="mt-4"
+                featureKey={MODE_FEATURE_KEY[form.mode || "lifeBook"]} service={copy.modeOptions[form.mode || "lifeBook"].label}
+                readers={productMasters.lifeBook.map((master) => master.name)}
+                receives={form.mode === "lifeFortune" ? [copy.modeOptions.lifeFortune.desc] : storyBenefits["life-book"]} />
+              : <div className="mt-4 flex items-center justify-end">
                 {Price && !recoveringOrder && <Price featureKey={MODE_FEATURE_KEY[form.mode]} onPrice={setTossPrice} />}
                 {paymentNotice ? <p>{paymentNotice}</p> : <PriceBadge featureKey={MODE_FEATURE_KEY[form.mode || "lifeBook"]} prefix={copy.priceLabelPrefix} />}
-              </div>
+              </div>}
               {paymentSurface !== "toss" && copy === LIFE_BOOK_CLIENT_COPY.ko && <p className="mt-3 text-sm leading-6 text-[#e7d2b5]">{PAID_DELIVERY_PROMISE}</p>}
               <button type="submit" disabled={isBusy || !canStart} className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#f2d07a] px-5 font-semibold text-[#171007] shadow-lg shadow-[#f0c66a22] transition hover:-translate-y-0.5 hover:bg-[#f6dc95] hover:shadow-[#f0c66a40] disabled:cursor-not-allowed disabled:opacity-60">
                 {isBusy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <WalletCards className="h-5 w-5" aria-hidden="true" />}

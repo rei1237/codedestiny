@@ -57,6 +57,27 @@
   --cd-welcome-muted: #715064;
   --cd-welcome-rose: #f1ccd6;
   --cd-welcome-gold: #c5a36b;
+  /* 대표 상담 상세(/consultations/<slug>/, 2026-12-15) — 담당 마스터의 세계색. 네오 모드에서 바뀌지 않는 고정 별칭이다.
+     신년운세 = 네오 퍼플 달빛: 아래 html[data-cd-theme="neo"] 블록의 --cd-bg-gradient 가운데·--cd-yehwa-night(-deep)·--cd-text·--cd-accent·--cd-gold·--cd-yehwa-champagne·--cd-yehwa-pearl·--cd-line-strong 과 같은 값.
+     인생의 책 = 윤달 남색 두루마기·초승달 은빛: ExpertCharacterStage .stage[data-character="yun"]·인생의 책 팔레트(styles/life-book.css --lb-surface·--lb-dark·--lb-lilac)·--cd-yehwa-silver 와 같은 값. 강조는 네오 라벤더와 갈리도록 은빛 푸른 달빛(--lb-lilac)을 쓴다.
+     대비(WCAG): 네오 본문 #f4eeff·라벤더 #c4b5fd 는 #242139 위 13.7:1·8.4:1, 버튼 #13102a on #f4d69f 13.2:1. 윤달 본문 #f6f1ff·흐림 글자는 #171f3d 위 14.6:1·8.4:1, 버튼 #0c1230 on #c8dcff 13.2:1. */
+  --cd-neo-moon-paper: #13102a;
+  --cd-neo-moon-sheet: #242139;
+  --cd-neo-moon-deep: #1b1830;
+  --cd-neo-moon-ink: #f4eeff;
+  --cd-neo-moon-lavender: #c4b5fd;
+  --cd-neo-moon-gold: #e8d5a3;
+  --cd-neo-moon-champagne: #f4d69f;
+  --cd-neo-moon-pearl: #fffdf8;
+  --cd-neo-moon-line: rgba(196, 181, 253, 0.3);
+  --cd-yun-moon-paper: #0c1230;
+  --cd-yun-moon-sheet: #171f3d;
+  --cd-yun-moon-deep: #12182f;
+  --cd-yun-moon-ink: #f6f1ff;
+  --cd-yun-moon-muted: rgba(226, 222, 255, 0.8);
+  --cd-yun-moon-periwinkle: #c8dcff;
+  --cd-yun-moon-silver: #c9d3df;
+  --cd-yun-moon-line: rgba(205, 188, 242, 0.34);
   /* 연이 — 아름다운 꽃 */
   --cd-bg: #fffaf7;
   --cd-bg-gradient: linear-gradient(180deg, #fffaf7 0%, #fff3f8 42%, #f8fbf4 100%);

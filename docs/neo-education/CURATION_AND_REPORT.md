@@ -1,4 +1,6 @@
-# 큐레이션·8장 리포트 구현 계약
+# 큐레이션·리포트 구현 계약
+
+> 2026-12-15 v4 상담 목소리 개편이 아래 "v4 상담 목소리" 절에 있다. 그 절과 다른 옛 수치(8장·두 부분·목표 9000~14000자)는 v4 이전 기록이다.
 
 검토일: 2026-11-29. 담당 범위는 `lib/neo-education/{catalog,curation,report,sample}.mjs`, `worker/neo-education/generation.ts`와 전용 mock 테스트다. 상품 판매 활성화, 실 LLM 품질 승인, 공식 API 사용 승인을 뜻하지 않는다.
 
@@ -43,6 +45,21 @@
 `isSavedNeoEducationReport(report,{snapshot,intake})`는 저장 원문과 고정 자료의 일치만 확인하고 추가 모델 호출·결제를 하지 않는다. 구조·출처·후보가 바뀌거나 sample report이면 false다. 동의/소유권/결제/lease/DB 보관·환급은 fulfillment 호출자가 담당한다.
 
 결과의 `catalogVersion`은 `neo-career-links-2026-11-29`로 고정한다. 판매된 결과가 생긴 뒤에는 이 버전의 출처·큐레이션·검증 의미를 덮어쓰지 않는다. 이후 내용 갱신은 새 버전으로 추가하고, 읽기에서는 저장된 버전 검증기를 유지해야 한다. 새 카탈로그로 과거 구매 원문을 재구성하거나 접근을 막아서는 안 된다.
+
+## v4 상담 목소리 (2026-12-15, 정본 docs/context/consultation-voice.md)
+
+사용자 요청: 기계적인 문장 대신 네오가 아이의 사주를 직접 풀어 주는 상담. 타고난 사주와 성향을 먼저 풀고 대운을 함께 보며, 주제마다 더 길고 구체적으로. 면책 문장("단정하지 않습니다", "은유적 지표일 뿐")은 결과에 넣지 않고 상담 전 안내로 옮긴다. 단점·보완점 뒤에는 "이렇게 하면 도움이 된다"를 잇고, 실천 방안은 표로 준다.
+
+- 버전 핀: 새 생성만 `schemaVersion:4`(`deliveryContract:'neo-education-v4'`, 프롬프트 `neo-education-generation-v6`, 의미검토 `neo-education-semantic-v2`)로 쓴다. 저장된 v2·v3는 `assembleNeoEducationReport(…, version)`이 `{legacy:true}` 큐레이션(옛 카드 이유·연도 주제·학과 안내·limitations·검토 v1)으로 바이트까지 같게 다시 조립하므로 봉인 없는 저장 결과도 그대로 열린다. 봉인(`neo-education-result-seal-v1`) 재열람은 바꾸지 않았다. 화면은 `NeoReportBook`이 v4면 상담형, 아니면 옛 11장 배치(`NEO_EDUCATION_REPORT_CHAPTERS_V3`)를 그대로 그린다.
+- 장: 여전히 11장(시행 중인 부속정책 문구 "11장 리포트"와 일치)이고 순서만 성향 먼저로 바꿨다 — 타고난 사주와 기질 → 자미두수로 본 기질과 배움의 방식 → 타고난 적성 → 어울리는 분야와 전공 → 힘이 나는 공부 방식 → 잘 맞는 환경, 힘이 드는 환경 → 대운으로 보는 성장의 흐름 → 해마다 달라지는 성장 과제(세운 표) → 부모님이 해 주실 일 → 성장 계획과 실천표 → 네오의 편지. 장 id 는 홈 진열장 번역 키(`home.consultationShelf.<id>`)를 그대로 쓴다.
+- 결과에 limitations 블록이 없다. 같은 안내(전통 명리 해석, 분야 정보는 순위·점수가 아님, 출생 시각을 모르면 일반 계획)는 `/neo-education/`의 "함께 읽어 주세요"에 있다. 결과에는 "AI가 작성한 상담 결과예요." 한 줄만 둔다.
+- 실천표: guidance 부분이 `practice`(보완할 점 `improvements` 2~4행: label·help·why, 시기별 실천 `actionPlan` 3~6행: period·action·why)를 함께 쓴다. 아이에게 점수를 매기지 않으므로 막대 없이 표만 쓴다. `correctNeoEducationPractice`가 칸을 다듬고 면책 문장·브랜드·선택지 코드·오타를 고치며, 첫 두 칸이 비었거나 안전선을 넘는 행은 버리고 개수를 자른다. 표가 없어도 결과는 나간다(규칙 17).
+- 면책 교정: 합친 서술에 `correctNeoEducationHedges`(공용 `lib/consultation/hedge-scrub.mjs`, 안전선 기본 drop, 사실 토큰 보존, 문단 80자 하한)를 돌려 `hedge-removed`로 기록한다. 지운 결과가 검증을 깨면 지우지 않는다.
+- 생성: chart(첫마디·원국·전통 해석·자미두수)·aptitude(적성·공부 방식·환경)·guidance(대운·부모·성장 계획·편지·실천표) 세 부분. provider 스키마 minItems 합 18·13·20(≤31). 목표 15000~19300자, 수용 하한 11000자(목표 하한의 73%), 부분 하한 4400·3153·3446자. 출력 24000토큰·thinking 0. 최대 2시도·호출 11회·호출당 90초는 그대로다.
+- 큐레이션 v4 문구: 카드 이유 다섯 가지 변형(관심 연결·비교용), 학령 팁은 카드마다 반복하지 않고 카드 묶음 아래 한 번(`ageActivity`), 학과 안내도 한 번. 연도 표는 `${간지} · ${십성}` 라벨과 그해 과제·살필 점.
+- 화면·PDF: `lib/neo-education/report-view.mjs`가 장·소제목·표를 한곳에서 만든다. 세운 흐름표·보완하면 좋은 점·시기별 실천표는 공용 `ActionPlanBlock` 표이고, PDF는 본문에 연도 줄을 싣고 부록 "실천 계획"에 표 3개와 공식 자료(링크 포함) 목록을 둔다. 저장된 v2·v3는 예전 책(`LegacyReportBook`)과 예전 PDF 입력으로 열린다.
+- 목소리 표본: `node scripts/neo-education-voice-rehearse.mjs [--write]`가 가상 아이로 실제 생성 경로(mock 제공자)를 돌려 `lib/consultation/samples/neo-education.json`을 만들고, `config/consultation-voice-manifest.json`의 `neo-education-career`가 enforced 로 이 표본을 채점한다(`npm run verify:consultation-voice`).
+- 로컬 mock: 두 번째 완료 주문은 v3 결과를 돌려준다(옛 배치 렌더 확인용).
 
 ## 무료 예시와 검증
 

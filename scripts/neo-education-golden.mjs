@@ -59,6 +59,7 @@ const { buildNeoEducationContext } = loadTsModule('worker/neo-education/context.
 const G = loadTsModule('worker/neo-education/generation.ts');
 const { CodeDestinyProvider } = loadTsModule('worker/yeongnyangi/providers/code-destiny.ts');
 const R = await import('../lib/neo-education/report.mjs');
+const V = await import('../lib/neo-education/report-view.mjs');
 const { createNeoEducationIntakeDefaults } = await import('../lib/neo-education/intake.mjs');
 
 // ── 허구 프로필(실제 고객 아님) ──
@@ -102,9 +103,34 @@ export function compareFlags(placed, flaggedBlocks = []) {
 const BASIS = { traditional: '전통 명리학적 해석', 'child-observation': '아이가 표현한 관심사', 'parent-observation': '부모의 관찰',
   'parent-concern': '부모가 궁금한 내용', 'general-guidance': '일반적인 학습·진로 정보' };
 const refLabel = id => R.NEO_EDUCATION_REFERENCE_LABELS[id] || '서버에서 확인한 해석 근거';
+const cell = text => String(text ?? '').replace(/\|/g, '\\|').replace(/\s*\n\s*/g, ' ');
+// v4(2026-12-15): NeoReportBook 의 상담 배치(lib/neo-education/report-view.mjs)를 그대로 옮긴다.
+function counselMarkdown(report) {
+  const lines = [`# ${report.title}`, '', '우리 아이의 별빛 성장 기록 · AI가 작성한 상담 결과예요.', ''];
+  V.neoEducationReportView(report).forEach((chapter, i) => {
+    lines.push(`## ${String(i + 1).padStart(2, '0')}. ${chapter.title}`, '');
+    for (const section of chapter.sections) {
+      if (section.title) lines.push(`### ${section.title}`, '');
+      if (section.kind === 'paragraphs') for (const paragraph of section.paragraphs) lines.push(paragraph, '');
+      if (section.kind === 'careers') {
+        for (const c of section.careers) lines.push(`#### ${c.title}`, '', `_${c.badge}_`, '', c.reason, '', `- 과목과 전공: ${c.subjects.join(' · ')} / ${c.majors.join(' · ')}`,
+          `- 어떤 일을 하나요: ${c.work}`, `- 지금 해볼 활동: ${c.practice}`, `- 흥미가 없다면: ${c.alternative}`,
+          ...(c.sources.length ? [`- 공식 자료: ${c.sources.map(source => `${source.title} (${source.url})`).join(', ')}`] : []), '');
+        if (section.tip) lines.push(section.tip, '');
+        if (section.note) lines.push(`_${section.note}_`, '');
+      }
+      if (section.kind === 'plan') lines.push(`#### ${section.labels.title} — ${section.labels.plan}`, '',
+        `| ${section.labels.period} | ${section.labels.action} | ${section.labels.why} |`, '|---|---|---|',
+        ...section.data.actionPlan.map(row => `| ${cell(row.period)} | ${cell(row.action)} | ${cell(row.why)} |`), '');
+    }
+    if (chapter.basis.length) lines.push(`_이 장의 근거 · ${chapter.basis.join(' · ')}_`, '');
+  });
+  return lines.join('\n');
+}
 export function reportMarkdown(report) {
+  if (V.isNeoEducationCounselReport(report)) return counselMarkdown(report);
   const lines = [`# ${report.title}`, '', '우리 아이의 별빛 성장 기록 · AI 생성 콘텐츠', ''];
-  R.NEO_EDUCATION_REPORT_CHAPTERS.forEach((chapter, i) => {
+  R.NEO_EDUCATION_REPORT_CHAPTERS_V3.forEach((chapter, i) => {
     lines.push(`## ${String(i + 1).padStart(2, '0')}. ${chapter.title}`, '');
     for (const field of chapter.fields) for (const block of Array.isArray(report[field]) ? report[field] : []) {
       if (!block || typeof block.content !== 'string') continue;
@@ -134,8 +160,10 @@ export function reportMarkdown(report) {
 
 // 리허설 전용 mock: 표본 원문을 이 명식에 맞게 고치고, 주입 검토에는 주입 위치를 그대로 돌려준다.
 async function rehearsalProvider() {
-  const { createNeoEducationSampleNarrative } = await import('../lib/neo-education/sample.mjs');
-  const narrative = createNeoEducationSampleNarrative();
+  const { createNeoEducationSampleNarrative, createNeoEducationSamplePractice } = await import('../lib/neo-education/sample.mjs');
+  const narrative = { ...createNeoEducationSampleNarrative(), practice: createNeoEducationSamplePractice() };
+  // 면책 문장 하나를 일부러 넣어 결정적 면책 교정(hedge-removed)까지 리허설한다.
+  narrative.birthChartSummary[1] = { ...narrative.birthChartSummary[1], content: `${narrative.birthChartSummary[1].content} 물론 사주는 하나의 해석일 뿐이니 참고로만 봐 주세요.` };
   narrative.birthChartSummary[0] = { basis: 'traditional', references: ['neo-education.pillars'], content: '서버가 계산한 원국을 기준으로 읽습니다.' };
   narrative.traditionalInterpretations[0] = { basis: 'traditional', references: ['neo-education.strength'], content: '강약은 전체 구조 안에서 살펴봅니다.' };
   narrative.ziweiCareerAptitude[0] = { basis: 'traditional', references: ['neo-education.ziwei.career'], content: '관록궁은 배우고 일하는 방식의 경향을 보여 줍니다.' };
@@ -166,7 +194,8 @@ const input = { snapshot, intake, requestId: 'neo-education-golden-fictional-1' 
 const partRequests = R.NEO_EDUCATION_GENERATION_PARTS.map(part => G.buildNeoEducationGenerationRequest(input, [], part.id));
 const fileHash = rel => createHash('sha256').update(fs.readFileSync(path.join(root, rel))).digest('hex');
 const CODE_FILES = ['scripts/neo-education-golden.mjs', 'worker/neo-education/generation.ts', 'worker/neo-education/context.ts',
-  'lib/neo-education/report.mjs', 'lib/neo-education/curation.mjs', 'worker/yeongnyangi/providers/code-destiny.ts'];
+  'lib/neo-education/report.mjs', 'lib/neo-education/curation.mjs', 'lib/neo-education/report-view.mjs', 'lib/consultation/hedge-scrub.mjs',
+  'worker/yeongnyangi/providers/code-destiny.ts'];
 const SCOPE = Object.freeze({ service: 'neo-education', profile: 'fictional-2013-08-21-15:20-M', asOf: AS_OF, intake: 'fictional-golden',
   provider: 'gemini', model: MODEL, pipelineMaxCalls: G.NEO_EDUCATION_MAX_PROVIDER_CALLS, injectedReviewCalls: 1, callBudget: CALL_BUDGET,
   injections: INJECTIONS.map(({ field, preferIndex, issue }) => ({ field, preferIndex, issue })) });
@@ -226,7 +255,7 @@ const requests = [];
 let sequence = 0;
 const provider = { async generate(req) {
   sequence += 1;
-  const kind = req.promptVersion === 'neo-education-semantic-v1' ? 'review' : 'generation';
+  const kind = /^neo-education-semantic-/.test(req.promptVersion) ? 'review' : 'generation';
   const part = kind === 'generation' ? JSON.parse(req.domainRules).part.id : null;
   const record = { seq: sequence, kind, part, phase: state.phase, networkCalls: 0, startedAt: Date.now(),
     simplifiedSchema: kind === 'generation' && !JSON.stringify(req.outputSchema).includes('minItems'), request: req };
@@ -251,7 +280,7 @@ catch (cause) { state.phase = 'failed'; state.error = String(cause?.code || caus
 let injected = null;
 if (generated) {
   // 마지막으로 의미 검토를 받은 후보 원문(운영 reviewRequest 그대로)에 위반 2개를 넣어 같은 요청으로 한 번 더 검토한다.
-  const lastReview = [...requests].reverse().find(r => r.promptVersion === 'neo-education-semantic-v1');
+  const lastReview = [...requests].reverse().find(r => /^neo-education-semantic-/.test(r.promptVersion));
   const reviewed = JSON.parse(lastReview.userQuestion).candidateNarrative;
   const { narrative, placed } = injectViolations(reviewed);
   state.phase = 'injected-review'; persist();

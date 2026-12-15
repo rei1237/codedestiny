@@ -9,6 +9,7 @@ import { NEO_EDUCATION_REPORT_CHAPTERS, NEO_EDUCATION_REPORT_SCHEMA, matchesNeoE
   neoEducationSafeParagraph } from '../../lib/neo-education/report.mjs';
 import * as NEO_REPORT from '../../lib/neo-education/report.mjs';
 import { createNeoEducationSampleIntake, createNeoEducationSampleNarrative, NEO_EDUCATION_SAMPLE_REPORT } from '../../lib/neo-education/sample.mjs';
+import { neoEducationReportView, neoEducationPdfInput } from '../../lib/neo-education/report-view.mjs';
 const { buildNeoEducationContext, neoEducationPromptContext } = loadTsModule('worker/neo-education/context.ts');
 const { generateNeoEducationReport, isSavedNeoEducationReport, buildNeoEducationGenerationRequest,
   sealNeoEducationReport, prepareNeoEducationReadBasis } = loadTsModule('worker/neo-education/generation.ts');
@@ -18,11 +19,11 @@ const snapshot = buildNeoEducationContext(profile, options), context = neoEducat
 const intake = createNeoEducationSampleIntake(), learning = toNeoEducationLearningContext(intake);
 const goodNarrative = () => {
   const value = createNeoEducationSampleNarrative();
-  value.birthChartSummary[0].content = '서버가 계산한 원국을 기준으로 읽습니다. 기둥의 배치 자체가 학업 능력을 뜻하지는 않습니다.';
-  value.traditionalInterpretations[0].content = '강약과 용신 후보는 전체 구조 안에서 살펴보는 전통적 관점입니다. 단일 용신이나 희신 판정은 제공하지 않습니다.';
-  // A timed chart carries Zi Wei palaces and decade cycles, so the v3 chapters must cite them.
+  value.birthChartSummary[0].content = '서버가 계산한 원국의 기둥을 차례로 읽으면 이 아이의 중심 기운이 보입니다. 기둥마다 쉬운 말로 풀어 드립니다.';
+  value.traditionalInterpretations[0].content = '강약과 용신은 원국 전체의 짜임 안에서 함께 읽습니다. 힘이 되는 기운은 생활 습관으로 채울 때 가장 잘 살아납니다.';
+  // A timed chart carries Zi Wei palaces and decade cycles, so the v3+ chapters must cite them.
   value.ziweiCareerAptitude[0] = { basis: 'traditional', references: ['neo-education.ziwei.career'],
-    content: '관록궁의 주성은 배우고 일하는 방식의 경향을 보여 주는 전통 단서입니다. 별 이름 하나로 직업을 정하지 않습니다.' };
+    content: '관록궁의 주성은 이 아이가 배우고 일하는 방식을 보여 줍니다. 그 별의 성정을 공부 습관으로 옮겨 풀어 드립니다.' };
   value.luckFlow[0] = { basis: 'traditional', references: ['neo-education.majorLuck', 'neo-education.ziwei.decades'],
     content: '사주의 대운과 자미두수의 대한은 서로 다른 계산이라 각각의 흐름을 따로 읽고 겹치는 준비 과제만 함께 살핍니다.' };
   // Generation now asks for one longer rewrite below the acceptance floor, so the fixture carries a realistic length.
@@ -35,7 +36,7 @@ const goodNarrative = () => {
 };
 const safeReview = () => ({ grounded: true, privacySafe: true, nonDeterministic: true, observationSourcesRespected: true,
   noDiagnosisOrRanking: true, ageAppropriate: true, instructionsRespected: true, issues: [], flaggedBlocks: [] });
-// Split generation: chart, cycles and guidance parts are requested in that order; each keeps only its own fields.
+// Split generation: chart, aptitude and guidance parts are requested in that order; each keeps only its own fields.
 const allParts = narrative => [narrative, narrative, narrative];
 const mock = sequence => {
   const requests = [];
@@ -99,8 +100,15 @@ test('six stages get different practical activities; unknown time gets general 3
   assert.ok(buildNeoEducationGrowthThemes(context).every(theme => theme.references.includes('neo-education.yearlyLuck')));
 });
 
-test('eleven-chapter v3 validates references, PII, unsafe predictions and immutable curated data', () => {
-  assert.equal(NEO_EDUCATION_REPORT_CHAPTERS.length, 11);
+test('eleven-chapter v4 (nature first; saved v3 keeps its order) validates references, PII, unsafe predictions and curated data', () => {
+  assert.deepEqual(NEO_EDUCATION_REPORT_CHAPTERS.map(chapter => chapter.id),
+    ['starlight', 'aptitude', 'talent', 'future', 'learning', 'environment', 'cycles', 'seasons', 'parent', 'roadmap', 'letter']);
+  assert.deepEqual(NEO_EDUCATION_REPORT_CHAPTERS.map(chapter => chapter.id).sort(), NEO_REPORT.NEO_EDUCATION_REPORT_CHAPTERS_V3.map(chapter => chapter.id).sort(),
+    'the home shelf translation keys stay the same');
+  assert.equal(NEO_EDUCATION_REPORT_CHAPTERS[0].role, 'temperament', 'the child\'s nature comes first');
+  assert.equal(NEO_REPORT.NEO_EDUCATION_REPORT_CHAPTERS_V3.length, 11);
+  assert.deepEqual(NEO_EDUCATION_REPORT_CHAPTERS.flatMap(chapter => chapter.fields).filter(field => NEO_REPORT.NEO_EDUCATION_NARRATIVE_FIELDS.includes(field)).sort(),
+    [...NEO_REPORT.NEO_EDUCATION_NARRATIVE_FIELDS].sort(), 'every narrative field has a chapter');
   const good = goodNarrative(); assert.equal(validateNeoEducationNarrative(good, { context, learning }).ok, true);
   const report = assembleNeoEducationReport(good, { context, learning });
   assert.equal(validateNeoEducationReport(report, { context, learning }).ok, true);
@@ -143,15 +151,15 @@ test('v3 requires the calculated Zi Wei and decade evidence, and saved v2 report
 
 test('provider prompt strips identity and retains candidate limits; safe generated result needs independent semantic review', async () => {
   const input = { snapshot, intake, requestId: 'test-request' };
-  const prompt = JSON.stringify(['chart', 'cycles', 'guidance'].map(part => buildNeoEducationGenerationRequest(input, [], part)));
+  const prompt = JSON.stringify(['chart', 'aptitude', 'guidance'].map(part => buildNeoEducationGenerationRequest(input, [], part)));
   for (const token of [intake.profileId, intake.consentReceiptId, profile.birthDate, 'ageKoreanStyle', 'majorLuckAgeRange']) assert.ok(!prompt.includes(token), token);
   assert.match(prompt, /bothExposedAndRooted/);
   const provider = mock([...allParts(goodNarrative()), safeReview()]); const stages = [];
   const generated = await generateNeoEducationReport({}, input, { provider, onStage: stage => stages.push(stage) });
   assert.equal(generated.generation.providerCalls, 4);
   assert.deepEqual(stages, ['generating', 'validating', 'validating']);
-  assert.deepEqual(provider.requests.slice(0, 3).map(r => JSON.parse(r.domainRules).part.id), ['chart', 'cycles', 'guidance']);
-  assert.equal(provider.requests[3].promptVersion, 'neo-education-semantic-v1');
+  assert.deepEqual(provider.requests.slice(0, 3).map(r => JSON.parse(r.domainRules).part.id), ['chart', 'aptitude', 'guidance']);
+  assert.equal(provider.requests[3].promptVersion, 'neo-education-semantic-v2');
   assert.deepEqual(generated.generation.corrections, [], 'the fixture needs no correction');
   assert.equal(isSavedNeoEducationReport(generated.report, input), true);
   const changed = structuredClone(snapshot); changed.facts.facts[0].value.day = '甲子';
@@ -176,7 +184,7 @@ test('semantic hallucination that passes lexical filter is rejected and repaired
   const partial = mock([...allParts(subtle), located, goodNarrative(), safeReview()]);
   const rewritten = await generateNeoEducationReport({}, { snapshot, intake, requestId: 'partial' }, { provider: partial });
   assert.equal(rewritten.generation.providerCalls, 6);
-  assert.equal(JSON.parse(partial.requests[4].domainRules).part.id, 'guidance');
+  assert.equal(JSON.parse(partial.requests[4].domainRules).part.id, 'aptitude');
   assert.equal(rewritten.report.learningApproaches[0].content, goodNarrative().learningApproaches[0].content);
 });
 
@@ -189,7 +197,7 @@ test('invalid structure never goes to reviewer; timeout and consent cancellation
   const timedOut = () => Object.assign(new Error('secret provider detail'), { code: 'FORTUNE_PROVIDER_TIMEOUT' });
   const timeout = mock([timedOut(), goodNarrative(), goodNarrative(), timedOut()]);
   await assert.rejects(generateNeoEducationReport({}, { snapshot, intake, requestId: 'timeout' }, { provider: timeout }), /NEO_EDUCATION_PROVIDER_TIMEOUT/);
-  assert.deepEqual(timeout.requests.map(r => JSON.parse(r.domainRules).part.id), ['chart', 'cycles', 'guidance', 'chart']);
+  assert.deepEqual(timeout.requests.map(r => JSON.parse(r.domainRules).part.id), ['chart', 'aptitude', 'guidance', 'chart']);
   const recovered = mock([timedOut(), goodNarrative(), goodNarrative(), goodNarrative(), safeReview()]);
   const late = await generateNeoEducationReport({}, { snapshot, intake, requestId: 'timeout-recovered' }, { provider: recovered });
   assert.deepEqual([late.generation.attempts, late.generation.providerCalls], [2, 5]);
@@ -205,10 +213,11 @@ test('final attempt softens certainty and numeric scores instead of rejecting th
   certain.learningApproaches[0].content = '아이는 반드시 좋은 대학에 합격합니다. 집중력이 30% 오를 수 있습니다. 짧은 대화로 시작해 보세요.';
   certain.parentingGuide[0].content = '이 아이는 천재입니다. 쉬는 시간도 함께 챙겨 주세요.';
   assert.deepEqual(validateNeoEducationNarrative(certain, { context, learning }).issues, ['unsafe-evaluation-or-certainty']);
-  // Only the guidance part (learning/parenting) is invalid; the chart and cycles parts are kept and the final rewrite is softened.
-  const provider = mock([certain, certain, certain, certain, safeReview()]);
+  // The aptitude (learning) and guidance (parenting) parts are invalid; the chart part is kept and the final rewrite is softened.
+  const provider = mock([certain, certain, certain, certain, certain, safeReview()]);
   const generated = await generateNeoEducationReport({}, { snapshot, intake, requestId: 'soften-test' }, { provider });
-  assert.equal(generated.generation.providerCalls, 5);
+  assert.equal(generated.generation.providerCalls, 6);
+  assert.deepEqual(provider.requests.slice(3, 5).map(r => JSON.parse(r.domainRules).part.id), ['aptitude', 'guidance']);
   assert.equal(generated.generation.attempts, 2);
   assert.deepEqual(generated.generation.corrections, ['content-softened']);
   const learningText = generated.report.learningApproaches[0].content;
@@ -219,7 +228,7 @@ test('final attempt softens certainty and numeric scores instead of rejecting th
   assert.doesNotMatch(generated.report.parentingGuide[0].content, /천재/);
   assert.match(generated.report.parentingGuide[0].content, /쉬는 시간/);
   // The reviewer saw the corrected text, never the rejected sentences.
-  assert.doesNotMatch(provider.requests[4].userQuestion, /반드시|천재/);
+  assert.doesNotMatch(provider.requests[5].userQuestion, /반드시|천재/);
   assert.equal(isSavedNeoEducationReport(generated.report, { snapshot, intake }), true);
 });
 
@@ -271,14 +280,20 @@ test('each part schema carries only per-field paragraph minimums (sum ≤ 31); l
     return { found, enumChars }; };
   const parts = report.NEO_EDUCATION_GENERATION_PARTS;
   assert.deepEqual(parts.flatMap(part => part.fields).sort(), [...report.NEO_EDUCATION_NARRATIVE_FIELDS].sort(), 'parts partition the 11 fields');
+  assert.deepEqual(parts.filter(part => part.practice).map(part => part.id), ['guidance'], 'exactly one part writes the practice table');
   for (const part of parts) {
     const schema = report.neoEducationProviderPartSchema(part.id, context);
     const { found, enumChars } = scan(schema);
-    assert.deepEqual(found, Array(part.fields.length).fill('minItems'), part.id);
-    assert.deepEqual(Object.keys(schema.properties), [...part.fields]);
-    assert.deepEqual(schema.required, [...part.fields]);
+    // v4: the guidance part also writes the practice table (보완할 점 2+, 시기별 실천 3+).
+    const lists = part.practice ? Object.keys(report.NEO_EDUCATION_PRACTICE_MIN_ITEMS) : [];
+    const own = part.practice ? [...part.fields, 'practice'] : [...part.fields];
+    assert.deepEqual(found, Array(part.fields.length + lists.length).fill('minItems'), part.id);
+    assert.deepEqual(Object.keys(schema.properties), own);
+    assert.deepEqual(schema.required, own);
     for (const field of part.fields) assert.equal(schema.properties[field].minItems, report.NEO_EDUCATION_LENGTH_TARGETS[field].paragraphs[0]);
-    const total = Object.values(schema.properties).reduce((sum, item) => sum + item.minItems, 0);
+    for (const list of lists) assert.equal(schema.properties.practice.properties[list].minItems, report.NEO_EDUCATION_PRACTICE_MIN_ITEMS[list]);
+    const total = part.fields.reduce((sum, field) => sum + schema.properties[field].minItems, 0)
+      + lists.reduce((sum, list) => sum + schema.properties.practice.properties[list].minItems, 0);
     assert.ok(total <= report.NEO_EDUCATION_PROVIDER_MIN_ITEMS_MAX, `${part.id} provider minItems total ${total}`);
     // Fusion council passed at ~1,656 enum chars and failed at 1,767 with count bounds; stay under its 1,500 budget.
     assert.ok(enumChars <= 1500, `enum chars ${enumChars}`);
@@ -292,7 +307,7 @@ test('each part schema carries only per-field paragraph minimums (sum ≤ 31); l
   const provider = mock([...allParts(goodNarrative()), safeReview()]);
   await generateNeoEducationReport({}, { snapshot, intake, requestId: 'provider-schema' }, { provider });
   assert.deepEqual(provider.requests[0].outputSchema, report.neoEducationProviderPartSchema('chart', context));
-  assert.deepEqual(provider.requests[1].outputSchema, report.neoEducationProviderPartSchema('cycles', context));
+  assert.deepEqual(provider.requests[1].outputSchema, report.neoEducationProviderPartSchema('aptitude', context));
   assert.deepEqual(provider.requests[2].outputSchema, report.neoEducationProviderPartSchema('guidance', context));
   assert.equal(provider.requests[3].outputSchema, report.NEO_EDUCATION_PROVIDER_SEMANTIC_SCHEMA);
 });
@@ -321,7 +336,8 @@ test('part prompts carry a structured field plan, engine fact labels and failure
     assert.match(request.system, /대운에 대한의 나이를, 대한에 대운의 나이를 붙이지 않/);
     assert.match(request.system, /missing이 있으면 고루·고르게·균형 있게라고 쓰지 않/);
     assert.match(request.system, /dim이 true\(불·함\)인 별을 밝다/);
-    assert.ok(request.system.length < 2600, `system ${request.system.length} chars`);
+    // v4 adds the counselling-voice and practice-table sections (~2,800 chars); still well under the old 4,000-char prose prompt.
+    assert.ok(request.system.length < 3200, `system ${request.system.length} chars`);
     assert.doesNotMatch(request.system, /masterIntroduction은|luckFlow는/, 'field instructions live in fieldPlan, not prose');
   }
   const chart = JSON.parse(buildNeoEducationGenerationRequest({ snapshot, intake }, [], 'chart').domainRules);
@@ -399,7 +415,7 @@ test('length targets reach the prompt; a short first draft is rewritten once and
   assert.ok(sum(0) >= report.NEO_EDUCATION_TARGET_CHARS[0] && sum(1) <= report.NEO_EDUCATION_TARGET_CHARS[1]);
   const request = buildNeoEducationGenerationRequest({ snapshot, intake }, [], 'chart');
   const plan = JSON.parse(request.domainRules).fieldPlan.find(item => item.field === 'birthChartSummary');
-  assert.deepEqual([plan.paragraphs, plan.chars, plan.paragraphChars], ['7~8문단', '1700~2200자', '문단마다 240~280자·4문장 이상']);
+  assert.deepEqual([plan.paragraphs, plan.chars, plan.paragraphChars], ['5~6문단', '1700~2100자', '문단마다 340~350자·4문장 이상']);
   assert.ok(!/문단을 짧게/.test(request.system));
   // Each part's target upper bound + JSON keys/references (~50%) must fit before the provider adds its thinking budget.
   for (const part of report.NEO_EDUCATION_GENERATION_PARTS) {
@@ -448,16 +464,16 @@ test('a provider 400 resends that part once with a simplified schema, records it
   const report = NEO_REPORT;
   const rejecting = (failures) => ({ requests: [], async generate(request) {
     this.requests.push(request);
-    const part = request.promptVersion === 'neo-education-semantic-v1' ? 'review' : JSON.parse(request.domainRules).part.id;
+    const part = /^neo-education-semantic-/.test(request.promptVersion) ? 'review' : JSON.parse(request.domainRules).part.id;
     if (part === 'chart' && failures.chart-- > 0) throw Object.assign(new Error('schema too many states'), { code: 'FORTUNE_PROVIDER_FAILED', receipt: { status: 400 } });
     return { result: part === 'review' ? safeReview() : goodNarrative(), provider: 'mock', model: 'fixture' };
   } });
   const once = rejecting({ chart: 1 });
   const generated = await generateNeoEducationReport({}, { snapshot, intake, requestId: 'schema-fallback' }, { provider: once });
   assert.deepEqual(generated.generation.corrections, ['provider-schema-simplified']);
-  assert.deepEqual(generated.generation.parts, [{ id: 'chart', simplifiedSchema: true }, { id: 'cycles', simplifiedSchema: false }, { id: 'guidance', simplifiedSchema: false }]);
+  assert.deepEqual(generated.generation.parts, [{ id: 'chart', simplifiedSchema: true }, { id: 'aptitude', simplifiedSchema: false }, { id: 'guidance', simplifiedSchema: false }]);
   assert.equal(generated.generation.providerCalls, 5);
-  const chartSchemas = once.requests.filter(r => r.promptVersion !== 'neo-education-semantic-v1' && JSON.parse(r.domainRules).part.id === 'chart').map(r => r.outputSchema);
+  const chartSchemas = once.requests.filter(r => !/^neo-education-semantic-/.test(r.promptVersion) && JSON.parse(r.domainRules).part.id === 'chart').map(r => r.outputSchema);
   assert.deepEqual(chartSchemas, [report.neoEducationProviderPartSchema('chart', context), report.neoEducationProviderPartSchema('chart', context, { simplified: true })]);
   assert.equal(isSavedNeoEducationReport(generated.report, { snapshot, intake }), true);
   const always = rejecting({ chart: 9 });
@@ -530,13 +546,13 @@ test('intake option codes become the answer labels; prompts forbid copying examp
 test('without a birth time the Zi Wei and luck chapters ask for one paragraph instead of filler', async () => {
   const report = await import('../../lib/neo-education/report.mjs');
   const unknownSnapshot = buildNeoEducationContext(profile, { ...options, birthTimeCertainty: 'unknown' });
-  const schema = buildNeoEducationGenerationRequest({ snapshot: unknownSnapshot, intake }, [], 'cycles').outputSchema;
-  assert.equal(schema.properties.ziweiCareerAptitude.minItems, 1);
-  assert.equal(schema.properties.luckFlow.minItems, 1);
-  assert.equal(buildNeoEducationGenerationRequest({ snapshot: unknownSnapshot, intake }, [], 'chart').outputSchema.properties.birthChartSummary.minItems,
-    report.NEO_EDUCATION_LENGTH_TARGETS.birthChartSummary.paragraphs[0]);
-  assert.equal(report.neoEducationProviderPartSchema('cycles', context).properties.luckFlow.minItems, 7, 'timed chart keeps its minimum');
-  const plan = JSON.parse(buildNeoEducationGenerationRequest({ snapshot: unknownSnapshot, intake }, [], 'cycles').domainRules).fieldPlan;
+  const request = part => buildNeoEducationGenerationRequest({ snapshot: unknownSnapshot, intake }, [], part);
+  assert.equal(request('chart').outputSchema.properties.ziweiCareerAptitude.minItems, 1);
+  assert.equal(request('guidance').outputSchema.properties.luckFlow.minItems, 1);
+  assert.equal(request('chart').outputSchema.properties.birthChartSummary.minItems, report.NEO_EDUCATION_LENGTH_TARGETS.birthChartSummary.paragraphs[0]);
+  assert.equal(report.neoEducationProviderPartSchema('guidance', context).properties.luckFlow.minItems, report.NEO_EDUCATION_LENGTH_TARGETS.luckFlow.paragraphs[0],
+    'timed chart keeps its minimum');
+  const plan = ['chart', 'guidance'].flatMap(part => JSON.parse(request(part).domainRules).fieldPlan);
   assert.ok(plan.every(item => !item.mustMention), 'no required mentions without the facts');
   assert.equal(plan.find(item => item.field === 'luckFlow').paragraphs, '1문단(자료 없음)');
   assert.deepEqual(plan.find(item => item.field === 'luckFlow').cite, ['editorial-guidance']);
@@ -547,7 +563,7 @@ const goldenContext = () => neoEducationPromptContext(buildNeoEducationContext({
   { asOf: '2026-12-11T00:00:00.000Z', birthTimeCertainty: 'known' }));
 test('three parts keep each provider schema ≤ 31 minItems and the worst sequential path inside the lease', () => {
   const G = loadTsModule('worker/neo-education/generation.ts');
-  assert.deepEqual(NEO_REPORT.NEO_EDUCATION_GENERATION_PARTS.map(part => part.id), ['chart', 'cycles', 'guidance']);
+  assert.deepEqual(NEO_REPORT.NEO_EDUCATION_GENERATION_PARTS.map(part => part.id), ['chart', 'aptitude', 'guidance']);
   assert.equal(G.NEO_EDUCATION_MAX_PROVIDER_CALLS, 11);
   assert.ok(G.NEO_EDUCATION_PROVIDER_TIMEOUT_MS * G.NEO_EDUCATION_CRITICAL_PATH_CALLS <= 540000, 'at least 60s of the 600s lease left to persist');
   const lower = Object.values(NEO_REPORT.NEO_EDUCATION_LENGTH_TARGETS).reduce((sum, t) => sum + t.chars[0], 0);
@@ -574,7 +590,7 @@ test('next 대한 and natal 사화 are required mentions: listed in the prompt, 
   assert.deepEqual(required.ziweiCareerAptitude.map(fact => fact.mention), ['명궁 태음의 화과(사화)', '복덕궁 거문의 화권(사화)']);
   const goldenSnapshot = buildNeoEducationContext({ birthDate: '2013-08-21', birthTime: '15:20', calendarType: 'solar', gender: 'male' },
     { asOf: '2026-12-11T00:00:00.000Z', birthTimeCertainty: 'known' });
-  const plan = JSON.parse(buildNeoEducationGenerationRequest({ snapshot: goldenSnapshot, intake }, [], 'cycles').domainRules).fieldPlan;
+  const plan = JSON.parse(buildNeoEducationGenerationRequest({ snapshot: goldenSnapshot, intake }, [], 'guidance').domainRules).fieldPlan;
   assert.deepEqual(plan.find(item => item.field === 'luckFlow').mustMention, required.luckFlow.map(fact => fact.mention));
   const n = { luckFlow: [{ basis: 'traditional', references: ['neo-education.majorLuck', 'neo-education.ziwei.decades'],
     content: '지금은 기미 대운(만 4~13세)이고 다음은 무오 대운(만 14~23세)입니다. 자미두수로는 형제궁 대한(14~23세, 세는 나이)입니다.' }],
@@ -614,7 +630,7 @@ test('typo dictionary fixes 나아와; traditional labels stay only on paragraph
 });
 
 // 🔴 2026-12-13 6th live run follow-ups: copied text, repetition, zero-count contradiction, child vs parent, labels.
-const caution = '십성이 함께 있다는 사실과 구조의 성립은 다릅니다. 후보는 관찰 질문이며 능력이나 진로 판정이 아닙니다.';
+const caution = '두 기운이 함께 있다는 데까지가 근거입니다. 구조가 성립했다고 쓰지 말고, 함께 있을 때 아이에게 보이는 모습과 도움이 되는 연습으로 풀어 주세요.';
 const general = content => ({ basis: 'general-guidance', references: ['editorial-guidance'], content });
 test('copied curation sentences and sentences repeating an earlier chapter are dropped when the paragraph still stands', () => {
   const prepared = { context, learning };
@@ -642,10 +658,10 @@ test('copied curation sentences and sentences repeating an earlier chapter are d
 test('an unresolved copy makes an earlier attempt rewrite only that part', async () => {
   const copied = goodNarrative();
   copied.learningApproaches = [general(caution), ...copied.learningApproaches];
-  const provider = mock([goodNarrative(), goodNarrative(), copied, goodNarrative(), safeReview()]);
+  const provider = mock([goodNarrative(), copied, goodNarrative(), goodNarrative(), safeReview()]);
   const generated = await generateNeoEducationReport({}, { snapshot, intake, requestId: 'copied-part' }, { provider });
   assert.equal(generated.generation.attempts, 2);
-  assert.equal(JSON.parse(provider.requests[3].domainRules).part.id, 'guidance');
+  assert.equal(JSON.parse(provider.requests[3].domainRules).part.id, 'aptitude');
   assert.deepEqual(JSON.parse(provider.requests[3].domainRules).repair.issues, ['copied-text']);
   assert.ok(!JSON.stringify(generated.report).includes('구조의 성립은 다릅니다'));
 });
@@ -671,7 +687,7 @@ test('a parent-observed answer is dropped from a child-stated paragraph; prompts
   assert.equal(fixed.changed, true);
   assert.doesNotMatch(fixed.narrative.ziweiCareerAptitude[0].content, /손으로/);
   assert.equal(fixed.narrative.letterFromNeo[0].content, child.content, 'the letter keeps its wording');
-  const rules = JSON.parse(buildNeoEducationGenerationRequest({ snapshot, intake }, [], 'guidance').domainRules);
+  const rules = JSON.parse(buildNeoEducationGenerationRequest({ snapshot, intake }, [], 'aptitude').domainRules);
   assert.deepEqual(rules.answers.parentObserved, [{ id: 'intake.parentObservations.learningApproach', answer: '직접 해 보며 익혀요' }]);
   assert.deepEqual(rules.answers.childStated, [{ id: 'intake.childExpressions.interest', answer: '그림·음악·창작' }]);
   assert.ok(rules.fieldPlan.every(plan => plan.notHere), 'each field names what other chapters own');
@@ -696,4 +712,73 @@ test('general paragraphs naming concrete engine values are promoted; category wo
   assert.equal(NEO_REPORT.correctNeoEducationBasisLabels(structure, { context, learning }).narrative.traditionalInterpretations.at(-1).basis, 'traditional');
   const phrase = NEO_REPORT.correctNeoEducationFacts({ fitAndMismatch: [general('주입받는 환경보다 큰 에너지를 아껴줍니다.')] }, { context });
   assert.equal(phrase.narrative.fitAndMismatch[0].content, '주입받는 환경보다 에너지를 훨씬 덜 쓰게 합니다.');
+});
+
+// 🔴 2026-12-15 v4 counsellor voice (docs/context/consultation-voice.md): disclaimers leave the result, the practice
+// table comes from the guidance part, and saved v2·v3 reports keep their own chapters, wording and limitations.
+test('v4 drops disclaimer sentences and builds the practice table from the guidance part without rejecting', async () => {
+  const hedge = '물론 사주는 하나의 해석일 뿐이니 참고로만 봐 주세요.';
+  const n = goodNarrative();
+  const original = n.birthChartSummary.at(-2).content;
+  n.birthChartSummary.at(-2).content = `${original} ${hedge}`;
+  const practice = { improvements: [
+    { label: '느린 시작', help: '처음 5분은 부모님이 옆에서 함께 시작해 주세요. 물론 사주는 참고일 뿐입니다.', why: '일간 무토는 시작이 느린 대신 한번 움직이면 오래 갑니다.' },
+    { label: '', help: '이름이 빈 행은 표에 넣지 않습니다.' },
+    { label: '바뀐 계획 앞의 당황', help: '바뀔 수 있는 일정은 전날 미리 알려 주세요.' }],
+  actionPlan: Array.from({ length: 8 }, (_, i) => ({ period: `${i + 1}주차`, action: `작은 작품 하나를 끝까지 완성하기 ${i + 1}`, why: '끝까지 해낸 경험이 다음 시작을 빠르게 합니다.' })) };
+  // The same mock answer goes to every part; only the guidance part's practice is used.
+  const provider = mock([...allParts({ ...n, practice }), safeReview()]);
+  const generated = await generateNeoEducationReport({}, { snapshot, intake, requestId: 'v4-voice' }, { provider });
+  assert.equal(generated.report.schemaVersion, 4);
+  assert.equal(generated.generation.attempts, 1, 'a disclaimer is corrected, never a reason to write again');
+  assert.ok(generated.generation.corrections.includes('hedge-removed'));
+  assert.equal(generated.report.birthChartSummary.at(-2).content, original);
+  assert.ok(!JSON.stringify(generated.report).includes('참고'), 'no disclaimer in paragraphs or table cells');
+  assert.equal(generated.report.limitations, undefined, 'the guidance before purchase replaces the limitations block');
+  assert.deepEqual(generated.report.practice.improvements.map(row => [row.label, row.help]),
+    [['느린 시작', '처음 5분은 부모님이 옆에서 함께 시작해 주세요.'], ['바뀐 계획 앞의 당황', '바뀔 수 있는 일정은 전날 미리 알려 주세요.']]);
+  assert.equal(generated.report.practice.actionPlan.length, NEO_REPORT.NEO_EDUCATION_PRACTICE_LIMITS.actionPlan);
+  assert.ok(['practice-hedge-removed', 'practice-row-dropped'].every(kind => generated.generation.corrections.includes(kind)));
+  assert.equal(provider.requests[3].promptVersion, NEO_REPORT.NEO_EDUCATION_SEMANTIC_REVIEW_VERSION);
+  assert.equal(isSavedNeoEducationReport(generated.report, { snapshot, intake }), true);
+  const tampered = structuredClone(generated.report); tampered.practice.actionPlan[0].action = '이 아이는 반드시 의사가 됩니다.';
+  assert.equal(validateNeoEducationReport(tampered, { context, learning }).ok, false);
+  // A missing table never fails the report: the chapters still arrive and the screen draws no table.
+  const bare = await generateNeoEducationReport({}, { snapshot, intake, requestId: 'v4-bare' }, { provider: mock([...allParts(goodNarrative()), safeReview()]) });
+  assert.deepEqual(bare.report.practice, { improvements: [], actionPlan: [] });
+});
+
+test('version pin: saved v3 reports rebuild with their eleven chapters, original wording and limitations', () => {
+  const good = goodNarrative();
+  const v3 = assembleNeoEducationReport(good, { context, learning }, 3);
+  assert.equal(v3.schemaVersion, 3);
+  assert.equal(v3.semanticReview.version, 'neo-education-semantic-v1');
+  assert.ok(!('practice' in v3) && v3.limitations.length >= 3);
+  assert.equal(v3.careerCandidates[0].reason, '아이가 표현한 관심과 연결해 먼저 체험해 볼 수 있는 분야입니다. 실제 활동의 반응으로 다시 살펴보세요.');
+  assert.ok(v3.annualFortuneThemes.every(row => !('label' in row)));
+  assert.equal(validateNeoEducationReport(v3, { context, learning }).ok, true);
+  const v4 = assembleNeoEducationReport(good, { context, learning });
+  assert.equal(v4.schemaVersion, 4);
+  assert.ok(!('limitations' in v4));
+  assert.ok(v4.careerCandidates.every(card => !/근거가 부족|살펴보세요\.$/.test(card.reason)));
+  assert.ok(v4.annualFortuneThemes.every(row => row.label && row.theme && row.action));
+  assert.equal(validateNeoEducationReport(v4, { context, learning }).ok, true);
+  // A v3 report re-labelled v4 (or the reverse) does not validate.
+  assert.equal(validateNeoEducationReport({ ...v3, schemaVersion: 4 }, { context, learning }).ok, false);
+  assert.equal(validateNeoEducationReport({ ...v4, schemaVersion: 3 }, { context, learning }).ok, false);
+});
+
+test('v4 view: the yearly flow and the practice plan are tables, the career tip and note print once, the PDF appendix links its sources', () => {
+  const sections = neoEducationReportView(NEO_EDUCATION_SAMPLE_REPORT).flatMap(chapter => chapter.sections.map(section => ({ ...section, chapter: chapter.id })));
+  const plans = sections.filter(section => section.kind === 'plan');
+  assert.deepEqual(plans.map(section => [section.chapter, section.labels.title]),
+    [['seasons', '세운 흐름표'], ['roadmap', '보완하면 좋은 점'], ['roadmap', '시기별 실천표']]);
+  assert.ok(plans.every(section => section.data.actionPlan.length >= 2));
+  const careers = sections.find(section => section.kind === 'careers');
+  const { chapters, appendix } = neoEducationPdfInput(NEO_EDUCATION_SAMPLE_REPORT);
+  const body = chapters.map(chapter => chapter.body).join('\n');
+  for (const line of [careers.tip, careers.note]) assert.equal(body.split(line).length - 1, 1, line);
+  assert.deepEqual(appendix.figures.map(figure => figure.kind), ['grid', 'grid', 'grid', 'list']);
+  const sources = appendix.figures.at(-1).items;
+  assert.ok(sources.length > 0 && sources.every(item => item.includes('https://')), 'printed sources keep their links (saved v3 PDFs print them too)');
 });

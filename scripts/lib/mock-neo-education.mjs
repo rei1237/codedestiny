@@ -1,6 +1,7 @@
 import { createNeoEducationSampleReport } from '../../lib/neo-education/sample.mjs';
 
 // Imported exclusively by scripts/mock-dev-api.mjs. Never import worker authorization or billing here.
+// The second order returns a pre-v4 (schemaVersion 3) report so the saved-report layout can be checked next to v4.
 export const NEO_EDUCATION_MOCK_ORDER_IDS = Object.freeze([
   'ne-11111111111111111111111111111111', 'ne-22222222222222222222222222222222',
 ]);
@@ -60,7 +61,7 @@ export function createNeoEducationMock({ enabled = process.env.CD_MOCK_DEV === '
     const row = orders.get(body.orderId);
     if (!row) return reply(404, { ok: false, code: 'NOT_FOUND' });
     if (operation === 'read') return row.state === 'completed'
-      ? reply(200, { ok: true, ...row, result: createNeoEducationSampleReport() })
+      ? reply(200, { ok: true, ...row, result: createNeoEducationSampleReport(row.orderId === NEO_EDUCATION_MOCK_ORDER_IDS[1] ? 3 : undefined) })
       : reply(409, { ok: false, code: 'RESULT_UNAVAILABLE' });
     if (operation === 'retry') {
       if (row.state !== 'failed') return reply(409, { ok: false, code: 'RETRY_UNAVAILABLE' });
