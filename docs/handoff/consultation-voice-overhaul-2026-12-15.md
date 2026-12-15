@@ -363,7 +363,7 @@ next: "2.4-2 대표 3종"
   - 2.4-3 30k~50k 나머지
   - 2.4-4 타로 LLM
   - 2.4-5 저가 LLM
-  - 2.4-6 결정적 문구 — 진행 중(2026-12-16): 12개 상품 enforced, 60개는 아래 "2.4-6 남은 목록"
+  - 2.4-6 결정적 문구 — 진행 중(2026-12-16): 21개 상품 enforced, 51개는 아래 "2.4-6d 남은 목록"
   - 묶음마다 커밋과 push를 한다. 이 단계의 실호출은 없다.
 - [x] **2.5a 글자 수 약속 제거 (공개·구매 전 문구, 전 로케일)** — 결과 기록 2.5a. `f57ecaa4e2`
 - [ ] **4 실호출 — 중단(2026-12-16 사용자 지시 "실호출은 하지말고 검증 후 진행해").** 실행하지 않는다. 아래는 중단 전 계획이다.
@@ -531,6 +531,22 @@ next: "2.4-2 대표 3종"
   - 변이 확인(낙샤트라 2종): 면책 한 줄·장 사이 반복·도움 없는 약점은 exit 1. **"~수 있어요", "가능성이 높아요"는 exit 0으로 통과한다.** 채점기 빈틈이라 이 규칙을 정본 쪽에서 정해야 한다.
   - `scripts/verify-nakshatra-premium.mjs`의 8,000자 하한은 "고른 날의 해설이 날마다 다르다"로 바꿨다(글자 수 약속 금지 지시).
   - 표본은 고정 날짜를 쓴다. 새 표본을 더할 때도 날짜를 박고 `TZ=UTC`로 한 번 더 돌린다.
+- **2.4-6d 3차 (2026-12-16, 실호출 0회):** 채점기에 흐린 예측 규칙을 넣고 9개를 더 enforced로 옮겼다. `39e88b006a`(규칙·기존 상품 정리) · `1d0fb62a80`(낙샤트라 기본) · `8259c26627`(룬 4종) · `69a4f6ee80`(이파) · `51e86b8531`(주역 거북점) · `e7edafb0dc`(연간 타로) · MBTI 동물.
+  - enforced: nakshatra-basic-reading, 룬 4종, ifa-oracle, openJuyukModal, tarot-year-fortune, mbti-animal-compat.
+  - 규칙 7: `lib/consultation/hedged-prediction.mjs`. 일어날 일을 흐리는 말만 잡고 능력·선택의 "~수 있어요"는 두었다. 변이 시험 포함. LLM 상품 표본에서 걸린 것은 `neo-education.json` 3문장이고 고치지 않고 허용 개수 3으로 적었다(2.4-2 이후 프롬프트 쪽에서 해결).
+  - 공용 타로 카드 문구(`rich-card-meanings`·`tarot-cards`·`warning-card-guard`)를 단정형으로 바꿨다. 이 문구는 영냥이 타로 프롬프트 근거에도 들어가서 `yeongnyangi-reading-invariance` 해시 3열(요청)만 갱신했다.
+  - 저장 방식 확인: premium-fpti-report와 tarot-year-fortune은 본문을 그대로 저장한다. 새 문구는 새 결과에만 나간다.
+  - 연간 타로: 엔진이 만든 월별 틀 문장("키웁니다이 2월의 중심에" 같은 깨진 조사 포함)을 쓰지 않고, 카드·정역방향·앞뒤 달 관계로 다시 썼다. 한 문장은 한 자리에만 나온다.
+- **2.4-6d 남은 목록 (51개 pending). 아래 "2.4-6 남은 목록"보다 우선한다.**
+  - **문구보다 계산이 먼저(확신에 찬 어투를 입히면 근거 없는 주장이 된다):**
+    - vedic-compatibility-per-use: `vedic-astrology.html` 2645~2735. 타라 3·5·7을 좋은 점수로 치고, 바샤·바쿠트·바르나가 낙샤트라 번호 차이로 계산된다.
+    - openKemetModal: `js/oracle-kcg.js` 961. 카드 순서가 고정이고 섞기는 동작뿐이다.
+    - royal-tea-oracle: 의도·이용자·날짜의 해시. physiognomy-pastlife-compatibility: 글자 코드 해시(`PastLifeFaceUI.js` 2566~2572). destiny_meeting_place: 생일 해시 순위(`destinyMeetingPlaceEngine.ts` 108~127).
+    - physiognomy-ogwan-mole-deep: "정밀 확률"이 실제로는 거리 점수다(`AnalysisEngine.js` 2176~2200).
+    - 일부만 가능: destiny-bias-analyze(점수는 실제, 아우라·소재는 이름 해시 `destinyBiasMeta.ts` 71~101), daily-fortune-reading(행운 색·숫자는 해시 `TodayHubClient.tsx` 1001~1003), 로또(숫자는 무작위, 용신은 실제).
+  - **바로 시작할 수 있는 것(추천 순서):** fun.quantumLotto.ritualReport(`js/saju-engine-tarot-sukuyo-quantum.js` 4745~5388, 안전 문장 1회 유지) → physiognomy-compatibility → daily-fortune-reading → neville-meditation·cosmic-soul-meditation → destiny-bias-analyze → premium-fpti-report(유형 이름은 보관함 키라 바꾸지 않는다, `FptiResultCard.tsx` 385~401) → vedic_prashna_prompt → love-code(12개 로케일 사전을 함께 고쳐야 한다).
+  - **핀이 먼저인 것:** 아래 원래 목록과 같다. 이번에 새로 더한 것은 없다.
+  - **2.4-6d 범위 밖 보고:** `worker/routes/fpti.js` 676의 첫 문장이 `FptiResultCard` 40~67·100~106의 차단 목록에 걸려 안 보인다. 12룬 연간은 구매한 달과 상관없이 1월~12월로 적는다. 룬 오탈란과 위어드가 같은 기호를 쓴다. 크리스탈 응답이 `promptApplied`로 내부 프롬프트를 돌려준다(`crystal-soul-reading.mjs` 545). 주역의 나아감·멈춤은 상괘만 보고 정한다. 낙샤트라 기본의 해석이 유료 낙샤트라 AI 프롬프트 근거로도 들어간다(`worker/lib/nakshatra-ai-prompt.js` 157).
 - **2.4-6 남은 목록 (60개 pending, 2026-12-16)**
   - **2.4-6b에서 바뀐 분류(아래 원래 목록보다 우선한다):**
     - 판 번호 핀 묶음으로 옮김: sukuyo-past-life-reading(보관함이 현재 코드로 다시 그린다), nakshatra-vvip-codex(4·5장이 영구 해제 상품의 본문이다. 이 상품만 쓰는 장은 어투를 고쳤다).

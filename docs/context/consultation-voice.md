@@ -52,6 +52,7 @@ updated: 2026-12-16
 | 실천 블록(화면) | `components/fortune/ActionPlanBlock.tsx` | `<ActionPlanBlock data={…} tone="garden" \| "night" labels={…} />`. 강점·보완 막대와 시기별 실천표를 그린다. 미리보기: 개발 서버 `/dev/action-plan` |
 | 실천 블록(PDF) | `lib/pdf/action-plan.ts` | `drawActionPlan(pdf, font, writer, data, palette)`. 표는 `drawGridTable`(`align: 'left'`)을 쓴다 |
 | 채점기 | `scripts/verify-consultation-voice.mjs` + `config/consultation-voice-manifest.json` | `npm run verify:consultation-voice`. check:fast(test:node)와 CI Static guards에서 돈다 |
+| 흐린 예측 판정 | `lib/consultation/hedged-prediction.mjs` | 일어날 일을 흐리는 "~수 있어요", "가능성이 높아요"를 채점기가 막는다. 할 수 있는 일(능력·선택)을 말하는 "~수 있어요"는 걸지 않는다. 새로 걸러야 할 말은 이 파일의 목록에 더한다. 고칠 수 없는 LLM 표본만 manifest에 `hedgedPredictionAllowance`(허용 개수)를 적는다 |
 | 정본 예시 | `lib/consultation/samples/canon-*.json` | 사주(영냥이)와 타로(연이) 모범 표본. 채점기 기준 표본이자 실천 블록 미리보기 데이터다 |
 
 **면책 교정 규칙**
