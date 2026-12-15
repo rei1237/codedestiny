@@ -1702,15 +1702,15 @@
  ],
  "compat": {
   "m0-p0-F-M-ko": {
-   "html": "08a909d3003717afb87a1f7ded43195d76ec07aefdc8a96f51e2d6743a7362f9",
-   "precisionHtml": "2b002e34a320c72c5d9219e8264a43b91a6e84a31828ed852887f01ad8910cd7",
-   "lastCompat": "16305809ac66e7aadc013ca97994c0b79f572a71e964da1ff2c55faca43b3725",
+   "html": "e67124e0dcc23b01842dee42277251f673639ea79ec1e38465bd47c59edbe609",
+   "precisionHtml": "c508e36ca91c36ae53e80f18f47d6ff978d7408155393fdd67b656c0a084b71d",
+   "lastCompat": "1c9b0764ccc4c0c25a8f67c39f8ba478e12d060de9305e8d9e0908842eabd29b",
    "temperature": 78,
    "relationLabel": "命",
    "glowColor": "#6c5ce7"
   },
   "m0-p1-F-M-ko": {
-   "html": "45a43d73fc2cce288262fa3517a1f1dc1714485795ed9d8a989d26835e9a44f8",
+   "html": "e1aaba38a5f27bd4237fceb35c9dd4f7681c3b942a0093bd92ea00538eb8e384",
    "precisionHtml": "eb4a721ff76b59e881e3f9343344e121ff401fb8009cb23ac66ba3d1d49cf81b",
    "lastCompat": "62b8a78b6e21cf699df857122c15092bea4e32e62c9422c78733635603f3fcff",
    "temperature": 88,
@@ -1718,57 +1718,57 @@
    "glowColor": "#00b894"
   },
   "m3-p12-M-F-ko": {
-   "html": "dc4207c1aa94683cfc4350565fb78f0ca8c52f42d4bb524a7700a21e4c11f4a1",
-   "precisionHtml": "6207d6fdbb42230bb7aa76ecdf85e17c1f21ceee8d00b4e72910cd31c2877e34",
-   "lastCompat": "952479fcb4ee6ba2e888abb5abfddd8203e10f011fea694ff51c5869c6c27e88",
+   "html": "bf6abe8214db4ababbb343691edb562a0756ffec3a7dadd05db8445c297f0ec0",
+   "precisionHtml": "97a1ae9669d3f780f1afc174a3d7ca19643adb3292f9e57be1128a24787c2e52",
+   "lastCompat": "6d08a164c9a8a99629672a9672a216b35c87fbb681b51d66f5dd211bcc277b8d",
    "temperature": 70,
    "relationLabel": "業胎",
    "glowColor": "#e17055"
   },
   "m10-p19-OTHER-M-ko": {
-   "html": "314c8fe3b5f885ed4861dcf9406a451d942ae56621a3cdb4464b5170cd52deb3",
-   "precisionHtml": "a8eabf3af798d4985438202cc04dde5e41c3a861638c64055121eb9c7ce0888b",
-   "lastCompat": "1eba99ad7d202bb56e06420261859806e2896ec98caba1c41bcdd799bfd64a2a",
+   "html": "db6633374305a4a78b51c3e72b8773d8f38c3272b0b85d4a1a22dfaf6395d810",
+   "precisionHtml": "94569b68de60e18cfac16aacb4a06d2a490547cdc1e5ce5ea75867d690eb6754",
+   "lastCompat": "231e9f6946714edce64dc20894182b2fb27a7226f7184e3be5bd116e5ed0fb9e",
    "temperature": 70,
    "relationLabel": "業胎",
    "glowColor": "#e17055"
   },
   "m15-p6-F-F-ko": {
-   "html": "ee423bfd95ed2ff15f34767e7125559a5f25060abdb8a0a9b569b3199b345491",
-   "precisionHtml": "82406c9e3771d392e842a17e1a82de39f3915f75cccdc092b79c65b5e73e904e",
-   "lastCompat": "42e59bf48ed10f8b0445f05c47bb4f685259e1a48d510ad5490ef9d3f423ccca",
+   "html": "2691b6e807da59fbb9b027ea51df39b2f042d79add938915b98886749bd6ade7",
+   "precisionHtml": "6b45d9cc1fada80a745749bc725e6e9f5a041906cbadee83a5dec1331487a3cf",
+   "lastCompat": "f23b577defc802b09981fea174e00532478a71543f0473467416068981634126",
    "temperature": 70,
    "relationLabel": "業胎",
    "glowColor": "#e17055"
   },
   "m21-p4-M-M-ko": {
-   "html": "fbe4d6a32e7cde35b904db92f0b035c8bdddaf67da2f965c72a9b78278065644",
-   "precisionHtml": "af02d9f6279bcd09a14767787f1101486b55c892f4a03bf14c68ce9b430faab8",
-   "lastCompat": "32b15c29259cd91378d10d26459790ec53561029488e8325ef041f5be9b5d7b3",
+   "html": "cbcdf4fe3377507b7df5644d3e4f7f04487626e8ca82df248e2eb50f085c382e",
+   "precisionHtml": "7a898665a3adf0e94d732c74e54cd3b5fd99691be630b655aa3b7f777f657b4d",
+   "lastCompat": "33b198b5bec9d6720cb54fce7b1eb8a102be58ae291e4846ecabe01cec155618",
    "temperature": 80,
    "relationLabel": "榮親",
    "glowColor": "#00b894"
   },
   "m26-p13-F-OTHER-ko": {
-   "html": "4fa016694f834da57666d3ee4e7a00d36e7237ccd682ba173c0cc71f6ba68d69",
-   "precisionHtml": "dbb8cc14b869ceb7137e18acf4d48bdd1eea42ea1f4b4adf85ba5fa1fc126390",
-   "lastCompat": "0132a2ebdf058c4a90525d555f0b15ae5be93f5b3f55d4ff18ee413cde282a26",
+   "html": "84007c72b93e3e063e7e4ac0bfea458d886a3f23b92ab2f6b7d5636e3ea0fef5",
+   "precisionHtml": "0c46026ffad64f7fcce3230e22d68675e0ae404da7a287ce032d3f14ea681532",
+   "lastCompat": "ce9a48edf8ed49463fdced43ab3796c9e5721c77f1b52fdb6f4e811f5145bed6",
    "temperature": 58,
    "relationLabel": "成危",
    "glowColor": "#0984e3"
   },
   "m5-p17-M-F-en": {
-   "html": "e2c1d5fbad039f213584600109fc7ba9a01f37b47f369ec4f1c54bd4ce030bc9",
-   "precisionHtml": "87050d2f880c2f21b6b0fb82c8920d6c706586be34e49c96d98f9c27b464c105",
-   "lastCompat": "696080f453c32147c45da2a9e4969c0c4e1af3c445b2e147c1ee44a6f2da916c",
+   "html": "d96065bd9459817e8feddaab1f94b1d502b67ab545bf67b81e6bab75c9a23351",
+   "precisionHtml": "2b26463e084084381e1556b087f291820377fc7a5da5f2de6b64752944c0b2f4",
+   "lastCompat": "7b8955278fe2adaaa8589e946fccd90b38fff9bf4f27afd4c550fd0048a451db",
    "temperature": 77,
    "relationLabel": "安壞",
    "glowColor": "#d63031"
   },
   "m18-p9-F-M-ja": {
-   "html": "7e25bd5ce7248d468624852040f1dfc8f398a45897f78ad00b9d24b0302cdd86",
-   "precisionHtml": "536525605f60934e0b7e00b6b0cf735fdc794d612558fad232adc06b1d7a311e",
-   "lastCompat": "9fdae4b3bc45d74754e98d4203211df75abe0a1efa7f2a5a31761ab0ff4327c6",
+   "html": "6c6a8c1f680f36cb71b27a7f98f08397d04606592cc08900590e24c074b58712",
+   "precisionHtml": "282e2f0640e94c51941221b41d50199d0afff595e4d6d603393bb399ce199bf9",
+   "lastCompat": "b0691dcfdb389f916c0531eaabf8d45f2f1f316fec82a6e3ac3d85065e903521",
    "temperature": 70,
    "relationLabel": "業胎",
    "glowColor": "#e17055"
