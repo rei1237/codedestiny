@@ -27,6 +27,8 @@ const BUILT = [
   ['목표 분량 변수', /(?:\btarget|TARGETS?)\b[^\n]{0,60}\}\s*(?:만\s*)?(?:자|字|characters)/u],
   ['분량 배수', /분량(?:이|은)?\s*\d+\s*배|\d\s*(?:x|times) the length|分量が?\s*\d\s*倍|篇幅(?:是)?\s*\d\s*倍/iu],
   ['목표 글자 수 표기', /target (?:characters|text length)|characters target|目[標标](?:文字数|字数|字數)|글자 수 목표|분량 목표|caractères visés|caracteres previstos|Zielzeichenzahl|streefaantal tekens|sasaran aksara|mục tiêu ký tự|लक्षित अक्षर/iu],
+  // 숫자 없이 "짧은 장은 자동으로 보강한다"고 말하는 것도 분량 기준을 약속하는 문장이다.
+  ['분량 기준 자동 보강', /분량이?\s*(?:기준|목표)[^\n]{0,10}(?:못\s*미치|미달|모자라)|짧은 장은[^\n]{0,12}보강|short of the length|below the length (?:standard|target)|分量が(?:基準|目標)に(?:届か|満た)|篇幅未[达達]|Umfang nicht erreichen|no alcanzan la extensión|n['’]atteint pas la longueur|लंबाई के मानक से कम|tidak mencapai panjang|omvang niet halen|chưa đạt độ dài/iu],
 ];
 
 /** 입력 제한이나 내부 프롬프트처럼 결과 분량 약속이 아닌 자리. 더는 맞지 않는 항목은 실패한다. */
