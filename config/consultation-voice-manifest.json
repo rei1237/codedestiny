@@ -80,7 +80,7 @@
     "neville-meditation": {"status":"pending","round":"2.4-6"},
     "new-year-ai-consultation": {"status":"pending","round":"2.4-2"},
     "openGeomancyOracle": {"status":"pending","round":"2.4-5"},
-    "openJuyukModal": {"status":"pending","round":"2.4-6"},
+    "openJuyukModal": {"status":"enforced","narrator":"서한비","temperamentFirst":false,"helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/static-juyuk-turtle.json"}]},
     "openKemetModal": {"status":"pending","round":"2.4-6"},
     "palm-reading-ai-consult": {"status":"excluded","reason":"과거 상품 — 신규 판매 없음, 저장 원본 재열람만 유지"},
     "palm-reading-general": {"status":"pending","round":"2.4-5"},

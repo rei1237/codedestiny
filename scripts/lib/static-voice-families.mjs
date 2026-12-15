@@ -10,6 +10,7 @@ import { buildLegacyReadingPayload, interpretTarotReading } from '../../lib/taro
 import { getTarotCardByAnyId } from '../../lib/tarot/tarot-cards.mjs';
 import { buildAuraLetter } from '../../worker/yeoni-beauty/aura.js';
 import { buildSajuSectionHtml } from '../../worker/lib/saju-section/report.js';
+import { turtleModule } from '../../apps/toss/canonical/turtle-oracle.mjs';
 import { buildAstroCelebSynastry, buildAstroDirectSynastry } from '../../worker/lib/astro-section/synastry.js';
 
 const lines = (value) => String(value || '').split(/\n+/).map((line) => line.trim()).filter(Boolean);
@@ -243,7 +244,26 @@ function ifa({ left = 4, right = 9, category = 'love' } = {}) {
   return { question: '이 사람과의 관계는 어디로 가나요?', chapters: bracketChapters(engine.getInterp(left, right, category), '이파의 신탁') };
 }
 
+let turtleEngine;
+
+async function juyuk({ question = '이 회사를 옮겨도 될까요?', seed = 7 } = {}) {
+  turtleEngine ??= import('data:text/javascript;base64,' + Buffer.from(turtleModule()).toString('base64'));
+  const reading = (await turtleEngine).castTurtle(question, seed);
+  return {
+    question,
+    chapters: [
+      { role: 'answer', title: reading.hexName, paragraphs: [reading.echo, reading.wisdom.summary, reading.wisdom.advice] },
+      { role: 'detail', title: reading.relation.title, paragraphs: [reading.relation.text] },
+      { role: 'advice', title: '비책', paragraphs: [reading.strategy, reading.change] },
+      { role: 'detail', title: '다섯 갈래의 형세', paragraphs: reading.categories.map((row) => (row.up === row.lo ? `${row.label} 겉과 속이 하나: ${row.up}` : `${row.label} 겉: ${row.up} / 속: ${row.lo}`)) },
+      { role: 'advice', title: reading.answer.title, paragraphs: [reading.answer.advice] },
+      { role: 'detail', title: '갈무리', paragraphs: [reading.ending] },
+    ],
+  };
+}
+
 export const STATIC_VOICE_FAMILIES = Object.freeze({
+  'juyuk-turtle': { narrator: '서한비', render: juyuk },
   'ifa-oracle': { narrator: '윤달', render: ifa },
   'rune-single': { narrator: '윤달', render: (input) => rune(1, input) },
   'rune-triad': { narrator: '윤달', render: (input) => rune(3, input) },
