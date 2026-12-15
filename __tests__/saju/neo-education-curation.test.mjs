@@ -415,7 +415,7 @@ test('length targets reach the prompt; a short first draft is rewritten once and
   assert.ok(sum(0) >= report.NEO_EDUCATION_TARGET_CHARS[0] && sum(1) <= report.NEO_EDUCATION_TARGET_CHARS[1]);
   const request = buildNeoEducationGenerationRequest({ snapshot, intake }, [], 'chart');
   const plan = JSON.parse(request.domainRules).fieldPlan.find(item => item.field === 'birthChartSummary');
-  assert.deepEqual([plan.paragraphs, plan.chars, plan.paragraphChars], ['5~6문단', '1700~2100자', '문단마다 340~350자·4문장 이상']);
+  assert.deepEqual([plan.paragraphs, plan.chars, plan.paragraphChars], ['7~8문단', '1700~2100자', '문단마다 240~260자·4문장 이상']);
   assert.ok(!/문단을 짧게/.test(request.system));
   // Each part's target upper bound + JSON keys/references (~50%) must fit before the provider adds its thinking budget.
   for (const part of report.NEO_EDUCATION_GENERATION_PARTS) {
