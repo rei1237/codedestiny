@@ -78,6 +78,23 @@ const spreadReading = (spreadId, cards, questionType, userQuestion) => {
   return buildLegacyReadingPayload(raw, { spreadId, questionType, drawnCards: cards });
 };
 
+// 화면 스크립트를 통째로 읽는다(창이 열리기 전에는 화면을 만지지 않는다).
+let animals;
+function mbtiAnimals({ pair: [first, second] = ['INFJ', 'ESTP'] } = {}) {
+  animals ||= vm.runInNewContext(`${readFileSync(new URL('../../js/astral-soul.js', import.meta.url), 'utf8')}\n;({ data: ASTRAL_DATA, read: getSynergyText })`, { window: {} });
+  const mine = animals.data[first]; const partner = animals.data[second];
+  const reading = animals.read(mine, partner);
+  const plain = (text) => text.replace(/<[^>]+>/g, '');
+  return {
+    question: `${first}인 저와 ${second}인 그 사람은 잘 맞나요?`,
+    chapters: [
+      { role: 'temperament', title: `${mine.title} · ${mine.desc}`, paragraphs: [mine.layer1, mine.layer2, mine.layer3] },
+      { role: 'answer', title: reading.title, paragraphs: [plain(reading.pros)] },
+      { role: 'advice', title: '주의 포인트와 관계 유지 팁', paragraphs: [reading.cons, reading.advice] },
+    ],
+  };
+}
+
 const YEAR_CARDS = drawPremiumYearCards({ seed: 'static-voice', year: 2027 });
 
 // 화면과 같은 순서: 한 해의 열쇠 → 총운 → 열두 달 → 분야 → 마지막 말.
@@ -299,6 +316,7 @@ export const STATIC_VOICE_FAMILIES = Object.freeze({
   'tarot-ijik': { narrator: '연이', render: ijik },
   'tarot-crystal': { narrator: '연이', render: crystal },
   'tarot-numerology': { narrator: '연이', render: numerology },
+  'mbti-animals': { narrator: '연이', render: mbtiAnimals },
   'tarot-year': { narrator: '연이', render: tarotYear },
   'tarot-reunion': { narrator: '연이', render: reunion },
   'yeoni-beauty': { narrator: '연이', render: aura },
