@@ -4,10 +4,11 @@ import type { HeukwolV3Chapter, HeukwolV3Report } from '../types';
 import { registerPdfFontsSafely } from '@/lib/pdf/export-result-pdf';
 import { createTypesetWriter, paintPaper, drawFooters, PdfFontError, type PdfFonts } from '@/lib/pdf/typeset-writer';
 import { planLinkedContents, drawLinkedContents } from '@/lib/pdf/linked-contents';
+import { drawActionPlan } from '@/lib/pdf/action-plan';
 import { CONTENT_BOTTOM_MM, CONTENT_WIDTH_MM, MARGIN_TOP_MM, MARGIN_X_MM, PT_TO_MM, lineHeightMm } from '@/lib/pdf/typeset-metrics';
 import { blackMoonAvatar, readingParagraphs, voices } from '../reading-art';
 import {
-  PART_LABELS, STRATEGY_CELLS, chapterMonth, chapterPart, cleanTerms, decadeTimeline, heatmapRows, monthEvidenceCards, monthHeader, relationLabels, verdictModel,
+  HEUKWOL_AI_LINE, PART_LABELS, PRACTICE_LABELS, STRATEGY_CELLS, chapterMonth, isHeukwolV4Report, chapterPart, cleanTerms, decadeTimeline, heatmapRows, monthEvidenceCards, monthHeader, relationLabels, verdictModel,
 } from './model';
 
 type Rgb = [number, number, number];
@@ -46,6 +47,8 @@ type Pdf = InstanceType<typeof import('jspdf').jsPDF>;
 /** 조판만 한다(내려받기·요청 없음). 검수 스크립트가 같은 함수로 쪽수를 잰다. */
 export function typesetHeukwolV3(pdf: Pdf, fonts: PdfFonts, report: HeukwolV3Report, art: Art) {
   const a = report.analysis, chapters = report.chapters;
+  // 4판은 결과에 'AI 생성' 한 줄만 둔다(해석 범위 안내는 상담 전 화면). 3판 저장본은 예전 각주·부록 그대로.
+  const v4 = isHeukwolV4Report(report);
   // muted 도 흑월 토큰으로 준다(기본 인쇄 회색은 종이 위 4.47:1 이라 부록 맺음 각주가 4.5:1 에 못 미쳤다).
   const writer = createTypesetWriter(pdf, fonts, { accent: C.rose, title: C.ink, body: C.ink, gold: C.rose, muted: C.muted });
   const lh = (pt: number, f = 1.7) => lineHeightMm(pt, f);
@@ -144,7 +147,7 @@ export function typesetHeukwolV3(pdf: Pdf, fonts: PdfFonts, report: HeukwolV3Rep
     font(10.5, fonts.title); color(C.rose); pdf.text('대운과 대한', X, y + 4); y += 8;
     for (const t of verdict.timeline) { const lines = split(`${t.system} · 지금 ${t.now}${t.next ? ` → 다음 ${t.next}` : ''}`, 9.5, W - 4); y += write(lines, X + 2, y, 9.5, C.ink); }
   }
-  const foot = split(`※ ${cleanTerms(a.limitation)}`, 8, W);
+  const foot = split(v4 ? HEUKWOL_AI_LINE : `※ ${cleanTerms(a.limitation)}`, 8, W);
   write(foot, X, Math.max(y + 6, 283 - foot.length * lh(8)), 8, C.muted, 1.6);
 
   // ── 연결 차례 자리(내용은 끝에서 쪽번호와 함께 그린다)
@@ -220,6 +223,12 @@ export function typesetHeukwolV3(pdf: Pdf, fonts: PdfFonts, report: HeukwolV3Rep
     monthBlock(c, Math.min(fullPage / 2, 9 + lh(8.5, 1.6) + 1.5 + warningLines.length * lh(10.5, 1.65)));
     card(warningLines, { pt: 10.5, f: 1.65, bg: C.quote, ink: C.quoteInk, family: fonts.title, indent: 16, art: art.moon, head: { text: '흑월의 예고', rgb: C.quoteHead }, pad: 4.5, gap: 4 });
     voiceHead('yeoni'); paragraphs(c.interpretation);
+    // 4판 실천표(약점과 처방·1년 작전표): 화면 ActionPlanBlock 과 같은 정규화로 격자 표를 그린다.
+    if (c.practice?.actionPlan?.length) {
+      const L = PRACTICE_LABELS[c.key] || PRACTICE_LABELS.default;
+      writer.heading(L.title, 30);
+      drawActionPlan(pdf, fonts.body, writer, c.practice, { ink: C.ink, accent: C.rose, muted: C.muted, rule: C.line, wash: C.cream }, { period: L.period, action: L.action, why: L.why });
+    }
     if (c.scene) card(split(cleanTerms(c.scene), 9.5, W - 9), { pt: 9.5, f: 1.55, bg: C.blush, ink: C.ink, head: { text: '연이가 그려 본 장면', rgb: C.rose }, split: true });
     // 질문 카드가 체크리스트 뒤에 홀로 다음 쪽으로 넘어가지 않게 둘을 함께 둔다.
     const linkLines = c.questionLink ? split(cleanTerms(c.questionLink), 9.5, W - 9) : null;
@@ -313,7 +322,8 @@ export function typesetHeukwolV3(pdf: Pdf, fonts: PdfFonts, report: HeukwolV3Rep
       .flatMap(line => split(line, 8.8, W - 9));
     card(lines, { pt: 8.8, f: 1.6, bg: C.cream, ink: C.ink, head: { text: `${card2.month}월 · ${card2.period}`, rgb: C.rose }, gap: 4, split: true });
   }
-  writer.caption(cleanTerms(a.method)); writer.caption(cleanTerms(a.limitation)); (a.uncertainty || []).forEach(line => writer.caption(cleanTerms(line)));
+  writer.caption(cleanTerms(a.method));
+  if (!v4) { writer.caption(cleanTerms(a.limitation)); (a.uncertainty || []).forEach(line => writer.caption(cleanTerms(line))); }
 
   drawLinkedContents(pdf, fonts, toc, { ink: C.ink, rule: C.line, accent: C.rose });
   drawFooters(pdf, fonts, '꿀꿀 운세 · 흑월의 경고', toc.pages + 2, C.muted);

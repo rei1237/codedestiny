@@ -6,7 +6,9 @@ export type HeukwolState={ok:boolean;id:string;status:'generating'|'completed'|'
 
 // 3판(deliveryPlanVersion 3, analysis.version 'heukwol-v3') 저장본. 2판 필드 위에 장면·네오 작전표·결정적 근거 블록이 더해진다.
 export type HeukwolStrategyPlan={doNow:string;avoid:string;stopSignal:string;goSignal:string};
-export type HeukwolV3Chapter=HeukwolChapter&{no?:number;part?:string;scene?:string;strategyPlan?:HeukwolStrategyPlan;questionLink?:string;fallback?:boolean};
+export type HeukwolV3Chapter=HeukwolChapter&{no?:number;part?:string;scene?:string;strategyPlan?:HeukwolStrategyPlan;questionLink?:string;fallback?:boolean;
+ /** 4판 실천표(약점과 처방·1년 작전표). lib/consultation/action-plan.mjs 의 ActionPlanData 모양. */
+ practice?:{actionPlan:{period:string;action:string;why?:string}[]}};
 export type HeukwolV3Grade={level:number;grade:string};
 export type HeukwolV3DomainCell={id:string;title:string;saju:HeukwolV3Grade;ziwei:HeukwolV3Grade&{reasons?:string[]};crossAlert:boolean};
 export type HeukwolV3Segment={id:string;label:string;start:string;end:string};

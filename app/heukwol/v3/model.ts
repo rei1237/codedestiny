@@ -5,11 +5,24 @@ import type { HeukwolV3Analysis, HeukwolV3Chapter, HeukwolV3Month, HeukwolV3Repo
 export const HEUKWOL_V3_GRADES = ['평이', '주의', '경계', '위험'] as const;
 export const gradeOf = (level: number) => HEUKWOL_V3_GRADES[Math.max(0, Math.min(3, level | 0))];
 
-/** 3판 저장본인가. 2판·1판은 이전 화면 그대로 그린다(구매 결과 보존). */
+/** 3판 화면으로 그릴 저장본인가(3판·4판). 2판·1판은 이전 화면 그대로 그린다(구매 결과 보존). */
 export function isHeukwolV3Report(report: unknown): report is HeukwolV3Report {
   const r = report as { deliveryPlanVersion?: unknown; analysis?: { version?: unknown } } | null;
-  return Number(r?.deliveryPlanVersion) === 3 || r?.analysis?.version === 'heukwol-v3';
+  const plan = Number(r?.deliveryPlanVersion);
+  return plan === 3 || plan === 4 || r?.analysis?.version === 'heukwol-v3';
 }
+// 4판(deliveryPlanVersion 4, 2026-12-15 consultation-voice): 같은 화면을 쓰되 결과에는 'AI 생성' 한 줄만 남긴다.
+// 해석의 범위 안내는 상담 전 화면(HeukwolClient)에 있다. 3판 저장본은 예전처럼 한계·불확실성 문장까지 그린다.
+export function isHeukwolV4Report(report: unknown): boolean {
+  return Number((report as { deliveryPlanVersion?: unknown } | null)?.deliveryPlanVersion) === 4;
+}
+export const HEUKWOL_AI_LINE = 'AI가 사주·자미두수 계산을 바탕으로 생성한 상담서예요.';
+// 실천표(장의 practice.actionPlan)를 그릴 때의 칸 이름. 약점과 처방은 약점 → 도움 행동, 1년 작전표는 달 → 할 일.
+export const PRACTICE_LABELS: Record<string, { title: string; plan: string; period: string; action: string; why: string }> = {
+  weakness: { title: '약점과 처방', plan: '약점마다 이렇게 하면 도움이 돼요', period: '약점', action: '이렇게 하면 도움이 돼요', why: '근거' },
+  'action-plan': { title: '1년 작전표', plan: '달마다 할 일', period: '달', action: '할 일', why: '이유' },
+  default: { title: '실천표', plan: '실천표', period: '시기', action: '할 일', why: '이유' },
+};
 
 // 사용자 화면에 내부 이름이 새지 않게 한다. 자미해는 지지 관계 이름 형식으로 바로잡는다.
 const TERM_FIXES: readonly [RegExp, string][] = [
@@ -23,7 +36,7 @@ const TERM_FIXES: readonly [RegExp, string][] = [
 export const cleanTerms = (text: unknown) => TERM_FIXES.reduce((out, [re, to]) => out.replace(re, to), String(text ?? '')).replace(/ {2,}/g, ' ').trim();
 
 export const PART_LABELS: Record<string, string> = {
-  verdict: '흑월의 판결', natal: '타고난 약점', domain: '영역별 경고', decade: '10년의 흐름', year: '올해 총평', month: '월별 경보', answer: '질문의 답과 작전표',
+  verdict: '흑월의 판결', temperament: '타고난 성향', weakness: '약점과 처방', natal: '타고난 약점', domain: '영역별 경고', decade: '10년의 흐름', year: '올해 총평', month: '월별 경보', answer: '질문의 답과 작전표',
 };
 export const STRATEGY_CELLS = [
   { key: 'doNow', label: '지금 할 일' },
