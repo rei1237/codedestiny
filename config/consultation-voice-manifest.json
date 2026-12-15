@@ -172,7 +172,7 @@
     "yeongnyangi-ziwei-mackerel": {"status":"enforced","narrator":"영냥이","helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/yeongnyangi-ziwei.json"}]},
     "yeongnyangi-ziwei-salmon": {"status":"enforced","narrator":"영냥이","helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/yeongnyangi-ziwei.json"}]},
     "yeongnyangi-ziwei-tuna": {"status":"enforced","narrator":"영냥이","helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/yeongnyangi-ziwei.json"}]},
-    "yeoni-beauty-recipe": {"status":"pending","round":"2.4-6"},
+    "yeoni-beauty-recipe": {"status":"enforced","narrator":"연이","temperamentFirst":false,"helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/static-yeoni-beauty.json"}]},
     "yoga-guru-per-use": {"status":"pending","round":"2.4-5"},
     "ziwei-ai-consultation": {"status":"pending","round":"2.4-3"},
     "ziwei-deep-pdf": {"status":"pending","round":"2.4-3"},

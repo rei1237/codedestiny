@@ -12,10 +12,10 @@ const elements = {
   water:['수','상대가 지나가듯 한 말을 기억했다가 되묻는 섬세함이 있어요.','오래 듣기만 한 날에는 내 이야기도 한 문장 건네 보세요.'],
 };
 const stars = {
-  hongyeom:['홍염살','감정을 표현하는 온도','마음에 드는 점을 구체적으로 한 가지만 말해 보세요. 상대도 같은 마음이라고 짐작할 필요는 없어요.'],
-  nyeonsal:['년살(도화)','사람들 눈에 띄는 표현','여럿이 있는 자리에서 한 사람의 말을 끝까지 들어 보세요. 시선을 받는 힘을 관심을 돌려주는 데 쓸 수 있어요.'],
+  hongyeom:['홍염살','감정을 표현하는 온도','마음에 드는 점을 구체적으로 한 가지만 말해 보세요. 짧은 한마디로도 온도가 충분히 전해져요.'],
+  nyeonsal:['년살(도화)','사람들 눈에 띄는 표현','여럿이 있는 자리에서 한 사람의 말을 끝까지 들어 보세요. 받은 시선을 관심으로 돌려줄 때 인상이 오래 남아요.'],
   hwagaesal:['화개살','혼자 다듬어 온 취향','최근에 오래 들여다본 그림이나 음악을 하나만 소개해 보세요. 이야기를 크게 꾸미지 않아도 대화할 거리가 생겨요.'],
-  munchang:['문창귀인','말을 고르고 정리하는 힘','상대가 들려준 이야기를 한 문장으로 되짚어 보세요. 정확히 기억한 한마디가 긴 칭찬보다 반갑게 들릴 때가 있어요.'],
+  munchang:['문창귀인','말을 고르고 정리하는 힘','상대가 들려준 이야기를 한 문장으로 되짚어 보세요. 정확히 기억한 한마디가 긴 칭찬보다 반갑게 들려요.'],
   yeokmasal:['역마살','움직이며 발견하는 즐거움','늘 가던 곳 대신 함께 걸을 짧은 길을 제안해 보세요. 먼저 상대의 일정과 걸음을 물으면 제안이 한결 편안해져요.'],
   cheoneul:['천을귀인','도움을 알아보고 주고받는 태도','고마웠던 일을 구체적으로 떠올려 이름을 불러 인사해 보세요. 도움을 줄 때에는 상대가 원하는지부터 물어봐요.'],
 };
@@ -29,7 +29,7 @@ const moods = {
   water:{keywords:'깊고 유연하게 스며드는 분위기',silhouette:'몸을 따라 흐르는 롱 스커트, 드레이프가 지는 블라우스처럼 물결치는 선이 잘 어울려요.',texture:'저지·벨벳·시폰처럼 흐르듯 떨어지는 소재와 진주 장식이 기운을 이어 줘요.',hair:'윤기를 살린 긴 생머리나 낮게 흘러내리는 웨이브로 차분한 깊이를 보여 줘요.',scent:'아쿠아·이끼·은은한 머스크처럼 조용히 남는 향의 방향을 살펴봐요.'},
 };
 const charms = {
-  wood:['먼저 시작하고 키워 가는 힘','새 모임에서 분위기를 여는 역할을 맡을 때 매력이 돋보여요. 계획을 말할 때 “같이 해 볼래요?”로 끝맺으면 추진력이 고집이 아니라 다정함으로 전해져요.'],
+  wood:['먼저 시작하고 키워 가는 힘','새 모임에서 분위기를 여는 역할을 맡을 때 매력이 돋보여요. 계획을 말할 때 “같이 해 볼래요?”로 끝맺어 보세요. 앞서가는 힘이 다정함으로 전해져요.'],
   fire:['사람을 환하게 만드는 표현력','반가움을 먼저 표현하는 순간이 가장 멋있어요. 다만 말의 속도가 빨라질 때는 한 문장을 마친 뒤 숨을 한 번 고르면 열정이 더 깊어 보여요.'],
   earth:['곁에 있으면 편안해지는 포용력','약속을 지키고 끝까지 들어 주는 모습이 큰 매력이에요. 내 의견도 한 문장으로 분명히 말해 주면 편안함 위에 존재감이 더해져요.'],
   metal:['기준이 분명한 결단력','좋고 싫음을 정확히 말할 때 인상이 선명해져요. 상대가 고른 것의 좋은 점을 먼저 짚고 내 선택을 말하면 단호함이 세련된 안목으로 보여요.'],
@@ -41,8 +41,8 @@ function josa(word, withFinal, withoutFinal) {
   const code = word.charCodeAt(word.length - 1) - 0xac00;
   return word + (code >= 0 && code <= 11171 && code % 28 !== 0 ? withFinal : withoutFinal);
 }
-export const AURA_CONTENT_VERSION = 'yeoni-aura-v5';
-export const AURA_EDITION = 'aura-v5';
+export const AURA_CONTENT_VERSION = 'yeoni-aura-v6';
+export const AURA_EDITION = 'aura-v6';
 export const auraStarIds = Object.keys(stars);
 const positionNames = {year:'년주',month:'월주',day:'일주',hour:'시주'};
 
@@ -61,25 +61,26 @@ export function buildAuraLetter(theme, facts, choices) {
   if (!mainMood) return null;
   const makeup = buildBeautyMakeup(theme.candidates[0], preferences.routineMinutes);
   const signs = facts.stars.filter(hit => Object.hasOwn(stars,hit.id) && Object.hasOwn(positionNames,hit.position));
-  const signNotes = signs.map(hit => {const [name,meaning,practice]=stars[hit.id];return positionNames[hit.position]+'에서 '+josa(name,'을','를')+' 확인했어요. 전통적으로 '+josa(meaning,'과','와')+' 연결해 읽어요. '+practice;});
+  // 같은 신살이 두 기둥에 있으면 한 문단으로 묶는다 — 같은 풀이를 두 번 읽히지 않는다.
+  const signNotes = [...new Set(signs.map(hit => hit.id))].map(id => {const [name,meaning,practice]=stars[id];return signs.filter(hit => hit.id === id).map(hit => positionNames[hit.position]).join('·')+'에서 '+josa(name,'을','를')+' 확인했어요. '+josa(meaning,'이','가')+' 남다른 별이에요. '+practice;});
   const texture = preferences.texturePreference === 'rich' ? '촉촉하고 감싸는 느낌을 좋아한다면 크림 타입 블러셔를 소량 찍어 펴 보세요.' : preferences.texturePreference === 'light' ? '가볍게 마무리하고 싶다면 얇게 펴지는 틴트나 작은 파우더 블러셔를 하나만 골라요.' : '평소 손이 가는 립이나 블러셔 중 하나를 골라 한쪽에만 얇게 발라 보세요.';
   const sections = [
     [main.occasion,typeof preferences.routineMinutes === 'number' ? '준비 시간은 '+preferences.routineMinutes+'분으로 골랐어요. 오늘 가장 보여주고 싶은 인상을 떠올리고 입술과 옷깃 중 먼저 손볼 곳을 정해요.' : '거울 앞에서 오늘 만날 사람을 한 명 떠올려요. 반가움을 보이고 싶은 날과 차분히 듣고 싶은 날에는 같은 색도 쓰는 면적이 달라져요.'],
     ['천간 네 글자와 지지의 중심 기운을 세고, 태어난 달의 지지는 두 번 반영했어요. '+Object.entries(elements).map(([id,[label]])=>label+' '+counts[id]).join(' · ')+'의 아홉 칸이에요.',
-      ...leading.map(id=>elements[id][0]+' 기운이 두드러져요. '+elements[id][1]+' '+elements[id][2]),'분포는 눈에 잘 보이는 성향을 살피는 첫 단서예요. 색은 계절과 명식의 균형을 따로 살펴 고릅니다.'],
+      ...leading.map(id=>elements[id][0]+' 기운이 두드러져요. '+elements[id][1]+' '+elements[id][2]),'이 분포가 사람들 눈에 먼저 들어오는 당신의 성향이에요. 색은 태어난 계절과 명식의 균형까지 살펴서 골랐어요.'],
     [main.reason,main.styling,...support.map(item=>'함께 살펴볼 후보는 '+item.element+'이에요. '+item.colors[1][0]+'을 작은 소품에 두고 같은 옷에서 인상이 어떻게 달라지는지 비교해 보세요.')],
-    [makeup.product+'부터 살펴봐요. '+makeup.why+' '+makeup.step,texture,preferences.fragrancePreference==='fragrance_free'?'향을 피하고 싶다고 답했어요. 제품 라벨에서 향료 무첨가 표시와 사용 부위를 확인해요.':'사용감은 실제로 써 본 경험을 기준으로 고르세요. 사주의 기운으로 피부 상태나 성분 적합성을 판단하지 않아요.',preferences.budgetKRW===0?'이번에는 새로 사지 않고 갖고 있는 색조를 한 겹만 써요.':'색조를 더 고를 때는 같은 계열의 제품을 두 개 사기 전에 보유한 색과 비교해요.'],
+    [makeup.product+'부터 살펴봐요. '+makeup.why+' '+makeup.step,texture,preferences.fragrancePreference==='fragrance_free'?'향을 피하고 싶다고 답했어요. 제품 라벨에서 향료 무첨가 표시와 사용 부위를 확인해요.':'사용감은 직접 써 보고 가장 편했던 제품을 기준으로 고르세요. 익숙한 질감일수록 색이 자연스럽게 얹혀요.',preferences.budgetKRW===0?'이번에는 새로 사지 않고 갖고 있는 색조를 한 겹만 써요.':'색조를 더 고를 때는 같은 계열의 제품을 두 개 사기 전에 보유한 색과 비교해요.'],
     [josa(mainMood.keywords,'이','가')+' '+main.element+'에서 고른 색과 가장 잘 이어져요. '+mainMood.silhouette, mainMood.texture, mainMood.hair, preferences.fragrancePreference==='fragrance_free'?'향을 피하고 싶다고 답해 향 대신 소재의 촉감과 색으로 분위기를 완성해요.':mainMood.scent+' 향은 성분과 피부 반응을 먼저 확인하고 고르세요.',
       ...leading.map(id=>'성격에서 먼저 보이는 매력은 '+charms[id][0]+'이에요. '+charms[id][1]),
-      '분위기는 옷 한 벌로 바뀌지 않아요. 이번 주에는 실루엣·소재·헤어 가운데 하나만 바꿔 보고, 주변에서 들은 말을 기록해 두세요.'],
-    signNotes.length?signNotes:['이번 명식에서는 이 리포트가 표현 습관에 연결하는 신살을 확인하지 못했어요. 이런 경우 실제로 확인된 오행과 대화 습관을 중심으로 살펴요.'],
+      '분위기는 한 곳만 바꿔도 달라져요. 이번 주에는 실루엣·소재·헤어 가운데 하나만 바꿔 보고, 주변에서 들은 말을 기록해 두세요.'],
+    signNotes.length?signNotes:['이번 명식은 신살의 도움 없이 '+elements[leading[0]][0]+' 기운이 인상을 그대로 이끌어요. 그만큼 말투와 표정이 꾸밈없이 전해지는 사람이에요. 첫인사 한마디를 평소 말투 그대로 건네 보세요.'],
     [signNotes.length?'오늘 만날 사람 앞에서 앞 장의 제안을 한 가지만 시험해 봐요.':'첫인사를 건넨 뒤에는 상대의 대답에서 궁금한 부분을 하나 골라 되물어 봐요.','상대의 대답이 짧다면 주제를 바꾸기 전에 잠깐 기다려 보세요. 말이 길어진다면 그 안의 한 단어를 골라 더 물어요.','집에 돌아오면 상대의 마음을 추측하기보다 내가 편하게 말한 순간을 적어 봐요.'],
     ['옷 전체를 갈아입기 전에 오늘 입을 재킷을 먼저 골라요. 액세서리를 잠시 내려놓고, 목선 위에 남길 색을 정하면 준비 순서가 단순해져요.','평소 옷에 '+josa(palette.colors[0].name,'을','를')+' 작게 더한 조합과, '+josa(palette.colors[1].name,'을','를')+' 얼굴 가까이 둔 조합을 같은 빛 아래에서 비교해요.'],
     [preferences.texturePreference==='light'?'가벼운 마무리를 좋아한다고 답해 입술에 얇게 쓰는 밀랍 립밤부터 소개해요.':'촉촉하게 감싸는 느낌과 가까운 고형 바디 바도 함께 담았어요.',
       '두 처방 모두 물을 섞지 않는 오일·버터·밀랍 배합이에요. 물이 들어가는 로션이나 스킨은 집에서 미생물 관리가 어려워 이 리포트에서는 다루지 않아요.',
       '직접 만든 화장품은 본인만 사용하고 판매하거나 선물하지 마세요. 화장품을 만들어 파는 일은 관련 법령에 따른 등록과 품질 관리가 필요해요.',
-      '처음 쓰기 전에는 팔 안쪽에 조금 발라 하루 동안 붉어짐이나 가려움이 없는지 확인해요. 사주의 기운으로 성분이 피부에 맞는지는 판단할 수 없어요.'],
-    ['내가 고른 색, 함께 쓴 제품, 그날 나눈 첫마디를 나란히 적어 보세요. 다시 해 보고 싶은 조합 하나면 충분해요.','오행 배색은 취향을 넓혀 보는 제안이에요. 직접 입어 보고 마음이 가는 쪽을 내 기준으로 남겨요.'],
+      '처음 쓰기 전에는 팔 안쪽에 조금 발라 하루 동안 붉어짐이나 가려움이 없는지 확인해요. 성분이 내 피부에 맞는지는 이 확인으로 정하세요.'],
+    ['내가 고른 색, 함께 쓴 제품, 그날 나눈 첫마디를 나란히 적어 보세요. 다시 해 보고 싶은 조합 하나면 충분해요.','다시 손이 가는 그 조합이 '+main.element+' 기운을 가장 잘 살리는 당신의 색이에요. 사진으로 남겨 두면 다음 약속 날 바로 꺼내 입을 수 있어요.'],
   ];
   const chapters = AURA_CHAPTERS.map((ch,i)=>({...ch,sections:[{title:ch.title,paragraphs:sections[i]}]}));
   const deck=main.element+'에서 고른 색을 출발점으로, 어울리는 분위기와 성격의 매력, 손으로 만드는 천연 화장품까지 함께 살펴요.';

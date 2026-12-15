@@ -315,7 +315,7 @@ test('funded aura edition delivers a ten-chapter verified record without sending
   const order = f.row();
   expect(order.status).toBe('completed');
   expect(order.result.version).toBe(4);
-  expect(order.result.contentVersion).toBe('yeoni-aura-v5');
+  expect(order.result.contentVersion).toBe('yeoni-aura-v6');
   expect(order.result.letter.chapters.map(chapter => chapter.id)).toEqual(['letter','elements','theme','makeup','mood','stars','presence','styling','handmade','journal']);
   // A rich texture preference leads with the body bar; both water-free formulations stay in the record.
   expect(order.result.letter.recipes.map(recipe => recipe.id)).toEqual(['cocoa-body-bar','beeswax-lip-balm']);

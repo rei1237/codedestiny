@@ -5,6 +5,7 @@ import { buildCrystalSoulV3Reading } from '../../lib/tarot/crystal-soul-reading.
 import { buildFallbackInterpretation, buildNumerologyContext, normalizeCardInput } from '../../lib/tarot/numerology-tarot.mjs';
 import { buildLegacyReadingPayload, interpretTarotReading } from '../../lib/tarot/tarot-interpretation-engine.mjs';
 import { getTarotCardByAnyId } from '../../lib/tarot/tarot-cards.mjs';
+import { buildAuraLetter } from '../../worker/yeoni-beauty/aura.js';
 
 const lines = (value) => String(value || '').split(/\n+/).map((line) => line.trim()).filter(Boolean);
 export const drawn = (spec) => spec.map(([id, orientation]) => {
@@ -82,9 +83,19 @@ function reunion({ cards = drawn(FIVE) } = {}) {
   };
 }
 
+// 홍염살·문창귀인이 함께 있는 사진관 편지. 조리법은 재료·도구 표라 상담 글에서 뺀다.
+function aura({ theme = { candidates: ['fire', 'wood'] }, counts = { wood: 3, fire: 1, earth: 2, metal: 2, water: 1 }, stars = [{ id: 'munchang', position: 'day' }, { id: 'hongyeom', position: 'month' }], preferences = { routineMinutes: 10, texturePreference: 'light' } } = {}) {
+  const { letter } = buildAuraLetter(theme, { counts, stars }, preferences);
+  return {
+    question: '나에게 어울리는 색과 분위기는 무엇인가요?',
+    chapters: letter.chapters.map((chapter) => ({ role: chapter.id === 'elements' ? 'temperament' : 'answer', title: chapter.title, paragraphs: chapter.sections.flatMap((section) => section.paragraphs) })),
+  };
+}
+
 export const STATIC_VOICE_FAMILIES = Object.freeze({
   'tarot-ijik': { narrator: '연이', render: ijik },
   'tarot-crystal': { narrator: '연이', render: crystal },
   'tarot-numerology': { narrator: '연이', render: numerology },
   'tarot-reunion': { narrator: '연이', render: reunion },
+  'yeoni-beauty': { narrator: '연이', render: aura },
 });
