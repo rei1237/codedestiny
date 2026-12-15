@@ -359,7 +359,7 @@ next: "2.4-0 공통 레이어"
   - 2.4-3 30k~50k 나머지
   - 2.4-4 타로 LLM
   - 2.4-5 저가 LLM
-  - 2.4-6 결정적 문구
+  - 2.4-6 결정적 문구 — 진행 중(2026-12-16): 8개 상품 enforced, 64개는 아래 "2.4-6 남은 목록"
   - 묶음마다 커밋과 push를 한다. 이 단계의 실호출은 없다.
 - [ ] **4 실호출 — 중단(2026-12-16 사용자 지시 "실호출은 하지말고 검증 후 진행해").** 실행하지 않는다. 아래는 중단 전 계획이다.
   - 흑월 v3 1회, 진로 지도 1회
@@ -484,3 +484,19 @@ next: "2.4-0 공통 레이어"
   - SEO 점검: 홈 선반 목차 본문만 바뀌었다(1·2판 장 이름이 남아 있었다). 상세 페이지 title·description·H1·canonical·hreflang·색인 정책·가격·이미지는 영향 없음. sitemap lastmod는 생성기로 갱신했다.
   - **함정:** `i18n-merge-authored.mjs --core --file homeOverseas-112.json`을 통째로 돌리면 사전의 `home.shelf.storyText*` 14개가 옛 값으로 돌아간다. 필요한 키만 적용한다.
   - 범위 밖 보고: Toss 사본 `worker/toss/native-heukwol.js`는 아직 1·2판이다. 공용 질문 적합 안내의 제한 문장과 3판 머리말의 공용 상담 안내는 2.4-0에서 본다. 3판 달 구간은 끝날이 하루 늦게 적힌다(`6월 5일`). 3판 대체 문구의 "예고하는 내용은 아니에요"·"유월의 별과 궁이"가 남아 있다.
+- **2.4-6 1차 (2026-12-16, 실호출 0회):** LLM 없는 상품 8개를 enforced로 옮겼다. `aef450b754`(타로 4종) · `d819afdb38`(연이 아우라 v6) · `69c3a32304`(무료 자미 12궁·다샤 지도 등 소품) · `9dafee51b3`(타로·아우라 어투 2차) · `da0523d076`(숙요·자미 궁합) · `c4311a36f8`(공용 카드 신호표 원복).
+  - 함정: `lib/tarot/tarot-interpretation-engine.mjs`의 1~2270행(카드 신호표·금지 구절 목록)은 영냥이·가디언 LLM 프롬프트에 들어간다. 문구를 바꾸면 `yeongnyangi-reading-invariance` 해시가 깨진다. 그래서 되돌렸고, 이 범위는 2.4-4에서 프롬프트와 함께 바꾼다.
+  - 검사: `node scripts/check-changed.mjs --profile=fast --skip-build --base=origin/main` exit 0(test:node 6681건 실패 0, jest 540 스위트 9726건 통과). 입력 조합 스윕: 타로 1164회·아우라 1050회 0건, 궁합 394회는 숙요 관계 제목 "위험한 매혹" 낱말 1종(12회)만 남음.
+  - enforced: tarot-ijik, tarot-crystal-soul-reading, tarot-reunion-reading, tarot-numerology-reading, yeoni-beauty-recipe(연이), compat-sukuyo-compatibility, premium-sukuyo-compat-extra(서한비), compat-ziwei-compatibility(무성). 화자 이름은 manifest 메타데이터다.
+  - 표본은 실제 렌더러가 만든다: `node scripts/static-voice-samples.mjs --write`(가족 정의 `scripts/lib/static-voice-families.mjs`). `__tests__/ui/static-voice-samples.test.mjs`가 커밋된 표본과 새 렌더가 같은지 본다.
+  - 사용자 추가 지시(2026-12-16, 원문): "글자수를 약속하지마 … 중복되고 반복되는 내용만 최소화하고 애매한 말보다도 확신에 차있고 신비로운 느낌을 주는 어투를 모든 마스터들이 쓰도록 해서 MOCK으로만 검증해". 위 8개에 적용했다("~하기 쉽습니다·~할 수 있습니다·~편입니다"를 단정형으로, 별·달·카드 그림에서 가져온 비유를 첫머리에).
+  - 결과 안의 안내를 상담 전 입력 폼으로 옮긴 곳: 숙요·자미 궁합(`js/saju-engine-tarot-sukuyo-quantum.js`, `js/saju-engine.js`).
+  - 저장 결과: 아우라는 판 번호 v6으로 올렸고 v4·v5 저장본은 그대로 열린다. 궁합은 보관함이 본문을 저장한다(`worker/routes/compat-result-archive.js`).
+  - 변이 확인: 이직 타로 문구에 면책 한 줄을 넣으면 표본 검사 exit 1, 채점기 `hedge(no-verdict)` FAIL. 원복 뒤 OK.
+  - 화면: 궁합 결과 HTML을 360·390px로 렌더해 360px 캡처를 visual-checker가 봤다. 어투 2차 전 화면이고, 2차 뒤에는 가로 넘침 수치만 다시 쟀다(같은 값). 깨진 문자열 없음. 타로·아우라 화면은 보지 않았다. 기존 레이아웃 결함 2건은 아래에 적었다(고치지 않음). SEO: title·description·H1·라우트 변경 없음, sitemap lastmod만 갱신.
+- **2.4-6 남은 목록 (64개 pending, 2026-12-16)**
+  - **저장 원문이 없고 열 때마다 현재 문구로 다시 그리는 상품 — 문구를 바꾸면 이미 산 사람의 결과가 바뀐다. 핀 장치가 없어 건드리지 않았다(사용자 결정 필요: 판 번호 핀을 새로 만들지, 새 문구로 함께 바꿀지):** rpt_quantumCard·rpt_healthReportCard·rpt_villainCard·rpt_energyCoordCard·rpt_specialCharmCard·rpt_skillTreeCard·rpt_secretHouseEntryCard, animal-destiny-unlock, saju-guardian-unlock, vedic_basic_reading, astro_*_deep 4종, astro_stellar_*_room 4종, astro_yearly_transit, ziwei_decade_luck·ziwei_twelve_palaces·ziwei_love_deep·ziwei_symbolic_layer·ziwei_life_yearly_flow, tetogen_deep_report, sukuyo-relationship-encyclopedia·sukuyo-extreme-t-relationship·sukuyo-nature-deep-dive, sukyo_yearly_fortune_unlock(확인 필요), saju-compat-light(보관함이 `js/saju-compat-render.mjs` 현재 문구로 재조립, 본문 일부는 AI).
+  - **premium-sibyl-dominator는 분류 오류:** 본문을 LLM이 쓰고, 엔진 문구가 프롬프트 안에 들어가 `sibyl-report-store-v2.test.js`가 sha256으로 고정한다. 2.4-3·2.4-5 쪽에서 프롬프트 판과 함께 바꾼다.
+  - **바로 고칠 수 있는 것(저장 원문이 있거나 저장하지 않음), 추천 순서:** sukuyo-past-life-reading(`worker/routes/sukuyo.js` ~1249, `js/saju-engine-tarot-sukuyo-quantum.js` ~9695·~11544) → compat-astro-synastry·compat-astro-direct-synastry → nakshatra-compat·-muhurta·-vvip-codex·-basic-reading(`worker/routes/nakshatra-premium.js`)·vedic-compatibility-per-use·vedic_prashna_prompt(저장 확인) → destiny-compass 3종(라우트가 Gemini도 부르므로 먼저 분류 확인) → premium-fpti-report → tarot-year-fortune(면책은 없고 월별 반복이 많다. `lib/tarot/tarot-year-premium.mjs`) → 룬 4종·ifa-oracle·openJuyukModal·openKemetModal·royal-tea-oracle → physiognomy 3종 → destiny-bias-analyze·destiny_meeting_place·love-code·mbti-animal-compat·daily-fortune-reading·fun.quantumLotto.ritualReport(안전 문장 1회 유지)·neville-meditation·cosmic-soul-meditation.
+  - 카탈로그 밖: `saju_lifetime_bundle`·`section_summary`·`section_daewun`은 176개 카탈로그와 manifest에 없다.
+  - 기존 레이아웃 결함(보고만): 숙요 궁합 전문가 종합판정의 점수 막대가 360px에서 옆 카드 글자를 덮는다. 정밀 확장의 7일 표가 360px에서 한 줄 한 글자다(`repeat(7,minmax(0,1fr))`). 이 화면은 360px에서 14px, 390px에서 4px 가로로 넘친다(변경 전과 같은 값).
