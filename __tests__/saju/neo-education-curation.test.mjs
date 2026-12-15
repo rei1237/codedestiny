@@ -782,3 +782,18 @@ test('v4 view: the yearly flow and the practice plan are tables, the career tip 
   const sources = appendix.figures.at(-1).items;
   assert.ok(sources.length > 0 && sources.every(item => item.includes('https://')), 'printed sources keep their links (saved v3 PDFs print them too)');
 });
+test('v4 keeps the summary opener once, in the first chapter, and drops the repeats that read as a template', async () => {
+  const n = goodNarrative();
+  assert.match(n.masterIntroduction[0].content, /^한마디로 이 아이는/);
+  const guide = n.parentingGuide[0].content;
+  n.parentingGuide[0].content = `한마디로 말하면, ${guide}`;
+  n.letterFromNeo[0].content = `${n.letterFromNeo[0].content} 한마디로 이 아이는 끝까지 해내는 아이입니다.`;
+  n.growthRoadmap[0].content = `${n.growthRoadmap[0].content} 이 시기를 한마디로 정리하면 다지는 때입니다.`;
+  const generated = await generateNeoEducationReport({}, { snapshot, intake, requestId: 'v4-opener' }, { provider: mock([...allParts(n), safeReview()]) });
+  assert.ok(generated.generation.corrections.includes('opener-deduplicated'));
+  assert.equal(generated.report.masterIntroduction[0].content, n.masterIntroduction[0].content, 'the first use stays');
+  assert.equal(generated.report.parentingGuide[0].content, guide);
+  assert.ok(generated.report.letterFromNeo[0].content.includes(' 이 아이는 끝까지 해내는 아이입니다.'));
+  assert.ok(!generated.report.letterFromNeo[0].content.includes('한마디로'));
+  assert.ok(generated.report.growthRoadmap[0].content.includes('이 시기를 한마디로 정리하면'), 'a mid-sentence use is not an opener');
+});
