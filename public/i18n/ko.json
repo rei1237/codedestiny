@@ -3617,8 +3617,6 @@
     "scaleChapters": "{count}개 챕터",
     "scaleSections": "{count}개 세부 항목",
     "scaleDataPoints": "{count}개 분석 지표",
-    "scaleMinWords": "목표 {count}자",
-    "scaleLengthNote": "분량은 작성 목표이며, 입력과 상담 내용에 따라 달라질 수 있습니다.",
     "scaleReadMinutes": "약 {count}분 분량",
     "questionsLabel": "이런 질문에 도움이 됩니다",
     "stepsLabel": "어떤 방식으로 분석하나요",
@@ -6509,10 +6507,10 @@
   "premiumUnlock": {
     "deliverable": {
       "title": "결제하면 받는 것",
-      "volumeLabel": "분량",
-      "volumeValue": "30,000~60,000자",
+      "volumeLabel": "담는 내용",
+      "volumeValue": "타고난 중심 · 영역별 운 · 열리는 시기",
       "chaptersLabel": "구성",
-      "chaptersValue": "10개 장 · 장마다 2,400자 이상",
+      "chaptersValue": "10개 장 · 장마다 명식 근거",
       "keepLabel": "보관",
       "keepValue": "PDF로 저장해 영구 소장",
       "guarantee": "분량이 기준에 못 미치는 장은 자동으로 한 번 더 보강해 써요. 보강한 뒤에도 짧으면 그 상태 그대로 보내 드려요."

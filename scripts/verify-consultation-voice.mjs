@@ -23,6 +23,7 @@
  *      판정은 생성 뒤 보강과 같은 lib/consultation/weakness-help.mjs. 새 라운드는 목록 항목에 helpAfterWeakness 를 켜고 enforced 로 올린다.
  *      'answer' 는 절들이 한 답으로 이어지는 상담(연이 운명 상담)이다 — 앞 절의 약점을 뒤 절이 풀어도 되고, 근거 목록(evidence)은 계산 사실이라 뺀다.
  *
+ * 고객 문구의 글자 수 약속도 함께 막는다(2.5a, scripts/lib/length-promise.mjs).
  * LLM 을 부르지 않는다. 실행: npm run verify:consultation-voice
  */
 
@@ -31,6 +32,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { classifyHedgeSentence, SAFETY_TOPICS, splitSentences } from '../lib/consultation/hedge-scrub.mjs';
 import { weaknessFollowUp } from '../lib/consultation/weakness-help.mjs';
+import { verifyNoLengthPromise } from './lib/length-promise.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 export const MANIFEST_PATH = 'config/consultation-voice-manifest.json';
@@ -246,6 +248,8 @@ async function main() {
   const productIds = buildPaidDeliveryInventory().products.map((row) => row.featureKey);
   const manifest = JSON.parse(readFileSync(resolve(root, MANIFEST_PATH), 'utf8'));
   const { failures, scored, pending, excluded, helpRule } = verifyManifest(manifest, { productIds });
+  const lengthPromise = verifyNoLengthPromise({ root });
+  failures.push(...lengthPromise.errors);
   const pendingCount = Object.values(pending).reduce((sum, ids) => sum + ids.length, 0);
   const rounds = Object.entries(pending).sort(([a], [b]) => a.localeCompare(b)).map(([round, ids]) => `${round}=${ids.length}`).join(' ');
   if (failures.length) {
@@ -255,6 +259,7 @@ async function main() {
     return;
   }
   console.log(`[verify-consultation-voice] OK: scored ${scored.length} enforced sample(s), weakness→help on ${helpRule}; pending ${pendingCount} (${rounds}); excluded ${excluded.length}; catalog ${productIds.length}`);
+  console.log(`[verify-consultation-voice] OK: no length promise in ${lengthPromise.count} customer copy file(s)`);
   if (process.argv.includes('--report')) for (const [round, ids] of Object.entries(pending)) console.log(`  pending ${round}: ${ids.join(', ')}`);
 }
 

@@ -29,7 +29,7 @@ export default function ConcernGuide({id,copy,tiers,recommended,startHref}:{id:C
   <ul className={concern.tiers}>{tiers.map(t=><li key={t.fish} data-fish={t.fish} data-recommended={recommended.includes(t.fish)||undefined}>
    <strong>{t.name}</strong>{recommended.includes(t.fish)&&<span className={concern.badge}>이 고민에 자주 안내</span>}
    <span>{t.scope}</span>
-   <span className={concern.price}>{t.price.toLocaleString('ko-KR')}원 · {t.length}{t.followups>0?` · 추가 질문 ${t.followups}회`:''}</span>
+   <span className={concern.price}>{t.price.toLocaleString('ko-KR')}원{t.followups>0?` · 추가 질문 ${t.followups}회`:''}</span>
   </li>)}</ul>
   <p className={styles.note}>모든 상담에서 답과 근거, 생활 속 예시, 다음 행동을 전해요. 최종 범위와 가격은 질문 조건을 확인한 뒤 결제 전에 다시 보여드려요.</p>
   <section className={styles.sample} id={SAMPLE_ID} aria-label="결과 예시">

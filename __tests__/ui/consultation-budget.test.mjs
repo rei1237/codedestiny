@@ -144,20 +144,12 @@ test('legacy fusion and question manifests keep their chapter count and budget',
  }
 });
 
-test('D9 screens show the initial reading as A4 pages: low end floored, high end ceiled at 1,800 chars a page',async()=>{
+test('2.5a purchase screens never show the internal character target as a length',async()=>{
  const {readFileSync}=await import('node:fs');
- assert.equal(m.A4_CHARS_PER_PAGE,1800);
- assert.equal(m.A4_PAGE_NOTE,'A4 1장은 약 1,800자 기준');
- const pages={mackerel:[6,8],salmon:[15,21],flounder:[22,28],tuna:[36,48],assorted:[42,55],omakase:[54,71]};
- for(const [tier,range] of Object.entries(pages)){
-  assert.deepEqual(m.a4Pages(m.consultationBudget(tier,m.CONSULTATION_BUDGET_VERSION).initial),range,tier);
-  assert.equal(m.a4Label(m.consultationBudget(tier,m.CONSULTATION_BUDGET_VERSION).initial),`A4 약 ${range[0]}~${range[1]}장`,tier);
- }
- assert.equal(m.a4Label([1800,1800]),'A4 약 1장');
- assert.deepEqual(m.a4Pages([500,900]),[1,1]);
- for(const file of ['app/yeongnyangi/1000-won-fortune/page.tsx','app/yeongnyangi/_components/Consultation.tsx','app/yeongnyangi/_lib/consultation-locale-copy.ts']){
+ for(const name of ['A4_CHARS_PER_PAGE','A4_PAGE_NOTE','a4Pages','a4Label'])assert.equal(m[name],undefined,name);
+ for(const file of ['app/channel/page.tsx','app/yeongnyangi/1000-won-fortune/page.tsx','app/yeongnyangi/_components/Consultation.tsx','app/yeongnyangi/_components/QuestionFishPicker.tsx','app/yeongnyangi/_components/YeongnyangiGuide.tsx','app/yeongnyangi/_lib/concern-pages.ts','app/yeongnyangi/_lib/consultation-locale-copy.ts']){
   const source=readFileSync(file,'utf8');
-  assert.doesNotMatch(source,/\}자 (이상|목표)|자 목표 · 본문/,file);
+  assert.doesNotMatch(source,/consultationBudget\([^)]*\)\.(?:initial|total)|FUSION_BOOK_TARGETS|policyForReading\([^)]*\)\.target|\}\s*(?:만 )?자 (?:이상|목표|까지)/,file);
  }
 });
 
