@@ -14,7 +14,7 @@ const RUNES_DATA = [
   { id: "uruz", name: "Uruz", symbol: "ᚢ", meaning_upright: "생명력, 야생의 힘, 건강. 내면의 원초적 에너지가 깨어나고 있습니다. 변화를 두려워 말아요.", meaning_reversed: "체력 저하, 기회 상실. 쉬지 않고 달려온 당신, 잠시 멈춰 회복하세요.", isSymmetric: false },
   { id: "thurisaz", name: "Thurisaz", symbol: "ᚦ", meaning_upright: "보호, 저항, 가시덤불. 강한 방어막이 당신을 지킵니다. 충동적 행동 전 한 번 더 생각하세요.", meaning_reversed: "무분별한 충동, 위험. 공격성을 내면으로 돌려 자기 파괴를 조심하세요.", isSymmetric: false },
   { id: "ansuz", name: "Ansuz", symbol: "ᚨ", meaning_upright: "신의 목소리, 소통, 지혜. 오딘의 숨결이 당신에게 닿습니다. 직관과 내면의 목소리에 귀 기울이세요.", meaning_reversed: "거짓말, 오해, 의사소통 단절. 말을 조심하고 속임수에 주의하세요.", isSymmetric: false },
-  { id: "raidho", name: "Raidho", symbol: "ᚱ", meaning_upright: "여정, 올바른 행동, 리듬. 당신은 옳은 길 위에 있습니다. 우주의 흐름과 함께 움직이세요.", meaning_reversed: "여정의 방해, 통제 상실. 계획에 차질이 생길 수 있습니다. 유연성을 가지세요.", isSymmetric: false },
+  { id: "raidho", name: "Raidho", symbol: "ᚱ", meaning_upright: "여정, 올바른 행동, 리듬. 당신은 옳은 길 위에 있습니다. 우주의 흐름과 함께 움직이세요.", meaning_reversed: "여정의 방해, 통제 상실. 계획에 차질이 생깁니다. 유연성을 가지세요.", isSymmetric: false },
   { id: "kenaz", name: "Kenaz", symbol: "ᚲ", meaning_upright: "등불, 창의성, 영감. 어둠 속에서도 빛나는 창조의 불꽃. 예술과 지식이 당신을 이끕니다.", meaning_reversed: "창의성의 차단, 거짓 희망. 내면의 불꽃이 꺼져가고 있습니다. 새로운 영감을 찾으세요.", isSymmetric: false },
   { id: "gebo", name: "Gebo", symbol: "ᚷ", meaning_upright: "선물, 교환, 균형. 주고받음의 아름다운 순환. 진정한 관계는 균형 위에 서 있습니다.", meaning_reversed: null, isSymmetric: true },
   { id: "wunjo", name: "Wunjo", symbol: "ᚹ", meaning_upright: "기쁨, 조화, 행복. 오래 기다린 기쁨이 찾아옵니다. 축하받을 일이 가까이 있습니다.", meaning_reversed: "슬픔, 고통, 불조화. 일시적인 어둠입니다. 이 또한 지나가리니 희망을 잃지 마세요.", isSymmetric: false },
@@ -23,11 +23,11 @@ const RUNES_DATA = [
   { id: "isa", name: "Isa", symbol: "ᛁ", meaning_upright: "얼음, 정체, 내면 집중. 모든 것이 멈춘 듯 느껴집니다. 지금은 행동보다 성찰의 시간입니다.", meaning_reversed: null, isSymmetric: true },
   { id: "jera", name: "Jera", symbol: "ᛃ", meaning_upright: "수확, 순환, 정당한 보상. 심은 대로 거두는 시간입니다. 그동안의 노력이 결실을 맺습니다.", meaning_reversed: null, isSymmetric: true },
   { id: "eihwaz", name: "Eihwaz", symbol: "ᛇ", meaning_upright: "주목나무, 죽음과 재생, 인내. 끝과 시작의 경계에 서 있습니다. 변화를 두려워 말고 통과하세요.", meaning_reversed: "혼란, 약함, 방해. 현재의 장애물은 더 큰 성장을 위한 관문입니다.", isSymmetric: false },
-  { id: "perthro", name: "Perthro", symbol: "ᛈ", meaning_upright: "신비, 운명의 컵, 잠재성. 운명의 주사위가 던져졌습니다. 비밀이 밝혀질 수도 있습니다.", meaning_reversed: "불확실성, 중독, 집착. 운명에 지나치게 의존하지 말고 스스로의 선택을 신뢰하세요.", isSymmetric: false },
+  { id: "perthro", name: "Perthro", symbol: "ᛈ", meaning_upright: "신비, 운명의 컵, 잠재성. 운명의 주사위가 던져졌습니다. 감춰 둔 비밀이 밝혀집니다.", meaning_reversed: "불확실성, 중독, 집착. 운명에 지나치게 의존하지 말고 스스로의 선택을 신뢰하세요.", isSymmetric: false },
   { id: "algiz", name: "Algiz", symbol: "ᛉ", meaning_upright: "보호, 사슴뿔, 신성한 방패. 강력한 수호 에너지가 주변을 감쌉니다. 직관을 믿으세요.", meaning_reversed: "무방비, 취약성. 지금은 경계가 필요합니다. 에너지 흡혈귀를 조심하세요.", isSymmetric: false },
   { id: "sowilo", name: "Sowilo", symbol: "ᛊ", meaning_upright: "태양, 승리, 생명력. 찬란한 태양 에너지가 당신 편입니다. 목표를 향해 당당히 나아가세요.", meaning_reversed: null, isSymmetric: true },
   { id: "tiwaz", name: "Tiwaz", symbol: "ᛏ", meaning_upright: "티르신, 정의, 희생. 올바름을 위해 기꺼이 희생하는 용기. 법과 정의가 당신 편입니다.", meaning_reversed: "불의, 배신, 에너지 고갈. 싸움에서 에너지가 소진되고 있습니다. 방향을 재검토하세요.", isSymmetric: false },
-  { id: "berkano", name: "Berkano", symbol: "ᛒ", meaning_upright: "자작나무, 탄생, 모성. 새로운 생명과 시작. 성장과 치유의 에너지가 충만합니다.", meaning_reversed: "성장의 방해, 불임, 근심. 내면의 상처를 치유하지 않으면 새 시작이 어렵습니다.", isSymmetric: false },
+  { id: "berkano", name: "Berkano", symbol: "ᛒ", meaning_upright: "자작나무, 탄생, 모성. 새로운 생명과 시작. 성장과 치유의 에너지가 충만합니다.", meaning_reversed: "더딘 성장, 막힌 싹, 근심. 내면의 상처를 치유하지 않으면 새 시작이 어렵습니다.", isSymmetric: false },
   { id: "ehwaz", name: "Ehwaz", symbol: "ᛖ", meaning_upright: "말(馬), 파트너십, 이동. 신뢰할 수 있는 동반자와 함께 앞으로 나아갑니다. 협력이 핵심입니다.", meaning_reversed: "신뢰 부재, 배신, 좌절. 파트너십에 균열이 생겼습니다. 소통으로 다리를 놓으세요.", isSymmetric: false },
   { id: "mannaz", name: "Mannaz", symbol: "ᛗ", meaning_upright: "인류, 자아, 사회. 나는 누구인가? 공동체 안에서의 자신을 돌아보는 시간입니다.", meaning_reversed: "자만, 고립, 적대심. 타인과의 관계에서 자아를 잃지 마세요.", isSymmetric: false },
   { id: "laguz", name: "Laguz", symbol: "ᛚ", meaning_upright: "물, 직관, 무의식. 감정의 흐름에 몸을 맡기세요. 직관이 이성보다 강한 시간입니다.", meaning_reversed: "감정의 홍수, 두려움. 두려움이 판단을 흐립니다. 감정을 솔직하게 들여다보세요.", isSymmetric: false },
@@ -162,7 +162,7 @@ const RUNE_GUIDE = {
     coreUpright: "내면의 원초적 추진력이 올라오며 몸과 의지가 함께 회복되는 시기입니다. 미뤄둔 일을 다시 시작하기에 이보다 좋은 때는 없습니다. 다만 이 힘은 폭발이 아니라 지구력으로 써야 오래갑니다.",
     coreReversed: "그동안 쌓인 과부하로 체력과 집중력이 뚝뚝 끊기는 구간입니다. 더 밀어붙이면 성과가 아니라 탈진이 먼저 옵니다. 지금은 전진이 아니라 회복이 곧 전략입니다.",
     relationshipUpright: "솔직하고 단단한 태도가 관계의 신뢰를 끌어올립니다. 돌려 말하지 말고, 원하는 것을 담백하게 꺼내 놓으세요. 그 단단함이 상대에게 안정감으로 전해집니다.",
-    relationshipReversed: "피로가 예민함으로 새어 나와 말이 필요 이상으로 날카로워질 수 있습니다. 지쳤을 때 나눈 대화는 결론짓지 말고 미뤄두세요. 오늘의 짜증을 상대의 잘못으로 착각하지 마세요.",
+    relationshipReversed: "피로가 예민함으로 새어 나와 말이 필요 이상으로 날카로워집니다. 지쳤을 때 나눈 대화는 결론짓지 말고 미뤄두세요. 오늘의 짜증을 상대의 잘못으로 착각하지 마세요.",
     workUpright: "초기 돌파, 재시작, 체력을 요하는 프로젝트 추진에 강한 때입니다. 몸이 받쳐줄 때 승부처를 앞당겨 배치하세요. 지금의 추진력을 미루면 아까운 낭비가 됩니다.",
     workReversed: "무리한 일정은 결과보다 번아웃을 먼저 부릅니다. 할 수 있다는 자신감과 지금 할 수 있는 양은 다릅니다. 일정을 줄이는 것이 이번 달 최고의 생산성 전략입니다.",
     cautionUpright: "힘이 붙을수록 오히려 페이스 조절을 의식하세요. 초반에 다 써버리면 정작 결승선에서 주저앉습니다.",
@@ -176,7 +176,7 @@ const RUNE_GUIDE = {
     coreUpright: "지금은 밀어붙이기보다 방어선을 긋는 쪽이 더 큰 성과를 만듭니다. 모든 요청에 응하지 말고, 지킬 것과 흘려보낼 것을 분명히 나누세요. 잘 세운 경계 하나가 열 번의 다툼을 미리 없앱니다.",
     coreReversed: "충동적인 반응이 갈등을 키우기 쉬운 국면입니다. 욱하는 순간 반 박자만 멈추면 상황의 결이 달라집니다. 즉각 반격하고 싶은 마음이 들 때가, 바로 멈춰야 할 신호입니다.",
     relationshipUpright: "관계의 기준을 분명히 밝힐수록 건강한 거리감이 생깁니다. 참고 넘기는 대신, 무엇이 불편한지 차분히 말하세요. 명확한 선은 관계를 밀어내는 게 아니라 오래 지키는 장치입니다.",
-    relationshipReversed: "작은 자극에도 과잉 방어나 공격 반응이 튀어나올 수 있습니다. 상대의 말을 공격으로 미리 단정하고 있지 않은지 살피세요. 방패를 너무 크게 들면, 다가오려는 사람까지 밀어냅니다.",
+    relationshipReversed: "작은 자극에도 과잉 방어나 공격 반응이 튀어나옵니다. 상대의 말을 공격으로 미리 단정하고 있지 않은지 살피세요. 방패를 너무 크게 들면, 다가오려는 사람까지 밀어냅니다.",
     workUpright: "리스크 차단, 권한 경계 정리, 승인 체계 재설계에 유리한 때입니다. 문제가 커지기 전에 위험한 길목부터 막아두세요. 지금의 방어 설계가 다음 분기의 사고를 막습니다.",
     workReversed: "성급한 의사결정이 불필요한 대립을 만들 수 있습니다. 화가 난 상태에서 보낸 메일과 던진 말은 대개 후회로 남습니다. 결정과 통보는 감정이 가라앉은 뒤로 미루세요.",
     cautionUpright: "방어는 고립이 아니라 전략적 선택이어야 합니다. 벽을 세우되, 필요한 문 하나는 반드시 열어두세요.",
@@ -187,14 +187,14 @@ const RUNE_GUIDE = {
   },
   ansuz: {
     axis: "메시지와 통찰",
-    coreUpright: "중요한 신호가 말, 문서, 우연한 대화의 형태로 들어오는 시기입니다. 흘려듣던 한마디에 실은 답이 숨어 있을 수 있으니 귀를 여세요. 지금은 말하기보다 알아차리는 감각이 운을 엽니다.",
+    coreUpright: "중요한 신호가 말, 문서, 우연한 대화의 형태로 들어오는 시기입니다. 흘려듣던 한마디에 실은 답이 숨어 있으니 귀를 여세요. 지금은 말하기보다 알아차리는 감각이 운을 엽니다.",
     coreReversed: "정보 왜곡과 오해가 늘어 의도 확인이 필수인 국면입니다. 들은 대로 믿지 말고, 한 번 더 되물어 사실을 맞춰보세요. 확인 한 번을 아끼려다 큰 오해를 떠안습니다.",
     relationshipUpright: "이 시기의 관계는 말하는 태도가 아니라 듣는 태도가 방향을 바꿉니다. 반박할 말을 고르는 대신 상대의 진짜 요지를 먼저 붙잡으세요. 잘 들어주는 것만으로 굳었던 관계가 풀립니다.",
     relationshipReversed: "확인하지 않은 추측이 불신을 키우기 쉽습니다. '아마 이런 뜻이겠지' 하고 넘긴 지점이 갈등의 씨앗이 됩니다. 짐작으로 판단하지 말고 직접 물어보세요.",
     workUpright: "발표, 협업 문서, 인터뷰처럼 소통이 핵심인 업무에서 힘을 받습니다. 하고 싶은 말이 아니라 상대가 들어야 할 말로 재구성하세요. 메시지가 명료하면 설득은 저절로 따라옵니다.",
     workReversed: "핵심 메시지가 흩어져 전달력이 떨어지기 쉽습니다. 말이 길어질수록 요점은 오히려 묻힙니다. 한 문장으로 못 줄이면, 아직 스스로도 정리되지 않은 것입니다.",
     cautionUpright: "정보의 양보다 맥락의 정리가 먼저입니다. 많이 아는 것이 아니라 핵심을 꿰는 것이 힘이 됩니다.",
-    cautionReversed: "애매한 표현을 그냥 두면 손실이 눈덩이처럼 커집니다. 두루뭉술한 합의일수록 나중에 반드시 되돌아옵니다.",
+    cautionReversed: "애매한 표현을 내버려 두면 손실이 눈덩이처럼 커집니다. 두루뭉술한 합의일수록 나중에 반드시 되돌아옵니다.",
     actionUpright: ["핵심 문장 1개로 요약", "회의 후 합의사항 기록", "질문으로 의도 확인"],
     actionReversed: ["메신저 대신 통화", "오해 가능 문장 수정", "증빙 링크 첨부"],
     mantra: "나는 진실한 말과 명료한 구조로 길을 연다.",
@@ -202,9 +202,9 @@ const RUNE_GUIDE = {
   raidho: {
     axis: "이동과 정렬",
     coreUpright: "바깥의 움직임과 안의 리듬이 맞아떨어질 때 일이 빠르게 정렬됩니다. 방향이 옳다면 지금은 주저 없이 나아갈 때입니다. 목적지를 분명히 정해두면 도중의 흔들림에도 길을 잃지 않습니다.",
-    coreReversed: "가야 할 방향은 분명한데 리듬이 어긋나 지연이 반복됩니다. 일이 밀린다면 게을러서가 아니라 순서가 엉킨 탓일 수 있습니다. 속도를 높이기 전에 경로부터 다시 그리세요.",
+    coreReversed: "가야 할 방향은 분명한데 리듬이 어긋나 지연이 반복됩니다. 일이 밀린 것은 게을러서가 아니라 순서가 엉킨 탓입니다. 속도를 높이기 전에 경로부터 다시 그리세요.",
     relationshipUpright: "같은 목적지를 공유하면 관계의 속도도 자연히 안정됩니다. 어디로 함께 가고 싶은지 솔직히 맞춰보세요. 방향이 같으면 잠깐의 속도 차이는 문제가 되지 않습니다.",
-    relationshipReversed: "서로의 속도 차이가 피로감으로 쌓일 수 있습니다. 상대를 내 페이스에 억지로 맞추려 하지 마세요. 기다려줄 곳과 재촉할 곳을 나누면 동행이 한결 가벼워집니다.",
+    relationshipReversed: "서로의 속도 차이가 피로감으로 쌓입니다. 상대를 내 페이스에 억지로 맞추려 하지 마세요. 기다려줄 곳과 재촉할 곳을 나누면 동행이 한결 가벼워집니다.",
     workUpright: "출장, 부서 전환, 이직 탐색, 프로젝트 전개에 좋은 신호입니다. 자리를 옮기거나 판을 넓히는 결정에 운이 실립니다. 움직이되, 어디로 왜 가는지는 손에 쥐고 떠나세요.",
     workReversed: "계획과 실행의 어긋남이 자꾸 쌓이는 국면입니다. 세운 대로 안 되는 것을 무능이 아니라 신호로 읽으세요. 계획을 붙잡기보다 현실에 맞게 고쳐 잡는 편이 빠릅니다.",
     cautionUpright: "빠름보다 정확한 경로를 우선하세요. 잘못된 방향으로의 전력 질주는 제자리보다 나쁩니다.",
@@ -215,7 +215,7 @@ const RUNE_GUIDE = {
   },
   kenaz: {
     axis: "통찰의 불꽃",
-    coreUpright: "막혀 있던 문제에 해법의 빛이 스며드는 구간입니다. 오래 붙들던 고민이 뜻밖의 각도에서 풀릴 수 있습니다. 떠오른 아이디어를 흘리지 말고 그 자리에서 붙잡으세요.",
+    coreUpright: "막혀 있던 문제에 해법의 빛이 스며드는 구간입니다. 오래 붙들던 고민이 뜻밖의 각도에서 풀립니다. 떠오른 아이디어를 흘리지 말고 그 자리에서 붙잡으세요.",
     coreReversed: "영감이 고갈되어 시야가 좁아진 느낌이 들 수 있습니다. 하지만 불이 꺼진 게 아니라 잠시 재로 덮인 것뿐입니다. 억지로 짜내려 하지 말고, 입력과 휴식으로 다시 불씨를 살리세요.",
     relationshipUpright: "솔직한 표현이 관계의 온기를 되살립니다. 마음속에만 둔 고마움과 애정을 오늘 소리 내어 전하세요. 표현하지 않은 진심은 상대에게 없는 것과 같습니다.",
     relationshipReversed: "냉소적인 말투가 본심보다 훨씬 크게 상처를 남깁니다. 지쳤을 때 나오는 날 선 농담이 특히 위험합니다. 방어하려고 던진 말이 결국 나를 외롭게 만듭니다.",
@@ -244,7 +244,7 @@ const RUNE_GUIDE = {
   wunjo: {
     axis: "기쁨과 조화",
     coreUpright: "긴장이 풀리고 관계가 회복되는 밝은 흐름이 찾아옵니다. 오래 참아온 마음에 숨통이 트이는 때이니 이 온기를 마음껏 누리세요. 지금의 기쁨을 다음 걸음을 위한 연료로 쓰면 더 멀리 갑니다.",
-    coreReversed: "기대와 현실의 간극에서 실망이 커질 수 있습니다. 좋아야 한다는 압박이 오히려 지금을 못 누리게 합니다. 그려둔 이상과 눈앞의 현실을 억지로 맞추려 하지 마세요.",
+    coreReversed: "기대와 현실의 간극에서 실망이 커집니다. 좋아야 한다는 압박이 오히려 지금을 못 누리게 합니다. 그려둔 이상과 눈앞의 현실을 억지로 맞추려 하지 마세요.",
     relationshipUpright: "고마움을 소리 내어 표현하면 친밀도가 눈에 띄게 올라갑니다. 당연하게 여겼던 것들에 오늘 감사를 전하세요. 작은 인정 한마디가 관계의 온도를 통째로 바꿉니다.",
     relationshipReversed: "비교와 서운함이 대화를 무겁게 짓누를 수 있습니다. 남과 견주는 순간 내가 가진 것마저 초라해 보입니다. 서운함은 쌓아두지 말고 그날그날 가볍게 풀어내세요.",
     workUpright: "팀 분위기 회복과 성과 공유가 강한 동기를 만듭니다. 잘된 일을 혼자 삼키지 말고 함께 나누세요. 기쁨을 나눌수록 다음 성과를 위한 결속이 단단해집니다.",
@@ -316,7 +316,7 @@ const RUNE_GUIDE = {
     coreUpright: "끝과 시작 사이를 건너는 과도기의 통로에 들어섰습니다. 익숙한 것을 뒤로하고 낯선 곳으로 넘어가는 길목입니다. 불안하더라도 이 통로 끝에는 더 넓은 자리가 기다립니다.",
     coreReversed: "불확실성에 대한 두려움이 선택을 자꾸 미루게 만듭니다. 어느 쪽도 확실치 않아 그 자리에 멈춰 서 버립니다. 모든 정보가 갖춰지길 기다리면 통로 한가운데서 굳어버립니다.",
     relationshipUpright: "관계의 낡은 패턴을 벗겨내고 새 합의를 세울 시기입니다. 예전 방식이 안 맞는다면, 그건 관계가 자라고 있다는 뜻입니다. 옛 틀을 고집하지 말고 지금에 맞는 규칙을 다시 만드세요.",
-    relationshipReversed: "해묵은 상처가 현재의 갈등 위에 덧씌워질 수 있습니다. 지금 화가 난 진짜 이유가 예전 일은 아닌지 살피세요. 과거의 감정을 오늘의 상대에게 청구하지 마세요.",
+    relationshipReversed: "해묵은 상처가 현재의 갈등 위에 덧씌워집니다. 지금 화가 난 진짜 이유가 예전 일은 아닌지 살피세요. 과거의 감정을 오늘의 상대에게 청구하지 마세요.",
     workUpright: "커리어 전환, 직무 변경, 전략 피벗에 강한 보호가 실립니다. 방향을 트는 결정에 운이 함께하니 두려워 말고 움직이세요. 낯선 길이지만, 이 룬은 그 길을 지켜주는 나무입니다.",
     workReversed: "중간에 포기하고 싶은 유혹이 특히 강해지는 때입니다. 가장 힘든 구간은 대개 결승선 직전에 옵니다. 지금 그만두면, 통로를 절반만 건넌 채 되돌아가게 됩니다.",
     cautionUpright: "성급한 결론보다 과정의 정직함을 지키세요. 빨리 끝내려 지름길을 타면, 건너온 의미가 사라집니다.",
@@ -332,7 +332,7 @@ const RUNE_GUIDE = {
     relationshipUpright: "관계 밑에 숨은 진짜 욕구를 인정할 때 대화가 깊어집니다. 겉으로 드러난 말 아래의 바람을 읽으세요. 서로의 감춰진 마음을 꺼내는 순간 관계가 한 겹 진해집니다.",
     relationshipReversed: "비밀, 회피, 애매한 태도가 신뢰를 조금씩 갉아먹습니다. 말하지 않아 지키는 평화는 오래가지 못합니다. 감추기보다, 조심스럽더라도 드러내는 편이 관계를 살립니다.",
     workUpright: "탐색형 프로젝트, 리서치, 실험 전략에 유리한 흐름입니다. 정답을 정해두기보다 여러 가설을 던져 시험하세요. 아직 모르는 영역일수록 오히려 기회가 큽니다.",
-    workReversed: "확률에 기댄 도박식 결정이 손실을 키울 수 있습니다. '되면 대박'이라는 기대로 근거 없이 베팅하지 마세요. 감이 아니라 검증된 신호 위에서만 판돈을 거세요.",
+    workReversed: "확률에 기댄 도박식 결정이 손실을 키웁니다. '되면 대박'이라는 기대로 근거 없이 베팅하지 마세요. 감이 아니라 검증된 신호 위에서만 판돈을 거세요.",
     cautionUpright: "기회는 준비된 구조 위에서만 성과로 바뀝니다. 운이 왔을 때 받아낼 그릇부터 미리 만들어 두세요.",
     cautionReversed: "도박적인 선택을 직감이라 미화하지 마세요. 진짜 직감은 두려움이 아니라 오랜 관찰에서 나옵니다.",
     actionUpright: ["가설 2개 실험", "정보 비대칭 해소", "옵션 비교표 작성"],
@@ -358,7 +358,7 @@ const RUNE_GUIDE = {
     coreUpright: "핵심 목표로 에너지가 모이며 추진력이 크게 솟는 시기입니다. 흩어졌던 힘이 한 점으로 정렬되니, 지금 승부를 거세요. 태양처럼 방향이 또렷할 때 성과는 빠르게 따라옵니다.",
     coreReversed: "과열된 자신감이 주변의 협력을 오히려 약화시킵니다. 나 혼자 옳다는 확신이 팀을 밀어낼 수 있습니다. 빛이 셀수록 남을 눈부시게 하지 않는지 살피세요.",
     relationshipUpright: "당당하게 드러낸 진심이 그 자체로 매력이 됩니다. 눈치 보며 움츠리지 말고 마음을 밝게 표현하세요. 자신감 있는 솔직함이 상대를 끌어당깁니다.",
-    relationshipReversed: "강한 자기 확신이 상대에겐 배려 부족으로 비칠 수 있습니다. 내 확신을 관철하는 사이 상대의 속도를 놓칩니다. 이기는 대화보다 함께 가는 대화를 택하세요.",
+    relationshipReversed: "강한 자기 확신이 상대에겐 배려 부족으로 비칩니다. 내 확신을 관철하는 사이 상대의 속도를 놓칩니다. 이기는 대화보다 함께 가는 대화를 택하세요.",
     workUpright: "리더십, 발표, 결단, 마무리 단계에서 강력한 성과 운이 실립니다. 미뤄둔 결정을 내리고 벌여둔 일을 마무리할 때입니다. 지금의 확신을 딛고 끝을 선언하세요.",
     workReversed: "속도전에 치우치면 디테일이 줄줄이 새어 나갑니다. 빨리 끝내려는 마음이 결정적인 실수를 만듭니다. 마지막에 한 번 더 검토하는 여유가 승패를 가릅니다.",
     cautionUpright: "빛이 강할수록 그림자 관리가 필요합니다. 잘나갈 때일수록 겸손과 여백을 의식적으로 남기세요.",
@@ -416,9 +416,9 @@ const RUNE_GUIDE = {
     relationshipUpright: "서로의 다름을 인정할 때 비로소 건강한 연결이 됩니다. 나와 같아지길 바라는 마음을 내려놓으세요. 다름을 틀림으로 읽지 않는 것이 성숙한 관계의 시작입니다.",
     relationshipReversed: "자존심 대결이 공감의 여지를 갉아먹습니다. 누가 옳은지 겨루는 사이 마음의 거리는 멀어집니다. 이기는 것보다 이해하는 쪽을 택하세요.",
     workUpright: "네트워킹, 이해관계 조율, 리더 보좌, 코칭 역할에 잘 맞습니다. 사람과 사람 사이를 잇는 자리에서 빛납니다. 나만의 성과보다 판을 매끄럽게 돌리는 데 집중하세요.",
-    workReversed: "평판에 대한 불안이 과도한 눈치 보기로 나타날 수 있습니다. 모두를 만족시키려다 자기 기준을 잃습니다. 남의 시선이 아니라 내 원칙을 축으로 삼으세요.",
+    workReversed: "평판에 대한 불안이 과도한 눈치 보기로 나타납니다. 모두를 만족시키려다 자기 기준을 잃습니다. 남의 시선이 아니라 내 원칙을 축으로 삼으세요.",
     cautionUpright: "타인의 시선과 내 기준을 분리하세요. 남들이 어떻게 보든, 스스로 세운 잣대를 놓치지 말아야 합니다.",
-    cautionReversed: "고립을 안정으로 착각하지 마세요. 혼자 있는 편안함이 실은 관계를 회피하는 신호일 수 있습니다.",
+    cautionReversed: "고립을 안정으로 착각하지 마세요. 혼자 있는 편안함이 실은 관계를 회피하는 신호입니다.",
     actionUpright: ["피드백 1건 수집", "자기 기준 3개 작성", "협업 맥락 이해"],
     actionReversed: ["방어적 반응 멈춤", "자기비난 줄이기", "지원 요청"],
     mantra: "나는 관계 속에서 흔들리지 않는 나를 세운다.",
@@ -440,7 +440,7 @@ const RUNE_GUIDE = {
   ingwaz: {
     axis: "내적 응축과 잠복 성장",
     coreUpright: "겉으로는 조용해 보여도 안에서는 중요한 성장이 진행 중입니다. 씨앗이 땅속에서 힘을 모으는 잠복의 시기입니다. 지금 눈에 안 보인다고 아무 일도 없는 것이 아닙니다.",
-    coreReversed: "결과가 보이지 않는 기간이 길어져 초조함이 커집니다. 남들은 앞서가는 듯한데 나만 멈춘 것 같아 불안합니다. 하지만 뿌리내리는 시간을 건너뛴 성장은 없습니다.",
+    coreReversed: "결과가 보이지 않는 기간이 길어져 초조함이 커집니다. 남들은 앞서가는데 나만 멈춘 듯한 불안이 올라옵니다. 하지만 뿌리내리는 시간을 건너뛴 성장은 없습니다.",
     relationshipUpright: "서두르지 않는 신뢰가 관계를 속부터 단단하게 만듭니다. 빨리 확인하려 들지 말고 천천히 무르익게 두세요. 조용히 쌓인 시간이 가장 깊은 유대가 됩니다.",
     relationshipReversed: "확답을 재촉하는 압박이 오히려 관계의 가능성을 줄입니다. 답을 강요하면 상대는 마음을 닫습니다. 여백을 견디는 것도 이 시기의 사랑입니다.",
     workUpright: "준비기, 연구기, 내실을 다지는 프로젝트에 최적인 때입니다. 화려한 성과보다 탄탄한 기반을 쌓을 시기입니다. 지금의 축적이 다음 도약의 발판이 됩니다.",
@@ -459,7 +459,7 @@ const RUNE_GUIDE = {
     relationshipReversed: "변화의 속도가 서로 안 맞으면 혼선이 생깁니다. 나는 넘어갔는데 상대는 아직 문 앞일 수 있습니다. 함께 건너도록 상대의 걸음을 기다려 주세요.",
     workUpright: "피벗, 런칭, 전환 발표, 리브랜딩에 강한 신호가 실립니다. 판을 새로 짜는 결정에 힘이 붙는 때입니다. 준비된 변화라면 지금 세상에 알리세요.",
     workReversed: "변화 관리 계획 없이 밀어붙이면 반작용이 거세집니다. 갑작스러운 전환은 반드시 저항을 부릅니다. 무엇이 왜 바뀌는지 충분히 설명하고 움직이세요.",
-    cautionUpright: "기회의 문은 짧게 열릴 수 있으니 즉시 실행하세요. 완벽히 준비된 다음이 아니라, 열렸을 때가 타이밍입니다.",
+    cautionUpright: "기회의 문은 짧게 열리니 즉시 실행하세요. 완벽히 준비된 다음이 아니라, 열렸을 때가 타이밍입니다.",
     cautionReversed: "과거의 방식에 집착할수록 전환 비용이 불어납니다. 익숙함을 붙잡는 대가가 생각보다 큽니다.",
     actionUpright: ["결정 즉시 실행", "전환 커뮤니케이션", "실험 결과 반영"],
     actionReversed: ["변화 계획 문서화", "리스크 공지", "지원 체계 확보"],
@@ -519,14 +519,59 @@ function getRuneGuide(runeId) {
   return RUNE_GUIDE[runeId] || DEFAULT_RUNE_GUIDE;
 }
 
+function runeJosa(word, withBatchim, withoutBatchim) {
+  const code = String(word || "").trim().slice(-1).charCodeAt(0);
+  const hasBatchim = code >= 0xac00 && code <= 0xd7a3 && (code - 0xac00) % 28 !== 0;
+  return `${word}${hasBatchim ? withBatchim : withoutBatchim}`;
+}
+
+function isRuneReversed(rune) {
+  return Boolean(rune.isReversed && !rune.isSymmetric);
+}
+
+// 같은 룬도 놓인 자리마다 답이 다르다. 자리 이름과 뽑힌 방향만으로 그 자리의 결론을 먼저 말한다.
+function readRunePosition(rune, positionLabel) {
+  const label = String(positionLabel || "");
+  const { axis, actionUpright, actionReversed } = getRuneGuide(rune.id);
+  const reversed = isRuneReversed(rune);
+  if (/과거/.test(label)) {
+    return reversed
+      ? `지나온 길에서 '${axis}'의 자리가 한 번 꺾였고, 그때 매듭짓지 못한 일이 지금까지 따라왔습니다.`
+      : `당신을 여기까지 데려온 힘은 '${axis}'입니다. 이미 한 번 해낸 힘이라 다시 꺼내 쓰기 쉽습니다.`;
+  }
+  if (/미래/.test(label)) {
+    return reversed
+      ? `다음 문턱은 '${axis}'에서 나타납니다. 지금 미리 손보면 그 문턱은 낮아집니다.`
+      : `앞길은 '${axis}' 쪽으로 열립니다. 문이 열릴 때 바로 들어설 준비를 지금 시작하세요.`;
+  }
+  if (/성향/.test(label)) {
+    return reversed
+      ? `당신은 '${runeJosa(axis, "'을", "'를")} 안에 품고 겉으로 잘 드러내지 않는 사람입니다. 꺼내 쓰는 연습이 곧 당신의 성장입니다.`
+      : `당신은 '${runeJosa(axis, "'을", "'를")} 타고난 사람입니다. 애쓰지 않아도 주변이 먼저 알아봅니다.`;
+  }
+  if (/조심/.test(label)) {
+    return reversed
+      ? `가장 먼저 살필 곳은 '${axis}'입니다. 이미 어긋난 채 놓여 있어 내버려 두면 다른 자리까지 흔듭니다. 이렇게 하면 도움이 됩니다. '${actionReversed[0]}'부터 손대세요.`
+      : `조심할 것은 부족함이 아니라 지나침입니다. '${axis}'의 힘을 믿고 속도를 올릴 때 실수가 나옵니다. 이렇게 하면 도움이 됩니다. '${actionUpright[0]}'부터 챙기세요.`;
+  }
+  if (/월$/.test(label)) {
+    return reversed
+      ? `'${runeJosa(axis, "'을", "'를")} 손보는 달입니다. '${actionReversed[0]}'부터 챙기세요.`
+      : `'${axis}'의 문이 열리는 달입니다. '${actionUpright[0]}'에 힘을 쓰세요.`;
+  }
+  return reversed
+    ? `지금 막힌 곳은 '${axis}'입니다. 힘이 없어서가 아니라 방향이 안으로 접혀 있어서 막힌 것입니다.`
+    : `지금 당신을 움직이는 힘은 '${axis}'입니다. 이 힘이 손에 잡혀 있는 동안 중요한 일을 앞에 두세요.`;
+}
+
 function getDetailedReading(rune, positionLabel, copy) {
   const guide = getRuneGuide(rune.id);
-  const isReversed = rune.isReversed && !rune.isSymmetric;
+  const isReversed = isRuneReversed(rune);
   const actionItems = isReversed ? guide.actionReversed : guide.actionUpright;
   const directionLabel = getRuneDirectionLabel(rune);
   const intro = rune.isSymmetric
-    ? `${rune.name}은(는) 정·역의 구분이 없는 룬으로, 방향과 상관없이 '${guide.axis}'의 메시지를 곧게 전합니다.`
-    : `${directionLabel}으로 나온 ${rune.name}은(는) '${guide.axis}'의 결을 ${isReversed ? "안으로 접어 점검과 재정비의 신호로" : "밖으로 펼쳐 전진과 실현의 신호로"} 드러냅니다.`;
+    ? `${rune.name} 룬은 뒤집혀도 모양이 같습니다. 그래서 '${guide.axis}'의 뜻이 흐려지지 않고 곧게 전해집니다.`
+    : `${directionLabel}으로 나온 ${rune.name} 룬은 '${guide.axis}'의 힘을 ${isReversed ? "안으로 접어, 먼저 손볼 곳을 가리킵니다" : "밖으로 펼쳐, 나아갈 길을 비춥니다"}.`;
 
   return {
     axis: guide.axis,
@@ -537,13 +582,14 @@ function getDetailedReading(rune, positionLabel, copy) {
       { title: copy.sectionTitleCore, text: isReversed ? guide.coreReversed : guide.coreUpright },
       { title: copy.sectionTitleRelationship, text: isReversed ? guide.relationshipReversed : guide.relationshipUpright },
       { title: copy.sectionTitleWork, text: isReversed ? guide.workReversed : guide.workUpright },
-      { title: copy.sectionTitleCaution, text: isReversed ? guide.cautionReversed : guide.cautionUpright },
+      {
+        title: copy.sectionTitleCaution,
+        text: `${isReversed ? guide.cautionReversed : guide.cautionUpright} 이렇게 하면 도움이 됩니다. '${actionItems[0]}'부터 오늘 시작하세요.`,
+      },
     ],
     actionItems,
     mantra: guide.mantra,
-    positionNote: positionLabel
-      ? `이 룬은 '${positionLabel}' 자리에 놓였습니다. 같은 상징도 이 자리에서는 그 맥락에 맞춰 읽어야 정확합니다.`
-      : null,
+    positionNote: positionLabel ? `이 돌은 '${positionLabel}' 자리에 놓였습니다.` : null,
   };
 }
 
@@ -559,8 +605,9 @@ function getQuarterTone(score) {
 function summarizeRuneBalance(uprightCount, reversedCount) {
   const total = uprightCount + reversedCount;
   if (total === 0) return "";
+  if (total === 1) return reversedCount ? "오늘은 벌이는 날이 아니라 바로잡는 날입니다." : "당신이 물은 일의 답은 이 돌 안에 있습니다.";
   if (reversedCount === 0) {
-    return "펼쳐진 룬이 모두 정방향으로 곧게 섰습니다. 흐름을 거스르지 말고 밀고 나갈 때이며, 지금은 망설임보다 실행이 더 큰 성과를 부릅니다.";
+    return "펼쳐진 룬이 모두 정방향으로 곧게 섰습니다. 물길이 당신 쪽으로 흐르는 때이니 밀고 나가세요. 지금은 실행이 곧 성과입니다.";
   }
   if (uprightCount === 0) {
     return "모든 룬이 역방향으로 누웠습니다. 새로 벌이기보다 지금 어긋난 곳부터 점검하라는 신호이니, 무리한 확장은 잠시 접어두고 속도를 늦추세요.";
@@ -577,6 +624,12 @@ function summarizeRuneBalance(uprightCount, reversedCount) {
 
 // 반복되는 해석 축(axis)을 찾아 지금 가장 크게 작용하는 주제를 짚어준다.
 function summarizeRuneAxes(drawnRunes) {
+  if (drawnRunes.length === 1) {
+    const [rune] = drawnRunes;
+    return isRuneReversed(rune)
+      ? `수많은 돌 가운데 ${rune.name} 하나가 거꾸로 손에 잡혔습니다.`
+      : `수많은 돌 가운데 ${rune.name} 하나가 곧게 손에 잡혔습니다.`;
+  }
   const axes = drawnRunes.map((rune) => getRuneGuide(rune.id).axis);
   const counts = {};
   axes.forEach((axis) => { counts[axis] = (counts[axis] || 0) + 1; });
@@ -588,11 +641,21 @@ function summarizeRuneAxes(drawnRunes) {
   if (repeated.length) {
     return `'${repeated[0]}'의 주제가 여러 자리에서 반복됩니다. 이 축이 지금 당신에게 가장 크게 작용하고 있으니, 여기에 먼저 답하세요.`;
   }
-  return `핵심 주제가 ${unique.slice(0, 3).join(" · ")}(으)로 이어집니다. 서로 다른 영역이 맞물려 지금의 국면을 함께 만들고 있습니다.`;
+  return `돌이 놓인 길은 ${unique.slice(0, 3).join(", ")}의 순서로 이어집니다. 앞의 것을 풀어야 다음 문이 열립니다.`;
 }
 
 // 순서가 있는 배열(과거→현재→미래 등)에서 인접 자리의 정·역 전환을 읽어 회복/점검의 결을 잡아준다.
 function summarizeRuneTransitions(drawnRunes, labels) {
+  if (drawnRunes.length === 12) {
+    const months = (reversed) => drawnRunes.map((rune, idx) => (isRuneReversed(rune) === reversed ? labels[idx] : "")).filter(Boolean);
+    const open = months(false);
+    const mend = months(true);
+    if (!open.length || !mend.length) return [];
+    return [
+      `크게 움직일 달은 ${open.join(", ")}입니다.`,
+      `어긋난 곳을 손볼 달은 ${mend.join(", ")}입니다.`,
+    ];
+  }
   const notes = [];
   for (let i = 1; i < drawnRunes.length; i += 1) {
     const prev = drawnRunes[i - 1];
@@ -602,9 +665,9 @@ function summarizeRuneTransitions(drawnRunes, labels) {
     const prevLabel = labels[i - 1] || `${i}번째`;
     const curLabel = labels[i] || `${i + 1}번째`;
     if (prevRev && !curRev) {
-      notes.push(`${prevLabel}의 어긋남이 ${curLabel}에서 풀려나가는 회복의 결이 보입니다.`);
+      notes.push(`${prevLabel} 자리에서 어긋난 것이 ${curLabel} 자리에서 풀립니다.`);
     } else if (!prevRev && curRev) {
-      notes.push(`${prevLabel}의 순조로움이 ${curLabel}에서 점검 국면으로 접어듭니다.`);
+      notes.push(`${prevLabel} 자리의 순풍이 ${curLabel} 자리에서 한 번 잦아드니, 그 앞에서 속도를 줄이세요.`);
     }
   }
   return notes;
@@ -680,10 +743,62 @@ function buildRuneAiQuestionPrompt({ drawnRunes, spread, spreadInsight }) {
 
   sections.push(
     "",
-    "위 내용을 바탕으로 룬 리더처럼 차분하고 신비롭게 해석해 주세요. 단정적으로 예언하지 말고, 상징이 드러내는 방향과 내가 조심해야 할 점, 지금 붙잡아야 할 행동을 함께 읽어 주세요.",
+    "위 내용을 바탕으로 룬 리더처럼 차분하고 신비롭게 해석해 주세요. 어느 룬에서 그 답이 나왔는지 짚어 가며 확신 있게 말해 주고, 조심할 점 뒤에는 도움이 되는 행동을 바로 이어 주세요.",
   );
 
   return sections.join("\n");
+}
+
+// 분기의 세 돌 가운데 어느 달이 바로 섰고 어느 달이 누웠는지를 그대로 말한다.
+function readRuneQuarter(chunk, startMonth) {
+  const months = (reversed) => chunk.map((rune, idx) => (isRuneReversed(rune) === reversed ? `${startMonth + idx}월` : "")).filter(Boolean);
+  const open = months(false);
+  const mend = months(true);
+  if (!mend.length) return `세 달의 돌이 모두 바로 섰습니다. 큰 일은 ${open[0]}부터 여세요.`;
+  if (!open.length) return `세 달의 돌이 모두 누웠습니다. ${mend[0]}부터 지출과 약속을 줄이고 힘을 모으세요.`;
+  return open.length > mend.length
+    ? `${open.join(", ")}의 돌이 바로 섰습니다. 꾸준히 나아가되 ${mend[0]}은 점검에 쓰세요.`
+    : `${mend.join(", ")}의 돌이 누웠습니다. 큰 결정은 문이 열린 ${open[0]}에 하세요.`;
+}
+
+// 배열 전체를 한눈에 읽는 종합 해석. 룬 하나하나의 자세한 풀이는 돌을 눌렀을 때 나오므로 여기서는 자리의 결론만 말한다.
+function buildSpreadInsight(drawnRunes, spread) {
+  if (!drawnRunes.length || drawnRunes.length !== spread) return null;
+  const labels = SPREAD_LABELS[spread] || [];
+  const narrative = buildSpreadNarrative(drawnRunes);
+  const describe = (rune, label) => `${label}: ${rune.name} (${getRuneDirectionLabel(rune)}) · ${readRunePosition(rune, label)}`;
+
+  if (spread === 1) {
+    const [rune] = drawnRunes;
+    const guide = getRuneGuide(rune.id);
+    const isReversed = isRuneReversed(rune);
+    const actions = isReversed ? guide.actionReversed : guide.actionUpright;
+    return {
+      title: "1-룬 정밀 해석",
+      narrative,
+      points: [
+        `오늘의 답: ${rune.name} (${getRuneDirectionLabel(rune)}) · ${readRunePosition(rune, "")}`,
+        `이렇게 하면 도움이 됩니다. 오늘은 '${actions.join("', '")}' 순서로 해 보세요.`,
+      ],
+    };
+  }
+
+  if (spread === 3) return { title: "3-룬 노른의 흐름 해석", narrative, points: drawnRunes.map((rune, idx) => describe(rune, labels[idx])) };
+  if (spread === 5) return { title: "5-룬 심층 운세 풀이", narrative, points: drawnRunes.map((rune, idx) => describe(rune, labels[idx])) };
+
+  if (spread === 12) {
+    const quarters = [0, 1, 2, 3].map((idx) => {
+      const chunk = drawnRunes.slice(idx * 3, idx * 3 + 3);
+      const score = chunk.reduce((acc, rune) => acc + (isRuneReversed(rune) ? -1 : 1), 0);
+      return `${idx + 1}분기: ${getQuarterTone(score)} · ${readRuneQuarter(chunk, idx * 3 + 1)}`;
+    });
+    return {
+      title: "12-룬 연간 총운",
+      narrative,
+      points: [...quarters, ...drawnRunes.map((rune, idx) => describe(rune, labels[idx]))],
+    };
+  }
+  return null;
 }
 
 // ─── MAIN COMPONENT ───────────────────────────────────────────────────────────
@@ -804,107 +919,7 @@ export default function StonehengeRune({ ensurePaidAccess, isPaying = false, pri
     openRuneAt(selectedRune.index + 1);
   }, [selectedRune, openRuneAt]);
 
-  const getSpreadInsight = () => {
-    if (!drawnRunes.length) return null;
-
-    const describeRuneInContext = (rune, label) => {
-      const guide = getRuneGuide(rune.id);
-      const isReversed = rune.isReversed && !rune.isSymmetric;
-      const tone = isReversed ? "역방향" : "정방향";
-      const summary = isReversed ? guide.coreReversed : guide.coreUpright;
-      return `${label}: ${rune.name} (${tone}) · ${summary}`;
-    };
-
-    const reversedCount = drawnRunes.filter((rune) => rune.isReversed && !rune.isSymmetric).length;
-    const uprightCount = drawnRunes.length - reversedCount;
-    const narrative = buildSpreadNarrative(drawnRunes);
-
-    if (spread === 1 && drawnRunes.length === 1) {
-      const rune = drawnRunes[0];
-      const guide = getRuneGuide(rune.id);
-      const isReversed = rune.isReversed && !rune.isSymmetric;
-      const actions = isReversed ? guide.actionReversed : guide.actionUpright;
-
-      return {
-        title: "1-룬 정밀 해석",
-        narrative,
-        points: [
-          `핵심 축: ${guide.axis}`,
-          describeRuneInContext(rune, "오늘의 중심 메시지"),
-          `실천 포인트: ${actions.join(" · ")}`,
-          `주의 신호: ${isReversed ? guide.cautionReversed : guide.cautionUpright}`,
-        ],
-      };
-    }
-
-    if (spread === 3 && drawnRunes.length === 3) {
-      const axisFlow = drawnRunes
-        .map((rune) => getRuneGuide(rune.id).axis)
-        .filter((axis, idx, arr) => arr.indexOf(axis) === idx)
-        .slice(0, 3)
-        .join(" → ");
-
-      return {
-        title: "3-룬 노른의 흐름 해석",
-        narrative,
-        points: [
-          describeRuneInContext(drawnRunes[0], "과거 · Urd"),
-          describeRuneInContext(drawnRunes[1], "현재 · Verdandi"),
-          describeRuneInContext(drawnRunes[2], "미래 · Skuld"),
-          `흐름 구조: ${axisFlow}`,
-          `균형 지표: 정방향 ${uprightCount} / 역방향 ${reversedCount}`,
-        ],
-      };
-    }
-
-    if (spread === 5 && drawnRunes.length === 5) {
-      const flowLabels = ["과거의 흐름", "현재의 상태", "다가올 미래", "타고난 성향", "조심해야 할 부분"];
-      const flowPoints = drawnRunes.map((rune, idx) => describeRuneInContext(rune, flowLabels[idx]));
-
-      return {
-        title: "5-룬 심층 운세 풀이",
-        narrative,
-        points: [
-          ...flowPoints,
-          `전체 균형: 정방향 ${uprightCount} / 역방향 ${reversedCount}`,
-        ],
-      };
-    }
-
-    if (spread === 12 && drawnRunes.length === 12) {
-      const quarterLabels = ["1분기", "2분기", "3분기", "4분기"];
-      const quarterSummary = [0, 1, 2, 3].map((idx) => {
-        const start = idx * 3;
-        const chunk = drawnRunes.slice(start, start + 3);
-        const quarterScore = chunk.reduce((acc, rune) => acc + ((rune.isReversed && !rune.isSymmetric) ? -1 : 1), 0);
-        const representative = chunk[1] || chunk[0];
-        return `${quarterLabels[idx]}: ${getQuarterTone(quarterScore)} · 중심 룬 ${representative.name}`;
-      });
-
-      const monthlyHighlights = drawnRunes.slice(0, 12).map((rune, idx) => {
-        const label = SPREAD_LABELS[12][idx];
-        const guide = getRuneGuide(rune.id);
-        const monthlyCore = (rune.isReversed && !rune.isSymmetric) ? guide.cautionReversed : guide.coreUpright;
-        return `${label}: ${rune.name} · ${monthlyCore}`;
-      });
-
-      return {
-        title: "12-룬 연간 총운",
-        narrative,
-        points: [
-          `연간 키워드: ${drawnRunes.slice(0, 3).map((rune) => getRuneGuide(rune.id).axis).join(" · ")}`,
-          `전체 균형: 정방향 ${uprightCount} / 역방향 ${reversedCount}`,
-          ...quarterSummary,
-          ...monthlyHighlights,
-          "핵심 조언: 정방향 달에는 확장, 역방향 달에는 점검을 배치해 연간 리듬을 운용하세요.",
-        ],
-      };
-    }
-
-    return null;
-  };
-
-  const spreadInsight = getSpreadInsight();
+  const spreadInsight = buildSpreadInsight(drawnRunes, spread);
 
   const handleGenerateAiPrompt = () => {
     if (!drawnRunes.length) return;

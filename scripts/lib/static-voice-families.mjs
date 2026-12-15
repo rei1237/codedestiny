@@ -1,6 +1,8 @@
 // 결정적 상담의 표본 조립. 각 render() 는 실제 렌더러를 부르고, 손님 화면에 나오는 글만 장으로 옮긴다.
 // 시각·난수에 흔들리지 않게 입력을 모두 고정한다.
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 import { buildIjikReading } from '../../lib/tarot/ijik-reading.mjs';
 import { buildCrystalSoulV3Reading } from '../../lib/tarot/crystal-soul-reading.mjs';
 import { buildFallbackInterpretation, buildNumerologyContext, normalizeCardInput } from '../../lib/tarot/numerology-tarot.mjs';
@@ -196,7 +198,43 @@ async function nakshatraBasic({ moonLon = 47, mansion = 3, ascendant = 100, time
   };
 }
 
+// 번들에 넣기 어려운 화면 스크립트는 글을 만드는 구간만 잘라 그대로 돌린다(화면이 쓰는 바로 그 함수).
+const slices = new Map();
+function runSlice(path, [from, to], expose, globals = {}) {
+  if (!slices.has(path)) {
+    const source = readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
+    const start = source.indexOf(from); const end = source.indexOf(to, start);
+    if (start < 0 || end < 0) throw new Error(`${path}: 글을 만드는 구간을 찾지 못했습니다.`);
+    slices.set(path, vm.runInNewContext(`(()=>{${source.slice(start, end)}\n;return {${expose.join(',')}};})()`, globals));
+  }
+  return slices.get(path);
+}
+
+const RUNE_SECTION_COPY = { sectionTitleCore: '핵심 해석', sectionTitleRelationship: '관계의 흐름', sectionTitleWork: '일과 돈', sectionTitleCaution: '주의 신호' };
+const RUNES = [['raidho', false], ['uruz', true], ['jera', false], ['laguz', false], ['mannaz', true], ['fehu', true], ['ansuz', false], ['isa', false], ['tiwaz', true], ['berkano', false], ['wyrd', false], ['ehwaz', false]];
+
+function rune(count, { runes = RUNES } = {}) {
+  const { RUNES_DATA, SPREAD_LABELS, buildSpreadInsight, getDetailedReading } = runSlice('StonehengeRune.jsx', ['const RUNES_DATA =', '// ─── MAIN COMPONENT'],
+    ['RUNES_DATA', 'SPREAD_LABELS', 'buildSpreadInsight', 'getDetailedReading']);
+  const picked = runes.slice(0, count).map(([id, isReversed]) => ({ ...RUNES_DATA.find((item) => item.id === id), isReversed }));
+  const insight = buildSpreadInsight(picked, count);
+  return {
+    question: '지금 나에게 필요한 말은 무엇인가요?',
+    chapters: [
+      { role: 'answer', title: insight.title, paragraphs: [...insight.narrative, ...insight.points] },
+      ...picked.map((item, index) => {
+        const reading = getDetailedReading(item, SPREAD_LABELS[count]?.[index], RUNE_SECTION_COPY);
+        return { role: 'detail', title: `${item.name} ${reading.direction}`, paragraphs: [reading.summary, reading.intro, reading.positionNote, ...reading.sections.map((section) => section.text), reading.mantra].filter(Boolean) };
+      }),
+    ],
+  };
+}
+
 export const STATIC_VOICE_FAMILIES = Object.freeze({
+  'rune-single': { narrator: '윤달', render: (input) => rune(1, input) },
+  'rune-triad': { narrator: '윤달', render: (input) => rune(3, input) },
+  'rune-deep': { narrator: '윤달', render: (input) => rune(5, input) },
+  'rune-yearly': { narrator: '윤달', render: (input) => rune(12, input) },
   'nakshatra-basic': { narrator: '윤달', render: nakshatraBasic },
   'nakshatra-muhurta': { narrator: '윤달', render: muhurta },
   'nakshatra-compat': { narrator: '윤달', render: nakshatraCompat },
