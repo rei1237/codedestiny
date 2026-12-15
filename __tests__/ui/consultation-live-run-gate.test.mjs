@@ -44,7 +44,7 @@ test('yeongnyangi live tool: a mock question order completes, the live path rehe
   assert.equal(mock.status,0,mock.stderr);
   const meta=readJson(path.join(dir,'mock','run-meta.json'));
   assert.equal(meta.state,'COMPLETED');
-  assert.deepEqual(meta.chapters,{delivered:7,total:7});
+  assert.deepEqual(meta.chapters,{delivered:7,total:7,planned:7});
   assert.equal(meta.network.generateCalls,0);
   for(const file of ['attempts-full.md','report-full.md','run.json']) assert.ok(fs.existsSync(path.join(dir,'mock',file)),file);
   // 실호출 경로 리허설: 실제 제공자·llm-client 를 지나되 Gemini 응답만 fixture 로 바꾼다(네트워크 0).
@@ -52,7 +52,7 @@ test('yeongnyangi live tool: a mock question order completes, the live path rehe
   assert.equal(rehearse.status,0,rehearse.stderr);
   const rehearsed=readJson(path.join(dir,'rehearse','run-meta.json'));
   assert.equal(rehearsed.mode,'rehearse-live');
-  assert.deepEqual(rehearsed.chapters,{delivered:7,total:7});
+  assert.deepEqual(rehearsed.chapters,{delivered:7,total:7,planned:7});
   assert.equal(rehearsed.network.generateCalls,7);
   assert.equal(rehearsed.costUsd,0);
   assert.equal(fs.readFileSync(path.join(dir,'rehearse','attempts-full.md'),'utf8').match(/^## #/gm).length,7);
@@ -70,6 +70,44 @@ test('yeongnyangi live tool: a mock question order completes, the live path rehe
   assert.equal(wrong.status,2);
   assert.match(wrong.stderr,/token mismatch/);
   assert.equal(fs.existsSync(path.join(out,'run-state.json')),false);
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
+
+// 2.1g: 모둠 35장은 최악 $4.10 이라 게이트를 넘지 못한다. 부분집합은 실제 장 계획에서 고른 장만 남기고 토큰·비용에 묶인다.
+test('yeongnyangi live tool: --chapters keeps chosen chapters of the real fusion plan, prices and binds them, and refuses a wrong pick',()=>{
+ const dir=tmp('yeong-subset-'),out=path.join(dir,'live');
+ const args=['--kind=personal','--product=fusion_saju_ziwei','--question=앞으로 3년, 일과 돈의 흐름을 어떻게 잡으면 좋을까요?'];
+ const plan=(...more)=>{const result=run('yeongnyangi-life-live.mjs',...args,...more,`--out-dir=${out}`,'--plan');
+  return {status:result.status,stderr:result.stderr,...(fs.existsSync(path.join(out,'plan.json'))?readJson(path.join(out,'plan.json')):{})};};
+ try{
+  const full=plan();
+  assert.equal(full.status,1);
+  assert.equal(full.estimate.chapters,35);
+  assert.ok(full.estimate.worstUsd>2);
+  // 적은 순서와 상관없이 원래 순서로 남고, 고른 장의 요청은 전체 계획과 같은 크기다.
+  const two=plan('--chapters=life-priorities,life-nature');
+  assert.equal(two.status,0,two.stderr);
+  assert.deepEqual(two.scope.manifest,['life-nature','life-priorities']);
+  assert.equal(two.scope.plannedChapters,35);
+  assert.deepEqual(two.requests.map(({estimatedInputTokens,outputCap})=>[estimatedInputTokens,outputCap]),
+   ['life-nature','life-priorities'].map(id=>{const row=full.requests.find(request=>request.id===id);return [row.estimatedInputTokens,row.outputCap];}));
+  assert.ok(two.estimate.worstUsd<0.3);
+  assert.notEqual(two.approve,full.approve);
+  assert.notEqual(two.approve,plan('--chapters=life-nature,life-work').approve);
+  // 실제 서비스 루프가 고른 장만 만들고 주문을 닫는다.
+  const mock=run('yeongnyangi-life-live.mjs',...args,'--chapters=life-nature,life-priorities',`--out-dir=${path.join(dir,'mock')}`);
+  assert.equal(mock.status,0,mock.stderr);
+  const meta=readJson(path.join(dir,'mock','run-meta.json'));
+  assert.equal(meta.state,'COMPLETED');
+  assert.deepEqual(meta.chapters,{delivered:2,total:2,planned:35});
+  assert.match(fs.readFileSync(path.join(dir,'mock','report-full.md'),'utf8'),/장 부분집합: 실제 주문 35장 계획 중 2장/);
+  for(const [pick,reason] of [['--chapters=life-nature,life-nope',/없는 장이나 중복.*life-nope/],['--chapters=life-nature,life-nature',/없는 장이나 중복/],
+   ['--chapters=',/빈 값/],['--chapters=life-work,life-priorities',/첫 장 life-nature/]]){
+   const refused=run('yeongnyangi-life-live.mjs',...args,pick,`--out-dir=${path.join(dir,'refused')}`,'--plan');
+   assert.equal(refused.status,2,pick);
+   assert.match(refused.stderr,reason);
+  }
+  assert.equal(fs.existsSync(path.join(dir,'refused','plan.json')),false);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
 

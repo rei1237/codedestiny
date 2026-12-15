@@ -29,6 +29,7 @@
 //   node scripts/yeongnyangi-life-live.mjs --kind=ask --persona=yeoni --product=saju_mackerel --question="…" --out-dir=…   # 연이·네오 질문 상담
 //   … 같은 인자 + --plan                                                        # 최악 비용·승인 토큰(호출 0)
 //   node scripts/yeongnyangi-life-live.mjs -- <같은 인자> --live --approve=<토큰> --env-file=<절대 .env.local>   # 승인된 실호출 1회(-- 필수)
+//   … 같은 인자 + --chapters=life-nature,life-answer,…                          # 장 부분집합(첫 장 필수) — 최악 비용이 $2 를 넘는 묶음 주문의 표본 실행
 //   node scripts/yeongnyangi-life-live.mjs --live --bundle-only                 # 실제 제공자 경로 번들만 확인(호출 0)
 //   … 같은 인자 + --rehearse-live                                                # 실호출 경로 리허설(호출 0, Gemini 응답만 fixture) — 실호출 직전에 돌린다
 // 산출물: --out-dir 가 있으면 그 폴더에 attempts-full.md(호출마다 요청·응답 원문) · report-full.md(전달된 장 전문 + 토큰·비용 표) ·
@@ -64,6 +65,9 @@ const KIND = arg("kind", "personal");
 const QUESTION = String(arg("question", "")).trim();
 const PERSONA = arg("persona", "");
 const OUT_DIR = arg("out-dir", "");
+// --chapters: prepareFortune 이 만든 장 계획에서 고른 장만 남긴다. 장의 프롬프트·근거·검증·교정은 실제 주문과 같고, 장 수와
+// 비용만 준다(모둠 35장은 최악 $4.10 이라 게이트를 못 넘는다). 고른 장 id 가 승인 토큰에 들어간다.
+const CHAPTERS = argv.some((a) => a === "--chapters" || a.startsWith("--chapters=")) ? arg("chapters", "").split(",").map((id) => id.trim()) : null;
 const OWNER = "life-live-owner";
 const die = (message) => { console.error(message); process.exit(2); };
 if (live && planOnly) die("--live 와 --plan 은 함께 쓰지 않는다");
@@ -262,6 +266,16 @@ function decisionFor(m) {
     situation: arg("situation", ""), options: arg("options", ""), period: arg("period", ""), constraints: arg("constraints", ""), confirmed: true };
 }
 
+// 없는 장·중복·첫 장 누락은 거부한다(fail-closed). 첫 장은 질문과 타고난 성향을 여는 장이라 뒤 장의 전제다.
+function pickChapters(manifest) {
+  if (!CHAPTERS) return manifest;
+  const known = manifest.map((c) => c.id);
+  const wrong = CHAPTERS.filter((id, i) => !known.includes(id) || CHAPTERS.indexOf(id) !== i);
+  if (wrong.length) die(`--chapters 에 없는 장이나 중복이 있다: ${wrong.map((id) => id || "(빈 값)").join(", ")} (가능: ${known.join(", ")})`);
+  if (!CHAPTERS.includes(known[0])) die(`--chapters 에는 첫 장 ${known[0]} 이 있어야 한다`);
+  return manifest.filter((c) => CHAPTERS.includes(c.id)).map((c, ordinal) => ({ ...c, ordinal }));
+}
+
 // 주문 1건 준비: prepare → (타로 v3 면 자동 뽑기) → 결제 대신 접근만 연다(실결제·이용권 차감 없음).
 async function prepareOrder(m, env) {
   globalThis.__life = { row: null, failures: [], calls: [], logs: [] };
@@ -277,7 +291,9 @@ async function prepareOrder(m, env) {
   let row = await m.prepareFortune(env, OWNER, body, PERSONA ? { persona: PERSONA } : {});
   if (row.state === "AWAITING_DRAW") row = await m.drawTarotSpread(env, OWNER, row._id, { auto: true });
   row.paymentId = "local-life-live"; row.state = "PAID";
-  return { row, st, manifest: row.snapshot.manifest, decision, tarotSpreadId, startedAt };
+  const plannedChapters = row.snapshot.manifest.length;
+  row.snapshot.manifest = pickChapters(row.snapshot.manifest);
+  return { row, st, manifest: row.snapshot.manifest, plannedChapters, decision, tarotSpreadId, startedAt };
 }
 
 // 계획(호출 0): 준비한 주문의 장마다 서비스와 같은 입력으로 실제 장 요청을 만들어 잡는다(제공자 앞에서 멈춘다).
@@ -336,9 +352,11 @@ function costPlan(m, run) {
 }
 const CODE_FILES = ["scripts/yeongnyangi-life-live.mjs", "scripts/lib/live-run-gate.mjs", "worker/yeongnyangi/service.ts", "worker/yeongnyangi/providers/chapter.ts",
   "worker/yeongnyangi/providers/code-destiny.ts", "worker/yeongnyangi/providers/delivery.ts", "worker/yeongnyangi/fortune/voice-scrub.ts",
-  "worker/yeongnyangi/fortune/practice-plan.ts", "worker/yeongnyangi/fortune/reading-supplement.ts", "worker/wrangler.toml"];
+  "worker/yeongnyangi/fortune/practice-plan.ts", "worker/yeongnyangi/fortune/reading-supplement.ts", "worker/yeongnyangi/fortune/reading-depth.ts",
+  "worker/yeongnyangi/fortune/counsel-finish.ts", "worker/yeongnyangi/fortune/counsel-help.ts", "worker/yeongnyangi/fortune/timing-voice.ts",
+  "worker/yeongnyangi/fortune/astrology/claims.ts", "lib/consultation/weakness-help.mjs", "worker/wrangler.toml"];
 const scopeOf = (run, estimate) => ({ service: "yeongnyangi", product: PRODUCT, kind: KIND, persona: PERSONA || null, profile: `${PROFILE_ID} (가상)`, question: QUESTION,
-  decision: run.decision || null, tarotSpreadId: run.tarotSpreadId || null, accuracyV2, manifest: run.manifest.map((c) => c.id),
+  decision: run.decision || null, tarotSpreadId: run.tarotSpreadId || null, accuracyV2, manifest: run.manifest.map((c) => c.id), plannedChapters: run.plannedChapters,
   flags: createHash("sha256").update(JSON.stringify(baseEnv)).digest("hex").slice(0, 16), worstBilledCalls: estimate.worstBilledCalls, worstUsd: estimate.worstUsd });
 
 if (!live && !planOnly) console.log(`[yeongnyangi-life] mock 드라이런(호출 0) · ${PRODUCT} · ${KIND}${PERSONA ? ` · ${PERSONA}` : ""} · 프로필 ${PROFILE_ID} · 정확도 v2 ${accuracyV2 ? "ON" : "OFF(운영과 같음)"}`);
@@ -430,7 +448,7 @@ const deliveredChars = perChapter.reduce((a, c) => a + c.deliveredChars, 0);
 const meta = { mode, generatedAt: new Date().toISOString(), product: PRODUCT, kind: KIND, persona: PERSONA || null, profile: `${PROFILE_ID} (가상, 실고객 아님)`,
   question: QUESTION, decision: run.decision || null, tarot: run.tarotSpreadId ? { spreadId: run.tarotSpreadId, cards: tarotCards(row.snapshot).map((c) => ({ name: c.nameKo || c.nameKr || c.name, nameEn: c.nameEn, orientation: c.orientation, position: c.positionLabel || c.position })) } : null,
   flags: { accuracyV2, answerVoice: baseEnv.CONSULTATION_ANSWER_VOICE_V1 || null, model: baseEnv.GEMINI_MODEL || null },
-  state: row.state, errorCode: row.errorCode || "", chapters: { delivered: row.chapters.length, total: manifest.length },
+  state: row.state, errorCode: row.errorCode || "", chapters: { delivered: row.chapters.length, total: manifest.length, planned: run.plannedChapters },
   chapterTimeoutMs: mock.m.chapterTimeoutMs(row), deliveredChars, perChapter, failures: st.failures,
   network: { generateCalls: net.generate, countTokensCalls: net.tokenizer, budget: net.budget }, calls: mode !== "mock" ? liveCalls : st.calls.map(({ raw: _r, ...c }) => c),
   providerCalls: mode !== "mock" ? st.calls : undefined, tokens, costUsd, tariff: `gemini 2.5 flash/pro ${FLASH.reviewedAt}`, estimate, approvalToken: token,
@@ -442,7 +460,8 @@ function renderReport() {
     "AI가 작성한 상담 결과예요.", "",
     `- 질문: ${QUESTION || "(없음)"}`, `- 프로필: ${PROFILE_ID} (가상, 서울 출생, 실고객 아님) · 생성 ${meta.generatedAt}`,
     ...(meta.tarot ? [`- 타로 배치 ${meta.tarot.spreadId}: ${meta.tarot.cards.map((c) => `${c.position} ${c.name}(${c.orientation === "reversed" ? "역" : "정"})`).join(" · ")}`] : []),
-    `- 상태 ${row.state}${row.errorCode ? ` (${row.errorCode})` : ""} · 장 ${row.chapters.length}/${manifest.length} · 배달 본문 ${deliveredChars.toLocaleString()}자 · ${(run.elapsedMs / 1000).toFixed(1)}초`, ""];
+    `- 상태 ${row.state}${row.errorCode ? ` (${row.errorCode})` : ""} · 장 ${row.chapters.length}/${manifest.length} · 배달 본문 ${deliveredChars.toLocaleString()}자 · ${(run.elapsedMs / 1000).toFixed(1)}초`,
+    ...(CHAPTERS ? [`- 장 부분집합: 실제 주문 ${run.plannedChapters}장 계획 중 ${manifest.length}장(${manifest.map((c) => c.id).join(" · ")})`] : []), ""];
   row.chapters.forEach((ch, i) => {
     const spec = manifest[i] || {};
     lines.push(`## ${i + 1}. ${ch.title || spec.title || spec.id}`, "");
