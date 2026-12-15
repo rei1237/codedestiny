@@ -1737,8 +1737,8 @@ function renderTarotYearResult() {
       if (annual.summary) summaryLines.push(annual.summary);
       if (annual.overallFlow) summaryLines.push(annual.overallFlow);
       summaryLines.push("한 해의 바탕 원소: " + (annual.dominantSuit || "메이저"));
-      if (typeof annual.reversedCount === "number") summaryLines.push("속도를 낮춰 살필 달: " + annual.reversedCount + "개월");
-      if (typeof annual.majorCount === "number") summaryLines.push("전환점이 드러나는 달: " + annual.majorCount + "개월");
+      if (typeof annual.reversedCount === "number") summaryLines.push("거꾸로 선 카드: " + annual.reversedCount + "장");
+      if (typeof annual.majorCount === "number" && annual.majorCount < 12) summaryLines.push("큰 전환을 알리는 카드: " + annual.majorCount + "장");
       if (annual.bestMonth) summaryLines.push("기회가 또렷한 달: " + (annual.bestMonth.monthLabel || (annual.bestMonth.month + "월")));
       if (annual.cautionMonth) summaryLines.push("조심스럽게 건너갈 달: " + (annual.cautionMonth.monthLabel || (annual.cautionMonth.month + "월")));
       summaryEl.style.display = "block";
