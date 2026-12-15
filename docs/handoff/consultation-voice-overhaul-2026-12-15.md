@@ -30,6 +30,7 @@ next: "2.1c D6 구현(단일 7/12/16/24·타로 6/11/15/24, CONSULTATION_EXPANSI
 - **1단계(공통 장치) 완료.** `bf435ebc84`·`2812353615`·`b78fcacc08`를 main에 push했다(기준 origin/main `602ed13f7c`). 워크트리 `consultation-voice-common-20261215-034043`은 push 뒤 배수했다. 상품 연결은 아직 0개다 — 2단계에서 상품별로 붙인다.
 - **2.1a(영냥이 말투·면책 정리) 완료.** `0bf73e62d6`(말투·교정) · `ea36119038`(웹 AI 1줄·리포트 문구) · `b8f7407792`(채점기 enforced)를 main에 push했다(기준 origin/main `78eef382ab`). 워크트리 `yeongnyangi-voice-20261215-050622`(브랜치 `wt/yeongnyangi-voice-20261215-050622`)는 push 뒤 배수했다. 남은 2.1b~e는 단계 절을 본다.
 - **2.1b(실천표)·2.1e(후속 답변 교정·타로 자리 보강·성향 장 엔진 사실) 완료.** `b0c5a4af81`(2.1b) · `0707c089ec`(2.1e)를 main에 push했다(기준 origin/main `32429b76bc`). 워크트리 `yeong-actionplan-20261215-063213`(브랜치 `wt/yeong-actionplan-20261215-063213`)는 push 뒤 배수했다. 2.1d는 코드를 고치지 않았고 조사 결과와 계획만 단계 절에 적었다. D6는 사용자가 1안으로 정했다(결정 기록).
+- **2.1d(연이 운명 상담 `fortune-chat-consultation` 말투·면책 정리, 채점기 enforced) 완료.** `1f5a99c356`(프롬프트·교정·fallback·결과 화면) · `53f1611d33`(mock 표본·매니페스트 enforced)를 main에 push했다(기준 origin/main `4760343bce`). 워크트리 `guardian-voice-20261215-081112`(브랜치 `wt/guardian-voice-20261215-081112`)는 push 뒤 배수했다. 2.1f의 `fortune-chat-consultation` 별도 묶음 실호출은 이제 돌릴 수 있다(승인은 묶음마다 1회).
 - **진로 워크트리** `D:\Development\codedestiny-worktrees\neo-counselor-voice-20261215-005847`
   - 브랜치 `wt/neo-counselor-voice-20261215-005847`, base `3555850e29`, 변경 0
   - 12-15 03시 기준 origin/main보다 5커밋 뒤
@@ -155,7 +156,12 @@ next: "2.1c D6 구현(단일 7/12/16/24·타로 6/11/15/24, CONSULTATION_EXPANSI
 - **sitemap 원장:** `worker/yeongnyangi/**`도 앱 라우트의 import 그래프에 들어 있어 서명이 바뀐다(2.1a: 27개 라우트, lastmod 불변). 커밋을 나누면 커밋마다 `npm run sitemap:generate` 결과를 맞춘다.
 - **화면 검수 하네스:** 결과 화면(`Result`)은 `/api/activation-rewards/status`가 `policy.review`를 돌려주지 않으면 트리 전체가 죽는다. mock 하네스는 `scripts/qa/verify-yeongnyangi-checkout.mjs`의 응답을 그대로 쓴다.
 - **상세 이미지 렌더러가 없다.** 되살리는 방법은 위 "미러와 재생성" 항목에 있다.
-- **채점기 테스트가 2.1 pending 상품을 고정한다.** `__tests__/ui/consultation-voice-verify.test.mjs`는 2.1에 남은 pending으로 `fortune-chat-consultation`을 기대한다. 2.1d에서 enforced로 올리면 이 기대도 함께 고친다. "0건 채점" 실패 검사는 enforced 상품을 pending으로 내려 만든다.
+- **채점기 테스트가 pending 상품을 고정했었다.** 2.1d에서 `fortune-chat-consultation`을 enforced로 올리며 `__tests__/ui/consultation-voice-verify.test.mjs`의 기대를 "pending 어디에도 없다"로 바꿨다(2.1 pending은 이제 0개). "0건 채점" 실패 검사는 enforced 상품을 pending으로 내려 만든다.
+- **가디언 claim safety 이중 적용(2.1d에서 고침).** 예전 `applyUnsupportedClaimSafety`는 검증에서 두 번 돌아 "상승궁은 생시와 출생지가 있을 때 더 정확하므로생시와 출생지가…"처럼 문장을 깨뜨렸다(점성·베다 출생지 없음, 자미 생시 없음 fallback에서 실측). 지금은 문장 삭제라 몇 번 돌려도 같다.
+- **limited projection 문장은 fallback 결과에 그대로 들어간다**(인용 앵커·openingHook·근거 줄). 계산 못 한 자리 이름(신궁·상승궁·하우스 등)을 넣으면 claim safety가 인용문 중간을 잘라 따옴표가 깨진다. fusion도 같은 맥락 빌더를 쓴다(`BIRTH_TIME_OVERCLAIM_PATTERN`).
+- **fallback 문구를 줄이면 enrich가 채운다.** 2.1d 뒤 fallback 72조합 최소가 2769자에서 2601자로 내려갔다(하한 2600, enrich 보충). 문구를 더 줄이면 `enrichShortGuardianFortuneResult`의 추가 문장 풀부터 본다. `__tests__/worker/fortune-question-focus.test.js`는 체계별 전문가 문장(`ADAPTER_QUESTION_SPECIALIST_MOVES`)을 고정한다.
+- **가디언 표본의 narrator는 연이다.** 채점기가 `sample.narrator === entry.narrator`를 요구해, 네오 표본도 narrator 연이에 장마다 `speaker: 네오`를 단다.
+- **공통 레이어 후속(2.1d는 고치지 않음):** `question-fit.js:33`("한계만 한 문장으로 밝힌다"), `consultation-answer-contract.js:51`(한계 안내 허용), `saju-authority-consumer.js:241`("미래 결과를 확정하지 않습니다"), `guardian-fortune-insight.js` openingHook("한 가지 근거만으로 결론 내리기보다", fusion과 공유), 어댑터 "낮은 확신으로 읽습니다"(`guardian-fortune/adapters/astrology.js:92`·`vedic.js:58`), 사주 어댑터 caution "손실이나 불운을 확정하는 뜻은 아닙니다", hedge-scrub NEG 공백("단정하기 어려운/어려워"는 안 잡힘). 영냥이 `app/yeongnyangi/_lib/ask-phase5-copy.ts` careHint "건강과 안전에 관한 해석은 참고 자료예요."·limitedHint도 남아 있다.
 
 **2.1b·2.1e 실측 함정 (2026-12-15)**
 - **결과 화면 CSS가 실천 블록을 덮는다.** `app/yeongnyangi/_components/reading-v5.module.css`의 `.chapter h3`·`.chapter h4`·`.chapter p`가 `ActionPlanBlock`의 제목 글꼴·색, 글자 크기, 줄 간격을 이긴다(선택자 특정도). 블록 CSS를 `.root .title`처럼 두 단계로 올렸다. 다른 화면에 블록을 붙이면 같은 충돌부터 의심한다.
@@ -263,7 +269,16 @@ next: "2.1c D6 구현(단일 7/12/16/24·타로 6/11/15/24, CONSULTATION_EXPANSI
     - 교정: `correctChapterProse` 끝에서 `normalizeActionPlan`을 거치고 칸마다 면책 문장을 지운다. 표식 없는 장은 practice를 버린다. 결정적 fallback(`providers/delivery.ts`)도 practice를 싣는다.
     - 렌더: `ReadingBook.tsx`의 `ActionPlanBlock tone="night"`(조언 절 뒤), 이미지 리포트 "실천 계획" 절, PDF 실천 블록(`lib/pdf/yeongnyangi-report-plan.ts` → `drawActionPlan`). 저장된 결과는 필드가 없어 지금처럼 렌더된다.
   - [ ] **2.1c 장 축소(D6 결정 1안 "일반 확장 장만 줄이기")와 상세 목차·"받는 것" 이미지 재출력**(렌더러 복원 필요) — 단일 7/12/16/24·타로 6/11/15/24, 모둠·오마카세·가격 불변, `CONSULTATION_EXPANSION_VERSION`을 올린다. 판매 화면의 장 수 문구(FishValueTable·NightHero·YeongnyangiGuide·1000원 페이지·page.tsx JSON-LD), 상세 notice, 목차 이미지를 같은 변경에서 고친다(결정 기록 D6).
-  - [ ] **2.1d `fortune-chat-consultation`**(가디언 파이프라인, 매니페스트 `pending` round 2.1) 말투·면책 정리 후 enforced. 2.1b·2.1e 세션은 코드를 고치지 않았다. 조사 결과(기준 `32429b76bc`, 줄 번호는 조사 당시 값):
+  - [x] **2.1d `fortune-chat-consultation`**(가디언 파이프라인, 매니페스트 `pending` round 2.1) 말투·면책 정리 후 enforced — `1f5a99c356` · `53f1611d33`
+    - 결과(2.1d):
+      - 프롬프트(`guardian-fortune-prompt.js`): 연이·네오를 "고른 체계를 오래 읽어 온 최고 수준의 전문가 1:1 상담"으로 바꿨다. 성향 → 약점·고칠 점 → "이렇게 하면 도움이 돼요" 흐름(`GUARDIAN_MASTER_FLOW`, 필드별 흐름 줄, 체계별 성향 근거 `TEMPERAMENT_ANCHORS`)과 결과 면책 금지(`GUARDIAN_NO_DISCLAIMER`)를 안전선 한 줄 바로 뒤에 붙였다. 조사에 적힌 면책 유도 줄은 모두 고쳤고 안전선 줄은 그대로다. 테스트가 고정한 문구("따뜻하고 다정한 상담자", "현재 판세", 레거시 순서 문장, "결론을 첫 문장에 먼저")는 남겼다.
+      - 교정(`guardian-fortune-result.js`): `validateAndNormalizeGuardianFortuneResult`가 한국어 결과에 `createHedgeScrubber`를 한 번 건다(대상 6필드 + title·shareText + evidenceLines, D3 medical·gambling once, 타로 카드명은 facts). 지운 문장이 있으면 `issues`에 `hedge_scrubbed`. 유료(preserveShort)·무료 모두 생성 때만 돌고, 저장된 답(`state.parts.answer`)은 다시 열 때 손대지 않는다.
+      - `applyUnsupportedClaimSafety`: "생시가 없어 시주 해석은 낮은 확신으로만" 같은 해명 치환을 버리고, 계산 못 한 자리(시주·신궁·라그나·상승궁·하우스)를 말한 문장을 지운다. 필드가 통째로 비면 title은 기본 제목, 본문은 "계산된 근거로 지금의 흐름을 짚었어요."를 쓴다. 비한국어는 예전처럼 `unsupported_claim`으로 거부한다.
+      - 고정 문구: fallback 면책 문장(조사 4개와 같은 결의 문장들: 타로 전문가 문장, 근거 보강·결론 유보 문장, `unavailableNote` 삭제), enrich 문장 "오늘의 메시지는 정해진 미래가 아니라…참고 자료…"와 "결론 내리는 답이 아니라", 레거시 fallback "결과를 미리 확정한다는 뜻보다", limited projection(자미 생시 없음, 베다·점성 출생지 없음)의 해명·면책 문장을 고쳤다. 자미 limited의 strengths("별과 궁을 지어내지 않는 것이 우선")는 빈 배열로 뒀다.
+      - 결과 화면(`ConsultationResult.tsx`): `MODE_NOTE`를 지웠다. limited 답에는 안내를 달지 않고, care 답이 있으면 마음 돌봄 한 줄("혼자 버겁게 느껴질 때는 주변 사람이나 전문가의 도움도 함께 받아 주세요.")을 결과 전체에서 처음 한 번만 단다.
+      - 채점: `scripts/guardian-voice-rehearse.mjs`(mock, 실제 맥락 빌더 + 유료 경로 검증)가 `lib/consultation/samples/guardian-yeoni.json`(사주·연애·연이)·`guardian-neo.json`(자미·일·네오, 장 `speaker` 네오)를 만든다. 섞어 넣은 면책 5문장이 모두 지워졌다. 매니페스트는 enforced(narrator 연이, coNarrators 네오, leadRoles answer). 표본 문장에 면책을 다시 넣으면 `verify:consultation-voice`가 실패하는 것을 확인했다.
+      - 검증: 가디언·fusion jest 16스위트 306건, `verify-guardian-fortune-failure-contract` 통과, `verify-fortune-chat-reading` PASS(fallback 72조합 최소 2601자), `check:fast` 통과(tsc, node 6636건, jest 540스위트 9704건), 스크래치 스캔(6체계 × 6주제 × 2모드 × 생시·출생지 3변형 × fallback·mock·직접 fallback = 648조합)에서 실패 0, 면책 분류 0, 계산 못 한 자리 이름 0. 새 테스트 3건(교정 연결, 생시 없는 문장 삭제, fallback 면책 0)은 변이로 무는 것을 확인했다.
+    - 조사 결과(기준 `32429b76bc`, 줄 번호는 조사 당시 값):
     - 상품 경로: `scripts/lib/paid-delivery-inventory.mjs:53`이 `worker/routes/fortune-chat.js` route-delivery(가디언, "연이 운명 상담 1회", 5000원)로 잇는다. 영냥이 페르소나 행도 같은 featureKey(`CHAT_FEATURE_KEY`, `lib/fortune/chat-products.js`)를 쓰지만 그쪽은 2.1a에서 정리했다.
     - `worker/lib/guardian-fortune-prompt.js`: 면책·단정 회피를 유도하는 지시가 19·22·33·39(`YEONI_ORDER_ANSWER_FIRST`)·201·202·211·212·218·219·227·229·247·249·336행에 있다. 261행 안전선은 남긴다.
     - `worker/lib/guardian-fortune-fallback.js`: 결정적 fallback 문장 4개 — "계산 가능한 근거가 충분하지 않은 부분은 단정하지 않고…"(200행 근처), "계산되지 않은 영역은 억지로 단정하지 않고…"(230행 근처), "다만 한 체계의 근거만으로 모든 결론을 확정하지는 않고, 낮은 확신의 조언으로 정리합니다.", "생시나 출생지가 없는 부분은 확정하지 않고 낮은 확신으로 남겨 둡니다."
