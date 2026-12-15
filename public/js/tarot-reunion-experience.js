@@ -1717,8 +1717,8 @@
         '<div class="tarot-reunion-field"><p class="tarot-reunion-field-title">핵심 신호</p><p class="tarot-reunion-section-text">' + (keywordHtml || '<span>-</span>') + '</p></div>' +
         '<div class="tarot-reunion-field"><p class="tarot-reunion-field-title">카드가 비춘 장면</p><p class="tarot-reunion-section-text">' + escapeHtml(pos.cardMeaning || pos.headline || "") + '</p></div>' +
         '<div class="tarot-reunion-field"><p class="tarot-reunion-field-title">재회 흐름 해석</p><p class="tarot-reunion-section-text">' + escapeHtml(pos.reunionInterpretation || pos.detailedReading || pos.directAnswer || "") + '</p></div>' +
-        '<div class="tarot-reunion-field"><p class="tarot-reunion-field-title">현실 조언</p><p class="tarot-reunion-section-text">' + escapeHtml(pos.advice || "") + '</p></div>' +
-        '<div class="tarot-reunion-field"><p class="tarot-reunion-field-title">조심할 파도</p><p class="tarot-reunion-section-text">' + escapeHtml(pos.caution || pos.reunionPoint || "") + '</p></div>';
+        '<div class="tarot-reunion-field"><p class="tarot-reunion-field-title">조심할 파도</p><p class="tarot-reunion-section-text">' + escapeHtml(pos.caution || pos.reunionPoint || "") + '</p></div>' +
+        '<div class="tarot-reunion-field"><p class="tarot-reunion-field-title">현실 조언</p><p class="tarot-reunion-section-text">' + escapeHtml(pos.advice || "") + '</p></div>';
       sec.appendChild(body);
       container.appendChild(sec);
     });

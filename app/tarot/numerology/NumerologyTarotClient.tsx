@@ -316,7 +316,6 @@ type NumerologyTarotInterpretation = {
   };
   nextActions?: string[];
   counselorClosing?: string;
-  disclaimer?: string;
   numerologyReading: string;
   coreMessage: string;
   topicReading: {
@@ -2003,8 +2002,8 @@ export default function NumerologyTarotClient() {
                             ) : null}
                             <p><strong>이 카드가 질문에 주는 답</strong><br />{item.directMeaning}</p>
                             <p><strong>현실에서 확인할 부분</strong><br />{item.contextualInterpretation}</p>
-                            <p className={styles.actionTip}><strong>도움이 되는 행동</strong><br />{item.practicalAdvice}</p>
                             {item.caution ? <p className={styles.cautionText}><strong>주의점</strong><br />{item.caution}</p> : null}
+                            <p className={styles.actionTip}><strong>도움이 되는 행동</strong><br />{item.practicalAdvice}</p>
                           </details>
                         ))}
                       </div>
@@ -2041,7 +2040,6 @@ export default function NumerologyTarotClient() {
                     <article className={styles.resultSection}>
                       <h4>따뜻한 마무리</h4>
                       <p className={styles.finalWord}>{reading.counselorClosing || reading.conclusion.finalWord}</p>
-                      <p className={styles.qualityNote}>{reading.disclaimer}</p>
                     </article>
 
                     <div className={styles.resultActionDock}>
