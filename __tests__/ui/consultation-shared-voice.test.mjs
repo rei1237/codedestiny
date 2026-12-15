@@ -57,6 +57,17 @@ test('no shared prompt block asks the model for a disclaimer, limit note or hedg
   }
 });
 
+test('every master speaks with certainty and an evidence-based sense of mystery, and says each point once', () => {
+  const blocks = layer();
+  for (const [name, text] of Object.entries(blocks)) {
+    if (name === 'ziwei' || name.startsWith('fit') || ['subchapter', 'followup'].includes(name)) continue;
+    const korean = !/^voice:en:|_EN$/.test(name);
+    assert.match(text, korean ? /신비/ : /myster/i, name);
+    assert.match(text, korean ? /쉬운 말|한 번에 알아듣/ : /plain words/, name);
+    assert.match(text, korean ? /같은 (?:뜻의 )?해석과 조언은/ : /each piece of advice once/, name);
+  }
+});
+
 test('the current voice states temperament, joins weakness to help and keeps one safety line', () => {
   const ko = answerVoiceBlock(ANSWER_VOICE_VERSION, { master: 'neo' });
   assert.match(ko, /타고난 성향은 근거를 들어 분명하게 말한다/);
