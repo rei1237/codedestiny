@@ -12,7 +12,7 @@ const CASES = [
   ["sukuyo", "relationship", "친구와 거리를 둬야 할까요", "boundary", { birthMansion: "SUKUYO_BIRTH_MANSION", relationshipPattern: "SUKUYO_RELATIONSHIP_PATTERN" }, "상대의 속마음이 아니라"],
   ["vedic", "mind", "요즘 너무 지치고 불안해요", "recovery", { moonSignSummary: "VEDIC_MOON_SIGN", innerRhythm: "VEDIC_INNER_RHYTHM" }, "무엇을 먼저 회복해야 하는지"],
   ["astrology", "love", "고백해도 괜찮을지 알고 싶어요", "confession", { sunSummary: "ASTROLOGY_SUN", moonSummary: "ASTROLOGY_MOON" }, "원하는 것과 바로 행동할 수 있는 것"],
-  ["tarot", "decision", "둘 중 어떤 선택을 해야 할까요", "choice", { symbolicMessage: "TAROT_SYMBOLIC_MESSAGE", cards: [{ name: "TAROT_CARD", meaningSummary: "TAROT_CARD_MEANING" }] }, "카드가 결정을 대신한다고 말하지 않습니다"],
+  ["tarot", "decision", "둘 중 어떤 선택을 해야 할까요", "choice", { symbolicMessage: "TAROT_SYMBOLIC_MESSAGE", cards: [{ name: "TAROT_CARD", meaningSummary: "TAROT_CARD_MEANING" }] }, "지금 붙잡고 있는 태도와 다음 걸음"],
 ];
 
 function contextFor(category, topic, data) {

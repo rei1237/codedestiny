@@ -219,13 +219,15 @@ function projectionHasValue(value) {
   return value && Object.values(value).some((item) => Array.isArray(item) ? item.length > 0 : Boolean(item));
 }
 
+// 계산하지 못한 체계의 자리. 이 문장은 결정적 fallback 결과에도 그대로 들어가므로 해명·면책 대신
+// 읽는 방법만 적고, 계산되지 않은 자리 이름(신궁·상승궁·하우스 등)을 쓰지 않는다(2026-12-15 2.1d).
 function buildLimitedProjection(adapterName, reason) {
   if (adapterName === "ziwei" && reason === "birth_time_unknown") {
     return {
-      lifePalaceSummary: "생시를 몰라 명궁·신궁과 궁위별 정밀 명반은 계산하지 않았습니다.",
-      topicPalaceSummary: "생시 기반 궁위는 단정하지 않고, 현재 고민의 질문 구조만 조심스럽게 살핍니다.",
+      lifePalaceSummary: "궁위별 명반 대신, 지금 고민에서 맡고 있는 역할과 책임의 구조를 중심으로 읽습니다.",
+      topicPalaceSummary: "지금 고민이 어떤 질문 구조로 놓여 있는지, 내가 맡을 몫과 나눌 몫이 어디서 갈리는지를 살핍니다.",
       keyStarsSummary: undefined,
-      strengths: ["정밀 명반이 없는 상태에서는 별과 궁을 지어내지 않는 것이 우선입니다."],
+      strengths: [],
       cautions: ["생시를 확인하면 명궁과 주제별 궁위 해석을 다시 정교하게 볼 수 있습니다."],
       evidence: ["ziwei.limited.birth_time_unknown"],
     };
@@ -237,19 +239,19 @@ function buildLimitedProjection(adapterName, reason) {
       nakshatraSummary: undefined,
       dashaSummary: undefined,
       padaSummary: undefined,
-      innerRhythm: "위치를 추정하지 않고, 현재 관심 주제에서 확인 가능한 감정 리듬만 낮은 확신으로 살핍니다.",
+      innerRhythm: "지금 관심 있는 주제에서 감정이 차오르고 가라앉는 리듬을 중심으로 살핍니다.",
       evidence: ["vedic.limited.birth_place_unknown"],
     };
   }
   if (adapterName === "astrology" && reason === "birth_place_unknown") {
     return {
-      sunSummary: "출생지를 몰라 행성 위치와 하우스를 정밀 계산하지 않았습니다.",
+      sunSummary: "행성의 정밀 배치 대신, 원하는 것과 실제로 움직이는 방식 사이의 간격을 중심으로 읽습니다.",
       moonSummary: undefined,
       ascendantSummary: undefined,
       venusSummary: undefined,
       marsSummary: undefined,
       saturnSummary: undefined,
-      currentMoodSummary: "상승궁·하우스는 단정하지 않고, 현재 질문의 선택 패턴만 낮은 확신으로 살핍니다.",
+      currentMoodSummary: "지금 질문 앞에서 반복되는 선택 패턴과 그때의 감정 반응을 중심으로 살핍니다.",
       evidence: ["astrology.limited.birth_place_unknown"],
     };
   }

@@ -16,10 +16,9 @@ import styles from "./consultation.module.css";
 import salon from "./yeoni-salon.module.css";
 
 type Answer = NonNullable<ChapterBody["questionAnswers"]>[number];
-const MODE_NOTE: Record<string, string> = {
-  limited: "명식만으로는 단정하기 어려운 질문이라, 확인할 수 있는 범위까지만 답했어요.",
-  care: "마음이 많이 쓰이는 질문이라 조심스럽게 답했어요. 혼자 버거우면 주변이나 전문가의 도움도 함께 받아 주세요.",
-};
+// 이용 안내는 상담 전 화면에서 한다. 결과에는 마음 돌봄 안내 한 줄만, 결과 전체에서 한 번 남긴다
+// (2026-12-15 consultation-voice 2.1d, D3). limited 답변은 해명 없이 답만 보여 준다.
+const CARE_NOTE = "혼자 버겁게 느껴질 때는 주변 사람이나 전문가의 도움도 함께 받아 주세요.";
 
 function Body({ chapter, charts }: { chapter: ChapterBody; charts?: ReadingChart[] }) {
   return (
@@ -52,6 +51,7 @@ export default function ConsultationResult({ row, onNew, readOnly = false }: { r
   const order = RESULT_ORDER[row.persona] || RESULT_ORDER.yeoni;
   const answers = chapters.flatMap((c) => c.questionAnswers || []);
   const core: Answer | undefined = answers[0];
+  const careAnswer = answers.find((a) => a.mode === "care");
   const questionText = (a: Answer) => row.consultation?.questions?.find((q) => q.id === a.questionId)?.text;
   const theme = (i: number) => manifest[i]?.theme;
   const title = (i: number) => chapters[i]?.title || manifest[i]?.title || `${i + 1}장`;
@@ -70,7 +70,7 @@ export default function ConsultationResult({ row, onNew, readOnly = false }: { r
         {(core && questionText(core)) || row.consultation?.question
           ? <blockquote className={styles.question}>{(core && questionText(core)) || row.consultation?.question}</blockquote>
           : null}
-        {core?.mode && MODE_NOTE[core.mode] && <p className={styles.modeNote} role="note">{MODE_NOTE[core.mode]}</p>}
+        {core && core === careAnswer && <p className={styles.modeNote} role="note">{CARE_NOTE}</p>}
         <p className={styles.coreAnswer}>{core?.answer || first.summary}</p>
       </section>
     ),
@@ -103,7 +103,7 @@ export default function ConsultationResult({ row, onNew, readOnly = false }: { r
         {answers.slice(1).map((a) => (
           <article key={a.questionId} className={styles.chapter}>
             <h4>{questionText(a) || "함께 물어본 것"}</h4>
-            {a.mode && MODE_NOTE[a.mode] && <p className={styles.modeNote} role="note">{MODE_NOTE[a.mode]}</p>}
+            {a === careAnswer && <p className={styles.modeNote} role="note">{CARE_NOTE}</p>}
             <p>{a.answer}</p>
             {a.reason && <p className={styles.muted}>{a.reason}</p>}
           </article>

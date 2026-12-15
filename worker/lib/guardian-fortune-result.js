@@ -13,6 +13,7 @@ import { GUARDIAN_TOPIC_ADAPTER_PRIORITY } from "./guardian-fortune-adapter-util
 import { buildContextDrivenGuardianFallback } from "./guardian-fortune-fallback.js";
 import { escapeRawControlCharsInJsonStrings } from "./json-text-repair.js";
 import { toAiLocale } from "../../lib/i18n/ai-locale.js";
+import { createHedgeScrubber } from "../../lib/consultation/hedge-scrub.mjs";
 
 function resultLocale(input = {}, context = {}) {
   return toAiLocale(input.locale || context?.inputSummary?.locale);
@@ -140,32 +141,36 @@ function applyForbiddenReplacements(value) {
   return result;
 }
 
-function applyUnsupportedClaimSafety(value, context = {}) {
-  let result = safeText(value, 2200);
+// 생시·출생지가 없어 계산하지 못한 자리(시주·신궁·라그나·상승궁·하우스)를 말한 문장은 지운다.
+// 예전에는 그 자리를 "낮은 확신으로만" 같은 해명으로 바꿔 넣어 결과에 면책 문장이 남았고,
+// 검증에서 두 번 적용되면 해명이 겹쳐 문장이 깨졌다(2026-12-15 consultation-voice 2.1d).
+// 지우기는 몇 번 적용해도 결과가 같다. 필드가 통째로 비면 replacement 를 쓴다.
+const UNSUPPORTED_CLAIM_REPLACEMENT = "계산된 근거로 지금의 흐름을 짚었어요.";
+
+function unsupportedClaimPattern(context = {}) {
   const hasBirthTime = Boolean(context?.inputSummary?.hasBirthTime);
   const hasBirthPlace = Boolean(context?.inputSummary?.hasBirthPlace);
+  const markers = [];
+  if (!hasBirthTime) markers.push("시주", "신궁", "라그나");
+  if (!hasBirthTime || !hasBirthPlace) markers.push("상승궁", "하우스");
+  return markers.length ? new RegExp(markers.join("|")) : null;
+}
 
-  if (!hasBirthTime) {
-    result = result
-      .replace(/시주(?:가|는|에서|상)?\s*(?:확실히|분명히|뚜렷하게|강하게)?/g, "생시가 없어 시주 해석은 낮은 확신으로만")
-      .replace(/신궁(?:이|은|에서|상)?\s*(?:확실히|분명히|뚜렷하게|강하게)?/g, "신궁은 생시가 있을 때 더 정확하므로")
-      .replace(/라그나(?:가|는|에서|상)?\s*(?:확실히|분명히|뚜렷하게|강하게)?/g, "라그나는 생시가 있을 때 더 정확하므로");
-  }
-
-  if (!hasBirthTime || !hasBirthPlace) {
-    result = result
-      .replace(/상승궁(?:이|은|에서|상)?\s*(?:확실히|분명히|뚜렷하게|강하게)?/g, "상승궁은 생시와 출생지가 있을 때 더 정확하므로")
-      .replace(/하우스(?:가|는|에서|상)?\s*(?:확실히|분명히|뚜렷하게|강하게)?/g, "하우스 해석은 생시와 출생지가 있을 때 더 정확하므로");
-  }
-
-  return result.replace(/\s+/g, " ").trim();
+function applyUnsupportedClaimSafety(value, context = {}, replacement = "") {
+  const text = safeText(value, 2200);
+  const pattern = unsupportedClaimPattern(context);
+  if (!pattern || !pattern.test(text)) return text;
+  const kept = splitSentences(text).filter((sentence) => !pattern.test(sentence));
+  return kept.length ? kept.join(" ") : replacement;
 }
 
 function applyContextualClaimSafety(result = {}, context = {}) {
   const source = cloneObject(result);
   const safe = { ...source };
   for (const field of ALL_RESULT_TEXT_FIELDS) {
-    safe[field] = applyUnsupportedClaimSafety(source[field], context);
+    const replacement = field === "title" ? GUARDIAN_FORTUNE_SAFE_RESULT_DEFAULTS.title
+      : VISIBLE_RESULT_FIELDS.includes(field) ? UNSUPPORTED_CLAIM_REPLACEMENT : "";
+    safe[field] = applyUnsupportedClaimSafety(source[field], context, replacement);
   }
   const cta = cloneObject(source.premiumCta);
   safe.premiumCta = {
@@ -306,7 +311,7 @@ function buildLegacyFallback({ input = {}, context = {}, reason = "" } = {}) {
     title: GUARDIAN_FORTUNE_SAFE_RESULT_DEFAULTS.title,
     openingLine: `${openingDefault} ${openingHook}`,
     innerState: `지금 마음에는 ${likelyConcern}이(가) 함께 놓여 있어 보여요. ${openingHook} 그래서 감정을 억지로 밀어내기보다, 내가 실제로 확인할 수 있는 부분과 아직 기다려야 하는 부분을 나눠보는 것이 좋아요.`,
-    coreReading: `${currentTheme} 계산된 흐름에서는 ${evidence}라는 단서가 보입니다. 이 신호는 결과를 미리 확정한다는 뜻보다, 오늘 어떤 순서로 움직이면 마음과 현실의 부담을 줄일 수 있는지 알려주는 재료에 가까워요. 여러 가능성을 한 번에 해결하려 하기보다 지금 손댈 수 있는 한 가지를 고르면 흐름이 훨씬 선명해집니다.`,
+    coreReading: `${currentTheme} 계산된 흐름에서는 ${evidence}라는 단서가 보입니다. 이 신호는 오늘 어떤 순서로 움직이면 마음과 현실의 부담을 줄일 수 있는지 알려줘요. 여러 가능성을 한 번에 해결하려 하기보다 지금 손댈 수 있는 한 가지를 고르면 흐름이 훨씬 선명해집니다.`,
     topicAdvice: `${topicContract.label}에서 오늘의 방향은 ${advice}입니다. 먼저 사실과 감정을 분리해 적어보고, 상대나 환경의 반응을 기다리는 일과 내가 바로 할 수 있는 일을 구분해보세요. 작은 확인을 거치면 큰 결정을 서두르지 않아도 다음 장면이 자연스럽게 보일 수 있어요.`,
     cautionPattern: `오늘 조심할 패턴은 ${caution}입니다. 마음이 급해질수록 한 번 멈추고, 지금 가진 정보가 충분한지 확인해보세요. 불안한 상태에서 내린 결론은 실제 상황보다 더 크게 느껴질 수 있어요.`,
     luckyAction: action,
@@ -347,8 +352,7 @@ export function enrichShortGuardianFortuneResult(result = {}, { context = {}, in
     insight.cautionPattern ? `특히 ${insight.cautionPattern}을(를) 살펴보세요.` : "작은 신호를 전체 결론처럼 키우지 않는 것이 좋아요.",
     insight.luckyActionHint,
     `${getTopicContract(topic).label}의 흐름은 한 번에 결론을 내리기보다 한 단계씩 확인할 때 더 안정적으로 읽힙니다.`,
-    "오늘의 메시지는 정해진 미래가 아니라, 지금 선택할 수 있는 방향을 살펴보는 참고 자료로 받아들여 주세요.",
-    `계산 결과가 보여주는 ${getTopicContract(topic).label}의 단서는 한 문장으로 결론 내리는 답이 아니라, 현재의 선택을 조금 더 잘 관찰하도록 돕는 기준입니다. 오늘은 주변의 반응을 억지로 바꾸려 하기보다 내가 조절할 수 있는 속도와 순서를 먼저 정리해보세요.`,
+    `계산 결과가 보여주는 ${getTopicContract(topic).label}의 단서는 현재의 선택을 조금 더 잘 관찰하도록 돕는 기준입니다. 오늘은 주변의 반응을 억지로 바꾸려 하기보다 내가 조절할 수 있는 속도와 순서를 먼저 정리해보세요.`,
     "마음이 다시 복잡해지면 처음부터 모든 것을 해결하려 하지 말고, 지금 확인할 수 있는 사실 하나와 잠시 내려놓을 생각 하나를 나누어 적어보세요. 그 구분만으로도 다음 행동을 고르는 부담이 줄어들 수 있어요.",
     "오늘의 귀인 행동은 거창한 결심보다 작은 확인에 있습니다. 답장을 보내기 전 문장을 한 번 줄이고, 결제를 결정하기 전 조건을 다시 읽고, 해야 할 일을 세 가지 안으로 좁혀보세요. 이처럼 되돌릴 수 있는 행동부터 시작하면 흐름을 안전하게 시험할 수 있어요.",
     `${getTopicContract(topic).label}에서 같은 고민이 반복된다면, 상황이 그대로여서가 아니라 확인하는 순서가 매번 달라졌기 때문일 수 있어요. 오늘은 확인할 것과 미룰 것을 먼저 갈라두면 다음 판단이 한결 가벼워집니다.`,
@@ -465,6 +469,29 @@ export function isStructurallyCompleteGuardianFortuneResult(result) {
     && result[field].length >= limits.min && result[field].length <= limits.max);
 }
 
+const GUARDIAN_HEDGE_SCRUB_FIELDS = Object.freeze([...VISIBLE_RESULT_FIELDS, "title", "shareText"]);
+
+function guardianScrubFacts(context = {}) {
+  const cards = Array.isArray(context?.tarot?.cards) ? context.tarot.cards : [];
+  return [...new Set(cards.map((card) => safeText(card?.name, 100)).filter((name) => name.length >= 2 && name !== "타로 카드"))];
+}
+
+// 면책 교정(lib/consultation/hedge-scrub.mjs)을 한 결과에 한 번 건다. 문장을 지우기만 하고
+// 필드는 비우지 않는다. D3(2026-12-15): 의료·사행성 안전 문장은 결과 전체에서 1회만 남긴다.
+function scrubGuardianHedges(result, context = {}) {
+  const scrubber = createHedgeScrubber({ safety: { medical: "once", gambling: "once" }, facts: guardianScrubFacts(context) });
+  const next = { ...result };
+  for (const field of GUARDIAN_HEDGE_SCRUB_FIELDS) {
+    const text = safeText(next[field], 4000);
+    if (text) next[field] = safeText(scrubber.scrub(text).text, 4000);
+  }
+  if (Array.isArray(next.evidenceLines) && next.evidenceLines.length) {
+    next.evidenceLines = scrubber.scrubList(next.evidenceLines).items.map((line) => safeText(line, 120)).filter(Boolean);
+  }
+  const removed = scrubber.corrections.filter((entry) => entry.kind !== "hedge-kept").length;
+  return { value: next, removed };
+}
+
 // preserveShort keeps a short paid draft as written: no deterministic enrichment
 // and no length floor here. Structure, category, safety and sensitive-data checks
 // still apply; the delivery engine owns the length target and the total floor.
@@ -508,6 +535,11 @@ export function validateAndNormalizeGuardianFortuneResult({ parsed, input = {}, 
     return { ok: false, errorCode: "GUARDIAN_RESULT_UNSAFE_CONTENT", issues: ["unsupported_claim"] };
   }
   candidate = applyContextualClaimSafety(candidate, context);
+  if (locale === "ko") {
+    const scrubbed = scrubGuardianHedges(candidate, context);
+    candidate = scrubbed.value;
+    if (scrubbed.removed) issues.push("hedge_scrubbed");
+  }
 
   try {
     assertGuardianFortuneNoSensitiveLeak({ result: candidate, input });

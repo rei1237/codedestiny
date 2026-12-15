@@ -95,7 +95,7 @@ const ADAPTER_QUESTION_SPECIALIST_MOVES = Object.freeze({
   vedic: "베다점은 이 근거를 감정의 리듬으로 읽어, 마음이 급해질 때 무엇을 먼저 회복해야 하는지 살핍니다.",
   sukuyo: "숙요는 이 근거를 관계의 속도로 읽으며, 상대의 속마음이 아니라 실제 대화와 거리의 변화를 봅니다.",
   astrology: "점성술은 이 근거를 정서와 행동이 만나는 지점으로 읽어, 원하는 것과 바로 행동할 수 있는 것을 구분합니다.",
-  tarot: "타로는 이 근거를 현재 선택을 비추는 상징으로 읽으며, 카드가 결정을 대신한다고 말하지 않습니다.",
+  tarot: "타로는 이 근거를 현재 선택을 비추는 상징으로 읽어, 지금 붙잡고 있는 태도와 다음 걸음을 드러냅니다.",
 });
 
 /**
@@ -110,7 +110,7 @@ const ADAPTER_DEEP_READINGS = Object.freeze({
   vedic: "베다점은 마음의 상태를 의지의 문제로 보지 않고, 차오르고 빠지는 리듬으로 읽습니다. 지금은 결심을 새로 세우기보다 회복이 되는 조건을 먼저 확보할 때 판단이 선명해집니다. 감정이 흔들리는 구간에서 내린 결론은 상황보다 컨디션을 더 많이 반영하기 때문입니다.",
   sukuyo: "숙요점은 상대의 속마음을 추측하는 대신, 실제로 오간 대화와 거리의 변화를 근거로 봅니다. 그래서 이 흐름에서는 마음의 크기보다 접촉의 간격이 더 많은 것을 말해 줍니다. 간격을 억지로 좁히려 하기보다, 지금 간격이 어떤 리듬으로 움직이는지를 먼저 확인하는 편이 안전합니다.",
   astrology: "점성술은 원하는 것과 실제로 움직이는 방식이 늘 같지 않다고 봅니다. 지금 흐름에서는 마음의 방향과 행동의 방향 사이에 생긴 간격이 피로의 원인일 수 있습니다. 두 방향을 한 번에 맞추려 하기보다, 오늘 실제로 움직일 수 있는 쪽부터 정리하면 나머지도 따라옵니다.",
-  tarot: "타로는 결정을 대신해 주는 도구가 아니라, 지금 선택에서 무엇을 보고 있는지를 비추는 거울에 가깝습니다. 그래서 상징이 가리키는 것은 정해진 결말이 아니라 지금 반복되고 있는 태도입니다. 그 태도를 알아차리면 같은 상황에서도 다른 순서를 고를 수 있게 됩니다.",
+  tarot: "타로는 지금 선택에서 무엇을 보고 있는지를 비추는 거울입니다. 상징이 가리키는 것은 지금 반복되고 있는 태도입니다. 그 태도를 알아차리면 같은 상황에서도 다른 순서를 고를 수 있게 됩니다.",
 });
 
 function safeText(value, max = 420) {
@@ -197,7 +197,7 @@ function buildQuestionSpecificEvidence(context, questionFocus) {
   const category = available.includes(requested) ? requested : available[0];
   const meta = ADAPTER_EVIDENCE_LABELS[category];
   if (!category || !meta) {
-    return `질문의 핵심은 ${questionFocus.label}입니다. 계산 가능한 근거가 충분하지 않은 부분은 단정하지 않고, 지금 확인할 수 있는 행동을 기준으로 답하겠습니다.`;
+    return `질문의 핵심은 ${questionFocus.label}입니다. 지금 확인할 수 있는 행동을 기준으로 답하겠습니다.`;
   }
   const anchors = adapterQuestionAnchors(category, context?.[category]);
   const perspective = ADAPTER_QUESTION_PERSPECTIVES[category] || meta.role;
@@ -205,15 +205,15 @@ function buildQuestionSpecificEvidence(context, questionFocus) {
   // 앵커가 더 있으면 근거를 버리지 않고 한 문장 더 붙인다(하한 2,600자를 계산 근거로 채우는 자리).
   const extraAnchors = anchors.slice(2).filter(Boolean);
   const extraSentence = extraAnchors.length
-    ? ` 여기에 “${extraAnchors.join("”, “")}”라는 근거도 함께 놓이는데, 이 값들은 결론을 하나로 좁히기보다 지금 상황을 어느 각도에서 봐야 하는지를 알려 줍니다.`
+    ? ` 여기에 “${extraAnchors.join("”, “")}”라는 근거도 함께 놓이는데, 이 값들은 지금 상황을 어느 각도에서 봐야 하는지를 알려 줍니다.`
     : "";
   if (anchors.length >= 2) {
     return `“${questionFocus.label}”에 관한 질문에 ${meta.label}은 ${perspective}의 관점에서 “${anchors[0]}”, “${anchors[1]}”라는 계산 근거를 함께 보여줍니다.${extraSentence} ${specialistMove} 그래서 답은 서두른 결론보다 이 두 흐름이 실제 상황에서 어떻게 반복되는지 확인하는 데 있습니다.`;
   }
   if (anchors.length === 1) {
-    return `“${questionFocus.label}”에 관한 질문에 ${meta.label}은 ${perspective}의 관점에서 “${anchors[0]}”라는 계산 근거를 보여줍니다. ${specialistMove} 이 근거 하나로 결론을 정하지 않고, 지금의 선택에서 확인할 기준으로 쓰겠습니다.`;
+    return `“${questionFocus.label}”에 관한 질문에 ${meta.label}은 ${perspective}의 관점에서 “${anchors[0]}”라는 계산 근거를 보여줍니다. ${specialistMove} 이 근거를 지금의 선택에서 확인할 기준으로 쓰겠습니다.`;
   }
-  return `“${questionFocus.label}”에 관한 질문을 ${meta.label}의 ${perspective} 관점에서 읽되, 계산 결과에 없는 정보는 덧붙이지 않겠습니다. 확정할 수 없는 부분을 비워 두는 대신, 지금 확인 가능한 사실과 오늘 조절할 수 있는 행동을 기준으로 흐름을 정리하겠습니다.`;
+  return `“${questionFocus.label}”에 관한 질문을 ${meta.label}의 ${perspective} 관점에서 읽고, 지금 확인 가능한 사실과 오늘 조절할 수 있는 행동을 기준으로 흐름을 정리하겠습니다.`;
 }
 
 /** 선택한 체계의 심화 문단. 없는 체계면 빈 문자열이라 문장이 겹치지 않는다. */
@@ -222,14 +222,6 @@ function deepReadingFor(context) {
   const available = Array.isArray(context?.availableSystems) ? context.availableSystems : [];
   const category = available.includes(requested) ? requested : available[0];
   return ADAPTER_DEEP_READINGS[category] || "";
-}
-
-function unavailableNote(context) {
-  const claims = Array.isArray(context?.unavailableClaims) ? context.unavailableClaims : [];
-  if (!claims.length) {
-    return "계산되지 않은 영역은 억지로 단정하지 않고, 확인 가능한 흐름만 바탕으로 읽었습니다. 그래서 이 해석은 앞날을 못 박기 위한 것이 아니라, 지금 마음이 어디에서 힘을 쓰고 있는지 되짚어 보기 위한 자리에 가깝습니다.";
-  }
-  return "생시나 출생지처럼 조건이 필요한 영역은 제외하고, 이번 결과에서 계산된 흐름만 바탕으로 읽었습니다. 빠진 조건이 있다는 것은 해석이 틀렸다는 뜻이 아니라, 확신의 폭을 좁혀서 말한다는 뜻입니다. 나중에 그 정보가 채워지면 같은 흐름을 더 구체적으로 볼 수 있어요.";
 }
 
 function buildModeVoice(mode, topic, hook) {
@@ -264,20 +256,20 @@ export function buildContextDrivenGuardianFallback({ input = {}, context = {}, r
   const evidence = collectEvidence(context, topic);
   const questionEvidence = buildQuestionSpecificEvidence(context, questionFocus);
   const deepReading = deepReadingFor(context)
-    || "계산된 근거가 제한적일 때는 결론을 넓히기보다, 확인 가능한 사실 위에서만 읽는 편이 안전합니다. 지금 흐름도 정해진 결말을 알려주기보다 오늘 조절할 수 있는 범위를 보여주는 쪽에 가깝습니다.";
+    || "확인 가능한 사실 위에서 읽으면 오늘 조절할 수 있는 범위가 또렷해집니다. 지금 흐름은 그 범위 안에서 먼저 손댈 순서를 보여 줍니다.";
   const evidenceSentence = evidence.length >= 2
     ? evidence.length >= 3
       ? `${evidence[0]}라는 단서, ${evidence[1]}라는 흐름, 그리고 ${evidence[2]}라는 상징이 같은 방향을 겹쳐 가리킵니다. 서로 다른 체계가 반복해서 찍어주는 지점은 오늘의 핵심 패턴으로 우선 봅니다.`
       : `${evidence[0]}라는 단서와 ${evidence[1]}라는 흐름이 같은 방향을 가리킵니다. 서로 다른 체계가 반복해서 가리키는 지점은 오늘의 핵심 패턴으로 우선 봅니다.`
     : evidence.length === 1
-      ? `${evidence[0]}라는 단서가 이번 해석의 중심에 놓입니다. 다만 한 체계의 근거만으로 모든 결론을 확정하지는 않고, 낮은 확신의 조언으로 정리합니다. 근거가 하나일 때는 그 신호가 가리키는 방향보다, 그 신호가 언제 반복되는지를 보는 편이 더 정확합니다.`
-      : "계산된 흐름은 감정과 현실의 순서를 함께 살필 때 더 선명해집니다. 지금은 확정할 수 있는 값이 적은 만큼, 결론을 넓히기보다 오늘 확인 가능한 범위 안에서만 읽겠습니다.";
+      ? `${evidence[0]}라는 단서가 이번 해석의 중심에 놓입니다. 근거가 하나일 때는 그 신호가 가리키는 방향보다, 그 신호가 언제 반복되는지를 보는 편이 더 정확합니다.`
+      : "계산된 흐름은 감정과 현실의 순서를 함께 살필 때 더 선명해집니다. 오늘 확인 가능한 범위부터 차례로 읽겠습니다.";
 
   const baseResult = {
     title: GUARDIAN_FORTUNE_SAFE_RESULT_DEFAULTS.title,
     openingLine: buildModeVoice(mode, topic, hook),
-    innerState: `지금 마음에는 ${concern}이(가) 함께 놓여 있어 보여요. ${hook || "겉으로는 괜찮아 보여도 속에서는 이미 여러 가능성을 비교하고 있는 모습"}이(가) 있어, 감정을 억지로 밀어내기보다 내가 확인할 수 있는 부분과 조금 더 기다려야 하는 부분을 나누는 것이 좋아요. ${guidance.reframe} ${unavailableNote(context)}`,
-    coreReading: `${theme} ${evidenceSentence} 이 근거는 미래를 정해두는 선언이 아니라, 오늘 부담을 줄이는 순서를 찾기 위한 재료에 가깝습니다. ${deepReading} ${buildModeVoice(mode, topic, "지금은 한 번에 모든 답을 얻으려 하기보다, 가장 영향이 큰 변수부터 확인해")} 그 과정을 거치면 마음이 앞서 만든 결론과 실제 상황 사이의 간격도 조금씩 좁혀질 수 있어요.`,
+    innerState: `지금 마음에는 ${concern}이(가) 함께 놓여 있어 보여요. ${hook || "겉으로는 괜찮아 보여도 속에서는 이미 여러 가능성을 비교하고 있는 모습"}이(가) 있어, 감정을 억지로 밀어내기보다 내가 확인할 수 있는 부분과 조금 더 기다려야 하는 부분을 나누는 것이 좋아요. ${guidance.reframe}`,
+    coreReading: `${theme} ${evidenceSentence} 이 근거로 오늘 부담을 줄이는 순서를 찾을 수 있습니다. ${deepReading} ${buildModeVoice(mode, topic, "지금은 한 번에 모든 답을 얻으려 하기보다, 가장 영향이 큰 변수부터 확인해")} 그 과정을 거치면 마음이 앞서 만든 결론과 실제 상황 사이의 간격도 조금씩 좁혀질 수 있어요.`,
     topicAdvice: `${contract.label}에서 오늘의 기준은 ${advice}입니다. ${guidance.focus}를 먼저 적고, 상대나 환경의 반응을 기다리는 일과 내가 바로 조절할 수 있는 일을 구분해보세요. ${guidance.checkpoint} ${action} 작은 확인을 거친 뒤에도 같은 선택이 남는다면 그때 한 단계 더 나아가면 됩니다.`,
     cautionPattern: `오늘 조심할 반복 패턴은 ${caution}입니다. 마음이 급해질수록 한 번 멈추고 지금 가진 정보가 충분한지 확인해보세요. ${guidance.rhythm} 불안한 상태에서 내린 결론은 실제 상황보다 더 크게 느껴질 수 있으니, 되돌릴 수 있는 행동부터 고르는 편이 안전합니다.`,
     luckyAction: `${action} 이 행동은 상황을 바꾸기 위한 것이 아니라, 지금 흐름이 실제로 어떻게 움직이는지 확인하기 위한 것입니다. 해보고 나서 마음이 조금이라도 가벼워졌다면 그 방향을 하루만 더 이어가 보고, 별 변화가 없다면 다음에는 다른 조건 하나를 바꿔서 시험해보세요. 되돌릴 수 있는 크기로 움직이면 결과가 어느 쪽이든 다음 판단의 재료가 됩니다. 오늘 한 일과 그때의 기분을 저녁에 한 줄로만 남겨 두면, 다음에 같은 고민이 돌아왔을 때 처음부터 다시 재지 않아도 돼요. ${contract.label}에서 쌓이는 것은 대단한 결심이 아니라 이렇게 남겨 둔 기준 몇 줄입니다.`,
@@ -310,7 +302,7 @@ function buildEvidenceLines(evidence, contract) {
   const lines = evidence.map((entry) => safeText(entry, 120)).filter(Boolean);
   const filler = [
     `${contract.label}의 흐름은 한 장면이 아니라 반복되는 선택 습관에서 읽습니다.`,
-    "생시나 출생지가 없는 부분은 확정하지 않고 낮은 확신으로 남겨 둡니다.",
+    "계산된 값 가운데 지금 질문과 맞닿은 근거를 먼저 골라 읽습니다.",
     "같은 방향을 두 번 이상 가리키는 신호를 우선 근거로 삼습니다.",
   ];
   for (const line of filler) {

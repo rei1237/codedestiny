@@ -9,6 +9,15 @@ import {
 } from "../../worker/lib/guardian-fortune-result.js";
 import { makeGuardianFortuneContext, guardianFortuneLlmInput } from "../fixtures/guardian-fortune-llm-fixtures.mjs";
 import { GUARDIAN_FORTUNE_RESULT_LENGTH } from "../../worker/lib/guardian-fortune-runtime-contract.js";
+import { buildGuardianFortuneContext } from "../../worker/lib/guardian-fortune-context.js";
+import { classifyHedgeSentence, splitSentences } from "../../lib/consultation/hedge-scrub.mjs";
+
+const RESULT_TEXT_FIELDS = ["title", "openingLine", "innerState", "coreReading", "topicAdvice", "cautionPattern", "luckyAction", "shareText"];
+function hedgeSentences(result) {
+  const texts = [...RESULT_TEXT_FIELDS.map((field) => result[field]), ...(result.evidenceLines || []), result.premiumCta?.reason];
+  return texts.flatMap((text) => splitSentences(String(text || "")).map((part) => part.text.trim()))
+    .filter((sentence) => classifyHedgeSentence(sentence));
+}
 
 describe("Guardian Fortune high-quality fallback", () => {
   it("uses only the selected category evidence in a complete share-safe result", () => {
@@ -37,6 +46,35 @@ describe("Guardian Fortune high-quality fallback", () => {
     });
     expect(result.topicAdvice).toContain(topic === "daily" ? "오늘" : topic === "money_work" ? "금전/일" : topic === "mind" ? "마음/심리" : "결정/선택");
     expect(countGuardianFortuneVisibleTextLength(result)).toBeGreaterThanOrEqual(GUARDIAN_FORTUNE_RESULT_LENGTH.min);
+  });
+
+  // 2026-12-15 consultation-voice 2.1d: 결정적 문구에도 면책·유보 문장과 계산하지 않은 자리 이름이 없어야 한다.
+  it("keeps hedge sentences and uncomputed positions out of deterministic copy", async () => {
+    for (const topic of ["daily", "love", "money_work", "relationship", "mind", "decision"]) {
+      for (const mode of ["yeoni", "neo"]) {
+        for (const category of ["saju", "sukuyo", "tarot"]) {
+          const result = buildFallbackGuardianFortuneResult({
+            input: { ...guardianFortuneLlmInput, topic, mode, category },
+            context: makeGuardianFortuneContext({ topic, mode, systems: [category], category }),
+          });
+          expect(hedgeSentences(result)).toEqual([]);
+        }
+      }
+    }
+    const place = { city: "서울", country: "KR", latitude: 37.5665, longitude: 126.978, timezone: "Asia/Seoul" };
+    for (const [category, missing, uncomputed] of [
+      ["ziwei", { birthTime: undefined }, /시주|신궁|라그나|상승궁|하우스/],
+      ["vedic", { birthPlace: undefined }, /상승궁|하우스/],
+      ["astrology", { birthPlace: undefined }, /상승궁|하우스/],
+    ]) {
+      const input = { ...guardianFortuneLlmInput, category, birthPlace: place, targetDate: "2026-12-15", ...missing };
+      const built = await buildGuardianFortuneContext(input, {});
+      expect(built.ok).toBe(true);
+      const result = buildFallbackGuardianFortuneResult({ input, context: built.context });
+      expect(hedgeSentences(result)).toEqual([]);
+      expect(JSON.stringify(result)).not.toMatch(uncomputed);
+      expect(countGuardianFortuneVisibleTextLength(result)).toBeGreaterThanOrEqual(GUARDIAN_FORTUNE_RESULT_LENGTH.min);
+    }
   });
 
   it("does not fabricate a fallback when context has no meaningful systems", () => {

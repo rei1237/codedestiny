@@ -121,7 +121,7 @@ describe("Guardian Fortune result parser and validator", () => {
     expect(resultModule.countGuardianFortuneVisibleTextLength(validated.value)).toBeGreaterThanOrEqual(GUARDIAN_FORTUNE_RESULT_LENGTH.min);
   });
 
-  it("removes unsupported birth-time dependent certainty when birth time is absent", () => {
+  it("drops sentences about positions that need a missing birth time instead of explaining them", () => {
     const noBirthTimeContext = {
       ...fixtures.mockContext,
       inputSummary: { ...fixtures.mockContext.inputSummary, hasBirthTime: false, hasBirthPlace: false },
@@ -130,7 +130,7 @@ describe("Guardian Fortune result parser and validator", () => {
       title: "오늘의 귀인 운세",
       openingLine: "오늘은 관계를 서두르지 말고 확인해 보세요.",
       innerState: "시주가 분명히 결정의 답을 보여줍니다.",
-      coreReading: "생시를 모르는 상태에서는 시간 기반 결론을 낮은 확신으로 다룹니다.",
+      coreReading: "상대의 반응을 확인하는 순서가 오늘의 핵심입니다. 시주가 관계의 방향을 분명히 정합니다. 작은 확인부터 시작해 보세요.",
       topicAdvice: "오늘 확인 가능한 한 가지 조건부터 적어봅니다.",
       cautionPattern: "확인하지 않은 내용을 결론으로 키우지 않습니다.",
       luckyAction: "오늘 확인할 조건 하나만 적어보세요.",
@@ -145,8 +145,41 @@ describe("Guardian Fortune result parser and validator", () => {
 
     expect(validated.ok).toBe(true);
     const text = JSON.stringify(validated.value);
-    expect(text).toContain("생시가");
-    expect(text).not.toContain("시주가 분명히");
+    expect(text).not.toMatch(/시주|낮은 확신|더 정확하므로/);
+    expect(validated.value.innerState.length).toBeGreaterThan(0);
+    expect(validated.value.coreReading).toContain("상대의 반응을 확인하는 순서가 오늘의 핵심입니다. 작은 확인부터 시작해 보세요.");
+  });
+
+  it("scrubs hedge sentences from Korean results without emptying a field", () => {
+    const parsed = {
+      title: "오늘의 귀인 운세",
+      openingLine: "먼저 다가가도 괜찮아요, 지금은 짧은 안부로 문을 여는 흐름이에요. 이 풀이는 참고 자료일 뿐이에요.",
+      innerState: "갑목 일간이라 한번 마음을 정하면 곧게 밀고 나가는 편이에요. 운명을 단정하지 않습니다.",
+      coreReading: "상대의 반응을 확인하는 순서가 오늘의 핵심입니다. 건강이 걱정되면 이 풀이는 의학적 진단이 아니니 병원 진료를 받아 주세요.",
+      topicAdvice: "연락은 짧게, 답을 재촉하지 않는 쪽이 도움이 돼요. 몸이 버거우면 이 내용은 의학적 진단이 아니니 병원 상담도 함께 받아 주세요.",
+      cautionPattern: "재미로 보는 운세예요.",
+      luckyAction: "오늘 안부 한 줄을 먼저 보내 보세요.",
+      evidenceLines: ["일간 갑목이라 한번 정한 마음을 곧게 밀고 나가는 성향이 보입니다.", "월령의 흐름이 관계의 속도를 한 박자 늦추라고 말합니다.", "이 근거는 참고용으로만 보세요."],
+      followUpQuestions: ["언제 연락하면 좋을까요?", "상대의 속도는 어떤가요?", "제가 먼저 고칠 점은요?"],
+      premiumCta: { ctaKey: "life_compass", label: "더 보기", reason: "장기 흐름은 다음 상담에서 살펴볼 수 있습니다." },
+      shareText: "연이가 오늘의 마음을 짚어줬어.",
+    };
+    for (const preserveShort of [false, true]) {
+      const validated = resultModule.validateAndNormalizeGuardianFortuneResult({
+        parsed, input: fixtures.baseInput, context: fixtures.mockContext, preserveShort,
+      });
+      expect(validated.ok).toBe(true);
+      expect(validated.issues).toContain("hedge_scrubbed");
+      const value = validated.value;
+      expect(value.openingLine).not.toContain("참고 자료");
+      expect(value.innerState).not.toContain("단정하지");
+      expect(value.innerState).toContain("갑목");
+      // D3: 의료 안전 문장은 결과 전체에서 한 번만 남는다.
+      expect(`${value.coreReading} ${value.topicAdvice}`.match(/의학적 진단이 아니니/g)).toHaveLength(1);
+      // 면책뿐인 필드는 비우지 않는다.
+      expect(value.cautionPattern.length).toBeGreaterThan(0);
+      expect(value.evidenceLines.join(" ")).not.toContain("참고용");
+    }
   });
 
   it("softens forbidden expressions instead of exposing them", async () => {
