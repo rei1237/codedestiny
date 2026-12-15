@@ -127,6 +127,9 @@
 .voice p{margin:2px 0 0!important;font-size:.85rem!important;line-height:1.5!important;color:var(--hw-muted)}
 .voiceBlock{margin:0 0 28px}
 .voiceBlock[data-voice="neo"] .voice h3{color:var(--hw-neo)}
+/* 4판 실천표: 공용 ActionPlanBlock 의 --ap-* 를 흑월 토큰으로(.practice > section 이 .root 보다 구체적이다. --cd-* 는 다시 선언하지 않는다). */
+.practice{margin:-8px 0 28px}
+.practice>section{--ap-ink:var(--hw-ink);--ap-muted:var(--hw-muted);--ap-line:var(--hw-line);--ap-paper:var(--hw-cream);--ap-track:var(--hw-line);--ap-strength:var(--hw-rose);--ap-improve:var(--hw-gold-deep);--ap-head:var(--hw-rose);margin:0}
 .scene{margin:0 0 28px;padding:18px;border-radius:12px;background:var(--hw-blush);border:1px solid var(--hw-line)}
 .scene h3,.questionLink h3{margin:0 0 8px;font-size:.95rem;color:var(--hw-rose)}
 .plan{display:grid;gap:10px;margin:0}

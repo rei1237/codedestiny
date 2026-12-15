@@ -95,7 +95,6 @@ html:not([lang="ko"]) .yh-trust{display:none}
 .yh-chapter-preview__titles li{border-block-end:1px solid var(--cd-line);padding:4px 0}
 .yh-chapter-preview__titles li::before{content:"";display:inline-block;width:4px;height:4px;margin-inline-end:8px;vertical-align:.2em;border-radius:50%;background:currentColor}
 .yh-chapter-preview__part--months .yh-chapter-preview__titles{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
-.yh-chapter-preview__part--months .yh-chapter-preview__titles li:first-child{grid-column:1/-1}
 @media(forced-colors:active){.yh-chapter-preview,.yh-chapter-preview__front{border-color:ButtonText}.yh-chapter-preview__toggle:focus-visible{outline-color:Highlight}}
 .yh-home .yh-chapter-cta{
   position:relative;isolation:isolate;min-height:48px;padding:9px 30px 9px 14px;white-space:normal;flex-wrap:wrap;gap:4px 8px;

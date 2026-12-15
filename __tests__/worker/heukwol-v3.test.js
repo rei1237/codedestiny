@@ -32,12 +32,13 @@ jest.unstable_mockModule('../../worker/lib/structured-consultation.js', () => ({
   callGeminiJsonWithRetry: async (_env, prompt) => { prompts.push(prompt); const value = await llm(prompt); return value == null ? { ok: false } : { ok: true, text: JSON.stringify(value) }; },
 }));
 
-let R, V, A, F, buildHeukwolAnalysis, handleHeukwolRoutes, advanceHeukwol;
+let R, V, A, F, fusionGeminiSchemaIssues, buildHeukwolAnalysis, handleHeukwolRoutes, advanceHeukwol;
 beforeAll(async () => {
   R = await import('../../worker/lib/heukwol-report.js');
   V = await import('../../worker/lib/heukwol-v3-validate.js');
   A = await import('../../worker/lib/heukwol-v3-analysis.js');
   F = await import('../../worker/lib/heukwol-fallback-chapter.js');
+  ({ fusionGeminiSchemaIssues } = await import('../../worker/lib/fusion-fortune-prompt.js'));
   ({ buildHeukwolAnalysis } = await import('../../worker/lib/heukwol-analysis.js'));
   ({ handleHeukwolRoutes, advanceHeukwol } = await import('../../worker/routes/heukwol.js'));
 });
@@ -50,21 +51,25 @@ function words(seed) { const r = rng(seed); return () => S1[Math.floor(r() * S1.
 const TEMPLATES = [(a, b, c) => `${a}과 ${b}을 ${c} 옆에서 맞춰 봐요.`, (a, b, c) => `${a} 장부에 ${b} 날짜와 ${c} 금액을 적어 둬요.`, (a, b, c) => `${a} 쪽 말과 ${b} 쪽 기록이 ${c}에서 엇갈려요.`];
 function goodFor(analysis, ch, salt = 0) {
   const w = words(ch.no * 7919 + salt * 104729 + 17);
+  // 4판 장(새 세션)은 목표 분량이 길어 하한을 넘기도록 문장을 더 채우고, 실천표 장에는 practice 를 단다.
+  const v4 = R.HEUKWOL_V4_CHAPTERS.includes(ch);
   const { items } = R.heukwolV3ChapterEvidence(analysis, ch);
   const anchor = ch.month ? R.heukwolV3MonthAnchor(analysis, ch.month) : null;
   const cite = items.slice(0, 2).map(i => i.label.replace(/\([^)]*\)/g, '').trim());
-  const pad = Array.from({ length: 34 }, (_, i) => TEMPLATES[i % 3](w(), w(), w())).join(' ');
+  const pad = Array.from({ length: v4 ? Math.ceil(R.heukwolV4ChapterMinChars(ch) / 24) : 34 }, (_, i) => TEMPLATES[i % 3](w(), w(), w())).join(' ');
   let interpretation = `${cite[0]}과 ${cite[1]}이 함께 걸려 있어요. ${pad}`;
   if (anchor) interpretation += ` ${anchor.domainTitle ? `이달의 주경보는 ${anchor.domainTitle}이고` : '이달은 큰 경보가 없고'} ${anchor.boundaryDays[0]}을 기준으로 흐름이 갈려요. ${anchor.lunarSplit.map(s => s.label).join('과 ')}은 따로 봐야 해요.`;
   return { warning: `${w()} ${w()}을 서두르면 문이 닫혀. ${w()} 없이 ${w()}에 서명할 때 대가를 치러.`, interpretation,
     // 장면 주어는 '당신', 장소·날짜는 장마다 다르게(2차 결함 4·5 검사가 정상 초안을 막지 않게).
     scene: `${w()} 날 오후 ${SCENE_SPOTS[ch.no % SCENE_SPOTS.length]}에서 당신이 ${w()} 서류를 내밀며 오늘 안에 정하자고 말하는 장면이에요. 그 자리에서 ${w()} 칸이 비어 있는 걸 보게 돼요.`,
     strategy: { doNow: `${w()} ${ACTIONS[ch.no % ACTIONS.length]}`, avoid: `${w()} 약속만 믿고 ${w()}을 먼저 보내지 마.`, stopSignal: `${w()} 쪽이 기한을 하루씩 미루면 멈춰.`, goSignal: `${w()} 조건을 모두 글로 받았으면 그때 진행해.` },
-    checkpoints: [`${w()} 칸이 채워졌는지`, `${w()} 기한이 날짜로 적혔는지`, `${w()} 책임자가 누구인지`], evidenceIds: items.slice(0, 2).map(i => i.id) };
+    checkpoints: [`${w()} 칸이 채워졌는지`, `${w()} 기한이 날짜로 적혔는지`, `${w()} 책임자가 누구인지`], evidenceIds: items.slice(0, 2).map(i => i.id),
+    ...(v4 && ch.practice === 'improvements' ? { practice: { improvements: [1, 2, 3].map(() => ({ label: `${w()} 버릇`, help: `${w()} 일을 적고 ${w()} 하나를 넘기기`, why: `${w()} 기운이 앞서요` })) } } : {}),
+    ...(v4 && ch.practice === 'actionPlan' ? { practice: { actionPlan: Array.from({ length: 12 }, (_, i) => ({ period: `${i + 1}월`, action: `${w()} ${w()} 마무리하기`, why: `${w()} 근거` })) } } : {}) };
 }
 const ACTIONS=['영수증을 날짜순으로 모아 봉투에 넣어 둬.','통화 기록을 다시 듣고 약속한 숫자만 받아 적어.','달력에 마감일 세 개를 빨간색으로 표시해.','메모장 첫 장에 이번 주에 미룰 일 두 가지를 써.','계약서 사본을 한 부 더 만들어 서랍에 넣어.','통장 내역에서 정기 결제 세 건을 골라 해지 여부를 정해.','일정표에서 겹치는 약속 하나를 다른 주로 옮겨.','부탁받은 일 목록을 만들고 거절할 것 하나를 골라.','점심시간에 십 분 걸으며 내일 할 말을 정리해.','받은 견적서 두 장을 나란히 놓고 빠진 항목을 찾아.','가족에게 보낼 안부 문자를 오늘 저녁에 먼저 보내.','책상 위 서류를 세 더미로 나누고 버릴 것부터 치워.','다음 회의 안건을 한 줄로 줄여 미리 보내 둬.','카드 한 장을 지갑에서 빼서 집에 두고 나가.','잠들기 전 휴대폰을 거실에 두고 열 시 반에 불을 꺼.','미뤄 둔 병원 예약을 이번 주 안에 잡아.','공동 비용 정산표를 만들어 상대와 같이 열어 봐.','하루 지출 상한을 정해 휴대폰 메모 첫 줄에 적어.','약속 장소에 십오 분 먼저 가서 할 말을 정리해.','이번 달 받을 돈과 줄 돈을 두 칸으로 나눠 적어.','부모님과 통화할 날을 정해 달력에 적어 둬.','작업 파일을 날짜별 폴더로 옮기고 백업을 하나 더 떠.','운전 전에 타이어와 브레이크 등을 직접 확인해.','같이 일하는 사람에게 맡은 일 범위를 문자로 다시 보내.','하루 한 번 저녁 여덟 시에만 업무 메시지를 확인해.','다음 달 큰 지출 하나를 골라 그 전에 쓸 돈을 따로 떼어 둬.','주말 하루는 일정 없이 비워 두고 아무 약속도 받지 마.','한 해를 돌아보는 표를 만들어 잘된 일 세 가지를 적어.'];
 const SCENE_SPOTS = ['현관 앞', '주차장', '택배 보관함 앞', '동네 산책길', '부엌 창가', '역 대합실', '버스 정류장', '세탁실', '베란다', '학원 앞', '꽃집 앞', '빵집 앞', '주유소', '체육관 탈의실', '전시장', '서점 계산대', '세무서 민원실', '구청 민원실', '우체국 창구', '자동차 정비소', '이삿짐 사이', '가구점', '안경점', '동사무소', '야외 벤치', '시장 골목', '기차 안', '공항 출국장'];
-const chapterOf = prompt => R.HEUKWOL_V3_CHAPTERS[Number(prompt.match(/지정된 장: (\d+)장/)[1]) - 1];
+const chapterOf = prompt => (prompt.startsWith(R.HEUKWOL_V4_PROMPT_PREFIX) ? R.HEUKWOL_V4_CHAPTERS : R.HEUKWOL_V3_CHAPTERS)[Number(prompt.match(/지정된 장: (\d+)장/)[1]) - 1];
 const currentAnalysis = () => [...rows.values()][0].metadata.analysis;
 const byKey = key => R.HEUKWOL_V3_CHAPTERS.find(c => c.key === key);
 const analysis = () => A.buildHeukwolV3Analysis(CUSTOMER, 2027, NOW);
@@ -523,15 +528,19 @@ describe('3판 라우트·플래그', () => {
     }
   });
 
-  test('3판 세션은 27장 대기열을 끝까지 채우고 보관본에 분석·장을 남긴다', async () => {
+  test('새 세션은 4판으로 핀하고 27장 대기열을 끝까지 채우며 보관본에 분석·장·실천표를 남긴다', async () => {
     const data = await (await start(ON)).json();
-    expect(meta(data.id)).toMatchObject({ deliveryPlanVersion: 3, questionDomain: 'work' });
+    expect(meta(data.id)).toMatchObject({ deliveryPlanVersion: 4, questionDomain: 'work' });
     expect(meta(data.id).analysis.version).toBe(A.HEUKWOL_V3_VERSION);
+    expect(meta(data.id).analysis.temperament.saju).toMatchObject({ dayMaster: '辛金', gyeokguk: '편관격', strength: '신약' });
     const done = await drive(ON, data.id);
     expect(done.status).toBe('completed');
     expect(done.totalChapters).toBe(27);
-    expect(done.report.chapters.map(c => c.key)).toEqual(R.HEUKWOL_V3_CHAPTERS.map(c => c.key));
-    expect(done.report).toMatchObject({ deliveryPlanVersion: 3, questionDomain: 'work' });
+    expect(done.report.chapters.map(c => c.key)).toEqual(R.HEUKWOL_V4_CHAPTERS.map(c => c.key));
+    expect(done.report).toMatchObject({ deliveryPlanVersion: 4, questionDomain: 'work' });
+    expect(prompts.every(p => p.startsWith(R.HEUKWOL_V4_PROMPT_PREFIX))).toBe(true);
+    expect(done.report.chapters.find(c => c.key === 'weakness').practice.actionPlan).toHaveLength(3);
+    expect(done.report.chapters.find(c => c.key === 'action-plan').practice.actionPlan.map(r => r.period.split(' ')[0])).toEqual(Array.from({ length: 12 }, (_, i) => `${i + 1}월`));
     expect(done.report.analysis.version).toBe(A.HEUKWOL_V3_VERSION);
     for (const c of done.report.chapters) {
       expect(c.scene).toBeTruthy();
@@ -559,7 +568,7 @@ describe('3판 라우트·플래그', () => {
     const data = await (await start(ON)).json();
     const done = await drive(ON, data.id);
     expect(done.status).toBe('completed');
-    expect(done.report.deliveryPlanVersion).toBe(3);
+    expect(done.report.deliveryPlanVersion).toBe(4);
     const calls = prompts.length, checks = paymentChecks;
     expect(checks).toBeGreaterThan(0); // 시작 때는 결제 확인을 거친다
     llm = () => { throw new Error('reopen must not call the LLM'); };
@@ -575,7 +584,21 @@ describe('3판 라우트·플래그', () => {
     expect(refunds).toBe(0);
   });
 
-  test('생성 중 3판 응답은 저장된 장을 차례대로 돌려주고, 2판 응답에는 부분 장이 없다', async () => {
+  test('배포 전에 3판으로 핀된 진행 중 세션은 3판 장·머리말·검증으로 끝나고 3판으로 저장된다', async () => {
+    const data = await (await start(ON, { ...body, requestId: 'heukwol-v3-in-flight' })).json();
+    const row = rows.get(`owner:${data.id}`);
+    row.metadata.deliveryPlanVersion = 3;
+    row.metadata.analysis = A.buildHeukwolV3Analysis(CUSTOMER, 2027, undefined, {});
+    row.metadata.chapters = []; prompts = [];
+    const done = await drive(ON, data.id);
+    expect(done.status).toBe('completed');
+    expect(done.report.deliveryPlanVersion).toBe(3);
+    expect(done.report.chapters.map(c => c.key)).toEqual(R.HEUKWOL_V3_CHAPTERS.map(c => c.key));
+    expect(prompts.every(p => p.startsWith(R.HEUKWOL_V3_PROMPT_PREFIX))).toBe(true);
+    expect(done.report.chapters.some(c => c.practice)).toBe(false);
+  });
+
+  test('생성 중 응답은 저장된 장을 차례대로 돌려주고, 2판 응답에는 부분 장이 없다', async () => {
     rows.clear();
     let data = await (await start(ON, { ...body, requestId: 'heukwol-v3-partial' })).json();
     for (let i = 0; i < 3 && data.status === 'generating'; i++) data = await (await advanceHeukwol(ON, 'owner', data.id)).json();
@@ -583,7 +606,7 @@ describe('3판 라우트·플래그', () => {
     const keys = data.partialChapters.map(c => c.key);
     expect(keys.length).toBe(data.completedChapters);
     expect(keys.length).toBeGreaterThan(0);
-    expect(keys).toEqual(R.HEUKWOL_V3_CHAPTERS.map(c => c.key).filter(k => keys.includes(k)));
+    expect(keys).toEqual(R.HEUKWOL_V4_CHAPTERS.map(c => c.key).filter(k => keys.includes(k)));
     expect(data).not.toHaveProperty('report');
     rows.clear(); llm = () => null;
     const v2 = await (await start({}, { ...body, requestId: 'heukwol-v2-partial' })).json();
@@ -594,7 +617,7 @@ describe('3판 라우트·플래그', () => {
   test('계산 블록이 빠져도 27장을 채우고 빠진 근거를 본문에서 밝힌다', async () => {
     const data = await (await start(ON)).json();
     const boom = () => { throw new Error('INJECTED'); };
-    rows.get(`owner:${data.id}`).metadata.analysis = A.buildHeukwolV3Analysis(CUSTOMER, 2027, undefined, { calculators: { luckInteractions: boom, sihuaLandings: boom } });
+    rows.get(`owner:${data.id}`).metadata.analysis = A.buildHeukwolV3Analysis(CUSTOMER, 2027, undefined, { calculators: { luckInteractions: boom, sihuaLandings: boom }, temperament: true });
     expect(currentAnalysis().unavailable.map(u => u.block).sort()).toEqual(['monthsV3', 'riskScan10', 'sajuDaeun', 'ziweiDecade']);
     const done = await drive(ON, data.id);
     expect(done.status).toBe('completed');
@@ -628,5 +651,214 @@ describe('3판 라우트·플래그', () => {
       expect(c.scene && c.strategyPlan.doNow && c.checkpoints.length === 3).toBeTruthy();
       if (evidence.missing.length) expect(c.interpretation).toMatch(/빠/);
     }
+  });
+});
+
+// 2026-12-15 consultation-voice 2.3: 4판(deliveryPlanVersion 4) — 판결 → 타고난 성향 → 약점과 처방 → 영역·대운·월, 면책 교정, 실천표.
+describe('4판 (흑월 직접 상담)', () => {
+  const v4a = () => A.buildHeukwolV3Analysis(CUSTOMER, 2027, NOW, { temperament: true });
+  const v4Key = key => R.HEUKWOL_V4_CHAPTERS.find(c => c.key === key);
+  const gen4 = (a, ch, value, opts = {}, previous = []) => gen(a, ch, value, { deliveryPlanVersion: 4, ...opts }, previous);
+
+  test('27장을 유지하고 3판 2~4장만 성향 둘·약점과 처방으로 바꾼다. 3판 장 목록은 그대로다', () => {
+    expect(R.HEUKWOL_V4_CHAPTERS).toHaveLength(27);
+    expect(R.HEUKWOL_V4_CHAPTERS.slice(0, 4).map(c => [c.key, c.part])).toEqual([['verdict', 'verdict'], ['temperament-saju', 'temperament'], ['temperament-ziwei', 'temperament'], ['weakness', 'weakness']]);
+    expect(R.HEUKWOL_V4_CHAPTERS.slice(4).map(c => c.key)).toEqual(R.HEUKWOL_V3_CHAPTERS.slice(4).map(c => c.key));
+    expect(R.HEUKWOL_V3_CHAPTERS.slice(1, 4).map(c => c.key)).toEqual(['natal-saju', 'natal-ziwei', 'cross-weakness']);
+    expect(R.HEUKWOL_NEW_SESSION_PLAN_VERSION).toBe(4);
+  });
+
+  test('성향 블록은 엔진 사실만 담고, 3판 분석·근거에는 붙지 않는다', () => {
+    const a = v4a(), b = analysis();
+    expect(a.temperament.saju).toMatchObject({ dayMaster: '辛金', dayMasterKo: '신금', monthBranch: '午', gyeokguk: '편관격', strength: '신약', leading: ['관성'], useful: ['토', '금'] });
+    expect(a.temperament.saju.traits[0]).toMatchObject({ god: '편관', family: '관성' });
+    expect(a.temperament.ziwei).toMatchObject({ bodyPalace: '부부궁', lifePalace: { mainStars: ['무곡(왕)', '천부(묘)'] } });
+    expect(b).not.toHaveProperty('temperament');
+    expect(A.buildHeukwolV3EvidenceItems(a).filter(i => !/temperament/.test(i.kind))).toEqual(A.buildHeukwolV3EvidenceItems(b));
+    expect(R.heukwolV3ChapterEvidence(a, v4Key('temperament-saju')).items.map(i => i.label)).toEqual(expect.arrayContaining(['일간 신금(辛金)', '편관격 신약', '십성 관성']));
+  });
+
+  test('4판 프롬프트는 유보를 유도하던 줄 없이 장별 분량을 주고, 3판 프롬프트는 3판 머리말 그대로다', () => {
+    const a = v4a();
+    const p = R.heukwolV3Prompt(a, v4Key('temperament-saju'), QUESTION, [], '', { version: 4 });
+    expect(p.startsWith(R.HEUKWOL_V4_PROMPT_PREFIX)).toBe(true);
+    expect(p).toContain('이 장의 분량: 본문 2,600~3,200자. interpretation은 문단 8개, 한 문단에 네다섯 문장(240~300자).');
+    expect(p).toContain('1) 일간과 태어난 계절이 만든 바탕 기질 / 2) ');
+    expect(p).toContain('"interpretation":["첫 문단","둘째 문단","…"]');
+    for (const line of ['반드시 조건으로 말한다', '가능성을 구분한다', '확률이 아니다', '진단이 아니다']) expect(p).not.toContain(line);
+    expect(p).not.toContain('등급 사실(혼동 금지)');
+    expect(R.heukwolV3Prompt(a, v4Key('weakness'), QUESTION, [], '', { version: 4 })).toContain('"practice":{"improvements"');
+    const p3 = R.heukwolV3Prompt(analysis(), byKey('natal-saju'), QUESTION);
+    expect(p3.startsWith(R.HEUKWOL_V3_PROMPT_PREFIX)).toBe(true);
+    expect(p3).not.toContain('이 장의 분량');
+  });
+
+  // 분량은 글자 목표가 아니라 문단 수로 건다(3판 3차 실호출 31,880자, 진로 지도는 minItems를 정확히 그 수만큼 썼다).
+  test('4판 본문은 장마다 정한 문단 수를 공급자 스키마로 걸고, 3판과 마지막 시도에는 스키마를 싣지 않는다', async () => {
+    const a = v4a();
+    const anchorOf = ch => (ch.month ? R.heukwolV3MonthAnchor(a, ch.month) : null);
+    const planned = R.HEUKWOL_V4_CHAPTERS.map(ch => R.heukwolV4Paragraphs(ch, anchorOf(ch)).length);
+    // 문단을 평균 200자로만 써도 상세에서 약속한 약 5만 자에 닿는다(경고·장면·작전·점검 칸은 장당 약 820자로 추정).
+    expect(planned.reduce((n, x) => n + x, 0) * 200 + 27 * 820).toBeGreaterThanOrEqual(48000);
+    for (const ch of R.HEUKWOL_V4_CHAPTERS) {
+      const calls = [];
+      await R.generateHeukwolChapterV3({}, a, ch, QUESTION, [], async (_e, prompt, options) => { calls.push({ prompt, options }); return { ok: false }; }, { deliveryPlanVersion: 4 }).catch(() => {});
+      expect(calls).toHaveLength(1);
+      const { prompt, options: { responseSchema: s } } = calls[0];
+      const plan = R.heukwolV4Paragraphs(ch, anchorOf(ch));
+      expect(fusionGeminiSchemaIssues(s)).toEqual([]);
+      expect(s.propertyOrdering.slice(0, 6)).toEqual(['warning', 'interpretation', 'scene', 'strategy', 'checkpoints', 'evidenceIds']);
+      expect(s.properties.interpretation.minItems).toBe(plan.length);
+      expect(prompt).toContain(`문단 ${plan.length}개`);
+      expect(prompt).toContain(plan.at(-1));
+      const ids = R.heukwolV3ChapterEvidence(a, ch).items.map(i => i.id);
+      expect(s.properties.evidenceIds).toMatchObject({ minItems: 2, items: { enum: ids } });
+      expect(Object.keys(s.properties.practice?.properties || {})).toEqual(ch.practice ? [ch.practice] : []);
+      const text = JSON.stringify(s);
+      expect(text).not.toContain('maxItems');
+      expect([...text.matchAll(/"minItems":(\d+)/g)].reduce((n, m) => n + Number(m[1]), 0)).toBeLessThanOrEqual(31);
+    }
+    expect(R.heukwolV4Paragraphs(v4Key('month-6'), anchorOf(v4Key('month-6')))).toHaveLength(5);
+    expect(R.heukwolV4Paragraphs(v4Key('month-3'), anchorOf(v4Key('month-3')))).toHaveLength(4);
+    const seen = [];
+    const capture = async (_e, _p, options) => { seen.push(options); return { ok: false }; };
+    await R.generateHeukwolChapterV3({}, a, v4Key('love'), QUESTION, [], capture, { deliveryPlanVersion: 4, finalAttempt: true }).catch(() => {});
+    await R.generateHeukwolChapterV3({}, analysis(), byKey('love'), QUESTION, [], capture, {}).catch(() => {});
+    expect(seen).toHaveLength(2);
+    for (const options of seen) expect(options).not.toHaveProperty('responseSchema');
+  });
+
+  test('공급자가 스키마를 400으로 거절하면 같은 시도에서 개수 제약을 뺀 스키마로 한 번만 다시 부르고, 다른 실패는 다시 부르지 않는다', async () => {
+    const a = v4a(), ch = v4Key('weakness'), g = goodFor(a, ch);
+    const run = async reply => { const calls = []; const out = await R.generateHeukwolChapterV3({}, a, ch, QUESTION, [], async (_e, prompt, options) => { calls.push({ prompt, schema: options.responseSchema }); return reply(calls.length); }, { deliveryPlanVersion: 4 }).catch(e => e); return { calls, out }; };
+    const ok = await run(n => (n === 1 ? { ok: false, status: 400, providerCode: 'GEMINI_INVALID_REQUEST' } : { ok: true, text: JSON.stringify(g) }));
+    expect(ok.calls).toHaveLength(2);
+    expect(ok.calls[1].prompt).toBe(ok.calls[0].prompt);
+    expect(JSON.stringify(ok.calls[0].schema)).toMatch(/minItems.*enum/);
+    expect(JSON.stringify(ok.calls[1].schema)).not.toMatch(/minItems|enum/);
+    expect(ok.calls[1].schema.required).toEqual(ok.calls[0].schema.required);
+    expect(ok.calls[1].schema.properties.practice.properties.improvements.items.required).toEqual(['label', 'help', 'why']);
+    expect(ok.out.key).toBe('weakness');
+    const twice = await run(() => ({ ok: false, status: 400 }));
+    expect(twice.calls).toHaveLength(2);
+    expect(twice.out.heukwolTransient).toBe(true);
+    for (const status of [429, 503, null]) expect((await run(() => ({ ok: false, status }))).calls).toHaveLength(1);
+  });
+
+  // 3판 3차 실호출은 27장 중 25장이 첫 초안에서 거절됐다. 본문이 길어진 4판은 고칠 수 있는 어긋남을 다시 부르기 전에 고친다(원칙 17).
+  test('첫 초안의 고칠 수 있는 어긋남은 고쳐서 받고, 고칠 수 없는 이슈가 남으면 그 이슈로 다시 쓰게 한다. 3판은 종전대로 거절한다', async () => {
+    const a = v4a(), STOCK = '흐름을 타면 좋아요. 균형을 잡아요. 차근차근 가요. 한 걸음씩 가요.';
+    const g = goodFor(a, v4Key('month-4')), g3 = goodFor(analysis(), byKey('month-4'));
+    expect(await issueOf(gen(analysis(), byKey('month-4'), { ...g3, interpretation: `${g3.interpretation} ${STOCK}` }))).toBe('HEUKWOL_V3_STOCK_PHRASES');
+    const r = await gen4(a, v4Key('month-4'), { ...g, interpretation: `${g.interpretation} ${STOCK}` });
+    expect(r.corrections).toEqual(expect.arrayContaining(['stock-trim', 'strict-local-fix']));
+    expect(r.content).not.toContain('한 걸음씩 가요');
+    // 26장 '언제': 달의 무게를 범위로 말해도 그 달들을 말한 것으로 본다. 빠졌으면 할 일 칸에 붙여 받는다.
+    const qa = v4Key('question-answer'), q = goodFor(a, qa), noWhen = { ...q, strategy: { ...q.strategy, doNow: '역할과 정산 날짜를 한 장에 적어.' } };
+    const ranged = await gen4(a, qa, { ...noWhen, interpretation: `${q.interpretation} 확정할 일은 2~5월에 마치고, 6월부터 9월까지는 넓히지 않으면 도움이 돼요.` });
+    expect(ranged.corrections || []).not.toContain('answer-when');
+    expect((await gen4(a, qa, noWhen)).strategyPlan.doNow).toContain('6~9월에는 새로 벌이지 마');
+    const l = goodFor(a, v4Key('love')), short = V.splitHeukwolSentences(l.interpretation).slice(0, 5).join(' ');
+    expect(await issueOf(gen4(a, v4Key('love'), { ...l, interpretation: `${short} ${STOCK}` }))).toBe('HEUKWOL_CHAPTER_SHORT');
+  });
+
+  // 명반 장이 길어져 별 두 개를 잇는 문장이 잦다. 교정이 '재백궁의 염정'을 '명궁의 염정'으로 바꾸면 사실이 뒤집힌다.
+  test('다른 궁의 별과 이어 말한 문장은 별·궁 어긋남으로 보지 않고, 자리를 틀리게 말한 문장은 그대로 잡는다', () => {
+    const a = v4a(), bad = s => V.heukwolStarPalaceMismatches(s, a).map(b => [b.palace, b.to]);
+    for (const s of ['명궁의 무곡이 재백궁의 염정과 만나면 돈 앞에서 더 단단해져요.', '천량이 관록궁의 자미를 돕는 모양이에요.']) expect(bad(s)).toEqual([]);
+    expect(bad('무곡이 전택궁에서 돈을 쥐고 있어요.')).toEqual([['전택궁', '명궁']]);
+    expect(bad('무곡이 재백궁의 탐랑과 만나요.')).toContainEqual(['재백궁', '명궁']);
+  });
+
+  test('4판은 같은 장소 장면을 한 번만 다시 쓰게 하고 둘째 시도부터 받는다. 스마트폰은 마트가 아니다', async () => {
+    const a = v4a(), ch = v4Key('love'), g = goodFor(a, ch);
+    const previous = [1, 2].map(i => ({ key: `seen-${i}`, title: `앞 장 ${i}`, content: '', scene: `스마트폰을 보던 당신이 은행 창구 ${i}번 앞에 서 있어요.`, strategyPlan: {} }));
+    const draft = { ...g, scene: g.scene.replace(/오후 [^.]*?에서 당신이/, '오후 은행에서 당신이') };
+    expect(await issueOf(gen4(a, ch, draft, {}, previous))).toBe('HEUKWOL_V3_SCENE_REPEAT');
+    expect((await gen4(a, ch, draft, { relaxed: true }, previous)).scene).toContain('은행');
+    expect(await issueOf(gen(analysis(), byKey('love'), { ...goodFor(analysis(), byKey('love')), scene: draft.scene }, { relaxed: true }, previous))).toBe('HEUKWOL_V3_SCENE_REPEAT');
+    expect(V.heukwolScenePlaces('스마트폰 화면을 넘기다가 마트 계산대에 서요.')).toEqual(['마트']);
+    expect(await gen4(a, ch, { ...g, scene: `${g.scene} 스마트폰이 울려요.` }, {}, previous)).toMatchObject({ key: 'love' });
+  });
+
+  // 3판 앵커의 구간 끝은 다음 구간의 첫날이라 "음력 4월(6월 1일~6월 5일)"이 근거 이름·화면 달력(~4일)과 하루 어긋났고, '유월(流月)'은 6월로 읽혔다.
+  test('4판 월 장은 음력 구간과 숨 돌릴 때를 그날까지로 적어 근거 이름과 맞추고, 유월이라는 말을 쓰지 않는다', async () => {
+    const a = v4a(), month3 = v4Key('month-3'), g = goodFor(a, month3);
+    const ask = key => R.heukwolV3Prompt(a, v4Key(key), QUESTION, [], '', { version: 4 });
+    expect(ask('month-6')).toContain('"lunarSplit":[{"label":"음력 4월","period":"6월 1일~4일"},{"label":"음력 5월","period":"6월 5일~30일"}],"breather":{"period":"6월 1일~4일"}');
+    for (const ch of R.HEUKWOL_V4_CHAPTERS.filter(c => c.month)) expect(ask(ch.key)).not.toContain('유월');
+    const fixed = await gen4(a, month3, { ...g, interpretation: g.interpretation.replace(/ 음력[^.]*따로 봐야 해요\./, '') });
+    expect(fixed.content).toContain('음력 1월(3월 1일~7일)과 음력 2월(3월 8일~31일)은 별과 궁이 서로 달라서 따로 봐야 해요.');
+    expect(R.heukwolV3Prompt(analysis(), byKey('month-6'), QUESTION)).toContain('{"label":"음력 4월","from":"6월 1일","to":"6월 5일"}');
+  });
+
+  test('문단 배열은 한 글로 묶되 문단 경계를 남기고, 문자열로 와도 받는다', async () => {
+    const a = v4a(), ch = v4Key('love'), g = goodFor(a, ch);
+    const s = V.splitHeukwolSentences(g.interpretation), size = Math.ceil(s.length / 5);
+    const paragraphs = Array.from({ length: 5 }, (_, i) => s.slice(i * size, (i + 1) * size).join(' '));
+    const asArray = await gen4(a, ch, { ...g, interpretation: paragraphs }), asText = await gen4(a, ch, g);
+    expect(asArray.interpretation.split('\n\n')).toHaveLength(5);
+    expect(asArray.interpretation.replace(/\n\n/g, ' ')).toBe(asText.interpretation);
+    expect(asArray.content).toContain(asArray.interpretation);
+    // 첫 두 문장이 모두 지워진 문단은 앞 문단에 붙고, 남은 문장은 빠지지 않는다.
+    expect(R.restoreHeukwolV4Paragraphs('가나다라마바 하나예요. 남은 문장이에요. 끝 문단이에요.', ['가나다라마바 하나예요.', '지워진 첫 문장이에요. 지워진 둘째 문장이에요. 남은 문장이에요.', '끝 문단이에요.']))
+      .toBe('가나다라마바 하나예요. 남은 문장이에요.\n\n끝 문단이에요.');
+    expect(await issueOf(gen4(a, ch, { ...g, interpretation: [] }))).toBe('HEUKWOL_CHAPTER_INVALID');
+  });
+
+  // 공용 question-fit 블록(18개 서비스 공유)은 질문 장에 '한계 한 문장'을 쓰라고 붙는다. 4판 질문 장(1·26·27)에서는 그 절만 빠져야 한다.
+  test('4판 질문 장 프롬프트는 공용 질문 블록의 한계 문장 지시를 빼고, 유형 체크리스트·데이터 블록과 3판 프롬프트는 그대로 둔다', () => {
+    const a = v4a();
+    const questionKeys = R.HEUKWOL_V4_CHAPTERS.filter(c => c.question).map(c => c.key);
+    expect(questionKeys).toEqual(['verdict', 'question-answer', 'action-plan']);
+    for (const q of [QUESTION, '올해 만나는 사람과 결혼까지 생각해도 될까요?', '모아 둔 돈으로 작은 가게를 계약해도 될까요?', '요즘 왜 이렇게 되는 일이 없을까요?', '강아지 이름을 무엇으로 지을까요?', '건강이 걱정되는데 무엇부터 할까요?']) {
+      for (const key of questionKeys) {
+        const p = R.heukwolV3Prompt(a, v4Key(key), q, [], '', { version: 4 });
+        expect(p).not.toMatch(/한계/u);
+        expect(p).toContain('[질문 유형 체크리스트]');
+        expect(p).toContain('<QUESTION_FIT_DATA>');
+        expect(p).toContain('판단을 바꿀 신호 순서로 연결한다');
+      }
+      // 3판은 공용 블록을 글자 그대로 쓴다(진행 중인 3판 세션 불변).
+      expect(R.heukwolV3Prompt(analysis(), byKey('verdict'), q)).toContain('한계 한 문장으로 연결한다');
+    }
+  });
+
+  test('흑월 경고에 조건 표지를 요구하지 않고, 면책·유보 문장은 다시 쓰게 하지 않고 지운다(의료 안전 문장은 결과 전체에서 한 번)', async () => {
+    const a = v4a(), ch = v4Key('health'), g = goodFor(a, ch);
+    const flat = { ...g, warning: '너는 쉬는 법을 잊은 사람이야. 올해 질액궁이 그걸 짚어. 잠부터 지켜.' };
+    expect(await issueOf(gen(a, byKey('health'), { ...goodFor(analysis(), byKey('health')), warning: flat.warning }))).toBe('HEUKWOL_V3_WARNING_SHAPE');
+    const hedged = { ...flat, interpretation: `${g.interpretation} 사주는 참고용일 뿐이에요. 등급은 살펴볼 순서이지 사고가 날 확률이 아니에요. 이 해석은 의학적 진단을 대신하지 않아요.` };
+    const r = await gen4(a, ch, hedged);
+    expect(r.warning).toBe(flat.warning);
+    expect(r.interpretation).not.toMatch(/참고용|확률이 아니|살펴볼 순서/);
+    expect(r.interpretation).toContain('의학적 진단을 대신하지 않아요');
+    expect(r.corrections).toContain('hedge-scrub');
+    expect(r.content).toContain(r.interpretation);
+    const again = await gen4(a, v4Key('work'), { ...goodFor(a, v4Key('work')), interpretation: `${goodFor(a, v4Key('work')).interpretation} 이 해석은 의학적 진단을 대신하지 않아요.` }, {}, [r]);
+    expect(again.interpretation).not.toContain('의학적 진단');
+  });
+
+  test('약점과 처방 장은 약점→도움 행동 표를 싣고, 빠지면 엄격 시도에서 다시 쓰게 하며 마지막엔 엔진 조절법으로 채운다', async () => {
+    const a = v4a(), ch = v4Key('weakness'), g = goodFor(a, ch);
+    const r = await gen4(a, ch, { ...g, practice: { improvements: [{ label: '책임을 혼자 짐', help: '이렇게 하면 도움이 돼요: 맡은 일 셋 중 하나 넘기기', why: '관성이 발달해요' }, { label: '서두르는 결정', help: '큰 결정은 하루 묵히기', why: '화 기운이 강해요' }] } });
+    expect(r.practice.actionPlan).toEqual([{ period: '책임을 혼자 짐', action: '맡은 일 셋 중 하나 넘기기', why: '관성이 발달해요' }, { period: '서두르는 결정', action: '큰 결정은 하루 묵히기', why: '화 기운이 강해요' }]);
+    expect(r.content).toContain('책임을 혼자 짐 — 맡은 일 셋 중 하나 넘기기');
+    const bare = { ...g }; delete bare.practice;
+    expect(await issueOf(gen4(a, ch, bare))).toBe('HEUKWOL_V4_PRACTICE');
+    const filled = await gen4(a, ch, bare, { finalAttempt: true });
+    expect(filled.practice.actionPlan.map(row => row.period)).toEqual(['편관이 지나칠 때', '식신이 지나칠 때', '편재가 지나칠 때'].slice(0, filled.practice.actionPlan.length));
+  });
+
+  test('1년 작전표는 1~12월 한 줄씩이고, 시기 칸은 엔진 등급으로 고정하며 빠진 달은 그 달 장의 할 일로 채운다', async () => {
+    const a = v4a(), ch = v4Key('action-plan'), g = goodFor(a, ch);
+    const months = R.HEUKWOL_V4_CHAPTERS.filter(c => c.month).map(c => ({ key: c.key, strategyPlan: { doNow: `${c.month}월 장부를 닫아. 둘째 문장.` }, content: '' }));
+    const rows = g.practice.actionPlan.filter(row => row.period !== '7월').map(row => (row.period === '6월' ? { ...row, period: '6월 · 연애 위험' } : row));
+    const r = await gen4(a, ch, { ...g, practice: { actionPlan: rows } }, { relaxed: true }, months);
+    expect(r.practice.actionPlan).toHaveLength(12);
+    const june = (a.monthsV3.find(m => m.month === 6).mainAlerts[0]);
+    expect(r.practice.actionPlan[5].period).toBe(`6월 · ${june.domainTitle} ${june.grade}`);
+    expect(r.practice.actionPlan[6].action).toBe('7월 장부를 닫아.');
+    expect(await issueOf(gen4(a, ch, { ...g, practice: { actionPlan: rows.slice(0, 5) } }, {}, months))).toBe('HEUKWOL_V4_PRACTICE');
   });
 });

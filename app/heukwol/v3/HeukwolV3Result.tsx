@@ -1,15 +1,16 @@
 'use client';
-// 흑월 3판(deliveryPlanVersion 3) 저장본 전용 화면. 저장된 원본만 그린다 — 요청·결제·차감·생성을 하지 않는다.
+// 흑월 3판·4판(deliveryPlanVersion 3·4) 저장본 화면. 4판은 실천표와 AI 생성 한 줄만 다르다. 저장된 원본만 그린다 — 요청·결제·차감·생성을 하지 않는다.
 // 2판·1판은 ../HeukwolResult 의 이전 화면이 그대로 그린다(구매 결과 보존).
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import ChapterReaderDock from '@/components/fortune/reader/ChapterReaderDock';
 import RemedyCaseCards from '@/components/fortune/remedy/RemedyCaseCards';
+import ActionPlanBlock from '@/components/fortune/ActionPlanBlock';
 import { readDestinyProfileAccountId } from '@/app/_lib/profile-card-storage';
 import type { HeukwolV3Analysis, HeukwolV3Chapter, HeukwolV3Report } from '../types';
 import { blackMoonAvatar, readingParagraphs, voices } from '../reading-art';
 import {
-  PART_LABELS, STRATEGY_CELLS, chapterMonth, chapterPart, cleanTerms, decadeTimeline, heatmapRows, monthEvidenceCards, monthHeader, relationLabels, verdictModel,
+  HEUKWOL_AI_LINE, PART_LABELS, PRACTICE_LABELS, STRATEGY_CELLS, chapterMonth, isHeukwolV4Report, chapterPart, cleanTerms, decadeTimeline, heatmapRows, monthEvidenceCards, monthHeader, relationLabels, verdictModel,
   type MonthHeader,
 } from './model';
 import styles from './heukwol-v3.module.css';
@@ -69,6 +70,7 @@ export function HeukwolV3ChapterView({ chapter, total, analysis, checked, onChec
       <figcaption>흑월의 예고</figcaption>
     </figure>
     <section className={styles.voiceBlock}><Voice voice="yeoni" /><Passage text={chapter.interpretation} /></section>
+    {chapter.practice && <div className={styles.practice}><ActionPlanBlock data={chapter.practice} labels={PRACTICE_LABELS[chapter.key] || PRACTICE_LABELS.default} /></div>}
     {chapter.scene && <aside className={styles.scene}><h3>연이가 그려 본 장면</h3><Passage text={chapter.scene} /></aside>}
     <section className={styles.voiceBlock} data-voice="neo"><Voice voice="neo" />
       {plan ? <dl className={styles.plan}>{STRATEGY_CELLS.map(cell => plan[cell.key] ? <div key={cell.key} data-cell={cell.key}><dt>{cell.label}</dt><dd>{cleanTerms(plan[cell.key])}</dd></div> : null)}</dl> : <Passage text={chapter.strategy} />}
@@ -92,6 +94,7 @@ export function HeukwolV3Partial({ chapters, total }: { chapters: HeukwolV3Chapt
 
 export default function HeukwolV3Result({ report, isCurrent = () => true }: { report: HeukwolV3Report; isCurrent?: () => boolean }) {
   const a = report.analysis;
+  const v4 = isHeukwolV4Report(report);
   const verdict = useMemo(() => verdictModel(report), [report]);
   const heat = useMemo(() => heatmapRows(a), [a]);
   const decade = useMemo(() => decadeTimeline(a), [a]);
@@ -147,7 +150,7 @@ export default function HeukwolV3Result({ report, isCurrent = () => true }: { re
         <section><h2>10년 안에서 단단히 준비할 해</h2><ol>{verdict.years.map(x => <li key={x.year}><b>{x.year}년</b><span data-grade={x.grade}>{x.grade}</span><small>{x.areas.join('·')}{x.cross ? ' · 두 체계 교차' : ''}</small></li>)}</ol></section>
       </div>
       {verdict.timeline.length > 0 && <dl className={styles.luck}>{verdict.timeline.map(t => <div key={t.system}><dt>{t.system}</dt><dd>지금 {t.now}{t.next ? ` → 다음 ${t.next}` : ''}</dd></div>)}</dl>}
-      <p className={styles.footnote}>※ {cleanTerms(a.limitation)}</p>
+      <p className={styles.footnote}>{v4 ? HEUKWOL_AI_LINE : `※ ${cleanTerms(a.limitation)}`}</p>
     </header>
 
     <blockquote className={styles.question}><span>나의 상담 질문</span><p>{report.question}</p></blockquote>
@@ -208,8 +211,8 @@ export default function HeukwolV3Result({ report, isCurrent = () => true }: { re
         {card.breather && <p>{card.breather}</p>}
       </article>)}</div>
       <p className={styles.method}>{cleanTerms(a.method)}</p>
-      <p className={styles.method}>{cleanTerms(a.limitation)}</p>
-      {(a.uncertainty || []).map(line => <p key={line} className={styles.method}>{cleanTerms(line)}</p>)}
+      {!v4 && <p className={styles.method}>{cleanTerms(a.limitation)}</p>}
+      {!v4 && (a.uncertainty || []).map(line => <p key={line} className={styles.method}>{cleanTerms(line)}</p>)}
       <a href="/records/">내 보관함</a>
     </section>
 
