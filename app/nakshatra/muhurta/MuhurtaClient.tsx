@@ -253,6 +253,8 @@ export default function MuhurtaClient() {
           </div>
         )}
 
+        {birth && !report && <p className={styles.disclaimer}>{copy.muhurtaDisclaimer}</p>}
+
         {error && <p className={styles.error} role="alert">{error}</p>}
 
         {canRetry && paidRef.current && !report && (
@@ -264,7 +266,7 @@ export default function MuhurtaClient() {
         {report && (
           <>
             <p className={styles.headline}>
-              {copy.muhurtaHeadline(report.meta.purposeKo, report.meta.rangeStart, report.meta.rangeEnd, report.meta.bothGoodCount)}
+              {copy.muhurtaHeadline(report.meta.purposeKo, report.meta.rangeStart.replace(/-/g, "\u2011"), report.meta.rangeEnd.replace(/-/g, "\u2011"), report.meta.bothGoodCount)}
             </p>
 
             <h2 className={local.allTitle}>{copy.muhurtaBestTitle}</h2>
@@ -300,7 +302,6 @@ export default function MuhurtaClient() {
               ))}
             </ul>
 
-            <p className={styles.disclaimer}>{copy.muhurtaDisclaimer}</p>
           </>
         )}
       </div>

@@ -1629,6 +1629,16 @@
       '  <article class="tarot-reunion-summary-item"><h5>6) 지금은 잠시 내려둘 것</h5><p>' + escapeHtml(comprehensive.avoidNow || "감정 추궁") + '</p></article>' +
       '  <article class="tarot-reunion-summary-item"><h5>7) 등대가 남기는 한 문장</h5><p>' + escapeHtml(comprehensive.finalOneLineAdvice || r.summary.oneLineAdvice) + '</p></article>' +
       '</div>';
+    // 위 다섯 칸이 이미 말한 문단은 아래 칸에서 되풀이하지 않는다. 칸이 빠질 수 있어 번호도 떼어 낸다.
+    var shownSummary = {};
+    Array.prototype.forEach.call(summarySection.querySelectorAll(".tarot-reunion-summary-item"), function (item) {
+      var body = item.querySelector("p");
+      var heading = item.querySelector("h5");
+      var key = body ? body.textContent.trim() : "";
+      if (key && shownSummary[key]) { item.parentNode.removeChild(item); return; }
+      shownSummary[key] = true;
+      if (heading) heading.textContent = heading.textContent.replace(/^\d+\)\s*/, "");
+    });
     container.appendChild(summarySection);
 
     if (r.opening) {

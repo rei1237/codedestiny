@@ -1,5 +1,6 @@
 // 결정적 상담의 표본 조립. 각 render() 는 실제 렌더러를 부르고, 손님 화면에 나오는 글만 장으로 옮긴다.
 // 시각·난수에 흔들리지 않게 입력을 모두 고정한다.
+import { fileURLToPath } from 'node:url';
 import { buildIjikReading } from '../../lib/tarot/ijik-reading.mjs';
 import { buildCrystalSoulV3Reading } from '../../lib/tarot/crystal-soul-reading.mjs';
 import { buildFallbackInterpretation, buildNumerologyContext, normalizeCardInput } from '../../lib/tarot/numerology-tarot.mjs';
@@ -7,6 +8,7 @@ import { buildLegacyReadingPayload, interpretTarotReading } from '../../lib/taro
 import { getTarotCardByAnyId } from '../../lib/tarot/tarot-cards.mjs';
 import { buildAuraLetter } from '../../worker/yeoni-beauty/aura.js';
 import { buildSajuSectionHtml } from '../../worker/lib/saju-section/report.js';
+import { buildAstroCelebSynastry, buildAstroDirectSynastry } from '../../worker/lib/astro-section/synastry.js';
 
 const lines = (value) => String(value || '').split(/\n+/).map((line) => line.trim()).filter(Boolean);
 export const drawn = (spec) => spec.map(([id, orientation]) => {
@@ -122,13 +124,71 @@ function sukuyoCompat(part, { mine = 100, partner = 200 } = {}) {
   return { question: '이 사람과 나는 어떤 인연인가요?', chapters: htmlChapters(report[part], part === 'html' ? /^(?:판정 요약|인연 요약|핵심 구간|바로 쓸 관계 처방|주의 신호|누가 어느 자리에 서는가|관계 해설 14장|거리 수식자)/ : /^Section \d+/, '숙요 궁합') };
 }
 
+// 행성 황경만 고정한 가상 출생 하늘. 서버 Swiss 결과와 같은 모양이다.
+export const sky = (longitudes, ascendant) => ({ planets: Object.fromEntries(Object.entries({ Mercury: 200, Jupiter: 130, Saturn: 289, Uranus: 276, Neptune: 282, Pluto: 226, ...longitudes }).map(([name, longitude]) => [name, { longitude, retrograde: false }])), ascendant: { longitude: ascendant } });
+function astroSynastry(kind, { chart = sky({ Sun: 200.6, Moon: 148.9, Venus: 195.9, Mars: 74.2 }, 304), other = sky({ Sun: 355.8, Moon: 151.4, Venus: 338.2, Mars: 310.6 }, 62) } = {}) {
+  const report = kind === 'celeb'
+    ? buildAstroCelebSynastry({ chart, celebChart: other, celeb: { name: '뉴진스 하니', birth: '2004-10-06', hour: 12 } })
+    : buildAstroDirectSynastry({ chart, partnerChart: other, partner: { name: '민지', date: '1992-03-16', time: '09:10', gender: 'F', tzOffsetHours: 9, latitude: 35.2, longitude: 129, cityLabel: '부산' } });
+  const body = report.html.split('<div class="astro-syn-prompt-card"')[0];
+  return { question: '이 사람과 나는 어떤 하늘 아래 만났나요?', chapters: htmlChapters(body, /^(?:한눈에 보기|💕 연애 궁합|🤝 비즈니스 궁합|✨ 영적 궁합|📊 점수는|⚡ 두 하늘|🏠 서로의 방|⚖️ 빛과 그림자)/u, '두 하늘') };
+}
+
+// 확장자 없는 import 를 쓰는 워커 모듈은 번들해서 실제 코드를 그대로 부른다.
+let nakshatraModule;
+const nakshatra = () => (nakshatraModule ||= (async () => {
+  const { build } = await import('esbuild');
+  const out = await build({
+    stdin: { contents: "export { buildNakshatraMuhurta } from './worker/lib/nakshatra-muhurta.js'; export { assembleNakshatraCompat } from './worker/lib/nakshatra-compat.js'; export { getSukuyoByIndex } from './worker/lib/sukuyo-premium.js';", resolveDir: fileURLToPath(new URL('../../', import.meta.url)) },
+    bundle: true, format: 'esm', platform: 'node', write: false, logLevel: 'silent',
+  });
+  return import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].contents).toString('base64')}`);
+})());
+
+// 2027-03-01 부터 60일. 달은 하루 13.18° 씩 옮겨 간다(가상 하늘, 오늘 날짜와 무관).
+const muhurtaDays = (moon) => Array.from({ length: 60 }, (_, day) => {
+  const date = new Date(Date.UTC(2027, 2, 1 + day));
+  const moonLongitude = (moon + day * 13.18) % 360;
+  return { date: date.toISOString().slice(0, 10), weekdayIndex: date.getUTCDay(), moonLongitude, sukuyoIndex: (Math.floor(moonLongitude / (360 / 27)) + 14) % 27 };
+});
+async function muhurta({ purposeKey = 'marriage', myMansionIndex = 17, myNakIndex = 3, moon = 211 } = {}) {
+  const { buildNakshatraMuhurta } = await nakshatra();
+  const report = buildNakshatraMuhurta({ purposeKey, myMansionIndex, myNakIndex, days: muhurtaDays(moon) });
+  return {
+    question: '언제 날을 잡으면 좋을까요?',
+    chapters: [
+      { role: 'answer', title: '가장 좋은 날', paragraphs: report.best.map((day) => day.reason) },
+      ...(report.avoid.length ? [{ role: 'detail', title: '옮길 수 있으면 피할 날', paragraphs: report.avoid.map((day) => day.reason) }] : []),
+      ...report.sections.map((section) => ({ role: 'detail', title: section.title, paragraphs: [section.keyInsight, ...section.paragraphs] })),
+    ].filter((chapter) => chapter.paragraphs.length),
+  };
+}
+
+async function nakshatraCompat({ a = 47, b = 231, genderA = 'female', genderB = 'male' } = {}) {
+  const { assembleNakshatraCompat, getSukuyoByIndex } = await nakshatra();
+  const person = (moonLon, gender) => { const index = (Math.floor(moonLon / (360 / 27)) + 14) % 27; return { moonLon, gender, sukuyo: { ...getSukuyoByIndex(index), index } }; };
+  const { unified, india, dongyang } = assembleNakshatraCompat(person(a, genderA), person(b, genderB));
+  return {
+    question: '우리 두 사람은 어떤 인연인가요?',
+    chapters: [
+      { role: 'answer', title: unified.verdict, paragraphs: [unified.convergence, unified.divergence, `함께 이야기할 주제: ${unified.discussion.join(' · ')}`] },
+      { role: 'detail', title: '인도 — 아쉬타쿠타', paragraphs: [india.verdict, india.orientation, ...india.items.map((item) => `${item.label} ${item.note}`), ...india.doshas] },
+      { role: 'advice', title: '동양 — 숙요 격각', paragraphs: [`나 ${dongyang.roleActionGuide.meAction}`, `상대 ${dongyang.roleActionGuide.otherAction}`] },
+    ],
+  };
+}
+
 export const STATIC_VOICE_FAMILIES = Object.freeze({
+  'nakshatra-muhurta': { narrator: '윤달', render: muhurta },
+  'nakshatra-compat': { narrator: '윤달', render: nakshatraCompat },
   'tarot-ijik': { narrator: '연이', render: ijik },
   'tarot-crystal': { narrator: '연이', render: crystal },
   'tarot-numerology': { narrator: '연이', render: numerology },
   'tarot-reunion': { narrator: '연이', render: reunion },
   'yeoni-beauty': { narrator: '연이', render: aura },
   'ziwei-compat': { narrator: '무성', render: ziweiCompat },
+  'astro-synastry': { narrator: '윤달', render: (input) => astroSynastry('celeb', input) },
+  'astro-direct-synastry': { narrator: '윤달', render: (input) => astroSynastry('direct', input) },
   'sukuyo-compat': { narrator: '서한비', render: (input) => sukuyoCompat('html', input) },
   'sukuyo-precision': { narrator: '서한비', render: (input) => sukuyoCompat('precisionHtml', input) },
 });

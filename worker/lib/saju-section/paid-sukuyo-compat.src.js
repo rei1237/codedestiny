@@ -2137,7 +2137,7 @@ function syBuildSukuyoCompatReport(myIdx, myMansionName, tData, partnerGender, u
                 <article style="background:rgba(2,6,23,0.46);border:1px solid rgba(250,204,21,0.24);border-radius:12px;padding:11px;">
                   <div style="font-size:0.78rem;color:#fde68a;font-weight:900;margin-bottom:5px;">${syCanonicalEsc(enhanced.expertFinal.title)}</div>
                   <div style="font-size:1.35rem;color:#fef3c7;font-weight:900;line-height:1.2;margin-bottom:7px;">${syCanonicalEsc(enhanced.expertFinal.level)}</div>
-                  ${syBar(enhanced.expertFinal.score)}
+                  <div style="color:#fde68a;">${syBar(enhanced.expertFinal.score)}</div>
                   <div style="font-size:0.78rem;color:#e9d5ff;line-height:1.65;margin-top:7px;">${syCanonicalEsc(enhanced.expertFinal.riskNote)}</div>
                 </article>
                 <article style="background:rgba(2,6,23,0.42);border:1px solid rgba(216,180,254,0.22);border-radius:12px;padding:11px;font-size:0.82rem;color:#f5f3ff;line-height:1.78;">
@@ -2423,9 +2423,7 @@ function syBuildSukuyoCompatReport(myIdx, myMansionName, tData, partnerGender, u
           const compactBestCategory = (enhanced.relationshipCategoryReadings || []).slice().sort(function(a, b) { return b.score - a.score; })[0] || null;
           const compactWeakCategory = (enhanced.relationshipCategoryReadings || []).slice().sort(function(a, b) { return a.score - b.score; })[0] || null;
           const compactRiskItems = ((enhanced.relationshipRiskRoutines && enhanced.relationshipRiskRoutines.redFlags) || []).slice(0, 2);
-          const compactRecoveryItems = ((enhanced.relationshipRiskRoutines && enhanced.relationshipRiskRoutines.recoveryRoutine) || []).filter(function(_item, idx) {
-            return idx === 0 || idx === 2 || idx === 3;
-          });
+          const compactRecoveryItems = ((enhanced.relationshipRiskRoutines && enhanced.relationshipRiskRoutines.recoveryRoutine) || []);
           const compactScripts = ((enhanced.relationshipPrescriptions && enhanced.relationshipPrescriptions.scripts) || []).slice(0, 2);
           const compactAdvantages = (rel.advantages || []).slice(0, 2).map(function(a) {
             return '<article style="background:' + th.bg + ';border:1px solid ' + th.border + ';border-radius:11px;padding:11px 12px;">'
@@ -2467,7 +2465,7 @@ function syBuildSukuyoCompatReport(myIdx, myMansionName, tData, partnerGender, u
                 <article style="background:rgba(2,6,23,0.46);border:1px solid rgba(250,204,21,0.24);border-radius:12px;padding:11px;">
                   <div style="font-size:0.78rem;color:#fde68a;font-weight:900;margin-bottom:5px;">${syCanonicalEsc(enhanced.expertFinal.title)}</div>
                   <div style="font-size:1.28rem;color:#fef3c7;font-weight:900;line-height:1.25;margin-bottom:7px;">${syCanonicalEsc(enhanced.expertFinal.level)}</div>
-                  ${syBar(enhanced.expertFinal.score)}
+                  <div style="color:#fde68a;">${syBar(enhanced.expertFinal.score)}</div>
                 </article>
                 <article style="background:rgba(2,6,23,0.42);border:1px solid rgba(216,180,254,0.22);border-radius:12px;padding:11px;font-size:0.84rem;color:#f5f3ff;line-height:1.78;">
                   <p style="margin:0 0 7px;">${syCanonicalEsc(enhanced.expertFinal.core)}</p>
@@ -2492,7 +2490,7 @@ function syBuildSukuyoCompatReport(myIdx, myMansionName, tData, partnerGender, u
                     + '</article>';
                 }).join('')}
               </div>
-              <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">
+              <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
                 ${compactRecoveryItems.map(function(item) {
                   return '<article style="background:rgba(2,6,23,0.45);border:1px solid rgba(248,113,113,0.2);border-radius:10px;padding:9px;font-size:0.78rem;line-height:1.66;color:#fee2e2;">'
                     + '<strong style="display:block;color:#fecaca;margin-bottom:4px;">' + syCanonicalEsc(item.step) + '</strong>'

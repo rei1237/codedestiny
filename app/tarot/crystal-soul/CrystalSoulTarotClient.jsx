@@ -934,7 +934,8 @@ function ReadingResult({ gemType, reading, cards, onRetry, onHome, copy, locale 
               <div>
                 <span>{getPositionLabel(copy, card)}</span>
                 <h3>{card.card_name} · {card.direction}</h3>
-                <p lang="ko">{card.reading}</p>
+                {/* 카드 풀이와 한 줄은 위에서 펼친 카드가 이미 말한다. 원석 풀이가 없는 예전 결과에만 다시 싣는다. */}
+                {card.gem_reading ? null : <p lang="ko">{card.reading}</p>}
                 {card.gem_reading ? <p className="result-card__gem-reading" lang="ko">{card.gem_reading}</p> : null}
                 {card.gem_alignment ? (
                   <div className="result-card__gem-detail" lang="ko">
@@ -943,7 +944,7 @@ function ReadingResult({ gemType, reading, cards, onRetry, onHome, copy, locale 
                     <span>{card.gem_alignment}</span>
                   </div>
                 ) : null}
-                <b lang="ko">{card.one_line}</b>
+                {card.gem_reading ? null : <b lang="ko">{card.one_line}</b>}
               </div>
             </article>
           ))}
