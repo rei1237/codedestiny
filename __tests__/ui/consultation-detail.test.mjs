@@ -85,7 +85,7 @@ test('love-secret detail uses the copy deck headline, text-free hook art and onl
 
 // 5b(2026-12-15): 신년운세·인생의 책도 같은 템플릿이다. 제목은 카피 덱, 색은 담당 마스터의 세계, 대사는 짧게, 근거는 실제 상품 구성.
 const FLAGSHIP_5B={
- 'new-year':{headline:'2027년, 열두 달을 한 장씩 넘겨 봐요',theme:'neo-moon',readers:['neoNewYear'],review:'new-year',
+ 'new-year':{headline:'{targetYear}년, 열두 달을 한 장씩 넘겨 봐요',theme:'neo-moon',readers:['neoNewYear'],review:'new-year',
   // 받는 것·대사가 기대는 실제 구성: 월별 장과 연도 선택.
   grounds:[['worker/routes/new-year-ai.js','label: "1월~12월 월별 흐름"'],['app/new-year-ai-consultation/NewYearAiClient.tsx','[currentYear, currentYear + 1].map']]},
  'life-book':{headline:'일, 사랑, 돈. 내 인생을 한 권으로 읽어요',theme:'yun-moon',readers:['yunLifeBook'],review:'life-book',

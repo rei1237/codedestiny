@@ -36,6 +36,7 @@ import { isRetriableResultPollFailure, runAccessCheckWithTransientRetry } from "
 import { useAiProfileSeed } from "@/app/hooks/useAiProfileSeed";
 import { useTossConsultationCopy } from "@/app/_lib/toss-consultation-copy";
 import { PriceBadge } from "@/app/components/PriceBadge";
+import { defaultNewYearTargetYear, newYearCurrentYear } from "@/lib/fortune/new-year-target-year.mjs";
 import ProductJourneyLinks, { useProductView } from "@/app/components/ProductJourneyLinks";
 import { ExpertStickyCta } from "@/app/components/expert-consulting/ExpertConsultationFrame";
 import { toDisplayText } from "@/lib/llm-text";
@@ -398,7 +399,7 @@ const defaultForm = (): ConsultationForm => ({
   birthTime: "",
   birthTimeUnknown: false,
   calendarType: "solar",
-  targetYear: String(new Date().getFullYear() + 1),
+  targetYear: String(defaultNewYearTargetYear()),
   focusArea: "overall",
   question: "",
 });
@@ -2350,7 +2351,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
     "--nyai-accent-soft": seasonTheme.soft,
     "--nyai-accent-deep": seasonTheme.deep,
   } as CSSProperties;
-  const currentYear = new Date().getFullYear();
+  const currentYear = newYearCurrentYear();
 
   const selectTargetYear = useCallback((year: number) => {
     formTouchedRef.current = true;

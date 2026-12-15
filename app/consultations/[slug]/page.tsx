@@ -20,6 +20,8 @@ import entryStyles from '@/app/_entry/entry-webtoon.module.css';
 import ProductMasterStrip from '@/app/components/ProductMasterStrip';
 import {FLAGSHIP_DETAIL_PREMIUM_ENABLED,FLAGSHIP_PREMIUM_SLUGS} from '@/lib/flagship-premium/flags.mjs';
 import HookCarousel,{type HookSlide} from './HookCarousel';
+import TargetYear from './TargetYear';
+import {defaultNewYearTargetYear} from '@/lib/fortune/new-year-target-year.mjs';
 import '@/styles/fonts-serif.css';
 import styles from './story.module.css';
 import {keepDotRuns} from '@/app/components/keep-dot-runs';
@@ -96,7 +98,8 @@ export default async function ConsultationStory({params}:Props){
     {webtoon.panels.map(panel=><p key={panel.text}><strong>{panel.speaker}</strong> {panel.text}</p>)}
    </details>}
    <header className={styles.hookHead}>
-    <h1 id="detail-title">{detail?.headline||webtoon.title}</h1>
+    {/* {targetYear}(신년운세)는 시작 화면 기본 연도와 같은 함수로 채운다. 빌드 연도로 그리고 하이드레이션 뒤 다시 잰다. */}
+    <h1 id="detail-title">{detail?.headline?.includes('{targetYear}')?detail.headline.split('{targetYear}').map((part,index)=>index?<span key={index}><TargetYear initial={defaultNewYearTargetYear()}/>{part}</span>:part):detail?.headline||webtoon.title}</h1>
     <p className={styles.byline}>{detail?byline:`${service.name} · 서비스 이용 안내 웹툰`}</p>
     {!detail&&<p className={styles.lead}>{webtoon.summary}</p>}
     <a href="#detail-receive" className={styles.moreLink}>자세히 보기 <span aria-hidden="true">↓</span></a>
