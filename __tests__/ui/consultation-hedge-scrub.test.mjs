@@ -19,6 +19,22 @@ test('content sentences that only look like hedges are left alone', () => {
   }
 });
 
+test('hard-to-say sentences are hedges only when the reservation is the whole point', () => {
+  for (const sentence of ['이 질문은 명식만으로 단정하기 어려운 부분이 있어요.', '상대의 마음은 단정하기 어려워요.', '단정하기 어려워.', '재회 여부를 단정하기는 일러요.',
+    '아직 단정하기는 이릅니다.', '확정하기 어려운 영역입니다.', '결과를 장담하기는 조심스러워요.', '생시가 없어서 시주는 단정하기 어려워요.', '앞날은 예측하기 어려워요.', '하지만 결과를 단정하기는 어려워요.', '단정 짓기는 힘들어요.']) {
+    assert.deepEqual(classifyHedgeSentence(sentence), { kind: 'generic', category: 'hard-to-say' }, sentence);
+  }
+  // 성향·장면·행동이 실린 문장은 지우지 않는다.
+  for (const sentence of ['한마디로 단정하기 어려운 사람이에요.', '상대의 마음은 단정하기 어려워서 먼저 물어보는 편이 좋아요.', '너는 예측하기 어려운 상황에서 더 침착해져.',
+    '기분이 자주 바뀌어 주변에서 예측하기 어려워.', '속단하기 쉬운 성격이라 하루를 두고 답하면 도움이 돼요.', '일은 잘 풀리지만 이직 시점은 단정하기 어려워요.']) {
+    assert.equal(classifyHedgeSentence(sentence), null, sentence);
+  }
+  const out = scrubHedges('마음을 먼저 확인하고 움직이는 사람이에요. 상대의 마음은 단정하기 어려운 부분이에요. 그러니 오늘은 안부 한 줄만 보내 보세요.');
+  assert.equal(out.text, '마음을 먼저 확인하고 움직이는 사람이에요. 그러니 오늘은 안부 한 줄만 보내 보세요.');
+  // 그 문장에만 있던 엔진 사실은 지킨다.
+  assert.equal(scrubHedges('편재가 있다고 수입을 단정하기는 어려워요. 대신 지출을 하루에 한 번 적으면 도움이 돼요.').changed, false);
+});
+
 test('safety-line disclaimers are classified by topic, not as generic hedges', () => {
   assert.deepEqual(classifyHedgeSentence('의학적 진단이 아니므로 증상이 있으면 병원에 가세요.'), { kind: 'safety', category: 'medical' });
   assert.deepEqual(classifyHedgeSentence('당첨 예측값이 아닙니다.'), { kind: 'safety', category: 'gambling' });

@@ -239,10 +239,11 @@ describe("그룹 계획 V1/V2", () => {
   });
 
   // 2026-11-27 목표 분량 하향(5000~6500→4000~5500)으로 분량 줄만 의도적으로 바뀌었다.
+  // 2026-12-16 consultation-voice 2.4-0 의도 변경: 공통 레이어(추론 계약·페르소나·소단락·자미 맥락)의 면책·유보 지시를 걷어 내 모든 판의 해시를 다시 쟀다.
   test("V1 그룹 프롬프트는 분량 줄 외에는 고정이다(2026-11-27 기준 해시)", () => {
     const joined = LOVE_SECRET_AI_GROUPS_V1.map((group) => buildLoveSecretGroupPrompt(input, saju, group)
       + "\n#SYS\n" + buildLoveSecretGroupSystemPrompt("BASE", group, "P")).join("\n=====\n");
-    expect(createHash("sha256").update(joined).digest("hex")).toBe("b71ec9733a633e01c9f998bef29560c1fff454aba7827a0210260c7f23a6e170");
+    expect(createHash("sha256").update(joined).digest("hex")).toBe("b92aa6784f58949755caf826c6c649e1e87269fde03d2f2262c5a0843d2b324e");
   });
 
   test("V2 프롬프트: 관점·되풀이 금지가 붙고, 질문 인용은 core 첫 문장에서만 한다", () => {

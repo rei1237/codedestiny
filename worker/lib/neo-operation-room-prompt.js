@@ -1,5 +1,5 @@
 import {appendQuestionFit} from './question-fit.js';
-import { CHART_READING_VOICE } from './consultation-chart-reading.js';
+import { isChartReadingVoice } from './consultation-chart-reading.js';
 import { answerVoiceBlock } from "./consultation-answer-contract.js";
 import {CONSULTATION_COUNSEL_GUIDE} from '../../lib/fortune/consultation-counsel.mjs';
 import { dedupeTextList, salvageTruncatedJsonObject, trimToSentenceBoundary } from "../../lib/llm-text.js";
@@ -824,7 +824,7 @@ export function neoShinsalLines(ctx) {
     const block = buildShinsalFactsBlock({
       pillars: { year: pillars.year, month: pillars.month, day: pillars.day, hour: timeUnknown ? null : pillars.hour },
       timeUnknown,
-    }, { maxChars: NEO_SHINSAL_MAX_CHARS, hidePositionChars: true, familyReading: ctx.answerVoice === CHART_READING_VOICE });
+    }, { maxChars: NEO_SHINSAL_MAX_CHARS, hidePositionChars: true, familyReading: isChartReadingVoice(ctx.answerVoice) });
     return block ? block.split('\n') : [];
   } catch {
     return [];

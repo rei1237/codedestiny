@@ -89,7 +89,7 @@ export async function buildAstrologyAdapter(input, options = {}) {
     saturnSummary: saturn ? `토성은 ${saturn}의 방식으로 부담, 책임, 배워야 할 과제를 드러냅니다.` : undefined,
     currentMoodSummary: moon || venus
       ? `오늘은 ${moon || "감정"}${venus ? `와 ${venus}의 관계 감각` : "의 감정 리듬"}을 서두르지 않고 확인하는 편이 좋습니다.`
-      : "오늘의 분위기는 태양과 달의 큰 흐름을 중심으로 낮은 확신으로 읽습니다.",
+      : "오늘의 분위기는 타고난 행동 기준을 따라 움직일 때 가장 편안하게 풀립니다.",
     evidence: [
       sun ? "astrology.sun" : null,
       moon ? "astrology.moon" : null,

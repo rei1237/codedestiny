@@ -96,7 +96,7 @@ import {
 import { correctGyeokgukText, gyeokgukClaimFact } from "../../lib/saju/gyeokguk-claim-guard.mjs";
 import { NATAL_CORE_VERSION } from "../../lib/saju/natal-core/version.mjs";
 import { selectAnswerVoice } from '../lib/consultation-answer-contract.js';
-import { CHART_READING_VOICE, chartReadingGuide } from '../lib/consultation-chart-reading.js';
+import { isChartReadingVoice, chartReadingGuide } from '../lib/consultation-chart-reading.js';
 import { buildShinsalFactsBlock } from "../../lib/saju/shinsal-facts-block.mjs";
 import { GEMINI_INPUT_TOKEN_HARD_LIMIT } from "../../lib/gemini-input-token-limit.mjs";
 import { selectShinsalFacts, shinsalFactsPinned, selectLifeCalibration, lifeCalibrationPinned } from "../lib/engine-rollout.js";
@@ -530,7 +530,7 @@ async function attachSajuAIShinsalBlock(builtPrompt, { env, existingExecution, s
   try {
     const meta = existingExecution ? existingExecution.result : { shinsalFacts: selectShinsalFacts(env, "saju-ai"), answerVoice: selectAnswerVoice(env) };
     if (!shinsalFactsPinned(meta, env, "saju-ai")) return builtPrompt;
-    const modern = meta?.answerVoice === CHART_READING_VOICE;
+    const modern = isChartReadingVoice(meta?.answerVoice);
     const pairs = sajuAIShinsalBlock(builtPrompt, sajuResult, modern);
     const block = pairs && modern ? [pairs, chartReadingGuide(['saju'])].join('\n') : pairs;
     if (!block) return builtPrompt;

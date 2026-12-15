@@ -1,5 +1,7 @@
 /** @jest-environment node */
 // 2026-11-08 판 2 도입 뒤에도 판 1(값 없는 진행 중 상담)이 받는 프롬프트 바이트는 그대로여야 한다. 모킹 없이 실제 빌더를 해시한다.
+// 2026-12-16 consultation-voice 2.4-0 의도 변경: 공통 레이어(추론 계약·페르소나·소단락·자미 맥락)의 면책·유보 지시를 걷어 내 모든 판의 해시를 다시 쟀다.
+// 2026-12-16 consultation-voice 10·11항: 모든 마스터 페르소나와 공통 계약에 확신·신비로움·중복 금지 줄을 더해 해시를 다시 쟀다.
 import { __ziweiAiTestUtils as utils } from "../../worker/routes/ziwei-ai.js";
 const QUESTION = "올해 이직을 해도 될까요?";
 const fixtureChart = { palaces: [{ name: "명궁", mainStars: ["자미"], earthlyBranch: "자", brightness: { 자미: "묘" } }, { name: "부부궁", mainStars: ["태양"], earthlyBranch: "오" }], bodyPalace: "부부궁", fourTransformations: {}, yearlyLuck: { year: 2026 } };
@@ -10,10 +12,10 @@ it("V1 prompt bytes stay identical for in-flight sessions", async () => {
   const sha = text => createHash("sha256").update(String(text)).digest("hex");
   const hashes = Object.fromEntries(utils.SECTION_GROUP_SPECS.map(group => [group.id, sha(utils.buildSectionGroupPrompt(input, fixtureChart, group))]));
   expect({ ...hashes, meta: sha(utils.buildMetaPrompt(input, fixtureChart)), first: sha(utils.buildFirstPrompt(input, fixtureChart)), system: sha(utils.buildSystemPrompt()) }).toEqual({
-    foundation: "b8cedfac12cc52c579fa82ed75f12ae72d0191840d2cfa9f6e92b7cff4b56ab0", essence: "86e449b461df1e19cc9d23e4dd05e0789e36815ab9dd12a69c7c1f1a259cbcf8",
-    flow: "c11868c96633f9f592aeb3809ac8be49b08ebd131a87f382536385cd2bd244b8", achievement: "e1e791fc10706d55502f619747f3509cc7892cf01812a01b03631dfb082748de",
-    relation: "7c4d618c41e988fea31e94365d236db063ee59de2bb7254f45c325486f365278", closing: "e23dd58c38826f5fa9cd40269d12b91d62498b3fbd7a1898b84dd43113ce941a",
-    meta: "67577aeec413a75b56b5055b66e348e0cd3005e8c778cd2ba4d6e24e00f6cbba", first: "819dc8de559b7235314696cd9c8d3e5f86b28181eb1d4b150ec5a71e00c12e61",
+    foundation: "c570911b1382cff765b6b1c7268a9385aa22c3f6f80fa0088c87ce5de3609b10", essence: "7d23602628145421de2fb8b75379b79acf2cb0de747679571e26ccbc5db2d774",
+    flow: "fcd3f00477f0252e9710c5bf6ff0126f7608ce7d60facbf47c353d00f97b31d2", achievement: "3ebf8908c69fe49ebe9c520392a87938f216831e16f25053d2bd18e6380387f2",
+    relation: "46d416541cd0c58aa2234549b87460c9a79fb9a610e348e2e9f292b1ff9b71a5", closing: "ef9abc202c6fd49d60b388a9f2534f28231942b19e731c8c5fc681e8742ff49b",
+    meta: "a8643fd38ce695de84be6be2b2520228c355c1053c948140dfae9dad63025e80", first: "b4ba7dca9d21d2d8bc625332b6043540eb03d99db1589c2346d6565b594149fc",
     system: "c70722fd3ef7ef3cba887a48880eef255b989c12c408cc234cbd7a39f6bc0427",
   });
 });

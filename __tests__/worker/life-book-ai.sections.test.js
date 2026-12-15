@@ -611,6 +611,7 @@ describe("근거 경로 정규화(모든 판)", () => {
   });
 });
 
+// 2026-12-16 consultation-voice 2.4-0 의도 변경: 공통 레이어(추론 계약·페르소나·소단락·자미 맥락)의 면책·유보 지시를 걷어 내 모든 판의 해시를 다시 쟀다.
 test("판 1·2 프롬프트 바이트는 바뀌지 않는다(sha256 고정)", () => {
   const saju = calculateLifeBookAiSaju(birthInfo);
   const hashOf = ({ consultationType }, version) => {
@@ -619,9 +620,9 @@ test("판 1·2 프롬프트 바이트는 바뀌지 않는다(sha256 고정)", ()
     for (const section of buildSectionPlan(input, { version })) hash.update(buildSectionPrompt(input, pickSajuSlice(saju, section.evidenceRefs), section, "- 앞: 문장"));
     return hash.digest("hex");
   };
-  expect(hashOf(lifeFortuneInput, 1)).toBe("1b17be70daa352e82c8b79b2ca92f2ec1ba628a8cbbf99863292f020cb80d3f4");
-  expect(hashOf(lifeFortuneInput, 2)).toBe("00c5ef4bf5ab9a59179aea0d9b8b1caaff8f7e08df09028402f896a7dd18be5c");
-  expect(hashOf(lifeBookInput, 1)).toBe("08b293fa86449c64a5d8f902989d08ec851b18e0083e651a9e4af7777472c3f3");
+  expect(hashOf(lifeFortuneInput, 1)).toBe("b27b826a8d2e6e3fc157c5473a6c4841c34cd5267e2ec60b6667b7488dfceaab");
+  expect(hashOf(lifeFortuneInput, 2)).toBe("bdb8eb57ebac837e122e2add063a58630970243da5115d824c793a74348fa7f8");
+  expect(hashOf(lifeBookInput, 1)).toBe("53ec0d265e9e4d9bebc45378cece6e096ea8561784d8a39c9f792e76c2332e81");
 });
 
 test("현재 판(총운 V3·인생의 책 V2)은 장이 다루는 시기의 운 판정과 공통 전달 규칙을 싣는다", () => {

@@ -84,7 +84,7 @@ import { buildSajuGuests, kstDate } from "../../lib/fortune-tea-house/saju-guest
 import { CATEGORY_FOCUS, resolveQuestionCategory } from "../../lib/fortune-tea-house/saju-category.js";
 import { buildGuestPrompt } from "../../lib/fortune-tea-house/saju-guest-prompt.js";
 import { selectShinsalFacts, shinsalFactsPinned, selectRemedyFacts, remedyFactsPinned } from "../lib/engine-rollout.js";
-import { CHART_READING_VOICE } from '../lib/consultation-chart-reading.js';
+import { isChartReadingVoice } from '../lib/consultation-chart-reading.js';
 import { buildShinsalFactsBlock } from "../../lib/saju/shinsal-facts-block.mjs";
 import { computeRemedyCases, serializeRemedyForPrompt } from "../../lib/saju/remedy/index.mjs";
 import { workersAiInputTokenUpperBound, WORKERS_AI_INPUT_TOKEN_HARD_LIMIT } from "../../lib/workers-ai-input-token-limit.mjs";
@@ -4520,7 +4520,7 @@ async function generateFortuneTeaGroup(env, { request, fallback, group, consulta
   if (!(timeoutMs > 0)) return fail("BUDGET_EXHAUSTED");
 
   try {
-    let userPrompt = buildUserPrompt(request, fallback, attempt, qualityHint, group, { shinsalFacts: shinsalFacts === true, remedyCases, familyReading: answerVoice === CHART_READING_VOICE });
+    let userPrompt = buildUserPrompt(request, fallback, attempt, qualityHint, group, { shinsalFacts: shinsalFacts === true, remedyCases, familyReading: isChartReadingVoice(answerVoice) });
     const systemPrompt = appendAnswerVoice(buildSystemPrompt(consultationMode), answerVoice, { service:"fortune-tea-house", domains:[consultationMode], question:request.question, owner:"yeoniReading.intro (brief); yeoniReading.main (detail); actionPrescription (actions)", master: "yeoni" });
     const responseSchema = fortuneTeaGroupResponseSchema(group);
     const baseline = userPrompt;

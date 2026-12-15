@@ -59,9 +59,9 @@ test("페르소나는 출력 형식을 바꾸지 않고, 금지 이름·다른 �
   expect(personas.MUSUNG_PERSONA_KO).toMatch(/meta\.dayun, action_plan/u);
   expect(personas.MUSUNG_PERSONA_KO).toMatch(/성인 고객.*애칭.*연애적 친밀감/u);
   expect(personas.HANBI_PERSONA_KO).toMatch(/JSON 키와 점수 필드/u);
-  // 연이 캐논: 앞날 항목은 가능성으로, 금전·건강은 확정 예언 금지.
+  // 연이 캐논: 앞날 항목은 선이 보여 주는 방향을 분명히 짚고 행동으로 잇는다(2026-12-16). 금전·건강 확정 예언은 금지.
   expect(personas.YEONI_PERSONA_KO).toMatch(/■ 항목 구성과 순서/u);
-  expect(personas.YEONI_PERSONA_KO).toMatch(/결혼·인연, 건강·활력, 향후 변화.*가능성/u);
+  expect(personas.YEONI_PERSONA_KO).toMatch(/결혼·인연, 건강·활력, 향후 변화.*방향을 분명하게 짚고/u);
   expect(personas.YEONI_PERSONA_KO).toMatch(/재물 액수·건강·수명을 확정해 예언하지 않으며/u);
 });
 
@@ -142,7 +142,7 @@ test("질문 직답 계약: OFF 는 기존 그대로, ON 은 페르소나 뒤에
   const ON = { CONSULTATION_ANSWER_VOICE_V1: "true" };
   const off = await personas.appendExpertPersona({}, "yeoniLove", "BASE");
   const on = await personas.appendExpertPersona(ON, "yeoniLove", "BASE");
-  expect(on.startsWith(`${off}\n\n[질문 직답 상담 계약 answer-voice-v4]`)).toBe(true);
+  expect(on.startsWith(`${off}\n\n[질문 직답 상담 계약 answer-voice-v5]`)).toBe(true);
   expect(on).toContain("[조언 렌즈 — 연이]");
   expect(await personas.appendExpertPersona(ON, "yeoniLove", "BASE", { answerVoice: null })).toBe(off);
   const savedLegacy = await personas.appendExpertPersona(ON, "neoNewYear", "BASE", { answerVoice: "answer-voice-v1" });

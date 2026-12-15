@@ -819,8 +819,8 @@ describe('4판 (흑월 직접 상담)', () => {
         expect(p).toContain('<QUESTION_FIT_DATA>');
         expect(p).toContain('판단을 바꿀 신호 순서로 연결한다');
       }
-      // 3판은 공용 블록을 글자 그대로 쓴다(진행 중인 3판 세션 불변).
-      expect(R.heukwolV3Prompt(analysis(), byKey('verdict'), q)).toContain('한계 한 문장으로 연결한다');
+      // 공용 블록도 2.4-0(2026-12-16)에서 같은 문구로 정리했다. 3판은 공용 블록을 글자 그대로 쓴다.
+      expect(R.heukwolV3Prompt(analysis(), byKey('verdict'), q)).toContain('판단을 바꿀 신호 순서로 연결한다');
     }
   });
 

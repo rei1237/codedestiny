@@ -25,7 +25,9 @@ const prior = { consultationPlan: hashPlan, ...Object.fromEntries(systems.map((s
 
 describe("flag OFF: v2 prompts stay byte-identical", () => {
   // v3 작업 시작 전(2026-12-03, base a9baff06c3) 실측 기준값.
-  const BASELINE = { v2: "46f71936d6d0d2fb3e0df489d8e86e9d801ac876ff2137d8046d2f47c729e053", plan2: "a545cd1204694bffabf84ebc8669585d245449057be8945a8e1d4a7d02c3dfdf" };
+  // 2026-12-16 consultation-voice 2.4-0 의도 변경: 공통 레이어(추론 계약·페르소나·소단락·자미 맥락)의 면책·유보 지시를 걷어 내 모든 판의 해시를 다시 쟀다.
+  // 2026-12-16 consultation-voice 10·11항: 모든 마스터 페르소나와 공통 계약에 확신·신비로움·중복 금지 줄을 더해 해시를 다시 쟀다.
+  const BASELINE = { v2: "58e527c3682bcd3681a292ce3da601dcdf9bb889be50d07852b06cf28985a142", plan2: "5339ceb40063f0bb25337589667fc3c03e5f2394c85c0298f53675c13380db81" };
   it.each([["v2", v2], ["plan2", plan2]])("%s", (name, context) => {
     const hash = createHash("sha256");
     for (const group of allGroups(context)) {

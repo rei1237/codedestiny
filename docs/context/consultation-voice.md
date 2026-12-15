@@ -1,13 +1,13 @@
 ---
 status: active
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 # 상담 결과 목소리 정본 — "마스터 직접 상담"
 
 모든 유료·무료 상담 결과(LLM 생성과 고정 문구)를 이 문서에 맞춘다. 프롬프트·검증기·결과 화면·PDF를 고칠 때 먼저 읽는다.
 
-- 근거: 2026-12-15 사용자 요청 6건. 원문은 [인수인계 문서](../handoff/consultation-voice-overhaul-2026-12-15.md) "승인 상태" 절에 있다.
+- 근거: 2026-12-15 사용자 요청 6건과 2026-12-16 말투·분량 지시. 원문은 [인수인계 문서](../handoff/consultation-voice-overhaul-2026-12-15.md) "승인 상태" 절에 있다.
 - 상품별 현황과 고칠 줄: [0단계 인벤토리](consultation-voice-audit-2026-12-15.md).
 - 상품은 라운드마다 옮긴다. 진행 상태의 정본은 채점기 목록 `config/consultation-voice-manifest.json`이다.
 
@@ -34,11 +34,18 @@ updated: 2026-12-15
    성향을 분명히 말하는 문장은 단정이 아니다. 단정 차단기(감사 문서 8절)는 위 넷만 막도록 유지한다.
 8. **규칙 17.** 거부하지 않고 교정한다. 분량을 늘리면 수용 하한은 목표의 80% 이하로 두고, 출력 토큰은 상한 + 머리말 + thinking 이상으로 잡는다.
 9. **호환성.** 저장된 구매 결과는 원본 그대로 재열람한다. 장 구성이 바뀌는 상품은 버전 핀을 올리고 기존 판의 렌더 경로를 유지한다. 진행 중인 세션은 기존 판으로 끝낸다.
+10. **확신과 신비로움 (2026-12-16 사용자 지시).** 모든 마스터가 자기 말투 그대로, 이미 읽고 온 사람처럼 확신 있게 말하고 신비로운 분위기를 낸다.
+    - 신비로움은 엔진이 계산한 근거(기둥·별·궁·카드·손금)에서 끌어온 그림 한 장면에서 나온다. 모호한 말로 만들지 않는다.
+    - 그림 바로 뒤에 그 뜻을 쉬운 말로 잇는다. 독자는 모든 문장을 한 번에 알아들어야 한다.
+    - 예: "기미(己未) 일주는 한여름 볕을 오래 품은 밭이야. 그래서 너는 한번 마음에 들인 일을 쉽게 놓지 않아."
+11. **핵심을 한 번만 깊게.** 상담사가 마주 앉아 핵심을 짚어 주듯 쓴다. 장과 문단마다 새 근거나 새 장면을 보태고, 같은 해석·조언·위로는 장 안에서도 장 사이에서도 한 번만 둔다.
+12. **분량보다 품질.** 지금 분량이면 충분하다. 분량 목표를 더 올리지 않고, 고객에게 보이는 화면·상세·안내에서 글자 수를 약속하지 않는다. 프롬프트와 검증기의 내부 목표·하한은 규칙 8대로 둔다.
 
 ## 공통 장치 (1단계, 2026-12-15)
 
 | 장치 | 파일 | 쓰는 법 |
 |---|---|---|
+| 공통 프롬프트 말투 | `lib/fortune/consultation-counsel.mjs`(`lib/llm-client.ts`가 모든 상담 호출에 붙인다) · `worker/lib/consultation-answer-contract.js` `answer-voice-v5` · `worker/lib/fortune-reasoning-contract.js` · `worker/lib/expert-character-persona-text.js` "분위기" 줄 | 새 상담은 v5를 저장해 쓰고, 진행 중인 상담은 저장된 판(v1~v4)으로 끝난다. 조립된 지시문은 `__tests__/ui/consultation-shared-voice.test.mjs`가 본다. 자체 페르소나를 쓰는 상품은 자기 마스터의 근거에 맞는 그림을 자기 프롬프트에 한 줄로 더한다 |
 | 면책 교정 | `lib/consultation/hedge-scrub.mjs` | `createHedgeScrubber(options)` → `.scrub(text)` 또는 `.scrubList(paragraphs)`. 반환값은 `{ text \| items, changed, corrections }`다. 상품 연결은 2단계 라운드에서 한다 |
 | 약점 → 도움 판정 | `lib/consultation/weakness-help.mjs` | `weaknessFollowUp(paragraphs)` → `{ weakness, followed }`. 생성 뒤 보강과 채점기가 같은 판정을 쓴다. 참조 구현은 영냥이 `worker/yeongnyangi/fortune/counsel-help.ts`, 연이 운명 상담 `worker/lib/guardian-fortune-help.js`다 |
 | 실천 데이터 | `lib/consultation/action-plan.mjs` | `normalizeActionPlan({ actionPlan: [{period, action, why}], strengths: [{label, score, note?}], improvements: [{label, score, help?}] })` |

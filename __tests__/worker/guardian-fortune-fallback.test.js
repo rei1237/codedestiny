@@ -21,6 +21,30 @@ function hedgeSentences(result) {
 }
 
 describe("Guardian Fortune high-quality fallback", () => {
+  // 2026-12-16 consultation-voice 2.4-0: 끝난 문장을 명사 자리에 끼워 "…해집니다.이(가) 함께 놓여 있어", "사주은"이 나갔다.
+  it("never glues a particle onto a finished sentence or a wrong batchim", async () => {
+    const broken = /[.!?。](?=[가-힣])|[이을은]\((?:가|를|는)\)|(?:사주|타로|자미두수|인간관계|심리)은(?=\s)|(?:균형|기준|조건|일|행동)를(?=\s)|흐름의 흐름/u;
+    let checked = 0;
+    for (const category of ["saju", "ziwei", "vedic", "sukuyo", "astrology", "tarot"]) {
+      for (const topic of ["daily", "love", "money_work", "relationship", "mind", "decision"]) {
+        for (const mode of ["yeoni", "neo"]) {
+          const input = { ...guardianFortuneLlmInput, category, topic, mode };
+          const built = await buildGuardianFortuneContext(input, {});
+          const real = built.ok ? built.context : makeGuardianFortuneContext({ topic, mode, category, systems: [category] });
+          for (const context of [real, { ...real, integratedInsight: {} }]) {
+            const result = buildFallbackGuardianFortuneResult({ input, context });
+            const texts = [...RESULT_TEXT_FIELDS.map((field) => result[field]), ...result.evidenceLines, result.premiumCta.reason];
+            for (const value of texts) expect(value).not.toMatch(broken);
+            checked += 1;
+          }
+        }
+      }
+    }
+    expect(checked).toBe(144);
+    const two = buildContextDrivenGuardianFallback({ input: guardianFortuneLlmInput, context: makeGuardianFortuneContext({ systems: ["saju", "tarot", "ziwei"] }) });
+    for (const value of [two.coreReading, two.innerState, ...two.evidenceLines]) expect(value).not.toMatch(broken);
+  }, 60_000);
+
   it("uses only the selected category evidence in a complete share-safe result", () => {
     const result = buildFallbackGuardianFortuneResult({ input: guardianFortuneLlmInput, context: makeGuardianFortuneContext(), reason: "provider_timeout" });
     expect(countGuardianFortuneVisibleTextLength(result)).toBeGreaterThanOrEqual(GUARDIAN_FORTUNE_RESULT_LENGTH.min);

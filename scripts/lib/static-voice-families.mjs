@@ -47,8 +47,11 @@ function crystal({ cards = drawn(FIVE), gem = 'amethyst' } = {}) {
 
 const NUMBER_CARDS = [{ id: 1 }, { id: 11 }, { id: 3, orientation: 'reversed' }, { id: 7, orientation: 'reversed' }, { id: 10 }];
 
-function numerology({ cards: picked = NUMBER_CARDS, topic = 'love', birthDate = '1992-04-17' } = {}) {
-  const context = buildNumerologyContext({ birthDate, topic });
+// 개인 일수는 로컬 달·날로 센다. 로컬 시각으로 만든 날이라 어느 시간대·어느 날 돌려도 같은 표본이 나온다.
+const SAMPLE_DAY = new Date(2026, 11, 16, 12);
+
+function numerology({ cards: picked = NUMBER_CARDS, topic = 'love', birthDate = '1992-04-17', now = SAMPLE_DAY } = {}) {
+  const context = buildNumerologyContext({ birthDate, topic, now });
   const cards = normalizeCardInput(picked, topic);
   const reading = buildFallbackInterpretation({ numerology: context, cards, topic, name: '지우', question: '이 사람과 계속 만나도 될까요?' });
   return {

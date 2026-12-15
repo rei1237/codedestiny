@@ -1,5 +1,6 @@
 /** @jest-environment node */
 // 2026-11-08 판 2 도입 뒤에도 판 1 심화 리포트가 받는 장 프롬프트 바이트는 그대로여야 한다. 판 2는 질문을 1장에서만 다룬다.
+// 2026-12-16 consultation-voice 10·11항: 모든 마스터 페르소나와 공통 계약에 확신·신비로움·중복 금지 줄을 더해 해시를 다시 쟀다.
 import { createHash } from "node:crypto";
 import { buildZiweiDeepChapterPrompt, ZIWEI_DEEP_CHAPTERS } from "../../worker/lib/ziwei-deep-report-prompt.mjs";
 
@@ -13,14 +14,14 @@ it("V1 deep chapter prompt bytes stay identical", () => {
   const hashes = Object.fromEntries(ZIWEI_DEEP_CHAPTERS.map((chapter) => [chapter.id, sha(buildZiweiDeepChapterPrompt(chart, birth, chapter, consultation, "ko"))]));
   hashes["overview:none"] = sha(buildZiweiDeepChapterPrompt(chart, birth, ZIWEI_DEEP_CHAPTERS[0], null, "ko"));
   expect(hashes).toEqual({
-    overview: "56804749061ed277fdd2a391adf309eb335ebdf76494f2edb9c8b12c990eadb2", ming: "612b1d745356694cf898a8b9bf942bfcff56632b1378481fbad6f31cfbfb34e1",
-    siblings: "de779e4ebe30a2897dbb29d1edcf31875553f7a0d0693aac7cd05b175cba73ba", spouse: "c9942d2b7f9e91a48370b434ee5b0df07f9f914fca062fcd6fdaf6cf9509a3f2",
-    children: "8f6de6cf3741689a0018e6ba7d613e9c380d190d909574b6ebf09b7bd09f9160", wealth: "4c4983dc01b7d7df9b330da0703c92fc0b715f9f7421435bf4869158f69c4430",
-    health: "142a6629e5fc8049650b466671cd7d54a3cc38e6a9f27dd71e537a1a2fb969a5", travel: "2b7d2bbda577375c47aeb88c6dcf95aecc4e5bfe89c97a273e9c8a49d7040421",
-    friends: "485997739b83880e6b5ddd49c823dc3eab5427db911eba5459deb2b6f1e4d680", career: "a4c0129464b05cbc81c5bcbe35c5c34ae037c45af1265edbe1af37f4877c13e3",
-    property: "5e7039bbeefcb9d2da8f6dfb76e231db79f369a84eeaba000cf6491ed13cbe7e", fortune: "01826b8b2db930790ad5129b284be7ec823789f2ff224b2a80386594e7f3632c",
-    parents: "1d8be4f4fa29ed6e04a37f7922cbcb776402da099bc68d0acce31215faf157e1", sihua: "579fe060d4476596b985a6f6c3d8a6bcd8928d3bab8cc24e1e11ae265a60af8d",
-    masterplan: "117a4dcb8ed165218a3951997b78df77ac202d2a0ef3e640ce02cf28c0165f3e", "overview:none": "20b854223f95b2b071ea5b6ecf8f9428baa4c90e5e8cecf64c5702f600b506a6",
+    overview: "cf9338afbd2016f29e272a6bfbb08519b3b9c5f987b5e0a68f2e646f84fc158a", ming: "184c16ae34df53f7a410b67bcb1d533ae9b6db37cf0869e64d324766705a03b8",
+    siblings: "84f75df3e3a667cdb6b11a6a9b86cbb9fa952eaf68b35ec3cf3d6ad32fe5fad5", spouse: "2042331e09cfbeff57e2b6d2fc7469b6672fa633d5f722e946551a98a55f0ae7",
+    children: "b3d54de24872033549350e5c7d343c001209a3837e6abe26d1ac1d660c95c687", wealth: "c76a76243451fd9a46a12eb8218e97066f0412c30ff3d1280a2eccbe6dc559f9",
+    health: "85a978b6f1f137ea5a9a27ffce3d5f85524385d2f330fdacff1dc6dc10014143", travel: "fd76067176c00e083583e0ac6c35478a54600e19e624835c2bbaebb5958162c6",
+    friends: "eaa75a6171f6063e91ccab3b79b8cb9db692c2d14e5398368814d94f818e6d5c", career: "8394a98ad79aea005d04ceda5c209edf62daa61ae2ffcfc823a17acc8358e537",
+    property: "b85aa2f40f89559082ee02b114f3d33322ee3e128388e383498ccd4b9d8444ff", fortune: "e59500a9a47d47217ee03d7d4d916d7c76b6630495e4e58abd93cd2cc88670bd",
+    parents: "248b48998fbcc9958eaa5248181bbfc8ac3fe228e791b2b5f618ef65309420d7", sihua: "cef47838b95faa4fc9c34890b748b48f0a679a8fa4f4205016bf5d5b5a00f2d7",
+    masterplan: "8158de131d481bfa0797c5225789a67a964fd84e48cf1004aab3a9ce6df90046", "overview:none": "15314c88c4298e53583835f8bc1c5387d97e360be940f2eceabcfa1f299a4171",
   });
 });
 

@@ -1,5 +1,5 @@
 import {appendQuestionFit} from './question-fit.js';
-import { CHART_READING_VOICE, chartReadingGuide } from './consultation-chart-reading.js';
+import { CHART_READING_VOICE, MASTER_VOICE, chartReadingGuide, isChartReadingVoice } from './consultation-chart-reading.js';
 // 질문 직답 상담 계약 + 마스터별 조언 렌즈(docs/engine-audit/34-answer-voice-and-release.md).
 // 순수 모듈: DB·CMS 의존 없음. 각 상품의 시스템 프롬프트(페르소나 포함) 뒤에 블록 하나로 붙인다.
 //
@@ -14,8 +14,8 @@ export const ANSWER_VOICE_FLAG = 'CONSULTATION_ANSWER_VOICE_V1';
 export const LEGACY_ANSWER_VOICE_VERSION = 'answer-voice-v1';
 const LIFE_ANSWER_VOICE_VERSION = 'answer-voice-v2';
 export const PLAIN_ANSWER_VOICE_VERSION = 'answer-voice-v3';
-export const ANSWER_VOICE_VERSION = CHART_READING_VOICE;
-const SUPPORTED_VERSIONS = [LEGACY_ANSWER_VOICE_VERSION, LIFE_ANSWER_VOICE_VERSION, PLAIN_ANSWER_VOICE_VERSION, ANSWER_VOICE_VERSION];
+export const ANSWER_VOICE_VERSION = MASTER_VOICE;
+const SUPPORTED_VERSIONS = [LEGACY_ANSWER_VOICE_VERSION, LIFE_ANSWER_VOICE_VERSION, PLAIN_ANSWER_VOICE_VERSION, CHART_READING_VOICE, ANSWER_VOICE_VERSION];
 
 /** 요청 시점 선택. 생성 스냅샷이 있는 상품은 이 값을 저장하고 재개 때 저장값을 쓴다. */
 export function selectAnswerVoice(env) {
@@ -136,6 +136,30 @@ const ADVICE_KO = Object.freeze({
 });
 const CONTEXT_RULE_KO = '- 답 다음에는 그 명반·카드 특징이 일상에서 어떻게 드러나는지 장면으로 풀고, 같은 성향이 힘이 될 때와 부담이 될 때를 가르는 조건을 설명한다. 강한 기운을 곧 결점으로, 없는 글자를 능력의 결여로 단정하지 않는다. 조언은 질문에 맞춰 선택의 이유를 밝히고, 매번 기록·연습·기한을 과제로 붙이지 않는다.';
 
+// answer-voice-v5: 결과 안 해명·면책을 없애고 성향 → 약점 → 도움 행동을 세운다. v1~v4 규칙은 글자 그대로 남는다.
+const MASTER_RULES_KO = Object.freeze({
+  4: '- 근거는 해당 해석 바로 뒤에 쉬운 말 한 문장으로 붙인다. 출생 시각이 없어 계산하지 못한 자리는 꺼내지 않는다. 빠진 값을 해명하지 말고 계산된 근거를 더 깊이 푼다.',
+  7: `${RULES_KO[7]} '후보'·'보류' 같은 내부 표현은 본문에 옮기지 않고, 근거가 있는 기운의 쓰임을 말한다.`,
+});
+const MASTER_RULES_EN = Object.freeze({
+  4: '- Put the evidence right after the interpretation it supports, as one plain sentence. Do not bring up placements that could not be calculated, and do not explain what is missing; go deeper into the calculated evidence instead.',
+  7: `${RULES_EN[7]} Never copy internal words such as "candidate" or "pending" into the reading; describe how the supported element works.`,
+});
+const MASTER_LINES_KO = [
+  '- 이 분야를 오래 본 전문가가 앞에 앉은 한 사람에게 말하듯 쓴다. 타고난 성향은 근거를 들어 분명하게 말한다. 약점을 짚은 뒤에는 이렇게 하면 도움이 된다고 실제 행동을 바로 잇는다.',
+  '- 결과에 "단정하지 않습니다", "참고일 뿐", "가능성일 뿐", "예측하지 않습니다" 같은 해명·면책·유보 문장을 쓰지 않는다. 이용 안내는 상담 전 화면에서 이미 했다.',
+  '- 사망·질병 예언, 의료·법률·투자 지시, 합격·수익 보장은 해명 없이 아예 쓰지 않는다.',
+  '- 목소리는 확신에 차고 신비롭다. 신비로움은 이 사람의 명식·별·카드에서 끌어온 그림 한 장면에서 나온다. 그 그림의 뜻을 바로 쉬운 말로 이어, 모든 문장을 한 번에 알아듣게 한다.',
+  '- 질문의 핵심을 깊게 풀고, 장과 문단마다 새 근거나 새 장면을 보탠다. 같은 뜻의 해석과 조언은 가장 어울리는 자리에 한 번만 둔다.',
+];
+const MASTER_LINES_EN = [
+  '- Write as a long-practised specialist speaking to the one person in front of you. State innate temperament plainly, with its evidence. After naming a weakness, go straight on to what helps: one real action.',
+  '- Do not write disclaimers or hedges in the result ("this is only for reference", "it is just a possibility", "this does not predict"). That notice was already given before the reading.',
+  '- Never foretell death or illness, give medical, legal or investment directives, or guarantee exam results or income. Leave these out without explaining why.',
+  '- Speak with certainty and a quiet sense of mystery. The mystery comes from one image drawn from this person\'s own chart, stars or cards; say what the image means in plain words right away, so every sentence is clear at first reading.',
+  '- Go deep on the heart of the question, and let each section and paragraph add new evidence or a new scene. Give each interpretation and each piece of advice once, where it fits best.',
+];
+
 function lensLines(key, korean, contextual) {
   const [name, empathy, scene, action] = LENSES[key][korean ? 'ko' : 'en'];
   return korean ? [
@@ -161,15 +185,19 @@ function lensLines(key, korean, contextual) {
 export function answerVoiceBlock(version, { master = 'neutral', locale = 'ko', service, scope, domains = [] } = {}) {
   if (!SUPPORTED_VERSIONS.includes(version)) return '';
   const korean = isKorean(locale);
-  const contextual = korean && version === ANSWER_VOICE_VERSION;
+  const contextual = korean && isChartReadingVoice(version);
   const rules = [...(korean ? RULES_KO : RULES_EN)];
   if (contextual) rules[3] = CONTEXT_RULE_KO;
+  if (version === MASTER_VOICE) {
+    for (const [index, line] of Object.entries(korean ? MASTER_RULES_KO : MASTER_RULES_EN)) rules[index] = line;
+    rules.push(...(korean ? MASTER_LINES_KO : MASTER_LINES_EN));
+  }
   if (version !== LEGACY_ANSWER_VOICE_VERSION) rules[0] = rules[0].replace(LEGACY_ANSWER_VOICE_VERSION, version);
   const block=[...rules, ...lensLines(answerLensKey(master), korean, contextual)].join('\n');
   if(version===LEGACY_ANSWER_VOICE_VERSION)return block;
   const purpose=scope || (service ? undefined : ['yeoni','yeoniLove','hanbi','hanbiLove'].includes(master)?'relationship':master==='neo'?'strategy':'life');
-  const editorial = consultationLifeEditorial({service,scope:purpose,locale,plainReading:version !== LIFE_ANSWER_VOICE_VERSION});
-  const guide = version === CHART_READING_VOICE ? chartReadingGuide(domains) : '';
+  const editorial = consultationLifeEditorial({service,scope:purpose,locale,plainReading:version !== LIFE_ANSWER_VOICE_VERSION,masterVoice:version === MASTER_VOICE});
+  const guide = isChartReadingVoice(version) ? chartReadingGuide(domains) : '';
   return [block, editorial, guide].filter(Boolean).join('\n\n');
 }
 

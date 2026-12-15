@@ -74,7 +74,7 @@
     "nakshatra-compat": {"status":"pending","round":"2.4-6"},
     "nakshatra-muhurta": {"status":"pending","round":"2.4-6"},
     "nakshatra-vvip-codex": {"status":"pending","round":"2.4-6"},
-    "neo-education-career": {"status":"enforced","narrator":"네오","samples":[{"type":"fixture","path":"lib/consultation/samples/neo-education.json"}]},
+    "neo-education-career": {"status":"enforced","narrator":"네오","helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/neo-education.json"}]},
     "neo-email-consultation": {"status":"excluded","reason":"사람이 직접 쓰는 메일 답변 — 생성 결과가 아님"},
     "neo-operation-room-consultation": {"status":"pending","round":"2.4-3"},
     "neville-meditation": {"status":"pending","round":"2.4-6"},

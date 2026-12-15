@@ -8,6 +8,13 @@ const reading = {
 };
 
 export const CHART_READING_VOICE = 'answer-voice-v4';
+// 2026-12-16 마스터 직접 상담(docs/context/consultation-voice.md). v4 의 차트 읽기 장치를 그대로 쓰고 말투 규칙만 바꾼다.
+export const MASTER_VOICE = 'answer-voice-v5';
+
+/** 차트 자리 근거·기간 주석·돌봄 화자를 쓰는 판인가. 저장된 v4 와 새 v5 가 함께 해당한다. */
+export function isChartReadingVoice(version) {
+  return version === CHART_READING_VOICE || version === MASTER_VOICE;
+}
 
 export function chartReadingGuide(domains = []) {
   return [...new Set(domains)].map(domain => reading[domain]).filter(Boolean).join('\n');

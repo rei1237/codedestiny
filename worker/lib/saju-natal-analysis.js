@@ -25,6 +25,6 @@ export function buildSajuNatalAnalysis(pillars = {}, { timeUnknown = false } = {
     limitation: "오행 수량의 최소값은 용신 판정이 아닙니다. 월령과 일간의 관계, 억부·조후를 함께 본 조건부 해석입니다." + jongNote + uncertainty,
     strength: (power ? (power.isStrong ? "억부 기준 신강: 일간을 돕는 기운이 강한 편" : "억부 기준 신약: 일간을 돕는 기운이 약한 편") : "일간 강약 미산출") + jongNote + uncertainty,
     usefulGod: (useful ? useful + " 기운을 공통 억부·조후 해석의 희용신 후보로 봅니다. 오행 수량이 가장 적다는 이유로 정한 용신은 아닙니다." : "희용신 후보를 산출하지 못했습니다.") + jongNote + uncertainty,
-    unfavorableGod: (caution ? caution + " 기운은 공통 억부·조후 해석에서 과도한 작용을 살필 기신 후보입니다. 손실이나 불운을 확정하는 뜻은 아닙니다." : "특정 기신 후보를 확정하지 않고 원국의 균형을 살핍니다.") + jongNote + uncertainty,
+    unfavorableGod: (caution ? caution + " 기운은 공통 억부·조후 해석에서 과도한 작용을 살필 기신 후보입니다. 이 기운이 몰리는 날에는 속도를 늦추고 할 일을 하나로 줄이면 도움이 됩니다." : "특정 기신 후보를 확정하지 않고 원국의 균형을 살핍니다.") + jongNote + uncertainty,
   };
 }
