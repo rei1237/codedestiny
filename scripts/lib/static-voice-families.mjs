@@ -7,6 +7,7 @@ import { buildLegacyReadingPayload, interpretTarotReading } from '../../lib/taro
 import { getTarotCardByAnyId } from '../../lib/tarot/tarot-cards.mjs';
 import { buildAuraLetter } from '../../worker/yeoni-beauty/aura.js';
 import { buildSajuSectionHtml } from '../../worker/lib/saju-section/report.js';
+import { buildAstroCelebSynastry, buildAstroDirectSynastry } from '../../worker/lib/astro-section/synastry.js';
 
 const lines = (value) => String(value || '').split(/\n+/).map((line) => line.trim()).filter(Boolean);
 export const drawn = (spec) => spec.map(([id, orientation]) => {
@@ -119,6 +120,16 @@ function sukuyoCompat(part, { mine = 100, partner = 200 } = {}) {
   return { question: '이 사람과 나는 어떤 인연인가요?', chapters: htmlChapters(report[part], part === 'html' ? /^(?:판정 요약|인연 요약|핵심 구간|바로 쓸 관계 처방|주의 신호|누가 어느 자리에 서는가|관계 해설 14장|거리 수식자)/ : /^Section \d+/, '숙요 궁합') };
 }
 
+// 행성 황경만 고정한 가상 출생 하늘. 서버 Swiss 결과와 같은 모양이다.
+export const sky = (longitudes, ascendant) => ({ planets: Object.fromEntries(Object.entries({ Mercury: 200, Jupiter: 130, Saturn: 289, Uranus: 276, Neptune: 282, Pluto: 226, ...longitudes }).map(([name, longitude]) => [name, { longitude, retrograde: false }])), ascendant: { longitude: ascendant } });
+function astroSynastry(kind, { chart = sky({ Sun: 200.6, Moon: 148.9, Venus: 195.9, Mars: 74.2 }, 304), other = sky({ Sun: 355.8, Moon: 151.4, Venus: 338.2, Mars: 310.6 }, 62) } = {}) {
+  const report = kind === 'celeb'
+    ? buildAstroCelebSynastry({ chart, celebChart: other, celeb: { name: '뉴진스 하니', birth: '2004-10-06', hour: 12 } })
+    : buildAstroDirectSynastry({ chart, partnerChart: other, partner: { name: '민지', date: '1992-03-16', time: '09:10', gender: 'F', tzOffsetHours: 9, latitude: 35.2, longitude: 129, cityLabel: '부산' } });
+  const body = report.html.split('<div class="astro-syn-prompt-card"')[0];
+  return { question: '이 사람과 나는 어떤 하늘 아래 만났나요?', chapters: htmlChapters(body, /^(?:한눈에 보기|💕 연애 궁합|🤝 비즈니스 궁합|✨ 영적 궁합|📊 점수는|⚡ 두 하늘|🏠 서로의 방|⚖️ 빛과 그림자)/u, '두 하늘') };
+}
+
 export const STATIC_VOICE_FAMILIES = Object.freeze({
   'tarot-ijik': { narrator: '연이', render: ijik },
   'tarot-crystal': { narrator: '연이', render: crystal },
@@ -126,6 +137,8 @@ export const STATIC_VOICE_FAMILIES = Object.freeze({
   'tarot-reunion': { narrator: '연이', render: reunion },
   'yeoni-beauty': { narrator: '연이', render: aura },
   'ziwei-compat': { narrator: '무성', render: ziweiCompat },
+  'astro-synastry': { narrator: '윤달', render: (input) => astroSynastry('celeb', input) },
+  'astro-direct-synastry': { narrator: '윤달', render: (input) => astroSynastry('direct', input) },
   'sukuyo-compat': { narrator: '서한비', render: (input) => sukuyoCompat('html', input) },
   'sukuyo-precision': { narrator: '서한비', render: (input) => sukuyoCompat('precisionHtml', input) },
 });

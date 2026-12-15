@@ -585,7 +585,7 @@ var SAJU_ENGINE_TEXT_TRANSLATIONS = {
     "se_26658_prop_label": "홍염살(일주",
     "se_27494_attr_aria_label": "' + _sajuVillainEscapeHtml(profile.comicAlias || profile.koreanName) + ' 실루엣",
     "se_28691_attr_aria_label": "기존 결제로 잠금 해제됨",
-    "se_5146_attr_aria_label": "진태양시 자동 변환 적용",
+    "se_5146_attr_aria_label": "지역 평균시 보정 적용",
     "se_6277_attr_placeholder": "예: 올해 이직을 앞둔 제 사주에서 잡아야 할 기회와 피해야 할 선택은 무엇인가요?",
     "se_7940_attr_title": "에너지 절약 모드. 내면 지향적, 신중함.",
     "se_7941_attr_title": "풀 가동 모드. 외향적, 열정적.",
@@ -1239,6 +1239,7 @@ function resolveCelebProfile(input) {
           var s = asp.base * w * tightness;
           score += s;
           rows.push({
+            mk: mk, ok: ok,
             pair: '내 ' + labels[mk] + ' × 상대 ' + labels[ok],
             asp: asp,
             weighted: s
@@ -1311,35 +1312,112 @@ function resolveCelebProfile(input) {
         .sort(function(a,b){ return Math.abs(b.weighted) - Math.abs(a.weighted); });
       return arr.length ? arr[0] : null;
     }
+    // 열두 방 이름. 프롬프트 payload 는 _syHouseTheme 을 그대로 쓴다.
+    var _syRooms = ['첫인상의 방','돈과 취향의 방','대화의 방','집의 방','연애의 방','일상의 방','짝의 방','비밀의 방','여행과 배움의 방','일과 명예의 방','친구의 방','꿈과 잠의 방'];
+    // 금성이 든 방 — 사랑이 자라는 자리.
+    var _syVenusRoom = [
+      '첫눈에 얼굴과 분위기로 마음을 빼앗는 자리예요. 만날 때마다 오늘 달라진 점을 알아봐 주세요.',
+      '맛있는 것, 좋은 물건, 함께 쓰는 돈에서 애정이 자라요. 작은 선물 하나가 긴 고백보다 깊이 남아요.',
+      '끝없이 이어지는 대화가 곧 사랑이에요. 짧은 안부 한 줄이 하루의 설렘을 만들어요.',
+      '같이 밥을 짓고 한 소파에 기대는 시간에 사랑이 깊어져요. 서로의 집이 가장 좋은 데이트 장소예요.',
+      '연애의 불꽃이 가장 화려하게 피는 자리예요. 놀고 웃고 춤추는 날마다 첫날처럼 설레요.',
+      '챙겨 주는 손길로 사랑을 말하는 자리예요. 약을 사다 주고 일정을 맞춰 주는 사소한 일이 가장 로맨틱해요.',
+      '서로를 짝으로 알아보는 자리예요. 나란히 서면 한 쌍으로 보이고, 약속을 맺고 싶은 마음도 빨리 자라요.',
+      '깊은 밤의 끌림이 켜지는 자리예요. 남에게 못 할 이야기를 나누며 사이가 단단해져요.',
+      '낯선 도시와 새로운 배움에서 사랑이 자라요. 함께 떠나는 여행마다 서로에게 다시 반해요.',
+      '서로의 꿈과 일을 존경하며 반하는 자리예요. 성취를 함께 축하하는 날이 가장 달콤해요.',
+      '친구처럼 편한 웃음에서 사랑이 시작돼요. 같은 모임과 같은 취미가 두 사람을 오래 묶어 줘요.',
+      '말보다 눈빛과 침묵으로 통하는 자리예요. 둘만 아는 조용한 시간이 사랑을 지켜 줘요.'
+    ];
+    // 태양이 든 방 — 함께 일할 때 빛나는 무대.
+    var _sySunRoom = [
+      '함께 일하면 앞에 나서는 힘이 살아나요. 첫 미팅과 발표를 같이 맡으세요.',
+      '함께 일하면 돈이 되는 감각이 살아나요. 예산과 가격 정하는 일을 같이 맡으세요.',
+      '함께 일하면 말과 글이 빨라져요. 기획과 소개 글을 같이 쓰세요.',
+      '함께 일하면 바탕을 다지는 힘이 나와요. 사람을 돌보고 공간을 꾸리는 일이 잘 맞아요.',
+      '함께 일하면 아이디어가 춤을 춰요. 만들고 보여 주는 일에서 손발이 맞아요.',
+      '함께 일하면 하루의 순서가 잡혀요. 할 일 목록을 나누고 끝낸 것을 같이 지우세요.',
+      '함께 일하면 정식 파트너가 돼요. 역할을 종이에 적고 이름을 나란히 올리세요.',
+      '함께 일하면 돈과 책임을 나누는 큰일까지 손을 대요. 정산 날짜와 몫을 처음에 적어 두세요.',
+      '함께 일하면 판이 넓어져요. 공부, 출판, 해외처럼 멀리 뻗는 일을 꺼내 보세요.',
+      '함께 일하면 이름이 알려져요. 목표와 마감일을 정하고 앞으로 나서는 일을 맡으세요.',
+      '함께 일하면 사람이 모여요. 소개하고 연결하는 일에서 가장 큰 힘이 나요.',
+      '함께 일하면 보이지 않는 곳에서 힘이 나요. 조사하고 다듬는 일을 조용히 함께 하세요.'
+    ];
+    // 태양 별자리 원소 짝. 열쇠는 [내 원소, 상대 원소].sort().join('-') 순서다.
+    var _syElementPair = {
+      '공기-공기': { light:'바람과 바람이 만났어요. 대화가 끊이지 않고, 같이 있으면 생각이 높이 날아올라요.', shadow:'말은 많은데 속마음은 뒤로 밀려요. 중요한 감정을 농담으로 넘기다 서운함이 쌓여요.', remedy:'일주일에 한 번은 휴대폰을 내려놓고 요즘 힘든 일 하나를 털어놓으면 도움이 돼요.' },
+      '공기-물': { light:'바람이 물결을 일으켜요. 한 사람은 생각을 열어 주고 한 사람은 마음을 열어 줘요.', shadow:'바람은 말로 풀고 물은 느낌으로 풀어요. 설명을 다 듣고도 위로받지 못한 쪽이 외로워져요.', remedy:'해결책보다 “그랬구나” 한마디를 먼저 건네면 도움이 돼요.' },
+      '공기-불': { light:'바람이 불꽃을 키워요. 한 사람이 떠올린 생각을 다른 한 사람이 바로 저질러서, 만나면 늘 새로운 일이 생겨요.', shadow:'불이 번지듯 계획이 커져 둘 다 지쳐요.', remedy:'새 일을 벌이기 전에 하던 일 하나를 먼저 끝내면 도움이 돼요.' },
+      '공기-흙': { light:'바람이 씨앗을 나르고 흙이 받아 키워요. 떠올리는 사람과 이루는 사람이 만났어요.', shadow:'바람은 새것을 찾고 흙은 확실한 것을 찾아요. 한쪽은 답답하고 한쪽은 불안해요.', remedy:'새로운 시도는 기한을 정해 작게 해 보면 도움이 돼요.' },
+      '물-물': { light:'두 강물이 만나 한 바다가 돼요. 말하지 않아도 서로의 기분을 알아채요.', shadow:'한 사람이 가라앉으면 함께 가라앉아 마음이 지쳐요.', remedy:'마음이 무거운 날에는 나란히 걷거나 집을 치우며 몸을 움직이면 도움이 돼요.' },
+      '물-불': { light:'물과 불이 만나 하얀 김이 피어올라요. 나에게 없는 온도라서 눈을 뗄 수 없어요.', shadow:'불은 곧바로 말하고 물은 속으로 앓아요. 센 말 한마디에 물이 식고 오해가 남아요.', remedy:'화가 난 날의 이야기는 하룻밤 자고 나서 꺼내면 도움이 돼요.' },
+      '물-흙': { light:'강물이 흙을 적셔 꽃을 피워요. 한 사람은 기댈 언덕이 되고 한 사람은 마음을 촉촉하게 적셔 줘요.', shadow:'흙이 무뚝뚝해지면 물은 사랑이 식었다고 오해해요.', remedy:'고마운 마음을 하루 한 번 말로 꺼내면 도움이 돼요.' },
+      '불-불': { light:'두 불꽃이 만나 밤하늘이 환해져요. 열정도 용기도 두 배가 돼요.', shadow:'둘 다 앞장서려 해서 주도권을 두고 부딪혀요.', remedy:'맡을 일을 반씩 나누고, 맡긴 일에는 참견하지 않으면 도움이 돼요.' },
+      '불-흙': { light:'불이 흙을 구워 단단한 그릇을 빚어요. 열정과 끈기가 만나 오래 남는 것을 만들어요.', shadow:'불은 벌써 뛰는데 흙은 아직 신발 끈을 매요. 빠른 쪽은 답답하고 느린 쪽은 압박을 느껴요.', remedy:'큰 결정은 하루 묵힌 뒤에 정하면 도움이 돼요.' },
+      '흙-흙': { light:'두 산이 나란히 서 있어요. 약속을 지키고 천천히 쌓아 올리는 사이예요.', shadow:'편한 길만 고르다 사이가 심심해지고, 둘 다 고집을 꺾지 않아요.', remedy:'한 달에 한 번은 처음 가 보는 곳을 고르면 도움이 돼요.' }
+    };
+    var _syWho = { me:{ sub:'내가', top:'나는', obj:'나를', poss:'내' }, you:{ sub:'상대가', top:'상대는', obj:'상대를', poss:'상대의' } };
+    // 행성 짝 읽기. x 는 앞 행성의 주인, y 는 뒤 행성의 주인. tag 는 각도표의 짧은 이름.
+    var _syPair = {
+      'Sun-Sun': { tag:['같은 박자','주인공이 둘'], soft:function(){ return '두 태양이 같은 박자로 떠올라요. 하고 싶은 것과 자랑스러워하는 것이 닮아, 함께 있으면 서로의 어깨가 펴져요.'; }, hard:function(){ return '두 태양이 한 하늘에서 자리를 다퉈요. 둘 다 주인공이라 작은 결정에서도 고집이 맞서요.'; }, help:'결정할 일을 나눠서 한 번씩 번갈아 정하면 도움이 돼요.' },
+      'Sun-Moon': { tag:['마음이 놓이는 빛','뜻과 기분의 엇갈림'], soft:function(x,y){ return x.poss+' 태양이 '+y.poss+' 달을 비춰요. '+x.sub+' 방향을 잡으면 '+y.top+' 마음을 놓고, '+y.sub+' 건네는 다정함이 '+x.obj+' 다시 빛나게 해요.'; }, hard:function(x,y){ return x.poss+' 태양과 '+y.poss+' 달이 등을 지고 떠 있어요. '+x.sub+' 뜻을 세우는 순간 '+y.top+' 마음이 밀려난 듯 서운해요.'; }, help:'결정을 꺼내기 전에 서로의 기분부터 한마디씩 나누면 도움이 돼요.' },
+      'Sun-Venus': { tag:['반하는 눈빛','빛에 가린 애정'], soft:function(x,y){ return x.poss+' 태양이 '+y.poss+' 금성을 환하게 비춰요. '+y.top+' '+x.poss+' 당당함에 반하고, '+x.top+' '+y.poss+' 애정 속에서 더 빛나요.'; }, hard:function(x,y){ return x.poss+' 태양이 너무 밝아 '+y.poss+' 금성이 빛을 잃어요. '+x.sub+' 앞장서 이끌수록 '+y.poss+' 마음에는 서운함이 남아요.'; }, help:'고마웠던 일을 하루에 하나씩 말로 남기면 도움이 돼요.' },
+      'Sun-Mars': { tag:['일이 붙는 불씨','자존심 대결'], soft:function(x,y){ return y.poss+' 화성이 '+x.poss+' 태양에 불을 붙여요. '+x.sub+' 마음먹은 일을 '+y.sub+' 바로 움직이게 만들어, 둘이 나서면 일이 빨라져요.'; }, hard:function(x,y){ return y.poss+' 화성이 '+x.poss+' 태양과 칼끝을 맞대요. 승부욕이 같은 자리에서 켜져 사소한 말도 갈등으로 번져요.'; }, help:'이기는 말 대신 원하는 것 한 가지만 부탁하면 도움이 돼요.' },
+      'Moon-Moon': { tag:['같은 물결','엇갈린 밤'], soft:function(){ return '두 달이 같은 물결로 차올라요. 말하지 않아도 기운 없는 날을 알아보고, 쉬는 방식까지 닮았어요.'; }, hard:function(){ return '두 달이 서로 다른 밤에 차올라요. 한 사람이 안기고 싶은 날 다른 한 사람은 혼자 있고 싶어, 서운함이 쌓여요.'; }, help:'위로가 필요한 날인지 혼자 쉴 날인지 먼저 말해 주면 도움이 돼요.' },
+      'Moon-Venus': { tag:['달콤한 손길','빗나간 애정'], soft:function(x,y){ return y.poss+' 금성이 '+x.poss+' 달을 어루만져요. '+y.poss+' 말투와 손길이 '+x.poss+' 마음에 곧장 닿아, 함께 있는 시간이 편안하고 달콤해요.'; }, hard:function(x,y){ return y.poss+' 금성이 '+x.poss+' 달을 비껴가요. '+y.top+' 사랑을 건넸는데, '+x.sub+' 바라던 모양이 아니라 서운함이 남아요.'; }, help:'받고 싶은 애정 표현을 한 가지씩 구체적으로 알려 주면 도움이 돼요.' },
+      'Moon-Mars': { tag:['든든한 방패','찌르는 한마디'], soft:function(x,y){ return y.poss+' 화성이 '+x.poss+' 달을 지켜요. '+x.sub+' 움츠러들 때 '+y.sub+' 먼저 나서고, 그 든든함에 '+x.poss+' 마음이 풀려요.'; }, hard:function(x,y){ return y.poss+' 화성이 '+x.poss+' 달을 찔러요. '+y.poss+' 짧고 센 한마디가 '+x.poss+' 마음에 오래 남아 불안을 키워요.'; }, help:'목소리가 높아지면 십 분만 떨어져 있다가 첫마디를 다시 고르면 도움이 돼요.' },
+      'Venus-Venus': { tag:['같은 취향','다른 꽃'], soft:function(){ return '두 금성이 같은 향기를 좋아해요. 먹는 것도 떠나는 곳도 선물 취향도 겹쳐, 만나는 날이 늘 즐거워요.'; }, hard:function(){ return '두 금성이 서로 다른 꽃을 골라요. 애정 표현도 돈 쓰는 기준도 달라, 작은 선물 하나에서 오해가 생겨요.'; }, help:'기념일과 데이트 비용의 기준을 함께 정해 두면 도움이 돼요.' },
+      'Venus-Mars': { tag:['타오르는 끌림','엇갈린 속도'], soft:function(x,y){ return y.poss+' 화성이 '+x.poss+' 금성 곁에서 타올라요. '+y.sub+' 먼저 다가서고 '+x.sub+' 매력으로 답하면서, 둘 사이에 금세 불이 붙어요.'; }, hard:function(x,y){ return y.poss+' 화성이 '+x.poss+' 금성을 스치며 불똥을 튀겨요. 끌리는 만큼 속도가 달라서, '+y.top+' 조급하고 '+x.top+' 한 걸음 물러나요.'; }, help:'만나는 횟수와 연락하는 시간을 미리 정하면 도움이 돼요.' },
+      'Mars-Mars': { tag:['같은 북소리','같은 문 앞'], soft:function(){ return '두 화성이 같은 북소리에 움직여요. 일을 벌이는 속도와 쉬는 때가 맞아, 함께 시작한 일에 힘이 붙어요.'; }, hard:function(){ return '두 화성이 같은 문 앞에서 부딪혀요. 화가 나는 순간도 화를 푸는 방식도 달라 다툼이 길어져요.'; }, help:'다툰 날에는 다시 이야기할 시간을 정해 두면 도움이 돼요.' }
+    };
+    var _syPlanetOrder = ['Sun','Moon','Venus','Mars'];
+    function _syPairOf(row){
+      var meFirst = _syPlanetOrder.indexOf(row.mk) <= _syPlanetOrder.indexOf(row.ok);
+      return { def:_syPair[(meFirst ? row.mk+'-'+row.ok : row.ok+'-'+row.mk)], x:meFirst ? _syWho.me : _syWho.you, y:meFirst ? _syWho.you : _syWho.me };
+    }
+    function _syPairTag(row){ return _syPairOf(row).def.tag[row.weighted > 0 ? 0 : 1]; }
+    function _syRoomLine(who, host, planet, house){ return who.poss+' '+planet+'은 '+host.poss+' '+house+'번째 방, '+_syRooms[house-1]+'에 들어 있어요. '; }
     function _syBuildNarrative(meta){
       var score = meta.score || 50;
       var rel;
-      if(score >= 85) rel = '조화형 인연 - 마음, 가치관, 행동 템포가 고르게 맞물리는 배치입니다.';
-      else if(score >= 70) rel = '함께 성장하는 인연 - 기본 궁합이 좋고, 갈등도 비교적 잘 풀리는 조합입니다.';
-      else if(score >= 55) rel = '역동형 인연 - 끌림도 크고 부딪힘도 있어, 관계를 운영하는 방식이 중요합니다.';
-      else if(score >= 40) rel = '조율이 필요한 인연 - 서로 맞추는 대화와 합의가 꼭 필요한 배치입니다.';
-      else rel = '과제가 많은 인연 - 경계 설정과 합의가 없으면 쉽게 지칠 수 있는 배치입니다.';
+      if(score >= 85) rel = '같은 별을 보는 인연 - 마음과 취향과 걸음이 한 방향으로 흘러요.';
+      else if(score >= 70) rel = '함께 자라는 인연 - 바탕이 단단하고, 다투어도 금세 제자리로 돌아와요.';
+      else if(score >= 55) rel = '불꽃이 튀는 인연 - 당기는 힘도 밀어내는 힘도 커서, 함께 있으면 심심할 틈이 없어요.';
+      else if(score >= 40) rel = '박자를 맞추는 인연 - 서로 다른 별 아래 태어났어요. 말로 맞춘 만큼 가까워져요.';
+      else rel = '숙제를 안은 인연 - 서로 다른 규칙을 들고 만났어요. 지킬 선을 먼저 정하면 도움이 돼요.';
 
-      var supportTxt = meta.support ? (meta.support.pair + ' ' + meta.support.asp.name) : '뚜렷한 조화각 없음';
-      var challengeTxt = meta.challenge ? (meta.challenge.pair + ' ' + meta.challenge.asp.name) : '뚜렷한 긴장각 없음';
-      var sunStage = meta.mySunHouse ? (meta.mySunHouse+'H('+_syHouseTheme(meta.mySunHouse)+')') : '-';
-      var moonStage = meta.myMoonHouse ? (meta.myMoonHouse+'H('+_syHouseTheme(meta.myMoonHouse)+')') : '-';
-      var venusStage = meta.myVenusHouse ? (meta.myVenusHouse+'H('+_syHouseTheme(meta.myVenusHouse)+')') : '-';
-      var h78Boost = (meta.overlayNorm != null && meta.overlayNorm > 0.14)
-        ? '7H/8H 투사가 강해 관계의 몰입도와 변환 강도가 큽니다.'
-        : (meta.overlayNorm != null && meta.overlayNorm < -0.08)
-          ? '12H/6H 압력이 커서 관계 피로를 관리하는 것이 핵심 과제입니다.'
-          : '7H/8H와 일상 하우스가 균형적이라 운영 역량이 성패를 가릅니다.';
+      var love = '두 하늘 사이에 저절로 이어지는 각도는 없어요. 함께 보낸 시간이 하나씩 별이 되어 두 사람만의 별자리를 만들어요.';
+      if(meta.support){ var s0 = _syPairOf(meta.support); love = s0.def.soft(s0.x, s0.y); }
+      // 상대의 태어난 시각을 모르면 상대의 방은 읽지 않고, 내 하늘에 들어온 상대의 별로 읽는다.
+      var venusHouse = meta.myVenusHouse || meta.theirVenusHouse, venusMine = !!meta.myVenusHouse;
+      if(venusHouse) love += ' ' + _syRoomLine(venusMine ? _syWho.me : _syWho.you, venusMine ? _syWho.you : _syWho.me, '금성', venusHouse) + _syVenusRoom[venusHouse-1];
 
-      var love = '연애에서는 '+supportTxt+'이 설렘을 키우고, '+challengeTxt+'이 다툼 포인트가 되기 쉽습니다. '
-        +'내 금성 '+venusStage+'과 달 '+moonStage+'의 감정 포인트를 먼저 맞추면 관계의 만족도가 안정적으로 올라갑니다.';
-      var busi = '협업에서는 내 태양 투사 하우스 '+sunStage+'가 메인 무대입니다. '
-        +'역할과 책임을 하우스 주제에 맞춰 나누면 성과는 안정되고 에너지 소모는 줄어듭니다.';
-      var spirit = '관계의 성장 포인트는 '+meta.myElem+'-'+meta.theirElem+' 조합에서 드러납니다. '+h78Boost+' '
-        +'점수 '+score+'/100 구간에서는 "감정 정리 루틴 + 갈등 복기 규칙"을 함께 만들어 가면 관계가 점차 안정됩니다.';
+      var sunHouse = meta.mySunHouse || meta.theirSunHouse, sunMine = !!meta.mySunHouse;
+      var busi = sunHouse
+        ? _syRoomLine(sunMine ? _syWho.me : _syWho.you, sunMine ? _syWho.you : _syWho.me, '태양', sunHouse) + _sySunRoom[sunHouse-1]
+        : '두 태양이 저마다의 자리에서 빛나요. 맡은 일을 나누어 각자 끝내고, 마지막에 합치세요.';
+
+      var spirit = meta.overlayNorm == null ? '' : (meta.overlayNorm > 0.14)
+        ? '서로의 하늘에서 사랑을 맡은 방에 별이 들어 있어요. 만날수록 깊이 빠져드는 인연이에요. '
+        : (meta.overlayNorm < -0.08)
+          ? '서로의 하늘에서 일하는 방과 쉬는 방에 별이 몰려 있어요. 오래 붙어 있으면 지치니, 일주일에 하루는 각자 보내면 도움이 돼요. '
+          : '사랑의 방과 생활의 방에 별이 고르게 나뉘어 있어요. 설레는 날도 평범한 날도 함께 보내는 인연이에요. ';
+      if(meta.challenge){ var c0 = _syPairOf(meta.challenge); spirit += c0.def.hard(c0.x, c0.y) + ' ' + c0.def.help; }
+      else spirit += '두 하늘 사이에 날을 세우는 각도가 없어요. 잔잔한 사이일수록 한 달에 한 번은 처음 해 보는 일을 함께 하세요.';
 
       return { relType: rel, loveDesc: love, busDesc: busi, spiritDesc: spirit };
     }
+    function _syScoreBasis(rows, best, worst){
+      var good = rows.filter(function(r){ return r.weighted > 0; }).length;
+      return '태양·달·금성·화성을 서로 겹치면 별의 짝이 열여섯 개 나와요. 두 사람은 그중 <b>'+rows.length+'쌍</b>이 각도를 맺었고, 끌어당기는 짝이 <b>'+good+'쌍</b>, 엇갈리는 짝이 <b>'+(rows.length-good)+'쌍</b>이에요. 여기에 서로의 방에 든 별을 더해 점수를 냈어요.<br>'
+        +'가장 강한 조화: '+best+'<br>가장 강한 긴장: '+worst;
+    }
+    function _syOverlayLines(list){
+      return list.filter(function(item){ return item[2]; }).map(function(item){ return item[0]+' → '+item[1]+' <b>'+item[2]+'번째 방</b> · '+_syRooms[item[2]-1]; }).join('<br>');
+    }
+    var _syOverlayTip = '방은 태어난 순간 동쪽 지평선에서 하나씩 열려요. 태양이 든 방은 함께 활약하는 무대이고, 금성이 든 방은 사랑이 자라는 자리예요.';
+    var _syOpening = '두 사람이 태어난 순간의 하늘을 한 장으로 겹쳤어요. 별빛이 모이는 곳과 엇갈리는 곳을 짚어 드릴게요.';
 
     function _astroHouseLabel(value) {
       var n = Number(value);
@@ -1506,20 +1584,7 @@ function resolveCelebProfile(input) {
                 /* ── 빛과 그림자 키워드 ── */
                 var myElem = _syElementOfSignIdx(sunIndex);
                 var theirElem = _syElementOfSignIdx(celebSunIdx);
-                var SHADOW = {
-                    '불-불': { light:'✧ 불꽃 같은 열정과 에너지가 증폭', shadow:'✦ 둘 다 리더 기질, 주도권 충돌 주의', remedy:'서로의 에너지를 경쟁이 아닌 창조로 승화시키세요' },
-                    '불-흙': { light:'✧ 열정+현실감각의 이상적 조합',    shadow:'✦ 속도 차이 — 불은 빠르고 흙은 느립니다', remedy:'페이스 조율: 행동 전 충분한 논의가 신뢰를 만듭니다' },
-                    '불-공기':{ light:'✧ 창의적 영감이 폭발하는 관계',   shadow:'✦ 감정보다 언어, 피상적 교류에 머물 수 있음', remedy:'진심을 담은 깊은 대화 시간을 의도적으로 만드세요' },
-                    '불-물': { light:'✧ 열정과 감성의 조화, 강렬한 끌림',shadow:'✦ 기질 충돌 — 불은 이성적, 물은 감성적', remedy:'감정 언어를 배우세요. 공감 표현을 늘릴수록 갈등이 부드럽게 풀립니다' },
-                    '흙-흙': { light:'✧ 안정·신뢰·현실적 성취의 최강 조합',shadow:'✦ 변화를 두려워해 정체될 수 있음',      remedy:'새로운 경험을 함께 도전하며 관계에 신선함을 부어주세요' },
-                    '흙-공기':{ light:'✧ 실행력과 아이디어의 완벽 균형', shadow:'✦ 가치관 차이, 물질 vs 이상',            remedy:'서로의 세계관을 존중하며 다름 속에서 시너지를 찾으세요' },
-                    '흙-물': { light:'✧ 포용과 안정의 따뜻한 울타리',    shadow:'✦ 물이 흙을 무겁게 만들 수 있음',       remedy:'감정을 실용적으로 표현하면 관계가 훨씬 원활해집니다' },
-                    '공기-공기':{ light:'✧ 지적 교류와 자유의 완벽 공명', shadow:'✦ 감정적 깊이 부족, 표면에 머물 수 있음', remedy:'서로의 취약함을 드러내는 용기가 진정한 연결을 만듭니다' },
-                    '공기-물': { light:'✧ 이성과 감성의 상호 보완',       shadow:'✦ 감정 표현 방식의 차이',               remedy:'공기는 더 많이 표현하고, 물은 더 많이 이해하는 연습이 필요합니다' },
-                    '물-물': { light:'✧ 영적·감정적 완벽 공명',           shadow:'✦ 감정 소용돌이에 빠질 수 있음',        remedy:'현실적 구조와 경계를 함께 만들어 감정을 조율하세요' }
-                };
-                var shadowKey = [myElem, theirElem].sort().join('-');
-                var shadowInfo = SHADOW[shadowKey] || { light:'✧ 두 에너지가 독특한 조화를 이룹니다', shadow:'✦ 서로의 다름을 이해하는 과정이 필요합니다', remedy:'공통 관심사를 늘리며 천천히 신뢰를 쌓아가세요' };
+                var shadowInfo = _syElementPair[[myElem, theirElem].sort().join('-')];
 
                 var hasExactTime = !!(celebRec && (celebRec.timeKnown === true || ((celebRec.hour != null && celebRec.minute != null) && (celebRec.hour !== 12 || celebRec.minute !== 0))));
                 var isUnknownTime = !hasExactTime;
@@ -1556,11 +1621,12 @@ function resolveCelebProfile(input) {
                   score: synScore,
                   support: topSupportRow,
                   challenge: topChallengeRow,
-                  mySunHouse: overlayMySunToTheir,
-                  myMoonHouse: overlayMyMoonToTheir,
-                  myVenusHouse: overlayMyVenusToTheir,
+                  mySunHouse: isUnknownTime ? null : overlayMySunToTheir,
+                  myVenusHouse: isUnknownTime ? null : overlayMyVenusToTheir,
+                  theirSunHouse: overlayTheirSunToMy,
+                  theirVenusHouse: overlayTheirVenusToMy,
                   overlayScore: overlayScore,
-                  overlayNorm: overlayNorm,
+                  overlayNorm: isUnknownTime ? null : overlayNorm,
                   myElem: myElem,
                   theirElem: theirElem
                 });
@@ -1587,31 +1653,31 @@ function resolveCelebProfile(input) {
                     mars: celebMSign
                   },
                   houseOverlay: {
-                    mySunInPartnerHouse: _astroHouseLabel(overlayMySunToTheir),
+                    mySunInPartnerHouse: isUnknownTime ? '' : _astroHouseLabel(overlayMySunToTheir),
                     partnerSunInMyHouse: _astroHouseLabel(overlayTheirSunToMy),
-                    myMoonInPartnerHouse: _astroHouseLabel(overlayMyMoonToTheir),
+                    myMoonInPartnerHouse: isUnknownTime ? '' : _astroHouseLabel(overlayMyMoonToTheir),
                     partnerMoonInMyHouse: _astroHouseLabel(overlayTheirMoonToMy),
-                    myVenusInPartnerHouse: _astroHouseLabel(overlayMyVenusToTheir),
+                    myVenusInPartnerHouse: isUnknownTime ? '' : _astroHouseLabel(overlayMyVenusToTheir),
                     partnerVenusInMyHouse: _astroHouseLabel(overlayTheirVenusToMy),
-                    myMarsInPartnerHouse: _astroHouseLabel(overlayMyMarsToTheir),
+                    myMarsInPartnerHouse: isUnknownTime ? '' : _astroHouseLabel(overlayMyMarsToTheir),
                     partnerMarsInMyHouse: _astroHouseLabel(overlayTheirMarsToMy)
                   },
                   accuracyNotes: [
-                    isUnknownTime ? '상대 출생시간 미상: 달·상승궁·하우스 해석은 보수적으로 읽어야 합니다.' : '상대 출생시간을 반영했습니다.',
+                    isUnknownTime ? '상대 출생시간이 알려지지 않아 정오 하늘로 계산했고, 상대의 하우스는 쓰지 않았습니다.' : '상대 출생시간을 반영했습니다.',
                     hasExactGeo ? '상대 출생도시 좌표를 반영했습니다.' : '상대 국적 기준 대표도시 좌표로 계산했습니다.'
                   ]
                 };
 
                 /* ── HTML 렌더 ── */
-                var html2 = '<div class="astro-neon-syn-wrap"><div class="astro-neon-syn-top"><div class="astro-neon-syn-title">🌌 셀럽 시나스트리 리포트</div><span class="astro-neon-syn-chip">별자리 궁합 모드</span></div><p class="astro-neon-mz-tip">점수는 전체 방향을 보는 안내표이고, 실제 핵심은 대화 템포와 감정 회복 방식입니다.</p>';
-                html2 += '<div class="astro-syn-quick"><div class="astro-syn-quick-title">Quick Read</div><ul><li><b>현재 관계 결:</b> '+relType+'</li><li><b>강점 각도:</b> '+bestSupport+'</li><li><b>보완 포인트:</b> '+bestChallenge+'</li></ul></div>';
+                var html2 = '<div class="astro-neon-syn-wrap"><div class="astro-neon-syn-top"><div class="astro-neon-syn-title">🌌 셀럽 시나스트리 리포트</div><span class="astro-neon-syn-chip">별자리 궁합 모드</span></div><p class="astro-neon-mz-tip">'+_syOpening+'</p>';
+                html2 += '<div class="astro-syn-quick"><div class="astro-syn-quick-title">한눈에 보기</div><ul><li><b>현재 관계 결:</b> '+relType+'</li><li><b>강점 각도:</b> '+bestSupport+'</li><li><b>보완 포인트:</b> '+bestChallenge+'</li></ul></div>';
 
                 /* 헤더 */
                 html2 += '<div class="astro-syn-header">'
                     +'<div class="astro-syn-name">' + flag + name + '</div>'
                     +'<div class="astro-syn-pill">'+ celebSunSign + ' ☀</div>'
                   +'<div class="astro-syn-meta">'+geoMetaText+'</div>'
-                    + (isUnknownTime ? '<div class="astro-syn-meta">⚠ 태어난 시간이 정확하지 않아 달/상승궁/하우스는 오차가 있을 수 있어요</div>' : '')
+                    + (isUnknownTime ? '<div class="astro-syn-meta">태어난 시각이 전해지지 않는 사람이에요. 내 하늘의 방에 들어온 별로 읽어요.</div>' : '')
                     +'</div>';
 
                 /* 스코어 + 상대 나탈 */
@@ -1622,7 +1688,7 @@ function resolveCelebProfile(input) {
                   +'<div class="astro-syn-score-unit">/100</div>'
                     +'</div>'
                   +'<div class="astro-syn-summary">'
-                  +'<div class="astro-syn-type">'+relType+'</div>'
+                  +'<div class="astro-syn-type">'+relType.split(' - ')[0]+'</div>'
                   +'<div class="astro-syn-sign-grid">'
                   +'<div class="astro-syn-sign-item sun"><span style="color:#94a3b8;">☀</span> '+celebSunSign+'</div>'
                   +'<div class="astro-syn-sign-item moon"><span style="color:#94a3b8;">☽</span> '+celebMoonSign+'</div>'
@@ -1642,23 +1708,19 @@ function resolveCelebProfile(input) {
                 html2 += '<div class="astro-syn-data">'
                   +'<div class="astro-syn-data-title">📊 점수는 이렇게 계산돼요</div>'
                   +'<div class="astro-syn-data-copy">'
-                  +'정규화 점수: <b>'+synScore+'</b>/100 · 가중 합산: <b>'+synRaw.toFixed(2)+'</b> / 최대 '+synMax.toFixed(2)+'<br>'
-                  +'하우스 오버레이 보정(7H/8H 포함): <b>'+overlayScore.toFixed(2)+'</b> · 영향도 '+(overlayNorm*100).toFixed(1)+'% ('+overlayMode+')<br>'
-                  +'해석 신뢰도(각도 데이터 기준): <b>'+synConfidence+'%</b><br>'
-                  +'가장 강한 조화: '+bestSupport+'<br>'
-                  +'가장 강한 긴장: '+bestChallenge
+                  +_syScoreBasis(aspectRows, bestSupport, bestChallenge)
                   +'</div>'
                   +'</div>';
 
                 /* 결정적 각도 테이블 */
                 if (aspectRows.length > 0) {
                     html2 += '<div style="margin-bottom:12px;">'
-                      +'<div class="astro-syn-aspects-title">⚡ 결정적 각도 (Major Aspects)</div>'
+                      +'<div class="astro-syn-aspects-title">⚡ 두 하늘이 맞물린 각도</div>'
                       +'<div class="astro-syn-aspects">';
                     aspectRows.slice(0, 8).forEach(function(r) {
                       html2 += '<div class="astro-syn-aspect">'
                             +'<span style="font-size:1rem;color:'+r.asp.color+';">'+r.asp.symbol+'</span>'
-                        +'<span class="astro-syn-aspect-main">'+r.pair+'</span>'
+                        +'<span class="astro-syn-aspect-main">'+r.pair+' · '+_syPairTag(r)+'</span>'
                       +'<span style="font-size:13px;background:rgba('+( r.weighted>0?'52,211,153':'239,68,68' )+',0.15);color:'+r.asp.color+';padding:2px 7px;border-radius:10px;">'+r.asp.name+' · 오차 '+r.asp.orb.toFixed(2)+'°</span>'
                             +'</div>';
                     });
@@ -1666,20 +1728,11 @@ function resolveCelebProfile(input) {
                 }
 
                 html2 += '<div class="astro-syn-overlay">'
-                  +'<div class="astro-syn-overlay-title">🏠 하우스 겹침 보기 (별자리 기준)</div>'
+                  +'<div class="astro-syn-overlay-title">🏠 서로의 방에 들어간 별</div>'
                   +'<div class="astro-syn-overlay-copy">'
-                  +'내 태양(☀)이 상대 차트의 <b>'+(overlayMySunToTheir ? overlayMySunToTheir + 'H' : '-')+'</b>에 투사<br>'
-                  +'상대 태양(☀)이 내 차트의 <b>'+(overlayTheirSunToMy ? overlayTheirSunToMy + 'H' : '-')+'</b>에 투사<br>'
-                  +'내 달(☽)이 상대 차트의 <b>'+(overlayMyMoonToTheir ? overlayMyMoonToTheir + 'H' : '-')+'</b>에 투사<br>'
-                  +'상대 달(☽)이 내 차트의 <b>'+(overlayTheirMoonToMy ? overlayTheirMoonToMy + 'H' : '-')+'</b>에 투사<br>'
-                  +'내 금성(♀)이 상대 차트의 <b>'+(overlayMyVenusToTheir ? overlayMyVenusToTheir + 'H' : '-')+'</b>에 투사<br>'
-                  +'상대 금성(♀)이 내 차트의 <b>'+(overlayTheirVenusToMy ? overlayTheirVenusToMy + 'H' : '-')+'</b>에 투사'
+                  +_syOverlayLines([].concat(isUnknownTime ? [] : [['내 태양(☀)','상대의',overlayMySunToTheir],['내 달(☽)','상대의',overlayMyMoonToTheir],['내 금성(♀)','상대의',overlayMyVenusToTheir]]).concat([['상대 태양(☀)','내',overlayTheirSunToMy],['상대 달(☽)','내',overlayTheirMoonToMy],['상대 금성(♀)','내',overlayTheirVenusToMy]]))
                   +'</div>'
-                  +'<div class="astro-syn-overlay-tip">'
-                  +'태양 투사 하우스는 관계의 중심 무대(자아/목표)를, 금성 투사 하우스는 애정 표현과 호감 작동 영역을 보여줍니다. '
-                  +(overlayMySunToTheir ? ('내 태양은 상대의 '+overlayMySunToTheir+'H('+_syHouseTheme(overlayMySunToTheir)+')에 강하게 작동합니다. ') : '')
-                  +(overlayTheirSunToMy ? ('상대 태양은 내 '+overlayTheirSunToMy+'H('+_syHouseTheme(overlayTheirSunToMy)+')를 자극합니다.') : '')
-                  +'</div>'
+                  +'<div class="astro-syn-overlay-tip">'+_syOverlayTip+'</div>'
                   +'</div>';
 
                 /* 빛과 그림자 */
@@ -1720,20 +1773,7 @@ function resolveCelebProfile(input) {
 
                 var myElem2 = _syElementOfSignIdx(sunIndex);
                 var theirElem2 = _syElementOfSignIdx(pSunIdx);
-                var SHADOW2 = {
-                    '불-불':     { light:'✧ 불꽃 같은 열정과 에너지가 증폭',     shadow:'✦ 둘 다 리더 기질, 주도권 충돌 주의',        remedy:'서로의 에너지를 경쟁이 아닌 창조로 승화시키세요' },
-                    '불-흙':     { light:'✧ 열정+현실감각의 이상적 조합',         shadow:'✦ 속도 차이 — 불은 빠르고 흙은 느립니다',     remedy:'페이스 조율: 행동 전 충분한 논의가 신뢰를 만듭니다' },
-                    '불-공기':   { light:'✧ 창의적 영감이 폭발하는 관계',         shadow:'✦ 감정보다 언어, 피상적 교류에 머물 수 있음', remedy:'진심을 담은 깊은 대화 시간을 의도적으로 만드세요' },
-                    '불-물':     { light:'✧ 열정과 감성의 조화, 강렬한 끌림',     shadow:'✦ 기질 충돌 — 불은 이성적, 물은 감성적',      remedy:'감정 언어를 배우세요. 공감 표현이 모든 갈등을 녹입니다' },
-                    '흙-흙':     { light:'✧ 안정·신뢰·현실적 성취의 최강 조합',   shadow:'✦ 변화를 두려워해 정체될 수 있음',             remedy:'새로운 경험을 함께 도전하며 관계에 신선함을 부어주세요' },
-                    '흙-공기':   { light:'✧ 실행력과 아이디어의 완벽 균형',       shadow:'✦ 가치관 차이, 물질 vs 이상',                  remedy:'서로의 세계관을 존중하며 다름 속에서 시너지를 찾으세요' },
-                    '흙-물':     { light:'✧ 포용과 안정의 따뜻한 울타리',         shadow:'✦ 물이 흙을 무겁게 만들 수 있음',              remedy:'감정을 실용적으로 표현하면 관계가 훨씬 원활해집니다' },
-                    '공기-공기': { light:'✧ 지적 교류와 자유의 완벽 공명',        shadow:'✦ 감정적 깊이 부족, 표면에 머물 수 있음',      remedy:'서로의 취약함을 드러내는 용기가 진정한 연결을 만듭니다' },
-                    '공기-물':   { light:'✧ 이성과 감성의 상호 보완',             shadow:'✦ 감정 표현 방식의 차이',                      remedy:'공기는 더 많이 표현하고, 물은 더 많이 이해하는 연습이 필요합니다' },
-                    '물-물':     { light:'✧ 영적·감정적 완벽 공명',               shadow:'✦ 감정 소용돌이에 빠질 수 있음',               remedy:'현실적 구조와 경계를 함께 만들어 감정을 조율하세요' }
-                };
-                var shadowKey2 = [myElem2, theirElem2].sort().join('-');
-                var shadowInfo2 = SHADOW2[shadowKey2] || { light:'✧ 두 에너지가 독특한 조화를 이룹니다', shadow:'✦ 서로의 다름을 이해하는 과정이 필요합니다', remedy:'공통 관심사를 늘리며 천천히 신뢰를 쌓아가세요' };
+                var shadowInfo2 = _syElementPair[[myElem2, theirElem2].sort().join('-')];
 
                 var myAscIdx2 = ascIndex;
                 var pAscIdx2 = partnerChart.asc && partnerChart.asc.idx != null ? partnerChart.asc.idx : null;
@@ -1776,8 +1816,9 @@ function resolveCelebProfile(input) {
                   support: topSupportRow2,
                   challenge: topChallengeRow2,
                   mySunHouse: ovMySunToPartner,
-                  myMoonHouse: ovMyMoonToPartner,
                   myVenusHouse: ovMyVenusToPartner,
+                  theirSunHouse: ovPartnerSunToMy,
+                  theirVenusHouse: ovPartnerVenusToMy,
                   overlayScore: overlayScore2,
                   overlayNorm: overlayNorm2,
                   myElem: myElem2,
@@ -1817,13 +1858,13 @@ function resolveCelebProfile(input) {
                   },
                   accuracyNotes: [
                     '직접 입력한 상대 출생정보와 선택 도시 좌표를 기준으로 계산했습니다.',
-                    '입력 시간이 실제 출생 기록과 다르면 달·상승궁·하우스 해석은 보수적으로 읽어야 합니다.'
+                    '하우스는 두 사람의 태어난 시각으로 계산했습니다.'
                   ]
                 };
 
                 /* ── 렌더 ── */
-                var h = '<div class="astro-neon-syn-wrap"><div class="astro-neon-syn-top"><div class="astro-neon-syn-title">💫 직접 입력 시나스트리 리포트</div><span class="astro-neon-syn-chip">실전 궁합 맵</span></div><p class="astro-neon-mz-tip">오늘 브리핑 감성으로 풀어낸 실전 버전입니다. 점수는 방향표이고, 관계의 승부는 합의 루틴과 리페어 속도에서 갈려요.</p>';
-                h += '<div class="astro-syn-quick"><div class="astro-syn-quick-title">Quick Read</div><ul><li><b>현재 관계 결:</b> '+relType2+'</li><li><b>강점 각도:</b> '+bestSupport2+'</li><li><b>보완 포인트:</b> '+bestChallenge2+'</li></ul></div>';
+                var h = '<div class="astro-neon-syn-wrap"><div class="astro-neon-syn-top"><div class="astro-neon-syn-title">💫 직접 입력 시나스트리 리포트</div><span class="astro-neon-syn-chip">실전 궁합 맵</span></div><p class="astro-neon-mz-tip">'+_syOpening+'</p>';
+                h += '<div class="astro-syn-quick"><div class="astro-syn-quick-title">한눈에 보기</div><ul><li><b>현재 관계 결:</b> '+relType2+'</li><li><b>강점 각도:</b> '+bestSupport2+'</li><li><b>보완 포인트:</b> '+bestChallenge2+'</li></ul></div>';
 
                 h += '<div class="astro-syn-header">'
                   +'<div class="astro-syn-name" style="color:#fde68a;">'+_astroPromptEscapeHtml(nameVal)+'</div>'
@@ -1838,7 +1879,7 @@ function resolveCelebProfile(input) {
                   +'<div class="astro-syn-score-unit">/100</div>'
                     +'</div>'
                   +'<div class="astro-syn-summary">'
-                  +'<div class="astro-syn-type">'+relType2+' · 오늘은 팩트 기반으로 템포 맞추기!</div>'
+                  +'<div class="astro-syn-type">'+relType2.split(' - ')[0]+'</div>'
                   +'<div class="astro-syn-sign-grid">'
                   +'<div class="astro-syn-sign-item sun"><span style="color:#94a3b8;">☀</span> '+pSunSign+'</div>'
                   +'<div class="astro-syn-sign-item moon"><span style="color:#94a3b8;">☽</span> '+pMoonSign+'</div>'
@@ -1856,12 +1897,12 @@ function resolveCelebProfile(input) {
 
                 if (aspectRows2.length > 0) {
                     h += '<div style="margin-bottom:12px;">'
-                      +'<div class="astro-syn-aspects-title">⚡ 결정적 각도 (Major Aspects)</div>'
+                      +'<div class="astro-syn-aspects-title">⚡ 두 하늘이 맞물린 각도</div>'
                       +'<div class="astro-syn-aspects">';
                     aspectRows2.slice(0, 8).forEach(function(r) {
                       h += '<div class="astro-syn-aspect">'
                             +'<span style="font-size:1rem;color:'+r.asp.color+';">'+r.asp.symbol+'</span>'
-                        +'<span class="astro-syn-aspect-main">'+r.pair+'</span>'
+                        +'<span class="astro-syn-aspect-main">'+r.pair+' · '+_syPairTag(r)+'</span>'
                       +'<span style="font-size:13px;background:rgba('+(r.weighted>0?'52,211,153':'239,68,68')+',0.15);color:'+r.asp.color+';padding:2px 7px;border-radius:10px;">'+r.asp.name+' · 오차 '+r.asp.orb.toFixed(2)+'°</span>'
                             +'</div>';
                     });
@@ -1869,31 +1910,18 @@ function resolveCelebProfile(input) {
                 }
 
                 h += '<div class="astro-syn-data" style="background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.3);">'
-                  +'<div class="astro-syn-data-title" style="color:#fbbf24;">📊 오브 가중치 점수 근거</div>'
+                  +'<div class="astro-syn-data-title" style="color:#fbbf24;">📊 점수는 이렇게 계산돼요</div>'
                   +'<div class="astro-syn-data-copy">'
-                  +'정규화 점수: <b>'+synScore2+'</b>/100 · 가중 합산: <b>'+synRaw2.toFixed(2)+'</b> / 최대 '+synMax2.toFixed(2)+'<br>'
-                  +'하우스 오버레이 보정(7H/8H 포함): <b>'+overlayScore2.toFixed(2)+'</b> · 영향도 '+(overlayNorm2*100).toFixed(1)+'% ('+overlayMode2+')<br>'
-                  +'해석 신뢰도(각도 기반): <b>'+synConfidence2+'%</b><br>'
-                  +'가장 강한 조화: '+bestSupport2+'<br>'
-                  +'가장 강한 긴장: '+bestChallenge2
+                  +_syScoreBasis(aspectRows2, bestSupport2, bestChallenge2)
                   +'</div>'
                   +'</div>';
 
                 h += '<div class="astro-syn-overlay" style="border-color:rgba(245,158,11,.3);">'
-                  +'<div class="astro-syn-overlay-title" style="color:#f59e0b;">🏠 하우스 오버레이 (Whole Sign 기준)</div>'
+                  +'<div class="astro-syn-overlay-title" style="color:#f59e0b;">🏠 서로의 방에 들어간 별</div>'
                   +'<div class="astro-syn-overlay-copy">'
-                  +'내 태양(☀)이 상대 차트의 <b>'+(ovMySunToPartner ? ovMySunToPartner + 'H' : '-')+'</b>에 투사<br>'
-                  +'상대 태양(☀)이 내 차트의 <b>'+(ovPartnerSunToMy ? ovPartnerSunToMy + 'H' : '-')+'</b>에 투사<br>'
-                  +'내 달(☽)이 상대 차트의 <b>'+(ovMyMoonToPartner ? ovMyMoonToPartner + 'H' : '-')+'</b>에 투사<br>'
-                  +'상대 달(☽)이 내 차트의 <b>'+(ovPartnerMoonToMy ? ovPartnerMoonToMy + 'H' : '-')+'</b>에 투사<br>'
-                  +'내 금성(♀)이 상대 차트의 <b>'+(ovMyVenusToPartner ? ovMyVenusToPartner + 'H' : '-')+'</b>에 투사<br>'
-                  +'상대 금성(♀)이 내 차트의 <b>'+(ovPartnerVenusToMy ? ovPartnerVenusToMy + 'H' : '-')+'</b>에 투사'
+                  +_syOverlayLines([['내 태양(☀)','상대의',ovMySunToPartner],['내 달(☽)','상대의',ovMyMoonToPartner],['내 금성(♀)','상대의',ovMyVenusToPartner],['상대 태양(☀)','내',ovPartnerSunToMy],['상대 달(☽)','내',ovPartnerMoonToMy],['상대 금성(♀)','내',ovPartnerVenusToMy]])
                   +'</div>'
-                  +'<div class="astro-syn-overlay-tip">'
-                  +'태양 투사는 관계의 중심 무대를, 금성 투사는 애정 교환 방식과 호감 코드를 보여줍니다. '
-                  +(ovMySunToPartner ? ('내 태양은 상대의 '+ovMySunToPartner+'H('+_syHouseTheme(ovMySunToPartner)+')를 활성화합니다. ') : '')
-                  +(ovPartnerSunToMy ? ('상대 태양은 내 '+ovPartnerSunToMy+'H('+_syHouseTheme(ovPartnerSunToMy)+')를 자극합니다.') : '')
-                  +'</div>'
+                  +'<div class="astro-syn-overlay-tip">'+_syOverlayTip+'</div>'
                   +'</div>';
 
                 h += '<div class="astro-syn-shadow">'
