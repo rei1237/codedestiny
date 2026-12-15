@@ -67,7 +67,7 @@ export function buildAuraLetter(theme, facts, choices) {
   const sections = [
     [main.occasion,typeof preferences.routineMinutes === 'number' ? '준비 시간은 '+preferences.routineMinutes+'분으로 골랐어요. 오늘 가장 보여주고 싶은 인상을 떠올리고 입술과 옷깃 중 먼저 손볼 곳을 정해요.' : '거울 앞에서 오늘 만날 사람을 한 명 떠올려요. 반가움을 보이고 싶은 날과 차분히 듣고 싶은 날에는 같은 색도 쓰는 면적이 달라져요.'],
     ['천간 네 글자와 지지의 중심 기운을 세고, 태어난 달의 지지는 두 번 반영했어요. '+Object.entries(elements).map(([id,[label]])=>label+' '+counts[id]).join(' · ')+'의 아홉 칸이에요.',
-      ...leading.map(id=>elements[id][0]+' 기운이 두드러져요. '+elements[id][1]+' '+elements[id][2]),'이 분포가 사람들 눈에 먼저 들어오는 당신의 성향이에요. 색은 태어난 계절과 명식의 균형까지 살펴서 골랐어요.'],
+      ...leading.map(id=>elements[id][0]+' 기운이 두드러져요. '+elements[id][1]+' '+elements[id][2]),'사람들이 당신에게서 가장 먼저 느끼는 빛이 이 기운이에요. 태어난 계절과 명식의 균형까지 겹쳐 보니 당신을 부르는 색이 떠올랐어요.'],
     [main.reason,main.styling,...support.map(item=>'함께 살펴볼 후보는 '+item.element+'이에요. '+item.colors[1][0]+'을 작은 소품에 두고 같은 옷에서 인상이 어떻게 달라지는지 비교해 보세요.')],
     [makeup.product+'부터 살펴봐요. '+makeup.why+' '+makeup.step,texture,preferences.fragrancePreference==='fragrance_free'?'향을 피하고 싶다고 답했어요. 제품 라벨에서 향료 무첨가 표시와 사용 부위를 확인해요.':'사용감은 직접 써 보고 가장 편했던 제품을 기준으로 고르세요. 익숙한 질감일수록 색이 자연스럽게 얹혀요.',preferences.budgetKRW===0?'이번에는 새로 사지 않고 갖고 있는 색조를 한 겹만 써요.':'색조를 더 고를 때는 같은 계열의 제품을 두 개 사기 전에 보유한 색과 비교해요.'],
     [josa(mainMood.keywords,'이','가')+' '+main.element+'에서 고른 색과 가장 잘 이어져요. '+mainMood.silhouette, mainMood.texture, mainMood.hair, preferences.fragrancePreference==='fragrance_free'?'향을 피하고 싶다고 답해 향 대신 소재의 촉감과 색으로 분위기를 완성해요.':mainMood.scent+' 향은 성분과 피부 반응을 먼저 확인하고 고르세요.',
