@@ -1,5 +1,6 @@
 /** @jest-environment node */
 // 2026-11-08 판 2 도입 뒤에도 판 1(값 없는 진행 중 상담)이 받는 프롬프트 바이트는 그대로여야 한다. 모킹 없이 실제 빌더를 해시한다.
+// 2026-12-16 consultation-voice 2.4-0 의도 변경: 공통 레이어(추론 계약·페르소나·소단락·자미 맥락)의 면책·유보 지시를 걷어 내 모든 판의 해시를 다시 쟀다.
 // 계산 context 에 현재 계절이 들어가므로 날짜를 고정한다.
 import { jest } from "@jest/globals";
 import { __sukuyoCompatibilityAiTestUtils as utils } from "../../worker/routes/sukuyo-compatibility-ai.js";
@@ -32,12 +33,12 @@ it("V1 prompt bytes stay identical for in-flight sessions", async () => {
     jsonSystem: sha(utils.COMPATIBILITY_JSON_SYSTEM_PROMPT),
   };
   expect(hashes).toEqual({
-    essence: "b038ce75d3e6e02087980f6687900cc070087a8bd8477f881eac37579fe9f399",
-    attraction: "ab1fcb2830f5c42043214f7f28592084e9fe5be9374d76f6a7269b5b444b350f",
-    flow: "90f0b36c8e2d432094bfde6179f2229da8ce2beb1d52715759e3940d4c703f76",
-    karma: "6d549f294c45e71aa44dd4448d6ba49f2eb6122315c89b9bc55de4b07c9bb551",
-    outlook: "5875c300a726ca6959bd2e9cb24cd0d9fb5101fc8f5bd1bb793f2544c4538bf1",
-    summary: "4d411eb94a1535d5ca078286bc787a93426954e884257337e45c16bcf3ba5bb7",
+    essence: "d3ddbf893de6ecd65b572624be01c4bb8f11e85c4eedb2103e6056953e23deae",
+    attraction: "79552bef874852f370717be7f89c164da9de88546d6730d021bddf154824b86a",
+    flow: "36a3a867edc7fe64ca2c2beffacca9b96e32c875a2d65d6f1405605036b09785",
+    karma: "cc3821605669ef2ad637776c270d4d7008c41a1bed3f9e68de8b22224e20a0f8",
+    outlook: "eb40951da72e3b5d9f6b5133ca175e20a431389c050bbb7245f41d009f6bcfef",
+    summary: "459ddc6c31948c9c715aaedd0d3966ad5dce83a85d39eafcd1ebb1daba48e3f7",
     first: "2bbaa81fbce4a196ee1d4d219c91aedbe27bcf567dba0ab9512dc2d635a31b6a",
     personal: "b7bab124de7f15bc897c47a83e0f68d0a6761f6a62199c23f560f0418b9141c8",
     system: "2df0f0a5adf68fd28f3ca7237df5582073ad2d013af321dab8a43029fc009d8e",

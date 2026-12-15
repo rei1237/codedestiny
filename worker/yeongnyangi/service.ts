@@ -1,5 +1,5 @@
 import {pinConsultationHistory,readConsultationHistory} from '../lib/consultation-life-history.js';
-import { CHART_READING_VOICE } from '../lib/consultation-chart-reading.js';
+import { isChartReadingVoice } from '../lib/consultation-chart-reading.js';
 import { selectAnswerVoice } from '../lib/consultation-answer-contract.js';
 import {attachNatalProfile} from './fortune/shared/natal-profile';
 import { SUKUYO_IMD_VERSION } from '../lib/imd-sidereal-profile.js';
@@ -340,7 +340,7 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
   // manifest, so earlier paid books keep their chapter identities and budgets.
   const lifePlan=!spiritInput&&!body.mode&&(Boolean(decision)||product.readingKind!=='single');
   if(lifePlan){
-    manifest=lifeConsultationManifest(product,manifest,{accuracy:lifeAccuracyEnabled(env),chartReading:selectAnswerVoice(env)===CHART_READING_VOICE,decision,question:body.question||'',compact:Boolean(persona),spread:tarotOrder?.spread});
+    manifest=lifeConsultationManifest(product,manifest,{accuracy:lifeAccuracyEnabled(env),chartReading:isChartReadingVoice(selectAnswerVoice(env)),decision,question:body.question||'',compact:Boolean(persona),spread:tarotOrder?.spread});
     product.chapterCount=manifest.length;product.manifestVersion=READING_V6_VERSION;
   }
   analysis.consultation=createConsultation(body.question || '',analysis.topicId || 'general',clock,manifest,kind?.id==='ask');

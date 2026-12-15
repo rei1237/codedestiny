@@ -89,8 +89,11 @@ test('yeongnyangi live tool: --chapters keeps chosen chapters of the real fusion
   assert.equal(two.status,0,two.stderr);
   assert.deepEqual(two.scope.manifest,['life-nature','life-priorities']);
   assert.equal(two.scope.plannedChapters,35);
-  assert.deepEqual(two.requests.map(({estimatedInputTokens,outputCap})=>[estimatedInputTokens,outputCap]),
-   ['life-nature','life-priorities'].map(id=>{const row=full.requests.find(request=>request.id===id);return [row.estimatedInputTokens,row.outputCap];}));
+  // 부분집합은 ordinal을 새로 매기므로(예: 34 → 1) 글자 하나가 줄어 추정 토큰이 올림 경계에서 1 다를 수 있다.
+  assert.equal(two.requests.length,2);
+  for(const request of two.requests){const row=full.requests.find(({id})=>id===request.id);
+   assert.equal(request.outputCap,row.outputCap);
+   assert.ok(Math.abs(request.estimatedInputTokens-row.estimatedInputTokens)<=1,`${request.id}: ${request.estimatedInputTokens} vs ${row.estimatedInputTokens}`);}
   assert.ok(two.estimate.worstUsd<0.3);
   assert.notEqual(two.approve,full.approve);
   assert.notEqual(two.approve,plan('--chapters=life-nature,life-work').approve);

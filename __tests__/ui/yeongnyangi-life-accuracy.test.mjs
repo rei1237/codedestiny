@@ -43,7 +43,8 @@ const sent=r=>[r.system,r.domainRules,JSON.stringify(r.calculatedData),JSON.stri
 
 // 정확도 계층 작업 시작 전(2026-12-03, base 3f39c07c41) 실측 기준값.
 // 2026-12-15 consultation-voice 2.1 의도 변경으로 갱신: 페르소나·면책 지시 정리, 확장 장 지시문의 면책 문구 제거, 예방 장 "나를 돕는 조건" 제목.
-const BASELINE={manifests:'8cc998940a484af261a089fddb7a1fdfafba1983941ee423d5a6995a6259e14f',prompts:'a02affc0a863dd31d1156f921e82b2063d1e06b36efbcd1fd77199c2ed0b9ff4'};
+// 2026-12-16 consultation-voice 2.4-0 의도 변경: answer-voice-v5(면책 지시 제거, 약점 → 도움)로 prompts 만 바뀐다.
+const BASELINE={manifests:'8cc998940a484af261a089fddb7a1fdfafba1983941ee423d5a6995a6259e14f',prompts:'c1e1b68c2473dc24c87ada7c01394f89df9c50fa24a69ad31998b6524a130189'};
 
 test('flag off: every fusion manifest and fusion_all prompt stay byte-identical',async()=>{
  const manifests=fusion.map(p=>[p.id,m.lifeConsultationManifest(p,m.fusionPremiumManifest(p),{})]);

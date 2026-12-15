@@ -1,4 +1,4 @@
-import {CHART_READING_VOICE} from '../../lib/consultation-chart-reading.js';
+import {isChartReadingVoice} from '../../lib/consultation-chart-reading.js';
 import {sajuPeriodNotes} from './saju/period-notes';
 import {SAJU_ENGINE_VERSION} from "../../../lib/korean-calendar/index.js";
 import {NATAL_CORE_VERSION} from '../../../lib/saju/natal-core/version.mjs';
@@ -56,7 +56,7 @@ const titles:Record<DomainId,string>={saju:'나의 사주와 오행',ziwei:'열�
 // Presentation is derived only from an owned saved snapshot, never a fresh calculation.
 // Explicitly project display fields; raw birth data and internal prompt objects stay private.
 export function readingCharts(analysis:MasterAnalysis,manifest:ChapterSpec[], answerVoice?:string|null, locale='ko'):ReadingChart[]{
-  const showPeriodNotes=answerVoice===CHART_READING_VOICE && locale==='ko';
+  const showPeriodNotes=isChartReadingVoice(answerVoice) && locale==='ko';
   return Object.values(analysis.contexts || {}).map((context:DomainContext)=>{
     const d=context.domain;
     const f=Object.fromEntries(context.facts.map(f=>[f.label,f.value])) as Record<string,any>;

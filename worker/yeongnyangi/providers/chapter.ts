@@ -5,7 +5,7 @@ import {SAJU_LUCK_JUDGEMENT_RULE} from '../../lib/saju-temperament.js';
 import {SAJU_JUDGEMENT_RULE} from '../fortune/saju/judgement';
 import {correctQuestionTierProse} from '../fortune/question-tier-prose';
 import {questionTierLengthContract} from '../fortune/question-tier';
-import {CHART_READING_VOICE} from '../../lib/consultation-chart-reading.js';
+import {isChartReadingVoice} from '../../lib/consultation-chart-reading.js';
 import {caringPersona} from '../prompts/persona/yeongnyangi';
 import {answerVoiceBlock} from '../../lib/consultation-answer-contract.js';
 import {isFusionBookLayout,isPremiumFusionBookLayout,DIRECT_FUSION_ANSWER} from '../fortune/fusion-book';
@@ -102,7 +102,7 @@ export type ChatPersona = "yeoni" | "neo";
 export type VoiceStyle = "banmal" | "honorific";
 /** The speaking voice only. Facts, manifest, schema and validators never depend on it. */
 export function personaPrompt(id?: ChatPersona, voiceStyle?: VoiceStyle, answerVoice?: string | null): string {
-  if (!id && answerVoice === CHART_READING_VOICE) return caringPersona(voiceStyle === 'honorific');
+  if (!id && isChartReadingVoice(answerVoice)) return caringPersona(voiceStyle === 'honorific');
   return id === "yeoni" ? yeoniPersona : id === "neo" ? neoPersona : voiceStyle === "honorific" ? yeongnyangiHonorific : yeongnyangiPersona;
 }
 const PERSONA_NAMES: Record<ChatPersona, string> = { yeoni: "연이", neo: "네오" };

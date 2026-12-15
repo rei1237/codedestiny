@@ -8,7 +8,7 @@ import {selectV7Facts} from './reading-v7-ledger';
 import {preventionFacts,hasPrevention} from './prevention';
 import type {ChapterSpecV7} from './reading-v7';
 import {enrichZiweiContext,ziweiPalaceRelationTable} from './ziwei/reading-facts';
-import {CHART_READING_VOICE} from '../../lib/consultation-chart-reading.js';
+import {isChartReadingVoice} from '../../lib/consultation-chart-reading.js';
 import {withFamilyBranchEvidence} from './saju/family-evidence';
 import {buildLuckOverlap} from './saju/luck-overlap';
 import {sajuLuckJudgementFact} from './saju/luck-judgement';
@@ -210,8 +210,8 @@ function selectBaseChapterFacts(context:DomainContext,chapter:ChapterSpec,topic=
 }
 
 export function selectChapterFacts(context:DomainContext,chapter:ChapterSpec,topic='general',answerVoice?:string|null){
- let base=selectBaseChapterFacts(context,chapter,topic,answerVoice===CHART_READING_VOICE);
- if(answerVoice===CHART_READING_VOICE && context.domain==='saju') base=withFamilyBranchEvidence(context,chapter,base);
+ let base=selectBaseChapterFacts(context,chapter,topic,isChartReadingVoice(answerVoice));
+ if(isChartReadingVoice(answerVoice) && context.domain==='saju') base=withFamilyBranchEvidence(context,chapter,base);
  // S15-6: the shared saju judgement for exactly the periods this chapter selected (saju/luck-judgement.ts).
  const premium=chapter.version===READING_V7_VERSION?chapter.tier==='tuna':Boolean(chapter.questionPolicy)||['tuna','assorted','omakase'].includes(chapter.tier||'');
  const judgement=sajuLuckJudgementFact(context,base,premium);

@@ -88,11 +88,13 @@ const REQUIRED_PRINCIPLES = [
   "돈을 대하는 심리",
   "연애에서 중요하게 여기는 것",
   "반복되는 패턴을 우선",
-  "~한 성향이 나타날 수 있습니다",
+  "~한 사람입니다",
+  "도움이 되는 행동을 바로 잇는다",
 ];
 for (const phrase of REQUIRED_PRINCIPLES) {
   ok(baseText.includes(phrase), `성향 Context에 필수 지침 문구 누락: "${phrase}"`);
 }
+ok(!/나타날 수 있습니다|경향으로 (?:표현|서술)|단정하지 않/.test(baseText), "성향 Context에 유보 말투 지시가 남아 있음(docs/context/consultation-voice.md 6항)");
 ok(!/이 사람은 반드시|무조건 이렇게 행동|100% /.test(baseText), "성향 Context에 단정형 지시가 섞여 있음");
 
 // ── 2) 반복 신호 탐지가 실제로 동작하는지 ──────────────────────────────

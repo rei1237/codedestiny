@@ -22,7 +22,7 @@ const facts=Object.entries({pillars,monthlyLuck:[month],yearlyLuck:[{year:2026,p
   .map(([label,value])=>({label,id:'saju.'+label,value}));
 const context={domain:'saju',calculatedAt:'2026-06-10',engineVersion:'fixture',facts,limitations:[]};
 const chapter={id:'family',key:'family',ordinal:2,title:'가족',theme:'relations',systems:['saju'],tier:'tuna'};
-const version='answer-voice-v4';
+const version='answer-voice-v5';
 
 test('same natal pair is one placement; another natal pair and a transit remain distinguishable',()=>{
   const pairs=familyBranchPairs(computeShinsal({pillars,luckRows:[{scope:'월운',ganji:'戊午',year:2026,month:6}]}));
@@ -38,6 +38,7 @@ test('same natal pair is one placement; another natal pair and a transit remain 
 test('only new relevant chapters receive positional evidence and the new Korean register',()=>{
   const select=(voice,spec=chapter)=>selectChapterFacts(context,spec,'general',voice).find(f=>f.label==='familyBranchRelations');
   assert.ok(select(version));
+  assert.ok(select('answer-voice-v4')); // v4 로 고정된 주문과 저장본도 같은 근거를 쓴다.
   assert.ok(!select('answer-voice-v3'));
   assert.ok(!select(version,{...chapter,theme:'career'}));
   for(const register of ['banmal','honorific']){

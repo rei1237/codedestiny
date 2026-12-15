@@ -1,5 +1,6 @@
 /** @jest-environment node */
 // 2026-11-08 판 2 도입 뒤에도 판 1(값 없는 진행 중 상담)이 받는 프롬프트 바이트는 그대로여야 한다. 모킹 없이 실제 빌더를 해시한다.
+// 2026-12-16 consultation-voice 2.4-0 의도 변경: 공통 레이어(추론 계약·페르소나·소단락·자미 맥락)의 면책·유보 지시를 걷어 내 모든 판의 해시를 다시 쟀다.
 import { __ziweiAiTestUtils as utils } from "../../worker/routes/ziwei-ai.js";
 const QUESTION = "올해 이직을 해도 될까요?";
 const fixtureChart = { palaces: [{ name: "명궁", mainStars: ["자미"], earthlyBranch: "자", brightness: { 자미: "묘" } }, { name: "부부궁", mainStars: ["태양"], earthlyBranch: "오" }], bodyPalace: "부부궁", fourTransformations: {}, yearlyLuck: { year: 2026 } };
@@ -10,10 +11,10 @@ it("V1 prompt bytes stay identical for in-flight sessions", async () => {
   const sha = text => createHash("sha256").update(String(text)).digest("hex");
   const hashes = Object.fromEntries(utils.SECTION_GROUP_SPECS.map(group => [group.id, sha(utils.buildSectionGroupPrompt(input, fixtureChart, group))]));
   expect({ ...hashes, meta: sha(utils.buildMetaPrompt(input, fixtureChart)), first: sha(utils.buildFirstPrompt(input, fixtureChart)), system: sha(utils.buildSystemPrompt()) }).toEqual({
-    foundation: "b8cedfac12cc52c579fa82ed75f12ae72d0191840d2cfa9f6e92b7cff4b56ab0", essence: "86e449b461df1e19cc9d23e4dd05e0789e36815ab9dd12a69c7c1f1a259cbcf8",
-    flow: "c11868c96633f9f592aeb3809ac8be49b08ebd131a87f382536385cd2bd244b8", achievement: "e1e791fc10706d55502f619747f3509cc7892cf01812a01b03631dfb082748de",
-    relation: "7c4d618c41e988fea31e94365d236db063ee59de2bb7254f45c325486f365278", closing: "e23dd58c38826f5fa9cd40269d12b91d62498b3fbd7a1898b84dd43113ce941a",
-    meta: "67577aeec413a75b56b5055b66e348e0cd3005e8c778cd2ba4d6e24e00f6cbba", first: "819dc8de559b7235314696cd9c8d3e5f86b28181eb1d4b150ec5a71e00c12e61",
+    foundation: "28f51ca8f2e30d969b3a676f21bc2afd6f0060e7e4766718e97707c1c33ff516", essence: "498e922066152249c16eceba37cef5a5ceddb8c9c8098b4e55899ef62dddfbc1",
+    flow: "8e60476b00dbcd78a5894b0bfc00feaf510aeca7de8eec02b81870cb301a98d7", achievement: "53a7b86ffeb85ee61d94f915b7cb29001d81af3ddd634a2211021b504f0fb933",
+    relation: "86f42c4490332bc2bf78f02e1b10a0957d29e4ea865e9e44b9c324e74ed3a2d1", closing: "214a8542939494b527beaaff5cba8dfc06c139083d82d3470d30df95b9d6b442",
+    meta: "a8643fd38ce695de84be6be2b2520228c355c1053c948140dfae9dad63025e80", first: "9d43611f8955202a539bc3028cc35bd901d15da28a4a45077be260e0ae62dd67",
     system: "c70722fd3ef7ef3cba887a48880eef255b989c12c408cc234cbd7a39f6bc0427",
   });
 });

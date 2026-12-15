@@ -37,11 +37,12 @@ function payload(group, context, { ratio = 1, chapters = 4, evidence, extra = ""
 
 describe("plan 2 keeps every older prompt byte-identical", () => {
   // 6단계 시작 전(2026-11-08) 실측한 기준값. 바뀌면 옛 세션의 프롬프트·캐시 접두사가 바뀐 것이다.
+  // 2026-12-16 consultation-voice 2.4-0 의도 변경: 공통 레이어(추론 계약·페르소나·소단락·자미 맥락)의 면책·유보 지시를 걷어 내 모든 판의 해시를 다시 쟀다.
   const BASELINE = {
     v1: "dff746730e6f9ad9f698733ebb9d499a4a3990304385fe60cb537eb3745627c4",
     expert: "8619d19eb07cfc2f92ce7c501c41152100ebcb119ae0519138162f3e48c26cbd",
-    premiumV1: "4628cd4280f44abe6fb280d28d30b638b90a3ddcb8f6bde1f1366fb3a44c0dfa",
-    premiumV2: "fb8680e5951d1a613cf637fe0ac098bd88920c009c73c5aeeacfd0f6f064c05e",
+    premiumV1: "128b0fee744b36494a5ddc4a2799522ecdc47193cd2e66087d8af28ed7933944",
+    premiumV2: "a90f0a73c5ca607c7bf3a057f52359d4b469d86a6d892b7a3084336913557df8",
   };
   const hashPrompts = (context) => {
     const hash = createHash("sha256");
