@@ -237,6 +237,7 @@ for (const priorStatus of [null, 'generation_failed', 'generating']) {
       console, SAJU_AI_PROMPT_FEATURE_KEY: 'saju_ai_prompt_generator', SAJU_AI_PROMPT_ACCESS_MODE: 'per_use',
       normalizeSajuAIPromptAccessMethod: () => 'pass', buildSajuAIPromptExecutionId: () => 'execution',
       buildSajuAIProgress: () => ({ status: 'generating' }),
+      SAJU_COUNSEL_PLAN_VERSION: 3,
       // 새 기록의 신살 블록 핀(SAJU_SHINSAL_FACTS_V1 'saju-ai')도 실제 판정으로 돈다.
       selectShinsalFacts: rollout.selectShinsalFacts,
       selectLifeCalibration: rollout.selectLifeCalibration,

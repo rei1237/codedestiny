@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-16
-next: "2.4-1 사주 전문가"
+next: "2.4-2 대표 3종"
 ---
 
 # 전 상담 "마스터 직접 상담" 개편 (2026-12-15)
@@ -358,7 +358,7 @@ next: "2.4-1 사주 전문가"
   - `scripts/heukwol-v3-golden.mjs`로 mock(가상 辛巳 일주) → `--plan`
 - [ ] **2.4 나머지 (감사 문서 10절 순서)**
   - [x] 2.4-0 공통 레이어 + 남은 수정(진로·가디언) — 결과 기록 2.4-0
-  - 2.4-1 사주 전문가 상담
+  - [x] 2.4-1 사주 전문가 상담 — 결과 기록 2.4-1
   - 2.4-2 대표 3종
   - 2.4-3 30k~50k 나머지
   - 2.4-4 타로 LLM
@@ -501,6 +501,18 @@ next: "2.4-1 사주 전문가"
   - **main CI 적색 2건 수정(이 개편의 앞 단계에서 나온 것):** ① AI Locale Gate — `63bb0358b9`(2.3)이 `heukwol-report.js`에 스키마 거절(400) 재호출을 더하고 호출 목록을 갱신하지 않았다. 같은 프롬프트·요청을 같은 로케일 범위에서 다시 부르는 것을 확인하고 `config/ai-locale-call-inventory.json`을 갱신했다(`e0df27cb7f`). ② Static guards — 2.4-6의 수비학 타로 표본이 오늘 날짜로 개인 일수를 셌다. `static-voice-families.mjs`에서 날짜를 고정했다(`6db69c5ed1`). 표본 8종을 시간대 4곳 × 날짜 4개로 돌려 모두 같음을 확인했다. **LLM 호출 위치를 늘리면 `node scripts/audit-ai-locale-calls.mjs --check`를 돌린다. `check:fast`는 이 검사를 하지 않는다.**
   - 실제 모델이 새 말투를 얼마나 따르는지, 반복이 얼마나 줄었는지는 **확인하지 못했다**(실호출 금지).
   - 2.4-1 이후로 넘기는 것: `saju-natal-analysis.js`의 "후보"·"조건부 해석"·"잠정" 문구, 자체 프롬프트만 쓰는 상품(작명·천체·관계·궁합 프리미엄·휴먼디자인·해부도·요가·꿈)의 마스터별 그림 한 줄, `guardian-fortune-runtime-contract.js:132`의 유보 대체 문구, `fortune-question-focus.js` side_income 정규식 오타(`사이드s*`), `app/yeongnyangi/_lib/ask-phase5-copy.ts` careHint, `lib/saju/remedy/copy.ko.mjs` REMEDY_DISCLAIMER_KO. 운영 CMS에 저장된 페르소나 덮어쓰기가 있으면 코드의 페르소나 문구가 가려질 수 있다(운영 DB 미확인).
+- **2.4-1 (2026-12-16, 실호출 0회):** `2f61ca190f`(사주 전문가 상담 3판) · `20acef8662`(인생 총운 공개 문구 12개 로케일 + 글자 수 약속 검사). mock으로만 확인했다.
+  - 상품은 `saju_ai_question_prompt` 하나다. 원국 판정(`sajuAuthority`)이 고정된 **새 기록만** `result.deliveryPlanVersion: 3`과 `readingYear`를 저장한다. 1·2판으로 시작한 기록은 옛 지시문(글자 그대로)과 옛 장 순서로 끝난다. 되돌리기: `SAJU_AI_COUNSEL_V3_ENABLED=false`(새 기록이 다시 2판).
+  - 3판 글: `worker/lib/saju-ai-counsel.js`. 장 12개·호출 5회·분량 목표는 2판과 같고 1·2장만 바꿔 성향을 먼저 푼다. 대운은 간지와 나이·연도로, 올해와 다음 해는 간지로 부른다. 생성 뒤 면책·작업 용어를 걷고, 약점 뒤에 도움을 잇고, 30일 실천을 `consultation.practice`로 저장해 표로 보여 준다(본문에는 같은 내용이 줄로 남는다).
+  - 완결 문장 검사(`hasSajuAINaturalEnding`)가 어미 13개만 인정해 "~해 보세요"로 닫은 온전한 묶음을 거절했다. 높임 종결을 모두 받도록 넓혔다.
+  - 배포로 지시문 해시가 달라져도 입력이 같으면 409를 내지 않는다(이 상품만, `assertPreparedGgulInput`의 `sameInput`). 입력이 다르면 그대로 409다.
+  - 표본은 `node scripts/saju-counsel-voice-rehearse.mjs [--write]`로 만든다. 2026년 고정, TZ=UTC에서도 같다.
+  - **고치지 않고 넘긴 것(판 핀이 먼저 필요하다)**
+    - `saju-natal-analysis.js`의 "후보·조건부·잠정": 새 결과는 승인 판정이 이 문구를 덮는다(`overlayApprovedNatalAnalysis`). 남은 사용처는 주로 진행 중인 옛 기록의 지시문이라, 바꾸면 그 기록의 지시문만 바뀐다.
+    - 실제로 새 결과의 근거 패널과 프롬프트에 남는 것은 `saju-authority-consumer.js`의 `yongshinLabel`("후보 목·수")과 `SAJU_AUTHORITY_PROMPT_RULES`다. 신년·인생의 책·연애 비책·카르마·네오 작전실이 함께 쓴다. 2.4-2부터 상품별 핀과 함께 바꾼다.
+    - `lib/saju/remedy/copy.ko.mjs`: 액땜 카드는 흑월·신년·자미·보관함·정적 유료 사주가 볼 때마다 지금 문구로 다시 그린다. 저장된 구매 화면이 바뀌므로 손대지 않았다.
+    - 상세 페이지 `content/product-details/saju-question-ai` 03번 이미지는 아직 "1 핵심 답변 / 2 중심 성향" 순서다. 이미지를 다시 만들어야 한다.
+  - **함정:** `fortune.js` 함수를 vm으로 떼어 쓰는 테스트가 셋이다(`saju-paid-delivery-recovery`·`saju-authority-consumers`·`ai-prompt-pass-recovery`). 새 헬퍼를 넣으면 셋 다 이름을 더한다. 화면 캡처는 DOM 값만 보지 말고 대상이 실제로 보이는지 확인한다(접힌 `details` 때문에 첫 촬영이 무효였다).
 - **2.4-6 1차 (2026-12-16, 실호출 0회):** LLM 없는 상품 8개를 enforced로 옮겼다. `aef450b754`(타로 4종) · `d819afdb38`(연이 아우라 v6) · `69c3a32304`(무료 자미 12궁·다샤 지도 등 소품) · `9dafee51b3`(타로·아우라 어투 2차) · `da0523d076`(숙요·자미 궁합) · `c4311a36f8`(공용 카드 신호표 원복).
   - 함정: `lib/tarot/tarot-interpretation-engine.mjs`의 1~2270행(카드 신호표·금지 구절 목록)은 영냥이·가디언 LLM 프롬프트에 들어간다. 문구를 바꾸면 `yeongnyangi-reading-invariance` 해시가 깨진다. 그래서 되돌렸고, 이 범위는 2.4-4에서 프롬프트와 함께 바꾼다.
   - 검사: `node scripts/check-changed.mjs --profile=fast --skip-build --base=origin/main` exit 0(test:node 6681건 실패 0, jest 540 스위트 9726건 통과). 입력 조합 스윕: 타로 1164회·아우라 1050회 0건, 궁합 394회는 숙요 관계 제목 "위험한 매혹" 낱말 1종(12회)만 남음.

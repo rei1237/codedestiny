@@ -39,6 +39,12 @@ const SYSTEM_PROMPT_SOURCES = [
     load: async () => (await import("../routes/fortune.js")).getDefaultSajuAiResultSystemPrompt(),
   },
   {
+    key: "saju-ai-counsel",
+    label: "사주 전문가 상담 (새 상담)",
+    service: "사주",
+    load: async () => (await import("./saju-ai-counsel.js")).SAJU_COUNSEL_SYSTEM_PROMPT,
+  },
+  {
     key: "feature-ai-result",
     label: "기능 공통 AI 결과 해설",
     service: "공통",

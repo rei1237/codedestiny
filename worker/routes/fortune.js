@@ -97,6 +97,11 @@ import { correctGyeokgukText, gyeokgukClaimFact } from "../../lib/saju/gyeokguk-
 import { NATAL_CORE_VERSION } from "../../lib/saju/natal-core/version.mjs";
 import { selectAnswerVoice } from '../lib/consultation-answer-contract.js';
 import { isChartReadingVoice, chartReadingGuide } from '../lib/consultation-chart-reading.js';
+import {
+  SAJU_COUNSEL_PLAN_VERSION, SAJU_COUNSEL_PROMPT_VERSION, SAJU_COUNSEL_SECTION_GROUPS, SAJU_COUNSEL_SYSTEM_PROMPT,
+  buildSajuCounselFacts, buildSajuCounselPromptPrefix, buildSajuCounselPromptSuffix, buildSajuCounselRetryLines,
+  finishSajuCounselSection, isSajuCounselGroup, readSajuCounselPractice, sajuCounselAnalysisBasis,
+} from "../lib/saju-ai-counsel.js";
 import { buildShinsalFactsBlock } from "../../lib/saju/shinsal-facts-block.mjs";
 import { GEMINI_INPUT_TOKEN_HARD_LIMIT } from "../../lib/gemini-input-token-limit.mjs";
 import { selectShinsalFacts, shinsalFactsPinned, selectLifeCalibration, lifeCalibrationPinned } from "../lib/engine-rollout.js";
@@ -332,8 +337,55 @@ function sajuAIDeliveryV2Enabled(env) {
   return String(env?.SAJU_AI_DELIVERY_V2_ENABLED ?? "").trim().toLowerCase() !== "false";
 }
 
+// 3판은 2판 배달 규칙을 그대로 쓰고 글(지시문·장 순서·실천표)만 바꾼다.
 function isSajuAIDeliveryV2(result) {
-  return Number(result?.deliveryPlanVersion) === SAJU_AI_DELIVERY_PLAN_VERSION;
+  return [SAJU_AI_DELIVERY_PLAN_VERSION, SAJU_COUNSEL_PLAN_VERSION].includes(Number(result?.deliveryPlanVersion));
+}
+
+// 새 기록의 판. 3판은 고정된 원국 판정(sajuAuthority)이 있을 때만 쓴다. 되돌리기: SAJU_AI_COUNSEL_V3_ENABLED=false.
+function selectSajuAIDeliveryPlan(env, sajuAuthority) {
+  if (!sajuAIDeliveryV2Enabled(env)) return null;
+  return sajuAuthority && String(env?.SAJU_AI_COUNSEL_V3_ENABLED ?? "").trim().toLowerCase() !== "false"
+    ? SAJU_COUNSEL_PLAN_VERSION : SAJU_AI_DELIVERY_PLAN_VERSION;
+}
+
+/** 3판 지시문을 붙인다. 해시·다이제스트·기록 선점 뒤에 부른다. 근거를 못 만들면 2판 글로 쓴다. */
+function attachSajuAICounselPlan(builtPrompt, { question, sajuResult, readingYear }) {
+  try {
+    const facts = buildSajuCounselFacts({ factSnapshot: builtPrompt.factSnapshot, sajuResult, readingYear });
+    if (!facts.lines.length) return builtPrompt;
+    const rubric = resolveSajuAIResultRubric(builtPrompt);
+    return {
+      ...builtPrompt,
+      promptVersion: `${SAJU_COUNSEL_PROMPT_VERSION}|${builtPrompt.factSnapshot?.calculationVersion || ""}`,
+      analysisBasis: sajuCounselAnalysisBasis(builtPrompt.analysisBasis),
+      counsel: { facts, question, domainLabel: rubric.label || "", topics: (rubric.requiredSections || []).filter((topic) => !/금지/.test(topic)) },
+    };
+  } catch (error) {
+    console.warn("[SajuMyeongsikAI] counsel plan unavailable", String(error?.message || error).slice(0, 120));
+    return builtPrompt;
+  }
+}
+
+const sajuAISectionGroups = (builtPrompt) => (builtPrompt?.counsel ? SAJU_COUNSEL_SECTION_GROUPS : SAJU_AI_SECTION_GROUPS);
+
+function sajuAISystemPrompt(env, builtPrompt) {
+  return builtPrompt?.counsel
+    ? cmsPromptText(env, "saju-ai-counsel", SAJU_COUNSEL_SYSTEM_PROMPT)
+    : cmsPromptText(env, "saju-ai-result", SAJU_AI_RESULT_SYSTEM_PROMPT);
+}
+
+// 배포로 지시문 글자가 바뀌면 payloadHash 도 바뀐다. 손님이 넣은 값이 같으면 같은 상담으로 이어 간다.
+// 저장을 거친 값은 빈 객체가 빠지므로(Mongoose minimize) 같은 모양으로 맞춰 비교한다.
+function sameSajuAIInput(saved, body) {
+  const shape = (value) => {
+    if (Array.isArray(value)) return value.map((item) => shape(item) ?? null);
+    if (!value || typeof value !== "object") return value === "" || value === undefined ? undefined : value;
+    const rows = Object.keys(value).sort().map((key) => [key, shape(value[key])]).filter((row) => row[1] !== undefined);
+    return rows.length ? Object.fromEntries(rows) : undefined;
+  };
+  const key = (value) => JSON.stringify(["question", "domain", "sajuResult", "calibration"].map((name) => shape(value?.[name]) ?? null));
+  return Boolean(saved?.question) && key(saved) === key(body);
 }
 
 // 2판: 시도를 다 쓴 묶음도 글이 있으면 살린다(저장된 글, 없으면 마지막 초안). 근거 밖 문장은 덜어 낸다.
@@ -444,6 +496,9 @@ function formatSajuAIOtherChapterTitles(group) {
  * 🔴 순서를 뒤집지 말 것 — 접두사가 선두에 한 덩어리로 모여 있어야 캐시에 넣을 수 있다.
  */
 function buildSajuAISectionPromptPrefix(builtPrompt) {
+  if (builtPrompt?.counsel) {
+    return buildSajuCounselPromptPrefix({ ...builtPrompt.counsel, shinsalBlock: builtPrompt.shinsalBlock, lifeHistoryBlock: builtPrompt.lifeHistoryBlock });
+  }
   const internalPrompt = String(builtPrompt?.generatedPrompt || builtPrompt?.prompt || "").trim();
   const factCard = String(builtPrompt?.factCard || "").trim();
   const categoryRubric = resolveSajuAIResultRubric(builtPrompt);
@@ -501,14 +556,15 @@ function sajuAIShinsalBlock(builtPrompt, sajuResult, familyReading = false) {
     const snapshot = builtPrompt?.factSnapshot || {};
     const pillars = snapshot.pillars || {};
     const hour = pillars.hour || null;
-    const rows = Array.isArray(snapshot.luck?.luckRows) ? snapshot.luck.luckRows : [];
+    const counsel = builtPrompt?.counsel?.facts;
+    const rows = counsel?.luckRows || (Array.isArray(snapshot.luck?.luckRows) ? snapshot.luck.luckRows : []);
     // 현재 대운은 경험 대조(findCalibrationDaewunRow)와 같은 규칙: 시작 나이가 현재 나이 이하인 가장 늦은 대운.
     const currentAge = Number(sajuResult?.engineContext?.quantumMyeongli?.currentAge || 0);
-    const daewoon = currentAge > 0
+    const daewoon = counsel ? counsel.current : currentAge > 0
       ? rows.filter((row) => row?.scope === "daewoon" && Number(row.age) > 0 && Number(row.age) <= currentAge)
         .sort((a, b) => Number(a.age) - Number(b.age)).at(-1)
       : null;
-    const year = Number(sajuResult?.targetYear || sajuResult?.currentYear || sajuResult?.engineContext?.currentYear || 0);
+    const year = counsel ? counsel.year : Number(sajuResult?.targetYear || sajuResult?.currentYear || sajuResult?.engineContext?.currentYear || 0);
     const sewoon = year > 0 ? rows.find((row) => row?.scope === "sewoon" && Number(row.year) === year) : null;
     return buildShinsalFactsBlock({
       pillars: { year: pillars.year, month: pillars.month, day: pillars.day, hour },
@@ -532,11 +588,12 @@ async function attachSajuAIShinsalBlock(builtPrompt, { env, existingExecution, s
     if (!shinsalFactsPinned(meta, env, "saju-ai")) return builtPrompt;
     const modern = isChartReadingVoice(meta?.answerVoice);
     const pairs = sajuAIShinsalBlock(builtPrompt, sajuResult, modern);
-    const block = pairs && modern ? [pairs, chartReadingGuide(['saju'])].join('\n') : pairs;
+    // 3판은 자기 지시문에 시기·가족 읽기 규칙이 있어 공용 안내를 겹쳐 싣지 않는다.
+    const block = pairs && modern && !builtPrompt.counsel ? [pairs, chartReadingGuide(['saju'])].join('\n') : pairs;
     if (!block) return builtPrompt;
     const withBlock = { ...builtPrompt, shinsalBlock: block };
-    const systemTokens = estimateSajuAIPromptTokens(await cmsPromptText(env, "saju-ai-result", SAJU_AI_RESULT_SYSTEM_PROMPT));
-    const largest = Math.max(...SAJU_AI_SECTION_GROUPS.map((group) => estimateSajuAIPromptTokens(buildSajuAISectionPrompt(withBlock, group))));
+    const systemTokens = estimateSajuAIPromptTokens(await sajuAISystemPrompt(env, builtPrompt));
+    const largest = Math.max(...sajuAISectionGroups(builtPrompt).map((group) => estimateSajuAIPromptTokens(buildSajuAISectionPrompt(withBlock, group))));
     return systemTokens + largest <= SAJU_AI_SHINSAL_PROMPT_BUDGET ? withBlock : builtPrompt;
   } catch {
     return builtPrompt;
@@ -641,7 +698,7 @@ function buildSajuAISectionPromptSuffix(group, options = {}) {
 function buildSajuAISectionPrompt(builtPrompt, group, options = {}) {
   return [
     buildSajuAISectionPromptPrefix(builtPrompt),
-    buildSajuAISectionPromptSuffix(group, options),
+    builtPrompt?.counsel ? buildSajuCounselPromptSuffix(group, options) : buildSajuAISectionPromptSuffix(group, options),
   ].filter(Boolean).join("\n\n").trim();
 }
 
@@ -773,7 +830,8 @@ function hasSajuAINaturalEnding(text) {
   const normalized = normalizeSajuAIResultText(text);
   if (!normalized) return false;
   const tail = normalized.slice(-220).trim();
-  if (/(습니다|입니다|하세요|바랍니다|좋습니다|됩니다|합니다|드립니다|열립니다|흐릅니다|드러납니다|가리킵니다|비춥니다)[.!?。？！…]?$/.test(tail)) return true;
+  // 높임말로 끝난 문장은 모두 완결이다. 어미를 몇 개만 세면 "~해 보세요"로 닫은 온전한 글을 거절하고 호출을 버린다.
+  if (/(?:니다|니까|세요|시오|[가-힣]지요|죠|네요|[가-힣]까요|[해어아여예에]요)[.!?。？！…]?["'”’」』)]?$/.test(tail)) return true;
   return /(당신의|이 명식은|오늘부터|마지막으로|끝으로).{10,}(습니다|입니다|하세요|바랍니다|좋습니다)[.!?。？！…]?$/.test(tail);
 }
 
@@ -861,7 +919,11 @@ async function runSajuAISectionWaves(env, { builtPrompt, resolveLifeHistory, sys
       // 인생 보정 모순 가드: 블록을 받은 기록만(lifeHistoryFacts). 사용자가 적은 경험의 반대를 단정한 문장을 중립 문장으로 바꾼다.
       const life = currentPrompt.lifeHistoryFacts?.length ? guardLifeHistoryContradiction(guarded.text, currentPrompt.lifeHistoryFacts) : null;
       if (life && (life.replaced || life.dropped)) console.info("[SajuMyeongsikAI] life history correction", JSON.stringify({ requestId, group: group.key, replaced: life.replaced, dropped: life.dropped }));
-      return { group, ok: isCompleteLlmResponse(ai), text: life ? life.text : guarded.text, ai };
+      const corrected = life ? life.text : guarded.text;
+      // 3판: 실천표 자리 잡기, 면책·작업 용어 걷기, 약점 뒤 도움 잇기. 결정적 교정이라 재생성하지 않는다.
+      const finished = builtPrompt.counsel && corrected ? finishSajuCounselSection(corrected, group, { helps: builtPrompt.counsel.facts.helps }) : null;
+      if (finished && (finished.corrections.hedges || finished.corrections.helped)) console.info("[SajuMyeongsikAI] voice correction", JSON.stringify({ requestId, group: group.key, ...finished.corrections }));
+      return { group, ok: isCompleteLlmResponse(ai), text: finished ? finished.text : corrected, ai };
     } catch (groupError) {
       console.warn("[SajuMyeongsikAI] section group threw", {
         requestId,
@@ -1363,7 +1425,7 @@ async function findSajuAIExecutionForRead({ auth, jobId = "", resultId = "", req
 // 대신 202(진행 중)로 수렴하고, 백그라운드(waitUntil) 생성의 완료/실패도 레코드로 전달된다.
 // 식별자(executionId·requestId·profileId)와 과금 필드는 완료 저장(saveSajuAIConsultationResultRecord)의
 // $setOnInsert와 동일 정본을 쓴다 — 불일치 시 폴링이 레코드를 못 찾아 404가 재발한다.
-async function beginSajuAIConsultationGeneratingRecord({ auth, body, profileId, requestId, resultId, consumePayload, paymentIdentity, chargedCoins, membershipCreditCost, env, existingExecution = null, leaseToken, payloadHash, sajuAuthority = null, lifePin = null }) {
+async function beginSajuAIConsultationGeneratingRecord({ auth, body, profileId, requestId, resultId, consumePayload, paymentIdentity, chargedCoins, membershipCreditCost, env, existingExecution = null, leaseToken, payloadHash, sajuAuthority = null, lifePin = null, deliveryPlan = null, readingYear = null }) {
   const userId = String(auth?.userId || "").trim();
   const normalizedProfileId = String(profileId || "default").trim() || "default";
   const normalizedRequestId = String(requestId || "").trim();
@@ -1406,7 +1468,9 @@ async function beginSajuAIConsultationGeneratingRecord({ auth, body, profileId, 
         result: {
           ...(existingExecution?.result || {}),
           // 판은 새 기록에만 고정한다. 진행 중인 1판 기록은 1판으로 끝난다.
-          ...(!existingExecution && sajuAIDeliveryV2Enabled(env) ? { deliveryPlanVersion: SAJU_AI_DELIVERY_PLAN_VERSION } : {}),
+          ...(!existingExecution && deliveryPlan ? { deliveryPlanVersion: deliveryPlan } : {}),
+          // 3판의 "올해"는 주문한 해로 고정한다. 해를 넘겨 이어 써도 장마다 다른 해를 말하지 않는다.
+          ...(!existingExecution && deliveryPlan === SAJU_COUNSEL_PLAN_VERSION ? { readingYear } : {}),
           // 신살 블록 핀도 새 기록에만 넣는다. 기존 기록은 위 펼침으로 있던 값을 그대로 이어받는다.
           ...(!existingExecution && selectShinsalFacts(env, "saju-ai") ? { shinsalFacts: selectShinsalFacts(env, "saju-ai"), answerVoice: selectAnswerVoice(env) } : {}),
           ...(!existingExecution && lifePin ? lifePin : {}),
@@ -1543,7 +1607,7 @@ function validateSajuAISection(text, group, factSnapshot, { lengthRepair = false
   const isChapter = (match, list) => list.some((chapter) => chapter.no === Number(match[1]) && match[2].replace(/\*/g, "").trim() === chapter.title);
   // Only canonical headings count, as in the client renderer; "**1) 일(직업) 리듬**" is a sub-heading (B4 004).
   const chapters = [...normalized.matchAll(/^\s*(?:#{1,6}\s*)?(?:\*\*)?(\d+)[.)]\s*([^\n]+)\n/gm)]
-    .filter((match) => isChapter(match, SAJU_AI_SECTION_GROUPS.flatMap((item) => item.chapters)));
+    .filter((match) => isChapter(match, (isSajuCounselGroup(group) ? SAJU_COUNSEL_SECTION_GROUPS : SAJU_AI_SECTION_GROUPS).flatMap((item) => item.chapters)));
   const matching = chapters.filter((match) => isChapter(match, group.chapters));
   if (matching.length !== group.chapters.length || chapters.length !== matching.length) return false;
   for (let index = 0; index < matching.length; index += 1) {
@@ -5038,7 +5102,7 @@ async function handleSajuAIPrompt(request, auth, env, ctx = null, prepareOnly = 
     await registerPreparedGgulDelivery(env, { service: 'fortune', userId: auth.userId, featureKey: 'saju_ai_question_prompt', requestId, inputHash: payloadHash, body });
     return json({ ok: true, prepared: true, requestId });
   }
-  await assertPreparedGgulInput(env, { userId: auth.userId, featureKey: 'saju_ai_question_prompt', requestId, inputHash: payloadHash });
+  await assertPreparedGgulInput(env, { userId: auth.userId, featureKey: 'saju_ai_question_prompt', requestId, inputHash: payloadHash }, { sameInput: (saved) => sameSajuAIInput(saved, body) });
   let promptDigest = ((await sha256Hex(builtPrompt.prompt || builtPrompt.generatedPrompt || builtPrompt.digestSource)) || payloadHash).slice(0, 64);
   let resultId = buildSajuAIResultId(requestId, promptDigest);
 
@@ -5049,6 +5113,7 @@ async function handleSajuAIPrompt(request, auth, env, ctx = null, prepareOnly = 
   } catch { return buildSajuAIPromptError("RESULT_STORAGE_UNAVAILABLE", "상담 저장 상태를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.", 503, { retryable: true, reason: "RESULT_STORAGE_UNAVAILABLE", resultId }); }
   if (["cancelled", "refunded"].includes(existingExecution?.status) || ["CANCELLED", "REFUNDED"].includes(existingExecution?.result?.order?.paymentStatus)) return buildSajuAIPromptPaymentRequiredError();
   if (existingExecution?.resultId) resultId = existingExecution.resultId;
+  const requestInput = body;
   if (existingExecution?.result?.resumeBody) body = existingExecution.result.resumeBody;
 
   let preflightAccess = null;
@@ -5082,7 +5147,7 @@ async function handleSajuAIPrompt(request, auth, env, ctx = null, prepareOnly = 
     const stored = normalizeSajuAIStoredResult(existingExecution);
     if (stored) return json({...stored,calculationReviewRequired:existingExecution?.result?.resumeBody?.sajuResult?.calculationMeta?.engineVersion !== "saju-natal-v2"});
   }
-  if (existingExecution?.result?.payloadHash && existingExecution.result.payloadHash !== payloadHash) return buildSajuAIPromptError("REQUEST_CONFLICT", "기존 상담과 입력이 다릅니다. 저장된 상담에서 이어서 시도해 주세요.", 409);
+  if (existingExecution?.result?.payloadHash && existingExecution.result.payloadHash !== payloadHash && !sameSajuAIInput(existingExecution.result.resumeBody, requestInput)) return buildSajuAIPromptError("REQUEST_CONFLICT", "기존 상담과 입력이 다릅니다. 저장된 상담에서 이어서 시도해 주세요.", 409);
   try { validateSajuNatalPayload(sajuResult); }
   catch { return buildSajuAIPromptError("SAJU_RECALCULATION_REQUIRED", "계산 기준이 업데이트되었습니다. 원래 출생정보로 사주를 다시 확인해 주세요. 기존 결제 내역은 유지됩니다.", 409); }
 
@@ -5173,6 +5238,8 @@ async function handleSajuAIPrompt(request, auth, env, ctx = null, prepareOnly = 
     }
   }
   const leaseToken = crypto.randomUUID();
+  const deliveryPlan = existingExecution ? null : selectSajuAIDeliveryPlan(env, sajuAuthority);
+  const readingYear = Number(existingExecution?.result?.readingYear) || Number(new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 4));
   let lifePin = existingExecution?.result;
   const lifeVersion = selectLifeCalibration(env, "saju-ai");
   if (!existingExecution && lifeVersion) {
@@ -5195,6 +5262,8 @@ async function handleSajuAIPrompt(request, auth, env, ctx = null, prepareOnly = 
     payloadHash,
     sajuAuthority,
     lifePin,
+    deliveryPlan,
+    readingYear,
   }).catch(() => null);
   if (!claimedExecutionId) {
     const current = await findSajuAIExecutionForRead({ auth, jobId: sajuExecutionId, resultId, requestId, profileId }).catch(() => null);
@@ -5211,8 +5280,10 @@ async function handleSajuAIPrompt(request, auth, env, ctx = null, prepareOnly = 
   }
   // 🔴 payloadHash·promptDigest 계산과 기록 선점 뒤에 붙인다. shinsalBlock 은 해시에 들어가지 않는 필드라
   // 플래그를 바꿔 재시도·재개해도 409(REQUEST_CONFLICT)가 나지 않는다.
+  if (Number(existingExecution ? existingExecution.result?.deliveryPlanVersion : deliveryPlan) === SAJU_COUNSEL_PLAN_VERSION) {
+    builtPrompt = attachSajuAICounselPlan(builtPrompt, { question, sajuResult, readingYear });
+  }
   builtPrompt = await attachSajuAIShinsalBlock(builtPrompt, { env, existingExecution, sajuResult });
-
 
   logSajuAIPromptStage("LLM_JOB_STARTED", {
     userId: auth.userId,
@@ -5251,7 +5322,8 @@ async function handleSajuAIPrompt(request, auth, env, ctx = null, prepareOnly = 
     let finalText = "";
     let lastValidation = null;
     const promptVersion = builtPrompt.promptVersion || SAJU_AI_PROMPT_VERSION;
-    const sections = SAJU_AI_SECTION_GROUPS.map((group) => {
+    const sectionGroups = sajuAISectionGroups(builtPrompt);
+    const sections = sectionGroups.map((group) => {
       const saved = existingExecution?.result?.sections?.find((row) => row.key === group.key);
       if (saved && !saved.qualityRepair)
         saved.valid = validateSajuAISection(saved.text, group, builtPrompt.factSnapshot, { lengthRepair: true });
@@ -5262,12 +5334,12 @@ async function handleSajuAIPrompt(request, auth, env, ctx = null, prepareOnly = 
     if (next) {
       next.attempts += 1;
       await saveSajuAISectionCheckpoint({ executionId: sajuExecutionId, leaseToken, sections });
-      const group = SAJU_AI_SECTION_GROUPS.find((item) => item.key === next.key);
+      const group = sectionGroups.find((item) => item.key === next.key);
       await runSajuAISectionWaves(env, {
         builtPrompt,
         resolveLifeHistory: lifePin?.lifeHistoryRevision && next.attempts === 1 ? (group, repairLines, systemPrompt) => attachSajuAILifeHistoryBlock(builtPrompt, { env, pin: lifePin, auth, profileId, group, repairLines, systemPrompt }) : undefined,
         locale: toAiLocale(body.locale),
-        systemPrompt: await cmsPromptText(env, "saju-ai-result", SAJU_AI_RESULT_SYSTEM_PROMPT),
+        systemPrompt: await sajuAISystemPrompt(env, builtPrompt),
         cache: { ...sajuLlmCache, skipRead: next.attempts > 1 || sajuLlmCache.skipRead },
         deadlineAt: sajuDeadlineAt,
         requestId,
@@ -5275,7 +5347,7 @@ async function handleSajuAIPrompt(request, auth, env, ctx = null, prepareOnly = 
         groups: [group],
         lengthRepair: true,
         allowRepair: false,
-        initialRepairLines: buildSajuAISectionRetryLines(next.lastFailure),
+        initialRepairLines: builtPrompt.counsel ? buildSajuCounselRetryLines(next.lastFailure) : buildSajuAISectionRetryLines(next.lastFailure),
         truncationRetry: next.truncated === true,
         onRepair: async () => {
           next.lengthRepair = true;
@@ -5421,6 +5493,8 @@ async function handleSajuAIPrompt(request, auth, env, ctx = null, prepareOnly = 
       provider: finalAi.provider || undefined,
     });
     if (qualityWarning) resultPayload.qualityWarning = qualityWarning;
+    const practice = builtPrompt.counsel ? readSajuCounselPractice(finalText) : null;
+    if (practice) resultPayload.practice = practice;
     const deliveryAccess = await withMongoRetry(env, () => findAIPromptPaidAccessEvidence({ auth, featureKey: SAJU_AI_PROMPT_FEATURE_KEY, body, requestId, cost: SAJU_AI_PROMPT_PRICE, env })).catch(() => { throw sajuStorageError(); });
     if (!deliveryAccess) return buildSajuAIPromptPaymentRequiredError();
     await saveSajuAISectionCheckpoint({ executionId: sajuExecutionId, leaseToken, sections, status: "delivery_pending" });

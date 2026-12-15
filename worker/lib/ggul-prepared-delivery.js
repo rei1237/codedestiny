@@ -70,7 +70,8 @@ export async function assertPreparedGgulInput(env, input, options = {}) {
   if (!env.GGUL_DELIVERY_QUEUE || !PRODUCTS[input.featureKey]) return;
   const model = options.model || GgulPreparedDelivery;
   const existing = await withMongoRetry(env, () => model.findById(preparedPurchaseId(input)).lean());
-  if (existing && existing.inputHash !== input.inputHash) throw failure('INPUT_MISMATCH', 409);
+  // sameInput: 해시에 지시문이 섞인 상품이 배포로 해시만 달라진 같은 입력을 알아보는 자리. 없으면 해시만 본다.
+  if (existing && existing.inputHash !== input.inputHash && !options.sameInput?.(existing.body)) throw failure('INPUT_MISMATCH', 409);
   return existing || null;
 }
 
