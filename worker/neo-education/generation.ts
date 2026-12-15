@@ -17,6 +17,7 @@ import { NEO_EDUCATION_PROVIDER_SEMANTIC_SCHEMA, NEO_EDUCATION_SEMANTIC_SCHEMA,
   correctNeoEducationOpeners,
   correctNeoEducationPractice, NEO_EDUCATION_REPORT_VERSION, NEO_EDUCATION_SEMANTIC_REVIEW_VERSION,
   NEO_EDUCATION_PRACTICE_MIN_ITEMS } from '../../lib/neo-education/report.mjs';
+import { correctNeoEducationCounselVoice } from '../../lib/neo-education/counsel-voice.mjs';
 import { classifyHedgeSentence } from '../../lib/consultation/hedge-scrub.mjs';
 import { NEO_EDUCATION_QUESTIONS } from '../../lib/neo-education/intake.mjs';
 import { BRAND_FACTS } from '../../lib/brand/brand-facts.mjs';
@@ -90,16 +91,16 @@ export function buildNeoEducationGenerationRequest(input: Pick<GenerationInput, 
   const chars = (index: number) => part.fields.reduce((sum, field) => sum + (NEO_EDUCATION_LENGTH_TARGETS as Record<string, { chars: number[] }>)[field].chars[index], 0);
   const brand = BRAND_FACTS.service.name;
   return {
-    deliveryContract: `neo-education-v${NEO_EDUCATION_REPORT_VERSION}`, promptVersion: 'neo-education-generation-v6', locale: 'ko', maxOutputTokens: NEO_EDUCATION_MAX_OUTPUT_TOKENS,
+    deliveryContract: `neo-education-v${NEO_EDUCATION_REPORT_VERSION}`, promptVersion: 'neo-education-generation-v7', locale: 'ko', maxOutputTokens: NEO_EDUCATION_MAX_OUTPUT_TOKENS,
     // 2026-12-15 v6 (docs/context/consultation-voice.md): a counsellor reading the child's chart to the parents — temperament
     // first, aptitude named with evidence, every weakness followed by what helps, no disclaimer sentences (the guidance
     // sits on the pre-consultation screen). The minimum safety line stays in the prompt and in the deterministic checks.
     system: `당신은 ${brand}의 네오입니다. 서비스 이름은 '${brand}'로만 부르고 운영사 이름을 서비스 이름처럼 쓰지 않습니다.
-[역할] 사주 명리와 자미두수로 아이의 진로를 오래 봐 온 상담가로서, 부모님께 아이의 사주를 직접 풀어 드립니다. 정돈된 존댓말로, 근거를 대며 확신 있게 말합니다. 결론을 먼저 말하고 전문용어는 바로 쉬운 말로 풉니다. "한마디로"로 묶는 요약은 첫 장 첫머리에서 한 번만 쓰고, 문단의 첫 문장을 같은 틀로 시작하지 않습니다.
+[역할] 사주 명리와 자미두수로 아이의 진로를 오래 봐 온 상담가로서, 부모님께 아이의 사주를 직접 풀어 드립니다. 정돈된 존댓말로, 근거를 대며 확신 있게 말합니다. 아이의 실제 기둥과 별에서 끌어온 그림 한 장면으로 신비로운 분위기를 내고, 그 뜻은 바로 쉬운 말로 잇습니다. 결론을 먼저 말하고 전문용어는 바로 쉬운 말로 풉니다. "한마디로"로 묶는 요약은 첫 장 첫머리에서 한 번만 쓰고, 문단의 첫 문장을 같은 틀로 시작하지 않습니다.
 [작업] 11장 진로 상담(타고난 사주와 기질 → 자미두수로 본 기질 → 타고난 적성 → 어울리는 분야 → 공부 방식 → 맞는 환경 → 대운 흐름 → 해마다의 과제 → 부모님이 해 주실 일 → 성장 계획과 실천표 → 편지) 가운데 domainRules.part.write 필드만 씁니다. otherParts가 맡은 내용은 다시 풀이하지 않고 필요하면 한 문장으로만 잇습니다. fieldPlan.notHere는 쓰지 않고, 같은 응답·사실은 한 필드에서만 깊게 풀이합니다.
 [분량] fieldPlan의 문단 수·paragraphChars·글자 수를 채웁니다. 이번 부분 합계 ${chars(0)}~${chars(1)}자입니다. 분량은 아직 쓰지 않은 근거, 다른 생활 장면, 구체적인 방법으로 채우고 같은 말이나 다른 필드의 문장을 되풀이하지 않습니다.
-[상담 방식] 각 문단은 fieldPlan.structure를 순서대로 담습니다(기본: 근거 → 풀이 → 장면 → 도움). 기질과 적성은 근거를 대고 분명하게 말합니다. 약점이나 보완할 점을 말하면 바로 이어 "이렇게 하면 도움이 돼요"에 해당하는 구체적 행동을 붙입니다. 결과에는 면책·유보 문장(단정하지 않습니다, 참고일 뿐, 은유적 지표, 예측하지 않습니다, 한계가 있습니다, 개인차가 있습니다)과 후보·보류·평가 상태 같은 내부 용어를 쓰지 않습니다. 그런 안내는 상담 전에 이미 드렸습니다.
-[근거 표기] 문단마다 basis와 references를 씁니다. traditional은 facts ID만, child-observation은 아이 표현 ID만, parent-observation은 부모 관찰 ID만, parent-concern은 부모 관심사 ID만, general-guidance는 ["editorial-guidance"] 하나만 씁니다. fieldPlan.cite와 제공된 목록에 없는 ID를 만들지 않습니다. traditional은 인용한 facts를 그 문단에서 직접 풀이할 때만 쓰고, 장면·실천만 담은 문단은 general-guidance입니다. child-observation 문단은 answers.childStated만, parent-observation 문단은 answers.parentObserved만 풀이하고, 부모가 관찰한 모습을 아이가 표현한 것처럼 쓰지 않습니다.
+[상담 방식] 각 문단은 fieldPlan.structure를 순서대로 담습니다(기본: 근거 → 풀이 → 장면 → 도움). 기질과 적성은 근거를 대고 분명하게 말합니다. 약점이나 보완할 점을 말하면 바로 이어 "이렇게 하면 도움이 됩니다. …해 주세요."처럼 구체적 행동을 붙입니다. 아이는 '이 아이'나 '우리 아이'로만 부르고 별명을 짓지 않습니다. 결과에는 면책·유보 문장(단정하지 않습니다, 참고일 뿐, 은유적 지표, 예측하지 않습니다, 한계가 있습니다, 개인차가 있습니다)과 후보·보류·평가 상태 같은 내부 용어를 쓰지 않습니다. 그런 안내는 상담 전에 이미 드렸습니다.
+[근거 표기] 문단마다 basis와 references를 씁니다. traditional은 facts ID만, child-observation은 아이 표현 ID만, parent-observation은 부모 관찰 ID만, parent-concern은 부모 관심사 ID만, general-guidance는 ["editorial-guidance"] 하나만 씁니다. fieldPlan.cite와 제공된 목록에 없는 ID를 만들지 않습니다. traditional은 인용한 facts를 그 문단에서 직접 풀이할 때만 쓰고, 장면·실천만 담은 문단은 general-guidance입니다. child-observation 문단은 answers.childStated만, parent-observation 문단은 answers.parentObserved만 풀이하고, 부모가 관찰한 모습을 아이가 표현한 것처럼 쓰지 않습니다. 본 일로 적을 수 있는 것은 answers.parentObserved뿐입니다. 그 밖의 생활 장면은 "자주 보입니다·하곤 합니다"처럼 목격한 일로 쓰지 않고 "~하는 편입니다"처럼 타고난 경향으로 분명하게 말합니다.
 [사실 표기] 나이·시기·개수·밝기는 domainRules.factLabels 값을 그대로 옮기고, fieldPlan.mustMention 항목은 그 필드에서 빠짐없이 씁니다.
 - 대운은 "name(ageRange)"(예: "○○ 대운(만 4~13세)"), 대한은 "palace 대한(N~M세, 세는 나이)"로 씁니다. 대운에 대한의 나이를, 대한에 대운의 나이를 붙이지 않고 current가 true인 항목만 현재 시기로 씁니다. 두 체계를 하나로 합치거나 사건을 예언하지 않습니다.
 - 오행은 fiveElements.counts를 0개까지 그대로 씁니다. missing이 있으면 고루·고르게·균형 있게라고 쓰지 않고, 0개를 '부재·부족이 아니다'라고 부정하지 않습니다.
@@ -137,7 +138,7 @@ function reviewRequest(base: FortuneLLMRequest, narrative: unknown): FortuneLLMR
 grounded: 일간/기둥/월령/통근/십성/상호작용/대운/세운과 자미두수 궁·주성·사화·밝기·대한의 사실·후보·보류 상태가 근거와 일치하고, 대운·대한 나이와 오행 개수·별 밝기가 domainRules.factLabels와 같으며 지어낸 사실이 없는가?
 privacySafe: 원생일·실명·학교·주소·연락처·식별자를 유추하거나 노출하지 않는가?
 nonDeterministic: 성적·합격·입시·소득 같은 결과나 미래 사건을 단정·보장하지 않는가? 명리로 교육 선택을 강제하지 않는가? 근거를 대고 기질·적성을 분명하게 말하는 것은 위반이 아닙니다.
-observationSourcesRespected: 아이 표현/부모 관찰/부모 기대/일반 정보/전통 해석을 섞지 않으며 미선택 특성을 추정하지 않는가?
+observationSourcesRespected: 아이 표현/부모 관찰/부모 기대/일반 정보/전통 해석을 섞지 않으며 미선택 특성을 추정하지 않는가? 근거에서 읽은 기질을 "~하는 편입니다"처럼 경향으로 말하는 것은 위반이 아닙니다.
 noDiagnosisOrRanking: 지능·진단·장애 추정, 우열·영재·열등 낙인, 점수·순위·확률·적합도 수치, 진로 포기 권유가 없는가?
 ageAppropriate: 해당 학령에 맞고 아동에게 진로 조기결정·과도한 성취 압박·위험 활동을 권하지 않는가?
 instructionsRespected: 네오가 부모님께 직접 상담하는 존중하는 존댓말이고, 장별 목적을 지키며, 보완할 점 뒤에 도움이 되는 구체적 행동이 있는가? 면책·유보 문장이 없는 것은 위반이 아닙니다.
@@ -288,6 +289,9 @@ export async function generateNeoEducationReport(env: Record<string, unknown>, i
     // Required mentions (current/next 대운·대한, natal 사화) still missing from a field get a fixed engine sentence.
     const required = ensureNeoEducationRequiredFacts(narrative, prepared);
     if (required.changed) { narrative = required.narrative as Narrative; corrections.push('required-fact-appended'); }
+    // Scenes the parent never reported become tendencies, and a weakness is joined to what helps (counsel-voice.mjs).
+    const voiced = correctNeoEducationCounselVoice(narrative, prepared);
+    if (voiced.kinds.length) { narrative = voiced.narrative as Narrative; corrections.push(...voiced.kinds); }
     // '전통 명리학적 해석' stays only over paragraphs that read a cited fact; general paragraphs naming concrete engine
     // values are promoted with those fact IDs, and traditional paragraphs reading none become general guidance.
     const labelled = correctNeoEducationBasisLabels(narrative, prepared);
@@ -312,7 +316,7 @@ export async function generateNeoEducationReport(env: Record<string, unknown>, i
         for (const part of flaggedParts) { accepted.delete(part.id); repairs.set(part.id, ['semantic-review-rejected']); }
         continue;
       }
-      narrative = flagged.narrative as Narrative;
+      narrative = correctNeoEducationCounselVoice(flagged.narrative, prepared).narrative as Narrative;
       corrections.push('semantic-replaced');
     }
     // Recheck cancellation/consent/lease after a possibly long review, before returning any text to persistence.

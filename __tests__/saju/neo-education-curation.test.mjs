@@ -1,3 +1,5 @@
+import { correctNeoEducationCounselVoice } from '../../lib/neo-education/counsel-voice.mjs';
+import { weaknessFollowUp } from '../../lib/consultation/weakness-help.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadTsModule } from '../../scripts/lib/load-ts-module.mjs';
@@ -20,7 +22,7 @@ const intake = createNeoEducationSampleIntake(), learning = toNeoEducationLearni
 const goodNarrative = () => {
   const value = createNeoEducationSampleNarrative();
   value.birthChartSummary[0].content = '서버가 계산한 원국의 기둥을 차례로 읽으면 이 아이의 중심 기운이 보입니다. 기둥마다 쉬운 말로 풀어 드립니다.';
-  value.traditionalInterpretations[0].content = '강약과 용신은 원국 전체의 짜임 안에서 함께 읽습니다. 힘이 되는 기운은 생활 습관으로 채울 때 가장 잘 살아납니다.';
+  value.traditionalInterpretations[0].content = '강약과 용신은 원국 전체의 짜임 안에서 함께 읽습니다. 힘이 되는 기운은 생활 습관으로 채워 주면 큰 도움이 됩니다.';
   // A timed chart carries Zi Wei palaces and decade cycles, so the v3+ chapters must cite them.
   value.ziweiCareerAptitude[0] = { basis: 'traditional', references: ['neo-education.ziwei.career'],
     content: '관록궁의 주성은 이 아이가 배우고 일하는 방식을 보여 줍니다. 그 별의 성정을 공부 습관으로 옮겨 풀어 드립니다.' };
@@ -514,6 +516,7 @@ test('fact labels come from the engine; wrong luck ages, false balance and the o
   assert.deepEqual(report.correctNeoEducationFacts(fixed.narrative, { context: golden }).kinds, [], 'idempotent');
   const request = buildNeoEducationGenerationRequest({ snapshot, intake });
   assert.match(request.system, /^당신은 꿀꿀 운세의 네오입니다/);
+  assert.match(request.system, /그림 한 장면으로 신비로운 분위기를 내고, 그 뜻은 바로 쉬운 말로/);
   assert.doesNotMatch(request.system, /Code Destiny의 네오/);
   assert.ok(JSON.parse(request.domainRules).factLabels.daewoon.length);
   // The pipeline applies the same correction on every attempt and records it.
@@ -796,4 +799,53 @@ test('v4 keeps the summary opener once, in the first chapter, and drops the repe
   assert.ok(generated.report.letterFromNeo[0].content.includes(' 이 아이는 끝까지 해내는 아이입니다.'));
   assert.ok(!generated.report.letterFromNeo[0].content.includes('한마디로'));
   assert.ok(generated.report.growthRoadmap[0].content.includes('이 시기를 한마디로 정리하면'), 'a mid-sentence use is not an opener');
+});
+// 2026-12-16 consultation-voice 2.4-0: sentences of the 8th live run (report-full.md), corrected without another model call.
+test('a denied zero count, an unreported scene, a nickname and an unanswered weakness are corrected, never rejected', async () => {
+  const eighth = toNeoEducationLearningContext({ ...intake, parentObservations: { learningApproach: 'hands-on', engagement: 'skip' } });
+  const prepared = { context, learning: eighth };
+  const labels = NEO_REPORT.neoEducationFactLabels(context);
+  assert.ok(labels.fiveElements.missing.length, 'the fixture chart has a zero count');
+  const none = labels.fiveElements.missing.join('·');
+  const zero = goodNarrative();
+  const block = content => ({ basis: 'traditional', references: ['neo-education.fiveElements'], content });
+  zero.birthChartSummary.push(block(`${none} 기운이 0개라는 것은 겉으로 드러난 글자가 없다는 뜻일 뿐 아이의 성장에 부족함이나 한계를 의미하지는 않습니다. 천천히 다지는 힘이 좋습니다.`),
+    block(`이 아이는 ${none} 기운이 0개로 부재하지만, 이는 부족함이 아니라 중심을 잡아주는 고유한 구조입니다.`));
+  zero.letterFromNeo[0].content = '우리 꿀꿀이 친구는 자기 호흡으로 나아가는 아이란다. 꿀꿀 운세의 네오가 응원합니다.';
+  const facts = NEO_REPORT.correctNeoEducationFacts(zero, prepared);
+  const [first, only] = facts.narrative.birthChartSummary.slice(-2).map(item => item.content);
+  assert.equal(first, `${NEO_REPORT.neoEducationZeroElementSentence(labels.fiveElements)} 천천히 다지는 힘이 좋습니다.`);
+  assert.equal(only, NEO_REPORT.neoEducationZeroElementSentence(labels.fiveElements), 'a paragraph is never left empty');
+  assert.equal(facts.narrative.letterFromNeo[0].content, '우리 아이는 자기 호흡으로 나아가는 아이란다. 꿀꿀 운세의 네오가 응원합니다.');
+
+  const scenes = goodNarrative();
+  const write = (basis, references, content) => { scenes.interestExploration.push({ basis, references, content }); };
+  write('child-observation', ['intake.childExpressions.interest'], '주말에 식물을 관찰하고 매일 변화를 일지에 기록하는 활동을 스스로 해내곤 합니다.');
+  write('parent-observation', ['intake.parentObservations.learningApproach'], '부모님이 관찰하신 대로 손으로 만지며 익히는 모습을 자주 보입니다.');
+  write('parent-observation', ['intake.parentObservations.learningApproach'], '부모님께서 관찰해 주신 것처럼 친구들 앞에서 먼저 발표하는 모습을 자주 보이곤 합니다.');
+  write('general-guidance', ['editorial-guidance'], '새 과제 앞에서 조급해지기 쉽습니다. 첫 단계를 5분짜리로 쪼개 주세요.');
+  const voiced = correctNeoEducationCounselVoice(scenes, prepared);
+  assert.deepEqual(voiced.kinds, ['scene-as-tendency', 'help-joined']);
+  assert.deepEqual(voiced.narrative.interestExploration.slice(-4).map(item => item.content), [
+    '주말에 식물을 관찰하고 매일 변화를 일지에 기록하는 활동을 스스로 해내는 편입니다.',
+    '부모님이 관찰하신 대로 손으로 만지며 익히는 모습을 자주 보입니다.',
+    '친구들 앞에서 먼저 발표하는 편입니다.',
+    '새 과제 앞에서 조급해지기 쉽습니다. 이렇게 하면 도움이 됩니다. 첫 단계를 5분짜리로 쪼개 주세요.']);
+  assert.equal(validateNeoEducationNarrative(voiced.narrative, prepared).ok, true);
+  assert.deepEqual(correctNeoEducationCounselVoice(voiced.narrative, prepared).kinds, [], 'a corrected report is left alone');
+});
+test('generation records the voice corrections and seals the corrected sentences', async () => {
+  const raw = goodNarrative();
+  raw.growthRoadmap.push({ basis: 'general-guidance', references: ['editorial-guidance'], content: '새 과제 앞에서 조급해지기 쉽습니다. 첫 단계를 5분짜리로 쪼개 주세요.' },
+    { basis: 'general-guidance', references: ['editorial-guidance'], content: '주말에는 매일의 변화를 일지에 적는 일을 스스로 해내곤 합니다.' });
+  const generated = await generateNeoEducationReport({}, { snapshot, intake, requestId: 'voice-test' }, { provider: mock([...allParts(raw), safeReview()]) });
+  assert.deepEqual(generated.generation.corrections, ['scene-as-tendency', 'help-joined']);
+  const text = generated.report.growthRoadmap.map(block => block.content).join(' ');
+  assert.ok(text.includes('조급해지기 쉽습니다. 이렇게 하면 도움이 됩니다. 첫 단계를'), text);
+  assert.ok(text.includes('스스로 해내는 편입니다'), text);
+  assert.equal(isSavedNeoEducationReport(generated.report, { snapshot, intake }), true);
+});
+test('every yearly row that names a difficulty is followed by what helps', () => {
+  for (const c of [context, neoEducationPromptContext(buildNeoEducationContext(profile, { ...options, birthTimeCertainty: 'unknown' }))])
+    assert.equal(weaknessFollowUp(buildNeoEducationGrowthThemes(c).flatMap(row => [row.action, row.caution])).followed, true);
 });
