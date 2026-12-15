@@ -4,7 +4,8 @@ import {
   getDefaultCta,
   getTopicContract,
 } from "./guardian-fortune-runtime-contract.js";
-import { GUARDIAN_TOPIC_ADAPTER_PRIORITY, text } from "./guardian-fortune-adapter-utils.js";
+import { GUARDIAN_TOPIC_ADAPTER_PRIORITY, asSentence, flowOf, isSentence, text } from "./guardian-fortune-adapter-utils.js";
+import { withJosa } from "../../lib/saju/remedy/copy.ko.mjs";
 import { buildFortuneQuestionFocus } from "./fortune-question-focus.js";
 import { guardianTopicHelp } from "./guardian-fortune-help.js";
 
@@ -132,7 +133,7 @@ function insightOf(context) {
 }
 
 function evidenceFromAdapter(name, data) {
-  if (!data || typeof data !== "object") return "";
+  if (!data || typeof data !== "object") return null;
   const meta = ADAPTER_EVIDENCE_LABELS[name] || { label: name, role: "보조 근거" };
   const candidates = [
     data.personalityHook,
@@ -155,7 +156,7 @@ function evidenceFromAdapter(name, data) {
     data.dayMaster,
   ];
   const value = candidates.map((item) => safeText(item, 240)).find(Boolean);
-  return value ? `${meta.label}의 ${meta.role} 근거는 ${value}` : "";
+  return value ? { source: `${meta.label}의 ${meta.role}`, sentence: asSentence(value) } : null;
 }
 
 function collectEvidence(context, topic) {
@@ -187,6 +188,8 @@ function adapterQuestionAnchors(name, data) {
     const value = safeText(data[field], 180);
     if (value) values.push(value);
   }
+  // 앵커는 따옴표 안에서 "…라는 계산 근거"로 이어지므로 문장 끝 부호를 뗀다.
+  values.splice(0, values.length, ...values.map((value) => value.replace(/[.!?。]+$/, "")));
   // 2026-09-03: 본문 하한이 2,600자로 오르면서 앵커 2개로는 coreReading 을 채울 수 없어
   // 4개까지 모은다. 3·4번째는 buildQuestionSpecificEvidence 의 보강 문장에서 쓴다.
   return [...new Set(values)].slice(0, 4);
@@ -209,10 +212,10 @@ function buildQuestionSpecificEvidence(context, questionFocus) {
     ? ` 여기에 “${extraAnchors.join("”, “")}”라는 근거도 함께 놓이는데, 이 값들은 지금 상황을 어느 각도에서 봐야 하는지를 알려 줍니다.`
     : "";
   if (anchors.length >= 2) {
-    return `“${questionFocus.label}”에 관한 질문에 ${meta.label}은 ${perspective}의 관점에서 “${anchors[0]}”, “${anchors[1]}”라는 계산 근거를 함께 보여줍니다.${extraSentence} ${specialistMove} 그래서 답은 서두른 결론보다 이 두 흐름이 실제 상황에서 어떻게 반복되는지 확인하는 데 있습니다.`;
+    return `“${questionFocus.label}”에 관한 질문에 ${withJosa(meta.label, "은")} ${perspective}의 관점에서 “${anchors[0]}”, “${anchors[1]}”라는 계산 근거를 함께 보여줍니다.${extraSentence} ${specialistMove} 그래서 답은 서두른 결론보다 이 두 흐름이 실제 상황에서 어떻게 반복되는지 확인하는 데 있습니다.`;
   }
   if (anchors.length === 1) {
-    return `“${questionFocus.label}”에 관한 질문에 ${meta.label}은 ${perspective}의 관점에서 “${anchors[0]}”라는 계산 근거를 보여줍니다. ${specialistMove} 이 근거를 지금의 선택에서 확인할 기준으로 쓰겠습니다.`;
+    return `“${questionFocus.label}”에 관한 질문에 ${withJosa(meta.label, "은")} ${perspective}의 관점에서 “${anchors[0]}”라는 계산 근거를 보여줍니다. ${specialistMove} 이 근거를 지금의 선택에서 확인할 기준으로 쓰겠습니다.`;
   }
   return `“${questionFocus.label}”에 관한 질문을 ${meta.label}의 ${perspective} 관점에서 읽고, 지금 확인 가능한 사실과 오늘 조절할 수 있는 행동을 기준으로 흐름을 정리하겠습니다.`;
 }
@@ -229,12 +232,12 @@ function buildModeVoice(mode, topic, hook) {
   if (mode === "neo") {
     return `네오식으로 정리하면, ${hook || `${getTopicContract(topic).label}의 핵심은 속도보다 순서야.`} 감으로 밀어붙일 판은 아니고, 확인할 조건을 줄이면 움직일 타이밍이 보인다.`;
   }
-  return `연이가 조용히 찻잔을 건네듯 보면, ${hook || `${getTopicContract(topic).label}의 흐름은 서두르기보다 마음과 현실의 순서를 맞추는 데 있어요.`} 오늘은 작은 확인 하나가 다음 장면을 부드럽게 열어줄 수 있어요.`;
+  return `연이가 조용히 찻잔을 건네듯 보면, ${hook || `${flowOf(getTopicContract(topic).label)}은 서두르기보다 마음과 현실의 순서를 맞추는 데 있어요.`} 오늘은 작은 확인 하나가 다음 장면을 부드럽게 열어줄 수 있어요.`;
 }
 
 function buildPremiumReason(insight, topic) {
   return safeText(insight.premiumBridge, 360)
-    || `${getTopicContract(topic).label}의 흐름을 더 깊게 살펴보고 싶다면, 다음 상담에서 반복되는 패턴과 선택의 조건을 이어서 확인할 수 있어요.`;
+    || `${flowOf(getTopicContract(topic).label)}을 더 깊게 살펴보고 싶다면, 다음 상담에서 반복되는 패턴과 선택의 조건을 이어서 확인할 수 있어요.`;
 }
 
 /**
@@ -250,7 +253,7 @@ export function buildContextDrivenGuardianFallback({ input = {}, context = {}, r
   const contract = getTopicContract(topic);
   const cta = getDefaultCta(topic);
   const hook = safeText(insight.openingHook, 360);
-  const theme = safeText(insight.currentTheme, 360) || `${contract.label}은 ${guidance.focus}를 정리할수록 방향이 선명해지는 흐름입니다.`;
+  const theme = safeText(insight.currentTheme, 360) || `${withJosa(contract.label, "은")} ${withJosa(guidance.focus, "를")} 정리할수록 방향이 선명해지는 흐름입니다.`;
   const concern = safeText(insight.likelyConcern, 300) || `${contract.label}에서 무엇부터 확인해야 마음이 놓일지 고민하는 흐름`;
   const advice = safeText(insight.adviceDirection, 240) || "결정보다 확인 가능한 다음 행동";
   const caution = safeText(insight.cautionPattern, 300) || guidance.caution;
@@ -261,18 +264,18 @@ export function buildContextDrivenGuardianFallback({ input = {}, context = {}, r
     || "확인 가능한 사실 위에서 읽으면 오늘 조절할 수 있는 범위가 또렷해집니다. 지금 흐름은 그 범위 안에서 먼저 손댈 순서를 보여 줍니다.";
   const evidenceSentence = evidence.length >= 2
     ? evidence.length >= 3
-      ? `${evidence[0]}라는 단서, ${evidence[1]}라는 흐름, 그리고 ${evidence[2]}라는 상징이 같은 방향을 겹쳐 가리킵니다. 서로 다른 체계가 반복해서 찍어주는 지점은 오늘의 핵심 패턴으로 우선 봅니다.`
-      : `${evidence[0]}라는 단서와 ${evidence[1]}라는 흐름이 같은 방향을 가리킵니다. 서로 다른 체계가 반복해서 가리키는 지점은 오늘의 핵심 패턴으로 우선 봅니다.`
+      ? `${withJosa(evidence[0].source, "을")} 보면 ${evidence[0].sentence} ${evidence[1].source}에서는 이렇게 읽힙니다. ${evidence[1].sentence} 여기에 ${evidence[2].source}까지 겹칩니다. ${evidence[2].sentence} 서로 다른 체계가 반복해서 찍어주는 지점은 오늘의 핵심 패턴으로 우선 봅니다.`
+      : `${withJosa(evidence[0].source, "을")} 보면 ${evidence[0].sentence} ${evidence[1].source}에서는 이렇게 읽힙니다. ${evidence[1].sentence} 서로 다른 체계가 반복해서 가리키는 지점은 오늘의 핵심 패턴으로 우선 봅니다.`
     : evidence.length === 1
-      ? `${evidence[0]}라는 단서가 이번 해석의 중심에 놓입니다. 근거가 하나일 때는 그 신호가 가리키는 방향보다, 그 신호가 언제 반복되는지를 보는 편이 더 정확합니다.`
+      ? `${withJosa(evidence[0].source, "을")} 보면 ${evidence[0].sentence} 이 근거가 이번 해석의 중심에 놓입니다. 이 힘이 하루 중 언제 되풀이되는지 살피면 지금 손댈 자리가 정확히 드러납니다.`
       : "계산된 흐름은 감정과 현실의 순서를 함께 살필 때 더 선명해집니다. 오늘 확인 가능한 범위부터 차례로 읽겠습니다.";
 
   const baseResult = {
     title: GUARDIAN_FORTUNE_SAFE_RESULT_DEFAULTS.title,
     openingLine: buildModeVoice(mode, topic, hook),
-    innerState: `지금 마음에는 ${concern}이(가) 함께 놓여 있어 보여요. ${hook || "겉으로는 괜찮아 보여도 속에서는 이미 여러 가능성을 비교하고 있는 모습"}이(가) 있어, 감정을 억지로 밀어내기보다 내가 확인할 수 있는 부분과 조금 더 기다려야 하는 부분을 나누는 것이 좋아요. ${guidance.reframe}`,
-    coreReading: `${theme} ${evidenceSentence} 이 근거로 오늘 부담을 줄이는 순서를 찾을 수 있습니다. ${deepReading} ${buildModeVoice(mode, topic, "지금은 한 번에 모든 답을 얻으려 하기보다, 가장 영향이 큰 변수부터 확인해")} 그 과정을 거치면 마음이 앞서 만든 결론과 실제 상황 사이의 간격도 조금씩 좁혀질 수 있어요.`,
-    topicAdvice: `${contract.label}에서 오늘의 기준은 ${advice}입니다. ${guidance.focus}를 먼저 적고, 상대나 환경의 반응을 기다리는 일과 내가 바로 조절할 수 있는 일을 구분해보세요. ${guidance.checkpoint} ${action} 작은 확인을 거친 뒤에도 같은 선택이 남는다면 그때 한 단계 더 나아가면 됩니다.`,
+    innerState: `${isSentence(concern) ? concern : `지금 마음에는 ${withJosa(concern, "이")} 함께 놓여 있어요.`} 겉으로는 괜찮아 보여도 속에서는 이미 여러 가능성을 비교하고 있어요. 그래서 감정을 억지로 밀어내기보다 내가 확인할 수 있는 부분과 조금 더 기다려야 하는 부분을 나누는 것이 좋아요. ${guidance.reframe}`,
+    coreReading: `${theme} ${evidenceSentence} 이 근거로 오늘 부담을 줄이는 순서를 찾을 수 있습니다. ${deepReading} ${mode === "neo" ? "한 번에 모든 답을 얻으려 하지 말고, 가장 영향이 큰 일부터 확인해라." : "한 번에 모든 답을 얻으려 하기보다, 가장 영향이 큰 일부터 확인해 보세요."} 그 과정을 거치면 마음이 앞서 만든 결론과 실제 상황 사이의 간격도 조금씩 좁혀질 수 있어요.`,
+    topicAdvice: `${contract.label}에서 오늘의 기준은 ${advice}입니다. ${withJosa(guidance.focus, "를")} 먼저 적고, 상대나 환경의 반응을 기다리는 일과 내가 바로 조절할 수 있는 일을 구분해보세요. ${guidance.checkpoint} ${action} 작은 확인을 거친 뒤에도 같은 선택이 남는다면 그때 한 단계 더 나아가면 됩니다.`,
     cautionPattern: `오늘 조심할 반복 패턴은 ${caution}입니다. 마음이 급해질수록 한 번 멈추고 지금 가진 정보가 충분한지 확인해보세요. ${guidance.rhythm} 불안한 상태에서 내린 결론은 실제 상황보다 더 크게 느껴질 수 있으니, 되돌릴 수 있는 행동부터 고르는 편이 안전합니다.`,
     luckyAction: `${action} 이 행동은 상황을 바꾸기 위한 것이 아니라, 지금 흐름이 실제로 어떻게 움직이는지 확인하기 위한 것입니다. 해보고 나서 마음이 조금이라도 가벼워졌다면 그 방향을 하루만 더 이어가 보고, 별 변화가 없다면 다음에는 다른 조건 하나를 바꿔서 시험해보세요. 되돌릴 수 있는 크기로 움직이면 결과가 어느 쪽이든 다음 판단의 재료가 됩니다. 오늘 한 일과 그때의 기분을 저녁에 한 줄로만 남겨 두면, 다음에 같은 고민이 돌아왔을 때 처음부터 다시 재지 않아도 돼요. ${contract.label}에서 쌓이는 것은 대단한 결심이 아니라 이렇게 남겨 둔 기준 몇 줄입니다.`,
     premiumCta: {
@@ -289,8 +292,8 @@ export function buildContextDrivenGuardianFallback({ input = {}, context = {}, r
     openingLine: `${baseResult.openingLine} 지금 답할 질문은 ${questionFocus.answerFrame}입니다. 이 질문을 좋고 나쁨으로 가르기보다, 지금 흐름이 어느 방향으로 기울어 있고 그 안에서 내가 조절할 수 있는 폭이 어디까지인지를 함께 살펴볼게요.`,
     innerState: `지금 질문은 ${questionFocus.answerFrame}에 대한 답을 찾고 있어요. ${baseResult.innerState} 이런 질문이 떠올랐다는 것 자체가 이미 상황을 한참 들여다봤다는 뜻이기도 해요. 그러니 지금 필요한 것은 더 열심히 고민하는 일이 아니라, 고민의 범위를 오늘 안에 확인 가능한 크기로 줄이는 일에 가깝습니다.`,
     coreReading: `${questionEvidence} ${baseResult.coreReading}`,
-    topicAdvice: `질문에 바로 답하면, ${questionFocus.answerFrame}에서는 ${advice}가 먼저입니다. ${questionFocus.actionFrame} ${baseResult.topicAdvice} ${help.advice} 도움이 돼요. ${help.signal} 이 조언을 오늘 안에 다 지키려 하지 않아도 괜찮아요. 순서대로 한 가지만 확인해도 다음에 무엇을 물어야 할지가 훨씬 또렷해집니다.`,
-    cautionPattern: `${baseResult.cautionPattern} 이 패턴이 나타난다고 해서 잘못하고 있다는 뜻은 아니에요. 다만 ${guidance.focus}를 건너뛴 채 결론부터 정하려 할 때 같은 자리에서 다시 지치기 쉬우니, 오늘은 그 순서만 지켜 보세요. ${help.caution} 도움이 돼요.`,
+    topicAdvice: `질문에 바로 답하면, ${questionFocus.answerFrame}에서는 ${withJosa(advice, "가")} 먼저입니다. ${questionFocus.actionFrame} ${baseResult.topicAdvice} ${help.advice} 도움이 돼요. ${help.signal} 이 조언을 오늘 안에 다 지키려 하지 않아도 괜찮아요. 순서대로 한 가지만 확인해도 다음에 무엇을 물어야 할지가 훨씬 또렷해집니다.`,
+    cautionPattern: `${baseResult.cautionPattern} 이 패턴이 나타난다고 해서 잘못하고 있다는 뜻은 아니에요. 다만 ${withJosa(guidance.focus, "를")} 건너뛴 채 결론부터 정하려 할 때 같은 자리에서 다시 지치기 쉬우니, 오늘은 그 순서만 지켜 보세요. ${help.caution} 도움이 돼요.`,
     evidenceLines: buildEvidenceLines(evidence, contract),
     followUpQuestions: buildFollowUpQuestions(topic, contract),
   };
@@ -301,9 +304,9 @@ export function buildContextDrivenGuardianFallback({ input = {}, context = {}, r
  * 서버가 실제로 가진 근거만 쓰고, 모자라면 체계 역할 설명으로 채운다.
  */
 function buildEvidenceLines(evidence, contract) {
-  const lines = evidence.map((entry) => safeText(entry, 120)).filter(Boolean);
+  const lines = evidence.map((entry) => `${entry.source}: ${safeText(entry.sentence, 120)}`).filter(Boolean);
   const filler = [
-    `${contract.label}의 흐름은 한 장면이 아니라 반복되는 선택 습관에서 읽습니다.`,
+    `${flowOf(contract.label)}은 한 장면이 아니라 반복되는 선택 습관에서 읽습니다.`,
     "계산된 값 가운데 지금 질문과 맞닿은 근거를 먼저 골라 읽습니다.",
     "같은 방향을 두 번 이상 가리키는 신호를 우선 근거로 삼습니다.",
   ];

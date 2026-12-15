@@ -55,7 +55,7 @@ export async function buildVedicAdapter(input, options = {}) {
     dashaSummary: dashaSummary ? `현재 다샤의 중심 주제는 ${text(dashaSummary, 100)} 흐름으로 정리됩니다.` : undefined,
     innerRhythm: moonSign || nakshatra
       ? "감정의 속도를 먼저 알아차리면 선택과 관계의 리듬을 안정시키기 쉽습니다."
-      : "현재 리듬은 달과 나크샤트라의 흐름을 중심으로 낮은 확신으로 읽습니다.",
+      : "지금은 맡은 일의 순서를 먼저 세울 때 선택과 관계의 리듬이 안정됩니다.",
     evidence: [
       moonSign ? "vedic.moon" : null,
       nakshatra ? "vedic.nakshatra" : null,

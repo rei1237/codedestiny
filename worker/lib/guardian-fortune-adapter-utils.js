@@ -51,6 +51,17 @@ function text(value, max = 220) {
   return normalized.slice(0, max);
 }
 
+// 어댑터·통합 인사이트 값은 대개 이미 끝난 문장이다("…힘이 있습니다."). 조사("이(가)", "라는")를 붙여 명사처럼 쓰지 않고
+// 한 문장으로 세운다. 명사 뒤 조사는 lib/saju/remedy/copy.ko.mjs withJosa 로 받침에 맞춘다.
+const isSentence = (value) => /[.!?。]["”’)]?$/.test(String(value || "").trim());
+function asSentence(value) {
+  const sentence = String(value || "").trim();
+  return !sentence || isSentence(sentence) ? sentence : `${sentence}.`;
+}
+
+/** 주제 이름이 이미 '흐름'이면 겹쳐 쓰지 않는다("오늘의 흐름의 흐름"). */
+const flowOf = (label) => (/흐름$/.test(label) ? label : `${label}의 흐름`);
+
 function nonEmptyText(value, max = 220) {
   const result = text(value, max);
   return result || undefined;
@@ -192,6 +203,9 @@ function maskGuardianFortuneInputForLog(input = {}) {
 }
 
 export {
+  asSentence,
+  flowOf,
+  isSentence,
   ADAPTER_NAMES,
   DEFAULT_TIMEZONE,
   GUARDIAN_CATEGORY_ADAPTER_PRIORITY,

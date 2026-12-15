@@ -9,7 +9,8 @@ import {
   getTopicContract,
   getTopicCtas,
 } from "./guardian-fortune-runtime-contract.js";
-import { GUARDIAN_TOPIC_ADAPTER_PRIORITY } from "./guardian-fortune-adapter-utils.js";
+import { GUARDIAN_TOPIC_ADAPTER_PRIORITY, asSentence, flowOf, isSentence } from "./guardian-fortune-adapter-utils.js";
+import { withJosa } from "../../lib/saju/remedy/copy.ko.mjs";
 import { buildContextDrivenGuardianFallback } from "./guardian-fortune-fallback.js";
 import { supplementGuardianHelp } from "./guardian-fortune-help.js";
 import { escapeRawControlCharsInJsonStrings } from "./json-text-repair.js";
@@ -312,7 +313,7 @@ function GUARDIAN_FORTUNE_TOPICS_SAFE(topic) {
 
 function defaultReason(context, topic) {
   return safeText(contextInsight(context).premiumBridge, 360)
-    || `${getTopicContract(topic).label}의 흐름을 더 깊게 살펴보고 싶다면 다음 상담에서 이어갈 수 있어요.`;
+    || `${flowOf(getTopicContract(topic).label)}을 더 깊게 살펴보고 싶다면 다음 상담에서 이어갈 수 있어요.`;
 }
 
 function buildLegacyFallback({ input = {}, context = {}, reason = "" } = {}) {
@@ -324,7 +325,7 @@ function buildLegacyFallback({ input = {}, context = {}, reason = "" } = {}) {
     ? GUARDIAN_FORTUNE_SAFE_RESULT_DEFAULTS.neoOpening
     : GUARDIAN_FORTUNE_SAFE_RESULT_DEFAULTS.yeoniOpening;
   const openingHook = safeText(insight.openingHook, 360) || openingDefault;
-  const currentTheme = safeText(insight.currentTheme, 360) || `${topicContract.label}은 오늘의 속도와 순서를 정리할 때 방향이 보입니다.`;
+  const currentTheme = safeText(insight.currentTheme, 360) || `${withJosa(topicContract.label, "은")} 오늘의 속도와 순서를 정리할 때 방향이 보입니다.`;
   const likelyConcern = safeText(insight.likelyConcern, 300) || `${topicContract.label}에서 무엇부터 확인할지 고민하는 흐름`;
   const advice = safeText(insight.adviceDirection, 220) || "확신보다 확인 가능한 다음 행동을 고르기";
   const caution = safeText(insight.cautionPattern, 280) || "작은 신호 하나를 전체 결론처럼 해석하는 것";
@@ -334,8 +335,8 @@ function buildLegacyFallback({ input = {}, context = {}, reason = "" } = {}) {
   return {
     title: GUARDIAN_FORTUNE_SAFE_RESULT_DEFAULTS.title,
     openingLine: `${openingDefault} ${openingHook}`,
-    innerState: `지금 마음에는 ${likelyConcern}이(가) 함께 놓여 있어 보여요. ${openingHook} 그래서 감정을 억지로 밀어내기보다, 내가 실제로 확인할 수 있는 부분과 아직 기다려야 하는 부분을 나눠보는 것이 좋아요.`,
-    coreReading: `${currentTheme} 계산된 흐름에서는 ${evidence}라는 단서가 보입니다. 이 신호는 오늘 어떤 순서로 움직이면 마음과 현실의 부담을 줄일 수 있는지 알려줘요. 여러 가능성을 한 번에 해결하려 하기보다 지금 손댈 수 있는 한 가지를 고르면 흐름이 훨씬 선명해집니다.`,
+    innerState: `${isSentence(likelyConcern) ? likelyConcern : `지금 마음에는 ${withJosa(likelyConcern, "이")} 함께 놓여 있어요.`} 그래서 감정을 억지로 밀어내기보다, 내가 실제로 확인할 수 있는 부분과 아직 기다려야 하는 부분을 나눠보는 것이 좋아요.`,
+    coreReading: `${currentTheme} ${asSentence(evidence)} 이 신호는 오늘 어떤 순서로 움직이면 마음과 현실의 부담을 줄일 수 있는지 알려줘요. 여러 가능성을 한 번에 해결하려 하기보다 지금 손댈 수 있는 한 가지를 고르면 흐름이 훨씬 선명해집니다.`,
     topicAdvice: `${topicContract.label}에서 오늘의 방향은 ${advice}입니다. 먼저 사실과 감정을 분리해 적어보고, 상대나 환경의 반응을 기다리는 일과 내가 바로 할 수 있는 일을 구분해보세요. 작은 확인을 거치면 큰 결정을 서두르지 않아도 다음 장면이 자연스럽게 보일 수 있어요.`,
     cautionPattern: `오늘 조심할 패턴은 ${caution}입니다. 마음이 급해질수록 한 번 멈추고, 지금 가진 정보가 충분한지 확인해보세요. 불안한 상태에서 내린 결론은 실제 상황보다 더 크게 느껴질 수 있어요.`,
     luckyAction: action,
@@ -377,9 +378,9 @@ export function enrichShortGuardianFortuneResult(result = {}, { context = {}, in
   const additions = [
     insight.currentTheme,
     insight.adviceDirection ? `오늘의 기준은 ${insight.adviceDirection}입니다.` : "오늘의 기준은 확인 가능한 작은 행동입니다.",
-    insight.cautionPattern ? `특히 ${insight.cautionPattern}을(를) 살펴보세요.` : "작은 신호를 전체 결론처럼 키우지 않는 것이 좋아요.",
+    insight.cautionPattern ? `특히 ${withJosa(insight.cautionPattern, "을")} 살펴보세요.` : "작은 신호를 전체 결론처럼 키우지 않는 것이 좋아요.",
     insight.luckyActionHint,
-    `${getTopicContract(topic).label}의 흐름은 한 번에 결론을 내리기보다 한 단계씩 확인할 때 더 안정적으로 읽힙니다.`,
+    `${flowOf(getTopicContract(topic).label)}은 한 번에 결론을 내리기보다 한 단계씩 확인할 때 더 안정적으로 읽힙니다.`,
     `계산 결과가 보여주는 ${getTopicContract(topic).label}의 단서는 현재의 선택을 조금 더 잘 관찰하도록 돕는 기준입니다. 오늘은 주변의 반응을 억지로 바꾸려 하기보다 내가 조절할 수 있는 속도와 순서를 먼저 정리해보세요.`,
     "마음이 다시 복잡해지면 처음부터 모든 것을 해결하려 하지 말고, 지금 확인할 수 있는 사실 하나와 잠시 내려놓을 생각 하나를 나누어 적어보세요. 그 구분만으로도 다음 행동을 고르는 부담이 줄어들 수 있어요.",
     "오늘의 귀인 행동은 거창한 결심보다 작은 확인에 있습니다. 답장을 보내기 전 문장을 한 번 줄이고, 결제를 결정하기 전 조건을 다시 읽고, 해야 할 일을 세 가지 안으로 좁혀보세요. 이처럼 되돌릴 수 있는 행동부터 시작하면 흐름을 안전하게 시험할 수 있어요.",
@@ -387,15 +388,15 @@ export function enrichShortGuardianFortuneResult(result = {}, { context = {}, in
     "지금의 흐름은 좋고 나쁨으로 나뉘기보다, 어떤 속도로 움직이면 덜 지치는지를 알려주는 쪽에 가깝습니다. 서두르면 놓치기 쉬운 신호가 있고, 너무 미루면 선택지가 줄어드는 지점도 함께 있어요.",
     "결정을 앞두고 마음이 무거워지면, 그 무게가 상황의 크기 때문인지 아직 확인하지 못한 정보 때문인지 구분해보세요. 대부분의 부담은 사실이 부족할 때 더 크게 느껴집니다.",
     "오늘 하루의 결론을 지금 내리지 않아도 괜찮아요. 흐름은 한 번에 뒤집히기보다 작은 확인이 쌓이면서 방향을 바꾸는 경우가 훨씬 많습니다.",
-    `${getTopicContract(topic).label}에서 지금 필요한 것은 더 많은 정보가 아니라, 이미 가진 정보 중 무엇을 기준으로 삼을지 정하는 일일 수 있어요. 기준이 하나 정해지면 나머지 신호는 판단을 흔드는 소음이 아니라 참고 자료가 됩니다.`,
+    `${getTopicContract(topic).label}에서 지금 필요한 것은 더 많은 정보가 아니라, 이미 가진 정보 중 무엇을 기준으로 삼을지 정하는 일일 수 있어요. 기준이 하나 정해지면 나머지 신호는 판단을 흔드는 소음이 아니라 그 기준을 받쳐 주는 근거가 됩니다.`,
     "확신이 서지 않는 상태에서 내린 결정도 되돌릴 수 있는 크기라면 충분히 시도해볼 만합니다. 중요한 것은 옳은 선택을 한 번에 고르는 일이 아니라, 틀렸을 때 빨리 알아차릴 수 있는 방식으로 움직이는 일이에요.",
-    `${getTopicContract(topic).label}의 흐름이 답답하게 느껴진다면, 상황이 멈춰 있어서가 아니라 변화가 아직 눈에 보이는 크기로 쌓이지 않았기 때문일 수 있어요. 이런 구간에서는 결과를 확인하는 주기를 조금 길게 잡는 편이 덜 지칩니다.`,
+    `${flowOf(getTopicContract(topic).label)}이 답답하게 느껴진다면, 상황이 멈춰 있어서가 아니라 변화가 아직 눈에 보이는 크기로 쌓이지 않았기 때문일 수 있어요. 이런 구간에서는 결과를 확인하는 주기를 조금 길게 잡는 편이 덜 지칩니다.`,
     "다른 사람의 반응을 기준으로 내 상태를 판단하면, 같은 하루도 매번 다르게 평가됩니다. 오늘은 바깥의 반응보다 내가 실제로 무엇을 했는지를 먼저 적어보세요.",
     "지금 흐름에서 가장 소모가 큰 것은 결정 자체가 아니라, 결정을 미룬 채 계속 생각하는 상태입니다. 오늘 정할 수 있는 작은 것 하나만 먼저 닫아도 남은 판단이 가벼워져요.",
     `${getTopicContract(topic).label}에서 반복되는 장면이 있다면 그 장면 자체보다, 그 앞에 늘 놓이는 조건을 살펴보세요. 대부분의 반복은 상황이 같아서가 아니라 시작하는 조건이 같아서 생깁니다.`,
     "마음이 급할수록 선택지를 늘리게 되지만, 선택지가 많아질수록 결정은 더 늦어집니다. 오늘은 후보를 늘리기보다 확실히 빼도 되는 것을 먼저 지워보세요.",
     "몸이 지쳐 있을 때의 판단은 상황보다 컨디션을 더 많이 반영합니다. 중요한 결정을 앞두고 있다면 쉬고 난 뒤에 같은 질문을 한 번 더 던져보는 것이 좋아요.",
-    `${getTopicContract(topic).label}은 한 번의 큰 변화보다 매번 같은 자리에서 조금씩 달라지는 선택으로 방향이 바뀝니다. 오늘의 작은 차이가 당장은 표시가 나지 않아도 흐름의 기울기는 이미 달라지고 있어요.`,
+    `${withJosa(getTopicContract(topic).label, "은")} 한 번의 큰 변화보다 매번 같은 자리에서 조금씩 달라지는 선택으로 방향이 바뀝니다. 오늘의 작은 차이가 당장은 표시가 나지 않아도 흐름의 기울기는 이미 달라지고 있어요.`,
     "결과가 마음에 들지 않았던 선택도 그 당시 가진 정보 안에서는 최선이었을 수 있습니다. 지난 판단을 탓하는 대신, 그때 없던 정보가 무엇이었는지만 확인해두면 다음에 쓸 기준이 하나 늘어납니다.",
   ].map((value) => safeText(value, 420)).filter(Boolean);
 
