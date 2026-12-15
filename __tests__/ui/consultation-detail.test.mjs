@@ -88,6 +88,9 @@ const FLAGSHIP_5B={
  'new-year':{headline:'2027년, 열두 달을 한 장씩 넘겨 봐요',theme:'neo-moon',readers:['neoNewYear'],review:'new-year',
   // 받는 것·대사가 기대는 실제 구성: 월별 장과 연도 선택.
   grounds:[['worker/routes/new-year-ai.js','label: "1월~12월 월별 흐름"'],['app/new-year-ai-consultation/NewYearAiClient.tsx','[currentYear, currentYear + 1].map']]},
+ 'life-book':{headline:'일, 사랑, 돈. 내 인생을 한 권으로 읽어요',theme:'yun-moon',readers:['yunLifeBook'],review:'life-book',
+  // "열 개의 장"·깊은 판독 4편·출생시간 모름은 실제 생성 계약에 기댄다.
+  grounds:[['worker/routes/life-book-ai.js','LIFE_BOOK_EXPECTED_CHAPTER_COUNT = 10'],['worker/routes/life-book-ai.js','"대운으로 보는 인생의 큰 장면"'],['worker/routes/life-book-ai.js','title: "대운과 세운이 비추는 선택의 시기"'],['app/life-book-ai/LifeBookAiClient.tsx','birthTimeUnknownLabel: "출생시간 모름"']]},
 };
 for(const [slug,want] of Object.entries(FLAGSHIP_5B)){
  test(`${slug} detail uses the copy deck headline, its master's world colours, short HTML bubbles and only public sources`,async()=>{
