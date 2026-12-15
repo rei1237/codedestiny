@@ -56,7 +56,7 @@
     "fun.quantumLotto.ritualReport": {"status":"pending","round":"2.4-6"},
     "fusion-fortune-consultation": {"status":"pending","round":"2.4-3"},
     "geomancy": {"status":"pending","round":"2.4-5"},
-    "heukwol-warning-consultation": {"status":"pending","round":"2.3"},
+    "heukwol-warning-consultation": {"status":"enforced","narrator":"흑월","coNarrators":["연이","네오"],"leadRoles":["verdict"],"samples":[{"type":"fixture","path":"lib/consultation/samples/heukwol.json"}]},
     "human-design-chart": {"status":"excluded","reason":"과거 상품 — 신규 판매 없음, 저장 원본 재열람만 유지"},
     "human-design-report": {"status":"pending","round":"2.4-5"},
     "ifa-oracle": {"status":"pending","round":"2.4-6"},
