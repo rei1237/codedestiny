@@ -120,6 +120,10 @@ for(const [slug,want] of Object.entries(FLAGSHIP_5B)){
   const profiles=readFileSync('components/fortune/master-profiles.ts','utf8');
   assert.deepEqual(detail.readers,want.readers);
   for(const key of detail.readers)assert.match(profiles,new RegExp(`\\n  ${key}: \\{`),key);
+  for(const [key,art] of Object.entries(detail.readerPortraits||{})){
+   assert.ok(detail.readers.includes(key),key);
+   for(const src of [art.src,...(art.srcSet||'').split(',').map(part=>part.trim().split(' ')[0]).filter(Boolean)])assert.ok(existsSync('public'+src),src);
+  }
   assert.equal(detail.reviewProductId,want.review);
   assert.match(readFileSync('worker/lib/review-product-catalog.js','utf8'),new RegExp(`productId: "${want.review}"`));
   assert.equal(detail.faq.length,3);

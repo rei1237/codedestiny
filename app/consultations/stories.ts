@@ -7,7 +7,7 @@ export type ConsultationDetail = {
   hook?: { src: string; alt: string; bubbles?: HookBubble[] }[];
   benefitNotes?: string[];
   preview?: { sample: string; shown: number; blurred: number[] };
-  readers?: string[]; reviewProductId?: string;
+  readers?: string[]; readerPortraits?: Record<string, { src: string; srcSet?: string }>; reviewProductId?: string;
   faq?: { q: string; a: string; link?: { href: string; label: string } }[];
 };
 export const consultationDetails = details as unknown as Record<string, ConsultationDetail>;

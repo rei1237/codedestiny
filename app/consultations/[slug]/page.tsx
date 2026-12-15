@@ -79,7 +79,8 @@ export default async function ConsultationStory({params}:Props){
   ?detail.hook.map(cut=>({src:cut.src,alt:cut.alt,bubbles:cut.bubbles,...readingComicPanelSize}))
   :webtoon.panels.map((panel,index)=>({src:`/images/story-comics/${slug}/${index+1}.webp?v=${readingComicArtRevision}`,alt:panel.alt,caption:panel.topic,...readingComicPanelSize}));
  const preview=detail?.preview?publicPreview(detail.preview.sample,detail.preview.shown,detail.preview.blurred):null;
- const readers=(detail?.readers||[]).map(key=>profiles[key]).filter(Boolean);
+ // 정본 초상이 넓은 장면 그림인 마스터(신년운세 네오)는 원형 자리에 맞는 상반신 그림을 데이터(readerPortraits)로 따로 받는다.
+ const readers=(detail?.readers||[]).map(key=>{const profile=profiles[key],art=detail?.readerPortraits?.[key];return profile&&art?{...profile,portrait:art.src,portraitSrcSet:art.srcSet}:profile;}).filter(Boolean);
  const fill=(text:string)=>text.replace('{name}',service.name).replace('{price}',facts?.price||'').replace('{passTier}',facts?.passTier||'');
  const faq=(detail?.faq||[]).filter(item=>!item.a.includes('{passTier}')||facts?.passTier);
  const ctaLabel=detail?.ctaLabel&&facts?fill(detail.ctaLabel):slug==='tea'?'상담 고르기':'상담 시작하기';
