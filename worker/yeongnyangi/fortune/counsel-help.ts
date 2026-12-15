@@ -1,4 +1,4 @@
-import {counselSentences,helpKind,isActionSentence,isConcreteAction,isWeaknessSentence} from '../../../lib/consultation/weakness-help.mjs';
+import {counselSentences,HELP_BACKWARD,HELP_CONNECTIVE,helpKind,isActionSentence,isConcreteAction,isWeaknessSentence,unquoteHelp} from '../../../lib/consultation/weakness-help.mjs';
 import type {ChapterBody,ChapterSpec} from './book-contracts';
 import {chapterProse,registerOf,say,type Register} from './speech-register';
 
@@ -19,10 +19,6 @@ const NEAR_LEADS=['이럴 때는 이렇게 하면','그럴수록 이렇게 하�
 const FAR_LEADS=['약점은 이렇게 다루면','그 고민은 이렇게 풀면','그 부담은 이렇게 덜면','이 지점은 이렇게 풀면','힘들 때는 이렇게 하면'];
 const ending=(register:Register)=>say(register,'돼','돼요','됩니다');
 const lead=(rows:string[],at:number,register:Register)=>`${rows[at%rows.length]} 도움이 ${ending(register)}.`;
-// '그래서·그러니' pointed back at the weakness; the lead-in now does.
-const CONNECTIVE=/^(?:그래서|그러니까|그러니|따라서|그러므로|그렇기에|그럴\s*때는|이럴\s*때는|이럴\s*땐|그럴\s*땐|이럴\s*때일수록|그럴수록|다만|하지만|그리고|또한|게다가)\s*,?\s+/u;
-// '이렇게 바꾼 뒤 …' reports on an action said before it, so it cannot open one.
-const BACKWARD=/^(?:이렇게|그렇게|이처럼|그처럼|이후|그\s*뒤)/u;
 
 const THEME_HELP:Record<string,string[]>={
  self:['하루를 마칠 때 가장 크게 흔들린 순간과 그때 한 선택을 한 줄로 적어 두면','큰 결정은 하룻밤 묵힌 뒤 아침에 한 번 더 읽어 보면','쉴 시간을 먼저 달력에 적고 남은 칸에 할 일을 넣으면'],
@@ -45,16 +41,25 @@ const key=(text:string)=>text.replace(/[^\p{L}\p{N}]/gu,'');
 
 const eligible=(input:CounselHelpInput)=>Boolean(input.chapter.depthVersion)&&(input.locale||'ko')==='ko'
  &&!input.analysis?.consultation?.spirit&&!input.analysis?.consultation?.questionSky;
+/** The prompt's own phrase quoted as a name ("'이렇게 하면 도움이 된다'는 원칙을 지켜 봐") reads as a line of dialogue, so it is said plainly first. */
+function withoutQuotedHelp(source:NonNullable<ChapterBody['blocks']>,end:string){
+ return source.map(block=>{
+  if(!Array.isArray(block?.paragraphs))return block;
+  const paragraphs=block.paragraphs.map(text=>typeof text==='string'?unquoteHelp(text,end):text);
+  return paragraphs.every((text,index)=>text===block.paragraphs[index])?block:{...block,paragraphs};
+ });
+}
 /** Joins a named weakness to its help action. `added` says what was inserted, for the log. */
-export function supplementCounselHelp(body:ChapterBody,input:CounselHelpInput):{body:ChapterBody;added:{lead:number;sentence:number}}{
+export function supplementCounselHelp(source:ChapterBody,input:CounselHelpInput):{body:ChapterBody;added:{lead:number;sentence:number}}{
+ if(!eligible(input)||!Array.isArray(source.blocks))return {body:source,added:{lead:0,sentence:0}};
+ const body={...source,blocks:withoutQuotedHelp(source.blocks,ending(registerOf(input,source)))};
  const none={body,added:{lead:0,sentence:0}};
- if(!eligible(input)||!Array.isArray(body.blocks))return none;
  const cells:Cell[]=body.blocks.flatMap((block,b)=>(Array.isArray(block?.paragraphs)?block.paragraphs:[]).flatMap((paragraph,p)=>typeof paragraph!=='string'?[]
   :counselSentences(paragraph).map((part:{text:string},index:number)=>({block:b,paragraph:p,index,text:part.text.trim()})).filter((cell:Cell)=>cell.text)));
  const register=registerOf(input,body),ordinal=input.chapter.ordinal||0;
  const follows=(from:number,to=cells.length)=>cells.slice(from,to).some((cell,i)=>{const kind=helpKind(cell.text);
   return kind==='help'||kind==='lead'&&cells.slice(from+i+1,Math.min(from+i+3,to)).some(next=>isActionSentence(next.text)||helpKind(next.text)==='help');});
- const pick=(from:number,to=cells.length)=>{const rows=cells.map((cell,i)=>({cell,i})).slice(from,to).filter(({cell})=>isActionSentence(cell.text)&&!BACKWARD.test(cell.text));
+ const pick=(from:number,to=cells.length)=>{const rows=cells.map((cell,i)=>({cell,i})).slice(from,to).filter(({cell})=>isActionSentence(cell.text)&&!HELP_BACKWARD.test(cell.text));
   return (rows.find(({cell})=>isConcreteAction(cell.text))||rows[0])?.i??-1;};
  const inserts=new Map<string,string>(),append=new Map<string,string>();
  const at=(cell:Cell)=>`${cell.block}/${cell.paragraph}/${cell.index}`;
@@ -94,7 +99,7 @@ export function supplementCounselHelp(body:ChapterBody,input:CounselHelpInput):{
    const join=inserts.get(`${b}/${p}/${index}`);
    if(!join)return part.text+part.sep;
    const indent=/^\s*/u.exec(part.text)![0];
-   return `${indent}${join} ${part.text.trim().replace(CONNECTIVE,'')}${part.sep}`;
+   return `${indent}${join} ${part.text.trim().replace(HELP_CONNECTIVE,'')}${part.sep}`;
   }).join('');
   const extra=append.get(`${b}/${p}`);
   return extra?`${text.trim()} ${extra}`:text;

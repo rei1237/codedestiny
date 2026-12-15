@@ -34,6 +34,10 @@ test('a named weakness is joined to the action the chapter already wrote, in the
  // A spoken example and the words that close it are one sentence: the lead-in never splits them.
  const spoken=m.supplementCounselHelp(book({meaning:['맡은 일이 늘면 부담이 커져.','"어디까지 진행됐어요?" 하고 먼저 물어봐.']}),{chapter,analysis:{contexts:{}}}).body;
  assert.match(spoken.blocks[0].paragraphs[1],/도움이 돼\. "어디까지 진행됐어요\?" 하고 먼저 물어봐\.$/);
+ // The prompt's own phrase quoted as a name is said plainly, and the action after it answers the weakness.
+ const quoted=m.supplementCounselHelp(book({meaning:['일이 몰리면 혼자 떠안다가 지치기 쉬워.',"그럴 때는 한 박자 쉬어 가며, '이렇게 하면 도움이 돼'라는 원칙을 지켜 봐. 마감 전날에는 남은 일을 세 칸으로 나눠 적어 봐."]}),{chapter,analysis:{contexts:{}}});
+ assert.equal(quoted.body.blocks[0].paragraphs[1],'그럴 때는 한 박자 쉬어 가며, 이렇게 하면 도움이 돼. 마감 전날에는 남은 일을 세 칸으로 나눠 적어 봐.');
+ assert.deepEqual(quoted.added,{lead:0,sentence:0});
 });
 test('a weakness with no action gets one help sentence; unmarked, foreign and symbolic chapters stay as they are',()=>{
  const body=book({meaning:['일이 몰리면 혼자 떠안다가 지치기 쉬워.'],action:['맡은 자리에서 힘이 살아나는 사람이야.']});

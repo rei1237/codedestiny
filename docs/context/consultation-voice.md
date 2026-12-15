@@ -40,6 +40,7 @@ updated: 2026-12-15
 | 장치 | 파일 | 쓰는 법 |
 |---|---|---|
 | 면책 교정 | `lib/consultation/hedge-scrub.mjs` | `createHedgeScrubber(options)` → `.scrub(text)` 또는 `.scrubList(paragraphs)`. 반환값은 `{ text \| items, changed, corrections }`다. 상품 연결은 2단계 라운드에서 한다 |
+| 약점 → 도움 판정 | `lib/consultation/weakness-help.mjs` | `weaknessFollowUp(paragraphs)` → `{ weakness, followed }`. 생성 뒤 보강과 채점기가 같은 판정을 쓴다. 참조 구현은 영냥이 `worker/yeongnyangi/fortune/counsel-help.ts`, 연이 운명 상담 `worker/lib/guardian-fortune-help.js`다 |
 | 실천 데이터 | `lib/consultation/action-plan.mjs` | `normalizeActionPlan({ actionPlan: [{period, action, why}], strengths: [{label, score, note?}], improvements: [{label, score, help?}] })` |
 | 실천 블록(화면) | `components/fortune/ActionPlanBlock.tsx` | `<ActionPlanBlock data={…} tone="garden" \| "night" labels={…} />`. 강점·보완 막대와 시기별 실천표를 그린다. 미리보기: 개발 서버 `/dev/action-plan` |
 | 실천 블록(PDF) | `lib/pdf/action-plan.ts` | `drawActionPlan(pdf, font, writer, data, palette)`. 표는 `drawGridTable`(`align: 'left'`)을 쓴다 |
@@ -65,4 +66,5 @@ updated: 2026-12-15
   - `narrator`
   - `samples`
   - 필요하면 `temperamentFirst:false`(타로 등), `leadRoles`(흑월 판결 장처럼 성향 장 앞에 와도 되는 장), `tarot:true`, `safetyAllowance`
+  - `helpAfterWeakness`: 새 라운드는 켠다. `true`는 장마다 짚은 약점 뒤에 "이렇게 하면 도움이 돼"와 실제 행동이 와야 한다. `"answer"`는 절들이 한 답으로 이어지는 상담이라 뒤 절의 처방이 앞 절의 약점을 풀어도 된다. 꺼 두면 채점하지 않는다
 - 상품 출력은 표본 형식으로 바꿔 건다. 장(`role`·`title`·`paragraphs`), `narrator`, 타로 카드(`name`·`orientation`·`position`·`reading`)와 `flow`, 실천 블록 데이터(`practice`)를 담는다.

@@ -63,8 +63,8 @@ const baseEnv = { ...productionVars(), LLM_DRY_RUN: "false", WORKERS_AI_ENABLED:
 // mock 응답: 체크인된 같은 프로필의 표본(lib/consultation/samples/guardian-<mode>.json)을 모델 JSON 모양으로 되돌린다.
 function sampleAnswerText() {
   const by = Object.fromEntries(SAMPLE.chapters.map((c) => [c.role, c.paragraphs]));
-  return JSON.stringify({ title: SAMPLE.chapters[0].title, openingLine: by.answer.join("\n"), innerState: by.temperament.join("\n"), coreReading: by.reading.join("\n"),
-    topicAdvice: by.counsel.join("\n"), cautionPattern: by.caution.join("\n"), luckyAction: by.action.join("\n"), evidenceLines: by.evidence,
+  return JSON.stringify({ title: SAMPLE.chapters[0].title, openingLine: by.answer.join("\n"), innerState: by.temperament, coreReading: by.reading,
+    topicAdvice: by.counsel, cautionPattern: by.caution, luckyAction: by.action.join("\n"), evidenceLines: by.evidence,
     followUpQuestions: ["이 흐름은 언제쯤 달라질까요?", "먼저 무엇부터 해 보면 좋을까요?", "조심할 때는 어떻게 알아챌 수 있을까요?"],
     premiumCta: { reason: "반복되는 패턴을 더 깊이 보고 싶다면 다음 상담에서 이어갈 수 있어요." }, shareText: `${SPEAKER}가 지금 내 흐름을 정리해 줬어.` });
 }
@@ -206,7 +206,7 @@ const estimate = { worstBilledCalls: worst.length, worstUsd: round(worstCaseUsd(
   oneAttemptUsd: round(usdFor(tariffOf(captured.model), { input: estimateTokens(captured.request), output: outputCap }), 4),
   model: captured.model, maxOutputTokens, thinkingBudget, timeoutMs: config.timeoutMs, ceilingUsd: LIVE_USD_CEILING };
 const CODE_FILES = ["scripts/guardian-fortune-live.mjs", "scripts/lib/live-run-gate.mjs", "worker/lib/guardian-paid-delivery.js", "worker/lib/guardian-fortune-llm.js",
-  "worker/lib/guardian-fortune-prompt.js", "worker/lib/guardian-fortune-result.js", "worker/lib/guardian-fortune-context.js", "worker/lib/guardian-fortune-llm-policy.js", "worker/wrangler.toml"];
+  "worker/lib/guardian-fortune-prompt.js", "worker/lib/guardian-fortune-result.js", "worker/lib/guardian-fortune-help.js", "worker/lib/guardian-fortune-runtime-contract.js", "lib/consultation/weakness-help.mjs", "worker/lib/guardian-fortune-context.js", "worker/lib/guardian-fortune-llm-policy.js", "worker/wrangler.toml"];
 const scope = { service: "guardian", product: "fortune-chat-consultation", input: INPUT, profile: "1994-03-21 07:40 여 서울 (가상)", targetDate,
   flags: createHash("sha256").update(JSON.stringify(baseEnv)).digest("hex").slice(0, 16), model: estimate.model, maxOutputTokens, thinkingBudget,
   worstBilledCalls: estimate.worstBilledCalls, worstUsd: estimate.worstUsd };

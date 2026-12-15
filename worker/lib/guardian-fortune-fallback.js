@@ -6,6 +6,7 @@ import {
 } from "./guardian-fortune-runtime-contract.js";
 import { GUARDIAN_TOPIC_ADAPTER_PRIORITY, text } from "./guardian-fortune-adapter-utils.js";
 import { buildFortuneQuestionFocus } from "./fortune-question-focus.js";
+import { guardianTopicHelp } from "./guardian-fortune-help.js";
 
 /**
  * 주제별 폴백 뼈대. rhythm·checkpoint·reframe 은 2026-09-03 본문 분량 확대(하한 2,600자)
@@ -245,6 +246,7 @@ export function buildContextDrivenGuardianFallback({ input = {}, context = {}, r
   const questionFocus = buildFortuneQuestionFocus({ concern: input.concern, topic });
   const insight = insightOf(context);
   const guidance = TOPIC_GUIDANCE[topic];
+  const help = guardianTopicHelp(topic);
   const contract = getTopicContract(topic);
   const cta = getDefaultCta(topic);
   const hook = safeText(insight.openingHook, 360);
@@ -287,8 +289,8 @@ export function buildContextDrivenGuardianFallback({ input = {}, context = {}, r
     openingLine: `${baseResult.openingLine} 지금 답할 질문은 ${questionFocus.answerFrame}입니다. 이 질문을 좋고 나쁨으로 가르기보다, 지금 흐름이 어느 방향으로 기울어 있고 그 안에서 내가 조절할 수 있는 폭이 어디까지인지를 함께 살펴볼게요.`,
     innerState: `지금 질문은 ${questionFocus.answerFrame}에 대한 답을 찾고 있어요. ${baseResult.innerState} 이런 질문이 떠올랐다는 것 자체가 이미 상황을 한참 들여다봤다는 뜻이기도 해요. 그러니 지금 필요한 것은 더 열심히 고민하는 일이 아니라, 고민의 범위를 오늘 안에 확인 가능한 크기로 줄이는 일에 가깝습니다.`,
     coreReading: `${questionEvidence} ${baseResult.coreReading}`,
-    topicAdvice: `질문에 바로 답하면, ${questionFocus.answerFrame}에서는 ${advice}가 먼저입니다. ${questionFocus.actionFrame} ${baseResult.topicAdvice} 이 조언을 오늘 안에 다 지키려 하지 않아도 괜찮아요. 순서대로 한 가지만 확인해도 다음에 무엇을 물어야 할지가 훨씬 또렷해집니다.`,
-    cautionPattern: `${baseResult.cautionPattern} 이 패턴이 나타난다고 해서 잘못하고 있다는 뜻은 아니에요. 다만 ${guidance.focus}를 건너뛴 채 결론부터 정하려 할 때 같은 자리에서 다시 지치기 쉬우니, 오늘은 그 순서만 지켜 보세요.`,
+    topicAdvice: `질문에 바로 답하면, ${questionFocus.answerFrame}에서는 ${advice}가 먼저입니다. ${questionFocus.actionFrame} ${baseResult.topicAdvice} ${help.advice} 도움이 돼요. ${help.signal} 이 조언을 오늘 안에 다 지키려 하지 않아도 괜찮아요. 순서대로 한 가지만 확인해도 다음에 무엇을 물어야 할지가 훨씬 또렷해집니다.`,
+    cautionPattern: `${baseResult.cautionPattern} 이 패턴이 나타난다고 해서 잘못하고 있다는 뜻은 아니에요. 다만 ${guidance.focus}를 건너뛴 채 결론부터 정하려 할 때 같은 자리에서 다시 지치기 쉬우니, 오늘은 그 순서만 지켜 보세요. ${help.caution} 도움이 돼요.`,
     evidenceLines: buildEvidenceLines(evidence, contract),
     followUpQuestions: buildFollowUpQuestions(topic, contract),
   };

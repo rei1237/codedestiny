@@ -1,7 +1,7 @@
 // 연이 운명 상담(가디언, fortune-chat-consultation) 목소리 mock 리허설(2026-12-15 consultation-voice 2.1d).
 // LLM·네트워크·DB 를 부르지 않는다. 가상 프로필로 실제 계산 맥락(buildGuardianFortuneContext)을 만들고, 손으로 쓴
-// "모델이 흔히 내는" JSON 결과(면책 문장을 일부러 섞었다)를 실제 검증·교정(validateAndNormalizeGuardianFortuneResult,
-// 유료 경로 preserveShort)에 통과시킨 뒤 채점기 표본 형식(consultation-voice-sample-v1)으로 쓴다. 채점기 목록
+// "모델이 흔히 내는" JSON 결과(면책 문장과, 2.1f 실호출처럼 '이렇게 하면 도움이 돼요'를 따옴표로 인용한 꼴을 일부러 섞었다)를
+// 실제 검증·교정(validateAndNormalizeGuardianFortuneResult, 유료 경로 preserveShort)에 통과시킨 뒤 채점기 표본 형식(consultation-voice-sample-v1)으로 쓴다. 채점기 목록
 // config/consultation-voice-manifest.json 의 fortune-chat-consultation 이 이 표본을 문다.
 // 사용: node scripts/guardian-voice-rehearse.mjs [--write] [--out <절대 경로 폴더>]
 //   --write : lib/consultation/samples/guardian-*.json 을 갱신한다. 없으면 현재 표본과 같은지만 확인한다(다르면 exit 1).
@@ -31,9 +31,9 @@ const FAMILIES = {
     raw: {
       title: '봄볕처럼 먼저 건네는 마음',
       openingLine: '네, 먼저 다가가도 괜찮아요. 지금은 큰 고백보다 가벼운 안부 한 줄로 문을 여는 쪽이 당신의 흐름과 잘 맞아요. 사주는 미래를 단정하지 않습니다.',
-      innerState: '당신은 丙火 일간이에요. 한낮의 해처럼 마음이 생기면 숨기지 못하고 먼저 빛을 비추는 사람이지요. 월지가 卯라 목기가 왕한 한봄에 태어나, 그 불을 계속 지펴 주는 나무가 곁에 넉넉해요. 오행으로 보면 화 3, 목 2로 따뜻한 기운이 넘치고 금은 0이라, 마음을 재고 따지기보다 느낀 대로 움직이는 쪽이 훨씬 자연스러워요. 십성에서는 겁재가 1.7로 가장 두드러져서, 좋아하는 사람 앞에서도 내 방식과 자존심을 쉽게 내려놓지 않는 면이 있어요.',
+      innerState: ['당신은 丙火 일간이에요. 한낮의 해처럼 마음이 생기면 숨기지 못하고 먼저 빛을 비추는 사람이지요. 월지가 卯라 목기가 왕한 한봄에 태어나, 그 불을 계속 지펴 주는 나무가 곁에 넉넉해요.', '오행으로 보면 화 3, 목 2로 따뜻한 기운이 넘치고 금은 0이라, 마음을 재고 따지기보다 느낀 대로 움직이는 쪽이 훨씬 자연스러워요. 십성에서는 겁재가 1.7로 가장 두드러져서, 좋아하는 사람 앞에서도 내 방식과 자존심을 쉽게 내려놓지 않는 면이 있어요.'],
       coreReading: '지금의 흐름을 보면 26세부터 35세까지 이어지는 甲子 대운이 편인으로 들어와 있어요. 편인은 생각이 깊어지고 혼자 마음을 곱씹는 시간을 늘리는 기운이라, 원래는 먼저 다가가는 당신이 요즘 유난히 망설이는 이유가 여기에 있어요. 2026년 丙午 세운은 비견이라 나와 같은 불이 한 번 더 들어오는 해예요. 마음을 표현할 힘은 충분하고, 오히려 너무 세게 비출까 봐 걱정하는 쪽에 가까워요. 이 해석은 하나의 가능성일 뿐이에요. 원국의 묘술합은 좋아하는 사람과 천천히 묶이는 인연의 결을 보여 주니, 서두르지 않아도 관계가 자리를 잡을 여지가 있어요.',
-      topicAdvice: '그런데 이 뜨거움이 지나치면 상대가 답할 틈도 없이 내 이야기를 다 쏟아 버리기 쉬워요. 겁재가 강한 사람은 서운함이 생기면 먼저 거리를 두고 자존심을 지키려 하고요. 병임충과 진술충처럼 부딪히는 기운도 원국에 있어서, 일정이 겹치거나 연락이 늦어지는 날에는 작은 일에도 마음이 크게 흔들려요. 이렇게 하면 도움이 돼요. 첫 연락은 질문 하나로 끝나는 짧은 안부로 보내고, 답이 오면 그 사람의 속도에 맞춰 한 번 더 이어 가 보세요. 서운한 마음이 들면 거리를 두기 전에 오늘은 내가 좀 바빴다고 내 사정을 한 문장으로 먼저 말해 보세요.',
+      topicAdvice: ['그런데 이 뜨거움이 지나치면 상대가 답할 틈도 없이 내 이야기를 다 쏟아 버리기 쉬워요. 겁재가 강한 사람은 서운함이 생기면 먼저 거리를 두고 자존심을 지키려 하고요. 병임충과 진술충처럼 부딪히는 기운도 원국에 있어서, 일정이 겹치거나 연락이 늦어지는 날에는 작은 일에도 마음이 크게 흔들려요.', '이럴 때는 말을 꺼내기 전에 한 박자 쉬어, \'이렇게 하면 도움이 돼요\'라는 원칙을 지켜 보세요. 첫 연락은 질문 하나로 끝나는 짧은 안부로 보내고, 답이 오면 그 사람의 속도에 맞춰 한 번 더 이어 가 보세요. 서운한 마음이 들면 거리를 두기 전에 오늘은 내가 좀 바빴다고 내 사정을 한 문장으로 먼저 말해 보세요.'],
       cautionPattern: '답장이 늦어지는 날, 그 한 번의 침묵을 관계 전체의 대답처럼 받아들이는 패턴을 조심하세요. 그런 날에는 휴대폰을 잠시 내려놓고 산책처럼 몸을 쓰는 일로 불기운을 식히는 편이 좋아요. 사주 해석에는 분명한 한계가 있어요.',
       luckyAction: '오늘 저녁, 그 사람과 나눴던 대화 가운데 가장 편했던 주제 하나를 떠올려 짧은 안부로 보내 보세요.',
       evidenceLines: [
@@ -91,11 +91,11 @@ for (const [id, family] of Object.entries(FAMILIES)) {
   const value = validated.value;
   const speaker = family.speaker ? { speaker: family.speaker } : {};
   const chapters = CHAPTERS.map(([role, field], index) => ({
-    id: `${role}-${index + 1}`, role, title: role === 'answer' ? value.title : TITLES[role], ...speaker, paragraphs: [value[field]],
+    id: `${role}-${index + 1}`, role, title: role === 'answer' ? value.title : TITLES[role], ...speaker, paragraphs: value[field].split('\n\n'),
   }));
   chapters.push({ id: `evidence-${chapters.length + 1}`, role: 'evidence', title: '읽은 근거', ...speaker, paragraphs: value.evidenceLines });
   samples[id] = { schema: 'consultation-voice-sample-v1', id, note: NOTE, narrator: '연이', question: family.input.concern, chapters };
-  report.push({ id, scrubbed: validated.issues.includes('hedge_scrubbed'), issues: validated.issues, raw: family.raw, clean: value });
+  report.push({ id, scrubbed: validated.issues.includes('hedge_scrubbed'), helped: validated.issues.includes('help_joined'), issues: validated.issues, raw: family.raw, clean: value });
 }
 
 let stale = 0;
@@ -109,6 +109,8 @@ if (OUT) {
   fs.writeFileSync(path.join(OUT, 'guardian-rehearsal-mock.json'), JSON.stringify({ label: 'MOCK — LLM 실호출 없음', samples, corrections: report }, null, 1));
 }
 const notScrubbed = report.filter((row) => !row.scrubbed).map((row) => row.id);
-console.log(JSON.stringify({ samples: Object.keys(samples).length, scrubbed: report.length - notScrubbed.length, written: WRITE, stale }));
+const notHelped = report.filter((row) => !row.helped).map((row) => row.id);
+console.log(JSON.stringify({ samples: Object.keys(samples).length, scrubbed: report.length - notScrubbed.length, helpJoined: report.length - notHelped.length, written: WRITE, stale }));
 if (notScrubbed.length) { console.error('hedge scrub did not run for:', notScrubbed.join(', ')); process.exit(1); }
+if (notHelped.length) { console.error('weakness → help join did not run for:', notHelped.join(', ')); process.exit(1); }
 if (!WRITE && stale) process.exit(1);

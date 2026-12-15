@@ -21,6 +21,7 @@
  *   5. 타로(tarot:true) — 카드마다 이름·자리·정역이 있고, 풀이가 minCardChars 자 이상이며 카드 이름과 자리를 말한다. 카드 사이 흐름(flow) 필수
  *   6. 약점 → 도움(helpAfterWeakness:true) — 약점·마찰·위험을 짚은 장은 같은 장에서 "이렇게 하면 도움이 돼"와 실제 행동으로 잇는다.
  *      판정은 생성 뒤 보강과 같은 lib/consultation/weakness-help.mjs. 새 라운드는 목록 항목에 helpAfterWeakness 를 켜고 enforced 로 올린다.
+ *      'answer' 는 절들이 한 답으로 이어지는 상담(연이 운명 상담)이다 — 앞 절의 약점을 뒤 절이 풀어도 되고, 근거 목록(evidence)은 계산 사실이라 뺀다.
  *
  * LLM 을 부르지 않는다. 실행: npm run verify:consultation-voice
  */
@@ -39,6 +40,7 @@ const STATUSES = ['enforced', 'pending', 'excluded'];
 const ENTRY_KEYS = new Set(['id', 'status', 'round', 'reason', 'note', 'narrator', 'coNarrators', 'temperamentFirst', 'leadRoles', 'tarot', 'safetyAllowance', 'samples', 'minCardChars', 'minFlowChars', 'helpAfterWeakness']);
 const DEFAULT_KEYS = new Set(['temperamentFirst', 'minCardChars', 'minFlowChars', 'minRepeatChars', 'helpAfterWeakness']);
 const SAMPLE_TYPES = ['fixture', 'source'];
+const HELP_SCOPES = [true, false, 'answer'];
 // 기존 화자 정의(docs/context/design-canon.md 2절, worker/lib/expert-character-persona-text.js)의 마스터 이름.
 export const MASTERS = Object.freeze(['영냥이', '연이', '네오', '흑월', '윤달', '무성', '서한비', '꽃돼지']);
 const SAFETY_CATEGORIES = new Set(SAFETY_TOPICS.map(([name]) => name));
@@ -142,9 +144,12 @@ export function scoreSample(sample, entry, defaults = {}) {
   }
 
   // 6. 약점 → 도움
-  if (entry.helpAfterWeakness ?? defaults.helpAfterWeakness ?? false) {
-    chapters.forEach((chapter, index) => {
-      const { weakness, followed } = weaknessFollowUp(Array.isArray(chapter?.paragraphs) ? chapter.paragraphs : []);
+  const helpScope = entry.helpAfterWeakness ?? defaults.helpAfterWeakness ?? false;
+  if (helpScope) {
+    const graded = chapters.map((chapter) => (helpScope === 'answer' && chapter?.role === 'evidence') || !Array.isArray(chapter?.paragraphs) ? [] : chapter.paragraphs);
+    graded.forEach((own, index) => {
+      if (!weaknessFollowUp(own).weakness) return;
+      const { weakness, followed } = weaknessFollowUp(helpScope === 'answer' ? graded.slice(index).flat() : own);
       if (!followed) issues.push(`help-after-weakness: chapters[${index}] names a weakness and never says what helps: "${weakness}"`);
     });
   }
@@ -175,6 +180,7 @@ function entryShapeIssues(id, entry) {
     for (const voice of [entry.narrator, ...(entry.coNarrators || [])]) if (isText(voice) && !MASTERS.includes(voice)) issues.push(`${id}: unknown narrator ${voice}`);
     if (!Array.isArray(entry.samples) || !entry.samples.length) issues.push(`${id}: enforced needs samples`);
   }
+  if (entry.helpAfterWeakness !== undefined && !HELP_SCOPES.includes(entry.helpAfterWeakness)) issues.push(`${id}: helpAfterWeakness must be true, false or 'answer'`);
   for (const [category, allowance] of Object.entries(entry.safetyAllowance || {})) {
     if (!SAFETY_CATEGORIES.has(category) || !Number.isInteger(allowance) || allowance < 0) issues.push(`${id}: bad safetyAllowance ${category}=${allowance}`);
   }

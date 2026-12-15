@@ -1,7 +1,9 @@
 import {appendQuestionFit} from './question-fit.js';
 import { engineFactPrompt } from './engine-fact-snapshot.js';
 import {
+  GUARDIAN_FORTUNE_FIELD_PARAGRAPHS,
   GUARDIAN_FORTUNE_LIST_LIMITS,
+  GUARDIAN_FORTUNE_PARAGRAPH_CHARS,
   GUARDIAN_FORTUNE_RESULT_FIELDS,
   GUARDIAN_FORTUNE_RESULT_LENGTH,
   GUARDIAN_FORTUNE_TOPICS,
@@ -193,9 +195,24 @@ export function formatGuardianFortuneContextForPrompt(context = {}) {
 function buildSchemaHint() {
   const listFields = new Set(Object.keys(GUARDIAN_FORTUNE_LIST_LIMITS));
   const fields = GUARDIAN_FORTUNE_RESULT_FIELDS.filter((field) => field !== "premiumCta")
-    .map((field) => (listFields.has(field) ? `"${field}": ["string"]` : `"${field}": "string"`))
+    .map((field) => {
+      if (listFields.has(field)) return `"${field}": ["string"]`;
+      const count = GUARDIAN_FORTUNE_FIELD_PARAGRAPHS[field] || 1;
+      return count > 1 ? `"${field}": [${Array.from({ length: count }, () => '"string"').join(", ")}]` : `"${field}": "string"`;
+    })
     .join(", ");
   return `{ ${fields}, "premiumCta": { "ctaKey": "allowlisted key", "label": "string", "reason": "string" } }`;
+}
+
+// 2026-12-15 consultation-voice 2.1g: 분량은 문단 수가 움직인다(runtime-contract GUARDIAN_FORTUNE_FIELD_PARAGRAPHS).
+// 문단 배열로 받은 본문은 guardian-fortune-result.js 가 빈 줄로 이어 예전과 같은 문자열로 저장한다.
+// 문장 수는 한국어에만 적는다. 다른 언어는 같은 글자 수에 들어가는 문장이 적다.
+function paragraphPlanLine(korean) {
+  const plan = Object.entries(GUARDIAN_FORTUNE_FIELD_PARAGRAPHS);
+  const many = plan.filter(([, count]) => count > 1).map(([field, count]) => `${field} ${count}문단`).join(", ");
+  const single = plan.filter(([, count]) => count === 1).map(([field]) => field).join("·");
+  const { min, max } = GUARDIAN_FORTUNE_PARAGRAPH_CHARS;
+  return `문단 계획: ${many}을 문단 문자열의 배열로 쓰고, ${single}은 한 문단짜리 문자열로 쓴다. 문단 하나는 ${korean ? "네 문장 안팎, " : ""}${min}~${max}자다. 근거가 적어도 문단 수를 줄이거나 합치지 말고, 그 문단이 맡은 장면과 행동을 더 구체적으로 쓴다.`;
 }
 
 const EXPERT_SYSTEM_GUIDANCE = [
@@ -266,7 +283,7 @@ const TEMPERAMENT_ANCHORS = Object.freeze({
 
 // 2026-12-15 consultation-voice: 상담 흐름과 결과 면책 금지. 시스템 프롬프트에서 최소 안전선 한 줄 바로 뒤에 붙는다 —
 // 안전선은 무엇을 쓰지 않을지만 정하고, 그 이유를 결과에 해명하게 하지 않는다.
-const GUARDIAN_MASTER_FLOW = "성향을 풀 때는 계산 근거로 본 타고난 성향 → 그 성향의 약점과 고칠 점 → '이렇게 하면 도움이 돼요'로 이어지는 행동 순으로 잇는다. 시기 근거(대운·세운·다샤 등)가 context에 있으면 지금의 흐름에 반영한다.";
+const GUARDIAN_MASTER_FLOW = "성향을 풀 때는 계산 근거로 본 타고난 성향 → 그 성향의 약점과 고칠 점 → '이렇게 하면 도움이 돼요'로 이어지는 행동 순으로 잇는다. 시기 근거(대운·세운·다샤 등)가 context에 있으면 그 이름과 기간(나이·연도)을 그대로 불러 지금과 다음 해의 흐름을 말한다.";
 const GUARDIAN_NO_DISCLAIMER = "결과 본문에 '단정하지 않는다', '참고일 뿐', '가능성일 뿐', '예측하지 않는다', '재미로 보는', '한계가 있다' 같은 해명·면책 문장을 쓰지 않는다. 이용 안내는 상담 전 화면에서 이미 했다. 계산되지 않은 내용은 해명하지 말고 다루지 않는다.";
 
 /* 시스템 프롬프트 조립. 예전에는 buildGuardianFortunePrompt 안 인라인이라 관리자 화면이 읽을 수 없었다.
@@ -354,8 +371,9 @@ export function buildGuardianFortunePrompt({ input = {}, context = {}, answerVoi
     "첫 문장은 integratedInsight.openingHook이 짚은 계산 근거를 자연스럽게 반영하고, 선택한 단일 체계의 실제 계산 근거를 핵심 해석으로 삼아.",
     "타로는 서버 projection의 카드명, 정/역방향, positionKey, spreadType만 사용하고 새 카드를 만들지 마.",
     "생시가 없으면 시주·라그나·상승궁·하우스·신궁은 쓰지 말고, 출생지가 없으면 하우스·상승궁도 쓰지 마. 빠진 정보를 해명하지 말고 계산된 근거로만 풀어.",
-    `필드별 흐름: openingLine은 질문에 대한 답을 첫 두 문장 안에 분명히 말한다. innerState는 선택한 체계의 계산 근거로 이 사람의 타고난 성향을 먼저 구체적으로 풀이한다(${TEMPERAMENT_ANCHORS[category]}). coreReading은 그 성향과 지금의 흐름으로 질문을 풀이한다. topicAdvice는 그 성향의 약점과 고칠 점을 짚은 뒤 '이렇게 하면 도움이 돼요'로 구체적인 행동을 잇는다. cautionPattern은 반복되기 쉬운 패턴과 그 신호를, luckyAction은 오늘 바로 해 볼 행동 하나를 쓴다.`,
+    `필드별 흐름: openingLine은 질문에 대한 답을 첫 두 문장 안에 분명히 말한다. innerState는 선택한 체계의 계산 근거로 이 사람의 타고난 성향을 먼저 구체적으로 풀이한다(${TEMPERAMENT_ANCHORS[category]}): 첫 문단은 근거가 보여 주는 결, 둘째는 그 결이 이 고민에서 드러나는 장면, 셋째는 그 결이 주는 힘과 지나칠 때 치우치는 쪽. coreReading은 그 성향과 지금의 흐름으로 질문을 풀이한다: 지금의 흐름을 보여 주는 근거, 그 흐름이 이 고민에 닿는 방식, 힘이 실리는 선택과 이유, 속도를 늦출 부분과 이유를 차례로 한 문단씩 쓴다. topicAdvice는 첫 문단에서 그 성향의 약점과 고칠 점을 짚고, 둘째 문단에서 바로 이어 그 약점을 다루는 행동을 언제·무엇을·어떻게 할지까지 말한 뒤 '도움이 돼요'로 맺는다. 셋째는 질문에 대한 실행 순서, 넷째는 잘 가고 있는지 알아볼 신호다. cautionPattern은 첫 문단에서 반복되기 쉬운 패턴과 그 신호를, 둘째 문단에서 그 순간 바로 할 행동과 그것이 왜 도움이 되는지를 쓴다. luckyAction은 오늘 바로 해 볼 행동 하나를 때와 방법까지 쓴다. '도움이 돼요'는 상담 문장으로 말하고(말투에 맞게 '도움이 됩니다'도 된다), 따옴표로 인용하거나 원칙이라고 부르지 않는다.`,
     `결과 본문(openingLine·innerState·coreReading·topicAdvice·cautionPattern·luckyAction 합계)은 ${GUARDIAN_FORTUNE_RESULT_LENGTH.min}자 이상 ${GUARDIAN_FORTUNE_RESULT_LENGTH.max}자 이하의 읽기 쉬운 한국어로 작성해. 같은 문장을 늘려 분량을 채우지 말고, 근거와 장면을 더해서 채워.`,
+    paragraphPlanLine(/^ko/i.test(String(input?.locale || inputSummary.locale || "ko"))),
     `evidenceLines: 선택한 체계의 실제 계산 근거를 ${GUARDIAN_FORTUNE_LIST_LIMITS.evidenceLines.min}~${GUARDIAN_FORTUNE_LIST_LIMITS.evidenceLines.max}줄로 적어. 각 줄 ${GUARDIAN_FORTUNE_LIST_LIMITS.evidenceLines.maxLength}자 이내이며, context 에 없는 값은 쓰지 않는다.`,
     `followUpQuestions: 사용자가 다음에 이어서 물어볼 만한 질문을 ${GUARDIAN_FORTUNE_LIST_LIMITS.followUpQuestions.min}개, 각 ${GUARDIAN_FORTUNE_LIST_LIMITS.followUpQuestions.maxLength}자 이내로 사용자 말투(반말 아님)로 적어. 상품 홍보 문구가 아니라 진짜 궁금해할 질문이어야 한다.`,
     "필수 필드: title, openingLine, innerState, coreReading, topicAdvice, cautionPattern, luckyAction, evidenceLines, followUpQuestions, premiumCta, shareText.",

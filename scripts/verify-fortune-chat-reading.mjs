@@ -17,6 +17,7 @@
 import { buildGuardianFortuneContext } from "../worker/lib/guardian-fortune-context.js";
 import { buildGuardianFortunePrompt } from "../worker/lib/guardian-fortune-prompt.js";
 import { generateGuardianFortuneWithRealLLM } from "../worker/lib/guardian-fortune-llm.js";
+import { weaknessFollowUp } from "../lib/consultation/weakness-help.mjs";
 import {
   buildFallbackGuardianFortuneResult,
   countGuardianFortuneVisibleTextLength,
@@ -85,9 +86,15 @@ async function contextFor({ topic, category, mode, recentTurns }) {
         check(`fallback lists ${topic}/${category}/${mode}`,
           (fallback.followUpQuestions || []).length === GUARDIAN_FORTUNE_LIST_LIMITS.followUpQuestions.min
             && (fallback.evidenceLines || []).length >= GUARDIAN_FORTUNE_LIST_LIMITS.evidenceLines.min);
+        // 2.1g: 화면의 답 하나(성향·흐름·조언)와 '조심할 패턴'은 각자 짚은 약점을 도움 행동으로 잇는다.
+        for (const unit of [["innerState", "coreReading", "topicAdvice"], ["cautionPattern"]]) {
+          check(`fallback help ${topic}/${category}/${mode} ${unit.at(-1)}`, weaknessFollowUp(unit.map((field) => fallback[field])).followed);
+        }
       }
     }
   }
+  // 하한에 딱 맞으면 정리 단계가 한 문장만 지워도 결과 전체가 거부된다(2026-12-15 이전 최소 2,601자, 여유 1자).
+  check("the fallback keeps a margin over the floor", worst >= GUARDIAN_FORTUNE_RESULT_LENGTH.min + 100, `worst=${worst}`);
   console.log(`[fallback] 72 combos · 최소 본문 ${worst}자 (하한 ${GUARDIAN_FORTUNE_RESULT_LENGTH.min})`);
 }
 
@@ -125,7 +132,7 @@ async function contextFor({ topic, category, mode, recentTurns }) {
   const context = await contextFor({ topic: "money_work", category: "saju", mode: "neo" });
   const input = { ...BASE_INPUT, topic: "money_work", category: "saju", mode: "neo" };
   const base = buildFallbackGuardianFortuneResult({ input, context, reason: "verify" });
-  // 🔴 한 필드에만 부풀리면 sanitize 의 필드당 1,200자 컷에 먼저 걸려 상한을 못 넘고,
+  // 🔴 한 필드에만 부풀리면 필드당 상한(PROSE_FIELD_MAX)에 먼저 걸려 상한을 못 넘고,
   // 그러면 이 절이 "자르는지"가 아니라 "안 자른 값"을 재게 된다(하한 상향 때 실제로 그랬다).
   const filler = "오늘의 흐름은 순서를 정리할수록 선명해집니다. ".repeat(40);
   const bloated = { ...base };

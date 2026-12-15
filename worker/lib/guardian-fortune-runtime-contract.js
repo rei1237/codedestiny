@@ -23,6 +23,22 @@ export const GUARDIAN_FORTUNE_RESULT_LENGTH = Object.freeze({
   max: 3600,
 });
 
+/**
+ * 산문 필드별 문단 수(2026-12-15 consultation-voice 2.1g). 2.1f 실호출은 필드마다 한 문단만 써서 1,894자에서
+ * 스스로 멈췄다(finishReason STOP, 하한 2,600). 분량을 움직이는 것은 글자 수 지시가 아니라 문단 수다(neo 3584f52fea).
+ * 모델에게는 문단 배열로 받고, 저장·화면 계약은 그대로 문자열 하나다(문단 사이는 빈 줄).
+ * 합계 15문단 × 문단당 글자 수가 위 길이 계약 안에 든다(__tests__/worker/guardian-fortune-prompt.test.js 가 확인).
+ */
+export const GUARDIAN_FORTUNE_FIELD_PARAGRAPHS = Object.freeze({
+  openingLine: 1,
+  innerState: 3,
+  coreReading: 4,
+  topicAdvice: 4,
+  cautionPattern: 2,
+  luckyAction: 1,
+});
+export const GUARDIAN_FORTUNE_PARAGRAPH_CHARS = Object.freeze({ min: 180, max: 230 });
+
 /** 후속 질문 제안(대화를 잇는 동력)과 근거 줄(선택 체계의 계산 근거)의 개수 계약. */
 export const GUARDIAN_FORTUNE_LIST_LIMITS = Object.freeze({
   followUpQuestions: Object.freeze({ min: 3, max: 3, maxLength: 60 }),
