@@ -1702,73 +1702,73 @@
  ],
  "compat": {
   "m0-p0-F-M-ko": {
-   "html": "434a99ab51decdb17c79759f31c1aa8111daaf38ef989249ec4727dd74f6b496",
-   "precisionHtml": "69baa031fe19d73d5e517e34122c83d011ea920fbd5c3e1310d05170f9f23406",
-   "lastCompat": "7b1896e5522368d2ff22043c01064fde6681ced62e57ab53e54d731335457ef6",
+   "html": "3e4a55ba477779f53184af64e71f62fafbb2ae1ebb6e41e7c505ef5eeff29f89",
+   "precisionHtml": "144437a8e074b10f7cf12eb7ba4bea519c6554f311fa610298a413ed447353ce",
+   "lastCompat": "67989a658333d31a0597db9743b2ba07858ed23f9792035779f5542041bc1b35",
    "temperature": 78,
    "relationLabel": "命",
    "glowColor": "#6c5ce7"
   },
   "m0-p1-F-M-ko": {
-   "html": "c741a909b20c6eb8bfbb5d098d9ba208a410a819f24e05316e19fae0752aba53",
-   "precisionHtml": "581c6fac2bdf98a0251c277ceed673e43488dd4a7e40edf4412c9f18e67e5ddd",
-   "lastCompat": "8d7af5f4b373c200f6de348ab83b65e1cbf129f7fa2b07237d97d5986555da7c",
+   "html": "9f041b1e760d5e84ccef21f28ca388d852af06613fe28a9623097b68e3df26b7",
+   "precisionHtml": "3f32b31c85c942bcf2521c4c616b2f682c1b03feccafd7f55bce74b022de4787",
+   "lastCompat": "768b8a0e0f29374d96fc12392be8ad4ae35d1c6c4f34266c9d3987984ea40bc6",
    "temperature": 88,
    "relationLabel": "榮親",
    "glowColor": "#00b894"
   },
   "m3-p12-M-F-ko": {
-   "html": "e0a41bf33c21fcab49935b688adcbd13b14160faedcdf78e11ea825fbdd4ed32",
-   "precisionHtml": "70fbcd55da5a6ac828b2c39ec146ef4b2b3959794acb22a80f5fefa9fda314dc",
-   "lastCompat": "f726eea3e6f382893f3c192e63594aab2b35820ef60a6f3b65c847184ffde710",
+   "html": "882be68b1ee9c931463c088e6c63e0eae14f409d7ff76cf43b7723d5401e8ce5",
+   "precisionHtml": "a38a69a2513b8aed36c69d88d81b149b8e494ee2fdf2e088782986e883710fd7",
+   "lastCompat": "95ef795b01ff1b1246f898afc9ee9f75a8ffc577332731d1314d0ae22a73151e",
    "temperature": 70,
    "relationLabel": "業胎",
    "glowColor": "#e17055"
   },
   "m10-p19-OTHER-M-ko": {
-   "html": "a652064876368e6d5e2d89295a8d66cd22740450b8a45112bc83f20aceeaa61c",
-   "precisionHtml": "32063f7c9a24a2118cf2589b19e9a463c9acd58489cffba81a26f91ea6d8edc0",
-   "lastCompat": "71872418ab729769333ae7df1c3e1b8ef3d8785745fd535c98c07a42d2ce871c",
+   "html": "8cd265aa9875fa7b7c16766f16703a6a8a50d3c9029c2f61ccfbdd99ae40d098",
+   "precisionHtml": "547b45fd7b2be42aa626388eb3727e87908481005b7716d2a3cd9676e500ecd1",
+   "lastCompat": "d3fa1da2a996ad98dc32cfbefb7931a952cc3fb5935b14a8160b0a65cf05a3ae",
    "temperature": 70,
    "relationLabel": "業胎",
    "glowColor": "#e17055"
   },
   "m15-p6-F-F-ko": {
-   "html": "60b8b949eaa4a09d94d8632575ff0197cb2fec988f8d1c934385f0675e68a7ff",
-   "precisionHtml": "b27110ac85732ec7ed4666e111996691c4205c92b5fb3eb13f6398f0bb0d89d6",
-   "lastCompat": "66c7acd20e971213dda8d9c1f0841743a8bd829035e6245fe4ed76d07df5397f",
+   "html": "b7460bc9ef7ee9738cf3242c967008ae8ae6b08a168aae7c10fd9fa9d8ac54e0",
+   "precisionHtml": "df33e1677f0ab818d7cbb85d91aa137256e0903714a272477552e76c1471fb15",
+   "lastCompat": "3448833f8690f3120e1642fcd6d3c0d1433d0af85de468f9f51fedddc2e68ab2",
    "temperature": 70,
    "relationLabel": "業胎",
    "glowColor": "#e17055"
   },
   "m21-p4-M-M-ko": {
-   "html": "cba4016b2053657c646b159ee30a3fc5c1ed394693759151c44d31cb39988164",
-   "precisionHtml": "4268a1d154ba3a16ea7ba82c12a35bd6ec0ced5c46a0e9dee79b1eab2ba026c6",
-   "lastCompat": "39dc21e81d58bcc0ba55be488d6a69f3bd287c35eede16f2c9e90ec0b7369099",
+   "html": "16a991495acd99c403297677eaa9130497db938a9a9c36ebae24c18159b9fcd8",
+   "precisionHtml": "e6a2c6d1a1dc30917801ff6a36fdde02318386894ca5b983802344269b092ae9",
+   "lastCompat": "0091ce8beb53a34ccefef0e97c75db7f1bbb170c8be86db74fb82e6b75d2fb7f",
    "temperature": 80,
    "relationLabel": "榮親",
    "glowColor": "#00b894"
   },
   "m26-p13-F-OTHER-ko": {
-   "html": "94e1df1ce11809c12907aa9e885a29ae0ace438f76420966719c5f30e8d7b203",
-   "precisionHtml": "607a85cdd76e03bfa706687c19628beb79c050d83f5cca63dd6f8d6f8049aa5b",
-   "lastCompat": "c12c709f6f21d2f24dda79b7a28874ac50f839ec0ee06ca68c88f29059ce69fe",
+   "html": "298dd04d326d4b327bf0f23d519782f4f8243589ce4e7cdc587271be47d6949d",
+   "precisionHtml": "a35c6ff2571126a7345e250b797944a8b52f7c9fb1bc8f8e45f67a55675f8340",
+   "lastCompat": "7c775d9025287ec5e31fe87348fbc64a1b8bd4e614ebeb7bf911aa05815e6c8b",
    "temperature": 58,
    "relationLabel": "成危",
    "glowColor": "#0984e3"
   },
   "m5-p17-M-F-en": {
-   "html": "52c6929576792bb9974543bb493928b1f66146641658a6502162a87251feb927",
-   "precisionHtml": "c36b2d5b7793c8efd4b3679fe389d8f838a9ce416a261c63b28abe63195ae4e6",
-   "lastCompat": "3a50dad78821dbcc5eef8c290b492a20726ed25569a76edd839350c61f8cd4f9",
+   "html": "9f690072a2be209895da95d797f0baabd42a57de783419f4bf5dc79e879b0231",
+   "precisionHtml": "47fc42014bbd58be5d2ada49c6d636475a1a33d66be9383ef8bb87c4e031832a",
+   "lastCompat": "e72cc9c166d35feec77b9d5564badd5c1870916f9e1958ef4fd1e0cab3da1607",
    "temperature": 77,
    "relationLabel": "安壞",
    "glowColor": "#d63031"
   },
   "m18-p9-F-M-ja": {
-   "html": "2db471a1ef7d92ef9ab14d3de1097cc3d28dddd5c693e649932d6cfec751593a",
-   "precisionHtml": "ab89029d3a5626561f98e1b7ce58c20a04b36f40cd019545694b9735fea35a3e",
-   "lastCompat": "436a33768acb24818c09587828cd52270c41d93edd164ca20d6f54745c499e6f",
+   "html": "c693d5b8452dfa6c508c6e244e2cd5aa0d164f7089443eb3244539d0b1925a66",
+   "precisionHtml": "6bdc0fe4c3c9c811f6a236950ac9d473e0a81e4b00814092ea9ebe0f0c7a7445",
+   "lastCompat": "61ed9eeed9e7780507b49f9d4b6b8a4b42e0caf70ca9d4b18bd7c57e7e2402ec",
    "temperature": 70,
    "relationLabel": "業胎",
    "glowColor": "#e17055"
@@ -3147,7 +3147,7 @@
  ],
  "ziweiCompat": {
   "m1990-seoul-f": {
-   "html": "2808bac19df222c1895ce03fb85110f26df61f7d07e7eab35057ce3a6a7e15cd",
+   "html": "c2e4bb4b4c8a21d9dd88254ceb963bf969ce3cdd548adc00e2b557aa6567ae3c",
    "correctionMsg": "진태양시 보정 적용: 09:30 → 08:58 (경도 -32분, DST 0분, UTC+9)",
    "correctedTime": "08:58",
    "userLabel": "민수",
@@ -3235,7 +3235,7 @@
    }
   },
   "f1985-seoul-midnight-m": {
-   "html": "ed0248cadbcb798eda144d6441e3499ed7b43cf600abe6b6b53766d9a13799db",
+   "html": "4be83bc596e6555447c24eddcabdc344da4152119889f203e5f5e4f91b619f2f",
    "correctionMsg": "진태양시 보정 적용: 00:15 → 2000-12-31 23:43 (경도 -32분, DST 0분, UTC+9)",
    "correctedTime": "23:43",
    "userLabel": "지은",
@@ -3326,7 +3326,7 @@
    }
   },
   "unknown1978-ny-m": {
-   "html": "66e309a72468e4ba578ed2d7c0d5474751b866f184064dacf9d29ce90f4899c5",
+   "html": "2a79eb497c724e22bcb21f4c7ab8dfe43ccf8319f4e354123643c8df4dc77117",
    "correctionMsg": "진태양시 보정 적용: 23:50 → 22:54 (경도 4분, DST 60분, UTC-4)",
    "correctedTime": "22:54",
    "userLabel": "사용자",
@@ -3410,7 +3410,7 @@
    }
   },
   "lunar1962-busan-other": {
-   "html": "4aaf2c9b9902fc1706c67264759fa3e4b0ccb863a0bbaeb59edf492416f8a4f3",
+   "html": "f59d75384744fb58767705c5320089e8d272ee4daab01e5279c69cd07dbe0592",
    "correctionMsg": "진태양시 보정 적용: 14:00 → 14:06 (경도 6분, DST 0분, UTC+8.5)",
    "correctedTime": "14:06",
    "userLabel": "Lee",
@@ -3495,7 +3495,7 @@
    }
   },
   "ny1995-seoul-dst-f": {
-   "html": "3a5a8c29fcb71c5d7073896f8ae61716f7eddf6cb4dab0d4ae4a419ac8cacec0",
+   "html": "b43ca720651d143ec02bc315bcbce8f034e6041ebf8d95a617410573b9c06210",
    "correctionMsg": "진태양시 보정 적용: 01:10 → 1988-05-14 23:38 (경도 -32분, DST 60분, UTC+10)",
    "correctedTime": "23:38",
    "userLabel": "사용자",
@@ -3583,7 +3583,7 @@
    }
   },
   "leap2020-seoul-m": {
-   "html": "61702fa44d03eb9b4bcf6ec15ba2efeffa5eeddc0a922fe022ff071ec7b3c4e0",
+   "html": "bd856431823ce0379977ec8c73a5346b13be556b66c89eeb5f09049f2ae3e242",
    "correctionMsg": "진태양시 보정 적용: 23:40 → 23:08 (경도 -32분, DST 0분, UTC+9)",
    "correctedTime": "23:08",
    "userLabel": "사용자",

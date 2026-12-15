@@ -6,6 +6,7 @@ import { buildFallbackInterpretation, buildNumerologyContext, normalizeCardInput
 import { buildLegacyReadingPayload, interpretTarotReading } from '../../lib/tarot/tarot-interpretation-engine.mjs';
 import { getTarotCardByAnyId } from '../../lib/tarot/tarot-cards.mjs';
 import { buildAuraLetter } from '../../worker/yeoni-beauty/aura.js';
+import { buildSajuSectionHtml } from '../../worker/lib/saju-section/report.js';
 
 const lines = (value) => String(value || '').split(/\n+/).map((line) => line.trim()).filter(Boolean);
 export const drawn = (spec) => spec.map(([id, orientation]) => {
@@ -92,10 +93,39 @@ function aura({ theme = { candidates: ['fire', 'wood'] }, counts = { wood: 3, fi
   };
 }
 
+const ENTITIES = { '&middot;': '·', '&nbsp;': ' ', '&quot;': '"', '&#39;': "'", '&lt;': '<', '&gt;': '>', '&amp;': '&' };
+/** 서버가 만든 결과 HTML 을 손님이 읽는 글로 편다. heading 에 맞는 줄에서 장을 나눈다. */
+function htmlChapters(html, heading, opening) {
+  const texts = html.replace(/<(style|script|svg)[\s\S]*?<\/\1>/g, '')
+    .replace(/<(?:br|\/?(?:p|div|li|h\d|section|article|dt|dd|tr|td|th|summary|details|header|footer|nav|ul|ol|table|caption|button|strong))\b[^>]*>/g, '\n').replace(/<[^>]+>/g, ' ')
+    .replace(/&(?:middot|nbsp|quot|#39|lt|gt|amp);/g, (entity) => ENTITIES[entity])
+    .split('\n').map((line) => line.replace(/\s+/g, ' ').trim()).filter((line) => /[가-힣]/.test(line));
+  const chapters = [{ role: 'answer', title: opening, paragraphs: [] }];
+  for (const line of texts) {
+    if (heading.test(line)) chapters.push({ role: 'answer', title: line, paragraphs: [] });
+    else chapters.at(-1).paragraphs.push(line);
+  }
+  return chapters.filter((chapter) => chapter.paragraphs.length);
+}
+
+const SEOUL = { name: '대한민국 (서울)', timezone: 'Asia/Seoul', longitude: 127, latitude: 37.6, baseTzOffset: 9 };
+function ziweiCompat({ birth = { calendarDate: '1992-04-17', hour: 9, minute: 30 }, gender = 'M', partner = { date: '1994-08-21', time: '14:20' } } = {}) {
+  const report = buildSajuSectionHtml({ featureKey: 'compat-ziwei-compatibility', birth, gender, name: '지우', lang: 'ko', now: new Date('2026-12-16T03:00:00Z'), partner: { ...partner, city: SEOUL } });
+  return { question: '우리 두 사람은 잘 맞을까요?', chapters: htmlChapters(report.html, /^\d\. /, '리포트 제목').filter((chapter) => chapter.title !== '1. 관계의 큰 흐름2. 두 명반의 성향과 근거') };
+}
+
+function sukuyoCompat(part, { mine = 100, partner = 200 } = {}) {
+  const report = buildSajuSectionHtml({ featureKey: 'compat-sukuyo-compatibility', lang: 'ko', gender: 'M', partnerGender: 'F', now: new Date('2026-12-16T03:00:00Z'), sukuyo: { mine: { moonEclipticLongitude: mine }, partner: { moonEclipticLongitude: partner } } });
+  return { question: '이 사람과 나는 어떤 인연인가요?', chapters: htmlChapters(report[part], part === 'html' ? /^(?:판정 요약|인연 요약|핵심 구간|바로 쓸 관계 처방|주의 신호|누가 어느 자리에 서는가|관계 해설 14장|거리 수식자)/ : /^Section \d+/, '숙요 궁합') };
+}
+
 export const STATIC_VOICE_FAMILIES = Object.freeze({
   'tarot-ijik': { narrator: '연이', render: ijik },
   'tarot-crystal': { narrator: '연이', render: crystal },
   'tarot-numerology': { narrator: '연이', render: numerology },
   'tarot-reunion': { narrator: '연이', render: reunion },
   'yeoni-beauty': { narrator: '연이', render: aura },
+  'ziwei-compat': { narrator: '무성', render: ziweiCompat },
+  'sukuyo-compat': { narrator: '서한비', render: (input) => sukuyoCompat('html', input) },
+  'sukuyo-precision': { narrator: '서한비', render: (input) => sukuyoCompat('precisionHtml', input) },
 });

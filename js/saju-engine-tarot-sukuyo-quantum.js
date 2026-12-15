@@ -9635,7 +9635,7 @@ function renderSukuyo(p, natal, bazi, lunarObj, canonicalPayload, sourceProfile)
         <div class="sy-crest-band" aria-hidden="true">${syMoonlightArt('compat')}</div>
         <h4 class="sy-compat-title">인연의 끈 궁합</h4>
         <p class="sy-compat-lede">상대 생년월일을 입력하면 두 사람의 인연 리듬과 관계 유형을 확인할 수 있습니다.</p>
-        <p class="fr-caption">관계 유형과 짧은 뜻은 무료예요. 구체적인 해석은 결과를 확인한 뒤 선택할 수 있어요.</p>
+        <p class="fr-caption">관계 유형과 짧은 뜻은 무료예요. 구체적인 해석은 결과를 확인한 뒤 선택할 수 있어요. 풀이는 두 사람이 함께 지내는 법을 찾는 안내예요. 결혼이나 이별 같은 큰 결정은 두 사람이 직접 이야기해 정해 주세요.</p>
                               
 
           <div style="display: flex; flex-direction: column; gap: 10px;">

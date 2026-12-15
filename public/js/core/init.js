@@ -1,4 +1,4 @@
-import { bindGlobalActions } from './uiBindings.js?v=build-72523b1a65ac';
+import { bindGlobalActions } from './uiBindings.js?v=build-23184e915e47';
 
 function applyProgressiveContainment(doc) {
   if (!doc || !doc.documentElement || !('contentVisibility' in doc.documentElement.style)) return;

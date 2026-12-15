@@ -21362,7 +21362,7 @@ function renderZiwei(p, natal, targetId) {
             +'<span class="zw-cosmic-chip">' + (ZW_COMPAT_COST * 100).toLocaleString('ko-KR') + '원</span>'
           +'</div>'
           +'<div class="fr-compat-form-body">'
-            +'<div style="margin-bottom:8px;">상대의 태어난 순간을 넣으면 두 명반을 나란히 놓고 읽습니다. 기본 명반 해석과는 별도로 계산되며, <b>궁합 보기</b>를 누른 뒤 ' + (ZW_COMPAT_COST * 100).toLocaleString('ko-KR') + '원 결제 안내가 나옵니다.</div>'
+            +'<div style="margin-bottom:8px;">상대의 태어난 순간을 넣으면 두 명반을 나란히 놓고 읽습니다. 기본 명반 해석과는 별도로 계산되며, <b>궁합 보기</b>를 누른 뒤 ' + (ZW_COMPAT_COST * 100).toLocaleString('ko-KR') + '원 결제 안내가 나옵니다. 풀이는 두 사람이 함께 지내는 법을 찾는 안내입니다. 결혼이나 이별 같은 큰 결정은 두 사람이 직접 이야기해 정해 주세요.</div>'
             +'<div class="zw-cosmic-input-grid">'
               +'<label class="zw-cosmic-field"><span>상대 생년월일</span><input id="zwCompatBirthDate" type="text" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" placeholder="YYYYMMDD" data-cd-birthdate-digits class="zw-cosmic-control"></label>'
               +'<label class="zw-cosmic-field"><span>상대 태어난 시간</span><input id="zwCompatBirthTime" type="time" value="12:00" class="zw-cosmic-control"></label>'
