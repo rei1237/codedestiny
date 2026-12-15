@@ -31,6 +31,14 @@
 .product img {width:76px;height:auto;object-fit:contain}
 .product h2 {font-size:1.1rem;margin:0 0 8px}
 .product p {font-size:.9rem;color:var(--yn-muted);margin:0;line-height:1.6}
+/* D5 결제 직전 확인: 가격·이용권·결과 보관(밤 토큰만, 채운 버튼 없음). */
+.facts {margin:0;padding:6px 0 4px;border-bottom:1px solid var(--yn-line)}
+.facts>div {display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:12px;padding:9px 0}
+.facts dt {font-size:.85rem;line-height:1.6;color:var(--yn-muted)}
+.facts dd {margin:0;font-size:.92rem;line-height:1.6;color:var(--yn-ivory)}
+/* 보관함 링크는 자기 줄에 둔다 — 문장 안의 44px 상자는 그 줄만 줄 간격을 벌린다. */
+.facts dd a {display:flex;width:max-content;align-items:center;min-height:44px;color:var(--yn-gold);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.facts dd.factAmount {font-size:1.05rem;font-weight:700;font-variant-numeric:tabular-nums}
 .methods {border:0;padding:16px 0 0;margin:0;min-width:0}
 .methods legend {padding-top:24px;font-weight:700}
 .passHint {font-size:.85rem;line-height:1.65;color:var(--yn-muted);margin:0 0 8px}
