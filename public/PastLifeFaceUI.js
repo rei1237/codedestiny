@@ -3054,7 +3054,7 @@
       '  <header class="plf-story__intro">',
       '    <p class="plf-story__eyebrow">얼굴에서 시작된 세 장의 기억</p>',
       '    <h1 class="plf-story__title">' + plfEscape(story.pastLifeSummary) + '</h1>',
-      '    <p class="plf-story__notice">관상학의 상징을 바탕으로 만든 자기성찰용 이야기입니다. 사실을 단정하지 않고, 지금의 선택과 연결해 읽어 주세요.</p>',
+      '    <p class="plf-story__notice">당신의 얼굴에서 읽은 관상의 특징을 이야기로 옮겼어요. 지금의 선택과 닮은 장면을 찾아보세요.</p>',
       '  </header>',
       plfStoryEpisodeHtml(story.episodes[0], 0),
       plfStoryProfileHtml(story.profile),

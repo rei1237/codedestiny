@@ -1413,7 +1413,7 @@ function createResultSections(result) {
     },
     {
       title: '성장 영역',
-      body: `<p>감정이 올라오는 순간에는 결론보다 확인 질문을 먼저 두는 방식이 오해를 크게 줄여줍니다.</p><p>이번 결과를 고정 성격으로 단정하기보다, 이번 주에 적용할 행동 2가지를 정해 실행해 보세요.</p>`
+      body: `<p>감정이 올라오는 순간에는 결론보다 확인 질문을 먼저 두는 방식이 오해를 크게 줄여줍니다.</p><p>이번 주에 해 볼 행동 두 가지를 정해 바로 실행해 보세요.</p>`
     },
     {
       title: '직업과 재물',
@@ -1597,7 +1597,7 @@ function renderTop3(result) {
   const noteEl = document.createElement('p');
   noteEl.className = 'phy-top3__note';
   noteEl.innerText = isBlend
-    ? '세 기운의 점수가 서로 가깝습니다. 하나로 단정하기보다 셋이 섞인 배합으로 읽어 주세요.'
+    ? '세 기운의 점수가 서로 가깝습니다. 셋이 고르게 섞인 얼굴이라 상황마다 다른 매력이 앞에 나옵니다.'
     : '1위 기운이 나머지보다 뚜렷하게 앞섭니다.';
   fragment.appendChild(noteEl);
 
@@ -2469,7 +2469,7 @@ window.openPastLifeFaceFromPhysiognomy = async function openPastLifeFaceFromPhys
     if (typeof window.openPastLifeFaceApp !== 'function') {
       await new Promise((resolve, reject) => {
         const script = document.createElement('script');
-        script.src = 'PastLifeFaceUI.js?v=h1088927443e4';
+        script.src = 'PastLifeFaceUI.js?v=h0601df1a2fac';
         script.onload = resolve;
         script.onerror = () => reject(new Error('PAST_LIFE_SCRIPT_LOAD_FAILED'));
         document.head.appendChild(script);
