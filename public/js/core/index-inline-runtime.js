@@ -1925,7 +1925,7 @@ var __cdLazyActionLoaders = {
   openAnimalTotemModal: function() { return __cdLoadScriptOnce('/js/services/animal-totem-content-engine.js?v=build-889b8c7f182e').then(function() { return __cdLoadScriptOnce('/js/animal-totem-experience.js?v=build-44323df5e3dc'); }); },
   openDestinyEggPage: function() { return Promise.resolve(window.location.assign('/ggulggul/#dpMasterCard')); },
   openTarotLoveModal: function() { return __cdLoadScriptOnce('/js/tarot-love-experience.js?v=build-b43826e23353'); },
-  openTarotReunionModal: function() { return __cdLoadScriptOnce('/js/tarot-reunion-experience.js?v=build-8bc6a925958c'); },
+  openTarotReunionModal: function() { return __cdLoadScriptOnce('/js/tarot-reunion-experience.js?v=build-b8d446db7519'); },
   openTarotHealingModal: function() { return Promise.resolve(window.location.assign('/tarot/healing/')); },
   openTarotHealingPage: function() { return Promise.resolve(window.location.assign('/tarot/healing/')); },
   openTarotSelfEsteemModal: function() { return __cdLoadScriptOnce('/js/tarot-self-esteem-experience.js?v=build-86062dc39929'); },
@@ -2301,7 +2301,7 @@ function __cdEnsureSajuCoreLoaded() {
       '/js/core/saju/extremeTResult.js?v=build-5f0576c62518',
       /* 숙요 정본(Swiss 항성 달 황경). quantum.js 의 calcSukuyoData 가 이것 없이는 수(宿)를 내지 않는다. */
       '/js/core/sukuyo-astronomy.js?v=build-5198c8e4c8b2',
-      '/js/saju-engine-tarot-sukuyo-quantum.js?v=build-022c13b3e67a',
+      '/js/saju-engine-tarot-sukuyo-quantum.js?v=build-bdca5e6bd4f9',
     '/js/core/saju/basicFortunePresentation.js?v=build-e2ec7579789e',
     '/js/core/saju/modalProfileState.js?v=build-70bc2c91ff63',
     '/js/core/saju/reportDashboard.js?v=build-21e2a9a7819a',
@@ -9179,7 +9179,7 @@ function __cdEnsureSukuyoZiweiCoreLoaded() {
       '/js/core/saju/manse-shinsal.js',
       '/js/saju-engine.js?v=build-8c7a05d53204',
       '/js/core/sukuyo-astronomy.js?v=build-5198c8e4c8b2',
-      '/js/saju-engine-tarot-sukuyo-quantum.js?v=build-022c13b3e67a'
+      '/js/saju-engine-tarot-sukuyo-quantum.js?v=build-bdca5e6bd4f9'
   ];
 
   /* 🔴 예전에는 이 체인 앞에 lunar-javascript CDN 대기가 있었고, 그것이 reject 되면 생년월일
