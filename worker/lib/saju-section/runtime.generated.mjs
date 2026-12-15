@@ -17357,7 +17357,7 @@ function syBuildPastLifeChapter(payload) {
       core: '핵심 운은 ' + (best ? best.title : _sajuQuantumText("sq_11999_prop_title")) + '에서 가장 잘 열리고, ' + (weakest ? weakest.title : '속도 조절') + '에서는 더 섬세한 합의가 필요합니다.',
       priority: attraction >= 78 && conflict >= 76 ? '끌림을 증명하려 하지 말고 관계의 안전장치를 먼저 세우세요.' : (recovery >= 72 ? '갈등을 피하기보다 회복 순서를 정할 때 관계가 강해집니다.' : '관계의 속도를 낮추고 작은 약속을 반복해 신뢰를 먼저 쌓으세요.'),
       distanceNote: syDistanceTierFromLabel(distanceKo) === 'far' ? '원거리 흐름은 약속의 구체성이 곧 애정의 체감입니다.' : (syDistanceTierFromLabel(distanceKo) === 'near' ? '근거리 흐름은 가까운 만큼 감정 반응을 늦추는 기술이 필요합니다.' : '중거리 흐름은 개인 시간과 만남의 균형이 관계 품질을 좌우합니다.'),
-      riskNote: risk && risk.riskBand ? '현재 위험 압력은 ' + risk.riskBand + '로 읽힙니다.' : '위험 압력은 대화 방식에 따라 달라집니다.',
+      riskNote: risk && risk.riskBand ? '두 사람에게 걸린 압력은 ' + risk.riskBand + ' 단계입니다.' : '위험 압력은 대화 방식에 따라 달라집니다.',
       sevenDays: sevenDays
     };
   }
