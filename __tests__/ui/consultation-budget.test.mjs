@@ -35,8 +35,9 @@ test('legacy snapshots keep the historical total split 20% into followups',()=>{
   for(const i of [0,1])assert.equal(budget.initial[i]+budget.followups*budget.followup[i],budget.total[i]);
  }
 });
-test('the landing chapter table uses the new life manifest: 8 chapters and no followups for mackerel',()=>{
- assert.equal(m.EXPANDED_CHAPTERS.mackerel,8);
+// D6 (2026-12-15 사용자 결정 "일반 확장 장만 줄이기"): 단일 질문 상담은 7/12/16/24장, 타로는 6/11/15/24장.
+test('the landing chapter table uses the new life manifest: 7 chapters and no followups for mackerel',()=>{
+ assert.equal(m.EXPANDED_CHAPTERS.mackerel,7);
  assert.equal(m.FOLLOWUP_LIMITS.mackerel,0);
  const guide=readFileSync('app/yeongnyangi/_components/YeongnyangiGuide.tsx','utf8');
  assert.ok(guide.includes("lifeConsultationManifest(single('saju','mackerel'),questionManifest("));
@@ -47,7 +48,7 @@ test('every system opens with nature and current flow, then strengths, then the 
  for(const domain of ['saju','ziwei','sukuyo','vedic','astrology','tarot'])for(const tier of ['mackerel','salmon','flounder','tuna']){
   const spread=domain==='tarot'?getYeongnyangiSpread('yn_money_flow_seven'):undefined;
   const rows=m.questionManifest(domain,tier,decision,spread,QUESTION);
-  assert.equal(rows.length,m.EXPANDED_CHAPTERS[tier],domain+' '+tier);
+  assert.equal(rows.length,m.questionChapterCount(domain,tier),domain+' '+tier);
   assert.deepEqual(rows.slice(0,3).map(row=>row.layoutRole),['foundation','foundation','answer']);
   assert.match(rows[0].title,domain==='tarot'?/카드.*마음/:/바탕/);
   for(const id of ['nature','empathy','current-flow'])assert.ok(rows[0].sections.some(s=>s.id===id),id);

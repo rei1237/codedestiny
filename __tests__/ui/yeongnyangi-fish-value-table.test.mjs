@@ -9,9 +9,10 @@ const built=await build({entryPoints:['app/yeongnyangi/_lib/fish-value-rows.ts']
 const loaded=new Module('fish-value-rows.cjs');loaded.paths=Module._nodeModulePaths(process.cwd());loaded._compile(built.outputFiles[0].text,'fish-value-rows.cjs');
 
 // 2026-12-06 사용자 확정 판매 계약: 가격·챕터·추가 질문. 값은 코드(결제 카탈로그·EXPANDED_CHAPTERS·질문 정책)에서 온다.
+// 챕터는 D6(2026-12-15 사용자 결정 "일반 확장 장만 줄이기")로 단일 질문 상담 8/14/19/30 → 7/12/16/24장. 가격·추가 질문·모둠·오마카세는 그대로.
 test('the yeongnyangi value table rows read the confirmed sales contract from code',()=>{
  const rows=Object.fromEntries(loaded.exports.fishRows.map(row=>[row.tier,[row.price,row.chapters,row.followups,row.systems]]));
- assert.deepEqual(rows,{mackerel:[10000,8,0,1],salmon:[15000,14,1,1],flounder:[20000,19,2,1],tuna:[30000,30,6,1],assorted:[50000,35,5,2],omakase:[70000,45,7,6]});
+ assert.deepEqual(rows,{mackerel:[10000,7,0,1],salmon:[15000,12,1,1],flounder:[20000,16,2,1],tuna:[30000,24,6,1],assorted:[50000,35,5,2],omakase:[70000,45,7,6]});
 });
 
 test('the value table shows facts only and is placed right after the question journey',()=>{

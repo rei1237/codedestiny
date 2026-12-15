@@ -48,6 +48,8 @@ test('question choices stay short: entry topics filter examples and tiers compar
  assert.match(checkout,/<QuestionFishPicker[^>]*selected=\{value\.fish\|\|recommendQuestion\(/);
  const picker=read('app/yeongnyangi/_components/QuestionFishPicker.tsx');
  assert.match(picker,/type="radio"/);assert.match(picker,/LIFE_TIER_SCOPES\[fish\]/);assert.match(picker,/product.priceKRW/);
+ // D6: the card's chapter count is the delivered question book for this system (tarot 6/11/15/24), not a second table.
+ assert.match(picker,/\{questionChapterCount\(domain,fish\)\}장/);
  // Equal-depth copy stays; each Korean tier card adds its question scope line.
  assert.match(form,/data-question-scope=\{item\.fishId\}>\{questionScopes\[item\.fishId as QuestionFish\]\}/);
  assert.match(form,/readingTierDepth\(item\.fishId,siteLocale\)/);

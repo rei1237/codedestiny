@@ -2,8 +2,17 @@ import type {ChapterSpec} from './book-contracts';
 import type {PackageId} from './shared/contracts';
 import {conciseOutputTokens} from './concise-reading';
 
-export const CONSULTATION_EXPANSION_VERSION='consultation-expanded-20261019';
-export const EXPANDED_CHAPTERS={mackerel:8,salmon:14,flounder:19,tuna:30,assorted:35,omakase:45} as const;
+/** D6 (2026-12-15 user decision "일반 확장 장만 줄이기"): a new single-system Korean question book drops its generic,
+ * overlapping life chapters (life-consultation.ts QUESTION_LIFE_DROPS) — 7/12/16/24 chapters, tarot 6/11/15/24 — and keeps
+ * the same paid budget, so every remaining chapter gets proportionally deeper. Prices and followups are unchanged.
+ * The version enters the request fingerprint (service.ts readingExpansionVersion); saved and in-progress orders keep
+ * their stored manifests and render exactly as saved. 모둠·오마카세 keep the 2026-10-19 contract and fingerprint. */
+export const CONSULTATION_EXPANSION_VERSION='consultation-expanded-20261215';
+export const FUSION_EXPANSION_VERSION='consultation-expanded-20261019';
+export const EXPANDED_CHAPTERS={mackerel:7,salmon:12,flounder:16,tuna:24,assorted:35,omakase:45} as const;
+/** Cards carry no temperament, health or timing engine, so a tarot question book is one chapter shorter below tuna (D6). */
+export const TAROT_QUESTION_CHAPTERS={mackerel:6,salmon:11,flounder:15,tuna:24} as const;
+export const questionChapterCount=(domain:string,tier:keyof typeof TAROT_QUESTION_CHAPTERS)=>domain==='tarot'?TAROT_QUESTION_CHAPTERS[tier]:EXPANDED_CHAPTERS[tier];
 /** Every chapter carries an evidence section; without this each one re-explains the same pillars from the start. */
 export const EVIDENCE_ONCE=' 앞 장에서 이미 설명한 근거(explainedEvidence)는 다시 풀지 않고 한 줄로만 가리킨 뒤, 이 장의 판단에 새로 쓰는 근거에 분량을 쓴다.';
 /** The disposition overview (nature) gets a larger share of its chapter than the other sections. */

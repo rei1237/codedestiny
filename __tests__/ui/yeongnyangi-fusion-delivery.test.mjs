@@ -127,7 +127,7 @@ test('single question preparation fixes life roles for paraphrases, multiple con
   for(const question of ['수입을 늘리려면 어떻게 할까요?','돈과 일, 관계가 함께 고민이에요. 무엇부터 정리할까요?']){
    const body={productId:'saju_mackerel',profileId:'notime',locale,question,questionDecision:decision};
    const row=await m.prepareFortune(env,'owner',body),snapshot=structuredClone(row.snapshot);
-   assert.equal(snapshot.manifest.length,8);assert.equal(snapshot.manifest[0].key,'life-nature');
+   assert.equal(snapshot.manifest.length,7);assert.equal(snapshot.manifest[0].key,'life-nature'); // D6 (2026-12-15): 7 chapters
    assert.equal(snapshot.manifest[1].key,'life-answer');assert.equal(snapshot.manifest.at(-1).key,'life-priorities');
    assert.equal(snapshot.locale,locale);assert.equal(snapshot.product.priceKRW,10000);
    assert.equal(snapshot.questionContract.followups,0);

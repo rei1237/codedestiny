@@ -7,19 +7,21 @@ import path from 'node:path';
 const Module=createRequire(import.meta.url)('node:module');
 const auditBundle=await build({stdin:{contents:`export {editorialOverlap} from './worker/yeongnyangi/fortune/editorial-review';export {validateReadingLanguage} from './worker/yeongnyangi/fortune/reading-locale';`,resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false});
 const auditModule=new Module(path.resolve('life-editorial-test.cjs'));auditModule.paths=Module._nodeModulePaths(process.cwd());auditModule._compile(auditBundle.outputFiles[0].text,auditModule.id);
-const bundle=await build({stdin:{contents:`export * from './worker/yeongnyangi/fortune/life-consultation'; export {products} from './worker/yeongnyangi/payments/catalog'; export {questionManifest,QUESTION_POLICY_VERSION} from './worker/yeongnyangi/fortune/ask/question-policy'; export {consultationBudget,fusionPremiumManifest} from './worker/yeongnyangi/fortune/consultation-budget'; export {StructuredChapterProvider} from './worker/yeongnyangi/providers/chapter';export {deliverChapter} from './worker/yeongnyangi/providers/delivery'; export {CHAPTER_DELIVERY_VERSION,chapterDeliveryFailure} from './worker/yeongnyangi/chapter-delivery-contract';`,resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false});
+const bundle=await build({stdin:{contents:`export * from './worker/yeongnyangi/fortune/life-consultation'; export {products} from './worker/yeongnyangi/payments/catalog'; export {questionManifest,QUESTION_POLICY_VERSION} from './worker/yeongnyangi/fortune/ask/question-policy'; export {consultationBudget,fusionPremiumManifest} from './worker/yeongnyangi/fortune/consultation-budget'; export {StructuredChapterProvider} from './worker/yeongnyangi/providers/chapter';export {deliverChapter} from './worker/yeongnyangi/providers/delivery'; export {CHAPTER_DELIVERY_VERSION,chapterDeliveryFailure} from './worker/yeongnyangi/chapter-delivery-contract'; export {LIFE_TIER_SCOPES} from './worker/yeongnyangi/fortune/life-consultation-contract';`,resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false});
 const loaded=new Module(path.resolve('life-consultation-test.cjs'));loaded.paths=Module._nodeModulePaths(process.cwd());loaded._compile(bundle.outputFiles[0].text,loaded.id);
 const m=loaded.exports;
 const decision={version:m.QUESTION_POLICY_VERSION,category:'money',target:'self',horizon:'current',situation:'수입을 늘리고 싶어요',options:'현재 일 또는 부업',period:'올해',constraints:'시간이 부족해요',confirmed:true};
-const counts={mackerel:8,salmon:14,flounder:19,tuna:30,assorted:35,omakase:45};
+// D6 (2026-12-15 사용자 결정 "일반 확장 장만 줄이기"): 단일 질문 상담 7/12/16/24장, 타로 6/11/15/24장. 모둠·오마카세는 그대로.
+const counts=p=>p.readingKind!=='single'?{assorted:35,omakase:45}[p.fishId]:(p.domain==='tarot'?{mackerel:6,salmon:11,flounder:15,tuna:24}:{mackerel:7,salmon:12,flounder:16,tuna:24})[p.fishId];
+const opening=p=>['life-nature','life-answer','life-work','life-money','life-relationships',...(p.readingKind!=='single'?['life-health','life-current']:p.domain==='tarot'?[]:['life-current'])];
 const base=p=>p.readingKind==='single'?m.questionManifest(p.domain,p.fishId,decision):m.fusionPremiumManifest(p);
 test('all 28 products retain price, paid total budget and distinct life roles without cyclic expansion',()=>{
  for(const p of m.products){
   const old=base(p),before=JSON.stringify(old),product=JSON.stringify(p);
   const rows=m.lifeConsultationManifest(p,old,{decision,question:'수입을 늘리려면 어떻게 해야 할까요?'});
-  assert.equal(rows.length,counts[p.fishId]);assert.equal(new Set(rows.map(r=>r.id)).size,rows.length);
+  assert.equal(rows.length,counts(p),p.id);assert.equal(new Set(rows.map(r=>r.id)).size,rows.length);
   assert.equal(new Set(rows.map(r=>r.title)).size,rows.length);
-  assert.deepEqual(rows.slice(0,7).map(r=>r.key),['life-nature','life-answer','life-work','life-money','life-relationships','life-health','life-current']);
+  assert.deepEqual(rows.slice(0,opening(p).length).map(r=>r.key),opening(p));
   assert.equal(rows.at(-1).key,'life-priorities');
   assert.ok(rows.every(r=>r.editorialVersion===m.LIFE_CONSULTATION_VERSION&&r.minimumChars===0));
   for(let i=0;i<2;i++)assert.ok(Math.abs(rows.reduce((sum,r)=>sum+r.targetChars[i],0)-m.consultationBudget(p.fishId).initial[i])<=rows.length);
@@ -31,10 +33,32 @@ test('life areas receive native scoped facts; no health or timing engine is inve
  for(const domain of ['saju','ziwei','vedic','astrology','sukuyo','tarot']){
   const p=m.products.find(p=>p.id===domain+'_tuna'),rows=m.lifeConsultationManifest(p,base(p),{decision});
   for(const row of rows){assert.deepEqual(Object.keys(row.factSelectors),[domain]);assert.match(row.focus,/근거 없는 영역은 개인 운세로 꾸미지/);}
-  const health=rows.find(r=>r.key==='life-health');assert.match(health.focus,/질병.*진단/);
-  if(['sukuyo','tarot'].includes(domain))assert.ok(!JSON.stringify(health.factSelectors).includes('healthBasis'));
+  // D6: a single question book has no health chapter; its tuna recovery chapter carries the rest signals and the no-diagnosis rule.
+  assert.ok(!rows.some(r=>r.key==='life-health'));
+  const recovery=rows.find(r=>r.key==='life-recovery');assert.match(recovery.focus,/소진.*질병.*진단/);assert.doesNotMatch(recovery.focus,/회복 장의 설명 대신/);
+  if(['sukuyo','tarot'].includes(domain))assert.ok(!JSON.stringify(recovery.factSelectors).includes('healthBasis'));
   assert.match(rows.find(r=>r.key==='life-roadmap').focus,/예측과 생활 계획을 구분/);
  }
+ for(const id of ['fusion_sukuyo_vedic','fusion_astrology_tarot','fusion_all']){
+  const p=m.products.find(p=>p.id===id),rows=m.lifeConsultationManifest(p,base(p),{decision});
+  const health=rows.find(r=>r.key==='life-health');assert.match(health.focus,/질병.*진단/);
+  for(const domain of ['sukuyo','tarot'])assert.ok(!JSON.stringify(health.factSelectors[domain]||[]).includes('healthBasis'),id+' '+domain);
+ }
+});
+test('D6 drops only generic overlapping chapters and keeps every tier-promised and closing chapter',()=>{
+ const promised={mackerel:[],salmon:['life-choices'],flounder:['life-choices','life-conversation','life-signals'],tuna:['life-choices','life-conversation','life-signals','life-decade','life-roadmap','life-review']};
+ for(const p of m.products.filter(p=>p.readingKind==='single')){
+  const keys=m.lifeConsultationManifest(p,base(p),{decision}).map(r=>r.key);
+  const dropped=m.QUESTION_LIFE_DROPS[p.domain==='tarot'?'tarot':'single'][p.fishId];
+  for(const key of dropped)assert.ok(!keys.includes('life-'+key),p.id+' drops '+key);
+  for(const key of [...promised[p.fishId],'life-priorities'])assert.ok(keys.includes(key),p.id+' keeps '+key);
+  assert.equal(keys.includes('life-current'),p.domain!=='tarot',p.id+' current flow owns the timing base chapter');
+ }
+ const order=['mackerel','salmon','flounder','tuna'];
+ for(const kind of ['single','tarot'])for(let i=1;i<order.length;i++)for(const key of m.QUESTION_LIFE_DROPS[kind][order[i-1]])assert.ok(m.QUESTION_LIFE_DROPS[kind][order[i]].includes(key),`${kind} ${order[i]} keeps dropping ${key}`);
+ // The shared tier scope copy (checkout picker, FAQ, fish chooser) must not promise a chapter some system no longer delivers.
+ const promisedDropped={health:'관계·회복',environment:'생활환경',scenarios:'상황별 대응',support:'도움 요청','career-growth':'장기 성장',current:'현재 흐름'};
+ for(const fish of order)for(const kind of ['single','tarot'])for(const key of m.QUESTION_LIFE_DROPS[kind][fish])if(promisedDropped[key])assert.ok(!m.LIFE_TIER_SCOPES[fish].includes(promisedDropped[key]),`${fish} scope still names dropped ${key}`);
 });
 test('chat remains one paid call and its original budget, while gaining eight distinct sections',()=>{
  const p=m.products.find(p=>p.id==='saju_mackerel'),old=m.questionManifest(p.domain,p.fishId,decision,undefined,'',false);
@@ -63,7 +87,7 @@ test('paid short complete chapters pass on the first call, including repeated ed
   const result=m.deliverChapter(await provider.generateChapter(input),input);
   assert.equal(result.complete,true);assert.equal(m.chapterDeliveryFailure(result,chapter),'');previous.push(result);
  }
- assert.equal(calls,8);assert.equal(previous.length,8);
+ assert.equal(calls,7);assert.equal(previous.length,7);
 });
 test('the same roles and bounded prior conclusions reach prompts in every supported language',async()=>{
  const p=m.products.find(p=>p.id==='saju_mackerel'),chapter=m.lifeConsultationManifest(p,base(p),{decision})[2];

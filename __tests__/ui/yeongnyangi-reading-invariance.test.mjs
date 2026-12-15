@@ -503,7 +503,8 @@ for (const domain of ['saju','ziwei','sukuyo','vedic','astrology']) {
       const {snapshot} = row;
       const previous = [];
       const tasks = new Set();
-      const roles = ['nature','answer','work','money','relationships','health','current','priorities'];
+      // D6 (2026-12-15 "일반 확장 장만 줄이기"): a new mackerel question book drops the generic health chapter (7 chapters).
+      const roles = ['nature','answer','work','money','relationships','current','priorities'];
       assert.deepEqual(snapshot.manifest.map(chapter => chapter.key), roles.map(role => 'life-' + role));
       for (const chapter of snapshot.manifest) {
         const input = {chapter, analysis:m.snapshotAnalysis(snapshot), previous:[...previous], locale:'ko',

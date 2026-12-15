@@ -1,5 +1,5 @@
 import {questionTopic,analyzeQuestionIntent,hasQuestionDecision,isOtherEventContext} from '../../../lib/question-intent.js';
-import {EVIDENCE_ONCE,expandConsultationManifest,sectionShare} from '../consultation-expansion';
+import {EVIDENCE_ONCE,expandConsultationManifest,questionChapterCount,sectionShare} from '../consultation-expansion';
 import {questionEditorial,foundationGuide,natureOverview,focusedQuestionAnswer} from './question-editorial';
 import {consultationBudget,layoutTargets,layoutMinimum,CONSULTATION_CHAPTERS} from '../consultation-budget';
 import {questionOutlines,bonusAreas,lifeRows,tunaRoadmapRow,timingUnits,currentFlowGuide,timingSelectors,BONUS_TITLE,type LayoutStep,type LayoutTopic} from '../consultation-layout';
@@ -208,7 +208,7 @@ export function questionManifest(domain:DomainId,fish:QuestionFish,d:QuestionDec
    periodScope:'저장된 실제 시기 근거의 해상도만 사용한다. 출생 배치·원국·카드는 사건 예측 근거와 구분한다.',
    minimumChars:layoutMinimum(targetChars),targetChars,outputBudgetVersion:CONCISE_READING_VERSION,outputTokens:Math.max(8192,conciseOutputTokens({targetChars,sections:plannedSections})),sections:plannedSections,
   };
- }),fish,undefined,consultationBudget(fish).initial);
+ }),fish,questionChapterCount(domain,fish),consultationBudget(fish).initial);
 }
 const QUESTION_EXTRAS={mackerel:0,salmon:2,flounder:4,tuna:12} as const;
 /** Areas every chart question covers once; disposition belongs to the foundation chapters. asked: the question already reads it. */

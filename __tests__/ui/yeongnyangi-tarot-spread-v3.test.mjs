@@ -249,7 +249,7 @@ test('question purpose allows a seven-card reunion at mackerel price and persist
   }});
   await provider.generateChapter({chapter,analysis:loaded.exports.snapshotAnalysis(snapshot),previous:[],locale:'ko'});
  }
- assert.equal(tasks.size,8);
+ assert.equal(tasks.size,6); // D6 (2026-12-15): a tarot mackerel question book reads 6 chapters
 });
 test('D6: a v3 spread whose cards were never drawn fails before any provider call',async()=>{
  const row=await prepareFortune(env,'nodraw-owner',order());

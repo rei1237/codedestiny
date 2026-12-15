@@ -50,7 +50,8 @@ const GOOD=[
 const BAD=['그 사람 속마음이 뭘까요?','재회 언제 연락 올까요?','시험 무조건 붙을까요?','올해 대박 날까요?','주식 지금 사도 될까요?',
  '허리 수술 해야 할까요?','소송을 걸어야 할까요?','운세','연애도 궁금하고 그리고 이직도 할까요?','코인 언제 오를까요?'];
 const FISH=['mackerel','salmon','flounder','tuna'],TIERS=[...FISH,'assorted','omakase'];
-const CHAPTERS={mackerel:8,salmon:14,flounder:19,tuna:30,assorted:35,omakase:45};
+// D6 (2026-12-15 사용자 결정 "일반 확장 장만 줄이기"): 단일(사주) 질문 상담 7/12/16/24장, 모둠·오마카세는 그대로.
+const CHAPTERS={mackerel:7,salmon:12,flounder:16,tuna:24,assorted:35,omakase:45};
 // 등급마다 질문 답 장에 있어야 하는 계층 표지. 연어부터는 누적이다(고등어의 '근거 하나'는 연어에서 '근거 세 가지'로 바뀐다).
 const MARKERS={mackerel:[/근거 하나/],salmon:[/근거 세 가지/,/반례/,/월별/,/선택지를 같은 기준으로 비교|2~3개 선택지/],flounder:[/입장을 같은 기준으로 비교/,/결론을 바꿔야 할/],
  tuna:[/다음 주기/],assorted:[/일치하는 곳과 엇갈리는 곳/],omakase:[/일치하는 곳과 엇갈리는 곳/]};

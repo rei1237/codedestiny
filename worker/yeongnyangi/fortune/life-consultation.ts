@@ -52,6 +52,26 @@ const tuna=[
 ];
 const closing=area('priorities','지금의 우선순위와 첫 행동','action','새로운 해석을 만들지 말고 앞 장에서 정한 선택을 실행 순서로 연결한다. 먼저 할 일·줄일 일·확인 기준을 제시하고 설명은 반복하지 않는다.');
 export const LIFE_AREAS={core,salmon,flounder,tuna};
+/**
+ * D6 (2026-12-15 user decision "일반 확장 장만 줄이기", consultation-expansion.ts): a new single-system question book drops
+ * the generic chapters whose role another chapter already covers, so it reads 7/12/16/24 chapters (tarot 6/11/15/24) on
+ * the same paid budget. Bigger fish still hold every chapter of a smaller one; the tier-promised rows (choices,
+ * conversation, signals, transition, roadmap, review: question-tier.ts) and the closing practice chapter stay.
+ * - health: the most generic life area for one question (no basis in 숙요·타로; recovery keeps rest habits for tuna).
+ * - environment: lifestyle tips with no chart evidence. scenarios: overlaps signals.
+ * - strength (nature and the practice bars), support (cooperation), career-growth (work·learning·transition).
+ * - tarot also drops current: cards carry no timing engine, and the opening chapter already reads the present mind.
+ * Saju·ziwei·vedic keep current: it owns the 대운 base chapter (base-chapters.ts), which would otherwise fall on the
+ * closing chapter without timing facts. Fusion (모둠·오마카세) and the one-chapter chat (compact) are unchanged.
+ */
+export const QUESTION_LIFE_DROPS:Record<'single'|'tarot',Record<'mackerel'|'salmon'|'flounder'|'tuna',readonly string[]>>={
+ single:{mackerel:['health'],salmon:['health','environment'],flounder:['health','environment','scenarios'],
+  tuna:['health','environment','scenarios','strength','support','career-growth']},
+ tarot:{mackerel:['health','current'],salmon:['health','current','environment'],flounder:['health','current','environment','scenarios'],
+  tuna:['health','current','environment','scenarios','strength','support']},
+};
+/** With the health chapter dropped (D6), the tuna recovery chapter carries the rest and burnout signals on its own. */
+const RECOVERY_ALONE='활동·휴식의 균형과 소진을 알아차릴 생활 신호를 짚고, 실행 가능한 활동·휴식 습관과 유지가 어려울 때의 조정안을 제시한다. 질병·체질 진단·치료 효능은 말하지 않는다.';
 const names:Record<DomainId,string>={saju:'사주',ziwei:'자미두수',sukuyo:'숙요점',vedic:'베다점',astrology:'서양 점성술',tarot:'타로'};
 const selectors:Record<DomainId,Partial<Record<Theme,string[]>> & {base:string[]}>={
  saju:{base:['dayMaster','pillars','tenGodsByPillar.summary'],self:['fiveElements','tenGodsByPillar','seasonalBalance','elementProfile','tenGodProfile','healthBasis'],career:['tenGodsByPillar','natalInteractions'],wealth:['tenGodsByPillar','natalInteractions'],love:['natalInteractions','shinsal'],relations:['tenGodsByPillar','natalInteractions'],timing:['majorLuck','yearlyLuck','monthlyLuck','luckOverlap']},
@@ -92,7 +112,9 @@ export function lifeConsultationManifest(product:Product,previous:ChapterSpec[],
  if(!previous.length)return previous;
  const {fishId:tier,systems}=product;
  const level=tier==='mackerel'?0:tier==='salmon'?1:tier==='flounder'?2:3;
- const entries: (Area & {systems?:DomainId[]})[]=[...core,...(level>=1?salmon:[]),...(level>=2?flounder:[]),...(level>=3?tuna:[])];
+ const dropped=product.readingKind==='single'&&!options.compact?QUESTION_LIFE_DROPS[product.domain==='tarot'?'tarot':'single'][tier as keyof typeof QUESTION_LIFE_DROPS.single]||[]:[];
+ const entries: (Area & {systems?:DomainId[]})[]=[...core,...(level>=1?salmon:[]),...(level>=2?flounder:[]),...(level>=3?tuna:[])].filter(entry=>!dropped.includes(entry.key))
+  .map(entry=>entry.key==='recovery'&&dropped.includes('health')?{...entry,task:RECOVERY_ALONE}:entry);
  if(product.readingKind!=='single'){
   for(const domain of systems)entries.push(
    {...area(domain+'-structure',names[domain]+' · 고유 구조와 핵심 근거','self','이 체계 고유의 구조와 근거의 연결을 심화한다. 앞 생활 장의 결론을 다시 말하지 않는다.'),systems:[domain]},

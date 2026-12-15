@@ -150,7 +150,8 @@ test('composite questions pass the scope gate and get a ranked, non-repeating la
  const decision=d({category:'other'});
  assert.deepEqual(p.recommendQuestion('saju',decision,q).missing,[]);
  assert.equal(p.assertQuestionOrder({domain:'saju',fishId:'mackerel',readingKind:'single'},decision,q).fish,'mackerel');
- for(const [fish,count] of [['mackerel',8],['salmon',14],['flounder',19],['tuna',30]]){
+ // D6 (2026-12-15 "일반 확장 장만 줄이기"): single-system question books are 7/12/16/24 chapters.
+ for(const [fish,count] of [['mackerel',7],['salmon',12],['flounder',16],['tuna',24]]){
   const rows=p.questionManifest('saju',fish,decision,undefined,q);
   assert.equal(rows.length,count);
   assert.deepEqual(rows.slice(0,3).map(r=>r.layoutRole),['foundation','foundation','answer']);

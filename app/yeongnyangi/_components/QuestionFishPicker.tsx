@@ -1,5 +1,6 @@
 'use client';
-import {LIFE_CHAPTER_COUNTS,LIFE_TIER_SCOPES} from '@/worker/yeongnyangi/fortune/life-consultation-contract';
+import {LIFE_TIER_SCOPES} from '@/worker/yeongnyangi/fortune/life-consultation-contract';
+import {questionChapterCount} from '@/worker/yeongnyangi/fortune/consultation-expansion';
 import {products,type Product} from '@/worker/yeongnyangi/payments/catalog';
 import {FOLLOWUP_LIMITS,type QuestionFish} from '@/worker/yeongnyangi/fortune/ask/question-policy';
 import {consultationBudget,a4Label} from '@/worker/yeongnyangi/fortune/consultation-budget';
@@ -12,7 +13,7 @@ export default function QuestionFishPicker({formatProductPrice,domain,selected,r
    const product=products.find(p=>p.domain===domain&&p.fishId===fish&&p.readingKind==='single')!;
    return <label key={fish} className={styles.option}><input type="radio" name="question-fish" value={fish} checked={selected===fish} onChange={()=>onSelect(fish)}/><span className={styles.copy}>
     <span className={styles.heading}><b>{product.fishName}{fish===recommended?' · 추천':''}</b><strong>{formatProductPrice?formatProductPrice(product):product.priceKRW.toLocaleString('ko-KR')+'원'}</strong></span>
-    <span>{LIFE_TIER_SCOPES[fish]}</span>{tierCopy?<span className={styles.tier}>질문 답: {QUESTION_TIER_COPY[fish]}</span>:null}<span className={styles.details}>{LIFE_CHAPTER_COUNTS[fish]}장 · {a4Label(consultationBudget(fish).initial)} · 추가 질문 {FOLLOWUP_LIMITS[fish]}회</span>
+    <span>{LIFE_TIER_SCOPES[fish]}</span>{tierCopy?<span className={styles.tier}>질문 답: {QUESTION_TIER_COPY[fish]}</span>:null}<span className={styles.details}>{questionChapterCount(domain,fish)}장 · {a4Label(consultationBudget(fish).initial)} · 추가 질문 {FOLLOWUP_LIMITS[fish]}회</span>
    </span></label>;
   })}
   <p>분량은 예상 안내예요. 시기와 해석은 계산된 근거의 범위에서 살펴봐요.</p>

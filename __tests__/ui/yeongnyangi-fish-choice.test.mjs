@@ -14,7 +14,7 @@ test('six systems accept all four user-selected tiers, keeping price, budget and
   assert.doesNotThrow(()=>m.assertQuestionOrder(product,decision,'이직할까?'));
   const rows=m.questionManifest(product.domain,product.fishId,decision,undefined,'이직할까?');
   const budget=m.consultationBudget(product.fishId);
-  assert.equal(rows.length,m.EXPANDED_CHAPTERS[product.fishId]);
+  assert.equal(rows.length,m.questionChapterCount(product.domain,product.fishId));
   for(const i of [0,1])assert.ok(Math.abs(rows.reduce((n,r)=>n+r.targetChars[i],0)-budget.initial[i])<=rows.length);
   assert.equal(budget.followups,m.FOLLOWUP_LIMITS[product.fishId]);
   const pair={...decision,category:'compatibility',target:'pair',relationshipType:'family'};
