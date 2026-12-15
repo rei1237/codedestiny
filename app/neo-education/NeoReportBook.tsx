@@ -1,11 +1,18 @@
 'use client';
-import { useState } from 'react';
-import { NEO_EDUCATION_REPORT_CHAPTERS, NEO_EDUCATION_REFERENCE_LABELS } from '@/lib/neo-education/report.mjs';
+import { Fragment, useState } from 'react';
+import { NEO_EDUCATION_REPORT_CHAPTERS_V3, NEO_EDUCATION_REFERENCE_LABELS } from '@/lib/neo-education/report.mjs';
+import { isNeoEducationCounselReport, neoEducationPdfInput, neoEducationReportView } from '@/lib/neo-education/report-view.mjs';
+import ActionPlanBlock from '@/components/fortune/ActionPlanBlock';
 import type { NeoBlock, NeoReport } from './report-types';
 import styles from './neo.module.css';
 
+// 2026-12-15 version pin: a report saved before v4 (schemaVersion 2·3) renders exactly as it was sold — eleven chapters,
+// basis badges and the limitations block (LegacyReportBook below is unchanged). A v4 report renders as a counsellor's
+// reading: eleven chapters with the child's nature first, tables for the yearly flow and the practice plan, one AI line,
+// no disclaimer block.
+
 const labels: Record<string, string> = { traditional: '전통 명리학적 해석', 'child-observation': '아이가 표현한 관심사', 'parent-observation': '부모의 관찰', 'parent-concern': '부모가 궁금한 내용', 'general-guidance': '일반적인 학습·진로 정보' };
-const allChapters = NEO_EDUCATION_REPORT_CHAPTERS as { id: string; title: string; fields: string[] }[];
+const allChapters = NEO_EDUCATION_REPORT_CHAPTERS_V3 as unknown as { id: string; title: string; fields: string[] }[];
 // Saved v2 reports predate the Zi Wei, fit and flow chapters; show only chapters the stored report contains.
 const chaptersOf = (report: NeoReport) => allChapters.filter(c => c.fields.some(field => Array.isArray(report[field as keyof NeoReport])));
 const referenceLabel = (id: string) => (NEO_EDUCATION_REFERENCE_LABELS as Record<string, string>)[id] || '서버에서 확인한 해석 근거';
@@ -18,10 +25,53 @@ function chapterText(report: NeoReport, fields: string[]) {
   return paragraphBlocks(report, fields).map(b => `${labels[b.basis] || '탐색 정보'}\n${b.content}`).join('\n\n');
 }
 
-export default function NeoReportBook({ report, sample: sampleProp = false }: { report: NeoReport; sample?: boolean }) {
+const countWords = ['', '하나의', '두 개의', '세 개의', '네 개의', '다섯 개의', '여섯 개의', '일곱 개의', '여덟 개의', '아홉 개의', '열 개의', '열한 개의', '열두 개의'];
+const pdfSavedMessage = '이 기기에 PDF를 저장했어요. 자녀의 개인화 내용이 포함될 수 있으니 보관과 공유에 주의해 주세요.';
+const pdfFailedMessage = 'PDF를 저장하지 못했어요. 화면에서 계속 읽거나 잠시 후 다시 시도해 주세요.';
+
+export default function NeoReportBook({ report, sample = false }: { report: NeoReport; sample?: boolean }) {
+  return isNeoEducationCounselReport(report) ? <CounselReportBook report={report} sample={sample} /> : <LegacyReportBook report={report} sample={sample} />;
+}
+
+function CounselReportBook({ report, sample: sampleProp = false }: { report: NeoReport; sample?: boolean }) {
+  const sample = sampleProp || report.isExample === true;
+  const chapters = neoEducationReportView(report);
+  const [pdfBusy, setPdfBusy] = useState(false), [pdfMessage, setPdfMessage] = useState('');
+  const prefix = sampleProp ? 'sample-' : 'report-';
+  async function download() {
+    setPdfBusy(true); setPdfMessage('');
+    try {
+      const { exportConsultationBookPdf } = await import('@/lib/pdf/export-consultation-book-pdf');
+      const { chapters: pdfChapters, appendix } = neoEducationPdfInput(report);
+      await exportConsultationBookPdf({ title: '우리 아이의 별빛 성장 기록', productLabel: '네오의 별빛 진로 지도 · AI 생성 상담', byline: '네오 · 가상 명리학 안내 캐릭터', coverArtSrc: '/images/neo-education/cover-800.webp', fileName: 'neo-growth-guide.pdf',
+        chapters: pdfChapters, appendix: appendix as Parameters<typeof exportConsultationBookPdf>[0]['appendix'] });
+      setPdfMessage(pdfSavedMessage);
+    } catch { setPdfMessage(pdfFailedMessage); }
+    finally { setPdfBusy(false); }
+  }
+  return <article className={styles.book} aria-label={sample ? '진로 상담 예시' : '저장된 진로 상담'}>
+    <div className={styles.bookOpening}><div className={styles.cover}><img src="/images/neo-education/cover-480.webp" srcSet="/images/neo-education/cover-480.webp 480w, /images/neo-education/cover-800.webp 800w" sizes="(max-width: 640px) 82vw, 360px" width="800" height="1000" alt="네오와 황금빛 별자리로 장식한 성장 기록 표지" loading="lazy" /><div><p>NEO’S PREMIUM REPORT</p><h2>우리 아이의<br />별빛 성장 기록</h2><p>자녀 학업운 및 진로 상담</p></div></div>
+      <div className={styles.contents}><p className={styles.eyebrow}>{sample ? 'GENERAL EXAMPLE · 일반 예시' : 'YOUR FAMILY’S GUIDEBOOK'}</p><h2>한 아이를 이해하는<br />{countWords[chapters.length] || chapters.length + '개의'} 시선</h2><p>{sample ? '실제 자녀의 정보나 명식을 사용하지 않은 구성 예시입니다.' : '네오가 아이의 사주를 직접 풀어 드린 상담이에요. 필요할 때마다 다시 펼쳐 보세요.'}</p><nav aria-label="상담 목차">{chapters.map((chapter, index) => <a href={`#${prefix}${chapter.id}`} key={chapter.id}><span>{String(index + 1).padStart(2, '0')}</span>{chapter.title}<span aria-hidden="true">↗</span></a>)}</nav><p className={styles.small}>AI가 작성한 상담 결과예요.</p>{!sample && <button className={styles.secondary} disabled={pdfBusy} onClick={() => void download()}>{pdfBusy ? 'PDF를 준비하고 있어요' : 'PDF 저장하기'}</button>}<p role="status">{pdfMessage}</p></div>
+    </div>
+    <div className={styles.paper}>{chapters.map((chapter, index) => <details key={chapter.id} id={`${prefix}${chapter.id}`} className={styles.chapter} open={index === 0}>
+      <summary><span className={styles.chapterNumber}>{String(index + 1).padStart(2, '0')}</span><h3>{chapter.title}</h3><span className={styles.chapterToggle} aria-hidden="true">＋</span></summary>
+      <div className={styles.chapterBody}>{chapter.sections.map((section, i) => <Fragment key={`${section.field}-${i}`}>
+        {section.title && <h4 className={styles.sectionTitle}>{section.title}</h4>}
+        {section.kind === 'paragraphs' && <div className={styles.counsel}>{section.paragraphs.map((text, j) => <p key={j}>{text}</p>)}</div>}
+        {section.kind === 'careers' && <div className={styles.careerGrid}>{section.careers.map(candidate => <section className={styles.career} key={candidate.id}><span className={styles.basis}>{candidate.badge}</span><h4>{candidate.title}</h4><p>{candidate.reason}</p><dl><dt>과목과 전공</dt><dd>{candidate.subjects.join(' · ')}<br />{candidate.majors.join(' · ')}</dd><dt>어떤 일을 하나요</dt><dd>{candidate.work}</dd><dt>지금 해볼 활동</dt><dd>{candidate.practice}</dd><dt>흥미가 없다면</dt><dd>{candidate.alternative}</dd></dl><div className={styles.sources}>{candidate.sources.map(source => <a href={source.url} target="_blank" rel="noopener noreferrer" key={source.id}>{source.title} ↗</a>)}</div></section>)}</div>}
+        {section.kind === 'careers' && section.tip && <p className={styles.careerTip}>{section.tip}</p>}
+        {section.kind === 'careers' && section.note && <p className={styles.small}>{section.note}</p>}
+        {section.kind === 'plan' && <div className={styles.planTable}><ActionPlanBlock data={section.data} labels={section.labels} /></div>}
+      </Fragment>)}
+        {chapter.basis.length > 0 && <p className={styles.chapterBasis}>이 장의 근거 · {chapter.basis.join(' · ')}</p>}
+      </div></details>)}
+    </div>
+  </article>;
+}
+
+function LegacyReportBook({ report, sample: sampleProp = false }: { report: NeoReport; sample?: boolean }) {
   const sample = sampleProp || report.isExample === true;
   const chapters = chaptersOf(report);
-  const countWords = ['', '하나의', '두 개의', '세 개의', '네 개의', '다섯 개의', '여섯 개의', '일곱 개의', '여덟 개의', '아홉 개의', '열 개의', '열한 개의', '열두 개의'];
   const [pdfBusy, setPdfBusy] = useState(false), [pdfMessage, setPdfMessage] = useState('');
   const prefix = sampleProp ? 'sample-' : 'report-';
   async function download() {

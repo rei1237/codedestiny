@@ -4,18 +4,19 @@ import { NEO_EDUCATION_REPORT_CHAPTERS } from '@/lib/neo-education/report.mjs';
 import { AURA_CHAPTERS } from '@/lib/lifestyle/yeoni-aura-chapters.mjs';
 import styles from './consultation-story.module.css';
 
+// v4 chapters (2026-12-15 counsellor voice): the child's nature first. Saved v3 reports keep their own order in the result.
 const educationNotes: Record<string, string> = {
-  "starlight": "명식으로 타고난 성향을 읽어요.",
-  "learning": "아이가 어떤 방식으로 배울 때 오래 집중하는지 살펴요.",
-  "talent": "자주 손이 가는 활동에서 관심사를 찾아요.",
-  "aptitude": "명궁과 관록궁 등에서 배움과 일의 방식을 읽어요.",
-  "environment": "아이가 힘을 내거나 소진되는 환경을 비교해요.",
-  "future": "전공·직업 후보를 체험할 방법을 찾아요.",
-  "cycles": "큰 시기의 변화와 탐색할 주제를 살펴요.",
-  "seasons": "해마다 눈여겨볼 성장 주제를 읽어요.",
-  "parent": "부모가 먼저 건넬 질문을 준비해요.",
-  "roadmap": "이번 주 해 볼 일과 돌아볼 시점을 정해요.",
-  "letter": "아이와 부모에게 남기는 편지를 읽어요."
+  "starlight": "사주 원국과 오행으로 아이가 타고난 성향을 먼저 풀어요.",
+  "aptitude": "자미두수 명궁·관록궁의 별로 기질과 배우는 방식을 읽어요.",
+  "talent": "타고난 적성을 짚고 아이가 고른 관심과 이어 봐요.",
+  "future": "어울리는 분야와 전공, 지금 해 볼 체험을 살펴요.",
+  "learning": "아이에게 힘이 나는 공부 방식을 알려 드려요.",
+  "environment": "잘 맞는 환경과 힘이 빠지는 환경을 나눠 봐요.",
+  "cycles": "대운과 대한으로 큰 시기의 성장 과제를 짚어요.",
+  "seasons": "해마다 달라지는 세운의 과제를 표로 정리해요.",
+  "parent": "부모님이 먼저 해 주시면 좋은 일을 알려 드려요.",
+  "roadmap": "보완할 점과 도움이 되는 행동을 실천표로 정리해요.",
+  "letter": "네오가 부모님께 남기는 편지를 읽어요."
 };
 
 export default function ConsultationStory({ product }: { product: 'neo-education' | 'yeoni-beauty' }) {
