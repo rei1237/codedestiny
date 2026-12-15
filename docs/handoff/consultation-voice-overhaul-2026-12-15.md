@@ -361,6 +361,7 @@ next: "2.4-0 공통 레이어"
   - 2.4-5 저가 LLM
   - 2.4-6 결정적 문구 — 진행 중(2026-12-16): 8개 상품 enforced, 64개는 아래 "2.4-6 남은 목록"
   - 묶음마다 커밋과 push를 한다. 이 단계의 실호출은 없다.
+- [x] **2.5a 글자 수 약속 제거 (공개·구매 전 문구, 전 로케일)** — 결과 기록 2.5a. `f57ecaa4e2`
 - [ ] **4 실호출 — 중단(2026-12-16 사용자 지시 "실호출은 하지말고 검증 후 진행해").** 실행하지 않는다. 아래는 중단 전 계획이다.
   - 흑월 v3 1회, 진로 지도 1회
   - 각각 `--plan` 비용을 보고한다($2 이하). 재실행은 금지다.
@@ -500,3 +501,12 @@ next: "2.4-0 공통 레이어"
   - **바로 고칠 수 있는 것(저장 원문이 있거나 저장하지 않음), 추천 순서:** sukuyo-past-life-reading(`worker/routes/sukuyo.js` ~1249, `js/saju-engine-tarot-sukuyo-quantum.js` ~9695·~11544) → compat-astro-synastry·compat-astro-direct-synastry → nakshatra-compat·-muhurta·-vvip-codex·-basic-reading(`worker/routes/nakshatra-premium.js`)·vedic-compatibility-per-use·vedic_prashna_prompt(저장 확인) → destiny-compass 3종(라우트가 Gemini도 부르므로 먼저 분류 확인) → premium-fpti-report → tarot-year-fortune(면책은 없고 월별 반복이 많다. `lib/tarot/tarot-year-premium.mjs`) → 룬 4종·ifa-oracle·openJuyukModal·openKemetModal·royal-tea-oracle → physiognomy 3종 → destiny-bias-analyze·destiny_meeting_place·love-code·mbti-animal-compat·daily-fortune-reading·fun.quantumLotto.ritualReport(안전 문장 1회 유지)·neville-meditation·cosmic-soul-meditation.
   - 카탈로그 밖: `saju_lifetime_bundle`·`section_summary`·`section_daewun`은 176개 카탈로그와 manifest에 없다.
   - 기존 레이아웃 결함(보고만): 숙요 궁합 전문가 종합판정의 점수 막대가 360px에서 옆 카드 글자를 덮는다. 정밀 확장의 7일 표가 360px에서 한 줄 한 글자다(`repeat(7,minmax(0,1fr))`). 이 화면은 360px에서 14px, 390px에서 4px 가로로 넘친다(변경 전과 같은 값).
+- **2.5a 글자 수 약속 제거 (2026-12-16):** `f57ecaa4e2` feat(copy). 근거는 사용자 지시 "글자수를 약속하지마 … 품질만 좋으면돼"(2026-12-16).
+  - 범위: 상세 시트·상품 비교·FAQ·구매 전 화면·메타 설명·결과 예시에서 글자 수와 A4 환산 분량을 지우고, 타고난 성향·주제·시기·행동으로 바꿨다. 로케일은 12개이고 장 수는 남겼다.
+  - 계산으로 만들던 약속도 지웠다: `reportScale.minWords`(17개 상품의 "목표 N자" 칩), 영냥이 `a4Label`/`A4_PAGE_NOTE`, 외국어 화면의 목표 글자 수 범위, 연이 채널의 "본문 목표 분량".
+  - 그대로 둔 것: 프롬프트 목표·토큰·검증 하한, 입력 글자 수 제한, 이미 받은 결과 화면의 실제 글자 수, 판매 정책 판과 주문 스냅샷(`lib/neo-education/policy.mjs`에는 글자 수가 없다).
+  - 가드: `scripts/lib/length-promise.mjs`를 `verify:consultation-voice`가 부른다(CI Static guards에서 이미 돈다). 파일 2,883개를 보고, 대상이 모자라거나 예외가 낡으면 실패한다. 변이 확인: `app/heukwol/page.tsx`에 "약 5만 자"를 넣으면 exit 1, 되돌리면 exit 0.
+  - **다음 단계가 지킬 것:** 상품 문구에 글자 수를 다시 적으면 CI가 막는다. 입력 제한처럼 정당한 숫자는 `ALLOWED`에 이유와 함께 적는다.
+  - 검증: `check:fast` exit 0(node 6,678건, jest 9,726건 통과). 360·390px 페이지 가로 넘침 0. 실호출 0.
+  - SEO: `/heukwol/` 메타 설명과 `/master-love-codex/` 본문이 바뀌었다. title·H1·canonical·hreflang·색인 정책은 영향 없음. sitemap 원장은 생성기로 갱신했다.
+  - 남은 것(보고만): 옛 차 상담 이미지 5장에 글자 수가 그려져 있다. 현재 화면은 이 이미지를 쓰지 않고 렌더러도 저장소에 없다. CMS 운영 값은 확인하지 못했다.

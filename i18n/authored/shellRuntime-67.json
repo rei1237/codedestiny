@@ -71,18 +71,18 @@
     "ms": "The five elements and ten gods of Saju; the palaces and major stars of Ziwei Doushu; the natal mansion and relationship rhythm of Sukuyo; the Lagna and dasha of Vedic astrology; the Sun, Moon, Venus, Mars and Saturn of Western astrology; and the six tarot cards the server drew. Cards, stars and palaces are quoted only from the server's calculation — we never make up a value that is not in it."
   },
   "shellRuntime.f3707": {
-    "ko": "사주, 자미두수, 숙요점, 베다 점성술, 서양 점성술, 타로를 각각 그 전통의 언어로 따로 읽은 뒤, 여섯 해석이 겹치는 지점과 엇갈리는 지점을 한 리포트로 정리하는 CODE DESTINY의 AI 통합 상담입니다. 본문은 2만 자 이상이며, 체계별 신호 강도와 앞으로 12개월의 시기 라인이 함께 나옵니다.",
-    "en": "It is CODE DESTINY's AI integrated consultation: Saju, Ziwei Doushu, Sukuyo, Vedic astrology, Western astrology and Tarot are each read separately in the language of their own tradition, and where the six readings overlap and where they diverge is then set out in a single report. The body runs to more than 20,000 characters and comes with the signal strength of each system and a timing line for the next 12 months.",
-    "ja": "四柱推命、紫微斗数、宿曜、ヴェーダ占星術、西洋占星術、タロットをそれぞれの伝統の言葉で別々に読み解いたうえで、六つの解釈が重なる地点とすれ違う地点をひとつのレポートにまとめる、CODE DESTINYのAI統合相談です。本文は2万字以上で、体系ごとのシグナル強度と今後12か月の時期ラインもあわせて示されます。",
-    "zh-CN": "这是 CODE DESTINY 的 AI 整合咨询：先用各自传统的语言分别解读八字、紫微斗数、宿曜、吠陀占星术、西方占星术与塔罗，再把六种解读重叠之处与分歧之处整理成一份报告。正文超过 2 万字，并附上各体系的信号强度与未来 12 个月的时机线。",
-    "zh-TW": "這是 CODE DESTINY 的 AI 整合諮詢：先用各自傳統的語言分別解讀八字、紫微斗數、宿曜、吠陀占星術、西方占星術與塔羅，再把六種解讀重疊之處與分歧之處整理成一份報告。正文超過 2 萬字，並附上各體系的信號強度與未來 12 個月的時機線。",
-    "vi": "It is CODE DESTINY's AI integrated consultation: Saju, Ziwei Doushu, Sukuyo, Vedic astrology, Western astrology and Tarot are each read separately in the language of their own tradition, and where the six readings overlap and where they diverge is then set out in a single report. The body runs to more than 20,000 characters and comes with the signal strength of each system and a timing line for the next 12 months.",
-    "hi": "It is CODE DESTINY's AI integrated consultation: Saju, Ziwei Doushu, Sukuyo, Vedic astrology, Western astrology and Tarot are each read separately in the language of their own tradition, and where the six readings overlap and where they diverge is then set out in a single report. The body runs to more than 20,000 characters and comes with the signal strength of each system and a timing line for the next 12 months.",
-    "es": "It is CODE DESTINY's AI integrated consultation: Saju, Ziwei Doushu, Sukuyo, Vedic astrology, Western astrology and Tarot are each read separately in the language of their own tradition, and where the six readings overlap and where they diverge is then set out in a single report. The body runs to more than 20,000 characters and comes with the signal strength of each system and a timing line for the next 12 months.",
-    "fr": "It is CODE DESTINY's AI integrated consultation: Saju, Ziwei Doushu, Sukuyo, Vedic astrology, Western astrology and Tarot are each read separately in the language of their own tradition, and where the six readings overlap and where they diverge is then set out in a single report. The body runs to more than 20,000 characters and comes with the signal strength of each system and a timing line for the next 12 months.",
-    "de": "It is CODE DESTINY's AI integrated consultation: Saju, Ziwei Doushu, Sukuyo, Vedic astrology, Western astrology and Tarot are each read separately in the language of their own tradition, and where the six readings overlap and where they diverge is then set out in a single report. The body runs to more than 20,000 characters and comes with the signal strength of each system and a timing line for the next 12 months.",
-    "nl": "It is CODE DESTINY's AI integrated consultation: Saju, Ziwei Doushu, Sukuyo, Vedic astrology, Western astrology and Tarot are each read separately in the language of their own tradition, and where the six readings overlap and where they diverge is then set out in a single report. The body runs to more than 20,000 characters and comes with the signal strength of each system and a timing line for the next 12 months.",
-    "ms": "It is CODE DESTINY's AI integrated consultation: Saju, Ziwei Doushu, Sukuyo, Vedic astrology, Western astrology and Tarot are each read separately in the language of their own tradition, and where the six readings overlap and where they diverge is then set out in a single report. The body runs to more than 20,000 characters and comes with the signal strength of each system and a timing line for the next 12 months."
+    "ko": "사주, 자미두수, 숙요점, 베다 점성술, 서양 점성술, 타로를 각각 그 전통의 언어로 따로 읽은 뒤, 여섯 해석이 겹치는 지점과 엇갈리는 지점을 한 리포트로 정리하는 CODE DESTINY의 AI 통합 상담입니다. 체계별 신호 강도와 앞으로 12개월의 시기 라인이 함께 나옵니다.",
+    "en": "It is CODE DESTINY's AI integrated consultation: Saju, Ziwei Doushu, Sukuyo, Vedic astrology, Western astrology and Tarot are each read separately in the language of their own tradition, and where the six readings overlap and where they diverge is then set out in a single report. It comes with the signal strength of each system and a timing line for the next 12 months.",
+    "ja": "四柱推命、紫微斗数、宿曜、ヴェーダ占星術、西洋占星術、タロットをそれぞれの伝統の言葉で別々に読み解いたうえで、六つの解釈が重なる地点とすれ違う地点をひとつのレポートにまとめる、CODE DESTINYのAI統合相談です。体系ごとのシグナル強度と今後12か月の時期ラインもあわせて示されます。",
+    "zh-CN": "这是 CODE DESTINY 的 AI 整合咨询：先用各自传统的语言分别解读八字、紫微斗数、宿曜、吠陀占星术、西方占星术与塔罗，再把六种解读重叠之处与分歧之处整理成一份报告。报告附上各体系的信号强度与未来 12 个月的时机线。",
+    "zh-TW": "這是 CODE DESTINY 的 AI 整合諮詢：先用各自傳統的語言分別解讀八字、紫微斗數、宿曜、吠陀占星術、西方占星術與塔羅，再把六種解讀重疊之處與分歧之處整理成一份報告。報告附上各體系的信號強度與未來 12 個月的時機線。",
+    "vi": "It is CODE DESTINY's AI integrated consultation: Saju, Ziwei Doushu, Sukuyo, Vedic astrology, Western astrology and Tarot are each read separately in the language of their own tradition, and where the six readings overlap and where they diverge is then set out in a single report. It comes with the signal strength of each system and a timing line for the next 12 months.",
+    "hi": "It is CODE DESTINY's AI integrated consultation: Saju, Ziwei Doushu, Sukuyo, Vedic astrology, Western astrology and Tarot are each read separately in the language of their own tradition, and where the six readings overlap and where they diverge is then set out in a single report. It comes with the signal strength of each system and a timing line for the next 12 months.",
+    "es": "It is CODE DESTINY's AI integrated consultation: Saju, Ziwei Doushu, Sukuyo, Vedic astrology, Western astrology and Tarot are each read separately in the language of their own tradition, and where the six readings overlap and where they diverge is then set out in a single report. It comes with the signal strength of each system and a timing line for the next 12 months.",
+    "fr": "It is CODE DESTINY's AI integrated consultation: Saju, Ziwei Doushu, Sukuyo, Vedic astrology, Western astrology and Tarot are each read separately in the language of their own tradition, and where the six readings overlap and where they diverge is then set out in a single report. It comes with the signal strength of each system and a timing line for the next 12 months.",
+    "de": "It is CODE DESTINY's AI integrated consultation: Saju, Ziwei Doushu, Sukuyo, Vedic astrology, Western astrology and Tarot are each read separately in the language of their own tradition, and where the six readings overlap and where they diverge is then set out in a single report. It comes with the signal strength of each system and a timing line for the next 12 months.",
+    "nl": "It is CODE DESTINY's AI integrated consultation: Saju, Ziwei Doushu, Sukuyo, Vedic astrology, Western astrology and Tarot are each read separately in the language of their own tradition, and where the six readings overlap and where they diverge is then set out in a single report. It comes with the signal strength of each system and a timing line for the next 12 months.",
+    "ms": "It is CODE DESTINY's AI integrated consultation: Saju, Ziwei Doushu, Sukuyo, Vedic astrology, Western astrology and Tarot are each read separately in the language of their own tradition, and where the six readings overlap and where they diverge is then set out in a single report. It comes with the signal strength of each system and a timing line for the next 12 months."
   },
   "shellRuntime.f3708": {
     "ko": "1회 50,000원이며 매번 새로 계산하고 새로 쓰는 개인화 리딩이라 회당 결제입니다. 결제창에서는 이용권·단건 결제·월정석을 함께 고를 수 있고, 금액 상한 때문에 이용권으로는 family 등급이 커버됩니다. 생성이 중간에 실패하면 같은 요청을 다시 보낼 때 추가 결제가 없습니다.",
@@ -141,18 +141,18 @@
     "ms": "Values that depend on time and place — the hour pillar, the Lagna, the ascendant, the houses — are held back rather than guessed at. Instead we state inside the result, up front, what can and cannot be confirmed. The wider the range you know, the more concrete the timing reading becomes."
   },
   "shellRuntime.f3712": {
-    "ko": "본문은 2만 자 이상이고, 체계별 신호 강도와 앞으로 12개월의 시기 라인이 함께 나옵니다. 마지막에는 여섯 체계를 각각 판정한 뒤 하나로 수렴시킨 결론이 남습니다. 1회 50,000원입니다.",
-    "en": "The body runs to more than 20,000 characters and comes with the signal strength of each system and a timing line for the next 12 months. At the end, each of the six systems is given a verdict and those verdicts are converged into a single conclusion. KRW 50,000 a session.",
-    "ja": "本文は2万字以上で、体系ごとのシグナル強度と今後12か月の時期ラインもあわせて示されます。最後には六体系をそれぞれ判定したうえで、ひとつに収束させた結論が残ります。1回50,000ウォンです。",
-    "zh-CN": "正文超过 2 万字，并附上各体系的信号强度与未来 12 个月的时机线。最后会对六个体系各自作出判定，再收敛为一个结论。每次 50,000 韩元。",
-    "zh-TW": "正文超過 2 萬字，並附上各體系的信號強度與未來 12 個月的時機線。最後會對六個體系各自作出判定，再收斂為一個結論。每次 50,000 韓元。",
-    "vi": "The body runs to more than 20,000 characters and comes with the signal strength of each system and a timing line for the next 12 months. At the end, each of the six systems is given a verdict and those verdicts are converged into a single conclusion. KRW 50,000 a session.",
-    "hi": "The body runs to more than 20,000 characters and comes with the signal strength of each system and a timing line for the next 12 months. At the end, each of the six systems is given a verdict and those verdicts are converged into a single conclusion. KRW 50,000 a session.",
-    "es": "The body runs to more than 20,000 characters and comes with the signal strength of each system and a timing line for the next 12 months. At the end, each of the six systems is given a verdict and those verdicts are converged into a single conclusion. KRW 50,000 a session.",
-    "fr": "The body runs to more than 20,000 characters and comes with the signal strength of each system and a timing line for the next 12 months. At the end, each of the six systems is given a verdict and those verdicts are converged into a single conclusion. KRW 50,000 a session.",
-    "de": "The body runs to more than 20,000 characters and comes with the signal strength of each system and a timing line for the next 12 months. At the end, each of the six systems is given a verdict and those verdicts are converged into a single conclusion. KRW 50,000 a session.",
-    "nl": "The body runs to more than 20,000 characters and comes with the signal strength of each system and a timing line for the next 12 months. At the end, each of the six systems is given a verdict and those verdicts are converged into a single conclusion. KRW 50,000 a session.",
-    "ms": "The body runs to more than 20,000 characters and comes with the signal strength of each system and a timing line for the next 12 months. At the end, each of the six systems is given a verdict and those verdicts are converged into a single conclusion. KRW 50,000 a session."
+    "ko": "체계별 신호 강도와 앞으로 12개월의 시기 라인이 함께 나옵니다. 마지막에는 여섯 체계를 각각 판정한 뒤 하나로 수렴시킨 결론이 남습니다. 1회 50,000원입니다.",
+    "en": "It comes with the signal strength of each system and a timing line for the next 12 months. At the end, each of the six systems is given a verdict and those verdicts are converged into a single conclusion. KRW 50,000 a session.",
+    "ja": "体系ごとのシグナル強度と今後12か月の時期ラインもあわせて示されます。最後には六体系をそれぞれ判定したうえで、ひとつに収束させた結論が残ります。1回50,000ウォンです。",
+    "zh-CN": "报告附上各体系的信号强度与未来 12 个月的时机线。最后会对六个体系各自作出判定，再收敛为一个结论。每次 50,000 韩元。",
+    "zh-TW": "報告附上各體系的信號強度與未來 12 個月的時機線。最後會對六個體系各自作出判定，再收斂為一個結論。每次 50,000 韓元。",
+    "vi": "It comes with the signal strength of each system and a timing line for the next 12 months. At the end, each of the six systems is given a verdict and those verdicts are converged into a single conclusion. KRW 50,000 a session.",
+    "hi": "It comes with the signal strength of each system and a timing line for the next 12 months. At the end, each of the six systems is given a verdict and those verdicts are converged into a single conclusion. KRW 50,000 a session.",
+    "es": "It comes with the signal strength of each system and a timing line for the next 12 months. At the end, each of the six systems is given a verdict and those verdicts are converged into a single conclusion. KRW 50,000 a session.",
+    "fr": "It comes with the signal strength of each system and a timing line for the next 12 months. At the end, each of the six systems is given a verdict and those verdicts are converged into a single conclusion. KRW 50,000 a session.",
+    "de": "It comes with the signal strength of each system and a timing line for the next 12 months. At the end, each of the six systems is given a verdict and those verdicts are converged into a single conclusion. KRW 50,000 a session.",
+    "nl": "It comes with the signal strength of each system and a timing line for the next 12 months. At the end, each of the six systems is given a verdict and those verdicts are converged into a single conclusion. KRW 50,000 a session.",
+    "ms": "It comes with the signal strength of each system and a timing line for the next 12 months. At the end, each of the six systems is given a verdict and those verdicts are converged into a single conclusion. KRW 50,000 a session."
   },
   "shellRuntime.f3713": {
     "ko": "아래는 결과가 어떤 순서와 구조로 오는지를 보여 주는 목록입니다. 실제 해석 문장은 결제 후 본인의 생년 정보로만 생성되므로, 여기에 예시 해석을 지어 두지 않았습니다.",
@@ -981,18 +981,18 @@
     "ms": "One at a time"
   },
   "shellRuntime.f3772": {
-    "ko": "본문 20,000자 이상",
-    "en": "Body of 20,000+ characters",
-    "ja": "本文20,000字以上",
-    "zh-CN": "正文 20,000 字以上",
-    "zh-TW": "正文 20,000 字以上",
-    "vi": "Body of 20,000+ characters",
-    "hi": "Body of 20,000+ characters",
-    "es": "Body of 20,000+ characters",
-    "fr": "Body of 20,000+ characters",
-    "de": "Body of 20,000+ characters",
-    "nl": "Body of 20,000+ characters",
-    "ms": "Body of 20,000+ characters"
+    "ko": "여섯 체계를 각각 읽은 본문",
+    "en": "Each of the six systems read in full",
+    "ja": "六体系をそれぞれ読んだ本文",
+    "zh-CN": "六大体系逐一解读的正文",
+    "zh-TW": "六大體系逐一解讀的正文",
+    "vi": "Each of the six systems read in full",
+    "hi": "Each of the six systems read in full",
+    "es": "Each of the six systems read in full",
+    "fr": "Each of the six systems read in full",
+    "de": "Each of the six systems read in full",
+    "nl": "Each of the six systems read in full",
+    "ms": "Each of the six systems read in full"
   },
   "shellRuntime.f3773": {
     "ko": "초융합 운세 FAQ",

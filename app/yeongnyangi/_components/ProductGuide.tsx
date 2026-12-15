@@ -105,7 +105,7 @@ export default function ProductGuide({domain,offers,surface='home_catalog'}:{dom
   <Heading>확인할 수 있는 내용</Heading><ul>{offer.chapters.slice(0,3).map(title=><li key={title}>{title}</li>)}</ul>
   <Heading>어떤 방식으로 읽을까?</Heading><p>{copy.detail}</p><p>{copy.method}</p>
   <Heading>결제 후 펼쳐질 이야기</Heading>
-  <p>목차와 분량을 비교해 필요한 리포트를 골라주세요.</p>
+  <p>목차와 깊이를 비교해 필요한 리포트를 골라주세요.</p>
   <div id={optionsId} className={styles.tiers} role="group" aria-label="성향 리포트 구성">{offers.map(p=><button key={p.id} type="button" aria-pressed={offer.id===p.id} onClick={()=>{setFish(p.fish);trackProductStep('product_tier_select',domain,p.itemId,surface);}}>{p.fishName}<span>{p.price.toLocaleString('ko-KR')}원</span><span className={styles.tierDepth}>{p.chapters.length}개 챕터 · {p.chapters[0]}</span></button>)}</div>
   {offers.some(p=>p.fish==='flounder')&&offers.some(p=>p.fish==='tuna')&&(()=>{const c=tierComparison('ko',FOLLOWUP_LIMITS);return <table className={styles.comparison} data-tier-comparison><caption>{c.title}</caption><thead><tr><th scope="col"></th><th scope="col">광어</th><th scope="col">참치</th></tr></thead><tbody>{c.rows.map(row=><tr key={row.label}><th scope="row">{row.label}</th><td>{row.flounder}</td><td>{row.tuna}</td></tr>)}</tbody></table>;})()}
   <p aria-live="polite"><strong>{offer.price.toLocaleString('ko-KR')}원 · {offer.chapters.length}개 챕터</strong> <span>{offer.fishName}</span><br/><span data-reading-tier-depth={offer.fish}>{offer.chapters.slice(0,2).join(' · ')}</span>{reportSummary(offer.fish,offer.chapters.length)&&<><br/><span data-report-summary={offer.fish}>{reportSummary(offer.fish,offer.chapters.length)}</span></>}</p>

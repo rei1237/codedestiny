@@ -165,7 +165,7 @@ const LIFE_BOOK_CLIENT_EN: LifeBookCopy = {
   birthTimeRequiredMessage: "Please enter your birth time or select 'birth time unknown'.",
   modeOptions: {
     lifeBook: { label: "Book of Life", desc: "An emotional narrative report that reads your life like a book" },
-    lifeFortune: { label: "Life Fortune", desc: "A precise diagnostic report centered on Day Master/Yongshin/Major Luck evidence (3x the length)" },
+    lifeFortune: { label: "Life Fortune", desc: "A precise diagnostic report centered on Day Master/Yongshin/Major Luck evidence" },
   },
   genderFemale: "Female",
   genderMale: "Male",
@@ -258,7 +258,7 @@ const LIFE_BOOK_CLIENT_COPY: Partial<Record<LoadingLocale, LifeBookCopy>> = {
     birthTimeRequiredMessage: "출생시간을 입력하거나 출생시간 모름을 선택해 주세요.",
     modeOptions: {
       lifeBook: { label: "인생의 책", desc: "삶을 한 권의 책으로 읽어 주는 감성 서사 리포트" },
-      lifeFortune: { label: "인생 총운", desc: "일간·용신·대운 근거 중심의 정밀 진단 리포트 (분량 3배)" },
+      lifeFortune: { label: "인생 총운", desc: "일간·용신·대운 근거 중심의 정밀 진단 리포트" },
     },
     genderFemale: "여성",
     genderMale: "남성",
@@ -350,7 +350,7 @@ const LIFE_BOOK_CLIENT_COPY: Partial<Record<LoadingLocale, LifeBookCopy>> = {
     birthTimeRequiredMessage: "出生時刻を入力するか、出生時刻不明を選択してください。",
     modeOptions: {
       lifeBook: { label: "人生の本", desc: "人生を一冊の本として読み解く感性的なストーリーレポート" },
-      lifeFortune: { label: "人生総運", desc: "日干・用神・大運の根拠を中心にした精密診断レポート（分量3倍）" },
+      lifeFortune: { label: "人生総運", desc: "日干・用神・大運の根拠を中心にした精密診断レポート" },
     },
     genderFemale: "女性",
     genderMale: "男性",
@@ -441,7 +441,7 @@ const LIFE_BOOK_CLIENT_COPY: Partial<Record<LoadingLocale, LifeBookCopy>> = {
     birthTimeRequiredMessage: "请输入出生时间，或选择“出生时间不详”。",
     modeOptions: {
       lifeBook: { label: "人生之书", desc: "将人生解读为一本书的感性叙事报告" },
-      lifeFortune: { label: "人生总运", desc: "以日干·用神·大运依据为核心的精密诊断报告（篇幅3倍）" },
+      lifeFortune: { label: "人生总运", desc: "以日干·用神·大运依据为核心的精密诊断报告" },
     },
     genderFemale: "女性",
     genderMale: "男性",
@@ -532,7 +532,7 @@ const LIFE_BOOK_CLIENT_COPY: Partial<Record<LoadingLocale, LifeBookCopy>> = {
     birthTimeRequiredMessage: "請輸入出生時間，或選擇「出生時間不詳」。",
     modeOptions: {
       lifeBook: { label: "人生之書", desc: "將人生解讀為一本書的感性敘事報告" },
-      lifeFortune: { label: "人生總運", desc: "以日干·用神·大運依據為核心的精密診斷報告（篇幅3倍）" },
+      lifeFortune: { label: "人生總運", desc: "以日干·用神·大運依據為核心的精密診斷報告" },
     },
     genderFemale: "女性",
     genderMale: "男性",
@@ -623,7 +623,7 @@ const LIFE_BOOK_CLIENT_COPY: Partial<Record<LoadingLocale, LifeBookCopy>> = {
     birthTimeRequiredMessage: "Vui lòng nhập giờ sinh hoặc chọn 'không rõ giờ sinh'.",
     modeOptions: {
       lifeBook: { label: "Cuốn Sách Cuộc Đời", desc: "Báo cáo tường thuật cảm xúc đọc cuộc đời bạn như một cuốn sách" },
-      lifeFortune: { label: "Vận Mệnh Cuộc Đời", desc: "Báo cáo chẩn đoán chính xác tập trung vào căn cứ Nhật Chủ/Dụng Thần/Đại Vận (dung lượng gấp 3 lần)" },
+      lifeFortune: { label: "Vận Mệnh Cuộc Đời", desc: "Báo cáo chẩn đoán chính xác tập trung vào căn cứ Nhật Chủ/Dụng Thần/Đại Vận" },
     },
     genderFemale: "Nữ",
     genderMale: "Nam",
@@ -714,7 +714,7 @@ const LIFE_BOOK_CLIENT_COPY: Partial<Record<LoadingLocale, LifeBookCopy>> = {
     birthTimeRequiredMessage: "कृपया अपना जन्म समय दर्ज करें या 'जन्म समय अज्ञात' चुनें।",
     modeOptions: {
       lifeBook: { label: "जीवन की पुस्तक", desc: "आपके जीवन को एक पुस्तक की तरह पढ़ने वाली भावनात्मक कथा रिपोर्ट" },
-      lifeFortune: { label: "जीवन भाग्य", desc: "दिन स्वामी/योंगशिन/महादशा प्रमाण पर केंद्रित सटीक निदान रिपोर्ट (3 गुना लंबाई)" },
+      lifeFortune: { label: "जीवन भाग्य", desc: "दिन स्वामी/योंगशिन/महादशा प्रमाण पर केंद्रित सटीक निदान रिपोर्ट" },
     },
     genderFemale: "महिला",
     genderMale: "पुरुष",
@@ -805,7 +805,7 @@ const LIFE_BOOK_CLIENT_COPY: Partial<Record<LoadingLocale, LifeBookCopy>> = {
     birthTimeRequiredMessage: "Introduce tu hora de nacimiento o selecciona 'hora de nacimiento desconocida'.",
     modeOptions: {
       lifeBook: { label: "Libro de la Vida", desc: "Un informe narrativo emocional que lee tu vida como un libro" },
-      lifeFortune: { label: "Fortuna de Vida", desc: "Un informe de diagnóstico preciso centrado en evidencia del Maestro del Día/Yongshin/Gran Fortuna (3 veces más extenso)" },
+      lifeFortune: { label: "Fortuna de Vida", desc: "Un informe de diagnóstico preciso centrado en evidencia del Maestro del Día/Yongshin/Gran Fortuna" },
     },
     genderFemale: "Femenino",
     genderMale: "Masculino",
@@ -896,7 +896,7 @@ const LIFE_BOOK_CLIENT_COPY: Partial<Record<LoadingLocale, LifeBookCopy>> = {
     birthTimeRequiredMessage: "Veuillez saisir votre heure de naissance ou sélectionner « heure de naissance inconnue ».",
     modeOptions: {
       lifeBook: { label: "Livre de la Vie", desc: "Un rapport narratif émotionnel qui lit votre vie comme un livre" },
-      lifeFortune: { label: "Fortune de Vie", desc: "Un rapport de diagnostic précis centré sur les preuves du Maître du Jour/Yongshin/Grande Fortune (3 fois plus long)" },
+      lifeFortune: { label: "Fortune de Vie", desc: "Un rapport de diagnostic précis centré sur les preuves du Maître du Jour/Yongshin/Grande Fortune" },
     },
     genderFemale: "Femme",
     genderMale: "Homme",
@@ -987,7 +987,7 @@ const LIFE_BOOK_CLIENT_COPY: Partial<Record<LoadingLocale, LifeBookCopy>> = {
     birthTimeRequiredMessage: "Bitte geben Sie Ihre Geburtszeit ein oder wählen Sie 'Geburtszeit unbekannt'.",
     modeOptions: {
       lifeBook: { label: "Lebensbuch", desc: "Ein emotionaler Erzählbericht, der Ihr Leben wie ein Buch liest" },
-      lifeFortune: { label: "Lebensglück", desc: "Ein präziser Diagnosebericht, der sich auf Tagesherrscher/Yongshin/Glückszyklus-Belege konzentriert (3-fache Länge)" },
+      lifeFortune: { label: "Lebensglück", desc: "Ein präziser Diagnosebericht, der sich auf Tagesherrscher/Yongshin/Glückszyklus-Belege konzentriert" },
     },
     genderFemale: "Weiblich",
     genderMale: "Männlich",
@@ -1078,7 +1078,7 @@ const LIFE_BOOK_CLIENT_COPY: Partial<Record<LoadingLocale, LifeBookCopy>> = {
     birthTimeRequiredMessage: "Voer je geboortetijd in of selecteer 'geboortetijd onbekend'.",
     modeOptions: {
       lifeBook: { label: "Levensboek", desc: "Een emotioneel verhalend rapport dat je leven als een boek leest" },
-      lifeFortune: { label: "Levensgeluk", desc: "Een nauwkeurig diagnostisch rapport gericht op Dagmeester/Yongshin/Groot-Geluk-bewijs (3x de lengte)" },
+      lifeFortune: { label: "Levensgeluk", desc: "Een nauwkeurig diagnostisch rapport gericht op Dagmeester/Yongshin/Groot-Geluk-bewijs" },
     },
     genderFemale: "Vrouw",
     genderMale: "Man",
@@ -1169,7 +1169,7 @@ const LIFE_BOOK_CLIENT_COPY: Partial<Record<LoadingLocale, LifeBookCopy>> = {
     birthTimeRequiredMessage: "Sila masukkan masa lahir anda atau pilih 'masa lahir tidak diketahui'.",
     modeOptions: {
       lifeBook: { label: "Buku Kehidupan", desc: "Laporan naratif emosi yang membaca kehidupan anda seperti sebuah buku" },
-      lifeFortune: { label: "Nasib Kehidupan", desc: "Laporan diagnostik tepat berpusat pada bukti Tuan Hari/Yongshin/Nasib Besar (3x panjang)" },
+      lifeFortune: { label: "Nasib Kehidupan", desc: "Laporan diagnostik tepat berpusat pada bukti Tuan Hari/Yongshin/Nasib Besar" },
     },
     genderFemale: "Perempuan",
     genderMale: "Lelaki",

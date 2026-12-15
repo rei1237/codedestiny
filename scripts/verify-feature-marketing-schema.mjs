@@ -109,7 +109,7 @@ try {
 
 /* ── 3. 스키마 검사 ────────────────────────────────────────────────── */
 
-const SCALE_KEYS = ["chapters", "sections", "dataPoints", "minWords", "readMinutes"];
+const SCALE_KEYS = ["chapters", "sections", "dataPoints", "readMinutes"];
 const PREMIUM_BANNED_TERMS = ["기능", "계산값", "컬럼", "데이터", "규칙 기반 시각화", "시스템", "프롬프트", "내부 로직"];
 
 function checkEntry(label, entry) {
@@ -322,7 +322,7 @@ const heukwolPage = readFileSync(resolve(ROOT, 'app/heukwol/page.tsx'), 'utf8');
 const heukwolClient = readFileSync(resolve(ROOT, 'app/heukwol/HeukwolClient.tsx'), 'utf8');
 const heukwolRoute = readFileSync(resolve(ROOT, 'worker/routes/heukwol.js'), 'utf8');
 if (!FEATURE_KEY_PRICE_TABLE[HEUKWOL_FEATURE] || !heukwolPage.includes('월별 주의 흐름') || !heukwolPage.includes('리포트와 PDF') ||
-    !heukwolClient.includes('pricing?.displayPrice') || !heukwolClient.includes('약 5만 자') ||
+    !heukwolClient.includes('pricing?.displayPrice') || !heukwolClient.includes('27장 · 월별 리포트와 PDF') ||
     !heukwolRoute.includes("path==='/api/heukwol/pricing'") || !heukwolRoute.includes('getBillingFeaturePricing({featureKey:HEUKWOL_FEATURE_KEY})')) {
   fail(HEUKWOL_FEATURE + ': 전용 페이지의 구성·서버 가격 안내를 확인하세요.');
 } else {

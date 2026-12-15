@@ -1,5 +1,4 @@
 import {QUESTION_POLICY_VERSION,FOLLOWUP_LIMITS,questionScopes,recommendQuestion,type QuestionDecision,type QuestionFish} from '@/worker/yeongnyangi/fortune/ask/question-policy';
-import {consultationBudget,a4Label} from '@/worker/yeongnyangi/fortune/consultation-budget';
 import {getProduct} from '@/worker/yeongnyangi/payments/catalog';
 
 // Concern-first product pages linked from the ggulggul home. Question mode decides the fish; these pages only explain it.
@@ -32,7 +31,7 @@ export const concernIds=Object.keys(concernPages) as ConcernId[];
 export const isConcernId=(value:string):value is ConcernId=>Object.prototype.hasOwnProperty.call(concernPages,value);
 export const concernStartHref=(id:ConcernId)=>'/yeongnyangi/fortune/?'+new URLSearchParams({category:concernPages[id].category});
 
-export type ConcernTier={fish:QuestionFish;name:string;scope:string;price:number;length:string;followups:number};
+export type ConcernTier={fish:QuestionFish;name:string;scope:string;price:number;followups:number};
 /** Same rule as the question form (recommendQuestion), so the highlighted tier matches what checkout will enforce. */
 export function concernRecommended(id:ConcernId):QuestionFish[]{
  const {category,transition}=concernPages[id];
@@ -42,5 +41,5 @@ export function concernRecommended(id:ConcernId):QuestionFish[]{
  return fish;
 }
 export function concernTiers():ConcernTier[]{
- return (Object.keys(FOLLOWUP_LIMITS) as QuestionFish[]).map(fish=>({fish,name:tierNames[fish],scope:questionScopes[fish],price:getProduct(`${CONCERN_DOMAIN}_${fish}`).priceKRW,length:a4Label(consultationBudget(fish).initial),followups:FOLLOWUP_LIMITS[fish]}));
+ return (Object.keys(FOLLOWUP_LIMITS) as QuestionFish[]).map(fish=>({fish,name:tierNames[fish],scope:questionScopes[fish],price:getProduct(`${CONCERN_DOMAIN}_${fish}`).priceKRW,followups:FOLLOWUP_LIMITS[fish]}));
 }

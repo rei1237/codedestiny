@@ -47,7 +47,7 @@ type FeatureMarketingCopy = {
   trustNotes: string[];
   recommendedFor?: string[];
   /* 분석 깊이는 사람이 실측해 적은 양의 정수만 넣는다. 값이 없으면 섹션을 렌더하지 않는다. */
-  reportScale?: { chapters?: number; sections?: number; dataPoints?: number; minWords?: number; readMinutes?: number };
+  reportScale?: { chapters?: number; sections?: number; dataPoints?: number; readMinutes?: number };
   answersQuestions?: string[];
   analysisSteps?: { label: string; detail?: string }[];
   valueCompare?: { rows: { axis: string; free?: string; premium: string }[] };
@@ -328,7 +328,6 @@ const SCALE_LABELS: [keyof NonNullable<FeatureMarketingCopy["reportScale"]>, str
   ["chapters", "preview.scaleChapters"],
   ["sections", "preview.scaleSections"],
   ["dataPoints", "preview.scaleDataPoints"],
-  ["minWords", "preview.scaleMinWords"],
   ["readMinutes", "preview.scaleReadMinutes"],
 ];
 
@@ -612,7 +611,6 @@ export function FeatureMarketingDetailModal({
                         <div className="cd-detail-scale">
                           {scaleChips(copy.reportScale, t).map((chip) => <span key={chip} className="cd-detail-chip">{chip}</span>)}
                         </div>
-                        {copy.reportScale?.minWords ? <p>{t("preview.scaleLengthNote")}</p> : null}
                       </section>
                     )}
                     {copy.answersQuestions && copy.answersQuestions.length > 0 && (

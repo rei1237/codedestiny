@@ -2004,8 +2004,7 @@ export default function PremiumSalesContent() {
             ))}
           </div>
 
-          {/* 받는 것을 숫자로 못박는다. 값은 서버가 실제로 강제하는 계약이며(worker/routes/life-book-ai.js
-              의 LIFE_FORTUNE_* 상수), 미달이면 생성이 실패로 돌아 재시도·환불 경로를 탄다. */}
+          {/* 받는 것을 내용과 장 구성으로 적는다. 글자 수는 약속하지 않는다(2026-12-16 사용자 지시). */}
           <DeliverableSpec
             keyPrefix="premiumUnlock.deliverable"
             className="mt-5 grid gap-3 border border-[#d8b56d]/20 bg-black/20 p-4 sm:grid-cols-3"
