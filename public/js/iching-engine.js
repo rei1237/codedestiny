@@ -657,8 +657,8 @@
     var advanceElems = ['하늘','우레','불','연못'];
     var isAdvance = advanceElems.indexOf(upper.elem) > -1;
     var biStrategy = isAdvance
-      ? '겉에 선 <strong style="color:#f5d060;">' + upper.elem + '</strong>의 기운은 <strong style="color:#f5d060;">나아감(進)</strong>입니다. 당신은 벌써 한 발을 내디뎠습니다. 이 힘은 앞에서 받은 괘의 가르침을 따라 쓸 때 온전히 당신 것이 됩니다.'
-      : '겉에 선 <strong style="color:#82ccdd;">' + upper.elem + '</strong>의 기운은 <strong style="color:#82ccdd;">멈춤(止)</strong>입니다. 멈춤은 물러남이 아니라 힘을 모으는 일입니다. 지금 고른 한 자리가 다음 걸음의 발판이 됩니다.';
+      ? '겉에 선 <strong style="color:#f5d060;">' + upper.elem + '</strong>의 기운은 <strong style="color:#f5d060;">나아감</strong>입니다. 당신은 벌써 한 발을 내디뎠습니다. 이 힘은 앞에서 받은 괘의 가르침을 따라 쓸 때 온전히 당신 것이 됩니다.'
+      : '겉에 선 <strong style="color:#82ccdd;">' + upper.elem + '</strong>의 기운은 <strong style="color:#82ccdd;">멈춤</strong>입니다. 멈춤은 물러남이 아니라 힘을 모으는 일입니다. 지금 고른 한 자리가 다음 걸음의 발판이 됩니다.';
     // 아래에서 받치는 하괘마다 오늘 할 일 하나. 동효(변효)는 뽑지 않으므로 변효라고 부르지 않는다.
     var lowerAction = {
       '하늘': '끝낼 날짜를 먼저 적고 첫 단추 하나를 오늘 끼우십시오.',
@@ -724,7 +724,7 @@
       relation ? _tcPlain(relation.text) : '',
       '',
       '[기운의 방향]',
-      (isAdvance ? '나아감(進)' : '멈춤(止)') + ' — ' + _tcPlain(biStrategy),
+      (isAdvance ? '나아감' : '멈춤') + ' — ' + _tcPlain(biStrategy),
       _tcPlain(changingNote),
       '',
       '[분야별 통변]',
