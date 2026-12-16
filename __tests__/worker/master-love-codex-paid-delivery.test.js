@@ -699,7 +699,88 @@ describe('Trait-First (TRAIT_FIRST_SAJU)', () => {
     const gate = solo.MASTER_LOVE_CODEX_CHAPTERS_V2.find(chapter => chapter.id === 'gate');
     expect(codexTraitFacts(saju, gate, { ...on, traitFirst: null })).toEqual([]);
     expect(codexTraitFacts(saju, gate, { ...on, locale: 'en' })).toEqual([]);
+    // 저장된 줄이 없는 옛 승인 판정 세션은 시작한 판 그대로(줄 없음) 끝난다.
     expect(codexTraitFacts({ ...saju, approvedSaju: { gyeokguk: '정관격' } }, gate, on)).toEqual([]);
+  });
+});
+
+// 승인 판정 세션(2026-12-17): 시작할 때 만든 성향 줄을 저장하고, 그 사람의 성향을 맡은 장에만 싣는다.
+describe('natal trait lines on approved-judgment sessions (NATAL_TRAIT_FACTS_V1 love-codex)', () => {
+  const ON = { NATAL_TRAIT_FACTS_V1: 'love-codex' };
+  const birth = { birthDate: '1990-05-15', birthTime: '10:30', gender: 'female', calendarType: 'solar' };
+  const mod = () => import('../../worker/routes/master-love-codex.js');
+  async function charts() {
+    const { calculateLifeBookAiSaju } = await import('../../worker/lib/life-book-ai-saju.js');
+    const { overlayApprovedLifeBookChart } = await import('../../worker/lib/saju-authority-consumer.js');
+    const chart = extra => overlayApprovedLifeBookChart(calculateLifeBookAiSaju({ ...birth, ...extra }, { year: 2026 }));
+    return { saju: chart(), partnerSaju: chart({ birthDate: '1988-05-20', gender: 'male' }), unknown: chart({ birthTime: '', birthTimeUnknown: true }) };
+  }
+
+  it('each person gets strengths, weaknesses and scenes in the chapter that owns the trait; other chapters and unpinned sessions keep their bytes', async () => {
+    const { codexSessionTraitLines, codexChapterPrompt } = await mod();
+    const { MASTER_LOVE_CODEX_CHAPTERS_V2 } = await import('../../worker/lib/master-love-codex-prompt.mjs');
+    const { MASTER_LOVE_CODEX_COMPAT_CHAPTERS_V2 } = await import('../../worker/lib/master-love-codex-compat-prompt.mjs');
+    const { saju, partnerSaju, unknown } = await charts();
+    const lines = codexSessionTraitLines(ON, { saju, partnerSaju });
+    expect(lines.self.join('\n')).toMatch(/가장 먼저 짚을 성향: 경금 일간, .*장점은 .*약점은 .*드러나는 때: /);
+    expect(lines.partner.join('\n')).toMatch(/가장 먼저 짚을 성향: /);
+    expect(lines.partner).not.toEqual(lines.self);
+    const evidenceContract = { records: [], crossChecks: [], consultation: null };
+    const owners = { solo: { gate: lines.self }, compat: { self: lines.self, other: lines.partner } };
+    for (const [mode, chapters] of [['solo', MASTER_LOVE_CODEX_CHAPTERS_V2], ['compat', MASTER_LOVE_CODEX_COMPAT_CHAPTERS_V2]]) {
+      const found = [];
+      for (const chapter of chapters) {
+        const prompt = extra => codexChapterPrompt({ modeDef: { mode }, saju, partnerSaju, ziweiChart: {}, partnerZiweiChart: {}, compatibility: {}, birthInfo: {}, partnerInfo: {}, chapter, memory: [], evidenceContract, traitFirst: 'v1', traitSeed: 'u', ...extra });
+        const before = prompt({}), after = prompt({ traitLines: lines });
+        expect(before).not.toContain('[타고난 성향 근거]');
+        if (after === before) continue;
+        found.push(chapter.id);
+        expect(after.replace(`\n${owners[mode][chapter.id].join('\n')}`, '')).toBe(before);
+        expect(prompt({ traitLines: lines, locale: 'en' })).toBe(prompt({ locale: 'en' }));
+      }
+      expect(found).toEqual(Object.keys(owners[mode]));
+    }
+    const noHour = codexSessionTraitLines(ON, { saju: unknown }).self.join('\n');
+    expect(noHour).toContain('가장 먼저 짚을 성향: 경금 일간');
+    expect(noHour).not.toMatch(/격국|일간의 힘|겉에 없고|시주/);
+    expect(codexSessionTraitLines({}, { saju, partnerSaju })).toEqual({});
+    expect(codexSessionTraitLines(ON, { saju, locale: 'en' })).toEqual({});
+    expect(codexSessionTraitLines(ON, { saju: { ...saju, approvedSaju: undefined } })).toEqual({});
+  });
+
+  it('start stores the lines for both people once, and generation forwards only what the session stored', async () => {
+    const { startCodexSession } = await mod();
+    const original = model.findOneAndUpdate;
+    model.findOneAndUpdate = (filter, update) => {
+      if (!update.$setOnInsert) return original(filter, update);
+      let doc = docs.find(row => String(row._id) === String(filter._id));
+      if (!doc) { doc = { _id: String(filter._id), ...clone(update.$setOnInsert) }; docs.push(doc); }
+      return query(doc);
+    };
+    const start = async (env, key, extra = {}) => {
+      const res = await startCodexSession(new Request('https://mock.test/api/master-love-codex/start', { method: 'POST' }), { SAJU_GYEOKGUK_AUTHORITY_V2: 'true', ...env }, { userId: uid },
+        { birthInfo: birth, idempotencyKey: key, ...extra }, { verify: async () => {}, access: { ok: true, accessType: 'paid', paymentId: `pay-${key}` }, id: 'toss-x', inputHash: 'toss-hash' });
+      expect(res.status).toBe(202);
+      return docs.find(row => row.idempotencyKey === key).deliveryMeta;
+    };
+    try {
+      const partnerInfo = { birthDate: '1991-03-04', gender: 'male' };
+      expect(Object.keys((await start(ON, 'trait-solo')).traitLines)).toEqual(['self']);
+      const pair = (await start(ON, 'trait-pair', { partnerInfo })).traitLines;
+      expect(Object.keys(pair)).toEqual(['self', 'partner']);
+      expect((await start({}, 'trait-pair', { partnerInfo })).traitLines).toEqual(pair);
+      expect('traitLines' in await start({}, 'trait-off')).toBe(false);
+      expect('traitLines' in await start({ ...ON, SAJU_GYEOKGUK_AUTHORITY_V2: 'false' }, 'trait-old-engine')).toBe(false);
+    } finally { model.findOneAndUpdate = original; }
+    const stored = { self: ['[타고난 성향 근거]', '- 저장한 줄'] };
+    expect((await generate()).status).toBe(202);
+    expect(provider.mock.calls.length).toBeGreaterThan(0);
+    expect(provider.mock.calls.every(([, input]) => !('traitLines' in input))).toBe(true);
+    provider.mockClear();
+    Object.assign(docs[0], { chapters: [], status: 'generating', deliveryMeta: { traitLines: stored } });
+    expect((await generate()).status).toBe(202);
+    expect(provider.mock.calls.length).toBeGreaterThan(0);
+    for (const [, input] of provider.mock.calls) expect(input.traitLines).toEqual(stored);
   });
 });
 
