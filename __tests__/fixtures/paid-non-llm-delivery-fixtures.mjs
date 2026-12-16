@@ -233,7 +233,7 @@ export const PAID_NON_LLM_DELIVERY_FIXTURES = Object.freeze([
     "per_use",
     "app/destiny-compass/_components/Crossroads.tsx",
     'featureKey: "destiny-compass-crossroads",',
-    "computeCrossroad(field, a, b)",
+    "computeCrossroad(field, a, b, kinds)",
   ),
   sameSurface(
     "destiny-compass-future-sim",

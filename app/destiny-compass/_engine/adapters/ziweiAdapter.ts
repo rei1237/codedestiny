@@ -62,23 +62,24 @@ export const ziweiAdapter: EngineAdapter = {
     const directions: Partial<Record<DirectionKey, number>> = {};
 
     const palaces = Array.isArray(chart.palaces) ? chart.palaces : [];
-    const maxScore = Math.max(1, ...palaces.map((p) => Number(p.score) || 0));
-
+    // 궁 점수(주성·보좌성·살성·사화 반영)를 명반 평균과 견준다. 여러 궁이 겹친 방향은 무게대로 평균한다.
+    const mean = palaces.reduce((sum, p) => sum + (Number(p.score) || 0), 0) / (palaces.length || 1);
+    const strengthOf = (p: { score?: number }) => clamp01(0.5 + ((Number(p.score) || 0) - mean) / 50);
+    const sums: Partial<Record<DirectionKey, { value: number; weight: number }>> = {};
     for (const p of palaces) {
-      const routes = ZIWEI_PALACE_DIRECTION[p.id];
-      if (!routes || routes.length === 0) continue;
-      const norm = clamp01((Number(p.score) || 0) / maxScore);
-      for (const [dir, w] of routes) {
-        directions[dir] = (directions[dir] || 0) + norm * w;
+      for (const [dir, w] of ZIWEI_PALACE_DIRECTION[p.id] ?? []) {
+        const row = (sums[dir] ??= { value: 0, weight: 0 });
+        row.value += strengthOf(p) * w;
+        row.weight += w;
       }
-      // 사화 보정: 화록 궁 +부스트, 화기 궁 감점(해당 궁의 방향에)
-      const sihua = Array.isArray(p.sihua) ? p.sihua : [];
-      if (sihua.includes("화록")) for (const [dir] of routes) directions[dir] = (directions[dir] || 0) + 0.12;
-      if (sihua.includes("화기")) for (const [dir] of routes) directions[dir] = (directions[dir] || 0) - 0.1;
     }
+    for (const key of DIRECTION_KEYS) if (sums[key]) directions[key] = sums[key].value / sums[key].weight;
+    // 옮겨 가는 힘은 천이궁, 지키는 힘은 전택궁이 맡는다.
+    const palaceStrength = (id: string) => { const p = palaces.find((row) => row.id === id); return p ? strengthOf(p) : 0.5; };
+    const stance = { move: palaceStrength("travel"), stay: palaceStrength("property") };
 
-    // 문창·문곡(보좌성) → study 기여
-    const hasStudyStar = palaces.some((p) =>
+    // 문창·문곡은 누구의 명반에나 있다. 명궁·부모궁에 앉았을 때만 배움의 힘으로 센다.
+    const hasStudyStar = palaces.some((p) => (p.id === "ming" || p.id === "parents") &&
       (Array.isArray(p.allStars) ? p.allStars : []).some((s) => ZIWEI_STUDY_STARS.includes(s.name)),
     );
     if (hasStudyStar) directions.study = (directions.study || 0) + 0.15;
@@ -162,6 +163,6 @@ export const ziweiAdapter: EngineAdapter = {
       evidence.push({ system: "ziwei", term: "문창·문곡 동반", detail: "배움·문서 계열 보좌성", id: "ziwei.studyStar", group: "structure" });
     }
 
-    return { directions, dataQuality, evidence: evidence.length ? evidence : undefined };
+    return { directions, stance, dataQuality, evidence: evidence.length ? evidence : undefined };
   },
 };

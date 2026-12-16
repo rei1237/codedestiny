@@ -5,8 +5,9 @@
  */
 import { useEffect, useCallback, useMemo, useRef, useState } from "react";
 import type { AnimalDestinyInput } from "@/app/saju/animal-destiny/lib/types";
-import type { CompassInput, DirectionField, EmotionKey } from "../_engine/types";
-import { computeDirectionField } from "../_engine/directionScore";
+import type { CompassInput, DirectionField } from "../_engine/types";
+import { COMPASS_ENGINE_VERSION, computeDirectionField } from "../_engine/directionScore";
+import { drawTodayCard } from "../_lib/today-card";
 import { useDestinyCompassCopy } from "../_lib/copy";
 
 export type CompassStep = "hub" | "birth" | "map" | "processing" | "reveal" | "result" | "crossroad" | "futureSim" | "voyage" | "today" | "arrival";
@@ -21,7 +22,6 @@ export type StagePhase = "day" | "dusk" | "night";
 const PROCESS_MIN_MS = 2200;
 const DUSK_AT_MS = 250;
 const NIGHT_AT_MS = 650;
-const DEFAULT_EMOTION: EmotionKey = "hopeful"; // RPG 흐름은 감정 미질문 → 기본값(렌즈 영향 미미)
 
 function kstDateSeed(): string {
   return new Intl.DateTimeFormat("en-CA", {
@@ -133,9 +133,10 @@ export function useCompassSession(initialStep: CompassStep = "birth") {
       phaseTimers.current.push(window.setTimeout(() => setStagePhase("night"), NIGHT_AT_MS));
 
       const dateSeed = kstDateSeed();
-      const nextInput: CompassInput = { birth, emotion: DEFAULT_EMOTION, situation: concern, answers: [], dateSeed };
-      const cacheKey = "cd-compass:" + (await sha256Hex(JSON.stringify({ b: birth, s: concern, d: dateSeed })));
+      const owner = await sha256Hex(JSON.stringify(birth));
+      const cacheKey = "cd-compass:" + (await sha256Hex(JSON.stringify({ v: COMPASS_ENGINE_VERSION, b: birth, s: concern, d: dateSeed })));
       if (ticket !== revision.current) return;
+      const nextInput: CompassInput = { birth, situation: concern, answers: [], dateSeed, tarotCard: drawTodayCard(dateSeed, owner) };
       try {
         const cached = readCache(cacheKey);
         const [result] = await Promise.all([
@@ -164,14 +165,27 @@ export function useCompassSession(initialStep: CompassStep = "birth") {
   /**
    * 결제 복귀 재개용 — 스냅샷이 있으면 세션을 되살린다.
    * `false` 면 호출부가 재개를 포기하고 '지금 열기' 카드로 떨어진다.
+   * 예전 점수 판으로 저장된 스냅샷은 같은 입력·같은 날짜로 다시 계산한다(아직 열어 보지 않은 결과라 바뀌는 구매본은 없다).
    */
-  const restoreSnapshot = useCallback(() => {
+  const restoreSnapshot = useCallback(async () => {
     const snapshot = readSnapshot();
     if (!snapshot) return false;
+    let { input: savedInput, field: savedField } = snapshot;
+    if (savedField.engineVersion !== COMPASS_ENGINE_VERSION) {
+      try {
+        const owner = await sha256Hex(JSON.stringify(snapshot.birth));
+        savedInput = { birth: snapshot.birth, situation: snapshot.situation, answers: [], dateSeed: savedInput.dateSeed, tarotCard: drawTodayCard(savedInput.dateSeed, owner) };
+        // seed 는 심층 리포트의 구매·저장 키다. 이미 산 리포트를 그대로 찾도록 옛 값을 지킨다.
+        savedField = { ...(await computeDirectionField(savedInput)), seed: savedField.seed };
+        writeSnapshot({ ...snapshot, input: savedInput, field: savedField });
+      } catch {
+        return false;
+      }
+    }
     setBirth(snapshot.birth);
     setSituation(snapshot.situation || "");
-    setInput(snapshot.input);
-    setField(snapshot.field);
+    setInput(savedInput);
+    setField(savedField);
     setError(null);
     setStagePhase("night");
     return true;

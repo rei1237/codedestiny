@@ -1,15 +1,16 @@
 /**
  * Layer 2 오케스트레이터 — 가용 엔진 어댑터 기여를 가중 blend해 결정론적 DirectionField를 만든다.
+ * 점수는 모두 계산된 사실에서 나온다: 방향은 사주 십성·용신과 자미 궁의 세력에 숙요·타로·바라가 힘을 보태고,
+ * 시기는 사주 대운·세운·월운 판정(_engine/sajuReading.ts) 그대로다. 해시로 점수를 흔들지 않는다.
  * 결정론: Math.random/Date 미사용. 시간 의존은 input.dateSeed(명시 주입)만.
  * 근거: docs/destiny-compass/step3-architecture.md §3.
  */
 import type {
   CompassInput,
   DirectionField,
-  DirectionKey,
   DirectionScore,
   EngineContribution,
-  LuckyGuide,
+  SajuPhase,
   ScoreBand,
   Severity,
   SystemKey,
@@ -20,9 +21,14 @@ import type {
 import { BAND_THRESHOLD, DIRECTION_KEYS, WEATHER_THRESHOLD } from "./constants";
 import { availableAdapters, normalizedWeights } from "./adapters/registry";
 
+/** 점수 계산 판. 값이 달라지는 변경마다 올린다 — 세션 스냅샷·캐시가 옛 판과 섞이지 않는다. */
+export const COMPASS_ENGINE_VERSION = "compass-grounded-20261216";
+
 const TIMELINE_KEYS: readonly TimelineKey[] = ["d30", "d90", "y1", "y3"];
-// 항로 곡선: 근래는 현재 기운을 반영, 멀수록 완만히 회복(희망 리프레이밍 — 흐린 구간도 지나간다).
-const PERIOD_LIFT: Record<TimelineKey, number> = { d30: -4, d90: 6, y1: 16, y3: 24 };
+/** 여덟 방향을 모두 읽는 체계. 나머지(숙요·타로·바라)는 해당하는 방향에만 힘을 보탠다. */
+const FULL_SYSTEMS: readonly SystemKey[] = ["saju", "ziwei"];
+/** 보태는 체계의 기여 1.0이 가중치 1.0일 때의 점수. 세 체계를 다 합쳐도 한 방향에 10점 남짓이다. */
+const ACCENT_POINTS = 40;
 
 function clamp01(n: number): number {
   return n < 0 ? 0 : n > 1 ? 1 : n;
@@ -54,55 +60,12 @@ function buildSeed(input: CompassInput): string {
     b.gender,
     b.calendarType || "solar",
     b.lunarLeap ? 1 : 0,
-    input.emotion,
+    COMPASS_ENGINE_VERSION,
+    input.tarotCard ?? "",
+    input.emotion ?? "",
     input.answers.map((a) => `${a.qid}:${a.choice}`).join("|"),
     input.dateSeed,
   ].join("~");
-}
-function hashInt(s: string): number {
-  let h = 5381;
-  for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
-  return h >>> 0;
-}
-
-// 감정 렌즈(Layer 2.5): raw 기여는 불변, 최종 표시 스코어의 주목도만 결정론 조정.
-const EMOTION_NUDGE: Partial<Record<CompassInput["emotion"], Partial<Record<DirectionKey, number>>>> = {
-  tired: { rest: 8, health: 4 },
-  numb: { rest: 6, study: 3 },
-  anxious: { rest: 5 },
-  hopeful: { venture: 5 },
-  excited: { venture: 6, career: 3 },
-};
-function applyEmotionLens(dirs: DirectionScore[], input: CompassInput): DirectionScore[] {
-  const nudge = EMOTION_NUDGE[input.emotion] || {};
-  return dirs.map((d) => {
-    const next = clamp0100(d.score + (nudge[d.key] || 0));
-    return { ...d, score: next, band: bandOf(next) };
-  });
-}
-
-// Lucky 가이드(결정론 템플릿) — 표시 문구는 copy.ts 의 로케일 테이블에서 이 키로 조회한다.
-const LUCKY = {
-  avoid: ["overwork", "impulsive_decision", "dwelling_on_feelings", "staying_up_late"],
-  recommend: ["short_walk", "overdue_contact", "declutter", "new_learning"],
-  person: ["initial_person", "old_friend", "first_reacher", "calm_helper"],
-  place: ["near_water", "north_direction", "quiet_cafe", "high_place"],
-  color: ["rose", "lavender", "champagne_gold", "deep_plum", "cream"],
-  food: ["fish_seaweed", "nuts", "warm_soup", "seasonal_fruit"],
-  time: ["morning", "dusk", "noon", "late_afternoon"],
-} as const;
-function buildLuckyGuide(seed: string): LuckyGuide {
-  const h = hashInt(seed);
-  const pick = (arr: readonly string[], salt: number) => arr[(h + salt) % arr.length];
-  return {
-    avoidKeys: [pick(LUCKY.avoid, 1)],
-    recommendKeys: [pick(LUCKY.recommend, 2)],
-    luckyPersonKey: pick(LUCKY.person, 3),
-    luckyPlaceKey: pick(LUCKY.place, 4),
-    luckyColorKey: pick(LUCKY.color, 5),
-    luckyFoodKey: pick(LUCKY.food, 6),
-    luckyTimeKey: pick(LUCKY.time, 7),
-  };
 }
 
 interface Contribution {
@@ -111,26 +74,9 @@ interface Contribution {
   c: EngineContribution;
 }
 
-function buildTimeline(contributions: Contribution[], seed: string): Record<TimelineKey, TimelinePhase> {
-  const timeline = {} as Record<TimelineKey, TimelinePhase>;
-  for (const tk of TIMELINE_KEYS) {
-    let sum = 0;
-    let w = 0;
-    for (const { weight, c } of contributions) {
-      const h = c.timelineHint?.[tk];
-      if (typeof h === "number") {
-        sum += h * weight;
-        w += weight;
-      }
-    }
-    const base = w > 0 ? (sum / w) * 100 : 55;
-    // 현재 기운(base) + 기간별 회복 곡선 + 결정론 변주(±7). 4구간이 동일 날씨로 뭉치지 않게.
-    const jitter = (hashInt(`${seed}|tl|${tk}`) % 15) - 7;
-    const momentum = clamp0100(Math.round(base + PERIOD_LIFT[tk] + jitter));
-    const weather = weatherOf(momentum);
-    timeline[tk] = { weather, momentum, headlineKey: `compass.timeline.${tk}.${weather}` };
-  }
-  return timeline;
+function toPhase(key: string, phase: SajuPhase): TimelinePhase {
+  const weather = weatherOf(phase.momentum);
+  return { weather, momentum: phase.momentum, headlineKey: `compass.timeline.${key}.${weather}` };
 }
 
 export async function computeDirectionField(input: CompassInput): Promise<DirectionField> {
@@ -150,31 +96,19 @@ export async function computeDirectionField(input: CompassInput): Promise<Direct
     if (c) contributions.push({ system: a.system, weight: weights.get(a.system) || 0, c });
   }
 
-  // 방향별 가중 blend(0..1) + 기여 시스템 추적 + 품질 집계
-  const acc = {} as Record<DirectionKey, { sum: number; systems: SystemKey[] }>;
-  for (const key of DIRECTION_KEYS) acc[key] = { sum: 0, systems: [] };
-  let qualitySum = 0;
-  for (const { system, weight, c } of contributions) {
-    qualitySum += (typeof c.dataQuality === "number" ? c.dataQuality : 1) * weight;
-    for (const key of DIRECTION_KEYS) {
-      const v = c.directions[key] || 0;
-      if (v > 0) {
-        acc[key].sum += v * weight;
-        if (!acc[key].systems.includes(system)) acc[key].systems.push(system);
-      }
-    }
-  }
+  // 시기와 방향의 바탕은 사주다. 사주 계산이 실패하면 점수를 지어내지 않고 다시 시도하게 한다.
+  const saju = contributions.find((row) => row.system === "saju")?.c.saju;
+  if (!saju) throw new Error("COMPASS_SAJU_REQUIRED");
 
-  let directions: DirectionScore[] = DIRECTION_KEYS.map((key) => {
-    const score = clamp0100(Math.round(acc[key].sum * 100));
-    return { key, labelKey: key, score, band: bandOf(score), contributingSystems: acc[key].systems };
-  });
-
-  directions = applyEmotionLens(directions, input);
-  // 상단 톤다운(100 극단 완화) — 감정 렌즈 이후 1회 적용, 밴드 재산정
-  directions = directions.map((d) => {
-    const s = softenScore(d.score);
-    return { ...d, score: s, band: bandOf(s) };
+  const qualitySum = contributions.reduce((sum, { weight, c }) => sum + c.dataQuality * weight, 0);
+  const directions: DirectionScore[] = DIRECTION_KEYS.map((key) => {
+    const rows = contributions.filter(({ c }) => (c.directions[key] || 0) > 0);
+    const full = rows.filter(({ system }) => FULL_SYSTEMS.includes(system));
+    const fullWeight = full.reduce((sum, { weight }) => sum + weight, 0);
+    const base = fullWeight ? (full.reduce((sum, { weight, c }) => sum + c.directions[key]! * weight, 0) / fullWeight) * 100 : 50;
+    const accent = rows.filter(({ system }) => !FULL_SYSTEMS.includes(system)).reduce((sum, { weight, c }) => sum + c.directions[key]! * weight * ACCENT_POINTS, 0);
+    const score = softenScore(clamp0100(Math.round(base + accent)));
+    return { key, labelKey: key, score, band: bandOf(score), contributingSystems: rows.map(({ system }) => system) };
   });
   // 안정 정렬: 점수 내림차순, 동점은 key 사전순(결정론)
   directions.sort((a, b) => b.score - a.score || a.key.localeCompare(b.key));
@@ -194,12 +128,15 @@ export async function computeDirectionField(input: CompassInput): Promise<Direct
   const confidence = clamp01(0.5 + quality * 0.25 + decisiveness * 0.2);
 
   return {
+    engineVersion: COMPASS_ENGINE_VERSION,
     directions,
     primary,
     strongArea: { key: strong.key, labelKey: strong.key },
     blockedArea: { key: blocked.key, labelKey: blocked.key, severity },
-    timeline: buildTimeline(contributions, seed),
-    lucky: buildLuckyGuide(seed),
+    now: toPhase("now", saju.phases.now),
+    timeline: Object.fromEntries(TIMELINE_KEYS.map((key) => [key, toPhase(key, saju.phases[key])])) as Record<TimelineKey, TimelinePhase>,
+    weights: Object.fromEntries(contributions.map((row) => [row.system, row.weight])),
+    lucky: { element: saju.yongsin.element },
     confidence,
     sources: contributions.map((c) => c.system),
     seed,

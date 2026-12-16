@@ -1,8 +1,7 @@
 /**
- * 타로(메이저 아르카나) 어댑터 — 생년월일 + 오늘 날짜(dateSeed)로 결정되는 '오늘의 카드' 22매 중 1매를
+ * 타로(메이저 아르카나) 어댑터 — 오늘 실제로 뽑은 카드(input.tarotCard, 0~21)를
  * 전통 정위(upright) 상징 의미에 근거해 8방위 기여로 변환한다.
- * 하루 단위로 카드가 바뀌어(dateSeed) 명식 기반 엔진(사주·자미·숙요)에 '오늘의 결'을 얹는다.
- * 결정론: 난수·Date 미사용 — 문자열 시드의 순수 해시(FNV-1a)로 카드를 고른다. 외부 엔진 비의존(자체 상징 매핑).
+ * 뽑기는 세션(_lib/today-card.ts)이 하루 한 번 하고 그날은 같은 카드를 쓴다. 여기서는 뽑힌 번호만 읽는다.
  */
 import type { EngineAdapter } from "./types";
 import type { CompassInput, DirectionKey, EngineContribution } from "../types";
@@ -42,45 +41,20 @@ const MAJOR_ARCANA: readonly Arcana[] = [
   { ko: "세계", keyword: "완성·성취", dirs: [["career", 0.5], ["relationship", 0.5]] },
 ];
 
-// FNV-1a 계열 순수 해시(난수 아님) — 문자열 시드 → 32bit 부호없는 정수.
-function hashSeed(s: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i += 1) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
-}
-
-function clamp01(n: number): number {
-  return n < 0 ? 0 : n > 1 ? 1 : n;
-}
+export const TAROT_CARD_COUNT = MAJOR_ARCANA.length;
 
 export const tarotAdapter: EngineAdapter = {
   system: "tarot",
   baseWeight: 0.15,
   isAvailable(input: CompassInput): boolean {
-    return Boolean(input.birth?.birthDate && input.dateSeed);
+    return Number.isInteger(input.tarotCard) && Boolean(MAJOR_ARCANA[input.tarotCard as number]);
   },
   async contribute(input: CompassInput): Promise<EngineContribution> {
-    // 생년월일 + 오늘(dateSeed) → 오늘의 카드(하루 단위 회전, 결정론).
-    const seed = `${input.birth.birthDate}|${input.dateSeed}`;
-    const h = hashSeed(seed);
-    const card = MAJOR_ARCANA[h % MAJOR_ARCANA.length];
-    // 강도: 시드 상위 비트로 0.8~1.0 변조(카드 가중치에 곱) — 결정론.
-    const intensity = 0.8 + 0.2 * (((h >>> 8) % 1000) / 1000);
-
-    const directions: Partial<Record<DirectionKey, number>> = {};
-    for (const [dir, w] of card.dirs) {
-      directions[dir] = clamp01((directions[dir] || 0) + w * intensity);
-    }
-
-    // 타로는 '지금'에 말한다 → 근시일 가중.
-    const timelineHint = { d30: intensity, d90: intensity * 0.7, y1: intensity * 0.4, y3: intensity * 0.2 };
+    const card = MAJOR_ARCANA[input.tarotCard as number];
+    const directions: Partial<Record<DirectionKey, number>> = Object.fromEntries(card.dirs);
 
     return {
       directions,
-      timelineHint,
       // 상징 신호 — 명식 확정 신호(사주·자미)보다 낮은 품질.
       dataQuality: 0.7,
       // 🔴 evidence[0] 고정 — CompassReport가 이 term으로 운명 도감 카드를 수집한다(`tarot:바보`).

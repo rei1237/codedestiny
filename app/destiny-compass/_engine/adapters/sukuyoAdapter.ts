@@ -88,12 +88,8 @@ export const sukuyoAdapter: EngineAdapter = {
       directions[dir] = clamp01((directions[dir] || 0) + w * intensity);
     }
 
-    const m01 = clamp01(talent / 100);
-    const timelineHint = { d30: m01, d90: m01, y1: m01, y3: m01 };
-
     return {
       directions,
-      timelineHint,
       dataQuality: input.birth.birthTime ? 0.95 : 0.8,
       // 🔴 evidence[0] 고정(본명숙) — 신규는 뒤로만 append.
       evidence: [

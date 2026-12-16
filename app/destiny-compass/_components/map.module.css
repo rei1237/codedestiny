@@ -1917,7 +1917,7 @@
 }
 .xSysRow {
   display: grid;
-  grid-template-columns: 58px 1fr 30px;
+  grid-template-columns: 84px 1fr 30px;
   gap: 8px;
   align-items: center;
 }
@@ -2452,6 +2452,10 @@
 .nightStage .resultSide,
 .nightStage .flowCard,
 .nightStage .resultBubble,
+.nightStage .xCard,
+.nightStage .voyageCard,
+.nightStage .simStory,
+.nightStage .consultCard,
 .nightStage .sysCard {
   background: var(--cd-surface);
   border-color: var(--cd-border);
@@ -2477,6 +2481,15 @@
   color: var(--cd-map-ink);
   box-shadow: 0 10px 30px rgba(5, 3, 18, 0.55);
 }
+.nightStage .xCardRec { border-color: var(--cd-map-gold); box-shadow: 0 0 22px rgba(234, 208, 137, 0.28); }
+.nightStage .xHint { background: rgba(196, 181, 253, 0.12); border-color: var(--cd-border); }
+.nightStage .xSysTrack, .nightStage .voyageBar { background: rgba(196, 181, 253, 0.2); }
+.nightStage .simStopLabel { text-shadow: 0 1px 4px rgba(11, 10, 31, 0.9); }
+.nightStage .xVs { color: var(--cd-map-gold); }
+.nightStage .simField { background: linear-gradient(180deg, rgba(30, 25, 62, 0.82), rgba(18, 14, 42, 0.9)); border-color: var(--cd-border); }
+.nightStage .voyageStop { --tone-text: var(--cd-map-gold); }
+.nightStage .factBox li b[data-sign="up"] { color: #8fe3cf; }
+.nightStage .factBox li b[data-sign="down"] { color: #ffb4a6; }
 .nightStage .resultCtaGhost {
   background: rgba(196, 181, 253, 0.1);
   border-color: rgba(234, 208, 137, 0.42);
@@ -2495,7 +2508,7 @@
 .nightStage .mapTitle {
   text-shadow: 0 0 26px rgba(124, 92, 255, 0.45);
 }
-.nightStage .resultStage {
+.nightStage.resultStage {
   background:
     radial-gradient(90% 55% at 50% 0%, rgba(124, 92, 255, 0.28), transparent 62%),
     radial-gradient(70% 44% at 82% 16%, rgba(72, 214, 196, 0.12), transparent 66%),
@@ -3044,3 +3057,35 @@
 [data-fx="static"] .reportGhost > i {
   animation: none;
 }
+
+/* 심화 3종 상담 글 · 점수 내역 (2026-12-16) */
+.consultCard {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(224, 169, 58, 0.3);
+  color: var(--cd-map-ink);
+}
+.consultCard p { margin: 0; font-size: 0.96rem; line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+.consultTitle { margin: 0; font-family: var(--font-serif); font-size: 1.12rem; font-weight: 700; line-height: 1.4; word-break: keep-all; }
+.consultPhase { font-size: 0.94rem; color: var(--cd-map-ink); }
+.consultPractice { width: 100%; max-width: 560px; margin: 0 auto; }
+.factBox { border-top: 1px solid rgba(224, 169, 58, 0.3); padding-top: 4px; text-align: left; color: var(--cd-map-ink); }
+.factBox summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: 0.84rem; font-weight: 700; }
+.voyageHead, .simStoryHead { margin: 0; word-break: keep-all; }
+.factBase { word-break: keep-all; font-size: 0.82rem; line-height: 1.55; margin-bottom: 6px; }
+.factBox ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.factBox li { display: grid; grid-template-columns: 2.4em minmax(0, 1fr); gap: 8px; font-size: 0.86rem; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
+.factBox li b[data-sign="up"] { color: #0c6b5b; }
+.factBox li b[data-sign="down"] { color: #a13a2c; }
+.xKinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.xKinds fieldset { min-width: 0; display: grid; gap: 10px; align-content: start; margin: 0; padding: 12px; border: 1px solid rgba(224, 169, 58, 0.34); border-radius: 12px; }
+.xKinds legend { max-width: 100%; padding: 0 6px; font-size: 0.86rem; font-weight: 800; color: var(--cd-map-ink); overflow-wrap: anywhere; }
+.xCard { align-content: start; }
+.xKindLine { font-size: 0.8rem; line-height: 1.5; color: var(--cd-map-ink-soft); word-break: keep-all; }
+@media (max-width: 480px) { .xKinds { grid-template-columns: minmax(0, 1fr); } }
