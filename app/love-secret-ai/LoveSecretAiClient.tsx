@@ -1978,7 +1978,7 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
   const startLockRef = useRef(false);
   const resultWindowRef = useRef<Window | null>(null);
   const idempotencyKeyRef = useRef(createIdempotencyKey());
-  const { seed: profileSeed, seedVersion, reload: reloadProfileSeed } = useAiProfileSeed();
+  const { seed: profileSeed, seedVersion } = useAiProfileSeed();
   const formTouchedRef = useRef(false);
   const pendingGenerationRef = useRef<{ payload: Record<string, unknown>; key: string; access: Record<string, unknown> } | null>(null);
   const [discoveryEpoch, setDiscoveryEpoch] = useState(0);
@@ -2036,13 +2036,6 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
     revealLoginWallResume(`#${FORM_ANCHOR_ID} button[type="submit"]`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  function loadFormFromProfileCard(selectedSeed?: AiPrefillSeed) {
-    if (selectedSeed) formTouchedRef.current = true;
-    void (selectedSeed ? Promise.resolve(selectedSeed) : reloadProfileSeed()).then((seed) => {
-      if (seed) setForm((prev) => applyProfileSeedToForm(prev, seed));
-    });
-  }
 
   const busy = phase === "reading" || phase === "payment" || phase === "generating";
   const selectedTopic = useMemo(() => copy.focusLabel[form.focusArea], [form.focusArea, copy]);
@@ -2509,12 +2502,6 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
                       </h2>
                       <p className="mt-1.5 text-sm leading-6 text-[var(--ls-text-muted)]">{copy.stepHelper[activeStep.id]}</p>
                     </div>
-                    {/* 저장 프로필 카드는 제목 옆이 아니라 아랫줄 전체 폭에 둔다 — 옆에 두면 제목 칸이 한 글자 폭으로 눌린다. */}
-                    {activeStep.id === "me" && (
-                      <div className="w-full">
-                        <SavedBirthProfilePicker calendarMode="lunar" onSelect={loadFormFromProfileCard} />
-                      </div>
-                    )}
                   </header>
 
                   {activeStep.id === "status" && (

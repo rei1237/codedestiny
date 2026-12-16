@@ -1922,7 +1922,7 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
           <aside className={intro.preparation}>
             <div className="flex items-start justify-between gap-3">
               <h2>{copy.readyCheckHeading}</h2>
-              {isReadyToGenerate && <CheckCircle2 className="h-6 w-6 shrink-0 text-amber-200" aria-hidden="true" />}
+              {isReadyToGenerate && <CheckCircle2 className="h-6 w-6 shrink-0 text-[color:var(--cd-yun-moon-periwinkle)]" aria-hidden="true" />}
             </div>
             <dl>
               <div><dt>{copy.nameLabel}</dt><dd>{form.name.trim() || copy.notYetFilled}</dd></div>
@@ -1938,13 +1938,13 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
             <form data-moonlit-form="" id="life-book-form" onSubmit={submit} className={intro.bookForm}>
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0 basis-full">
-                  <h2 className="mt-1 text-2xl font-semibold text-amber-50">{copy.formHeading}</h2>
-                  <p className="mt-2 max-w-2xl text-sm leading-6 text-[#e7d2b5]">
+                  <h2 className="mt-1 text-2xl font-semibold text-[color:var(--cd-yun-moon-ink)]">{copy.formHeading}</h2>
+                  <p className="mt-2 max-w-2xl text-sm leading-6 text-[color:var(--cd-yun-moon-muted)]">
                     {copy.formDescription}
                   </p>
                 </div>
                 <SavedBirthProfilePicker calendarMode="lunar" onSelect={loadFormFromProfileCard} />
-                <div className="inline-flex items-center gap-2 rounded-full border border-amber-200/20 bg-black/20 px-3 py-1 text-sm font-bold text-amber-100">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[color:var(--cd-yun-moon-line)] bg-black/20 px-3 py-1 text-sm font-bold text-[color:var(--cd-yun-moon-ink)]">
                   {isBusy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <BookOpen className="h-4 w-4" aria-hidden="true" />}
                   {statusLabel}
                 </div>
@@ -1960,29 +1960,29 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
                     role="radio"
                     aria-checked={form.mode === value}
                     onClick={() => updateField("mode", value)}
-                    className={`rounded-2xl border px-3 py-3 text-left transition sm:px-4 ${form.mode === value ? "border-amber-200 bg-amber-200/15" : "border-amber-100/15 bg-[#14271e] hover:border-amber-200/45"}`}
+                    className={`rounded-2xl border px-3 py-3 text-left transition sm:px-4 ${form.mode === value ? "border-[color:var(--cd-yun-moon-periwinkle)] bg-[color:color-mix(in_srgb,var(--cd-yun-moon-periwinkle)_15%,transparent)]" : "border-[color:var(--cd-yun-moon-line)] bg-[color:var(--cd-yun-moon-deep)] hover:border-[color:var(--cd-yun-moon-silver)]"}`}
                   >
-                    <span className={`block text-sm font-semibold ${form.mode === value ? "text-amber-100" : "text-[#f4dfbd]"}`}>{copy.modeOptions[value].label}</span>
-                    <span className="mt-1 block text-xs leading-5 text-[#e7d2b5] sm:text-sm sm:leading-6">{copy.modeOptions[value].desc}</span>
+                    <span className={`block text-sm font-semibold ${form.mode === value ? "text-[color:var(--cd-yun-moon-ink)]" : "text-[color:var(--cd-yun-moon-ink)]"}`}>{copy.modeOptions[value].label}</span>
+                    <span className="mt-1 block text-xs leading-5 text-[color:var(--cd-yun-moon-muted)] sm:text-sm sm:leading-6">{copy.modeOptions[value].desc}</span>
                   </button>
                 ))}
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="grid gap-2 text-sm font-bold">
-                  <span className="flex items-center gap-2 text-[#f6e6c4]"><UserRound className="h-4 w-4" aria-hidden="true" /> {copy.nameOrNicknameLabel}</span>
-                  <input value={form.name} onChange={(event) => updateField("name", event.target.value)} className="min-h-11 rounded-2xl border border-amber-100/15 bg-[#14271e] px-3 text-[#fff8ed] outline-none transition focus:border-[#f6cf7a] focus:ring-2 focus:ring-[#f6cf7a33]" placeholder={copy.namePlaceholder} />
+                  <span className="flex items-center gap-2 text-[color:var(--cd-yun-moon-ink)]"><UserRound className="h-4 w-4" aria-hidden="true" /> {copy.nameOrNicknameLabel}</span>
+                  <input value={form.name} onChange={(event) => updateField("name", event.target.value)} className="min-h-11 rounded-2xl border border-[color:var(--cd-yun-moon-line)] bg-[color:var(--cd-yun-moon-deep)] px-3 text-[color:var(--cd-yun-moon-ink)] outline-none transition focus:border-[color:var(--cd-yun-moon-periwinkle)] focus:ring-2 focus:ring-[color:color-mix(in_srgb,var(--cd-yun-moon-periwinkle)_20%,transparent)]" placeholder={copy.namePlaceholder} />
                 </label>
 
                 <div className="grid gap-2 text-sm font-bold">
-                  <span className="text-[#f6e6c4]">{copy.genderFieldLabel}</span>
+                  <span className="text-[color:var(--cd-yun-moon-ink)]">{copy.genderFieldLabel}</span>
                   <div className="grid grid-cols-3 gap-2">
                     {([
                       ["female", copy.genderFemale],
                       ["male", copy.genderMale],
                       ["unknown", copy.genderUnknown],
                     ] as const).map(([value, label]) => (
-                      <button key={value} type="button" onClick={() => updateField("gender", value)} className={`min-h-11 rounded-full border px-3 text-sm font-semibold transition ${form.gender === value ? "border-amber-200 bg-amber-200 text-[#160e08]" : "border-amber-100/15 bg-[#14271e] text-[#f4dfbd] hover:border-amber-200/45"}`}>
+                      <button key={value} type="button" onClick={() => updateField("gender", value)} className={`min-h-11 rounded-full border px-3 text-sm font-semibold transition ${form.gender === value ? "border-[color:var(--cd-yun-moon-periwinkle)] bg-[color:var(--cd-yun-moon-periwinkle)] text-[color:var(--cd-yun-moon-paper)]" : "border-[color:var(--cd-yun-moon-line)] bg-[color:var(--cd-yun-moon-deep)] text-[color:var(--cd-yun-moon-ink)] hover:border-[color:var(--cd-yun-moon-silver)]"}`}>
                         {label}
                       </button>
                     ))}
@@ -1992,18 +1992,18 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
 
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 <label className="grid gap-2 text-sm font-bold">
-                  <span className="flex items-center gap-2 text-[#f6e6c4]"><CalendarDays className="h-4 w-4" aria-hidden="true" /> {copy.birthDateFieldLabel}</span>
-                  <input {...birthDateTextInputProps(form.birthDate, (nextBirthDate) => updateField("birthDate", nextBirthDate))} className="min-h-11 rounded-2xl border border-amber-100/15 bg-[#14271e] px-3 text-[#fff8ed] outline-none transition focus:border-[#f6cf7a] focus:ring-2 focus:ring-[#f6cf7a33]" />
+                  <span className="flex items-center gap-2 text-[color:var(--cd-yun-moon-ink)]"><CalendarDays className="h-4 w-4" aria-hidden="true" /> {copy.birthDateFieldLabel}</span>
+                  <input {...birthDateTextInputProps(form.birthDate, (nextBirthDate) => updateField("birthDate", nextBirthDate))} className="min-h-11 rounded-2xl border border-[color:var(--cd-yun-moon-line)] bg-[color:var(--cd-yun-moon-deep)] px-3 text-[color:var(--cd-yun-moon-ink)] outline-none transition focus:border-[color:var(--cd-yun-moon-periwinkle)] focus:ring-2 focus:ring-[color:color-mix(in_srgb,var(--cd-yun-moon-periwinkle)_20%,transparent)]" />
                 </label>
 
                 <div className="grid gap-2 text-sm font-bold">
-                  <span className="flex items-center gap-2 text-[#f6e6c4]"><Moon className="h-4 w-4" aria-hidden="true" /> {copy.calendarFieldLabel}</span>
-                  <div className="grid grid-cols-2 rounded-full border border-amber-100/15 bg-[#14271e] p-1">
+                  <span className="flex items-center gap-2 text-[color:var(--cd-yun-moon-ink)]"><Moon className="h-4 w-4" aria-hidden="true" /> {copy.calendarFieldLabel}</span>
+                  <div className="grid grid-cols-2 rounded-full border border-[color:var(--cd-yun-moon-line)] bg-[color:var(--cd-yun-moon-deep)] p-1">
                     {([
                       ["solar", copy.solarLabel],
                       ["lunar", copy.lunarLabel],
                     ] as const).map(([value, label]) => (
-                      <button key={value} type="button" onClick={() => updateField("calendarType", value)} className={`min-h-11 rounded-full text-sm font-semibold transition ${form.calendarType === value ? "bg-amber-200 text-[#160e08]" : "text-[#f4dfbd] hover:bg-amber-50/10"}`}>
+                      <button key={value} type="button" onClick={() => updateField("calendarType", value)} className={`min-h-11 rounded-full text-sm font-semibold transition ${form.calendarType === value ? "bg-[color:var(--cd-yun-moon-periwinkle)] text-[color:var(--cd-yun-moon-paper)]" : "text-[color:var(--cd-yun-moon-ink)] hover:bg-[color:color-mix(in_srgb,var(--cd-yun-moon-periwinkle)_10%,transparent)]"}`}>
                         {label}
                       </button>
                     ))}
@@ -2013,27 +2013,27 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
 
               <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
                 <label className="grid gap-2 text-sm font-bold">
-                  <span className="flex items-center gap-2 text-[#f6e6c4]"><Clock3 className="h-4 w-4" aria-hidden="true" /> {copy.birthTimeFieldLabel}</span>
-                  <BirthTimeInput  value={form.birthTime} onChange={(event) => updateField("birthTime", event.target.value)} disabled={form.birthTimeUnknown} className="min-h-11 rounded-2xl border border-amber-100/15 bg-[#14271e] px-3 text-[#fff8ed] outline-none transition focus:border-[#f6cf7a] focus:ring-2 focus:ring-[#f6cf7a33] disabled:opacity-50" />
+                  <span className="flex items-center gap-2 text-[color:var(--cd-yun-moon-ink)]"><Clock3 className="h-4 w-4" aria-hidden="true" /> {copy.birthTimeFieldLabel}</span>
+                  <BirthTimeInput  value={form.birthTime} onChange={(event) => updateField("birthTime", event.target.value)} disabled={form.birthTimeUnknown} className="min-h-11 rounded-2xl border border-[color:var(--cd-yun-moon-line)] bg-[color:var(--cd-yun-moon-deep)] px-3 text-[color:var(--cd-yun-moon-ink)] outline-none transition focus:border-[color:var(--cd-yun-moon-periwinkle)] focus:ring-2 focus:ring-[color:color-mix(in_srgb,var(--cd-yun-moon-periwinkle)_20%,transparent)] disabled:opacity-50" />
                 </label>
-                <label className="flex min-h-11 items-center gap-3 rounded-full border border-amber-100/15 bg-[#14271e] px-4 text-sm font-bold text-[#eadfc9]">
-                  <input type="checkbox" checked={form.birthTimeUnknown} onChange={(event) => updateField("birthTimeUnknown", event.target.checked)} className="h-4 w-4 accent-[#e7bd62]" />
+                <label className="flex min-h-11 items-center gap-3 rounded-full border border-[color:var(--cd-yun-moon-line)] bg-[color:var(--cd-yun-moon-deep)] px-4 text-sm font-bold text-[color:var(--cd-yun-moon-ink)]">
+                  <input type="checkbox" checked={form.birthTimeUnknown} onChange={(event) => updateField("birthTimeUnknown", event.target.checked)} className="h-4 w-4 accent-[color:var(--cd-yun-moon-periwinkle)]" />
                   {copy.birthTimeUnknownLabel}
                 </label>
               </div>
 
               <div className="mt-4 grid gap-2">
-                <span className="text-sm font-bold text-[#f6e6c4]">{copy.focusAreaFieldLabel}</span>
+                <span className="text-sm font-bold text-[color:var(--cd-yun-moon-ink)]">{copy.focusAreaFieldLabel}</span>
                 {/* 휴대폰에서는 여덟 칸을 이름만 2열로 두고, 고른 분야의 설명 한 줄만 아래에 보인다(1열 648px → 약 230px). */}
                 <div className="grid grid-cols-2 gap-2">
                   {FOCUS_AREA_VALUES.map((value) => (
-                    <button key={value} type="button" aria-pressed={form.focusArea === value} onClick={() => updateField("focusArea", value)} className={`min-h-11 rounded-2xl border px-3 py-2.5 text-left transition hover:-translate-y-0.5 sm:p-3 ${form.focusArea === value ? "border-amber-200/55 bg-amber-100/15 shadow-lg shadow-amber-200/10" : "border-amber-100/15 bg-[#0b1020aa]"}`}>
-                      <span className="block text-sm font-semibold text-amber-50">{copy.focusLabel[value]}</span>
-                      <span className="mt-1 hidden text-sm leading-6 text-[#d8c6a7] sm:block">{copy.focusHint[value]}</span>
+                    <button key={value} type="button" aria-pressed={form.focusArea === value} onClick={() => updateField("focusArea", value)} className={`min-h-11 rounded-2xl border px-3 py-2.5 text-left transition hover:-translate-y-0.5 sm:p-3 ${form.focusArea === value ? "border-[color:var(--cd-yun-moon-line)] bg-[color:color-mix(in_srgb,var(--cd-yun-moon-periwinkle)_15%,transparent)] shadow-lg shadow-black/20" : "border-[color:var(--cd-yun-moon-line)] bg-[#0b1020aa]"}`}>
+                      <span className="block text-sm font-semibold text-[color:var(--cd-yun-moon-ink)]">{copy.focusLabel[value]}</span>
+                      <span className="mt-1 hidden text-sm leading-6 text-[color:var(--cd-yun-moon-muted)] sm:block">{copy.focusHint[value]}</span>
                     </button>
                   ))}
                 </div>
-                <p className="text-sm leading-6 text-[#d8c6a7] sm:hidden">{copy.focusHint[form.focusArea]}</p>
+                <p className="text-sm leading-6 text-[color:var(--cd-yun-moon-muted)] sm:hidden">{copy.focusHint[form.focusArea]}</p>
               </div>
 
               {/* D5(카피 덱 #20): 한국어 웹은 결제 전에 무엇을 사는지 한 장으로 확인한다. 가격도 이 안에 있다. */}
@@ -2045,8 +2045,8 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
                 {Price && !recoveringOrder && <Price featureKey={MODE_FEATURE_KEY[form.mode]} onPrice={setTossPrice} />}
                 {paymentNotice ? <p>{paymentNotice}</p> : <PriceBadge featureKey={MODE_FEATURE_KEY[form.mode || "lifeBook"]} prefix={copy.priceLabelPrefix} />}
               </div>}
-              {paymentSurface !== "toss" && copy === LIFE_BOOK_CLIENT_COPY.ko && <p className="mt-3 text-sm leading-6 text-[#e7d2b5]">{PAID_DELIVERY_PROMISE}</p>}
-              <button type="submit" disabled={isBusy || !canStart} className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#f2d07a] px-5 font-semibold text-[#171007] shadow-lg shadow-[#f0c66a22] transition hover:-translate-y-0.5 hover:bg-[#f6dc95] hover:shadow-[#f0c66a40] disabled:cursor-not-allowed disabled:opacity-60">
+              {paymentSurface !== "toss" && copy === LIFE_BOOK_CLIENT_COPY.ko && <p className="mt-3 text-sm leading-6 text-[color:var(--cd-yun-moon-muted)]">{PAID_DELIVERY_PROMISE}</p>}
+              <button type="submit" disabled={isBusy || !canStart} className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[color:var(--cd-yun-moon-periwinkle)] px-5 font-semibold text-[color:var(--cd-yun-moon-paper)] shadow-lg shadow-[color:color-mix(in_srgb,var(--cd-yun-moon-periwinkle)_13%,transparent)] transition hover:-translate-y-0.5 hover:bg-[color:var(--cd-yun-moon-ink)] hover:shadow-[color:var(--cd-yun-moon-line)] disabled:cursor-not-allowed disabled:opacity-60">
                 {isBusy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <WalletCards className="h-5 w-5" aria-hidden="true" />}
                 {isBusy ? copy.openingCta : copy.openCta(form.mode || "lifeBook")}
               </button>
@@ -2056,7 +2056,7 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
                   id={LIFE_BOOK_STATUS_ID}
                   role={error ? "alert" : "status"}
                   aria-live="polite"
-                  className={`mt-4 rounded-2xl border px-4 py-3 text-sm font-semibold ${error ? "border-[#fb718540] bg-[#3b111bcc] text-[#fecdd3]" : "border-[#f4d27a38] bg-[#302513cc] text-[#ffe8b0]"}`}
+                  className={`mt-4 rounded-2xl border px-4 py-3 text-sm font-semibold ${error ? "border-[#fb718540] bg-[#3b111bcc] text-[#fecdd3]" : "border-[color:var(--cd-yun-moon-line)] bg-[color:var(--cd-yun-moon-sheet)] text-[color:var(--cd-yun-moon-ink)]"}`}
                 >
                   {error ? (
                     <>
@@ -2104,15 +2104,15 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
             <ExpertStickyCta theme="lifeBook" targetId="life-book-form" watchId="life-book-hero-start" label={copy.openCta(form.mode || "lifeBook")} price={paymentNotice ? <span>토스 단건 결제</span> : <PriceBadge featureKey={MODE_FEATURE_KEY[form.mode || "lifeBook"]} prefix="상담 이용 가격 " />} />
 
             {!isBusy && status !== "completed" && (
-              <section className="rounded-lg border border-amber-200/20 bg-[#20362a] p-4 shadow-2xl shadow-black/20  sm:p-5">
+              <section className="rounded-lg border border-[color:var(--cd-yun-moon-line)] bg-[color:var(--cd-yun-moon-sheet)] p-4 shadow-2xl shadow-black/20  sm:p-5">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
-                    <h2 className="mt-1 text-2xl font-semibold text-amber-50">{copy.nextChapterWaitingHeading}</h2>
+                    <h2 className="mt-1 text-2xl font-semibold text-[color:var(--cd-yun-moon-ink)]">{copy.nextChapterWaitingHeading}</h2>
                   </div>
-                  {isReadyToGenerate && <CheckCircle2 className="h-6 w-6 text-amber-200" aria-hidden="true" />}
+                  {isReadyToGenerate && <CheckCircle2 className="h-6 w-6 text-[color:var(--cd-yun-moon-periwinkle)]" aria-hidden="true" />}
                 </div>
 
-                <div className="mt-4 grid gap-2 rounded-2xl border border-amber-200/15 bg-black/20 p-4 text-sm text-[#eadbb9] sm:grid-cols-2">
+                <div className="mt-4 grid gap-2 rounded-2xl border border-[color:var(--cd-yun-moon-line)] bg-black/20 p-4 text-sm text-[color:var(--cd-yun-moon-muted)] sm:grid-cols-2">
                   <span>{copy.nameLabel} {form.name.trim() || copy.nameMissing}</span>
                   <span>{copy.genderFieldLabel}: {formatGender(form.gender, copy)}</span>
                   <span>{copy.birthDateLabel} {form.birthDate || copy.notEntered}</span>
@@ -2123,14 +2123,14 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
 
                 <div className="mt-4 grid gap-2 sm:grid-cols-2">
                   {copy.previewChapters.map((chapter, index) => (
-                    <div key={chapter} className="rounded-2xl border border-amber-200/15 bg-amber-50/[0.06] px-4 py-3 text-sm font-bold text-[#f5dfb7]">
-                      <span className="mr-2 text-amber-200">{String(index + 1).padStart(2, "0")}</span>
+                    <div key={chapter} className="rounded-2xl border border-[color:var(--cd-yun-moon-line)] bg-[color:color-mix(in_srgb,var(--cd-yun-moon-periwinkle)_6%,transparent)] px-4 py-3 text-sm font-bold text-[color:var(--cd-yun-moon-ink)]">
+                      <span className="mr-2 text-[color:var(--cd-yun-moon-periwinkle)]">{String(index + 1).padStart(2, "0")}</span>
                       {chapter}
                     </div>
                   ))}
                 </div>
 
-                <button type="button" onClick={() => void submit()} disabled={!isReadyToGenerate || isBusy} className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-amber-200/35 bg-amber-50/10 px-5 font-semibold text-amber-50 transition hover:-translate-y-0.5 hover:bg-amber-100/20 disabled:cursor-not-allowed disabled:opacity-50">
+                <button type="button" onClick={() => void submit()} disabled={!isReadyToGenerate || isBusy} className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-[color:var(--cd-yun-moon-line)] bg-[color:color-mix(in_srgb,var(--cd-yun-moon-periwinkle)_10%,transparent)] px-5 font-semibold text-[color:var(--cd-yun-moon-ink)] transition hover:-translate-y-0.5 hover:bg-[color:color-mix(in_srgb,var(--cd-yun-moon-periwinkle)_20%,transparent)] disabled:cursor-not-allowed disabled:opacity-50">
                   <Sparkles className="h-5 w-5" aria-hidden="true" />
                   {copy.generateCta}
                 </button>
@@ -2140,7 +2140,7 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
             {isBusy && (
               <div id={LIFE_BOOK_GENERATION_ID} className="grid gap-3">
               {notice && !error && (
-                <p role="status" aria-live="polite" className="rounded-2xl border border-[#f4d27a38] bg-[#302513cc] px-4 py-3 text-sm font-semibold text-[#ffe8b0]">{notice}</p>
+                <p role="status" aria-live="polite" className="rounded-2xl border border-[color:var(--cd-yun-moon-line)] bg-[color:var(--cd-yun-moon-sheet)] px-4 py-3 text-sm font-semibold text-[color:var(--cd-yun-moon-ink)]">{notice}</p>
               )}
               <GenerationProgress
                 persona="neo"
@@ -2164,17 +2164,17 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
             )}
 
             {status === "completed" && resultUrl && (
-              <section className="rounded-lg border border-amber-200/25 bg-amber-50/10 p-5 shadow-2xl shadow-black/20 ">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-200">Completed</p>
-                <h2 className="mt-1 text-2xl font-semibold text-amber-50">{copy.completedHeading}</h2>
-                <p className="mt-2 text-sm leading-6 text-[#e7d2b5]">
+              <section className="rounded-lg border border-[color:var(--cd-yun-moon-line)] bg-[color:color-mix(in_srgb,var(--cd-yun-moon-periwinkle)_10%,transparent)] p-5 shadow-2xl shadow-black/20 ">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[color:var(--cd-yun-moon-periwinkle)]">Completed</p>
+                <h2 className="mt-1 text-2xl font-semibold text-[color:var(--cd-yun-moon-ink)]">{copy.completedHeading}</h2>
+                <p className="mt-2 text-sm leading-6 text-[color:var(--cd-yun-moon-muted)]">
                   {copy.completedDescription}
                 </p>
-                <a href={resultUrl} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-amber-200 px-5 font-semibold text-[#171007] transition hover:-translate-y-0.5">
+                <a href={resultUrl} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-[color:var(--cd-yun-moon-periwinkle)] px-5 font-semibold text-[color:var(--cd-yun-moon-paper)] transition hover:-translate-y-0.5">
                   <BookOpen className="h-4 w-4" aria-hidden="true" />
                   {copy.openResultCta}
                 </a>
-                {paymentSurface !== "toss" && <a href={resultUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-amber-200/30 px-5 text-sm font-semibold text-amber-100 transition hover:bg-amber-50/10">
+                {paymentSurface !== "toss" && <a href={resultUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-[color:var(--cd-yun-moon-line)] px-5 text-sm font-semibold text-[color:var(--cd-yun-moon-ink)] transition hover:bg-[color:color-mix(in_srgb,var(--cd-yun-moon-periwinkle)_10%,transparent)]">
                   <ExternalLink className="h-4 w-4" aria-hidden="true" />
                   {copy.openNewTabCta}
                 </a>}

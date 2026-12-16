@@ -1126,11 +1126,11 @@ const NYAI_SEASON_CSS = `
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
   padding: 8px;
-  border: 1px solid rgba(227, 196, 106, .18);
+  border: 1px solid color-mix(in srgb, var(--cd-neo-moon-champagne) 18%, transparent);
   border-radius: 12px;
   background:
-    radial-gradient(circle at 50% 50%, rgba(227, 196, 106, .08) 0 1px, transparent 1.5px),
-    rgba(19, 8, 15, .44);
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--cd-neo-moon-champagne) 8%, transparent) 0 1px, transparent 1.5px),
+    color-mix(in srgb, var(--cd-neo-moon-paper) 44%, transparent);
   background-size: 14px 14px, auto;
 }
 
@@ -1142,8 +1142,8 @@ const NYAI_SEASON_CSS = `
   min-height: 44px;
   padding: 10px 12px;
   border-radius: 8px;
-  border: 1px solid rgba(227, 196, 106, .2);
-  background: rgba(42, 16, 24, 0.55);
+  border: 1px solid color-mix(in srgb, var(--cd-neo-moon-champagne) 20%, transparent);
+  background: color-mix(in srgb, var(--cd-neo-moon-sheet) 55%, transparent);
   color: inherit;
   cursor: pointer;
   text-align: left;
@@ -1158,19 +1158,19 @@ const NYAI_SEASON_CSS = `
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: rgba(227, 196, 106, .45);
+  background: color-mix(in srgb, var(--cd-neo-moon-champagne) 45%, transparent);
 }
 
 .nyai-year-chip strong { padding-left: 8px; font-size: 14px; }
 
 .nyai-year-chip small {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--nyai-text-dim);
 }
 
 .nyai-year-chip.is-active {
-  border-color: rgba(242, 214, 142, .82);
-  background: linear-gradient(135deg, rgba(227, 196, 106, .21), rgba(125, 53, 80, .28));
+  border-color: color-mix(in srgb, var(--cd-neo-moon-champagne) 82%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--cd-neo-moon-champagne) 21%, transparent), color-mix(in srgb, var(--cd-neo-moon-lavender) 28%, transparent));
   box-shadow: inset 0 0 0 1px rgba(255, 242, 194, .1), 0 8px 18px rgba(0, 0, 0, .18);
 }
 
@@ -1201,7 +1201,7 @@ const NYAI_SEASON_CSS = `
   border: 1px solid var(--nyai-gold-hair);
   border-radius: 16px;
   padding: 14px;
-  background: rgba(16, 6, 9, 0.62);
+  background: color-mix(in srgb, var(--cd-neo-moon-paper) 62%, transparent);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1238,7 +1238,7 @@ const NYAI_SEASON_CSS = `
   gap: 3px;
   padding: 8px;
   border-radius: 10px;
-  background: rgba(242, 230, 216, 0.05);
+  background: color-mix(in srgb, var(--cd-neo-moon-ink) 5%, transparent);
   border: 1px solid var(--nyai-gold-hair);
 }
 
@@ -1262,7 +1262,7 @@ const NYAI_SEASON_CSS = `
   padding: 10px 9px;
   border-radius: 12px;
   border: 1px solid var(--nyai-gold-hair);
-  background: rgba(242, 230, 216, 0.04);
+  background: color-mix(in srgb, var(--cd-neo-moon-ink) 4%, transparent);
   color: inherit;
   cursor: pointer;
   transition: transform 0.15s ease, border-color 0.2s ease;
@@ -1275,7 +1275,7 @@ const NYAI_SEASON_CSS = `
 /* 기회 칸은 그 해 세운의 오행색을 그대로 입는다(정보 전달 + 해마다 다른 시즌 아이덴티티). */
 .nyai-month-cell--opportunity {
   border-color: var(--nyai-accent, #c9a227);
-  background: var(--nyai-accent-soft, rgba(201, 162, 39, 0.16));
+  background: var(--nyai-accent-soft, color-mix(in srgb, var(--cd-neo-moon-gold) 16%, transparent));
 }
 .nyai-month-cell--opportunity small { color: var(--nyai-accent, #c9a227); }
 
@@ -1286,8 +1286,8 @@ const NYAI_SEASON_CSS = `
 .nyai-month-cell--caution small { color: var(--nyai-danger); }
 
 .nyai-month-cell--maintain {
-  border-color: rgba(203, 180, 159, 0.28);
-  background: rgba(203, 180, 159, 0.08);
+  border-color: color-mix(in srgb, var(--cd-neo-moon-lavender) 28%, transparent);
+  background: color-mix(in srgb, var(--cd-neo-moon-lavender) 8%, transparent);
 }
 .nyai-month-cell--maintain small { color: var(--nyai-text-dim); }
 
@@ -1340,7 +1340,7 @@ const NYAI_SEASON_CSS = `
 .nyai-domain-card {
   border-radius: 12px;
   border: 1px solid var(--nyai-gold-hair);
-  background: rgba(242, 230, 216, 0.04);
+  background: color-mix(in srgb, var(--cd-neo-moon-ink) 4%, transparent);
   padding: 9px 10px;
   display: flex;
   flex-direction: column;
@@ -1363,14 +1363,14 @@ const NYAI_SEASON_CSS = `
   padding: 1px 7px;
   border-radius: 999px;
 }
-.nyai-domain-level--strong { color: var(--nyai-accent, #c9a227); background: var(--nyai-accent-soft, rgba(201, 162, 39, 0.16)); }
-.nyai-domain-level--mid { color: var(--nyai-text); background: rgba(242, 230, 216, 0.1); }
-.nyai-domain-level--weak { color: var(--nyai-text-dim); background: rgba(203, 180, 159, 0.1); }
+.nyai-domain-level--strong { color: var(--nyai-accent, #c9a227); background: var(--nyai-accent-soft, color-mix(in srgb, var(--cd-neo-moon-gold) 16%, transparent)); }
+.nyai-domain-level--mid { color: var(--nyai-text); background: color-mix(in srgb, var(--cd-neo-moon-ink) 10%, transparent); }
+.nyai-domain-level--weak { color: var(--nyai-text-dim); background: color-mix(in srgb, var(--cd-neo-moon-lavender) 10%, transparent); }
 
 .nyai-domain-bar {
   height: 5px;
   border-radius: 999px;
-  background: rgba(242, 230, 216, 0.1);
+  background: color-mix(in srgb, var(--cd-neo-moon-ink) 10%, transparent);
   overflow: hidden;
 }
 .nyai-domain-bar i {
@@ -1379,8 +1379,8 @@ const NYAI_SEASON_CSS = `
   border-radius: 999px;
 }
 .nyai-domain-bar--strong i { width: 100%; background: var(--nyai-accent, #c9a227); }
-.nyai-domain-bar--mid i { width: 60%; background: rgba(242, 230, 216, 0.42); }
-.nyai-domain-bar--weak i { width: 32%; background: rgba(203, 180, 159, 0.4); }
+.nyai-domain-bar--mid i { width: 60%; background: color-mix(in srgb, var(--cd-neo-moon-ink) 42%, transparent); }
+.nyai-domain-bar--weak i { width: 32%; background: color-mix(in srgb, var(--cd-neo-moon-lavender) 40%, transparent); }
 
 .nyai-domain-basis {
   margin: 0;
@@ -1431,7 +1431,7 @@ const NYAI_SEASON_CSS = `
   border: 1px solid var(--nyai-gold-hair);
   border-radius: var(--nyai-radius-md, 16px);
   padding: 14px;
-  background: rgba(16, 6, 9, 0.62);
+  background: color-mix(in srgb, var(--cd-neo-moon-paper) 62%, transparent);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1447,7 +1447,7 @@ const NYAI_SEASON_CSS = `
   grid-column: span 1;
   border-radius: var(--nyai-radius-md, 16px);
   border: 1px solid var(--nyai-gold-hair);
-  background: rgba(242, 230, 216, .04);
+  background: color-mix(in srgb, var(--cd-neo-moon-ink) 4%, transparent);
 }
 
 .nyai-letter-card[open] {
@@ -1521,7 +1521,7 @@ const NYAI_SEASON_CSS = `
   padding: 10px 12px;
   border-radius: 12px;
   border: 1px solid var(--nyai-gold-hair);
-  background: rgba(42, 16, 24, 0.5);
+  background: color-mix(in srgb, var(--cd-neo-moon-sheet) 50%, transparent);
   color: inherit;
   cursor: pointer;
   font-size: 13px;
@@ -1550,8 +1550,8 @@ const NYAI_READING_ROOM_CSS = `
   isolation: isolate;
   min-height: 318px;
   overflow: hidden;
-  border-color: rgba(227, 196, 106, .34);
-  background: #15080c;
+  border-color: color-mix(in srgb, var(--cd-neo-moon-champagne) 34%, transparent);
+  background: var(--cd-neo-moon-deep);
   box-shadow: 0 22px 56px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 240, 202, .1);
 }
 
@@ -1561,7 +1561,7 @@ const NYAI_READING_ROOM_CSS = `
   z-index: 0;
   pointer-events: none;
   background:
-    linear-gradient(90deg, rgba(21, 8, 12, .98) 0%, rgba(21, 8, 12, .84) 46%, rgba(21, 8, 12, .16) 100%),
+    linear-gradient(90deg, color-mix(in srgb, var(--cd-neo-moon-paper) 98%, transparent) 0%, color-mix(in srgb, var(--cd-neo-moon-paper) 84%, transparent) 46%, color-mix(in srgb, var(--cd-neo-moon-paper) 16%, transparent) 100%),
     url('/fuctionassets/new-year-almanac-v1.webp') center / cover no-repeat;
 }
 
@@ -1579,33 +1579,33 @@ const NYAI_READING_ROOM_CSS = `
 }
 .nyai-page .nyai-intro-copy { max-width: 56ch; align-self: center; order: -1; }
 .nyai-page .nyai-intro-copy h2 { text-wrap: balance; word-break: keep-all; }
-.nyai-page .nyai-intro .nyai-eyebrow { color: #e9c983; letter-spacing: .14em; }
-.nyai-page .nyai-intro h1 { color: #fff3db; font-size: clamp(2rem, 4vw, 3.4rem); letter-spacing: -.02em; }
+.nyai-page .nyai-intro .nyai-eyebrow { color: var(--cd-neo-moon-gold); font-size: 12px; letter-spacing: .14em; }
+.nyai-page .nyai-intro h1 { color: var(--cd-neo-moon-ink); font-size: clamp(2rem, 4vw, 3.4rem); letter-spacing: -.02em; }
 .nyai-page .nyai-intro .nyai-consult-card {
   /* stretch면 소개 글 높이(645px)까지 늘어나 줄 아래 250px가 빈 판으로 남았다. */
   align-self: center;
-  background: rgba(17, 8, 12, .76);
-  border-color: rgba(227, 196, 106, .25);
+  background: color-mix(in srgb, var(--cd-neo-moon-paper) 76%, transparent);
+  border-color: color-mix(in srgb, var(--cd-neo-moon-champagne) 25%, transparent);
   backdrop-filter: blur(10px);
 }
 .nyai-page .nyai-workspace { align-items: start; }
 .nyai-page :is(.nyai-form, .nyai-chat) {
-  border-color: rgba(227, 196, 106, .24);
+  border-color: color-mix(in srgb, var(--cd-neo-moon-champagne) 24%, transparent);
   box-shadow: 0 18px 42px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 240, 202, .08);
 }
 .nyai-page .nyai-primary {
   min-height: 52px;
   border-radius: 14px;
-  background: #e4c274;
-  color: #24120e;
-  box-shadow: 0 12px 28px rgba(201, 162, 39, .18);
+  background: var(--cd-neo-moon-champagne);
+  color: var(--cd-neo-moon-paper);
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--cd-neo-moon-gold) 18%, transparent);
 }
-.nyai-page .nyai-primary:hover { background: #f2d68e; transform: translateY(-1px); }
+.nyai-page .nyai-primary:hover { background: var(--cd-neo-moon-gold); transform: translateY(-1px); }
 .nyai-page .nyai-category-chip.is-active,
-.nyai-page .nyai-year-chip.is-active { border-color: rgba(242, 214, 142, .72); background: rgba(227, 196, 106, .14); }
+.nyai-page .nyai-year-chip.is-active { border-color: color-mix(in srgb, var(--cd-neo-moon-champagne) 72%, transparent); background: color-mix(in srgb, var(--cd-neo-moon-champagne) 14%, transparent); }
 .nyai-page .nyai-message,
 .nyai-page .nyai-month-calendar,
-.nyai-page .nyai-report-details { border-color: rgba(227, 196, 106, .22); background-color: rgba(17, 8, 12, .68); }
+.nyai-page .nyai-report-details { border-color: color-mix(in srgb, var(--cd-neo-moon-champagne) 22%, transparent); background-color: color-mix(in srgb, var(--cd-neo-moon-paper) 68%, transparent); }
 @media (max-width: 860px) {
   /* 한 열에서는 상담 대상자 요약이 바로 아래 폼과 같은 값을 "아직 비어 있습니다"로 먼저 보여 제목을 386px 밀어냈다.
      요약은 두 열(데스크톱)에서만 둔다. */
@@ -1616,7 +1616,7 @@ const NYAI_READING_ROOM_CSS = `
      .86은 그림이 거의 안 보여 답답했다. .78에서도 본문이 가장 밝은 배경 픽셀 대비 5.2:1이다(2026-10-31 360·390·768 실측). */
   .nyai-page .nyai-intro-art {
     background:
-      linear-gradient(rgba(21, 8, 12, .78), rgba(21, 8, 12, .78)),
+      linear-gradient(color-mix(in srgb, var(--cd-neo-moon-paper) 78%, transparent), color-mix(in srgb, var(--cd-neo-moon-paper) 78%, transparent)),
       url('/fuctionassets/new-year-almanac-v1-960.webp') 68% center / cover no-repeat;
   }
 }
@@ -2337,7 +2337,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
       await exportResultPdf({
         captureTargets: [".nyai-messages [data-pdf-section]"],
         fileName: `신년운세_${safeName}_${form.targetYear}.pdf`,
-        backgroundColor: "#170b0f",
+        backgroundColor: "#13102a",
         cover: {
           theme: "newYear",
           title: pdfTitle,
@@ -2743,21 +2743,21 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
       <style>{NYAI_READING_ROOM_CSS}</style>
       <style>{`
         .nyai-page {
-          /* 오리엔탈 하이엔드 팔레트 — 칠흑·딥 버건디 베이스에 앤틱 골드와 옥색.
+          /* 네오 달빛 팔레트(2026-12-16) — styles/theme-tokens.css 의 --cd-neo-moon-* 만 읽는다. 상세 화면과 같은 색이다.
              세운 오행 액센트(--nyai-accent)는 월별 캘린더 안에서만 소비한다. */
-          --nyai-ink-0: #100609;
-          --nyai-ink-1: #1c0c12;
-          --nyai-ink-2: #2a1018;
-          --nyai-gold: #c9a227;
-          --nyai-gold-bright: #e3c46a;
-          --nyai-gold-dim: rgba(201, 162, 39, .34);
-          --nyai-gold-hair: rgba(201, 162, 39, .2);
-          --nyai-gold-veil: rgba(201, 162, 39, .1);
+          --nyai-ink-0: var(--cd-neo-moon-paper);
+          --nyai-ink-1: var(--cd-neo-moon-deep);
+          --nyai-ink-2: var(--cd-neo-moon-sheet);
+          --nyai-gold: var(--cd-neo-moon-gold);
+          --nyai-gold-bright: var(--cd-neo-moon-champagne);
+          --nyai-gold-dim: var(--cd-neo-moon-line);
+          --nyai-gold-hair: color-mix(in srgb, var(--cd-neo-moon-lavender) 20%, transparent);
+          --nyai-gold-veil: color-mix(in srgb, var(--cd-neo-moon-lavender) 10%, transparent);
           --nyai-jade: #4a8f7b;
           --nyai-jade-bright: #6fb79f;
           --nyai-jade-veil: rgba(74, 143, 123, .14);
-          --nyai-text: #f2e6d8;
-          --nyai-text-dim: #cbb49f;
+          --nyai-text: var(--cd-neo-moon-ink);
+          --nyai-text-dim: color-mix(in srgb, var(--cd-neo-moon-ink) 80%, var(--cd-neo-moon-paper));
           --nyai-danger: #e08a8a;
           --nyai-radius-md: 16px;
           --nyai-radius-pill: 999px;
@@ -2773,10 +2773,10 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           padding: clamp(18px, 3vw, 42px);
           color: var(--nyai-text);
           background:
-            radial-gradient(circle at 14% 10%, rgba(201, 162, 39, .16), transparent 30%),
-            radial-gradient(circle at 86% 12%, rgba(96, 20, 38, .42), transparent 36%),
+            radial-gradient(circle at 14% 10%, color-mix(in srgb, var(--cd-neo-moon-gold) 16%, transparent), transparent 30%),
+            radial-gradient(circle at 86% 12%, color-mix(in srgb, var(--cd-neo-moon-lavender) 14%, transparent), transparent 36%),
             radial-gradient(circle at 74% 88%, rgba(74, 143, 123, .12), transparent 34%),
-            linear-gradient(150deg, var(--nyai-ink-0) 0%, var(--nyai-ink-2) 34%, var(--nyai-ink-1) 66%, #0a0507 100%);
+            linear-gradient(150deg, var(--nyai-ink-0) 0%, var(--nyai-ink-2) 34%, var(--nyai-ink-1) 66%, var(--nyai-ink-0) 100%);
           font-family: var(--font-body, CodeDestinyBody), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
           line-height: 1.78;
           position: relative;
@@ -2791,9 +2791,9 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           pointer-events: none;
           opacity: .16;
           background:
-            linear-gradient(90deg, rgba(201, 162, 39, .1) 1px, transparent 1px),
-            linear-gradient(0deg, rgba(201, 162, 39, .07) 1px, transparent 1px),
-            radial-gradient(circle at 30% 20%, rgba(201, 162, 39, .26) 0 1px, transparent 2px);
+            linear-gradient(90deg, color-mix(in srgb, var(--cd-neo-moon-gold) 10%, transparent) 1px, transparent 1px),
+            linear-gradient(0deg, color-mix(in srgb, var(--cd-neo-moon-gold) 7%, transparent) 1px, transparent 1px),
+            radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--cd-neo-moon-gold) 26%, transparent) 0 1px, transparent 2px);
           background-size: 46px 46px, 46px 46px, 104px 104px;
           mix-blend-mode: soft-light;
         }
@@ -2802,7 +2802,8 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
         .nyai-page h2,
         .nyai-page h3 {
           font-family: var(--nyai-serif);
-          font-weight: 700;
+          /* 주아는 400 한 굵기뿐이라 700 은 가짜 굵기로 번진다. */
+          font-weight: 400;
           word-break: keep-all;
           overflow-wrap: anywhere;
         }
@@ -2811,10 +2812,10 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           border: 1px solid var(--nyai-gold-hair);
           border-radius: var(--nyai-radius-md);
           background:
-            linear-gradient(180deg, rgba(201, 162, 39, .07), rgba(28, 12, 18, .82)),
-            repeating-linear-gradient(135deg, rgba(242, 230, 216, .022) 0 1px, transparent 1px 13px),
-            rgba(16, 6, 9, .9);
-          box-shadow: 0 18px 44px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(227, 196, 106, .12);
+            linear-gradient(180deg, color-mix(in srgb, var(--cd-neo-moon-gold) 7%, transparent), color-mix(in srgb, var(--cd-neo-moon-deep) 82%, transparent)),
+            repeating-linear-gradient(135deg, color-mix(in srgb, var(--cd-neo-moon-ink) 2.2%, transparent) 0 1px, transparent 1px 13px),
+            color-mix(in srgb, var(--cd-neo-moon-paper) 90%, transparent);
+          box-shadow: 0 18px 44px rgba(0, 0, 0, .42), inset 0 1px 0 color-mix(in srgb, var(--cd-neo-moon-champagne) 12%, transparent);
           backdrop-filter: blur(16px);
         }
 
@@ -2849,8 +2850,8 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           border: 1px solid var(--nyai-gold-hair);
           border-radius: var(--nyai-radius-md);
           background:
-            linear-gradient(180deg, rgba(201, 162, 39, .07), rgba(16, 6, 9, .5)),
-            rgba(28, 12, 18, .7);
+            linear-gradient(180deg, color-mix(in srgb, var(--cd-neo-moon-gold) 7%, transparent), color-mix(in srgb, var(--cd-neo-moon-paper) 50%, transparent)),
+            color-mix(in srgb, var(--cd-neo-moon-deep) 70%, transparent);
           overflow: hidden;
         }
 
@@ -2908,7 +2909,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           padding: 14px 16px;
           border: 1px solid var(--nyai-gold-hair);
           border-radius: var(--nyai-radius-md);
-          background: rgba(16, 6, 9, .55);
+          background: color-mix(in srgb, var(--cd-neo-moon-paper) 55%, transparent);
         }
 
         .nyai-toc ol {
@@ -2992,10 +2993,10 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
         .nyai-report-card--lead {
           border-color: var(--nyai-gold-dim);
           background:
-            radial-gradient(circle at 12% 0%, rgba(227, 196, 106, .16), transparent 46%),
-            linear-gradient(180deg, rgba(201, 162, 39, .1), rgba(16, 6, 9, .5)),
-            rgba(36, 14, 22, .8);
-          box-shadow: 0 0 0 1px rgba(227, 196, 106, .1), 0 14px 34px rgba(0, 0, 0, .28);
+            radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--cd-neo-moon-champagne) 16%, transparent), transparent 46%),
+            linear-gradient(180deg, color-mix(in srgb, var(--cd-neo-moon-gold) 10%, transparent), color-mix(in srgb, var(--cd-neo-moon-paper) 50%, transparent)),
+            color-mix(in srgb, var(--cd-neo-moon-sheet) 80%, transparent);
+          box-shadow: 0 0 0 1px color-mix(in srgb, var(--cd-neo-moon-champagne) 10%, transparent), 0 14px 34px rgba(0, 0, 0, .28);
         }
 
         .nyai-report-card--lead .nyai-report-heading strong {
@@ -3056,8 +3057,8 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           top: -54px;
           border-radius: 50%;
           background:
-            radial-gradient(circle, rgba(201, 162, 39, .34) 0 2px, transparent 3px),
-            conic-gradient(from 20deg, transparent 0 18deg, rgba(201, 162, 39, .16) 18deg 24deg, transparent 24deg 48deg);
+            radial-gradient(circle, color-mix(in srgb, var(--cd-neo-moon-gold) 34%, transparent) 0 2px, transparent 3px),
+            conic-gradient(from 20deg, transparent 0 18deg, color-mix(in srgb, var(--cd-neo-moon-gold) 16%, transparent) 18deg 24deg, transparent 24deg 48deg);
           background-size: 24px 24px, 100% 100%;
           opacity: .62;
         }
@@ -3070,7 +3071,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           bottom: 28px;
           border: 1px solid var(--nyai-gold-dim);
           border-radius: 50%;
-          box-shadow: inset 0 0 0 12px rgba(201, 162, 39, .04);
+          box-shadow: inset 0 0 0 12px color-mix(in srgb, var(--cd-neo-moon-gold) 4%, transparent);
           animation: nyaiSpin 16s linear infinite;
           pointer-events: none;
         }
@@ -3098,7 +3099,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
         }
 
         .nyai-eyebrow {
-          font-size: 11px;
+          font-size: 12px;
           font-weight: 800;
           letter-spacing: .08em;
           color: var(--nyai-text-dim);
@@ -3115,7 +3116,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           padding: 18px;
           border: 1px solid var(--nyai-gold-hair);
           border-radius: var(--nyai-radius-md, 16px);
-          background: rgba(42, 16, 24, .42);
+          background: color-mix(in srgb, var(--cd-neo-moon-sheet) 42%, transparent);
         }
 
         .nyai-consult-year span {
@@ -3151,7 +3152,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           padding: 8px 10px;
           border: 1px solid var(--nyai-gold-hair);
           border-radius: 8px;
-          background: rgba(242, 230, 216, .05);
+          background: color-mix(in srgb, var(--cd-neo-moon-ink) 5%, transparent);
           color: var(--nyai-text);
           font-size: 13px;
           font-weight: 800;
@@ -3330,7 +3331,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           width: 100%;
           border: 1px solid var(--nyai-gold-hair);
           border-radius: 8px;
-          background: rgba(242, 230, 216, .06);
+          background: color-mix(in srgb, var(--cd-neo-moon-ink) 6%, transparent);
           color: var(--nyai-text);
           font: inherit;
           outline: none;
@@ -3340,7 +3341,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
         .nyai-form select:focus,
         .nyai-form textarea:focus {
           border-color: var(--nyai-gold);
-          box-shadow: 0 0 0 3px rgba(201, 162, 39, .18);
+          box-shadow: 0 0 0 3px color-mix(in srgb, var(--cd-neo-moon-gold) 18%, transparent);
         }
 
         .nyai-form input,
@@ -3400,7 +3401,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           padding: 12px;
           border: 1px solid var(--nyai-gold-hair);
           border-radius: 8px;
-          background: rgba(16, 6, 9, .4);
+          background: color-mix(in srgb, var(--cd-neo-moon-paper) 40%, transparent);
         }
 
         .nyai-focus-head {
@@ -3431,7 +3432,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           padding: 0 12px;
           border: 1px solid var(--nyai-gold-hair);
           border-radius: var(--nyai-radius-pill);
-          background: rgba(242, 230, 216, .04);
+          background: color-mix(in srgb, var(--cd-neo-moon-ink) 4%, transparent);
           color: var(--nyai-text-dim);
           font: inherit;
           font-size: 13px;
@@ -3446,8 +3447,8 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           width: 22px;
           height: 22px;
           border-radius: 50%;
-          background: radial-gradient(circle at 32% 24%, #e8d29a, var(--nyai-gold) 58%, #6d5512);
-          color: #180a0d;
+          background: radial-gradient(circle at 32% 24%, var(--cd-neo-moon-champagne), var(--nyai-gold) 58%, color-mix(in srgb, var(--cd-neo-moon-gold) 60%, var(--cd-neo-moon-paper));
+          color: var(--cd-neo-moon-paper);
           font-family: var(--nyai-serif);
           font-size: 12px;
           font-weight: 900;
@@ -3455,10 +3456,10 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
 
         .nyai-category-chip.is-active {
           border-color: var(--nyai-gold);
-          background: rgba(201, 162, 39, .2);
+          background: color-mix(in srgb, var(--cd-neo-moon-gold) 20%, transparent);
           color: var(--nyai-text);
           font-weight: 900;
-          box-shadow: 0 0 0 3px rgba(201, 162, 39, .14), 0 0 18px rgba(201, 162, 39, .18);
+          box-shadow: 0 0 0 3px color-mix(in srgb, var(--cd-neo-moon-gold) 14%, transparent), 0 0 18px color-mix(in srgb, var(--cd-neo-moon-gold) 18%, transparent);
         }
 
         .nyai-question-card {
@@ -3571,8 +3572,8 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           min-height: 48px;
           border: 0;
           border-radius: var(--nyai-radius-pill);
-          color: #1a0c05;
-          background: linear-gradient(135deg, #e8d29a, var(--nyai-gold) 52%, #d9b545);
+          color: var(--cd-neo-moon-paper);
+          background: linear-gradient(135deg, var(--cd-neo-moon-champagne), var(--nyai-gold));
           font-weight: 800;
           cursor: pointer;
           box-shadow: 0 10px 24px rgba(0, 0, 0, .38);
@@ -3581,7 +3582,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
 
         .nyai-primary:hover:not(:disabled),
         .nyai-primary:focus-visible:not(:disabled) {
-          box-shadow: 0 0 0 3px rgba(201, 162, 39, .3), 0 12px 28px rgba(0, 0, 0, .45);
+          box-shadow: 0 0 0 3px color-mix(in srgb, var(--cd-neo-moon-gold) 30%, transparent), 0 12px 28px rgba(0, 0, 0, .45);
         }
 
         .nyai-primary {
@@ -3656,7 +3657,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           border: 1px solid rgba(74, 143, 123, .34);
           border-radius: var(--nyai-radius-md);
           background:
-            linear-gradient(180deg, rgba(74, 143, 123, .12), rgba(16, 6, 9, .5)),
+            linear-gradient(180deg, rgba(74, 143, 123, .12), color-mix(in srgb, var(--cd-neo-moon-paper) 50%, transparent)),
             rgba(22, 34, 31, .5);
           color: var(--nyai-text);
           line-height: 1.7;
@@ -3700,7 +3701,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           place-items: center;
           border: 1px solid var(--nyai-gold-hair);
           border-radius: 8px;
-          background: rgba(242, 230, 216, .05);
+          background: color-mix(in srgb, var(--cd-neo-moon-ink) 5%, transparent);
         }
 
         .nyai-pillar span,
@@ -3725,7 +3726,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
         .nyai-saju-facts span {
           padding: 5px 8px;
           border-radius: 8px;
-          background: rgba(242, 230, 216, .06);
+          background: color-mix(in srgb, var(--cd-neo-moon-ink) 6%, transparent);
         }
 
         .nyai-saju-reading {
@@ -3757,13 +3758,13 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
 
         .nyai-message--assistant {
           align-self: flex-start;
-          background: rgba(242, 230, 216, .05);
+          background: color-mix(in srgb, var(--cd-neo-moon-ink) 5%, transparent);
           border: 1px solid var(--nyai-gold-hair);
         }
 
         .nyai-message--user {
           align-self: flex-end;
-          background: rgba(42, 16, 24, .5);
+          background: color-mix(in srgb, var(--cd-neo-moon-sheet) 50%, transparent);
           border: 1px solid var(--nyai-gold-hair);
         }
 
@@ -3777,8 +3778,8 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           border: 1px solid var(--nyai-gold-hair);
           border-radius: var(--nyai-radius-md);
           background:
-            linear-gradient(180deg, rgba(201, 162, 39, .06), rgba(16, 6, 9, .4)),
-            rgba(42, 16, 24, .4);
+            linear-gradient(180deg, color-mix(in srgb, var(--cd-neo-moon-gold) 6%, transparent), color-mix(in srgb, var(--cd-neo-moon-paper) 40%, transparent)),
+            color-mix(in srgb, var(--cd-neo-moon-sheet) 40%, transparent);
         }
 
         .nyai-result-section h3 {

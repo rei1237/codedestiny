@@ -1,11 +1,12 @@
+/* 인생의 책 시작 화면: 상세 화면과 같은 윤달 달빛 팔레트(styles/theme-tokens.css). */
 .bookPage {
-  --pe-ink: #f6ecd7;
-  --pe-muted: #d3c7aa;
-  --pe-line: #536656;
-  --pe-accent: #eddbaf;
-  --pe-accent-ink: #20362a;
+  --pe-ink: var(--cd-yun-moon-ink);
+  --pe-muted: var(--cd-yun-moon-muted);
+  --pe-line: var(--cd-yun-moon-line);
+  --pe-accent: var(--cd-yun-moon-periwinkle);
+  --pe-accent-ink: var(--cd-yun-moon-paper);
   min-height: 100vh;
-  background: #152721;
+  background: var(--cd-yun-moon-paper);
   color: var(--pe-ink);
   font-family: var(--font-body);
 }
@@ -128,7 +129,7 @@
 .start:disabled { cursor: wait; opacity: .65; }
 .start:focus-visible { outline: 2px solid var(--pe-ink); outline-offset: 5px; }
 .price { color: var(--pe-muted); font-size: 14px; line-height: 1.8; }
-.bookPage::selection { background: #eddbaf; color: #20362a; }
+.bookPage::selection { background: var(--pe-accent); color: var(--pe-accent-ink); }
 .formLayout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); gap: 32px; align-items: start; }
 .preparation { border-top: 1px solid var(--pe-line); padding-top: 24px; }
 .preparation h2 { font-family: var(--font-serif); font-size: 24px; line-height: 1.6; }
@@ -136,7 +137,7 @@
 .preparation dl div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--pe-line); font-size: 14px; line-height: 1.7; }
 .preparation dt { color: var(--pe-muted); }
 .preparation dd { margin: 0; overflow-wrap: anywhere; }
-.bookForm { scroll-margin-top: 88px; border: 1px solid var(--pe-line); border-radius: 6px; background: #20362a; padding: 24px; }
+.bookForm { scroll-margin-top: 88px; border: 1px solid var(--pe-line); border-radius: 6px; background: var(--cd-yun-moon-sheet); padding: 24px; }
 /* 좁은 2열 카드·안내 칩에서 "중/심의", "있/습니다"처럼 낱말이 갈라졌다. 안쪽 글자에 어절 단위 줄바꿈을 물려준다. */
 .bookForm, .preparation { word-break: keep-all; overflow-wrap: break-word; }
 @media (max-width: 700px) {
