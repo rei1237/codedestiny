@@ -90,3 +90,12 @@ test('a repeated line takes the next wording, and a new screen starts counting a
   assert.equal(applyReadingCopy('x', line + line + '<h3>새 화면</h3>' + line, rules), line + '<p>이번에는 숲길을 걸으며 숨을 고르세요.</p><h3>새 화면</h3>' + line);
   assert.deepEqual(applyReadingCopy('x', { a: line, list: [line] }, rules), { a: line, list: [line] });
 });
+
+test('a particle baked into a template follows the word before it, and a dropped first sentence keeps the gap after its label', () => {
+  const copy = (text) => applyReadingCopy('vedic_basic_reading', [text])[0];
+  assert.equal(copy('Raja Yoga: 수성와 금성의 결합'), 'Raja Yoga: 수성과 금성의 결합');
+  assert.equal(copy('수성의 요가 포인트는 라후과 이어집니다.'), '수성의 요가 포인트는 라후와 이어집니다.');
+  assert.equal(copy('는 당신의 사회적 사명을 상징합니다. 자아과 아버지의 카르마를 세상에 펼칠 때'), '은 당신의 사회적 사명을 상징합니다. 자아와 아버지의 카르마를 세상에 펼칠 때');
+  const line = '오늘은 물가를 걸으며 마음을 가라앉히세요.';
+  assert.equal(applyReadingCopy('x', `<p>${line}</p><b>코칭:</b> ${line} 숲길도 좋습니다.`, {}), `<p>${line}</p><b>코칭:</b> 숲길도 좋습니다.`);
+});

@@ -99,8 +99,8 @@ function createRewriter(rules) {
       seen.add(key);
     }
     if (!done.some((part) => part.drop)) return done.map((part) => part.text + part.sep).join("");
-    const tail = /\s*$/.exec(raw)[0];
-    return done.filter((part) => !part.drop).map((part) => part.text + part.sep).join("").trimEnd() + tail;
+    const [, head, tail] = /^(\s*)[\s\S]*?(\s*)$/.exec(raw);
+    return head + done.filter((part) => !part.drop).map((part) => part.text + part.sep).join("").trim() + tail;
   };
 }
 

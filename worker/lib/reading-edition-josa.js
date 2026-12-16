@@ -3,6 +3,12 @@ const READING = Object.freeze({ 甲: "갑", 乙: "을", 丙: "병", 丁: "정", 
 export const closed = (word) => { const last = READING[word.at(-1)] || word.at(-1); return (last.charCodeAt(0) - 0xac00) % 28 > 0; };
 export const josa = (word, withJong, without) => `${word}${closed(word) ? withJong : without}`;
 
+const PAIRS = [["은", "는"], ["이", "가"], ["을", "를"], ["과", "와"]];
+/** 앞말의 받침에 맞게 조사를 고쳐 붙인다. refit("토성", "는") → "토성은" */
+export const refit = (word, particle) => josa(word, ...PAIRS.find((pair) => pair.includes(particle)));
+/** 값이 들어가는 자리 뒤에 하나로 박혀 있는 조사("토성는")를 맞추는 규칙. tail 은 조사 바로 뒤에 오는 글(정규식)이다. */
+export const fitJosa = (...tails) => [new RegExp(`(\\S)(은|는|이|가|을|를|과|와)(?=${tails.join("|")})`, "g"), (all, last, particle) => refit(last, particle)];
+
 // "…하는 편입니다"는 "…합니다"로, "…하는 편이 좋습니다"는 "…하세요"로 말한다. 받침 있는 어간의 권유(걷는 편이)는 활용이 갈려 그대로 둔다.
 export const FIRM = Object.freeze([
   [/려는 편입니다(?=\.)/g, "려 합니다"],
