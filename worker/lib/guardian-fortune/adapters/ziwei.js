@@ -4,19 +4,19 @@ import { calculateZiweiConsumerChart } from "../../ziwei-consumer-chart.js";
 import { arrayText, nonEmptyText, text } from "../../guardian-fortune-adapter-utils.js";
 import { authorityMetadata } from "../../../../lib/korean-calendar/index.js";
 
-const TOPIC_PALACE_ALIASES = {
-  daily: ["명궁", "命宮"],
-  love: ["부처궁", "夫妻", "배우자"],
-  money_work: ["재백궁", "財帛", "관록궁", "官祿"],
-  relationship: ["명궁", "命宮", "부처궁", "夫妻"],
-  mind: ["복덕궁", "福德", "명궁", "命宮"],
-  decision: ["명궁", "命宮", "관록궁", "官祿"],
-};
+// 주제마다 읽을 궁 하나. 이름은 엔진(ziwei-ai-chart.js PALACE_NAMES)이 쓰는 12궁 이름과 글자까지 같아야 한다.
+export const TOPIC_PALACES = Object.freeze({
+  daily: "명궁",
+  love: "부부궁",
+  money_work: "재백궁",
+  relationship: "명궁",
+  mind: "복덕궁",
+  decision: "명궁",
+});
 
 function findTopicPalace(palaces, topic) {
   if (!Array.isArray(palaces) || palaces.length === 0) return null;
-  const aliases = TOPIC_PALACE_ALIASES[topic] || TOPIC_PALACE_ALIASES.daily;
-  return palaces.find((palace) => aliases.some((alias) => String(palace?.name || "").includes(alias))) || palaces[0];
+  return palaces.find((palace) => palace?.name === (TOPIC_PALACES[topic] || TOPIC_PALACES.daily)) || palaces[0];
 }
 
 function palaceSummary(palace) {
