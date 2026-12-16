@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-16
-next: "1 main PR CI 복구 확인(나침반 타입 오류) → 2 화면 잔여 결함"
+next: "2 화면 잔여 결함 (1 나침반 타입 오류는 상담 개편 세션 소유, 확인만)"
 ---
 
 # 화면 리디자인 잔여 마무리 (2026-12-16)
@@ -46,10 +46,10 @@ next: "1 main PR CI 복구 확인(나침반 타입 오류) → 2 화면 잔여 �
 
 ## 단계
 
-- [ ] **1 main PR CI 복구**
+- [ ] **1 main PR CI 복구 — 확인만 한다.** 상담 개편의 새 세션이 고친다(`docs/handoff/consultation-voice-resume-2026-12-16.md` 1단계, 2026-12-16 그 세션이 알려 옴). 여기서는 고치지 않는다. 기다리지 말고 2단계를 진행하되, push 전에 origin/main에 수정이 들어왔는지 본다.
   - 실패 위치: Critical checks → `Verify Toss miniapp and offline platform contracts` → `code-destiny-toss` 빌드의 `tsc --noEmit`.
   - 오류: TS7053(문자열로 간지 표를 인덱싱). `app/destiny-compass/_engine/sajuReading.ts` 115·116·142·143·163·178·179·215·217·219행, `app/destiny-compass/_lib/compass-consult.ts` 67행.
-  - 원인 커밋은 다른 세션의 `935a70f2b1`이다. 이미 고쳤는지, 고치는 중인지 먼저 확인한다. 아니면 표나 인덱스의 타입만 바로잡고 계산과 문구는 바꾸지 않는다.
+  - 원인 커밋은 다른 세션의 `935a70f2b1`이다. 소유 세션이 고친다.
   - 완료 기준: 토스 빌드의 타입 검사 통과, push 후 PR CI 녹색.
 - [ ] **2 화면 잔여 결함** (1차 묶음에서 발견. 항목마다 재현부터 한다)
   - [ ] `/ggulggul/` 1440 푸터 사업자 정보 대비 2.2~3.3:1
