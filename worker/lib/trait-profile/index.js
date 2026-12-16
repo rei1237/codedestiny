@@ -8,6 +8,8 @@
 import { traitProfileV2On } from '../engine-rollout.js';
 import { findTraitInText, leadFacts, traitProfilePromptLines } from './frame.js';
 import { buildSajuTraitProfileV2 } from './saju-profile.js';
+import { buildWesternTraitProfileV2 } from './western-profile.js';
+import { buildZiweiTraitProfileV2 } from './ziwei-profile.js';
 import { buildSajuTraitProfile, checkTraitFirstSection, sajuTraitProfilePromptLines, softenTraitDoubleHedges, TRAIT_FIRST_META } from './saju.js';
 
 export const TRAIT_FIRST_SAJU_FLAG = 'TRAIT_FIRST_SAJU';
@@ -38,6 +40,11 @@ export function sajuTraitProfileV2(chart) {
   const pillars = chart.pillars || Object.fromEntries(['year', 'month', 'day', 'hour'].map((pos) => [pos, chart[`${pos}Pillar`]]));
   return buildSajuTraitProfileV2({ pillars, authority: chart.sajuAuthority || null, timeUnknown: chart.timeUnknown === true || chart.birthTimeUnknown === true || chart.calculationMeta?.timeUnknown === true });
 }
+
+/** 자미 명반(calculateZiweiAiChart 결과나 그 저장본)에서 2판 프로필을 만든다. 계산할 수 없으면 null. 아직 어떤 상품도 부르지 않는다. */
+export const ziweiTraitProfileV2 = (chart, options) => buildZiweiTraitProfileV2(chart, options);
+/** 출생 차트(toNatalReadingChart 모양)에서 서양 점성 2판 프로필을 만든다. 생시 미상은 정오 차트와 timeUnknown:true 를 준다. 아직 어떤 상품도 부르지 않는다. */
+export const westernTraitProfileV2 = (input) => buildWesternTraitProfileV2(input);
 
 /**
  * 성향 장 프롬프트에 덧붙일 근거 줄. traitFirst 가 'v1'·'v2' 가 아니면 [].
