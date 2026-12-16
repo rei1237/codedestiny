@@ -1058,12 +1058,12 @@
         "symbol": "../../lib/gemini-input-token-limit.mjs"
       },
       {
-        "line": 2307,
+        "line": 2308,
         "kind": "call",
         "symbol": "callGeminiText"
       },
       {
-        "line": 2461,
+        "line": 2462,
         "kind": "call",
         "symbol": "callGeminiText"
       }
@@ -1073,12 +1073,12 @@
     "file": "worker/routes/oracle.js",
     "matches": [
       {
-        "line": 2,
+        "line": 3,
         "kind": "import-or-injected-call",
         "symbol": "../lib/gemini.js"
       },
       {
-        "line": 137,
+        "line": 162,
         "kind": "call",
         "symbol": "callGeminiText"
       }

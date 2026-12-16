@@ -1,3 +1,4 @@
+import geomancyEngine from "../../js/services/geomancy-chart.js";
 import { appendLifeEditorial } from "../lib/consultation-life-editorial.js";
 import { callGeminiText } from "../lib/gemini.js";
 import { getAmbientAiLocale } from "../lib/ai-locale-context.js";
@@ -23,8 +24,11 @@ function normalizeTheme(value) {
   return theme === "sultan" ? "sultan" : "alchemist";
 }
 
+const isFigure = (rows) => Array.isArray(rows) && rows.length === 4 && rows.every((value) => value === 0 || value === 1);
+
 function normalizeCard(raw, fallbackRole) {
   const card = raw && typeof raw === "object" ? raw : {};
+  const rows = card.rows;
   return {
     role: clean(card.role) || fallbackRole,
     english: limitText(card.english || card.en, 80),
@@ -33,6 +37,7 @@ function normalizeCard(raw, fallbackRole) {
     element: limitText(card.element || card.elem, 40),
     meaning: limitText(card.meaning || card.message, 2000),
     advice: limitText(card.advice || card.action, 1200),
+    ...(isFigure(rows) ? { rows: [...rows] } : {}),
   };
 }
 
@@ -82,7 +87,7 @@ function buildGeomancyPrompt({ question, theme, cause, flow, judge, locale }) {
     "질문:",
     question,
     "카드 데이터(JSON):",
-    JSON.stringify({ cause, flow, judge }),
+    JSON.stringify({ cause, flow, judge }, (key, value) => (key === "rows" ? undefined : value)),
   ].join("\n\n");
 }
 
@@ -92,14 +97,34 @@ const ORACLE_SECTIONS = [
   ["timing", "7일·21일·40일 실천 계획: 예언이 아닌 점검 시점"],
   ["actionTip", "생활에 적용할 구체적인 행동과 점검 방법"], ["advice", "전체 해석을 연결한 성찰과 마무리"],
 ];
+// 브라우저가 보낸 원자료(16행 점수나 어머니 형상 넷)로 증인과 판관을 다시 낸다.
+// 원자료가 없는 요청은 두 증인의 이름으로 판관을 더하고, 그것도 없으면 requestId 로 16행을 정한다. 거부하지 않는다.
+function serverGeomancyChart(body) {
+  const counts = body.counts;
+  if (Array.isArray(counts) && counts.length === 16 && counts.every((count) => Number.isInteger(count) && count >= 0)) return geomancyEngine.fromCounts(counts);
+  const mothers = body.chart?.mothers;
+  if (Array.isArray(mothers) && mothers.length === 4 && mothers.every(isFigure)) return geomancyEngine.fromMothers(mothers);
+  const figureOf = (card) => Object.values(geomancyEngine.FIG).find((figure) => figure.en === clean(card?.english || card?.en));
+  const witnesses = [figureOf(body.cause || body.cards?.cause), figureOf(body.flow || body.cards?.flow)];
+  if (witnesses.every(Boolean)) return { witnesses: witnesses.map((figure) => figure.r), judge: geomancyEngine.addFigures(witnesses[0].r, witnesses[1].r) };
+  let state = 2166136261;
+  for (const char of clean(body.requestId) || clean(body.question)) state = Math.imul(state ^ char.codePointAt(0), 16777619) >>> 0;
+  return geomancyEngine.fromCounts(Array.from({ length: 16 }, () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state >>> 24;
+  }));
+}
+
 function oracleInput(body) {
   const question = limitText(body.question, 500);
   if (question.length < 2) throw new HttpError(400, "질문을 2자 이상 입력해 주세요.");
   const judge = body.judge || body.cards?.judge;
-  if (!judge || !(judge.korean || judge.english || judge.ko || judge.en || judge.name)) throw new HttpError(422, "신탁 형상을 확인해 주세요.");
-  return { question, theme: normalizeTheme(body.theme), locale: toAiLocale(getAmbientAiLocale() || body.locale),
-    cause: normalizeCard(body.cause || body.cards?.cause || judge, "원인"),
-    flow: normalizeCard(body.flow || body.cards?.flow || judge, "흐름"), judge: normalizeCard(judge, "신탁") };
+  if (!body.counts && !body.chart?.mothers && !(judge && (judge.korean || judge.english || judge.ko || judge.en || judge.name))) throw new HttpError(422, "신탁 형상을 확인해 주세요.");
+  const theme = normalizeTheme(body.theme);
+  const chart = serverGeomancyChart(body);
+  const card = (figure, role) => normalizeCard(geomancyEngine.toOracleCardPayload(geomancyEngine.findFig(figure), theme, role), role);
+  return { question, theme, locale: toAiLocale(getAmbientAiLocale() || body.locale),
+    cause: card(chart.witnesses[0], "원인"), flow: card(chart.witnesses[1], "흐름"), judge: card(chart.judge, "신탁") };
 }
 
 // 앞 시도의 원문이 닫히지 않은 JSON이면 토큰 상한에서 끊긴 것이다. 그 부분의 재시도만 예산 2배(최대 32768)로 산다.
