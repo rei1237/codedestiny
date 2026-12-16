@@ -1,5 +1,7 @@
 import {calculateNatalSaju} from '../../lib/korean-calendar/natal.js';
 import {isFreeFortuneFeatureKey} from '../../lib/payment/free-fortune-policy.mjs';
+import {CURRENT_READING_EDITION} from '../../lib/consultation/reading-edition.mjs';
+import {readingInEdition} from '../lib/reading-edition-copy.js';
 import {buildAnimalDestinyReading} from '../lib/saju-section/animal-destiny.js';
 import {createAnimalDestinyRuntime} from '../lib/saju-section/runtime.generated.mjs';
 import {TossError} from './policy.js';
@@ -27,7 +29,8 @@ export function tossAnimalDestiny(body){
  const input=inputOf(body.input),partnerInput=body.partner===undefined?null:inputOf(body.partner);
  let mine,other;
  try{mine=chart(input);if(partnerInput)other=chart(partnerInput);}catch(error){if(error instanceof TossError)throw error;throw new TossError('INVALID_INPUT',400);}
- const reading=buildAnimalDestinyReading(mine.natalPillars,mine.timeUnknown);
+ // Toss never sells this reading, so every guest gets the same newest copy as the public web section.
+ const {animal:reading}=readingInEdition('animal-destiny-unlock',{animal:buildAnimalDestinyReading(mine.natalPillars,mine.timeUnknown)},CURRENT_READING_EDITION);
  const partner=other?{input:partnerInput,animalId:other.animal.id,animalData:other.animal,primaryStage:other.twelveStages.primary||null,...calculateAnimalCompatibility(mine.animal.id,other.animal.id),stageEvidence:buildCompatibilityStageEvidence(mine.twelveStages.primary,other.twelveStages.primary)}:null;
  return {ok:true,accessSource:'public',stored:false,featureKey:'animal-destiny-unlock',animal:mine.animal,sajuResult:mine.sajuResult,twelveStages:mine.twelveStages,timeUnknown:mine.timeUnknown,reading,partner};
 }

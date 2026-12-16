@@ -4,9 +4,11 @@ import { CURRENT_READING_EDITION, LEGACY_READING_EDITION, decideReadingEdition, 
 import { isFreeFortuneFeatureKey } from "../../lib/payment/free-fortune-policy.mjs";
 import { getOptionalUserFromRequest } from "./auth.js";
 import { connectDb } from "./db.js";
-import { applyReadingCopy, readingCopy } from "./reading-edition-copy.js";
+import { readingCopy, readingInEdition } from "./reading-edition-copy.js";
 // 네임스페이스 import — models.js 를 부분 목으로 대역하는 테스트에서 링크가 깨지지 않게 한다.
 import * as models from "./models.js";
+
+export { readingInEdition };
 
 const LOOKUP_TIMEOUT_MS = 6000;
 const NOT_PURCHASED = ["pending", "failed"];
@@ -101,18 +103,6 @@ export async function resolveReadingEdition(request, env, featureKey, { auth = n
     return LEGACY_READING_EDITION;
   } finally {
     clearTimeout(timer);
-  }
-}
-
-/** 렌더러가 만든 글(1판)에 이 판의 문구를 입힌다. 1판이거나 문구가 없거나 입히다 실패하면 받은 글을 그대로 돌려준다. */
-export function readingInEdition(featureKey, value, edition) {
-  const rules = edition > LEGACY_READING_EDITION ? readingCopy(featureKey, edition) : null;
-  if (!rules) return value;
-  try {
-    return applyReadingCopy(featureKey, value, rules);
-  } catch (error) {
-    console.error("[reading-edition] copy failed, serving the original copy", String(error?.message || error).slice(0, 160));
-    return value;
   }
 }
 

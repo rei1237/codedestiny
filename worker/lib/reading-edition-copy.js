@@ -3,7 +3,7 @@
 // 문장이 그 칸의 전부면 지우지 않는다(빈 칸을 만들지 않는다). 목소리 정본 docs/context/consultation-voice.md.
 import { classifyHedgeSentence, splitSentences } from "../../lib/consultation/hedge-scrub.mjs";
 import { classifyHedgedPrediction } from "../../lib/consultation/hedged-prediction.mjs";
-import { CURRENT_READING_EDITION } from "../../lib/consultation/reading-edition.mjs";
+import { CURRENT_READING_EDITION, LEGACY_READING_EDITION } from "../../lib/consultation/reading-edition.mjs";
 import { EDITION_COPY } from "./reading-edition-rules.js";
 
 const jong = (syllable) => (syllable.charCodeAt(0) - 0xac00) % 28;
@@ -139,4 +139,16 @@ export function applyReadingCopy(featureKey, value, rules = readingCopy(featureK
   if (typeof value?.html !== "string") return walk(value, createRewriter(rules));
   // 서버 렌더 묶음의 맨 위 칸(html·decadeHtml·css 등)은 화면의 다른 자리다. 같은 글이 두 칸에 실려도 한쪽을 비우지 않는다.
   return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, rules.skip?.includes(key) ? item : walk(item, createRewriter(rules))]));
+}
+
+/** 렌더러가 만든 글(1판)에 이 판의 문구를 입힌다. 1판이거나 문구가 없거나 입히다 실패하면 받은 글을 그대로 돌려준다. */
+export function readingInEdition(featureKey, value, edition) {
+  const rules = edition > LEGACY_READING_EDITION ? readingCopy(featureKey, edition) : null;
+  if (!rules) return value;
+  try {
+    return applyReadingCopy(featureKey, value, rules);
+  } catch (error) {
+    console.error("[reading-edition] copy failed, serving the original copy", String(error?.message || error).slice(0, 160));
+    return value;
+  }
 }
