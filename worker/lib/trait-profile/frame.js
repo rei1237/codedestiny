@@ -188,7 +188,7 @@ export function traitSpeech(sentence, speech = 'haeyo') {
 const SEEN_BY = /다들|남들|사람들|주변|주위|곁에서|누가|누군가|상대|친구|가족|오해받/u;
 const SEERS = ['다들', '주변에서는', '사람들은', '남들은', '곁에서 보면', '옆에서는'];
 // 한 사람의 글에서 같은 이음말이 두 번 나오지 않게 돌려 쓴다. 결과 하나를 만드는 동안 같은 used(Set)를 넘긴다.
-// 장점 표지는 대표 성향만 "장점이에요"로 말하고, 뒤의 성향은 뜻이 같은 다른 말로 짚는다. 시작하는 말은 문장 길이로 정해, 사람마다 같은 순서로 나오지 않게 한다.
+// 장점 표지는 대표 성향만 "장점이에요"로 말하고, 뒤의 성향은 뜻이 같은 다른 말로 짚는다. 시작하는 말은 문장 길이와 체계로 정해, 사람마다 상품마다 같은 순서로 나오지 않게 한다.
 const INNER = ['사실은', '실은', '알고 보면'];
 const BUTS = ['대신', '하지만', '그런데', '다만', '그러면서도'];
 const MERITS = ['큰 힘이에요', '남들이 부러워하는 점이에요', '사람을 끄는 매력이에요', '든든한 밑천이에요', '쉽게 흉내 내지 못할 재주예요', '타고난 복이에요', '가까이서 볼수록 빛나는 점이에요'];
@@ -216,10 +216,10 @@ const inner = (fact, used) => fact.need.map((line, index) => {
   if (index || !fact.misread.length || /^(?:속|실은|사실|그런데|하지만|정작|정말|바라는|그 밑|마음속|머릿속|이미|안에서)/u.test(line) || /(?:거예요|때문이에요|그래요|뿐이에요|아니에요|몰라요)\.$/u.test(line)) return vary(used, INNER, vary(used, BUTS, line));
   return INNER.every((item) => used.has(item)) ? line : `${pick(used, INNER)} ${line}`;
 });
-const merit = (fact, used, head) => fact.strength.map((line) => {
+const merit = (fact, used, head, system) => fact.strength.map((line) => {
   if (!line.endsWith(' 장점이에요.')) return line;
   if (head && !used.has('장점이에요')) { used.add('장점이에요'); return line; }
-  return line.replace(/(?:가장 큰 )?장점이에요\.$/u, `${pick(used, MERITS, line.length)}.`);
+  return line.replace(/(?:가장 큰 )?장점이에요\.$/u, `${pick(used, MERITS, line.length + system.length * 2)}.`);
 });
 // 약점은 장점 바로 뒤에 오므로 이음말이 없어도 이어진다.
 const flaw = (fact, used) => fact.weakness.map((line) => vary(used, BUTS, line));
@@ -242,7 +242,7 @@ export function traitCustomerParagraphs(profile, { facts, speech = 'haeyo', comp
   if (!first) return [];
   const say = (list) => list.map((sentence) => traitSpeech(sentence, speech)).join(' ');
   const open = (fact) => [...fact.scene.map((line) => vary(used, BUTS, line)), ...fact.misread.map((line) => seen(line, used)), ...inner(fact, used), ...fact.root];
-  const balance = (fact) => [...merit(fact, used, fact.key === profile.headline.key), ...flaw(fact, used), ...fact.help];
+  const balance = (fact) => [...merit(fact, used, fact.key === profile.headline.key, profile.system), ...flaw(fact, used), ...fact.help];
   const one = open(first);
   if (compact) return [say([...one, ...balance(first)])];
   const out = [say(one), say(balance(first))];
