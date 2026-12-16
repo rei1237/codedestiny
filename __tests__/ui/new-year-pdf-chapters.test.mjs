@@ -48,7 +48,7 @@ test('V1 저장본은 예전 분야 장으로, 분야 마커가 없는 답변은
 
 test('결과 화면과 보관함은 같은 장 빌더로 조판 PDF를 만들고, 화면은 글꼴 실패에만 캡처로 되돌아간다', () => {
   const client = fs.readFileSync('app/new-year-ai-consultation/NewYearAiClient.tsx', 'utf8');
-  assert.match(client, /buildNewYearPdfChapters\(\{ sections: serverSections, messages \}\)/);
+  assert.match(client, /buildNewYearPdfChapters\(\{ sections: serverSections, messages, actionPlan \}\)/);
   assert.match(client, /if \(!\(error instanceof PdfFontError\)\) throw error;/);
   const records = fs.readFileSync('app/records/view/SavedServiceReading.tsx', 'utf8');
   assert.match(records, /family==='year'\) return <div className=\{styles\.timeline\}><SavedNewYearPdfButton row=\{row\}/);

@@ -60,7 +60,7 @@ function fixture(accessType = 'pass', currentSections = null) {
     },
   };
   const plan = currentSections || ['overview', 'wealth', 'romance', 'monthly', 'health'].map(key => ({ key, label: key, minChars: 4000, maxChars: 5000 }));
-  const ctx = vm.createContext({ ...require('../../worker/lib/consultation-answer-contract.js'), ...require('../../worker/lib/trait-profile/index.js'), ...require('../../worker/lib/engine-rollout.js'), buildShinsalFactsBlock: require('../../lib/saju/shinsal-facts-block.mjs').buildShinsalFactsBlock, computeRemedyCases: require('../../lib/saju/remedy/index.mjs').computeRemedyCases, serializeRemedyForPrompt: require('../../lib/saju/remedy/index.mjs').serializeRemedyForPrompt, NEW_YEAR_REMEDY_MAX_CHARS: 600, nativeTossContext: () => null, nativeNewYearStoredState: async () => clone(doc), sajuAuthorityOn: () => false, runWithAiLocale, getAmbientAiLocale, storedAiLocale, toAiLocale, URL, Request, Response, Headers, Date, JSON, Map, crypto: webcrypto, console: { error() {}, warn() {} }, normalizeConsultAccessType: value => value,
+  const ctx = vm.createContext({ ...require('../../worker/lib/consultation-answer-contract.js'), ...require('../../worker/lib/new-year-counsel.js'), ...require('../../worker/lib/signature-counsel.js'), SAJU_COUNSEL_WORDING: 'counsel-v1', ...require('../../worker/lib/trait-profile/index.js'), ...require('../../worker/lib/engine-rollout.js'), buildShinsalFactsBlock: require('../../lib/saju/shinsal-facts-block.mjs').buildShinsalFactsBlock, computeRemedyCases: require('../../lib/saju/remedy/index.mjs').computeRemedyCases, serializeRemedyForPrompt: require('../../lib/saju/remedy/index.mjs').serializeRemedyForPrompt, NEW_YEAR_REMEDY_MAX_CHARS: 600, nativeTossContext: () => null, nativeNewYearStoredState: async () => clone(doc), sajuAuthorityOn: () => false, runWithAiLocale, getAmbientAiLocale, storedAiLocale, toAiLocale, URL, Request, Response, Headers, Date, JSON, Map, crypto: webcrypto, console: { error() {}, warn() {} }, normalizeConsultAccessType: value => value,
     PASS_SETTLEMENT_DENIAL_CODES: new Set(['MONTHLY_PASS_LIMIT_EXCEEDED', 'PAYMENT_REQUIRED', 'PRICE_EXCEEDS_PASS_LIMIT']),
     // 증빙 claim 은 billing-evidence-claim.test.js 가 따로 검증한다 — 여기서는 통과로 둔다.
     claimRequestBillingEvidence: async () => ({ ok: true, skipped: true }), releaseRequestBillingEvidence: async () => ({ released: 0 }), evidenceClaimErrorBody: result => result, FEATURE_KEY: 'new-year-ai-consultation',
@@ -456,7 +456,7 @@ test('P2 initial and repair calls retain expanded token budget and timeout', asy
   const file = 'worker/routes/new-year-ai.js';
   const ast = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
   const calls = [];
-  const ctx = vm.createContext({ console, Math, supportRecoveryGenerationOptions,
+  const ctx = vm.createContext({ ...require('../../worker/lib/new-year-counsel.js'), ...require('../../worker/lib/signature-counsel.js'), SAJU_COUNSEL_WORDING: 'counsel-v1', console, Math, supportRecoveryGenerationOptions,
     clean: value => String(value || '').trim(), isStagingLlmMockEnabled: () => false,
     buildSectionPrompt: () => 'mock prompt', buildSystemPrompt: () => 'mock system', appendExpertPersona: async (_env, _key, base) => base,
     callGeminiText: async (_env, _prompt, options) => { calls.push(options); return { ok: true, provider: 'gemini', text: '본문'.repeat(300) }; },
@@ -591,6 +591,26 @@ for (const accessType of ['pass', 'subscription', 'paid']) test(accessType + ': 
   assert.equal(f.calls, 7);
   assert.equal(f.charges, 1);
   assert.equal(f.refunds, 0);
+});
+
+test('승인 판정을 쓰는 새 기록만 3판으로 시작하고, 2판으로 시작한 기록은 2판으로 끝난다', async () => {
+  const start = async (authority) => {
+    const f = fixture('pass');
+    f.ctx.NEW_YEAR_AI_SECTIONS_V3 = f.ctx.NEW_YEAR_AI_SECTIONS_V2;
+    f.ctx.sajuAuthorityOn = () => authority;
+    await f.post();
+    return f;
+  };
+  assert.equal((await start(true)).doc.llmMeta.sectionPlanVersion, 3);
+  const older = await start(false);
+  assert.equal(older.doc.llmMeta.sectionPlanVersion, 2);
+  older.ctx.sajuAuthorityOn = () => true;
+  await older.post({ resumeSessionId: older.doc.id });
+  assert.equal(older.doc.llmMeta.sectionPlanVersion, 2);
+  const off = fixture('pass');
+  off.ctx.sajuAuthorityOn = () => true;
+  await off.post({}, { SIGNATURE_COUNSEL_ENABLED: 'false' });
+  assert.equal(off.doc.llmMeta.sectionPlanVersion, 2);
 });
 
 test('대기 화면 진행 단계는 서버 생성 섹션과 같은 순서·같은 수다', () => {

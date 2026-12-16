@@ -1043,27 +1043,27 @@
     "file": "worker/routes/new-year-ai.js",
     "matches": [
       {
-        "line": 34,
+        "line": 36,
         "kind": "import-or-injected-call",
         "symbol": "../lib/gemini.js"
       },
       {
-        "line": 35,
+        "line": 37,
         "kind": "import-or-injected-call",
         "symbol": "../../lib/gemini-provider-errors.mjs"
       },
       {
-        "line": 45,
+        "line": 47,
         "kind": "import-or-injected-call",
         "symbol": "../../lib/gemini-input-token-limit.mjs"
       },
       {
-        "line": 2268,
+        "line": 2307,
         "kind": "call",
         "symbol": "callGeminiText"
       },
       {
-        "line": 2420,
+        "line": 2461,
         "kind": "call",
         "symbol": "callGeminiText"
       }

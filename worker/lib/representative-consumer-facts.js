@@ -32,7 +32,9 @@ export function connectNewYearTiming(value, birth, env) {
   if (engineFactDigest(original) !== engineFactDigest(lifeBookPillars(calculated))) throw new Error('REPRESENTATIVE_NATAL_MISMATCH');
   const majorLuck = calculated.majorLuck;
   const current = majorLuck?.currentCycle;
-  const background = current ? `대운 배경: ${current.pillar}, ${current.startAge}~${current.endAge}세. 제공된 원국·세운과 함께 조건부로 해석합니다.`
+  const counsel = Boolean(value.advancedSajuSummary?.yongshin?.wording);
+  const background = counsel ? (current ? `지금은 ${current.startAge}세부터 ${current.endAge}세까지 이어지는 ${current.pillar} 대운입니다.` : '')
+    : current ? `대운 배경: ${current.pillar}, ${current.startAge}~${current.endAge}세. 제공된 원국·세운과 함께 조건부로 해석합니다.`
     : majorLuck?.reason || '현재 대운 구간이 없어 대운의 영향을 추정하지 않습니다.';
   // 대운이 확인되면 올해 판정을 대운 바탕 위에서 다시 내리고, 현재 대운 판정도 함께 싣는다(S15-6).
   const judgement = value.advancedSajuSummary?.luckJudgement;

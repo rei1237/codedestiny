@@ -315,8 +315,9 @@ export async function readRecord(userId, sourceId, id, env, { getCollection = co
   // 라이트 사주 풀이는 저장 본문이 없다 — 해금 행의 주문·출생 신원을 화면에 내보내지 않고, 사주 결과 화면으로 다시 연다.
   if (source.id === 'saju-bundle') content = {};
   if (source.id === 'codex') content = { ...doc, status: record.status, consultationHash: undefined, consultation: doc.consultation ? { ...doc.consultation, records: undefined } : null };
-  // 연애 비책 새 상담 판의 실천표만 꺼낸다(저장 메타는 내보내지 않는다). 옛 기록에는 이 표가 없어 보이던 그대로 남는다.
+  // 연애 비책·신년운세 새 상담 판의 실천표만 꺼낸다(저장 메타는 내보내지 않는다). 옛 기록에는 이 표가 없어 보이던 그대로 남는다.
   if (source.id === 'love-secret' && Array.isArray(doc.llmMeta?.reading?.actionPlan)) content = { ...doc, actionPlan: doc.llmMeta.reading.actionPlan };
+  if (source.id === 'new-year' && Array.isArray(doc.llmMeta?.actionPlan)) content = { ...doc, actionPlan: doc.llmMeta.actionPlan };
   if (source.id === 'chat-consultation') {
     const { presentFortune } = await import('../yeongnyangi/service.ts');
     content = { ...presentFortune(doc), persona: doc.persona };

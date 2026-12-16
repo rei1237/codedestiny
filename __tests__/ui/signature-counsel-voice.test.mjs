@@ -2,10 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { build } from 'esbuild';
-import { SIGNATURE_SAMPLES, rehearseLifeBook, rehearseLoveSecret, renderSignatureSample } from '../../scripts/signature-counsel-voice-rehearse.mjs';
+import { SIGNATURE_SAMPLES, rehearseLifeBook, rehearseLoveSecret, rehearseNewYear, renderSignatureSample } from '../../scripts/signature-counsel-voice-rehearse.mjs';
 import { scoreSample } from '../../scripts/verify-consultation-voice.mjs';
-import { LIFE_BOOK_MOCK, SIGNATURE_MOCK_BIRTH } from '../../scripts/fixtures/signature-counsel-mock.mjs';
+import { LIFE_BOOK_MOCK, NEW_YEAR_MOCK, SIGNATURE_MOCK_BIRTH } from '../../scripts/fixtures/signature-counsel-mock.mjs';
 import { __lifeBookAiTestUtils as lifeBook } from '../../worker/routes/life-book-ai.js';
+import { __newYearAiTestUtils as newYear } from '../../worker/routes/new-year-ai.js';
 import { buildSignatureFacts, createSignatureFinisher, signatureCounselOn } from '../../worker/lib/signature-counsel.js';
 import { SAJU_AUTHORITY_PROMPT_RULES, SAJU_COUNSEL_WORDING, approvedSajuLabels, lifeBookPillars, sajuAuthorityPromptRules } from '../../worker/lib/saju-authority-consumer.js';
 import { calculateLifeBookAiSaju } from '../../worker/lib/life-book-ai-saju.js';
@@ -102,4 +103,44 @@ test('love secret plan 3 keeps the 30 chapters, hides work terms from the prompt
   assert.equal(tables(assembled.reading).length, 1);
   assert.equal(tables({ ...assembled.reading, actionPlan: undefined }).length, 0);
   assert.equal(buildLoveSecretPdfChapters({ ...assembled, reading: undefined, actionPlan: assembled.reading.actionPlan }).filter((chapter) => chapter.figures).length, 1);
+});
+
+test('new year plan 3 keeps the seven chapters, hides work terms from the prompt and answers with the calendar', async () => {
+  const { finishNewYearCounselText, newYearPracticeRows } = await import('../../worker/lib/new-year-counsel.js');
+  const shape = (version) => newYear.newYearSectionsForPlan(version).map(({ key, minChars, maxChars }) => ({ key, minChars, maxChars }));
+  assert.deepEqual(shape(3), shape(2));
+  assert.equal(shape(3).length, 7);
+  assert.equal(newYear.newYearSectionsForPlan(undefined), newYear.NEW_YEAR_AI_SECTIONS_V1);
+  assert.equal(newYear.newYearSectionsForPlan(2), newYear.NEW_YEAR_AI_SECTIONS_V2);
+  const { prompts, quality, actionPlan, fortuneData } = rehearseNewYear();
+  for (const prompt of Object.values(prompts)) assert.doesNotMatch(prompt, WORK_TERMS);
+  // mock 원문은 짧게 썼다. 길이 말고는 걸리는 것이 없어야 한다.
+  assert.deepEqual(quality.issues.filter((issue) => !/^MIN_TOTAL_CHARS/.test(issue)), []);
+  assert.ok(actionPlan.length >= 4);
+  // 모델이 실천 줄을 빠뜨려도 계산된 달로 채운다. 외국어 상담에는 한국어 줄을 섞지 않는다.
+  const filled = newYearPracticeRows([], fortuneData);
+  assert.ok(filled.length >= 1 && filled.every((row) => /^\d+월 [가-힣]{2}월$/.test(row.period) && row.action && row.why));
+  assert.deepEqual(newYearPracticeRows([], fortuneData, 'en'), []);
+  const parsed = finishNewYearCounselText('몸을 먼저 챙겨라.\n\n[[PRACTICE]]\n3월 | 산책한다. | 목이 살아난다.');
+  assert.doesNotMatch(parsed.text, /PRACTICE|\|/);
+  assert.equal(parsed.actionPlan[0].period, '3월');
+});
+
+test('new year unknown hour shows no placeholder, and older plans still calculate with the old labels', () => {
+  const { session } = rehearseNewYear();
+  assert.doesNotMatch(JSON.stringify(session), /미산출/);
+  assert.ok(session.actionPlan.length);
+  const { input } = newYear.normalizeConsultationInput(NEW_YEAR_MOCK.body);
+  assert.equal('wording' in newYear.calculateNewYearFortuneData(input, { authorityEnabled: true }), false);
+});
+
+test('new year PDF opens with the nature chapter and closes with the practice table; older records keep the old order', async () => {
+  const { buildNewYearPdfChapters } = await load('app/new-year-ai-consultation/_lib/new-year-pdf-chapters.ts');
+  const { session, actionPlan } = rehearseNewYear();
+  const fresh = buildNewYearPdfChapters({ messages: session.messages, actionPlan }), older = buildNewYearPdfChapters({ messages: session.messages });
+  assert.equal(fresh[1].title, '질문에 대한 답변');
+  assert.equal(fresh.at(-1).figures[0].table.rows.length, actionPlan.length);
+  assert.equal(older[0].title, '질문에 대한 답변');
+  assert.ok(older.every((chapter) => !chapter.figures));
+  assert.deepEqual(fresh.map((chapter) => chapter.title).sort(), older.map((chapter) => chapter.title).sort());
 });

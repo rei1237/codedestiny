@@ -78,7 +78,7 @@
     "neo-email-consultation": {"status":"excluded","reason":"사람이 직접 쓰는 메일 답변 — 생성 결과가 아님"},
     "neo-operation-room-consultation": {"status":"pending","round":"2.4-3"},
     "neville-meditation": {"status":"pending","round":"2.4-6"},
-    "new-year-ai-consultation": {"status":"pending","round":"2.4-2"},
+    "new-year-ai-consultation": {"status":"enforced","narrator":"네오","temperamentFirst":true,"helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/signature-new-year.json"}]},
     "openGeomancyOracle": {"status":"pending","round":"2.4-5"},
     "openJuyukModal": {"status":"enforced","narrator":"서한비","temperamentFirst":false,"helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/static-juyuk-turtle.json"}]},
     "openKemetModal": {"status":"pending","round":"2.4-6"},
