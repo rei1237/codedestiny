@@ -56,3 +56,36 @@ test('전생 관상 화면에도 해시로 고르는 길이 없다', () => {
   const body = source.slice(source.indexOf('  calculatePastLifeCompatibility('), source.indexOf('  calculateCompatibility('));
   assert.doesNotMatch(body, /hash|charCodeAt|seed|Math\.random/iu);
 });
+
+// 궁합 화면의 관계 서사 함수들만 떼어 돌린다.
+const bond = (() => {
+  const source = read('PastLifeFaceUI.js');
+  const between = (from, to) => source.slice(source.indexOf(from), source.indexOf(to, source.indexOf(from)));
+  const sandbox = { plfParagraphsHtml: (rows) => rows.join('\n') };
+  vm.runInNewContext(`${between('  function plfJosa(', '  /**\n   * 두 사람의 전생')}${between('  function plfBondScenes(', '  /**\n   * 두 사람의 3령')}${between('  function plfPackOverlapLine(', '  /** 점수가 움직인')}`, sandbox);
+  return sandbox;
+})();
+
+test('겹치는 령이 하나라도 있으면 없다고 말하지 않는다', () => {
+  const pack = (names) => Object.fromEntries(['main', 'beside', 'shadow'].map((slot, index) => [slot, { name: names[index] }]));
+  for (let mine = 0; mine < 3; mine += 1) for (let theirs = 0; theirs < 3; theirs += 1) {
+    const other = ['라', '마', '바'];
+    other[theirs] = ['가', '나', '다'][mine];
+    assert.doesNotMatch(bond.plfPackOverlapLine(pack(['가', '나', '다']), pack(other)), /하나도 없습니다/u, `${mine}:${theirs}`);
+  }
+  assert.match(bond.plfPackOverlapLine(pack(['가', '나', '다']), pack(['라', '마', '바'])), /하나도 없습니다/u);
+});
+
+test('상대의 전생을 말할 때는 당신이라고 부르지 않는다', () => {
+  const guardians = { pack: { title: '담과 눈' }, main: { name: '곰' }, beside: { name: '사슴' }, shadow: { name: '여우' } };
+  const person = (name) => ({
+    roleName: `${name}지기`, roleTraits: ['끈기'], shapeName: '방형', world: { era: name, place: `${name} 당신의 자리는 당신이 아니라 당신을 본 사람의 것이었습니다.` },
+    eventTitle: name, eventAftermath: `${name} 당신은 남았습니다.`, eventEcho: `${name} 당신도 압니다.`, roleEnd: `${name} 당신에게 남았습니다.`, roleEpitaph: `${name} 당신`, roleEcho: `${name} 당신은 지킵니다.`, guardians,
+  });
+  const scenes = bond.plfBondScenes({ relationType: '', grade: '', closing: '' }, person('숲'), person('강'));
+  const partner = scenes.flatMap((scene) => scene.body.split(/(?<=[.」])\s+/u)).filter((sentence) => sentence.includes('강 '));
+  assert.equal(partner.length, 6);
+  for (const sentence of partner) assert.doesNotMatch(sentence.replace(/「숲 당신」/u, ''), /당신/u);
+  assert.match(scenes[1].body, /강 상대의 자리는 상대가 아니라 상대를 본 사람의 것이었습니다\./u);
+  assert.match(scenes[0].body, /숲지기였고, 상대는 강지기였습니다\.[\s\S]*‘끈기’라는 기질/u);
+});

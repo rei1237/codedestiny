@@ -1757,7 +1757,7 @@
     '  .plf-story__record,.plf-story__clues{margin-left:44px;margin-right:44px;}.plf-story__figure{margin-left:0;margin-right:0;}}',
 
     // 기존 전생 카드 스타일은 궁합 결과에서도 사용하므로 유지한다.
-    '.plf-card{position:relative;margin:18px 0 0;perspective:1400px;}',
+    '.plf-card{position:relative;margin:18px 0 0;perspective:1400px;word-break:keep-all;}',
     '.plf-card__inner{position:relative;border:1px solid var(--plf-border-strong);border-radius:22px;padding:26px 22px 24px;',
     '  background:linear-gradient(165deg,rgba(38,30,74,.94) 0%,rgba(16,12,36,.96) 100%);box-shadow:var(--plf-glow);',
     '  transform-origin:center;}',
@@ -1780,7 +1780,7 @@
     '.plf-practice{margin:18px 0 0;padding:18px 16px;border:1px solid var(--plf-border);border-radius:16px;background:var(--plf-surface);}',
     '.plf-practice__title{margin:0 0 8px;font-size:1rem;font-weight:800;color:var(--plf-gold);}',
     '.plf-practice__title:not(:first-child){margin-top:20px;}',
-    '.plf-practice table{width:100%;border-collapse:collapse;font-size:.84rem;line-height:1.7;}',
+    '.plf-practice table{display:table;width:100%;border-collapse:collapse;font-size:.84rem;line-height:1.7;}',
     '.plf-practice th,.plf-practice td{padding:10px 4px;border-bottom:1px solid var(--plf-border);text-align:left;vertical-align:top;word-break:keep-all;}',
     '.plf-practice th{width:86px;color:var(--plf-accent);font-weight:700;white-space:nowrap;}',
     '.plf-practice small{display:block;margin-top:2px;font-size:.76rem;font-weight:400;color:var(--plf-muted);white-space:normal;}',
@@ -1790,7 +1790,7 @@
     // 예전의 도시에 슬랩 / 칩 네비 / <details> 아코디언은 전부 걷어냈다.
     // 한 장면이 한 화면을 차지하고, 스크롤로 하나씩 열린다.
     ".plf-scenes{margin:6px 0 0;}",
-    ".plf-scene{padding:clamp(38px,9vw,64px) 0 0;}",
+    ".plf-scene{padding:clamp(38px,9vw,64px) 0 0;word-break:keep-all;}",
     ".plf-scene:first-child{padding-top:clamp(24px,6vw,40px);}",
     ".plf-scene__no{display:flex;align-items:center;gap:10px;margin:0;flex-wrap:wrap;}",
     ".plf-scene__no-num{font-family:var(--font-serif,var(--font-display,serif));font-size:.7rem;font-weight:700;",
@@ -3397,6 +3397,19 @@
     });
   }
 
+  /** 앞말의 받침에 맞춰 조사를 고른다. 닫는 괄호는 건너뛴다. */
+  function plfJosa(word, closed, open) {
+    const code = String(word || '').replace(/[^가-힣]+$/, '').slice(-1).charCodeAt(0) - 0xac00;
+    return code >= 0 && code % 28 ? closed : open;
+  }
+
+  /** 신분·사건 문장은 '당신'에게 하는 말로 적혀 있다. 상대의 전생을 말할 때는 '상대'로 바꿔 부른다. */
+  function plfAboutPartner(text) {
+    return String(text || '').replace(/당신(은|이|을)?/g, function (_, josa) {
+      return '상대' + ({ 은: '는', 이: '가', 을: '를' }[josa] || '');
+    });
+  }
+
   /**
    * 두 사람의 전생 신분·사건·수호령을 겹쳐 관계 서사를 만든다.
    *
@@ -3415,20 +3428,20 @@
         label: '전생에서 두 사람은',
         lead: me.roleName + ' × ' + you.roleName,
         body: plfParagraphsHtml([
-          '전생의 당신은 ' + me.roleName + '이었고, 상대는 ' + you.roleName + '이었습니다.',
+          '전생의 당신은 ' + me.roleName + plfJosa(me.roleName, '이었고', '였고') + ', 상대는 ' + you.roleName + plfJosa(you.roleName, '이었습니다', '였습니다') + '.',
           sameRole
             ? '두 사람은 같은 자리에 있었습니다. 같은 것을 보고 같은 방식으로 판단했기 때문에, 편안한 만큼 부딪히면 물러설 곳도 없었습니다.'
             : shared
-              ? '서로 다른 자리에 있었지만 ‘' + shared + '’이라는 기질을 함께 가지고 있었습니다. 그래서 처음부터 말이 통했고, 같은 지점에서 나란히 고집을 부렸습니다.'
+              ? '서로 다른 자리에 있었지만 ‘' + shared + '’' + plfJosa(shared, '이라는', '라는') + ' 기질을 함께 가지고 있었습니다. 그래서 처음부터 말이 통했고, 같은 지점에서 나란히 고집을 부렸습니다.'
               : '겹치는 것이 거의 없는 자리였습니다. 그래서 서로가 갖지 못한 것을 상대에게서 먼저 보았습니다.',
         ])
       },
       {
         label: '두 사람이 함께 있던 시대',
-        lead: me.shapeName + ' 와 ' + you.shapeName,
+        lead: me.shapeName + ' × ' + you.shapeName,
         body: plfParagraphsHtml([
           '당신이 있던 자리는 이런 곳이었습니다. ' + me.world.place,
-          '상대가 있던 자리는 이런 곳이었습니다. ' + you.world.place,
+          '상대가 있던 자리는 이런 곳이었습니다. ' + plfAboutPartner(you.world.place),
           me.world.era === you.world.era
             ? '두 사람은 같은 종류의 자리에 있었습니다. 그래서 상대의 하루가 어땠을지 설명 없이도 그려집니다 — 좋을 때는 그게 편안함이고, 나쁠 때는 그게 답답함입니다.'
             : '서로 다른 자리였습니다. 한 사람이 아는 세계를 다른 사람은 몰랐고, 그래서 이번 생에도 서로에게 새로 알려줄 것이 남아 있습니다.'
@@ -3436,14 +3449,14 @@
       },
       {
         label: '두 사건이 겹친 지점',
-        lead: '「' + me.eventTitle + '」 와 「' + you.eventTitle + '」',
+        lead: '「' + me.eventTitle + '」 × 「' + you.eventTitle + '」',
         body: plfParagraphsHtml([
           '당신에게 남은 사건은 「' + me.eventTitle + '」이고, 상대에게 남은 사건은 「' + you.eventTitle + '」입니다.',
           '그 일 뒤에 당신은 이렇게 지냈습니다. ' + me.eventAftermath,
-          '상대는 이렇게 지냈습니다. ' + you.eventAftermath,
+          '상대는 이렇게 지냈습니다. ' + plfAboutPartner(you.eventAftermath),
           me.eventTitle === you.eventTitle
             ? '두 사람은 같은 종류의 일을 겪었습니다. 그래서 설명하지 않아도 알아듣는 부분이 있고, 동시에 같은 상처를 서로에게서 다시 확인하게 됩니다.'
-            : '서로 다른 사건이지만 남긴 자국은 한 지점에서 만납니다. ' + me.eventEcho + ' 그리고 상대는 ' + you.eventEcho
+            : '서로 다른 사건이지만 남긴 자국은 한 지점에서 만납니다. 당신은 지금도 이렇습니다. ' + me.eventEcho + ' 상대는 이렇습니다. ' + plfAboutPartner(you.eventEcho)
         ])
       },
       {
@@ -3451,8 +3464,8 @@
         lead: '두 사람의 마지막',
         body: plfParagraphsHtml([
           '당신의 마지막은 이랬습니다 — ' + me.roleEnd,
-          '상대의 마지막은 이랬습니다 — ' + you.roleEnd,
-          '사람들은 두 사람을 각각 이렇게 기억했습니다. 「' + me.roleEpitaph + '」 그리고 「' + you.roleEpitaph + '」',
+          '상대의 마지막은 이랬습니다 — ' + plfAboutPartner(you.roleEnd),
+          '사람들은 두 사람을 각각 이렇게 기억했습니다. 「' + me.roleEpitaph + '」 그리고 「' + plfAboutPartner(you.roleEpitaph) + '」',
           me.roleEpitaph === you.roleEpitaph
             ? '같은 문장으로 기억된 두 사람입니다. 이런 짝은 서로를 너무 잘 알아서, 위로가 필요한 순간에 오히려 말을 아끼게 됩니다.'
             : '두 문장은 서로를 채웁니다. 한 사람이 못 한 것을 다른 사람이 했고, 그래서 이번 생에 할 이야기가 남았습니다.'
@@ -3477,7 +3490,7 @@
         lead: compat.relationType,
         body: plfParagraphsHtml([
           '전생의 당신은 이런 사람이었습니다 — ' + me.roleEcho,
-          '상대는 이런 사람이었습니다 — ' + you.roleEcho,
+          '상대는 이런 사람이었습니다 — ' + plfAboutPartner(you.roleEcho),
           '두 사람이 다시 만난 것은 그 두 습관이 서로에게 답이 되기 때문입니다.'
         ])
       },
@@ -3507,6 +3520,15 @@
     }
     if (nameOf(mine.beside) === nameOf(theirs.beside)) {
       return '두 무리가 같은 령을 곁에 두고 있습니다. 앞에 선 기질은 다른데 채우는 방식이 같아서, 큰 갈등 없이 오래 가는 짝입니다. 대신 둘 다 부족한 자리가 똑같이 비어 있습니다.';
+    }
+    if (nameOf(mine.shadow) === nameOf(theirs.shadow)) {
+      return '두 무리가 같은 그림자를 데리고 있습니다. 앞에 선 힘은 달라도 지치는 순간이 같아서, 한 사람이 무너질 때 다른 사람도 함께 흔들립니다. 힘든 날에 먼저 쉬자고 말하는 사람을 정해 두면 도움이 됩니다.';
+    }
+    if ([nameOf(mine.beside), nameOf(mine.shadow)].indexOf(nameOf(theirs.main)) >= 0 || [nameOf(theirs.beside), nameOf(theirs.shadow)].indexOf(nameOf(mine.main)) >= 0) {
+      return '한 사람의 앞에 선 령이 다른 사람의 곁을 지키고 있습니다. 한쪽이 나서면 다른 쪽이 자연스럽게 받쳐 줍니다. 늘 같은 사람만 나서면 지치니, 나설 차례를 번갈아 맡으면 도움이 됩니다.';
+    }
+    if (nameOf(mine.beside) === nameOf(theirs.shadow) || nameOf(mine.shadow) === nameOf(theirs.beside)) {
+      return '한 사람이 곁에 두고 기대는 령이 다른 사람에게는 길들이지 못한 그림자입니다. 한쪽에게 편한 방식이 다른 쪽에게는 버겁게 느껴집니다. 어떤 도움이 편한지 먼저 물어보면 도움이 됩니다.';
     }
     return '여섯 마리가 한 자리에 모였는데 겹치는 령이 하나도 없습니다. 처음에는 서로를 이해하는 데 시간이 걸리고, 그 시간을 넘기고 나면 서로가 갖지 못한 것을 가장 정확히 채워줍니다.';
   }
@@ -3545,7 +3567,7 @@
       '  <div class="plf-card__inner">',
       '    <p class="plf-card__eyebrow">전생 인연 궁합</p>',
       '    <h2 class="plf-card__title">' + plfEscape(bondTitle) + '</h2>',
-      '    <p class="plf-card__era">' + plfEscape('「' + me.guardians.pack.title + '」와 「' + you.guardians.pack.title + '」가 만난 인연') + '</p>',
+      '    <p class="plf-card__era">' + plfEscape('「' + me.guardians.pack.title + '」' + plfJosa(me.guardians.pack.title, '과', '와') + ' 「' + you.guardians.pack.title + '」' + plfJosa(you.guardians.pack.title, '이', '가') + ' 만난 인연') + '</p>',
       '    <div class="plf-score">',
       '      <span class="plf-score__num">' + Number(compat.score || 0) + '</span>',
       '      <span class="plf-score__grade">' + plfEscape(compat.grade + ' · ' + compat.relationType) + '</span>',
