@@ -357,6 +357,21 @@ async function royalTea({ intent = 'love', drawn = 2026121601 } = {}) {
   };
 }
 
+// 케멧 — 세 장을 이미 고른 뒤의 글이다(섞기는 js/oracle-kcg.js 가 실제 난수로 한다).
+async function kemet({ spread = [2, 6, 10], category = 'love' } = {}) {
+  const engine = runSlice('js/oracle-kcg.js', ['const KEMET_GODS =', 'function findKemetAiPromptPanel'], ['KEMET_GODS', 'buildKemetSynthesis']);
+  const { buildKemetPractice } = runSlice('js/oracle-kcg.js#practice', ['function buildKemetPractice', 'function buildKemetSynthesis'], ['buildKemetPractice']);
+  const gods = spread.map((index) => engine.KEMET_GODS[index]);
+  return {
+    question: '이 사람과 다시 이어질까요?',
+    chapters: [
+      { role: 'answer', title: '세 신의 합', paragraphs: lines(engine.buildKemetSynthesis(...gods, category).replace(/<br\s*\/?>/g, '\n')).map(strip).filter(Boolean) },
+      ...gods.map((god, index) => ({ role: 'detail', title: god.god, paragraphs: [god.nileOracle, god.positional[['past', 'present', 'future'][index]], god[category]].map(strip) })),
+    ],
+    practice: tableRows(buildKemetPractice(gods)),
+  };
+}
+
 // 베다 아쉬타쿠타 — 화면이 쓰는 calcCompatibility 를 그대로 부른다.
 let vedicPage;
 export async function vedicKoota(a, b) {
@@ -382,6 +397,7 @@ async function vedicCompat({ a = { lon: 47, gender: 'F' }, b = { lon: 231, gende
 
 export const STATIC_VOICE_FAMILIES = Object.freeze({
   'royal-tea': { narrator: '연이', render: royalTea },
+  'kemet-oracle': { narrator: '연이', render: kemet },
   'vedic-compat': { narrator: '윤달', render: vedicCompat },
   'compass-crossroads': { narrator: '연이', render: (input) => compass('crossroads', input) },
   'compass-future': { narrator: '연이', render: (input) => compass('future', input) },
