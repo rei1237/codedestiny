@@ -61,6 +61,8 @@
 @media (min-width: 900px) {
   :global(html):has(.roomDockReserve), :global(html):has(.dock), .roomDockReserve, .dock { --yn-bottom-dock-height: 0px; }
   :global(html):has(.dock) { --yn-room-dock-clearance: 24px; }
+  /* 메뉴 아래 여백을 안에 담고, 메뉴용 띠 색 대신 밤 배경을 이어 간다. */
+  .roomDockReserve { display: flow-root; background: var(--yn-night); }
   .dock {
     position: static;
     transform: none;
