@@ -139,13 +139,17 @@ function deriveMeetingEnergyProfile(sajuResult: SajuEngineResult): MeetingEnergy
   const hits = new Set(computeShinsal(source).hits.map((hit: { ruleId: string }) => hit.ruleId));
   const stem = stemKo(day.stem);
   const style = DAY_MASTER_STYLE[stem];
+  const dayName = `${stem}${EL_KO[dayElement]}`;
+  const dayLabel = `${dayName}(${day.stem}${ELEMENT_LABEL[dayElement].charAt(2)})`;
+  // 강약에서 나온 엔진 문장에는 주어가 없어 일간을 앞에 세운다. 조후·종격 문장은 "…한 사주라"로 이미 서 있다.
+  const reason = favoured.reason.includes("사주라") ? favoured.reason : `당신을 나타내는 ${dayLabel}${withJosa(dayName, "은").slice(dayName.length)} ${favoured.reason}`;
 
   return {
-    dayMasterLabel: `${stem}${EL_KO[dayElement]}(${day.stem}${ELEMENT_LABEL[dayElement].charAt(2)}) 일간`,
+    dayMasterLabel: `${dayLabel} 일간`,
     dayMasterStem: stem,
     usefulElements: useful,
     avoidElements: avoid,
-    needReason: balanced ? `여섯 글자의 힘이 꼭 반반이라 어느 쪽으로도 기울지 않은 사주예요. 그래서 인연의 자리는 배우자 자리인 일지, ${spouse.label}에서 이어지는 ${ELEMENT_LABEL[seat]} 기운을 따라가요.` : `${favoured.reason} 그 기운이 도는 자리부터 고르면 도움이 돼요.`,
+    needReason: balanced ? `여섯 글자의 힘이 꼭 반반이라 어느 쪽으로도 기울지 않은 사주예요. 그래서 인연의 자리는 배우자 자리인 일지, ${spouse.label}에서 이어지는 ${ELEMENT_LABEL[seat]} 기운을 따라가요.` : `${reason} 그 기운이 도는 자리부터 고르면 도움이 돼요.`,
     balanced,
     strongestElement: byCount[0],
     weakestElement: byCount[byCount.length - 1],
@@ -271,15 +275,20 @@ function buildRecommendedCountries(profile: MeetingEnergyProfile): DestinyMeetin
     }));
   const said = new Set<string>();
   // 정렬은 안정적이라 같은 점수는 표의 순서를 지킨다.
-  return uniqueBy(rows.sort((a, b) => b.score - a.score), (row) => row.item.country).slice(0, 5).map(({ item, element, facts }, index) => ({
-    rank: index + 1,
-    country: item.country,
-    cities: item.cities,
-    element,
-    reason: [item.mood, ...facts.filter((fact) => !said.has(fact) && said.add(fact))].join(" "),
-    bestFor: item.bestFor,
-    travelMood: item.travelMood,
-  }));
+  return uniqueBy(rows.sort((a, b) => b.score - a.score), (row) => row.item.country).slice(0, 5).map(({ item, element, facts }, index, picked) => {
+    const fresh = facts.filter((fact) => !said.has(fact) && said.add(fact));
+    // 앞에서 다 말한 근거뿐이면, 같은 기운으로 고른 앞 나라에 이어 말한다.
+    const twin = picked.find((row) => row.element === element)!.item.country;
+    return {
+      rank: index + 1,
+      country: item.country,
+      cities: item.cities,
+      element,
+      reason: [item.mood, ...(fresh.length ? fresh : [`${withJosa(twin, "과")} 같은 ${ELEMENT_LABEL[element]} 기운이 도는 곳이에요.`])].join(" "),
+      bestFor: item.bestFor,
+      travelMood: item.travelMood,
+    };
+  });
 }
 
 function buildLuckyTiming(profile: MeetingEnergyProfile): DestinyMeetingPlaceResult["luckyTiming"] {
@@ -303,12 +312,14 @@ function buildDestinyItems(profile: MeetingEnergyProfile): DestinyMeetingPlaceRe
     .slice(0, 5);
 }
 
-function buildAvoidGuide(profile: MeetingEnergyProfile, timing: DestinyMeetingPlaceResult["luckyTiming"]): DestinyMeetingPlaceResult["avoidGuide"] {
+function buildAvoidGuide(profile: MeetingEnergyProfile): DestinyMeetingPlaceResult["avoidGuide"] {
   // 덜어낼 오행이 또렷하지 않은 명식은 용신을 누르는 오행을 조심한다.
   const avoidElement = profile.avoidElements[0] || (controllerOf(profile.primaryElement) as DestinyElement);
   const group = TEN_STAR_MEETING_STYLE[profile.dominantTenStarGroup];
-  const months = ELEMENT_TIMING_MAP[avoidElement].months.filter((month) => !timing.bestMonths.includes(month));
-  const hours = ELEMENT_TIMING_MAP[avoidElement].times.filter((time) => !timing.bestTimeOfDay.includes(time));
+  // 화면에는 좋은 달·시간이 몇 개만 나가므로, 힘이 되는 두 오행의 때를 모두 빼고 남은 것만 조심할 때로 말한다.
+  const good = [profile.primaryElement, profile.secondaryElement].map((element) => ELEMENT_TIMING_MAP[element]);
+  const months = ELEMENT_TIMING_MAP[avoidElement].months.filter((month) => !good.some((row) => row.months.includes(month)));
+  const hours = ELEMENT_TIMING_MAP[avoidElement].times.filter((time) => !good.some((row) => row.times.includes(time)));
 
   return {
     avoidPlaces: AVOID_PLACE_BY_ELEMENT[avoidElement],
@@ -467,7 +478,7 @@ export function generateDestinyMeetingPlaceResult(sajuResult: SajuEngineResult):
   const recommendedPlaces = buildRecommendedPlaces(profile);
   const recommendedCountries = buildRecommendedCountries(profile);
   const luckyTiming = buildLuckyTiming(profile);
-  const avoidGuide = buildAvoidGuide(profile, luckyTiming);
+  const avoidGuide = buildAvoidGuide(profile);
   const practicalPlan = buildPracticalPlan(profile, recommendedPlaces, recommendedCountries);
   const stylingGuide = STYLING_GUIDE_BY_ELEMENT[profile.primaryElement];
 

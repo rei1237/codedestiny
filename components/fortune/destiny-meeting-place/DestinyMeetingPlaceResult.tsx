@@ -903,7 +903,7 @@ export default function DestinyMeetingPlaceResult({ result, chargedCoins }: Prop
   }
 
   return (
-    <div className={`relative isolate space-y-5 overflow-hidden py-1 ${sansClass}`}>
+    <div className={`relative isolate space-y-5 overflow-hidden py-1 ${sansClass}`} style={{ wordBreak: "keep-all" }}>
       <div className="pointer-events-none absolute inset-x-[-12%] top-16 -z-10 h-96 rounded-full bg-[radial-gradient(circle_at_22%_42%,rgba(167,139,250,0.18),transparent_34%),radial-gradient(circle_at_72%_58%,rgba(147,197,253,0.14),transparent_32%),radial-gradient(circle_at_50%_92%,rgba(240,171,252,0.12),transparent_36%)] blur-2xl" />
       <DestinySummaryCard oneLine={result.summary.oneLine} chips={majorKeywordChips} chargedCoins={chargedCoins} topPlace={topPlace} />
       <TodayPlaceCard place={topPlace} index={1} />
