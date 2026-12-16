@@ -44,9 +44,9 @@ updated: 2026-12-17
 
 ## 2판: 여러 체계가 함께 쓰는 성향 프로필 (2026-12-17, 꺼짐)
 
-공용 틀은 [frame.js](../../worker/lib/trait-profile/frame.js), 사주는 [saju-profile.js](../../worker/lib/trait-profile/saju-profile.js)와 `kb/saju-*.js`다. 원고 검수표는 [trait-kb-review.md](trait-kb-review.md).
+공용 틀은 [frame.js](../../worker/lib/trait-profile/frame.js), 사주는 [saju-profile.js](../../worker/lib/trait-profile/saju-profile.js)와 `kb/saju-*.js`, 자미는 [ziwei-profile.js](../../worker/lib/trait-profile/ziwei-profile.js)와 `kb/ziwei-*.js`, 서양은 [western-profile.js](../../worker/lib/trait-profile/western-profile.js)와 `kb/western-*.js`다. 원고 검수표는 [trait-kb-review.md](trait-kb-review.md).
 
-**체계 하나를 더하는 법** (자미·서양·베다·숙요·타로)
+**체계 하나를 더하는 법** (남은 것은 베다·숙요·타로)
 
 1. `kb/<체계>.js`에 원고를 쓴다. 한 칸은 장면, 오해, 속마음, 장점, 약점, 도움이다. 해요체로 쓰고 도움 문장은 "…세요"로 맺는다. 오해 문장에 보는 사람이 빠져 있으면 고객 문장에서 "다들"·"사람들은"이 붙는다.
 2. `<체계>-profile.js`에서 계산된 배치마다 `traitFact({ key, layer, label, evidence, weight, scene, misread, need, strength, weakness, help, topics, axes, place })`를 만들고 `assembleTraitProfile({ system, kbVersion, candidates, timeUnknown, dataQuality })`에 넘긴다. 고르기(최대 8개), 같은 자리에서 반대되는 말 빼기, 다른 자리의 반대를 "언제는 이렇고 언제는 저렇다"로 잇기는 틀이 한다.
@@ -59,14 +59,17 @@ updated: 2026-12-17
 | 하려는 일 | 함수 |
 |---|---|
 | 사주 프로필 만들기 | `sajuTraitProfileV2({ pillars, sajuAuthority, timeUnknown })` (index.js). 만들 수 없으면 null이고 상담은 그대로 나간다 |
+| 자미 프로필 만들기 | `ziweiTraitProfileV2(chart)` (index.js). `calculateZiweiAiChart` 결과를 그대로 준다. 🔴 생시를 모르면 태어난 해의 사화 하나만 남아 열 가지뿐이다(`dataQuality.partial`). 이때는 사주 프로필을 앞에 세운다 |
+| 서양 프로필 만들기 | `westernTraitProfileV2({ chart, timeUnknown, daySigns })` (index.js). `chart`는 `toNatalReadingChart(swissChart, timeKnown)` 결과. 생시를 모르면 정오 차트와 그날 처음·끝 별자리(`daySigns: { Moon: [5, 6] }`)를 준다. 상승·하우스·달의 각은 자동으로 빠진다 |
+| 결과 하나의 모든 장을 한 번에 | `traitResultParagraphs(profile, [{ id, topic }], { speech })`. 장 나누기와 이음말 돌려쓰기를 함께 맡는다. 정적 화면은 이것을 쓴다 |
 | 장마다 사실 나누기 | `assignTraitFacts(profile, [{ id, topic }])`. 첫 장은 대표와 둘째 사실, 뒤 장은 주제가 맞는 안 쓴 사실 하나. 다 쓰면 `role: 'none'` |
 | 프롬프트 줄 | `traitProfilePromptLines(profile, { facts, topicLine })` |
-| 고객 문장(정적 화면·보충 문단) | `traitChapterParagraphs(profile, assignment, { speech: 'haeyo' \| 'hae', turn })`. `turn`은 장 순서이고 이음말을 돌려 쓰게 한다. 해라체는 아직 없다 |
+| 고객 문장(정적 화면·보충 문단) | `traitChapterParagraphs(profile, assignment, { speech: 'haeyo' \| 'hae', used })`. `used`는 결과 하나에 하나만 만드는 `new Set()`이고, 모든 장에 같은 것을 넘겨야 "대신"·"사실은"·"장점이에요" 같은 이음말이 되풀이되지 않는다. 해라체는 아직 없다 |
 | 생성된 글에 성향이 빠졌는지 | `findTraitInText(fact, text)`, 빠진 문단은 `missingTraitParagraphs(...)`. 채우는 데만 쓰고 결과를 막는 조건으로 쓰지 않는다 |
 
 **켜고 고정하기.** [engine-rollout.js](../../worker/lib/engine-rollout.js)의 `TRAIT_PROFILE_V2`에 상품 id를 쉼표로 적으면 그 상품의 새 기록만 2판으로 시작한다. 지금은 비어 있다. 상품 코드는 `pinTraitFirst(existing, env, id)`로 판을 저장하고 이후에는 저장된 값(`'v1'` 또는 `'v2'`)만 읽는다. id를 넘기지 않는 기존 호출은 1판 그대로다. 🔴 `love-secret-ai.js`와 `master-love-codex.js`는 핀이 있으면 결과를 1판 값으로 덮어쓰므로, 2판을 켤 때 그 줄을 함께 고친다.
 
-**검사.** `node --test __tests__/ui/trait-profile-v2.test.mjs`. 무작위 1,500명에서 첫 성향 조합 300가지 이상·한 조합 3% 이하, 같은 자리에서 반대되는 말 0건, 생시를 알 때와 모를 때의 모순 0건을 본다.
+**검사.** `node --test __tests__/ui/trait-profile-v2.test.mjs __tests__/ui/trait-profile-v2-systems.test.mjs`. 표본은 `node scripts/build-trait-samples.mjs`로 다시 만든다. 무작위 1,500명에서 첫 성향 조합 300가지 이상·한 조합 3% 이하, 같은 자리에서 반대되는 말 0건, 생시를 알 때와 모를 때의 모순 0건을 본다.
 
 ## 플래그와 고정
 
@@ -100,4 +103,4 @@ updated: 2026-12-17
 - 인연의 서 골든셋 OFF 쪽 빈 응답(0자, 오류 코드 없음): 원인은 미기록이지만 운영 전달 구멍은 아니다(2026-11-22 코드 확인). 운영 경로에서 빈 응답은 `generateCodexChapterResponse` 가 `LLM_OUTPUT_EMPTY` 로 던지고([master-love-codex-quality.js](../../worker/lib/master-love-codex-quality.js)), `generateChapter` 가 `ok:false` 실패 장으로 돌려 웨이브가 다시 시도한다 — 빈 본문이 완료로 저장되지 않는다(`__tests__/worker/master-love-codex-quality.test.js` 의 LLM_OUTPUT_EMPTY 3건). 0자는 골든 하니스가 실패 응답의 오류를 기록하지 않은 탓으로 본다(추정).
 - 인생의 책 겹친 완곡("경향이 있을 수 있습니다"): 2026-11-22 두 겹으로 막았다(ON 세션만). ① 근거 블록 `사용 규칙` 줄에 겹친 완곡 금지 문장. ② 1장이 유효 판정을 받은 **뒤** `softenTraitDoubleHedges` 가 "경향이 있을 수(도) 있습니다/있어요"만 "경향이 있습니다/있어요"로 바꾼다. 결정적 교정이라 거부·재시도·전달 판정을 건드리지 않고, 예외가 나도 원문 그대로 간다(네오 2026-11-22 "다소 품질이 안맞아도 품질 게이트로 인해서 결제 후 결과가 제공안되는 일은 없도록해"). 다른 완곡은 문맥 없이 고치면 뜻이 바뀌어 손대지 않는다.
 - 인연의 서 ON `label_leak` 은 과대 판정이다(2026-11-22 확인): 골든 원문의 걸린 곳은 JSON `evidence[].evidenceId`("self.saju.dayMaster") 두 곳뿐이고 본문 산문 3,706자에는 없다. 섀도 검사는 로그 전용이라 코드는 고치지 않았다.
-- 2차 엔진(자미·서양·베다·숙요·타로) 확장은 미착수.
+- 2판 프로필은 사주·자미·서양까지 있다(모두 꺼짐). 베다·숙요·타로는 미착수.
