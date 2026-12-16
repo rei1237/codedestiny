@@ -1,4 +1,4 @@
-// 성향 프로필 2판 원고(사주·자미·서양)의 검수표를 docs/context/trait-kb-review.md 의 표식 사이에 다시 쓴다.
+// 성향 프로필 2판 원고(사주·자미·서양·베다·숙요·타로·교차 일치)의 검수표를 docs/context/trait-kb-review.md 의 표식 사이에 다시 쓴다.
 // 원고를 고친 뒤 `node scripts/build-trait-kb-review.mjs` 로 돌린다. 근거 칸의 간지 사실은 저장소 표로 계산하고, 손으로 적지 않는다.
 import fs from 'node:fs';
 import { CHANG_SHENG_OFFSET } from '../lib/saju/myeongri-tables.js';
@@ -6,11 +6,22 @@ import { BRANCH_EL, BRANCH_KO, BRANCH_ORDER, EL_KO, RELATION_KO, STEM_EL, STEM_K
 import { DAY_PILLAR_CELLS } from '../worker/lib/trait-profile/kb/saju-day.js';
 import * as S from '../worker/lib/trait-profile/kb/saju-structure.js';
 import { DAY_STEM_TOPICS } from '../worker/lib/trait-profile/kb/saju-topics.js';
+import * as CROSS from '../worker/lib/trait-profile/kb/cross-axes.js';
+import { NAKSHATRA_CELLS, NAKSHATRA_KO, NAKSHATRA_TOPICS, PADA_LINES } from '../worker/lib/trait-profile/kb/vedic-stars.js';
+import * as GRAHA from '../worker/lib/trait-profile/kb/vedic-structure.js';
+import * as MOON from '../worker/lib/trait-profile/kb/sukuyo-mansions.js';
+import { COURT_CELLS, LEAN_CELLS } from '../worker/lib/trait-profile/kb/tarot-lean.js';
 import * as SIGNS from '../worker/lib/trait-profile/kb/western-signs.js';
 import * as SKY from '../worker/lib/trait-profile/kb/western-structure.js';
 import * as LIFE from '../worker/lib/trait-profile/kb/ziwei-life.js';
 import * as PALACES from '../worker/lib/trait-profile/kb/ziwei-palaces.js';
 import { MONTH_CELLS, MONTH_ORDER, SAJU_TRAIT_KB_V2 } from '../worker/lib/trait-profile/saju-profile.js';
+import { SUKUYO_TRAIT_KB_V2, MANSION_CLASSES } from '../worker/lib/trait-profile/sukuyo-profile.js';
+import { TAROT_ATTITUDES, TAROT_TRAIT_KB_V2 } from '../worker/lib/trait-profile/tarot-profile.js';
+import { VEDIC_TRAIT_KB_V2 } from '../worker/lib/trait-profile/vedic-profile.js';
+import { CROSS_TRAIT_KB_V2, factAgreementAxes } from '../worker/lib/trait-profile/cross-agreement.js';
+import { parseAxes } from '../worker/lib/trait-profile/frame.js';
+import { TAROT_CARDS } from '../lib/tarot/tarot-cards.mjs';
 import { WESTERN_TRAIT_KB_V2 } from '../worker/lib/trait-profile/western-profile.js';
 import { ZIWEI_TRAIT_KB_V2 } from '../worker/lib/trait-profile/ziwei-profile.js';
 import natalReading from '../js/core/astro/natal-reading.js';
@@ -25,7 +36,7 @@ const row = (...cells) => `| ${cells.map((c) => String(c ?? '').replace(/\|/g, '
 const table = (head, rows) => [row(...head), `|${head.map(() => '---').join('|')}|`, ...rows, ''];
 const TOPIC_KO = { love: '사랑', work: '일', money: '돈', people: '사람', mind: '마음', decision: '결정' };
 
-const out = [OPEN, `<!-- 이 구간은 scripts/build-trait-kb-review.mjs 가 쓴다. 손으로 고치지 않는다. 판: ${SAJU_TRAIT_KB_V2}, ${ZIWEI_TRAIT_KB_V2}, ${WESTERN_TRAIT_KB_V2} -->`, ''];
+const out = [OPEN, `<!-- 이 구간은 scripts/build-trait-kb-review.mjs 가 쓴다. 손으로 고치지 않는다. 판: ${SAJU_TRAIT_KB_V2}, ${ZIWEI_TRAIT_KB_V2}, ${WESTERN_TRAIT_KB_V2}, ${VEDIC_TRAIT_KB_V2}, ${SUKUYO_TRAIT_KB_V2}, ${TAROT_TRAIT_KB_V2}, ${CROSS_TRAIT_KB_V2} -->`, ''];
 
 out.push('### 2판 표 1. 일간 × 태어난 달 (120칸)', '', '공통 근거: 부록 A-1(일간의 상징·밝은 면·그림자), A-6(월지 계절). 이론 ②③. 칸마다 다른 근거는 "계산" 열에 있다.', '');
 for (const [stem, cells] of Object.entries(MONTH_CELLS)) {
@@ -100,6 +111,33 @@ const APPENDIX_ASPECTS = ['Sun-Saturn', 'Moon-Saturn', 'Moon-Pluto', 'Venus-Uran
 section('33. 긴장각 26칸', '합·사각·대립 가운데 오차가 가장 작은 것 하나와 달의 각 하나. 허용 오차는 저장소 정책값(태양·달 8도, 나머지 6도)이다. 이론 ⑭.', skyRows(Object.entries(SKY.ASPECT_CELLS), (id) => `${id.split('-').map((name) => KO[name]).join('·')}. ${APPENDIX_ASPECTS.includes(id) ? '부록 D-4' : '부록 없음. 원문 미확인'}`));
 section('34. 원소 8칸', '치우침 40%는 문헌 수치가 아니라 저장소 정책값이다. 부록 D-3. 이론 ⑭.', skyRows(Object.entries(SKY.ELEMENT_CELLS), (id) => `${natalReading._shared.EL_KO[id.split('-')[0]]} 원소 ${id.endsWith('high') ? '40% 이상' : '없음(태양부터 화성까지)'}. 부록 D-3`));
 section('35. 태양의 주제 문장 36칸', '일·돈·결정 장에 맞는 사실이 없을 때 쓴다. 부록 D-1의 같은 별자리를 주제로 옮겨 새로 썼다.', Object.entries(SIGNS.SUN_TOPICS).flatMap(([topic, rows]) => rows.map(([line, help], i) => row(SIGN[i], TOPIC_KO[topic], line, help))), ['별자리', '주제', '문장', '도움']);
+// 베다·숙요·타로·교차 일치(2-1c)
+const topicRows = (topics, names) => Object.entries(topics).flatMap(([topic, rows]) => rows.map(([line, help], i) => row(names[i], TOPIC_KO[topic], line, help)));
+const TOPIC_HEAD = ['칸', '주제', '문장', '도움'];
+const starRows = (cells, names, basis) => cells.map(([label, , scene, misread, need, rootText, strength, weakness, help], i) => cellRow(names[i], label, [scene, misread, need], rootText, strength, weakness, help, basis(names[i], i)));
+const listRows = (cells, names, basis) => palaceRows(Object.fromEntries(Object.values(cells).map((cell, i) => [names[i], cell])), basis);
+section('36. 베다: 달이 머문 낙샤트라 27칸', '베다의 대표 성향. 생시를 모르면 그날 달이 낙샤트라를 넘지 않을 때만 쓴다. 숙요 27숙과 이름이 비슷하지만 문장을 나누어 썼다. 부록 E. 이론 ⑮.', starRows(NAKSHATRA_CELLS, NAKSHATRA_KO, (name) => `달 ${name}(항성 황도, 라히리)`));
+out.push('### 2판 표 37. 베다: 파다의 바탕 문장 12칸', '', '나밤샤 별자리(양자리부터)로 고른다. 생시를 알 때만 표 36의 바탕 문장 뒤에 한 줄 붙는다. 이론 ⑮.', '', ...table(['나밤샤', '문장'], PADA_LINES.map((line, i) => row(SIGN[i], line))));
+section('38. 베다: 낙샤트라 주제 문장 81칸', '사랑·일·돈 장에 맞는 사실이 없을 때 쓴다. 표 36의 같은 낙샤트라를 주제로 옮겨 새로 썼다.', topicRows(NAKSHATRA_TOPICS, NAKSHATRA_KO), TOPIC_HEAD);
+section('39. 베다: 라그나 12칸', '생시를 알 때만. 부록 E. 이론 ⑯.', listRows(GRAHA.LAGNA_CELLS, SIGN, (id) => `라그나 ${id}(항성 기준)`));
+section('40. 베다: 라그나 주인 별의 하우스 12칸', '생시를 알 때만. 온별자리 하우스. 부록에 하우스별 성격 설명이 없다. 이론 ⑯.', listRows(GRAHA.LAGNA_LORD_CELLS, SIGN.map((_, i) => `${i + 1}하우스`), (id) => `라그나 주인 별이 ${id}에 있음`));
+section('41. 베다: 달 라시 12칸', '혼자 있을 때의 마음. 생시를 모르고 그날 달이 라시를 옮기면 쓰지 않는다. 이론 ⑯.', listRows(GRAHA.MOON_SIGN_CELLS, SIGN, (id) => `달 ${id}(항성 기준)`));
+section('42. 베다: 아트마카라카 7칸', '일곱 카라카 방식(라후를 넣지 않음). 생시를 모르면 하루 안에 순서가 바뀌지 않을 때만. 이론 ⑰.', palaceRows(GRAHA.ATMAKARAKA_CELLS, (id) => `${KO[id]}이 라시 안의 도수가 가장 큼`));
+section('43. 베다: 요가 11칸', '온전히 성립한 요가만 둘까지. 조건은 `worker/lib/vedic-yogas.js`가 판정한다. 이론 ⑱.', palaceRows(GRAHA.YOGA_CELLS, (id) => `${id} 성립`));
+section('44. 베다: 태양 라시 12칸', '생시를 몰라 달을 쓸 수 없을 때를 위한 자리. 이론 ⑯.', listRows(GRAHA.SUN_SIGN_CELLS, SIGN, (id) => `태양 ${id}(항성 기준)`));
+const HAN = [...'角亢氐房心尾箕斗女虛危室壁奎婁胃昴畢觜參井鬼柳星張翼軫'], CLASS_OF = (han) => Object.keys(MANSION_CLASSES).find((key) => MANSION_CLASSES[key].includes(han));
+section('45. 숙요: 본명숙 27칸', '숙요의 대표 성향. 숙은 음력 월숙표로 정한다(달의 황경으로 정하는 지금 상품의 숙과 다를 수 있다). 부록 F. 이론 ⑲.', starRows(MOON.MANSION_CELLS, HAN, (han) => `본명숙 ${han}宿, ${CLASS_OF(han)}숙`));
+section('46. 숙요: 본명숙 주제 문장 81칸', '사랑·일·돈 장에 맞는 사실이 없을 때 쓴다. 표 45의 같은 숙을 주제로 옮겨 새로 썼다.', topicRows(MOON.MANSION_TOPICS, HAN), TOPIC_HEAD);
+section('47. 숙요: 일곱 분류 7칸', '본명숙에서 정해진다. 이론 ⑳.', palaceRows(MOON.CLASS_CELLS, (id) => `${id}숙: ${[...MANSION_CLASSES[id]].join(' ')}`));
+section('48. 숙요: 태어난 날의 칠요 7칸', '가까운 사이에서 나오는 얼굴. 이론 ⑳.', listRows(MOON.LUMINARY_CELLS, ['일요', '월요', '화요', '수요', '목요', '금요', '토요'], (id) => `태어난 날이 ${id}`));
+section('49. 타로: 카드 78장의 지금 태도 156칸', '타고난 성격이 아니라 지금 취하고 있는 태도다. \'나\' 자리 카드 한 장에만 쓴다. 이론 ㉑.', TAROT_CARDS.flatMap((card) => ['upright', 'reversed'].map((side) => { const [label, , scene, misread, need, strength, weakness, help] = TAROT_ATTITUDES[card.code][side]; return cellRow(`${card.nameKo} ${side === 'upright' ? '정' : '역'}`, label, [scene, misread, need], '', strength, weakness, help, `${card.code}, ${(card.keywords || []).slice(0, 3).join('·')}`); })));
+section('50. 타로: 치우침 7칸과 코트 카드 4칸', '치우침은 78장에서 우연히 그만큼 모일 확률이 16% 이하일 때만 말한다(저장소 정책값). 역방향은 상품이 카드를 뒤집는 비율과 견준다. 이론 ㉒.', [...palaceRows(LEAN_CELLS, (id) => `치우침 ${id}`), ...palaceRows(COURT_CELLS, (id) => `코트 ${['페이지', '나이트', '퀸', '킹'][id - 11]}`)]);
+const AXIS_ORDER = Object.keys(CROSS.AGREEMENT_AXES), all = (system, entries) => entries.map(([id, key, axes]) => [id, factAgreementAxes(system, { key, axes: parseAxes(axes), weight: 100 })]);
+const mapped = { 자미: all('ziwei', Object.entries(LIFE.LIFE_STAR_CELLS).map(([id, c]) => [id, `life:${id}`, c[1]])), 서양: all('western', SIGNS.SUN_CELLS.map((c, i) => [SIGN[i], `sun:${SIGN[i]}`, c[1]])), 베다: all('vedic', NAKSHATRA_CELLS.map((c, i) => [NAKSHATRA_KO[i], `nakshatra:${i}`, c[1]])), 숙요: all('sukuyo', MOON.MANSION_CELLS.map((c, i) => [HAN[i], `mansion:${HAN[i]}`, c[1]])) };
+const on = (system, axis) => mapped[system].filter(([, row]) => row[axis]).map(([id, row]) => `${id}${row[axis] < 0.7 ? '(확장)' : ''}`).join(', ');
+out.push('### 2판 표 51. 교차 일치: 일곱 축과 함께 가리키는 말', '', '부록 G의 축이다. "(확장)"은 부록에 없거나 우리 원고의 장면이 축과 달라 낮춰 센 칸이고, 확장끼리만 만난 것은 일치로 치지 않는다. 사주는 일간·십성·격국, 타로는 정방향 카드로 매긴다(코드: `cross-agreement.js`). 숙요와 베다는 한 근거로 센다. 이론 ㉓.', '', ...table(['축', '함께 가리키는 한 줄', '자미', '서양', '베다', '숙요'], AXIS_ORDER.map((axis) => row(CROSS.AGREEMENT_AXES[axis][0], CROSS.AGREEMENT_AXES[axis][2], ...['자미', '서양', '베다', '숙요'].map((system) => on(system, axis))))));
+const AXIS_KO = { v: '말', p: '속도', s: '사람', r: '기준', b: '씀씀이', n: '새것과 익숙함' };
+out.push('### 2판 표 52. 교차 일치: 두 얼굴을 잇는 말 12칸', '', '두 체계가 같은 자리에서 반대를 가리킬 때 앞에 말한 쪽부터 한 문장으로 잇는다. 이번에 새로 썼다.', '', ...table(['방향', '앞에 말한 쪽', '문장'], Object.entries(CROSS.TWO_FACES).flatMap(([axis, rows]) => Object.entries(rows).map(([side, line]) => row(AXIS_KO[axis], side, line)))));
 out.push(CLOSE);
 
 const before = fs.readFileSync(FILE, 'utf8').replace(/\r\n/g, '\n');
