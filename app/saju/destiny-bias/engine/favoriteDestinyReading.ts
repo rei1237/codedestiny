@@ -102,6 +102,8 @@ export type FavoriteDestinyReading = {
     charmSignals: string[];
     longTermSignals: string[];
   };
+  /** 카드 꾸밈(오라·무드)이 쓰는 최애 쪽 사실 */
+  metaSignals: { favoriteDayStem: string; hasCharm: boolean; hasMystic: boolean; hasClash: boolean };
   tabs: FavoriteDestinyTabResult[];
   summary: string;
   bottomNotice: string;
@@ -814,6 +816,7 @@ export function buildFavoriteDestinyFromSaju(
       charmSignals,
       longTermSignals,
     },
+    metaSignals: { favoriteDayStem: favoriteChart.dayStem, hasCharm: CHARM_BRANCH.has(koFav.day), hasMystic: MYSTIC_BRANCH.has(koFav.day), hasClash: branchKinds.has("clash") },
     tabs,
     summary,
     bottomNotice: BOTTOM_NOTICE,

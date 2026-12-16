@@ -63,6 +63,82 @@ function phyCalibrateAxis(key, value) {
   return Math.max(range[0], Math.min(range[1], mapped));
 }
 
+// 앞말의 받침에 맞는 조사를 붙인다. 괄호로 끝나는 자리 이름은 괄호 앞 글자를 본다.
+const phyJosa = (word, closed, open) => word + ((word.replace(/[^가-힣]+$/, '').slice(-1).charCodeAt(0) - 44032) % 28 ? closed : open);
+
+// ── 오관(五官) 유형 ──
+// 부위마다 잰 값을 "보통 얼굴에서 몇 칸 떨어졌는가"로 바꾼 뒤, 가장 가까운 상(相)을 고른다.
+// [실제 얼굴 157개의 가운데 값, 가운데에서 사분위까지의 폭] — 사진이 늘면 npm run physio:measure 로 다시 잰다.
+const PHY_ORGAN_RULER = {
+  browTail: [-0.84, 1.71], browArch: [16.1, 1.11],
+  eyeLong: [3.53, 0.20],
+  eyeTail: [2.5, 2.16],
+  noseLong: [1.22, 0.106], noseHigh: [23.8, 3.3],
+  mouthLift: [2.4, 3.94], mouthWide: [36.5, 3.2], lip: [31.3, 5.2],
+  earHigh: [-1.2, 2.35]
+};
+
+// at = 유형의 자리(보통 얼굴이 0, 한 칸이 사분위 폭). 문장은 잰 것만 말한다 — 물기·눈빛·귓불처럼 정면 사진의
+// 랜드마크로 잴 수 없는 생김은 적지 않는다.
+const PHY_ORGANS = [
+  {
+    key: 'brow', icon: '🌙', part: '미상(눈썹)', spot: '눈썹', axes: ['browTail', 'browArch'],
+    types: [
+      { name: '일자미(一字眉)', at: [0.1, -1.3], power: '끝까지 가는 고집', look: '처음부터 끝까지 높낮이가 적은 곧은 눈썹입니다.', gift: '한번 정한 길을 끝까지 밀고 가고, 약속의 무게를 압니다.', care: '곧게 지키려다 남의 사정을 늦게 듣습니다.', help: '결론을 말하기 전에 상대의 이유를 한 번 물으면 도움이 됩니다.', act: '미뤄 둔 약속을 하나씩 날짜까지 정해 전하십시오.' },
+      { name: '유엽미(柳葉眉)', at: [-0.3, 0.2], power: '먼저 살피는 마음', look: '버들잎처럼 완만하게 휜 눈썹입니다.', gift: '사람의 마음을 먼저 살펴 곁에 인덕이 쌓입니다.', care: '모두를 편하게 하려다 내 부탁을 미룹니다.', help: '바라는 것 하나를 먼저 말하면 도움이 됩니다.', act: '부탁받은 일 셋 가운데 하나는 정중히 돌려보내십시오.' },
+      { name: '검미(劍眉)', at: [1.7, -0.3], power: '앞장서는 기개', look: '바깥으로 갈수록 칼끝처럼 올라간 눈썹입니다.', gift: '기개가 높아 남들이 망설일 때 먼저 나섭니다.', care: '앞에서 지키려는 마음이 커서 말에 날이 섭니다.', help: '중요한 말은 하룻밤 재운 뒤 꺼내면 도움이 됩니다.', act: '앞장설 일을 하나만 고르고 나머지는 곁의 사람에게 맡기십시오.' },
+      { name: '아미(蛾眉)', at: [0, 1.5], power: '빠른 느낌', look: '초승달처럼 높이 휜 눈썹입니다.', gift: '느낌이 빠르고 아름다운 것을 먼저 알아봅니다.', care: '마음이 섬세해 남의 말이 오래 남습니다.', help: '마음에 걸린 말은 그날 적어 두고 덮으면 도움이 됩니다.', act: '오래 보고 싶은 그림이나 글귀를 책상 앞에 두십시오.' },
+      { name: '팔자미(八字眉)', at: [-2, 0.2], power: '내 일처럼 아파하는 정', look: '바깥 끝이 여덟 팔(八) 자로 내려온 눈썹입니다.', gift: '남의 어려움을 내 일처럼 느끼는 정 깊은 상입니다.', care: '모두의 사정을 헤아리느라 결정이 늦어집니다.', help: '미룬 결정은 가장 작은 것부터 하루에 하나씩 정하면 도움이 됩니다.', act: '남의 부탁을 받지 않는 한 시간을 하루에 두십시오.' }
+    ]
+  },
+  {
+    key: 'eye', icon: '👁️', part: '안상(눈)', spot: '눈', axes: ['eyeLong', 'eyeTail'],
+    types: [
+      { name: '용안(龍眼)', at: [-1, 0.1], power: '멀리 보는 눈', look: '크고 시원하게 열린 눈입니다.', gift: '멀리 보고 큰 판을 읽어 윗사람의 신임이 빨리 붙습니다.', care: '큰 그림을 지키려다 작은 확인을 남에게 맡깁니다.', help: '맡긴 일은 날을 정해 한 번 돌아보면 도움이 됩니다.', act: '맡긴 일을 적은 목록을 저녁마다 훑으십시오.' },
+      { name: '호안(虎眼)', at: [-0.5, 1.5], power: '물러서지 않는 눈빛', look: '둥글게 열리고 꼬리가 치켜 올라간 눈입니다.', gift: '승부 앞에서 눈이 살아나고, 제 사람을 끝까지 지킵니다.', care: '지키려는 마음이 앞서 눈빛이 사나워집니다.', help: '다툼 앞에서는 세 번 숨 쉬고 말하면 도움이 됩니다.', act: '거울 앞에서 눈가에 힘을 빼고 웃는 연습을 하루 열 번 하십시오.' },
+      { name: '우안(牛眼)', at: [-0.8, -1.2], power: '끝까지 해내는 뚝심', look: '크게 열리고 꼬리가 순하게 내려온 눈입니다.', gift: '참을성이 깊어 맡은 일을 끝까지 해냅니다.', care: '참는 것이 버릇이 되어 지친 뒤에야 말합니다.', help: '힘든 일은 절반쯤 왔을 때 말하면 도움이 됩니다.', act: '쉬는 날을 일보다 먼저 달력에 적으십시오.' },
+      { name: '서봉안(瑞鳳眼)', at: [0.1, 0.4], power: '치우치지 않는 눈길', look: '길이와 열림이 고르고 꼬리가 살짝 들린 눈입니다.', gift: '한쪽으로 치우치지 않게 보고, 웃음 속에 할 말을 담습니다.', care: '모두의 말을 듣느라 내 뜻이 늦게 나옵니다.', help: '점심 고르기 같은 작은 일에서 내 뜻을 먼저 말하면 도움이 됩니다.', act: '요즘 마음이 기우는 일 하나에 이름을 붙여 적으십시오.' },
+      { name: '도화안(桃花眼)', at: [0.2, -0.7], power: '사람을 모으는 눈웃음', look: '길이가 알맞고 꼬리가 부드럽게 휘는 눈입니다.', gift: '웃을 때 사람이 모이고, 처음 만난 자리의 공기가 풀립니다.', care: '모두에게 다정해 진심을 오해받습니다.', help: '마음을 준 사람에게는 말로 한 번 더 전하면 도움이 됩니다.', act: '가장 아끼는 사람과 만날 날을 먼저 정해 알리십시오.' },
+      { name: '봉황안(鳳凰眼)', at: [1, 1], power: '때를 가리는 기품', look: '가로로 길고 끝이 날아오른 눈입니다.', gift: '기품이 있고 때를 가려 움직입니다.', care: '품위를 지키려다 도움을 청하지 않습니다.', help: '혼자 사흘을 끈 일은 믿는 사람에게 나누면 도움이 됩니다.', act: '혼자 하던 일 하나를 골라 함께할 사람을 정하십시오.' },
+      { name: '낙타안(駱駝眼)', at: [1, -2], power: '남의 짐을 함께 지는 정', look: '가늘게 열리고 꼬리가 깊이 내려온 눈입니다.', gift: '남의 짐을 함께 져서 먼 길을 갈수록 믿음이 쌓입니다.', care: '모두를 기다려 주느라 내 때를 놓칩니다.', help: '기다려 줄 날수를 먼저 정해 두면 도움이 됩니다.', act: '아침 첫 한 시간은 내 일에 쓰십시오.' },
+      { name: '서안(鼠眼)', at: [2, 0], power: '작은 변화를 잡는 눈', look: '가늘고 곧게 뜬 눈입니다.', gift: '작은 변화를 남보다 먼저 알아채 사람과 살림을 지킵니다.', care: '속을 보이지 않으려다 벽이 생깁니다.', help: '생각한 것의 절반이라도 먼저 말하면 도움이 됩니다.', act: '눈치챈 일 하나를 믿는 사람에게 말로 확인하십시오.' },
+      { name: '사안(蛇眼)', at: [2.2, 2], power: '끝까지 파고드는 집중', look: '가늘게 뜨고 꼬리가 높이 올라간 눈입니다.', gift: '한번 본 것을 잊지 않고 끝까지 파고듭니다.', care: '정확하려는 마음이 차갑게 보입니다.', help: '고칠 점을 말하기 전에 잘한 것을 먼저 짚으면 도움이 됩니다.', act: '파고들던 일을 저녁에 덮는 시각을 정하십시오.' },
+      { name: '저안(猪眼)', at: [3.4, -1.2], power: '지금을 즐기는 여유', look: '반쯤 감긴 듯 낮게 뜬 눈입니다.', gift: '눈앞의 즐거움을 알아 곁에 있는 사람이 편안합니다.', care: '편한 쪽을 따르다 급한 일을 내일로 미룹니다.', help: '할 일을 하나로 줄여 아침에 끝내면 도움이 됩니다.', act: '내일 할 일 하나를 자기 전에 꺼내 놓으십시오.' },
+      // 삼백안은 눈의 비율이 아니라 검은자 아래로 드러난 흰자로만 판정한다(at 없음).
+      { name: '삼백안(三白眼)', at: null, power: '다시 일어서는 뜻', look: '검은자 아래로 흰자가 드러나는 눈입니다.', gift: '뜻이 높아 남들이 포기한 자리에서도 다시 일어섭니다.', care: '목표를 지키려는 눈빛이 강해 주변이 긴장합니다.', help: '말하기 전에 눈을 한 번 내려 쉬게 하면 도움이 됩니다.', act: '자기 전에 따뜻한 손으로 눈가를 덮어 쉬게 하십시오.' }
+    ]
+  },
+  {
+    key: 'nose', icon: '👃', part: '비상(코)', spot: '코', axes: ['noseLong', 'noseHigh'],
+    types: [
+      { name: '현담비(懸膽鼻)', at: [-0.9, 0.9], power: '벌고 지키는 힘', look: '콧방울이 넉넉하고 콧날이 솟아 쓸개를 매단 듯한 코입니다.', gift: '버는 힘과 지키는 힘이 함께 있어 살림의 중심을 잡습니다.', care: '쥔 것을 지키려다 쓸 때를 놓칩니다.', help: '쓸 일과 지킬 일을 따로 적어 두면 도움이 됩니다.', act: '한 달 지출에 나를 위해 쓰는 칸을 하나 만드십시오.' },
+      { name: '절통비(截筒鼻)', at: [0.9, -0.9], power: '흔들림 없는 신용', look: '길고 곧으며 높이가 고른, 대나무 통을 자른 듯한 코입니다.', gift: '셈이 바르고 신용이 두터워 맡긴 사람이 안심합니다.', care: '원칙을 지키려다 기회를 오래 잽니다.', help: '기다릴 기한을 정해 두고 그날 정하면 도움이 됩니다.', act: '재기만 하던 일 하나를 가장 작은 크기로 시작하십시오.' },
+      { name: '용비(龍鼻)', at: [0.9, 0.9], power: '굽히지 않는 자존심', look: '산근에서 코끝까지 길고 높게 뻗은 코입니다.', gift: '자존심이 곧아 한번 잡은 일을 놓지 않습니다.', care: '체면을 지키려다 어려운 말을 혼자 삼킵니다.', help: '믿는 한 사람에게 먼저 털어놓으면 도움이 됩니다.', act: '고맙다는 말을 하루에 한 번 먼저 건네십시오.' },
+      { name: '사자코(獅鼻)', at: [-0.9, -0.9], power: '큰 배포', look: '콧방울이 넓고 콧날이 낮게 앉은 코입니다.', gift: '배포가 크고 사람을 편하게 모읍니다.', care: '베푸는 손이 커서 들어온 돈이 빨리 나갑니다.', help: '들어온 날 남길 몫을 먼저 떼어 두면 도움이 됩니다.', act: '지갑 속 영수증을 그날 저녁에 비우고 쓴 돈을 적으십시오.' }
+    ]
+  },
+  {
+    key: 'mouth', icon: '👄', part: '구상(입)', spot: '입', axes: ['mouthLift', 'mouthWide', 'lip'],
+    types: [
+      { name: '앙월구(仰月口)', at: [1.4, 0, 0], power: '사람을 부르는 말끝', look: '양 끝이 초승달처럼 올라간 입입니다.', gift: '말끝이 밝아 사람과 복이 함께 들어옵니다.', care: '웃음으로 넘기느라 속상한 일을 말하지 못합니다.', help: '서운한 일은 한 문장으로 짧게 말하면 도움이 됩니다.', act: '웃으며 넘긴 일이 있는 날에는 속마음을 한 줄 적으십시오.' },
+      { name: '복선구(覆船口)', at: [-1.4, 0, 0], power: '새지 않는 입', look: '양 끝이 배를 엎은 듯 내려온 입입니다.', gift: '말이 무겁고, 들은 이야기를 밖으로 옮기지 않습니다.', care: '참고 지키려는 마음이 불만처럼 보입니다.', help: '고마운 일을 하루 한 번 소리 내어 말하면 도움이 됩니다.', act: '아침 첫인사를 먼저 건네십시오.' },
+      { name: '대구(大口)', at: [0, 1.4, 0], power: '사람을 이끄는 말', look: '얼굴 폭에 견주어 넓은 입입니다.', gift: '말과 웃음이 시원해 사람을 이끕니다.', care: '모두를 챙기려 크게 약속하고 혼자 감당합니다.', help: '약속하기 전에 하루를 두고 재면 도움이 됩니다.', act: '한 달의 약속을 모두 적고 지킬 것에 동그라미를 치십시오.' },
+      { name: '앵도구(櫻桃口)', at: [0, -1.4, 0], power: '가려 하는 말', look: '얼굴 폭에 견주어 작고 또렷한 입입니다.', gift: '말을 가려 하고 비밀을 지킵니다.', care: '실수를 피하려다 필요한 말까지 아낍니다.', help: '하고 싶은 말을 글로 먼저 적어 건네면 도움이 됩니다.', act: '하루 한 번은 묻지 않아도 내 이야기를 먼저 꺼내십시오.' },
+      { name: '박순구(薄脣口)', at: [0, 0, -1.4], power: '군더더기 없는 말', look: '입술이 얇고 선이 가는 입입니다.', gift: '말이 정확하고 군더더기가 없습니다.', care: '바르게 전하려는 말이 차갑게 들립니다.', help: '상대가 애쓴 것을 먼저 짚고 말하면 도움이 됩니다.', act: '보낼 글을 다시 읽고 다정한 말 한 마디를 붙이십시오.' },
+      { name: '우구(牛口)', at: [0, 0, 1.4], power: '나누는 정', look: '위아래 입술이 도톰한 입입니다.', gift: '정이 두터워 함께 먹고 나누는 자리에 사람이 모입니다.', care: '정에 이끌려 거절하지 못합니다.', help: '부탁을 받으면 내일 답하겠다고 말하면 도움이 됩니다.', act: '거절할 때 쓸 한 문장을 미리 만들어 두십시오.' },
+      { name: '사자구(四字口)', at: [0, 0, 0], power: '어긋나지 않는 말', look: '너비와 두께가 고르고 양 끝이 반듯한 입입니다.', gift: '말과 행동이 어긋나지 않아 사람들이 믿고 맡깁니다.', care: '실수하지 않으려고 말이 늦게 나옵니다.', help: '할 말의 첫 문장만 정해 두고 시작하면 도움이 됩니다.', act: '덜 다듬은 생각 하나를 믿는 사람에게 먼저 보여 주십시오.' }
+    ]
+  },
+  {
+    key: 'ear', icon: '👂', part: '이상(귀)', spot: '귀', axes: ['earHigh'],
+    types: [
+      { name: '고이(高耳)', at: [1.3], power: '빠르게 알아듣는 귀', look: '귀가 눈선보다 높은 곳에서 시작합니다.', gift: '듣고 배우는 힘이 빨라 이른 나이에 이름이 납니다.', care: '빨리 알아듣는 만큼 남의 말을 중간에 끊습니다.', help: '끝까지 듣고 한 박자 쉰 뒤 답하면 도움이 됩니다.', act: '들은 이야기를 그날 한 줄로 적으십시오.' },
+      { name: '평이(平耳)', at: [0], power: '함께 재어 보는 귀', look: '귀가 눈선과 나란히 시작합니다.', gift: '들은 말과 본 일을 함께 재어 치우치지 않습니다.', care: '양쪽을 다 헤아리다 답이 늦습니다.', help: '들은 말 가운데 따를 것 하나를 먼저 고르면 도움이 됩니다.', act: '조언을 구할 사람을 한 명으로 정하십시오.' },
+      { name: '저이(低耳)', at: [-1.3], power: '오래 새겨듣는 귀', look: '귀가 눈선보다 낮은 곳에서 시작합니다.', gift: '오래 듣고 깊이 새겨, 나이 들수록 말에 무게가 실립니다.', care: '천천히 여무는 귀라 재촉을 받으면 제 길을 의심합니다.', help: '재촉하는 말에는 하룻밤 묵힌 뒤 답하면 도움이 됩니다.', act: '작년 이맘때의 나와 지금을 한 줄씩 적어 견주십시오.' }
+    ]
+  }
+];
+
 class AnalysisEngine {
   constructor() {
     this.faceApiModelsLoaded = false; // face-api.js 모델 로드 완료 여부
@@ -727,7 +803,7 @@ class AnalysisEngine {
   // 안좋은 관상(凶相) 정밀 감지 시스템
   // 전통 관상학 10대 흉상 종합 분석
   // ============================================
-  detectNegativePhysiognomy(landmarks, features) {
+  detectNegativePhysiognomy(landmarks, features, aspect) {
     const negativeTraits = [];
 
     // ── 랜드마크 추출 ──
@@ -755,15 +831,12 @@ class AnalysisEngine {
     const faceLength = this.calculateDistance(FOREHEAD, CHIN);
 
     // ─── 1. 삼백안/사백안 (三白眼/四白眼) ───
-    // 눈의 세로 폭이 가로 대비 과도하게 넓어 흰자위가 3~4방향으로 노출
-    const eyeOpenness = eyeHeight / (eyeWidth || 1);
-    let sanpakuSeverity = 0;
-    if (eyeOpenness > 0.40) {
-      sanpakuSeverity = Math.min(100, ((eyeOpenness - 0.40) / 0.18) * 100);
-    }
+    // 눈의 가로세로 비율이 아니라 검은자 아래로 드러난 흰자로 판정한다. 홍채 점이 없는 사진에서는 말하지 않는다.
+    const whiteBelow = this.measureOrgans(landmarks, aspect).whiteBelow;
+    const sanpakuSeverity = whiteBelow == null ? 0 : Math.max(0, Math.min(100, 25 + (whiteBelow - 0.02) * 900));
     negativeTraits.push({
       name: '삼백안/사백안', hanja: '三白眼/四白眼', icon: '👁️‍🗨️',
-      severity: Math.round(sanpakuSeverity), detected: sanpakuSeverity >= 25,
+      severity: Math.round(sanpakuSeverity), detected: whiteBelow != null && whiteBelow >= 0.02,
       description: '눈의 세로 폭이 넓어 흰자위(白眼)가 세 방향 이상으로 드러나는 형상입니다. 관상학에서는 <b>충동적 기질, 예기치 못한 재난, 배은망덕의 기운</b>이 서린 징조로 봅니다.',
       advice: '매사 감정을 다스리고 은혜를 갚는 습관(報恩行)을 들이면 살기(殺氣)가 덕(德)으로 변합니다.'
     });
@@ -932,6 +1005,97 @@ class AnalysisEngine {
   }
 
   // ============================================
+  // 오관(五官) — 잰 값과 가장 가까운 상(相)
+  // ============================================
+
+  /**
+   * 오관 유형을 가를 값을 잰다. 고개가 기운 만큼은 두 귀 앞점(234·454)을 잇는 선으로 되돌리고,
+   * 길이는 그 부위나 얼굴의 크기로 나눠 사진 크기에 흔들리지 않게 한다.
+   */
+  measureOrgans(landmarks, aspect) {
+    const A = Number(aspect) > 0 && Number.isFinite(Number(aspect)) ? Number(aspect) : 1;
+    const raw = landmarks.map((p) => ({ x: p.x * A, y: p.y, z: (p.z || 0) * A }));
+    const tilt = Math.atan2(raw[454].y - raw[234].y, raw[454].x - raw[234].x);
+    const cos = Math.cos(tilt), sin = Math.sin(tilt);
+    const p = raw.map((q) => ({ x: q.x * cos + q.y * sin, y: q.y * cos - q.x * sin, z: q.z }));
+    const far = (a, b) => Math.hypot(p[a].x - p[b].x, p[a].y - p[b].y) || 1e-6;
+    const mean = (a, b) => (a + b) / 2;
+    // 안쪽 끝에서 바깥 끝으로 몇 도 올라가는가(내려가면 음수)
+    const rise = (inner, outer) => -Math.atan2(p[outer].y - p[inner].y, Math.abs(p[outer].x - p[inner].x)) * 180 / Math.PI;
+    // 양 끝을 이은 선에서 가운데가 솟은 높이(눈썹 길이의 %)
+    const bow = (a, b, top) => {
+      const t = (p[top].x - p[a].x) / ((p[b].x - p[a].x) || 1e-6);
+      return (p[a].y + (p[b].y - p[a].y) * t - p[top].y) / far(a, b) * 100;
+    };
+    const face = far(10, 152), mouth = far(61, 291);
+    const eyeLine = mean(mean(p[159].y, p[145].y), mean(p[386].y, p[374].y));
+    // 검은자 아래로 드러난 흰자(검은자 지름에 대한 비). 홍채 점이 없거나 눈보다 지나치게 작게 잡히면 재지 않는다.
+    const whiteUnder = (center, sideA, sideB, lid, corner, tail) => {
+      if (!p[sideB]) return null;
+      const wide = far(sideA, sideB);
+      return wide < far(corner, tail) * 0.2 ? null : (p[lid].y - p[center].y) / wide - 0.5;
+    };
+    const left = whiteUnder(468, 469, 471, 145, 133, 226), right = whiteUnder(473, 474, 476, 374, 362, 446);
+    return {
+      browTail: mean(rise(55, 46), rise(285, 276)),
+      browArch: mean(bow(55, 46, 52), bow(285, 276, 282)),
+      eyeLong: (far(226, 133) + far(446, 362)) / (far(159, 145) + far(386, 374)),
+      eyeTail: mean(rise(133, 226), rise(362, 446)),
+      noseLong: far(168, 2) / far(129, 358),
+      noseHigh: Math.abs(p[2].z - p[149].z) / face * 100,
+      mouthLift: (mean(p[13].y, p[14].y) - mean(p[61].y, p[291].y)) / mouth * 100,
+      mouthWide: mouth / far(234, 454) * 100,
+      lip: (far(0, 13) + far(14, 17)) / mouth * 100,
+      earHigh: (eyeLine - mean(p[127].y, p[356].y)) / face * 100,
+      whiteBelow: left == null || right == null ? null : mean(left, right)
+    };
+  }
+
+  /** 다섯 부위마다 가장 가까운 상, 닮은 정도, 잰 값, 보통 얼굴에서 떨어진 거리를 돌려준다. */
+  readFiveOrgans(landmarks, aspect) {
+    const measured = this.measureOrgans(landmarks, aspect);
+    const steps = (key) => {
+      const [usual, width] = PHY_ORGAN_RULER[key];
+      // 눈의 가로÷세로는 가늘어질수록 크게 벌어지는 비라 로그로 편다.
+      return (key === 'eyeLong' ? Math.log(measured[key] / usual) : measured[key] - usual) / width;
+    };
+    // 잰 값이 유형의 자리에서 떨어진 거리. 그 유형 쪽으로 더 나아간 얼굴은 오히려 그 상이 뚜렷한 것이라 3분의 1만 센다.
+    const gapTo = (here, at) => {
+      const reach = Math.hypot(...at), size = Math.hypot(...here);
+      if (!reach) return size;
+      const along = here.reduce((sum, value, index) => sum + value * at[index], 0) / reach;
+      const past = along - reach;
+      return Math.hypot(Math.sqrt(Math.max(0, size * size - along * along)), past > 0 ? past / 3 : past);
+    };
+    // 거리 0 이 100점이고 네 칸 멀어지면 50점이다.
+    const alike = (gap) => Math.round(100 / (1 + gap / 4));
+    const turn = (value) => Math.abs(value) < 0.5 ? '수평' : `${Math.abs(value).toFixed(1)}도 ${value > 0 ? '올라감' : '내려감'}`;
+    const lift = (value) => Math.abs(value) < 0.5 ? '수평' : `입 너비의 ${Math.abs(value).toFixed(1)}% ${value > 0 ? '올라감' : '내려감'}`;
+    const height = (value) => Math.abs(value) < 0.5 ? '눈선과 나란함' : `눈선보다 얼굴 길이의 ${Math.abs(value).toFixed(1)}% ${value > 0 ? '위' : '아래'}`;
+    const m = measured, usual = (key) => PHY_ORGAN_RULER[key][0];
+    const facts = {
+      brow: [`바깥 끝 ${turn(m.browTail)}(보통 ${turn(usual('browTail'))})`, `휜 높이가 길이의 ${m.browArch.toFixed(1)}%(보통 ${usual('browArch')}%)`],
+      eye: [`가로가 세로의 ${m.eyeLong.toFixed(1)}배(보통 ${usual('eyeLong').toFixed(1)}배)`, `꼬리 ${turn(m.eyeTail)}(보통 ${turn(usual('eyeTail'))})`],
+      nose: [`길이가 콧방울 너비의 ${m.noseLong.toFixed(2)}배(보통 ${usual('noseLong')}배)`, `콧날 높이가 얼굴 길이의 ${m.noseHigh.toFixed(0)}%(보통 ${usual('noseHigh').toFixed(0)}%)`],
+      mouth: [`입꼬리가 ${lift(m.mouthLift)}(보통 ${usual('mouthLift')}% 올라감)`, `너비가 얼굴 폭의 ${m.mouthWide.toFixed(0)}%(보통 ${usual('mouthWide').toFixed(0)}%)`, `입술 두께가 입 너비의 ${m.lip.toFixed(0)}%(보통 ${usual('lip').toFixed(0)}%)`],
+      ear: [`귀 앞선이 ${height(m.earHigh)}(보통 ${Math.abs(usual('earHigh'))}% 아래)`]
+    };
+    return PHY_ORGANS.map((organ) => {
+      const here = organ.axes.map(steps);
+      const ranked = organ.types.filter((type) => type.at)
+        .map((type) => ({ ...type, score: alike(gapTo(here, type.at)) }))
+        .sort((a, b) => b.score - a.score);
+      const notes = [...facts[organ.key]];
+      if (organ.key === 'eye' && m.whiteBelow != null && m.whiteBelow >= 0.02) {
+        // 검은자 아래 흰자가 검은자 지름의 2% 넘게 드러날 때만 삼백안으로 읽는다(실제 얼굴 157개 가운데 약 5%).
+        ranked.unshift({ ...organ.types.find((type) => !type.at), score: alike(Math.max(0, (0.1 - m.whiteBelow) / 0.04)) });
+        notes.push(`검은자 아래 흰자가 검은자 지름의 ${Math.round(m.whiteBelow * 100)}%`);
+      }
+      return { key: organ.key, icon: organ.icon, part: organ.part, spot: organ.spot, best: ranked[0], near: ranked.slice(1, 3), facts: notes, stand: Math.hypot(...here) / Math.sqrt(here.length) };
+    });
+  }
+
+  // ============================================
   // 얼굴 점(點/痣) 위치별 관상학적 해석 시스템
   // 전통 관상학 12궁(十二宮) 기반 점 위치 분석
   // ============================================
@@ -988,7 +1152,8 @@ class AnalysisEngine {
    * 문턱은 고정값이 아니라 그 구역 자체의 중앙값·MAD 로 잡는다 — 조명·피부톤이 사람마다
    * 다르고 같은 얼굴에서도 이마와 턱이 다르기 때문이다.
    *
-   * @returns {{detected:boolean, confidence:number, darkness:number, warm:boolean}|null}
+   * @returns {{detected:boolean, confidence:number, darkness:number, warm:boolean, x:number, y:number}|null}
+   *          x·y 는 찾은 점의 가운데(화소)다.
    *          null 이면 판독 불가(화소 없음 / 구역이 화면 밖 / 어두운 구조물이 구역을 덮음)
    */
   detectMoleInRegion(region, faceLengthPx) {
@@ -1066,6 +1231,8 @@ class AnalysisEngine {
       let area = 0;
       let sumLum = 0;
       let sumWarm = 0;
+      let sumX = 0;
+      let sumY = 0;
       let minX = boxW;
       let maxX = -1;
       let minY = boxH;
@@ -1077,6 +1244,8 @@ class AnalysisEngine {
         area += 1;
         sumLum += lum[idx];
         sumWarm += warmth[idx];
+        sumX += ix;
+        sumY += iy;
         if (ix < minX) minX = ix;
         if (ix > maxX) maxX = ix;
         if (iy < minY) minY = iy;
@@ -1106,7 +1275,7 @@ class AnalysisEngine {
       const meanLum = sumLum / area;
       const contrast = median > 0 ? (median - meanLum) / median : 0;
       if (!best || contrast > best.darkness) {
-        best = { detected: true, darkness: contrast, warm: sumWarm / area > 0.12, area: area };
+        best = { detected: true, darkness: contrast, warm: sumWarm / area > 0.12, area: area, x: x0 + sumX / area, y: y0 + sumY / area };
       }
     }
 
@@ -1117,218 +1286,79 @@ class AnalysisEngine {
   }
 
   analyzeMolePositions(landmarks, features) {
-    // 주요 랜드마크 추출
-    const FOREHEAD = landmarks[10];
-    const GLABELLA = landmarks[168];
-    const NOSE_TIP = landmarks[2];
-    const CHIN = landmarks[152];
-    const LEFT_EYE_IN = landmarks[133];
-    const LEFT_EYE_OUT = landmarks[226];
-    const RIGHT_EYE_IN = landmarks[362];
-    const RIGHT_EYE_OUT = landmarks[446];
-    const MOUTH_LEFT = landmarks[61];
-    const MOUTH_RIGHT = landmarks[291];
-    const MOUTH_TOP = landmarks[13];
-    const MOUTH_BOTTOM = landmarks[14];
-    const JAW_LEFT = landmarks[149];
-    const JAW_RIGHT = landmarks[378];
-    const NOSE_LEFT = landmarks[129];
-    const NOSE_RIGHT = landmarks[358];
-    const LEFT_CHEEK = landmarks[116];
-    const RIGHT_CHEEK = landmarks[345];
-    const LEFT_EYEBROW_IN = landmarks[107];
-    const RIGHT_EYEBROW_IN = landmarks[336];
-    const LEFT_EYEBROW_OUT = landmarks[70];
-    const RIGHT_EYEBROW_OUT = landmarks[300];
-    const NOSE_BRIDGE = landmarks[6];
-    const PHILTRUM = landmarks[164]; // 인중
+    const faceLength = this.calculateDistance(landmarks[10], landmarks[152]);
+    const at = (index, dy = 0) => ({ cx: landmarks[index].x, cy: landmarks[index].y + faceLength * dy });
 
-    const faceLength = this.calculateDistance(FOREHEAD, CHIN);
-    const faceWidth = this.calculateDistance(JAW_LEFT, JAW_RIGHT);
-
-    // ── 12궁 얼굴 영역 정의 (랜드마크 좌표 기반) ──
+    // ── 12궁 얼굴 영역 (랜드마크 좌표 기반) ──
+    // points: 가운데 자리는 하나, 양쪽이 있는 자리는 [사진 왼쪽, 사진 오른쪽] 둘을 모두 읽는다.
+    // live = 윤기 도는 갈색 점(활점), dark = 짙은 점(사점). 질병·출산·외도·소송·투자는 점으로 말하지 않는다.
     const zones = [
       {
-        id: 'forehead_center', name: '이마 중앙 (관록궁)', icon: '👑',
-        position: '천정(天庭) — 이마의 한가운데',
-        region: { cx: FOREHEAD.x, cy: FOREHEAD.y, radius: faceLength * 0.06 },
-        goodMole: {
-          title: '🌟 출세·관록의 점 (吉痣)',
-          desc: '이마 한가운데 살아있는 점이 있으면 <b>천부적 리더십과 출세운</b>이 태어날 때부터 부여된 상입니다. 관직이나 기업에서 높은 위치에 오르며, 특히 <b>30대 중반 이후 큰 발복</b>이 예상됩니다.',
-          advice: '점의 위치가 정중앙에 가까울수록 길(吉)합니다. 공직, 경영, 정치 분야에서 두각을 나타냅니다.'
-        },
-        badMole: {
-          title: '⚠️ 시비·구설의 점 (凶痣)',
-          desc: '사점(死痣·검고 칙칙한 점)이면 <b>윗사람과의 갈등, 직장에서의 구설수</b>가 잦아집니다. 승진 앞에서 뜻하지 않은 장애물이 반복될 수 있습니다.',
-          advice: '겸손과 인내를 최우선 덕목으로 삼고, 공적인 자리에서의 발언에 각별히 주의하십시오.'
-        }
+        name: '이마 중앙 (관록궁)', icon: '👑', position: '천정(天庭), 이마의 한가운데', radius: 0.06, points: [at(10)],
+        live: { title: '이름을 세우는 점', desc: '이마 한가운데 윤기 도는 점은 <b>앞에 서는 자리</b>와 인연이 깊습니다. 맡은 일에 이름이 남고 윗사람의 눈에 먼저 띕니다.', advice: '앞에 설 자리가 오면 미루지 말고 맡으십시오.' },
+        dark: { title: '윗사람과 엇갈리기 쉬운 점', desc: '이마 한가운데 짙은 점은 <b>윗사람과 뜻이 엇갈리는 자리</b>입니다. 옳은 말을 먼저 꺼내다 오해를 삽니다.', advice: '바른말은 둘만 있을 때 꺼내면 도움이 됩니다.' }
       },
       {
-        id: 'forehead_left', name: '이마 좌측 (천이궁)', icon: '✈️',
-        position: '천이궁(遷移宮) — 이마 왼쪽 가장자리',
-        region: { cx: LEFT_EYEBROW_OUT.x, cy: FOREHEAD.y, radius: faceLength * 0.05 },
-        goodMole: {
-          title: '🌟 이동·여행 대길의 점',
-          desc: '이마 좌측에 활점(活痣·윤기 있는 점)이 있으면 <b>타향이나 해외에서 크게 성공</b>하는 이동운이 강합니다. 고향을 떠나면 오히려 큰 행운이 찾아옵니다.',
-          advice: '현재 위치에 안주하지 말고 넓은 세상으로 도전하면 기대 이상의 성과를 얻습니다.'
-        },
-        badMole: {
-          title: '⚠️ 불안정·방랑의 점',
-          desc: '사점이면 <b>거주지가 불안정하고 이사가 잦으며</b>, 여행 중 사고나 분실에 주의해야 합니다.',
-          advice: '중요한 이동 결정은 신중히 하고, 여행 시 안전에 각별히 유의하십시오.'
-        }
+        name: '이마 가장자리 (천이궁)', icon: '✈️', position: '천이궁(遷移宮), 이마의 바깥쪽', radius: 0.05,
+        points: [{ cx: landmarks[70].x, cy: landmarks[10].y }, { cx: landmarks[300].x, cy: landmarks[10].y }],
+        live: { title: '길을 나서면 열리는 점', desc: '천이궁에 윤기 도는 점이 있으면 <b>자리를 옮길수록 길이 열립니다</b>. 낯선 곳에서 사람과 기회를 먼저 만납니다.', advice: '익숙한 자리에서 막히면 장소부터 바꾸십시오.' },
+        dark: { title: '자리가 자주 바뀌는 점', desc: '천이궁에 짙은 점이 있으면 <b>머무는 자리가 자주 바뀝니다</b>. 마음이 먼저 떠나고 짐이 뒤따릅니다.', advice: '옮기기 전에 남길 것 세 가지를 적으면 도움이 됩니다.' }
       },
       {
-        id: 'between_brows', name: '미간 (명궁/인당)', icon: '🔮',
-        position: '명궁(命宮) — 두 눈썹 사이 인당',
-        region: { cx: GLABELLA.x, cy: GLABELLA.y, radius: faceLength * 0.04 },
-        goodMole: {
-          title: '🌟 제3의 눈 · 직관의 점',
-          desc: '인당에 붉거나 밝은 점이 있으면 <b>초월적 직관력과 통찰력</b>을 타고난 상입니다. 종교, 철학, 예술, 의료 분야에서 남다른 천재성을 발휘합니다.',
-          advice: '영적 수양과 명상을 통해 제3의 눈을 더욱 깨우면 놀라운 통찰이 열립니다.'
-        },
-        badMole: {
-          title: '⚠️ 결혼·건강 주의의 점',
-          desc: '사점이면 <b>결혼 시기가 늦어지거나 배우자와의 갈등</b>이 잦습니다. 또한 호흡기·두통 등 만성 질환에 주의해야 합니다.',
-          advice: '배우자에게 양보와 이해를 먼저 실천하고, 정기 건강검진을 게을리하지 마십시오.'
-        }
+        name: '미간 (명궁·인당)', icon: '🔮', position: '명궁(命宮), 두 눈썹 사이', radius: 0.04, points: [at(168)],
+        live: { title: '느낌이 먼저 오는 점', desc: '인당에 윤기 도는 점이 있으면 <b>말보다 느낌이 먼저 옵니다</b>. 사람의 속뜻을 빨리 읽고 한 가지를 깊이 파고듭니다.', advice: '처음 든 느낌을 적어 두십시오. 뒤에 길잡이가 됩니다.' },
+        dark: { title: '속을 오래 태우는 점', desc: '인당에 짙은 점이 있으면 <b>마음을 혼자 오래 태웁니다</b>. 가까운 사람에게도 속을 늦게 보입니다.', advice: '서운한 일은 사흘 안에 말하면 도움이 됩니다.' }
       },
       {
-        id: 'left_eye_tail', name: '왼쪽 눈꼬리 (처첩궁)', icon: '💕',
-        position: '어미(魚尾)/처첩궁 — 왼쪽 눈 끝부분',
-        region: { cx: LEFT_EYE_OUT.x, cy: LEFT_EYE_OUT.y, radius: faceLength * 0.035 },
-        goodMole: {
-          title: '🌟 도화·매력의 점',
-          desc: '눈꼬리에 활점이 있으면 <b>이성에게 대단히 인기가 매우 많은 도화(桃花)의 상</b>입니다. 연애운이 풍부하고 로맨틱한 만남이 끊이지 않습니다.',
-          advice: '넘치는 이성 인연을 현명하게 관리하여 진정한 인연을 알아보는 눈을 기르십시오.'
-        },
-        badMole: {
-          title: '⚠️ 색난·이별의 점',
-          desc: '사점이면 <b>연애에서의 삼각관계, 이별, 배우자의 외도</b> 등 감정적 시련이 반복될 수 있습니다.',
-          advice: '감정에 휩쓸려 성급한 결정을 내리지 말고, 상대를 충분히 알아간 후 관계를 깊이 하십시오.'
-        }
+        name: '눈꼬리 (처첩궁)', icon: '💕', position: '어미(魚尾), 눈의 바깥 끝', radius: 0.035, points: [at(226), at(446)],
+        live: { title: '사람을 끌어당기는 점', desc: '눈 끝에 윤기 도는 점이 있으면 <b>처음 본 사람도 다시 돌아봅니다</b>. 마음을 여는 힘이 눈 끝에 있습니다.', advice: '마음을 준 사람에게는 말로 한 번 더 전하십시오.' },
+        dark: { title: '정이 먼저 앞서는 점', desc: '눈 끝에 짙은 점이 있으면 <b>마음이 생각보다 먼저 움직입니다</b>. 좋아하는 마음이 커서 상대를 다 알기 전에 기댑니다.', advice: '중요한 약속은 계절이 한 번 바뀐 뒤에 하면 도움이 됩니다.' }
       },
       {
-        id: 'under_left_eye', name: '왼쪽 눈 아래 (누당/자녀궁)', icon: '👶',
-        position: '누당(淚堂)/자녀궁 — 왼쪽 눈 바로 하단',
-        region: { cx: LEFT_EYE_IN.x, cy: LEFT_EYE_IN.y + faceLength * 0.05, radius: faceLength * 0.04 },
-        goodMole: {
-          title: '🌟 자녀 복·감성의 점',
-          desc: '누당에 활점이 있으면 <b>자녀운이 좋고 효도하는 자식을 두며</b>, 감수성이 풍부하여 예술적 재능이 뛰어납니다.',
-          advice: '자녀 교육에 정성을 쏟으면 훌륭한 자녀로 성장하여 크나큰 효도를 받습니다.'
-        },
-        badMole: {
-          title: '⚠️ 자녀 걱정·눈물의 점',
-          desc: '사점이면 <b>자녀로 인한 근심 걱정이 많거나</b>, 감정이 예민하여 쉽게 눈물을 흘리는 다감한 성정입니다.',
-          advice: '자녀와의 소통을 강화하고, 지나친 감정 이입을 절제하는 수양을 하십시오.'
-        }
+        name: '눈 아래 (누당)', icon: '🌙', position: '누당(淚堂), 눈 바로 아래', radius: 0.04, points: [at(133, 0.05), at(362, 0.05)],
+        live: { title: '정이 깊은 점', desc: '누당에 윤기 도는 점이 있으면 <b>아끼는 사람을 깊이 돌봅니다</b>. 감수성이 풍부해 글과 노래, 아이의 마음을 잘 읽습니다.', advice: '돌본 만큼 나를 돌보는 시간도 하루에 남겨 두십시오.' },
+        dark: { title: '눈물이 먼저 맺히는 점', desc: '누당에 짙은 점이 있으면 <b>남의 슬픔까지 오래 안습니다</b>. 다정해서 걱정도 많습니다.', advice: '걱정을 종이에 옮겨 적고 덮으면 도움이 됩니다.' }
       },
       {
-        id: 'nose_bridge', name: '콧대 (질액궁)', icon: '🏥',
-        position: '산근(山根)/질액궁 — 코 뿌리·콧대',
-        region: { cx: NOSE_BRIDGE.x, cy: NOSE_BRIDGE.y, radius: faceLength * 0.035 },
-        goodMole: {
-          title: '🌟 건강 장수·극복의 점',
-          desc: '산근에 밝은 활점이 있으면 <b>질병을 이겨내는 강한 생명력</b>과 회복력을 지녔습니다. 위기를 기회로 바꾸는 비범한 역경 극복 능력이 있습니다.',
-          advice: '건강 관리에 신경 쓰면 타고난 회복력이 배가 되어 장수합니다.'
-        },
-        badMole: {
-          title: '⚠️ 건강·배우자 주의의 점',
-          desc: '사점이면 <b>위장, 간 등 소화기 계통의 질환에 주의</b>해야 하며, 배우자와의 사이에 건강 문제로 인한 갈등이 생길 수 있습니다.',
-          advice: '정기적인 건강검진과 올바른 식습관을 통해 예방에 힘쓰십시오.'
-        }
+        name: '콧대 (질액궁)', icon: '⛰️', position: '산근(山根), 두 눈 사이의 콧대', radius: 0.035, points: [at(6)],
+        live: { title: '다시 일어서는 점', desc: '산근에 윤기 도는 점이 있으면 <b>넘어져도 제자리를 찾는 힘</b>이 있습니다. 고비에서 오히려 침착해집니다.', advice: '어려울 때 쓰던 방법을 적어 두십시오. 다음 고비가 가벼워집니다.' },
+        dark: { title: '혼자 버티는 점', desc: '산근에 짙은 점이 있으면 <b>힘든 일을 혼자 버팁니다</b>. 지친 것을 남보다 늦게 압니다.', advice: '한 주에 하루는 일찍 자는 날로 정하면 도움이 됩니다.' }
       },
       {
-        id: 'nose_tip', name: '코끝 (재백궁)', icon: '💰',
-        position: '준두(準頭)/재백궁 — 코끝 중앙',
-        region: { cx: NOSE_TIP.x, cy: NOSE_TIP.y, radius: faceLength * 0.035 },
-        goodMole: {
-          title: '🌟 재물 흡수의 점',
-          desc: '코끝에 밝고 윤기 있는 활점이 있으면 <b>40대 이후 막대한 재물이 흘러들어오는</b> 대기만성형 부자의 상입니다.',
-          advice: '중년까지 착실히 실력을 쌓으면 때가 되어 큰 재물이 따릅니다.'
-        },
-        badMole: {
-          title: '⚠️ 재물 누수의 점',
-          desc: '사점이면 <b>돈이 들어와도 쉽게 새어나가는</b> 산재(散財)의 기운입니다. 충동 구매, 보증, 투자 실패에 주의해야 합니다.',
-          advice: '자동이체 적금을 설정하고, 큰 지출 전 반드시 3일의 냉각기를 두십시오.'
-        }
+        name: '코끝 (재백궁)', icon: '💰', position: '준두(準頭), 코끝의 가운데', radius: 0.035, points: [at(2)],
+        live: { title: '살림이 모이는 점', desc: '코끝에 윤기 도는 점이 있으면 <b>쥔 것을 키우는 손끝</b>이 있습니다. 한 가지를 오래 할수록 살림이 두터워집니다.', advice: '가장 오래 한 일에 시간을 더 쓰십시오.' },
+        dark: { title: '들어온 만큼 나가는 점', desc: '코끝에 짙은 점이 있으면 <b>들어온 돈이 금방 나갑니다</b>. 베푸는 손이 커서 쓸 곳이 먼저 보입니다.', advice: '큰 지출은 사흘 뒤에 정하면 도움이 됩니다.' }
       },
       {
-        id: 'nose_side', name: '코 양옆 (처첩궁/난대)', icon: '💑',
-        position: '난대(蘭臺)/정위(廷尉) — 콧볼 양쪽',
-        region: { cx: NOSE_LEFT.x, cy: NOSE_LEFT.y, radius: faceLength * 0.03 },
-        goodMole: {
-          title: '🌟 배우자 복의 점',
-          desc: '콧볼 옆에 활점이 있으면 <b>배우자의 내조/외조가 뛰어나고</b>, 좋은 혼처를 만나 행복한 가정을 꾸리는 상입니다.',
-          advice: '배우자에게 항상 감사의 마음을 표현하면 가정의 복이 배가됩니다.'
-        },
-        badMole: {
-          title: '⚠️ 부부 갈등의 점',
-          desc: '사점이면 <b>배우자와의 의견 충돌, 금전 문제로 인한 다툼</b>이 잦을 수 있습니다.',
-          advice: '부부간 재정을 투명하게 관리하고, 중요 결정은 반드시 합의 하에 진행하십시오.'
-        }
+        name: '콧볼 옆 (난대·정위)', icon: '💑', position: '난대(蘭臺)와 정위(廷尉), 콧볼의 옆', radius: 0.03, points: [at(129), at(358)],
+        live: { title: '곁의 도움이 있는 점', desc: '콧볼 옆에 윤기 도는 점이 있으면 <b>가까운 사람이 살림을 거듭니다</b>. 짝과 함께할 때 일이 고르게 풀립니다.', advice: '고마운 일은 그날 말하십시오.' },
+        dark: { title: '셈이 걸리는 점', desc: '콧볼 옆에 짙은 점이 있으면 <b>가까운 사이에 돈 이야기가 걸립니다</b>. 말하지 않은 셈이 서운함으로 남습니다.', advice: '함께 쓰는 돈을 한 장에 적으면 도움이 됩니다.' }
       },
       {
-        id: 'philtrum', name: '인중 (인중)', icon: '🧒',
-        position: '인중(人中) — 코 아래에서 윗입술 사이',
-        region: { cx: PHILTRUM.x, cy: PHILTRUM.y, radius: faceLength * 0.025 },
-        goodMole: {
-          title: '🌟 자녀 대길·장수의 점',
-          desc: '인중에 밝은 점이 있으면 <b>자녀 복이 매우 두텁고 건강 장수</b>하는 상입니다. 특히 출산과 관련하여 순탄하고 건강한 자녀를 둡니다.',
-          advice: '자녀와의 유대를 소중히 가꾸면 노후에 큰 효도와 보답을 받습니다.'
-        },
-        badMole: {
-          title: '⚠️ 출산·생식 주의의 점',
-          desc: '사점이면 <b>출산 시 어려움이 있거나 자녀와의 인연이 늦어질</b> 수 있습니다. 생식기 건강에도 주의가 필요합니다.',
-          advice: '미리 건강 관리에 신경 쓰고, 자녀 계획은 전문가와 상담하여 진행하십시오.'
-        }
+        name: '인중', icon: '🌿', position: '인중(人中), 코와 윗입술 사이', radius: 0.025, points: [at(164)],
+        live: { title: '오래 이어지는 점', desc: '인중에 윤기 도는 점이 있으면 <b>맺은 인연이 오래 이어집니다</b>. 아랫사람과 아이가 잘 따릅니다.', advice: '오래된 사람에게 먼저 안부를 전하십시오.' },
+        dark: { title: '인연이 천천히 여무는 점', desc: '인중에 짙은 점이 있으면 <b>인연이 천천히 여뭅니다</b>. 서두르면 어긋나고 기다리면 맞습니다.', advice: '남의 때와 견주지 않고 내 때를 정하면 도움이 됩니다.' }
       },
       {
-        id: 'upper_lip', name: '윗입술 위 (식록궁)', icon: '🍽️',
-        position: '식록궁(食祿宮) — 윗입술 바로 위',
-        region: { cx: MOUTH_TOP.x, cy: MOUTH_TOP.y - faceLength * 0.01, radius: faceLength * 0.03 },
-        goodMole: {
-          title: '🌟 식복·의식주 풍요의 점',
-          desc: '윗입술 위에 활점이 있으면 <b>일생 동안 먹고 사는 것에 부족함이 없는</b> 타고난 식복(食福)의 상입니다. 의식주가 안정적이며 주변의 대접을 받습니다.',
-          advice: '베풀수록 식복이 커지니 주위 사람에게 밥 한 끼 대접하는 것을 아끼지 마십시오.'
-        },
-        badMole: {
-          title: '⚠️ 식중독·구설의 점',
-          desc: '사점이면 <b>음식으로 인한 건강 문제나 말실수로 인한 구설</b>에 주의해야 합니다.',
-          advice: '음식은 가려 먹고, 입에서 나가는 말을 세 번 걸러서 하십시오.'
-        }
+        name: '윗입술 위 (식록궁)', icon: '🍽️', position: '식록궁(食祿宮), 윗입술 바로 위', radius: 0.03, points: [at(13, -0.01)],
+        live: { title: '먹을 복이 있는 점', desc: '식록궁에 윤기 도는 점이 있으면 <b>가는 곳마다 밥상이 차려집니다</b>. 대접받고 대접하며 사람이 모입니다.', advice: '한 달에 한 번 밥을 사십시오. 복이 돌아옵니다.' },
+        dark: { title: '말이 앞서는 점', desc: '식록궁에 짙은 점이 있으면 <b>말이 마음보다 앞서 나갑니다</b>. 웃자고 한 말이 오래 남습니다.', advice: '보내기 전에 세 번 읽으면 도움이 됩니다.' }
       },
       {
-        id: 'left_cheek', name: '왼쪽 볼 (권골)', icon: '🏅',
-        position: '권골(顴骨) — 왼쪽 광대뼈 부근',
-        region: { cx: LEFT_CHEEK.x, cy: LEFT_CHEEK.y, radius: faceLength * 0.06 },
-        goodMole: {
-          title: '🌟 권력·사회적 지위의 점',
-          desc: '왼쪽 볼에 활점이 있으면 <b>사회적으로 높은 인정과 권력을 얻는</b> 상입니다. 조직 내에서 신뢰를 쌓아 중요한 직책을 맡게 됩니다.',
-          advice: '권력을 얻었을 때 겸손함을 잃지 않으면 그 자리가 더욱 공고해집니다.'
-        },
-        badMole: {
-          title: '⚠️ 소송·법적 분쟁의 점',
-          desc: '사점이면 <b>법적 분쟁이나 소송에 휘말릴 가능성</b>이 있으며, 직장 내 권력 다툼에 주의해야 합니다.',
-          advice: '문서와 계약은 꼼꼼히 확인하고, 분쟁의 소지가 있는 일은 사전에 예방하십시오.'
-        }
+        name: '볼 (권골)', icon: '🏅', position: '권골(顴骨), 광대뼈 부근', radius: 0.06, points: [at(116), at(345)],
+        live: { title: '믿고 맡기는 점', desc: '권골에 윤기 도는 점이 있으면 <b>사람들이 자리를 맡깁니다</b>. 신뢰가 쌓여 책임이 커집니다.', advice: '맡은 자리에서 먼저 고개를 숙이십시오. 자리가 단단해집니다.' },
+        dark: { title: '힘겨루기가 따르는 점', desc: '권골에 짙은 점이 있으면 <b>힘겨루기에 자주 섭니다</b>. 물러서지 않아 다툼이 길어집니다.', advice: '이길 일과 넘길 일을 나누면 도움이 됩니다.' }
       },
       {
-        id: 'chin_center', name: '턱 중앙 (노복궁/지각)', icon: '🏠',
-        position: '지각(地閣)/노복궁 — 턱 중앙',
-        region: { cx: CHIN.x, cy: CHIN.y, radius: faceLength * 0.04 },
-        goodMole: {
-          title: '🌟 부동산·말년 대길의 점',
-          desc: '턱 중앙에 활점이 있으면 <b>부동산 운이 매우 좋고 말년에 풍요로운 삶</b>을 누리는 상입니다. 토지, 건물 등 부동산 재산을 축적합니다.',
-          advice: '부동산 투자에 관심을 가지면 좋은 결과를 얻으며, 아랫사람에게 덕을 베풀면 말년이 편안합니다.'
-        },
-        badMole: {
-          title: '⚠️ 주거 불안·수해의 점',
-          desc: '사점이면 <b>주거가 불안정하거나 집과 관련된 문제</b>(수해, 분쟁, 잦은 이사)가 발생할 수 있습니다.',
-          advice: '거주지 선택 시 방향과 풍수를 따지고, 집 관리에 신경 쓰면 안정을 얻습니다.'
-        }
+        name: '턱 중앙 (지각)', icon: '🏠', position: '지각(地閣), 턱의 가운데', radius: 0.04, points: [at(152)],
+        live: { title: '뿌리를 내리는 점', desc: '턱 가운데 윤기 도는 점은 <b>한곳에 뿌리를 내리는 힘</b>입니다. 나이 들수록 집과 사람이 든든해집니다.', advice: '오래 머물 자리를 정하고 가꾸십시오.' },
+        dark: { title: '머물 곳을 찾는 점', desc: '턱 가운데 짙은 점이 있으면 <b>마음 붙일 곳을 오래 찾습니다</b>. 집을 옮겨도 마음이 늦게 따라옵니다.', advice: '집 안에 내 자리 하나를 먼저 만들면 도움이 됩니다.' }
       }
-    ];
+    ].flatMap((zone) => zone.points.map((point, index) => ({
+      ...zone,
+      name: zone.points.length > 1 ? `${index ? '사진 오른쪽' : '사진 왼쪽'} ${zone.name}` : zone.name,
+      region: { ...point, radius: faceLength * zone.radius }
+    })));
 
     // ── 각 영역의 화소를 실제로 읽어 점을 찾는다 ──
     // 🔴 여기는 유료 섹션이다. 화소를 못 읽으면 점을 지어내지 않고 '판독 불가'로 돌려보낸다.
@@ -1336,6 +1366,7 @@ class AnalysisEngine {
     //     점을 만들고 그중 65% 를 길점으로 찍었다. 사진과 아무 관계가 없었다.)
     const faceLengthPx = faceLength * (this._moleSample ? this._moleSample.height : 0);
     const moleReadings = [];
+    const spots = [];
     let unreadableZones = 0;
     let readableZones = 0;
 
@@ -1344,27 +1375,37 @@ class AnalysisEngine {
       if (!hit) { unreadableZones += 1; return; }
       readableZones += 1;
       if (!hit.detected || hit.confidence < 0.25) return;
+      const { width, height } = this._moleSample;
+      spots.push({ zone, hit, away: Math.hypot(hit.x - zone.region.cx * width, hit.y - zone.region.cy * height) });
+    });
+
+    // 이웃한 자리는 조금씩 겹친다. 점 하나를 두 자리에서 읽었으면 가운데가 더 가까운 자리의 점으로 센다.
+    spots.sort((a, b) => a.away - b.away);
+    const seenSpots = [];
+    spots.forEach(({ zone, hit }) => {
+      if (seenSpots.some((other) => Math.hypot(other.x - hit.x, other.y - hit.y) < faceLengthPx * 0.015)) return;
+      seenSpots.push(hit);
 
       // 활점(活痣)은 윤기 있는 갈색, 사점(死痣)은 검고 칙칙하다.
       // 가르는 축은 짙기가 아니라 색이다 — 실제 점은 활점이라도 피부보다 한참 어둡다.
       // 짙기는 "거의 새까맣다"를 걸러내는 상한으로만 쓴다.
       const isGood = hit.warm && hit.darkness < 0.75;
-      const moleData = isGood ? zone.goodMole : zone.badMole;
+      const reading = isGood ? zone.live : zone.dark;
 
       moleReadings.push({
         zone: zone.name,
         icon: zone.icon,
         position: zone.position,
         type: isGood ? 'good' : 'bad',
-        typeLabel: isGood ? '활점(活痣) — 吉' : '사점(死痣) — 凶',
-        title: moleData.title,
-        description: moleData.desc,
-        advice: moleData.advice,
+        typeLabel: isGood ? '윤기 도는 점(活痣)' : '짙은 점(死痣)',
+        title: reading.title,
+        description: reading.desc,
+        advice: reading.advice,
         confidence: Math.round(hit.confidence * 100)
       });
     });
 
-    // 확신이 높은 것부터. 0개도 정상 결과 — 존재하지 않는 점은 만들지 않는다.
+    // 또렷한 것부터. 0개도 정상 결과 — 존재하지 않는 점은 만들지 않는다.
     moleReadings.sort((a, b) => b.confidence - a.confidence);
     if (moleReadings.length > 4) {
       moleReadings.splice(4);
@@ -1372,22 +1413,23 @@ class AnalysisEngine {
     // 읽을 수 있었던 구역이 하나도 없으면 "점이 없다"가 아니라 "판독하지 못했다"이다.
     const moleUnreadable = readableZones === 0;
 
-    // 종합 판정
-    const goodCount = moleReadings.filter(m => m.type === 'good').length;
-    const badCount = moleReadings.filter(m => m.type === 'bad').length;
+    // 종합 판정 — 어느 자리에서 나온 말인지 이름으로 짚는다.
+    const good = moleReadings.filter((mole) => mole.type === 'good');
+    const bad = moleReadings.filter((mole) => mole.type === 'bad');
+    const goodCount = good.length;
+    const badCount = bad.length;
+    const hidden = unreadableZones ? ` 머리카락이나 그늘에 가린 ${unreadableZones}곳은 밝은 곳에서 정면으로 다시 찍으면 이어서 읽어 드립니다.` : '';
     let overallVerdict = '';
     if (moleUnreadable) {
-      overallVerdict = '이 사진에서는 <b>점을 판독하지 못했습니다</b>. 얼굴이 화면에서 너무 작거나, 그림자·머리카락이 부위를 덮고 있거나, 이미지 화소를 읽을 수 없는 경우입니다. 밝은 곳에서 얼굴이 크게 나오도록 정면으로 다시 촬영하시면 판독할 수 있습니다. <b>점이 없다는 뜻이 아닙니다.</b>';
+      overallVerdict = '얼굴이 화면에서 너무 작거나, 그림자와 머리카락이 자리를 덮었습니다. 밝은 곳에서 얼굴이 크게 나오도록 정면으로 다시 찍으면 읽힙니다. <b>점이 없다는 뜻이 아닙니다.</b>';
     } else if (moleReadings.length === 0) {
-      overallVerdict = '깨끗한 옥(玉)과 같은 피부 — 얼굴 12궁 어디에서도 뚜렷한 점의 흔적이 감지되지 않았습니다. 잡티·그림자·모공을 점으로 오판하지 않은 결과입니다. 매끈하고 청명한 안면은 그 자체로 <b>맑은 기운(淸氣)이 서린 복상</b>입니다.';
-    } else if (goodCount > badCount * 2) {
-      overallVerdict = '얼굴 곳곳에 <b>길한 활점(活痣)이 우세</b>하여 타고난 복록이 두텁습니다. 점이 가리키는 방향대로 삶을 설계하면 순풍에 돛 단 듯 순탄합니다.';
+      overallVerdict = `점은 숨은 힘이 겉으로 비치는 자리입니다. 읽은 곳에 또렷한 점이 없는 얼굴은 <b>오관의 생김이 그대로 성정</b>이라, 위의 다섯 자리를 먼저 믿으십시오.${hidden}`;
     } else if (goodCount > badCount) {
-      overallVerdict = '길점과 흉점이 섞여 있으나 <b>전체적으로 길한 기운이 우세</b>합니다. 흉점이 가리키는 부분만 주의하면 큰 탈 없이 형통합니다.';
+      overallVerdict = `윤기 도는 점이 더 많습니다. <b>${phyJosa(good[0].zone, '</b>이', '</b>가')} 가장 먼저 힘이 나오는 자리입니다. 새 일을 시작할 때 이 자리가 가리키는 쪽부터 움직이십시오.${hidden}`;
     } else if (goodCount === badCount) {
-      overallVerdict = '길흉이 반반으로 <b>음양의 균형</b>을 이루고 있습니다. 마음 수양과 선행으로 흉의 기운을 길로 전환시킬 수 있습니다.';
+      overallVerdict = `윤기 도는 점과 짙은 점이 나란히 있습니다. <b>${good[0].zone}</b>에서 얻은 힘으로 <b>${phyJosa(bad[0].zone, '</b>을', '</b>를')} 돌보십시오.${hidden}`;
     } else {
-      overallVerdict = '주의가 필요한 점이 다소 많으나, <b>관상은 심상(心相)을 이기지 못합니다</b>. 성실한 노력과 선한 마음가짐으로 얼마든지 운명을 바꿀 수 있습니다.';
+      overallVerdict = `짙은 점이 더 많습니다. 짙은 점은 힘이 몰려 단단해진 자리입니다. <b>${bad[0].zone}</b>부터 위에 적은 대로 풀면 도움이 됩니다.${hidden}`;
     }
 
     return {
@@ -2126,222 +2168,14 @@ async analyze(landmarksData, expressionData, imageAspect) {
       });
       const bestCandidate = candidates[0] || {};
 
-    // --- 1. 정밀 안상(眼相) 분석 (운명을 결정짓는 창) --- 
-    let eyes = [
-      { name: '용안(龍眼)', desc: '눈이 크고 길며 위엄이 있는 제왕의 눈. (가장 길하고 귀한 지위)', prob: 0, tag: 'dragon', tier: 'good' },
-      { name: '호안(虎眼)', desc: '둥글고 부리부리하며 날카롭게 치켜올라간 눈. (권력과 투지의 상징)', prob: 0, tag: 'tiger', tier: 'good' },
-      { name: '우안(牛眼)', desc: '크고 선하며 속눈썹이 길고 인내심이 강해 보이는 눈. (거부의 상징)', prob: 0, tag: 'cow', tier: 'good' },
-      { name: '도화안(桃花眼)', desc: '눈가에 물기가 머문 듯 붉고 웃을 때 초승달처럼 휘어지는 눈. (압도적 인복과 매력의 상징)', prob: 0, tag: 'peach', tier: 'good' },
-      { name: '삼백안(三白眼)', desc: '눈의 세로 폭이 지나치게 넓어 흰자가 세 방향으로 노출되는 형상. 충동적 기질과 강한 살기(殺氣)가 서려 있어 주변 사람과 마찰이 잦고 뜻밖의 재난을 불러오는 경계의 눈매.', prob: 0, tag: 'sanpaku', tier: 'warning' },
-      { name: '봉황안(鳳凰眼)', desc: '가로로 극도로 길고 끝이 부드럽게 날아오르는 최상급의 귀한 눈.', prob: 0, tag: 'phoenix', tier: 'good' },
-      // ── 흉안(凶眼) 유형 ──
-      { name: '쥐안(鼠眼)', desc: '가늘고 좁으며 아래로 처진 듯 음습한 형상. 의심과 탐욕이 강하고 속마음을 쉽게 드러내지 않아 배신수가 높은 흉안.', prob: 0, tag: 'rat', tier: 'bad' },
-      { name: '낙타안(駱駝眼)', desc: '눈꼬리가 과도하게 처지며 눈이 흐릿하고 게을러 보이는 형상. 의지력이 약하고 우유부단하며, 중년 이후 급격한 운기 하락이 우려되는 눈매.', prob: 0, tag: 'camel', tier: 'bad' },
-      { name: '사안(蛇眼)', desc: '가늘고 날카롭게 치켜올라간 뱀의 눈. 차갑고 잔인한 기질, 집요한 복수심이 서려 있어 타인을 불편하게 하고 고독한 말년을 맞이하기 쉬운 극흉(極凶)의 눈매.', prob: 0, tag: 'snake_eye', tier: 'bad' },
-      { name: '돼지안(豚眼)', desc: '반쯤 감긴 듯 작고 돼지 눈처럼 흐리멍덩한 형상. 게으름과 탐식, 단기적 이익에만 집착하고 원대한 뜻을 펼치기 어려운 흉안.', prob: 0, tag: 'pig_eye', tier: 'bad' }
-    ];
-
-    // ── 관상 유형별 설명 JSON (눈/코/입/귀 오관 전체) ──
-    const PHY_TYPE_META = {
-      eye: {
-        dragon:   { tier: 'good',    icon: '🐉', headerColor: '#1d4ed8', bgColor: '#eff6ff', borderColor: '#93c5fd' },
-        tiger:    { tier: 'good',    icon: '🐯', headerColor: '#b45309', bgColor: '#fffbeb', borderColor: '#fcd34d' },
-        cow:      { tier: 'good',    icon: '🐄', headerColor: '#065f46', bgColor: '#ecfdf5', borderColor: '#6ee7b7' },
-        peach:    { tier: 'good',    icon: '🌸', headerColor: '#9d174d', bgColor: '#fdf2f8', borderColor: '#f9a8d4' },
-        sanpaku:  { tier: 'warning', icon: '⚠️', headerColor: '#92400e', bgColor: '#fffbeb', borderColor: '#fbbf24' },
-        phoenix:  { tier: 'good',    icon: '🦅', headerColor: '#4c1d95', bgColor: '#f5f3ff', borderColor: '#c4b5fd' },
-        rat:      { tier: 'bad',     icon: '🐀', headerColor: '#991b1b', bgColor: '#fff1f2', borderColor: '#fca5a5' },
-        camel:    { tier: 'bad',     icon: '🐪', headerColor: '#78350f', bgColor: '#fff7ed', borderColor: '#fdba74' },
-        snake_eye:{ tier: 'bad',     icon: '🐍', headerColor: '#7f1d1d', bgColor: '#fff1f2', borderColor: '#ef4444' },
-        pig_eye:  { tier: 'bad',     icon: '🐷', headerColor: '#7c3aed', bgColor: '#f5f3ff', borderColor: '#a78bfa' }
-      },
-      nose: {
-        gall:    { tier: 'good',    icon: '💰', headerColor: '#065f46' },
-        bamboo:  { tier: 'good',    icon: '🎋', headerColor: '#1e40af' },
-        hook:    { tier: 'neutral', icon: '⚔️', headerColor: '#6b21a8' },
-        flat:    { tier: 'bad',     icon: '🥊', headerColor: '#991b1b' }
-      },
-      mouth: {
-        upward:  { tier: 'good',    icon: '☺️', headerColor: '#065f46' },
-        downward:{ tier: 'bad',     icon: '😞', headerColor: '#991b1b' },
-        large:   { tier: 'good',    icon: '🦁', headerColor: '#b45309' },
-        small:   { tier: 'neutral', icon: '🤫', headerColor: '#4c1d95' },
-        thin:    { tier: 'bad',     icon: '🥶', headerColor: '#7f1d1d' }
-      }
-    };
-
-    // --- 척도 함수: 차이의 제곱 기반 운명 중력장 ---
-    // 최솟값을 0.1로 낮춰 경합을 의미있게 함 (이전: 10.1 → 흉안이 불합리하게 높게 유지되던 문제 수정)
-    // 좋은 특성을 강조하고 나쁜 특성을 억제하도록 조정
-    const calcKarma = (diff1, w1, diff2 = 0, w2 = 0, isBad = false) => {
-        let penalty = (Math.pow(diff1, 2) * w1) + (Math.pow(diff2, 2) * w2);
-        let baseScore = 100 - penalty;
-        // 나쁜 특성은 추가 페널티, 좋은 특성은 보너스
-        if (isBad) baseScore *= 0.75; // 나쁜 특성은 75%로 감소
-        return Math.max(0.1, Math.min(99.9, baseScore));
-    };
-
-    // --- 1. 정밀 안상(眼相) 분석 ---
-    // er: 눈 가로/세로 비율 (높을수록 가늘고 긴 눈 / 낮을수록 크고 둥근 눈)
-    // es: 눈꼬리 각도 (음수=치켜올라감 / 양수=아래로 처짐)
-    let er = features.eyeRatio;
-    let es = features.eyeSlant;
-
-    eyes[0].prob = calcKarma(er - 3.0, 45, es - (-2), 0.8, false) * 1.15;   // 용안: er=3.0, es=-2 [+15%]
-    eyes[1].prob = calcKarma(er - 2.5, 55, es - (-6), 1.2, false) * 1.12;   // 호안: er=2.5, es=-6 [+12%]
-    eyes[2].prob = calcKarma(er - 2.7, 45, es - 4, 1.2, false) * 1.10;      // 우안: er=2.7, es=+4 [+10%]
-    // 도화안: 입꼬리(mc)가 올라가야 완성
-    let peachBase = calcKarma(er - 2.8, 50, es - (-1), 0.8, false) * 1.12;
-    let peachBonus = features.mouthCurve > 0.003 ? 15 : 0;
-    eyes[3].prob = Math.max(0.1, Math.min(99.9, peachBase + peachBonus));
-    eyes[4].prob = calcKarma(er - 2.2, 85, 0, 0, true) * 0.8;                    // 삼백안: 나쁜 특성 [-20%]
-    eyes[5].prob = calcKarma(er - 3.6, 35, es - (-3), 0.8, false) * 1.18;   // 봉황안: 최고급 [-3% (극도로 길고)]  [+18%]
-    eyes[6].prob = calcKarma(er - 3.8, 80, es - 5, 1.0, true) * 0.6;      // 쥐안: 나쁜 특성 [-40%]
-    eyes[7].prob = calcKarma(er - 3.2, 60, es - 7, 0.8, true) * 0.65;      // 낙타안: 나쁜 특성 [-35%]
-    eyes[8].prob = calcKarma(er - 3.4, 100, es - (-5), 1.0, true) * 0.5;  // 사안: 극악 특성 [-50%]
-    eyes[9].prob = calcKarma(er - 4.0, 50, es - 2, 0.8, true) * 0.6;      // 돼지안: 나쁜 특성 [-40%]
-
-    eyes.sort((a,b) => b.prob - a.prob);
-    let bestEye = eyes[0];
-
-    // --- 0. 정밀 미상(眉相) 분석 (형제·감정·기개의 척도) ---
-    // browSlant: 음수=올라감(검미), 양수=처짐(팔자미) / browArch: 양수=아치(초승달), 0=일자
-    const BROW_TYPES_JSON = [
-      { tag: 'ilja',  name: '일자미(一字眉)', tier: 'good',
-        desc: '붓으로 그은 듯 곧고 반듯한 눈썹. 결단력과 강직한 의지가 뚜렷하여 한번 정한 길을 뚝심 있게 밀고 나가는 상.',
-        slant: 0, arch: 0.3 },
-      { tag: 'yueyp', name: '유엽미(柳葉眉)', tier: 'good',
-        desc: '버들잎처럼 부드럽게 흐르는 눈썹. 온화하고 인정이 두터워 인덕(人德)이 쌓이고 대인관계가 원만한 귀상.',
-        slant: 1.2, arch: 2.4 },
-      { tag: 'geom',  name: '검미(劍眉)', tier: 'good',
-        desc: '칼끝처럼 바깥으로 힘차게 뻗어 오른 눈썹. 기개와 용맹이 넘쳐 큰 조직을 이끄는 무장·리더의 기운.',
-        slant: -3.2, arch: 1.0 },
-      { tag: 'ami',   name: '아미(蛾眉)', tier: 'good',
-        desc: '초승달처럼 가늘고 곱게 휘어진 눈썹. 총명하고 감수성이 빼어나며 예술·미적 감각이 탁월한 상.',
-        slant: 1.5, arch: 3.6 },
-      { tag: 'palja', name: '팔자미(八字眉)', tier: 'bad',
-        desc: '안쪽이 높고 바깥쪽이 아래로 처진 여덟 팔(八) 자 눈썹. 근심이 얼굴에 배어 고독하기 쉽고 결단이 늦어지는 흉미(凶眉).',
-        slant: 4.2, arch: -1.2 }
-    ];
-    let brows = BROW_TYPES_JSON.map(t => ({
-      ...t,
-      prob: calcKarma(features.browSlant - t.slant, 3.2, features.browArch - t.arch, 2.4, t.tier === 'bad') *
-            (t.tier === 'good' ? 1.12 : 0.72)   // 좋은 눈썹 +12%, 흉미 -28%
-    }));
-    brows.sort((a,b) => b.prob - a.prob);
-    let bestBrow = brows[0];
-
-    // --- 2. 정밀 비상(鼻相) 분석 (재물의 척도) ---
-    // nr: 코 비율 (높을수록 콧대가 높고 좁음 / 낮을수록 납작하고 넓음)
-    // 관상 유형 JSON: { tag, name, desc, tier, targetNr, w1 }
-    const NOSE_TYPES_JSON = [
-      { tag: 'gall',   name: '현담비(懸膽鼻)', tier: 'good',
-        desc: '쓸개를 매단 듯 코끝(준두)이 둥글고 두툼하여 엄청난 재물을 쓸어 담는 코.',
-        targetNr: 1.35, w: 120 },
-      { tag: 'bamboo', name: '절통비(截筒鼻)', tier: 'good',
-        desc: '초록 대나무를 자른 듯 콧대가 곧고 반듯하여 부귀영화를 고루 누리는 코.',
-        targetNr: 1.6, w: 150 },
-      { tag: 'hook',   name: '매부리코', tier: 'neutral',
-        desc: '콧대가 높게 솟고 끝이 날카롭게 굽어 있어 예리한 통찰력과 불굴의 투지를 지닌 코.',
-        targetNr: 1.9, w: 100 },
-      { tag: 'flat',   name: '주먹코/납작코(拳鼻)', tier: 'bad',
-        desc: '코가 납작하고 넓게 퍼져 기운이 응집되지 못하고 흩어지는 형상. 재물이 모이지 않고 매사 의지력이 부족하며, 이성에게 첫인상이 불리한 경우가 많은 흉비(凶鼻).',
-        targetNr: 0.9, w: 150 }
-    ];
-    let noses = NOSE_TYPES_JSON.map(t => ({ 
-      ...t, 
-      prob: calcKarma(features.noseRatio - t.targetNr, t.w, 0, 0, t.tier === 'bad') * 
-            (t.tier === 'good' ? 1.12 : t.tier === 'bad' ? 0.70 : 1.0)  // 좋은 코는 +12%, 나쁜 코는 -30%
-    }));
-    noses.sort((a,b) => b.prob - a.prob);
-    let bestNose = noses[0];
-    let nr = features.noseRatio;
-
-    // --- 3. 정밀 구상(口相) 분석 (복록의 수용력) ---
-    // 관상 유형 JSON: { tag, name, desc, tier, targetMc, wMc, targetMr, wMr }
-    const MOUTH_TYPES_JSON = [
-      { tag: 'upward',   name: '앙월구(仰月口)', tier: 'good',
-        desc: '입꼬리가 초승달처럼 위를 향해 총명함이 빛나며 만년의 복록이 대단히 두터운 입.',
-        targetMc: 5, wMc: 2.5, targetMr: 1.35, wMr: 60 },
-      { tag: 'downward', name: '복선구(覆船口)', tier: 'bad',
-        desc: '입꼬리가 굳게 닫혀 아래로 처진 형상. 불만과 원망이 얼굴에 새겨져 대인관계에서 지속적인 마찰이 생기고, 말년에 고독과 쇠퇴가 찾아올 수 있는 흉구(凶口).',
-        targetMc: -5, wMc: 2.5, targetMr: 1.35, wMr: 60 },
-      { tag: 'large',    name: '대구(大口)', tier: 'good',
-        desc: '시원하게 넓고 큰 입구조로 호탕한 리더십을 발휘하며 수많은 사람을 거느리는 제왕의 입.',
-        targetMc: 0, wMc: 0, targetMr: 1.7, wMr: 120 },
-      { tag: 'small',    name: '음배구(陰配口)', tier: 'neutral',
-        desc: '작고 앙증맞으나 윤곽이 단정하여, 비밀을 무겁게 지키고 내면의 신념이 단단한 입.',
-        targetMc: 0, wMc: 0, targetMr: 1.05, wMr: 150 },
-      { tag: 'thin',     name: '박순구(薄脣口)', tier: 'bad',
-        desc: '윗입술이 매우 얇고 냉기가 서린 형상. 냉정하고 이기적이며 상대방의 감정에 무감각하여 깊은 인간관계를 맺기 어렵고, 믿음을 저버리는 배신수(背信數)가 높은 흉구.',
-        targetMc: -2, wMc: 3.0, targetMr: 1.5, wMr: 200 }
-    ];
-    let mcScaled = features.mouthCurve * 1000;
-    let mr = features.mouthRatio;
-    let mouths = MOUTH_TYPES_JSON.map(t => ({
-      ...t,
-      prob: calcKarma(mcScaled - t.targetMc, t.wMc, mr - t.targetMr, t.wMr, t.tier === 'bad') * 
-            (t.tier === 'good' ? 1.12 : t.tier === 'bad' ? 0.70 : 1.0)  // 좋은 입은 +12%, 나쁜 입은 -30%
-    }));
-    mouths.sort((a,b) => b.prob - a.prob);
-    let bestMouth = mouths[0];
-
-    // --- 4. 정밀 이상(耳相) 분석 ---
-    // 귀 위치(earPosition high/normal) + 귀 비율(earRatio)로 4가지 유형 분류 + 경합 산출
-    const EAR_TYPES_JSON = [
-      { tag: 'jade',  name: '옥이(玉耳)',   tier: 'good',    high: true,  targetRatio: 0.28,
-        desc: '귀의 윗부분이 눈썹보다 높이 솟아(과목·高耳) 지혜와 학문의 기운이 충만하며, 두툼한 수주(귓볼)가 재복을 든든히 받쳐 주어 <b>학자·귀인(貴人)의 옥이(玉耳)</b>입니다. 초년부터 이름을 떨치고 중만년에 부귀가 쌓입니다.' },
-      { tag: 'gomok', name: '과목귀(高耳)', tier: 'neutral', high: true,  targetRatio: 0.16,
-        desc: '귀가 높이 달렸으나(과목상) 귓볼이 빈약하여 <b>두뇌는 탁월하나 재물이 잘 모이지 않는</b> 아쉬운 기운입니다. 지식 노동에서 뛰어난 성과를 내지만, 이를 경제적 성과로 전환하는 금전 감각을 별도로 키워야 합니다.' },
-      { tag: 'level', name: '수주이(垂珠耳)', tier: 'good',   high: false, targetRatio: 0.28,
-        desc: '귀가 눈 높이와 수평을 이루며 수주(귓볼)가 넉넉하고 두툼합니다. <b>뛰어난 현실 감각에 탄탄한 재물복</b>이 겹쳐진 안정된 중년의 상입니다.' },
-      { tag: 'thin',  name: '이소박(耳小薄)', tier: 'bad',    high: false, targetRatio: 0.14,
-        desc: '귀가 낮고 작으며 귓볼이 빈약하여 조상·부모의 음덕이 희박하고 <b>초·중년의 고생이 많은 이소박(耳小薄)에 가까운 상</b>입니다. 건강 관리와 독립적 경제력 확보에 특별히 유의해야 합니다.' }
-    ];
-    const earIsHigh = features.earPosition === 'high';
-    let ears = EAR_TYPES_JSON.map(t => {
-      const ratioDiff = (features.earRatio - t.targetRatio) * 100;
-      const posPenalty = (earIsHigh === t.high) ? 0 : 7;
-      return { ...t, prob: calcKarma(ratioDiff, 1.1, posPenalty, 1.0, t.tier === 'bad') *
-                          (t.tier === 'good' ? 1.1 : t.tier === 'bad' ? 0.72 : 1.0) };
-    });
-    ears.sort((a, b) => b.prob - a.prob);
-    let bestEar = ears[0];
-    let earText = bestEar.desc;
-
-    // --- 5. 심화 조화 분석 (상생 / 상극) ---
-    let harmonyText = "안면 오관(五官)이 각자의 자리에서 무난한 균형을 유지하고 있어 인생 전반이 크게 기울지 않는 평원(平原)의 격국입니다.";
-
-    // 조화 분석 규칙 맵핑 (길상 상생 + 흉상 상극 + 신규 흉조 조합)
-    if (bestEye.tag === 'tiger' && bestMouth.tag === 'downward') {
-        harmonyText = "⚠️ <b>[상극 조화 - 호안과 복선구]</b> 눈빛의 기세가 천하를 뚫는 맹렬한 호안(虎眼)이나, 입꼬리가 굳게 닫힌 복선구로 인해 분노가 안으로 쌓여 기운이 단절될 우려가 있습니다.";
-    } else if ((bestEye.tag === 'dragon' || bestEye.tag === 'phoenix') && bestNose.tag === 'gall') {
-        harmonyText = "✨ <b>[극상 상생 - 제왕과 거부의 조화]</b> 위엄 있는 용상(또는 봉황)의 눈과 천하의 재물을 쓸어 담는 현담비(懸膽鼻)가 만나 <b>가장 완벽하고 부귀한 최고의 격국(格局)</b>을 이뤘습니다.";
-    } else if ((bestEye.tag === 'dragon' || bestEye.tag === 'tiger') && bestNose.tag === 'hook') {
-        harmonyText = "⚔️ <b>[패업 상생 - 투장(鬪將)의 기운]</b> 두려움 없는 눈매에 매부리코의 예리하고 공격적인 기운이 더해져 <b>난세의 풍운아</b>의 격국입니다.";
-    } else if ((bestEye.tag === 'phoenix' || bestEye.tag === 'sanpaku') && bestNose.tag === 'bamboo') {
-        harmonyText = "✨ <b>[청귀(淸貴) 상생 - 불의와 타협 않는 고고함]</b> 예리한 눈빛과 절통비가 조화를 이룹니다. <b>학자·리더로서 맑고 숭고한 지위</b>에 오를 격국입니다.";
-    } else if (bestEye.tag === 'peach' && bestMouth.tag === 'upward') {
-        harmonyText = "🌸 <b>[도화 상생 - 압도적 만인의 연인]</b> 도화안에 앙월구가 더해져 <b>한 번 보면 잊을 수 없는 엄청난 인복과 대중의 사랑</b>을 독차지하는 격국입니다.";
-    } else if (bestEye.tag === 'cow' && bestMouth.tag === 'large') {
-        harmonyText = "🤝 <b>[포용 상생 - 천하를 거느리는 대장보]</b> 선하고 다정다감한 우안과 시원한 대구(大口)가 조화되어 <b>수많은 사람을 거느리는 덕장(德將)</b>의 기운입니다.";
-    } else if (bestEye.tag === 'sanpaku' && bestMouth.tag === 'small') {
-        harmonyText = "⚠️ <b>[상극 조화 - 삼백안과 음배구]</b> 눈빛의 야망은 강렬하나 소통력 부족으로 포부를 다 펼치지 못하고 속병을 앓기 쉽습니다.";
-    } else if (bestEye.tag === 'rat' || bestEye.tag === 'snake_eye') {
-        harmonyText = "💀 <b>[극흉(極凶) - 배반과 고독의 기운]</b> " + (bestEye.tag === 'rat' ? '쥐안(鼠眼)' : '사안(蛇眼)') + "에서 발산되는 차갑고 음습한 기운이 오관 전체를 덮어 <b>가까운 이들과의 배신·고독·재물 손실</b>이 이어질 수 있는 극히 경계해야 할 격국입니다. 적극적인 선행과 심상(心相) 수양으로 반드시 개운하십시오.";
-    } else if (bestEye.tag === 'camel' && bestMouth.tag === 'downward') {
-        harmonyText = "⛓️ <b>[쌍흉(雙凶) - 낙타안과 복선구]</b> 처진 낙타안과 아래로 닫힌 복선구가 겹쳐 <b>의지력 고갈, 만성 불평, 의욕 상실</b>의 기운이 강하게 서려 있습니다. 삶의 목표를 재설정하고 긍정의 힘을 길러야 합니다.";
-    } else if (bestEye.tag === 'pig_eye' && bestNose.tag === 'flat') {
-        harmonyText = "⚠️ <b>[흉상 - 탐욕과 재물난(財物難)]</b> 돼지안(豚眼)과 납작코가 동시에 나타나 <b>탐욕은 크나 재물이 쌓이지 않는 전형적 흉조</b>입니다. 절제와 공덕(功德)을 쌓는 것이 유일한 개운책입니다.";
-    } else if (bestNose.tag === 'flat' && bestMouth.tag === 'thin') {
-        harmonyText = "🪨 <b>[貧苦 상극 - 납작코와 박순구]</b> 재물의 기운이 모이지 않는 납작코와 냉기 어린 박순구(薄脣口)가 겹쳐 <b>경제적 고난과 인간관계의 단절</b>이 반복될 수 있습니다. 온화한 표정 연습과 봉사 활동으로 기운을 전환하십시오.";
-    }
+    // 오관 다섯 자리의 상 — 유형·닮은 정도·잰 값이 모두 여기서 나온다.
+    const organs = this.readFiveOrgans(landmarksData, imageAspect);
 
     // 비술: 업보와 그림자의 농도 계산 (관상학적 흉상 수치화)
       const karmaData = this.calculateKarmaShadow(landmarksData);
 
       // 안좋은 관상(凶相) 정밀 감지
-      const negPhysioData = this.detectNegativePhysiognomy(landmarksData, features);
+      const negPhysioData = this.detectNegativePhysiognomy(landmarksData, features, imageAspect);
 
       // 안좋은 관상 HTML 생성 (평균 위험도 이상만 표시)
       const avgSeverity = negPhysioData.detectedTraits.length > 0
@@ -2362,9 +2196,12 @@ async analyze(landmarksData, expressionData, imageAspect) {
 
       // 점(痣) 위치별 관상학적 해석
       const moleData = this.analyzeMolePositions(landmarksData, features);
-      const moleReadingsHtml = moleData.readings.length === 0
-        ? `<div style="padding:12px; background:#f0fdf4; border-radius:8px; text-align:center; color:#065f46; font-size:0.9rem; border:1px solid #bbf7d0;">✨ 깨끗한 옥(玉)과 같은 피부: 점 없음<br><span style="font-size:0.8rem; color:#6b7280;">그림자·잡티·모공을 점으로 오판하지 않은 결과입니다.</span></div>`
-        : moleData.readings.map(m => `
+      const moleLead = moleData.unreadable
+        ? '이 사진에서는 점이 앉은 자리를 읽지 못했습니다.'
+        : moleData.totalDetected === 0
+          ? `읽은 ${moleData.readableZones}곳에 또렷한 점이 없습니다.`
+          : `읽은 ${moleData.readableZones}곳에서 점 ${moleData.totalDetected}개를 찾았습니다. 윤기 도는 점 ${moleData.goodCount}개, 짙은 점 ${moleData.badCount}개입니다.`;
+      const moleReadingsHtml = moleData.readings.map(m => `
         <div style="margin-bottom:10px; padding:12px; background:${m.type === 'good' ? 'rgba(16,185,129,0.06)' : 'rgba(239,68,68,0.06)'}; border-radius:8px; border-left:3px solid ${m.type === 'good' ? '#10b981' : '#ef4444'};">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
             <span style="font-weight:700; font-size:0.95rem; color:${m.type === 'good' ? '#065f46' : '#991b1b'};">${m.icon} ${m.zone}</span>
@@ -2373,7 +2210,7 @@ async analyze(landmarksData, expressionData, imageAspect) {
           <div style="font-size:0.8rem; color:#64748b; margin-bottom:4px;">📍 위치: ${m.position}</div>
           <div style="font-weight:600; font-size:0.88rem; color:${m.type === 'good' ? '#047857' : '#b91c1c'}; margin-bottom:4px;">${m.title}</div>
           <div style="font-size:0.85rem; color:#374151; margin-bottom:5px; line-height:1.5;">${m.description}</div>
-          <div style="font-size:0.82rem; color:#065f46; background:${m.type === 'good' ? '#ecfdf5' : '#fef2f2'}; padding:6px 8px; border-radius:5px;">💡 <b>조언:</b> ${m.advice}</div>
+          <div style="font-size:0.82rem; color:#065f46; background:#ecfdf5; padding:6px 8px; border-radius:5px;">💡 ${m.advice}</div>
         </div>`).join('');
 
       // 총평용 한 줄 요약: description의 [성격 및 특징] 첫 문장만 추출
@@ -2392,24 +2229,21 @@ async analyze(landmarksData, expressionData, imageAspect) {
         return first || fallback;
       })();
 
-      // 오관 항목 렌더 헬퍼: 미·안·비·구·이 5부위를 동일 규칙으로 그리고 경합 분석을 균일 표기
-      const ogwanBadge = (tier) => tier === 'bad'
-        ? { label: '凶相', badgeBg: '#fee2e2', badgeFg: '#b91c1c', accent: '#ef4444', head: '#991b1b', liBg: '#fff1f2' }
-        : tier === 'warning'
-        ? { label: '주의', badgeBg: '#fef3c7', badgeFg: '#92400e', accent: '#f59e0b', head: '#92400e', liBg: '#fffbeb' }
-        : tier === 'neutral'
-        ? { label: '中相', badgeBg: '#ede9fe', badgeFg: '#7c3aed', accent: '#8b5cf6', head: '#6b21a8', liBg: '#f8fafc' }
-        : { label: '吉相', badgeBg: '#dbeafe', badgeFg: '#1d4ed8', accent: '#3b82f6', head: '#1d4ed8', liBg: '#f8fafc' };
-      const renderOgwanLi = (icon, part, best, rivals) => {
-        const b = ogwanBadge(best.tier);
-        const rivalText = (rivals || []).filter(Boolean).map(r => `${r.name}(${r.prob.toFixed(1)}%)`).join(', ');
-        return `
-            <li style="margin-bottom: 12px; background: ${b.liBg}; padding: 10px; border-radius: 6px; border-left: 3px solid ${b.accent};">
-               <div style="font-weight:700; color:${b.head}; margin-bottom:4px; font-size: 1rem;">${icon} ${part} - ${best.name} <span style="font-size:0.82rem; font-weight:600; padding:2px 7px; border-radius:10px; background:${b.badgeBg}; color:${b.badgeFg};">${b.label}</span> [${best.prob.toFixed(1)}% 일치]</div>
-               <div style="font-size:0.9rem; color:#475569; line-height:1.5;">${best.desc}</div>
-               ${rivalText ? `<div style="font-size:0.8rem; color:#94a3b8; margin-top:4px;">*경합 분석: ${rivalText}</div>` : ''}
+      // 오관 항목: 상의 이름과 닮은 정도 → 타고난 힘 → 약점과 도움 → 잰 값 → 다음으로 가까운 상
+      const plainName = (type) => type.name.replace(/\(.*\)$/, '');
+      const renderOgwanLi = ({ icon, part, best, near, facts }) => `
+            <li style="margin-bottom: 12px; background: #f8fafc; padding: 12px; border-radius: 8px; border-left: 3px solid #3b82f6;">
+               <div style="font-weight:700; color:#1d4ed8; margin-bottom:4px; font-size: 1rem; line-height:1.5;">${icon} ${part} · ${best.name} <span style="display:inline-block; font-size:0.8rem; font-weight:600; padding:1px 8px; border-radius:10px; background:#dbeafe; color:#1d4ed8;">닮은 정도 ${best.score}점</span></div>
+               <div style="font-size:0.9rem; color:#334155; line-height:1.6;">${best.look} ${best.gift}</div>
+               <div style="font-size:0.88rem; color:#065f46; background:#ecfdf5; padding:8px 10px; border-radius:6px; margin-top:6px; line-height:1.6;">${best.care} ${best.help}</div>
+               <div style="font-size:0.8rem; color:#475569; margin-top:6px; line-height:1.6;">${facts.join(' · ')}</div>
+               <div style="font-size:0.8rem; color:#475569; line-height:1.6;">다음으로 가까운 상 · ${near.map((type) => `${type.name} ${type.score}점`).join(', ')}</div>
             </li>`;
-      };
+      // 보통 얼굴에서 멀리 나온 자리일수록 첫인상을 정한다 — 맨 앞 두 자리를 엮어 읽고, 세 자리로 할 일을 정한다.
+      const standing = [...organs].sort((a, b) => b.stand - a.stand);
+      const ogwanTogether = `다섯 자리 가운데 보통 얼굴에서 가장 멀리 나온 곳은 ${standing[0].spot}의 <b>${phyJosa(plainName(standing[0].best), '</b>과', '</b>와')} ${standing[1].spot}의 <b>${plainName(standing[1].best)}</b>입니다. ${phyJosa(standing[0].best.power, '과', '와')} ${phyJosa(standing[1].best.power, '이', '가')} 함께 움직이니, 처음 만난 사람은 이 두 가지를 먼저 알아봅니다.`;
+      const ogwanPractice = standing.slice(0, 3).map((organ, index) => `
+              <tr><th scope="row" style="width:64px; padding:9px 6px 9px 0; border-bottom:1px solid #e2e8f0; text-align:left; vertical-align:top; color:#1d4ed8; white-space:nowrap;">${['이번 주', '이번 달', '석 달'][index]}</th><td style="padding:9px 0; border-bottom:1px solid #e2e8f0; line-height:1.6;">${organ.best.act}<div style="font-size:0.8rem; color:#475569;">${organ.spot}의 ${phyJosa(plainName(organ.best), '을', '를')} 살리는 일</div></td></tr>`).join('');
 
       const expertReportHtml = `
       <div style="font-family: var(--font-body, 'Pretendard', sans-serif); color: #333; line-height: 1.6;">
@@ -2425,14 +2259,15 @@ async analyze(landmarksData, expressionData, imageAspect) {
         </div>
 
         <div style="margin-bottom: 15px; padding: 12px; background: #f8fafc; border-radius: 10px;">
-          <div style="font-weight: 800; font-size: 1.05rem; color: #0f172a; margin-bottom: 8px; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px;"> 오관(五官) 정밀 확률 분석</div>
-          <ul style="padding-left: 0; list-style: none; font-size: 0.95rem; color: #475569; margin: 0;">
-            ${renderOgwanLi('🌙', '미상(눈썹)', bestBrow, [brows[1], brows[2]])}
-            ${renderOgwanLi('👁️', '안상(눈)', bestEye, [eyes[1], eyes[2]])}
-            ${renderOgwanLi('👃', '비상(코)', bestNose, [noses[1], noses[2]])}
-            ${renderOgwanLi('👄', '구상(입)', bestMouth, [mouths[1], mouths[2]])}
-            ${renderOgwanLi('👂', '이상(귀)', bestEar, [ears[1], ears[2]])}
+          <div style="font-weight: 800; font-size: 1.05rem; color: #0f172a; margin-bottom: 8px; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px;"> 오관(五官) 정밀 분석</div>
+          <p style="font-size: 0.95rem; color: #1e293b; line-height: 1.7; margin: 0 0 12px; word-break: keep-all;">${ogwanTogether}</p>
+          <ul style="padding-left: 0; list-style: none; font-size: 0.95rem; color: #475569; margin: 0; word-break: keep-all;">
+            ${organs.map(renderOgwanLi).join('')}
           </ul>
+          <div style="font-weight: 800; font-size: 0.98rem; color: #0f172a; margin: 14px 0 2px;">석 달 동안 할 일</div>
+          <table style="width:100%; border-collapse:collapse; font-size:0.9rem; color:#334155; word-break:keep-all;"><tbody>${ogwanPractice}
+          </tbody></table>
+          <p style="font-size: 0.8rem; color: #475569; line-height: 1.6; margin: 10px 0 0;">닮은 정도는 사진 속 고개를 바로 세운 뒤 잰 값이 그 상의 자리에서 얼마나 떨어졌는지로 매깁니다.</p>
         </div>
 
         <div style="margin-bottom: 15px; background: #fffbeb; padding: 15px; border-radius: 10px; border: 1px solid #fde68a;">
@@ -2466,7 +2301,7 @@ async analyze(landmarksData, expressionData, imageAspect) {
               ✨ 피부와 점(痣) 분석 <span style="font-size:0.8rem; color:#059669;">(面痣 분석)</span>
             </div>
             <div style="font-size:0.9rem; color:#047857; margin-bottom:10px; line-height:1.5;">
-              ${moleData.totalDetected === 0 ? '깨끗하고 밝은 피부: 타고난 복상의 징표입니다.' : `점의 위치와 성격을 분석한 결과, <b style="color:#059669;">길점 ${moleData.goodCount}개</b>와 <b style="color:#dc2626;">참고 사항 ${moleData.badCount}개</b>가 감지되었습니다.`}
+              ${moleLead}
             </div>
             ${moleData.totalDetected > 0 ? `<div style="margin-bottom:10px;">${moleReadingsHtml}</div>` : ''}
             <div style="background:#ecfdf5; padding:10px; border-radius:8px; border-left:3px solid #10b981;">
@@ -2569,6 +2404,37 @@ async analyze(landmarksData, expressionData, imageAspect) {
   return { type: topType, ...info[topType], score: types[0][1] };
   }
 
+  /**
+   * 얼굴 비율을 보통 얼굴 기준으로 다시 놓는다 — 전생 관상과 전생 궁합이 함께 쓴다.
+   *
+   * 🔴 이 함수가 전생 신분 편중(도장의 장인 62.5%)의 해법이다.
+   * classifyFaceShape 와 삼정 우세 판정은 "절대값이 얼마인가"를 묻는데, 실제 MediaPipe 측정값은 그 대역에 있지 않다.
+   *   · 하정(코끝→턱끝)이 체계적으로 가장 길다 → 삼정 생 argmax 가 사실상 항상 'lower'
+   *   · chinLength(= samjung.lower 와 같은 식)가 거의 항상 0.36 을 넘고, 분류기가 그 하나의 숫자를
+   *     chin·sj.lower 로 두 번 세어 방형에만 +45 를 준다
+   * 축의 순서는 그대로 두고 중심만 옮기면 판정이 "절대적으로 긴가"에서 "보통 얼굴보다 긴가"로 바뀐다.
+   * 기준값은 실사진 측정으로 갱신할 수 있게 여기 한 곳에만 둔다(npm run physio:measure).
+   */
+  centerFaceProportions(features) {
+    const src = features || {};
+    const usual = { faceRatio: 0.850, upper: 0.310, middle: 0.290, lower: 0.400 };
+    const target = { faceRatio: 0.825, third: 1 / 3 };
+    const samjung = src.samjung || usual;
+    const shift = (key) => {
+      const value = Number(samjung[key]);
+      return Number.isFinite(value) ? target.third + (value - usual[key]) : target.third;
+    };
+    // 편차를 그대로 더하므로 합은 1 로 유지된다(Σ기준 = Σ목표 = 1).
+    const centered = { upper: shift('upper'), middle: shift('middle'), lower: shift('lower') };
+    const faceRatio = src.faceRatio == null ? NaN : Number(src.faceRatio);
+    return {
+      ...src,
+      faceRatio: Number.isFinite(faceRatio) ? target.faceRatio + (faceRatio - usual.faceRatio) : target.faceRatio,
+      chinLength: centered.lower,
+      samjung: centered
+    };
+  }
+
   calculatePastLifePhysiognomy(result) {
     const animalName = String(result && result.primaryAnimal || '');
     const animal = this.animalDb.animals.find(a => a.name === animalName) || {};
@@ -2612,89 +2478,171 @@ async analyze(landmarksData, expressionData, imageAspect) {
     };
   }
 
+  /**
+   * 전생 궁합 — 점수마다 어느 얼굴 자리에서 몇 점이 움직였는지 reasons 로 남긴다(value = base + 합).
+   *   전생 끌림 = 얼굴 오행의 생극 + 눈매의 음양 / 업장 부채 = 얼굴 오행의 극 + 인당의 너비
+   *   말투 궁합 = 두 입매 / 현실 궁합 = 두 코 + 하정 / 재회 자력 = 삼정을 겹친 균형 + 인당
+   * 얼굴형과 삼정은 보통 얼굴과 견준 값(centerFaceProportions)으로 본다. 전생 관상 화면의 신분과 같은 판정이다.
+   * 점수 폭과 등급 칸은 실제 얼굴 157개에서 뽑은 1,000쌍으로 맞췄다.
+   */
   calculatePastLifeCompatibility(result1, result2) {
-    const animal1 = String(result1 && result1.primaryAnimal || '첫 번째 얼굴');
-    const animal2 = String(result2 && result2.primaryAnimal || '두 번째 얼굴');
-    const emoji1 = String(result1 && result1.emoji || '✦');
-    const emoji2 = String(result2 && result2.emoji || '✦');
-    const id1 = (this.animalDb.animals.find(a => a.name === animal1) || {}).id || '';
-    const id2 = (this.animalDb.animals.find(a => a.name === animal2) || {}).id || '';
-    const feat1 = result1 && result1.extractedFeatures ? result1.extractedFeatures : {};
-    const feat2 = result2 && result2.extractedFeatures ? result2.extractedFeatures : {};
-    const shape1 = this.classifyFaceShape(feat1);
-    const shape2 = this.classifyFaceShape(feat2);
-    const samjung1 = feat1.samjung || { upper: 0.333, middle: 0.333, lower: 0.334 };
-    const samjung2 = feat2.samjung || { upper: 0.333, middle: 0.333, lower: 0.334 };
-    const dominantOf = (samjung) => {
-      const item = Object.entries(samjung).sort((a, b) => Number(b[1] || 0) - Number(a[1] || 0))[0] || ['middle'];
-      return item[0] || 'middle';
+    const name = (result, fallback) => String((result && result.primaryAnimal) || fallback);
+    const animal1 = name(result1, '첫 번째 얼굴');
+    const animal2 = name(result2, '두 번째 얼굴');
+    const emoji1 = String((result1 && result1.emoji) || '✦');
+    const emoji2 = String((result2 && result2.emoji) || '✦');
+    const feat1 = (result1 && result1.extractedFeatures) || {};
+    const feat2 = (result2 && result2.extractedFeatures) || {};
+    const centered1 = this.centerFaceProportions(feat1);
+    const centered2 = this.centerFaceProportions(feat2);
+    const samjung1 = centered1.samjung;
+    const samjung2 = centered2.samjung;
+    const shape1 = this.classifyFaceShape(centered1);
+    const shape2 = this.classifyFaceShape(centered2);
+    const num = (features, key, middle) => (features[key] != null && Number.isFinite(Number(features[key])) ? Number(features[key]) : middle);
+    const clamp = (value, low, high) => Math.round(Math.max(low, Math.min(high, value)));
+    const longest = (samjung) => ['upper', 'middle', 'lower'].reduce((top, key) => (samjung[key] > samjung[top] ? key : top), 'middle');
+    const dom1 = longest(samjung1);
+    const dom2 = longest(samjung2);
+    const DOM = {
+      upper: { part: '이마 쪽 상정', and: '먼 앞날을 먼저 그리고', ends: '먼 앞날을 먼저 그립니다', again: '떨어져 지내도 함께 그린 앞날 앞에서 다시 만납니다' },
+      middle: { part: '눈썹에서 코끝까지의 중정', and: '곁의 사람을 먼저 살피고', ends: '곁의 사람을 먼저 살핍니다', again: '떨어져 지내도 서로의 안부에서 다시 이어집니다' },
+      lower: { part: '코끝에서 턱까지의 하정', and: '오늘의 살림을 먼저 챙기고', ends: '오늘의 살림을 먼저 챙깁니다', again: '떨어져 지내도 함께 지내던 자리로 돌아옵니다' }
     };
-    const dom1 = dominantOf(samjung1);
-    const dom2 = dominantOf(samjung2);
-    const shapePair = `${shape1.type}-${shape2.type}`;
-    const reverseShapePair = `${shape2.type}-${shape1.type}`;
-    const fatedPairs = ['dog-cat', 'cat-dog', 'fox-rabbit', 'rabbit-fox', 'tiger-deer', 'deer-tiger', 'wolf-deer', 'deer-wolf', 'eagle-snake', 'snake-eagle'];
-    const intensePairs = ['fox-snake', 'snake-fox', 'tiger-lion', 'lion-tiger', 'cat-cat', 'wolf-wolf', 'eagle-eagle'];
-    const softPairs = ['dog-rabbit', 'rabbit-dog', 'bear-rabbit', 'rabbit-bear', 'otter-dog', 'dog-otter', 'koala-alpaca', 'alpaca-koala'];
-    const pairKey = `${id1}-${id2}`;
 
-    let score = 64;
-    if (dom1 === dom2) score += 8;
-    if (shape1.type === shape2.type) score += 7;
-    if (['round-square', 'round-long', 'long-triangle', 'square-round'].includes(shapePair) || ['round-square', 'round-long', 'long-triangle', 'square-round'].includes(reverseShapePair)) score += 9;
-    if (fatedPairs.includes(pairKey)) score += 12;
-    if (softPairs.includes(pairKey)) score += 10;
-    if (intensePairs.includes(pairKey)) score += 6;
-    score += Math.max(0, 8 - Math.abs(Number(feat1.faceRatio || 0.82) - Number(feat2.faceRatio || 0.82)) * 40);
-    score = Math.max(42, Math.min(98, Math.round(score)));
+    // 얼굴 오행의 생극. 원형은 토와 수를 함께 지니므로 두 기운을 모두 본다.
+    const elements1 = shape1.element.split('·');
+    const elements2 = shape2.element.split('·');
+    const FEEDS = { 木: '火', 火: '土', 土: '金', 金: '水', 水: '木' };
+    const CURBS = { 木: '土', 土: '水', 水: '火', 火: '金', 金: '木' };
+    const joins = (map, from, to) => from.some((one) => to.includes(map[one]));
+    const same = shape1.type === shape2.type;
+    const gives = !same && joins(FEEDS, elements1, elements2);
+    const takes = !same && joins(FEEDS, elements2, elements1);
+    const curbs = !same && joins(CURBS, elements1, elements2);
+    const flow = same ? 'same' : gives && !takes ? 'gives' : takes && !gives ? 'takes' : gives ? 'both' : curbs ? 'curbs' : 'curbed';
+    // 오행 이름은 우리말로 읽고 그 받침에 조사를 맞춘다.
+    const SPOKEN = { 木: ['나무(木)', false], 火: ['불(火)', true], 金: ['쇠(金)', false], '土·水': ['흙과 물(土·水)', true] };
+    const spoken = (shape) => SPOKEN[shape.element] || [shape.element, false];
+    const [word1, closed1] = spoken(shape1);
+    const [word2, closed2] = spoken(shape2);
+    const pair = word1 + (closed1 ? '과 ' : '와 ') + word2;
+    const pairMeets = pair + (closed2 ? '이' : '가') + ' 만나면';
+    const FLOW = {
+      same: { bond: 10, debt: 2, type: ['같은 문을 지키던 동료', '거울처럼 닮은 인연'], text: '두 얼굴이 같은 ' + word1 + ' 기운입니다. 전생에 같은 일을 나눠 하던 사이라 첫날부터 말이 통합니다.', clash: '닮은 만큼 물러설 줄 모르는 순간도 닮았습니다. 말다툼이 시작되면 먼저 멈추는 사람을 미리 정해 두면 도움이 됩니다.' },
+      gives: { bond: 20, debt: -10, type: ['길을 내주던 스승의 인연', '서로의 이름을 기억한 인연'], text: pairMeets + ' 당신의 기운이 상대를 살립니다. 전생에 당신이 먼저 손을 내밀었고, 그 손을 상대가 기억하고 있습니다.', clash: '당신이 먼저 주고 먼저 지칩니다. 받고 싶은 것을 한 가지씩 말하면 도움이 됩니다.' },
+      takes: { bond: 18, debt: -4, type: ['빚을 갚으러 돌아온 인연', '등불을 들어 주던 인연'], text: pairMeets + ' 상대의 기운이 당신을 살립니다. 전생에 받은 도움을 이번에는 당신이 돌려주러 왔습니다.', clash: '받는 일이 익숙해지면 고마움이 말이 되지 못합니다. 고마운 일을 그날 바로 말하면 도움이 됩니다.' },
+      both: { bond: 16, debt: 0, type: ['다시 만난 서약의 짝', '번갈아 길을 열던 인연'], text: pair + (closed2 ? '은' : '는') + ' 서로를 번갈아 살립니다. 한 생은 당신이, 한 생은 상대가 앞에 섰던 사이입니다.', clash: '둘 다 앞에 서려 할 때 걸음이 엉킵니다. 일마다 앞장설 사람을 정하면 도움이 됩니다.' },
+      curbs: { bond: -8, debt: 20, type: ['업장을 정리하러 온 인연', '고삐를 쥐었던 인연'], text: pairMeets + ' 당신의 기운이 상대를 누릅니다. 전생에 당신이 정하고 상대가 따랐던 자리의 흔적입니다.', clash: '당신의 바른말이 상대에게는 명령으로 들립니다. 결론보다 이유를 먼저 말하면 도움이 됩니다.' },
+      curbed: { bond: -8, debt: 18, type: ['서로를 깨우는 시험의 인연', '갚을 말이 남은 인연'], text: pairMeets + ' 상대의 기운이 당신을 조입니다. 전생에 삼켰던 말이 이번 생의 긴장으로 남았습니다.', clash: '참다가 한꺼번에 터뜨리기 쉽습니다. 불편한 일을 그 주 안에 하나씩 꺼내면 도움이 됩니다.' }
+    }[flow];
+    const relationType = FLOW.type[dom1 === dom2 ? 1 : 0];
 
-    const typePool = score >= 88
-      ? ['왕실의 봉인 인연', '다시 만난 서약의 짝', '별문을 함께 지키던 동맹']
-      : score >= 76
-        ? ['금지된 정원의 인연', '전우로 시작해 연인이 된 인연', '서로의 이름을 기억한 인연']
-        : score >= 64
-          ? ['빚을 갚으러 돌아온 인연', '스승과 제자로 엇갈린 인연', '미완의 약속을 품은 인연']
-          : ['서로를 깨우는 시험의 인연', '닮아서 부딪히는 거울 인연', '업장을 정리하러 온 인연'];
-    const typeIndex = Math.abs((id1 + id2 + shape1.type + shape2.type).split('').reduce((sum, ch) => sum + ch.charCodeAt(0), 0)) % typePool.length;
-    const relationType = typePool[typeIndex];
-    const grade = score >= 90 ? '운명 재회급' : score >= 80 ? '강한 카르마' : score >= 68 ? '묘한 재회운' : '업장 정리형';
-    const attraction = score >= 82
-      ? `${emoji1} ${animal1}의 기운이 ${emoji2} ${animal2}의 오래된 기억을 건드립니다. 처음부터 익숙하거나 이상하게 신경 쓰이는 끌림이 강합니다.`
-      : `${animal1}과 ${animal2}는 빠르게 달아오르기보다, 반복해서 마주칠수록 전생의 실마리가 또렷해지는 조합입니다.`;
-    const conflict = intensePairs.includes(pairKey)
-      ? '전생에서 서로의 자존심을 건드린 흔적이 강합니다. 이번 생에서는 이기고 지는 대화보다 먼저 풀어내는 말투가 중요합니다.'
-      : dom1 === dom2
-        ? '두 사람은 같은 감정 리듬을 공유하지만, 동시에 같은 순간에 고집이 세질 수 있습니다. 침묵이 길어지기 전에 작게 풀어야 합니다.'
-        : '전생의 갈등은 속도 차이에서 시작됩니다. 한 사람은 빠르게 확신하고, 한 사람은 천천히 마음의 문을 여는 흐름입니다.';
-    const mission = score >= 82
-      ? '이번 생의 미션은 서로의 재능을 현실로 끌어내는 것입니다. 함께 목표를 세우면 애정이 성과로 이어집니다.'
-      : '이번 생의 미션은 관계를 통해 오래된 반응 패턴을 알아차리는 것입니다. 서운함이 올라올 때 바로 결론내리지 마세요.';
-    const reunion = score >= 85 ? '끊겨도 다시 이어지는 힘이 강합니다.' : score >= 70 ? '시간을 두고 다시 확인하는 재회 흐름이 있습니다.' : '억지로 붙잡기보다 마음의 빚을 정리할수록 인연이 가벼워집니다.';
+    // 두 얼굴이 다를 때는 누가 어느 쪽인지 이름을 붙인다.
+    const [me, you] = [{ of: '당신의', is: '당신은', who: '당신이' }, { of: '상대의', is: '상대는', who: '상대가' }];
+    const split = (first) => (first ? [me, you] : [you, me]);
 
+    // 눈매의 음양: 올라간 눈과 내려온 눈이 만나면 서로 당긴다.
+    const eye = (features) => { const slant = num(features, 'eyeSlant', -0.5); return slant <= -1.5 ? 'up' : slant >= 0.5 ? 'down' : 'level'; };
+    const eyes = [eye(feat1), eye(feat2)].sort().join(':');
+    const [raised, other] = split(eye(feat1) === 'up');
+    const [level, moved] = split(eye(feat1) === 'level');
+    const [eyePoint, eyeText] = {
+      'down:up': [20, raised.of + ' 올라간 눈꼬리와 ' + other.of + ' 내려온 눈꼬리가 마주 봅니다. 음과 양이 맞물려 첫눈에 서로를 알아봅니다.'],
+      'level:up': [8, level.of + ' 수평한 눈매가 ' + moved.of + ' 앞서 나가는 기세를 고르게 받아 줍니다. 볼수록 편해지는 끌림입니다.'],
+      'down:level': [8, level.of + ' 수평한 눈매가 ' + moved.of + ' 여린 마음을 고르게 받쳐 줍니다. 조용히 깊어지는 끌림입니다.'],
+      'up:up': [0, '두 사람 모두 눈꼬리가 올라가 있습니다. 같은 것을 동시에 알아보고 같은 순간에 먼저 나섭니다.'],
+      'level:level': [2, '두 사람 모두 눈매가 수평합니다. 서두르지 않는 눈빛이 닮아 오래 볼수록 깊어집니다.'],
+      'down:down': [0, '두 사람 모두 눈꼬리가 내려와 있습니다. 서로를 먼저 살피느라 속마음을 늦게 꺼냅니다. 반가운 날 반갑다고 바로 말하면 도움이 됩니다.']
+    }[eyes];
+
+    // 인당(미간)의 너비: 넓을수록 풀고 넘기고, 좁을수록 오래 쥔다.
+    const isWide = (features) => num(features, 'eyeDistRatio', 1.1) >= 1.1;
+    const wide = [feat1, feat2].filter(isWide).length;
+    const [open, holding] = split(isWide(feat1));
+    const browDebt = [16, 4, -12][wide];
+    const browText = ['두 사람 모두 인당이 좁아 서운함을 오래 쥡니다. 서운한 일은 사흘 안에 꺼내면 도움이 됩니다.', open.is + ' 인당이 넓어 금방 풀고, ' + holding.is + ' 인당이 좁아 오래 기억합니다.', '두 사람 모두 인당이 넓어 묵은 감정을 잘 흘려보냅니다.'][wide];
+
+    // 입매: 입꼬리와 입의 크기
+    const lifts = (features) => num(features, 'mouthCurve', 0) >= 0.002;
+    const droops = (features) => num(features, 'mouthCurve', 0) <= -0.002;
+    const lift = [feat1, feat2].filter(lifts).length;
+    const droop = [feat1, feat2].filter(droops).length;
+    const mouthGap = num(feat1, 'mouthRatio', 1.36) - num(feat2, 'mouthRatio', 1.36);
+    const alike = Math.abs(mouthGap) <= 0.12;
+    const [smiling, quiet] = split(lifts(feat1));
+    const [talker, listener] = split(mouthGap > 0);
+    const mouthText = (lift === 2 ? '두 사람 모두 입꼬리가 올라가 있어 말이 둥글게 오갑니다. '
+      : lift && droop ? smiling.is + ' 웃으며 말을 꺼내고, ' + quiet.is + ' 할 말을 안으로 삼킵니다. '
+        : lift ? smiling.of + ' 올라간 입꼬리가 ' + quiet.of + ' 무거운 말끝을 풀어 줍니다. '
+          : droop === 2 ? '두 사람 모두 입꼬리가 아래로 닫혀 할 말을 안으로 삼킵니다. '
+            : droop ? split(droops(feat1))[0].is + ' 입꼬리가 아래로 닫혀 할 말을 안으로 삼킵니다. ' : '두 입매가 가지런해 말의 무게를 압니다. ')
+      + (alike ? '입의 크기도 비슷해 말하는 양이 맞습니다.' : talker.is + ' 말로 풀고 ' + listener.is + ' 침묵으로 푸니, 답을 기다리는 시간을 정해 두면 도움이 됩니다.');
+
+    // 코(재백)와 하정(지각): 살림과 끈기의 자리
+    const isFull = (features) => num(features, 'noseWidthRatio', 0.93) >= 0.93;
+    const fullNose = [feat1, feat2].filter(isFull).length;
+    const [keeper, guide] = split(isFull(feat1));
+    const nosePoint = [0, 16, 10][fullNose];
+    const basePoint = clamp(((samjung1.lower + samjung2.lower) / 2 - 1 / 3) * 300, -12, 12);
+    const homeText = ['두 사람 모두 코가 갸름해 돈보다 뜻을 먼저 봅니다. 매달 모을 금액을 정해 두면 도움이 됩니다.', keeper.of + ' 두툼한 코가 살림을 지키고, ' + guide.of + ' 갸름한 코가 방향을 잡습니다.', '두 사람 모두 코가 두툼해 쥔 것을 지키는 힘이 셉니다. 큰돈은 각자 맡을 몫을 나누면 도움이 됩니다.'][fullNose]
+      + (basePoint >= 4 ? ' 턱 쪽 하정도 든든해 함께 사는 날이 길수록 자리가 단단해집니다.' : basePoint <= -4 ? ' 턱 쪽 하정은 짧은 편이라, 저녁마다 그날 쓴 돈을 함께 적으면 도움이 됩니다.' : '');
+
+    // 두 얼굴의 삼정을 겹쳐 한 얼굴로 보았을 때의 균형
+    const uneven = ['upper', 'middle', 'lower'].reduce((sum, key) => sum + Math.abs((samjung1[key] + samjung2[key]) / 2 - 1 / 3), 0);
+    const samjungPoint = clamp(32 - uneven * 500, -14, 30);
+    const samjungText = dom1 === dom2
+      ? '두 사람 모두 보통 얼굴보다 ' + DOM[dom1].part + '이 길어 ' + DOM[dom1].ends + '. 마음 쓰는 곳이 같으니 ' + DOM[dom1].again + '.'
+      : '당신은 ' + DOM[dom1].part + '이 길어 ' + DOM[dom1].and + ', 상대는 ' + DOM[dom2].part + '이 길어 ' + DOM[dom2].ends + '. 서로 비어 있는 자리를 채우는 사이입니다.';
+
+    const metric = (label, base, text, reasons) => ({ label, base, text, reasons, value: clamp(reasons.reduce((sum, [, point]) => sum + point, base), 5, 97) });
     const metrics = [
-      { label: '전생 끌림', value: Math.min(99, score + 4), text: attraction },
-      { label: '업장 부채', value: Math.max(36, 104 - score), text: score >= 82 ? '부채보다 약속의 기운이 강합니다.' : '풀어야 할 감정 잔상이 남아 있습니다.' },
-      { label: '말투 궁합', value: Math.max(45, Math.min(96, score - (dom1 === dom2 ? 4 : 0) + 3)), text: '짧은 확인, 부드러운 농담, 늦은 밤의 긴 대화가 관계를 살립니다.' },
-      { label: '현실 궁합', value: Math.max(40, Math.min(95, score + (shape1.element === shape2.element ? 2 : 6))), text: '돈과 일은 역할을 나눌수록 안정됩니다. 한 사람은 방향, 한 사람은 리듬을 맡으면 좋습니다.' },
-      { label: '재회 자력', value: Math.max(42, Math.min(98, score + (fatedPairs.includes(pairKey) ? 7 : -2))), text: reunion }
+      metric('전생 끌림', 50, eyeText, [['얼굴 오행 ' + pair, FLOW.bond], ['눈매의 음양', eyePoint]]),
+      metric('업장 부채', 50, browText, [['얼굴 오행 ' + pair, FLOW.debt], ['인당의 너비', browDebt]]),
+      metric('말투 궁합', 50, mouthText, [['입꼬리', lift * 12 - droop * 12], ['입의 크기', alike ? 12 : -4]]),
+      metric('현실 궁합', 50, homeText, [['코의 너비', nosePoint], ['턱 쪽 하정', basePoint]]),
+      metric('재회 자력', 50, samjungText, [['삼정을 겹친 균형', samjungPoint], ['인당의 너비', Math.round(-browDebt / 2)]])
     ];
+    // 업장 부채는 무거울수록 깎는다.
+    const score = Math.round((metrics[0].value + (100 - metrics[1].value) + metrics[2].value + metrics[3].value + metrics[4].value) / 5);
+    const grade = score >= 67 ? '운명 재회' : score >= 60 ? '깊은 카르마' : score >= 52 ? '이어지는 인연' : '풀어낼 인연';
+    const mission = {
+      same: '닮은 두 사람이 서로 다른 일을 하나씩 맡는 것',
+      gives: '당신이 준 만큼 받을 자리를 만드는 것',
+      takes: '받은 도움을 이번에는 먼저 갚는 것',
+      both: '번갈아 앞에 서는 약속을 지키는 것',
+      curbs: '정해 주던 자리에서 내려와 물어보는 것',
+      curbed: '삼켰던 말을 제때 꺼내는 것'
+    }[flow];
 
     return {
       score,
       grade,
       relationType,
-      title: `${emoji1} ${animal1} × ${emoji2} ${animal2}`,
-      subtitle: `${shape1.name}와 ${shape2.name}이 만든 ${relationType}`,
-      summary: `${animal1}과 ${animal2}는 ${grade}의 흐름을 가진 조합입니다. 전생의 감정은 장난처럼 시작해도, 중요한 순간에는 꽤 깊게 흔들립니다.`,
+      title: emoji1 + ' ' + animal1 + ' × ' + emoji2 + ' ' + animal2,
+      subtitle: shape1.name + '과 ' + shape2.name + ', ' + relationType,
+      summary: FLOW.text,
       sections: [
-        { title: '첫눈에 끌리는 이유', body: attraction },
-        { title: '전생에서 반복된 갈등', body: conflict },
-        { title: '이번 생에서 다시 만난 목적', body: mission },
-        { title: '질투와 집착 포인트', body: `${dom1 === dom2 ? '같은 곳에서 예민해져 서로의 마음을 다 안다고 착각하기 쉽습니다.' : '한 사람은 확인을 원하고, 한 사람은 자유를 원할 때 작은 오해가 커집니다.'} 애정을 시험하지 말고 원하는 방식을 직접 말하세요.` },
-        { title: '둘만의 전생 상징', body: `${shape1.element}와 ${shape2.element}의 문양이 겹친 오래된 부적입니다. 함께 있을 때 반복되는 색, 장소, 노래가 이 인연의 힌트가 됩니다.` }
+        { title: '첫눈에 끌리는 이유', body: eyeText },
+        { title: '서운함이 남는 자리', body: browText },
+        { title: '말이 오가는 길', body: mouthText },
+        { title: '함께 사는 살림', body: homeText },
+        { title: '다시 이어지는 힘', body: samjungText }
       ],
       metrics,
-      closing: `둘의 관계 미션은 “${mission.replace(/입니다\.$/, '으로 남기는 것')}”입니다. ${reunion}`,
+      practice: [
+        { period: '이번 주', action: {
+          same: '다음 다툼에서 먼저 멈출 사람을 정해 두 사람 모두 휴대폰에 적으십시오.',
+          gives: '상대에게 바라는 것 하나를 골라 부탁의 말로 전하십시오.',
+          takes: '받은 도움 하나를 골라 같은 크기로 돌려주십시오.',
+          both: '이번 주에 함께할 일을 둘로 나눠 앞장설 사람을 하나씩 정하십시오.',
+          curbs: '정해 놓고 알려 주던 일 하나를 상대에게 먼저 물어보십시오.',
+          curbed: '삼켜 둔 말 하나를 짧은 글로 적어 건네십시오.'
+        }[flow], why: '얼굴 오행 ' + pair },
+        { period: '이번 달', action: ['서운한 일을 적어 두고 한 달에 한 번 함께 읽고 지우십시오.', '금방 푸는 ' + open.who + ' 먼저 말을 걸고, 오래 쥐는 ' + holding.who + ' 이야기할 날짜를 정하십시오.', '풀린 일은 다시 꺼내지 않기로 약속하십시오.'][wide], why: '인당의 너비' },
+        { period: '석 달', action: dom1 === dom2 ? '두 사람이 함께 쉬는 날을 달마다 하루씩 정하십시오.' : '서로 잘하는 때에 맞춰 할 일을 나누십시오.', why: '삼정의 균형' }
+      ],
+      closing: '두 사람의 과제는 ' + mission + '입니다. ' + FLOW.clash
     };
   }
 

@@ -17,7 +17,6 @@ import { packPaidResumeArg, unpackPaidResumeArg, usePaidResume } from "@/app/hoo
 import { formatBirthDateDigits, normalizeBirthDateFromDigits } from "@/lib/birthDateInput";
 import DestinyMeetingPlaceLoading from "@/components/fortune/destiny-meeting-place/DestinyMeetingPlaceLoading";
 import DestinyMeetingPlaceResult from "@/components/fortune/destiny-meeting-place/DestinyMeetingPlaceResult";
-import { generateDestinyMeetingPlaceResult } from "@/components/fortune/destiny-meeting-place/destinyMeetingPlaceEngine";
 import {
   PREMIUM_DESTINY_MEETING_PLACE_DEMO,
   premiumNarrativeToResult,
@@ -33,6 +32,11 @@ const FEATURE_COST = FEATURE_PRICING?.cost ?? 0;
 const FEATURE_AMOUNT_KRW = FEATURE_PRICING?.amountKRW ?? 0;
 const HERO_IMAGE = "/images/service-introductions/destiny-meeting-place-960.webp";
 const PREFILL_KEY = "cd.destinyMeetingPlace.prefill.v1";
+// 명식 계산과 장소 엔진은 시작을 누른 뒤에 받는다(첫 화면 번들에 넣지 않는다).
+const loadEngines = () => Promise.all([
+  import("@/app/saju/animal-destiny/lib/sajuAdapter"),
+  import("@/components/fortune/destiny-meeting-place/destinyMeetingPlaceEngine"),
+]);
 const HERO_HIGHLIGHT_CLASS: Record<"place" | "time" | "mood", string> = {
   place: "text-[#ffdca7]",
   time: "text-[#bfe6ff]",
@@ -120,7 +124,7 @@ export default function DestinyMeetingPlacePage() {
   }, []);
 
   // 게이트 없는 결과 반영부 — 인페이지 결제 직후와 결제 복귀 재개가 같은 본문을 쓴다.
-  const applyMeetingPlaceResult = useCallback((resolved: AnimalTwelveResolvedResult) => {
+  const applyMeetingPlaceResult = useCallback((resolved: AnimalTwelveResolvedResult, { generateDestinyMeetingPlaceResult }: Awaited<ReturnType<typeof loadEngines>>[1]) => {
     const sajuResult = resolved.sajuResult;
     if (!sajuResult) return false;
     const root = sajuResult as Record<string, unknown>;
@@ -162,10 +166,10 @@ export default function DestinyMeetingPlacePage() {
     setMeta(null);
     setIsLoading(true);
     try {
-      const { resolveAnimalTwelveResult } = await import("@/app/saju/animal-destiny/lib/sajuAdapter");
+      const [{ resolveAnimalTwelveResult }, engine] = await loadEngines();
       const resolved = await resolveAnimalTwelveResult(restored);
       if (!ticket.valid()) return false;
-      if (!applyMeetingPlaceResult(resolved)) {
+      if (!applyMeetingPlaceResult(resolved, engine)) {
         const message = resolved.error || copy.sajuCalcFailed;
         setError(message);
         toast.error(message);
@@ -209,7 +213,7 @@ export default function DestinyMeetingPlacePage() {
         if (access.code !== "PAYMENT_CANCELLED") toast.error(access.code === "AUTH_REQUIRED" ? copy.toastLoginRequired : access.message || copy.sajuCalcFailed);
         return;
       }
-      const { resolveAnimalTwelveResult } = await import("@/app/saju/animal-destiny/lib/sajuAdapter");
+      const [{ resolveAnimalTwelveResult }, engine] = await loadEngines();
       const resolved = await resolveAnimalTwelveResult(input);
       if (!request.valid()) return;
       if (!resolved.ok || !resolved.sajuResult) {
@@ -226,7 +230,7 @@ export default function DestinyMeetingPlacePage() {
       await new Promise((resolve) => setTimeout(resolve, 900));
 
       if (!request.valid()) return;
-      applyMeetingPlaceResult(resolved);
+      applyMeetingPlaceResult(resolved, engine);
 
       toast.success(copy.toastReportReady);
     } catch { if (request.valid()) { setError(copy.sajuCalcFailed); toast.error(copy.sajuCalcFailed); } } finally {

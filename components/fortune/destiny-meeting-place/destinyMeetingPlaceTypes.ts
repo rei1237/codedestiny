@@ -28,6 +28,8 @@ export type DestinyMeetingPlaceResult = {
     weakestElement?: DestinyElement;
     relationshipPattern: string;
     meetingStyle: string;
+    /** 맨 앞 usefulElements 가 먼저 필요한 까닭 */
+    needReason?: string;
   };
   recommendedPlaces: Array<{
     rank: number;
@@ -39,7 +41,9 @@ export type DestinyMeetingPlaceResult = {
     conversationOpener?: string;
     reason: string;
     actionTip: string;
+    /** 50점에서 시작해 사주의 사실 하나하나가 더하고 뺀 점수. 내역은 scoreNote */
     romancePotential: number;
+    scoreNote?: string;
   }>;
   recommendedCountries: Array<{
     rank: number;
@@ -106,7 +110,6 @@ export type DestinyMeetingPlaceResult = {
 };
 
 export type MeetingEnergyProfile = {
-  seed: number;
   dayMasterLabel: string;
   dayMasterStem: string;
   usefulElements: DestinyElement[];
@@ -115,6 +118,11 @@ export type MeetingEnergyProfile = {
   weakestElement?: DestinyElement;
   primaryElement: DestinyElement;
   secondaryElement: DestinyElement;
+  needReason: string;
+  /** 시를 몰라 용신이 반반으로 갈린 명식. usefulElements 에는 배우자 자리의 오행을 넣는다 */
+  balanced: boolean;
+  /** 배우자 자리(일지) */
+  spouseBranch: { label: string; name: string; element: DestinyElement; direction?: string };
   relationshipPattern: string;
   meetingStyle: string;
   dominantTenStarGroup: "expression" | "wealth" | "officer" | "resource" | "peer";

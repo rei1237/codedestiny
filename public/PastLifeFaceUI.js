@@ -1015,14 +1015,14 @@
     sharp: '눈썹이 위로 뻗은 <em>검미(劍眉)</em>입니다. 관상에서 이 눈썹은 결단과 추진의 자리로 봅니다.',
     soft:  '눈썹이 완만하게 내려앉은 <em>팔자미(八字眉)</em> 계열입니다. 관상에서 이 눈썹은 사람을 다치게 하지 않으려는 기질로 봅니다.'
   };
-  // 사건 축(미간·입술·귀)의 근거. 미간 너비로 갈린다 — eyeDistRatio 는 엔진이 이미 쓰는 수치다.
+  // 사건 축(미간·입꼬리)의 근거. 미간 너비로 갈린다 — eyeDistRatio 는 엔진이 이미 쓰는 수치다.
   const PLF_EVENT_LORE = {
-    wide:   '사건은 <em>인당(印堂·미간)</em>의 너비와 입술 두께, 귀 길이를 겹쳐 뽑았습니다. 인당이 넓은 형은 마음에 오래 담아 두지 않는 대신, 한번 걸린 일은 통째로 걸립니다. 그래서 남은 사건이 하나로 크게 남았습니다.',
-    narrow: '사건은 <em>인당(印堂·미간)</em>의 너비와 입술 두께, 귀 길이를 겹쳐 뽑았습니다. 인당이 좁은 형은 하나를 깊이 파고드는 대신 잘 놓지 못합니다. 그래서 지나간 일이 오래 자국으로 남았습니다.',
-    even:   '사건은 <em>인당(印堂·미간)</em>의 너비와 입술 두께, 귀 길이를 겹쳐 뽑았습니다. 관상에서 인당은 무엇을 담아 두는 자리이고 귀는 무엇을 듣고 흘리지 않는지의 자리라, 이 둘이 겹치는 지점이 전생에서 당신이 끝내 놓지 못한 일입니다.'
+    wide:   '사건은 <em>인당(印堂·미간)</em>의 너비와 입꼬리의 방향을 겹쳐 짚었습니다. 인당이 넓은 형은 마음에 오래 담아 두지 않는 대신, 한번 걸린 일은 통째로 걸립니다. 그래서 남은 사건이 하나로 크게 남았습니다.',
+    narrow: '사건은 <em>인당(印堂·미간)</em>의 너비와 입꼬리의 방향을 겹쳐 짚었습니다. 인당이 좁은 형은 하나를 깊이 파고드는 대신 잘 놓지 못합니다. 그래서 지나간 일이 오래 자국으로 남았습니다.',
+    even:   '사건은 <em>인당(印堂·미간)</em>의 너비와 입꼬리의 방향을 겹쳐 짚었습니다. 관상에서 인당은 무엇을 담아 두는 자리이고 입은 무엇을 삼키고 내놓는지의 자리라, 이 둘이 겹치는 지점이 전생에서 당신이 끝내 놓지 못한 일입니다.'
   };
 
-  // 이번 생에서 전생이 스치는 순간 — 12개 풀에서 결정론적으로 3개를 뽑는다.
+  // 이번 생에서 전생이 스치는 순간 — 눈·코·입 자리마다 하나씩 읽는다.
   const PLF_SIGNS = [
     '처음 간 골목인데 모퉁이를 돌기 전에 무엇이 있을지 먼저 떠오를 때',
     '처음 만난 사람인데 첫마디부터 존댓말이 어색하게 느껴질 때',
@@ -1537,13 +1537,29 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
-  function plfHash(seed) {
-    const text = String(seed || '');
-    let hash = 0;
-    for (let i = 0; i < text.length; i += 1) {
-      hash = ((hash << 5) - hash + text.charCodeAt(i)) | 0;
-    }
-    return Math.abs(hash);
+  // ── 얼굴을 재는 자 ──
+  // 서사·징후·게이지는 모두 잰 값에서 나온다. 이름이나 수치를 섞은 해시로 고르지 않는다.
+  // [가운데 값, 가운데에서 사분위까지의 폭] — 실제 얼굴 157개를 엔진이 잰 값에서 뽑았다(npm run physio:measure).
+  const PLF_RULER = {
+    faceRatio: [0.829, 0.040], eyeRatio: [2.583, 0.16], eyeSlant: [-0.5, 1.74], eyeDistRatio: [1.10, 0.062],
+    noseRatio: [1.223, 0.108], noseWidthRatio: [0.93, 0.06], mouthRatio: [1.359, 0.10], mouthCurve: [0.0031, 0.0048],
+    browSlant: [0.15, 0.29], browArch: [1.61, 0.27], browEyeGap: [1.57, 0.44]
+  };
+
+  /** 보통 얼굴을 0.5 로 두고, 그 부위가 얼마나 작거나 큰지를 0~1 사이 눈금으로 옮긴다. 재지 못한 부위는 가운데다. */
+  function plfGauge(features, key) {
+    const raw = features ? features[key] : null;
+    const value = raw == null ? NaN : Number(raw);
+    if (!Number.isFinite(value)) return 0.5;
+    return 0.5 + Math.atan((value - PLF_RULER[key][0]) / PLF_RULER[key][1]) / Math.PI;
+  }
+
+  /** 앞 부위로 큰 칸을, 뒤 부위로 그 안의 자리를 짚는다. */
+  function plfReadFrom(list, features, first, second) {
+    const steps = Math.max(1, Math.round(Math.sqrt(list.length)));
+    const major = Math.min(steps - 1, Math.floor(plfGauge(features, first) * steps));
+    const at = (major + plfGauge(features, second)) / steps;
+    return list[Math.min(list.length - 1, Math.floor(at * list.length))];
   }
 
   function plfWaitFrame() {
@@ -1741,7 +1757,7 @@
     '  .plf-story__record,.plf-story__clues{margin-left:44px;margin-right:44px;}.plf-story__figure{margin-left:0;margin-right:0;}}',
 
     // 기존 전생 카드 스타일은 궁합 결과에서도 사용하므로 유지한다.
-    '.plf-card{position:relative;margin:18px 0 0;perspective:1400px;}',
+    '.plf-card{position:relative;margin:18px 0 0;perspective:1400px;word-break:keep-all;}',
     '.plf-card__inner{position:relative;border:1px solid var(--plf-border-strong);border-radius:22px;padding:26px 22px 24px;',
     '  background:linear-gradient(165deg,rgba(38,30,74,.94) 0%,rgba(16,12,36,.96) 100%);box-shadow:var(--plf-glow);',
     '  transform-origin:center;}',
@@ -1753,7 +1769,7 @@
     '  font-size:.88rem;line-height:1.7;color:var(--plf-muted);}',
 
     // 게이지
-    '.plf-gauges{display:grid;gap:12px;margin:16px 0 0;}',
+    '.plf-gauges{display:grid;gap:12px;margin:16px 0 0;word-break:keep-all;}',
     '@media (min-width:520px){.plf-gauges{grid-template-columns:1fr 1fr;}}',
     '.plf-gauge{border:1px solid var(--plf-border);border-radius:14px;padding:13px 15px;background:var(--plf-surface);}',
     '.plf-gauge__head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;}',
@@ -1761,13 +1777,20 @@
     '.plf-gauge__value{font-size:.95rem;font-weight:800;color:var(--plf-gold);font-variant-numeric:tabular-nums;}',
     '.plf-gauge__track{margin:9px 0 0;height:6px;border-radius:999px;background:rgba(196,181,253,.18);overflow:hidden;}',
     '.plf-gauge__fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--plf-accent-soft),var(--plf-gold));}',
+    '.plf-practice{margin:18px 0 0;padding:18px 16px;border:1px solid var(--plf-border);border-radius:16px;background:var(--plf-surface);}',
+    '.plf-practice__title{margin:0 0 8px;font-size:1rem;font-weight:800;color:var(--plf-gold);}',
+    '.plf-practice__title:not(:first-child){margin-top:20px;}',
+    '.plf-practice table{display:table;width:100%;border-collapse:collapse;font-size:.84rem;line-height:1.7;}',
+    '.plf-practice th,.plf-practice td{padding:10px 4px;border-bottom:1px solid var(--plf-border);text-align:left;vertical-align:top;word-break:keep-all;}',
+    '.plf-practice th{width:86px;color:var(--plf-accent);font-weight:700;white-space:nowrap;}',
+    '.plf-practice small{display:block;margin-top:2px;font-size:.76rem;font-weight:400;color:var(--plf-muted);white-space:normal;}',
     '.plf-gauge__note{margin:8px 0 0;font-size:.79rem;line-height:1.62;color:var(--plf-muted);}',
 
     // ── 장면(scene) — 2차 개편의 핵심. 리포트가 아니라 영화다 ──
     // 예전의 도시에 슬랩 / 칩 네비 / <details> 아코디언은 전부 걷어냈다.
     // 한 장면이 한 화면을 차지하고, 스크롤로 하나씩 열린다.
     ".plf-scenes{margin:6px 0 0;}",
-    ".plf-scene{padding:clamp(38px,9vw,64px) 0 0;}",
+    ".plf-scene{padding:clamp(38px,9vw,64px) 0 0;word-break:keep-all;}",
     ".plf-scene:first-child{padding-top:clamp(24px,6vw,40px);}",
     ".plf-scene__no{display:flex;align-items:center;gap:10px;margin:0;flex-wrap:wrap;}",
     ".plf-scene__no-num{font-family:var(--font-serif,var(--font-display,serif));font-size:.7rem;font-weight:700;",
@@ -2401,12 +2424,11 @@
    *   지금은 top3 를 그대로 세 슬롯에 배치하고 슬롯마다 다른 문장(origin/beside/shadow)을 쓴다.
    *
    *   top3 는 관상 → 전생 핸드오프(firstAnalysisResult)와 직접 업로드 경로 모두에서 온다.
-   *   외부 진입점이 부분 시드만 주는 경우에만 얼굴 해시 폴백을 탄다 — 이때도 결정론적이라
-   *   같은 얼굴 + 같은 동물이면 언제나 같은 무리가 나온다.
+   *   외부 진입점이 부분 시드만 주면 곁령은 눈매, 그림자령은 입매로 짚는다.
    *
    *   top3 의 pct 는 순서 결정에만 쓰고 화면에는 찍지 않는다(확률 표기 금지 계약).
    */
-  function plfPickGuardians(result, faceSeed) {
+  function plfPickGuardians(result, features) {
     const ids = Object.keys(PLF_GUARDIANS);
     const mainId = plfAnimalId(result);
     const picked = [];
@@ -2421,10 +2443,12 @@
       push(entry && entry.animal && entry.animal.id);
     });
 
-    // 부분 시드라 top3 가 없으면 얼굴 해시로 채운다. 이미 뽑힌 것과 겹치면 한 칸씩 민다.
+    // 부분 시드라 top3 가 없으면 잰 값으로 채운다. 이미 선 령과 겹치면 한 칸씩 민다.
     ['companion', 'shadow'].forEach(function (slot) {
       if (picked.length > (slot === 'companion' ? 1 : 2)) return;
-      let index = plfHash(faceSeed + ':' + slot) % ids.length;
+      let index = ids.indexOf(slot === 'companion'
+        ? plfReadFrom(ids, features, 'eyeSlant', 'eyeRatio')
+        : plfReadFrom(ids, features, 'mouthRatio', 'browSlant'));
       let guard = 0;
       while (picked.indexOf(ids[index]) >= 0 && guard < ids.length) {
         index = (index + 1) % ids.length;
@@ -2447,41 +2471,10 @@
   }
 
   // ── 측정값 재중심화 ─────────────────────────────────────────
-  // 🔴 이 함수가 전생 신분 편중(도장의 장인 62.5%)의 해법이다.
-  //
-  // 얼굴형 분류기(AnalysisEngine.classifyFaceShape)와 삼정 우세 판정은 둘 다 "절대값이 얼마인가"를
-  // 임계값으로 묻는데, 실제 MediaPipe 측정값은 그 임계값이 전제한 대역에 있지 않다.
-  //   · 하정(코끝→턱끝)이 체계적으로 가장 길다 → 삼정 생 argmax 가 사실상 항상 'lower'
-  //   · 그래서 chinLength(= samjung.lower 와 문자 그대로 같은 식)가 거의 항상 0.36 을 넘고,
-  //     분류기가 그 하나의 숫자를 chin·sj.lower 로 두 번 세어 square 에만 +45 를 준다
-  // 실사진 대역 스윕에서 얼굴형 square 100% · 삼정 lower 100% 로 붕괴했고,
-  // 전생 신분 60종 중 4종만 도달했다(도장의 장인 = square:lower:3).
-  //
-  // 여기서는 축의 '순서'(누가 더 긴가)는 그대로 두고 '중심'만 분류기가 기대하는 대역으로 옮긴다.
-  // 그러면 판정이 "절대적으로 긴가"가 아니라 "제 또래 대비 유독 긴가"가 된다.
-  // 기준값은 실사진 측정으로 갱신할 수 있게 여기 한 곳에만 둔다(npm run physio:measure).
-  const PLF_MEASURED_CENTER = { faceRatio: 0.850, upper: 0.310, middle: 0.290, lower: 0.400 };
-  const PLF_CLASSIFIER_CENTER = { faceRatio: 0.825, third: 1 / 3 };
-
+  // 얼굴형과 삼정은 "보통 얼굴보다 어디가 긴가"로 판정한다. 기준값과 이유는 엔진의 centerFaceProportions 한 곳에 있고,
+  // 전생 궁합의 얼굴 오행도 같은 값을 쓴다 — 한 화면에서 신분과 궁합이 다른 얼굴형을 말하지 않는다.
   function plfRecenteredFeatures(features) {
-    const src = features || {};
-    const samjung = src.samjung || { upper: 0.333, middle: 0.333, lower: 0.334 };
-    const shift = function (key) {
-      const v = Number(samjung[key]);
-      if (!isFinite(v)) return PLF_CLASSIFIER_CENTER.third;
-      return PLF_CLASSIFIER_CENTER.third + (v - PLF_MEASURED_CENTER[key]);
-    };
-    // 편차를 그대로 더하므로 합은 1 로 유지된다(Σ기준 = Σ목표 = 1).
-    const recentered = { upper: shift('upper'), middle: shift('middle'), lower: shift('lower') };
-    const faceRatio = Number(src.faceRatio);
-    return Object.assign({}, src, {
-      faceRatio: isFinite(faceRatio)
-        ? PLF_CLASSIFIER_CENTER.faceRatio + (faceRatio - PLF_MEASURED_CENTER.faceRatio)
-        : PLF_CLASSIFIER_CENTER.faceRatio,
-      // chinLength 는 엔진에서 samjung.lower 와 같은 식이므로 함께 옮긴다.
-      chinLength: recentered.lower,
-      samjung: recentered
-    });
+    return window.faceAnalysisEngine.centerFaceProportions(features);
   }
 
   function plfDominantThird(features) {
@@ -2493,7 +2486,7 @@
 
   // ── 축 선택 ─────────────────────────────────────────────────
   // 임계값은 AnalysisEngine 이 이미 쓰는 값을 그대로 따른다. 수치가 없는 경우(부분 시드 등)에는
-  // 중립 구간으로 떨어지게 두고, 신분 레인만 해시로 보정해 한 칸에 몰리지 않게 한다.
+  // 중립 구간으로 떨어지게 둔다.
 
   /** ① 첫인상 = 눈꼬리(3) × 입꼬리(3) × 눈썹(2) = 18 */
   function plfFirstImpressionKey(features) {
@@ -2513,8 +2506,7 @@
    * ② 신분 레인 = 코 너비 · 입 크기 · 귀 길이의 합산 구간(0~4).
    * 세 수치가 전부 평범대면 0, 전부 큰 쪽이면 4가 된다. 유형 분류(레어도)가 여기에 연동된다 —
    * 흔한 수치대일수록 흔한 유형, 극단일수록 희귀한 유형이 나온다(난수가 아니다).
-   * 수치가 하나도 없으면 얼굴형·삼정만으로는 레인이 항상 0이 되어 신분 12종만 나오므로,
-   * 그 경우에만 해시로 흩는다.
+   * 수치가 하나도 없으면 가운데 레인(2)으로 읽는다.
    */
   // 신분 레인 0~4 = 코 너비 · 입 크기 · 미간 넓이의 합산 구간.
   //
@@ -2538,7 +2530,7 @@
     return 2;
   }
 
-  function plfRoleLane(features, seed) {
+  function plfRoleLane(features) {
     const nose = Number(features && features.noseWidthRatio);
     const mouth = Number(features && features.mouthRatio);
     const eyeDist = Number(features && features.eyeDistRatio);
@@ -2547,7 +2539,7 @@
     if (Number.isFinite(nose)) { score += plfLaneBucket(nose, PLF_LANE_CUTS.nose); known += 1; }
     if (Number.isFinite(mouth)) { score += plfLaneBucket(mouth, PLF_LANE_CUTS.mouth); known += 1; }
     if (Number.isFinite(eyeDist)) { score += plfLaneBucket(eyeDist, PLF_LANE_CUTS.eyeDist); known += 1; }
-    if (known === 0) return plfHash(seed + ':lane') % 5;
+    if (known === 0) return 2;
     // 0~6 스케일로 환산한 뒤 폭이 같은 다섯 칸으로 자른다.
     // 예전 경계는 0.5 / 2 / 1 / 2 / 0.5 폭이라 레인 3 이 두 점수를 흡수하고 0·4 는 굶었다.
     const normalized = (score / known) * 3;
@@ -2562,29 +2554,17 @@
     return String(shapeType || 'round') + ':' + String(dominant || 'middle') + ':' + String(lane);
   }
 
-  /** ④ 사건 = 미간·입술·귀 수치를 섞은 해시. 신분과 독립적으로 뽑힌다. */
-  function plfPickEvent(features, seed) {
-    const parts = ['eyeDistRatio', 'lipThickness', 'earRatio', 'eyeRatio'].map(function (key) {
-      const value = Number(features && features[key]);
-      return Number.isFinite(value) ? Math.round(value * 1000) : 'x';
-    });
-    return PLF_EVENTS[plfHash(seed + ':event:' + parts.join('-')) % PLF_EVENTS.length];
+  /** ④ 사건 = 인당(미간)의 너비로 큰 갈래를, 입꼬리의 방향으로 그 안의 사건을 짚는다. */
+  function plfPickEvent(features) {
+    return plfReadFrom(PLF_EVENTS, features, 'eyeDistRatio', 'mouthCurve');
   }
 
-  function plfPickSigns(seed) {
-    const picked = [];
-    let cursor = plfHash(seed);
-    for (let i = 0; i < 3; i += 1) {
-      let index = cursor % PLF_SIGNS.length;
-      let guard = 0;
-      while (picked.indexOf(PLF_SIGNS[index]) >= 0 && guard < PLF_SIGNS.length) {
-        index = (index + 1) % PLF_SIGNS.length;
-        guard += 1;
-      }
-      picked.push(PLF_SIGNS[index]);
-      cursor = plfHash(seed + ':' + i + ':' + index);
-    }
-    return picked;
+  /** 징후 셋 = 눈매·코·입매 자리마다 하나씩. */
+  function plfPickSigns(features) {
+    const span = PLF_SIGNS.length / 3;
+    return ['eyeSlant', 'noseWidthRatio', 'mouthRatio'].map(function (key, index) {
+      return PLF_SIGNS[index * span + Math.min(span - 1, Math.floor(plfGauge(features, key) * span))];
+    });
   }
 
   /**
@@ -2617,7 +2597,10 @@
     };
   }
 
-  function plfTalismanFor(element, seed) {
+  // 하도(河圖)의 수 — 수 1·6, 화 2·7, 목 3·8, 금 4·9, 토 5·10. 앞은 낳는 수, 뒤는 이루는 수다.
+  const PLF_HETU = { 水: [1, 6], 火: [2, 7], 木: [3, 8], 金: [4, 9], 土: [5, 10] };
+
+  function plfTalismanFor(element, dominant) {
     const key = String(element || '').charAt(0);
     const base = PLF_TALISMAN[key] || PLF_TALISMAN['土'];
     return {
@@ -2627,7 +2610,8 @@
       hour: base.hour,
       item: base.item,
       ritual: base.ritual,
-      number: (plfHash(seed + ':num') % 9) + 1
+      // 상정이 긴 얼굴은 여는 사람이라 낳는 수를, 중정·하정이 긴 얼굴은 맺는 사람이라 이루는 수를 쓴다.
+      number: (PLF_HETU[key] || PLF_HETU['土'])[dominant === 'upper' ? 0 : 1]
     };
   }
 
@@ -2652,42 +2636,38 @@
     const shape = engine.classifyFaceShape(shapeFeatures);
     const dominant = plfDominantThird(shapeFeatures);
 
-    // 얼굴 기하만으로 만든 시드. 동물은 들어가지 않는다.
-    const faceSeed = shape.type + ':' + dominant + ':' +
-      Math.round(Number(features.faceRatio || 0) * 1000) + ':' +
-      Math.round(Number(features.chinLength || 0) * 1000);
-
-    const lane = plfRoleLane(features, faceSeed);
+    const lane = plfRoleLane(features);
     const role = PLF_ROLES[plfRoleKey(shape.type, dominant, lane)] || PLF_ROLE_FALLBACK;
     const worldByShape = PLF_WORLDS[shape.type] || PLF_WORLDS.round;
     const world = worldByShape[dominant] || worldByShape.middle;
     const firstKey = plfFirstImpressionKey(features);
     const first = PLF_FIRST_IMPRESSIONS[firstKey] || PLF_FIRST_IMPRESSION_FALLBACK;
-    const event = plfPickEvent(features, faceSeed);
+    const event = plfPickEvent(features);
     const evidence = plfBuildEvidence(features, shape, dominant, lane, firstKey);
 
     // 동물이 쓰이는 유일한 자리. 주령·곁령·그림자령 3령을 한 번에 뽑는다.
     const animalId = plfAnimalId(result);
     const animalName = String((result && result.primaryAnimal) || '관상');
-    const pack = plfPickGuardians(result, faceSeed);
+    const pack = plfPickGuardians(result, features);
     const guardian = pack.main;
 
     const tier = PLF_TIERS[role.tier] || PLF_TIERS.RARE;
-    // 게이지·부적·징후는 얼굴과 수호령을 함께 섞어 같은 얼굴이라도 미세하게 갈라지게 둔다.
-    const mixSeed = faceSeed + ':' + animalId;
-
-    // 공통 서사 레이어. 신분과 독립인 축의 해시로 뽑아, 같은 신분이 나와도 글이 갈리게 한다.
-    const measured = function (key) {
-      const value = Number(features && features[key]);
-      return Number.isFinite(value) ? Math.round(value * 1000) : 'x';
-    };
-    const omen = PLF_OMENS[plfHash(faceSeed + ':omen:' + measured('browArch') + '-' + measured('eyeSlant')) % PLF_OMENS.length];
-    const bond = PLF_BONDS[plfHash(animalId + ':' + String(guardian.axis || '') + ':bond:' + measured('eyeDistRatio') + '-' + measured('mouthRatio')) % PLF_BONDS.length];
-    const relic = PLF_RELICS[plfHash(event.title + ':relic:' + measured('noseWidthRatio') + '-' + measured('lipThickness')) % PLF_RELICS.length];
-    const season = PLF_SEASONS[plfHash(firstKey + ':season:' + measured('faceLength') + '-' + measured('faceRatio')) % PLF_SEASONS.length];
-    const unfinished = PLF_UNFINISHED[plfHash(lane + ':unfinished:' + measured('mouthRatio') + '-' + measured('mouthCurve')) % PLF_UNFINISHED.length];
-    const recurrence = PLF_RECURRENCES[plfHash(String(guardian.axis || '') + ':again:' + measured('eyeRatio') + '-' + measured('eyeSlant')) % PLF_RECURRENCES.length];
-    const reputation = PLF_REPUTATIONS[plfHash(shape.type + ':called:' + measured('noseRatio') + '-' + measured('browEyeGap')) % PLF_REPUTATIONS.length];
+    // 공통 서사 레이어. 신분과 다른 부위를 읽으므로 같은 신분이 나와도 글이 갈린다.
+    const omen = plfReadFrom(PLF_OMENS, features, 'browArch', 'eyeSlant');           // 눈썹과 눈매 = 먼저 알아채는 자리
+    const bond = plfReadFrom(PLF_BONDS, features, 'mouthRatio', 'eyeDistRatio');     // 입과 인당 = 사람을 들이는 자리
+    const relic = plfReadFrom(PLF_RELICS, features, 'noseWidthRatio', 'noseRatio');  // 코 = 손에 쥔 것을 지키는 자리
+    const season = plfReadFrom(PLF_SEASONS, features, 'faceRatio', 'browEyeGap');    // 얼굴의 너비 = 머물던 땅
+    const unfinished = plfReadFrom(PLF_UNFINISHED, features, 'mouthCurve', 'mouthRatio'); // 입매 = 삼킨 말
+    const recurrence = plfReadFrom(PLF_RECURRENCES, features, 'eyeRatio', 'eyeSlant');    // 눈 = 다시 알아보는 자리
+    const reputation = plfReadFrom(PLF_REPUTATIONS, features, 'noseRatio', 'browSlant');  // 콧대와 눈썹 = 남에게 비친 모습
+    // 보통 얼굴에서 얼마나 멀리 있는가. 또렷한 이목구비일수록 전생의 자국도 짙다.
+    const rulerKeys = Object.keys(PLF_RULER).filter(function (key) { return features[key] != null && Number.isFinite(Number(features[key])); });
+    const vividness = rulerKeys.length
+      ? rulerKeys.reduce(function (sum, key) { return sum + Math.abs(plfGauge(features, key) - 0.5) * 2; }, 0) / rulerKeys.length
+      : 0.5;
+    // 삼정이 고를수록 전생의 몫과 지금의 몫이 맞물린다.
+    const thirds = shapeFeatures.samjung;
+    const unevenness = ['upper', 'middle', 'lower'].reduce(function (sum, key) { return sum + Math.abs(Number(thirds[key]) - 1 / 3); }, 0);
 
     return {
       // ① 첫인상
@@ -2745,11 +2725,11 @@
       faceSeal: seedReading.faceSeal,
       evidence: evidence,     // ⑦ 관상 근거 — 장면마다 하나씩 붙는 각주
 
-      keywords: plfKeywords(role, event, guardian),
-      signs: plfPickSigns(mixSeed),
-      talisman: plfTalismanFor(shape.element, mixSeed),
-      memory: 46 + (plfHash(mixSeed + ':memory') % 50),   // 46~95
-      progress: 38 + (plfHash(mixSeed + ':progress') % 52) // 38~89
+      keywords: plfKeywords(event, guardian),
+      signs: plfPickSigns(features),
+      talisman: plfTalismanFor(shape.element, dominant),
+      memory: Math.round(44 + vividness * 52),                          // 44~96
+      progress: Math.round(Math.max(38, 94 - unevenness * 260))         // 38~94
     };
   }
 
@@ -2790,10 +2770,9 @@
       return { beginning: 'pastlife', choice: 'core', return: 'threshold', source: 'existing-symbolic' };
     }
 
-    // 사건명이 비어 있거나 새 역할이 추가되어도 같은 컷만 반복되지 않게 한다.
-    const fallbackKeys = ['choice', 'adjust', 'emotion', 'longterm', 'core'];
-    const fallbackIndex = plfHash(roleName + ':' + eventTitle) % fallbackKeys.length;
-    return { beginning: 'pastlife', choice: fallbackKeys[fallbackIndex], return: 'threshold', source: 'existing-symbolic' };
+    // 사건 이름으로 정서를 가리지 못하면 긴 삼정이 가리키는 자리의 컷을 쓴다.
+    const fallbackKey = { upper: 'longterm', middle: 'emotion', lower: 'choice' }[reading && reading.dominantThird] || 'core';
+    return { beginning: 'pastlife', choice: fallbackKey, return: 'threshold', source: 'existing-symbolic' };
   }
 
   /** 기존 결정론적 리딩을 3장 웹툰 표시 DTO로 정규화한다. 원본은 legacyReading에 그대로 둔다. */
@@ -2839,7 +2818,7 @@
         },
         {
           id: 'return', sceneType: 'resolution', sceneTitle: '남겨진 기억이 가리키는 곳', assetKey: assetPlan.return, clueIds: ['role', 'event'],
-          narration: [plfStoryText(reading.roleEnd, '', 260), plfStoryText(reading.unfinishedWhy, '', 300), '그 흔적은 운명을 확정하는 답이 아니라, 지금 다른 선택을 해 볼 수 있다는 작은 단서에 가깝습니다.']
+          narration: [plfStoryText(reading.roleEnd, '', 260), plfStoryText(reading.unfinishedWhy, '', 300), '그때 못다 한 일이 이번 생의 첫 과제로 당신 앞에 다시 놓였습니다.']
         }
       ],
       finalMemory: {
@@ -2864,16 +2843,14 @@
    * 카드에 이미 신분의 기질(성향)과 수호령 이름이 찍히므로, 태그는 카드에 없는 정보만 담는다.
    * 사건 제목은 붙여 쓰면 그 자체로 궁금증을 부르는 태그가 된다(#끝까지전하지못한편지).
    */
-  function plfKeywords(role, event, guardian) {
+  function plfKeywords(event, guardian) {
     const guardianTraits = (guardian && guardian.traits) || [];
-    const cursor = plfHash(String(role && role.name) + '|' + String(event && event.title));
     const picked = [];
     const push = function (word) {
       const tag = String(word || '').replace(/\s+/g, '');
       if (tag && picked.indexOf(tag) < 0) picked.push(tag);
     };
     push(event && event.title);
-    push(guardianTraits[cursor % Math.max(1, guardianTraits.length)]);
     guardianTraits.forEach(function (word) {
       if (picked.length < 3) push(word);
     });
@@ -3030,7 +3007,6 @@
         return '<div class="plf-story__clue"><strong>' + plfEscape(clue.label) + ' → ' + plfEscape(clue.observation) +
           '</strong><p>' + plfEscape(clue.symbolicMeaning) + '</p></div>';
       }).join(''),
-      '  <div class="plf-story__clue"><p>얼굴만으로 실제 성격이나 전생을 확인할 수는 없습니다. 관상학의 상징을 이야기로 풀어낸 결과입니다.</p></div>',
       '</aside>'
     ].join('');
   }
@@ -3069,9 +3045,9 @@
       '  </details>',
       '  <div class="plf-gauges">',
       plfGaugeHtml('기억이 떠오르는 강도', reading.memory,
-        reading.memory >= 78 ? '기시감이 비교적 자주 떠오르는 상징으로 읽힙니다.' : '특정 순간에만 단서가 떠오르는 상징으로 읽힙니다.'),
+        reading.memory >= 68 ? '이목구비가 또렷해 전생의 자국도 짙습니다. 처음 간 곳이 낯익은 순간이 잦습니다.' : '이목구비가 고르게 자리 잡아 기억이 깊이 가라앉아 있습니다. 조용한 밤에 한 장면씩 떠오릅니다.'),
       plfGaugeHtml('현재와 닿는 정도', reading.progress,
-        reading.progress >= 70 ? '이미 익숙한 행동 안에서 이 패턴을 알아차리고 있습니다.' : '아직 이름 붙이지 않은 선택 습관이 남아 있습니다.'),
+        reading.progress >= 79 ? '이마에서 턱까지 세 자리가 고르게 이어져, 그 생의 습관이 지금의 하루와 맞물려 있습니다.' : '세 자리 가운데 한 곳이 유독 깁니다. 그 생의 몫이 한쪽에 몰려 남아 있습니다.'),
       '  </div>',
       plfDeeperHtml(),
       '</div>'
@@ -3421,6 +3397,19 @@
     });
   }
 
+  /** 앞말의 받침에 맞춰 조사를 고른다. 닫는 괄호는 건너뛴다. */
+  function plfJosa(word, closed, open) {
+    const code = String(word || '').replace(/[^가-힣]+$/, '').slice(-1).charCodeAt(0) - 0xac00;
+    return code >= 0 && code % 28 ? closed : open;
+  }
+
+  /** 신분·사건 문장은 '당신'에게 하는 말로 적혀 있다. 상대의 전생을 말할 때는 '상대'로 바꿔 부른다. */
+  function plfAboutPartner(text) {
+    return String(text || '').replace(/당신(은|이|을)?/g, function (_, josa) {
+      return '상대' + ({ 은: '는', 이: '가', 을: '를' }[josa] || '');
+    });
+  }
+
   /**
    * 두 사람의 전생 신분·사건·수호령을 겹쳐 관계 서사를 만든다.
    *
@@ -3439,21 +3428,20 @@
         label: '전생에서 두 사람은',
         lead: me.roleName + ' × ' + you.roleName,
         body: plfParagraphsHtml([
-          '전생의 당신은 ' + me.roleName + '이었고, 상대는 ' + you.roleName + '이었습니다.',
+          '전생의 당신은 ' + me.roleName + plfJosa(me.roleName, '이었고', '였고') + ', 상대는 ' + you.roleName + plfJosa(you.roleName, '이었습니다', '였습니다') + '.',
           sameRole
             ? '두 사람은 같은 자리에 있었습니다. 같은 것을 보고 같은 방식으로 판단했기 때문에, 편안한 만큼 부딪히면 물러설 곳도 없었습니다.'
             : shared
-              ? '서로 다른 자리에 있었지만 ‘' + shared + '’이라는 기질을 함께 가지고 있었습니다. 그래서 처음부터 말이 통했고, 같은 지점에서 나란히 고집을 부렸습니다.'
+              ? '서로 다른 자리에 있었지만 ‘' + shared + '’' + plfJosa(shared, '이라는', '라는') + ' 기질을 함께 가지고 있었습니다. 그래서 처음부터 말이 통했고, 같은 지점에서 나란히 고집을 부렸습니다.'
               : '겹치는 것이 거의 없는 자리였습니다. 그래서 서로가 갖지 못한 것을 상대에게서 먼저 보았습니다.',
-          compat.summary
         ])
       },
       {
         label: '두 사람이 함께 있던 시대',
-        lead: me.shapeName + ' 와 ' + you.shapeName,
+        lead: me.shapeName + ' × ' + you.shapeName,
         body: plfParagraphsHtml([
           '당신이 있던 자리는 이런 곳이었습니다. ' + me.world.place,
-          '상대가 있던 자리는 이런 곳이었습니다. ' + you.world.place,
+          '상대가 있던 자리는 이런 곳이었습니다. ' + plfAboutPartner(you.world.place),
           me.world.era === you.world.era
             ? '두 사람은 같은 종류의 자리에 있었습니다. 그래서 상대의 하루가 어땠을지 설명 없이도 그려집니다 — 좋을 때는 그게 편안함이고, 나쁠 때는 그게 답답함입니다.'
             : '서로 다른 자리였습니다. 한 사람이 아는 세계를 다른 사람은 몰랐고, 그래서 이번 생에도 서로에게 새로 알려줄 것이 남아 있습니다.'
@@ -3461,14 +3449,14 @@
       },
       {
         label: '두 사건이 겹친 지점',
-        lead: '「' + me.eventTitle + '」 와 「' + you.eventTitle + '」',
+        lead: '「' + me.eventTitle + '」 × 「' + you.eventTitle + '」',
         body: plfParagraphsHtml([
           '당신에게 남은 사건은 「' + me.eventTitle + '」이고, 상대에게 남은 사건은 「' + you.eventTitle + '」입니다.',
           '그 일 뒤에 당신은 이렇게 지냈습니다. ' + me.eventAftermath,
-          '상대는 이렇게 지냈습니다. ' + you.eventAftermath,
+          '상대는 이렇게 지냈습니다. ' + plfAboutPartner(you.eventAftermath),
           me.eventTitle === you.eventTitle
             ? '두 사람은 같은 종류의 일을 겪었습니다. 그래서 설명하지 않아도 알아듣는 부분이 있고, 동시에 같은 상처를 서로에게서 다시 확인하게 됩니다.'
-            : '서로 다른 사건이지만 남긴 자국은 한 지점에서 만납니다. ' + me.eventEcho + ' 그리고 상대는 ' + you.eventEcho
+            : '서로 다른 사건이지만 남긴 자국은 한 지점에서 만납니다. 당신은 지금도 이렇습니다. ' + me.eventEcho + ' 상대는 이렇습니다. ' + plfAboutPartner(you.eventEcho)
         ])
       },
       {
@@ -3476,8 +3464,8 @@
         lead: '두 사람의 마지막',
         body: plfParagraphsHtml([
           '당신의 마지막은 이랬습니다 — ' + me.roleEnd,
-          '상대의 마지막은 이랬습니다 — ' + you.roleEnd,
-          '사람들은 두 사람을 각각 이렇게 기억했습니다. 「' + me.roleEpitaph + '」 그리고 「' + you.roleEpitaph + '」',
+          '상대의 마지막은 이랬습니다 — ' + plfAboutPartner(you.roleEnd),
+          '사람들은 두 사람을 각각 이렇게 기억했습니다. 「' + me.roleEpitaph + '」 그리고 「' + plfAboutPartner(you.roleEpitaph) + '」',
           me.roleEpitaph === you.roleEpitaph
             ? '같은 문장으로 기억된 두 사람입니다. 이런 짝은 서로를 너무 잘 알아서, 위로가 필요한 순간에 오히려 말을 아끼게 됩니다.'
             : '두 문장은 서로를 채웁니다. 한 사람이 못 한 것을 다른 사람이 했고, 그래서 이번 생에 할 이야기가 남았습니다.'
@@ -3502,8 +3490,8 @@
         lead: compat.relationType,
         body: plfParagraphsHtml([
           '전생의 당신은 이런 사람이었습니다 — ' + me.roleEcho,
-          '상대는 이런 사람이었습니다 — ' + you.roleEcho,
-          '두 사람이 다시 만난 것은 그 두 습관이 서로에게 답이 될 수 있기 때문입니다.'
+          '상대는 이런 사람이었습니다 — ' + plfAboutPartner(you.roleEcho),
+          '두 사람이 다시 만난 것은 그 두 습관이 서로에게 답이 되기 때문입니다.'
         ])
       },
       {
@@ -3533,7 +3521,41 @@
     if (nameOf(mine.beside) === nameOf(theirs.beside)) {
       return '두 무리가 같은 령을 곁에 두고 있습니다. 앞에 선 기질은 다른데 채우는 방식이 같아서, 큰 갈등 없이 오래 가는 짝입니다. 대신 둘 다 부족한 자리가 똑같이 비어 있습니다.';
     }
+    if (nameOf(mine.shadow) === nameOf(theirs.shadow)) {
+      return '두 무리가 같은 그림자를 데리고 있습니다. 앞에 선 힘은 달라도 지치는 순간이 같아서, 한 사람이 무너질 때 다른 사람도 함께 흔들립니다. 힘든 날에 먼저 쉬자고 말하는 사람을 정해 두면 도움이 됩니다.';
+    }
+    if ([nameOf(mine.beside), nameOf(mine.shadow)].indexOf(nameOf(theirs.main)) >= 0 || [nameOf(theirs.beside), nameOf(theirs.shadow)].indexOf(nameOf(mine.main)) >= 0) {
+      return '한 사람의 앞에 선 령이 다른 사람의 곁을 지키고 있습니다. 한쪽이 나서면 다른 쪽이 자연스럽게 받쳐 줍니다. 늘 같은 사람만 나서면 지치니, 나설 차례를 번갈아 맡으면 도움이 됩니다.';
+    }
+    if (nameOf(mine.beside) === nameOf(theirs.shadow) || nameOf(mine.shadow) === nameOf(theirs.beside)) {
+      return '한 사람이 곁에 두고 기대는 령이 다른 사람에게는 길들이지 못한 그림자입니다. 한쪽에게 편한 방식이 다른 쪽에게는 버겁게 느껴집니다. 어떤 도움이 편한지 먼저 물어보면 도움이 됩니다.';
+    }
     return '여섯 마리가 한 자리에 모였는데 겹치는 령이 하나도 없습니다. 처음에는 서로를 이해하는 데 시간이 걸리고, 그 시간을 넘기고 나면 서로가 갖지 못한 것을 가장 정확히 채워줍니다.';
+  }
+
+  /** 점수가 움직인 얼굴 자리와 앞으로 할 일. */
+  function plfCompatPracticeHtml(compat) {
+    const sign = function (point) { return (point > 0 ? '+' : '') + point; };
+    return [
+      '<section class="plf-practice">',
+      '  <h3 class="plf-practice__title">두 얼굴이 정한 점수</h3>',
+      '  <table><tbody>',
+      (compat.metrics || []).map(function (metric) {
+        return '<tr><th scope="row">' + plfEscape(metric.label) +
+          (metric.label === '업장 부채' ? '<small>낮을수록 가볍습니다</small>' : '') + '</th><td>기본 ' + Number(metric.base) + '점<br>' +
+          (metric.reasons || []).map(function (row) {
+            return plfEscape(row[0]) + ' ' + sign(row[1]) + '점';
+          }).join('<br>') + '</td></tr>';
+      }).join(''),
+      '  </tbody></table>',
+      '  <h3 class="plf-practice__title">석 달 동안 할 일</h3>',
+      '  <table><tbody>',
+      (compat.practice || []).map(function (row) {
+        return '<tr><th scope="row">' + plfEscape(row.period) + '</th><td>' + plfEscape(row.action) + '<small>' + plfEscape(row.why) + '에서 읽은 일</small></td></tr>';
+      }).join(''),
+      '  </tbody></table>',
+      '</section>'
+    ].join('');
   }
 
   function plfRenderCompatResult(compat, me, you) {
@@ -3545,7 +3567,7 @@
       '  <div class="plf-card__inner">',
       '    <p class="plf-card__eyebrow">전생 인연 궁합</p>',
       '    <h2 class="plf-card__title">' + plfEscape(bondTitle) + '</h2>',
-      '    <p class="plf-card__era">' + plfEscape('「' + me.guardians.pack.title + '」와 「' + you.guardians.pack.title + '」가 만난 인연') + '</p>',
+      '    <p class="plf-card__era">' + plfEscape('「' + me.guardians.pack.title + '」' + plfJosa(me.guardians.pack.title, '과', '와') + ' 「' + you.guardians.pack.title + '」' + plfJosa(you.guardians.pack.title, '이', '가') + ' 만난 인연') + '</p>',
       '    <div class="plf-score">',
       '      <span class="plf-score__num">' + Number(compat.score || 0) + '</span>',
       '      <span class="plf-score__grade">' + plfEscape(compat.grade + ' · ' + compat.relationType) + '</span>',
@@ -3554,14 +3576,15 @@
       '  </div>',
       '</div>',
 
-      // 게이지 5축은 엔진 값 그대로다 — 사용자가 5,000원을 내고 산 수치라 손대지 않는다.
+      // 게이지 5축은 엔진 값 그대로다. 근거는 아래 '두 얼굴이 정한 점수' 표에 있다.
       '<div class="plf-gauges">',
       (compat.metrics || []).map(function (metric) {
         return plfGaugeHtml(metric.label, Number(metric.value || 0), metric.text);
       }).join(''),
       '</div>',
 
-      plfScenesHtml(scenes)
+      plfScenesHtml(scenes),
+      plfCompatPracticeHtml(compat)
     ].join('');
 
     plfEl('plfRevealBody').innerHTML = html;

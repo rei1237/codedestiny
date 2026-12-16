@@ -33,6 +33,8 @@ export type DestinyBiasResultViewModel = {
   userEnergyType: string;
   biasEnergyType: string;
   auraType: string;
+  /** 오라가 최애의 어느 사주에서 왔는지. 옛 저장 기록에는 없다. */
+  auraReason?: string;
   auraMaterial: string;
   destinyGrade: string;
   gradeTitle: string;

@@ -28,7 +28,7 @@ import FortuneScroll from "@/components/fortune/scroll/FortuneScroll";
 import RemedyCaseCards from "@/components/fortune/remedy/RemedyCaseCards";
 import ScrollActions from "@/components/fortune/scroll/ScrollActions";
 import { moodForScore } from "@/app/fortune/[period]/YeoniPortrait";
-import { luckyFor, practiceFor } from "@/lib/fortune/scroll-lucky.mjs";
+import { luckyForCard } from "@/lib/fortune/scroll-lucky.mjs";
 import { yeoniScrollSay } from "@/lib/fortune/yeoni-scroll-say.mjs";
 import type {DailyTarotCard} from "./DailyTarot";
 import dynamic from "next/dynamic";
@@ -78,6 +78,8 @@ interface SystemCard {
   personalized: boolean;
   highlights: string[];
   sections?: DetailSection[];
+  /** 사주 개인 카드의 "보완할 기운"(worker/lib/today-saju-detail.js). 두루마리의 색·숫자가 같은 오행을 쓴다. */
+  remedy?: { element: string; how: string; against?: string; from?: string; hourKnown?: boolean };
 }
 
 interface HubResponse {
@@ -936,7 +938,6 @@ function CardPanel({
   onDetailsOpen,
   tomorrow = false,
   dateKey = "",
-  birthKey = "",
   dateLabel = "",
 }: {
   card: SystemCard | null | undefined;
@@ -947,7 +948,6 @@ function CardPanel({
   onDetailsOpen?: (system: TodaySystem) => void;
   tomorrow?: boolean;
   dateKey?: string;
-  birthKey?: string;
   dateLabel?: string;
 }) {
   const detailsRef = useRef<HTMLDetailsElement | null>(null);
@@ -960,6 +960,7 @@ function CardPanel({
   }
   const loadingCopy = getTodayLoadingCopy(locale);
   const hasSections = Boolean(card.sections?.length);
+  const lucky = locale === "ko" ? luckyForCard(card, { tomorrow }) : null;
   return (
     <div className="space-y-4">
       {locale !== "ko" ? (
@@ -998,8 +999,8 @@ function CardPanel({
             <span className={styles.scrollInvite}>{tomorrow ? SYSTEM_ART[card.system].invitation.replaceAll("오늘", "내일") : SYSTEM_ART[card.system].invitation}</span>
             {card.body}
           </>}
-          lucky={dateKey ? luckyFor({ dateKey, key: card.system, birthKey }) : undefined}
-          practice={dateKey ? practiceFor({ dateKey, key: card.system, system: card.system }) : undefined}
+          lucky={lucky || undefined}
+          practice={lucky?.practice}
           say={dateKey ? { ...yeoniScrollSay({ dateKey, key: card.system, tomorrow, score: card.score == null ? undefined : card.score / 10 }), mood: moodForScore(card.score == null ? 6 : card.score / 10) } : undefined}
           footnote={card.detail || undefined}
         >
@@ -1425,7 +1426,6 @@ export default function TodayHubClient({ children, dailyTarotCards, weeklyConten
               tomorrow={period === "tomorrow"}
               dateKey={now ? kstDateKey(now, period === "tomorrow" ? 1 : 0) : ""}
               dateLabel={now ? formatKstDate(new Date(now.getTime() + (period === "tomorrow" ? 86400000 : 0))) : ""}
-              birthKey={seed?.birthDate || ""}
               card={panelCard}
               tabLabel={activeTab.label}
               copy={copy}

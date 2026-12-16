@@ -1,6 +1,6 @@
 // 관상 리포트 회귀 검증 (jsdom 기반)
 //   - 문제3: 섹션 중복 출력 없이 독립 분리되는가 (총평/성격 분리, 미닫힘 div, 파서 폴백)
-//   - 문제4: 오관 정식 5부위(眉·眼·鼻·口·耳) + 경합 균일 + 오관/점 프리미엄 게이트 등록
+//   - 문제4: 오관 정식 5부위(眉·眼·鼻·口·耳) 실렌더 + 오관/점 프리미엄 게이트 등록
 // 파서 로직은 PhysiognomyUI.js 원본과 1:1 복제하되, 소스에 핵심 로직이 실재하는지 문자열로 함께 검증해 drift를 막는다.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -40,13 +40,7 @@ assert.match(ui, /if \(!ogwanMoleUnlocked\) requestAnimationFrame\(scrollResultT
 assert.match(ui, /'EXPRESSION_TIMEOUT'/, '표정 감지 타임아웃 가드 유지');
 assert.match(engine, /predictExpressions\(warmCanvas\)/, 'face-api 모델 로드 직후 예열 유지');
 
-// ── 3. 문제4: 오관 5부위 + 게이트 등록 ──
-for (const f of ['browSlant: browSlant', 'BROW_TYPES_JSON', 'let bestBrow', 'EAR_TYPES_JSON', 'let bestEar', 'const renderOgwanLi']) {
-  assert.match(engine, new RegExp(f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), `AnalysisEngine: ${f}`);
-}
-for (const [icon, part] of [['🌙','미상\\(눈썹\\)'],['👁️','안상\\(눈\\)'],['👃','비상\\(코\\)'],['👄','구상\\(입\\)'],['👂','이상\\(귀\\)']]) {
-  assert.match(engine, new RegExp(`renderOgwanLi\\('${icon}', '${part}'`), `오관 렌더: ${part}`);
-}
+// ── 3. 문제4: 오관·점 게이트 등록 (다섯 부위 실렌더는 6절에서 본다) ──
 assert.match(registry, /"physiognomy-ogwan-mole-deep":\s*\{\s*cost:\s*50/, '오관·점 프리미엄 가격표 등록');
 assert.match(registry, /PER_USE_PAID_FEATURE_KEY_LIST[\s\S]*?"physiognomy-ogwan-mole-deep"/, '오관·점 회당결제 목록 등록');
 assert.match(ui, /featureKey: 'physiognomy-ogwan-mole-deep'/, '프론트 게이트 featureKey 배선');
@@ -99,7 +93,7 @@ const sampleHtml = `
   <div style="font-family:'Pretendard',sans-serif;">
     <div style="margin-bottom: 15px; padding:15px;"><div>👑 🐶 강아지상 관상 총평</div><div>둥글고 선한 눈매.</div></div>
     <div style="margin-bottom: 15px; padding:15px;"><div>📖 강아지상 상세 성격 분석</div><div>${desc}</div></div>
-    <div style="margin-bottom: 15px; padding:12px;"><div>오관(五官) 정밀 확률 분석</div><ul><li>🌙 미상(눈썹)</li></ul></div>
+    <div style="margin-bottom: 15px; padding:12px;"><div>오관(五官) 정밀 분석</div><ul><li>🌙 미상(눈썹)</li></ul></div>
     <div style="margin-bottom: 15px; padding:15px;"><div>📜 삶의 지혜 (Advise)</div><p>겸손.</p></div>
     <div style="margin-bottom: 15px; padding:15px;"><div>🐾 이면의 현대적 동물상 매칭</div><p>강아지상.</p></div>
     <div style="margin-bottom:15px; padding:15px;"><div>✨ 피부와 점(痣) 분석</div><div>길점 1개.</div></div>
@@ -113,7 +107,7 @@ assert.ok(total && !total.body.includes('연애 및 결혼') && !total.body.incl
 
 // ── 5. 게이트 프리미엄 판별 (순수 함수 복제) ──
 const isPremium = (title) => { const t = String(title || ''); return t.includes('오관') || t.includes('점(痣)') || t.includes('피부와 점'); };
-assert.ok(isPremium('오관(五官) 정밀 확률 분석'), '오관=프리미엄');
+assert.ok(isPremium('오관(五官) 정밀 분석'), '오관=프리미엄');
 assert.ok(isPremium('피부와 점(痣) 분석 (面痣 분석)'), '점=프리미엄');
 assert.ok(!isPremium('강아지상 관상 총평 둥글고'), '총평=무료');
 assert.ok(!isPremium('강아지상 상세 성격 분석'), '상세 성격=무료');
@@ -144,6 +138,12 @@ assert.ok(!isPremium('삶의 지혜 (Advise)'), '삶의 지혜=무료');
   fx.indices.forEach((idx, i) => { lm[idx] = { x: sample.points[i][0], y: sample.points[i][1], z: sample.points[i][2] }; });
   const result = await w.faceAnalysisEngine.analyze(lm, null, sample.aspect);
   w.setResultMeta(result, [{ title: 'A' }, { title: 'B' }]);
+
+  // 오관 구역에는 다섯 부위가 한 번씩, 상의 이름과 닮은 정도와 함께 나온다.
+  const report = new JSDOM(result.expertReportHtml).window.document;
+  const ogwan = [...report.querySelectorAll('li')].map((li) => toPlainText(li.firstElementChild.textContent));
+  assert.deepEqual(ogwan.map((line) => line.match(/[가-힣]+\([가-힣]+\)/)?.[0]), ['미상(눈썹)', '안상(눈)', '비상(코)', '구상(입)', '이상(귀)'], '오관 다섯 부위 실렌더');
+  ogwan.forEach((line) => assert.match(line, /· [가-힣]+\(\p{Script=Han}+\) 닮은 정도 \d{1,3}점$/u, `오관 항목 형식: ${line}`));
 
   assert.equal(host.hidden, false, '결과가 있으면 TOP3 가 보여야 함');
   assert.equal(host.querySelectorAll('.phy-top3__name').length, 3, 'TOP3 이름 3개');
