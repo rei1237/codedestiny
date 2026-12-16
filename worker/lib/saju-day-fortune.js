@@ -70,7 +70,7 @@ const GROUP_ADVICE = {
   },
   관성: {
     good: "규율이 나를 세워 주는 날입니다. 맡은 자리를 정확히 지키면 인정과 신뢰가 따라옵니다.",
-    bad: "밖에서 오는 압박이 무거운 날입니다. 정면 돌파보다 기한과 맡을 몫을 다시 정하면 도움이 됩니다.",
+    bad: "밖에서 오는 압박이 무겁게 느껴지는 날입니다. 정면 돌파보다 기한과 경계를 다시 정리하세요.",
   },
   인성: {
     good: "누군가의 도움과 배움이 들어오는 날입니다. 혼자 끙끙대지 말고 먼저 물어보세요.",
@@ -170,7 +170,7 @@ function tierFromScore(score) {
  *   승인 판정으로 싣는다(strengthLabel). 점수 입력(strengthMode)은 그대로다.
  * @returns {object|null} 판정 불가(일간·일진 결손)면 null
  */
-export function judgeSajuDayFortune(natal, today, { approvedStrength = false } = {}) {
+export function judgeSajuDayFortune(natal, today, { approvedStrength = false, favoured = true } = {}) {
   const dayMaster = String(natal?.dayMaster || "").trim();
   const todayStem = String(today?.stem || "").trim();
   const todayBranch = String(today?.branch || "").trim();
@@ -178,7 +178,8 @@ export function judgeSajuDayFortune(natal, today, { approvedStrength = false } =
 
   const mode = normalizeStrength(natal?.strength);
   const extremes = extremeElements(natal?.fiveElements);
-  const favour = favourOf(natal);
+  // favoured=false 는 용신을 보지 않고 강약만으로 읽던 예전 판정이다. 영냥이 상담의 근거가 이 값을 쓴다.
+  const favour = favoured ? favourOf(natal) : null;
 
   const stemTenGod = tenGodFor(dayMaster, todayStem);
   const stemGroup = TEN_GOD_GROUP[stemTenGod] || "비겁";
@@ -212,7 +213,7 @@ export function judgeSajuDayFortune(natal, today, { approvedStrength = false } =
     advice = "일간과 같은 천간이 드는 날이라 추진력이 크게 실립니다. 다만 밀어붙인 만큼 그대로 돌아오니 오늘은 한 가지에만 힘을 모으세요.";
   } else {
     advice = GROUP_ADVICE[stemGroup][favourable ? "good" : "bad"];
-    if (clashed) advice += " 오늘 일지가 내 일지를 충하니 이동과 약속이 자주 바뀝니다. 다음 일정과의 사이를 삼십 분 비워 두면 도움이 됩니다.";
+    if (clashed) advice += " 오늘 일지가 내 일지를 충하니 이동·약속 변경이 잦을 수 있습니다.";
   }
 
   const ganjiKo = `${toKrStem(todayStem)}${toKrBranch(todayBranch)}`;

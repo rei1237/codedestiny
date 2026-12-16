@@ -1,5 +1,6 @@
 import { calculateLifeBookAiSaju } from './life-book-ai-saju.js';
 import { judgeSajuDayFortune } from './saju-day-fortune.js';
+import { hubVoice } from './today-hub-voice.js';
 import { ganji, STEM_HANJA, BRANCH_HANJA } from '../../lib/korean-calendar/index.js';
 import { hubDay } from '../../lib/fortune/hub-period.mjs';
 import { characterForPillar } from '../../js/core/profile-characters.mjs';
@@ -28,5 +29,5 @@ export function profileCharacterPreview(body, today = hubDay()) {
   if (!character) throw createHttpError(422, '일주를 확인하지 못했어요. 프로필을 확인해 주세요.', { code: 'CHARACTER_UNAVAILABLE' });
   const daily = ganji({ ...today, hour: 12, minute: 0 });
   const verdict = daily ? judgeSajuDayFortune(natal, { stem: STEM_HANJA[daily.day.stemIndex], branch: BRANCH_HANJA[daily.day.branchIndex] }) : null;
-  return { character, date: `${today.year}-${String(today.month).padStart(2,'0')}-${String(today.day).padStart(2,'0')}`, fortune: verdict ? { headline: verdict.headline, advice: verdict.advice } : null };
+  return { character, date: `${today.year}-${String(today.month).padStart(2,'0')}-${String(today.day).padStart(2,'0')}`, fortune: verdict ? { headline: verdict.headline, advice: hubVoice(verdict.advice) } : null };
 }

@@ -446,7 +446,7 @@ let todayModule;
 async function todayHub({ birthDate = '1992-04-17', pillar = { stem: '庚', branch: '辰' }, natalMansion = 3, mansion = 12, sun = 239, moon = 47 } = {}) {
   const { build } = await import('esbuild');
   todayModule ??= build({
-    stdin: { contents: "export { judgeSajuDayFortune } from './worker/lib/saju-day-fortune.js'; export { buildTodaySajuDetail } from './worker/lib/today-saju-detail.js'; export { calculateLifeBookAiSaju } from './worker/lib/life-book-ai-saju.js'; export { buildTodaySukuyoDetail } from './worker/lib/today-sukuyo-detail.js'; export { buildTodayNumberDetail } from './worker/lib/today-number-detail.js'; export { buildTodayVedicPublic, computePanchanga } from './worker/lib/today-vedic-detail.js'; export { getSukuyoByIndex } from './worker/lib/sukuyo-premium.js'; export { judgeDayFortune } from './worker/lib/sukuyo-relation-core.js'; export { luckyForCard } from './lib/fortune/scroll-lucky.mjs';", resolveDir: fileURLToPath(new URL('../../', import.meta.url)) },
+    stdin: { contents: "export { judgeSajuDayFortune } from './worker/lib/saju-day-fortune.js'; export { buildTodaySajuDetail } from './worker/lib/today-saju-detail.js'; export { calculateLifeBookAiSaju } from './worker/lib/life-book-ai-saju.js'; export { buildTodaySukuyoDetail } from './worker/lib/today-sukuyo-detail.js'; export { buildTodayNumberDetail } from './worker/lib/today-number-detail.js'; export { buildTodayVedicPublic, computePanchanga } from './worker/lib/today-vedic-detail.js'; export { getSukuyoByIndex } from './worker/lib/sukuyo-premium.js'; export { judgeDayFortune } from './worker/lib/sukuyo-relation-core.js'; export { hubVoice } from './worker/lib/today-hub-voice.js'; export { luckyForCard } from './lib/fortune/scroll-lucky.mjs';", resolveDir: fileURLToPath(new URL('../../', import.meta.url)) },
     bundle: true, format: 'esm', platform: 'node', write: false, logLevel: 'silent',
   }).then((out) => import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].contents).toString('base64')}`));
   const m = await todayModule;
@@ -463,7 +463,7 @@ async function todayHub({ birthDate = '1992-04-17', pillar = { stem: '庚', bran
     { system: 'sukuyo', title: day.headline, anchor: `오늘의 수(宿) · ${star(mansion).nameKo}(${star(mansion).nameHan})`, text: [day.advice, ...rows(m.buildTodaySukuyoDetail({ verdict: day, todayMansion: star(mansion), natalMansion: star(natalMansion) }))] },
     { system: 'vedic', title: sky.headline, anchor: sky.anchor, text: [sky.body, ...rows(sky)] },
     { system: 'number', personalized: true, title: number.headline, anchor: number.anchor, text: [number.body, ...rows(number)] },
-  ].map((card) => ({ ...card, lucky: m.luckyForCard(card) }));
+  ].map((card) => ({ ...m.hubVoice(card), lucky: m.luckyForCard(card) }));
   return {
     question: '오늘 하루는 어떻게 흘러가나요?',
     chapters: cards.map((card, index) => ({ role: index ? 'detail' : 'answer', title: card.title, paragraphs: [...new Set([...card.text, card.lucky.why])] })),
