@@ -18,7 +18,7 @@ export default function SavedNewYearPdfButton({ row, locale }: { row: Record<str
         import('@/app/new-year-ai-consultation/_lib/new-year-pdf-chapters'),
         import('@/lib/pdf/saju-pillar-figure'),
       ]);
-      const chapters = buildNewYearPdfChapters(row as Parameters<typeof buildNewYearPdfChapters>[0]);
+      const chapters = buildNewYearPdfChapters(row as Parameters<typeof buildNewYearPdfChapters>[0], locale);
       if (!chapters.length) throw new Error('no chapters');
       const id = text(row.sessionId || row.id).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'record';
       const year = text(object(row.input).targetYear || row.targetYear);

@@ -19,7 +19,7 @@ export default function SavedLovePdfButton({ row, locale }: { row: Record<string
         import('@/app/love-secret-ai/result/love-secret-pdf-chapters'),
       ]);
       const names = loveReportSpeakerNames(locale);
-      const chapters = buildLoveSecretPdfChapters(row as Parameters<typeof buildLoveSecretPdfChapters>[0], names);
+      const chapters = buildLoveSecretPdfChapters(row as Parameters<typeof buildLoveSecretPdfChapters>[0], names, locale);
       if (!chapters.length) throw new Error('no chapters');
       const id = text(row.sessionId || row.id).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'record';
       await exportConsultationBookPdf({

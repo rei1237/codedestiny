@@ -27,13 +27,13 @@ test('연애 비책 목차는 LOVE_SECRET_AI_GROUPS 의 섹션·그룹·화자�
   }
 });
 
-test('신년운세 상세는 연결되어 있고, 목차가 6부와 1월~12월을 담는다', () => {
+test('신년운세 상세는 연결되어 있고, 목차가 새 상담의 일곱 장과 1월~12월을 담는다', () => {
   assert.deepEqual(catalog.introductions['new-year-ai'], ['new-year-expert']);
-  const labels = __newYearAiTestUtils.NEW_YEAR_AI_SECTIONS.map(section => section.label);
+  const labels = __newYearAiTestUtils.NEW_YEAR_AI_SECTIONS_V3.map(section => section.label);
   const months = Array.from({ length: 12 }, (_, index) => `${index + 1}월`);
   for (const [name, source] of sources('new-year-expert')) {
     const titles = (source.chapters || []).map(chapter => chapter.title);
-    assert.deepEqual(titles.filter(title => labels.includes(title)), labels, `${name}: 6부`);
+    assert.deepEqual(titles.filter(title => labels.includes(title)), labels, `${name}: 일곱 장`);
     assert.deepEqual(titles.filter(title => months.includes(title)), months, `${name}: 열두 달`);
     assert.equal(titles.length, labels.length + months.length, `${name}: 코드에 없는 장이 없다`);
   }
@@ -93,7 +93,7 @@ test('마스터 섹션은 목차 뒤 근거 자리에 서고, 연애 비책은 �
   const neo = render(craftedOf('new-year-ai'));
   assert.equal(neo.querySelectorAll('.craftedMaster').length, 1);
   assert.equal(neo.querySelector('.craftedEditorialMasters > h3').textContent, '이 상담을 읽어 주는 마스터');
-  assert.match(neo.querySelector('.craftedMasterPart').textContent, /여섯 장 전부/);
+  assert.match(neo.querySelector('.craftedMasterPart').textContent, /일곱 장 전부/);
   assert.deepEqual([...neo.querySelectorAll('.craftedMasterDossier dt')].map(node => node.textContent), ['읽는 근거', '맡는 부분']);
 });
 

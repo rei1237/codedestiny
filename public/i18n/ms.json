@@ -2645,9 +2645,9 @@
       "yearText2": "Pelan mengikut topik",
       "yearText3": "Pelan dua belas bulan",
       "yearText4": "Rentak tubuh dan keseimbangan",
-      "yearText5": "Soalan dan sifat semula jadi anda",
+      "yearText5": "Sifat semula jadi dan kedudukan anda tahun ini",
       "yearText6": "Gambaran tahun ini",
-      "yearText7": "Wang dan pekerjaan",
+      "yearText7": "Wang dan pendapatan",
       "yearText8": "Cinta dan hubungan",
       "yearText9": "Januari hingga Disember",
       "yearText22": "Kesihatan dan keseimbangan",
@@ -2796,7 +2796,8 @@
       "media": "Webtoon · Novel · Muzik",
       "askYeongnyangi": "One question to explore in depth? Ask Yeongnyangi",
       "warningText39": "Aliran sepuluh tahun",
-      "warningText40": "Kitaran sepuluh tahun, tahun yang perlu diawasi dan gambaran tahun ini"
+      "warningText40": "Kitaran sepuluh tahun, tahun yang perlu diawasi dan gambaran tahun ini",
+      "yearText23": "Pekerjaan dan kerjaya"
     },
     "neoEducation": {
       "alt": "Neo dalam rupa manusia membuka buku di perpustakaan bercahaya bintang",
@@ -14891,15 +14892,15 @@
       }
     },
     "new_year_ai_consultation": {
-      "fallbackTitle": "Splits the Yearly Fortune of your chosen year into five sections, read together with your chart.",
-      "tagline": "At the point where your chart meets that year's Yearly Fortune, this writes overall fortune, wealth and career, love and relationships, monthly flow, and health/improvement methods, each separately.",
-      "premiumIntro": "New Year Fortune isn't vague well-wishing -- it splits into five sections exactly where that year's Yearly Fortune presses on your chart.",
+      "fallbackTitle": "Reads the Yearly Fortune of your chosen year together with your chart, in seven chapters.",
+      "tagline": "At the point where your chart meets that year's Yearly Fortune, this writes your inborn nature, overall fortune, money, career, love and relationships, monthly flow, and health and rituals, each in its own chapter.",
+      "premiumIntro": "New Year Fortune isn't vague well-wishing -- in seven chapters it shows exactly where that year's Yearly Fortune touches your chart.",
       "fallbackCta": "Get Your New Year Fortune",
       "ctaNote": "After payment, fortune by area and monthly flow open together.",
       "feats": {
         "0": "You can pick the year to consult directly -- the default is next year",
         "1": "First organizes overall fortune by cross-referencing that year's Yearly-Fortune stem-branch and Grand Fortune against your chart",
-        "2": "Interprets wealth/career and love/relationships as separate sections",
+        "2": "Interprets money, career, and love/relationships as separate chapters",
         "3": "Presents the flow of all twelve months, January through December, split month by month"
       },
       "premiumAudience": {
@@ -14908,11 +14909,13 @@
         "2": "Those who don't want to repeat last year's mistakes"
       },
       "premiumChapters": {
-        "0": "This year's overall fortune",
-        "1": "Wealth and career",
-        "2": "Love and relationships",
-        "3": "Monthly flow, January-December",
-        "4": "Health and improvement methods"
+        "0": "Your inborn nature and your place this year",
+        "1": "This year's overall fortune",
+        "2": "Money and income",
+        "3": "Work and career",
+        "4": "Love and relationships",
+        "5": "Monthly flow, January-December",
+        "6": "Health and improvement methods"
       },
       "premiumOutcomes": {
         "0": "Fortune results are for reference only.",
@@ -14928,7 +14931,7 @@
         "0": {
           "axis": "Structure",
           "free": "A one-line New Year fortune",
-          "premium": "5 sections -- overall fortune, wealth, love, monthly flow, health"
+          "premium": "7 chapters -- inborn nature, overall fortune, money, career, love, monthly flow, health"
         },
         "1": {
           "axis": "Month by month",
@@ -14956,8 +14959,8 @@
       },
       "receives": {
         "0": {
-          "title": "A 5-section yearly luck report",
-          "detail": "Covers overall luck, wealth and career, love and relationships, monthly flow, and health and rituals across five sections."
+          "title": "A 7-chapter yearly luck report",
+          "detail": "Covers your inborn nature, overall luck, money, career, love and relationships, monthly flow, and health and rituals in seven chapters, with a practice table for the year."
         },
         "1": {
           "title": "Month-by-month flow for Jan–Dec",
@@ -14978,22 +14981,30 @@
       },
       "outline": {
         "0": {
+          "title": "Your inborn nature and your place this year",
+          "detail": "Starts from the nature you were born with and where this year places it."
+        },
+        "1": {
           "title": "This year's overall luck",
           "detail": "Starts from where your yearly luck meets your chart."
         },
-        "1": {
-          "title": "Wealth and career",
-          "detail": "Covers the timing that opens and closes for money and work."
-        },
         "2": {
+          "title": "Money and income",
+          "detail": "Covers when money opens and where it leaks."
+        },
+        "3": {
+          "title": "Work and career",
+          "detail": "Covers when your position moves and what to ask first."
+        },
+        "4": {
           "title": "Love and relationships",
           "detail": "Looks at the flow between you and the people around you."
         },
-        "3": {
+        "5": {
           "title": "Month-by-month flow for Jan–Dec",
           "detail": "Splits the flow and cautions of all twelve months."
         },
-        "4": {
+        "6": {
           "title": "Health and rituals",
           "detail": "Closes with your body's flow and rituals to practice."
         }

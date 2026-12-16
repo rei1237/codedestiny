@@ -7,6 +7,7 @@ import { expertSubchapterPromptLines } from "./expert-subchapter-prompt.js";
 import { followupSolutionPromptLines } from "./followup-solution-prompt.js";
 import { compactFollowupMessages } from "./followup-context.js";
 import { sajuTraitFirstLines } from "./trait-profile/index.js";
+import { LOVE_SECRET_COUNSEL_PLAN_VERSION, LOVE_SECRET_COUNSEL_SYSTEM_PROMPT, buildLoveCounselGroupPrompt, deriveLoveCounselGroups, loveCounselFollowUpFacts } from "./love-secret-counsel.js";
 
 // 🔴 /g 플래그를 쓰지 않는다. RegExp.test() 는 /g 일 때 lastIndex 를 기억해, 같은 패턴으로 두 번째
 //    호출하면 앞부분 일치를 건너뛰어 거짓 음성이 난다(같은 본문이 호출마다 다르게 판정된다).
@@ -218,7 +219,7 @@ export const LOVE_SECRET_AI_SYSTEM_PROMPT = `당신은 30년 경력의 사주 �
    그룹별 사용자 프롬프트는 계산된 명식·궁합 데이터를 입력으로 받으므로 생년 정보만으로는 조립되지 않는다. */
 export function buildAdminLabPrompt() {
   return {
-    systemPrompt: LOVE_SECRET_AI_SYSTEM_PROMPT,
+    systemPrompt: LOVE_SECRET_COUNSEL_SYSTEM_PROMPT,
     prompt: "",
     partial: true,
     partialReason: `사용자 프롬프트는 ${LOVE_SECRET_AI_GROUPS.length}개 그룹별로 계산된 명식·궁합 데이터를 입력으로 받습니다. 시스템 프롬프트만 표시합니다.`,
@@ -366,8 +367,12 @@ export const LOVE_SECRET_AI_GROUPS = Object.freeze([
   ...LOVE_SECRET_AI_GROUPS_V1.map(deriveV2Group),
 ]);
 
+// V3(마스터 직접 상담, 2026-12-16): 새 세션만 쓴다. 그룹·제목·필드·분량은 V2 그대로다.
+export const LOVE_SECRET_AI_COUNSEL_GROUPS = deriveLoveCounselGroups(LOVE_SECRET_AI_GROUPS);
+
 /** 저장 세션의 groupPlanVersion 으로 그룹 계획을 고른다. 버전이 없으면(예전 세션) V1. */
 export function loveSecretGroupsForPlan(version) {
+  if (Number(version) >= LOVE_SECRET_COUNSEL_PLAN_VERSION) return LOVE_SECRET_AI_COUNSEL_GROUPS;
   return Number(version) >= 2 ? LOVE_SECRET_AI_GROUPS : LOVE_SECRET_AI_GROUPS_V1;
 }
 
@@ -486,6 +491,7 @@ export function loveSecretTraitFirstLines(sajuResult, group, { traitFirst = null
 
 export function buildLoveSecretGroupPrompt(input = {}, sajuResult = {}, group, options = {}) {
   const { repairLines = [], previousText = "" } = options;
+  if (group?.counsel) return buildLoveCounselGroupPrompt({ input, sajuResult, group, charRange: loveSecretGroupCharRange(group), skeleton: groupJsonSkeleton(group), repairLines, previousText });
   const partnerMode = sajuResult?.partnerChart ? "상대 포함 연애 상담 모드" : "단독 연애 상담 모드";
   const facts = Array.isArray(sajuResult?.facts) ? sajuResult.facts : [];
   const groupFacts = buildLoveSecretGroupFacts(sajuResult, group.key);
@@ -580,6 +586,8 @@ export function buildFollowUpConsultationPrompt(consultation = {}, userMessage =
       ...(message.compacted ? { compacted: true } : {}),
     }))
     : [];
+  // 3판 세션은 명식 JSON 대신 손님 말로 옮긴 근거만 받는다.
+  const counsel = Number(consultation.llmMeta?.delivery?.groupPlanVersion) >= LOVE_SECRET_COUNSEL_PLAN_VERSION;
   return [
     "[상담 기본 정보]",
     // sajuResult 전체(v2 기준 60~80KB)를 그대로 넣으면 5,000토큰짜리 후속 호출을 통째로 삼킨다.
@@ -588,8 +596,9 @@ export function buildFollowUpConsultationPrompt(consultation = {}, userMessage =
       partnerInfo: consultation.partnerInfo || null,
       relationshipStatus: consultation.relationshipStatus,
       topic: consultation.topic,
-      sajuResult: compactSajuForFollowUp(consultation.sajuResult),
+      ...(counsel ? {} : { sajuResult: compactSajuForFollowUp(consultation.sajuResult) }),
     }),
+    ...(counsel ? ["", loveCounselFollowUpFacts(consultation.sajuResult)] : []),
     "",
     "[이전 대화]",
     safeJson(messages),
@@ -796,7 +805,8 @@ function trimToLastCompleteSentence(text) {
   if (!value) return "";
   const lastStop = Math.max(value.lastIndexOf("."), value.lastIndexOf("!"), value.lastIndexOf("?"), value.lastIndexOf("다."), value.lastIndexOf("요."));
   if (lastStop < value.length * 0.6) return value;
-  return value.slice(0, lastStop + 1);
+  // 마침표 바로 뒤의 닫는 따옴표·괄호·굵게 표시는 그 문장의 것이다.
+  return value.slice(0, lastStop + 1) + (value.slice(lastStop + 1).match(/^["'”’」』)\]*]+/)?.[0] || "");
 }
 
 /**

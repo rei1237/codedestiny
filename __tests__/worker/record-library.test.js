@@ -263,6 +263,19 @@ test('new consultation snapshots remain read-only and partial chapter counts sta
   expect(library.recordMetadata(source,{_id:'c'.repeat(64),state:'FORTUNE_FAILED'}).recoveryHref).toBe('/fortune-chat/?consultation='+'c'.repeat(64));
 });
 
+test('love secret and new year rereads add only the stored practice table; older records and the rest of the meta stay out',async()=>{
+  const actionPlan=[{period:'1일차',action:'저녁에 산책한다.',why:'일지 묘목'}];
+  stores.loveSecretAiConsultations=[
+    seed('1','01',{id:'love-new',status:'completed',sections:[{title:'7일 실천 가이드',body:'본문'}],llmMeta:{reading:{actionPlan},delivery:{groupPlanVersion:3}}}),
+    seed('2','02',{id:'love-old',status:'completed',sections:[{title:'7일 실천 가이드',body:'본문'}],llmMeta:{reading:{oneLineDiagnosis:'한 줄'}}})];
+  const fresh=(await library.readRecord(owner,'love-secret','love-new')).content;
+  expect(fresh.actionPlan).toEqual(actionPlan);expect(fresh).not.toHaveProperty('llmMeta');
+  expect((await library.readRecord(owner,'love-secret','love-old')).content).not.toHaveProperty('actionPlan');
+  stores.newYearAiConsultations=[seed('3','03',{id:'ny-new',status:'completed',messages:[{role:'assistant',content:'본문'}],llmMeta:{sectionPlanVersion:3,actionPlan}}),seed('4','04',{id:'ny-old',status:'completed',messages:[{role:'assistant',content:'본문'}],llmMeta:{sectionPlanVersion:2}})];
+  const year=(await library.readRecord(owner,'new-year','ny-new')).content;
+  expect(year.actionPlan).toEqual(actionPlan);expect(year).not.toHaveProperty('llmMeta');
+  expect((await library.readRecord(owner,'new-year','ny-old')).content).not.toHaveProperty('actionPlan');
+});
 test('shared Codex and life-book stores retain the actual billing variant and display identity',async()=>{
   const {recordService}=await import('../../lib/records/service-registry.js');
   expect(library.recordMetadata(recordService('codex'),{id:'compat',mode:'compat'}).serviceId).toBe('master-love-codex-compat');

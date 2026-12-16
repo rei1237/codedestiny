@@ -88,10 +88,11 @@ function luckRelations(row, natal) {
 }
 
 /**
- * 프롬프트에 싣는 명식 풀이 근거. readingYear 는 기록에 고정한 상담 연도다.
+ * 프롬프트에 싣는 명식 풀이 근거. readingYear 는 기록에 고정한 상담 연도, yearCount 는 세운을 몇 해 싣는지다.
+ * everyTrait 은 겉에 드러난 십성의 성향을 모두 싣는다(대표 상담). 사주 전문가 상담은 기본값(앞자리 셋까지)을 쓴다.
  * @returns {{ lines: string[], luckRows: object[], year: number, current: object|null, helps: string[] }}
  */
-export function buildSajuCounselFacts({ factSnapshot = {}, sajuResult = {}, readingYear = 0 } = {}) {
+export function buildSajuCounselFacts({ factSnapshot = {}, sajuResult = {}, readingYear = 0, yearCount = 2, everyTrait = false } = {}) {
   const pillars = factSnapshot.pillars || {};
   const rows = Object.entries(POSITION_KO).map(([position, label]) => ({ position, label, stem: pillars[position]?.stem || '', branch: pillars[position]?.branch || '' }))
     .filter((row) => STEMS.includes(row.stem || '-') && BRANCHES.includes(row.branch || '-'));
@@ -128,7 +129,8 @@ export function buildSajuCounselFacts({ factSnapshot = {}, sajuResult = {}, read
   const ranked = [...(profile?.tenGods || [])].filter((item) => item.facts.visible)
     .sort((a, b) => b.facts.visible - a.facts.visible || Number(b.facts.monthMain) - Number(a.facts.monthMain));
   // 겉에 두 번 이상 있거나 태어난 달의 자리를 쥔 십성이 이 사람의 앞자리 성향이다. 셋까지만 싣는다.
-  for (const item of ranked.filter((row, index) => index === 0 || row.facts.visible > 1 || row.facts.monthMain).slice(0, 3)) {
+  const leading = ranked.filter((row, index) => index === 0 || row.facts.visible > 1 || row.facts.monthMain).slice(0, 3);
+  for (const item of everyTrait ? ranked : leading) {
     const t = item.interpretation;
     lines.push(`- ${item.god}의 성향(${item.facts.visible}자리${item.facts.monthMain ? ', 태어난 달의 주인' : ''}): ${t.desire}. ${t.choice}. 힘은 ${t.strength}. 지나치면 ${t.shadow}. 도움이 되는 일: ${t.action}`);
   }
@@ -151,9 +153,9 @@ export function buildSajuCounselFacts({ factSnapshot = {}, sajuResult = {}, read
     lines.push(`- 지금 대운: ${name(current)}`);
     for (const row of daewoon.slice(at + 1, at + 3)) lines.push(`- ${row === daewoon[at + 1] ? '다음' : '그다음'} 대운: ${name(row)}`);
   }
-  const years = year ? [sajuYearPillar(year), sajuYearPillar(year + 1)] : [];
+  const years = year ? Array.from({ length: Math.max(0, yearCount) }, (_, index) => sajuYearPillar(year + index)) : [];
   years.forEach((row, index) => {
-    lines.push(`- ${index ? '다음 해' : '올해'}: ${row.year}년 ${ko(row.stem, row.branch)} — ${read(row)}`);
+    lines.push(`- ${['올해', '다음 해'][index] || '그 뒤'}: ${row.year}년 ${ko(row.stem, row.branch)} — ${read(row)}`);
   });
   return {
     lines,
@@ -272,7 +274,7 @@ function placePractice(text) {
 
 // 고객 본문에 남으면 안 되는 작업 용어. 낱말만 걷고 문장은 남긴다.
 const CLOSED_JOSA = { 는: '은', 가: '이', 를: '을', 와: '과', 로: '으로' };
-const INTERNAL_WORDS = [
+export const INTERNAL_WORDS = [
   [/(용신|희신|기신|격국|종격|특수격)\s*후보(로|[는가를와]?)/gu, (_, word, josa) => word + (CLOSED_JOSA[josa] ?? '')],
   [/조건부(?:로|적으로)?\s+/gu, ''],
   [/잠정(?:적으로|적인)?\s+/gu, ''],
@@ -293,8 +295,12 @@ const HELP_LEADS = [
   '길을 고를 때는 이렇게 하면 도움이 됩니다.', '이번 달에는 이렇게 하면 도움이 됩니다.', '앞으로는 이렇게 하면 도움이 됩니다.',
 ];
 
+const HAPNIDA_HELP = Object.freeze({ leads: HELP_LEADS, fallbacks: FALLBACK_HELPS, ending: '도움이 됩니다.' });
+/** 다른 마스터의 이음말. leads 는 '이렇게 하면' 같은 앞말, ending 은 말끝이다('도움이 돼요.'·'도움이 된다.'). */
+export const counselHelpPhrases = (ending, leads) => Object.freeze({ leads: leads.map((lead) => `${lead} ${ending}`), fallbacks: FALLBACK_HELPS, ending });
+
 /** 약점을 짚고 도움으로 잇지 않은 장에 이음말 하나를 넣는다. 이미 이어진 장은 글자 하나 건드리지 않는다. */
-function joinHelp(lines, { no, helps, used }) {
+export function joinHelp(lines, { no, helps, used, phrases = HAPNIDA_HELP }) {
   const prose = lines.map((line, index) => ({ line, index })).filter(({ line }) => line.trim() && !line.includes('|') && !line.startsWith('[['));
   if (weaknessFollowUp(prose.map(({ line }) => line)).followed) return lines;
   const cells = prose.flatMap(({ line, index }) => counselSentences(line).map((part, order) => ({ line: index, order, text: part.text.trim() })).filter((cell) => cell.text));
@@ -304,13 +310,13 @@ function joinHelp(lines, { no, helps, used }) {
   const out = [...lines];
   if (action) {
     out[action.line] = counselSentences(out[action.line]).map((part, order) => (order === action.order
-      ? `${HELP_LEADS[no % HELP_LEADS.length]} ${part.text.trim().replace(HELP_CONNECTIVE, '')}${part.sep}` : part.text + part.sep)).join('');
+      ? `${phrases.leads[no % phrases.leads.length]} ${part.text.trim().replace(HELP_CONNECTIVE, '')}${part.sep}` : part.text + part.sep)).join('');
     return out;
   }
-  const clause = [...helps, ...FALLBACK_HELPS].find((item) => !used.has(item)) || FALLBACK_HELPS[no % FALLBACK_HELPS.length];
+  const clause = [...helps, ...phrases.fallbacks].find((item) => !used.has(item)) || phrases.fallbacks[no % phrases.fallbacks.length];
   used.add(clause);
   const at = cells[weak].line;
-  out[at] = `${out[at].trimEnd()} ${clause} 도움이 됩니다.`;
+  out[at] = `${out[at].trimEnd()} ${clause} ${phrases.ending}`;
   return out;
 }
 

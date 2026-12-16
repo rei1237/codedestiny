@@ -42,12 +42,19 @@ it('each section still receives its own scope and the question after the shared 
 });
 
 it('the whole-report form keeps the question before the facts and adds no section scope', () => {
-  const { prompt, systemPrompt } = buildAdminLabPrompt(body);
+  const { input } = utils.normalizeConsultationInput(body);
+  const prompt = utils.buildFirstPrompt(input, utils.calculateNewYearFortuneData(input)), systemPrompt = utils.buildSystemPrompt();
   const question = prompt.indexOf('[사용자가 직접 남긴 질문 — 최우선으로 답할 것]');
   expect(question).toBeGreaterThan(-1);
   expect(question).toBeLessThan(prompt.indexOf(FACTS));
   expect(prompt).not.toContain('이번 요청은 완성 상담문 전체가 아니라');
   expect(systemPrompt).not.toContain('이번 요청은 완성 상담문 전체가 아니라');
+});
+
+it('the lab shows the plan a new reading starts with when no section is given', () => {
+  const { prompt, systemPrompt } = buildAdminLabPrompt(body);
+  expect(prompt).toContain('"타고난 성향과 올해 너의 자리" 한 장만 씁니다');
+  expect(systemPrompt).toContain('해라체 반말 한 가지');
 });
 
 it('real generation sends the shared system prompt instead of a per-section one', async () => {

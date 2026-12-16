@@ -700,18 +700,18 @@
     "ms": "Rentak tubuh dan keseimbangan"
   },
   "home.shelf.yearText5": {
-    "ko": "질문과 타고난 성향",
-    "en": "Your question and disposition",
-    "ja": "質問と生まれ持った性向",
-    "zh-CN": "问题与天生特质",
-    "zh-TW": "問題與天生特質",
-    "vi": "Câu hỏi và tính khí bẩm sinh",
-    "hi": "आपका प्रश्न और स्वभाव",
-    "es": "Tu pregunta y tu temperamento",
-    "fr": "Votre question et votre tempérament",
-    "de": "Deine Frage und Veranlagung",
-    "nl": "Je vraag en aanleg",
-    "ms": "Soalan dan sifat semula jadi anda"
+    "ko": "타고난 성향과 올해 너의 자리",
+    "en": "Your inborn nature and your place this year",
+    "ja": "生まれ持った気質と今年の立ち位置",
+    "zh-CN": "天生性情与今年的位置",
+    "zh-TW": "天生性情與今年的位置",
+    "vi": "Tính khí bẩm sinh và vị trí của bạn năm nay",
+    "hi": "आपका जन्मजात स्वभाव और इस वर्ष आपका स्थान",
+    "es": "Tu temperamento innato y tu lugar este año",
+    "fr": "Votre tempérament inné et votre place cette année",
+    "de": "Deine Veranlagung und dein Platz in diesem Jahr",
+    "nl": "Je aanleg en jouw plek dit jaar",
+    "ms": "Sifat semula jadi dan kedudukan anda tahun ini"
   },
   "home.shelf.yearText6": {
     "ko": "올해의 총운",
@@ -728,18 +728,18 @@
     "ms": "Gambaran tahun ini"
   },
   "home.shelf.yearText7": {
-    "ko": "재물과 직업",
-    "en": "Money and work",
-    "ja": "お金と仕事",
-    "zh-CN": "财务与工作",
-    "zh-TW": "財務與工作",
-    "vi": "Tài chính và công việc",
-    "hi": "धन और काम",
-    "es": "Dinero y trabajo",
-    "fr": "Argent et travail",
-    "de": "Geld und Beruf",
-    "nl": "Geld en werk",
-    "ms": "Wang dan pekerjaan"
+    "ko": "재물과 수입",
+    "en": "Money and income",
+    "ja": "財運と収入",
+    "zh-CN": "财运与收入",
+    "zh-TW": "財運與收入",
+    "vi": "Tài chính và thu nhập",
+    "hi": "धन और आय",
+    "es": "Dinero e ingresos",
+    "fr": "Argent et revenus",
+    "de": "Geld und Einkommen",
+    "nl": "Geld en inkomen",
+    "ms": "Wang dan pendapatan"
   },
   "home.shelf.yearText8": {
     "ko": "애정과 대인관계",
@@ -782,6 +782,20 @@
     "de": "Wohlbefinden und Ausgleich",
     "nl": "Welzijn en evenwicht",
     "ms": "Kesihatan dan keseimbangan"
+  },
+  "home.shelf.yearText23": {
+    "ko": "직업과 커리어",
+    "en": "Work and career",
+    "ja": "仕事とキャリア",
+    "zh-CN": "事业与职涯",
+    "zh-TW": "事業與職涯",
+    "vi": "Công việc và sự nghiệp",
+    "hi": "काम और करियर",
+    "es": "Trabajo y carrera",
+    "fr": "Travail et carrière",
+    "de": "Beruf und Karriere",
+    "nl": "Werk en loopbaan",
+    "ms": "Pekerjaan dan kerjaya"
   },
   "home.shelf.yearText10": {
     "ko": "1월",

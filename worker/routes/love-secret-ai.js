@@ -57,6 +57,8 @@ import {
   parseLoveSecretGroupResponse,
   validateLoveSecretConsultation,
 } from "../lib/love-secret-ai-prompt.js";
+import { LOVE_SECRET_COUNSEL_PLAN_VERSION, LOVE_SECRET_COUNSEL_SYSTEM_PROMPT, finishLoveCounselGroup, loveCounselHelps, loveCounselPracticeRows } from "../lib/love-secret-counsel.js";
+import { signatureCounselOn } from "../lib/signature-counsel.js";
 import { buildLoveSecretGroundingFacts } from "../lib/love-secret-ai-facts.js";
 import { claimRequestBillingEvidence, evidenceClaimErrorBody, releaseRequestBillingEvidence } from "../lib/billing-evidence-claim.js";
 import { STUCK_LIVE_LEASE_MS, logStuckSettled, retryableFailureMeta, publicRetryState, reopenRetryableConsultation, markRetryableRefundDue, expireRetryableConsultations } from "../lib/paid-delivery-stuck.js";
@@ -877,7 +879,9 @@ async function generateLoveSecretGroup(env, {
       return { ...fail(clean(ai?.error || ai?.message || "LLM_FAILED", 60)), provider, model, ...(cutOff && { truncated: true }) };
     }
 
-    const parsed = parseLoveSecretGroupResponse(ai.text, group, { lengthRepair: true, scrubUnsafe, salvage: scrubUnsafe || lastChance, salvageFloorRatio, lastChance: Boolean(lastChance) });
+    const received = parseLoveSecretGroupResponse(ai.text, group, { lengthRepair: true, scrubUnsafe, salvage: scrubUnsafe || lastChance, salvageFloorRatio, lastChance: Boolean(lastChance) });
+    // 3판: 받은 글을 거부하지 않고 다듬는다(면책 문장·작업 용어를 덜고 약점 뒤에 도움을 잇는다).
+    const parsed = group.counsel ? finishLoveCounselGroup(group, received, { helps: loveCounselHelps(sajuResult), groups: loveSecretGroupsForPlan(LOVE_SECRET_COUNSEL_PLAN_VERSION) }) : received;
     if (!parsed.ok) {
       // 🔴 사유를 버리지 않는다 — 섹션은 읽혔지만 이슈로 반려된 경우 parsed.reason 은 빈 문자열이다.
       const reason = clean(parsed.reason || parsed.issues?.[0] || "PARSE_FAILED", 60);
@@ -937,19 +941,22 @@ async function generateFirstConsultation(env, input, sajuResult, logContext = {}
   };
   // 그룹 프롬프트는 서로 다르므로 lib/llm-cache 의 프롬프트 해시가 그룹별 키로 자동 분리된다.
   // 🔴 keyExtra 는 v2 여야 한다 — v1 항목은 통짜 상담 JSON 이라 그룹 파서에 먹이면 쓰레기가 된다.
+  // 저장 세션의 그룹 계획(V1 6개 / V2·V3 7개). 넘기지 않으면 V2.
+  const planGroups = Array.isArray(options.groups) && options.groups.length ? options.groups : LOVE_SECRET_AI_GROUPS;
+  const counsel = planGroups.some((group) => group.counsel);
   const cache = {
     store: createLlmCacheStore(env),
     deterministic: true,
     ttlSeconds: 30 * 24 * 60 * 60,
-    keyExtra: "love-secret-ai-v2",
+    keyExtra: counsel ? "love-secret-ai-v3-counsel" : "love-secret-ai-v2",
   };
-  const systemPromptBase = await cmsPromptText(env, "love-secret-ai", LOVE_SECRET_AI_SYSTEM_PROMPT);
+  const systemPromptBase = counsel
+    ? await cmsPromptText(env, "love-secret-counsel", LOVE_SECRET_COUNSEL_SYSTEM_PROMPT)
+    : await cmsPromptText(env, "love-secret-ai", LOVE_SECRET_AI_SYSTEM_PROMPT);
   const groupTimeoutCap = Number(env?.LOVE_SECRET_AI_TIMEOUT_MS) > 0
     ? Number(env.LOVE_SECRET_AI_TIMEOUT_MS)
     : ggulNativeBudgetMs(LOVE_SECRET_AI_GROUP_TIMEOUT_MS);
 
-  // 저장 세션의 그룹 계획(V1 6개 / V2 7개). 넘기지 않으면 현재 계획.
-  const planGroups = Array.isArray(options.groups) && options.groups.length ? options.groups : LOVE_SECRET_AI_GROUPS;
   const minUsableGroups = planGroups === LOVE_SECRET_AI_GROUPS ? LOVE_SECRET_AI_MIN_USABLE_GROUPS : planGroups.length;
   // Wave 1 — 그룹 동시 생성. 벽시계 = 합계가 아니라 최댓값.
   let results = planGroups.map(group => options.savedGroups?.find(row => row.key === group.key) || { key: group.key, ok: false, sections: [], extras: {}, chars: 0 });
@@ -1131,6 +1138,9 @@ async function generateFirstConsultation(env, input, sajuResult, logContext = {}
     logLoveSecretAi("Dedupe Skipped", { ...logContext, message: String(error?.message || error).slice(0, 120) }, "warn");
   }
 
+  // 3판만 7일 실천을 표로도 남긴다. 화면·PDF·보관함은 이 필드가 있을 때만 표를 그린다.
+  if (counsel) assembled = { ...assembled, reading: { ...assembled.reading, actionPlan: loveCounselPracticeRows(assembled.reading?.sevenDayGuide, getAmbientAiLocale() || "ko") } };
+
   const usableGroups = results.filter((result) => result.ok).length;
   const totalChars = countLoveSecretConsultationBodyChars(assembled);
   // 하드 하한은 프롬프트 모듈이 소유한다 — 여기서 숫자를 복제하면 조용히 어긋난다.
@@ -1191,9 +1201,10 @@ async function generateFirstConsultation(env, input, sajuResult, logContext = {}
 }
 
 async function generateFollowUp(env, consultation, message) {
+  const counsel = Number(consultation?.llmMeta?.delivery?.groupPlanVersion) >= LOVE_SECRET_COUNSEL_PLAN_VERSION;
   const ai = await callGeminiText(env, buildFollowUpConsultationPrompt(consultation, message), {
     locale: storedAiLocale(consultation),
-    systemPrompt: await appendExpertPersona(env, "yeoniLove", await cmsPromptText(env, "love-secret-ai", LOVE_SECRET_AI_SYSTEM_PROMPT), { answerVoice: consultation?.llmMeta?.delivery?.answerVoice ?? null }),
+    systemPrompt: await appendExpertPersona(env, "yeoniLove", counsel ? await cmsPromptText(env, "love-secret-counsel", LOVE_SECRET_COUNSEL_SYSTEM_PROMPT) : await cmsPromptText(env, "love-secret-ai", LOVE_SECRET_AI_SYSTEM_PROMPT), { answerVoice: consultation?.llmMeta?.delivery?.answerVoice ?? null }),
     temperature: 0.7,
     maxOutputTokens: 5000,
     taskType: "fortune",
@@ -1813,9 +1824,11 @@ async function handleStart(request, env, route = "/api/love-secret-ai/generate",
   }
 
   let sajuResult;
+  // 3판은 승인 판정을 고정한 새 세션에만 준다. 이어 쓰는 세션은 시작한 계획으로 끝난다.
+  const counselPlan = !existing && sajuAuthorityOn(env) && signatureCounselOn(env);
   try {
     logLoveSecretAi("Fortune Data Start", safeLogPayload({ route, requestId: idempotencyKey, body, normalized, access: access.accessType, env }));
-    sajuResult = existing?.sajuResult ? readRepresentativeFacts(existing.sajuResult, 'love-secret') : calculateLoveSecretAiSaju(normalized, { authorityEnabled: !existing && sajuAuthorityOn(env) });
+    sajuResult = existing?.sajuResult ? readRepresentativeFacts(existing.sajuResult, 'love-secret') : calculateLoveSecretAiSaju(normalized, { authorityEnabled: !existing && sajuAuthorityOn(env), counselWording: counselPlan });
     // A new seed pins the shared facts once; already pinned retries keep their original grounding text.
     if (!sajuResult.consumerFactIdentity) sajuResult.facts = buildLoveSecretGroundingFacts(sajuResult);
     if (!existing) sajuResult = pinRepresentativeFacts(sajuResult, env, 'love-secret');
@@ -1871,7 +1884,7 @@ async function handleStart(request, env, route = "/api/love-secret-ai/generate",
         groups: existing?.llmMeta?.delivery?.groups || [],
         attempts: existing?.llmMeta?.delivery?.attempts || {},
         // 그룹 계획 버전. 이어 쓰는 예전 세션(버전 없음)은 V1 6개 그룹으로 끝까지 간다.
-        groupPlanVersion: existing ? (Number(existing?.llmMeta?.delivery?.groupPlanVersion) || 1) : LOVE_SECRET_AI_GROUP_PLAN_VERSION,
+        groupPlanVersion: existing ? (Number(existing?.llmMeta?.delivery?.groupPlanVersion) || 1) : counselPlan ? LOVE_SECRET_COUNSEL_PLAN_VERSION : LOVE_SECRET_AI_GROUP_PLAN_VERSION,
         // 생성 도중 플래그가 바뀌어도 부마다 문체가 섞이지 않게 시작 시점 값을 고정한다.
         answerVoice: pinAnswerVoice(existing?.llmMeta?.delivery, env),
         // Trait-First: 새 세션만 생성 시작 때 고정. 키 없는 기존 세션은 끝까지 OFF.

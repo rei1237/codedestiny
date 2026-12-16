@@ -5,6 +5,9 @@ import SavedHeukwol from '@/app/heukwol/SavedHeukwol';
 import SavedSibylReading from './SavedSibylReading';
 import SavedFptiReading from './SavedFptiReading';
 import { useState, type ReactNode } from 'react';
+import ActionPlanBlock from '@/components/fortune/ActionPlanBlock';
+import { actionPlanLabels } from '@/lib/consultation/action-plan-labels';
+import { normalizeActionPlan } from '@/lib/consultation/action-plan.mjs';
 import ResultReference from '@/components/fortune/ResultReference';
 import RemedyCaseCards from '@/components/fortune/remedy/RemedyCaseCards';
 import { ANSWER_FIRST_LAYOUT_V1 } from '@/lib/result-layout';
@@ -63,9 +66,12 @@ export default function SavedServiceReading({source,serviceId,value,status}:{sou
  const model=Object.keys(parsed).length?{...row,...parsed,messages:list(row.messages).filter(entry=>entry!==message)}:row;
  const family=view.family, saju=model.sajuResult||model.saju||model.sajuFacts||object(model.basis).saju;
  const reader=recordReaderCopy(locale);
+ // 실천표({period, action, why})는 글 대신 표로 그린다. 형식이 다른 옛 actionPlan 은 지금처럼 글로 남는다.
+ const planRows=normalizeActionPlan({actionPlan:model.actionPlan}).actionPlan;
+ const practice={omit:planRows.length?['actionPlan']:[],block:planRows.length?<div className={styles.planTable}><ActionPlanBlock data={{actionPlan:planRows}} labels={actionPlanLabels(locale)}/></div>:null};
  // Answer-first: the saved reading leads; saved charts follow in a closed reference.
  const answerFirst=(chart:ReactNode,content:ReactNode)=>ANSWER_FIRST_LAYOUT_V1?<>{content}<ResultReference label={reader.evidence}>{chart}</ResultReference></>:<>{chart}{content}</>;
- const body=<SavedChapters labels={family==='pet'?{routine:reader.dailyCare}:undefined} value={Object.keys(original).length?model:value} fields={view.fields} omit={['cards','savedCards','saju','sajuResult','sajuFacts','ziweiChart','astrologyChart','vedicChart','calculation','basis','canonical']}/>;
+ const body=<><SavedChapters labels={family==='pet'?{routine:reader.dailyCare}:undefined} value={Object.keys(original).length?model:value} fields={view.fields} omit={['cards','savedCards','saju','sajuResult','sajuFacts','ziweiChart','astrologyChart','vedicChart','calculation','basis','canonical',...practice.omit]}/>{practice.block}</>;
  if(typeof parseSavedText(value)==='string') return <div className={['book','love','naming','saju'].includes(family)?styles.letter:styles.reader}><SavedText text={text(value)}/></div>;
  if(family==='relationship') {
   const sections=list(row.sections).map(object).filter(s=>typeof s.body==='string').map(s=>({title:text(s.title),body:text(s.body)}));
@@ -90,7 +96,7 @@ export default function SavedServiceReading({source,serviceId,value,status}:{sou
     <SavedChapters value={row} omit={['chapters']} showEmpty={!list(row.chapters).length}/>
    </div>;
  }
- if(family==='book') return <div className={bookStyles.readingRoom+' '+styles.book} style={{minHeight:0}}><SavedLifeBookPdfButton row={row} locale={locale}/><div className={bookStyles.paperPage}>{answerFirst(saju?<SavedSaju value={saju}/>:null,<SavedChapters value={model} fields={view.fields} omit={['sajuResult','saju','sajuFacts']} chapterClass={bookStyles.chapterProse}/>)}</div></div>;
+ if(family==='book') return <div className={bookStyles.readingRoom+' '+styles.book} style={{minHeight:0}}><SavedLifeBookPdfButton row={row} locale={locale}/><div className={bookStyles.paperPage}>{answerFirst(saju?<SavedSaju value={saju}/>:null,<><SavedChapters value={model} fields={view.fields} omit={['sajuResult','saju','sajuFacts',...practice.omit]} chapterClass={bookStyles.chapterProse}/>{practice.block}</>)}</div></div>;
  if(family==='love') {
   const secrets=list(model.actionSecrets).filter(v=>typeof object(v).action==='string') as ActionSecret[];
   const names=loveReportSpeakerNames(locale), {diagnosis}=loveReportOverview(row,locale);
@@ -105,8 +111,9 @@ export default function SavedServiceReading({source,serviceId,value,status}:{sou
       <figure className={loveStyles.accentQuote}><blockquote>{diagnosis}</blockquote></figure>
      </section>}
      {answerFirst(saju?<SavedSaju value={saju}/>:null,<>
-      <SavedChapters value={model} omit={[...(secrets.length?['actionSecrets','sevenDayGuide']:[]), ...(diagnosis?['oneLineDiagnosis']:[])]} fields={view.fields}
+      <SavedChapters value={model} omit={[...practice.omit, ...(secrets.length?['actionSecrets','sevenDayGuide']:[]), ...(diagnosis?['oneLineDiagnosis']:[])]} fields={view.fields}
        chapterClass={loveStyles.chapterProse} chapterCredit={title=>(chapterTitles.has(title)||loveChapterKicker(title))?<LoveSpeakerChip title={title} names={names}/>:null}/>
+      {practice.block}
       <LoveReportTiming source={row} locale={locale}/>
       {!!secrets.length&&<LoveSecretChecklist secrets={secrets} sevenDayGuide={list(model.sevenDayGuide).filter((v):v is string=>typeof v==='string')} consultationKey={text(row.id)} forceExpanded/>}
      </>)}
