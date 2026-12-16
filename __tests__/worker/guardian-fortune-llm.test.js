@@ -1,5 +1,6 @@
 /** @jest-environment node */
 
+import { selectSajuAuthority } from '../../worker/lib/saju-authority-consumer.js';
 import { describe, expect, it, jest } from "@jest/globals";
 import { generateGuardianFortuneWithConfiguredLLM, generateGuardianFortuneWithRealLLM } from "../../worker/lib/guardian-fortune-llm.js";
 import { getGuardianFortuneRealLlmBlockReason, shouldUseRealGuardianFortuneLLM } from "../../worker/lib/guardian-fortune-llm-policy.js";
@@ -131,4 +132,12 @@ it('the repair call carries the saved draft only in paid draft mode',async()=>{
  const provider=jest.fn(async()=>({ok:true,text:JSON.stringify(shortAnswer())})),args={input:guardianFortuneLlmInput,context:makeGuardianFortuneContext(),env:realEnv,userId:'fixture-user',singleAttempt:true,repairDraft:'{"coreReading":"저장된 초안 본문"}',providerCall:provider,metricSink:()=>{}};
  await generateGuardianFortuneWithRealLLM({...args,acceptShortDraft:true});await generateGuardianFortuneWithRealLLM(args);
  expect(provider.mock.calls[0][1]).toContain('[저장된 초안 보완]');expect(provider.mock.calls[0][1]).toContain('저장된 초안 본문');expect(provider.mock.calls[1][1]).not.toContain('저장된 초안 본문');
+});
+it('a repair call that would pass the input limit drops only the natal trait lines',async()=>{
+ const provider=jest.fn(async()=>({ok:true,text:JSON.stringify(shortAnswer())})),trait='가장 먼저 짚을 성향: 경금 일간';
+ const base=makeGuardianFortuneContext(),context={...base,availableSystems:['saju'],saju:{...base.saju,sajuAuthority:selectSajuAuthority({year:{stem:'경',branch:'오'},month:{stem:'신',branch:'사'},day:{stem:'경',branch:'진'},hour:{stem:'신',branch:'사'}},{enabled:true})},traitLines:[trait]};
+ const run=repairDraft=>generateGuardianFortuneWithRealLLM({input:guardianFortuneLlmInput,context,env:realEnv,userId:'fixture-user',singleAttempt:true,acceptShortDraft:true,repairDraft,providerCall:provider,metricSink:()=>{}});
+ await run('짧은 초안');await run('가'.repeat(50000));
+ expect(provider.mock.calls[0][1]).toContain(trait);expect(provider.mock.calls[1][1]).not.toContain(trait);
+ expect(provider.mock.calls[1][1]).toContain('[저장된 초안 보완]');
 });

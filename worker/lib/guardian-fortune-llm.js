@@ -148,7 +148,12 @@ function buildGuardianFortuneCallPrompt({ input = {}, context = {}, env = {}, si
     ...built,
     userPrompt: `${built.userPrompt}\n\n[저장된 초안 보완]\n${repairDraft}\n위 초안의 계산 근거와 답변 방향을 보존하고, 부족한 해석·반대 조건·행동 조언만 보완한 같은 JSON 필드 전체를 다시 반환해. 결과 본문 합계 ${GUARDIAN_FORTUNE_RESULT_LENGTH.min}자 이상 ${GUARDIAN_FORTUNE_RESULT_LENGTH.max}자 이하를 목표로 하고, 같은 문장 반복이나 context 에 없는 새 계산값으로 분량을 채우지 마.`,
   } : built;
-  const base = withRepair(buildGuardianFortunePrompt({ input, context, answerVoice }));
+  let base = withRepair(buildGuardianFortunePrompt({ input, context, answerVoice }));
+  // 초안을 되싣는 보완 호출이 입력 상한을 넘을 것 같으면 성향 줄만 뺀다. 상한에 걸리면 답이 나오지 않는다.
+  if (context?.traitLines && estimateGuardianPromptTokens(base.systemPrompt) + estimateGuardianPromptTokens(base.userPrompt) > GEMINI_INPUT_TOKEN_HARD_LIMIT) {
+    context = { ...context, traitLines: undefined };
+    base = withRepair(buildGuardianFortunePrompt({ input, context, answerVoice }));
+  }
   try {
     if (!shinsalFactsPinned({ shinsalFacts }, env, "guardian")) return base;
     const block = guardianShinsalBlock(context);
