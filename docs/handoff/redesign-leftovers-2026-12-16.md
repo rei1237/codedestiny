@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-16
-next: "4 사용자 결정 2건, 5 휴대폰 확인 (2·3단계 완료, 1단계는 상담 개편 세션 소유)"
+next: "4 사용자 결정 2건, 5 휴대폰 확인 (1~3단계 완료)"
 ---
 
 # 화면 리디자인 잔여 마무리 (2026-12-16)
@@ -46,7 +46,7 @@ next: "4 사용자 결정 2건, 5 휴대폰 확인 (2·3단계 완료, 1단계�
 
 ## 단계
 
-- [ ] **1 main PR CI 복구 — 확인만 한다.** 상담 개편의 새 세션이 고친다(`docs/handoff/consultation-voice-resume-2026-12-16.md` 1단계, 2026-12-16 그 세션이 알려 옴). 여기서는 고치지 않는다. 기다리지 말고 2단계를 진행하되, push 전에 origin/main에 수정이 들어왔는지 본다.
+- [x] **1 main PR CI 복구.** `426de7fa00`으로 이 세션이 고쳤다(2026-12-16 사용자: "응 나침반 패치도 같이 커밋해서 main에 push해줘"). 아래는 원래 계획이다. 상담 개편의 새 세션이 고친다(`docs/handoff/consultation-voice-resume-2026-12-16.md` 1단계, 2026-12-16 그 세션이 알려 옴). 여기서는 고치지 않는다. 기다리지 말고 2단계를 진행하되, push 전에 origin/main에 수정이 들어왔는지 본다.
   - 실패 위치: Critical checks → `Verify Toss miniapp and offline platform contracts` → `code-destiny-toss` 빌드의 `tsc --noEmit`.
   - 오류: TS7053(문자열로 간지 표를 인덱싱). `app/destiny-compass/_engine/sajuReading.ts` 115·116·142·143·163·178·179·215·217·219행, `app/destiny-compass/_lib/compass-consult.ts` 67행.
   - 원인 커밋은 다른 세션의 `935a70f2b1`이다. 소유 세션이 고친다.
@@ -70,7 +70,7 @@ next: "4 사용자 결정 2건, 5 휴대폰 확인 (2·3단계 완료, 1단계�
 - 떠 있는 버튼은 개발 전용 `DevPaymentTester`다(운영 빌드에서 제외). 고치지 않았다.
 - 후기 카드(mock 12건)는 정상이다. 영냥이 안내 화면에서는 후기 블록이 나오지 않아 확인하지 못했다.
 - 검사: `check:fast -- --base=ae4b2deb0b` 통과(540 스위트). 마지막 `7cce49b4d9`는 화면으로 다시 확인하지 않았다.
-- 1단계용 패치(두 소비 파일의 표 키 타입만 넓힘, 토스 전체 빌드 통과): 로컬 `D:\Development\Temp\claude\s\169474494029\scratchpad\compass-ts7053.patch`(지워질 수 있음).
+- 1단계 `426de7fa00`: 두 소비 파일에서 표의 키 타입만 넓혔다(계산·문구 변화 없음). 토스 `tsc --noEmit` 통과.
 
 ## 1차 묶음 결과
 
