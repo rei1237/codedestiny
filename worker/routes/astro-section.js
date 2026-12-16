@@ -3,16 +3,31 @@ import { getOptionalUserFromRequest, isAuthDbInfraError } from "../lib/auth.js";
 import { isDbUnavailableError, HttpError, json, methodNotAllowed, readJson } from "../lib/http.js";
 import { readAccountLegacyUnlock, readProfileBirthUnlock } from "../lib/paid-content-read-access.js";
 import { getBillingFeaturePricing } from "../lib/billing-feature-registry.js";
-import { validateBasicDeepInput } from "../lib/astro-basic-deep-report.js";
+import { toNatalReadingChart, validateBasicDeepInput } from "../lib/astro-basic-deep-report.js";
 import { ASTRO_SECTION_FEATURE_KEYS, buildAstroSectionHtml } from "../lib/astro-section/report.js";
+import { buildTimeUnknownHtml } from "../lib/astro-section/time-unknown.js";
 import { ASTRO_YEARLY_TRANSIT_KEY, buildAstroYearlyHtml } from "../lib/astro-section/yearly.js";
-import { withReadingEdition } from "../lib/reading-edition.js";
+import { readingInEdition, resolveReadingEdition, withReadingEdition } from "../lib/reading-edition.js";
 import { calculateBasicAstrologyChart, normalizeBasicAstrologyInput } from "./astro.js";
 
 const degraded = () => json({
   ok: false, reason: "TEMPORARY_UNAVAILABLE", retryable: true,
   message: "구매 권한을 확인하지 못했어요. 잠시 후 다시 시도해 주세요.",
 }, { status: 503 });
+
+// 태어난 시각을 모르는 사람의 심화·별의 방. 새 구매(2판)부터 하우스·상승점·중천점 없이 쓰고, 옛 구매자는 산 글 그대로 본다.
+// 판을 따로 늘리지 않고 아직 내보내지 않은 2판에 넣었다. 두 변경의 시작 시각이 같아 새 판으로 가를 사람이 없다.
+async function sectionReading(request, env, { featureKey, chart, input, lang, auth = null }) {
+  const result = buildAstroSectionHtml({ featureKey, chart, lang });
+  if (input.timeKnown !== false || !/^ko\b/i.test(lang || "ko")) return withReadingEdition(request, env, featureKey, result, { auth, lang });
+  const edition = await resolveReadingEdition(request, env, featureKey, { auth });
+  if (edition < 2) return readingInEdition(featureKey, result, edition);
+  const moonSigns = await Promise.all(["00:00", "23:59"].map(async (time) => {
+    const { value } = normalizeBasicAstrologyInput({ ...input, time });
+    return toNatalReadingChart(await calculateBasicAstrologyChart(value, request, env), false).moon.idx;
+  })).catch(() => null);
+  return readingInEdition(featureKey, { ...result, html: buildTimeUnknownHtml({ featureKey, chart, html: result.html, moonSigns }) }, edition);
+}
 
 // 점성술 상담 유료 본문(커리어·재능·관계·과제 심화 분석) 읽기. 결제·해금 쓰기는 하지 않는다.
 // 저장 프로필이 있으면 그 카드의 출생 정보로만 계산하고, 없으면 계정 단위 옛 해금(USER 행)만 인정한다.
@@ -30,10 +45,9 @@ export async function handleAstroSection(request, env = {}) {
       const chart = await calculateBasicAstrologyChart(normalized.value, request, env);
       const lang = typeof publicBody.lang === 'string' ? publicBody.lang.slice(0, 8) : 'ko';
       const transitTz = Number(publicBody.transitTz);
-      const result = publicKey === ASTRO_YEARLY_TRANSIT_KEY
-        ? await buildAstroYearlyHtml({ env, request, chart, input, tz: Number.isFinite(transitTz) && transitTz >= -14 && transitTz <= 14 ? transitTz : 9 })
-        : buildAstroSectionHtml({ featureKey: publicKey, chart, lang });
-      const copy = await withReadingEdition(request, env, publicKey, result, { lang });
+      const copy = publicKey === ASTRO_YEARLY_TRANSIT_KEY
+        ? await withReadingEdition(request, env, publicKey, await buildAstroYearlyHtml({ env, request, chart, input, tz: Number.isFinite(transitTz) && transitTz >= -14 && transitTz <= 14 ? transitTz : 9 }), { lang })
+        : await sectionReading(request, env, { featureKey: publicKey, chart, input, lang });
       return json({ ok: true, unlocked: true, accessSource: 'public', featureKey: publicKey, ...copy });
     }
 
@@ -93,10 +107,9 @@ export async function handleAstroSection(request, env = {}) {
     const lang = typeof body?.lang === "string" ? body.lang.slice(0, 8) : "ko";
     // 12개월 흐름: 오늘은 서버 시계 + 화면 기기 시간대(transitTz, 시간 단위)로만 정한다. 범위 밖이면 한국 시간.
     const transitTz = Number(body?.transitTz);
-    const result = yearly
-      ? await buildAstroYearlyHtml({ env, request, chart, input, tz: Number.isFinite(transitTz) && transitTz >= -14 && transitTz <= 14 ? transitTz : 9 })
-      : buildAstroSectionHtml({ featureKey, chart, lang });
-    const { html } = await withReadingEdition(request, env, featureKey, result, { auth, lang });
+    const { html } = yearly
+      ? await withReadingEdition(request, env, featureKey, await buildAstroYearlyHtml({ env, request, chart, input, tz: Number.isFinite(transitTz) && transitTz >= -14 && transitTz <= 14 ? transitTz : 9 }), { auth, lang })
+      : await sectionReading(request, env, { featureKey, chart, input, lang, auth });
     return json({ ok: true, unlocked: true, featureKey, html });
   } catch (error) {
     if (error instanceof HttpError) return json({
