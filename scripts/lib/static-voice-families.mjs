@@ -372,6 +372,26 @@ async function kemet({ spread = [2, 6, 10], category = 'love' } = {}) {
   };
 }
 
+// 전생 궁합 — 얼굴에서 잰 값만 고정한 가상 인물 둘.
+let faceEngine;
+async function pastLife({ mine = { faceRatio: 0.8, eyeSlant: -2, eyeDistRatio: 1.05, mouthCurve: 0.004, mouthRatio: 1.4, noseWidthRatio: 0.9, samjung: { upper: 0.33, middle: 0.3, lower: 0.37 } }, other = { faceRatio: 0.9, eyeSlant: 1, eyeDistRatio: 1.18, mouthCurve: 0, mouthRatio: 1.35, noseWidthRatio: 0.98, samjung: { upper: 0.29, middle: 0.28, lower: 0.43 } } } = {}) {
+  if (!faceEngine) {
+    const context = { window: {}, console };
+    vm.runInNewContext(readFileSync(new URL('../../AnalysisEngine.js', import.meta.url), 'utf8'), context);
+    faceEngine = context.window.faceAnalysisEngine;
+  }
+  const r = faceEngine.calculatePastLifeCompatibility({ primaryAnimal: '사슴상', emoji: '🦌', extractedFeatures: mine }, { primaryAnimal: '곰상', emoji: '🐻', extractedFeatures: other });
+  return {
+    question: '우리는 전생에 어떤 사이였나요?',
+    chapters: [
+      { role: 'answer', title: r.subtitle, paragraphs: [r.summary] },
+      ...r.sections.map((section) => ({ role: 'detail', title: section.title, paragraphs: [section.body] })),
+      { role: 'detail', title: '이번 생의 관계 미션', paragraphs: [r.closing] },
+    ],
+    practice: tableRows([...r.practice]),
+  };
+}
+
 // 베다 아쉬타쿠타 — 화면이 쓰는 calcCompatibility 를 그대로 부른다.
 let vedicPage;
 export async function vedicKoota(a, b) {
@@ -398,6 +418,7 @@ async function vedicCompat({ a = { lon: 47, gender: 'F' }, b = { lon: 231, gende
 export const STATIC_VOICE_FAMILIES = Object.freeze({
   'royal-tea': { narrator: '연이', render: royalTea },
   'kemet-oracle': { narrator: '연이', render: kemet },
+  'pastlife-compat': { narrator: '연이', render: pastLife },
   'vedic-compat': { narrator: '윤달', render: vedicCompat },
   'compass-crossroads': { narrator: '연이', render: (input) => compass('crossroads', input) },
   'compass-future': { narrator: '연이', render: (input) => compass('future', input) },

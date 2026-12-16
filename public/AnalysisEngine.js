@@ -2569,6 +2569,37 @@ async analyze(landmarksData, expressionData, imageAspect) {
   return { type: topType, ...info[topType], score: types[0][1] };
   }
 
+  /**
+   * 얼굴 비율을 보통 얼굴 기준으로 다시 놓는다 — 전생 관상과 전생 궁합이 함께 쓴다.
+   *
+   * 🔴 이 함수가 전생 신분 편중(도장의 장인 62.5%)의 해법이다.
+   * classifyFaceShape 와 삼정 우세 판정은 "절대값이 얼마인가"를 묻는데, 실제 MediaPipe 측정값은 그 대역에 있지 않다.
+   *   · 하정(코끝→턱끝)이 체계적으로 가장 길다 → 삼정 생 argmax 가 사실상 항상 'lower'
+   *   · chinLength(= samjung.lower 와 같은 식)가 거의 항상 0.36 을 넘고, 분류기가 그 하나의 숫자를
+   *     chin·sj.lower 로 두 번 세어 방형에만 +45 를 준다
+   * 축의 순서는 그대로 두고 중심만 옮기면 판정이 "절대적으로 긴가"에서 "보통 얼굴보다 긴가"로 바뀐다.
+   * 기준값은 실사진 측정으로 갱신할 수 있게 여기 한 곳에만 둔다(npm run physio:measure).
+   */
+  centerFaceProportions(features) {
+    const src = features || {};
+    const usual = { faceRatio: 0.850, upper: 0.310, middle: 0.290, lower: 0.400 };
+    const target = { faceRatio: 0.825, third: 1 / 3 };
+    const samjung = src.samjung || usual;
+    const shift = (key) => {
+      const value = Number(samjung[key]);
+      return Number.isFinite(value) ? target.third + (value - usual[key]) : target.third;
+    };
+    // 편차를 그대로 더하므로 합은 1 로 유지된다(Σ기준 = Σ목표 = 1).
+    const centered = { upper: shift('upper'), middle: shift('middle'), lower: shift('lower') };
+    const faceRatio = src.faceRatio == null ? NaN : Number(src.faceRatio);
+    return {
+      ...src,
+      faceRatio: Number.isFinite(faceRatio) ? target.faceRatio + (faceRatio - usual.faceRatio) : target.faceRatio,
+      chinLength: centered.lower,
+      samjung: centered
+    };
+  }
+
   calculatePastLifePhysiognomy(result) {
     const animalName = String(result && result.primaryAnimal || '');
     const animal = this.animalDb.animals.find(a => a.name === animalName) || {};
@@ -2612,89 +2643,171 @@ async analyze(landmarksData, expressionData, imageAspect) {
     };
   }
 
+  /**
+   * 전생 궁합 — 점수마다 어느 얼굴 자리에서 몇 점이 움직였는지 reasons 로 남긴다(value = base + 합).
+   *   전생 끌림 = 얼굴 오행의 생극 + 눈매의 음양 / 업장 부채 = 얼굴 오행의 극 + 인당의 너비
+   *   말투 궁합 = 두 입매 / 현실 궁합 = 두 코 + 하정 / 재회 자력 = 삼정을 겹친 균형 + 인당
+   * 얼굴형과 삼정은 보통 얼굴과 견준 값(centerFaceProportions)으로 본다. 전생 관상 화면의 신분과 같은 판정이다.
+   * 점수 폭과 등급 칸은 실제 얼굴 157개에서 뽑은 1,000쌍으로 맞췄다.
+   */
   calculatePastLifeCompatibility(result1, result2) {
-    const animal1 = String(result1 && result1.primaryAnimal || '첫 번째 얼굴');
-    const animal2 = String(result2 && result2.primaryAnimal || '두 번째 얼굴');
-    const emoji1 = String(result1 && result1.emoji || '✦');
-    const emoji2 = String(result2 && result2.emoji || '✦');
-    const id1 = (this.animalDb.animals.find(a => a.name === animal1) || {}).id || '';
-    const id2 = (this.animalDb.animals.find(a => a.name === animal2) || {}).id || '';
-    const feat1 = result1 && result1.extractedFeatures ? result1.extractedFeatures : {};
-    const feat2 = result2 && result2.extractedFeatures ? result2.extractedFeatures : {};
-    const shape1 = this.classifyFaceShape(feat1);
-    const shape2 = this.classifyFaceShape(feat2);
-    const samjung1 = feat1.samjung || { upper: 0.333, middle: 0.333, lower: 0.334 };
-    const samjung2 = feat2.samjung || { upper: 0.333, middle: 0.333, lower: 0.334 };
-    const dominantOf = (samjung) => {
-      const item = Object.entries(samjung).sort((a, b) => Number(b[1] || 0) - Number(a[1] || 0))[0] || ['middle'];
-      return item[0] || 'middle';
+    const name = (result, fallback) => String((result && result.primaryAnimal) || fallback);
+    const animal1 = name(result1, '첫 번째 얼굴');
+    const animal2 = name(result2, '두 번째 얼굴');
+    const emoji1 = String((result1 && result1.emoji) || '✦');
+    const emoji2 = String((result2 && result2.emoji) || '✦');
+    const feat1 = (result1 && result1.extractedFeatures) || {};
+    const feat2 = (result2 && result2.extractedFeatures) || {};
+    const centered1 = this.centerFaceProportions(feat1);
+    const centered2 = this.centerFaceProportions(feat2);
+    const samjung1 = centered1.samjung;
+    const samjung2 = centered2.samjung;
+    const shape1 = this.classifyFaceShape(centered1);
+    const shape2 = this.classifyFaceShape(centered2);
+    const num = (features, key, middle) => (features[key] != null && Number.isFinite(Number(features[key])) ? Number(features[key]) : middle);
+    const clamp = (value, low, high) => Math.round(Math.max(low, Math.min(high, value)));
+    const longest = (samjung) => ['upper', 'middle', 'lower'].reduce((top, key) => (samjung[key] > samjung[top] ? key : top), 'middle');
+    const dom1 = longest(samjung1);
+    const dom2 = longest(samjung2);
+    const DOM = {
+      upper: { part: '이마 쪽 상정', and: '먼 앞날을 먼저 그리고', ends: '먼 앞날을 먼저 그립니다', again: '떨어져 지내도 함께 그린 앞날 앞에서 다시 만납니다' },
+      middle: { part: '눈썹에서 코끝까지의 중정', and: '곁의 사람을 먼저 살피고', ends: '곁의 사람을 먼저 살핍니다', again: '떨어져 지내도 서로의 안부에서 다시 이어집니다' },
+      lower: { part: '코끝에서 턱까지의 하정', and: '오늘의 살림을 먼저 챙기고', ends: '오늘의 살림을 먼저 챙깁니다', again: '떨어져 지내도 함께 지내던 자리로 돌아옵니다' }
     };
-    const dom1 = dominantOf(samjung1);
-    const dom2 = dominantOf(samjung2);
-    const shapePair = `${shape1.type}-${shape2.type}`;
-    const reverseShapePair = `${shape2.type}-${shape1.type}`;
-    const fatedPairs = ['dog-cat', 'cat-dog', 'fox-rabbit', 'rabbit-fox', 'tiger-deer', 'deer-tiger', 'wolf-deer', 'deer-wolf', 'eagle-snake', 'snake-eagle'];
-    const intensePairs = ['fox-snake', 'snake-fox', 'tiger-lion', 'lion-tiger', 'cat-cat', 'wolf-wolf', 'eagle-eagle'];
-    const softPairs = ['dog-rabbit', 'rabbit-dog', 'bear-rabbit', 'rabbit-bear', 'otter-dog', 'dog-otter', 'koala-alpaca', 'alpaca-koala'];
-    const pairKey = `${id1}-${id2}`;
 
-    let score = 64;
-    if (dom1 === dom2) score += 8;
-    if (shape1.type === shape2.type) score += 7;
-    if (['round-square', 'round-long', 'long-triangle', 'square-round'].includes(shapePair) || ['round-square', 'round-long', 'long-triangle', 'square-round'].includes(reverseShapePair)) score += 9;
-    if (fatedPairs.includes(pairKey)) score += 12;
-    if (softPairs.includes(pairKey)) score += 10;
-    if (intensePairs.includes(pairKey)) score += 6;
-    score += Math.max(0, 8 - Math.abs(Number(feat1.faceRatio || 0.82) - Number(feat2.faceRatio || 0.82)) * 40);
-    score = Math.max(42, Math.min(98, Math.round(score)));
+    // 얼굴 오행의 생극. 원형은 토와 수를 함께 지니므로 두 기운을 모두 본다.
+    const elements1 = shape1.element.split('·');
+    const elements2 = shape2.element.split('·');
+    const FEEDS = { 木: '火', 火: '土', 土: '金', 金: '水', 水: '木' };
+    const CURBS = { 木: '土', 土: '水', 水: '火', 火: '金', 金: '木' };
+    const joins = (map, from, to) => from.some((one) => to.includes(map[one]));
+    const same = shape1.type === shape2.type;
+    const gives = !same && joins(FEEDS, elements1, elements2);
+    const takes = !same && joins(FEEDS, elements2, elements1);
+    const curbs = !same && joins(CURBS, elements1, elements2);
+    const flow = same ? 'same' : gives && !takes ? 'gives' : takes && !gives ? 'takes' : gives ? 'both' : curbs ? 'curbs' : 'curbed';
+    // 오행 이름은 우리말로 읽고 그 받침에 조사를 맞춘다.
+    const SPOKEN = { 木: ['나무(木)', false], 火: ['불(火)', true], 金: ['쇠(金)', false], '土·水': ['흙과 물(土·水)', true] };
+    const spoken = (shape) => SPOKEN[shape.element] || [shape.element, false];
+    const [word1, closed1] = spoken(shape1);
+    const [word2, closed2] = spoken(shape2);
+    const pair = word1 + (closed1 ? '과 ' : '와 ') + word2;
+    const pairMeets = pair + (closed2 ? '이' : '가') + ' 만나면';
+    const FLOW = {
+      same: { bond: 10, debt: 2, type: ['같은 문을 지키던 동료', '거울처럼 닮은 인연'], text: '두 얼굴이 같은 ' + word1 + ' 기운입니다. 전생에 같은 일을 나눠 하던 사이라 첫날부터 말이 통합니다.', clash: '닮은 만큼 물러설 줄 모르는 순간도 닮았습니다. 말다툼이 시작되면 먼저 멈추는 사람을 미리 정해 두면 도움이 됩니다.' },
+      gives: { bond: 20, debt: -10, type: ['길을 내주던 스승의 인연', '서로의 이름을 기억한 인연'], text: pairMeets + ' 당신의 기운이 상대를 살립니다. 전생에 당신이 먼저 손을 내밀었고, 그 손을 상대가 기억하고 있습니다.', clash: '당신이 먼저 주고 먼저 지칩니다. 받고 싶은 것을 한 가지씩 말하면 도움이 됩니다.' },
+      takes: { bond: 18, debt: -4, type: ['빚을 갚으러 돌아온 인연', '등불을 들어 주던 인연'], text: pairMeets + ' 상대의 기운이 당신을 살립니다. 전생에 받은 도움을 이번에는 당신이 돌려주러 왔습니다.', clash: '받는 일이 익숙해지면 고마움이 말이 되지 못합니다. 고마운 일을 그날 바로 말하면 도움이 됩니다.' },
+      both: { bond: 16, debt: 0, type: ['다시 만난 서약의 짝', '번갈아 길을 열던 인연'], text: pair + (closed2 ? '은' : '는') + ' 서로를 번갈아 살립니다. 한 생은 당신이, 한 생은 상대가 앞에 섰던 사이입니다.', clash: '둘 다 앞에 서려 할 때 걸음이 엉킵니다. 일마다 앞장설 사람을 정하면 도움이 됩니다.' },
+      curbs: { bond: -8, debt: 20, type: ['업장을 정리하러 온 인연', '고삐를 쥐었던 인연'], text: pairMeets + ' 당신의 기운이 상대를 누릅니다. 전생에 당신이 정하고 상대가 따랐던 자리의 흔적입니다.', clash: '당신의 바른말이 상대에게는 명령으로 들립니다. 결론보다 이유를 먼저 말하면 도움이 됩니다.' },
+      curbed: { bond: -8, debt: 18, type: ['서로를 깨우는 시험의 인연', '갚을 말이 남은 인연'], text: pairMeets + ' 상대의 기운이 당신을 조입니다. 전생에 삼켰던 말이 이번 생의 긴장으로 남았습니다.', clash: '참다가 한꺼번에 터뜨리기 쉽습니다. 불편한 일을 그 주 안에 하나씩 꺼내면 도움이 됩니다.' }
+    }[flow];
+    const relationType = FLOW.type[dom1 === dom2 ? 1 : 0];
 
-    const typePool = score >= 88
-      ? ['왕실의 봉인 인연', '다시 만난 서약의 짝', '별문을 함께 지키던 동맹']
-      : score >= 76
-        ? ['금지된 정원의 인연', '전우로 시작해 연인이 된 인연', '서로의 이름을 기억한 인연']
-        : score >= 64
-          ? ['빚을 갚으러 돌아온 인연', '스승과 제자로 엇갈린 인연', '미완의 약속을 품은 인연']
-          : ['서로를 깨우는 시험의 인연', '닮아서 부딪히는 거울 인연', '업장을 정리하러 온 인연'];
-    const typeIndex = Math.abs((id1 + id2 + shape1.type + shape2.type).split('').reduce((sum, ch) => sum + ch.charCodeAt(0), 0)) % typePool.length;
-    const relationType = typePool[typeIndex];
-    const grade = score >= 90 ? '운명 재회급' : score >= 80 ? '강한 카르마' : score >= 68 ? '묘한 재회운' : '업장 정리형';
-    const attraction = score >= 82
-      ? `${emoji1} ${animal1}의 기운이 ${emoji2} ${animal2}의 오래된 기억을 건드립니다. 처음부터 익숙하거나 이상하게 신경 쓰이는 끌림이 강합니다.`
-      : `${animal1}과 ${animal2}는 빠르게 달아오르기보다, 반복해서 마주칠수록 전생의 실마리가 또렷해지는 조합입니다.`;
-    const conflict = intensePairs.includes(pairKey)
-      ? '전생에서 서로의 자존심을 건드린 흔적이 강합니다. 이번 생에서는 이기고 지는 대화보다 먼저 풀어내는 말투가 중요합니다.'
-      : dom1 === dom2
-        ? '두 사람은 같은 감정 리듬을 공유하지만, 동시에 같은 순간에 고집이 세질 수 있습니다. 침묵이 길어지기 전에 작게 풀어야 합니다.'
-        : '전생의 갈등은 속도 차이에서 시작됩니다. 한 사람은 빠르게 확신하고, 한 사람은 천천히 마음의 문을 여는 흐름입니다.';
-    const mission = score >= 82
-      ? '이번 생의 미션은 서로의 재능을 현실로 끌어내는 것입니다. 함께 목표를 세우면 애정이 성과로 이어집니다.'
-      : '이번 생의 미션은 관계를 통해 오래된 반응 패턴을 알아차리는 것입니다. 서운함이 올라올 때 바로 결론내리지 마세요.';
-    const reunion = score >= 85 ? '끊겨도 다시 이어지는 힘이 강합니다.' : score >= 70 ? '시간을 두고 다시 확인하는 재회 흐름이 있습니다.' : '억지로 붙잡기보다 마음의 빚을 정리할수록 인연이 가벼워집니다.';
+    // 두 얼굴이 다를 때는 누가 어느 쪽인지 이름을 붙인다.
+    const [me, you] = [{ of: '당신의', is: '당신은', who: '당신이' }, { of: '상대의', is: '상대는', who: '상대가' }];
+    const split = (first) => (first ? [me, you] : [you, me]);
 
+    // 눈매의 음양: 올라간 눈과 내려온 눈이 만나면 서로 당긴다.
+    const eye = (features) => { const slant = num(features, 'eyeSlant', -0.5); return slant <= -1.5 ? 'up' : slant >= 0.5 ? 'down' : 'level'; };
+    const eyes = [eye(feat1), eye(feat2)].sort().join(':');
+    const [raised, other] = split(eye(feat1) === 'up');
+    const [level, moved] = split(eye(feat1) === 'level');
+    const [eyePoint, eyeText] = {
+      'down:up': [20, raised.of + ' 올라간 눈꼬리와 ' + other.of + ' 내려온 눈꼬리가 마주 봅니다. 음과 양이 맞물려 첫눈에 서로를 알아봅니다.'],
+      'level:up': [8, level.of + ' 수평한 눈매가 ' + moved.of + ' 앞서 나가는 기세를 고르게 받아 줍니다. 볼수록 편해지는 끌림입니다.'],
+      'down:level': [8, level.of + ' 수평한 눈매가 ' + moved.of + ' 여린 마음을 고르게 받쳐 줍니다. 조용히 깊어지는 끌림입니다.'],
+      'up:up': [0, '두 사람 모두 눈꼬리가 올라가 있습니다. 같은 것을 동시에 알아보고 같은 순간에 먼저 나섭니다.'],
+      'level:level': [2, '두 사람 모두 눈매가 수평합니다. 서두르지 않는 눈빛이 닮아 오래 볼수록 깊어집니다.'],
+      'down:down': [0, '두 사람 모두 눈꼬리가 내려와 있습니다. 서로를 먼저 살피느라 속마음을 늦게 꺼냅니다. 반가운 날 반갑다고 바로 말하면 도움이 됩니다.']
+    }[eyes];
+
+    // 인당(미간)의 너비: 넓을수록 풀고 넘기고, 좁을수록 오래 쥔다.
+    const isWide = (features) => num(features, 'eyeDistRatio', 1.1) >= 1.1;
+    const wide = [feat1, feat2].filter(isWide).length;
+    const [open, holding] = split(isWide(feat1));
+    const browDebt = [16, 4, -12][wide];
+    const browText = ['두 사람 모두 인당이 좁아 서운함을 오래 쥡니다. 서운한 일은 사흘 안에 꺼내면 도움이 됩니다.', open.is + ' 인당이 넓어 금방 풀고, ' + holding.is + ' 인당이 좁아 오래 기억합니다.', '두 사람 모두 인당이 넓어 묵은 감정을 잘 흘려보냅니다.'][wide];
+
+    // 입매: 입꼬리와 입의 크기
+    const lifts = (features) => num(features, 'mouthCurve', 0) >= 0.002;
+    const droops = (features) => num(features, 'mouthCurve', 0) <= -0.002;
+    const lift = [feat1, feat2].filter(lifts).length;
+    const droop = [feat1, feat2].filter(droops).length;
+    const mouthGap = num(feat1, 'mouthRatio', 1.36) - num(feat2, 'mouthRatio', 1.36);
+    const alike = Math.abs(mouthGap) <= 0.12;
+    const [smiling, quiet] = split(lifts(feat1));
+    const [talker, listener] = split(mouthGap > 0);
+    const mouthText = (lift === 2 ? '두 사람 모두 입꼬리가 올라가 있어 말이 둥글게 오갑니다. '
+      : lift && droop ? smiling.is + ' 웃으며 말을 꺼내고, ' + quiet.is + ' 할 말을 안으로 삼킵니다. '
+        : lift ? smiling.of + ' 올라간 입꼬리가 ' + quiet.of + ' 무거운 말끝을 풀어 줍니다. '
+          : droop === 2 ? '두 사람 모두 입꼬리가 아래로 닫혀 할 말을 안으로 삼킵니다. '
+            : droop ? split(droops(feat1))[0].is + ' 입꼬리가 아래로 닫혀 할 말을 안으로 삼킵니다. ' : '두 입매가 가지런해 말의 무게를 압니다. ')
+      + (alike ? '입의 크기도 비슷해 말하는 양이 맞습니다.' : talker.is + ' 말로 풀고 ' + listener.is + ' 침묵으로 푸니, 답을 기다리는 시간을 정해 두면 도움이 됩니다.');
+
+    // 코(재백)와 하정(지각): 살림과 끈기의 자리
+    const isFull = (features) => num(features, 'noseWidthRatio', 0.93) >= 0.93;
+    const fullNose = [feat1, feat2].filter(isFull).length;
+    const [keeper, guide] = split(isFull(feat1));
+    const nosePoint = [0, 16, 10][fullNose];
+    const basePoint = clamp(((samjung1.lower + samjung2.lower) / 2 - 1 / 3) * 300, -12, 12);
+    const homeText = ['두 사람 모두 코가 갸름해 돈보다 뜻을 먼저 봅니다. 매달 모을 금액을 정해 두면 도움이 됩니다.', keeper.of + ' 두툼한 코가 살림을 지키고, ' + guide.of + ' 갸름한 코가 방향을 잡습니다.', '두 사람 모두 코가 두툼해 쥔 것을 지키는 힘이 셉니다. 큰돈은 각자 맡을 몫을 나누면 도움이 됩니다.'][fullNose]
+      + (basePoint >= 4 ? ' 턱 쪽 하정도 든든해 함께 사는 날이 길수록 자리가 단단해집니다.' : basePoint <= -4 ? ' 턱 쪽 하정은 짧은 편이라, 저녁마다 그날 쓴 돈을 함께 적으면 도움이 됩니다.' : '');
+
+    // 두 얼굴의 삼정을 겹쳐 한 얼굴로 보았을 때의 균형
+    const uneven = ['upper', 'middle', 'lower'].reduce((sum, key) => sum + Math.abs((samjung1[key] + samjung2[key]) / 2 - 1 / 3), 0);
+    const samjungPoint = clamp(32 - uneven * 500, -14, 30);
+    const samjungText = dom1 === dom2
+      ? '두 사람 모두 보통 얼굴보다 ' + DOM[dom1].part + '이 길어 ' + DOM[dom1].ends + '. 마음 쓰는 곳이 같으니 ' + DOM[dom1].again + '.'
+      : '당신은 ' + DOM[dom1].part + '이 길어 ' + DOM[dom1].and + ', 상대는 ' + DOM[dom2].part + '이 길어 ' + DOM[dom2].ends + '. 서로 비어 있는 자리를 채우는 사이입니다.';
+
+    const metric = (label, base, text, reasons) => ({ label, base, text, reasons, value: clamp(reasons.reduce((sum, [, point]) => sum + point, base), 5, 97) });
     const metrics = [
-      { label: '전생 끌림', value: Math.min(99, score + 4), text: attraction },
-      { label: '업장 부채', value: Math.max(36, 104 - score), text: score >= 82 ? '부채보다 약속의 기운이 강합니다.' : '풀어야 할 감정 잔상이 남아 있습니다.' },
-      { label: '말투 궁합', value: Math.max(45, Math.min(96, score - (dom1 === dom2 ? 4 : 0) + 3)), text: '짧은 확인, 부드러운 농담, 늦은 밤의 긴 대화가 관계를 살립니다.' },
-      { label: '현실 궁합', value: Math.max(40, Math.min(95, score + (shape1.element === shape2.element ? 2 : 6))), text: '돈과 일은 역할을 나눌수록 안정됩니다. 한 사람은 방향, 한 사람은 리듬을 맡으면 좋습니다.' },
-      { label: '재회 자력', value: Math.max(42, Math.min(98, score + (fatedPairs.includes(pairKey) ? 7 : -2))), text: reunion }
+      metric('전생 끌림', 50, eyeText, [['얼굴 오행 ' + pair, FLOW.bond], ['눈매의 음양', eyePoint]]),
+      metric('업장 부채', 50, browText, [['얼굴 오행 ' + pair, FLOW.debt], ['인당의 너비', browDebt]]),
+      metric('말투 궁합', 50, mouthText, [['입꼬리', lift * 12 - droop * 12], ['입의 크기', alike ? 12 : -4]]),
+      metric('현실 궁합', 50, homeText, [['코의 너비', nosePoint], ['턱 쪽 하정', basePoint]]),
+      metric('재회 자력', 50, samjungText, [['삼정을 겹친 균형', samjungPoint], ['인당의 너비', Math.round(-browDebt / 2)]])
     ];
+    // 업장 부채는 무거울수록 깎는다.
+    const score = Math.round((metrics[0].value + (100 - metrics[1].value) + metrics[2].value + metrics[3].value + metrics[4].value) / 5);
+    const grade = score >= 67 ? '운명 재회' : score >= 60 ? '깊은 카르마' : score >= 52 ? '이어지는 인연' : '풀어낼 인연';
+    const mission = {
+      same: '닮은 두 사람이 서로 다른 일을 하나씩 맡는 것',
+      gives: '당신이 준 만큼 받을 자리를 만드는 것',
+      takes: '받은 도움을 이번에는 먼저 갚는 것',
+      both: '번갈아 앞에 서는 약속을 지키는 것',
+      curbs: '정해 주던 자리에서 내려와 물어보는 것',
+      curbed: '삼켰던 말을 제때 꺼내는 것'
+    }[flow];
 
     return {
       score,
       grade,
       relationType,
-      title: `${emoji1} ${animal1} × ${emoji2} ${animal2}`,
-      subtitle: `${shape1.name}와 ${shape2.name}이 만든 ${relationType}`,
-      summary: `${animal1}과 ${animal2}는 ${grade}의 흐름을 가진 조합입니다. 전생의 감정은 장난처럼 시작해도, 중요한 순간에는 꽤 깊게 흔들립니다.`,
+      title: emoji1 + ' ' + animal1 + ' × ' + emoji2 + ' ' + animal2,
+      subtitle: shape1.name + '과 ' + shape2.name + ', ' + relationType,
+      summary: FLOW.text,
       sections: [
-        { title: '첫눈에 끌리는 이유', body: attraction },
-        { title: '전생에서 반복된 갈등', body: conflict },
-        { title: '이번 생에서 다시 만난 목적', body: mission },
-        { title: '질투와 집착 포인트', body: `${dom1 === dom2 ? '같은 곳에서 예민해져 서로의 마음을 다 안다고 착각하기 쉽습니다.' : '한 사람은 확인을 원하고, 한 사람은 자유를 원할 때 작은 오해가 커집니다.'} 애정을 시험하지 말고 원하는 방식을 직접 말하세요.` },
-        { title: '둘만의 전생 상징', body: `${shape1.element}와 ${shape2.element}의 문양이 겹친 오래된 부적입니다. 함께 있을 때 반복되는 색, 장소, 노래가 이 인연의 힌트가 됩니다.` }
+        { title: '첫눈에 끌리는 이유', body: eyeText },
+        { title: '서운함이 남는 자리', body: browText },
+        { title: '말이 오가는 길', body: mouthText },
+        { title: '함께 사는 살림', body: homeText },
+        { title: '다시 이어지는 힘', body: samjungText }
       ],
       metrics,
-      closing: `둘의 관계 미션은 “${mission.replace(/입니다\.$/, '으로 남기는 것')}”입니다. ${reunion}`,
+      practice: [
+        { period: '이번 주', action: {
+          same: '다음 다툼에서 먼저 멈출 사람을 정해 두 사람 모두 휴대폰에 적으십시오.',
+          gives: '상대에게 바라는 것 하나를 골라 부탁의 말로 전하십시오.',
+          takes: '받은 도움 하나를 골라 같은 크기로 돌려주십시오.',
+          both: '이번 주에 함께할 일을 둘로 나눠 앞장설 사람을 하나씩 정하십시오.',
+          curbs: '정해 놓고 알려 주던 일 하나를 상대에게 먼저 물어보십시오.',
+          curbed: '삼켜 둔 말 하나를 짧은 글로 적어 건네십시오.'
+        }[flow], why: '얼굴 오행 ' + pair },
+        { period: '이번 달', action: ['서운한 일을 적어 두고 한 달에 한 번 함께 읽고 지우십시오.', '금방 푸는 ' + open.who + ' 먼저 말을 걸고, 오래 쥐는 ' + holding.who + ' 이야기할 날짜를 정하십시오.', '풀린 일은 다시 꺼내지 않기로 약속하십시오.'][wide], why: '인당의 너비' },
+        { period: '석 달', action: dom1 === dom2 ? '두 사람이 함께 쉬는 날을 달마다 하루씩 정하십시오.' : '서로 잘하는 때에 맞춰 할 일을 나누십시오.', why: '삼정의 균형' }
+      ],
+      closing: '두 사람의 과제는 ' + mission + '입니다. ' + FLOW.clash
     };
   }
 
