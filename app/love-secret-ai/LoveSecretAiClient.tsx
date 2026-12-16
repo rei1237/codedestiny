@@ -2497,7 +2497,7 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
                       <p className="text-xs font-semibold tracking-[0.14em] text-[var(--ls-accent)]">
                         STEP {step + 1} / {STEPS.length}
                       </p>
-                      <h2 className="mt-1 break-keep text-xl font-semibold text-[var(--ls-text)] [font-family:var(--font-serif)] sm:text-2xl">
+                      <h2 className="mt-1 break-keep text-xl font-normal text-[var(--ls-text)] [font-family:var(--font-serif)] sm:text-2xl">
                         {copy.stepTitle[activeStep.id]}
                       </h2>
                       <p className="mt-1.5 text-sm leading-6 text-[var(--ls-text-muted)]">{copy.stepHelper[activeStep.id]}</p>
@@ -2984,7 +2984,7 @@ function LoveSecretPromiseCard() {
     <section className="rounded-3xl border border-[var(--ls-line)] bg-[var(--ls-surface)] p-5 shadow-[var(--ls-glow)]">
       <div className="flex items-center gap-2 text-[var(--ls-accent)]">
         <Moon className="h-4 w-4" aria-hidden="true" />
-        <h2 className="text-base font-semibold text-[var(--ls-text)]">{copy.promiseCardHeading}</h2>
+        <h2 className="text-base font-normal text-[var(--ls-text)]">{copy.promiseCardHeading}</h2>
       </div>
       <ul className="mt-4 grid gap-2">
         {copy.analysisItems.map((item) => (

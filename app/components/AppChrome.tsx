@@ -195,6 +195,8 @@ function isUnsafePaymentReferrer(referrer: string) {
 function FeatureBackHomeNav() {
   const pathname = usePathname();
   const isNeoRoom = pathname?.includes("/neo-operation-room");
+  // 마스터 팔레트를 쓰는 시작 화면은 내비 띠도 그 색을 따른다. 결과 화면은 자체 색이라 넣지 않는다.
+  const masterPalette = { "/new-year-ai-consultation": styles.neoMoon, "/life-book-ai": styles.yunMoon }[(pathname ?? "").replace(/\/$/, "")] ?? "";
   const router = useRouter();
   const locale = useLocale() as ChromeLocale;
   const copy = FEATURE_NAV_COPY[locale] ?? FEATURE_NAV_COPY.ko;
@@ -225,7 +227,7 @@ function FeatureBackHomeNav() {
     // cd-feature-nav remains the marker hidden when the mobile tab bar is mounted.
     <nav
       aria-label="Feature navigation"
-      className={`cd-feature-nav ${styles.navigation} ${isNeoRoom ? styles.neo : ""}`}
+      className={`cd-feature-nav ${styles.navigation} ${isNeoRoom ? styles.neo : masterPalette}`}
     >
       <button
         type="button"

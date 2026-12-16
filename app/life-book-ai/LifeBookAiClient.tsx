@@ -1938,7 +1938,7 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
             <form data-moonlit-form="" id="life-book-form" onSubmit={submit} className={intro.bookForm}>
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0 basis-full">
-                  <h2 className="mt-1 text-2xl font-semibold text-[color:var(--cd-yun-moon-ink)]">{copy.formHeading}</h2>
+                  <h2 className="mt-1 text-2xl font-normal text-[color:var(--cd-yun-moon-ink)]">{copy.formHeading}</h2>
                   <p className="mt-2 max-w-2xl text-sm leading-6 text-[color:var(--cd-yun-moon-muted)]">
                     {copy.formDescription}
                   </p>
@@ -2107,7 +2107,7 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
               <section className="rounded-lg border border-[color:var(--cd-yun-moon-line)] bg-[color:var(--cd-yun-moon-sheet)] p-4 shadow-2xl shadow-black/20  sm:p-5">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
-                    <h2 className="mt-1 text-2xl font-semibold text-[color:var(--cd-yun-moon-ink)]">{copy.nextChapterWaitingHeading}</h2>
+                    <h2 className="mt-1 text-2xl font-normal text-[color:var(--cd-yun-moon-ink)]">{copy.nextChapterWaitingHeading}</h2>
                   </div>
                   {isReadyToGenerate && <CheckCircle2 className="h-6 w-6 text-[color:var(--cd-yun-moon-periwinkle)]" aria-hidden="true" />}
                 </div>
@@ -2166,7 +2166,7 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
             {status === "completed" && resultUrl && (
               <section className="rounded-lg border border-[color:var(--cd-yun-moon-line)] bg-[color:color-mix(in_srgb,var(--cd-yun-moon-periwinkle)_10%,transparent)] p-5 shadow-2xl shadow-black/20 ">
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-[color:var(--cd-yun-moon-periwinkle)]">Completed</p>
-                <h2 className="mt-1 text-2xl font-semibold text-[color:var(--cd-yun-moon-ink)]">{copy.completedHeading}</h2>
+                <h2 className="mt-1 text-2xl font-normal text-[color:var(--cd-yun-moon-ink)]">{copy.completedHeading}</h2>
                 <p className="mt-2 text-sm leading-6 text-[color:var(--cd-yun-moon-muted)]">
                   {copy.completedDescription}
                 </p>

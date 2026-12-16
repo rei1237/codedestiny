@@ -1222,7 +1222,7 @@ const NYAI_SEASON_CSS = `
 }
 
 .nyai-month-head span {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--nyai-text-dim);
 }
 
@@ -1242,10 +1242,10 @@ const NYAI_SEASON_CSS = `
   border: 1px solid var(--nyai-gold-hair);
 }
 
-.nyai-quarter-card span { font-size: 10px; color: var(--nyai-text-dim); }
+.nyai-quarter-card span { font-size: 12px; color: var(--nyai-text-dim); }
 /* 세운 오행색 유지 구역 — 분기 요약과 아래 월별 칸이 그 해의 기운을 색으로 전달한다. */
 .nyai-quarter-card strong { font-size: 12px; color: var(--nyai-accent, #c9a227); }
-.nyai-quarter-card small { font-size: 10px; color: var(--nyai-text-dim); }
+.nyai-quarter-card small { font-size: 12px; color: var(--nyai-text-dim); }
 
 .nyai-month-grid {
   display: grid;
@@ -1270,7 +1270,7 @@ const NYAI_SEASON_CSS = `
 
 .nyai-month-cell strong { font-size: 13px; }
 .nyai-month-cell span { font-family: var(--nyai-serif); font-size: 12px; color: var(--nyai-text-dim); }
-.nyai-month-cell small { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; }
+.nyai-month-cell small { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; }
 
 /* 기회 칸은 그 해 세운의 오행색을 그대로 입는다(정보 전달 + 해마다 다른 시즌 아이덴티티). */
 .nyai-month-cell--opportunity {
@@ -1319,7 +1319,7 @@ const NYAI_SEASON_CSS = `
 
 .nyai-month-hint {
   margin: 0;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--nyai-text-dim);
 }
 
@@ -1357,7 +1357,7 @@ const NYAI_SEASON_CSS = `
 .nyai-domain-label { font-size: 12.5px; font-weight: 700; }
 .nyai-domain-level {
   margin-left: auto;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.04em;
   padding: 1px 7px;
@@ -1384,7 +1384,7 @@ const NYAI_SEASON_CSS = `
 
 .nyai-domain-basis {
   margin: 0;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.62;
   color: var(--nyai-text-dim);
   word-break: keep-all;
@@ -1400,7 +1400,7 @@ const NYAI_SEASON_CSS = `
 }
 
 .nyai-month-letter-label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.06em;
   color: var(--nyai-accent, #c9a227);
@@ -1476,7 +1476,7 @@ const NYAI_SEASON_CSS = `
 
 .nyai-letter-ganji {
   font-family: var(--nyai-serif);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--nyai-text-dim);
 }
 
@@ -2961,7 +2961,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
         }
 
         .nyai-chapter-kicker {
-          font-size: 11.5px;
+          font-size: 12px;
           letter-spacing: .08em;
           color: var(--nyai-jade-bright);
         }
@@ -3318,6 +3318,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
 
         .nyai-form label {
           display: grid;
+          align-content: start;
           gap: 7px;
           color: var(--nyai-text);
           /* 입력 라벨은 도움말(14px)보다 작으면 위계가 뒤집힌다. 굵기·밝은 색으로 구분하고 크기는 같게 둔다. */
@@ -3348,6 +3349,11 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
         .nyai-form select {
           min-height: 44px;
           padding: 0 12px;
+        }
+
+        /* 두 칸 배치에서는 안쪽 폭이 88px 이하라 날짜 열 글자(91px)가 잘린다. 생년월일만 한 줄을 다 쓴다. */
+        @media (max-width: 480px) {
+          .nyai-grid > label:has(> [data-cd-birth-date]) { grid-column: 1 / -1; }
         }
 
         .nyai-form select option {
