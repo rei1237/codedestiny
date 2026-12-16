@@ -22294,6 +22294,11 @@ function renderZiwei(p, natal, targetId) {
           panel.addEventListener('toggle', syncPanelState);
         });
         zwBindBasicPaidGates(wrapper);
+        // 서버가 배달하는 네 장은 서버가 판을 고른다. 이 장만 화면이 그리므로 여기서 판을 맞춘다.
+        var zwLifeYearlyBody = wrapper.querySelector('#zwBasicPaidGate_ziwei_life_yearly_flow .cd-section-gate__body');
+        if (zwLifeYearlyBody) import('/js/core/reading-edition.mjs').then(function(module) {
+          return module.applyReadingEdition('ziwei_life_yearly_flow', zwLifeYearlyBody);
+        }).catch(function() { /* 그려 둔 글을 그대로 둔다. */ });
         // 부부궁 심화 장의 별 그림(#zwLoveDestinyStarCanvas)은 서버 본문과 함께 늦게 도착하므로 배달된 뒤에 그린다(_cdZwServerBodyDelivered).
         window.__cdZwDrawLoveStar = function(scope){
           var loveCanvas = scope && scope.querySelector ? scope.querySelector('#zwLoveDestinyStarCanvas') : null;

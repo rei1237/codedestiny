@@ -1779,6 +1779,11 @@ const app = {
         return withCorsHeaders(request, env, await handleSajuSection(request, env));
       }
 
+      if (url.pathname === "/api/reading-edition") {
+        const { handleReadingEdition } = await import("./routes/reading-edition.js");
+        return withCorsHeaders(request, env, await handleReadingEdition(request, env));
+      }
+
       if (url.pathname === "/api/saju-compat-basic" || url.pathname.startsWith("/api/saju-compat-basic/")) {
         return withCorsHeaders(request, env, await handleSajuCompatBasicRoutes(request, env));
       }
