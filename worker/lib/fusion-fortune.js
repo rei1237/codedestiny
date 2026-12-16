@@ -37,6 +37,7 @@ import {
 import { buildGuardianFortuneContext } from "./guardian-fortune-context.js";
 import { sajuAuthorityOn } from "./saju-authority-consumer.js";
 import { selectShinsalFacts, shinsalFactsPinned } from "./engine-rollout.js";
+import { natalTraitLines } from "./natal-trait-evidence.js";
 import { buildShinsalFactsBlock } from "../../lib/saju/shinsal-facts-block.mjs";
 import { GEMINI_INPUT_TOKEN_HARD_LIMIT } from "../../lib/gemini-input-token-limit.mjs";
 import { buildIntegratedInsight } from "./guardian-fortune-insight.js";
@@ -2050,6 +2051,11 @@ export async function generateFusionFortuneRequest({ input = {}, loadHistory = l
     // 신살 사실 블록 핀도 새 전문가 판 계산 컨텍스트에만 박는다. 핀 없이 저장된 세션은 플래그를 켜도 끝까지 off 다.
     // 핀은 비공개 스냅샷 컨텍스트에만 남고 입력 식별자·캐시 접두사·프롬프트 투영에는 들어가지 않는다.
     if (!priorSnapshot?.context && !priorResult && contextResult.context?.version === FUSION_EXPERT_VERSION && selectShinsalFacts(env, "fusion")) contextResult.context = { ...contextResult.context, shinsalFacts: selectShinsalFacts(env, "fusion") };
+    // 승인 판정 주문의 타고난 성향 근거도 새 계산 컨텍스트에만 줄째 저장한다. 1단계와 2단계, 재시도와 재개가 같은 줄을 읽는다.
+    if (!priorSnapshot?.context && !priorResult && contextResult.context?.systems?.saju?.sajuAuthority) {
+      const traitLines = natalTraitLines(env, "fusion", { authority: contextResult.context.systems.saju.sajuAuthority });
+      if (traitLines.length) contextResult.context = { ...contextResult.context, traitLines };
+    }
     let history = priorSnapshot?.history;
     if (!priorSnapshot && !priorResult && onSnapshot && typeof input.historyProfileId === "string" && input.historyProfileId.length <= 80) {
       const pin = await pinConsultationHistory(env, "fusion", userId, input.historyProfileId, loadHistory);

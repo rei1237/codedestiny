@@ -12,6 +12,7 @@ import { expertSubchapterPromptLines } from '../../worker/lib/expert-subchapter-
 import { appendQuestionFit } from '../../worker/lib/question-fit.js';
 import { selectShinsalFacts, shinsalFactsPinned, selectLifeCalibration, lifeCalibrationPinned } from '../../worker/lib/engine-rollout.js';
 import { buildShinsalFactsBlock } from '../../lib/saju/shinsal-facts-block.mjs';
+import { natalTraitLines } from '../../worker/lib/natal-trait-evidence.js';
 import * as preparedDelivery from '../../worker/lib/ggul-prepared-delivery.js';
 import * as nativeDelivery from '../../worker/lib/ggul-native-delivery.js';
 import * as counsel from '../../worker/lib/saju-ai-counsel.js';
@@ -288,7 +289,7 @@ test('actual saju handler: new ON request, mock payment/LLM, OFF partial resume,
 test('actual guardian paid seed selects only new saju; stored context resumes OFF and other systems stay unchanged', async () => {
   let seed, saved = null, generated = 0;
   const ctx = vm.createContext({ Request, Response, JSON, featureKey: 'guardian', executionId: () => 'turn', unavailable: () => ({ status: 503 }),
-    connectDb: async () => {}, GUARDIAN_FORTUNE_RESULT_LENGTH: { min: 1 }, selectShinsalFacts,
+    connectDb: async () => {}, GUARDIAN_FORTUNE_RESULT_LENGTH: { min: 1 }, selectShinsalFacts, natalTraitLines,
     ServiceExecutionTransaction: { findOne: filter => ({ lean: async () => filter.status === 'awaiting_payment' ? null : saved, sort() { return this; } }) },
     guardianNarrativeAdapter: () => ({}),
     runPaidNarrativeDelivery: async (_request, _env, _auth, body, options) => {

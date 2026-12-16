@@ -546,7 +546,7 @@ const COMPAT_FOCUS_LABELS = Object.freeze({
  */
 export function buildMasterLoveCodexCompatChapterPrompt({
   selfSaju, selfZiwei, partnerSaju, partnerZiwei, compatibility,
-  birthInfo, partnerInfo, chapter, memory = [], evidenceProvided = false, consultation,
+  birthInfo, partnerInfo, chapter, memory = [], evidenceProvided = false, consultation, traitFacts = [],
 }) {
   const min = chapter.minChars || 2500;
   const subjects = chapter.evidenceSubjects || ["self", "partner"];
@@ -578,6 +578,7 @@ export function buildMasterLoveCodexCompatChapterPrompt({
       "[궁합 판정 — 위 네 자료에서 계산된 값]",
       evidenceProvided ? `장별 pair 기록과 교차 판정을 사용한다. 유의: ${(compatibility?.uncertainty || []).join(" / ")}` : formatCompatibilityForPrompt(compatibility),
     ]),
+    ...traitFacts,
     "",
     memoryLines.length ? "[앞 장에서 이미 말한 것 — 반복하지 말고 이어서 쓸 것]" : "",
     ...memoryLines.map((line) => `- ${line}`),

@@ -128,18 +128,18 @@ const ganji = (pillar) => `${pillar}(${KO_HANJA[pillar?.[0]] || ''}${KO_BRANCH_H
 const AREA = { money: '돈', love: '사랑과 사람', career: '일', health: '몸' };
 const areas = (domains, level) => Object.entries(AREA).filter(([key]) => domains?.[key]?.level === level).map(([, label]) => label).join(', ');
 
-export function newYearCounselFacts(fortuneData = {}) {
+export function newYearCounselFacts(fortuneData = {}, { innate = false } = {}) {
   const saju = fortuneData.saju || {};
   const timeUnknown = fortuneData.calculationMeta?.timeUnknown === true || fortuneData.birthCalendar?.timeUnknown === true;
   return buildSignatureFacts({
     pillars: { year: saju.yearPillar, month: saju.monthPillar, day: saju.dayPillar, hour: timeUnknown ? '' : saju.hourPillar },
-    majorLuck: fortuneData.majorLuck || null, readingYear: Number(fortuneData.targetYear?.year) || 0, yearCount: 1,
+    majorLuck: fortuneData.majorLuck || null, readingYear: Number(fortuneData.targetYear?.year) || 0, yearCount: 1, innate, seed: 'new-year',
   });
 }
 
-/** 계산 확정값. 본문과 보강 지시가 같은 줄을 쓴다. */
-export function newYearCounselFactLines(fortuneData = {}) {
-  const facts = newYearCounselFacts(fortuneData);
+/** 계산 확정값. 본문과 보강 지시가 같은 줄을 쓴다. 성향을 여는 줄(innate)은 성향 장에만 싣는다. */
+export function newYearCounselFactLines(fortuneData = {}, options = {}) {
+  const facts = newYearCounselFacts(fortuneData, options);
   const target = fortuneData.targetYear || {};
   const trigger = fortuneData.advancedSajuSummary?.daewoonSewoon?.annualEventTrigger;
   const touched = trigger && [trigger.heavenlyStem, trigger.earthlyBranch].find((line) => /충|합|반복/.test(line || ''));
@@ -170,7 +170,7 @@ export function buildNewYearCounselPrompt({ input = {}, fortuneData = {}, sectio
   return [
     `신년운세 상담문 일곱 장 가운데 "${section.label}" 한 장만 씁니다. 다른 장의 이야기와 인사말은 쓰지 않습니다.`,
     `[손님] ${JSON.stringify({ 성별: { male: '남성', female: '여성' }[input.birthInfo?.gender], 상담연도: input.targetYear || input.year, 더깊게볼분야: focusLabel || undefined, 질문: owner ? question : undefined })}`,
-    ...newYearCounselFactLines(fortuneData),
+    ...newYearCounselFactLines(fortuneData, { innate: section.key === 'nature' }),
     ...SAJU_AUTHORITY_COUNSEL_RULES,
     shinsalFacts,
     `[이 장이 맡는 자리] ${section.perspective}`,

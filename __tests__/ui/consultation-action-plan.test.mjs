@@ -83,6 +83,13 @@ test('the PDF helper typesets the same bars and plan rows, and skips empty data'
   assert.equal(empty.texts.length + empty.rects.length, 0);
 });
 
+test('every signature consultation draws the plan on its first result page, and life fortune keeps it in the PDF', () => {
+  const pages = ['app/life-book-ai/result/LifeBookAiResultClient.tsx', 'app/premium-unlock/PremiumSalesContent.tsx', 'app/love-secret-ai/result/LoveSecretAiResultClient.tsx', 'app/new-year-ai-consultation/NewYearAiClient.tsx'];
+  for (const file of pages) assert.match(readFileSync(file, 'utf8'), /<ActionPlanBlock data=\{\{ actionPlan/, file);
+  // 인생 총운의 PDF 는 화면에서 data-pdf-section 조각만 캡처한다.
+  assert.match(readFileSync(pages[1], 'utf8'), /data-pdf-section\s+className="[^"]*"\s*>\s*<ActionPlanBlock /);
+});
+
 test('the library pairs the plan ink and paper, so night text never lands on the light card', () => {
   assert.match(readFileSync('app/records/view/SavedServiceReading.tsx', 'utf8'), /<div className=\{styles\.planTable\}><ActionPlanBlock /);
   const css = readFileSync('app/records/view/saved-reading.module.css', 'utf8');

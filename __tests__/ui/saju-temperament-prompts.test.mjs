@@ -16,6 +16,8 @@ import {requestBody} from '../fixtures/saju-compat-llm-fixture.mjs';
 import {formatSajuForPrompt} from '../../worker/lib/master-love-codex-prompt.mjs';
 import {buildCodexEvidence,formatCodexEvidence} from '../../worker/lib/master-love-codex-evidence.js';
 import {buildSajuTemperamentProfile,sajuTemperamentPromptLines} from '../../worker/lib/saju-temperament.js';
+import {consumerPillars,selectSajuAuthority,SAJU_AUTHORITY_PROMPT_RULES} from '../../worker/lib/saju-authority-consumer.js';
+import {natalTraitLines} from '../../worker/lib/natal-trait-evidence.js';
 
 // Build real TS/route prompt entrypoints in memory. The network guard stays installed;
 // no provider, paid operation, or DB method is invoked by these tests.
@@ -148,6 +150,43 @@ test('fusion and guardian provider projections retain only calculated temperamen
   assert.doesNotMatch(JSON.stringify(projected),/PRIVATE|987\.123/);
   const guardian=JSON.parse(formatGuardianFortuneContextForPrompt({inputSummary:{category:'saju',topic:'mind'},availableSystems:['saju'],saju:source}));
   assert.ok(guardian.adapters.saju.temperament.includes(marker));
+});
+
+// 승인 판정이 켜진 주문은 판정 규칙만 받고 성향 근거가 빠져 있었다(2026-12-17). 위 시험은 판정이 없는 입력만 봐서 놓쳤다.
+test('approved judgment: fusion and guardian prompts carry the judgment rules and the natal traits together; contexts without pinned lines keep their bytes',()=>{
+  const rows=[['year','경','오'],['month','신','사'],['day','경','진'],['hour','신','사']].map(([position,stem,branch])=>({position,stem,branch}));
+  const authorityOf=list=>selectSajuAuthority(consumerPillars(list),{enabled:true});
+  const temperamentOf=(authority,traitLines)=>{
+    const extra=traitLines?{traitLines}:{};
+    const fusion={contextVersion:2,birthTimeKnown:true,systems:{saju:{sajuAuthority:authority},ziwei:{lifePalaceSummary:'명궁'}},...extra};
+    const group=fusionGroupsForStage(1,fusion).find(g=>g.id==='saju');
+    const projected=projectFusionFortuneContextForPrompt(fusion);
+    assert.equal(projected.systems.ziwei.temperament,undefined);
+    assert.equal(projected.traitLines,undefined);
+    const prompt=JSON.stringify(buildFusionSectionGroupPrompt({context:fusion,group}));
+    for(const line of traitLines||[])assert.ok(prompt.includes(JSON.stringify(JSON.stringify(line)).slice(3,-3)),line);
+    const guardian=JSON.parse(formatGuardianFortuneContextForPrompt({inputSummary:{category:'saju',topic:'mind'},availableSystems:['saju'],saju:{sajuAuthority:authority},...extra}));
+    assert.deepEqual(guardian.adapters.saju.temperament,projected.systems.saju.temperament);
+    return projected.systems.saju.temperament;
+  };
+  const authority=authorityOf(rows),env={NATAL_TRAIT_FACTS_V1:'fusion,guardian'};
+  const lines=natalTraitLines(env,'fusion',{authority});
+  assert.deepEqual(temperamentOf(authority,lines),[...SAJU_AUTHORITY_PROMPT_RULES,...lines]);
+  assert.deepEqual(temperamentOf(authority),[...SAJU_AUTHORITY_PROMPT_RULES]);
+  const text=lines.join('\n');
+  assert.equal(lines.filter(line=>/의 성향\(/.test(line)).length,5);
+  assert.match(text,/가장 먼저 짚을 성향: 경금 일간, .*장점은 .*약점은 .*드러나는 때: /);
+  assert.match(text,/편관의 성향\(2자리, 태어난 달의 주인\)/);
+  assert.match(text,/일간의 힘: 신약/);
+  assert.match(text,/힘이 되는 기운: 금·토/);
+  assert.doesNotMatch(text,/스스로 버티는 힘|희신|기신|NaN|undefined/);
+
+  const unknown=natalTraitLines(env,'guardian',{authority:authorityOf(rows.slice(0,3))}).join('\n');
+  assert.match(unknown,/가장 먼저 짚을 성향: 경금 일간/);
+  assert.equal(unknown.match(/의 성향\(/g).length,5);
+  assert.doesNotMatch(unknown,/시주|시지|격국|일간의 힘|겉에 없고|겉에도/);
+  assert.deepEqual(natalTraitLines({},'fusion',{authority}),[]);
+  assert.deepEqual(natalTraitLines(env,'fusion',{authority:null}),[]);
 });
 
 test('basic saju compatibility keeps separate temperament profiles without changing scores',()=>{

@@ -25,6 +25,9 @@ import { useAiProfileSeed } from "@/app/hooks/useAiProfileSeed";
 import { readAiProfileSeed, type AiPrefillSeed } from "@/app/_lib/ai-prefill-seed";
 import { DeliverableSpec } from "@/app/components/DeliverableSpec";
 import CraftedProductDisclosure from "@/app/components/CraftedProductDisclosure";
+import ActionPlanBlock from "@/components/fortune/ActionPlanBlock";
+import { normalizeActionPlan } from "@/lib/consultation/action-plan.mjs";
+import { actionPlanLabels } from "@/lib/consultation/action-plan-labels";
 import { detectLocale } from "@/lib/i18n/dictionary";
 import { getCurrentLoadingLocale, INTL_LOCALE_BY_LOADING_LOCALE, type LoadingLocale } from "@/constants/loadingMessages";
 
@@ -91,6 +94,8 @@ type LifeFortuneReport = {
   } | null;
   chapters?: LifeFortuneChapter[];
   expertReadings?: LifeFortuneExpertReading[];
+  /** 4판(2.4-2)부터 오는 시기별 실천표. 앞 판 기록에는 없다. */
+  actionPlan?: unknown;
   finalMessage?: string;
 };
 
@@ -1506,12 +1511,20 @@ function buildReport(result: ConsultationResult | null, copy: PremiumSalesCopy) 
     expertReadings: Array.isArray(parsed?.expertReadings)
       ? parsed.expertReadings.filter((reading) => toText(reading?.title || reading?.content))
       : [],
+    actionPlan: normalizeActionPlan({ actionPlan: parsed?.actionPlan }).actionPlan,
     finalMessage: parsed?.finalMessage || "",
   };
 }
 
 function compactLines(value: string) {
   return value.split(/\n+/).map((line) => line.trim()).filter(Boolean);
+}
+
+/** 본문 한 줄. 목록 기호를 떼고, 소제목에 쓰는 **굵게** 표기는 별표 대신 굵은 글자로 그린다. */
+function renderProseLine(line: string) {
+  return line.replace(/^(?:-|\*(?!\*))\s*/, "").split(/\*\*([^*]+)\*\*/g).map((part, index) => (
+    index % 2 ? <strong key={index} className="font-bold text-[#fff8ed]">{part}</strong> : part
+  ));
 }
 
 function validateForm(form: LifeFortuneForm, copy: PremiumSalesCopy) {
@@ -2066,7 +2079,7 @@ export default function PremiumSalesContent() {
                     </div>
                     <div className="mt-4 space-y-3 text-[15px] leading-8 text-[#f4e6cb]">
                       {compactLines(chapter.content || "").map((line, lineIndex) => (
-                        <p key={lineIndex}>{line.replace(/^[-*]\s*/, "")}</p>
+                        <p key={lineIndex}>{renderProseLine(line)}</p>
                       ))}
                     </div>
                     {!!chapter.advice?.length && (
@@ -2089,7 +2102,7 @@ export default function PremiumSalesContent() {
                         <h4 className="text-lg font-black text-[#fff8ed]">{reading.title || copy.expertReadingFallbackTitle(index)}</h4>
                         <div className="mt-3 space-y-3 text-[15px] leading-8 text-[#f4e6cb]">
                           {compactLines(reading.content || "").map((line, lineIndex) => (
-                            <p key={lineIndex}>{line.replace(/^[-*]\s*/, "")}</p>
+                            <p key={lineIndex}>{renderProseLine(line)}</p>
                           ))}
                         </div>
                         {!!reading.guidance?.length && (
@@ -2103,6 +2116,15 @@ export default function PremiumSalesContent() {
                     ))}
                   </div>
                 </section>
+              )}
+
+              {report.actionPlan.length > 0 && (
+                <div
+                  data-pdf-section
+                  className="[&>section]:m-0 [&>section]:rounded-none [&>section]:[--ap-head:#f2cf82] [&>section]:[--ap-ink:#f4e6cb] [&>section]:[--ap-line:#3e3322] [&>section]:[--ap-muted:#dcc7a3] [&>section]:[--ap-paper:#17120d] [&>section]:[--ap-track:#3e3322]"
+                >
+                  <ActionPlanBlock data={{ actionPlan: report.actionPlan }} labels={actionPlanLabels(getCurrentLoadingLocale())} />
+                </div>
               )}
 
               {report.finalMessage && (

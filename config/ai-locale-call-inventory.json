@@ -378,22 +378,22 @@
         "symbol": "../../lib/gemini-provider-errors.mjs"
       },
       {
-        "line": 41,
+        "line": 42,
         "kind": "import-or-injected-call",
         "symbol": "../../lib/gemini-input-token-limit.mjs"
       },
       {
-        "line": 44,
+        "line": 45,
         "kind": "import-or-injected-call",
         "symbol": "./gemini.js"
       },
       {
-        "line": 45,
+        "line": 46,
         "kind": "import-or-injected-call",
         "symbol": "./structured-consultation.js"
       },
       {
-        "line": 1020,
+        "line": 1021,
         "kind": "call",
         "symbol": "callGeminiJsonWithRetry"
       }
@@ -948,7 +948,7 @@
         "symbol": "../lib/gemini.js"
       },
       {
-        "line": 1847,
+        "line": 1849,
         "kind": "call",
         "symbol": "callGeminiText"
       }
@@ -983,22 +983,22 @@
     "file": "worker/routes/master-love-codex.js",
     "matches": [
       {
-        "line": 61,
+        "line": 62,
         "kind": "import-or-injected-call",
         "symbol": "../lib/gemini.js"
       },
       {
-        "line": 62,
+        "line": 63,
         "kind": "import-or-injected-call",
         "symbol": "../lib/structured-consultation.js"
       },
       {
-        "line": 842,
+        "line": 858,
         "kind": "call",
         "symbol": "callGeminiJsonWithRetry"
       },
       {
-        "line": 876,
+        "line": 892,
         "kind": "call",
         "symbol": "callGeminiText"
       }

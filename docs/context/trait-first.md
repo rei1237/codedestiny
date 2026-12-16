@@ -18,7 +18,7 @@ updated: 2026-11-22
 | 인생의 책 | 타고난 사주의 원형 장 | [life-book-ai.js](../../worker/routes/life-book-ai.js) `buildSectionPrompt` |
 | 마스터 인연의 서 | `gate` (ko 만) | [master-love-codex.js](../../worker/routes/master-love-codex.js) `codexTraitFacts` |
 
-자미·서양·베다·숙요·타로·통합 기능(초융합·Compass 등)은 아직 대상이 아니다. 첫 장이 질문 답·총론인 기능에 성향 장을 새로 만드는 일은 장 계획 버전·완성 판정·클라이언트 순서를 함께 바꾸는 별도 RED 다([phase0 보고서](../handoff/trait-first-phase0-report.md) 위험 1·6).
+자미·서양·베다·숙요·타로·통합 기능(Compass 등)은 아직 대상이 아니다. 첫 장이 질문 답·총론인 기능에 성향 장을 새로 만드는 일은 장 계획 버전·완성 판정·클라이언트 순서를 함께 바꾸는 별도 RED 다([phase0 보고서](../handoff/trait-first-phase0-report.md) 위험 1·6).
 
 ## 구성
 
@@ -27,7 +27,20 @@ updated: 2026-11-22
   - `saju.js`: `buildSajuTraitProfile`(버전 `trait-profile-20261122-v1`), `checkTraitFirstSection`
   - `saju-kb.js`: 해석 KB(`saju-trait-kb-20261122-v1`). 검수표는 [trait-kb-review.md](trait-kb-review.md) — 코드를 고친 뒤 표를 다시 만든다.
 - 계산 사실의 정본은 기존 장치다: 십성·신강약은 [saju-temperament.js](../../worker/lib/saju-temperament.js), 오행 과다 29%·부족 16% 판정은 [saju-derived-signals.js](../../worker/lib/saju-derived-signals.js). 희신은 넣지 않는다.
-- 승인 사주(`approvedSaju`)가 있는 차트에는 주입하지 않는다.
+- 승인 판정(`sajuAuthority`·`approvedSaju`)이 켜진 새 주문에는 판정과 맞는 성향 근거를 판정 규칙과 **함께** 싣는다(2026-12-17). `sajuTraitFirstLines`는 그 주문에 쓰지 않는다. 아래 "승인 판정 주문의 성향 근거"를 따른다.
+
+## 승인 판정 주문의 성향 근거 (2026-12-17)
+
+원고는 같은 KB(`saju-kb.js`)와 십성 풀이(`saju-temperament.js`)다. 승인 판정과 맞서는 말(신약에 "스스로 버티는 힘" 등)과, 태어난 시각을 모를 때 시주 하나로 뒤집히는 말(숨은 무리·격국·강약)은 싣지 않는다.
+
+| 상품 | 실리는 장 | 만드는 곳 | 고정 방식 |
+|---|---|---|---|
+| 인생의 책·인생 총운·연애 비책·신년운세 새 판 | 성향을 맡은 장 하나(연애 비책은 상대 부에도 상대 것) | [signature-counsel.js](../../worker/lib/signature-counsel.js) `buildSignatureFacts({ innate: true })` | 새 판 번호 |
+| 초융합 | 사주 전문가 장과 2단계 통합 장 | [natal-trait-evidence.js](../../worker/lib/natal-trait-evidence.js) `natalTraitLines` | 스냅샷 `context.traitLines` |
+| 연이·네오 운명 상담(유료 사주) | 답변 | 같은 함수 | `paidNarrative.context.traitLines` |
+| 마스터 인연의 서(ko 만) | 개인 `gate`, 궁합 `self`(나)·`other`(상대) | `codexSessionTraitLines` | `deliveryMeta.traitLines.self`·`.partner` |
+
+뒤의 세 상품은 시작할 때 만든 줄을 **글자 그대로 저장**하고 생성·재시도·재개가 그 줄만 읽는다. 줄이 없는 옛 기록은 지시문이 바뀌지 않는다. 스위치는 `NATAL_TRAIT_FACTS_V1`(소비처 id CSV, 코드 기본값)이고, 비우면 새 기록부터 빠진다. 이미 저장된 줄은 그 기록이 끝날 때까지 쓴다. 줄을 만들지 못하면 그 줄만 빠지고 상담은 나간다.
 
 ## 플래그와 고정
 
