@@ -1,4 +1,4 @@
-import {firstVisitScope,readFirstVisit,writeFirstVisit,firstVisitEvent,firstVisitHome,firstVisitOverlayBusy,firstVisitLogin,resumeFirstVisitLogin} from '../first-visit-state.mjs';
+import {firstVisitScope,readFirstVisit,writeFirstVisit,firstVisitEvent,firstVisitLogin,resumeFirstVisitLogin} from '../first-visit-state.mjs';
 
 import {getFirstVisitCopy,hasFirstVisitCopy} from '../first-visit-copy.mjs';
 
@@ -130,19 +130,15 @@ function installGuide() {
   window.addEventListener('cd:saju-summary-ready',()=>{
     resultReady=true;installResultHelp();requestAnimationFrame(sync);
   });
-  function offerDesktopGuide(){
-    sync();
-    if (matchMedia('(min-width:700px)').matches && firstVisitHome(location,service) &&
-        readFirstVisit(service,scope).status==='new' && !firstVisitOverlayBusy(document) && home.getClientRects().length) show();
-  }
-  const observer = new MutationObserver(offerDesktopGuide);
+  // 안내는 도움말 버튼으로만 연다(2026-12-16 사용자 결정). 여기서는 언어·결과 화면 변화에 맞춰 문구와 진행 상태만 맞춘다.
+  const observer = new MutationObserver(sync);
   window.addEventListener('pagehide',()=>observer.disconnect(),{once:true});
-  // Consent and existing dialogs take priority. Recheck when they close, not on a polling timer.
   setTimeout(()=>{
-    offerDesktopGuide();
+    sync();
     observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
     observer.observe(home,{attributes:true,attributeFilter:['hidden','style']});
-    document.querySelectorAll('dialog,#cdCookieConsent,#resultPage').forEach(el=>observer.observe(el,{attributes:true,attributeFilter:['open','class','hidden','style','aria-hidden']}));
+    const result = document.getElementById('resultPage');
+    if (result) observer.observe(result,{attributes:true,attributeFilter:['class','hidden','style','aria-hidden']});
   },1500);
   sync();
 }

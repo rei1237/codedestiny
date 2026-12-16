@@ -32,12 +32,17 @@ test('mobile first visit keeps the three entries available and opens guidance fr
  assert.equal(w.document.querySelector('dialog').open,true);
  w.close();
 });
-test('home auto offer respects consent overlay and persists skip, replay is explicit',async()=>{
+test('desktop first visit never opens the guide by itself, and skip persists after an explicit open',async()=>{
  const ctx=setup(),{w}=ctx;
+ assert.ok(w.innerWidth>=700);
  w.document.getElementById('cdCookieConsent').className='is-visible';
  ctx.run();ctx.tick();assert.equal(w.document.querySelector('dialog').open,false);
  w.document.getElementById('cdCookieConsent').className='';
+ w.document.documentElement.lang='en';
  await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(w.document.querySelector('dialog').open,false);
+ assert.equal(ctx.read().status,'new');
+ w.document.querySelector('[data-first-replay]').click();
  assert.equal(w.document.querySelector('dialog').open,true);
  w.document.querySelector('[data-first-close]').click();
  assert.equal(ctx.read().status,'dismissed');
