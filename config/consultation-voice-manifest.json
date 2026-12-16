@@ -5,7 +5,8 @@
   "defaults": {"temperamentFirst":true,"minCardChars":150,"minFlowChars":80,"minRepeatChars":16},
   "references": [
     {"id":"canon-saju","status":"enforced","narrator":"영냥이","helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/canon-saju.json"}]},
-    {"id":"canon-tarot","status":"enforced","narrator":"연이","temperamentFirst":false,"tarot":true,"helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/canon-tarot.json"}]}
+    {"id":"canon-tarot","status":"enforced","narrator":"연이","temperamentFirst":false,"tarot":true,"helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/canon-tarot.json"}]},
+    {"id":"canon-recognition","status":"enforced","narrator":"연이","helpAfterWeakness":true,"recognition":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/canon-recognition.json"}]}
   ],
   "products": {
     "animal-destiny-unlock": {"status":"enforced","narrator":"연이","temperamentFirst":false,"helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/static-animal-destiny.json"}]},

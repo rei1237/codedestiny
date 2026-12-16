@@ -26,6 +26,11 @@
  *   7. 흐린 예측 0 — "~할 수 있어요"(저절로 일어나는 일·상태), "가능성이 높아요", "~지도 몰라요". 능력·선택("직접 고를 수 있어요")은 걸지 않는다.
  *      판정은 lib/consultation/hedged-prediction.mjs. 문구를 아직 고치지 못한 상품만 hedgedPredictionAllowance 로 남은 개수를 적는다(늘면 실패, 줄면 낮추라고 실패).
  *
+ *   8. 알아봐 주기(표본의 answerVoice 가 'answer-voice-v6' 일 때만) — 첫 장이 계산에서 나온 성향의 생활 장면으로 열리고, 속마음·장점·약점이 짝으로 있고,
+ *      약점 뒤에 도움이 오고, 그 뒤에 질문의 답이 오며, 누구에게나 맞는 문장이 없다. 뒤 장이 같은 성향을 되풀이하지 않는다.
+ *      표본에 recognition {reading, question, facts} 를 함께 적는다(facts 는 worker/lib/trait-profile 의 사실 그대로). 판정은 scripts/lib/recognition-score.mjs.
+ *      항목에 recognition:true 를 켜면 그 상품의 표본이 모두 v6 여야 한다. 🔴 개발 중 검사다. 고객 결과를 막는 조건으로 쓰지 않는다.
+ *
  * 고객 문구의 글자 수 약속도 함께 막는다(2.5a, scripts/lib/length-promise.mjs).
  * LLM 을 부르지 않는다. 실행: npm run verify:consultation-voice
  */
@@ -37,13 +42,14 @@ import { classifyHedgeSentence, SAFETY_TOPICS, splitSentences } from '../lib/con
 import { classifyHedgedPrediction, withoutQuotes } from '../lib/consultation/hedged-prediction.mjs';
 import { weaknessFollowUp } from '../lib/consultation/weakness-help.mjs';
 import { verifyNoLengthPromise } from './lib/length-promise.mjs';
+import { RECOGNITION_SAMPLE_VOICE, scoreRecognition } from './lib/recognition-score.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 export const MANIFEST_PATH = 'config/consultation-voice-manifest.json';
 export const MANIFEST_SCHEMA = 'consultation-voice-manifest-v1';
 export const SAMPLE_SCHEMA = 'consultation-voice-sample-v1';
 const STATUSES = ['enforced', 'pending', 'excluded'];
-const ENTRY_KEYS = new Set(['id', 'status', 'round', 'reason', 'note', 'narrator', 'coNarrators', 'temperamentFirst', 'leadRoles', 'tarot', 'safetyAllowance', 'hedgedPredictionAllowance', 'samples', 'minCardChars', 'minFlowChars', 'helpAfterWeakness']);
+const ENTRY_KEYS = new Set(['id', 'status', 'round', 'reason', 'note', 'narrator', 'coNarrators', 'temperamentFirst', 'leadRoles', 'tarot', 'safetyAllowance', 'hedgedPredictionAllowance', 'samples', 'minCardChars', 'minFlowChars', 'helpAfterWeakness', 'recognition']);
 const DEFAULT_KEYS = new Set(['temperamentFirst', 'minCardChars', 'minFlowChars', 'minRepeatChars', 'helpAfterWeakness']);
 const SAMPLE_TYPES = ['fixture', 'source'];
 const HELP_SCOPES = [true, false, 'answer'];
@@ -168,6 +174,11 @@ export function scoreSample(sample, entry, defaults = {}) {
       if (!followed) issues.push(`help-after-weakness: chapters[${index}] names a weakness and never says what helps: "${weakness}"`);
     });
   }
+
+  // 8. 알아봐 주기(v6 표본만)
+  if (sample.answerVoice === RECOGNITION_SAMPLE_VOICE) issues.push(...scoreRecognition(sample, entry));
+  else if (sample.answerVoice !== undefined) issues.push(`recognition: unknown answerVoice ${sample.answerVoice}`);
+  else if (entry.recognition || sample.recognition) issues.push(`recognition: the sample must declare answerVoice ${RECOGNITION_SAMPLE_VOICE}`);
   return issues;
 }
 
@@ -197,6 +208,8 @@ function entryShapeIssues(id, entry) {
     if (!Array.isArray(entry.samples) || !entry.samples.length) issues.push(`${id}: enforced needs samples`);
   }
   if (entry.helpAfterWeakness !== undefined && !HELP_SCOPES.includes(entry.helpAfterWeakness)) issues.push(`${id}: helpAfterWeakness must be true, false or 'answer'`);
+  if (entry.recognition !== undefined && entry.recognition !== true) issues.push(`${id}: recognition must be true`);
+  if (entry.recognition && entry.status === 'enforced' && !entry.samples?.some((sample) => sample?.type === 'fixture')) issues.push(`${id}: recognition needs a fixture sample`);
   if (entry.hedgedPredictionAllowance !== undefined && (!Number.isInteger(entry.hedgedPredictionAllowance) || entry.hedgedPredictionAllowance < 1)) issues.push(`${id}: hedgedPredictionAllowance must be a positive integer`);
   for (const [category, allowance] of Object.entries(entry.safetyAllowance || {})) {
     if (!SAFETY_CATEGORIES.has(category) || !Number.isInteger(allowance) || allowance < 0) issues.push(`${id}: bad safetyAllowance ${category}=${allowance}`);

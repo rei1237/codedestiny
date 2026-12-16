@@ -6,6 +6,7 @@ import { approvedSajuLabels, selectSajuAuthority } from '../../worker/lib/saju-a
 import { possibleHourPillars } from '../../lib/saju/natal-core/relations.mjs';
 import { STEM_ORDER, BRANCH_ORDER } from '../../lib/saju/natal-core/tables.mjs';
 import { classifyHedgedPrediction } from '../../lib/consultation/hedged-prediction.mjs';
+import { classifyUniversalTrait } from '../../lib/consultation/universal-traits.mjs';
 import { classifyHedgeSentence } from '../../lib/consultation/hedge-scrub.mjs';
 import { isActionSentence, isWeaknessSentence, weaknessFollowUp } from '../../lib/consultation/weakness-help.mjs';
 import { assembleTraitProfile, assignTraitFacts, findTraitInText, leadSignature, missingTraitParagraphs, traitChapterParagraphs, traitCustomerParagraphs, traitFact, traitProfilePromptLines, traitSpeech } from '../../worker/lib/trait-profile/frame.js';
@@ -50,6 +51,7 @@ test('no sentence is reused, hedged, disclaiming, honorific, gendered or medical
       assert.match(line, /요\.$/u, `${id}: ${line}`);
       assert.equal(classifyHedgedPrediction(line), null, `${id}: ${line}`);
       assert.equal(classifyHedgeSentence(line), null, `${id}: ${line}`);
+      assert.equal(classifyUniversalTrait(line), null, `${id}: ${line}`);
       assert.doesNotMatch(line, /당신|남자|여자|남편|(?<!찾|알|깎)아내|남성|여성|우울증|질병|수술|이혼|단명|파산|팔자/u, `${id}: ${line}`);
     }
     assert.ok(isActionSentence(help), `${id}: ${help}`);

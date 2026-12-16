@@ -219,14 +219,19 @@ export function traitChapterParagraphs(profile, assignment, { speech = 'haeyo', 
 const STOP = new Set(['그래', '하지', '대신', '그런', '그러', '사람', '이렇', '도움', '장점', '약점', '가장', '있어', '없어', '때문', '먼저', '마음', '거예', '것이', '하는', '하고', '해서', '같은']);
 const stems = (text) => new Set((String(text).match(/[가-힣]{2,}/g) || []).map((word) => word.slice(0, 2)).filter((stem) => !STOP.has(stem)));
 const MIN_COVER = 0.4;
+/** 성향의 한 걸음이 처음 나타나는 문장 번호. 없으면 -1. 두 문장에 걸쳐 쓴 것도 앞 문장 번호로 본다. */
+export function traitStepIndex(fact, step, sentences) {
+  const windows = sentences.map((sentence, index) => stems(`${sentence} ${sentences[index + 1] || ''}`));
+  const own = sentences.map((sentence) => stems(sentence));
+  const covered = (want, have) => [...want].filter((stem) => have.has(stem)).length / want.size >= MIN_COVER;
+  const hits = (fact[step] || []).map((line) => stems(line)).filter((want) => want.size > 1)
+    .map((want) => { const at = own.findIndex((have) => covered(want, have)); return at >= 0 ? at : windows.findIndex((have) => covered(want, have)); }).filter((at) => at >= 0);
+  return hits.length ? Math.min(...hits) : -1;
+}
 /** 성향 사실의 어느 걸음이 본문에 나타나는지. present 는 장면이나 속마음 하나와 장점·약점 가운데 하나가 있을 때 참이다. */
 export function findTraitInText(fact, text) {
   const sentences = sentencesOf(Array.isArray(text) ? text : [String(text || '')]);
-  const windows = sentences.map((sentence, index) => stems(`${sentence} ${sentences[index + 1] || ''}`));
-  const found = ['scene', 'misread', 'need', 'strength', 'weakness', 'help'].filter((step) => fact[step].length && fact[step].some((line) => {
-    const want = stems(line);
-    return want.size > 1 && windows.some((have) => [...want].filter((stem) => have.has(stem)).length / want.size >= MIN_COVER);
-  }));
+  const found = TRAIT_STEPS.filter((step) => traitStepIndex(fact, step, sentences) >= 0);
   return { steps: found, present: (found.includes('scene') || found.includes('need')) && (found.includes('strength') || found.includes('weakness')) };
 }
 
