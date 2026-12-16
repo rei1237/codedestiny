@@ -1246,7 +1246,7 @@ const NYAI_SEASON_CSS = `
 .nyai-quarter-card span { font-size: 12px; color: var(--nyai-text-dim); }
 /* 세운 오행색 유지 구역 — 분기 요약과 아래 월별 칸이 그 해의 기운을 색으로 전달한다. */
 .nyai-quarter-card strong { font-size: 12px; color: var(--nyai-accent, #c9a227); }
-.nyai-quarter-card small { font-size: 12px; color: var(--nyai-text-dim); }
+.nyai-quarter-card small { font-size: 12px; word-break: keep-all; color: var(--nyai-text-dim); }
 
 .nyai-month-grid {
   display: grid;
