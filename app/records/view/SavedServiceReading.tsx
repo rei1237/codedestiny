@@ -68,7 +68,7 @@ export default function SavedServiceReading({source,serviceId,value,status}:{sou
  const reader=recordReaderCopy(locale);
  // 실천표({period, action, why})는 글 대신 표로 그린다. 형식이 다른 옛 actionPlan 은 지금처럼 글로 남는다.
  const planRows=normalizeActionPlan({actionPlan:model.actionPlan}).actionPlan;
- const practice={omit:planRows.length?['actionPlan']:[],block:planRows.length?<ActionPlanBlock data={{actionPlan:planRows}} labels={actionPlanLabels(locale)}/>:null};
+ const practice={omit:planRows.length?['actionPlan']:[],block:planRows.length?<div className={styles.planTable}><ActionPlanBlock data={{actionPlan:planRows}} labels={actionPlanLabels(locale)}/></div>:null};
  // Answer-first: the saved reading leads; saved charts follow in a closed reference.
  const answerFirst=(chart:ReactNode,content:ReactNode)=>ANSWER_FIRST_LAYOUT_V1?<>{content}<ResultReference label={reader.evidence}>{chart}</ResultReference></>:<>{chart}{content}</>;
  const body=<SavedChapters labels={family==='pet'?{routine:reader.dailyCare}:undefined} value={Object.keys(original).length?model:value} fields={view.fields} omit={['cards','savedCards','saju','sajuResult','sajuFacts','ziweiChart','astrologyChart','vedicChart','calculation','basis','canonical',...practice.omit]}/>;
