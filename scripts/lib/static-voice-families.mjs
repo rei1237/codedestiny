@@ -337,6 +337,26 @@ async function compass(kind, { input = COMPASS_INPUT, a = '이직한다', b = '�
 const tableRows = (rows) => rows.map(({ period, action, why }) => ({ when: period, action: strip(action), why: why || '' }));
 const strip = (text) => String(text).replace(/<[^>]+>/g, '').trim();
 
+// 영국 홍차점 — 잔은 실제로 무작위로 뽑으므로, 표본은 저장된 잔 하나를 다시 여는 길로 만든다.
+async function royalTea({ intent = 'love', drawn = 2026121601 } = {}) {
+  const html = readFileSync(new URL('../../royal-tea-oracle.html', import.meta.url), 'utf8');
+  const cut = (from, to) => { const start = html.indexOf(from); const end = html.indexOf(to, start + from.length); if (start < 0 || end < 0) throw new Error('royal-tea-oracle.html: ' + from); return html.slice(start, end); };
+  class Fixed extends Date { constructor(...args) { super(...(args.length ? args : ['2026-12-16T03:00:00Z'])); } }
+  const engine = vm.runInNewContext([cut('const SYMBOLS =', 'const canvas ='), cut('function getSymbolKeywords', 'function getDrinkerKey'), cut('function getKstDateKey', 'function setRoyalTeaPaymentPending'),
+    'drawCup = () => drawn;', '({ INTENTS, buildCupMap, composeZoneReading, composePairing, composeWarning, composePrescription, composeCupOverview })'].join('\n'), { Date: Fixed, drawn, getDrinkerKey: () => 'sample' });
+  const cup = engine.buildCupMap(intent);
+  return {
+    question: `${cup.intentLabel}의 물음으로 잔을 따랐어요.`,
+    chapters: [
+      { role: 'answer', title: cup.cupName, paragraphs: [...engine.composeCupOverview(cup)] },
+      ...cup.readings.map((reading) => { const zone = engine.composeZoneReading(reading); return { role: 'detail', title: `${reading.zone.name} · ${reading.codex.ko}`, paragraphs: [zone.lead, zone.body, zone.bearing, zone.lens, zone.focus] }; }),
+      { role: 'detail', title: '형상의 만남', paragraphs: [engine.composePairing(cup.rim, cup.wall).text, engine.composePairing(cup.wall, cup.base).text, ...cup.signs.map((sign) => sign.text)] },
+      { role: 'advice', title: '노신사의 당부', paragraphs: [...engine.composeWarning(cup)] },
+    ],
+    practice: tableRows([...engine.composePrescription(cup)]),
+  };
+}
+
 // 베다 아쉬타쿠타 — 화면이 쓰는 calcCompatibility 를 그대로 부른다.
 let vedicPage;
 export async function vedicKoota(a, b) {
@@ -361,6 +381,7 @@ async function vedicCompat({ a = { lon: 47, gender: 'F' }, b = { lon: 231, gende
 }
 
 export const STATIC_VOICE_FAMILIES = Object.freeze({
+  'royal-tea': { narrator: '연이', render: royalTea },
   'vedic-compat': { narrator: '윤달', render: vedicCompat },
   'compass-crossroads': { narrator: '연이', render: (input) => compass('crossroads', input) },
   'compass-future': { narrator: '연이', render: (input) => compass('future', input) },

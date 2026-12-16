@@ -97,7 +97,7 @@
     "profile-card-manage": {"status":"excluded","reason":"과거 상품 — 신규 판매 없음, 저장 원본 재열람만 유지"},
     "psychotest-reading": {"status":"excluded","reason":"과거 상품 — 신규 판매 없음, 저장 원본 재열람만 유지"},
     "relationship-boundary-test": {"status":"pending","round":"2.4-5"},
-    "royal-tea-oracle": {"status":"pending","round":"2.4-6"},
+    "royal-tea-oracle": {"status":"enforced","narrator":"연이","temperamentFirst":false,"helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/static-royal-tea.json"}]},
     "rpt_energyCoordCard": {"status":"pending","round":"2.4-6"},
     "rpt_healthReportCard": {"status":"pending","round":"2.4-6"},
     "rpt_quantumCard": {"status":"pending","round":"2.4-6"},
