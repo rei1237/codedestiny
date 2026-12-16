@@ -56,6 +56,7 @@ import {
 import { applyZiweiHanjaToStructuredText, stripEmptyParens } from "../lib/ziwei-hanja.js";
 import { buildZiweiDomainBriefLines, getZiweiPromptTemplate, resolveZiweiDomainFromFocus } from "../lib/ziwei-ai-prompt-templates.mjs";
 import { buildZiweiPersonalityContextLines } from "../lib/ziwei-personality-context.js";
+import { ZIWEI_CHART_EDITION } from "../lib/chart-edition.js";
 import { buildZiweiBusinessBasis, formatZiweiBusinessLines } from "../lib/ziwei-derived-signals.js";
 
 import { countPaidReportBodyChars, hasRepeatedReportPassage } from "../lib/paid-report-quality.js";
@@ -2606,7 +2607,7 @@ async function applyUsageOnce({ userId, sessionId, accessType, pricing, prepaid 
 function buildSummaryCards(chart = {}, topic = "") {
   const palaces = Array.isArray(chart.palaces) ? chart.palaces : [];
   const life = palaces.find((item) => item.name === chart.lifePalace) || palaces.find((item) => item.name === "명궁") || {};
-  const keyStars = [...new Set([
+  const keyStars = chart.keyFeatures?.edition >= ZIWEI_CHART_EDITION ? (chart.keyFeatures.keyStars || []).slice(0, 4) : [...new Set([
     ...(life.mainStars || []),
     ...palaces.flatMap((item) => item.mainStars || []),
   ])].slice(0, 4);

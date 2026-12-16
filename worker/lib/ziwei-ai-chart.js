@@ -2,6 +2,7 @@
 // 기준이라 삭이 CST 23시대에 들면 그 달 전체의 음력일이 하루 밀리고, 음력일이 밀리면 자미성이
 // 밀려 14주성이 통째로 어긋난다(1900~2100 전수 4.08% — verify:korean-calendar-divergence).
 import { sexagenaryYearIndexes, solarToLunar, lunarToSolar, resolveAuthorityFlags, authorityMetadata } from "../../lib/korean-calendar/index.js";
+import { ZIWEI_CHART_EDITION } from "./chart-edition.js";
 // 소한 상수·계산은 셸 엔진과 공유한다(lib/ziwei-minor-limit.js 머리말 참고).
 import { buildMinorLimitEntries, describeMinorLimit } from "../../lib/ziwei-minor-limit.js";
 // 화성·영성 기점도 같은 이유로 공유한다(lib/ziwei-fire-bell.js 머리말 참고).
@@ -451,18 +452,24 @@ function yearlyLuckFor(year, outputPalaces) {
   };
 }
 
-function buildSummary(outputPalaces, lifePalace, bodyPalace, fourTransformations) {
-  const starCounts = new Map();
-  for (const palace of outputPalaces) {
-    for (const star of palace.mainStars) starCounts.set(star, (starCounts.get(star) || 0) + 1);
-  }
-  const keyStars = [...starCounts.keys()].slice(0, 4);
+// 핵심 별은 명궁의 주성이다. 명궁에 주성이 없으면 맞은편 천이궁의 주성을 빌려 본다(차성안궁). 그다음이 삼방사정이다.
+function coreStars(outputPalaces, sanFangSiZheng) {
+  const starsOf = (name) => outputPalaces.find((palace) => palace.name === name)?.mainStars || [];
+  const axis = sanFangSiZheng.byPalace["명궁"] || { palaceNames: [], opposite: "" };
+  const borrowed = starsOf("명궁").length === 0;
+  const own = starsOf(borrowed ? axis.opposite : "명궁");
+  const triad = axis.palaceNames.filter((name) => name !== "명궁").flatMap(starsOf).filter((star) => !own.includes(star));
+  return { borrowed, opposite: axis.opposite, own, triad };
+}
+
+function buildSummary({ own, triad, borrowed, opposite }, lifePalace, bodyPalace, fourTransformations) {
   const transformStars = Object.values(fourTransformations).filter(Boolean);
   return [
     `명궁은 ${lifePalace || "입력 기준 명궁"}에 놓이고 신궁은 ${bodyPalace || "입력 기준 신궁"}에 놓입니다.`,
-    keyStars.length ? `핵심 주성은 ${keyStars.join(", ")}의 흐름이 두드러집니다.` : "주성의 배치는 궁의 연결을 중심으로 읽어야 합니다.",
+    own.length ? `핵심 주성은 ${borrowed ? `명궁이 비어 맞은편 ${opposite}에서 빌려 온` : "명궁의"} ${own.join(", ")}입니다.` : "주성의 배치는 궁의 연결을 중심으로 읽어야 합니다.",
+    triad.length ? `삼방사정에서는 ${triad.join(", ")}의 흐름이 함께 움직입니다.` : "",
     transformStars.length ? `사화는 ${transformStars.join(", ")}를 중심으로 삶의 방향성을 강하게 움직입니다.` : "사화 정보는 입력 기준으로 확인 가능한 범위에서 반영되었습니다.",
-  ].join(" ");
+  ].filter(Boolean).join(" ");
 }
 
 export function calculateZiweiAiChart(input = {}, options = {}) {
@@ -545,6 +552,7 @@ export function calculateZiweiAiChart(input = {}, options = {}) {
   const lifePalace = shells[mingIndex]?.name || "명궁";
   const bodyPalace = shells[shenIndex]?.name || "";
   const sanFangSiZheng = summarizeSanFangSiZheng(outputPalaces);
+  const core = coreStars(outputPalaces, sanFangSiZheng);
 
   const rawTargetYear = Number(options.year || new Date().getFullYear());
   const targetYear = Number.isFinite(rawTargetYear) ? rawTargetYear : new Date().getFullYear();
@@ -593,7 +601,7 @@ export function calculateZiweiAiChart(input = {}, options = {}) {
     minorLuck,
     yearlyLuck,
     sanFangSiZheng,
-    chartSummary: buildSummary(outputPalaces, lifePalace, bodyPalace, fourTransformations),
+    chartSummary: buildSummary(core, lifePalace, bodyPalace, fourTransformations),
     mainStars: MAIN_STARS,
     assistantStarCatalog: ASSISTANT_STARS,
     maleficStarCatalog: MALEFIC_STARS,
@@ -609,7 +617,8 @@ export function calculateZiweiAiChart(input = {}, options = {}) {
     },
     keyFeatures: {
       strongestPalaces: strongest,
-      keyStars: outputPalaces.flatMap((palace) => palace.mainStars).slice(0, 6),
+      keyStars: [...core.own, ...core.triad].slice(0, 6),
+      edition: ZIWEI_CHART_EDITION,
       transformationStars: fourTransformations,
     },
     uncertainty,
