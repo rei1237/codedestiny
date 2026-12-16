@@ -158,7 +158,7 @@
   function boot(){
     syncInstallControls();
     if(native())return;
-    const link=document.createElement('link');link.rel='stylesheet';link.href='/styles/pwa-lifecycle.css?v=moon-library-1';document.head.appendChild(link);
+    const link=document.createElement('link');link.rel='stylesheet';link.href='/styles/pwa-lifecycle.css?v=moon-library-2';document.head.appendChild(link);
     check();
     if('serviceWorker' in navigator && window.isSecureContext){navigator.serviceWorker.register('/service-worker.js',{scope:'/',updateViaCache:'none'}).then(function(reg){registration=reg;function waiting(){if(reg.waiting && navigator.serviceWorker.controller){const request=++versionRequest, channel=new MessageChannel();channel.port1.onmessage=function(e){channel.port1.close();if(request!==versionRequest || !reg.waiting || typeof e.data?.version!=='string')return;if(!pending || pending.version!==e.data.version)pending={version:e.data.version,notes:['새 웹앱 파일을 사용할 준비가 되었어요.']};presentUpdate();};reg.waiting.postMessage({type:'CD_VERSION'},[channel.port2]);}}waiting();reg.addEventListener('updatefound',function(){reg.installing?.addEventListener('statechange',waiting);});}).catch(function(){});}
     try{const saved=JSON.parse(read(sessionStorage,'cd.pwa.reading') || 'null');if(saved?.path===location.pathname){requestAnimationFrame(function(){scrollTo(0,saved.y);});sessionStorage.removeItem('cd.pwa.reading');}}catch{}
