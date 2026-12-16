@@ -67,9 +67,9 @@ const worker = () => (workerModule ||= (async () => {
       load('routes[\\\\/]sukuyo\\.js', (source) => `${source}\nexport { buildSukuyoPastLifeResult, buildPersonSukuyo };`);
     } }],
   });
-  const module = { exports: {} };
-  new Function('module', 'exports', 'require', out.outputFiles[0].text)(module, module.exports, createRequire(import.meta.url));
-  return module.exports;
+  const bundle = { exports: {} };
+  new Function('module', 'exports', 'require', out.outputFiles[0].text)(bundle, bundle.exports, createRequire(import.meta.url));
+  return bundle.exports;
 })());
 
 async function vvip(person) {
