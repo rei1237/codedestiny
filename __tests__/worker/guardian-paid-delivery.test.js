@@ -152,6 +152,21 @@ describe('shinsal facts block on paid saju turns',()=>{
   expect(await run('true','guardian')).toEqual([true,true]);
  });
 
+ test('a new approved-judgment turn stores its natal trait lines once; a resumed turn reuses them and an older record keeps its prompt',async()=>{
+  const context=await sajuContext(),MARK='[타고난 성향 근거]';
+  const live=flag=>start({env:{...liveEnv(''),NATAL_TRAIT_FACTS_V1:flag},input:sajuInput,contextBuilder:async()=>({ok:true,context:clone(context)}),generator:llm.generateGuardianFortuneWithConfiguredLLM});
+  const run=async(seedFlag,resumeFlag)=>{docs=[];provider.mockReset();provider.mockImplementation(down);
+   expect(await live(seedFlag)).toMatchObject({ok:false,status:202});
+   provider.mockImplementation(reply(answer(3000)));expect(await live(resumeFlag)).toMatchObject({ok:true,status:200,saved:true});
+   const [first,second]=prompts();expect(second).toBe(first);return first;};
+  const older=await run('','guardian');
+  expect(older).not.toContain(MARK);expect(docs[0].metadata.paidNarrative.context).not.toHaveProperty('traitLines');
+  const pinned=await run('guardian',''),lines=docs[0].metadata.paidNarrative.context.traitLines;
+  expect(lines[0]).toBe(MARK);expect(lines.filter(line=>/의 성향\(/.test(line)).length).toBeGreaterThanOrEqual(3);
+  expect(pinned.split(MARK)).toHaveLength(2);
+  expect(pinned.replace(','+JSON.stringify(lines).slice(1,-1),'')).toBe(older);
+ });
+
  test('only a paid saju turn is pinned and passes the pin to the generator',async()=>{
   const stub=jest.fn(async()=>({usedFallback:false,deliverable:true,result:answer(3000)})),env={NODE_ENV:'test',SAJU_SHINSAL_FACTS_V1:'true'};
   for(const category of ['ziwei','tarot']){docs=[];

@@ -6,6 +6,7 @@ import { deferStoredGgulDelivery, ggulNativeBudgetMs } from '../lib/ggul-native-
 import { appendAnswerVoice, pinAnswerVoice, selectAnswerVoice } from "../lib/consultation-answer-contract.js";
 import { pinTraitFirst, sajuTraitFirstLines, selectTraitFirst, TRAIT_FIRST_META, traitFirstShadowCheck } from "../lib/trait-profile/index.js";
 import { selectShinsalFacts, shinsalFactsPinned } from "../lib/engine-rollout.js";
+import { natalTraitLines, pinnedNatalTraitLines } from "../lib/natal-trait-evidence.js";
 import { buildShinsalFactsBlock } from "../../lib/saju/shinsal-facts-block.mjs";
 import { computeShinsal, SHINSAL_PROMPT_FOOTER, SHINSAL_PROMPT_HEADER, SHINSAL_TIME_UNKNOWN_LINE } from "../../lib/saju/natal-core/shinsal/index.mjs";
 import { workersAiInputTokenUpperBound, WORKERS_AI_INPUT_TOKEN_HARD_LIMIT } from "../../lib/workers-ai-input-token-limit.mjs";
@@ -714,9 +715,23 @@ function normalizeChapterContent(parsed, fallbackBody = "", evidenceContract = n
   };
 }
 
-// Trait-First(근거 주입만, 어조 기존 유지): 개인판 1장(gate)·한국어·승인 사주 권위가 없을 때만 성향 사실 줄을 만든다.
+// 승인 판정 세션의 타고난 성향 근거. 세션을 시작할 때 한 번 만들어 deliveryMeta.traitLines 에 저장하고, 그 사람의 성향을 맡은 장만 읽는다.
+// 십성 풀이는 근거 기록(evidence 의 temperament)에 이미 있어 compact 로 겹치는 줄을 뺀다.
+const CODEX_TRAIT_SUBJECTS = Object.freeze({ gate: "self", self: "self", other: "partner" });
+export function codexSessionTraitLines(env, { saju, partnerSaju = null, locale = "ko" } = {}) {
+  if (locale !== "ko") return {};
+  return Object.fromEntries(Object.entries({ self: saju, partner: partnerSaju }).flatMap(([subject, chart]) => {
+    const lines = chart?.approvedSaju ? natalTraitLines(env, "love-codex", { pillars: lifeBookPillars(chart), compact: true }) : [];
+    return lines.length ? [[subject, lines]] : [];
+  }));
+}
+
+// Trait-First(근거 주입만, 어조 기존 유지): 성향 장·한국어에만 사실 줄을 넣는다. 저장된 줄(traitLines)이 있으면 그 줄을 쓴다.
+// 줄이 없는 옛 세션은 이전과 같다: 개인판 1장(gate)이고 승인 사주 권위가 없을 때만 만들고,
 // 블록의 "사용 규칙" 줄(어조·서술 지시)은 빼고 사실만 넣는다.
-export function codexTraitFacts(saju, chapter, { traitFirst = null, traitSeed = "", locale = "ko" } = {}) {
+export function codexTraitFacts(saju, chapter, { traitFirst = null, traitSeed = "", locale = "ko", traitLines = null } = {}) {
+  const pinned = locale === "ko" ? pinnedNatalTraitLines(traitLines?.[CODEX_TRAIT_SUBJECTS[chapter?.id]]) : [];
+  if (pinned.length) return pinned;
   if (!traitFirst || chapter?.id !== "gate" || locale !== "ko" || saju?.approvedSaju) return [];
   return sajuTraitFirstLines(saju, { traitFirst, seed: traitSeed }).filter(line => !line.startsWith("사용 규칙:"));
 }
@@ -760,15 +775,16 @@ function codexFocusedShinsalBlock(chart, focusIds, maxChars) {
 
 // 장 프롬프트 조립. shinsalFacts 가 비어 있으면(기본·옛 세션·대상 밖 장) 이전과 바이트가 같다.
 export function codexChapterPrompt({ modeDef, saju, ziweiChart, partnerSaju, partnerZiweiChart, compatibility, birthInfo, partnerInfo, chapter, prologueChoice, memory,
-  evidenceContract, answerVoice = null, locale = "ko", traitFirst = null, traitSeed = "", shinsalFacts = "" }) {
+  evidenceContract, answerVoice = null, locale = "ko", traitFirst = null, traitSeed = "", shinsalFacts = "", traitLines = null }) {
+  const traitFacts = codexTraitFacts(saju, chapter, { traitFirst: modeDef.mode === "solo" ? traitFirst : null, traitSeed, locale, traitLines });
   const compose = (block) => {
     const basePrompt = modeDef.mode === "compat"
       ? buildMasterLoveCodexCompatChapterPrompt({
         selfSaju: saju, selfZiwei: ziweiChart, partnerSaju, partnerZiwei: partnerZiweiChart,
         compatibility, birthInfo, partnerInfo, chapter, memory, evidenceProvided: true, consultation: evidenceContract.consultation,
-      })
+        traitFacts })
       : buildMasterLoveCodexChapterPrompt({ saju, ziweiChart, birthInfo, chapter, prologueChoice, memory, evidenceProvided: true, consultation: evidenceContract.consultation,
-        ...(traitFirst ? { traitFacts: codexTraitFacts(saju, chapter, { traitFirst, traitSeed, locale }) } : {}),
+        traitFacts,
         ...(block ? { shinsalFacts: block } : {}) });
     return appendAnswerVoice(`${basePrompt}\n${formatCodexEvidence(evidenceContract)}\n${codexConsultationPrompt(evidenceContract)}`, answerVoice, { service:"master-love-codex", question:(evidenceContract.consultation?.questions||[]).filter(q=>typeof q==='string'||q.chapterOrder===chapter.order).map(q=>typeof q==='string'?q:q.text).filter(Boolean).join(" / ") || evidenceContract.consultation?.situation || '', owner:(evidenceContract.consultation?.questions||[]).length?'questionAnswers only at each assigned chapterOrder':'first chapter body: first paragraph', master: "hanbi", locale });
   };
@@ -791,7 +807,7 @@ async function generateChapter(env, {
   historyReader = null,
   mode = "solo", saju, ziweiChart, partnerSaju, partnerZiweiChart, compatibility,
   birthInfo, partnerInfo, chapter, prologueChoice, consultation, memory, previousError = "", snapshotKey, deadlineAt = Infinity, answerVoice = null, locale = "ko",
-  finalAttempt = false, repairHint = "", providerFallback = false, traitFirst = null, traitSeed = "", shinsalFacts = false,
+  finalAttempt = false, repairHint = "", providerFallback = false, traitFirst = null, traitSeed = "", shinsalFacts = false, traitLines = null,
 }) {
   // 남은 예산이 한 장을 쓰기에도 모자라면 아예 시작하지 않는다(시작해도 못 끝낸다).
   const remainingMs = deadlineAt - Date.now();
@@ -813,7 +829,7 @@ async function generateChapter(env, {
       loveDna: chapter.jsonMode ? normalizeLoveDna(parsed, modeDef.dnaMetrics) : null };
   }
   const prompt = codexChapterPrompt({ modeDef, saju, ziweiChart, partnerSaju, partnerZiweiChart, compatibility, birthInfo, partnerInfo, chapter, prologueChoice, memory,
-    evidenceContract, answerVoice, locale, traitFirst, traitSeed,
+    evidenceContract, answerVoice, locale, traitFirst, traitSeed, traitLines,
     shinsalFacts: modeDef.mode === "solo" ? codexShinsalFacts(saju, chapter, { shinsalFacts, locale }) : "" });
   const cache = chapterCache(env, modeDef.mode, chapter, evidenceContract);
   // S16: Workers AI 폴백은 장의 마지막 시도에서만 켠다. 짧은 폴백은 최소 분량 × 0.3 문턱으로 거른다.
@@ -1413,6 +1429,7 @@ export async function startCodexSession(request, env, auth, body, nativeAccess =
   const historyQuestion = consultation?.questions?.[0];
   const lifePin = !nativeAccess && normalized.mode === "solo" && historyQuestion && historyProfileId && env?.LIFE_CALIBRATION_V1
     ? await pinConsultationHistory(env,"love-codex",auth.userId,historyProfileId,loadCodexHistory) : undefined;
+  const traitLines = codexSessionTraitLines(env, { saju: charts.saju, partnerSaju: charts.partnerSaju, locale: resolveAiLocaleFromRequest(request, body) });
   const doc = await MasterLoveCodexSession.findOneAndUpdate({
     _id: new mongoose.Types.ObjectId(sessionIdentity.slice(0, 24)),
   }, { $setOnInsert: {
@@ -1440,6 +1457,7 @@ export async function startCodexSession(request, env, auth, body, nativeAccess =
     //    이후 상품 구성이 바뀌어도 진행 중인 이 책의 기대 장 수·순서는 변하지 않는다.
     deliveryMeta: { ...(nativeAccess?{tossIntentId:nativeAccess.id,tossInputHash:nativeAccess.inputHash}:{}), locale: resolveAiLocaleFromRequest(request, body), ...(selectAnswerVoice(env) ? { answerVoice: selectAnswerVoice(env) } : {}),
       ...(selectTraitFirst(env) ? { traitFirst: TRAIT_FIRST_META } : {}),
+      ...(Object.keys(traitLines).length ? { traitLines } : {}),
       // 신살 블록 핀(개인판만). 생성·재시도·재개는 shinsalFactsPinned 로 읽는다. 키 없는 옛 세션은 플래그를 켜도 꺼진 채다.
       ...(lifePin ? { ...lifePin, historyProfileId, historyChapterOrder:historyQuestion.chapterOrder } : {}),
       ...(normalized.mode === "solo" && selectShinsalFacts(env, "love-codex") ? { shinsalFacts: selectShinsalFacts(env, "love-codex") } : {}),
@@ -1900,6 +1918,7 @@ async function runCodexWaveInternal(env, { sessionId, userId, doc, lockToken, de
           answerVoice: pinAnswerVoice(doc.deliveryMeta || {}, env), locale: doc.deliveryMeta?.locale || "ko",
           // Trait-First 는 세션 시작 때 저장한 값만 따른다. 키가 없는 옛 세션은 꺼진 채로 끝난다.
           ...(pinTraitFirst(doc.deliveryMeta || {}, env) ? { traitFirst: TRAIT_FIRST_META, traitSeed: `${clean(doc.userId)}|master-love-codex` } : {}),
+          ...(doc.deliveryMeta?.traitLines ? { traitLines: doc.deliveryMeta.traitLines } : {}),
           ...(doc.deliveryMeta?.lifeHistoryRevision && chapter.order === privateOrder ? {
             historyReader: () => readConsultationHistory(env,"love-codex",doc.deliveryMeta,doc.userId,doc.deliveryMeta.historyProfileId,loadCodexHistory,
               analyzeQuestionIntent(doc.consultation.questions[0].text,{defaultCategory:"love"}).primary)

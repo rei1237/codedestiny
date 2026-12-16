@@ -1408,6 +1408,8 @@ function lifeBookCounselFacts(sajuResult, section) {
     majorLuck: sajuResult?.majorLuck || null,
     readingYear: Number(sajuResult?.yearlyLuck?.[0]?.year || sajuResult?.majorLuck?.currentYear) || 0,
     yearCount: (section.evidenceRefs || []).some((ref) => evidenceRefRoot(ref) === "yearlyLuck") ? 5 : 2,
+    // 성향을 여는 줄은 1장에만. 두 번에 나눠 쓰면 앞 반이 맡는다(뒤 반은 근거 설명을 되풀이하지 않는다).
+    innate: section.kind === "chapter" && section.index === 0 && section.half !== "b", seed: "life-book",
   });
 }
 

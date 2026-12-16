@@ -9,6 +9,7 @@ import { COUNCIL_DOMAINS, OPINION_STANCES, OPINION_STRENGTHS } from "../../lib/f
 import { sajuTemperamentPromptLines } from './saju-temperament.js';
 import { expertSubchapterPromptLines } from './expert-subchapter-prompt.js';
 import { sajuAuthorityPromptFacts, SAJU_AUTHORITY_PROMPT_RULES } from './saju-authority-consumer.js';
+import { pinnedNatalTraitLines } from './natal-trait-evidence.js';
 /**
  * 초융합 운세 프롬프트.
  *
@@ -500,7 +501,7 @@ function projectTarot(cards) {
   })).filter((card) => card.name || card.meaningSummary).slice(0, 6);
 }
 
-function projectSystem(name, source) {
+function projectSystem(name, source, traitLines) {
   if (!source || typeof source !== "object") return undefined;
   const gate = FUSION_SYSTEM_QUALITY_GATES[name];
   if (!gate) return undefined;
@@ -524,7 +525,8 @@ function projectSystem(name, source) {
   if (name === 'saju' && source.sajuAuthority) {
     projected.sajuAuthority = sajuAuthorityPromptFacts(source.sajuAuthority);
     if (source.timingFacts) projected.timingFacts = source.timingFacts;
-    projected.temperament = [...SAJU_AUTHORITY_PROMPT_RULES];
+    // 판정 규칙과 타고난 성향 근거를 함께 싣는다. 줄이 없는 옛 컨텍스트는 규칙만이던 지시문 그대로다.
+    projected.temperament = [...SAJU_AUTHORITY_PROMPT_RULES, ...pinnedNatalTraitLines(traitLines)];
   } else if (name === 'saju') projected.temperament = sajuTemperamentPromptLines({...source,
     power:source.expertEvidence?.seasonalBalance?.runtimeInterpretation});
   const evidence = safeArray(source.evidence, 6, 80);
@@ -539,7 +541,7 @@ function projectSystem(name, source) {
 export function projectFusionFortuneContextForPrompt(context = {}) {
   const systems = {};
   for (const name of ["saju", "ziwei", "sukuyo", "vedic", "astrology", "tarot"]) {
-    const projected = projectSystem(name, context?.systems?.[name]);
+    const projected = projectSystem(name, context?.systems?.[name], context?.traitLines);
     if (projected) systems[name] = projected;
   }
   const insightSource = context?.integratedInsight || {};

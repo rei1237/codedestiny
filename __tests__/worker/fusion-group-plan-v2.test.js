@@ -379,6 +379,30 @@ describe("shinsal facts block rides only on the pinned saju expert group", () =>
     }
   });
 
+  it("pins the natal trait lines on new approved-judgment sessions and a resumed session reads the stored lines", async () => {
+    const traitEnv = { ...env, NATAL_TRAIT_FACTS_V1: "fusion" };
+    const capture = () => jest.fn(async () => ({ result: {}, deliverable: false, generationSource: "gemini_partial" }));
+    const input = { birthDate: "1995-04-18", birthTime: "08:30", calendarType: "solar", gender: "female", topic: "삶", concern: "", reportVersion: FUSION_PREMIUM_V2 };
+    const run = (generator, extra = {}) => generateFusionFortuneRequest({ input, userId: "u", requestId: `t-${Math.random()}`, store: createMemoryFusionFortuneStore(), resolvePaidAccess: async () => ({ ok: true }), contextBuilder: async () => ({ ok: true, context: { ...legacy } }), generator, env: traitEnv, ...extra });
+    let snapshot;
+    const fresh = capture(); await run(fresh, { onSnapshot: async (value) => { snapshot = value; } });
+    const context = fresh.mock.calls[0][0].context;
+    expect(context.traitLines[0]).toBe("[타고난 성향 근거]");
+    expect(snapshot.context.traitLines).toEqual(context.traitLines);
+    // 사주 전문가 장과 2단계 통합 장이 같은 줄을 읽고, 줄을 빼면 이전 지시문과 글자까지 같다.
+    for (const group of allGroups(context).filter((group) => group.id === "saju" || group.stage === 2)) {
+      const on = plain(context, group).userPrompt;
+      expect(on.split("[타고난 성향 근거]")).toHaveLength(2);
+      expect(on.replace(`,${JSON.stringify(context.traitLines).slice(1, -1)}`, "")).toBe(plain({ ...context, traitLines: undefined }, group).userPrompt);
+    }
+    const resumed = capture(); await run(resumed, { env, priorSnapshot: snapshot });
+    expect(resumed.mock.calls[0][0].context).toEqual(snapshot.context);
+    for (const extra of [{ priorSnapshot: { context: legacy } }, { env }, { contextBuilder: async () => ({ ok: true, context: { ...plan2 } }) }]) {
+      const generator = capture(); await run(generator, extra);
+      expect(generator.mock.calls[0][0].context.traitLines).toBeUndefined();
+    }
+  });
+
   it("accepts a saju chapter that quotes the block, with or without a birth time", () => {
     for (const context of [pinned, unknown]) {
       const group = sajuOf(context);
