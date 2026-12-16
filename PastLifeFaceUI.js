@@ -1769,7 +1769,7 @@
     '  font-size:.88rem;line-height:1.7;color:var(--plf-muted);}',
 
     // 게이지
-    '.plf-gauges{display:grid;gap:12px;margin:16px 0 0;}',
+    '.plf-gauges{display:grid;gap:12px;margin:16px 0 0;word-break:keep-all;}',
     '@media (min-width:520px){.plf-gauges{grid-template-columns:1fr 1fr;}}',
     '.plf-gauge{border:1px solid var(--plf-border);border-radius:14px;padding:13px 15px;background:var(--plf-surface);}',
     '.plf-gauge__head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;}',
