@@ -9,9 +9,6 @@ export const MAX_TRAIT_FACTS = 8;
 const MAX_TENSIONS = 2;
 export const TRAIT_TOPICS = Object.freeze(['love', 'work', 'money', 'people', 'mind', 'decision']);
 export const TRAIT_STEPS = Object.freeze(['scene', 'misread', 'need', 'strength', 'weakness', 'help']);
-export const TRAIT_HELP_LEAD = '이렇게 하면 도움이 돼요.';
-// 한 결과에서 같은 이음말이 되풀이되지 않게 돌려 쓴다. 모두 weakness-help 의 'lead' 판정을 통과해야 한다.
-const HELP_LEADS = [TRAIT_HELP_LEAD, '그럴 때는 이렇게 하면 도움이 돼요.', '이럴 때는 이렇게 해 보면 도움이 돼요.', '이 버릇은 이렇게 바꾸면 도움이 돼요.'];
 
 // 방향 꼬리표. 두 사실이 같은 축에서 반대를 가리키는지로 모순을 찾는다. [이어 주는 말, 맺는 말]
 export const TRAIT_AXES = Object.freeze({
@@ -32,7 +29,13 @@ export const TRAIT_PLACES = Object.freeze({
   joy: ['좋아하는 일을 할 때는', '좋아하는 일을 할 때는 이런 모습이 나와요.'],
   rival: ['겨루는 자리에서는', '겨루는 자리에 서면 이런 모습이 나와요.'],
   crowd: ['여럿이 함께 있을 때는', '여럿이 함께 있을 때는 이런 모습도 보여요.'],
-  alone: ['혼자 있을 때는', '혼자 있을 때는 이런 모습도 있어요.'],
+  first: ['처음 만난 자리에서는', '처음 만난 자리에서는 이런 모습이 먼저 보여요.'],
+  alone: ['혼자 있을 때는', '혼자 남으면 이런 마음이 올라와요.'],
+  later: ['나이가 들수록', '나이가 들수록 또렷해지는 모습도 있어요.'],
+  talk: ['말하고 결정할 때는', '말하고 결정할 때는 이런 버릇이 나와요.'],
+  love: ['사랑을 할 때는', '사랑을 할 때는 이런 얼굴이 돼요.'],
+  press: ['마음이 눌릴 때는', '마음이 눌릴 때는 이런 모습이 올라와요.'],
+  path: ['삶의 방향을 정할 때는', '삶의 방향을 정할 때는 이런 힘이 움직여요.'],
 });
 
 const arr = (value) => (Array.isArray(value) ? value : [value]).map((v) => String(v ?? '').trim()).filter(Boolean);
@@ -183,49 +186,85 @@ export function traitSpeech(sentence, speech = 'haeyo') {
 
 // 오해 문장에 보는 사람이 빠져 있으면 채운다("힘든 일을 좋아하는 줄 알아요" → "다들 힘든 일을…"). 원고는 프롬프트 줄에서 "남들이 오해하는 점" 아래 놓이므로 주어를 적지 않아도 된다.
 const SEEN_BY = /다들|남들|사람들|주변|주위|곁에서|누가|누군가|상대|친구|가족|오해받/u;
-const SEERS = ['다들', '주변에서는', '사람들은'];
-const seen = (line) => {
-  if (SEEN_BY.test(line) || !/(?:알아|여겨|봐|해|생각해|말해|기억해|놀라|놀려|맡겨|지나가)요\.$/u.test(line) || /(?:사람으로 통해|들어)요\.$/u.test(line)) return line;
-  const who = SEERS[line.length % SEERS.length];
+const SEERS = ['다들', '주변에서는', '사람들은', '남들은', '곁에서 보면', '옆에서는'];
+// 한 사람의 글에서 같은 이음말이 두 번 나오지 않게 돌려 쓴다. 결과 하나를 만드는 동안 같은 used(Set)를 넘긴다.
+// 장점 표지는 대표 성향만 "장점이에요"로 말하고, 뒤의 성향은 뜻이 같은 다른 말로 짚는다. 순서는 앞에서부터 안 쓴 것이다.
+const INNER = ['사실은', '실은', '알고 보면'];
+const BUTS = ['대신', '하지만', '그런데', '다만', '그러면서도'];
+const MERITS = ['큰 힘이에요', '남들이 부러워하는 점이에요', '사람을 끄는 매력이에요', '든든한 밑천이에요', '쉽게 흉내 내지 못할 재주예요', '타고난 복이에요', '곁에 있는 사람이 먼저 알아보는 점이에요'];
+const pick = (used, list, at = 0) => {
+  const order = list.map((_, index) => list[(at + index) % list.length]);
+  const word = order.find((item) => !used.has(item)) || order[0];
+  used.add(word);
+  return word;
+};
+// 원고가 이음말로 시작하는 문장. 처음이면 그대로, 이미 썼으면 안 쓴 말로 바꾸고, 다 썼으면 이음말 없이 쓴다.
+const vary = (used, list, line) => {
+  const word = list.find((item) => line.startsWith(`${item} `));
+  if (!word) return line;
+  if (!used.has(word)) { used.add(word); return line; }
+  const rest = line.slice(word.length + 1);
+  return list.every((item) => used.has(item)) ? rest : `${pick(used, list, list.indexOf(word))} ${rest}`;
+};
+const seen = (line, used) => {
+  if (SEEN_BY.test(line) || !/(?:알아|여겨|봐|해|생각해|말해|기억해|놀라|놀려|맡겨|지나가)요\.$/u.test(line) || /(?:사람으로 통해|들어)요\.$/u.test(line)) return vary(used, SEERS, line);
+  const who = pick(used, SEERS, line.length);
   return line.startsWith('그래서 ') ? `그래서 ${who} ${line.slice(4)}` : `${who} ${line}`;
 };
 // 오해 뒤에 속마음이 이유를 말하는 꼴("…거예요")이 아니면 "사실은"으로 잇는다.
-const inner = (fact) => fact.need.map((line, index) => (index || !fact.misread.length || /^(?:속|실은|사실|그런데|하지만|정작|그 밑|마음속|머릿속|이미|안에서)/u.test(line) || /(?:거예요|때문이에요|그래요|뿐이에요|아니에요|몰라요)\.$/u.test(line) ? line : `사실은 ${line}`));
-const weaknessWithHelp = (fact, turn = 0) => [...fact.weakness, HELP_LEADS[turn % HELP_LEADS.length], ...fact.help];
+const inner = (fact, used) => fact.need.map((line, index) => {
+  if (index || !fact.misread.length || /^(?:속|실은|사실|그런데|하지만|정작|정말|바라는|그 밑|마음속|머릿속|이미|안에서)/u.test(line) || /(?:거예요|때문이에요|그래요|뿐이에요|아니에요|몰라요)\.$/u.test(line)) return vary(used, INNER, vary(used, BUTS, line));
+  return INNER.every((item) => used.has(item)) ? line : `${pick(used, INNER)} ${line}`;
+});
+const merit = (fact, used, head) => fact.strength.map((line) => {
+  if (!line.endsWith(' 장점이에요.')) return line;
+  if (head && !used.has('장점이에요')) { used.add('장점이에요'); return line; }
+  return line.replace(/(?:가장 큰 )?장점이에요\.$/u, `${pick(used, MERITS)}.`);
+});
+// 약점은 장점 바로 뒤에 오므로 이음말이 없어도 이어진다.
+const flaw = (fact, used) => fact.weakness.map((line) => vary(used, BUTS, line));
 const tensionOf = (profile, a, b) => profile.tensions.find((row) => row.a === a.key && row.b === b.key);
+// 둘째 성향의 장면이 이미 자리를 말하고 있으면 여는 말을 붙이지 않는다.
+const PLACED = /^(?:가까운|좋아하는 (?:사람|마음)|친한|처음|새로운 자리|낯선|퇴근|통장|혼자|집|상대|사랑|곁에|약속|한번 마음|마음에 드는|함께)|사람(?:이|에게|과|을|의)? .*(?:기분|표정|말투)/u;
 
 /**
  * 프로필 → 고객에게 그대로 보여 줄 수 있는 문단. LLM 을 거치지 않는다.
- * 1문단은 알아봐 주기(장면 → 오해 → 속마음 → 바탕, 이어서 둘째 성향의 장면), 2문단은 장점 → 약점 → 도움, 3문단은 둘째 성향의 장점 → 약점 → 도움이다.
+ * 1문단은 알아봐 주기(장면 → 오해 → 속마음 → 바탕), 2문단은 장점 → 약점 → 도움, 3문단은 둘째 성향을 같은 순서로 쓴다.
+ * 도움 문장은 "…세요"로 스스로 서므로 앞에 "이렇게 하면 도움이 돼요"를 붙이지 않는다.
  * @param {object|null} profile
- * @param {{facts?:object[], speech?:'haeyo'|'hae', compact?:boolean, turn?:number}} [options] compact 는 대표 성향 여섯 걸음을 한 문단으로 쓴다.
- *   turn 은 결과 안에서 몇 번째 장인지(도움 앞의 이음말을 바꿔 쓴다).
+ * @param {{facts?:object[], speech?:'haeyo'|'hae', compact?:boolean, used?:Set<string>}} [options] compact 는 대표 성향 여섯 걸음을 한 문단으로 쓴다.
+ *   used 는 결과 하나를 만드는 동안 함께 쓰는 이음말 기록이다. 장마다 같은 Set 을 넘기면 같은 이음말이 되풀이되지 않는다.
  * @returns {string[]}
  */
-export function traitCustomerParagraphs(profile, { facts, speech = 'haeyo', compact = false, turn = 0 } = {}) {
+export function traitCustomerParagraphs(profile, { facts, speech = 'haeyo', compact = false, used = new Set() } = {}) {
   if (!profile) return [];
   const [first, second] = facts || leadFacts(profile);
   if (!first) return [];
   const say = (list) => list.map((sentence) => traitSpeech(sentence, speech)).join(' ');
-  const open = [...first.scene, ...first.misread.map(seen), ...inner(first), ...first.root];
-  if (compact) return [say([...open, ...first.strength, ...weaknessWithHelp(first, turn)])];
-  const tension = second && tensionOf(profile, first, second);
-  const opening = second && (second.scene[0].startsWith('가까운') ? '이런 얼굴도 있어요.' : TRAIT_PLACES[second.place][1]);
-  const bridge = second ? [tension ? sentencesOf([tension.synthesis])[0] : opening, ...second.scene].filter(Boolean) : [];
-  return [
-    say([...open, ...bridge]),
-    say([...first.strength, ...weaknessWithHelp(first, turn)]),
-    ...(second ? [say([second.place === 'close' ? '가까운 사이에서는 이런 마음이 들어요.' : '그럴 때는 이런 마음이 들어요.', ...second.need, ...second.strength, ...weaknessWithHelp(second, turn + 1)])] : []),
-  ];
+  const open = (fact) => [...fact.scene.map((line) => vary(used, BUTS, line)), ...fact.misread.map((line) => seen(line, used)), ...inner(fact, used), ...fact.root];
+  const balance = (fact) => [...merit(fact, used, fact.key === profile.headline.key), ...flaw(fact, used), ...fact.help];
+  const one = open(first);
+  if (compact) return [say([...one, ...balance(first)])];
+  const out = [say(one), say(balance(first))];
+  if (second) {
+    const tension = tensionOf(profile, first, second);
+    const opening = tension ? sentencesOf([tension.synthesis])[0] : PLACED.test(second.scene[0]) ? '' : TRAIT_PLACES[second.place][1];
+    out.push(say([opening, ...open(second), ...balance(second)].filter(Boolean)));
+  }
+  return out;
 }
 
 /** 장 하나에 배정된 성향을 고객 문단으로. assignTraitFacts 의 한 줄을 그대로 받는다. */
-export function traitChapterParagraphs(profile, assignment, { speech = 'haeyo', turn = 0 } = {}) {
+export function traitChapterParagraphs(profile, assignment, { speech = 'haeyo', used = new Set() } = {}) {
   if (!profile || !assignment || assignment.role === 'none') return [];
-  // 첫 장이 이음말 두 개를 쓰므로 뒤 장은 하나 밀어 쓴다.
-  if (assignment.role === 'topic') return [[assignment.topicLine.line, ...(assignment.topicLine.help ? [HELP_LEADS[(turn + 1) % HELP_LEADS.length], assignment.topicLine.help] : [])].map((s) => traitSpeech(s, speech)).join(' ')];
-  if (assignment.role === 'lead') return traitCustomerParagraphs(profile, { facts: assignment.facts, speech, turn });
-  return traitCustomerParagraphs(profile, { facts: assignment.facts, speech, compact: true, turn: turn + 1 });
+  if (assignment.role === 'topic') return [[assignment.topicLine.line, assignment.topicLine.help].filter(Boolean).map((s) => traitSpeech(s, speech)).join(' ')];
+  return traitCustomerParagraphs(profile, { facts: assignment.facts, speech, used, compact: assignment.role !== 'lead' });
+}
+
+/** 결과 하나의 모든 장. 장 나누기와 이음말 기록을 함께 맡는다. @returns {{id:string, topic:string, role:string, facts:object[], paragraphs:string[]}[]} */
+export function traitResultParagraphs(profile, chapters, { speech = 'haeyo' } = {}) {
+  const used = new Set();
+  return assignTraitFacts(profile, chapters).map(({ id, topic, role, facts, ...row }) => ({ id, topic, role, facts, paragraphs: traitChapterParagraphs(profile, { id, topic, role, facts, ...row }, { speech, used }) }));
 }
 
 // 본문에 성향이 들어 있는지. 같은 뜻을 다르게 쓴 문장까지 다 알아보지는 못한다(빠졌다고 잘못 볼 수 있다). 그래서 채우는 데만 쓴다.

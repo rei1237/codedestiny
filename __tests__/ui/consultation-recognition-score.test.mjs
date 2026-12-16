@@ -27,7 +27,7 @@ test('mutations: each missing step of recognition is named', () => {
   assert.match(score((s) => { opening(s)[0] = opening(s)[0].replace(/그래서 다들.*움직여요\. /, ''); }), /without the inner motive/);
   assert.match(score((s) => { opening(s)[1] = opening(s)[1].replace('약속을 끝까지 지키는 것이 가장 큰 장점이고, ', ''); }), /without the strength/);
   assert.match(score((s) => { opening(s)[1] = '약속을 끝까지 지키는 것이 가장 큰 장점이에요.'; }), /without the weakness/);
-  assert.match(score((s) => { opening(s)[1] = opening(s)[1].replace(/ 이렇게 하면.*$/, ''); }), /without the helpful action|never says what helps/);
+  assert.match(score((s) => { opening(s)[1] = opening(s)[1].replace(/ 일을 맡는 날에.*$/, ''); }), /without the helpful action|never says what helps/);
   assert.match(score((s) => { opening(s).pop(); }), /never answers the question/);
   assert.match(score((s) => { opening(s).unshift(opening(s).pop()); }), /answers before it recognises|answer comes before/);
   assert.match(score((s) => { opening(s)[0] += ' 겉은 강하지만 속은 여린 분이에요.'; }), /fits anyone \(strong-outside-soft-inside\)/);

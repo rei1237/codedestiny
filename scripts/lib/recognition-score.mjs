@@ -1,6 +1,6 @@
 // 채점기 규칙 8 "알아봐 주기"(docs/context/consultation-voice.md 규칙 13). answer-voice-v6 표본에만 건다.
 // 🔴 개발 중 검사다. 판정이 낱말 겹침이라 뜻이 같은 다른 말을 다 알아보지 못한다. 생성 결과를 거절하거나 막는 데 쓰지 않는다.
-import { sentencesOf, weaknessFollowUp } from '../../lib/consultation/weakness-help.mjs';
+import { isActionSentence, sentencesOf, weaknessFollowUp } from '../../lib/consultation/weakness-help.mjs';
 import { classifyUniversalTrait } from '../../lib/consultation/universal-traits.mjs';
 import { findTraitInText, traitStepIndex, TRAIT_STEPS } from '../../worker/lib/trait-profile/frame.js';
 
@@ -10,6 +10,17 @@ const OPEN_WITHIN = 3; // 그림 한 문장이 앞에 올 수 있어 첫 네 문
 const QUESTION_STOP = new Set(['될까', '할까', '좋을', '언제', '어떻', '무엇', '어떤', '지금', '올해', '내년', '제가', '저는', '나는', '내가', '이번', '앞으', '하면', '해도', '있을', '괜찮']);
 const list = (value) => (Array.isArray(value) ? value : []).filter((item) => typeof item === 'string' && item.trim());
 const topicStems = (question) => [...new Set((String(question || '').match(/[가-힣]{2,}/g) || []).map((word) => word.slice(0, 2)).filter((stem) => !QUESTION_STOP.has(stem)))];
+
+/**
+ * v6 표본의 "약점 → 도움". 약점 뒤에 따라 할 행동 문장이 오면 된다("이렇게 하면 도움이 돼요" 같은 표지는 없어도 된다).
+ * 표지를 요구하면 장마다 같은 이음말이 되풀이된다. 옛 판 표본은 weaknessFollowUp 그대로다.
+ */
+export function weaknessThenAction(paragraphs) {
+  const { weakness, followed } = weaknessFollowUp(paragraphs);
+  if (!weakness || followed) return { weakness, followed: true };
+  const sentences = sentencesOf(paragraphs);
+  return { weakness, followed: sentences.slice(sentences.indexOf(weakness) + 1).some(isActionSentence) };
+}
 
 /** 표본의 recognition 블록 모양. 모르는 값은 조용히 넘기지 않는다. */
 function shapeIssues(recognition) {
@@ -69,6 +80,6 @@ export function scoreRecognition(sample, entry = {}) {
       if (index > at && traitStepIndex(lead.fact, 'scene', sentencesOf(chapter.paragraphs)) >= 0) issues.push(`recognition: chapters[${index}] repeats the opening trait ${lead.fact.key}`);
     });
   }
-  if (!weaknessFollowUp(paragraphs).followed) issues.push('recognition: the opening names a weakness and never says what helps');
+  if (!weaknessThenAction(paragraphs).followed) issues.push('recognition: the opening names a weakness and never says what helps');
   return issues;
 }

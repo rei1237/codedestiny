@@ -8,8 +8,8 @@ import { STEM_ORDER, BRANCH_ORDER } from '../../lib/saju/natal-core/tables.mjs';
 import { classifyHedgedPrediction } from '../../lib/consultation/hedged-prediction.mjs';
 import { classifyUniversalTrait } from '../../lib/consultation/universal-traits.mjs';
 import { classifyHedgeSentence } from '../../lib/consultation/hedge-scrub.mjs';
-import { isActionSentence, isWeaknessSentence, weaknessFollowUp } from '../../lib/consultation/weakness-help.mjs';
-import { assembleTraitProfile, assignTraitFacts, findTraitInText, leadSignature, missingTraitParagraphs, traitChapterParagraphs, traitCustomerParagraphs, traitFact, traitProfilePromptLines, traitSpeech } from '../../worker/lib/trait-profile/frame.js';
+import { isActionSentence, isWeaknessSentence } from '../../lib/consultation/weakness-help.mjs';
+import { assembleTraitProfile, assignTraitFacts, findTraitInText, leadSignature, missingTraitParagraphs, traitCustomerParagraphs, traitFact, traitProfilePromptLines, traitResultParagraphs, traitSpeech } from '../../worker/lib/trait-profile/frame.js';
 import { buildSajuTraitProfileV2 as build, MONTH_CELLS, MONTH_ORDER } from '../../worker/lib/trait-profile/saju-profile.js';
 import { DAY_PILLAR_CELLS } from '../../worker/lib/trait-profile/kb/saju-day.js';
 import { DAY_STEM_TOPICS } from '../../worker/lib/trait-profile/kb/saju-topics.js';
@@ -55,10 +55,7 @@ test('no sentence is reused, hedged, disclaiming, honorific, gendered or medical
       assert.doesNotMatch(line, /당신|남자|여자|남편|(?<!찾|알|깎)아내|남성|여성|우울증|질병|수술|이혼|단명|파산|팔자/u, `${id}: ${line}`);
     }
     assert.ok(isActionSentence(help), `${id}: ${help}`);
-    if (weakness) {
-      assert.ok(isWeaknessSentence(weakness), `${id}: ${weakness}`);
-      assert.ok(weaknessFollowUp([`${weakness} 이렇게 하면 도움이 돼요. ${help}`]).followed, id);
-    }
+    if (weakness) assert.ok(isWeaknessSentence(weakness), `${id}: ${weakness}`);
   }
 });
 
@@ -77,7 +74,7 @@ test('1,500 random charts open with more than 300 trait combinations and none ta
     const profile = build({ pillars });
     const key = leadSignature(profile);
     combos.set(key, (combos.get(key) || 0) + 1);
-    openings.add(traitCustomerParagraphs(profile)[0]);
+    openings.add(traitCustomerParagraphs(profile).join(' '));
   }
   assert.ok(combos.size >= 300, String(combos.size));
   assert.ok(Math.max(...combos.values()) / 1500 <= 0.03);
@@ -127,7 +124,7 @@ test('the approved 1990-05-15 sample opens with the approved recognition in the 
   assert.equal(profile.version, 'trait-profile-v2');
   const [opening, balance] = traitCustomerParagraphs(profile);
   assert.ok(opening.startsWith('맡은 일이 생기면 힘들다는 말보다 손이 먼저 나가요. 그래서 다들 강한 사람으로 봐요. 속에서는 "내가 놓으면 무너진다"는 마음이 먼저 움직여요.'), opening);
-  assert.ok(balance.startsWith('약속을 끝까지 지키는 것이 가장 큰 장점이에요. 지친 뒤에야 도움을 청하는 것이 약점이에요. 이렇게 하면 도움이 돼요.'), balance);
+  assert.ok(balance.startsWith('약속을 끝까지 지키는 것이 가장 큰 장점이에요. 지친 뒤에야 도움을 청하는 것이 약점이에요. 일을 맡는 날에 '), balance);
   assert.equal(traitCustomerParagraphs(profile, { compact: true }).length, 1);
   assert.doesNotMatch(traitCustomerParagraphs(profile).join(' '), /일간|격국|십성|신약|신강|편관|조후|지장간/u, 'terms stay in evidence');
 });
@@ -140,11 +137,23 @@ test('chapters share the facts without repeating one, the first chapter carries 
     assert.equal(rows[0].facts[0], profile.headline);
     const used = rows.flatMap((row) => row.facts.map((f) => f.key));
     assert.equal(new Set(used).size, used.length);
-    const paragraphs = rows.flatMap((row, turn) => traitChapterParagraphs(profile, row, { turn }));
+    const paragraphs = traitResultParagraphs(profile, chapters).flatMap((row) => row.paragraphs);
     assert.equal(new Set(paragraphs).size, paragraphs.length);
     assert.ok(rows.slice(1, 5).every((row) => row.role !== 'none'));
   }
   assert.deepEqual(assignTraitFacts(null, [{ id: 'a' }])[0].role, 'none');
+});
+
+test('one person never reads the same linking phrase twice, while strengths and weaknesses stay easy to spot', () => {
+  const chapters = ['', 'work', 'love', 'money', 'people', 'mind', 'decision'].map((topic, i) => ({ id: `c${i}`, topic }));
+  for (const pillars of charts(400, 77)) {
+    const rows = traitResultParagraphs(build({ pillars }), chapters), sentences = rows.flatMap((row) => row.paragraphs).join(' ').split(/(?<=[.?!])\s+/u);
+    const count = (pattern) => sentences.filter((line) => pattern.test(line)).length;
+    for (const word of ['대신', '하지만', '그런데', '다만', '그러면서도', '사실은', '실은', '알고 보면', '다들', '주변에서는', '사람들은']) assert.ok(count(new RegExp(`^${word} `, 'u')) <= 1, `${word}: ${JSON.stringify(pillars)}`);
+    for (const phrase of [/도움이 돼요\.$/u, /장점이에요\.$/u, /이런 마음이 들어요/u, /또 다른 얼굴/u, /이런 모습[^.]*나와요\.$/u]) assert.ok(count(phrase) <= 1, `${phrase}: ${JSON.stringify(pillars)}`);
+    const [, balance] = rows[0].paragraphs, steps = balance.split(/(?<=\.)\s+/u);
+    assert.ok(/(?:장점|약점)이에요\./u.test(balance) && isWeaknessSentence(steps[1]) && isActionSentence(steps.at(-1)), balance);
+  }
 });
 
 test('prompt lines carry the six steps with evidence, and only the assigned facts when a chapter asks', () => {

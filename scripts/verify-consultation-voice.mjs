@@ -42,7 +42,7 @@ import { classifyHedgeSentence, SAFETY_TOPICS, splitSentences } from '../lib/con
 import { classifyHedgedPrediction, withoutQuotes } from '../lib/consultation/hedged-prediction.mjs';
 import { weaknessFollowUp } from '../lib/consultation/weakness-help.mjs';
 import { verifyNoLengthPromise } from './lib/length-promise.mjs';
-import { RECOGNITION_SAMPLE_VOICE, scoreRecognition } from './lib/recognition-score.mjs';
+import { RECOGNITION_SAMPLE_VOICE, scoreRecognition, weaknessThenAction } from './lib/recognition-score.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 export const MANIFEST_PATH = 'config/consultation-voice-manifest.json';
@@ -168,9 +168,10 @@ export function scoreSample(sample, entry, defaults = {}) {
   const helpScope = entry.helpAfterWeakness ?? defaults.helpAfterWeakness ?? false;
   if (helpScope) {
     const graded = chapters.map((chapter) => (helpScope === 'answer' && chapter?.role === 'evidence') || !Array.isArray(chapter?.paragraphs) ? [] : chapter.paragraphs);
+    const follow = sample.answerVoice === RECOGNITION_SAMPLE_VOICE ? weaknessThenAction : weaknessFollowUp;
     graded.forEach((own, index) => {
-      if (!weaknessFollowUp(own).weakness) return;
-      const { weakness, followed } = weaknessFollowUp(helpScope === 'answer' ? graded.slice(index).flat() : own);
+      if (!follow(own).weakness) return;
+      const { weakness, followed } = follow(helpScope === 'answer' ? graded.slice(index).flat() : own);
       if (!followed) issues.push(`help-after-weakness: chapters[${index}] names a weakness and never says what helps: "${weakness}"`);
     });
   }

@@ -241,8 +241,9 @@ function applyRecognition(rules, korean, options) {
   rules[3] = rules[3].replace('답 다음에는 그 명반', '본문에서는 그 명반').replace('After the answer, show', 'In the body, show');
   if (reading !== 'natal') rules[3] = rules[3].replace('같은 성향이', '같은 태도가');
   rules[5] = text.tense;
+  const at = RULES_KO.length; // MASTER_LINES 의 첫 줄
+  rules[at] = rules[at].replace('이렇게 하면 도움이 된다고 실제 행동을 바로 잇는다.', "실제 행동을 바로 잇는다. '이렇게 하면 도움이 돼요' 같은 이음말은 되풀이하지 않는다.");
   if (reading !== 'natal') {
-    const at = RULES_KO.length; // MASTER_LINES 의 첫 줄
     rules[at] = rules[at].replace('타고난 성향은', reading === 'tarot' ? '카드가 비추는 태도는' : '판이 말하는 국면은')
       .replace('State innate temperament plainly', reading === 'tarot' ? 'State the stance the cards show plainly' : 'State the situation the cast shows plainly');
   }
