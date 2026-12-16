@@ -11,6 +11,8 @@ import { authFetch } from "@/app/_lib/auth-client";
 import { extractReadableTextFromJsonLike, looksLikeRawJson, toDisplayText } from "@/lib/llm-text";
 import PagedResultViewer, { usePagedViewerMode, type ResultViewerPage } from "@/components/fortune/PagedResultViewer";
 import AiResultProse from "@/components/fortune/AiResultProse";
+import ActionPlanBlock from "@/components/fortune/ActionPlanBlock";
+import { actionPlanLabels } from "@/lib/consultation/action-plan-labels";
 import ConsultationReading from "@/components/fortune/ConsultationReading";
 import { friendlyErrorMessage } from "@/app/_lib/friendly-error";
 import { FAILURE_COPY, reasonCopy } from "../lifeBookCopy";
@@ -112,6 +114,8 @@ type LifeBookReportJson = {
   chapters?: LifeBookChapter[];
   expertReadings?: LifeBookExpertReading[];
   finalMessage?: string;
+  /** 4판부터 저장되는 실천표({period, action, why}[]). */
+  actionPlan?: unknown;
 };
 
 // 십성을 5개 카테고리(비겁/식상/재성/관성/인성)로 묶어 시각적으로 군집화한다.
@@ -1358,6 +1362,7 @@ function buildReport(result: LifeBookResult | null, copy: LifeBookResultCopy) {
     coreSummary: parsed?.coreSummary || null,
     expertReadings: Array.isArray(parsed?.expertReadings) ? parsed.expertReadings.filter((reading) => toText(reading?.title || reading?.content)) : [],
     finalMessage: parsed?.finalMessage || "",
+    actionPlan: parsed?.actionPlan || null,
     chapters,
   };
 }
@@ -2144,6 +2149,10 @@ function LifeBookResultContent({ paymentSurface }: { paymentSurface?: "toss" }) 
                     ))}
                   </div>
                 </section>
+              )}
+
+              {Array.isArray(report.actionPlan) && report.actionPlan.length > 0 && (
+                <ActionPlanBlock data={{ actionPlan: report.actionPlan }} labels={actionPlanLabels(getCurrentLoadingLocale())} />
               )}
 
               {report.finalMessage && (

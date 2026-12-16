@@ -36,6 +36,8 @@ import { isStagingLlmMockEnabled } from "../lib/staging-llm-mock.js";
 import { createLlmCacheStore } from "../lib/llm-cache-store.js";
 import { calculateLifeBookAiSaju } from "../lib/life-book-ai-saju.js";
 import { connectLifeBookSajuAuthority, readSajuAuthority, lifeBookPillars, SAJU_AUTHORITY_PROMPT_RULES } from '../lib/saju-authority-consumer.js';
+import { LIFE_BOOK_COUNSEL_PLAN_VERSION, LIFE_BOOK_PRACTICE_SCHEMA, applyLifeBookCounselPlan, buildLifeBookCounselPrompt, finishLifeBookCounselBody, isLifeBookCounselPlan, lifeBookCounselSystemPrompt, lifeBookPracticeRows } from '../lib/life-book-counsel.js';
+import { buildSignatureFacts, signatureCounselOn } from '../lib/signature-counsel.js';
 import { sajuTemperamentPromptLines, SAJU_LUCK_JUDGEMENT_RULE } from '../lib/saju-temperament.js';
 import { buildNatalJudgementFacts, buildLuckJudgementRows } from '../lib/saju-luck-judgement.js';
 import { expertSubchapterPromptLines } from '../lib/expert-subchapter-prompt.js';
@@ -1112,15 +1114,15 @@ export function buildAdminLabPrompt(body = {}, options = {}) {
   }
 
   const sajuResult = calculateLifeBookAiSaju(normalized.input.birthInfo);
-  const plan = buildSectionPlan(normalized.input);
+  const plan = buildSectionPlan(normalized.input, { version: LIFE_BOOK_COUNSEL_PLAN_VERSION });
   const section = plan.find((item) => item.id === options.variant) || plan[0];
   if (!section) throw new Error("인생의 책 섹션 구성을 만들지 못했습니다.");
 
   const consultationType = isLifeFortuneInput(normalized.input) ? "lifeFortune" : "lifeBook";
 
   return {
-    systemPrompt: [buildSystemPrompt(consultationType), expertPersonaText("yunLifeBook")].filter(Boolean).join("\n\n"),
-    prompt: buildSectionPrompt(normalized.input, pickSajuSlice(sajuResult, section.evidenceRefs), section, ""),
+    systemPrompt: [lifeBookCounselSystemPrompt(consultationType), expertPersonaText("yunLifeBook")].filter(Boolean).join("\n\n"),
+    prompt: buildSectionPrompt(normalized.input, pickSajuSlice(sajuResult, section.evidenceRefs), section, "", { facts: lifeBookCounselFacts(sajuResult, section) }),
     variantKey: section.id,
     variants: plan.map((item) => ({ key: item.id, label: item.title || item.id })),
   };
@@ -1228,6 +1230,10 @@ function buildSectionPlan(input = {}, { version = LIFE_BOOK_SECTION_PLAN_VERSION
   const targets = getSectionTargets(lifeFortune);
   const chapterTitles = lifeFortune ? LIFE_FORTUNE_CHAPTER_TITLES : LIFE_BOOK_CHAPTER_TITLES;
   const chapterGuides = lifeFortune ? LIFE_FORTUNE_CHAPTER_GUIDES : LIFE_BOOK_CHAPTER_GUIDES;
+  // 4판(마스터 직접 상담, 2026-12-16): 앞 판의 조각·분량·토큰을 그대로 두고 말하는 방식만 바꾼다.
+  if (version >= LIFE_BOOK_COUNSEL_PLAN_VERSION) {
+    return applyLifeBookCounselPlan(lifeFortune ? buildSectionPlanV3(input, lifeFortune, targets, chapterGuides) : buildSectionPlanV2(input, lifeFortune, targets, chapterGuides), lifeFortune);
+  }
   if (version >= 3 && lifeFortune) return buildSectionPlanV3(input, lifeFortune, targets, chapterGuides);
   if (version >= 2) return buildSectionPlanV2(input, lifeFortune, targets, chapterGuides);
   const sections = chapterTitles.map((title, index) => ({
@@ -1392,6 +1398,19 @@ function buildPriorHalfExcerpt(plan, sections, section) {
   return [summary ? `요약: ${summary}` : "", `앞 반의 마지막 부분: …${content.slice(-400)}`].filter(Boolean).join("\n");
 }
 
+// 4판 조각의 근거. 고정된 판정과 이미 계산된 대운·올해만 손님 말로 옮긴다. 세운 다섯 해는 그 흐름을 다루는 조각에만 싣는다.
+function lifeBookCounselFacts(sajuResult, section) {
+  if (!isLifeBookCounselPlan(section)) return null;
+  const timeUnknown = sajuResult?.calculationMeta?.timeUnknown === true;
+  return buildSignatureFacts({
+    pillars: { year: sajuResult?.yearPillar, month: sajuResult?.monthPillar, day: sajuResult?.dayPillar, hour: timeUnknown ? "" : sajuResult?.hourPillar },
+    authority: sajuResult?.sajuAuthority || null,
+    majorLuck: sajuResult?.majorLuck || null,
+    readingYear: Number(sajuResult?.yearlyLuck?.[0]?.year || sajuResult?.majorLuck?.currentYear) || 0,
+    yearCount: (section.evidenceRefs || []).some((ref) => evidenceRefRoot(ref) === "yearlyLuck") ? 5 : 2,
+  });
+}
+
 // 섹션이 실제로 참조하는 루트만 추린다. 계산 JSON 전량을 15번 반복 전송하면 입력 토큰이 15배가 되고
 // TTFT 도 그만큼 늘어나 웨이브가 엣지 예산을 넘긴다.
 const SECTION_SAJU_BASE_ROOTS = Object.freeze([
@@ -1435,6 +1454,7 @@ function buildSectionSchema(section, lifeFortune) {
       subtitle: "",
       coreSummary: { oneLine: "", lifeTheme: "", strongestElement: "", neededBalance: "" },
       finalMessage: "",
+      ...(isLifeBookCounselPlan(section) ? { actionPlan: LIFE_BOOK_PRACTICE_SCHEMA } : {}),
     };
   }
   if (section.kind === "expert") {
@@ -1461,7 +1481,7 @@ function lifeBookV2LengthLines(section) {
 // 운 판정(S15-6)은 현재 판(인생 총운 V3·인생의 책 V2)의 장·판독에만 싣는다. 이전 판 프롬프트 바이트는 해시로 고정돼 있다.
 // 시기는 이 조각의 evidenceRefs 가 다루는 것만: majorLuck → 지금·다음 대운, yearlyLuck → 계산된 가까운 해들.
 function lifeBookLuckJudgement(sajuSlice, section, lifeFortune) {
-  if (!sajuSlice || section.kind === "frame" || !(Number(section.planVersion) >= (lifeFortune ? 3 : 2))) return null;
+  if (!sajuSlice || isLifeBookCounselPlan(section) || section.kind === "frame" || !(Number(section.planVersion) >= (lifeFortune ? 3 : 2))) return null;
   const pillars = { year: sajuSlice.yearPillar, month: sajuSlice.monthPillar, day: sajuSlice.dayPillar, hour: sajuSlice.hourPillar };
   const timeUnknown = sajuSlice.calculationMeta?.timeUnknown === true || sajuSlice.calculationMeta?.birthTimeUnknown === true;
   const candidateOnly = sajuSlice.calculationMeta?.approvedSajuProjection === 'candidate-facts-v1';
@@ -1513,8 +1533,12 @@ function lifeBookShinsalBlock(sajuResult, section) {
   }
 }
 
-function buildSectionPrompt(input, sajuSlice, section, digest = "", { priorHalf = "", traitFirst = null, traitSeed = "", shinsalFacts = "", questionFit = false, questionFitQuestion = "" } = {}) {
+function buildSectionPrompt(input, sajuSlice, section, digest = "", { priorHalf = "", traitFirst = null, traitSeed = "", shinsalFacts = "", questionFit = false, questionFitQuestion = "", facts = null } = {}) {
   const lifeFortune = isLifeFortuneInput(input);
+  if (isLifeBookCounselPlan(section)) {
+    return appendQuestionFit(buildLifeBookCounselPrompt({ input, sajuSlice, section, facts, schema: buildSectionSchema(section, lifeFortune), lifeFortune, digest, priorHalf, shinsalFacts }),
+      { service: 'life-book-ai', question: questionFit ? questionFitQuestion : '', owner: "the questionOwner part of chapter 1: its closing paragraph, after the temperament reading", locale: input.locale });
+  }
   const luckJudgement = lifeBookLuckJudgement(sajuSlice, section, lifeFortune);
   const birth = input.birthInfo || {};
   const reportName = lifeFortune ? "인생 총운 상담문" : "인생의 책 상담문";
@@ -1821,7 +1845,7 @@ async function generateSectionOnce(env, section, prompt, options = {}) {
   try {
     const tokens = Math.max(section.maxOutputTokens, tokensRequiredForChars(section.targetChars));
     const ai = await callGeminiText(env, prompt, {
-      systemPrompt: await appendExpertPersona(env, "yunLifeBook", buildSystemPrompt(options.consultationType || "lifeBook"), { answerVoice: options.answerVoice ?? null }),
+      systemPrompt: await appendExpertPersona(env, "yunLifeBook", (isLifeBookCounselPlan(section) ? lifeBookCounselSystemPrompt : buildSystemPrompt)(options.consultationType || "lifeBook"), { answerVoice: options.answerVoice ?? null }),
       responseMimeType: "application/json",
       responseSchema: jsonSchemaFromExample(buildSectionSchema(section, isLifeFortuneInput(options))),
       taskType: "fortune",
@@ -1862,7 +1886,8 @@ async function generateSectionOnce(env, section, prompt, options = {}) {
       return base;
     }
     base.parsed = true;
-    const normalizedBody = scrubSectionBody(normalizeSectionBody(section, parsed), options.birthInfo);
+    const scrubbedBody = scrubSectionBody(normalizeSectionBody(section, parsed), options.birthInfo);
+    const normalizedBody = isLifeBookCounselPlan(section) ? finishLifeBookCounselBody(section, scrubbedBody, options.counsel) : scrubbedBody;
     base.body = normalizedBody;
     base.chars = sectionBodyChars(section, normalizedBody);
     base.ok = section.kind === "frame" ? true : base.chars > 0;
@@ -1895,6 +1920,7 @@ function normalizeSectionBody(section, parsed) {
         neededBalance: clean(core.neededBalance, 200),
       },
       finalMessage: clean(parsed.finalMessage, 2000),
+      ...(isLifeBookCounselPlan(section) ? { actionPlan: Array.isArray(parsed.actionPlan) ? parsed.actionPlan.slice(0, 12) : [] } : {}),
     };
   }
   if (section.kind === "expert") {
@@ -2006,6 +2032,7 @@ function repairLifeBookSectionResult(plan, sections, section, result, input) {
           neededBalance: scrub(core.neededBalance, 200),
         },
         finalMessage,
+        ...(Array.isArray(body.actionPlan) ? { actionPlan: body.actionPlan } : {}),
       };
       result.chars = sectionBodyChars(section, result.body);
       result.ok = Boolean(result.body.finalMessage || result.body.coreSummary.oneLine);
@@ -2231,6 +2258,8 @@ function assembleReport(input, plan, sections) {
     expertReadings,
     finalMessage: clean(frame?.finalMessage, 2000),
     pdfSections: [],
+    // 실천표는 4판에만 있다. 화면·PDF·보관함은 이 필드가 있을 때만 표를 그린다.
+    ...(plan.some(isLifeBookCounselPlan) ? { actionPlan: lifeBookPracticeRows(frame, chapters) } : {}),
   };
 }
 
@@ -3349,8 +3378,10 @@ async function handleStart(request, env, route = "/api/life-book-ai/generate", r
 
     const sessionId = existing?.id || `lbai_${clean(auth.userId).slice(-8)}_${Date.now().toString(36)}_${randomToken(8)}`;
     const now = new Date();
+    // 4판은 승인 판정을 고정한 새 기록에만 준다. 계획 없이 시작된 기존 기록은 앞 판으로 끝난다.
+    const counselPlan = !existing && Boolean(sajuResult?.sajuAuthority) && signatureCounselOn(env);
     const sectionPlan = buildSectionPlan(normalized.input, {
-      version: isLifeFortuneInput(normalized.input) ? LIFE_FORTUNE_SECTION_PLAN_VERSION : LIFE_BOOK_SECTION_PLAN_VERSION,
+      version: counselPlan ? LIFE_BOOK_COUNSEL_PLAN_VERSION : isLifeFortuneInput(normalized.input) ? LIFE_FORTUNE_SECTION_PLAN_VERSION : LIFE_BOOK_SECTION_PLAN_VERSION,
     });
     // 저장된 판(재개 세션)이 있으면 그 길이로 웨이브 상한을 잡는다. V1/V2 는 32 그대로.
     let waveCap = generationWaveCap(Array.isArray(existing?.llmMeta?.plan) && existing.llmMeta.plan.length ? existing.llmMeta.plan : sectionPlan);
@@ -3528,14 +3559,17 @@ async function handleStart(request, env, route = "/api/life-book-ai/generate", r
               : section;
             const digest = buildSectionDigest(plan, sections, section.id);
             const traitFirst = pinTraitFirst(lock.doc?.llmMeta ?? {}, env), traitSeed = `${clean(auth.userId)}|life-book-ai`;
+            const counselFacts = lifeBookCounselFacts(sajuResult, section);
             const prompt = buildSectionPrompt(normalized.input, pickSajuSlice(sajuResult, section.evidenceRefs), boosted, digest, {
               priorHalf: buildPriorHalfExcerpt(plan, sections, section), traitFirst, traitSeed,
               questionFit: lock.doc?.llmMeta?.questionFitVersion === 'question-fit-v1',
               questionFitQuestion: lock.doc?.llmMeta?.questionFitQuestion || '',
               shinsalFacts: shinsalFactsPinned(lock.doc?.llmMeta, env, 'life-book') ? lifeBookShinsalBlock(sajuResult, section) : "",
+              facts: counselFacts,
             });
             const result = await runWithAiLocale(storedAiLocale(lock.doc), async () => generateSectionOnce(env, boosted, prompt, {
               consultationType,
+              counsel: { helps: counselFacts?.helps || [], no: Math.max(0, plan.findIndex((row) => row.id === section.id)) },
               answerVoice: pinAnswerVoice(lock.doc?.llmMeta, env),
               birthInfo: normalized.input.birthInfo,
               supportRecovery: recovery,
@@ -3548,7 +3582,7 @@ async function handleStart(request, env, route = "/api/life-book-ai/generate", r
                 store: createLlmCacheStore(env),
                 deterministic: true,
                 ttlSeconds: 30 * 24 * 60 * 60,
-                keyExtra: `life-book-ai-v2-natal-v2-${consultationType}-${section.id}`,
+                keyExtra: `life-book-ai-v2-natal-v2-${consultationType}-${section.id}${isLifeBookCounselPlan(section) ? "-counsel-v4" : ""}`,
               },
               logContext: { ...baseLogContext, sectionId: section.id, attempt },
             }));
@@ -3984,6 +4018,8 @@ export const __lifeBookAiTestUtils = {
   cleanForbiddenResult,
   getLifeBookReportQualityIssues,
   buildSectionPlan,
+  lifeBookCounselFacts,
+  finishLifeBookCounselBody,
   buildSectionPrompt,
   lifeBookShinsalBlock,
   pickSajuSlice,
