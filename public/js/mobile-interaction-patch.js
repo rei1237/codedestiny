@@ -1300,7 +1300,7 @@
     ],
     openPastLifeFaceApp: [
       'AnalysisEngine.js?v=h27ea0125742b',
-      'PastLifeFaceUI.js?v=hbed8bdfbf9c0'
+      'PastLifeFaceUI.js?v=hbd04f6ee6ec5'
     ],
     openMbtiModal: ['js/astral-soul.js'],
     openAnimalTotemModal: [

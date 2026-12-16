@@ -58,7 +58,7 @@ const __lazyActionLoaders = {
   calculate: () => __ensureSajuCoreScripts(),
   runCompat: () => __ensureSajuCoreScripts(),
   openPhysiognomyApp: () => __loadScriptOnce('AnalysisEngine.js?v=h27ea0125742b').then(() => __loadScriptOnce('PhysiognomyUI.js?v=h4a28a6ee94b2')),
-  openPastLifeFaceApp: () => __loadScriptOnce('AnalysisEngine.js?v=h27ea0125742b').then(() => __loadScriptOnce('PastLifeFaceUI.js?v=hbed8bdfbf9c0')),
+  openPastLifeFaceApp: () => __loadScriptOnce('AnalysisEngine.js?v=h27ea0125742b').then(() => __loadScriptOnce('PastLifeFaceUI.js?v=hbd04f6ee6ec5')),
   openHwatuModal: () => __loadScriptOnce('HwatuFortune.js?v=haecc3241c877'),
   openMbtiModal: () => __loadScriptOnce('js/astral-soul.js'),
   openKemetModal: () => __loadScriptOnce('/js/oracle-kcg.js?v=build-61780320b7ad'),

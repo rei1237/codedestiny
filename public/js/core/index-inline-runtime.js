@@ -1915,7 +1915,7 @@ var __cdLazyActionLoaders = {
   openOlympusOracleModal: function() { return __cdLoadScriptOnce('/js/olympus-oracle.js'); },
   openPastLifeFaceApp: function() {
     return __cdLoadScriptOnce('/AnalysisEngine.js?v=h27ea0125742b').then(function() {
-      return __cdLoadScriptOnce('/PastLifeFaceUI.js?v=hbed8bdfbf9c0');
+      return __cdLoadScriptOnce('/PastLifeFaceUI.js?v=hbd04f6ee6ec5');
     });
   },
   openMbtiModal: function() { return __cdLoadScriptOnce('/js/astral-soul.js'); },
