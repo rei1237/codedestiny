@@ -723,7 +723,7 @@ const activateSound=()=>{const c=AC();if(!c)return;[220,330,440,555,660,880].for
 /* ═══════════════════════════════════════════
    FIGURES DB
 ═══════════════════════════════════════════ */
-const {FIG,findFig,toOracleCardPayload}=window.cdGeomancyChart;
+const {FIG,SAVED_ROWS={},findFig,toOracleCardPayload}=window.cdGeomancyChart;
 
 /* ═══════════════════════════════════════════
    STATE & THEME
@@ -784,7 +784,7 @@ function showGeomancyDelivery(data){geomancyLatest=data;geomancySaved={...geoman
  });
  if(geomancySaved.chapter){const back=document.createElement('button');back.type='button';back.textContent='읽던 부분으로 이동';back.onclick=()=>document.getElementById('geomancy-part-'+geomancySaved.chapter)?.scrollIntoView({block:'start'});toc.prepend(back);}
  const grid=document.getElementById('cards-grid');grid.textContent='';
- ['cause','flow','judge'].forEach((role,i)=>{const card=data.cards?.[role],figure=Object.values(FIG).find(f=>f.en===card?.english);if(figure)grid.appendChild(buildFigCard(figure.r,['card-past','card-present','card-judge'][i],['🜁','🜃','☉'][i],['원인','흐름','신탁'][i],card.korean,figure[data.theme==='sultan'?'su':'al']));});
+ ['cause','flow','judge'].forEach((role,i)=>{const card=data.cards?.[role],figure=Object.values(FIG).find(f=>f.en===card?.english);if(figure)grid.appendChild(buildFigCard(card.rows||SAVED_ROWS[figure.en]||figure.r,['card-past','card-present','card-judge'][i],['🜁','🜃','☉'][i],['원인','흐름','신탁'][i],card.korean,figure[data.theme==='sultan'?'su':'al'],figure));});
  document.getElementById('rs-advice').style.display='none';document.getElementById('rs-advice-txt').textContent='';
  document.getElementById('rs-ai-loading').classList.remove('show');
  geomancyProgress(data.status==='completed'?'저장된 신탁입니다.':(data.completedParts||[]).length+'/'+data.totalParts+' 부분 저장 · 나머지를 생성하고 있어요.',false);
@@ -1256,8 +1256,8 @@ function animateReveal(figs,chart){
 /* ═══════════════════════════════════════════
    RESULT SCREEN — 3 CARDS
 ═══════════════════════════════════════════ */
-function buildFigCard(figRows,roleClass,roleIcon,roleName,roleDesc,interp){
-  const fd=findFig(figRows);
+function buildFigCard(figRows,roleClass,roleIcon,roleName,roleDesc,interp,figure){
+  const fd=figure||findFig(figRows);
   const card=document.createElement('div');
   card.className=`alc-card ${roleClass}`;
 
