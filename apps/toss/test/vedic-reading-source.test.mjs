@@ -23,9 +23,9 @@ test('extracted Vedic reading preserves original chart, seven topics, deep detai
   assert.deepEqual(plain(engine.buildVedicSections(actual,report,insights)),plain(dom.window.buildVedicSections(expected,original,dom.window.generateInsights(expected,original))));
   assert.deepEqual(plain(engine.buildVedicDeepDetails(actual,report)),plain(dom.window.buildVedicDeepDetails(expected,original)));
   for(const name of ['renderSouthChart','renderNorthChart'])assert.equal(engine[name](actual.rasi),dom.window[name](expected.rasi));
-  const mansions=dom.window.eval('NAKS.map(n=>n.n)');
-  for(const first of mansions)for(const second of mansions)assert.deepEqual(plain(engine.calcCompatibility(first,second)),plain(dom.window.calcCompatibility(first,second)));
-  const compatibility=engine.calcCompatibility(actual.nak.name,actual.nak.name),rendered=engine.renderVedicCompatibility(actual,actual,compatibility);
+  const moonAt=(base,lon,gender)=>({...base,f:{...base.f,gender},rasi:{...base.rasi,planets:{...base.rasi.planets,Moon:{...base.rasi.planets.Moon,lon}}}});
+  for(let first=5;first<360;first+=25)for(let second=5;second<360;second+=25)for(const pair of [['F','M'],['M','F'],['','']])assert.deepEqual(plain(engine.calcCompatibility(moonAt(actual,first,pair[0]),moonAt(actual,second,pair[1]))),plain(dom.window.calcCompatibility(moonAt(expected,first,pair[0]),moonAt(expected,second,pair[1]))));
+  const compatibility=engine.calcCompatibility(actual,actual),rendered=engine.renderVedicCompatibility(actual,actual,compatibility);
   assert.match(rendered,/8 항목 상세 점수/);assert.match(rendered,/종합 해석/);assert.equal((rendered.match(/class="compat-item"/g)||[]).length,8);assert.ok(rendered.includes(compatibility.advice));
  }finally{globalThis.window=previous;dom.window.close();}
 });

@@ -140,7 +140,7 @@
     "tetogen_deep_report": {"status":"pending","round":"2.4-6"},
     "turtleIChing": {"status":"excluded","reason":"registry-only — 결과를 만드는 전달 경로가 없는 별칭·묶음 키"},
     "vedic-ai-consultation": {"status":"pending","round":"2.4-3"},
-    "vedic-compatibility-per-use": {"status":"pending","round":"2.4-6"},
+    "vedic-compatibility-per-use": {"status":"enforced","narrator":"윤달","temperamentFirst":false,"helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/static-vedic-compat.json"}]},
     "vedic_ai_prompt_generator": {"status":"pending","round":"2.4-5"},
     "vedic_basic_reading": {"status":"pending","round":"2.4-6"},
     "vedic_prashna_prompt": {"status":"pending","round":"2.4-6"},

@@ -2642,96 +2642,101 @@ function analyze(chart){
 }
 
 // Ashtakoot Milan (Compatibility)
-function calcCompatibility(nak1,nak2){
-  const i1=NAKS.findIndex(n=>n.n===nak1);const i2=NAKS.findIndex(n=>n.n===nak2);
-  // Varna (1)
-  const varnaMap={"Ashwini":3,"Bharani":0,"Krittika":1,"Rohini":3,"Mrigashira":2,"Ardra":0,"Punarvasu":3,"Pushya":1,"Ashlesha":0,"Magha":0,"Purva Phalguni":3,"Uttara Phalguni":3,"Hasta":2,"Chitra":3,"Swati":2,"Vishakha":3,"Anuradha":2,"Jyeshtha":0,"Mula":1,"Purva Ashadha":3,"Uttara Ashadha":1,"Shravana":2,"Dhanishtha":3,"Shatabhisha":2,"Purva Bhadrapada":1,"Uttara Bhadrapada":3,"Revati":3};
-  const varna=varnaMap[nak1]>=varnaMap[nak2]?1:0;
-  // Vashya (2) — simplified
-  const vashya=Math.abs(i1-i2)<=4?2:1;
-  // Tara (3)
-  const t1=(i2-i1+27)%27%9+1;const t2=(i1-i2+27)%27%9+1;
-  const taraScore=[1,3,5,7].includes(t1)&&[1,3,5,7].includes(t2)?3:[1,3,5,7].includes(t1)||[1,3,5,7].includes(t2)?1.5:0;
-  // Yoni (4)
-  const y1=NKYONI[nak1],y2=NKYONI[nak2];
-  const hostile=[["Dog","Deer"],["Cat","Rat"],["Horse","Buffalo"],["Elephant","Lion"],["Goat","Mongoose"],["Cow","Tiger"],["Serpent","Mongoose"]];
-  const yoni=y1===y2?4:hostile.some(h=>(y1===h[0]&&y2===h[1])||(y1===h[1]&&y2===h[0]))?0:2;
-  // Graha Maitri (5)
-  const l1=NAKS[i1].l,l2=NAKS[i2].l;
-  const r1=l1===l2?"Neutral":(PFRIEND[l1]&&PFRIEND[l1][l2])||"Neutral";
-  const r2=l1===l2?"Neutral":(PFRIEND[l2]&&PFRIEND[l2][l1])||"Neutral";
-  const gmScores={"Friend-Friend":5,"Friend-Neutral":4,"Neutral-Friend":4,"Neutral-Neutral":3,"Friend-Enemy":1,"Enemy-Friend":1,"Enemy-Neutral":0.5,"Neutral-Enemy":0.5,"Enemy-Enemy":0};
-  const gm=gmScores[`${r1}-${r2}`]||3;
-  // Gana (6)
-  const g1=NKGANA[nak1],g2=NKGANA[nak2];
-  const gana=g1===g2?6:g1==="Deva"&&g2==="Manushya"||g1==="Manushya"&&g2==="Deva"?5:g1==="Deva"&&g2==="Rakshasa"||g1==="Rakshasa"&&g2==="Deva"?0:3;
-  // Bhakoot (7)
-  const s1=Math.floor(i1/2.25),s2=Math.floor(i2/2.25);
-  const diff=Math.abs(s1-s2);
-  const bhakoot=[6,8,5,9].includes(diff+1)||[6,8,5,9].includes(12-diff)?0:7;
-  // Nadi (8)
-  const nadi=NKNADI[nak1]!==NKNADI[nak2]?8:0;
-  const total=Math.round(varna+vashya+taraScore+yoni+gm+gana+bhakoot+nadi);
-  const why={
-    varna: varna===1
-      ? `Varna 점수 1점: 두 낙샤트라의 Varna(계층) 흐름이 상호 수용 가능한 방향입니다. 관계에서 역할·기대치가 자연스럽게 정렬되기 쉬워요.`
-      : `Varna 점수 0점: Varna(계층) 관점에서 기대치/역할 인식 차이가 커질 수 있습니다. 현실적 기준(가치관·생활방식)을 명확히 맞추는 것이 중요합니다.`,
-    vashya: vashya===2
-      ? `Vashya 2점: 두 낙샤트라의 거리(상호 끌림/영향권)가 가까운 편으로, 주도권 싸움 없이 리듬을 맞추기 쉽습니다.`
-      : `Vashya 1점: 상호 영향권이 다소 분리되어 각자 고집이 살아날 수 있습니다. 중요한 의사결정은 “원칙 합의 → 역할 분담” 순서가 유리합니다.`,
-    tara: taraScore===3
-      ? `Tara 3점: Tara(행운/보호) 패턴이 상호 길(吉) 쪽으로 맞물립니다. 함께 있을 때 컨디션·운의 흐름이 안정적입니다.`
-      : taraScore>0
-        ? `Tara ${taraScore}점: 한쪽은 길(吉) 흐름인데 다른 한쪽이 약할 수 있습니다. 컨디션/시기운이 엇갈릴 때 서로 “휴식·배려”를 우선하면 균형이 잡힙니다.`
-        : `Tara 0점: Tara 관점에서 시기운이 충돌할 수 있습니다. 큰 결정(동거/결혼/투자)은 “타이밍”을 더 보수적으로 잡는 것이 좋습니다.`,
-    yoni: yoni===4
-      ? `Yoni 4점: 동일한 Yoni(본능/친밀감 원형)로 신체적·정서적 친밀감이 자연스럽습니다.`
-      : yoni===0
-        ? `Yoni 0점: Yoni(본능 원형)가 상극 패턴으로, 자극/갈등이 강하게 느껴질 수 있습니다. 갈등이 생기면 “즉시 해결”보다 “쿨다운 후 대화”가 필요합니다.`
-        : `Yoni 2점: 기본 친밀감은 형성되지만 리듬(애정표현/거리감)이 다를 수 있습니다. 서로의 애정 언어를 구체화하면 점수가 체감상 올라갑니다.`,
-    gm: `Graha Maitri ${gm}점: 두 낙샤트라의 지배 행성(${l1} ↔ ${l2}) 우정 관계가 ${r1}/${r2}로 계산되었습니다. 정신적 코드(대화/판단 기준)가 잘 맞을수록 장기 안정성이 커집니다.`,
-    gana: gana===6
-      ? `Gana 6점: 동일 Gana(${g1}) — 기질의 기본 파형이 유사해 “사소한 생활 리듬”까지 잘 맞는 편입니다.`
-      : gana===0
-        ? `Gana 0점: 기질(${g1} ↔ ${g2}) 충돌 가능성이 큽니다. 갈등의 핵심은 ‘사랑’이 아니라 ‘표현 방식’일 때가 많으니 규칙을 만들어 두세요.`
-        : `Gana ${gana}점: 기질이 부분적으로 달라 보완이 가능하지만, 스트레스 상황에서 반응 패턴이 다를 수 있습니다.`,
-    bhakoot: bhakoot===7
-      ? `Bhakoot 7점: Bhakoot(관계/번영) 축이 안정적입니다. 함께 살수록 재정·생활 기반이 정돈되는 흐름이 기대됩니다.`
-      : `Bhakoot 0점: Bhakoot Dosha 가능성 — 관계의 ‘번영/재정/가정 운영’에서 마찰이 생기기 쉽습니다. 돈·가족·거주 같은 현실 의제를 초기에 합의하면 완화됩니다.`,
-    nadi: nadi===8
-      ? `Nadi 8점: Nadi(체질/혈통) 타입이 달라 건강·자녀운 측면에서 유리한 조합으로 봅니다.`
-      : `Nadi 0점: Nadi Dosha — 체질·건강·자녀 이슈를 신중히 살펴야 합니다. 해결책: ① 임신 전 양쪽 건강검진 ② 각자 도샤(Vata/Pitta/Kapha)에 맞는 라이프스타일 존중 ③ 마하므리탸운자야 만트라 108회 공동 수련이 고전적 처방입니다.`
+// 전통 아쉬타쿠타(2026-12-16). 바르나·바샤·그라하 마이트리·바쿠트는 달이 머문 라시로, 타라·요니·가나·나디는 낙샤트라로 센다.
+// 요니·바샤·가나 표는 constants/nakshatra-koota-tables.js(Saravali/Maitreya, CC BY-SA 4.0)와 같은 값이다.
+// 규칙 정본은 worker/lib/nakshatra-ashtakuta-v2.js 이고, 두 계산이 같은지 __tests__/ui/vedic-ashtakuta-parity.test.mjs 가 본다.
+const KOOTA_TABLES={
+  yoniOrder:["Horse","Elephant","Goat","Serpent","Dog","Cat","Rat","Cow","Buffalo","Tiger","Deer","Monkey","Mongoose","Lion"],
+  yoni:[[4,2,2,3,2,2,2,1,0,1,3,3,2,1],[2,4,3,3,2,2,2,2,3,1,2,3,2,0],[2,3,4,2,1,2,1,3,3,1,2,0,3,1],[3,3,2,4,2,1,1,1,1,2,2,2,0,2],[2,2,1,2,4,2,1,2,2,1,0,2,1,1],[2,2,2,1,2,4,0,2,2,1,3,3,2,1],[2,2,1,1,1,0,4,2,2,2,2,2,1,2],[1,2,3,1,2,2,2,4,3,0,3,2,2,1],[0,3,3,1,2,2,2,3,4,1,2,2,2,1],[1,1,1,2,1,1,2,0,1,4,1,1,2,1],[1,2,2,2,0,3,2,3,2,1,4,2,2,1],[3,3,0,2,2,3,2,2,2,1,2,4,3,2],[2,2,3,0,1,2,1,2,2,2,2,3,4,2],[1,0,1,2,1,1,2,1,2,1,1,2,2,4]],
+  vashyaOrder:["Chatushpada","Manava","Jalachara","Vanachara","Keeta"],
+  vashya:[[2,0,0,.5,0],[1,2,1,.5,1],[.5,1,2,1,1],[0,0,0,2,0],[1,1,1,0,2]],
+  ganaOrder:["Deva","Manushya","Rakshasa"],
+  gana:[[6,6,0],[5,6,0],[1,0,6]],
+  varna:[3,2,1,4,3,2,1,4,3,2,1,4],
+  rashiVashya:["Chatushpada","Chatushpada","Manava","Jalachara","Vanachara","Manava","Manava","Keeta","Manava","Jalachara","Manava","Jalachara"],
+  lord:["Mars","Venus","Mercury","Moon","Sun","Mercury","Venus","Mars","Jupiter","Saturn","Saturn","Jupiter"],
+  friend:{Sun:["Moon","Mars","Jupiter"],Moon:["Sun","Mercury"],Mars:["Sun","Moon","Jupiter"],Mercury:["Sun","Venus"],Jupiter:["Sun","Moon","Mars"],Venus:["Mercury","Saturn"],Saturn:["Mercury","Venus"]},
+  enemy:{Sun:["Venus","Saturn"],Moon:[],Mars:["Mercury"],Mercury:["Moon"],Jupiter:["Mercury","Venus"],Venus:["Sun","Moon"],Saturn:["Sun","Moon","Mars"]},
+  maitri:{"friend-friend":5,"friend-neutral":4,"neutral-friend":4,"neutral-neutral":3,"friend-enemy":2,"enemy-friend":2,"neutral-enemy":1,"enemy-neutral":1,"enemy-enemy":0}
+};
+const KOOTA_KO={
+  varna:{4:"브라흐민",3:"크샤트리아",2:"바이샤",1:"슈드라"},
+  vashya:{Chatushpada:"네발짐승",Manava:"사람",Jalachara:"물짐승",Vanachara:"사자",Keeta:"전갈"},
+  yoni:{Horse:"말",Elephant:"코끼리",Goat:"염소",Serpent:"뱀",Dog:"개",Cat:"고양이",Rat:"쥐",Cow:"소",Buffalo:"물소",Tiger:"호랑이",Deer:"사슴",Monkey:"원숭이",Mongoose:"몽구스",Lion:"사자"},
+  gana:{Deva:"데바",Manushya:"마누샤",Rakshasa:"락샤사"},
+  nadi:{Vata:"바타",Pitta:"피타",Kapha:"카파"}
+};
+// [잘 맞음, 중간, 어긋남]. 낮은 칸에는 보완하는 법을 함께 둔다.
+const KOOTA_TEXT={
+  varna:["이끄는 사람과 받쳐 주는 사람이 저절로 나뉘어요.","이끄는 자리가 일마다 바뀌어요.","두 사람 모두 앞자리에 서려 해요. 돈과 집안일의 담당을 한 사람씩 정하면 도움이 돼요."],
+  vashya:["멀리 있어도 서로를 부르는 힘이 커요.","한 사람이 먼저 끌리고 한 사람이 뒤따라와요.","당기는 때가 서로 달라요. 먼저 연락하는 날을 번갈아 정하면 도움이 돼요."],
+  tara:["한 사람의 운이 오를 때 다른 사람의 길도 함께 밝아져요.","한 사람이 오르막일 때 다른 사람은 숨을 골라요.","힘이 빠지는 때가 겹쳐요. 큰일을 앞두고는 쉬는 날을 따로 잡아 두면 도움이 돼요."],
+  yoni:["말보다 손길이 먼저 통하는 사이예요.","다가서는 걸음이 반 박자 달라요. 편안한 거리를 말로 알려 주면 금세 맞아요.","다가서는 방식이 정반대예요. 좋은 손길과 싫은 손길을 먼저 나누면 도움이 돼요."],
+  grahaMaitri:["생각의 결이 닮아 긴 대화가 쉼이 돼요.","생각은 달라도 까닭을 들으면 고개가 끄덕여져요.","같은 일을 다르게 판단해요. 결론보다 까닭을 먼저 말하면 도움이 돼요."],
+  gana:["기질의 온도가 비슷해 생활의 박자가 맞아요.","한 사람이 조금 더 뜨겁고 한 사람이 조금 더 서늘해요.","화내는 법과 푸는 법이 달라요. 다툰 날은 한 시간 떨어져 있다가 다시 앉으면 도움이 돼요."],
+  bhakoot:["함께 살림을 꾸릴수록 곳간이 차는 별자리예요.","살림의 손발이 절반쯤 맞아요.","돈과 집을 보는 눈이 달라요. 함께 쓰는 돈과 각자 쓰는 돈을 나눠 두면 도움이 돼요."],
+  nadi:["서로 다른 숨결이라 한 사람의 빈 곳을 다른 사람이 채워요.","숨결이 절반쯤 겹쳐요.","숨결이 닮아 같은 때에 함께 지쳐요. 쉬는 날을 엇갈리게 잡으면 도움이 돼요."]
+};
+const KOOTA_PRACTICE={
+  varna:"돈 관리와 집안일의 담당을 한 사람씩 정하기",vashya:"먼저 연락하는 날을 요일로 나눠 정하기",tara:"둘의 큰 일정 앞뒤로 쉬는 날을 하루씩 비우기",
+  yoni:"편안한 거리와 좋아하는 손길을 하나씩 말해 주기",grahaMaitri:"생각이 갈린 일 하나를 골라 까닭부터 번갈아 말하기",gana:"다툰 날 떨어져 있을 시간과 다시 앉을 자리를 정하기",
+  bhakoot:"함께 쓰는 통장과 각자 쓰는 돈의 선을 정하기",nadi:"한 사람이 지친 날 다른 사람이 맡을 일을 정하기"
+};
+function kootaFacts(groom,bride){
+  const T=KOOTA_TABLES;
+  const person=chart=>{const lon=nd(chart.rasi.planets.Moon.lon),nakIdx=Math.floor(lon/(360/27)),name=NAKS[nakIdx].n,rashi=Math.floor(lon/30),degree=lon%30;
+    // 나디는 셋씩 갈지자로 오간다(아디·마디아·안티아·안티아·마디아·아디).
+    return {rashi,nakIdx,yoni:NKYONI[name],gana:NKGANA[name],nadi:["Vata","Pitta","Kapha","Kapha","Pitta","Vata"][nakIdx%6],
+      vashya:rashi===8?(degree<15?"Manava":"Chatushpada"):rashi===9?(degree<15?"Chatushpada":"Jalachara"):T.rashiVashya[rashi]};};
+  const a=person(groom),b=person(bride);
+  const tara=(from,to)=>((to-from+27)%27)%9+1,tAB=tara(a.nakIdx,b.nakIdx),tBA=tara(b.nakIdx,a.nakIdx);
+  // 위험한 타라는 3(비파트)·5(프라티야리)·7(바다)이다.
+  const lucky=value=>[3,5,7].includes(value)?0:1.5;
+  const la=T.lord[a.rashi],lb=T.lord[b.rashi];
+  const relation=(x,y)=>x===y||T.friend[x].includes(y)?"friend":T.enemy[x].includes(y)?"enemy":"neutral";
+  const c1=(b.rashi-a.rashi+12)%12+1,c2=(a.rashi-b.rashi+12)%12+1,bhakootDosha=[2,12,5,9,6,8].includes(c1);
+  const K=KOOTA_KO;
+  return {
+    varna:{max:1,sc:T.varna[a.rashi]>=T.varna[b.rashi]?1:0,note:K.varna[T.varna[a.rashi]]+" ↔ "+K.varna[T.varna[b.rashi]]},
+    vashya:{max:2,sc:T.vashya[T.vashyaOrder.indexOf(b.vashya)][T.vashyaOrder.indexOf(a.vashya)],note:K.vashya[a.vashya]+" ↔ "+K.vashya[b.vashya]},
+    tara:{max:3,sc:lucky(tAB)+lucky(tBA),note:"서로에게 "+tAB+"번째 · "+tBA+"번째 타라"},
+    yoni:{max:4,sc:T.yoni[T.yoniOrder.indexOf(b.yoni)][T.yoniOrder.indexOf(a.yoni)],note:K.yoni[a.yoni]+" ↔ "+K.yoni[b.yoni]},
+    grahaMaitri:{max:5,sc:T.maitri[relation(la,lb)+"-"+relation(lb,la)],note:PKR[la]+" ↔ "+PKR[lb]},
+    gana:{max:6,sc:T.gana[T.ganaOrder.indexOf(b.gana)][T.ganaOrder.indexOf(a.gana)],note:K.gana[a.gana]+" ↔ "+K.gana[b.gana]},
+    bhakoot:{max:7,sc:bhakootDosha?0:7,note:"서로에게 "+c1+"번째 · "+c2+"번째 달 라시"},
+    nadi:{max:8,sc:a.nadi===b.nadi?0:8,note:K.nadi[a.nadi]+" ↔ "+K.nadi[b.nadi]}
   };
-  const breakdown=[
-    {n:"Varna (카스트 호환성)",max:1,sc:Math.round(varna),desc:"사회적 적합성",why:why.varna},
-    {n:"Vashya (지배 관계)",max:2,sc:Math.round(vashya),desc:"상호 영향력",why:why.vashya},
-    {n:"타라(Tara·낙샤트라 궁합)",max:3,sc:Math.round(taraScore),desc:"건강·운",why:why.tara},
-    {n:"Yoni (본능 호환)",max:4,sc:Math.round(yoni),desc:"신체적 친밀감",why:why.yoni},
-    {n:"Graha Maitri (행성우정)",max:5,sc:Math.round(gm),desc:"정신적 호환",why:why.gm},
-    {n:"Gana (기질 호환)",max:6,sc:Math.round(gana),desc:"기질적 조화",why:why.gana},
-    {n:"Bhakoot (관계 조화)",max:7,sc:Math.round(bhakoot),desc:"관계 번영",why:why.bhakoot},
-    {n:"Nadi (체질 호환)",max:8,sc:Math.round(nadi),desc:"자녀·건강",why:why.nadi}
-  ];
+}
+function calcCompatibility(chartA,chartB){
+  const genderOf=chart=>String((chart.f&&chart.f.gender)||"").trim().toUpperCase().charAt(0);
+  const ga=genderOf(chartA),gb=genderOf(chartB),directed=(ga==="M"&&gb==="F")||(ga==="F"&&gb==="M");
+  // 전통 표는 신랑 자리와 신부 자리를 구분한다. 자리를 정할 수 없으면 번갈아 앉혀 보고 가운데 값을 쓴다.
+  const forward=directed&&ga==="F"?kootaFacts(chartB,chartA):kootaFacts(chartA,chartB);
+  const reverse=directed?forward:kootaFacts(chartB,chartA);
+  const labels={varna:["바르나 (역할)","누가 이끌고 누가 받쳐 주는가"],vashya:["바샤 (끌림)","서로를 당기는 힘"],tara:["타라 (때)","운이 오르내리는 박자"],yoni:["요니 (몸의 언어)","다가서는 방식"],grahaMaitri:["그라하 마이트리 (생각)","판단의 결"],gana:["가나 (기질)","생활의 온도"],bhakoot:["바쿠트 (살림)","집과 돈을 꾸리는 힘"],nadi:["나디 (숨결)","지치고 회복하는 결"]};
+  const breakdown=Object.keys(labels).map(key=>{
+    const max=forward[key].max,sc=(forward[key].sc+reverse[key].sc)/2,ratio=sc/max;
+    return {key,n:labels[key][0],desc:labels[key][1],max,sc,note:forward[key].note,why:forward[key].note+" — "+KOOTA_TEXT[key][ratio>=0.75?0:ratio>=0.5?1:2]};
+  });
+  const total=Math.round(breakdown.reduce((sum,row)=>sum+row.sc,0)*10)/10;
   const pct=Math.round(total/36*100);
-  const verdict=pct>=75?"매우 좋은 궁합 — 강력히 추천":pct>=65?"좋은 궁합 — 추천":pct>=50?"보통 궁합 — 노력 필요":"신중한 접근 권장";
-  const strengths=[];const challenges=[];
-  if(nadi===8)strengths.push("완벽한 체질 호환");
-  if(gana===6)strengths.push("동일 기질 — 자연스러운 조화");
-  if(yoni===4)strengths.push("강한 신체적 끌림");
-  if(nadi===0)challenges.push("Nadi Dosha: 자녀·건강 주의");
-  if(gana===0)challenges.push("기질 충돌 주의 필요");
-  if(bhakoot===0)challenges.push("Bhakoot Dosha: 재물·번영 주의");
-  const overallReason=
-    `낙샤트라 기준: <span class="keyword">${nak1}</span> × <span class="keyword">${nak2}</span>.<br>`+
-    `총점 <span class="keyword">${total}/36</span>은 ‘감정’보다 <span class="keyword">생활 궁합(기질·의사결정·건강/가정 운영)</span>을 얼마나 안정적으로 굴릴 수 있는지에 초점을 둔 값입니다.<br>`+
-    `${(bhakoot===0||nadi===0)?'특히 <span class="keyword">Bhakoot/Nadi</span>는 결혼 생활의 현실(재정·가정·건강)과 연결되므로, 낮게 나오면 “룰/합의/생활 설계”로 보완하는 게 핵심입니다.':'핵심 항목에서 큰 도샤 신호가 없어서, 관계의 안정성을 끌어올리기 좋은 조합입니다.'}`;
-
+  const verdict=pct>=75?"두 달이 거의 포개진 궁합이에요":pct>=60?"두 달이 나란히 걷는 궁합이에요":pct>=50?"두 달이 반쯤 겹친 궁합이에요":"먼 하늘의 두 달이 서로를 부르는 궁합이에요";
+  const weight=row=>row.sc/row.max;
+  const high=breakdown.filter(row=>weight(row)>=0.75).sort((x,y)=>y.max-x.max).slice(0,3);
+  const low=breakdown.filter(row=>weight(row)<0.5).sort((x,y)=>y.max-x.max).slice(0,3);
+  const short=row=>row.n.replace(/^(.+) \((.+)\)$/,"$2");
+  const moon=chart=>rashiTerm(chart.rasi.planets.Moon.sign)+"의 "+nakShort(chart.nak.name)+" 낙샤트라";
+  const overallReason=`한 사람의 달은 <span class="keyword">${moon(chartA)}</span>에, 다른 한 사람의 달은 <span class="keyword">${moon(chartB)}</span>에 머물러요.<br>`
+    +(high.length?`두 사람을 묶는 힘은 <span class="keyword">${high.map(short).join("·")}</span>에서 나와요. 이 자리가 관계의 기둥이에요.`:`어느 한 자리에 힘이 몰리지 않고 여덟 자리에 고르게 흩어진 사이예요.`)
+    +(low.length?`<br>손을 보태야 할 자리는 <span class="keyword">${low.map(short).join("·")}</span>이에요. 여기에 약속 하나씩만 두면 큰 다툼을 비켜 가요.`:"");
   return{
-    total,pct,verdict,breakdown,strengths,challenges,
-    overallReason,
-    advice:pct>=65
-      ?"두 사람의 라시·낙샤트라 에너지가 조화를 이룹니다. 장점은 키우고, 약점은 ‘규칙’으로 보완하면 장기적으로 매우 안정적입니다."
-      :"차이점을 인정하고 서로를 보완하는 노력이 관계의 핵심입니다. 특히 낮게 나온 항목을 중심으로 대화 규칙과 생활 합의를 만드는 것이 효과적입니다."
+    total,pct,verdict,breakdown,overallReason,
+    strengths:high.map(row=>`${row.n} ${row.sc}/${row.max}`),
+    challenges:low.map(row=>`${row.n} ${row.sc}/${row.max}`),
+    practice:(low.length?low:breakdown.slice().sort((x,y)=>weight(x)-weight(y)).slice(0,2)).map((row,index)=>({period:["이번 주","이번 달","석 달 안"][index],action:KOOTA_PRACTICE[row.key],why:`${short(row)}의 빈 곳을 채워요.`})),
+    advice:(pct>=60
+      ?"잘 맞는 사이일수록 고마움을 말로 남기세요. 달은 차오른 뒤에 기울기 시작하니, 좋은 날의 약속이 흐린 날을 지켜 줘요."
+      :"먼저 닮은 자리에서 시간을 쌓으세요. 그 힘이 다른 자리를 천천히 끌어당겨요.")
   };
 }
 
@@ -7495,7 +7500,7 @@ function doCompatCalcCore(f2){
     const chart2=buildChart(f2);
     const report2=analyze(chart2);
     const nak1=G.chart.nak.name;const nak2=chart2.nak.name;
-    const compat=calcCompatibility(nak1,nak2);
+    const compat=calcCompatibility(G.chart,chart2);
     const partnerSnapshot=buildCurrentVedicDataSnapshot(chart2,report2);
     G.vedicCompatibilityResult={
       partner:{
@@ -7569,7 +7574,8 @@ function doCompatCalcCore(f2){
       }).join('')}
     </div>
     ${compat.strengths.length?`<div style="background:rgba(34,197,94,0.06);border:1px solid rgba(34,197,94,0.2);border-radius:12px;padding:14px;margin-bottom:10px"><div class="section-head" style="color:#22C55E;margin-bottom:8px">✦ 강점</div>${compat.strengths.map(s=>`<div style="font-size:13px;color:var(--text2);padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.05)">${s}</div>`).join('')}</div>`:''}
-    ${compat.challenges.length?`<div style="background:rgba(255,68,68,0.05);border:1px solid rgba(255,68,68,0.18);border-radius:12px;padding:14px;margin-bottom:10px"><div class="section-head" style="color:#FF5555;margin-bottom:8px">⚠ 주의 사항</div>${compat.challenges.map(cc=>`<div style="font-size:13px;color:var(--text2);padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.05)">${cc}</div>`).join('')}</div>`:''}
+    ${compat.challenges.length?`<div style="background:rgba(255,68,68,0.05);border:1px solid rgba(255,68,68,0.18);border-radius:12px;padding:14px;margin-bottom:10px"><div class="section-head" style="color:#FF5555;margin-bottom:8px">손을 보탤 자리</div>${compat.challenges.map(cc=>`<div style="font-size:13px;color:var(--text2);padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.05)">${cc}</div>`).join('')}</div>`:''}
+    <div class="glass" style="padding:16px;margin-bottom:12px"><div class="section-head" style="margin-bottom:8px">함께 해 볼 일</div><table style="width:100%;border-collapse:collapse;font-size:13px;line-height:1.7;color:var(--text2)"><tbody>${compat.practice.map(row=>`<tr style="border-top:1px solid rgba(255,255,255,0.08)"><th scope="row" style="width:5.5em;padding:9px 8px 9px 0;text-align:left;vertical-align:top;color:var(--gold);font-weight:600">${row.period}</th><td style="padding:9px 0;word-break:keep-all">${row.action}<br><span style="color:var(--text3)">${row.why}</span></td></tr>`).join('')}</tbody></table></div>
     <div style="padding:14px;background:rgba(212,175,55,0.05);border-left:3px solid var(--gold);border-radius:0 10px 10px 0;font-size:13px;color:var(--text2);line-height:1.75">${compat.advice}</div>
     <div id="vedicCompatLlmHost" style="margin-top:14px;"></div>`;
     vedicAiRefreshUi();

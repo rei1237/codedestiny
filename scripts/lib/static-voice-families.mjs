@@ -244,7 +244,7 @@ async function nakshatraBasic({ moonLon = 47, mansion = 3, ascendant = 100, time
 const slices = new Map();
 function runSlice(path, [from, to], expose, globals = {}) {
   if (!slices.has(path)) {
-    const source = readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
+    const source = readFileSync(new URL('../../' + path.split('#')[0], import.meta.url), 'utf8').replace(/\r\n/g, '\n');
     const start = source.indexOf(from); const end = source.indexOf(to, start);
     if (start < 0 || end < 0) throw new Error(`${path}: 글을 만드는 구간을 찾지 못했습니다.`);
     slices.set(path, vm.runInNewContext(`(()=>{${source.slice(start, end)}\n;return {${expose.join(',')}};})()`, globals));
@@ -334,7 +334,34 @@ async function compass(kind, { input = COMPASS_INPUT, a = '이직한다', b = '�
   };
 }
 
+const tableRows = (rows) => rows.map(({ period, action, why }) => ({ when: period, action: strip(action), why: why || '' }));
+const strip = (text) => String(text).replace(/<[^>]+>/g, '').trim();
+
+// 베다 아쉬타쿠타 — 화면이 쓰는 calcCompatibility 를 그대로 부른다.
+let vedicPage;
+export async function vedicKoota(a, b) {
+  vedicPage ??= import('../../apps/toss/canonical/vedic-reading.mjs').then(({ vedicReadingModule }) => import('data:text/javascript;base64,' + Buffer.from(vedicReadingModule()).toString('base64')));
+  const page = await vedicPage;
+  const chart = ({ lon, gender }) => ({ f: { gender }, nak: { name: KOOTA_NAKS[Math.floor(lon / (360 / 27))] }, rasi: { planets: { Moon: { lon, sign: KOOTA_SIGNS[Math.floor(lon / 30)] } } } });
+  return page.calcCompatibility(chart(a), chart(b));
+}
+const KOOTA_NAKS = ['Ashwini', 'Bharani', 'Krittika', 'Rohini', 'Mrigashira', 'Ardra', 'Punarvasu', 'Pushya', 'Ashlesha', 'Magha', 'Purva Phalguni', 'Uttara Phalguni', 'Hasta', 'Chitra', 'Swati', 'Vishakha', 'Anuradha', 'Jyeshtha', 'Mula', 'Purva Ashadha', 'Uttara Ashadha', 'Shravana', 'Dhanishtha', 'Shatabhisha', 'Purva Bhadrapada', 'Uttara Bhadrapada', 'Revati'];
+const KOOTA_SIGNS = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
+async function vedicCompat({ a = { lon: 47, gender: 'F' }, b = { lon: 231, gender: 'M' } } = {}) {
+  const r = await vedicKoota(a, b);
+  return {
+    question: '우리 두 사람의 달은 서로 맞나요?',
+    chapters: [
+      { role: 'answer', title: r.verdict, paragraphs: r.overallReason.split('<br>').map(strip) },
+      { role: 'detail', title: '여덟 자리', paragraphs: r.breakdown.map((row) => `${row.n} ${row.why}`) },
+      { role: 'advice', title: '달이 건네는 말', paragraphs: [strip(r.advice)] },
+    ],
+    practice: tableRows([...r.practice]),
+  };
+}
+
 export const STATIC_VOICE_FAMILIES = Object.freeze({
+  'vedic-compat': { narrator: '윤달', render: vedicCompat },
   'compass-crossroads': { narrator: '연이', render: (input) => compass('crossroads', input) },
   'compass-future': { narrator: '연이', render: (input) => compass('future', input) },
   'compass-voyage': { narrator: '연이', render: (input) => compass('voyage', input) },
