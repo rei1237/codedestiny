@@ -63,6 +63,24 @@ test('with the approved judgment on, the first chapter of all four products carr
   assert.ok(traits(rehearseNewYear().prompts.nature).length > 1);
 });
 
+// 성향을 여는 줄(일간의 대표 성향, 많거나 숨은 무리, 함께 있는 두 마음)은 성향을 맡은 장에만 한 번 실린다.
+test('the opening trait lines reach only the chapter that owns the nature, and unknown hour drops what the hour could overturn', () => {
+  const opens = (text) => (text.match(/^- 가장 먼저 짚을 성향: /gmu) || []).length;
+  const full = rehearseLifeBook().prompts, half = rehearseLifeBook('lifeFortune').prompts, love = rehearseLoveSecret().prompts, year = rehearseNewYear().prompts;
+  const owned = new Map([[full, ['chapter-1']], [half, ['chapter-1-a']], [love, ['nature', 'partner']], [year, ['nature']]]);
+  for (const [prompts, keys] of owned) assert.deepEqual(Object.keys(prompts).filter((key) => opens(prompts[key])).sort(), keys);
+  const pillars = { year: '庚午', month: '辛巳', day: '庚辰', hour: '辛巳' };
+  const known = buildSignatureFacts({ pillars, innate: true, seed: 'x' }).lines.join('\n');
+  assert.match(known, /가장 먼저 짚을 성향: 경금 일간, .*결은 .*장점은 .*약점은 .*드러나는 때: /);
+  assert.match(known, /관성\(책임과 기준의 힘\) — 겉에 3자리로 많다, 태어난 달의 주인/);
+  assert.match(known, /함께 있는 두 마음\(관성과 인성\)/);
+  assert.doesNotMatch(known, /스스로 버티는 힘|확인한다\.$/mu);
+  const unknown = buildSignatureFacts({ pillars: { ...pillars, hour: '' }, innate: true, seed: 'x' }).lines.join('\n');
+  assert.equal(opens(unknown), 1);
+  assert.doesNotMatch(unknown, /격국|겉에 없고 지지|겉에도 속에도|시주/);
+  assert.match(known, /격국: 편관격/);
+});
+
 test('finisher is deterministic and keeps the speech level of each master', () => {
   const raw = '당신은 말보다 손이 먼저 움직이는 사람이에요. 말을 아끼다가 서운함이 쌓여서 혼자 지쳐요. 이 풀이는 참고일 뿐입니다. 손이 움직이는 동안 마음도 자리를 찾아요.';
   const haeyo = createSignatureFinisher({ register: 'haeyo', no: 3 }).body(raw), haera = createSignatureFinisher({ register: 'haera', no: 3 }).body('말을 아끼다가 서운함이 쌓여서 혼자 지친다.');

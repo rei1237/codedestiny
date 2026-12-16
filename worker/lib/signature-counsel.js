@@ -8,6 +8,9 @@ import { normalizeActionPlan } from '../../lib/consultation/action-plan.mjs';
 import { unquoteHelp } from '../../lib/consultation/weakness-help.mjs';
 import { INTERNAL_WORDS, buildSajuCounselFacts, counselHelpPhrases, joinHelp } from './saju-ai-counsel.js';
 import { consumerPillars, selectSajuAuthority } from './saju-authority-consumer.js';
+import { buildSajuTemperamentProfile } from './saju-temperament.js';
+import { buildSajuTraitProfile } from './trait-profile/saju.js';
+import { DAY_MASTER_KB } from './trait-profile/saju-kb.js';
 
 /** 새 판을 새로 고르는 것만 끈다(되돌리기). 이미 새 판으로 시작한 기록은 그대로 끝난다. */
 export const signatureCounselOn = (env) => env?.SIGNATURE_COUNSEL_ENABLED !== 'false';
@@ -35,14 +38,55 @@ function pillarRows(pillars = {}) {
   });
 }
 
+const FAMILY_MEANING = Object.freeze({ 비겁: '나와 같은 힘', 식상: '표현하고 만드는 힘', 재성: '챙기고 굴리는 힘', 관성: '책임과 기준의 힘', 인성: '배우고 받아들이는 힘' });
+const andWord = (word) => ((word.charCodeAt(word.length - 1) - 0xac00) % 28 ? '과' : '와');
+
+/**
+ * 타고난 성향을 여는 줄: 일간의 대표 성향 하나, 많거나 숨은 십성 무리, 함께 있는 두 마음. 원고는 trait-profile/saju-kb.js 그대로다.
+ * 승인 판정과 맞서는 말은 싣지 않는다. 태어난 시각을 모르면 '겉에 없다'는 말이 시주 하나로 뒤집히므로 그 줄을 뺀다.
+ * 실패하면 빈 배열이라 이 줄만 빠진다(상담은 나간다).
+ */
+function innateTraitLines(rows, strength, seed = '') {
+  try {
+    const isStrong = strength === '신강' ? true : strength === '신약' ? false : null;
+    const hourKnown = rows.some((row) => row.position === 'hour');
+    const temperament = buildSajuTemperamentProfile({ pillars: Object.fromEntries(rows.map((row) => [row.position, row.stem + row.branch])), power: { isStrong }, timeUnknown: !hourKnown });
+    const profile = buildSajuTraitProfile(temperament, { seed });
+    if (!profile) return [];
+    const told = ({ keywords, light, shadow, scenes }) => [
+      `결은 ${keywords.join('·')}`,
+      // 신약에는 "혼자 버티기보다 받쳐 주는 기운과 함께할 때 힘이 난다"가 이미 실린다.
+      `장점은 ${light.filter((word) => isStrong !== false || word !== '스스로 버티는 힘').join(', ')}`,
+      `약점은 ${shadow.join(', ')}`, `드러나는 때: ${scenes.join(' / ')}`].join('. ');
+    return [
+      ...profile.facts.flatMap((fact) => {
+        const [, kind, name, state] = fact.key.split('.');
+        if (kind === 'dayMaster') return [`- 가장 먼저 짚을 성향: ${fact.label}, ${DAY_MASTER_KB[name].symbol}. ${told(fact)}`];
+        if (kind !== 'tenGodFamily' || (!hourKnown && (state === 'absent' || state === 'latent'))) return [];
+        // 비겁이 없는 신강은 '자기 확신이 흔들리기 쉬움' 원고와 맞서므로 건너뛴다.
+        if (name === '비겁' && state === 'absent' && isStrong) return [];
+        const family = temperament.families.find((row) => row.family === name);
+        const place = { developed: `겉에 ${family.visible}자리로 많다${family.monthMain ? ', 태어난 달의 주인' : ''}`, monthMain: `겉에 ${family.visible}자리, 태어난 달의 주인`,
+          latent: '겉에 없고 지지 속에 숨어 있다', absent: '겉에도 속에도 없다' }[state];
+        return [`- ${name}(${FAMILY_MEANING[name]}) — ${place}: ${told(fact)}`];
+      }),
+      // 원고의 '…로 확인한다'는 풀이하는 쪽에 주는 말이라 손님 말로 쓰는 줄에서는 뺀다.
+      ...profile.tensions.map((row) => `- 함께 있는 두 마음(${row.a}${andWord(row.a)} ${row.b}): ${row.synthesis.split(/(?<=\.)\s+/u).filter((line) => !/확인한다\.$/u.test(line)).join(' ')}`),
+    ];
+  } catch {
+    return [];
+  }
+}
+
 /**
  * 프롬프트에 싣는 명식 풀이 근거. 이미 계산된 네 기둥·대운·올해만 받고 새 달력 계산은 하지 않는다.
  * 겉에 드러난 십성의 성향은 센 것부터 모두 싣는다. 앞 판이 [사주 성향 해석 근거]로 싣던 줄이 새 판에서 줄지 않게 한다.
- * @param {{ pillars: object, authority?: object|null, majorLuck?: object|null, readingYear?: number, yearCount?: number }} input
+ * @param {{ pillars: object, authority?: object|null, majorLuck?: object|null, readingYear?: number, yearCount?: number, innate?: boolean, seed?: string }} input
  *   authority 는 기록에 고정한 승인 판정(sajuAuthority). 없으면 같은 기둥으로 같은 판정을 조회한다.
+ *   innate 는 타고난 성향을 여는 장에만 준다(innateTraitLines). seed 는 상품마다 다른 장면을 고르는 고정 문자열이다.
  * @returns {{ lines: string[], helps: string[], current: object|null, year: number }}
  */
-export function buildSignatureFacts({ pillars, authority = null, majorLuck = null, readingYear = 0, yearCount = 2 } = {}) {
+export function buildSignatureFacts({ pillars, authority = null, majorLuck = null, readingYear = 0, yearCount = 2, innate = false, seed = '' } = {}) {
   const rows = pillarRows(pillars);
   if (!rows.some((row) => row.position === 'day') || !rows.some((row) => row.position === 'month')) return { lines: [], helps: [], current: null, year: 0 };
   const pinned = authority || selectSajuAuthority(consumerPillars(rows), { enabled: true });
@@ -53,12 +97,15 @@ export function buildSignatureFacts({ pillars, authority = null, majorLuck = nul
     factSnapshot: {
       pillars: pinned.pillars,
       dayMaster: { strength: analysis.dayMaster?.strength },
-      majorStructures: { gyeokguk: analysis.gyeokgukAnalysis, yongshin: analysis.yongshinAnalysis },
+      // 태어난 시각을 모르면 승인 판정은 격국을 정하지 않는다(pending). 정하지 않은 이름은 싣지 않는다.
+      majorStructures: { gyeokguk: analysis.gyeokgukAnalysis?.status === 'pending' ? null : analysis.gyeokgukAnalysis, yongshin: analysis.yongshinAnalysis },
     },
     sajuResult: { engineContext: { quantumMyeongli: { daewun, currentAge: Number(majorLuck?.currentAgeKoreanStyle) || 0 } } },
     readingYear, yearCount, everyTrait: true,
   });
-  return { lines, helps, current, year };
+  const opening = innate ? innateTraitLines(rows, analysis.dayMaster?.strength, seed) : [];
+  const at = lines.findIndex((line) => /의 성향\(/u.test(line));
+  return { lines: opening.length ? [...lines.slice(0, at), ...opening, ...lines.slice(at)] : lines, helps, current, year };
 }
 export const signatureFactsBlock = (facts, title = '명식 풀이 근거') => (facts?.lines?.length
   ? [`[${title}] 여기에 적힌 값만 씁니다.`, ...facts.lines].join('\n') : '');

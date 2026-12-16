@@ -64,13 +64,13 @@ export const deriveLoveCounselGroups = (groups) => Object.freeze(groups.map((gro
 const clean = (value, max = 0) => { const text = String(value ?? '').trim(); return max ? text.slice(0, max) : text; };
 const chartPillars = (chart = {}) => ({ year: chart.yearPillar, month: chart.monthPillar, day: chart.dayPillar, hour: chart.calculationMeta?.timeUnknown === true ? '' : chart.hourPillar });
 
-/** 두 사람의 명식 풀이 근거. 세운은 시기를 다루는 부에만 세 해를 싣는다. */
+/** 두 사람의 명식 풀이 근거. 세운은 시기를 다루는 부에만 세 해를 싣고, 성향을 여는 줄은 그 사람의 성향을 맡은 부에만 싣는다. */
 export function loveCounselChartFacts(sajuResult = {}, groupKey = '') {
   const my = sajuResult.myChart || {}, partner = sajuResult.partnerChart || null;
   const year = Number(my.yearlyLuck?.[0]?.year || my.majorLuck?.currentYear) || 0;
   return {
-    mine: buildSignatureFacts({ pillars: chartPillars(my), majorLuck: my.majorLuck, readingYear: year, yearCount: groupKey === 'timing' ? 3 : 2 }),
-    partner: partner ? buildSignatureFacts({ pillars: chartPillars(partner) }) : null,
+    mine: buildSignatureFacts({ pillars: chartPillars(my), majorLuck: my.majorLuck, readingYear: year, yearCount: groupKey === 'timing' ? 3 : 2, innate: groupKey === 'nature', seed: 'love-secret' }),
+    partner: partner ? buildSignatureFacts({ pillars: chartPillars(partner), innate: groupKey === 'partner', seed: 'love-secret' }) : null,
   };
 }
 
