@@ -18,6 +18,8 @@ beforeAll(async () => {
     getSwissVedicPlanets: swiss, getSwissMoonLongitudes: jest.fn(async (_env, moments) => moments.map(() => 100)),
   }));
   jest.unstable_mockModule("../../worker/lib/nakshatra-paid-access.js", () => withSettle({ verifyPerUsePayment, logPerUsePaymentProof: () => {} }));
+  // 문구 판 조회는 DB 를 읽는다. 이 파일의 관심이 아니라 reading-edition.test.js 가 확인한다.
+  jest.unstable_mockModule("../../worker/lib/reading-edition.js", () => ({ withReadingEdition: async (_request, _env, _featureKey, value) => value }));
   ({ handleNakshatraPremiumRoutes: route } = await import("../../worker/routes/nakshatra-premium.js"));
 });
 beforeEach(() => {

@@ -2297,7 +2297,7 @@ function __cdEnsureSajuCoreLoaded() {
     '/js/core/kasi-calendar-service.js?v=build-2004797c0450',
     '/js/compat-llm-prompts.js?v=build-f4b380e036d0',
     '/js/core/saju/manse-shinsal.js',
-    '/js/saju-engine.js?v=build-284055a2bb5f',
+    '/js/saju-engine.js?v=build-3c2dad47cc73',
       '/js/core/saju/extremeTResult.js?v=build-5f0576c62518',
       /* 숙요 정본(Swiss 항성 달 황경). quantum.js 의 calcSukuyoData 가 이것 없이는 수(宿)를 내지 않는다. */
       '/js/core/sukuyo-astronomy.js?v=build-5198c8e4c8b2',
@@ -2306,7 +2306,7 @@ function __cdEnsureSajuCoreLoaded() {
     '/js/core/saju/modalProfileState.js?v=build-70bc2c91ff63',
     '/js/core/saju/reportDashboard.js?v=build-21e2a9a7819a',
     '/js/saju-engine-continuation.js?v=build-f4d87e14c1c7',
-    '/js/entertain-engine.js?v=build-b70fe305c3dd',
+    '/js/entertain-engine.js?v=build-b1b5526a87da',
     /* 체인은 순차 reduce라 앞에 끼우면 이 파일의 실패가 뒤쪽 전체를 죽인다 — 신규 카드 스크립트는 맨 뒤에 둔다. */
     '/js/core/saju/dopamineResult.js?v=build-29e89ecdad4c',
     '/js/core/saju/manse-view.js?v=build-df1c517dfc8d'
@@ -9177,7 +9177,7 @@ function __cdEnsureSukuyoZiweiCoreLoaded() {
     '/js/core/saju/natal-core.generated.js?v=build-bb07a3eebbed',
     '/js/compat-llm-prompts.js?v=build-f4b380e036d0',
       '/js/core/saju/manse-shinsal.js',
-      '/js/saju-engine.js?v=build-284055a2bb5f',
+      '/js/saju-engine.js?v=build-3c2dad47cc73',
       '/js/core/sukuyo-astronomy.js?v=build-5198c8e4c8b2',
       '/js/saju-engine-tarot-sukuyo-quantum.js?v=build-3de7c074542c'
   ];

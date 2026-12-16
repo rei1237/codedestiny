@@ -6667,6 +6667,7 @@ function renderResult(){
     initReveal();
     syncOpenAccordions(document.getElementById('result-content'));
     vedicAiRefreshUi();
+    _vedicReadingEdition('result-content');
     import('/js/core/vedic/crafted-details.mjs').then(function(module){
       module.mountVedicCraftedDetails(document.getElementById('result-content'));
     }).catch(function(error){console.warn('[vedic] detail guide unavailable',error);});
@@ -6725,6 +6726,7 @@ function showDetail(id){
   else if(id==='vimshottari')html=renderVimshottari(c,ins);
   document.getElementById('detail-content').innerHTML=decorateBhavaTerms(html);
   syncOpenAccordions(document.getElementById('detail-content'));
+  if(id!=='compat') _vedicReadingEdition('detail-content');
   import('/js/core/vedic/crafted-details.mjs').then(function(module){
     module.mountVedicCraftedDetails(document.getElementById('detail-content'));
   }).catch(function(error){console.warn('[vedic] detail guide unavailable',error);});
@@ -7732,6 +7734,15 @@ function _vedicSay(key, side){
 
 function _vedicBasicGateBody(sectionId, bodyHtml){
   return _vedicBasicIsUnlocked()?bodyHtml:_vedicBasicLockCard(sectionId);
+}
+
+/** 열린 풀이의 글을 이 사람의 문구 판으로 맞춘다. 실패하면 그려 둔 글 그대로다. */
+function _vedicReadingEdition(hostId){
+  if(!_vedicBasicIsUnlocked()) return;
+  var host=document.getElementById(hostId);
+  if(host) import('/js/core/reading-edition.mjs').then(function(module){
+    return Promise.all([].map.call(hostId==='result-content'?host.querySelectorAll('.tab-panel'):[host],function(panel){ return module.applyReadingEdition(VEDIC_BASIC_FEATURE_KEY,panel); }));
+  }).catch(function(error){console.warn('[vedic] reading edition unavailable',error);});
 }
 
 function _vedicBasicAuthHeaders(){
