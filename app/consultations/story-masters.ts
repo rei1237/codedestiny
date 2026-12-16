@@ -3,7 +3,8 @@ const solo=(key:keyof typeof masterProfiles)=>{const p=masterProfiles[key];retur
 /** Existing assignments only; naming intentionally has no invented master. */
 export const storyMasters:Record<string,{name:string;role:string;avatar:string;line:string}[]>={
  'love-secret':productMasters.love,'new-year':productMasters.newYear,'life-book':productMasters.lifeBook,
- neo:solo('neo'),tea:solo('yeoni'),codex:solo('master'),vedic:productMasters.vedic,
+ // 네오 프로필 그림은 가로로 넓은 작전실 장면이라 72px 원에서는 얼굴이 안 보인다. 상반신 아바타를 쓴다.
+ neo:solo('neo').map(p=>({...p,avatar:productMasters.newYear[0].avatar})),tea:solo('yeoni'),codex:solo('master'),vedic:productMasters.vedic,
  astrology:productMasters.fusion.filter(p=>p.name==='윤달'),
  ziwei:productMasters.fusion.filter(p=>p.name==='무성'),
  'sukuyo-compat':productMasters.fusion.filter(p=>p.name==='서한비'),

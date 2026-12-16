@@ -73,6 +73,14 @@
   .actions { gap: 4px 8px; }
   .actions button { padding-inline: 8px; }
 }
+/* 좁은 휴대폰: 360×640 에서 카드가 화면 30%를 덮어 첫 행동 버튼을 가렸다(2026-12-16). 문구·버튼 순서·44px 터치는 두고 여백만 줄인다. */
+@media (max-width: 480px) {
+  .banner:not(.inPage):not([data-entry]) { bottom: var(--yn-room-dock-clearance, calc(100px + env(safe-area-inset-bottom, 0px))); padding: 10px 14px; }
+  .banner:not(.inPage):not([data-entry]) .heading { margin-bottom: 2px; }
+  .banner:not(.inPage):not([data-entry]) > p:not(.error) { line-height: 1.5; }
+  .banner:not(.inPage):not([data-entry]) .details { margin-block: -6px -2px; }
+  .banner:not(.inPage):not([data-entry]) .actions button { min-height: 44px; padding-block: 8px; }
+}
 /* 홈(/) 모바일 첫 화면에서는 배너가 화면 하단 약 23%를 가려 '카드 고르러 가기'를 덮었다(2026-12-10).
    제목·'쿠키 이용 안내'·두 버튼만 남긴 컴팩트 바로 접고, 안내 문장은 '쿠키 이용 안내'를 펼치면 다시 보인다.
    동의 로직·버튼 문구·처리방침 링크는 그대로다. */
