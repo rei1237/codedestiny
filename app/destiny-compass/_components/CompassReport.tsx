@@ -30,6 +30,8 @@ import { useCompassReport, type CompassReportResumeWiring } from "../_hooks/useC
 import styles from "./map.module.css";
 import type { CompassInput, DirectionField, SystemKey } from "../_engine/types";
 import { useDestinyCompassCopy } from "../_lib/copy";
+import { getPathCopy } from "../_lib/path-copy";
+import type { LoadingLocale } from "@/constants/loadingMessages";
 import { AI_LOCALE_HEADER, toAiLocale } from "@/lib/i18n/ai-locale";
 import { detectLocale } from "@/lib/i18n/dictionary";
 import { pigExpression } from "../_stage/expressionMap";
@@ -82,6 +84,7 @@ export function CompassReport({
   const TIMELINE_LABEL: Record<string, string> = copy.timelineLabel;
   const WEATHER_LABEL: Record<string, string> = copy.weatherLabel;
   const short = useCallback((k: keyof typeof copy.directionShortLabel) => copy.directionShortLabel[k], [copy]);
+  const luckyCopy = getPathCopy(detectLocale() as LoadingLocale).lucky[field.lucky.element];
   const fxTier = useFxTier();
   const question = situation || "";
   const report = useCompassReport(input, field, question, resumeWiring);
@@ -379,10 +382,10 @@ export function CompassReport({
               <span className={styles.radarSweep} aria-hidden="true" />
             </div>
             <div className={styles.luckyGrid} aria-label={copy.luckyGridAriaLabel}>
-              <span className={styles.luckyPill}>{copy.luckyPlaceLabel} <b>{copy.luckyPlace[field.lucky.luckyPlaceKey as keyof typeof copy.luckyPlace]}</b></span>
-              <span className={styles.luckyPill}>{copy.luckyTimeLabel} <b>{copy.luckyTime[field.lucky.luckyTimeKey as keyof typeof copy.luckyTime]}</b></span>
-              <span className={styles.luckyPill}>{copy.luckyColorLabel} <b>{copy.luckyColor[field.lucky.luckyColorKey as keyof typeof copy.luckyColor]}</b></span>
-              <span className={styles.luckyPill}>{copy.luckyPersonLabel} <b>{copy.luckyPerson[field.lucky.luckyPersonKey as keyof typeof copy.luckyPerson]}</b></span>
+              <span className={styles.luckyPill}>{copy.luckyPlaceLabel} <b>{luckyCopy.place}</b></span>
+              <span className={styles.luckyPill}>{copy.luckyTimeLabel} <b>{luckyCopy.time}</b></span>
+              <span className={styles.luckyPill}>{copy.luckyColorLabel} <b>{luckyCopy.color}</b></span>
+              <span className={styles.luckyPill}>{copy.luckyPersonLabel} <b>{luckyCopy.person}</b></span>
             </div>
           </div>
         </ReportSection>

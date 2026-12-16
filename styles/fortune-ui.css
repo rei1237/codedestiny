@@ -7670,15 +7670,8 @@ body.neo-mode .monthly-label { color: #64748b; }
     flex-shrink: 0;
     display: inline-block;
   }
-  .fsn-pig .fsn-deco {
-    animation: fsn-flower-rock 3.5s ease-in-out infinite;
-  }
   .fsn-neo .fsn-deco {
     animation: fsn-paw-pulse 1.9s ease-in-out infinite;
-  }
-  @keyframes fsn-flower-rock {
-    0%, 100% { transform: rotate(-12deg) scale(1); }
-    50%       { transform: rotate(12deg) scale(1.18); }
   }
   @keyframes fsn-paw-pulse {
     0%, 100% { opacity: 0.65; transform: scale(0.9); }

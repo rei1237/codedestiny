@@ -1978,7 +1978,7 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
   const startLockRef = useRef(false);
   const resultWindowRef = useRef<Window | null>(null);
   const idempotencyKeyRef = useRef(createIdempotencyKey());
-  const { seed: profileSeed, seedVersion, reload: reloadProfileSeed } = useAiProfileSeed();
+  const { seed: profileSeed, seedVersion } = useAiProfileSeed();
   const formTouchedRef = useRef(false);
   const pendingGenerationRef = useRef<{ payload: Record<string, unknown>; key: string; access: Record<string, unknown> } | null>(null);
   const [discoveryEpoch, setDiscoveryEpoch] = useState(0);
@@ -2036,13 +2036,6 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
     revealLoginWallResume(`#${FORM_ANCHOR_ID} button[type="submit"]`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  function loadFormFromProfileCard(selectedSeed?: AiPrefillSeed) {
-    if (selectedSeed) formTouchedRef.current = true;
-    void (selectedSeed ? Promise.resolve(selectedSeed) : reloadProfileSeed()).then((seed) => {
-      if (seed) setForm((prev) => applyProfileSeedToForm(prev, seed));
-    });
-  }
 
   const busy = phase === "reading" || phase === "payment" || phase === "generating";
   const selectedTopic = useMemo(() => copy.focusLabel[form.focusArea], [form.focusArea, copy]);
@@ -2504,17 +2497,11 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
                       <p className="text-xs font-semibold tracking-[0.14em] text-[var(--ls-accent)]">
                         STEP {step + 1} / {STEPS.length}
                       </p>
-                      <h2 className="mt-1 break-keep text-xl font-semibold text-[var(--ls-text)] [font-family:var(--font-serif)] sm:text-2xl">
+                      <h2 className="mt-1 break-keep text-xl font-normal text-[var(--ls-text)] [font-family:var(--font-serif)] sm:text-2xl">
                         {copy.stepTitle[activeStep.id]}
                       </h2>
                       <p className="mt-1.5 text-sm leading-6 text-[var(--ls-text-muted)]">{copy.stepHelper[activeStep.id]}</p>
                     </div>
-                    {/* 저장 프로필 카드는 제목 옆이 아니라 아랫줄 전체 폭에 둔다 — 옆에 두면 제목 칸이 한 글자 폭으로 눌린다. */}
-                    {activeStep.id === "me" && (
-                      <div className="w-full">
-                        <SavedBirthProfilePicker calendarMode="lunar" onSelect={loadFormFromProfileCard} />
-                      </div>
-                    )}
                   </header>
 
                   {activeStep.id === "status" && (
@@ -2997,7 +2984,7 @@ function LoveSecretPromiseCard() {
     <section className="rounded-3xl border border-[var(--ls-line)] bg-[var(--ls-surface)] p-5 shadow-[var(--ls-glow)]">
       <div className="flex items-center gap-2 text-[var(--ls-accent)]">
         <Moon className="h-4 w-4" aria-hidden="true" />
-        <h2 className="text-base font-semibold text-[var(--ls-text)]">{copy.promiseCardHeading}</h2>
+        <h2 className="text-base font-normal text-[var(--ls-text)]">{copy.promiseCardHeading}</h2>
       </div>
       <ul className="mt-4 grid gap-2">
         {copy.analysisItems.map((item) => (

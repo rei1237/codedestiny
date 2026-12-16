@@ -25,4 +25,7 @@
 }
 .neo .home { padding-inline: 18px; }
 .neo .home::after { display: none; }
+/* 네오 달빛(신년운세)·윤달 달빛(인생의 책): 띠와 그 안의 버튼이 읽는 --cd-nav-* 만 바꾼다. */
+.neoMoon { --cd-nav-bg: var(--cd-neo-moon-paper); --cd-nav-surface: var(--cd-neo-moon-sheet); --cd-nav-ink: var(--cd-neo-moon-ink); --cd-nav-line: var(--cd-neo-moon-line); }
+.yunMoon { --cd-nav-bg: var(--cd-yun-moon-paper); --cd-nav-surface: var(--cd-yun-moon-sheet); --cd-nav-ink: var(--cd-yun-moon-ink); --cd-nav-line: var(--cd-yun-moon-line); }
 .navLotus { margin-inline-start: auto; width: clamp(46px, 8vw, 80px); height: 28px; object-fit: contain; pointer-events: none; }

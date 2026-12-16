@@ -8,12 +8,13 @@ import ProfilePicker from './ProfilePicker';
 import {useProfiles} from '../_lib/use-profiles';
 import {useFirstVisit} from '../_lib/use-first-visit';
 import {loginForCurrentPage} from '../_lib/api';
-import {firstVisitEvent,firstVisitHome,firstVisitOverlayBusy,firstVisitLogin,writeFirstVisit,readFirstVisit,readYeongnyangiGuideHidden,hideYeongnyangiGuide,clearYeongnyangiGuideHidden,type FirstVisitState} from '@/js/first-visit-state.mjs';
+import {firstVisitEvent,firstVisitLogin,writeFirstVisit,readFirstVisit,readYeongnyangiGuideHidden,hideYeongnyangiGuide,clearYeongnyangiGuideHidden,type FirstVisitState} from '@/js/first-visit-state.mjs';
 import styles from './first-visit.module.css';
 function GuideArt({step=0}:{step?:number}){
  return <span key={step} className={styles.portrait} aria-hidden="true"><Image src="/assets/novel/atelier/neo_cat.webp" alt="" width={1280} height={384} unoptimized/></span>;
 }
-export default function FirstVisitGuide({manualOnly=false}:{manualOnly?:boolean}){
+// 안내는 사용자가 버튼을 눌렀을 때만 연다(design-canon "자동 튜토리얼 금지", 2026-12-16 데스크톱 자동 열림 제거).
+export default function FirstVisitGuide(){
  const locale=useLocale();
  const translate=useT('firstVisitGuide');
  // 안내 문구는 서버 HTML에 들어간다. 서버에는 사전이 없으므로 ko는 정적 JSON을 읽어 자리표시 문구가 크롤러에 나가지 않게 한다.
@@ -42,16 +43,6 @@ export default function FirstVisitGuide({manualOnly=false}:{manualOnly?:boolean}
   if(previouslyClosed&&!readYeongnyangiGuideHidden())hideYeongnyangiGuide(365);
   setHidden(readYeongnyangiGuideHidden()||state?.status==='dismissed');
  },[state?.status,scope]);
- useEffect(()=>{
-  if(manualOnly||!state||state.status!=='new'||profiles.loading||profiles.error||!firstVisitHome(window.location,'yeongnyangi'))return;
-  let cancelled=false;
-  const offer=()=>{if(!cancelled&&!readYeongnyangiGuideHidden()&&readFirstVisit('yeongnyangi').status==='new'&&!firstVisitOverlayBusy(document))show();};
-  const observer=new MutationObserver(offer);
-  const timer=setTimeout(()=>{offer();observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open','class','hidden','aria-hidden']});},1400);
-  return()=>{cancelled=true;clearTimeout(timer);observer.disconnect();};
- // show uses current DOM refs; state changes dispose the pending offer.
- // eslint-disable-next-line react-hooks/exhaustive-deps
- },[manualOnly,state?.status,scope,profiles.loading,profiles.error]);
  useEffect(()=>{dialog.current?.close();},[scope]);
  useEffect(()=>{if(state?.status==='active')setScene(Math.min(2,Math.max(0,state.step-1)));},[state?.status,state?.step]);
  useEffect(()=>{

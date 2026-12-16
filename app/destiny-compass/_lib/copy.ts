@@ -8,13 +8,6 @@ import { useEffect, useState } from "react";
 import { getCurrentLoadingLocale, type LoadingLocale } from "@/constants/loadingMessages";
 import type { DirectionKey, ScoreBand, SystemKey, TimelineKey, Weather } from "../_engine/types";
 
-export type LuckyAvoidKey = "overwork" | "impulsive_decision" | "dwelling_on_feelings" | "staying_up_late";
-export type LuckyRecommendKey = "short_walk" | "overdue_contact" | "declutter" | "new_learning";
-export type LuckyPersonKey = "initial_person" | "old_friend" | "first_reacher" | "calm_helper";
-export type LuckyPlaceKey = "near_water" | "north_direction" | "quiet_cafe" | "high_place";
-export type LuckyColorKey = "rose" | "lavender" | "champagne_gold" | "deep_plum" | "cream";
-export type LuckyFoodKey = "fish_seaweed" | "nuts" | "warm_soup" | "seasonal_fruit";
-export type LuckyTimeKey = "morning" | "dusk" | "noon" | "late_afternoon";
 
 interface WeatherEntry {
   label: string;
@@ -57,13 +50,6 @@ export interface DestinyCompassCopy {
   coordinateSentence: (band: ScoreBand, area: string) => string;
 
   // ── 행운 가이드 ──────────────────────────────────────────────
-  luckyAvoid: Record<LuckyAvoidKey, string>;
-  luckyRecommend: Record<LuckyRecommendKey, string>;
-  luckyPerson: Record<LuckyPersonKey, string>;
-  luckyPlace: Record<LuckyPlaceKey, string>;
-  luckyColor: Record<LuckyColorKey, string>;
-  luckyFood: Record<LuckyFoodKey, string>;
-  luckyTime: Record<LuckyTimeKey, string>;
   luckyPlaceLabel: string;
   luckyTimeLabel: string;
   luckyColorLabel: string;
@@ -299,22 +285,6 @@ const DESTINY_COMPASS_COPY_EN: DestinyCompassCopy = {
     if (band === "caution") return `Setting ${area} down for a while — a season for rest`;
     return `Leaning toward ${area} — a crossroads of growth`;
   },
-  luckyAvoid: {
-    overwork: "Overwork · impulse buying", impulsive_decision: "A big decision made on impulse",
-    dwelling_on_feelings: "Dwelling on old feelings", staying_up_late: "Staying up late",
-  },
-  luckyRecommend: {
-    short_walk: "A short walk", overdue_contact: "One overdue message", declutter: "Tidying · decluttering",
-    new_learning: "One piece of new learning",
-  },
-  luckyPerson: {
-    initial_person: "Someone whose name starts with G or S", old_friend: "An old friend",
-    first_reacher: "Someone who reaches out first", calm_helper: "A calm helper",
-  },
-  luckyPlace: { near_water: "Near water", north_direction: "To the north", quiet_cafe: "A quiet café", high_place: "A high place" },
-  luckyColor: { rose: "Rose", lavender: "Lavender", champagne_gold: "Champagne gold", deep_plum: "Deep plum", cream: "Cream" },
-  luckyFood: { fish_seaweed: "Fish · seaweed", nuts: "Nuts", warm_soup: "Warm soup", seasonal_fruit: "Seasonal fruit" },
-  luckyTime: { morning: "9–11am", dusk: "Around dusk", noon: "Around noon", late_afternoon: "Late afternoon" },
   luckyPlaceLabel: "Lucky place",
   luckyTimeLabel: "Lucky time",
   luckyColorLabel: "Lucky color",
@@ -452,7 +422,7 @@ const DESTINY_COMPASS_COPY_EN: DestinyCompassCopy = {
   paymentFailedError: "Couldn't complete the payment. Please try again in a moment.",
   recommendedBadge: "The side with more open energy",
   totalEnergyLabel: "Energy",
-  crossroadsResultPigLine: (recommendedLabel) => `I compared the energy of the two paths. Right now ${recommendedLabel} is a little more open. But the final choice is yours — listen for where your heart leans, too.`,
+  crossroadsResultPigLine: (recommendedLabel) => `I compared the energy of the two paths. Right now ${recommendedLabel} is a little more open.`,
   compareAgainButton: "Compare again",
   backToCompassButton: "Back to the compass",
   crossroadsGateReason: "Destiny Crossroad energy comparison",
@@ -608,21 +578,6 @@ const DESTINY_COMPASS_COPY: Partial<Record<LoadingLocale, DestinyCompassCopy>> =
       if (band === "caution") return `${area}${josa(area, "eul")} 잠시 내려놓는, 휴식의 계절`;
       return `${area}${josa(area, "euro")} 기우는, 성장의 갈림길`;
     },
-    luckyAvoid: {
-      overwork: "과로·충동구매", impulsive_decision: "즉흥적인 큰 결정",
-      dwelling_on_feelings: "묵은 감정 되새김", staying_up_late: "밤샘",
-    },
-    luckyRecommend: {
-      short_walk: "짧은 산책", overdue_contact: "미뤄둔 연락 한 통", declutter: "정리·비우기", new_learning: "새로운 배움 한 조각",
-    },
-    luckyPerson: {
-      initial_person: "이름에 ㄱ·ㅅ이 있는 사람", old_friend: "오래된 친구",
-      first_reacher: "먼저 손 내미는 사람", calm_helper: "차분한 조력자",
-    },
-    luckyPlace: { near_water: "물가 근처", north_direction: "북쪽 방향", quiet_cafe: "조용한 카페", high_place: "높은 곳" },
-    luckyColor: { rose: "로즈", lavender: "라벤더", champagne_gold: "샴페인 골드", deep_plum: "딥 플럼", cream: "크림" },
-    luckyFood: { fish_seaweed: "생선·미역", nuts: "견과류", warm_soup: "따뜻한 국물", seasonal_fruit: "제철 과일" },
-    luckyTime: { morning: "오전 9~11시", dusk: "해질 무렵", noon: "정오 전후", late_afternoon: "늦은 오후" },
     luckyPlaceLabel: "행운의 장소",
     luckyTimeLabel: "행운의 시간",
     luckyColorLabel: "행운의 색",
@@ -757,7 +712,7 @@ const DESTINY_COMPASS_COPY: Partial<Record<LoadingLocale, DestinyCompassCopy>> =
     paymentFailedError: "결제를 완료하지 못했어요. 잠시 후 다시 시도해 주세요.",
     recommendedBadge: "기운이 더 열린 쪽",
     totalEnergyLabel: "기운",
-    crossroadsResultPigLine: (recommendedLabel) => `두 길의 기운을 견줘봤어요. 지금은 ${recommendedLabel} 쪽이 조금 더 열려 있어요. 하지만 최종 선택은 당신 몫이에요 — 마음이 어디로 기우는지도 함께 들어봐요.`,
+    crossroadsResultPigLine: (recommendedLabel) => `두 길의 기운을 견줘봤어요. 지금은 ${recommendedLabel} 쪽이 더 열려 있어요.`,
     compareAgainButton: "다시 견주기",
     backToCompassButton: "나침반으로 돌아가기",
     crossroadsGateReason: "운명의 갈림길 기운 비교",
@@ -891,16 +846,6 @@ const DESTINY_COMPASS_COPY: Partial<Record<LoadingLocale, DestinyCompassCopy>> =
       if (band === "caution") return `${area}をしばらく手放す、休息の季節`;
       return `${area}へ傾く、成長の分かれ道`;
     },
-    luckyAvoid: {
-      overwork: "過労・衝動買い", impulsive_decision: "思いつきの大きな決断",
-      dwelling_on_feelings: "古い感情の反芻", staying_up_late: "夜更かし",
-    },
-    luckyRecommend: { short_walk: "短い散歩", overdue_contact: "先延ばしにしていた連絡ひとつ", declutter: "片づけ・整理", new_learning: "新しい学びをひとつ" },
-    luckyPerson: { initial_person: "名前にGかSがある人", old_friend: "古い友人", first_reacher: "先に手を差し伸べる人", calm_helper: "落ち着いた協力者" },
-    luckyPlace: { near_water: "水辺の近く", north_direction: "北の方角", quiet_cafe: "静かなカフェ", high_place: "高い場所" },
-    luckyColor: { rose: "ローズ", lavender: "ラベンダー", champagne_gold: "シャンパンゴールド", deep_plum: "ディーププラム", cream: "クリーム" },
-    luckyFood: { fish_seaweed: "魚・海藻", nuts: "ナッツ類", warm_soup: "温かいスープ", seasonal_fruit: "旬の果物" },
-    luckyTime: { morning: "午前9〜11時", dusk: "夕暮れ時", noon: "正午前後", late_afternoon: "夕方遅く" },
     luckyPlaceLabel: "ラッキープレイス",
     luckyTimeLabel: "ラッキータイム",
     luckyColorLabel: "ラッキーカラー",
@@ -1035,7 +980,7 @@ const DESTINY_COMPASS_COPY: Partial<Record<LoadingLocale, DestinyCompassCopy>> =
     paymentFailedError: "決済を完了できませんでした。しばらくしてから再度お試しください。",
     recommendedBadge: "気運がより開いている方",
     totalEnergyLabel: "気運",
-    crossroadsResultPigLine: (recommendedLabel) => `二つの道の気運を比べてみました。今は${recommendedLabel}の方が少し開いています。でも最終的な選択はあなた次第です — 心がどちらに傾くかも一緒に聞いてみましょう。`,
+    crossroadsResultPigLine: (recommendedLabel) => `二つの道の気運を比べてみました。今は${recommendedLabel}の方が少し開いています。`,
     compareAgainButton: "もう一度比べる",
     backToCompassButton: "コンパスに戻る",
     crossroadsGateReason: "運命の分かれ道 気運比較",
@@ -1165,13 +1110,6 @@ const DESTINY_COMPASS_COPY: Partial<Record<LoadingLocale, DestinyCompassCopy>> =
       if (band === "caution") return `暂时放下${area}，休息的季节`;
       return `倾向${area}，成长的岔路口`;
     },
-    luckyAvoid: { overwork: "过劳·冲动消费", impulsive_decision: "一时冲动的重大决定", dwelling_on_feelings: "反复咀嚼旧情绪", staying_up_late: "熬夜" },
-    luckyRecommend: { short_walk: "短暂散步", overdue_contact: "一通拖延已久的联络", declutter: "整理·断舍离", new_learning: "一段新的学习" },
-    luckyPerson: { initial_person: "名字含特定字母的人", old_friend: "老朋友", first_reacher: "先伸出手的人", calm_helper: "沉稳的帮助者" },
-    luckyPlace: { near_water: "水边附近", north_direction: "北方", quiet_cafe: "安静的咖啡馆", high_place: "高处" },
-    luckyColor: { rose: "玫瑰色", lavender: "薰衣草色", champagne_gold: "香槟金", deep_plum: "深梅红", cream: "奶油色" },
-    luckyFood: { fish_seaweed: "鱼·海带", nuts: "坚果类", warm_soup: "热汤", seasonal_fruit: "时令水果" },
-    luckyTime: { morning: "上午9~11点", dusk: "黄昏时分", noon: "正午前后", late_afternoon: "傍晚时分" },
     luckyPlaceLabel: "幸运地点", luckyTimeLabel: "幸运时间", luckyColorLabel: "幸运色", luckyPersonLabel: "幸运人物", luckyGridAriaLabel: "今日运势",
     systemLabel: { saju: "四柱", ziwei: "紫微斗数", sukuyo: "宿曜", tarot: "塔罗", vedic: "吠陀·星期主星" },
     timelineLabel: { d30: "30天", d90: "90天", y1: "1年", y3: "3年" },
@@ -1273,7 +1211,7 @@ const DESTINY_COMPASS_COPY: Partial<Record<LoadingLocale, DestinyCompassCopy>> =
     loginRequiredError: "需要登录，即将带您前往登录页面。",
     paymentFailedError: "未能完成支付，请稍后重试。",
     recommendedBadge: "气运更开阔的一方", totalEnergyLabel: "气运",
-    crossroadsResultPigLine: (recommendedLabel) => `我比较了两条路的气运。目前${recommendedLabel}这边稍微更开阔一些。但最终选择权在您 — 也请一同倾听内心的倾向。`,
+    crossroadsResultPigLine: (recommendedLabel) => `我比较了两条路的气运。目前${recommendedLabel}这边稍微更开阔一些。`,
     compareAgainButton: "重新比较", backToCompassButton: "返回指南针", crossroadsGateReason: "命运岔路口气运比较",
     futureSimWeather: {
       clear: { label: "晴", head: "如同顺风扬帆，正是大胆前进的好时机。" },
@@ -1396,13 +1334,6 @@ const DESTINY_COMPASS_COPY: Partial<Record<LoadingLocale, DestinyCompassCopy>> =
       if (band === "caution") return `暫時放下${area}，休息的季節`;
       return `傾向${area}，成長的岔路口`;
     },
-    luckyAvoid: { overwork: "過勞·衝動消費", impulsive_decision: "一時衝動的重大決定", dwelling_on_feelings: "反覆咀嚼舊情緒", staying_up_late: "熬夜" },
-    luckyRecommend: { short_walk: "短暫散步", overdue_contact: "一通拖延已久的聯絡", declutter: "整理·斷捨離", new_learning: "一段新的學習" },
-    luckyPerson: { initial_person: "名字含特定字母的人", old_friend: "老朋友", first_reacher: "先伸出手的人", calm_helper: "沉穩的協助者" },
-    luckyPlace: { near_water: "水邊附近", north_direction: "北方", quiet_cafe: "安靜的咖啡館", high_place: "高處" },
-    luckyColor: { rose: "玫瑰色", lavender: "薰衣草色", champagne_gold: "香檳金", deep_plum: "深梅紅", cream: "奶油色" },
-    luckyFood: { fish_seaweed: "魚·海帶", nuts: "堅果類", warm_soup: "熱湯", seasonal_fruit: "時令水果" },
-    luckyTime: { morning: "上午9~11點", dusk: "黃昏時分", noon: "正午前後", late_afternoon: "傍晚時分" },
     luckyPlaceLabel: "幸運地點", luckyTimeLabel: "幸運時間", luckyColorLabel: "幸運色", luckyPersonLabel: "幸運人物", luckyGridAriaLabel: "今日運勢",
     systemLabel: { saju: "四柱", ziwei: "紫微斗數", sukuyo: "宿曜", tarot: "塔羅", vedic: "吠陀·星期主星" },
     timelineLabel: { d30: "30天", d90: "90天", y1: "1年", y3: "3年" },
@@ -1504,7 +1435,7 @@ const DESTINY_COMPASS_COPY: Partial<Record<LoadingLocale, DestinyCompassCopy>> =
     loginRequiredError: "需要登入，即將帶您前往登入頁面。",
     paymentFailedError: "未能完成付款，請稍後再試。",
     recommendedBadge: "氣運更開闊的一方", totalEnergyLabel: "氣運",
-    crossroadsResultPigLine: (recommendedLabel) => `我比較了兩條路的氣運。目前${recommendedLabel}這邊稍微更開闊一些。但最終選擇權在您 — 也請一同傾聽內心的傾向。`,
+    crossroadsResultPigLine: (recommendedLabel) => `我比較了兩條路的氣運。目前${recommendedLabel}這邊稍微更開闊一些。`,
     compareAgainButton: "重新比較", backToCompassButton: "返回指南針", crossroadsGateReason: "命運岔路口氣運比較",
     futureSimWeather: {
       clear: { label: "晴", head: "如同順風揚帆，正是大膽前進的好時機。" },
@@ -1627,13 +1558,6 @@ const DESTINY_COMPASS_COPY: Partial<Record<LoadingLocale, DestinyCompassCopy>> =
       if (band === "caution") return `Tạm gác lại ${area}, mùa nghỉ ngơi`;
       return `Nghiêng về ${area}, ngã rẽ của sự trưởng thành`;
     },
-    luckyAvoid: { overwork: "Làm việc quá sức · mua sắm bốc đồng", impulsive_decision: "Quyết định lớn theo cảm hứng", dwelling_on_feelings: "Nhắc lại cảm xúc cũ", staying_up_late: "Thức khuya" },
-    luckyRecommend: { short_walk: "Một chuyến đi bộ ngắn", overdue_contact: "Một cuộc liên lạc bị trì hoãn", declutter: "Dọn dẹp · sắp xếp lại", new_learning: "Một điều học mới" },
-    luckyPerson: { initial_person: "Người có tên bắt đầu bằng G hoặc S", old_friend: "Người bạn cũ", first_reacher: "Người chủ động bắt tay trước", calm_helper: "Người trợ giúp điềm tĩnh" },
-    luckyPlace: { near_water: "Gần mặt nước", north_direction: "Hướng bắc", quiet_cafe: "Quán cà phê yên tĩnh", high_place: "Nơi cao" },
-    luckyColor: { rose: "Hồng đào", lavender: "Oải hương", champagne_gold: "Vàng champagne", deep_plum: "Tím mận đậm", cream: "Kem" },
-    luckyFood: { fish_seaweed: "Cá · rong biển", nuts: "Các loại hạt", warm_soup: "Súp ấm", seasonal_fruit: "Trái cây theo mùa" },
-    luckyTime: { morning: "9–11 giờ sáng", dusk: "Lúc hoàng hôn", noon: "Khoảng giữa trưa", late_afternoon: "Chiều muộn" },
     luckyPlaceLabel: "Nơi may mắn", luckyTimeLabel: "Giờ may mắn", luckyColorLabel: "Màu may mắn", luckyPersonLabel: "Người may mắn", luckyGridAriaLabel: "May mắn hôm nay",
     systemLabel: { saju: "Tứ Trụ", ziwei: "Tử Vi", sukuyo: "Sukuyo", tarot: "Tarot", vedic: "Vệ Đà · Sao chủ ngày" },
     timelineLabel: { d30: "30 ngày", d90: "90 ngày", y1: "1 năm", y3: "3 năm" },
@@ -1735,7 +1659,7 @@ const DESTINY_COMPASS_COPY: Partial<Record<LoadingLocale, DestinyCompassCopy>> =
     loginRequiredError: "Bạn cần đăng nhập. Chúng tôi sẽ đưa bạn đến màn hình đăng nhập.",
     paymentFailedError: "Không thể hoàn tất thanh toán. Vui lòng thử lại sau một chút.",
     recommendedBadge: "Bên có năng lượng mở hơn", totalEnergyLabel: "Năng lượng",
-    crossroadsResultPigLine: (recommendedLabel) => `Tôi đã so sánh năng lượng của hai con đường. Hiện tại ${recommendedLabel} đang mở hơn một chút. Nhưng lựa chọn cuối cùng là của bạn — hãy lắng nghe cả trái tim mình đang nghiêng về đâu.`,
+    crossroadsResultPigLine: (recommendedLabel) => `Tôi đã so sánh năng lượng của hai con đường. Hiện tại ${recommendedLabel} đang mở hơn một chút.`,
     compareAgainButton: "So sánh lại", backToCompassButton: "Quay lại la bàn", crossroadsGateReason: "So sánh năng lượng Ngã Rẽ Vận Mệnh",
     futureSimWeather: {
       clear: { label: "Quang đãng", head: "Như thuyền căng buồm thuận gió — thời điểm tốt để tiến bước mạnh mẽ." },
@@ -1858,13 +1782,6 @@ const DESTINY_COMPASS_COPY: Partial<Record<LoadingLocale, DestinyCompassCopy>> =
       if (band === "caution") return `${area} को थोड़ी देर के लिए छोड़ना, विश्राम का मौसम`;
       return `${area} की ओर झुकाव, विकास का चौराहा`;
     },
-    luckyAvoid: { overwork: "अति परिश्रम · आवेगी खरीदारी", impulsive_decision: "आवेश में लिया बड़ा फैसला", dwelling_on_feelings: "पुरानी भावनाओं को बार-बार याद करना", staying_up_late: "देर रात तक जागना" },
-    luckyRecommend: { short_walk: "थोड़ी देर की सैर", overdue_contact: "टाला हुआ एक संपर्क", declutter: "सफाई · व्यवस्थापन", new_learning: "कुछ नया सीखना" },
-    luckyPerson: { initial_person: "जिनके नाम की शुरुआत G या S से हो", old_friend: "पुराना दोस्त", first_reacher: "पहले हाथ बढ़ाने वाला व्यक्ति", calm_helper: "शांत सहायक" },
-    luckyPlace: { near_water: "पानी के पास", north_direction: "उत्तर दिशा", quiet_cafe: "शांत कैफे", high_place: "ऊँची जगह" },
-    luckyColor: { rose: "गुलाबी", lavender: "लैवेंडर", champagne_gold: "शैंपेन गोल्ड", deep_plum: "गहरा बैंगनी", cream: "क्रीम" },
-    luckyFood: { fish_seaweed: "मछली · समुद्री शैवाल", nuts: "मेवे", warm_soup: "गर्म सूप", seasonal_fruit: "मौसमी फल" },
-    luckyTime: { morning: "सुबह 9–11 बजे", dusk: "शाम ढलते समय", noon: "दोपहर के आसपास", late_afternoon: "देर दोपहर" },
     luckyPlaceLabel: "भाग्यशाली स्थान", luckyTimeLabel: "भाग्यशाली समय", luckyColorLabel: "भाग्यशाली रंग", luckyPersonLabel: "भाग्यशाली व्यक्ति", luckyGridAriaLabel: "आज का भाग्य",
     systemLabel: { saju: "साजू", ziwei: "ज़िवेई", sukuyo: "सुक्योउ", tarot: "टैरो", vedic: "वैदिक · वार स्वामी" },
     timelineLabel: { d30: "30 दिन", d90: "90 दिन", y1: "1 वर्ष", y3: "3 वर्ष" },
@@ -1966,7 +1883,7 @@ const DESTINY_COMPASS_COPY: Partial<Record<LoadingLocale, DestinyCompassCopy>> =
     loginRequiredError: "आपको साइन इन करना होगा। हम आपको साइन-इन स्क्रीन पर ले जा रहे हैं।",
     paymentFailedError: "भुगतान पूरा नहीं हो सका। कृपया कुछ देर बाद फिर कोशिश करें।",
     recommendedBadge: "अधिक खुली ऊर्जा वाला पक्ष", totalEnergyLabel: "ऊर्जा",
-    crossroadsResultPigLine: (recommendedLabel) => `मैंने दोनों रास्तों की ऊर्जा तौली है। अभी ${recommendedLabel} पक्ष थोड़ा अधिक खुला हुआ है। लेकिन अंतिम चुनाव आपका है — यह भी सुनें कि आपका मन किस ओर झुकता है।`,
+    crossroadsResultPigLine: (recommendedLabel) => `मैंने दोनों रास्तों की ऊर्जा तौली है। अभी ${recommendedLabel} पक्ष थोड़ा अधिक खुला हुआ है।`,
     compareAgainButton: "फिर से तुलना करें", backToCompassButton: "कम्पास पर लौटें", crossroadsGateReason: "भाग्य के चौराहे की ऊर्जा तुलना",
     futureSimWeather: {
       clear: { label: "साफ़", head: "पूरी हवा में पाल फैलाए जहाज़ की तरह — बड़ा कदम बढ़ाने का अच्छा समय है।" },
@@ -2089,13 +2006,6 @@ const DESTINY_COMPASS_COPY: Partial<Record<LoadingLocale, DestinyCompassCopy>> =
       if (band === "caution") return `Dejando ${area} por ahora, temporada de descanso`;
       return `Inclinándose hacia ${area}, cruce de crecimiento`;
     },
-    luckyAvoid: { overwork: "Exceso de trabajo · compras impulsivas", impulsive_decision: "Decisiones grandes por impulso", dwelling_on_feelings: "Revivir sentimientos pasados", staying_up_late: "Trasnochar" },
-    luckyRecommend: { short_walk: "Un paseo corto", overdue_contact: "Un contacto pendiente", declutter: "Ordenar y reorganizar", new_learning: "Algo nuevo por aprender" },
-    luckyPerson: { initial_person: "Alguien cuyo nombre empiece con G o S", old_friend: "Un viejo amigo", first_reacher: "Quien dé el primer paso", calm_helper: "Un ayudante sereno" },
-    luckyPlace: { near_water: "Cerca del agua", north_direction: "Dirección norte", quiet_cafe: "Un café tranquilo", high_place: "Un lugar alto" },
-    luckyColor: { rose: "Rosa", lavender: "Lavanda", champagne_gold: "Dorado champán", deep_plum: "Ciruela profundo", cream: "Crema" },
-    luckyFood: { fish_seaweed: "Pescado · algas", nuts: "Frutos secos", warm_soup: "Sopa caliente", seasonal_fruit: "Fruta de temporada" },
-    luckyTime: { morning: "9–11 de la mañana", dusk: "Al anochecer", noon: "Alrededor del mediodía", late_afternoon: "Última hora de la tarde" },
     luckyPlaceLabel: "Lugar de la suerte", luckyTimeLabel: "Hora de la suerte", luckyColorLabel: "Color de la suerte", luckyPersonLabel: "Persona de la suerte", luckyGridAriaLabel: "Suerte de hoy",
     systemLabel: { saju: "Saju", ziwei: "Ziwei", sukuyo: "Sukuyo", tarot: "Tarot", vedic: "Védico · Señor del día" },
     timelineLabel: { d30: "30 días", d90: "90 días", y1: "1 año", y3: "3 años" },
@@ -2197,7 +2107,7 @@ const DESTINY_COMPASS_COPY: Partial<Record<LoadingLocale, DestinyCompassCopy>> =
     loginRequiredError: "Necesitas iniciar sesión. Te llevaremos a la pantalla de inicio de sesión.",
     paymentFailedError: "No se pudo completar el pago. Inténtalo de nuevo en un momento.",
     recommendedBadge: "El lado con energía más abierta", totalEnergyLabel: "Energía",
-    crossroadsResultPigLine: (recommendedLabel) => `Comparé la energía de ambos caminos. Ahora mismo, ${recommendedLabel} está un poco más abierto. Pero la elección final es tuya — escucha también hacia dónde se inclina tu corazón.`,
+    crossroadsResultPigLine: (recommendedLabel) => `Comparé la energía de ambos caminos. Ahora mismo, ${recommendedLabel} está un poco más abierto.`,
     compareAgainButton: "Comparar de nuevo", backToCompassButton: "Volver a la brújula", crossroadsGateReason: "Comparación de energía de la Encrucijada del Destino",
     futureSimWeather: {
       clear: { label: "Despejado", head: "Como un barco con las velas al viento — buen momento para dar un paso audaz." },
@@ -2320,13 +2230,6 @@ const DESTINY_COMPASS_COPY: Partial<Record<LoadingLocale, DestinyCompassCopy>> =
       if (band === "caution") return `Laissant ${area} de côté pour l'instant, saison de repos`;
       return `Penchant vers ${area}, carrefour de croissance`;
     },
-    luckyAvoid: { overwork: "Surmenage · achats impulsifs", impulsive_decision: "Grande décision sur un coup de tête", dwelling_on_feelings: "Ressasser d'anciens sentiments", staying_up_late: "Se coucher tard" },
-    luckyRecommend: { short_walk: "Une courte promenade", overdue_contact: "Un contact en retard", declutter: "Ranger et réorganiser", new_learning: "Quelque chose de nouveau à apprendre" },
-    luckyPerson: { initial_person: "Quelqu'un dont le nom commence par G ou S", old_friend: "Un vieil ami", first_reacher: "Celui qui tend la main en premier", calm_helper: "Un aidant calme" },
-    luckyPlace: { near_water: "Près de l'eau", north_direction: "Direction nord", quiet_cafe: "Un café tranquille", high_place: "Un lieu élevé" },
-    luckyColor: { rose: "Rose", lavender: "Lavande", champagne_gold: "Or champagne", deep_plum: "Prune profond", cream: "Crème" },
-    luckyFood: { fish_seaweed: "Poisson · algues", nuts: "Fruits secs", warm_soup: "Soupe chaude", seasonal_fruit: "Fruits de saison" },
-    luckyTime: { morning: "9h–11h du matin", dusk: "Au crépuscule", noon: "Vers midi", late_afternoon: "Fin d'après-midi" },
     luckyPlaceLabel: "Lieu porte-bonheur", luckyTimeLabel: "Heure porte-bonheur", luckyColorLabel: "Couleur porte-bonheur", luckyPersonLabel: "Personne porte-bonheur", luckyGridAriaLabel: "Chance du jour",
     systemLabel: { saju: "Saju", ziwei: "Ziwei", sukuyo: "Sukuyo", tarot: "Tarot", vedic: "Védique · Maître du jour" },
     timelineLabel: { d30: "30 jours", d90: "90 jours", y1: "1 an", y3: "3 ans" },
@@ -2428,7 +2331,7 @@ const DESTINY_COMPASS_COPY: Partial<Record<LoadingLocale, DestinyCompassCopy>> =
     loginRequiredError: "Vous devez vous connecter. Nous allons vous emmener à l'écran de connexion.",
     paymentFailedError: "Le paiement n'a pas pu être finalisé. Réessayez dans un instant.",
     recommendedBadge: "Le côté à l'énergie la plus ouverte", totalEnergyLabel: "Énergie",
-    crossroadsResultPigLine: (recommendedLabel) => `J'ai comparé l'énergie des deux chemins. En ce moment, ${recommendedLabel} est un peu plus ouvert. Mais le choix final vous appartient — écoutez aussi vers où penche votre cœur.`,
+    crossroadsResultPigLine: (recommendedLabel) => `J'ai comparé l'énergie des deux chemins. En ce moment, ${recommendedLabel} est un peu plus ouvert.`,
     compareAgainButton: "Comparer à nouveau", backToCompassButton: "Retour à la boussole", crossroadsGateReason: "Comparaison d'énergie du Carrefour du Destin",
     futureSimWeather: {
       clear: { label: "Dégagé", head: "Comme un navire toutes voiles dehors — bon moment pour un pas audacieux." },
@@ -2551,13 +2454,6 @@ const DESTINY_COMPASS_COPY: Partial<Record<LoadingLocale, DestinyCompassCopy>> =
       if (band === "caution") return `${area} vorerst zurückstellen, Jahreszeit der Ruhe`;
       return `Neigung zu ${area}, Wegkreuzung des Wachstums`;
     },
-    luckyAvoid: { overwork: "Überarbeitung · impulsive Käufe", impulsive_decision: "Große Entscheidung aus einer Laune heraus", dwelling_on_feelings: "Alte Gefühle wiederholt durchleben", staying_up_late: "Lange aufbleiben" },
-    luckyRecommend: { short_walk: "Ein kurzer Spaziergang", overdue_contact: "Ein längst fälliger Kontakt", declutter: "Aufräumen · neu ordnen", new_learning: "Etwas Neues lernen" },
-    luckyPerson: { initial_person: "Jemand, dessen Name mit G oder S beginnt", old_friend: "Ein alter Freund", first_reacher: "Wer zuerst die Hand reicht", calm_helper: "Ein ruhiger Helfer" },
-    luckyPlace: { near_water: "In der Nähe von Wasser", north_direction: "Nordrichtung", quiet_cafe: "Ein ruhiges Café", high_place: "Ein hoch gelegener Ort" },
-    luckyColor: { rose: "Rosa", lavender: "Lavendel", champagne_gold: "Champagnergold", deep_plum: "Tiefes Pflaumenlila", cream: "Creme" },
-    luckyFood: { fish_seaweed: "Fisch · Seetang", nuts: "Nüsse", warm_soup: "Warme Suppe", seasonal_fruit: "Saisonales Obst" },
-    luckyTime: { morning: "9–11 Uhr morgens", dusk: "In der Abenddämmerung", noon: "Um die Mittagszeit", late_afternoon: "Später Nachmittag" },
     luckyPlaceLabel: "Glücksort", luckyTimeLabel: "Glückszeit", luckyColorLabel: "Glücksfarbe", luckyPersonLabel: "Glücksperson", luckyGridAriaLabel: "Heutiges Glück",
     systemLabel: { saju: "Saju", ziwei: "Ziwei", sukuyo: "Sukuyo", tarot: "Tarot", vedic: "Vedisch · Tagesherr" },
     timelineLabel: { d30: "30 Tage", d90: "90 Tage", y1: "1 Jahr", y3: "3 Jahre" },
@@ -2659,7 +2555,7 @@ const DESTINY_COMPASS_COPY: Partial<Record<LoadingLocale, DestinyCompassCopy>> =
     loginRequiredError: "Du musst dich anmelden. Wir bringen dich zum Anmeldebildschirm.",
     paymentFailedError: "Die Zahlung konnte nicht abgeschlossen werden. Versuch es in einem Moment erneut.",
     recommendedBadge: "Die Seite mit der offeneren Energie", totalEnergyLabel: "Energie",
-    crossroadsResultPigLine: (recommendedLabel) => `Ich habe die Energie beider Wege verglichen. Gerade jetzt ist ${recommendedLabel} etwas offener. Aber die endgültige Wahl liegt bei dir — höre auch darauf, wohin sich dein Herz neigt.`,
+    crossroadsResultPigLine: (recommendedLabel) => `Ich habe die Energie beider Wege verglichen. Gerade jetzt ist ${recommendedLabel} etwas offener.`,
     compareAgainButton: "Erneut vergleichen", backToCompassButton: "Zurück zum Kompass", crossroadsGateReason: "Energievergleich der Schicksalswegkreuzung",
     futureSimWeather: {
       clear: { label: "Klar", head: "Wie ein Schiff mit vollen Segeln — eine gute Zeit für einen mutigen Schritt." },
@@ -2782,13 +2678,6 @@ const DESTINY_COMPASS_COPY: Partial<Record<LoadingLocale, DestinyCompassCopy>> =
       if (band === "caution") return `${area} voorlopig terzijde, seizoen van rust`;
       return `Neigend naar ${area}, kruispunt van groei`;
     },
-    luckyAvoid: { overwork: "Overwerk · impulsieve aankopen", impulsive_decision: "Grote beslissing uit een opwelling", dwelling_on_feelings: "Oude gevoelens herkauwen", staying_up_late: "Laat opblijven" },
-    luckyRecommend: { short_walk: "Een korte wandeling", overdue_contact: "Een achterstallig contact", declutter: "Opruimen en herordenen", new_learning: "Iets nieuws leren" },
-    luckyPerson: { initial_person: "Iemand wiens naam begint met G of S", old_friend: "Een oude vriend", first_reacher: "Wie als eerste een hand reikt", calm_helper: "Een kalme helper" },
-    luckyPlace: { near_water: "Bij het water", north_direction: "Noordelijke richting", quiet_cafe: "Een rustig café", high_place: "Een hooggelegen plek" },
-    luckyColor: { rose: "Roze", lavender: "Lavendel", champagne_gold: "Champagnegoud", deep_plum: "Diep pruimpaars", cream: "Crème" },
-    luckyFood: { fish_seaweed: "Vis · zeewier", nuts: "Noten", warm_soup: "Warme soep", seasonal_fruit: "Seizoensfruit" },
-    luckyTime: { morning: "9–11 uur 's ochtends", dusk: "Bij zonsondergang", noon: "Rond het middaguur", late_afternoon: "Late namiddag" },
     luckyPlaceLabel: "Geluksplek", luckyTimeLabel: "Gelukstijd", luckyColorLabel: "Gelukskleur", luckyPersonLabel: "Geluksbrenger", luckyGridAriaLabel: "Geluk van vandaag",
     systemLabel: { saju: "Saju", ziwei: "Ziwei", sukuyo: "Sukuyo", tarot: "Tarot", vedic: "Vedisch · Dagheer" },
     timelineLabel: { d30: "30 dagen", d90: "90 dagen", y1: "1 jaar", y3: "3 jaar" },
@@ -2890,7 +2779,7 @@ const DESTINY_COMPASS_COPY: Partial<Record<LoadingLocale, DestinyCompassCopy>> =
     loginRequiredError: "Je moet inloggen. We brengen je naar het inlogscherm.",
     paymentFailedError: "De betaling kon niet worden voltooid. Probeer het straks opnieuw.",
     recommendedBadge: "De kant met de meer open energie", totalEnergyLabel: "Energie",
-    crossroadsResultPigLine: (recommendedLabel) => `Ik heb de energie van beide wegen vergeleken. Op dit moment is ${recommendedLabel} iets opener. Maar de uiteindelijke keuze is aan jou — luister ook naar waar je hart naar neigt.`,
+    crossroadsResultPigLine: (recommendedLabel) => `Ik heb de energie van beide wegen vergeleken. Op dit moment is ${recommendedLabel} iets opener.`,
     compareAgainButton: "Opnieuw vergelijken", backToCompassButton: "Terug naar het kompas", crossroadsGateReason: "Energievergelijking van het Lotskruispunt",
     futureSimWeather: {
       clear: { label: "Helder", head: "Als een schip met volle zeilen — een goed moment voor een gedurfde stap." },
@@ -3013,13 +2902,6 @@ const DESTINY_COMPASS_COPY: Partial<Record<LoadingLocale, DestinyCompassCopy>> =
       if (band === "caution") return `Ketepikan ${area} buat sementara, musim berehat`;
       return `Cenderung ke arah ${area}, persimpangan pertumbuhan`;
     },
-    luckyAvoid: { overwork: "Terlebih bekerja · pembelian secara mendadak", impulsive_decision: "Keputusan besar secara terburu-buru", dwelling_on_feelings: "Mengulang-ulang perasaan lama", staying_up_late: "Tidur lewat malam" },
-    luckyRecommend: { short_walk: "Berjalan kaki sebentar", overdue_contact: "Menghubungi seseorang yang tertangguh", declutter: "Mengemas · menyusun semula", new_learning: "Sesuatu yang baharu untuk dipelajari" },
-    luckyPerson: { initial_person: "Seseorang yang namanya bermula dengan G atau S", old_friend: "Kawan lama", first_reacher: "Sesiapa yang menghulurkan tangan dahulu", calm_helper: "Pembantu yang tenang" },
-    luckyPlace: { near_water: "Berhampiran air", north_direction: "Arah utara", quiet_cafe: "Kafe yang tenang", high_place: "Tempat yang tinggi" },
-    luckyColor: { rose: "Merah jambu", lavender: "Lavender", champagne_gold: "Emas champagne", deep_plum: "Ungu plum gelap", cream: "Krim" },
-    luckyFood: { fish_seaweed: "Ikan · rumpai laut", nuts: "Kacang-kacangan", warm_soup: "Sup panas", seasonal_fruit: "Buah bermusim" },
-    luckyTime: { morning: "Jam 9–11 pagi", dusk: "Ketika senja", noon: "Sekitar tengah hari", late_afternoon: "Lewat petang" },
     luckyPlaceLabel: "Tempat Bertuah", luckyTimeLabel: "Waktu Bertuah", luckyColorLabel: "Warna Bertuah", luckyPersonLabel: "Orang Bertuah", luckyGridAriaLabel: "Tuah Hari Ini",
     systemLabel: { saju: "Saju", ziwei: "Ziwei", sukuyo: "Sukuyo", tarot: "Tarot", vedic: "Veda · Penguasa Hari" },
     timelineLabel: { d30: "30 hari", d90: "90 hari", y1: "1 tahun", y3: "3 tahun" },
@@ -3121,7 +3003,7 @@ const DESTINY_COMPASS_COPY: Partial<Record<LoadingLocale, DestinyCompassCopy>> =
     loginRequiredError: "Anda perlu log masuk. Kami akan membawa anda ke skrin log masuk.",
     paymentFailedError: "Pembayaran tidak dapat diselesaikan. Sila cuba lagi sebentar lagi.",
     recommendedBadge: "Sisi dengan tenaga yang lebih terbuka", totalEnergyLabel: "Tenaga",
-    crossroadsResultPigLine: (recommendedLabel) => `Saya telah membandingkan tenaga kedua-dua laluan. Buat masa ini, ${recommendedLabel} sedikit lebih terbuka. Tetapi pilihan akhir terletak pada anda — dengar juga ke arah mana hati anda condong.`,
+    crossroadsResultPigLine: (recommendedLabel) => `Saya telah membandingkan tenaga kedua-dua laluan. Buat masa ini, ${recommendedLabel} sedikit lebih terbuka.`,
     compareAgainButton: "Bandingkan Semula", backToCompassButton: "Kembali ke Kompas", crossroadsGateReason: "Perbandingan Tenaga Persimpangan Takdir",
     futureSimWeather: {
       clear: { label: "Cerah", head: "Seperti kapal berlayar penuh angin — masa yang baik untuk melangkah dengan berani." },

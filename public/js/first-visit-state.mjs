@@ -73,13 +73,3 @@ export function resumeFirstVisitLogin(service) {
     }
   } catch { /* Optional resume. */ }
 }
-export function firstVisitHome(location, service) {
-  const path = location.pathname.replace(/\/$/, '');
-  if (path !== (service === 'ggulggul' ? '/ggulggul' : '/yeongnyangi')) return false;
-  if (location.hash && location.hash !== '#home') return false;
-  return [...new URLSearchParams(location.search).keys()].every(key => /^(utm_[a-z_]+|gclid|fbclid|msclkid)$/.test(key));
-}
-export function firstVisitOverlayBusy(doc) {
-  return [...doc.querySelectorAll('dialog[open], [role="dialog"][aria-modal="true"], #cdCookieConsent.is-visible, [aria-labelledby="analytics-consent-title"]')].some(el => !el.hidden && el.getClientRects().length);
-}
-

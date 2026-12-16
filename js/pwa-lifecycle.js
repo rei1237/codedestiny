@@ -20,6 +20,8 @@
       || !!(window.__cdAppPaymentGuard && window.__cdAppPaymentGuard.installed);
   }
   function standalone() { return installed || navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; }
+  // 셸의 모달은 닫혀 있어도 visibility:hidden 으로 자리를 차지한다(#privacy-modal-overlay). 보이는 것만 센다.
+  function shown(el) { return el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden'; }
   function safe() {
     if (native() || dirty || navigator.onLine === false) return false;
     if (window.__CD_PAYMENT_PROCESSING__ || window.__CD_VERSION_GUARD_BLOCK__ || document.body?.dataset.cdVersionGuardBusy === '1') return false;
@@ -31,7 +33,7 @@
     if (!/^\/(?:insights(?:\/|$)|ggulggul\/?$|$)/.test(location.pathname)) return false;
     if (location.pathname.indexOf('/insights') !== 0 && typeof window.isCriticalOperationInProgress !== 'function') return false;
     if (typeof window.isCriticalOperationInProgress === 'function' && window.isCriticalOperationInProgress()) return false;
-    return !Array.from(document.querySelectorAll('[aria-modal="true"],dialog[open],[data-pwa-block]')).some(function (el) { return el !== dialog && el.getClientRects().length; });
+    return !Array.from(document.querySelectorAll('[aria-modal="true"],dialog[open],[data-pwa-block]')).some(function (el) { return el !== dialog && shown(el); });
   }
   function hideBanner() { if (banner) banner.remove(); banner = null; }
   function deferInstall(days) { write(localStorage,'cd.pwa.snooze',Date.now()+days*86400000); hideBanner(); }
@@ -156,7 +158,7 @@
   function boot(){
     syncInstallControls();
     if(native())return;
-    const link=document.createElement('link');link.rel='stylesheet';link.href='/styles/pwa-lifecycle.css?v=moon-library-1';document.head.appendChild(link);
+    const link=document.createElement('link');link.rel='stylesheet';link.href='/styles/pwa-lifecycle.css?v=moon-library-2';document.head.appendChild(link);
     check();
     if('serviceWorker' in navigator && window.isSecureContext){navigator.serviceWorker.register('/service-worker.js',{scope:'/',updateViaCache:'none'}).then(function(reg){registration=reg;function waiting(){if(reg.waiting && navigator.serviceWorker.controller){const request=++versionRequest, channel=new MessageChannel();channel.port1.onmessage=function(e){channel.port1.close();if(request!==versionRequest || !reg.waiting || typeof e.data?.version!=='string')return;if(!pending || pending.version!==e.data.version)pending={version:e.data.version,notes:['새 웹앱 파일을 사용할 준비가 되었어요.']};presentUpdate();};reg.waiting.postMessage({type:'CD_VERSION'},[channel.port2]);}}waiting();reg.addEventListener('updatefound',function(){reg.installing?.addEventListener('statechange',waiting);});}).catch(function(){});}
     try{const saved=JSON.parse(read(sessionStorage,'cd.pwa.reading') || 'null');if(saved?.path===location.pathname){requestAnimationFrame(function(){scrollTo(0,saved.y);});sessionStorage.removeItem('cd.pwa.reading');}}catch{}

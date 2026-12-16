@@ -18,14 +18,12 @@ import { useDestinyCompassCopy } from "../_lib/copy";
 import { saveCompassArchive } from "../_lib/archive";
 import { detectLocale } from "@/lib/i18n/dictionary";
 import styles from "./map.module.css";
-import type { DirectionField, TimelineKey, Weather } from "../_engine/types";
-
-function weatherOf(m: number): Weather {
-  return m >= 70 ? "clear" : m >= 55 ? "breeze" : m >= 40 ? "fog" : "storm";
-}
+import type { DirectionField, PhaseKey, TimelineKey, Weather } from "../_engine/types";
+import { futureSimConsult } from "../_lib/compass-consult";
+import { ConsultCard, ConsultPracticeBlock, ScoreFacts, consultSections, phaseArchiveBody } from "./ConsultView";
 
 interface Stop {
-  key: string;
+  key: PhaseKey;
   label: string;
   x: number;
   y: number;
@@ -79,20 +77,23 @@ export function FutureSim({
     finally { if (request.latest()) setIsPaying(false); request.finish(); }
   }, [beginFreeReading, copy, startReading, buildResume]);
 
-  // 현재(=대표 방향 기운) + 30/90/1년(timeline). 지도 경로 위 좌표(%)로 배치.
+  // 지금(이달 운) + 30/90/1년(timeline). 지도 경로 위 좌표(%)로 배치.
   const stops = useMemo<Stop[]>(() => {
-    const nowM = field.primary.score;
     const T = (k: TimelineKey) => field.timeline[k];
     return [
-      { key: "now", label: copy.futureSimStopLabel.now, x: 10, y: 72, momentum: nowM, weather: weatherOf(nowM) },
+      { key: "now", label: copy.futureSimStopLabel.now, x: 10, y: 72, momentum: field.now.momentum, weather: field.now.weather },
       { key: "d30", label: copy.futureSimStopLabel.d30, x: 36, y: 52, momentum: T("d30").momentum, weather: T("d30").weather },
       { key: "d90", label: copy.futureSimStopLabel.d90, x: 62, y: 60, momentum: T("d90").momentum, weather: T("d90").weather },
       { key: "y1", label: copy.futureSimStopLabel.y1, x: 88, y: 30, momentum: T("y1").momentum, weather: T("y1").weather },
     ];
   }, [field, copy]);
-  const [sel, setSel] = useState<string>("now");
+  const [sel, setSel] = useState<PhaseKey>("now");
   const active = stops.find((s) => s.key === sel) ?? stops[0];
   const w = copy.futureSimWeather[active.weather];
+  const ko = detectLocale() === "ko";
+  const consult = useMemo(() => (revealed && ko ? futureSimConsult(field) : null), [revealed, ko, field]);
+  const phases = field.raw.saju?.saju?.phases;
+  const activeConsult = consult?.phases.find((row) => row.key === active.key);
 
   useEffect(() => {
     const paid = paidRef.current;
@@ -101,12 +102,19 @@ export function FutureSim({
     saveCompassArchive("destiny-compass-future-sim", {
       ...paid,
       facts: Object.fromEntries(stops.map((s) => [s.key === "now" ? "score" : s.key, s.momentum])),
-      sections: stops.map((s) => ({
-        title: s.label,
-        body: `${copy.futureSimWeather[s.weather].label} · ${copy.cruiseIndexSuffix} ${s.momentum}\n${copy.futureSimWeather[s.weather].head}`,
+      sections: consultSections(consult, stops.map((s) => {
+        const row = consult?.phases.find((item) => item.key === s.key);
+        return {
+          title: row?.title ?? s.label,
+          body: phaseArchiveBody({
+            head: `${copy.futureSimWeather[s.weather].label} · ${copy.cruiseIndexSuffix} ${s.momentum}`,
+            paragraphs: row?.paragraphs ?? [copy.futureSimWeather[s.weather].head],
+            facts: phases?.[s.key].facts ?? [], ko,
+          }),
+        };
       })),
     });
-  }, [revealed, stops, copy]);
+  }, [revealed, stops, copy, consult, phases, ko]);
 
   // 경로 폴리라인 좌표(viewBox 100×100)
   const poly = stops.map((s) => `${s.x},${s.y}`).join(" ");
@@ -163,8 +171,12 @@ export function FutureSim({
               <span className={styles.voyageBar}>
                 <i style={{ transform: `scaleX(${active.momentum / 100})` }} />
               </span>
-              <p className={styles.simStoryHead}>{w.head}</p>
+              {activeConsult
+                ? <><strong className={styles.consultPhase}>{activeConsult.title}</strong>{activeConsult.paragraphs.map((text) => <p key={text} className={styles.simStoryHead}>{text}</p>)}</>
+                : <p className={styles.simStoryHead}>{w.head}</p>}
+              <ScoreFacts facts={phases?.[active.key].facts ?? []} />
             </div>
+            {consult && <><ConsultCard chapter={consult.answer} /><ConsultCard chapter={consult.temperament} /><ConsultPracticeBlock rows={consult.practice} /></>}
           </>
         ) : (
           <div className={styles.voyageLock}>

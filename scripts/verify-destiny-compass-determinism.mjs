@@ -25,6 +25,9 @@ const tarotA = read(`${BASE}/adapters/tarotAdapter.ts`);
 const vedicA = read(`${BASE}/adapters/vedicAdapter.ts`);
 const constants = read(`${BASE}/constants.ts`);
 // 심층 근거 모듈 — 스코어링 경로 밖이지만 결정론·읽기전용 요구는 동일하다.
+// 사주 점수 내역과 갈림길 비교(2026-12-16) — 점수는 여기서 나온다.
+const sajuReading = read(`${BASE}/sajuReading.ts`);
+const crossroad = read(`${BASE}/crossroad.ts`);
 const sajuNatalEvidence = read(`${BASE}/evidence/sajuNatalEvidence.ts`);
 const collectDeep = read(`${BASE}/evidence/collectDeepEvidence.ts`);
 
@@ -39,6 +42,8 @@ for (const [name, src] of [
   ["constants", constants],
   ["sajuNatalEvidence", sajuNatalEvidence],
   ["collectDeepEvidence", collectDeep],
+  ["sajuReading", sajuReading],
+  ["crossroad", crossroad],
 ]) {
   const code = stripComments(src);
   check(!/Math\.random/.test(code), `${name}: Math.random 금지(결정론)`);
@@ -62,7 +67,13 @@ check(
 );
 check(/import\s*\{\s*calculateZiweiChart\s*\}/.test(ziweiA), "ziweiAdapter는 calculateZiweiChart를 import 해야 한다");
 check(/import\s*\{\s*calcSukuyoForServer\s*\}/.test(sukuyoA), "sukuyoAdapter는 calcSukuyoForServer를 읽기 전용 import 해야 한다");
-check(/input\.dateSeed/.test(tarotA), "tarotAdapter는 input.dateSeed를 시드에 포함해야 한다(일 단위 결정론)");
+check(/input\.tarotCard/.test(tarotA), "tarotAdapter는 실제로 뽑아 저장한 카드(input.tarotCard)만 읽어야 한다");
+// 점수를 해시·시드로 흔들지 않는다(2026-12-16). 값이 달라지려면 계산된 사실이 달라져야 한다.
+for (const [name, src] of [["directionScore", orchestrator], ["crossroad", crossroad], ["sajuReading", sajuReading], ["tarotAdapter", tarotA], ["sajuAdapter", sajuA], ["ziweiAdapter", ziweiA], ["sukuyoAdapter", sukuyoA]]) {
+  const code = stripComments(src);
+  check(!/hash|jitter|charCodeAt|codePointAt|Math\.imul|>>>/i.test(code), `${name}: 점수에 해시·흔들림 금지 — 계산된 사실로만 움직인다`);
+}
+check(!/labelKey[^\n]*(score|total|points)\s*[+*]/.test(stripComments(crossroad)) && /totalOf\(facts\)/.test(crossroad), "갈림길 점수는 사주 근거 합(totalOf)에서 나와야 한다");
 check(/zellerWeekday\(/.test(vedicA), "vedicAdapter는 Zeller 합동식(순수 산술)으로 요일을 계산해야 한다(Date 미사용)");
 
 // ── 4) 사주 계산 경로 무침해: 어댑터는 timezone을 사주에 주입하지 않고, 내부 계산 함수를 직접 건드리지 않는다 ──
@@ -87,11 +98,8 @@ for (const d of dirs) {
   check(new RegExp(`"${d}"`).test(constants), `DIRECTION_KEYS에 ${d} 방향이 필요하다`);
 }
 
-// ── 6) 십이운성 12단계 전부 그룹핑(누락 시 일부 명식이 nascent로 뭉개짐) ──
-const stages = ["장생", "목욕", "관대", "건록", "제왕", "쇠", "병", "사", "묘", "절", "태", "양"];
-for (const st of stages) {
-  check(constants.includes(`"${st}"`), `SAJU_STAGE_GROUP에 십이운성 '${st}' 누락`);
-}
+// ── 6) 점수 내역은 합계와 함께 남는다(무엇이 몇 점을 움직였는지 추적) ──
+check(/facts\.reduce\(\(sum, fact\) => sum \+ fact\.points, BASE_SCORE\)/.test(sajuReading), "사주 점수는 기준점 + 근거 점수의 합이어야 한다");
 
 // ── 7) evidence[0] 고정: 대표 근거를 앞에 끼워 넣지 않는다 ──
 // CompassReport가 인덱스 0을 직접 읽는다 — 운명 도감 수집(`tarot:${term.split("(")[0]}`)과

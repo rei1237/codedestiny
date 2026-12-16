@@ -23,7 +23,7 @@
   display: block;
   margin-bottom: 12px;
   color: var(--expert-accent, #f6d67e);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: .08em;
 }
@@ -65,7 +65,8 @@
   --expert-muted: rgba(239, 235, 255, .75);
 }
 
-.lifeBook { --expert-accent: #f2d07a; --expert-line: rgba(242, 208, 122, .24); --expert-surface: #1b120b; --expert-text: #fff5df; --expert-muted: rgba(240, 222, 192, .78); }
+/* 인생의 책: 시작 화면과 같은 윤달 달빛 토큰. */
+.lifeBook { --expert-accent: var(--cd-yun-moon-periwinkle); --expert-line: var(--cd-yun-moon-line); --expert-surface: var(--cd-yun-moon-deep); --expert-text: var(--cd-yun-moon-ink); --expert-muted: var(--cd-yun-moon-muted); }
 .ziwei { --expert-accent: #fbbf24; --expert-line: rgba(251, 191, 36, .24); --expert-surface: #101025; --expert-text: #fff7d6; --expert-muted: rgba(224, 226, 255, .78); }
 .astrology { --expert-accent: #f5d487; --expert-line: rgba(245, 212, 135, .24); --expert-surface: #0b1027; --expert-text: #fff8e8; --expert-muted: rgba(226, 232, 240, .78); }
 .love { --expert-accent: #f0a4bd; --expert-line: rgba(240, 164, 189, .24); --expert-surface: #32152a; --expert-text: #fff2f7; --expert-muted: rgba(255, 225, 237, .78); }
@@ -74,8 +75,8 @@
 .island { --expert-accent: #b79cf0; --expert-line: rgba(183, 156, 240, .28); --expert-surface: #241b4d; --expert-text: #f6f1ff; --expert-muted: rgba(235, 227, 255, .8); }
 .yeoni { --expert-accent: #b31955; --expert-line: rgba(179, 25, 85, .24); --expert-surface: #fff3f8; --expert-text: #4e1730; --expert-muted: rgba(78, 23, 48, .74); }
 .neo { --expert-accent: #c4b5fd; --expert-line: rgba(196, 181, 253, .24); --expert-surface: #13102a; --expert-text: #f6f1ff; --expert-muted: rgba(226, 218, 255, .78); }
-/* 신년운세 — 화면 제출 버튼(.nyai-primary #e4c274)과 칠흑·버건디 바탕에 맞춘다. */
-.newYear { --expert-accent: #e4c274; --expert-line: rgba(228, 194, 116, .26); --expert-surface: #1c0c12; --expert-text: #fff3db; --expert-muted: rgba(242, 230, 216, .78); }
+/* 신년운세 — 화면 제출 버튼(.nyai-primary)과 같은 네오 달빛 토큰. */
+.newYear { --expert-accent: var(--cd-neo-moon-champagne); --expert-line: var(--cd-neo-moon-line); --expert-surface: var(--cd-neo-moon-paper); --expert-text: var(--cd-neo-moon-ink); --expert-muted: color-mix(in srgb, var(--cd-neo-moon-ink) 80%, var(--cd-neo-moon-paper)); }
 /* 캐릭터 전문가 상담 — 윤달(점성술)·무성(자미두수). 기존 .astrology/.ziwei 는 롤백용으로 남긴다. */
 .yun { --expert-accent: #cdbcf2; --expert-line: rgba(205, 188, 242, .28); --expert-surface: #0c1230; --expert-text: #f6f1ff; --expert-muted: rgba(226, 222, 255, .8); }
 .musung { --expert-accent: #e9c46a; --expert-line: rgba(200, 196, 188, .26); --expert-surface: #14121f; --expert-text: #fff7e2; --expert-muted: rgba(232, 226, 210, .8); }

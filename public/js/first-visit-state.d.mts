@@ -10,6 +10,4 @@ export function writeFirstVisit(service:FirstVisitService,status:FirstVisitStatu
 export function firstVisitEvent(service:FirstVisitService,event:string,step?:number):void;
 export function firstVisitLogin(service:FirstVisitService):void;
 export function resumeFirstVisitLogin(service:FirstVisitService):void;
-export function firstVisitHome(location:Pick<Location,'pathname'|'search'|'hash'>,service:FirstVisitService):boolean;
-export function firstVisitOverlayBusy(doc:Document):boolean;
 

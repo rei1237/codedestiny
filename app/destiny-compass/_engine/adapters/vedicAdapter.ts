@@ -64,8 +64,6 @@ export const vedicAdapter: EngineAdapter = {
 
     return {
       directions,
-      // 바라는 타고난 리듬 → 전 구간에 은은히.
-      timelineHint: { d30: 0.7, d90: 0.7, y1: 0.7, y3: 0.7 },
       // 요일 기반 단일 요소라 명식 확정 신호보다 낮게.
       dataQuality: 0.7,
       // 🔴 evidence[0] 고정. 두 번째 항목은 '정직성 라벨'이다 — 이 어댑터는 판차앙가 5요소 중

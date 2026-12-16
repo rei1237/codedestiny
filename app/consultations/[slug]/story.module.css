@@ -51,7 +51,7 @@
 .page .reading h3{margin:0;font:400 23px/1.5 var(--font-display);color:var(--dt-heading);word-break:keep-all}
 .page .reading p{font-size:17px;color:var(--dt-ink)}
 .master{display:flex;align-items:flex-start;gap:16px;margin-bottom:28px}
-.master img{flex:none;border-radius:50%;object-fit:cover;object-position:50% 20%;border:1px solid var(--dt-line)}
+.master img{flex:none;width:72px;height:72px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:1px solid var(--dt-line)}
 .page .master p{margin:4px 0;font-size:14px;color:var(--dt-muted)}
 .page .master .voice{margin-top:12px;font-size:16px;color:var(--dt-ink)}
 

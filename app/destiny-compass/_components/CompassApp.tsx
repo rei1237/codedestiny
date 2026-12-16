@@ -22,6 +22,8 @@ import { type PigExpr } from "../_stage/mapDialogue";
 import { ProcessingScene } from "./ProcessingScene";
 import { DIRECTION_TO_REGION, regionByKey } from "./mapRegions";
 import { useDestinyCompassCopy } from "../_lib/copy";
+import { readPathKind } from "../_lib/path-copy";
+import type { PathKind } from "../_engine/types";
 import map from "./map.module.css";
 
 // 브라우저 뒤로가기는 화면에서 본 바로 앞 단계로 돌아간다. 잎 화면은 각 화면의 '돌아가기'와 같은 곳(결과)으로 간다.
@@ -52,32 +54,36 @@ export function CompassApp({ start = "hub" }: { start?: CompassStep } = {}) {
    * 생년·고민·field 는 세션 스냅샷에서 되살리고, 없으면 false 를 돌려 '지금 열기' 카드로 떨어뜨린다.
    */
   const [resumedStep, setResumedStep] = useState<CompassStep | null>(null);
-  const [resumedCrossroad, setResumedCrossroad] = useState<{ a: string; b: string; requestId: string } | null>(null);
+  const [resumedCrossroad, setResumedCrossroad] = useState<{ a: string; b: string; kindA: PathKind | null; kindB: PathKind | null; requestId: string } | null>(null);
   // 결제 복귀의 결제 requestId — 잎 화면이 보관함 저장 증빙으로 쓴다.
   const [resumedRequestId, setResumedRequestId] = useState("");
   const [resumedReportGrant, setResumedReportGrant] = useState<PaidResumeGrant | null>(null);
 
-  const buildCrossroadResume = usePaidResume("destiny-compass-crossroads", (args, grant) => {
-    if (!s.restoreSnapshot()) return false;
+  const buildCrossroadResume = usePaidResume("destiny-compass-crossroads", async (args, grant) => {
+    if (!(await s.restoreSnapshot())) return false;
     const a = typeof args.a === "string" ? args.a : "";
     const b = typeof args.b === "string" ? args.b : "";
     if (!a.trim() || !b.trim()) return false;
-    setResumedCrossroad({ a, b, requestId: grant?.requestId || "" });
+    setResumedCrossroad({
+      a, b, requestId: grant?.requestId || "",
+      kindA: readPathKind({ direction: args.directionA, stance: args.stanceA }),
+      kindB: readPathKind({ direction: args.directionB, stance: args.stanceB }),
+    });
     setResumedStep("crossroad");
     s.setStep("crossroad");
     return true;
   });
 
-  const buildFutureSimResume = usePaidResume("destiny-compass-future-sim", (_args, grant) => {
-    if (!s.restoreSnapshot()) return false;
+  const buildFutureSimResume = usePaidResume("destiny-compass-future-sim", async (_args, grant) => {
+    if (!(await s.restoreSnapshot())) return false;
     setResumedRequestId(grant?.requestId || "");
     setResumedStep("futureSim");
     s.setStep("futureSim");
     return true;
   });
 
-  const buildVoyageResume = usePaidResume("destiny-compass-life-voyage", (_args, grant) => {
-    if (!s.restoreSnapshot()) return false;
+  const buildVoyageResume = usePaidResume("destiny-compass-life-voyage", async (_args, grant) => {
+    if (!(await s.restoreSnapshot())) return false;
     setResumedRequestId(grant?.requestId || "");
     setResumedStep("voyage");
     s.setStep("voyage");
@@ -87,8 +93,8 @@ export function CompassApp({ start = "hub" }: { start?: CompassStep } = {}) {
   // 🔴 심층 리포트만 서버 생성이 남아 있다 — 증빙을 그대로 내려 보내야 402 가 안 난다.
   const reportDelivery = useRef<((completed: boolean) => void) | null>(null);
   const onReportDelivery = useCallback((completed: boolean) => { reportDelivery.current?.(completed); reportDelivery.current = null; }, []);
-  const buildReportResume = usePaidResume("destiny-compass-deep-report", (_args, grant) => {
-    if (!s.restoreSnapshot()) return false;
+  const buildReportResume = usePaidResume("destiny-compass-deep-report", async (_args, grant) => {
+    if (!(await s.restoreSnapshot())) return false;
     setResumedReportGrant(grant);
     setResumedStep("result");
     s.setStep("result");

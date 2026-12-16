@@ -2682,7 +2682,7 @@ body.neo-mode .pf-showcase{--pf-title-color:#fff7dd;--pf-sub-color:rgba(233,224,
   .cd-mobile-collection-more{width:calc(100% - 20px);min-height:44px;margin:0 10px 10px;border:1px solid rgba(148,163,184,.26);border-radius:10px;background:rgba(15,23,42,.72);color:#e2e8f0;font:inherit;font-size:.78rem;font-weight:900;touch-action:manipulation}
   footer[role="contentinfo"] nav[data-cd-trans-attr="aria-label:footer.policyLinksAria"]{padding:0 10px!important}
   .cd-footer-business-details{width:min(90%,520px)!important;margin-top:12px!important;border:1px solid rgba(148,163,184,.18)!important;border-radius:12px!important;background:rgba(15,23,42,.5)!important;color:#cbd5e1!important}
-  .cd-footer-business-details > summary{min-height:44px;display:flex;align-items:center;justify-content:center;padding:0 12px;color:#e2e8f0;font-size:.78rem;font-weight:900;cursor:pointer;touch-action:manipulation}
+  .cd-footer-business-details > summary{min-height:44px;display:flex;align-items:center;justify-content:center;padding:0 12px;color:#e2e8f0;font-size:max(12px,.78rem);font-weight:900;cursor:pointer;touch-action:manipulation}
   .cd-footer-business-details__body{border-top:1px solid rgba(148,163,184,.14)!important;margin:0!important;padding:10px!important}
 }
 @media (max-width: 380px) {
@@ -4929,7 +4929,7 @@ body.cd-overlay-shell-open #langWrap{opacity:0;visibility:hidden;pointer-events:
   html.neo-mode .cd-footer-business-details__body :is(p,span){color:rgba(214,196,255,.9)!important}
   html.neo-mode .cd-footer-business-details__body strong{color:#f4eeff!important}
   html.neo-mode .cd-footer-policy-link{color:rgba(206,186,247,.9)!important}
-  html.cd-mobile-runtime .cd-footer-business-details__body{font-size:.78rem!important;line-height:1.68!important}
+  html.cd-mobile-runtime .cd-footer-business-details__body{font-size:max(12px,.78rem)!important;line-height:1.68!important}
   html.cd-mobile-runtime .cd-footer-business-details__body p{margin:5px 0!important;word-break:keep-all!important;overflow-wrap:anywhere!important}
 
   /* ── 최종 대비 수정 라운드 2 ── */
@@ -10436,21 +10436,21 @@ html.neo-mode body footer .cd-footer-byline a{color:#f4eeff}
 html body footer .cd-footer-legal{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px;width:100%;max-width:var(--cd-w-grid,1280px);margin:0 auto;padding:4px clamp(14px,3vw,26px) 14px;text-align:center}
 html body footer .cd-footer-legal__links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 16px;min-width:0}
 html body footer .cd-footer-legal__break{flex:1 1 100%;height:0}
-html body footer .cd-footer-legal .cd-footer-legal__link{display:inline-flex!important;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important;font-size:.8rem!important;font-weight:600!important;line-height:1.5!important;letter-spacing:0!important;text-decoration:none!important;word-break:keep-all}
+html body footer .cd-footer-legal .cd-footer-legal__link{display:inline-flex!important;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important;font-size:max(13px,.8rem)!important;font-weight:600!important;line-height:1.5!important;letter-spacing:0!important;text-decoration:none!important;word-break:keep-all}
 html:not(.neo-mode) body footer .cd-footer-legal .cd-footer-legal__link{color:#8e6178!important}
 html body footer .cd-footer-legal .cd-footer-legal__link--strong{font-weight:800!important}
 html:not(.neo-mode) body footer .cd-footer-legal .cd-footer-legal__link--strong{color:var(--cd-text,#3c1830)!important}
 html.neo-mode body footer .cd-footer-legal .cd-footer-legal__link--strong{color:#f4eeff!important}
-html body footer .cd-footer-legal .cd-footer-legal__link--quiet{font-size:.72rem!important;font-weight:500!important}
+html body footer .cd-footer-legal .cd-footer-legal__link--quiet{font-size:max(12px,.75rem)!important;font-weight:500!important}
 html.neo-mode body footer .cd-footer-legal .cd-footer-legal__link{color:rgba(200,182,236,.8)!important}
 html body footer .cd-footer-legal .cd-footer-legal__link:hover{text-decoration:underline!important}
 html:not(.neo-mode) body footer .cd-footer-legal .cd-footer-legal__link:hover{color:var(--cd-accent,#b31955)!important}
 html.neo-mode body footer .cd-footer-legal .cd-footer-legal__link:hover{color:var(--cd-accent,#c4b5fd)!important}
 html body footer .cd-footer-legal__meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px}
-html body footer .cd-footer-legal__copyright{font-size:.72rem;color:var(--cd-text-muted,#70445c);opacity:.9}
-html body footer .cd-footer-legal__disclaimer{flex:1 1 100%;margin:0;font-size:.72rem;line-height:1.6;color:var(--cd-text-muted,#70445c);opacity:.9;word-break:keep-all}
+html body footer .cd-footer-legal__copyright{font-size:max(12px,.75rem);color:var(--cd-text-muted,#70445c);opacity:.9}
+html body footer .cd-footer-legal__disclaimer{flex:1 1 100%;margin:0;font-size:max(12px,.75rem);line-height:1.6;color:var(--cd-text-muted,#70445c);opacity:.9;word-break:keep-all}
 html body footer .cd-footer-langpick{display:inline-flex;flex-wrap:wrap;gap:6px;padding:4px;border-radius:14px;border:1px solid var(--cd-border,rgba(216,63,120,.16));background:color-mix(in srgb,var(--cd-accent,#b31955) 4%,transparent)}
-html body footer .cd-footer-langpick__btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 10px 4px 6px;border:1px solid transparent;border-radius:10px;background:none;color:var(--cd-text-muted,#70445c);font:inherit;font-size:.72rem;font-weight:800;letter-spacing:.02em;cursor:pointer;transition:background var(--cd-dur-fast,120ms) ease,color var(--cd-dur-fast,120ms) ease,border-color var(--cd-dur-fast,120ms) ease}
+html body footer .cd-footer-langpick__btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 10px 4px 6px;border:1px solid transparent;border-radius:10px;background:none;color:var(--cd-text-muted,#70445c);font:inherit;font-size:max(12px,.75rem);font-weight:800;letter-spacing:.02em;cursor:pointer;transition:background var(--cd-dur-fast,120ms) ease,color var(--cd-dur-fast,120ms) ease,border-color var(--cd-dur-fast,120ms) ease}
 html body footer .cd-footer-langpick__flag{display:inline-flex;width:22px;height:15px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.08);flex:0 0 auto}
 html body footer .cd-footer-langpick__flag svg{display:block;width:100%;height:100%}
 html body footer .cd-footer-langpick__btn:hover,html body footer .cd-footer-langpick__btn:focus-visible{background:color-mix(in srgb,var(--cd-accent,#b31955) 12%,transparent);color:var(--cd-accent,#b31955)}
@@ -12831,16 +12831,12 @@ html[data-cd-lang]:not([data-cd-lang="ko"]) #cdPickWhyJosa{display:none}
         persona.decoding = 'async';
         var copy = document.createElement('div');
         copy.className = 'cd-afy-hero__copy';
-        var kicker = document.createElement('span');
-        kicker.className = 'cd-afy-hero__kicker';
-        kicker.textContent = 'MOONLIGHT GARDEN';
         var title = document.createElement('h2');
         title.className = 'cd-afy-hero__title';
         title.textContent = neo ? '네오의 운세 정원' : '연이의 운세 정원';
         var lead = document.createElement('p');
         lead.className = 'cd-afy-hero__meta';
         lead.textContent = catCount + '개 카테고리에서 마음에 닿는 운세를 골라 보세요';
-        copy.appendChild(kicker);
         copy.appendChild(title);
         copy.appendChild(lead);
         hero.appendChild(flower);
@@ -19337,7 +19333,7 @@ html:not(.neo-mode) #resultPage .pf-showcase__yeoni{display:block;width:96px;hei
     <span hidden aria-hidden="true" data-cd-trans="shell.wrap.kdriwl7">베다점 상담</span>
     <details class="cd-footer-business-details" id="cdFooterBusinessDetails" open>
       <summary data-cd-trans="shell.cdFooterBusinessDetails.k1l49wo">사업자 정보</summary>
-      <div class="cd-footer-business-details__body" style="font-size: 0.75rem; color: #aaa; max-width: 90%; line-height: 1.6; margin-top: 15px; text-align: center; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 15px; width: 100%;">
+      <div class="cd-footer-business-details__body" style="font-size: max(12px, 0.75rem); color: var(--yh-footer-fine-ink, #aaa); max-width: 90%; line-height: 1.6; margin-top: 15px; text-align: center; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 15px; width: 100%;">
       <p style="margin: 4px 0;">
         <strong data-cd-trans="business.companyLabel">상호명</strong><span data-cd-trans="business.companyValue">: 코드 데스티니 (Code Destiny)</span> | <strong data-cd-trans="business.representativeLabel">대표자</strong><span data-cd-trans="business.representativeValue">: 박병하</span> | <strong data-cd-trans="business.registrationLabel">사업자등록번호</strong><span data-cd-trans="business.registrationValue">: 372-23-02329</span> | <strong data-cd-trans="business.mailOrderLabel">통신판매업 신고번호</strong><span data-cd-trans="business.mailOrderValue">: 제 2026-화성호-0264 호</span>
       </p>
@@ -19347,7 +19343,7 @@ html:not(.neo-mode) #resultPage .pf-showcase__yeoni{display:block;width:96px;hei
       <p style="margin: 4px 0;">
         <strong data-cd-trans="business.officeAddressLabel">사업장 주소</strong><span data-cd-trans="business.addressValue">: 경기도 화성시 효행구 비봉면 새비봉동로 37, 101동 1207호</span>
       </p>
-      <p style="margin: 8px 0 0; color: #888; font-size: 0.7rem;">
+      <p style="margin: 8px 0 0; font-size: max(12px, 0.75rem);">
         <span data-cd-trans="footer.hostingNotice">호스팅 서비스 제공: Cloudflare, Inc. | 모든 거래에 대한 책임과 환불, 민원 등은 코드 데스티니에서 진행합니다.</span>
       </p>
       </div>
@@ -40857,14 +40853,12 @@ html.neo-mode .tile-pvw-overlay.pvw-prem .tile-pvw-cta-sticky,body.neo-mode .til
   .cd-afy-hero__persona{flex:0 0 auto;width:76px;height:76px;border:3px solid #fff7eb;border-radius:50%;object-fit:cover;object-position:50% 14%;background:#fff3f5;box-shadow:0 8px 18px rgba(141,53,98,.18)}
   #cdMobileFortuneOverview .cd-afy-hero__persona{width:76px!important;height:76px!important;max-width:none!important;aspect-ratio:1/1}
   .cd-afy-hero__copy{position:relative;min-width:0;display:grid;gap:3px}
-  .cd-afy-hero__kicker{font-family:var(--font-display);font-size:.6rem;font-weight:800;letter-spacing:.2em;line-height:1.3;color:#8a5e26}
   .cd-afy-hero__title{margin:0;font-family:var(--font-display);font-size:1.22rem;font-weight:700;line-height:1.3;letter-spacing:-.02em;color:#3c1830;word-break:keep-all}
   .cd-afy-hero__meta{margin:0;font-size:.74rem;font-weight:600;line-height:1.5;color:#70445c;word-break:keep-all}
   .cd-afy-hero__moon{position:absolute;top:12px;right:16px;width:20px;height:20px;border-radius:50%;box-shadow:inset 6px -3px 0 #9a6b2e;transform:rotate(-18deg);opacity:.8}
   #cdMobileFortuneOverview .cd-afy-hero__flower{display:block;right:-34px;bottom:-42px;width:132px;height:132px;opacity:.26}
   body.neo-mode .cd-afy-hero{border-color:rgba(232,213,163,.3);background:linear-gradient(145deg,#211931,#171126);box-shadow:0 16px 34px -18px rgba(0,0,0,.6)}
   body.neo-mode .cd-afy-hero__persona{border-color:#2a2242;background:#211931}
-  body.neo-mode .cd-afy-hero__kicker{color:#e8d5a3}
   body.neo-mode .cd-afy-hero__title{color:#f4eeff}
   body.neo-mode .cd-afy-hero__meta{color:#d8c8ea}
   body.neo-mode .cd-afy-hero__moon{box-shadow:inset 6px -3px 0 #e8d5a3}
@@ -41850,7 +41844,7 @@ html:has(body.cd-mobile-nav-hidden){scroll-padding-bottom:0}
   box-shadow:none;
   color:var(--cd-mnav-g-ink);
   font:inherit;
-  font-size:.75rem;
+  font-size:max(12px,.75rem);
   font-weight:600;
   line-height:1;
   letter-spacing:0;
@@ -41969,11 +41963,13 @@ body.cd-mnav-collapsed #cdMobileBottomNav .cd-mobile-bottom-nav__chevron{
 }
 @media (max-width:370px){
   #cdMobileBottomNav .cd-mobile-bottom-nav__main{gap:2px}
-  #cdMobileBottomNav .cd-mobile-bottom-nav__item{padding:4px 1px 0;font-size:.625rem}
+  #cdMobileBottomNav .cd-mobile-bottom-nav__item{padding:4px 1px 0;letter-spacing:-.02em}
 }
 /* 320대 폭: "Destacadas" 같은 다섯 글자 넘는 라벨이 칸(45px)을 2px 넘친다 — 자간만 좁힌다. */
 @media (max-width:340px){
   #cdMobileBottomNav .cd-mobile-bottom-nav__item{padding-inline:0;letter-spacing:-.06em;word-spacing:-.15em}
+  #cdMobileBottomNav .cd-mobile-bottom-nav__item:not(:lang(ko),:lang(ja),:lang(es)){font-size:11px}
+  #cdMobileBottomNav .cd-mobile-bottom-nav__item:lang(es){font-size:9.5px}
 }
 
 /* ── 데스크톱(마우스): 콘텐츠 폭 도크 ──

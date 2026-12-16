@@ -9,7 +9,7 @@ import CraftedProductDisclosure from "@/app/components/CraftedProductDisclosure"
  * STEP 8·11 삶의 항로 — DirectionField.timeline(30일/90일/1년/3년 · weather/momentum)을
  * 항해 메타포로 연출(연이 내레이션). 읽기 전용 소비, 추가 계산 없음.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PaidResumeArgs, PaidResumeDescriptor } from "@/app/hooks/usePaidResume";
 import { Starfield } from "./Starfield";
 import { PigFace } from "./PigFace";
@@ -18,6 +18,8 @@ import { saveCompassArchive } from "../_lib/archive";
 import { detectLocale } from "@/lib/i18n/dictionary";
 import styles from "./map.module.css";
 import type { DirectionField, TimelineKey, Weather } from "../_engine/types";
+import { voyageConsult } from "../_lib/compass-consult";
+import { ConsultCard, ConsultPracticeBlock, ScoreFacts, consultSections, phaseArchiveBody } from "./ConsultView";
 
 const PERIOD_KEYS: TimelineKey[] = ["d30", "d90", "y1", "y3"];
 
@@ -70,6 +72,10 @@ export function LifeVoyage({
     finally { if (request.latest()) setIsPaying(false); request.finish(); }
   }, [beginFreeReading, copy, startReading, buildResume]);
 
+  const ko = detectLocale() === "ko";
+  const consult = useMemo(() => (revealed && ko ? voyageConsult(field) : null), [revealed, ko, field]);
+  const phases = field.raw.saju?.saju?.phases;
+
   useEffect(() => {
     const paid = paidRef.current;
     if (!revealed || !paid) return;
@@ -77,13 +83,17 @@ export function LifeVoyage({
     saveCompassArchive("destiny-compass-life-voyage", {
       ...paid,
       facts: { score: field.primary.score, ...Object.fromEntries(PERIOD_KEYS.map((key) => [key, field.timeline[key].momentum])) },
-      sections: PERIOD_KEYS.map((key) => {
+      sections: consultSections(consult, PERIOD_KEYS.map((key) => {
         const phase = field.timeline[key];
         const w = copy.lifeVoyageWeather[phase.weather];
-        return { title: `${copy.voyagePeriodLabel[key]}${copy.voyagePeriodSuffix}`, body: `${w.label} · ${copy.cruiseIndexSuffix} ${phase.momentum}\n${w.head}` };
-      }),
+        const row = consult?.phases.find((item) => item.key === key);
+        return {
+          title: row?.title ?? `${copy.voyagePeriodLabel[key]}${copy.voyagePeriodSuffix}`,
+          body: phaseArchiveBody({ head: `${w.label} · ${copy.cruiseIndexSuffix} ${phase.momentum}`, paragraphs: row?.paragraphs ?? [w.head], facts: phases?.[key].facts ?? [], ko }),
+        };
+      })),
     });
-  }, [revealed, field, copy]);
+  }, [revealed, field, copy, consult, phases, ko]);
 
   return (
     <div className={`${styles.resultStage} ${styles.nightStage}`}>
@@ -104,10 +114,13 @@ export function LifeVoyage({
         </div>
 
         {revealed ? (
+          <>
+          {consult && <ConsultCard chapter={consult.temperament} />}
           <ol className={styles.voyageTrack}>
             {PERIOD_KEYS.map((key, i) => {
               const phase = field.timeline[key];
               const w = copy.lifeVoyageWeather[phase.weather];
+              const row = consult?.phases.find((item) => item.key === key);
               return (
                 <li key={key} className={styles.voyageStop} data-tone={phase.weather}>
                   <div className={styles.voyageMark}>
@@ -115,19 +128,22 @@ export function LifeVoyage({
                     {i < PERIOD_KEYS.length - 1 && <span className={styles.voyageLink} aria-hidden="true" />}
                   </div>
                   <div className={styles.voyageCard}>
-                    <div className={styles.voyagePeriod}>{copy.voyagePeriodLabel[key]}{copy.voyagePeriodSuffix}</div>
+                    <div className={styles.voyagePeriod}>{row?.title ?? `${copy.voyagePeriodLabel[key]}${copy.voyagePeriodSuffix}`}</div>
                     <div className={styles.voyageWeather}>
                       {w.label} <span aria-hidden="true">·</span> {copy.cruiseIndexSuffix} {phase.momentum}
                     </div>
                     <span className={styles.voyageBar}>
                       <i style={{ transform: `scaleX(${phase.momentum / 100})` }} />
                     </span>
-                    <p className={styles.voyageHead}>{w.head}</p>
+                    {(row?.paragraphs ?? [w.head]).map((text) => <p key={text} className={styles.voyageHead}>{text}</p>)}
+                    <ScoreFacts facts={phases?.[key].facts ?? []} />
                   </div>
                 </li>
               );
             })}
           </ol>
+          {consult && <><ConsultCard chapter={consult.answer} /><ConsultPracticeBlock rows={consult.practice} /></>}
+          </>
         ) : (
           <div className={styles.voyageLock}>
             <span className={styles.voyageLockIcon} aria-hidden="true">🧭</span>
