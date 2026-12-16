@@ -8,6 +8,7 @@ import { scrubInternalKeyPaths } from "./llm-leak-guard.js";
 import { buildNeoBasisPayload, sliceNeoBasisPayload } from "./neo-operation-room-basis.js";
 import { REASONING_OUTPUT_RULE_LINES } from "./fortune-reasoning-contract.js";
 import { escapeRawControlCharsInJsonStrings } from "./json-text-repair.js";
+import { ZIWEI_CHART_EDITION } from "./chart-edition.js";
 import { buildZiweiPersonalityContextLines } from "./ziwei-personality-context.js";
 import { neoRelationshipStatusFocus, normalizeTopicKey } from "./neo-operation-room-compat.js";
 import { sajuTemperamentPromptLines, SAJU_LUCK_JUDGEMENT_RULE } from './saju-temperament.js';
@@ -709,7 +710,7 @@ function starStrengthRuleFor(method) {
 // 자미두수일 때만 "성향을 먼저 종합하라"는 공유 지침을 덧붙인다. 다른 3개 술수(사주·베다·점성술)
 // 프롬프트는 이 함수를 거치지 않으므로 그대로 유지된다.
 function ziweiPersonalityContextLinesFor(method, methodSummary) {
-  return method === "ziwei" ? buildZiweiPersonalityContextLines(methodSummary) : [];
+  return method === "ziwei" ? buildZiweiPersonalityContextLines(methodSummary, { countAliases: !(methodSummary?.chartEdition >= ZIWEI_CHART_EDITION) }) : [];
 }
 
 // 궁합 모드일 때만 붙는 공통 지침. 챕터 4개만 갈아 끼우지만 나머지 10개도 상대가 있다는 것을

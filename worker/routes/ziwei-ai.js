@@ -1449,7 +1449,8 @@ function buildConsultationHeaderLines(input, chart, options = {}) {
     // 주제별로 주궁·삼방사정·리딩 순서·필수 확인 성요가 달라진다(worker/lib/ziwei-ai-prompt-templates.mjs).
     ...buildZiweiDomainBriefLines(domainTemplate),
     "",
-    ...buildZiweiPersonalityContextLines(chart),
+    // 옛 명반으로 시작한 상담은 시작할 때의 집계로 끝낸다(ZIWEI_CHART_EDITION).
+    ...buildZiweiPersonalityContextLines(chart, { countAliases: !(chart?.keyFeatures?.edition >= ZIWEI_CHART_EDITION) }),
   ].filter(Boolean);
 }
 
