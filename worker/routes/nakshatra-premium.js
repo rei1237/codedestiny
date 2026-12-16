@@ -27,6 +27,7 @@ import { buildNakshatraLordReport } from "../lib/nakshatra-lord-report.js";
 import { buildNakshatraDashaMap } from "../lib/nakshatra-dasha-map.js";
 import { buildNakshatraMuhurta, listMuhurtaPurposes } from "../lib/nakshatra-muhurta.js";
 import { buildNakshatraVvipCodex } from "../lib/nakshatra-vvip-codex.js";
+import { withReadingEdition } from "../lib/reading-edition.js";
 import { verifyPerUsePayment, logPerUsePaymentProof } from "../lib/nakshatra-paid-access.js";
 import { calculateLifeBookAiSaju } from "../lib/life-book-ai-saju.js";
 
@@ -450,8 +451,9 @@ export async function handleVvipCodex(request, env, auth, body) {
     return json({ ok: false, reason: "SERVER_ERROR", message: MESSAGES.failed }, { status: 500 });
   }
 
+  const copy = await withReadingEdition(request, env, "nakshatra-vvip-codex", report, { auth });
   return json(
-    { ok: true, featureKey: "nakshatra-vvip-codex", report },
+    { ok: true, featureKey: "nakshatra-vvip-codex", report: copy },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

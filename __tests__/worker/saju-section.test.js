@@ -1116,7 +1116,9 @@ test.each(PUBLIC_KEYS)('public %s matches the original builder using explicit bi
  jest.useFakeTimers({now:new Date('2026-11-11T00:00:00Z')});
  const input={...INPUT,featureKey,profileId:'x1',birth:PUBLIC_BIRTH,gender:'F'};
  const result=await request(input);expect(result.status).toBe(200);
- const expected=buildSajuSectionHtml({...input,profileId:'',requestId:'',birth:CARD_BIRTH});
+ // 로그인 정보가 없는 요청은 2판 문구를 받는다(규칙이 없는 상품은 1판 그대로).
+ const { applyReadingCopy } = await import("../../worker/lib/reading-edition-copy.js");
+ const expected=applyReadingCopy(featureKey,buildSajuSectionHtml({...input,profileId:'',requestId:'',birth:CARD_BIRTH}));
  for(const key of Object.keys(expected))expect(result.body[key]).toEqual(expected[key]);
  expect(auth).not.toHaveBeenCalled();expect(connectDb).not.toHaveBeenCalled();expect(findOne).not.toHaveBeenCalled();expect(write).not.toHaveBeenCalled();expect(verifyPerUsePayment).not.toHaveBeenCalled();expect(claimRequestBillingEvidence).not.toHaveBeenCalled();
 });

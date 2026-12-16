@@ -44,6 +44,10 @@ on:
       #    payment-reconcile-task.js 가 뒤늦게 추가된 자리와 같은 형태의 구멍이다.
       - "worker/index.js"
       - "worker/lib/content-unlocks.js"
+      # 구매 기록으로 문구 판을 고른다 — 규칙만 고친 커밋도 게이트를 깨운다(2026-12-16).
+      - "lib/consultation/reading-edition.mjs"
+      - "worker/lib/reading-edition*.js"
+      - "worker/routes/reading-edition.js"
       - "worker/lib/profile-limits.js"
       # 🔴 같은 구멍이 둘 더 있었다(2026-08-24 실측). verify:app-store-pricing 과 신규
       #    verify:pass-tier-policy 가 app-store-pricing.js 를 import 해 이용권 SKU 의 coinLimit 이
