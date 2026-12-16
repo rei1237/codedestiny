@@ -37,6 +37,7 @@ function pillarRows(pillars = {}) {
 
 /**
  * 프롬프트에 싣는 명식 풀이 근거. 이미 계산된 네 기둥·대운·올해만 받고 새 달력 계산은 하지 않는다.
+ * 겉에 드러난 십성의 성향은 센 것부터 모두 싣는다. 앞 판이 [사주 성향 해석 근거]로 싣던 줄이 새 판에서 줄지 않게 한다.
  * @param {{ pillars: object, authority?: object|null, majorLuck?: object|null, readingYear?: number, yearCount?: number }} input
  *   authority 는 기록에 고정한 승인 판정(sajuAuthority). 없으면 같은 기둥으로 같은 판정을 조회한다.
  * @returns {{ lines: string[], helps: string[], current: object|null, year: number }}
@@ -55,7 +56,7 @@ export function buildSignatureFacts({ pillars, authority = null, majorLuck = nul
       majorStructures: { gyeokguk: analysis.gyeokgukAnalysis, yongshin: analysis.yongshinAnalysis },
     },
     sajuResult: { engineContext: { quantumMyeongli: { daewun, currentAge: Number(majorLuck?.currentAgeKoreanStyle) || 0 } } },
-    readingYear, yearCount,
+    readingYear, yearCount, everyTrait: true,
   });
   return { lines, helps, current, year };
 }

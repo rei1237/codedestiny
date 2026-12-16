@@ -10,6 +10,7 @@ import { __newYearAiTestUtils as newYear } from '../../worker/routes/new-year-ai
 import { buildSignatureFacts, createSignatureFinisher, signatureCounselOn } from '../../worker/lib/signature-counsel.js';
 import { SAJU_AUTHORITY_PROMPT_RULES, SAJU_COUNSEL_WORDING, approvedSajuLabels, lifeBookPillars, sajuAuthorityPromptRules } from '../../worker/lib/saju-authority-consumer.js';
 import { calculateLifeBookAiSaju } from '../../worker/lib/life-book-ai-saju.js';
+import { sajuTemperamentPromptLines } from '../../worker/lib/saju-temperament.js';
 
 const products = JSON.parse(readFileSync('config/consultation-voice-manifest.json', 'utf8')).products;
 const entryOf = (path) => Object.values(products).find((entry) => entry.samples?.some((row) => row.path === path));
@@ -44,6 +45,22 @@ test('unknown hour names no hour pillar, and the rollback switch only affects th
   assert.doesNotMatch(facts.lines.join('\n'), /시주|미상/);
   assert.equal(signatureCounselOn({}), true);
   assert.equal(signatureCounselOn({ SIGNATURE_COUNSEL_ENABLED: 'false' }), false);
+});
+
+// 승인 판정이 켜진 새 주문에서 성향 줄이 빠지는 것을 옛 테스트가 놓쳤다(2026-12-17). 네 상품의 첫 장을 실제 지시문으로 본다.
+test('with the approved judgment on, the first chapter of all four products carries every trait line the older plans carried', () => {
+  const traits = (text) => [...text.matchAll(/^- (\S{2})의 성향\(/gmu)].map((match) => match[1]);
+  for (const birth of [SIGNATURE_MOCK_BIRTH, { ...SIGNATURE_MOCK_BIRTH, birthTime: '', birthTimeUnknown: true }, { ...SIGNATURE_MOCK_BIRTH, birthDate: '1990-05-15', birthTime: '10:30' }]) {
+    const saju = calculateLifeBookAiSaju(birth, { year: 2026 });
+    const pillars = { year: saju.yearPillar, month: saju.monthPillar, day: saju.dayPillar, ...(birth.birthTimeUnknown ? {} : { hour: saju.hourPillar }) };
+    const older = sajuTemperamentPromptLines({ pillars }).flatMap((line) => /^(\S{2})\[[^\]]+\]: 욕구=/u.exec(line)?.[1] || []);
+    const now = traits(buildSignatureFacts({ pillars }).lines.join('\n'));
+    assert.ok(older.length > 0);
+    for (const god of older) assert.ok(now.includes(god), `${god} is missing from ${now.join('·')}`);
+  }
+  const expected = traits(buildSignatureFacts({ pillars: lifeBookPillars(calculateLifeBookAiSaju(SIGNATURE_MOCK_BIRTH, { year: 2026 })) }).lines.join('\n'));
+  for (const prompt of [rehearseLifeBook().prompts['chapter-1'], rehearseLifeBook('lifeFortune').prompts['chapter-1-a'], rehearseLoveSecret().prompts.nature]) assert.deepEqual(traits(prompt).slice(0, expected.length), expected);
+  assert.ok(traits(rehearseNewYear().prompts.nature).length > 1);
 });
 
 test('finisher is deterministic and keeps the speech level of each master', () => {

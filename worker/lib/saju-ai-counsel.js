@@ -89,9 +89,10 @@ function luckRelations(row, natal) {
 
 /**
  * 프롬프트에 싣는 명식 풀이 근거. readingYear 는 기록에 고정한 상담 연도, yearCount 는 세운을 몇 해 싣는지다.
+ * everyTrait 은 겉에 드러난 십성의 성향을 모두 싣는다(대표 상담). 사주 전문가 상담은 기본값(앞자리 셋까지)을 쓴다.
  * @returns {{ lines: string[], luckRows: object[], year: number, current: object|null, helps: string[] }}
  */
-export function buildSajuCounselFacts({ factSnapshot = {}, sajuResult = {}, readingYear = 0, yearCount = 2 } = {}) {
+export function buildSajuCounselFacts({ factSnapshot = {}, sajuResult = {}, readingYear = 0, yearCount = 2, everyTrait = false } = {}) {
   const pillars = factSnapshot.pillars || {};
   const rows = Object.entries(POSITION_KO).map(([position, label]) => ({ position, label, stem: pillars[position]?.stem || '', branch: pillars[position]?.branch || '' }))
     .filter((row) => STEMS.includes(row.stem || '-') && BRANCHES.includes(row.branch || '-'));
@@ -128,7 +129,8 @@ export function buildSajuCounselFacts({ factSnapshot = {}, sajuResult = {}, read
   const ranked = [...(profile?.tenGods || [])].filter((item) => item.facts.visible)
     .sort((a, b) => b.facts.visible - a.facts.visible || Number(b.facts.monthMain) - Number(a.facts.monthMain));
   // 겉에 두 번 이상 있거나 태어난 달의 자리를 쥔 십성이 이 사람의 앞자리 성향이다. 셋까지만 싣는다.
-  for (const item of ranked.filter((row, index) => index === 0 || row.facts.visible > 1 || row.facts.monthMain).slice(0, 3)) {
+  const leading = ranked.filter((row, index) => index === 0 || row.facts.visible > 1 || row.facts.monthMain).slice(0, 3);
+  for (const item of everyTrait ? ranked : leading) {
     const t = item.interpretation;
     lines.push(`- ${item.god}의 성향(${item.facts.visible}자리${item.facts.monthMain ? ', 태어난 달의 주인' : ''}): ${t.desire}. ${t.choice}. 힘은 ${t.strength}. 지나치면 ${t.shadow}. 도움이 되는 일: ${t.action}`);
   }
