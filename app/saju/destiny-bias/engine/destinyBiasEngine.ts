@@ -48,6 +48,7 @@ export type DestinyBiasAnalyzeResult = {
   userEnergyType: string;
   biasEnergyType: string;
   auraType: string;
+  auraReason: string;
   auraMaterial: string;
   destinyGrade: string;
   gradeTitle: string;
@@ -187,12 +188,17 @@ export function analyzeDestinyBias(input: DestinyBiasAnalyzeInput): DestinyBiasA
   const biasEnergyType = `${reading.chemistryType} · ${reading.sajuSignals.fiveElementBalance || "오행균형"}`;
 
   const gradeMeta = getDestinyGrade(reading.scores.total);
-  const auraMeta = getAuraTheme(`${userName}:${biasName}:${biasEnergyType}`, reading.scores.total);
+  const metaFacts = {
+    ...reading.metaSignals,
+    tenGod: reading.sajuSignals.tenGodRelation || "비견",
+    scores: reading.scores,
+  };
+  const auraMeta = getAuraTheme(metaFacts);
   const pairingAlias = getPairingAlias(userName, biasName, reading.scores.total);
-  const fansignMessage = sanitizeFavoriteDestinyText(getFansignMessage(`${userName}:${biasName}:${input.relationMood}`, reading.scores.total));
+  const fansignMessage = sanitizeFavoriteDestinyText(getFansignMessage(metaFacts));
   const stageAuraComment = getStageAuraComment(reading.scores.total, auraMeta.auraType);
   const cheerPoint = sanitizeFavoriteDestinyText(getCheerPoint(reading.scores.total, input.relationMood));
-  const moodKeywords = getMoodKeywords(`${userName}:${biasName}:${input.biasMood}:${input.relationMood}`, 3);
+  const moodKeywords = getMoodKeywords(metaFacts, 3);
   const matchingTags = [...moodKeywords, ...reading.imageCard.keywords].slice(0, 6);
   const linkedArtist = normalizeName(input.linkedArtistName || "", `${biasName} Stage Line`);
   const stageChemistryKeywords = [
@@ -264,6 +270,7 @@ export function analyzeDestinyBias(input: DestinyBiasAnalyzeInput): DestinyBiasA
     userEnergyType,
     biasEnergyType,
     auraType: auraMeta.auraType,
+    auraReason: auraMeta.auraReason,
     auraMaterial: auraMeta.auraMaterial,
     destinyGrade: gradeMeta.destinyGrade,
     gradeTitle: gradeMeta.gradeTitle,
