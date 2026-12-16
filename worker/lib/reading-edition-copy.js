@@ -37,6 +37,7 @@ function soft({ stem, kind }) {
   if (last === "하") return `${head}해`;
   if (last === "르" && head) return `${head.slice(0, -1)}${withJong(head.at(-1), RIEUL)}${[0, 8].includes(VOWEL(head.at(-1))) ? "라" : "러"}`;
   if (vowel === 20) return `${head}${withVowel(last, 6)}`; // ㅣ → ㅕ
+  if (vowel === 16 || vowel === 19) return `${stem}어`; // 바뀌어·띄어
   if (vowel === 11) return `${head}${withVowel(last, 10)}`; // ㅚ → ㅙ
   if (vowel === 8) return `${head}${withVowel(last, 9)}`; // ㅗ → ㅘ
   if (vowel === 13) return `${head}${withVowel(last, 14)}`; // ㅜ → ㅝ
