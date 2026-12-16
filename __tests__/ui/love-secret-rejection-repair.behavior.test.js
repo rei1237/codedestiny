@@ -18,7 +18,7 @@ async function harness({ savedGroups, attempts = {}, generate, perspective = '',
   const prompt = await import('../../worker/lib/love-secret-ai-prompt.js');
   const groups = ['a', 'b', 'c', 'd', 'e', 'f'].map(key => ({ key, ...(perspective && { perspective }) }));
   const calls = []; const checkpoints = []; const reserved = []; const logs = [];
-  const ctx = vm.createContext({ Date, Promise, Map, Set, Number, Object, Array, String,
+  const ctx = vm.createContext({ ...require('../../worker/lib/love-secret-counsel.js'), ...require('../../worker/lib/signature-counsel.js'), Date, Promise, Map, Set, Number, Object, Array, String,
     LOVE_SECRET_AI_GROUPS: groups, LOVE_SECRET_AI_GROUP_TIMEOUT_MS: 54000, LOVE_SECRET_AI_REPAIR_TIMEOUT_MS: 24000,
     LOVE_SECRET_AI_LLM_DEADLINE_MS: 86000, LOVE_SECRET_AI_REPAIR_MIN_REMAINING_MS: 22000,
     LOVE_SECRET_AI_MIN_USABLE_GROUPS: 6, LOVE_SECRET_AI_MIN_TOTAL_BODY_CHARS: 16000,
@@ -174,7 +174,7 @@ test('수리 한도를 다 썼는데 금지·위험 표현이 남아 있으면 �
 
 test('마지막 시도는 토큰 상한에서 끊긴 응답도 버리지 않고 살릴 수 있는 만큼 파싱한다', async () => {
   const parses = [];
-  const ctx = vm.createContext({ Date, Promise, Math, Number, String, Array, setTimeout,
+  const ctx = vm.createContext({ ...require('../../worker/lib/love-secret-counsel.js'), ...require('../../worker/lib/signature-counsel.js'), Date, Promise, Math, Number, String, Array, setTimeout,
     LOVE_SECRET_AI_V2_GROUP_MAX_OUTPUT_TOKENS: 12000, LOVE_SECRET_AI_GROUP_MAX_OUTPUT_TOKENS: 10000, LOVE_SECRET_AI_GROUP_MIN_CHARS: 4000,
     LOVE_SPEAKER_BY_GROUP: {}, resolveExpertPersona: async () => null, appendAnswerVoice: value => value,
     buildLoveSecretGroupPrompt: () => 'prompt', buildLoveSecretGroupSystemPrompt: () => 'system', buildLoveSecretGroupResponseSchema: () => ({}),

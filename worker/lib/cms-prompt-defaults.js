@@ -57,6 +57,12 @@ const SYSTEM_PROMPT_SOURCES = [
     load: async () => (await import("./love-secret-ai-prompt.js")).LOVE_SECRET_AI_SYSTEM_PROMPT,
   },
   {
+    key: "love-secret-counsel",
+    label: "연애 비책 (새 상담)",
+    service: "연애",
+    load: async () => (await import("./love-secret-counsel.js")).LOVE_SECRET_COUNSEL_SYSTEM_PROMPT,
+  },
+  {
     key: "sukuyo-compatibility",
     label: "숙요 궁합 AI 상담",
     service: "숙요",

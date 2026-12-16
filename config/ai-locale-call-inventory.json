@@ -853,27 +853,27 @@
     "file": "worker/routes/fortune.js",
     "matches": [
       {
-        "line": 101,
+        "line": 106,
         "kind": "import-or-injected-call",
         "symbol": "../../lib/gemini-input-token-limit.mjs"
       },
       {
-        "line": 129,
+        "line": 134,
         "kind": "import-or-injected-call",
         "symbol": "../lib/gemini.js"
       },
       {
-        "line": 834,
+        "line": 892,
         "kind": "call",
         "symbol": "callGeminiText"
       },
       {
-        "line": 5786,
+        "line": 5860,
         "kind": "call",
         "symbol": "callGeminiText"
       },
       {
-        "line": 5811,
+        "line": 5885,
         "kind": "call",
         "symbol": "callGeminiText"
       }
@@ -948,7 +948,7 @@
         "symbol": "../lib/gemini.js"
       },
       {
-        "line": 1823,
+        "line": 1847,
         "kind": "call",
         "symbol": "callGeminiText"
       }
@@ -968,12 +968,12 @@
         "symbol": "../lib/structured-consultation.js"
       },
       {
-        "line": 846,
+        "line": 848,
         "kind": "call",
         "symbol": "callGeminiJsonWithRetry"
       },
       {
-        "line": 1194,
+        "line": 1205,
         "kind": "call",
         "symbol": "callGeminiText"
       }

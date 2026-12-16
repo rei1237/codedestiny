@@ -37,6 +37,9 @@ import { readDevPreviewState, buildDevPreviewResponse } from "@/lib/dev-preview/
 import { buildLoveSecretPreviewPayload } from "@/lib/dev-preview/fixtures/love-secret";
 import theme from "../love-secret-theme.module.css";
 import styles from "./LoveSecretAiResultClient.module.css";
+import ActionPlanBlock from "@/components/fortune/ActionPlanBlock";
+import { actionPlanLabels } from "@/lib/consultation/action-plan-labels";
+import { normalizeActionPlan } from "@/lib/consultation/action-plan.mjs";
 import LoveSecretChecklist, { type ActionSecret } from "./LoveSecretChecklist";
 import PremiumResultShare from "@/components/fortune/PremiumResultShare";
 import { groupLoveSections, loveChapterKicker, resolveLoveSpeaker, splitLoveSecretAnswerByTitles, LOVE_SECRET_SECTION_TITLES_V1, type LoveCardVariant, type LoveSectionGroup, type LoveSpeaker } from "./love-secret-sections";
@@ -697,6 +700,8 @@ type Consultation = {
     finalMessage?: string;
     actionSecrets?: string[];
     sevenDayGuide?: string[];
+    /** 3판부터 저장되는 7일 실천표({period, action, why}[]). */
+    actionPlan?: unknown;
     thirtyDayFlow?: string;
     monthlyHighlights?: { best?: string[]; caution?: string[] };
     luckyDates?: Array<{ date?: string; ganji?: string; why?: string }>;
@@ -1131,7 +1136,7 @@ export default function LoveSecretAiResultClient({ paymentSurface }: { paymentSu
           coverPortraits: loveCoverPortraits(names),
           date: new Date().toISOString().slice(0, 10),
           fileName,
-          chapters: buildLoveSecretPdfChapters(consultation, names),
+          chapters: buildLoveSecretPdfChapters(consultation, names, locale),
           summary: buildLoveReportSummary(consultation, locale),
           appendix: buildLoveSajuAppendix(consultation, locale),
         });
@@ -1404,6 +1409,7 @@ function LoveSecretResultPageContent({
 
   const timing = <LoveReportTiming source={consultation} locale={locale} />;
   const reading = consultation.reading;
+  const practiceRows = normalizeActionPlan({ actionPlan: reading?.actionPlan }).actionPlan;
   const secrets = (reading?.actionSecrets || []).map(parseActionSecret).filter((item) => item.action);
 
   return (
@@ -1504,12 +1510,16 @@ function LoveSecretResultPageContent({
         {flowGroups.filter((group) => group.spec.id !== "summary" && group.spec.id !== "letter").map((group) => (
           <LoveSecretGroupCard key={group.spec.id} group={group} expandForExport={expandForExport} chapterNumberOf={chapterNumberOf}>
             {group.spec.id === "practice" && (secrets.length > 0 || (reading?.sevenDayGuide || []).length > 0) ? (
-              <LoveSecretChecklist
-                secrets={secrets}
-                sevenDayGuide={(reading?.sevenDayGuide || []).map(toText).filter(Boolean)}
-                consultationKey={consultationKey}
-                forceExpanded={expandForExport}
-              />
+              <>
+                {/* 새 판은 7일 실천을 표로 그린다. 체크리스트는 비책만 맡아 같은 줄이 두 번 나오지 않게 한다. */}
+                {practiceRows.length > 0 && <ActionPlanBlock data={{ actionPlan: practiceRows }} labels={actionPlanLabels(locale)} />}
+                <LoveSecretChecklist
+                  secrets={secrets}
+                  sevenDayGuide={practiceRows.length ? [] : (reading?.sevenDayGuide || []).map(toText).filter(Boolean)}
+                  consultationKey={consultationKey}
+                  forceExpanded={expandForExport}
+                />
+              </>
             ) : null}
             {group.spec.id === "timing" ? timing : null}
           </LoveSecretGroupCard>
