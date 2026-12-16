@@ -34,4 +34,8 @@ test('셋째·다섯째·일곱째 타라에는 점수를 주지 않는다', asy
 test('점수마다 어느 별자리에서 나온 값인지 적는다', async () => {
   const page = await vedicKoota({ lon: 47, gender: 'F' }, { lon: 231, gender: 'M' });
   for (const row of page.breakdown) assert.match(row.why, / — .{10,}/u, row.n);
+  // 신랑·신부 자리를 바꿔 계산해도 화면 제목과 같은 차례(나 ↔ 상대)로 적는다.
+  const yoni = async (mine, other) => (await vedicKoota({ lon: 47, gender: mine }, { lon: 231, gender: other })).breakdown.find((row) => row.key === 'yoni').why;
+  assert.match(await yoni('F', 'M'), /^뱀 ↔ 사슴 — /u);
+  assert.match(await yoni('M', 'F'), /^뱀 ↔ 사슴 — /u);
 });
