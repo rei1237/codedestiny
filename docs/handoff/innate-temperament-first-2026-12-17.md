@@ -153,7 +153,7 @@ next: "1-1 멈춘 작업 3건을 main에 반영 (A 2.4-2 대표 4종, B 2.4-6c �
 7. **무거운 검사는 한 번에 하나.** `check:fast`·`check:pre-push`·전체 테스트를 동시에 돌리면 헛실패가 난다. `mkdir D:/Development/Temp/claude/s/632997661524/scratchpad/gate.lock`이 성공했을 때만 돌리고, 끝나면 그 폴더를 지운다. 이미 있으면 기다린다. 45분 넘게 남아 있으면 지우지 말고 보고한다.
 8. **push.** 잠금을 잡은 채로 origin/main을 머지 → `npm run check:fast -- --base=origin/main` → `npm run check:pre-push` → `git push origin HEAD:main`(단독 명령) 순서로 한다. 커밋은 상품별로 나누고 끝에 `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`를 붙인다. push 전에 main의 마지막 CI가 빨갛지 않은지 한 번 본다.
 9. **화면이 바뀌면** 360·390px 실제 화면을 캡처해 visual-checker로 본다. 공개 화면이면 제목·설명·본문·내부 링크·sitemap 영향도 확인한다.
-10. **결과 기록.** `docs/handoff/innate-temperament-2026-12-17/results/<단계>.md`에 바꾼 파일, 판 고정 방식, 실행한 명령과 결과, 남은 위험을 적고 함께 커밋한다. 이 문서의 체크박스는 메인 세션이 고친다(동시 편집 충돌 방지).
+10. **결과 기록.** `docs/handoff/innate-temperament-2026-12-17/results/<단계>.md`에 바꾼 파일, 판 고정 방식, 실행한 명령과 결과, 남은 위험을 적고 함께 커밋한다. 맨 위에 머리말 세 줄(`status: done`, `updated: YYYY-MM-DD`, `next: "…"`)이 없으면 CI의 `verify:handoff-contract`가 빨개진다(2026-12-17 11a5e31a61에서 실제로 났다). 이 문서의 체크박스는 메인 세션이 고친다(동시 편집 충돌 방지).
 11. **운영 배포는 하지 않는다.** 메인 세션만 한다.
 
 ## 배포 절차 (메인 세션)
