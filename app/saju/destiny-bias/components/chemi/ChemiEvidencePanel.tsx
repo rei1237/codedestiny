@@ -70,7 +70,7 @@ export default function ChemiEvidencePanel({ result, aura }: Props) {
         </ul>
         {aura?.reason ? (
           <p className={styles.helpText}>
-            카드의 오라 ‘{aura.name}’{josa(aura.name, "은는").slice(-1)} {result.partner.displayName}의 {aura.reason}에서 왔어요.{aura.keywords?.length ? ` 무드 ${aura.keywords.join("·")}은 두 사람의 지지 신호와 높은 지표 순서예요.` : ""}
+            카드의 오라 ‘{aura.name}’{josa(aura.name, "은는").slice(-1)} {result.partner.displayName}의 {aura.reason}에서 왔어요.{aura.keywords?.length ? ` 무드 ${josa(aura.keywords.join("·"), "은는")} 두 사람의 지지(地支) 신호를 먼저 보고, 그다음 점수가 높은 지표 순서로 골랐어요.` : ""}
           </p>
         ) : null}
         <p className={styles.versionLine}>
