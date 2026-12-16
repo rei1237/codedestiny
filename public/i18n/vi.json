@@ -2645,9 +2645,9 @@
       "yearText2": "Kế hoạch theo lĩnh vực",
       "yearText3": "Kế hoạch mười hai tháng",
       "yearText4": "Nhịp sinh hoạt và điều hòa",
-      "yearText5": "Câu hỏi và tính khí bẩm sinh",
+      "yearText5": "Tính khí bẩm sinh và vị trí của bạn năm nay",
       "yearText6": "Tổng quan năm nay",
-      "yearText7": "Tài chính và công việc",
+      "yearText7": "Tài chính và thu nhập",
       "yearText8": "Tình yêu và các mối quan hệ",
       "yearText9": "Diễn biến từ tháng 1 đến tháng 12",
       "yearText22": "Sức khỏe và cân bằng",
@@ -2796,7 +2796,8 @@
       "media": "Truyện tranh · Tiểu thuyết · Âm nhạc",
       "askYeongnyangi": "One question to explore in depth? Ask Yeongnyangi",
       "warningText39": "Dòng chảy mười năm",
-      "warningText40": "Đại vận, đại hạn, những năm cần thận trọng và cục diện năm nay"
+      "warningText40": "Đại vận, đại hạn, những năm cần thận trọng và cục diện năm nay",
+      "yearText23": "Công việc và sự nghiệp"
     },
     "neoEducation": {
       "alt": "Neo trong hình dạng con người mở sách trong thư viện đầy ánh sao",

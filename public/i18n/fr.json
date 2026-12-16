@@ -2645,9 +2645,9 @@
       "yearText2": "Plans par domaine",
       "yearText3": "Plan sur douze mois",
       "yearText4": "Rythmes corporels et équilibre",
-      "yearText5": "Votre question et votre tempérament",
+      "yearText5": "Votre tempérament inné et votre place cette année",
       "yearText6": "Tendances de l’année",
-      "yearText7": "Argent et travail",
+      "yearText7": "Argent et revenus",
       "yearText8": "Amour et relations",
       "yearText9": "De janvier à décembre",
       "yearText22": "Bien-être et équilibre",
@@ -2796,7 +2796,8 @@
       "media": "Webtoons · Romans · Musique",
       "askYeongnyangi": "One question to explore in depth? Ask Yeongnyangi",
       "warningText39": "Vos dix années",
-      "warningText40": "Cycles de dix ans, années à surveiller et tableau de l’année"
+      "warningText40": "Cycles de dix ans, années à surveiller et tableau de l’année",
+      "yearText23": "Travail et carrière"
     },
     "neoEducation": {
       "alt": "Néo sous forme humaine ouvre un livre dans une bibliothèque étoilée",

@@ -2645,9 +2645,9 @@
       "yearText2": "分野別の作戦",
       "yearText3": "12か月の作戦表",
       "yearText4": "体のリズムと開運",
-      "yearText5": "質問と生まれ持った性向",
+      "yearText5": "生まれ持った気質と今年の立ち位置",
       "yearText6": "今年の総合運",
-      "yearText7": "お金と仕事",
+      "yearText7": "財運と収入",
       "yearText8": "恋愛と対人関係",
       "yearText9": "1月から12月の流れ",
       "yearText22": "健康と開運法",
@@ -2796,7 +2796,8 @@
       "media": "ウェブトゥーン・小説・音楽",
       "askYeongnyangi": "質問ひとつを深く聞きたいならヨンニャンイへ",
       "warningText39": "10年の流れ",
-      "warningText40": "大運と大限、気をつける年と今年の情勢"
+      "warningText40": "大運と大限、気をつける年と今年の情勢",
+      "yearText23": "仕事とキャリア"
     },
     "neoEducation": {
       "alt": "星明かりの図書館で本を開く人間姿のネオ",

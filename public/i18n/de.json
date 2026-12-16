@@ -2645,9 +2645,9 @@
       "yearText2": "Pläne nach Thema",
       "yearText3": "Zwölfmonatsplan",
       "yearText4": "Körperrhythmus und Ausgleich",
-      "yearText5": "Deine Frage und Veranlagung",
+      "yearText5": "Deine Veranlagung und dein Platz in diesem Jahr",
       "yearText6": "Jahresausblick",
-      "yearText7": "Geld und Beruf",
+      "yearText7": "Geld und Einkommen",
       "yearText8": "Liebe und Beziehungen",
       "yearText9": "Januar bis Dezember",
       "yearText22": "Wohlbefinden und Ausgleich",
@@ -2796,7 +2796,8 @@
       "media": "Webtoons · Romane · Musik",
       "askYeongnyangi": "One question to explore in depth? Ask Yeongnyangi",
       "warningText39": "Deine zehn Jahre",
-      "warningText40": "Zehnjahreszyklen, Jahre zur Vorsicht und der Blick auf dieses Jahr"
+      "warningText40": "Zehnjahreszyklen, Jahre zur Vorsicht und der Blick auf dieses Jahr",
+      "yearText23": "Beruf und Karriere"
     },
     "neoEducation": {
       "alt": "Neo in menschlicher Gestalt öffnet ein Buch in einer sternenhellen Bibliothek",
