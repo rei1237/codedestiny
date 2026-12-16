@@ -1,8 +1,5 @@
 // 2판 문구 — 사주 카드(무성). 형식은 reading-edition-copy.js 머리말 참고.
-const READING = Object.freeze({ 甲: "갑", 乙: "을", 丙: "병", 丁: "정", 戊: "무", 己: "기", 庚: "경", 辛: "신", 壬: "임", 癸: "계", 子: "자", 丑: "축", 寅: "인", 卯: "묘", 辰: "진", 巳: "사", 午: "오", 未: "미", 申: "신", 酉: "유", 戌: "술", 亥: "해" });
-const closed = (word) => { const last = READING[word.at(-1)] || word.at(-1); return (last.charCodeAt(0) - 0xac00) % 28 > 0; };
-/** 받침에 맞는 조사를 붙인다. 천간·지지 한자는 읽는 소리로 판단한다. */
-const josa = (word, withJong, without) => `${word}${closed(word) ? withJong : without}`;
+import { closed, josa } from "./reading-edition-josa.js";
 
 const QUANTUM = {
   replace: [

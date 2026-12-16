@@ -8,7 +8,7 @@
     {"id":"canon-tarot","status":"enforced","narrator":"연이","temperamentFirst":false,"tarot":true,"helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/canon-tarot.json"}]}
   ],
   "products": {
-    "animal-destiny-unlock": {"status":"pending","round":"2.4-6"},
+    "animal-destiny-unlock": {"status":"enforced","narrator":"연이","temperamentFirst":false,"helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/static-animal-destiny.json"}]},
     "animal-totem-basic": {"status":"pending","round":"2.4-5"},
     "animal-totem-deep": {"status":"pending","round":"2.4-5"},
     "astro_basic_deep_pack": {"status":"excluded","reason":"registry-only — 결과를 만드는 전달 경로가 없는 별칭·묶음 키"},
@@ -116,7 +116,7 @@
     "stonehenge-runes-yearly": {"status":"enforced","narrator":"윤달","temperamentFirst":false,"helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/static-rune-yearly.json"}]},
     "stonehengeRunes": {"status":"excluded","reason":"registry-only — 결과를 만드는 전달 경로가 없는 별칭·묶음 키"},
     "sukuyo-compatibility-ai": {"status":"pending","round":"2.4-3"},
-    "sukuyo-extreme-t-relationship": {"status":"pending","round":"2.4-6"},
+    "sukuyo-extreme-t-relationship": {"status":"enforced","narrator":"서한비","temperamentFirst":false,"helpAfterWeakness":false,"samples":[{"type":"fixture","path":"lib/consultation/samples/static-sukuyo-extreme-t.json"}]},
     "sukuyo-monthly-fortune": {"status":"excluded","reason":"registry-only — 결과를 만드는 전달 경로가 없는 별칭·묶음 키"},
     "sukuyo-nature-deep-dive": {"status":"pending","round":"2.4-6"},
     "sukuyo-past-life-reading": {"status":"pending","round":"2.4-6"},
@@ -179,10 +179,10 @@
     "ziwei-island-deep-report": {"status":"excluded","reason":"과거 상품 — 신규 판매 없음, 저장 원본 재열람만 유지"},
     "ziwei-island-palace-consult": {"status":"excluded","reason":"과거 상품 — 신규 판매 없음, 저장 원본 재열람만 유지"},
     "ziwei_ai_prompt_generator": {"status":"pending","round":"2.4-5"},
-    "ziwei_decade_luck": {"status":"pending","round":"2.4-6"},
+    "ziwei_decade_luck": {"status":"enforced","narrator":"무성","temperamentFirst":false,"helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/static-ziwei-decade.json"}]},
     "ziwei_life_yearly_flow": {"status":"pending","round":"2.4-6"},
-    "ziwei_love_deep": {"status":"pending","round":"2.4-6"},
-    "ziwei_symbolic_layer": {"status":"pending","round":"2.4-6"},
-    "ziwei_twelve_palaces": {"status":"pending","round":"2.4-6"}
+    "ziwei_love_deep": {"status":"enforced","narrator":"무성","temperamentFirst":false,"helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/static-ziwei-love-deep.json"}]},
+    "ziwei_symbolic_layer": {"status":"enforced","narrator":"무성","temperamentFirst":false,"helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/static-ziwei-symbolic.json"}]},
+    "ziwei_twelve_palaces": {"status":"enforced","narrator":"무성","temperamentFirst":false,"helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/static-ziwei-twelve-palaces.json"}]}
   }
 }

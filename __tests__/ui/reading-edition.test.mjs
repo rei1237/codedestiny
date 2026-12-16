@@ -68,3 +68,10 @@ test('the second edition changes words only: markup, styles and cells survive', 
   assert.deepEqual(applyReadingCopy('x', { a: ['보완 후보'], n: 3, id: '보완 후보' }, { ...rules, skip: ['id'] }), { a: ['채워 줄 기운'], n: 3, id: '보완 후보' });
   assert.equal(applyReadingCopy('no-such-product', html), html);
 });
+
+test('a repeated line takes the next wording, and a new screen starts counting again', () => {
+  const rules = { again: { '오늘은 물가를 걸으며 마음을 가라앉히세요.': ['이번에는 숲길을 걸으며 숨을 고르세요.'] }, fresh: /새 화면/, apart: ['list'] };
+  const line = '<p>오늘은 물가를 걸으며 마음을 가라앉히세요.</p>';
+  assert.equal(applyReadingCopy('x', line + line + '<h3>새 화면</h3>' + line, rules), line + '<p>이번에는 숲길을 걸으며 숨을 고르세요.</p><h3>새 화면</h3>' + line);
+  assert.deepEqual(applyReadingCopy('x', { a: line, list: [line] }, rules), { a: line, list: [line] });
+});

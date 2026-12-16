@@ -3,5 +3,6 @@
 // 🔴 점수가 해시·난수에서 나오는 상품(sukyo_yearly_fortune_unlock, sukuyo-past-life-reading, sukuyo-relationship-encyclopedia,
 //    sukuyo-nature-deep-dive, rpt_energyCoordCard)은 넣지 않는다. 근거가 없는 점수에 확신하는 문장을 입히게 된다.
 import { SAJU_COPY } from "./reading-edition-rules-saju.js";
+import { PALACE_COPY } from "./reading-edition-rules-palace.js";
 
-export const EDITION_COPY = Object.freeze({ ...SAJU_COPY });
+export const EDITION_COPY = Object.freeze({ ...SAJU_COPY, ...PALACE_COPY });

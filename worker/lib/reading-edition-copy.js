@@ -73,13 +73,15 @@ function createRewriter(rules) {
   const turns = new Map();
   // 같은 말이 다시 나올 자리에 쓸 다른 문장(again)을 차례로 꺼낸다.
   const vary = (sentence) => {
-    const other = rules.again?.[sentence.trim().replaceAll("&quot;", '"')];
+    const key = sentence.trim().replaceAll("&quot;", '"');
+    const other = rules.again?.[key] && [rules.again[key]].flat();
     if (!other) return sentence;
-    const turn = turns.get(other) || 0; turns.set(other, turn + 1);
+    const turn = turns.get(key) || 0; turns.set(key, turn + 1);
     return turn ? sentence.replace(sentence.trim(), () => other[(turn - 1) % other.length]) : sentence;
   };
   return (raw) => {
     if (!/[가-힣]/.test(raw)) return raw;
+    if (rules.fresh?.test(raw)) { seen.clear(); turns.clear(); }
     let text = raw;
     for (const [from, to] of rules.replace || []) text = text.replaceAll(from, to);
     const parts = splitSentences(text);
@@ -118,8 +120,8 @@ export const hasReadingCopy = (featureKey) => Object.hasOwn(EDITION_COPY, String
 /**
  * @param {string} featureKey
  * @param {any} value 결과 HTML, 글 목록, 또는 글이 든 객체
- * @param {{ replace?: [string|RegExp, string|((...args: string[]) => string)][], html?: [string|RegExp, string][], keep?: RegExp[], again?: Record<string, string[]>, repeats?: 'keep', skip?: string[] }} [rules]
- *   replace 글자 칸마다 · html 태그를 포함한 전체(서버 렌더 상품만) · keep 그대로 둘 문장(안전 문장) · again 다시 나올 때 쓸 다른 문장 · skip 건드리지 않을 객체 키
+ * @param {{ replace?: [string|RegExp, string|((...args: string[]) => string)][], html?: [string|RegExp, string][], keep?: RegExp[], again?: Record<string, string|string[]>, fresh?: RegExp, repeats?: 'keep', apart?: string[], skip?: string[] }} [rules]
+ *   replace 글자 칸마다 · html 태그를 포함한 전체(서버 렌더 상품만) · keep 그대로 둘 문장(안전 문장) · again 다시 나올 때 쓸 다른 문장 · fresh 이 글자 칸부터 새 화면으로 보고 반복 기억을 비운다 · apart 반복 기억을 따로 쓰는 객체 키(목록이 본문과 겹치는 칸) · skip 건드리지 않을 객체 키
  */
 export function applyReadingCopy(featureKey, value, rules = EDITION_COPY[featureKey]) {
   if (!rules) return value;
@@ -127,7 +129,7 @@ export function applyReadingCopy(featureKey, value, rules = EDITION_COPY[feature
     if (typeof node === "string") return rewriteHtml(node, rules, rewrite);
     if (Array.isArray(node)) return node.map((item) => walk(item, rewrite));
     if (!node || typeof node !== "object" || Object.getPrototypeOf(node) !== Object.prototype) return node;
-    return Object.fromEntries(Object.entries(node).map(([key, item]) => [key, rules.skip?.includes(key) ? item : walk(item, rewrite)]));
+    return Object.fromEntries(Object.entries(node).map(([key, item]) => [key, rules.skip?.includes(key) ? item : walk(item, rules.apart?.includes(key) ? createRewriter(rules) : rewrite)]));
   };
   if (typeof value?.html !== "string") return walk(value, createRewriter(rules));
   // 서버 렌더 묶음의 맨 위 칸(html·decadeHtml·css 등)은 화면의 다른 자리다. 같은 글이 두 칸에 실려도 한쪽을 비우지 않는다.
