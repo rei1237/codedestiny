@@ -5,5 +5,6 @@
 import { SAJU_COPY } from "./reading-edition-rules-saju.js";
 import { PALACE_COPY } from "./reading-edition-rules-palace.js";
 import { SKY_COPY } from "./reading-edition-rules-sky.js";
+import { WEB_COPY } from "./reading-edition-rules-web.js";
 
-export const EDITION_COPY = Object.freeze({ ...SAJU_COPY, ...PALACE_COPY, ...SKY_COPY });
+export const EDITION_COPY = Object.freeze({ ...SAJU_COPY, ...PALACE_COPY, ...SKY_COPY, ...WEB_COPY });
