@@ -40,7 +40,7 @@
   border-radius: 21px;
   pointer-events: none;
 }
-/* 제목 둘레에서 천천히 반짝이는 금빛 별 네 개(예화 sparkle 마스크 한 장에 네 겹). */
+/* 제목 둘레에 멈춰 있는 금빛 별 네 개(예화 sparkle 마스크 한 장에 네 겹). */
 .cdh-mv::after {
   content: "";
   position: absolute;
@@ -55,7 +55,6 @@
   pointer-events: none;
   -webkit-mask: var(--cd-yehwa-mask-sparkle) 6% 30% / 15px 15px no-repeat, var(--cd-yehwa-mask-sparkle) 94% 16% / 12px 12px no-repeat, var(--cd-yehwa-mask-sparkle) 86% 86% / 9px 9px no-repeat, var(--cd-yehwa-mask-sparkle) 15% 92% / 10px 10px no-repeat;
   mask: var(--cd-yehwa-mask-sparkle) 6% 30% / 15px 15px no-repeat, var(--cd-yehwa-mask-sparkle) 94% 16% / 12px 12px no-repeat, var(--cd-yehwa-mask-sparkle) 86% 86% / 9px 9px no-repeat, var(--cd-yehwa-mask-sparkle) 15% 92% / 10px 10px no-repeat;
-  animation: cdh-mv-twinkle 4.8s ease-in-out infinite;
 }
 
 .cdh-mv img { background-color: transparent; }
@@ -448,11 +447,9 @@
   .cdh-mv__play svg { width: 16px; height: 16px; }
 }
 
-@keyframes cdh-mv-twinkle { 0%, 100% { opacity: .3; } 50% { opacity: .8; } }
 @keyframes cdh-mv-breathe { 50% { transform: scale(.9); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .cdh-mv::after { animation: none; opacity: .6; }
   .cdh-mv__screen[data-state=loading] .cdh-mv__play { animation: none; }
   .cdh-mv__play,
   .cdh-mv__chapter,
