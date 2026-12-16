@@ -1,7 +1,11 @@
 /** @jest-environment node */
 import '../fixtures/free-fortune-campaign-clock.cjs';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { jest } from '@jest/globals';
 import { READING_EDITIONS } from '../../lib/consultation/reading-edition.mjs';
+import { readingCopy } from '../../worker/lib/reading-edition-copy.js';
+import { PEOPLE, SERVER_RENDERED, renderLegacyReading } from '../../scripts/lib/reading-edition-renders.mjs';
 import { makeFakePaymentDb } from '../fixtures/fake-payment-db.mjs';
 
 // 문구 판 핀을 결제 경로마다 확인한다. 기록은 실제 지급 함수가 쓰고, 판은 실제 조회 필터로 정한다.
@@ -9,7 +13,7 @@ import { makeFakePaymentDb } from '../fixtures/fake-payment-db.mjs';
 const USER = '6710f0000000000000000001';
 const START = Date.parse(READING_EDITIONS[0].startsAt);
 const birthIdentity = { entitlementProfileId: `birth:${'a'.repeat(64)}`, birthKey: 'a'.repeat(64), profileId: 'p1' };
-let models, stores, resolveReadingEdition, grantEntitlement, markUserFeatureUnlocked, passes;
+let models, stores, resolveReadingEdition, withReadingEdition, grantEntitlement, markUserFeatureUnlocked, passes;
 // 운영처럼 컬렉션을 나눈다. 한 배열에 섞으면 다른 컬렉션의 기록이 필터에 걸린다.
 const storeOf = (Model) => (stores[Model.modelName] ||= makeFakePaymentDb());
 const db = new Proxy({}, { get: (_target, op) => (Model, ...args) => storeOf(Model)[op](Model, ...args) });
@@ -18,7 +22,7 @@ beforeAll(async () => {
   const actual = await import('../../worker/lib/db.js');
   jest.unstable_mockModule('../../worker/lib/db.js', () => ({ ...actual, connectDb: async () => undefined }));
   models = await import('../../worker/lib/models.js');
-  ({ resolveReadingEdition } = await import('../../worker/lib/reading-edition.js'));
+  ({ resolveReadingEdition, withReadingEdition } = await import('../../worker/lib/reading-edition.js'));
   ({ grantEntitlement, markUserFeatureUnlocked } = await import('../../worker/payments/entitlements.js'));
   passes = await import('../../worker/payments/passes.js');
 });
@@ -78,6 +82,20 @@ test.each([
   await at(START, way, bought);
   expect(account().unlockedFeatures).toContain(bought);
   expect(await edition(reading)).toBe(2);
+});
+
+// 고정 해시(__tests__/fixtures/reading-edition-1.json)는 이 장치가 들어오기 전 운영 커밋 a22fe7ea8d 의 렌더러가 그린 글과 같다(2026-12-17 대조).
+const frozen = JSON.parse(readFileSync('__tests__/fixtures/reading-edition-1.json', 'utf8'));
+const sha = (text) => createHash('sha256').update(text).digest('hex').slice(0, 32);
+test.each(SERVER_RENDERED)('%s: an earlier buyer reopens the same words to the letter, a later buyer the new ones', async (featureKey) => {
+  const rendered = await Promise.all(PEOPLE.map((person) => renderLegacyReading(featureKey, person)));
+  const served = () => Promise.all(rendered.map(async (value) => sha(JSON.stringify(await withReadingEdition(new Request('https://example.test/x'), {}, featureKey, value, { auth: { userId: USER } })))));
+  await at(START - 1, 'card', featureKey);
+  expect(await served()).toEqual(frozen[featureKey]);
+  stores = { User: stores.User };
+  await at(START, 'card', featureKey);
+  if (readingCopy(featureKey)) expect(await served()).not.toEqual(frozen[featureKey]);
+  else expect(await served()).toEqual(frozen[featureKey]);
 });
 
 test('an account array without a dated purchase of the same key means an old buyer, even after another purchase', async () => {
