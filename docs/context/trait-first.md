@@ -1,6 +1,6 @@
 ---
 status: active
-updated: 2026-11-22
+updated: 2026-12-17
 ---
 
 # Trait-First(타고난 성향 우선) 운영 문서
@@ -41,6 +41,32 @@ updated: 2026-11-22
 | 마스터 인연의 서(ko 만) | 개인 `gate`, 궁합 `self`(나)·`other`(상대) | `codexSessionTraitLines` | `deliveryMeta.traitLines.self`·`.partner` |
 
 뒤의 세 상품은 시작할 때 만든 줄을 **글자 그대로 저장**하고 생성·재시도·재개가 그 줄만 읽는다. 줄이 없는 옛 기록은 지시문이 바뀌지 않는다. 스위치는 `NATAL_TRAIT_FACTS_V1`(소비처 id CSV, 코드 기본값)이고, 비우면 새 기록부터 빠진다. 이미 저장된 줄은 그 기록이 끝날 때까지 쓴다. 줄을 만들지 못하면 그 줄만 빠지고 상담은 나간다.
+
+## 2판: 여러 체계가 함께 쓰는 성향 프로필 (2026-12-17, 꺼짐)
+
+공용 틀은 [frame.js](../../worker/lib/trait-profile/frame.js), 사주는 [saju-profile.js](../../worker/lib/trait-profile/saju-profile.js)와 `kb/saju-*.js`다. 원고 검수표는 [trait-kb-review.md](trait-kb-review.md).
+
+**체계 하나를 더하는 법** (자미·서양·베다·숙요·타로)
+
+1. `kb/<체계>.js`에 원고를 쓴다. 한 칸은 장면, 오해, 속마음, 장점, 약점, 도움이다. 해요체로 쓰고 도움 문장은 "…세요"로 맺는다. 오해 문장에 보는 사람이 빠져 있으면 고객 문장에서 "다들"·"사람들은"이 붙는다.
+2. `<체계>-profile.js`에서 계산된 배치마다 `traitFact({ key, layer, label, evidence, weight, scene, misread, need, strength, weakness, help, topics, axes, place })`를 만들고 `assembleTraitProfile({ system, kbVersion, candidates, timeUnknown, dataQuality })`에 넘긴다. 고르기(최대 8개), 같은 자리에서 반대되는 말 빼기, 다른 자리의 반대를 "언제는 이렇고 언제는 저렇다"로 잇기는 틀이 한다.
+3. `weight`가 가장 큰 사실이 대표 성향이 된다. `evidence`에는 계산 근거를 전문 용어 그대로 적는다(프롬프트에만 들어간다). `axes`는 방향 꼬리표(`v` 말, `p` 속도, `s` 사람, `r` 기준, `b` 씀씀이에 +/-), `topics`의 첫 이름이 그 사실의 본업 주제다.
+4. 태어난 시각을 모르면 시각에 따라 달라지는 사실을 **후보에서 뺀다**. 틀은 이것을 대신해 주지 않는다. 사주는 가능한 12시주에 모두 남는 사실만 쓴다.
+5. 타로처럼 타고난 성격을 말할 수 없는 체계는 장면을 "지금 취하고 있는 태도"로 쓴다.
+
+**꺼내 쓰는 함수**
+
+| 하려는 일 | 함수 |
+|---|---|
+| 사주 프로필 만들기 | `sajuTraitProfileV2({ pillars, sajuAuthority, timeUnknown })` (index.js). 만들 수 없으면 null이고 상담은 그대로 나간다 |
+| 장마다 사실 나누기 | `assignTraitFacts(profile, [{ id, topic }])`. 첫 장은 대표와 둘째 사실, 뒤 장은 주제가 맞는 안 쓴 사실 하나. 다 쓰면 `role: 'none'` |
+| 프롬프트 줄 | `traitProfilePromptLines(profile, { facts, topicLine })` |
+| 고객 문장(정적 화면·보충 문단) | `traitChapterParagraphs(profile, assignment, { speech: 'haeyo' \| 'hae', turn })`. `turn`은 장 순서이고 이음말을 돌려 쓰게 한다. 해라체는 아직 없다 |
+| 생성된 글에 성향이 빠졌는지 | `findTraitInText(fact, text)`, 빠진 문단은 `missingTraitParagraphs(...)`. 채우는 데만 쓰고 결과를 막는 조건으로 쓰지 않는다 |
+
+**켜고 고정하기.** [engine-rollout.js](../../worker/lib/engine-rollout.js)의 `TRAIT_PROFILE_V2`에 상품 id를 쉼표로 적으면 그 상품의 새 기록만 2판으로 시작한다. 지금은 비어 있다. 상품 코드는 `pinTraitFirst(existing, env, id)`로 판을 저장하고 이후에는 저장된 값(`'v1'` 또는 `'v2'`)만 읽는다. id를 넘기지 않는 기존 호출은 1판 그대로다. 🔴 `love-secret-ai.js`와 `master-love-codex.js`는 핀이 있으면 결과를 1판 값으로 덮어쓰므로, 2판을 켤 때 그 줄을 함께 고친다.
+
+**검사.** `node --test __tests__/ui/trait-profile-v2.test.mjs`. 무작위 1,500명에서 첫 성향 조합 300가지 이상·한 조합 3% 이하, 같은 자리에서 반대되는 말 0건, 생시를 알 때와 모를 때의 모순 0건을 본다.
 
 ## 플래그와 고정
 
