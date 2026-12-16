@@ -100,6 +100,10 @@ describe("today-hub 액땜 섹션 게이트", () => {
 
     const english = await hubText(`${PERSONAL}&locale=en`, FLAG_ON);
     expect(english).not.toContain("remedyCase");
+    // 두루마리 색·숫자의 근거(보완할 기운)는 플래그와 무관하게 한국어 개인 응답에만 실린다.
+    expect(JSON.parse(await hubText(PERSONAL, {})).systems.saju.remedy.element).toMatch(/^[목화토금수]$/);
+    expect(JSON.parse(english).systems.saju.remedy).toBeUndefined();
+    expect(JSON.parse(publicDetail).systems.saju.remedy).toBeUndefined();
 
     // 영냥이 자유질문 근거(worker/yeongnyangi/fortune/daily-cross.ts)는 remedy 옵션 없이 부른다.
     const now = new Date(Date.now() + 9 * 3600 * 1000);

@@ -20,7 +20,7 @@ export type FortuneScrollProps = {
   scoreLabel?: string;
   /** 요약 아래 추가 내용(하이라이트 칩 등). */
   children?: ReactNode;
-  lucky?: { colorKr: string; swatch: string | null; number: number | string };
+  lucky?: { colorKr: string; swatch: string | null; number: number | string; why?: string };
   practice?: string;
   say?: { text: string; mood?: YeoniMood };
   /** 하단 작은 안내(출처·날짜 등). */
@@ -83,6 +83,7 @@ export default function FortuneScroll({
                 </dd>
               </div>
             </dl>
+            {lucky.why && <p className={styles.luckyWhy}>{lucky.why}</p>}
           </>
         )}
 

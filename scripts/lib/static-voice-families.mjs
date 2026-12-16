@@ -245,7 +245,7 @@ async function nakshatraBasic({ moonLon = 47, mansion = 3, ascendant = 100, time
 const slices = new Map();
 function runSlice(path, [from, to], expose, globals = {}) {
   if (!slices.has(path)) {
-    const source = readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
+    const source = readFileSync(new URL('../../' + path.split('#')[0], import.meta.url), 'utf8').replace(/\r\n/g, '\n');
     const start = source.indexOf(from); const end = source.indexOf(to, start);
     if (start < 0 || end < 0) throw new Error(`${path}: 글을 만드는 구간을 찾지 못했습니다.`);
     slices.set(path, vm.runInNewContext(`(()=>{${source.slice(start, end)}\n;return {${expose.join(',')}};})()`, globals));
@@ -335,7 +335,201 @@ async function compass(kind, { input = COMPASS_INPUT, a = '이직한다', b = '�
   };
 }
 
+const tableRows = (rows) => rows.map(({ period, action, why }) => ({ when: period, action: strip(action), why: why || '' }));
+const strip = (text) => String(text).replace(/<[^>]+>/g, '').trim();
+
+// 영국 홍차점 — 잔은 실제로 무작위로 뽑으므로, 표본은 저장된 잔 하나를 다시 여는 길로 만든다.
+async function royalTea({ intent = 'love', drawn = 2026121601 } = {}) {
+  const html = readFileSync(new URL('../../royal-tea-oracle.html', import.meta.url), 'utf8');
+  const cut = (from, to) => { const start = html.indexOf(from); const end = html.indexOf(to, start + from.length); if (start < 0 || end < 0) throw new Error('royal-tea-oracle.html: ' + from); return html.slice(start, end); };
+  class Fixed extends Date { constructor(...args) { super(...(args.length ? args : ['2026-12-16T03:00:00Z'])); } }
+  const engine = vm.runInNewContext([cut('const SYMBOLS =', 'const canvas ='), cut('function getSymbolKeywords', 'function getDrinkerKey'), cut('function getKstDateKey', 'function setRoyalTeaPaymentPending'),
+    'drawCup = () => drawn;', '({ INTENTS, buildCupMap, composeZoneReading, composePairing, composeWarning, composePrescription, composeCupOverview })'].join('\n'), { Date: Fixed, drawn, getDrinkerKey: () => 'sample' });
+  const cup = engine.buildCupMap(intent);
+  return {
+    question: `${cup.intentLabel}의 물음으로 잔을 따랐어요.`,
+    chapters: [
+      { role: 'answer', title: cup.cupName, paragraphs: [...engine.composeCupOverview(cup)] },
+      ...cup.readings.map((reading) => { const zone = engine.composeZoneReading(reading); return { role: 'detail', title: `${reading.zone.name} · ${reading.codex.ko}`, paragraphs: [zone.lead, zone.body, zone.bearing, zone.lens, zone.focus] }; }),
+      { role: 'detail', title: '형상의 만남', paragraphs: [engine.composePairing(cup.rim, cup.wall).text, engine.composePairing(cup.wall, cup.base).text, ...cup.signs.map((sign) => sign.text)] },
+      { role: 'advice', title: '노신사의 당부', paragraphs: [...engine.composeWarning(cup)] },
+    ],
+    practice: tableRows([...engine.composePrescription(cup)]),
+  };
+}
+
+// 케멧 — 세 장을 이미 고른 뒤의 글이다(섞기는 js/oracle-kcg.js 가 실제 난수로 한다).
+async function kemet({ spread = [2, 6, 10], category = 'love' } = {}) {
+  const engine = runSlice('js/oracle-kcg.js', ['const KEMET_GODS =', 'function findKemetAiPromptPanel'], ['KEMET_GODS', 'buildKemetSynthesis']);
+  const { buildKemetPractice } = runSlice('js/oracle-kcg.js#practice', ['function buildKemetPractice', 'function buildKemetSynthesis'], ['buildKemetPractice']);
+  const gods = spread.map((index) => engine.KEMET_GODS[index]);
+  return {
+    question: '이 사람과 다시 이어질까요?',
+    chapters: [
+      { role: 'answer', title: '세 신의 합', paragraphs: lines(engine.buildKemetSynthesis(...gods, category).replace(/<br\s*\/?>/g, '\n')).map(strip).filter(Boolean) },
+      ...gods.map((god, index) => ({ role: 'detail', title: god.god, paragraphs: [god.nileOracle, god.positional[['past', 'present', 'future'][index]], god[category]].map(strip) })),
+    ],
+    practice: tableRows(buildKemetPractice(gods)),
+  };
+}
+
+// 전생 궁합 — 얼굴에서 잰 값만 고정한 가상 인물 둘.
+let faceEngine;
+export function loadFaceEngine() {
+  if (!faceEngine) {
+    const context = { window: {}, console };
+    vm.runInNewContext(readFileSync(new URL('../../AnalysisEngine.js', import.meta.url), 'utf8'), context);
+    faceEngine = context.window.faceAnalysisEngine;
+  }
+  return faceEngine;
+}
+async function pastLife({ mine = { faceRatio: 0.8, eyeSlant: -2, eyeDistRatio: 1.05, mouthCurve: 0.004, mouthRatio: 1.4, noseWidthRatio: 0.9, samjung: { upper: 0.33, middle: 0.3, lower: 0.37 } }, other = { faceRatio: 0.9, eyeSlant: 1, eyeDistRatio: 1.18, mouthCurve: 0, mouthRatio: 1.35, noseWidthRatio: 0.98, samjung: { upper: 0.29, middle: 0.28, lower: 0.43 } } } = {}) {
+  const r = loadFaceEngine().calculatePastLifeCompatibility({ primaryAnimal: '사슴상', emoji: '🦌', extractedFeatures: mine }, { primaryAnimal: '곰상', emoji: '🐻', extractedFeatures: other });
+  return {
+    question: '우리는 전생에 어떤 사이였나요?',
+    chapters: [
+      { role: 'answer', title: r.subtitle, paragraphs: [r.summary] },
+      ...r.sections.map((section) => ({ role: 'detail', title: section.title, paragraphs: [section.body] })),
+      { role: 'detail', title: '이번 생의 관계 미션', paragraphs: [r.closing] },
+    ],
+    practice: tableRows([...r.practice]),
+  };
+}
+
+// 오관·점 — 가상 얼굴 하나의 랜드마크와 얼굴색 화소에 점을 찍어, 화면이 쓰는 analyze() 를 그대로 돌린다.
+const OGWAN_FACE = {
+  2: [0.5, 0.585, -0.1], 6: [0.5, 0.47], 10: [0.5, 0.2], 152: [0.5, 0.8], 149: [0.42, 0.77, 0.06], 378: [0.58, 0.77, 0.06],
+  234: [0.28, 0.5], 454: [0.72, 0.5], 127: [0.285, 0.43], 356: [0.715, 0.43], 132: [0.3, 0.62], 116: [0.33, 0.54], 345: [0.67, 0.54],
+  55: [0.46, 0.405], 46: [0.335, 0.4], 52: [0.4, 0.383], 70: [0.345, 0.385], 107: [0.465, 0.39],
+  285: [0.54, 0.405], 276: [0.665, 0.4], 282: [0.6, 0.383], 300: [0.655, 0.385], 336: [0.535, 0.39],
+  133: [0.455, 0.455], 226: [0.345, 0.445], 159: [0.4, 0.436], 145: [0.4, 0.464],
+  362: [0.545, 0.455], 446: [0.655, 0.445], 386: [0.6, 0.436], 374: [0.6, 0.464],
+  168: [0.5, 0.44], 129: [0.445, 0.57], 358: [0.555, 0.57], 164: [0.5, 0.62],
+  61: [0.42, 0.665], 291: [0.58, 0.665], 13: [0.5, 0.662], 14: [0.5, 0.668], 0: [0.5, 0.642], 17: [0.5, 0.692],
+};
+export const ogwanFace = (moved = {}) => Array.from({ length: 478 }, (_, index) => { const [x, y, z = 0] = moved[index] || OGWAN_FACE[index] || [0.5, 0.5]; return { x, y, z }; });
+const BROWN = [120, 70, 45], BLACK = [40, 38, 38];
+/** dots 가 null 이면 화소를 읽지 못한 사진이다. */
+export async function ogwanReport({ face = ogwanFace(), aspect = 1, dots = [[345, BROWN], [2, BLACK]] } = {}) {
+  const engine = loadFaceEngine(), size = 640;
+  engine._moleSample = null;
+  if (dots) {
+    const data = new Uint8ClampedArray(size * size * 4).map((_, index) => [205, 170, 150, 255][index % 4]);
+    for (const [at, color] of dots) for (let y = -3; y <= 3; y += 1) for (let x = -3; x <= 3; x += 1) {
+      if (x * x + y * y <= 9) data.set(color, ((Math.round(face[at].y * size) + y) * size + Math.round(face[at].x * size) + x) * 4);
+    }
+    engine._moleSample = { data, width: size, height: size };
+  }
+  const { JSDOM } = await import('jsdom');
+  const { expertReportHtml } = await engine.analyze(face, null, aspect);
+  engine._moleSample = null;
+  const blocks = [...new JSDOM(expertReportHtml).window.document.body.firstElementChild.children];
+  return { organs: blocks.find((node) => /오관\(五官\) 정밀 분석/.test(node.textContent)), moles: blocks.find((node) => /피부와 점\(痣\) 분석/.test(node.textContent)) };
+}
+async function ogwanMole(input) {
+  const { organs, moles } = await ogwanReport(input);
+  const text = (node) => node.textContent.replace(/\s+/g, ' ').trim();
+  const leaves = (node) => [...node.querySelectorAll('div, p')].filter((item) => !item.querySelector('div, p')).map(text).filter(Boolean);
+  return {
+    question: '제 얼굴에서 무엇이 가장 먼저 보이나요?',
+    chapters: [
+      { role: 'answer', title: '다섯 자리에서 가장 멀리 나온 두 곳', paragraphs: [text(organs.querySelector('p'))] },
+      ...[...organs.querySelectorAll('li')].map((item) => ({ role: 'detail', title: text(item.firstElementChild), paragraphs: [...item.children].slice(1).map(text) })),
+      { role: 'detail', title: '피부와 점', paragraphs: leaves(moles).slice(1) },
+    ],
+    practice: [...organs.querySelectorAll('tr')].map((row) => ({ when: text(row.cells[0]), action: text(row.cells[1].firstChild), why: text(row.cells[1].lastElementChild) })),
+  };
+}
+
+// 오늘의 운세 — 날짜와 하늘을 고정하고 서버가 쓰는 네 풀이를 그대로 부른다. 색·숫자는 카드 근거에서 나온다.
+let todayModule;
+async function todayHub({ birthDate = '1992-04-17', pillar = { stem: '庚', branch: '辰' }, natalMansion = 3, mansion = 12, sun = 239, moon = 47 } = {}) {
+  const { build } = await import('esbuild');
+  todayModule ??= build({
+    stdin: { contents: "export { judgeSajuDayFortune } from './worker/lib/saju-day-fortune.js'; export { buildTodaySajuDetail } from './worker/lib/today-saju-detail.js'; export { calculateLifeBookAiSaju } from './worker/lib/life-book-ai-saju.js'; export { buildTodaySukuyoDetail } from './worker/lib/today-sukuyo-detail.js'; export { buildTodayNumberDetail } from './worker/lib/today-number-detail.js'; export { buildTodayVedicPublic, computePanchanga } from './worker/lib/today-vedic-detail.js'; export { getSukuyoByIndex } from './worker/lib/sukuyo-premium.js'; export { judgeDayFortune } from './worker/lib/sukuyo-relation-core.js'; export { hubVoice } from './worker/lib/today-hub-voice.js'; export { luckyForCard } from './lib/fortune/scroll-lucky.mjs';", resolveDir: fileURLToPath(new URL('../../', import.meta.url)) },
+    bundle: true, format: 'esm', platform: 'node', write: false, logLevel: 'silent',
+  }).then((out) => import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].contents).toString('base64')}`));
+  const m = await todayModule;
+  const natal = m.calculateLifeBookAiSaju({ birthDate, birthTime: '08:20', calendarType: 'solar', gender: 'female' });
+  const verdict = m.judgeSajuDayFortune(natal, pillar, {});
+  const star = (index) => ({ ...m.getSukuyoByIndex(index), index });
+  const day = m.judgeDayFortune(natalMansion, mansion);
+  const number = m.buildTodayNumberDetail({ month: 4, day: 17 }, { year: 2026, month: 12, day: 16 });
+  const sky = m.buildTodayVedicPublic({ panchanga: m.computePanchanga({ sunLon: sun, moonLon: moon, weekday: 3 }), moonLon: moon });
+  const rows = (detail) => detail.sections.flatMap((section) => [...(section.lines || []), ...(section.items || []).map((item) => item.note)]).filter(Boolean);
+  const saju = m.buildTodaySajuDetail({ verdict, natal });
+  const cards = [
+    { system: 'saju', title: verdict.headline, anchor: verdict.anchor, detail: `내 일간 ${verdict.dayMasterKo} · 오늘 ${verdict.tenGod}`, remedy: saju.remedy, text: [verdict.advice, ...rows(saju)] },
+    { system: 'sukuyo', title: day.headline, anchor: `오늘의 수(宿) · ${star(mansion).nameKo}(${star(mansion).nameHan})`, text: [day.advice, ...rows(m.buildTodaySukuyoDetail({ verdict: day, todayMansion: star(mansion), natalMansion: star(natalMansion) }))] },
+    { system: 'vedic', title: sky.headline, anchor: sky.anchor, text: [sky.body, ...rows(sky)] },
+    { system: 'number', personalized: true, title: number.headline, anchor: number.anchor, text: [number.body, ...rows(number)] },
+  ].map((card) => ({ ...m.hubVoice(card), lucky: m.luckyForCard(card) }));
+  return {
+    question: '오늘 하루는 어떻게 흘러가나요?',
+    chapters: cards.map((card, index) => ({ role: index ? 'detail' : 'answer', title: card.title, paragraphs: [...new Set([...card.text, card.lucky.why])] })),
+    practice: tableRows(cards.map((card) => ({ period: { saju: '사주', sukuyo: '숙요', vedic: '베다', number: '수비학' }[card.system], action: card.lucky.practice, why: card.anchor }))),
+  };
+}
+
+// 운명의 만남 장소 — 화면이 쓰는 명식 계산과 장소 엔진을 그대로 부른다. 질문 모음은 손님이 복사해 쓰는 지시문이라 글에 넣지 않는다.
+let meetingModule;
+export const meetingRuntime = () => (meetingModule ||= (async () => {
+  const { build } = await import('esbuild');
+  const out = await build({
+    stdin: { contents: "export { generateDestinyMeetingPlaceResult } from './components/fortune/destiny-meeting-place/destinyMeetingPlaceEngine'; export { computeNatalFromInput } from './app/saju/animal-destiny/lib/sajuAdapter';", resolveDir: fileURLToPath(new URL('../../', import.meta.url)), loader: 'ts' },
+    bundle: true, format: 'esm', platform: 'node', write: false, logLevel: 'silent', tsconfig: fileURLToPath(new URL('../../tsconfig.json', import.meta.url)),
+  });
+  return import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].contents).toString('base64')}`);
+})());
+async function meetingPlace({ birthDate = '1992-04-17', birthTime = '08:20' } = {}) {
+  const m = await meetingRuntime();
+  const { dayStem, pillars, timeUnknown } = m.computeNatalFromInput({ birthDate, birthTime, calendarType: 'solar', gender: 'female' });
+  const r = m.generateDestinyMeetingPlaceResult({ dayStem, pillars, timeUnknown });
+  const plan = r.practicalPlan;
+  return {
+    question: '내 인연은 어디에서 만나나요?',
+    chapters: [
+      { role: 'answer', title: r.summary.title, paragraphs: [r.summary.oneLine, r.energyProfile.needReason] },
+      ...r.recommendedPlaces.map((place) => ({ role: 'detail', title: place.name, paragraphs: [`${place.sceneDescription} ${place.reason}`, place.baziInsight, `${place.fitStrategy} ${place.avoidWhen}`, `${place.ritual} ${place.actionTip}`, place.conversationOpener].filter(Boolean) })),
+      { role: 'detail', title: '타이밍', paragraphs: [r.luckyTiming.explanation] },
+      { role: 'detail', title: '도시 무드 추천', paragraphs: r.recommendedCountries.slice(0, 2).map((city) => `${city.country} ${city.cities.join(' · ')} — ${city.reason}`) },
+      { role: 'advice', title: '주의할 흐름', paragraphs: [r.avoidGuide.reason, plan.toneReminder] },
+    ],
+    practice: tableRows([['오늘', plan.todayAction], ['이번 주', plan.thisWeekAction], ['이번 달', plan.thisMonthAction], ['원정 플랜', plan.travelAction]].map(([period, action]) => ({ period, action }))),
+  };
+}
+
+// 베다 아쉬타쿠타 — 화면이 쓰는 calcCompatibility 를 그대로 부른다.
+let vedicPage;
+export async function vedicKoota(a, b) {
+  vedicPage ??= import('../../apps/toss/canonical/vedic-reading.mjs').then(({ vedicReadingModule }) => import('data:text/javascript;base64,' + Buffer.from(vedicReadingModule()).toString('base64')));
+  const page = await vedicPage;
+  const chart = ({ lon, gender }) => ({ f: { gender }, nak: { name: KOOTA_NAKS[Math.floor(lon / (360 / 27))] }, rasi: { planets: { Moon: { lon, sign: KOOTA_SIGNS[Math.floor(lon / 30)] } } } });
+  return page.calcCompatibility(chart(a), chart(b));
+}
+const KOOTA_NAKS = ['Ashwini', 'Bharani', 'Krittika', 'Rohini', 'Mrigashira', 'Ardra', 'Punarvasu', 'Pushya', 'Ashlesha', 'Magha', 'Purva Phalguni', 'Uttara Phalguni', 'Hasta', 'Chitra', 'Swati', 'Vishakha', 'Anuradha', 'Jyeshtha', 'Mula', 'Purva Ashadha', 'Uttara Ashadha', 'Shravana', 'Dhanishtha', 'Shatabhisha', 'Purva Bhadrapada', 'Uttara Bhadrapada', 'Revati'];
+const KOOTA_SIGNS = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
+async function vedicCompat({ a = { lon: 47, gender: 'F' }, b = { lon: 231, gender: 'M' } } = {}) {
+  const r = await vedicKoota(a, b);
+  return {
+    question: '우리 두 사람의 달은 서로 맞나요?',
+    chapters: [
+      { role: 'answer', title: r.verdict, paragraphs: r.overallReason.split('<br>').map(strip) },
+      { role: 'detail', title: '여덟 자리', paragraphs: r.breakdown.map((row) => `${row.n} ${row.why}`) },
+      { role: 'advice', title: '달이 건네는 말', paragraphs: [strip(r.advice)] },
+    ],
+    practice: tableRows([...r.practice]),
+  };
+}
+
 export const STATIC_VOICE_FAMILIES = Object.freeze({
+  'royal-tea': { narrator: '연이', render: royalTea },
+  'kemet-oracle': { narrator: '연이', render: kemet },
+  'pastlife-compat': { narrator: '연이', render: pastLife },
+  'ogwan-mole': { narrator: '연이', render: ogwanMole },
+  'today-hub': { narrator: '연이', render: todayHub },
+  'meeting-place': { narrator: '연이', render: meetingPlace },
+  'vedic-compat': { narrator: '윤달', render: vedicCompat },
   'compass-crossroads': { narrator: '연이', render: (input) => compass('crossroads', input) },
   'compass-future': { narrator: '연이', render: (input) => compass('future', input) },
   'compass-voyage': { narrator: '연이', render: (input) => compass('voyage', input) },

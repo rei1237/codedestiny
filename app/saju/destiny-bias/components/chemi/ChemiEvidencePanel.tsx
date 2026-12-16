@@ -1,6 +1,7 @@
 "use client";
 
 import type { ChemiPillars, ChemiResult, ElementKey } from "@/lib/idol-chemi";
+import { josa } from "../../engine/favoriteDestinyContent";
 import styles from "../../destiny-bias.module.css";
 
 const ELEMENT_KO: Record<ElementKey, string> = { wood: "목", fire: "화", earth: "토", metal: "금", water: "수" };
@@ -40,10 +41,12 @@ function PillarTable({ label, pillars }: { label: string; pillars: ChemiPillars 
 
 type Props = {
   result: ChemiResult;
+  /** 포토카드 오라의 근거. 옛 저장 기록에는 없다. */
+  aura?: { name: string; reason?: string; keywords?: string[] };
 };
 
 /** 「근거 펼쳐보기」: 양쪽 명식표(연·월·일주)와 신호 목록. 생년월일은 표시하지 않는다. */
-export default function ChemiEvidencePanel({ result }: Props) {
+export default function ChemiEvidencePanel({ result, aura }: Props) {
   const matched = new Set(result.matchedSignalKeys);
   return (
     <details className={styles.evidence}>
@@ -65,6 +68,11 @@ export default function ChemiEvidencePanel({ result }: Props) {
             </li>
           ))}
         </ul>
+        {aura?.reason ? (
+          <p className={styles.helpText}>
+            카드의 오라 ‘{aura.name}’{josa(aura.name, "은는").slice(-1)} {result.partner.displayName}의 {aura.reason}에서 왔어요.{aura.keywords?.length ? ` 무드 ${josa(aura.keywords.join("·"), "은는")} 두 사람의 지지(地支) 신호를 먼저 보고, 그다음 점수가 높은 지표 순서로 골랐어요.` : ""}
+          </p>
+        ) : null}
         <p className={styles.versionLine}>
           엔진 {result.engineVersion} · 규칙 {result.rulesVersion} · 로스터 {result.rosterVersion} · 입력 해시 {result.inputHash}
         </p>

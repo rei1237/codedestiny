@@ -7,7 +7,7 @@ import {vedicSourceBridge} from '../service/vedic-source-bridge.mjs';
 const {createVedicReader}=await import('data:text/javascript;base64,'+Buffer.from(vedicReadingModule({factory:true})).toString('base64'));
 const chartFor=payload=>{const reader=createVedicReader(vedicSourceBridge(payload.samples));return {reader,chart:reader.buildChart(payload.input,undefined,payload.natal||null)};};
 const mine=chartFor(example.compatibility.mine),partner=chartFor(example.compatibility.partner);
-const expectedCompatibility=mine.reader.renderVedicCompatibility(mine.chart,partner.chart,mine.reader.calcCompatibility(mine.chart.nak.name,partner.chart.nak.name));
+const expectedCompatibility=mine.reader.renderVedicCompatibility(mine.chart,partner.chart,mine.reader.calcCompatibility(mine.chart,partner.chart));
 
 export async function verifyPrivateFreeOriginals(origin,context){
  const page=await context.newPage();page.setDefaultTimeout(25000);

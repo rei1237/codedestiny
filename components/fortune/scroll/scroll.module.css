@@ -193,6 +193,15 @@
   color: var(--fscroll-ink);
 }
 
+.luckyWhy {
+  position: relative;
+  margin: 10px 2px 0;
+  font-size: 13px;
+  line-height: 1.7;
+  word-break: keep-all;
+  color: var(--fscroll-ink);
+}
+
 .swatch {
   flex: none;
   width: 28px;
