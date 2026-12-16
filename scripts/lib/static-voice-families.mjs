@@ -470,6 +470,34 @@ async function todayHub({ birthDate = '1992-04-17', pillar = { stem: '庚', bran
   };
 }
 
+// 운명의 만남 장소 — 화면이 쓰는 명식 계산과 장소 엔진을 그대로 부른다. 질문 모음은 손님이 복사해 쓰는 지시문이라 글에 넣지 않는다.
+let meetingModule;
+export const meetingRuntime = () => (meetingModule ||= (async () => {
+  const { build } = await import('esbuild');
+  const out = await build({
+    stdin: { contents: "export { generateDestinyMeetingPlaceResult } from './components/fortune/destiny-meeting-place/destinyMeetingPlaceEngine'; export { computeNatalFromInput } from './app/saju/animal-destiny/lib/sajuAdapter';", resolveDir: fileURLToPath(new URL('../../', import.meta.url)), loader: 'ts' },
+    bundle: true, format: 'esm', platform: 'node', write: false, logLevel: 'silent', tsconfig: fileURLToPath(new URL('../../tsconfig.json', import.meta.url)),
+  });
+  return import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].contents).toString('base64')}`);
+})());
+async function meetingPlace({ birthDate = '1992-04-17', birthTime = '08:20' } = {}) {
+  const m = await meetingRuntime();
+  const { dayStem, pillars, timeUnknown } = m.computeNatalFromInput({ birthDate, birthTime, calendarType: 'solar', gender: 'female' });
+  const r = m.generateDestinyMeetingPlaceResult({ dayStem, pillars, timeUnknown });
+  const plan = r.practicalPlan;
+  return {
+    question: '내 인연은 어디에서 만나나요?',
+    chapters: [
+      { role: 'answer', title: r.summary.title, paragraphs: [r.summary.oneLine, r.energyProfile.needReason] },
+      ...r.recommendedPlaces.map((place) => ({ role: 'detail', title: place.name, paragraphs: [`${place.sceneDescription} ${place.reason}`, place.baziInsight, `${place.fitStrategy} ${place.avoidWhen}`, `${place.ritual} ${place.actionTip}`, place.conversationOpener].filter(Boolean) })),
+      { role: 'detail', title: '타이밍', paragraphs: [r.luckyTiming.explanation] },
+      { role: 'detail', title: '도시 무드 추천', paragraphs: r.recommendedCountries.slice(0, 2).map((city) => `${city.country} ${city.cities.join(' · ')} — ${city.reason}`) },
+      { role: 'advice', title: '주의할 흐름', paragraphs: [r.avoidGuide.reason, plan.toneReminder] },
+    ],
+    practice: tableRows([['오늘', plan.todayAction], ['이번 주', plan.thisWeekAction], ['이번 달', plan.thisMonthAction], ['원정 플랜', plan.travelAction]].map(([period, action]) => ({ period, action }))),
+  };
+}
+
 // 베다 아쉬타쿠타 — 화면이 쓰는 calcCompatibility 를 그대로 부른다.
 let vedicPage;
 export async function vedicKoota(a, b) {
@@ -499,6 +527,7 @@ export const STATIC_VOICE_FAMILIES = Object.freeze({
   'pastlife-compat': { narrator: '연이', render: pastLife },
   'ogwan-mole': { narrator: '연이', render: ogwanMole },
   'today-hub': { narrator: '연이', render: todayHub },
+  'meeting-place': { narrator: '연이', render: meetingPlace },
   'vedic-compat': { narrator: '윤달', render: vedicCompat },
   'compass-crossroads': { narrator: '연이', render: (input) => compass('crossroads', input) },
   'compass-future': { narrator: '연이', render: (input) => compass('future', input) },

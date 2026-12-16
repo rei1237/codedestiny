@@ -36,7 +36,7 @@
     "destiny-compass-deep-report": {"status":"pending","round":"2.4-5"},
     "destiny-compass-future-sim": {"status":"enforced","narrator":"연이","helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/static-compass-future.json"}]},
     "destiny-compass-life-voyage": {"status":"enforced","narrator":"연이","helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/static-compass-voyage.json"}]},
-    "destiny_meeting_place": {"status":"pending","round":"2.4-6"},
+    "destiny_meeting_place": {"status":"enforced","narrator":"연이","temperamentFirst":false,"helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/static-meeting-place.json"}]},
     "dream-prompt-generator": {"status":"excluded","reason":"복사용 프롬프트 생성기 — 상담 결과 본문이 아님(감사 문서 10절 제외)"},
     "dream-psycho-analysis": {"status":"pending","round":"2.4-5"},
     "egyptOracle": {"status":"excluded","reason":"registry-only — 결과를 만드는 전달 경로가 없는 별칭·묶음 키"},

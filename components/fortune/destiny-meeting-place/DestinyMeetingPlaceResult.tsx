@@ -138,7 +138,7 @@ const DESTINY_MEETING_PLACE_RESULT_TEXT_TRANSLATIONS: Partial<Record<LoadingLoca
     nextCoordinate: "다음 좌표",
     primaryEnergy: "주기운",
     secondaryEnergy: "보조기운",
-    compatibility: "궁합",
+    compatibility: "궁합 점수",
     destinyMapTitle: "달빛이 머무는 좌표",
     avoidFlow: "피해야 할 흐름",
     promptBookTitle: "사주 프롬프트 북",
@@ -150,8 +150,8 @@ const DESTINY_MEETING_PLACE_RESULT_TEXT_TRANSLATIONS: Partial<Record<LoadingLoca
     myEnergyTitle: "나의 기운",
     dayMaster: "일간",
     elementBalance: "오행 밸런스",
-    coreElement: "핵심",
-    overheatedElement: "과열 주의",
+    coreElement: "힘이 되는",
+    overheatedElement: "덜어낼",
     timingTitle: "타이밍",
     topPlacesTitle: "장소 TOP 5",
     topPreview: (total: number, preview: number) => `TOP ${total}곳 • 대표 ${preview}곳 미리보기`,
@@ -736,11 +736,11 @@ function TodayPlaceCard({ place, index }: TodayPlaceCardProps) {
           <div className="flex flex-wrap gap-2">
             <ElementBadge element={place.element} label={destinyMeetingPlaceResultText("primaryEnergy")} />
             {place.secondaryElement ? <ElementBadge element={place.secondaryElement} label={destinyMeetingPlaceResultText("secondaryEnergy")} /> : null}
-            <GlassChip className="border-[#93c5fd]/35 bg-[#93c5fd]/15 text-[#e5f1ff]">{destinyMeetingPlaceResultText("compatibility")} {place.romancePotential}%</GlassChip>
+            <GlassChip className="border-[#93c5fd]/35 bg-[#93c5fd]/15 text-[#e5f1ff]">{destinyMeetingPlaceResultText("compatibility")} {place.romancePotential}</GlassChip>
           </div>
 
           <div className="space-y-3 text-[15px] leading-7 text-[#f0e8dc]">
-            {place.elementalProfile ? <p className="font-bold text-[#f8dfa6]">{place.elementalProfile}</p> : null}
+            {place.scoreNote || place.elementalProfile ? <p className="text-sm font-bold leading-6 text-[#f8dfa6]">{place.scoreNote || place.elementalProfile}</p> : null}
             {place.sceneDescription ? <p className={`text-lg leading-8 text-[#fff4e5] ${serifClass}`}>{place.sceneDescription}</p> : null}
             <p>{place.reason}</p>
             {place.baziInsight ? <p className="text-[#e7dcff]">{place.baziInsight}</p> : null}
@@ -941,6 +941,7 @@ export default function DestinyMeetingPlaceResult({ result, chargedCoins }: Prop
                 </span>
               ))}
             </div>
+            {result.energyProfile.needReason ? <p className="text-sm leading-relaxed text-[#ece5d7]">{result.energyProfile.needReason}</p> : null}
           </div>
         </div>
       </SectionCard>
@@ -988,6 +989,7 @@ export default function DestinyMeetingPlaceResult({ result, chargedCoins }: Prop
                 <div className="grid gap-3 p-3 pt-0 md:grid-cols-2">
                   {visiblePlaces.map((basePlace) => {
                     const place = basePlace as EnrichedPlace;
+                    const full = place.rank !== 1; // 1위의 전문은 위쪽 "오늘의 장소"에 이미 있다
                     return (
                       <article key={place.name} className="rounded-2xl border border-[#efd8b4]/35 bg-[linear-gradient(150deg,rgba(27,34,57,0.45),rgba(34,27,50,0.44))] p-4 text-sm text-[#e8ddca]">
                         <div className="flex items-start justify-between gap-3">
@@ -1005,7 +1007,7 @@ export default function DestinyMeetingPlaceResult({ result, chargedCoins }: Prop
                           </div>
                         </div>
                         <div className="mt-3 flex flex-wrap gap-2 text-[11px]">
-                          <span className="rounded-full border border-[#f0d7ad]/40 bg-[#f0d7ad]/15 px-2.5 py-1 text-[#ead4ab]">{destinyMeetingPlaceResultText("compatibility")} {place.romancePotential}%</span>
+                          <span className="rounded-full border border-[#f0d7ad]/40 bg-[#f0d7ad]/15 px-2.5 py-1 text-[#ead4ab]">{destinyMeetingPlaceResultText("compatibility")} {place.romancePotential}</span>
                           {place.elementalProfile ? (
                             <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[#ddd0bd]">{place.elementalProfile}</span>
                           ) : null}
@@ -1013,15 +1015,16 @@ export default function DestinyMeetingPlaceResult({ result, chargedCoins }: Prop
                             <span key={`${place.name}-${tag}`} className="rounded-full border border-white/[0.14] bg-white/5 px-2.5 py-1 text-[#d3c8b7]">{tag}</span>
                           ))}
                         </div>
-                        {place.sceneDescription ? <p className="mt-3 leading-relaxed text-[#e8dabf]">{place.sceneDescription}</p> : null}
-                        <p className="mt-2 leading-relaxed text-[#deccba]">{place.reason}</p>
-                        {place.baziInsight ? (
+                        {full && place.sceneDescription ? <p className="mt-3 leading-relaxed text-[#e8dabf]">{place.sceneDescription}</p> : null}
+                        {full ? <p className="mt-2 leading-relaxed text-[#deccba]">{place.reason}</p> : null}
+                        {full && (place.baziInsight || place.scoreNote) ? (
                           <div className="mt-3 rounded-xl border border-[#f0d7ad]/25 bg-[#f0d7ad]/10 p-3">
                             <p className="text-[11px] uppercase tracking-[0.16em] text-[#e6c793]">Saju Match</p>
-                            <p className="mt-1 leading-relaxed text-[#efdcc1]">{place.baziInsight}</p>
+                            {place.baziInsight ? <p className="mt-1 leading-relaxed text-[#efdcc1]">{place.baziInsight}</p> : null}
+                            {place.scoreNote ? <p className="mt-1 text-xs leading-relaxed text-[#dbc9b1]">{place.scoreNote}</p> : null}
                           </div>
                         ) : null}
-                        {place.fitStrategy ? <p className="mt-3 text-[#e7dcc4]">{place.fitStrategy}</p> : null}
+                        {full && place.fitStrategy ? <p className="mt-3 text-[#e7dcc4]">{place.fitStrategy}</p> : null}
                         {place.emotionalHook ? <p className="mt-2 text-[#d7c8b4]">{place.emotionalHook}</p> : null}
                         {place.conversationOpener ? (
                           <div className="mt-3 rounded-xl border border-white/15 bg-white/5 p-3">
@@ -1029,7 +1032,7 @@ export default function DestinyMeetingPlaceResult({ result, chargedCoins }: Prop
                             <p className="mt-1 text-[#ede2cf]">{place.conversationOpener}</p>
                           </div>
                         ) : null}
-                        <div className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
+                        {full ? <div className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
                           {place.bestTimeHint ? (
                             <div className="rounded-xl border border-white/[0.14] bg-white/5 p-3">
                               <p className="uppercase tracking-[0.14em] text-[#e6c793]">Time</p>
@@ -1042,11 +1045,11 @@ export default function DestinyMeetingPlaceResult({ result, chargedCoins }: Prop
                               <p className="mt-1 text-[#edddd9]">{place.avoidWhen}</p>
                             </div>
                           ) : null}
-                        </div>
-                        {place.ritual ? (
+                        </div> : null}
+                        {full && place.ritual ? (
                           <p className={`mt-3 rounded-xl border border-white/[0.14] bg-black/15 p-3 leading-relaxed text-[#f4e2c5] ${serifClass}`}>{place.ritual}</p>
                         ) : null}
-                        <p className="mt-3 text-[#dbc9b1]">{place.actionTip}</p>
+                        {full ? <p className="mt-3 text-[#dbc9b1]">{place.actionTip}</p> : null}
                       </article>
                     );
                   })}
@@ -1117,6 +1120,7 @@ export default function DestinyMeetingPlaceResult({ result, chargedCoins }: Prop
                   <p className={`text-base text-[#fff2de] ${serifClass}`}>{city.country}</p>
                   <p className="text-sm text-[#e9dfd1]">{city.cities.join(" · ")}</p>
                   <p className="text-xs text-[#d9cebd]">{city.travelMood}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-[#e9dfd1]">{city.reason}</p>
                 </div>
               ))}
             </div>

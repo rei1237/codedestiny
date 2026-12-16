@@ -27,8 +27,7 @@ import { toKrBranch, toKrStem } from "./saju-snapshot-from-birth.js";
 import { DAY_TIER_LABEL } from "./sukuyo-relation-core.js";
 import { approvedSajuLabels, lifeBookPillars } from "./saju-authority-consumer.js";
 import { authorityText } from "../../lib/saju/gyeokguk-authority-copy.mjs";
-import { analyzeNatalCore } from "../../lib/saju/natal-core/index.mjs";
-import { possibleHourPillars } from "../../lib/saju/natal-core/relations.mjs";
+import { favouredElements } from "../../lib/saju/favoured-elements.mjs";
 import { EL_KO } from "../../lib/saju/natal-core/tables.mjs";
 
 // 십성 10종 → 5계열. 신강약 판정은 계열 단위로 움직인다.
@@ -102,34 +101,26 @@ function extremeElements(fiveElements) {
 const NEUTRAL_WEIGHT = 5;
 
 /**
- * 이 명식이 반기는 오행(useful)과 꺼리는 오행(avoid) — 승인 엔진의 최종 용신(종격 > 급한 조후 > 억부)을 그대로 읽는다.
- * lean 은 오행마다 +1(반김) ~ -1(꺼림)이다. 태어난 시를 모르면 열두 시주를 모두 대입한 평균이고,
- * 대부분의 시에서 같은 쪽인 오행(평균 절반 이상)만 반긴다·꺼린다고 말한다. 그런 오행이 없으면 가장 자주 반기는 하나만 남긴다.
+ * 이 명식이 반기는 오행(useful)과 꺼리는 오행(avoid). 판정은 lib/saju/favoured-elements.mjs 한 벌이고, 여기서는 한글 오행으로 옮긴다.
  *
  * @param {object} natal calculateLifeBookAiSaju() 결과
  * @returns {{useful:string[], avoid:string[], lean:Record<string, number>, hourKnown:boolean}|null} 명식을 되살리지 못하면 null
  */
 export function favourOf(natal) {
-  let finals, hourKnown;
+  let favoured;
   try {
     const pillars = lifeBookPillars(natal);
     const [y, m, d, h] = ["year", "month", "day", "hour"].map((position) => pillars[position] && { g: pillars[position].stem, j: pillars[position].branch });
-    if (!y || !m || !d) return null;
-    hourKnown = Boolean(h);
-    finals = (h ? [h] : possibleHourPillars(d.g)).map((hour) => analyzeNatalCore({ y, m, d, h: hour }).yongsinMethods.final);
+    favoured = favouredElements({ y, m, d, h });
   } catch {
     return null;
   }
-  if (!finals.length || finals.some((final) => !final?.useful?.length)) return null;
-  const lean = {};
-  for (const [el, ko] of Object.entries(EL_KO)) {
-    lean[ko] = finals.reduce((sum, final) => sum + (final.useful.includes(el) ? 1 : final.avoid.includes(el) ? -1 : 0), 0) / finals.length;
-  }
-  // 같은 세기끼리는 엔진이 낸 순서(먼저 필요한 것부터)를 지킨다.
-  const ranked = (key) => [...new Set(finals.flatMap((final) => final[key]))].map((el) => EL_KO[el]).sort((a, b) => Math.abs(lean[b]) - Math.abs(lean[a]));
-  const liked = ranked("useful").filter((el) => lean[el] > 0);
-  const useful = liked.filter((el) => lean[el] >= 0.5);
-  return { useful: useful.length ? useful : liked.slice(0, 1), avoid: ranked("avoid").filter((el) => lean[el] <= -0.5), lean, hourKnown };
+  if (!favoured) return null;
+  const ko = (els) => els.map((el) => EL_KO[el]);
+  return {
+    useful: ko(favoured.useful), avoid: ko(favoured.avoid),
+    lean: Object.fromEntries(Object.entries(favoured.lean).map(([el, value]) => [EL_KO[el], value])), hourKnown: favoured.hourKnown,
+  };
 }
 
 // 방향은 용신(lean), 크기는 신강/신약의 계열 가중치. 용신이 없으면 계열 가중치 그대로, 중화면 오행 과부족으로 점수를 낸다.
