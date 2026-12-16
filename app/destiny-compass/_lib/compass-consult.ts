@@ -3,7 +3,7 @@
  * 이미 계산된 DirectionField 만 읽는다. 문장마다 일간·용신·십성·간지 같은 계산값이 앞에 서고, 새 값을 만들지 않는다.
  * 다른 언어는 copy.ts 의 문구와 점수 내역(간지 + 움직인 점수)을 보여 준다.
  */
-import { EL_HAN, EL_KO, STEM_EL, relationOf } from "@/lib/saju/natal-core/tables.mjs";
+import { EL_HAN, EL_KO, STEM_EL as STEM_EL_TABLE, relationOf } from "@/lib/saju/natal-core/tables.mjs";
 import { withJosa } from "@/lib/saju/remedy/copy.ko.mjs";
 import { BASE_SCORE } from "../_engine/sajuReading";
 import type { CrossroadResult, DirectionField, DirectionKey, ElementKey, PathStance, PhaseKey, SajuCompassReading, SajuPhase, ScoreFact } from "../_engine/types";
@@ -22,6 +22,8 @@ export interface CompassConsult {
   practice: ConsultPractice[];
 }
 
+// 토스 빌드(strict)에서도 글자로 찾을 수 있게 키 타입만 넓힌다.
+const STEM_EL: Record<string, string> = STEM_EL_TABLE;
 const STEMS = "甲乙丙丁戊己庚辛壬癸";
 const STEMS_KO = "갑을병정무기경신임계";
 const BRANCHES = "子丑寅卯辰巳午未申酉戌亥";

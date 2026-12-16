@@ -9,7 +9,8 @@
 import { daeun, formatPillar, ganji, lunarToSolar, solarDayIndex, solarFromDayIndex } from "@/lib/korean-calendar";
 import { analyzeNatalCore } from "@/lib/saju/natal-core/index.mjs";
 import {
-  BRANCH_CHUNG, BRANCH_EL, BRANCH_LIUHE, EL_HAN, EL_KO, ELEMENT_OF_RELATION, RELATION_KO, SAMHAP, STEM_EL, relationOf,
+  BRANCH_CHUNG as CHUNG_TABLE, BRANCH_EL as BRANCH_EL_TABLE, BRANCH_LIUHE as LIUHE_TABLE, EL_HAN, EL_KO, ELEMENT_OF_RELATION,
+  RELATION_KO, SAMHAP, STEM_EL as STEM_EL_TABLE, relationOf,
 } from "@/lib/saju/natal-core/tables.mjs";
 import { evaluateLuckDynamics } from "@/lib/saju/luck-dynamics.mjs";
 import { withJosa } from "@/lib/saju/remedy/copy.ko.mjs";
@@ -19,6 +20,12 @@ import type { CompassInput, DirectionKey, PathStance, PhaseKey, SajuCompassReadi
 type Relation = "self" | "output" | "wealth" | "officer" | "parent";
 type Element = "wood" | "fire" | "earth" | "metal" | "water";
 type Pillar = { stem: string; branch: string };
+
+// 간지는 문자열로 들어온다. strict 로 검사하는 토스 빌드에서도 글자로 찾을 수 있게 표의 키 타입만 넓힌다.
+const STEM_EL: Record<string, string> = STEM_EL_TABLE;
+const BRANCH_EL: Record<string, string> = BRANCH_EL_TABLE;
+const BRANCH_CHUNG: Record<string, string> = CHUNG_TABLE;
+const BRANCH_LIUHE: Record<string, string[]> = LIUHE_TABLE;
 
 export const BASE_SCORE = 50;
 /** 운 판정 점수 1점이 순항도 몇 점인지. luck-dynamics 의 '좋은 흐름' 기준(1.5)이 순풍 안쪽에 오도록 잡았다. */
