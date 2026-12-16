@@ -18,6 +18,7 @@ export async function buildVedicAdapter(input, options = {}) {
         birthTime: input.birthTime,
         birthTimeUnknown: !input.hasBirthTime,
         calendarType: options.fusionExpert ? "solar" : input.calendarType,
+        isLeapMonth: !options.fusionExpert && input.isLeapMonth === true,
         gender: input.gender,
         birthPlace: input.birthPlace,
       },

@@ -1,3 +1,5 @@
+import { solarBirthDate } from "./birth-solar-date.js";
+import { VEDIC_CHART_EDITION } from "./chart-edition.js";
 import { getSwissVedicPlanets } from "./swiss-ephemeris.js";
 import {
   DASHA_ORDER,
@@ -295,7 +297,7 @@ function timezoneOffsetHours(utcDate, timezone) {
 }
 
 function localBirthToChartInput(birthInfo, place) {
-  const [year, month, day] = clean(birthInfo.birthDate, 10).split("-").map(Number);
+  const [year, month, day] = solarBirthDate(birthInfo).split("-").map(Number);
   const timeUnknown = birthInfo.birthTimeUnknown === true;
   const [hour, minute] = timeUnknown
     ? [12, 0]
@@ -673,6 +675,7 @@ export async function calculateVedicAiChart(env, consultationInput = {}, options
     ayanamsa: "Lahiri",
     ayanamsaDegree: round(raw.ayanamsa, 6),
     calculationMeta: {
+      edition: VEDIC_CHART_EDITION,
       source: raw.source || "swiss-ephemeris",
       engineQuality: raw.engineQuality || "",
       fallbackUsed: raw.fallbackUsed === true,

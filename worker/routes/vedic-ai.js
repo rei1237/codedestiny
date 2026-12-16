@@ -300,7 +300,7 @@ function normalizeGender(value) {
 function normalizeCalendarType(value) {
   const text = clean(value, 20).toLowerCase();
   if (["solar", "gregorian", "양력"].includes(text)) return "solar";
-  if (["lunar", "음력"].includes(text)) return "lunar";
+  if (["lunar", "lunar_leap", "음력"].includes(text)) return "lunar";
   return "";
 }
 
@@ -358,6 +358,8 @@ function normalizeConsultationInput(body = {}) {
   const birthTime = clean(body.birthTime ?? sourceBirth.birthTime, 5);
   const calendarType = normalizeCalendarType(body.calendarType ?? sourceBirth.calendarType);
   const birthPlace = normalizeBirthPlace(body, sourceBirth);
+  const isLeapMonth = calendarType === "lunar" && (body.isLeapMonth === true || sourceBirth.isLeapMonth === true
+    || clean(body.calendarType ?? sourceBirth.calendarType, 20).toLowerCase() === "lunar_leap");
   const topic = FOCUS_AREA_LABELS[focusArea] || rawTopic || FOCUS_AREA_LABELS.overall;
   const userQuestion = clean(body.question ?? body.userQuestion ?? body.message, 1500);
   const errors = [];
@@ -385,6 +387,8 @@ function normalizeConsultationInput(body = {}) {
       birthTimeUnknown,
       calendarType,
       birthPlace,
+      // 윤달일 때만 싣는다. 늘 실으면 입력 해시가 바뀌어 진행 중인 상담과 지난 결제를 못 찾는다.
+      ...(isLeapMonth ? { isLeapMonth: true } : {}),
     },
     topic,
     userQuestion,
@@ -1095,7 +1099,7 @@ function buildGroupPrompt(input, chart, group, repairLines = []) {
     `성별: ${input.birthInfo.gender}`,
     `생년월일: ${input.birthInfo.birthDate}`,
     `출생시간: ${input.birthInfo.birthTimeUnknown ? "모름" : input.birthInfo.birthTime}`,
-    `달력 기준: ${input.birthInfo.calendarType}`,
+    `달력 기준: ${input.birthInfo.calendarType}${input.birthInfo.isLeapMonth ? " (윤달)" : ""}`,
     `출생지: ${[input.birthInfo.birthPlace?.city, input.birthInfo.birthPlace?.country].filter(Boolean).join(", ") || "미입력"}`,
     `시간대: ${input.birthInfo.birthPlace?.timezone || "미입력"}`,
     `상담 주제: ${input.topic}`,
