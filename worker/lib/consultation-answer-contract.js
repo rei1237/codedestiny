@@ -1,5 +1,6 @@
 import {appendQuestionFit} from './question-fit.js';
-import { CHART_READING_VOICE, MASTER_VOICE, chartReadingGuide, isChartReadingVoice } from './consultation-chart-reading.js';
+import { CHART_READING_VOICE, MASTER_VOICE, RECOGNITION_VOICE, chartReadingGuide, isChartReadingVoice, isMasterVoice } from './consultation-chart-reading.js';
+import { RECOGNITION_VOICE_MARKS } from '../../lib/fortune/consultation-counsel.mjs';
 // 질문 직답 상담 계약 + 마스터별 조언 렌즈(docs/engine-audit/34-answer-voice-and-release.md).
 // 순수 모듈: DB·CMS 의존 없음. 각 상품의 시스템 프롬프트(페르소나 포함) 뒤에 블록 하나로 붙인다.
 //
@@ -9,13 +10,13 @@ import { CHART_READING_VOICE, MASTER_VOICE, chartReadingGuide, isChartReadingVoi
 // 🔴 플래그 OFF 면 빈 문자열 — 기존 프롬프트가 바이트 단위로 같다.
 // 되돌리기: worker/lib/engine-rollout.js 의 CONSULTATION_ANSWER_VOICE_V1 줄을 지우는 revert.
 
-import { consultationLifeEditorial } from './consultation-life-editorial.js';
+import { CONSULTATION_SERVICE_SCOPES, consultationLifeEditorial } from './consultation-life-editorial.js';
 export const ANSWER_VOICE_FLAG = 'CONSULTATION_ANSWER_VOICE_V1';
 export const LEGACY_ANSWER_VOICE_VERSION = 'answer-voice-v1';
 const LIFE_ANSWER_VOICE_VERSION = 'answer-voice-v2';
 export const PLAIN_ANSWER_VOICE_VERSION = 'answer-voice-v3';
 export const ANSWER_VOICE_VERSION = MASTER_VOICE;
-const SUPPORTED_VERSIONS = [LEGACY_ANSWER_VOICE_VERSION, LIFE_ANSWER_VOICE_VERSION, PLAIN_ANSWER_VOICE_VERSION, CHART_READING_VOICE, ANSWER_VOICE_VERSION];
+const SUPPORTED_VERSIONS = [LEGACY_ANSWER_VOICE_VERSION, LIFE_ANSWER_VOICE_VERSION, PLAIN_ANSWER_VOICE_VERSION, CHART_READING_VOICE, MASTER_VOICE, RECOGNITION_VOICE];
 
 /** 요청 시점 선택. 생성 스냅샷이 있는 상품은 이 값을 저장하고 재개 때 저장값을 쓴다. */
 export function selectAnswerVoice(env) {
@@ -160,6 +161,95 @@ const MASTER_LINES_EN = [
   '- Go deep on the heart of the question, and let each section and paragraph add new evidence or a new scene. Give each interpretation and each piece of advice once, where it fits best.',
 ];
 
+// answer-voice-v6: 첫머리를 "알아봐 주기"로 바꾼다(docs/context/consultation-voice.md 규칙 13). v5 의 나머지 규칙은 그대로 쓴다.
+// 함께 붙는 "결론 먼저" 문장은 lib/llm-client.ts 가 호출 직전에 v6 프롬프트에서만 바꾼다(RECOGNITION_SETTLEMENTS).
+// 체계마다 알아볼 것이 다르다: natal 은 타고난 성향, tarot 는 지금 취하고 있는 태도, oracle(룬·주역·이파·지오맨시·이집트·홍차)은 판이 말하는 국면.
+const TAROT_SERVICES = new Set(['tarot-oracle', 'love-tarot', 'mindscan']);
+/** @returns {'natal'|'tarot'|'oracle'} */
+export function recognitionReading({ reading, service, scope, domains = [] } = {}) {
+  if (['natal', 'tarot', 'oracle'].includes(reading)) return reading;
+  if (domains.length) return domains.every((domain) => domain === 'tarot') ? 'tarot' : 'natal';
+  if (TAROT_SERVICES.has(service)) return 'tarot';
+  return (scope || CONSULTATION_SERVICE_SCOPES[service]) === 'symbolic' ? 'oracle' : 'natal';
+}
+const NO_GREETING_KO = '인사·자기소개·읽는 법·계산 원리·용어 설명으로 시작하지 않는다. 이 프롬프트의 다른 줄이 결론이나 답부터 쓰라고 해도 상담을 여는 자리에서는 이 순서를 따른다.';
+const NO_GREETING_EN = 'Do not open with greetings, self-introductions, how-to-read notes, calculation principles or glossary. Where another line in this prompt asks for the conclusion or answer first, keep this order in the opening of the consultation.';
+const RECOGNITION_KO = Object.freeze({
+  natal: {
+    open: `- 상담의 첫 문단은 이 사람을 알아보는 말로 시작하고 바로 이어 질문에 답한다. 질문이 넓으면(전체 운·총운) 지금 가장 두드러진 흐름 하나로 답한다. ${NO_GREETING_KO}`,
+    tense: '- 고객이 말하지 않은 직업·연애 상태·가족사·상대의 감정·지나간 사건을 만들지 않는다. 타고난 성향에서 나오는 버릇과 마음은 현재형으로 분명히 말한다. 지금 처한 사정을 예로 들 때만 "만약 ~하고 있다면" 같은 조건형을 쓴다.',
+    lines: [
+      '- 첫 장은 여섯 걸음을 소제목 없이 한 흐름으로 잇는다: 이 사람이 실제로 보이는 생활 장면 → 남들이 오해하는 점 → 그때 속으로 지키려던 마음 → 그 성향의 장점 → 같은 뿌리에서 나온 약점과 바로 할 수 있는 도움 행동 → 이번 질문의 답. 첫 한두 문단 안에 여섯 걸음을 마치고, 남은 분량은 근거와 새 장면으로 깊게 쓴다.',
+      '- 알아보는 말은 모두 제공된 성향 근거에서 끌어온다. 다른 사람의 명반에 넣어도 맞는 말("겉은 강하지만 속은 여리다")은 쓰지 않는다.',
+      '- 짧은 답은 두세 문장 안에 알아보고 답한다. 뒤 장은 그 주제에 맞는 다른 성향 하나에서 시작하고 첫 장의 공감을 되풀이하지 않는다. 첫 장 뒤에서 질문의 답만 맡은 장이나 칸은 답부터 쓴다.',
+    ],
+  },
+  tarot: {
+    open: `- 상담의 첫 문단은 카드가 비추는 지금의 태도를 알아보는 말로 시작하고 바로 이어 질문에 답한다. ${NO_GREETING_KO}`,
+    tense: '- 고객이 말하지 않은 직업·연애 상태·가족사·상대의 감정·지나간 사건을 만들지 않는다. 카드가 비추는 지금의 태도와 마음은 현재형으로 분명히 말하고, 타고난 성격이라고 부르지 않는다. 사정을 예로 들 때만 "만약 ~하고 있다면" 같은 조건형을 쓴다.',
+    lines: [
+      '- 여는 부분은 여섯 걸음을 소제목 없이 한 흐름으로 잇는다: 지금 취하고 있는 태도가 보이는 생활 장면 → 남들이 오해하는 점 → 그 태도로 지키려는 마음 → 그 태도가 힘이 되는 점 → 그 태도의 약한 곳과 바로 할 수 있는 도움 행동 → 이번 질문의 답. 첫 한두 문단 안에 마친다.',
+      '- 알아보는 말은 뽑힌 카드의 이름·자리·방향에서 끌어온다. 다른 카드가 나와도 맞는 말은 쓰지 않는다.',
+      '- 짧은 답은 두세 문장 안에 알아보고 답한다. 뒤의 카드와 부분은 그 카드가 새로 보여 주는 태도에서 시작하고 앞의 공감을 되풀이하지 않는다. 질문의 답만 맡은 칸은 답부터 쓴다.',
+    ],
+  },
+  oracle: {
+    open: `- 상담의 첫 문단은 나온 판이 말하는 국면을 짚고, 그 앞에 선 마음을 한두 문장으로 알아준 뒤 바로 질문에 답한다. ${NO_GREETING_KO}`,
+    tense: '- 고객이 말하지 않은 직업·연애 상태·가족사·상대의 감정·지나간 사건을 만들지 않는다. 판이 말하는 국면은 현재형으로 분명히 말하고, 판으로 타고난 성격을 말하지 않는다. 사정을 예로 들 때만 "만약 ~하고 있다면" 같은 조건형을 쓴다.',
+    lines: [
+      '- 여는 부분은 소제목 없이 한 흐름으로 잇는다: 판이 말하는 국면 → 그 앞에 선 사람의 마음(한두 문장) → 이번 질문의 답 → 그 국면에서 힘이 되는 점 → 조심할 곳과 바로 할 수 있는 도움 행동.',
+      '- 국면은 실제로 나온 괘·글자·무늬의 이름과 자리에서 끌어온다. 다른 판이 나와도 맞는 말은 쓰지 않는다.',
+      '- 짧은 답은 두세 문장 안에 국면과 답을 말한다. 뒤의 부분은 새 근거에서 시작하고 앞의 공감을 되풀이하지 않는다.',
+    ],
+  },
+});
+const RECOGNITION_EN = Object.freeze({
+  natal: {
+    open: `- Open the first paragraph of the consultation by recognising this person, then answer their question straight away. For a broad question (overall fortune), answer with the single most prominent current flow. ${NO_GREETING_EN}`,
+    tense: '- Never invent the client\'s job, relationship status, family history, past events or another person\'s feelings. State the habits and inner motives that come from innate temperament plainly, in the present tense. Use a conditional ("if you are now...") only when giving an example of current circumstances.',
+    lines: [
+      '- The first chapter runs six steps as one flow, without subheadings: an everyday scene this person really shows → what others misread about it → what they were protecting inside → the strength of that trait → the weakness from the same root and one helpful thing to do now → the answer to this question. Finish the six steps within the first one or two paragraphs, then go deeper with evidence and new scenes.',
+      '- Draw every word of recognition from the supplied temperament evidence. Do not write lines that would fit anyone\'s chart ("strong outside, soft inside").',
+      '- In a short answer, recognise and answer within two or three sentences. Later chapters each open with a different trait that fits their topic and never repeat the first chapter\'s empathy. A later chapter or field that only carries the answer starts with the answer.',
+    ],
+  },
+  tarot: {
+    open: `- Open the first paragraph of the consultation by recognising the stance the cards show right now, then answer the question straight away. ${NO_GREETING_EN}`,
+    tense: '- Never invent the client\'s job, relationship status, family history, past events or another person\'s feelings. State the present stance and feelings the cards show plainly, in the present tense, and never call them inborn character. Use a conditional ("if you are now...") only when giving an example of circumstances.',
+    lines: [
+      '- The opening runs six steps as one flow, without subheadings: an everyday scene of the stance being taken now → what others misread about it → what that stance is protecting → where it helps → where it is weak and one helpful thing to do now → the answer to this question. Finish within the first one or two paragraphs.',
+      '- Draw every word of recognition from the name, position and orientation of the drawn cards. Do not write lines that would fit any other card.',
+      '- In a short answer, recognise and answer within two or three sentences. Each later card or part opens with the stance that card newly shows and never repeats the earlier empathy. A field that only carries the answer starts with the answer.',
+    ],
+  },
+  oracle: {
+    open: `- Open the first paragraph by naming the situation the cast shows, acknowledge in one or two sentences the feeling of standing before it, then answer the question straight away. ${NO_GREETING_EN}`,
+    tense: '- Never invent the client\'s job, relationship status, family history, past events or another person\'s feelings. State the situation the cast shows plainly, in the present tense, and never read inborn character from the cast. Use a conditional ("if you are now...") only when giving an example of circumstances.',
+    lines: [
+      '- The opening is one flow, without subheadings: the situation the cast shows → the feeling of the person standing before it (one or two sentences) → the answer to this question → what helps in this situation → where to be careful and one helpful thing to do now.',
+      '- Draw the situation from the name and place of the actual sign, letter or pattern. Do not write lines that would fit any other cast.',
+      '- In a short answer, give the situation and the answer within two or three sentences. Later parts open with new evidence and never repeat the earlier empathy.',
+    ],
+  },
+});
+/** v6 에서만 규칙 줄을 바꾼다. 자리(index)는 RULES_KO/RULES_EN 과 MASTER_LINES 의 순서다. */
+function applyRecognition(rules, korean, options) {
+  const reading = recognitionReading(options);
+  const text = (korean ? RECOGNITION_KO : RECOGNITION_EN)[reading];
+  rules[0] = korean ? RECOGNITION_VOICE_MARKS.ko : RECOGNITION_VOICE_MARKS.en;
+  rules[2] = text.open;
+  rules[3] = rules[3].replace('답 다음에는 그 명반', '본문에서는 그 명반').replace('After the answer, show', 'In the body, show');
+  if (reading !== 'natal') rules[3] = rules[3].replace('같은 성향이', '같은 태도가');
+  rules[5] = text.tense;
+  if (reading !== 'natal') {
+    const at = RULES_KO.length; // MASTER_LINES 의 첫 줄
+    rules[at] = rules[at].replace('타고난 성향은', reading === 'tarot' ? '카드가 비추는 태도는' : '판이 말하는 국면은')
+      .replace('State innate temperament plainly', reading === 'tarot' ? 'State the stance the cards show plainly' : 'State the situation the cast shows plainly');
+  }
+  rules.splice(3, 0, ...text.lines);
+  return rules;
+}
+
 function lensLines(key, korean, contextual) {
   const [name, empathy, scene, action] = LENSES[key][korean ? 'ko' : 'en'];
   return korean ? [
@@ -179,24 +269,27 @@ function lensLines(key, korean, contextual) {
 
 /**
  * @param {string|null} version selectAnswerVoice/resolveAnswerVoice 결과
- * @param {{ master?: string, locale?: string, domains?: string[], service?: string, scope?: string }} options
+ * @param {{ master?: string, locale?: string, domains?: string[], service?: string, scope?: string, reading?: 'natal'|'tarot'|'oracle' }} options reading 은 v6 만 본다. 안 주면 domains·service 로 정한다.
  * @returns {string} OFF 면 ''
  */
-export function answerVoiceBlock(version, { master = 'neutral', locale = 'ko', service, scope, domains = [] } = {}) {
+export function answerVoiceBlock(version, { master = 'neutral', locale = 'ko', service, scope, domains = [], reading } = {}) {
   if (!SUPPORTED_VERSIONS.includes(version)) return '';
   const korean = isKorean(locale);
   const contextual = korean && isChartReadingVoice(version);
   const rules = [...(korean ? RULES_KO : RULES_EN)];
   if (contextual) rules[3] = CONTEXT_RULE_KO;
-  if (version === MASTER_VOICE) {
+  if (isMasterVoice(version)) {
     for (const [index, line] of Object.entries(korean ? MASTER_RULES_KO : MASTER_RULES_EN)) rules[index] = line;
     rules.push(...(korean ? MASTER_LINES_KO : MASTER_LINES_EN));
   }
-  if (version !== LEGACY_ANSWER_VOICE_VERSION) rules[0] = rules[0].replace(LEGACY_ANSWER_VOICE_VERSION, version);
-  const block=[...rules, ...lensLines(answerLensKey(master), korean, contextual)].join('\n');
+  if (version === RECOGNITION_VOICE) applyRecognition(rules, korean, { reading, service, scope, domains });
+  else if (version !== LEGACY_ANSWER_VOICE_VERSION) rules[0] = rules[0].replace(LEGACY_ANSWER_VOICE_VERSION, version);
+  const lens = lensLines(answerLensKey(master), korean, contextual);
+  if (version === RECOGNITION_VOICE) lens[1] = lens[1].replace('- 공감: ', '- 공감(알아보는 말 뒤에): ').replace('- Empathy: ', '- Empathy (after the recognition): ');
+  const block=[...rules, ...lens].join('\n');
   if(version===LEGACY_ANSWER_VOICE_VERSION)return block;
   const purpose=scope || (service ? undefined : ['yeoni','yeoniLove','hanbi','hanbiLove'].includes(master)?'relationship':master==='neo'?'strategy':'life');
-  const editorial = consultationLifeEditorial({service,scope:purpose,locale,plainReading:version !== LIFE_ANSWER_VOICE_VERSION,masterVoice:version === MASTER_VOICE});
+  const editorial = consultationLifeEditorial({service,scope:purpose,locale,plainReading:version !== LIFE_ANSWER_VOICE_VERSION,masterVoice:isMasterVoice(version)});
   const guide = isChartReadingVoice(version) ? chartReadingGuide(domains) : '';
   return [block, editorial, guide].filter(Boolean).join('\n\n');
 }

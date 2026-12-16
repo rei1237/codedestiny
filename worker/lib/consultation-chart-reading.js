@@ -10,10 +10,17 @@ const reading = {
 export const CHART_READING_VOICE = 'answer-voice-v4';
 // 2026-12-16 마스터 직접 상담(docs/context/consultation-voice.md). v4 의 차트 읽기 장치를 그대로 쓰고 말투 규칙만 바꾼다.
 export const MASTER_VOICE = 'answer-voice-v5';
+// 2026-12-17 알아봐 주기(같은 문서 규칙 13). v5 의 장치를 모두 쓰고 여는 순서만 바꾼다. 아직 기본 선택이 아니다.
+export const RECOGNITION_VOICE = 'answer-voice-v6';
 
-/** 차트 자리 근거·기간 주석·돌봄 화자를 쓰는 판인가. 저장된 v4 와 새 v5 가 함께 해당한다. */
+/** 마스터 직접 상담 말투를 쓰는 판인가(v5 이후). */
+export function isMasterVoice(version) {
+  return version === MASTER_VOICE || version === RECOGNITION_VOICE;
+}
+
+/** 차트 자리 근거·기간 주석·돌봄 화자를 쓰는 판인가. 저장된 v4 와 v5 이후가 함께 해당한다. */
 export function isChartReadingVoice(version) {
-  return version === CHART_READING_VOICE || version === MASTER_VOICE;
+  return version === CHART_READING_VOICE || isMasterVoice(version);
 }
 
 export function chartReadingGuide(domains = []) {

@@ -1,5 +1,5 @@
 import { withLLMCache } from "./llm-cache.ts";
-import { CONSULTATION_COUNSEL_GUIDE } from "./fortune/consultation-counsel.mjs";
+import { CONSULTATION_COUNSEL_GUIDE, settleRecognitionRequest } from "./fortune/consultation-counsel.mjs";
 import { selectGeminiModel } from "./gemini-model-policy.js";
 import type { LLMCacheConfig } from "./llm-cache.ts";
 import { buildOutputLanguageDirective, toAiLocale } from "./i18n/ai-locale.js";
@@ -773,7 +773,8 @@ export async function createGeminiContextCache(
 ): Promise<GeminiContextCache | null> {
   if (!isGeminiContextCacheEnabled(env)) return null;
 
-  const prefix = String(input?.prefix || "");
+  // answer-voice-v6 requests are settled before sending, so the cached prefix must be settled the same way.
+  const prefix = settleRecognitionRequest({ systemPrompt: input?.systemPrompt, prompt: String(input?.prefix || "") }).prompt;
   if (prefix.length < GEMINI_CONTEXT_CACHE_MIN_PREFIX_CHARS) return null;
 
   const apiKey = getGeminiApiKey(env);
@@ -1436,8 +1437,9 @@ function applyOutputLocale(request: LLMRequest): LLMRequest {
   const directive = buildOutputLanguageDirective(toAiLocale(request.locale), {
     register: request.outputRegister === "persona" ? "persona" : undefined,
   });
-  if (!directive) return request;
-  return {
+  if (!directive) return settleRecognitionRequest(request);
+  // Only answer-voice-v6 prompts change here; every other request keeps its text.
+  return settleRecognitionRequest({
     ...request,
     // Cache creation and every provider use this same normalization. The guide
     // explicitly excludes extraction/classification and preserves wire schemas.
@@ -1446,7 +1448,7 @@ function applyOutputLocale(request: LLMRequest): LLMRequest {
       directive].filter(Boolean).join("\n\n"),
     prompt: `${request.prompt}\n\n${directive}`,
     ...(request.optionalPrompt ? {optionalPrompt:{...request.optionalPrompt, baseline:`${request.optionalPrompt.baseline}\n\n${directive}`}} : {}),
-  };
+  });
 }
 
 export async function callLLM(
