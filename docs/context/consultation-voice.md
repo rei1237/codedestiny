@@ -51,9 +51,29 @@ updated: 2026-12-16
 | 실천 데이터 | `lib/consultation/action-plan.mjs` | `normalizeActionPlan({ actionPlan: [{period, action, why}], strengths: [{label, score, note?}], improvements: [{label, score, help?}] })` |
 | 실천 블록(화면) | `components/fortune/ActionPlanBlock.tsx` | `<ActionPlanBlock data={…} tone="garden" \| "night" labels={…} />`. 강점·보완 막대와 시기별 실천표를 그린다. 미리보기: 개발 서버 `/dev/action-plan` |
 | 실천 블록(PDF) | `lib/pdf/action-plan.ts` | `drawActionPlan(pdf, font, writer, data, palette)`. 표는 `drawGridTable`(`align: 'left'`)을 쓴다 |
+| 대표 상담 마무리 | `worker/lib/signature-counsel.js` | 인생의 책·인생 총운·연애 비책·신년운세 새 판이 함께 쓴다. `buildSignatureFacts()`(대운·세운을 간지와 연도로 적은 근거), `createSignatureFinisher({ register: 'haeyo' \| 'haera', helps, no })`(면책 제거와 약점 뒤 도움 말), `signaturePracticeRows()`(모델 줄 우선, 빠진 줄은 계산값으로 채움), `signatureCounselOn(env)`(새 기록이 새 판으로 시작할지. 끄는 값은 `SIGNATURE_COUNSEL_ENABLED=false`) |
+| 실천표 라벨 | `lib/consultation/action-plan-labels.ts` | `actionPlanLabels(locale)`와 PDF 표 `actionPlanFigures(data, locale)`. 저장값에 실천표가 없으면 빈 배열이라 예전 기록의 PDF는 그대로다 |
+| 대표 상담 리허설 | `scripts/signature-counsel-voice-rehearse.mjs` | 실제 프롬프트·교정·조립 코드로 mock 표본을 만든다. 글이 바뀌면 `--write`로 다시 쓴다 |
 | 채점기 | `scripts/verify-consultation-voice.mjs` + `config/consultation-voice-manifest.json` | `npm run verify:consultation-voice`. check:fast(test:node)와 CI Static guards에서 돈다 |
 | 흐린 예측 판정 | `lib/consultation/hedged-prediction.mjs` | 일어날 일을 흐리는 "~수 있어요", "가능성이 높아요"를 채점기가 막는다. 할 수 있는 일(능력·선택)을 말하는 "~수 있어요"는 걸지 않는다. 새로 걸러야 할 말은 이 파일의 목록에 더한다. 고칠 수 없는 LLM 표본만 manifest에 `hedgedPredictionAllowance`(허용 개수)를 적는다 |
 | 정본 예시 | `lib/consultation/samples/canon-*.json` | 사주(영냥이)와 타로(연이) 모범 표본. 채점기 기준 표본이자 실천 블록 미리보기 데이터다 |
+
+**승인 판정 표기**
+
+사주 상품은 `worker/lib/saju-authority-consumer.js`의 승인 판정을 함께 쓴다. 기본 표기는 "후보 목·수", "판정 보류" 같은 작업 용어를 담는다. 상담 표기 `SAJU_COUNSEL_WORDING`(`counsel-v1`)은 계산은 같고 말만 다르다. "후보 목·수"는 "목·수"가 되고, 정하지 못한 값은 빈 값이 되어 말하지 않는다.
+
+표기는 기본값이 아니라 상품이 고른다. 저장된 판을 다시 그리는 상품이 있어 기본 표기는 한 글자도 바꾸지 않는다. 카르마·네오 작전실(2.4-3)은 아래 순서로 켠다.
+
+1. 새 판 번호를 정하고 새 기록을 만들 때만 저장한다. 조건은 `!existing && sajuAuthorityOn(env) && signatureCounselOn(env)`다.
+2. 이후의 모든 호출은 플래그가 아니라 저장된 판 번호로 표기를 고른다: `const wording = isCounselPlan(stored) ? SAJU_COUNSEL_WORDING : ''`.
+3. 그 표기를 세 곳에 넘긴다.
+   - 라벨: `approvedSajuLabels(pillars, { wording })`
+   - 프롬프트 규칙: `sajuAuthorityPromptRules(wording)`
+   - 본문 정리: `withoutSingleYongshinText(value, wording)`
+4. 빈 라벨은 줄째 뺀다. "미산출"이나 빈 칸을 그리지 않는다. 남은 작업 용어는 `pruneCounselData(value)`로 걷는다.
+5. 저장된 사실을 다시 계산하는 경로(`readRepresentativeFacts`의 `recompute`)에도 같은 표기를 넘긴다.
+
+참조 구현은 `worker/lib/new-year-counsel.js`(`sectionPlanVersion` 3), `worker/lib/love-secret-counsel.js`(`groupPlanVersion` 3), `worker/routes/life-book-ai.js`(`planVersion` 4)다. 기본 표기가 그대로인지는 `__tests__/ui/signature-counsel-voice.test.mjs`가 본다.
 
 **면책 교정 규칙**
 - 면책 문장을 지우기만 하고 다른 문장은 고치지 않는다.

@@ -2070,9 +2070,32 @@ var SajuReadingDepth = (() => {
     "특수격 후보의 fail/unknown을 성립한 외격으로 설명하지 않습니다. 학파별 관점의 충돌을 임의로 중재하지 않습니다.",
     "질문에 대한 결론과 구체적인 해석·실천 조언을 먼저 제공합니다. 계산 방법 설명으로 상담을 대체하지 않습니다."
   ]);
+  var SAJU_COUNSEL_WORDING = "counsel-v1";
+  var SAJU_AUTHORITY_COUNSEL_RULES = Object.freeze([
+    "고정된 명식과 근거에 적힌 값만 씁니다. 격국·강약·힘이 되는 기운을 다시 계산하거나 새 이름을 붙이지 않습니다.",
+    "힘이 되는 기운은 적힌 이름 그대로 분명하게 말합니다. 적히지 않은 값은 없다고 밝히지 말고 이야기에서 건너뜁니다.",
+    "질문에 대한 결론과 구체적인 해석, 해 볼 일을 먼저 말합니다. 계산하는 방법은 설명하지 않습니다."
+  ]);
+  function counselLabels(labels) {
+    const names = labels.status === "pending" ? [] : labels.candidateNames;
+    const single = !names.length && labels.status !== "pending" && labels.yongshinLabel !== authorityText("singleUnresolved") ? labels.yongshinLabel : "";
+    const useful = names.length ? names.join("·") : single;
+    return {
+      ...labels,
+      wording: SAJU_COUNSEL_WORDING,
+      gyeokguk: labels.gyeokgukStatus === "pending" ? "" : labels.gyeokguk,
+      gyeokgukReason: "",
+      strength: labels.isStrong === null ? "" : labels.strength,
+      yongshinLabel: useful,
+      yongshinExplanation: useful ? `${useful}의 기운이 들어올 때 힘이 납니다.` : "",
+      gisinLabel: "",
+      reading: labels.status === "pending" ? null : labels.reading,
+      promptRules: [...SAJU_AUTHORITY_COUNSEL_RULES]
+    };
+  }
   var elementKo2 = { wood: "목", fire: "화", earth: "토", metal: "금", water: "수" };
   var pillarRow = (value) => typeof value === "string" ? value.length >= 2 ? { stem: value[0], branch: value[1] } : null : value || null;
-  function approvedSajuLabels(pillars = {}) {
+  function approvedSajuLabels(pillars = {}, { wording = "" } = {}) {
     const rows = Object.fromEntries(positions2.flatMap((position) => {
       const row = pillarRow(pillars[position]);
       return row ? [[position, row]] : [];
@@ -2081,7 +2104,7 @@ var SajuReadingDepth = (() => {
     const names = y.usefulCandidateNames;
     const johu = [.../* @__PURE__ */ new Set([...core.yongshin.johu?.hanNan?.elements || [], ...core.yongshin.johu?.joSeup?.elements || []])];
     const { season, hourKnown, complete, hanNan, joSeup, needLevel, supplements } = core.climate;
-    return {
+    const labels = {
       ...authority,
       status: y.status,
       gyeokguk: g.status === "pending" ? authorityText("unknown") : g.finalGyeokguk,
@@ -2104,6 +2127,7 @@ var SajuReadingDepth = (() => {
       reading,
       promptRules: [...SAJU_AUTHORITY_PROMPT_RULES]
     };
+    return wording === SAJU_COUNSEL_WORDING ? counselLabels(labels) : labels;
   }
   function approvedDisplaySaju(power, p, unknown) {
     const text = {}, rows = {};
@@ -2133,6 +2157,11 @@ var SajuReadingDepth = (() => {
       return { power: { ...power, isStrong: null, referenceIsStrong: power?.isStrong, strengthPending: true, yongshin: [], kijishin: [], johuYongshin: [] }, gyeokguk: null };
     }
   }
+  var SINGLE_YONGSHIN_TEXT = [
+    [/용신 연결|기신 연결/g, "오행 연결 참고"],
+    [/용신·희신성 지장간이 함께 열려 기회로 쓰일 여지가 큽니다|기신성 지장간이 열릴 수 있어 부담과 갈등을 낮추어 다뤄야 합니다/g, "희기 판단은 단정하지 말고 질문 주제와 함께 살펴야 합니다"]
+  ];
+  var SINGLE_YONGSHIN_COUNSEL_TEXT = [[/\s*(?:—|\()\s*(?:용신 연결|기신 연결|중립 보조)\)?/g, ""], [/용신 연결|기신 연결|중립 보조/g, ""], [SINGLE_YONGSHIN_TEXT[1][0], ""]];
 
   // lib/saju/reading-depth-public.mjs
   var STEM_ORDER2 = [..."甲乙丙丁戊己庚辛壬癸"];
