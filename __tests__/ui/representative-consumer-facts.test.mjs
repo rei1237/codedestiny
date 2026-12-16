@@ -7,6 +7,7 @@ import ts from 'typescript';
 import * as calendar from '../../lib/korean-calendar/index.js';
 import * as natal from '../../worker/lib/saju-natal-analysis.js';
 import * as temperament from '../../worker/lib/saju-temperament.js';
+import * as counsel from '../../worker/lib/new-year-counsel.js';
 import * as life from '../../worker/lib/life-book-ai-saju.js';
 import * as prevention from '../../worker/lib/fortune-prevention.js';
 import * as judgement from '../../worker/lib/saju-luck-judgement.js';
@@ -22,7 +23,7 @@ for(const n of ast.statements){
 const selected=new Set();
 function select(name){const n=declarations.get(name);if(!n||selected.has(n))return;selected.add(n);function visit(child){if(ts.isIdentifier(child))select(child.text);ts.forEachChild(child,visit)}ts.forEachChild(n,visit)}
 select('calculateNewYearFortuneData');select('buildCanonicalNewYearFacts');
-const context=vm.createContext({...calendar,...natal,...temperament,...life,...prevention,...judgement,console,Date,JSON});
+const context=vm.createContext({...counsel,...calendar,...natal,...temperament,...life,...prevention,...judgement,console,Date,JSON});
 vm.runInContext(ast.statements.filter(n=>selected.has(n)).map(n=>n.getText(ast)).join('\n'),context);
 const birth={birthDate:'2000-05-15',birthTime:'08:30',calendarType:'solar',gender:'male'};
 for(const variant of [birth,{...birth,gender:'female'},{...birth,timeUnknown:true,birthTime:''},{...birth,calendarType:'lunar'}]){

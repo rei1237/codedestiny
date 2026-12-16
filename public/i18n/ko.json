@@ -2494,9 +2494,9 @@
       "yearText2": "분야별 작전",
       "yearText3": "열두 달 작전표",
       "yearText4": "몸의 리듬과 개운",
-      "yearText5": "질문과 타고난 성향",
+      "yearText5": "타고난 성향과 올해 너의 자리",
       "yearText6": "올해의 총운",
-      "yearText7": "재물과 직업",
+      "yearText7": "재물과 수입",
       "yearText8": "애정과 대인관계",
       "yearText9": "1월~12월 월별 흐름",
       "yearText22": "건강과 개운법",
@@ -2645,7 +2645,8 @@
       "media": "웹툰 · 노벨 · 음악",
       "askYeongnyangi": "질문 하나만 깊게 묻고 싶다면 영냥이에게",
       "warningText39": "10년의 흐름",
-      "warningText40": "대운과 대한, 조심할 해와 올해의 판세"
+      "warningText40": "대운과 대한, 조심할 해와 올해의 판세",
+      "yearText23": "직업과 커리어"
     },
     "neoEducation": {
       "alt": "별빛 도서관에서 책을 펼치는 인간형 네오",

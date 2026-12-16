@@ -1,8 +1,10 @@
-export type LifeBookPdfChapter = { kicker: string; title: string; body: string; speaker: string };
+import { actionPlanFigures } from "@/lib/consultation/action-plan-labels";
+
+export type LifeBookPdfChapter = { kicker: string; title: string; body: string; speaker: string; figures?: ReturnType<typeof actionPlanFigures> };
 
 type ReportChapter = { chapterNumber?: number; title?: string; summary?: string; content?: string; advice?: string[] };
 type ReportReading = { title?: string; content?: string; guidance?: string[] };
-type ReportJson = { chapters?: ReportChapter[]; expertReadings?: ReportReading[]; finalMessage?: string };
+type ReportJson = { chapters?: ReportChapter[]; expertReadings?: ReportReading[]; finalMessage?: string; actionPlan?: unknown };
 export type LifeBookPdfSource = {
   /** 결과 API의 조립본. 보관함에는 없어 assistant 메시지의 JSON으로 대신한다. */
   reportJson?: ReportJson | null;
@@ -13,6 +15,8 @@ export const LIFE_BOOK_PDF_SPEAKER = "윤달";
 export const LIFE_BOOK_PDF_FALLBACK_TITLE = "인생의 책";
 const ADVICE_HEADING = "윤달의 조언";
 const READING_KICKER = "깊은 판독";
+const PRACTICE_TITLE = "실천 계획";
+const PRACTICE_LEAD = "책에서 짚은 이야기를 할 일로 옮겼어요. 위에서부터 하나씩 해 보세요.";
 const FINAL_KICKER = "맺는 말";
 
 // 장 제목 → 부 이름. 두 상품(인생의 책·인생 총운)의 정본 장 제목을 함께 덮는다. 옛 세션도 같은 제목이라 그대로 붙는다.
@@ -66,7 +70,7 @@ function withList(body: string, items: unknown) {
 }
 
 /**
- * 받은 인생의 책·인생 총운 전체를 조판 PDF 장 목록으로 바꾼다. 장 → 깊은 판독 → 맺는 말 순서이고,
+ * 받은 인생의 책·인생 총운 전체를 조판 PDF 장 목록으로 바꾼다. 장 → 깊은 판독 → 실천 계획(새 판만) → 맺는 말 순서이고,
  * 본문 글자는 고치지 않는다. 결과 화면과 보관함이 같은 빌더를 쓴다. JSON이 아닌 예전 답변은 통째로 한 장이 된다.
  */
 export function buildLifeBookPdfChapters(source: LifeBookPdfSource): LifeBookPdfChapter[] {
@@ -85,6 +89,8 @@ export function buildLifeBookPdfChapters(source: LifeBookPdfSource): LifeBookPdf
   for (const reading of report?.expertReadings || []) {
     push(READING_KICKER, text(reading?.title), withList(text(reading?.content), reading?.guidance));
   }
+  const figures = actionPlanFigures(report);
+  if (figures.length) chapters.push({ kicker: PRACTICE_TITLE, title: PRACTICE_TITLE, body: PRACTICE_LEAD, speaker: LIFE_BOOK_PDF_SPEAKER, figures });
   const finalMessage = text(report?.finalMessage);
   if (finalMessage) push(FINAL_KICKER, FINAL_KICKER, finalMessage);
   if (!chapters.length && answer && !report) {

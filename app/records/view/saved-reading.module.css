@@ -4,6 +4,11 @@
 /* 액땜 카드 칸: 본문 장(.chapter)과 같은 폭·리듬. 카드가 없으면(옛 기록) :empty 로 접힌다. */
 .remedySlot { max-width: 72ch; margin: 0 auto; padding-top: 28px; }
 .remedySlot:empty { display: none; }
+/* 실천표(공용 ActionPlanBlock): 본문 장과 같은 폭. 보관함 틀은 글자색 토큰만 밤 색으로 바꾸고 카드 바탕(--cd-surface-quiet)은 남기므로,
+   --ap-* 로 글자와 바탕을 한 벌로 맞춘다. 인생의 책은 종이 면 위라 .paperPage 의 종이 색을 쓴다. */
+.planTable { max-width: 72ch; margin: 0 auto; }
+.planTable > section { --ap-ink: var(--nr-text); --ap-muted: var(--nr-muted); --ap-line: var(--nr-border); --ap-paper: var(--nr-surface); --ap-track: var(--nr-border); --ap-strength: var(--nr-accent); --ap-improve: var(--nr-gold); --ap-head: var(--nr-accent); --ap-shade: var(--ap-paper); }
+.book .planTable > section { --ap-ink: #302d26; --ap-muted: #5c4630; --ap-line: #d7d0bf; --ap-paper: #faf7ef; --ap-track: #d7d0bf; --ap-strength: var(--book-reading-accent); --ap-improve: #5c4630; --ap-head: var(--book-reading-accent); --ap-shade: var(--ap-ink); }
 .chapter h2 { margin-bottom: 18px; font-family: 'CodeDestinyDisplay', var(--font-body); font-weight: 500; font-size: 1.4rem; line-height: 1.55; }
 .chapter p { line-height: 1.85; }
 .html { overflow-x: auto; overflow-wrap: anywhere; line-height: 1.85; }

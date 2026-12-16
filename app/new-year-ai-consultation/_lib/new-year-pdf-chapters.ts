@@ -1,3 +1,4 @@
+import { actionPlanFigures } from "@/lib/consultation/action-plan-labels";
 import {
   DOMAIN_CARDS,
   MONTHLY_CHAPTER,
@@ -7,8 +8,10 @@ import {
   splitAssistantSections,
 } from "./answer-sections";
 
-export type NewYearPdfChapter = { kicker: string; title: string; body: string; speaker: string };
+export type NewYearPdfChapter = { kicker: string; title: string; body: string; speaker: string; figures?: ReturnType<typeof actionPlanFigures> };
 export type NewYearPdfSource = {
+  /** 3판부터 저장되는 올해의 실천표. 있으면 새 판이라 질문 답변을 타고난 성향 뒤에 둔다. */
+  actionPlan?: unknown;
   /** 결과 API의 구조화 섹션(llmMeta.sections). 보관함에는 없어 조립본으로 대신한다. */
   sections?: Array<{ key: string; text: string }> | null;
   messages?: Array<{ role: string; content?: string }> | null;
@@ -33,7 +36,8 @@ function toBookBody(value: string) {
  * 그대로 따르고 본문 글자는 고치지 않는다. 결과 화면과 보관함이 같은 빌더를 쓴다.
  * 분야 마커가 없는 예전 답변은 통째로 한 장이 된다.
  */
-export function buildNewYearPdfChapters(source: NewYearPdfSource): NewYearPdfChapter[] {
+export function buildNewYearPdfChapters(source: NewYearPdfSource, locale = "ko"): NewYearPdfChapter[] {
+  const figures = actionPlanFigures({ actionPlan: source.actionPlan }, locale);
   const messages = source.messages || [];
   const answer = String(messages.find((message) => message.role === "assistant")?.content || "").trim();
   const question = String(messages.find((message) => message.role === "user")?.content || "").trim();
@@ -44,9 +48,13 @@ export function buildNewYearPdfChapters(source: NewYearPdfSource): NewYearPdfCha
   const push = (kicker: string, title: string, body: string) => {
     if (body.trim()) chapters.push({ kicker, title, body: toBookBody(body), speaker: NEW_YEAR_PDF_SPEAKER });
   };
-  if (classified.questionAnswer && isGenuineCustomQuestion(question)) {
-    push("네 질문에 대한 답", NEW_YEAR_PDF_QUESTION_TITLE, `“${question}”\n\n${classified.questionAnswer.body}`);
-  }
+  const pushAnswer = () => {
+    if (classified.questionAnswer && isGenuineCustomQuestion(question)) {
+      push("네 질문에 대한 답", NEW_YEAR_PDF_QUESTION_TITLE, `“${question}”\n\n${classified.questionAnswer.body}`);
+    }
+  };
+  const leadFirst = figures.length > 0 && Boolean(bodies.get("nature"));
+  if (!leadFirst) pushAnswer();
   const months = [...classified.monthLetters.entries()].sort(([a], [b]) => a - b)
     .map(([month, letter]) => `● ${month}월 · ${letter.ganji} · ${letter.keyword}\n${letter.body}`).join("\n\n");
   const cards = DOMAIN_CARDS.filter((card) => bodies.get(card.key));
@@ -54,8 +62,10 @@ export function buildNewYearPdfChapters(source: NewYearPdfSource): NewYearPdfCha
   for (const card of cards) {
     if (card.key === "health" && !monthlyPlaced) { push(MONTHLY_CHAPTER.kicker, MONTHLY_CHAPTER.label, months); monthlyPlaced = true; }
     push(card.kicker, card.label, bodies.get(card.key) || "");
+    if (leadFirst && card.key === "nature") pushAnswer();
   }
   if (!monthlyPlaced) push(MONTHLY_CHAPTER.kicker, MONTHLY_CHAPTER.label, months);
   if (!cards.length) return [{ kicker: "", title: FALLBACK_TITLE, body: toBookBody(answer), speaker: NEW_YEAR_PDF_SPEAKER }];
+  if (figures.length && chapters.length) chapters[chapters.length - 1].figures = figures;
   return chapters;
 }

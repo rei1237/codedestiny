@@ -32,6 +32,30 @@ export const SAJU_AUTHORITY_PROMPT_RULES = Object.freeze([
   '질문에 대한 결론과 구체적인 해석·실천 조언을 먼저 제공합니다. 계산 방법 설명으로 상담을 대체하지 않습니다.',
 ]);
 
+/**
+ * 상담 문구 표기(2026-12-16, docs/context/consultation-voice.md "승인 판정 표기"). 계산과 판정은 기본 표기와 같고,
+ * 고객과 프롬프트에 닿는 말만 다르다: '후보 목·수' → '목·수', '판정 보류'·'추가 판정이 필요한 항목' → 빈 값(말하지 않는다).
+ * 🔴 새 기록에만 쓴다. 저장된 결과를 다시 그리는 곳에서는 부르지 않는다. 기본값(표기 없음)은 글자 하나 바뀌지 않는다.
+ */
+export const SAJU_COUNSEL_WORDING = 'counsel-v1';
+export const SAJU_AUTHORITY_COUNSEL_RULES = Object.freeze([
+  '고정된 명식과 근거에 적힌 값만 씁니다. 격국·강약·힘이 되는 기운을 다시 계산하거나 새 이름을 붙이지 않습니다.',
+  '힘이 되는 기운은 적힌 이름 그대로 분명하게 말합니다. 적히지 않은 값은 없다고 밝히지 말고 이야기에서 건너뜁니다.',
+  '구체적인 해석과 해 볼 일을 말합니다. 계산하는 방법은 설명하지 않습니다.',
+]);
+export const sajuAuthorityPromptRules = (wording = '') => (wording === SAJU_COUNSEL_WORDING ? SAJU_AUTHORITY_COUNSEL_RULES : SAJU_AUTHORITY_PROMPT_RULES);
+/** 기본 라벨을 상담 문구로 옮긴다. 정하지 못한 값은 빈 문자열·null 이라 부르는 쪽이 줄째 뺀다. */
+function counselLabels(labels) {
+  const names = labels.status === 'pending' ? [] : labels.candidateNames;
+  const single = !names.length && labels.status !== 'pending' && labels.yongshinLabel !== authorityText('singleUnresolved') ? labels.yongshinLabel : '';
+  const useful = names.length ? names.join('·') : single;
+  return { ...labels, wording: SAJU_COUNSEL_WORDING,
+    gyeokguk: labels.gyeokgukStatus === 'pending' ? '' : labels.gyeokguk, gyeokgukReason: '',
+    strength: labels.isStrong === null ? '' : labels.strength,
+    yongshinLabel: useful, yongshinExplanation: useful ? `${useful}의 기운이 들어올 때 힘이 납니다.` : '', gisinLabel: '',
+    reading: labels.status === 'pending' ? null : labels.reading, promptRules: [...SAJU_AUTHORITY_COUNSEL_RULES] };
+}
+
 export function consumerPillars(rows) {
   const stems = [...'甲乙丙丁戊己庚辛壬癸'], branches = [...'子丑寅卯辰巳午未申酉戌亥'];
   const stemKo = [...'갑을병정무기경신임계'], branchKo = [...'자축인묘진사오미신유술해'];
@@ -82,8 +106,9 @@ const pillarRow = value => typeof value === 'string' ? (value.length >= 2 ? { st
  * 고객 라벨·프롬프트 사실에 쓰는 승인 판정 투영. 계산은 하지 않는다.
  * pillars 는 {year:'庚午'} 또는 {year:{stem,branch}}. 시주가 없으면 보류(pending)로 나온다.
  * 호출하는 쪽이 신규 계산에서만 부른다. 저장된 결과에는 쓰지 않는다.
+ * wording 에 SAJU_COUNSEL_WORDING 을 주면 같은 판정을 상담 문구로 돌려준다.
  */
-export function approvedSajuLabels(pillars = {}) {
+export function approvedSajuLabels(pillars = {}, { wording = '' } = {}) {
   const rows = Object.fromEntries(positions.flatMap(position => {
     const row = pillarRow(pillars[position]);
     return row ? [[position, row]] : [];
@@ -92,7 +117,7 @@ export function approvedSajuLabels(pillars = {}) {
   const names = y.usefulCandidateNames;
   const johu = [...new Set([...(core.yongshin.johu?.hanNan?.elements || []), ...(core.yongshin.johu?.joSeup?.elements || [])])];
   const { season, hourKnown, complete, hanNan, joSeup, needLevel, supplements } = core.climate;
-  return { ...authority, status: y.status, gyeokguk: g.status === 'pending' ? authorityText('unknown') : g.finalGyeokguk,
+  const labels = { ...authority, status: y.status, gyeokguk: g.status === 'pending' ? authorityText('unknown') : g.finalGyeokguk,
     gyeokgukStatus: g.status, gyeokgukReason: g.judgmentReason, specialDecision: g.specialDecision, adoptedSpecialId: g.adoptedSpecialId,
     strengthScore: core.strength.complete ? core.strength.score : null,
     jong: g.status === 'pending' ? { isJong: null } : { ...legacyJongShape(core) },
@@ -104,6 +129,7 @@ export function approvedSajuLabels(pillars = {}) {
     yongshinLabel: y.status === 'pending' ? authorityText('unknown') : names.length ? `후보 ${names.join('·')}` : y.coreYongshinKo,
     yongshinExplanation: y.requiredExplanation.whyThisElement, gisinLabel: authorityText('notEvaluated'), reading,
     promptRules: [...SAJU_AUTHORITY_PROMPT_RULES] };
+  return wording === SAJU_COUNSEL_WORDING ? counselLabels(labels) : labels;
 }
 
 /** buildSajuNatalAnalysis 결과 위에 승인 판정을 덮는다. 원본의 강약·용신이 신규 결과로 새지 않게 한다. */
@@ -114,7 +140,7 @@ export function overlayApprovedNatalAnalysis(analysis, labels) {
     jong: labels.jong,
     johu: { ...labels.climate, type: labels.climate.hanNan.type, moistType: labels.climate.joSeup.type, score: labels.climate.hanNan.score ?? null },
     analysisBasis: labels.calculationVersion, strength: labels.strength,
-    usefulGod: `${labels.yongshinLabel}. ${labels.yongshinExplanation}`, unfavorableGod: labels.gisinLabel,
+    usefulGod: [labels.yongshinLabel, labels.yongshinExplanation].filter(Boolean).join('. '), unfavorableGod: labels.gisinLabel,
     limitation: labels.yongshinExplanation };
 }
 
@@ -154,11 +180,11 @@ export function lifeBookPillars(raw) {
 
 /** 프롬프트·화면에 함께 싣는 승인 판정 요약. 보류면 격국 이름도 보류로 보여 준다(시주에 따라 갈리는 후보이기 때문). */
 export function approvedSajuFacts(labels) {
-  return { projectionVersion: 'candidate-facts-v1', status: labels.status, gyeokguk: labels.gyeokgukStatus === 'pending' ? authorityText('unknown') : labels.gyeokguk,
+  return { projectionVersion: 'candidate-facts-v1', status: labels.status, gyeokguk: labels.gyeokgukStatus === 'pending' && !labels.wording ? authorityText('unknown') : labels.gyeokguk,
     gyeokgukStatus: labels.gyeokgukStatus, gyeokgukReason: labels.gyeokgukReason, strength: labels.strength, isStrong: labels.isStrong,
     yongshinLabel: labels.yongshinLabel, yongshinExplanation: labels.yongshinExplanation, gisinLabel: labels.gisinLabel,
     candidateNames: labels.candidateNames, johuCandidateNames: labels.johuCandidateNames, promptRules: labels.promptRules,
-    calculationVersion: labels.calculationVersion, natalAnalysisId: labels.natalAnalysisId };
+    calculationVersion: labels.calculationVersion, natalAnalysisId: labels.natalAnalysisId, ...(labels.wording ? { wording: labels.wording } : {}) };
 }
 
 /**
@@ -171,13 +197,16 @@ const SINGLE_YONGSHIN_TEXT = [
   [/용신·희신성 지장간이 함께 열려 기회로 쓰일 여지가 큽니다|기신성 지장간이 열릴 수 있어 부담과 갈등을 낮추어 다뤄야 합니다/g, '희기 판단은 단정하지 말고 질문 주제와 함께 살펴야 합니다'],
 ];
 
+// 상담 문구에서는 희기를 가릴 수 없는 문장을 통째로 뺀다.
+const SINGLE_YONGSHIN_COUNSEL_TEXT = [[/\s*(?:—|\()\s*(?:용신 연결|기신 연결|중립 보조)\)?/g, ''], [/용신 연결|기신 연결|중립 보조/g, ''], [SINGLE_YONGSHIN_TEXT[1][0], '']];
+
 /** 신살·개고의 희기 표현은 단일 용신으로 계산됐다. 계산은 그대로 두고 프롬프트로 나갈 값만 판정 없는 표현으로 바꾼다. */
-export function withoutSingleYongshinText(value) {
-  if (typeof value === 'string') return SINGLE_YONGSHIN_TEXT.reduce((text, [pattern, to]) => text.replace(pattern, to), value);
-  if (Array.isArray(value)) return value.map(withoutSingleYongshinText);
+export function withoutSingleYongshinText(value, wording = '') {
+  if (typeof value === 'string') return (wording === SAJU_COUNSEL_WORDING ? SINGLE_YONGSHIN_COUNSEL_TEXT : SINGLE_YONGSHIN_TEXT).reduce((text, [pattern, to]) => text.replace(pattern, to), value);
+  if (Array.isArray(value)) return value.map(item => withoutSingleYongshinText(item, wording));
   if (!value || Object.getPrototypeOf(value) !== Object.prototype) return value;
   return Object.fromEntries(Object.entries(value).map(([key, item]) => [key,
-    key === 'favorable' || key === 'isFavorableOverall' ? null : withoutSingleYongshinText(item)]));
+    key === 'favorable' || key === 'isFavorableOverall' ? null : withoutSingleYongshinText(item, wording)]));
 }
 
 export function overlayApprovedLifeBookChart(raw, labels = approvedSajuLabels(lifeBookPillars(raw))) {
@@ -188,8 +217,8 @@ export function overlayApprovedLifeBookChart(raw, labels = approvedSajuLabels(li
       runtimeInterpretation: { powerScore: labels.strengthScore, isStrong: labels.isStrong, yongshin: labels.candidates, kijishin: [],
         johuType: labels.climate.hanNan.type, jongCandidate: labels.jong.name || '',
         johuCandidates: labels.johuCandidateNames, limitation: labels.yongshinExplanation } } } : {}),
-    ...(raw.shinsal ? { shinsal: withoutSingleYongshinText(raw.shinsal) } : {}),
-    ...(gyeokguk ? { advancedFactors: { ...withoutSingleYongshinText(raw.advancedFactors), gyeokguk: { ...gyeokguk, finalGyeokguk: facts.gyeokguk, finalType: null,
+    ...(raw.shinsal ? { shinsal: withoutSingleYongshinText(raw.shinsal, labels.wording) } : {}),
+    ...(gyeokguk ? { advancedFactors: { ...withoutSingleYongshinText(raw.advancedFactors, labels.wording), gyeokguk: { ...gyeokguk, finalGyeokguk: facts.gyeokguk, finalType: null,
       judgmentReason: labels.gyeokgukReason, judgmentReasonNeo: labels.gyeokgukReason, status: labels.gyeokgukStatus } } } : {}),
     ...(reading ? { fortuneFacts: { ...reading,
       ...(reading.readingBase ? { readingBase: { ...reading.readingBase, strength: labels.strength, usefulGod: labels.yongshinLabel, unfavorableGod: labels.gisinLabel } } : {}),

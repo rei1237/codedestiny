@@ -58,7 +58,7 @@ function fixture(accessType = 'pass', env = {}) {
     updateOne: async (filter, update) => { if (!doc || !matches(doc, filter)) return { modifiedCount: 0 }; for (const [key, value] of Object.entries(update.$set || {})) set(doc, key, value); return { modifiedCount: 1 }; },
   };
   const plan = Array.from({ length: 15 }, (_, i) => ({ id: `section${i}`, kind: 'chapter', evidenceRefs: [], targetChars: 2600 }));
-  const ctx = vm.createContext({ ...require('../../worker/lib/consultation-answer-contract.js'), ...require('../../worker/lib/trait-profile/index.js'), ...require('../../worker/lib/engine-rollout.js'), buildShinsalFactsBlock: require('../../lib/saju/shinsal-facts-block.mjs').buildShinsalFactsBlock, runWithAiLocale, getAmbientAiLocale, storedAiLocale, toAiLocale, URL, Request, Response, Headers, Date, JSON, Map, crypto: webcrypto,
+  const ctx = vm.createContext({ ...require('../../worker/lib/consultation-answer-contract.js'), ...require('../../worker/lib/life-book-counsel.js'), ...require('../../worker/lib/signature-counsel.js'), ...require('../../worker/lib/trait-profile/index.js'), ...require('../../worker/lib/engine-rollout.js'), buildShinsalFactsBlock: require('../../lib/saju/shinsal-facts-block.mjs').buildShinsalFactsBlock, runWithAiLocale, getAmbientAiLocale, storedAiLocale, toAiLocale, URL, Request, Response, Headers, Date, JSON, Map, crypto: webcrypto,
     fetch: async () => { throw new Error('EXTERNAL_FETCH_BLOCKED'); },
     clean: (v, max = 100000) => String(v || '').trim().slice(0, max), randomToken: () => String(++tick),
     readJson: request => request.json(), json: (body, init) => new Response(JSON.stringify(body), init),
@@ -114,13 +114,28 @@ function fixture(accessType = 'pass', env = {}) {
   });
   load(ctx, 'worker/lib/result-storage.js', ['resultStorageUnavailable', 'resultStorageFailurePayload']);
   load(ctx, 'worker/lib/late-usage-settlement.js', ['lateUsageSettlementFailure', 'usageSettlementSetFields', 'lateAccessDenialSettlement']);
-  load(ctx, 'worker/routes/life-book-ai.js', ['handleStart', 'runWithConcurrency', 'reserveProviderCallOnce', 'releaseSectionLock', 'saveLifeBookState', 'finishLifeBookDelivery', 'lifeBookLengthOptions', 'isLifeBookLengthOnlyIssue', 'lifeBookLengthBoostTarget', 'generationWaveCap', 'buildPriorHalfExcerpt', 'isLifeBookSoftIssue', 'scrubLifeBookSectionResult', 'lifeBookDeliveryResponse', 'dropPriorHalfRepeats', 'lifeBookRetryMeta', 'lifeBookRetryPayload', 'lifeBookHeldClaimFields', 'lifeBookRepairTargets', 'lifeBookRetryReset', 'handleRetry', 'handleRefundRequest', 'repairLifeBookSectionResult', 'splitLifeBookSentences', 'dropForbiddenSentences', 'lifeBookFallbackList', 'lifeBookFrameFallback', 'toStringList', 'lifeBookShinsalBlock']);
+  load(ctx, 'worker/routes/life-book-ai.js', ['handleStart', 'runWithConcurrency', 'reserveProviderCallOnce', 'releaseSectionLock', 'saveLifeBookState', 'finishLifeBookDelivery', 'lifeBookLengthOptions', 'isLifeBookLengthOnlyIssue', 'lifeBookLengthBoostTarget', 'generationWaveCap', 'buildPriorHalfExcerpt', 'isLifeBookSoftIssue', 'scrubLifeBookSectionResult', 'lifeBookDeliveryResponse', 'dropPriorHalfRepeats', 'lifeBookRetryMeta', 'lifeBookRetryPayload', 'lifeBookHeldClaimFields', 'lifeBookRepairTargets', 'lifeBookRetryReset', 'handleRetry', 'handleRefundRequest', 'repairLifeBookSectionResult', 'splitLifeBookSentences', 'dropForbiddenSentences', 'lifeBookFallbackList', 'lifeBookFrameFallback', 'toStringList', 'lifeBookShinsalBlock', 'lifeBookCounselFacts']);
   const post = (body = {}) => ctx.handleStart(new Request('https://mock.test/api/life-book-ai/generate', {
     method: 'POST', headers: { 'Content-Type': 'application/json', 'idempotency-key': 'original-paid-request' }, body: JSON.stringify(body),
   }), env);
   return { ctx, post, get doc() { return doc; }, get calls() { return calls; }, get charges() { return charges; }, get refunds() { return refunds; },
     fault: value => { fault = value; }, permitted: value => { permitted = value; }, owner: value => { owner = value; }, loseApply: () => { applyLost = true; }, denyApply: () => { applyDenied = true; } };
 }
+
+test('새 기록만 마스터 직접 상담 판(4)으로 시작하고, 끄거나 이어 쓰는 기록은 앞 판으로 간다', async () => {
+  const { calculateLifeBookAiSaju } = require('../../worker/lib/life-book-ai-saju.js');
+  const raw = calculateLifeBookAiSaju({ birthDate: '1988-05-15', birthTime: '08:30', gender: 'male', calendarType: 'solar' });
+  for (const [env, version] of [[{ SAJU_GYEOKGUK_AUTHORITY_V2: 'true' }, 4], [{ SAJU_GYEOKGUK_AUTHORITY_V2: 'true', SIGNATURE_COUNSEL_ENABLED: 'false' }, 2], [{ SAJU_GYEOKGUK_AUTHORITY_V2: 'false' }, 2]]) {
+    const f = fixture('pass', env), seen = [], original = f.ctx.buildSectionPlan;
+    f.ctx.calculateLifeBookAiSaju = () => clone(raw);
+    f.ctx.buildSectionPlan = (input, options) => { seen.push(options?.version); return original(input, options); };
+    await f.post();
+    assert.equal(seen[0], version);
+    env.SAJU_GYEOKGUK_AUTHORITY_V2 = 'true'; seen.length = 0;
+    await f.post({ sessionId: f.doc.id });
+    assert.ok(seen.every((value) => value !== 4), '이어 쓰는 기록에 새 판을 고르지 않는다');
+  }
+});
 
 for (const accessType of ['pass', 'subscription', 'paid']) test(`${accessType}: approved authority survives concurrent start, payment return, OFF resume and completed reread`, async () => {
   const { calculateLifeBookAiSaju } = require('../../worker/lib/life-book-ai-saju.js');

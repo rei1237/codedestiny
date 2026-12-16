@@ -17,7 +17,7 @@ import { buildSajuAdvancedFactors } from "./saju-ai-prompt.js";
 import { redactForLog } from "./log-redact.js";
 import { buildLoveSecretReference } from "./love-secret-reference.js";
 import { calculateLifeBookAiSaju } from "./life-book-ai-saju.js";
-import { approvedCompatSupportFacts, approvedSajuLabels, lifeBookPillars, overlayApprovedLifeBookChart, withoutSingleYongshinText } from "./saju-authority-consumer.js";
+import { SAJU_COUNSEL_WORDING, approvedCompatSupportFacts, approvedSajuLabels, lifeBookPillars, overlayApprovedLifeBookChart, withoutSingleYongshinText } from "./saju-authority-consumer.js";
 import { buildSajuLoveCompatibility } from "./master-love-codex-compat.js";
 import { buildLoveDayCalendar, todayKstYmd } from "./love-secret-ai-calendar.js";
 import {
@@ -496,9 +496,18 @@ function buildLoveChart(saju, { partnerBase = null, hourCorrection = null } = {}
 }
 
 // 일진 점수·궁합·이상형 선택은 raw 차트로 끝낸 뒤 고객·프롬프트에 닿는 라벨만 승인 판정으로 바꾼다.
+const COUNSEL_STRENGTH_TIPS = {
+  true: "연애에서도 내 의견과 에너지가 먼저 움직입니다. 만날 때마다 상대가 정할 자리를 하나 비워 두면 오래 갑니다.",
+  false: "상대의 기분에 맞추느라 내 기준을 뒤로 미루기 쉽습니다. 만나기 전에 오늘 꼭 지킬 것 하나를 정해 두면 마음이 지치지 않습니다.",
+};
+/** 새 판의 날짜 근거는 손님 화면과 PDF 에도 나간다. 분류 이름을 손님 말로 바꾼다(점수와 날짜 선택은 그대로). */
+function tidyCounselDayTags(calendar) {
+  const tidy = (tag) => tag.replace(/^참고 오행 (\S) 기운$/u, "힘이 되는 $1 기운").replace(/^주의 오행 (\S) 기운$/u, "기운이 흩어지는 $1 기운");
+  for (const day of new Set([...calendar.days, ...(calendar.best || []), ...(calendar.caution || [])])) if (Array.isArray(day?.tags)) day.tags = day.tags.map(tidy);
+}
 function applyApprovedToLoveChart(chart, saju, labels) {
   const overlay = overlayApprovedLifeBookChart(saju, labels);
-  const strengthTip = labels.isStrong === true
+  const strengthTip = labels.wording === SAJU_COUNSEL_WORDING ? COUNSEL_STRENGTH_TIPS[labels.isStrong] || "" : labels.isStrong === true
     ? "신강 구조라 연애에서 내 의견과 에너지가 강하게 작동할 수 있으니, 상대가 주도할 공간을 남겨두는 운영이 중요합니다."
     : labels.isStrong === false
       ? "신약 구조라 상대에게 과도하게 맞추거나 의존하지 않도록 자기 기준을 먼저 세우는 것이 중요합니다."
@@ -517,7 +526,7 @@ function applyApprovedToLoveChart(chart, saju, labels) {
     usefulElement: "",
     unfavorableElement: "",
     gyeokguk: { finalGyeokguk: overlay.approvedSaju.gyeokguk, judgmentReason: clean(labels.gyeokgukReason, 300), breakFactors: [] },
-    shinsal: withoutSingleYongshinText(chart.shinsal),
+    shinsal: withoutSingleYongshinText(chart.shinsal, labels.wording),
     loveReference,
     approvedSaju: overlay.approvedSaju,
   };
@@ -773,10 +782,12 @@ export function calculateLoveSecretAiSaju(normalized, options = {}) {
   const rawPartnerChart = partnerSaju ? buildLoveChart(partnerSaju, { hourCorrection: partnerHourCorrection }) : undefined;
   const rawCompatibility = partnerSaju ? buildLoveCompatibility(mySaju, partnerSaju, rawMyChart, rawPartnerChart) : undefined;
   const calendar = buildLoveCalendarFor(rawMyChart, options.nowMs, authorityEnabled);
-  const myLabels = authorityEnabled ? approvedSajuLabels(lifeBookPillars(mySaju)) : null;
-  const partnerLabels = authorityEnabled && partnerSaju ? approvedSajuLabels(lifeBookPillars(partnerSaju)) : null;
+  const wording = options.counselWording === true ? SAJU_COUNSEL_WORDING : "";
+  const myLabels = authorityEnabled ? approvedSajuLabels(lifeBookPillars(mySaju), { wording }) : null;
+  const partnerLabels = authorityEnabled && partnerSaju ? approvedSajuLabels(lifeBookPillars(partnerSaju), { wording }) : null;
   const myChart = myLabels ? applyApprovedToLoveChart(rawMyChart, mySaju, myLabels) : rawMyChart;
   const partnerChart = partnerLabels ? applyApprovedToLoveChart(rawPartnerChart, partnerSaju, partnerLabels) : rawPartnerChart;
+  if (wording && Array.isArray(calendar?.days)) tidyCounselDayTags(calendar);
   const compatibility = partnerLabels
     ? { ...rawCompatibility, yongshinSupport: approvedCompatSupportFacts(rawCompatibility.yongshinSupport, myLabels, partnerLabels) }
     : rawCompatibility;

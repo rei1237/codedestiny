@@ -82,3 +82,12 @@ test('the PDF helper typesets the same bars and plan rows, and skips empty data'
   assert.equal(drawActionPlan(empty.pdf, 'body', empty.writer, {}), false);
   assert.equal(empty.texts.length + empty.rects.length, 0);
 });
+
+test('the library pairs the plan ink and paper, so night text never lands on the light card', () => {
+  assert.match(readFileSync('app/records/view/SavedServiceReading.tsx', 'utf8'), /<div className=\{styles\.planTable\}><ActionPlanBlock /);
+  const css = readFileSync('app/records/view/saved-reading.module.css', 'utf8');
+  for (const rule of ['.planTable > section', '.book .planTable > section']) {
+    const body = css.split(`\n${rule} {`)[1]?.split('}')[0] || '';
+    for (const token of ['--ap-ink', '--ap-muted', '--ap-head', '--ap-paper']) assert.ok(body.includes(`${token}: `), `${rule} ${token}`);
+  }
+});

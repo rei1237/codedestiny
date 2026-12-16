@@ -5,7 +5,9 @@ import { connectNewYearTiming, readRepresentativeFacts } from '../lib/representa
 import { runWithAiLocale, storedAiLocale } from '../lib/ai-locale-context.js';
 import {calculateNatalSaju} from "../../lib/korean-calendar/index.js";
 import { buildSajuNatalAnalysis, SAJU_ELEMENT_KO } from "../lib/saju-natal-analysis.js";
-import { approvedSajuLabels, overlayApprovedNatalAnalysis, sajuAuthorityOn } from "../lib/saju-authority-consumer.js";
+import { SAJU_COUNSEL_WORDING, approvedSajuLabels, overlayApprovedNatalAnalysis, sajuAuthorityOn } from "../lib/saju-authority-consumer.js";
+import { NEW_YEAR_COUNSEL_PLAN_VERSION, NEW_YEAR_COUNSEL_SYSTEM_PROMPT, buildNewYearCounselPrompt, counselJohuText, counselMonthFlow, deriveNewYearCounselSections, finishNewYearCounselText, isNewYearCounselPlan, newYearCounselFactLines, newYearCounselFacts, newYearPracticeRows } from "../lib/new-year-counsel.js";
+import { signatureCounselOn } from "../lib/signature-counsel.js";
 import { sajuTemperamentPromptLines, SAJU_LUCK_JUDGEMENT_RULE } from '../lib/saju-temperament.js';
 import { buildNatalJudgementFacts, buildLuckJudgement, compactLuckJudgement, luckDynamicsFor } from '../lib/saju-luck-judgement.js';
 import { buildLuckNatalInteractions } from '../lib/life-book-ai-saju.js';
@@ -289,7 +291,11 @@ const NEW_YEAR_AI_SECTIONS_V2 = Object.freeze([
 ]);
 
 /** 저장 세션의 sectionPlanVersion으로 구성을 고른다. 버전이 없으면(예전 세션·생성 중이던 세션) V1. */
+// 3판(마스터 직접 상담, 2026-12-16): 2판의 장·분량·소제목 계약을 그대로 두고 말하는 방식만 바꾼다(new-year-counsel.js).
+const NEW_YEAR_AI_SECTIONS_V3 = deriveNewYearCounselSections(NEW_YEAR_AI_SECTIONS_V2);
+
 function newYearSectionsForPlan(version) {
+  if (isNewYearCounselPlan(version)) return NEW_YEAR_AI_SECTIONS_V3;
   return Number(version) >= 2 ? NEW_YEAR_AI_SECTIONS_V2 : NEW_YEAR_AI_SECTIONS_V1;
 }
 
@@ -299,7 +305,8 @@ function ownsQuestion(section) {
 }
 
 function planMaxTotalChars(sections) {
-  return sections === NEW_YEAR_AI_SECTIONS_V2 ? NEW_YEAR_AI_V2_MAX_TOTAL_CHARS : NEW_YEAR_AI_MAX_TOTAL_CHARS;
+  // 3판은 2판의 분량 계약을 그대로 쓰므로 상한도 2판과 같다.
+  return Number(sections?.[0]?.planVersion) >= 2 ? NEW_YEAR_AI_V2_MAX_TOTAL_CHARS : NEW_YEAR_AI_MAX_TOTAL_CHARS;
 }
 // 6섹션 목표 합 28,500~32,000자. 전체 수용 하한은 유지해 분량 때문에 정상 결과를 버리지 않는다.
 // 정상 경로에서 MIN_TOTAL_CHARS·MAX_TOTAL_CHARS 어느 쪽도 걸리지 않아 압축 패스가 불필요하다.
@@ -346,6 +353,12 @@ const NEW_YEAR_AI_REQUIRED_TOPIC_PATTERNS = Object.freeze({
   interaction: /천간|지지|합|충|형|파|해|십신/,
   monthly: /월별|월운|1월|2월|3월|4월|5월|6월|7월|8월|9월|10월|11월|12월/,
   practice: /선택|실천|조언|정돈|회복|관리/,
+});
+// 3판은 용신을 '힘이 되는 기운'으로, 조후를 계절과 온도의 말로 부른다. 용어가 없다고 다시 부르지 않는다.
+const NEW_YEAR_COUNSEL_TOPIC_PATTERNS = Object.freeze({
+  ...NEW_YEAR_AI_REQUIRED_TOPIC_PATTERNS,
+  usefulGod: /용신|희신|(?:힘이|도움이) 되는 [^.\n]{0,12}기운/,
+  climate: /조후|계절|온도|따뜻|뜨거|서늘|차가|차갑|봄|여름|가을|겨울/,
 });
 // 월별 흐름과 별개로 요구하는 6개 카테고리 소제목 — 라벨 중 하나라도 있으면 해당 카테고리는 다룬 것으로 인정한다.
 const NEW_YEAR_AI_REQUIRED_CATEGORY_LABELS = Object.freeze({
@@ -663,9 +676,10 @@ function buildYongshinSummary(dayMaster, fiveElements, natalAnalysis) {
   };
 }
 
-function buildJohuSummary(natalAnalysis) {
+function buildJohuSummary(natalAnalysis, counsel = false) {
   const johu = natalAnalysis.johu;
   const useful = (natalAnalysis.power?.johuYongshin || []).map((element) => SAJU_ELEMENT_KO[element]);
+  if (counsel) return { season: johu.season, type: johu.type, score: johu.score, moistType: johu.moistType, urgentElementKo: useful.join("·"), usefulElementsKo: useful, ...counselJohuText({ season: johu.season, type: johu.type, useful }) };
   const climateLabels = { hot: "열기가 강한 편", warm: "따뜻한 편", neutral: "한난이 비교적 균형을 이룬 편", cool: "서늘한 편", cold: "차가운 편" };
   return {
     season: johu.season,
@@ -712,7 +726,9 @@ function buildDomainSignals({ annualTenGod, yongshin, johu, monthlyFlow }) {
   const domain = TEN_GOD_DOMAIN[annualTenGod] || "새해의 역할 변화";
   return {
     career: `${annualTenGod || "세운"}은 ${domain}을 통해 일의 방향을 드러냅니다.`,
-    money: approved
+    money: yongshin.wording
+      ? "힘이 되는 기운이 드는 달에 수입의 길을 넓히고, 부딪히는 달에는 큰 지출을 하루 늦춘다."
+      : approved
       ? "도움이 되는 기운은 후보로만 봅니다. 재성이 움직이는 달의 수입과 지출을 나란히 적어 보며 판단하는 쪽이 안정적입니다."
       : "월별 운 판정이 좋은 흐름인 달에는 수입의 숨통을 넓혀 보고, 조심할 흐름인 달에는 지출을 줄이는 쪽이 안정적입니다.",
     love: "합이 드는 달에는 관계가 가까워지고, 충이 드는 달에는 오래 미룬 대화가 표면으로 올라옵니다.",
@@ -720,7 +736,9 @@ function buildDomainSignals({ annualTenGod, yongshin, johu, monthlyFlow }) {
       ? "한난과 조습을 함께 살피며 수면과 호흡의 리듬을 먼저 다듬는 편이 좋습니다."
       : `${johu.urgentElementKo} 조절이 컨디션의 핵심이며, 수면과 호흡의 리듬을 먼저 다듬는 편이 좋습니다.`,
     relationship: `${domain}과 맞닿은 인간관계 신호가 강해, 오래된 인연은 ${annualTenGod || "세운"}의 흐름 속에서 다시 정비되고 새 인연은 조직·모임을 통해 이어지기 쉽습니다.`,
-    study: approved
+    study: yongshin.wording
+      ? "힘이 되는 기운이 드는 달에 집중을 몰아 쓰고, 부딪히는 달에는 배운 것을 정리한다."
+      : approved
       ? "후보 기운이 드는 시기를 확정된 길운으로 보지 말고, 집중이 잘 된 시기를 기록하며 리듬을 찾는 편이 낫습니다."
       : `월별 운 판정이 좋은 흐름인 시기에 집중을 몰아 쓰고, ${johu.urgentElementKo}이 흐트러지는 시기엔 무리한 목표보다 리듬 회복을 먼저 다루는 편이 낫습니다.`,
     opportunityMonths,
@@ -746,7 +764,7 @@ function officerElementOf(dayElement) {
 // 조언 문장이 아니라 사실 진술(근거)만 만든다 — 조언 서술은 LLM 상담문이 담당한다.
 // 총운은 운 판정(luck-dynamics: 합거·합화·충·형·입묘·올해 바탕까지 본 결과)을 그대로 옮긴다.
 // 🔴 "용신 오행 달이면 +1"을 다시 넣지 않는다 — 용신이 묶이는(합거) 달도 +1 이 되던 신호를 이것으로 대체했다(S15-6).
-function buildMonthlyDomainSignals({ element, branch, tenGod, relationToDayBranch, luck = null }, ctx) {
+function buildMonthlyDomainSignals({ element, branch, tenGod, relationToDayBranch, luck = null, flow = null }, ctx) {
   const { dayElement, yongshin, johu, targetTenGod, gender } = ctx;
   const gisin = yongshin.gisinKo;
   const urgent = johu.urgentElementKo;
@@ -814,7 +832,7 @@ function buildMonthlyDomainSignals({ element, branch, tenGod, relationToDayBranc
   if (feedsGisin) health -= 1;
   if (hasChung) health -= 1;
   const healthBasis = healthElementLive
-    ? (approved ? "조후 보완 후보 기운이 들어 컨디션을 살피기 좋은 달" : `조후 급용신 ${urgent}이 채워져 컨디션이 안정되는 달`)
+    ? (yongshin.wording ? "몸의 온도를 맞춰 주는 기운이 들어 컨디션이 살아나는 달" : approved ? "조후 보완 후보 기운이 들어 컨디션을 살피기 좋은 달" : `조후 급용신 ${urgent}이 채워져 컨디션이 안정되는 달`)
     : hasChung
       ? "변동의 여파로 피로·리듬 관리가 필요한 달"
       : feedsGisin
@@ -822,7 +840,7 @@ function buildMonthlyDomainSignals({ element, branch, tenGod, relationToDayBranc
         : "건강은 큰 이상 없이 리듬을 지키면 좋은 달";
 
   return {
-    overall: approved && !verdict ? { level: "판정 보류", basis: "단일 용신을 확정하지 않아 이 달 전체의 길흉은 보류합니다. 월주와 원국의 실제 관계를 분야별로 살펴봅니다." } : { level: levelFromScore(overall), basis: overallBasis },
+    overall: flow ? { level: flow.level, basis: flow.basis } : approved && !verdict ? { level: "판정 보류", basis: "단일 용신을 확정하지 않아 이 달 전체의 길흉은 보류합니다. 월주와 원국의 실제 관계를 분야별로 살펴봅니다." } : { level: levelFromScore(overall), basis: overallBasis },
     money: { level: levelFromScore(money), basis: moneyBasis },
     love: { level: levelFromScore(love), basis: loveBasis },
     career: { level: levelFromScore(career), basis: careerBasis },
@@ -883,14 +901,16 @@ function coreMonthPillar(year, month) {
 }
 
 // 사주·세운 계산은 LLM에 넘길 구조 데이터만 만들고, 해석 문장은 LLM 상담 단계에서 생성한다.
-function calculateNewYearFortuneData(input, { authorityEnabled = false } = {}) {
+// wording 에 SAJU_COUNSEL_WORDING 을 주면 같은 계산을 상담 문구로 적는다(3판 새 기록만). 기본값은 글자 하나 바뀌지 않는다.
+function calculateNewYearFortuneData(input, { authorityEnabled = false, wording = "" } = {}) {
   const birth = input.birthInfo || {};
   // 날짜 유효성·음력 환산·시각 미상은 공통 원국 계산 계약으로 판정한다.
   const natal = calculateNatalSaju(birth);
   const timeUnknown = natal.calculationMeta.timeUnknown;
   const solarBirth = natal.calculationMeta.civil;
   const corePillars = natal.pillars;
-  const labels = authorityEnabled ? approvedSajuLabels(timeUnknown ? { ...corePillars, hour: null } : corePillars) : null;
+  const labels = authorityEnabled ? approvedSajuLabels(timeUnknown ? { ...corePillars, hour: null } : corePillars, { wording }) : null;
+  const counsel = Boolean(labels?.wording);
   const screenAnalysis = buildSajuNatalAnalysis(corePillars, { timeUnknown });
   const natalAnalysis = labels ? overlayApprovedNatalAnalysis(screenAnalysis, labels) : screenAnalysis;
   const yearPillar = toKoreanGanzi(corePillars.year);
@@ -916,13 +936,13 @@ function calculateNewYearFortuneData(input, { authorityEnabled = false } = {}) {
   const annualInteractions = buildAnnualInteractions(pillarMap, targetStem, targetBranch);
   const baseGyeokguk = buildGyeokgukSummary(dayMaster, monthPillar);
   const baseYongshin = buildYongshinSummary(dayMaster, fiveElements, natalAnalysis);
-  const baseJohu = buildJohuSummary(natalAnalysis);
+  const baseJohu = buildJohuSummary(natalAnalysis, counsel);
   const gyeokguk = labels ? { ...baseGyeokguk, finalGyeokguk: labels.gyeokguk, reading: labels.gyeokgukReason,
     status: labels.gyeokgukStatus, calculationVersion: labels.calculationVersion, natalAnalysisId: labels.natalAnalysisId } : baseGyeokguk;
   const yongshin = labels ? { ...baseYongshin, coreYongshinKo: labels.yongshinLabel, heesinKo: "", gisinKo: "",
     yongshinElementsKo: labels.candidateNames, status: labels.status, reading: labels.yongshinExplanation,
-    calculationVersion: labels.calculationVersion, natalAnalysisId: labels.natalAnalysisId, interpretationRules: labels.promptRules } : baseYongshin;
-  const johu = labels ? { ...baseJohu, urgentElementKo: "", usefulElementsKo: labels.johuCandidateNames } : baseJohu;
+    calculationVersion: labels.calculationVersion, natalAnalysisId: labels.natalAnalysisId, interpretationRules: labels.promptRules, ...(counsel ? { wording: labels.wording } : {}) } : baseYongshin;
+  const johu = labels ? { ...baseJohu, urgentElementKo: counsel ? baseJohu.urgentElementKo : "", usefulElementsKo: labels.johuCandidateNames } : baseJohu;
   const domainContext = {
     dayElement: STEM_ELEMENT[dayMaster] || "",
     yongshin,
@@ -944,7 +964,8 @@ function calculateNewYearFortuneData(input, { authorityEnabled = false } = {}) {
     const tenGod = tenGodFor(dayMaster, stem);
     const branchRelation = describeBranchRelation(dayBranch, branch);
     const interactions = buildLuckNatalInteractions(canonicalPreventionPillar(monthPillar), preventionDetails, {includeGroups:true});
-    const timing = preventionTiming(interactions, verdict === 'good', verdict === 'caution');
+    const flow = counsel ? counselMonthFlow({ stemElement: STEM_ELEMENT[stem], branchElement: BRANCH_ELEMENT[branch], interactions, useful: labels.candidateNames }) : null;
+    const timing = flow ? flow.timing : preventionTiming(interactions, verdict === 'good', verdict === 'caution');
     return {
       month,
       pillar: monthPillar,
@@ -957,7 +978,7 @@ function calculateNewYearFortuneData(input, { authorityEnabled = false } = {}) {
       relationToDayBranch: branchRelation,
       timing,
       interactions,
-      domains: buildMonthlyDomainSignals({ element, branch, tenGod, relationToDayBranch: branchRelation, luck }, domainContext),
+      domains: buildMonthlyDomainSignals({ element, branch, tenGod, relationToDayBranch: branchRelation, luck, flow }, domainContext),
       ...(verdict ? { luck: compactLuckJudgement(luck) } : {}),
     };
   });
@@ -1520,6 +1541,15 @@ export function buildAdminLabPrompt(body = {}, options = {}) {
   }
 
   const section = options.section || null;
+  // 랩은 새 상담이 실제로 받는 3판 지시문을 보여 준다. 옛 장을 넘기면 그 판의 지시문을 돌려준다.
+  const counselSection = section ? (section.counsel ? section : null) : NEW_YEAR_AI_SECTIONS_V3[0];
+  if (counselSection) {
+    const counselData = connectNewYearTiming(calculateNewYearFortuneData(normalized.input, { authorityEnabled: true, wording: SAJU_COUNSEL_WORDING }), normalized.input.birthInfo, { SAJU_CONSUMER_FACTS_V1: "true" });
+    return {
+      systemPrompt: [NEW_YEAR_COUNSEL_SYSTEM_PROMPT, expertPersonaText("neoNewYear")].filter(Boolean).join("\n\n"),
+      prompt: buildSectionPrompt(normalized.input, counselData, counselSection),
+    };
+  }
   const fortuneData = calculateNewYearFortuneData(normalized.input);
 
   return {
@@ -1531,6 +1561,7 @@ export function buildAdminLabPrompt(body = {}, options = {}) {
 // section을 넘기면 "완성본 전체"가 아니라 그 부분만 쓰는 지시가 뒤에 붙는다.
 // 인자 없이 부르면 출력이 기존과 완전히 동일하다(verify-new-year-ai-flow가 이 문자열들을 단언).
 function buildSystemPrompt(section = null, options = {}) {
+  if (isNewYearCounselPlan(options.planVersion)) return NEW_YEAR_COUNSEL_SYSTEM_PROMPT;
   return [
     "당신은 사주명리학과 세운 분석을 깊게 다루는 최고 수준의 명리학자입니다.",
     "문체는 프리미엄 상담실에서 오래 마주 앉아 말하는 사람처럼 고요하고 분명해야 합니다.",
@@ -2011,7 +2042,7 @@ function validateConsultationQuality(text, options = {}) {
   const cleaned = cleanForbiddenResult(text);
   const totalChars = countConsultationChars(cleaned);
   const sections = cleaned.split(/\n{2,}/).map((section) => clean(section)).filter((section) => section.length >= 80);
-  const missingTopics = Object.entries(NEW_YEAR_AI_REQUIRED_TOPIC_PATTERNS)
+  const missingTopics = Object.entries(options.counsel ? NEW_YEAR_COUNSEL_TOPIC_PATTERNS : NEW_YEAR_AI_REQUIRED_TOPIC_PATTERNS)
     .filter(([, pattern]) => !pattern.test(cleaned))
     .map(([topic]) => topic);
   const issues = [];
@@ -2036,7 +2067,8 @@ function validateConsultationQuality(text, options = {}) {
 
 function describeConsistencyIssuesForRepair(issues = [], fortuneData = null) {
   const lines = [];
-  if (issues.includes('PREVENTION_SECTION_MISSING')) lines.push('총운에 **올해 주의할 흐름과 나를 지키는 선택** 소제목과 비어 있지 않은 해설을 추가한다. 실제 근거에 맞는 기회와 부담, 관찰 신호, 피할 행동과 대안, 완충 조건과 한계를 설명한다.');
+  const counsel = Boolean(fortuneData?.advancedSajuSummary?.yongshin?.wording);
+  if (issues.includes('PREVENTION_SECTION_MISSING')) lines.push(counsel ? '소제목 **올해 주의할 흐름과 나를 지키는 선택**을 굵게 쓰고, 조심할 점마다 어느 글자에서 오는지와 먼저 보이는 신호, 이렇게 하면 도움이 된다는 방법을 쓴다.' : '총운에 **올해 주의할 흐름과 나를 지키는 선택** 소제목과 비어 있지 않은 해설을 추가한다. 실제 근거에 맞는 기회와 부담, 관찰 신호, 피할 행동과 대안, 완충 조건과 한계를 설명한다.');
   if (issues.includes("QUESTION_ANSWER_SECTION_MISSING")) {
     lines.push("사용자가 직접 남긴 질문에 대한 답변이 빠졌습니다. 본문 맨 앞에 소제목 **질문에 대한 답변**을 굵게 쓰고 그 질문에 직접적이고 구체적으로 답한 뒤, 나머지 내용을 이어가세요.");
   }
@@ -2067,13 +2099,21 @@ function describeConsistencyIssuesForRepair(issues = [], fortuneData = null) {
   }
   if (lines.length && fortuneData) {
     lines.push("아래 계산 확정값과 다르게 서술하는 것은 금지합니다:");
-    lines.push(...buildCanonicalNewYearFacts(fortuneData));
+    lines.push(...(counsel ? newYearCounselFactLines(fortuneData) : buildCanonicalNewYearFacts(fortuneData)));
   }
   return lines;
 }
 
 // 재생성은 "처음부터 다시"가 아니라 "직전 결과를 살리며 보강"이다 — 살릴 내용을 잃지 않는다.
 function buildSectionPrompt(input, fortuneData, section, repairLines = [], previousText = "", priorSections = [], traitOptions = {}) {
+  if (section?.counsel) {
+    return appendQuestionFit([
+      buildNewYearCounselPrompt({ input, fortuneData, section, priorSections, focusLabel: FOCUS_AREA_LABELS[input.focusArea] || "",
+        shinsalFacts: traitOptions.shinsalFacts || "", remedyFacts: newYearRemedyTarget(section, fortuneData) ? traitOptions.remedyFacts || "" : "" }),
+      ...(repairLines.length ? ["[이번에 꼭 고칠 점]", ...repairLines] : []),
+      ...(repairLines.length && clean(previousText) ? ["[직전에 쓴 이 장 — 살릴 이야기는 두고 위의 점만 고쳐 다시 쓴다]", previousText] : []),
+    ].join("\n"), {service:'new-year-ai',question:input.question,owner:"overview (v2); opening (v1)",locale:input.locale});
+  }
   const opening = priorSections.find(row => ownsQuestion(row.section || { key: row.key }) && clean(row.text));
   const answerEnd = opening?.section?.questionOwner ? `**${opening.section.heading}` : "**타고난 성향";
   const decision = !ownsQuestion(section) && opening
@@ -2282,18 +2322,20 @@ async function generateConsultationSection(env, options) {
     });
     const provider = clean(ai?.provider || ai?.model || "gemini");
     const isMock = (/mock/i.test(provider) || ai?.isMock === true) && !isStagingLlmMockEnabled(env);
-    const text = clean(ai?.text);
+    // 3판은 실천표를 떼어 따로 들고, 본문의 유보 문장과 작업 용어를 걷는다(거부하지 않는다).
+    const finished = section.counsel && ai?.ok ? finishNewYearCounselText(clean(ai?.text), { helps: newYearCounselFacts(fortuneData).helps, no: Math.max(0, NEW_YEAR_AI_SECTIONS_V3.findIndex((row) => row.key === section.key)), withHelp: section.key !== "monthly" }) : null;
+    const text = finished ? finished.text : clean(ai?.text);
     if (!ai?.ok || isMock || (options.allowShortDraft ? typeof ai?.text !== "string" || !countPaidReportBodyChars(text) : text.length < NEW_YEAR_AI_SECTION_MIN_LENGTH)) {
       const failure = !ai?.ok ? { code: /^[A-Z][A-Z0-9_]{0,79}$/.test(ai?.error || "") ? ai.error : "LLM_PROVIDER_UNAVAILABLE", ...safeGeminiFailure(ai) } : null;
       return { ...base, text: previousText, ok: false, isMock, reason: failure?.code || (isMock ? "MOCK_PROVIDER_BLOCKED" : "SECTION_CONTENT_EMPTY"), failure };
     }
     // Trait-First shadow 검증: 기록만 한다. ok·재시도·전달 판정에 쓰지 않는다(게이트 B 설계 제약 4).
-    if (section.key === "nature" && options.traitFirst) {
+    if (section.key === "nature" && !section.counsel && options.traitFirst) {
       const shadow = traitFirstShadowCheck(newYearTraitChart(fortuneData), text, { traitFirst: options.traitFirst, seed: options.traitSeed || "" });
       if (shadow) logNewYearAi("Trait First Shadow", { ok: shadow.ok, issues: shadow.issues, headline: shadow.headline }, shadow.ok ? "info" : "warn");
     }
     // ai.truncated(finishReason === "MAX_TOKENS")를 여기서 처음으로 실제로 읽는다.
-    return { ...base, text, ok: true, truncated: ai?.truncated === true, provider, model: clean(ai?.model), reason: "", failure: null };
+    return { ...base, text, ok: true, truncated: ai?.truncated === true, provider, model: clean(ai?.model), reason: "", failure: null, ...(finished?.actionPlan.length ? { actionPlan: finished.actionPlan } : {}) };
   } catch (error) {
     const failure = { code: "LLM_PROVIDER_UNAVAILABLE", ...safeGeminiFailure(error) };
     console.error("[new-year-ai] section", section.key, failure);
@@ -2350,7 +2392,7 @@ async function generateConsultationText(env, input, fortuneData, options = {}) {
     ttlSeconds: 30 * 24 * 60 * 60,
     keyExtra: "new-year-ai-v2-natal-v2",
   };
-  const qualityOptions = { minTotalChars, maxTotalChars, fortuneData, hasCustomQuestion: options.hasCustomQuestion };
+  const qualityOptions = { minTotalChars, maxTotalChars, fortuneData, hasCustomQuestion: options.hasCustomQuestion, counsel: plan.some((section) => section.counsel) };
 
   // 남은 예산 안에서만 기다린다. 0을 돌려주면 호출 자체를 건너뛴다.
   // clampSyncLlmTimeoutMs는 0/음수를 받으면 상한 85s로 되돌아가므로 반드시 그 앞에서 막는다.
@@ -2499,19 +2541,23 @@ function buildBasicSajuProfile(doc = {}) {
   const targetYear = fortuneData?.targetYear && typeof fortuneData.targetYear === "object" ? fortuneData.targetYear : {};
   const birthInfo = doc?.birthInfo && typeof doc.birthInfo === "object" ? doc.birthInfo : {};
   const domainSignals = advanced?.domainSignals && typeof advanced.domainSignals === "object" ? advanced.domainSignals : {};
+  // 3판은 모르는 값을 '미산출'로 보이지 않고 칸째 뺀다.
+  const counsel = isNewYearCounselPlan(doc?.llmMeta?.sectionPlanVersion);
+  const hourUnknown = counsel && (fortuneData?.calculationMeta?.timeUnknown === true || fortuneData?.birthCalendar?.timeUnknown === true);
   return {
+    ...(counsel ? { wording: SAJU_COUNSEL_WORDING } : {}),
     birthInfo: {
       name: clean(birthInfo.name),
       gender: clean(birthInfo.gender),
       birthDate: clean(birthInfo.birthDate),
-      birthTime: clean(birthInfo.birthTime || "모름"),
+      birthTime: clean(birthInfo.birthTime || (counsel ? "" : "모름")),
       calendarType: clean(birthInfo.calendarType),
     },
     pillars: [
       { label: "년주", value: clean(saju.yearPillar) },
       { label: "월주", value: clean(saju.monthPillar) },
       { label: "일주", value: clean(saju.dayPillar) },
-      { label: "시주", value: clean(saju.hourPillar || "미산출") },
+      ...(hourUnknown ? [] : [{ label: "시주", value: clean(saju.hourPillar || "미산출") }]),
     ],
     dayMaster: clean(saju.dayMaster),
     strength: clean(saju.strength),
@@ -2603,6 +2649,8 @@ function publicSession(doc) {
     // 액땜 카드: 생성 시작 때 저장한 값만 그대로 돌려준다. 없는 기록은 키가 없어 응답이 예전과 같다.
     ...(doc?.remedyCases && typeof doc.remedyCases === "object" ? { remedyCases: doc.remedyCases } : {}),
     sections: publicSections(doc),
+    // 올해의 실천표(3판 새 기록만). 화면·PDF·보관함은 이 필드가 있을 때만 표를 그린다.
+    ...(Array.isArray(doc.llmMeta?.actionPlan) && doc.llmMeta.actionPlan.length ? { actionPlan: doc.llmMeta.actionPlan } : {}),
     messages: Array.isArray(doc.messages)
       ? doc.messages.map((message) => ({
         role: message.role,
@@ -2769,7 +2817,7 @@ async function generateNewYearWave(env, input, fortuneData, options) {
   assertSupportRecoveryPreserved(recovery, results.map(row => ({ key: row.key, body: row.text })));
   const attempts = options.attempts || {};
   const qualityOptions = { minTotalChars: NEW_YEAR_AI_MIN_TOTAL_CHARS, maxTotalChars: planMaxTotalChars(plan),
-    fortuneData, hasCustomQuestion: options.hasCustomQuestion };
+    fortuneData, hasCustomQuestion: options.hasCustomQuestion, counsel: plan.some(section => section.counsel) };
   const contentIssues = rows => validateConsultationQuality(assembleConsultationSections(rows), qualityOptions).issues
     .filter(issue => !/^(MIN_TOTAL_CHARS|MAX_TOTAL_CHARS):/.test(issue))
     .flatMap(issue => /^MISSING_(EXPERT_TOPICS|CATEGORIES|MONTHS):/.test(issue)
@@ -3062,12 +3110,14 @@ async function handleStart(request, env, _routeContext = null, recoveryAuth = nu
   if (existing?.status === 'generating' && existing.llmMeta?.lockedAt && Date.now() - new Date(existing.llmMeta.lockedAt).getTime() < ggulNativeLeaseMs(env, NEW_YEAR_AI_GENERATING_FRESH_MS)) {
     return json({ ...publicSession(existing), status: 'generating' }, { status: 202 });
   }
+  // 3판은 승인 판정을 쓰는 새 기록만 시작한다. 이미 있는 기록은 저장된 판으로 끝난다.
+  const counselPlan = !existing && sajuAuthorityOn(env) && signatureCounselOn(env);
   let fortuneData;
   try {
     fortuneData = existing?.llmMeta?.fortuneData
       ? readRepresentativeFacts(existing.llmMeta.fortuneData, 'new-year', { recompute: () => connectNewYearTiming(
-        calculateNewYearFortuneData(normalized.input, { authorityEnabled: sajuAuthorityOn(env) }), normalized.input.birthInfo, { SAJU_CONSUMER_FACTS_V1: 'true' }) })
-      : connectNewYearTiming(calculateNewYearFortuneData(normalized.input, { authorityEnabled: !existing && sajuAuthorityOn(env) }), normalized.input.birthInfo, existing ? {} : env);
+        calculateNewYearFortuneData(normalized.input, isNewYearCounselPlan(existing.llmMeta.sectionPlanVersion) ? { authorityEnabled: true, wording: SAJU_COUNSEL_WORDING } : { authorityEnabled: sajuAuthorityOn(env) }), normalized.input.birthInfo, { SAJU_CONSUMER_FACTS_V1: 'true' }) })
+      : connectNewYearTiming(calculateNewYearFortuneData(normalized.input, { authorityEnabled: !existing && sajuAuthorityOn(env), wording: counselPlan ? SAJU_COUNSEL_WORDING : "" }), normalized.input.birthInfo, existing ? {} : env);
   }
   catch (error) {
     if (!existing && !nativeTossContext(request)) await releaseRequestBillingEvidence(env, { userId: clean(auth.userId), requestId: idempotencyKey, evidenceIds });
@@ -3090,7 +3140,7 @@ async function handleStart(request, env, _routeContext = null, recoveryAuth = nu
           ...(selectShinsalFacts(env, 'new-year') ? { shinsalFacts: selectShinsalFacts(env, 'new-year') } : {}),
           // 액땜도 새 기록만 고정한다. 카드는 같은 때 최상위 remedyCases 에 한 번 저장하고, 결과·보관함은 저장값만 읽는다.
           ...(remedyPin ? { remedyFacts: remedyPin } : {}),
-          sectionPlanVersion: NEW_YEAR_AI_SECTION_PLAN_VERSION },
+          sectionPlanVersion: counselPlan ? NEW_YEAR_COUNSEL_PLAN_VERSION : NEW_YEAR_AI_SECTION_PLAN_VERSION },
         ...(remedyCases ? { remedyCases } : {}) });
     } catch (error) {
       if (error?.code !== 11000) throw resultStorageUnavailable(sessionId);
@@ -3153,6 +3203,8 @@ async function handleStart(request, env, _routeContext = null, recoveryAuth = nu
       messages: [{ role: 'user', content: normalized.input.topic, createdAt: new Date(startedAt) }, { role: 'assistant', content: generated.text, createdAt: new Date() }],
       'llmMeta.sections': generated.sections, 'llmMeta.quality': generated.quality, 'llmMeta.fortuneData': fortuneData,
       'llmMeta.provider': generated.provider, 'llmMeta.model': generated.model,
+      ...(isNewYearCounselPlan(claimed.llmMeta?.sectionPlanVersion) && generated.complete
+        ? { 'llmMeta.actionPlan': newYearPracticeRows(generated.savedSections.find(row => row.key === 'health')?.actionPlan, fortuneData, storedAiLocale(claimed) || 'ko') } : {}),
     } });
     if (!generated.complete) return json({ ...publicSession(stored), retryable: generated.retryable }, { status: 202 });
     const freshAccess = await resolveNewYearRequestAccess({ request, env, auth, body, normalized, pricing, idempotencyKey }).catch(error => { if (nativeTossContext(request) && error?.status) throw error; throw resultStorageUnavailable(sessionId); });
@@ -3436,6 +3488,10 @@ export const __newYearAiTestUtils = {
   newYearSectionsForPlan,
   ownsQuestion,
   buildSectionPrompt,
+  NEW_YEAR_AI_SECTIONS_V3,
+  buildAdminLabPrompt,
+  finishNewYearCounselText,
+  newYearPracticeRows,
   NEW_YEAR_AI_CATEGORY_SECTION_KEY,
   assembleConsultationSections,
   mapIssuesToSections,

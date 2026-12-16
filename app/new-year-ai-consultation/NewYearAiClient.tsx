@@ -20,7 +20,7 @@ import { usePaidDeliveryScope } from "@/app/hooks/usePaidDeliveryScope";
 
 import { birthDateTextInputProps } from "@/lib/birthDateInputProps";
 import { CalendarDays, Download, Loader2, Moon, Share2, Sparkles, WalletCards } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type ComponentType, type CSSProperties, type FormEvent, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type ComponentType, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import {
   beginPaidFeatureGateCheck,
   completePaidFeatureGateCheck,
@@ -53,7 +53,9 @@ import {
   type MonthLetter,
   type ParsedSection,
 } from "./_lib/answer-sections";
+import ActionPlanBlock from "@/components/fortune/ActionPlanBlock";
 import AiResultProse from "@/components/fortune/AiResultProse";
+import { actionPlanLabels } from "@/lib/consultation/action-plan-labels";
 import ConsultationIllustration from "@/components/fortune/ConsultationIllustration";
 import GenerationProgress, { GENERATION_ARCHIVE_STATUS_LABEL, GENERATION_TIME_LONG, GENERATION_TIME_VARIES } from "@/components/fortune/GenerationProgress";
 import { readDevPreviewState } from "@/lib/dev-preview/core";
@@ -235,6 +237,8 @@ type ChatMessage = {
 };
 
 type SajuProfile = {
+  /** 3판부터 실리는 표기 이름. 있으면 모르는 값은 칸째 빼고 '힘이 되는 기운'으로 부른다. */
+  wording?: string;
   birthInfo?: {
     name?: string;
     gender?: string;
@@ -336,6 +340,8 @@ type ConsultationResult = {
   monthlyFlow?: MonthlyFlowRow[];
   // 액땜 카드: 생성 시작 때 서버가 한 번 저장한 값. 옛 기록에는 없어 카드가 안 보인다.
   remedyCases?: unknown;
+  /** 3판부터 저장되는 올해의 실천표({period, action, why}[]). */
+  actionPlan?: unknown;
   targetYear?: TargetYearInfo | null;
   reason?: string;
   message?: string;
@@ -573,7 +579,8 @@ type NewYearChapter = { key: string; label: string; glyph: string; hint: string;
  * 분야 카드와 열두 달 흐름을 번호 붙은 장으로 통일한다. 순서는 서버 생성 순서(열두 달은 건강 앞)이고,
  * 본문이 있는 장만 번호를 받는다. 첫 장(타고난 성향)은 강조 카드로 보인다.
  */
-function DomainConsultationCards({ bodies, monthly, reader = false }: { bodies: Map<string, string>; monthly?: ReactNode; reader?: boolean }) {
+// afterLead: 새 판의 질문 답변(타고난 성향 장 바로 뒤), closing: 새 판의 실천표. 앞 판 기록은 둘 다 비어 예전과 같다.
+function DomainConsultationCards({ bodies, monthly, reader = false, afterLead = null, closing = null }: { bodies: Map<string, string>; monthly?: ReactNode; reader?: boolean; afterLead?: ReactNode; closing?: ReactNode }) {
   const copy = useNewYearAiCopy();
   const cards = DOMAIN_CARDS.filter((card) => bodies.get(card.key));
   if (!cards.length) return null;
@@ -610,7 +617,8 @@ function DomainConsultationCards({ bodies, monthly, reader = false }: { bodies: 
         </ol>
       </nav>
       {chapters.map((chapter, index) => (
-        <RevealBlock key={chapter.key} index={index}>
+        <Fragment key={chapter.key}>
+        <RevealBlock index={index}>
           <section
             id={`nyai-chapter-${index + 1}`}
             className={`nyai-report-card${chapter.key === "nature" || chapter.key === "opening" ? " nyai-report-card--lead" : ""}`}
@@ -631,7 +639,10 @@ function DomainConsultationCards({ bodies, monthly, reader = false }: { bodies: 
             </details>
           </section>
         </RevealBlock>
+        {index === 0 && afterLead}
+        </Fragment>
       ))}
+      {closing}
     </div>
   );
 }
@@ -802,10 +813,21 @@ function SajuProfilePanel({ profile }: { profile: SajuProfile | null }) {
         pillars={pillars.map((pillar) => ({ label: pillar.label, ganji: pillar.value, tenGod: tenGodOf(pillar.label, pillar.value) }))}
       />
       <div className="nyai-saju-facts">
-        <span>일간 {profile.dayMaster || "미산출"}</span>
-        <span>{profile.strength || "신강·신약 미산출"}</span>
-        <span>용신 {profile.yongshin?.core || "미산출"}</span>
-        <span>조후 {profile.johu?.urgentElement || "미산출"}</span>
+        {profile.wording ? (
+          <>
+            {profile.dayMaster && <span>일간 {profile.dayMaster}</span>}
+            {profile.strength && <span>{profile.strength}</span>}
+            {profile.yongshin?.core && <span>힘이 되는 기운 {profile.yongshin.core}</span>}
+            {profile.johu?.urgentElement && <span>온도를 맞추는 기운 {profile.johu.urgentElement}</span>}
+          </>
+        ) : (
+          <>
+            <span>일간 {profile.dayMaster || "미산출"}</span>
+            <span>{profile.strength || "신강·신약 미산출"}</span>
+            <span>용신 {profile.yongshin?.core || "미산출"}</span>
+            <span>조후 {profile.johu?.urgentElement || "미산출"}</span>
+          </>
+        )}
       </div>
       <div className="nyai-saju-reading">
         {profile.gyeokguk && <p>{profile.gyeokguk}</p>}
@@ -1654,6 +1676,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
   const [sajuProfile, setSajuProfile] = useState<SajuProfile | null>(null);
   const [monthlyFlow, setMonthlyFlow] = useState<MonthlyFlowRow[]>([]);
   const [remedyCases, setRemedyCases] = useState<unknown>(null);
+  const [actionPlan, setActionPlan] = useState<unknown>(null);
   const [targetYearInfo, setTargetYearInfo] = useState<TargetYearInfo | null>(null);
   const [recentSessions, setRecentSessions] = useState<RecentSession[]>([]);
   const [showCustomYear, setShowCustomYear] = useState(false);
@@ -1678,7 +1701,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
     window.clearTimeout(autoResumeRef.current.timer); autoResumeRef.current = { timer: 0, rounds: 0, best: 0 };
     idempotencyKeyRef.current = createIdempotencyKey();
     if(paymentSurface==='toss'){tossRevision.current++;tossBusy.current=false;tossViewedId.current='';setForm(defaultForm());setTossFailureCode('');setTossRecovery(typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('sid')?'checking':'none');}
-    setMessages([]); setServerSections([]); setSajuProfile(null); setMonthlyFlow([]); setRemedyCases(null); setTargetYearInfo(null); setRecentSessions([]);
+    setMessages([]); setServerSections([]); setSajuProfile(null); setMonthlyFlow([]); setRemedyCases(null); setActionPlan(null); setTargetYearInfo(null); setRecentSessions([]);
     setStatus("idle"); setError(""); setNotice(""); setReloadEpoch(value => value + 1);
   });
   const resultRef = useRef<HTMLDivElement | null>(null);
@@ -1727,6 +1750,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
     setSajuProfile(result.sajuProfile || null);
     setMonthlyFlow(Array.isArray(result.monthlyFlow) ? result.monthlyFlow : []);
     setRemedyCases(result.remedyCases && typeof result.remedyCases === "object" ? result.remedyCases : null);
+    setActionPlan(Array.isArray(result.actionPlan) && result.actionPlan.length ? result.actionPlan : null);
     setTargetYearInfo(result.targetYear || null);
     setNotice("");
     setError("");
@@ -2010,7 +2034,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
     if(paymentSurface!=='toss')return;
     const owner=captureDeliveryScope();let cancelled=false;
     const sid=new URLSearchParams(window.location.search).get('sid')||'',changed=sid!==tossViewedId.current;
-    if(changed){tossViewedId.current=sid;tossRevision.current++;tossBusy.current=false;setMessages([]);setServerSections([]);setSajuProfile(null);setMonthlyFlow([]);setRemedyCases(null);setTargetYearInfo(null);setError('');}
+    if(changed){tossViewedId.current=sid;tossRevision.current++;tossBusy.current=false;setMessages([]);setServerSections([]);setSajuProfile(null);setMonthlyFlow([]);setRemedyCases(null);setActionPlan(null);setTargetYearInfo(null);setError('');}
     else if(tossBusy.current)return()=>{cancelled=true;};
     if(sid)void resumeTossNewYear(sid,()=>!cancelled&&owner());else if(changed){setTossRecovery('none');setStatus('idle');}
     const readRevision=tossRevision.current;
@@ -2054,6 +2078,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
     setSajuProfile(null);
     setMonthlyFlow([]);
     setRemedyCases(null);
+    setActionPlan(null);
     setTargetYearInfo(null);
     setError("");
     setNotice("");
@@ -2102,7 +2127,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
     }
   });
 
-  function clearTossResult(){setMessages([]);setServerSections([]);setSajuProfile(null);setMonthlyFlow([]);setRemedyCases(null);setTargetYearInfo(null);setAccessType('');}
+  function clearTossResult(){setMessages([]);setServerSections([]);setSajuProfile(null);setMonthlyFlow([]);setRemedyCases(null);setActionPlan(null);setTargetYearInfo(null);setAccessType('');}
   function showTossFailure(caught:unknown){
     const code=tossNewYearFailure(caught);
     const denied=['LOGIN_REQUIRED','SESSION_EXPIRED','ACCESS_DENIED','ORDER_OWNERSHIP_MISMATCH','ORDER_REFUNDED','PAYMENT_REVOKED','RESULT_NOT_FOUND'].includes(code);
@@ -2327,7 +2352,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           coverTheme: "newYear",
           date: new Date().toISOString().slice(0, 10),
           fileName: `신년운세_${safeName}_${form.targetYear}.pdf`,
-          chapters: buildNewYearPdfChapters({ sections: serverSections, messages }),
+          chapters: buildNewYearPdfChapters({ sections: serverSections, messages, actionPlan }),
           // 화면 기본 사주 명식(SajuProfilePanel)과 같은 저장 값. 없으면 이 쪽 없이 예전과 같다.
           appendix: sajuChartAppendix(sajuChartFigures(sajuProfile)),
         });
@@ -2700,18 +2725,24 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
                   </RevealBlock>
                 </>
               );
+              // 새 판은 타고난 성향을 먼저 읽고 질문 답변으로 넘어간다. 앞 판 기록은 답변 카드가 예전처럼 맨 위다.
+              const counsel = index === 0 && Boolean(actionPlan) && hasDomainCards;
+              const questionCard = showQuestionCard ? (
+                <RevealBlock index={0}>
+                  <NewYearQuestionAnswerCard
+                    name={form.userName.trim()}
+                    question={userQuestionText}
+                    answer={classified.questionAnswer?.body || ""}
+                  />
+                </RevealBlock>
+              ) : null;
               return (
                 <div className="nyai-result-bundle" key={`${message.role}-${index}`}>
-                  {showQuestionCard && (
-                    <RevealBlock index={0}>
-                      <NewYearQuestionAnswerCard
-                        name={form.userName.trim()}
-                        question={userQuestionText}
-                        answer={classified.questionAnswer?.body || ""}
-                      />
-                    </RevealBlock>
-                  )}
-                  <DomainConsultationCards bodies={domainBodies} monthly={index === 0 ? monthlyBlock : null} reader={FLAGSHIP_CHAPTER_READER_ENABLED && paymentSurface !== "toss" && index === 0 && status === "ready" && resultSaved} />
+                  {!counsel && questionCard}
+                  <DomainConsultationCards
+                    afterLead={counsel ? questionCard : null}
+                    closing={counsel ? <ActionPlanBlock data={{ actionPlan }} tone="night" labels={actionPlanLabels(getCurrentLoadingLocale())} /> : null}
+                    bodies={domainBodies} monthly={index === 0 ? monthlyBlock : null} reader={FLAGSHIP_CHAPTER_READER_ENABLED && paymentSurface !== "toss" && index === 0 && status === "ready" && resultSaved} />
                   {index === 0 && (
                     <RevealBlock index={1}>
                       <ResultReference><SajuProfilePanel profile={sajuProfile} /></ResultReference>

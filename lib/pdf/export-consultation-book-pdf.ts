@@ -12,7 +12,9 @@ import { drawElementChart } from './element-chart';
 import { CONSULTATION_COVER_MASTERS, consultationEditorialTheme, drawEditorialBars, drawEditorialCover, drawEditorialPageMarks, drawEditorialTable, editorialWriterInk, loadConsultationBranch } from './consultation-book-editorial';
 
 /** 장 하나. kicker 는 부 이름, speaker 는 그 장을 쓰는 마스터의 표시 이름이다. */
-export type ConsultationBookChapter = { kicker?: string; title: string; body: string; speaker?: string; portraitSrc?: string };
+export type ConsultationBookChapter = { kicker?: string; title: string; body: string; speaker?: string; portraitSrc?: string;
+  /** 본문 바로 뒤에 싣는 저장된 표(실천표 등). 그릴 것이 없으면 본문만 남는다. */
+  figures?: ConsultationBookFigure[] };
 
 /**
  * 장 앞에 싣는 요약·도표 한 덩어리. 결과 화면이 그리는 저장 값(점수·기여도·요약 문장)만 담는다.
@@ -190,6 +192,7 @@ export function typesetConsultationBook(pdf: JsPDFInstance, fonts: PdfFonts, opt
       if (block.kind === 'heading') writer.heading(block.text);
       else for (const paragraph of bookParagraphs(block.text)) writer.body(paragraph.replace(/\*\*([^*\n]+)\*\*/g, '$1'));
     }
+    for (const figure of consultationSummaryFigures({ title: chapter.title, figures: chapter.figures || [] })) drawSummaryFigure(pdf, fonts, writer, figure, editorial);
   }
   if (appendixTitle) {
     writer.chapter(clean(options.appendix?.kicker), appendixTitle);

@@ -22,6 +22,8 @@
   function standalone() { return installed || navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; }
   // 셸의 모달은 닫혀 있어도 visibility:hidden 으로 자리를 차지한다(#privacy-modal-overlay). 보이는 것만 센다.
   function shown(el) { return el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden'; }
+  // 홈 `/` 은 share.js 를 싣지 않고 입력칸도 없다. 설치는 화면의 카드가 맡으므로 새 버전 안내만 띄운다.
+  function home() { return location.pathname === '/'; }
   function safe() {
     if (native() || dirty || navigator.onLine === false) return false;
     if (window.__CD_PAYMENT_PROCESSING__ || window.__CD_VERSION_GUARD_BLOCK__ || document.body?.dataset.cdVersionGuardBusy === '1') return false;
@@ -31,7 +33,7 @@
     // Only public reading surfaces can approve automatic UI or worker activation.
     // Older/unknown clients do not answer the worker handshake, so activation fails closed.
     if (!/^\/(?:insights(?:\/|$)|ggulggul\/?$|$)/.test(location.pathname)) return false;
-    if (location.pathname.indexOf('/insights') !== 0 && typeof window.isCriticalOperationInProgress !== 'function') return false;
+    if (!home() && location.pathname.indexOf('/insights') !== 0 && typeof window.isCriticalOperationInProgress !== 'function') return false;
     if (typeof window.isCriticalOperationInProgress === 'function' && window.isCriticalOperationInProgress()) return false;
     return !Array.from(document.querySelectorAll('[aria-modal="true"],dialog[open],[data-pwa-block]')).some(function (el) { return el !== dialog && shown(el); });
   }
@@ -80,7 +82,7 @@
     } catch { track('pwa_install_failed');guidance(); }
   }
   function maybeInstall() {
-    if (banner || dialog || pending || !interacted || Date.now()-started<policy.delay || native() || standalone() || !safe()) return;
+    if (home() || banner || dialog || pending || !interacted || Date.now()-started<policy.delay || native() || standalone() || !safe()) return;
     if (read(sessionStorage,'cd.pwa.shown') || Number(read(localStorage,'cd.pwa.snooze'))>Date.now()) return;
     if (!promptEvent && !/iPhone|iPad|iPod|KAKAOTALK|Instagram|FBAN|FBAV/i.test(navigator.userAgent)) return;
     banner=document.createElement('aside'); banner.className='cd-moon-install';banner.setAttribute('aria-label','앱 설치 안내');
