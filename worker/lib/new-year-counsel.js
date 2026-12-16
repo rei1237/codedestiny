@@ -174,8 +174,8 @@ export function buildNewYearCounselPrompt({ input = {}, fortuneData = {}, sectio
     ...SAJU_AUTHORITY_COUNSEL_RULES,
     shinsalFacts,
     `[이 장이 맡는 자리] ${section.perspective}`,
-    owner ? `맨 앞에 소제목 **${QUESTION_TITLE}**을 굵게 쓰고 첫 문장에서 바로 답합니다. 이어서 그 답을 지금 대운과 올해의 글자로 받치고, 움직일 달과 첫걸음을 정해 줍니다. 이 답을 마친 뒤 소제목 **${section.heading}**을 쓰고 아래 이야기로 넘어갑니다.`
-      : section.heading ? `소제목 **${section.heading}**을 굵게 쓴 줄로 시작합니다.` : '',
+    owner ? `맨 앞에 소제목 **${QUESTION_TITLE}**을 굵게 쓰고 첫 문장에서 바로 답합니다. 이어서 그 답을 지금 대운과 올해의 글자로 받치고, 움직일 달과 첫걸음을 정해 줍니다. 이 답을 마친 뒤 소제목 **${section.heading}** 한 줄을 굵게 쓰고 아래 이야기로 넘어갑니다.`
+      : section.heading ? `첫 줄에 소제목 **${section.heading}** 한 줄을 굵게 쓰고 시작합니다.` : '',
     '[이 장에서 풀 이야기]',
     ...section.outline.map((item) => `- ${item}`),
     `[다른 장이 맡은 이야기 — 여기서 꺼내지 않습니다] ${section.covered}`,

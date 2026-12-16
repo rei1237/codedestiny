@@ -2074,7 +2074,7 @@ var SajuReadingDepth = (() => {
   var SAJU_AUTHORITY_COUNSEL_RULES = Object.freeze([
     "고정된 명식과 근거에 적힌 값만 씁니다. 격국·강약·힘이 되는 기운을 다시 계산하거나 새 이름을 붙이지 않습니다.",
     "힘이 되는 기운은 적힌 이름 그대로 분명하게 말합니다. 적히지 않은 값은 없다고 밝히지 말고 이야기에서 건너뜁니다.",
-    "질문에 대한 결론과 구체적인 해석, 해 볼 일을 먼저 말합니다. 계산하는 방법은 설명하지 않습니다."
+    "구체적인 해석과 해 볼 일을 말합니다. 계산하는 방법은 설명하지 않습니다."
   ]);
   function counselLabels(labels) {
     const names = labels.status === "pending" ? [] : labels.candidateNames;
