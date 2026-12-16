@@ -82,8 +82,8 @@
 .tocTitle { min-width: 0; overflow: hidden; font: 400 15px / 1.4 var(--font-display); white-space: nowrap; text-overflow: ellipsis; }
 .step, .size { flex: none; width: 44px; border-radius: 50%; background: color-mix(in srgb, var(--cd-yehwa-pearl) 8%, transparent); font-size: 22px; line-height: 1; }
 .step:disabled { opacity: .38; cursor: default; }
-.size { display: grid; place-items: center; align-content: center; width: 52px; border-radius: var(--cd-r-pill); font: 400 17px / 1 var(--font-display); }
-.size small { margin-top: 2px; font: 700 10px / 1.2 var(--font-body, inherit); color: var(--cd-yehwa-pearl-muted); }
+.size { display: grid; place-items: center; align-content: center; width: 52px; padding: 0; white-space: nowrap; border-radius: var(--cd-r-pill); font: 400 17px / 1 var(--font-display); }
+.size small { margin-top: 2px; font: 700 12px / 1.2 var(--font-body, inherit); color: var(--cd-yehwa-pearl-muted); }
 
 /* 차례: 모바일은 하단 시트, 넓은 화면은 막대 위 패널. 모달이라 내비(960)와 쿠키 안내 배너(100260)보다 위다. */
 .layer { position: fixed; inset: 0; z-index: 100270; }

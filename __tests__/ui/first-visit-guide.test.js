@@ -32,17 +32,30 @@ test('mobile first visit keeps the three entries available and opens guidance fr
  assert.equal(w.document.querySelector('dialog').open,true);
  w.close();
 });
-test('home auto offer respects consent overlay and persists skip, replay is explicit',async()=>{
+test('desktop first visit never opens the guide by itself, and skip persists after an explicit open',async()=>{
  const ctx=setup(),{w}=ctx;
+ assert.ok(w.innerWidth>=700);
  w.document.getElementById('cdCookieConsent').className='is-visible';
  ctx.run();ctx.tick();assert.equal(w.document.querySelector('dialog').open,false);
  w.document.getElementById('cdCookieConsent').className='';
+ w.document.documentElement.lang='en';
  await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(w.document.querySelector('dialog').open,false);
+ assert.equal(ctx.read().status,'new');
+ w.document.querySelector('[data-first-replay]').click();
  assert.equal(w.document.querySelector('dialog').open,true);
  w.document.querySelector('[data-first-close]').click();
  assert.equal(ctx.read().status,'dismissed');
  w.document.querySelector('[data-first-replay]').click();
  assert.equal(w.document.querySelector('dialog').open,true);
+ ctx.dom.window.close();
+});
+test('an unopened guide leaves install notices available; only an active journey blocks them',()=>{
+ const ctx=setup(),{w}=ctx;w.cdOneStepFreeSajuEntry=()=>{};ctx.run();ctx.tick();
+ const guide=w.document.querySelector('#cdHomeFunnel .cd-first');
+ assert.equal(ctx.read().status,'new');assert.equal(guide.hasAttribute('data-pwa-block'),false);
+ w.document.querySelector('[data-first-replay]').click();w.document.querySelector('[data-first-start]').click();
+ assert.equal(ctx.read().status,'active');assert.equal(guide.hasAttribute('data-pwa-block'),true);
  ctx.dom.window.close();
 });
 test('home tutorial is inside the dialog and can be reopened without starting a consultation',()=>{

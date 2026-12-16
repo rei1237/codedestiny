@@ -152,7 +152,7 @@ export default function FortuneHome({offers,guide,valueTable}:{offers:ProductOff
           {desktopHome ? <><HeavenLightCinema/><FirstVisitGuide/></> : <div className={homeStyle.shortcuts}>
             <details onToggle={event => setFirstVisitOpen(event.currentTarget.open)}>
               <summary>처음 방문했어요</summary>
-              {firstVisitOpen && <><FirstVisitGuide manualOnly/><HeavenLightCinema/></>}
+              {firstVisitOpen && <><FirstVisitGuide/><HeavenLightCinema/></>}
             </details>
           </div>}
           <HomePublicReviews service="yeongnyangi" />

@@ -5,7 +5,18 @@
  * 과금 LLM 호출 없이 순수 계산 함수만 검증한다.
  */
 
+import { jest } from "@jest/globals";
 import { buildFortuneTeaSajuSnapshotFromParts } from "../../lib/fortune-tea-house/saju-result-adapter.mjs";
+
+// 프롬프트에는 오늘 날짜(todayKst)가 실린다. 두 번 만든 프롬프트를 바이트로 비교하는 단언이 KST 자정을 걸치면 어긋나므로
+// 날짜만 고정하고 타이머·마이크로태스크는 실제 것을 쓴다.
+beforeAll(() => {
+  jest.useFakeTimers({
+    now: new Date("2026-10-15T03:00:00Z"),
+    doNotFake: ["hrtime", "nextTick", "performance", "queueMicrotask", "setImmediate", "clearImmediate", "setInterval", "clearInterval", "setTimeout", "clearTimeout"],
+  });
+});
+afterAll(() => { jest.useRealTimers(); });
 
 const birth = { birthDate: "1990-05-05", birthTime: "10:30", calendarType: "solar", timezone: "Asia/Seoul" };
 

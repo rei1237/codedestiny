@@ -1,7 +1,7 @@
 ---
-status: in-progress
-updated: 2026-12-16
-next: "2.4-3 30k~50k 나머지"
+status: done
+updated: 2026-12-17
+next: "남은 단계는 innate-temperament-first-2026-12-17.md 로 옮겼다. 이 문서는 결과 기록으로만 쓴다"
 ---
 
 # 전 상담 "마스터 직접 상담" 개편 (2026-12-15)

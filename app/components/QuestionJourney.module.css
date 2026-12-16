@@ -21,7 +21,10 @@
 .explore{display:flex;gap:8px 20px;flex-wrap:wrap;margin-top:4px}
 .finder{padding:18px 0 4px}.finder label{display:block;margin:14px 0 6px;font-weight:700;color:var(--qj-text);font-size:14px}
 .finder :is(input,select){box-sizing:border-box;width:100%;min-height:48px;padding:12px;border:1px solid #8d765f;border-radius:8px;background:var(--qj-surface);color:var(--qj-text);font:inherit;font-size:16px;caret-color:var(--qj-accent)}
-.finder input::placeholder{color:var(--qj-muted);opacity:1}.finder :is(input,select):focus-visible{outline:3px solid var(--qj-accent);outline-offset:3px}
+.finder input::placeholder{color:var(--qj-muted);opacity:1}
+/* 360 안팎에서는 16px 안내 글이 칸보다 길어 끝이 잘린다. 입력 글자는 16px 그대로(iOS 확대 방지) 두고 안내 글만 줄인다. */
+@media(max-width:380px){.finder input::placeholder{font-size:14px}}@media(max-width:340px){.finder input::placeholder{font-size:12.5px}}
+.finder :is(input,select):focus-visible{outline:3px solid var(--qj-accent);outline-offset:3px}
 .results{display:grid;gap:0;margin:14px 0}.journey .results button{font:inherit;color:var(--qj-text);background:transparent;text-align:left;border:0;border-bottom:1px solid #68576d;padding:14px 8px;min-height:64px;cursor:pointer;line-height:1.6}.results small{display:block;color:var(--qj-accent);font-size:12px}.journey .results button:hover,.journey .results button[aria-pressed=true]{background:#443148}.journey .results button[aria-pressed=true]{box-shadow:inset 0 -2px var(--qj-accent)}
 .journey .more{font:inherit;min-height:48px;width:100%;padding:10px;border:1px solid #8d765f;border-radius:8px;background:var(--qj-surface);color:var(--qj-accent);cursor:pointer}.journey .more:hover{background:#443148}.finder ::selection{background:var(--qj-accent);color:var(--qj-bg)}
 

@@ -58,3 +58,15 @@ test('failed read permits a retry, while an active generation still excludes rea
   assert.equal(await h.state.load('saved'), false); assert.equal(h.requests.length, 2);
   assert.deepEqual(h.errors, ['mock offline']);
 });
+
+// 값 하나의 닫는 괄호가 빠지면 브라우저는 그 뒤 규칙을 모두 버린다(2026-12-16: 860px 한 열 규칙이 사라져 휴대폰 결과 폭이 34px이 됐다).
+test('new-year inline styles keep every declaration balanced so later rules survive', () => {
+  const source = fs.readFileSync(new URL('../../app/new-year-ai-consultation/NewYearAiClient.tsx', import.meta.url), 'utf8');
+  const blocks = [...source.matchAll(/(?:_CSS = |<style>\{)`([\s\S]*?)`/g)].map((match) => match[1].replace(/\/\*[\s\S]*?\*\//g, ''));
+  assert.ok(blocks.some((css) => css.includes('.nyai-workspace')));
+  for (const css of blocks) {
+    for (const [declaration] of css.matchAll(/[-\w]+\s*:[^;{}]*[;}]/g)) {
+      assert.equal(declaration.split('(').length, declaration.split(')').length, declaration.trim());
+    }
+  }
+});
