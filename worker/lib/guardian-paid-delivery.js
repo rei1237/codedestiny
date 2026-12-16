@@ -4,6 +4,7 @@ import { ServiceExecutionTransaction } from './models.js';
 import { connectDb } from './db.js';
 import { runPaidNarrativeDelivery } from './paid-narrative-delivery.js';
 import { selectShinsalFacts } from './engine-rollout.js';
+import { natalTraitLines } from './natal-trait-evidence.js';
 import { buildGuardianFortuneContext } from './guardian-fortune-context.js';
 import { generateGuardianFortuneWithConfiguredLLM } from './guardian-fortune-llm.js';
 import { shouldUseRealGuardianFortuneLLM } from './guardian-fortune-llm-policy.js';
@@ -23,7 +24,10 @@ export async function seedGuardianPaidNarrative(env, original, userId, contextBu
     captureEngineFacts: ['ziwei', 'tarot', 'saju'].includes(original.category) && env?.[original.category.toUpperCase() + '_CONSUMER_FACTS_V1'] === 'true' });
   if (!calculated?.ok || calculated.context?.availableSystems?.length !== 1 || calculated.context.availableSystems[0] !== original.category) throw Object.assign(Error('계산 근거를 확인하지 못했어요.'), { accessStatus: 422 });
   const shinsalFacts = original.category === 'saju' ? selectShinsalFacts(env, 'guardian') : null;
-  return { input: original, context: calculated.context, prompt: '', minBodyChars: GUARDIAN_FORTUNE_RESULT_LENGTH.min,
+  // 승인 판정 주문의 타고난 성향 근거. 시작할 때 컨텍스트에 줄째 저장해 재시도와 재개가 같은 줄을 읽는다.
+  const authority = calculated.context.saju?.sajuAuthority;
+  const traitLines = authority ? natalTraitLines(env, 'guardian', { authority }) : [];
+  return { input: original, context: traitLines.length ? { ...calculated.context, traitLines } : calculated.context, prompt: '', minBodyChars: GUARDIAN_FORTUNE_RESULT_LENGTH.min,
     tasks: [{ id: 'answer', prompt: '', minChars: GUARDIAN_FORTUNE_RESULT_LENGTH.min }], ...(shinsalFacts ? { shinsalFacts } : {}) };
 }
 

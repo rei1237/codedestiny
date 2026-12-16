@@ -13,6 +13,7 @@ import { GUARDIAN_CATEGORY_ADAPTER_PRIORITY, text } from "./guardian-fortune-ada
 import { buildFortuneQuestionFocus } from "./fortune-question-focus.js";
 import { sajuTemperamentPromptLines } from './saju-temperament.js';
 import { sajuAuthorityPromptFacts, SAJU_AUTHORITY_PROMPT_RULES } from './saju-authority-consumer.js';
+import { pinnedNatalTraitLines } from './natal-trait-evidence.js';
 import { appendAnswerVoice } from './consultation-answer-contract.js';
 
 // 2026-12-15 consultation-voice(정본 docs/context/consultation-voice.md): 연이·네오는 고른 체계를 깊이 아는 최고 수준의
@@ -113,7 +114,7 @@ function projectTarot(data) {
   };
 }
 
-function projectAdapter(name, data) {
+function projectAdapter(name, data, traitLines) {
   if (!data || typeof data !== "object") return undefined;
   if (name === "tarot") return projectTarot(data);
 
@@ -131,7 +132,8 @@ function projectAdapter(name, data) {
   if (name === 'saju' && data.sajuAuthority) {
     projected.sajuAuthority = sajuAuthorityPromptFacts(data.sajuAuthority);
     if (data.timingFacts) projected.timingFacts = data.timingFacts;
-    projected.temperament = [...SAJU_AUTHORITY_PROMPT_RULES];
+    // 판정 규칙과 타고난 성향 근거를 함께 싣는다. 줄이 없는 옛 컨텍스트는 규칙만이던 지시문 그대로다.
+    projected.temperament = [...SAJU_AUTHORITY_PROMPT_RULES, ...pinnedNatalTraitLines(traitLines)];
   } else if (name === 'saju') projected.temperament = sajuTemperamentPromptLines(data);
   return Object.keys(projected).length ? projected : undefined;
 }
@@ -167,7 +169,7 @@ export function formatGuardianFortuneContextForPrompt(context = {}) {
 
   for (const name of priority) {
     if (!systems.includes(name)) continue;
-    const projected = projectAdapter(name, context[name]);
+    const projected = projectAdapter(name, context[name], context?.traitLines);
     if (projected) adapters[name] = projected;
   }
 
