@@ -2,6 +2,7 @@
 import '../fixtures/free-fortune-campaign-clock.cjs';
 import { readFileSync } from 'node:fs';
 import { jest } from '@jest/globals';
+import { READING_EDITIONS } from '../../lib/consultation/reading-edition.mjs';
 
 // 문구 판 핀: 옛 글을 산 사람은 옛 글, 산 적 없는 사람은 새 글. 모르면 옛 글.
 const auth = jest.fn();
@@ -16,7 +17,7 @@ const model = (name) => ({
 jest.unstable_mockModule('../../worker/lib/auth.js', () => ({ getOptionalUserFromRequest: auth, isAuthDbInfraError: () => false }));
 jest.unstable_mockModule('../../worker/lib/db.js', () => ({ connectDb, withMongoRetry: async (_env, run) => run() }));
 jest.unstable_mockModule('../../worker/lib/models.js', () => Object.fromEntries(['ContentEntitlement', 'BirthScopeLegacyClaim', 'Payment', 'PointHistory', 'MonthlyCreditLedger', 'ServiceExecutionTransaction', 'PaidExecutionRecord', 'User'].map((name) => [name, model(name)])));
-jest.unstable_mockModule('../../worker/lib/reading-edition-rules.js', () => ({ EDITION_COPY: { rpt_quantumCard: { replace: [['옛 글', '새 글']] }, vedic_basic_reading: { replace: [['옛 글', '새 글']] }, 'saju-guardian-unlock': { replace: [['옛 글', '새 글']] } } }));
+jest.unstable_mockModule('../../worker/lib/reading-edition-rules.js', () => ({ EDITION_COPY: { 2: { rpt_quantumCard: { replace: [['옛 글', '새 글']] }, vedic_basic_reading: { replace: [['옛 글', '새 글']] }, 'saju-guardian-unlock': { replace: [['옛 글', '새 글']] } } } }));
 jest.unstable_mockModule('../../worker/lib/paid-content-read-access.js', () => ({ readProfileBirthUnlock: jest.fn(), readAccountLegacyUnlock: jest.fn(async () => ({ ok: true, unlocked: true })), hasLegacyBundlePurchase: jest.fn() }));
 jest.unstable_mockModule('../../worker/lib/billing-feature-registry.js', () => ({ getBillingFeaturePricing: () => ({ pricing: {} }) }));
 jest.unstable_mockModule('../../worker/lib/nakshatra-paid-access.js', () => ({ verifyPerUsePayment: jest.fn(), logPerUsePaymentProof: jest.fn() }));
@@ -38,7 +39,7 @@ const USER = { userId: '6710f0000000000000000001' };
 beforeEach(() => { jest.clearAllMocks(); queries.length = 0; for (const key of Object.keys(rows)) delete rows[key]; auth.mockResolvedValue(USER); jest.spyOn(console, 'warn').mockImplementation(() => {}); });
 const call = (path, body, headers = { Authorization: 'Bearer t' }) => new Request(`https://example.test${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
 const KEY = 'rpt_quantumCard';
-const OLD = new Date('2026-11-01T00:00:00Z'); const NEW = new Date('2027-02-20T00:00:00Z');
+const NEW = new Date(READING_EDITIONS[0].startsAt); const OLD = new Date(NEW.getTime() - 1);
 
 test('the cookie names are the ones auth.js uses', () => {
   const source = readFileSync('worker/lib/auth.js', 'utf8');

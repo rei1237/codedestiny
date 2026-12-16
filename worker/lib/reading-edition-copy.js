@@ -1,8 +1,9 @@
-// 2판 문구 입히기. 렌더러가 만든 옛 글(1판)을 받아 글자만 바꾼다 — 계산·배치·태그는 건드리지 않는다.
+// 2판부터의 문구 입히기. 렌더러가 만든 옛 글(1판)을 받아 글자만 바꾼다 — 계산·배치·태그는 건드리지 않는다.
 // 하는 일: ① 상품별 규칙(worker/lib/reading-edition-rules.js) ② 면책 문장 걷기 ③ 흐린 예측을 단정형으로 ④ 앞에서 이미 한 말 걷기.
 // 문장이 그 칸의 전부면 지우지 않는다(빈 칸을 만들지 않는다). 목소리 정본 docs/context/consultation-voice.md.
 import { classifyHedgeSentence, splitSentences } from "../../lib/consultation/hedge-scrub.mjs";
 import { classifyHedgedPrediction } from "../../lib/consultation/hedged-prediction.mjs";
+import { CURRENT_READING_EDITION } from "../../lib/consultation/reading-edition.mjs";
 import { EDITION_COPY } from "./reading-edition-rules.js";
 
 const jong = (syllable) => (syllable.charCodeAt(0) - 0xac00) % 28;
@@ -115,7 +116,11 @@ function rewriteHtml(html, rules, rewrite) {
   return out + rewrite(source.slice(at));
 }
 
-export const hasReadingCopy = (featureKey) => Object.hasOwn(EDITION_COPY, String(featureKey || ""));
+/** 이 판에서 이 상품에 입힐 규칙. 그 판에 따로 쓴 것이 없으면 그 아래 가장 높은 판의 것이고, 없으면 null(옛 글 그대로)이다. */
+export function readingCopy(featureKey, edition = CURRENT_READING_EDITION) {
+  const written = Object.keys(EDITION_COPY).map(Number).filter((number) => number <= edition && Object.hasOwn(EDITION_COPY[number], String(featureKey || "")));
+  return written.length ? EDITION_COPY[Math.max(...written)][featureKey] : null;
+}
 
 /**
  * @param {string} featureKey
@@ -123,7 +128,7 @@ export const hasReadingCopy = (featureKey) => Object.hasOwn(EDITION_COPY, String
  * @param {{ replace?: [string|RegExp, string|((...args: string[]) => string)][], html?: [string|RegExp, string][], keep?: RegExp[], again?: Record<string, string|string[]>, fresh?: RegExp, repeats?: 'keep', apart?: string[], skip?: string[] }} [rules]
  *   replace 글자 칸마다 · html 태그를 포함한 전체(서버 렌더 상품만) · keep 그대로 둘 문장(안전 문장) · again 다시 나올 때 쓸 다른 문장 · fresh 이 글자 칸부터 새 화면으로 보고 반복 기억을 비운다 · apart 반복 기억을 따로 쓰는 객체 키(목록이 본문과 겹치는 칸) · skip 건드리지 않을 객체 키
  */
-export function applyReadingCopy(featureKey, value, rules = EDITION_COPY[featureKey]) {
+export function applyReadingCopy(featureKey, value, rules = readingCopy(featureKey)) {
   if (!rules) return value;
   const walk = (node, rewrite) => {
     if (typeof node === "string") return rewriteHtml(node, rules, rewrite);

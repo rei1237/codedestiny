@@ -2,9 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { EDITIONED_READINGS, PROMO_ENDS_BEFORE_CUTOFF, READING_EDITION_CUTOFF, decideReadingEdition, readingEvidenceKeys } from '../../lib/consultation/reading-edition.mjs';
-import { applyReadingCopy, assertPrediction } from '../../worker/lib/reading-edition-copy.js';
-import { isFreeFortuneFeatureKey, FREE_FORTUNE_PROMO_EXPIRES_AT } from '../../lib/payment/free-fortune-policy.mjs';
+import { EDITIONED_READINGS, READING_EDITIONS, decideReadingEdition, readingEvidenceKeys } from '../../lib/consultation/reading-edition.mjs';
+import { applyReadingCopy, assertPrediction, readingCopy } from '../../worker/lib/reading-edition-copy.js';
+import { EDITION_COPY } from '../../worker/lib/reading-edition-rules.js';
 import { BROWSER_RENDERED, PEOPLE, SERVER_RENDERED, koreanLiterals, renderLegacyReading } from '../../scripts/lib/reading-edition-renders.mjs';
 
 // 1판 = 예전에 산 사람이 다시 열 때 보는 글. 렌더러의 문구를 고치면 여기서 걸린다 —
@@ -35,17 +35,32 @@ test('every editioned product is frozen', () => {
   assert.deepEqual(Object.keys(fresh).sort(), Object.keys(EDITIONED_READINGS).sort());
 });
 
-test('a purchase before the cutoff, or one without a time, keeps the first edition', () => {
-  const before = new Date(Date.parse(READING_EDITION_CUTOFF) - 1); const at = new Date(READING_EDITION_CUTOFF);
-  assert.equal(decideReadingEdition([]), 2);
-  assert.equal(decideReadingEdition([at]), 2);
-  for (const times of [[before], [at, before], [null], [at, undefined], ['not a date'], ['']]) assert.equal(decideReadingEdition(times), 1, JSON.stringify(times));
+test('a purchase keeps the edition on sale at that moment; one without a time keeps the first', () => {
+  const second = Date.parse('2026-12-18T00:00:00+09:00'); const third = Date.parse('2027-01-10T00:00:00+09:00');
+  const editions = [{ edition: 2, startsAt: '2026-12-18T00:00:00+09:00' }, { edition: 3, startsAt: '2027-01-10T00:00:00+09:00' }];
+  for (const [times, edition] of [
+    [[], 3], [[third], 3], [[new Date(third - 1)], 2], [[second], 2], [[second - 1], 1], [[third, second], 2], [[third, second - 1], 1],
+    [[null], 1], [[third, undefined], 1], [['not a date'], 1], [[''], 1],
+  ]) assert.equal(decideReadingEdition(times, editions), edition, JSON.stringify(times));
 });
 
-test('the cutoff is not earlier than the end of the free period, except for products still on sale', () => {
-  assert.ok(PROMO_ENDS_BEFORE_CUTOFF, `무료 기간이 ${FREE_FORTUNE_PROMO_EXPIRES_AT}로 늘었습니다. READING_EDITION_CUTOFF 를 함께 정하세요.`);
-  // 무료 목록에 없어 지금도 팔리는 상품. 기준 전에 산 사람은 1판을 받는다(옛 글 쪽으로 안전하다).
-  assert.deepEqual(Object.keys(EDITIONED_READINGS).filter((key) => !isFreeFortuneFeatureKey(key)), ['saju-guardian-unlock']);
+test('editions are listed oldest first with a start time in Korea, and only listed editions have copy', () => {
+  READING_EDITIONS.forEach(({ edition, startsAt }, index) => {
+    assert.equal(edition, index + 2);
+    assert.match(startsAt, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+09:00$/);
+    if (index) assert.ok(Date.parse(startsAt) > Date.parse(READING_EDITIONS[index - 1].startsAt), startsAt);
+    assert.equal(decideReadingEdition([startsAt]), edition);
+    assert.equal(decideReadingEdition([Date.parse(startsAt) - 1]), edition - 1);
+  });
+  for (const number of Object.keys(EDITION_COPY)) assert.ok(READING_EDITIONS.some(({ edition }) => edition === Number(number)), `${number}판이 READING_EDITIONS 에 없습니다.`);
+});
+
+test('a product uses the copy of its edition, or of the nearest edition below it', () => {
+  assert.equal(readingCopy('rpt_quantumCard', 1), null);
+  assert.equal(readingCopy('rpt_quantumCard', 2), EDITION_COPY[2].rpt_quantumCard);
+  const newest = Math.max(...Object.keys(EDITION_COPY).filter((number) => Object.hasOwn(EDITION_COPY[number], 'rpt_quantumCard')).map(Number));
+  assert.equal(readingCopy('rpt_quantumCard', 99), EDITION_COPY[newest].rpt_quantumCard);
+  assert.equal(readingCopy('no-such-product', 99), null);
 });
 
 test('evidence keys cover the product, its bundle and the spelling variants', () => {

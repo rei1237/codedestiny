@@ -1,9 +1,8 @@
 // POST /api/reading-edition — 브라우저가 그리는 영구 해제 상품(사주 수호령·테토에겐·자미 생애 연간·베다 기본)의 글을 이 사람의 판으로 돌려준다.
 // 글을 여는 길이 아니다: 화면이 이미 그린 글만 받아 같은 개수로 돌려주고, 접근·가격·차감은 건드리지 않는다.
 // 실패하면 화면은 그려 둔 옛 글을 그대로 쓴다(js/core/reading-edition.mjs).
-import { CURRENT_READING_EDITION, LEGACY_READING_EDITION } from "../../lib/consultation/reading-edition.mjs";
-import { isFreeFortuneFeatureKey } from "../../lib/payment/free-fortune-policy.mjs";
-import { applyReadingCopy, hasReadingCopy } from "../lib/reading-edition-copy.js";
+import { LEGACY_READING_EDITION } from "../../lib/consultation/reading-edition.mjs";
+import { applyReadingCopy, readingCopy } from "../lib/reading-edition-copy.js";
 import { resolveReadingEdition } from "../lib/reading-edition.js";
 import { HttpError, json, methodNotAllowed, readJson } from "../lib/http.js";
 
@@ -24,11 +23,10 @@ export async function handleReadingEdition(request, env = {}) {
     if (!texts.length || texts.length > MAX_TEXTS || texts.some((text) => typeof text !== "string" || text.length > MAX_TEXT_CHARS) || texts.join("").length > MAX_CHARS) {
       return reply({ ok: false, code: "READING_EDITION_INVALID_TEXTS" }, 400);
     }
-    // 무료 공개가 끝난 상품은 구매 기록이 있어야 새 문구를 준다 — 옛 글은 공개 스크립트에 있으므로 확인 없이 바꿔 주면 새 문구가 샌다.
-    const edition = hasReadingCopy(featureKey)
-      ? await resolveReadingEdition(request, env, featureKey, { requirePurchase: !isFreeFortuneFeatureKey(featureKey) }) : LEGACY_READING_EDITION;
-    if (edition < CURRENT_READING_EDITION) return reply({ ok: true, featureKey, edition });
-    return reply({ ok: true, featureKey, edition, texts: applyReadingCopy(featureKey, texts) });
+    // 파는 상품은 구매 기록이 있어야 새 문구를 준다(resolveReadingEdition) — 옛 글은 공개 스크립트에 있으므로 확인 없이 바꿔 주면 새 문구가 샌다.
+    const edition = readingCopy(featureKey) ? await resolveReadingEdition(request, env, featureKey) : LEGACY_READING_EDITION;
+    const rules = edition > LEGACY_READING_EDITION ? readingCopy(featureKey, edition) : null;
+    return reply(rules ? { ok: true, featureKey, edition, texts: applyReadingCopy(featureKey, texts, rules) } : { ok: true, featureKey, edition });
   } catch (error) {
     if (error instanceof HttpError) return reply({ ok: false, code: error.payload?.code || "BAD_REQUEST" }, error.status);
     console.error("[reading-edition]", String(error?.message || error).slice(0, 200));
