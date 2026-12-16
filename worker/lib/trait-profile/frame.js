@@ -188,10 +188,10 @@ export function traitSpeech(sentence, speech = 'haeyo') {
 const SEEN_BY = /다들|남들|사람들|주변|주위|곁에서|누가|누군가|상대|친구|가족|오해받/u;
 const SEERS = ['다들', '주변에서는', '사람들은', '남들은', '곁에서 보면', '옆에서는'];
 // 한 사람의 글에서 같은 이음말이 두 번 나오지 않게 돌려 쓴다. 결과 하나를 만드는 동안 같은 used(Set)를 넘긴다.
-// 장점 표지는 대표 성향만 "장점이에요"로 말하고, 뒤의 성향은 뜻이 같은 다른 말로 짚는다. 순서는 앞에서부터 안 쓴 것이다.
+// 장점 표지는 대표 성향만 "장점이에요"로 말하고, 뒤의 성향은 뜻이 같은 다른 말로 짚는다. 시작하는 말은 문장 길이로 정해, 사람마다 같은 순서로 나오지 않게 한다.
 const INNER = ['사실은', '실은', '알고 보면'];
 const BUTS = ['대신', '하지만', '그런데', '다만', '그러면서도'];
-const MERITS = ['큰 힘이에요', '남들이 부러워하는 점이에요', '사람을 끄는 매력이에요', '든든한 밑천이에요', '쉽게 흉내 내지 못할 재주예요', '타고난 복이에요', '곁에 있는 사람이 먼저 알아보는 점이에요'];
+const MERITS = ['큰 힘이에요', '남들이 부러워하는 점이에요', '사람을 끄는 매력이에요', '든든한 밑천이에요', '쉽게 흉내 내지 못할 재주예요', '타고난 복이에요', '가까이서 볼수록 빛나는 점이에요'];
 const pick = (used, list, at = 0) => {
   const order = list.map((_, index) => list[(at + index) % list.length]);
   const word = order.find((item) => !used.has(item)) || order[0];
@@ -219,13 +219,13 @@ const inner = (fact, used) => fact.need.map((line, index) => {
 const merit = (fact, used, head) => fact.strength.map((line) => {
   if (!line.endsWith(' 장점이에요.')) return line;
   if (head && !used.has('장점이에요')) { used.add('장점이에요'); return line; }
-  return line.replace(/(?:가장 큰 )?장점이에요\.$/u, `${pick(used, MERITS)}.`);
+  return line.replace(/(?:가장 큰 )?장점이에요\.$/u, `${pick(used, MERITS, line.length)}.`);
 });
 // 약점은 장점 바로 뒤에 오므로 이음말이 없어도 이어진다.
 const flaw = (fact, used) => fact.weakness.map((line) => vary(used, BUTS, line));
 const tensionOf = (profile, a, b) => profile.tensions.find((row) => row.a === a.key && row.b === b.key);
 // 둘째 성향의 장면이 이미 자리를 말하고 있으면 여는 말을 붙이지 않는다.
-const PLACED = /^(?:가까운|좋아하는 (?:사람|마음)|친한|처음|새로운 자리|낯선|퇴근|통장|혼자|집|상대|사랑|곁에|약속|한번 마음|마음에 드는|함께)|사람(?:이|에게|과|을|의)? .*(?:기분|표정|말투)/u;
+const PLACED = /^(?:가까운|좋아하는 (?:사람|마음)|친한|처음|새로운 자리|낯선|퇴근|통장|혼자|집|상대|사랑|곁에|약속|한번 마음|마음에 드는|함께|오래 연락)|사람(?:이|에게|과|을|의)? .*(?:기분|표정|말투)/u;
 
 /**
  * 프로필 → 고객에게 그대로 보여 줄 수 있는 문단. LLM 을 거치지 않는다.

@@ -89,7 +89,7 @@ export function buildZiweiTraitProfileV2(chart, { timeUnknown = false } = {}) {
     const inner = palace('복덕궁'), outer = palace('천이궁');
     const candidates = [head,
       ji && fromCell(`ji:${ji.row.name}`, '생년 사화', 92, `생년 ${ji.star} 화기가 ${ji.row.name}에 앉음`, SIHUA_JI_CELLS[ji.row.name]),
-      ...['화권', '화과'].map((name) => { const hit = landed(name); return hit?.row === life ? fromCell(`life:${name}`, '생년 사화', 88, `생년 ${hit.star} ${name}이 명궁에 앉음`, SIHUA_LIFE_CELLS[name]) : null; }),
+      ...['화권', '화과'].map((name) => { const hit = landed(name); return hit?.row === life ? fromCell(`life:${name}`, '생년 사화', 88, `생년 ${hit.star} ${name === '화과' ? '화과가' : `${name}이`} 명궁에 앉음`, SIHUA_LIFE_CELLS[name]) : null; }),
       pattern && fromCell(`pattern:${pattern[0]}`, '격국', 84, `${pattern[0]}: ${pattern[1]}`, PATTERN_CELLS[pattern[0]]),
       ...aux.slice(0, 1).map(([name, stars]) => fromCell(`aux:${name}`, '명궁 보좌성·살성', 78, `명궁에 ${stars.map((star) => named(life, star)).join(', ')} 동궁`, AUX_CELLS[name])),
       fromCell(`body:${chart.bodyPalace}`, '신궁', 72, `신궁이 ${chart.bodyPalace}에 앉음(${listed(palace(chart.bodyPalace))})`, BODY_CELLS[chart.bodyPalace]),
