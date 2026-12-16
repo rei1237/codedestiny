@@ -70,6 +70,14 @@ const MIN_REPEAT = 16;
 function createRewriter(rules) {
   const seen = new Set();
   const keep = rules.keep || [];
+  const turns = new Map();
+  // 같은 말이 다시 나올 자리에 쓸 다른 문장(again)을 차례로 꺼낸다.
+  const vary = (sentence) => {
+    const other = rules.again?.[sentence.trim().replaceAll("&quot;", '"')];
+    if (!other) return sentence;
+    const turn = turns.get(other) || 0; turns.set(other, turn + 1);
+    return turn ? sentence.replace(sentence.trim(), () => other[(turn - 1) % other.length]) : sentence;
+  };
   return (raw) => {
     if (!/[가-힣]/.test(raw)) return raw;
     let text = raw;
@@ -77,7 +85,7 @@ function createRewriter(rules) {
     const parts = splitSentences(text);
     const done = parts.map(({ text: sentence, sep }) => {
       const safe = keep.some((pattern) => pattern.test(sentence));
-      return { sep, safe, drop: !safe && classifyHedgeSentence(sentence)?.kind === "generic", text: safe ? sentence : assertPrediction(sentence) };
+      return { sep, safe, drop: !safe && classifyHedgeSentence(sentence)?.kind === "generic", text: safe ? sentence : vary(assertPrediction(sentence)) };
     });
     let left = done.filter((part) => part.text.trim() && !part.drop).length;
     if (!left) for (const part of done) part.drop = false;
@@ -110,8 +118,8 @@ export const hasReadingCopy = (featureKey) => Object.hasOwn(EDITION_COPY, String
 /**
  * @param {string} featureKey
  * @param {any} value 결과 HTML, 글 목록, 또는 글이 든 객체
- * @param {{ replace?: [string|RegExp, string][], html?: [string|RegExp, string][], keep?: RegExp[], repeats?: 'keep', skip?: string[] }} [rules]
- *   replace 글자 칸마다 · html 태그를 포함한 전체(서버 렌더 상품만) · keep 그대로 둘 문장(안전 문장) · skip 건드리지 않을 객체 키
+ * @param {{ replace?: [string|RegExp, string|((...args: string[]) => string)][], html?: [string|RegExp, string][], keep?: RegExp[], again?: Record<string, string[]>, repeats?: 'keep', skip?: string[] }} [rules]
+ *   replace 글자 칸마다 · html 태그를 포함한 전체(서버 렌더 상품만) · keep 그대로 둘 문장(안전 문장) · again 다시 나올 때 쓸 다른 문장 · skip 건드리지 않을 객체 키
  */
 export function applyReadingCopy(featureKey, value, rules = EDITION_COPY[featureKey]) {
   if (!rules) return value;
