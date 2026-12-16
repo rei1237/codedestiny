@@ -5,7 +5,7 @@ export function compassReportPayload(input:CompassInput, field:DirectionField, q
   return {
     idempotencyKey,
     question,
-    emotion: input.emotion,
+    emotion: input.emotion ?? "",
     field: {
       seed: field.seed,
       confidence: field.confidence,

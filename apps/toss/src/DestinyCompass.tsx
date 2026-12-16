@@ -49,7 +49,7 @@ function Journey({owner,loggedIn,onLogin}:{owner:string;loggedIn:boolean;onLogin
       const pending=JSON.parse(raw);
       if((!leaves.has(pending.step)&&pending.step!=='result')||Date.now()-pending.created>5*60_000)return;
       sessionStorage.setItem('cd-compass:session.v1',pending.snapshot);
-      if(s.restoreSnapshot())s.setStep(pending.step);
+      void s.restoreSnapshot().then(ok=>{if(ok)s.setStep(pending.step);});
     }catch{/* A fresh journey remains available if the session was interrupted. */}
   },[loggedIn,s.restoreSnapshot,s.setStep]);
   function continueWithLogin(){
@@ -59,9 +59,9 @@ function Journey({owner,loggedIn,onLogin}:{owner:string;loggedIn:boolean;onLogin
     }catch{/* Login also works when device storage is unavailable. */}
     onLogin();
   }
-  function resume(){
+  async function resume(){
     try{const raw=localStorage.getItem(key);if(!raw)return;sessionStorage.setItem('cd-compass:session.v1',raw);
-      if(s.restoreSnapshot()){s.setStep('result');return;}}
+      if(await s.restoreSnapshot()){s.setStep('result');return;}}
     catch{/* Invalid or expired snapshot. */}setSaved(false);
   }
   useEffect(()=>{

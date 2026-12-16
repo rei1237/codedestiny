@@ -303,7 +303,41 @@ async function juyuk({ question = '이 회사를 옮겨도 될까요?', seed = 7
   };
 }
 
+// 나침반 심화 3종 — 실제 계산 엔진과 화면 글을 함께 묶어 부른다.
+let compassModule;
+export const compassRuntime = () => (compassModule ||= (async () => {
+  const { build } = await import('esbuild');
+  const root = fileURLToPath(new URL('../../', import.meta.url));
+  const out = await build({
+    stdin: { contents: "export { computeDirectionField } from './app/destiny-compass/_engine/directionScore'; export { computeCrossroad } from './app/destiny-compass/_engine/crossroad'; export { totalOf } from './app/destiny-compass/_engine/sajuReading'; export { guessPathKind } from './app/destiny-compass/_lib/path-copy'; export { crossroadConsult, futureSimConsult, voyageConsult } from './app/destiny-compass/_lib/compass-consult';", resolveDir: root, loader: 'ts' },
+    bundle: true, format: 'esm', platform: 'node', write: false, logLevel: 'silent', tsconfig: fileURLToPath(new URL('../../tsconfig.json', import.meta.url)), loader: { '.wasm': 'binary' },
+  });
+  return import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].contents).toString('base64')}`);
+})());
+const COMPASS_INPUT = { birth: { birthDate: '1992-04-17', birthTime: '08:20', gender: 'female', calendarType: 'solar' }, answers: [], dateSeed: '2026-12-16', tarotCard: 17 };
+
+async function compass(kind, { input = COMPASS_INPUT, a = '이직한다', b = '지금 회사에 남는다', kinds = { a: { direction: 'career', stance: 'move' }, b: { direction: 'career', stance: 'stay' } } } = {}) {
+  const m = await compassRuntime();
+  const field = await m.computeDirectionField(input);
+  // 점수 내역(접힌 표)은 글이 아니라 근거 목록이라 표본에 싣지 않는다. 문구는 destiny-compass-grounded-scores.test.mjs 가 본다.
+  const practice = (rows) => rows.map(({ period, action, why }) => ({ when: period, action, why }));
+  if (kind === 'crossroads') {
+    const result = m.computeCrossroad(field, a, b, kinds);
+    const text = m.crossroadConsult(field, result);
+    return { question: `‘${a}’와 ‘${b}’, 어느 쪽이 맞을까요?`, chapters: [text.temperament, text.answer, ...text.paths], practice: practice(text.practice) };
+  }
+  const text = kind === 'voyage' ? m.voyageConsult(field) : m.futureSimConsult(field);
+  return {
+    question: kind === 'voyage' ? '앞으로 3년, 내 삶은 어디로 흘러가나요?' : '언제 움직이면 좋을까요?',
+    chapters: [text.temperament, ...text.phases.map((row) => ({ role: 'analysis', title: row.title, paragraphs: row.paragraphs })), text.answer],
+    practice: practice(text.practice),
+  };
+}
+
 export const STATIC_VOICE_FAMILIES = Object.freeze({
+  'compass-crossroads': { narrator: '연이', render: (input) => compass('crossroads', input) },
+  'compass-future': { narrator: '연이', render: (input) => compass('future', input) },
+  'compass-voyage': { narrator: '연이', render: (input) => compass('voyage', input) },
   'juyuk-turtle': { narrator: '서한비', render: juyuk },
   'ifa-oracle': { narrator: '윤달', render: ifa },
   'rune-single': { narrator: '윤달', render: (input) => rune(1, input) },
