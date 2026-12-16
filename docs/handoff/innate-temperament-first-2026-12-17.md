@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-17
-next: "1-1C와 1-3을 main에 반영한 뒤 1-4(전체 검사, 판 기준 시각 확정, 1차 배포)"
+next: "1-3(1-3a 자미·베다, 1-3b 점성·지오맨시)을 main에 반영한 뒤 1-4(전체 검사, 판 기준 시각 확정, 1차 배포)"
 ---
 
 # 타고난 성향 → 공감 → 상담: 전 서비스 적용 (2026-12-17)
@@ -118,7 +118,7 @@ next: "1-1C와 1-3을 main에 반영한 뒤 1-4(전체 검사, 판 기준 시각
 ### 1차 배포 — 근거 복구와 멈춘 작업
 - [x] **1-1A.** 2.4-2 대표 4종(인생의 책·인생 총운·연애 비책·신년운세)을 main에 반영
 - [x] **1-1B.** 2.4-6c 판 고정과 정적 2판 문구를 main에 반영. `READING_EDITION_CUTOFF`(`lib/consultation/reading-edition.mjs:13`, 지금 `2027-02-13`)는 1차 배포 직후 시각으로 당긴다. 지금 값이면 계속 팔리는 `saju-guardian-unlock`과 사주 묶음의 새 구매자만 옛 글을 본다. 정확한 시각은 배포 직전에 메인 세션이 정한다. 3차에서 판이 하나 더 생기므로 판 목록을 늘릴 수 있게 둔다
-- [ ] **1-1C.** 계산 교체 2차: vedic-compatibility-per-use, openKemetModal, royal-tea-oracle, physiognomy-pastlife-compatibility, destiny_meeting_place, physiognomy-ogwan-mole-deep, destiny-bias-analyze, daily-fortune-reading
+- [x] **1-1C.** 계산 교체 2차: vedic-compatibility-per-use, openKemetModal, royal-tea-oracle, physiognomy-pastlife-compatibility, destiny_meeting_place, physiognomy-ogwan-mole-deep, destiny-bias-analyze, daily-fortune-reading
 - [x] **1-2.** 성향 근거 복구: 초융합, 연이·네오 운명 상담, 인연의 서(궁합 포함). "규칙 **또는** 성향"을 "규칙 **과** 성향"으로 바꾸고, 1-1A의 `buildSignatureFacts`를 쓴다. 승인 판정을 켠 입력의 테스트를 더한다
 - [ ] **1-3.** 계산 정정(새 상담부터): 자미 주제 궁·핵심 주성·신궁 중복 집계·출생지, 베다 음력·윤달과 다샤 종료일, 점성 생시 미상 하우스 제거, 연이 점성 출생지 입력, 지오맨시 형상표와 서버 재계산. 저장본 없이 다시 그리는 상품은 1-1B의 새 판에만 적용
 - [ ] **1-4.** 검증과 배포(메인 세션). 배포 전에 할 일:
@@ -168,6 +168,7 @@ next: "1-1C와 1-3을 main에 반영한 뒤 1-4(전체 검사, 판 기준 시각
 
 ## 범위 밖 후속 (고치지 않고 보고만)
 
+- 만남의 장소: 안내 가격 5,000원과 등록 가격 7,000원이 다르고, 5개국과 준비물을 약속하지만 화면은 2개국만 보인다(results/1-1C.md).
 - 요가 상담이 브라우저가 보낸 지시문을 그대로 LLM에 쓴다(`worker/routes/yoga-guru.js:13-19`, 조사 보고).
 - 자미 연애 심화 화면의 "무료" 표기와 실제 결제가 어긋나 보인다(`js/saju-engine.js:22184` 부근, 미확인).
 - 운영 CMS에 저장된 페르소나 덮어쓰기가 있으면 새 어투가 가려질 수 있다(미확인).
