@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-16
-next: "2.4-2 대표 3종"
+next: "2.4-3 30k~50k 나머지"
 ---
 
 # 전 상담 "마스터 직접 상담" 개편 (2026-12-15)
@@ -359,7 +359,7 @@ next: "2.4-2 대표 3종"
 - [ ] **2.4 나머지 (감사 문서 10절 순서)**
   - [x] 2.4-0 공통 레이어 + 남은 수정(진로·가디언) — 결과 기록 2.4-0
   - [x] 2.4-1 사주 전문가 상담 — 결과 기록 2.4-1
-  - 2.4-2 대표 3종
+  - [x] 2.4-2 대표 상담(인생의 책·인생 총운·연애 비책·신년운세) — 결과 기록 2.4-2
   - 2.4-3 30k~50k 나머지
   - 2.4-4 타로 LLM
   - 2.4-5 저가 LLM
@@ -559,6 +559,15 @@ next: "2.4-2 대표 3종"
   - **바로 고칠 수 있는 것(저장 원문이 있거나 저장하지 않음), 추천 순서:** sukuyo-past-life-reading(`worker/routes/sukuyo.js` ~1249, `js/saju-engine-tarot-sukuyo-quantum.js` ~9695·~11544) → compat-astro-synastry·compat-astro-direct-synastry → nakshatra-compat·-muhurta·-vvip-codex·-basic-reading(`worker/routes/nakshatra-premium.js`)·vedic-compatibility-per-use·vedic_prashna_prompt(저장 확인) → destiny-compass 3종(라우트가 Gemini도 부르므로 먼저 분류 확인) → premium-fpti-report → tarot-year-fortune(면책은 없고 월별 반복이 많다. `lib/tarot/tarot-year-premium.mjs`) → 룬 4종·ifa-oracle·openJuyukModal·openKemetModal·royal-tea-oracle → physiognomy 3종 → destiny-bias-analyze·destiny_meeting_place·love-code·mbti-animal-compat·daily-fortune-reading·fun.quantumLotto.ritualReport(안전 문장 1회 유지)·neville-meditation·cosmic-soul-meditation.
   - 카탈로그 밖: `saju_lifetime_bundle`·`section_summary`·`section_daewun`은 176개 카탈로그와 manifest에 없다.
   - 기존 레이아웃 결함(2.4-6b `e6f629baa1`에서 해결): 숙요 궁합 전문가 종합판정의 점수 막대가 360px에서 옆 카드 글자를 덮는다. 정밀 확장의 7일 표가 360px에서 한 줄 한 글자다(`repeat(7,minmax(0,1fr))`). 이 화면은 360px에서 14px, 390px에서 4px 가로로 넘친다(변경 전과 같은 값).
+- **2.4-2 (2026-12-16, 실호출 0회):** `371d2d717b`(인생의 책·인생 총운) · `35f1188852`(연애 비책) · `2e379c9876`(신년운세) · 그 뒤 상품 설명·정본 커밋. mock으로만 확인했다.
+  - 새 기록만 새 판으로 시작한다: 인생의 책 `planVersion` 4, 연애 비책 `groupPlanVersion` 3, 신년운세 `sectionPlanVersion` 3. 조건은 새 기록 + 승인 판정 켜짐 + `SIGNATURE_COUNSEL_ENABLED`가 `false`가 아닐 것. 끄면 새 기록이 앞 판으로 시작하고, 이미 시작한 기록은 저장된 판으로 끝난다.
+  - 장 수·내부 분량 목표·토큰은 앞 판과 같다. 성향 장이 맨 앞이고, 대운·세운은 간지와 연도로 부르며, 실천은 표다(화면·PDF·보관함). 앞 판 기록에는 표가 없고 화면도 그대로다.
+  - 승인 판정 표기("후보 목·수" → "목·수")를 상품이 고르게 했다. 2.4-3이 켜는 순서는 정본 문서 "승인 판정 표기" 절에 있다. 기본 표기는 바꾸지 않았다.
+  - 표본은 `node scripts/signature-counsel-voice-rehearse.mjs [--write]`로 만든다. 2026년 고정, TZ=UTC·America/New_York에서 같다.
+  - 상품 설명: 신년운세가 "다섯 섹션"(한국어 일부와 외국어 11개)·"여섯 장"(마스터 소개)으로 적던 것을 실제 일곱 장으로 맞췄다. 상세 목차 테스트도 V1이 아니라 새 상담의 장 이름을 본다.
+  - SEO: `/new-year-ai-consultation/`의 title·description·canonical·색인 정책은 영향 없음. 상세 본문과 `/features/` 글만 바뀌었다.
+  - **고치지 않고 넘긴 것:** 채점기가 "반듯해요"를 "듯해요"로 잘못 잡는다(표본 문장을 피했다). 승인 판정 V2에서 신년 2판의 월별 달력은 거의 모든 달이 "주의"로 나온다(3판은 힘이 되는 기운과 실제 충으로 정한다. 2판으로 시작한 기록은 그대로다). `docs/purchase-journey/inventory.json`의 옛 "다섯 개 섹션" 문구는 기록용이라 두었다.
+  - **함정:** 신년운세 동작 테스트는 라우트 함수를 vm으로 떼어 쓴다. 새 import 이름을 `new-year-paid-delivery.behavior.test.js`의 ctx에 더하지 않으면 멈춘다.
 - **2.5a 글자 수 약속 제거 (2026-12-16):** `f57ecaa4e2` feat(copy). 근거는 사용자 지시 "글자수를 약속하지마 … 품질만 좋으면돼"(2026-12-16).
   - 범위: 상세 시트·상품 비교·FAQ·구매 전 화면·메타 설명·결과 예시에서 글자 수와 A4 환산 분량을 지우고, 타고난 성향·주제·시기·행동으로 바꿨다. 로케일은 12개이고 장 수는 남겼다.
   - 계산으로 만들던 약속도 지웠다: `reportScale.minWords`(17개 상품의 "목표 N자" 칩), 영냥이 `a4Label`/`A4_PAGE_NOTE`, 외국어 화면의 목표 글자 수 범위, 연이 채널의 "본문 목표 분량".
