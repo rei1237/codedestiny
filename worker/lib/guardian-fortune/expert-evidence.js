@@ -26,7 +26,8 @@ export function westernTransitAspects(natal, transit, date) {
 export function expertSolarBirthDate(input) {
   if (input.calendarType !== "lunar") return input.birthDate;
   const [year, month, day] = input.birthDate.split("-").map(Number);
-  const solar = lunarToSolar(year, month, day, false);
+  // 그 해에 없는 윤달을 고른 입력은 평달로 읽는다. 변환할 수 없는 날짜만 실패로 남긴다.
+  const solar = (input.isLeapMonth === true && lunarToSolar(year, month, day, true)) || lunarToSolar(year, month, day, false);
   if (!solar) throw new Error("EXPERT_LUNAR_DATE_INVALID");
   return `${solar.year}-${String(solar.month).padStart(2, "0")}-${String(solar.day).padStart(2, "0")}`;
 }

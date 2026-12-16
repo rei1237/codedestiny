@@ -41,7 +41,7 @@ export async function buildAstrologyAdapter(input, options = {}) {
     throw error;
   }
 
-  const [year, month, day] = (options.fusionExpert ? expertSolarBirthDate(input) : input.birthDate).split("-").map(Number);
+  const [year, month, day] = expertSolarBirthDate(input).split("-").map(Number);
   const [hour, minute] = (input.birthTime || "12:00").split(":").map(Number);
   const payload = {
     year,
