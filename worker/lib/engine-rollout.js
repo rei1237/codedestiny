@@ -23,6 +23,9 @@ export const ENGINE_ROLLOUT_FLAGS = Object.freeze({
   // 정본 액땜 케이스(lib/saju/remedy/) 주입·카드. 값은 소비처 id CSV(today-saju, natal-static, samjae, new-year, heukwol,
   // tea-house, ziwei-ai), 'true' 는 전부 켠다. 빈 값이면 전부 끈다. 소비처는 remedyFactsOn(env, id) 로만 읽는다.
   SAJU_REMEDY_FACTS_V1: 'today-saju,natal-static,samjae,new-year,heukwol,tea-house,ziwei-ai',
+  // 승인 판정 주문에 타고난 성향 근거를 판정 규칙과 함께 싣는다(worker/lib/natal-trait-evidence.js, 2026-12-17). 값은 소비처 id CSV, 'true' 는 전부.
+  // 새 기록을 시작할 때만 읽고, 만든 줄을 기록에 그대로 저장한다. 비우면 새 기록부터 빠지고 저장된 줄은 그 기록이 끝날 때까지 쓴다.
+  NATAL_TRAIT_FACTS_V1: 'fusion,guardian,love-codex',
 });
 
 const rolledOut = new WeakMap();
@@ -77,6 +80,12 @@ export function shinsalFactsOn(env, id) {
   const want = String(id || '').trim();
   if (!want) return false;
   return raw.split(',').map((part) => part.trim()).filter(Boolean).includes(want);
+}
+
+// 타고난 성향 근거 소비처 스위치. env.NATAL_TRAIT_FACTS_V1 이 'true' 면 전부, CSV 면 목록에 든 id 만 켠다.
+export function natalTraitFactsOn(env, id) {
+  const raw = String(env?.NATAL_TRAIT_FACTS_V1 ?? '').trim();
+  return raw === 'true' || (Boolean(id) && raw.split(',').map((part) => part.trim()).includes(id));
 }
 
 // 신살 블록 핀. 새 기록·세션을 만들 때 selectShinsalFacts 값을 meta.shinsalFacts 에 넣고,

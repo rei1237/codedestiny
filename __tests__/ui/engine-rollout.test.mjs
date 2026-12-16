@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { ENGINE_ROLLOUT_FLAGS, engineRolloutEnv, withEngineRollout, shinsalFactsOn, selectShinsalFacts, shinsalFactsPinned, SHINSAL_FACTS_META, remedyFactsOn, selectRemedyFacts, remedyFactsPinned, REMEDY_FACTS_META } from '../../worker/lib/engine-rollout.js';
+import { ENGINE_ROLLOUT_FLAGS, engineRolloutEnv, withEngineRollout, shinsalFactsOn, selectShinsalFacts, shinsalFactsPinned, SHINSAL_FACTS_META, remedyFactsOn, selectRemedyFacts, remedyFactsPinned, REMEDY_FACTS_META, natalTraitFactsOn } from '../../worker/lib/engine-rollout.js';
 
 test('approved flags reach every entry point, an explicit var wins and env identity stays stable', async () => {
   const env = { APP_ENV: 'staging', ZIWEI_CONSUMER_FACTS_V1: 'false' };
@@ -75,4 +75,16 @@ test('remedy facts open for the approved consumer ids by default, per consumer i
   for (const legacy of [undefined, null, {}, { remedyFacts: null }, { shinsalFacts: 'shinsal-facts-v1' }, { remedyFacts: 'remedy-facts-v2' }]) assert.equal(remedyFactsPinned(legacy, on, 'heukwol'), false);
   assert.equal(remedyFactsPinned(pinned, engineRolloutEnv({ SAJU_REMEDY_FACTS_V1: '' }), 'heukwol'), false);
   assert.equal(remedyFactsPinned(pinned, on, 'tea-house'), false);
+});
+
+test('natal trait lines open for the three approved-judgment products, an empty var stops new records and tests without the flag stay off', () => {
+  for (const id of ['fusion', 'guardian', 'love-codex']) {
+    assert.equal(natalTraitFactsOn(engineRolloutEnv({}), id), true);
+    assert.equal(natalTraitFactsOn(engineRolloutEnv({ NATAL_TRAIT_FACTS_V1: '' }), id), false);
+  }
+  assert.equal(natalTraitFactsOn(engineRolloutEnv({}), 'saju-ai'), false);
+  assert.equal(natalTraitFactsOn(engineRolloutEnv({}), ''), false);
+  assert.equal(natalTraitFactsOn({}, 'fusion'), false);
+  assert.equal(natalTraitFactsOn(undefined, 'fusion'), false);
+  assert.equal(natalTraitFactsOn({ NATAL_TRAIT_FACTS_V1: 'true' }, 'fusion'), true);
 });
