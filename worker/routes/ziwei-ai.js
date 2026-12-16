@@ -57,6 +57,7 @@ import { applyZiweiHanjaToStructuredText, stripEmptyParens } from "../lib/ziwei-
 import { buildZiweiDomainBriefLines, getZiweiPromptTemplate, resolveZiweiDomainFromFocus } from "../lib/ziwei-ai-prompt-templates.mjs";
 import { buildZiweiPersonalityContextLines } from "../lib/ziwei-personality-context.js";
 import { ZIWEI_CHART_EDITION } from "../lib/chart-edition.js";
+import { ziweiBirthPlace } from "../../lib/ziwei-birth-place.js";
 import { buildZiweiBusinessBasis, formatZiweiBusinessLines } from "../lib/ziwei-derived-signals.js";
 
 import { countPaidReportBodyChars, hasRepeatedReportPassage } from "../lib/paid-report-quality.js";
@@ -489,6 +490,8 @@ function normalizeConsultationInput(body = {}) {
   const birthTime = birthTimeUnknown ? "" : clean(body.birthTime ?? birthSource.birthTime, 5);
   const calendarType = normalizeCalendarType(body.calendarType ?? birthSource.calendarType);
   const isLeapMonth = body.isLeapMonth === true || birthSource.isLeapMonth === true;
+  // 명반 시각은 출생지로 보정한다. 🔴 출생지가 있을 때만 싣는다 — 늘 실으면 해시가 바뀌어 지난 결제와 진행 중인 상담을 못 찾는다.
+  const birthPlace = birthTimeUnknown ? null : ziweiBirthPlace(birthSource.birthPlace);
   const focusArea = normalizeFocusArea(body.focusArea, body.topic ?? body.consultationTopic);
   const topic = clean(body.topic ?? body.consultationTopic ?? FOCUS_AREA_LABELS[focusArea], 80);
   const userQuestion = clean(body.userQuestion ?? body.question ?? body.message, 1200);
@@ -517,6 +520,7 @@ function normalizeConsultationInput(body = {}) {
       birthTimeUnknown,
       calendarType,
       isLeapMonth,
+      ...(birthPlace ? { birthPlace } : {}),
     },
     topic,
     userQuestion,

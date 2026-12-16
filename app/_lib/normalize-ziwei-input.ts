@@ -21,6 +21,7 @@ interface NormalizeZiweiInputArgs {
   isLeapMonth?: boolean;
   birthPlace?: string;
   timezone?: string;
+  longitude?: number;
   locale?: LoadingLocale | string;
 }
 
@@ -275,6 +276,7 @@ export function normalizeZiweiInput(args: NormalizeZiweiInputArgs): NormalizeZiw
       isLeapMonth,
       birthPlace: String(args.birthPlace || "").trim() || undefined,
       timezone: String(args.timezone || "Asia/Seoul").trim() || "Asia/Seoul",
+      ...(Number.isFinite(args.longitude) ? { longitude: args.longitude } : {}),
     },
   };
 }

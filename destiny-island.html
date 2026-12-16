@@ -825,12 +825,14 @@ function normalizeProfile(raw){
   if(!birthTime&&b&&typeof b.hour==="number")birthTime=String(b.hour).padStart(2,"0")+":"+String(b.minute||0).padStart(2,"0");
   var cal=String(p.calType||p.calendarType||(b&&b.calType)||"solar").toLowerCase();
   var g=String(p.gender||p.sex||"").toLowerCase();
+  var loc=p.location||p.birthPlace,lng=loc&&typeof loc==="object"?parseFloat(loc.lng!=null?loc.lng:loc.longitude):NaN;
   return {
     birthDate:birthDate,
     birthTime:birthTime||"12:00",
     birthTimeUnknown:!birthTime,
     calendarType:cal.indexOf("lunar")===0?"lunar":"solar",
     isLeapMonth:cal==="lunar_leap",
+    birthPlace:isFinite(lng)?{timezone:String(loc.tz||loc.timezone||"Asia/Seoul"),longitude:lng}:undefined,
     gender:(g==="m"||g==="male"||g==="남성")?"male":"female",
     name:typeof p.name==="string"?p.name.trim().slice(0,12):""
   };
@@ -868,14 +870,14 @@ function loadCachedBlueprint(pkey){
   return null;
 }
 function fetchBlueprint(profile,year){
-  var pkey=profileKeyOf(profile);
+  var pkey=profileKeyOf(profile)+(profile.birthPlace?"|"+profile.birthPlace.timezone+profile.birthPlace.longitude:"");
   var cached=year?null:loadCachedBlueprint(pkey);
   if(cached&&cached.reading&&cached.timing)return Promise.resolve(cached);
   return fetch(API_BASE+"/api/ziwei-island/blueprint",{
     method:"POST",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({date:year?String(year)+"-07-01":kstToday(),birthDate:profile.birthDate,birthTime:profile.birthTimeUnknown?"":profile.birthTime,
       birthTimeUnknown:profile.birthTimeUnknown,calendarType:profile.calendarType,
-      isLeapMonth:profile.isLeapMonth,gender:profile.gender})
+      isLeapMonth:profile.isLeapMonth,gender:profile.gender,birthPlace:profile.birthPlace})
   }).then(function(res){
     if(!res.ok)throw new Error("HTTP_"+res.status);
     return res.json();

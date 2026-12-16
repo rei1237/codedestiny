@@ -24,6 +24,8 @@ import {
   validateAdvancedZiweiResult,
 } from "../_lib/ziwei-engine";
 import { normalizeZiweiInput } from "../_lib/normalize-ziwei-input";
+import { PLACE_PRESETS } from "@/lib/fortune/nakshatra-places.mjs";
+import { ziweiBirthPlace } from "@/lib/ziwei-birth-place";
 import { getZiweiDeepChapter, primeZiweiDeepRuntime } from "../_lib/ziwei-deep-runtime";
 import { validateZiweiChart } from "../_lib/validate-ziwei-chart";
 // 🔴 챕터 장문의 절 분리는 이 함수 하나만 쓴다 - 화면이 정규식을 따로 들면 절 수가 어긋나도 아무도 못 잡는다.
@@ -102,6 +104,17 @@ interface FormState {
   isLeapMonth: boolean;
   birthPlace: string;
   timezone: string;
+  /** 프로필 카드가 가진 출생지 경도. 화면의 출생지·시간대가 그대로일 때만 쓴다. */
+  profilePlace?: { label: string; timezone: string; longitude: number };
+}
+
+/** 폼의 출생지 → 명반 시각 보정용 출생지. 경도를 모르면 시간대만 남고, 서울이면 null 이다. */
+function formBirthPlace(form: FormState) {
+  const own = form.profilePlace;
+  const longitude = own && own.label === form.birthPlace && own.timezone === form.timezone
+    ? own.longitude
+    : PLACE_PRESETS.find((place) => place.timezone === form.timezone && form.birthPlace.includes(place.label.split(",")[0]))?.longitude;
+  return ziweiBirthPlace({ timezone: form.timezone, longitude });
 }
 
 const RESULT_CACHE_KEY = "premium:ziwei:result:v10";
@@ -233,6 +246,8 @@ function buildZiweiProfileSeed(eventProfile?: unknown): ZiweiProfileSeed | null 
 
   if (birthPlace) form.birthPlace = birthPlace;
   if (timezone) form.timezone = timezone;
+  const longitude = Number.parseFloat(String(profile.location?.lng ?? ""));
+  form.profilePlace = Number.isFinite(longitude) ? { label: form.birthPlace || "", timezone: form.timezone || "", longitude } : undefined;
 
   return {
     fingerprint: [
@@ -246,6 +261,7 @@ function buildZiweiProfileSeed(eventProfile?: unknown): ZiweiProfileSeed | null 
       isLeapMonth ? 'leap' : 'regular',
       birthPlace,
       timezone,
+      form.profilePlace?.longitude ?? "",
       time.unknownHour ? "unknown" : "known",
     ].join("|"),
     form,
@@ -367,6 +383,7 @@ export default function AdvancedZiweiSectionV2({
     birthTimeUnknown: form.unknownHour,
     calendarType: form.calendarType,
     isLeapMonth: form.calendarType === "lunar" ? form.isLeapMonth : false,
+    birthPlace: formBirthPlace(form),
   }), [form]);
 
   const readings = useMemo(() => chart ? ZIWEI_TRACK_KEYS.map(id => buildQuestionReading(chart, id)) : [], [chart]);
@@ -498,6 +515,7 @@ export default function AdvancedZiweiSectionV2({
       isLeapMonth: form.isLeapMonth,
       birthPlace: form.birthPlace,
       timezone: form.timezone,
+      longitude: formBirthPlace(form)?.longitude,
     });
 
     if (normalized.errors.length || !normalized.input) {

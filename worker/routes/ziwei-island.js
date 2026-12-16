@@ -4,6 +4,7 @@
 
 import { getRoutePath, json, methodNotAllowed, notFound, readJson, HttpError } from "../lib/http.js";
 import { calculateZiweiConsumerChart } from "../lib/ziwei-consumer-chart.js";
+import { ziweiBirthPlace } from "../../lib/ziwei-birth-place.js";
 import { buildIslandBlueprint } from "../lib/island/island-blueprint.js";
 import { buildIslandDeepReport } from "../lib/island/island-report.js";
 import { invalidIslandInput, normalizeIslandBirthInput } from "../lib/island/island-input.js";
@@ -45,7 +46,8 @@ async function handleBlueprint(request, env) {
 
   let chart;
   try {
-    chart = calculateZiweiConsumerChart(chartInput, { env, year: currentYear });
+    // 무료 명반과 같은 시각으로 세운다. 이미 산 유료 리포트(ziwei-island-report.js)는 산 때의 서울 기준을 그대로 둔다.
+    chart = calculateZiweiConsumerChart({ ...chartInput, birthPlace: ziweiBirthPlace(body?.birthPlace) || undefined }, { env, year: currentYear });
   } catch (error) {
     if (error?.code === "INVALID_INPUT") throw invalidIslandInput("생년월일 정보로 명반을 계산할 수 없습니다.");
     throw error;
