@@ -15,7 +15,7 @@ function PillarCell({ char, element }: { char: string; element: ReturnType<typeo
       style={token ? { backgroundColor: token.soft, color: token.color } : undefined}
     >
       <span className="text-2xl font-bold leading-none">{char || "-"}</span>
-      {token && <span className="mt-1 text-[10px] font-medium tracking-wide opacity-80">{token.hanja}</span>}
+      {token && <span className="mt-1 text-[12px] font-medium tracking-wide opacity-80">{token.hanja}</span>}
     </div>
   );
 }
@@ -47,7 +47,7 @@ export default function SajuPillarTable({ pillars, className = "" }: { pillars: 
               <p className="mt-1.5 py-2 text-xs opacity-60">{pillar.ganji || "-"}</p>
             )}
             {pillar.tenGod && (
-              <span className="mt-1.5 inline-block rounded-full bg-[linear-gradient(135deg,#FF8BA7,#FFB7B2)] px-2 py-0.5 text-[10px] font-bold text-white">
+              <span className="mt-1.5 inline-block rounded-full bg-[linear-gradient(135deg,#FF8BA7,#FFB7B2)] px-2 py-0.5 text-[12px] font-bold text-[color:var(--cd-nav-bg)]">
                 {pillar.tenGod}
               </span>
             )}
