@@ -6,6 +6,7 @@ import { getBillingFeaturePricing } from "../lib/billing-feature-registry.js";
 import { validateBasicDeepInput } from "../lib/astro-basic-deep-report.js";
 import { ASTRO_SECTION_FEATURE_KEYS, buildAstroSectionHtml } from "../lib/astro-section/report.js";
 import { ASTRO_YEARLY_TRANSIT_KEY, buildAstroYearlyHtml } from "../lib/astro-section/yearly.js";
+import { withReadingEdition } from "../lib/reading-edition.js";
 import { calculateBasicAstrologyChart, normalizeBasicAstrologyInput } from "./astro.js";
 
 const degraded = () => json({
@@ -32,7 +33,8 @@ export async function handleAstroSection(request, env = {}) {
       const result = publicKey === ASTRO_YEARLY_TRANSIT_KEY
         ? await buildAstroYearlyHtml({ env, request, chart, input, tz: Number.isFinite(transitTz) && transitTz >= -14 && transitTz <= 14 ? transitTz : 9 })
         : buildAstroSectionHtml({ featureKey: publicKey, chart, lang });
-      return json({ ok: true, unlocked: true, accessSource: 'public', featureKey: publicKey, ...result });
+      const copy = await withReadingEdition(request, env, publicKey, result, { lang });
+      return json({ ok: true, unlocked: true, accessSource: 'public', featureKey: publicKey, ...copy });
     }
 
     let auth;
@@ -91,9 +93,10 @@ export async function handleAstroSection(request, env = {}) {
     const lang = typeof body?.lang === "string" ? body.lang.slice(0, 8) : "ko";
     // 12개월 흐름: 오늘은 서버 시계 + 화면 기기 시간대(transitTz, 시간 단위)로만 정한다. 범위 밖이면 한국 시간.
     const transitTz = Number(body?.transitTz);
-    const { html } = yearly
+    const result = yearly
       ? await buildAstroYearlyHtml({ env, request, chart, input, tz: Number.isFinite(transitTz) && transitTz >= -14 && transitTz <= 14 ? transitTz : 9 })
       : buildAstroSectionHtml({ featureKey, chart, lang });
+    const { html } = await withReadingEdition(request, env, featureKey, result, { auth, lang });
     return json({ ok: true, unlocked: true, featureKey, html });
   } catch (error) {
     if (error instanceof HttpError) return json({

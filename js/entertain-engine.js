@@ -2883,6 +2883,10 @@
         shell.insertAdjacentHTML('beforeend', buildTetogenDeepReportBody(vibe, p || {}, power || {}, hapData));
         _scheduleReveal(shell);
       }
+      // 기기에 남은 해금 표시는 예전에 산 사람이라는 뜻이다 — 산 때의 글을 그대로 둔다.
+      var boughtBefore = true;
+      try { boughtBefore = w.localStorage.getItem('cd_tetogen_deep_report_unlocked') === '1'; } catch (_) {}
+      if (!boughtBefore) import('/js/core/reading-edition.mjs').then(function (m) { return m.applyReadingEdition(TETOGEN_DEEP_REPORT_FEATURE_KEY, shell.querySelector('[data-tetogen-premium-report]')); }).catch(function () { /* 그려 둔 글을 그대로 둔다 */ });
       if (button) {
         button.disabled = true;
         button.textContent = '상세 리포트 열림';

@@ -11,6 +11,7 @@ import { showToast } from "@/app/components/Toast";
 import { useAiProfileSeed } from "@/app/hooks/useAiProfileSeed";
 import type { AiPrefillSeed } from "@/app/_lib/ai-prefill-seed";
 import { runBillingCoinGate } from "@/app/_lib/billing-client";
+import { useReadingEdition } from "@/app/hooks/useReadingEdition";
 import { usePaidResume, type PaidResumeDescriptor } from "@/app/hooks/usePaidResume";
 import { getCurrentLoadingLocale, type LoadingLocale } from "@/constants/loadingMessages";
 import {
@@ -1290,17 +1291,7 @@ function GuardianSealDisplay({
 }
 
 /* ─────────────────────── 결과 카드 ─────────────────────────── */
-export function ResultCard({
-  data,
-  onReset,
-  tx,
-  birthYear,
-  birthMonth,
-  birthDay,
-  birthHour,
-  profileId,
-  storedPrompt,
-}: {
+type ResultCardProps = {
   storedPrompt?: {prompt: string; negativePrompt: string; seed: number};
   data: ApiResult;
   onReset: () => void;
@@ -1310,7 +1301,42 @@ export function ResultCard({
   birthDay: string;
   birthHour: string;
   profileId?: string;
-}) {
+};
+
+export function ResultCard(props: ResultCardProps) {
+  const { data, onReset, tx } = props;
+  if (!data.result) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-[#fff7ed] via-[#fff1f2] to-[#eef2ff] px-4 py-10">
+        <div className="mx-auto w-full max-w-xl rounded-[2rem] border border-white/70 bg-white/80 p-6 text-center shadow-xl backdrop-blur-xl">
+          <p className="text-sm font-semibold text-slate-600">
+            {tx("결과 데이터가 아직 준비되지 않았어요. 다시 생성하면 일주 기반 가디언 카드를 불러옵니다.")}
+          </p>
+          <button
+            onClick={onReset}
+            className="mt-4 rounded-2xl bg-gradient-to-r from-rose-400 to-pink-500 px-4 py-2.5 text-sm font-black text-white"
+          >
+            {tx("다시 생성하기")}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return <GuardianReport {...props} />;
+}
+
+function GuardianReport({
+  data,
+  onReset,
+  tx,
+  birthYear,
+  birthMonth,
+  birthDay,
+  birthHour,
+  profileId,
+  storedPrompt,
+}: ResultCardProps) {
   const [activePanel, setActivePanel] = useState("seal");
   const [copiedPrompt, setCopiedPrompt] = useState<"" | "ko" | "en" | "negative">("");
   const [imagePrompt, setImagePrompt] = useState<{
@@ -1331,24 +1357,6 @@ export function ResultCard({
       setSavedGuardianImage(window.localStorage.getItem(guardianImageCacheKey) || "");
     } catch { /* localStorage 불가 환경은 무시 */ }
   }, [guardianImageCacheKey, storedPrompt]);
-
-  if (!data.result) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-[#fff7ed] via-[#fff1f2] to-[#eef2ff] px-4 py-10">
-        <div className="mx-auto w-full max-w-xl rounded-[2rem] border border-white/70 bg-white/80 p-6 text-center shadow-xl backdrop-blur-xl">
-          <p className="text-sm font-semibold text-slate-600">
-            {tx("결과 데이터가 아직 준비되지 않았어요. 다시 생성하면 일주 기반 가디언 카드를 불러옵니다.")}
-          </p>
-          <button
-            onClick={onReset}
-            className="mt-4 rounded-2xl bg-gradient-to-r from-rose-400 to-pink-500 px-4 py-2.5 text-sm font-black text-white"
-          >
-            {tx("다시 생성하기")}
-          </button>
-        </div>
-      </div>
-    );
-  }
 
   const result = data.result!;
   const resolvedGanji = normalizeGanji(data.resolvedGanji);
@@ -1575,6 +1583,16 @@ export function ResultCard({
     },
   } as const;
 
+  // 산 때의 판을 서버가 골라 준다. 답이 오기 전이나 옛 판이면 위에서 만든 글 그대로다.
+  const edited = useReadingEdition(
+    SAJU_GUARDIAN_FEATURE_KEY,
+    [
+      ...Object.values(reportPanels).flatMap((panel) => panel.items.map((item) => item.body)),
+      ...[guardianIdentity?.personality, guardianIdentity?.narrative, guardianCopy?.subtitle, elementReading.ritual, hourReading].filter((text): text is string => Boolean(text)),
+    ],
+    // 토스(storedPrompt)는 자체 원장으로 판매한 화면이라 여기서 판을 고르지 않는다.
+    !storedPrompt && getCurrentLoadingLocale() === "ko",
+  );
   const activeReport = reportPanels[activePanel as keyof typeof reportPanels] || reportPanels.seal;
   const summaryMetrics = [
     { label: tx("일주"), value: resolvedGanji || tx("계산 중") },
@@ -1695,10 +1713,10 @@ export function ResultCard({
                 <p className="mt-1 text-sm font-bold text-amber-200/90">{guardianIdentity.title}</p>
               ) : null}
               <p className="mt-4 text-sm leading-relaxed text-slate-200">
-                {guardianIdentity?.personality || `${guardianCopy?.short || result.headlineKo} ${elementReading.axis}`}
+                {guardianIdentity?.personality ? edited(guardianIdentity.personality) : `${guardianCopy?.short || result.headlineKo} ${elementReading.axis}`}
               </p>
               {guardianIdentity?.narrative ? (
-                <p className="mt-3 text-sm leading-relaxed text-amber-50/85">{guardianIdentity.narrative}</p>
+                <p className="mt-3 text-sm leading-relaxed text-amber-50/85">{edited(guardianIdentity.narrative)}</p>
               ) : null}
             </div>
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -1881,7 +1899,7 @@ export function ResultCard({
                     <span className="text-lg">{item.icon}</span>
                     <div>
                       <p className="text-xs font-black text-slate-100">{item.label}</p>
-                      <p className="mt-1 text-xs leading-relaxed text-slate-300">{item.value}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-slate-300">{edited(item.value)}</p>
                     </div>
                   </div>
                 ))}
@@ -1919,7 +1937,7 @@ export function ResultCard({
                 {activeReport.items.map((item) => (
                   <article key={item.title} className="rounded-lg border border-white/10 bg-slate-950/52 p-4">
                     <h3 className="text-sm font-black text-amber-100">{item.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-300">{item.body}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-slate-300">{edited(item.body)}</p>
                   </article>
                 ))}
               </div>
@@ -1928,7 +1946,7 @@ export function ResultCard({
             <div className="rounded-lg border border-rose-200/20 bg-gradient-to-r from-rose-950/55 via-slate-950/65 to-amber-950/45 p-5">
               <p className="text-xs font-black tracking-[0.14em] text-rose-200">{tx("현재 가디언 메시지")}</p>
               <p className="mt-2 text-sm font-semibold leading-relaxed text-slate-100">
-                {guardianCopy?.subtitle || txp("{guardian}의 에너지를 실전 루틴에 연결해 보세요.", { guardian: guardianArchetype })} {tx("오늘은 운을 크게 바꾸려 하기보다, 새는 기운 하나를 막고 지켜야 할 기준 하나를 선명히 세우는 날입니다.")}
+                {(guardianCopy?.subtitle && edited(guardianCopy.subtitle)) || txp("{guardian}의 에너지를 실전 루틴에 연결해 보세요.", { guardian: guardianArchetype })} {tx("오늘은 운을 크게 바꾸려 하기보다, 새는 기운 하나를 막고 지켜야 할 기준 하나를 선명히 세우는 날입니다.")}
               </p>
             </div>
           </section>

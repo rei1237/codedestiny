@@ -13,6 +13,7 @@ import { buildSajuSectionHtml } from '../../worker/lib/saju-section/report.js';
 import { turtleModule } from '../../apps/toss/canonical/turtle-oracle.mjs';
 import { buildPremiumYearReading, drawPremiumYearCards } from '../../lib/tarot/tarot-year-premium.mjs';
 import { buildAstroCelebSynastry, buildAstroDirectSynastry } from '../../worker/lib/astro-section/synastry.js';
+import { EDITION_VOICE_FAMILIES } from './reading-edition-voice.mjs';
 
 const lines = (value) => String(value || '').split(/\n+/).map((line) => line.trim()).filter(Boolean);
 export const drawn = (spec) => spec.map(([id, orientation]) => {
@@ -553,4 +554,5 @@ export const STATIC_VOICE_FAMILIES = Object.freeze({
   'astro-direct-synastry': { narrator: '윤달', render: (input) => astroSynastry('direct', input) },
   'sukuyo-compat': { narrator: '서한비', render: (input) => sukuyoCompat('html', input) },
   'sukuyo-precision': { narrator: '서한비', render: (input) => sukuyoCompat('precisionHtml', input) },
+  ...EDITION_VOICE_FAMILIES,
 });

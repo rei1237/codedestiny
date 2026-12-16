@@ -1,5 +1,6 @@
 import {buildSukuyoYearlyFortuneResultV2,resolveSukuyoLunarFromProfile,hashSukuyoYearlySeed,scoreSukuyoYearly,formatSukuyoYearlyAnchorDate,relationFromSukuyoYearlyDistance,formatSukuyoBirthDate,normalizeSukuyoGenderLabel,pickSukuyoYearly} from "../lib/sukuyo-yearly.js";
 import { isFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
+import { withReadingEdition } from "../lib/reading-edition.js";
 import { FEATURE_KEY_PRICE_TABLE } from "../lib/paid-feature-registry.js";
 import { primeCmsRecords } from "../lib/cms-records.js";
 // 음력 월·일은 화면 표시 메타데이터에만 사용한다. 숙 판정은 출생 장소·시각을
@@ -1456,7 +1457,7 @@ async function handleSukuyoPastLifeReading(request, env) {
   // Login, owned profile and owner-scoped archive reads above remain mandatory.
   if (isFreeFortuneFeatureKey(SUKYO_PAST_LIFE_FEATURE_KEY)) {
     const result = buildSukuyoPastLifeResult({ body: { ...body, purpose }, self, partner, selfSukuyo, partnerSukuyo, canonical, userProfileId: profile.profileId });
-    return json({ ok: true, data: result, source: 'public', reportId: null });
+    return json({ ok: true, data: await withReadingEdition(request, env, SUKYO_PAST_LIFE_FEATURE_KEY, result, { auth }), source: 'public', reportId: null });
   }
   const access = await requirePremiumReportAccess(env, auth.userId, SUKYO_PAST_LIFE_REPORT_TYPE, {
     ...body,
@@ -1482,7 +1483,7 @@ async function handleSukuyoPastLifeReading(request, env) {
     }, { status: Number(access?.status) || 402 });
   }
 
-  const result = buildSukuyoPastLifeResult({
+  const result = await withReadingEdition(request, env, SUKYO_PAST_LIFE_FEATURE_KEY, buildSukuyoPastLifeResult({
     body: { ...body, purpose },
     self,
     partner,
@@ -1490,7 +1491,7 @@ async function handleSukuyoPastLifeReading(request, env) {
     partnerSukuyo,
     canonical,
     userProfileId: profile.profileId,
-  });
+  }), { auth });
   await writeSukuyoPastLifeArchive(env, auth.userId, signature, result, access, body);
   return json({ ok: true, data: result, source: "generated", reportId: `sukuyo-past-life-${signature}` });
 }
@@ -1806,6 +1807,7 @@ async function handleSukuyoYearlyFortune(request, env) {
   const publicReading = isFreeFortuneFeatureKey(SUKYO_YEARLY_FORTUNE_PRODUCT_KEY);
   const unlock = publicReading ? null : await findSukuyoYearlyUnlock({ userId: auth.userId, profile, targetYear, env });
   const unlocked = publicReading || Boolean(unlock?._id);
+  const reading = unlocked ? await withReadingEdition(request, env, SUKYO_YEARLY_FORTUNE_PRODUCT_KEY, fullResult, { auth }) : null;
   return json({
     ok: true,
     productKey: SUKYO_YEARLY_FORTUNE_PRODUCT_KEY,
@@ -1825,7 +1827,7 @@ async function handleSukuyoYearlyFortune(request, env) {
     // 잠긴 응답은 미리보기를 주는 200 이다(클라 잠금 패널 계약). 다른 프로필로 산 같은 생년월일이면 위에서 열린다.
     ...(unlocked ? {} : { lockedReason: "BIRTH_UNLOCK_REQUIRED", message: "이 생년월일은 별도 구매가 필요합니다." }),
     preview: unlocked ? null : buildSukuyoYearlyPreview(fullResult),
-    result: unlocked ? fullResult : null,
+    result: reading,
   });
 }
 

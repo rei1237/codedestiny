@@ -44,13 +44,14 @@ const ASTRO_SECTION_FEATURE_KEYS = [
   "astro_career_talent_deep", "astro_talent_attraction_deep", "astro_relationship_deep", "astro_growth_shadow_deep",
   "astro_stellar_career_room", "astro_stellar_talent_room", "astro_stellar_relationship_room", "astro_stellar_growth_room",
 ];
-let handleAstroRoutes, resolvePaidContentUnlockTarget, getBillingFeaturePricing, buildAstroSectionHtml, SERVER_KEYS, buildAstroYearlyReading;
+let handleAstroRoutes, resolvePaidContentUnlockTarget, getBillingFeaturePricing, buildAstroSectionHtml, SERVER_KEYS, buildAstroYearlyReading, applyReadingCopy;
 beforeAll(async () => {
   ({ handleAstroRoutes } = await import("../../worker/routes/astro.js"));
   ({ resolvePaidContentUnlockTarget } = await import("../../worker/lib/content-unlocks.js"));
   ({ getBillingFeaturePricing } = await import("../../worker/lib/billing-feature-registry.js"));
   ({ buildAstroSectionHtml, ASTRO_SECTION_FEATURE_KEYS: SERVER_KEYS } = await import("../../worker/lib/astro-section/report.js"));
   ({ buildAstroYearlyReading } = await import("../../worker/lib/astro-section/yearly.js"));
+  ({ applyReadingCopy } = await import("../../worker/lib/reading-edition-copy.js"));
 });
 const FIXTURES = JSON.parse(readFileSync("__tests__/fixtures/astro-natal-charts.json", "utf8"));
 // 브라우저가 74ed86b26 에서 같은 차트로 만들던 유료 본문의 sha256 (scratch vm 으로 HEAD 생성기를 돌려 얻었다).
@@ -195,13 +196,15 @@ describe("astro_yearly_transit (앞으로 12개월)", () => {
 test.each(ASTRO_SECTION_FEATURE_KEYS)('public %s calculates explicit birth without any database access',async featureKey=>{
  auth.mockRejectedValue(new Error('must not authenticate'));connectDb.mockRejectedValue(new Error('must not read DB'));
  const result=await request({...INPUT,featureKey,profileId:'x1',date:'2001-01-01',time:'03:00',chart:{forged:true}});
- expect(result.status).toBe(200);expect(result.body.accessSource).toBe('public');expect(sha(result.body.html)).toBe(PARITY['ko|b1|chart|'+featureKey]);
+ expect(result.status).toBe(200);expect(result.body.accessSource).toBe('public');
+ // 로그인 정보가 없는 요청은 지금 처음 보는 사람이다 — 1판(PARITY)에 2판 문구를 입힌 글을 받는다.
+ const first=buildAstroSectionHtml({featureKey,chart:swissChart(FIXTURES.b1.chart)});expect(sha(first.html)).toBe(PARITY['ko|b1|chart|'+featureKey]);expect(result.body.html).toBe(applyReadingCopy(featureKey,first).html);
  expect(swiss.mock.calls[0][1]).toMatchObject({year:2001,month:1,day:1,hour:3,minute:0});expect(auth).not.toHaveBeenCalled();expect(connectDb).not.toHaveBeenCalled();expect(findOne).not.toHaveBeenCalled();expect(write).not.toHaveBeenCalled();
 });
 test('public yearly reading uses explicit birth and server date, without payment or profile lookup',async()=>{
  jest.spyOn(Date,'now').mockReturnValue(Date.parse('2026-10-04T03:00:00Z'));
  try{const result=await request({...INPUT,featureKey:YEARLY,profileId:'x1',transitTz:9,today:'2030-01-01'});
  expect(result.status).toBe(200);const expected=buildAstroYearlyReading({chart:swissChart(FIXTURES.b1.chart),timeKnown:true,birth:FIXTURES.b1.birth,today:'2026-10-04',tz:9,lonsAt});
- expect(result.body.html).toBe(expected.html);expect(auth).not.toHaveBeenCalled();expect(connectDb).not.toHaveBeenCalled();expect(findOne).not.toHaveBeenCalled();expect(write).not.toHaveBeenCalled();}finally{jest.restoreAllMocks();}
+ expect(result.body.html).toBe(applyReadingCopy(YEARLY,expected).html);expect(auth).not.toHaveBeenCalled();expect(connectDb).not.toHaveBeenCalled();expect(findOne).not.toHaveBeenCalled();expect(write).not.toHaveBeenCalled();}finally{jest.restoreAllMocks();}
 });
 test('profile-only public input is invalid rather than reading the private card',async()=>{expect((await request({featureKey:KEY,profileId:'p1'})).status).toBe(400);expect(swiss).not.toHaveBeenCalled();expect(auth).not.toHaveBeenCalled();expect(connectDb).not.toHaveBeenCalled();expect(findOne).not.toHaveBeenCalled();expect(write).not.toHaveBeenCalled();});
