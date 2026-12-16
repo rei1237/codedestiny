@@ -1909,13 +1909,13 @@ function __cdEnsureSukuyoAIConsultationReady() {
 }
 
 var __cdLazyActionLoaders = {
-  openKemetModal: function() { return __cdLoadScriptOnce('/js/oracle-kcg.js?v=build-c522941ccce8'); },
+  openKemetModal: function() { return __cdLoadScriptOnce('/js/oracle-kcg.js?v=build-61780320b7ad'); },
   openDreamModal: function() { return __cdLoadScriptOnce('/js/dream-ledger.js?v=build-cf48ab7e8047'); },
   openPsychoDreamModal: function() { return __cdLoadScriptOnce('/js/psycho-dream-analyzer-freuds-study.js?v=build-68bad4f37112'); },
   openOlympusOracleModal: function() { return __cdLoadScriptOnce('/js/olympus-oracle.js'); },
   openPastLifeFaceApp: function() {
-    return __cdLoadScriptOnce('/AnalysisEngine.js?v=h96b7981840e2').then(function() {
-      return __cdLoadScriptOnce('/PastLifeFaceUI.js?v=h0601df1a2fac');
+    return __cdLoadScriptOnce('/AnalysisEngine.js?v=h27ea0125742b').then(function() {
+      return __cdLoadScriptOnce('/PastLifeFaceUI.js?v=hbd04f6ee6ec5');
     });
   },
   openMbtiModal: function() { return __cdLoadScriptOnce('/js/astral-soul.js'); },
