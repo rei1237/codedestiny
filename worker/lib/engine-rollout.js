@@ -26,6 +26,9 @@ export const ENGINE_ROLLOUT_FLAGS = Object.freeze({
   // 승인 판정 주문에 타고난 성향 근거를 판정 규칙과 함께 싣는다(worker/lib/natal-trait-evidence.js, 2026-12-17). 값은 소비처 id CSV, 'true' 는 전부.
   // 새 기록을 시작할 때만 읽고, 만든 줄을 기록에 그대로 저장한다. 비우면 새 기록부터 빠지고 저장된 줄은 그 기록이 끝날 때까지 쓴다.
   NATAL_TRAIT_FACTS_V1: 'fusion,guardian,love-codex',
+  // 성향 프로필 2판(worker/lib/trait-profile/frame.js, 2026-12-17). 값은 상품 id CSV, 'true' 는 전부. 빈 값이면 모두 1판 그대로다.
+  // 새 기록을 시작할 때만 읽고 판(v2)을 기록에 고정한다. 비우면 새 기록부터 1판으로 돌아가고 시작한 기록은 2판으로 끝난다.
+  TRAIT_PROFILE_V2: '',
 });
 
 const rolledOut = new WeakMap();
@@ -85,6 +88,12 @@ export function shinsalFactsOn(env, id) {
 // 타고난 성향 근거 소비처 스위치. env.NATAL_TRAIT_FACTS_V1 이 'true' 면 전부, CSV 면 목록에 든 id 만 켠다.
 export function natalTraitFactsOn(env, id) {
   const raw = String(env?.NATAL_TRAIT_FACTS_V1 ?? '').trim();
+  return raw === 'true' || (Boolean(id) && raw.split(',').map((part) => part.trim()).includes(id));
+}
+
+// 성향 프로필 2판 소비처 스위치. env.TRAIT_PROFILE_V2 가 'true' 면 전부, CSV 면 목록에 든 상품 id 만 켠다.
+export function traitProfileV2On(env, id) {
+  const raw = String(env?.TRAIT_PROFILE_V2 ?? '').trim();
   return raw === 'true' || (Boolean(id) && raw.split(',').map((part) => part.trim()).includes(id));
 }
 

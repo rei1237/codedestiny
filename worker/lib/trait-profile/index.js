@@ -5,13 +5,21 @@
 // 🔴 전달·완성 판정·환불을 바꾸지 않는다. 검증기는 기록만 한다(게이트 B 설계 제약 4).
 // 켜기: worker/lib/engine-rollout.js ENGINE_ROLLOUT_FLAGS 에 TRAIT_FIRST_SAJU:'true' 한 줄을 넣는다.
 // 되돌리기: 그 줄을 지우는 revert. [vars] 에 같은 키가 있으면 그 값이 이긴다.
+import { traitProfileV2On } from '../engine-rollout.js';
+import { findTraitInText, leadFacts, traitProfilePromptLines } from './frame.js';
+import { buildSajuTraitProfileV2 } from './saju-profile.js';
 import { buildSajuTraitProfile, checkTraitFirstSection, sajuTraitProfilePromptLines, softenTraitDoubleHedges, TRAIT_FIRST_META } from './saju.js';
 
 export const TRAIT_FIRST_SAJU_FLAG = 'TRAIT_FIRST_SAJU';
 export { softenTraitDoubleHedges, TRAIT_FIRST_META };
 
-/** 요청 시점 선택: 'v1' | null. */
-export function selectTraitFirst(env) {
+/** 2판 핀. 켜는 곳은 engine-rollout.js 의 TRAIT_PROFILE_V2(상품 id CSV). 새 기록에만 저장되고 그 기록은 끝까지 2판으로 간다. */
+export const TRAIT_FIRST_META_V2 = 'v2';
+const PINS = [TRAIT_FIRST_META, TRAIT_FIRST_META_V2];
+
+/** 요청 시점 선택: 'v2'(상품 id 가 2판 스위치에 있을 때) | 'v1' | null. id 를 주지 않으면 지금까지와 같다. */
+export function selectTraitFirst(env, id = '') {
+  if (id && traitProfileV2On(env, id)) return TRAIT_FIRST_META_V2;
   return env && typeof env === 'object' && env[TRAIT_FIRST_SAJU_FLAG] === 'true' ? TRAIT_FIRST_META : null;
 }
 
@@ -19,17 +27,25 @@ export function selectTraitFirst(env) {
  * 생성 상태(llmMeta 등)에 저장할 값. existing 이 있으면 저장값을 따르고, 키가 없으면(도입 전 시작) null.
  * existing 이 없으면(새 세션) 요청 시점 값.
  */
-export function pinTraitFirst(existing, env) {
-  if (existing && typeof existing === 'object') return existing.traitFirst === TRAIT_FIRST_META ? TRAIT_FIRST_META : null;
-  return selectTraitFirst(env);
+export function pinTraitFirst(existing, env, id = '') {
+  if (existing && typeof existing === 'object') return PINS.includes(existing.traitFirst) ? existing.traitFirst : null;
+  return selectTraitFirst(env, id);
+}
+
+/** 명식 사실(chart)에서 2판 프로필을 만든다. 여러 모양의 chart.pillars 를 받는다. 계산할 수 없으면 null. */
+export function sajuTraitProfileV2(chart) {
+  if (!chart || typeof chart !== 'object') return null;
+  const pillars = chart.pillars || Object.fromEntries(['year', 'month', 'day', 'hour'].map((pos) => [pos, chart[`${pos}Pillar`]]));
+  return buildSajuTraitProfileV2({ pillars, authority: chart.sajuAuthority || null, timeUnknown: chart.timeUnknown === true || chart.birthTimeUnknown === true || chart.calculationMeta?.timeUnknown === true });
 }
 
 /**
- * 성향 장 프롬프트에 덧붙일 근거 줄. traitFirst 가 'v1' 이 아니면 [].
+ * 성향 장 프롬프트에 덧붙일 근거 줄. traitFirst 가 'v1'·'v2' 가 아니면 [].
  * @param {object} chart buildSajuTemperamentProfile 이 받는 계산 사실
  * @param {{traitFirst?:string|null, seed?:string, fiveElements?:object}} options
  */
 export function sajuTraitFirstLines(chart, { traitFirst = null, seed = '', fiveElements } = {}) {
+  if (traitFirst === TRAIT_FIRST_META_V2) return traitProfilePromptLines(sajuTraitProfileV2(chart));
   if (traitFirst !== TRAIT_FIRST_META || !chart || typeof chart !== 'object') return [];
   try {
     return sajuTraitProfilePromptLines(buildSajuTraitProfile(chart, { seed, fiveElements }));
@@ -44,6 +60,12 @@ export function sajuTraitFirstLines(chart, { traitFirst = null, seed = '', fiveE
  * @returns {null|{traitFirst:string, ok:boolean, issues:string[], headline:string}}
  */
 export function traitFirstShadowCheck(chart, text, { traitFirst = null, seed = '', fiveElements } = {}) {
+  if (traitFirst === TRAIT_FIRST_META_V2) {
+    const profile = sajuTraitProfileV2(chart);
+    if (!profile) return { traitFirst, ok: false, issues: ['profile_unavailable'], headline: '' };
+    const { present } = findTraitInText(leadFacts(profile)[0], text);
+    return { traitFirst, ok: present, issues: present ? [] : ['headline_missing'], headline: profile.headline.key };
+  }
   if (traitFirst !== TRAIT_FIRST_META) return null;
   try {
     const profile = buildSajuTraitProfile(chart || {}, { seed, fiveElements });
