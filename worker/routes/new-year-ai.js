@@ -305,7 +305,8 @@ function ownsQuestion(section) {
 }
 
 function planMaxTotalChars(sections) {
-  return sections === NEW_YEAR_AI_SECTIONS_V2 ? NEW_YEAR_AI_V2_MAX_TOTAL_CHARS : NEW_YEAR_AI_MAX_TOTAL_CHARS;
+  // 3판은 2판의 분량 계약을 그대로 쓰므로 상한도 2판과 같다.
+  return Number(sections?.[0]?.planVersion) >= 2 ? NEW_YEAR_AI_V2_MAX_TOTAL_CHARS : NEW_YEAR_AI_MAX_TOTAL_CHARS;
 }
 // 6섹션 목표 합 28,500~32,000자. 전체 수용 하한은 유지해 분량 때문에 정상 결과를 버리지 않는다.
 // 정상 경로에서 MIN_TOTAL_CHARS·MAX_TOTAL_CHARS 어느 쪽도 걸리지 않아 압축 패스가 불필요하다.
