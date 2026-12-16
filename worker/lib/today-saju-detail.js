@@ -8,7 +8,7 @@
 //   신살/지지관계  worker/lib/saju-shinsal.js  (localSajuCalculator.ts 이관본)
 //   십이운성       worker/lib/saju-gyeokguk.js (js/saju-engine.js:8274 이관본)
 //   십성/지장간    worker/lib/life-book-ai-saju.js
-//   억부 가중치    worker/lib/saju-day-fortune.js scoreBranchForNatal()
+//   용신·가중치    worker/lib/saju-day-fortune.js favourOf()·scoreBranchForNatal()
 // 이 파일이 새로 갖는 것은 **그 판정 결과를 읽는 한국어 문장표**뿐이다.
 //
 // 🔴 십이운성은 이름 + 한 줄까지만 쓴다. 긴 서술은 유료(animal-destiny-unlock)의 몫이다.
@@ -58,7 +58,7 @@ const TEN_GOD_LINE = Object.freeze({
   },
   정재: {
     good: "손에 잡히는 결과를 만들기 좋은 날입니다. 돈·일정·거래처럼 실물이 오가는 일에 힘이 실립니다.",
-    bad: "아끼려다 오히려 기회를 놓치기 쉽습니다. 숫자만 보지 말고 사람 쪽도 한 번 챙기세요.",
+    bad: "아끼려다 기회를 놓칩니다. 숫자를 본 다음 사람 쪽도 한 번 챙기면 도움이 됩니다.",
   },
   편관: {
     good: "압박이 오히려 나를 세우는 날입니다. 어려운 것부터 먼저 치면 나머지가 가벼워집니다.",
@@ -87,7 +87,7 @@ const BRANCH_TEN_GOD_LINE = Object.freeze({
   상관: "바닥에 튀어나가려는 힘이 있습니다. 하고 싶은 말을 어디까지 할지 미리 정해 두세요.",
   편재: "바닥에 돈과 기회의 결이 깔립니다. 벌이는 쪽보다 고르는 쪽에 시간을 쓰세요.",
   정재: "바닥이 실속으로 채워집니다. 숫자로 남는 일부터 처리하면 하루가 정리됩니다.",
-  편관: "바닥에 긴장이 깔립니다. 갑자기 들어오는 요청이 있을 수 있으니 여유 시간을 남기세요.",
+  편관: "바닥에 긴장이 깔립니다. 부탁이 갑자기 들어오니 한 시간을 비워 두면 도움이 됩니다.",
   정관: "바닥에 질서가 깔립니다. 절차대로 가는 일이 오늘은 가장 빠른 길입니다.",
   편인: "바닥에 생각의 결이 깔립니다. 판단이 길어지면 일단 적어 두고 내일 다시 보세요.",
   정인: "바닥이 나를 받쳐 줍니다. 배우거나 정리하는 일에 오늘 시간을 쓰면 남습니다.",
@@ -114,9 +114,9 @@ const BRANCH_RELATION_LINE = Object.freeze({
   육합: "내 일지와 곧게 맞물립니다. 대화와 합의가 순하게 풀리는 날입니다.",
   삼합: "내 일지와 같은 국(局)으로 묶입니다. 함께 하는 일에 힘이 실립니다.",
   충: "내 일지를 정면으로 칩니다. 이동·약속 변경이 잦고 마음이 들썩입니다.",
-  형: "내 일지와 서로 깎습니다. 서류·규정·시비가 걸릴 수 있으니 확인을 한 번 더 하세요.",
+  형: "내 일지와 서로 깎습니다. 서류와 규정에서 걸리니 보내기 전에 한 번 더 읽으면 도움이 됩니다.",
   자형: "같은 글자가 겹쳐 스스로를 깎습니다. 자책이 길어지지 않게 끊어 주세요.",
-  파: "내 일지를 흔들어 깨뜨립니다. 잡아 둔 계획이 틀어질 수 있습니다.",
+  파: "내 일지를 흔들어 깨뜨립니다. 잡아 둔 계획이 틀어지니 두 번째 안을 미리 적어 두면 도움이 됩니다.",
   해: "내 일지를 은근히 상하게 합니다. 사소한 어긋남이 쌓이니 그때그때 풀어야 합니다.",
   원진: "내 일지와 까닭 없이 불편한 자리입니다. 특정 상대와의 대화는 짧게 끝내세요.",
   귀문: "내 일지와 예민하게 얽힙니다. 잠과 생각이 얕아지니 밤에 결정하지 마세요.",
@@ -134,7 +134,7 @@ const SHINSAL_LINE = Object.freeze({
   공망: "비는 자리입니다. 오늘 벌인 일은 손에 잘 안 남으니 확정보다 준비에 두세요.",
 });
 
-// 용신(부족한 오행) 보완 처방. 방위·색·숫자는 오행 상응의 기본형이다.
+// 용신 보완 처방. 방위·색·숫자는 오행 상응의 기본형이다.
 const ELEMENT_REMEDY = Object.freeze({
   목: { direction: "동쪽", color: "청록·초록", number: "3·8", act: "새로 시작하고 뻗는 일" },
   화: { direction: "남쪽", color: "붉은색·자주", number: "2·7", act: "드러내고 표현하는 일" },
@@ -142,6 +142,10 @@ const ELEMENT_REMEDY = Object.freeze({
   금: { direction: "서쪽", color: "흰색·은색", number: "4·9", act: "정리하고 매듭짓는 일" },
   수: { direction: "북쪽", color: "검정·남색", number: "1·6", act: "사색하고 흐르게 두는 일" },
 });
+
+// 상생·상극. 무거운 기운은 그것이 낳는 오행으로 흘리고(설기·통관), 안 되면 그것을 이기는 오행으로 붙든다(제어).
+const GENERATES = Object.freeze({ 목: "화", 화: "토", 토: "금", 금: "수", 수: "목" });
+const CONTROLLED_BY = Object.freeze({ 목: "금", 화: "수", 토: "목", 금: "화", 수: "토" });
 
 const ELEMENT_DAY_MOOD = Object.freeze({
   목: "새로 뻗어 나가고 시작하는",
@@ -204,7 +208,33 @@ function todayShinsal(dayMaster, myDayBranch, myDayPillar, todayBranch) {
   return hits;
 }
 
-/** 십이지시를 억부 기준으로 점수화해 좋은 시간 2개·주의 시간 1개를 뽑는다. */
+/**
+ * 오늘 보완할 기운 — 승인 엔진이 반긴다고 낸 오행(verdict.favour.useful) 안에서만 고른다.
+ * 오늘 천간(없으면 지지)에 꺼리는 오행이 들면 그 힘을 푸는 쪽을, 들지 않으면 가장 먼저 필요한 오행을 고른다.
+ *
+ * @returns {{element:string, how:"flow"|"hold"|"need", against:string, from:"stem"|"branch"|"", hourKnown:boolean}|null}
+ */
+function remedyFor(verdict, todayBranch) {
+  const favour = verdict.favour;
+  if (!favour?.useful?.length) return null;
+  const heavy = [["stem", verdict.dayElement], ["branch", BRANCH_ELEMENT[todayBranch]]].find(([, el]) => favour.avoid.includes(el));
+  const [from, against] = heavy || ["", ""];
+  const has = (el) => favour.useful.includes(el);
+  const [element, how] = against && has(GENERATES[against]) ? [GENERATES[against], "flow"]
+    : against && has(CONTROLLED_BY[against]) ? [CONTROLLED_BY[against], "hold"]
+      : [favour.useful[0], "need"];
+  return { element, how, against, from, hourKnown: favour.hourKnown };
+}
+
+function remedyNote({ element, how, against, from, hourKnown }) {
+  const weight = against ? `오늘 ${from === "stem" ? "천간" : "지지"}의 ${against} 기운은 내 명식에 무겁습니다. ` : "";
+  const why = how === "flow" ? `${weight}그 힘을 ${element} 기운으로 흘려보내면 도움이 됩니다.`
+    : how === "hold" ? `${weight}${element} 기운이 그 힘을 붙잡아 줍니다.`
+      : `${weight}${element} 기운은 ${hourKnown ? "내 명식이 가장 먼저 반깁니다." : "태어난 시를 열두 갈래로 놓아 보아도 내 명식이 가장 자주 반깁니다."}`;
+  return `${why} ${ELEMENT_REMEDY[element].act}에 시간을 쓰세요.`;
+}
+
+/** 십이지시를 용신 기준으로 점수화해 좋은 시간 2개·주의 시간 1개를 뽑는다. */
 function buildHourWindows(verdict) {
   const scored = HOUR_BRANCHES.map(({ branch, range }) => {
     const judged = scoreBranchForNatal({
@@ -213,6 +243,7 @@ function buildHourWindows(verdict) {
       strengthMode: verdict.strengthMode,
       lackingElement: verdict.lackingElement,
       excessElement: verdict.excessElement,
+      favour: verdict.favour,
     });
     return { branch, range, weight: judged ? judged.weight : 0, tenGod: judged ? judged.tenGod : "" };
   }).filter((row) => row.tenGod);
@@ -233,10 +264,10 @@ function buildHourWindows(verdict) {
  * @param {object} params.verdict judgeSajuDayFortune() 결과
  * @param {object} params.natal   calculateLifeBookAiSaju() 결과
  * @param {number|null} [params.remedyYear] 액땜 케이스 기준 해. 주면 처방 뒤에 remedyCase 섹션을 붙인다(플래그·로케일 판정은 호출부)
- * @returns {{highlights: string[], sections: object[]}}
+ * @returns {{highlights: string[], sections: object[], remedy: object|null}} remedy 는 화면의 색·숫자가 같은 오행을 쓰게 하는 근거다
  */
 export function buildTodaySajuDetail({ verdict, natal, remedyYear = null }) {
-  if (!verdict) return { highlights: [], sections: [] };
+  if (!verdict) return { highlights: [], sections: [], remedy: null };
 
   const todayBranch = verdict.dayGanji.slice(1, 2);
   const dayMaster = verdict.dayMaster;
@@ -318,13 +349,13 @@ export function buildTodaySajuDetail({ verdict, natal, remedyYear = null }) {
   }
 
   // 6) 오늘의 처방
-  const remedyElement = verdict.lackingElement || verdict.dayElement;
-  const remedy = ELEMENT_REMEDY[remedyElement];
+  const remedy = remedyFor(verdict, todayBranch);
   const clashAnimal = BRANCH_ANIMAL[todayBranch];
   const remedyItems = [];
   if (remedy) {
-    remedyItems.push({ label: "보완할 기운", value: `${remedyElement} 기운`, note: `${remedy.act}에 시간을 쓰면 오늘의 부족이 메워집니다.` });
-    remedyItems.push({ label: "방위·색·숫자", value: `${remedy.direction} · ${remedy.color} · ${remedy.number}` });
+    const correspondence = ELEMENT_REMEDY[remedy.element];
+    remedyItems.push({ label: "보완할 기운", value: `${remedy.element} 기운`, note: remedyNote(remedy) });
+    remedyItems.push({ label: "방위·색·숫자", value: `${correspondence.direction} · ${correspondence.color} · ${correspondence.number}` });
   }
   if (myDayBranch) {
     const friendly = Object.keys(BRANCH_ANIMAL).filter((b) => getBranchPairRelations(todayBranch, b).includes("육합"));
@@ -340,7 +371,7 @@ export function buildTodaySajuDetail({ verdict, natal, remedyYear = null }) {
 
   if (!highlights.length && stemLine) highlights.push(`${verdict.tenGod} — ${stemLine.split(".")[0]}.`);
 
-  return { highlights: highlights.slice(0, 3), sections };
+  return { highlights: highlights.slice(0, 3), sections, remedy };
 }
 
 // 액땜 케이스 섹션. 화면(app/today/TodayHubClient.tsx)이 remedyCases 로 연이 카드를 그린다.

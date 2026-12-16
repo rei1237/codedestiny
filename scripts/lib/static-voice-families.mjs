@@ -440,6 +440,36 @@ async function ogwanMole(input) {
   };
 }
 
+// 오늘의 운세 — 날짜와 하늘을 고정하고 서버가 쓰는 네 풀이를 그대로 부른다. 색·숫자는 카드 근거에서 나온다.
+let todayModule;
+async function todayHub({ birthDate = '1992-04-17', pillar = { stem: '庚', branch: '辰' }, natalMansion = 3, mansion = 12, sun = 239, moon = 47 } = {}) {
+  const { build } = await import('esbuild');
+  todayModule ??= build({
+    stdin: { contents: "export { judgeSajuDayFortune } from './worker/lib/saju-day-fortune.js'; export { buildTodaySajuDetail } from './worker/lib/today-saju-detail.js'; export { calculateLifeBookAiSaju } from './worker/lib/life-book-ai-saju.js'; export { buildTodaySukuyoDetail } from './worker/lib/today-sukuyo-detail.js'; export { buildTodayNumberDetail } from './worker/lib/today-number-detail.js'; export { buildTodayVedicPublic, computePanchanga } from './worker/lib/today-vedic-detail.js'; export { getSukuyoByIndex } from './worker/lib/sukuyo-premium.js'; export { judgeDayFortune } from './worker/lib/sukuyo-relation-core.js'; export { luckyForCard } from './lib/fortune/scroll-lucky.mjs';", resolveDir: fileURLToPath(new URL('../../', import.meta.url)) },
+    bundle: true, format: 'esm', platform: 'node', write: false, logLevel: 'silent',
+  }).then((out) => import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].contents).toString('base64')}`));
+  const m = await todayModule;
+  const natal = m.calculateLifeBookAiSaju({ birthDate, birthTime: '08:20', calendarType: 'solar', gender: 'female' });
+  const verdict = m.judgeSajuDayFortune(natal, pillar, {});
+  const star = (index) => ({ ...m.getSukuyoByIndex(index), index });
+  const day = m.judgeDayFortune(natalMansion, mansion);
+  const number = m.buildTodayNumberDetail({ month: 4, day: 17 }, { year: 2026, month: 12, day: 16 });
+  const sky = m.buildTodayVedicPublic({ panchanga: m.computePanchanga({ sunLon: sun, moonLon: moon, weekday: 3 }), moonLon: moon });
+  const rows = (detail) => detail.sections.flatMap((section) => [...(section.lines || []), ...(section.items || []).map((item) => item.note)]).filter(Boolean);
+  const saju = m.buildTodaySajuDetail({ verdict, natal });
+  const cards = [
+    { system: 'saju', title: verdict.headline, anchor: verdict.anchor, detail: `내 일간 ${verdict.dayMasterKo} · 오늘 ${verdict.tenGod}`, remedy: saju.remedy, text: [verdict.advice, ...rows(saju)] },
+    { system: 'sukuyo', title: day.headline, anchor: `오늘의 수(宿) · ${star(mansion).nameKo}(${star(mansion).nameHan})`, text: [day.advice, ...rows(m.buildTodaySukuyoDetail({ verdict: day, todayMansion: star(mansion), natalMansion: star(natalMansion) }))] },
+    { system: 'vedic', title: sky.headline, anchor: sky.anchor, text: [sky.body, ...rows(sky)] },
+    { system: 'number', personalized: true, title: number.headline, anchor: number.anchor, text: [number.body, ...rows(number)] },
+  ].map((card) => ({ ...card, lucky: m.luckyForCard(card) }));
+  return {
+    question: '오늘 하루는 어떻게 흘러가나요?',
+    chapters: cards.map((card, index) => ({ role: index ? 'detail' : 'answer', title: card.title, paragraphs: [...new Set([...card.text, card.lucky.why])] })),
+    practice: tableRows(cards.map((card) => ({ period: { saju: '사주', sukuyo: '숙요', vedic: '베다', number: '수비학' }[card.system], action: card.lucky.practice, why: card.anchor }))),
+  };
+}
+
 // 베다 아쉬타쿠타 — 화면이 쓰는 calcCompatibility 를 그대로 부른다.
 let vedicPage;
 export async function vedicKoota(a, b) {
@@ -468,6 +498,7 @@ export const STATIC_VOICE_FAMILIES = Object.freeze({
   'kemet-oracle': { narrator: '연이', render: kemet },
   'pastlife-compat': { narrator: '연이', render: pastLife },
   'ogwan-mole': { narrator: '연이', render: ogwanMole },
+  'today-hub': { narrator: '연이', render: todayHub },
   'vedic-compat': { narrator: '윤달', render: vedicCompat },
   'compass-crossroads': { narrator: '연이', render: (input) => compass('crossroads', input) },
   'compass-future': { narrator: '연이', render: (input) => compass('future', input) },

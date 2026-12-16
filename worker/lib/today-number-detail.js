@@ -25,7 +25,7 @@ function voiceLines(value) {
   const voice = getNumberVoice(value);
   return [
     `${withJosa(voice.light, "을", "를")} 살리기 좋은 날입니다.`,
-    `${withJosa(voice.shadow, "은", "는")} 경계하세요.`,
+    `${withJosa(voice.shadow, "이", "가")} 오늘의 빈틈입니다. 하루에 한 번 멈춰 지금 하는 일을 한 줄로 적으면 도움이 됩니다.`,
     `스스로에게 물어볼 것: ${voice.ask}?`,
   ];
 }

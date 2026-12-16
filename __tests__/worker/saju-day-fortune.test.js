@@ -71,6 +71,16 @@ describe("judgeSajuDayFortune", () => {
     expect(strong.length + weak.length).toBeGreaterThan(0);
   });
 
+  test("한겨울에 얼어 조후가 급한 명식은 불이 드는 날이 길, 물이 드는 날이 흉이다", () => {
+    const frozen = natalOf("1971-12-15");
+    const warm = judgeSajuDayFortune(frozen, { stem: "丙", branch: "午" });
+    const cold = judgeSajuDayFortune(frozen, { stem: "壬", branch: "子" });
+    expect(warm.favour.useful).toContain("화");
+    expect(cold.favour.avoid).toContain("수");
+    expect(["auspicious", "great-auspicious"]).toContain(warm.tier);
+    expect(cold.tier).toBe("great-caution");
+  });
+
   test("일지 충이면 조언에 충 안내가 붙고 점수가 낮아진다", () => {
     const myBranch = natal.pillarDetails.day.earthlyBranch;
     const clashMap = { 子: "午", 午: "子", 丑: "未", 未: "丑", 寅: "申", 申: "寅", 卯: "酉", 酉: "卯", 辰: "戌", 戌: "辰", 巳: "亥", 亥: "巳" };
