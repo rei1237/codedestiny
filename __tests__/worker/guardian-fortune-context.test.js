@@ -362,4 +362,34 @@ describe("guardian astrology calendar", () => {
     const leap = (await read({ birthDate: "1990-05-10", birthTime: "12:00", calendarType: "lunar", isLeapMonth: true })).context.astrology;
     expect(leap.sunSummary).toContain("게자리");
   });
+
+  it("keeps the sun and planets without a birth place and never assumes Seoul", async () => {
+    const seen = [];
+    const { getSwissWesternChart } = await import("../../worker/lib/swiss-ephemeris.js");
+    const result = await contextModule.buildGuardianFortuneContext({
+      gender: "female", topic: "daily", mode: "yeoni", category: "astrology", birthDate: "1990-10-14", birthTime: "12:00", calendarType: "solar",
+    }, { env: { NODE_ENV: "test" }, calculators: { astrology: (env, payload, options) => { seen.push(payload); return getSwissWesternChart(env, payload, options); } } });
+    expect(result.context.astrology.sunSummary).toContain("천칭자리");
+    expect(result.context.astrology.marsSummary).toContain("쌍둥이자리");
+    expect(result.context.astrology).not.toHaveProperty("ascendantSummary", expect.any(String));
+    expect(result.context.astrology).not.toHaveProperty("moonSummary", expect.any(String));
+    expect(result.context.unavailableClaims).toEqual(["astrology.birth_place_required"]);
+    expect(seen.map(({ timezone, lat, lon }) => [timezone, lat, lon])).toEqual([[14, 0, 0], [-12, 0, 0]]);
+  });
+
+  it("names both moon signs when the moon changed sign on an untimed birthday", async () => {
+    // Horizons: 달 황경이 1990-10-14 07:20 UT(16:20 KST)쯤 150도를 넘는다.
+    const { astrology } = (await read({ birthDate: "1990-10-14", calendarType: "solar" })).context;
+    expect(astrology.moonSummary).toContain("사자자리와 처녀자리");
+    expect(astrology.ascendantSummary).toBeUndefined();
+    expect(JSON.stringify(astrology)).not.toMatch(/감정와|undefined/);
+  });
+
+  it("still answers when the chart cannot be calculated", async () => {
+    const result = await contextModule.buildGuardianFortuneContext({ birthDate: "1990-10-14", category: "astrology", birthPlace: place }, {
+      env: { NODE_ENV: "test" }, calculators: { astrology: async () => { throw new Error("offline"); } },
+    });
+    expect(result.ok).toBe(true);
+    expect(result.context.availableSystems).toEqual(["astrology"]);
+  });
 });
