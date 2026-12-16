@@ -86,7 +86,7 @@ const PHY_ORGANS = [
     types: [
       { name: '일자미(一字眉)', at: [0.1, -1.3], power: '끝까지 가는 고집', look: '처음부터 끝까지 높낮이가 적은 곧은 눈썹입니다.', gift: '한번 정한 길을 끝까지 밀고 가고, 약속의 무게를 압니다.', care: '곧게 지키려다 남의 사정을 늦게 듣습니다.', help: '결론을 말하기 전에 상대의 이유를 한 번 물으면 도움이 됩니다.', act: '미뤄 둔 약속을 하나씩 날짜까지 정해 전하십시오.' },
       { name: '유엽미(柳葉眉)', at: [-0.3, 0.2], power: '먼저 살피는 마음', look: '버들잎처럼 완만하게 휜 눈썹입니다.', gift: '사람의 마음을 먼저 살펴 곁에 인덕이 쌓입니다.', care: '모두를 편하게 하려다 내 부탁을 미룹니다.', help: '바라는 것 하나를 먼저 말하면 도움이 됩니다.', act: '부탁받은 일 셋 가운데 하나는 정중히 돌려보내십시오.' },
-      { name: '검미(劍眉)', at: [1.7, -0.3], power: '앞장서는 기개', look: '바깥으로 갈수록 칼끝처럼 올라간 눈썹입니다.', gift: '기개가 높아 남들이 망설일 때 먼저 나섭니다.', care: '앞에서 지키려는 마음이 커서 말에 날이 섭니다.', help: '중요한 말은 하룻밤 재운 뒤 꺼내면 도움이 됩니다.', act: '모임에서는 남의 말을 먼저 듣고 마지막에 말하십시오.' },
+      { name: '검미(劍眉)', at: [1.7, -0.3], power: '앞장서는 기개', look: '바깥으로 갈수록 칼끝처럼 올라간 눈썹입니다.', gift: '기개가 높아 남들이 망설일 때 먼저 나섭니다.', care: '앞에서 지키려는 마음이 커서 말에 날이 섭니다.', help: '중요한 말은 하룻밤 재운 뒤 꺼내면 도움이 됩니다.', act: '앞장설 일을 하나만 고르고 나머지는 곁의 사람에게 맡기십시오.' },
       { name: '아미(蛾眉)', at: [0, 1.5], power: '빠른 느낌', look: '초승달처럼 높이 휜 눈썹입니다.', gift: '느낌이 빠르고 아름다운 것을 먼저 알아봅니다.', care: '마음이 섬세해 남의 말이 오래 남습니다.', help: '마음에 걸린 말은 그날 적어 두고 덮으면 도움이 됩니다.', act: '오래 보고 싶은 그림이나 글귀를 책상 앞에 두십시오.' },
       { name: '팔자미(八字眉)', at: [-2, 0.2], power: '내 일처럼 아파하는 정', look: '바깥 끝이 여덟 팔(八) 자로 내려온 눈썹입니다.', gift: '남의 어려움을 내 일처럼 느끼는 정 깊은 상입니다.', care: '모두의 사정을 헤아리느라 결정이 늦어집니다.', help: '미룬 결정은 가장 작은 것부터 하루에 하나씩 정하면 도움이 됩니다.', act: '남의 부탁을 받지 않는 한 시간을 하루에 두십시오.' }
     ]
@@ -97,7 +97,7 @@ const PHY_ORGANS = [
       { name: '용안(龍眼)', at: [-1, 0.1], power: '멀리 보는 눈', look: '크고 시원하게 열린 눈입니다.', gift: '멀리 보고 큰 판을 읽어 윗사람의 신임이 빨리 붙습니다.', care: '큰 그림을 지키려다 작은 확인을 남에게 맡깁니다.', help: '맡긴 일은 날을 정해 한 번 돌아보면 도움이 됩니다.', act: '맡긴 일을 적은 목록을 저녁마다 훑으십시오.' },
       { name: '호안(虎眼)', at: [-0.5, 1.5], power: '물러서지 않는 눈빛', look: '둥글게 열리고 꼬리가 치켜 올라간 눈입니다.', gift: '승부 앞에서 눈이 살아나고, 제 사람을 끝까지 지킵니다.', care: '지키려는 마음이 앞서 눈빛이 사나워집니다.', help: '다툼 앞에서는 세 번 숨 쉬고 말하면 도움이 됩니다.', act: '거울 앞에서 눈가에 힘을 빼고 웃는 연습을 하루 열 번 하십시오.' },
       { name: '우안(牛眼)', at: [-0.8, -1.2], power: '끝까지 해내는 뚝심', look: '크게 열리고 꼬리가 순하게 내려온 눈입니다.', gift: '참을성이 깊어 맡은 일을 끝까지 해냅니다.', care: '참는 것이 버릇이 되어 지친 뒤에야 말합니다.', help: '힘든 일은 절반쯤 왔을 때 말하면 도움이 됩니다.', act: '쉬는 날을 일보다 먼저 달력에 적으십시오.' },
-      { name: '서봉안(瑞鳳眼)', at: [0.1, 0.4], power: '치우치지 않는 눈길', look: '길이와 열림이 고르고 꼬리가 살짝 들린 눈입니다.', gift: '한쪽으로 치우치지 않게 보고, 웃음 속에 할 말을 담습니다.', care: '모두의 말을 듣느라 내 뜻이 늦게 나옵니다.', help: '모임이 끝나기 전에 내 생각을 한 문장으로 말하면 도움이 됩니다.', act: '요즘 마음이 기우는 일 하나에 이름을 붙여 적으십시오.' },
+      { name: '서봉안(瑞鳳眼)', at: [0.1, 0.4], power: '치우치지 않는 눈길', look: '길이와 열림이 고르고 꼬리가 살짝 들린 눈입니다.', gift: '한쪽으로 치우치지 않게 보고, 웃음 속에 할 말을 담습니다.', care: '모두의 말을 듣느라 내 뜻이 늦게 나옵니다.', help: '점심 고르기 같은 작은 일에서 내 뜻을 먼저 말하면 도움이 됩니다.', act: '요즘 마음이 기우는 일 하나에 이름을 붙여 적으십시오.' },
       { name: '도화안(桃花眼)', at: [0.2, -0.7], power: '사람을 모으는 눈웃음', look: '길이가 알맞고 꼬리가 부드럽게 휘는 눈입니다.', gift: '웃을 때 사람이 모이고, 처음 만난 자리의 공기가 풀립니다.', care: '모두에게 다정해 진심을 오해받습니다.', help: '마음을 준 사람에게는 말로 한 번 더 전하면 도움이 됩니다.', act: '가장 아끼는 사람과 만날 날을 먼저 정해 알리십시오.' },
       { name: '봉황안(鳳凰眼)', at: [1, 1], power: '때를 가리는 기품', look: '가로로 길고 끝이 날아오른 눈입니다.', gift: '기품이 있고 때를 가려 움직입니다.', care: '품위를 지키려다 도움을 청하지 않습니다.', help: '혼자 사흘을 끈 일은 믿는 사람에게 나누면 도움이 됩니다.', act: '혼자 하던 일 하나를 골라 함께할 사람을 정하십시오.' },
       { name: '낙타안(駱駝眼)', at: [1, -2], power: '남의 짐을 함께 지는 정', look: '가늘게 열리고 꼬리가 깊이 내려온 눈입니다.', gift: '남의 짐을 함께 져서 먼 길을 갈수록 믿음이 쌓입니다.', care: '모두를 기다려 주느라 내 때를 놓칩니다.', help: '기다려 줄 날수를 먼저 정해 두면 도움이 됩니다.', act: '아침 첫 한 시간은 내 일에 쓰십시오.' },
@@ -2260,12 +2260,12 @@ async analyze(landmarksData, expressionData, imageAspect) {
 
         <div style="margin-bottom: 15px; padding: 12px; background: #f8fafc; border-radius: 10px;">
           <div style="font-weight: 800; font-size: 1.05rem; color: #0f172a; margin-bottom: 8px; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px;"> 오관(五官) 정밀 분석</div>
-          <p style="font-size: 0.95rem; color: #1e293b; line-height: 1.7; margin: 0 0 12px;">${ogwanTogether}</p>
-          <ul style="padding-left: 0; list-style: none; font-size: 0.95rem; color: #475569; margin: 0;">
+          <p style="font-size: 0.95rem; color: #1e293b; line-height: 1.7; margin: 0 0 12px; word-break: keep-all;">${ogwanTogether}</p>
+          <ul style="padding-left: 0; list-style: none; font-size: 0.95rem; color: #475569; margin: 0; word-break: keep-all;">
             ${organs.map(renderOgwanLi).join('')}
           </ul>
           <div style="font-weight: 800; font-size: 0.98rem; color: #0f172a; margin: 14px 0 2px;">석 달 동안 할 일</div>
-          <table style="width:100%; border-collapse:collapse; font-size:0.9rem; color:#334155;"><tbody>${ogwanPractice}
+          <table style="width:100%; border-collapse:collapse; font-size:0.9rem; color:#334155; word-break:keep-all;"><tbody>${ogwanPractice}
           </tbody></table>
           <p style="font-size: 0.8rem; color: #475569; line-height: 1.6; margin: 10px 0 0;">닮은 정도는 사진 속 고개를 바로 세운 뒤 잰 값이 그 상의 자리에서 얼마나 떨어졌는지로 매깁니다.</p>
         </div>
