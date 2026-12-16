@@ -135,12 +135,12 @@ describe('Trait-First (TRAIT_FIRST_SAJU)', () => {
     return { input, fortuneData: utils.calculateNewYearFortuneData(input) };
   };
 
-  it('OFF (no key, null, or a non-v1 value) keeps every V1 and V2 prompt byte-identical', () => {
+  it('OFF (no key, null, or an unknown value) keeps every V1 and V2 prompt byte-identical', () => {
     const { input, fortuneData } = setup();
     for (const section of [...utils.NEW_YEAR_AI_SECTIONS_V1, ...utils.NEW_YEAR_AI_SECTIONS_V2]) {
       const base = utils.buildSectionPrompt(input, fortuneData, section, [], '', []);
       expect(base).not.toContain(block);
-      for (const off of [{}, { traitFirst: null }, { traitFirst: 'v2' }]) expect(utils.buildSectionPrompt(input, fortuneData, section, [], '', [], off)).toBe(base);
+      for (const off of [{}, { traitFirst: null }, { traitFirst: 'v3' }]) expect(utils.buildSectionPrompt(input, fortuneData, section, [], '', [], off)).toBe(base);
     }
   });
 

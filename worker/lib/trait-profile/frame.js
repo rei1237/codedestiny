@@ -115,14 +115,15 @@ export function leadFacts(profile) {
 export const leadSignature = (profile) => leadFacts(profile).map((fact) => fact.key).join(' + ');
 
 /**
- * 장마다 쓸 성향을 나눈다. 첫 장은 대표 성향(과 둘째 사실), 뒤 장은 주제에 맞는 아직 안 쓴 사실 하나.
- * 주제에 맞는 사실이 없으면 대표 성향의 주제 문장, 그것도 없으면 남은 사실, 다 쓰면 null. 같은 사실을 되풀이하지 않는다.
+ * 장마다 쓸 성향을 나눈다. 첫 장은 대표 성향(과 둘째 사실), 뒤 장은 그 주제가 본업인(topics 의 첫 이름) 아직 안 쓴 사실 하나.
+ * 없으면 대표 성향의 주제 문장, 그다음은 주제에 걸치는 사실, 남은 사실 순서다. 다 쓰면 'none'. 같은 사실을 되풀이하지 않는다.
  * @param {object} profile
  * @param {{id:string, topic?:string}[]} chapters
  * @returns {{id:string, role:'lead'|'fact'|'topic'|'none', facts:object[], topic:string, topicLine:null|{line:string,help?:string}}[]}
  */
 export function assignTraitFacts(profile, chapters = []) {
   const used = new Set(), usedTopics = new Set();
+  const main = (fact) => Object.keys(fact.topics)[0];
   return chapters.map(({ id, topic = '' }, index) => {
     const row = { id, role: 'none', facts: [], topic, topicLine: null };
     if (!profile) return row;
@@ -132,12 +133,13 @@ export function assignTraitFacts(profile, chapters = []) {
       return { ...row, role: 'lead', facts };
     }
     const free = profile.facts.filter((fact) => !used.has(fact.key));
-    const matched = free.find((fact) => fact.topics[topic]);
+    const matched = free.find((fact) => main(fact) === topic);
     const take = (fact) => { used.add(fact.key); return { ...row, role: 'fact', facts: [fact] }; };
     if (matched) return take(matched);
     const line = profile.headline.topics[topic];
     if (line && !usedTopics.has(topic)) { usedTopics.add(topic); return { ...row, role: 'topic', topicLine: line }; }
-    return free.length ? take(free[0]) : row;
+    const near = free.find((fact) => fact.topics[topic]) || free[0];
+    return near ? take(near) : row;
   });
 }
 
@@ -179,6 +181,16 @@ export function traitSpeech(sentence, speech = 'haeyo') {
   return text.replace(/요\.$/, '.');
 }
 
+// 오해 문장에 보는 사람이 빠져 있으면 채운다("힘든 일을 좋아하는 줄 알아요" → "다들 힘든 일을…"). 원고는 프롬프트 줄에서 "남들이 오해하는 점" 아래 놓이므로 주어를 적지 않아도 된다.
+const SEEN_BY = /다들|남들|사람들|주변|주위|곁에서|누가|누군가|상대|친구|가족|오해받/u;
+const SEERS = ['다들', '주변에서는', '사람들은'];
+const seen = (line) => {
+  if (SEEN_BY.test(line) || !/(?:알아|여겨|봐|해|생각해|말해|기억해|놀라|놀려|맡겨|지나가)요\.$/u.test(line) || /(?:사람으로 통해|들어)요\.$/u.test(line)) return line;
+  const who = SEERS[line.length % SEERS.length];
+  return line.startsWith('그래서 ') ? `그래서 ${who} ${line.slice(4)}` : `${who} ${line}`;
+};
+// 오해 뒤에 속마음이 이유를 말하는 꼴("…거예요")이 아니면 "사실은"으로 잇는다.
+const inner = (fact) => fact.need.map((line, index) => (index || !fact.misread.length || /^(?:속|실은|사실|그런데|하지만|정작|그 밑|마음속|머릿속|이미|안에서)/u.test(line) || /(?:거예요|때문이에요|그래요|뿐이에요|아니에요|몰라요)\.$/u.test(line) ? line : `사실은 ${line}`));
 const weaknessWithHelp = (fact, turn = 0) => [...fact.weakness, HELP_LEADS[turn % HELP_LEADS.length], ...fact.help];
 const tensionOf = (profile, a, b) => profile.tensions.find((row) => row.a === a.key && row.b === b.key);
 
@@ -195,7 +207,7 @@ export function traitCustomerParagraphs(profile, { facts, speech = 'haeyo', comp
   const [first, second] = facts || leadFacts(profile);
   if (!first) return [];
   const say = (list) => list.map((sentence) => traitSpeech(sentence, speech)).join(' ');
-  const open = [...first.scene, ...first.misread, ...first.need, ...first.root];
+  const open = [...first.scene, ...first.misread.map(seen), ...inner(first), ...first.root];
   if (compact) return [say([...open, ...first.strength, ...weaknessWithHelp(first, turn)])];
   const tension = second && tensionOf(profile, first, second);
   const opening = second && (second.scene[0].startsWith('가까운') ? '이런 얼굴도 있어요.' : TRAIT_PLACES[second.place][1]);
@@ -203,16 +215,17 @@ export function traitCustomerParagraphs(profile, { facts, speech = 'haeyo', comp
   return [
     say([...open, ...bridge]),
     say([...first.strength, ...weaknessWithHelp(first, turn)]),
-    ...(second ? [say([...second.need, ...second.strength, ...weaknessWithHelp(second, turn + 1)])] : []),
+    ...(second ? [say([second.place === 'close' ? '가까운 사이에서는 이런 마음이 들어요.' : '그럴 때는 이런 마음이 들어요.', ...second.need, ...second.strength, ...weaknessWithHelp(second, turn + 1)])] : []),
   ];
 }
 
 /** 장 하나에 배정된 성향을 고객 문단으로. assignTraitFacts 의 한 줄을 그대로 받는다. */
 export function traitChapterParagraphs(profile, assignment, { speech = 'haeyo', turn = 0 } = {}) {
   if (!profile || !assignment || assignment.role === 'none') return [];
-  if (assignment.role === 'topic') return [[assignment.topicLine.line, ...(assignment.topicLine.help ? [HELP_LEADS[turn % HELP_LEADS.length], assignment.topicLine.help] : [])].map((s) => traitSpeech(s, speech)).join(' ')];
+  // 첫 장이 이음말 두 개를 쓰므로 뒤 장은 하나 밀어 쓴다.
+  if (assignment.role === 'topic') return [[assignment.topicLine.line, ...(assignment.topicLine.help ? [HELP_LEADS[(turn + 1) % HELP_LEADS.length], assignment.topicLine.help] : [])].map((s) => traitSpeech(s, speech)).join(' ')];
   if (assignment.role === 'lead') return traitCustomerParagraphs(profile, { facts: assignment.facts, speech, turn });
-  return traitCustomerParagraphs(profile, { facts: assignment.facts, speech, compact: true, turn });
+  return traitCustomerParagraphs(profile, { facts: assignment.facts, speech, compact: true, turn: turn + 1 });
 }
 
 // 본문에 성향이 들어 있는지. 같은 뜻을 다르게 쓴 문장까지 다 알아보지는 못한다(빠졌다고 잘못 볼 수 있다). 그래서 채우는 데만 쓴다.
