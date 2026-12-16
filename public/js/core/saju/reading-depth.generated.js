@@ -55,7 +55,10 @@ var SajuReadingDepth = (() => {
     NATAL_TRAIT_FACTS_V1: "fusion,guardian,love-codex",
     // 성향 프로필 2판(worker/lib/trait-profile/frame.js, 2026-12-17). 값은 상품 id CSV, 'true' 는 전부. 빈 값이면 모두 1판 그대로다.
     // 새 기록을 시작할 때만 읽고 판(v2)을 기록에 고정한다. 비우면 새 기록부터 1판으로 돌아가고 시작한 기록은 2판으로 끝난다.
-    TRAIT_PROFILE_V2: ""
+    TRAIT_PROFILE_V2: "",
+    // 본명숙을 음력 월숙표로 세는 상품 id CSV(worker/lib/natal-mansion.js, 2026-12-17 사용자 승인). 'true' 는 전부. 빈 값이면 모두 지금 방식 그대로다.
+    // 🔴 상품끼리 다른 숙이 나오지 않게 2-4 에서 숙요를 쓰는 모든 상품을 한꺼번에 켠다. 새 기록에만 고정되고 이미 산 결과는 바뀌지 않는다.
+    NATAL_MANSION_LUNAR_TABLE_V1: ""
   });
 
   // lib/sha256-text.mjs
