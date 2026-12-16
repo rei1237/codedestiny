@@ -25,9 +25,9 @@ function chaptersOf(html, { heading = /(?!)/, line = /(?!)/, opening }) {
 }
 
 /** @param {{ heading?: RegExp, line?: RegExp, opening: string, question: string, pick?: (value:any)=>string }} shape */
-const edition = (featureKey, narrator, { question, pick = (value) => value.html, ...shape }) => ({
+const edition = (featureKey, narrator, { question, sample = PEOPLE[0], pick = (value) => value.html, ...shape }) => ({
   narrator,
-  render: async (person = PEOPLE[0]) => ({ question, chapters: chaptersOf(pick(applyReadingCopy(featureKey, await renderLegacyReading(featureKey, person))), shape) }),
+  render: async (person = sample) => ({ question, chapters: chaptersOf(pick(applyReadingCopy(featureKey, await renderLegacyReading(featureKey, person))), shape) }),
 });
 
 const PALACE = '(?:명궁|형제궁|부부궁|자녀궁|재백궁|질액궁|천이궁|노복궁|관록궁|전택궁|복덕궁|부모궁)';
@@ -37,6 +37,20 @@ const animalPage = ({ animal: { result, sections, detailed, dex } }) => {
   const { summary, personality, strengths, shadows, love, workMoney, relationships, stressPattern, recoveryGuide, todayAction, growthMission, compatibleEnergy, cautionEnergy } = result;
   return page(result.animalTitle, [summary, personality, strengths, shadows, love, workMoney, relationships, stressPattern, recoveryGuide, todayAction, growthMission, compatibleEnergy, cautionEnergy])
     + sections.map((section) => page(section.label, [section.content])).join('') + page('깊이 읽기', Object.values(detailed)) + page('열두 동물 도감', dex.filter((entry) => entry.stageKey !== result.stageKey).map((entry) => [entry.personality, entry.growthMission]));
+};
+
+// 점성 글은 문단 앞 <b>가 소제목이다.
+const boldHeads = ({ html }) => html.replace(/<b>([^<]*)<\/b>/g, '<h4>$1</h4>');
+const ROOM = { heading: /<h4/, pick: boldHeads };
+// 비전서는 장·절이 든 객체로 나간다. 제목이 있는 묶음마다 장을 연다. 본문과 같은 글을 다시 싣는 120년 지도(periods)와 27수 표(terrain)는 뺀다.
+const codexPage = ({ chapters }) => {
+  const walk = (node) => {
+    if (typeof node === 'string') return `<p>${node}</p>`;
+    if (Array.isArray(node)) return node.map(walk).join('');
+    if (!node || typeof node !== 'object') return '';
+    return (node.title ? `<h3>${node.title}</h3>` : '') + Object.entries(node).map(([key, item]) => (['id', 'icon', 'title', 'periods', 'terrain'].includes(key) ? '' : walk(item))).join('');
+  };
+  return walk(chapters);
 };
 
 export const EDITION_VOICE_FAMILIES = Object.freeze({
@@ -52,4 +66,15 @@ export const EDITION_VOICE_FAMILIES = Object.freeze({
   'ziwei-symbolic': edition('ziwei_symbolic_layer', '무성', { line: /SEAL ·|^인장 서사|인장 · |빛과 그림자|생활 적용/, opening: '네 개의 인장', question: '나를 지키는 상징은 무엇인가요?' }),
   'sukuyo-extreme-t': edition('sukuyo-extreme-t-relationship', '서한비', { line: /^\[/, opening: '관계 회로', question: '나는 관계에서 왜 이렇게 말하나요?', pick: (value) => value.html + value.sajuBaseHtml + value.prescriptionHtml }),
   'animal-destiny': edition('animal-destiny-unlock', '연이', { heading: /<h3>/, opening: '동물 운명', question: '나를 지키는 동물은 누구인가요?', pick: animalPage }),
+  'astro-career-talent': edition('astro_career_talent_deep', '윤달', { heading: /<h4|<strong/, pick: boldHeads, opening: '일의 별', question: '내 일의 별은 어디를 가리키나요?' }),
+  'astro-talent-attraction': edition('astro_talent_attraction_deep', '윤달', { heading: /<strong/, opening: '재능과 매력', question: '내 매력은 어디에서 빛나나요?' }),
+  'astro-relationship': edition('astro_relationship_deep', '윤달', { heading: /<strong/, opening: '관계의 별', question: '나는 어떤 사랑을 하나요?' }),
+  'astro-growth-shadow': edition('astro_growth_shadow_deep', '윤달', { heading: /<strong/, opening: '과제의 별', question: '내가 넘어야 할 문턱은 무엇인가요?' }),
+  'astro-career-room': edition('astro_stellar_career_room', '윤달', { ...ROOM, opening: '일과 역할', question: '세상에 어떤 이름으로 남을까요?' }),
+  'astro-talent-room': edition('astro_stellar_talent_room', '윤달', { ...ROOM, opening: '재능과 끌림', question: '내 매력은 사람에게 어떻게 닿나요?' }),
+  'astro-relationship-room': edition('astro_stellar_relationship_room', '윤달', { ...ROOM, opening: '관계의 문', question: '사랑은 어디로 들어와 머무나요?' }),
+  'astro-growth-room': edition('astro_stellar_growth_room', '윤달', { ...ROOM, opening: '과제와 변화', question: '나는 무엇을 지나고 있나요?' }),
+  // 첫 사람은 연애와 돈 칸에 같은 금성 흐름(날짜까지 같은 한 줄)이 실려 둘째 사람으로 담는다.
+  'astro-yearly': edition('astro_yearly_transit', '윤달', { sample: PEOPLE[1], heading: /class="(?:as-h4|as-year-month|as-year-field)"/, opening: '한 해의 별', question: '올해 별은 언제 움직이나요?' }),
+  'nakshatra-vvip': edition('nakshatra-vvip-codex', '윤달', { heading: /<h3>/, opening: '두 하늘의 이름', question: '내 별의 주인은 누구인가요?', pick: codexPage }),
 });

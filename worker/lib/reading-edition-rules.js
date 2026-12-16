@@ -4,5 +4,6 @@
 //    sukuyo-nature-deep-dive, rpt_energyCoordCard)은 넣지 않는다. 근거가 없는 점수에 확신하는 문장을 입히게 된다.
 import { SAJU_COPY } from "./reading-edition-rules-saju.js";
 import { PALACE_COPY } from "./reading-edition-rules-palace.js";
+import { SKY_COPY } from "./reading-edition-rules-sky.js";
 
-export const EDITION_COPY = Object.freeze({ ...SAJU_COPY, ...PALACE_COPY });
+export const EDITION_COPY = Object.freeze({ ...SAJU_COPY, ...PALACE_COPY, ...SKY_COPY });
