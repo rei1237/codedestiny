@@ -96,7 +96,8 @@ function installGuide() {
     const state = readFirstVisit(service,scope);
     if(state.status==='active'&&state.step!==lastProgressStep){lastProgressStep=state.step;showScene(Math.min(2,Math.max(0,state.step-1)));}
     root.hidden = !supported();
-    const blockInstall = supported() && (previewing || ['new','offered','active'].includes(state.status));
+    // 안내 창이 열려 있는 동안은 pwa-lifecycle 이 dialog[open] 으로 막는다. 여기서는 진행 중인 여정만 막는다.
+    const blockInstall = supported() && (previewing || state.status === 'active');
     if(root.hasAttribute('data-pwa-block')!==blockInstall){
       root.toggleAttribute('data-pwa-block',blockInstall);
       window.dispatchEvent(new Event('cd:critical-operation-state'));

@@ -50,6 +50,14 @@ test('desktop first visit never opens the guide by itself, and skip persists aft
  assert.equal(w.document.querySelector('dialog').open,true);
  ctx.dom.window.close();
 });
+test('an unopened guide leaves install notices available; only an active journey blocks them',()=>{
+ const ctx=setup(),{w}=ctx;w.cdOneStepFreeSajuEntry=()=>{};ctx.run();ctx.tick();
+ const guide=w.document.querySelector('#cdHomeFunnel .cd-first');
+ assert.equal(ctx.read().status,'new');assert.equal(guide.hasAttribute('data-pwa-block'),false);
+ w.document.querySelector('[data-first-replay]').click();w.document.querySelector('[data-first-start]').click();
+ assert.equal(ctx.read().status,'active');assert.equal(guide.hasAttribute('data-pwa-block'),true);
+ ctx.dom.window.close();
+});
 test('home tutorial is inside the dialog and can be reopened without starting a consultation',()=>{
  const ctx=setup(),{w}=ctx;let entries=0;w.cdOneStepFreeSajuEntry=()=>{entries++;};
  ctx.run();ctx.tick();

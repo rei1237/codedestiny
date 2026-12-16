@@ -20,6 +20,8 @@
       || !!(window.__cdAppPaymentGuard && window.__cdAppPaymentGuard.installed);
   }
   function standalone() { return installed || navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; }
+  // 셸의 모달은 닫혀 있어도 visibility:hidden 으로 자리를 차지한다(#privacy-modal-overlay). 보이는 것만 센다.
+  function shown(el) { return el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden'; }
   function safe() {
     if (native() || dirty || navigator.onLine === false) return false;
     if (window.__CD_PAYMENT_PROCESSING__ || window.__CD_VERSION_GUARD_BLOCK__ || document.body?.dataset.cdVersionGuardBusy === '1') return false;
@@ -31,7 +33,7 @@
     if (!/^\/(?:insights(?:\/|$)|ggulggul\/?$|$)/.test(location.pathname)) return false;
     if (location.pathname.indexOf('/insights') !== 0 && typeof window.isCriticalOperationInProgress !== 'function') return false;
     if (typeof window.isCriticalOperationInProgress === 'function' && window.isCriticalOperationInProgress()) return false;
-    return !Array.from(document.querySelectorAll('[aria-modal="true"],dialog[open],[data-pwa-block]')).some(function (el) { return el !== dialog && el.getClientRects().length; });
+    return !Array.from(document.querySelectorAll('[aria-modal="true"],dialog[open],[data-pwa-block]')).some(function (el) { return el !== dialog && shown(el); });
   }
   function hideBanner() { if (banner) banner.remove(); banner = null; }
   function deferInstall(days) { write(localStorage,'cd.pwa.snooze',Date.now()+days*86400000); hideBanner(); }

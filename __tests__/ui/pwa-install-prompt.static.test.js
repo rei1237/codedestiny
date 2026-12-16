@@ -17,6 +17,12 @@ test('install event is consumed only by explicit click and decline sets a 30-day
  w.document.getElementById('read').dispatchEvent(new w.Event('pointerdown',{bubbles:true}));await tick();assert.ok(w.document.querySelector('.cd-moon-install'));
  w.document.querySelector('.cd-moon-install button').click();await tick();assert.equal(calls,1);assert.ok(Number(w.localStorage.getItem('cd.pwa.snooze'))>Date.now()+29*86400000);assert.equal(w.document.querySelector('.cd-moon-install'),null);dom.window.close();
 });
+test('a hidden modal shell does not block the install banner, a visible one does',()=>{
+ const dom=runtime(),w=dom.window;w.HTMLElement.prototype.getClientRects=()=>[{width:100,height:40}];
+ const modal=w.document.createElement('div');modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.style.visibility='hidden';w.document.body.appendChild(modal);
+ assert.equal(w.__cdPwaLifecycle.isSafe(),true);
+ modal.style.visibility='visible';assert.equal(w.__cdPwaLifecycle.isSafe(),false);dom.window.close();
+});
 test('manual fallback describes supported browser menus without claiming installation',()=>{
  const dom=runtime(),w=dom.window;w.__cdPwaLifecycle.install();assert.match(w.document.querySelector('dialog').textContent,/공유 또는 메뉴/);assert.doesNotMatch(w.document.querySelector('dialog').textContent,/Safari에서 이 페이지/);assert.equal(w.localStorage.getItem('installed'),null);dom.window.close();
 });
