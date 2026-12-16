@@ -112,6 +112,7 @@ import {
   ASTROLOGY_AI_PROMPT_FEATURE_KEY,
   ASTROLOGY_AI_PROMPT_PRICE,
 } from "../lib/astrology-ai-prompt.js";
+import { withoutBirthTime } from "../lib/astrology-time-unknown.js";
 import {
   buildVedicAIPrompt,
   VEDIC_AI_PROMPT_FEATURE_KEY,
@@ -4625,8 +4626,29 @@ function buildAstrologyCoreSignsFromSwiss(swissChart) {
   };
 }
 
+// 태어난 시각을 모르는 요청은 브라우저의 정오 차트를 믿지 않고 그날 0시·정오·23시 59분을 다시 계산해, 하루 안에 정해지는 값만 남긴다.
+async function astrologyPromptResultWithoutBirthTime(astrologyResult, env, requestUrl) {
+  const swissInput = normalizeAstrologyBirthForSwiss(astrologyResult);
+  let day = null;
+  try {
+    if (swissInput) {
+      const getSwissWesternChart = await loadSwissWesternChart();
+      const [start, noon, end] = await Promise.all([[0, 0], [12, 0], [23, 59]].map(([hour, minute]) => getSwissWesternChart(env, { ...swissInput, hour, minute }, { requestUrl })));
+      day = {
+        placements: buildAstrologyPlacementsFromSwiss(noon),
+        majorAspects: buildAstrologyMajorAspectsFromSwiss({ aspects: (noon?.aspects || []).filter((row) => row?.p1 !== "Moon" && row?.p2 !== "Moon") }),
+        signs: Object.fromEntries(ASTROLOGY_SWISS_PLANET_ORDER.map((key) => [ASTROLOGY_SWISS_PLANET_KO[key], [start, end].map((chart) => Number(chart?.planets?.[key]?.sign ?? NaN))])),
+      };
+    }
+  } catch (error) {
+    console.warn("[fortune][astrology-ai-prompt] time-unknown recalculation skipped:", error?.message || error);
+  }
+  return withoutBirthTime(astrologyResult, day);
+}
+
 export async function enrichAstrologyPromptResultWithSwiss(astrologyResult, env, requestUrl) {
   if (!astrologyResult || typeof astrologyResult !== "object") return astrologyResult;
+  if (astrologyResult.birth?.timeKnown === false) return astrologyPromptResultWithoutBirthTime(astrologyResult, env, requestUrl);
 
   const needsPlacements = !hasValidAstrologyPlacements(astrologyResult);
   const needsAspects = !hasValidAstrologyAspects(astrologyResult);

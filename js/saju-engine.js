@@ -12500,6 +12500,7 @@ function renderAstroInsightLegacyNeon() {
           day: d,
           hour: h,
           minute: min,
+          timeKnown: storyTimeKnown,
           timezone: 'UTC' + (tz >= 0 ? '+' : '') + tz,
           latitude: lat,
           longitude: lon
