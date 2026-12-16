@@ -80,6 +80,10 @@ export function pruneCounselData(value) {
 }
 
 const REGISTERS = Object.freeze({ haeyo: '돼요', haera: '된다' });
+// 전문가 상담의 이음말은 장 번호에 맞춘 것이라 때를 말하는 것이 섞여 있다('올해는', '이번 달에는'). 여기서는 조각 순서로 고르므로
+// 어느 장에 놓여도 맞는 말만 쓴다. '이렇게 …면 도움이' 꼴이어야 도움 말로 알아본다(lib/consultation/weakness-help.mjs).
+const HELP_LEADS = Object.freeze(['이렇게 하면', '그 자리는 이렇게 풀면', '이럴 때는 이렇게 하면', '그럴수록 이렇게 하면', '먼저 이렇게 해 보면',
+  '같은 자리에 걸릴 때는 이렇게 하면', '생활에서는 이렇게 하면', '앞으로는 이렇게 하면', '그런 순간에는 이렇게 하면', '작은 것부터 이렇게 바꾸면']);
 const WORK_SENTENCES = [['work-term', /판정(?:을|은|이)?\s*보류|미확정|미평가|추가\s*판정이\s*필요|출생\s*시(?:각|간)(?:을|이|은)?\s*(?:모르|없|미상)|(?:pending|not-evaluated)/u]];
 const HEADING_ONLY = /^\s*(?:\*\*[^*\n]+\*\*|#{1,6}\s[^\n]+)\s*$/u;
 
@@ -89,7 +93,7 @@ const HEADING_ONLY = /^\s*(?:\*\*[^*\n]+\*\*|#{1,6}\s[^\n]+)\s*$/u;
  */
 export function createSignatureFinisher({ register = 'haeyo', helps = [], no = 0 } = {}) {
   const ending = REGISTERS[register] || REGISTERS.haeyo;
-  const phrases = counselHelpPhrases(`도움이 ${ending}.`);
+  const phrases = counselHelpPhrases(`도움이 ${ending}.`, HELP_LEADS);
   // 성향 사전의 조절법은 성향을 말하는 첫 조각에만 어울린다. 나머지 조각은 어느 자리에나 맞는 생활 처방을 순서를 돌려 쓴다.
   const general = phrases.fallbacks;
   const turn = no % general.length;

@@ -296,8 +296,8 @@ const HELP_LEADS = [
 ];
 
 const HAPNIDA_HELP = Object.freeze({ leads: HELP_LEADS, fallbacks: FALLBACK_HELPS, ending: '도움이 됩니다.' });
-/** 다른 마스터의 말끝으로 같은 이음말을 쓴다(ending: '도움이 돼요.'·'도움이 된다.'). */
-export const counselHelpPhrases = (ending) => Object.freeze({ leads: HELP_LEADS.map((lead) => lead.replace('도움이 됩니다.', ending)), fallbacks: FALLBACK_HELPS, ending });
+/** 다른 마스터의 이음말. leads 는 '이렇게 하면' 같은 앞말, ending 은 말끝이다('도움이 돼요.'·'도움이 된다.'). */
+export const counselHelpPhrases = (ending, leads) => Object.freeze({ leads: leads.map((lead) => `${lead} ${ending}`), fallbacks: FALLBACK_HELPS, ending });
 
 /** 약점을 짚고 도움으로 잇지 않은 장에 이음말 하나를 넣는다. 이미 이어진 장은 글자 하나 건드리지 않는다. */
 export function joinHelp(lines, { no, helps, used, phrases = HAPNIDA_HELP }) {
