@@ -1033,7 +1033,7 @@
         "symbol": "../../lib/gemini-provider-errors.mjs"
       },
       {
-        "line": 1120,
+        "line": 1121,
         "kind": "call",
         "symbol": "callGeminiText"
       }
@@ -1058,12 +1058,12 @@
         "symbol": "../../lib/gemini-input-token-limit.mjs"
       },
       {
-        "line": 2307,
+        "line": 2308,
         "kind": "call",
         "symbol": "callGeminiText"
       },
       {
-        "line": 2461,
+        "line": 2462,
         "kind": "call",
         "symbol": "callGeminiText"
       }
@@ -1173,7 +1173,7 @@
         "symbol": "../lib/structured-consultation.js"
       },
       {
-        "line": 1491,
+        "line": 1501,
         "kind": "call",
         "symbol": "callGeminiJsonWithRetry"
       }
@@ -1213,37 +1213,37 @@
         "symbol": "../../lib/gemini-input-token-limit.mjs"
       },
       {
-        "line": 1755,
+        "line": 1761,
         "kind": "call",
         "symbol": "callGeminiJsonWithRetry"
       },
       {
-        "line": 1766,
+        "line": 1772,
         "kind": "call",
         "symbol": "callGeminiText"
       },
       {
-        "line": 1800,
+        "line": 1806,
         "kind": "call",
         "symbol": "callGeminiText"
       },
       {
-        "line": 1947,
+        "line": 1953,
         "kind": "call",
         "symbol": "callGeminiJsonWithRetry"
       },
       {
-        "line": 1998,
+        "line": 2004,
         "kind": "call",
         "symbol": "callGeminiJsonWithRetry"
       },
       {
-        "line": 2077,
+        "line": 2083,
         "kind": "call",
         "symbol": "callGeminiJsonWithRetry"
       },
       {
-        "line": 2128,
+        "line": 2134,
         "kind": "call",
         "symbol": "callGeminiJsonWithRetry"
       }
@@ -1258,7 +1258,7 @@
         "symbol": "../lib/gemini.js"
       },
       {
-        "line": 276,
+        "line": 281,
         "kind": "call",
         "symbol": "callGeminiText"
       }
