@@ -50,14 +50,6 @@
   background: linear-gradient(var(--yn-violet), color-mix(in srgb,var(--yn-violet) 48%,var(--yn-deep)));
 }
 .mascot img { width: 39px; height: 33px; object-fit: contain; }
-/* 넓은 화면: 메뉴를 한 줄로 낮춰 본문을 덜 가리고, 쿠키 안내는 도크 위에 띄운다. */
-@media (min-width: 900px) {
-  :global(html):has(.roomDockReserve), :global(html):has(.dock), .roomDockReserve, .dock { --yn-bottom-dock-height: calc(52px + env(safe-area-inset-bottom, 0px)); }
-  .dock { padding-block: 4px calc(4px + env(safe-area-inset-bottom, 0px)); }
-  .item { flex-direction: row; gap: 8px; min-height: 44px; font-size: 14px; }
-  .mascot { width: 32px; height: 30px; margin-top: 0; }
-  .mascot img { width: 30px; height: 26px; }
-}
 :global(html):has(.dock) { --yn-room-dock-clearance: calc(var(--yn-bottom-dock-height) + 8px); }
 /* Keyboard focus in the room must clear the 72px dock and its focus ring. */
 :global(html):has(.roomDockReserve) {
@@ -65,3 +57,21 @@
 }
 .roomDockReserve { padding-bottom: var(--yn-bottom-dock-height); background: color-mix(in srgb,var(--yn-violet) 23%,var(--yn-night)); }
 @media (max-width: 350px) { .item { font-size: 11px; } }
+/* 넓은 화면: 메뉴를 화면에 고정하지 않고 본문 끝에 한 줄로 둔다(2026-12-16 사용자 결정). 가리는 것이 없으니 예약 높이는 0이다. */
+@media (min-width: 900px) {
+  :global(html):has(.roomDockReserve), :global(html):has(.dock), .roomDockReserve, .dock { --yn-bottom-dock-height: 0px; }
+  :global(html):has(.dock) { --yn-room-dock-clearance: 24px; }
+  .dock {
+    position: static;
+    transform: none;
+    min-height: 52px;
+    margin: 24px auto;
+    padding-block: 4px;
+    border-bottom: 1px solid color-mix(in srgb,var(--yn-gold) 36%,transparent);
+    border-radius: 18px;
+    box-shadow: none;
+  }
+  .item { flex-direction: row; gap: 8px; min-height: 44px; font-size: 14px; }
+  .mascot { width: 32px; height: 30px; margin-top: 0; }
+  .mascot img { width: 30px; height: 26px; }
+}
