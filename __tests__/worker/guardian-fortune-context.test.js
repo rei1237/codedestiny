@@ -341,3 +341,55 @@ describe("individual guardian adapters", () => {
     expect(JSON.stringify(result)).not.toContain(fixtures.birthPlace.city);
   });
 });
+
+// 기준값은 이 저장소의 계산이 아니라 JPL Horizons 겉보기 지심 황경에서 옮겼다(1990-10-14 03:00 UT).
+describe("guardian astrology calendar", () => {
+  const place = { city: "서울", country: "KR", latitude: 37.5665, longitude: 126.978, timezone: "Asia/Seoul" };
+  const read = (input) => contextModule.buildGuardianFortuneContext({
+    gender: "female", topic: "daily", mode: "yeoni", category: "astrology", birthPlace: place, ...input,
+  }, { env: { NODE_ENV: "test" } });
+
+  it("reads a lunar birthday from its solar date and converts it once", async () => {
+    const lunar = (await read({ birthDate: "1990-08-26", birthTime: "12:00", calendarType: "lunar" })).context.astrology;
+    expect(lunar.sunSummary).toContain("천칭자리");
+    expect(lunar.moonSummary).toContain("사자자리");
+    const solar = (await read({ birthDate: "1990-10-14", birthTime: "12:00", calendarType: "solar" })).context.astrology;
+    expect(solar).toEqual(lunar);
+  });
+
+  it("uses the leap month when the birthday was in one", async () => {
+    // 음력 윤5월 10일 = 양력 1990-07-02, 평5월 10일 = 1990-06-02
+    const leap = (await read({ birthDate: "1990-05-10", birthTime: "12:00", calendarType: "lunar", isLeapMonth: true })).context.astrology;
+    expect(leap.sunSummary).toContain("게자리");
+  });
+
+  it("keeps the sun and planets without a birth place and never assumes Seoul", async () => {
+    const seen = [];
+    const { getSwissWesternChart } = await import("../../worker/lib/swiss-ephemeris.js");
+    const result = await contextModule.buildGuardianFortuneContext({
+      gender: "female", topic: "daily", mode: "yeoni", category: "astrology", birthDate: "1990-10-14", birthTime: "12:00", calendarType: "solar",
+    }, { env: { NODE_ENV: "test" }, calculators: { astrology: (env, payload, options) => { seen.push(payload); return getSwissWesternChart(env, payload, options); } } });
+    expect(result.context.astrology.sunSummary).toContain("천칭자리");
+    expect(result.context.astrology.marsSummary).toContain("쌍둥이자리");
+    expect(result.context.astrology).not.toHaveProperty("ascendantSummary", expect.any(String));
+    expect(result.context.astrology).not.toHaveProperty("moonSummary", expect.any(String));
+    expect(result.context.unavailableClaims).toEqual(["astrology.birth_place_required"]);
+    expect(seen.map(({ timezone, lat, lon }) => [timezone, lat, lon])).toEqual([[14, 0, 0], [-12, 0, 0]]);
+  });
+
+  it("names both moon signs when the moon changed sign on an untimed birthday", async () => {
+    // Horizons: 달 황경이 1990-10-14 07:20 UT(16:20 KST)쯤 150도를 넘는다.
+    const { astrology } = (await read({ birthDate: "1990-10-14", calendarType: "solar" })).context;
+    expect(astrology.moonSummary).toContain("사자자리와 처녀자리");
+    expect(astrology.ascendantSummary).toBeUndefined();
+    expect(JSON.stringify(astrology)).not.toMatch(/감정와|undefined/);
+  });
+
+  it("still answers when the chart cannot be calculated", async () => {
+    const result = await contextModule.buildGuardianFortuneContext({ birthDate: "1990-10-14", category: "astrology", birthPlace: place }, {
+      env: { NODE_ENV: "test" }, calculators: { astrology: async () => { throw new Error("offline"); } },
+    });
+    expect(result.ok).toBe(true);
+    expect(result.context.availableSystems).toEqual(["astrology"]);
+  });
+});

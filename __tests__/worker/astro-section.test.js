@@ -208,3 +208,35 @@ test('public yearly reading uses explicit birth and server date, without payment
  expect(result.body.html).toBe(applyReadingCopy(YEARLY,expected).html);expect(auth).not.toHaveBeenCalled();expect(connectDb).not.toHaveBeenCalled();expect(findOne).not.toHaveBeenCalled();expect(write).not.toHaveBeenCalled();}finally{jest.restoreAllMocks();}
 });
 test('profile-only public input is invalid rather than reading the private card',async()=>{expect((await request({featureKey:KEY,profileId:'p1'})).status).toBe(400);expect(swiss).not.toHaveBeenCalled();expect(auth).not.toHaveBeenCalled();expect(connectDb).not.toHaveBeenCalled();expect(findOne).not.toHaveBeenCalled();expect(write).not.toHaveBeenCalled();});
+
+// 태어난 시각을 모르는 사람(1990-10-14 서울). 달은 이날 16:20 무렵 사자자리(150도 앞)에서 처녀자리로 넘어간다(JPL Horizons).
+const UNKNOWN = { date: '1990-10-14', time: '', timeKnown: false };
+const moonByHour = () => swiss.mockImplementation(async (_env, input) => {
+  const sky = swissChart(FIXTURES.b1.noon);
+  sky.planets.Moon = { longitude: 147.63 + (input.hour + input.minute / 60 - 12) * 0.5475 };
+  return sky;
+});
+test.each(ASTRO_SECTION_FEATURE_KEYS)('%s read without a birth time rests on the sun and planets, never on houses or angles of the hour', async (featureKey) => {
+  moonByHour();
+  const { status, body } = await request({ ...INPUT, ...UNKNOWN, profileId: undefined, featureKey });
+  expect(status).toBe(200);
+  expect(body.html).not.toMatch(/하우스|상승|천정|\bASC\b|\bMC\b|\d+H\b|undefined|NaN|\[object/);
+  expect(body.html).not.toMatch(/<(p|strong|span|article|h4)[^>]*>\s*<\/\1>/);
+  expect(body.html).toMatch(/천칭자리|염소자리/);
+  // 문단마다 다른 말을 한다.
+  const lines = body.html.replace(/<[^>]+>/g, '\n').split(/\n|(?<=\.)\s/).map((line) => line.trim()).filter((line) => line.length > 14);
+  expect(lines.filter((line, index) => lines.indexOf(line) !== index)).toEqual([]);
+});
+test('the moon that changed signs on an unknown-hour birthday is told as both signs', async () => {
+  moonByHour();
+  const body = (await request({ ...INPUT, ...UNKNOWN, profileId: undefined, featureKey: 'astro_relationship_deep' })).body;
+  expect(body.html).toContain('사자자리에서 처녀자리로 건너갔습니다');
+});
+test('someone who may have bought before reopens the same words, without a birth time too', async () => {
+  // 로그인 흔적이 있는데 구매 기록을 읽지 못하면 옛 구매자로 본다.
+  moonByHour();
+  const response = await handleAstroRoutes(new Request('https://example.test/api/astro/section', {
+    method: 'POST', body: JSON.stringify({ ...INPUT, ...UNKNOWN, profileId: undefined }), headers: { 'content-type': 'application/json', authorization: 'Bearer old-buyer' },
+  }), {});
+  expect(sha((await response.json()).html)).toBe(PARITY[`ko|b1|noon|${KEY}`]);
+});

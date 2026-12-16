@@ -110,6 +110,13 @@ export function classifyAstrologyPromptQuestionType(question) {
   return "general";
 }
 
+// 하우스·상승점이 있어야 쓸 수 있는 지침. 시각을 모르는 상담에서는 뺀다.
+const NEEDS_BIRTH_TIME = /하우스|상승|ASC|MC|\d+H|profection|프로펙션|타임로드/i;
+
+// 공통 질문지(fortune-question-prompt.js)가 모든 차트에 붙이는 말 가운데 시각이 있어야 하는 것.
+const TIMELESS_WORDING = [["태양·달·상승궁·MC를", "태양·달을"], ["태양·달·ASC·MC", "태양·달"], ["태양·달·ASC를", "태양·달을"], ["하우스, 하우스 룰러, 주요 어스펙트", "주요 어스펙트"],
+  ["하우스·룰러·원소·양식", "원소·양식"], ["트랜싯·프로펙션·피르다리아 등", "트랜싯 등"], ["트랜싯·타임로드 기준", "트랜싯 기준"]];
+
 function normalizeBirth(astrologyResult) {
   const birth = astrologyResult.birth && typeof astrologyResult.birth === "object" ? astrologyResult.birth : {};
   const year = toNumber(birth.year);
@@ -121,7 +128,7 @@ function normalizeBirth(astrologyResult) {
   const birthDate = year && month && day
     ? `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`
     : DEFAULT_TEXT;
-  const birthTime = Number.isFinite(hour) && Number.isFinite(minute)
+  const birthTime = birth.timeKnown === false ? "모름" : Number.isFinite(hour) && Number.isFinite(minute)
     ? `${String(Math.trunc(hour)).padStart(2, "0")}:${String(Math.trunc(minute)).padStart(2, "0")}`
     : DEFAULT_TEXT;
 
@@ -220,6 +227,7 @@ function normalizeTimelord(astrologyResult) {
 function normalizePlacements(astrologyResult) {
   const rows = Array.isArray(astrologyResult.placements) ? astrologyResult.placements : [];
   if (!rows.length) return [DEFAULT_TEXT];
+  if (astrologyResult.birth?.timeKnown === false) return rows.slice(0, 12).map((row) => [`${toText(row?.planet, "행성")}: ${toText(row?.sign)}`, toText(row?.degree, "-")].filter((part) => part !== "-").join(" / "));
 
   return rows.slice(0, 12).map((row) => {
     const planet = toText(row?.planet, "행성");
@@ -424,6 +432,8 @@ export function buildAstrologyAIPromptWithDomain({ question, astrologyResult, co
     throw new Error("COMPATIBILITY_CONTEXT_REQUIRED");
   }
 
+  const timeKnown = astrologyResult.birth?.timeKnown !== false;
+  const timeSafe = (lines) => (timeKnown ? lines : lines.filter((line) => !NEEDS_BIRTH_TIME.test(line)));
   const birth = normalizeBirth(astrologyResult);
   const signs = normalizeCoreSigns(astrologyResult);
   const elements = normalizeElements(astrologyResult);
@@ -455,22 +465,23 @@ export function buildAstrologyAIPromptWithDomain({ question, astrologyResult, co
     : ["- 없음(궁합 계산 결과 미제공)"];
 
   const domainDataLines = [
+    ...(timeKnown ? [] : ["출생시각을 모르는 상담: 이 차트에는 상승궁·MC·하우스·타임로드가 없습니다. 다른 지침에 이 말이 나와도 본문에서는 쓰지 않고, 태양과 행성의 별자리, 행성끼리 이루는 각으로 같은 자리를 채웁니다. 달이 두 별자리에 걸친 날이면 한쪽으로 단정하지 않습니다. 시각을 모른다는 해명도 본문에 되풀이하지 않습니다."]),
     `요청 도메인: ${domainTemplate.domainKo} (${resolvedDomain})`,
     `질문 유형: ${questionTypeLabel}`,
-    `상황별 가중 키워드:\n${buildKeywordWeightLines(domainTemplate.keywordWeights).join("\n")}`,
-    `핵심 시그니처: 태양 ${signs.sun}, 달 ${signs.moon}, ASC ${signs.asc}, MC ${signs.mc}`,
+    `상황별 가중 키워드:\n${timeSafe(buildKeywordWeightLines(domainTemplate.keywordWeights)).join("\n")}`,
+    timeKnown ? `핵심 시그니처: 태양 ${signs.sun}, 달 ${signs.moon}, ASC ${signs.asc}, MC ${signs.mc}` : `핵심 시그니처: 태양 ${signs.sun}, 달 ${signs.moon}`,
     `원소 분포: 불 ${elements.counts.fire}, 흙 ${elements.counts.earth}, 공기 ${elements.counts.air}, 물 ${elements.counts.water}`,
     `우세/보완 원소: ${elements.dominant} / ${elements.weakest}`,
     `양식 분포: 활동 ${modalities.counts.cardinal}, 고정 ${modalities.counts.fixed}, 변통 ${modalities.counts.mutable}`,
-    `집중 하우스/테마: ${focus.topHouse} / ${focus.topHouseTopic}`,
-    `트랜싯/타임로드: ${transit.jupiterTransit}, Firdaria ${timelord.firdariaMain}/${timelord.firdariaSub}, Profection ${timelord.profectionHouse}`,
+    ...(timeKnown ? [`집중 하우스/테마: ${focus.topHouse} / ${focus.topHouseTopic}`] : []),
+    timeKnown ? `트랜싯/타임로드: ${transit.jupiterTransit}, Firdaria ${timelord.firdariaMain}/${timelord.firdariaSub}, Profection ${timelord.profectionHouse}` : `트랜싯: ${transit.jupiterTransit}`,
     `주요 행성 배치: ${toArrayText(placements)}`,
     `주요 어스펙트: ${toArrayText(majorAspects)}`,
     `시나스트리: ${compatibility ? `${compatibility.relationType} (${compatibility.score}/100)` : "미제공"}`,
     `시나스트리 상세: ${compatibilityLines.join(" | ")}`,
-    `정확도 규칙: ${ASTROLOGY_ACCURACY_RULES.join(" | ")}`,
-    `시너스트리 사용 규칙: ${ASTROLOGY_SYNASTRY_RULES.join(" | ")}`,
-    `상담 품질 규칙: ${ASTROLOGY_QUALITY_RULES.join(" | ")}`,
+    `정확도 규칙: ${timeSafe(ASTROLOGY_ACCURACY_RULES).join(" | ")}`,
+    `시너스트리 사용 규칙: ${timeSafe(ASTROLOGY_SYNASTRY_RULES).join(" | ")}`,
+    `상담 품질 규칙: ${timeSafe(ASTROLOGY_QUALITY_RULES).join(" | ")}`,
     "작성 규칙: 같은 문장/표현 반복 금지, 섹션마다 역할을 분리하고 서로 다른 정보 가치를 제공",
     "작성 규칙: 점성술 용어는 쉬운 한국어로 풀어 설명하고, 전문 용어 단독 나열 금지",
     "작성 규칙: 모든 주요 단락은 최소 3문장 이상, 핵심 섹션은 4~6문장 권장",
@@ -482,7 +493,7 @@ export function buildAstrologyAIPromptWithDomain({ question, astrologyResult, co
       asc: signs.asc,
       relationType: compatibility?.relationType,
     })).join(" | ")}`,
-    `결과 섹션 가이드: ${buildAstrologySectionGuide(questionType, Boolean(compatibility)).join(" || ")}`,
+    `결과 섹션 가이드: ${timeSafe(buildAstrologySectionGuide(questionType, Boolean(compatibility))).join(" || ")}`,
   ];
 
   const promptPackage = buildFortuneQuestionPromptPackage({
@@ -495,11 +506,12 @@ export function buildAstrologyAIPromptWithDomain({ question, astrologyResult, co
     compatibilityTarget: compatibility || undefined,
     mode: questionType,
     questionTypeLabel,
-    analysisAngles: [
+    analysisAngles: timeSafe([
+      ...(timeKnown ? [] : ["태양·달·행성의 별자리와 행성끼리 이루는 각의 심리/행동 축 해석"]),
       ...buildAstrologyAngles(questionType),
       ...(Array.isArray(domainTemplate.analysisAngles) ? domainTemplate.analysisAngles : []),
-    ],
-    recommendedFollowUpQuestions: [
+    ]),
+    recommendedFollowUpQuestions: timeSafe([
       ...buildAstrologyFollowUps(questionType),
       ...((domainTemplate.questionPatterns || []).map((p) => fillPatternVariables(p, {
         sun: signs.sun,
@@ -507,11 +519,13 @@ export function buildAstrologyAIPromptWithDomain({ question, astrologyResult, co
         asc: signs.asc,
         relationType: compatibility?.relationType,
       }))),
-    ],
+    ]),
     caution: "점성술 해석은 방향성 참고용이며 투자/의료/법률의 확정 판단으로 사용하면 안 됩니다.",
     domainDataLines,
     minPromptLength: 1700,
   });
+
+  const generatedPrompt = timeKnown ? promptPackage.generatedPrompt : TIMELESS_WORDING.reduce((text, [from, to]) => text.replaceAll(from, to), promptPackage.generatedPrompt);
 
   const digestSource = [
     normalizedQuestion,
@@ -553,8 +567,8 @@ export function buildAstrologyAIPromptWithDomain({ question, astrologyResult, co
   ].join("\n");
 
   return {
-    prompt: promptPackage.generatedPrompt,
-    generatedPrompt: promptPackage.generatedPrompt,
+    prompt: generatedPrompt,
+    generatedPrompt,
     title: promptPackage.title,
     summaryIntent: promptPackage.summaryIntent,
     analysisAngles: promptPackage.analysisAngles,

@@ -298,10 +298,14 @@ export async function buildGuardianFortuneContext(input, options = {}) {
       results.ziwei = buildLimitedProjection("ziwei", "birth_time_unknown");
       continue;
     }
+    // 연이 점성 상담은 출생지를 몰라도 태양과 행성은 계산한다. 초융합은 기존 계약을 그대로 쓴다.
+    const placeFreeAstrology = adapterName === "astrology" && options.fusionExpert === undefined;
     if ((adapterName === "vedic" || adapterName === "astrology") && !normalized.hasBirthPlace) {
       const warning = createWarning(adapterName, "birth_place_required", "출생지가 없어 위치 의존 해석을 생략했습니다.");
       warnings.push(warning);
       unavailableClaims.push(`${adapterName}.birth_place_required`);
+    }
+    if ((adapterName === "vedic" || adapterName === "astrology") && !normalized.hasBirthPlace && !placeFreeAstrology) {
       results[adapterName] = buildLimitedProjection(adapterName, "birth_place_unknown");
       continue;
     }
@@ -325,6 +329,8 @@ export async function buildGuardianFortuneContext(input, options = {}) {
         calculator: options.calculators?.[adapterName],
         tarotSeed: options.tarotSeed,
       }),
+      // 계산이 실패해도 이미 있는 제한 근거로 상담은 나간다.
+      fallback: placeFreeAstrology ? () => buildLimitedProjection("astrology", "birth_place_unknown") : undefined,
       logger: options.logger,
     });
     if (Array.isArray(result.warnings)) warnings.push(...result.warnings);

@@ -743,22 +743,22 @@
         "symbol": "../lib/gemini.js"
       },
       {
-        "line": 1242,
+        "line": 1266,
         "kind": "call",
         "symbol": "callGeminiText"
       },
       {
-        "line": 1412,
+        "line": 1436,
         "kind": "call",
         "symbol": "callGeminiText"
       },
       {
-        "line": 1441,
+        "line": 1465,
         "kind": "call",
         "symbol": "callGeminiText"
       },
       {
-        "line": 1470,
+        "line": 1494,
         "kind": "call",
         "symbol": "callGeminiText"
       }
@@ -858,22 +858,22 @@
         "symbol": "../../lib/gemini-input-token-limit.mjs"
       },
       {
-        "line": 134,
+        "line": 135,
         "kind": "import-or-injected-call",
         "symbol": "../lib/gemini.js"
       },
       {
-        "line": 892,
+        "line": 893,
         "kind": "call",
         "symbol": "callGeminiText"
       },
       {
-        "line": 5860,
+        "line": 5882,
         "kind": "call",
         "symbol": "callGeminiText"
       },
       {
-        "line": 5885,
+        "line": 5907,
         "kind": "call",
         "symbol": "callGeminiText"
       }
@@ -1073,12 +1073,12 @@
     "file": "worker/routes/oracle.js",
     "matches": [
       {
-        "line": 2,
+        "line": 3,
         "kind": "import-or-injected-call",
         "symbol": "../lib/gemini.js"
       },
       {
-        "line": 137,
+        "line": 162,
         "kind": "call",
         "symbol": "callGeminiText"
       }

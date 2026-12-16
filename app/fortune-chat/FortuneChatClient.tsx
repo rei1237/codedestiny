@@ -10,6 +10,7 @@ import YeoniWelcome from "./YeoniWelcome";
 import { guardianTurnBody, readPendingTurn, readRecentTurns, recentTurnsOf, requestGuardianTurn, type RecentTurn } from "./paid-turn-recovery";
 import { registerPaidNarrativeIntent } from "../_lib/oracle-delivery";
 
+import BirthPlaceSelect, { type BirthPlace } from "./BirthPlaceSelect";
 import { birthDateTextInputProps } from "@/lib/birthDateInputProps";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -210,7 +211,7 @@ type Bootstrap = {
   usage?: Usage;
   fusion?: { canGenerate: boolean; nextAction: string };
 };
-type Birth = { birthDate: string; birthTime: string; calendarType: "solar" | "lunar"; gender: "female" | "male" | "unknown" };
+type Birth = { birthDate: string; birthTime: string; calendarType: "solar" | "lunar"; gender: "female" | "male" | "unknown"; birthPlace?: BirthPlace };
 
 /** 무료 소진 이후의 회당 결제. 가격 정본은 worker/lib/paid-feature-registry.js. */
 const PAID_FEATURE_KEY = "fortune-chat-consultation";
@@ -380,6 +381,7 @@ export default function FortuneChatClient() {
   useEffect(() => {
     if (!profileSeed || birthTouchedRef.current) return;
     setBirth((previous) => ({
+      ...previous,
       birthDate: previous.birthDate || profileSeed.birthDate || "",
       birthTime: previous.birthTime || (profileSeed.birthTimeUnknown ? "" : profileSeed.birthTime || ""),
       calendarType: previous.calendarType === "lunar" ? "lunar" : (profileSeed.calendarType || previous.calendarType),
@@ -435,7 +437,7 @@ export default function FortuneChatClient() {
   /** 상담 1건의 입력 묶음. 재개 경로는 결제 직전 값을 서술자에서 되살려 그대로 넣는다. */
   type ReadingContext = {
     birthDate: string; birthTime: string; calendarType: string; gender: string;
-    category: string; topic: string; mode: string;
+    category: string; topic: string; mode: string; birthPlace?: BirthPlace;
   };
 
   const requestReading = useCallback(async (requestId: string, concern: string, ctx?: ReadingContext, turns?: RecentTurn[]) => {
@@ -580,6 +582,7 @@ export default function FortuneChatClient() {
         category: String(args.category || "saju"),
         topic: String(args.topic || "decision"),
         mode: String(args.mode || "yeoni"),
+        birthPlace: unpackPaidResumeArg<BirthPlace>(args.birthPlace) || undefined,
       }, readRecentTurns(unpackPaidResumeArg(args.recentTurns)));
       return presentAttempt(attempt);
     } catch (reason) {
@@ -644,12 +647,14 @@ export default function FortuneChatClient() {
         category: activeCategory,
         topic: topicKey,
         mode: character === "neo" ? "neo" : "yeoni",
+        birthPlace: packPaidResumeArg(birth.birthPlace),
       };
+      const intentContext = { ...resumeArgs, birthPlace: birth.birthPlace };
 
       // 무료가 남지 않은 게 이미 확실하면 서버를 한 번 헛돌리지 않고 바로 결제창을 연다.
       if (needsPayment) {
         const epoch = localeRequestEpochRef.current;
-        const stored = await registerPaidNarrativeIntent(PAID_FEATURE_KEY, guardianTurnBody(requestId, concern, resumeArgs, toAiLocale(detectLocale()), recentTurns));
+        const stored = await registerPaidNarrativeIntent(PAID_FEATURE_KEY, guardianTurnBody(requestId, concern, intentContext, toAiLocale(detectLocale()), recentTurns));
         if (epoch !== localeRequestEpochRef.current) return;
         const gate = stored.alreadyPaid ? { ok: true, message: "" } : await openPaymentGate(requestId, buildResume({ ...resumeArgs, requestId }));
         if (!gate.ok) { if (gate.message) setError(gate.message); return; }
@@ -662,7 +667,7 @@ export default function FortuneChatClient() {
       if (attempt.status === 402) {
         requestId = makeRequestId();
         const epoch = localeRequestEpochRef.current;
-        const stored = await registerPaidNarrativeIntent(PAID_FEATURE_KEY, guardianTurnBody(requestId, concern, resumeArgs, toAiLocale(detectLocale()), recentTurns));
+        const stored = await registerPaidNarrativeIntent(PAID_FEATURE_KEY, guardianTurnBody(requestId, concern, intentContext, toAiLocale(detectLocale()), recentTurns));
         if (epoch !== localeRequestEpochRef.current) return;
         const gate = stored.alreadyPaid ? { ok: true, message: "" } : await openPaymentGate(requestId, buildResume({ ...resumeArgs, requestId }));
         if (!gate.ok) { if (gate.message) setError(gate.message); return; }
@@ -776,6 +781,7 @@ export default function FortuneChatClient() {
           <label>생년월일<input {...birthDateTextInputProps(birth.birthDate, (nextBirthDate) => editBirth({ birthDate: nextBirthDate }))} /></label>
           <label>태어난 시각 <em>(모르면 비워두세요)</em><BirthTimeInput  value={birth.birthTime} onChange={(event) => editBirth({ birthTime: event.target.value })} /></label>
           <label>달력<select value={birth.calendarType} onChange={(event) => editBirth({ calendarType: event.target.value === "lunar" ? "lunar" : "solar" })}><option value="solar">양력</option><option value="lunar">음력</option></select></label>
+          {activeCategory === "astrology" && <BirthPlaceSelect value={birth.birthPlace} onChange={(birthPlace) => editBirth({ birthPlace })} />}
           <label>성별 <em>(선택)</em><select value={birth.gender} onChange={(event) => editBirth({ gender: event.target.value as Birth["gender"] })}><option value="unknown">선택 안 함</option><option value="female">여성</option><option value="male">남성</option></select></label>
         </div>
         <SavedBirthProfilePicker calendarMode="lunar" disabled={busy} onSelect={seed => { birthTouchedRef.current = true; setBirth({birthDate:seed.birthDate || "", birthTime:seed.birthTimeUnknown ? "" : seed.birthTime || "", calendarType:seed.calendarType || "solar", gender:seed.gender === "male" || seed.gender === "female" ? seed.gender : "unknown"}); }} />
@@ -787,7 +793,7 @@ export default function FortuneChatClient() {
       </div>}
 
       <div className={styles.chips} aria-label={copy.topicChipsAria}>{TOPICS.map((item) => <button key={item} type="button" aria-pressed={topic === item} onClick={() => selectTopic(item)}>{item}</button>)}</div>
-      <div className={styles.chips} aria-label={copy.categoryChipsAria}>{(Object.keys(CATEGORY_LABEL) as Category[]).map((item) => <button key={item} type="button" aria-pressed={activeCategory === item} onClick={() => setCategory(item)}>{CATEGORY_LABEL[item]}</button>)}</div>
+      <div className={styles.chips} aria-label={copy.categoryChipsAria}>{(Object.keys(CATEGORY_LABEL) as Category[]).map((item) => <button key={item} type="button" aria-pressed={activeCategory === item} onClick={() => { setCategory(item); if (item === "astrology" && !birth.birthPlace) setBirthOpen(true); }}>{CATEGORY_LABEL[item]}</button>)}</div>
       <div className={styles.input}>
         <input ref={inputRef} value={question} maxLength={CONCERN_MAX_LENGTH} onChange={(event) => setQuestion(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.nativeEvent.isComposing) void send(); }} placeholder="마음에 남은 질문을 적어 주세요" aria-label={copy.questionInputAria} disabled={busy || isPaying} />
         <button type="button" onClick={() => void send()} disabled={busy || isPaying}>{busy || isPaying ? "정리 중" : "보내기"}</button>
