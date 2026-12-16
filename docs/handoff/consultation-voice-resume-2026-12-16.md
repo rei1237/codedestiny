@@ -1,10 +1,12 @@
 ---
-status: in-progress
-updated: 2026-12-16
-next: "2단계 — 2.4-2 마무리 (1단계 나침반 타입 오류는 426de7fa00으로 해결)"
+status: done
+updated: 2026-12-17
+next: "없음 — 남은 단계는 innate-temperament-first-2026-12-17.md 로 합쳤다"
 ---
 
 # 전 상담 "마스터 직접 상담" 개편 — 이어받기 (2026-12-16)
+
+> 2026-12-17: 남은 단계(2~11)는 [타고난 성향 → 공감 → 상담](innate-temperament-first-2026-12-17.md)으로 합쳤다. 여기 체크박스는 더 갱신하지 않는다.
 
 전체 이력, 정본 규칙, 함정은 [consultation-voice-overhaul-2026-12-15.md](consultation-voice-overhaul-2026-12-15.md)에 있다. 이 문서는 지금 시점의 상태와 남은 순서다. 두 문서가 다르면 이 문서를 따른다.
 
