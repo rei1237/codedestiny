@@ -87,7 +87,7 @@
     "pet-compatibility-ai": {"status":"pending","round":"2.4-5"},
     "pet-saju-ai-consultation": {"status":"pending","round":"2.4-5"},
     "physiognomy-compatibility": {"status":"pending","round":"2.4-6"},
-    "physiognomy-ogwan-mole-deep": {"status":"pending","round":"2.4-6"},
+    "physiognomy-ogwan-mole-deep": {"status":"enforced","narrator":"연이","temperamentFirst":false,"helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/static-ogwan-mole.json"}]},
     "physiognomy-pastlife-compatibility": {"status":"enforced","narrator":"연이","temperamentFirst":false,"helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/static-pastlife-compat.json"}]},
     "premium-fpti-report": {"status":"pending","round":"2.4-6"},
     "premium-naming-prompt": {"status":"pending","round":"2.4-5"},

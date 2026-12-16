@@ -1681,7 +1681,7 @@ function buildLockedSectionHtml() {
       <div class="phy-premium-overlay">
         <div class="phy-premium-lock-icon">🔒</div>
         <div class="phy-premium-lock-title">정밀 분석 잠금</div>
-        <div class="phy-premium-lock-desc">오관(五官) 5부위 정밀 확률·경합 분석과 피부·점(痣) 해석 전체를 열람합니다.</div>
+        <div class="phy-premium-lock-desc">눈썹·눈·코·입·귀 다섯 자리의 상과 닮은 정도, 피부의 점(痣) 풀이를 모두 펼칩니다.</div>
         <button type="button" class="phy-premium-cta" aria-label="오관·점 정밀 분석 열기">🔓 <cd-fortune-price feature="physiognomy-ogwan-mole-deep"></cd-fortune-price> · 정밀 분석 보기</button>
         <div class="phy-premium-lock-note">기본 관상 리포트와는 별개인 프리미엄 심화 분석입니다.</div>
       </div>

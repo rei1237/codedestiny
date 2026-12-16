@@ -374,13 +374,16 @@ async function kemet({ spread = [2, 6, 10], category = 'love' } = {}) {
 
 // 전생 궁합 — 얼굴에서 잰 값만 고정한 가상 인물 둘.
 let faceEngine;
-async function pastLife({ mine = { faceRatio: 0.8, eyeSlant: -2, eyeDistRatio: 1.05, mouthCurve: 0.004, mouthRatio: 1.4, noseWidthRatio: 0.9, samjung: { upper: 0.33, middle: 0.3, lower: 0.37 } }, other = { faceRatio: 0.9, eyeSlant: 1, eyeDistRatio: 1.18, mouthCurve: 0, mouthRatio: 1.35, noseWidthRatio: 0.98, samjung: { upper: 0.29, middle: 0.28, lower: 0.43 } } } = {}) {
+export function loadFaceEngine() {
   if (!faceEngine) {
     const context = { window: {}, console };
     vm.runInNewContext(readFileSync(new URL('../../AnalysisEngine.js', import.meta.url), 'utf8'), context);
     faceEngine = context.window.faceAnalysisEngine;
   }
-  const r = faceEngine.calculatePastLifeCompatibility({ primaryAnimal: '사슴상', emoji: '🦌', extractedFeatures: mine }, { primaryAnimal: '곰상', emoji: '🐻', extractedFeatures: other });
+  return faceEngine;
+}
+async function pastLife({ mine = { faceRatio: 0.8, eyeSlant: -2, eyeDistRatio: 1.05, mouthCurve: 0.004, mouthRatio: 1.4, noseWidthRatio: 0.9, samjung: { upper: 0.33, middle: 0.3, lower: 0.37 } }, other = { faceRatio: 0.9, eyeSlant: 1, eyeDistRatio: 1.18, mouthCurve: 0, mouthRatio: 1.35, noseWidthRatio: 0.98, samjung: { upper: 0.29, middle: 0.28, lower: 0.43 } } } = {}) {
+  const r = loadFaceEngine().calculatePastLifeCompatibility({ primaryAnimal: '사슴상', emoji: '🦌', extractedFeatures: mine }, { primaryAnimal: '곰상', emoji: '🐻', extractedFeatures: other });
   return {
     question: '우리는 전생에 어떤 사이였나요?',
     chapters: [
@@ -389,6 +392,51 @@ async function pastLife({ mine = { faceRatio: 0.8, eyeSlant: -2, eyeDistRatio: 1
       { role: 'detail', title: '이번 생의 관계 미션', paragraphs: [r.closing] },
     ],
     practice: tableRows([...r.practice]),
+  };
+}
+
+// 오관·점 — 가상 얼굴 하나의 랜드마크와 얼굴색 화소에 점을 찍어, 화면이 쓰는 analyze() 를 그대로 돌린다.
+const OGWAN_FACE = {
+  2: [0.5, 0.585, -0.1], 6: [0.5, 0.47], 10: [0.5, 0.2], 152: [0.5, 0.8], 149: [0.42, 0.77, 0.06], 378: [0.58, 0.77, 0.06],
+  234: [0.28, 0.5], 454: [0.72, 0.5], 127: [0.285, 0.43], 356: [0.715, 0.43], 132: [0.3, 0.62], 116: [0.33, 0.54], 345: [0.67, 0.54],
+  55: [0.46, 0.405], 46: [0.335, 0.4], 52: [0.4, 0.383], 70: [0.345, 0.385], 107: [0.465, 0.39],
+  285: [0.54, 0.405], 276: [0.665, 0.4], 282: [0.6, 0.383], 300: [0.655, 0.385], 336: [0.535, 0.39],
+  133: [0.455, 0.455], 226: [0.345, 0.445], 159: [0.4, 0.436], 145: [0.4, 0.464],
+  362: [0.545, 0.455], 446: [0.655, 0.445], 386: [0.6, 0.436], 374: [0.6, 0.464],
+  168: [0.5, 0.44], 129: [0.445, 0.57], 358: [0.555, 0.57], 164: [0.5, 0.62],
+  61: [0.42, 0.665], 291: [0.58, 0.665], 13: [0.5, 0.662], 14: [0.5, 0.668], 0: [0.5, 0.642], 17: [0.5, 0.692],
+};
+export const ogwanFace = (moved = {}) => Array.from({ length: 478 }, (_, index) => { const [x, y, z = 0] = moved[index] || OGWAN_FACE[index] || [0.5, 0.5]; return { x, y, z }; });
+const BROWN = [120, 70, 45], BLACK = [40, 38, 38];
+/** dots 가 null 이면 화소를 읽지 못한 사진이다. */
+export async function ogwanReport({ face = ogwanFace(), aspect = 1, dots = [[345, BROWN], [2, BLACK]] } = {}) {
+  const engine = loadFaceEngine(), size = 640;
+  engine._moleSample = null;
+  if (dots) {
+    const data = new Uint8ClampedArray(size * size * 4).map((_, index) => [205, 170, 150, 255][index % 4]);
+    for (const [at, color] of dots) for (let y = -3; y <= 3; y += 1) for (let x = -3; x <= 3; x += 1) {
+      if (x * x + y * y <= 9) data.set(color, ((Math.round(face[at].y * size) + y) * size + Math.round(face[at].x * size) + x) * 4);
+    }
+    engine._moleSample = { data, width: size, height: size };
+  }
+  const { JSDOM } = await import('jsdom');
+  const { expertReportHtml } = await engine.analyze(face, null, aspect);
+  engine._moleSample = null;
+  const blocks = [...new JSDOM(expertReportHtml).window.document.body.firstElementChild.children];
+  return { organs: blocks.find((node) => /오관\(五官\) 정밀 분석/.test(node.textContent)), moles: blocks.find((node) => /피부와 점\(痣\) 분석/.test(node.textContent)) };
+}
+async function ogwanMole(input) {
+  const { organs, moles } = await ogwanReport(input);
+  const text = (node) => node.textContent.replace(/\s+/g, ' ').trim();
+  const leaves = (node) => [...node.querySelectorAll('div, p')].filter((item) => !item.querySelector('div, p')).map(text).filter(Boolean);
+  return {
+    question: '제 얼굴에서 무엇이 가장 먼저 보이나요?',
+    chapters: [
+      { role: 'answer', title: '다섯 자리에서 가장 멀리 나온 두 곳', paragraphs: [text(organs.querySelector('p'))] },
+      ...[...organs.querySelectorAll('li')].map((item) => ({ role: 'detail', title: text(item.firstElementChild), paragraphs: [...item.children].slice(1).map(text) })),
+      { role: 'detail', title: '피부와 점', paragraphs: leaves(moles).slice(1) },
+    ],
+    practice: [...organs.querySelectorAll('tr')].map((row) => ({ when: text(row.cells[0]), action: text(row.cells[1].firstChild), why: text(row.cells[1].lastElementChild) })),
   };
 }
 
@@ -419,6 +467,7 @@ export const STATIC_VOICE_FAMILIES = Object.freeze({
   'royal-tea': { narrator: '연이', render: royalTea },
   'kemet-oracle': { narrator: '연이', render: kemet },
   'pastlife-compat': { narrator: '연이', render: pastLife },
+  'ogwan-mole': { narrator: '연이', render: ogwanMole },
   'vedic-compat': { narrator: '윤달', render: vedicCompat },
   'compass-crossroads': { narrator: '연이', render: (input) => compass('crossroads', input) },
   'compass-future': { narrator: '연이', render: (input) => compass('future', input) },
