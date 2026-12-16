@@ -42,6 +42,7 @@ import { callGeminiText } from "../lib/gemini.js";
 import { createLlmCacheStore } from "../lib/llm-cache-store.js";
 import { resolveAiLocaleFromRequest } from "../lib/ai-locale-context.js";
 import { calculateZiweiConsumerChart } from "../lib/ziwei-consumer-chart.js";
+import { ziweiBirthPlace } from "../../lib/ziwei-birth-place.js";
 import { startServiceExecution, completeServiceExecution, failServiceExecution } from "../lib/service-execution-task.js";
 import {
   ZIWEI_DEEP_PDF_META,
@@ -132,6 +133,9 @@ function normalizeInput(body = {}) {
     calendarType: clean(src.calendarType).toLowerCase() === "lunar" ? "lunar" : "solar",
     isLeapMonth: src.isLeapMonth === true || src.isLeapMonth === "true",
   };
+  // 명반 시각은 출생지로 보정한다. 🔴 출생지가 있을 때만 싣는다 — 늘 실으면 해시가 바뀌어 지난 결제와 진행 중인 리포트를 못 찾는다.
+  const birthPlace = birthInfo.birthTimeUnknown ? null : ziweiBirthPlace(src.birthPlace);
+  if (birthPlace) birthInfo.birthPlace = birthPlace;
   if (!birthInfo.birthDate) return { ok: false, message: MESSAGES.invalidInput };
   if (!birthInfo.birthTime && !birthInfo.birthTimeUnknown) {
     return { ok: false, message: "출생시간을 입력하거나 '출생시간 모름'을 선택해 주세요." };
@@ -151,6 +155,7 @@ function normalizeInput(body = {}) {
     consultation.focusArea,
     consultation.topic,
     consultation.question,
+    ...(birthPlace ? [birthPlace.timezone, birthPlace.longitude ?? ""] : []),
   ].join("|"));
   return { ok: true, input: { birthInfo }, birthInfo, consultation, inputHash };
 }

@@ -46,7 +46,7 @@ function ChartForm({owner,onLogin}:{owner:string;onLogin:()=>void}){
         birthYear:date.year,birthMonth:date.month,birthDay:date.day,
         birthHour:date.hour??undefined,birthMinute:date.minute??undefined,unknownHour:date.timeUnknown,
         calendarType:date.calType==='solar'?'solar':'lunar',isLeapMonth:date.calType==='lunar_leap',
-        gender:birth.gender,birthPlace:location.label,timezone:location.tz,locale:'ko'
+        gender:birth.gender,birthPlace:location.label,timezone:location.tz,longitude:location.lng,locale:'ko'
       });
       if(!normalized.input||normalized.errors.length){
         setError(normalized.errors.map(issue=>issue.message).join(' ')||'출생정보를 다시 확인해 주세요.');

@@ -54,6 +54,7 @@ import { getCurrentLoadingLocale, INTL_LOCALE_BY_LOADING_LOCALE, type LoadingLoc
 import { getResultReferenceCopy } from "@/lib/i18n/result-reference-copy";
 import { withOpenResultReferences } from "@/lib/pdf/with-open-result-references";
 import { normalizeCaptureColors } from "@/lib/pdf/normalize-capture-colors";
+import { ziweiBirthPlace } from "@/lib/ziwei-birth-place";
 import { ZIWEI_AI_SPEAKER, buildZiweiAiPdfChapters, isZiweiAiPlanV2, orderZiweiAiSections } from "@/lib/ziwei/ziwei-ai-chapters";
 
 type ZiweiAiCopy = {
@@ -314,6 +315,8 @@ type FormState = {
   birthTimeUnknown: boolean;
   calendarType: CalendarType;
   isLeapMonth: boolean;
+  /** 프로필 카드의 출생지(명반 시각 보정용). 화면에 칸이 없으므로 생년월일시를 고치면 비운다. */
+  birthPlace: ReturnType<typeof ziweiBirthPlace>;
   focusArea: FocusArea;
   question: string;
 };
@@ -495,6 +498,7 @@ const defaultForm: FormState = {
   birthTimeUnknown: false,
   calendarType: "solar",
   isLeapMonth: false,
+  birthPlace: null,
   focusArea: "overall",
   question: "",
 };
@@ -521,6 +525,7 @@ const applyProfileSeedToZiweiForm = (form: FormState, profile: AiPrefillSeed): F
         : profile.birthTime ?? form.birthTime,
     calendarType: profile.calendarType || form.calendarType,
     isLeapMonth: profile.isLeapMonth ?? form.isLeapMonth,
+    birthPlace: ziweiBirthPlace(profile),
   };
 };
 
@@ -670,6 +675,7 @@ function buildConsultationPayload(form: FormState, requestId: string) {
       birthTimeUnknown: form.birthTimeUnknown,
       calendarType: form.calendarType,
       isLeapMonth: form.calendarType === "lunar" ? form.isLeapMonth : false,
+      ...(form.birthPlace && !form.birthTimeUnknown ? { birthPlace: form.birthPlace } : {}),
     },
     topic,
     userQuestion: form.question.trim(),
@@ -1063,7 +1069,8 @@ export default function ZiweiAiPage({paymentSurface="web",ProfilePicker,TossPric
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     if(paymentSurface === "toss" && tossRecovery !== "none")return;
     formTouchedRef.current = true;
-    setForm((current) => ({ ...current, [key]: value }));
+    const ownBirthEdited = key === "birthDate" || key === "birthTime" || key === "calendarType" || key === "isLeapMonth";
+    setForm((current) => ({ ...current, ...(ownBirthEdited ? { birthPlace: null } : {}), [key]: value }));
     if (!busyRef.current) {
       idempotencyRef.current = "";
       setConsultation(null);

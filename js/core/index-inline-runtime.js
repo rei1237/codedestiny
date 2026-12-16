@@ -1909,13 +1909,13 @@ function __cdEnsureSukuyoAIConsultationReady() {
 }
 
 var __cdLazyActionLoaders = {
-  openKemetModal: function() { return __cdLoadScriptOnce('/js/oracle-kcg.js?v=build-c522941ccce8'); },
+  openKemetModal: function() { return __cdLoadScriptOnce('/js/oracle-kcg.js?v=build-61780320b7ad'); },
   openDreamModal: function() { return __cdLoadScriptOnce('/js/dream-ledger.js?v=build-cf48ab7e8047'); },
   openPsychoDreamModal: function() { return __cdLoadScriptOnce('/js/psycho-dream-analyzer-freuds-study.js?v=build-68bad4f37112'); },
   openOlympusOracleModal: function() { return __cdLoadScriptOnce('/js/olympus-oracle.js'); },
   openPastLifeFaceApp: function() {
-    return __cdLoadScriptOnce('/AnalysisEngine.js?v=h96b7981840e2').then(function() {
-      return __cdLoadScriptOnce('/PastLifeFaceUI.js?v=h0601df1a2fac');
+    return __cdLoadScriptOnce('/AnalysisEngine.js?v=h27ea0125742b').then(function() {
+      return __cdLoadScriptOnce('/PastLifeFaceUI.js?v=hbd04f6ee6ec5');
     });
   },
   openMbtiModal: function() { return __cdLoadScriptOnce('/js/astral-soul.js'); },
@@ -2297,7 +2297,7 @@ function __cdEnsureSajuCoreLoaded() {
     '/js/core/kasi-calendar-service.js?v=build-2004797c0450',
     '/js/compat-llm-prompts.js?v=build-f4b380e036d0',
     '/js/core/saju/manse-shinsal.js',
-    '/js/saju-engine.js?v=build-3c2dad47cc73',
+    '/js/saju-engine.js?v=build-f3bf2e8a6596',
       '/js/core/saju/extremeTResult.js?v=build-5f0576c62518',
       /* 숙요 정본(Swiss 항성 달 황경). quantum.js 의 calcSukuyoData 가 이것 없이는 수(宿)를 내지 않는다. */
       '/js/core/sukuyo-astronomy.js?v=build-5198c8e4c8b2',
@@ -9177,7 +9177,7 @@ function __cdEnsureSukuyoZiweiCoreLoaded() {
     '/js/core/saju/natal-core.generated.js?v=build-bb07a3eebbed',
     '/js/compat-llm-prompts.js?v=build-f4b380e036d0',
       '/js/core/saju/manse-shinsal.js',
-      '/js/saju-engine.js?v=build-3c2dad47cc73',
+      '/js/saju-engine.js?v=build-f3bf2e8a6596',
       '/js/core/sukuyo-astronomy.js?v=build-5198c8e4c8b2',
       '/js/saju-engine-tarot-sukuyo-quantum.js?v=build-3de7c074542c'
   ];

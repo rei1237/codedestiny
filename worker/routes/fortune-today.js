@@ -30,6 +30,7 @@ import { BRANCH_HANJA, STEM_HANJA, ganji, lunarToSolar, solarToLunar } from "../
 import { getRoutePath, json, methodNotAllowed, notFound } from "../lib/http.js";
 import { calculateLifeBookAiSaju } from "../lib/life-book-ai-saju.js";
 import { judgeSajuDayFortune } from "../lib/saju-day-fortune.js";
+import { hubVoice } from "../lib/today-hub-voice.js";
 import { sajuAuthorityOn } from "../lib/saju-authority-consumer.js";
 import { remedyFactsOn } from "../lib/engine-rollout.js";
 import { buildSukuyoFromMoonLongitude, calculateSukuyoForMoment } from "../lib/sukuyo-astronomy.js";
@@ -215,7 +216,7 @@ function withDepth(card, depth, wantDetail) {
   return out;
 }
 
-function buildSaju(input, today, wantDetail, approvedStrength = false, remedy = false) {
+function buildSaju(input, today, wantDetail, { approvedStrength = false, remedyCase = false, remedyElement = false, favoured = false } = {}) {
   const dayPillar = todayDayPillar(today);
   if (!input) {
     const publicCard = buildTodaySajuPublic(dayPillar);
@@ -244,8 +245,9 @@ function buildSaju(input, today, wantDetail, approvedStrength = false, remedy = 
     isLeapMonth: input.calendarType === "lunar_leap",
     gender: input.gender,
   });
-  const verdict = judgeSajuDayFortune(natal, dayPillar, { approvedStrength });
+  const verdict = judgeSajuDayFortune(natal, dayPillar, { approvedStrength, favoured });
   if (!verdict) return null;
+  const depth = buildTodaySajuDetail({ verdict, natal, remedyYear: remedyCase && wantDetail ? today.year : null, favoured });
   return withDepth({
     system: "saju",
     label: "사주",
@@ -257,7 +259,9 @@ function buildSaju(input, today, wantDetail, approvedStrength = false, remedy = 
     score: verdict.score,
     detail: `내 일간 ${verdict.dayMasterKo}(${verdict.dayMaster}) · 오늘 ${verdict.tenGod}`,
     personalized: true,
-  }, buildTodaySajuDetail({ verdict, natal, remedyYear: remedy && wantDetail ? today.year : null }), wantDetail);
+    // 두루마리의 색·숫자가 "보완할 기운"과 같은 오행을 쓰게 하는 근거. 그 화면은 한국어에만 있다(lib/fortune/scroll-lucky.mjs).
+    ...(remedyElement && depth.remedy ? { remedy: depth.remedy } : {}),
+  }, depth, wantDetail);
 }
 
 function buildSukuyo(natalIndex, natalSukuyo, todaySukuyo, wantDetail) {
@@ -399,7 +403,7 @@ async function buildTodayHubPayload(request, env, input, wantDetail, onlyNumber 
   }
   // 액땜 카드는 한국어 화면만 그린다(components/fortune/remedy). 다른 로케일 응답에는 섹션을 싣지 않는다.
   const remedy = requestLocale(request) === "ko";
-  const { saju, sukuyo, vedic, number } = await buildTodayFortunes(env, input, today, { requestUrl: request.url, wantDetail, remedy });
+  const { saju, sukuyo, vedic, number } = await buildTodayFortunes(env, input, today, { requestUrl: request.url, wantDetail, remedy, hub: true });
 
   // 수비학은 계산이 실패할 일이 거의 없어 "모두 실패" 판정에 넣지 않는다 — 넣으면 Swiss·사주가 다 죽어도
   // 한 장짜리 응답이 공개 캐시에 30분 굳는다.
@@ -413,11 +417,13 @@ async function buildTodayHubPayload(request, env, input, wantDetail, onlyNumber 
   }, requestLocale(request));
 }
 
-// 네 점술의 오늘 카드(한국어 원문). 허브와 영냥이 자유질문 근거가 같은 계산을 쓴다.
+// 네 점술의 오늘 카드(한국어 원문). 허브와 영냥이 자유질문 근거가 같은 하늘과 명식을 쓴다.
+// hub 는 오늘의 운세 화면만 켠다 — 사주 길흉과 보완할 기운이 승인 엔진의 용신을 따르고, 문장을 화면 말투로 바꾼다.
+// 영냥이 근거는 켜지 않는다: 질문 근거가 바뀌면 상담 결과가 바뀐다(__tests__/ui/yeongnyangi-reading-invariance.test.mjs).
 // 체계별 실패는 null 로 돌려주고, 모두 실패했는지는 호출부가 판정한다.
-// remedy 는 허브 화면만 켠다 — 액땜 섹션은 SAJU_REMEDY_FACTS_V1 의 today-saju 가 켜졌을 때 detail=1 개인 응답에만 붙고,
+// remedy 는 한국어 허브 화면만 켠다 — 보완할 기운(saju.remedy)은 늘 붙고, 액땜 섹션은 SAJU_REMEDY_FACTS_V1 의 today-saju 가 켜졌을 때 detail=1 개인 응답에만 붙고,
 // 영냥이 자유질문 근거(daily-cross)는 이 옵션을 넘기지 않아 섹션이 들어가지 않는다.
-export async function buildTodayFortunes(env, input, today, { requestUrl, wantDetail = false, remedy = false } = {}) {
+export async function buildTodayFortunes(env, input, today, { requestUrl, wantDetail = false, remedy = false, hub = false } = {}) {
   // 숙요 본명수별 조언 표의 CMS 오버라이드를 judgeDayFortune 호출 전에 채운다.
   // 실패해도 내부에서 삼키고 코드 기본값으로 진행한다(기본 숙요점과 같은 관례).
   await primeCmsRecords(env);
@@ -434,7 +440,12 @@ export async function buildTodayFortunes(env, input, today, { requestUrl, wantDe
 
   let saju = null;
   try {
-    saju = buildSaju(input, today, wantDetail, sajuAuthorityOn(env), remedy && remedyFactsOn(env, "today-saju"));
+    saju = buildSaju(input, today, wantDetail, {
+      approvedStrength: sajuAuthorityOn(env),
+      remedyCase: remedy && remedyFactsOn(env, "today-saju"),
+      remedyElement: remedy,
+      favoured: hub,
+    });
   } catch (error) {
     console.warn("[today-hub-saju-skip]", String(error?.message || error).slice(0, 200));
   }
@@ -451,7 +462,8 @@ export async function buildTodayFortunes(env, input, today, { requestUrl, wantDe
   } catch (error) {
     console.warn("[today-hub-number-skip]", String(error?.message || error).slice(0, 200));
   }
-  return { saju, sukuyo, vedic, number };
+  const cards = { saju, sukuyo, vedic, number };
+  return hub ? hubVoice(cards) : cards;
 }
 
 function todayHubUnavailable(request) {

@@ -34,6 +34,7 @@ import { tokensRequiredForChars } from "../lib/llm-budget.js";
 import { callGeminiJsonWithRetry } from "../lib/structured-consultation.js";
 import { isStagingLlmMockEnabled } from "../lib/staging-llm-mock.js";
 import { hasRenderableLlmText } from "../lib/llm-result-delivery.js";
+import { VEDIC_CHART_EDITION } from "../lib/chart-edition.js";
 import { calculateVedicAiChart } from "../lib/vedic-ai-chart.js";
 import { basisGroup, basisItem, basisStage, buildAnalysisBasisPayload } from "../lib/analysis-basis-contract.js";
 import {
@@ -300,7 +301,7 @@ function normalizeGender(value) {
 function normalizeCalendarType(value) {
   const text = clean(value, 20).toLowerCase();
   if (["solar", "gregorian", "양력"].includes(text)) return "solar";
-  if (["lunar", "음력"].includes(text)) return "lunar";
+  if (["lunar", "lunar_leap", "음력"].includes(text)) return "lunar";
   return "";
 }
 
@@ -357,6 +358,8 @@ function normalizeConsultationInput(body = {}) {
   const birthTimeUnknown = body.birthTimeUnknown === true || sourceBirth.birthTimeUnknown === true;
   const birthTime = clean(body.birthTime ?? sourceBirth.birthTime, 5);
   const calendarType = normalizeCalendarType(body.calendarType ?? sourceBirth.calendarType);
+  const isLeapMonth = calendarType === "lunar" && (body.isLeapMonth === true || sourceBirth.isLeapMonth === true
+    || clean(body.calendarType ?? sourceBirth.calendarType, 20).toLowerCase() === "lunar_leap");
   const birthPlace = normalizeBirthPlace(body, sourceBirth);
   const topic = FOCUS_AREA_LABELS[focusArea] || rawTopic || FOCUS_AREA_LABELS.overall;
   const userQuestion = clean(body.question ?? body.userQuestion ?? body.message, 1500);
@@ -384,6 +387,8 @@ function normalizeConsultationInput(body = {}) {
       birthTime: birthTimeUnknown ? "" : birthTime,
       birthTimeUnknown,
       calendarType,
+      // 윤달일 때만 싣는다. 늘 실으면 입력 해시가 바뀌어 진행 중인 상담과 지난 결제를 못 찾는다.
+      ...(isLeapMonth ? { isLeapMonth: true } : {}),
       birthPlace,
     },
     topic,
@@ -966,6 +971,11 @@ const withKoreanDignity = (items) => (Array.isArray(items) ? items.map((item) =>
 
 const DIGNITY_TONE = { exalted: "positive", "own sign": "positive", "friendly sign": "positive", debilitated: "caution", "enemy sign": "caution" };
 
+// 다샤 종료일(YYYY-MM-DD). 엔진은 endDate 에 담는다. 판 표식이 없는 저장 차트는 종료일 없이 보이던 그대로 둔다.
+function dashaEnd(chart, period) {
+  return chart?.calculationMeta?.edition >= VEDIC_CHART_EDITION ? String(period?.endDate || "").slice(0, 10) : "";
+}
+
 // 서버가 계산한 조티시 차트를 화면과 프롬프트가 함께 쓰는 근거 형태로 옮긴다.
 function buildVedicAnalysisBasis(chart) {
   const grahas = Array.isArray(chart?.grahas) ? chart.grahas : [];
@@ -995,10 +1005,10 @@ function buildVedicAnalysisBasis(chart) {
 
   const dashaItems = [
     dasha.currentMahadasha?.lord
-      ? basisItem("마하다샤", `${GRAHA_KO_MAP[dasha.currentMahadasha.lord] || dasha.currentMahadasha.lord}${dasha.currentMahadasha.end ? ` · ${String(dasha.currentMahadasha.end).slice(0, 10)}까지` : ""}`, { term: "다샤" })
+      ? basisItem("마하다샤", `${GRAHA_KO_MAP[dasha.currentMahadasha.lord] || dasha.currentMahadasha.lord}${dashaEnd(chart, dasha.currentMahadasha) ? ` · ${dashaEnd(chart, dasha.currentMahadasha)}까지` : ""}`, { term: "다샤" })
       : null,
     dasha.currentAntardasha?.lord
-      ? basisItem("안타르다샤", `${GRAHA_KO_MAP[dasha.currentAntardasha.lord] || dasha.currentAntardasha.lord}${dasha.currentAntardasha.end ? ` · ${String(dasha.currentAntardasha.end).slice(0, 10)}까지` : ""}`)
+      ? basisItem("안타르다샤", `${GRAHA_KO_MAP[dasha.currentAntardasha.lord] || dasha.currentAntardasha.lord}${dashaEnd(chart, dasha.currentAntardasha) ? ` · ${dashaEnd(chart, dasha.currentAntardasha)}까지` : ""}`)
       : null,
     chart?.rahuKetu?.rahu ? basisItem("라후", `${chart.rahuKetu.rahu.rashiKo || chart.rahuKetu.rahu.rashi || ""}${Number.isFinite(Number(chart.rahuKetu.rahu.house)) ? ` · ${chart.rahuKetu.rahu.house}바바` : ""}`.trim(), { term: "라후", tone: "caution" }) : null,
     chart?.rahuKetu?.ketu ? basisItem("케투", `${chart.rahuKetu.ketu.rashiKo || chart.rahuKetu.ketu.rashi || ""}${Number.isFinite(Number(chart.rahuKetu.ketu.house)) ? ` · ${chart.rahuKetu.ketu.house}바바` : ""}`.trim(), { term: "케투", tone: "caution" }) : null,
@@ -1043,8 +1053,8 @@ function buildSectionEvidenceLines(chart) {
   const d10Line = vargaLine(varga("d10"), ["Sun", "Saturn", "Mercury", "Jupiter"]);
   const dasha = chart?.vimshottariDasha || {};
   const dashaLine = [
-    dasha.currentMahadasha?.lord ? `마하다샤 ${GRAHA_KO_MAP[dasha.currentMahadasha.lord] || dasha.currentMahadasha.lord}${dasha.currentMahadasha.end ? ` (${String(dasha.currentMahadasha.end).slice(0, 10)}까지)` : ""}` : "",
-    dasha.currentAntardasha?.lord ? `안타르다샤 ${GRAHA_KO_MAP[dasha.currentAntardasha.lord] || dasha.currentAntardasha.lord}${dasha.currentAntardasha.end ? ` (${String(dasha.currentAntardasha.end).slice(0, 10)}까지)` : ""}` : "",
+    dasha.currentMahadasha?.lord ? `마하다샤 ${GRAHA_KO_MAP[dasha.currentMahadasha.lord] || dasha.currentMahadasha.lord}${dashaEnd(chart, dasha.currentMahadasha) ? ` (${dashaEnd(chart, dasha.currentMahadasha)}까지)` : ""}` : "",
+    dasha.currentAntardasha?.lord ? `안타르다샤 ${GRAHA_KO_MAP[dasha.currentAntardasha.lord] || dasha.currentAntardasha.lord}${dashaEnd(chart, dasha.currentAntardasha) ? ` (${dashaEnd(chart, dasha.currentAntardasha)}까지)` : ""}` : "",
   ].filter(Boolean).join(" · ");
 
   return [
@@ -1095,7 +1105,7 @@ function buildGroupPrompt(input, chart, group, repairLines = []) {
     `성별: ${input.birthInfo.gender}`,
     `생년월일: ${input.birthInfo.birthDate}`,
     `출생시간: ${input.birthInfo.birthTimeUnknown ? "모름" : input.birthInfo.birthTime}`,
-    `달력 기준: ${input.birthInfo.calendarType}`,
+    `달력 기준: ${input.birthInfo.calendarType}${input.birthInfo.isLeapMonth ? " (윤달)" : ""}`,
     `출생지: ${[input.birthInfo.birthPlace?.city, input.birthInfo.birthPlace?.country].filter(Boolean).join(", ") || "미입력"}`,
     `시간대: ${input.birthInfo.birthPlace?.timezone || "미입력"}`,
     `상담 주제: ${input.topic}`,

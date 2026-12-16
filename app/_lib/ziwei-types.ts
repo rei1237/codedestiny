@@ -62,6 +62,8 @@ export interface ZiweiUserInput {
   isLeapMonth: boolean;
   birthPlace?: string;
   timezone: string;
+  /** 출생지 경도(도). 명반 시각 보정에 쓴다. 없으면 한국은 서울, 다른 나라는 입력 시계 그대로다. */
+  longitude?: number;
 }
 
 export interface ZiweiInputWarning {

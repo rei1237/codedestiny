@@ -56,6 +56,8 @@ import {
 import { applyZiweiHanjaToStructuredText, stripEmptyParens } from "../lib/ziwei-hanja.js";
 import { buildZiweiDomainBriefLines, getZiweiPromptTemplate, resolveZiweiDomainFromFocus } from "../lib/ziwei-ai-prompt-templates.mjs";
 import { buildZiweiPersonalityContextLines } from "../lib/ziwei-personality-context.js";
+import { ZIWEI_CHART_EDITION } from "../lib/chart-edition.js";
+import { ziweiBirthPlace } from "../../lib/ziwei-birth-place.js";
 import { buildZiweiBusinessBasis, formatZiweiBusinessLines } from "../lib/ziwei-derived-signals.js";
 
 import { countPaidReportBodyChars, hasRepeatedReportPassage } from "../lib/paid-report-quality.js";
@@ -488,6 +490,8 @@ function normalizeConsultationInput(body = {}) {
   const birthTime = birthTimeUnknown ? "" : clean(body.birthTime ?? birthSource.birthTime, 5);
   const calendarType = normalizeCalendarType(body.calendarType ?? birthSource.calendarType);
   const isLeapMonth = body.isLeapMonth === true || birthSource.isLeapMonth === true;
+  // 명반 시각은 출생지로 보정한다. 🔴 출생지가 있을 때만 싣는다 — 늘 실으면 해시가 바뀌어 지난 결제와 진행 중인 상담을 못 찾는다.
+  const birthPlace = birthTimeUnknown ? null : ziweiBirthPlace(birthSource.birthPlace);
   const focusArea = normalizeFocusArea(body.focusArea, body.topic ?? body.consultationTopic);
   const topic = clean(body.topic ?? body.consultationTopic ?? FOCUS_AREA_LABELS[focusArea], 80);
   const userQuestion = clean(body.userQuestion ?? body.question ?? body.message, 1200);
@@ -516,6 +520,7 @@ function normalizeConsultationInput(body = {}) {
       birthTimeUnknown,
       calendarType,
       isLeapMonth,
+      ...(birthPlace ? { birthPlace } : {}),
     },
     topic,
     userQuestion,
@@ -1448,7 +1453,8 @@ function buildConsultationHeaderLines(input, chart, options = {}) {
     // 주제별로 주궁·삼방사정·리딩 순서·필수 확인 성요가 달라진다(worker/lib/ziwei-ai-prompt-templates.mjs).
     ...buildZiweiDomainBriefLines(domainTemplate),
     "",
-    ...buildZiweiPersonalityContextLines(chart),
+    // 옛 명반으로 시작한 상담은 시작할 때의 집계로 끝낸다(ZIWEI_CHART_EDITION).
+    ...buildZiweiPersonalityContextLines(chart, { countAliases: !(chart?.keyFeatures?.edition >= ZIWEI_CHART_EDITION) }),
   ].filter(Boolean);
 }
 
@@ -2606,7 +2612,7 @@ async function applyUsageOnce({ userId, sessionId, accessType, pricing, prepaid 
 function buildSummaryCards(chart = {}, topic = "") {
   const palaces = Array.isArray(chart.palaces) ? chart.palaces : [];
   const life = palaces.find((item) => item.name === chart.lifePalace) || palaces.find((item) => item.name === "명궁") || {};
-  const keyStars = [...new Set([
+  const keyStars = chart.keyFeatures?.edition >= ZIWEI_CHART_EDITION ? (chart.keyFeatures.keyStars || []).slice(0, 4) : [...new Set([
     ...(life.mainStars || []),
     ...palaces.flatMap((item) => item.mainStars || []),
   ])].slice(0, 4);

@@ -7,6 +7,8 @@ import {Button} from './Button';
 import {api,getTossSessionRevision} from './platform';
 import {saveReportPdf} from './media';
 import type {BirthInput} from './BirthFields';
+import {cities} from './content';
+import {ziweiBirthPlace} from '@/lib/ziwei-birth-place';
 import {useOwnedChapterDelivery} from './useOwnedChapterDelivery';
 import NativeChapterPurchase from './NativeChapterPurchase';
 
@@ -20,8 +22,9 @@ function draftFrom(key:string):Draft{
 export function ZiweiDeepOffer({birth,owner,onLogin}:{birth:BirthInput;owner:string;onLogin:()=>void}){
   const key='toss.ziwei-deep.draft.'+owner;
   const [draft,setDraft]=useState(()=>draftFrom(key));
+  const birthPlace=birth.unknown?null:ziweiBirthPlace(cities.find(c=>c.label===birth.city));
   const payload={focusArea:draft.focus,topic:copy.focusOptions[draft.focus as keyof typeof copy.focusOptions],question:draft.question.trim(),
-    birthInfo:{name:'',gender:birth.gender==='F'?'female':'male',birthDate:birth.date,birthTime:birth.unknown?'':birth.time,birthTimeUnknown:birth.unknown,calendarType:birth.calendar==='solar'?'solar':'lunar',isLeapMonth:birth.calendar==='lunar_leap'}};
+    birthInfo:{name:'',gender:birth.gender==='F'?'female':'male',birthDate:birth.date,birthTime:birth.unknown?'':birth.time,birthTimeUnknown:birth.unknown,calendarType:birth.calendar==='solar'?'solar':'lunar',isLeapMonth:birth.calendar==='lunar_leap',...(birthPlace?{birthPlace}:{})}};
   function change(value:Draft){setDraft(value);try{localStorage.setItem(key,JSON.stringify(value));}catch{/* Storage optional until checkout. */}}
   return <section className="form"><h2>{label}</h2><p>열두 궁과 사화, 대한의 흐름을 관심 분야와 함께 열다섯 장으로 읽어요.</p>
     <label>관심 분야<select value={draft.focus} onChange={e=>change({...draft,focus:e.target.value})}>{Object.entries(copy.focusOptions).map(([id,text])=><option key={id} value={id}>{text}</option>)}</select></label>

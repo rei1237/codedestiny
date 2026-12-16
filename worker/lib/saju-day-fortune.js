@@ -11,8 +11,9 @@
 //   신강 → 덜어내는 십성(식상·재성·관성)이 길, 채우는 십성(비겁·인성)이 흉
 //   신약 → 채우는 십성(인성·비겁)이 길, 덜어내는 십성(식상·재성·관성)이 흉
 //   중화 → 부족한 오행이 오면 길, 과다한 오행이 오면 흉
-// 이것이 용신을 잡는 가장 기본형(억부용신)이며, 정본이 usefulGod/unfavorableGod를 뽑을 때
-// 쓰는 축(최소 오행 보완 / 최대 오행 억제)과 같은 기준이다.
+// 길흉의 방향은 승인 엔진(natal-core)의 최종 용신을 따른다(2026-12-17): 억부 명식은 위 규칙과 같고,
+// 조후가 급하거나 한 기운을 따르는(종격) 명식은 그 오행이 길, 꺼리는 오행이 흉이다(favourOf).
+// 크기는 십성 가중치(GROUP_WEIGHT)가 정한다. 명식을 되살리지 못하면 강약만으로 읽는다.
 
 import {
   BRANCH_CLASH_PAIRS,
@@ -26,6 +27,8 @@ import { toKrBranch, toKrStem } from "./saju-snapshot-from-birth.js";
 import { DAY_TIER_LABEL } from "./sukuyo-relation-core.js";
 import { approvedSajuLabels, lifeBookPillars } from "./saju-authority-consumer.js";
 import { authorityText } from "../../lib/saju/gyeokguk-authority-copy.mjs";
+import { favouredElements } from "../../lib/saju/favoured-elements.mjs";
+import { EL_KO } from "../../lib/saju/natal-core/tables.mjs";
 
 // 십성 10종 → 5계열. 신강약 판정은 계열 단위로 움직인다.
 const TEN_GOD_GROUP = {
@@ -94,21 +97,52 @@ function extremeElements(fiveElements) {
   return { lacking: entries[0][0], excess: entries[entries.length - 1][0] };
 }
 
-// 신강/신약이면 계열 가중치, 중화면 오행 과부족으로 점수를 낸다.
-function weigh(mode, group, element, extremes) {
-  if (mode === "strong" || mode === "weak") return GROUP_WEIGHT[mode][group] || 0;
+// 반기지도 꺼리지도 않는 오행의 몫.
+const NEUTRAL_WEIGHT = 5;
+
+/**
+ * 이 명식이 반기는 오행(useful)과 꺼리는 오행(avoid). 판정은 lib/saju/favoured-elements.mjs 한 벌이고, 여기서는 한글 오행으로 옮긴다.
+ *
+ * @param {object} natal calculateLifeBookAiSaju() 결과
+ * @returns {{useful:string[], avoid:string[], lean:Record<string, number>, hourKnown:boolean}|null} 명식을 되살리지 못하면 null
+ */
+export function favourOf(natal) {
+  let favoured;
+  try {
+    const pillars = lifeBookPillars(natal);
+    const [y, m, d, h] = ["year", "month", "day", "hour"].map((position) => pillars[position] && { g: pillars[position].stem, j: pillars[position].branch });
+    favoured = favouredElements({ y, m, d, h });
+  } catch {
+    return null;
+  }
+  if (!favoured) return null;
+  const ko = (els) => els.map((el) => EL_KO[el]);
+  return {
+    useful: ko(favoured.useful), avoid: ko(favoured.avoid),
+    lean: Object.fromEntries(Object.entries(favoured.lean).map(([el, value]) => [EL_KO[el], value])), hourKnown: favoured.hourKnown,
+  };
+}
+
+// 방향은 용신(lean), 크기는 신강/신약의 계열 가중치. 용신이 없으면 계열 가중치 그대로, 중화면 오행 과부족으로 점수를 낸다.
+function weigh(mode, group, element, extremes, lean) {
+  if (mode === "strong" || mode === "weak") {
+    const weight = GROUP_WEIGHT[mode][group] || 0;
+    if (!lean) return weight;
+    const pull = lean[element] || 0;
+    return Math.abs(weight) * pull + NEUTRAL_WEIGHT * (1 - Math.abs(pull));
+  }
   if (element && element === extremes.lacking) return 18;
   if (element && element === extremes.excess) return -16;
-  return 5;
+  return NEUTRAL_WEIGHT;
 }
 
 /**
- * 지지 하나가 이 명식에 갖는 기여도(억부 기준). 십이지시 시간대 점수(today-saju-detail.js)가 쓴다.
- * 억부 규칙을 두 벌로 만들지 않으려고 여기서 내보낸다 — judgeSajuDayFortune 과 같은 weigh() 를 탄다.
+ * 지지 하나가 이 명식에 갖는 기여도. 십이지시 시간대 점수(today-saju-detail.js)가 쓴다.
+ * 용신 규칙을 두 벌로 만들지 않으려고 여기서 내보낸다 — judgeSajuDayFortune 과 같은 weigh() 를 탄다.
  *
  * @returns {{tenGod:string, group:string, element:string, weight:number}|null}
  */
-export function scoreBranchForNatal({ dayMaster, branch, strengthMode, lackingElement, excessElement }) {
+export function scoreBranchForNatal({ dayMaster, branch, strengthMode, lackingElement, excessElement, favour = null }) {
   const day = String(dayMaster || "").trim();
   const zhi = String(branch || "").trim();
   if (!STEM_ELEMENT[day] || !BRANCH_ELEMENT[zhi]) return null;
@@ -117,7 +151,7 @@ export function scoreBranchForNatal({ dayMaster, branch, strengthMode, lackingEl
   const group = TEN_GOD_GROUP[tenGod] || "비겁";
   const element = BRANCH_ELEMENT[zhi];
   const extremes = { lacking: lackingElement || "", excess: excessElement || "" };
-  return { tenGod, group, element, weight: weigh(strengthMode, group, element, extremes) };
+  return { tenGod, group, element, weight: weigh(strengthMode, group, element, extremes, favour?.lean) };
 }
 
 function tierFromScore(score) {
@@ -136,7 +170,7 @@ function tierFromScore(score) {
  *   승인 판정으로 싣는다(strengthLabel). 점수 입력(strengthMode)은 그대로다.
  * @returns {object|null} 판정 불가(일간·일진 결손)면 null
  */
-export function judgeSajuDayFortune(natal, today, { approvedStrength = false } = {}) {
+export function judgeSajuDayFortune(natal, today, { approvedStrength = false, favoured = true } = {}) {
   const dayMaster = String(natal?.dayMaster || "").trim();
   const todayStem = String(today?.stem || "").trim();
   const todayBranch = String(today?.branch || "").trim();
@@ -144,6 +178,8 @@ export function judgeSajuDayFortune(natal, today, { approvedStrength = false } =
 
   const mode = normalizeStrength(natal?.strength);
   const extremes = extremeElements(natal?.fiveElements);
+  // favoured=false 는 용신을 보지 않고 강약만으로 읽던 예전 판정이다. 영냥이 상담의 근거가 이 값을 쓴다.
+  const favour = favoured ? favourOf(natal) : null;
 
   const stemTenGod = tenGodFor(dayMaster, todayStem);
   const stemGroup = TEN_GOD_GROUP[stemTenGod] || "비겁";
@@ -162,8 +198,8 @@ export function judgeSajuDayFortune(natal, today, { approvedStrength = false } =
 
   // 천간은 그날의 표면, 지지는 바닥 — 지지 가중치를 절반으로 둔다.
   const raw = 58
-    + weigh(mode, stemGroup, stemElement, extremes)
-    + weigh(mode, branchGroup, branchElement, extremes) * 0.5
+    + weigh(mode, stemGroup, stemElement, extremes, favour?.lean)
+    + weigh(mode, branchGroup, branchElement, extremes, favour?.lean) * 0.5
     + (clashed ? -10 : 0)
     + (combined ? 6 : 0);
   const score = Math.max(12, Math.min(96, Math.round(raw)));
@@ -194,6 +230,7 @@ export function judgeSajuDayFortune(natal, today, { approvedStrength = false } =
     strengthMode: mode,
     lackingElement: extremes.lacking,
     excessElement: extremes.excess,
+    favour,
     branchClash: clashed,
     branchCombination: combined,
     tier,

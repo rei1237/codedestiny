@@ -18,7 +18,8 @@ async function sandbox(old = false) {
       if (!a.path.startsWith('.') || /swiss|sweph|ephemeris|jyotish|(?:^|\/)(db|models|routes)(?:[./]|$)/i.test(a.path)) throw Error('FORBIDDEN_IMPORT:' + a.path);
     });
     b.onLoad({ filter: /.*/, namespace: 'blocked' }, a => ({ contents: 'export function build' + ({ astrology:'Astrology',vedic:'Vedic',sukuyo:'Sukuyo' }[a.path]) + "Adapter(){throw Error('SWISS_BLOCKED')}" }));
-    if (old) b.onLoad({ filter: /guardian-fortune(?:-context|-prompt|[\\/]adapters[\\/]ziwei)\.js$/ }, a => ({ contents: execFileSync('git',['show','c7f46acf:'+a.path.replace(process.cwd(),'').replaceAll('\\','/').replace(/^\//,'')],{encoding:'utf8'}), loader:'js' }));
+    // 기준 커밋은 연애 궁을 엔진에 없는 이름(부처궁)으로 찾아 명궁을 읽었다. 그 이름만 바로잡아 나머지 문맥을 그대로 비교한다.
+    if (old) b.onLoad({ filter: /guardian-fortune(?:-context|-prompt|[\\/]adapters[\\/]ziwei)\.js$/ }, a => ({ contents: execFileSync('git',['show','c7f46acf:'+a.path.replace(process.cwd(),'').replaceAll('\\','/').replace(/^\//,'')],{encoding:'utf8'}).replaceAll('부처궁','부부궁'), loader:'js' }));
   } }] });
   const ctx = vm.createContext({ module:{exports:{}}, TextEncoder, structuredClone, console:{warn(){}}, require:name=>{assert.equal(name,'node:crypto');return {createHash}}, fetch:()=>{throw Error('NETWORK_BLOCKED')} });
   vm.runInContext(result.outputFiles[0].text,ctx,{timeout:10000});return ctx.module.exports;

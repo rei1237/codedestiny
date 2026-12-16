@@ -51,7 +51,7 @@ export default function StoredReading({ source, serviceId, value, status, record
   if (source === 'destiny-bias' && canonical.version === 'destiny-bias-record-v1' && Object.prototype.hasOwnProperty.call(canonical,'chemiReport')) {
     if (!isStoredChemiReport(canonical.chemiReport)) return <IncompleteBiasReading row={row} notice={c.formatUnavailable} noBody={c.noBody} />;
     const report = canonical.chemiReport as ChemiReport;
-    return <div data-saved-chemi className={`${biasStyles.page} space-y-6 rounded-[var(--cd-r-card)] p-4`} style={{background:'var(--dbk-cream)'}}><ChemiCoreCard report={report} themeKey={String(canonical.themeKey || '')} /><ChemiSections copy={report.copy} /><ChemiReportTabs vm={report.vm} /><ChemiEvidencePanel result={report.result} /></div>;
+    return <div data-saved-chemi className={`${biasStyles.page} space-y-6 rounded-[var(--cd-r-card)] p-4`} style={{background:'var(--dbk-cream)'}}><ChemiCoreCard report={report} themeKey={String(canonical.themeKey || '')} /><ChemiSections copy={report.copy} /><ChemiReportTabs vm={report.vm} /><ChemiEvidencePanel result={report.result} aura={{ name: report.vm.auraType, reason: report.vm.auraReason, keywords: report.vm.moodKeywords }} /></div>;
   }
   if (source === 'destiny-bias' && canonical.version === 'destiny-bias-record-v1' && isStoredBiasViewModel(vm)) {
     const snapshot = vm as DestinyBiasResultViewModel;

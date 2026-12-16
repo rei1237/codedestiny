@@ -523,7 +523,7 @@ assert.ok(
   topShare <= 0.12,
   `실사진 대역에서 단일 신분 편중: ${topRole} ${(topShare * 100).toFixed(1)}% (상한 12%).\n` +
     '  얼굴형·삼정·레인 축 중 하나가 실측 대역과 어긋나 한 칸으로 붕괴했는지 확인할 것 —\n' +
-    '  PastLifeFaceUI.js 의 plfRecenteredFeatures / plfRoleLane 을 볼 것.',
+    '  AnalysisEngine.js 의 centerFaceProportions 와 PastLifeFaceUI.js 의 plfRoleLane 을 볼 것.',
 );
 assert.ok(
   sweepRanked.length >= 30,

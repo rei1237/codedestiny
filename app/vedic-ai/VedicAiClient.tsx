@@ -68,6 +68,8 @@ type FormState = {
   birthTime: string;
   birthTimeUnknown: boolean;
   calendarType: CalendarType;
+  /** 프로필 카드가 윤달 생일일 때만 켜진다. 화면에 칸이 없으므로 생일이나 달력을 고치면 끈다. */
+  isLeapMonth: boolean;
   birthPlace: string;
   latitude: string;
   longitude: string;
@@ -2040,6 +2042,7 @@ const initialForm: FormState = {
   birthTime: "",
   birthTimeUnknown: false,
   calendarType: "solar",
+  isLeapMonth: false,
   birthPlace: PLACE_PRESETS[0].label,
   latitude: PLACE_PRESETS[0].latitude,
   longitude: PLACE_PRESETS[0].longitude,
@@ -2064,6 +2067,7 @@ function applyProfileSeedToForm(form: FormState, profile: AiPrefillSeed): FormSt
         ? ""
         : profile.birthTime ?? form.birthTime,
     calendarType: profile.calendarType || form.calendarType,
+    isLeapMonth: profile.isLeapMonth === true,
     birthPlace: birthplace || (profile.region ?? form.birthPlace),
     latitude: profile.latitude ?? form.latitude,
     longitude: profile.longitude ?? form.longitude,
@@ -2305,6 +2309,7 @@ function buildPayload(form: FormState, requestId: string, locale = detectLocale(
     birthTime: form.birthTimeUnknown ? "" : form.birthTime,
     birthTimeUnknown: form.birthTimeUnknown,
     calendarType: form.calendarType,
+    ...(form.calendarType === "lunar" && form.isLeapMonth ? { isLeapMonth: true } : {}),
     birthPlace: form.birthPlace.trim(),
     latitude: optionalNumber(form.latitude),
     longitude: optionalNumber(form.longitude),
@@ -3603,11 +3608,11 @@ export default function VedicAiClient({paymentSurface="web", ProfilePicker, Toss
             </label>
             <label>
               <span><CalendarDays size={15} /> {copy.birthDateLabel}</span>
-              <input {...birthDateTextInputProps(form.birthDate, (nextBirthDate) => updateForm({ birthDate: nextBirthDate }))} disabled={busy} />
+              <input {...birthDateTextInputProps(form.birthDate, (nextBirthDate) => updateForm({ birthDate: nextBirthDate, isLeapMonth: false }))} disabled={busy} />
             </label>
             <label>
               <span>{copy.calendarLabel}</span>
-              <select value={form.calendarType} onChange={(event) => updateForm({ calendarType: event.target.value as CalendarType })} disabled={busy}>
+              <select value={form.calendarType} onChange={(event) => updateForm({ calendarType: event.target.value as CalendarType, isLeapMonth: false })} disabled={busy}>
                 <option value="solar">{copy.calendarSolar}</option>
                 <option value="lunar">{copy.calendarLunar}</option>
               </select>

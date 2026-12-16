@@ -4,6 +4,7 @@ import { calculateLifeBookAiSaju } from "./life-book-ai-saju.js";
 import { overlayApprovedLifeBookChart } from "./saju-authority-consumer.js";
 import { getSukuyoByIndex, relationFromForwardDistance } from "./sukuyo-premium.js";
 import { calculateSukuyoForMoment } from "./sukuyo-astronomy.js";
+import { solarBirthDate } from "./birth-solar-date.js";
 import { getSwissVedicPlanets, getSwissWesternChart } from "./swiss-ephemeris.js";
 import { buildVimshottariDasha } from "./vedic-derived-calculations.js";
 import { buildVedicLocalChartJson } from "./vedic-premium-generator.js";
@@ -172,14 +173,16 @@ function normalizeTimezoneOffset(timezone) {
 }
 
 function buildAstroBirthInput(birthInfo = {}) {
-  const birthDate = parseBirthDate(birthInfo.birthDate);
+  // 서양·베다 천체력은 양력 날짜로 계산한다. 음력 생일을 그대로 넣으면 다른 날의 하늘을 읽는다.
+  const solarDate = solarBirthDate(birthInfo);
+  const birthDate = parseBirthDate(solarDate);
   const birthTime = parseBirthTime(birthInfo.birthTime);
   const birthPlace = asObject(birthInfo.birthPlace);
   const timezoneOffsetHours = normalizeTimezoneOffset(birthPlace.timezone);
   return normalizeAstroPremiumBirthInput({
     name: birthInfo.name,
     gender: birthInfo.gender,
-    birthDate: birthInfo.birthDate,
+    birthDate: solarDate,
     // 시간 미상이어도 정오 기준으로 행성 사인·어스펙트는 계산한다(앵글은 뒤에서 제거).
     birthTime: birthTime.valid ? birthInfo.birthTime : "12:00",
     birthYear: birthDate?.year,
@@ -187,7 +190,7 @@ function buildAstroBirthInput(birthInfo = {}) {
     birthDay: birthDate?.day,
     birthHour: birthTime.valid ? birthTime.hour : 12,
     birthMinute: birthTime.valid ? birthTime.minute : 0,
-    calendarType: birthInfo.calendarType,
+    calendarType: "solar",
     birthPlace: [birthPlace.city, birthPlace.country].filter(Boolean).join(", "),
     latitude: birthPlace.latitude,
     longitude: birthPlace.longitude,

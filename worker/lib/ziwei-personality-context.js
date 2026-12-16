@@ -23,10 +23,11 @@ function palaceStars(palace) {
 }
 
 // 명궁·신궁·삼방사정·사화가 앉은 궁, 이 네 자리 중 둘 이상에서 같은 태그가 나오면 "반복 신호"로 본다.
+// 명궁이 곧 신궁이거나 삼방사정 궁에 사화가 앉은 때처럼 이름만 다른 같은 궁은 한 번만 센다.
 // chart 는 calculateZiweiAiChart() 원본 형태(bodyPalace, sanFangSiZheng.byPalace)뿐 아니라
 // worker/routes/neo-operation-room.js 의 summarizeZiwei() 가 재구성한 형태(shenGong,
 // sanFangSiZheng.lifePalace)도 들어올 수 있어 두 키 이름을 모두 받는다.
-function collectRepeatedTraitSignals(chart) {
+function collectRepeatedTraitSignals(chart, countAliases) {
   const palaces = Array.isArray(chart?.palaces) ? chart.palaces : [];
   if (!palaces.length) return [];
   const byName = new Map(palaces.map((palace) => [palace.name, palace]));
@@ -44,9 +45,13 @@ function collectRepeatedTraitSignals(chart) {
     ...triadNames.filter((name) => name !== "명궁").map((name) => ({ label: `삼방사정(${name})`, palace: byName.get(name) })),
     ...sihuaPalaces.map((palace) => ({ label: `사화궁(${palace.name})`, palace })),
   ].filter((item) => item.palace);
+  const counted = countAliases ? loci : [...new Set(loci.map((item) => item.palace))].map((palace) => ({
+    palace,
+    label: palace === lifePalace && palace === bodyPalace ? "명궁(신궁 겸함)" : loci.find((item) => item.palace === palace).label,
+  }));
 
   const tagLoci = new Map();
-  for (const { label, palace } of loci) {
+  for (const { label, palace } of counted) {
     for (const star of palaceStars(palace)) {
       for (const tag of TRAIT_TAGS[star] || []) {
         if (!tagLoci.has(tag)) tagLoci.set(tag, new Set());
@@ -60,8 +65,12 @@ function collectRepeatedTraitSignals(chart) {
     .map(([tag, labels]) => `- ${tag}: ${[...labels].join(", ")}에서 반복 확인됨`);
 }
 
-export function buildZiweiPersonalityContextLines(chart) {
-  const repeatedSignals = collectRepeatedTraitSignals(chart);
+/**
+ * @param {object} chart
+ * @param {{ countAliases?: boolean }} [options] countAliases: 옛 명반으로 시작한 상담만 켠다. 이름이 다르면 같은 궁도 따로 세던 예전 집계다.
+ */
+export function buildZiweiPersonalityContextLines(chart, { countAliases = false } = {}) {
+  const repeatedSignals = collectRepeatedTraitSignals(chart, countAliases);
 
   return [
     "[핵심 성향 Context — 다른 어떤 해석보다 먼저 종합할 것]",

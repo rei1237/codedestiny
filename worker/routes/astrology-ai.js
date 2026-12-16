@@ -693,6 +693,20 @@ function positionFromNode(node, houseOverride) {
   };
 }
 
+// 태어난 시각을 모를 때 그날 안에서 정해지지 않는 값을 뺀 행성 자리. 하우스는 없고, 그날 별자리를 옮긴 행성은 두 별자리를 함께 적는다.
+// 달은 하루에 12도 넘게 움직이므로 별자리가 그대로여도 도수를 적지 않는다.
+function positionWithoutBirthTime(name, noon, start, end) {
+  const { house: _house, ...position } = positionFromNode(noon) || {};
+  if (!position.sign) return position;
+  const [first, last] = [start, end].map((node) => positionFromNode(node));
+  if (name === "Moon" && !(first?.sign && last?.sign)) return {};
+  const moved = Boolean(first?.sign && last?.sign && first.sign !== last.sign);
+  if (!moved && name !== "Moon") return position;
+  return moved
+    ? { sign: `${first.sign}/${last.sign}`, signKo: `${first.signKo}에서 ${last.signKo}로 건너가는 날` }
+    : { sign: position.sign, signKo: position.signKo };
+}
+
 function aspectBetween(a, b) {
   const one = Number(a);
   const two = Number(b);
@@ -779,16 +793,26 @@ async function calculateAstrologyChart(env, normalized, requestUrl, options = {}
   });
   const birthTimeUnknown = input.birthInfo.birthTimeUnknown === true;
   const rawPlanets = natalRaw.planets || {};
+  // 시각을 모르면 정오 차트를 쓰되, 그날 0시와 23시 59분을 함께 계산해 하루 안에 정해지는 값만 남긴다.
+  const [dayStart, dayEnd] = birthTimeUnknown ? await Promise.all([[0, 0], [23, 59]].map(([hour, minute]) => getSwissWesternChart(env, { ...input.calculationInput, hour, minute }, {
+    premium: true, strictSwiss: true, allowFallback: false, requestUrl,
+  }).catch(() => null))) : [];
+  const natalPosition = (name) => (birthTimeUnknown ? positionWithoutBirthTime(name, rawPlanets[name], dayStart?.planets?.[name], dayEnd?.planets?.[name]) : positionFromNode(rawPlanets[name]));
+  const nodePosition = (node) => {
+    const position = positionFromNode(node);
+    if (position && birthTimeUnknown) delete position.house;
+    return position;
+  };
   const planets = MAJOR_PLANETS.map((name) => ({
     name,
     label: PLANET_LABELS[name] || name,
-    ...positionFromNode(rawPlanets[name]),
+    ...natalPosition(name),
     retrograde: rawPlanets[name]?.retrograde === true,
     aspects: [],
   })).filter((planet) => planet.sign);
   const nodes = {
-    northNode: positionFromNode(natalRaw.northNode),
-    southNode: positionFromNode(natalRaw.southNode),
+    northNode: nodePosition(natalRaw.northNode),
+    southNode: nodePosition(natalRaw.southNode),
   };
   if (nodes.northNode) planets.push({ name: "North Node", label: "북노드", ...nodes.northNode, retrograde: null, aspects: [] });
   if (nodes.southNode) planets.push({ name: "South Node", label: "남노드", ...nodes.southNode, retrograde: null, aspects: [] });
@@ -798,7 +822,7 @@ async function calculateAstrologyChart(env, normalized, requestUrl, options = {}
     aspect: clean(aspect.type || aspect.aspect),
     planetB: clean(aspect.p2 || aspect.planetB),
     orb: numberOrNull(aspect.orb),
-  })).filter((aspect) => aspect.planetA && aspect.planetB && aspect.aspect);
+  })).filter((aspect) => aspect.planetA && aspect.planetB && aspect.aspect && !(birthTimeUnknown && [aspect.planetA, aspect.planetB].includes("Moon")));
   planets.forEach((planet) => {
     planet.aspects = majorAspects
       .filter((aspect) => aspect.planetA === planet.name || aspect.planetB === planet.name)
@@ -848,7 +872,7 @@ async function calculateAstrologyChart(env, normalized, requestUrl, options = {}
       const transitPlanets = MAJOR_PLANETS.map((name) => ({
         name,
         label: PLANET_LABELS[name] || name,
-        ...positionFromNode(transitRaw.planets?.[name]),
+        ...nodePosition(transitRaw.planets?.[name]),
         retrograde: transitRaw.planets?.[name]?.retrograde === true,
       })).filter((planet) => planet.sign);
       const transitAspects = [];
@@ -945,11 +969,11 @@ function buildSystemPrompt() {
     "트랜짓은 현재 시기의 분위기와 선택의 타이밍으로 해석하되, 절대적 사건 예언처럼 말하지 않습니다.",
     "불안감을 조장하지 않고, 건강 문제는 진단처럼 말하지 않으며, 재물운은 투자 확정 조언처럼 말하지 않습니다.",
     "사용자가 선택한 상담 주제와 자유 질문을 가장 깊게 다룹니다.",
-    "출생시간을 모르는 경우 Ascendant, MC, House를 강하게 단정하지 말고 행성의 별자리와 주요 각도 중심으로 말합니다.",
+    "출생시간을 모르는 경우 Ascendant, MC, House를 말하지 않고 태양과 행성의 별자리, 주요 각도로 같은 자리를 채웁니다. 달이 두 별자리에 걸친 날이면 한쪽으로 단정하지 않습니다.",
     "계산 데이터 안에 없는 각도, 하우스, 트랜짓, 행성 배치를 새로 지어내지 않습니다.",
     "상담문은 질문에 대한 직접 답변, 차트 핵심 근거, 삶에서 드러나는 장면, 선택 기준, 실천 조언, 마무리 메시지의 흐름을 자연스럽게 담습니다.",
     "태양·달·상승궁, 개인 행성, 사회 행성, 세대 행성, 원소와 모드, 주요 각도, 하우스, 현재 트랜짓은 데이터가 있는 범위에서만 사용합니다.",
-    "출생시간 미상이라면 상승궁과 하우스 앞에 반드시 제한적 해석임을 부드럽게 밝힙니다.",
+    "출생시간 미상이라는 해명은 본문에 되풀이하지 않습니다.",
     `첫 상담 답변은 전체 본문 기준 공백 제외 ${ASTROLOGY_AI_MIN_RESULT_CHARS.toLocaleString("ko-KR")}자 이상 ${ASTROLOGY_AI_MAX_RESULT_CHARS.toLocaleString("ko-KR")}자 이하로 완성합니다.`,
     "본문이 길어질 때는 같은 문장을 늘리지 말고, 점성술 상담가가 실제로 살피는 별도 흐름을 새롭게 열어 깊이를 더합니다.",
     "각 흐름은 짧은 운세가 아니라 사용자의 질문에 직접 닿는 상담 문장으로 충분히 펼칩니다.",
@@ -990,7 +1014,7 @@ const ASTROLOGY_SECTIONS = Object.freeze([
     hardMaxChars: 6000,
     reasoningKeys: ["structure_core"],
     expertParts: ["core_identity"],
-    guide: "사용자의 현재 질문에 첫 문단에서 바로 답한 뒤, 태양·달·상승궁이 만드는 중심축과 그 축이 삶에서 반복시키는 장면을 풀어 주세요. 출생시간 미상이면 상승궁과 하우스는 확정하지 말고 제한적 해석임을 밝히세요.",
+    guide: "사용자의 현재 질문에 첫 문단에서 바로 답한 뒤, 태양·달·상승궁이 만드는 중심축과 그 축이 삶에서 반복시키는 장면을 풀어 주세요. 출생시간 미상이면 상승궁 대신 태양·달과 가장 가까운 각을 이루는 행성으로 중심축을 풀어 주세요.",
   },
   {
     key: "personal_growth",

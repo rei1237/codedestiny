@@ -224,7 +224,7 @@ export default function SignFortuneView({ vm: sourceVm, locale = "ko" }: { vm: S
               scoreLabel={`총운 ${score.overall}/10`}
               summary={dailyText(entry.sections.overall.kr)}
               lucky={{ colorKr: entry.lucky.color_kr, swatch: swatchFor(entry.lucky.color_kr), number: entry.lucky.number }}
-              practice={practiceFor({ dateKey: vm.dateKey, key: profile.id, system: "zodiac" })}
+              practice={practiceFor({ dateKey: vm.dateKey, key: profile.id })}
               say={{ ...yeoniScrollSay({ dateKey: vm.dateKey, key: profile.id, tomorrow: period === "tomorrow", score: score.overall }), mood: moodForScore(score.overall) }}
             />
             <ScrollActions

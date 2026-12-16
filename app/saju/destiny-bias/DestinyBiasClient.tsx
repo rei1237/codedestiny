@@ -761,7 +761,7 @@ export default function DestinyBiasClient() {
             />
             <ChemiSections copy={outcome.copy} />
             <ChemiReportTabs vm={outcome.report.vm} onOpen={(tab) => trackClick("destiny_bias_report_tab", { tab })} />
-            <ChemiEvidencePanel result={outcome.result} />
+            <ChemiEvidencePanel result={outcome.result} aura={{ name: outcome.report.vm.auraType, reason: outcome.report.vm.auraReason, keywords: outcome.report.vm.moodKeywords }} />
             <MemberSwitcher current={outcome.partner} onSwitch={handleSwitch} />
             <TypeCollection collected={collected} currentTypeId={outcome.result.chemiTypeId} />
             <RecentResults items={recentResults.filter((r) => r.partner.id !== outcome.partner.id)} onReplay={handleReplay} />

@@ -85,7 +85,43 @@ describe("today-saju-detail", () => {
     }
   });
 
-  test("시간대는 십이지시를 억부로 점수화해 좋은 때 2·주의 때 1을 낸다", () => {
+  test("보완할 기운은 승인 엔진의 용신에서 나오고, 꺼리는 오행을 권하지 않는다", () => {
+    const { analyzeNatalCore } = require("../../lib/saju/natal-core/index.mjs");
+    const { possibleHourPillars } = require("../../lib/saju/natal-core/relations.mjs");
+    const { EL_KO } = require("../../lib/saju/natal-core/tables.mjs");
+    const { lifeBookPillars } = require("../../worker/lib/saju-authority-consumer.js");
+    const two = (value) => String(value).padStart(2, "0");
+    const cell = (row) => ({ g: row.stem, j: row.branch });
+    const seen = new Set();
+    for (let i = 0; i < 240; i += 1) {
+      const birthTimeUnknown = i % 3 === 2;
+      const chart = calculateLifeBookAiSaju({
+        ...NATAL,
+        birthDate: `${1950 + ((i * 7) % 60)}-${two(1 + ((i * 5) % 12))}-${two(1 + ((i * 11) % 28))}`,
+        birthTime: birthTimeUnknown ? "" : `${two((i * 13) % 24)}:30`,
+        birthTimeUnknown,
+      });
+      const pillars = lifeBookPillars(chart);
+      const hours = birthTimeUnknown ? possibleHourPillars(pillars.day.stem) : [cell(pillars.hour)];
+      const finals = hours.map((h) => analyzeNatalCore({ y: cell(pillars.year), m: cell(pillars.month), d: cell(pillars.day), h }).yongsinMethods.final);
+      const today = { stem: "甲乙丙丁戊己庚辛壬癸"[i % 10], branch: "子丑寅卯辰巳午未申酉戌亥"[i % 12] };
+      const row = buildTodaySajuDetail({ verdict: judgeSajuDayFortune(chart, today), natal: chart });
+      const item = sectionByKey(row.sections, "remedy").items.find(({ label }) => label === "보완할 기운");
+      if (!row.remedy) {
+        // 열두 시주에서 반기는 쪽과 꺼리는 쪽이 똑같이 갈리면 아무 오행도 권하지 않는다.
+        expect([birthTimeUnknown, item]).toEqual([true, undefined]);
+        continue;
+      }
+      expect(item.value).toBe(`${row.remedy.element} 기운`);
+      const share = (key) => finals.filter((final) => final[key].some((el) => EL_KO[el] === row.remedy.element)).length / finals.length;
+      expect(share("useful")).toBeGreaterThan(share("avoid"));
+      if (!birthTimeUnknown) expect([share("useful"), share("avoid")]).toEqual([1, 0]);
+      seen.add(row.remedy.element);
+    }
+    expect([...seen].sort()).toEqual(["금", "목", "수", "토", "화"]);
+  });
+
+  test("시간대는 십이지시를 용신으로 점수화해 좋은 때 2·주의 때 1을 낸다", () => {
     const items = sectionByKey(detail.sections, "hours").items;
     expect(items).toHaveLength(2);
     expect(items[0].value.split(" · ")).toHaveLength(2);

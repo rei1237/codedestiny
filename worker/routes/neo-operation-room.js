@@ -808,6 +808,7 @@ function summarizeZiwei(chart) {
     fourTransformations: compactObject(fourTransformations, 4),
     keyStars: safeArray(chart?.keyFeatures?.keyStars).slice(0, 8),
     strongestPalaces: safeArray(chart?.keyFeatures?.strongestPalaces).slice(0, 3),
+    chartEdition: chart?.keyFeatures?.edition || 1,
     sanFangSiZheng: compactObject({
       core: chart?.sanFangSiZheng?.core,
       lifePalace: lifePalaceName ? asObject(chart?.sanFangSiZheng?.byPalace)[lifePalaceName] : undefined,

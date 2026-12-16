@@ -55,6 +55,7 @@ export interface ZiweiDeepBirthInput {
   birthTimeUnknown: boolean;
   calendarType: "solar" | "lunar";
   isLeapMonth: boolean;
+  birthPlace?: { timezone: string; longitude?: number } | null;
 }
 
 interface ReportChapter { id: string; title: string; body: string; chars: number; ok?: boolean }
@@ -237,6 +238,7 @@ export default function ZiweiDeepPdfPanel({ birth, disabled = false }: Props) {
       birthTimeUnknown: birth.birthTimeUnknown,
       calendarType: birth.calendarType,
       isLeapMonth: birth.calendarType === "lunar" ? birth.isLeapMonth : false,
+      ...(birth.birthPlace && !birth.birthTimeUnknown ? { birthPlace: birth.birthPlace } : {}),
     },
   }), [birth, focusArea, locale, topic, question]);
 

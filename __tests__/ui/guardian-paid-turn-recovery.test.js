@@ -32,4 +32,12 @@ test('redirect ticket carries the pre-question turns so the resumed body equals 
  posts.length=0;context.readPendingTurn=()=>({body:{...inPage,category:'saju'},completed:false});
  await send();assert.equal(gates.length,2);
  assert.equal(posts[0].category,'saju');assert.equal(posts[0].requestId,inPage.requestId);
+ // 점성 상담의 출생지는 등록한 입력·결제 본문·복귀 본문에 같은 값으로 실린다. 비우면 아무 도시도 보내지 않는다.
+ const birthPlace={city:'대한민국 · 부산',country:'대한민국',latitude:35.1796,longitude:129.0756,timezone:'Asia/Seoul'},registered=[];
+ context.readPendingTurn=()=>null;context.activeCategory='astrology';context.registerPaidNarrativeIntent=async(_key,body)=>{registered.push(JSON.parse(JSON.stringify(body)));return {alreadyPaid:false};};
+ posts.length=0;await send();assert.equal('birthPlace' in posts[0],false);
+ context.birth={...context.birth,birthPlace};posts.length=0;gates.length=0;messagesRef.current=[];
+ await send();assert.deepEqual(posts[0].birthPlace,birthPlace);assert.deepEqual(registered[1],posts[0]);const placed=posts[0];
+ posts.length=0;assert.equal(await runner(entry.sanitizePaidResumeDescriptor?.(gates[0])?.args??JSON.parse(JSON.stringify(gates[0])).args,{requestId:'paid-turn-1'}),true);assert.deepEqual(posts[0],placed);
+ posts.length=0;context.activeCategory='saju';await send();assert.equal('birthPlace' in posts[0],false);
  dom.window.close();});

@@ -15,8 +15,11 @@ export function readRecentTurns(value: unknown): RecentTurn[] | undefined {
 
 export function guardianTurnBody(requestId: string, concern: string, context: {
   birthDate: string; birthTime: string; calendarType: string; gender: string; category: string; topic: string; mode: string;
+  birthPlace?: { city: string; country?: string; latitude: number; longitude: number; timezone: string };
 }, locale: string, recentTurns: RecentTurn[]) {
   return { requestId, birthDate: context.birthDate, ...(context.birthTime ? { birthTime: context.birthTime } : {}),
+    // 출생지는 점성 상담에만 쓴다. 다른 체계로 묻는 질문에는 싣지 않는다.
+    ...(context.category === 'astrology' && context.birthPlace ? { birthPlace: context.birthPlace } : {}),
     calendarType: context.calendarType, gender: context.gender, category: context.category, topic: context.topic,
     mode: context.mode === 'neo' ? 'neo' : 'yeoni', locale, ...(concern ? { concern } : {}), ...(recentTurns.length ? { recentTurns } : {}) };
 }
