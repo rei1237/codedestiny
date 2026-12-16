@@ -36,6 +36,11 @@ export const TRAIT_PLACES = Object.freeze({
   love: ['사랑을 할 때는', '사랑을 할 때는 이런 얼굴이 돼요.'],
   press: ['마음이 눌릴 때는', '마음이 눌릴 때는 이런 모습이 올라와요.'],
   path: ['삶의 방향을 정할 때는', '삶의 방향을 정할 때는 이런 힘이 움직여요.'],
+  // 타로: 타고난 성격이 아니라 지금의 태도라서, 자리도 지금을 가리킨다.
+  now: ['겉으로는', ''],
+  spread: ['요즘 흐름을 보면', '요즘 흐름을 넓게 보면 이런 기운이 함께 있어요.'],
+  role: ['사람들 사이에서는', '요즘 사람들 사이에서는 이런 자리를 맡고 있어요.'],
+  mood: ['속을 들여다보면', '속을 한 겹 더 들여다보면 이런 흐름이 있어요.'],
 });
 
 const arr = (value) => (Array.isArray(value) ? value : [value]).map((v) => String(v ?? '').trim()).filter(Boolean);
@@ -68,6 +73,13 @@ export function traitFact(input) {
     : { ...(input.topics || {}) };
   for (const topic of Object.keys(topics)) if (!TRAIT_TOPICS.includes(topic)) throw new Error(`INVALID_TRAIT_TOPIC:${topic}`);
   return { key, layer, label, evidence, ...steps, root: arr(input.root), topics, weight, axes: parseAxes(axes), place, family: family.split(/\s+/).filter(Boolean) };
+}
+
+/** 원고 한 칸 [쉬운 이름, 자리, 무리, 방향 꼬리표, 주제, 장면, 오해, 속마음, 장점, 약점, 도움]을 사실로. 칸이 없으면 null. */
+export function fromPlaceCell(key, layer, weight, evidence, cell) {
+  if (!cell) return null;
+  const [label, place, family, axes, topics, scene, misread, need, strength, weakness, help] = cell;
+  return traitFact({ key, layer, weight, evidence, label, place, family, axes, topics, scene, misread, need, strength, weakness, help });
 }
 
 const sign = (n) => (n > 0 ? '+' : '-');
@@ -111,6 +123,7 @@ export function assembleTraitProfile({ system, kbVersion, candidates = [], timeU
  */
 export function leadFacts(profile) {
   if (!profile) return [];
+  if (profile.lead) return profile.lead;
   const rest = profile.facts.slice(1);
   return [profile.headline, rest.find((fact) => fact.place === 'close') || rest[0]].filter(Boolean);
 }
@@ -140,7 +153,8 @@ export function assignTraitFacts(profile, chapters = []) {
     const take = (fact) => { used.add(fact.key); return { ...row, role: 'fact', facts: [fact] }; };
     if (matched) return take(matched);
     const line = profile.headline.topics[topic];
-    if (line && !usedTopics.has(topic)) { usedTopics.add(topic); return { ...row, role: 'topic', topicLine: line }; }
+    // 주제 문장이 따로 없어 장면을 주제로 쓴 사실은, 첫 장에서 이미 말한 장면을 되풀이하지 않는다.
+    if (line && !usedTopics.has(topic) && line.line !== profile.headline.scene[0]) { usedTopics.add(topic); return { ...row, role: 'topic', topicLine: line }; }
     const near = free.find((fact) => fact.topics[topic]) || free[0];
     return near ? take(near) : row;
   });
@@ -186,7 +200,7 @@ export function traitSpeech(sentence, speech = 'haeyo') {
 
 // 오해 문장에 보는 사람이 빠져 있으면 채운다("힘든 일을 좋아하는 줄 알아요" → "다들 힘든 일을…"). 원고는 프롬프트 줄에서 "남들이 오해하는 점" 아래 놓이므로 주어를 적지 않아도 된다.
 const SEEN_BY = /다들|남들|사람들|주변|주위|곁에서|누가|누군가|상대|친구|가족|오해받/u;
-const SEERS = ['다들', '주변에서는', '사람들은', '남들은', '곁에서 보면', '옆에서는'];
+const SEERS = ['다들', '주변에서는', '사람들은', '남들은', '곁에서는', '옆에서는'];
 // 한 사람의 글에서 같은 이음말이 두 번 나오지 않게 돌려 쓴다. 결과 하나를 만드는 동안 같은 used(Set)를 넘긴다.
 // 장점 표지는 대표 성향만 "장점이에요"로 말하고, 뒤의 성향은 뜻이 같은 다른 말로 짚는다. 시작하는 말은 문장 길이와 체계로 정해, 사람마다 상품마다 같은 순서로 나오지 않게 한다.
 const INNER = ['사실은', '실은', '알고 보면'];
@@ -216,10 +230,13 @@ const inner = (fact, used) => fact.need.map((line, index) => {
   if (index || !fact.misread.length || /^(?:속|실은|사실|그런데|하지만|정작|정말|바라는|그 밑|마음속|머릿속|이미|안에서)/u.test(line) || /(?:거예요|때문이에요|그래요|뿐이에요|아니에요|몰라요)\.$/u.test(line)) return vary(used, INNER, vary(used, BUTS, line));
   return INNER.every((item) => used.has(item)) ? line : `${pick(used, INNER)} ${line}`;
 });
+// 타로는 "지금의 태도"라서 타고났다는 말이나 오래 보아야 아는 말을 쓰지 않는다.
+const NOW_MERITS = MERITS.slice(0, 4);
 const merit = (fact, used, head, system) => fact.strength.map((line) => {
   if (!line.endsWith(' 장점이에요.')) return line;
   if (head && !used.has('장점이에요')) { used.add('장점이에요'); return line; }
-  return line.replace(/(?:가장 큰 )?장점이에요\.$/u, `${pick(used, MERITS, line.length + system.length * 2)}.`);
+  if (line.endsWith('지금의 장점이에요.')) return line.replace(/지금의 장점이에요\.$/u, `지금 ${pick(used, NOW_MERITS, line.length)}.`);
+  return line.replace(/(?:가장 큰 )?장점이에요\.$/u, `${pick(used, line.includes('재주') ? MERITS.filter((word) => !word.includes('재주')) : MERITS, line.length + system.length * 2)}.`);
 });
 // 약점은 장점 바로 뒤에 오므로 이음말이 없어도 이어진다.
 const flaw = (fact, used) => fact.weakness.map((line) => vary(used, BUTS, line));
@@ -240,16 +257,18 @@ export function traitCustomerParagraphs(profile, { facts, speech = 'haeyo', comp
   if (!profile) return [];
   const [first, second] = facts || leadFacts(profile);
   if (!first) return [];
+  // 교차 일치 프로필(cross-agreement.js)만 여는 말과 두 얼굴을 잇는 말을 갖는다.
+  const opening = first.key === profile.headline.key ? profile.opening || [] : (compact && profile.tensions.find((row) => row.bridge && row.b === first.key)?.synthesis) || [];
   const say = (list) => list.map((sentence) => traitSpeech(sentence, speech)).join(' ');
   const open = (fact) => [...fact.scene.map((line) => vary(used, BUTS, line)), ...fact.misread.map((line) => seen(line, used)), ...inner(fact, used), ...fact.root];
   const balance = (fact) => [...merit(fact, used, fact.key === profile.headline.key, profile.system), ...flaw(fact, used), ...fact.help];
-  const one = open(first);
+  const one = [...arr(opening), ...open(first)];
   if (compact) return [say([...one, ...balance(first)])];
   const out = [say(one), say(balance(first))];
   if (second) {
     const tension = tensionOf(profile, first, second);
-    const opening = tension ? sentencesOf([tension.synthesis])[0] : PLACED.test(second.scene[0]) ? '' : TRAIT_PLACES[second.place][1];
-    out.push(say([opening, ...open(second), ...balance(second)].filter(Boolean)));
+    const link = tension ? sentencesOf([tension.synthesis])[0] : PLACED.test(second.scene[0]) ? '' : TRAIT_PLACES[second.place][1];
+    out.push(say([link, ...open(second), ...balance(second)].filter(Boolean)));
   }
   return out;
 }
