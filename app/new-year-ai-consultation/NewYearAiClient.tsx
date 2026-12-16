@@ -1222,6 +1222,7 @@ const NYAI_SEASON_CSS = `
 }
 
 .nyai-month-head span {
+  word-break: keep-all;
   font-size: 12px;
   color: var(--nyai-text-dim);
 }
@@ -1277,7 +1278,8 @@ const NYAI_SEASON_CSS = `
   border-color: var(--nyai-accent, #c9a227);
   background: var(--nyai-accent-soft, color-mix(in srgb, var(--cd-neo-moon-gold) 16%, transparent));
 }
-.nyai-month-cell--opportunity small { color: var(--nyai-accent, #c9a227); }
+/* 세운 오행색을 밝은 잉크에 섞는다. 화(火) 원색은 이 칸 위에서 4.1:1이었다. */
+.nyai-month-cell--opportunity small { color: color-mix(in srgb, var(--nyai-accent, #c9a227) 65%, var(--cd-neo-moon-ink)); }
 
 .nyai-month-cell--caution {
   border-color: rgba(224, 138, 138, 0.5);
@@ -1363,7 +1365,7 @@ const NYAI_SEASON_CSS = `
   padding: 1px 7px;
   border-radius: 999px;
 }
-.nyai-domain-level--strong { color: var(--nyai-accent, #c9a227); background: var(--nyai-accent-soft, color-mix(in srgb, var(--cd-neo-moon-gold) 16%, transparent)); }
+.nyai-domain-level--strong { color: color-mix(in srgb, var(--nyai-accent, #c9a227) 65%, var(--cd-neo-moon-ink)); background: var(--nyai-accent-soft, color-mix(in srgb, var(--cd-neo-moon-gold) 16%, transparent)); }
 .nyai-domain-level--mid { color: var(--nyai-text); background: color-mix(in srgb, var(--cd-neo-moon-ink) 10%, transparent); }
 .nyai-domain-level--weak { color: var(--nyai-text-dim); background: color-mix(in srgb, var(--cd-neo-moon-lavender) 10%, transparent); }
 
@@ -3351,11 +3353,6 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           padding: 0 12px;
         }
 
-        /* 두 칸 배치에서는 안쪽 폭이 88px 이하라 날짜 열 글자(91px)가 잘린다. 생년월일만 한 줄을 다 쓴다. */
-        @media (max-width: 480px) {
-          .nyai-grid > label:has(> [data-cd-birth-date]) { grid-column: 1 / -1; }
-        }
-
         .nyai-form select option {
           color: #141922;
         }
@@ -3453,7 +3450,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           width: 22px;
           height: 22px;
           border-radius: 50%;
-          background: radial-gradient(circle at 32% 24%, var(--cd-neo-moon-champagne), var(--nyai-gold) 58%, color-mix(in srgb, var(--cd-neo-moon-gold) 60%, var(--cd-neo-moon-paper));
+          background: radial-gradient(circle at 32% 24%, var(--cd-neo-moon-champagne), var(--nyai-gold) 58%, color-mix(in srgb, var(--cd-neo-moon-gold) 60%, var(--cd-neo-moon-paper)));
           color: var(--cd-neo-moon-paper);
           font-family: var(--nyai-serif);
           font-size: 12px;
