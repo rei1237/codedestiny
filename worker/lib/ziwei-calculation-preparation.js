@@ -26,6 +26,12 @@ async function storedRead(model, id) {
   catch { throw failure("CALCULATION_PREPARATION_UNAVAILABLE"); }
 }
 
+/** 같은 요청의 계산 준비가 이미 있는지. 결제 전 생시 규칙이 이미 시작한 요청을 막지 않게 한다. 읽기만 한다. */
+export async function ziweiPreparationExists(model, userId, requestId) {
+  if (!userId || !requestId) return false;
+  return Boolean(await model.findById(hash([FEATURE, userId, requestId])).lean());
+}
+
 /** Server-owned, insert-only selection. No payment, LLM, network or result writes. */
 export async function resolveZiweiPreparation({ model, userId, requestId, inputHash, input, rawBody = {}, existing = null, action, year, calendarAuthorityV2 = DEFAULT_ZIWEI_EXECUTION_OPTIONS.calendarAuthorityV2 }) {
   if (!["prepare", "basis", "generate"].includes(action) || typeof calendarAuthorityV2 !== "boolean") throw failure("CALCULATION_PREPARATION_INVALID");
