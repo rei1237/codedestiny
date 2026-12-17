@@ -52,6 +52,7 @@ import {
   trimToLastSentence,
   validateCompassSection,
 } from "../lib/destiny-compass-report-contract.js";
+import { compassReadingOf, startCompassReading, withCompassTraits } from "../lib/destiny-compass-traits.js";
 
 const FEATURE_KEY = "destiny-compass-deep-report";
 const REPORT_TYPE = "destinyCompassDeepReport";
@@ -491,6 +492,8 @@ function scrubCompassDraft(body, spec) {
 
 async function runCompassPlan2({ env, auth, filter, reportId, input, context, current }) {
   context.questionOpeningOnly = true;
+  // 성향 묶음은 시작할 때 저장한 것만 읽는다. 없는 세션은 예전 프롬프트와 본문 그대로다.
+  context.traitReading = compassReadingOf(current.llmMeta?.traitReading);
   const attempts = { ...current.llmMeta?.attempts }, failures = { ...current.llmMeta?.failures };
   let softRepairsUsed = Number(current.llmMeta?.softRepairsUsed || 0);
   const chars = row => countPaidReportBodyChars(row?.body);
@@ -588,6 +591,15 @@ async function runCompassPlan2({ env, auth, filter, reportId, input, context, cu
     if (chars({ body }) > 0 && chars({ body }) >= chars(row) * 0.85) rows.set(spec.key, { ...row, body, chars: body.replace(/\s+/g, "").length });
     prior = `${prior}\n${rows.get(spec.key).body}`;
   }
+  // 빠진 성향은 검사와 정리가 끝난 뒤 덧붙이기만 한다. 되풀이가 생기면 본문을 그대로 둔다.
+  if (context.traitReading) for (const spec of COMPASS_SECTIONS) {
+    const row = rows.get(spec.key);
+    if (!chars(row)) continue;
+    const body = withCompassTraits(context.traitReading, spec, row.body, prior);
+    if (body === row.body || hasRepeatedReportPassage(body)) continue;
+    rows.set(spec.key, { ...row, body, chars: body.replace(/\s+/g, "").length });
+    prior = `${prior}\n${body.slice(0, body.length - row.body.length)}`;
+  }
   const qualityIssues = [
     ...COMPASS_SECTIONS.filter(spec => !chars(rows.get(spec.key))).map(spec => `section_missing:${spec.key}`),
     ...COMPASS_SECTIONS.filter(spec => chars(rows.get(spec.key)) && !accepted(spec)).map(spec => `section_degraded:${spec.key}`),
@@ -650,7 +662,7 @@ async function generateCompassSection(env, spec, context, options) {
         deterministic: true,
         ttlSeconds: 7 * 24 * 60 * 60,
         // 섹션 키를 넣어야 같은 웨이브의 병렬 호출이 in-flight dedup 에서 서로를 덮지 않는다.
-        keyExtra: `${COMPASS_REPORT_VERSION}:${spec.key}:${context.cacheSalt}${context.questionOpeningOnly ? ":p2" : ""}`,
+        keyExtra: `${COMPASS_REPORT_VERSION}:${spec.key}:${context.cacheSalt}${context.questionOpeningOnly ? ":p2" : ""}${context.traitReading ? `:t${hash36(stableStringify(context.traitReading))}` : ""}`,
       },
       logContext: { route: "destiny-compass-ai", section: spec.key },
     });
@@ -761,11 +773,14 @@ async function startCompassReport(request,env,body,input,auth,access) {
   // 🔴 되돌릴 자리를 저장보다 먼저 연다. 차감은 프론트 게이트가 이미 끝냈으므로, 아래 저장이 실패하면
   // 기록이 없는 채로 코인만 사라진다 — 기록이 없으면 만료 스윕(sweepStaleServiceExecutions)도 회수하지 못한다.
   await startRefundableExecution(env, auth, access, input, reportId);
+  const locale = resolveAiLocaleFromRequest(request, body);
+  // 시드 원문(생년월일시)이 남아 있는 지금만 성향을 만들 수 있다. 배달 2판 새 세션만 저장한다.
+  const traitReading = compassDeliveryV2Enabled(env) ? await startCompassReading(env, input, locale) : null;
   // Store normalized interpretation inputs and a hashed seed before any provider call.
   const seed = { id: reportId, userId: String(auth.userId), idempotencyKey: input.idempotencyKey, inputHash: buildInputHash(input), seedHash: buildHashes(input).seedHash,
     question: input.question, emotion: input.emotion, field: { ...input.field, seed: buildHashes(input).seedHash }, evidencePack: input.evidencePack,
     basis: context.basisPayload, systemConfidence: context.systemConfidence, sections: [], status: "generating", accessType: clean(access.accessType, 40), lock: null,
-    llmMeta: { ...(auth.assertTossReport ? {tossInputHash:auth.inputHash} : {}), locale: resolveAiLocaleFromRequest(request, body), requestId: clean(body.requestId || input.idempotencyKey, 180), transactionId: clean(access.matchedTransactionId || body.transactionId || body.purchaseId, 180), attempts: {}, failures: {}, ...(compassDeliveryV2Enabled(env) ? { deliveryPlanVersion: COMPASS_DELIVERY_PLAN_VERSION, softRepairsUsed: 0 } : {}) } };
+    llmMeta: { ...(auth.assertTossReport ? {tossInputHash:auth.inputHash} : {}), locale, requestId: clean(body.requestId || input.idempotencyKey, 180), transactionId: clean(access.matchedTransactionId || body.transactionId || body.purchaseId, 180), attempts: {}, failures: {}, ...(compassDeliveryV2Enabled(env) ? { deliveryPlanVersion: COMPASS_DELIVERY_PLAN_VERSION, softRepairsUsed: 0 } : {}), ...(traitReading ? { traitReading } : {}) } };
   let saved;
   // 저장 실패 창에서는 즉시 환불하지 않는다. 문서가 실제로 만들어졌을 수 있어(확인만 실패) 환불하면
   // 결제 없이 읽히는 리포트가 남는다 — 위에서 연 기록을 만료 스윕이 되돌린다.

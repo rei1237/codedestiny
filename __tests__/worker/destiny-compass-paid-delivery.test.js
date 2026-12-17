@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import { createHash } from 'node:crypto';
 import { jest } from '@jest/globals';
 // Stress fixture: preserve multi-part storage/lease failures at the former batch width.
 // Production's one-part contract is covered by paid-llm-sequential.test.js.
@@ -288,5 +289,53 @@ describe('settleStuckDelivery', () => {
     expect(await settleStuck({}, {})).toMatchObject({ outcome: 'unsupported' });
     expect(refund).not.toHaveBeenCalled();
     expect(docs[0].status).toBe('completed');
+  });
+});
+
+describe('성향 먼저(2026-12-17 2-3b)',()=>{
+  const items=(system,rows)=>({system,items:rows.map(([id,term,detail])=>({id:`${system}.${id}`,term,detail}))});
+  const natal=()=>({...requestInput(),question:'이직해도 될까요',
+    field:{seed:'1990-05-15~10:30~female~solar~0~compass-grounded-20261216~9~calm~~2026-12-17',primary:{key:'career',score:60,band:'steady'},directions:[],timeline:{}},
+    evidencePack:{systems:[items('saju',[['pillars','사주 명식','연주 경오 · 월주 신사 · 일주 경진 · 시주 신사'],['dayMaster','일간 경(금)','신강도 판정 보류 · yang'],['yongshin','용신','후보 금·토 / 조후 후보 수']]),
+      items('ziwei',[['ming','명궁 파군','명궁 · 자']]),items('sukuyo',[['mansion','위수(危宿)','월요']]),items('tarot',[['card','은둔자(정위)','성찰·고요']]),items('vedic',[['vara','화요일','바라']])]}});
+  const ON={TRAIT_PROFILE_V2:'destiny-compass'};
+  const start=async(env,input=natal())=>route(new Request('https://mock.test/api/destiny-compass-ai/report',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(input)}),env);
+  const resume=async env=>route(new Request('https://mock.test/api/destiny-compass-ai/report/continue',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({reportId:docs[0].id})}),env);
+  const finish=async env=>{let response;for(let i=0;i<4;i++){response=await resume(env);if(response.status===200)break;}return response;};
+  const prompts=(traitReading,source=natal())=>specs.map(spec=>realContract.buildCompassSectionPrompt({...source,basisPayload:realContract.buildCompassBasisPayload(source),spec,questionOpeningOnly:true,...(traitReading?{traitReading}:{})}));
+  const hash=value=>createHash('sha256').update(value).digest('hex');
+
+  it('묶음이 없는 세션의 지시문은 바꾸기 전과 글자까지 같다',()=>{
+    expect(hash([realContract.buildCompassSystemPrompt(),...prompts()].join('\n'))).toBe('a4524fbeddb0674068da28ed6dd963e8f1188154c9a1a665eb9c757936191efb');
+  });
+  it('새 세션은 네 체계의 성향 묶음을 저장하고 생년월일시는 남기지 않는다',async()=>{
+    docs=[];await start(ON);const {traitReading}=docs[0].llmMeta;
+    expect(traitReading.answerVoice).toBe('answer-voice-v6');expect(traitReading.traitPack.systems).toEqual(['saju','ziwei','sukuyo','tarot']);
+    expect(Object.keys(traitReading.traitPack.rows)).toEqual(['opening','saju_reading','ziwei_reading','sukuyo_reading','tarot_vara_reading','blocked_and_care','action_plan']);
+    expect(JSON.stringify(docs[0])).not.toMatch(/1990-05-15|10:30/);
+    const [opening,saju,,,tarot,cross]=prompts(traitReading);
+    expect(opening).toContain('- 대표 성향: 헌 집을 허물고 새로 짓는 사람');expect(opening).toContain('여러 체계가 함께 가리키는 것:');
+    expect(opening.indexOf('[타고난 성향 근거]')).toBeLessThan(opening.indexOf('[사주 확정값]'));expect(saju).toContain('- 용신: 금·토 / 조후 수');expect(saju).toContain('- 일간 경(금): yang');
+    expect(tarot).toContain('[카드가 비추는 지금의 태도]');expect(tarot).not.toContain('임을 분명히 밝힌다');expect(cross).not.toContain('· 장면:');
+    expect(prompts(traitReading).every(prompt=>prompt.includes('answer-voice-v6'))).toBe(true);
+  });
+  it('화면 명반과 다르거나 시각을 모르면 그 체계의 성향만 뺀다',async()=>{
+    docs=[];const other=natal();other.evidencePack.systems[1].items[0].term='명궁 자미';other.evidencePack.systems[2].items[0].term='실수(室宿)';await start(ON,other);
+    expect(docs[0].llmMeta.traitReading.traitPack.systems).toEqual(['saju','tarot']);
+    docs=[];await start(ON,requestInput());expect(docs[0].llmMeta.traitReading.traitPack.systems).toEqual(['tarot']);
+  });
+  it('빠진 성향은 완성본에 한 번 채우고, 스위치를 꺼도 시작한 판으로 끝난다',async()=>{
+    docs=[];await start(ON);const saved=clone(docs[0].llmMeta.traitReading);
+    expect((await finish({})).status).toBe(200);expect(docs[0].llmMeta.traitReading).toEqual(saved);
+    const body=key=>docs[0].sections.find(row=>row.key===key).body;
+    expect(body('opening')).toMatch(/^먼저 어떤 분인지부터 말할게요\./);expect(body('opening')).toContain('opening의 0번째');
+    expect(body('cross_synthesis')).toMatch(/^cross_synthesis의 0번째/);expect(docs[0].llmMeta.qualityIssues).toEqual([]);
+    expect(provider).toHaveBeenCalledTimes(10);expect(provider.mock.calls[0][2].cache.keyExtra).toMatch(/:p2:t/);
+    expect(JSON.stringify(await (await resume({})).json())).not.toContain('traitPack');
+  });
+  it('스위치가 꺼졌을 때 시작한 세션은 켠 뒤에도 예전 본문 그대로다',async()=>{
+    docs=[];await start({});expect(docs[0].llmMeta.traitReading).toBeUndefined();expect((await finish(ON)).status).toBe(200);
+    expect(docs[0].llmMeta.traitReading).toBeUndefined();expect(docs[0].sections[0].body).toMatch(/^opening의 0번째/);expect(provider.mock.calls[0][2].cache.keyExtra).toMatch(/:p2$/);
+    docs=[];await start({...ON,COMPASS_REPORT_DELIVERY_V2_ENABLED:'false'});expect(docs[0].llmMeta.traitReading).toBeUndefined();
   });
 });

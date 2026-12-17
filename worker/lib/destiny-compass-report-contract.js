@@ -1,4 +1,6 @@
 import {appendQuestionFit} from './question-fit.js';
+import { appendAnswerVoice } from './consultation-answer-contract.js';
+import { traitPackLines, traitPackOf } from './consultation-trait-lines.js';
 // 운명의 지도 심층 리포트 — 섹션 규격 · 프롬프트 · 근거 잠금 · ★평점.
 //
 // 라우트를 얇게 두고 이 파일을 순수 함수만으로 채운 이유: verify 하네스가 DB·네트워크 없이
@@ -18,7 +20,7 @@ import {
 } from "./analysis-basis-contract.js";
 import { buildEvidenceRuleLines } from "./fortune-reasoning-contract.js";
 import { getAmbientAiLocale } from "./ai-locale-context.js";
-import { SAJU_AUTHORITY_PROMPT_RULES } from "./saju-authority-consumer.js";
+import { SAJU_AUTHORITY_COUNSEL_RULES, SAJU_AUTHORITY_PROMPT_RULES } from "./saju-authority-consumer.js";
 
 export const COMPASS_REPORT_VERSION = "compass-report-v1";
 
@@ -331,12 +333,41 @@ function evidenceIdMenu(evidencePack, system) {
   return ids;
 }
 
+// ── 성향 먼저(2026-12-17, 새 세션만) ──────────────────────────
+// llmMeta.traitReading 이 있는 세션만 이 줄들을 쓴다. 없는 세션의 프롬프트는 글자 그대로 예전과 같다.
+
+/** 성향 먼저와 부딪히거나 해명을 시키던 장의 안내만 바꾼다. 나머지 장은 spec.guide 그대로다. */
+const TRAIT_GUIDES = Object.freeze({
+  opening: "첫 문단에서 대표 성향으로 이 사람을 먼저 알아본다. 이어서 그 성향을 가진 사람이 지금 이 고민 앞에 선 자리를 '운명의 좌표' 한 문장으로 못 박고 질문에 답한 뒤, 왜 그렇게 읽히는지 짚는다. 대표 방향과 점수는 확정값 그대로 쓴다.",
+  saju_reading: "이 장의 성향 하나로 시작한다. 이어서 일간과 오행 분포, 십성·월령·용신·십이운성이 그 성향을 어떻게 받치고 지금 무엇을 말하는지 읽는다. 각 단락은 확정값 항목명을 그대로 인용한다.",
+  ziwei_reading: "이 장의 성향 하나로 시작한다. 이어서 명궁 주성 → 삼방사정 회조 → 사화 착지 → 궁 강약으로 읽는다. 사화는 어느 궁에 떨어졌는지를 반드시 밝히고, 화기는 '막힘'이 아니라 '집중해야 할 자리'로 다룬다.",
+  sukuyo_reading: "이 장의 성향 하나로 시작한다. 이어서 본명숙의 요(曜)와 기질로 일·사랑·재물의 결을 각각 한 단락으로 읽는다. 사건 예언이 아니라 타고난 리듬으로 쓴다.",
+  tarot_vara_reading: "오늘의 카드가 비추는 지금의 태도로 시작하고, 카드 상징을 그 태도에 이어 읽는다. 이어서 태어난 요일의 지배성이 그 태도에 어떤 힘을 보태는지 읽는다. 카드의 역방향은 언급하지 않는다.",
+  blocked_and_care: "마음의 버릇 하나로 시작한다. 쉬어갈 영역이 그 버릇과 만나 왜 막혀 보이는지 근거로 설명하고, 지금 피하는 편이 나은 선택 3가지를 구체적으로 짚는다. 억지로 밀지 않으면서 회복시키는 방법을 함께 준다. 지나가는 국면으로 다룬다.",
+  action_plan: "이 사람이 결정하는 방식으로 시작한다. 그 방식에 맞춰 오늘 / 이번 주 / 이번 달로 나눠 손에 잡히는 행동을 제시하고, 각 행동에 어느 근거에서 나온 것인지를 붙인다. 마지막에 나침반이 가리키는 방향을 한 문장으로 다시 못 박는다.",
+});
+// 관리자 화면에서 시스템 안내를 바꿀 수 있어, 순서를 정하는 말은 여기에 둔다.
+const TRAIT_ORDER = [
+  "[이 리포트의 순서 — 시스템 안내의 서술 순서보다 우선]",
+  "- 사람을 먼저 알아본 다음 확정값을 푼다. '확정값 → 뜻 → 지금', '근거 먼저 결론 뒤'라는 순서는 성향을 말한 뒤부터 따른다. 아래 성향 근거도 이 리포트의 확정값이다.",
+  "- 확신 있고 신비로운 목소리로 말한다. 근거가 약하다거나 계산하지 않았다는 해명은 쓰지 않고, 있는 근거를 더 깊이 푼다.",
+  "- 앞 장에서 한 말과 같은 조언을 되풀이하지 않는다. 글자 수나 분량을 본문에서 말하지 않는다.",
+];
+/** 확정값의 판정 표기를 상담 문구로 옮긴다: '후보'를 떼고 정하지 못한 값은 뺀다(docs/context/consultation-voice.md). */
+function counselEvidence(evidencePack) {
+  return { ...evidencePack, systems: (evidencePack?.systems || []).map((bucket) => ({ ...bucket, items: (bucket.items || []).map((item) => (item.id?.startsWith("saju.")
+    ? { ...item, detail: String(item.detail || "").split(/( \/ | · )/u).filter((part, index, parts) => !part.includes("판정 보류") && !(index % 2 && parts[index - 1].includes("판정 보류"))).join("").replace(/후보 /gu, "") } : item))
+    .filter((item) => item.id !== "saju.yongshin" || item.detail) })) };
+}
+
 /**
  * 섹션 하나의 프롬프트.
  * @param {{ spec, field, evidencePack, basisPayload, question, emotion, digests?, repairIssues? }} input
  */
 export function buildCompassSectionPrompt(input) {
-  const { spec, field, evidencePack, basisPayload, question, emotion, digests, repairIssues } = input;
+  const { spec, field, basisPayload, question, emotion, digests, repairIssues } = input;
+  const pack = traitPackOf(input.traitReading?.traitPack);
+  const evidencePack = pack ? counselEvidence(input.evidencePack) : input.evidencePack;
 
   const facts = spec.system
     ? factLinesForSystem(evidencePack, spec.system).concat("", fieldLines(field))
@@ -352,9 +383,21 @@ export function buildCompassSectionPrompt(input) {
 
   const ids = evidenceIdMenu(evidencePack, spec.system);
 
-  return appendQuestionFit([
+  const traitLines = pack
+    ? [...TRAIT_ORDER, "", ...traitPackLines(pack, spec.key, { level: spec.key === pack.opening ? 0 : 1, then: "이어서 지금 선 자리를 말하고 바로 질문에 답한다." }), ""]
+    : [];
+  const sajuRules = pack
+    ? (spec.system && spec.system !== "saju" ? [] : ["", "[사주 판정 규칙]", ...SAJU_AUTHORITY_COUNSEL_RULES.map((rule) => `- ${rule}`)])
+    : approvedSajuRuleLines(evidencePack, spec.system);
+  const fit = {service:'destiny-compass-ai',question:input.question,owner:"opening",locale:input.locale};
+  const finish = (text) => pack
+    ? appendAnswerVoice(text, input.traitReading.answerVoice, { ...fit, scope: "life", reading: spec.system === "tarot" ? "tarot" : "natal", ...(spec.system && spec.system !== "tarot" ? { domains: [spec.system] } : {}) })
+    : appendQuestionFit(text, fit);
+
+  return finish([
+    ...traitLines,
     ...facts,
-    ...approvedSajuRuleLines(evidencePack, spec.system),
+    ...sajuRules,
     // 확정값 블록을 이미 위에 실었으므로 표를 두 번 넣지 않는다.
     "",
     ...buildEvidenceRuleLines(basisPayload, { includeFactTable: false }),
@@ -368,7 +411,7 @@ export function buildCompassSectionPrompt(input) {
       : question ? `사용자의 고민: "${clean(question, 300)}"` : "사용자의 고민: (자유 입력 없음)",
     emotion ? `지금의 마음 상태: ${clean(emotion, 24)}` : "",
     `섹션 제목: ${spec.title}`,
-    `쓰는 법: ${spec.guide}`,
+    `쓰는 법: ${(pack && TRAIT_GUIDES[spec.key]) || spec.guide}`,
     `분량: 제목·목차·마크다운 기호·공백 제외 ${(spec.targetMinChars || spec.minChars).toLocaleString("ko-KR")}자 이상 ${spec.maxChars.toLocaleString("ko-KR")}자 이하.`,
     "",
     "[출력 형식]",
@@ -378,7 +421,7 @@ export function buildCompassSectionPrompt(input) {
       : "",
     "",
     "본문:",
-  ].filter(Boolean).join("\n"), {service:'destiny-compass-ai',question:input.question,owner:"opening",locale:input.locale});
+  ].filter(Boolean).join("\n"));
 }
 
 // ── 출력 검증 ──────────────────────────────────────────────────
