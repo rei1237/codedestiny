@@ -90,3 +90,44 @@ describe('천체의 선율: 묶음이 없는 상담', () => {
     expect(got).toEqual(BEFORE[`sky:${label}`]);
   });
 });
+
+const on = engineId => engineRolloutEnv({ TRAIT_PROFILE_V2: engineId });
+describe('연애 타로: 새 상담', () => {
+  test('첫 글이 사람을 알아보고, 카드마다 그 카드의 태도를 자리의 뜻으로 쓴다', async () => {
+    const { state, prompts, rendered } = await run('love-tarot', on('love-tarot'));
+    expect(state.answerVoice).toBe('answer-voice-v6');
+    expect(state.tasks[0].id).toBe('overview');
+    expect(state.traitPack.opening).toBe('overview');
+    // 내가 바라보는 상대 = 손님의 자리(소드 에잇 역방향)
+    expect(prompts[0]).toContain('지금 가장 앞선 태도: 끈을 푸는 손끝의 마음');
+    expect(prompts[0]).toContain('지금의 태도를 알아보는 말 → 핵심 답');
+    const card = id => prompts[state.tasks.findIndex(task => task.id === id)].split('[이번 부분')[1];
+    expect(card('card-0')).toContain('이미 알아봐 주었다');
+    expect(card('card-1')).toContain('카드에 비친 상대의 모습');
+    expect(card('card-1')).not.toContain('지키려던 속마음:');
+    expect(card('card-4')).toContain('막히는 자리의 카드다');
+    expect(card('matrix')).toContain('우연히도 흔히 나오는 정도');
+    for (const prompt of prompts) expect(prompt).not.toMatch(/\[타고난 성향|대표 성향/u);
+    // 빠진 태도는 첫 문단에 이어 붙어 칸이 밀리지 않는다.
+    expect(rendered.reading.overallVibe).toContain('카드가 지금의 모습부터 보여 줘요.');
+    expect(rendered.reading.overallVibe.endsWith(state.parts.overview.split('\n\n')[0])).toBe(true);
+    expect(rendered.reading.deepReading).toBe(state.parts.overview.split('\n\n')[1]);
+    expect(rendered.reading.positionBreakdown.map(row => row.caution)).toEqual([0, 1, 2, 3, 4, 5].map(i => state.parts[`card-${i}`].split('\n\n')[3]));
+    const said = rendered.deliverySections.map(row => row.body).join(' ').match(/[^.?!]+[.?!]/gu).map(line => line.trim());
+    expect(new Set(said).size).toBe(said.length);
+    if (process.env.SHOW_TAROT) console.log(rendered.deliverySections.map(row => `## ${row.title}\n${row.body.split('\n\n')[0]}`).join('\n\n'), Math.max(...prompts.map(p => p.length)));
+  });
+  test('이미 쓴 태도는 다시 붙이지 않고, 묶음이 깨져도 본문은 그대로 나간다', async () => {
+    const { state } = await run('love-tarot', on('love-tarot'));
+    const adapter = products['love-tarot'].adapter({}), say = state.traitPack.rows.overview.say;
+    const told = { ...state, parts: { ...state.parts, overview: `${say} ${state.parts.overview}` } };
+    expect(adapter.render(told).reading.overallVibe).toBe(told.parts.overview.split('\n\n')[0]);
+    const broken = { ...state, traitPack: { ...state.traitPack, rows: { overview: { say: 3, facts: null } } } };
+    expect(adapter.render(broken).reading.overallVibe).toBe(state.parts.overview.split('\n\n')[0]);
+  });
+  test('다른 언어와 꺼진 상품은 예전 방식으로 시작한다', async () => {
+    const body = { ...products['love-tarot'].body, locale: 'en' };
+    expect((await start('love-tarot', on('love-tarot'), body)).traitPack).toBeUndefined();
+    expect((await start('love-tarot', on('mindscan'))).traitPack).toBeUndefined();
+  });
+});
