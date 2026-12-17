@@ -1,6 +1,6 @@
 ---
 status: active
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 
 # Trait-First(타고난 성향 우선) 운영 문서
@@ -83,6 +83,7 @@ updated: 2026-12-17
 - 성향·질문 연결·약점 뒤 행동이 빠지면 검사가 모두 끝난 뒤 저장된 문장으로 더한다. 거부 조건은 없고, 실패하면 본문을 그대로 낸다.
 - 입력이 40,000토큰 목표를 넘으면 성향 줄을 먼저 짧은 것으로 바꾸고, 그래도 넘으면 이름만 남긴다.
 - 켜지지 않는 경우: 한국어가 아닌 주문, 연이·네오 채팅, 도깨비·호라리 모드. 상품 하나를 끄려면 `TRAIT_PROFILE_V2`에서 그 id만 지운다.
+- 타로만 쓰는 새 주문(2-6d, 2026-12-18)은 준비할 때 `stance: tarot-stance-20261218`을 함께 저장하고 카드를 뽑을 때 그대로 옮긴다. 이 값이 있으면 인식 지시에 "카드를 성향·기질·성격이라 부르지 않고 지금의 태도로 말한다" 한 줄이 붙는다. 값이 없는 주문은 카드를 나중에 뽑아도 줄이 붙지 않는다(`yeongnyangi-trait-reading.test.mjs`).
 - 숙요는 저장된 본명숙에 월숙표 표식(`rule: lunar-table-v1`)이 있을 때만 원고가 붙는다. 표식이 없는 옛 주문은 저장된 본명숙의 핵심어만 쓴다. 궁합은 질문한 손님 한 사람의 성향만 쓴다.
 - 무료 운세: `fortune/free/trait-free.ts`(`anchovy-natal-v2`·`anchovy-free-v3`). 이미 연 결과는 저장본을 연다.
 - 검사: `node --test __tests__/ui/yeongnyangi-trait-reading.test.mjs`, 옛 판 보존은 `yeongnyangi-reading-invariance.test.mjs`(`EXPECTED`는 스위치 없이, `EXPECTED_TRAITS`는 켜고 돈다).
@@ -115,6 +116,7 @@ updated: 2026-12-17
 - 입력이 상한을 넘으면 성향 줄만 줄인다(0 전부, 1 짧은 사본, 2 이름만). 성향 줄을 다 빼도 넘는 호출은 줄이지 않는다.
 - 부딪히는 예전 지시는 `RECOGNITION_SETTLEMENTS`([consultation-counsel.mjs](../../lib/fortune/consultation-counsel.mjs))에서 v6 표식이 있을 때만 바꾼다. 원문이 바뀌면 `answer-voice-v6.test.mjs`가 잡는다.
 - 후속 질문(2-5b): 카르마와 찻집은 성향 묶음이 저장된 상담에서만 v6로 답하고, 처음 상담에서 알아본 대표 성향 한 줄을 다시 싣는다(`followUpTraitLines`). 묶음이 없는 상담의 후속 질문은 예전 말투 그대로다(`__tests__/ui/follow-up-voice-v6.test.mjs`가 옛 지시문 해시를 들고 있다).
+- 운명 상담 지시문 판(2-6c·2-6d, 2026-12-18): 새 묶음에 `counsel: guardian-counsel-20261218`을 저장한다([guardian-fortune-prompt.js](../../worker/lib/guardian-fortune-prompt.js) `GUARDIAN_COUNSEL_VERSION`). 이 값이 있을 때만 대표 장면을 innerState에서 한 번만 쓰고, "해도 될까요?" 꼴에는 openingLine 앞머리에서 판단부터 말하며 상담자가 말하지 않은 상대·사건을 세우지 않고, 사주 시기 질문은 대운·세운이 일주·월주 지지와 맺는 충·합(`natalInteractions`)을 첫 근거로 쓴다. 네오 묶음은 합니다체다. 값이 없는 저장본은 지시문이 origin/main 1b73d0ec38과 같다(`guardian-trait-pack.test.js` 해시).
 - 켜지지 않는 경우: 한국어가 아닌 상담. 찻집 타로(2-5a)와 찻집 숙요(2-4a)는 아래 절이 맡는다. 생시를 모르면 자미 명반은 근거로 쓰지 않는다. 상품 하나를 끄려면 `TRAIT_PROFILE_V2`에서 그 id만 지운다. 이미 시작한 상담은 저장본으로 끝까지 간다.
 - 검사: `node --test __tests__/ui/consultation-trait-pack.test.mjs __tests__/ui/answer-voice-v6.test.mjs`, `node scripts/run-mock-tests.mjs jest __tests__/worker/{fusion-trait-pack,guardian-trait-pack,master-love-codex-paid-delivery,neo-paid-delivery,karma-chapter-plan-v2,fortune-tea-house-saju-timing}.test.js`. 옛 지시문은 2-3a 직전 소스로 잰 해시를 이 시험들이 들고 있다.
 
