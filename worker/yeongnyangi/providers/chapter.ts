@@ -910,9 +910,11 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
     for(let step=0;;step++){
       try { response = await this.provider.generate(request); break; }
       catch(error:any) {
-        // Gemini countTokens refused the input before generating (nothing billed). A pinned order rebuilds the same chapter
+        // Gemini countTokens refused the input before generating (nothing billed). The order rebuilds the same chapter
         // smaller and sends it again in this attempt; anything else, or a refusal after the last step, fails as before.
-        if(billed===undefined||error?.inputLimitExceeded!==true||step>=INPUT_LIMIT_SHRINK.length)throw error;
+        // 2-6d (2026-12-18, user approval "안전망만 옛 주문에도 켬"): orders without the inputBudget pin get this too. It only
+        // runs after a refusal, so a request that was accepted keeps every byte; the 45,000 pre-cut above stays pinned-only.
+        if(error?.inputLimitExceeded!==true||step>=INPUT_LIMIT_SHRINK.length)throw error;
         const limit=Math.floor(estimateBilledRequestTokens(request)*INPUT_LIMIT_SHRINK[step]);
         if(traits)traitLevel=2;
         fitted=compactChapterEvidence(fitChapterFacts(facts,buildRequest,CHAPTER_INPUT_TOKEN_TARGET,limit),buildRequest,limit);

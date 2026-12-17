@@ -120,8 +120,11 @@ export const GUARDIAN_FORTUNE_CTA_BY_TOPIC = Object.freeze({
   ]),
 });
 
+// 2026-12-18 2-6c: 낱말 안쪽까지 바꾸면 문장이 깨진다. 실호출에서 "무조건적인 충동 이동"이 "가능성을 높이려면적인 충동 이동"으로,
+// "상대의 마음을 의심해서가"가 "상대의 반응은 아직 단정하기보다을 의심해서가"로 나갔다. 보장 뜻이 없는 "무조건적"과
+// 단정이 아닌 "상대의 마음을/이/도…"는 그대로 둔다. 앞에서부터 차례로 적용하므로 순서는 바꾸지 않는다.
 export const GUARDIAN_FORTUNE_FORBIDDEN_RESULT_PATTERNS = Object.freeze([
-  Object.freeze({ pattern: /무조건/g, replacement: "가능성을 높이려면" }),
+  Object.freeze({ pattern: /무조건(?!적)/g, replacement: "가능성을 높이려면" }),
   Object.freeze({ pattern: /반드시/g, replacement: "가능하면" }),
   Object.freeze({ pattern: /100\s*%/gi, replacement: "높은 가능성으로" }),
   Object.freeze({ pattern: /큰일\s*난다/g, replacement: "부담이 커질 수 있어요" }),
@@ -129,7 +132,7 @@ export const GUARDIAN_FORTUNE_FORBIDDEN_RESULT_PATTERNS = Object.freeze([
   Object.freeze({ pattern: /결제해야만\s*해결된다/g, replacement: "필요하다면 상담을 이어가며 정리할 수 있어요" }),
   Object.freeze({ pattern: /(?:결제|구매)하지\s*않으면\s*(?:위험|후회|망한다)/g, replacement: "필요하다면 다음 상담에서 더 차분히 확인할 수 있어요" }),
   Object.freeze({ pattern: /유료로\s*봐야만\s*답이\s*나온다/g, replacement: "더 깊은 질문은 다음 상담에서 이어갈 수 있어요" }),
-  Object.freeze({ pattern: /상대(?:의)?\s*(?:마음|속마음)은?\s*(?:확실히|분명히|이미)?/g, replacement: "상대의 반응은 아직 단정하기보다" }),
+  Object.freeze({ pattern: /상대(?:의)?\s*(?:마음|속마음)은\s*(?:확실히|분명히|이미)?/g, replacement: "상대의 반응은 아직 단정하기보다" }),
   Object.freeze({ pattern: /상대는\s*(?:반드시|무조건|100\s*%)\s*(?:돌아온다|후회한다|연락한다|좋아한다)/g, replacement: "상대의 흐름은 시간을 두고 확인해보는 편이 좋아요" }),
   Object.freeze({ pattern: /이\s*인연은\s*(?:끝났다|반드시\s*된다|절대\s*안\s*된다)/g, replacement: "이 관계는 지금의 거리감과 반응을 더 확인해볼 필요가 있어요" }),
   Object.freeze({ pattern: /재회(?:가|는)?\s*(?:반드시|무조건|100\s*%)\s*(?:된다|안\s*된다)/g, replacement: "재회 가능성은 상대의 속도와 현실 조건을 함께 봐야 해요" }),
