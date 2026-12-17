@@ -47,6 +47,17 @@ describe("guardian trait pack", () => {
     expect((await seed("saju", env, { locale: "en" })).context.traitPack).toBeUndefined();
   });
 
+  it("asks new records to tell the lead scene once, and keeps the stored wording for records started before (2-6c)", async () => {
+    const state = await seed("saju"), once = "장면 문장은 innerState 첫 문단에서 한 번만 쓴다", old = "openingLine은 이 대표 성향의 장면 한 문장으로 열고 바로 답한다";
+    expect(state.context.traitPack.sceneOnce).toBe(true);
+    expect(call(state).userPrompt).toContain(once);
+    const { sceneOnce, ...started } = state.context.traitPack;
+    const before = call({ ...state, context: { ...state.context, traitPack: started } }).userPrompt;
+    expect(sceneOnce).toBe(true);
+    expect(before).toContain(old);
+    expect(before).not.toContain(once);
+  });
+
   it("drops trait lines step by step instead of failing the input limit", async () => {
     const state = await seed("saju"), size = (prompt) => tokens(prompt.systemPrompt) + tokens(prompt.userPrompt);
     const free = GEMINI_INPUT_TOKEN_HARD_LIMIT - size(call(state));
@@ -56,7 +67,7 @@ describe("guardian trait pack", () => {
   });
 
   it("fills a missing trait from the stored sentences and never rejects the answer", async () => {
-    for (const [mode, sound] of [["yeoni", "먼저 어떤 분인지부터 말할게요."], ["neo", "네 얘기부터 할게."]]) {
+    for (const [mode, sound] of [["yeoni", "먼저 어떤 분인지부터 말할게요."], ["neo", "먼저 어떤 분인지부터 말씀드리겠습니다."]]) {
       const { context } = await seed("saju", env, { mode });
       const filled = supplement(body, context);
       expect(filled.innerState.startsWith(sound)).toBe(true);

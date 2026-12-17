@@ -13,6 +13,9 @@ export const RESTATE_DICE_CURRENT=.8;
 /** Same length as validateReadingQuality's repeated-sentence check. A shorter sentence shares too much of its
  * grammar with independent sentences for 3-gram Dice, so only longer ones are compared at all. */
 const SENTENCE_MIN=35;
+/** Connectives that only make sense after the sentence before them. 2-6c live vedic ch.6 kept "하지만 현재 머무는 별자리와…"
+ * after its first sentence was dropped as a restatement. */
+const ORPHAN_CONNECTIVE=/^(\s*)(?:하지만|그러나|그렇지만|다만|반면에?|그래서|따라서|그러므로|또한|게다가|즉)\s*,?\s+(?=\S)/u;
 
 export const withRepeatPolicy=(rows:ChapterSpec[]):ChapterSpec[]=>rows.map(row=>row.version===READING_V7_VERSION?row:{...row,repeatPolicy:REPEAT_POLICY});
 
@@ -72,7 +75,8 @@ export function pruneRestatements(body:ChapterBody,previous:readonly Partial<Cha
   const blocks=body.blocks.map((block,b)=>!block||!Array.isArray(block.paragraphs)?block:{...block,paragraphs:block.paragraphs.flatMap((paragraph,p)=>{
     const indexes=cut.get(`${b}/${p}`);
     if(!indexes||typeof paragraph!=='string')return [paragraph];
-    const rest=v7SentenceParts(paragraph).filter((_,i)=>!indexes.has(i)).join('').trim();
+    // A kept sentence that opened by answering the dropped one ("하지만 …") loses that connective (2026-12-18 2-6c).
+    const rest=v7SentenceParts(paragraph).map((part,i)=>indexes.has(i)?'':indexes.has(i-1)?part.replace(ORPHAN_CONNECTIVE,'$1'):part).join('').trim();
     return rest?[rest]:[];
   })});
   return {body:{...body,blocks},...counts,chars,kept:held};

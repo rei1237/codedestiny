@@ -341,7 +341,10 @@ export function buildAdminLabPrompt(body = {}, options = {}) {
 function guardianTraitLines(pack, level) {
   if (!traitPackOf(pack)) return [];
   const field = (id, title) => [`[${title}]`, ...traitPackLines(pack, id, { level })].join('\n');
-  return [`${field('innerState', 'innerState에 쓸 성향. openingLine은 이 대표 성향의 장면 한 문장으로 열고 바로 답한다')}\n${field('coreReading', 'coreReading을 여는 성향')}`];
+  const lead = pack.sceneOnce
+    ? 'innerState에 쓸 성향. openingLine은 대표 성향을 짧은 한 구절로 알아보고 바로 답한다. 장면 문장은 innerState 첫 문단에서 한 번만 쓴다'
+    : 'innerState에 쓸 성향. openingLine은 이 대표 성향의 장면 한 문장으로 열고 바로 답한다';
+  return [`${field('innerState', lead)}\n${field('coreReading', 'coreReading을 여는 성향')}`];
 }
 
 // shinsalFacts: 서버가 계산한 신살 사실 블록 문자열(guardian-fortune-llm.js 가 핀이 있는 유료 사주 턴에만 넘긴다).

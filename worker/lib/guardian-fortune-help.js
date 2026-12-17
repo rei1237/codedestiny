@@ -71,6 +71,10 @@ const answersAt = (cells, index) => {
   return kind === "help" || (kind === "lead" && cells.slice(index + 1, index + 3).some((next) => isActionSentence(next.text) || helpKind(next.text) === "help"));
 };
 
+// 도입("그 순간에는 이렇게 하면 도움이 됩니다.")이 이미 때를 말하므로 행동 문장 머리의 같은 때 말은 뗀다.
+// 2026-12-18 2-6c 실호출: "그 순간에는 이렇게 하면 도움이 됩니다. 이러한 순간이 오면 즉시 생각을 멈추고…"
+const MOMENT_CLAUSE = /^(?:이러한|이런|그러한|그런)\s*(?:순간|때|날)(?:이|가)?\s*(?:오면|찾아오면|되면|생기면)\s*,?\s*(?=[가-힣])/u;
+
 /** 첫 약점 뒤에 도움 문장이 없으면, 이미 쓴 행동 앞에 짧은 도입을 놓는다. 행동도 없으면 주제 처방 한 문장을 붙인다. */
 function joinHelp(text, { lead, help, ending }) {
   const paragraphs = String(text).split(PARAGRAPH_BREAK);
@@ -84,7 +88,7 @@ function joinHelp(text, { lead, help, ending }) {
   const joined = paragraphs.map((paragraph, p) => counselSentences(paragraph).map((part, s) => {
     const at = `${p}/${s}`;
     if (dangling.has(at)) return "";
-    return at === action?.at ? `${lead} 도움이 ${ending}. ${part.text.trim().replace(HELP_CONNECTIVE, "")}${part.sep}` : part.text + part.sep;
+    return at === action?.at ? `${lead} 도움이 ${ending}. ${part.text.trim().replace(HELP_CONNECTIVE, "").replace(MOMENT_CLAUSE, "")}${part.sep}` : part.text + part.sep;
   }).join("").trim()).filter(Boolean);
   if (!action) joined.push(`${joined.pop() || ""} ${help} 도움이 ${ending}.`.trim());
   return joined.join(PARAGRAPH_BREAK);

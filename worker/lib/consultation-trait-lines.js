@@ -65,8 +65,12 @@ export function missingTraitText(pack, id, text, spoken = '') {
   try {
     const row = traitPackOf(pack)?.rows[id];
     if (!row?.say || !String(text || '').trim()) return '';
-    const found = row.facts.map((fact) => findTraitInText(fact, text));
-    if (row.role === 'lead' ? found[0].present : row.role === 'topic' ? found[0].steps.length > 0 : found.some(({ steps }) => steps.length > 1)) return '';
+    const told = (body) => {
+      const found = row.facts.map((fact) => findTraitInText(fact, body));
+      return row.role === 'lead' ? found[0].present : row.role === 'topic' ? found[0].steps.length > 0 : found.some(({ steps }) => steps.length > 1);
+    };
+    // 2026-12-18 2-6c: 다른 장에서 이미 풀어 쓴 성향을 이 장 앞에 다시 붙이면 같은 말이 두 번 나온다(실호출 서양 점성: 금성 양자리 장면이 첫 장과 둘째 장에 거듭).
+    if (told(text) || (String(spoken || '').trim() && told(spoken))) return '';
     const said = letters(`${spoken} ${text}`);
     const rows = counselSentences(row.say).map((part) => part.text.trim()).filter((sentence) => sentence && !said.includes(letters(sentence)));
     return rows.length > 1 ? rows.join(' ') : '';

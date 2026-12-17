@@ -8,10 +8,11 @@ import {
   countGuardianFortuneVisibleTextLength,
 } from "../../worker/lib/guardian-fortune-result.js";
 import { makeGuardianFortuneContext, guardianFortuneLlmInput } from "../fixtures/guardian-fortune-llm-fixtures.mjs";
-import { GUARDIAN_FORTUNE_RESULT_LENGTH } from "../../worker/lib/guardian-fortune-runtime-contract.js";
+import { GUARDIAN_FORTUNE_FORBIDDEN_RESULT_PATTERNS, GUARDIAN_FORTUNE_RESULT_LENGTH } from "../../worker/lib/guardian-fortune-runtime-contract.js";
+import { supplementGuardianHelp } from "../../worker/lib/guardian-fortune-help.js";
 import { buildGuardianFortuneContext } from "../../worker/lib/guardian-fortune-context.js";
 import { classifyHedgeSentence, splitSentences } from "../../lib/consultation/hedge-scrub.mjs";
-import { weaknessFollowUp } from "../../lib/consultation/weakness-help.mjs";
+import { helpKind, weaknessFollowUp } from "../../lib/consultation/weakness-help.mjs";
 
 const RESULT_TEXT_FIELDS = ["title", "openingLine", "innerState", "coreReading", "topicAdvice", "cautionPattern", "luckyAction", "shareText"];
 function hedgeSentences(result) {
@@ -114,5 +115,30 @@ describe("Guardian Fortune high-quality fallback", () => {
     expect(result.coreReading).toContain("계산된 흐름은");
     expect(result.coreReading).not.toContain("saju에서는");
     expect(result.coreReading).not.toContain("사주의 성향과 행동 패턴");
+  });
+});
+
+// 2026-12-18 2-6c: 승인 실호출 6건 검수에서 나온 결정적 결함.
+describe("guardian live-review 2-6c corrections", () => {
+  const replace = (text) => GUARDIAN_FORTUNE_FORBIDDEN_RESULT_PATTERNS.reduce((out, rule) => { rule.pattern.lastIndex = 0; return out.replace(rule.pattern, rule.replacement); }, text);
+
+  it("does not break words while softening guarantees", () => {
+    expect(replace("힘이 실리는 방향은 무조건적인 충동 이동이 아니라")).toBe("힘이 실리는 방향은 무조건적인 충동 이동이 아니라");
+    expect(replace("이유는 상대의 마음을 의심해서가 아니라")).toBe("이유는 상대의 마음을 의심해서가 아니라");
+    expect(replace("무조건 붙잡으세요.")).toBe("가능성을 높이려면 붙잡으세요.");
+    expect(replace("상대의 마음은 이미 떠났어요.")).toContain("상대의 반응은 아직 단정하기보다");
+  });
+
+  it("drops the repeated moment clause after the joined help lead", () => {
+    const { value } = supplementGuardianHelp({ cautionPattern: "불안이 커지면 최악의 장면을 돌리다 지쳐버립니다. 이러한 순간이 오면 즉시 생각을 멈추고 책상 위를 정리해 보세요." }, { topic: "money_work" });
+    expect(value.cautionPattern).toContain("그 순간에는 이렇게 하면 도움이 됩니다. 즉시 생각을 멈추고");
+    expect(value.cautionPattern).not.toContain("이러한 순간이 오면");
+    expect(supplementGuardianHelp(value, { topic: "money_work" }).value).toEqual(value);
+  });
+
+  it("treats '…행동이 도움이 됩니다' as help, so no second prescription is appended", () => {
+    const cautionPattern = "늦은 연락을 관계의 결론처럼 해석하는 패턴은 가장 경계해야 할 부분입니다. 그런 순간이 찾아오면 스마트폰을 내려놓고 몸을 움직이는 다른 일에 집중하는 행동이 도움이 됩니다.";
+    expect(helpKind("그런 순간이 찾아오면 몸을 움직이는 다른 일에 집중하는 행동이 도움이 됩니다.")).toBe("help");
+    expect(supplementGuardianHelp({ cautionPattern }, { topic: "love" }).value.cautionPattern).toBe(cautionPattern);
   });
 });

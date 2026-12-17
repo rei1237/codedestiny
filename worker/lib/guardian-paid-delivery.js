@@ -20,7 +20,13 @@ const unavailable = requestId => ({ ok: false, status: 503, error: 'RESULT_STORA
 
 // 답 하나가 한 번에 나오므로 필드가 장 구실을 한다. innerState 가 사람을 알아보고, coreReading 은 질문 주제에 맞는 다른 성향으로 연다.
 const GUARDIAN_TRAIT_TOPIC = { love: 'love', money_work: 'work', relationship: 'people', mind: 'mind', decision: 'decision', daily: 'decision' };
-const guardianTraitPack = (profiles, { mode, topic }) => buildTraitPack({ profiles, speech: mode === 'neo' ? 'hae' : 'haeyo', chapters: [{ id: 'innerState' }, { id: 'coreReading', topic: GUARDIAN_TRAIT_TOPIC[topic] || 'decision' }] });
+// 네오의 LLM 상담 본문은 짧고 정돈된 존댓말이다(design-canon 네오 행). 묶음이 채우는 문단도 합니다체로 맞춘다.
+// 2026-12-18 2-6c: 반말로 저장했더니 합니다체 본문 한가운데 "여기서 네 버릇 하나가 또 보여."가 끼었다. 이미 시작한 상담은 저장된 묶음을 그대로 쓴다.
+// sceneOnce: 대표 성향의 장면 문장은 innerState 에서 한 번만 쓰게 한다(2-6c 사주 실호출: openingLine 과 innerState 첫 문장이 같은 장면). 이 표식이 없는 저장본은 예전 지시문 그대로다.
+const guardianTraitPack = (profiles, { mode, topic }) => {
+  const pack = buildTraitPack({ profiles, speech: mode === 'neo' ? 'hamnida' : 'haeyo', chapters: [{ id: 'innerState' }, { id: 'coreReading', topic: GUARDIAN_TRAIT_TOPIC[topic] || 'decision' }] });
+  return pack && { ...pack, sceneOnce: true };
+};
 
 export async function seedGuardianPaidNarrative(env, original, userId, contextBuilder = buildGuardianFortuneContext, contextOptions = {}) {
   if (String(env.NODE_ENV).toLowerCase() !== 'test' && !shouldUseRealGuardianFortuneLLM({ env, userId })) throw Object.assign(Error('LLM_NOT_CONFIGURED'), { accessStatus: 503 });
