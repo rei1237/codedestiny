@@ -2297,7 +2297,7 @@ function __cdEnsureSajuCoreLoaded() {
     '/js/core/kasi-calendar-service.js?v=build-2004797c0450',
     '/js/compat-llm-prompts.js?v=build-f4b380e036d0',
     '/js/core/saju/manse-shinsal.js',
-    '/js/saju-engine.js?v=build-ca8e3aeee610',
+    '/js/saju-engine.js?v=build-5a17b07dc285',
       '/js/core/saju/extremeTResult.js?v=build-5f0576c62518',
       /* 숙요 정본(Swiss 항성 달 황경). quantum.js 의 calcSukuyoData 가 이것 없이는 수(宿)를 내지 않는다. */
       '/js/core/sukuyo-astronomy.js?v=build-fd867ce17692',
@@ -9177,7 +9177,7 @@ function __cdEnsureSukuyoZiweiCoreLoaded() {
     '/js/core/saju/natal-core.generated.js?v=build-bb07a3eebbed',
     '/js/compat-llm-prompts.js?v=build-f4b380e036d0',
       '/js/core/saju/manse-shinsal.js',
-      '/js/saju-engine.js?v=build-ca8e3aeee610',
+      '/js/saju-engine.js?v=build-5a17b07dc285',
       '/js/core/sukuyo-astronomy.js?v=build-fd867ce17692',
       '/js/saju-engine-tarot-sukuyo-quantum.js?v=build-ca3e6929cb4f'
   ];
