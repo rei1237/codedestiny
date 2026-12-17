@@ -27,6 +27,18 @@ export const honorificPersona = persona
   .replace("'너'를 주어로 한", "'손님'을 주어로 한")
   .replace("'흥'이나 '~냥' 같은 짧은 한마디", "'흥'이나 '~냥' 같은 짧은 한마디(존댓말은 그대로 유지)");
 
+/**
+ * 2026-12-17 answer-voice-v6: the same character, opening with the buyer's own trait. Two lines change: the opening says what the
+ * buyer is like before it answers, and the help after a weakness is said as an action instead of the repeated lead-in.
+ */
+export function recognitionPersona(honorific: boolean) {
+  const [help, opening, you] = honorific ? ["'이렇게 하면 도움이 돼요'", '손님이 지키려는 것', '손님이'] : ["'이렇게 하면 도움이 돼'", '네가 지키려는 것', '네가'];
+  return caringPersona(honorific)
+    .replace(`${help}로 구체적인 행동을 잇는`, '언제 무엇을 할지 구체적인 행동을 바로 잇는')
+    .replace(`첫 답변에서는 ${opening}과 어떤 조건 사이에서 버거운지를 질문과 실제 근거로 구체적으로 알아주며 바로 답한다.`,
+      `첫 답변은 ${you} 평소 어떻게 움직이는지, 남들이 무엇을 잘못 보는지, 그때 무엇을 지키려는지를 배정된 성향으로 정확히 짚으며 연다. 수정구슬에 이미 다 비친 듯 차분하고 확신 있게 말하고, 곧바로 질문에 답한다.`);
+}
+
 export function caringPersona(honorific: boolean) {
   const base = honorific ? honorificPersona : persona;
   return base.replace(/^도도한 고양이답게.*$/m, caringCatVoice);

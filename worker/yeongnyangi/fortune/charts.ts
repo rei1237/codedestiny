@@ -1,4 +1,5 @@
 import { getTarotCardImageUrl } from '../../../src/features/fortune-tea-house/lib/tarotCardImageMap';
+import {NAKSHATRA_ATTRIBUTES} from '../../../constants/nakshatra-attributes.js';
 import {validateDomainFacts} from './shared/consumer-facts';
 import type {DomainContext,DomainId} from './shared/contracts';
 import {tombReadingRows} from '../../../lib/saju/natal-core/tomb.mjs';
@@ -40,6 +41,16 @@ const titles: Record<DomainId, string> = {
   astrology: "너의 별자리 차트",
   tarot: "너의 카드 배열",
 };
+const PLANET_KO: Record<string, string> = {
+  Sun: "태양", Moon: "달", Mercury: "수성", Venus: "금성", Mars: "화성", Jupiter: "목성", Saturn: "토성",
+  Uranus: "천왕성", Neptune: "해왕성", Pluto: "명왕성", Chiron: "키론", NorthNode: "북쪽 노드", SouthNode: "남쪽 노드",
+};
+/** A placement as the buyer reads it: sign, degree, house and retrograde, never the engine's field names. */
+function place(point: any): string {
+  const degree = Number(point?.degree);
+  return [`${point?.signKo || "미상"}${Number.isFinite(degree) ? ` ${degree.toFixed(1)}도` : ""}`,
+    Number.isInteger(point?.house) ? `${point.house}번 하우스` : "", point?.retrograde === true ? "역행" : ""].filter(Boolean).join(" · ");
+}
 function display(v: unknown): string {
   if (v == null) return "미상";
   if (Array.isArray(v)) return v.map(display).join(" · ");
@@ -181,19 +192,23 @@ export function chartView(c: DomainContext, source = "local"): ChartView {
     groups.push({
       label: "달의 자리",
       items: [
-        { label: "낙샤트라", value: display(f.moon?.nakshatra) },
+        { label: "낙샤트라", value: NAKSHATRA_ATTRIBUTES.find((row: any) => row.nameEn === f.moon?.nakshatra)?.nameKo || display(f.moon?.nakshatra) },
         { label: "파다", value: display(f.moon?.pada) },
       ],
     });
   } else
     groups.push({
       label: "계산 차트",
-      items: c.facts
-        .filter((f) => ["planets", "ascendant", "houses"].includes(f.label))
-        .map((f) => ({ label: f.label, value: display(f.value) })),
+      items: [
+        ...(Array.isArray(f.planets) ? f.planets.map((p: any) => [p.name, p]) : Object.entries(f.planets || {}))
+          .map(([name, p]: [string, any]) => ({ label: PLANET_KO[name] || p?.nameKo || name, value: place(p) })),
+        ...(f.ascendant ? [{ label: "상승점", value: place(f.ascendant) }] : []),
+      ],
     });
   if (source === "local" && ["vedic", "sukuyo", "astrology"].includes(c.domain))
     source = c.engineFacts?.options?.providerVersion || "Swiss Ephemeris · 기존 서비스의 천문 계산";
+  // The engine's own marker is never a sentence for the buyer.
+  if (source === "local") source = c.domain === "tarot" ? "네가 뽑은 카드 그대로" : "출생 정보로 계산한 명반";
   return {
     domain: c.domain,
     title: titles[c.domain],

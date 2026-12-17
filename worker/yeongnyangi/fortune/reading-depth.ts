@@ -83,7 +83,7 @@ function usedBefore(previous:readonly Partial<ChapterBody>[]){
  return actions.length||quotes.length?{rule:'앞 장에서 이미 권한 행동과 쓴 대사다. 되풀이하지 않고 이 장에서만 나오는 새 행동과 새 장면을 쓴다.',...(actions.length?{actions}:{}),...(quotes.length?{quotes}:{})}:undefined;
 }
 /** domainRules.readingDepth: how many paragraphs, what they carry, and the weakness → help order. The same for every speaker (chapter.ts personaPrompt). */
-export function readingDepthPrompt(input:{chapter:ChapterSpec;previous?:readonly Partial<ChapterBody>[]},{cardsOnly=false}:{cardsOnly?:boolean}={}):Record<string,unknown>|undefined{
+export function readingDepthPrompt(input:{chapter:ChapterSpec;previous?:readonly Partial<ChapterBody>[]},{cardsOnly=false,traits=false}:{cardsOnly?:boolean;traits?:boolean}={}):Record<string,unknown>|undefined{
  const sections=depthSections(input.chapter);
  if(!sections.length)return undefined;
  const count=total(sections),[low,high]=DEPTH_PARAGRAPH_CHARS;
@@ -92,8 +92,8 @@ export function readingDepthPrompt(input:{chapter:ChapterSpec;previous?:readonly
  return {
   rule:`소절마다 sections에 적힌 수만큼 문단을 쓴다. 문단 하나는 ${low}~${high}자, 네 문장 이상으로 논점 하나를 끝까지 푼다(장 전체 ${count}문단, 약 ${count*Math.round((low+high)/2)}자). 다 채우기 전에 끝내지 않고, 앞 문단을 바꿔 말하는 대신 새 근거·장면·조건·행동을 쓴다.`,
   sections:Object.fromEntries(sections.map(row=>[row.id,row.paragraphs])),
-  flow:`소절의 역할 안에서 이 순서를 빠짐없이 잇는다: ${cardsOnly?'뽑은 카드의 이름과 놓인 자리, 질문한 상황에서 가리키는 것 → 그것이 하루 중 드러나는 장면 → 잘 쓸 때의 힘과 지나칠 때의 걸림돌':'계산 근거의 이름과 쉬운 뜻, 타고난 기질에서 드러나는 모습 → 하루 중 그 기질이 보이는 장면 → 잘 쓰일 때의 힘과 과해질 때의 약점'} → 화자의 말투로 "이렇게 하면 도움이 된다"고 여는 오늘 할 행동과 그 이유 → 상황이 갈리는 조건과 확인할 신호.`,
-  help:`약점·마찰·위험을 말하면 같은 소절이나 바로 다음 소절에서 반드시 "이렇게 하면 도움이 된다"는 말을 화자의 말투로 이어, 언제·어디서·무엇을·얼마나 할지 말한다. 약점만 말하고 장을 끝내지 않는다.`,
+  flow:`소절의 역할 안에서 이 순서를 빠짐없이 잇는다: ${cardsOnly?'뽑은 카드의 이름과 놓인 자리, 질문한 상황에서 가리키는 것 → 그것이 하루 중 드러나는 장면 → 잘 쓸 때의 힘과 지나칠 때의 걸림돌':'계산 근거의 이름과 쉬운 뜻, 타고난 기질에서 드러나는 모습 → 하루 중 그 기질이 보이는 장면 → 잘 쓰일 때의 힘과 과해질 때의 약점'} → ${traits?'오늘 할 행동 하나와 그 행동이 이 손님에게 맞는 이유':'화자의 말투로 "이렇게 하면 도움이 된다"고 여는 오늘 할 행동과 그 이유'} → 상황이 갈리는 조건과 확인할 신호.`,
+  help:traits?'약점·마찰·위험을 말하면 바로 다음 문장에서 언제·어디서·무엇을·얼마나 할지 행동으로 잇는다. "이럴 때는 이렇게 하면 도움이 돼"처럼 내용 없는 이음말은 쓰지 않고 행동을 바로 말한다. 약점만 말하고 장을 끝내지 않는다.':`약점·마찰·위험을 말하면 같은 소절이나 바로 다음 소절에서 반드시 "이렇게 하면 도움이 된다"는 말을 화자의 말투로 이어, 언제·어디서·무엇을·얼마나 할지 말한다. 약점만 말하고 장을 끝내지 않는다.`,
   ...(used?{used}:{}),
  };
 }

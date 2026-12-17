@@ -45,7 +45,7 @@ const present = (v:unknown):boolean => v !== null && v !== undefined && v !== ''
 
 // Use the engine's final verdict, including user-confirmed flips. Never infer
 // strength from an element count, a score, or the partner's chart.
-function strengthAdvice(facts:readonly Evidence[]) {
+export function strengthAdvice(facts:readonly Evidence[]) {
   const fact = (label:string) => facts.find(f => f.id.startsWith('saju.') && f.label === label);
   const strength = fact('strengthHeuristic'), jong = fact('jong'), usefulGod = fact('usefulGod');
   const record = (value:unknown):Record<string,unknown> | undefined =>
