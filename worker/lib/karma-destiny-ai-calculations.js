@@ -816,7 +816,7 @@ export async function buildKarmaDestinyIntegratedResult(env, birthInfo = {}, opt
     lenses.saju = lensBlock("saju", { confidence: "none", omittedFields: ["all"] });
   }
 
-  // ── 숙요 — 입력 순간을 UTC/JD로 고정하고 Swiss 달 황경에서 산출한다 ────────
+  // ── 숙요 — 새 상담은 음력 월숙표, 시작한 상담은 저장된 렌즈를 그대로 쓴다 ────────
   try {
     const birthDate = parseBirthDate(birthInfo.birthDate);
     const birthTime = parseBirthTime(birthInfo.birthTime);
@@ -831,7 +831,7 @@ export async function buildKarmaDestinyIntegratedResult(env, birthInfo = {}, opt
         timezoneOffset: Number.isFinite(Number(birthPlace.timezoneOffset)) ? Number(birthPlace.timezoneOffset) : undefined,
         latitude: birthPlace.latitude, longitude: birthPlace.longitude,
         birthTimeKnown: !birthTimeUnknown,
-      }, options)
+      }, { ...options, mansionRule: options.mansionRule ?? null })
       : null;
     if (natal) {
       lenses.sukuyo = lensBlock("sukuyo", {

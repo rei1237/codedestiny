@@ -32,7 +32,7 @@ function teaHarness(state) {
   };
   // S16: 라운드 재시도·완화 하한·문장 정리 도우미도 함께 싣는다(그룹당 라운드 3회 × 최대 3라운드).
   Object.assign(ctx, { TEA_GROUP_ATTEMPTS_PER_ROUND: 3, TEA_MAX_ROUNDS: 3 });
-  load(ctx, "../../worker/routes/fortune-tea-house.js", ["teaField", "teaSet", "teaNarrativeText", "pickTeaCheckpointFields", "teaCheckpointProgress", "generateTeaCheckpoint",
+  load(ctx, "../../worker/routes/fortune-tea-house.js", ["teaField", "teaSet", "teaNarrativeText", "pickTeaCheckpointFields", "teaCheckpointProgress", "generateTeaCheckpoint", "withTeaSukuyoTraits",
     "teaRound", "teaGroupNeedsWork", "teaGroupHasAttempts", "teaCheckpointRetryable", "teaIsFinalAttempt", "teaLengthFloor", "isFortuneTeaHouseComplete", "teaPartialOrExhausted",
     "mapTeaPartStrings", "scrubTeaSentences", "scrubTeaRepeatedSentences"]);
   const run = () => ctx.generateTeaCheckpoint({}, {}, {}, { auth: {}, resultId: "same", lockToken: "lock", checkpoint: state, body: {} });

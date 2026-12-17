@@ -25,7 +25,7 @@ export function SukuyoBasicResult({result,onOpenAtlas}:{result:SukuyoResult;onOp
  return <section className="sukuyo-basic-result" aria-live="polite">
   <img className="sukuyo-master-art" src="/images/master-profiles/hanbi-sukuyo-reading.webp" width="1200" height="800" loading="lazy" alt="달빛 아래 책을 펼쳐 본명숙을 읽는 서한비"/>
   <h2>당신의 본명숙은 {result.mansion}</h2><p>27숙 중 {canonical.natalSukuyo.displayIndex}번째 자리예요. 태어난 순간 달의 위치를 바탕으로 성향의 흐름을 살펴봅니다.</p>
-  {result.timeKnown===false&&<p>태어난 시각을 몰라 정오 기준으로 읽었어요. 숙의 경계에 가까운 날에는 실제 본명숙이 달라질 수 있어요.</p>}
+  {result.timeKnown===false&&<p>태어난 시각을 몰라도 본명숙은 그대로예요. 하루에 숙은 하나이고 자정에 바뀌어요.</p>}
   <p>서한비입니다. 달이 머문 자리에서 당신의 성향을 읽어 드릴게요. 강점과 마음이 지치는 순간을 함께 살펴보겠습니다.</p>
   <dl className="daily-basis"><div><dt>방향</dt><dd>{canonical.natalSukuyo.direction}</dd></div><div><dt>속성</dt><dd>{canonical.natalSukuyo.element}</dd></div></dl>
   <div className="sukuyo-summary">{reading.summaryCards.map((card,i)=><article className="paper" key={i}><h3>{card.label}</h3><strong>{card.value}</strong><p>{card.note}</p></article>)}</div>
@@ -34,7 +34,7 @@ export function SukuyoBasicResult({result,onOpenAtlas}:{result:SukuyoResult;onOp
   <section><h2>관계를 살펴보는 여섯 가지 관점</h2>{reading.relationMiniMap.map((item,i)=><details className="paper" key={i}><summary>{item.label} · {item.han}</summary><p>{item.essence}</p><p>{item.light}</p><p>{item.shadow}</p><p>{item.guide}</p></details>)}</section>
   <section className="paper"><h2>{reading.guardian.name}의 메시지</h2><p>{reading.guardian.mantra}</p></section>
   {onOpenAtlas&&<Button variant="weak" onClick={onOpenAtlas}>27수 별자리 도감 보기</Button>}
-  <details><summary>계산 기준과 한계</summary>{result.limitations.map((line,i)=><p key={i}>{line}</p>)}<p>본명숙은 항성 달 황경을 27구간으로 나누어 계산해요. 해석은 미래를 보장하지 않아요.</p><p>계산 버전: {result.engineVersion}</p></details>
+  <details><summary>계산 기준과 한계</summary>{result.limitations.map((line,i)=><p key={i}>{line}</p>)}<p>본명숙은 태어난 날의 음력 날짜로 정해요. 예전에 본 숙과 다를 수 있어요. 해석은 미래를 보장하지 않아요.</p><p>계산 버전: {result.engineVersion}</p></details>
   <p className="muted">이 결과는 현재 화면에서만 확인할 수 있으며 보관함에 저장되지 않아요.</p>
  </section>;
 }

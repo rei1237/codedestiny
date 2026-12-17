@@ -4,7 +4,7 @@
 // 오늘의 길흉을 낸다. 이 파일에는 점술 로직이 없다 — 배선만 한다.
 //
 //   사주   calculateLifeBookAiSaju(명식 정본) + judgeSajuDayFortune(일진 길흉)
-//   숙요점 Swiss 항성 달 황경 + buildSukuyoFromMoonLongitude + judgeDayFortune
+//   숙요점 음력 월숙표(selectNatalMansionRule) + judgeDayFortune — 본명숙과 오늘의 숙이 같은 방식이다
 //   베다점 Swiss Ephemeris 시데리얼 달 + assembleTodayMoon(= /api/nakshatra/today 와 동일 경로)
 //   수비학 lib/numerology/personal-day.mjs(= Threads 20:30 수비학 글과 같은 계산)
 //
@@ -23,7 +23,7 @@
 //                수비학 카드 하나만 계산한다(사주·숙요·베다는 그 입력으로 개인화하지 않는다 — 생시·성별이 없다).
 //                birth 없는 요청에서는 무시한다: 공개 모드 캐시 키에 only 가 없어 한 장짜리 응답이 전체 키에 굳는다.
 
-// 🔴 음력일은 화면 표시 메타데이터에만 사용한다. 27수는 공통 Swiss 항성 달 황경으로 직접 결정한다.
+// 🔴 음력일은 화면 표시 메타데이터에만 사용한다. 27수는 공통 코어가 월숙표로 정한다(sukuyo-lunar-table.js).
 // 🔴 일주는 한국 음양력 코어에서 잡는다. 값은 안 움직인다 — 정오 일주는 lunar-javascript 와
 // 코어가 표본 7,224건(1950~2035)에서 전건 일치한다(실측 2026-08-27). 달력 축을 하나로 두는 것이 목적이다.
 import { BRANCH_HANJA, STEM_HANJA, ganji, lunarToSolar, solarToLunar } from "../../lib/korean-calendar/index.js";
@@ -33,7 +33,8 @@ import { judgeSajuDayFortune } from "../lib/saju-day-fortune.js";
 import { hubVoice } from "../lib/today-hub-voice.js";
 import { sajuAuthorityOn } from "../lib/saju-authority-consumer.js";
 import { remedyFactsOn } from "../lib/engine-rollout.js";
-import { buildSukuyoFromMoonLongitude, calculateSukuyoForMoment } from "../lib/sukuyo-astronomy.js";
+import { applyMansionRule, buildSukuyoFromMoonLongitude, calculateSukuyoForMoment } from "../lib/sukuyo-astronomy.js";
+import { selectNatalMansionRule } from "../lib/natal-mansion.js";
 import { judgeDayFortune } from "../lib/sukuyo-relation-core.js";
 import { assembleTodayMoon } from "../lib/nakshatra-codex.js";
 import { computeTodaySky } from "../lib/today-sky.js";
@@ -136,9 +137,10 @@ function dateKey({ year, month, day }) {
 
 // 본명 나크샤트라 이름. assembleTodayMoon 이 타라발라를 잴 때 쓰는 것과 같은 대응
 // (본명수 index + CROSSWALK_OFFSET) % 27 을 그대로 따른다 — 여기서 다른 규칙을 쓰면 두 값이 어긋난다.
-function natalNakshatraNameKo(natalMansionIndex) {
+// 월숙표로 정한 본명숙은 달 자리와 다른 달력이므로 그때는 실제 본명 나크샤트라(natalNakshatraIndex)를 쓴다.
+function natalNakshatraNameKo(natalMansionIndex, natalNakshatraIndex = null) {
   if (!Number.isInteger(natalMansionIndex)) return "";
-  const attrs = getNakshatraAttributes((natalMansionIndex + CROSSWALK_OFFSET) % 27);
+  const attrs = getNakshatraAttributes(natalNakshatraIndex ?? (natalMansionIndex + CROSSWALK_OFFSET) % 27);
   return attrs ? attrs.nameKo : "";
 }
 
@@ -374,7 +376,7 @@ function buildNumber(input, today, wantDetail) {
 
 // 오늘 하늘(해·달의 시데리얼 황경 + 판창가 + 타라발라).
 // Swiss 가 죽어도 나머지 두 점술은 살려야 하므로 예외를 삼킨다.
-async function resolveTodaySky(env, today, natalIndex, requestUrl) {
+async function resolveTodaySky(env, today, natalIndex, requestUrl, natalNakshatraIndex = null) {
   try {
     const sky = await computeTodaySky(env, today, { requestUrl });
     if (!sky) return null;
@@ -385,8 +387,9 @@ async function resolveTodaySky(env, today, natalIndex, requestUrl) {
       moonLon,
       lunar: { month: lunar.lunarMonth, day: lunar.lunarDay, isLeap: lunar.isLeapMonth },
       myMansionIndex: natalIndex,
+      myNakshatraIndex: natalNakshatraIndex,
     });
-    return { moonLon, sunLon, todayMoon, panchanga, natalNakshatraKo: natalNakshatraNameKo(natalIndex) };
+    return { moonLon, sunLon, todayMoon, panchanga, natalNakshatraKo: natalNakshatraNameKo(natalIndex, natalNakshatraIndex) };
   } catch (error) {
     console.warn("[today-hub-vedic-skip]", String(error?.message || error).slice(0, 200));
     return null;
@@ -429,12 +432,13 @@ export async function buildTodayFortunes(env, input, today, { requestUrl, wantDe
   await primeCmsRecords(env);
 
   const todayLunar = toLunarParts({ ...today, hour: 12, minute: 0, calendarType: "solar" });
+  const mansionRule = selectNatalMansionRule(env, hub ? "fortune-today" : "yeongnyangi");
   const natalSukuyo = input
     ? await calculateSukuyoForMoment(env, {
       ...input,
       timezoneOffset: 9,
       birthTimeKnown: !input.timeUnknown,
-    }, { requestUrl })
+    }, { requestUrl, mansionRule })
     : null;
   const natalIndex = Number.isInteger(Number(natalSukuyo?.index)) ? Number(natalSukuyo.index) : null;
 
@@ -450,9 +454,9 @@ export async function buildTodayFortunes(env, input, today, { requestUrl, wantDe
     console.warn("[today-hub-saju-skip]", String(error?.message || error).slice(0, 200));
   }
 
-  const sky = await resolveTodaySky(env, today, natalIndex, requestUrl);
+  const sky = await resolveTodaySky(env, today, natalIndex, requestUrl, natalSukuyo?.rule ? natalSukuyo.nakshatraIndex : null);
   const todaySukuyo = sky?.moonLon != null
-    ? buildSukuyoFromMoonLongitude(sky.moonLon, { lunarMonth: todayLunar.month, lunarDay: todayLunar.day, isLeapMonth: todayLunar.isLeap })
+    ? applyMansionRule(buildSukuyoFromMoonLongitude(sky.moonLon, { lunarMonth: todayLunar.month, lunarDay: todayLunar.day, isLeapMonth: todayLunar.isLeap }), mansionRule, { ...today, birthTimeKnown: false })
     : null;
   const sukuyo = buildSukuyo(natalIndex, natalSukuyo, todaySukuyo, wantDetail);
   const vedic = buildVedic(sky, natalSukuyo?.nameKo ? `${natalSukuyo.nameKo}수` : "", wantDetail);

@@ -22,6 +22,13 @@ function normalizeIndex(index) {
   return ((Math.floor(n) % 27) + 27) % 27;
 }
 
+/** 두 숙 사이의 전통 거리. 한 바퀴를 아홉 칸씩 나눈 자리라 열 칸은 원거리다. @returns {"same"|"near"|"middle"|"far"} */
+function traditionalDistanceTier(shortestDistance) {
+  const distance = Number(shortestDistance);
+  if (distance === 0) return "same";
+  return distance <= 4 ? "near" : distance <= 9 ? "middle" : "far";
+}
+
 // 27수 순행 거리(0~26) → 6종 관계와 방향별 역할(aRole=기준 자리, bRole=상대 자리).
 //
 // bRole 은 전통 삼구(三九)의 비법 순서에서 순행 d 칸에 놓인 자리 이름이다.
@@ -431,6 +438,7 @@ function judgeDayFortune(myMansionIndex, dayMansionIndex) {
 }
 
 export {
+  traditionalDistanceTier,
   SUKUYO_RELATION_HAN,
   SUKUYO_ROLE_PROFILES,
   DAY_TIER_LABEL,

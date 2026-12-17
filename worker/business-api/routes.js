@@ -144,7 +144,7 @@ export async function handleBusinessApi(
       });
       if (rejected) return rejected;
       const input = JSON.parse(await readBoundedText(request, 8192));
-      return respond(await calculate(p.slug, input));
+      return respond(await calculate(p.slug, input, env));
     }
     if (!["dashboard", "key"].includes(path))
       return problem(404, "NOT_FOUND", "경로를 확인해 주세요.");

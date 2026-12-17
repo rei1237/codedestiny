@@ -2,7 +2,7 @@
 import '../fixtures/free-fortune-campaign-clock.cjs';
 import { readFileSync } from 'node:fs';
 import { jest } from '@jest/globals';
-import { READING_EDITIONS } from '../../lib/consultation/reading-edition.mjs';
+import { CURRENT_READING_EDITION, LUNAR_MANSION_EDITION, READING_EDITIONS } from '../../lib/consultation/reading-edition.mjs';
 
 // 문구 판 핀: 옛 글을 산 사람은 옛 글, 산 적 없는 사람은 새 글. 모르면 옛 글.
 const auth = jest.fn();
@@ -49,7 +49,7 @@ test('the cookie names are the ones auth.js uses', () => {
 test('a visitor without credentials gets the new copy and is never looked up', async () => {
   for (const headers of [{}, { Authorization: 'Bearer ' }, { Authorization: 'Bearer null' }, { Cookie: 'theme=dark; fortune_auth_token=' }]) {
     expect(hasCredentials(call('/x', {}, headers))).toBe(false);
-    expect(await resolveReadingEdition(call('/x', {}, headers), {}, KEY)).toBe(2);
+    expect(await resolveReadingEdition(call('/x', {}, headers), {}, KEY)).toBe(CURRENT_READING_EDITION);
   }
   expect(auth).not.toHaveBeenCalled(); expect(connectDb).not.toHaveBeenCalled();
   expect(hasCredentials(call('/x', {}, { Cookie: 'a=b; fortune_auth_refresh=abc==' }))).toBe(true);
@@ -70,7 +70,7 @@ test('legacy feature arrays have no time, so they keep the original copy', async
 });
 
 test('a purchase after the cutoff, or no purchase at all, gets the new copy', async () => {
-  expect(await resolveReadingEdition(call('/x', {}), {}, KEY)).toBe(2);
+  expect(await resolveReadingEdition(call('/x', {}), {}, KEY)).toBe(CURRENT_READING_EDITION);
   rows.ContentEntitlement = [{ unlockedAt: NEW, createdAt: NEW }];
   expect(await resolveReadingEdition(call('/x', {}), {}, KEY)).toBe(2);
 });
@@ -110,7 +110,7 @@ test('the free public route serves new copy to visitors and the original to earl
 test('/api/reading-edition rewrites only what the page sent, and only for the new edition', async () => {
   const ask = async (body, headers) => { const response = await handleReadingEdition(call('/api/reading-edition', body, headers), {}); expect(response.headers.get('Cache-Control')).toContain('no-store'); return [response.status, await response.json()]; };
   const body = { featureKey: 'vedic_basic_reading', texts: ['옛 글입니다.', '제목'] };
-  expect(await ask(body, {})).toEqual([200, { ok: true, featureKey: 'vedic_basic_reading', edition: 2, texts: ['새 글입니다.', '제목'] }]);
+  expect(await ask(body, {})).toEqual([200, { ok: true, featureKey: 'vedic_basic_reading', edition: CURRENT_READING_EDITION, texts: ['새 글입니다.', '제목'] }]);
   rows.Payment = [{ createdAt: OLD }];
   expect(await ask(body)).toEqual([200, { ok: true, featureKey: 'vedic_basic_reading', edition: 1 }]);
   for (const bad of [{ ...body, featureKey: KEY }, { ...body, texts: [] }, { ...body, texts: [1] }, { ...body, texts: ['가'.repeat(2_001)] }, { ...body, texts: Array(31).fill('가'.repeat(2_000)) }]) expect((await ask(bad, {}))[0]).toBe(400);
@@ -131,4 +131,19 @@ test('every route that renders an editioned product passes through the edition',
     expect(readFileSync(file, 'utf8')).toContain(`applyReadingEdition(${key}`);
   }
   expect(readFileSync('app/saju-guardian/SajuGuardianClient.tsx', 'utf8')).toContain('useReadingEdition(');
+});
+
+test('the lunar mansion table reaches only readings bought from its edition on', async () => {
+  const { editionMansionRule } = await import('../../worker/lib/reading-edition.js');
+  const on = { NATAL_MANSION_LUNAR_TABLE_V1: 'true' }, key = 'sukuyo-nature-deep-dive';
+  const since = new Date(READING_EDITIONS.find(({ edition }) => edition === LUNAR_MANSION_EDITION).startsAt);
+  expect(await editionMansionRule(call('/x', {}), on, key)).toBe('lunar-table-v1');
+  expect(await editionMansionRule(call('/x', {}), { NATAL_MANSION_LUNAR_TABLE_V1: '' }, key)).toBe(null);
+  rows.ContentEntitlement = [{ unlockedAt: new Date(since.getTime() - 1), createdAt: OLD }];
+  expect(await editionMansionRule(call('/x', {}), on, key)).toBe(null);
+  rows.ContentEntitlement = [{ unlockedAt: since, createdAt: since }];
+  expect(await editionMansionRule(call('/x', {}), on, key)).toBe('lunar-table-v1');
+  // 조회가 실패하면 이미 산 사람의 숙을 바꾸지 않는다.
+  rows.ContentEntitlement = new Error('db');
+  expect(await editionMansionRule(call('/x', {}), on, key)).toBe(null);
 });

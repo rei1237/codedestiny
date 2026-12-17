@@ -1,4 +1,4 @@
-import { sukuyoForReading } from './provider';
+import { byLunarTable, sukuyoForReading } from './provider';
 import { relationFromForwardDistance } from "../../../lib/sukuyo-relation-core.js";
 import { distanceLabelByRule } from '../../../lib/sukuyo-premium.js';
 import { context, domain } from "../shared/domain";
@@ -36,7 +36,9 @@ export const sukuyo = domain(
     };
     const a = await calculate(input.personA!);
     if (input.readingMode === 'personal') {
-      const natal = context('sukuyo',{personA:a},['천문식 27숙 개인 분석입니다. 상대 정보 없이 궁합을 추정하지 않습니다.']);
+      const natal = context('sukuyo',{personA:a},[byLunarTable(a)
+        ? '음력 월숙표로 센 27숙 개인 분석입니다. 상대 정보 없이 궁합을 추정하지 않습니다.'
+        : '천문식 27숙 개인 분석입니다. 상대 정보 없이 궁합을 추정하지 않습니다.']);
       if (engineEnv.verifiedSukuyo && engineEnv.runtimeEnv?.SUKUYO_IMD_NEW_ORDERS_V1 === 'true') natal.engineVersion = a.astronomyVersion;
       return natal;
     }
@@ -55,7 +57,9 @@ export const sukuyo = domain(
         distanceLabel: distanceLabelByRule(Math.min(forward,(27-forward)%27),relation.relationType),
         relation,
       },
-      ["천문식 27숙 계산이며 음력 고정표 방식과 구분합니다."],
+      [byLunarTable(a)
+        ? "음력 월숙표로 센 27숙입니다. 달의 실제 위치로 세는 방식과는 숙이 다를 수 있습니다."
+        : "천문식 27숙 계산이며 음력 고정표 방식과 구분합니다."],
     );
   },
 );

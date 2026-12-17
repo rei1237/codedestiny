@@ -9,7 +9,7 @@ import {context} from '../shared/domain';
 import {FortuneError,type DomainContext,type DomainId,type FortuneInput,type FortuneLLMRequest} from '../shared/contracts';
 import {ganji,formatPillar} from '../../../../lib/korean-calendar/index.js';
 import {tenGodFor} from '../../../lib/life-book-ai-saju.js';
-import {sukuyoForReading} from '../sukuyo/provider';
+import {byLunarTable,sukuyoForReading} from '../sukuyo/provider';
 import {relationFromForwardDistance} from '../../../lib/sukuyo-relation-core.js';
 import {drawTarotCardsForSpread} from '../../../../lib/tarot/tarot-interpretation-engine.mjs';
 import {buildKuseiPromptPayload} from '../../../../app/fortune/prompt-hub/kusei-calc';
@@ -77,7 +77,7 @@ export async function calculateFree(category:string,input:FortuneInput,draft:Rec
   const c=await domains[d].calculate(domains[d].validateInput({...input,readingMode:'personal'}),{runtimeEnv:env,asOf:at,verifiedSukuyo:d==='sukuyo'});
   const natal=natalProfileOf(c);
   if(!natal)throw new FortuneError('NATAL_FACTS_UNAVAILABLE',503);
-  const natalProfile=traits?freeNatalV2(d,c,natal,input,env):natal;
+  const natalProfile=traits?freeNatalV2(d,c,natal):natal;
   const promptFacts=traits?pinDomainFacts({...c,facts:c.facts.map(fact=>fact.label==='natalProfile'?{...fact,value:natalProfile}:fact)},input,{runtimeEnv:env,asOf:at}):c;
   return {category,day,title:config.label,kind:'calculated',summary:natalProfile.summary,paragraphs:natalProfile.paragraphs,basis:natalProfile.basis,limitations:natalProfile.limitations,charts:[chartView(c)],prompt:withContinuation(buildDomainPrompt(d,input,promptFacts)),natalProfile,version:traits?'anchovy-natal-v2':'anchovy-natal-v1'};
  }
@@ -92,7 +92,7 @@ export async function calculateFree(category:string,input:FortuneInput,draft:Rec
   basis=[{label:'나의 일간',value:String(f.dayMaster)},{label:'오늘의 일주 · KST 정오 기준',value:pillar},{label:'오늘 천간과의 십성',value:String(tg)}];
   paragraphs=[advice[0],advice[1],`이렇게 읽은 근거는 네 일간 ${f.dayMaster}와 오늘 일주 ${pillar}의 천간이 이루는 '${tg}' 관계야.`,`이건 오늘의 사건을 확정하는 말이 아니라, 서로 다른 기운의 관계를 선택의 관점으로 풀어본 거야. 타고난 장점도 과해지면 부담이 될 수 있다는 점은 기억해.`];
   limitations=c.limitations;kind='calculated';
-  if(traits&&category==='basic'){paragraphs=[...freeTraitLead('saju',c,input,env),`오늘은 이렇게 해 봐. ${advice[0]}`,advice[1],paragraphs[2]],summary=`${advice[0]} ${advice[1]}`;}
+  if(traits&&category==='basic'){paragraphs=[...freeTraitLead('saju',c),`오늘은 이렇게 해 봐. ${advice[0]}`,advice[1],paragraphs[2]],summary=`${advice[0]} ${advice[1]}`;}
   if(category==='dangsaju') {
    const stars=Object.entries(f.pillars as Record<string,string>).filter(([,v])=>!!v).map(([key,v])=>({label:({year:'초년',month:'청년',day:'중년',hour:'말년'} as Record<string,string>)[key],star:dangsaju.branches['자축인묘진사오미신유술해'['子丑寅卯辰巳午未申酉戌亥'.indexOf(v[1])] as keyof typeof dangsaju.branches]})).filter(x=>x.star);
    if(!stars.length)throw new FortuneError('CALENDAR_UNAVAILABLE',503);
@@ -116,7 +116,7 @@ export async function calculateFree(category:string,input:FortuneInput,draft:Rec
    if(paragraphs.length===2)paragraphs.push('출생시간이 없어 시간에 따라 달라지는 차트는 제외했어. 미산출 부분을 상상으로 채우지 않고 확인된 사주 근거에 한해 읽어줄게.');
     paragraphs.push('체계마다 보는 관점이 달라. 서로 같은 결론이라고 억지로 묶지 않고, 오늘 실천할 선택과 타고난 성향을 구분해서 읽어줘. '+advice[1]);
     prompt=promptParts.join('\n\n========================================\n\n');
-    const cross=traits?freeCross(contexts,input,env):null;
+    const cross=traits?freeCross(contexts):null;
     if(cross){summary=cross.summary;paragraphs=[...cross.paragraphs,`오늘은 이렇게 해 봐. ${advice[0]} ${advice[1]}`];basis=[...cross.basis,...basis.filter(row=>!cross.basis.some(item=>item.value===row.value))];limitations=plainLimits(limitations);}
    }
  } else if(category==='tarot') {
@@ -126,12 +126,13 @@ export async function calculateFree(category:string,input:FortuneInput,draft:Rec
   paragraphs.push('세 카드를 네 질문과 함께 읽어봐. 상대의 속마음이나 미래를 확정하는 답은 아니야. 지금 직접 바꿀 수 있는 행동 하나를 고르는 데 써줘.');kind='symbolic';limitations=['당일 최초 카드 배열을 보관합니다. 다시 읽어도 같은 카드입니다.'];
   const calculated=pinDomainFacts(attachNatalProfile(context('tarot',{spreadId:'three_card_cause_process_outcome',cards},limitations),input,{runtimeEnv:env,asOf:at}),input,{runtimeEnv:env,asOf:at});
   charts=[chartView(calculated)];prompt=buildDomainPrompt('tarot',input,calculated);
-  if(traits){const lead=freeTraitLead('tarot',calculated,input,env);if(lead.length){summary=lead[0].split(/(?<=[.!?])\s+/u).slice(0,3).join(' ');paragraphs=[...lead,...paragraphs.slice(0,-1),'세 장을 다 봤으면 지금 네가 직접 바꿀 수 있는 일 하나만 골라. 그걸 오늘 안에 해 봐.'];}}
+  if(traits){const lead=freeTraitLead('tarot',calculated);if(lead.length){summary=lead[0].split(/(?<=[.!?])\s+/u).slice(0,3).join(' ');paragraphs=[...lead,...paragraphs.slice(0,-1),'세 장을 다 봤으면 지금 네가 직접 바꿀 수 있는 일 하나만 골라. 그걸 오늘 안에 해 봐.'];}}
  } else if(['ziwei','sukuyo','vedic','astrology'].includes(category)) {
   const d=category as DomainId,c=await domains[d].calculate(domains[d].validateInput({...input,readingMode:'personal'}),{runtimeEnv:env,asOf:at,verifiedSukuyo:d==='sukuyo'}),chart=chartView(c);
   charts=[chart];prompt=buildDomainPrompt(d,input,c);
   basis=chart.groups.slice(0,3).flatMap(g=>g.items.slice(0,2).map(i=>({label:`${g.label} · ${i.label}`,value:i.value})));limitations=c.limitations;kind='calculated';
-  const frame=frames[category]||['네 본명숙은 태어난 순간의 달 위치에서 계산해.','가까운 관계에서도 편안한 거리는 서로 다를 수 있어.','네가 원하는 속도와 상대가 편한 속도를 말로 확인해봐.'];
+  const table=byLunarTable(c.facts.find(x=>x.label==='personA')?.value);
+  const frame=frames[category]||[table?'네 본명숙은 태어난 날의 음력 날짜로 세어.':'네 본명숙은 태어난 순간의 달 위치에서 계산해.','가까운 관계에서도 편안한 거리는 서로 다를 수 있어.','네가 원하는 속도와 상대가 편한 속도를 말로 확인해봐.'];
   paragraphs=[`${basis[0]?.label}에서 ‘${basis[0]?.value}’가 확인됐어. ${frame[0]}`,frame[1],`이 자료는 ${chart.title}에서 확인한 단서야. ${basis.slice(1,3).map(b=>`${b.label}: ${b.value}`).join(' · ')}. 한 값만으로 너를 규정하지는 않을게.`,frame[2]];
   if(category==='sukuyo') {
    const [year,month,date]=day.split('-').map(Number);
@@ -140,9 +141,9 @@ export async function calculateFree(category:string,input:FortuneInput,draft:Rec
    paragraphs[1]=`이 숙의 키워드는 ${(natal.keywords||[]).join('·')}이야. ${(natal.strengths||[]).join('·')}을 강점으로 읽지만, ${(natal.shadows||['한 가지 방식에 치우침']).join('·')}으로 과해지지 않도록 균형을 살펴봐.`;
    const relation=relationFromForwardDistance((today.index-natal.index+27)%27);
    if(!relation)throw new FortuneError('PRECISION_UNAVAILABLE',503);
-   basis.push({label:'오늘 정오의 숙과 본명숙 관계',value:String(relation.relationType)});
-   paragraphs[2]=`오늘은 한국 시간 정오의 달 위치를 기준으로 네 본명숙과 ${relation.relationType} 관계로 계산됐어. 이것은 오늘 살펴볼 관계의 상징이지, 실제 사람이 너를 어떻게 대할지 확정하는 뜻은 아니야.`;
-   limitations.push('오늘 숙은 KST 정오의 대표값입니다. 숙 경계 시각에는 달의 위치가 달라질 수 있습니다.');
+   basis.push({label:table?'오늘의 숙과 본명숙 관계':'오늘 정오의 숙과 본명숙 관계',value:String(relation.relationType)});
+   paragraphs[2]=`오늘은 ${table?'한국 날짜의 오늘의 숙을':'한국 시간 정오의 달 위치를'} 기준으로 네 본명숙과 ${relation.relationType} 관계로 계산됐어. 이것은 오늘 살펴볼 관계의 상징이지, 실제 사람이 너를 어떻게 대할지 확정하는 뜻은 아니야.`;
+   limitations.push(table?'오늘의 숙은 한국 날짜가 바뀌는 자정에 함께 바뀝니다.':'오늘 숙은 KST 정오의 대표값입니다. 숙 경계 시각에는 달의 위치가 달라질 수 있습니다.');
   }
  } else if(category==='kusei') {
   if(p!.birthPlace?.timezone!=='Asia/Seoul')throw new FortuneError('SAJU_KST_REQUIRED');

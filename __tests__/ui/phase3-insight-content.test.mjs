@@ -36,10 +36,12 @@ test("후속 정정 원고는 체계 혼동과 현실 결과 단정을 다시 �
   const retrograde = bySlug("vedic-retrograde-planets-practical-decoding");
   const career = bySlug("career-luck-interview-exam-prep-strategy");
 
+  // 본명숙 산출법을 음력 월숙표로 바꾸면서 다시 고친 글(2026-12-17).
+  const recalculated = new Set([dictionary, questions]);
   for (const article of [dictionary, questions, useo, retrograde, career]) {
     assert.ok(article);
     assert.equal(article.contentSource, "authored", article.slug);
-    assert.match(article.updatedAt, /^2026-09-26(?:T00:00:00\.000Z)?$/, article.slug);
+    assert.equal(article.updatedAt.slice(0, 10), recalculated.has(article) ? "2026-12-17" : "2026-09-26", article.slug);
     assert.ok(internalLinks(article.contentHtml).length >= 3, article.slug);
   }
   assert.doesNotMatch(dictionary.contentHtml, /월명숙은 외부 표현|숙요점에는 별의 상태를 표현하는 개념/);
@@ -72,7 +74,7 @@ test("명시 카테고리가 비교 키워드보다 먼저 적용된다", () => 
 
 test("우선 네 편은 검수 초안 전문과 실제 수정일을 사용한다", () => {
   const expected = {
-    "sukuyo-bonmyeongsuk-how-to-find": /전통 날짜표와 현재 서비스 계산/,
+    "sukuyo-bonmyeongsuk-how-to-find": /음력 달의 초하루 숙에서 날짜만큼 셉니다/,
     "sukuyo-what-is": /숙요 궁합의 여섯 관계군/,
     "ziwei-14-main-stars-complete-guide": /같은 무곡성도 궁에 따라 질문이 달라집니다/,
     "tarot-practical-reading-casebook-by-question": /교육용 가상 예시/,
@@ -82,7 +84,7 @@ test("우선 네 편은 검수 초안 전문과 실제 수정일을 사용한다
     const article = bySlug(slug);
     assert.ok(article, slug);
     assert.match(article.contentHtml, marker, slug);
-    assert.match(article.updatedAt, /^2026-09-26(?:T00:00:00\.000Z)?$/, slug);
+    assert.equal(article.updatedAt.slice(0, 10), slug.startsWith("sukuyo-") ? "2026-12-17" : "2026-09-26", slug);
     const bodyChars = stripHtml(article.contentHtml).replace(/\s+/g, "").length;
     assert.ok(bodyChars >= 2500, `${slug}: ${bodyChars}`);
     assert.ok(internalLinks(article.contentHtml).length >= 3, slug);
@@ -139,7 +141,7 @@ test("남은 우선 16편은 검증 근거와 공개 품질 기준을 충족한�
     const article = bySlug(slug);
     assert.ok(article, slug);
     assert.match(article.contentHtml, expectedMarkers[slug], slug);
-    assert.equal(article.updatedAt.slice(0, 10), slug === "sukuyo-27-mansions" ? "2026-12-16" : "2026-09-26", slug);
+    assert.equal(article.updatedAt.slice(0, 10), ["sukuyo-27-mansions", "sukuyo-compatibility-guide", "sukuyo-ankai", "sukuyo-antai", "nakshatra-what-is"].includes(slug) ? "2026-12-17" : "2026-09-26", slug);
     const bodyChars = stripHtml(article.contentHtml).replace(/\s+/g, "").length;
     assert.ok(bodyChars >= 2500, `${slug}: ${bodyChars}`);
     assert.ok(internalLinks(article.contentHtml).length >= 3, slug);

@@ -52,6 +52,8 @@ const limitations:Record<string,[string,string]>={
  '한국 음력·표준시를 기준으로 계산한 명반입니다.':['This chart was calculated using the Korean lunar calendar and standard time.','この命盤は韓国の旧暦と標準時を基準に計算しています。'],
  '출생지 경도·과거 서머타임으로 보정한 시각과 한국 음력으로 계산한 명반입니다.':['This chart uses the birth time corrected for birthplace longitude and historical daylight saving time, with the Korean lunar calendar.','この命盤は、出生地の経度と過去のサマータイムで補正した出生時刻と韓国の旧暦で計算しています。'],
  '천문식 27숙 개인 분석입니다. 상대 정보 없이 궁합을 추정하지 않습니다.':['This is an astronomical 27 mansion reading for one person. It does not estimate compatibility without a partner’s details.','天文式の二十七宿による個人鑑定です。相手の情報なしに相性は推定しません。'],
+ '음력 월숙표로 센 27숙 개인 분석입니다. 상대 정보 없이 궁합을 추정하지 않습니다.':['This is a 27 mansion reading for one person, counted from the lunar date of birth. It does not estimate compatibility without a partner’s details.','旧暦の月宿表で数えた二十七宿による個人鑑定です。相手の情報なしに相性は推定しません。'],
+ '음력 월숙표로 센 27숙입니다. 달의 실제 위치로 세는 방식과는 숙이 다를 수 있습니다.':['The 27 mansions are counted from the lunar date of birth. A method based on the actual position of the moon can give a different mansion.','旧暦の月宿表で数えた二十七宿です。月の実際の位置で数える方式とは宿が異なる場合があります。'],
  '천문식 27숙 계산이며 음력 고정표 방식과 구분합니다.':['This uses astronomical 27 mansion calculation, distinct from a fixed lunar table.','天文式の二十七宿計算で、旧暦の固定表による方式とは異なります。'],
  '요가·분할 차트는 원차트와 함께 해석합니다.':['Yogas and divisional charts are interpreted alongside the birth chart.','ヨーガと分割図は元のチャートと合わせて解釈します。'],
  '분할 차트의 행성 배치는 완전한 분할 하우스 명반이 아닙니다.':['Planet placements in the divisional chart are not a complete divisional house chart.','分割図の惑星配置は、完全な分割ハウスの命盤ではありません。'],

@@ -443,12 +443,12 @@
         "symbol": "./gemini.js"
       },
       {
-        "line": 7,
+        "line": 9,
         "kind": "import-or-injected-call",
         "symbol": "../../lib/gemini-input-token-limit.mjs"
       },
       {
-        "line": 79,
+        "line": 81,
         "kind": "call",
         "symbol": "providerCall"
       }
@@ -713,7 +713,7 @@
         "symbol": "../lib/gemini.js"
       },
       {
-        "line": 4280,
+        "line": 4281,
         "kind": "call",
         "symbol": "callGeminiText"
       }
@@ -833,17 +833,17 @@
         "symbol": "../lib/gemini.js"
       },
       {
-        "line": 4533,
+        "line": 4567,
         "kind": "call",
         "symbol": "callGeminiText"
       },
       {
-        "line": 6081,
+        "line": 6115,
         "kind": "call",
         "symbol": "callGeminiText"
       },
       {
-        "line": 6399,
+        "line": 6433,
         "kind": "call",
         "symbol": "callGeminiText"
       }
@@ -898,37 +898,37 @@
     "file": "worker/routes/karma-destiny-ai.js",
     "matches": [
       {
-        "line": 11,
+        "line": 12,
         "kind": "import-or-injected-call",
         "symbol": "../../lib/gemini-input-token-limit.mjs"
       },
       {
-        "line": 31,
+        "line": 32,
         "kind": "import-or-injected-call",
         "symbol": "../lib/gemini.js"
       },
       {
-        "line": 1704,
+        "line": 1705,
         "kind": "call",
         "symbol": "callGeminiText"
       },
       {
-        "line": 1731,
+        "line": 1732,
         "kind": "call",
         "symbol": "callGeminiText"
       },
       {
-        "line": 1819,
+        "line": 1820,
         "kind": "call",
         "symbol": "callGeminiText"
       },
       {
-        "line": 1859,
+        "line": 1860,
         "kind": "call",
         "symbol": "callGeminiText"
       },
       {
-        "line": 2286,
+        "line": 2287,
         "kind": "call",
         "symbol": "callGeminiText"
       }
@@ -1128,29 +1128,24 @@
     "file": "worker/routes/sukuyo-compatibility-ai.js",
     "matches": [
       {
-        "line": 30,
+        "line": 32,
         "kind": "import-or-injected-call",
         "symbol": "../lib/gemini.js"
       },
       {
-        "line": 35,
+        "line": 37,
         "kind": "import-or-injected-call",
         "symbol": "../lib/structured-consultation.js"
       },
       {
-        "line": 1542,
+        "line": 1575,
         "kind": "call",
         "symbol": "callGeminiJsonWithRetry"
       },
       {
-        "line": 1594,
+        "line": 1627,
         "kind": "call",
         "symbol": "callGeminiJsonWithRetry"
-      },
-      {
-        "line": 1787,
-        "kind": "call",
-        "symbol": "callGeminiText"
       },
       {
         "line": 1825,
@@ -1158,7 +1153,12 @@
         "symbol": "callGeminiText"
       },
       {
-        "line": 2606,
+        "line": 1863,
+        "kind": "call",
+        "symbol": "callGeminiText"
+      },
+      {
+        "line": 2648,
         "kind": "call",
         "symbol": "callGeminiText"
       }

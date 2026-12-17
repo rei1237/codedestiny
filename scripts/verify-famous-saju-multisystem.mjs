@@ -2,7 +2,7 @@
 // 유명인 다체계 표 모듈(lib/famous-saju/celebrity-multi-system.ts) 가드 — fail-closed.
 //
 // 본다:
-//   1. 숙요 줄은 날짜형 화면의 12:00 KST 대표값을 쓰고, 생시를 넣은 엔진은 시각을 반영한다.
+//   1. 숙요 줄은 음력 생일(월숙표)로 정한다. 같은 날이면 생시와 관계없이 같은 숙이다.
 //      1900년 이전·2100년 이후는 unavailable.
 //   2. 베다 줄: 1582-10-15 이전 unavailable, 한국 외 출생 unavailable, 생시 있음 → confirmed(후보 1개),
 //      생시 없음 → confirmed 또는 candidate(후보 정확히 2개, 서로 다름).
@@ -53,10 +53,12 @@ const assert = (condition, message) => { if (!condition) failures.push(message);
   assert(post.row.status === "unavailable", "2101년 숙요가 unavailable 이 아니다");
   const bad = await ms.buildSukuyoRow("");
   assert(bad.row.status === "unavailable", "빈 생년월일 숙요가 unavailable 이 아니다");
-  // 날짜형 대표값(12:00)과 생시 포함 계산은 달의 연속 이동에 따라 달라질 수 있어야 한다.
+  // 본명숙은 음력 날짜로 정한다: 같은 날이면 생시를 넣어도 같고, 자정이 지나면 다음 숙이다.
   const engine = loadTsModule("lib/sukuyo-engine-server.ts");
-  const withHour = await engine.calcSukuyoForServer(1902, 12, 16, 23);
-  assert(withHour.mansion !== a.result.mansion, `숙요 시각 변화가 반영되지 않는다: ${withHour.mansion} vs ${a.result.mansion}`);
+  const late = await engine.calcSukuyoForServer(1902, 12, 16, 23, 0, { timezoneOffset: 9, birthTimeKnown: true });
+  const next = await engine.calcSukuyoForServer(1902, 12, 17, 0, 0, { timezoneOffset: 9, birthTimeKnown: true });
+  assert(late.mansion === a.result.mansion, `같은 날의 숙이 생시에 따라 바뀐다: ${late.mansion} vs ${a.result.mansion}`);
+  assert(next.mansion !== a.result.mansion, `자정이 지나도 숙이 바뀌지 않는다: ${next.mansion}`);
 }
 
 // 2. 베다

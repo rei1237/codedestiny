@@ -350,7 +350,7 @@ export default function NakshatraResultClient() {
         <NakshatraSay sectionKey="closing" />
 
         {/* 오늘의 달 */}
-        {!data.calculationVersion && <TodayMoonCard sukuyoIndex={dongyang.index} />}
+        {!data.calculationVersion && <TodayMoonCard sukuyoIndex={dongyang.index} nakshatraIndex={india?.index} />}
 
         {/* 유료 심화 상품 CTA */}
         <PaidUpsell />

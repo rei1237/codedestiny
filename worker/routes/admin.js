@@ -47,6 +47,7 @@ import { buildSajuProfile } from "../lib/destiny-bias-engine.js";
 import { buildSajuQuantumDaewunRows, buildSajuQuantumElementMap, normalizeElementKeys } from "../lib/saju-quantum-myeongri.js";
 import { buildCompatibilityFromIndices } from "../lib/sukuyo-premium.js";
 import { calculateSukuyoForMoment } from "../lib/sukuyo-astronomy.js";
+import { selectNatalMansionRule } from "../lib/natal-mansion.js";
 import { getSwissWesternChart, getSwissVedicPlanets } from "../lib/swiss-ephemeris.js";
 import { buildAstroLocalChartJson, normalizeAstroPremiumBirthInput } from "../lib/astro-premium-generator.js";
 import { buildVedicLocalChartJson } from "../lib/vedic-premium-generator.js";
@@ -1109,7 +1110,7 @@ async function resolveAdminSukuyoStar(person, env = {}, requestUrl = "") {
     latitude: person.latitude,
     longitude: person.longitude,
     birthTimeKnown: !person.timeUnknown,
-  }, { requestUrl });
+  }, { requestUrl, mansionRule: selectNatalMansionRule(env, "admin") });
   return { sukuyo };
 }
 

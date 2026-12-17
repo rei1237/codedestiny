@@ -248,9 +248,10 @@ type CompatPersonMeta = {
   name: string;
   sukuyo: string;
   sukuyo_hanja: string;
-  group: string;
+  // 옛 결과에만 있는 칸(안숙·위험숙·성숙 분류와 음양). 새 결과에는 오지 않는다.
+  group?: string;
   element: string;
-  yin_yang: string;
+  yin_yang?: string;
   guardian: string;
   keyword: string;
 };
@@ -861,7 +862,7 @@ function TraitCompareTable({ a, b }: { a: CompatPersonMeta; b: CompatPersonMeta 
     { label: "음양", va: a.yin_yang, vb: b.yin_yang },
     { label: "수호신", va: a.guardian, vb: b.guardian },
     { label: "핵심 기질", va: a.keyword, vb: b.keyword },
-  ];
+  ].filter((row) => row.va || row.vb);
   return (
     <div className={styles.traitTable}>
       <div className={styles.traitHead}>
@@ -965,12 +966,13 @@ function ScoreDetailSection({ scores }: { scores: CompatResult["meta"]["scores"]
 function CompareSection({ a, b }: { a: CompatPersonMeta; b: CompatPersonMeta }) {
   const copy = useSukuyoCompatCopy();
   const compareKeys: (keyof CompatPersonMeta)[] = ["sukuyo", "group", "element", "yin_yang", "guardian", "keyword"];
-  const sameCount = compareKeys.filter((key) => a[key] === b[key]).length;
+  const shownKeys = compareKeys.filter((key) => a[key] || b[key]);
+  const sameCount = shownKeys.filter((key) => a[key] === b[key]).length;
   return (
     <section className={styles.compareSection} aria-label={copy.compareAria}>
       <h2>두 사람 비교</h2>
       <TraitCompareTable a={a} b={b} />
-      <p className={styles.sectionCaption}>{compareKeys.length}개 항목 중 {sameCount}개 일치</p>
+      <p className={styles.sectionCaption}>{shownKeys.length}개 항목 중 {sameCount}개 일치</p>
     </section>
   );
 }
@@ -2021,7 +2023,7 @@ export default function SukuyoCompatibilityAiClient({paymentSurface="web",draftO
               <div className={styles.panelHeader}>
                 <p><Sparkles size={15} /> Moonlight Compatibility</p>
                 <h2>두 사람의 생년월일</h2>
-                <span>생년월일만 있으면 시작할 수 있어요. 성별과 달력 기준은 몰라도 괜찮아요.</span>
+                <span>생년월일만 있으면 시작할 수 있어요. 성별과 달력 기준은 몰라도 괜찮아요. 본명숙은 음력 생일로 정하며, 달의 위치로 정하던 예전 결과와는 숙이 다를 수 있어요.</span>
               </div>
               <div className={`${styles.duoGrid}${bothComplete ? ` ${styles.duoGridLinked}` : ""}`}>
                 <div className={`${styles.duoCard}${personAComplete ? ` ${styles.duoCardComplete}` : ""}`}>

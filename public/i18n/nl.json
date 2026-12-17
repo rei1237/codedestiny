@@ -21497,8 +21497,8 @@
       "sajuTime": "Longitude adjusts local mean time, rounded to a minute. Corrected time from 23:00 uses the next day's pillar. Month pillars change at the actual solar-term instant.",
       "sajuUnknown": "Unknown birth time excludes the hour pillar. Major-luck direction uses gender and the year stem's yin or yang; its start uses the solar-term interval. Missing required details defer that judgement.",
       "sajuLimit": "Element proportions alone do not determine fortune. Strength and useful-element interpretations include seasonal grounds and their limitations.",
-      "sukuyo": "This service derives 27 mansions from the Moon's sidereal longitude. Results can differ from lunar month-and-day tables. Different calculation systems are not blended to adjust the result.",
-      "sukuyoTime": "Birth time is optional. When unknown, Korean-time noon is used. On dates near a mansion boundary, the actual time may change the result.",
+      "sukuyo": "Your birth mansion is set by your birth date in the lunar calendar: we count the days from the mansion assigned to the first day of that lunar month. It used to be set by the position of the Moon, so it may differ from a mansion you saw here before.",
+      "sukuyoTime": "You do not need your birth time. Each day has one mansion, and it changes at midnight. If you were born close to midnight, please double-check the date.",
       "sukuyoRelation": "Relationships use forward and reverse distances across 27 mansions and the three-nine classification. Distance is not intimacy or success probability; each person's role depends on direction."
     },
     "spreadV2": {

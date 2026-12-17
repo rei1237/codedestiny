@@ -99,9 +99,7 @@ export async function buildSukuyoRow(birthDate: string, birthTime?: string | nul
       status: "confirmed",
       value: `${result.mansion} · ${result.element} · ${result.direction}`,
       detail: result.traits.core,
-      basis: time
-        ? `생시 ${birthTime} KST와 서울 위치를 UTC·JD로 환산한 지심 항성 달 황경(라히리)에서 정한 수(宿).`
-        : `생시 미상이라 12:00 KST 대표값과 서울 위치를 사용해 UTC·JD로 환산한 지심 항성 달 황경(라히리)에서 정한 수(宿).`,
+      basis: "음력 생일로 정한다. 음력 달 초하루에 정해진 숙에서 태어난 날짜만큼 차례로 세며, 태어난 시각은 쓰지 않는다.",
     },
     result,
   };

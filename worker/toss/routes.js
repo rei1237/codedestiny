@@ -197,7 +197,8 @@ export async function handleTossRoutes(request,env) {
       const moment=await bodyOf(request);
       if(!Number.isInteger(moment?.year)||moment.year<1900||moment.year>2100||!Number.isInteger(moment.month)||moment.month<1||moment.month>12||!Number.isInteger(moment.day)||moment.day<1||moment.day>31)throw new TossError('INVALID_INPUT',400);
       const {calculateSukuyoForMoment}=await import('../lib/sukuyo-astronomy.js');
-      return reply(await calculateSukuyoForMoment(env,moment,{requestUrl:request.url}));
+      const {selectNatalMansionRule}=await import('../lib/natal-mansion.js');
+      return reply(await calculateSukuyoForMoment(env,moment,{requestUrl:request.url,mansionRule:selectNatalMansionRule(env,'compass')}));
     }
     if(request.method==='POST'&&['/canonical/compass/calendar','/canonical/compass/narrate'].includes(path)){
       const calendar=path.endsWith('/calendar');

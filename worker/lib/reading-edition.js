@@ -1,7 +1,8 @@
 // 이 사람이 이 상품의 어느 문구 판을 볼지 정한다(판 설명은 lib/consultation/reading-edition.mjs).
 // 읽기 전용이다. 접근 판정·가격·차감과 무관하고, 실패는 전부 옛 판(1)으로 돌린다 — 옛 글을 산 사람에게 새 글을 내보내지 않는다.
-import { CURRENT_READING_EDITION, LEGACY_READING_EDITION, decideReadingEdition, isEditionedReading, readingEvidenceKeys } from "../../lib/consultation/reading-edition.mjs";
+import { CURRENT_READING_EDITION, LEGACY_READING_EDITION, LUNAR_MANSION_EDITION, decideReadingEdition, isEditionedReading, readingEvidenceKeys } from "../../lib/consultation/reading-edition.mjs";
 import { isFreeFortuneFeatureKey } from "../../lib/payment/free-fortune-policy.mjs";
+import { selectNatalMansionRule } from "./natal-mansion.js";
 import { getOptionalUserFromRequest } from "./auth.js";
 import { connectDb } from "./db.js";
 import { readingCopy, readingInEdition } from "./reading-edition-copy.js";
@@ -104,6 +105,16 @@ export async function resolveReadingEdition(request, env, featureKey, { auth = n
   } finally {
     clearTimeout(timer);
   }
+}
+
+/**
+ * 저장본 없이 다시 그리는 숙요 상품의 본명숙 산출법. 월숙표를 켠 뒤 그 판(3판)부터 산 사람에게만 월숙표를 주고,
+ * 그 전에 산 사람의 숙은 산 때의 방식(달 황경)으로 남긴다.
+ * @returns {Promise<string|null>} calculateSukuyoForMoment 의 options.mansionRule 값
+ */
+export async function editionMansionRule(request, env, featureKey, { auth = null } = {}) {
+  const rule = selectNatalMansionRule(env, featureKey);
+  return rule && (await resolveReadingEdition(request, env, featureKey, { auth })) >= LUNAR_MANSION_EDITION ? rule : null;
 }
 
 /**

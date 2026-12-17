@@ -6,19 +6,19 @@ const SUKUYO_CALENDAR_PAGE_TEXT_TRANSLATIONS = {
   ko: {
     title: "27숙 달력 | 꿀꿀 운세",
     description:
-      "입력 시각을 UTC와 줄리안일로 바꾸어 그 순간의 항성 달 황경에서 27숙을 찾고, 활용·주의·연애·일과 돈 조언을 한 화면에서 봅니다.",
+      "날짜를 고르면 음력 월숙표로 정한 그날의 27숙과 활용·주의·연애·일과 돈 조언을 한 화면에서 봅니다.",
     keywords: ["27숙 달력", "숙요 달력", "숙요점", "27수", "오늘의 숙요"],
   },
   en: {
     title: "27 Lunar Mansion Calendar | 꿀꿀 운세",
     description:
-      "Converts the selected local time to UTC and Julian Date, finds the Moon's sidereal mansion continuously, and shows daily use, caution, love, work and money guidance.",
+      "Finds the mansion of any date from the traditional lunar month table and shows daily use, caution, love, work and money guidance.",
     keywords: ["27 lunar mansion calendar", "Sukuyo calendar", "Sukuyo astrology", "daily Sukuyo"],
   },
   ja: {
     title: "二十七宿カレンダー | 꿀꿀 운세",
     description:
-      "入力した時刻をUTCとユリウス日へ変換し、その瞬間の月のサイデリアル黄経から二十七宿を求め、活用・注意・恋愛・仕事とお金の助言を確認できます。",
+      "日付を選ぶと、旧暦の月宿表で定めたその日の二十七宿と、活用・注意・恋愛・仕事とお金の助言を確認できます。",
     keywords: ["二十七宿カレンダー", "宿曜カレンダー", "宿曜占星術", "今日の宿曜"],
   },
 } as const;
@@ -63,10 +63,10 @@ export default function SukuyoCalendarPage() {
 
           <h2 className="mt-2 text-xl font-semibold">이 달력은 날짜에서 숙을 어떻게 뽑나</h2>
           <p className="leading-8">
-            먼저 입력한 현지 시각을 실제 발생 순간의 UTC와 줄리안일(JD)로 정규화합니다. 그 순간 Swiss Ephemeris가
-            계산한 지심 항성 달 황경을 360도에서 27개 동일 구간으로 나누므로, 시·분이 바뀌면 황경도 연속적으로
-            변하고 경계를 지나는 순간 다음 숙으로 넘어갑니다. 화면에 표시하는 음력 날짜는 한국 음양력 코어의
-            메타데이터이며 숙 판정의 입력값으로 사용하지 않습니다.
+            먼저 고른 날짜를 음력 달과 날로 바꿉니다. 음력 달마다 초하루에 정해진 숙이 있습니다. 1월은 실숙, 4월은
+            필숙, 8월은 각숙처럼 시작하는 자리가 다르고, 거기서 날짜만큼 차례로 세면 그날의 숙이 나옵니다. 윤달은 같은
+            이름의 본달과 같은 자리에서 셉니다. 하루에 숙은 하나이고 자정에 다음 숙으로 넘어갑니다. 예전 달력은 달의
+            실제 위치로 숙을 정했기 때문에, 그때 본 날짜의 숙과 다를 수 있습니다.
           </p>
           <p className="leading-8">
             날짜 경계는 한국 표준시를 기준으로 삼습니다. 자정을 넘긴 새벽에 보아도 달력이 말하는 오늘은 한국 시간의

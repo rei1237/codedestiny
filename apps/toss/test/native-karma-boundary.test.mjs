@@ -59,7 +59,7 @@ test('Toss permission errors retain their status at the route boundary',async()=
 });
 test('purchase preparation rejects a conflicting record or missing calculation',async()=>{
  let existing=null,calculated=0,birthInfo={},result={lenses:{saju:{confidence:'full'}}},lunarValid=true;
- const ctx={nativeKarmaContract:()=>({requestId:'request-0000001',inputHash:'hash'}),normalizeConsultationInput:()=>({input:{birthInfo}}),lunarToSolar:(_y,_m,_d,leap)=>leap&&lunarValid?{}:null,connectDb:async()=>{},nativeKarmaStoredState:async()=>existing,buildKarmaDestinyIntegratedResult:async()=>{calculated++;return result;},LENS_USAGE_WEIGHTS:{},LENS_IDS:['saju','vedic'],sajuAuthorityOn:()=>false,clean,CALCULATION_ERROR_MESSAGE:'계산 오류'};
+ const ctx={nativeKarmaContract:()=>({requestId:'request-0000001',inputHash:'hash'}),normalizeConsultationInput:()=>({input:{birthInfo}}),lunarToSolar:(_y,_m,_d,leap)=>leap&&lunarValid?{}:null,connectDb:async()=>{},nativeKarmaStoredState:async()=>existing,buildKarmaDestinyIntegratedResult:async()=>{calculated++;return result;},LENS_USAGE_WEIGHTS:{},LENS_IDS:['saju','vedic'],sajuAuthorityOn:()=>false,selectNatalMansionRule:()=>null,clean,CALCULATION_ERROR_MESSAGE:'계산 오류'};
  const prepare=runInContext('('+fn('prepareNativeKarmaCalculation')+')',ctx);await prepare({}, {userId:'owner'}, {});assert.equal(calculated,1);
  existing={accessSource:'web',inputHash:'hash'};await assert.rejects(prepare({}, {userId:'owner'}, {}),e=>e.status===409);
  existing=null;result={lenses:{}};await assert.rejects(prepare({}, {userId:'owner'}, {}),e=>e.status===422);

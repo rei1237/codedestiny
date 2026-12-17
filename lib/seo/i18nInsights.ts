@@ -147,21 +147,21 @@ export const I18N_INSIGHT_ARTICLES: I18nInsightArticle[] = [
       "en": "sukuyo-basics-en"
     },
     "titleByLocale": {
-      "ko": "숙요점 계산 결과가 다를 때: 본명숙·방향·시간 확인법",
+      "ko": "숙요점 계산 결과가 다를 때: 본명숙·날짜·방향 확인법",
       "en": "Why Sukuyo results differ: inputs, boundaries and direction",
       "ja": "宿曜の結果が違うとき：入力・境界・方向の確認",
       "zh": "宿曜结果不同怎么办：核对输入、边界与方向",
       "zh-TW": "宿曜結果不同怎麼辦：核對輸入、邊界與方向"
     },
     "descriptionByLocale": {
-      "ko": "음력 날짜표와 달 황경 계산을 구분하고, 13도 20분 경계와 두 사람의 관계 방향을 예시로 확인합니다.",
-      "en": "Compare a lunar-date table with the service’s Moon-longitude method, then check segment boundaries and relationship direction.",
-      "ja": "旧暦の日付表と月の黄経による計算を区別し、13度20分の境界と関係を数える方向を具体例で確認します。",
-      "zh": "区分农历日期表与月球黄经算法，用13度20分的分界和双向计数示例核对结果，并说明出生时间不详时的限制，以及为什么关系标签不能代替对方的真实意愿。",
-      "zh-TW": "區分農曆日期表與月球黃經算法，用13度20分的分界和雙向計數範例核對結果，並說明出生時間不詳時的限制，以及為什麼關係標籤不能代替對方的真實意願。"
+      "ko": "음력 날짜로 본명숙을 세는 순서와 자정·윤달 처리, 달 위치로 계산하는 곳과 숙이 다른 이유, 두 사람의 관계 방향을 예시로 확인합니다.",
+      "en": "See how the service counts your mansion from the lunar date, why Moon-position sites can differ, and how relationship direction works.",
+      "ja": "旧暦の日付から本命宿を数える手順、0時と閏月の扱い、月の位置で計算するサイトと結果が違う理由、関係を数える方向を具体例で確認します。",
+      "zh": "说明如何用农历日期数出本命宿、午夜与闰月的处理、为什么按月亮位置计算的网站结果不同，并用示例核对双向计数，以及为什么关系标签不能代替对方的真实意愿。",
+      "zh-TW": "說明如何用農曆日期數出本命宿、午夜與閏月的處理、為什麼按月亮位置計算的網站結果不同，並用範例核對雙向計數，以及為什麼關係標籤不能代替對方的真實意願。"
     },
     "h1ByLocale": {
-      "ko": "숙요점 계산 결과가 다를 때: 본명숙·방향·시간 확인법",
+      "ko": "숙요점 계산 결과가 다를 때: 본명숙·날짜·방향 확인법",
       "en": "Why Sukuyo results differ: inputs, boundaries and direction",
       "ja": "宿曜の結果が違うとき：入力・境界・方向の確認",
       "zh": "宿曜结果不同怎么办：核对输入、边界与方向",
@@ -170,54 +170,54 @@ export const I18N_INSIGHT_ARTICLES: I18nInsightArticle[] = [
     "bodyByLocale": {
       "ko": [
         "같은 생일을 넣었는데 다른 사이트와 본명숙이 다르다면, 먼저 계산 방식을 확인해야 합니다. 전통 음력 날짜표로 숙을 찾는 방식과 달의 실제 위치를 나누는 방식은 같은 절차가 아닙니다. 이 글은 꿀꿀운세에서 표시하는 값을 확인하는 순서입니다.",
-        "현재 서비스는 입력한 순간의 지구 중심 라히리 항성 달 황경을 27등분합니다. 한 구간은 360도를 27로 나눈 13도 20분입니다. 황경이 13도 19분인 예와 13도 21분인 예는 경계 양쪽에 있으므로 구간 번호가 달라집니다. 이는 설명을 위한 가상 좌표이며 특정 사람의 출생 계산 결과가 아닙니다.",
-        "계산을 비교할 때는 양력·음력 입력 구분, 출생 시각, 시간대가 같은지 적어 두세요. 출생 시간을 모르는 경우 임의로 넣은 시각을 사실처럼 취급하면 안 됩니다. 특히 달이 구간 경계 가까이에 있을 때는 시간의 불확실성이 본명숙 분류에 영향을 줄 수 있습니다.",
+        "꿀꿀운세는 음력 월숙표를 씁니다. 음력 달마다 초하루에 정해진 숙이 있고, 거기서 태어난 날짜만큼 차례로 셉니다. 예를 들어 양력 1990년 5월 15일은 음력 4월 21일입니다. 4월은 필숙에서 시작하므로 스물한째인 위숙(危宿)이 본명숙입니다. 예전에는 태어난 순간의 달 위치로 정했기 때문에 그때 본 숙과 다를 수 있고, 이미 받은 결과는 그대로 보관됩니다.",
+        "비교할 때는 양력·음력 구분과 윤달이 같은지 먼저 봅니다. 태어난 시간은 몰라도 됩니다. 하루에 숙은 하나이고 자정에 바뀌므로, 자정 가까이 태어났다면 날짜가 바뀌기 전인지 뒤인지만 확인하세요. 윤달은 같은 이름의 본달과 같은 자리에서 셉니다.",
         "두 사람을 비교할 때는 본명숙 이름뿐 아니라 누구에서 누구를 향해 세는지도 확인합니다. 27칸의 원에서 A를 0번, B를 5번에 놓으면 A에서 B까지는 5칸, B에서 A까지는 22칸입니다. 이 산술 예시는 방향이 바뀌는 이유를 보여 줄 뿐, 두 사람의 감정이나 특정 관계군을 판정하지 않습니다.",
         "관계군의 이름과 실제 생활의 기록은 분리해 보세요. 예를 들어 답장이 늦어 불안했다면 본명숙으로 상대의 속마음을 정하지 말고, 답장을 기다린 시간·미리 합의한 연락 방식·상대가 직접 설명한 사정을 적습니다. 다음 대화에서는 “바쁠 때 언제쯤 답할 수 있는지만 알려줄 수 있을까?”처럼 확인 가능한 부탁을 해 볼 수 있습니다.",
-        "계산으로 재현할 수 있는 것은 좌표와 분류입니다. 관계가 좋아질 확률, 연락이 올 날짜, 결혼이나 이별 여부는 이 분류만으로 검증되지 않습니다. 결과가 다를 때는 더 마음에 드는 해석을 고르기보다 입력과 계산 기준을 나란히 비교하세요."
+        "계산으로 재현할 수 있는 것은 숙과 관계의 분류입니다. 관계가 좋아질 확률, 연락이 올 날짜, 결혼이나 이별 여부는 이 분류만으로 검증되지 않습니다. 결과가 다를 때는 더 마음에 드는 해석을 고르기보다 입력과 계산 기준을 나란히 비교하세요."
       ],
       "en": [
         "If two sites assign different mansions to the same birthday, compare their methods before comparing their interpretations. A traditional lunar-date lookup and a division of the Moon’s longitude are different procedures. This guide explains the values used by 꿀꿀운세.",
-        "The service divides geocentric Lahiri sidereal Moon longitude at the entered moment into 27 segments. Each spans 360/27 degrees, or 13 degrees 20 minutes. Illustrative longitudes of 13 degrees 19 minutes and 13 degrees 21 minutes fall on opposite sides of the first boundary. These are invented coordinates for explaining the arithmetic, not a person’s calculated chart.",
-        "Check the calendar input, birth time and time zone together. If the time is unknown, an assumed time is not a verified birth time. Close to a segment boundary, that uncertainty can change the mansion classification.",
+        "The service uses the traditional lunar month table. Each lunar month starts from a fixed mansion on its first day, and we count forward by the day of birth. For example, 15 May 1990 is the 21st day of the 4th lunar month. That month starts at the mansion 畢, so the 21st mansion in order is 危. The service used to take the Moon’s position at birth, so an earlier result may show a different mansion. Results you already received are kept as they were.",
+        "Check that the calendar type and leap month match. You do not need a birth time. Each day has one mansion and it changes at midnight, so if you were born close to midnight, only confirm the date. A leap month is counted from the same starting mansion as the regular month of that name.",
         "Direction also matters when comparing two positions. On a 27-position circle, put A at 0 and B at 5: the forward distance from A to B is 5, while B to A is 22. This demonstrates directional counting; it does not establish either person’s feelings or assign a relationship type.",
         "Keep relationship labels separate from observations. If a late reply made you anxious, record how long you waited, what communication you had agreed on, and what the other person actually said. A useful next question might be: “When you are busy, could you let me know roughly when you can reply?” The mansion label cannot answer for them.",
-        "Coordinates and classifications can be reproduced from the inputs. A probability of reconciliation, a date of contact, or a decision about marriage cannot be verified from that classification alone. When results differ, compare the inputs and method instead of choosing the most reassuring story."
+        "The mansion and the relationship type can be reproduced from the inputs. A probability of reconciliation, a date of contact, or a decision about marriage cannot be verified from that classification alone. When results differ, compare the inputs and method instead of choosing the most reassuring story."
       ],
       "ja": [
         "同じ誕生日でもサイトによって本命宿が違う場合、解釈より先に計算方法を比べます。旧暦の日付表から宿を探す方法と、月の黄経を区切る方法は別の手順です。ここでは꿀꿀운세が表示する値の確認方法を説明します。",
-        "現在のサービスは入力した瞬間の地心・ラヒリ方式の恒星黄経を27等分します。一つの区間は360度÷27、つまり13度20分です。説明用の座標13度19分と13度21分は境界の両側にあるため、区間番号が変わります。これは架空の座標例であり、特定の人の出生計算ではありません。",
-        "比較するときは暦の入力区分、出生時刻、タイムゾーンをそろえてください。時刻不明の人に仮の時刻を入れても、確認済みの出生時刻にはなりません。月が区間の境界に近い場合、その不確かさで本命宿の分類が変わることがあります。",
+        "当サービスは旧暦の月宿表を使います。旧暦の月ごとに一日の宿が決まっており、そこから生まれた日付の数だけ順に数えます。たとえば1990年5月15日は旧暦4月21日です。4月は畢宿から始まるので、21番目の危宿が本命宿です。以前は生まれた瞬間の月の位置で決めていたため、以前の結果と宿が異なる場合があります。すでに受け取った結果はそのまま保管されます。",
+        "比較するときは新暦・旧暦の区分と閏月をそろえてください。生まれた時刻は分からなくても構いません。一日に宿は一つで午前0時に変わるため、0時前後に生まれた方は日付だけ確認します。閏月は同じ名前の本月と同じ宿から数えます。",
         "二人を比べるときは数える方向も確認します。27個の位置を持つ円でAを0、Bを5に置くと、AからBへは5、BからAへは22進みます。これは方向の違いを示す算術例であり、相手の感情や特定の関係型を判定するものではありません。",
         "関係の名称と実際の出来事は分けて記録します。返信が遅くて不安だったなら、待った時間、連絡についての合意、相手が直接話した事情を書いてみます。「忙しいときは、いつごろ返事できそうかだけ教えてもらえる？」というように、確認できるお願いへ変えてください。",
-        "入力から再現できるのは座標と分類です。復縁の確率、連絡が来る日、結婚や別れの判断は、この分類だけでは検証できません。結果が違うときは安心できる物語を選ぶより、入力と方法を並べて確認してください。"
+        "入力から再現できるのは宿と関係の分類です。復縁の確率、連絡が来る日、結婚や別れの判断は、この分類だけでは検証できません。結果が違うときは安心できる物語を選ぶより、入力と方法を並べて確認してください。"
       ],
       "zh": [
         "同一生日在不同网站得到不同本命宿时，先比较算法。查农历日期表与划分月球黄经不是同一过程。本文说明꿀꿀운세目前使用的数值与核对步骤。",
-        "服务把输入时刻的地心拉希里恒星制月球黄经分成27段，每段为360度除以27，即13度20分。假设黄经分别为13度19分和13度21分，两者位于第一条分界的两侧，区段编号便会改变。这是假设坐标示例，不是某位用户的出生计算。",
-        "比较时要统一公历或农历输入、出生时间与时区。时间不详时，代填的时刻不能当作已确认的出生时间。月球接近区段边界时，这种不确定性可能改变本命宿分类。",
+        "本服务使用传统的农历月宿表。每个农历月的初一都有固定的宿，从那里按出生日期依次数下去。例如公历1990年5月15日是农历四月廿一，四月从毕宿开始，第21个是危宿，所以本命宿为危宿。以前是按出生时的月亮位置来定，因此可能与您之前看到的宿不同，已经收到的结果会原样保留。",
+        "比较时要统一公历或农历，并核对闰月。不需要出生时间。一天只有一个宿，在午夜更换；如果在午夜前后出生，只需确认日期。闰月与同名的本月从同一个宿开始数。",
         "两人的关系还涉及计数方向。在27个位置的圆环上，假设A在0、B在5，从A到B顺数5格，从B到A则是22格。这个例子只解释方向差异，不代表双方感情，也不据此判定某种关系类型。",
         "把关系标签与实际事件分开记录。例如因回复迟而不安，可以记下等待多久、双方约定的联系方式，以及对方亲口说明的情况。下一次可以问：“忙的时候，能否告诉我大概什么时候方便回复？”宿的名称不能代替对方回答。",
-        "可以根据输入复现的是坐标和分类。复合概率、联系日期、结婚或分手的决定，不能仅靠这项分类验证。结果不同时，应并列核对输入与算法，而不是选择最令人安心的解释。"
+        "可以根据输入复现的是宿和关系分类。复合概率、联系日期、结婚或分手的决定，不能仅靠这项分类验证。结果不同时，应并列核对输入与算法，而不是选择最令人安心的解释。"
       ],
       "zh-TW": [
         "同一生日在不同網站得到不同本命宿時，先比較算法。查農曆日期表與劃分月球黃經不是同一過程。本文說明꿀꿀운세目前使用的數值與核對步驟。",
-        "服務把輸入時刻的地心拉希里恆星制月球黃經分成27段，每段為360度除以27，即13度20分。假設黃經分別為13度19分和13度21分，兩者位於第一條分界的兩側，區段編號便會改變。這是假設座標範例，不是某位使用者的出生計算。",
-        "比較時要統一國曆或農曆輸入、出生時間與時區。時間不詳時，代填的時刻不能當作已確認的出生時間。月球接近區段邊界時，這種不確定性可能改變本命宿分類。",
+        "本服務使用傳統的農曆月宿表。每個農曆月的初一都有固定的宿，從那裡按出生日期依次數下去。例如國曆1990年5月15日是農曆四月廿一，四月從畢宿開始，第21個是危宿，所以本命宿為危宿。以前是按出生時的月亮位置來定，因此可能與您之前看到的宿不同，已經收到的結果會原樣保留。",
+        "比較時要統一國曆或農曆，並核對閏月。不需要出生時間。一天只有一個宿，在午夜更換；如果在午夜前後出生，只需確認日期。閏月與同名的本月從同一個宿開始數。",
         "兩人的關係還涉及計數方向。在27個位置的圓環上，假設A在0、B在5，從A到B順數5格，從B到A則是22格。這個例子只解釋方向差異，不代表雙方感情，也不據此判定某種關係類型。",
         "把關係標籤與實際事件分開記錄。例如因回覆遲而不安，可以記下等待多久、雙方約定的聯絡方式，以及對方親口說明的情況。下一次可以問：「忙的時候，能否告訴我大概什麼時候方便回覆？」宿的名稱不能代替對方回答。",
-        "可以根據輸入重現的是座標和分類。復合機率、聯絡日期、結婚或分手的決定，不能僅靠這項分類驗證。結果不同時，應並列核對輸入與算法，而不是選擇最令人安心的解釋。"
+        "可以根據輸入重現的是宿和關係分類。復合機率、聯絡日期、結婚或分手的決定，不能僅靠這項分類驗證。結果不同時，應並列核對輸入與算法，而不是選擇最令人安心的解釋。"
       ]
     },
     "faqByLocale": {
       "ko": [
         {
           "question": "다른 사이트와 본명숙이 다르면 오류인가요?",
-          "answer": "반드시 오류는 아닙니다. 음력 날짜표인지 달 황경 방식인지, 입력 시각과 시간대가 같은지 먼저 확인하세요. 기준이 같은데도 차이가 남으면 입력값과 결과 화면을 첨부해 문의할 수 있습니다."
+          "answer": "반드시 오류는 아닙니다. 음력 날짜로 세는 곳인지 달 위치로 계산하는 곳인지, 양력·음력과 윤달을 같게 넣었는지 먼저 확인하세요. 기준이 같은데도 차이가 남으면 입력값과 결과 화면을 첨부해 문의할 수 있습니다."
         },
         {
           "question": "출생 시간을 모르면 어떻게 읽나요?",
-          "answer": "시간 미상이라는 조건을 남겨 두세요. 임의 시각으로 나온 한 결과를 확정하지 말고, 경계에 가까운지와 시간에 따라 분류가 달라질 수 있는지를 확인합니다."
+          "answer": "본명숙은 음력 날짜로 정하므로 시간을 몰라도 그대로 읽으면 됩니다. 자정 가까이 태어났을 때만 날짜를 한 번 더 확인하세요."
         },
         {
           "question": "관계 방향이 다르면 상대 마음도 다른가요?",
@@ -227,11 +227,11 @@ export const I18N_INSIGHT_ARTICLES: I18nInsightArticle[] = [
       "en": [
         {
           "question": "Does a different result mean a calculation error?",
-          "answer": "Not necessarily. Compare lunar-date lookup versus Moon longitude, then the entered time and time zone. If identical methods and inputs still disagree, contact support with those inputs and result screens."
+          "answer": "Not necessarily. Check whether the site counts from the lunar date or uses the Moon’s position, then compare the calendar type and leap month. If identical methods and inputs still disagree, contact support with those inputs and result screens."
         },
         {
           "question": "What if my birth time is unknown?",
-          "answer": "Keep that uncertainty visible. Do not treat a result from an assumed hour as definitive, especially near a segment boundary."
+          "answer": "You can read the result as it is. The mansion comes from the lunar date, so only confirm the date if you were born close to midnight."
         },
         {
           "question": "Does a reversed direction reveal different feelings?",
@@ -241,11 +241,11 @@ export const I18N_INSIGHT_ARTICLES: I18nInsightArticle[] = [
       "ja": [
         {
           "question": "他のサイトと違えば計算ミスですか？",
-          "answer": "必ずしもそうではありません。旧暦の日付表か月の黄経かを確認し、時刻とタイムゾーンも比べてください。"
+          "answer": "必ずしもそうではありません。旧暦の日付から数えるサイトか、月の位置で計算するサイトかを確認し、新暦・旧暦の区分と閏月も比べてください。"
         },
         {
           "question": "出生時刻が分からない場合は？",
-          "answer": "時刻不明という条件を残し、仮の時刻の結果を確定としないでください。特に区間の境界付近では注意が必要です。"
+          "answer": "本命宿は旧暦の日付で決まるため、時刻が分からなくてもそのまま読めます。0時前後に生まれた方は日付だけ確認してください。"
         },
         {
           "question": "方向が逆なら相手の気持ちも分かりますか？",
@@ -255,11 +255,11 @@ export const I18N_INSIGHT_ARTICLES: I18nInsightArticle[] = [
       "zh": [
         {
           "question": "与其他网站不同就是算错了吗？",
-          "answer": "不一定。先区分日期表和月球黄经算法，再比较时间与时区。相同方法及输入仍不一致时，可提供输入和结果页面联系支持。"
+          "answer": "不一定。先看该网站是按农历日期数，还是按月亮位置计算，再核对公历、农历与闰月。相同方法及输入仍不一致时，可提供输入和结果页面联系支持。"
         },
         {
           "question": "不知道出生时间怎么办？",
-          "answer": "保留时间不详这一条件，不把代填时刻的结果当作定论，尤其要注意区段边界。"
+          "answer": "本命宿由农历日期决定，不知道时间也可以照常阅读。只有在午夜前后出生时，才需要再确认日期。"
         },
         {
           "question": "反向关系能看出对方心情吗？",
@@ -269,11 +269,11 @@ export const I18N_INSIGHT_ARTICLES: I18nInsightArticle[] = [
       "zh-TW": [
         {
           "question": "與其他網站不同就是算錯了嗎？",
-          "answer": "不一定。先區分日期表和月球黃經算法，再比較時間與時區。相同方法及輸入仍不一致時，可提供輸入與結果頁面聯絡支援。"
+          "answer": "不一定。先看該網站是按農曆日期數，還是按月亮位置計算，再核對國曆、農曆與閏月。相同方法及輸入仍不一致時，可提供輸入與結果頁面聯絡支援。"
         },
         {
           "question": "不知道出生時間怎麼辦？",
-          "answer": "保留時間不詳這項條件，不把代填時刻的結果當作定論，尤其要注意區段邊界。"
+          "answer": "本命宿由農曆日期決定，不知道時間也可以照常閱讀。只有在午夜前後出生時，才需要再確認日期。"
         },
         {
           "question": "反向關係能看出對方心情嗎？",

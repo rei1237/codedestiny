@@ -13,7 +13,10 @@ import { SAJU_SECTION_FEATURE_KEYS, SUKUYO_COMPAT_FEATURE_KEYS, ZIWEI_COMPAT_FEA
 import { calculateSukuyoForMoment } from "../lib/sukuyo-astronomy.js";
 import { sajuAuthorityOn } from "../lib/saju-authority-consumer.js";
 import { remedyFactsOn, shinsalFactsOn } from "../lib/engine-rollout.js";
-import { withReadingEdition } from "../lib/reading-edition.js";
+import { editionMansionRule, withReadingEdition } from "../lib/reading-edition.js";
+import { selectNatalMansionRule } from "../lib/natal-mansion.js";
+import { SUKUYO_MANSIONS } from "../lib/sukuyo-premium.js";
+import { applyMansionRule } from "../lib/sukuyo-coordinate.js";
 import { SAJU_RECEIPT_FEATURE_KEYS, readBundleReceipt } from "../lib/saju-bundle-receipt.js";
 
 const degraded = () => json({
@@ -115,6 +118,16 @@ async function perUseBirth(env, userId, profileId, featureKey, body) {
   return { birth, gender };
 }
 
+// 숙요 인연 도감은 화면이 정한 본명숙으로 그린다. 월숙표를 켜기 전에 산 사람에게는 화면이 함께 보낸 달 황경 숙으로 산 때의 도감을 준다.
+const ENCYCLOPEDIA_KEY = "sukuyo-relationship-encyclopedia";
+async function encyclopediaInput(request, env, raw, auth = null) {
+  const moonIdx = raw?.userMoonMansionIdx;
+  if (!Number.isInteger(moonIdx) || moonIdx < 0 || moonIdx > 26 || moonIdx === raw.userMansionIdx) return raw;
+  if (await editionMansionRule(request, env, ENCYCLOPEDIA_KEY, { auth })) return raw;
+  const item = SUKUYO_MANSIONS[moonIdx];
+  return { ...raw, userMansionIdx: moonIdx, userMansion: `${item.nameKo}(${item.nameHan})숙` };
+}
+
 async function handleSukuyoCompat(env, auth, body, featureKey) {
   const userId = auth.userId;
   const profileId = String(body?.profileId || "").trim().slice(0, 80);
@@ -137,9 +150,13 @@ async function handleSukuyoCompat(env, auth, body, featureKey) {
   const mineMoment = sukuyoNatureMoment(birth, body?.place);
   const partnerMoment = sukuyoNatureMoment(partner.birth, body?.place);
   let sukuyo;
+  let claimPair;
   try {
     const [mine, other] = await Promise.all([calculateSukuyoForMoment(env, mineMoment), calculateSukuyoForMoment(env, partnerMoment)]);
-    sukuyo = { mine, partner: other };
+    // 결제 claim 은 아래에서 달 황경 숙으로 묶는다 — 월숙표를 켜기 전에 시작한 결제도 같은 조합으로 다시 열린다.
+    const mansionRule = selectNatalMansionRule(env, featureKey);
+    claimPair = [mine.mansionIdx, other.mansionIdx];
+    sukuyo = { mine: applyMansionRule(mine, mansionRule), partner: applyMansionRule(other, mansionRule) };
   } catch (error) {
     console.error("[saju-section] sukuyo compat astronomy failed", error?.message || error);
     return astronomyFailed();
@@ -150,7 +167,7 @@ async function handleSukuyoCompat(env, auth, body, featureKey) {
 
   const denied = await provePerUseCompat(env, {
     userId, featureKey, requestId, profileId, accessMethod: body?.accessMethod, kind: "sukuyo-compat", honeyInput: body.partner,
-    pair: { my: report.myMansionIdx, partner: report.partnerMansionIdx, partnerGender: partner.gender, userGender },
+    pair: { my: claimPair[0], partner: claimPair[1], partnerGender: partner.gender, userGender },
   });
   if (denied) return denied;
   if (featureKey === "premium-sukuyo-compat-extra") {
@@ -219,7 +236,8 @@ export async function handleSajuSection(request, env = {}) {
       if (ZIWEI_COMPAT_FEATURE_KEYS.includes(publicKey)) return await handleZiweiCompat(env, { userId: '' }, input, publicKey);
       const birth = bodyBirth(input);
       const sukuyo = publicKey === 'sukuyo-nature-deep-dive'
-        ? await calculateSukuyoForMoment(env, sukuyoNatureMoment(birth, input.place)) : null;
+        ? await calculateSukuyoForMoment(env, sukuyoNatureMoment(birth, input.place), { mansionRule: await editionMansionRule(request, env, publicKey) }) : null;
+      if (publicKey === ENCYCLOPEDIA_KEY) input.encyclopedia = await encyclopediaInput(request, env, input.encyclopedia);
       const result = buildSajuSectionHtml({ ...input, featureKey: publicKey, birth, sukuyo, gender: input.gender === "M" ? "M" : "F", mode: input.mode === "neo" ? "neo" : "pig", lang: typeof input.lang === "string" ? input.lang.slice(0, 8) : "ko", authorityEnabled: sajuAuthorityOn(env), shinsalEnabled: shinsalFactsOn(env, "natal-static"), remedyEnabled: remedyFactsOn(env, "natal-static") });
       // 무료 공개 기간에도 예전에 산 사람에게는 산 때의 글(1판)을 준다.
       const copy = await withReadingEdition(request, env, publicKey, result, { lang: input.lang });
@@ -303,7 +321,7 @@ export async function handleSajuSection(request, env = {}) {
     if (featureKey === "sukuyo-nature-deep-dive") {
       const moment = sukuyoNatureMoment(birth, body?.place);
       try {
-        sukuyo = await calculateSukuyoForMoment(env, moment);
+        sukuyo = await calculateSukuyoForMoment(env, moment, { mansionRule: await editionMansionRule(request, env, featureKey, { auth }) });
       } catch (error) {
         console.error("[saju-section] sukuyo astronomy failed", error?.message || error);
         return astronomyFailed();
@@ -312,7 +330,7 @@ export async function handleSajuSection(request, env = {}) {
     const result = buildSajuSectionHtml({
       featureKey, birth, gender: gender === "M" ? "M" : "F",
       name: body?.name, mode: body?.mode === "neo" ? "neo" : "pig", lang: typeof body?.lang === "string" ? body.lang.slice(0, 8) : "ko",
-      place: body?.place, daewun: body?.daewun, encyclopedia: body?.encyclopedia, energy: body?.energy, sukuyo, house: body?.house,
+      place: body?.place, daewun: body?.daewun, encyclopedia: featureKey === ENCYCLOPEDIA_KEY ? await encyclopediaInput(request, env, body?.encyclopedia, auth) : body?.encyclopedia, energy: body?.energy, sukuyo, house: body?.house,
       authorityEnabled: sajuAuthorityOn(env), shinsalEnabled: shinsalFactsOn(env, "natal-static"), remedyEnabled: remedyFactsOn(env, "natal-static"),
     });
     // 결제번호(주문번호): 이 계정의 결제 완료 주문이 연 권한일 때만 — 조회 키에 userId 가 들어 있고, 환불·타 계정·주문 아닌 근거는 null 이다.

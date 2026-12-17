@@ -12,6 +12,7 @@ import { pinDomainFacts, validateDomainFacts } from "./consumer-facts";
 import { validateInput } from "./input";
 import { buildPrompt } from "./prompt";
 import { validateResult } from "./result";
+import { mansionRules } from "../../prompts/domain/rules";
 export function domain(
   id: DomainId,
   rules: string,
@@ -34,7 +35,7 @@ export function domain(
         throw new FortuneError("INVALID_CONTEXT", 500);
       return validateDomainFacts(c);
     },
-    buildPrompt: (i, c, f) => buildPrompt(i, c, f, rules, sections),
+    buildPrompt: (i, c, f) => buildPrompt(i, c, f, mansionRules(rules, c), sections),
     validateResult,
   };
 }

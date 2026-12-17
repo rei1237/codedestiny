@@ -139,10 +139,16 @@ export function buildSukuyoBasicFree({ lunarObj, sourceProfile, now } = {}) {
   return result;
 }
 
+// 유료 렌더러에 넘기는 천문 결과. 월숙표로 정한 결과면 그 숙까지, 아니면 달 황경만 싣는다.
+const mansionSource = (sukuyo) => {
+  const moonEclipticLongitude = Number(sukuyo?.moonEclipticLongitude);
+  return { moonEclipticLongitude, ...(sukuyo?.rule ? { rule: sukuyo.rule, mansionIdx: sukuyo.mansionIdx } : {}) };
+};
+
 function buildNatureDeepDiveHtml(input) {
   const longitude = Number(input.sukuyo?.moonEclipticLongitude);
   if (!Number.isFinite(longitude)) throw new Error("SUKUYO_NATURE_MOON_LONGITUDE_MISSING");
-  const result = sukuyoRuntime(input).renderSukuyoNatureDeepDivePaid({ moonEclipticLongitude: longitude });
+  const result = sukuyoRuntime(input).renderSukuyoNatureDeepDivePaid(mansionSource(input.sukuyo));
   if (!result || !result.html) throw new Error("SUKUYO_NATURE_RENDER_FAILED");
   return { html: result.html, mansion: result.mansion, mansionIdx: result.mansionIdx };
 }
@@ -156,7 +162,7 @@ function buildSukuyoCompatHtml(input) {
   if (!Number.isFinite(mine) || !Number.isFinite(partner)) throw new Error("SUKUYO_COMPAT_MOON_LONGITUDE_MISSING");
   const partnerGender = input.partnerGender === "M" || input.partnerGender === "F" ? input.partnerGender : "OTHER";
   const result = sukuyoRuntime(input).renderSukuyoCompatPaid({
-    myMoonEclipticLongitude: mine, partnerMoonEclipticLongitude: partner, partnerGender, userGender: input.gender,
+    my: mansionSource(input.sukuyo.mine), partner: mansionSource(input.sukuyo.partner), partnerGender, userGender: input.gender,
   });
   if (!result || !result.html || !result.precisionHtml) throw new Error("SUKUYO_COMPAT_RENDER_FAILED");
   return result;

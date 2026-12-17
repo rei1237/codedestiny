@@ -58,7 +58,7 @@ export const INSIGHT_SEO_DESCRIPTIONS = {
   "sukuyo-antai": "숙요점 업태 관계는 왜 9칸과 18칸으로 나뉠까요? 업과 태를 구분하는 법과 한쪽에 책임이 쏠릴 때 나눌 대화를 예시로 살펴봅니다.",
   "sukuyo-beginner-terms-easy-dictionary": "숙과 27숙, 본명숙, 관계 방향과 거리의 의미를 구분합니다. 월명숙의 정의와 자미두수의 별 밝기를 숙요 계산에 섞지 않는 확인 순서를 담았습니다.",
   "sukuyo-bonmyeongsuk-how-to-find": "본명숙은 태어난 날 달이 머문 27숙 중 하나로 숙요점 해석의 출발점입니다. 양력·음력 구분과 윤달·자정 경계까지 정확히 찾는 5단계를 정리했습니다.",
-  "sukuyo-bonmyeongsuk-vs-wolmyeongsuk": "본명숙의 달 황경 계산과 월명숙이라는 이름을 구분합니다. 사회적 성격으로 단정하기 전에 출처와 산출법을 확인하는 방법을 설명합니다.",
+  "sukuyo-bonmyeongsuk-vs-wolmyeongsuk": "본명숙을 음력 날짜로 찾는 법과 월명숙이라는 이름을 구분합니다. 사회적 성격으로 단정하기 전에 출처와 산출법을 확인하는 방법을 설명합니다.",
   "sukuyo-boundary-setting-practical-guide": "좋은 관계는 모든 것을 공유하는 관계가 아니라 서로의 영역을 인정하는 관계입니다. 숙요점 관점에서 건강한 경계의 5가지 원칙을 정리했습니다.",
   "sukuyo-compatibility-guide": "숙요점 궁합은 두 본명숙의 간격을 어떻게 셀까요? 안괴·영친 등 여섯 관계의 거리표와 순서를 바꾸면 역할이 달라지는 예시를 확인하세요.",
   "sukuyo-conflict-repair-dialogue-templates": "갈등은 관계가 가까워질수록 자연스럽게 드러납니다. 숙요점 6유형별 갈등 회복 방식과 감정전달형·문제해결형 실전 대화 템플릿을 정리했습니다.",

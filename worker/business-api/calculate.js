@@ -7,7 +7,7 @@ function invalid(message, code = "INVALID_INPUT") {
   error.code = code;
   throw error;
 }
-export async function calculate(slug, input) {
+export async function calculate(slug, input, env = {}) {
   if (!input || typeof input !== "object" || Array.isArray(input))
     invalid("JSON 객체가 필요합니다.");
   if (["astrology", "vedic", "sukuyo"].includes(slug)) {
@@ -70,21 +70,25 @@ export async function calculate(slug, input) {
     const { verifiedSukuyoForCivilTime } = await import(
       "../lib/sukuyo-verified-provider.js"
     );
-    const chart = verifiedSukuyoForCivilTime({
+    const { applyMansionRule } = await import("../lib/sukuyo-coordinate.js");
+    const { selectNatalMansionRule } = await import("../lib/natal-mansion.js");
+    // 월숙표는 음력 날짜로 정하므로 달 황경이 숙 경계에 가까워도 판정을 보류하지 않는다. 황경은 참고값이다.
+    const rule = selectNatalMansionRule(env, "business-api");
+    const chart = applyMansionRule(verifiedSukuyoForCivilTime({
       year,
       month,
       day,
       hour,
       minute,
       timezoneOffsetHours: input.timezoneOffsetHours,
-    }, { natal: true });
+    }, { natal: true, allowBoundary: Boolean(rule) }), rule);
     if (!chart)
       invalid("두 숙의 경계에서 2각분 이내라 판정을 보류합니다.", "MANSION_BOUNDARY");
     return {
       mansion: chart.mansion,
       index: chart.index,
       moonSiderealLongitude: chart.moonSiderealLongitude,
-      providerVersion: chart.astronomyVersion,
+      providerVersion: chart.rule || chart.astronomyVersion,
     };
   }
   if (slug === "tarot") {

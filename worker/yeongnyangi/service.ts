@@ -410,7 +410,7 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
   // Without a profile the order simply keeps the earlier reading. A spread has no cards yet, so drawTarotSpread fills it in.
   const traitInput={analysis:analysis as any,manifest,systems:product.systems as DomainId[],speech:voiceStyle==='honorific'?'haeyo' as const:'hae' as const};
   const traitReading=selectAnswerVoice(env)&&traitReadingApplies(env,{productId:product.id,locale,persona,mode:body.mode||spiritInput})
-    ? tarotV3?pendingTraitReading(traitInput):buildTraitReading({...traitInput,env,id:traitProductId(product.id),birth:(normalized[product.systems[0]] as any)?.personA}):null;
+    ? tarotV3?pendingTraitReading(traitInput):buildTraitReading(traitInput):null;
   if(traitReading){(analysis as any).traitReading=traitReading;manifest=withTraitInstructions(manifest,product.systems as DomainId[]);}
   const answerVoice=traitReading?TRAIT_ANSWER_VOICE:selectAnswerVoice(env);
   const lifePin = !experience && !persona && !partner && !participants && !kind?.partner && !body.mode && profile.isSelf === true

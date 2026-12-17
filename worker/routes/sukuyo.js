@@ -1,16 +1,17 @@
 import {buildSukuyoYearlyFortuneResultV2,resolveSukuyoLunarFromProfile,hashSukuyoYearlySeed,scoreSukuyoYearly,formatSukuyoYearlyAnchorDate,relationFromSukuyoYearlyDistance,formatSukuyoBirthDate,normalizeSukuyoGenderLabel,pickSukuyoYearly} from "../lib/sukuyo-yearly.js";
 import { isFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
-import { withReadingEdition } from "../lib/reading-edition.js";
+import { editionMansionRule, withReadingEdition } from "../lib/reading-edition.js";
 import { FEATURE_KEY_PRICE_TABLE } from "../lib/paid-feature-registry.js";
 import { primeCmsRecords } from "../lib/cms-records.js";
-// 음력 월·일은 화면 표시 메타데이터에만 사용한다. 숙 판정은 출생 장소·시각을
-// UTC/JD로 정규화한 뒤 공통 Swiss 항성 달 황경에서 직접 계산한다.
+// 이 한국 음력 월·일은 화면 표시에만 쓴다. 숙은 공통 코어(sukuyo-astronomy.js)가 월숙표로 정하고,
+// 옛 방식으로 시작한 기록만 달 황경으로 정한다(natal-mansion.js).
 import { lunarToSolar, solarToLunar } from "../../lib/korean-calendar/index.js";
 import { cookieValue, getRoutePath, handleRouteError, json, methodNotAllowed, notFound, readJson } from "../lib/http.js";
 import { getOptionalUserFromRequest, requireAuth, resolvePaidRouteAuth } from "../lib/auth.js";
 import { requirePremiumReportAccess } from "../lib/access-control.js";
 import { buildCanonicalSukuyoCompatibility } from "../lib/sukuyo-premium.js";
 import { calculateSukuyoForMoment } from "../lib/sukuyo-astronomy.js";
+import { selectNatalMansionRule } from "../lib/natal-mansion.js";
 import { directionFromForwardDistance, judgeDayFortune, relationFromForwardDistance } from "../lib/sukuyo-relation-core.js";
 import { connectDb, withMongoRetry } from "../lib/db.js";
 import {
@@ -191,7 +192,7 @@ async function buildSukuyoCalendarDay(year, month, day, todayKey, myMansionIndex
   // 날짜형 달력은 입력 시각이 없으므로 모든 소비자가 같은 12:00 KST 대표값을 쓴다.
   const astronomy = await calculateSukuyoForMoment(env, {
     year, month, day, hour: 12, minute: 0, timezoneOffset: 9, birthTimeKnown: false,
-  }, { requestUrl });
+  }, { requestUrl, mansionRule: selectNatalMansionRule(env, "sukuyo-calendar") });
   const sukuyo = astronomy;
   const mansionIndex = Number(sukuyo?.mansionIdx);
   if (!Number.isInteger(mansionIndex) || mansionIndex < 0 || mansionIndex > 26) {
@@ -269,7 +270,7 @@ async function resolveSukuyoViewerMansionIndex(request, env) {
     });
     const person = normalizePersonInput(profile || {}, "사용자");
     if (!person.birthDate) return null;
-    const natal = await buildPersonSukuyo(person, env, request.url);
+    const natal = await buildPersonSukuyo(person, env, request.url, selectNatalMansionRule(env, "sukuyo-calendar"));
     const index = Number(natal?.mansionIdx ?? natal?.index);
     return Number.isInteger(index) && index >= 0 && index <= 26 ? index : null;
   } catch (error) {
@@ -304,8 +305,8 @@ async function handleSukuyoCalendar(request, env) {
 
 /**
  * 프롬프트 허브와 기타 무인증 클라이언트가 같은 숙요 천문 코어를 소비하는
- * 공개 계산 경로. 음력 월·일 룩업값을 반환하지 않고, UTC/JD·달 황경·진태양시
- * 컨텍스트를 그대로 반환한다.
+ * 공개 계산 경로. UTC/JD·달 황경·진태양시 컨텍스트를 그대로 반환하고,
+ * 숙은 음력 월숙표(rule: lunar-table-v1)로 정한다. 소비자는 rebuildSukuyo 로 되살린다.
  */
 async function handleSukuyoAstronomy(request, env) {
   try {
@@ -337,7 +338,7 @@ async function handleSukuyoAstronomy(request, env) {
       longitude: Number.isFinite(longitude) ? longitude : undefined,
       birthPlace: clean(source.birthPlace || source.place),
       birthTimeKnown: time.hasTime && source.birthTimeUnknown !== true,
-    }, { requestUrl: request.url, useVerifiedNatal: true });
+    }, { requestUrl: request.url, useVerifiedNatal: true, mansionRule: selectNatalMansionRule(env, "sukuyo-astronomy") });
 
     return json({ ok: true, astronomy });
   } catch (error) {
@@ -582,7 +583,7 @@ function toLunarBirth(person) {
   };
 }
 
-async function buildPersonSukuyo(person, env = {}, requestUrl = "") {
+async function buildPersonSukuyo(person, env = {}, requestUrl = "", mansionRule = null) {
   const sukuyo = await calculateSukuyoForMoment(env, {
     calendarType: person.calendarType,
     year: person.birthYear,
@@ -595,7 +596,7 @@ async function buildPersonSukuyo(person, env = {}, requestUrl = "") {
     latitude: person.latitude,
     longitude: person.longitude,
     birthTimeKnown: !person.isTimeUnknown,
-  }, { requestUrl });
+  }, { requestUrl, mansionRule });
   if (!sukuyo) {
     throw Object.assign(new Error("숙요점 27숙 계산에 실패했습니다."), { status: 422, code: "SUKUYO_CALC_FAILED" });
   }
@@ -1435,8 +1436,12 @@ async function handleSukuyoPastLifeReading(request, env) {
   let partnerSukuyo;
   let canonical;
   try {
-    selfSukuyo = await buildPersonSukuyo(self, env, request.url);
-    partnerSukuyo = await buildPersonSukuyo(partner, env, request.url);
+    // 무료로 다시 그리는 동안은 산 때의 판을 따르고, 새로 사서 저장하는 리딩은 지금 방식으로 정한다.
+    const mansionRule = isFreeFortuneFeatureKey(SUKYO_PAST_LIFE_FEATURE_KEY)
+      ? await editionMansionRule(request, env, SUKYO_PAST_LIFE_FEATURE_KEY, { auth })
+      : selectNatalMansionRule(env, SUKYO_PAST_LIFE_FEATURE_KEY);
+    selfSukuyo = await buildPersonSukuyo(self, env, request.url, mansionRule);
+    partnerSukuyo = await buildPersonSukuyo(partner, env, request.url, mansionRule);
     canonical = buildCanonicalSukuyoCompatibility({
       reportType: "compatibility",
       personAName: self.name,
@@ -1803,10 +1808,13 @@ async function handleSukuyoYearlyFortune(request, env) {
   const url = new URL(request.url);
   const targetYear = normalizeSukuyoTargetYear(url.searchParams.get("year"));
   const profile = await resolveSukuyoYearlyProfile(env, auth, url.searchParams.get("profileId"));
-  const fullResult = await buildSukuyoYearlyFortuneResultV2({ auth, profile, targetYear, env, requestUrl: request.url });
   const publicReading = isFreeFortuneFeatureKey(SUKYO_YEARLY_FORTUNE_PRODUCT_KEY);
   const unlock = publicReading ? null : await findSukuyoYearlyUnlock({ userId: auth.userId, profile, targetYear, env });
   const unlocked = publicReading || Boolean(unlock?._id);
+  const mansionRule = unlocked
+    ? await editionMansionRule(request, env, SUKYO_YEARLY_FORTUNE_PRODUCT_KEY, { auth })
+    : selectNatalMansionRule(env, SUKYO_YEARLY_FORTUNE_PRODUCT_KEY);
+  const fullResult = await buildSukuyoYearlyFortuneResultV2({ auth, profile, targetYear, env, requestUrl: request.url, mansionRule });
   const reading = unlocked ? await withReadingEdition(request, env, SUKYO_YEARLY_FORTUNE_PRODUCT_KEY, fullResult, { auth }) : null;
   return json({
     ok: true,

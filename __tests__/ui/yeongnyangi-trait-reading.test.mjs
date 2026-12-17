@@ -21,9 +21,7 @@ test('28종 모두 켜져 있고, 프로필을 저장하며, 입력 상한 안�
   assert.equal(rules.recognition.version,m.TRAIT_RECOGNITION_VERSION,product.id);
   assert.ok(rules.innateTraits.lines.length,product.id);
   assert.doesNotMatch(JSON.stringify(rules.innateTraits),/undefined|Uttara|Ashadha|Sagittarius|Taurus/u,product.id);
-  // 숙요만 원고 없이 저장된 본명숙의 말을 쓴다.
-  if(product.id.startsWith('sukuyo_')){assert.equal(reading.question,undefined);assert.match(rules.innateTraits.lines[0],/본명숙/u);}
-  else{assert.ok(reading.question.say,product.id);if(analysis.consultation.questions.some(question=>question.chapterId===row.snapshot.manifest[0].id))assert.ok(rules.innateTraits.forThisQuestion?.length,`${product.id} question`);}
+  assert.ok(reading.question.say,product.id);if(analysis.consultation.questions.some(question=>question.chapterId===row.snapshot.manifest[0].id))assert.ok(rules.innateTraits.forThisQuestion?.length,`${product.id} question`);
  }
 });
 
@@ -86,13 +84,14 @@ test('타로는 카드를 뽑은 뒤에 지금의 태도로 저장하고 타고�
  assert.match(rulesOf((await request(drawn)).seen).recognition.contract,/카드로 타고난 성격을 말하지 않는다/u);
 });
 
-test('숙요 원고는 월숙표 스위치가 켜지고 저장된 본명숙과 같은 숙일 때만 붙는다',async()=>{
- const row=await order('sukuyo_mackerel'),context=row.snapshot.analysis.contexts.sukuyo,birth={birthDate:'1990-05-15',birthTime:'10:30',calendarType:'solar'};
- assert.equal(m.domainTraitProfile('sukuyo',context,{env,id:'yeongnyangi-sukuyo-mackerel',birth}),null);
- const on={...env,NATAL_MANSION_LUNAR_TABLE_V1:'true'},name=context.facts.find(fact=>fact.label==='personA').value;
- const renamed=ko=>({...context,facts:context.facts.map(fact=>fact.label==='personA'?{...fact,value:{...name,name:ko,nameKo:ko}}:fact)});
- const matches=['각','항','저','방','심','미','기','두','여','허','위','실','벽','규','루','위','묘','필','자','삼','정','귀','유','성','장','익','진'].filter(ko=>m.domainTraitProfile('sukuyo',renamed(ko),{env:on,id:'yeongnyangi-sukuyo-mackerel',birth}));
- assert.equal(new Set(matches).size,1,'월숙표로 센 숙 하나만 원고를 얻는다');
+test('숙요 원고는 월숙표로 정한 본명숙에만 붙고, 옛 방식으로 저장된 상담에는 붙지 않는다',async()=>{
+ const context=(await order('sukuyo_mackerel')).snapshot.analysis.contexts.sukuyo,name=context.facts.find(fact=>fact.label==='personA').value;
+ assert.equal(name.name,'위');assert.equal(name.rule,'lunar-table-v1');
+ assert.match(JSON.stringify(m.domainTraitProfile('sukuyo',context)),/위숙\(危宿\), 음력 4월 21일/u);
+ const {rule,lunarTable,...legacy}=name;
+ assert.equal(m.domainTraitProfile('sukuyo',{...context,facts:context.facts.map(fact=>fact.label==='personA'?{...fact,value:legacy}:fact)}),null);
+ const off=await order('sukuyo_mackerel',{flags:{...env,NATAL_MANSION_LUNAR_TABLE_V1:'false'}}),old=off.snapshot.analysis.contexts.sukuyo.facts.find(fact=>fact.label==='personA').value;
+ assert.equal(old.rule,undefined);assert.notEqual(old.name,'위');
 });
 
 test('출생시간을 몰라도 사주 상담은 시주 없이 성향으로 연다',async()=>{
@@ -121,7 +120,7 @@ test('무료 운세: 성향부터 분명하게 말하고, 영어 이름·면책 
   assert.equal(reading.version,['comprehensive','basic','tarot'].includes(category)?'anchovy-free-v3':'anchovy-natal-v2',category);
   assert.doesNotMatch(text,/확정하지|단정|[A-Za-z]{4,}|허이야|드문|(?:요|니다)[.!]/u,category);
   assert.doesNotMatch(JSON.stringify([reading.basis,reading.limitations]),/Uttara|"Sun"|"Moon"|확정하지 않|승인 판정/u,category);
-  if(category!=='sukuyo')assert.match(reading.paragraphs[0],category==='tarot'?/^카드가 지금의 네 모습부터/u:/^네 얘기부터 할게/u,category);
+  assert.match(reading.paragraphs[0],category==='tarot'?/^카드가 지금의 네 모습부터/u:/^네 얘기부터 할게/u,category);
   if(category==='tarot')assert.doesNotMatch(text,/타고난/u);
   assert.equal(new Set(reading.paragraphs).size,reading.paragraphs.length,category);
  }

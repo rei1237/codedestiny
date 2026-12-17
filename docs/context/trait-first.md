@@ -71,7 +71,7 @@ updated: 2026-12-17
 | 고객 문장(정적 화면·보충 문단) | `traitChapterParagraphs(profile, assignment, { speech: 'haeyo' \| 'hae', used })`. `used`는 결과 하나에 하나만 만드는 `new Set()`이고, 모든 장에 같은 것을 넘겨야 "대신"·"사실은"·"장점이에요" 같은 이음말이 되풀이되지 않는다. 해라체는 아직 없다 |
 | 생성된 글에 성향이 빠졌는지 | `findTraitInText(fact, text)`, 빠진 문단은 `missingTraitParagraphs(...)`. 채우는 데만 쓰고 결과를 막는 조건으로 쓰지 않는다 |
 
-**켜고 고정하기.** [engine-rollout.js](../../worker/lib/engine-rollout.js)의 `TRAIT_PROFILE_V2`에 상품 id를 쉼표로 적으면 그 상품의 새 기록만 2판으로 시작한다. 지금은 영냥이 28종(`yeongnyangi-…`)과 무료 운세(`yeongnyangi-free`), 초융합·운명 상담·인연의 서·네오 작전실·카르마·찻집 사주(`fusion`·`guardian`·`love-codex`·`neo`·`karma`·`tea-house`)가 켜져 있다. 상품 코드는 `pinTraitFirst(existing, env, id)`로 판을 저장하고 이후에는 저장된 값(`'v1'` 또는 `'v2'`)만 읽는다. id를 넘기지 않는 기존 호출은 1판 그대로다. 🔴 `love-secret-ai.js`는 핀이 있으면 결과를 1판 값으로 덮어쓰므로, 2판을 켤 때 그 줄을 함께 고친다.
+**켜고 고정하기.** [engine-rollout.js](../../worker/lib/engine-rollout.js)의 `TRAIT_PROFILE_V2`에 상품 id를 쉼표로 적으면 그 상품의 새 기록만 2판으로 시작한다. 지금은 영냥이 28종(`yeongnyangi-…`)과 무료 운세(`yeongnyangi-free`), 초융합·운명 상담·인연의 서·네오 작전실·카르마·찻집 사주(`fusion`·`guardian`·`love-codex`·`neo`·`karma`·`tea-house`), 숙요 상담 셋(`sukuyo-compatibility-ai`·`tea-house-sukuyo`·`guardian-sukuyo`)이 켜져 있다. 상품 코드는 `pinTraitFirst(existing, env, id)`로 판을 저장하고 이후에는 저장된 값(`'v1'` 또는 `'v2'`)만 읽는다. id를 넘기지 않는 기존 호출은 1판 그대로다. 🔴 `love-secret-ai.js`는 핀이 있으면 결과를 1판 값으로 덮어쓰므로, 2판을 켤 때 그 줄을 함께 고친다.
 
 **검사.** `node --test __tests__/ui/trait-profile-v2.test.mjs __tests__/ui/trait-profile-v2-systems.test.mjs __tests__/ui/trait-profile-v2-sky-cards.test.mjs __tests__/ui/natal-mansion.test.mjs`. 표본은 `node scripts/build-trait-samples.mjs`로 다시 만든다. 무작위 1,500명에서 첫 성향 조합 300가지 이상·한 조합 3% 이하, 같은 자리에서 반대되는 말 0건, 생시를 알 때와 모를 때의 모순 0건을 본다.
 
@@ -82,7 +82,7 @@ updated: 2026-12-17
 - 성향·질문 연결·약점 뒤 행동이 빠지면 검사가 모두 끝난 뒤 저장된 문장으로 더한다. 거부 조건은 없고, 실패하면 본문을 그대로 낸다.
 - 입력이 40,000토큰 목표를 넘으면 성향 줄을 먼저 짧은 것으로 바꾸고, 그래도 넘으면 이름만 남긴다.
 - 켜지지 않는 경우: 한국어가 아닌 주문, 연이·네오 채팅, 도깨비·호라리 모드. 상품 하나를 끄려면 `TRAIT_PROFILE_V2`에서 그 id만 지운다.
-- 🔴 숙요는 프로필을 부르는 코드만 있다. `NATAL_MANSION_LUNAR_TABLE_V1`이 켜져 있고 저장된 본명숙이 월숙표로 센 숙과 같을 때만 원고가 붙는다. 그 전에는 저장된 본명숙의 핵심어만 쓴다.
+- 숙요는 저장된 본명숙에 월숙표 표식(`rule: lunar-table-v1`)이 있을 때만 원고가 붙는다. 표식이 없는 옛 주문은 저장된 본명숙의 핵심어만 쓴다. 궁합은 질문한 손님 한 사람의 성향만 쓴다.
 - 무료 운세: `fortune/free/trait-free.ts`(`anchovy-natal-v2`·`anchovy-free-v3`). 이미 연 결과는 저장본을 연다.
 - 검사: `node --test __tests__/ui/yeongnyangi-trait-reading.test.mjs`, 옛 판 보존은 `yeongnyangi-reading-invariance.test.mjs`(`EXPECTED`는 스위치 없이, `EXPECTED_TRAITS`는 켜고 돈다).
 
@@ -105,8 +105,17 @@ updated: 2026-12-17
 - 보강은 모든 검사와 교정이 끝난 뒤 첫 문단 앞에 저장된 문장을 더한다. 거부 조건은 없고 실패하면 본문을 그대로 낸다.
 - 입력이 상한을 넘으면 성향 줄만 줄인다(0 전부, 1 짧은 사본, 2 이름만). 성향 줄을 다 빼도 넘는 호출은 줄이지 않는다.
 - 부딪히는 예전 지시는 `RECOGNITION_SETTLEMENTS`([consultation-counsel.mjs](../../lib/fortune/consultation-counsel.mjs))에서 v6 표식이 있을 때만 바꾼다. 원문이 바뀌면 `answer-voice-v6.test.mjs`가 잡는다.
-- 켜지지 않는 경우: 한국어가 아닌 상담, 찻집 타로·숙요, 카르마·찻집 후속 질문(예전 말투). 생시를 모르면 자미 명반은 근거로 쓰지 않는다. 상품 하나를 끄려면 `TRAIT_PROFILE_V2`에서 그 id만 지운다. 이미 시작한 상담은 저장본으로 끝까지 간다.
+- 켜지지 않는 경우: 한국어가 아닌 상담, 찻집 타로(찻집 숙요는 아래 2-4a가 맡는다), 카르마·찻집 후속 질문(예전 말투). 생시를 모르면 자미 명반은 근거로 쓰지 않는다. 상품 하나를 끄려면 `TRAIT_PROFILE_V2`에서 그 id만 지운다. 이미 시작한 상담은 저장본으로 끝까지 간다.
 - 검사: `node --test __tests__/ui/consultation-trait-pack.test.mjs __tests__/ui/answer-voice-v6.test.mjs`, `node scripts/run-mock-tests.mjs jest __tests__/worker/{fusion-trait-pack,guardian-trait-pack,master-love-codex-paid-delivery,neo-paid-delivery,karma-chapter-plan-v2,fortune-tea-house-saju-timing}.test.js`. 옛 지시문은 2-3a 직전 소스로 잰 해시를 이 시험들이 들고 있다.
+
+### 숙요 상담 연결과 본명숙 산출법 (2026-12-17 2-4a)
+
+- 본명숙·오늘의 숙·달력·월운은 모두 음력 월숙표로 센다. 서버 입구는 [natal-mansion.js](../../worker/lib/natal-mansion.js)와 [sukuyo-lunar-table.js](../../worker/lib/sukuyo-lunar-table.js), 브라우저는 [sukuyo-astronomy.js](../../js/core/sukuyo-astronomy.js)다. 🔴 `NATAL_MANSION_LUNAR_TABLE_V1`과 브라우저의 `LUNAR_TABLE_ON`은 함께 바꾼다.
+- 날짜를 표에서 찾지 못하면(1900년 이전·2101년 이후) `rule` 표식 없이 달 황경 숙으로 나간다. 상담은 막히지 않고 성향 원고만 붙지 않는다.
+- 새 상담은 시작할 때 `llmMeta.natalMansionRule`·`traitFirst: 'v2'`·`answerVoice: 'answer-voice-v6'`를 저장한다([sukuyo-reading-traits.js](../../worker/lib/sukuyo-reading-traits.js) `startSukuyoReading`). 표식이 없는 상담은 옛 산출법과 옛 지시로 끝난다.
+- 유료 정적 상품은 [reading-edition.mjs](../../lib/consultation/reading-edition.mjs) 3판부터 월숙표를 쓴다.
+- 새 상담은 안숙·위험숙·성숙 분류를 쓰지 않는다. 관계는 명·업태·영친·우쇠·안괴·성위와 전통 거리(근 1~4, 중 5~9, 원 10~13)로만 말하고 두 사람의 성향을 먼저 말한다.
+- 검사: `node --test __tests__/ui/sukuyo-lunar-table.test.mjs __tests__/ui/sukuyo-mansion-rule-wiring.test.mjs __tests__/ui/sukuyo-reading-traits.test.mjs __tests__/ui/natal-mansion.test.mjs`. 숙을 계산하는 코드가 산출법을 넘기지 않으면 배선 시험이 잡는다.
 
 ## 플래그와 고정
 
@@ -140,5 +149,4 @@ updated: 2026-12-17
 - 인연의 서 골든셋 OFF 쪽 빈 응답(0자, 오류 코드 없음): 원인은 미기록이지만 운영 전달 구멍은 아니다(2026-11-22 코드 확인). 운영 경로에서 빈 응답은 `generateCodexChapterResponse` 가 `LLM_OUTPUT_EMPTY` 로 던지고([master-love-codex-quality.js](../../worker/lib/master-love-codex-quality.js)), `generateChapter` 가 `ok:false` 실패 장으로 돌려 웨이브가 다시 시도한다 — 빈 본문이 완료로 저장되지 않는다(`__tests__/worker/master-love-codex-quality.test.js` 의 LLM_OUTPUT_EMPTY 3건). 0자는 골든 하니스가 실패 응답의 오류를 기록하지 않은 탓으로 본다(추정).
 - 인생의 책 겹친 완곡("경향이 있을 수 있습니다"): 2026-11-22 두 겹으로 막았다(ON 세션만). ① 근거 블록 `사용 규칙` 줄에 겹친 완곡 금지 문장. ② 1장이 유효 판정을 받은 **뒤** `softenTraitDoubleHedges` 가 "경향이 있을 수(도) 있습니다/있어요"만 "경향이 있습니다/있어요"로 바꾼다. 결정적 교정이라 거부·재시도·전달 판정을 건드리지 않고, 예외가 나도 원문 그대로 간다(네오 2026-11-22 "다소 품질이 안맞아도 품질 게이트로 인해서 결제 후 결과가 제공안되는 일은 없도록해"). 다른 완곡은 문맥 없이 고치면 뜻이 바뀌어 손대지 않는다.
 - 인연의 서 ON `label_leak` 은 과대 판정이다(2026-11-22 확인): 골든 원문의 걸린 곳은 JSON `evidence[].evidenceId`("self.saju.dayMaster") 두 곳뿐이고 본문 산문 3,706자에는 없다. 섀도 검사는 로그 전용이라 코드는 고치지 않았다.
-- 2판 프로필은 여섯 체계와 교차 일치까지 있다. 영냥이와 상담 6종(초융합·운명 상담·인연의 서·네오 작전실·카르마·찻집 사주)에 연결했고(위), 나머지 사주 계열은 2-3b, 숙요·정적 화면은 2-4에서 잇는다.
-- 본명숙 월숙표 스위치 `NATAL_MANSION_LUNAR_TABLE_V1`은 비어 있다. 지금 산출법을 쓰는 곳의 목록과 켜기 전에 정할 것은 [2-1c 결과](../handoff/innate-temperament-2026-12-17/results/2-1c.md)에 있다.
+- 2판 프로필은 여섯 체계와 교차 일치까지 있다. 영냥이와 상담 6종(초융합·운명 상담·인연의 서·네오 작전실·카르마·찻집 사주)에 연결했고(위), 숙요 상담에도 연결했다. 나머지 사주 계열은 2-3b, 정적 화면은 2-4에서 잇는다.

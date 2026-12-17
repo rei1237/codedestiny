@@ -53,7 +53,7 @@ export function buildNatalProfile(c:DomainContext):NatalProfile|undefined {
   if(approved)paragraphs.push(`바로 해볼 일도 하나 줄게. ${voiced(approved.reading.action)}`);
  }else if(c.domain==='sukuyo'){
   const p=f.personA||{};const name=text(p.name||p.nameKo||p.mansion?.name);
-  if(name){basis.push({label:'본명숙',value:name});paragraphs.push(`네 본명숙은 ${name}이야. 태어난 순간의 달 위치에서 읽는 바탕으로, 오늘의 숙이나 상대의 숙 때문에 이 값이 바뀌지는 않아.`)}
+  if(name){basis.push({label:'본명숙',value:name});paragraphs.push(`네 본명숙은 ${name}이야. ${p.rule?'태어난 날의 음력 날짜로 세는 바탕이라':'태어난 순간의 달 위치에서 읽는 바탕으로'}, 오늘의 숙이나 상대의 숙 때문에 이 값이 바뀌지는 않아.`)}
   if(list(p.keywords).length){basis.push({label:'성향의 키워드',value:list(p.keywords).join(' · ')});paragraphs.push(`이 숙의 성향 자료에는 ${list(p.keywords).join(', ')}이 담겨 있어. 새로운 상황에서 무엇을 먼저 살피는지, 익숙한 관계에서 어떤 방식을 반복하는지 비교해 봐.`)}
   if(list(p.strengths).length)paragraphs.push(`강점으로 읽는 부분은 ${list(p.strengths).join(', ')}이야. 그 힘을 편하게 발휘했던 관계나 일의 조건을 떠올려 봐. 같은 능력도 역할과 환경에 따라 다르게 드러날 수 있어.`);
   if(list(p.shadows).length)paragraphs.push(`주의할 패턴은 ${list(p.shadows).join(', ')}이야. 성향 자체를 없애기보다, 그 반응이 강해지는 상황을 알아차리는 게 먼저야. 갈등이 생겼을 때 바로 결론 내리기보다 원하는 것과 확인한 사실을 나눠 말해 봐.`);
