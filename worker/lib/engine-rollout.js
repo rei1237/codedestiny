@@ -44,6 +44,8 @@ export const ENGINE_ROLLOUT_FLAGS = Object.freeze({
     'saju-compat-premium', 'saju-compat', 'relationship-boundary-test', 'naming-prompt', 'sibyl-annual', 'destiny-compass',
     // 숙요 상담(worker/lib/sukuyo-reading-traits.js). 아래 월숙표 스위치도 켜져 있어야 성향이 실린다.
     'sukuyo-compatibility-ai', 'tea-house-sukuyo', 'guardian-sukuyo',
+    // 2026-12-17 2-5a: 타로 상담(worker/lib/tarot-trait-reading.js). 타고난 성격이 아니라 카드가 비추는 지금의 태도다.
+    'love-tarot', 'mindscan', 'tarot-oracle', 'celestial-harmony', 'tea-house-tarot',
     // 2026-12-17 2-4b: 별 체계 상담(worker/lib/consultation-trait-start.js). 자미두수 상담·심화, 점성 상담, 베다 상담, 나크샤트라.
     'ziwei-ai', 'ziwei-deep', 'astrology-ai', 'vedic-ai', 'nakshatra-ai',
     // 질문 AI 4종(worker/lib/feature-question-traits.js).

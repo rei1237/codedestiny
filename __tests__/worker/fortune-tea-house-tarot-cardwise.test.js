@@ -130,19 +130,19 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-async function postConsultOnce(body) {
+async function postConsultOnce(body, env = {}) {
   const response = await handleFortuneTeaHouseRoutes(new Request("https://example.com/api/fortune-tea-house/consult", {
     method: "POST",
     headers: { "content-type": "application/json", 'cf-connecting-ip': body.attemptId },
     body: JSON.stringify(body),
-  }), { NODE_ENV: "test", GEMINIF_API_KEY: "test-key" });
+  }), { NODE_ENV: "test", GEMINIF_API_KEY: "test-key", ...env });
   return { status: response.status, payload: await response.json() };
 }
 
-async function postConsult(body) {
+async function postConsult(body, env) {
   // S16: 그룹당 라운드 3회 × 최대 3라운드까지 이어 쓰므로 여유 있게 반복한다.
   for (let wave = 0; wave < 40; wave += 1) {
-    const response = await postConsultOnce(body);
+    const response = await postConsultOnce(body, env);
     if (response.status !== 202 || response.payload.retryable === false) return response;
   }
   const saved = await fakeDb.collection('fortune_tea_house_results').find({}).next();
@@ -181,6 +181,15 @@ describe("운명 찻집 타로 — 카드별 해석", () => {
     expect(payload.generationMeta.mode).toBe("gemini");
     expect(payload.generationMeta.degraded).toBeFalsy();
     expectEveryCardExplained(payload.result, count);
+  });
+
+  test("새 상담은 태도 묶음을 저장하고 끝까지 그 묶음만 읽어 여는 말을 보강한다", async () => {
+    callGeminiTextMock.mockImplementation(async () => ({ ok: true, provider: "gemini", model: "gemini-2.5-flash", text: JSON.stringify(buildLlmPayload("five")) }));
+    const { status, payload } = await postConsult(consultBody({ spread: "five", attemptId: "cardwise-traits" }), { TRAIT_PROFILE_V2: "tea-house-tarot" });
+    expect(status).toBe(200);
+    expect(callGeminiTextMock.mock.calls.every(([, prompt, options]) => JSON.parse(prompt).traitEvidence?.length && options.systemPrompt.includes("알아봐 주기 상담 계약 answer-voice-v6"))).toBe(true);
+    expect(payload.result.yeoniReading.intro).toMatch(/^카드가 지금의 모습부터 보여 줘요\./u);
+    expectEveryCardExplained(payload.result, 5);
   });
 
   // R7(2026-11-19): 라운드 상한은 즉시 환불 대신 다시 시도 보류로 닫는다. 같은 요청 재제출은 LLM 을 다시 부르지 않는다.

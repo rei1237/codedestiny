@@ -104,6 +104,12 @@ var SajuReadingDepth = (() => {
       "sukuyo-compatibility-ai",
       "tea-house-sukuyo",
       "guardian-sukuyo",
+      // 2026-12-17 2-5a: 타로 상담(worker/lib/tarot-trait-reading.js). 타고난 성격이 아니라 카드가 비추는 지금의 태도다.
+      "love-tarot",
+      "mindscan",
+      "tarot-oracle",
+      "celestial-harmony",
+      "tea-house-tarot",
       // 2026-12-17 2-4b: 별 체계 상담(worker/lib/consultation-trait-start.js). 자미두수 상담·심화, 점성 상담, 베다 상담, 나크샤트라.
       "ziwei-ai",
       "ziwei-deep",
