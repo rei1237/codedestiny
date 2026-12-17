@@ -26,7 +26,8 @@ import { MonthlyCreditLedger, PaidExecutionRecord, Payment, PointHistory, Sukuyo
 import { findMoonstoneSpendEvidence } from "../lib/moonstone-spend-proof.js";
 import { buildSukuyoAiCompatibility, describeSukuyoDirectionalRelation } from "../lib/sukuyo-ai-calculation.js";
 import { calculateSukuyoForMoment } from "../lib/sukuyo-astronomy.js";
-import { pinNatalMansionRule, selectNatalMansionRule } from "../lib/natal-mansion.js";
+import { buildSukuyoTraits, startSukuyoReading, sukuyoTraitLines, missingSukuyoTraits } from "../lib/sukuyo-reading-traits.js";
+import { traditionalDistanceTier } from "../lib/sukuyo-relation-core.js";
 import { tokensRequiredForChars } from "../lib/llm-budget.js";
 import { callGeminiText } from "../lib/gemini.js";
 import { isStagingLlmMockEnabled } from "../lib/staging-llm-mock.js";
@@ -418,6 +419,23 @@ function lunarForPerson(person) {
 }
 
 const MANSION_RULE_ID = "sukuyo-compatibility-ai";
+// 성향 근거(calculation.traits)를 받은 새 상담에서만 바뀌는 글. 없는 상담은 바이트까지 그대로다.
+// 묶음마다 다른 성향을 맡긴다. 첫 묶음은 두 사람의 대표 성향, 뒤 묶음은 주제에 맞는 성향 하나.
+const SUKUYO_TRAIT_CHAPTERS = [{ id: "nature" }, { id: "attraction", topic: "love" }, { id: "flow", topic: "people" }, { id: "karma", topic: "mind" }, { id: "outlook", topic: "work" }];
+const SUKUYO_TRAIT_GUIDES = {
+  twoStars: "이 상담의 첫 장입니다. 첫 문단부터 질문한 사람의 타고난 성향을 생활 장면으로 알아봐 주고, 이어서 상대의 타고난 성향을 같은 분량으로 알아봅니다. 두 사람 모두 장면 → 남들이 오해하는 점 → 지키려던 마음 → 장점 → 같은 뿌리의 약점 → 도움이 되는 행동을 한 흐름으로 잇습니다. 그다음 두 성향이 한자리에서 만나면 생기는 장면으로 질문에 짧게 답하고, 남은 분량은 감정 처리·인간관계·사랑하는 방식이 실제 생활에서 드러나는 새 장면으로 채웁니다",
+  overview: "앞에서 알아본 두 사람의 성향을 이어받아, 그 성향 때문에 두 사람이 각각 어느 자리(역할)에 서게 되는지를 이름과 함께 말하고 질문에 대한 답을 자세히 풉니다. 운명인연도, 기질조화도, 감정공명도, 성장시너지, 장기안정도를 관계 이름·자리·거리와 연결해 풀이하고, 이 관계가 실제로 힘든 지점도 같은 무게로 말합니다",
+};
+/** 새 상담의 시스템 프롬프트. 운영자가 고친 문구(CMS)에도 같은 자리만 바꾼다. */
+function traitSystemPrompt(prompt, calculation) {
+  if (!calculation?.traits) return prompt;
+  return String(prompt)
+    .replace("본명숙, 숙 그룹, 음양, 오행, 수호신, 관계 거리", "본명숙, 오행, 수호신, 관계 거리")
+    .replace("오행 상생·상극, 숙 그룹, 음양 조합 중", "오행 상생·상극 중")
+    .replace("상극·그룹 차이·음양 조합의 과제", "두 성향이 부딪히는 지점과 상극의 과제")
+    .replace("'~할 가능성이 높습니다', '~하는 경향이 있습니다'처럼 확률적 어조를 씁니다.", "타고난 성향과 관계의 모습은 분명한 현재형으로 말합니다.");
+}
+const traitNames = (input) => [input.personA?.name, input.personB?.name].map((name, index) => clean(name, 80) || ["나", "상대"][index]);
 
 async function calculatePersonSukuyo(person, label, env = {}, requestUrl = "", mansionRule = null) {
   try {
@@ -546,7 +564,7 @@ function seasonalStrength(element, season) {
 
 // 방향별 관계는 정본 링 매핑(sukuyo-ai-calculation.js)에서만 파생한다.
 // (옛 12항 근사표 + min(,11) 클램프는 한쪽 방향을 늘 "비(非)"로 고정하고 정본과 어긋나던 버그였음)
-function buildCompatibilityRelationMeta(compatibility = {}) {
+function buildCompatibilityRelationMeta(compatibility = {}, traditionalOnly = false) {
   const forwardDistance = Number(compatibility.forwardDistance);
   const reverseDistance = Number(compatibility.reverseDistance);
   const shortestDistance = Number(compatibility.shortestDistance ?? compatibility.distanceMetrics?.shortestDistance);
@@ -572,9 +590,10 @@ function buildCompatibilityRelationMeta(compatibility = {}) {
     ? Math.min(Math.max(0, Math.floor(shortestDistance)), 13)
     : Math.min(directional.forwardDistance, directional.reverseDistance);
   const traditional = clean(compatibility.relationType || "");
-  const intensity = distance <= 3 || ["안괴", "업태"].includes(traditional)
+  const tier = traditionalDistanceTier(distance);
+  const intensity = (traditionalOnly ? tier === "same" || tier === "near" : distance <= 3) || ["안괴", "업태"].includes(traditional)
     ? "강렬"
-    : distance >= 9
+    : (traditionalOnly ? tier === "far" : distance >= 9)
       ? "잔잔"
       : "보통";
   return {
@@ -641,7 +660,7 @@ function buildSukuyoScoreMeta(personA, personB, relation, compatibility = {}) {
   return normalizeSukuyoScoreTotal({
     destiny: 15 + relationBoost + (distance === 0 ? 2 : distance <= 4 ? 1 : 0),
     harmony: 15 + (harmonyType === "상생" ? 2 : harmonyType === "동류" ? 1 : harmonyType === "상극" ? -2 : 0),
-    emotion: 15 + (personA.yin_yang !== personB.yin_yang ? 1 : 0) + (personA.guardian === personB.guardian ? 1 : 0) - (distance >= 9 ? 1 : 0),
+    emotion: 15 + (personA.yin_yang && personA.yin_yang !== personB.yin_yang ? 1 : 0) + (personA.guardian === personB.guardian ? 1 : 0) - (distance >= 9 ? 1 : 0),
     growth: 15 + (["안괴", "업태"].includes(relation.traditional_relation) ? 2 : 0) + (chemistryScore >= 82 ? 1 : 0),
     stability: 15 + (stabilityScore >= 82 ? 2 : stabilityScore <= 66 ? -2 : 0) - (relation.intensity === "강렬" ? 1 : 0),
   });
@@ -685,7 +704,7 @@ function buildSukuyoRelationAxes(personA, personB, relation, compatibility = {})
   const friction = Number(compatibility.conflictScore) || 40;
   const intensity = clean(relation.intensity || "");
 
-  const yinYangComplement = personA.yin_yang !== personB.yin_yang;
+  const yinYangComplement = Boolean(personA.yin_yang) && personA.yin_yang !== personB.yin_yang;
   const sameGuardian = Boolean(personA.guardian) && personA.guardian === personB.guardian;
   const bothStable = SUKUYO_STABLE_GROUP_HANJA.has(personA.sukuyo_hanja) && SUKUYO_STABLE_GROUP_HANJA.has(personB.sukuyo_hanja);
   const anyRisk = SUKUYO_RISK_GROUP_HANJA.has(personA.sukuyo_hanja) || SUKUYO_RISK_GROUP_HANJA.has(personB.sukuyo_hanja);
@@ -697,13 +716,13 @@ function buildSukuyoRelationAxes(personA, personB, relation, compatibility = {})
   const nearBonus = distance === 0 ? 10 : distance <= 4 ? 6 : distance >= 9 ? -6 : 0;
 
   const raw = {
-    emotionBond: chemistry + (yinYangComplement ? 6 : -2) + (sameGuardian ? 5 : 0) + nearBonus * 0.6,
+    emotionBond: chemistry + (yinYangComplement ? 6 : personA.yin_yang ? -2 : 0) + (sameGuardian ? 5 : 0) + nearBonus * 0.6,
     trust: stability + harmonyBonus + (bothStable ? 8 : 0) + (anyRisk ? -6 : 0) + (friendlyType ? 5 : 0),
     dialogue: 62 + harmonyBonus + (sameGroup ? 8 : 0) + (yinYangComplement ? 4 : 0) + (distance >= 9 ? -5 : 3),
     longevity: stability + (friendlyType ? 8 : 0) + (intensity === "잔잔" ? 5 : intensity === "강렬" ? -6 : 0) + (harmonyType === "상극" ? -8 : 0),
     marriage: (stability * 0.55) + (chemistry * 0.25) + 18 + (friendlyType ? 7 : 0) + (karmicType ? -5 : 0) + harmonyBonus * 0.5,
     conflictRisk: friction + (harmonyType === "상극" ? 14 : 0) + (karmicType ? 10 : 0) + (anyRisk ? 6 : 0) + (intensity === "강렬" ? 8 : intensity === "잔잔" ? -8 : 0) - (bothStable ? 8 : 0),
-    growth: 58 + (karmicType ? 16 : 0) + (harmonyType === "상극" ? 9 : 0) + (chemistry >= 82 ? 6 : 0) + (sameGroup ? -5 : 4),
+    growth: 58 + (karmicType ? 16 : 0) + (harmonyType === "상극" ? 9 : 0) + (chemistry >= 82 ? 6 : 0) + (sameGroup ? -5 : personA.group ? 4 : 0),
     karmaBond: 52 + (traditional === "명" ? 20 : 0) + (karmicType ? 18 : 0) + nearBonus + (intensity === "강렬" ? 8 : 0),
   };
 
@@ -716,8 +735,13 @@ function buildSukuyoRelationAxes(personA, personB, relation, compatibility = {})
   return { axes, total };
 }
 
-function buildSukuyoPromptPersonMeta(person = {}, sukuyo = {}) {
+function buildSukuyoPromptPersonMeta(person = {}, sukuyo = {}, traits = null, side = "personA") {
   const element = normalizeSukuyoFiveElement(sukuyo.element);
+  // 근거 없는 안숙·위험숙·성숙 분류와 번호 홀짝 음양은 새 상담에 싣지 않는다.
+  if (traits) return {
+    name: clean(person.name || "나", 80), sukuyo: shukuName(sukuyo), sukuyo_hanja: sukuyoHanjaName(sukuyo), element,
+    guardian: sukuyoGuardian(sukuyo), keyword: traits[side]?.headline?.label || sukuyoKeyword(sukuyo),
+  };
   return {
     name: clean(person.name || "나", 80),
     sukuyo: shukuName(sukuyo),
@@ -732,9 +756,9 @@ function buildSukuyoPromptPersonMeta(person = {}, sukuyo = {}) {
 
 // 서버가 계산한 두 본명숙과 방위 관계를 화면과 프롬프트가 함께 쓰는 근거 형태로 옮긴다.
 function buildSukuyoAnalysisBasis(input, calculation) {
-  const personA = buildSukuyoPromptPersonMeta(input.personA, calculation.personASukuyo);
-  const personB = buildSukuyoPromptPersonMeta(input.personB, calculation.personBSukuyo);
-  const relation = buildCompatibilityRelationMeta(calculation.compatibility);
+  const personA = buildSukuyoPromptPersonMeta(input.personA, calculation.personASukuyo, calculation.traits);
+  const personB = buildSukuyoPromptPersonMeta(input.personB, calculation.personBSukuyo, calculation.traits, "personB");
+  const relation = buildCompatibilityRelationMeta(calculation.compatibility, Boolean(calculation.traits));
   const compat = calculation.compatibility || {};
   const aElement = normalizeSukuyoFiveElement(calculation.personASukuyo?.element);
   const bElement = normalizeSukuyoFiveElement(calculation.personBSukuyo?.element);
@@ -742,7 +766,7 @@ function buildSukuyoAnalysisBasis(input, calculation) {
 
   const personItems = (person) => [
     basisItem("본명숙", `${person.sukuyo}${person.sukuyo_hanja ? `(${person.sukuyo_hanja})` : ""}`, { term: "본명숙" }),
-    basisItem("오행·음양", `${person.element} · ${person.yin_yang}`, { term: "오행" }),
+    calculation.traits ? basisItem("오행", person.element, { term: "오행" }) : basisItem("오행·음양", `${person.element} · ${person.yin_yang}`, { term: "오행" }),
     person.guardian ? basisItem("수호신", person.guardian, { term: "수호신" }) : null,
     person.keyword ? basisItem("결", person.keyword) : null,
   ];
@@ -750,7 +774,7 @@ function buildSukuyoAnalysisBasis(input, calculation) {
   return buildAnalysisBasisPayload({
     featureKey: FEATURE_KEY,
     groups: [
-      basisGroup("personA", `${personA.name}의 별`, personItems(personA), { hint: "태어난 날 달이 머문 자리가 그 사람의 기본 결이 됩니다." }),
+      basisGroup("personA", `${personA.name}의 별`, personItems(personA), { hint: calculation.traits ? "태어난 날의 음력 달과 날짜로 정한 숙이 그 사람의 타고난 성향을 말해 줍니다." : "태어난 날 달이 머문 자리가 그 사람의 기본 결이 됩니다." }),
       basisGroup("personB", `${personB.name}의 별`, personItems(personB), { hint: "두 사람의 숙을 나란히 놓고 거리와 방향을 봅니다." }),
       basisGroup("relation", "두 별 사이의 방위", [
         relation.traditional_relation ? basisItem("방위 관계", `${relation.traditional_relation}${relation.traditional_relation_hanja ? `(${relation.traditional_relation_hanja})` : ""}`, { term: "방위 관계" }) : null,
@@ -770,7 +794,7 @@ function buildSukuyoAnalysisBasis(input, calculation) {
       ], { hint: "거리와 관계 유형에서 곧바로 계산된 값입니다. 높고 낮음보다 어디에 힘이 쏠렸는지를 봅니다." }),
     ],
     stages: [
-      basisStage("personA", "첫 번째 별을 찾는 중", "태어난 날의 달자리", ["personA"]),
+      basisStage("personA", "첫 번째 별을 찾는 중", calculation.traits ? "태어난 날의 숙" : "태어난 날의 달자리", ["personA"]),
       basisStage("personB", "두 번째 별을 찾는 중", "상대의 본명숙", ["personB"]),
       basisStage("relation", "두 별의 거리를 재는 중", "순행·역행 방위 관계", ["relation"]),
       basisStage("scores", "관계의 결을 재는 중", "끌림·안정·마찰", ["scores"]),
@@ -779,9 +803,9 @@ function buildSukuyoAnalysisBasis(input, calculation) {
 }
 
 function buildSukuyoCompatibilityJsonSchema(input, calculation) {
-  const personA = buildSukuyoPromptPersonMeta(input.personA, calculation.personASukuyo);
-  const personB = buildSukuyoPromptPersonMeta(input.personB, calculation.personBSukuyo);
-  const relation = buildCompatibilityRelationMeta(calculation.compatibility);
+  const personA = buildSukuyoPromptPersonMeta(input.personA, calculation.personASukuyo, calculation.traits);
+  const personB = buildSukuyoPromptPersonMeta(input.personB, calculation.personBSukuyo, calculation.traits, "personB");
+  const relation = buildCompatibilityRelationMeta(calculation.compatibility, Boolean(calculation.traits));
   const scores = buildSukuyoScoreMeta(personA, personB, relation, calculation.compatibility);
   // 기존 5축(scores)은 그대로 둔다 — 과거 저장 결과와 레이더·게이지가 그 키에 물려 있다.
   // 별점 8축(axes)은 그 옆에 새로 붙인다.
@@ -819,7 +843,7 @@ function buildSukuyoCompatibilityPromptContext(input, calculation) {
   const season = currentKstSeason();
   const personAElement = normalizeSukuyoFiveElement(calculation.personASukuyo?.element);
   const personBElement = normalizeSukuyoFiveElement(calculation.personBSukuyo?.element);
-  const relationMeta = buildCompatibilityRelationMeta(calculation.compatibility);
+  const relationMeta = buildCompatibilityRelationMeta(calculation.compatibility, Boolean(calculation.traits));
   return {
     user_input: {
       relationshipType: input.relationshipType,
@@ -828,26 +852,26 @@ function buildSukuyoCompatibilityPromptContext(input, calculation) {
     },
     calculation: {
       personA: {
-        ...buildSukuyoPromptPersonMeta(input.personA, calculation.personASukuyo),
+        ...buildSukuyoPromptPersonMeta(input.personA, calculation.personASukuyo, calculation.traits),
         index: calculation.personASukuyo?.index,
         lunarMonth: calculation.personASukuyo?.lunarMonth,
         lunarDay: calculation.personASukuyo?.lunarDay,
-        degree_strength: sukuyoDegreeStrength(calculation.personASukuyo),
+        ...(calculation.traits ? {} : { degree_strength: sukuyoDegreeStrength(calculation.personASukuyo) }),
         seasonal_strength: seasonalStrength(personAElement, season),
-        keywords: calculation.personASukuyo?.keywords,
+        ...(calculation.traits?.personA ? {} : { keywords: calculation.personASukuyo?.keywords,
         strengths: calculation.personASukuyo?.strengths,
-        shadows: calculation.personASukuyo?.shadows,
+        shadows: calculation.personASukuyo?.shadows }),
       },
       personB: {
-        ...buildSukuyoPromptPersonMeta(input.personB, calculation.personBSukuyo),
+        ...buildSukuyoPromptPersonMeta(input.personB, calculation.personBSukuyo, calculation.traits, "personB"),
         index: calculation.personBSukuyo?.index,
         lunarMonth: calculation.personBSukuyo?.lunarMonth,
         lunarDay: calculation.personBSukuyo?.lunarDay,
-        degree_strength: sukuyoDegreeStrength(calculation.personBSukuyo),
+        ...(calculation.traits ? {} : { degree_strength: sukuyoDegreeStrength(calculation.personBSukuyo) }),
         seasonal_strength: seasonalStrength(personBElement, season),
-        keywords: calculation.personBSukuyo?.keywords,
+        ...(calculation.traits?.personB ? {} : { keywords: calculation.personBSukuyo?.keywords,
         strengths: calculation.personBSukuyo?.strengths,
-        shadows: calculation.personBSukuyo?.shadows,
+        shadows: calculation.personBSukuyo?.shadows }),
       },
       // relationLogic 은 relation 을 통째로 다시 적고 있었다(역할·의미·거리 안내가 전부 중복).
       // 장별로 20번 보내는 프롬프트라 중복이 그대로 20배가 된다 — 고유한 해석 지침 한 줄만 남긴다.
@@ -870,10 +894,11 @@ function buildSukuyoCompatibilityPromptContext(input, calculation) {
   };
 }
 
-async function calculateSukuyo(input, env = {}, requestUrl = "", mansionRule = null) {
+async function calculateSukuyo(input, env = {}, requestUrl = "", mansionRule = null, withTraits = false) {
   const personASukuyo = await calculatePersonSukuyo(input.personA, "personA", env, requestUrl, mansionRule);
   if (input.consultationType === "personal") {
     return {
+      ...(withTraits ? { traits: buildSukuyoTraits(personASukuyo) } : {}),
       personASukuyo,
       personBSukuyo: null,
       compatibility: null,
@@ -890,9 +915,10 @@ async function calculateSukuyo(input, env = {}, requestUrl = "", mansionRule = n
     };
   }
   const personBSukuyo = await calculatePersonSukuyo(input.personB, "personB", env, requestUrl, mansionRule);
-  const compatibility = buildSukuyoAiCompatibility(personASukuyo, personBSukuyo);
+  const compatibility = buildSukuyoAiCompatibility(personASukuyo, personBSukuyo, { traditional: withTraits });
   const relationType = clean(compatibility.relationType || "명");
   return {
+    ...(withTraits ? { traits: buildSukuyoTraits(personASukuyo, personBSukuyo) } : {}),
     personASukuyo,
     personBSukuyo,
     compatibility,
@@ -1201,7 +1227,8 @@ async function handleBasis(request, env) {
   if (normalized.consultationType === "personal") return json({ ok: false, reason: "NOT_APPLICABLE" }, { status: 404 });
 
   try {
-    return json(buildSukuyoAnalysisBasis(normalized, await calculateSukuyo(normalized, env, request.url, selectNatalMansionRule(env, MANSION_RULE_ID))));
+    const reading = startSukuyoReading(null, env, MANSION_RULE_ID);
+    return json(buildSukuyoAnalysisBasis(normalized, await calculateSukuyo(normalized, env, request.url, reading.mansionRule, reading.traits)));
   } catch (error) {
     logSukyoAi("[Sukyo AI Basis Error]", { route: "/api/sukuyo-compatibility-ai/basis", errorMessage: clean(error?.message || error, 300) }, error, env);
     return json({ ok: false, reason: "CALCULATION_FAILED" }, { status: 503 });
@@ -1362,18 +1389,18 @@ function buildSectionGroupPrompt(input, calculation, group, options = {}) {
     "[이번에 쓸 장]",
     ...specs.map((spec) => [
       `● ${spec.title}  (키: ${spec.key})`,
-      `   요구 사항: ${(v2 && SUKUYO_V2_SECTION_GUIDES[spec.key]) || spec.guide}`,
+      `   요구 사항: ${(calculation.traits && SUKUYO_TRAIT_GUIDES[spec.key]) || (v2 && SUKUYO_V2_SECTION_GUIDES[spec.key]) || spec.guide}`,
       v2 ? sukuyoV2LengthLine(spec) : `   분량: 제목·공백·마크다운을 제외한 본문 최소 ${spec.targetMinChars.toLocaleString("ko-KR")}자, 상한 ${spec.targetMaxChars.toLocaleString("ko-KR")}자. 늘리는 것보다 밀도를 높이는 쪽이 낫습니다.`,
     ].join("\n")),
     "",
     "각 장 본문은 3~6개 소단락으로 나누고, 마크업은 **굵게**, 번호 목록(1. ), 하이픈 목록(- ), 인용(> ) 네 가지만 사용합니다.",
-    "🔴 각 장은 그 주제와 직접 관련된 계산 근거를 **서로 다른 것으로 최소 2개** 인용해 논거로 삼습니다(관계 유형 정의, 순행·역행 거리, 오행 상생·상극, 숙 그룹, 음양 조합, 끌림·안정·마찰 수치 중에서). 근거 없는 찬사 문장은 쓰지 않습니다.",
+    `🔴 각 장은 그 주제와 직접 관련된 계산 근거를 **서로 다른 것으로 최소 2개** 인용해 논거로 삼습니다(${calculation.traits ? "두 사람의 성향, 관계 유형 정의, 순행·역행 거리, 오행 상생·상극, 끌림·안정·마찰 수치" : "관계 유형 정의, 순행·역행 거리, 오행 상생·상극, 숙 그룹, 음양 조합, 끌림·안정·마찰 수치"} 중에서). 근거 없는 찬사 문장은 쓰지 않습니다.`,
     "🔴 각 장에서 두 사람의 이름을 실제로 부르며, 이 조합에서만 나올 수 있는 구체적인 장면을 최소 1개 씁니다. 다른 커플에게 그대로 옮겨도 말이 되는 문장은 지우고 다시 쓰십시오.",
     "🔴 이 요청 안의 장들끼리도 같은 비유·같은 첫 문장 구조·같은 사례를 재사용하지 않습니다. 장마다 다른 각도로 접근합니다.",
     "🔴 두 사람이 선 자리(역할)는 방향에 따라 서로 다릅니다. 각 장에서 두 사람을 각각 이름으로 지목하고 그 사람의 자리를 함께 부르며, 자리가 다르면 두 사람에 대한 서술도 실질적으로 달라야 합니다. '서로·둘 다·함께'로 자리 서술을 대체하지 마십시오.",
     "🔴 관계 이름과 자리 이름의 한자는 처음 나올 때 한 줄로 풀어 줍니다(예: 안괴(安壞) — 한쪽은 안(安)의 자리에, 다른 쪽은 괴(壞)의 자리에 섭니다).",
     "🔴 괴(壞)·쇠(衰)·위(危)처럼 무거운 자리도 그 사람을 단정하거나 겁주지 말고, 그 자리에 선 사람이 실제로 할 수 있는 일을 함께 제시합니다.",
-    "서사는 '운명적 끌림'(관계 유형·거리·상생 근거)과 '현실적 조율'(상극·그룹 차이·음양 과제)의 두 축을 오가며 짭니다.",
+    `서사는 '운명적 끌림'(관계 유형·거리·상생 근거)과 '현실적 조율'(${calculation.traits ? "두 성향이 부딪히는 지점·상극 과제" : "상극·그룹 차이·음양 과제"})의 두 축을 오가며 짭니다.`,
     "각 장에 구체적 상황 묘사, 실제 대화체 예시, 번호 행동 지침, 시기별 전망 중 최소 2가지 이상을 넣습니다. 추상어로 분량을 채우지 마십시오.",
     "",
     "[다른 장이 맡은 주제 — 여기서 다루지 않습니다]",
@@ -1382,6 +1409,7 @@ function buildSectionGroupPrompt(input, calculation, group, options = {}) {
     `아래 형식의 JSON 객체 하나만 반환하십시오: ${shape}`,
     "JSON 외 다른 텍스트를 절대 포함하지 마세요.",
     "",
+    ...(calculation.traits ? [...sukuyoTraitLines(calculation.traits, { names: traitNames(input), chapters: SUKUYO_TRAIT_CHAPTERS, chapter: group.id === "essence" ? "nature" : group.id }), ""] : []),
     // 들여쓰기 없이 보낸다 — 그룹마다 반복되는 블록이라 공백이 그대로 5배가 된다.
     "[숙요점 계산 context]",
     JSON.stringify(v2 ? buildSukuyoV2PromptContext(input, calculation, group.questionOwner === true) : buildSukuyoCompatibilityPromptContext(input, calculation)),
@@ -1421,7 +1449,7 @@ function buildSummaryPrompt(input, calculation, options = {}) {
     "",
     "- headline: 이 관계를 한 문장으로 요약합니다. 40~70자. 좋은 말만 쓰지 말고 이 관계의 핵심 긴장까지 담습니다. 예시 형식 — '강한 인연이지만 감정 표현 방식의 차이가 반복되는 관계입니다.'",
     "- insight: 이 관계의 본질을 한 문단으로 설명합니다. 300~450자. 관계 유형과 거리, 오행 관계를 근거로 인용하고, 장점과 취약점을 함께 말합니다.",
-    "- scoreNotes: 여덟 축 각각에 대해 '왜 이 점수가 나왔는지'를 60~90자 한 줄로 씁니다. 계산 근거(관계 유형·거리·오행·음양·숙 그룹)를 반드시 하나 이상 인용하고, 점수를 그대로 반복해 읽지 마십시오.",
+    `- scoreNotes: 여덟 축 각각에 대해 '왜 이 점수가 나왔는지'를 60~90자 한 줄로 씁니다. 계산 근거(${calculation.traits ? "두 사람의 성향·관계 유형·거리·오행" : "관계 유형·거리·오행·음양·숙 그룹"})를 반드시 하나 이상 인용하고, 점수를 그대로 반복해 읽지 마십시오.`,
     "  conflictRisk 는 점수가 높을수록 갈등 위험이 크다는 뜻이므로, 높으면 위험 요인을 낮으면 안정 요인을 설명합니다.",
     "",
     "JSON 외 다른 텍스트를 절대 포함하지 마세요.",
@@ -1429,6 +1457,7 @@ function buildSummaryPrompt(input, calculation, options = {}) {
     "[확정된 별점 8축]",
     axisLines,
     "",
+    ...(calculation.traits ? [...sukuyoTraitLines(calculation.traits, { names: traitNames(input) }), "headline 과 insight 는 관계 이름이 아니라 두 사람의 성향이 만나 생기는 장면으로 시작합니다.", ""] : []),
     "[숙요점 계산 context]",
     JSON.stringify(v2 ? buildSukuyoV2PromptContext(input, calculation, false) : buildSukuyoCompatibilityPromptContext(input, calculation)),
     "",
@@ -1455,9 +1484,9 @@ function buildFirstPrompt(input, calculation) {
       personA: {
         shuku: calculation.sukuyoResult.personAShuku,
         index: calculation.personASukuyo.index,
-        keywords: calculation.personASukuyo.keywords,
+        ...(calculation.traits?.personA ? {} : { keywords: calculation.personASukuyo.keywords,
         strengths: calculation.personASukuyo.strengths,
-        shadows: calculation.personASukuyo.shadows,
+        shadows: calculation.personASukuyo.shadows }),
       },
       personB: personal ? null : {
         shuku: calculation.sukuyoResult.personBShuku,
@@ -1470,6 +1499,7 @@ function buildFirstPrompt(input, calculation) {
       compatibility: calculation.compatibility,
     }),
     "",
+    ...(calculation.traits ? [...sukuyoTraitLines(calculation.traits, { names: traitNames(input) }), "첫 문단은 이 사람의 타고난 성향을 생활 장면으로 알아봐 주는 말로 시작하고, 장점과 약점, 도움이 되는 행동을 말한 뒤 현재 질문에 답하세요. 아래 흐름은 그다음에 잇습니다.", ""] : []),
     "첫 답변은 Markdown으로 작성하되 다음 흐름을 자연스럽게 모두 포함하세요.",
     "오늘의 달빛 결론, 나의 본명숙, 숙요점 기질, 현재 질문의 흐름, 지금 가장 강하게 작용하는 감정 패턴, 가까운 시기의 변화 가능성, 조심해야 할 관계 습관, 오늘의 행동 처방, 마지막 한 줄 조언.",
     personal ? "" : "궁합 상담이므로 상대방의 본명숙, 관계의 별자리, 관계 거리 또는 관계 유형, 두 사람의 관계 흐름도 반드시 포함하세요.",
@@ -1655,7 +1685,7 @@ async function createCompatibilityAnswer(env, input, calculation, options = {}) 
     if (lengthRepair) attempts[`${group.id}:lengthRepair`] = 1;
     attempts[group.id] = attempt;
     await options.onReserve?.(group.id, attempt, lengthRepair);
-    const systemPrompt = await appendExpertPersona(env, "hanbi", await cmsPromptText(env, "sukuyo-compatibility-json", COMPATIBILITY_JSON_SYSTEM_PROMPT), options.voice);
+    const systemPrompt = await appendExpertPersona(env, "hanbi", traitSystemPrompt(await cmsPromptText(env, "sukuyo-compatibility-json", COMPATIBILITY_JSON_SYSTEM_PROMPT), calculation), options.voice);
     const generated = await generateSectionGroup(env, input, calculation, group, systemPrompt, attempt, sections, Boolean(attempts[`${group.id}:truncated`]));
     if (generated.truncated) attempts[`${group.id}:truncated`] = 1;
     for (const [key, row] of Object.entries(generated.sections)) {
@@ -1670,7 +1700,7 @@ async function createCompatibilityAnswer(env, input, calculation, options = {}) 
   if (!group && !summary && !attempts.summary) {
     attempts.summary = 1;
     await options.onReserve?.('summary', 1, false);
-    const systemPrompt = await appendExpertPersona(env, "hanbi", await cmsPromptText(env, "sukuyo-compatibility-json", COMPATIBILITY_JSON_SYSTEM_PROMPT), options.voice);
+    const systemPrompt = await appendExpertPersona(env, "hanbi", traitSystemPrompt(await cmsPromptText(env, "sukuyo-compatibility-json", COMPATIBILITY_JSON_SYSTEM_PROMPT), calculation), options.voice);
     summary = await generateSummary(env, input, calculation, systemPrompt);
     await options.onCheckpoint?.({ sections, summary, rawResponses });
   }
@@ -1698,7 +1728,7 @@ async function createCompatibilityAnswerV2(env, input, calculation, options = {}
   const chars = (key, from = sections) => typeof from[key]?.body === "string" ? countPaidReportBodyChars(from[key].body) : 0;
   const settled = (group) => attempts[`${group.id}:settled`] === 1;
   const bodiesExcept = (keys) => Object.entries(sections).filter(([key]) => !keys.includes(key)).map(([, row]) => row.body).join("\n");
-  const systemPrompt = async () => appendExpertPersona(env, "hanbi", await cmsPromptText(env, "sukuyo-compatibility-json", COMPATIBILITY_JSON_SYSTEM_PROMPT), options.voice);
+  const systemPrompt = async () => appendExpertPersona(env, "hanbi", traitSystemPrompt(await cmsPromptText(env, "sukuyo-compatibility-json", COMPATIBILITY_JSON_SYSTEM_PROMPT), calculation), options.voice);
   const group = SUKUYO_V2_SECTION_GROUPS.find((row) => !settled(row));
   let provider = "", model = "";
   if (group) {
@@ -1743,6 +1773,11 @@ async function createCompatibilityAnswerV2(env, input, calculation, options = {}
         const pool = Object.fromEntries(group.keys.map((key) => [key, scrubbed[key] || generated.drafts?.[key]]).filter(([, row]) => row));
         finalRows = salvageSukuyoGroup(pool, group.keys, bodiesExcept(group.keys));
         if (missing.some((key) => finalRows[key])) attempts[`${group.id}:salvaged`] = 1;
+      }
+      // 첫 묶음에 두 사람의 대표 성향이 빠졌으면 첫 장 앞에 덧붙인다(거절하지 않는다).
+      if (group.questionOwner && calculation.traits) {
+        const added = missingSukuyoTraits(group.keys.map((key) => finalRows[key]?.body || "").join("\n\n"), calculation.traits, traitNames(input));
+        if (added) finalRows = { ...finalRows, twoStars: { title: SUKUYO_SECTION_SPEC_MAP.get("twoStars").title, body: [added, finalRows.twoStars?.body].filter(Boolean).join("\n\n") } };
       }
       for (const key of group.keys) delete sections[key];
       Object.assign(sections, finalRows);
@@ -1839,7 +1874,7 @@ async function createPersonalAnswerV2(env, input, calculation, options = {}) {
     const model = clean(ai?.model || "");
     const isMock = (/mock/i.test(provider) || /mock/i.test(model) || ai?.isMock === true) && !isStagingLlmMockEnabled(env);
     const content = sanitizeConsultationText(ai?.text || "");
-    if (ai?.ok && !isMock && countPaidReportBodyChars(content) > 0) return { content, provider, model };
+    if (ai?.ok && !isMock && countPaidReportBodyChars(content) > 0) return { content: [missingSukuyoTraits(content, calculation.traits, traitNames(input)), content].filter(Boolean).join("\n\n"), provider, model };
     last = { provider, model, isMock, error: ai?.error || ai?.message };
   }
   const llmError = Object.assign(new Error(MESSAGES.llmFailed), { code: "LLM_FAILED", status: 503 });
@@ -1868,7 +1903,8 @@ async function safeSukuyoAnalysisBasis(raw) {
       topic: raw.topic,
     });
     if (!input.ok) return null;
-    return buildSukuyoAnalysisBasis(input, await calculateSukuyo(input, {}, "", pinNatalMansionRule(raw.llmMeta || {})));
+    const reading = startSukuyoReading(raw.llmMeta || {}, {}, MANSION_RULE_ID);
+    return buildSukuyoAnalysisBasis(input, await calculateSukuyo(input, {}, "", reading.mansionRule, reading.traits));
   } catch {
     return null;
   }
@@ -2297,9 +2333,9 @@ async function handleStart(request, env, recoveryAuth = null) {
     let calculation;
     let calculationFacts;
     // 새 상담만 지금 산출법을 고르고 기록에 남긴다. 시작한 상담은 저장된 값(없으면 달 황경)으로 끝난다.
-    const mansionRule = pinNatalMansionRule(existing ? existing.llmMeta || {} : null, env, MANSION_RULE_ID);
+    const reading = startSukuyoReading(existing ? existing.llmMeta || {} : null, env, MANSION_RULE_ID);
     try {
-      const basis = await resolveExpertCalculation('sukuyo', existing?.llmMeta?.calculation, () => calculateSukuyo(normalized, env, request.url, mansionRule), { env, snapshot: existing?.llmMeta?.engineFacts, existing: Boolean(existing), input: normalized });
+      const basis = await resolveExpertCalculation('sukuyo', existing?.llmMeta?.calculation, () => calculateSukuyo(normalized, env, request.url, reading.mansionRule, reading.traits), { env, snapshot: existing?.llmMeta?.engineFacts, existing: Boolean(existing), input: normalized });
       calculation = basis.value;
       calculationFacts = basis.engineFacts;
     } catch (calcError) {
@@ -2363,7 +2399,7 @@ async function handleStart(request, env, recoveryAuth = null) {
       paymentId: access.paymentId || paymentIdFromBody(body),
       messages: existing?.messages || [],
       // 판 2는 새 상담에만 고정한다. 이미 있는 상담은 llmMeta 를 그대로 이어받아 처음 판으로 끝난다.
-      llmMeta: { ...(!existing ? {answerVoice:selectAnswerVoice(env), ...(mansionRule ? { natalMansionRule: mansionRule } : {})} : {}), ...(!existing && sukuyoCompatDeliveryV2Enabled(env) ? { groupPlanVersion: SUKUYO_COMPAT_GROUP_PLAN_VERSION } : {}), ...(existing?.llmMeta || {}), ...(failedRetry ? { attempts: {}, manualRetryCount: manualRetryCount + 1 } : {}), calculation, ...(calculationFacts ? { engineFacts: calculationFacts } : {}), resumeBody: existing?.llmMeta?.resumeBody || { ...body, accessToken: undefined, access_token: undefined } },
+      llmMeta: { ...(!existing ? {answerVoice:selectAnswerVoice(env), ...reading.meta} : {}), ...(!existing && sukuyoCompatDeliveryV2Enabled(env) ? { groupPlanVersion: SUKUYO_COMPAT_GROUP_PLAN_VERSION } : {}), ...(existing?.llmMeta || {}), ...(failedRetry ? { attempts: {}, manualRetryCount: manualRetryCount + 1 } : {}), calculation, ...(calculationFacts ? { engineFacts: calculationFacts } : {}), resumeBody: existing?.llmMeta?.resumeBody || { ...body, accessToken: undefined, access_token: undefined } },
       provider: "",
       model: "",
       status: "generating",
@@ -2569,6 +2605,7 @@ function buildFollowupPrompt(consultation, userMessage) {
       topic: consultation.topic,
     }),
     "",
+    ...(consultation.llmMeta?.calculation?.traits ? [...sukuyoTraitLines(consultation.llmMeta.calculation.traits, { names: traitNames(consultation) }), ""] : []),
     "[최근 상담 흐름]",
     (consultation.messages || []).slice(-6).map((item) => `${item.role}: ${clean(item.content, 1800)}`).join("\n\n"),
     "",

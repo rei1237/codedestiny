@@ -2,6 +2,7 @@ import {
   SUKUYO_ROLE_PROFILES,
   normalizeIndex,
   relationFromForwardDistance,
+  traditionalDistanceTier,
 } from "./sukuyo-relation-core.js";
 
 
@@ -128,7 +129,8 @@ function buildRoleGuide(aRole, bRole) {
   };
 }
 
-function buildSukuyoAiCompatibility(personASukuyo, personBSukuyo) {
+// traditional: 새 상담만 켠다. 한 바퀴를 아홉 칸씩 나눈 전통 거리라 열 칸을 원거리로 본다(옛 상담은 중거리로 적혀 있다).
+function buildSukuyoAiCompatibility(personASukuyo, personBSukuyo, { traditional = false } = {}) {
   const aIndex = normalizeIndex(personASukuyo?.index);
   const bIndex = normalizeIndex(personBSukuyo?.index);
   if (aIndex == null || bIndex == null) throw Object.assign(new Error("SUKUYO_COMPATIBILITY_INDEX_MISSING"), { code: "CALCULATION_FAILED" });
@@ -137,8 +139,9 @@ function buildSukuyoAiCompatibility(personASukuyo, personBSukuyo) {
   const reverseDistance = (aIndex - bIndex + total) % total;
   const shortestDistance = Math.min(forwardDistance, reverseDistance);
   const relation = relationFromForwardDistance(forwardDistance);
-  const distanceLabel = distanceLabelByRule(shortestDistance, relation.relationType);
-  const distanceMetrics = buildDistanceMetrics(forwardDistance, reverseDistance, shortestDistance, distanceLabel);
+  const far = traditional && traditionalDistanceTier(shortestDistance) === "far";
+  const distanceLabel = far ? "원거리" : distanceLabelByRule(shortestDistance, relation.relationType);
+  const distanceMetrics = { ...buildDistanceMetrics(forwardDistance, reverseDistance, shortestDistance, distanceLabel), ...(far ? { tier: "far", resonanceCode: `far:${forwardDistance}:${reverseDistance}` } : {}) };
   const chemistryScore = clampScore(88 - shortestDistance * 2 + (relation.relationType === "영친" ? 8 : 0));
   const stabilityScore = clampScore(82 - shortestDistance * 2 + (relation.relationType === "영친" ? 10 : relation.relationType === "우쇠" ? 4 : 0));
   const conflictScore = clampScore(34 + shortestDistance * 3 + (relation.relationType === "안괴" ? 20 : relation.relationType === "업태" ? 14 : 0));
