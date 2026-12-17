@@ -4506,7 +4506,7 @@ function hasValidAstrologyAspects(astrologyResult) {
   });
 }
 
-function normalizeAstrologyBirthForSwiss(astrologyResult) {
+export function normalizeAstrologyBirthForSwiss(astrologyResult) {
   const birth = astrologyResult?.birth && typeof astrologyResult.birth === "object" ? astrologyResult.birth : {};
   const year = Number(birth.year);
   const month = Number(birth.month);
@@ -6319,7 +6319,7 @@ async function handleSukuyoAIPrompt(request, auth, env) {
       featureKey: SUKUYO_AI_PROMPT_FEATURE_KEY,
       verify: async () => ({ chargedCoins, sourceTransactionId, isPointSpend, isCardSpend, isPassSpend, passRefund, balanceAfter }),
       // daily is today's date-seeded signal, not a natal fact; B5 cited it as career evidence.
-      prepare: async () => ({ built: builtPrompt, factsInput: { basicResult: { ...basicResult, daily: undefined }, compatibilityResult } }),
+      prepare: async () => ({ built: builtPrompt, factsInput: { basicResult: { ...basicResult, daily: undefined, natal: undefined }, compatibilityResult } }),
       refund: async proof => {
         ({ chargedCoins, sourceTransactionId, isPointSpend, isCardSpend, isPassSpend, passRefund } = proof);
         return refundGeneration(Object.assign(new Error('Generation attempts exhausted'), { code: 'LLM_GENERATION_RETRYABLE' }));

@@ -18,7 +18,7 @@ import { crossTraitProfileV2 as cross, sajuTraitProfileV2 as saju, sukuyoTraitPr
 import { MANSION_CLASSES } from '../../worker/lib/trait-profile/sukuyo-profile.js';
 import { TAROT_ATTITUDES, tarotGroupChance } from '../../worker/lib/trait-profile/tarot-profile.js';
 
-const KB = 'worker/lib/trait-profile/kb/', NEW = ['vedic-stars', 'vedic-structure', 'sukuyo-mansions', 'tarot-major', 'tarot-minor-a', 'tarot-minor-b', 'tarot-lean', 'cross-axes'];
+const KB = 'worker/lib/trait-profile/kb/', NEW = ['vedic-stars', 'vedic-structure', 'sukuyo-mansions', 'tarot-major', 'tarot-minor-a', 'tarot-minor-b', 'tarot-lean', 'human-design', 'cross-axes'];
 const load = (name) => import(`../../${KB}${name}`);
 const leaves = (value) => (typeof value === 'string' ? [value] : Object.values(value || {}).flatMap(leaves));
 const sentences = (module) => leaves({ ...module }).filter((text) => /[.?!]$/u.test(text));
@@ -56,7 +56,7 @@ test('the manuscripts cover every mansion, sign, graha and all 78 cards both way
   assert.deepEqual(stars.NAKSHATRA_KO, names.slice(0, 27));
 });
 
-test('no sentence repeats anywhere in the six systems, hedges, disclaims, labels or frightens', async () => {
+test('no sentence repeats anywhere in the seven systems, hedges, disclaims, labels or frightens', async () => {
   const seen = new Set(), files = fs.readdirSync(KB).map((name) => name.replace(/\.js$/u, ''));
   for (const name of [...files.filter((file) => !NEW.includes(file)), ...NEW]) for (const line of sentences(await load(`${name}.js`))) {
     if (!NEW.includes(name)) { seen.add(line); continue; }

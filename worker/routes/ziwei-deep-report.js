@@ -47,6 +47,7 @@ import { startServiceExecution, completeServiceExecution, failServiceExecution }
 import {
   ZIWEI_DEEP_PDF_META,
   ZIWEI_DEEP_CHAPTERS,
+  ZIWEI_DEEP_TRAIT_CHAPTERS,
   buildZiweiDeepChapterPrompt,
   getZiweiDeepReportPlan,
 } from "../lib/ziwei-deep-report-prompt.mjs";
@@ -61,6 +62,9 @@ import {
   salvageZiweiDeepChapter,
   tidyZiweiDeepBody,
 } from "../lib/ziwei-deep-delivery-v2.js";
+import { traitPackOf } from "../lib/consultation-trait-lines.js";
+import { traitAdditions, traitPromptWithinBudget, traitStartMeta, withOpeningTrait } from "../lib/consultation-trait-start.js";
+import { ziweiTraitProfileV2 } from "../lib/trait-profile/index.js";
 
 const SERVICE_KEY = "ziwei-deep-report";
 const FEATURE_KEY = ZIWEI_DEEP_PDF_META.featureKey; // "ziwei-deep-pdf"
@@ -263,7 +267,8 @@ async function runWithConcurrency(items, limit, worker) {
 
 async function generateChapter(env, chart, birthInfo, chapter, consultation, locale, attempt = 1, truncationRetry = false, options = {}) {
   const v2 = Number(options?.planVersion) === ZIWEI_DEEP_DELIVERY_PLAN_VERSION;
-  const prompt = (v2 ? buildZiweiDeepChapterPrompt(chart, birthInfo, chapter, consultation, locale, { planVersion: options.planVersion })
+  const traitPack = v2 ? traitPackOf(options.traitPack) : null;
+  const prompt = (v2 ? traitPromptWithinBudget('', (traitLevel) => buildZiweiDeepChapterPrompt(chart, birthInfo, chapter, consultation, locale, { planVersion: options.planVersion, ...(traitPack ? { traitPack, traitLevel } : {}) }))
     : buildZiweiDeepChapterPrompt(chart, birthInfo, chapter, consultation, locale)) + (attempt > 1
     ? `\n[보강] 계산 근거를 유지하고 새로운 생활 장면과 행동 조언으로 공백 제외 본문 ${Math.ceil(chapter.minChars / 0.8)}자 이상을 목표로 완결된 장을 작성하세요. 같은 문장을 반복하지 마세요.` : "")
     + (v2 ? String(options?.hint || "") : "");
@@ -712,6 +717,17 @@ async function saveDeepCheckpoint({ env, id, userId, lockToken, status = 'genera
     return confirmed;
   } catch { throw resultStorageUnavailable(id); }
 }
+// 다 쓴 리포트에 성향이 빠졌으면 저장한 문장을 그 장의 첫 소제목 뒤에 더한다. 실패하면 원문 그대로 낸다.
+function supplementDeepTraits(chapters, traitPack) {
+  try {
+    const extras = traitAdditions(traitPack, chapters.map(({ id, body }) => ({ id, text: body })));
+    return chapters.map((chapter) => {
+      if (!extras[chapter.id]) return chapter;
+      const body = withOpeningTrait(chapter.body, extras[chapter.id]);
+      return { ...chapter, body, chars: countPaidReportBodyChars(body) };
+    });
+  } catch { return chapters; }
+}
 async function finishDeepDelivery(env, auth, pending) {
   if(auth.assertTossReport)await auth.assertTossReport(pending);
   const completed = await saveDeepCheckpoint({ env, id: pending.id, userId: auth.userId, lockToken: pending.llmMeta?.lockToken || '', status: 'delivery_pending', values: { status: 'completed', usageAppliedAt: new Date(), 'llmMeta.executionSyncPending': !auth.assertTossReport } });
@@ -800,7 +816,8 @@ export async function runZiweiDeepReportDeliveryBatch(request, env, body, auth, 
         locale: normalized.locale, birthInfo: normalized.birthInfo, focusArea: normalized.consultation.focusArea, topic: normalized.consultation.topic,
         userQuestion: normalized.consultation.question, ziweiChart: chart, chapters: [], status: 'partial', accessType: access.accessType,
         llmMeta: { ...(auth.assertTossReport?{tossInputHash:auth.inputHash,tossOrderId:auth.orderId}:{}),chartSnapshot: chart, resumeBody: { ...body, accessToken: undefined }, checkpoints: {}, attempts: {}, lockedAt: null, lockToken: '',
-          ...(ziweiDeepDeliveryV2Enabled(env) ? { deliveryPlanVersion: ZIWEI_DEEP_DELIVERY_PLAN_VERSION } : {}) } }), { retries: 0 });
+          // 성향 묶음(TRAIT_PROFILE_V2 'ziwei-deep'): 새 한국어 리포트만 시작할 때 한 번 저장한다.
+          ...(ziweiDeepDeliveryV2Enabled(env) ? { deliveryPlanVersion: ZIWEI_DEEP_DELIVERY_PLAN_VERSION, ...traitStartMeta(env, 'ziwei-deep', normalized.locale, { profile: () => ziweiTraitProfileV2(chart), chapters: ZIWEI_DEEP_TRAIT_CHAPTERS }) } : {}) } }), { retries: 0 });
     } catch (error) {
       if (error?.code !== 11000) throw resultStorageUnavailable(reportId);
       const duplicate = await loadStoredReport(env, auth.userId, { idempotencyKey });
@@ -872,7 +889,7 @@ export async function runZiweiDeepReportDeliveryBatch(request, env, body, auth, 
       const hint = v2 && attempts[`${definition.id}:softRepair`] && storedDraft
         ? ziweiDeepRepairHint(ziweiDeepSoftIssues(storedDraft.body, softContext(definition))) : '';
       const result = v2
-        ? await generateChapter(env, chart, normalized.birthInfo, definition, normalized.consultation, normalized.locale, attempt, Boolean(attempts[`${definition.id}:truncated`]), { planVersion: ZIWEI_DEEP_DELIVERY_PLAN_VERSION, hint })
+        ? await generateChapter(env, chart, normalized.birthInfo, definition, normalized.consultation, normalized.locale, attempt, Boolean(attempts[`${definition.id}:truncated`]), { planVersion: ZIWEI_DEEP_DELIVERY_PLAN_VERSION, hint, traitPack: claimed.llmMeta?.traitPack })
         : await generateChapter(env, chart, normalized.birthInfo, definition, normalized.consultation, normalized.locale, attempt, Boolean(attempts[`${definition.id}:truncated`]));
       if (result.truncated) await saveDeepCheckpoint({ env, id: reportId, userId: auth.userId, lockToken, values: { [`llmMeta.attempts.${definition.id}:truncated`]: 1 } });
       if (v2) {
@@ -924,7 +941,7 @@ export async function runZiweiDeepReportDeliveryBatch(request, env, body, auth, 
       if (!unsettled.length && !valid.length) throw Object.assign(new Error('모든 장이 비어 배달할 본문이 없습니다.'), { code: 'LLM_QUALITY_CHECK_FAILED' });
       verdict = unsettled.length ? { ok: false, reason: `unsettled chapters ${unsettled.length}` } : { ok: true };
     }
-    const saved = await saveDeepCheckpoint({ env, id: reportId, userId: auth.userId, lockToken, values: { chapters: chaptersForDb(merged), status: verdict.ok ? 'delivery_pending' : 'partial' } });
+    const saved = await saveDeepCheckpoint({ env, id: reportId, userId: auth.userId, lockToken, values: { chapters: chaptersForDb(verdict.ok ? supplementDeepTraits(merged, stored.llmMeta?.traitPack) : merged), status: verdict.ok ? 'delivery_pending' : 'partial' } });
     if (!verdict.ok) return json(publicStoredReport(saved), { status: 202 });
     const freshAccess = await resolveAccess().catch(() => { throw resultStorageUnavailable(reportId); });
     if (!freshAccess.ok) return paymentVerifyFailed();

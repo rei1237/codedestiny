@@ -43,6 +43,8 @@ import { createLlmCacheStore } from "../lib/llm-cache-store.js";
 import { getAmbientAiLocale } from "../lib/ai-locale-context.js";
 import { toAiLocale } from "../../lib/i18n/ai-locale.js";
 import { completeServiceExecution, failServiceExecution, startServiceExecution } from "../lib/service-execution-task.js";
+import { systemTraitProfile } from "../lib/consultation-trait-source.js";
+import { traitAdditions, traitStartMeta, withOpeningTrait } from "../lib/consultation-trait-start.js";
 import { CALCULATION_VERSION } from "../../lib/human-design/version.js";
 import { clean, computeInputHash, isValidBirth, normalizeBirthBody } from "../lib/human-design-birth-input.js";
 import {
@@ -67,6 +69,7 @@ import {
 } from "../lib/human-design-report-contract.js";
 import {
   HD_REPORT_SECTION_TITLES,
+  HD_TRAIT_CHAPTERS,
   buildHumanDesignReportSectionPrompt,
   sectionDigest,
 } from "../lib/human-design-report-prompt.js";
@@ -280,7 +283,7 @@ function parseSectionPayload(raw) {
 }
 
 async function generateSection(env, context, spec, attemptState) {
-  const { snapshot, allowed, locale, priorDigests, seenSentences, cacheStore, inputHash } = context;
+  const { snapshot, allowed, locale, priorDigests, seenSentences, cacheStore, inputHash, traitPack } = context;
   const requiredIds = requiredSubsectionIds(spec, allowed);
   const built = buildHumanDesignReportSectionPrompt({
     snapshot,
@@ -289,6 +292,7 @@ async function generateSection(env, context, spec, attemptState) {
     requiredIds,
     priorDigests,
     repairIssues: attemptState.issues,
+    traitPack,
   });
 
   const ai = await callGeminiJsonWithRetry(env, built.prompt, {
@@ -444,6 +448,11 @@ async function handleStart(request, env, recoveryAuth = null) {
     return json({ ok: false, reason: "CALCULATION_INCOMPLETE", message: MESSAGES.failed }, { status: 500 });
   }
 
+  // 새 한국어 리포트만: 계산된 타입·내적 권위·프로파일의 뜻으로 성향 묶음을 만들어 이 문서에 고정한다. 못 만들면 예전 방식 그대로.
+  const traitMeta = traitStartMeta(env, FEATURE_KEY, locale, {
+    profile: () => systemTraitProfile("humanDesign", calculation), chapters: HD_TRAIT_CHAPTERS, speech: "hamnida",
+  });
+  const pinnedMeta = Object.keys(traitMeta).length ? traitMeta : null;
   const doc = {
     id: reportId,
     userId: auth.userId,
@@ -478,6 +487,7 @@ async function handleStart(request, env, recoveryAuth = null) {
     // 🔴 배달 2판은 새 문서에만 붙는다(진행 중인 1판 문서는 옛 동작으로 끝난다).
     deliveryPlanVersion: hdDeliveryV2Enabled(env) ? HD_DELIVERY_PLAN_VERSION : 1,
     lengthRepairsUsed: 0,
+    ...(pinnedMeta ? { llmMeta: pinnedMeta } : {}),
   };
 
   try {
@@ -504,7 +514,7 @@ async function handleStart(request, env, recoveryAuth = null) {
           degraded: false,
           lock: null,
           generationError: null,
-          llmMeta: null,
+          llmMeta: pinnedMeta,
           completedAt: null,
         },
       },
@@ -612,6 +622,18 @@ function dedupeHdPlan2Sections(sections) {
   }).sort((a, b) => a.order - b.order);
 }
 
+/** 빠진 성향을 저장한 문장으로 채운다. 본문이 있는 장만, 검사가 모두 끝난 뒤에. 실패하면 본문을 그대로 둔다. */
+function supplementHdTraits(sections, traitPack) {
+  try {
+    const extras = traitAdditions(traitPack, sections.filter(hdBodyChars).map(row => ({ id: row.key, text: hdSectionBody(row) })));
+    return sections.map(row => {
+      if (!extras[row.key]) return row;
+      const next = { ...row, body: withOpeningTrait(row.body, extras[row.key]) };
+      return { ...next, chars: sectionCharCount(next) };
+    });
+  } catch { return sections; }
+}
+
 function hdSectionBody(section) {
   return [section.body || "", ...(section.subsections || []).map(row => row.body || "")].join("\n");
 }
@@ -705,7 +727,8 @@ async function handleGenerate(request, env, recoveryAuth = null) {
       const done = current.sections.filter(row => row.status === "ok"), seenSentences = new Set();
       done.forEach(row => rememberSentences(seenSentences, row));
       const context = { snapshot, allowed, locale: current.locale, inputHash: current.inputHash, seenSentences,
-        priorDigests: done.slice(-6).map(row => sectionDigest(row, current.locale)), cacheStore: createLlmCacheStore(env) };
+        priorDigests: done.slice(-6).map(row => sectionDigest(row, current.locale)), cacheStore: createLlmCacheStore(env),
+        traitPack: current.llmMeta?.traitPack };
       let queue = Promise.resolve();
       const outcomes = await Promise.allSettled(pending.map(async prior => {
         const spec = HD_REPORT_SECTIONS.find(row => row.key === prior.key);
@@ -788,8 +811,9 @@ async function finishHdPlan2({ env, auth, native, filter, reportId, current, wav
     ...sections.filter(row => row.status === "degraded").map(row => `section_degraded:${row.key}`),
     ...(hasRepeatedReportPassage(sections.map(hdSectionBody).join("\n")) ? ["repeated_passage"] : []),
   ].slice(0, 40);
-  const totalChars = sections.reduce((sum, row) => sum + hdBodyChars(row), 0);
-  current = await saveHdDelivery(env, filter, { sections, totalChars, qualityIssues, degraded: qualityIssues.length > 0, status: "delivery_pending" }, reportId);
+  const delivered = supplementHdTraits(sections, current.llmMeta?.traitPack);
+  const totalChars = delivered.reduce((sum, row) => sum + hdBodyChars(row), 0);
+  current = await saveHdDelivery(env, filter, { sections: delivered, totalChars, qualityIssues, degraded: qualityIssues.length > 0, status: "delivery_pending" }, reportId);
   if (!await verifyStoredHdAccess(current, env, native)) return json({ ok: false, reason: "PAYMENT_VERIFY_FAILED" }, { status: 402 });
   current = await saveHdDelivery(env, filter, { status: "completed", completedAt: new Date(), lock: null }, reportId);
   if (qualityIssues.length) console.warn("[human-design-report] plan2 degraded delivery", reportId, qualityIssues.slice(0, 8).join(","));

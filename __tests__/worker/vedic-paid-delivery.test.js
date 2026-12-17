@@ -504,3 +504,41 @@ describe("settleStuckDelivery", () => {
     expect(refund).not.toHaveBeenCalled();
   });
 });
+
+// 2026-12-17 2-4b: 새 한국어 상담은 차트를 처음 계산할 때 성향 묶음을 저장하고, 묶음이 없는 상담은 예전 지시문 그대로다.
+describe("trait pack", () => {
+  const lon = { Sun: 30.5, Moon: 268.1, Mars: 324, Mercury: 16, Jupiter: 73, Venus: 352, Saturn: 271 };
+  const SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
+  const real = { lagna: { rashiKo: "양자리", sign: "Aries", longitude: 5 }, moonNakshatra: { name: "Ashwini" }, grahas: [], bhavas: [], calculationMeta: {}, planets: Object.entries(lon).map(([name, longitude]) => ({ name, longitude, sign: SIGNS[Math.floor(longitude / 30)] })) };
+  const send = (env, extra = {}) => route(new Request("https://mock.test/api/vedic-ai/start", { method: "POST", headers: { "Content-Type": "application/json", "idempotency-key": "original-paid-request" }, body: JSON.stringify({ ...body, ...extra }) }), env);
+  const ON = { TRAIT_PROFILE_V2: "vedic-ai" };
+  beforeEach(() => chart.mockImplementation(async () => structuredClone(real)));
+
+  it("stores the pack once, keeps it after the switch goes off and supplements a body that missed the trait", async () => {
+    await send(ON);
+    const pack = docs[0].llmMeta.traitPack;
+    expect(docs[0].llmMeta).toMatchObject({ answerVoice: "answer-voice-v6", traitFirst: "v2" });
+    expect(Object.keys(pack.rows)[0]).toBe("karma_origin");
+    for (let i = 0; i < 8 && docs[0].status !== "completed"; i++) await send({});
+    expect(docs[0].status).toBe("completed");
+    expect(docs[0].llmMeta.traitPack).toEqual(pack);
+    for (const [, prompt, options] of provider.mock.calls) { expect(prompt).toContain("[타고난 성향"); expect(prompt).not.toContain('"shadow"'); expect(options.systemPrompt).toContain("answer-voice-v6"); }
+    const { sections } = JSON.parse(docs[0].messages.at(-1).content);
+    expect(sections.karma_origin.body.startsWith("먼저 어떤 분인지부터 말할게요.")).toBe(true);
+    expect(sections.structure_core.body).not.toContain("여기서 버릇 하나가");
+  });
+
+  it("keeps the old prompts without a pack, byte for byte", async () => {
+    for (const [env, extra] of [[{}, {}], [ON, { locale: "en" }]]) {
+      docs = []; await send(env, extra);
+      expect(docs[0].llmMeta.traitPack).toBeUndefined(); expect(docs[0].llmMeta.traitFirst).toBeUndefined();
+    }
+    docs = []; provider.mockClear(); await send({}); await send(ON);
+    expect(provider.mock.calls.every(([, prompt]) => !prompt.includes("[타고난 성향"))).toBe(true);
+    const { createHash } = await import("node:crypto");
+    const fixture = { lagna: { rashiKo: "양자리", sign: "Aries" }, moonNakshatra: { name: "Ashwini" }, grahas: [], bhavas: [], calculationMeta: {} };
+    const input = { birthInfo: { name: "", gender: "female", birthDate: "1990-05-15", birthTime: "10:30", calendarType: "solar", birthPlace: { city: "서울", country: "대한민국", timezone: "Asia/Seoul" } }, topic: "직업", userQuestion: "올해 이직을 해도 될까요?", locale: "ko" };
+    // 묶음을 넣기 직전 소스(6f5835ca93)에서 잰 값.
+    expect(createHash("sha256").update(utils.VEDIC_SECTION_GROUPS.map((group) => utils.buildGroupPrompt(input, fixture, group)).join("\n")).digest("hex")).toBe("8ffa27b7beb809a7c10252dcd88cc1ea2e2f9452f107d52d6aa2348d2e263b3e");
+  });
+});

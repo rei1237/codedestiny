@@ -42,6 +42,10 @@ import { createLlmCacheStore } from "../lib/llm-cache-store.js";
 import { calculateZiweiAiChart, formatStarWithBrightness } from "../lib/ziwei-ai-chart.js";
 import { selectRemedyFacts, remedyFactsPinned } from "../lib/engine-rollout.js";
 import { computeRemedyCases, serializeRemedyForPrompt } from "../../lib/saju/remedy/index.mjs";
+import { traitPackLines, traitPackOf } from "../lib/consultation-trait-lines.js";
+import { traitAdditions, traitPromptWithinBudget, traitStartMeta, withOpeningTrait } from "../lib/consultation-trait-start.js";
+import { ziweiTraitProfileV2 } from "../lib/trait-profile/index.js";
+import { ziweiTimeLines } from "../lib/ziwei-time-facts.js";
 import { GEMINI_INPUT_TOKEN_HARD_LIMIT } from "../../lib/gemini-input-token-limit.mjs";
 import { readZiweiExecutionSnapshot } from "../lib/ziwei-execution-adapter.js";
 import { resolveZiweiPreparation } from "../lib/ziwei-calculation-preparation.js";
@@ -61,7 +65,7 @@ import { ziweiBirthPlace } from "../../lib/ziwei-birth-place.js";
 import { buildZiweiBusinessBasis, formatZiweiBusinessLines } from "../lib/ziwei-derived-signals.js";
 
 import { countPaidReportBodyChars, hasRepeatedReportPassage } from "../lib/paid-report-quality.js";
-import { ZIWEI_AI_GROUP_PLAN_VERSION, ZIWEI_V2_GROUP_SPECS, ZIWEI_V2_NO_QUESTION_LINE, ZIWEI_V2_NO_QUESTION_RULE, ZIWEI_V2_SECTION_RULES, buildZiweiFallbackMeta, detectZiweiSoftIssues, salvageZiweiGroup, scrubZiweiSoftIssues, ziweiAiDeliveryV2Enabled, ziweiSoftIssueHint } from "../lib/ziwei-ai-delivery-v2.js";
+import { ZIWEI_AI_GROUP_PLAN_VERSION, ZIWEI_V2_GROUP_SPECS, ZIWEI_V2_NO_QUESTION_LINE, ZIWEI_V2_NO_QUESTION_RULE, ZIWEI_V2_SECTION_RULES, ZIWEI_TRAIT_CARRIER, ZIWEI_TRAIT_CHAPTERS, ZIWEI_TRAIT_FOCUS, ZIWEI_TRAIT_SECTION_RULES, ZIWEI_TRAIT_THEN, ZIWEI_TRAIT_UNKNOWN_TIME, buildZiweiFallbackMeta, detectZiweiSoftIssues, salvageZiweiGroup, scrubZiweiSoftIssues, ziweiAiDeliveryV2Enabled, ziweiSoftIssueHint } from "../lib/ziwei-ai-delivery-v2.js";
 import { resultStorageUnavailable, resultStorageFailurePayload } from "../lib/result-storage.js";
 import { isStoredPaidResultRevoked, neverPaidExpiredOrder } from "../lib/paid-result-revocation.js";
 import { STUCK_LIVE_LEASE_MS, settleStuckRetryFirst, logStuckSettled, retryableFailureMeta, publicRetryState, reopenRetryableConsultation, markRetryableRefundDue, expireRetryableConsultations } from "../lib/paid-delivery-stuck.js";
@@ -1454,7 +1458,8 @@ function buildConsultationHeaderLines(input, chart, options = {}) {
     ...buildZiweiDomainBriefLines(domainTemplate),
     "",
     // 옛 명반으로 시작한 상담은 시작할 때의 집계로 끝낸다(ZIWEI_CHART_EDITION).
-    ...buildZiweiPersonalityContextLines(chart, { countAliases: !(chart?.keyFeatures?.edition >= ZIWEI_CHART_EDITION) }),
+    // 성향 묶음이 있는 상담은 저장한 성향 줄이 이 블록을 대신한다.
+    ...(options.traitLines ?? buildZiweiPersonalityContextLines(chart, { countAliases: !(chart?.keyFeatures?.edition >= ZIWEI_CHART_EDITION) })),
   ].filter(Boolean);
 }
 
@@ -1485,7 +1490,7 @@ function buildSharedSectionRuleLines(chart, options = {}) {
     "- 초심자도 읽히게, 전문 용어를 처음 쓴 자리에서 한 번은 쉬운 말로 풀어 주세요.",
     "- 전체 문체는 전문적이고 신비롭되, 개발 문서나 기능 안내처럼 들리면 안 됩니다.",
     "- 결과를 소개하거나 화면을 설명하는 도입어, 서비스나 기능 안내처럼 들리는 표현을 쓰지 마세요.",
-    chart?.uncertainty?.birthTimeUnknown ? "- 출생시간을 모르는 입력이므로, 단정하지 말고 '입력된 정보 기준으로 본 흐름'이라는 뉘앙스를 자연스럽게 반영해 주세요." : "",
+    chart?.uncertainty?.birthTimeUnknown ? options.traitLines ? ZIWEI_TRAIT_UNKNOWN_TIME : "- 출생시간을 모르는 입력이므로, 단정하지 말고 '입력된 정보 기준으로 본 흐름'이라는 뉘앙스를 자연스럽게 반영해 주세요." : "",
   ].filter(Boolean);
 }
 
@@ -1546,12 +1551,23 @@ function buildGroupReasoningRuleLines(sectionKeys, charTargets = {}) {
  * 그보다 작으면 그 그룹만 쓰게 하는 병렬 생성용 프롬프트가 된다.
  */
 // plan(판 2)을 넘기면 그 판의 묶음 구성·섹션 규칙을 쓰고, 질문 비담당 묶음에서는 질문 줄을 뺀다.
-function buildSectionGroupPrompt(input, chart, group, plan = null, { remedyFacts = "" } = {}) {
+// 성향 묶음의 줄. 시기를 다루는 묶음(relation)에는 다음 대한과 유년사화 자리를 함께 준다. 묶음이 없으면 null 이라 예전 지시문 그대로다.
+function ziweiTraitLines(traitPack, chart, group, level = 0) {
+  if (!traitPackOf(traitPack)) return null;
+  return [
+    ...traitPackLines(traitPack, group.id, { level, then: ZIWEI_TRAIT_THEN }),
+    ...(traitPack.rows[group.id] ? [`- 위 성향은 ${ZIWEI_TRAIT_CARRIER[group.id]} 첫머리에서만 말하고, 나머지 섹션은 성격 소개 없이 제 주제로 들어간다.`] : []),
+    ...(group.sections.includes("timing_strategy") ? ["", ...ziweiTimeLines(chart, { skipKnown: true })] : []),
+  ];
+}
+
+function buildSectionGroupPrompt(input, chart, group, plan = null, { remedyFacts = "", traitPack = null, traitLevel = 0 } = {}) {
   const birth = input.birthInfo || {};
   const sectionKeys = group.sections;
   const charTargets = buildSectionCharTargets(group);
-  const promptOptions = plan ? { omitQuestion: !group.questionOwner } : {};
-  const sectionRules = plan ? { ...SECTION_RULES, ...plan.rules } : SECTION_RULES;
+  const traitLines = plan ? ziweiTraitLines(traitPack, chart, group, traitLevel) : null;
+  const promptOptions = plan ? { omitQuestion: !group.questionOwner, ...(traitLines ? { traitLines } : {}) } : {};
+  const sectionRules = plan ? { ...SECTION_RULES, ...plan.rules, ...(traitLines ? ZIWEI_TRAIT_SECTION_RULES : {}) } : SECTION_RULES;
   const otherSections = (plan ? plan.specs : SECTION_GROUP_SPECS)
     .filter((spec) => spec.id !== group.id)
     .flatMap((spec) => spec.sections)
@@ -1562,7 +1578,7 @@ function buildSectionGroupPrompt(input, chart, group, plan = null, { remedyFacts
     "",
     ...buildBusinessBasisLines(chart, sectionKeys),
     "",
-    group.focus ? `[이번에 쓸 부분] ${group.focus}` : "",
+    group.focus ? `[이번에 쓸 부분] ${traitLines && group.questionOwner ? ZIWEI_TRAIT_FOCUS : group.focus}` : "",
     "",
     "반드시 아래 JSON 구조만 반환해 주세요. JSON 앞뒤에 설명, 마크다운 코드블록, 인사말을 붙이지 마세요.",
     JSON.stringify({ sections: buildSectionSchemaFor(sectionKeys) }),
@@ -2031,7 +2047,22 @@ function ziweiGroupSectionsFromText(group, text) {
   return { source, next: trimPaidReportSections(source, Math.ceil(group.targetChars * SECTION_GROUP_MAX_OVER_TARGET)) };
 }
 
-async function generateCheckpointedZiweiV2(env, { input, chart, logContext, checkpoint, groups = {}, attempts = {}, meta = {}, rawResponses = {}, answerVoice, remedyFacts = "" }) {
+// 다 쓴 상담에 성향이 빠졌으면 저장한 문장을 그 대목 첫머리에 더한다. 모든 검사 뒤에 부르고, 실패하면 원문 그대로 낸다.
+function supplementZiweiTraits(sections, traitPack) {
+  try {
+    const rows = ZIWEI_V2_GROUP_SPECS.map((spec) => ({ id: spec.id, text: ziweiSectionBody(Object.fromEntries(spec.sections.filter((key) => sections[key]).map((key) => [key, sections[key]]))) }));
+    const next = { ...sections };
+    for (const [id, extra] of Object.entries(traitAdditions(traitPack, rows))) {
+      const key = ZIWEI_TRAIT_CARRIER[id];
+      if (typeof next[key]?.body === "string") next[key] = { ...next[key], body: withOpeningTrait(next[key].body, extra) };
+    }
+    return next;
+  } catch {
+    return sections;
+  }
+}
+
+async function generateCheckpointedZiweiV2(env, { input, chart, logContext, checkpoint, groups = {}, attempts = {}, meta = {}, rawResponses = {}, answerVoice, remedyFacts = "", traitPack = null }) {
   groups = { ...groups }; attempts = { ...attempts }; rawResponses = { ...rawResponses };
   const specs = ZIWEI_V2_GROUP_SPECS;
   const question = clean(input.userQuestion);
@@ -2080,13 +2111,13 @@ async function generateCheckpointedZiweiV2(env, { input, chart, logContext, chec
     let generated;
     try {
       const systemPrompt = await resolveSystemPrompt(env, input.locale, answerVoice);
-      generated = await callGeminiJsonWithRetry(env, ziweiPromptWithinRemedyBudget(systemPrompt, (remedy) => [
-        buildSectionGroupPrompt(input, chart, generationGroup, ZIWEI_V2_PLAN, { remedyFacts: remedy }),
+      generated = await callGeminiJsonWithRetry(env, traitPromptWithinBudget(systemPrompt, (traitLevel) => ziweiPromptWithinRemedyBudget(systemPrompt, (remedy) => [
+        buildSectionGroupPrompt(input, chart, generationGroup, ZIWEI_V2_PLAN, { remedyFacts: remedy, traitPack, traitLevel }),
         `제목과 공백을 제외한 본문 목표 ${group.targetChars}자, 최소 ${group.minChars}자. 각 필수 섹션을 빠짐없이 작성하세요.`,
         ...(lengthShort ? [`직전 본문은 공백 제외 ${chars(saved)}자입니다. 같은 문장 반복 없이 계산 근거와 행동 조언을 보강해 완결된 JSON으로 다시 작성하세요.`] : []),
         ...(savedSoft.length ? [ziweiSoftIssueHint(savedSoft)] : []),
         ...(!savedValid && attempts[group.id] > 1 ? [buildZiweiDuplicateInstruction(duplicates, group)].filter(Boolean) : []),
-      ].join("\n"), remedyFacts), {
+      ].join("\n"), remedyFacts)), {
         systemPrompt, taskType: "fortune", responseMimeType: "application/json",
         responseSchema: jsonSchemaFromExample({ sections: buildSectionSchemaFor(generationGroup.sections) }),
         temperature: config.temperature ?? 0.72, attempts: 1, timeoutMs: ggulNativeTimeoutMs(env?.ZIWEI_AI_TIMEOUT_MS, 45000),
@@ -2141,13 +2172,14 @@ async function generateCheckpointedZiweiV2(env, { input, chart, logContext, chec
     await checkpoint({ groups, attempts, meta, rawResponses });
   }
   const metaPending = !Object.keys(meta).length;
+  const complete = !metaPending && !pending;
   // 시도를 다 쓴 뒤에도 남은 말투 이탈·질문 재인용 문장은 전달본에서만 걷어 낸다(85% 하한).
   const delivered = Object.assign({}, ...specs.map(row => groups[row.id] ? scrubZiweiSoftIssues(groups[row.id], soft(row, groups[row.id])) : {}));
-  const checked = enforceZiweiChartFacts(JSON.stringify({ meta, sections: delivered }), chart);
+  const checked = enforceZiweiChartFacts(JSON.stringify({ meta, sections: complete ? supplementZiweiTraits(delivered, traitPack) : delivered }), chart);
   const text = applyZiweiHanjaToStructuredText(cleanForbiddenResult(checked.text));
   const bodyChars = countPaidReportBodyChars(ziweiSectionBody(parseSectionsFromGroupText(text)));
   const degradedGroups = specs.filter(settled).map(row => row.id);
-  return { text, complete: !metaPending && !pending, meta: { groups, attempts, reportMeta: meta, bodyChars, groupPlanVersion: ZIWEI_AI_GROUP_PLAN_VERSION, ...(degradedGroups.length ? { degradedGroups } : {}) } };
+  return { text, complete, meta: { groups, attempts, reportMeta: meta, bodyChars, groupPlanVersion: ZIWEI_AI_GROUP_PLAN_VERSION, ...(degradedGroups.length ? { degradedGroups } : {}) } };
 }
 
 async function saveZiweiDelivery(filter, fields, resultId) {
@@ -2160,8 +2192,8 @@ async function saveZiweiDelivery(filter, fields, resultId) {
   } catch { throw resultStorageUnavailable(resultId); }
 }
 
-async function generateInitialConsultation(env, { input, chart, logContext = {}, checkpoint, groups, attempts, meta: checkpointMeta, rawResponses, answerVoice, planVersion, remedyFacts = "" }) {
-  if (checkpoint && Number(planVersion) === ZIWEI_AI_GROUP_PLAN_VERSION) return generateCheckpointedZiweiV2(env, { input, chart, logContext, checkpoint, groups, attempts, meta: checkpointMeta, rawResponses, answerVoice, remedyFacts });
+async function generateInitialConsultation(env, { input, chart, logContext = {}, checkpoint, groups, attempts, meta: checkpointMeta, rawResponses, answerVoice, planVersion, remedyFacts = "", traitPack = null }) {
+  if (checkpoint && Number(planVersion) === ZIWEI_AI_GROUP_PLAN_VERSION) return generateCheckpointedZiweiV2(env, { input, chart, logContext, checkpoint, groups, attempts, meta: checkpointMeta, rawResponses, answerVoice, remedyFacts, traitPack });
   if (checkpoint) return generateCheckpointedZiwei(env, { input, chart, logContext, checkpoint, groups, attempts, meta: checkpointMeta, rawResponses, answerVoice, remedyFacts });
   const startedAt = Date.now();
   const remainingMs = () => INITIAL_CONSULTATION_DEADLINE_MS - (Date.now() - startedAt);
@@ -2880,7 +2912,9 @@ async function handleStart(request, env, route = "/api/ziwei-ai/generate", recov
       // 액땜(SAJU_REMEDY_FACTS_V1 'ziwei-ai'): 시작 때 한 번 계산해 저장한다. 재시도·재개는 이 저장본과 고정값만 읽는다.
       const remedyPin = selectRemedyFacts(env, "ziwei-ai");
       const remedyCases = remedyPin ? ziweiRemedyCases(initialChart, storedAiLocale({ llmMeta: { resumeBody } })) : null;
-      doc = await ZiweiAiConsultation.create({ ...owner, serviceType: SERVICE_KEY, idempotencyKey, inputHash: normalized.inputHash, birthInfo: normalized.input.birthInfo, topic: normalized.input.topic, userQuestion: normalized.input.userQuestion, accessType: access.accessType, ...(nativeTossContext(request) ? { accessSource: 'toss' } : {}), paymentId: clean(access.paymentId, 160), status: "generating", generationLease: lease, messages: [], llmMeta: { resumeBody, groups: {}, attempts: {}, chartSnapshot: initialChart, ...(ziweiAiDeliveryV2Enabled(env) ? { groupPlanVersion: ZIWEI_AI_GROUP_PLAN_VERSION } : {}), ...(preparationId ? { calculationPreparationId: preparationId } : {}), ...(selectAnswerVoice(env) ? { answerVoice: selectAnswerVoice(env) } : {}), ...(remedyPin ? { remedyFacts: remedyPin } : {}) }, ...(remedyCases ? { remedyCases } : {}) });
+      // 성향 묶음(TRAIT_PROFILE_V2 'ziwei-ai'): 새 한국어 상담만 시작할 때 한 번 저장하고 끝까지 그것만 읽는다.
+      const traitMeta = ziweiAiDeliveryV2Enabled(env) ? traitStartMeta(env, SERVICE_KEY, storedAiLocale({ llmMeta: { resumeBody } }), { profile: () => ziweiTraitProfileV2(initialChart), chapters: ZIWEI_TRAIT_CHAPTERS }) : {};
+      doc = await ZiweiAiConsultation.create({ ...owner, serviceType: SERVICE_KEY, idempotencyKey, inputHash: normalized.inputHash, birthInfo: normalized.input.birthInfo, topic: normalized.input.topic, userQuestion: normalized.input.userQuestion, accessType: access.accessType, ...(nativeTossContext(request) ? { accessSource: 'toss' } : {}), paymentId: clean(access.paymentId, 160), status: "generating", generationLease: lease, messages: [], llmMeta: { resumeBody, groups: {}, attempts: {}, chartSnapshot: initialChart, ...(ziweiAiDeliveryV2Enabled(env) ? { groupPlanVersion: ZIWEI_AI_GROUP_PLAN_VERSION } : {}), ...(preparationId ? { calculationPreparationId: preparationId } : {}), ...(selectAnswerVoice(env) ? { answerVoice: selectAnswerVoice(env) } : {}), ...(remedyPin ? { remedyFacts: remedyPin } : {}), ...traitMeta }, ...(remedyCases ? { remedyCases } : {}) });
       doc = typeof doc.toObject === "function" ? doc.toObject() : doc;
     }
   } catch (error) {
@@ -2908,7 +2942,7 @@ async function handleStart(request, env, route = "/api/ziwei-ai/generate", recov
       calculated = Boolean(chart);
       const resumeBody = { ...body, idempotencyKey, accessType: access.accessType }; delete resumeBody.accessToken;
       doc = await saveZiweiDelivery(locked, { llmMeta: { ...doc.llmMeta, chartSnapshot: chart, resumeBody: doc.llmMeta?.resumeBody || resumeBody } }, sessionId);
-      const generated = await runWithAiLocale(storedAiLocale(doc), async () => generateInitialConsultation(env, { input: normalized.input, chart, groups: doc.llmMeta.groups, attempts: doc.llmMeta.attempts, meta: doc.llmMeta.reportMeta, rawResponses: doc.llmMeta.rawResponses, answerVoice: pinAnswerVoice(doc.llmMeta || {}, env), planVersion: doc.llmMeta?.groupPlanVersion, remedyFacts: remedyFactsPinned(doc.llmMeta, env, "ziwei-ai") ? ziweiRemedyBlock(doc.remedyCases) : "",
+      const generated = await runWithAiLocale(storedAiLocale(doc), async () => generateInitialConsultation(env, { input: normalized.input, chart, groups: doc.llmMeta.groups, attempts: doc.llmMeta.attempts, meta: doc.llmMeta.reportMeta, rawResponses: doc.llmMeta.rawResponses, answerVoice: pinAnswerVoice(doc.llmMeta || {}, env), planVersion: doc.llmMeta?.groupPlanVersion, remedyFacts: remedyFactsPinned(doc.llmMeta, env, "ziwei-ai") ? ziweiRemedyBlock(doc.remedyCases) : "", traitPack: doc.llmMeta?.traitPack,
         checkpoint: async ({ groups, attempts, meta, rawResponses }) => {
           const sections = Object.assign({}, ...Object.values(groups));
           const content = enforceZiweiChartFacts(JSON.stringify({ meta, sections }), chart).text;
@@ -3385,6 +3419,8 @@ export const __ziweiAiTestUtils = {
   GENERATING_FRESHNESS_MS,
   buildSectionCharTargets,
   buildSectionGroupPrompt,
+  supplementZiweiTraits,
+  resolveSystemPrompt,
   buildMetaPrompt,
   ziweiRemedyCases,
   ziweiRemedyBlock,

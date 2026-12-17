@@ -19,11 +19,12 @@ export async function buildNakshatraBirthEvidence(env, input, rawChart, requestU
   const calendarDate = input.timeUnknown
     ? new Date(Date.UTC(input.year, input.month - 1, input.day, 3)) : birthUtc;
   const japaneseSukuyo = japaneseSukuyoFromDate(calendarDate);
-  let uncertainty = null;
+  let uncertainty = null, moonRange = null;
   if (input.timeUnknown) {
     const endpoints = await Promise.all([0, 23].map(hour =>
       getSwissVedicPlanets(env, { ...input, hour, minute: hour === 23 ? 59 : 0 }, { requestUrl })));
     if (!endpoints.every(chart => Number.isFinite(chart?.planets?.Moon))) throw Object.assign(new Error("당일 달의 범위 계산이 지연되고 있어요. 다시 시도해 주세요."), { status: 503 });
+    moonRange = endpoints.map(chart => chart.planets.Moon);
     const first = nakshatraInfo(endpoints[0]?.planets?.Moon).index;
     const last = nakshatraInfo(endpoints[1]?.planets?.Moon).index;
     if (first == null || last == null) throw Object.assign(new Error("출생일의 달 범위를 계산하지 못했습니다. 다시 시도해 주세요."), { status: 503 });
@@ -36,5 +37,6 @@ export async function buildNakshatraBirthEvidence(env, input, rawChart, requestU
       note: "출생시간 미상: 베다는 출생지 정오의 참고값이며 당일 가능한 달 구간을 함께 표시합니다. 파다·상승궁·하우스·D9·정밀 다샤는 제외합니다. 숙요는 입력한 생일을 일본 시간의 날짜로 읽습니다.",
     };
   }
-  return { birthUtc, japaneseSukuyo, rawChart, uncertainty };
+  // moonRange 는 성향 근거가 생시와 상관없이 정해진 별만 쓰게 하는 값이다(화면·프롬프트에는 나가지 않는다).
+  return { birthUtc, japaneseSukuyo, rawChart, uncertainty, moonRange };
 }

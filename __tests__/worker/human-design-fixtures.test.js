@@ -203,3 +203,59 @@ describe("한국 서머타임(1987~1988)", () => {
     expect(row.solarDate).toEqual({ year: 1987, month: 8, day: 9 });
   });
 });
+
+describe("trait pack (2026-12-17 2-4b)", () => {
+  const FIXED = [{ key: "a", title: "앞 장", digest: "앞 요약" }];
+  const load = async () => ({
+    ...(await import("../../worker/lib/human-design-report-contract.js")),
+    ...(await import("../../worker/lib/human-design-report-prompt.js")),
+    ...(await import("../../worker/lib/consultation-trait-start.js")),
+    ...(await import("../../worker/lib/consultation-trait-source.js")),
+  });
+
+  test("묶음이 없는 리포트의 지시문은 33개 차트·18장·3개 언어에서 글자까지 예전과 같다", async () => {
+    const { createHash } = await import("node:crypto");
+    const C = await load(), hash = createHash("sha256");
+    for (const row of snapshot.rows) {
+      const chart = chartFor(row.id), facts = C.buildHumanDesignFactSnapshot(chart), allowed = C.buildAllowedIds(chart);
+      for (const spec of C.HD_REPORT_SECTIONS) for (const locale of ["ko", "en", "ja"]) {
+        hash.update(JSON.stringify(C.buildHumanDesignReportSectionPrompt({ snapshot: facts, spec, locale, requiredIds: C.requiredSubsectionIds(spec, allowed), priorDigests: FIXED, repairIssues: ["too_short:1<2"], userQuestion: "질문" })));
+      }
+    }
+    // 2-4b 직전 소스(6f5835ca93)의 값이다. 바뀌면 이미 시작한 리포트가 달라진다.
+    expect(hash.digest("hex")).toBe("2d8da2f5e84b2ebd86c868cafa73464c03da95ed637c5a0aac62e5f04f83f1ab");
+  });
+
+  test("계산된 차트마다 성향이 나오고, 배정한 장에만 실리며, 공통 앞부분은 그대로다", async () => {
+    const C = await load(), env = { TRAIT_PROFILE_V2: "human-design-report" };
+    for (const row of snapshot.rows) {
+      const chart = chartFor(row.id), profile = C.systemTraitProfile("humanDesign", chart);
+      expect(profile.facts.map((fact) => fact.layer)).toEqual(["타입과 내적 권위", "프로파일", "시그니처와 낫셀프"]);
+      const start = (locale, on = env) => C.traitStartMeta(on, "human-design-report", locale, { profile: () => profile, chapters: C.HD_TRAIT_CHAPTERS, speech: "hamnida" });
+      expect(start("en")).toEqual({});
+      expect(start("ko", {})).toEqual({});
+      const { traitPack, answerVoice } = start("ko");
+      expect(answerVoice).toBe("answer-voice-v6");
+      const facts = C.buildHumanDesignFactSnapshot(chart);
+      const prompts = Object.fromEntries(C.HD_REPORT_SECTIONS.map((spec) => [spec.key, C.buildHumanDesignReportSectionPrompt({ snapshot: facts, spec, locale: "ko", traitPack })]));
+      const plain = C.buildHumanDesignReportSectionPrompt({ snapshot: facts, spec: C.HD_REPORT_SECTIONS[0], locale: "ko" });
+      const head = plain.prompt.split("이번 장:")[0];
+      for (const built of Object.values(prompts)) {
+        expect(built.prompt.startsWith(head)).toBe(true);
+        expect(built.systemPrompt).toContain("answer-voice-v6");
+      }
+      expect(prompts.executiveSummary.prompt).toContain(`대표 성향: ${profile.headline.label}`);
+      expect(Object.keys(traitPack.rows)).toEqual(C.HD_TRAIT_CHAPTERS.map((chapter) => chapter.id));
+      const said = Object.values(traitPack.rows).map((item) => item.say);
+      expect(new Set(said).size).toBe(said.length);
+      expect(said.join(" ")).not.toMatch(/당신|제너레이터|프로젝터|권위|프로파일|\d\/\d/u);
+    }
+  });
+
+  test("계산값이 모자라면 성향을 지어내지 않는다", async () => {
+    const C = await load();
+    for (const bad of [null, {}, { type: "TYPE_GENERATOR", authority: "AUTHORITY_SPLENIC", profile: "1/3" }, { type: "TYPE_GENERATOR", authority: "AUTHORITY_SACRAL", profile: "1/6" }]) {
+      expect(C.systemTraitProfile("humanDesign", bad)).toBeNull();
+    }
+  });
+});
