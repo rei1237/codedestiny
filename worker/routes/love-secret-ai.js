@@ -30,7 +30,7 @@ import { createLlmCacheStore } from "../lib/llm-cache-store.js";
 import { cmsPromptText } from "../lib/cms-prompts.js";
 import { appendExpertPersona, hanbiLoveRegisterDrift, resolveExpertPersona, yeoniLoveRegisterDrift } from "../lib/expert-character-personas.js";
 import { appendAnswerVoice, pinAnswerVoice } from "../lib/consultation-answer-contract.js";
-import { pinTraitFirst, selectTraitFirst, TRAIT_FIRST_META, traitFirstShadowCheck } from "../lib/trait-profile/index.js";
+import { pinTraitFirst, selectTraitFirst, traitFirstShadowCheck } from "../lib/trait-profile/index.js";
 import { calculateLoveSecretAiSaju, normalizeLoveSecretAiInput } from "../lib/love-secret-ai-calculation.js";
 import { sajuAuthorityOn } from "../lib/saju-authority-consumer.js";
 import {
@@ -1888,7 +1888,7 @@ async function handleStart(request, env, route = "/api/love-secret-ai/generate",
         // 생성 도중 플래그가 바뀌어도 부마다 문체가 섞이지 않게 시작 시점 값을 고정한다.
         answerVoice: pinAnswerVoice(existing?.llmMeta?.delivery, env),
         // Trait-First: 새 세션만 생성 시작 때 고정. 키 없는 기존 세션은 끝까지 OFF.
-        ...((existing ? pinTraitFirst(existing.llmMeta?.delivery ?? {}, env) : selectTraitFirst(env)) ? { traitFirst: TRAIT_FIRST_META } : {}),
+        ...loveSecretTraitPin(existing, env),
       },
     },
   };
@@ -2245,6 +2245,13 @@ async function handleRefundRequest(request, env) {
   try { refundStatus = (await settleLoveSecretRetryRefund(env, owner)).refundStatus; }
   catch (error) { console.error("[love-secret-ai] retry refund failed", { message: clean(error?.message || error, 300) }); }
   return json({ ok: true, sessionId, refunded: refundStatus === "refunded", refundStatus });
+}
+
+// Trait-First 판 핀. 새 세션만 시작 때 정하고, 이어 쓰는 세션은 저장된 판('v1'·'v2')을 그대로 쓴다. 키 없는 기존 세션은 끝까지 OFF.
+// 🔴 예전에는 이어 쓸 때 저장값이 무엇이든 1판 값(TRAIT_FIRST_META)을 다시 써서, 2판으로 시작한 세션이 1판으로 바뀌었다(2026-12-17 2-5b).
+export function loveSecretTraitPin(existing, env) {
+  const pin = existing ? pinTraitFirst(existing.llmMeta?.delivery ?? {}, env) : selectTraitFirst(env);
+  return pin ? { traitFirst: pin } : {};
 }
 
 export async function handleLoveSecretAiRoutes(request, env = {}, ctx) {
