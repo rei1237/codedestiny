@@ -125,6 +125,7 @@ function _resolveSukuyoLunarObj(profile) {
           solarYear: Number(b.year), solarMonth: Number(b.month), solarDay: Number(b.day),
           hour: b.hour != null ? Number(b.hour) : 12,
           minute: b.minute != null ? Number(b.minute) : 0,
+          birthTimeKnown: b.hour != null && b.unknownHour !== true && b.timeUnknown !== true,
           timezoneOffset: l.tzOffset != null ? Number(l.tzOffset) : 9,
           latitude: l.lat != null ? Number(l.lat) : 37.5665,
           longitude: l.lng != null ? Number(l.lng) : 126.978
@@ -159,6 +160,7 @@ function _resolveSukuyoLunarObj(profile) {
             solarYear: Number(ctx.solar.year), solarMonth: Number(ctx.solar.month), solarDay: Number(ctx.solar.day),
             hour: b.hour != null ? Number(b.hour) : 12,
             minute: b.minute != null ? Number(b.minute) : 0,
+            birthTimeKnown: b.hour != null && b.unknownHour !== true && b.timeUnknown !== true,
             timezoneOffset: l.tzOffset != null ? Number(l.tzOffset) : 9,
             latitude: l.lat != null ? Number(l.lat) : 37.5665,
             longitude: l.lng != null ? Number(l.lng) : 126.978
@@ -207,6 +209,7 @@ function _renderSukuyoSection(profile) {
           hour: lunarObj.hour != null ? lunarObj.hour : 12,
           minute: lunarObj.minute != null ? lunarObj.minute : 0,
           timezoneOffset: lunarObj.timezoneOffset != null ? lunarObj.timezoneOffset : 9,
+          birthTimeKnown: lunarObj.birthTimeKnown !== false,
           latitude: lunarObj.latitude != null ? lunarObj.latitude : 37.5665,
           longitude: lunarObj.longitude != null ? lunarObj.longitude : 126.978
         }).then(function (astronomy) {

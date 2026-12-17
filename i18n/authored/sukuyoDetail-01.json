@@ -534,18 +534,18 @@
     "ms": "Without the other person's birth date, only your own natal-mansion reading is available."
   },
   "featureMarketing.openSukuyoModal.premiumOutcomes.1": {
-    "ko": "출생시각을 모르면 낮 12시 기준으로 계산됩니다.",
-    "en": "If the birth time is unknown, calculations use 12 noon.",
-    "ja": "出生時刻が不明な場合は、正午を基準に計算します。",
-    "zh-CN": "不知道出生时刻时，以中午12点为基准计算。",
-    "zh-TW": "不知道出生時刻時，以中午12點為基準計算。",
-    "vi": "If the birth time is unknown, calculations use 12 noon.",
-    "hi": "If the birth time is unknown, calculations use 12 noon.",
-    "es": "If the birth time is unknown, calculations use 12 noon.",
-    "fr": "If the birth time is unknown, calculations use 12 noon.",
-    "de": "If the birth time is unknown, calculations use 12 noon.",
-    "nl": "If the birth time is unknown, calculations use 12 noon.",
-    "ms": "If the birth time is unknown, calculations use 12 noon."
+    "ko": "출생시각을 몰라도 본명숙은 음력 날짜로 정해집니다.",
+    "en": "The birth mansion comes from the lunar date, so no birth time is needed.",
+    "ja": "出生時刻が分からなくても、本命宿は旧暦の日付で決まります。",
+    "zh-CN": "不知道出生时刻也没关系，本命宿由农历日期决定。",
+    "zh-TW": "不知道出生時刻也沒關係，本命宿由農曆日期決定。",
+    "vi": "The birth mansion comes from the lunar date, so no birth time is needed.",
+    "hi": "The birth mansion comes from the lunar date, so no birth time is needed.",
+    "es": "The birth mansion comes from the lunar date, so no birth time is needed.",
+    "fr": "The birth mansion comes from the lunar date, so no birth time is needed.",
+    "de": "The birth mansion comes from the lunar date, so no birth time is needed.",
+    "nl": "The birth mansion comes from the lunar date, so no birth time is needed.",
+    "ms": "The birth mansion comes from the lunar date, so no birth time is needed."
   },
   "featureMarketing.openSukuyoModal.premiumOutcomes.2": {
     "ko": "회당 결제이며 이용권·월정석으로도 열 수 있습니다.",

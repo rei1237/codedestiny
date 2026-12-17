@@ -5507,7 +5507,7 @@ function sySukuyoMomentFromInput(year, month, day, calendarType, hour, minute, t
     });
 }
 
-/** 코어로 달 황경을 계산해 lunarObj 에 싣는다. 코어가 없거나 실패하면 reject — 호출부가 기존 실패 경로로 보낸다. */
+/** 코어로 월숙표의 숙과 달 황경을 계산해 lunarObj 에 싣는다. 코어가 없거나 실패하면 reject — 호출부가 기존 실패 경로로 보낸다. */
 var syAstronomyPending = new Map();
 function syComputeSukuyoAstronomy(lunarObj, moment) {
     if (!moment || typeof window.__cdCalculateSukuyoAstronomy !== 'function') {
@@ -8759,7 +8759,7 @@ function syRenderCanonicalDashboard(canonicalPayload, reading) {
       : '')
     + '<div class="sy-canon-chip-row">' + renderTagList(temperament) + '</div>'
     + '<div class="sy-canon-chip-row">' + renderTagList(keywords) + '</div>'
-    + '<p class="sy-canon-footnote">계산 기준: 출생 장소·시각을 UTC/JD로 정규화한 항성 달 황경 기반 27숙 · 음력은 표시용 · 오늘 리듬은 12:00 KST 대표 시각 참고</p>'
+    + '<p class="sy-canon-footnote">계산 기준: 태어난 날의 음력 날짜를 월숙표에서 세어 본명숙을 정합니다. 태어난 시각은 쓰지 않습니다. 예전에는 달 위치로 정했기 때문에 그때 본 숙과 다를 수 있고, 이미 받은 결과는 그대로 보관됩니다.</p>'
     + '</div>'
     + '<div class="sy-canon-panel" id="syCanonPanelRhythm" role="tabpanel" aria-labelledby="syCanonTabRhythm" data-sycanon-panel="rhythm">'
     + '<div class="sy-canon-rhythm-grid">'
@@ -9478,7 +9478,7 @@ function renderSukuyo(p, natal, bazi, lunarObj, canonicalPayload, sourceProfile)
 
     html += `<div class="sy-container" id="lunarNexusApp" data-sy-moon-ui="20260615-sukuyo-lunar-nexus-premium">`;
     html += `<div class="sy-lunar-rim" aria-hidden="true"><i></i><b></b></div>`;
-    html += `<div class="sy-header"><h3>☽ 월하의 숙요점 · Lunar Nexus ☾</h3><p style="font-size: 0.82rem; opacity: 0.72; margin-top:6px; letter-spacing:0;">본명숙의 결을 27숙 리듬으로 정리해, 달빛 아래에서 성향과 관계 흐름을 한 번 더 조용히 열어봅니다.</p></div>`;
+    html += `<div class="sy-header"><h3>☽ 월하의 숙요점 · Lunar Nexus ☾</h3><p style="font-size: 0.82rem; opacity: 0.72; margin-top:6px; letter-spacing:0;">본명숙의 결을 27숙 리듬으로 정리해, 달빛 아래에서 성향과 관계 흐름을 한 번 더 조용히 열어봅니다.</p><p class="sy-canon-footnote">본명숙은 태어난 날의 음력 날짜로 정해요. 예전에는 달의 위치로 정했기 때문에 그때 본 숙과 다를 수 있어요.</p></div>`;
 
     if (!lunarObj) {
         try {
@@ -10940,7 +10940,7 @@ function renderSukuyo(p, natal, bazi, lunarObj, canonicalPayload, sourceProfile)
       lunarObj = KasiEngine.solarToLunarFromParts(_kasiPartsOf(parsed.year, parsed.month, parsed.day, hour, minute, 0));
     }
     if (!lunarObj) throw new Error('음력 변환에 실패했습니다.');
-    // 수(宿)는 음력일이 아니라 출생 순간의 Swiss 항성 달 황경으로 정한다 — calcSukuyoData 가 이 값만 읽는다.
+    // 수(宿)는 음력 월숙표로 정하고(js/core/sukuyo-astronomy.js), 달 황경은 달 모양과 참고값에 쓴다. calcSukuyoData 가 이 값만 읽는다.
     try {
       return await syComputeSukuyoAstronomy(lunarObj, sySukuyoMomentFromInput(parsed.year, parsed.month, parsed.day, cal, hour, minute, !!timeText));
     } catch (_astroErr) {
@@ -14204,8 +14204,8 @@ function renderSukuyo(p, natal, bazi, lunarObj, canonicalPayload, sourceProfile)
         + '<h4>' + syCanonicalEsc(relation.relationType + ' · ' + relation.distance.label) + '</h4>'
         + '<p>' + syCanonicalEsc(summaries[relation.relationType]) + '</p>'
         + '<p>' + syCanonicalEsc(relation.roleBadge.replace(/[命業胎榮親友衰安壞成危]/g, function (role) { return ({命:'명',業:'업',胎:'태',榮:'영',親:'친',友:'우',衰:'쇠',安:'안',壞:'괴',成:'성',危:'위'})[role] + '(' + role + ')'; }) + ' · ' + relation.direction.label) + '</p>'
-        + '<p class="fr-caption">라히리 항성 달 황경을 27등분한 현재 서비스 기준이에요. 전통 음력 날짜표 방식과 결과가 다를 수 있어요.</p>'
-        + '<p class="fr-caption">' + (input.timeKnown ? '상대의 출생 시각을 반영했어요.' : '상대의 출생 시각은 정오 기준이에요. 숙의 경계일에는 실제 시각에 따라 결과가 달라질 수 있어요.') + ' 출생지·시간대는 현재 프로필 기준이에요.</p>'
+        + '<p class="fr-caption">두 사람의 음력 생일로 본명숙을 찾았어요. 예전에는 달 위치로 정했기 때문에 그때 본 숙과 다를 수 있어요.</p>'
+        + '<p class="fr-caption">태어난 시각은 몰라도 괜찮아요. 하루에 숙은 하나예요.</p>'
         + '<p>관계의 강점, 갈등 패턴과 구체적인 행동 조언은 상세 해석에서 이어집니다.</p>'
         + '<div data-crafted-static-offer="compat-sukuyo-compatibility"></div>'
         + '<button type="button" data-sy-detail-open>상세 궁합 열기 · ' + syPaidPriceLabel(SY_PAID_FEATURES.compatibility) + '</button></section>';

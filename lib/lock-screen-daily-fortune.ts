@@ -26,8 +26,8 @@ export const DAILY_FORTUNE_SYSTEMS: readonly DailyFortuneSystemMeta[] = [
 export interface DailyFortuneInput {
   birthDate?: string | null; // "YYYY-MM-DD"
   birthTime?: string | null; // "HH:MM"
-  // 오늘(12:00 KST) 달의 숙 0-based 인덱스. /api/fortune/today-hub 가 Swiss 항성 달 황경으로
-  // 계산한 값만 받는다. 없으면(오프라인·응답 전) 숙 이름 없이 중립 문구로 그린다.
+  // 오늘의 숙 0-based 인덱스. /api/fortune/today-hub 가 음력 월숙표로
+  // 센 값만 받는다. 없으면(오프라인·응답 전) 숙 이름 없이 중립 문구로 그린다.
   todayMansionIndex?: number | null;
 }
 
@@ -268,9 +268,8 @@ function buildVedic(input: DailyFortuneInput, now: Date): DailyFortune {
 }
 
 // ── 숙요점(27수 기운) ─────────────────────────────────────────
-// 달이 머무는 별자리의 기운을 하루 단위로. 수(宿)는 이 파일에서 추정하지 않는다 — 달은 27일이
-// 아니라 약 27.3일에 한 바퀴를 돌아 날짜 순환으로는 실제 달 위치와 금방 어긋난다. 순서는
-// Swiss 코어(buildSukuyoFromMoonLongitude)의 0-based 인덱스와 같다(0 = 각).
+// 달이 머무는 별자리의 기운을 하루 단위로. 수(宿)는 이 파일에서 추정하지 않는다 — 음력 달이 바뀔 때마다 초하루 숙이 달라져
+// 27일 순환으로는 맞지 않는다. 순서는 서버 숙 표의 0-based 인덱스와 같다(0 = 각).
 const SUKUYO_MANSION: readonly { name: string; theme: string }[] = [
   { name: "각(角)", theme: "첫 문을 여는" }, { name: "항(亢)", theme: "기준을 세우는" },
   { name: "저(氐)", theme: "뿌리를 다지는" }, { name: "방(房)", theme: "중심을 품는" },

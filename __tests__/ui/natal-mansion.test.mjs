@@ -36,9 +36,12 @@ test('the day changes at midnight, an unknown time keeps the written birthday, a
   for (const bad of [undefined, {}, { birthDate: '1990-02-31' }, { birthDate: 'x' }]) assert.equal(natalMansionFromBirth(bad), null);
 });
 
-test('the rule is off by default, opens per product id, and is pinned to new records only', () => {
-  assert.equal(ENGINE_ROLLOUT_FLAGS.NATAL_MANSION_LUNAR_TABLE_V1, '');
-  for (const id of ['sukuyo-ai', 'tea-house', 'fusion']) assert.equal(selectNatalMansionRule(engineRolloutEnv({}), id), null);
+test('the rule is on for every product, can be narrowed by id, and is pinned to new records only', () => {
+  assert.equal(ENGINE_ROLLOUT_FLAGS.NATAL_MANSION_LUNAR_TABLE_V1, 'true');
+  for (const id of ['sukuyo-ai', 'tea-house', 'fusion']) {
+    assert.equal(selectNatalMansionRule(engineRolloutEnv({}), id), NATAL_MANSION_META);
+    assert.equal(selectNatalMansionRule(engineRolloutEnv({ NATAL_MANSION_LUNAR_TABLE_V1: 'false' }), id), null);
+  }
   const on = engineRolloutEnv({ NATAL_MANSION_LUNAR_TABLE_V1: 'sukuyo-ai, tea-house' });
   assert.deepEqual(['sukuyo-ai', 'tea-house', 'sukuyo', ''].map((id) => natalMansionLunarTableOn(on, id)), [true, true, false, false]);
   assert.equal(natalMansionLunarTableOn({ NATAL_MANSION_LUNAR_TABLE_V1: 'true' }, 'anything'), true);

@@ -793,7 +793,7 @@ function calculateFortuneTeaSukuyoPerson(person = {}) {
 async function prepareFortuneTeaSukuyoAstronomy(request, env, requestUrl) {
   if (request?.consultationMode !== "sukuyo" || !request.sukuyo) return;
   // 새 상담의 산출법과 성향 근거. 시작한 상담은 checkpoint 에 저장된 두 사람의 숙(request.sukuyo)과 초안으로 끝나므로 이 값에 흔들리지 않는다.
-  const { mansionRule, traits } = startSukuyoReading(null, env, "tea-house-sukuyo");
+  const { mansionRule, traits } = startSukuyoReading(null, env, "tea-house-sukuyo", getAmbientAiLocale());
   for (const person of [request.sukuyo.user, request.sukuyo.partner]) {
     const birth = parseFortuneTeaSukuyoBirthDate(person?.birthDate);
     if (!birth) continue;

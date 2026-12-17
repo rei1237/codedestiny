@@ -17,7 +17,6 @@ const EXEMPT = {
   'worker/routes/saju-section.js': [2, '궁합 결제 열쇠는 옛 달 황경 숙 번호를 그대로 쓴다(이미 산 사람의 재열람)'],
   'worker/lib/today-sukuyo-detail.js': [3, '주석'],
   'src/features/fortune-tea-house/lib/sukuyoCompatibilityAdapter.ts': [1, '달 황경을 넘기는 호출부가 없는 미리보기 어댑터'],
-  'worker/yeongnyangi/fortune/sukuyo/provider.ts': [1, '영냥이는 자기 프롬프트 판과 함께 옮긴다'],
 };
 
 function callText(source, at) {

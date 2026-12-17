@@ -64,6 +64,7 @@ test('other service presentation changes preserve named payment, storage and par
     // 숙요 렌더러 두 기준은 승인된 8b(0a632d3a0)의 장·서한비 표시와 planV2 전달을 포함한다.
     // 신년 SajuProfilePanel 기준은 새 상담 판의 명식 표기(wording)를 포함한다. 표기가 없는 앞 판 기록은 같은 네 칸을 그린다.
     // 베다 applyProfileSeedToForm·buildPayload 기준은 윤달 생일일 때만 윤달 표시를 옮기고 싣는 줄을 포함한다(그 밖의 요청은 같다).
+    // 숙요 TraitCompareTable·CompareSection 기준은 새 결과에 없는 칸(옛 숙 분류·음양)을 그리지 않는 줄을 포함한다(옛 결과는 같은 여섯 칸). SukuyoCompatibilityAiClient 기준은 입력 화면의 본명숙 안내 한 문장을 포함한다.
     // 결제·저장·파싱 함수 및 그 밖의 기존 해시는 그대로 보존한다.
     const previous = JSON.parse(fs.readFileSync('__tests__/fixtures/result-presentation-preservation.json', 'utf8')).functions[file];
     const current = functions(fs.readFileSync(file,'utf8'));

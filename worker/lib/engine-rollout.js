@@ -38,10 +38,13 @@ export const ENGINE_ROLLOUT_FLAGS = Object.freeze({
     'yeongnyangi-tarot-mackerel', 'yeongnyangi-tarot-salmon', 'yeongnyangi-tarot-flounder', 'yeongnyangi-tarot-tuna',
     'yeongnyangi-fusion-saju-ziwei', 'yeongnyangi-fusion-sukuyo-vedic', 'yeongnyangi-fusion-astrology-tarot', 'yeongnyangi-fusion-all',
     'yeongnyangi-free',
+    // 숙요 상담(worker/lib/sukuyo-reading-traits.js). 아래 월숙표 스위치도 켜져 있어야 성향이 실린다.
+    'sukuyo-compatibility-ai', 'tea-house-sukuyo', 'guardian-sukuyo',
   ].join(','),
-  // 본명숙을 음력 월숙표로 세는 상품 id CSV(worker/lib/natal-mansion.js, 2026-12-17 사용자 승인). 'true' 는 전부. 빈 값이면 모두 지금 방식 그대로다.
-  // 🔴 상품끼리 다른 숙이 나오지 않게 2-4 에서 숙요를 쓰는 모든 상품을 한꺼번에 켠다. 새 기록에만 고정되고 이미 산 결과는 바뀌지 않는다.
-  NATAL_MANSION_LUNAR_TABLE_V1: '',
+  // 본명숙을 음력 월숙표로 세는 상품 id CSV(worker/lib/natal-mansion.js, 2026-12-17 사용자 승인). 'true' 는 전부. 빈 값이면 모두 달 황경 방식이다.
+  // 🔴 상품끼리 다른 숙이 나오지 않게 숙요를 쓰는 모든 상품을 한꺼번에 켜고 끈다. 새 기록에만 고정되고 이미 산 결과는 바뀌지 않는다.
+  //    브라우저 계산(js/core/sukuyo-astronomy.js LUNAR_TABLE_ON)도 함께 바꾼다. __tests__/ui/sukuyo-lunar-table.test.mjs 가 두 값을 대조한다.
+  NATAL_MANSION_LUNAR_TABLE_V1: 'true',
 });
 
 const rolledOut = new WeakMap();

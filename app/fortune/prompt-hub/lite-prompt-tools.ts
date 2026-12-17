@@ -44,7 +44,7 @@ const LITE_PROMPT_TOOLS_TEXT_TRANSLATIONS = {
     "litePrompt.005": "간단한 점성술 프롬프트",
     "litePrompt.006": "태양궁 중심의 가벼운 서양 점성술 리딩 프롬프트를 만듭니다.",
     "litePrompt.007": "간단한 숙요점 프롬프트",
-    "litePrompt.008": "출생 시각을 반영한 달 황경 기반 본명숙 프롬프트를 준비합니다.",
+    "litePrompt.008": "음력 생일을 정리한 본명숙 프롬프트를 준비합니다.",
     "litePrompt.009": "양력",
     "litePrompt.010": "연주",
     "litePrompt.011": "월주",
@@ -286,7 +286,7 @@ export function calculateLiteSukuyoPrompt(input: LitePromptInput): LitePromptRes
   ];
   const prompt = `당신은 숙요점 상담에 능숙한 전문 상담가입니다.
 
-아래 정보는 한국 시간대와 출생 시각을 정리한 무료 간이 숙요점 프롬프트입니다. 본명숙은 Swiss Ephemeris의 지심 항성 달 황경을 계산해야 하므로, 황경이 제공되지 않은 상태에서는 임의로 숙을 정하지 않습니다.
+아래 정보는 음력 생일을 정리한 무료 간이 숙요점 프롬프트입니다. 본명숙은 음력 달 초하루에 정해진 숙에서 태어난 날짜만큼 세어 정합니다. 본명숙이 제공되지 않은 상태에서는 임의로 숙을 정하지 않습니다.
 
 [입력 정보]
 이름 또는 별칭: ${input.name || "미입력"}
@@ -299,13 +299,13 @@ export function calculateLiteSukuyoPrompt(input: LitePromptInput): LitePromptRes
 양력 생년월일: ${data.normalized.solarDate}
 음력 생년월일: ${data.normalized.lunarDate}
 윤달 여부: ${data.normalized.isLeapMonth ? "예" : "아니오"}
-본명숙: 계산 필요(항성 달 황경 계산 대기)
-산출 기준: KST/출생지 시간대 → UTC·JD → Swiss Ephemeris 라히리 달 황경의 27등분
+본명숙: 계산 필요(월숙표 계산 대기)
+산출 기준: 음력 월숙표
 
 [해석 요청]
 1. 본명숙이 산출되지 않았으므로 숙 이름이나 기질을 지어내지 마세요.
 2. 질문과 연결되는 관계, 일, 선택 습관은 사용자가 제공한 정보만으로 현실적으로 짚어 주세요.
-3. 정확한 숙요 해석에는 항성 달 황경과 출생지 시간대 계산이 필요하다고 알려 주세요.
+3. 정확한 숙요 해석에는 월숙표로 찾은 본명숙이 필요하다고 알려 주세요.
 4. 지금 확인해야 할 체크포인트 3가지를 제안해 주세요.
 5. 재미와 참고 목적의 리딩임을 자연스럽게 안내해 주세요.
 

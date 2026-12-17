@@ -193,7 +193,7 @@ try {
   const beforeFree = requests.length;
   await page.locator('#sy3AnalyzeBtn').click();
   await page.waitForSelector('.sy-free-compat [data-sy-detail-open]');
-  assert.ok((await page.locator('.sy-free-compat').innerText()).includes('정오 기준'));
+  assert.ok((await page.locator('.sy-free-compat').innerText()).includes('하루에 숙은 하나'));
   assert.deepEqual(requests.slice(beforeFree).filter(r=>r.method==='POST'),[],'Free summary must never charge or save');
   await page.waitForSelector('[data-honey-use="compat-sukuyo-compatibility"]');
   assert.match(await page.locator('[data-honey-use="compat-sukuyo-compatibility"]').innerText(),/30개/);

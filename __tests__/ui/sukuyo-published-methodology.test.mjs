@@ -2,34 +2,33 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {build} from 'esbuild';
-const bundle=await build({stdin:{contents:'export { INSIGHT_SEED_ARTICLES } from "./app/insights/seed-articles.js"; export { INSIGHT_SEO_TITLES } from "./app/insights/seo-titles.js"; export { buildSukuyoFromMoonLongitude } from "./worker/lib/sukuyo-coordinate.js"; export { NAKSHATRA_CROSSWALK } from "./constants/nakshatra-crosswalk.js";',resolveDir:process.cwd()},bundle:true,write:false,platform:'node',format:'esm'});
-const {INSIGHT_SEED_ARTICLES,INSIGHT_SEO_TITLES,buildSukuyoFromMoonLongitude,NAKSHATRA_CROSSWALK}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
+const bundle=await build({stdin:{contents:'export { INSIGHT_SEED_ARTICLES } from "./app/insights/seed-articles.js"; export { INSIGHT_SEO_TITLES } from "./app/insights/seo-titles.js"; export { natalMansionFromBirth } from "./worker/lib/natal-mansion.js"; export { NAKSHATRA_CROSSWALK } from "./constants/nakshatra-crosswalk.js";',resolveDir:process.cwd()},bundle:true,write:false,platform:'node',format:'esm'});
+const {INSIGHT_SEED_ARTICLES,INSIGHT_SEO_TITLES,natalMansionFromBirth,NAKSHATRA_CROSSWALK}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const body=slug=>INSIGHT_SEED_ARTICLES.find(a=>a.slug===slug).contentHtml;
-test('공개 27숙 계산 예시는 현행 계산 코어의 이름 배정과 일치한다',()=>{
-  const text=body('sukuyo-27-mansions');
-  for(const [longitude,name] of [[0,'묘'],[20,'필']]) {
-    assert.equal(buildSukuyoFromMoonLongitude(longitude).nameKo,name);
-    assert.ok(text.includes(`${longitude}도`));
-    assert.ok(text.includes(`${name}숙`));
-  }
-  assert.match(text,/13도 20분/);
-  assert.match(text,/실제 생일을 계산한 사례가 아니라/);
+test('공개 본명숙 예시는 현행 월숙표 계산과 일치한다',()=>{
+  const found=natalMansionFromBirth({birthDate:'1990-05-15'});
+  assert.deepEqual([found.mansion,found.lunarMonth,found.lunarDay],['위(危)',4,21]);
+  for(const slug of ['sukuyo-27-mansions','sukuyo-bonmyeongsuk-how-to-find']) assert.match(body(slug),/위숙\(危宿\)/,slug);
+  const example=readFileSync('lib/seo-reading-examples.js','utf8').split("'/sukuyo': {")[1];
+  assert.equal(natalMansionFromBirth({birthDate:'1997-02-10'}).mansion,'규(奎)');
+  assert.match(example,/규숙\(奎宿\)/);
 });
-test('관련 원고가 폐기된 음력 날짜표를 현행 계산으로 안내하지 않는다',()=>{
-  for(const slug of ['sukuyo-what-is','sukuyo-compatibility-guide','sukuyo-27-mansions','sukuyo-bonmyeongsuk-vs-wolmyeongsuk','sukuyo-vs-saju-compatibility']) {
+test('관련 원고는 음력 월숙표를 현행 계산으로 안내하고 예전 결과와 다를 수 있음을 알린다',()=>{
+  for(const slug of ['sukuyo-bonmyeongsuk-how-to-find','sukuyo-what-is','sukuyo-compatibility-guide','sukuyo-27-mansions','sukuyo-bonmyeongsuk-vs-wolmyeongsuk','sukuyo-vs-saju-compatibility']) {
     const text=body(slug);
-    assert.match(text,/항성.*달.*황경/,slug);
-    assert.doesNotMatch(text,/기본 본명숙은 음력 날짜표로 구합니다|기본 계산은 출생 시각을 반영하지 않으며|월별 시작 위치는 11/,slug);
+    assert.match(text,/음력 날짜|월숙표/,slug);
+    assert.doesNotMatch(text,/출생 순간의 항성 달 황경을 사용|본명숙은 .{0,20}달의 항성 황경으로/,slug);
   }
+  for(const slug of ['sukuyo-bonmyeongsuk-how-to-find','sukuyo-what-is','sukuyo-27-mansions']) assert.match(body(slug),/예전.{0,60}다를 수도? 있/,slug);
 });
-test('랜딩과 비교 FAQ도 같은 계산 기준과 시간 미상 한계를 설명한다',()=>{
+test('랜딩·비교·안내 화면이 같은 계산 기준과 시간을 몰라도 되는 이유를 설명한다',()=>{
   const landing=readFileSync('lib/seo-landing-pages.js','utf8').split('  sukuyo: page({')[1].split('  nakshatra: page({')[0];
-  const comparison=readFileSync('app/compare/sukuyo-vs-vedic/page.tsx','utf8');
-  for(const text of [landing,comparison]){
-    assert.match(text,/라히리/);
-    assert.match(text,/기본 시각/);
-    assert.doesNotMatch(text,/음력 월일 대응으로 본명숙을 찾고|실제 자기 모습에 가까운 쪽을 기준/);
+  const read=file=>readFileSync(file,'utf8');
+  for(const [name,text] of [['landing',landing],['compare',read('app/compare/sukuyo-vs-vedic/page.tsx')],['guide',read('app/sukuyo/guide/page.js')],['compat',read('app/sukuyo/compatibility/page.js')],['calendar',read('app/sukuyo/calendar/page.tsx')]]){
+    assert.match(text,/음력/,name);assert.match(text,/예전.{0,70}다를\s+수 있/s,name);
+    assert.doesNotMatch(text,/라히리 기준 항성황도에서|항성 달 황경을 27|기본 시각에서는 본명숙/,name);
   }
+  for(const file of ['app/sukuyo/guide/page.js','app/sukuyo/compatibility/page.js']) assert.match(read(file),/시간을 몰라도|시각은 몰라도/,file);
 });
 test('숙요 연애·결혼 글은 빈도와 장기 안정성을 관찰값처럼 단정하지 않는다',()=>{
   const love=body('sukuyo-love');

@@ -6,7 +6,7 @@
 
   // 음력 월숙표. 설명과 원본은 worker/lib/sukuyo-lunar-table.js 에 있고 __tests__/ui/sukuyo-lunar-table.test.mjs 가 글자와 결과를 대조한다.
   // 🔴 켜고 끄는 값은 worker/lib/engine-rollout.js 의 NATAL_MANSION_LUNAR_TABLE_V1 과 같아야 한다(같은 시험이 대조한다).
-  var LUNAR_TABLE_ON = false;
+  var LUNAR_TABLE_ON = true;
   var LUNAR_TABLE_RULE = 'lunar-table-v1';
   var LUNAR_TABLE_FIRST_DAY = -25596;
   var LUNAR_MONTH_START_MANSIONS = [11, 13, 15, 17, 19, 21, 24, 0, 2, 4, 7, 9];

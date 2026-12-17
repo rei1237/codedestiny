@@ -2,7 +2,7 @@ import {appendQuestionFit} from '../lib/question-fit.js';
 import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
 import { deferStoredGgulDelivery, ggulNativeLeaseMs } from '../lib/ggul-native-delivery.js';
 import { resolveExpertCalculation } from '../lib/expert-consumer-facts.js';
-import { runWithAiLocale, storedAiLocale } from '../lib/ai-locale-context.js';
+import { getAmbientAiLocale, runWithAiLocale, storedAiLocale } from '../lib/ai-locale-context.js';
 import { jsonSchemaFromExample } from "../lib/json-text-repair.js";
 import { trimPaidReportText } from "../lib/paid-report-length.js";
 import { redactForLog } from "../lib/log-redact.js";
@@ -1227,7 +1227,7 @@ async function handleBasis(request, env) {
   if (normalized.consultationType === "personal") return json({ ok: false, reason: "NOT_APPLICABLE" }, { status: 404 });
 
   try {
-    const reading = startSukuyoReading(null, env, MANSION_RULE_ID);
+    const reading = startSukuyoReading(null, env, MANSION_RULE_ID, getAmbientAiLocale());
     return json(buildSukuyoAnalysisBasis(normalized, await calculateSukuyo(normalized, env, request.url, reading.mansionRule, reading.traits)));
   } catch (error) {
     logSukyoAi("[Sukyo AI Basis Error]", { route: "/api/sukuyo-compatibility-ai/basis", errorMessage: clean(error?.message || error, 300) }, error, env);
@@ -2333,7 +2333,7 @@ async function handleStart(request, env, recoveryAuth = null) {
     let calculation;
     let calculationFacts;
     // 새 상담만 지금 산출법을 고르고 기록에 남긴다. 시작한 상담은 저장된 값(없으면 달 황경)으로 끝난다.
-    const reading = startSukuyoReading(existing ? existing.llmMeta || {} : null, env, MANSION_RULE_ID);
+    const reading = startSukuyoReading(existing ? existing.llmMeta || {} : null, env, MANSION_RULE_ID, getAmbientAiLocale());
     try {
       const basis = await resolveExpertCalculation('sukuyo', existing?.llmMeta?.calculation, () => calculateSukuyo(normalized, env, request.url, reading.mansionRule, reading.traits), { env, snapshot: existing?.llmMeta?.engineFacts, existing: Boolean(existing), input: normalized });
       calculation = basis.value;
