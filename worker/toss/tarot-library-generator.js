@@ -15,11 +15,11 @@ const chartSummary={strongestPlanetSignal:'가장 선명한 행성의 신호',de
 const prose=value=>typeof value==='string'?value:Object.values(value||{}).map(prose).filter(Boolean).join('\n\n');
 
 async function celestial(flow,input,{env,execution,checkpoint,celestialEngine}){
-  const {advance,complete,exhausted,render,prompt}=celestialEngine||await defaultCelestial();
+  const {advance,complete,exhausted,render,prompt,pin}=celestialEngine||await defaultCelestial();
   const reading=buildCelestialMelodyReading({cards:cardRows(input),payment:{requestId:execution.requestId,transactionId:execution.orderId,accessType:'toss'}}).reading;
   const golden=getTarotCardByAnyId(input.goldenCardId);
   if(!golden)throw Error('TAROT_GOLDEN_CARD_REQUIRED');
-  const snapshot=execution.tossTarotCheckpoint||{reading,locale:'ko',prompt:prompt(reading,golden),delivery:{version:1,parts:{},attempts:{},invalidAttempts:{}}};
+  const snapshot=execution.tossTarotCheckpoint||{reading,locale:'ko',...(pin?.(env,reading,prompt(reading,golden))||{prompt:prompt(reading,golden)}),delivery:{version:1,parts:{},attempts:{},invalidAttempts:{}}};
   if(!complete(snapshot.delivery)){
     const wave=await advance(env,snapshot,async delivery=>checkpoint({...snapshot,delivery}));
     snapshot.delivery=wave.delivery;
@@ -37,9 +37,9 @@ async function celestial(flow,input,{env,execution,checkpoint,celestialEngine}){
   return result(flow,input,full,cardRows(input),chapters,full.summary.overallTheme);
 }
 async function defaultCelestial(){
-  const {generateCelestialWave:advance,celestialDeliveryComplete:complete,celestialDeliveryExhausted:exhausted,celestialReadingFromDelivery:render}=await import('../lib/celestial-report-delivery.js');
+  const {generateCelestialWave:advance,celestialDeliveryComplete:complete,celestialDeliveryExhausted:exhausted,celestialReadingFromDelivery:render,pinCelestialTraits:pin}=await import('../lib/celestial-report-delivery.js');
   const {buildCelestialHarmonyPrompt:prompt}=await import('../routes/celestial-harmony.js');
-  return {advance,complete,exhausted,render,prompt};
+  return {advance,complete,exhausted,render,prompt,pin};
 }
 
 async function runNarrative(env,owner,featureKey,body,verify){

@@ -130,18 +130,21 @@ export const settleTarotPrompt = (pack, text, own = []) => (traitPackOf(pack) ? 
  * @param {object} pack @param {Record<string,string>} parts @param {string[]} order 읽는 순서 @param {(id:string)=>string} [glue] 문단 수로 자리를 나누는 부분은 ' '로 잇는다.
  */
 export function supplementTarotParts(pack, parts, order, glue = () => ' ') {
-  if (!traitPackOf(pack)) return parts;
+  const extras = Object.entries(missingTarotTraits(pack, parts, order));
+  return extras.length ? { ...parts, ...Object.fromEntries(extras.map(([id, extra]) => [id, `${extra}${glue(id)}${parts[id]}`])) } : parts;
+}
+/** 부분마다 빠진 태도 글만. 본문이 객체인 상품(천체의 선율)은 글로 편 parts 를 주고 받은 글을 제자리에 넣는다. */
+export function missingTarotTraits(pack, parts, order) {
+  const out = {};
+  if (!traitPackOf(pack)) return out;
   try {
-    const out = { ...parts };
     let spoken = order.map((id) => parts[id] || '').join(' ');
     for (const id of order) {
       const extra = missingTraitText(pack, id, parts[id], spoken);
       if (!extra) continue;
-      out[id] = `${extra}${glue(id)}${parts[id]}`;
+      out[id] = extra;
       spoken += ` ${extra}`;
     }
-    return out;
-  } catch {
-    return parts;
-  }
+  } catch { return {}; }
+  return out;
 }

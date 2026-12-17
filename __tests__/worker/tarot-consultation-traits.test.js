@@ -199,3 +199,30 @@ describe('오라클: 새 상담', () => {
     expect(traitPack.rows['card.1.0'].say + traitPack.rows['card.3.0'].say).toBe('');
   });
 });
+describe('천체의 선율: 새 상담', () => {
+  const fresh = env => {
+    const reading = skyReading();
+    return { body: {}, reading, locale: 'ko', ...celestial.pinCelestialTraits(env, reading, celestial.buildCelestialHarmonyPrompt(reading, null)), delivery: { version: 1, parts: {}, attempts: {}, invalidAttempts: {} }, limited: false };
+  };
+  test('화면 맨 위 종합이 태양 카드로 사람을 알아보고, 행성마다 그 카드의 태도를 쓴다', async () => {
+    const snapshot = fresh(on('celestial-harmony'));
+    expect(snapshot.answerVoice).toBe('answer-voice-v6');
+    const { state, rendered, prompts } = await runSky({}, snapshot);
+    const scope = index => prompts[index].split('[이번 호출 범위가')[1];
+    expect(scope(0)).toContain('지금 가장 앞선 태도: 끈을 푸는 손끝의 마음');
+    expect(scope(0)).toContain('overallTheme의 첫 문단에서');
+    expect(scope(1)).toContain('이미 알아봐 주었다');
+    expect(scope(2)).toContain('이 자리의 카드] 달');
+    expect(prompts.join()).not.toMatch(/\n(?:strongestPlanetSignal|deepestShadow)=|\[타고난 성향/u);
+    expect(rendered.summary.overallTheme.startsWith('카드가 지금의 모습부터 보여 줘요.')).toBe(true);
+    expect(rendered.cards[0].archetypeReading).toBe(state.delivery.parts[0].archetypeReading);
+    expect(rendered.cards[4].archetypeReading.endsWith(state.delivery.parts[4].archetypeReading)).toBe(true);
+    expect(rendered.cards.filter((card, i) => card.archetypeReading !== state.delivery.parts[i].archetypeReading)).toHaveLength(10);
+    if (process.env.SHOW_TAROT) console.log(rendered.summary.overallTheme, rendered.cards.map(card => card.archetypeReading.split('\n\n')[0]).join('\n'), Math.max(...prompts.map(p => p.length)));
+  });
+  test('꺼져 있거나 다른 언어면 예전 지시문으로 시작한다', () => {
+    const reading = skyReading();
+    expect(celestial.pinCelestialTraits(on('love-tarot'), reading, 'p')).toBeNull();
+    expect(celestial.pinCelestialTraits(on('celestial-harmony'), reading, 'p', 'en')).toBeNull();
+  });
+});

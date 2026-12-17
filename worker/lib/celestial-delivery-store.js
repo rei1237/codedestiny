@@ -6,7 +6,7 @@ import { connectDb } from "./db.js";
 import { json } from "./http.js";
 import { getAmbientAiLocale } from "./ai-locale-context.js";
 import { isPaidResultRevoked } from "./paid-result-revocation.js";
-import { celestialDeliveryComplete, celestialDeliveryExhausted, celestialReadingFromDelivery, generateCelestialWave } from "./celestial-report-delivery.js";
+import { celestialDeliveryComplete, celestialDeliveryExhausted, celestialReadingFromDelivery, generateCelestialWave, pinCelestialTraits } from "./celestial-report-delivery.js";
 import { failServiceExecution } from "./service-execution-task.js";
 import { STUCK_LIVE_LEASE_MS, logStuckSettled, logStuckUnsettled } from "./paid-delivery-stuck.js";
 
@@ -86,8 +86,8 @@ export async function runCelestialDelivery(request,env,auth,supplied,{verify,leg
   }
   const now=new Date(),token=randomUUID();
   if(!stored) {
-    const reading=buildReading(body,access);
-    const snapshot={body:originalBody(body),reading,locale:getAmbientAiLocale()||"ko",prompt:appendLifeEditorial(buildPrompt(reading,body.goldenCard),{service:'celestial-harmony',locale:getAmbientAiLocale()||'ko'}),delivery:{version:1,parts:{},attempts:{},invalidAttempts:{}},limited:false};
+    const reading=buildReading(body,access),locale=getAmbientAiLocale()||"ko",base=buildPrompt(reading,body.goldenCard);
+    const snapshot={body:originalBody(body),reading,locale,...(pinCelestialTraits(env,reading,base,locale)||{prompt:appendLifeEditorial(base,{service:'celestial-harmony',locale})}),delivery:{version:1,parts:{},attempts:{},invalidAttempts:{}},limited:false};
     try {
       const inserted=await ServiceExecutionTransaction.findOneAndUpdate({userId:auth.userId,executionKey:id},{$setOnInsert:{userId:auth.userId,executionKey:id,featureKey:FEATURE,reportType:"celestialHarmony",reportId:body.reportId||"",sessionId:body.sessionId||"",idempotencyKey:body.requestId||"",status:"pending",premiumStatus:"generating",timeoutAt:new Date(now.getTime()+600000),retentionUntil:null,metadata:{celestialDelivery:snapshot},lock:{token,until:new Date(now.getTime()+ggulNativeLeaseMs(env,120000))},createdAt:now}},{upsert:true,returnDocument:"after"}).lean();
       if(!inserted)throw failure(id);
