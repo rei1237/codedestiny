@@ -2981,7 +2981,7 @@ async function handleStart(request, env, recoveryAuth = null, options = {}) {
     // 처음 시작하는 한국어 상담만 성향 묶음을 만든다. 만들지 못하면 저장하지 않고 예전 방식으로 쓴다.
     const traitSource = !existing && traitPackOn(env, "karma", storedAiLocale(seed)) ? collectTraitProfiles() : null;
     const integratedResult = (resumable && existing?.integratedResult)
-      || await buildKarmaDestinyIntegratedResult(env, normalized.input.birthInfo, { lensUsageWeights: LENS_USAGE_WEIGHTS, requestUrl: request.url, authorityEnabled: !existing && sajuAuthorityOn(env), mansionRule: existing ? null : selectNatalMansionRule(env, "karma"), ...(traitSource ? { onTraitSource: traitSource.onTraitSource } : {}) });
+      || await buildKarmaDestinyIntegratedResult(env, normalized.input.birthInfo, { lensUsageWeights: LENS_USAGE_WEIGHTS, requestUrl: request.url, authorityEnabled: !existing && sajuAuthorityOn(env), mansionRule: existing ? null : selectNatalMansionRule(env, "karma"), omitUnknownZiwei: !existing, ...(traitSource ? { onTraitSource: traitSource.onTraitSource } : {}) });
     if (!resumable || !existing?.integratedResult) {
       integratedResult.relationshipAnalysis = buildRelationshipAnalysis(normalized.input.relationshipContext, integratedResult.lenses);
     }
@@ -3590,7 +3590,7 @@ export async function prepareNativeKarmaCalculation(env, auth, body) {
     throw Object.assign(new Error('REQUEST_INPUT_MISMATCH'), {code: 'REQUEST_INPUT_MISMATCH', status: 409});
   }
   if (!existing) {
-    const result = await buildKarmaDestinyIntegratedResult(env, normalized.input.birthInfo, {lensUsageWeights: LENS_USAGE_WEIGHTS, authorityEnabled: sajuAuthorityOn(env), mansionRule: selectNatalMansionRule(env, "karma")});
+    const result = await buildKarmaDestinyIntegratedResult(env, normalized.input.birthInfo, {lensUsageWeights: LENS_USAGE_WEIGHTS, authorityEnabled: sajuAuthorityOn(env), mansionRule: selectNatalMansionRule(env, "karma"), omitUnknownZiwei: true});
     if (!LENS_IDS.some(id => ['full', 'provisional'].includes(clean(result?.lenses?.[id]?.confidence)))) {
       throw Object.assign(new Error(CALCULATION_ERROR_MESSAGE), {code: 'CALCULATION_ERROR', status: 422});
     }

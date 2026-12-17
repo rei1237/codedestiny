@@ -1,4 +1,5 @@
 import {pinConsultationHistory, readConsultationHistory} from "../lib/consultation-life-history.js";
+import { ZIWEI_BIRTH_TIME_REQUIRED_MESSAGE, ZIWEI_BIRTH_TIME_REQUIRED_REASON } from "../../lib/ziwei/birth-time-requirement.mjs";
 import {guardLifeHistoryContradiction} from "../../lib/life-calibration/personal-history-block.mjs";
 import {workersAiInputTokenUpperBound} from "../../lib/workers-ai-input-token-limit.mjs";
 import {analyzeQuestionIntent} from "../lib/question-intent.js";
@@ -1775,6 +1776,7 @@ async function handleEnsureAccess(request, env) {
   const pricing = getPricing();
   if(nativeTossContext(request)){
     const access=await nativeTossContext(request).access(body,normalized,idempotencyKey);
+    if(!access.ok&&ziweiBirthTimeMissing(normalized))return ziweiBirthTimeRequired();
     return access.ok?json({ok:true,accessType:access.accessType,paymentId:access.paymentId}):paymentRequired(pricing,idempotencyKey);
   }
   const access = await resolveEnsureAccess(env, auth, pricing, idempotencyKey, normalized.inputHash);
@@ -1794,7 +1796,18 @@ async function handleEnsureAccess(request, env) {
   }
   if (access.reason === "LOGIN_REQUIRED") return loginRequired();
   if (access.reason === "INVALID_INPUT") return invalidInput(INVALID_INPUT_MESSAGE, 409);
+  // 2026-12-17 자미 방식은 자미 단독 상담이라 생시 필수. 결제를 새로 요구할 때만 돌려보낸다.
+  if (ziweiBirthTimeMissing(normalized)) return ziweiBirthTimeRequired();
   return paymentRequired(pricing, idempotencyKey);
+}
+
+function ziweiBirthTimeMissing(normalized) {
+  const input = normalized?.input || {};
+  return input.selectedMethod === "ziwei" && (input.birthInfo?.birthTimeUnknown === true || input.partnerBirthInfo?.birthTimeUnknown === true);
+}
+
+function ziweiBirthTimeRequired() {
+  return json({ ok: false, reason: ZIWEI_BIRTH_TIME_REQUIRED_REASON, message: ZIWEI_BIRTH_TIME_REQUIRED_MESSAGE }, { status: 422 });
 }
 
 // A request owns one wave. Successful siblings are persisted before the next wave starts.

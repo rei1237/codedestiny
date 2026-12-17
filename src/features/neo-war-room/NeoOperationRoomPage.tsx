@@ -91,6 +91,7 @@ import {
 } from "./data/form-copy";
 import type { NeoWarRoomEmotionState } from "./data/sprite-states";
 import styles from "./neo-operation-room.module.css";
+import { ZiweiBirthTimeRequired } from "@/app/components/ziwei/ZiweiBirthTimeNotice";
 import MasterProfile from "@/components/fortune/MasterProfile";
 import { masterProfiles } from "@/components/fortune/master-profiles";
 
@@ -1243,7 +1244,9 @@ export default function NeoOperationRoomPage({ paymentSurface = "web", TossPrice
   const hasBirthCoordinates =
     Boolean(birthState.birth.birthDate)
     && Boolean(birthState.birth.gender)
-    && (birthState.birth.birthTimeUnknown || Boolean(birthState.birth.birthTime));
+    && (birthState.birth.birthTimeUnknown || Boolean(birthState.birth.birthTime))
+    // 2026-12-17 자미 방식은 자미 단독 상담이라 생시가 있어야 시작한다.
+    && !(method === "ziwei" && birthState.birth.birthTimeUnknown);
   const showLaunchConfirm = Boolean(method && topic && hasBirthCoordinates && intensity && questionReady);
   // 발사 확인 배지의 가격 표시. 예전에는 /api/billing/unlock-status 를 쳐서 priceKRW 하나만 뽑아 썼는데,
   // 같은 금액을 빌드타임 레지스트리(worker/lib/paid-feature-registry.js)에서 네트워크 0으로 얻을 수 있다.
@@ -2638,6 +2641,7 @@ export default function NeoOperationRoomPage({ paymentSurface = "web", TossPrice
                   {formCopy["birthInfo.birthTimeUnknown"]}
                 </label>
               </div>
+              {method === "ziwei" && birthState.birth.birthTimeUnknown ? <ZiweiBirthTimeRequired className={styles.sectionCopy} /> : null}
               {compatAvailable ? (
                 <div className={styles.partnerBlock}>
                   <strong>{formCopy["partner.title"]}</strong>

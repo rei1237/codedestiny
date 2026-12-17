@@ -54,8 +54,10 @@ function toZiweiInput(birth: AnimalDestinyInput): ZiweiUserInput {
 export const ziweiAdapter: EngineAdapter = {
   system: "ziwei",
   baseWeight: 0.2,
-  isAvailable(): boolean {
-    return true;
+  // 2026-12-17 자미두수는 태어난 시간이 정확해야 한다. 시간을 모르면 정오 명반을 쓰지 않고
+  // 이 체계를 빼고 나머지로 방향을 잡는다(저장된 근거 묶음으로 다시 여는 옛 리포트는 그대로다).
+  isAvailable(input: CompassInput): boolean {
+    return parseBirthTime(input?.birth?.birthTime).hasTime;
   },
   async contribute(input: CompassInput): Promise<EngineContribution> {
     const chart = calculateZiweiChart(toZiweiInput(input.birth));
