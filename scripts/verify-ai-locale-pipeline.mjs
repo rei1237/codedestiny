@@ -83,7 +83,8 @@ const ORDINARY_PROSE = [
     "lib/llm-client.ts: 언어 지시가 systemPrompt 에 들어가야 캐시 분리와 Workers AI 폴백이 함께 커버된다",
   );
   assert(
-    /if \(!directive\) return request;/.test(source),
+    // settleRecognitionRequest 는 지시문을 더하지 않는다. answer-voice-v6 표식이 없는 요청은 같은 객체로 돌려준다.
+    /if \(!directive\) return (?:request|settleRecognitionRequest\(request\));/.test(source),
     "lib/llm-client.ts: 빈 지시문 방어를 유지해야 한다",
   );
 }
