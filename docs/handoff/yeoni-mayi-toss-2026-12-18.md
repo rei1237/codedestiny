@@ -1,12 +1,16 @@
 ---
 status: in-progress
 updated: 2026-12-18
-next: 앱인토스 로그인 완료 후 ai-saju-studio 콘솔에서 심층 관상 상품의 승인 상태와 SKU, 공급가 9,090원 및 판매가 9,999원을 확인한다.
+next: 원격 main의 기존 TodayHubClient CI 실패가 복구됐는지 확인하고 복구 후 관상 변경만 검증하여 main에 올린다. 운영은 보류한다.
 ---
 
 # 꽃돼지 탐정 연이와 마의상법 상담
 
 ## 첫 행동
+
+작업 폴더 `C:/Users/user/.codex/worktrees/yeoni-face-1218/code-destiny`에서 `git fetch origin main` 및 `gh run list -R rei1237/codedestiny --workflow pr-ci.yml --branch main -L 1 --json status,conclusion,headSha,url` 실행. 원격 main bdc89c1f6f [CI 실패](https://github.com/rei1237/codedestiny/actions/runs/50138013255)는 다른 작업 6edb66ab98의 app/today/TodayHubClient.tsx 94·97행 dynamic 호출 두 건을 hydrated-h1 검사가 해석하지 못한 탓이다. 관상 작업은 main 미반영, 운영 미배포. 기존 실패가 해결되기 전 main 위에 새 push를 쌓지 않는다. 이 세션은 인수인계용 wt/yeoni-face-1218 백업만 대상으로 한다.
+
+마지막 로컬 병합 39b3cbe221dccffd3645b34c5f725faf174d0478 이후 이 문서 커밋. 문서 경로 `C:/Users/user/.codex/worktrees/yeoni-face-1218/code-destiny/docs/handoff/yeoni-mayi-toss-2026-12-18.md`. 병합 직전 9a0d6243aa에서 npm run check:payment-preflight, check:payment, check:pre-push 모두 종료 코드 0. Node 6969 통과 1 건너뜀, Jest 9942 통과 1 건너뜀. bdc89c1f6f를 로컬 병합하고 공개 셸과 사이트맵 원장을 재생성했으며 셸 사전 4건 재통과. 최신 main과 통합 후 최종 SHA에서 결제 검사 및 pre-push를 다시 실행하고 결과가 정상이면 git push origin HEAD:main 후 CI 1회 확인. 앱인토스 상품은 아래 절차를 따른다.
 
 사용자가 앱인토스 콘솔에 직접 로그인했는지 확인한다. 로그인 화면에서 ego-browser taskSpace 10을 사용자에게 넘겼다. 세션이 유효하면 ego-browser 스킬 안내에 따라 takeOverTaskSpace(10)으로 복귀하고 [상품 목록](https://apps-in-toss.toss.im/workspace/21957/mini-app/ai-saju-studio/in-app-purchase/list?tab=products)을 읽는다. 비밀번호나 인증 코드를 수집하지 않는다. 상품이 없으면 등록에 필요한 정보와 승인 범위를 확인한다. 외부 등록이나 실결제, 앱 출시, 운영 배포를 임의로 진행하지 않는다.
 
