@@ -74,7 +74,17 @@ const NOTABLE_DIGNITIES = new Set(["exalted", "debilitated", "own sign"]);
 
 // 차트에서 실제로 쓰인 값에만 해석 어휘를 붙여 프롬프트 주입용 컨텍스트를 만든다.
 // (전체 사전을 통째로 넣으면 프롬프트가 비대해지고 무관한 어휘로 환각을 유도할 수 있음)
-export function buildVedicKnowledgeContext(chart = {}) {
+// symbolsOnly: 성향 묶음이 있는 새 상담. 성격은 검수한 성향 근거만 말하므로, 여기의 성격 낱말(조작·사기 같은 그림자 낱말 포함)은 빼고 상징과 원소만 준다.
+export function buildVedicKnowledgeContext(chart = {}, { symbolsOnly = false } = {}) {
+  if (symbolsOnly) {
+    const context = buildVedicKnowledgeContext(chart);
+    for (const key of ["moonNakshatra", "lagnaSign", "lagnaNakshatra"]) {
+      if (!context[key]) continue;
+      const { traits: _traits, shadow: _shadow, keywords: _keywords, purpose: _purpose, ...rest } = context[key];
+      context[key] = rest;
+    }
+    return context;
+  }
   const context = {
     guide: "아래 어휘는 계산된 차트 값에 대한 전통 조티시 해석 근거다. 차트에 없는 항목에 이 어휘를 적용하지 마라.",
   };

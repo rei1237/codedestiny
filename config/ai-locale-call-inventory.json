@@ -1178,12 +1178,12 @@
     "file": "worker/routes/vedic-ai.js",
     "matches": [
       {
-        "line": 34,
+        "line": 38,
         "kind": "import-or-injected-call",
         "symbol": "../lib/structured-consultation.js"
       },
       {
-        "line": 1501,
+        "line": 1526,
         "kind": "call",
         "symbol": "callGeminiJsonWithRetry"
       }
