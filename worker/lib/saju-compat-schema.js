@@ -329,8 +329,11 @@ function applies(when, input) {
 }
 
 /** 이 입력에서 그룹이 만들어야 하는 필드와, 해당 없음(null 고정)인 필드. */
+// 성향 묶음이 있는 새 납품은 총평이 두 사람을 먼저 알아보므로 총평의 분량만 넉넉히 둔다.
+const TRAIT_CORE_FIELDS = CORE_FIELDS.map((spec) => (spec.path === "overview" ? text("overview", 800) : spec));
+
 export function groupFields(group, input) {
-  let base = group === "core" ? CORE_FIELDS : group === "practice" ? PRACTICE_FIELDS : group === "pastLife" ? PAST_LIFE_FIELDS
+  let base = group === "core" ? (input.traitReading ? TRAIT_CORE_FIELDS : CORE_FIELDS) : group === "practice" ? PRACTICE_FIELDS : group === "pastLife" ? PAST_LIFE_FIELDS
     : input.facts.reasons.map((reason) => text(`reasonDetails.${reason.code}`, REASON_DETAIL_TARGET));
   if (group === "core" && input.facts.relationship) base = [...base, ...input.facts.relationship.chapters.filter(ch => ch.available).map(ch => text(`pillarStory.${ch.key}`, 300))];
   return { required: base.filter((spec) => applies(spec.when, input)), notApplicable: base.filter((spec) => !applies(spec.when, input)).map((spec) => spec.path) };

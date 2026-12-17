@@ -97,7 +97,7 @@ function groupResponse(group, seed, count = 20) {
   return JSON.stringify(payload);
 }
 
-async function setup({ paid = true, failGroups = new Set(), shortGroups = new Set() } = {}) {
+async function setup({ paid = true, env = {}, failGroups = new Set(), shortGroups = new Set() } = {}) {
   const route = await import('../../worker/routes/saju-compat-premium.js');
   const prompt = await import('../../worker/lib/saju-compat-premium-prompt.js');
   const clock = { now: Date.UTC(2026, 10, 20, 3), tick: 0 };
@@ -137,7 +137,7 @@ async function setup({ paid = true, failGroups = new Set(), shortGroups = new Se
     const url = `https://example.test/api/saju-compat-premium${path}`;
     const init = { method, headers: { 'content-type': 'application/json' } };
     if (payload !== undefined) init.body = JSON.stringify(payload);
-    const response = await route.handleSajuCompatPremiumRoutes(new Request(url, init), {});
+    const response = await route.handleSajuCompatPremiumRoutes(new Request(url, init), env);
     return { status: response.status, body: await response.json() };
   };
   // 클라이언트 루프: 202 partial 이면 같은 세션으로 /generate 를 다시 부른다.
@@ -282,4 +282,22 @@ test('/prepare 는 상대 시간 모름을 정상 입력으로 받고 잘못된 
   const bad = await call('POST', '/prepare', { ...BODY, relationType: 'enemy', idempotencyKey: 'scp-key-prepare-00003' });
   assert.equal(bad.status, 400);
   assert.equal(state.llmCalls.length, 0);
+});
+
+test('새 상담은 시작할 때 저장한 성향으로 끝까지 쓰고, 이미 시작한 상담은 스위치를 켜도 예전 방식으로 끝난다', async () => {
+  const on = { TRAIT_PROFILE_V2: 'saju-compat-premium' };
+  for (const started of [true, false]) {
+    const env = started ? { ...on } : {};
+    const { call, Model, generateUntilDone } = await setup({ env });
+    const first = await call('POST', '/generate', { ...BODY, idempotencyKey: 'scp-trait-000001' });
+    assert.equal(Boolean(Model.docs[0].llmMeta.facts.traitReading), started);
+    // 중간에 스위치가 바뀌어도 저장한 값만 읽는다.
+    if (started) env.TRAIT_PROFILE_V2 = ''; else Object.assign(env, on);
+    const done = await generateUntilDone(first);
+    assert.equal(done.body.status, 'completed');
+    const opening = done.body.result.chapters[0].sections[0];
+    assert.equal(opening.title, started ? '타고난 두 사람, 그리고 만나는 자리' : '두 사람이 만나는 자리');
+    assert.equal(opening.body.startsWith('먼저 어떤 분인지부터 말할게요.'), started);
+    assert.equal(Boolean(Model.docs[0].llmMeta.facts.traitReading), started);
+  }
 });

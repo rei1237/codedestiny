@@ -23,7 +23,9 @@ import {
 import { buildSajuCompatPrompt, buildSajuCompatShinsalBlock, buildSajuCompatSystemPrompt, withApprovedSajuCompat } from "../lib/saju-compat-prompts.js";
 import { selectShinsalFacts, shinsalFactsPinned } from "../lib/engine-rollout.js";
 import { GEMINI_INPUT_TOKEN_HARD_LIMIT } from "../../lib/gemini-input-token-limit.mjs";
-import { sajuAuthorityOn } from "../lib/saju-authority-consumer.js";
+import { SAJU_COUNSEL_WORDING, sajuAuthorityOn } from "../lib/saju-authority-consumer.js";
+import { missingSajuPairTraits, sajuPairReadingOf, startSajuPairReading } from "../lib/saju-pair-traits.js";
+import { getAmbientAiLocale } from "../lib/ai-locale-context.js";
 import { toAiLocale } from "../../lib/i18n/ai-locale.js";
 
 const ROUTE_PREFIX = "/api/saju-compat-basic";
@@ -60,12 +62,14 @@ function estimatePromptTokens(value) {
 // 상한을 넘거나 어떤 실패가 나도 블록만 뺀다.
 function sajuCompatGroupPrompt(group, input, promptOptions, systemPrompt, responseSchema) {
   const { shinsalFacts = "", ...options } = promptOptions || {};
+  const size = (prompt) => estimatePromptTokens(systemPrompt) + estimatePromptTokens(prompt) + estimatePromptTokens(JSON.stringify(responseSchema || {}));
+  // 성향 줄은 입력 상한 안에서 가장 자세한 것을 싣는다.
+  if (input.traitReading) options.traitLevel = [0, 1].find((level) => size(buildSajuCompatPrompt(group, input, { ...options, traitLevel: level })) <= SHINSAL_PROMPT_BUDGET) ?? 2;
   const base = buildSajuCompatPrompt(group, input, options);
   if (!shinsalFacts) return base;
   try {
     const withBlock = buildSajuCompatPrompt(group, input, { ...options, shinsalFacts });
-    const tokens = estimatePromptTokens(systemPrompt) + estimatePromptTokens(withBlock) + estimatePromptTokens(JSON.stringify(responseSchema || {}));
-    return tokens <= SHINSAL_PROMPT_BUDGET ? withBlock : base;
+    return size(withBlock) <= SHINSAL_PROMPT_BUDGET ? withBlock : base;
   } catch {
     return base;
   }
@@ -130,7 +134,7 @@ export function sajuCompatNarrativeAdapter(env) {
     produce: async (task, state) => {
       const group = task.id;
       // The saved purchase language also owns resume/cron; a later UI choice cannot change it.
-      const { input, shinsalFacts } = withShinsalFacts(env, state, group, { ...state.input, locale: toAiLocale(state.locale) });
+      const { input, shinsalFacts } = withShinsalFacts(env, state, group, { ...state.input, ...startedReading(state), locale: toAiLocale(state.locale) });
       const attempt = Number(state.attempts?.[group]) || 1;
       const seen = sajuCompatSeenKeys(state.parts);
       const stash = state.lenient?.[group] || null;
@@ -141,7 +145,7 @@ export function sajuCompatNarrativeAdapter(env) {
       const model = fresh?.model || stash?.model || "";
       if (attempt < 2) {
         const short = shaped && !shaped.missing.length
-          && sajuCompatShapedChars(group, state.input, shaped) < groupTargetChars(group, state.input) * SAJU_COMPAT_SHORTFALL_RATIO;
+          && sajuCompatShapedChars(group, input, shaped) < groupTargetChars(group, input) * SAJU_COMPAT_SHORTFALL_RATIO;
         if (shaped && !shaped.missing.length && !short) return acceptable(state, group, shaped, model, attempt);
         if (shaped) {
           state.lenient = { ...state.lenient, [group]: { ...shaped, model } };
@@ -159,21 +163,53 @@ export function sajuCompatNarrativeAdapter(env) {
   };
 }
 
+// 새 납품이 시작할 때 저장한 성향 묶음(2026-12-17 2-3b). 없는 기록은 빈 객체라 지시문과 분량이 예전과 같다.
+// 결과에 남는 판정 표기(state.input.approvedSaju)는 그대로 두고, 지시문에만 후보·보류를 뺀 표기를 쓴다.
+const startedReading = (state) => (sajuPairReadingOf(state?.traitReading) ? { traitReading: state.traitReading, ...(state.traitReading.approvedSaju ? { approvedSaju: state.traitReading.approvedSaju } : {}) } : {});
+const TRAIT_FIELD = { core: ["overview"], practice: ["reality", "repeatScene"] };
+// 성향이 빠진 항목에 저장한 문장을 더한다. 화면이 첫 문장을 머리말로 따로 보이므로 그 뒤에 넣는다.
+function withMissingTraits(state, group, body) {
+  try {
+    const path = TRAIT_FIELD[group];
+    if (!path || !sajuPairReadingOf(state.traitReading)) return body;
+    const part = JSON.parse(body), node = path.length > 1 ? part[path[0]] : part, key = path.at(-1);
+    const text = node?.[key];
+    if (!text) return body;
+    const spoken = Object.values(state.parts || {}).filter((value) => typeof value === "string").join(" ");
+    const add = missingSajuPairTraits(state.traitReading, group, text, spoken).map((row) => row.text).join("\n\n");
+    if (!add) return body;
+    const first = group === "core" ? (/^[^\n]+?[.!?]["'”’」』]?(?=\s|$)/u.exec(text)?.[0] || "") : "";
+    node[key] = [first, add, text.slice(first.length).trim()].filter(Boolean).join("\n\n");
+    const next = JSON.stringify(part);
+    return hasRepeatedReportPassage(next) || !completeSajuCompatPart(next) ? body : next;
+  } catch {
+    return body;
+  }
+}
+
 // 엔진의 반복 문단 검사를 통과하지 못할 본문은 내지 않는다(정제 단계가 미리 막아 두므로 방어선이다).
 function acceptable(state, group, shaped, model, attempt) {
   const body = buildSajuCompatPart(group, shaped, { model, attempt, locale: toAiLocale(state.locale), schemaVersion: state.input.schemaVersion || 1, promptVersion: state.input.promptVersion || "saju-compat-basic-p1" });
-  return hasRepeatedReportPassage(body) ? null : { evidenceHash: state.evidenceHash, body };
+  return hasRepeatedReportPassage(body) ? null : { evidenceHash: state.evidenceHash, body: withMissingTraits(state, group, body) };
 }
 
+const TRAIT_TOPIC = { love: "love", business: "work", friend: "people" };
+function sajuCompatStartReading(env, input) {
+  const source = (side) => ({ pillars: Object.fromEntries(["year", "month", "day", "hour"].map((key, i) => [key, key === "hour" && side.birthTimeUnknown ? null : `${side.pillars[i].gan}${side.pillars[i].ji}`])), timeUnknown: side.birthTimeUnknown === true });
+  const chapters = [{ id: "core" }, { id: "practice", topic: TRAIT_TOPIC[input.compatType] }];
+  const reading = startSajuPairReading(env, "saju-compat", { locale: getAmbientAiLocale() || "ko", self: source(input.self), partner: source(input.partner), chapters, partnerChapters: chapters });
+  return reading ? { ...reading, ...(sajuAuthorityOn(env) ? { approvedSaju: withApprovedSajuCompat(input, { wording: SAJU_COUNSEL_WORDING }).approvedSaju } : {}) } : null;
+}
 export function seedSajuCompat(env,original){
       const normalized = normalizeSajuCompatInput(original);
       // seed는 납품 기록이 없을 때만 호출된다.
       const input = sajuAuthorityOn(env) ? withApprovedSajuCompat(normalized) : normalized;
       const tasks = sajuCompatTasks(input);
-      const answerVoice = selectAnswerVoice(env);
+      const traitReading = sajuCompatStartReading(env, normalized);
+      const answerVoice = traitReading?.answerVoice || selectAnswerVoice(env);
       // 신살 핀은 엔진이 evidenceHash 밖(state.shinsalFacts)에 둔다. 블록 자체는 저장하지 않는다.
       const shinsalFacts = selectShinsalFacts(env, "saju-compat");
-      return { input, tasks, minBodyChars: tasks.reduce((sum, task) => sum + task.minChars, 0), ...(answerVoice ? { answerVoice } : {}), ...(shinsalFacts ? { shinsalFacts } : {}) };
+      return { input, tasks, minBodyChars: tasks.reduce((sum, task) => sum + task.minChars, 0), ...(answerVoice ? { answerVoice } : {}), ...(traitReading ? { traitReading } : {}), ...(shinsalFacts ? { shinsalFacts } : {}) };
 }
 
 async function handleGenerate(request, env) {

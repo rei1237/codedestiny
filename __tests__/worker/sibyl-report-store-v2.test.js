@@ -166,3 +166,35 @@ test('native birth purchase keeps both years independent from web and rereads co
   expect(rows.size).toBe(3);
   expect(generate).toHaveBeenCalledTimes(3);
 });
+
+// 2026-12-17 2-3b: 새 2판 기록만 성향 묶음을 저장한다. 시작할 때 저장한 판으로 끝까지 쓴다.
+const TRAIT_ENV={TRAIT_PROFILE_V2:'sibyl-annual'};
+test('a record started without a trait reading keeps the previous prompts after the switch turns on',async()=>{
+  generate.mockResolvedValueOnce({ok:false}).mockResolvedValueOnce(full({riskAnalysis:null})).mockResolvedValueOnce(reply([chapter('riskAnalysis',GOOD.repeat(9))]));
+  await store.readOrGenerateSibyl(V2_ENV,'owner',access,YEAR).catch(()=>{});
+  expect(row().metadata).not.toHaveProperty('traitReading');
+  const done=await store.readOrGenerateSibyl(TRAIT_ENV,'owner',access,YEAR);
+  expect(createHash('sha256').update(generate.mock.calls[1][1]).digest('hex')).toBe(SIBYL_V1_PROMPT_SHA256);
+  expect(generate.mock.calls[2][1]).not.toContain('answer-voice-v6');
+  expect(done.body.chapterMap.coreMatrix).toBe(GOOD.repeat(10).trim());
+  // 1판으로 만드는 기록은 묶음을 저장하지 않는다.
+  rows.clear();generate.mockResolvedValue(full());
+  await store.readOrGenerateSibyl({...TRAIT_ENV,...V1_ENV},'owner',access,YEAR);expect(row().metadata).not.toHaveProperty('traitReading');
+});
+test('a new record opens on innate temperament and fills what the prose left out',async()=>{
+  generate.mockResolvedValueOnce(full({riskAnalysis:null,finalMessage:chapter('finalMessage',GOOD.repeat(10)+'올해 3번 확인하세요.')}))
+    .mockResolvedValueOnce(reply([chapter('riskAnalysis',GOOD.repeat(9)),chapter('finalMessage',GOOD.repeat(9))]));
+  const done=await store.readOrGenerateSibyl(TRAIT_ENV,'owner',access,YEAR);
+  expect(done.status).toBe(200);expect(row().metadata.traitReading).toMatchObject({traitFirst:'v2',answerVoice:'answer-voice-v6'});
+  expect(done.body).not.toHaveProperty('traitReading');
+  const [first,repair]=generate.mock.calls.map(call=>call[1]);
+  for(const prompt of [first,repair]){expect(prompt).toContain('answer-voice-v6');expect(prompt).not.toContain('부족함을 밝히고');}
+  expect(requestedKeys(first)).toEqual(keys());expect(requestedKeys(repair)).toEqual(['riskAnalysis','finalMessage']);
+  // 성향 줄에도 본문이 쓰면 안 되는 한자·숫자·근거 이름을 싣지 않는다.
+  expect(first.split('에 싣는 성향]').slice(1).join('').split('[알아봐')[0]).not.toMatch(/\d|[一-龥]|일주|사주 ·/);
+  const map=done.body.chapterMap;
+  expect(map.coreMatrix).toMatch(/^먼저 어떤 분인지부터 말할게요/);
+  for(const key of ['riskAnalysis','elementBalance','yearlyFlow','monthlyPlanner'])expect(map[key].startsWith('중요한 약속을')).toBe(true);
+  for(const [key,value] of Object.entries(map))expect([key,/\d|[一-龥]|반드시|무조건/.test(value)]).toEqual([key,false]);
+  expect(generate).toHaveBeenCalledTimes(2);
+});

@@ -75,6 +75,20 @@ export const SAJU_COMPAT_PREMIUM_GROUPS = Object.freeze([
   }),
 ]);
 
+// 2026-12-17 2-3b: 성향 묶음을 저장한 새 상담의 장 계획. 장 수와 절 수는 같고, 첫 절이 두 사람의 타고난 성향을 먼저 말한다.
+const TRAIT_SECTIONS = Object.freeze({
+  relationshipCore: section("타고난 두 사람, 그리고 만나는 자리", "relationshipCore", "본인과 상대의 타고난 성향을 한 사람씩 먼저 말하고, 두 성향이 만나는 자리에서 생기는 일을 두 일간의 생극 관계와 서로에게 비치는 십성으로 푼다. 관계 유형(연애·결혼 등)에 맞춰 지금 이 관계에 대한 답으로 맺는다."),
+  partnerTemperament: section("상대의 이성 기질 — 계산된 근거로 읽기", "partnerTemperament", "상대의 타고난 성향에서 출발해, 제공된 이성 기질 등급과 근거 항목이 그 성향과 만나 어떤 모습으로 나오는지 하나씩 풀어 쓴다. 근거 목록에 없는 신살이나 사실을 더하지 않는다. 바람을 피웠다거나 피울 것이라는 말은 하지 않는다."),
+});
+export const SAJU_COMPAT_PREMIUM_TRAIT_GROUPS = Object.freeze(SAJU_COMPAT_PREMIUM_GROUPS.map((group) => Object.freeze({
+  ...group, sections: Object.freeze(group.sections.map((item) => TRAIT_SECTIONS[item.field] || item)),
+})));
+/** 저장된 행이 쓴 장 계획. 제목으로 가린다. */
+function plannedGroup(row, group) {
+  const trait = SAJU_COMPAT_PREMIUM_TRAIT_GROUPS.find((item) => item.key === group?.key);
+  return trait && Array.isArray(row?.sections) && trait.sections.every((item) => row.sections.some((saved) => saved?.title === item.title)) ? trait : group;
+}
+
 export function findSajuCompatPremiumGroup(key) {
   return SAJU_COMPAT_PREMIUM_GROUPS.find((group) => group.key === key) || null;
 }
@@ -106,11 +120,13 @@ const pillarLine = (pillars = {}) => ["year", "month", "day", "hour"].map((key) 
 
 /** 프롬프트에 싣는 사실 요약. 이름 대신 '본인'·'상대'만 쓴다(개인정보 최소화). */
 export function buildSajuCompatPremiumFactLines(facts = {}) {
+  // 성향 묶음이 있는 새 상담은 보류·후보 표기와 면책 줄 없이 계산값만 싣는다.
+  const fresh = Boolean(facts.traitReading);
   const person = (label, row = {}) => [
-    `[${label}] 명식(년·월·일·시): ${pillarLine(row.pillars)}${row.timeUnknown ? " (출생 시각 모름 — 시주 미사용)" : ""}`,
-    `- 일간 ${row.dayMasterLabel || row.dayMaster || ""}, ${clean(row.strength)}`,
+    `[${label}] 명식(년·월·일·시): ${pillarLine(row.pillars)}${row.timeUnknown && !fresh ? " (출생 시각 모름 — 시주 미사용)" : ""}`,
+    fresh ? `- 일간 ${[row.dayMasterLabel || row.dayMaster || "", clean(row.strength)].filter(Boolean).join(", ")}` : `- 일간 ${row.dayMasterLabel || row.dayMaster || ""}, ${clean(row.strength)}`,
     `- 오행 ${elementLine(row.fiveElements)}`,
-    `- 희용신 후보: ${clean(row.usefulGod)} / 기신 후보: ${clean(row.unfavorableGod)}`,
+    fresh ? (clean(row.usefulGod) ? `- 힘이 되는 기운: ${clean(row.usefulGod)}` : "") : `- 희용신 후보: ${clean(row.usefulGod)} / 기신 후보: ${clean(row.unfavorableGod)}`,
     row.currentMajorLuck ? `- 현재 대운 ${row.currentMajorLuck.pillar}(${row.currentMajorLuck.startYear}~${row.currentMajorLuck.endYear}, 천간 십성 ${row.currentMajorLuck.stemTenGod || "-"})` : "",
     Array.isArray(row.yearlyLuck) && row.yearlyLuck.length
       ? `- 세운: ${row.yearlyLuck.map((item) => `${item.year} ${item.pillar}(${item.stemTenGod || "-"})`).join(", ")}`
@@ -130,8 +146,8 @@ export function buildSajuCompatPremiumFactLines(facts = {}) {
     `[지지 관계] 도움 ${facts.harmonyClash?.supportCount ?? 0}개, 긴장 ${facts.harmonyClash?.tensionCount ?? 0}개: ${relations.join("; ") || "없음"}`,
     `[상대 이성 기질] 등급 ${temperament.grade || "-"} (${temperament.score ?? 0}/${temperament.maxScore ?? 0}), 이성 십성 ${temperament.oppositeTenGod?.label || "-"} ${temperament.oppositeTenGod?.total ?? 0}`,
     ...(temperament.evidence || []).map((row) => `  · ${row.label}: ${clean(row.detail)}`),
-    `  · 주의: ${clean(temperament.caution)}`,
-    (facts.uncertainty || []).length ? `[불확실성] 출생 시각을 모르는 사람이 있어 시주 관련 판단은 하지 않습니다.` : "",
+    fresh ? "" : `  · 주의: ${clean(temperament.caution)}`,
+    !fresh && (facts.uncertainty || []).length ? `[불확실성] 출생 시각을 모르는 사람이 있어 시주 관련 판단은 하지 않습니다.` : "",
   ].filter(Boolean);
 }
 
@@ -142,6 +158,7 @@ export function buildSajuCompatPremiumGroupPrompt(facts = {}, group, options = {
     `# 사주 고급 궁합 — 이번에 쓸 부분: ${group.label}`,
     "## 계산된 사실(이 범위 밖의 사실을 만들지 않는다)",
     ...buildSajuCompatPremiumFactLines(facts),
+    ...(Array.isArray(options.traitLines) && options.traitLines.length ? ["## 두 사람의 타고난 성향", ...options.traitLines] : []),
     "## 쓸 섹션",
     ...group.sections.map((item, index) => `${index + 1}. "${item.title}" — ${item.guide}`),
     `## 분량: 이 부분 전체 ${SAJU_COMPAT_PREMIUM_GROUP_MIN_CHARS.toLocaleString("ko-KR")}~${SAJU_COMPAT_PREMIUM_GROUP_MAX_CHARS.toLocaleString("ko-KR")}자(공백 제외), 섹션마다 비슷하게 나눈다.`,
@@ -268,7 +285,7 @@ export function parseSajuCompatPremiumGroupResponse(text, group, { finalAttempt 
 /** 저장된 그룹 행이 완성본으로 쓸 수 있는지. 다시 시도는 이 판정이 true 인 행을 다시 생성하지 않는다. */
 export function isSajuCompatPremiumGroupUsable(row, group = findSajuCompatPremiumGroup(row?.key)) {
   if (!group || !row?.ok || !Array.isArray(row.sections)) return false;
-  return group.sections.every((planned) => row.sections.some((item) => item?.title === planned.title
+  return plannedGroup(row, group).sections.every((planned) => row.sections.some((item) => item?.title === planned.title
     && typeof item.body === "string" && countPaidReportBodyChars(item.body) > 0));
 }
 
@@ -313,7 +330,7 @@ export function assembleSajuCompatPremiumResult(groupRows = [], facts = {}) {
     chapters: rows.map(({ group, row }) => ({
       key: group.key,
       label: group.label,
-      sections: group.sections.map((planned) => ({ title: planned.title, body: row.sections.find((item) => item.title === planned.title)?.body || "" })),
+      sections: plannedGroup(row, group).sections.map((planned) => ({ title: planned.title, body: row.sections.find((item) => item.title === planned.title)?.body || "" })),
     })),
     actionTips: Array.isArray(closing.actionTips) ? closing.actionTips : [],
     finalMessage: closing.finalMessage || "",

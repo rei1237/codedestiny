@@ -4,6 +4,8 @@ import { ServiceExecutionTransaction } from './models.js';
 import { computeBirthKey } from './birth-key.js';
 import { callGeminiJsonWithRetry } from './structured-consultation.js';
 import { buildSibylAnnual, validateSibylYear } from './sibyl-annual.js';
+import { getAmbientAiLocale } from './ai-locale-context.js';
+import { buildSibylTraitPrompt, fillSibylTraits, sibylReadingOf, startSibylReading } from './sibyl-traits.js';
 
 export const SIBYL_CHAPTERS = [
   ['coreMatrix','올해의 핵심 브리핑'],['riskAnalysis','가장 먼저 점검할 흐름'],
@@ -82,12 +84,13 @@ export function scrubSibylText(text) {
     .map(par => (par.match(/[^.!?。…]+(?:[.!?。…]+|$)\s*/g) || []).filter(isCleanSibylText).join('').trim())
     .filter(Boolean).join('\n\n').trim();
 }
+const repairNotes = (wanted, chapters) => wanted.map(([key, title]) => {
+  const issues = [...new Set(chapters[key]?.issues?.length ? chapters[key].issues : ['empty'])];
+  return `- ${title}: ${issues.map(issue => SIBYL_V2_HINTS[issue]).filter(Boolean).join(' ')}`;
+}).join('\n');
 export function buildSibylCounselRepairPrompt(analysis, keys, chapters = {}) {
   const wanted = SIBYL_CHAPTERS.filter(([key]) => keys.includes(key));
-  const notes = wanted.map(([key, title]) => {
-    const issues = [...new Set(chapters[key]?.issues?.length ? chapters[key].issues : ['empty'])];
-    return `- ${title}: ${issues.map(issue => SIBYL_V2_HINTS[issue]).filter(Boolean).join(' ')}`;
-  }).join('\n');
+  const notes = repairNotes(wanted, chapters);
   return `당신은 시빌라의 차분하고 구체적인 한국어 상담가입니다. 제공된 명리 계산 사실만 근거로 생활 대비 리포트를 작성합니다.
 계산하거나 미래 사건을 확정하지 마세요. 사건 확률, 성공 보장, 공포·모욕, 투자·의료 판단 대행은 금지입니다.
 숫자·날짜·간지·사주 전문용어는 화면이 계산값 그대로 표시합니다. 상담 본문에는 숫자, 퍼센트, 한자, 간지, 월 이름을 쓰지 말고 '아래 근거의 주의 구간'처럼 참조하세요. 용신을 새로 판정하지 마세요.
@@ -149,6 +152,8 @@ export async function advanceSibylCounselV2(env, analysis, record, owned) {
   const state = { chapters:structuredClone(saved?.chapters || {}), lengthRepairs:Number(saved?.lengthRepairs) || 0 };
   const allowed = new Set(['annual',...(analysis.major?['major']:[]),...analysis.months.map(m=>m.id)]);
   let model = String(saved?.model || '');
+  // 성향 묶음은 기록이 시작할 때 저장된 것만 쓴다. 없으면 예전 지시문이다.
+  const reading = sibylReadingOf(record?.metadata?.traitReading);
   for (let calls = 0; calls < SIBYL_V2_MAX_CALLS_PER_REQUEST; calls += 1) {
     const pending = SIBYL_CHAPTERS.map(([key]) => key).filter(key => !state.chapters[key]?.valid);
     if (!pending.length) break;
@@ -156,7 +161,9 @@ export async function advanceSibylCounselV2(env, analysis, record, owned) {
     const remaining = SIBYL_V2_REQUEST_BUDGET_MS - (Date.now() - startedAt);
     const timeoutMs = fresh ? SIBYL_V2_FIRST_CALL_MS : Math.min(SIBYL_V2_REPAIR_CALL_MAX_MS, remaining - 3000);
     if (calls > 0 && timeoutMs < SIBYL_V2_MIN_CALL_MS) break;
-    const prompt = fresh ? buildSibylCounselPrompt(analysis) : buildSibylCounselRepairPrompt(analysis, pending, state.chapters);
+    const wanted = fresh ? SIBYL_CHAPTERS : SIBYL_CHAPTERS.filter(([key]) => pending.includes(key));
+    const prompt = reading ? buildSibylTraitPrompt(reading, analysis, SIBYL_CHAPTERS, wanted, fresh ? '' : repairNotes(wanted, state.chapters))
+      : fresh ? buildSibylCounselPrompt(analysis) : buildSibylCounselRepairPrompt(analysis, pending, state.chapters);
     const tokens = fresh ? 16000 : Math.min(16000, 1200 + pending.length * 1600);
     const result = await callGeminiJsonWithRetry(env, prompt, { attempts:1, baseTokens:tokens, capTokens:tokens, temperature:0.35, taskType:'fortune', timeoutMs, fallbackToWorkersAI:true, fallbackMinChars:fresh ? 5000 : 400 });
     // 공급자 실패는 장의 잘못이 아니다: 시도를 세지 않고 다음 요청으로 넘긴다.
@@ -172,7 +179,7 @@ export async function advanceSibylCounselV2(env, analysis, record, owned) {
     await ServiceExecutionTransaction.updateOne(owned, { $set:{ premiumStatus:'generating', reasonCode:'SIBYL_PARTIAL', 'lock.until':null, 'lock.token':'' } });
     return { pending:true };
   }
-  const chapters = SIBYL_CHAPTERS.map(([key, title]) => ({ key, title, content:state.chapters[key].content, evidenceIds:state.chapters[key].evidenceIds }));
+  const chapters = fillSibylTraits(reading, SIBYL_CHAPTERS.map(([key, title]) => ({ key, title, content:state.chapters[key].content, evidenceIds:state.chapters[key].evidenceIds })), scrubSibylText);
   const qualityWarnings = SIBYL_CHAPTERS.filter(([key]) => state.chapters[key].degraded).map(([key]) => ({ key, issues:state.chapters[key].issues || [] }));
   return { chapters, model, source:'server-calculation-ai', ...(qualityWarnings.length ? { qualityWarnings } : {}) };
 }
@@ -189,9 +196,11 @@ export async function readOrGenerateSibyl(env,userId,access,requestedYear) {
   if(existing?.status==='success' && existing?.metadata?.archive?.chapters?.length) return {status:200,body:existing.metadata.archive};
   const now=new Date();
   const evidence=access.purchaseEvidence || {};
+  const v2Record = !existing && sibylDeliveryV2Enabled(env);
+  const traitReading = v2Record ? startSibylReading(env, () => buildSibylAnnual(access.birth,year), getAmbientAiLocale() || 'ko') : null;
   // Non-pending status keeps this permanent birth entitlement out of per-use refund sweepers.
   try {
-    await ServiceExecutionTransaction.updateOne(filter,{$setOnInsert:{...filter,featureKey:'premium-sibyl-dominator',reportType:'sibylAnnual',paymentId:evidence.paymentId || '',orderId:evidence.orderId || '',idempotencyKey:evidence.evidenceId || executionKey,profileId:access.card.profileId,reportId:executionKey,status:'failed',premiumStatus:'generating',timeoutAt:new Date(now.getTime()+120000),retentionUntil:null,metadata:{accessEntitlementId:evidence.entitlementId || '',...(sibylDeliveryV2Enabled(env)?{deliveryPlanVersion:SIBYL_DELIVERY_PLAN_VERSION}:{}),archive:{title:`${year} 시빌라 연간 대비 리포트`,year,profileId:access.card.profileId}}}},{upsert:true});
+    await ServiceExecutionTransaction.updateOne(filter,{$setOnInsert:{...filter,featureKey:'premium-sibyl-dominator',reportType:'sibylAnnual',paymentId:evidence.paymentId || '',orderId:evidence.orderId || '',idempotencyKey:evidence.evidenceId || executionKey,profileId:access.card.profileId,reportId:executionKey,status:'failed',premiumStatus:'generating',timeoutAt:new Date(now.getTime()+120000),retentionUntil:null,metadata:{accessEntitlementId:evidence.entitlementId || '',...(sibylDeliveryV2Enabled(env)?{deliveryPlanVersion:SIBYL_DELIVERY_PLAN_VERSION}:{}),...(traitReading?{traitReading}:{}),archive:{title:`${year} 시빌라 연간 대비 리포트`,year,profileId:access.card.profileId}}}},{upsert:true});
   } catch(error) { if(error?.code!==11000) throw error; }
   const token=crypto.randomUUID();
   const claimed=await ServiceExecutionTransaction.findOneAndUpdate({...filter,status:'failed',$or:[{'lock.until':null},{'lock.until':{$lt:now}}]},{$set:{'lock.token':token,'lock.until':new Date(now.getTime()+120000),premiumStatus:'generating',generationStartedAt:now,reasonCode:''}},{returnDocument:'after'}).lean();

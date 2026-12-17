@@ -1,4 +1,6 @@
 import {appendQuestionFit} from '../lib/question-fit.js';
+import { appendAnswerVoice } from '../lib/consultation-answer-contract.js';
+import { startNamingReading } from '../lib/naming-traits.js';
 import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
 import { deferStoredGgulDelivery, ggulNativeLeaseMs } from '../lib/ggul-native-delivery.js';
 import { requireAuth } from "../lib/auth.js";
@@ -658,7 +660,8 @@ function buildPreferenceContext(input) {
 
 // 🔴 테스트 전용 export 가 아니다 — ko 프롬프트가 바뀌지 않았음을 골든 스냅샷으로 증명하려면
 //    실제로 렌더해 봐야 한다. 정적 grep 으로는 조립 결과가 같은지 알 수 없다.
-export function buildGeneratedPrompt(input, saju, locale = NAMING_DEFAULT_LOCALE) {
+// reading 은 성향 묶음을 저장한 새 작명첩에만 있다(worker/lib/naming-traits.js). 없으면 예전 글자 그대로다.
+export function buildGeneratedPrompt(input, saju, locale = NAMING_DEFAULT_LOCALE, reading = null) {
   const profile = resolveNamingLocaleProfile(locale);
   const hasSeedNames = Boolean(input.currentName || input.desiredNames.length || input.desiredSyllables.length);
   const preferenceContext = buildPreferenceContext(input);
@@ -670,7 +673,8 @@ export function buildGeneratedPrompt(input, saju, locale = NAMING_DEFAULT_LOCALE
     ? `2. **성별 어울림 우선**: 이 아이는 ${genderLabel}입니다. 모든 ${profile.genderScope}는 ${profile.society}에서 ${genderLabel}에게 자연스럽게 어울리는 것이어야 합니다. 사용자가 입력한 분위기·이미지 선호가 성별과 충돌하면 성별 어울림을 우선하고 왜 그렇게 조정했는지 설명하세요. ${profile.genderAvoid}`
     : "2. **성별 어울림 우선**: 성별이 기타/미지정으로 입력되었습니다. 특정 성별에 강하게 치우치지 않는 이름을 우선 고려하되, 사용자가 입력한 분위기·이미지 선호를 최대한 반영하세요.";
 
-  const timeNote = input.birthTimeUnknown
+  const timeNote = reading && input.birthTimeUnknown ? "\n9. **출생시간 미상**: 년·월·일주 세 기둥의 근거로만 말하고, 빠진 시간은 본문에서 꺼내지 마세요."
+    : input.birthTimeUnknown
     ? "\n9. **출생시간 미상**: 시주(時柱)가 확정되지 않았으므로, 시주에 크게 의존하는 판단(시주 천간의 통근 여부 등)은 \"시간 확인 시 재검토 권장\"으로 유보하고, 년·월·일주 기반 분석은 그대로 진행하세요."
     : "";
   // 번호 없는 bullet 로 붙이면 위 원칙 목록의 번호 매김이 끊긴다 — 원칙 하나로 번호를 이어 붙인다.
@@ -692,14 +696,14 @@ export function buildGeneratedPrompt(input, saju, locale = NAMING_DEFAULT_LOCALE
     ? `사용자가 제시한 후보 이름을 먼저 다루고, 이어서 새로 제안하는 이름을 다루세요. 각 이름을 ${profile.candidateAxes}으로 평가하세요.`
     : `새로 제안하는 이름 5~7개를 하나씩 다루세요. 각 이름을 ${profile.candidateAxes}으로 평가하세요.`;
 
-  const approved = saju.approvedSaju || null;
+  const approved = reading?.approvedSaju || saju.approvedSaju || null, counsel = Boolean(reading?.approvedSaju);
   return `${profile.persona} 당신에게 이름이란 한 사람의 운명을 여는 첫 번째 열쇠이며, 사주의 부족한 기운을 채워주는 가장 일상적이면서도 강력한 처방입니다. 지금부터 한 아이(또는 새 출발을 준비하는 한 사람)를 위해, 부모에게 직접 건네는 한 권의 "작명첩"을 씁니다.
 ${profile.promptContract}
 ## 핵심 원칙 — 반드시 지킬 것
 
 ${approved ? `1. **작명 계산 기준 우선**: 이름의 모든 요소(${profile.nameLayers})는 아래 작명 계산 기준 오행을 보완하는 방향으로 선택하세요. 이 안내문에 나오는 '용신·희신'은 작명 계산 기준 오행을 뜻하며 확정된 용신이 아닙니다. ${profile.layerTiebreak}` : `1. **용신(用神) 최우선**: 이름의 모든 요소(${profile.nameLayers})는 아래 사주 분석에서 도출된 용신·희신 오행을 보완하는 방향으로 선택하세요. ${profile.layerTiebreak}`}
 ${genderNote}
-${approved ? "3. **사주 판정은 승인값 그대로**: 아래 격국과 용신 후보 상태를 수정하지 말고, 단일 용신이나 단일 기신으로 확정해 쓰지 마세요." : "3. **용신 판단은 종합적으로**: 월령(계절)·일간 강약·신강/신약·조후·통근·투간을 모두 고려해 용신을 확인하세요. 아래 계산된 용신 후보는 수정하지 마세요. 억부·조후 해석이 다르면 각각의 적용 조건과 한계를 설명하세요."}
+${counsel ? "3. **사주 판정은 적힌 값 그대로**: 아래 격국·강약·힘이 되는 기운의 이름을 바꾸거나 새로 계산하지 마세요." : approved ? "3. **사주 판정은 승인값 그대로**: 아래 격국과 용신 후보 상태를 수정하지 말고, 단일 용신이나 단일 기신으로 확정해 쓰지 마세요." : "3. **용신 판단은 종합적으로**: 월령(계절)·일간 강약·신강/신약·조후·통근·투간을 모두 고려해 용신을 확인하세요. 아래 계산된 용신 후보는 수정하지 마세요. 억부·조후 해석이 다르면 각각의 적용 조건과 한계를 설명하세요."}
 ${profile.legalCharRule}
 ${profile.modernBalanceRule}
 ${profile.uncertaintyRule}
@@ -734,7 +738,7 @@ ${profile.uncertaintyRule}
 ### 오행·십성 분포
 - 오행 분포: ${saju.fiveElementBalance}
 - 십성 분포: ${saju.tenGodBalance}
-${sajuTemperamentPromptLines({...saju,power:saju.raw?.mainShellEvidence?.power,jong:saju.raw?.mainShellEvidence?.jong,timeUnknown:input.birthTimeUnknown === true}).join('\n')}
+${reading ? '' : sajuTemperamentPromptLines({...saju,power:saju.raw?.mainShellEvidence?.power,jong:saju.raw?.mainShellEvidence?.jong,timeUnknown:input.birthTimeUnknown === true}).join('\n')}
 
 ### 신강/신약 · 조후
 - 신강/신약 판단 후보: ${saju.strengthAnalysis}
@@ -742,7 +746,10 @@ ${sajuTemperamentPromptLines({...saju,power:saju.raw?.mainShellEvidence?.power,j
 
 ---
 
-${approved ? `## [사주 판정 — 승인값, 수정 금지]
+${counsel ? `## [사주 판정 — 수정 금지]
+${[["격국", approved.gyeokguk], ["일간 강약", approved.strength], ["힘이 되는 기운", approved.yongshinLabel]].filter(([, value]) => value).map(([name, value]) => `- ${name}: ${value}`).concat(approved.promptRules.map((rule) => `- 해석 규칙: ${rule}`)).join("\n")}
+
+아래 두 줄은 이름 글자를 고를 때 쓰는 작명 계산 기준입니다. 용신이나 기신이라고 부르지 마세요.` : approved ? `## [사주 판정 — 승인값, 수정 금지]
 - 격국: ${approved.gyeokguk}
 - 일간 강약: ${approved.strength}
 - 용신: ${approved.yongshinLabel}
@@ -797,10 +804,10 @@ ${desiredNamesMarkdown(input.desiredNames)}
 **전체 분량은 공백 제외 ${NAMING_PROMPT_TARGET_MIN_CHARS.toLocaleString("en-US")}자 이상 ${NAMING_MAX_TOTAL_CONTENT_CHARS.toLocaleString("en-US")}자 이하로 쓰세요.** 분량을 채우려고 같은 말을 반복하거나 원론적인 설명을 늘리지 마세요 — 이 사주와 이 이름 후보에만 해당하는 구체적인 근거로 채우세요.
 
 ## 1. 작명가의 총평
-(이 사주를 처음 펼쳐 본 작명가의 첫인상. 어떤 기운을 타고났고, 이름이 무엇을 채워줘야 하는지를 부모에게 말하듯 서너 문단으로.)
+${reading ? "(이름을 받을 사람이 어떤 결을 타고났는지 먼저 알아봐 주고, 그 결에 이름이 무엇을 보태는지 서너 문단으로.)" : "(이 사주를 처음 펼쳐 본 작명가의 첫인상. 어떤 기운을 타고났고, 이름이 무엇을 채워줘야 하는지를 부모에게 말하듯 서너 문단으로.)"}
 
 ## 2. 사주 풀이와 용신 검증
-${approved ? "(명식·오행 분포·신강약·조후를 풀고, 위 격국과 용신 후보 상태를 그대로 전하면서 이름 글자 선택에는 작명 계산 기준을 썼다고 함께. 목록 활용.)" : "(명식·오행 분포·신강약·조후를 풀고, 위 용신/기신 후보를 계산값 그대로 유지하면서 판단 근거와 적용 조건을 함께. 목록 활용.)"}
+${counsel ? "(명식·오행 분포·신강약·조후를 풀고, 이름 글자 선택에는 작명 계산 기준을 썼다고 함께. 목록 활용.)" : approved ? "(명식·오행 분포·신강약·조후를 풀고, 위 격국과 용신 후보 상태를 그대로 전하면서 이름 글자 선택에는 작명 계산 기준을 썼다고 함께. 목록 활용.)" : "(명식·오행 분포·신강약·조후를 풀고, 위 용신/기신 후보를 계산값 그대로 유지하면서 판단 근거와 적용 조건을 함께. 목록 활용.)"}
 
 ## 3. 이 아이의 작명 원칙
 (이 사주에 맞춘 구체적 기준 — 담을 오행과 피할 오행, ${profile.principleAxes}, 성별·선호 반영 방침.)
@@ -1781,15 +1788,19 @@ async function handleGenerate(request, env, _routeContext = null, recoveryAuth =
   //    (a) 배포 전 결제·배포 후 생성 사용자가 해시 불일치로 생성이 막히고
   //    (b) 언어만 바꿔 재요청할 때 같은 리딩에 30,000원이 다시 청구된다.
   const locale = original?.locale || body.locale || getAmbientAiLocale() || "ko";
-  const generatedPrompt = original?.generatedPrompt || appendQuestionFit((v2 ? v2.buildNamingPrompt(engine, sajuSnapshot, {
+  // 성향 묶음은 새 회차가 시작할 때 한 번만 만든다. 이어 가는 회차는 저장된 판을 따른다.
+  const traitReading = original ? null : startNamingReading(env, input, sajuSnapshot, { locale });
+  const fit = {service:'naming-prompt',question:input.memo,owner:'chapter 1 body: 작명가의 총평',locale};
+  const withVoice = text => traitReading ? appendAnswerVoice(text, traitReading.answerVoice, { ...fit, domains: ["saju"] }) : appendQuestionFit(text, fit);
+  const generatedPrompt = original?.generatedPrompt || withVoice(v2 ? v2.buildNamingPrompt(engine, sajuSnapshot, {
     genderLabel: resolveGenderLabel(input.gender), schoolPreset: engine.schoolPreset, fixedChar: input.fixedChar || null, avoidChars: input.avoidChars || [],
     desiredType: input.desiredType, preferredStyle: input.preferredStyle, preferredImage: input.preferredImage, siblingHarmony: input.siblingHarmony, memo: input.memo,
-  }) : buildGeneratedPrompt(input, sajuSnapshot, locale)), {service:'naming-prompt',question:input.memo,owner:'chapter 1 body: 작명가의 총평',locale});
+  }, ...(traitReading ? [traitReading] : [])) : buildGeneratedPrompt(input, sajuSnapshot, locale, traitReading));
   if (sajuSnapshot?.source === "input-fallback" && !original?.generatedResult) {
     throw createHttpError(422, "사주 계산 근거 확인이 필요합니다.", { code: "CALCULATION_UNAVAILABLE" });
   }
   const v1Delivery = { version: 1, attempts: {}, chapters: {}, candidates: null };
-  const commonDetails = { ...(nativeAccess ? { tossIntentId:nativeAccess.id } : {}), locale, evidenceHash: await buildSajuEvidenceHash(sajuSnapshot), originalEvidence: sajuEvidence.evidence,
+  const commonDetails = { ...(traitReading ? { traitReading } : {}), ...(nativeAccess ? { tossIntentId:nativeAccess.id } : {}), locale, evidenceHash: await buildSajuEvidenceHash(sajuSnapshot), originalEvidence: sajuEvidence.evidence,
     access: Object.fromEntries(["accessMethod", "accessType", "evidenceId", "paymentId", "requestId", "profileId", "evidence"].map(key => [key, access[key]]).filter(([, value]) => value !== undefined)) };
   const details = engine
     ? { ...commonDetails, engineVersion: engine.engineVersion, engine, delivery: v2.initialDelivery(engine) }
@@ -1822,6 +1833,8 @@ async function handleGenerate(request, env, _routeContext = null, recoveryAuth =
   const baseDetails = recordIsV2 || !engine ? details : { ...commonDetails, delivery: v1Delivery };
   let snapshot = { ...baseDetails, ...claim.snapshot, inputSnapshot: deliveryInput, sajuSnapshot: deliverySaju, generatedPrompt: deliveryPrompt, deliveryLease: claim.lease };
   if (recoverCalculation) snapshot.evidenceHash = details.evidenceHash;
+  // 먼저 시작된 회차에는 성향 묶음을 새로 넣지 않는다. 지시문과 묶음은 같은 때 저장된 것끼리만 쓴다.
+  if (!claim.snapshot?.traitReading) delete snapshot.traitReading;
   try {
     if (snapshot.sajuSnapshot?.source === "input-fallback") throw createHttpError(422, "사주 계산 근거 확인이 필요합니다.", { code: "CALCULATION_UNAVAILABLE" });
     const queuedSnapshot = await saveNamingDelivery(filter, { result: { namingPrompt: snapshot } });

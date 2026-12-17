@@ -118,7 +118,7 @@ assertIncludes(
 // 🔴 로케일은 프롬프트 조립에만 쓰고 inputHash 에는 절대 넣지 않는다. 넣으면
 //    (a) 배포 전 결제·배포 후 생성 사용자가 해시 불일치로 막히고
 //    (b) 언어만 바꿔 재요청할 때 같은 리딩에 30,000원이 다시 청구된다.
-assertIncludes("worker/routes/naming-prompt.js", route, "buildGeneratedPrompt(input, sajuSnapshot, locale)");
+assertIncludes("worker/routes/naming-prompt.js", route, "buildGeneratedPrompt(input, sajuSnapshot, locale, traitReading)");
 for (const marker of ["locale: clean(raw.locale", "locale: raw.locale", "locale,\n    year:"]) {
   assertNotIncludes("worker/routes/naming-prompt.js", route, marker);
 }

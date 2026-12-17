@@ -2,6 +2,9 @@ import { appendLifeEditorial } from "../lib/consultation-life-editorial.js";
 import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
 import { buildSajuRelationshipEvidence } from '../lib/saju-relationship-evidence.js';
 import { createHash } from "node:crypto";
+import { appendAnswerVoice } from "../lib/consultation-answer-contract.js";
+import { sajuPairLines, startSajuPairReading } from "../lib/saju-pair-traits.js";
+import { getAmbientAiLocale } from "../lib/ai-locale-context.js";
 import { getRoutePath, json, methodNotAllowed, notFound, readJson } from "../lib/http.js";
 import { getOptionalUserFromRequest } from "../lib/auth.js";
 import { nativeTossContext } from '../toss/native-context.js';
@@ -162,7 +165,7 @@ const GUARDRAILS = [
 ];
 
 /** 🔴 6개 프롬프트가 모두 같은 앵커를 봐야 장면들이 한 사람의 이야기로 이어진다. */
-function anchors(saju, result, targetGender) {
+function anchors(saju, result, targetGender, reading) {
   return [
     ...(saju.relationshipEvidence ? [`[두 사람 모드] myChart는 대상자, partnerChart는 본인입니다. relationshipEvidence의 self는 본인, partner는 대상자입니다. 대상자 성향 점수는 외도 확률이나 궁합 점수가 아닙니다. 원국 내부와 교차 작용을 구분하고 합화·관계 결말을 단정하지 마세요.`, `[본인 명식] ${JSON.stringify(saju.partnerChart)}`, `[두 사람 궁합] ${JSON.stringify(saju.compatibility)}`, `[기둥 교차 근거] ${JSON.stringify(saju.relationshipEvidence)}`] : []),
     `[확정 점수] ${result.score}/100, 등급=${result.grade}`,
@@ -171,29 +174,62 @@ function anchors(saju, result, targetGender) {
     `[확정 근거] ${result.scoreFactors.join(" ")}`,
     `[명식] 일간=${clean(saju.myChart?.dayMaster)} 일주=${clean(saju.myChart?.dayPillar)} 대운=${clean(saju.myChart?.majorLuck?.currentCycle?.pillar, 20)}`,
     `[계산 근거 정본] ${JSON.stringify(saju.myChart || {})}`,
-    "계산값은 바꾸지 말고 해설하세요. 출생시각 미상·절입 경계·용신 해석 조건은 정본이 제공한 기준과 한계에 따라 설명하세요. 근거가 없는 시기나 신살은 만들지 마세요.",
+    reading ? "계산값은 바꾸지 말고 해설하세요. 정본이 보류한 값은 본문에 꺼내지 않고 확정된 근거로만 말하세요. 근거가 없는 시기나 신살은 만들지 마세요." : "계산값은 바꾸지 말고 해설하세요. 출생시각 미상·절입 경계·용신 해석 조건은 정본이 제공한 기준과 한계에 따라 설명하세요. 근거가 없는 시기나 신살은 만들지 마세요.",
   ];
 }
 
-function buildSectionPrompt(saju, result, targetGender, index) {
+// 성향 묶음이 저장된 새 상담(2026-12-17 2-3b)에서만 쓰는 지시문. reading 이 없으면 위 GUARDRAILS 를 글자 그대로 쓴다.
+const guardrails = reading => reading ? [
+  GUARDRAILS[0],
+  "제공된 계산 사실 밖의 신살·점수·사건을 만들지 마세요. 바람을 피웠다·피운다·피울 것이라는 말과 상대의 지금 속마음은 사실처럼 말하지 않습니다. 타고난 성향과 거기서 나오는 버릇은 현재형으로 분명히 말하세요.",
+  reading.traitPacks.self ? "손님은 본인입니다. 본인의 성향을 먼저 알아봐 주고, 이어서 상대의 성향을 말합니다." : "손님은 이 사람을 알고 싶어 온 사람입니다. 성향을 말하는 대상은 그 사람이고, 손님의 성향은 명식이 없으니 지어내지 않습니다.",
+  ...GUARDRAILS.slice(2),
+] : GUARDRAILS;
+const TRAIT_SERVICE = "relationship-boundary-test";
+// 장마다 첫 장은 대표 성향, 뒤 장은 그 장 주제에 맞는 다른 성향 하나로 시작한다.
+const TRAIT_CHAPTERS = [{ id: "0" }, { id: "1", topic: "love" }, { id: "2", topic: "mind" }, { id: "3", topic: "people" }, { id: "4", topic: "decision" }];
+const traitSource = (chart, timeUnknown) => ({ timeUnknown: timeUnknown === true, pillars: Object.fromEntries(["year", "month", "day", "hour"].map(key => [key, key === "hour" && timeUnknown ? null : chart?.[`${key}Pillar`] || null])) });
+function startTraitReading(env, saju, input) {
+  const people = input.normalized.input;
+  return startSajuPairReading(env, TRAIT_SERVICE, {
+    locale: getAmbientAiLocale() || "ko",
+    ...(saju.relationshipEvidence ? { self: traitSource(saju.partnerChart, people.partnerInfo?.birthTimeUnknown), chapters: TRAIT_CHAPTERS } : {}),
+    partner: traitSource(saju.myChart, people.myInfo.birthTimeUnknown), partnerChapters: TRAIT_CHAPTERS,
+  });
+}
+const traitLines = (reading, index, level) => sajuPairLines(reading, String(index), { level, ...(reading?.traitPacks.self ? {} : { me: "손님" }) });
+// 두 사람 모드는 명식 원본만 9만 바이트를 넘는다. 입력 상한(50,000토큰)에 여유를 두려고 넘치는 장만 성향 줄을 줄인다.
+const TRAIT_PROMPT_BYTES = 100_000;
+function fitTraits(write) {
+  let text = write(0);
+  for (const level of [1, 2]) if (new TextEncoder().encode(text).byteLength > TRAIT_PROMPT_BYTES) text = write(level);
+  return text;
+}
+const withVoice = (text, reading) => reading
+  ? appendAnswerVoice(text, reading.answerVoice, { service: TRAIT_SERVICE, domains: ["saju"], scope: "relationship" })
+  : appendLifeEditorial(text, { service: TRAIT_SERVICE });
+
+function buildSectionPrompt(saju, result, targetGender, index, reading = null, level = 0) {
   const spec = sectionSpecs(saju)[index];
   const others = sectionSpecs(saju).map(item => item.title).filter((_, i) => i !== index);
   return [
-    ...GUARDRAILS,
-    ...anchors(saju, result, targetGender),
+    ...guardrails(reading),
+    ...anchors(saju, result, targetGender, reading),
     `[이번에 쓸 장면] ${index + 1}장 「${spec.title}」`,
     `[이 장면의 역할] ${spec.focus}`,
+    ...traitLines(reading, index, level),
     `[다른 장면이 맡은 주제 — 침범하지 마세요] ${others.join(" / ")}`,
     "이 장면의 본문만 2200~2500자로 쓰세요. 제목·번호·머리말·마크다운을 붙이지 말고 본문 문장만 출력합니다. 짧은 문단을 빈 줄로 나눠 8~12개 문단으로 구성하세요.",
   ].join("\n");
 }
 
 // 프레임(캐릭터명·요약·마지막 메시지)만 JSON 으로 받는다. 짧아서 잘림 위험이 낮다.
-function prompt(saju, result, targetGender) {
+function prompt(saju, result, targetGender, reading = null) {
   return [
-    ...GUARDRAILS,
+    ...guardrails(reading),
     "결과는 JSON 하나만 반환하세요.",
-    ...anchors(saju, result, targetGender),
+    ...anchors(saju, result, targetGender, reading),
+    ...(reading ? [...traitLines(reading, 0, 2), "캐릭터명과 summary는 위 대표 성향에서 출발하되, 성향 문장을 그대로 옮기지 않습니다."] : []),
     "대상자 성별과 점수대 연출을 참고해, 이 사람만의 재미있는 웹툰 캐릭터명(8~18자)과 소개 한 줄을 새로 지으세요. 고정된 별명이나 유명 인물 이름을 반복하지 마세요. 캐릭터명은 비난·낙인·외도 단정 없이, 선택과 관계의 분위기를 표현해야 합니다.",
     `[본문 다섯 장면이 이미 맡은 주제] ${sectionSpecs(saju).map(item => item.title).join(" / ")}`,
     "summary는 본문 장면을 되풀이하지 말고 6~8문장으로 전체를 꿰어 씁니다. finalMessage는 4~6문장으로 씁니다.",
@@ -250,6 +286,19 @@ async function refundExecution(env, userId, requestId, sessionId, reasonMessage,
   return result?.execution?.status === "refunded" || result?.settlement?.status === "refunded";
 }
 
+function relationshipSeed(env, input) {
+  const saju = calculateLoveSecretAiSaju(input.normalized), boundary = scoreBoundary(saju);
+  if (input.mode === "couple") saju.relationshipEvidence = buildSajuRelationshipEvidence(
+    { ...saju.partnerChart, birthTimeUnknown: input.normalized.input.partnerInfo?.birthTimeUnknown },
+    { ...saju.myChart, birthTimeUnknown: input.normalized.input.myInfo.birthTimeUnknown });
+  const reading = startTraitReading(env, saju, input), gender = input.targetInfo.gender;
+  return {
+    fields: { ...boundary, character: fallback(boundary).character, sajuFacts: { dayMaster: saju.myChart?.dayMaster, dayPillar: saju.myChart?.dayPillar } },
+    // scoreAnchor 는 품질 게이트가 본문을 대조할 계산값이다. 프롬프트에 실리는 확정 점수와 같은 출처다.
+    meta: { schemaVersion: 2, mode: input.mode, sceneIds: input.mode === "couple" ? ["overview", "communication", "boundary", "trust", "future"] : ["opening", "attention", "tension", "trust", "choice"], facts: saju, titles: sectionSpecs(saju).map(item => item.title), scoreAnchor: { score: boundary.score, grade: boundary.grade }, ...(reading ? { traitReading: reading } : {}), framePrompt: withVoice(prompt(saju, boundary, gender, reading), reading), sectionPrompts: SECTION_SPECS.map((_, i) => reading ? fitTraits(level => withVoice(buildSectionPrompt(saju, boundary, gender, i, reading, level), reading)) : withVoice(buildSectionPrompt(saju, boundary, gender, i), null)) },
+  };
+}
+
 async function handleStart(request, env, recoveryAuth = null) {
   const body = await readJson(request);
   const native = nativeTossContext(request);
@@ -266,17 +315,7 @@ async function handleStart(request, env, recoveryAuth = null) {
     ...(native ? { native: true, assertStored: doc => native.assertStored(doc), revoked: async doc => { await native.assertStored(doc); return false; } } : {}),
     verify: (userId, requestId, input) => native ? native.access(requestId, input) : verifyPerUsePayment(env, { userId, featureKey: FEATURE_KEY, coinPrice: COST, requestId,
       requireExisting: Boolean(supplied.resumeSessionId || recoveryAuth) }),
-    seed: input => {
-      const saju = calculateLoveSecretAiSaju(input.normalized), boundary = scoreBoundary(saju);
-      if (input.mode === "couple") saju.relationshipEvidence = buildSajuRelationshipEvidence(
-        { ...saju.partnerChart, birthTimeUnknown: input.normalized.input.partnerInfo?.birthTimeUnknown },
-        { ...saju.myChart, birthTimeUnknown: input.normalized.input.myInfo.birthTimeUnknown });
-      return {
-        fields: { ...boundary, character: fallback(boundary).character, sajuFacts: { dayMaster: saju.myChart?.dayMaster, dayPillar: saju.myChart?.dayPillar } },
-        // scoreAnchor 는 품질 게이트가 본문을 대조할 계산값이다. 프롬프트에 실리는 확정 점수와 같은 출처다.
-        meta: { schemaVersion: 2, mode: input.mode, sceneIds: input.mode === "couple" ? ["overview", "communication", "boundary", "trust", "future"] : ["opening", "attention", "tension", "trust", "choice"], facts: saju, titles: sectionSpecs(saju).map(item => item.title), scoreAnchor: { score: boundary.score, grade: boundary.grade }, framePrompt: appendLifeEditorial(prompt(saju, boundary, input.targetInfo.gender), {service:"relationship-boundary-test"}), sectionPrompts: SECTION_SPECS.map((_, i) => appendLifeEditorial(buildSectionPrompt(saju, boundary, input.targetInfo.gender, i), {service:"relationship-boundary-test"})) },
-      };
-    },
+    seed: input => relationshipSeed(env, input),
     open: (...args) => native ? undefined : openRefundableExecution(env, ...args),
     close: (...args) => native ? undefined : closeExecution(env, ...args),
     refund: (...args) => native ? false : refundExecution(env, ...args),
@@ -312,7 +351,7 @@ export async function handleRelationshipBoundaryTestRoutes(request, env = {}) {
   catch (error) { if (nativeTossContext(request) && Number.isInteger(error?.status) && error.status >= 400 && error.status < 600) return json({ok:false,reason:error.code || 'RESULT_NOT_AVAILABLE'}, {status:error.status}); if (error.code === "RESULT_STORAGE_UNAVAILABLE") return json({ ok: false, retryable: true, reason: error.code, resultId: error.resultId }, { status: 503 }); if (isTransientMongoError(error)) return json({ ok: false, retryable: true, reason: "DB_DEGRADED", message: "일시적인 연결 문제가 있어요." }, { status: 503 }); console.error("[relationship-boundary-test]", clean(error?.message || error, 300)); return json({ ok: false, reason: "SERVER_ERROR", message: "결과를 준비하는 중 문제가 생겼어요." }, { status: 500 }); }
 }
 
-export const __relationshipBoundaryTestTestUtils = { normalize, scoreBoundary, storyDirectionFor, prompt, buildSectionPrompt, SECTION_SPECS, SECTION_TITLES, paymentPayload };
+export const __relationshipBoundaryTestTestUtils = { relationshipSeed, normalize, scoreBoundary, storyDirectionFor, prompt, buildSectionPrompt, SECTION_SPECS, SECTION_TITLES, paymentPayload };
 
 // 복구 크론의 정체 자동 확정. 결제 회수 건·검토된 무환불 복구(recoveryNoRefund)는 쓰지 않고 경보만 남긴다.
 // delivery_pending 은 경로와 같은 완성 판정(relationshipDeliveryComplete)을 통과하면 완료로 구제한다. 나머지는 생성 실패로

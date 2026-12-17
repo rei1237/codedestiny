@@ -1,5 +1,6 @@
 import {getBillingFeaturePricing} from '../lib/billing-feature-registry.js';
-import {calculateSajuCompatPremiumFacts,normalizeSajuCompatPremiumInput} from '../lib/saju-compat-premium-facts.js';
+import {normalizeSajuCompatPremiumInput} from '../lib/saju-compat-premium-facts.js';
+import {startSajuCompatPremiumFacts} from '../lib/saju-compat-premium-traits.js';
 import {SAJU_COMPAT_PREMIUM_GROUPS,assembleSajuCompatPremiumResult,isSajuCompatPremiumGroupUsable} from '../lib/saju-compat-premium-prompt.js';
 import {sajuAuthorityOn} from '../lib/saju-authority-consumer.js';
 import {EDGE_RESPONSE_DEADLINE_MS} from '../lib/sync-llm-timeout.js';
@@ -23,7 +24,7 @@ export async function preparePremiumCompat(env,auth,body,orderId){
   const contract={requestId,resultId:requestId,inputHash,featureKey:service,pricing};
   // Keep the facts in the original paid input. A resumed report does not recalculate for a different year.
   let facts;
-  try{facts=calculateSajuCompatPremiumFacts(normalized.input,{authorityEnabled:sajuAuthorityOn(env)});}
+  try{facts=startSajuCompatPremiumFacts(env,normalized.input,{authorityEnabled:sajuAuthorityOn(env)});}
   catch{throw new TossError('CALCULATION_FAILED',422);}
   return prepareNativeConsultation(env,auth,{...normalized.input,requestId,facts},orderId,contract,service);
 }
@@ -51,7 +52,7 @@ export async function readPremiumCompat(env,auth,id,advance){
   if(next){
     try{
       groups[next.key]=await generateSajuCompatPremiumGroup(env,lock.input.facts,next,{
-        deadlineAt:+started+EDGE_RESPONSE_DEADLINE_MS-12000,finalAttempt:Boolean(groups[next.key]),previous:groups[next.key],
+        deadlineAt:+started+EDGE_RESPONSE_DEADLINE_MS-12000,finalAttempt:Boolean(groups[next.key]),previous:groups[next.key],written:Object.values(groups),
       });
     }catch{groups[next.key]={key:next.key,ok:false,reason:'GENERATION_INTERRUPTED'};}
     savedResult.retry=!isSajuCompatPremiumGroupUsable(groups[next.key],next);

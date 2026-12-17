@@ -136,3 +136,25 @@ it('a usable complete report under its target delivers without repair or refund'
  expect(docs[0].status).toBe('completed');expect(docs[0].result.namingPrompt.generatedResult).toContain('8장');expect(provider).toHaveBeenCalledTimes(9);expect(refund).not.toHaveBeenCalled();
  await start();expect(provider).toHaveBeenCalledTimes(9);
 });
+
+// 2026-12-17 2-3b: 이름 한자를 안 쓰는 작명첩도 새 회차만 성향 묶음을 저장한다.
+const generate=(payload,env={})=>route(new Request('https://mock.test/api/naming-prompt/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),env);
+const order=birthDate=>({requestId:'original-paid',input:{gender:'F',birthDate,birthTime:'09:00',calendarType:'solar',familyName:'김'}});
+const traitEnv={TRAIT_PROFILE_V2:'naming-prompt'};
+it('records started without a trait reading keep the previous prompts byte for byte',async()=>{
+ const {createHash}=await import('node:crypto');
+ await generate(order('1995-04-18'));await generate({resumeExecutionId:docs[0].executionId},traitEnv);await generate({...order('1995-04-18')},traitEnv);
+ expect(docs[0].result.namingPrompt).not.toHaveProperty('traitReading');expect(provider).toHaveBeenCalledTimes(9);
+ expect(createHash('sha256').update(provider.mock.calls.map(call=>call[1]).join('\u0000')).digest('hex')).toBe('9e5df0605f6a33ff2f284cc82ef69adb1c002d384bcf0564728b8917bb7e8854');
+});
+it('a new booklet stores the reading once and opens on the innate temperament',async()=>{
+ await generate(order('2026-04-18'),traitEnv);
+ const saved=docs[0].result.namingPrompt;expect(saved.traitReading).toMatchObject({traitFirst:'v2',answerVoice:'answer-voice-v6',owner:'child'});
+ expect(saved.generatedPrompt).toContain('answer-voice-v6');expect(saved.generatedPrompt).not.toContain('[사주 성향 해석 근거]');
+ const reading=clone(saved.traitReading);
+ await resume();const done=await resume();expect(done.status).toBe(201);
+ expect(docs[0].result.namingPrompt.traitReading).toEqual(reading);
+ const {result}=await done.json();expect(result).not.toHaveProperty('traitReading');
+ expect(result.chapters[1].body).toMatch(/^이 아이는 이런 결을 타고났습니다/);expect(result.chapters[3].body).toMatch(/^3장 0번째/);
+ expect(provider).toHaveBeenCalledTimes(9);
+});

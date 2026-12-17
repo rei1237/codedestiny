@@ -519,3 +519,29 @@ describe('보관함', () => {
     expect((await call('/nothing', { method: 'GET' })).status).toBe(404);
   });
 });
+
+describe('두 사람의 타고난 성향으로 여는 새 납품(2-3b)', () => {
+  const ON = { TRAIT_PROFILE_V2: 'saju-compat' };
+  const postAt = (env, payload) => route(new Request('https://mock.test/api/saju-compat-basic/generate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) }), env);
+  async function run(startEnv, resumeEnv) {
+    let response = await postAt(startEnv, original());
+    for (let i = 0; i < 12 && response.status === 202; i += 1) response = await postAt(resumeEnv, { resumeResultId: docs[0].executionKey });
+    return response;
+  }
+  test('스위치를 중간에 꺼도 저장한 성향으로 끝나고, 빠진 성향은 총평 첫 문장 뒤에 들어가며, 결과에는 묶음이 남지 않는다', async () => {
+    const response = await run(ON, {});
+    expect(response.status).toBe(200);
+    const result = await response.json();
+    expect(result.narrative.overview).toMatch(/^[^\n]+\n\n먼저 어떤 분인지부터 말할게요\.[\s\S]*상대는 이런 사람이에요\./u);
+    expect(result).not.toHaveProperty('traitReading');
+    expect(JSON.stringify(docs[0].metadata.result)).not.toMatch(/trait-pack/u);
+    expect(docs[0].metadata.paidNarrative.traitReading.traitFirst).toBe('v2');
+    expect(provider.mock.calls.every(([, , options]) => options.systemPrompt.includes('answer-voice-v6'))).toBe(true);
+  });
+  test('이미 시작한 납품은 스위치를 켜도 예전 방식으로 끝난다', async () => {
+    expect((await run({}, ON)).status).toBe(200);
+    expect(docs[0].metadata.paidNarrative).not.toHaveProperty('traitReading');
+    expect(docs[0].metadata.result.narrative.overview).not.toMatch(/먼저 어떤 분인지부터/u);
+    expect(provider.mock.calls.some(([, prompt]) => prompt.includes('[타고난 성향'))).toBe(false);
+  });
+});
