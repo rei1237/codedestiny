@@ -722,6 +722,44 @@ test("모든 운세는 결과가 없으면 빈 상태와 초기화를 보이고,
   assert.ok(doc.getElementById("cdAllFortunesSummary"), "결과 요약 자리가 없다");
 });
 
+test("작은 키보드 화면은 대안을 누를 때 필터가 먼저 펼쳐지지 않는다", async () => {
+  const { window, input, panel, search } = await bootAllFortunes();
+  await search("없는운세쿼리zz");
+  const choice = panel.querySelector(".cd-af__empty-suggestions button");
+  const press = () => choice.dispatchEvent(new window.MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+  input.focus();
+  window.matchMedia = () => ({ matches: true });
+  assert.equal(press(), false);
+  window.matchMedia = () => ({ matches: false });
+  assert.equal(press(), true);
+});
+
+test("추천순 검색은 설명에서만 일치하는 상품보다 제목이 맞는 상품을 먼저 보여 준다", async () => {
+  const { search } = await bootAllFortunes();
+  const hits = await search("재회");
+  assert.ok(hits.length > 1);
+  assert.equal(hits[0], "재회운 타로");
+});
+
+test("검색 대안은 현재 조건에서 찾을 수 있는 이름만 제안하고 검색어만 지울 수 있다", async () => {
+  const { doc, panel, input, search } = await bootAllFortunes({ category: "love", sort: "priceAsc" });
+  const before = names(panel);
+  assert.ok(before.length);
+  await search("재회zzz");
+  const choices = Array.from(panel.querySelectorAll(".cd-af__empty-suggestions button"));
+  assert.ok(choices.length && choices.length <= 3);
+  assert.ok(choices.every((choice) => before.includes(choice.textContent)));
+  choices[0].click();
+  assert.ok(names(panel).includes(choices[0].textContent));
+  assert.equal(doc.activeElement, panel.querySelector(".gk-af-card"));
+  await search("없는운세쿼리zz");
+  panel.querySelector(".cd-af__empty-clear").click();
+  assert.equal(input.value, "");
+  assert.equal(doc.activeElement, input);
+  assert.deepEqual(names(panel), before);
+  assert.equal(doc.querySelector("#cdAllFortunesRoot [data-cd-sort]").value, "priceAsc");
+});
+
 test("모든 운세는 sessionStorage 에 남긴 검색어·칩을 다시 열 때 복원한다", async () => {
   const { window, doc, panel, input } = await bootAllFortunes({ query: "타로", purposes: ["love"], methods: [] });
   assert.equal(input.value, "타로");

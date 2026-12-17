@@ -639,7 +639,17 @@
     return item.won;
   }
 
-  function sortServices(list, sort) {
+  function sortServices(list, sort, query) {
+    // Prefer the requested title over incidental matches in descriptions.
+    // Ties retain catalogue order. Explicit price sorting always wins.
+    if (sort === "recommended" && norm(query)) {
+      var term = norm(query);
+      var titleScore = function (item) {
+        var title = norm(item.name);
+        return title === term ? 2 : title.includes(term) ? 1 : 0;
+      };
+      return list.slice().sort(function (a, b) { return titleScore(b) - titleScore(a); });
+    }
     if (sort !== "priceAsc" && sort !== "priceDesc") return list;
     var dir = sort === "priceAsc" ? 1 : -1;
     var keyed = list.map(function (item, index) { return { item: item, index: index, won: wonOf(item) }; });
@@ -797,7 +807,7 @@
     panel.removeAttribute("aria-busy");
     if (state && isQuestionSentence(state.query)) panel.appendChild(askYeongnyangiLine(state.query));
     if (!list.length && opts.emptyState) {
-      panel.appendChild(opts.emptyState());
+      panel.appendChild(opts.emptyState(state));
       panel.hidden = false;
       return;
     }
@@ -1092,6 +1102,13 @@
     panel.setAttribute("data-cd-finder-results", "");
 
     var input = config.inputId ? document.getElementById(config.inputId) : null;
+    // On a compact Android viewport, blurring before click expands the
+    // filters under the finger. Keep focus until the action handles it.
+    if (config.showAll && input) panel.addEventListener("mousedown", function (event) {
+      if (event.button === 0 && document.activeElement === input &&
+          window.matchMedia && window.matchMedia("(max-height: 540px) and (max-width: 640px)").matches &&
+          event.target.closest("button, a")) event.preventDefault();
+    });
     var progressive = config.filtersId ? document.getElementById(config.filtersId) : null;
     var clearButton = root.querySelector('[data-cd-search-clear]');
     var resetButton = root.querySelector('[data-cd-finder-reset]');
@@ -1154,7 +1171,16 @@
        모든 운세 화면(showAll)은 아무것도 고르지 않아도 레지스트리 전체를 깐다. */
     var homeFunnel = document.getElementById("cdHomeFunnel");
     var emptyUntilAsked = !config.showAll && Boolean(homeFunnel && homeFunnel.contains(root));
-    var renderOpts = { showAll: Boolean(config.showAll), emptyState: config.emptyState ? function () { return config.emptyState(resetAll); } : null };
+    var renderOpts = { showAll: Boolean(config.showAll), emptyState: config.emptyState ? function (current) {
+      return config.emptyState(current, function (query) {
+        window.clearTimeout(timer);
+        if (query === null) resetAll();
+        else { input.value = query; render(); }
+        // 방금 누른 버튼은 렌더 후 사라진다. 추천 결과 또는 검색창으로 초점을 돌린다.
+        var target = query && panel.querySelector(".gk-af-card");
+        (target || input).focus();
+      });
+    } : null };
 
     function state() {
       return {
@@ -1190,7 +1216,7 @@
         return;
       }
       /* 아무것도 고르지 않은 상태 = 기본 목록. 필터를 켰다가 모두 끄면 이리로 되돌아온다. */
-      var list = active || config.showAll ? sortServices(filterServices(current), current.sort) : DEFAULT_PICKS;
+      var list = active || config.showAll ? sortServices(filterServices(current), current.sort, current.query) : DEFAULT_PICKS;
       if (config.showAll) list = applyConcern(list, current);
       var opts = renderOpts;
       if (config.showAll && !active) {
@@ -1474,22 +1500,55 @@
     if (filterPanel && (wanted["data-method"].length || wanted["data-price"].length)) filterPanel.open = true;
   }
 
-  function afEmptyState(reset) {
+  function afEmptyState(current, retry) {
     var box = document.createElement("div");
     box.className = "cd-af__empty";
-    var title = document.createElement("p");
-    title.className = "cd-af__empty-title";
-    title.textContent = translate("home.gardenCopy.allEmpty", "찾는 운세가 없어요");
-    var hint = document.createElement("p");
-    hint.textContent = translate("home.gardenCopy.allEmptyHint", "다른 말로 찾거나 조건을 풀어 보세요.");
-    var again = document.createElement("button");
+    function label(tag, key, fallback, className) {
+      var node = document.createElement(tag);
+      if (className) node.className = className;
+      node.setAttribute("data-cd-trans", "home.gardenCopy." + key);
+      node.setAttribute("data-cd-origin-text", fallback);
+      node.textContent = translate("home.gardenCopy." + key, fallback);
+      return node;
+    }
+    box.appendChild(label("p", "allEmpty", "찾는 운세가 없어요", "cd-af__empty-title"));
+    box.appendChild(label("p", "allEmptyHint", "다른 말로 찾거나 조건을 풀어 보세요."));
+    var actions = document.createElement("div");
+    actions.className = "cd-af__empty-actions";
+    if (current.query) {
+      // 검색어만 바꾸어 결과가 나오는 공개 상품명만 제안한다. 입력한 문장은 노출하지 않는다.
+      var base = sortServices(filterServices(Object.assign({}, current, { query: "" })), current.sort);
+      var terms = norm(current.query);
+      var groups = SYNONYM_GROUPS.filter(function (group) {
+        return group.some(function (word) { return word.length > 1 && terms.includes(word); });
+      });
+      var related = base.filter(function (item) {
+        return groups.some(function (group) { return group.some(function (word) { return item.hay.includes(word); }); });
+      });
+      var suggestions = document.createElement("div");
+      suggestions.className = "cd-af__empty-suggestions";
+      var names = new Set();
+      related.concat(base).some(function (item) {
+        if (!item.name || names.has(item.name)) return false;
+        names.add(item.name);
+        var choice = document.createElement("button");
+        choice.type = "button";
+        choice.textContent = item.name;
+        choice.addEventListener("click", function () { retry(item.name); });
+        suggestions.appendChild(choice);
+        return names.size === 3;
+      });
+      if (names.size) box.appendChild(suggestions);
+      var clear = label("button", "allClear", "검색어 지우기", "cd-af__empty-clear");
+      clear.type = "button";
+      clear.addEventListener("click", function () { retry(""); });
+      actions.appendChild(clear);
+    }
+    var again = label("button", "allReset", "조건 초기화", "cd-af__empty-reset");
     again.type = "button";
-    again.className = "cd-af__empty-reset";
-    again.textContent = translate("home.gardenCopy.allReset", "조건 초기화");
-    again.addEventListener("click", reset);
-    box.appendChild(title);
-    box.appendChild(hint);
-    box.appendChild(again);
+    again.addEventListener("click", function () { retry(null); });
+    actions.appendChild(again);
+    box.appendChild(actions);
     return box;
   }
 

@@ -210,6 +210,24 @@ async function main() {
       await page.waitForTimeout(1500);
 
       const result = await page.evaluate(probe, BACKDROP_HEIGHT_RATIO);
+      // The current home deliberately hides the legacy CTA. Keep the real tab
+      // hit tests, then exercise the original CTA in its visible state as well.
+      const hiddenCta = page.locator('#cdStickyCta.cd-sticky-cta');
+      if (await hiddenCta.count() === 1 && await hiddenCta.evaluate(el => getComputedStyle(el).display === 'none')) {
+        await hiddenCta.evaluate(el => {
+          el.style.setProperty('display', 'flex', 'important');
+          el.classList.add('is-visible');
+        });
+        await page.waitForTimeout(500);
+        const expanded = await page.evaluate(probe, BACKDROP_HEIGHT_RATIO);
+        const cta = expanded.candidates?.find(item => item.label.startsWith('#cdStickyCta.'));
+        if (!cta) failures.push(`${where}: 숨겨진 CTA를 펼친 뒤에도 위치를 확인할 수 없다.`);
+        else {
+          result.candidates.push(cta);
+          if (cta.overlap > 0) result.violations.push(cta);
+          result.stolenTabs.push(...expanded.stolenTabs);
+        }
+      }
       await context.close();
 
       if (result.navMissing) {
