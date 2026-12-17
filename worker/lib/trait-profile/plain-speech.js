@@ -51,3 +51,17 @@ export function traitPlainSpeech(sentence) {
   const word = body.match(/[가-힣]+$/u)[0], plain = verb(word);
   return plain ? `${body.slice(0, -word.length)}${plain}${tail}` : traitSpeech(text, 'hae');
 }
+
+/** 해요체 문장 하나 → 합니다체. 부탁하는 말(…세요)은 합니다체 글에서도 그대로 쓰므로 두고, 모르는 말끝도 그대로 둔다. */
+export function traitFormalSpeech(sentence) {
+  const text = String(sentence || ''), tail = text.match(/([.!?]?["'”’]?)$/u)[1], body = tail ? text.slice(0, -tail.length) : text;
+  if (!/요$/u.test(body) || /(?:세요|거든요)$/u.test(body)) return text;
+  for (const [pattern, value] of [[/아니에요$/, '아닙니다'], [/거예요$/, '것입니다'], [/(?:이에요|예요)$/, '입니다']]) if (pattern.test(body)) return `${body.replace(pattern, value)}${tail}`;
+  const plain = traitPlainSpeech(body);
+  if (!plain.endsWith('다')) return text;
+  const stem = plain.slice(0, -1), last = parts(stem.at(-1)), before = parts(stem.at(-2) || '');
+  if (!last) return text;
+  if (stem.endsWith('는') && before?.[2]) return `${stem.slice(0, -1)}습니다${tail}`;
+  // 받침이 없거나 ㄴ·ㄹ 이면 ㅂ니다, 그 밖의 받침은 습니다.
+  return [0, 4, 8].includes(last[2]) ? `${stem.slice(0, -1)}${make(last[0], last[1], 17)}니다${tail}` : `${stem}습니다${tail}`;
+}

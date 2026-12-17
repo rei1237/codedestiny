@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import { TRAIT_PACK_VERSION, buildTraitPack, missingTraitText, traitPackLines, traitPackOf, traitPackOn } from '../../worker/lib/consultation-trait-pack.js';
 import { collectTraitProfiles, systemTraitProfile } from '../../worker/lib/consultation-trait-source.js';
 import { calculateZiweiAiChart } from '../../worker/lib/ziwei-ai-chart.js';
-import { traitPlainSpeech } from '../../worker/lib/trait-profile/plain-speech.js';
+import { traitFormalSpeech, traitPlainSpeech } from '../../worker/lib/trait-profile/plain-speech.js';
 
 const saju = systemTraitProfile('saju', { pillars: { year: '庚午', month: '辛巳', day: '庚辰', hour: '辛巳' } });
 const tarot = systemTraitProfile('tarot', { cards: [{ code: 'W07', orientation: 'upright', key: 'current' }, { code: 'C05', orientation: 'reversed', key: 'inner' }, { code: 'M09', orientation: 'upright', key: 'obstacle' }] });
@@ -63,20 +63,35 @@ describe('성향 묶음', () => {
     assert.equal(missingTraitText(pack, 'none', body), '');
   });
 
-  it('원고의 모든 해요체 말끝을 해라체로 바꾼다', () => {
+  it('원고의 모든 해요체 말끝을 해라체와 합니다체로 바꾼다', () => {
     const dir = new URL('../../worker/lib/trait-profile/', import.meta.url);
     const files = [...fs.readdirSync(new URL('kb/', dir)).map((name) => `kb/${name}`), 'saju-kb.js', 'cross-agreement.js', 'frame.js'];
     const bad = new Set();
     for (const file of files) for (const [, words] of fs.readFileSync(new URL(file, dir), 'utf8').matchAll(/((?:[가-힣]+ )?[가-힣]+요\.)/gu)) {
       const plain = traitPlainSpeech(words);
       if (words !== '날의 칠요.' && !/(?:다|라|자|거든)\.$/u.test(plain)) bad.add(`${words} → ${plain}`);
+      const formal = traitFormalSpeech(words);
+      if (words !== '날의 칠요.' && !/(?:니다|세요|거든요)\.$/u.test(formal)) bad.add(`${words} → ${formal}`);
     }
     assert.deepEqual([...bad], []);
     assert.equal(traitPlainSpeech('맡은 일이 생기면 힘들다는 말보다 손이 먼저 나가요.'), '맡은 일이 생기면 힘들다는 말보다 손이 먼저 나간다.');
     assert.equal(traitPlainSpeech('나눌 자리를 먼저 정해 두세요.'), '나눌 자리를 먼저 정해 둬라.');
     assert.equal(traitPlainSpeech('급해서 그런 것이 아니에요.'), '급해서 그런 것이 아니다.');
+    assert.equal(traitFormalSpeech('맡은 일이 생기면 손이 먼저 나가요.'), '맡은 일이 생기면 손이 먼저 나갑니다.');
+    assert.equal(traitFormalSpeech('마음이 놓이지 않아서 그런 거예요.'), '마음이 놓이지 않아서 그런 것입니다.');
+    assert.equal(traitFormalSpeech('나눌 자리를 먼저 정해 두세요.'), '나눌 자리를 먼저 정해 두세요.');
     const pack = buildTraitPack({ profiles: [saju], chapters, speech: 'haera' });
     for (const row of Object.values(pack.rows)) assert.doesNotMatch(row.say.replace(/"[^"]*"/gu, ''), /요[.!?]/u);
+  });
+
+  it('궁합에서 상대의 묶음은 상대를 남으로 부르고 속마음을 빼며, 보강은 장면과 장점만 쓴다', () => {
+    const pack = buildTraitPack({ profiles: [saju], chapters: [{ id: 'other' }, { id: 'pull', topic: 'love' }], speech: 'hamnida', subject: 'partner' });
+    const lines = traitPackLines(pack, 'other', { whose: '상대' }).join('\n');
+    assert.match(lines, /^\[타고난 성향 근거: 상대\]/u);
+    assert.doesNotMatch(lines, /지키려던 속마음|바로 질문에 답한다/u);
+    assert.ok(pack.rows.other.say.startsWith('상대는 이런 사람입니다.'));
+    assert.doesNotMatch(pack.rows.other.say, /세요[.]|약점/u);
+    assert.match(traitPackLines(pack, 'pull', { whose: '상대' }).join('\n'), /이미 말한 상대의 성향/u);
   });
 
   it('계산기에 붙인 귀는 만들 수 없는 체계를 조용히 건너뛴다', () => {

@@ -11,22 +11,23 @@ export const traitPackOf = (pack) => (pack?.version === TRAIT_PACK_VERSION && pa
 
 const HOW = '위 성향의 뜻은 그대로 지키고, 문장은 이 사람의 질문과 처지에 맞게 새로 쓴다. 현재형으로 분명히 말하고 "~했을 수 있다"로 흐리지 않는다. 약점 바로 뒤에는 언제 무엇을 하면 되는지 행동을 잇는다. 근거 괄호 속 체계 이름을 바꿔 부르지 않고, 용어는 쉬운 말로 푼다. 여기에 없는 성격, 지나간 사건·가족사, 다른 사람의 속마음은 지어내지 않는다.';
 const HOW_SHORT = HOW.slice(0, HOW.indexOf(' 근거 괄호'));
-const FIRST = '이 글은 위 대표 성향으로 사람을 먼저 알아보는 데서 시작한다. 장면 → 남들이 잘못 보는 점 → 그때 지키려던 마음 → 장점 → 약점과 도움이 되는 행동을 한 흐름으로 쓰고, 이어서 바로 질문에 답한다.';
+const FIRST = '이 글은 위 대표 성향으로 사람을 먼저 알아보는 데서 시작한다. 장면 → 남들이 잘못 보는 점 → 그때 지키려던 마음 → 장점 → 약점과 도움이 되는 행동을 한 흐름으로 쓰고, ';
+const FIRST_PARTNER = '위 대표 성향으로 상대가 어떤 사람인지 먼저 알아본다. 장면 → 남들이 잘못 보는 점 → 장점 → 약점과 상담자가 곁에서 할 수 있는 일을 한 흐름으로 쓴다. 상대가 상담자를 어떻게 느끼는지는 짐작해 쓰지 않는다.';
 /**
  * 장 하나의 지시문 줄. level 0 은 전부, 1 은 짧은 사본, 2 는 첫 장에서 말한 성향의 이름만.
- * @param {object} pack @param {string} id @param {{level?:0|1|2, whose?:string}} [options] whose 는 궁합에서 누구의 성향인지.
+ * @param {object} pack @param {string} id @param {{level?:0|1|2, whose?:string, then?:string}} [options] whose 는 궁합에서 누구의 성향인지, then 은 첫 장이 사람을 알아본 뒤 이어 갈 일.
  */
-export function traitPackLines(pack, id, { level = 0, whose = '' } = {}) {
+export function traitPackLines(pack, id, { level = 0, whose = '', then = '이어서 바로 질문에 답한다.' } = {}) {
   const saved = traitPackOf(pack);
   if (!saved) return [];
   const row = saved.rows[id], lead = id === saved.opening;
-  const told = lead ? [] : [`- 첫 장에서 이미 말한 성향: ${saved.lead}. 다시 설명하지 않는다.${row && level < 2 ? ' 이 장은 위에 배정된 성향 하나를 이 주제의 장면으로 한두 문장 짚은 뒤 바로 판단으로 넘어간다.' : ' 성향 소개 없이 바로 이 장의 판단을 말한다.'}`];
+  const told = lead ? [] : [`- ${saved.subject === 'partner' ? '상대를 다룬' : '첫'} 장에서 이미 말한 ${saved.subject === 'partner' ? '상대의 ' : ''}성향: ${saved.lead}. 다시 설명하지 않는다.${row && level < 2 ? ' 이 장은 위에 배정된 성향 하나를 이 주제의 장면으로 한두 문장 짚은 뒤 바로 판단으로 넘어간다.' : ' 성향 소개 없이 바로 이 장의 판단을 말한다.'}`];
   if (!row || level === 2) return ['[타고난 성향]', ...(lead ? [`- 대표 성향: ${saved.lead}`] : told)];
   const lines = level ? row.compact : row.lines;
   return [
     whose ? lines[0].replace(']', `: ${whose}]`) : lines[0], ...lines.slice(1),
     `- 쓰는 법: ${level ? HOW_SHORT : HOW}`,
-    ...(lead ? [`- ${FIRST}`] : told),
+    ...(lead ? [`- ${saved.subject === 'partner' ? FIRST_PARTNER : `${FIRST}${then}`}`] : told),
     ...(lead && saved.systems.length > 1 ? ['- 여러 체계가 함께 가리킨다는 말은 이 장에서 한 번만 한다. 드문 일치라거나 특별한 운명이라고 부풀리지 않는다.'] : []),
     ...(!isDrawPack(saved) && saved.systems.includes('tarot') ? ['- 타로 근거는 지금 취하고 있는 태도다. 타고난 성향이라고 말하지 않는다.'] : []),
   ];
