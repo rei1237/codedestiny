@@ -38,6 +38,27 @@ type Sized={system:string;domainRules:string;calculatedData:unknown;outputSchema
 export const estimateRequestTokens=(request:Sized)=>Math.ceil((request.system.length+request.domainRules.length
  +JSON.stringify(request.calculatedData).length+JSON.stringify(request.outputSchema).length+(request.userQuestion||'').length)*TOKENS_PER_CHAR);
 
+// 2026-12-18 (2-6b): 0.38/char undercounts Korean. Billed promptTokenCount of the 53 approved live calls of 2026-12-15
+// (system+user text) fits tokens ≈ 0.4945×Hangul syllable + 0.3801×ASCII + 1.3398×other char, max error 3.2%
+// (docs/handoff/innate-temperament-2026-12-17/results/2-6a.md), so the 40,000 target above was really 45,000~48,000.
+// Orders whose snapshot carries INPUT_BUDGET_VERSION (YEONGNYANGI_BILLED_INPUT_BUDGET_V1 at preparation) also keep this
+// estimate at or under BILLED_INPUT_TOKEN_TARGET; older orders keep the 0.38 path byte for byte.
+export const INPUT_BUDGET_VERSION='billed-input-20261218';
+export const BILLED_TOKEN_RATES={hangul:.4945,ascii:.3801,other:1.3398} as const;
+// llm-client refuses above 50,000 (lib/gemini-input-token-limit.mjs). 45,000 × 1.032 = 46,440 leaves about 3,500 tokens
+// for the lines llm-client adds to the system prompt and for calls the fit has not seen.
+export const BILLED_INPUT_TOKEN_TARGET=45000;
+export function estimateTextTokens(text:string):number{
+ let tokens=0;
+ for(const ch of text){const c=ch.codePointAt(0)!;tokens+=c>=0xac00&&c<=0xd7a3?BILLED_TOKEN_RATES.hangul:c<128?BILLED_TOKEN_RATES.ascii:BILLED_TOKEN_RATES.other;}
+ return tokens;
+}
+export const estimateBilledRequestTokens=(request:Sized)=>Math.ceil(estimateTextTokens(request.system)+estimateTextTokens(request.domainRules)
+ +estimateTextTokens(JSON.stringify(request.calculatedData))+estimateTextTokens(JSON.stringify(request.outputSchema))+estimateTextTokens(request.userQuestion||''));
+/** Over the 0.38 target, or — for a pinned order — over the billed target. Without billedLimit this is the old test exactly. */
+export const overInputBudget=(request:Sized,limit=CHAPTER_INPUT_TOKEN_TARGET,billedLimit?:number)=>
+ estimateRequestTokens(request)>limit||(billedLimit!==undefined&&estimateBilledRequestTokens(request)>billedLimit);
+
 function compactCycles(value:unknown,rung:typeof CYCLE_RUNGS[number]):unknown{
  if(!value||typeof value!=='object'||Array.isArray(value))return value;
  const data=value as Record<string,unknown>,out:Record<string,unknown>={...data};
@@ -46,11 +67,13 @@ function compactCycles(value:unknown,rung:typeof CYCLE_RUNGS[number]):unknown{
  return JSON.stringify(out)===JSON.stringify(data)?value:out;
 }
 
-export function fitChapterFacts<T extends Sized>(facts:DomainContext,build:(facts:DomainContext)=>T,limit=CHAPTER_INPUT_TOKEN_TARGET):{request:T;dropped:string[];estimatedTokens:number}{
+type Fitted<T>={request:T;dropped:string[];estimatedTokens:number;facts:DomainContext};
+export function fitChapterFacts<T extends Sized>(facts:DomainContext,build:(facts:DomainContext)=>T,limit=CHAPTER_INPUT_TOKEN_TARGET,billedLimit?:number):Fitted<T>{
  let current=facts,request=build(current);
  const dropped:string[]=[];
+ const fits=()=>!overInputBudget(request,limit,billedLimit);
  for(const rung of JUDGEMENT_RUNGS){
-  if(estimateRequestTokens(request)<=limit)break;
+  if(fits())break;
   let changed=false;
   const next=current.facts.flatMap(f=>{
    if(f.label!=='luckJudgement')return [f];
@@ -63,7 +86,7 @@ export function fitChapterFacts<T extends Sized>(facts:DomainContext,build:(fact
  }
  const systemOf=(id:string)=>id.split('.')[0];
  for(const rung of FACT_LADDER){
-  if(estimateRequestTokens(request)<=limit)break;
+  if(fits())break;
   const before=current.facts.length;
   for(const fact of current.facts.filter(f=>rung.test(f.label))){
    if(current.facts.filter(f=>systemOf(f.id)===systemOf(fact.id)).length<=1)continue;
@@ -73,7 +96,7 @@ export function fitChapterFacts<T extends Sized>(facts:DomainContext,build:(fact
   if(current.facts.length!==before)request=build(current);
  }
  for(const rung of CYCLE_RUNGS){
-  if(estimateRequestTokens(request)<=limit)break;
+  if(fits())break;
   let changed=false;
   const next=current.facts.map(f=>{
    if(!CYCLE_FACTS.test(f.label))return f;
@@ -87,5 +110,75 @@ export function fitChapterFacts<T extends Sized>(facts:DomainContext,build:(fact
  const estimatedTokens=estimateRequestTokens(request);
  // The provider's countTokens still decides at 50,000; this only records a request the ladder could not fit.
  if(estimatedTokens>limit)console.warn('yeongnyangi_chapter_input_over_target',JSON.stringify({estimatedTokens,limit,dropped}));
- return {request,dropped,estimatedTokens};
+ return {request,dropped,estimatedTokens,facts:current};
+}
+
+// 2-6b, pinned orders only, after the ladder above and the trait lines: every fact stays, but its rows shrink.
+// 1) the saju/partner prevention candidates keep the better half by rank, down to the top three, with the guides they point at;
+// 2) last resort, the longest array left in any fact keeps its first half (at least one row), until the request fits.
+// The question, the system prompt, the domain rules and every fact ID are never touched.
+const PREVENTION_MIN_CANDIDATES=3;
+type Packet={candidates?:{rank?:number;guide?:string}[];guides?:Record<string,unknown>}&Record<string,unknown>;
+function halveCandidates(packet:unknown):unknown{
+ const p=packet as Packet;
+ if(!p||typeof p!=='object'||!Array.isArray(p.candidates)||p.candidates.length<=PREVENTION_MIN_CANDIDATES||!p.candidates.every(c=>Number.isFinite(c?.rank)))return packet;
+ const keep=Math.max(PREVENTION_MIN_CANDIDATES,Math.ceil(p.candidates.length/2));
+ const cut=p.candidates.map(c=>c.rank!).sort((a,b)=>a-b)[keep-1],candidates=p.candidates.filter(c=>c.rank!<=cut);
+ if(!candidates.length||candidates.length===p.candidates.length)return packet;
+ const used=new Set(candidates.map(c=>c.guide));
+ return {...p,candidates,...(p.guides&&typeof p.guides==='object'?{guides:Object.fromEntries(Object.entries(p.guides).filter(([id])=>used.has(id)))}:{})};
+}
+function halvePrevention(value:unknown):unknown{
+ if(!value||typeof value!=='object'||Array.isArray(value))return value;
+ const v=value as Record<string,unknown>,out={...v};
+ for(const key of ['saju','partner'])if(v[key])out[key]=halveCandidates(v[key]);
+ return ['saju','partner'].some(key=>out[key]!==v[key])?out:value;
+}
+/** The path of the longest array (2+ rows) inside a value, by serialized length. */
+function longestArray(value:unknown,path:(string|number)[]=[]):{path:(string|number)[];size:number}|null{
+ if(!value||typeof value!=='object')return null;
+ let best:{path:(string|number)[];size:number}|null=Array.isArray(value)&&value.length>1?{path,size:JSON.stringify(value).length}:null;
+ for(const [key,item] of Array.isArray(value)?value.entries():Object.entries(value)){
+  const found=longestArray(item,[...path,key]);
+  if(found&&(!best||found.size>best.size))best=found;
+ }
+ return best;
+}
+function halveAt(value:unknown,path:(string|number)[]):unknown{
+ if(!path.length)return Array.isArray(value)?value.slice(0,Math.ceil(value.length/2)):value;
+ const [head,...rest]=path;
+ if(Array.isArray(value))return value.map((item,i)=>i===head?halveAt(item,rest):item);
+ const v=value as Record<string,unknown>;
+ return {...v,[head]:halveAt(v[head as string],rest)};
+}
+export function compactChapterEvidence<T extends Sized>(fitted:Fitted<T>,build:(facts:DomainContext)=>T,billedLimit=BILLED_INPUT_TOKEN_TARGET):Fitted<T>{
+ let current=fitted.facts,request=fitted.request;
+ const dropped=[...fitted.dropped];
+ const over=()=>estimateBilledRequestTokens(request)>billedLimit;
+ const note=(id:string)=>{if(!dropped.includes(id))dropped.push(id);};
+ while(over()){
+  let changed=false;
+  const next=current.facts.map(f=>{
+   if(f.label!=='preventionEvidence')return f;
+   const value=halvePrevention(f.value);
+   if(value===f.value)return f;
+   changed=true;note(`${f.id}#preventionRank`);
+   return {...f,value} as typeof f;
+  });
+  if(!changed)break;
+  current={...current,facts:next};request=build(current);
+ }
+ while(over()){
+  let best:{index:number;path:(string|number)[];size:number}|null=null;
+  current.facts.forEach((f,index)=>{const found=longestArray(f.value);if(found&&(!best||found.size>best.size))best={index,...found};});
+  if(!best)break;
+  const {index,path}=best as {index:number;path:(string|number)[]};
+  note(`${current.facts[index].id}#rows`);
+  current={...current,facts:current.facts.map((f,i)=>i===index?{...f,value:halveAt(f.value,path)} as typeof f:f)};
+  request=build(current);
+ }
+ const billedTokens=estimateBilledRequestTokens(request);
+ if(dropped.length>fitted.dropped.length||billedTokens>billedLimit)
+  console.warn('yeongnyangi_chapter_input_billed',JSON.stringify({billedTokens,billedLimit,dropped}));
+ return {request,dropped,estimatedTokens:estimateRequestTokens(request),facts:current};
 }
