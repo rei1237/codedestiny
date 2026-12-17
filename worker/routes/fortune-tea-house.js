@@ -4667,17 +4667,18 @@ async function generateFortuneTeaGroup(env, { request, fallback, group, consulta
   if (!(timeoutMs > 0)) return fail("BUDGET_EXHAUSTED");
 
   try {
-    const tarotPack = traitPackOf(traitPack);
+    const tarotPack = traitPack ? traitPackOf(traitPack) : null;
     const promptWith = (traitLines = null) => buildUserPrompt(request, fallback, attempt, qualityHint, group, { shinsalFacts: shinsalFacts === true, remedyCases, familyReading: isChartReadingVoice(answerVoice), traitLines, tarotBalance: tarotPack?.balance });
-    let userPrompt = settleTarotPrompt(tarotPack, promptWith(), TEA_TAROT_SETTLEMENTS);
-    const systemPrompt = appendAnswerVoice(settleTarotPrompt(tarotPack, buildSystemPrompt(consultationMode), TEA_TAROT_SETTLEMENTS), answerVoice, { service:"fortune-tea-house", domains:[consultationMode], question:request.question, owner:"yeoniReading.intro (brief); yeoniReading.main (detail); actionPrescription (actions)", master: "yeoni" });
+    const settle = (text) => (tarotPack ? settleTarotPrompt(tarotPack, text, TEA_TAROT_SETTLEMENTS) : text);
+    let userPrompt = settle(promptWith());
+    const systemPrompt = appendAnswerVoice(settle(buildSystemPrompt(consultationMode)), answerVoice, { service:"fortune-tea-house", domains:[consultationMode], question:request.question, owner:"yeoniReading.intro (brief); yeoniReading.main (detail); actionPrescription (actions)", master: "yeoni" });
     const responseSchema = fortuneTeaGroupResponseSchema(group);
     const fits = (text) => workersAiInputTokenUpperBound([{ role: "system", content: systemPrompt + JSON.stringify(responseSchema) }, { role: "user", content: text }]) <= FORTUNE_TEA_SHINSAL_PROMPT_BUDGET;
     if (tarotPack) {
       // 태도 줄도 상한을 넘기지 않는다. 자세한 줄이 넘치면 카드와 태도의 이름만 싣는다.
-      const lines = tarotTraitPrompt(tarotPack, group.key).trim().split("\n"), withLines = (rows) => settleTarotPrompt(tarotPack, promptWith(rows), TEA_TAROT_SETTLEMENTS);
-      const full = withLines(lines);
-      userPrompt = !fits(userPrompt) || fits(full) ? full : withLines(lines.filter((line) => !line.startsWith("  · ")));
+      const withLines = (brief) => settle(promptWith(tarotTraitPrompt(tarotPack, group.key, brief).trim().split("\n")));
+      const full = withLines(false);
+      userPrompt = !fits(userPrompt) || fits(full) ? full : withLines(true);
     }
     if (traitPacks && traitPackOf(traitPacks.self)) {
       // 성향 줄은 예비 모델 상한 안에서 가장 자세한 것을 싣는다: 0 전부, 1 짧은 사본, 2 대표 성향의 이름만.

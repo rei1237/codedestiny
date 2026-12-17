@@ -1,6 +1,7 @@
 /** @jest-environment node */
 // 타로 상담의 "지금의 태도" 묶음(2026-12-17, docs/context/trait-first.md). 묶음이 없는 상담은 지시문·수치·글이 고치기 전과 글자까지 같다.
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { jest } from '@jest/globals';
 import { appendLifeEditorial } from '../../worker/lib/consultation-life-editorial.js';
 import { mindscanCardSignal, mindscanSignals } from '../../lib/tarot/mindscan-signals.mjs';
@@ -130,6 +131,14 @@ describe('찻집 타로: 묶음이 없는 상담', () => {
 });
 
 const on = engineId => engineRolloutEnv({ TRAIT_PROFILE_V2: engineId });
+test('바꿔 쓰는 지시의 원문이 소스에 그대로 있다', () => {
+  const read = file => readFileSync(file, 'utf8').replace(/\r\n/gu, '\n'), pairs = (text, name) => [...text.split(`const ${name} = [`)[1].split('\n];')[0].matchAll(/^ {2}\[(['"])(.+?)\1, /gmu)].map(([, , from]) => from);
+  const shared = pairs(read('worker/lib/tarot-trait-reading.js'), 'SETTLEMENTS'), tea = read('worker/routes/fortune-tea-house.js'), own = pairs(tea, 'TEA_TAROT_SETTLEMENTS');
+  const sources = ['lib/tarot/paid-reading-contract.mjs', 'lib/tarot/topic-lock.mjs', 'lib/tarot/oracle-consultation.mjs'].map(read).join('\n');
+  expect([shared.length, own.length]).toEqual([3, 7]);
+  for (const from of shared) expect(sources).toContain(from);
+  for (const from of own) expect(tea.split(from).length).toBeGreaterThan(2);
+});
 describe('찻집 타로: 새 상담', () => {
   test('맨 먼저 읽는 글이 사람을 알아보고, 카드는 자리의 뜻으로, 치우침은 보정한 값만 싣는다', async () => {
     const at = await teaStart('five'), meta = at.tea.teaTarotTraitMeta(on('tea-house-tarot'), at.request, at.fallback, at.groups, 'ko');
@@ -250,6 +259,16 @@ describe('오라클: 새 상담', () => {
     expect(rendered.consultation.coreQuestion.startsWith('카드가 지금의 모습부터 보여 줘요.')).toBe(true);
     expect(rendered.sections[0].body).toBe(rendered.consultation.coreQuestion);
     expect(rendered.consultation.positionReadings[1].positionAdvice).toBe(state.parts['card.1.0'].split('\n\n').at(-1));
+  });
+  test('카드가 가장 많은 배열은 태도를 짧게 실어 호출 길이가 예전과 거의 같다', async () => {
+    const base = products['tarot-oracle'].body, longest = async (env, count) => {
+      calls = [];
+      const { prompts } = await run('tarot-oracle', env, { ...base, cards: TAROT_CARDS.slice(30, 30 + count).map((card, i) => ({ index: i + 1, positionLabel: `${i + 1}번째 흐름`, orientation: i % 2 ? 'upright' : 'reversed', cardId: card.code })) });
+      return Math.max(...prompts.map(prompt => prompt.length));
+    };
+    const sizes = [await longest(engineRolloutEnv({ TRAIT_PROFILE_V2: '' }), 3), await longest(on('tarot-oracle'), 3), await longest(engineRolloutEnv({ TRAIT_PROFILE_V2: '' }), 14), await longest(on('tarot-oracle'), 14)];
+    if (process.env.SHOW_TAROT) console.log(sizes);
+    expect(sizes[3] - sizes[2]).toBeLessThan(1_000);
   });
   test('자리 이름이 상대뿐이면 손님의 태도를 지어내지 않고 예전 방식으로 시작한다', async () => {
     const body = { ...products['tarot-oracle'].body, cards: [{ ...products['tarot-oracle'].body.cards[0], positionLabel: '상대의 속마음' }] };

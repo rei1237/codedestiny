@@ -109,10 +109,12 @@ export function buildTarotPack(env, id, { locale = 'ko', cards = [], chapters = 
 }
 /** 묶음이 있는 상담에 함께 저장하는 값. 없으면 빈 객체라 기록의 글자가 그대로다. */
 export const tarotPackPin = (pack) => (pack ? { answerVoice: TRAIT_PACK_VOICE, traitPack: pack } : {});
-/** 부분 하나의 지시문에 붙일 글. 묶음이 없으면 ''. */
-export function tarotTraitPrompt(pack, id) {
+/** 부분 하나의 지시문에 붙일 글. 묶음이 없으면 ''. brief 는 입력이 긴 호출용으로, 사람을 알아보는 첫 글이 아니면 카드와 태도의 이름·자리 지시만 남긴다. */
+export function tarotTraitPrompt(pack, id, brief = false) {
   const saved = traitPackOf(pack);
-  return saved ? `\n${(saved.rows[id]?.lines || [`${saved.told} 태도 소개 없이 바로 이 부분의 판단을 말한다.`, saved.balance]).join('\n')}` : '';
+  if (!saved) return '';
+  const lines = saved.rows[id]?.lines || [`${saved.told} 태도 소개 없이 바로 이 부분의 판단을 말한다.`, saved.balance];
+  return `\n${(brief && id !== saved.opening ? lines.filter((line) => !line.startsWith('  · ') && line !== HOW && line !== saved.balance) : lines).join('\n')}`;
 }
 
 // 알아봐 주기와 부딪히는 공용 지시. 묶음이 있는 새 상담의 지시문에서만 바꾼다(원문은 lib/tarot/paid-reading-contract.mjs, topic-lock.mjs).
