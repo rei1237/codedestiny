@@ -6,7 +6,7 @@ import { runWithAiLocale, storedAiLocale } from '../lib/ai-locale-context.js';
 import { sajuTemperamentPromptLines } from '../lib/saju-temperament.js';
 import { selectNatalMansionRule } from '../lib/natal-mansion.js';
 import { TRAIT_FIRST_META_V2, sajuTraitFirstLines, selectTraitFirst, traitFirstShadowCheck } from '../lib/trait-profile/index.js';
-import { TRAIT_PACK_VOICE, buildTraitPack, missingTraitText, traitPackLines, traitPackOf, traitPackOn } from '../lib/consultation-trait-pack.js';
+import { TRAIT_PACK_VOICE, buildTraitPack, followUpTraitLines, missingTraitText, traitPackLines, traitPackOf, traitPackOn } from '../lib/consultation-trait-pack.js';
 import { collectTraitProfiles } from '../lib/consultation-trait-source.js';
 import { sajuAuthorityOn } from '../lib/saju-authority-consumer.js';
 import { selectShinsalFacts, shinsalFactsPinned } from '../lib/engine-rollout.js';
@@ -1118,8 +1118,27 @@ export async function buildAdminLabPrompt(body = {}, options = {}) {
 }
 
 function buildSystemPrompt(mode = "initial", answerVoice = null, planVersion = 1) {
-  return appendAnswerVoice(buildBaseSystemPrompt(mode, planVersion), answerVoice, { master: "neutral" });
+  const base = buildBaseSystemPrompt(mode, planVersion);
+  // 성향 묶음으로 시작한 상담의 후속 질문만 v6 순서로 연다(2026-12-17 2-5b). 다른 상담은 한 글자도 바뀌지 않는다.
+  const opened = mode === "follow_up" && answerVoice === TRAIT_PACK_VOICE ? base.replace(KARMA_FOLLOW_UP_DIRECT, KARMA_FOLLOW_UP_RECOGNITION) : base;
+  return appendAnswerVoice(opened, answerVoice, { master: "neutral" });
 }
+
+const KARMA_FOLLOW_UP_DIRECT = "첫 문장부터 사용자의 새 질문에 직접 답합니다.";
+const KARMA_FOLLOW_UP_RECOGNITION = "첫 한두 문장은 처음 상담에서 알아본 대표 성향이 이 새 질문의 장면에서 어떻게 움직이는지 짚고, 바로 이어 새 질문에 답합니다. 처음 상담의 공감을 다시 쓰지 않습니다.";
+
+/**
+ * 후속 질문 한 번의 지시문과 말투(2026-12-17 2-5b). 처음 상담이 성향 묶음(answer-voice-v6)으로 시작했으면 v6 로 답하고 대표 성향을 다시 알려 준다.
+ * 묶음이 없는 상담은 예전과 같다(말투는 그때의 스위치 값).
+ */
+function karmaFollowUpCall(consultation, question) {
+  const prompt = buildFollowUpPrompt(consultation, question), pack = traitPackOf(consultation?.llmMeta?.traitPack);
+  return pack ? { prompt: [prompt, "", ...followUpTraitLines(pack)].join("\n"), options: { answerVoice: TRAIT_PACK_VOICE } } : { prompt, options: {} };
+}
+const generateKarmaFollowUp = (env, consultation, question) => {
+  const call = karmaFollowUpCall(consultation, question);
+  return generateConsultationText(env, call.prompt, { mode: 'follow_up', minLength: 90, maxOutputTokens: 9200, ...call.options });
+};
 
 function buildBaseSystemPrompt(mode = "initial", planVersion = 1) {
   const v2 = mode !== "follow_up" && Number(planVersion) === KARMA_CHAPTER_PLAN_VERSION;
@@ -3358,7 +3377,7 @@ async function handleMessage(request, env) {
   if (!consultation) return invalidInput("상담 세션을 찾을 수 없습니다.", 404);
   if (!(await authorizedKarmaRecord(request, consultation))) return notFound();
 
-  return await deliverExpertFollowUp({ request, env, auth, consultation, message, featureKey: FEATURE_KEY, model: KarmaDestinyAiConsultation, generate: (original, question) => generateConsultationText(env, buildFollowUpPrompt(original, question), { mode: 'follow_up', minLength: 90, maxOutputTokens: 9200 }), render: publicSession, ...(nativeTossContext(request) ? { verifyAccess: () => nativeTossContext(request).assertStored(consultation) } : {}) });
+  return await deliverExpertFollowUp({ request, env, auth, consultation, message, featureKey: FEATURE_KEY, model: KarmaDestinyAiConsultation, generate: (original, question) => generateKarmaFollowUp(env, original, question), render: publicSession, ...(nativeTossContext(request) ? { verifyAccess: () => nativeTossContext(request).assertStored(consultation) } : {}) });
 }
 
 // 2026-11-20 R10 다시 시도 우선(사용자 결정 "7일간 차감 보류"). 웹 결제 건의 생성 실패는 환불 대신 생성 + 7일 동안
@@ -3598,6 +3617,7 @@ export async function prepareNativeKarmaCalculation(env, auth, body) {
 }
 
 export const __karmaDestinyAiTestUtils = {
+  karmaFollowUpCall,
   FEATURE_KEY,
   SERVICE_KEY,
   normalizeConsultationInput,
@@ -3656,7 +3676,7 @@ export async function recoverUnstartedNativeConsultations(env,options) {
 }
 
 export function serverExpertFollowUpAdapter(env) {
-  const { featureKey, reportType, produce, render } = expertFollowUpNarrativeAdapter({ featureKey: FEATURE_KEY, generate: (original, question) => generateConsultationText(env, buildFollowUpPrompt(original, question), { mode: 'follow_up', minLength: 90, maxOutputTokens: 9200 }) });
+  const { featureKey, reportType, produce, render } = expertFollowUpNarrativeAdapter({ featureKey: FEATURE_KEY, generate: (original, question) => generateKarmaFollowUp(env, original, question) });
   const verifyRecovery = async execution => {
     const id = clean(execution?.metadata?.paidNarrative?.input?.id, 120);
     const userId = clean(execution?.userId);

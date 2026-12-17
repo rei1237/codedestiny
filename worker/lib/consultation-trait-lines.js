@@ -42,6 +42,17 @@ export function traitPairLines({ self, partner }, id, { level = 0, then, later =
   return [...own, ...(partner.rows[id] ? traitPackLines(partner, id, { level, whose: '상대' }) : []),
     ...(id === self.opening ? [`- 상대의 대표 성향(${later}에서 자세히 말하므로 여기서는 한 문장만 짚는다): ${partner.head.replace(/^- /u, '')}`] : [])];
 }
+/**
+ * 후속 질문(처음 상담 뒤의 짧은 답)에 싣는 성향 줄(2026-12-17 2-5b). 처음 상담에서 알아본 대표 성향만 다시 알려 주고 되풀이를 막는다.
+ * 묶음이 없으면 [] 이고, 그 상담의 후속 질문은 예전 지시문 그대로다.
+ */
+export function followUpTraitLines(pack) {
+  const saved = traitPackOf(pack);
+  if (!saved || saved.subject === 'partner') return [];
+  return [isDrawPack(saved) ? '[카드가 비추는 지금의 태도 — 처음 상담에서 이미 알아본 것]' : '[타고난 성향 — 처음 상담에서 이미 알아본 것]',
+    `- 대표 ${isDrawPack(saved) ? '태도' : '성향'}: ${String(saved.head || saved.lead).replace(/^- /u, '')}`,
+    '- 쓰는 법: 처음 상담의 공감과 여섯 걸음을 되풀이하지 않는다. 첫 한두 문장에서 이 성향이 이번 질문의 장면에서 어떻게 움직이는지 현재형으로 짚고 바로 답한다. 여기에 없는 성격, 지나간 사건·가족사, 다른 사람의 속마음은 지어내지 않는다.'];
+}
 const isDrawPack = (pack) => pack.systems.every((system) => system === 'tarot');
 
 const letters = (text) => String(text || '').replace(/[^\p{L}\p{N}]/gu, '');
