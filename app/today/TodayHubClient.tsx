@@ -1,5 +1,6 @@
 "use client";
 import SavedBirthProfilePicker from "@/app/components/SavedBirthProfilePicker";
+import MoonOrnament from "@/app/components/MoonOrnament";
 
 // 오늘의 운세 전용 화면 — /today 의 실기능부.
 //
@@ -1482,8 +1483,9 @@ export default function TodayHubClient({ children, dailyTarotCards, weeklyConten
         {/* 결제 안내는 가치 다음에 온다(DESIGN.md §5 Button Tiers) — 무료 설명을 먼저 보여 준다. */}
         {accessError && <p role="alert">{accessError}</p>}
         {!accessGranted && <section className="mt-8 rounded-3xl border border-rose-200/30 bg-rose-200/10 p-6 text-center">
-          <h2 className="text-xl font-black text-rose-50">{period==='tomorrow'?'내일':period==='weekly'?'이번 주':'오늘'}, 어떤 흐름이 궁금하세요?</h2>
-          <p className="mt-3 break-keep text-sm leading-7 text-slate-200">사주 일진·숙요 27수·베다 판창가·수비학에서 오늘의 핵심 신호를 한 번에 확인합니다.</p>
+          <div className="text-amber-200"><MoonOrnament /></div>
+          <h2 className="break-keep text-xl font-black text-rose-50">{period==='tomorrow'?'내일':period==='weekly'?'이번 주':'오늘'}, 어떤 흐름이 궁금하세요?</h2>
+          <p className="mt-3 break-keep text-sm leading-7 text-slate-200">사주·숙요점·베다점·수비학으로 {period==='tomorrow'?'내일':period==='weekly'?'이번 주':'오늘'}의 흐름을 살펴보세요.</p>
           <button type="button" onClick={() => void unlockToday()} data-cd-reading-action="primary" disabled={isPaying} className="mt-5 min-h-12 rounded-full bg-rose-200 px-6 font-black text-rose-950 hover:bg-rose-100 disabled:opacity-60">
             {isPaying ? (free ? freeCopy.checking : "이용권 확인 중") : free ? freeCopy.start : [copy.heroTitle, label].filter(Boolean).join(" · ")}
           </button>

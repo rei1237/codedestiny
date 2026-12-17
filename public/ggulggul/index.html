@@ -1011,7 +1011,7 @@ html:not(.cd-mobile-runtime) .cd-home-guide { content-visibility: auto; contain-
 <meta property="og:description" content="꿀꿀 운세에서 사주·자미두수·숙요점·베다점·타로·점성술을 만나보세요. 꽃돼지 연이, 네오, 영냥이와 고민에 맞는 운세와 상담을 골라보세요.">
 <meta property="og:url" content="https://code-destiny.com/ggulggul/">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:image" content="https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-26ae09e77204">
+<meta property="og:image" content="https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-d34671211b66">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="꿀꿀운세 HONEY FORTUNE — 꽃돼지 연이 카메오와 서비스 소개가 담긴 CODE DESTINY 명함 카드">
@@ -1020,7 +1020,7 @@ html:not(.cd-mobile-runtime) .cd-home-guide { content-visibility: auto; contain-
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="꽃돼지 연이 운세 | 사주·타로 시작하기 – 꿀꿀 운세">
 <meta name="twitter:description" content="꿀꿀 운세에서 사주·자미두수·숙요점·베다점·타로·점성술을 만나보세요. 꽃돼지 연이, 네오, 영냥이와 고민에 맞는 운세와 상담을 골라보세요.">
-<meta name="twitter:image" content="https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-26ae09e77204">
+<meta name="twitter:image" content="https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-d34671211b66">
 <meta name="twitter:image:alt" content="꿀꿀운세 HONEY FORTUNE — 꽃돼지 연이 카메오와 서비스 소개가 담긴 CODE DESTINY 명함 카드">
 <script type="application/ld+json">
 {
@@ -1185,7 +1185,7 @@ html:not(.cd-mobile-runtime) .cd-home-guide { content-visibility: auto; contain-
     {
       "@type": "ImageObject",
       "@id": "https://code-destiny.com/#primaryimage",
-      "url": "https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-26ae09e77204",
+      "url": "https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-d34671211b66",
       "width": 1200,
       "height": 630
     },
@@ -5615,7 +5615,38 @@ html.neo-mode .cd-af__status,body.neo-mode .cd-af__status{--cd-af-bg:#171126}
 .cd-af__reset,.cd-af__empty-reset,.cd-af__browse{min-height:44px;padding:0 14px;border:1px solid var(--cd-af-line);border-radius:12px;background:transparent;color:var(--cd-af-ink);font:inherit;font-size:.9rem;font-weight:800;cursor:pointer}
 .cd-af__browse{justify-self:center}
 .cd-af__results{min-width:0}
-.cd-af__empty{display:grid;justify-items:center;gap:8px;padding:32px 16px;border:1px dashed var(--cd-af-line);border-radius:16px;text-align:center}
+.cd-af__empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 24px 12px;
+  border-block: 1px solid var(--gk-line);
+  background: radial-gradient(ellipse 78px 60px at 50% 32px, rgba(211,170,100,.16), transparent);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.cd-af__empty::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  box-shadow: inset 6px -4px #bc9352;
+  transform: rotate(-16deg);
+}
+.cd-af__empty-suggestions, .cd-af__empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
+.cd-af__empty button {
+  min-height: 44px;
+  padding: 8px 12px;
+  background: transparent;
+  border: 1px solid var(--gk-line-strong);
+  border-radius: 12px;
+  color: var(--gk-ink-body);
+  cursor: pointer;
+  font: 600 .9rem/1.45 var(--font-body);
+}
+.cd-af__empty-suggestions button { background: var(--gk-accent-tint); color: var(--gk-ink-accent); }
+.cd-af__empty button:focus-visible { outline: 2px solid var(--gk-ink-accent); outline-offset: 2px; }
 .cd-af__empty p{margin:0;color:var(--cd-af-muted);font-size:.9rem;line-height:1.5}
 .cd-af__empty .cd-af__empty-title{color:var(--cd-af-ink);font-size:1.05rem;font-weight:800}
 /* Approved illustrated home. Scene art stays separate from readable controls. */
@@ -6706,6 +6737,19 @@ html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode) #cdHomeFunnel
 #cdAllFortunesRoot .cd-af__status:has(.cd-af__reset[hidden]) .cd-af__summary { line-height: 44px; }
 /* 결과 칸은 최소 높이를 잡아 짧은 카테고리로 바꿀 때 스크롤 위치가 잘려 화면이 튀지 않게 한다. */
 #cdAllFortunesRoot .gk-af__results { min-height: min(70svh, 720px); }
+/* The reset in the empty panel also clears filters. Keep a single target. */
+#cdAllFortunesRoot:has(.cd-af__empty-reset) .cd-af__status .cd-af__reset { display: none; }
+/* Make space for the first match while the Android keyboard is up.
+   Keep the active filters intact and show them again when the viewport grows. */
+@media (max-height: 540px) and (max-width: 640px) {
+  #cdAllFortunesRoot:has(.cd-af__input:focus, .gk-af__results :active) {
+    row-gap: 4px;
+  }
+  #cdAllFortunesRoot:has(.cd-af__input:focus, .gk-af__results :active)
+    :is(.gk-af__cats, .gk-af__bar, .gk-af__concerns) { display: none; }
+  #cdAllFortunesRoot .cd-af__empty { padding: 8px 0; gap: 4px; }
+  #cdAllFortunesRoot .cd-af__empty::before { display: none; }
+}
 #cdAllFortunesRoot .gk-af__grid { align-items: stretch; }
 #cdAllFortunesRoot .gk-af-card { content-visibility: auto; contain-intrinsic-size: auto 300px; }
 #cdAllFortunesRoot .gk-card__media > img { height: 100%; }
@@ -6785,7 +6829,7 @@ html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode) #cdHomeFunnel
   #cdHomeFunnel .yh-home .yh-entry-scene .yh-character { grid-area: art; position: relative; width: 100%; align-self: start; }
   #cdHomeFunnel .yh-home .yh-entry-scene .yh-portrait-stage { height: clamp(172px, 48vw, 212px); }
   #cdHomeFunnel .yh-home .yh-entry-scene .yh-character-caption { position: absolute; right: 0; bottom: 4px; max-width: min(58%, 16em); font-size: 13px; text-wrap: balance; }
-  #cdHomeFunnel .yh-home .yh-entry-scene .yh-moon-rule { grid-area: rule; justify-self: center; width: 104px; margin: 8px 0 4px; font-size: 16px; }
+  #cdHomeFunnel .yh-home .yh-entry-scene .yh-moon-rule { grid-area: rule; justify-self: center; width: 140px; margin: 4px 0 0; }
   #cdHomeFunnel .yh-home .yh-entry-scene .yh-moon-rule::before { content: ""; height: 1px; flex: 1; background: currentColor; }
   #cdHomeFunnel .yh-home .yh-entry-scene .yh-greeting h1 { grid-area: title; margin: 0; font-size: clamp(28px, 8vw, 34px); line-height: 1.24; letter-spacing: -0.01em; }
   #cdHomeFunnel .yh-home .yh-entry-scene .yh-greeting > p { grid-area: note; max-width: 21em; margin: 10px auto 0; font-size: 15px; line-height: 1.6; }
@@ -7046,6 +7090,21 @@ html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode) #cdHomeFunnel
   #cdHomeFunnel #cdhCookieSlot #cdCookieConsent .cd-cookie-consent__title { font-size: 16px !important; }
   #cdHomeFunnel #cdhCookieSlot #cdCookieConsent .cd-cookie-consent__btn { padding: 0 10px !important; }
 }
+
+/* Keep later sections discoverable and let the browser skip their artwork
+   until the reader approaches it. Remember measured heights on return. */
+#cdHomeFunnel .cdh-consult-choice {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 1540px;
+}
+#cdHomeFunnel > .cd-pop5,
+#cdHomeFunnel #homeServices > .gk-home-cat {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 460px;
+}
+@media (min-width: 1101px) {
+  #cdHomeFunnel .cdh-consult-choice { contain-intrinsic-block-size: auto 860px; }
+}
 </style>
 <link rel="stylesheet" href="/styles/yehwa-home.css?v=build-dd057ae68c4b">
 <link rel="stylesheet" href="/styles/home-featured-actions.css?v=build-cf6c4213ea5e">
@@ -7083,7 +7142,9 @@ html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode) #cdHomeFunnel
 <script defer src="/js/core/astro/transits.js?v=build-196d96085efb"></script>
 <script defer src="/js/core/astro/transit-reading.js?v=build-60879c33988d"></script>
 <link rel="stylesheet" href="/styles/payment-moonlight.css?v=build-6b077ba86611">
-</head>
+<style id="cd-home-font-faces">@font-face{font-family:CodeDestinyRounded;font-style:normal;font-weight:400;font-display:swap;src:url(/assets/fonts/home/ggulggul-rounded-94d5f9d363d6.woff2) format('woff2');unicode-range:U+20-5F,U+61-7E,U+AC00,U+ACB0,U+ACBD,U+ACE0,U+ACE8,U+AD81,U+AD8C,U+AE08,U+AE30,U+AE4C,U+AFC0,U+B0B4,U+B0E5,U+B124,U+B144,U+B294,U+B298,U+B2E4,U+B2E8,U+B2EC,U+B2F4,U+B300,U+B3C4,U+B458,U+B4DC,U+B5A4,U+B77C,U+B7EC,U+B7FC,U+B85C,U+B97C,U+B9CE,U+B9DE,U+BA85,U+BAA8,U+BB34,U+BB38,U+BBFC,U+BCF4,U+BCFC,U+BE44,U+BE5B,U+C0C1,U+C0DD,U+C11C,U+C138,U+C2E0,U+C544,U+C548,U+C54A,U+C558,U+C560,U+C57C,U+C5B4,U+C5D0,U+C5EC,U+C5F0,U+C5F4,U+C601,U+C624,U+C640,U+C694,U+C6A9,U+C6B4,U+C6D4,U+C6F9,U+C735,U+C73C,U+C740,U+C744,U+C758,U+C774,U+C778,U+C791,U+C7AC,U+C804,U+C815,U+C870,U+C9C0,U+C9C8,U+C9D1,U+CC3B,U+CC3E,U+CC45,U+CC98,U+CD08-CD09,U+CE20,U+CF58,U+CFE0,U+D0A4,U+D150,U+D230,U+D2B8,U+D45C,U+D558,U+D55C,U+D569,U+D589,U+D654,U+D751}
+@font-face{font-family:CodeDestinyBody;font-style:normal;font-weight:45 920;font-display:swap;src:url(/assets/fonts/home/ggulggul-body-fcbd0368afe0.woff2) format('woff2');unicode-range:U+20-7E,U+A9,U+B7,U+C0,U+D7,U+2014,U+2018-2019,U+203A,U+2190,U+2192,U+2197,U+2665,U+AC00-AC01,U+AC04,U+AC08,U+AC10,U+AC15,U+AC19,U+AC1C-AC1D,U+AC31,U+AC70,U+AC74,U+AC78,U+AC80,U+AC83,U+AC8C,U+ACA0,U+ACA8-ACA9,U+ACAC,U+ACB0,U+ACB9,U+ACBC-ACBD,U+ACC4,U+ACE0,U+ACE8,U+ACF5,U+ACFC,U+AD00,U+AD11,U+AD50,U+AD6C-AD6D,U+AD73,U+AD81,U+AD8C,U+ADC0,U+ADDC,U+ADE0,U+ADF8-ADF9,U+ADFC,U+AE00,U+AE08-AE09,U+AE30,U+AE34,U+AE38,U+AE4A,U+AE4C,U+AE50,U+AEBC,U+AED8,U+AF43,U+AFB8,U+AFC0,U+AFC8,U+B00C,U+B04C,U+B098,U+B09C,U+B0A0,U+B0A8-B0A9,U+B0AE,U+B0B4,U+B0B8,U+B0E5,U+B108,U+B113,U+B118,U+B123-B124,U+B144,U+B178,U+B193,U+B1CC,U+B204,U+B208,U+B20C,U+B220,U+B274,U+B290,U+B294,U+B298,U+B2A5,U+B2C8,U+B2D8,U+B2E4-B2E5,U+B2E8,U+B2EB-B2EC,U+B2EE,U+B2F4-B2F5,U+B2F9,U+B300,U+B354,U+B358,U+B36E,U+B370,U+B3C4-B3C5,U+B3C8,U+B3CC,U+B3D9,U+B3FC,U+B418,U+B41C,U+B420,U+B429,U+B450,U+B458,U+B46C,U+B4A4,U+B4DC,U+B4E0,U+B4E3-B4E4,U+B4EC-B4ED,U+B4F1,U+B514,U+B529,U+B530,U+B54C,U+B5A4,U+B5A8,U+B5BB-B5BC,U+B610-B611,U+B6F0,U+B73B,U+B760,U+B77C-B77D,U+B780,U+B78C-B78D,U+B791,U+B798,U+B79C,U+B7B5,U+B7EC-B7ED,U+B7F0,U+B7FC-B7FD,U+B808-B809,U+B824-B825,U+B828,U+B85C-B85D,U+B860,U+B86C,U+B8B0,U+B8CC,U+B8E8,U+B8EC,U+B958,U+B960,U+B974,U+B978,U+B97C,U+B984-B985,U+B9AC-B9AD,U+B9B0,U+B9B4,U+B9BC-B9BD,U+B9C1,U+B9C8-B9C9,U+B9CC,U+B9CE,U+B9D0,U+B9DD-B9DE,U+B9E4,U+B9E8,U+BA38,U+BA3C,U+BA40,U+BA48,U+BA54,U+BA70,U+BA74,U+BA85,U+BAA8-BAA9,U+BAB0,U+BAB8,U+BABB,U+BABD,U+BB34,U+BB38,U+BB3B-BB3C,U+BB58,U+BBAC,U+BBC0,U+BBF8-BBF9,U+BBFC,U+BC00,U+BC0C-BC0D,U+BC0F,U+BC14-BC16,U+BC18,U+BC1B-BC1C,U+BC24,U+BC29,U+BC30-BC31,U+BC84,U+BC88,U+BC8C,U+BC94-BC95,U+BCA0,U+BCA4,U+BCA8,U+BCC0,U+BCC4,U+BCD1,U+BCF4-BCF5,U+BCF8,U+BCFC,U+BD09,U+BD10,U+BD80-BD81,U+BD84,U+BD88-BD89,U+BD95,U+BD99,U+BDF0,U+BE0C,U+BE14,U+BE44,U+BE4C,U+BE5B,U+BE60,U+BFCC,U+C0AC-C0AD,U+C0B0,U+C0B4,U+C0B6,U+C0C1,U+C0C8-C0C9,U+C0DD,U+C0E4,U+C11C-C11D,U+C120,U+C124,U+C12F,U+C131,U+C138,U+C13C,U+C158,U+C15C,U+C18C-C18D,U+C190,U+C1A1,U+C1E0,U+C1FC,U+C218-C219,U+C21C,U+C220,U+C228,U+C22B,U+C26C,U+C288,U+C2A4,U+C2B5,U+C2B9,U+C2DC-C2DD,U+C2E0,U+C2E4,U+C2EC-C2ED,U+C2F6,U+C313,U+C368,U+C378,U+C37C,U+C4F0,U+C4F8,U+C528-C529,U+C544-C545,U+C548,U+C54A,U+C54C,U+C557-C558,U+C55E,U+C560,U+C57C-C57D,U+C591,U+C5B4,U+C5B8,U+C5BC,U+C5C4-C5C8,U+C5D0,U+C5D4,U+C5EC-C5ED,U+C5F0,U+C5F4,U+C601,U+C608,U+C624,U+C628,U+C62C,U+C62E,U+C634,U+C640,U+C644,U+C65C,U+C678,U+C694,U+C6A9,U+C6B0,U+C6B4,U+C6B8,U+C6C0,U+C6C3,U+C6CC,U+C6D0,U+C6D4,U+C6F9,U+C704,U+C720,U+C724,U+C735,U+C73C,U+C740,U+C744,U+C74C,U+C751,U+C758,U+C774,U+C778,U+C77C-C77D,U+C783-C785,U+C788,U+C78E,U+C790-C791,U+C794,U+C798,U+C7A0-C7A1,U+C7A5,U+C7AC,U+C800-C801,U+C804,U+C808,U+C810-C811,U+C815,U+C81C,U+C838,U+C870-C871,U+C874,U+C885,U+C88B,U+C8FC,U+C900,U+C904,U+C911,U+C988-C989,U+C98C,U+C99D,U+C9C0-C9C1,U+C9C4,U+C9C8,U+C9D1,U+C9D3,U+C9D5,U+C9DA,U+C9DC,U+CC28-CC29,U+CC38,U+CC3B,U+CC3D-CC3E,U+CC44-CC45,U+CC55,U+CC98,U+CC9C,U+CCAB,U+CCAD,U+CCB4,U+CCD0,U+CD08,U+CD1D,U+CD5C,U+CD94,U+CD98,U+CD9C,U+CDA4,U+CDA9,U+CDE8,U+CE20,U+CE35,U+CE58-CE59,U+CE5C,U+CE60,U+CE68,U+CE6D,U+CE74,U+CEE4,U+CF00,U+CF54,U+CF58,U+CFE0,U+D06C,U+D070,U+D074,U+D0A4,U+D0AC,U+D0C0-D0C1,U+D0C8,U+D0D0,U+D0D5,U+D0DC-D0DD,U+D130,U+D140,U+D14C-D14D,U+D150,U+D1A0,U+D1A4,U+D1B5,U+D22C,U+D230,U+D295,U+D2B8,U+D2C0,U+D2F0,U+D305,U+D30C,U+D310,U+D328-D329,U+D37C,U+D398-D399,U+D3B4,U+D3B8,U+D3BC,U+D3C9,U+D3EC-D3ED,U+D3F0,U+D45C,U+D480,U+D488,U+D504,U+D50C,U+D53C,U+D540,U+D544,U+D551,U+D558-D559,U+D55C,U+D560,U+D568-D569,U+D56D,U+D574-D575,U+D588-D589,U+D5A5,U+D5C8,U+D5D8,U+D5E8,U+D5EC,U+D604,U+D615,U+D638,U+D63C,U+D648,U+D64D,U+D654-D655,U+D658,U+D65C,U+D669,U+D68C,U+D69F,U+D6A8,U+D6C4,U+D734,U+D750-D751,U+D769,U+D76C,U+D770,U+D788,U+D78C,U+D798}
+</style></head>
 <body>
 <script data-marker="cd-body-theme-stamp-v20260721">/* 첫 페인트 전에 body 테마 클래스를 확정한다.
    테마 정본 규칙 상당수가 body.neo-mode / body:not(.neo-mode) 로 걸려 있는데 이 클래스는
@@ -11149,7 +11210,7 @@ root.querySelector('[data-cd-free-promo-share]').addEventListener('click',functi
         <source media="(max-width:600px)" srcset="/images/home/illustrated/yeoni-moon-garden-640.webp">
         <img src="/images/home/illustrated/yeoni-moon-garden-1280.webp" alt="" width="1280" height="853" data-lcp-candidate="1" loading="eager" fetchpriority="high">
       </picture>
-      <div class="yh-greeting"><span class="yh-moon-rule" aria-hidden="true">☾</span><h1 id="cdhTitle"><span data-cd-trans="home.yehwa.titleA">오늘은 어떤 이야기가</span> <span data-cd-trans="home.yehwa.titleB">궁금하세요?</span></h1>
+      <div class="yh-greeting"><span class="yh-moon-rule" aria-hidden="true"><svg width="34" height="24" viewBox="0 0 34 24" fill="currentColor" focusable="false"><path d="M17 2a10 10 0 1 0 10 13A9.4 9.4 0 0 1 17 2Z"/><path d="M22 2q.6 4.4 4.5 5Q22.6 7.6 22 12q-.6-4.4-4.5-5Q21.4 6.4 22 2M3 10l.8 2.2L6 13l-2.2.8L3 16l-.8-2.2L0 13l2.2-.8z"/><circle cx="31" cy="10" r="1"/></svg></span><h1 id="cdhTitle"><span data-cd-trans="home.yehwa.titleA">오늘은 어떤 이야기가</span> <span data-cd-trans="home.yehwa.titleB">궁금하세요?</span></h1>
       <p data-cd-trans="home.gk.heroLead">생일만 알려 주면 연이가 사주부터 오늘 운세까지 차근차근 풀어 줘요.</p>
       <a class="gk-cta gk-cta--block yh-hero-cta" href="/ggulggul/?action=cdOneStepFreeSajuEntry&amp;section=sajuCard" data-action="cdOneStepFreeSajuEntry" data-cd-service-id="saju"><span data-cd-trans="home.gk.heroCta">무료로 내 사주 보기</span></a>
       <a class="yh-space-swap" href="/yeongnyangi/"><span data-cd-trans="home.shelf.askYeongnyangi">질문 하나만 깊게 묻고 싶다면 영냥이에게</span> <span aria-hidden="true">→</span></a></div>
@@ -21236,7 +21297,7 @@ html:not(.neo-mode) #resultPage .pf-showcase__yeoni{display:block;width:96px;hei
      8KB 를 넘으면 외부 청크로 빠지며 data-marker 가 사라진다.
      🔴 레지스트리가 엔진보다 먼저 실행돼야 한다(defer 는 문서 순서를 지킨다). -->
 <script defer src="/js/core/service-registry.js?v=build-d4e4cf788a32" data-marker="cd-home-service-registry-v20260819"></script>
-<script defer src="/js/core/home-service-finder.js?v=build-70a1ca6165ff" data-marker="cd-home-service-finder-v20260819"></script>
+<script defer src="/js/core/home-service-finder.js?v=build-a1eda0b51e46" data-marker="cd-home-service-finder-v20260819"></script>
 <script defer src="/js/core/shell-sheet.js?v=build-da33f4e5c013"></script>
 <script defer src="/js/core/saju/reading-navigation.js"></script>
 <script defer src="/js/core/home-surface-motion.js"></script>
@@ -21374,7 +21435,7 @@ html:not(.neo-mode) #resultPage .pf-showcase__yeoni{display:block;width:96px;hei
     if (!shareUrl) return Promise.reject(new Error('share_url_missing'));
     // 지금 보고 있는 언어의 셸·미리보기 카드로 공유한다(js/share.js). 아직 안 실렸으면 서버 URL 그대로.
     if (typeof window.cdLocalizeShareUrl === 'function') shareUrl = window.cdLocalizeShareUrl(shareUrl);
-    var shareImageUrl = 'https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-26ae09e77204';
+    var shareImageUrl = 'https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-d34671211b66';
     if (typeof window.cdLocalizeShareImage === 'function') shareImageUrl = window.cdLocalizeShareImage(shareImageUrl);
     renderShareUrl(shareUrl, tr('kakaoReferral.rewardReady', '초대 링크가 준비됐어요. 친구 가입 완료 시 추천 보상이 지급됩니다.'));
     return loadKakaoSdk(payload.kakaoJavascriptKey).then(function(ok){
@@ -35458,7 +35519,7 @@ function updateBadge() {
 (function(){
   'use strict';
   var D={
-    '#destinyCardForm':{cat:'사주 · 무료 운명 카드',fallbackTitle:'🌙 나의 달빛 운명 카드',tagline:'생년월일과 출생시간을 바탕으로 사주, 오늘의 흐름, 궁합, 별자리 서비스로 이어지는 기본 프로필을 만듭니다.',feats:['이름·생년월일·출생시간 기반 기본 운명 카드 생성','출생 시간을 모르면 사주는 시주를 제외하고 해석','사주 결과와 주요 운세 서비스 바로가기 자동 연결','저장한 프로필로 무료·프리미엄 리딩을 더 빠르게 시작'],cost:'✨ 무료',ct:'free',img:'/fuctionassets/%EC%82%AC%EC%A3%BC%EB%B3%B4%EB%8A%94%20%EC%97%B0%EC%9D%B4.webp?v=build-26ae09e77204',fallbackCta:'운명 카드 만들기'},
+    '#destinyCardForm':{cat:'사주 · 무료 운명 카드',fallbackTitle:'🌙 나의 달빛 운명 카드',tagline:'생년월일과 출생시간을 바탕으로 사주, 오늘의 흐름, 궁합, 별자리 서비스로 이어지는 기본 프로필을 만듭니다.',feats:['이름·생년월일·출생시간 기반 기본 운명 카드 생성','출생 시간을 모르면 사주는 시주를 제외하고 해석','사주 결과와 주요 운세 서비스 바로가기 자동 연결','저장한 프로필로 무료·프리미엄 리딩을 더 빠르게 시작'],cost:'✨ 무료',ct:'free',img:'/fuctionassets/%EC%82%AC%EC%A3%BC%EB%B3%B4%EB%8A%94%20%EC%97%B0%EC%9D%B4.webp?v=build-d34671211b66',fallbackCta:'운명 카드 만들기'},
     gotoZiweiPremium:{cat:'프리미엄 · 자미두수 상담',fallbackTitle:'자미두수 상담',tagline:'명궁·신궁·12궁·사화·대운·세운 흐름을 바탕으로 지금의 질문에 답합니다.',feats:['입력은 무료 — 상담 생성 버튼을 누를 때 30,000원 단건 결제 또는 이용권·월정석 확인','결제 확인이 끝나면 상담문이 바로 생성','명궁·재백·관록·부부·질액궁을 질문에 맞춰 연결 해석','상담 결과를 화면에서 바로 확인하고 PDF로 저장'],cost:'30,000원 · 심층 상담',ct:'paid',img:"/images/service-introductions/ziwei-ai.webp",fallbackCta:'자미두수 상담 받기'},
     '/neo-operation-room':{cat:'프리미엄 · 팩폭 전략실',fallbackTitle:'네오의 팩폭 전략실',tagline:'사주·자미두수·베다점·점성술의 지도를 한 장의 전략처럼 펼쳐, 지금 밀리는 전선과 다시 잡아야 할 기준을 또렷하게 짚습니다.',feats:['30,000원 상담 이용권 확인','결제 완료 후 네오의 작전실로 바로 이동','사주·자미두수·베다·점성술 중 고른 점술 하나로 짚는 상담','현재 고민에 맞춘 선택 기준과 다음 행동 정리'],cost:'30,000원 · 심층 상담',ct:'paid',img:"/images/service-introductions/neo-operation-room.webp",fallbackCta:'작전실 열기'},
     openNamingPromptModal:{cat:'작명 · 심층 상담',fallbackTitle:'훈민정음 작명소',tagline:'생년월일시와 원하는 이름 조건을 바탕으로 용신·소리오행·한자 의미·수리 풀이를 종합해 사주에 맞춰 이름 후보를 짓고, 그 결과를 만든 프롬프트 원문까지 함께 드립니다.',feats:['입력과 무료 초안 추천은 무료로 열립니다','프리미엄 작명 시작 시 30,000원 단건 결제 또는 이용권·월정석 확인이 진행됩니다','사주 보완, 인명용 한자, 소리오행, 자원오행, 원형이정 수리를 종합한 완성형 결과 제공','결제 검증 후 전문가 작명 결과와 PDF 저장, 생성에 사용된 프롬프트 원문까지 다시 확인할 수 있습니다'],cost:'30,000원 · 이용권/월정석 가능',ct:'paid',img:"/images/service-introductions/naming-ai.webp",fallbackCta:'작명 시작하기'},

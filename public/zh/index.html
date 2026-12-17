@@ -1011,7 +1011,7 @@ html:not(.cd-mobile-runtime) .cd-home-guide { content-visibility: auto; contain-
 <meta property="og:description" content="从四柱八字、紫微斗数十二宫到宿曜关系与塔罗问题解读。用简体中文了解不同体系的输入与看盘顺序，选择适合自己的命盘或咨询入口。">
 <meta property="og:url" content="https://code-destiny.com/zh/">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="https://code-destiny.com/og/code-destiny-og-zh.png?v=build-26ae09e77204">
+<meta property="og:image" content="https://code-destiny.com/og/code-destiny-og-zh.png?v=build-d34671211b66">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="꿀꿀운세 HONEY FORTUNE — 印有花猪 Yeoni 客串形象与服务介绍的 CODE DESTINY 名片卡">
@@ -1020,7 +1020,7 @@ html:not(.cd-mobile-runtime) .cd-home-guide { content-visibility: auto; contain-
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="八字排盘·紫微斗数·塔罗占卜｜꿀꿀 운세">
 <meta name="twitter:description" content="从四柱八字、紫微斗数十二宫到宿曜关系与塔罗问题解读。用简体中文了解不同体系的输入与看盘顺序，选择适合自己的命盘或咨询入口。">
-<meta name="twitter:image" content="https://code-destiny.com/og/code-destiny-og-zh.png?v=build-26ae09e77204">
+<meta name="twitter:image" content="https://code-destiny.com/og/code-destiny-og-zh.png?v=build-d34671211b66">
 <meta name="twitter:image:alt" content="꿀꿀운세 HONEY FORTUNE — 印有花猪 Yeoni 客串形象与服务介绍的 CODE DESTINY 名片卡">
 <script type="application/ld+json">
 {
@@ -1185,7 +1185,7 @@ html:not(.cd-mobile-runtime) .cd-home-guide { content-visibility: auto; contain-
     {
       "@type": "ImageObject",
       "@id": "https://code-destiny.com/#primaryimage",
-      "url": "https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-26ae09e77204",
+      "url": "https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-d34671211b66",
       "width": 1200,
       "height": 630
     },
@@ -5615,7 +5615,38 @@ html.neo-mode .cd-af__status,body.neo-mode .cd-af__status{--cd-af-bg:#171126}
 .cd-af__reset,.cd-af__empty-reset,.cd-af__browse{min-height:44px;padding:0 14px;border:1px solid var(--cd-af-line);border-radius:12px;background:transparent;color:var(--cd-af-ink);font:inherit;font-size:.9rem;font-weight:800;cursor:pointer}
 .cd-af__browse{justify-self:center}
 .cd-af__results{min-width:0}
-.cd-af__empty{display:grid;justify-items:center;gap:8px;padding:32px 16px;border:1px dashed var(--cd-af-line);border-radius:16px;text-align:center}
+.cd-af__empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 24px 12px;
+  border-block: 1px solid var(--gk-line);
+  background: radial-gradient(ellipse 78px 60px at 50% 32px, rgba(211,170,100,.16), transparent);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.cd-af__empty::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  box-shadow: inset 6px -4px #bc9352;
+  transform: rotate(-16deg);
+}
+.cd-af__empty-suggestions, .cd-af__empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
+.cd-af__empty button {
+  min-height: 44px;
+  padding: 8px 12px;
+  background: transparent;
+  border: 1px solid var(--gk-line-strong);
+  border-radius: 12px;
+  color: var(--gk-ink-body);
+  cursor: pointer;
+  font: 600 .9rem/1.45 var(--font-body);
+}
+.cd-af__empty-suggestions button { background: var(--gk-accent-tint); color: var(--gk-ink-accent); }
+.cd-af__empty button:focus-visible { outline: 2px solid var(--gk-ink-accent); outline-offset: 2px; }
 .cd-af__empty p{margin:0;color:var(--cd-af-muted);font-size:.9rem;line-height:1.5}
 .cd-af__empty .cd-af__empty-title{color:var(--cd-af-ink);font-size:1.05rem;font-weight:800}
 /* Approved illustrated home. Scene art stays separate from readable controls. */
@@ -6706,6 +6737,19 @@ html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode) #cdHomeFunnel
 #cdAllFortunesRoot .cd-af__status:has(.cd-af__reset[hidden]) .cd-af__summary { line-height: 44px; }
 /* 결과 칸은 최소 높이를 잡아 짧은 카테고리로 바꿀 때 스크롤 위치가 잘려 화면이 튀지 않게 한다. */
 #cdAllFortunesRoot .gk-af__results { min-height: min(70svh, 720px); }
+/* The reset in the empty panel also clears filters. Keep a single target. */
+#cdAllFortunesRoot:has(.cd-af__empty-reset) .cd-af__status .cd-af__reset { display: none; }
+/* Make space for the first match while the Android keyboard is up.
+   Keep the active filters intact and show them again when the viewport grows. */
+@media (max-height: 540px) and (max-width: 640px) {
+  #cdAllFortunesRoot:has(.cd-af__input:focus, .gk-af__results :active) {
+    row-gap: 4px;
+  }
+  #cdAllFortunesRoot:has(.cd-af__input:focus, .gk-af__results :active)
+    :is(.gk-af__cats, .gk-af__bar, .gk-af__concerns) { display: none; }
+  #cdAllFortunesRoot .cd-af__empty { padding: 8px 0; gap: 4px; }
+  #cdAllFortunesRoot .cd-af__empty::before { display: none; }
+}
 #cdAllFortunesRoot .gk-af__grid { align-items: stretch; }
 #cdAllFortunesRoot .gk-af-card { content-visibility: auto; contain-intrinsic-size: auto 300px; }
 #cdAllFortunesRoot .gk-card__media > img { height: 100%; }
@@ -6785,7 +6829,7 @@ html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode) #cdHomeFunnel
   #cdHomeFunnel .yh-home .yh-entry-scene .yh-character { grid-area: art; position: relative; width: 100%; align-self: start; }
   #cdHomeFunnel .yh-home .yh-entry-scene .yh-portrait-stage { height: clamp(172px, 48vw, 212px); }
   #cdHomeFunnel .yh-home .yh-entry-scene .yh-character-caption { position: absolute; right: 0; bottom: 4px; max-width: min(58%, 16em); font-size: 13px; text-wrap: balance; }
-  #cdHomeFunnel .yh-home .yh-entry-scene .yh-moon-rule { grid-area: rule; justify-self: center; width: 104px; margin: 8px 0 4px; font-size: 16px; }
+  #cdHomeFunnel .yh-home .yh-entry-scene .yh-moon-rule { grid-area: rule; justify-self: center; width: 140px; margin: 4px 0 0; }
   #cdHomeFunnel .yh-home .yh-entry-scene .yh-moon-rule::before { content: ""; height: 1px; flex: 1; background: currentColor; }
   #cdHomeFunnel .yh-home .yh-entry-scene .yh-greeting h1 { grid-area: title; margin: 0; font-size: clamp(28px, 8vw, 34px); line-height: 1.24; letter-spacing: -0.01em; }
   #cdHomeFunnel .yh-home .yh-entry-scene .yh-greeting > p { grid-area: note; max-width: 21em; margin: 10px auto 0; font-size: 15px; line-height: 1.6; }
@@ -7045,6 +7089,21 @@ html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode) #cdHomeFunnel
   #cdHomeFunnel #cdhCookieSlot #cdCookieConsent .cd-cookie-consent__main { padding: 14px 14px 12px !important; }
   #cdHomeFunnel #cdhCookieSlot #cdCookieConsent .cd-cookie-consent__title { font-size: 16px !important; }
   #cdHomeFunnel #cdhCookieSlot #cdCookieConsent .cd-cookie-consent__btn { padding: 0 10px !important; }
+}
+
+/* Keep later sections discoverable and let the browser skip their artwork
+   until the reader approaches it. Remember measured heights on return. */
+#cdHomeFunnel .cdh-consult-choice {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 1540px;
+}
+#cdHomeFunnel > .cd-pop5,
+#cdHomeFunnel #homeServices > .gk-home-cat {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 460px;
+}
+@media (min-width: 1101px) {
+  #cdHomeFunnel .cdh-consult-choice { contain-intrinsic-block-size: auto 860px; }
 }
 </style>
 <link rel="stylesheet" href="/styles/yehwa-home.css?v=build-dd057ae68c4b">
@@ -11149,7 +11208,7 @@ root.querySelector('[data-cd-free-promo-share]').addEventListener('click',functi
         <source media="(max-width:600px)" srcset="/images/home/illustrated/yeoni-moon-garden-640.webp">
         <img src="/images/home/illustrated/yeoni-moon-garden-1280.webp" alt="" width="1280" height="853" data-lcp-candidate="1" loading="eager" fetchpriority="high">
       </picture>
-      <div class="yh-greeting"><span class="yh-moon-rule" aria-hidden="true">☾</span><h1 id="cdhTitle"><span data-cd-trans="home.yehwa.titleA">오늘은 어떤 이야기가</span> <span data-cd-trans="home.yehwa.titleB">궁금하세요?</span></h1>
+      <div class="yh-greeting"><span class="yh-moon-rule" aria-hidden="true"><svg width="34" height="24" viewBox="0 0 34 24" fill="currentColor" focusable="false"><path d="M17 2a10 10 0 1 0 10 13A9.4 9.4 0 0 1 17 2Z"/><path d="M22 2q.6 4.4 4.5 5Q22.6 7.6 22 12q-.6-4.4-4.5-5Q21.4 6.4 22 2M3 10l.8 2.2L6 13l-2.2.8L3 16l-.8-2.2L0 13l2.2-.8z"/><circle cx="31" cy="10" r="1"/></svg></span><h1 id="cdhTitle"><span data-cd-trans="home.yehwa.titleA">오늘은 어떤 이야기가</span> <span data-cd-trans="home.yehwa.titleB">궁금하세요?</span></h1>
       <p data-cd-trans="home.gk.heroLead">생일만 알려 주면 연이가 사주부터 오늘 운세까지 차근차근 풀어 줘요.</p>
       <a class="gk-cta gk-cta--block yh-hero-cta" href="/ggulggul/?action=cdOneStepFreeSajuEntry&amp;section=sajuCard" data-action="cdOneStepFreeSajuEntry" data-cd-service-id="saju"><span data-cd-trans="home.gk.heroCta">무료로 내 사주 보기</span></a>
       <a class="yh-space-swap" href="/yeongnyangi/"><span data-cd-trans="home.shelf.askYeongnyangi">질문 하나만 깊게 묻고 싶다면 영냥이에게</span> <span aria-hidden="true">→</span></a></div>
@@ -21236,7 +21295,7 @@ html:not(.neo-mode) #resultPage .pf-showcase__yeoni{display:block;width:96px;hei
      8KB 를 넘으면 외부 청크로 빠지며 data-marker 가 사라진다.
      🔴 레지스트리가 엔진보다 먼저 실행돼야 한다(defer 는 문서 순서를 지킨다). -->
 <script defer src="/js/core/service-registry.js?v=build-d4e4cf788a32" data-marker="cd-home-service-registry-v20260819"></script>
-<script defer src="/js/core/home-service-finder.js?v=build-70a1ca6165ff" data-marker="cd-home-service-finder-v20260819"></script>
+<script defer src="/js/core/home-service-finder.js?v=build-a1eda0b51e46" data-marker="cd-home-service-finder-v20260819"></script>
 <script defer src="/js/core/shell-sheet.js?v=build-da33f4e5c013"></script>
 <script defer src="/js/core/saju/reading-navigation.js"></script>
 <script defer src="/js/core/home-surface-motion.js"></script>
@@ -21374,7 +21433,7 @@ html:not(.neo-mode) #resultPage .pf-showcase__yeoni{display:block;width:96px;hei
     if (!shareUrl) return Promise.reject(new Error('share_url_missing'));
     // 지금 보고 있는 언어의 셸·미리보기 카드로 공유한다(js/share.js). 아직 안 실렸으면 서버 URL 그대로.
     if (typeof window.cdLocalizeShareUrl === 'function') shareUrl = window.cdLocalizeShareUrl(shareUrl);
-    var shareImageUrl = 'https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-26ae09e77204';
+    var shareImageUrl = 'https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-d34671211b66';
     if (typeof window.cdLocalizeShareImage === 'function') shareImageUrl = window.cdLocalizeShareImage(shareImageUrl);
     renderShareUrl(shareUrl, tr('kakaoReferral.rewardReady', '초대 링크가 준비됐어요. 친구 가입 완료 시 추천 보상이 지급됩니다.'));
     return loadKakaoSdk(payload.kakaoJavascriptKey).then(function(ok){
@@ -35458,7 +35517,7 @@ function updateBadge() {
 (function(){
   'use strict';
   var D={
-    '#destinyCardForm':{cat:'사주 · 무료 운명 카드',fallbackTitle:'🌙 나의 달빛 운명 카드',tagline:'생년월일과 출생시간을 바탕으로 사주, 오늘의 흐름, 궁합, 별자리 서비스로 이어지는 기본 프로필을 만듭니다.',feats:['이름·생년월일·출생시간 기반 기본 운명 카드 생성','출생 시간을 모르면 사주는 시주를 제외하고 해석','사주 결과와 주요 운세 서비스 바로가기 자동 연결','저장한 프로필로 무료·프리미엄 리딩을 더 빠르게 시작'],cost:'✨ 무료',ct:'free',img:'/fuctionassets/%EC%82%AC%EC%A3%BC%EB%B3%B4%EB%8A%94%20%EC%97%B0%EC%9D%B4.webp?v=build-26ae09e77204',fallbackCta:'운명 카드 만들기'},
+    '#destinyCardForm':{cat:'사주 · 무료 운명 카드',fallbackTitle:'🌙 나의 달빛 운명 카드',tagline:'생년월일과 출생시간을 바탕으로 사주, 오늘의 흐름, 궁합, 별자리 서비스로 이어지는 기본 프로필을 만듭니다.',feats:['이름·생년월일·출생시간 기반 기본 운명 카드 생성','출생 시간을 모르면 사주는 시주를 제외하고 해석','사주 결과와 주요 운세 서비스 바로가기 자동 연결','저장한 프로필로 무료·프리미엄 리딩을 더 빠르게 시작'],cost:'✨ 무료',ct:'free',img:'/fuctionassets/%EC%82%AC%EC%A3%BC%EB%B3%B4%EB%8A%94%20%EC%97%B0%EC%9D%B4.webp?v=build-d34671211b66',fallbackCta:'운명 카드 만들기'},
     gotoZiweiPremium:{cat:'프리미엄 · 자미두수 상담',fallbackTitle:'자미두수 상담',tagline:'명궁·신궁·12궁·사화·대운·세운 흐름을 바탕으로 지금의 질문에 답합니다.',feats:['입력은 무료 — 상담 생성 버튼을 누를 때 30,000원 단건 결제 또는 이용권·월정석 확인','결제 확인이 끝나면 상담문이 바로 생성','명궁·재백·관록·부부·질액궁을 질문에 맞춰 연결 해석','상담 결과를 화면에서 바로 확인하고 PDF로 저장'],cost:'30,000원 · 심층 상담',ct:'paid',img:"/images/service-introductions/ziwei-ai.webp",fallbackCta:'자미두수 상담 받기'},
     '/neo-operation-room':{cat:'프리미엄 · 팩폭 전략실',fallbackTitle:'네오의 팩폭 전략실',tagline:'사주·자미두수·베다점·점성술의 지도를 한 장의 전략처럼 펼쳐, 지금 밀리는 전선과 다시 잡아야 할 기준을 또렷하게 짚습니다.',feats:['30,000원 상담 이용권 확인','결제 완료 후 네오의 작전실로 바로 이동','사주·자미두수·베다·점성술 중 고른 점술 하나로 짚는 상담','현재 고민에 맞춘 선택 기준과 다음 행동 정리'],cost:'30,000원 · 심층 상담',ct:'paid',img:"/images/service-introductions/neo-operation-room.webp",fallbackCta:'작전실 열기'},
     openNamingPromptModal:{cat:'작명 · 심층 상담',fallbackTitle:'훈민정음 작명소',tagline:'생년월일시와 원하는 이름 조건을 바탕으로 용신·소리오행·한자 의미·수리 풀이를 종합해 사주에 맞춰 이름 후보를 짓고, 그 결과를 만든 프롬프트 원문까지 함께 드립니다.',feats:['입력과 무료 초안 추천은 무료로 열립니다','프리미엄 작명 시작 시 30,000원 단건 결제 또는 이용권·월정석 확인이 진행됩니다','사주 보완, 인명용 한자, 소리오행, 자원오행, 원형이정 수리를 종합한 완성형 결과 제공','결제 검증 후 전문가 작명 결과와 PDF 저장, 생성에 사용된 프롬프트 원문까지 다시 확인할 수 있습니다'],cost:'30,000원 · 이용권/월정석 가능',ct:'paid',img:"/images/service-introductions/naming-ai.webp",fallbackCta:'작명 시작하기'},
