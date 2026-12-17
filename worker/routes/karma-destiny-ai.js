@@ -2215,7 +2215,7 @@ function buildKarmaChapterPrompt(env, consultation, definition, input = {}, syst
 
 // 성향 묶음(2판, 2026-12-17 2-3a). 새 한국어 상담만 시작할 때 llmMeta.traitPack 을 한 번 저장한다. 없는 상담의 지시문은 한 글자도 바뀌지 않는다.
 // 1장(기질 장)은 여러 체계가 함께 가리키는 성향으로 사람을 알아보고, 뒤 장은 그 장의 주도 렌즈에서 나온 다른 성향 하나를 쓴다.
-// 숙요가 주도하는 인간관계 장은 보조 렌즈인 자미두수의 성향을 쓴다.
+// 인간관계 장은 주도 렌즈인 숙요의 성향을 쓰고, 월숙표로 정한 본명숙이 없으면 보조 렌즈인 자미두수의 성향을 쓴다.
 const KARMA_TRAIT_TOPIC = { "사랑": "love", "돈과 일": "money", "재능": "work", "관계": "people", "가족": "people", "내면": "mind", "패턴": "mind" };
 const KARMA_TRAIT_PLAN = Object.freeze([
   { id: "chapter-00", speech: "hamnida" }, { id: "chapter-01" }, { id: "chapter-02", topic: "mind", system: "saju" }, { id: "chapter-04", topic: "mind", system: "vedic" },
@@ -2224,7 +2224,8 @@ const KARMA_TRAIT_PLAN = Object.freeze([
 ]);
 function karmaTraitPack(topic, profiles) {
   const asked = Object.entries(KARMA_TRAIT_TOPIC).find(([word]) => clean(topic).includes(word))?.[1] || "decision";
-  return buildTraitPack({ profiles, speech: "hamnida", chapters: KARMA_TRAIT_PLAN.map((chapter) => (chapter.id === KARMA_QUESTION_OWNER_ID ? { ...chapter, topic: asked } : chapter)) });
+  const people = profiles.some((profile) => profile?.system === "sukuyo") ? "sukuyo" : "ziwei";
+  return buildTraitPack({ profiles, speech: "hamnida", chapters: KARMA_TRAIT_PLAN.map((chapter) => (chapter.id === "chapter-05" ? { ...chapter, system: people } : chapter.id === KARMA_QUESTION_OWNER_ID ? { ...chapter, topic: asked } : chapter)) });
 }
 function karmaTraitLines(consultation, definition, level = 0) {
   const pack = traitPackOf(consultation.llmMeta?.traitPack);

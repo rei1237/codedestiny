@@ -90,7 +90,7 @@ updated: 2026-12-17
 
 새 한국어 상담을 시작할 때 장마다 쓸 성향 줄과 보충 문장을 한 덩어리(묶음)로 만들어 **글자 그대로 저장**한다. 묶음이 저장돼 있으면 그 상담은 끝까지 2판과 `answer-voice-v6`를 쓴다. 묶음이 없는 기록은 지시문이 예전과 글자까지 같다.
 
-- 만드는 쪽: [consultation-trait-pack.js](../../worker/lib/consultation-trait-pack.js) `buildTraitPack({ profiles, chapters, speech, subject })`. 프로필이 둘 이상이면 교차 일치가 첫 장에 온다. 계산에서 프로필을 모으는 일은 [consultation-trait-source.js](../../worker/lib/consultation-trait-source.js)가 한다. 만들지 못하면 묶음 없이 시작한다.
+- 만드는 쪽: [consultation-trait-pack.js](../../worker/lib/consultation-trait-pack.js) `buildTraitPack({ profiles, chapters, speech, subject })`. 프로필이 둘 이상이면 교차 일치가 첫 장에 온다. 계산에서 프로필을 모으는 일은 [consultation-trait-source.js](../../worker/lib/consultation-trait-source.js)가 한다. 만들지 못하면 묶음 없이 시작한다. 초융합과 카르마는 숙요 성향도 넣는다. 월숙표로 정한 본명숙만 받고, 교차 일치에서는 베다와 한 근거로 센다.
 - 읽는 쪽: [consultation-trait-lines.js](../../worker/lib/consultation-trait-lines.js) `traitPackLines`(한 사람)·`traitPairLines`(두 사람)·`missingTraitText`(빠진 성향 문장). 🔴 지시문 파일은 이쪽만 import 한다. 만드는 쪽은 원고까지 끌고 온다.
 
 | 상품 | 저장 위치 | 첫 장 | 궁합에서 상대 |
