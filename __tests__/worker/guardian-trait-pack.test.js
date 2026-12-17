@@ -47,15 +47,27 @@ describe("guardian trait pack", () => {
     expect((await seed("saju", env, { locale: "en" })).context.traitPack).toBeUndefined();
   });
 
-  it("asks new records to tell the lead scene once, and keeps the stored wording for records started before (2-6c)", async () => {
-    const state = await seed("saju"), once = "장면 문장은 innerState 첫 문단에서 한 번만 쓴다", old = "openingLine은 이 대표 성향의 장면 한 문장으로 열고 바로 답한다";
-    expect(state.context.traitPack.sceneOnce).toBe(true);
-    expect(call(state).userPrompt).toContain(once);
-    const { sceneOnce, ...started } = state.context.traitPack;
-    const before = call({ ...state, context: { ...state.context, traitPack: started } }).userPrompt;
-    expect(sceneOnce).toBe(true);
-    expect(before).toContain(old);
-    expect(before).not.toContain(once);
+  // 2-6c·2-6d(2026-12-18): 새 묶음에만 지시문 판을 저장한다. 장면 한 번(7), '해도 될까'에 판단 먼저(9), 사주 시기의 충·합(8).
+  // 판이 없는 저장본의 지시문은 2-6c 직전 origin/main(1b73d0ec38)에서 잰 해시와 같다.
+  const COUNSEL_BEFORE = { saju: "4b0a6c468c572838", ziwei: "71c4463f0f8c5a37", astrology: "533456a495aacb51", tarot: "dd166b57ab4d9df2" };
+  it.each(Object.keys(COUNSEL_BEFORE))("%s: new records pin the counsel lines, and records started before keep their prompt byte for byte (2-6c, 2-6d)", async (category) => {
+    const state = await seed(category), prompt = call(state).userPrompt;
+    const once = "장면 문장은 innerState 첫 문단에서 한 번만 쓴다", old = "openingLine은 이 대표 성향의 장면 한 문장으로 열고 바로 답한다";
+    const verdict = "openingLine 첫 문장의 앞머리에서 '해도 된다'·'아직은 이르다'·'이 조건이면 된다' 가운데 하나로 판단부터 말한다";
+    const invent = "상담자가 말하지 않은 상대·사건·관계 상태(예: 연락이 느린 상대, 이미 시작한 만남, 다툰 동료)를 지어내 조언하지 않는다";
+    const clash = "natalInteractions에 있는 충·합·형·파·해 가운데 일주·월주 지지와 맺는 것을 시기 판단의 첫 근거로 쓴다";
+    expect(state.context.traitPack.counsel).toBe("guardian-counsel-20261218");
+    for (const line of [once, verdict, invent]) expect(prompt).toContain(line);
+    expect(prompt.includes(clash)).toBe(category === "saju");
+    expect(prompt).not.toContain(old);
+    const { counsel, ...started } = state.context.traitPack;
+    const before = call({ ...state, context: { ...state.context, traitPack: started } });
+    expect(counsel).toBeTruthy();
+    for (const line of [once, verdict, invent, clash]) expect(before.userPrompt).not.toContain(line);
+    expect(before.userPrompt).toContain(old);
+    expect(createHash("sha256").update(`${before.systemPrompt}\n${before.userPrompt}`).digest("hex").slice(0, 16)).toBe(COUNSEL_BEFORE[category]);
+    // 다른 판 이름도 예전 지시문으로 본다.
+    expect(call({ ...state, context: { ...state.context, traitPack: { ...started, counsel: "guardian-counsel-other" } } })).toEqual(before);
   });
 
   it("drops trait lines step by step instead of failing the input limit", async () => {

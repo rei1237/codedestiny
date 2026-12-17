@@ -337,11 +337,25 @@ export function buildAdminLabPrompt(body = {}, options = {}) {
   };
 }
 
+// 2-6c·2-6d(2026-12-18) 승인 실호출 검수에서 고친 지시문의 판. 새 성향 묶음에 이 값을 저장하고(guardian-paid-delivery.js),
+// 이 값이 있는 묶음에만 아래 지시를 붙인다. 이 값이 없는 저장본(이미 시작한 상담)은 지시문이 한 글자도 바뀌지 않는다.
+export const GUARDIAN_COUNSEL_VERSION = 'guardian-counsel-20261218';
+const counselPinned = (pack) => Boolean(traitPackOf(pack)) && pack.counsel === GUARDIAN_COUNSEL_VERSION;
+// 9: "해도 될까요?"에 판단을 먼저 말하고, 상담자가 말하지 않은 상대·사건을 세우지 않는다(서양 점성 실호출: "만남을 늘려도 될까요?"에 답하지 않고 '답이 느린 상대'를 지어냄).
+const GUARDIAN_VERDICT_FIRST = "질문 꼴: 질문이 '해도 될까요?'·'~할까요?'·'늘려도 될까요?'처럼 할지 말지를 묻는 꼴이면 openingLine 첫 문장의 앞머리에서 '해도 된다'·'아직은 이르다'·'이 조건이면 된다' 가운데 하나로 판단부터 말한다. 이 사람을 알아보는 말은 그 판단 뒤에 짧게 붙이고, 이유는 innerState·coreReading에서 푼다. 상담자가 말하지 않은 상대·사건·관계 상태(예: 연락이 느린 상대, 이미 시작한 만남, 다툰 동료)를 지어내 조언하지 않는다. 상대가 없는 질문이면 상담자 자신의 행동과 조건으로 답한다.";
+// 8: 사주 시기 질문은 대운·세운과 원국의 충·합을 판단 근거로 쓴다(사주 실호출: "내년 상반기 이직"에 甲子 대운 子와 일지 午의 자오충, 2026 丙午 세운을 쓰지 않음).
+const GUARDIAN_SAJU_TIMING_CLASH = "시기 판단(사주): 질문이 언제·올해·내년·상반기·몇 월처럼 시기를 물으면, 계산 근거의 현재 대운(timingFacts.majorLuck.currentCycle)과 해당 해 세운(timingFacts.yearlyLuck)의 natalInteractions에 있는 충·합·형·파·해 가운데 일주·월주 지지와 맺는 것을 시기 판단의 첫 근거로 쓴다. 이름(예: 자오충)과 그 대운·세운의 기간(나이·연도)을 부르고, 충은 자리와 틀을 바꾸려는 힘이 커지는 때, 합은 묶이고 자리 잡는 때처럼 움직임의 방향으로 풀어 그 시기가 질문의 선택에 힘이 되는지 짐이 되는지 말한다. natalInteractions에 없는 충·합은 만들지 않고, 사건·길흉·건강을 단정하지 않는다.";
+function guardianCounselLines(pack, category) {
+  if (!counselPinned(pack)) return [];
+  return [GUARDIAN_VERDICT_FIRST, ...(category === 'saju' ? [GUARDIAN_SAJU_TIMING_CLASH] : [])];
+}
+
 // 성향 묶음이 있는 새 유료 상담에만 붙는 줄. 답은 한 번에 나오므로 '첫 장'은 innerState, 질문을 푸는 coreReading 은 다른 성향 하나를 쓴다.
 function guardianTraitLines(pack, level) {
   if (!traitPackOf(pack)) return [];
   const field = (id, title) => [`[${title}]`, ...traitPackLines(pack, id, { level })].join('\n');
-  const lead = pack.sceneOnce
+  // 7: 대표 성향의 장면 문장은 innerState 에서 한 번만 쓴다(사주 실호출: openingLine 과 innerState 첫 문장이 같은 장면).
+  const lead = counselPinned(pack)
     ? 'innerState에 쓸 성향. openingLine은 대표 성향을 짧은 한 구절로 알아보고 바로 답한다. 장면 문장은 innerState 첫 문단에서 한 번만 쓴다'
     : 'innerState에 쓸 성향. openingLine은 이 대표 성향의 장면 한 문장으로 열고 바로 답한다';
   return [`${field('innerState', lead)}\n${field('coreReading', 'coreReading을 여는 성향')}`];
@@ -385,6 +399,7 @@ export function buildGuardianFortunePrompt({ input = {}, context = {}, answerVoi
     `사용자 입력 요약과 계산 근거:\n${formatGuardianFortuneContextForPrompt(context)}`,
     ...(typeof shinsalFacts === "string" && shinsalFacts ? [shinsalFacts] : []),
     ...traits,
+    ...guardianCounselLines(context?.traitPack, category),
     "첫 문장은 integratedInsight.openingHook이 짚은 계산 근거를 자연스럽게 반영하고, 선택한 단일 체계의 실제 계산 근거를 핵심 해석으로 삼아.",
     "타로는 서버 projection의 카드명, 정/역방향, positionKey, spreadType만 사용하고 새 카드를 만들지 마.",
     "생시가 없으면 시주·라그나·상승궁·하우스·신궁은 쓰지 말고, 출생지가 없으면 하우스·상승궁도 쓰지 마. 빠진 정보를 해명하지 말고 계산된 근거로만 풀어.",
