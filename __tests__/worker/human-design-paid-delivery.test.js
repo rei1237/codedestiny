@@ -73,7 +73,7 @@ beforeAll(async()=>{
  jest.unstable_mockModule('../../worker/lib/service-execution-task.js',()=>({startServiceExecution:async()=>({}),completeServiceExecution:async()=>{closed++;return{}},failServiceExecution:(...args)=>refund(...args)}));
  jest.unstable_mockModule('../../worker/lib/llm-cache-store.js',()=>({createLlmCacheStore:()=>null}));
  jest.unstable_mockModule('../../worker/lib/human-design-report-contract.js',()=>({...contract,requiredSubsectionIds:()=>[],validateHumanDesignReportSection:(...args)=>validate(...args)}));
- jest.unstable_mockModule('../../worker/lib/human-design-report-prompt.js',()=>({HD_REPORT_SECTION_TITLES:{},buildHumanDesignReportSectionPrompt:({spec})=>({prompt:spec.key,systemPrompt:'fixture'}),sectionDigest:()=>''}));
+ jest.unstable_mockModule('../../worker/lib/human-design-report-prompt.js',()=>({HD_REPORT_SECTION_TITLES:{},HD_TRAIT_CHAPTERS:[],buildHumanDesignReportSectionPrompt:({spec})=>({prompt:spec.key,systemPrompt:'fixture'}),sectionDigest:()=>''}));
  ({handleHumanDesignReportRoutes:route,settleStuckDelivery:settleStuck}=await import('../../worker/routes/human-design-report.js'));
 });
 beforeEach(()=>{validate=()=>({ok:true,issues:[],keptSubsections:[],evidence:[]});closed=0;owner=uid;fault=null;lostConfirmation=false;revokedSource=-1;refund=jest.fn(async()=>({ok:true,status:200,idempotent:false,execution:{status:'refunded'},settlement:{ok:true,status:'refunded'}}));
@@ -297,4 +297,30 @@ describe('settleStuckDelivery', () => {
     expect(refund).not.toHaveBeenCalled();
     expect(docs[0].status).toBe('completed');
   });
+});
+
+// 성향 묶음(2026-12-17 2-4b): 빠진 성향은 검사가 모두 끝난 뒤 저장한 문장으로 채운다.
+describe('trait pack',()=>{
+ const finish=async()=>{let res;for(let i=0;i<8&&docs[0].status!=='completed';i++)res=await generate();return res;};
+ const body=key=>docs[0].sections.find(row=>row.key===key).body;
+ async function pack(){
+  const {buildTraitPack}=await import('../../worker/lib/consultation-trait-pack.js'),{systemTraitProfile}=await import('../../worker/lib/consultation-trait-source.js');
+  return buildTraitPack({profiles:[systemTraitProfile('humanDesign',{type:'TYPE_PROJECTOR',authority:'AUTHORITY_EMOTIONAL',profile:'6/2'})],chapters:[{id:'executiveSummary'},{id:'type',topic:'mind'},{id:'lifeWork',topic:'work'}],speech:'hamnida'});
+ }
+ it('fills a missing trait once at the end and keeps the stored pack through every wave',async()=>{
+  const traitPack=await pack();Object.assign(docs[0],{deliveryPlanVersion:2,llmMeta:{answerVoice:'answer-voice-v6',traitFirst:'v2',traitPack}});
+  expect((await finish()).status).toBe(200);
+  expect(provider).toHaveBeenCalledTimes(18);expect(refund).not.toHaveBeenCalled();
+  expect(docs[0].llmMeta.traitPack).toEqual(traitPack);
+  for(const key of ['executiveSummary','type','lifeWork']){expect(body(key).startsWith(traitPack.rows[key].say)).toBe(true);expect(body(key).split(traitPack.rows[key].say)).toHaveLength(2);}
+  expect(body('strategy').startsWith('strategy의 0번째')).toBe(true);
+  const saved=structuredClone(docs[0].sections);await generate();expect(docs[0].sections).toEqual(saved);
+ });
+ it('a body that already speaks of the trait, and a report without a pack, are delivered as written',async()=>{
+  const traitPack=await pack(),write=provider.getMockImplementation();
+  provider.mockImplementation(async(...args)=>{const res=await write(...args),saved=JSON.parse(res.text),say=traitPack.rows[args[1]]?.say;return{ok:true,text:JSON.stringify({...saved,body:say?`${say}\n\n${saved.body}`:saved.body})};});
+  Object.assign(docs[0],{deliveryPlanVersion:2,llmMeta:{traitPack}});await finish();
+  expect(body('executiveSummary').split(traitPack.rows.executiveSummary.say)).toHaveLength(2);
+ });
+ it('an ordinary report keeps its own first sentence',async()=>{Object.assign(docs[0],{deliveryPlanVersion:2});await finish();expect(body('executiveSummary').startsWith('executiveSummary의 0번째')).toBe(true)});
 });

@@ -898,7 +898,7 @@
         "symbol": "../lib/structured-consultation.js"
       },
       {
-        "line": 294,
+        "line": 298,
         "kind": "call",
         "symbol": "callGeminiJsonWithRetry"
       }

@@ -4,14 +4,14 @@
 import { toNatalReadingChart } from './astro-basic-deep-report.js';
 import { natalMansionFromSukuyo } from './natal-mansion.js';
 import { SIGN_LORDS } from './vedic-derived-calculations.js';
-import { sajuTraitProfileV2, sukuyoTraitProfileV2, tarotTraitProfileV2, vedicTraitProfileV2, westernTraitProfileV2, ziweiTraitProfileV2 } from './trait-profile/index.js';
+import { humanDesignTraitProfileV2, sajuTraitProfileV2, sukuyoTraitProfileV2, tarotTraitProfileV2, vedicTraitProfileV2, westernTraitProfileV2, ziweiTraitProfileV2 } from './trait-profile/index.js';
 
 const signIndex = (longitude) => (Number.isFinite(longitude) ? Math.floor((((longitude % 360) + 360) % 360) / 30) : null);
 const daySigns = (first, last) => Object.fromEntries(Object.keys(first?.planets || {}).map((body) => [body, [signIndex(first.planets[body]?.longitude), signIndex(last?.planets?.[body]?.longitude)]]));
 
 /**
  * 원본 차트 하나 → 2판 프로필.
- * @param {'saju'|'ziwei'|'western'|'astrology'|'vedic'|'sukuyo'|'tarot'|string} system
+ * @param {'saju'|'ziwei'|'western'|'astrology'|'vedic'|'sukuyo'|'tarot'|'humanDesign'|string} system
  * @param {any} source saju: {pillars, sajuAuthority?, timeUnknown?} · ziwei/vedic: 계산 결과 그대로 · tarot: {cards:[{code, orientation, key}]}
  *   vedic: 생시를 모르면 moonRange(그날 처음과 끝의 달 항성 황경)를 함께 줄 수 있다.
  *   western: 스위스 차트. 시각을 하나로 정하지 못한 출생은 {chart, later, timeUnknown:true}(그 범위의 처음과 끝). chart 가 정오이면 earlier 로 그날의 처음을 따로 준다.
@@ -24,6 +24,7 @@ export function systemTraitProfile(system, source) {
     if (system === 'vedic') return vedicTraitProfileV2(source, source.moonRange ? { moonRange: source.moonRange } : undefined);
     // 음력 월숙표로 정한 본명숙만 받는다. 표 밖의 날짜나 옛 산출법의 숙은 null 이다. 교차 일치에서는 베다와 한 근거로 센다(TRAIT_LINEAGE).
     if (system === 'sukuyo') return sukuyoTraitProfileV2(natalMansionFromSukuyo(source));
+    if (system === 'humanDesign') return humanDesignTraitProfileV2(source);
     if (system === 'tarot') return tarotTraitProfileV2(source);
     if (system === 'western' || system === 'astrology') {
       const chart = source.chart || source, timeUnknown = source.timeUnknown === true;

@@ -7,6 +7,7 @@
 // 되돌리기: 그 줄을 지우는 revert. [vars] 에 같은 키가 있으면 그 값이 이긴다.
 import { traitProfileV2On } from '../engine-rollout.js';
 import { findTraitInText, leadFacts, traitProfilePromptLines } from './frame.js';
+import { buildHumanDesignTraitProfileV2 } from './human-design-profile.js';
 import { buildSajuTraitProfileV2 } from './saju-profile.js';
 import { buildCrossTraitProfileV2 } from './cross-agreement.js';
 import { buildSukuyoTraitProfileV2 } from './sukuyo-profile.js';
@@ -55,6 +56,8 @@ export const vedicTraitProfileV2 = (chart, options) => buildVedicTraitProfileV2(
 export const sukuyoTraitProfileV2 = (mansion) => buildSukuyoTraitProfileV2(mansion);
 /** 뽑은 카드에서 "지금 취하고 있는 태도" 프로필을 만든다. 타고난 성격이 아니다. 아직 어떤 상품도 부르지 않는다. */
 export const tarotTraitProfileV2 = (input) => buildTarotTraitProfileV2(input);
+/** 휴먼 디자인 차트 계산 결과(HumanDesignCalculation 의 calculation)에서 2판 프로필을 만든다. 타입·내적 권위·프로파일의 뜻만 쓴다. */
+export const humanDesignTraitProfileV2 = (chart) => buildHumanDesignTraitProfileV2(chart);
 /** 체계별 프로필 여럿에서 함께 가리키는 성향을 먼저 말하는 프로필을 만든다. 아직 어떤 상품도 부르지 않는다. */
 export const crossTraitProfileV2 = (profiles) => buildCrossTraitProfileV2(profiles);
 

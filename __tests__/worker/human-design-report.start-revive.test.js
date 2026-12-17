@@ -259,3 +259,29 @@ test("이미 만든 리포트는 결제 검사 없이 그대로 다시 열린다
   // 재열람은 문서를 건드리지 않는다.
   expect(reports[0].billingRequestId).toBe("req-1");
 });
+
+// 성향 묶음(2026-12-17 2-4b): 새 한국어 리포트만, 계산된 타입·내적 권위·프로파일로 한 번 만들어 문서에 고정한다.
+test("the trait pack is pinned on a new or revived Korean report and nowhere else", async () => {
+  const on = { ...ENV, TRAIT_PROFILE_V2: "human-design-report" };
+  calculateHumanDesignChartMock.mockResolvedValue({ ...CALCULATION, type: "TYPE_PROJECTOR", authority: "AUTHORITY_EMOTIONAL", profile: "6/2" });
+  try {
+    await handleHumanDesignReportRoutes(startRequest("req-1"), on);
+    const pinned = structuredClone(reports[0].llmMeta);
+    expect(pinned).toMatchObject({ answerVoice: "answer-voice-v6", traitFirst: "v2" });
+    expect(pinned.traitPack.lead).toBe("사람의 흐름을 읽고 마음이 맑아질 때를 기다리는 사람");
+
+    Object.assign(reports[0], { status: "generation_failed", llmMeta: { waveInFlight: true } });
+    await handleHumanDesignReportRoutes(startRequest("req-2"), on);
+    expect(reports[0].llmMeta).toEqual(pinned);
+
+    Object.assign(reports[0], { status: "generation_failed" });
+    await handleHumanDesignReportRoutes(startRequest("req-3"), ENV);
+    expect(reports[0].llmMeta).toBeNull();
+
+    reports.length = 0;
+    await handleHumanDesignReportRoutes(startRequest("req-4"), ENV);
+    expect(reports[0]).not.toHaveProperty("llmMeta");
+  } finally {
+    calculateHumanDesignChartMock.mockResolvedValue(CALCULATION);
+  }
+});

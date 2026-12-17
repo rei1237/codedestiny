@@ -15,6 +15,8 @@ import { jsonSchemaFromExample } from "./json-text-repair.js";
 // 🔴 같은 객체를 JSON 으로 한 번 더 싣지 않는다. saju-ai-prompt.js 에서 그 중복이 34,392자를
 //    정가로 태운 실측이 있다. 확정표는 "라벨 = 값" 한 줄씩만 쓴다.
 
+import { appendAnswerVoice } from "./consultation-answer-contract.js";
+import { TRAIT_PACK_VOICE, traitPackLines, traitPackOf } from "./consultation-trait-lines.js";
 import { CENTER_LABEL } from "../../lib/human-design/labels.js";
 import {
   HD_REPORT_SECTIONS,
@@ -65,6 +67,26 @@ const SYSTEM_PROMPT = Object.freeze({
     "Do not write generalities. Tie every claim to the given activations, channels and center structure.",
   ].join(" "),
 });
+
+/**
+ * 성향 묶음의 장 배정(2026-12-17 2-4b). 첫 장에서 사람을 깊게 알아보고, 뒤 장은 주제에 맞는 성향 하나로 시작한다.
+ * 나머지 장은 계산값(센터·채널·게이트)이 주인공이라 배정하지 않는다.
+ */
+export const HD_TRAIT_CHAPTERS = Object.freeze([
+  { id: "executiveSummary" },
+  { id: "type", topic: "mind" },
+  { id: "strategy", topic: "people" },
+  { id: "authority", topic: "decision" },
+  { id: "lifeRelational", topic: "love" },
+  { id: "lifeWork", topic: "work" },
+  { id: "lifeSelf", topic: "mind" },
+]);
+
+/** 묶음이 있는 리포트에만 새 답변 목소리를 붙인다. 없으면 예전 지시문 그대로다. */
+function reportSystemPrompt(locale, pack) {
+  const base = SYSTEM_PROMPT[locale] || SYSTEM_PROMPT.en;
+  return pack ? appendAnswerVoice(`${base} 본문은 합니다체 하나로 씁니다.`, TRAIT_PACK_VOICE, { master: "neutral", locale }) : base;
+}
 
 const RULES = Object.freeze({
   ko: [
@@ -147,6 +169,7 @@ function subsectionBrief(id, locale) {
  * @param {string[]} [input.repairIssues] 재생성이면 직전 시도의 문제
  * @param {string} [input.userQuestion] 사용자가 덧붙인 질문. 은퇴한 해석 라우트가 받던 것과 같은
  *   계약이며, 관리자 프롬프트 랩이 이 자리를 쓴다(모든 랩 서비스가 질문 입력을 받는다는 불변식).
+ * @param {object|null} [input.traitPack] 시작할 때 저장한 성향 묶음. 없는 리포트의 지시문은 예전과 글자까지 같다.
  * @returns {{prompt:string, systemPrompt:string, targetMinChars:number, targetMaxChars:number}}
  */
 export function buildHumanDesignReportSectionPrompt(input) {
@@ -154,6 +177,7 @@ export function buildHumanDesignReportSectionPrompt(input) {
   // 🔴 가변 접미에만 붙인다. 접두에 넣으면 사람마다 달라져 암묵 캐싱이 통째로 깨진다.
   const question = String(userQuestion || "").trim().slice(0, 600);
   const ko = locale === "ko";
+  const pack = traitPackOf(input.traitPack);
   const title = HD_REPORT_SECTION_TITLES[spec.key]?.[locale] || spec.key;
   const targetMinChars = Math.ceil(Math.max(spec.minChars, effectiveMinChars(spec, requiredIds.length)) / 0.8);
   const targetMaxChars = Math.max(spec.maxChars, targetMinChars + 400);
@@ -173,6 +197,7 @@ export function buildHumanDesignReportSectionPrompt(input) {
   const tail = [];
   tail.push("");
   tail.push(ko ? `이번 장: ${title}` : `This chapter: ${title}`);
+  if (pack) tail.push(...traitPackLines(pack, spec.key, { then: "이어서 이 장의 주제를 푼다." }));
   if (requiredIds.length) {
     tail.push(ko
       ? `다뤄야 할 항목 ${requiredIds.length}개 — 하나도 빠뜨리지 마세요:`
@@ -224,7 +249,7 @@ export function buildHumanDesignReportSectionPrompt(input) {
 
   return {
     prompt: `${head}\n${tail.join("\n")}`,
-    systemPrompt: SYSTEM_PROMPT[locale] || SYSTEM_PROMPT.en,
+    systemPrompt: reportSystemPrompt(locale, pack),
     targetMinChars,
     targetMaxChars,
     responseSchema: jsonSchemaFromExample({ ...outputExample, subsections: [{ id: '', title: '', body: '' }] }),

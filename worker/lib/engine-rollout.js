@@ -46,6 +46,8 @@ export const ENGINE_ROLLOUT_FLAGS = Object.freeze({
     'ziwei-ai', 'ziwei-deep', 'astrology-ai', 'vedic-ai', 'nakshatra-ai',
     // 질문 AI 4종(worker/lib/feature-question-traits.js).
     'ziwei_ai_prompt_generator', 'sukuyo_ai_prompt_generator', 'astrology_ai_prompt_generator', 'vedic_ai_prompt_generator',
+    // 휴먼 디자인 프리미엄 리포트. 계산된 타입·내적 권위·프로파일의 뜻만 쓴다.
+    'human-design-report',
   ].join(','),
   // 본명숙을 음력 월숙표로 세는 상품 id CSV(worker/lib/natal-mansion.js, 2026-12-17 사용자 승인). 'true' 는 전부. 빈 값이면 모두 달 황경 방식이다.
   // 🔴 상품끼리 다른 숙이 나오지 않게 숙요를 쓰는 모든 상품을 한꺼번에 켜고 끈다. 새 기록에만 고정되고 이미 산 결과는 바뀌지 않는다.

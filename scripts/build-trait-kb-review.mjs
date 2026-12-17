@@ -9,6 +9,7 @@ import { DAY_STEM_TOPICS } from '../worker/lib/trait-profile/kb/saju-topics.js';
 import * as CROSS from '../worker/lib/trait-profile/kb/cross-axes.js';
 import { NAKSHATRA_CELLS, NAKSHATRA_KO, NAKSHATRA_TOPICS, PADA_LINES } from '../worker/lib/trait-profile/kb/vedic-stars.js';
 import * as GRAHA from '../worker/lib/trait-profile/kb/vedic-structure.js';
+import * as HD from '../worker/lib/trait-profile/kb/human-design.js';
 import * as MOON from '../worker/lib/trait-profile/kb/sukuyo-mansions.js';
 import { COURT_CELLS, LEAN_CELLS } from '../worker/lib/trait-profile/kb/tarot-lean.js';
 import * as SIGNS from '../worker/lib/trait-profile/kb/western-signs.js';
@@ -16,6 +17,8 @@ import * as SKY from '../worker/lib/trait-profile/kb/western-structure.js';
 import * as LIFE from '../worker/lib/trait-profile/kb/ziwei-life.js';
 import * as PALACES from '../worker/lib/trait-profile/kb/ziwei-palaces.js';
 import { MONTH_CELLS, MONTH_ORDER, SAJU_TRAIT_KB_V2 } from '../worker/lib/trait-profile/saju-profile.js';
+import { HUMAN_DESIGN_TRAIT_KB_V2 } from '../worker/lib/trait-profile/human-design-profile.js';
+import { AUTHORITY_NAME, TYPE_NAME } from '../lib/human-design/display-names.js';
 import { SUKUYO_TRAIT_KB_V2, MANSION_CLASSES } from '../worker/lib/trait-profile/sukuyo-profile.js';
 import { TAROT_ATTITUDES, TAROT_TRAIT_KB_V2 } from '../worker/lib/trait-profile/tarot-profile.js';
 import { VEDIC_TRAIT_KB_V2 } from '../worker/lib/trait-profile/vedic-profile.js';
@@ -36,7 +39,7 @@ const row = (...cells) => `| ${cells.map((c) => String(c ?? '').replace(/\|/g, '
 const table = (head, rows) => [row(...head), `|${head.map(() => '---').join('|')}|`, ...rows, ''];
 const TOPIC_KO = { love: '사랑', work: '일', money: '돈', people: '사람', mind: '마음', decision: '결정' };
 
-const out = [OPEN, `<!-- 이 구간은 scripts/build-trait-kb-review.mjs 가 쓴다. 손으로 고치지 않는다. 판: ${SAJU_TRAIT_KB_V2}, ${ZIWEI_TRAIT_KB_V2}, ${WESTERN_TRAIT_KB_V2}, ${VEDIC_TRAIT_KB_V2}, ${SUKUYO_TRAIT_KB_V2}, ${TAROT_TRAIT_KB_V2}, ${CROSS_TRAIT_KB_V2} -->`, ''];
+const out = [OPEN, `<!-- 이 구간은 scripts/build-trait-kb-review.mjs 가 쓴다. 손으로 고치지 않는다. 판: ${SAJU_TRAIT_KB_V2}, ${ZIWEI_TRAIT_KB_V2}, ${WESTERN_TRAIT_KB_V2}, ${VEDIC_TRAIT_KB_V2}, ${SUKUYO_TRAIT_KB_V2}, ${TAROT_TRAIT_KB_V2}, ${CROSS_TRAIT_KB_V2}, ${HUMAN_DESIGN_TRAIT_KB_V2} -->`, ''];
 
 out.push('### 2판 표 1. 일간 × 태어난 달 (120칸)', '', '공통 근거: 부록 A-1(일간의 상징·밝은 면·그림자), A-6(월지 계절). 이론 ②③. 칸마다 다른 근거는 "계산" 열에 있다.', '');
 for (const [stem, cells] of Object.entries(MONTH_CELLS)) {
@@ -138,6 +141,13 @@ const on = (system, axis) => mapped[system].filter(([, row]) => row[axis]).map((
 out.push('### 2판 표 51. 교차 일치: 일곱 축과 함께 가리키는 말', '', '부록 G의 축이다. "(확장)"은 부록에 없거나 우리 원고의 장면이 축과 달라 낮춰 센 칸이고, 확장끼리만 만난 것은 일치로 치지 않는다. 사주는 일간·십성·격국, 타로는 정방향 카드로 매긴다(코드: `cross-agreement.js`). 숙요와 베다는 한 근거로 센다. 이론 ㉓.', '', ...table(['축', '함께 가리키는 한 줄', '자미', '서양', '베다', '숙요'], AXIS_ORDER.map((axis) => row(CROSS.AGREEMENT_AXES[axis][0], CROSS.AGREEMENT_AXES[axis][2], ...['자미', '서양', '베다', '숙요'].map((system) => on(system, axis))))));
 const AXIS_KO = { v: '말', p: '속도', s: '사람', r: '기준', b: '씀씀이', n: '새것과 익숙함' };
 out.push('### 2판 표 52. 교차 일치: 두 얼굴을 잇는 말 12칸', '', '두 체계가 같은 자리에서 반대를 가리킬 때 앞에 말한 쪽부터 한 문장으로 잇는다. 이번에 새로 썼다.', '', ...table(['방향', '앞에 말한 쪽', '문장'], Object.entries(CROSS.TWO_FACES).flatMap(([axis, rows]) => Object.entries(rows).map(([side, line]) => row(AXIS_KO[axis], side, line)))));
+// 휴먼 디자인(2-4b)
+const hdRows = (cells, name, basis) => Object.entries(cells).map(([id, [label, , scene, misread, need, strength, weakness, help]]) => cellRow(name(id), label, [scene, misread, need], HD.TYPE_ROOTS[id.split('/')[0]] && id.includes('/AUTHORITY') ? HD.TYPE_ROOTS[id.split('/')[0]] : '', strength, weakness, help, basis(id)));
+const hdPair = (id) => { const [type, authority] = id.split('/'); return `${TYPE_NAME[type].ko} · ${AUTHORITY_NAME[authority].ko}`; };
+section('53. 휴먼 디자인: 타입과 내적 권위 13칸', '휴먼 디자인의 대표 성향. 계산에서 나올 수 있는 짝은 이 13가지다. 이론 ㉔. 원문 미확인.', hdRows(HD.TYPE_AUTHORITY_CELLS, hdPair, (id) => `타입 ${TYPE_NAME[id.split('/')[0]].ko}, ${AUTHORITY_NAME[id.split('/')[1]].ko}`));
+section('54. 휴먼 디자인: 프로파일 12칸', '여럿이 함께 있을 때의 모습. 이론 ㉕. 원문 미확인.', hdRows(HD.PROFILE_CELLS, (id) => id, (id) => `의식 라인 ${id[0]}, 무의식 라인 ${id[2]}`));
+section('55. 휴먼 디자인: 마음이 눌릴 때 5칸', '타입의 시그니처와 낫셀프 테마를 생활 장면으로 옮겼다. 이론 ㉔. 원문 미확인.', hdRows(HD.PRESS_CELLS, (id) => TYPE_NAME[id].ko, (id) => `타입 ${TYPE_NAME[id].ko}의 시그니처·낫셀프`));
+section('56. 휴먼 디자인: 주제 문장 29칸', '주제가 맞는 사실이 없을 때 대표 성향에서 쓴다. 일·사람은 타입, 결정은 내적 권위, 사랑은 무의식 라인, 마음은 의식 라인에서 온다. 이론 ㉔㉕. 원문 미확인.', [[HD.TYPE_WORK, '일', (id) => TYPE_NAME[id].ko], [HD.TYPE_PEOPLE, '사람', (id) => TYPE_NAME[id].ko], [HD.AUTHORITY_DECISION, '결정', (id) => AUTHORITY_NAME[id].ko], [HD.DESIGN_LINE_LOVE, '사랑', (id) => `무의식 라인 ${id}`], [HD.PERSONALITY_LINE_MIND, '마음', (id) => `의식 라인 ${id}`]].flatMap(([cells, topic, name]) => Object.entries(cells).map(([id, [line, help]]) => row(name(id), topic, line, help))), TOPIC_HEAD);
 out.push(CLOSE);
 
 const before = fs.readFileSync(FILE, 'utf8').replace(/\r\n/g, '\n');
