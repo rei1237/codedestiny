@@ -63,6 +63,7 @@ updated: 2026-12-17
 | 서양 프로필 만들기 | `westernTraitProfileV2({ chart, timeUnknown, daySigns })` (index.js). `chart`는 `toNatalReadingChart(swissChart, timeKnown)` 결과. 생시를 모르면 정오 차트와 그날 처음·끝 별자리(`daySigns: { Moon: [5, 6] }`)를 준다. 상승·하우스·달의 각은 자동으로 빠진다 |
 | 베다 프로필 만들기 | `vedicTraitProfileV2(chart, { moonRange })` (index.js). `calculateVedicAiChart` 결과를 그대로 준다. 생시 미상은 차트가 알려 준다. 🔴 생시를 모르면 쓸 사실이 하나뿐인 사람이 많고(무작위 1,000명 가운데 43%) 2%는 null 이다. 이때는 사주나 교차 일치를 앞에 세운다 |
 | 숙요 프로필 만들기 | `sukuyoTraitProfileV2(natalMansionFromBirth({ birthDate, birthTime, birthTimeUnknown, calendarType, isLeapMonth, timezoneOffset }))`. 월숙표 본명숙만 받고 옛 산출법의 숙에는 null 을 준다([natal-mansion.js](../../worker/lib/natal-mansion.js)) |
+| 휴먼 디자인 프로필 만들기 | `humanDesignTraitProfileV2(chart)`(index.js). 저장된 차트 계산 결과를 그대로 준다. 타입·내적 권위·프로파일 가운데 하나라도 없으면 null |
 | 타로 태도 프로필 만들기 | `tarotTraitProfileV2({ cards: [{ code, orientation, position }], selfIndex, reversedRate })`. 타고난 성격이 아니라 지금의 태도다. `selfIndex`를 안 주면 자리 이름에서 '나'를 찾고 상대 자리는 건너뛴다. `reversedRate`는 그 상품이 카드를 뒤집는 비율이다 |
 | 여러 체계가 함께 가리키는 성향 | `crossTraitProfileV2([사주, 자미, 서양, 베다, 숙요, 타로])`. 있는 프로필만 넣는다. 부록 G의 일곱 축에서 가장 크게 일치한 성향을 먼저 말하고, 체계끼리 반대면 두 얼굴로 잇는다. 숙요와 베다는 한 근거다. 같은 모양의 프로필이라 아래 함수를 그대로 쓴다. 무엇이 일치했는지는 `agreed`에 있다 |
 | 결과 하나의 모든 장을 한 번에 | `traitResultParagraphs(profile, [{ id, topic }], { speech })`. 장 나누기와 이음말 돌려쓰기를 함께 맡는다. 정적 화면은 이것을 쓴다 |
@@ -116,6 +117,26 @@ updated: 2026-12-17
 - 켜지지 않는 경우: 한국어가 아닌 상담, 찻집 타로(찻집 숙요는 아래 2-4a가 맡는다), 카르마·찻집 후속 질문(예전 말투). 생시를 모르면 자미 명반은 근거로 쓰지 않는다. 상품 하나를 끄려면 `TRAIT_PROFILE_V2`에서 그 id만 지운다. 이미 시작한 상담은 저장본으로 끝까지 간다.
 - 검사: `node --test __tests__/ui/consultation-trait-pack.test.mjs __tests__/ui/answer-voice-v6.test.mjs`, `node scripts/run-mock-tests.mjs jest __tests__/worker/{fusion-trait-pack,guardian-trait-pack,master-love-codex-paid-delivery,neo-paid-delivery,karma-chapter-plan-v2,fortune-tea-house-saju-timing}.test.js`. 옛 지시문은 2-3a 직전 소스로 잰 해시를 이 시험들이 들고 있다.
 
+### 별 체계 상담: 자미·점성·베다·나크샤트라·질문 AI·휴먼 디자인 (2026-12-17 2-4b)
+
+공통 손잡이는 [consultation-trait-start.js](../../worker/lib/consultation-trait-start.js)다. 시작할 때 `traitStartMeta`로 묶음을 만들어 저장하고, 생성할 때 `traitPromptWithinBudget`으로 길이를 맞추고, 다 쓴 뒤 `traitAdditions`·`withOpeningTrait`로 빠진 성향을 채운다.
+
+| 상품 (스위치 id) | 저장 위치 | 첫 장 | 뒤 장의 성향 | 생시를 모르면 |
+|---|---|---|---|---|
+| 자미두수 상담 (`ziwei-ai`) | `llmMeta.traitPack` | `nature` 묶음의 `personality_profile` | 묶음마다 하나 | 태어난 해의 사화만 |
+| 자미 심화 (`ziwei-deep`) | `llmMeta.traitPack` | `overview` | 사화 장을 뺀 장마다 하나 | 태어난 해의 사화만 |
+| 점성 상담 (`astrology-ai`) | `llmMeta.traitPack`(차트를 처음 계산한 때) | `opening_core` | 묶음마다 하나 | 하루 내내 같은 별자리만. 상승·하우스는 쓰지 않는다 |
+| 베다 상담 (`vedic-ai`) | `llmMeta.traitPack`(차트를 처음 계산한 때) | `karma_origin` | 묶음마다 하나 | 하루 안에 바뀌지 않는 달·태양 자리만. 없으면 예전 판 |
+| 나크샤트라 (`nakshatra-ai`) | `llmMeta.traitPack` | `dualStarSummary` | 장마다 하나, 두 체계 비교 장은 숙요 | 달의 별이 바뀔 수 있는 날은 본명숙으로 연다 |
+| 질문 AI 4종 (`ziwei`·`sukuyo`·`astrology`·`vedic_ai_prompt_generator`) | 상담 상태의 `traitPack` | 1부 | 2부 마음, 5부 사람, 6부 일, 7부 결정 | 위 체계와 같다 |
+| 휴먼 디자인 리포트 (`human-design-report`) | `llmMeta.traitPack` | `executiveSummary` | 타입·전략·권위·관계·일·성장 장 | 생시가 있어야만 계산한다 |
+
+- 자미의 시기 근거는 [ziwei-time-facts.js](../../worker/lib/ziwei-time-facts.js)가 명반에 이미 있는 대한·유년 사화를 글로 옮긴다. 새로 계산하지 않는다. 묶음이 있는 상담에만 실린다.
+- 질문 AI는 서버가 같은 출생 정보로 차트를 다시 세우고, 손님이 화면에서 본 차트와 맞을 때만 성향을 쓴다([feature-question-traits.js](../../worker/lib/feature-question-traits.js)). 숙요는 화면이 보낸 `basicResult.natal`로 본명숙의 산출법을 확인한다.
+- 나크샤트라는 베다와 숙요를 함께 쓰지만 둘 다 달에서 나오므로 한 근거로 센다. "드문 일치"라고 말하지 않는다.
+- 휴먼 디자인은 계산된 타입·내적 권위·프로파일의 뜻만 쓴다([human-design-profile.js](../../worker/lib/trait-profile/human-design-profile.js), `humanDesignTraitProfileV2(chart)`). 센터·채널·게이트는 원고가 없어 성향으로 쓰지 않는다. 🔴 차트 계산(`lib/human-design/`)은 고치지 않는다.
+- 검사: `node scripts/run-mock-tests.mjs jest __tests__/worker/{ziwei-paid-delivery,ziwei-ai-v1-prompt-bytes,ziwei-deep-v1-prompt-bytes,astrology-paid-delivery,vedic-paid-delivery,nakshatra-paid-delivery,feature-question-paid-delivery,human-design-fixtures,human-design-paid-delivery,human-design-report.start-revive}.test.js`. 옛 지시문의 해시는 2-4b 직전 소스(6f5835ca93)에서 쟀다.
+
 ### 숙요 상담 연결과 본명숙 산출법 (2026-12-17 2-4a)
 
 - 본명숙·오늘의 숙·달력·월운은 모두 음력 월숙표로 센다. 서버 입구는 [natal-mansion.js](../../worker/lib/natal-mansion.js)와 [sukuyo-lunar-table.js](../../worker/lib/sukuyo-lunar-table.js), 브라우저는 [sukuyo-astronomy.js](../../js/core/sukuyo-astronomy.js)다. 🔴 `NATAL_MANSION_LUNAR_TABLE_V1`과 브라우저의 `LUNAR_TABLE_ON`은 함께 바꾼다.
@@ -157,4 +178,4 @@ updated: 2026-12-17
 - 인연의 서 골든셋 OFF 쪽 빈 응답(0자, 오류 코드 없음): 원인은 미기록이지만 운영 전달 구멍은 아니다(2026-11-22 코드 확인). 운영 경로에서 빈 응답은 `generateCodexChapterResponse` 가 `LLM_OUTPUT_EMPTY` 로 던지고([master-love-codex-quality.js](../../worker/lib/master-love-codex-quality.js)), `generateChapter` 가 `ok:false` 실패 장으로 돌려 웨이브가 다시 시도한다 — 빈 본문이 완료로 저장되지 않는다(`__tests__/worker/master-love-codex-quality.test.js` 의 LLM_OUTPUT_EMPTY 3건). 0자는 골든 하니스가 실패 응답의 오류를 기록하지 않은 탓으로 본다(추정).
 - 인생의 책 겹친 완곡("경향이 있을 수 있습니다"): 2026-11-22 두 겹으로 막았다(ON 세션만). ① 근거 블록 `사용 규칙` 줄에 겹친 완곡 금지 문장. ② 1장이 유효 판정을 받은 **뒤** `softenTraitDoubleHedges` 가 "경향이 있을 수(도) 있습니다/있어요"만 "경향이 있습니다/있어요"로 바꾼다. 결정적 교정이라 거부·재시도·전달 판정을 건드리지 않고, 예외가 나도 원문 그대로 간다(네오 2026-11-22 "다소 품질이 안맞아도 품질 게이트로 인해서 결제 후 결과가 제공안되는 일은 없도록해"). 다른 완곡은 문맥 없이 고치면 뜻이 바뀌어 손대지 않는다.
 - 인연의 서 ON `label_leak` 은 과대 판정이다(2026-11-22 확인): 골든 원문의 걸린 곳은 JSON `evidence[].evidenceId`("self.saju.dayMaster") 두 곳뿐이고 본문 산문 3,706자에는 없다. 섀도 검사는 로그 전용이라 코드는 고치지 않았다.
-- 2판 프로필은 여섯 체계와 교차 일치까지 있다. 영냥이와 상담 6종(초융합·운명 상담·인연의 서·네오 작전실·카르마·찻집 사주)에 연결했고(위), 숙요 상담에도 연결했다. 나머지 사주 계열은 2-3b, 정적 화면은 2-4에서 잇는다.
+- 2판 프로필은 일곱 체계(사주·자미·서양·베다·숙요·타로·휴먼 디자인)와 교차 일치까지 있다. 영냥이와 상담 6종(초융합·운명 상담·인연의 서·네오 작전실·카르마·찻집 사주)에 연결했고(위), 숙요 상담에도 연결했다. 나머지 사주 계열은 2-3b, 별 체계 상담은 2-4b에서 이었다. 정적 화면은 아직 잇지 않았다.

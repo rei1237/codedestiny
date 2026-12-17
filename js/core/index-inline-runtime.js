@@ -2301,7 +2301,7 @@ function __cdEnsureSajuCoreLoaded() {
       '/js/core/saju/extremeTResult.js?v=build-5f0576c62518',
       /* 숙요 정본(Swiss 항성 달 황경). quantum.js 의 calcSukuyoData 가 이것 없이는 수(宿)를 내지 않는다. */
       '/js/core/sukuyo-astronomy.js?v=build-fd867ce17692',
-      '/js/saju-engine-tarot-sukuyo-quantum.js?v=build-6492ad2128b1',
+      '/js/saju-engine-tarot-sukuyo-quantum.js?v=build-ca3e6929cb4f',
     '/js/core/saju/basicFortunePresentation.js?v=build-eb0846102f4c',
     '/js/core/saju/modalProfileState.js?v=build-280786b27129',
     '/js/core/saju/reportDashboard.js?v=build-21e2a9a7819a',
@@ -9179,7 +9179,7 @@ function __cdEnsureSukuyoZiweiCoreLoaded() {
       '/js/core/saju/manse-shinsal.js',
       '/js/saju-engine.js?v=build-f3bf2e8a6596',
       '/js/core/sukuyo-astronomy.js?v=build-fd867ce17692',
-      '/js/saju-engine-tarot-sukuyo-quantum.js?v=build-6492ad2128b1'
+      '/js/saju-engine-tarot-sukuyo-quantum.js?v=build-ca3e6929cb4f'
   ];
 
   /* 🔴 예전에는 이 체인 앞에 lunar-javascript CDN 대기가 있었고, 그것이 reject 되면 생년월일
