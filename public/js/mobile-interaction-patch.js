@@ -1295,11 +1295,11 @@
 
   const LAZY_LOAD_ACTIONS = {
     openPhysiognomyApp: [
-      'AnalysisEngine.js?v=h27ea0125742b',
-      'PhysiognomyUI.js?v=h4a28a6ee94b2'
+      'AnalysisEngine.js?v=hfd2d3c16c1ec',
+      'PhysiognomyUI.js?v=h9a2197e4816f'
     ],
     openPastLifeFaceApp: [
-      'AnalysisEngine.js?v=h27ea0125742b',
+      'AnalysisEngine.js?v=hfd2d3c16c1ec',
       'PastLifeFaceUI.js?v=hbd04f6ee6ec5'
     ],
     openMbtiModal: ['js/astral-soul.js'],

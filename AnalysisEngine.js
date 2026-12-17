@@ -154,9 +154,9 @@ class AnalysisEngine {
             <strong>[연애 및 결혼]</strong><br>
             연애에 있어 헌신적이고 따뜻한 순애보 스타일입니다. 질투가 다소 있을 수 있으나 상대방에게 아낌없는 애정을 줍니다.<br><br>
             <strong>[진로 및 직업]</strong><br>
-            뛰어난 공감 능력과 사교성을 바탕으로 서비스직, 교육, 상담, 연예, 대중의 인기를 먹고 사는 직업에서 크게 성공합니다.<br><br>
+            사람의 이야기를 듣고 필요한 도움을 건네는 상담, 교육, 고객 응대에서 친근함이 장점이 될 수 있어요.<br><br>
             <strong>[재물운]</strong><br>
-            인복이 곧 재물로 이어지는 운세로, 주변 사람들의 도움과 신뢰를 통해 안정적으로 부를 축적합니다.
+            약속을 성실히 지키며 얻은 신뢰가 새로운 일거리로 이어지는 흐름을 떠올릴 수 있어요.
         `,
         key_features: { 'jaw_shape': 'round', 'eye_slant': 'downward', 'eye_distance': 'wide' }
     },
@@ -168,11 +168,11 @@ class AnalysisEngine {
         description: `<strong>[성격 및 특징]</strong><br>
             살짝 올라간 눈꼬리와 선명한 눈빛이 쿨하고 도도한 매력을 발산합니다. 첫인상은 차갑고 까칠해 보일 수 있으나 내면은 정이 많고 친해지면 애교가 터지는 '츤데레' 스타일입니다. 독립심이 강하고 자기 주관이 매우 뚜렷합니다.<br><br>
             <strong>[연애 및 결혼]</strong><br>
-            밀당의 고수이며 묘한 섹시함이 있어 이성에게 끊임없이 대시를 받습니다. 구속받는 것을 싫어하여 자유로운 연애를 선호합니다.<br><br>
+            혼자 보내는 시간을 소중히 여긴다면 그 마음도 다정하게 전해 보세요. 다음에 만날 날을 함께 정해 두면 기다리는 시간도 편안해져요.<br><br>
             <strong>[진로 및 직업]</strong><br>
             패션, 뷰티, 디자인, 예술, 영업 등 자신의 철학과 개성을 마음껏 펼칠 수 있는 트렌디한 분야에서 두각을 나타냅니다.<br><br>
             <strong>[재물운]</strong><br>
-            본인만의 능력 스탯으로 돈을 버는 자수성가형이 많으며, 재테크 감각이 예리하여 크게 손해 보지 않습니다.
+            개성을 살린 작업에서 수익의 실마리를 찾기 쉬워요. 들인 시간과 비용을 함께 적어 두면 내 일의 값을 정하는 데 도움이 돼요.
         `,
         key_features: { 'jaw_shape': 'sharp', 'eye_slant': 'upward' }
     },
@@ -182,13 +182,13 @@ class AnalysisEngine {
         emoji: '🦊',
         celebrities: ['지코', '황민현', '육성재', '예지', '서인국'],
         description: `<strong>[성격 및 특징]</strong><br>
-            가로로 길고 찢어진 눈매와 날렵한 턱선이 돋보입니다. 세련되고 도회적인 인상을 주며 두뇌 회전이 매우 빠르고 눈치가 넓어 어떤 환경에서도 완벽히 적응합니다. 분위기를 주도하는 매력적인 눈웃음이 강력한 무기입니다.<br><br>
+            가로로 긴 눈매와 날렵한 턱선이 세련된 인상을 줘요. 눈웃음을 지을 때 한층 부드러워지는 분위기가 매력으로 꼽혀요.<br><br>
             <strong>[연애 및 결혼]</strong><br>
-            상대방의 마음을 단숨에 사로잡는 마성의 매력 소유자입니다. 섬세하고 센스있어 연애 상대에게 최고의 만족감을 주지만, 쉽게 질리기도 합니다.<br><br>
+            상대의 작은 취향을 기억해 두었다가 뜻밖의 순간에 챙겨 주는 장면이 잘 어울려요.<br><br>
             <strong>[진로 및 직업]</strong><br>
             기획, 마케팅, 협상, 아이디어 사업이나 예술 분야, 말로 사람을 설득하는 세일즈에서 크게 기량을 발휘합니다.<br><br>
             <strong>[재물운]</strong><br>
-            두뇌가 명석해 정보를 활용한 투자(주식, 부동산 등)에 능하며 재물 회전율이 높습니다.
+            새로운 정보에 관심이 갈 때는 직접 확인한 내용과 주변의 기대를 구분해 보세요.
         `,
         key_features: { 'eye_distance': 'narrow', 'eye_slant': 'upward', 'jaw_shape': 'sharp' }
     },
@@ -218,9 +218,9 @@ class AnalysisEngine {
             <strong>[연애 및 결혼]</strong><br>
             귀엽고 사랑스러운 매력으로 남녀노소 가리지 않고 인기가 많습니다. 활기차고 알콩달콩한 연애를 선호합니다.<br><br>
             <strong>[진로 및 직업]</strong><br>
-            엔터테인먼트, 크리에이터, 방송, 예술, 혹은 창의적인 아이디어가 필요한 스타트업 환경에서 크게 성공합니다.<br><br>
+            방송이나 창작처럼 새 아이디어를 빠르게 시도해 볼 수 있는 일에서 활기를 찾을 수 있어요.<br><br>
             <strong>[재물운]</strong><br>
-            다양한 활동 반경만큼 여러 루트에서 부를 창출해내며 특히 젊은 시절에 큰 부를 모으는 경향이 강합니다.
+            새로운 활동이 작은 수입으로 이어질 수 있어요. 다시 부탁받는 일이 무엇인지 살펴보세요.
         `,
         key_features: { 'jaw_shape': 'round', 'nose_width': 'narrow' }
     },
@@ -234,9 +234,9 @@ class AnalysisEngine {
             <strong>[연애 및 결혼]</strong><br>
             화려한 로맨스보다는 가족 같고 편안한 장기 연애에 강하며, 결혼 상대로 매우 훌륭하고 듬직한 배우자가 됩니다.<br><br>
             <strong>[진로 및 직업]</strong><br>
-            건축, 제조, 중공업, 공무원, 사업가 중심의 안정적인 직업군이나, 체력과 끈기가 필요한 요식업 분야에서 대성합니다.<br><br>
+            건축이나 제조, 요식업처럼 반복해서 익힌 기술이 결과에 드러나는 일과 잘 어울려요.<br><br>
             <strong>[재물운]</strong><br>
-            전형적인 대기만성형 재물운으로, 티끌 모아 태산을 이루듯 중년 이후부터 막대한 재력과 자산을 갖추게 됩니다.
+            조금씩 모은 것이 시간이 지날수록 든든해지는 흐름이에요. 꾸준히 지킬 수 있는 생활 습관부터 살펴보세요.
         `,
         key_features: { 'jaw_shape': 'wide', 'nose_width': 'wide' }
     },
@@ -250,9 +250,9 @@ class AnalysisEngine {
             <strong>[연애 및 결혼]</strong><br>
             솔직하고 화끈한 직진 연애를 좋아합니다. 주도권을 쥐는 것을 선호하며 내 사람에게는 한없이 너그러운 순정파입니다.<br><br>
             <strong>[진로 및 직업]</strong><br>
-            기업의 CEO, 정치가, 고위 공직자, 혹은 독보적인 예체능계열 탑스타 등 어떤 조직에서도 중심 및 리더 역할을 맡아 성공합니다.<br><br>
+            여러 사람이 함께 일할 때 방향을 제시하고 서로의 역할을 조율하는 자리에서 존재감이 살아날 수 있어요.<br><br>
             <strong>[재물운]</strong><br>
-            스케일이 남달라 한 번의 큰 성과로 막대한 부를 쟁취하는 큰손의 운명입니다. 다만 지출도 크니 통제가 필요합니다.
+            큰 기회에 마음이 움직일 때 필요한 비용도 함께 커지기 쉬워요. 시작하기 전에 감당할 수 있는 범위를 정해 보세요.
         `,
         key_features: { 'jaw_shape': 'wide', 'eye_slant': 'upward', 'eye_distance': 'wide' }
     },
@@ -264,11 +264,11 @@ class AnalysisEngine {
         description: `<strong>[성격 및 특징]</strong><br>
             윤곽과 골격이 강하게 도드라지며 큼직한 이목구비로 시원하고 남성적인(또는 걸크러시) 분위기가 납니다. 가만히 있으면 다소 무서워 보일 수 있으나 웃을 때 개구쟁이 같은 아이 얼굴이 나오는 엄청난 반전 매력이 있습니다.<br><br>
             <strong>[연애 및 결혼]</strong><br>
-            반전 매력으로 이성을 강렬하게 끌어들이며, 한 번 빠지면 헤어나올 수 없게 만드는 나쁜 남자/나쁜 여자 스타일의 치명적 매력이 있습니다.<br><br>
+            처음의 진지한 표정과 가까워진 뒤의 장난스러운 미소가 서로 다른 매력으로 다가갈 수 있어요.<br><br>
             <strong>[진로 및 직업]</strong><br>
             연기자, 패션모델, 스포츠 선수 혹은 현장을 누비고 직접 부딪혀 결과를 내는 자영업이나 사업 쪽에서 뛰어난 두각을 보입니다.<br><br>
             <strong>[재물운]</strong><br>
-            투자와 사업 확장에 기질이 있어 자수성가로 기반을 닦는 경우가 많으며 부동산이나 큰 규모의 자산운용에 강합니다.
+            일을 넓히고 싶은 마음이 들면 먼저 지금 하는 일에서 꾸준히 남는 몫을 확인해 보세요.
         `,
         key_features: { 'jaw_shape': 'wide', 'nose_width': 'wide', 'eye_slant': 'upward' }
     },
@@ -278,13 +278,13 @@ class AnalysisEngine {
         emoji: '🐍',
         celebrities: ['승리', '카리나', '청하', '이수혁', '현아'],
         description: `<strong>[성격 및 특징]</strong><br>
-            V라인으로 떨어지는 예리한 턱선과 광대, 좌우로 길고 매서운 눈빛은 범접불가의 신비롭고 섹시한 분위기를 줍니다. 속을 알 수 없는 치명적인 매력을 가졌고, 예리한 분석력과 완벽주의적 성향으로 철저한 자기관리를 합니다.<br><br>
+            선명한 턱선과 가로로 긴 눈매가 차분하고 신비로운 인상을 줘요. 작은 차이를 유심히 살피는 모습과 잘 어울리는 상이에요.<br><br>
             <strong>[연애 및 결혼]</strong><br>
-            이성을 향한 유혹의 기술이 타의 추종을 불허하며 한 번 엮이면 절대 벗어날 수 없는 마성의 매력입니다. 눈이 매우 높은 편입니다.<br><br>
+            호감을 천천히 드러내는 편이라면 먼저 반가웠던 순간을 한마디로 전해 보세요.<br><br>
             <strong>[진로 및 직업]</strong><br>
             감각적인 디자인, 예술, 연예계, 패션계는 물론 치밀한 계획이 필요한 법조계나 투자 분석가로 일해도 크게 뻗어나갈 수 있습니다.<br><br>
             <strong>[재물운]</strong><br>
-            기회가 오면 절대 놓치지 않는 결단력이 있어 벼락부자가 되기도 하며, 돈을 관리하는 감각이 매우 뛰어납니다.
+            기회를 알아보는 눈과 잠깐 멈추는 여유가 함께할 때 좋아요. 마음이 급해지면 처음 정한 기준부터 다시 꺼내 보세요.
         `,
         key_features: { 'jaw_shape': 'sharp', 'eye_slant': 'upward', 'eye_distance': 'narrow' }
     },
@@ -300,7 +300,7 @@ class AnalysisEngine {
             <strong>[진로 및 직업]</strong><br>
             경찰, 군인, 운동선수 등 조직력이 강한 직단 혹은 끈질긴 추적과 집념이 요구되는 IT/기획 분야에 능합니다.<br><br>
             <strong>[재물운]</strong><br>
-            도박이나 편법을 싫어하고 우직하게 스스로의 실력 하나로 부를 축적하며 노년이 될수록 안정적인 거부가 됩니다.
+            한 분야에서 오래 쌓은 실력이 꾸준한 일감으로 이어지는 모습을 떠올릴 수 있어요.
         `,
         key_features: { 'jaw_shape': 'sharp', 'nose_width': 'narrow', 'eye_slant': 'upward' }
     },
@@ -316,7 +316,7 @@ class AnalysisEngine {
             <strong>[진로 및 직업]</strong><br>
             임기응변이 뛰어난 예능인, 유튜버, 프로그래머, 언론인 및 서비스업 등 두뇌와 순발력을 쓰는 직업에 천부적입니다.<br><br>
             <strong>[재물운]</strong><br>
-            다양한 재주 덕에 여기저기서 수익을 벌어들이는 N잡러의 기질을 보이며 평생 재물이 마르지 않습니다.
+            여러 재주가 작은 수입원으로 이어질 수 있어요. 즐겁게 반복할 수 있는 일을 하나 골라 보세요.
         `,
         key_features: { 'jaw_shape': 'round', 'eye_distance': 'narrow' }
     },
@@ -332,7 +332,7 @@ class AnalysisEngine {
             <strong>[진로 및 직업]</strong><br>
             무역, 영업, 항공, 교통스튜어디스, 체육인 등 전 세계를 누비며 역동성을 요하는 필드워크에서 최고의 능력을 냅니다.<br><br>
             <strong>[재물운]</strong><br>
-            활동 반경이 넓어 해외에서 큰 성공을 거두거나 움직인 만큼 돈이 쏟아져 들어오는 역마 재물운을 가졌습니다.
+            활동하는 곳이 달라지면 새로운 일거리를 발견할 수도 있어요. 이동에 드는 시간과 비용도 함께 살펴보세요.
         `,
         key_features: { 'jaw_shape': 'wide', 'nose_width': 'narrow', 'eye_slant': 'downward' }
     },
@@ -342,13 +342,13 @@ class AnalysisEngine {
         emoji: '🐷',
         celebrities: ['신동', '정형돈', '조세호'],
         description: `<strong>[성격 및 특징]</strong><br>
-            얼굴형이 복스럽고 통통하며 입꼬리가 자연스레 올라가 유쾌하고 넉넉한 인상을 줍니다. 성품이 온화하고 관대하여 주변 사람을 참 편안하게 해주는 매력이 있습니다. 느긋해 보이지만 먹을 복이 평생 따라다니는 운명입니다.<br><br>
+            둥근 얼굴선과 편안한 입매가 유쾌하고 넉넉한 인상을 줘요. 식탁에서 맛있는 음식을 함께 나누는 모습이 잘 어울려요.<br><br>
             <strong>[연애 및 결혼]</strong><br>
-            연인에게 한없이 다정하고 헌신하며 편안한 안식처 같은 보금자리가 되어주는 최고의 남편/아내감입니다.<br><br>
+            익숙한 일상에 다정함이 묻어나는 상이에요. 바쁜 하루 끝에 나누는 짧은 안부가 애정 표현이 될 수 있어요.<br><br>
             <strong>[진로 및 직업]</strong><br>
-            요식업, 유통업, 자산운용, 은행원 등 식록(食祿)이나 큰 규모의 돈과 관련된 직업을 가지면 매우 대성합니다.<br><br>
+            음식을 정성껏 준비하거나 필요한 물건을 제때 건네는 일처럼 누군가의 생활을 돌보는 일과 잘 어울려요.<br><br>
             <strong>[재물운]</strong><br>
-            관상학적으로 최고의 재물복인 '천금지복'을 타고난 수저로, 아무리 어려워도 굶어 죽을 일이 없으며 중년에 큰 복이 터집니다.
+            함께 나누는 즐거움을 소중히 여기는 상이에요. 사람을 챙길 때 내 생활에 필요한 몫도 따로 남겨 두세요.
         `,
         key_features: { 'jaw_shape': 'round', 'nose_width': 'wide', 'eye_distance': 'wide' }
     },
@@ -364,7 +364,7 @@ class AnalysisEngine {
             <strong>[진로 및 직업]</strong><br>
             검찰, 경찰, 감사, 재무, 투자가, 평론가 등 남들이 보지 못하는 문제점을 찾아내고 예리한 판단이 요구되는 직업이 잘 맞습니다.<br><br>
             <strong>[재물운]</strong><br>
-            정확한 정보와 타이밍을 활용하여 막대한 부를 거머쥐는 사냥꾼형 부자의 운세를 타고났습니다.
+            좋은 때를 기다리는 감각을 살리려면 마음이 끌리는 제안과 그 이유를 먼저 기록해 보세요.
         `,
         key_features: { 'jaw_shape': 'sharp', 'nose_width': 'narrow', 'eye_distance': 'narrow' }
     },
@@ -389,7 +389,7 @@ class AnalysisEngine {
           name: '악어상',
           emoji: '🐊',
           celebrities: ['김우빈', '류준열', '김진표'],
-          description: `<strong>[성격 및 특징]</strong><br>강한 하관과 가로로 긴 입매, 무표정일 때 느껴지는 서늘한 아우라가 특징입니다. 인내심이 매우 강하며 목표를 정하면 수단과 방법을 가리지 않고 성취해내는 냉철한 전략가 타입입니다.<br><br><strong>[연애 및 결혼]</strong><br>쉽게 마음을 열지 않지만, 내 사람이라고 판단되면 끝까지 책임지고 보호하는 묵직한 의리를 보여줍니다.<br><br><strong>[진로 및 직업]</strong><br>정치, 금융, 대규모 프로젝트 관리, 전문 수사관 등 고도의 집중력과 압박감을 견뎌야 하는 분야에서 정점에 올라섭니다.<br><br><strong>[재물운]</strong><br>기회를 포착하는 감각이 탁월하며, 한 번 잡은 기회를 막대한 수익으로 전환하는 자본가적 기질이 강합니다.`,
+          description: `<strong>[성격 및 특징]</strong><br>강한 하관과 가로로 긴 입매, 무표정일 때 느껴지는 서늘한 아우라가 특징입니다. 인내심이 매우 강하며 목표를 정하면 여러 방법을 끈기 있게 검토하는 냉철한 전략가 타입입니다.<br><br><strong>[연애 및 결혼]</strong><br>쉽게 마음을 열지 않지만, 내 사람이라고 판단되면 끝까지 책임지고 보호하는 묵직한 의리를 보여줍니다.<br><br><strong>[진로 및 직업]</strong><br>정치, 금융, 대규모 프로젝트 관리, 전문 수사관 등 고도의 집중력과 압박감을 견뎌야 하는 분야에서 집중력을 발휘할 수 있어요.<br><br><strong>[재물운]</strong><br>기회를 포착하는 감각이 탁월하며, 마음에 드는 기회를 충분히 살펴본 뒤 움직이는 모습과 잘 어울려요.`,
           key_features: { 'jaw_shape': 'wide', 'eye_slant': 'neutral', 'nose_width': 'wide' }
       },
       {
@@ -405,7 +405,7 @@ class AnalysisEngine {
           name: '사자상',
           emoji: '🦁',
           celebrities: ['최민식', '강호동', '고현정'],
-          description: `<strong>[성격 및 특징]</strong><br>넓고 시원한 이마와 큼직한 이목구비, 전체적으로 중후하고 위엄 있는 골격을 가졌습니다. 타고난 지도자적 기질로 대중을 압도하는 카리스마를 발휘하며, 명예를 목숨처럼 소중히 여깁니다.<br><br><strong>[연애 및 결혼]</strong><br>배우자에게 든든한 버팀목이 되어주며, 가정을 지키려는 책임감이 매우 강한 가부장적/모성적 리더 스타일입니다.<br><br><strong>[진로 및 직업]</strong><br>고위 경영자, 정치 리더, 대형 조직의 장, 문화/예술계의 거장 등 권위와 명성이 따르는 자리에 적합합니다.<br><br><strong>[재물운]</strong><br>자신의 직위와 명예가 높아짐에 따라 막대한 재물이 자연스럽게 따라오는 명예 우선형 재물운입니다.`,
+          description: `<strong>[성격 및 특징]</strong><br>넓고 시원한 이마와 큼직한 이목구비, 전체적으로 중후하고 위엄 있는 골격을 가졌습니다. 타고난 지도자적 기질로 대중을 압도하는 카리스마를 발휘하며, 명예를 목숨처럼 소중히 여깁니다.<br><br><strong>[연애 및 결혼]</strong><br>배우자에게 든든한 버팀목이 되어주며, 가정을 지키려는 책임감이 매우 강한 가부장적/모성적 리더 스타일입니다.<br><br><strong>[진로 및 직업]</strong><br>고위 경영자, 정치 리더, 대형 조직의 장, 문화/예술계의 거장 등 권위와 명성이 따르는 자리에 적합합니다.<br><br><strong>[재물운]</strong><br>자신의 일에 대한 신뢰가 새로운 제안으로 이어질 수 있어요. 맡을 책임과 보상이 어울리는지도 살펴보세요.`,
           key_features: { 'jaw_shape': 'wide', 'nose_width': 'wide', 'mouth_size': 'large' }
       },
       {
@@ -445,7 +445,7 @@ class AnalysisEngine {
           name: '표범상',
           emoji: '🐆',
           celebrities: ['원우(세븐틴)', '소연((여자)아이들)'],
-          description: `<strong>[성격 및 특징]</strong><br>날렵한 턱선과 눈꼬리가 살짝 올라간 인상으로 카리스마와 세련미가 공존합니다. 주관이 뚜렷하고 자신감이 넘치며 어떤 상황에서도 굴하지 않는 당당함이 매력적인 관상입니다.<br><br><strong>[연애 및 결혼]</strong><br>연애에 있어서도 주도적이며, 쿨하고 열정적인 연애를 선호합니다. 상대방을 이끄는 강인한 리더십이 있습니다.<br><br><strong>[진로 및 직업]</strong><br>엔터테인먼트, 패션, 리더십을 발휘하는 관리직, 혹은 트렌드를 선도하는 마케터 등에 탁월한 재능이 있습니다.<br><br><strong>[재물운]</strong><br>기회를 놓치지 않는 결단력이 있어 큰 수익을 거두는 편이며, 투자와 사업 영역에서도 크게 성공하는 운입니다.`,
+          description: `<strong>[성격 및 특징]</strong><br>날렵한 턱선과 눈꼬리가 살짝 올라간 인상으로 카리스마와 세련미가 공존합니다. 주관이 뚜렷하고 자신감이 넘치며 어떤 상황에서도 굴하지 않는 당당함이 매력적인 관상입니다.<br><br><strong>[연애 및 결혼]</strong><br>연애에 있어서도 주도적이며, 쿨하고 열정적인 연애를 선호합니다. 상대방을 이끄는 강인한 리더십이 있습니다.<br><br><strong>[진로 및 직업]</strong><br>엔터테인먼트, 패션, 리더십을 발휘하는 관리직, 혹은 트렌드를 선도하는 마케터 등에 탁월한 재능이 있습니다.<br><br><strong>[재물운]</strong><br>새로운 일을 시작하는 데 마음이 끌린다면 작게 시험해 볼 방법을 먼저 찾아보세요.`,
           key_features: { 'jaw_shape': 'sharp', 'eye_slant': 'upward', 'eye_distance': 'wide' }
       },
       {
@@ -453,7 +453,7 @@ class AnalysisEngine {
           name: '기린상',
           emoji: '🦒',
           celebrities: ['이광수', '첸(EXO)'],
-          description: `<strong>[성격 및 특징]</strong><br>다소 긴 얼굴형과 맑은 눈이 지적이고 우아한 느낌을 줍니다. 성품이 온화하고 평화주의적이며, 눈앞의 이익보다는 멀리 내다보는 혜안과 뛰어난 통찰력을 지녔습니다.<br><br><strong>[연애 및 결혼]</strong><br>안정적이고 배려심 깊은 연애를 선호합니다. 다툼을 싫어하여 상대방을 포용할 줄 아는 성숙한 사랑을 합니다.<br><br><strong>[진로 및 직업]</strong><br>학자, 연구원, 기획자, 컨설턴트 등 장기적 안목과 지적 능력이 요구되는 전략 분야에서 빛을 발합니다.<br><br><strong>[재물운]</strong><br>일확천금보다는 차곡차곡 쌓아올리는 안정적인 재물운을 지녔으며, 장기적인 가치 투자에서 승리하는 타입입니다.`,
+          description: `<strong>[성격 및 특징]</strong><br>다소 긴 얼굴형과 맑은 눈이 지적이고 우아한 느낌을 줍니다. 성품이 온화하고 평화주의적이며, 눈앞의 이익보다는 멀리 내다보는 혜안과 뛰어난 통찰력을 지녔습니다.<br><br><strong>[연애 및 결혼]</strong><br>안정적이고 배려심 깊은 연애를 선호합니다. 다툼을 싫어하여 상대방을 포용할 줄 아는 성숙한 사랑을 합니다.<br><br><strong>[진로 및 직업]</strong><br>학자, 연구원, 기획자, 컨설턴트 등 장기적 안목과 지적 능력이 요구되는 전략 분야에서 빛을 발합니다.<br><br><strong>[재물운]</strong><br>일확천금보다는 차곡차곡 쌓아올리는 안정적인 재물운을 지녔으며, 멀리 내다보고 계획을 짜는 모습과 잘 어울려요.`,
           key_features: { 'jaw_shape': 'sharp', 'eye_distance': 'wide', 'nose_width': 'narrow' }
       },
       {
@@ -469,7 +469,7 @@ class AnalysisEngine {
           name: '낙타상',
           emoji: '🐫',
           celebrities: ['안영미', '이적'],
-          description: `<strong>[성격 및 특징]</strong><br>이국적이고 깊게 패인 눈매와 다소 긴 콧대를 가졌습니다. 어떠한 고난에도 굴하지 않는 인내심과 끈기를 지녔으며, 주변 환경에 흔들림 없이 묵묵히 자신의 길을 개척하는 스타일입니다.<br><br><strong>[연애 및 결혼]</strong><br>한 번 맺은 인연을 매우 소중히 여기며, 오랜 시간 동안 변치 않는 사랑을 유지하는 진정성 있는 순애보입니다.<br><br><strong>[진로 및 직업]</strong><br>무역, 해외 비즈니스, 중장기 프로젝트 관리자, 탐험가 등 고도의 지구력과 스케일이 큰 업무에 적합합니다.<br><br><strong>[재물운]</strong><br>초기에는 고생이 따를 수 있으나 끈기로 이를 극복하며, 말년으로 갈수록 큰 부를 축적하는 대기만성형 부자 관상입니다.`,
+          description: `<strong>[성격 및 특징]</strong><br>이국적이고 깊게 패인 눈매와 다소 긴 콧대를 가졌습니다. 어떠한 고난에도 굴하지 않는 인내심과 끈기를 지녔으며, 주변 환경에 흔들림 없이 묵묵히 자신의 길을 개척하는 스타일입니다.<br><br><strong>[연애 및 결혼]</strong><br>한 번 맺은 인연을 매우 소중히 여기며, 오랜 시간 동안 변치 않는 사랑을 유지하는 진정성 있는 순애보입니다.<br><br><strong>[진로 및 직업]</strong><br>무역, 해외 비즈니스, 중장기 프로젝트 관리자, 탐험가 등 고도의 지구력과 스케일이 큰 업무에 적합합니다.<br><br><strong>[재물운]</strong><br>초반의 더딘 성과에 지칠 때는 지금껏 차근차근 쌓아 온 기술과 인연을 돌아보세요.`,
           key_features: { 'nose_width': 'wide', 'jaw_shape': 'sharp', 'eye_slant': 'neutral' }
       },
       {
@@ -636,6 +636,10 @@ class AnalysisEngine {
       noseWidthRatio: noseWidthRatio, // 0.7(Narrow) ~ 1.0(Wide)
       noseZ: noseZ,
       noseWidth: noseWidth,
+      // 마의상법 해설에 쓰는 사진 비율. 동물상 점수용 보정값이나 각도가 아니다.
+      noseFaceWidthRatio: faceWidth > 0 ? noseWidth / faceWidth : null,
+      eyeTailOffsetRatio: eyeWidth > 0 ? (leftSlant + rightSlant) / (200 * eyeWidth) : null,
+      browGapRatio: eyeWidth > 0 ? this.calculateDistance(LEFT_BROW_INNER, RIGHT_BROW_INNER) / eyeWidth : null,
       mouthCurve: mouthCurve,
       mouthRatio: mouthRatio, // 1.1(Small) ~ 1.6(Large)
       mouthWidth: mouthWidth,
@@ -2171,29 +2175,6 @@ async analyze(landmarksData, expressionData, imageAspect) {
     // 오관 다섯 자리의 상 — 유형·닮은 정도·잰 값이 모두 여기서 나온다.
     const organs = this.readFiveOrgans(landmarksData, imageAspect);
 
-    // 비술: 업보와 그림자의 농도 계산 (관상학적 흉상 수치화)
-      const karmaData = this.calculateKarmaShadow(landmarksData);
-
-      // 안좋은 관상(凶相) 정밀 감지
-      const negPhysioData = this.detectNegativePhysiognomy(landmarksData, features, imageAspect);
-
-      // 안좋은 관상 HTML 생성 (평균 위험도 이상만 표시)
-      const avgSeverity = negPhysioData.detectedTraits.length > 0
-        ? negPhysioData.detectedTraits.reduce((s, t) => s + t.severity, 0) / negPhysioData.detectedTraits.length
-        : 0;
-      const visibleTraits = negPhysioData.detectedTraits.filter(t => t.severity >= avgSeverity);
-      const negTraitsHtml = visibleTraits.length > 0
-        ? visibleTraits.map(t => `
-            <div style="margin-bottom:10px; padding:10px; background:#fff5f5; border-radius:8px; border-left:3px solid ${t.severity >= 60 ? '#dc2626' : t.severity >= 40 ? '#f59e0b' : '#fb923c'};">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                <span style="font-weight:700; font-size:0.95rem; color:#7f1d1d;">${t.icon} ${t.name} <span style="font-size:0.8rem; color:#a1a1aa;">(${t.hanja})</span></span>
-                <span style="font-weight:800; font-size:0.85rem; padding:2px 8px; border-radius:12px; color:#fff; background:${t.severity >= 60 ? '#dc2626' : t.severity >= 40 ? '#f59e0b' : '#fb923c'};">위험도 ${t.severity}%</span>
-              </div>
-              <div style="font-size:0.85rem; color:#991b1b; margin-bottom:5px; line-height:1.5;">${t.description}</div>
-              <div style="font-size:0.82rem; color:#065f46; background:#ecfdf5; padding:6px 8px; border-radius:5px;">💡 <b>개운법:</b> ${t.advice}</div>
-            </div>`).join('')
-        : '<div style="padding:12px; background:#f0fdf4; border-radius:8px; text-align:center; color:#065f46; font-size:0.9rem;">✅ 뚜렷한 흉상(凶相)이 감지되지 않았습니다. 타고난 복상(福相)입니다!</div>';
-
       // 점(痣) 위치별 관상학적 해석
       const moleData = this.analyzeMolePositions(landmarksData, features);
       const moleLead = moleData.unreadable
@@ -2241,7 +2222,7 @@ async analyze(landmarksData, expressionData, imageAspect) {
             </li>`;
       // 보통 얼굴에서 멀리 나온 자리일수록 첫인상을 정한다 — 맨 앞 두 자리를 엮어 읽고, 세 자리로 할 일을 정한다.
       const standing = [...organs].sort((a, b) => b.stand - a.stand);
-      const ogwanTogether = `다섯 자리 가운데 보통 얼굴에서 가장 멀리 나온 곳은 ${standing[0].spot}의 <b>${phyJosa(plainName(standing[0].best), '</b>과', '</b>와')} ${standing[1].spot}의 <b>${plainName(standing[1].best)}</b>입니다. ${phyJosa(standing[0].best.power, '과', '와')} ${phyJosa(standing[1].best.power, '이', '가')} 함께 움직이니, 처음 만난 사람은 이 두 가지를 먼저 알아봅니다.`;
+      const ogwanTogether = `이번 사진에서 기준값과 차이가 가장 뚜렷한 두 곳은 ${standing[0].spot}의 <b>${phyJosa(plainName(standing[0].best), '</b>과', '</b>와')} ${standing[1].spot}의 <b>${plainName(standing[1].best)}</b>입니다. ${phyJosa(standing[0].best.power, '과', '와')} ${phyJosa(standing[1].best.power, '이', '가')} 어떤 순간에 함께 드러나는지 떠올려 보세요.`;
       const ogwanPractice = standing.slice(0, 3).map((organ, index) => `
               <tr><th scope="row" style="width:64px; padding:9px 6px 9px 0; border-bottom:1px solid #e2e8f0; text-align:left; vertical-align:top; color:#1d4ed8; white-space:nowrap;">${['이번 주', '이번 달', '석 달'][index]}</th><td style="padding:9px 0; border-bottom:1px solid #e2e8f0; line-height:1.6;">${organ.best.act}<div style="font-size:0.8rem; color:#475569;">${organ.spot}의 ${phyJosa(plainName(organ.best), '을', '를')} 살리는 일</div></td></tr>`).join('');
 
@@ -2271,8 +2252,8 @@ async analyze(landmarksData, expressionData, imageAspect) {
         </div>
 
         <div style="margin-bottom: 15px; background: #fffbeb; padding: 15px; border-radius: 10px; border: 1px solid #fde68a;">
-          <div style="font-weight: 800; font-size: 1.05rem; color: #d97706; margin-bottom: 5px;"> 📜 삶의 지혜 (Advise)</div>
-          <p style="font-size: 0.95rem; color: #78350f; margin: 0;">관상의 흠결은 미소 하나로 훌륭하게 덧입혀지고, 아무리 좋은 상(相)도 오만한 태도 앞에서는 금세 빛을 잃습니다. <b>본인의 타고난 강점을 믿고 겸손하게 내면(心相)을 다루는 것</b>이 진정한 개운(開運)의 본질입니다.</p>
+          <div style="font-weight: 800; font-size: 1.05rem; color: #d97706; margin-bottom: 5px;"> 📜 삶의 지혜 · 연이의 한마디</div>
+          <p style="font-size: 0.95rem; color: #78350f; margin: 0;">사진을 찍던 날 어떤 마음이었나요? 오늘 풀이에서 <b>당신의 이야기처럼 느껴진 한 대목</b>을 골라 보세요. 그 모습이 가장 편하게 드러났던 사람과 장소를 떠올려도 좋아요.</p>
         </div>
 
         <div style="margin-bottom: 15px; background: #f0f9ff; padding: 15px; border-radius: 10px; border-left: 4px solid #0ea5e9;">
@@ -2310,27 +2291,10 @@ async analyze(landmarksData, expressionData, imageAspect) {
             </div>
         </div>
 
-        ${negPhysioData.detectedCount > 0 ? `
-        <div style="margin-bottom: 15px; background: #fef2f2; padding: 12px; border-radius: 10px; border-left: 3px solid #dc2626;">
-            <div style="font-weight: 800; font-size: 0.95rem; color: #991b1b; margin-bottom: 6px;">⚠️ 참고사항 (관심 영역)</div>
-            <div style="font-size:0.85rem; color:#7f1d1d; margin-bottom:10px;">
-              분석 결과, <b>${negPhysioData.detectedCount}개</b>의 흉상 징후가 감지되었으나, 이는 대부분의 사람에게서 나타나는 자연스러운 범위입니다.
-            </div>
-            <div style="background:#fee2e2; padding:8px; border-radius:6px; font-size:0.8rem; color:#7f1d1d; line-height:1.5;">
-              <b style="color:#991b1b;">핵심 개운법:</b> ${negPhysioData.overallAdvice.substring(0, 150)}...
-              <div style="margin-top:8px; padding-top:8px; border-top:1px solid #fecaca;">
-                <b style="color:#059669;">💡 실천 방법:</b> 의식적인 미소 연습, 따뜻한 시선 유지, 정기적인 운동과 명상이 효과적입니다.
-              </div>
-            </div>
+        <div style="margin-bottom: 15px; background: #f8fafc; padding: 12px; border-radius: 10px;">
+            <div style="font-weight: 800; font-size: 0.95rem; color: #334155; margin-bottom: 6px;">참고사항 · 사진을 읽는 기준</div>
+            <p style="font-size:0.9rem; color:#475569; margin:0;">사진 속 비율은 표정과 카메라 각도에 따라 달라져요. 동물상 비율은 세 후보의 점수를 나눠 표시한 값이에요. 전통 관상 풀이는 자신을 돌아보는 이야기로 가볍게 읽어 주세요.</p>
         </div>
-        ` : `
-        <div style="margin-bottom: 15px; background: #f0fdf4; padding: 12px; border-radius: 10px; border-left: 3px solid #10b981;">
-            <div style="font-weight: 800; font-size: 0.95rem; color: #065f46; margin-bottom: 6px;">✅ 안심하세요!</div>
-            <div style="font-size:0.85rem; color:#047857;">
-              분석 결과, 특별한 흉상(凶相) 징후가 감지되지 않았습니다. 타고난 복상(福相)입니다. 이 좋은 에너지를 감사하는 마음으로 유지하세요.
-            </div>
-        </div>
-        `}
 
       </div>
     `;
@@ -2432,6 +2396,141 @@ async analyze(landmarksData, expressionData, imageAspect) {
       faceRatio: Number.isFinite(faceRatio) ? target.faceRatio + (faceRatio - usual.faceRatio) : target.faceRatio,
       chinLength: centered.lower,
       samjung: centered
+    };
+  }
+
+  /**
+   * 《마의상법》 권1 오관·오악·삼재삼정론, 권5 상형기색부의 부위와 시기만 풀이한다.
+   * https://www.tianyashuku.com/yijing/9620/813364.html
+   * https://8s8s.com/text/literature/80/18744.932414.html
+   * 수치와 구간은 사진 관찰용이고, 성향과 실천 제안은 연이의 현대적 해석이다.
+   * 예전 저장본처럼 측정치가 없으면 결과를 추정해 채우지 않는다.
+   */
+  readMayi(features) {
+    const { samjung, faceRatio, noseFaceWidthRatio, eyeTailOffsetRatio, browGapRatio } = features || {};
+    const { upper, middle, lower } = samjung || {};
+    const thirds = [upper, middle, lower];
+    if (![...thirds, faceRatio, noseFaceWidthRatio, eyeTailOffsetRatio, browGapRatio].every(Number.isFinite)
+      || thirds.some(v => v <= 0 || v >= 1) || Math.abs(upper + middle + lower - 1) > 0.001
+      || faceRatio <= 0 || noseFaceWidthRatio <= 0 || noseFaceWidthRatio >= 1
+      || Math.abs(eyeTailOffsetRatio) >= 1 || browGapRatio <= 0) return null;
+
+    // 157개 좌표 표본의 하위·상위 사분위수. 사진의 상대적인 폭과 높이를 설명하는 데만 사용한다.
+    const band = (v, q1, q3) => v < q1 ? 0 : v > q3 ? 2 : 1;
+    const brow = band(browGapRatio, 0.732, 0.806);
+    const nose = band(noseFaceWidthRatio, 0.292, 0.322);
+    const tail = band(eyeTailOffsetRatio, -0.071, -0.005);
+    const centered = this.centerFaceProportions(features);
+    const { type, name: shape } = this.classifyFaceShape(centered);
+    const outline = {
+      round: '둥근 윤곽에서는 양옆으로 이어지는 부드러운 선이 먼저 보여요.',
+      square: '방형에 가까운 윤곽에서는 턱 쪽의 무게감이 눈에 들어와요.',
+      long: '긴 윤곽에서는 이마와 코, 턱을 잇는 세로선이 또렷해요.',
+      triangle: '역삼각형에 가까운 윤곽에서는 얼굴 위쪽에서 턱으로 갈수록 선이 모여요.'
+    }[type];
+
+    // 원본 비율로 수치를 보여 주고, 기준을 옮긴 값으로만 강조할 구간을 고른다.
+    const { upper: u, middle: m, lower: l } = centered.samjung;
+    const ordered = [u, m, l].map((v, i) => ({ v, i })).sort((a, b) => b.v - a.v);
+    const close = ordered[0].v - ordered[1].v < 0.01;
+    const phase = close ? 3 : ordered[0].i;
+    const balance = ['상정 중심', '중정 중심', '하정 중심', '두 구간 이상이 비슷한 흐름'][phase];
+    const title = ['시작할 때 길이 보이는 상', '손수 다듬으며 길을 내는 상', '끝맺음에 힘이 실리는 상', '때에 맞춰 보폭을 바꾸는 상'][phase];
+    const firstStep = ['한 가지에 시선을 모아', '주변의 반응과 내 뜻을 함께 살피며', '서로 다른 가능성을 펼쳐 놓고'][brow];
+    const summary = `${firstStep} ${[
+      '첫 방향을 정하는 데 강점이 보여요.',
+      '직접 해 본 결과를 다음 선택에 반영할 때 힘이 나요.',
+      '손에 남길 결과를 미리 그려 보면 마음이 한결 가벼워질 거예요.',
+      '계획과 실행 사이를 오갈 때 당신만의 속도를 찾기 쉬워요.'
+    ][phase]}`;
+    const upperNote = u > m + 0.01 ? 0 : m > u + 0.01 ? 2 : 1;
+    const lowerNote = l > m + 0.01 ? 0 : m > l + 0.01 ? 2 : 1;
+    const pct = v => `${(v * 100).toFixed(1)}%`;
+    const browNote = ['좁은 편이에요', '중간 범위에 들어요', '넓은 편이에요'][brow];
+    const tailNote = ['뚜렷하게 올라가는 선', '완만히 올라가는 선',
+      eyeTailOffsetRatio > 0.005 ? '바깥쪽으로 내려가는 선' : '수평에 가까운 선'][tail];
+
+    return {
+      title, summary, shape, balance,
+      topics: [
+        {
+          key: 'overview', title: '선택 앞에서 마음이 움직이는 방식', place: '명궁 · 두 눈썹 사이',
+          observation: `${outline} 눈썹 안쪽 끝 사이의 거리는 한쪽 눈 너비의 약 ${browGapRatio.toFixed(2)}배로, 비교한 사진들 중에서는 ${browNote}.`,
+          tradition: '명궁은 두 눈썹 사이의 인당을 가리켜요. 《마의상법》에서는 이 자리를 이마와 눈썹에 이어서 살펴요.',
+          reading: [
+            '미간에 시선이 모이는 인상을 선택의 순간에 빗대 볼게요. 중요한 조건 하나를 빨리 알아보는 만큼, 처음 세운 기준에 마음이 오래 머물 수도 있어요.',
+            '눈썹 사이에 적당한 여백이 보이는 상이에요. 내 생각과 다른 의견을 함께 살필 때 강점이 살아나요. 다만 여러 사람의 말이 다 일리 있게 들리면 결정을 미루기 쉽겠어요.',
+            '미간의 여백처럼 생각을 펼칠 공간을 넉넉히 두는 모습으로 읽어요. 뜻밖의 대안을 찾는 재미가 커질수록 처음에 왜 이 일을 시작했는지 놓치기 쉬워요.'
+          ][brow],
+          advice: [
+            '결정 전에 “이 조건이 달라져도 같은 선택을 할까?” 하고 한 번만 더 물어보세요.',
+            '다른 사람에게 의견을 묻기 전에 당신이 고른 답을 적어 두세요. 마음이 움직인 이유가 더 잘 보여요.',
+            '마음에 드는 선택지 두 개만 남기고, 각각 이번 주에 해 볼 수 있는 일을 하나씩 적어 보세요.'
+          ][brow]
+        },
+        {
+          key: 'work', title: '일에서 내 몫을 찾는 법', place: '관록궁 · 이마',
+          observation: `이마 위쪽부터 미간까지가 세 구간을 합친 길이의 ${pct(upper)}, 미간부터 코 아래까지가 ${pct(middle)}예요. 구간별 기준에 맞춰 비교하면 ${['상정 쪽이 더 두드러져요.', '두 구간의 비중이 비슷해요.', '중정 쪽이 더 두드러져요.'][upperNote]}`,
+          tradition: '관록궁은 예전의 관직과 맡은 일을 살피던 자리예요. 이마는 오악, 곧 얼굴의 다섯 산 중 남쪽 산에 해당해요.',
+          reading: [
+            '상정에 힘이 실리면 일이 막 시작될 때 방향을 잡는 모습으로 읽어요. 모두가 세부 일정부터 정하려 할 때, 어떤 결과를 원하는지 되묻는 사람이 되어 보세요.',
+            '이마에서 코로 이어지는 흐름이 고르면 계획을 실제 일로 옮기는 역할을 떠올릴 수 있어요. 좋은 생각을 실행할 사람과 시기가 분명한 계획으로 바꿔 주는 게 당신의 몫일 수 있어요.',
+            '중정이 돋보이면 직접 해 보며 막힌 곳을 찾아내는 힘에 주목해요. 누구보다 먼저 불편을 알아채고도 묵묵히 고치기만 하면 그 수고가 가려질 수 있어요.'
+          ][upperNote],
+          advice: [
+            '다음 회의 전에 “이번에 꼭 해결할 한 가지”를 적어 보세요. 꼭 당신이 맡아야 하는 일도 함께 골라 보세요.',
+            '다음에 일을 넘길 때는 “여기까지 해 봤고 이 부분을 같이 정하고 싶어요”라고 말해 보세요.',
+            '이번 주에 손본 일 하나를 골라, 바꾸기 전과 후가 어떻게 달라졌는지 두 줄로 공유해 보세요.'
+          ][upperNote]
+        },
+        {
+          key: 'money', title: '돈을 쓰고 남기는 기준', place: '재백궁 · 코와 콧방울',
+          observation: `양 콧방울 사이의 너비는 얼굴 폭의 약 ${pct(noseFaceWidthRatio)}로 ${['좁은 편이에요.', '중간 범위에 들어요.', '넓은 편이에요.'][nose]} 중정과 하정을 보정해 견주면 ${['턱 쪽에 무게가 실려요.', '두 구간이 비슷해요.', '코 쪽이 더 도드라져요.'][lowerNote]}`,
+          tradition: '재백궁에서 살피는 자리 중 하나가 준두, 곧 코끝이에요. 오악에서는 코를 가운데 산으로 보고 양쪽 광대와 어울리는지도 살펴요.',
+          reading: [
+            '폭이 좁게 모이는 모습에서 한 곳에 집중해 쓰는 방식을 떠올려요. 작은 지출을 꼼꼼히 챙기면서도 유독 좋아하는 취미 앞에서만 기준이 느슨해지곤 하죠.',
+            '코가 얼굴 가운데 자연스럽게 자리한 모습에서 쓰는 즐거움과 남기는 보람을 함께 생각해 봐요. 평소 지출은 잘 맞아도 약속이 몰리는 달에는 균형이 흔들릴 수 있어요.',
+            '넓게 펼쳐진 선은 사람과 경험에 넉넉히 쓰는 장면에 빗댈 수 있어요. 함께하는 자리가 즐거워 내 몫을 넘겨 맡는 일도 있는지 돌아보세요.'
+          ][nose],
+          advice: [
+            '다음 달에도 남기고 싶은 돈이나 물건을 먼저 정해 보세요. 지난달에 산 것 중 지금도 잘 쓰는 게 좋은 단서예요.',
+            '다음 달 달력에 꼭 필요한 지출과 기꺼이 쓰고 싶은 지출을 나란히 표시해 보세요.',
+            '오늘 눈길이 가는 물건이 있다면, 내일 다시 봐도 필요한지 한 번 더 살펴보세요.'
+          ][lowerNote]
+        },
+        {
+          key: 'love', title: '가까운 사이에서 전하는 마음', place: '부부궁 · 눈꼬리 주변',
+          observation: `양쪽 눈 안팎의 높이를 평균해 보니 ${tailNote}이 보여요. 눈썹 사이 간격은 ${browNote}. 표정에 따라 눈꼬리 높이도 달라져요.`,
+          tradition: '옛 관상서에서는 눈꼬리 주변을 배우자와의 인연을 살피는 자리로 보았어요. 지금은 가까운 사람과 마음을 주고받는 방식에 비춰 볼게요.',
+          reading: [
+            '위로 뻗는 눈매의 또렷함을 대화에 빗대면, 원하는 걸 먼저 말하는 장면이 떠올라요. 만날 날짜를 선뜻 정하는 모습이 누군가에겐 반갑고, 누군가에겐 조금 이르게 느껴지기도 해요.',
+            '완만한 눈매처럼 말을 부드럽게 이어 가는 모습이에요. 서로 기분을 살피다 보면 정작 당신이 원하는 게 무엇인지는 뒤로 밀릴 수 있어요.',
+            '눈끝이 편안하게 이어지는 인상에서는 상대가 말을 마칠 때까지 기다려 주는 모습을 떠올려요. 조용히 들을 때도 반가운 마음만큼은 말로 들려주면 좋아요.'
+          ][tail],
+          advice: [
+            '답을 빨리 듣고 싶은 날엔 “오늘 결정하지 않아도 괜찮아. 넌 어떤 게 좋아?”라고 물어보세요.',
+            '약속을 잡을 때 “난 산책하고 싶어. 너는 어때?”처럼 내 바람과 질문을 한 문장씩 건네 보세요.',
+            '여러 가지를 제안하기 전에 “네가 먼저 연락해 줘서 기뻤어”처럼 지금 마음 하나만 먼저 전해 보세요.'
+          ][brow]
+        },
+        {
+          key: 'life', title: '초년부터 말년까지 이어지는 힘', place: '삼정 · 이마에서 턱까지',
+          observation: `상정 ${pct(upper)}, 중정 ${pct(middle)}, 하정 ${pct(lower)}예요. 사진에서는 코 아래부터 턱까지가 길게 잡히기 쉬워 각 구간을 같은 방식으로 잰 기준값과 따로 비교했어요.`,
+          tradition: '삼정은 얼굴을 위·가운데·아래로 나눈 세 자리예요. 상정은 초년의 배움, 중정은 중년의 활동, 하정은 말년의 생활 기반에 연결해 읽어요.',
+          reading: [
+            '상정이 돋보이는 상은 초년에 익힌 방식이 중년의 일에 실마리가 되고, 나중에는 누군가에게 전해 줄 경험이 되는 흐름이에요. 오래전 즐겨 하던 일을 하나 떠올려 보세요.',
+            '중정이 돋보이는 상은 일찍 배운 것이 현장에서 사람을 만나며 쓰임을 찾는 흐름이에요. 중년에 거듭 풀어낸 문제가 훗날 다른 사람을 도울 지혜가 될 수 있어요.',
+            '하정이 돋보이는 상에서는 배운 것을 일로 옮긴 뒤 무엇이 생활에 남는지에 주목해요. 한 번의 큰 성과보다 오랜 시간 쌓은 습관과 관계가 후반의 든든한 바탕이 될 수 있어요.',
+            '두 구간 이상이 비슷하게 드러나 한 시기에만 무게를 두기 어려워요. 배운 걸 일에 쓰고, 일을 하다 알게 된 것을 다시 일상에 들이는 순환을 떠올려 보세요.'
+          ][phase],
+          advice: [
+            '예전에 시간 가는 줄 모르고 하던 일을 이번 주 일정에 잠깐 넣어 보세요. 지금 하는 일과 닿는 점을 찾을 수 있어요.',
+            '요즘 자주 받는 질문 하나에 답을 적어 두세요. 다음번엔 당신의 경험이 담긴 작은 안내서가 될 거예요.',
+            '바쁜 날에도 이어 가고 싶은 습관을 하나만 고르세요. 오늘부터 지킬 수 있을 만큼 작게 시작해도 충분해요.',
+            '이번 달에 새로 배운 것, 써 본 것, 계속할 것을 한 줄씩 적어 보세요. 다음에 힘을 쓸 자리가 보여요.'
+          ][phase]
+        }
+      ]
     };
   }
 

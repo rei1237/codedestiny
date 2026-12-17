@@ -123,6 +123,8 @@ assert.ok(!isPremium('삶의 지혜 (Advise)'), '삶의 지혜=무료');
   w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
   w.requestAnimationFrame = (cb) => setTimeout(cb, 0);
   w.scrollTo = () => {};
+  w.HTMLElement.prototype.scrollTo = () => {};
+  w.HTMLElement.prototype.scrollIntoView = () => {};
   w.eval(read('AnalysisEngine.js'));
   w.eval(read('PhysiognomyUI.js'));
   await w.faceAnalysisEngine.loadDatabase();
@@ -138,6 +140,18 @@ assert.ok(!isPremium('삶의 지혜 (Advise)'), '삶의 지혜=무료');
   fx.indices.forEach((idx, i) => { lm[idx] = { x: sample.points[i][0], y: sample.points[i][1], z: sample.points[i][2] }; });
   const result = await w.faceAnalysisEngine.analyze(lm, null, sample.aspect);
   w.setResultMeta(result, [{ title: 'A' }, { title: 'B' }]);
+
+  const animalIds = new Set(w.faceAnalysisEngine.animalDb.animals.map((animal) => animal.id));
+  assert.equal(animalIds.size, 27, '동물상별로 고유한 그림이 있어야 함');
+  for (const id of animalIds) {
+    const image = readFileSync(resolve(root, 'public/images/physiognomy/animals', id + '.webp'));
+    assert.equal(image.toString('ascii', 8, 12), 'WEBP', id + ' 동물상 삽화 형식');
+  }
+  const portraits = [...host.querySelectorAll('img')];
+  assert.equal(portraits.length, 3, 'TOP3 동물 그림 세 장');
+  portraits.forEach((img, index) => {
+    assert.equal(new URL(img.src).pathname, '/images/physiognomy/animals/' + result.top3[index].animal.id + '.webp');
+  });
 
   // 오관 구역에는 다섯 부위가 한 번씩, 상의 이름과 닮은 정도와 함께 나온다.
   const report = new JSDOM(result.expertReportHtml).window.document;
@@ -165,6 +179,77 @@ assert.ok(!isPremium('삶의 지혜 (Advise)'), '삶의 지혜=무료');
   // 궁합 화면으로 전환하면 솔로 분석의 TOP3 가 남으면 안 된다.
   assert.match(ui, /hidePhyTop3\(\); \/\/ 솔로 분석의 TOP3 가 궁합 화면에 남지 않도록/, '궁합 전환 시 TOP3 정리');
   assert.equal((ui.match(/hidePhyTop3\(\);/g) || []).length, 2, '궁합 성공·실패 두 경로 모두에서 정리');
+
+  // ── 7. 마의상법 상담은 동물 종류와 무관하게 사진에서 얻은 좌표로 달라져야 한다. ──
+  const analysis = w.faceAnalysisEngine;
+  const mayi = analysis.readMayi(result.extractedFeatures);
+  const topicKeys = ['overview', 'work', 'money', 'love', 'life'];
+  assert.deepEqual(Array.from(mayi.topics, (topic) => topic.key), topicKeys);
+  const checkText = (record, fields) => {
+    for (const key of fields) {
+      assert.equal(typeof record[key], 'string', key);
+      assert.match(record[key], /[가-힣]/, key);
+      assert.doesNotMatch(record[key], /undefined|NaN|Infinity/, key);
+    }
+  };
+  checkText(mayi, ['title', 'summary', 'shape', 'balance']);
+  for (const topic of mayi.topics) {
+    checkText(topic, ['title', 'place', 'observation', 'tradition', 'reading', 'advice']);
+  }
+  assert.equal(analysis.readMayi({ ...result.extractedFeatures, browGapRatio: null }), null, '누락된 측정치로 풀이를 만들지 않음');
+  // 코 양쪽 좌표만 바꿔도 해당 부위 관찰과 풀이가 함께 변하는지 대조한다.
+  function moneyAtWidth(scale) {
+    const points = lm.slice();
+    for (const i of [129, 358]) {
+      points[i] = { ...lm[i], x: lm[2].x + scale * (lm[i].x - lm[2].x) };
+    }
+    const features = analysis.extractGeometricFeatures(points, sample.aspect);
+    return analysis.readMayi(features).topics.find((topic) => topic.key === 'money');
+  }
+  const narrow = moneyAtWidth(0.7);
+  const wide = moneyAtWidth(1.3);
+  assert.notEqual(narrow.observation, wide.observation);
+  assert.notEqual(narrow.reading, wide.reading);
+
+  // ── 8. 실제 결제 없이 사진 품질, 구매 취소, 승인, 재촬영을 차례로 확인한다. ──
+  const attempts = [];
+  w._cdCoinGatePerUse = (cost, reason, grant, cancel, options) => {
+    attempts.push({ cost, reason, grant, cancel, options });
+  };
+  const buy = () => w.document.getElementById('phyMayiBuy')?.click();
+  const chapters = () => w.document.querySelectorAll('#phyYeoniReading [data-phy-topic]');
+  const assertLocked = () => {
+    assert.equal(chapters().length, 0, '승인 전에는 상담 본문과 주제 목록이 없어야 함');
+    assert.ok(!w.document.body.textContent.includes(mayi.topics[0].reading), '결제 전 상담 본문 미노출');
+  };
+  w.showMayiOffer({ ...result, qualityScore: 61, extractedFeatures: { ...result.extractedFeatures, qualityScore: 61 } });
+  buy();
+  assert.equal(attempts.length, 0, '저품질 사진은 구매 차단');
+  assertLocked();
+  w.showMayiOffer(result);
+  assert.equal(w.document.getElementById('phyMayiOffer').hidden, false);
+  buy();
+  assert.equal(attempts.length, 1);
+  const first = attempts[0];
+  assert.equal(first.cost, 100, '심층 관상 단건 결제 10,000원');
+  assert.equal(first.options.featureKey, 'physiognomy-mayi-deep');
+  assert.equal(first.options.serviceKey, 'physiognomy');
+  assert.ok(first.options.resume?.kind, '결제 복귀 핸들러 지정');
+  assertLocked();
+  await first.cancel();
+  assertLocked();
+  buy();
+  assert.equal(attempts.length, 2, '취소 후 다시 구매 가능');
+  await attempts[1].grant();
+  assert.deepEqual(Array.from(chapters(), (el) => el.dataset.phyTopic), topicKeys);
+  for (const button of chapters()) {
+    button.click();
+    const topic = mayi.topics.find((item) => item.key === button.dataset.phyTopic);
+    assert.ok(w.document.getElementById('phyYeoniReading').textContent.includes(topic.reading), topic.key + ' 상담 풀이 노출');
+  }
+  assert.equal(attempts.length, 2, '주제 이동 중 재과금 금지');
+  w.resetPhysiognomyApp();
+  assertLocked();
 }
 
-console.log('[verify-physiognomy-report] PASS — 7섹션 무중복, 오관 5부위, 오관·점 프리미엄 게이트 등록, TOP3 히어로 실렌더');
+console.log('[verify-physiognomy-report] PASS — 7섹션 무중복, 오관 5부위, 오관·점 프리미엄 게이트 등록, TOP3 히어로 실렌더, 동물 27종, 마의상법 5주제·모의 결제');

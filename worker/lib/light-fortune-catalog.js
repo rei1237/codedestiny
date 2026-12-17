@@ -16,6 +16,7 @@ const SAJU_BUNDLE_ONLY = '2026-11-04 사용자 결정: 사주 항목은 29,000�
 export const LIGHT_FORTUNE_AUDIT_EXCLUDED_KEYS = Object.freeze({
   'premium-sibyl-dominator': '결제 뒤 generateSibylCounsel이 Gemini를 호출한다',
   'yeoni-beauty-recipe': '2026-12-03 운영 결정: 아우라 사진관은 이용권 사용 시 상품의 이용권 한도를 차감한다',
+  'physiognomy-mayi-deep': '2026-12-18 별도 심층 상담으로 승인한 10,000원 상품으로 라이트 운세 균일가 대상에서 제외한다',
   premiumDivinationPack: '천체의 선율 등 언어 모델 상품 권한을 함께 연다',
   sajuDiary: '결제 뒤 실행 경로를 찾지 못했다',
   'sukuyo-symbolic-comparison': '판매 종료',

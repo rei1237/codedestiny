@@ -921,9 +921,9 @@ export const SERVICE_MAP = {
     title: "전문가 동물 관상 - 셀카 얼굴 분석",
     h1: "전문가 동물 관상",
     description: "셀카에 담긴 얼굴형과 인상의 결에서 성향과 분위기의 흐름을 읽습니다.",
-    seoText: "전문가 동물 관상에서는 얼굴 이미지 위로 동물상 비유와 해석의 포인트가 자연스럽게 떠오릅니다.",
+    seoText: "꽃돼지 연이가 정면 사진을 보고 동물 27종 중 인상이 닮은 세 가지 동물상을 그림으로 보여 드려요.",
     ogImage: "https://code-destiny.com/fuctionassets/ai%20animal.webp",
-    landingPoints: ["셀카 기반 얼굴형 분석", "동물상 비유 해석", "가볍게 즐기는 성향 리포트"],
+    landingPoints: ["셀카 기반 얼굴형 분석", "동물상 비유 해석", "닮은 동물 세 가지 비교"],
     localized: {
       en: {
         title: "AI Animal Face Reading - selfie-based face analysis",

@@ -426,6 +426,20 @@ export async function ogwanReport({ face = ogwanFace(), aspect = 1, dots = [[345
   const blocks = [...new JSDOM(expertReportHtml).window.document.body.firstElementChild.children];
   return { organs: blocks.find((node) => /오관\(五官\) 정밀 분석/.test(node.textContent)), moles: blocks.find((node) => /피부와 점\(痣\) 분석/.test(node.textContent)) };
 }
+function mayiDeep() {
+  const engine = loadFaceEngine();
+  const report = engine.readMayi(engine.extractGeometricFeatures(ogwanFace(), 1));
+  return {
+    question: '얼굴의 여러 자리를 함께 보면 어떤 흐름이 보이나요?',
+    chapters: [
+      { role: 'answer', title: report.title, paragraphs: [report.summary] },
+      ...report.topics.map(({ title, observation, tradition, reading, advice }) => ({
+        role: 'detail', title, paragraphs: [observation, tradition, reading, advice],
+      })),
+    ],
+  };
+}
+
 async function ogwanMole(input) {
   const { organs, moles } = await ogwanReport(input);
   const text = (node) => node.textContent.replace(/\s+/g, ' ').trim();
@@ -527,6 +541,7 @@ export const STATIC_VOICE_FAMILIES = Object.freeze({
   'kemet-oracle': { narrator: '연이', render: kemet },
   'pastlife-compat': { narrator: '연이', render: pastLife },
   'ogwan-mole': { narrator: '연이', render: ogwanMole },
+  'mayi-deep': { narrator: '연이', render: mayiDeep },
   'today-hub': { narrator: '연이', render: todayHub },
   'meeting-place': { narrator: '연이', render: meetingPlace },
   'vedic-compat': { narrator: '윤달', render: vedicCompat },

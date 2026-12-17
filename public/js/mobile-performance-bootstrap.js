@@ -678,8 +678,8 @@ function setupLazySectionHydration() {
 
 function setupFeatureCodeSplit() {
   const loaders = {
-    physiognomy: () => __loadScriptOnce('AnalysisEngine.js?v=h27ea0125742b').then(() => __loadScriptOnce('PhysiognomyUI.js?v=h4a28a6ee94b2')),
-    pastLifeFace: () => __loadScriptOnce('AnalysisEngine.js?v=h27ea0125742b').then(() => __loadScriptOnce('PastLifeFaceUI.js?v=hbd04f6ee6ec5')),
+    physiognomy: () => __loadScriptOnce('AnalysisEngine.js?v=hfd2d3c16c1ec').then(() => __loadScriptOnce('PhysiognomyUI.js?v=h9a2197e4816f')),
+    pastLifeFace: () => __loadScriptOnce('AnalysisEngine.js?v=hfd2d3c16c1ec').then(() => __loadScriptOnce('PastLifeFaceUI.js?v=hbd04f6ee6ec5')),
     mbti: () => __loadScriptOnce('js/astral-soul.js'),
     hwatu: () => __loadScriptOnce('HwatuFortune.js?v=haecc3241c877')
   };

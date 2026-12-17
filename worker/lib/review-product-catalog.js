@@ -251,10 +251,11 @@ export const REVIEW_PRODUCTS = Object.freeze([
   {
     productId: "physiognomy",
     name: "관상 분석",
-    summary: "얼굴의 오관과 점으로 읽는 기질과 흐름",
+    summary: "삼정과 오관, 얼굴의 점으로 읽는 기질과 흐름",
     href: "/physiognomy",
     featureKeys: Object.freeze([
       "physiognomy-ogwan-mole-deep",
+      "physiognomy-mayi-deep",
     ]),
   },
   {
