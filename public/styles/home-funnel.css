@@ -1470,6 +1470,33 @@ html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode) #cdHomeFunnel
 #cdAllFortunesRoot .gk-af__bar > .cd-af__filters > summary { padding-inline-end: 8.5rem; }
 #cdAllFortunesRoot .gk-af__bar > .cd-af__sort { grid-row: 1; grid-column: 2; margin-left: 0; }
 #cdAllFortunesRoot .cd-af__status { min-height: 0; padding: 0; }
+#cdAllFortunesRoot .gk-af__concerns:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(45%, 170px), 1fr));
+  gap: 8px;
+  margin-block: 4px 14px;
+}
+#cdAllFortunesRoot .gk-af__concerns button {
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 1px solid var(--gk-line);
+  border-radius: 12px;
+  background: transparent;
+  font: 600 14px/1.45 var(--font-body);
+  color: var(--gk-ink-body);
+  word-break: keep-all;
+  text-wrap: balance;
+  cursor: pointer;
+}
+#cdAllFortunesRoot .gk-af__concerns button[aria-pressed="true"] {
+  color: var(--gk-ink-accent);
+  background: var(--gk-accent-tint);
+  border-color: currentColor;
+  box-shadow: inset 0 0 0 1px currentColor;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#cdAllFortunesRoot .gk-af__concerns button:focus-visible { outline: 2px solid var(--gk-ink-accent); outline-offset: 2px; }
 #cdAllFortunesRoot .cd-af__status:has(.cd-af__reset[hidden]) .cd-af__summary { line-height: 44px; }
 /* 결과 칸은 최소 높이를 잡아 짧은 카테고리로 바꿀 때 스크롤 위치가 잘려 화면이 튀지 않게 한다. */
 #cdAllFortunesRoot .gk-af__results { min-height: min(70svh, 720px); }

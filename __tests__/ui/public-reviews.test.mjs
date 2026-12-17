@@ -55,6 +55,46 @@ test('returning to the tab fetches approval changes, no-store, error retry recov
  }finally{stop?.();Object.assign(globalThis,old);dom.window.close();}
 });
 
+test('offscreen reviews wait for approach and each return refreshes only once while in flight',async()=>{
+ const dom=new JSDOM('<section>'+renderReviewShell('yeongnyangi')+'</section>',{pretendToBeVisual:true});
+ const old={window:globalThis.window,document:globalThis.document,fetch:globalThis.fetch};
+ const {window}=dom,host=window.document.querySelector('section');
+ let intersect,disconnected=false,stop;
+ const calls=[];
+ window.IntersectionObserver=class {
+  constructor(callback){intersect=isIntersecting=>callback([{target:host,isIntersecting}]);}
+  observe(node){assert.equal(node,host);}
+  disconnect(){disconnected=true;}
+ };
+ Object.assign(globalThis,{window,document:window.document,fetch:async(url,{signal})=>{
+  calls.push({url,signal});
+  return {ok:true,json:async()=>url.includes('/summary')?{ok:true,total:1,average:4}:{ok:true,items:[item]}};
+ }});
+ const settle=()=>new Promise(resolve=>setImmediate(resolve));
+ const focus=()=>window.dispatchEvent(new window.Event('focus'));
+ const visibility=state=>{
+  Object.defineProperty(window.document,'visibilityState',{configurable:true,value:state});
+  window.document.dispatchEvent(new window.Event('visibilitychange'));
+ };
+ try{
+  stop=mountPublicReviews(host,{service:'yeongnyangi'});
+  focus();visibility('visible');intersect(false);await settle();
+  assert.equal(calls.length,0);
+  intersect(true);await settle();
+  assert.equal(calls.length,2);assert.match(host.textContent,/갑자일주/);
+  intersect(false);intersect(true);await settle();
+  assert.equal(calls.length,2);
+  visibility('visible');focus();await settle();
+  assert.equal(calls.length,4);assert.equal(calls[2].signal.aborted,false);
+  intersect(false);focus();await settle();assert.equal(calls.length,4);
+  intersect(true);assert.equal(calls.length,6);
+  visibility('hidden');assert.equal(calls[4].signal.aborted,true);
+  visibility('visible');focus();assert.equal(calls.length,8);
+  stop();assert.equal(disconnected,true);assert.equal(calls[6].signal.aborted,true);
+  intersect(true);focus();await settle();assert.equal(calls.length,8);
+ }finally{stop?.();Object.assign(globalThis,old);window.close();}
+});
+
 test('React home retains loaded reviews when the parent rerenders after a viewport change',async()=>{
  const {build}=await import('esbuild'),{createRequire}=await import('node:module');const require=createRequire(import.meta.url),Module=require('node:module');
  const React=require('react'),{createRoot}=require('react-dom/client');

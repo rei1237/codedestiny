@@ -292,9 +292,9 @@ const LOVE_SECRET_CLIENT_COPY: Partial<Record<LoadingLocale, LoveSecretClientCop
       pattern: "반복되는 마음의 습관을 짚습니다.", custom: "지금 가장 아픈 질문을 그대로 적습니다.",
     },
     heroPromises: ["사주 명식 기반", "연애 심리 분석", "오늘 할 행동까지"],
-    stepTitle: { status: "지금의 연애 상태", focus: "상담 스타일과 질문", me: "내 정보", partner: "상대방 정보 · 확인" },
+    stepTitle: { status: "지금의 연애 상태", focus: "상담 주제와 질문", me: "내 정보", partner: "상대방 정보 · 확인" },
     stepHelper: {
-      status: "어디쯤 서 있는지부터 알려 주세요. 조언의 온도가 여기서 정해집니다.",
+      status: "지금 두 사람의 상황과 가장 가까운 항목을 하나 골라 주세요.",
       focus: "가장 듣고 싶은 이야기를 고르고, 궁금한 질문을 그대로 적어 주세요.",
       me: "명식을 세우기 위한 생년 정보입니다. 프로필 카드가 있으면 자동으로 채워집니다.",
       partner: "상대 정보는 선택입니다. 없으면 내 연애 흐름 중심으로 읽어 드립니다.",
@@ -2414,15 +2414,18 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
       return;
     }
     setError("");
-    setStep((current) => Math.min(LAST_STEP, current + 1));
+    moveStep(1);
   }
 
-  function focusFirstStepField() {
-    setStep(0);
-    if (typeof window === "undefined") return;
+  function focusCurrentStep() {
     const target = document.getElementById(FORM_ANCHOR_ID);
-    target?.scrollIntoView({ behavior: "smooth", block: "start" });
-    window.setTimeout(() => target?.querySelector<HTMLButtonElement>("button")?.focus(), 420);
+    target?.querySelector<HTMLElement>("[data-ls-heading]")?.focus({ preventScroll: true });
+    target?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
+  }
+
+  function moveStep(delta: 1 | -1) {
+    setStep((current) => Math.max(0, Math.min(LAST_STEP, current + delta)));
+    window.requestAnimationFrame(focusCurrentStep);
   }
 
   const stepPercent = Math.round(((step + 1) / STEPS.length) * 100);
@@ -2436,22 +2439,19 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
       <div className={`pointer-events-none fixed inset-0 ${theme.pageBg}`} aria-hidden="true" />
 
       <section className={`${intro.shell} flex flex-col gap-6`}>
-        <LoveSecretHero showWebPrice={paymentSurface !== "toss"} onStart={focusFirstStepField} busy={busy} mastersHref={!busy && !resultUrl ? `#${LOVE_MASTERS_ANCHOR_ID}` : undefined} />
+        <LoveSecretHero showWebPrice={paymentSurface !== "toss"} onStart={focusCurrentStep} busy={busy} mastersHref={!busy && !resultUrl ? `#${LOVE_MASTERS_ANCHOR_ID}` : undefined} />
 
         {/* 생성 중에는 레일을 숨긴다. 진행은 아래 GenerationProgress 가 실제 완성 수로만 말한다. */}
         {/* D5(카피 덱 #19): 첫 입력 위에서 가격과 이용권 차감을 먼저 보인다. 결제 직전에 처음 보면 이탈한다. 한국어 웹 화면만. */}
         {!busy && paymentSurface !== "toss" && !resultUrl && copy === LOVE_SECRET_CLIENT_COPY.ko && <PurchasePriceLine featureKey="love-secret-ai-consultation" />}
         {!busy && (
           <LoveSecretProgressRail
-            label={copy.stepLabelFormat(step + 1, copy.stepTitle[activeStep.id])}
+            label={`${copy.progressFormSrLabel} · ${step + 1} / ${STEPS.length}`}
             percent={stepPercent}
             next={copy === LOVE_SECRET_CLIENT_COPY.ko ? (step < LAST_STEP ? `다음 · ${copy.stepTitle[STEPS[step + 1].id]}` : "마지막 단계 · 확인하고 시작해요") : undefined}
           />
         )}
 
-        <div className={intro.valueSlot}>
-          <ExpertValueCards theme="love" points={[{ title: "내 마음의 속도", description: "지금 관계에서 내가 먼저 반응하는 지점과 원하는 거리를 살핍니다." }, { title: "상대와의 결", description: "상대의 마음을 단정하지 않고 관계의 패턴과 흐름으로 읽습니다." }, { title: "다음 대화", description: "불안을 키우기보다 지금 선택할 수 있는 대화와 간격을 정리합니다." }]} />
-        </div>
         <div className={styles.formLayout}>
           <form data-moonlit-form="" onSubmit={event=>{if(price.confirm(event,Boolean(pendingGenerationRef.current)))void handleSubmit(event);}} id={FORM_ANCHOR_ID} className={styles.entryForm}>
             <div
@@ -2494,11 +2494,8 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
                       <activeStep.Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold tracking-[0.14em] text-[var(--ls-accent)]">
-                        STEP {step + 1} / {STEPS.length}
-                      </p>
-                      <h2 className="mt-1 break-keep text-xl font-normal text-[var(--ls-text)] [font-family:var(--font-serif)] sm:text-2xl">
-                        {copy.stepTitle[activeStep.id]}
+                      <h2 data-ls-heading="" tabIndex={-1} className="break-keep text-xl font-normal text-[var(--ls-text)] [font-family:var(--font-serif)] sm:text-2xl">
+                        {copy.stepLabelFormat(step + 1, copy.stepTitle[activeStep.id])}
                       </h2>
                       <p className="mt-1.5 text-sm leading-6 text-[var(--ls-text-muted)]">{copy.stepHelper[activeStep.id]}</p>
                     </div>
@@ -2586,7 +2583,7 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
                 <button
                   type="button"
                   className={`${theme.focusRing} inline-flex min-h-12 items-center gap-2 rounded-2xl border border-[var(--ls-line-control)] px-4 text-sm font-bold text-[var(--ls-text)] transition hover:bg-[var(--ls-surface-sunken)] disabled:cursor-not-allowed disabled:opacity-45`}
-                  onClick={() => setStep((current) => Math.max(0, current - 1))}
+                  onClick={() => { setError(""); moveStep(-1); }}
                   disabled={busy || step === 0}
                 >
                   <ChevronLeft className="h-4 w-4" aria-hidden="true" />
@@ -2649,7 +2646,10 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
             )}
           </aside>
         </div>
-          <ExpertStickyCta theme="love" targetId={FORM_ANCHOR_ID} watchId={HERO_START_ID} label={copy.heroStartCta} price={paymentSurface === "toss" ? undefined : <PriceBadge featureKey="love-secret-ai-consultation" prefix="상담 이용 가격 " />} />
+        <div className={intro.valueSlot}>
+          <ExpertValueCards theme="love" points={[{ title: "내 마음의 속도", description: "지금 관계에서 내가 먼저 반응하는 지점과 원하는 거리를 살핍니다." }, { title: "상대와의 결", description: "상대의 마음을 단정하지 않고 관계의 패턴과 흐름으로 읽습니다." }, { title: "다음 대화", description: "불안을 키우기보다 지금 선택할 수 있는 대화와 간격을 정리합니다." }]} />
+        </div>
+        <ExpertStickyCta theme="love" targetId={FORM_ANCHOR_ID} watchId={HERO_START_ID} label={copy.heroStartCta} price={paymentSurface === "toss" ? undefined : <PriceBadge featureKey="love-secret-ai-consultation" prefix="상담 이용 가격 " />} />
         {paymentSurface !== "toss" && copy === LOVE_SECRET_CLIENT_COPY.ko && !busy && !resultUrl && <ReviewProof brand="ggulggul" productId="love-coach" sampleHref="#service-samples-love-secret" />}
         {copy === LOVE_SECRET_CLIENT_COPY.ko && <CraftedProductDisclosure featureKey="love-secret-ai-consultation" />}
       </section>
@@ -2723,7 +2723,7 @@ function LoveSecretStatusPicker({
 }) {
   const copy = useLoveSecretClientCopy();
   return (
-    <div className="flex flex-wrap gap-2.5">
+    <div className={styles.statusChoices} role="group" aria-label={copy.stepTitle.status}>
       {RELATIONSHIP_VALUES.map((itemValue) => (
         <button
           key={itemValue}
@@ -2733,7 +2733,7 @@ function LoveSecretStatusPicker({
           onClick={() => onChange(itemValue)}
           className={cx(
             theme.focusRing,
-            "min-h-11 rounded-full border px-4 text-sm font-semibold transition disabled:opacity-55",
+            "min-h-12 rounded-2xl border px-3 py-2 text-sm font-semibold transition disabled:opacity-55",
             value === itemValue
               ? "border-[var(--ls-accent)] bg-[var(--ls-accent)] text-[var(--ls-accent-ink)]"
               : "border-[var(--ls-line-control)] bg-[var(--ls-surface-2)] text-[var(--ls-text)] hover:bg-[var(--ls-surface-sunken)]",

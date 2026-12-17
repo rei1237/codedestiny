@@ -234,7 +234,7 @@
       "calendarTypeAria": "कैलेंडर प्रकार",
       "birthHourLabel": "जन्म का समय",
       "birthMinuteLabel": "जन्म मिनट",
-      "birthTimeUnknownAria": "यदि आप अपना जन्म समय नहीं जानते हैं तो दोपहर का समय निर्धारित करें",
+      "birthTimeUnknownAria": "जन्म का समय अज्ञात है",
       "birthCountryAria": "जन्म देश",
       "kakaoEventAria": "काकाओ शेयर इवेंट लिंक बनाएं",
       "syncErrorTitle": "आपका प्रोफ़ाइल कार्ड लोड नहीं हो सका",

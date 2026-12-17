@@ -359,20 +359,24 @@
     );
   }
 
-  function markNativeNodes() {
+  // 한국어 첫 방문은 원문을 보관하는 한 번의 순회로 끝낸다. 언어 복귀 때만 달라진 값을 복원한다.
+  function markNativeNodes(restoreKorean) {
     Array.prototype.forEach.call(document.querySelectorAll('[data-cd-trans], [data-cd-trans-attr], .custom-trans'), function (el) {
-      el.classList.add('notranslate');
-      if (shouldTranslateText(el) && !el.hasAttribute('data-cd-origin-text')) {
-        el.setAttribute('data-cd-origin-text', el.textContent || '');
+      if (!el.classList.contains('notranslate')) el.classList.add('notranslate');
+      if (shouldTranslateText(el)) {
+        var original = el.getAttribute('data-cd-origin-text');
+        if (original === null) el.setAttribute('data-cd-origin-text', el.textContent || '');
+        else if (restoreKorean && el.textContent !== original) el.textContent = original;
       }
-      var attrSpec = el.getAttribute('data-cd-trans-attr') || '';
+      var attrSpec = el.getAttribute('data-cd-trans-attr');
+      if (!attrSpec) return;
       attrSpec.split(',').map(function (item) { return item.trim(); }).filter(Boolean).forEach(function (item) {
         var attrName = item.split(':')[0].trim();
         if (!attrName) return;
         var originName = 'data-cd-origin-attr-' + attrName.replace(/[^a-zA-Z0-9_-]/g, '-');
-        if (!el.hasAttribute(originName)) {
-          el.setAttribute(originName, el.getAttribute(attrName) || '');
-        }
+        var originValue = el.getAttribute(originName);
+        if (originValue === null) el.setAttribute(originName, el.getAttribute(attrName) || '');
+        else if (restoreKorean && el.getAttribute(attrName) !== originValue) el.setAttribute(attrName, originValue);
       });
     });
   }
@@ -390,22 +394,10 @@
   }
 
   function applyNativeTranslations(lang) {
-    markNativeNodes();
+    markNativeNodes(lang === 'ko');
     if (lang === 'ko') {
       activeDictionary = null;
       activeDictionaryLang = 'ko';
-      Array.prototype.forEach.call(document.querySelectorAll('[data-cd-trans], [data-cd-trans-attr], .custom-trans'), function (el) {
-        if (shouldTranslateText(el) && el.hasAttribute('data-cd-origin-text')) {
-          el.textContent = el.getAttribute('data-cd-origin-text') || '';
-        }
-        var attrSpec = el.getAttribute('data-cd-trans-attr') || '';
-        attrSpec.split(',').map(function (item) { return item.trim(); }).filter(Boolean).forEach(function (item) {
-          var attrName = item.split(':')[0].trim();
-          if (!attrName) return;
-          var originName = 'data-cd-origin-attr-' + attrName.replace(/[^a-zA-Z0-9_-]/g, '-');
-          if (el.hasAttribute(originName)) el.setAttribute(attrName, el.getAttribute(originName) || '');
-        });
-      });
       return Promise.resolve();
     }
     return loadDictionary(lang).then(function (dictionary) {
@@ -608,18 +600,17 @@
     if (document.documentElement) {
       document.documentElement.setAttribute('data-cd-native-lang', 'ready');
     }
-    markNativeNodes();
     var lang = getSavedLang();
     if (getUrlLang()) {
       setSavedLang(lang);
       markSavedLangAck(lang);
       writeCookie('cd_locale_explicit', '1', 315360000);
     }
-    syncLanguageUiSoon(lang);
     applyNativeTranslations(lang).finally(function () {
       syncLanguageUiSoon(lang);
       installRepairObserver();
     });
+    syncLanguageUiSoon(lang);
     if (!window.__cdNativeLangClickBound) {
       window.__cdNativeLangClickBound = true;
       document.addEventListener('click', function (event) {

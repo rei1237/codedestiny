@@ -1,13 +1,12 @@
 import {everydayConcerns} from './question-concerns';
 import {QUESTION_POLICY_VERSION,questionCandidate,recommendQuestion,type QuestionDecision} from '@/worker/yeongnyangi/fortune/ask/question-policy';
 import {getProduct} from '@/worker/yeongnyangi/payments/catalog';
-import {consultationKinds, consultationManifest, supportsKind} from '@/worker/yeongnyangi/fortune/consultation-kinds';
 import type {DomainId} from '@/worker/yeongnyangi/fortune/shared/contracts';
 import type {TopicId} from '@/worker/yeongnyangi/fortune/topics';
 
 export const QUESTION_VERSION='question-journey-v3';
 export type QuestionGuide={id:string;group:string;question:string;next:string;productId:string;kind:string;topic:TopicId;scopeCategory?:QuestionDecision['category']};
-// Question-to-paid-consultation mapping. Product/kind pairs are validated below.
+// 상품·상담 종류의 매칭은 question-offer.ts에서 별도로 검증한다.
 // 2026-10-02 질문 우선: 꿀꿀 홈 질문 타일과 같은 8카테고리 순서. 기존 id 는 링크·계측 이력 때문에 바꾸지 않는다.
 export const questionGuides:QuestionGuide[]=[
  {id:'mind',group:'사랑',question:'그 사람의 말과 행동, 왜 다를까?',next:'말과 행동 사이에서 내가 놓친 신호는 무엇일까?',productId:'tarot_mackerel',kind:'feelings',topic:'love'},
@@ -38,12 +37,6 @@ export const contextualQuestionGuides:QuestionGuide[]=[
  {...guide('career'),id:'career-vedic',productId:'vedic_mackerel',kind:'ask'},
 ];
 export function getQuestionGuide(id:unknown){return [...concernGuides,...contextualQuestionGuides].find(q=>q.id===id);}
-export function questionOffer(q:QuestionGuide){
- const product=getProduct(q.productId);
- const kind=consultationKinds[product.domain].find(k=>k.id===q.kind);
- if(!kind||!supportsKind(product,kind))throw new Error(`Unsupported question product: ${q.id}`);
- return {product,kind,chapters:consultationManifest(product,kind,q.topic)};
-}
 export function questionScopeEntry(q:QuestionGuide,selectedDomain?:DomainId){
  const domain=selectedDomain||getProduct(q.productId).domain;
  const category:QuestionDecision['category']=q.kind==='compatibility'?'compatibility':q.scopeCategory??questionCandidate(q.question)??(q.topic==='work'?'career':q.topic==='money'?'money':q.topic==='love'?'love':q.topic==='relationship'?'family':q.topic==='luck'?'timing':'self');

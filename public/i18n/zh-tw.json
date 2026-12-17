@@ -234,7 +234,7 @@
       "calendarTypeAria": "曆法類型",
       "birthHourLabel": "出生小時",
       "birthMinuteLabel": "出生分鐘",
-      "birthTimeUnknownAria": "如果不知道出生時間，則設為中午12點",
+      "birthTimeUnknownAria": "出生時間不詳",
       "birthCountryAria": "出生國家",
       "kakaoEventAria": "创建Kakao分享活动链接",
       "syncErrorTitle": "未能載入您的命運檔案卡",

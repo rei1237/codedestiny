@@ -234,7 +234,7 @@
       "calendarTypeAria": "暦の種類",
       "birthHourLabel": "出生時刻（時）",
       "birthMinuteLabel": "出生時刻（分）",
-      "birthTimeUnknownAria": "出生時間が分からない場合は正午基準に設定",
+      "birthTimeUnknownAria": "出生時刻は不明",
       "birthCountryAria": "出生国",
       "kakaoEventAria": "Kakao共有イベントリンクを作成",
       "syncErrorTitle": "プロフィールカードを読み込めませんでした",
