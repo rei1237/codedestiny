@@ -33,3 +33,9 @@
 .graph li[data-yn-segment=current]::after{content:"";position:absolute;inset:0 auto 0 0;width:55%;border-radius:inherit;background:var(--yn-gold);animation:ynSegmentSweep 1.8s ease-in-out infinite alternate}
 @keyframes ynSegmentSweep{from{transform:translateX(-50%)}to{transform:translateX(130%)}}
 @media(prefers-reduced-motion:reduce){.enter,.graph li[data-yn-segment=current]::after{animation:none}.graph li[data-yn-segment=current]::after{width:100%;opacity:.5}}
+/* 2-7: 먼저 도착한 장을 기다리는 동안 바로 읽게 한다. */
+.arrived{width:100%;box-sizing:border-box;margin:0 0 12px;padding:12px 14px;border:1px solid var(--yn-gold);border-radius:12px;background:var(--yn-night);text-align:left}
+.arrivedTitle{margin:0;font-weight:700;line-height:1.5;color:var(--yn-ivory);word-break:keep-all;overflow-wrap:anywhere}
+.arrivedSummary{margin:6px 0 0;font-size:15px;line-height:1.65;color:var(--yn-ivory);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
+.arrived a{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:10px;border-radius:12px;background:var(--yn-gold);color:var(--yn-deep);font-weight:700;text-decoration:none}
+.arrived a:focus-visible{outline:3px solid var(--yn-ivory);outline-offset:3px}

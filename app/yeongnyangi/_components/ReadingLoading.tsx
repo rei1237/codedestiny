@@ -28,7 +28,7 @@ const waitCopy:Record<ReadingLocale,{elapsed:string;writing:(n:number,total:numb
 };
 // 서버 큐가 브라우저와 상관없이 다음 장을 이어 쓰고, 결과 화면을 다시 열면 저장된 장부터 보여준다(queue.js·delivery.js·recovery.js). 시간 약속은 하지 않는다.
 const leaveKo='창을 닫아도 괜찮아. 남은 장은 서버가 이어서 써. 영냥이 보관함에서 다시 열면 그동안 쓴 장을 바로 읽을 수 있어.';
-export default function ReadingLoading({stage='fetching',saved=0,total=0,product,locale,compact=false,manifest,timing=false,libraryHref,leaveNote}:{stage?:'fetching'|'generating'|'verifying';saved?:number;total?:number;product?:Product;locale?:ReadingLocale;compact?:boolean;manifest?:ChapterSpec[];timing?:boolean;libraryHref?:string;leaveNote?:string}){
+export default function ReadingLoading({stage='fetching',saved=0,total=0,product,locale,compact=false,manifest,timing=false,libraryHref,leaveNote,arrived}:{stage?:'fetching'|'generating'|'verifying';saved?:number;total?:number;product?:Product;locale?:ReadingLocale;compact?:boolean;manifest?:ChapterSpec[];timing?:boolean;libraryHref?:string;leaveNote?:string;arrived?:{saved:number;href:string;title:string;summary?:string}}){
  const copy=readingCopy(locale),stateCopy=resultStateCopy(locale),wait=waitCopy[locale||'ko']||waitCopy.ko;
  const ko=!locale||locale==='ko';
  const title=stage==='fetching'?copy.loading:stage==='verifying'?copy.reviewing:ko?(product?`영냥이가 ${product.name} 운세를 살펴보고 있어.`:'영냥이가 네 질문의 흐름을 살펴보고 있어.'):copy.generating;
@@ -49,6 +49,8 @@ export default function ReadingLoading({stage='fetching',saved=0,total=0,product
    <img className={styles.master} src="/images/brand/yeongnyangi-meditating-v2.webp" alt="" width="480" height="480"/>
   </div>}
   <div className={styles.copy}>
+   {/* 2-7 (Korean): the chapters already saved can be read while the rest are written. */}
+   {arrived&&stage!=='fetching'&&<div className={styles.arrived}><p className={styles.arrivedTitle}>{arrived.saved}장까지 먼저 도착했어 · 1장 {arrived.title}</p>{arrived.summary&&<p className={styles.arrivedSummary}>{arrived.summary}</p>}<a href={arrived.href}>지금 1장 읽기</a></div>}
    <div role="status" aria-live="polite" aria-atomic="true"><p className={styles.title}>{title}</p>{writing>0?<p className={styles.count}>{wait.writing(writing,total)}</p>:counted&&<p className={styles.detail}>{stateCopy.saved(saved,total)}</p>}{chapterTitle&&<p className={styles.chapterTitle}>{chapterTitle}</p>}</div>
    {counted&&stage!=='fetching'&&<ol className={styles.graph} aria-hidden="true">{Array.from({length:total},(_,index)=><li key={index} data-yn-segment={index<saved?'done':stage==='generating'&&index===saved?'current':'pending'}/>)}</ol>}
    {!counted&&stage!=='fetching'&&<span className={styles.flow} aria-hidden="true"/>}

@@ -871,3 +871,7 @@
 .spirit progress::-moz-progress-bar { background: var(--yn-gold); }
 @media (forced-colors: active) { .spirit progress { appearance: auto; } }
 .readingPending, .spiritPending { min-block-size: 85svh; color: var(--yn-muted); }
+/* 2-7: 생성 중 주문번호는 맨 아래 작은 글씨로 둔다(문의용). */
+.orderQuiet{margin:20px 0 0;font-size:12px;line-height:1.6;color:var(--yn-muted);word-break:break-all}
+.orderQuiet .orderId{margin:0;font-size:inherit}
+.orderQuiet button{min-height:44px;margin-left:4px;padding:0 10px;border:1px solid var(--yn-line);border-radius:10px;background:transparent;color:var(--yn-ivory);font:inherit;font-size:12px;cursor:pointer}
