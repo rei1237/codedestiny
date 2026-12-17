@@ -6,6 +6,7 @@ import {
   applyMansionRule,
   buildSukuyoFromMoonLongitude,
 } from "./sukuyo-coordinate.js";
+import { LUNAR_TABLE_RULE } from "./sukuyo-lunar-table.js";
 import { verifiedSukuyoForCivilTime } from "./sukuyo-verified-provider.js";
 import { getSwissMoonLongitudes } from "./swiss-ephemeris.js";
 const {
@@ -16,7 +17,10 @@ const {
 
 export { SUKUYO_ASTRONOMY_CONSTANTS, SUKUYO_ASTRONOMY_VERSION, applyMansionRule, buildSukuyoFromMoonLongitude };
 
-function parseTimezoneOffset(value, fallback = KST_OFFSET_HOURS) {
+function parseTimezoneOffset(value, fallback = KST_OFFSET_HOURS, { blankAsMissing = false } = {}) {
+  // 🔴 Number("")·Number(null) 은 0 이다. 예전 판은 빈 시간대를 UTC 0 으로 읽어 한국 15시 이후 출생의 월숙표 숙이 하루 밀렸다.
+  //    blankAsMissing 이면 빈 값은 fallback(KST)이고, 숫자 0·"0"·"UTC" 처럼 실제로 0 을 준 입력만 0 이다.
+  if (blankAsMissing && (value == null || typeof value === "boolean" || String(value).trim() === "")) return fallback;
   if (Number.isFinite(Number(value))) return Number(value);
   const text = String(value || "").trim();
   const match = /^(?:GMT|UTC)\s*([+-])(\d{1,2})(?::?(\d{2}))?$/i.exec(text);
@@ -63,10 +67,17 @@ function resolveIanaTimezoneOffset(moment, timezone) {
   }
 }
 
-function resolveTimezoneOffset(moment) {
+function resolveTimezoneOffset(moment, { blankAsKst = false } = {}) {
   if (moment?.timezoneOffset != null && moment.timezoneOffset !== "" && Number.isFinite(Number(moment.timezoneOffset))) return Number(moment.timezoneOffset);
   if (moment?.tzOffset != null && moment.tzOffset !== "" && Number.isFinite(Number(moment.tzOffset))) return Number(moment.tzOffset);
   if (moment?.timezoneOffsetHours != null && moment.timezoneOffsetHours !== "" && Number.isFinite(Number(moment.timezoneOffsetHours))) return Number(moment.timezoneOffsetHours);
+  if (blankAsKst) {
+    // 숫자 시간대(해외 UTC 0 포함)는 그대로 쓰고, 비어 있으면 한국 시각이다.
+    const raw = moment?.timezone;
+    if (typeof raw === "number") return Number.isFinite(raw) ? raw : KST_OFFSET_HOURS;
+    const label = String(raw ?? "").trim();
+    return label ? parseTimezoneOffset(label, resolveIanaTimezoneOffset(moment, label) ?? KST_OFFSET_HOURS, { blankAsMissing: true }) : KST_OFFSET_HOURS;
+  }
   const timezone = String(moment?.timezone || "").trim();
   return parseTimezoneOffset(timezone, resolveIanaTimezoneOffset(moment, timezone) ?? KST_OFFSET_HOURS);
 }
@@ -87,8 +98,11 @@ function assertDateParts(year, month, day, hour, minute) {
   }
 }
 
-/** 현지 벽시계 입력을 실제 발생 순간의 UTC timestamp로 바꾼다. */
-export function localMomentToUtc(input = {}) {
+/**
+ * 현지 벽시계 입력을 실제 발생 순간의 UTC timestamp로 바꾼다.
+ * options.blankAsKst: 시간대가 비어 있으면 한국 시각으로 읽는다(2026-12-17 2-5b). 끄면 예전처럼 빈 시간대가 UTC 0 이다.
+ */
+export function localMomentToUtc(input = {}, { blankAsKst = false } = {}) {
   const year = Number(input.year);
   const month = Number(input.month);
   const day = Number(input.day);
@@ -97,7 +111,7 @@ export function localMomentToUtc(input = {}) {
   const second = Number(input.second ?? 0);
   const millisecond = Number(input.millisecond ?? 0);
   assertDateParts(year, month, day, hour, minute);
-  const timezoneOffsetHours = resolveTimezoneOffset({ ...input, year, month, day, hour, minute, second });
+  const timezoneOffsetHours = resolveTimezoneOffset({ ...input, year, month, day, hour, minute, second }, { blankAsKst });
   if (!Number.isFinite(second) || second < 0 || second >= 60 || !Number.isFinite(millisecond) || millisecond < 0 || millisecond >= 1000) {
     throw new RangeError("숙요 천문 계산 초·밀리초를 확인해 주세요.");
   }
@@ -152,7 +166,8 @@ function resolveSolarMoment(moment = {}) {
  */
 export async function calculateSukuyoForMoment(env, rawMoment = {}, options = {}) {
   const moment = resolveSolarMoment(rawMoment);
-  const normalized = localMomentToUtc(moment);
+  // 빈 시간대를 한국 시각으로 읽는 정정은 월숙표 판(새 기록·새 판)에만 적용한다. 판이 없는 예전 계산은 그대로 둔다.
+  const normalized = localMomentToUtc(moment, { blankAsKst: options.mansionRule === LUNAR_TABLE_RULE });
   const julianDate = julianDateFromUtcTimestamp(normalized.utcTimestamp);
   const birthTimeContext = buildBirthTimeContext(moment, normalized, julianDate, options);
   if (options.useVerifiedNatal && moment.birthTimeKnown && !normalized.second && !normalized.millisecond) {

@@ -153,6 +153,8 @@ test.each(['karma-destiny-ai', 'love-secret-ai'])('actual %s message handler rej
   let userId = owner;
   const context = vm.createContext({ readJson: req => req.json(), clean: value => String(value || ''), invalidInput: () => new Response('{}', { status: 404 }), loginRequired: () => new Response('{}', { status: 401 }), getOptionalUserFromRequest: async () => ({ userId }), connectDb: async () => {}, nativeTossContext: () => null, KarmaDestinyAiConsultation: reportModel, LoveSecretAiConsultation: reportModel, FEATURE_KEY: `${kind}-consultation`, deliverExpertFollowUp: deliver, generateFollowUp: async (_env, original) => provider(original), generateConsultationText: async () => provider(report), buildFollowUpPrompt: () => '', publicSession: value => ({ ok: true, messages: value.messages }) });
   if (kind === 'karma-destiny-ai') vm.runInContext(tree.statements.find(node => node.name?.text === 'authorizedKarmaRecord').getText(tree), context);
+  // 2-5b: 후속 질문은 karmaFollowUpCall·generateKarmaFollowUp 을 거친다. 묶음이 없는 상담이라 예전 호출과 같다.
+  if (kind === 'karma-destiny-ai') { Object.assign(context, { traitPackOf: () => null, followUpTraitLines: () => [], TRAIT_PACK_VOICE: 'answer-voice-v6' }); for (const name of ['karmaFollowUpCall', 'generateKarmaFollowUp']) vm.runInContext(tree.statements.find(node => (node.name?.text ?? node.declarationList?.declarations[0]?.name?.text) === name).getText(tree), context); }
   vm.runInContext(handler, context);
   const request = () => new Request('https://mock.test/api/message', { method: 'POST', body: JSON.stringify({ sessionId: report.id, message: '다음 선택은 어떻게 할까요?' }) });
   expect((await context.handleMessage(request(), {})).status).toBe(200);

@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import { withSettle } from "../fixtures/per-use-settle-mock.mjs";
 import { jest } from '@jest/globals';
+import { createHash } from "node:crypto";
 let save, read, route, deep, vision, docs, fault, proof, revoked, userId, ai, visionReply, textCall, visionPrompt, sides, clientSide, textPrompt, visionParts, runWithAiLocale;
 const owner = '64b7f2a1c3d4e5f601234567';
 const query = value => ({ sort() { return this; }, lean: async () => structuredClone(value) });
@@ -238,4 +239,21 @@ test('pass read before the background usage record confirms the pass under the s
   } finally {
     payment.mockImplementation(async () => ({ proven: proof, source: 'payment' }));
   }
+});
+
+// 2026-12-17 2-5b: 성향 먼저(answer-voice-v6). 옛 판 해시는 2-5b 직전 소스(f2cfe6ed4a)로 만든 지시문에서 쟀다.
+describe('성향 먼저(2026-12-17 2-5b)', () => {
+  const sha = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+  const reading = { majorLines: { heartLine: { detected: true, shape: 'curved', length: 'long', summary: '검지 아래까지 길게 휘어 올라간 감정선' }, headLine: { detected: true, shape: 'straight', summary: '곧게 뻗은 두뇌선' }, lifeLine: { detected: true, summary: '엄지 둘레를 넓게 감싸는 생명선' }, fateLine: { detected: false } } };
+  const input = { analysisPurpose: 'love', dominantHand: 'right', uploadedHands: ['right'], leftHandRole: 'unknown', rightHandRole: 'acquired', mode: 'full', qualityScore: 0.8, leftHandReading: null, rightHandReading: reading, bothHandsComparison: null, specialMarks: [], missingData: [] };
+  test('스위치가 꺼졌을 때의 지시문은 바꾸기 전과 글자까지 같다', async () => {
+    await deep({}, input); expect(sha([textPrompt, textCall.systemPrompt])).toBe('9331a8e3beb6c319bc75e0dcc6a0c46581c806d4bfe7e42cf935538f6510a62d');
+  });
+  test('스위치를 켜면 판독된 선으로 이 사람을 먼저 알아보고, 그 판을 결과에 남긴다', async () => {
+    const made = await deep({ TRAIT_PROFILE_V2: 'palm' }, input);
+    expect(textCall.systemPrompt).toContain('[알아봐 주기 상담 계약 answer-voice-v6]');
+    expect(textPrompt).toContain('[알아봐 주기 근거 — 판독된 손금이 말하는 이 사람]\n- 감정선 (long): 검지 아래까지 길게 휘어 올라간 감정선');
+    expect(textPrompt).not.toContain('- 운명선');
+    expect(made.answerVoice).toBe('answer-voice-v6');
+  });
 });

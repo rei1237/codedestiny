@@ -19,6 +19,7 @@ import { callGeminiJsonWithRetry } from "./structured-consultation.js";
 import { jsonSchemaFromExample } from "./json-text-repair.js";
 import { callGeminiText } from "./gemini.js";
 import { appendExpertPersona } from "./expert-character-personas.js";
+import { recognitionBlock, recognitionVoice } from "./recognition-first.js";
 import { getAmbientAiLocale } from "./ai-locale-context.js";
 import { buildOutputLanguageDirective } from "../../lib/i18n/ai-locale.js";
 import { palmCopy } from "./palm-locale-copy.js";
@@ -762,10 +763,13 @@ ${handsNote}
 ${uncertainNote}
 판독 데이터:
 ${context}`;
+  // 2026-12-17 2-5b: 새 한국어 상담은 판독된 선으로 이 사람을 먼저 알아본다(answer-voice-v6). 이 상담은 결제 전에 한 번 생성해 저장하므로 호출 시점 스위치가 곧 판이다.
+  const voice = recognitionVoice(env, "palm", getAmbientAiLocale() || "ko");
+  const recognition = voice ? palmRecognition(input) : "";
 
-  const ai = await callGeminiText(env, userPrompt, {
+  const ai = await callGeminiText(env, recognition ? `${userPrompt}\n\n${recognition}` : userPrompt, {
     // 연이 페르소나는 작성 규칙·■ 형식 뒤에 붙는다(말투·태도만 정한다). CMS 키: expert-persona-yeoni.
-    systemPrompt: await appendExpertPersona(env, "yeoni", DEEP_CONSULT_SYSTEM_PROMPT, { service: 'palm', locale: getAmbientAiLocale() || 'ko' }),
+    systemPrompt: await appendExpertPersona(env, "yeoni", DEEP_CONSULT_SYSTEM_PROMPT, { service: 'palm', locale: getAmbientAiLocale() || 'ko', ...(recognition ? { answerVoice: voice } : {}) }),
     maxOutputTokens: PALM_CONSULT_MAX_OUTPUT_TOKENS,
     temperature: 0.75,
     taskType: "fortune",
@@ -787,5 +791,18 @@ ${context}`;
   // 마지막 완결 문장까지 잘라 전달한다.
   const lastSentence = [...body.matchAll(/[.!?。？！]["'”’)\]」』]*(?=\s|$)/gu)].at(-1);
   const text = lastSentence ? body.slice(0, lastSentence.index + lastSentence[0].length) : "";
-  return text.replace(/\s/g, '').length >= PALM_CONSULT_FALLBACK_MIN_CHARS ? { text, rawText: ai.rawText || ai.text, provider: ai.provider, model: ai.model } : null;
+  return text.replace(/\s/g, '').length >= PALM_CONSULT_FALLBACK_MIN_CHARS ? { text, rawText: ai.rawText || ai.text, provider: ai.provider, model: ai.model, ...(recognition ? { answerVoice: voice } : {}) } : null;
+}
+
+// 알아보는 근거는 이번 사진에서 실제로 읽힌 주요 선뿐이다(detected=true). 주로 쓰는 손(후천)을 먼저 본다.
+const PALM_LINE_KO = { heartLine: "감정선", headLine: "두뇌선", lifeLine: "생명선", fateLine: "운명선" };
+function palmRecognition(input) {
+  const hands = [input.dominantHand === "left" ? input.leftHandReading : input.rightHandReading, input.dominantHand === "left" ? input.rightHandReading : input.leftHandReading];
+  const lines = hands.find((reading) => Object.values(reading?.majorLines || {}).some((line) => line?.detected))?.majorLines || {};
+  const facts = Object.entries(PALM_LINE_KO).filter(([key]) => lines[key]?.detected).map(([key, name]) => {
+    const line = lines[key];
+    const shape = ["length", "depth", "curvature", "endingArea"].map((field) => (typeof line[field] === "string" && line[field].length <= 20 ? line[field] : "")).filter(Boolean).join(" · ");
+    return `${name}${shape ? ` (${shape})` : ""}${typeof line.summary === "string" && line.summary.trim() ? `: ${line.summary.trim().slice(0, 80)}` : ""}`;
+  });
+  return recognitionBlock("판독된 손금이 말하는 이 사람", facts, "첫 항목(■ 한 문장 요약)과 ■ 타고난 성향의 첫 문장은 이 선들 가운데 가장 뚜렷한 하나로 이 사람을 알아보는 말로 쓰고, 둘째 항목부터 차례로 깊게 푼다.");
 }

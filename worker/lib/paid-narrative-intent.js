@@ -61,7 +61,7 @@ async function seedIntent(env, featureKey, body, userId) {
     }
     case "yogaGuruCourse": {
       const { seedYogaCourse } = await import("../routes/yoga-guru.js");
-      return seedYogaCourse(body);
+      return seedYogaCourse(body, env);
     }
     case "loveTarot": {
       const { seedLoveTarot } = await import("./love-tarot-delivery.js");
@@ -85,7 +85,7 @@ async function seedIntent(env, featureKey, body, userId) {
     }
     case "dreamPsychoAnalysis": {
       const { seedDreamPsychoNarrative } = await import("../routes/dream.js");
-      return seedDreamPsychoNarrative(body);
+      return seedDreamPsychoNarrative(body, env);
     }
     case "animal-totem": {
       const { seedAnimalTotemNarrative } = await import("../routes/animal-totem.js");

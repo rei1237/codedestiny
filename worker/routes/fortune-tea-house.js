@@ -8,7 +8,7 @@ import { canonicalTeaSaju, withTeaSajuLongitude } from "../lib/tea-saju-facts.js
 import { sajuAuthorityOn } from "../lib/saju-authority-consumer.js";
 import { sajuTemperamentPromptLines } from '../lib/saju-temperament.js';
 import { buildTarotPack, missingTarotTraits, settleTarotPrompt, tarotPackPin, tarotTraitPrompt } from "../lib/tarot-trait-reading.js";
-import { TRAIT_PACK_VOICE, buildTraitPack, missingTraitText, traitPackOf, traitPackOn, traitPairLines } from "../lib/consultation-trait-pack.js";
+import { TRAIT_PACK_VOICE, buildTraitPack, followUpTraitLines, missingTraitText, traitPackOf, traitPackOn, traitPairLines } from "../lib/consultation-trait-pack.js";
 import { systemTraitProfile } from "../lib/consultation-trait-source.js";
 import { specialistSections, specialistTarget, specialistRules, isTeaSajuSpecialist, specialistCheckpointGroups, hasSajuHealthPrediction } from "../lib/tea-saju-specialist.js";
 import { buildTeaSajuMonthlyRows } from "../lib/tea-saju-monthly.js";
@@ -6524,10 +6524,26 @@ function teaFollowUpVisibleResult(doc) {
   return { ...result, saju: { ...result?.saju, deepSections: result?.saju?.deepSections?.filter(section => !titles.has(section.title)) } };
 }
 
+/**
+ * 후속 질문 한 번의 지시문(2026-12-17 2-5b). 처음 상담의 저장된 말투가 answer-voice-v6 이면 후속 답도 v6 로 연다.
+ * 그렇지 않은 상담은 예전처럼 지금 스위치의 말투(v5)를 쓴다.
+ */
+function teaFollowUpCall(doc, question, env, retryHint = "") {
+  const mode = normalizeConsultationMode(doc?.consultationMode || doc?.result?.consultationMode);
+  const v6 = doc?.generationCheckpoint?.answerVoice === RECOGNITION_VOICE;
+  return {
+    prompt: buildTeaFollowUpPrompt(doc, question, retryHint),
+    systemPrompt: appendAnswerVoice(buildTeaFollowUpSystemPrompt(mode), v6 ? RECOGNITION_VOICE : selectAnswerVoice(env),
+      v6 ? { master: "yeoni", reading: mode === "tarot" ? "tarot" : "natal" } : { master: "yeoni" }),
+  };
+}
+
 function buildTeaFollowUpPrompt(doc, question, retryHint = "") {
   const mode = normalizeConsultationMode(doc?.consultationMode || doc?.result?.consultationMode);
   const facts = buildTeaFollowUpFacts(doc, mode);
   const { min, max } = TEA_FOLLOW_UP_TARGET_CHARS;
+  // 성향 묶음으로 시작한 상담만 대표 성향을 다시 알려 주고 첫 문장 순서를 바꾼다(2026-12-17 2-5b). 없는 상담은 예전 지시문 그대로다.
+  const traitReminder = followUpTraitLines(doc?.generationCheckpoint?.traitPacks?.self || doc?.generationCheckpoint?.traitPack);
   return JSON.stringify({
     task: "운명의 찻집 상담을 받은 손님이 남긴 추가 질문 하나에 연이가 집중해서 답한다.",
     consultationMode: mode,
@@ -6539,8 +6555,11 @@ function buildTeaFollowUpPrompt(doc, question, retryHint = "") {
     evidenceRule: Object.keys(facts).length
       ? "근거는 위 계산 사실(처음 상담과 같은 명식·카드·본명숙)과 originalReading에서만 가져온다. 카드를 새로 뽑거나 명식·대운·숙을 다시 계산하지 않는다."
       : "근거는 originalReading에 적힌 내용에서만 가져온다. 거기 없는 카드·간지·숙을 만들지 않는다.",
+    ...(traitReminder.length ? { traitReminder } : {}),
     rules: [
-      "directAnswer 첫 문단의 1~2문장에서 손님이 말한 현실과 저장된 계산 근거 하나를 함께 짚어 공감한 뒤 질문에 바로 답한다. 공감 문장만 쓰고 답을 미루지 않는다.",
+      traitReminder.length
+        ? "directAnswer 첫 문단의 1~2문장에서 traitReminder의 대표 성향이 이번 질문의 장면에서 어떻게 움직이는지 짚은 뒤 질문에 바로 답한다. 공감 문장만 쓰고 답을 미루지 않는다."
+        : "directAnswer 첫 문단의 1~2문장에서 손님이 말한 현실과 저장된 계산 근거 하나를 함께 짚어 공감한 뒤 질문에 바로 답한다. 공감 문장만 쓰고 답을 미루지 않는다.",
       "evidence는 2~5개다. 하나에 근거 하나씩, 무엇이(카드·간지·숙) 있고 그래서 이 질문에서는 어떤 뜻인지 순서로 쓴다.",
       "guidance에는 오늘부터 해볼 구체적인 행동 두세 가지, caution에는 판단이 달라질 수 있는 조건을 쓴다.",
       "원래 상담 문장을 그대로 옮기지 않는다. 원래 상담과 결이 달라지면 그 이유를 밝힌다.",
@@ -6555,15 +6574,15 @@ function buildTeaFollowUpPrompt(doc, question, retryHint = "") {
 
 async function generateTeaFollowUpAnswer(doc, question, env) {
   if (!hasGeminiKey(env)) throw new Error("fortune tea follow-up llm unavailable");
-  const mode = normalizeConsultationMode(doc?.consultationMode || doc?.result?.consultationMode);
   const deadlineAt = Date.now() + TEA_FOLLOW_UP_DEADLINE_MS;
   let best = null;
   let retryHint = "";
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const timeoutMs = Math.min(TEA_FOLLOW_UP_CALL_TIMEOUT_MS, deadlineAt - Date.now());
     if (timeoutMs < TEA_FOLLOW_UP_MIN_CALL_MS) break;
-    const ai = await callGeminiText(env, buildTeaFollowUpPrompt(doc, question, retryHint), {
-      systemPrompt: appendAnswerVoice(buildTeaFollowUpSystemPrompt(mode), selectAnswerVoice(env), { master: "yeoni" }),
+    const call = teaFollowUpCall(doc, question, env, retryHint);
+    const ai = await callGeminiText(env, call.prompt, {
+      systemPrompt: call.systemPrompt,
       taskType: "fortune",
       temperature: attempt > 0 ? 0.5 : 0.6,
       maxOutputTokens: 8000,
@@ -7370,6 +7389,7 @@ export async function settleStuckDelivery(env, { doc, now = Date.now() } = {}) {
 }
 
 export const __fortuneTeaHouseTestUtils = {
+  teaFollowUpCall,
   resolveFortuneTeaHouseFeatureKey,
   pickTeaCheckpointFields,
   assertSajuDeepQuality,

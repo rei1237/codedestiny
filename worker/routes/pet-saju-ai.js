@@ -16,6 +16,9 @@ import { buildPetCompat } from "../lib/pet/pet-compat.js";
 import { normalizeRequestDate } from "../lib/pet/pet-input.js";
 import { runPaidNarrativeDelivery } from "../lib/paid-narrative-delivery.js";
 import { renderPetNarrative, seedPetReport, seedPetCompat } from "../lib/pet-report-delivery.js";
+import { getAmbientAiLocale } from "../lib/ai-locale-context.js";
+import { recognitionVoice } from "../lib/recognition-first.js";
+import { petRecognitionSeed } from "../lib/pet-recognition.js";
 
 
 const REPORT_FEATURE_KEY = "pet-saju-ai-consultation";
@@ -176,7 +179,9 @@ export const petDeliveryV2Enabled = env => env?.PET_SAJU_DELIVERY_V2_ENABLED !==
 // Shared with the paid-intent task, which seeds a proven intent the same way.
 export function seedPetNarrative(kind, original, env) {
   const plan = seedPetNarrativePlan(kind, original);
-  const seeded = {...plan,systemPrompt:appendLifeEditorial(plan.systemPrompt,{service:'pet-saju-ai',locale:original.locale})};
+  // 2026-12-17 2-5b: 새 한국어 상담은 알아봐 주기 먼저(answer-voice-v6). 저장값이 없는 기록은 아래 예전 지시문 그대로다.
+  const voice = recognitionVoice(env, "pet-saju-ai", getAmbientAiLocale() || original.locale || "ko");
+  const seeded = voice ? petRecognitionSeed(plan, voice, plan.systemPrompt) : {...plan,systemPrompt:appendLifeEditorial(plan.systemPrompt,{service:'pet-saju-ai',locale:original.locale})};
   return petDeliveryV2Enabled(env) ? { ...seeded, deliveryPlanVersion: PET_DELIVERY_PLAN_VERSION } : seeded;
 }
 function seedPetNarrativePlan(kind, original) {

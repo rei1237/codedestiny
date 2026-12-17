@@ -1,4 +1,7 @@
 import { appendLifeEditorial } from "../lib/consultation-life-editorial.js";
+import { appendAnswerVoice } from "../lib/consultation-answer-contract.js";
+import { getAmbientAiLocale } from "../lib/ai-locale-context.js";
+import { recognitionBlock, recognitionVoice } from "../lib/recognition-first.js";
 import { parseNarrativeResponse, stripNarrativeHeadings, narrativePriorDigest, NARRATIVE_RESPONSE_SCHEMA } from "../lib/paid-narrative-candidate.js";
 import { getRoutePath, handleRouteError, json, methodNotAllowed, notFound, readJson, HttpError } from "../lib/http.js";
 import { getOptionalUserFromRequest, isAuthDbInfraError } from "../lib/auth.js";
@@ -821,17 +824,38 @@ async function handlePsychoAnalysis(request, env = {}) {
       if (!access?.ok) throw new HttpError(Number(access?.status || 402), access?.message || "결제 확인이 필요합니다.", { code: access?.code || "PAYMENT_REQUIRED", detail: { ...access?.detail, requiredFeatureKey: DREAM_PSYCHO_FEATURE_KEY } });
       return { transactionId: access.transactionId, passRefund: access.passRefund };
     },
-    seed: seedDreamPsychoNarrative,
+    seed: original => seedDreamPsychoNarrative(original, env),
   });
 }
 // Shared with the paid-intent task, which seeds a proven intent the same way.
-export function seedDreamPsychoNarrative(original) {
+export function seedDreamPsychoNarrative(original, env) {
   const normalized = normalizeDreamText(original), tone = normalizePsychoTone(original, normalized.text);
   if (!normalized.ok) throw new HttpError(400, normalized.message);
-  return { dreamText: normalized.text, tone, createdAt: new Date().toISOString(), minBodyChars: 20000,
-    prompt: buildPsychoPrompt(original, normalized.text, tone).split("[출력 규칙]")[0], systemPrompt: appendLifeEditorial(DREAM_PSYCHO_SYSTEM_PROMPT, {service:'dream',question:[original.recurringConcern,original.desiredOutcome,original.intake?.recurringConcern,original.intake?.desiredOutcome].filter(Boolean).join(' / '),owner:'chapter-5-b: realistic advice',locale:original.locale}),
+  const question = [original.recurringConcern,original.desiredOutcome,original.intake?.recurringConcern,original.intake?.desiredOutcome].filter(Boolean).join(' / ');
+  const seeded = { dreamText: normalized.text, tone, createdAt: new Date().toISOString(), minBodyChars: 20000,
+    prompt: buildPsychoPrompt(original, normalized.text, tone).split("[출력 규칙]")[0], systemPrompt: appendLifeEditorial(DREAM_PSYCHO_SYSTEM_PROMPT, {service:'dream',question:question,owner:'chapter-5-b: realistic advice',locale:original.locale}),
     tasks: PSYCHO_DREAM_REQUIRED_HEADERS.flatMap((title, i) => ["a", "b"].map(part => ({ id: `chapter-${i + 1}-${part}`, minChars: 1250,
       prompt: `${title} 중 ${part === "a" ? `꿈에 실제 등장한 장면을 근거로 ${PSYCHO_DREAM_REQUIRED_PHRASES[i]}의 관점과 감정 패턴을 해설` : "다른 가능한 해석과 적용되지 않는 조건, 생활 속 사례·성찰 질문·현실적인 작은 행동을 제안"}` }))) };
+  // 2026-12-17 2-5b: 새 한국어 상담은 알아봐 주기 먼저(answer-voice-v6). 저장값이 없는 기록은 위 예전 지시문 그대로다.
+  const voice = recognitionVoice(env, "dream", getAmbientAiLocale() || original.locale || "ko");
+  return voice ? dreamRecognitionSeed(seeded, voice, original, question) : seeded;
+}
+
+// 꿈은 타고난 성격이 아니라 지금의 마음을 비춘다. 알아보는 근거는 꿈 장면, 계산된 정서(tone), 손님이 적어 준 마음뿐이다.
+const DREAM_TONE_KO = { happy: "기쁨이 앞선 꿈", healing: "회복을 바라는 꿈", anxious: "불안이 앞선 꿈", mixed: "기쁨과 불안이 섞인 꿈", neutral: "정서가 담담한 꿈" };
+function dreamRecognitionSeed(seeded, voice, original, question) {
+  const said = [original.emotion, original.intake?.emotionalState, original.recentStressContext, original.intake?.recentStressContext].map((value) => cleanPsychoText(value).slice(0, 120)).filter(Boolean);
+  const block = recognitionBlock("꿈이 비추는 지금의 마음", [
+    `꿈의 정서: ${DREAM_TONE_KO[seeded.tone.primary] || DREAM_TONE_KO.neutral}${seeded.tone.signals.length ? ` (꿈과 적어 준 말에 나온 표지: ${seeded.tone.signals.join(", ")})` : ""}`,
+    ...(said.length ? [`손님이 적어 준 지금의 마음: ${said.join(" / ")}`] : []),
+  ], "Chapter 1 의 첫 문단에서 꿈에 실제로 나온 장면 하나와 이 근거로 지금 이 사람이 안고 있는 마음을 한두 문장으로 알아본다. 꿈으로 타고난 성격을 말하지 않는다.");
+  return {
+    ...seeded,
+    prompt: `${seeded.prompt}\n\n${block}`,
+    systemPrompt: appendAnswerVoice(DREAM_PSYCHO_SYSTEM_PROMPT, voice, { service: "dream", reading: "oracle", question, owner: "chapter-5-b: realistic advice", locale: "ko" }),
+    tasks: seeded.tasks.map((task) => (task.id === "chapter-1-a" ? { ...task, prompt: `${task.prompt}. 이 부분은 아래 공통 순서보다 이 순서를 먼저 따릅니다: 꿈에 나온 장면 하나 → 그 장면이 비추는 지금의 마음(한두 문장) → 그 마음이 힘이 되는 점 → 조심할 곳과 바로 할 수 있는 작은 행동. 첫 한두 문단 안에 마치고, 남은 분량은 장면과 상징을 깊게 해설합니다` } : task)),
+    answerVoice: voice,
+  };
 }
 
 export async function handleDreamRoutes(request, env) {
