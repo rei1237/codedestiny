@@ -7,7 +7,7 @@
 // 🔴 기존 saju-compat-basic / saju-compat-schema / saju-compat-prompts 경로는 참조하지 않는다(사용자 지시).
 import { calculateLifeBookAiSaju } from "./life-book-ai-saju.js";
 import { buildSajuLoveCompatibility } from "./master-love-codex-compat.js";
-import { approvedCompatSupportFacts, approvedSajuLabels, lifeBookPillars } from "./saju-authority-consumer.js";
+import { SAJU_COUNSEL_WORDING, approvedCompatSupportFacts, approvedSajuLabels, lifeBookPillars } from "./saju-authority-consumer.js";
 import { buildLoveShinsal, getBranchPairRelations, normalizeBranchChar, normalizeStemChar, stemElementKey, toBranchKo, toStemKo } from "./saju-shinsal.js";
 
 export const SAJU_COMPAT_PREMIUM_FACTS_VERSION = "saju-compat-premium-facts-v1";
@@ -388,8 +388,9 @@ export function calculateSajuCompatPremiumFacts(input, options = {}) {
   }
 
   const authorityEnabled = options.authorityEnabled === true;
-  const selfLabels = authorityEnabled ? approvedSajuLabels(lifeBookPillars(selfSaju)) : null;
-  const partnerLabels = authorityEnabled ? approvedSajuLabels(lifeBookPillars(partnerSaju)) : null;
+  const wording = options.counselWording === true ? { wording: SAJU_COUNSEL_WORDING } : {};
+  const selfLabels = authorityEnabled ? approvedSajuLabels(lifeBookPillars(selfSaju), wording) : null;
+  const partnerLabels = authorityEnabled ? approvedSajuLabels(lifeBookPillars(partnerSaju), wording) : null;
   const support = authorityEnabled
     ? approvedCompatSupportFacts(compat.yongshinSupport, selfLabels, partnerLabels)
     : compat.yongshinSupport;

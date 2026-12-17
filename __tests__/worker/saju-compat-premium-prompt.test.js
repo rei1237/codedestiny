@@ -17,6 +17,8 @@ import {
   scrubSajuCompatPremiumSentences,
   splitLongParagraphs,
 } from "../../worker/lib/saju-compat-premium-prompt.js";
+import { createHash } from "node:crypto";
+import { sajuCompatPremiumRequest, startSajuCompatPremiumFacts, supplementSajuCompatPremiumTraits } from "../../worker/lib/saju-compat-premium-traits.js";
 import {
   calculateSajuCompatPremiumFacts,
   normalizeSajuCompatPremiumInput,
@@ -139,5 +141,68 @@ describe("saju-compat-premium prompt", () => {
     expect(result.staticCards.partner.timeUnknown).toBe(true);
     expect(result.staticCards.pastLife.title).toBe(FACTS.pastLife.title);
     expect(result.temperamentCaution).toBe(FACTS.partnerTemperament.caution);
+  });
+});
+
+describe("두 사람의 타고난 성향으로 여는 새 상담(2-3b)", () => {
+  const PAIR = normalizeSajuCompatPremiumInput({
+    self: { birthDate: "1990-05-15", birthTime: "10:30", gender: "female" },
+    partner: { birthDate: "1988-11-03", birthTime: "21:00", gender: "male" },
+    relationType: "dating",
+  }).input;
+  const options = { nowMs: Date.UTC(2026, 10, 20), authorityEnabled: true };
+  const ON = { TRAIT_PROFILE_V2: "saju-compat-premium" };
+  const fresh = startSajuCompatPremiumFacts(ON, PAIR, options);
+  const text = (facts) => SAJU_COMPAT_PREMIUM_GROUPS.map((group, index) => {
+    const request = sajuCompatPremiumRequest(facts, group, { repairLines: ["x"] });
+    return index ? request.prompt : [request.systemPrompt, request.prompt].join("\u0000");
+  }).join("\u0000");
+
+  test("묶음이 없는 기록은 지시문이 예전과 글자까지 같다", () => {
+    // 2-3b 이전 소스(577aea8201)로 잰 값.
+    const old = calculateSajuCompatPremiumFacts(PAIR, options);
+    expect(createHash("sha256").update(text(old)).digest("hex")).toBe("69a6837f3d88664c62936f506a406a6e308f21a146ba494123b053c28dc9f506");
+    expect(startSajuCompatPremiumFacts({}, PAIR, options)).toEqual(old);
+    expect(startSajuCompatPremiumFacts(ON, PAIR, { ...options, locale: "en" })).toEqual(old);
+  });
+
+  test("첫 장은 두 사람을 먼저 알아보고, 뒤 장은 다른 성향으로 열며, 장과 절의 수는 그대로다", () => {
+    const at = (key) => sajuCompatPremiumRequest(fresh, findSajuCompatPremiumGroup(key));
+    const first = at("overview");
+    expect(first.systemPrompt).toMatch(/answer-voice-v6/);
+    expect(first.systemPrompt).not.toMatch(/경향일 뿐|한 번만 짧게 밝힙니다|겁주거나 단정하지 않고/);
+    expect(first.group.sections).toHaveLength(2);
+    expect(first.prompt).toMatch(/\[타고난 성향 근거: 본인\]\n- 대표 성향: 초여름 불 앞에 놓인 쇠[\s\S]*\[타고난 성향 근거: 상대\]\n- 대표 성향: 메마른 언덕에 막힌 늦가을 물/);
+    expect(first.prompt.split("[타고난 성향 근거: 상대]")[1]).not.toMatch(/속마음:/);
+    for (const key of ["overview", "temperament", "trust", "timing"]) {
+      expect(at(key).prompt).not.toMatch(/후보|보류|추가 판정|· 주의:|상담자|undefined/);
+      if (key !== "overview") expect(at(key).prompt).toMatch(/이미 말한 성향: 초여름 불 앞에 놓인 쇠/);
+    }
+    expect(JSON.parse(JSON.stringify(fresh))).toEqual(fresh);
+  });
+
+  test("상대의 태어난 시각을 몰라도 두 사람의 성향이 실린다", () => {
+    const facts = startSajuCompatPremiumFacts(ON, { ...PAIR, partner: { ...PAIR.partner, birthTime: "", birthTimeUnknown: true } }, options);
+    expect(sajuCompatPremiumRequest(facts, findSajuCompatPremiumGroup("overview")).prompt).toMatch(/\[타고난 성향 근거: 상대\]/);
+  });
+
+  test("빠진 성향은 저장한 문장으로 채우고, 새 제목의 장도 완성으로 조립된다", () => {
+    let spoken = "";
+    const rows = SAJU_COMPAT_PREMIUM_GROUPS.map((group, index) => {
+      const plan = sajuCompatPremiumRequest(fresh, group).group;
+      const parsed = parseSajuCompatPremiumGroupResponse(groupResponse(plan, index + 1), plan);
+      const row = supplementSajuCompatPremiumTraits(parsed, fresh, spoken);
+      expect(row.chars).toBe(parsed.chars);
+      expect(scrubSajuCompatPremiumSentences(row.sections[0].body).dropped).toBe(0);
+      spoken += row.sections.map((item) => item.body).join("\n");
+      return row;
+    });
+    const result = assembleSajuCompatPremiumResult(rows, fresh);
+    expect(result.chapters).toHaveLength(4);
+    expect(result.chapters[0].sections[0].title).toBe("타고난 두 사람, 그리고 만나는 자리");
+    expect(result.chapters[0].sections[0].body).toMatch(/^먼저 어떤 분인지부터 말할게요\.[\s\S]*\n\n상대는 이런 사람이에요\./);
+    expect(result.temperamentCaution).toBe("");
+    expect(supplementSajuCompatPremiumTraits(rows[0], fresh).sections).toEqual(rows[0].sections);
+    expect(supplementSajuCompatPremiumTraits(rows[0], FACTS)).toBe(rows[0]);
   });
 });
