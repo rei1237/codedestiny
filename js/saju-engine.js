@@ -19003,6 +19003,16 @@ function renderZiwei(p, natal, targetId) {
     return null;
   }
 
+  function _zwPromptClockPart(values, max) {
+    for (var i = 0; i < values.length; i += 1) {
+      var value = values[i];
+      if (value === null || value === undefined || String(value).trim() === '') continue;
+      var number = Number(value);
+      if (Number.isInteger(number) && number >= 0 && number <= max) return number;
+    }
+    return undefined;
+  }
+
   function _zwPromptFirstText(values) {
     if (!Array.isArray(values)) return '';
     for (var i = 0; i < values.length; i += 1) {
@@ -19052,8 +19062,10 @@ function renderZiwei(p, natal, targetId) {
       birthYear: Number(profileBirth.year || birth.year || 0) || undefined,
       birthMonth: Number(profileBirth.month || birth.month || 0) || undefined,
       birthDay: Number(profileBirth.day || birth.day || 0) || undefined,
-      birthHour: Number(profileBirth.hour || birth.hour || 0) || undefined,
-      birthMinute: Number(profileBirth.minute || birth.minute || 0) || undefined,
+      // 생시를 아는 출생은 자시(0시)·정각(0분)도 그대로 보낸다. 예전에는 0 || undefined 로 0시 출생이 생시 미상처럼 빠졌다(2026-12-17 2-5b).
+      // 생시 미상은 예전 값 그대로다.
+      birthHour: unknownHour ? (Number(profileBirth.hour || birth.hour || 0) || undefined) : _zwPromptClockPart([profileBirth.hour, birth.hour], 23),
+      birthMinute: unknownHour ? (Number(profileBirth.minute || birth.minute || 0) || undefined) : _zwPromptClockPart([profileBirth.minute, birth.minute], 59),
       calendarType: calendarType,
       unknownHour: unknownHour,
       birthPlace: birthPlace,
