@@ -7,6 +7,7 @@ import { HONEY_LETTER_COST, TAROT_ALBUM_UNLOCK_COST, isHoneySpendProduct, HONEY_
 import { canonicalTeaSaju, withTeaSajuLongitude } from "../lib/tea-saju-facts.js";
 import { sajuAuthorityOn } from "../lib/saju-authority-consumer.js";
 import { sajuTemperamentPromptLines } from '../lib/saju-temperament.js';
+import { buildTarotPack, missingTarotTraits, settleTarotPrompt, tarotPackPin, tarotTraitPrompt } from "../lib/tarot-trait-reading.js";
 import { TRAIT_PACK_VOICE, buildTraitPack, missingTraitText, traitPackOf, traitPackOn, traitPairLines } from "../lib/consultation-trait-pack.js";
 import { systemTraitProfile } from "../lib/consultation-trait-source.js";
 import { specialistSections, specialistTarget, specialistRules, isTeaSajuSpecialist, specialistCheckpointGroups, hasSajuHealthPrediction } from "../lib/tea-saju-specialist.js";
@@ -28,6 +29,7 @@ import {
   teaFollowUpAllowance,
 } from "../lib/fortune-tea-follow-up-contract.js";
 import { buildFortuneTeaSajuSnapshot, buildFortuneTeaSajuSnapshotFromParts, buildSajuResultSection } from "../../lib/fortune-tea-house/saju-result-adapter.mjs";
+import { TAROT_CARDS, getTarotCardByAnyId } from "../../lib/tarot/tarot-cards.mjs";
 import { teaCombinationEvidence } from "../../lib/fortune-tea-house/tarot-contract.mjs";
 import { prepareTeaDraw, confirmTeaDraw, readTeaDraw } from "../lib/tea-tarot-draw.js";
 import { getRoutePath, handleRouteError, json, methodNotAllowed, notFound, readJson } from "../lib/http.js";
@@ -2334,7 +2336,7 @@ function describeTarotCardStructure(card = {}) {
   };
 }
 
-function buildTarotSpreadDigest(cards, spread) {
+function buildTarotSpreadDigest(cards, spread, balance = "") {
   const structures = cards.map((card) => describeTarotCardStructure(card));
   const majorCount = structures.filter((item) => item.arcana === "메이저").length;
   const suitCounts = {};
@@ -2347,13 +2349,7 @@ function buildTarotSpreadDigest(cards, spread) {
   const elements = structures.map((item) => item.element).filter(Boolean);
   const first = cards[0];
   const last = cards[cards.length - 1];
-  return {
-    majorMinorRatio: `메이저 ${majorCount}장 / 마이너 ${cards.length - majorCount}장${majorCount > cards.length / 2 ? " — 메이저 우세: 개인의 의지보다 큰 흐름이 국면을 끌고 간다" : ""}`,
-    suitBalance: repeatedSuits.length
-      ? `수트 편중: ${repeatedSuits.join(", ")} — 반복 수트의 주제가 이번 질문의 무게중심이다`
-      : "수트 편중 없음 — 주제가 분산되어 있어 카드 사이의 연결이 관건이다",
-    courtPresence: courtCount ? `코트 카드 ${courtCount}장 — 특정 인물이나 태도의 영향이 크게 작동한다` : "코트 카드 없음",
-    orientationBalance: `정방향 ${cards.length - reversedCount}장 / 역방향 ${reversedCount}장${reversedCount >= Math.ceil(cards.length / 2) && reversedCount > 0 ? " — 역방향 우세: 지연·내면화·재조정의 결이 강하다" : ""}`,
+  const sequence = {
     elementFlow: elements.length
       ? `마이너 원소 구성(순서대로): ${elements.join(" → ")} (완드=불, 컵=물, 소드=공기, 펜타클=흙)`
       : "마이너 원소 없음 — 메이저 원형 에너지 중심의 배열",
@@ -2361,6 +2357,25 @@ function buildTarotSpreadDigest(cards, spread) {
       ? `첫 카드 ${first.nameKo}(${tarotOrientationLabel(first.orientation)})에서 마지막 카드 ${last.nameKo}(${tarotOrientationLabel(last.orientation)})로 흐르는 변화를 하나의 서사로 잇는다`
       : "",
     sequenceRule: TAROT_SPREAD_SEQUENCE_RULES[spread] || TAROT_SPREAD_SEQUENCE_RULES.three,
+  };
+  // 태도 묶음이 있는 상담은 장수만 세어 주고, 치우침은 우연 기준으로 보정한 값(묶음의 balance)만 말하게 한다.
+  if (balance) {
+    return {
+      majorMinorRatio: `메이저 ${majorCount}장 / 마이너 ${cards.length - majorCount}장`,
+      suitBalance: balance.replace(/^- /u, ""),
+      courtPresence: `코트 카드 ${courtCount}장`,
+      orientationBalance: `정방향 ${cards.length - reversedCount}장 / 역방향 ${reversedCount}장`,
+      ...sequence,
+    };
+  }
+  return {
+    majorMinorRatio: `메이저 ${majorCount}장 / 마이너 ${cards.length - majorCount}장${majorCount > cards.length / 2 ? " — 메이저 우세: 개인의 의지보다 큰 흐름이 국면을 끌고 간다" : ""}`,
+    suitBalance: repeatedSuits.length
+      ? `수트 편중: ${repeatedSuits.join(", ")} — 반복 수트의 주제가 이번 질문의 무게중심이다`
+      : "수트 편중 없음 — 주제가 분산되어 있어 카드 사이의 연결이 관건이다",
+    courtPresence: courtCount ? `코트 카드 ${courtCount}장 — 특정 인물이나 태도의 영향이 크게 작동한다` : "코트 카드 없음",
+    orientationBalance: `정방향 ${cards.length - reversedCount}장 / 역방향 ${reversedCount}장${reversedCount >= Math.ceil(cards.length / 2) && reversedCount > 0 ? " — 역방향 우세: 지연·내면화·재조정의 결이 강하다" : ""}`,
+    ...sequence,
   };
 }
 
@@ -2388,7 +2403,7 @@ function tarotTopicMeaning(seed) {
   return Object.values(topic).some(Boolean) ? JSON.parse(JSON.stringify(topic)) : undefined;
 }
 
-function buildTarotFactInput(request, fallback, rule) {
+function buildTarotFactInput(request, fallback, rule, balance = "") {
   const spread = normalizeTarotSpread(fallback?.tarotSpread || request?.tarotSpread);
   const cards = Array.isArray(fallback?.tarotSpreadCards) && fallback.tarotSpreadCards.length
     ? fallback.tarotSpreadCards
@@ -2422,7 +2437,7 @@ function buildTarotFactInput(request, fallback, rule) {
         ? "역방향은 카드의 힘이 막히거나 과잉되거나 안쪽으로 접힌 상태다. 지연, 재조정, 경계, 숨은 감정을 함께 본다."
         : "정방향은 카드의 상징이 비교적 자연스럽게 드러나는 상태다. 강점, 현재 흐름, 사용할 수 있는 자원을 함께 본다.",
     },
-    spreadDigest: buildTarotSpreadDigest(cards, spread),
+    spreadDigest: buildTarotSpreadDigest(cards, spread, balance),
     spreadCards: cards.map((card, index) => {
       const structure = describeTarotCardStructure(card);
       return {
@@ -4234,6 +4249,55 @@ function supplementTeaSajuTraits(result, state) {
   }
 }
 
+// 타로 상담의 "지금의 태도" 묶음(2-5a). 손님이 맨 먼저 읽는 yeoniReading.intro 가 사람을 알아보고, 카드마다 그 카드의 태도를 자리의 뜻으로 쓴다.
+const teaTarotCode = (card) => (getTarotCardByAnyId(card?.cardId) || TAROT_CARDS.find((row) => row.nameEn === card?.nameEn))?.code;
+function teaTarotTraitMeta(env, request, fallback, groups, locale) {
+  if (normalizeConsultationMode(request?.consultationMode) !== "tarot") return {};
+  const cards = (fallback?.tarotSpreadCards || []).map((card) => ({ code: teaTarotCode(card), orientation: card.orientation, position: card.positionLabel }));
+  const chapters = [
+    { id: "reading-main", then: "yeoniReading.intro 를 이렇게 열고 바로 질문에 답한다. yeoniReading.main 에서는 이 소개를 되풀이하지 않고 카드들이 함께 만드는 이야기로 넘어간다." },
+    ...groups.filter((group) => group.positionId).map((group) => ({ id: group.key, card: group.cardIndex })),
+    { id: "synthesis" }, { id: "reading-advice" },
+  ];
+  return cards.every((card) => card.code) ? tarotPackPin(buildTarotPack(env, "tea-house-tarot", { locale, cards, chapters })) : {};
+}
+// 알아봐 주기·보정한 치우침과 부딪히는 타로 지시. 묶음이 있는 상담의 프롬프트에서만 바꾼다.
+const TEA_TAROT_SETTLEMENTS = [
+  ["yeoniReading.intro는 환영 인사 한 번만,", "yeoniReading.intro는 이 손님을 알아보는 말과 질문의 답,"],
+  ["손님을 맞이하는 환영 인사(어서 오세요 류)로 시작하는 찻집 감성의 카드 오픈 멘트와 질문자의 마음의 향.", "이 손님이 지금 취하고 있는 태도를 알아보는 말로 시작해 바로 질문에 답한다. 환영 인사로 시작하지 않는다."],
+  ["메이저/마이너 비율, 수트 편중, 코트 카드 등장이 만드는 전체 흐름을 먼저 느끼게 한다.", "첫 카드에서 마지막 카드로 이어지는 전체 흐름을 먼저 느끼게 한다."],
+  ["메이저/마이너 비율, 수트 편중, 코트 카드, 정/역 비율은 spreadDigest에 계산되어 있다 — 스스로 다시 세지 말고 그 값을 그대로 인용해 전체 흐름의 신호로 읽는다.", "카드 장수는 spreadDigest에 세어 두었다. 치우침은 spreadDigest.suitBalance가 인정한 것만 말하고, 장수만 보고 어느 쪽이 우세하다고 말하지 않는다."],
+  ["원소 흐름·수트 편중을 근거로", "원소 흐름을 근거로"],
+  ["비율·수트 편중·원소 흐름", "원소 흐름"],
+  ["배열·수트·원소 흐름을 읽는다.", "배열과 원소 흐름을 읽는다."],
+];
+/** 다 쓴 타로 상담에 태도가 빠졌으면 저장한 문장을 그 자리 앞에 더한다. 완결 판정이 모두 끝난 뒤에 부르고, 실패하면 원문 그대로다. */
+function supplementTeaTarotTraits(result, state) {
+  try {
+    const cards = state.groups.filter((group) => group.positionId);
+    const parts = {
+      "reading-main": result.yeoniReading.intro,
+      ...Object.fromEntries(cards.map((group) => [group.key, teaNarrativeText(result.tarotSpreadCards[group.cardIndex]?.detail)])),
+      synthesis: result.synthesis.summary,
+      "reading-advice": result.yeoniReading.advice,
+    };
+    const extra = missingTarotTraits(state.traitPack, parts, Object.keys(parts));
+    if (!Object.keys(extra).length) return result;
+    const join = (id, text) => (extra[id] ? `${extra[id]}\n\n${text}` : text);
+    return {
+      ...result,
+      yeoniReading: { ...result.yeoniReading, intro: join("reading-main", result.yeoniReading.intro), advice: join("reading-advice", result.yeoniReading.advice) },
+      synthesis: { ...result.synthesis, summary: join("synthesis", result.synthesis.summary) },
+      tarotSpreadCards: result.tarotSpreadCards.map((card, index) => {
+        const key = cards.find((group) => group.cardIndex === index)?.key;
+        return key && extra[key] && card.detail ? { ...card, detail: { ...card.detail, coreMeaning: join(key, card.detail.coreMeaning) } } : card;
+      }),
+    };
+  } catch {
+    return result;
+  }
+}
+
 function buildUserPrompt(request, fallback, attempt = 0, lastQualityError = "", group = null, options = {}) {
   const consultationMode = normalizeConsultationMode(request.consultationMode);
   // 신살 블록은 checkpoint 를 만들 때 핀이 있고 플래그가 켜진 상담에서만 붙는다. 꺼지면 프롬프트 바이트가 그대로다.
@@ -4246,7 +4310,7 @@ function buildUserPrompt(request, fallback, attempt = 0, lastQualityError = "", 
   const isSajuCompat = consultationMode === "sajuCompatibility";
   const partnerName = cleanText(fallback?.sajuCompatibility?.partner?.name, 40) || "상대";
   const sajuFactInput = isSajuFamilyMode(consultationMode) ? buildSajuFactInput(request, fallback.saju, sajuRule, fallback) : undefined;
-  const tarotFactInput = consultationMode === "tarot" ? buildTarotFactInput(request, fallback, tarotRule) : undefined;
+  const tarotFactInput = consultationMode === "tarot" ? buildTarotFactInput(request, fallback, tarotRule, options?.tarotBalance) : undefined;
   const sukuyoFactInput = consultationMode === "sukuyo" ? buildSukuyoFactInput(request, fallback, group) : undefined;
   const focusRule =
     isSajuCompat
@@ -4597,19 +4661,26 @@ function buildUserPrompt(request, fallback, attempt = 0, lastQualityError = "", 
  * 그룹 하나를 생성한다. **절대 throw 하지 않는다** — 한 그룹의 실패가 나머지를 죽이면
  * 결제한 상담이 통째로 사라진다(love-secret-ai.js 와 같은 계약).
  */
-async function generateFortuneTeaGroup(env, { request, fallback, group, consultationMode, timeoutMs, qualityHint = "", attempt = 0, finalAttempt = false, answerVoice = null, cacheAllowed = true, shinsalFacts = false, remedyCases = null, historyReader = null, traitPacks = null }) {
+async function generateFortuneTeaGroup(env, { request, fallback, group, consultationMode, timeoutMs, qualityHint = "", attempt = 0, finalAttempt = false, answerVoice = null, cacheAllowed = true, shinsalFacts = false, remedyCases = null, historyReader = null, traitPacks = null, traitPack = null }) {
   const fail = (reason, provider = "", model = "") => ({ key: group.key, ok: false, parsed: null, chars: 0, reason, provider, model });
   // 🔴 clampSyncLlmTimeoutMs 는 0/음수를 받으면 상한 85s 로 되돌아간다 — 그 앞에서 막아야 한다.
   if (!(timeoutMs > 0)) return fail("BUDGET_EXHAUSTED");
 
   try {
-    const promptWith = (traitLines = null) => buildUserPrompt(request, fallback, attempt, qualityHint, group, { shinsalFacts: shinsalFacts === true, remedyCases, familyReading: isChartReadingVoice(answerVoice), traitLines });
-    let userPrompt = promptWith();
-    const systemPrompt = appendAnswerVoice(buildSystemPrompt(consultationMode), answerVoice, { service:"fortune-tea-house", domains:[consultationMode], question:request.question, owner:"yeoniReading.intro (brief); yeoniReading.main (detail); actionPrescription (actions)", master: "yeoni" });
+    const tarotPack = traitPackOf(traitPack);
+    const promptWith = (traitLines = null) => buildUserPrompt(request, fallback, attempt, qualityHint, group, { shinsalFacts: shinsalFacts === true, remedyCases, familyReading: isChartReadingVoice(answerVoice), traitLines, tarotBalance: tarotPack?.balance });
+    let userPrompt = settleTarotPrompt(tarotPack, promptWith(), TEA_TAROT_SETTLEMENTS);
+    const systemPrompt = appendAnswerVoice(settleTarotPrompt(tarotPack, buildSystemPrompt(consultationMode), TEA_TAROT_SETTLEMENTS), answerVoice, { service:"fortune-tea-house", domains:[consultationMode], question:request.question, owner:"yeoniReading.intro (brief); yeoniReading.main (detail); actionPrescription (actions)", master: "yeoni" });
     const responseSchema = fortuneTeaGroupResponseSchema(group);
+    const fits = (text) => workersAiInputTokenUpperBound([{ role: "system", content: systemPrompt + JSON.stringify(responseSchema) }, { role: "user", content: text }]) <= FORTUNE_TEA_SHINSAL_PROMPT_BUDGET;
+    if (tarotPack) {
+      // 태도 줄도 상한을 넘기지 않는다. 자세한 줄이 넘치면 카드와 태도의 이름만 싣는다.
+      const lines = tarotTraitPrompt(tarotPack, group.key).trim().split("\n"), withLines = (rows) => settleTarotPrompt(tarotPack, promptWith(rows), TEA_TAROT_SETTLEMENTS);
+      const full = withLines(lines);
+      userPrompt = !fits(userPrompt) || fits(full) ? full : withLines(lines.filter((line) => !line.startsWith("  · ")));
+    }
     if (traitPacks && traitPackOf(traitPacks.self)) {
       // 성향 줄은 예비 모델 상한 안에서 가장 자세한 것을 싣는다: 0 전부, 1 짧은 사본, 2 대표 성향의 이름만.
-      const fits = (text) => workersAiInputTokenUpperBound([{ role: "system", content: systemPrompt + JSON.stringify(responseSchema) }, { role: "user", content: text }]) <= FORTUNE_TEA_SHINSAL_PROMPT_BUDGET;
       const then = group.paths?.includes("saju.summary") ? "saju.summary 첫 문단을 이렇게 열고, 이어서 바로 질문에 답한다." : undefined;
       const prompts = [0, 1, 2].map((level) => promptWith(traitPairLines(traitPacks, group.key, { level, then, later: "'상대방의 사주' 장" })));
       userPrompt = fits(userPrompt) ? prompts.find(fits) || prompts[2] : prompts[0];
@@ -4870,6 +4941,7 @@ async function generateTeaCheckpoint(request, fallback, env, { auth, resultId, l
         ...fortuneTeaRemedyPin(env, request, fallback),
         // 성향 묶음이 있으면 위의 문체 대신 answer-voice-v6 으로 끝까지 쓴다.
         ...teaSajuTraitMeta(env, request, fallback, buildTeaCheckpointGroups(request, fallback), getAmbientAiLocale() || 'ko'),
+        ...teaTarotTraitMeta(env, request, fallback, buildTeaCheckpointGroups(request, fallback), getAmbientAiLocale() || 'ko'),
         requestBody: JSON.parse(JSON.stringify(body, (key, value) => /^(?:premiumAccessToken|_premiumAccessToken|accessToken|token|authorization)$/i.test(key) ? undefined : value)), parts: {}, attempts: {}, repairs: [] };
     state.repairs ||= [];
     const pickEligible = () => state.groups.filter(group => teaGroupNeedsWork(state, group) && teaGroupHasAttempts(state, group)).slice(0, PAID_LLM_PARTS_PER_REQUEST);
@@ -4902,7 +4974,7 @@ async function generateTeaCheckpoint(request, fallback, env, { auth, resultId, l
         return [...new Set(errors)];
     };
     const outcomes = await Promise.allSettled(eligible.map(async (group) => {
-        const output = await runWithAiLocale(state.locale, () => generateFortuneTeaGroup(env, { request: state.request, fallback: state.fallback, group, consultationMode: state.request.consultationMode, timeoutMs: 45000, attempt: state.attempts[group.key] - 1, finalAttempt: teaIsFinalAttempt(state.attempts[group.key]), qualityHint: state.qualityError || '', answerVoice: pinAnswerVoice(state, env), cacheAllowed: auth?.tossNative !== true, historyReader: state.lifeHistoryRevision ? teaHistoryReader(env,state,auth,group) : null, shinsalFacts: shinsalFactsPinned(state, env, 'tea-house'), remedyCases: remedyFactsPinned(state, env, 'tea-house') ? state.remedyCases || null : null, traitPacks: state.traitPacks || null }));
+        const output = await runWithAiLocale(state.locale, () => generateFortuneTeaGroup(env, { request: state.request, fallback: state.fallback, group, consultationMode: state.request.consultationMode, timeoutMs: 45000, attempt: state.attempts[group.key] - 1, finalAttempt: teaIsFinalAttempt(state.attempts[group.key]), qualityHint: state.qualityError || '', answerVoice: pinAnswerVoice(state, env), cacheAllowed: auth?.tossNative !== true, historyReader: state.lifeHistoryRevision ? teaHistoryReader(env,state,auth,group) : null, shinsalFacts: shinsalFactsPinned(state, env, 'tea-house'), remedyCases: remedyFactsPinned(state, env, 'tea-house') ? state.remedyCases || null : null, traitPacks: state.traitPacks || null, traitPack: state.traitPack || null }));
         if (!output.ok)
             return;
         // Required provider fields must exist before the deterministic fallback is merged.
@@ -4981,7 +5053,7 @@ async function generateTeaCheckpoint(request, fallback, env, { auth, resultId, l
     if (!isFortuneTeaHouseComplete(state))
         return teaPartialOrExhausted(state, resultId);
     // 액땜 카드는 핀을 남긴 checkpoint 의 저장값만 넘긴다. 플래그를 나중에 꺼도 이미 계산된 카드는 결과에 남는다.
-    return { result: withTeaSukuyoTraits(state.traitPacks ? supplementTeaSajuTraits(result, state) : result, state.request), ...(state.remedyCases && typeof state.remedyCases === 'object' ? { remedyCases: state.remedyCases } : {}), generationMeta: { mode: 'gemini', checkpointVersion: 1, generatedAt: new Date().toISOString(), completedGroups: state.groups.map(group => group.key) } };
+    return { result: withTeaSukuyoTraits(state.traitPacks ? supplementTeaSajuTraits(result, state) : state.traitPack ? supplementTeaTarotTraits(result, state) : result, state.request), ...(state.remedyCases && typeof state.remedyCases === 'object' ? { remedyCases: state.remedyCases } : {}), generationMeta: { mode: 'gemini', checkpointVersion: 1, generatedAt: new Date().toISOString(), completedGroups: state.groups.map(group => group.key) } };
 }
 
 async function generateConsultResult(request, fallback, env) {
@@ -7305,6 +7377,8 @@ export const __fortuneTeaHouseTestUtils = {
   buildTeaCheckpointGroups,
   teaSajuTraitMeta,
   supplementTeaSajuTraits,
+  supplementTeaTarotTraits,
+  teaTarotTraitMeta,
   generateFortuneTeaGroup,
   buildSystemPrompt,
   buildFortuneTeaTimingFacts,

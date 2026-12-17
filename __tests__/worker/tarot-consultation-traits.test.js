@@ -69,6 +69,8 @@ const BEFORE = {
   'tarot-oracle:OFF': ['125bd055cc8c0555', '1c9b14c05c12d368', '82b2c63ba269ce5c'],
   'tarot-oracle:ROLLOUT': ['95962c7e3006225c', 'e162e177ed420c8a', '757283eb31089db5'],
   'sky:WEB': ['09ae0abb4490963e', '8cf5315bfa5fea52', '628631af37889748'],
+  'tea:three': [9, 28751, 'c2a6e3933979020f'],
+  'tea:five': [11, 33234, 'd3ebe1d926159b4a'],
   'sky:TOSS': ['09ae0abb4490963e', 'f275c453d78f27af', '628631af37889748'],
 };
 describe('묶음이 없는 상담은 고치기 전과 같다', () => {
@@ -101,7 +103,70 @@ describe('천체의 선율: 묶음이 없는 상담', () => {
   });
 });
 
+const TEA = {
+  three: [['present', '현재', 'S08', 'reversed'], ['flow', '흐름', 'M06', 'upright'], ['advice', '조언', 'S03', 'upright']],
+  five: [['present', '현재', 'S08', 'reversed'], ['other', '상대/상황', 'M06', 'upright'], ['obstacle', '장애', 'S03', 'upright'], ['possibility', '가능성', 'W12', 'reversed'], ['advice', '조언', 'P04', 'upright']],
+};
+async function teaStart(spread) {
+  const { __fortuneTeaHouseTestUtils: tea } = await import('../../worker/routes/fortune-tea-house.js');
+  const tarotSpreadCards = TEA[spread].map(([positionId, positionLabel, code, orientation]) => {
+    const card = TAROT_CARDS.find(row => row.code === code);
+    return { positionId, positionLabel, positionMeaning: `${positionLabel}의 자리입니다.`, cardId: code, number: card.number, nameKo: card.nameKo, nameEn: card.nameEn, orientation, keywords: card.keywords, meaning: card[orientation].coreMeaning, reading: `${card.nameKo} 카드입니다.`, source: 'existing-card-data' };
+  });
+  const request = tea.normalizeRequest({ attemptId: 'tea', consultationMode: 'tarot', consultationVersion: 'tea-v2', tarotSpread: spread, selectedTeaCupId: 'gold-cinnamon', selectedTeaCupName: '황금 계피차', selectedTeaCupTopic: '금전운', question: '올해 돈의 흐름을 어떻게 잡아야 할까요?' });
+  const fallback = tea.normalizeDraftResult({ consultationMode: 'tarot', tarotSpread: spread, tarot: tarotSpreadCards[0], tarotSpreadCards }, request);
+  return { tea, request, fallback, groups: tea.buildTeaCheckpointGroups(request, fallback) };
+}
+const teaPrompts = async (env, { tea, request, fallback, groups }, extra) => {
+  calls = [];
+  for (const group of groups) await tea.generateFortuneTeaGroup(env, { request, fallback, group, consultationMode: 'tarot', timeoutMs: 1000, ...extra });
+  return calls.map(prompt => prompt.replace(/"todayKst": "[^"]+"/gu, '"todayKst": ""'));
+};
+describe('찻집 타로: 묶음이 없는 상담', () => {
+  for (const spread of ['three', 'five']) test(spread, async () => {
+    const at = await teaStart(spread), prompts = await teaPrompts({}, at, { answerVoice: 'answer-voice-v5' });
+    expect([prompts.length, Math.max(...prompts.map(prompt => prompt.length)), sha(prompts)]).toEqual(BEFORE[`tea:${spread}`]);
+  });
+});
+
 const on = engineId => engineRolloutEnv({ TRAIT_PROFILE_V2: engineId });
+describe('찻집 타로: 새 상담', () => {
+  test('맨 먼저 읽는 글이 사람을 알아보고, 카드는 자리의 뜻으로, 치우침은 보정한 값만 싣는다', async () => {
+    const at = await teaStart('five'), meta = at.tea.teaTarotTraitMeta(on('tea-house-tarot'), at.request, at.fallback, at.groups, 'ko');
+    expect([meta.answerVoice, meta.traitPack.opening]).toEqual(['answer-voice-v6', 'reading-main']);
+    const prompts = await teaPrompts({}, at, meta), of = key => prompts[at.groups.findIndex(group => group.key === key)];
+    expect(of('reading-main')).toContain('지금 가장 앞선 태도: 끈을 푸는 손끝의 마음');
+    expect(of('tarot-card-0')).toContain('이미 알아봐 주었다');
+    expect(of('tarot-card-1')).toContain('카드에 비친 상대의 모습');
+    expect(of('tarot-card-2')).toContain('막히는 자리의 카드다');
+    expect(of('action')).toContain('첫 글에서 이미 말한 태도');
+    for (const prompt of prompts) {
+      expect(prompt).not.toMatch(/수트 편중|무게중심|우세: |환영 인사 한 번만|어서 오세요 류|타고난 성향|대표 성향/u);
+      expect(prompt).toContain('우연히도 흔히 나오는 정도');
+    }
+    if (process.env.SHOW_TAROT) console.log(Math.max(...prompts.map(prompt => prompt.length)));
+  });
+  test('다른 언어·다른 상품·모르는 카드는 예전 방식으로 시작한다', async () => {
+    const at = await teaStart('three'), meta = (env, fallback, locale) => at.tea.teaTarotTraitMeta(env, at.request, fallback, at.groups, locale);
+    expect(meta(on('tea-house-tarot'), at.fallback, 'en')).toEqual({});
+    expect(meta(on('tea-house'), at.fallback, 'ko')).toEqual({});
+    expect(meta(on('tea-house-tarot'), { tarotSpreadCards: [{ cardId: 'x', nameEn: 'x' }] }, 'ko')).toEqual({});
+  });
+  test('빠진 태도는 제자리 앞에 붙고, 묶음이 깨지면 본문이 그대로 나간다', async () => {
+    const at = await teaStart('three'), meta = at.tea.teaTarotTraitMeta(on('tea-house-tarot'), at.request, at.fallback, at.groups, 'ko');
+    const detail = id => Object.fromEntries(['coreMeaning', 'currentSituation', 'questionLink', 'advice', 'caution'].map(key => [key, prose(id + key, 1)]));
+    const result = { ...at.fallback, yeoniReading: { intro: prose('ti', 1), main: prose('tm', 2), advice: prose('ta', 1), caution: prose('tc', 1) }, synthesis: { summary: prose('ts', 1) }, tarotSpreadCards: at.fallback.tarotSpreadCards.map((card, i) => ({ ...card, detail: detail(`d${i}`) })) };
+    const out = at.tea.supplementTeaTarotTraits(result, { ...meta, groups: at.groups });
+    expect(out.yeoniReading.intro).toMatch(/^카드가 지금의 모습부터 보여 줘요\./u);
+    expect(out.yeoniReading.intro.endsWith(result.yeoniReading.intro)).toBe(true);
+    expect(out.yeoniReading.main).toBe(result.yeoniReading.main);
+    expect(out.tarotSpreadCards[0]).toEqual(result.tarotSpreadCards[0]);
+    expect(out.tarotSpreadCards[2].detail.coreMeaning).toMatch(/^이 카드가 권하는 태도는 분명해요\./u);
+    expect(at.tea.supplementTeaTarotTraits(out, { ...meta, groups: at.groups })).toEqual(out);
+    expect(at.tea.supplementTeaTarotTraits(result, { traitPack: { ...meta.traitPack, rows: null }, groups: at.groups })).toEqual(result);
+    if (process.env.SHOW_TAROT) console.log(out.yeoniReading.intro, out.tarotSpreadCards.map(card => card.detail.coreMeaning), out.synthesis.summary, out.yeoniReading.advice);
+  });
+});
 describe('연애 타로: 새 상담', () => {
   test('첫 글이 사람을 알아보고, 카드마다 그 카드의 태도를 자리의 뜻으로 쓴다', async () => {
     const { state, prompts, rendered } = await run('love-tarot', on('love-tarot'));
