@@ -1,8 +1,10 @@
 ﻿// 🔴 음력일은 한국 음양력 코어에서만 나온다. lunar-javascript 는 **중국 표준시(CST) 기준 중국 음력**이라
 // 한국 음양력은 화면 표시용 메타데이터에만 사용하고 숙요 인덱스 산출에는 사용하지 않는다.
-// 27수는 음력 월·일이 아니라 동일 입력 시각의 UTC/JD와 Swiss 항성 달 황경으로 결정한다.
+// 27수는 음력 월숙표로 정한다(engine-rollout.js NATAL_MANSION_LUNAR_TABLE_V1). 달 황경은 같은 순간의 참고값으로 함께 낸다.
 import { BRANCH_HANJA, STEM_HANJA, sexagenaryYearIndexes, solarToLunar } from "@/lib/korean-calendar";
 import { calculateSukuyoForMoment } from "@/worker/lib/sukuyo-astronomy.js";
+import { ENGINE_ROLLOUT_FLAGS } from "@/worker/lib/engine-rollout.js";
+import { selectNatalMansionRule } from "@/worker/lib/natal-mansion.js";
 
 export interface MansionTraits {
   icon: string;
@@ -365,7 +367,7 @@ export async function calcSukuyoForServer(
     standardMeridian: options.standardMeridian,
     timeCorrectionPolicy: options.timeCorrectionPolicy,
     birthTimeKnown: options.birthTimeKnown,
-  }, { requestUrl: options.requestUrl }) as unknown as SukuyoAstronomyResult;
+  }, { requestUrl: options.requestUrl, mansionRule: selectNatalMansionRule(ENGINE_ROLLOUT_FLAGS, "compass") }) as unknown as SukuyoAstronomyResult;
   const lunar = astronomy.lunarYear && astronomy.lunarMonth && astronomy.lunarDay
     ? { lunarYear: astronomy.lunarYear, lunarMonth: astronomy.lunarMonth, lunarDay: astronomy.lunarDay, isLeapMonth: astronomy.isLeapMonth }
     : solarToLunar(year, month, day);

@@ -26,6 +26,7 @@ import { MonthlyCreditLedger, PaidExecutionRecord, Payment, PointHistory, Sukuyo
 import { findMoonstoneSpendEvidence } from "../lib/moonstone-spend-proof.js";
 import { buildSukuyoAiCompatibility, describeSukuyoDirectionalRelation } from "../lib/sukuyo-ai-calculation.js";
 import { calculateSukuyoForMoment } from "../lib/sukuyo-astronomy.js";
+import { pinNatalMansionRule, selectNatalMansionRule } from "../lib/natal-mansion.js";
 import { tokensRequiredForChars } from "../lib/llm-budget.js";
 import { callGeminiText } from "../lib/gemini.js";
 import { isStagingLlmMockEnabled } from "../lib/staging-llm-mock.js";
@@ -416,7 +417,9 @@ function lunarForPerson(person) {
   };
 }
 
-async function calculatePersonSukuyo(person, label, env = {}, requestUrl = "") {
+const MANSION_RULE_ID = "sukuyo-compatibility-ai";
+
+async function calculatePersonSukuyo(person, label, env = {}, requestUrl = "", mansionRule = null) {
   try {
     const parts = person.birthParts;
     if (!parts) throw Object.assign(new Error("INVALID_BIRTH_DATE"), { code: "INVALID_INPUT" });
@@ -433,7 +436,7 @@ async function calculatePersonSukuyo(person, label, env = {}, requestUrl = "") {
       latitude: person.latitude,
       longitude: person.longitude,
       birthTimeKnown: Boolean(timeMatch),
-    }, { requestUrl });
+    }, { requestUrl, mansionRule });
     if (!sukuyo) throw new Error("SUKUYO_EMPTY");
     return { ...sukuyo, lunarYear: sukuyo.lunarYear };
   } catch (error) {
@@ -867,8 +870,8 @@ function buildSukuyoCompatibilityPromptContext(input, calculation) {
   };
 }
 
-async function calculateSukuyo(input, env = {}, requestUrl = "") {
-  const personASukuyo = await calculatePersonSukuyo(input.personA, "personA", env, requestUrl);
+async function calculateSukuyo(input, env = {}, requestUrl = "", mansionRule = null) {
+  const personASukuyo = await calculatePersonSukuyo(input.personA, "personA", env, requestUrl, mansionRule);
   if (input.consultationType === "personal") {
     return {
       personASukuyo,
@@ -886,7 +889,7 @@ async function calculateSukuyo(input, env = {}, requestUrl = "") {
       },
     };
   }
-  const personBSukuyo = await calculatePersonSukuyo(input.personB, "personB", env, requestUrl);
+  const personBSukuyo = await calculatePersonSukuyo(input.personB, "personB", env, requestUrl, mansionRule);
   const compatibility = buildSukuyoAiCompatibility(personASukuyo, personBSukuyo);
   const relationType = clean(compatibility.relationType || "명");
   return {
@@ -1198,7 +1201,7 @@ async function handleBasis(request, env) {
   if (normalized.consultationType === "personal") return json({ ok: false, reason: "NOT_APPLICABLE" }, { status: 404 });
 
   try {
-    return json(buildSukuyoAnalysisBasis(normalized, await calculateSukuyo(normalized, env, request.url)));
+    return json(buildSukuyoAnalysisBasis(normalized, await calculateSukuyo(normalized, env, request.url, selectNatalMansionRule(env, MANSION_RULE_ID))));
   } catch (error) {
     logSukyoAi("[Sukyo AI Basis Error]", { route: "/api/sukuyo-compatibility-ai/basis", errorMessage: clean(error?.message || error, 300) }, error, env);
     return json({ ok: false, reason: "CALCULATION_FAILED" }, { status: 503 });
@@ -1865,7 +1868,7 @@ async function safeSukuyoAnalysisBasis(raw) {
       topic: raw.topic,
     });
     if (!input.ok) return null;
-    return buildSukuyoAnalysisBasis(input, await calculateSukuyo(input));
+    return buildSukuyoAnalysisBasis(input, await calculateSukuyo(input, {}, "", pinNatalMansionRule(raw.llmMeta || {})));
   } catch {
     return null;
   }
@@ -2293,8 +2296,10 @@ async function handleStart(request, env, recoveryAuth = null) {
     });
     let calculation;
     let calculationFacts;
+    // 새 상담만 지금 산출법을 고르고 기록에 남긴다. 시작한 상담은 저장된 값(없으면 달 황경)으로 끝난다.
+    const mansionRule = pinNatalMansionRule(existing ? existing.llmMeta || {} : null, env, MANSION_RULE_ID);
     try {
-      const basis = await resolveExpertCalculation('sukuyo', existing?.llmMeta?.calculation, () => calculateSukuyo(normalized, env, request.url), { env, snapshot: existing?.llmMeta?.engineFacts, existing: Boolean(existing), input: normalized });
+      const basis = await resolveExpertCalculation('sukuyo', existing?.llmMeta?.calculation, () => calculateSukuyo(normalized, env, request.url, mansionRule), { env, snapshot: existing?.llmMeta?.engineFacts, existing: Boolean(existing), input: normalized });
       calculation = basis.value;
       calculationFacts = basis.engineFacts;
     } catch (calcError) {
@@ -2358,7 +2363,7 @@ async function handleStart(request, env, recoveryAuth = null) {
       paymentId: access.paymentId || paymentIdFromBody(body),
       messages: existing?.messages || [],
       // 판 2는 새 상담에만 고정한다. 이미 있는 상담은 llmMeta 를 그대로 이어받아 처음 판으로 끝난다.
-      llmMeta: { ...(!existing ? {answerVoice:selectAnswerVoice(env)} : {}), ...(!existing && sukuyoCompatDeliveryV2Enabled(env) ? { groupPlanVersion: SUKUYO_COMPAT_GROUP_PLAN_VERSION } : {}), ...(existing?.llmMeta || {}), ...(failedRetry ? { attempts: {}, manualRetryCount: manualRetryCount + 1 } : {}), calculation, ...(calculationFacts ? { engineFacts: calculationFacts } : {}), resumeBody: existing?.llmMeta?.resumeBody || { ...body, accessToken: undefined, access_token: undefined } },
+      llmMeta: { ...(!existing ? {answerVoice:selectAnswerVoice(env), ...(mansionRule ? { natalMansionRule: mansionRule } : {})} : {}), ...(!existing && sukuyoCompatDeliveryV2Enabled(env) ? { groupPlanVersion: SUKUYO_COMPAT_GROUP_PLAN_VERSION } : {}), ...(existing?.llmMeta || {}), ...(failedRetry ? { attempts: {}, manualRetryCount: manualRetryCount + 1 } : {}), calculation, ...(calculationFacts ? { engineFacts: calculationFacts } : {}), resumeBody: existing?.llmMeta?.resumeBody || { ...body, accessToken: undefined, access_token: undefined } },
       provider: "",
       model: "",
       status: "generating",

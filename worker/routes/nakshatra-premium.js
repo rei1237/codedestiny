@@ -22,12 +22,13 @@ import { readProfileBirthUnlock } from "../lib/paid-content-read-access.js";
 import { isBirthScopedUnlockFeatureKey } from "../lib/paid-feature-registry.js";
 import { getSwissVedicPlanets, getSwissMoonLongitudes } from "../lib/swiss-ephemeris.js";
 import { nakshatraInfo, buildVimshottariDasha } from "../lib/vedic-derived-calculations.js";
-import { buildSukuyoFromMoonLongitude } from "../lib/sukuyo-astronomy.js";
+import { applyMansionRule, buildSukuyoFromMoonLongitude } from "../lib/sukuyo-astronomy.js";
+import { selectNatalMansionRule } from "../lib/natal-mansion.js";
 import { buildNakshatraLordReport } from "../lib/nakshatra-lord-report.js";
 import { buildNakshatraDashaMap } from "../lib/nakshatra-dasha-map.js";
 import { buildNakshatraMuhurta, listMuhurtaPurposes } from "../lib/nakshatra-muhurta.js";
 import { buildNakshatraVvipCodex } from "../lib/nakshatra-vvip-codex.js";
-import { withReadingEdition } from "../lib/reading-edition.js";
+import { editionMansionRule, withReadingEdition } from "../lib/reading-edition.js";
 import { verifyPerUsePayment, logPerUsePaymentProof } from "../lib/nakshatra-paid-access.js";
 import { calculateLifeBookAiSaju } from "../lib/life-book-ai-saju.js";
 
@@ -128,13 +129,14 @@ function isValidBirth(input) {
 // 🔴 음력은 한국 음양력 코어(KST 삭 기준)가 낸다. 중국 음력(lunar-javascript)은 삭이 CST 23시대에
 //    들면 그 달 전체가 하루 밀려 27수 본명숙이 통째로 다른 수가 된다(실측 3.57%).
 //    생시는 음력일을 바꾸지 않으므로 코어는 날짜만 받는다. 범위 밖이면 null.
-function sukuyoFromSolarDate(year, month, day, moonLongitude = null) {
+//    mansionRule 이 월숙표면 달 황경은 그대로 두고 숙만 음력 날짜로 정한다(sukuyo-coordinate.js applyMansionRule).
+function sukuyoFromSolarDate(year, month, day, moonLongitude = null, mansionRule = null, birth = {}) {
   const lunar = solarToLunar(year, month, day);
   if (!lunar || !Number.isFinite(Number(moonLongitude))) return null;
-  return buildSukuyoFromMoonLongitude(moonLongitude, {
+  return applyMansionRule(buildSukuyoFromMoonLongitude(moonLongitude, {
     lunarMonth: lunar.lunarMonth, lunarDay: lunar.lunarDay,
     isLeapMonth: lunar.isLeapMonth, source: "swiss-ephemeris-lahiri",
-  });
+  }), mansionRule, { year, month, day, hour: birth.hour, minute: birth.minute, timezoneOffsetHours: birth.timezone, birthTimeKnown: !birth.timeUnknown });
 }
 
 function birthUtcFromInput(input) {
@@ -375,7 +377,8 @@ export async function handleMuhurta(request, env, auth, body) {
   if (moonLon == null) {
     return json({ ok: false, retryable: true, reason: "SWISS_MOON_UNAVAILABLE", message: MESSAGES.moonUnavailable }, { status: 502 });
   }
-  const mySuk = sukuyoFromSolarDate(input.year, input.month, input.day, moonLon);
+  const mansionRule = selectNatalMansionRule(env, "nakshatra-muhurta");
+  const mySuk = sukuyoFromSolarDate(input.year, input.month, input.day, moonLon, mansionRule, input);
   if (!mySuk) {
     return json({ ok: false, reason: "INVALID_INPUT", message: MESSAGES.invalidInput }, { status: 400 });
   }
@@ -396,7 +399,7 @@ export async function handleMuhurta(request, env, auth, body) {
     days: scan.map((day, index) => ({
       date: day.date,
       weekdayIndex: day.weekdayIndex,
-      sukuyoIndex: buildSukuyoFromMoonLongitude(longitudes[index])?.index ?? null,
+      sukuyoIndex: applyMansionRule(buildSukuyoFromMoonLongitude(longitudes[index]), mansionRule, { ...day.moment, birthTimeKnown: false })?.index ?? null,
       moonLongitude: longitudes[index],
     })),
   });
@@ -429,7 +432,8 @@ export async function handleVvipCodex(request, env, auth, body) {
     return json({ ok: false, retryable: true, reason: "SWISS_MOON_UNAVAILABLE", message: MESSAGES.moonUnavailable }, { status: 502 });
   }
 
-  const sukuyo = sukuyoFromSolarDate(input.year, input.month, input.day, moonLon);
+  const mansionRule = await editionMansionRule(request, env, "nakshatra-vvip-codex", { auth });
+  const sukuyo = sukuyoFromSolarDate(input.year, input.month, input.day, moonLon, mansionRule, input);
   if (!sukuyo) {
     return json({ ok: false, reason: "INVALID_INPUT", message: MESSAGES.invalidInput }, { status: 400 });
   }

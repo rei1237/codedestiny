@@ -1,6 +1,6 @@
-// 음력 월·일은 결과 표시 메타데이터에만 사용한다. 숙 판정은 출생 장소·시각을
-// UTC/JD로 정규화한 뒤 공통 Swiss 항성 달 황경에서 직접 계산한다.
+// 본명숙과 오늘의 숙은 같은 방식(options.mansionRule)으로 정한다. 고른 숙은 컨텍스트에 남아 재개가 같은 값을 읽는다.
 import { calculateSukuyoForMoment } from "../../sukuyo-astronomy.js";
+import { selectNatalMansionRule } from "../../natal-mansion.js";
 import { judgeDayFortune } from "../../sukuyo-relation-core.js";
 import { pickExpertFields } from "../expert-evidence.js";
 import { nonEmptyText, text } from "../../guardian-fortune-adapter-utils.js";
@@ -37,7 +37,10 @@ export async function buildSukuyoAdapter(input, options = {}) {
   // 실제 서비스 경로는 항상 KST/현지시각 → UTC/JD → Swiss 항성 달 황경 코어를 탄다.
   const calculate = options.calculator || calculateSukuyoForMoment;
   const env = options.env || {};
-  const calcOptions = { timeCorrectionPolicy: options.timeCorrectionPolicy };
+  const calcOptions = {
+    timeCorrectionPolicy: options.timeCorrectionPolicy,
+    mansionRule: options.mansionRule === undefined ? selectNatalMansionRule(options.env, "guardian") : options.mansionRule,
+  };
   const place = placeParts(input, options);
   const birthMansion = await calculate(env, {
     ...dateParts(input.birthDate),

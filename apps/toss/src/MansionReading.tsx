@@ -8,12 +8,12 @@ import {api} from './platform';
 import {Button} from './Button';
 import TossSessionScope from './TossSessionScope';
 
-const loadTodayMoon=(index:number)=>api<TodayMoon>('/nakshatra/today?sukuyoIndex='+index);
+const loadTodayMoon=(index:number,nakshatraIndex?:number)=>api<TodayMoon>('/nakshatra/today?sukuyoIndex='+index+(nakshatraIndex==null?'':'&nakshatraIndex='+nakshatraIndex));
 
 type Natal={
   summary:{fusionTitle:string};
   dongyang:{index:number;nameKo:string;nameHan:string;easternExpert:string;keywords:string[];strengths:string[];shadows:string[]};
-  india:{nameKo:string;nameEn:string;lordKo:string;indianExpert:string;ganaKo:string;deity:string};
+  india:{index?:number;nameKo:string;nameEn:string;lordKo:string;indianExpert:string;ganaKo:string;deity:string};
   unified:{convergence:string;divergence:string;fusionReading:string};
   lifeReading:LifeTopic[];
   transparency:{ayanamsa:string;siderealMoonLongitude:number;pada:number|null;calendarConvention:string;uncertainty?:{note:string;possibleNakshatras:string[]}};
@@ -27,7 +27,7 @@ function NatalView({result}:{result:Natal}){
     <details className="paper"><summary>계산 근거</summary><p>{transparency.ayanamsa} · 달 황경 {transparency.siderealMoonLongitude}°</p>
       <p>{transparency.calendarConvention}</p>{transparency.uncertainty&&<p>{transparency.uncertainty.note} · {transparency.uncertainty.possibleNakshatras.join(' · ')}</p>}
       {transparency.pada!=null&&<p>{transparency.pada} 파다</p>}</details>
-    <TodayMoonCard sukuyoIndex={east.index} load={loadTodayMoon}/>
+    <TodayMoonCard sukuyoIndex={east.index} nakshatraIndex={india.index} load={loadTodayMoon}/>
     <LifeReading topics={result.lifeReading} showServices={false}/></section>;
 }
 function Reading({compat,loggedIn}:{compat:boolean;loggedIn:boolean}){

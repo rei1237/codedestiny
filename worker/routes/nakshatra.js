@@ -15,6 +15,7 @@ import { handleRouteError, json, methodNotAllowed, notFound, readJson } from "..
 import { requireAuth } from "../lib/auth.js";
 import { getSwissVedicPlanets } from "../lib/swiss-ephemeris.js";
 import { assembleNatalCodex, assembleTodayMoon } from "../lib/nakshatra-codex.js";
+import { selectNatalMansionRule } from "../lib/natal-mansion.js";
 import { assembleNakshatraCompat } from "../lib/nakshatra-compat.js";
 import { deliverNakshatraCompat } from "../lib/nakshatra-compat-delivery.js";
 
@@ -133,7 +134,8 @@ export async function resolveTodayMoon(env, query, options) {
   }
   const lunar = lunarFromInput(input);
   const myMansionIndex = query?.get ? query.get("sukuyoIndex") : null;
-  const today = assembleTodayMoon({ moonLon, lunar, myMansionIndex });
+  const myNakshatraIndex = query?.get ? query.get("nakshatraIndex") : null;
+  const today = assembleTodayMoon({ moonLon, lunar, myMansionIndex, myNakshatraIndex, mansionRule: selectNatalMansionRule(env, "nakshatra-today"), moment: input });
   return json(
     { ok: true, date: `${input.year}-${String(input.month).padStart(2, "0")}-${String(input.day).padStart(2, "0")}`, ...today },
     { headers: { "Cache-Control": "public, max-age=3600" } },

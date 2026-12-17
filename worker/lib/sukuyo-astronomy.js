@@ -3,6 +3,7 @@ import { buildBirthTimeContext } from "./birth-time-context.js";
 import {
   SUKUYO_ASTRONOMY_CONSTANTS,
   SUKUYO_ASTRONOMY_VERSION,
+  applyMansionRule,
   buildSukuyoFromMoonLongitude,
 } from "./sukuyo-coordinate.js";
 import { verifiedSukuyoForCivilTime } from "./sukuyo-verified-provider.js";
@@ -13,7 +14,7 @@ const {
   KST_OFFSET_HOURS,
 } = SUKUYO_ASTRONOMY_CONSTANTS;
 
-export { SUKUYO_ASTRONOMY_CONSTANTS, SUKUYO_ASTRONOMY_VERSION, buildSukuyoFromMoonLongitude };
+export { SUKUYO_ASTRONOMY_CONSTANTS, SUKUYO_ASTRONOMY_VERSION, applyMansionRule, buildSukuyoFromMoonLongitude };
 
 function parseTimezoneOffset(value, fallback = KST_OFFSET_HOURS) {
   if (Number.isFinite(Number(value))) return Number(value);
@@ -146,6 +147,8 @@ function resolveSolarMoment(moment = {}) {
 /**
  * 항성 달 황경을 27개 동일 구간으로 옮긴다.
  * 0° 항성 황경 구간을 숙요 배열의 고정 원점에 맞춘 뒤, 진행 방향으로 +1 한다.
+ * options.mansionRule 이 월숙표면(natal-mansion.js) 숙만 음력 월숙표로 정하고 달 황경은 그대로 돌려준다.
+ * 🔴 호출부는 mansionRule 을 빼먹지 않는다(__tests__/ui/sukuyo-mansion-rule-wiring.test.mjs 가 센다).
  */
 export async function calculateSukuyoForMoment(env, rawMoment = {}, options = {}) {
   const moment = resolveSolarMoment(rawMoment);
@@ -154,7 +157,7 @@ export async function calculateSukuyoForMoment(env, rawMoment = {}, options = {}
   const birthTimeContext = buildBirthTimeContext(moment, normalized, julianDate, options);
   if (options.useVerifiedNatal && moment.birthTimeKnown && !normalized.second && !normalized.millisecond) {
     const verified = verifiedSukuyoForCivilTime({...moment,...normalized}, { natal: true });
-    if (verified) return {...verified,birthTimeContext};
+    if (verified) return applyMansionRule({...verified,birthTimeContext}, options.mansionRule);
   }
   const [moonLongitude] = await getSwissMoonLongitudes(env, [
     {
@@ -187,7 +190,7 @@ export async function calculateSukuyoForMoment(env, rawMoment = {}, options = {}
     isLeapMonth: Boolean(lunar?.isLeapMonth),
   });
   if (!result) throw new Error("SUKUYO_ASTRONOMY_CALCULATION_FAILED");
-  return result;
+  return applyMansionRule(result, options.mansionRule);
 }
 
 export async function calculateSukuyoForMoments(env, moments = [], options = {}) {

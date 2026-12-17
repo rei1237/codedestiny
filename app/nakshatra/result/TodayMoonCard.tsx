@@ -12,17 +12,17 @@ export interface TodayMoon {
   } | null;
 }
 
-const webMoon=async(index:number):Promise<TodayMoon>=>{
-  const response=await fetch(`/api/nakshatra/today?sukuyoIndex=${index}`);
+const webMoon=async(index:number,nakshatraIndex?:number):Promise<TodayMoon>=>{
+  const response=await fetch(`/api/nakshatra/today?sukuyoIndex=${index}${nakshatraIndex == null ? "" : `&nakshatraIndex=${nakshatraIndex}`}`);
   return response.json();
 };
-export default function TodayMoonCard({sukuyoIndex,load=webMoon}:{sukuyoIndex:number;load?:(index:number)=>Promise<TodayMoon>}) {
+export default function TodayMoonCard({sukuyoIndex,nakshatraIndex,load=webMoon}:{sukuyoIndex:number;nakshatraIndex?:number;load?:(index:number,nakshatraIndex?:number)=>Promise<TodayMoon>}) {
   const copy = useNakshatraCopy();
   const [today, setToday] = useState<TodayMoon | null>(null);
 
   useEffect(() => {
     let active = true;
-    load(sukuyoIndex)
+    load(sukuyoIndex,nakshatraIndex)
       .then((d) => {
         if (active && d && d.ok) setToday(d);
       })
@@ -30,7 +30,7 @@ export default function TodayMoonCard({sukuyoIndex,load=webMoon}:{sukuyoIndex:nu
     return () => {
       active = false;
     };
-  }, [load,sukuyoIndex]);
+  }, [load,sukuyoIndex,nakshatraIndex]);
 
   if (!today) return null;
 

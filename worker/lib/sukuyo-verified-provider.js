@@ -13,7 +13,7 @@ const verifiedDates = [
   // Keep only complete interior dates in the 1948 Saka almanac.
   [Date.UTC(2026,2,23), Date.UTC(2027,2,20)],
 ];
-export function verifiedSukuyoForCivilTime(moment, { natal = false } = {}) {
+export function verifiedSukuyoForCivilTime(moment, { natal = false, allowBoundary = false } = {}) {
   const { year, month, day, hour, minute, timezoneOffsetHours } = moment;
   const utcTimestamp = Date.UTC(year, month-1, day, hour, minute) - timezoneOffsetHours*3600000;
   if (natal ? (year < 1900 || year > 2050) : !verifiedDates.some(([start,end]) => start <= utcTimestamp && utcTimestamp < end)) return null;
@@ -21,7 +21,7 @@ export function verifiedSukuyoForCivilTime(moment, { natal = false } = {}) {
   const moon = moonForDate(date);
   const span = 360/27, distance = Math.min(moon%span,span-moon%span);
   // Do not choose a mansion inside a 2 arcminute margin of either boundary.
-  if (distance <= 2/60) return null;
+  if (distance <= 2/60 && !allowBoundary) return null;
   const normalized = {year,month,day,hour,minute,timezoneOffsetHours,utcTimestamp,utcIso:date.toISOString()};
   const julianDate = utcTimestamp/864e5+2440587.5;
   const lunar = solarToLunar(year,month,day);

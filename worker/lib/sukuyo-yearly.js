@@ -5,7 +5,7 @@ const SUKYO_YEARLY_FORTUNE_PRODUCT_KEY="sukyo_yearly_fortune_unlock";
 function clean(value) {
   return String(value == null ? "" : value).trim();
 }
-export async function buildSukuyoYearlyFortuneResultV2({ profile, targetYear, env = {}, requestUrl = "" }) {
+export async function buildSukuyoYearlyFortuneResultV2({ profile, targetYear, env = {}, requestUrl = "", mansionRule = null }) {
   const lunar = resolveSukuyoLunarFromProfile(profile);
   if (!lunar) {
     const error = new Error("숙요점 1년운 계산에 필요한 생년월일이 부족합니다.");
@@ -26,7 +26,7 @@ export async function buildSukuyoYearlyFortuneResultV2({ profile, targetYear, en
     latitude: lunar.latitude,
     longitude: lunar.longitude,
     birthTimeKnown: true,
-  }, { requestUrl });
+  }, { requestUrl, mansionRule });
   const natalName = clean(natal.nameKo || natal.name || natal.label || natal.mansion || "본명숙");
   const natalIndex = Number.isFinite(Number(natal.index)) ? Number(natal.index) : 0;
   const birth = profile.birth || {};
@@ -58,7 +58,7 @@ export async function buildSukuyoYearlyFortuneResultV2({ profile, targetYear, en
   const monthTitles = ["문이 열림", "숨 고르기", "관계 조율", "기반 정리", "실행 점화", "감정 정돈", "성과 노출", "계약 검증", "회복과 재배치", "귀인 접속", "돈의 기준", "마무리와 봉인"];
   const monthlyAstronomy = await Promise.all(Array.from({ length: 12 }, (_, index) => calculateSukuyoForMoment(env, {
     year: targetYear, month: index + 1, day: 15, hour: 12, minute: 0, timezoneOffset: 9, birthTimeKnown: false,
-  }, { requestUrl })));
+  }, { requestUrl, mansionRule })));
   const monthlyFlow = monthlyAstronomy.map((monthSukuyo, index) => {
     const month = index + 1;
     const anchor = {

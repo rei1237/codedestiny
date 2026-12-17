@@ -7424,13 +7424,14 @@ function calcSukuyoData(lunarObj, opt = { leapRule: 'current' }) {
         { name: "성", ch_name: "星" }, { name: "장", ch_name: "張" }, { name: "익", ch_name: "翼" }, { name: "진", ch_name: "軫" }
     ];
 
-    // 🔴 수(宿)는 Swiss 항성 달 황경(js/core/sukuyo-astronomy.js)으로만 정한다 — 서버 코어와 같은 식이다.
-    //    옛 음력 월초 표 폴백은 걷어냈다: 달 황경이 없으면 표로 대신 채우지 않고 null(fail-closed).
-    //    달 황경은 호출부가 syComputeSukuyoAstronomy 로 먼저 실어 온다.
+    // 🔴 수(宿)는 코어(js/core/sukuyo-astronomy.js, 서버는 worker/lib/sukuyo-coordinate.js)가 정한 값을 그대로 쓴다.
+    //    rule 이 월숙표면 코어가 정한 mansionIdx, 표식이 없으면(앞서 산 결과) 달 황경으로 정한 숙이다. 여기서 음력 날짜로 다시 세지 않는다.
+    //    계산값은 호출부가 syComputeSukuyoAstronomy 로 먼저 실어 온다.
     if (!Number.isFinite(Number(lunarObj.moonEclipticLongitude)) || typeof window.__cdBuildSukuyoFromMoonLongitude !== 'function') return null;
     const astronomy = window.__cdBuildSukuyoFromMoonLongitude(lunarObj.moonEclipticLongitude);
     if (!astronomy || !Number.isInteger(astronomy.mansionIdx)) return null;
-    const finalIdx = astronomy.mansionIdx;
+    const byTable = lunarObj.rule === 'lunar-table-v1' && Number.isInteger(lunarObj.mansionIdx) && lunarObj.mansionIdx >= 0 && lunarObj.mansionIdx < 27;
+    const finalIdx = byTable ? lunarObj.mansionIdx : astronomy.mansionIdx;
     lunarObj.lunarMansion = finalIdx;
     let m_data = mansions27[finalIdx];
     let m = m_data.name;
@@ -15867,7 +15868,7 @@ function syBuildSukuyoNatureDeepDiveHtml(sData, reading, dailyFlow, lunarObj) {
 }
 
 // 해금 화면(renderSukuyo → syBindSukuyoNatureDeepDiveUnlock)과 같은 순서로 그린다. lunarObj 는 report.js 가 서버 출생 정보로
-// 계산한 달 황경({moonEclipticLongitude})만 담는다 — 본명숙은 이 값으로 calcSukuyoData 가 정한다.
+// 계산한 달 황경과 월숙표 표식(rule·mansionIdx)만 담는다 — 본명숙은 이 값으로 calcSukuyoData 가 정한다.
 function renderSukuyoNatureDeepDivePaid(lunarObj) {
   var sData = calcSukuyoData(lunarObj);
   if (!sData) return null;
@@ -16005,7 +16006,7 @@ function syBuildBasicReadingFree(canonicalData, sData, daily, guardian) {
 // 바뀐 것은 화면 의존뿐이다 — window._syLastCompat 대신 lastCompat 을 돌려주고, 성별은 입력으로 받고,
 // 바퀴 카드 갱신·<style> 주입·로딩 표시·알림은 화면에 남겼다. 관계 미니맵(무료 카드)은 자리표시
 // (<div data-sy-compat-minimap>)로 두고 화면이 채운다. 정밀 확장 잠금 카드·AI 상담 카드(유료 본문 아님)도 화면이 붙인다.
-// 숙(宿)은 report.js 가 출생 정보로 계산한 달 황경으로 calcSukuyoData 가 정한다 — 화면이 보낸 숙 번호는 받지 않는다.
+// 숙(宿)은 report.js 가 출생 정보로 계산한 천문 결과(달 황경 또는 월숙표 rule·mansionIdx)로 calcSukuyoData 가 정한다 — 화면이 보낸 숙 번호는 받지 않는다.
 // 옮긴 생성기에서 바뀐 곳은 오늘 날짜 두 줄뿐이다 — 30일 타이밍 날짜(syCompatDateLabel)·연도별 흐름의 시작 해가
 // 원본의 new Date() 대신 _syNatureToday()(paid-nature-deep-dive.src.js, 요청 시각 ctx.now 의 한국 날짜)를 읽는다.
 // (인연 실 SVG 템플릿의 공백 줄 끝 '\x20' 은 원본의 줄 끝 공백 그대로다 — diff --check 를 피하려 이스케이프로만 썼다.)
@@ -18630,10 +18631,10 @@ function syBuildSukuyoCompatReport(myIdx, myMansionName, tData, partnerGender, u
   };
 }
 
-// input: { myMoonEclipticLongitude, partnerMoonEclipticLongitude, partnerGender:'M'|'F'|'OTHER', userGender:'M'|'F' }
+// input: { my, partner, partnerGender:'M'|'F'|'OTHER', userGender:'M'|'F' }
 function renderSukuyoCompatPaid(input) {
-  var sData = calcSukuyoData({ moonEclipticLongitude: input.myMoonEclipticLongitude });
-  var tData = calcSukuyoData({ moonEclipticLongitude: input.partnerMoonEclipticLongitude });
+  var sData = calcSukuyoData(input.my);
+  var tData = calcSukuyoData(input.partner);
   if (!sData || !tData) return null;
   var report = syBuildSukuyoCompatReport(sData.mansionIdx, sData.mansion, tData, input.partnerGender, input.userGender);
   report.myMansion = sData.mansion;

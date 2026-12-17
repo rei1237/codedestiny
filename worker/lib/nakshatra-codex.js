@@ -10,7 +10,7 @@ import {
   buildVimshottariDasha,
   nakshatraInfo,
 } from "./vedic-derived-calculations.js";
-import { buildSukuyoFromMoonLongitude } from "./sukuyo-coordinate.js";
+import { applyMansionRule, buildSukuyoFromMoonLongitude } from "./sukuyo-coordinate.js";
 import { judgeDayFortune } from "./sukuyo-relation-core.js";
 import {
   clampNakshatraIndex,
@@ -203,18 +203,20 @@ function clampNakshatraIndexSafe(value) {
 }
 
 // 오늘의 달: 오늘 달의 나크샤트라/대응 숙요 + (선택)개인 격각·타라발라.
-export function assembleTodayMoon({ moonLon, lunar, myMansionIndex = null }) {
+// mansionRule·moment 를 주면 오늘의 숙을 본명숙과 같은 월숙표로 정한다. 그때 숙과 낙샤트라는 서로 다른 달력이라
+// 타라발라는 본명 낙샤트라(myNakshatraIndex)로 잰다. 그 번호가 없는 옛 호출만 이름 대응으로 옮긴다.
+export function assembleTodayMoon({ moonLon, lunar, myMansionIndex = null, myNakshatraIndex = null, mansionRule = null, moment = null }) {
   const nak = nakshatraInfo(moonLon);
   const attrs = getNakshatraAttributes(nak.index);
   const todaySuk = Number.isFinite(Number(moonLon))
-    ? buildSukuyoFromMoonLongitude(moonLon, {
+    ? applyMansionRule(buildSukuyoFromMoonLongitude(moonLon, {
       lunarMonth: lunar?.month ?? null,
       lunarDay: lunar?.day ?? null,
       isLeapMonth: Boolean(lunar?.isLeap),
       source: "swiss-ephemeris-lahiri",
-    })
+    }), moment ? mansionRule : null, { ...moment, birthTimeKnown: false })
     : null;
-  const cross = crosswalkFromSukuyo(todaySuk ? todaySuk.index : ((nak.index - CROSSWALK_OFFSET + 27) % 27));
+  const cross = crosswalkFromSukuyo(todaySuk && !todaySuk.rule ? todaySuk.index : ((nak.index - CROSSWALK_OFFSET + 27) % 27));
 
   let personal = null;
   const myIdx = clampNakshatraIndexSafe(myMansionIndex);
@@ -222,7 +224,7 @@ export function assembleTodayMoon({ moonLon, lunar, myMansionIndex = null }) {
     // 동양: 오늘의 숙이 본명수에게 갖는 격각(judgeDayFortune).
     const dayFortune = judgeDayFortune(myIdx, todaySuk.index);
     // 인도: 본명수의 대응 나크샤트라 대비 오늘 달 나크샤트라의 타라 발라.
-    const myNakIdx = (myIdx + CROSSWALK_OFFSET) % 27;
+    const myNakIdx = clampNakshatraIndexSafe(myNakshatraIndex) ?? (myIdx + CROSSWALK_OFFSET) % 27;
     const taraBala = judgeTaraBala(myNakIdx, nak.index);
     personal = { myMansionIndex: myIdx, dayFortune, taraBala };
   }

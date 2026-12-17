@@ -5474,14 +5474,15 @@ function sySukuyoMomentFromBirth(lunarObj) {
     var b = hasSolar ? {
         year: lunarObj.solarYear, month: lunarObj.solarMonth, day: lunarObj.solarDay,
         hour: lunarObj.hour, minute: lunarObj.minute,
-        tz: lunarObj.timezoneOffset, lat: lunarObj.latitude, lon: lunarObj.longitude
+        tz: lunarObj.timezoneOffset, lat: lunarObj.latitude, lon: lunarObj.longitude, unknownHour: lunarObj.birthTimeKnown === false
     } : window._astroBirth;
     if (!b || ![b.year, b.month, b.day].every(function (v) { return v != null && Number.isFinite(Number(v)); })) return null;
     var num = function (v, fallback) { return v != null && v !== '' && Number.isFinite(Number(v)) ? Number(v) : fallback; };
     return {
         year: Number(b.year), month: Number(b.month), day: Number(b.day),
         hour: num(b.hour, 12), minute: num(b.minute, 0),
-        timezoneOffset: num(b.tz, 9), latitude: num(b.lat, 37.5665), longitude: num(b.lon, 126.978)
+        timezoneOffset: num(b.tz, 9), latitude: num(b.lat, 37.5665), longitude: num(b.lon, 126.978),
+        birthTimeKnown: b.unknownHour !== true
     };
 }
 
@@ -5489,7 +5490,7 @@ function sySukuyoMomentFromBirth(lunarObj) {
  * 폼 입력(연월일 + 달력 종류 + 시분)을 숙요 코어 입력으로 만든다. 음력이면 한국 음양력 코어로 양력으로 옮긴다.
  * 위치·시간대는 이 파일의 다른 폼 입력과 같이 결과 화면 출생지(_astroBirth)를 따르고, 없으면 서울·KST.
  */
-function sySukuyoMomentFromInput(year, month, day, calendarType, hour, minute) {
+function sySukuyoMomentFromInput(year, month, day, calendarType, hour, minute, timeKnown) {
     var cal = String(calendarType || 'solar');
     var solar = { year: Number(year), month: Number(month), day: Number(day) };
     if (cal === 'lunar' || cal === 'lunar_leap') {
@@ -5501,7 +5502,7 @@ function sySukuyoMomentFromInput(year, month, day, calendarType, hour, minute) {
     var b = window._astroBirth || window._ziweiBirth || {};
     return sySukuyoMomentFromBirth({
         solarYear: solar.year, solarMonth: solar.month, solarDay: solar.day,
-        hour: hour, minute: minute,
+        hour: hour, minute: minute, birthTimeKnown: timeKnown !== false,
         timezoneOffset: b.tz, latitude: b.lat, longitude: b.lon
     });
 }
@@ -5538,13 +5539,14 @@ function calcSukuyoData(lunarObj, opt = { leapRule: 'current' }) {
         { name: "성", ch_name: "星" }, { name: "장", ch_name: "張" }, { name: "익", ch_name: "翼" }, { name: "진", ch_name: "軫" }
     ];
 
-    // 🔴 수(宿)는 Swiss 항성 달 황경(js/core/sukuyo-astronomy.js)으로만 정한다 — 서버 코어와 같은 식이다.
-    //    옛 음력 월초 표 폴백은 걷어냈다: 달 황경이 없으면 표로 대신 채우지 않고 null(fail-closed).
-    //    달 황경은 호출부가 syComputeSukuyoAstronomy 로 먼저 실어 온다.
+    // 🔴 수(宿)는 코어(js/core/sukuyo-astronomy.js, 서버는 worker/lib/sukuyo-coordinate.js)가 정한 값을 그대로 쓴다.
+    //    rule 이 월숙표면 코어가 정한 mansionIdx, 표식이 없으면(앞서 산 결과) 달 황경으로 정한 숙이다. 여기서 음력 날짜로 다시 세지 않는다.
+    //    계산값은 호출부가 syComputeSukuyoAstronomy 로 먼저 실어 온다.
     if (!Number.isFinite(Number(lunarObj.moonEclipticLongitude)) || typeof window.__cdBuildSukuyoFromMoonLongitude !== 'function') return null;
     const astronomy = window.__cdBuildSukuyoFromMoonLongitude(lunarObj.moonEclipticLongitude);
     if (!astronomy || !Number.isInteger(astronomy.mansionIdx)) return null;
-    const finalIdx = astronomy.mansionIdx;
+    const byTable = lunarObj.rule === 'lunar-table-v1' && Number.isInteger(lunarObj.mansionIdx) && lunarObj.mansionIdx >= 0 && lunarObj.mansionIdx < 27;
+    const finalIdx = byTable ? lunarObj.mansionIdx : astronomy.mansionIdx;
     lunarObj.lunarMansion = finalIdx;
     let m_data = mansions27[finalIdx];
     let m = m_data.name;
@@ -9730,7 +9732,7 @@ function renderSukuyo(p, natal, bazi, lunarObj, canonicalPayload, sourceProfile)
           나의 본명숙을 기준으로 27숙과의 관계 지도를 살펴봅니다. 편안하게 통하는 지점과 조율이 필요한 차이를 함께 읽으며, 각 인연을 대하는 방식을 정리해 보세요.
         </p>
         <div data-crafted-static-offer="sukuyo-relationship-encyclopedia"></div>
-        <button type="button" class="sy-dogam-submit" data-honey-cash-key="sukuyo-relationship-encyclopedia" data-sy-dogam-open data-my-idx="${sData ? sData.mansionIdx : ''}" data-my-mansion="${sData ? syCanonicalEsc(sData.mansion) : ''}" data-user-name="${_radarProfileName}">내 인연 도감 열기</button>
+        <button type="button" class="sy-dogam-submit" data-honey-cash-key="sukuyo-relationship-encyclopedia" data-sy-dogam-open data-my-idx="${sData ? sData.mansionIdx : ''}" data-my-moon-idx="${lunarObj && Number.isInteger(lunarObj.moonMansionIdx) ? lunarObj.moonMansionIdx : ''}" data-my-mansion="${sData ? syCanonicalEsc(sData.mansion) : ''}" data-user-name="${_radarProfileName}">내 인연 도감 열기</button>
         <div class="sy-dogam-status" data-sy-dogam-status aria-live="polite"></div>
         <div class="sy-dogam-result" data-sy-dogam-result></div>
     </div>`;
@@ -10940,7 +10942,7 @@ function renderSukuyo(p, natal, bazi, lunarObj, canonicalPayload, sourceProfile)
     if (!lunarObj) throw new Error('음력 변환에 실패했습니다.');
     // 수(宿)는 음력일이 아니라 출생 순간의 Swiss 항성 달 황경으로 정한다 — calcSukuyoData 가 이 값만 읽는다.
     try {
-      return await syComputeSukuyoAstronomy(lunarObj, sySukuyoMomentFromInput(parsed.year, parsed.month, parsed.day, cal, hour, minute));
+      return await syComputeSukuyoAstronomy(lunarObj, sySukuyoMomentFromInput(parsed.year, parsed.month, parsed.day, cal, hour, minute, !!timeText));
     } catch (_astroErr) {
       throw new Error('달의 위치를 계산하지 못했습니다. 잠시 후 다시 시도해 주세요.');
     }
@@ -12099,7 +12101,9 @@ function renderSukuyo(p, natal, bazi, lunarObj, canonicalPayload, sourceProfile)
       return {
         userName: button.getAttribute('data-user-name') || '당신',
         userMansionIdx: userIdx,
-        userMansion: String(userMansion || '').replace(/숙$/,'') + '숙'
+        userMansion: String(userMansion || '').replace(/숙$/,'') + '숙',
+        // 월숙표로 바꾸기 전에 산 도감은 서버가 이 번호(달 황경으로 정한 숙)로 그린다. 판은 서버가 정한다.
+        userMoonMansionIdx: button.getAttribute('data-my-moon-idx') || null
       };
     }
     // 🔴 해금된 27숙 전체(숙별 풀이)는 서버(/api/saju/section)가 해금을 다시 확인한 뒤 그린다.
@@ -14165,7 +14169,7 @@ function renderSukuyo(p, natal, bazi, lunarObj, canonicalPayload, sourceProfile)
     var time = (rawTime || '12:00').split(':');
     var hour = Number(time[0]), minute = Number(time[1]);
     if (!Number.isInteger(hour) || hour < 0 || hour > 23 || !Number.isInteger(minute) || minute < 0 || minute > 59) throw new Error('출생 시각을 확인해 주세요.');
-    var moment = sySukuyoMomentFromInput(y, m, d, cal, hour, minute);
+    var moment = sySukuyoMomentFromInput(y, m, d, cal, hour, minute, !!rawTime);
     if (!moment) throw new Error('음력 날짜와 윤달 여부를 확인해 주세요.');
     return { moment: moment, timeKnown: !!rawTime };
   }

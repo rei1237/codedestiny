@@ -17,6 +17,10 @@ export type SukuyoPromptAstronomyInput = {
 export type SukuyoPromptAstronomy = {
   moonEclipticLongitude?: number;
   moonSiderealLongitude?: number;
+  rule?: string;
+  mansionIdx?: number;
+  weekday?: number;
+  lunarTable?: { lunarMonth: number; lunarDay: number; isLeapMonth: boolean };
   utcIso?: string;
   julianDate?: number;
   timezoneOffsetHours?: number;

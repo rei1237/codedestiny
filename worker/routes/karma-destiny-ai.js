@@ -4,6 +4,7 @@ import { deferStoredGgulDelivery, ggulNativeLeaseMs } from '../lib/ggul-native-d
 import { appendAnswerVoice, pinAnswerVoice, selectAnswerVoice } from "../lib/consultation-answer-contract.js";
 import { runWithAiLocale, storedAiLocale } from '../lib/ai-locale-context.js';
 import { sajuTemperamentPromptLines } from '../lib/saju-temperament.js';
+import { selectNatalMansionRule } from '../lib/natal-mansion.js';
 import { sajuTraitFirstLines, selectTraitFirst, traitFirstShadowCheck } from '../lib/trait-profile/index.js';
 import { sajuAuthorityOn } from '../lib/saju-authority-consumer.js';
 import { selectShinsalFacts, shinsalFactsPinned } from '../lib/engine-rollout.js';
@@ -2935,7 +2936,7 @@ async function handleStart(request, env, recoveryAuth = null, options = {}) {
     savingSeed = false;
     logKarmaAi("LLM Fortune Data Start", safeLogPayload({ route, requestId: idempotencyKey, body, normalized, access: access.accessType, env }));
     const integratedResult = (resumable && existing?.integratedResult)
-      || await buildKarmaDestinyIntegratedResult(env, normalized.input.birthInfo, { lensUsageWeights: LENS_USAGE_WEIGHTS, requestUrl: request.url, authorityEnabled: !existing && sajuAuthorityOn(env) });
+      || await buildKarmaDestinyIntegratedResult(env, normalized.input.birthInfo, { lensUsageWeights: LENS_USAGE_WEIGHTS, requestUrl: request.url, authorityEnabled: !existing && sajuAuthorityOn(env), mansionRule: existing ? null : selectNatalMansionRule(env, "karma") });
     if (!resumable || !existing?.integratedResult) {
       integratedResult.relationshipAnalysis = buildRelationshipAnalysis(normalized.input.relationshipContext, integratedResult.lenses);
     }
@@ -3542,7 +3543,7 @@ export async function prepareNativeKarmaCalculation(env, auth, body) {
     throw Object.assign(new Error('REQUEST_INPUT_MISMATCH'), {code: 'REQUEST_INPUT_MISMATCH', status: 409});
   }
   if (!existing) {
-    const result = await buildKarmaDestinyIntegratedResult(env, normalized.input.birthInfo, {lensUsageWeights: LENS_USAGE_WEIGHTS, authorityEnabled: sajuAuthorityOn(env)});
+    const result = await buildKarmaDestinyIntegratedResult(env, normalized.input.birthInfo, {lensUsageWeights: LENS_USAGE_WEIGHTS, authorityEnabled: sajuAuthorityOn(env), mansionRule: selectNatalMansionRule(env, "karma")});
     if (!LENS_IDS.some(id => ['full', 'provisional'].includes(clean(result?.lenses?.[id]?.confidence)))) {
       throw Object.assign(new Error(CALCULATION_ERROR_MESSAGE), {code: 'CALCULATION_ERROR', status: 422});
     }

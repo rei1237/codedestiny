@@ -5,6 +5,8 @@ import { cmsRecordRow } from "./cms/build-text";
 // 73,414일 중 2,997일(4.08%)이 갈린다. 27수는 음력 월·일로 직접 결정되므로 그 하루가 곧 다른 수(宿)다.
 import { solarToLunar } from "@/lib/korean-calendar";
 import { calculateSukuyoForMoment } from "@/worker/lib/sukuyo-astronomy.js";
+import { ENGINE_ROLLOUT_FLAGS } from "@/worker/lib/engine-rollout.js";
+import { selectNatalMansionRule } from "@/worker/lib/natal-mansion.js";
 
 export const SUKUYO_CALENDAR_TIMEZONE = "Asia/Seoul";
 
@@ -502,7 +504,8 @@ async function resolveSukuyoBySolarDate(year: number, month: number, day: number
   }
   const { lunarMonth, lunarDay, lunarYear, isLeapMonth } = lunar;
   // 날짜형 화면은 시각이 없는 입력이므로 계약상 12:00 KST 대표값을 사용한다.
-  const sukuyo = await calculateSukuyoForMoment({}, { year, month, day, hour: 12, minute: 0, timezoneOffset: 9, birthTimeKnown: false });
+  const sukuyo = await calculateSukuyoForMoment({}, { year, month, day, hour: 12, minute: 0, timezoneOffset: 9, birthTimeKnown: false },
+    { mansionRule: selectNatalMansionRule(ENGINE_ROLLOUT_FLAGS, "sukuyo-calendar") });
   const mansionIndex = Number(sukuyo?.mansionIdx);
   if (!Number.isInteger(mansionIndex) || mansionIndex < 0 || mansionIndex >= SUKUYO_CALENDAR_MANSIONS.length) {
     throw new Error("숙요 계산값을 달력 표기로 연결하지 못했습니다.");

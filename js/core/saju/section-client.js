@@ -399,6 +399,7 @@
       featureKey: ENCYCLOPEDIA_KEY, lang: lang(),
       encyclopedia: { userName: String(input.userName || ''), userMansionIdx: Number(input.userMansionIdx), userMansion: String(input.userMansion || '') }
     };
+    if (input.userMoonMansionIdx != null && input.userMoonMansionIdx !== '') body.encyclopedia.userMoonMansionIdx = Number(input.userMoonMansionIdx);
     var pid = profileId();
     if (pid) body.profileId = pid;
     return body;

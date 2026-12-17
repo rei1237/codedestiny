@@ -938,7 +938,7 @@ function syBuildSukuyoNatureDeepDiveHtml(sData, reading, dailyFlow, lunarObj) {
 }
 
 // 해금 화면(renderSukuyo → syBindSukuyoNatureDeepDiveUnlock)과 같은 순서로 그린다. lunarObj 는 report.js 가 서버 출생 정보로
-// 계산한 달 황경({moonEclipticLongitude})만 담는다 — 본명숙은 이 값으로 calcSukuyoData 가 정한다.
+// 계산한 달 황경과 월숙표 표식(rule·mansionIdx)만 담는다 — 본명숙은 이 값으로 calcSukuyoData 가 정한다.
 function renderSukuyoNatureDeepDivePaid(lunarObj) {
   var sData = calcSukuyoData(lunarObj);
   if (!sData) return null;

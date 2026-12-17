@@ -4,6 +4,86 @@
   var SPAN = 360 / 27;
   var OFFSET = 16;
 
+  // 음력 월숙표. 설명과 원본은 worker/lib/sukuyo-lunar-table.js 에 있고 __tests__/ui/sukuyo-lunar-table.test.mjs 가 글자와 결과를 대조한다.
+  // 🔴 켜고 끄는 값은 worker/lib/engine-rollout.js 의 NATAL_MANSION_LUNAR_TABLE_V1 과 같아야 한다(같은 시험이 대조한다).
+  var LUNAR_TABLE_ON = false;
+  var LUNAR_TABLE_RULE = 'lunar-table-v1';
+  var LUNAR_TABLE_FIRST_DAY = -25596;
+  var LUNAR_MONTH_START_MANSIONS = [11, 13, 15, 17, 19, 21, 24, 0, 2, 4, 7, 9];
+  var LUNAR_MONTHS = [
+    'ababaaBabbabbababaabababbbababaabababbbababaAbababbabbabaababababbbabaababababbaBababababababbababababababababbababAabab',
+    'babbababaabababbbababaabAabbbabbabaabaabbabbbabaabaababbbabbAababaabbabbabababababababbabababaAbabbabbababaabababbbababa',
+    'aBababbabbabaabaabbabbbabaabaababbbabbaAbaababbabbabababaabbababbababaababbAbabbababaabababbabbabaabababbabbabAabaabbabb',
+    'babaabaababbbabbaabAababbabbbaabaabababbbababaabababbabBababaabababbabbababaabababbabbabaaBabababbbabaabaababbbabbaaBaab',
+    'abbabbbaabaabababbbababaabababbabbaBaababababbabbabaababababbabbabaabaBababbabbaabaababbbabbaabaababbabbbAabaabababbbaba',
+    'baabababbbababaAbababbabbabaababababbababababababaBbababababaabbabbabbaabaababbabbbaaBaabababbbababaabababbbabaBaabababb',
+    'abbabaababababbabababababababbAbababababababbabababaababbabbababaAbababbbababaabababbbababaabaabbbabbAbaabaabbabbabbaaba',
+    'bababbababAbabababababbabababaabbababbababaabAbabbbababaabababbbababaabaabbbabbabAabaabbabbbabaabaababbbabAbababaabbabba',
+    'bababaabbababbabababaababBabbababaabababbabbabaabaabbabbbabaAbaabbabbbabaabaababbbabbAabaababbabbababaabababbabbababaaba',
+    'bbAbabbababaabababbabbabaabababbabbabaabAabbabbbabaabaababbbabbaabaababbabbAbabaabababbbababaabababbaBbababaabababbababb',
+    'abaabababbabbabaabaAbbabbbabaabaababbbabbaabaababbabbbaAbaabababbbababaabababbabbabaabababAbbabababababababbabbaabababab',
+    'AbbabbaabaababbbabbaabaababbabbbaabAabababbbababaabababbabbabaababababBbabaababababbababababababAbabbabababaababbbababab',
+    'aababbabbababaAbababbbababaabababbbababaabababbabbAbaababababbabababababababbababababAbababbabababaababbabbababaabAbabbb',
+    'ababaabababbbababaabaabbbabbabAabaabbabbabbaabaabbababbabababababAbabbabababaababbabbababaabababbbAbabaabababbbababaabaa',
+    'bbabbbabaaBaabbabbbabaabaababbbabababaababbabbAbababaababbabbabababaababbabbababAabababbabbabaabaabbabbbabaabaAbabbbbaba',
+    'abaababbbabbaabaababbabbaBabaabababbabbababaabababbabbababaaBababbabbabaababababbbabaaBaabbabbbabaabaababbbabbaabaababba',
+    'bbabaBaabababbbababaabababbababbaabababaBbababbaababababbabbabaabaabbabbbabaAbaababbbabbaabaababbabbababaAbababbbababaab',
+    'ababbabbabaababababbAbababababababbabababababababbabbaabAababbbabbaabaababbabbbaaBaabababbbababaabababbabbabaababababbab',
+    'AbabababababbabababababababbabababaAbabbbabababaababbabbababaabababbbabAbaabababbbababaabaabbabbbAbaababababbabababababa',
+    'babbababababaabBabbabababaababbabbababaabababbbababAabaabbbbababaabaabbabbbaBaabaabbabbabababaabbababbababababababaBbaba',
+    'babaababbabbababaabababbbababaAbababbbababaabaabbabbbabaabaabbabbbAbaabaababbbabababaabab'
+  ].join('');
+  var lunarRows = null;
+
+  function lunarTableCivilDay(civil) {
+    if (!lunarRows) {
+      var start = LUNAR_TABLE_FIRST_DAY, month = 10;
+      lunarRows = LUNAR_MONTHS.split('').map(function (mark) {
+        var isLeap = mark === 'A' || mark === 'B';
+        if (!isLeap) month = month % 12 + 1;
+        var row = { start: start, month: month, isLeapMonth: isLeap };
+        start += mark.toLowerCase() === 'a' ? 29 : 30;
+        return row;
+      });
+      lunarRows.push({ start: start });
+    }
+    if (!(civil >= lunarRows[0].start && civil < lunarRows[lunarRows.length - 1].start)) return null;
+    var low = 0, high = lunarRows.length - 2;
+    while (low < high) {
+      var middle = (low + high + 1) >> 1;
+      if (lunarRows[middle].start <= civil) low = middle; else high = middle - 1;
+    }
+    var found = lunarRows[low], lunarDay = civil - found.start + 1;
+    return { index: (LUNAR_MONTH_START_MANSIONS[found.month - 1] + lunarDay - 1) % 27, lunarMonth: found.month, lunarDay: lunarDay,
+      isLeapMonth: found.isLeapMonth, weekday: mod(civil + 4, 7) };
+  }
+
+  function isKoreanClock(year, offset) {
+    return offset === 9 || (offset === 8.5 && year <= 1961) || (offset === 9.5 && year >= 1955 && year <= 1960)
+      || (offset === 10 && ((year >= 1948 && year <= 1951) || year === 1987 || year === 1988));
+  }
+
+  // moment 는 코어 입력과 같은 양력 벽시계 시각. birthTimeKnown === false 면 적힌 날짜만 본다.
+  function lunarTableMansion(moment) {
+    var year = Number(moment.year), month = Number(moment.month), day = Number(moment.day);
+    var civil = Date.UTC(year, month - 1, day) / 86400000;
+    if (!Number.isFinite(civil) || new Date(civil * 86400000).getUTCDate() !== day) return null;
+    var offset = resolveTimezoneOffset(moment);
+    if (moment.birthTimeKnown === false || isKoreanClock(year, offset)) return lunarTableCivilDay(civil);
+    return lunarTableCivilDay(Math.floor((civil * 86400000 + (Number(moment.hour || 0) - offset + 9) * 3600000 + Number(moment.minute || 0) * 60000) / 86400000));
+  }
+
+  // 숙만 월숙표로 바꾼다. 달 황경은 실제 하늘의 값이라 그대로 두고, 옛 방식의 숙은 moonMansionIdx 에 남긴다(앞서 산 도감이 쓴다).
+  function applyLunarTable(result, moment) {
+    var found = LUNAR_TABLE_ON && result ? lunarTableMansion(moment) : null;
+    if (!found) return result;
+    return Object.assign(result, {
+      moonMansionIdx: result.mansionIdx, mansionIdx: found.index, rule: LUNAR_TABLE_RULE, weekday: found.weekday,
+      lunarTable: { lunarMonth: found.lunarMonth, lunarDay: found.lunarDay, isLeapMonth: found.isLeapMonth },
+      calculationBasis: 'lunar-month-mansion-table-jst'
+    });
+  }
+
   function mod(value, divisor) {
     return ((value % divisor) + divisor) % divisor;
   }
@@ -175,10 +255,11 @@
       birthTimeContext: buildBirthTimeContext(moment, utc, jd)
     });
     if (!result) throw new Error('SUKUYO_INVALID_MOON_LONGITUDE');
-    return result;
+    return applyLunarTable(result, moment);
   }
 
   global.__cdBuildSukuyoFromMoonLongitude = buildFromLongitude;
   global.__cdCalculateSukuyoAstronomy = calculate;
+  global.__cdSukuyoLunarTable = Object.freeze({ on: LUNAR_TABLE_ON, months: LUNAR_MONTHS, mansionFor: lunarTableMansion });
   global.__cdSukuyoAstronomyConstants = Object.freeze({ span: SPAN, longitudeOriginOffset: OFFSET, mansionCount: 27 });
 }(window));

@@ -50,6 +50,7 @@ function getOptionalUserFromRequest(request,env,...options) {
 }
 import { buildSukuyoAiCompatibility, describeSukuyoDirectionalRelation } from "../lib/sukuyo-ai-calculation.js";
 import { calculateSukuyoForMoment } from "../lib/sukuyo-astronomy.js";
+import { selectNatalMansionRule } from "../lib/natal-mansion.js";
 import {
   buildSajuAdvancedFactors,
   buildSajuMyeongsikFactSnapshot,
@@ -789,6 +790,8 @@ function calculateFortuneTeaSukuyoPerson(person = {}) {
 
 async function prepareFortuneTeaSukuyoAstronomy(request, env, requestUrl) {
   if (request?.consultationMode !== "sukuyo" || !request.sukuyo) return;
+  // 새 상담의 산출법. 시작한 상담은 checkpoint 에 저장된 두 사람의 숙(request.sukuyo)과 초안으로 끝나므로 이 값에 흔들리지 않는다.
+  const mansionRule = selectNatalMansionRule(env, "tea-house");
   for (const person of [request.sukuyo.user, request.sukuyo.partner]) {
     const birth = parseFortuneTeaSukuyoBirthDate(person?.birthDate);
     if (!birth) continue;
@@ -806,11 +809,11 @@ async function prepareFortuneTeaSukuyoAstronomy(request, env, requestUrl) {
       latitude: person.latitude,
       longitude: person.longitude,
       birthTimeKnown: !timeUnknown,
-    }, { requestUrl });
+    }, { requestUrl, mansionRule });
   }
   const [userIndex, partnerIndex] = [request.sukuyo.user, request.sukuyo.partner].map((person) => person?.astronomySukuyo?.index);
   try {
-    const rhythm = await buildTeaSukuyoMonthlyRhythm(env, userIndex, partnerIndex, { todayKst: kstDate(), requestUrl });
+    const rhythm = await buildTeaSukuyoMonthlyRhythm(env, userIndex, partnerIndex, { todayKst: kstDate(), requestUrl, mansionRule });
     if (rhythm) request.sukuyo.monthlyRhythm = rhythm;
   } catch {
     // 석 달 리듬은 보조 근거다. 계산이 닫히면 날짜를 특정하지 않는 문구로 상담을 이어 간다.

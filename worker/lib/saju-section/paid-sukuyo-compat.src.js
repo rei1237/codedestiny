@@ -3,7 +3,7 @@
 // 바뀐 것은 화면 의존뿐이다 — window._syLastCompat 대신 lastCompat 을 돌려주고, 성별은 입력으로 받고,
 // 바퀴 카드 갱신·<style> 주입·로딩 표시·알림은 화면에 남겼다. 관계 미니맵(무료 카드)은 자리표시
 // (<div data-sy-compat-minimap>)로 두고 화면이 채운다. 정밀 확장 잠금 카드·AI 상담 카드(유료 본문 아님)도 화면이 붙인다.
-// 숙(宿)은 report.js 가 출생 정보로 계산한 달 황경으로 calcSukuyoData 가 정한다 — 화면이 보낸 숙 번호는 받지 않는다.
+// 숙(宿)은 report.js 가 출생 정보로 계산한 천문 결과(달 황경 또는 월숙표 rule·mansionIdx)로 calcSukuyoData 가 정한다 — 화면이 보낸 숙 번호는 받지 않는다.
 // 옮긴 생성기에서 바뀐 곳은 오늘 날짜 두 줄뿐이다 — 30일 타이밍 날짜(syCompatDateLabel)·연도별 흐름의 시작 해가
 // 원본의 new Date() 대신 _syNatureToday()(paid-nature-deep-dive.src.js, 요청 시각 ctx.now 의 한국 날짜)를 읽는다.
 // (인연 실 SVG 템플릿의 공백 줄 끝 '\x20' 은 원본의 줄 끝 공백 그대로다 — diff --check 를 피하려 이스케이프로만 썼다.)
@@ -2628,10 +2628,10 @@ function syBuildSukuyoCompatReport(myIdx, myMansionName, tData, partnerGender, u
   };
 }
 
-// input: { myMoonEclipticLongitude, partnerMoonEclipticLongitude, partnerGender:'M'|'F'|'OTHER', userGender:'M'|'F' }
+// input: { my, partner, partnerGender:'M'|'F'|'OTHER', userGender:'M'|'F' }
 function renderSukuyoCompatPaid(input) {
-  var sData = calcSukuyoData({ moonEclipticLongitude: input.myMoonEclipticLongitude });
-  var tData = calcSukuyoData({ moonEclipticLongitude: input.partnerMoonEclipticLongitude });
+  var sData = calcSukuyoData(input.my);
+  var tData = calcSukuyoData(input.partner);
   if (!sData || !tData) return null;
   var report = syBuildSukuyoCompatReport(sData.mansionIdx, sData.mansion, tData, input.partnerGender, input.userGender);
   report.myMansion = sData.mansion;

@@ -1,14 +1,14 @@
-// 숙요의 본명숙은 한국 음양력 월일 룩업이 아니라 Swiss Ephemeris 달 황경을
-// 공통 27등분 매퍼에 넣어 산출한다. 음력은 표시·입력 검증용으로만 사용한다.
+// 숙요의 본명숙은 서버(/api/sukuyo/astronomy)가 음력 월숙표로 정한 값을 그대로 쓴다.
+// 여기서 음력을 다시 세지 않는다. 달 황경은 참고값으로 함께 적는다.
 import { solarToLunar } from "@/lib/korean-calendar";
 import {
   buildSukuyoAiCompatibility,
   describeSukuyoDirectionalRelation,
 } from "@/worker/lib/sukuyo-ai-calculation.js";
-import { buildSukuyoFromMoonLongitude } from "@/worker/lib/sukuyo-coordinate.js";
+import { rebuildSukuyo } from "@/worker/lib/sukuyo-coordinate.js";
 import type { SukuyoPromptAstronomy } from "./sukuyo-prompt-astronomy";
 
-// 프롬프트 허브 숙요점 도구 전용 — 이미 계산된 Swiss Ephemeris 달 황경을
+// 프롬프트 허브 숙요점 도구 전용 — 이미 계산된 천문 결과를
 // 공통 27숙 매퍼로 옮겨 한국어 [산출 데이터] 블록을 만든다. 황경이 없는
 // 호출은 오래된 음력 월일 룩업으로 대체하지 않고 계산 필요 상태를 명시한다.
 
@@ -64,6 +64,7 @@ function mansionFor(
   calendarType: string | undefined,
   leapMonth: boolean,
   moonLongitude?: number,
+  astronomy?: SukuyoPromptAstronomy | null,
 ) {
   const birth = parseYmd(birthDate);
   if (!birth) return null;
@@ -71,7 +72,7 @@ function mansionFor(
   if (!lunar) return null;
   // 이 동기 프롬프트 조립기는 이미 계산된 Swiss 황경만 소비한다. 황경이 없는
   // 호출은 오래된 음력 룩업으로 대체하지 않고 빈 근거 블록으로 남긴다.
-  const mansion = buildSukuyoFromMoonLongitude(moonLongitude, {
+  const mansion = rebuildSukuyo({ ...astronomy, moonEclipticLongitude: moonLongitude }, {
     lunarMonth: lunar.lunarMonth,
     lunarDay: lunar.lunarDay,
     isLeapMonth: lunar.isLeapMonth,
@@ -104,6 +105,14 @@ function astronomyLines(label: string, astronomy?: SukuyoPromptAstronomy | null)
   return lines;
 }
 
+// 숙을 어떻게 정했는지 한 줄. 월숙표면 그 표에서 센 음력 날짜를 함께 적는다.
+function basisLine(mansion: any) {
+  const table = mansion?.lunarTable;
+  return table
+    ? `- 산출 기준: 음력 월숙표(나의 생일은 음력 ${table.isLeapMonth ? "윤" : ""}${table.lunarMonth}월 ${table.lunarDay}일). 달 황경은 참고값`
+    : "- 산출 기준: KST/출생지 시간대 → UTC·JD → Swiss Ephemeris 라히리 달 황경의 27등분";
+}
+
 function mansionLabel(mansion: any) {
   const ko = String(mansion?.nameKo || "").trim();
   const han = String(mansion?.nameHan || "").trim();
@@ -126,7 +135,7 @@ function mansionLine(mansion: any) {
  */
 export function buildSukuyoPromptFacts(input: SukuyoFactsInput): string {
   try {
-    const myMansion = mansionFor(input.birthDate, input.calendarType, input.leapMonth === true, input.moonLongitude);
+    const myMansion = mansionFor(input.birthDate, input.calendarType, input.leapMonth === true, input.moonLongitude, input.astronomy);
     if (!myMansion) return "";
 
     const lines: string[] = ["[숙요점 산출 데이터]"];
@@ -134,12 +143,12 @@ export function buildSukuyoPromptFacts(input: SukuyoFactsInput): string {
     lines.push(...astronomyLines("나의", input.astronomy));
 
     const partnerMansion = input.partnerBirthDate
-      ? mansionFor(input.partnerBirthDate, input.partnerCalendarType, input.partnerLeapMonth === true, input.partnerMoonLongitude)
+      ? mansionFor(input.partnerBirthDate, input.partnerCalendarType, input.partnerLeapMonth === true, input.partnerMoonLongitude, input.partnerAstronomy)
       : null;
 
     if (!partnerMansion) {
       lines.push("- 상대 본명숙: 미입력 (상대 생년월일을 넣으면 두 사람의 구요 관계까지 산출됩니다)");
-      lines.push("- 산출 기준: KST/출생지 시간대 → UTC·JD → Swiss Ephemeris 라히리 달 황경의 27등분");
+      lines.push(basisLine(myMansion));
       lines.push("");
       lines.push(
         "위 값은 이미 정확히 산출된 확정 데이터입니다. 본명숙을 다시 계산하지 말고 그대로 해석에 사용하세요.",
@@ -185,7 +194,7 @@ export function buildSukuyoPromptFacts(input: SukuyoFactsInput): string {
     const guide = compatibility.roleActionGuide;
     if (guide?.meAction) lines.push(`- 역할 가이드(나): ${guide.meAction}`);
     if (guide?.otherAction) lines.push(`- 역할 가이드(상대): ${guide.otherAction}`);
-    lines.push("- 산출 기준: KST/출생지 시간대 → UTC·JD → Swiss Ephemeris 라히리 달 황경의 27등분 + 27숙 구요 관계");
+    lines.push(basisLine(myMansion) + " + 27숙 구요 관계");
     lines.push("");
     lines.push(
       "위 값은 이미 정확히 산출된 확정 데이터입니다. 본명숙·관계·지수를 다시 계산하지 말고 그대로 해석의 근거로 삼아, 두 사람의 결과 관계의 리듬을 풀어 주세요.",
