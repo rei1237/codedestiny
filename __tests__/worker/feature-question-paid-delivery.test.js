@@ -74,6 +74,48 @@ const post=body=>handler()(new Request('https://mock.test/api/fortune/'+kind.toL
 const start=()=>post(original()),resume=()=>post({resumeResultId:docs[0].executionKey});
 async function finish(){let response;for(let i=0;i<8;i++){response=await resume();if(response.status!==202)break;}return response;}
 
+describe('trait pack',()=>{
+ const natal={rule:'lunar-table-v1',index:10,weekday:2,lunarTable:{lunarMonth:4,lunarDay:21,isLeapMonth:false}};
+ const ON={TRAIT_PROFILE_V2:'sukuyo_ai_prompt_generator'},basicResult={mansion:'위',mansionIdx:10,traits:{core:'옛 성격 글'},natal};
+ const send=(env,body)=>handler()(new Request('https://mock.test/api/fortune/sukuyo/ai-prompt',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}),{userId},env);
+ beforeEach(()=>{kind='Sukuyo';builtExtra={prompt:'원래 계산 근거를 해설하는 질문 상담'.repeat(10)+'\n- 핵심 성향: 옛 성격 글\n- 달빛 톤: 고요'};});
+ test('stores one pack at purchase, reads only it and adds missing traits when the ten parts are ready',async()=>{
+  expect((await send(ON,{...original(),basicResult})).status).toBe(202);
+  const state=docs[0].metadata.paidNarrative,pack=clone(state.traitPack);
+  expect(state).toMatchObject({answerVoice:'answer-voice-v6',traitFirst:'v2'});expect(pack).toMatchObject({opening:'part-1',systems:['sukuyo']});
+  expect(state.prompt).not.toContain('옛 성격 글');expect(state.prompt).toContain('달빛 톤');expect(JSON.stringify(state.facts)).not.toMatch(/옛 성격 글|lunar-table/);
+  const full=await finish();expect(full.status).toBe(200);const body=await full.json();
+  expect(docs[0].metadata.paidNarrative.traitPack).toEqual(pack);
+  for(const [,prompt,options] of provider.mock.calls){expect(prompt).toContain('[타고난 성향');expect(options.systemPrompt).toContain('answer-voice-v6');}
+  expect(body.sections[0].body.startsWith('먼저 어떤 분인지부터 말할게요.')).toBe(true);expect(body.resultText).toContain(body.sections[0].body);
+  expect(docs[0].metadata.paidNarrative.parts['part-1']).not.toContain('먼저 어떤 분인지부터');
+ });
+ test('keeps the old consultation when the switch is off or the screen sent no lunar-table mansion',async()=>{
+  for(const [env,body] of [[{},{...original(),basicResult}],[ON,{...original(),basicResult:{...basicResult,natal:null}}],[ON,{...original(),basicResult:{...basicResult,mansionIdx:3}}]]){
+   docs=[];expect((await send(env,body)).status).toBe(202);
+   const state=docs[0].metadata.paidNarrative;expect(state.traitPack).toBeUndefined();expect(state.traitFirst).toBeUndefined();expect(state.prompt).toContain('옛 성격 글');
+  }
+ });
+ test('recalculates the chart and uses it only when it is the chart on the screen',async()=>{
+  const {pinQuestionTraits}=await import('../../worker/lib/feature-question-traits.js'),{calculateZiweiAiChart}=await import('../../worker/lib/ziwei-ai-chart.js');
+  const life=calculateZiweiAiChart({birthInfo:{birthDate:'1990-05-15',birthTime:'10:30',gender:'female',calendarType:'solar'}}).palaces.find(row=>row.name==='명궁');
+  const user={gender:'F',birthYear:1990,birthMonth:5,birthDay:15,birthHour:10,birthMinute:30,calendarType:'solar',unknownHour:false},env={TRAIT_PROFILE_V2:'ziwei_ai_prompt_generator'},seeded={prompt:'p',facts:[]};
+  const pin=(chart)=>pinQuestionTraits(env,'ziwei_ai_prompt_generator',{chartResult:{user,palaces:[{name:'명궁',branch:life.branch,mainStars:life.mainStars.map(name=>({name}))}],...chart}},seeded);
+  expect((await pin({})).traitPack.rows['part-1'].lines[1]).toContain('명궁 '+life.mainStars[0]);
+  expect(await pin({palaces:[{name:'명궁',branch:life.branch,mainStars:[{name:'없는별'}]}]})).toBe(seeded);
+  const unknown=JSON.stringify((await pin({user:{...user,unknownHour:true},palaces:[]})).traitPack);expect(unknown).toContain('태어난 해의 사화');expect(unknown).not.toContain('명궁');
+ });
+ test('a record without a pack keeps its prompts byte for byte',async()=>{
+  const {createHash}=await import('node:crypto');const {featureQuestionNarrativeAdapter}=await import('../../worker/lib/feature-question-delivery.js');
+  const lines=[];provider=jest.fn(async(_env,prompt,options)=>{lines.push(options.systemPrompt+'\n'+prompt);return {ok:false};});
+  const tasks=[{id:'part-1',title:'질문의 핵심과 한 줄 답변',prompt:'질문의 핵심',minChars:960},{id:'part-2',title:'타고난 기질과 반복되는 선택',prompt:'기질',minChars:960}];
+  const state={prompt:'원래 지시',systemPrompt:'원래 기준',facts:[{id:'fact-1',path:'chart.planet',value:'Sun'}],tasks,parts:{},asOf:'2026-12-17',answerVoice:'answer-voice-v5',locale:'ko',evidenceHash:'x'};
+  for(const key of ['ziwei','sukuyo','astrology','vedic'])for(const task of tasks)await featureQuestionNarrativeAdapter({},key+'_ai_prompt_generator').produce(task,state);
+  // 묶음을 넣기 직전 소스(6f5835ca93)에서 잰 값.
+  expect(createHash('sha256').update(lines.join('\n')).digest('hex')).toBe('4622f417cb3a66071e1a96506620affe7b4403e82f1a9b80bb978f634bfbf630');
+ });
+});
+
 test('missing paragraph punctuation is corrected and persisted without regeneration or refund',async()=>{
  const base=provider.getMockImplementation();
  provider.mockImplementation(async(...args)=>{

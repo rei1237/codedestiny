@@ -353,7 +353,7 @@
         "symbol": "./gemini.js"
       },
       {
-        "line": 169,
+        "line": 172,
         "kind": "call",
         "symbol": "callGeminiText"
       }
@@ -1023,7 +1023,7 @@
         "symbol": "../lib/gemini.js"
       },
       {
-        "line": 791,
+        "line": 790,
         "kind": "call",
         "symbol": "callGeminiText"
       }

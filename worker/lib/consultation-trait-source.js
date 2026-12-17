@@ -3,6 +3,7 @@
 // 🔴 던지지 않는다. 만들 수 없는 체계는 null 이고, 성향이 빠져도 상담은 나간다.
 import { toNatalReadingChart } from './astro-basic-deep-report.js';
 import { natalMansionFromSukuyo } from './natal-mansion.js';
+import { SIGN_LORDS } from './vedic-derived-calculations.js';
 import { sajuTraitProfileV2, sukuyoTraitProfileV2, tarotTraitProfileV2, vedicTraitProfileV2, westernTraitProfileV2, ziweiTraitProfileV2 } from './trait-profile/index.js';
 
 const signIndex = (longitude) => (Number.isFinite(longitude) ? Math.floor((((longitude % 360) + 360) % 360) / 30) : null);
@@ -30,6 +31,18 @@ export function systemTraitProfile(system, source) {
     }
   } catch { /* 이 체계의 성향만 뺀다 */ }
   return null;
+}
+
+/**
+ * getSwissVedicPlanets 결과를 베다 프로필 입력으로 바꾼다. 다시 계산하지 않는다.
+ * 행성에 별자리 이름을 싣지 않아 요가는 판정하지 않는다(연소 자료가 없다).
+ * @param {any} swiss @param {{timeUnknown?:boolean, moonRange?:number[]|null}} [options]
+ */
+export function vedicTraitSource(swiss, { timeUnknown = false, moonRange = null } = {}) {
+  const rising = timeUnknown ? null : signIndex(swiss.ascendantSidereal);
+  return { planets: Object.entries(swiss.planets || {}).map(([name, longitude]) => ({ name, longitude })),
+    houses: rising === null ? [] : [{ house: 1, lord: SIGN_LORDS[rising] }], lagna: { longitude: rising === null ? undefined : swiss.ascendantSidereal },
+    calculationMeta: timeUnknown ? { unavailableReason: 'birth-time-missing' } : {}, moonRange };
 }
 
 /** 계산기에 건네는 귀. 계산이 끝난 원본을 받아 바로 프로필로 바꿔 둔다. 계산 결과는 건드리지 않는다. */

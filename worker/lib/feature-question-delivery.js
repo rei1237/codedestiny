@@ -11,6 +11,8 @@ import { runPaidNarrativeDelivery } from './paid-narrative-delivery.js';
 import { normalizeNarrativeEndings } from './narrative-format.js';
 import { countPaidReportBodyChars, dropRepeatedReportSentences, hasRepeatedReportPassage } from './paid-report-quality.js';
 import { cleanQuestionBody, questionEditorialContext } from './feature-question-quality.js';
+import { pinQuestionTraits, questionPartsToShow, questionTraitText } from './feature-question-traits.js';
+import { traitPromptWithinBudget } from './consultation-trait-start.js';
 
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const questionResponseSchema = jsonSchemaFromExample({ claims: [{ factId: '', value: '' }], body: '' });
@@ -69,13 +71,13 @@ export async function prepareFeatureQuestionIntent(env, featureKey, body) {
   } else if (featureKey === 'sukuyo_ai_prompt_generator') {
     const { buildSukuyoAIPrompt, buildSukuyoAIPromptWithDomain } = await import('./sukuyo-ai-prompt.js');
     const input = { question, domain, basicResult: body.basicResult, compatibilityResult: body.compatibilityResult };
-    prepared = { built: domain ? buildSukuyoAIPromptWithDomain(input) : buildSukuyoAIPrompt(input), factsInput: { basicResult: { ...body.basicResult, daily: undefined }, compatibilityResult: body.compatibilityResult } };
+    prepared = { built: domain ? buildSukuyoAIPromptWithDomain(input) : buildSukuyoAIPrompt(input), factsInput: { basicResult: { ...body.basicResult, daily: undefined, natal: undefined }, compatibilityResult: body.compatibilityResult } };
   } else if (featureKey === 'vedic_ai_prompt_generator') {
     const { buildVedicAIPrompt } = await import('./vedic-ai-prompt.js');
     const built = buildVedicAIPrompt({ question, vedicResult: body.vedicResult, compatibilityResult: body.compatibilityResult });
     prepared = { built, factsInput: { houseRulers: built.houseRulers, vedicResult: body.vedicResult, compatibilityResult: body.compatibilityResult } };
   } else throw Object.assign(Error('FEATURE_NOT_SUPPORTED'), { status: 422 });
-  return seedFeatureQuestionNarrative(env, prepared);
+  return pinQuestionTraits(env, featureKey, body, seedFeatureQuestionNarrative(env, prepared));
 }
 
 export function questionFacts(value, path = 'chart', rows = []) {
@@ -109,7 +111,7 @@ export async function deliverFeatureQuestion(request, env, auth, supplied, { fea
       seed: async original => {
         try {
           const prepared = await prepare(original);
-          return seedFeatureQuestionNarrative(env, prepared, proof);
+          return await pinQuestionTraits(env, featureKey, original, seedFeatureQuestionNarrative(env, prepared, proof), request.url);
         } catch (error) {
           // 결제 확인 뒤, 기록을 만들기 전에 입력 오류로 끝나면 같은 요청을 다시 해도 똑같이 실패한다. 결제를 되돌린다.
           if (error?.status >= 400 && error.status < 500 && proof !== undefined) error.refunded = await refundBeforeRecord(refund, proof, original);
@@ -151,8 +153,8 @@ export function featureQuestionNarrativeAdapter(env, featureKey) {
     // A 10-part consultation under its floor read as an unfinished answer (B6, B7).
     repairShortParts: true,
     // Persist the JSON shape, not undefined fields that BSON turns into null.
-    render: state => JSON.parse(JSON.stringify({
-      resultText: state.tasks.filter(task => state.parts[task.id]).map(task => `## ${task.title}\n\n${state.parts[task.id]}`).join('\n\n'),
+    render: (state, parts = questionPartsToShow(state)) => JSON.parse(JSON.stringify({
+      resultText: state.tasks.filter(task => parts[task.id]).map(task => `## ${task.title}\n\n${parts[task.id]}`).join('\n\n'),
       title: state.built.title, prompt: state.built.prompt, generatedPrompt: state.built.generatedPrompt || state.built.prompt,
       summaryIntent: state.built.summaryIntent || '', analysisAngles: state.built.analysisAngles || [],
       recommendedFollowUpQuestions: state.built.recommendedFollowUpQuestions || [],
@@ -163,11 +165,12 @@ export function featureQuestionNarrativeAdapter(env, featureKey) {
       // Missing financial fields are unknown, never a zero charge or balance.
       chargedCoins: state.paymentProof ? state.paymentProof.chargedCoins || 0 : null, balanceAfter: state.paymentProof?.balanceAfter ?? null,
       paymentRetainedForRetry: true, resumeInputs: state.body,
-      sections: state.tasks.filter(task => state.parts[task.id]).map(task => ({ key: task.id, title: task.title, body: state.parts[task.id] })),
+      sections: state.tasks.filter(task => parts[task.id]).map(task => ({ key: task.id, title: task.title, body: parts[task.id] })),
     })),
     produce: async (task, state) => {
-      const ai = await callGeminiText(env, `${state.prompt}\n\n[고정 계산 근거]\n${JSON.stringify(state.facts)}\n${state.asOf ? `[기준일] ${state.asOf}. 올해는 ${state.asOf.slice(0, 4)}년, 내년은 ${Number(state.asOf.slice(0, 4)) + 1}년입니다.\n` : ''}[이번 부분: ${task.id}] ${task.prompt || task.title}${narrativePriorDigest(state, task)}\nJSON {"claims":[{"factId":"fact-1","value":"해당 근거의 원래 값"}],"body":"상담 본문"}만 출력하세요. claims에는 실제 사용하는 계산 근거를 1~5개만 정확하게 복사합니다. 계산값 전체 요약을 부분마다 다시 쓰지 않습니다. 본문은 공백 제외 최소 ${task.minChars}자, 목표 1200~1400자입니다. 이 부분에 해당하는 근거와 구체적 생활 사례·반대 조건·행동을 각각 다른 문단으로 쓰고 마지막 문장을 완결합니다. 다른 부분은 쓰지 않습니다.`, {
-        systemPrompt: await appendBasicFortunePersona(env, featureKey, state.systemPrompt + questionEditorialContext(state, task), { locale: state.locale, answerVoice: pinAnswerVoice(state, env) }), timeoutMs: 45000, maxOutputTokens: 9500,
+      const systemPrompt = await appendBasicFortunePersona(env, featureKey, state.systemPrompt + questionEditorialContext(state, task), { locale: state.locale, answerVoice: pinAnswerVoice(state, env) });
+      const ai = await callGeminiText(env, traitPromptWithinBudget(systemPrompt, traitLevel => `${state.prompt}\n\n[고정 계산 근거]\n${JSON.stringify(state.facts)}\n${state.asOf ? `[기준일] ${state.asOf}. 올해는 ${state.asOf.slice(0, 4)}년, 내년은 ${Number(state.asOf.slice(0, 4)) + 1}년입니다.\n` : ''}[이번 부분: ${task.id}] ${task.prompt || task.title}${questionTraitText(state, task, traitLevel)}${narrativePriorDigest(state, task)}\nJSON {"claims":[{"factId":"fact-1","value":"해당 근거의 원래 값"}],"body":"상담 본문"}만 출력하세요. claims에는 실제 사용하는 계산 근거를 1~5개만 정확하게 복사합니다. 계산값 전체 요약을 부분마다 다시 쓰지 않습니다. 본문은 공백 제외 최소 ${task.minChars}자, 목표 1200~1400자입니다. 이 부분에 해당하는 근거와 구체적 생활 사례·반대 조건·행동을 각각 다른 문단으로 쓰고 마지막 문장을 완결합니다. 다른 부분은 쓰지 않습니다.`), {
+        systemPrompt, timeoutMs: 45000, maxOutputTokens: 9500,
         thinkingBudget: 0, responseMimeType: 'application/json', fallbackToWorkersAI: false,
         responseSchema: questionResponseSchema,
       });

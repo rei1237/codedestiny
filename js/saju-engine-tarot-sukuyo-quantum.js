@@ -9514,6 +9514,8 @@ function renderSukuyo(p, natal, bazi, lunarObj, canonicalPayload, sourceProfile)
       icon: sData.icon,
       talent: sData.talent,
       traits: sData.traits || {},
+      // 월숙표로 정한 본명숙의 근거(질문 상담의 성향 근거). 옛 산출법이면 싣지 않는다.
+      natal: lunarObj.rule === 'lunar-table-v1' ? { rule: lunarObj.rule, index: sData.mansionIdx, weekday: lunarObj.weekday, lunarTable: lunarObj.lunarTable } : null,
       daily: dailyFlow || null
     } : null;
 

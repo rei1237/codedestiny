@@ -3,7 +3,7 @@ import { deferStoredGgulDelivery, ggulNativeLeaseMs } from '../lib/ggul-native-d
 import { pinAnswerVoice, selectAnswerVoice } from "../lib/consultation-answer-contract.js";
 import { buildNakshatraBirthEvidence, validNakshatraBirth } from '../lib/nakshatra-birth-evidence.js';
 import { jsonSchemaFromExample } from "../lib/json-text-repair.js";
-import { systemTraitProfile } from '../lib/consultation-trait-source.js';
+import { systemTraitProfile, vedicTraitSource } from '../lib/consultation-trait-source.js';
 import { traitPromptWithinBudget, traitStartMeta } from '../lib/consultation-trait-start.js';
 import { natalMansionFromBirth } from '../lib/natal-mansion.js';
 import { sukuyoTraitProfileV2 } from '../lib/trait-profile/index.js';
@@ -716,16 +716,15 @@ async function computeNatalFacts(env, normalized, request) {
     pada: codex?.india?.pada ?? null,
     lordKo: clean(codex?.india?.lordKo),
   };
-  return { summaryText, evidenceTokens, identity, traitProfiles: () => nakshatraTraitProfiles(input, codex.natalEvidence, swiss, evidence) };
+  return { summaryText, evidenceTokens, identity, traitProfiles: () => nakshatraTraitProfiles(input, swiss, evidence) };
 }
 
-// 성향 근거는 방금 계산한 별과 본명숙만 쓴다. 다시 계산하지 않는다. 행성에 별자리 이름을 싣지 않아 요가는 판정하지 않는다(연소 자료가 없다).
-function nakshatraTraitProfiles(input, natal, swiss, { moonRange, japaneseSukuyo }) {
+// 성향 근거는 방금 계산한 별과 본명숙만 쓴다. 다시 계산하지 않는다.
+function nakshatraTraitProfiles(input, swiss, { moonRange, japaneseSukuyo }) {
   const pad = (value) => String(value).padStart(2, "0");
   const mansion = natalMansionFromBirth({ birthDate: `${input.year}-${pad(input.month)}-${pad(input.day)}`, birthTime: `${pad(input.hour)}:${pad(input.minute)}`, birthTimeUnknown: input.timeUnknown === true, timezoneOffset: input.timezone });
   return [
-    systemTraitProfile("vedic", { planets: natal.planets.map(({ name, longitude }) => ({ name, longitude })), houses: natal.houses,
-      lagna: { longitude: natal.lagna ? swiss.ascendantSidereal : undefined }, calculationMeta: input.timeUnknown ? { unavailableReason: "birth-time-missing" } : {}, moonRange }),
+    systemTraitProfile("vedic", vedicTraitSource(swiss, { timeUnknown: input.timeUnknown === true, moonRange })),
     // 화면에 나가는 본명숙과 같은 숙일 때만 쓴다.
     mansion?.index === japaneseSukuyo.index ? sukuyoTraitProfileV2(mansion) : null,
   ];
