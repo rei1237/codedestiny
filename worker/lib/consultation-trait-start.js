@@ -31,8 +31,8 @@ export function traitStartMeta(env, id, locale, { profile, chapters, speech = 'h
   }
 }
 
-// 본문이 소제목(### · ● · **제목**)으로 시작하면 그 줄 뒤에 넣는다.
-const HEADING = /^(?:#{1,6}\s[^\n]*|●[^\n]{0,60}|\*\*[^*\n]{1,60}\*\*)\n+/u;
+// 본문이 소제목(### · ● · **제목** · 마침표 없는 짧은 첫 줄)으로 시작하면 그 줄 뒤에 넣는다.
+const HEADING = /^(?:#{1,6}\s[^\n]*|●[^\n]{0,60}|\*\*[^*\n]{1,60}\*\*|[^\n.!?…]{1,40})\n+/u;
 export function withOpeningTrait(body, extra) {
   const text = String(body ?? ''), heading = extra ? text.match(HEADING)?.[0] || '' : '';
   return extra ? `${heading}${extra}\n\n${text.slice(heading.length)}` : text;

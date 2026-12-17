@@ -12,7 +12,7 @@ const daySigns = (first, last) => Object.fromEntries(Object.keys(first?.planets 
  * 원본 차트 하나 → 2판 프로필.
  * @param {'saju'|'ziwei'|'western'|'astrology'|'vedic'|'sukuyo'|'tarot'|string} system
  * @param {any} source saju: {pillars, sajuAuthority?, timeUnknown?} · ziwei/vedic: 계산 결과 그대로 · tarot: {cards:[{code, orientation, key}]}
- *   western: 스위스 차트. 시각을 하나로 정하지 못한 출생은 {chart, later, timeUnknown:true}(그 범위의 처음과 끝).
+ *   western: 스위스 차트. 시각을 하나로 정하지 못한 출생은 {chart, later, timeUnknown:true}(그 범위의 처음과 끝). chart 가 정오이면 earlier 로 그날의 처음을 따로 준다.
  */
 export function systemTraitProfile(system, source) {
   if (!source || typeof source !== 'object') return null;
@@ -25,7 +25,7 @@ export function systemTraitProfile(system, source) {
     if (system === 'tarot') return tarotTraitProfileV2(source);
     if (system === 'western' || system === 'astrology') {
       const chart = source.chart || source, timeUnknown = source.timeUnknown === true;
-      return westernTraitProfileV2({ chart: toNatalReadingChart(chart, !timeUnknown), timeUnknown, ...(source.later ? { daySigns: daySigns(chart, source.later) } : {}) });
+      return westernTraitProfileV2({ chart: toNatalReadingChart(chart, !timeUnknown), timeUnknown, ...(source.later ? { daySigns: daySigns(source.earlier || chart, source.later) } : {}) });
     }
   } catch { /* 이 체계의 성향만 뺀다 */ }
   return null;

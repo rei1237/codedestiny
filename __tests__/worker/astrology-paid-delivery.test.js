@@ -528,3 +528,41 @@ describe("settleStuckDelivery", () => {
     expect(card).not.toHaveBeenCalled();
   });
 });
+
+// 2026-12-17 2-4b: 새 한국어 상담은 차트를 처음 계산할 때 성향 묶음을 저장하고, 묶음이 없는 상담은 예전 지시문 그대로다.
+describe("trait pack", () => {
+  const node = (longitude, house = 1) => ({ longitude, sign: Math.floor(longitude / 30), degree: longitude % 30, house, retrograde: false });
+  const real = { planets: { Sun: node(54, 10), Moon: node(293, 6), Mercury: node(38, 9), Venus: node(16, 9), Mars: node(348, 8), Jupiter: node(97, 11), Saturn: node(295, 6) }, ascendant: node(140), midheaven: node(48, 10), aspects: [], houseCusps: Array.from({ length: 12 }, (_, i) => (140 + i * 30) % 360), houseSystem: "placidus" };
+  const send = (env, extra = {}) => route(new Request("https://mock.test/api/astrology-ai/start", { method: "POST", headers: { "Content-Type": "application/json", "idempotency-key": "original-paid-request" }, body: JSON.stringify({ ...body, ...extra }) }), env);
+  const ON = { TRAIT_PROFILE_V2: "astrology-ai" };
+  beforeEach(() => chart.mockImplementation(async () => structuredClone(real)));
+
+  it("stores the pack once, keeps it after the switch goes off and supplements a body that missed the trait", async () => {
+    await send(ON);
+    const pack = docs[0].llmMeta.traitPack;
+    expect(docs[0].llmMeta).toMatchObject({ answerVoice: "answer-voice-v6", traitFirst: "v2" });
+    expect(pack.rows.opening_core.lines[1]).toContain("태양 황소자리");
+    for (let i = 0; i < 3 && docs[0].status !== "completed"; i++) await send({});
+    expect(docs[0].status).toBe("completed");
+    expect(docs[0].llmMeta.traitPack).toEqual(pack);
+    for (const [, prompt, options] of provider.mock.calls) { expect(prompt).toContain("[타고난 성향"); expect(options.systemPrompt).toContain("answer-voice-v6"); }
+    const text = docs[0].messages[1].content;
+    expect(text).toMatch(/^## 분석 1\n먼저 어떤 분인지부터 말할게요\./u);
+    expect(text.split("먼저 어떤 분인지부터 말할게요.")).toHaveLength(2);
+  });
+
+  it("keeps the old prompts without a pack, byte for byte", async () => {
+    for (const [env, extra] of [[{}, {}], [ON, { locale: "en" }]]) {
+      docs = []; await send(env, extra);
+      expect(docs[0].llmMeta.traitPack).toBeUndefined(); expect(docs[0].llmMeta.traitFirst).toBeUndefined();
+    }
+    docs = []; provider.mockClear(); await send({}); await send(ON);
+    expect(provider.mock.calls.every(([, prompt]) => !prompt.includes("[타고난 성향"))).toBe(true);
+    const { createHash } = await import("node:crypto");
+    const { __astrologyAiTestUtils: utils } = await import("../../worker/routes/astrology-ai.js");
+    const fixture = { zodiacType: "tropical", birthTimeUnknown: false, sun: { name: "Sun", sign: "Taurus", signKo: "황소자리", house: 10 }, planets: [], houses: [], majorAspects: [], elementBalance: {}, modalityBalance: {}, transits: { quarters: [] } };
+    const input = { birthInfo: { name: "", gender: "female", birthDate: "1990-05-15", birthTime: "10:30", birthPlace: { city: "서울", country: "대한민국" } }, topic: "직업", userQuestion: "올해 이직을 해도 될까요?", locale: "ko" };
+    // 묶음을 넣기 직전 소스(6f5835ca93)에서 잰 값.
+    expect(createHash("sha256").update(utils.ASTROLOGY_SECTIONS.map((section) => utils.buildSectionPrompt(input, fixture, section)).join("\n")).digest("hex")).toBe("f9d78e237c54c51f8934a81d6df26edbb6b594c4e6d95fad5ae597e3fb1052e8");
+  });
+});
