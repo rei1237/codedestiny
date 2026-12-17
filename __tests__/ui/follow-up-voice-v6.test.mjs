@@ -8,7 +8,9 @@ import { __fortuneTeaHouseTestUtils as tea } from '../../worker/routes/fortune-t
 import { buildTraitPack } from '../../worker/lib/consultation-trait-pack.js';
 import { systemTraitProfile } from '../../worker/lib/consultation-trait-source.js';
 
-const sha = (value) => createHash('sha256').update(JSON.stringify(value).replace(/"todayKst":"\d{4}-\d{2}-\d{2}"/g, '"todayKst":"D"')).digest('hex');
+// 2026-12-18: 찻집 본문은 JSON 문자열 안에 todayKst 를 싣는다(따옴표가 \" 로 이스케이프됨). 두 꼴 모두 날짜를 지워야 KST 날짜가 바뀌어도 같다.
+// 바꾸기 전 해시는 2026-12-17 에 잰 값이라 그날 날짜를 넣으면 그대로 맞는다(2-6b 확인). 아래 찻집 해시는 날짜를 지운 같은 본문의 값이다.
+const sha = (value) => createHash('sha256').update(JSON.stringify(value).replace(/("todayKst":"|\\"todayKst\\":\\")\d{4}-\d{2}-\d{2}/g, '$1D')).digest('hex');
 const env = { CONSULTATION_ANSWER_VOICE_V1: 'true' };
 const question = '언제 옮기면 좋을까요';
 const consultation = { birthInfo: { name: '하나', gender: 'female', birthDate: '1990-05-15', birthTime: '10:30' }, topic: 'career', userQuestion: '이직해도 될까요', messages: [{ role: 'assistant', content: '처음 상담 본문입니다.' }], integratedResult: { lenses: {} } };
@@ -19,8 +21,8 @@ const teaCall = (doc) => { const call = tea.teaFollowUpCall(doc, question, env, 
 
 test('묶음이 없는 상담의 후속 질문 지시문은 바꾸기 전과 글자까지 같다', () => {
   assert.equal(sha(karmaCall(consultation)), '0726d84ca99f085b326cb4403a98eba9e9800257ae994bbfb468f08825bc1fe9');
-  const old = { saju: '3924936de45db4040ae9dcf484bdfc95caf8954a356791bb88642cbb9f79c8d2', sajuCompatibility: 'dca28ff867cd0fa223c875326df68a457f9138d8a59fb20bba8792f30a5428dd',
-    sukuyo: '3cdaca5fa8081aaae6f861de49d2946c637ce74b6151fc27f06a86963eb1ddc9', tarot: '5eef83ebfa7ec7ac677f35dc19c1ba3a9f069e0140937e91d8cdd6e65d481b5d' };
+  const old = { saju: 'c74adbc36a3d28677e4a414e57a84ad30068a013d2eae4fda81addb71ec12f89', sajuCompatibility: '2d025b9b1d501561f5eb6383daf1b5c45d2657f59e1d79778efbdce27021870b',
+    sukuyo: 'b737205743c3523a28fd54bb12d59202b1f85530c40117cff65db1b17b329bce', tarot: '4537be8ad27b0ce07edbb97d0d08dc5195798ed88d8f1d4b217e3fcfb4380983' };
   for (const [mode, hash] of Object.entries(old)) assert.equal(sha(teaCall(teaDoc(mode))), hash, mode);
 });
 

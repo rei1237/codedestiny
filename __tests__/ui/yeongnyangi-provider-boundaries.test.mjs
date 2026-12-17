@@ -83,7 +83,9 @@ test('output truncation is never accepted as a complete paid chapter',async()=>{
 });
 test('timeout and provider failure remain distinct recoverable errors',async()=>{
  setResponse({ok:false,error:'LLM_TIMEOUT'});await assert.rejects(provider.generate(request),e=>e.code==='FORTUNE_PROVIDER_TIMEOUT');
- setResponse({ok:false,error:'UNAVAILABLE'});await assert.rejects(provider.generate(request),e=>e.code==='FORTUNE_PROVIDER_FAILED'&&e.detail===undefined);
+ setResponse({ok:false,error:'UNAVAILABLE'});await assert.rejects(provider.generate(request),e=>e.code==='FORTUNE_PROVIDER_FAILED'&&e.detail===undefined&&e.inputLimitExceeded===undefined);
+ // 2-6b: an input-limit refusal keeps its code and is marked so a pinned chapter can rebuild itself smaller.
+ setResponse({ok:false,error:'LLM_INPUT_TOKEN_LIMIT_EXCEEDED',retryable:false});await assert.rejects(provider.generate(request),e=>e.code==='FORTUNE_PROVIDER_FAILED'&&e.inputLimitExceeded===true);
 });
 test('spend-cap outage keeps the failure code and names the cause in the audit detail',async()=>{
  setResponse({ok:false,error:'LLM_INPUT_TOKEN_COUNT_UNAVAILABLE',status:429,providerCode:'GEMINI_SPEND_CAP'});
