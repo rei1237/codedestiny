@@ -20,12 +20,10 @@ import SavedBirthProfilePicker from "@/app/components/SavedBirthProfilePicker";
 // 서버 렌더 해설(TodaySystemPrimer + TodayReadingGuide)이다 — 아래 카드는 한 글자도 안 센다.
 
 import { tomorrowCopy } from "@/lib/fortune/tomorrow-copy";
-import {FreeQuestionNext} from "@/app/components/QuestionJourney";
 import Link from "next/link";
 import Image from "next/image";
 import styles from "./today-hub.module.css";
 import FortuneScroll from "@/components/fortune/scroll/FortuneScroll";
-import RemedyCaseCards from "@/components/fortune/remedy/RemedyCaseCards";
 import ScrollActions from "@/components/fortune/scroll/ScrollActions";
 import { moodForScore } from "@/app/fortune/[period]/YeoniPortrait";
 import { luckyForCard } from "@/lib/fortune/scroll-lucky.mjs";
@@ -91,6 +89,16 @@ interface HubResponse {
 
 type TodaySystem = "saju" | "sukuyo" | "vedic" | "number";
 type DetailLoadState = "idle" | "loading" | "failed" | "loaded";
+
+// 입력 전에는 추천 질문과 액땜 해설을 다운로드하지 않는다. 연결이 끊겨도 이미 받은 운세는 유지한다.
+const FreeQuestionNext = dynamic(() => import("@/app/components/QuestionJourney")
+  .then(module => module.FreeQuestionNext)
+  .catch(() => function QuestionLinkFallback() { return <a href="/yeongnyangi/">영냥이에게 상담하기</a>; }), { ssr: false });
+const RemedyCaseCards = dynamic(() => import("@/components/fortune/remedy/RemedyCaseCards")
+  .catch(() => ({ default: () => <p role="status">실천 방법을 불러오지 못했어요. 연결 상태를 확인해 주세요.</p> })), {
+  ssr: false,
+  loading: () => <p role="status">실천 방법을 불러오는 중이에요.</p>,
+});
 
 // 연이 오늘의 세 장: 공통 스텝 플로우 판(3c-A1). 롤백은 lib/guided-flow/flags.mjs 를 false 로(원본 DailyTarot 그대로).
 const DailyTarotPanel = GUIDED_DAILY_TAROT_ENABLED

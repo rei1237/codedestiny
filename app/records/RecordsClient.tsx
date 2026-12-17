@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, ArrowUpRight, BookOpen, MessageCircleHeart } from 'lucide-react';
 import { authFetch } from '@/app/_lib/auth-client';
 import { getAuthState, refreshAuth, useAuthStore } from '@/app/_lib/auth-store';
@@ -18,6 +18,9 @@ export default function RecordsClient({ showWebReception = true, refreshKey = 0,
   const auth = useAuthStore(), locale = useLocale(), c = recordsCopy(locale);
   const userKey = String(auth.user?.id || auth.user?.userId || auth.user?._id || auth.user?.uid || '').trim();
   const [search, setSearch] = useState(''), [group, setGroup] = useState('all');
+  const dateFormat = useMemo(() => new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'Asia/Seoul' }), [locale]);
+  const [draft, setDraft] = useState('');
+  const composing = useRef(false);
   const [items, setItems] = useState<SavedRecord[]>([]), [failures, setFailures] = useState<Page['failures']>([]);
   const [cursor, setCursor] = useState<string | null>(null), [loading, setLoading] = useState(true), [error, setError] = useState<'denied' | 'unavailable' | ''>(''), [retry, setRetry] = useState(0);
   const [readyUser, setReadyUser] = useState('');
@@ -29,16 +32,36 @@ export default function RecordsClient({ showWebReception = true, refreshKey = 0,
     epoch.current++; setItems([]); setFailures([]); setCursor(null); setError('');
     let saved: { search?: string; group?: string; y?: number; pages?: number } = {};
     try { saved = JSON.parse(sessionStorage.getItem(key) || '{}'); } catch { /* Preferences are optional. */ }
+    composing.current = false;
+    setDraft(saved.search || '');
     setSearch(saved.search || ''); setGroup(['all','report','chat','chart'].includes(saved.group || '') ? saved.group! : 'all');
     restore.current = { y: Math.max(0, Number(saved.y) || 0), pages: Math.max(1, Number(saved.pages) || 1) };
     pages.current = 0; setReadyUser(userKey);
   }, [userKey, key]);
   useEffect(() => {
-    if (!userKey) return;
+    if (!userKey || userKey !== readyUser) return;
+    let timer = 0;
     const save = () => { try { sessionStorage.setItem(key, JSON.stringify({ search, group, y: window.scrollY, pages: pages.current })); } catch { /* No result content is cached. */ } };
-    window.addEventListener('pagehide', save); window.addEventListener('scroll', save, { passive: true });
-    return () => { save(); window.removeEventListener('pagehide', save); window.removeEventListener('scroll', save); };
-  }, [search, group, key, userKey]);
+    const scheduleSave = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(save, 180);
+    };
+    window.addEventListener('pagehide', save);
+    window.addEventListener('scroll', scheduleSave, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      save();
+      window.removeEventListener('pagehide', save);
+      window.removeEventListener('scroll', scheduleSave);
+    };
+  }, [search, group, key, userKey, readyUser]);
+  function changeSearch(value: string) {
+    setDraft(value);
+    if (composing.current || search === value) return;
+    restore.current = { y: 0, pages: 1 };
+    pendingScroll.current = 0;
+    setSearch(value);
+  }
   async function requestPage(next: string | null, signal?: AbortSignal): Promise<Page> {
     const query = new URLSearchParams({ q: search.trim(), group }); if (next) query.set('cursor', next);
     const response = await authFetch(`/api/records?${query}`, { cache: 'no-store', signal });
@@ -60,16 +83,24 @@ export default function RecordsClient({ showWebReception = true, refreshKey = 0,
         try {
           do {
             const data = await requestPage(next, controller.signal);
-            if (epoch.current !== current) return;
+            if (disposed || epoch.current !== current) return;
             collected = mergeRecords(collected, data.items); missing = data.failures || []; next = data.nextCursor || null; pages.current++;
+            // 복귀 중에도 먼저 읽어 온 기록부터 열 수 있게 한다.
+            setItems(collected);
           } while (next && !missing.length && pages.current < restore.current.pages);
-          setItems(collected); setFailures(missing); setCursor(next);
+          setFailures(missing); setCursor(next);
           const y = restore.current.y; restore.current = { y: 0, pages: 1 };
           pendingScroll.current = y;
-        } catch (cause) { if (!disposed && epoch.current === current) { setError(paymentSurface === 'toss' && isAccessDenied(cause) ? 'denied' : 'unavailable'); setCursor(null); } }
+        } catch (cause) {
+          if (!disposed && epoch.current === current) {
+            setItems([]);
+            setError(paymentSurface === 'toss' && isAccessDenied(cause) ? 'denied' : 'unavailable');
+            setCursor(null);
+          }
+        }
         finally { window.clearTimeout(limit); if (epoch.current === current) setLoading(false); }
       })();
-    }, 250);
+    }, search.trim() && !restore.current.y ? 250 : 0);
     return () => { disposed = true; window.clearTimeout(timeout); window.clearTimeout(limit); controller.abort(); };
     // requestPage intentionally captures the current search and filter for this epoch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -98,11 +129,14 @@ export default function RecordsClient({ showWebReception = true, refreshKey = 0,
       {showWebReception && locale === 'ko' && <p className={styles.neoRecords}><a href="/neo-consultation/#neo-records">네오 작전 결정서 접수 내역 확인하기</a> · 답변은 받으신 이메일에서 확인해 주세요.</p>}
       {paymentSurface === 'web' && locale === 'ko' && userKey && <DeliveryProgress userId={userKey} quietError={Boolean(error)} />}
       {!bareEmpty && !bareError && <div className={styles.tools}>
-        <label className={styles.search}><Search size={20} aria-hidden /><span className="sr-only">{c.search}</span><input type="search" value={search} onChange={event => { restore.current = { y: 0, pages: 1 }; setSearch(event.target.value); }} placeholder={c.search} className="min-w-0 flex-1 bg-transparent py-3 text-base outline-none" /></label>
+        <label className={styles.search}><Search size={20} aria-hidden /><span className="sr-only">{c.search}</span><input type="search" value={draft}
+          onCompositionStart={() => { composing.current = true; }}
+          onCompositionEnd={event => { composing.current = false; changeSearch(event.currentTarget.value); }}
+          onChange={event => changeSearch(event.currentTarget.value)} placeholder={c.search} className="min-w-0 flex-1 bg-transparent py-3 text-base outline-none" /></label>
         <div className={styles.filters} aria-label={c.title}>{(['all','report','chat','chart'] as const).map(value => <button key={value} type="button" className={recordButton} aria-pressed={group === value} onClick={() => { restore.current = { y: 0, pages: 1 }; setGroup(value); }}>{c[value]}</button>)}</div>
         <p className={styles.sortLabel}>{c.latest}</p>
       </div>}
-      {!!failures.length && <section role="status" className="mb-5 rounded-[var(--cd-r-card)] border border-[var(--cd-border)] p-4"><p className="font-semibold">{c.partialError}</p><p className="my-2 text-sm">{failures.map(item => item.name).join(' · ')}</p><button className={recordButton} onClick={() => void loadMore()} disabled={loading}>{c.retry}</button></section>}
+      {!!failures.length && !error && <section role="status" className="mb-5 rounded-[var(--cd-r-card)] border border-[var(--cd-border)] p-4"><p className="font-semibold">{c.partialError}</p><p className="my-2 text-sm">{failures.map(item => item.name).join(' · ')}</p><button className={recordButton} onClick={() => void loadMore()} disabled={loading}>{c.retry}</button></section>}
       <div className={styles.shelf}>{items.map(item => {
         const service = recordService(item.source);
         return <article key={item.key} className={styles.record}>
@@ -112,7 +146,7 @@ export default function RecordsClient({ showWebReception = true, refreshKey = 0,
             {/* 제목도 결과로 가는 길이다 — 행이 길어 "다시 보기"가 하단 내비 아래로 밀려도 첫 화면에서 1탭으로 연다. */}
             <h2 className="line-clamp-2"><a className={styles.recordTitleLink} href={item.href}>{item.title}</a></h2>{item.question && <p className={`${styles.recordQuestion} line-clamp-1 sm:line-clamp-2`}>{item.question}</p>}
             <div className={styles.recordFooter}>
-              {item.createdAt && <time dateTime={item.createdAt}>{new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'Asia/Seoul' }).format(new Date(item.createdAt))}</time>}
+              {item.createdAt && <time dateTime={item.createdAt}>{dateFormat.format(new Date(item.createdAt))}</time>}
               <div className={styles.recordActions}>
                 {['completed', 'conversation', 'saved'].includes(item.status) && locale === 'ko' && <a className={styles.recordReview} href={reviewWriteHref(item.reviewProductId)}>후기 쓰기</a>}
                 {item.status === 'retry_available' && item.recoveryHref && <a className={styles.recordReview} href={item.recoveryHref}>{c.retryAction}<ArrowUpRight size={16} aria-hidden /></a>}
@@ -127,9 +161,9 @@ export default function RecordsClient({ showWebReception = true, refreshKey = 0,
       {!loading && !error && !failures.length && !items.length && !cursor && !bareEmpty && <section className={styles.emptyState}>
         <img src="/images/yeoni/garden/yeoni-garden-library-empty-v1-320.webp" width="160" height="160" alt="" />
         <h2 className="text-xl font-semibold">{c.emptySearch}</h2>
-        <button className={recordButton} onClick={() => { setGroup('all'); setSearch(''); }}>{c.back}</button>
+        <button className={recordButton} onClick={() => { setGroup('all'); changeSearch(''); }}>{c.back}</button>
       </section>}
-      {cursor && !loading && <button className={`${recordButton} mt-5 w-full`} onClick={() => void loadMore()}>{c.more}</button>}
+      {cursor && !loading && !failures.length && !error && <button className={`${recordButton} mt-5 w-full`} onClick={() => void loadMore()}>{c.more}</button>}
     </>}
   </RecordFrame>;
 }
