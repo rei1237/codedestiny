@@ -101,7 +101,15 @@ updated: 2026-12-17
 | 네오 작전실 | `llmMeta.traitPacks.self`·`.partner` | `opening` | `compatMutualRead` 장 |
 | 카르마 | `llmMeta.traitPack` | `chapter-00` | 없음 |
 | 찻집 사주·사주 궁합 | 체크포인트 `traitPacks.self`·`.partner` | 첫 묶음 장 | '상대방의 사주' 장 |
+| 작명 (2-3b) | 결과 `namingPrompt.traitReading` | 1장. 이름을 받을 사람의 성향이고 19세 미만은 부모에게 말한다 | 없음 |
+| 고급 궁합 (2-3b) | 전달본 `traitReading` | `overview`의 첫 절. 본인 → 상대 → 만나는 자리 | 네 장 모두 |
+| 라이트 궁합 (2-3b) | 기록의 `traitReading` | `core` 묶음의 개요. 본인 → 상대 → 만나는 자리 | 첫 묶음과 실천 묶음 |
+| 시빌라 (2-3b) | `metadata.traitReading` | `coreMatrix`. 본문 금지어 때문에 근거 이름을 뗀 줄을 쓴다 | 없음 |
+| 바람끼 (2-3b) | `meta.traitReading` | 첫 파트. `target`은 대상자 한 사람, `couple`은 본인 → 상대 | 파트마다 |
+| 나침반 (2-3b) | `llmMeta.traitReading`(배달 2판만) | `opening`. 사주·자미·숙요가 함께 가리키는 성향 | 없음 |
 
+- 나침반은 화면이 계산해 보낸 확정값에서 프로필을 만든다([destiny-compass-traits.js](../../worker/lib/destiny-compass-traits.js)). 자미 명궁 주성과 본명숙을 다시 세워 화면 값과 다르면 그 체계의 성향만 뺀다. 생년월일시는 저장하지 않는다.
+- 2-3b 검사: `node scripts/run-mock-tests.mjs jest __tests__/worker/{saju-compat-premium-prompt,saju-compat-basic-delivery,relationship-paid-delivery,naming-paid-delivery,sibyl-report-store-v2,destiny-compass-paid-delivery}.test.js`.
 - 보강은 모든 검사와 교정이 끝난 뒤 첫 문단 앞에 저장된 문장을 더한다. 거부 조건은 없고 실패하면 본문을 그대로 낸다.
 - 입력이 상한을 넘으면 성향 줄만 줄인다(0 전부, 1 짧은 사본, 2 이름만). 성향 줄을 다 빼도 넘는 호출은 줄이지 않는다.
 - 부딪히는 예전 지시는 `RECOGNITION_SETTLEMENTS`([consultation-counsel.mjs](../../lib/fortune/consultation-counsel.mjs))에서 v6 표식이 있을 때만 바꾼다. 원문이 바뀌면 `answer-voice-v6.test.mjs`가 잡는다.
