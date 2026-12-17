@@ -1,6 +1,6 @@
 import * as nativeDelivery from '../../../worker/lib/ggul-native-delivery.js';
 import {assertPreparedGgulInput} from '../../../worker/lib/ggul-prepared-delivery.js';
-function runInContext(code,context){return vm.runInNewContext(code,{...nativeDelivery,assertPreparedGgulInput,...context});}
+function runInContext(code,context){return vm.runInNewContext(code,{...nativeDelivery,assertPreparedGgulInput,traitPackOn:()=>false,storedAiLocale:()=>'ko',SERVICE_KEY:'astrology-ai',...context});}
 import '../../../scripts/lib/mock-network-guard.cjs';
 import {createRequire as makeRequire} from 'node:module';
 const require=makeRequire(import.meta.url);
