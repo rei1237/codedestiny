@@ -276,3 +276,24 @@ test.each([
  expect(provider).toHaveBeenCalledTimes(calls);
  const read=await route(new Request('https://mock.test/api/pet-saju-ai/result?kind=report&resultId='+encodeURIComponent(docs[0].executionKey)),env);expect(read.status).not.toBe(409);
 });
+
+// 2026-12-17 2-5b: 성향 먼저(answer-voice-v6). 옛 판 해시는 2-5b 직전 소스(f2cfe6ed4a)로 만든 지시문에서 쟀다.
+describe('성향 먼저(2026-12-17 2-5b)',()=>{
+ const sha=value=>createHash('sha256').update(JSON.stringify(value).replace(/[a-f0-9]{64}/g,'H')).digest('hex');
+ const seen=()=>provider.mock.calls.map(([,prompt,options])=>[prompt,options.systemPrompt]);
+ test('스위치가 꺼졌을 때 시작한 기록의 지시문은 바꾸기 전과 글자까지 같다',async()=>{
+  for(const type of ['report','compat']){docs=[];kind=type;await start();}
+  expect(provider).toHaveBeenCalledTimes(8);expect(sha(seen())).toBe('84ee61a7bdafa2d343686e165b5c3798977673d30d1ec9b41b9db697fd12f83e');
+ });
+ const ON={TRAIT_PROFILE_V2:'pet-saju-ai'},V6='[알아봐 주기 상담 계약 answer-voice-v6]';
+ test('스위치를 켜면 새 리포트·궁합은 계산된 기질로 아이를 먼저 알아본다',async()=>{
+  env=ON;await start();let [prompt,system]=seen()[0];
+  expect(system).toContain(V6);expect(system).not.toContain('가능성과 관찰 조건을 구분해');expect(prompt).toContain('[알아봐 주기 근거 — 이 아이의 타고난 기질]');
+  expect(prompt).toContain('보호자가 매일 보는 이 아이의 장면');expect(docs[0].metadata.paidNarrative.answerVoice).toBe('answer-voice-v6');
+  docs=[];provider.mockClear();kind='compat';await start();[prompt]=seen()[0];expect(prompt).toContain('[알아봐 주기 근거 — 두 아이의 타고난 기질]');
+ });
+ test('판은 시작할 때 정해지고 재개할 때 스위치를 다시 읽지 않는다',async()=>{
+  provider.mockImplementationOnce(async()=>({ok:false}));env={};await start();provider.mockClear();env=ON;await resume();expect(seen()[0][1]).not.toContain(V6);
+  docs=[];provider.mockImplementationOnce(async()=>({ok:false}));env=ON;await start();provider.mockClear();env={};await resume();expect(seen()[0][1]).toContain(V6);
+ });
+});

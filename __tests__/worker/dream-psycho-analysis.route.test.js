@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import { withSettle } from "../fixtures/per-use-settle-mock.mjs";
 import { jest } from '@jest/globals';
+import { createHash } from "node:crypto";
 // Multi-part stress fixture; the default one-part contract has separate coverage.
 const timeoutPolicy = jest.requireActual('../../worker/lib/sync-llm-timeout.js');
 jest.unstable_mockModule('../../worker/lib/sync-llm-timeout.js', () => ({ ...timeoutPolicy, PAID_LLM_PARTS_PER_REQUEST: 4 }));
@@ -86,4 +87,25 @@ test('a markdown heading inside a part body is not saved, and later parts get th
 test('part targets add up to about 12,000–14,000 chars for a 5,000-won product',async()=>{
  const {seedDreamPsychoNarrative}=await import('../../worker/routes/dream.js');const {tasks}=seedDreamPsychoNarrative(original());
  const total=tasks.reduce((sum,task)=>sum+task.minChars,0);expect(total).toBeGreaterThanOrEqual(12000);expect(total).toBeLessThanOrEqual(14000);
+});
+
+// 2026-12-17 2-5b: 성향 먼저(answer-voice-v6). 옛 판 해시는 2-5b 직전 소스(f2cfe6ed4a)로 만든 지시문에서 쟀다.
+describe('성향 먼저(2026-12-17 2-5b)',()=>{
+ const sha=value=>createHash('sha256').update(JSON.stringify(value).replace(/[a-f0-9]{64}/g,'H')).digest('hex');
+ const seen=()=>provider.mock.calls.map(([,prompt,options])=>[prompt,options.systemPrompt]);
+ test('스위치가 꺼졌을 때 시작한 기록의 지시문은 바꾸기 전과 글자까지 같다',async()=>{
+  await start();expect(provider).toHaveBeenCalledTimes(4);expect(sha(seen())).toBe('710d4874fb20003720b885fb5f3b285f2d77ceca0cef10e627557f047063524c');
+ });
+ const ON={TRAIT_PROFILE_V2:'dream'},V6='[알아봐 주기 상담 계약 answer-voice-v6]';
+ const postIn=(env,body)=>route(new Request('https://mock.test/api/dream/psycho-analysis',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}),env);
+ const resumeIn=env=>postIn(env,{resumeResultId:docs[0].executionKey});
+ test('스위치를 켜면 새 해몽은 꿈이 비추는 지금의 마음을 먼저 알아본다',async()=>{
+  await postIn(ON,original());const [prompt,system]=seen()[0];
+  expect(system).toContain(V6);expect(prompt).toContain('[알아봐 주기 근거 — 꿈이 비추는 지금의 마음]');expect(prompt).toContain('꿈의 정서: 기쁨이 앞선 꿈');
+  expect(prompt).toContain('그 장면이 비추는 지금의 마음');expect(docs[0].metadata.paidNarrative.answerVoice).toBe('answer-voice-v6');
+ });
+ test('판은 시작할 때 정해지고 재개할 때 스위치를 다시 읽지 않는다',async()=>{
+  provider.mockImplementationOnce(async()=>({ok:false}));await postIn({},original());provider.mockClear();await resumeIn(ON);expect(seen()[0][1]).not.toContain(V6);
+  docs=[];provider.mockImplementationOnce(async()=>({ok:false}));await postIn(ON,original());provider.mockClear();await resumeIn({});expect(seen()[0][1]).toContain(V6);
+ });
 });

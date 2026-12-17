@@ -1,4 +1,6 @@
 import { appendLifeEditorial } from "../lib/consultation-life-editorial.js";
+import { getAmbientAiLocale } from "../lib/ai-locale-context.js";
+import { recognitionBlock, recognitionVoice } from "../lib/recognition-first.js";
 import { jsonSchemaFromExample } from "../lib/json-text-repair.js";
 import { salvageTruncatedJsonObject } from "../../lib/llm-text.js";
 import { HttpError, getRoutePath, handleRouteError, json, methodNotAllowed, notFound, readJson, cookieValue } from "../lib/http.js";
@@ -77,9 +79,16 @@ export function yogaNarrativeAdapter(env){
       requestId:state.body.requestId,duration:state.input.duration,locale:state.locale}),
   };
 }
-export const seedYogaCourse = original => {
+export const seedYogaCourse = (original, env) => {
   const input=yogaInput(original);
-  return {input:{...input,systemPrompt:appendLifeEditorial(input.systemPrompt,{service:'yoga-guru',question:/^수련자의 현재 상태: "([\s\S]*)"\s*\n\n선택한 코스:/.exec(input.userPrompt)?.[1] || '',owner:'course_metadata.focus_area; practice in existing sequence only',locale:original.locale})},tasks:[{id:"course",minChars:800}],minBodyChars:800};
+  const mood=/^수련자의 현재 상태: "([\s\S]*)"\s*\n\n선택한 코스:/.exec(input.userPrompt)?.[1] || '';
+  const systemPrompt=appendLifeEditorial(input.systemPrompt,{service:'yoga-guru',question:mood,owner:'course_metadata.focus_area; practice in existing sequence only',locale:original.locale});
+  // 2026-12-17 2-5b: 새 한국어 코스는 손님이 적은 몸 상태를 첫 Warmup 에서 알아봐 준다(answer-voice-v6). 코스 JSON 검사가 엄격해 v6 전체 블록 대신 짧은 규칙만 붙인다.
+  // 적은 상태가 없으면 알아볼 근거가 없어 예전 지시문 그대로다. 저장값이 없는 기록도 그대로다.
+  const voice=mood.trim()?recognitionVoice(env,"yoga-guru",getAmbientAiLocale()||original.locale||"ko"):null;
+  return voice
+    ?{input:{...input,systemPrompt:`${systemPrompt}\n\n${recognitionBlock("수련자가 적은 지금의 몸 상태",[`적은 말: "${mood.trim().slice(0,200)}"`],"첫 Warmup 단계 instructions 의 첫 줄을 이 말을 받아 지금 몸이 어떻게 버티고 있는지 알아봐 주는 한두 문장으로 쓰고, 둘째 줄부터 동작 안내를 이어 간다. 진단·병명·원인 추정은 쓰지 않는다. JSON 키와 단계 구성은 그대로다.")}`},tasks:[{id:"course",minChars:800}],minBodyChars:800,answerVoice:voice}
+    :{input:{...input,systemPrompt},tasks:[{id:"course",minChars:800}],minBodyChars:800};
 };
 async function handleGenerateYogaCourse(request,env){
   const body=request.method==="POST"?await readJson(request):{};
@@ -97,7 +106,7 @@ async function handleGenerateYogaCourse(request,env){
       if(!access?.ok)throw new HttpError(Number(access?.status||402),"결제 확인이 필요합니다.",{code:access?.code||"PAYMENT_REQUIRED"});
       return {transactionId:access.matchedTransactionId};
     },
-    seed:seedYogaCourse,
+    seed:original=>seedYogaCourse(original,env),
   });
 }
 export async function handleYogaGuruRoutes(request,env={}){

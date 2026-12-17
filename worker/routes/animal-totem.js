@@ -28,6 +28,10 @@ import { resolveForbiddenPatterns } from "../lib/llm-leak-guard.js";
 import { getAmbientAiLocale } from "../lib/ai-locale-context.js";
 import { cmsPromptText } from "../lib/cms-prompts.js";
 import { runPaidNarrativeDelivery } from "../lib/paid-narrative-delivery.js";
+import { appendAnswerVoice } from "../lib/consultation-answer-contract.js";
+import { recognitionVoice } from "../lib/recognition-first.js";
+import { totemOpeningToShow, totemRecognitionPrompt, totemTraitPack } from "../lib/animal-totem-traits.js";
+import { TRAIT_FIRST_META_V2 } from "../lib/trait-profile/index.js";
 
 /* ────────────────────────────── 상수 ────────────────────────────── */
 
@@ -671,7 +675,7 @@ export function animalTotemNarrativeAdapter(env) {
     },
     render: state => ({ mode: state.input.mode, cards: state.input.cards, question: state.input.question,
       requestId: state.input.requestId, source: state.parts.narrative ? "llm" : "pending",
-      narrative: state.parts.narrative ? JSON.parse(state.parts.narrative) : null }),
+      narrative: state.parts.narrative ? totemOpeningToShow(JSON.parse(state.parts.narrative), state.traitPack, resolveForbiddenPatterns(KO_FORBIDDEN)) : null }),
   };
 }
 
@@ -699,8 +703,17 @@ async function handleReading(request, env) {
 // input.spec is MODE_SPEC[original.mode], the route's spec for a new record.
 export async function seedAnimalTotemNarrative(env, original) {
   const input = normalizeReadingInput(original);
+  const tasks = [{ id: "narrative", minChars: input.spec.minBodyChars }];
+  // 2026-12-17 2-5b: 새 한국어 상담은 알아봐 주기 먼저(answer-voice-v6). 판은 이 기록에 저장되고, 저장값이 없는 기록은 아래 예전 지시문 그대로다.
+  const voice = recognitionVoice(env, "animal-totem", getAmbientAiLocale() || original.locale || "ko");
+  if (voice) {
+    const traitPack = totemTraitPack(original.birth);
+    return { input, prompt: totemRecognitionPrompt(buildUserPrompt(input), input, traitPack, (slot) => SLOT_MEANING[slot] || slot),
+      systemPrompt: appendAnswerVoice(await resolveSystemPrompt(env), voice, { service: "animal-totem", reading: traitPack ? "natal" : "tarot", question: input.question, owner: "question_answer", locale: "ko" }),
+      tasks, minBodyChars: input.spec.minBodyChars, answerVoice: voice, ...(traitPack ? { traitFirst: TRAIT_FIRST_META_V2, traitPack } : {}) };
+  }
   return { input, prompt: buildUserPrompt(input), systemPrompt: appendLifeEditorial(await resolveSystemPrompt(env), {service:'animal-totem',question:input.question,owner:'question_answer',locale:original.locale}),
-    tasks: [{ id: "narrative", minChars: input.spec.minBodyChars }], minBodyChars: input.spec.minBodyChars };
+    tasks, minBodyChars: input.spec.minBodyChars };
 }
 
 export async function handleAnimalTotemRoutes(request, env) {
