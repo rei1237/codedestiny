@@ -41,7 +41,7 @@ export const ENGINE_ROLLOUT_FLAGS = Object.freeze({
     // 2026-12-17 2-3a: 초융합, 연이·네오 운명 상담, 인연의 서, 네오 작전실, 카르마, 찻집 사주. 새 한국어 상담부터 성향 묶음(worker/lib/consultation-trait-pack.js)을 저장한다.
     'fusion', 'guardian', 'love-codex', 'neo', 'karma', 'tea-house',
     // 2026-12-17 2-3b: 같은 묶음을 쓰는 사주 궁합.
-    'saju-compat-premium',
+    'saju-compat-premium', 'saju-compat',
     // 숙요 상담(worker/lib/sukuyo-reading-traits.js). 아래 월숙표 스위치도 켜져 있어야 성향이 실린다.
     'sukuyo-compatibility-ai', 'tea-house-sukuyo', 'guardian-sukuyo',
   ].join(','),

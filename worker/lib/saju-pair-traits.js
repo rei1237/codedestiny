@@ -21,19 +21,18 @@ export function startSajuPairReading(env, id, { locale = 'ko', self, partner, ch
 }
 export const sajuPairReadingOf = (reading) => (traitPackOf(reading?.traitPacks?.self) ? reading : null);
 
-// 이 상담들의 지시문은 손님을 '본인'이라고 부른다.
-const asOwn = (line) => line.replaceAll('상담자가', '본인이').replaceAll('상담자를', '본인을');
 const THEN = '이어서 상대를 알아본다.';
-const MEET = '- 두 사람을 잇는 순서: 본인을 알아본다 → 상대를 알아본다 → 두 성향이 한자리에서 만날 때 생기는 일을 장면으로 푼다 → 이 관계에서 궁금해하는 것에 답한다. 두 사람의 대표 성향이 같으면 같은 결을 지닌 두 사람이라고 한 번만 말한다. 상대의 속마음은 사실처럼 말하지 않는다.';
-/** 장 하나의 지시문 줄. @param {{level?:0|1|2, then?:string}} [options] then 은 상대 묶음이 없을 때 첫 장이 이어 갈 일. */
-export function sajuPairLines(reading, id, { level = 0, then } = {}) {
+const meet = (me) => `- 두 사람을 잇는 순서: ${me}을 알아본다 → 상대를 알아본다 → 두 성향이 한자리에서 만날 때 생기는 일을 장면으로 푼다 → 이 관계에서 궁금해하는 것에 답한다. 두 사람의 대표 성향이 같으면 같은 결을 지닌 두 사람이라고 한 번만 말한다. 상대의 속마음은 사실처럼 말하지 않는다.`;
+/** 장 하나의 지시문 줄. @param {{level?:0|1|2, then?:string, me?:string}} [options] then 은 상대 묶음이 없을 때 첫 장이 이어 갈 일, me 는 그 상담의 지시문이 손님을 부르는 말('본인'·'당신'). */
+export function sajuPairLines(reading, id, { level = 0, then, me = '본인' } = {}) {
+  const asOwn = (line) => line.replaceAll('상담자가', `${me}이`).replaceAll('상담자를', `${me}을`);
   const packs = sajuPairReadingOf(reading)?.traitPacks;
   if (!packs) return [];
   const partner = traitPackOf(packs.partner), other = partner?.rows[id] ? traitPackLines(partner, id, { level, whose: '상대' }).map(asOwn) : [];
   if (!partner) return traitPackLines(packs.self, id, { level, then });
-  const own = packs.self.rows[id] || !other.length ? traitPackLines(packs.self, id, { level, whose: '본인', then: THEN }) : [];
+  const own = packs.self.rows[id] || !other.length ? traitPackLines(packs.self, id, { level, whose: me, then: THEN }) : [];
   // 쓰는 법은 두 사람에게 같은 말이라 한 번만 싣는다.
-  return [...own, ...(own.some((line) => line.startsWith('- 쓰는 법:')) ? other.filter((line) => !line.startsWith('- 쓰는 법:')) : other), ...(id === packs.self.opening ? [MEET] : [])];
+  return [...own, ...(own.some((line) => line.startsWith('- 쓰는 법:')) ? other.filter((line) => !line.startsWith('- 쓰는 법:')) : other), ...(id === packs.self.opening ? [meet(me)] : [])];
 }
 /** 다 쓴 장에 빠진 성향을 채울 문단. 본인, 상대 순서다. 이미 있으면 빈 배열이고, 이 값으로 장을 거부하지 않는다. */
 export function missingSajuPairTraits(reading, id, text, spoken = '') {

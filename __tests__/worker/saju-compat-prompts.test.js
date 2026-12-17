@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import { createHash } from 'node:crypto';
 import { requestBody, samplePairs } from '../fixtures/saju-compat-llm-fixture.mjs';
 import { buildSajuCompatFactsBlock, buildSajuCompatPrompt } from '../../worker/lib/saju-compat-prompts.js';
 
@@ -33,4 +34,28 @@ test('ELEMENT_KE·생(生) 근거와 상극 보강 지침도 가장 많은 오�
   const prompt = buildSajuCompatPrompt('practice', ke);
   expect(prompt).toMatch(/"ke": "약 200자: [^"]*가장 많은 오행/u);
   expect(prompt).not.toMatch(/일간 오행 상극/u);
+});
+
+// 2026-12-17 2-3b: 새 한국어 납품은 두 사람의 타고난 성향을 저장하고 총평을 그 성향으로 연다.
+test('성향 묶음이 없는 납품은 지시문이 예전과 글자까지 같고, 있는 납품은 두 사람을 먼저 알아본다', async () => {
+  const { seedSajuCompat } = await import('../../worker/routes/saju-compat-basic.js');
+  const { buildSajuCompatSystemPrompt } = await import('../../worker/lib/saju-compat-prompts.js');
+  const { appendAnswerVoice } = await import('../../worker/lib/consultation-answer-contract.js');
+  const env = { SAJU_GYEOKGUK_AUTHORITY_V2: 'true', CONSULTATION_ANSWER_VOICE_V1: 'true' };
+  const body = requestBody('庚午 辛巳 庚辰 辛巳', '戊辰 壬戌 壬戌 庚戌');
+  const old = seedSajuCompat(env, body);
+  expect(old).not.toHaveProperty('traitReading');
+  const texts = (seed, input) => [appendAnswerVoice(buildSajuCompatSystemPrompt(input), seed.answerVoice, { master: 'yeoni', locale: 'ko' }), ...seed.tasks.map((task) => buildSajuCompatPrompt(task.id, input, {}))];
+  // 2-3b 이전 소스(577aea8201)로 잰 값.
+  expect(createHash('sha256').update(texts(old, old.input).join('\u0000')).digest('hex')).toBe('ee4756542ec2367d81a1e58cebc2c69f8b8d75fb9b8aae064739f9798e66ca83');
+
+  const fresh = seedSajuCompat({ ...env, TRAIT_PROFILE_V2: 'saju-compat' }, body);
+  expect(fresh.input).toEqual(old.input);
+  expect(fresh.answerVoice).toBe('answer-voice-v6');
+  const [system, core, reasons, practice] = texts(fresh, { ...fresh.input, traitReading: fresh.traitReading, approvedSaju: fresh.traitReading.approvedSaju });
+  expect(core).toMatch(/\[타고난 성향 근거: 당신\]\n- 대표 성향: 초여름 불 앞에 놓인 쇠[\s\S]*\[타고난 성향 근거: 상대\]\n- 대표 성향: 메마른 언덕에 막힌 늦가을 물/u);
+  expect(practice).toMatch(/\[타고난 성향 근거: 당신\][\s\S]*\[타고난 성향 근거: 상대\]/u);
+  expect(reasons).toMatch(/이미 말한 성향: 초여름 불 앞에 놓인 쇠/u);
+  expect(core).not.toMatch(/성향 해석 근거|용신 후보|추가 판정|판정 보류|상담자/u);
+  expect(system).not.toMatch(/근거를 먼저 말하고 위로는 그다음에|보류·미평가/u);
 });
