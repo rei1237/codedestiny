@@ -134,7 +134,7 @@ async function chapterRun(row){
   const checkpoint=row.generationCheckpoint;
   const ask=checkpoint?{analysis:await m.analyzeAsk(snapshot.analysis.consultation,async()=>{throw new Error('mock: rules only');}),evidence:checkpoint.evidence}:undefined;
   for(const [ordinal,chapter] of snapshot.manifest.entries()){
-    const input={locale:m.readingLocale(snapshot.locale),chapter,analysis:m.snapshotAnalysis(snapshot),previous:[...previous],repair:undefined,ask:ordinal===0?ask:undefined};
+    const input={locale:m.readingLocale(snapshot.locale),chapter,analysis:m.snapshotAnalysis(snapshot),previous:[...previous],repair:undefined,ask:ordinal===0?ask:undefined,...(snapshot.analysis.traitReading?{answerVoice:snapshot.answerVoice}:{})};
     let body;
     try{body=await mockBody(input);}catch(error){body=undefined;validated.push(`mock ${errorCode(error)}`);}
     const capture={async generate(request){requests.push(sha(request));return {provider:'mock',model:'mock',result:body};}};
@@ -148,7 +148,7 @@ async function chapterRun(row){
   }
   return {requests,validated};
 }
-async function prepared(productId,kindId,extra={}){
+async function prepared(productId,kindId,extra={},flags=env){
   globalThis.__invariance.rows=new Map();
   const restore=fixedWorld();
   try{
@@ -156,7 +156,7 @@ async function prepared(productId,kindId,extra={}){
     const kind=kindId&&m.consultationKinds[m.consultationDomain(m.products.find(p=>p.id===productId))].find(k=>k.id===kindId);
     if(kind?.partner)body.partnerProfileId='partner';
     if(productId.startsWith('tarot_')&&kindId==='compatibility')body.participants={self:'Alex',partner:'Sam'};
-    const row=await m.prepareFortune(env,'owner',body);
+    const row=await m.prepareFortune(flags,'owner',body);
     const {snapshot}=row,{contexts,consultation,...analysis}=snapshot.analysis;
     // Delivery metadata is deliberately new; retain the historical calculation,
     // identity and manifest hashes and pin that metadata independently.
@@ -463,6 +463,27 @@ test('new concise preparations preserve calculation and identity contracts acros
   for(const key of Object.keys(EXPECTED))assert.equal(actual[key],EXPECTED[key],`${key}: id prepare requests validated manifests changed; refresh only for an intended change with YEONGNYANGI_INVARIANCE_PRINT=1`);
 });
 
+// 2026-12-17 2-2 타고난 성향 먼저: a new order with TRAIT_PROFILE_V2 on pins traitReading, so it gets its own rows below. The table above runs
+// without the switch and did not move: a started or stored order, and a product taken out of the switch, keeps its earlier prompt exactly.
+const EXPECTED_TRAITS = {
+ "saju_mackerel:ask": "1284fddae164 0bf4ebf7d71b f3205684985e 0b342746e488 -",
+ "ziwei_salmon:personal": "0b7feeb06fb7 6dd453577ee6 cd28ee72ea50 608080afbb1d -",
+ "vedic_flounder:personal": "e3fed513a49f 914dfddafb9c 490fb1760ad9 a297a10c3154 -",
+ "astrology_tuna:personal": "12b4149e79e3 fdac40691e49 9ddb0d7acc54 d8edcb56866d -",
+ "sukuyo_mackerel:ask": "d565cc5384bc a3461bf0e0ba c7c9098b8e15 353fb8ddfbba -",
+ "fusion_saju_ziwei:ask": "f3f3931e2b47 b7e0bdf690ae 5d7660fd85fc b735c96c065e -",
+ "fusion_all:legacy": "dce6cef7628a aaf69e9006ae f40262e32be7 edc080e3f9a1 -"
+};
+test('orders with the pinned trait profile have their own rows', async () => {
+  const flags={...env,CONSULTATION_ANSWER_VOICE_V1:'true',TRAIT_PROFILE_V2:'true',YEONGNYANGI_NATAL_PROFILE_V1:'true'},actual={};
+  for(const key of ['saju_mackerel:ask','ziwei_salmon:personal','vedic_flounder:personal','astrology_tuna:personal','sukuyo_mackerel:ask','fusion_saju_ziwei:ask','fusion_all:legacy']){
+    const [productId,kindId]=key.split(':');
+    actual[key]=row(await prepared(productId,kindId==='legacy'?undefined:kindId,{},flags),'-');
+  }
+  if(process.env.YEONGNYANGI_INVARIANCE_PRINT==='1'){console.log(JSON.stringify(actual,null,1));return;}
+  assert.deepEqual(actual,EXPECTED_TRAITS);
+});
+
 test('an unversioned client retains the original paid outline and delivery contract', async () => {
   globalThis.__invariance.rows = new Map();
   const restore = fixedWorld();
@@ -550,14 +571,15 @@ const purchases = [
   ...questionReportTiers.map(([productId,limit]) => ({productId,limit,questionFirst:false})),
   ...questionReportTiers.filter(([productId]) => productId.startsWith('saju_'))
     .map(([productId,limit]) => ({productId,limit,questionFirst:true})),
+  {productId:'saju_salmon',limit:1,questionFirst:false,traits:true},{productId:'fusion_saju_ziwei',limit:5,questionFirst:false,traits:true},
 ];
-for (const {productId,limit,questionFirst} of purchases) {
-  test(`a completed ${productId} ${questionFirst ? 'question-first' : 'catalog'} report answers its purchased followups exactly once`, async () => {
+for (const {productId,limit,questionFirst,traits} of purchases) {
+  test(`a completed ${productId} ${questionFirst ? 'question-first' : 'catalog'} ${traits ? 'trait ' : ''}report answers its purchased followups exactly once`, async () => {
     globalThis.__invariance.rows = new Map();
     let calls = 0;
     const restore = fixedWorld();
     try {
-      const row = await m.prepareFortune(env,'owner',{
+      const row = await m.prepareFortune(traits ? {...env,CONSULTATION_ANSWER_VOICE_V1:'true',TRAIT_PROFILE_V2:'true'} : env,'owner',{
         productId,profileId:'self',timezone:'Asia/Seoul',consultationKind:'personal',
         question:'일에서 맡은 역할을 어떻게 조율할까요?',
         ...(questionFirst ? {questionDecision:{version:'question-consultation-20261007',category:'other',target:'self',
@@ -578,6 +600,8 @@ for (const {productId,limit,questionFirst} of purchases) {
       globalThis.__invariance.followup = packet => {
         calls++;
         assert.ok(packet.evidence.length);
+        // The follow-up reads the same stored trait lines as the report, and none for an order without them.
+        assert.equal(JSON.stringify(packet).includes(JSON.stringify(snapshot.analysis.traitReading?.head?.[0]||'innateTraits')),Boolean(traits));
         return {ok:true,finishReason:'STOP',text:JSON.stringify({kind:'answer',answered:true,
           text:'먼저 맡을 일을 한 가지 고르고, 함께 일할 사람에게 마감 전에 필요한 도움을 알려 보세요. '.repeat(80).slice(0,snapshot.questionContract.readingBudget.followup[1]),
           reason:'저장된 근거를 보면 역할을 정할 때 내가 조절할 수 있는 범위를 확인하는 편이 좋아요.',

@@ -1,6 +1,7 @@
 import {counselSentences,helpKind,isActionSentence} from '../../../lib/consultation/weakness-help.mjs';
 import type {ChapterBody,ChapterSpec} from './book-contracts';
 import {supplementCounselHelp} from './counsel-help';
+import {supplementTraitReading,traitReadingOf} from './trait-reading';
 import {bodyCharacterCount} from './reading-quality';
 import {RESTATE_DICE_PREVIOUS,pruneRestatements} from './reading-restatement';
 import {NORM,dice,gramsOf} from './reading-v7-quality';
@@ -98,7 +99,8 @@ function dropSpokenRepeats(body:ChapterBody,previous:readonly Partial<ChapterBod
 // Against the last eight chapters a restated sentence starts at .53~.60 (2.1f live books); independent ones stay under .5.
 const RESTATED=.6,WINDOW=8;
 export function finishCounselChapter(value:ChapterBody,input:FinishInput,repeatedSummary:(a:string,b:string)=>boolean):ChapterBody{
- if(!input.chapter.depthVersion||(input.locale||'ko')!=='ko')return value;
+ if((input.locale||'ko')!=='ko')return value;
+ if(!input.chapter.depthVersion)return withTraits(value,input);
  let body=value;
  const asOf=input.analysis?.consultation?.asOf,log:Record<string,unknown>={};
  // A copied sentence always goes; a restated one goes while the chapter keeps four fifths of what the model wrote.
@@ -112,7 +114,14 @@ export function finishCounselChapter(value:ChapterBody,input:FinishInput,repeate
  const points=freshHighlights(body,input.previous);body=points.body;if(points.removed)log.highlights=points.removed;
  const halves=alignChapterHalfYears(body,asOf);body=halves.body;if(halves.count)log.halfYears=halves.count;
  const timing=supplementTimingVoice(body,input);body=timing.body;if(timing.added.length)log.timing=timing.added;
- const help=supplementCounselHelp(body,input);body=help.body;if(help.added.lead||help.added.sentence)log.help=help.added;
+ // An order with a pinned trait profile gets its own help sentence (trait-reading.ts) instead of the shared lead-ins.
+ if(!traitReadingOf(input.analysis)){const help=supplementCounselHelp(body,input);body=help.body;if(help.added.lead||help.added.sentence)log.help=help.added;}
  if(Object.keys(log).length)console.log('[yeongnyangi-counsel-finish]',JSON.stringify({chapter:input.chapter.ordinal,...log}));
- return body;
+ return withTraits(body,input);
+}
+/** Last of all: what the model left out of the pinned trait profile. Nothing happens for any other order. */
+function withTraits(body:ChapterBody,input:FinishInput):ChapterBody{
+ const traits=supplementTraitReading(body,input);
+ if(traits.added.length)console.log('[yeongnyangi-trait-reading]',JSON.stringify({chapter:input.chapter.ordinal,added:traits.added}));
+ return traits.body;
 }

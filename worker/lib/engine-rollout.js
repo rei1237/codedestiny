@@ -28,7 +28,17 @@ export const ENGINE_ROLLOUT_FLAGS = Object.freeze({
   NATAL_TRAIT_FACTS_V1: 'fusion,guardian,love-codex',
   // 성향 프로필 2판(worker/lib/trait-profile/frame.js, 2026-12-17). 값은 상품 id CSV, 'true' 는 전부. 빈 값이면 모두 1판 그대로다.
   // 새 기록을 시작할 때만 읽고 판(v2)을 기록에 고정한다. 비우면 새 기록부터 1판으로 돌아가고 시작한 기록은 2판으로 끝난다.
-  TRAIT_PROFILE_V2: '',
+  // yeongnyangi-*: 영냥이 28종과 무료 운세(worker/yeongnyangi/fortune/trait-reading.ts). 한 상품을 끄려면 그 id 만 지운다.
+  TRAIT_PROFILE_V2: [
+    'yeongnyangi-saju-mackerel', 'yeongnyangi-saju-salmon', 'yeongnyangi-saju-flounder', 'yeongnyangi-saju-tuna',
+    'yeongnyangi-ziwei-mackerel', 'yeongnyangi-ziwei-salmon', 'yeongnyangi-ziwei-flounder', 'yeongnyangi-ziwei-tuna',
+    'yeongnyangi-sukuyo-mackerel', 'yeongnyangi-sukuyo-salmon', 'yeongnyangi-sukuyo-flounder', 'yeongnyangi-sukuyo-tuna',
+    'yeongnyangi-vedic-mackerel', 'yeongnyangi-vedic-salmon', 'yeongnyangi-vedic-flounder', 'yeongnyangi-vedic-tuna',
+    'yeongnyangi-astrology-mackerel', 'yeongnyangi-astrology-salmon', 'yeongnyangi-astrology-flounder', 'yeongnyangi-astrology-tuna',
+    'yeongnyangi-tarot-mackerel', 'yeongnyangi-tarot-salmon', 'yeongnyangi-tarot-flounder', 'yeongnyangi-tarot-tuna',
+    'yeongnyangi-fusion-saju-ziwei', 'yeongnyangi-fusion-sukuyo-vedic', 'yeongnyangi-fusion-astrology-tarot', 'yeongnyangi-fusion-all',
+    'yeongnyangi-free',
+  ].join(','),
   // 본명숙을 음력 월숙표로 세는 상품 id CSV(worker/lib/natal-mansion.js, 2026-12-17 사용자 승인). 'true' 는 전부. 빈 값이면 모두 지금 방식 그대로다.
   // 🔴 상품끼리 다른 숙이 나오지 않게 2-4 에서 숙요를 쓰는 모든 상품을 한꺼번에 켠다. 새 기록에만 고정되고 이미 산 결과는 바뀌지 않는다.
   NATAL_MANSION_LUNAR_TABLE_V1: '',

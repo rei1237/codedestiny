@@ -38,7 +38,7 @@ test('saju natal profile leads with the person, keeps one voice and never names 
 });
 test('actual free natal branch has no today-moon calculation and reuses paid natal profile',async()=>{
  const source=fs.readFileSync('worker/yeongnyangi/fortune/free/readings.ts','utf8');const ast=ts.createSourceFile('readings.ts',source,ts.ScriptTarget.Latest,true);const fn=ast.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name?.text==='calculateFree');
- const sandbox=vm.createContext({...api,domains:{vedic:api.vedic,sukuyo:api.sukuyo},freeCategories:[{id:'vedic',label:'베다점'},{id:'sukuyo',label:'숙요점'}],FortuneError:Error,buildDomainPrompt:(d,i,c)=>JSON.stringify(api[d].buildPrompt(i,c,'mackerel')),withContinuation:x=>x});vm.runInContext(ts.transpile(fn.getText(ast).replace('export ','')),sandbox);
+ const sandbox=vm.createContext({...api,freeTraitsOn:()=>false,domains:{vedic:api.vedic,sukuyo:api.sukuyo},freeCategories:[{id:'vedic',label:'베다점'},{id:'sukuyo',label:'숙요점'}],FortuneError:Error,buildDomainPrompt:(d,i,c)=>JSON.stringify(api[d].buildPrompt(i,c,'mackerel')),withContinuation:x=>x});vm.runInContext(ts.transpile(fn.getText(ast).replace('export ','')),sandbox);
  for(const d of ['vedic','sukuyo']){const a=await sandbox.calculateFree(d,input,{},'2026-11-02',options.runtimeEnv);const b=await sandbox.calculateFree(d,input,{},'2030-05-01',options.runtimeEnv);assert.deepEqual(clone(a.paragraphs),clone(b.paragraphs));assert.deepEqual(clone(a.natalProfile),clone(b.natalProfile));assert.ok(!a.basis.some(x=>/오늘/.test(x.label)));assert.ok(a.prompt.includes(a.natalProfile.sourceDigest))}
 });
 

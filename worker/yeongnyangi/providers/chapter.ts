@@ -21,7 +21,7 @@ import {readingLocale,readingLanguageInstruction,readingOutputContext,validateRe
 import {spiritEvidence,spiritRules,validateSpiritChapter} from '../fortune/spirit';
 import {readsRequestedPeriod} from '../fortune/consultation-budget';
 import {systemNames} from '../payments/catalog';
-import {estimateRequestTokens,fitChapterFacts} from './input-budget';
+import {CHAPTER_INPUT_TOKEN_TARGET,estimateRequestTokens,fitChapterFacts} from './input-budget';
 import {LIFE_ACCURACY_VERSION} from '../fortune/life-consultation-contract';
 import {lifeAccuracyEvidence} from '../fortune/life-accuracy';
 import {correctLifeAccuracyChapter} from '../../lib/fusion-council-quality.js';
@@ -52,13 +52,13 @@ import {
   DomainContext,
 } from "../fortune/shared/contracts";
 import { explanationFacts } from "../fortune/shared/privacy";
-import { persona as yeongnyangiPersona, honorificPersona as yeongnyangiHonorific } from "../prompts/persona/yeongnyangi";
+import { persona as yeongnyangiPersona, honorificPersona as yeongnyangiHonorific, recognitionPersona } from "../prompts/persona/yeongnyangi";
 import { persona as yeoniPersona } from "../prompts/persona/yeoni";
 import { persona as neoPersona } from "../prompts/persona/neo";
 import { fortuneMaster } from "../prompts/system/fortune-master";
 import { domainRules } from "../prompts/domain/rules";
-import {buildRecognition, RECOGNITION_VERSION} from '../prompts/domain/recognition';
-import {readerEvidence,readerCounsel,READER_COUNSEL_VERSION} from '../prompts/domain/reader-counsel';
+import {buildRecognition, strengthAdvice, RECOGNITION_VERSION} from '../prompts/domain/recognition';
+import {readerEvidence,readerCounsel,readerCounselVersion} from '../prompts/domain/reader-counsel';
 import {buildConsultationQuality} from '../prompts/domain/consultation-quality';
 import { taskRules } from "../prompts/task/rules";
 import {tokensRequiredForChars} from '../../lib/llm-budget.js';
@@ -73,6 +73,7 @@ import {correctZiweiClaims} from '../fortune/ziwei/claims';
 import {ASTROLOGY_ASPECT_CONTRACT,aspectPromptRows,correctAstrologyClaims,correctOpenPeriods} from '../fortune/astrology/claims';
 import {correctLatinTerms} from '../fortune/latin-terms';
 import {finishCounselChapter} from '../fortune/counsel-finish';
+import {TRAIT_ANSWER_VOICE,TRAIT_RECOGNITION_VERSION,traitPrompt,traitReadingOf,traitRecognition} from '../fortune/trait-reading';
 import {READING_DEPTH_VERSION,depthLengthContract,depthMinParagraphs,depthOutputTokens,readingDepthPrompt,withParagraphFloor} from '../fortune/reading-depth';
 import {timingFacts,timingVoicePrompt} from '../fortune/timing-voice';
 import {registerOf} from '../fortune/speech-register';
@@ -102,6 +103,7 @@ export type ChatPersona = "yeoni" | "neo";
 export type VoiceStyle = "banmal" | "honorific";
 /** The speaking voice only. Facts, manifest, schema and validators never depend on it. */
 export function personaPrompt(id?: ChatPersona, voiceStyle?: VoiceStyle, answerVoice?: string | null): string {
+  if (!id && answerVoice === TRAIT_ANSWER_VOICE) return recognitionPersona(voiceStyle === 'honorific');
   if (!id && isChartReadingVoice(answerVoice)) return caringPersona(voiceStyle === 'honorific');
   return id === "yeoni" ? yeoniPersona : id === "neo" ? neoPersona : voiceStyle === "honorific" ? yeongnyangiHonorific : yeongnyangiPersona;
 }
@@ -202,9 +204,11 @@ export function correctQuestionTiming(body:ChapterBody,input:ChapterRequest):Cha
   if(!input.chapter.questionPolicy||!input.analysis.consultation?.questionDecision)return body;
   const evidence=Object.values(input.analysis.contexts).flatMap(c=>selectChapterFacts(c,input.chapter,input.analysis.topicId,input.answerVoice));
   const polite=input.voiceStyle==='honorific'||Boolean(input.persona);
-  const corrected=correctTimingEvidence(body,input.analysis.consultation,evidence,input.locale||'ko',polite);
+  // An order with a pinned trait profile says what to do instead of explaining the limits of the calculation (no disclaimers in results).
+  const traits=Boolean(traitReadingOf(input.analysis));
+  const corrected=correctTimingEvidence(body,input.analysis.consultation,evidence,input.locale||'ko',polite,traits?(polite?'날짜보다 순서를 먼저 보세요. 준비된 것부터 하나씩 움직이면 돼요.':'날짜보다 순서를 먼저 봐. 준비된 것부터 하나씩 움직이면 돼.'):'');
   if((input.locale||'ko')!=='ko'||!natalOnlyTiming(evidence))return corrected;
-  const limit=polite?'이 장은 출생 차트의 반복 패턴을 올해 점검할 관점으로 정리한 내용이에요. 트랜짓 등 시기 계산이 없어 올해나 내년의 사건·변화를 예측하는 근거로 사용할 수 없어요.':'이 장은 출생 차트의 반복 패턴을 올해 점검할 관점으로 정리한 내용이야. 트랜짓 등 시기 계산이 없어 올해나 내년의 사건·변화를 예측하는 근거로 사용할 수 없어.';
+  const limit=traits?(polite?'이 장에는 타고난 흐름에서 올해 먼저 챙길 것을 골라 담았어요.':'이 장에는 타고난 흐름에서 올해 먼저 챙길 것을 골라 담았어.'):polite?'이 장은 출생 차트의 반복 패턴을 올해 점검할 관점으로 정리한 내용이에요. 트랜짓 등 시기 계산이 없어 올해나 내년의 사건·변화를 예측하는 근거로 사용할 수 없어요.':'이 장은 출생 차트의 반복 패턴을 올해 점검할 관점으로 정리한 내용이야. 트랜짓 등 시기 계산이 없어 올해나 내년의 사건·변화를 예측하는 근거로 사용할 수 없어.';
   return {...corrected,...(corrected.blocks?{blocks:corrected.blocks.map(block=>block.id==='bonus-year-flow'&&!block.paragraphs.includes(limit)?{...block,paragraphs:[limit,...block.paragraphs]}:block)}:{})};
 }
 // The fallback delivers a chapter the evidence check rejected (delivery.ts). A chapter system that another block already
@@ -684,7 +688,10 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
     const sky=input.analysis.consultation?.questionSky;
     const skyTwoStage=Boolean(sky&&input.chapter.version===QUESTION_SKY_TWO_STAGE_VERSION);
     const spirit=input.analysis.consultation?.spirit;
-    const facts = spirit ? spiritEvidence(input.analysis.contexts.saju!) : explanationFacts(combined) as DomainContext;
+    // 2026-12-17: an order that pinned its trait profile (fortune/trait-reading.ts) reads temperament from there, not from natalProfile.
+    const traits=sky||spirit?undefined:traitReadingOf(input.analysis);
+    const natal=traits?combined.facts.filter(f=>f.label!=='natalProfile'):[];
+    const facts = spirit ? spiritEvidence(input.analysis.contexts.saju!) : explanationFacts(natal.length?{...combined,facts:natal}:combined) as DomainContext;
     const assignedQuestions=input.analysis.consultation?.questions.filter(q=>q.chapterId===input.chapter.id) || [];
     const consultationEvidence=input.ask&&input.analysis.consultation
       ? buildAskFirstChapterPrompt(input.analysis.consultation,input.ask.analysis,input.ask.evidence) : undefined;
@@ -721,7 +728,7 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
       throw new FortuneError("CHAPTER_CONTEXT_TOO_LARGE", 503);
     const languageContract=readingLanguageInstruction(locale,Boolean(sky||spirit));
     const symbolicReading=Boolean(sky||spirit)||locale!=='ko';
-    const timingVoice=symbolicReading?undefined:timingVoicePrompt(input),readingDepth=symbolicReading?undefined:readingDepthPrompt(input,{cardsOnly:contexts.every(c=>c.domain==='tarot')});
+    const timingVoice=symbolicReading?undefined:timingVoicePrompt(input),readingDepth=symbolicReading?undefined:readingDepthPrompt(input,{cardsOnly:contexts.every(c=>c.domain==='tarot'),traits:Boolean(traits)});
     const length=readingDepth?depthLengthContract(input.chapter,questionTierLengthContract(input.chapter)):{...questionTierLengthContract(input.chapter),target:undefined};
     const persona=personaPrompt(input.persona,input.voiceStyle,input.answerVoice);
     // Placed after the persona; the register stays with the persona and voiceStyle.
@@ -735,6 +742,8 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
         input.chapter.editorialShape==='sections'?'questionAnswers는 짧은 핵심 답이다. 이 한 장의 nature 소절에서 성향·현재 태도를, meaning 소절에서 상세한 질문 판단을, 나머지 소절에서 각 생활 영역을 다룬다. 다른 장은 없다.':input.chapter.key==='life-nature'?'questionAnswers에는 핵심 답을 간결하게 쓰고 본문은 성향·현재 태도부터 설명한다. 같은 질문의 상세 판단은 답변 장에 맡긴다.':'이번 장의 focus를 첫 문단부터 다룬다. 앞 장의 요약·질문 답·기질 설명으로 시작하지 않는다.']:[])].filter(Boolean).join('\n');
     // combined는 fact만 합치므로 승인 판정 규칙은 원래 context에서 읽는다.
     const approvedSajuRules=contexts.flatMap(c=>c.approvedSajuRules||[]);
+    const pair=Boolean(traits&&(input.analysis.readingMode==='compatibility'||input.analysis.consultation?.relationship));
+    let traitLevel:0|1|2=0;
     const buildRequest=(facts:DomainContext)=>({
       deliveryContract:input.deliveryContract,
       locale,
@@ -754,7 +763,8 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
           detail:'첫 답변은 결론을 먼저 쓰고 배정된 상세 근거는 이번 장의 본문에만 풀어 쓴다. 다른 장의 내용을 반복하지 않는다.'}}:{}),
         assignedQuestions,
         ...(monthlyEvidence?{monthlyEvidence,monthlyEvidenceContract:ASK_MONTHLY_GUIDE}:{}),
-        ...(!sky&&!spirit?{recognition:buildRecognition(facts.facts,Object.keys(input.analysis.contexts),input.chapter.ordinal===0?'opening':'detail')}:{}),
+        ...(traits?{recognition:{...traitRecognition(traits,input.chapter.ordinal===0?"opening":"detail"),...(strengthAdvice(facts.facts).length?{actionAdvice:strengthAdvice(facts.facts)}:{})},innateTraits:traitPrompt(traits,input.chapter,{level:traitLevel,asked:questionCount>0,pair})}
+          :!sky&&!spirit?{recognition:buildRecognition(facts.facts,Object.keys(input.analysis.contexts),input.chapter.ordinal===0?'opening':'detail')}:{}),
         consultationQuality:buildConsultationQuality(Object.values(input.analysis.contexts),facts,Boolean(sky||spirit)),
         ...(askPrompt?{
           askFirstChapter:askPromptView(readerEvidence(askPrompt),readerEvidence(facts).facts),
@@ -845,7 +855,7 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
         ...(v7Parts?v7Parts.domainRules:{}),
         ...(isConciseReading(input.chapter)?conciseReadingPrompt(input.chapter,{domains:contexts.map(c=>c.domain),plainLanguageOnly:Boolean(sky||spirit),questionCount}):{}),
         ...(nativeSymbolic?{blockContract:nativeSymbolic.blockContract,sectionContract:input.chapter.sections||nativeSymbolic.sections}:{}),
-        readerCounsel:readerCounsel(input.chapter.ordinal===0,Boolean(sky)||Object.keys(input.analysis.contexts).every(domain=>domain==='tarot')),
+        readerCounsel:readerCounsel(input.chapter.ordinal===0,Boolean(sky)||Object.keys(input.analysis.contexts).every(domain=>domain==='tarot'),Boolean(traits)),
         // Fusion accuracy layer (new fusion orders only): the engine's own timing rows for this chapter's systems, last so the cached prefix is unchanged.
         ...(input.chapter.accuracyVersion&&input.chapter.crossFactSelectors?.length?{lifeAccuracy:lifeAccuracyEvidence(input.chapter,input.analysis.contexts,input.analysis.consultation?.asOf||input.analysis.asOf)}:{}),
         // Accuracy-layer chapters only, after lifeAccuracy: one evidence ID per system and an 80% length floor.
@@ -871,12 +881,16 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
       }}},blockAnchors),readingDepth?depthMinParagraphs(input.chapter,questionCount):1),
       sectionTitles: [input.chapter.title],
       outputBudgetVersion:input.chapter.outputBudgetVersion,
-      promptVersion: (v7Parts?v7Parts.promptVersion:askPrompt?'ask-chapter-v1':input.chapter.version===READING_V6_VERSION?"chapter-v6":hasReadingSections(input.chapter.version)?"chapter-v5":isStructuredReading(input.chapter.version)?PROMPT_VERSION:input.chapter.systems?"chapter-v3":"chapter-v2")+(!sky&&!spirit?`-${RECOGNITION_VERSION}`:"")+`-${READER_COUNSEL_VERSION}`+(purposeCounsel?`-${COUNSEL_VERSION}`:"")+(isConciseReading(input.chapter)?"-concise-20260930":"")+(hasPrevention(input.chapter)?`-${PREVENTION_VERSION}`:"")+(input.chapter.accuracyVersion?`-${LIFE_ACCURACY_VERSION}`:"")+(readingDepth?`-${READING_DEPTH_VERSION}`:""),
+      promptVersion: (v7Parts?v7Parts.promptVersion:askPrompt?'ask-chapter-v1':input.chapter.version===READING_V6_VERSION?"chapter-v6":hasReadingSections(input.chapter.version)?"chapter-v5":isStructuredReading(input.chapter.version)?PROMPT_VERSION:input.chapter.systems?"chapter-v3":"chapter-v2")+(!sky&&!spirit?`-${traits?TRAIT_RECOGNITION_VERSION:RECOGNITION_VERSION}`:"")+`-${readerCounselVersion(Boolean(traits))}`+(purposeCounsel?`-${COUNSEL_VERSION}`:"")+(isConciseReading(input.chapter)?"-concise-20260930":"")+(hasPrevention(input.chapter)?`-${PREVENTION_VERSION}`:"")+(input.chapter.accuracyVersion?`-${LIFE_ACCURACY_VERSION}`:"")+(readingDepth?`-${READING_DEPTH_VERSION}`:""),
       // Books keep their purchase-time manifest; a later cap increase must still reach retries of those chapters.
       ...(spirit||sky?{maxProviderAttempts:1}:{}),
       maxOutputTokens:truncatedRetry(isConciseReading(input.chapter)||hasReadingSections(input.chapter.version)?v5Tokens:questionCount?Math.min(16384,Math.max(baseTokens || 8192,tokensRequiredForChars((input.chapter.targetChars?.[1] || 2000)+questionCount*answerChars))):baseTokens),
     });
-    const {request}=fitChapterFacts(facts,buildRequest);
+    // Near the input target the trait lines give way first: the short copy, then — only if the fact ladder was not enough — the name alone.
+    if(traits&&estimateRequestTokens(buildRequest(facts))>CHAPTER_INPUT_TOKEN_TARGET)traitLevel=1;
+    let fitted=fitChapterFacts(facts,buildRequest);
+    if(traits&&fitted.estimatedTokens>CHAPTER_INPUT_TOKEN_TARGET){traitLevel=2;fitted=fitChapterFacts(facts,buildRequest);}
+    const {request}=fitted;
     if(input.continuation){
       const next=lifeContinuationRequest(request,input.continuation);
       // The cost ceiling assumes this input bound; a larger prompt skips the call (service keeps the chapter).
