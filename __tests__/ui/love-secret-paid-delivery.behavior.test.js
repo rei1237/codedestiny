@@ -108,7 +108,7 @@ function fixture(accessType = 'pass') {
   load(ctx, 'worker/lib/representative-consumer-facts.js', ['pinRepresentativeFacts', 'readRepresentativeFacts']);
   load(ctx, 'worker/lib/result-storage.js', ['resultStorageUnavailable', 'resultStorageFailurePayload']);
   load(ctx, 'worker/lib/late-usage-settlement.js', ['lateUsageSettlementFailure', 'usageSettlementSetFields', 'lateAccessDenialSettlement']);
-  load(ctx, 'worker/routes/love-secret-ai.js', ['handleStart', 'saveLoveSecretCheckpoint', 'confirmLoveSecretDelivery', 'isStuckDeliveryComplete', 'settleStuckDelivery',
+  load(ctx, 'worker/routes/love-secret-ai.js', ['handleStart', 'loveSecretTraitPin', 'saveLoveSecretCheckpoint', 'confirmLoveSecretDelivery', 'isStuckDeliveryComplete', 'settleStuckDelivery',
     'loveSecretRetryMeta', 'loveSecretRetryPayload', 'loveSecretRetryReset', 'storedLoveSecretRefundAccess', 'settleLoveSecretRetryRefund',
     'settleDueLoveSecretRetryRefunds', 'handleRetry', 'handleRefundRequest']);
   const post = (body = {}, env = {}) => ctx.handleStart(new Request('https://mock.test/api/love-secret-ai/generate', {
