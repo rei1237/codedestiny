@@ -322,3 +322,54 @@ describe('settleStuckDelivery', () => {
     expect(refunds).toBe(0);
   });
 });
+
+// 2026-12-17 2-3b: 새 상담은 시작할 때 성향 묶음과 answer-voice-v6 를 저장하고, 묶음이 없는 기록은 예전 지시문을 글자 그대로 쓴다.
+const traitEnv={TRAIT_PROFILE_V2:'relationship-boundary-test'};
+const postTraits=(value,env=traitEnv)=>route(new Request('https://mock.test/api/relationship-boundary-test/generate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(value)}),env);
+const selfInfo={gender:'male',birthDate:'1988-11-03',birthTime:'21:00',calendarType:'solar',birthTimeUnknown:false,isLeapMonth:false};
+test('records without a stored trait reading keep the previous prompts byte for byte',async()=>{
+ const {createHash}=await import('node:crypto');
+ const {__relationshipBoundaryTestTestUtils:u}=await import('../../worker/routes/relationship-boundary-test.js');
+ const chart=day=>({dayMaster:day[0],dayPillar:day,yearPillar:'庚午',monthPillar:'辛巳',hourPillar:'辛巳',majorLuck:{currentCycle:{pillar:'丁丑'}}});
+ const boundary={score:38,grade:'low',scoreFactors:['근거 하나.','근거 둘.'],storyDirection:u.storyDirectionFor(38)};
+ const solo={myChart:chart('庚辰')},pair={...solo,partnerChart:chart('壬戌'),compatibility:{axis:1},relationshipEvidence:{version:'v'}};
+ const prompts=[solo,pair].flatMap(saju=>[u.prompt(saju,boundary,'female'),...[0,1,2,3,4].map(i=>u.buildSectionPrompt(saju,boundary,'female',i))]);
+ expect(createHash('sha256').update(prompts.join('\u0000')).digest('hex')).toBe('87beaefff797cd13576801f3f9315b255d7cd08bd40c01a8c6f5f102cdfea58c');
+ await start();expect(docs[0].llmMeta).not.toHaveProperty('traitReading');
+ expect(provider.mock.calls.map(call=>call[1]).join('')).not.toContain('answer-voice-v6');
+ // 예전 방식으로 시작한 상담은 스위치가 켜진 뒤 이어 써도 예전 지시문을 쓴다.
+ const saved=clone(docs[0].llmMeta.sectionPrompts);provider.mockClear();await postTraits({resumeSessionId:docs[0].id});
+ expect(docs[0].llmMeta.sectionPrompts).toEqual(saved);expect(provider.mock.calls[0][1]).toContain('적용 조건과 출생시각 미상 등 계산 한계를 명시하고');
+ expect(docs[0].llmMeta.delivery.parts['0'].body).toMatch(/^확정 점수/);
+});
+test.each([['target',undefined],['couple',selfInfo]])('a new %s reading opens on innate temperament and fills what the prose left out',async(mode,own)=>{
+ expect((await postTraits({...body,...(own?{selfInfo:own}:{})})).status).toBe(202);
+ const meta=docs[0].llmMeta,packs=meta.traitReading.traitPacks;
+ expect(meta.traitReading).toMatchObject({traitFirst:'v2',answerVoice:'answer-voice-v6'});
+ expect(Object.keys(packs)).toEqual(own?['self','partner']:['partner']);
+ expect(meta.framePrompt).toContain('answer-voice-v6');expect(meta.sectionPrompts[0]).toContain('[타고난 성향 근거');
+ for(const text of [meta.framePrompt,...meta.sectionPrompts]){expect(text).toContain('바람을 피웠다·피운다·피울 것이라는 말');expect(text).not.toContain('출생시각 미상·절입 경계');}
+ if(!own)expect(meta.sectionPrompts[0]).toContain('손님의 성향은 명식이 없으니 지어내지 않습니다');
+ const first=provider.mock.calls.map(call=>call[1]);
+ expect(first[0]).toContain('면책이나 계산 한계를 알리는 문장은 쓰지 말고');expect(first[1]).toContain('성향 문장을 다시 옮기지 않습니다');
+ // 저장한 묶음으로 끝까지 쓴다. 스위치가 꺼져도 바뀌지 않는다.
+ expect((await resume()).status).toBe(202);expect((await resume()).status).toBe(200);
+ const parts=docs[0].llmMeta.delivery.parts;
+ expect(parts['0'].body.indexOf('확정 점수')).toBeGreaterThan(0);
+ for(const id of ['1','3','5','7','9'])expect(parts[id].body).toMatch(/^확정 점수/);
+ const opening=parts['0'].body.split('확정 점수')[0];
+ if(own)expect(opening.indexOf('상대는')).toBeGreaterThan(0);else expect(opening.startsWith('상대는')||opening.startsWith('그 사람')).toBe(true);
+ // 보강할 원고가 있는 장만 채우고, 같은 문장은 두 번 나오지 않는다.
+ const filled=['0','2','4','6','8'].map(id=>parts[id].body.split('확정 점수')[0]).filter(Boolean);
+ expect(filled).toHaveLength(Object.keys(packs.partner.rows).filter(id=>Object.values(packs).some(pack=>pack.rows[id].say)).length);
+ expect(new Set(filled).size).toBe(filled.length);
+ expect(provider).toHaveBeenCalledTimes(11);expect(refunds).toBe(0);
+});
+test('a supplement that would break the score rule is dropped and the paid prose is kept',async()=>{
+ const base=provider.getMockImplementation();
+ await postTraits({...body});const pack=docs[0].llmMeta.traitReading.traitPacks.partner;
+ expect(Object.keys(pack.rows)).toEqual(['0','1','2','3','4']);
+ for(const row of Object.values(pack.rows))row.say='7점이라는 다른 점수를 말하는 문장이에요.';
+ provider.mockImplementation(base);await resume();
+ expect(docs[0].llmMeta.delivery.parts['4'].body).toMatch(/^확정 점수/);
+});
