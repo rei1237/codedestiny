@@ -133,6 +133,32 @@ describe("타로·숙요 프롬프트 근거", () => {
     expect(JSON.parse(prompt).sukuyoFactInput.todayKst).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
+  test("새 숙요 상담은 두 사람의 성향으로 시작하고 근거 없는 숙 분류를 싣지 않는다", async () => {
+    const { __fortuneTeaHouseTestUtils: utils } = await import("../../worker/routes/fortune-tea-house.js");
+    const build = async (env) => {
+      const request = utils.normalizeRequest({ ...base, consultationMode: "sukuyo", sukuyo: { user: { name: "민지", birthDate: "1990-05-15", birthTimeUnknown: true }, partner: { name: "준호", birthDate: "1988-03-08", birthTimeUnknown: true } } });
+      await utils.prepareFortuneTeaSukuyoAstronomy(request, env, "https://example.com");
+      return { request, fallback: utils.normalizeDraftResult({}, request) };
+    };
+    const voice = { CONSULTATION_ANSWER_VOICE_V1: "true" };
+    const { request, fallback } = await build({ ...voice, NATAL_MANSION_LUNAR_TABLE_V1: "true", TRAIT_PROFILE_V2: "tea-house-sukuyo", TRAIT_FIRST_SAJU: "true" });
+    expect(request.sukuyo.traits.version).toBe("v2");
+    expect(utils.teaStartVoice(request, voice)).toBe("answer-voice-v6");
+    const prompt = utils.buildUserPrompt(request, fallback);
+    expect(prompt).not.toMatch(/안숙|위험숙|"성숙"|yinYang/);
+    for (const person of [request.sukuyo.traits.personA, request.sukuyo.traits.personB]) expect(prompt).toContain(person.headline.scene[0].replaceAll('"', '\\"'));
+    // 본문이 성향을 빠뜨리면 궁합 요약 앞에 붙고, 이미 있으면 그대로다.
+    const filled = utils.withTeaSukuyoTraits(fallback, request);
+    expect(filled.sukuyoCompatibility.summary).toMatch(/민지님의 타고난 성향부터 볼게요[\s\S]*준호님의 타고난 성향부터 볼게요/);
+    expect(utils.withTeaSukuyoTraits(filled, request)).toEqual(filled);
+    // 스위치가 꺼진 상담과 이미 시작한 상담은 예전 그대로다.
+    const before = await build(voice);
+    expect(before.request.sukuyo.traits).toBeUndefined();
+    expect(before.request.sukuyo.user.astronomySukuyo.rule).toBeUndefined();
+    expect(utils.teaStartVoice(before.request, voice)).not.toBe("answer-voice-v6");
+    expect(utils.withTeaSukuyoTraits(before.fallback, before.request)).toBe(before.fallback);
+  });
+
   test("사주 장 분량 규칙은 그룹 하한과 어긋나는 고정 글자 수를 두지 않는다", async () => {
     const { __fortuneTeaHouseTestUtils: utils } = await import("../../worker/routes/fortune-tea-house.js");
     const { canonicalTeaSaju } = await import("../../worker/lib/tea-saju-facts.js");

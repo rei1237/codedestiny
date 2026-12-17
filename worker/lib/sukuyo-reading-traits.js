@@ -55,11 +55,11 @@ export function sukuyoTraitLines(traits, { names = ['나', '상대'], chapters =
 
 const WHO = { 나: '질문하신 분', 상대: '상대분' };
 /** 본문에 빠진 대표 성향 문단. 다 있으면 "". 본문을 거절하거나 지우는 데 쓰지 않는다. */
-export function missingSukuyoTraits(text, traits, names = ['나', '상대']) {
+export function missingSukuyoTraits(text, traits, names = ['나', '상대'], heading = (who) => `**${who}의 타고난 성향**\n\n`) {
   if (!traits) return '';
   const pair = Boolean(traits.personA && traits.personB);
   return [[traits.personA, names[0] || '나'], [traits.personB, names[1] || '상대']].flatMap(([profile, name]) => {
     const paragraphs = profile ? missingTraitParagraphs(profile, text) : [];
-    return paragraphs.length ? [`${pair ? `**${WHO[name] || `${name}님`}의 타고난 성향**\n\n` : ''}${paragraphs.join('\n\n')}`] : [];
+    return paragraphs.length ? [`${pair ? heading(WHO[name] || `${name}님`) : ''}${paragraphs.join('\n\n')}`] : [];
   }).join('\n\n');
 }

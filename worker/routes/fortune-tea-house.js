@@ -49,8 +49,10 @@ function getOptionalUserFromRequest(request,env,...options) {
   return nativeTossContext(request)?.auth || webOptionalUser(request,env,...options);
 }
 import { buildSukuyoAiCompatibility, describeSukuyoDirectionalRelation } from "../lib/sukuyo-ai-calculation.js";
+import { traditionalDistanceTier } from "../lib/sukuyo-relation-core.js";
+import { buildSukuyoTraits, missingSukuyoTraits, startSukuyoReading, sukuyoTraitLines } from "../lib/sukuyo-reading-traits.js";
+import { RECOGNITION_VOICE } from "../lib/consultation-chart-reading.js";
 import { calculateSukuyoForMoment } from "../lib/sukuyo-astronomy.js";
-import { selectNatalMansionRule } from "../lib/natal-mansion.js";
 import {
   buildSajuAdvancedFactors,
   buildSajuMyeongsikFactSnapshot,
@@ -790,8 +792,8 @@ function calculateFortuneTeaSukuyoPerson(person = {}) {
 
 async function prepareFortuneTeaSukuyoAstronomy(request, env, requestUrl) {
   if (request?.consultationMode !== "sukuyo" || !request.sukuyo) return;
-  // 새 상담의 산출법. 시작한 상담은 checkpoint 에 저장된 두 사람의 숙(request.sukuyo)과 초안으로 끝나므로 이 값에 흔들리지 않는다.
-  const mansionRule = selectNatalMansionRule(env, "tea-house");
+  // 새 상담의 산출법과 성향 근거. 시작한 상담은 checkpoint 에 저장된 두 사람의 숙(request.sukuyo)과 초안으로 끝나므로 이 값에 흔들리지 않는다.
+  const { mansionRule, traits } = startSukuyoReading(null, env, "tea-house-sukuyo");
   for (const person of [request.sukuyo.user, request.sukuyo.partner]) {
     const birth = parseFortuneTeaSukuyoBirthDate(person?.birthDate);
     if (!birth) continue;
@@ -811,6 +813,8 @@ async function prepareFortuneTeaSukuyoAstronomy(request, env, requestUrl) {
       birthTimeKnown: !timeUnknown,
     }, { requestUrl, mansionRule });
   }
+  // 두 사람의 성향 근거는 request 와 함께 checkpoint 에 저장된다. 없는 상담(옛 상담)은 프롬프트와 문체가 그대로다.
+  if (traits && request.sukuyo.user?.astronomySukuyo && request.sukuyo.partner?.astronomySukuyo) request.sukuyo.traits = buildSukuyoTraits(request.sukuyo.user.astronomySukuyo, request.sukuyo.partner.astronomySukuyo);
   const [userIndex, partnerIndex] = [request.sukuyo.user, request.sukuyo.partner].map((person) => person?.astronomySukuyo?.index);
   try {
     const rhythm = await buildTeaSukuyoMonthlyRhythm(env, userIndex, partnerIndex, { todayKst: kstDate(), requestUrl, mansionRule });
@@ -818,6 +822,25 @@ async function prepareFortuneTeaSukuyoAstronomy(request, env, requestUrl) {
   } catch {
     // 석 달 리듬은 보조 근거다. 계산이 닫히면 날짜를 특정하지 않는 문구로 상담을 이어 간다.
   }
+}
+
+/** 성향 근거를 받은 새 숙요 상담만 "알아봐 주기" 문체로 시작한다. */
+function teaStartVoice(request, env) {
+  const voice = selectAnswerVoice(env);
+  return voice && request?.consultationMode === "sukuyo" && request.sukuyo?.traits ? RECOGNITION_VOICE : voice;
+}
+// 묶음마다 다른 성향을 맡긴다. 결과 맨 앞에 보이는 궁합 요약이 두 사람의 대표 성향을 맡는다.
+const TEA_SUKUYO_TRAIT_CHAPTERS = Object.freeze([
+  { id: "sukuyo-summary" }, { id: "sukuyo-strengths", topic: "love" }, { id: "sukuyo-cautions", topic: "people" }, { id: "emotion", topic: "mind" },
+  { id: "reading-main", topic: "decision" }, { id: "reading-advice", topic: "work" }, { id: "synthesis", topic: "money" },
+]);
+const teaSukuyoNames = (request) => [cleanText(request?.sukuyo?.user?.name, 40) || "나", cleanText(request?.sukuyo?.partner?.name, 40) || "상대"];
+/** 완성된 상담에 두 사람의 대표 성향이 빠졌으면 궁합 요약 앞에 덧붙인다. 결과를 거절하지 않는다. */
+function withTeaSukuyoTraits(result, request) {
+  const traits = request?.consultationMode === "sukuyo" ? request.sukuyo?.traits : null;
+  if (!traits || !result?.sukuyoCompatibility?.available) return result;
+  const added = missingSukuyoTraits(teaNarrativeText([result.sukuyoCompatibility, result.yeoniReading]), traits, teaSukuyoNames(request), (who) => `${who}의 타고난 성향부터 볼게요. `);
+  return added ? { ...result, sukuyoCompatibility: { ...result.sukuyoCompatibility, summary: `${added}\n\n${result.sukuyoCompatibility.summary}` } } : result;
 }
 
 function fortuneTeaMonthDay(date) {
@@ -1007,7 +1030,9 @@ function buildFortuneTeaSukuyoCompatibility(request) {
   try {
     const userSukuyo = calculateFortuneTeaSukuyoPerson(input.user);
     const partnerSukuyo = calculateFortuneTeaSukuyoPerson(input.partner);
-    const compatibility = buildSukuyoAiCompatibility(userSukuyo, partnerSukuyo);
+    const traits = input.traits || null;
+    const compatibility = buildSukuyoAiCompatibility(userSukuyo, partnerSukuyo, { traditional: Boolean(traits) });
+    const distanceTier = traits ? traditionalDistanceTier(compatibility.shortestDistance) : fortuneTeaSukuyoDistanceTier(compatibility.shortestDistance ?? compatibility.distanceMetrics?.shortestDistance);
     const user = buildFortuneTeaSukuyoPersonSnapshot(input.user, "나", userSukuyo);
     const partner = buildFortuneTeaSukuyoPersonSnapshot(input.partner, "상대", partnerSukuyo);
     const relationType = cleanTextOr(compatibility.relationType, "명", 12);
@@ -1030,7 +1055,7 @@ function buildFortuneTeaSukuyoCompatibility(request) {
     const partnerElement = normalizeFortuneTeaSukuyoElement(partnerSukuyo.element);
     const elementHarmonyRelation = fortuneTeaSukuyoElementRelation(userElement, partnerElement);
     const questionFocus = cleanTextOr(input.focus, "관계의 흐름", 40);
-    const distanceGuide = sukuyoDistanceGuide(fortuneTeaSukuyoDistanceTier(shortestDistance), distanceLabel);
+    const distanceGuide = sukuyoDistanceGuide(distanceTier, distanceLabel);
     const categoryGuide = sukuyoCategoryGuide(`${input.relationshipType || ""} ${input.focus || ""} ${input.currentSituation || ""}`);
     const distancePhrase = /거리$/.test(distanceLabel) ? distanceLabel : `${distanceLabel}의 거리`;
     const distanceSubject = /거리$/.test(distanceLabel) ? `${distanceLabel}는` : `${distanceLabel}의 거리는`;
@@ -1052,10 +1077,10 @@ function buildFortuneTeaSukuyoCompatibility(request) {
           lunarDay: Number(userSukuyo.lunarDay),
           isLeapMonth: Boolean(userSukuyo.isLeapMonth),
           source: cleanTextOr(userSukuyo.source, "korean-calendar-core", 40),
-          group: fortuneTeaSukuyoGroup(userSukuyo),
           guardian: fortuneTeaSukuyoGuardian(userSukuyo),
-          yinYang: fortuneTeaSukuyoYinYang(userSukuyo),
-          keyword: fortuneTeaSukuyoKeyword(userSukuyo),
+          // 근거 없는 안숙·위험숙·성숙 분류와 번호 홀짝 음양은 새 상담에 싣지 않는다.
+          ...(traits ? {} : { group: fortuneTeaSukuyoGroup(userSukuyo), yinYang: fortuneTeaSukuyoYinYang(userSukuyo) }),
+          keyword: traits?.personA?.headline.label || fortuneTeaSukuyoKeyword(userSukuyo),
         },
         partner: {
           lunarYear: Number(partnerSukuyo.lunarYear),
@@ -1063,10 +1088,9 @@ function buildFortuneTeaSukuyoCompatibility(request) {
           lunarDay: Number(partnerSukuyo.lunarDay),
           isLeapMonth: Boolean(partnerSukuyo.isLeapMonth),
           source: cleanTextOr(partnerSukuyo.source, "korean-calendar-core", 40),
-          group: fortuneTeaSukuyoGroup(partnerSukuyo),
           guardian: fortuneTeaSukuyoGuardian(partnerSukuyo),
-          yinYang: fortuneTeaSukuyoYinYang(partnerSukuyo),
-          keyword: fortuneTeaSukuyoKeyword(partnerSukuyo),
+          ...(traits ? {} : { group: fortuneTeaSukuyoGroup(partnerSukuyo), yinYang: fortuneTeaSukuyoYinYang(partnerSukuyo) }),
+          keyword: traits?.personB?.headline.label || fortuneTeaSukuyoKeyword(partnerSukuyo),
         },
       },
       relationDetail: {
@@ -1080,7 +1104,7 @@ function buildFortuneTeaSukuyoCompatibility(request) {
       relationType,
       relationTypeHan: cleanText(compatibility.relationTypeHan, 12),
       distanceLabel,
-      distanceTier: fortuneTeaSukuyoDistanceTier(shortestDistance),
+      distanceTier,
       forwardDistance: Number.isFinite(forwardDistance) ? forwardDistance : undefined,
       reverseDistance: Number.isFinite(reverseDistance) ? reverseDistance : undefined,
       shortestDistance: Number.isFinite(shortestDistance) ? shortestDistance : undefined,
@@ -2460,7 +2484,9 @@ function sukuyoRelationGuideText(relationType) {
   return "전달받은 관계명을 우선하고, 좋고 나쁨보다 실제 관계에서 나타나는 끌림과 충돌 방식을 풀어준다.";
 }
 
-function buildSukuyoFactInput(request, fallback) {
+function buildSukuyoFactInput(request, fallback, group = null) {
+  const traits = request?.sukuyo?.traits || null;
+  const chapter = { compatibility: "sukuyo-summary", reading: "reading-main", prescription: "synthesis" }[group?.key] || group?.key;
   const compatibility = fallback?.sukuyoCompatibility || {};
   const relationDetail = compatibility.relationDetail || {};
   const relationshipType = cleanText(compatibility.relationshipType || request?.sukuyo?.relationshipType || request?.selectedTeaCupTopic || fallback?.teaCup?.topic, 100) || "관계 상담";
@@ -2480,7 +2506,7 @@ function buildSukuyoFactInput(request, fallback) {
       sukuyoHanja: cleanText(compatibility.user?.sukuyoHanja, 20),
       element: cleanText(compatibility.user?.element, 20),
       direction: cleanText(compatibility.user?.direction, 40),
-      keywords: Array.isArray(compatibility.user?.keywords) ? compatibility.user.keywords.slice(0, 5) : [],
+      ...(traits?.personA ? {} : { keywords: Array.isArray(compatibility.user?.keywords) ? compatibility.user.keywords.slice(0, 5) : [] }),
       calculationBasis: compatibility.calculationBasis?.user || {},
     },
     partner: {
@@ -2492,9 +2518,14 @@ function buildSukuyoFactInput(request, fallback) {
       sukuyoHanja: cleanText(compatibility.partner?.sukuyoHanja, 20),
       element: cleanText(compatibility.partner?.element, 20),
       direction: cleanText(compatibility.partner?.direction, 40),
-      keywords: Array.isArray(compatibility.partner?.keywords) ? compatibility.partner.keywords.slice(0, 5) : [],
+      ...(traits?.personB ? {} : { keywords: Array.isArray(compatibility.partner?.keywords) ? compatibility.partner.keywords.slice(0, 5) : [] }),
       calculationBasis: compatibility.calculationBasis?.partner || {},
     },
+    ...(traits ? { traitEvidence: [
+      "- 아래 성향도 서버가 계산한 사실이다. 숙·관계 유형과 똑같이 근거로 쓴다.",
+      ...sukuyoTraitLines(traits, { names: teaSukuyoNames(request), ...(group ? { chapters: TEA_SUKUYO_TRAIT_CHAPTERS.some(({ id }) => id === chapter) ? TEA_SUKUYO_TRAIT_CHAPTERS : [...TEA_SUKUYO_TRAIT_CHAPTERS, { id: chapter }], chapter } : {}) }),
+      ...(!group || chapter === "sukuyo-summary" ? ["- sukuyoCompatibility.summary 는 두 사람의 대표 성향을 차례로 알아보는 말로 시작하고, 그다음에 두 성향이 만나는 장면으로 관계와 질문의 답을 잇는다."] : []),
+    ] } : {}),
     relation: {
       relationType,
       relationTypeHan: cleanText(compatibility.relationTypeHan, 20),
@@ -4168,7 +4199,7 @@ function buildUserPrompt(request, fallback, attempt = 0, lastQualityError = "", 
   const partnerName = cleanText(fallback?.sajuCompatibility?.partner?.name, 40) || "상대";
   const sajuFactInput = isSajuFamilyMode(consultationMode) ? buildSajuFactInput(request, fallback.saju, sajuRule, fallback) : undefined;
   const tarotFactInput = consultationMode === "tarot" ? buildTarotFactInput(request, fallback, tarotRule) : undefined;
-  const sukuyoFactInput = consultationMode === "sukuyo" ? buildSukuyoFactInput(request, fallback) : undefined;
+  const sukuyoFactInput = consultationMode === "sukuyo" ? buildSukuyoFactInput(request, fallback, group) : undefined;
   const focusRule =
     isSajuCompat
       ? `사주 궁합 상담만 작성한다. sajuFactInput.selfProfile(본인)과 sajuFactInput.partnerProfile(상대 ${partnerName})의 두 명식을 각각 일간·오행·십성 근거로 해석하고 대조한다. 상대 명식(partnerProfile) 해석을 본인과 동등한 분량으로 반드시 포함하고, 타로·점성술·숙요점은 근거로 쓰지 않는다. 우선 해석 렌즈는 ${sajuRule.focus.join(", ")}과 두 일간의 상생·상극 관계다.`
@@ -4775,7 +4806,7 @@ async function loadTeaHistory(env,args) {
 async function generateTeaCheckpoint(request, fallback, env, { auth, resultId, lockToken, checkpoint, body, created = false }) {
     const lifePin = created && !checkpoint && env?.LIFE_CALIBRATION_V1 && request.consultationMode === "saju"
         ? await pinConsultationHistory(env, "tea-house", auth.userId, request.profileId, loadTeaHistory) : null;
-    const state = checkpoint || { ...(lifePin || {}), version: 1, request, fallback, groups: buildTeaCheckpointGroups(request, fallback), locale: getAmbientAiLocale() || 'ko', answerVoice: selectAnswerVoice(env),
+    const state = checkpoint || { ...(lifePin || {}), version: 1, request, fallback, groups: buildTeaCheckpointGroups(request, fallback), locale: getAmbientAiLocale() || 'ko', answerVoice: teaStartVoice(request, env),
         // 신살 블록 핀: 사주 단독 상담의 새 checkpoint 에만 남긴다. 옛 checkpoint 는 키가 없어 꺼진 채 끝난다.
         ...(normalizeConsultationMode(request.consultationMode) === 'saju' && selectShinsalFacts(env, 'tea-house') ? { shinsalFacts: selectShinsalFacts(env, 'tea-house') } : {}),
         // 액땜 핀: 같은 새 checkpoint 에만 핀과 케이스를 남긴다. 재시도·재개는 이 저장값만 읽고, 완성 결과의 remedyCases 가 된다.
@@ -4891,7 +4922,7 @@ async function generateTeaCheckpoint(request, fallback, env, { auth, resultId, l
     if (!isFortuneTeaHouseComplete(state))
         return teaPartialOrExhausted(state, resultId);
     // 액땜 카드는 핀을 남긴 checkpoint 의 저장값만 넘긴다. 플래그를 나중에 꺼도 이미 계산된 카드는 결과에 남는다.
-    return { result, ...(state.remedyCases && typeof state.remedyCases === 'object' ? { remedyCases: state.remedyCases } : {}), generationMeta: { mode: 'gemini', checkpointVersion: 1, generatedAt: new Date().toISOString(), completedGroups: state.groups.map(group => group.key) } };
+    return { result: withTeaSukuyoTraits(result, state.request), ...(state.remedyCases && typeof state.remedyCases === 'object' ? { remedyCases: state.remedyCases } : {}), generationMeta: { mode: 'gemini', checkpointVersion: 1, generatedAt: new Date().toISOString(), completedGroups: state.groups.map(group => group.key) } };
 }
 
 async function generateConsultResult(request, fallback, env) {
@@ -4914,7 +4945,7 @@ async function generateConsultResult(request, fallback, env) {
 
   const consultationMode = normalizeConsultationMode(request.consultationMode);
   const groups = resolveFortuneTeaGroups(request, fallback, consultationMode);
-  const answerVoice = selectAnswerVoice(env);
+  const answerVoice = teaStartVoice(request, env);
   // 전 그룹이 한 요청 안에서 동시에 도므로 예산은 그룹별이 아니라 요청 전체에 걸린다.
   const deadlineAt = Date.now() + FORTUNE_TEA_LLM_DEADLINE_MS;
   const budgetedTimeout = (cap) => {
@@ -4978,7 +5009,7 @@ async function generateConsultResult(request, fallback, env) {
     try {
       assertConsultQuality(merged, fallback);
       return {
-        result: merged,
+        result: withTeaSukuyoTraits(merged, request),
         generationMeta: {
           mode: "gemini",
           provider: produced[0].provider || "gemini",
@@ -7222,6 +7253,9 @@ export const __fortuneTeaHouseTestUtils = {
   getSajuRequiredSectionTitles,
   normalizeDraftResult,
   normalizeRequest,
+  prepareFortuneTeaSukuyoAstronomy,
+  teaStartVoice,
+  withTeaSukuyoTraits,
   resolveSajuCategoryRule,
   teaLengthFloor,
 };
