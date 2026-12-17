@@ -409,7 +409,38 @@ html.neo-mode .cd-af__status,body.neo-mode .cd-af__status{--cd-af-bg:#171126}
 .cd-af__reset,.cd-af__empty-reset,.cd-af__browse{min-height:44px;padding:0 14px;border:1px solid var(--cd-af-line);border-radius:12px;background:transparent;color:var(--cd-af-ink);font:inherit;font-size:.9rem;font-weight:800;cursor:pointer}
 .cd-af__browse{justify-self:center}
 .cd-af__results{min-width:0}
-.cd-af__empty{display:grid;justify-items:center;gap:8px;padding:32px 16px;border:1px dashed var(--cd-af-line);border-radius:16px;text-align:center}
+.cd-af__empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 24px 12px;
+  border-block: 1px solid var(--gk-line);
+  background: radial-gradient(ellipse 78px 60px at 50% 32px, rgba(211,170,100,.16), transparent);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.cd-af__empty::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  box-shadow: inset 6px -4px #bc9352;
+  transform: rotate(-16deg);
+}
+.cd-af__empty-suggestions, .cd-af__empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
+.cd-af__empty button {
+  min-height: 44px;
+  padding: 8px 12px;
+  background: transparent;
+  border: 1px solid var(--gk-line-strong);
+  border-radius: 12px;
+  color: var(--gk-ink-body);
+  cursor: pointer;
+  font: 600 .9rem/1.45 var(--font-body);
+}
+.cd-af__empty-suggestions button { background: var(--gk-accent-tint); color: var(--gk-ink-accent); }
+.cd-af__empty button:focus-visible { outline: 2px solid var(--gk-ink-accent); outline-offset: 2px; }
 .cd-af__empty p{margin:0;color:var(--cd-af-muted);font-size:.9rem;line-height:1.5}
 .cd-af__empty .cd-af__empty-title{color:var(--cd-af-ink);font-size:1.05rem;font-weight:800}
 /* Approved illustrated home. Scene art stays separate from readable controls. */
@@ -1500,6 +1531,19 @@ html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode) #cdHomeFunnel
 #cdAllFortunesRoot .cd-af__status:has(.cd-af__reset[hidden]) .cd-af__summary { line-height: 44px; }
 /* 결과 칸은 최소 높이를 잡아 짧은 카테고리로 바꿀 때 스크롤 위치가 잘려 화면이 튀지 않게 한다. */
 #cdAllFortunesRoot .gk-af__results { min-height: min(70svh, 720px); }
+/* The reset in the empty panel also clears filters. Keep a single target. */
+#cdAllFortunesRoot:has(.cd-af__empty-reset) .cd-af__status .cd-af__reset { display: none; }
+/* Make space for the first match while the Android keyboard is up.
+   Keep the active filters intact and show them again when the viewport grows. */
+@media (max-height: 540px) and (max-width: 640px) {
+  #cdAllFortunesRoot:has(.cd-af__input:focus, .gk-af__results :active) {
+    row-gap: 4px;
+  }
+  #cdAllFortunesRoot:has(.cd-af__input:focus, .gk-af__results :active)
+    :is(.gk-af__cats, .gk-af__bar, .gk-af__concerns) { display: none; }
+  #cdAllFortunesRoot .cd-af__empty { padding: 8px 0; gap: 4px; }
+  #cdAllFortunesRoot .cd-af__empty::before { display: none; }
+}
 #cdAllFortunesRoot .gk-af__grid { align-items: stretch; }
 #cdAllFortunesRoot .gk-af-card { content-visibility: auto; contain-intrinsic-size: auto 300px; }
 #cdAllFortunesRoot .gk-card__media > img { height: 100%; }
@@ -1579,7 +1623,7 @@ html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode) #cdHomeFunnel
   #cdHomeFunnel .yh-home .yh-entry-scene .yh-character { grid-area: art; position: relative; width: 100%; align-self: start; }
   #cdHomeFunnel .yh-home .yh-entry-scene .yh-portrait-stage { height: clamp(172px, 48vw, 212px); }
   #cdHomeFunnel .yh-home .yh-entry-scene .yh-character-caption { position: absolute; right: 0; bottom: 4px; max-width: min(58%, 16em); font-size: 13px; text-wrap: balance; }
-  #cdHomeFunnel .yh-home .yh-entry-scene .yh-moon-rule { grid-area: rule; justify-self: center; width: 104px; margin: 8px 0 4px; font-size: 16px; }
+  #cdHomeFunnel .yh-home .yh-entry-scene .yh-moon-rule { grid-area: rule; justify-self: center; width: 140px; margin: 4px 0 0; }
   #cdHomeFunnel .yh-home .yh-entry-scene .yh-moon-rule::before { content: ""; height: 1px; flex: 1; background: currentColor; }
   #cdHomeFunnel .yh-home .yh-entry-scene .yh-greeting h1 { grid-area: title; margin: 0; font-size: clamp(28px, 8vw, 34px); line-height: 1.24; letter-spacing: -0.01em; }
   #cdHomeFunnel .yh-home .yh-entry-scene .yh-greeting > p { grid-area: note; max-width: 21em; margin: 10px auto 0; font-size: 15px; line-height: 1.6; }
@@ -1839,4 +1883,19 @@ html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode) #cdHomeFunnel
   #cdHomeFunnel #cdhCookieSlot #cdCookieConsent .cd-cookie-consent__main { padding: 14px 14px 12px !important; }
   #cdHomeFunnel #cdhCookieSlot #cdCookieConsent .cd-cookie-consent__title { font-size: 16px !important; }
   #cdHomeFunnel #cdhCookieSlot #cdCookieConsent .cd-cookie-consent__btn { padding: 0 10px !important; }
+}
+
+/* Keep later sections discoverable and let the browser skip their artwork
+   until the reader approaches it. Remember measured heights on return. */
+#cdHomeFunnel .cdh-consult-choice {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 1540px;
+}
+#cdHomeFunnel > .cd-pop5,
+#cdHomeFunnel #homeServices > .gk-home-cat {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 460px;
+}
+@media (min-width: 1101px) {
+  #cdHomeFunnel .cdh-consult-choice { contain-intrinsic-block-size: auto 860px; }
 }

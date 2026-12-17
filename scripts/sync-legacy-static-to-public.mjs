@@ -1,4 +1,5 @@
 import './generate-free-fortune-browser.mjs';
+import { installHomeFontSubsets } from './install-home-font-subsets.mjs';
 import { brandCopy } from '../lib/seo/brand-copy.mjs';
 import { BRAND_FACTS } from '../lib/brand/brand-facts.mjs';
 import { localizeHubLinks } from '../lib/i18n/localized-hub-links.mjs';
@@ -1158,6 +1159,9 @@ if (existsSync(publicIndex) || existsSync(rootIndexPath)) {
   const flowerHtml = applyShellPageIdentity(dedupeUtf8CharsetMeta(applyGgulggulSeoMeta(baseIndexHtml)), GGULGGUL_SHELL_SEO.canonicalUrl);
   assertEntryHtmlHealthy(flowerHtml, "public/ggulggul/index.html");
   writeFileSyncWithRetry(resolve(flowerDir, "index.html"), Buffer.from(flowerHtml, "utf8"));
+  // Match postbuild on the web mirror so local loads use the two home fonts
+  // before falling back to individual Unicode ranges. The installer is idempotent.
+  if (process.env.NEXT_PUBLIC_RUNTIME_TARGET !== 'mobile-app') installHomeFontSubsets(publicDir);
   const staticDir = resolve(publicDir, "static");
   mkdirSync(staticDir, { recursive: true });
   writeFileSyncWithRetry(resolve(staticDir, "index.html"), indexBuf);
