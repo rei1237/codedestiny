@@ -65,12 +65,14 @@ export function missingTraitText(pack, id, text, spoken = '') {
   try {
     const row = traitPackOf(pack)?.rows[id];
     if (!row?.say || !String(text || '').trim()) return '';
-    const told = (body) => {
+    // least: 주제 장이 그 성향을 말했다고 볼 걸음 수. 이 장 본문은 한 걸음이면 되고, 다른 글은 두 걸음 이상 풀어 썼을 때만 센다.
+    const told = (body, least) => {
       const found = row.facts.map((fact) => findTraitInText(fact, body));
-      return row.role === 'lead' ? found[0].present : row.role === 'topic' ? found[0].steps.length > 0 : found.some(({ steps }) => steps.length > 1);
+      return row.role === 'lead' ? found[0].present : row.role === 'topic' ? found[0].steps.length >= least : found.some(({ steps }) => steps.length > 1);
     };
     // 2026-12-18 2-6c: 다른 장에서 이미 풀어 쓴 성향을 이 장 앞에 다시 붙이면 같은 말이 두 번 나온다(실호출 서양 점성: 금성 양자리 장면이 첫 장과 둘째 장에 거듭).
-    if (told(text) || (String(spoken || '').trim() && told(spoken))) return '';
+    // 2-6d: 다른 글에 스치듯 한 걸음만 나온 성향 때문에 이 장의 성향 문단이 빠지지 않게, 다른 글은 두 걸음 이상일 때만 이미 말한 것으로 본다.
+    if (told(text, 1) || (String(spoken || '').trim() && told(spoken, 2))) return '';
     const said = letters(`${spoken} ${text}`);
     const rows = counselSentences(row.say).map((part) => part.text.trim()).filter((sentence) => sentence && !said.includes(letters(sentence)));
     return rows.length > 1 ? rows.join(' ') : '';

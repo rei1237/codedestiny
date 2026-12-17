@@ -130,7 +130,7 @@ describe("guardian live-review 2-6c corrections", () => {
   });
 
   it("drops the repeated moment clause after the joined help lead", () => {
-    const { value } = supplementGuardianHelp({ cautionPattern: "불안이 커지면 최악의 장면을 돌리다 지쳐버립니다. 이러한 순간이 오면 즉시 생각을 멈추고 책상 위를 정리해 보세요." }, { topic: "money_work" });
+    const { value } = supplementGuardianHelp({ cautionPattern: "불안이 커지면 최악의 장면을 돌리다 지쳐버립니다. 그때는 작은 피드백에도 크게 흔들립니다. 이러한 순간이 오면 즉시 생각을 멈추고 책상 위를 정리해 보세요." }, { topic: "money_work" });
     expect(value.cautionPattern).toContain("그 순간에는 이렇게 하면 도움이 됩니다. 즉시 생각을 멈추고");
     expect(value.cautionPattern).not.toContain("이러한 순간이 오면");
     expect(supplementGuardianHelp(value, { topic: "money_work" }).value).toEqual(value);
