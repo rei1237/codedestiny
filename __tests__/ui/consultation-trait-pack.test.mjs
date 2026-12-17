@@ -1,0 +1,89 @@
+// 상담 묶음(worker/lib/consultation-trait-pack.js, 2026-12-17 2-3a): 시작할 때 만든 글자 그대로의 성향 줄과 보강 문장.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { describe, it } from 'node:test';
+import { TRAIT_PACK_VERSION, buildTraitPack, missingTraitText, traitPackLines, traitPackOf, traitPackOn } from '../../worker/lib/consultation-trait-pack.js';
+import { collectTraitProfiles, systemTraitProfile } from '../../worker/lib/consultation-trait-source.js';
+import { calculateZiweiAiChart } from '../../worker/lib/ziwei-ai-chart.js';
+import { traitPlainSpeech } from '../../worker/lib/trait-profile/plain-speech.js';
+
+const saju = systemTraitProfile('saju', { pillars: { year: '庚午', month: '辛巳', day: '庚辰', hour: '辛巳' } });
+const tarot = systemTraitProfile('tarot', { cards: [{ code: 'W07', orientation: 'upright', key: 'current' }, { code: 'C05', orientation: 'reversed', key: 'inner' }, { code: 'M09', orientation: 'upright', key: 'obstacle' }] });
+const ziwei = systemTraitProfile('ziwei', calculateZiweiAiChart({ birthInfo: { birthDate: '1990-05-15', birthTime: '10:30', calendarType: 'solar', gender: 'female' } }, { year: 2026 }));
+const chapters = [{ id: 'first' }, { id: 'love', topic: 'love' }, { id: 'work', topic: 'work' }, { id: 'money', topic: 'money' }, { id: 'mind', topic: 'mind' }];
+
+describe('성향 묶음', () => {
+  it('스위치와 한국어일 때만 켜지고, 다른 판의 저장본은 읽지 않는다', () => {
+    assert.equal(traitPackOn({ TRAIT_PROFILE_V2: 'fusion' }, 'fusion'), true);
+    assert.equal(traitPackOn({ TRAIT_PROFILE_V2: 'fusion' }, 'fusion', 'en'), false);
+    assert.equal(traitPackOn({ TRAIT_PROFILE_V2: '' }, 'fusion'), false);
+    assert.equal(traitPackOf(undefined), null);
+    assert.equal(traitPackOf({ version: 'old', rows: {} }), null);
+    assert.deepEqual(traitPackLines(null, 'first'), []);
+    assert.equal(buildTraitPack({ profiles: [null], chapters }), null);
+    assert.equal(systemTraitProfile('ziwei', { palaces: [] }), null);
+  });
+
+  it('첫 장은 대표 성향, 뒤 장은 서로 다른 성향을 쓰고 DB 에 담을 수 있는 값만 갖는다', () => {
+    const pack = buildTraitPack({ profiles: [saju], chapters });
+    assert.equal(pack.version, TRAIT_PACK_VERSION);
+    assert.deepEqual(JSON.parse(JSON.stringify(pack)), pack);
+    assert.match(traitPackLines(pack, 'first').join('\n'), /- 대표 성향: .*\(근거: 사주 · /u);
+    const says = Object.values(pack.rows).map((row) => row.say);
+    assert.equal(new Set(says).size, says.length);
+    const scenes = Object.values(pack.rows).flatMap((row) => row.facts.flatMap((fact) => fact.scene));
+    assert.equal(new Set(scenes).size, scenes.length);
+    for (const id of Object.keys(pack.rows).slice(1)) {
+      const lines = traitPackLines(pack, id).join('\n');
+      assert.doesNotMatch(lines, /대표 성향:/u);
+      assert.ok(lines.includes(`첫 장에서 이미 말한 성향: ${pack.lead}.`));
+    }
+    // 짧은 사본과 이름만 남긴 줄은 차례로 짧아진다.
+    const size = (level) => traitPackLines(pack, 'first', { level }).join('\n').length;
+    assert.ok(size(0) > size(1) && size(1) > size(2));
+    assert.doesNotMatch(JSON.stringify(pack), /undefined|승인 판정/u);
+  });
+
+  it('체계 장은 자기 체계에서만 고르고, 카드는 지금의 태도로 부른다', () => {
+    const pack = buildTraitPack({ profiles: [saju, ziwei, tarot], chapters: [{ id: 'first' }, { id: 's', system: 'saju', deep: true }, { id: 't', system: 'tarot' }] });
+    assert.ok(pack.rows.s.lines.filter((line) => line.startsWith('- ')).every((line) => line.includes('근거: 사주 · ') || line.startsWith('- 두 모습')));
+    assert.match(pack.rows.t.lines.join('\n'), /^\[카드가 비추는 지금의 태도\][\s\S]*타로 · /u);
+    assert.match(traitPackLines(pack, 'first').join('\n'), /드문 일치라거나 특별한 운명이라고 부풀리지 않는다/u);
+  });
+
+  it('빠진 성향만 채우고, 이미 쓴 글이나 묶음 없는 기록은 건드리지 않는다', () => {
+    const pack = buildTraitPack({ profiles: [saju], chapters });
+    const body = '이직은 조건을 확인한 뒤에 움직이는 편이 낫다.';
+    const extra = missingTraitText(pack, 'first', body);
+    assert.ok(extra.startsWith('먼저 어떤 분인지부터 말할게요.'));
+    assert.equal(missingTraitText(pack, 'first', `${extra} ${body}`), '');
+    assert.equal(missingTraitText(pack, 'work', body, missingTraitText(pack, 'work', body)), '');
+    assert.equal(missingTraitText(null, 'first', body), '');
+    assert.equal(missingTraitText(pack, 'first', ''), '');
+    assert.equal(missingTraitText(pack, 'none', body), '');
+  });
+
+  it('원고의 모든 해요체 말끝을 해라체로 바꾼다', () => {
+    const dir = new URL('../../worker/lib/trait-profile/', import.meta.url);
+    const files = [...fs.readdirSync(new URL('kb/', dir)).map((name) => `kb/${name}`), 'saju-kb.js', 'cross-agreement.js', 'frame.js'];
+    const bad = new Set();
+    for (const file of files) for (const [, words] of fs.readFileSync(new URL(file, dir), 'utf8').matchAll(/((?:[가-힣]+ )?[가-힣]+요\.)/gu)) {
+      const plain = traitPlainSpeech(words);
+      if (words !== '날의 칠요.' && !/(?:다|라|자|거든)\.$/u.test(plain)) bad.add(`${words} → ${plain}`);
+    }
+    assert.deepEqual([...bad], []);
+    assert.equal(traitPlainSpeech('맡은 일이 생기면 힘들다는 말보다 손이 먼저 나가요.'), '맡은 일이 생기면 힘들다는 말보다 손이 먼저 나간다.');
+    assert.equal(traitPlainSpeech('나눌 자리를 먼저 정해 두세요.'), '나눌 자리를 먼저 정해 둬라.');
+    assert.equal(traitPlainSpeech('급해서 그런 것이 아니에요.'), '급해서 그런 것이 아니다.');
+    const pack = buildTraitPack({ profiles: [saju], chapters, speech: 'haera' });
+    for (const row of Object.values(pack.rows)) assert.doesNotMatch(row.say.replace(/"[^"]*"/gu, ''), /요[.!?]/u);
+  });
+
+  it('계산기에 붙인 귀는 만들 수 없는 체계를 조용히 건너뛴다', () => {
+    const ear = collectTraitProfiles();
+    ear.onTraitSource('saju', { pillars: { year: '庚午', month: '辛巳', day: '庚辰', hour: null }, timeUnknown: true });
+    ear.onTraitSource('vedic', null);
+    ear.onTraitSource('astrology', { planets: {} });
+    assert.deepEqual(ear.profiles().map((profile) => [profile.system, profile.timeUnknown]), [['saju', true]]);
+  });
+});

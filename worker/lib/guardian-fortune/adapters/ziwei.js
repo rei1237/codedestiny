@@ -52,6 +52,7 @@ export async function buildZiweiAdapter(input, options = {}) {
       birthPlace: input.birthPlace,
     },
   }, { year: Number(input.targetDate.slice(0, 4)), ...(options.authorityFlags ? { authorityFlags: options.authorityFlags } : {}) });
+  options.onTraitSource?.('ziwei', raw);
 
   const lifePalaceSummary = palaceSummary(
     Array.isArray(raw?.palaces) ? raw.palaces.find((palace) => String(palace?.name || "").includes("명궁") || String(palace?.name || "").includes("命宮")) : null,
