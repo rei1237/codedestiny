@@ -1,24 +1,23 @@
 ---
 status: in-progress
 updated: 2026-12-18
-next: 원격 main의 기존 TodayHubClient CI 실패가 복구됐는지 확인하고 복구 후 관상 변경만 검증하여 main에 올린다. 운영은 보류한다.
+next: 사용자 로그인 완료 후 앱인토스 ai-saju-studio 상품 목록에서 심층 관상 상품의 승인 상태와 SKU, 공급가, 판매가를 조회하고 결과만 기록한다.
 ---
 
 # 꽃돼지 탐정 연이와 마의상법 상담
 
 ## 첫 행동
 
-작업 폴더 `C:/Users/user/.codex/worktrees/yeoni-face-1218/code-destiny`에서 `git fetch origin main` 및 `gh run list -R rei1237/codedestiny --workflow pr-ci.yml --branch main -L 1 --json status,conclusion,headSha,url` 실행. 원격 main bdc89c1f6f [CI 실패](https://github.com/rei1237/codedestiny/actions/runs/50138013255)는 다른 작업 6edb66ab98의 app/today/TodayHubClient.tsx 94·97행 dynamic 호출 두 건을 hydrated-h1 검사가 해석하지 못한 탓이다. 관상 작업은 main 미반영, 운영 미배포. 기존 실패가 해결되기 전 main 위에 새 push를 쌓지 않는다. 이 세션은 인수인계용 wt/yeoni-face-1218 백업만 대상으로 한다.
-
-마지막 로컬 병합 39b3cbe221dccffd3645b34c5f725faf174d0478 이후 이 문서 커밋. 문서 경로 `C:/Users/user/.codex/worktrees/yeoni-face-1218/code-destiny/docs/handoff/yeoni-mayi-toss-2026-12-18.md`. 병합 직전 9a0d6243aa에서 npm run check:payment-preflight, check:payment, check:pre-push 모두 종료 코드 0. Node 6969 통과 1 건너뜀, Jest 9942 통과 1 건너뜀. bdc89c1f6f를 로컬 병합하고 공개 셸과 사이트맵 원장을 재생성했으며 셸 사전 4건 재통과. 최신 main과 통합 후 최종 SHA에서 결제 검사 및 pre-push를 다시 실행하고 결과가 정상이면 git push origin HEAD:main 후 CI 1회 확인. 앱인토스 상품은 아래 절차를 따른다.
-
-사용자가 앱인토스 콘솔에 직접 로그인했는지 확인한다. 로그인 화면에서 ego-browser taskSpace 10을 사용자에게 넘겼다. 세션이 유효하면 ego-browser 스킬 안내에 따라 takeOverTaskSpace(10)으로 복귀하고 [상품 목록](https://apps-in-toss.toss.im/workspace/21957/mini-app/ai-saju-studio/in-app-purchase/list?tab=products)을 읽는다. 비밀번호나 인증 코드를 수집하지 않는다. 상품이 없으면 등록에 필요한 정보와 승인 범위를 확인한다. 외부 등록이나 실결제, 앱 출시, 운영 배포를 임의로 진행하지 않는다.
+앱인토스 상품 목록이 토스 비즈니스 로그인 화면으로 연결돼 ego-browser 작업 공간 10을 사용자에게 넘겼다. 로그인 완료 답변 후 ego-browser 스킬에 따라 같은 공간으로 복귀한다. [상품 목록](https://apps-in-toss.toss.im/workspace/21957/mini-app/ai-saju-studio/in-app-purchase/list?tab=products)에서 ‘꽃돼지 연이의 마의상법 심층 관상’이 소모성 단건 상품인지, 공급가 9,090원과 판매가 9,999원이 일치하는지, 승인 상태와 실제 SKU 및 상품 상세 URL을 확인한다. 미등록·심사 중·불일치·확인 불가를 구분해 기록한다. 비밀번호와 인증번호는 요청하지 않는다.
 
 ## 지금 상태
 
-- 워크트리 `C:/Users/user/.codex/worktrees/yeoni-face-1218/code-destiny` 브랜치 `wt/yeoni-face-1218`. 작업 시작 전에 git fetch origin main 후 상태 비교. 별도 D 드라이브의 기존 main과 다른 세션 변경은 건드리지 않는다.
-- 마지막 테스트 커밋 155cb44ae9390d40232dbbb52e380c329d6cd2e9. 관상 d713c2faac, 앱인토스 a345625bf7, 원격 main 병합 및 공개 셸 동기화 ad75721fcb, 12개 언어 홈 소개 동기화 8b077b34f4. 모의 금액을 실제 판매 문구로 인식하던 문제는 테스트가 가격 상수를 읽도록 수정했다. 주문 복구 테스트 115건과 결제 가드 80건 통과. 그 다음 커밋에는 변경된 홈 소개의 사이트맵 서명과 이 문서가 있다.
-- 디자인 기획, 크기별 화면 캡처, 검사 로그 위치 `C:/Users/user/.codex/visualizations/2026/12/17/01a28541-272a-7c90-9462-fe366dfd992e`. 로컬 check:fast는 병합 전에 시작해 fast.log에 기록했다. 후속 질문 지시문은 최신 main 병합 후 3건, 홈 번역 불일치는 사전 수정 후 4건 통과했다. 전체 실행의 성공으로 간주하지 않는다.
+- 작업 폴더 `C:/Users/user/.codex/worktrees/yeoni-face-1218/code-destiny`, 브랜치 `wt/yeoni-face-1218`. 재개 문서는 `C:/Users/user/.codex/worktrees/yeoni-face-1218/code-destiny/docs/handoff/yeoni-mayi-toss-2026-12-18.md`. 시작점 3492ef8d6e49066fd1d9941ee8e1c4791ab549c0. 재개 시 git fetch origin main 후 상태를 대조한다. 공유 체크아웃과 다른 세션 변경은 유지한다.
+- 원격 main의 기존 H1 검사 실패는 [333d86f23e](https://github.com/rei1237/codedestiny/commit/333d86f23e8e8a8766d76780f0d15781343aa430)로 복구했다. 검사기와 테스트만 변경했다. TypeScript 파서가 then과 catch를 거쳐 동적으로 가져오는 모듈을 추적한다. [복구 CI](https://github.com/rei1237/codedestiny/actions/runs/50146636482)는 성공했다.
+- 관상 서비스 변경 115개 파일을 [e8f8d546c14132bad5fba212db09daf1b21ca42a](https://github.com/rei1237/codedestiny/commit/e8f8d546c14132bad5fba212db09daf1b21ca42a)로 main에 푸시하고 원격 SHA 일치를 확인했다. [관상 CI](https://github.com/rei1237/codedestiny/actions/runs/50169501023)와 [결제 CI](https://github.com/rei1237/codedestiny/actions/runs/50169500839)는 푸시 직후 대기 또는 진행 상태였다. 이 문서 갱신은 별도 커밋이다.
+- 관상 최종 SHA에서 npm run check:payment-preflight, npm run check:payment, npm run check:pre-push 모두 종료 코드 0. 결제 검사 80건, Node 6,986건과 Jest 9,950건 통과, 각각 1건 건너뜀. 앞서 관상 보고서·채점, 앱인토스 모의 테스트 122건, 홈 검색·H1·번역 66건 통과. 테스트 데이터는 실제 결제나 승인 증빙이 아니다.
+- 검증 로그와 화면 캡처는 `C:/Users/user/.codex/visualizations/2026/12/17/01a28541-272a-7c90-9462-fe366dfd992e`에 있다. 최종 로그는 review-check-*.log이며 실제 변경 목록은 compared-mayi.txt다.
+- 운영과 스테이징에 배포하지 않았다. 실제 승인 상태와 SKU 미확인으로 관상 상품 판매 차단을 유지했다. 앱인토스 상품 등록, 판매 활성화, 실결제는 하지 않는다.
 
 ## 승인 상태
 
@@ -28,6 +27,10 @@ next: 원격 main의 기존 TodayHubClient CI 실패가 복구됐는지 확인�
 - “앱인토스에서도 유료 상담 결제가 가능하도록해줘”
 - “9,999원 (공급가 9,090원)”
 - “탐정같은 느낌으로 꽃돼지를 그려주면 좋겠다”
+
+- “H1 검사기와 회귀 테스트만 별도 커밋으로 먼저 복구한 뒤 관상 반영”
+- “앱인토스 신규 상품 등록, 실제 판매 활성화, 실결제는 진행하지 않습니다.”
+- “운영 배포와 스테이징 배포는 모두 보류합니다.”
 
 ## 작업 규칙과 함정
 
@@ -43,7 +46,6 @@ next: 원격 main의 기존 TodayHubClient CI 실패가 복구됐는지 확인�
 
 - [x] 관상 개편, 탐정 연이 및 동물 그림, 웹 단건 결제와 앱인토스 주문 검증 및 복구 경로 구현
 - [x] 360·390·430·1280px 모의 입력 화면 검수, 관상 검사와 Worker 빌드, 앱인토스 모의 검증
-- [ ] 콘솔 승인 상품과 가격 확인 후 근거가 있는 값만 설정한다. 미승인 상태에서는 판매 차단을 유지한다.
-- [ ] 앱인토스 테스트 환경에서 구매, 취소, 미결 주문 복구, 중복 지급 방지와 재열람을 확인한다. 실제 사용자 사진으로 기기별 품질도 별도 검수한다.
-- [ ] 사용자 배포 보류가 해제된 경우에만 운영 반영을 검토한다.
-
+- [x] H1 회귀 복구와 CI 성공 확인 후 관상 및 결제 변경을 main에 반영
+- [x] 모의 환경에서 취소·미결 주문 복구·중복 지급 방지·재열람 검증
+- [ ] 로그인 완료 후 콘솔의 승인 여부와 상품 근거를 조회하고 기록한다. 판매 설정 변경과 배포는 범위 밖이다.
