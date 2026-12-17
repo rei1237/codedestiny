@@ -19029,14 +19029,14 @@ function renderZiwei(p, natal, targetId) {
     return birth.unknownHour === true || profileBirth.unknownHour === true;
   }
   function _zwBirthTimeNoticeHtml(blocked) {
-    var html = '<div class="zw-birth-time-notice" role="' + (blocked ? 'alert' : 'note') + '" ' + (blocked ? 'data-ziwei-birth-time-required' : 'data-ziwei-birth-time-statement') + '="" style="margin:10px 0;padding:11px 13px;border:1px solid rgba(245,217,145,0.45);border-radius:10px;background:rgba(245,217,145,0.10);color:#efe8ff;font-size:0.82rem;line-height:1.6;word-break:keep-all;text-align:left;">'
-      + '<strong style="color:#fff4d6;">' + _ZW_BIRTH_TIME_STATEMENT + '</strong>';
+    var html = '<div class="zw-birth-time-notice" role="' + (blocked ? 'alert' : 'note') + '" ' + (blocked ? 'data-ziwei-birth-time-required' : 'data-ziwei-birth-time-statement') + '="" style="margin:10px 0;padding:11px 13px;border:1px solid #e3bf6a;border-radius:10px;background:#fff8e8;color:#3d2e17;font-size:0.82rem;line-height:1.6;word-break:keep-all;text-align:left;">'
+      + '<strong style="color:#2b1d08;">' + _ZW_BIRTH_TIME_STATEMENT + '</strong>';
     if (blocked) {
-      html += '<div style="margin-top:6px;color:#d8cdee;">' + _ZW_BIRTH_TIME_BLOCK_DETAIL + '</div>'
-        + '<div style="margin-top:6px;color:#d8cdee;">태어난 시간 없이도 볼 수 있는 상담</div>'
+      html += '<div style="margin-top:6px;color:#5a4526;">' + _ZW_BIRTH_TIME_BLOCK_DETAIL + '</div>'
+        + '<div style="margin-top:6px;color:#5a4526;font-weight:700;">태어난 시간 없이도 볼 수 있는 상담</div>'
         + '<ul style="margin:4px 0 0;padding-left:18px;">'
-        + '<li><a href="/life-book-ai/" style="color:#f5d991;font-weight:700;">인생의 책 (사주)</a> · 태어난 시간 없이도 연월일 세 기둥으로 풀어요</li>'
-        + '<li><a href="/astrology-ai/" style="color:#f5d991;font-weight:700;">점성술 전문가 상담</a> · 시간 없이도 태양과 행성의 별자리로 풀어요</li>'
+        + '<li><a href="/life-book-ai/" style="color:#8a4f00;font-weight:700;text-decoration:underline;">인생의 책 (사주)</a> · 태어난 시간 없이도 연월일 세 기둥으로 풀어요</li>'
+        + '<li><a href="/astrology-ai/" style="color:#8a4f00;font-weight:700;text-decoration:underline;">점성술 전문가 상담</a> · 시간 없이도 태양과 행성의 별자리로 풀어요</li>'
         + '</ul>';
     }
     return html + '</div>';
@@ -20196,7 +20196,13 @@ function renderZiwei(p, natal, targetId) {
       // 2026-12-17 자미 단독 상품은 생시 필수. 결제 안내 전에 본인 시간을 확인한다(결제 복귀는 코어를 바로 부른다).
       if (_zwBirthTimeUnknownNow()) {
         var zwBlockedOut = document.getElementById('zwCompatResult');
-        if (zwBlockedOut) zwBlockedOut.innerHTML = _zwBirthTimeNoticeHtml(true);
+        if (zwBlockedOut) {
+          // 막는 안내가 같은 문장을 다시 말하므로 폼 위의 짧은 안내는 감춘다. 아래 여백은 바깥 margin 이 새지 않게 padding 으로 둔다.
+          var zwFormNote = null;
+          for (var zwUp = zwBlockedOut.parentNode, zwDepth = 0; zwUp && zwUp.querySelector && !zwFormNote && zwDepth < 4; zwUp = zwUp.parentNode, zwDepth++) zwFormNote = zwUp.querySelector('[data-ziwei-birth-time-statement]');
+          if (zwFormNote) zwFormNote.style.display = 'none';
+          zwBlockedOut.innerHTML = '<div style="padding:1px 0 12px;">' + _zwBirthTimeNoticeHtml(true) + '</div>';
+        }
         return;
       }
       if (typeof window._cdCoinGatePerUse === 'function') {
