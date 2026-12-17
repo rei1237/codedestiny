@@ -67,6 +67,21 @@ export const ZIWEI_V2_SECTION_RULES = Object.freeze({
   essence: "essence는 personality_profile에서 정리한 핵심 성향을 전제로, 명궁 주성과 강약을 첫 흐름에 자연스럽게 밝히고 신궁·보성·살성의 영향까지 통합하세요. 앞 문단의 장면을 되풀이하지 말고 새 장면이나 새 근거로 넓히세요.",
 });
 
+// 성향 묶음(2026-12-17 2-4b)이 있는 새 상담에서만 쓰는 자리. 묶음이 없으면 어떤 값도 읽지 않는다.
+// 첫 대목은 사람을 알아보고, 뒤 대목은 carrier 섹션 첫머리에서 배정된 다른 성향 하나를 한두 문장 짚는다.
+export const ZIWEI_TRAIT_CHAPTERS = Object.freeze([
+  { id: "nature" }, { id: "foundation", topic: "mind" }, { id: "flow", topic: "people" },
+  { id: "achievement", topic: "work" }, { id: "relation", topic: "love" }, { id: "closing", topic: "decision" },
+]);
+export const ZIWEI_TRAIT_CARRIER = Object.freeze({ nature: "personality_profile", foundation: "structure_core", flow: "flow", achievement: "career", relation: "relationship", closing: "caution" });
+export const ZIWEI_TRAIT_FOCUS = "이 상담의 첫 대목 — 타고난 성향 근거로 이 사람을 먼저 정확히 알아보고, 명궁·신궁의 본질로 그 이유를 밝힌 뒤, 질문에 대한 별궁의 답을 결론부터 전하는 흐름";
+export const ZIWEI_TRAIT_THEN = "질문에 대한 답은 core_answer가 결론부터 말하므로, personality_profile은 그 답으로 건너가는 한 문장으로 맺는다.";
+export const ZIWEI_TRAIT_SECTION_RULES = Object.freeze({
+  personality_profile: "personality_profile은 이 상담의 첫 문단입니다. 첫 문장부터 [타고난 성향 근거]의 대표 성향으로 이 사람을 알아보세요. 위로나 질문 되짚기로 시작하지 마세요. 장면, 남들이 잘못 보는 점, 그때 지키려던 마음, 장점과 약점, 도움이 되는 행동을 한 흐름으로 잇고, 장면은 '이럴 때 이렇게 하시죠'처럼 지금의 버릇으로 분명히 말하세요. 이 섹션만은 은유와 3단 골격을 쓰지 말고, 성격 단어를 나열하거나 별 이름부터 설명하지 마세요. 읽는 사람이 '내 이야기다' 하고 고개를 끄덕이게 쓰세요.",
+});
+// 생시를 모르면 명궁·신궁·12궁 자리는 정오 기준 배치라 이 사람의 성향이 아니다.
+export const ZIWEI_TRAIT_UNKNOWN_TIME = "- 태어난 시각을 몰라 명궁·신궁과 12궁의 자리는 정오로 놓아 본 배치입니다. '당신은 어떤 사람'이라는 말은 [타고난 성향 근거]와 태어난 해의 사화에서만 꺼내고, 궁의 주성이나 강약을 이 사람의 성격으로 말하지 마세요. 궁을 다루는 대목은 그 궁이 맡는 삶의 주제와 할 일로 풀어 쓰세요.";
+
 /** 질문을 받지 않는 묶음의 헤더 줄(판 1의 '현재 가장 궁금한 질문' 줄 자리). */
 export const ZIWEI_V2_NO_QUESTION_LINE = "질문 처리: 사용자의 질문은 첫 대목에서 이미 받아 답했습니다. 질문 문장을 다시 옮겨 적거나 풀어 쓰지 말고, 상담 주제와 이번 대목의 관점으로만 비추세요.";
 /** 질문을 받지 않는 묶음의 공통 규칙 줄(판 1의 '자유 질문을 먼저 붙잡고' 줄 자리). */

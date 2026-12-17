@@ -57,3 +57,10 @@ it("remedy cases and block fail closed, stay Korean-only and within 500 chars", 
   expect(utils.ziweiPromptWithinRemedyBudget("s".repeat(utils.ZIWEI_REMEDY_PROMPT_BUDGET), build, block)).toBe(build(""));
   expect(utils.ziweiPromptWithinRemedyBudget("s".repeat(utils.ZIWEI_REMEDY_PROMPT_BUDGET), build, "")).toBe(build(""));
 });
+
+// 2026-12-17 2-4b: 성향 묶음이 없는 판 2 상담(이미 시작한 상담)의 지시문. 값은 묶음을 넣기 직전 소스(6f5835ca93)에서 쟀다.
+it("V2 prompts without a trait pack stay byte for byte", async () => {
+  const { createHash } = await import("node:crypto");
+  const prompts = utils.ZIWEI_V2_GROUP_SPECS.map((group) => utils.buildSectionGroupPrompt(input, fixtureChart, group, utils.ZIWEI_V2_PLAN));
+  expect(createHash("sha256").update(prompts.join("\n")).digest("hex")).toBe("c39ba117711fa8ff3b3721d889c34e49c26f7be5a17d82e96eb753d87bb5336c");
+});

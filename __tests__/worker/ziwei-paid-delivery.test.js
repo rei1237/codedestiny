@@ -3,7 +3,7 @@ import { jest } from "@jest/globals";
 
 const uid = "64b7f2a1c3d4e5f601234567";
 const body = { name: "검사", gender: "female", birthDate: "1993-07-21", birthTime: "09:00", birthPlace: { city: "서울", country: "KR", latitude: 37.5665, longitude: 126.978, timezone: "Asia/Seoul" }, topic: "전체 명반 해석", calendarType: "solar", focusArea: "overall", accessType: "pass" };
-let settleStuck, release, card, settleDue, utils, route, docs, provider, chart, fault, blocked, mode, userId, usage, refund, fetchBlock, lostConfirmation, passRefund, consumeResult, accessQueue, passOrder, withdrawn;
+let realChart, settleStuck, release, card, settleDue, utils, route, docs, provider, chart, fault, blocked, mode, userId, usage, refund, fetchBlock, lostConfirmation, passRefund, consumeResult, accessQueue, passOrder, withdrawn;
 const clone = value => value == null ? value : structuredClone(value);
 function query(value) { const result = Promise.resolve(value); result.lean = async () => clone(value); result.select = result.sort = () => result; return result; }
 const getPath = (doc, key) => key.split(".").reduce((row, part) => row?.[part], doc);
@@ -62,6 +62,7 @@ beforeAll(async () => {
   const models = await import("../../worker/lib/models.js");
   const entitlement = await import("../../worker/lib/entitlement-policy.js");
   const structured = await import("../../worker/lib/structured-consultation.js");
+  realChart = (await import("../../worker/lib/ziwei-ai-chart.js")).calculateZiweiAiChart;
   jest.unstable_mockModule("../../worker/lib/db.js", () => ({ ...db, connectDb: async () => {}, withMongoRetry: async (_env, work) => work() }));
   jest.unstable_mockModule("../../worker/lib/auth.js", () => ({ ...auth, getOptionalUserFromRequest: async () => ({ userId }) }));
   jest.unstable_mockModule("../../worker/lib/models.js", () => ({ ...models, ZiweiAiConsultation: model, ZiweiCalculationPreparation: { findById: () => query(null) },
@@ -454,6 +455,45 @@ it("V2: new requests pin plan 2, quote the question only in the nature group and
 it("kill switch keeps new requests on plan 1", async () => {
   await start(); expect(docs[0].llmMeta.groupPlanVersion).toBeUndefined();
   expect(provider.mock.calls[0][2].logContext.sectionGroup).toBe("foundation");
+});
+// 2026-12-17 2-4b: 새 한국어 상담은 성향 묶음을 저장하고, 스위치를 꺼도 저장본으로 끝난다. 빠진 성향은 저장한 문장으로 더한다.
+describe("trait pack", () => {
+  const startWith = (env, extra = {}) => route(new Request("https://mock.test/api/ziwei-ai/start", { method: "POST", headers: { "Content-Type": "application/json", "idempotency-key": "original-paid-request" }, body: JSON.stringify({ ...body, userQuestion: QUESTION, ...extra }) }), env);
+  const ON = { TRAIT_PROFILE_V2: "ziwei-ai" };
+  beforeEach(() => { chart.mockImplementation(realChart); provider.mockImplementation(v2Provider()); });
+
+  it("pins the pack at the start, reads only the saved copy and supplements a body that missed the trait", async () => {
+    await startWith(ON);
+    const pack = docs[0].llmMeta.traitPack;
+    expect(docs[0].llmMeta).toMatchObject({ answerVoice: "answer-voice-v6", traitFirst: "v2" });
+    expect(Object.keys(pack.rows)[0]).toBe("nature");
+    let response;
+    for (let i = 0; i < 12 && docs[0].status !== "completed"; i++) response = await startWith({});
+    expect(response.status).toBe(200);
+    expect(docs[0].llmMeta.traitPack).toEqual(pack);
+    for (const [, prompt, options] of provider.mock.calls) {
+      const id = options.logContext.sectionGroup;
+      if (id !== "meta") expect(prompt).toContain(pack.rows[id] ? pack.rows[id].lines[1] : "[타고난 성향]");
+      expect(options.systemPrompt).toContain("answer-voice-v6");
+    }
+    expect(groupCalls("relation")[0][1]).toContain("유년사화");
+    const sections = JSON.parse(docs[0].messages[1].content).sections;
+    expect(sections.personality_profile.body.startsWith("먼저 어떤 분인지부터 말할게요.")).toBe(true);
+    expect(sections.essence.body).not.toContain("먼저 어떤 분인지부터");
+  });
+
+  it("keeps the old prompts when the switch is off, the language is not Korean or the saved consultation has no pack", async () => {
+    for (const [env, extra] of [[{}, {}], [ON, { locale: "en" }]]) {
+      docs = [];
+      await startWith(env, extra);
+      expect(docs[0].llmMeta.traitPack).toBeUndefined();
+      expect(docs[0].llmMeta.answerVoice).not.toBe("answer-voice-v6");
+    }
+    docs = []; provider.mockClear();
+    await startWith({}); await startWith(ON);
+    expect(provider.mock.calls.at(-1)[1]).not.toContain("[타고난 성향");
+    expect(provider.mock.calls.at(-1)[1]).toContain("[핵심 성향 Context");
+  });
 });
 it("V2: a group that stays repeated is salvaged and delivered instead of refunded", async () => {
   mode = "paid";
