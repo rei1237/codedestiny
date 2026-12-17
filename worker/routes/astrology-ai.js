@@ -36,6 +36,10 @@ import { callGeminiText } from "../lib/gemini.js";
 import { isStagingLlmMockEnabled } from "../lib/staging-llm-mock.js";
 import { cmsPromptModelConfig, cmsPromptText } from "../lib/cms-prompts.js";
 import { appendExpertPersona } from "../lib/expert-character-personas.js";
+import { TRAIT_PACK_VOICE, buildTraitPack, traitPackLines, traitPackOf, traitPackOn } from "../lib/consultation-trait-pack.js";
+import { collectTraitProfiles } from "../lib/consultation-trait-source.js";
+import { traitAdditions, traitPromptWithinBudget, withOpeningTrait } from "../lib/consultation-trait-start.js";
+import { TRAIT_FIRST_META_V2 } from "../lib/trait-profile/index.js";
 import { tokensRequiredForChars } from "../lib/llm-budget.js";
 import { hasRenderableLlmText, isCompleteLlmResponse } from "../lib/llm-result-delivery.js";
 import { createLlmCacheStore } from "../lib/llm-cache-store.js";
@@ -797,6 +801,8 @@ async function calculateAstrologyChart(env, normalized, requestUrl, options = {}
   const [dayStart, dayEnd] = birthTimeUnknown ? await Promise.all([[0, 0], [23, 59]].map(([hour, minute]) => getSwissWesternChart(env, { ...input.calculationInput, hour, minute }, {
     premium: true, strictSwiss: true, allowFallback: false, requestUrl,
   }).catch(() => null))) : [];
+  // 성향 묶음용 원본(새 상담만). 저장하는 차트와 계산 결과는 바꾸지 않는다.
+  options.onTraitSource?.('western', birthTimeUnknown ? { chart: natalRaw, ...(dayStart && dayEnd ? { earlier: dayStart, later: dayEnd } : {}), timeUnknown: true } : natalRaw);
   const natalPosition = (name) => (birthTimeUnknown ? positionWithoutBirthTime(name, rawPlanets[name], dayStart?.planets?.[name], dayEnd?.planets?.[name]) : positionFromNode(rawPlanets[name]));
   const nodePosition = (node) => {
     const position = positionFromNode(node);
@@ -952,9 +958,21 @@ export function getDefaultSystemPrompt() {
 }
 
 /** CMS 오버라이드가 있으면 그것을, 없거나 조회 실패면 코드 기본값을 쓴다. 캐릭터(윤달) 페르소나는 그 뒤에 붙는다. */
-async function resolveSystemPrompt(env) {
+async function resolveSystemPrompt(env, traitPack = null) {
   const base = await cmsPromptText(env, "astrology-ai", buildSystemPrompt());
-  return appendExpertPersona(env, "yun", base);
+  return traitPackOf(traitPack) ? appendExpertPersona(env, "yun", base, { answerVoice: TRAIT_PACK_VOICE, domains: ["astrology"] }) : appendExpertPersona(env, "yun", base);
+}
+
+// 성향 묶음(TRAIT_PROFILE_V2 'astrology-ai', 2026-12-17 2-4b)의 장 배정. 첫 부분이 사람을 깊게 알아보고, 뒤 부분은 그 주제의 다른 성향 하나로 연다. 1년 흐름은 성향 소개 없이 시작한다.
+const ASTROLOGY_TRAIT_CHAPTERS = Object.freeze([
+  { id: "opening_core" }, { id: "personal_growth", topic: "mind" }, { id: "evidence_domains", topic: "work" }, { id: "timing_action", topic: "decision" }, { id: "relationship_patterns", topic: "love" },
+]);
+// 다 쓴 상담에 성향이 빠졌으면 저장한 문장을 그 부분의 첫 문단 앞에 더한다. 모든 검사 뒤에 부르고, 실패하면 원문 그대로 낸다.
+function supplementAstrologyTraits(sections, traitPack) {
+  const texts = ASTROLOGY_SECTIONS.map((section) => ({ id: section.key, text: sections[section.key]?.text || "" }));
+  let extras = {};
+  try { extras = traitAdditions(traitPack, texts); } catch { /* 원문 그대로 */ }
+  return texts.map(({ id, text }) => withOpeningTrait(text, extras[id])).filter(Boolean).join("\n\n");
 }
 
 function buildSystemPrompt() {
@@ -1208,7 +1226,8 @@ function dropClosingInvitation(text) {
   return body;
 }
 
-function buildSectionPrompt(input, chart, section, repairLines = []) {
+function buildSectionPrompt(input, chart, section, repairLines = [], { traitPack = null, traitLevel = 0 } = {}) {
+  const traitLines = traitPackLines(traitPack, section.key, { level: traitLevel, then: "이어서 질문에 답한 뒤 그 이유를 중심축으로 풀어 간다. 소제목은 이 첫 문단 뒤부터 쓴다." });
   const reasoningLines = section.reasoningKeys
     .map((key) => getReasoningSectionSpec(key))
     .filter(Boolean)
@@ -1224,6 +1243,7 @@ function buildSectionPrompt(input, chart, section, repairLines = []) {
     "",
     ...buildSharedContextLines(input, chart),
     "",
+    ...traitLines,
     `[이번에 쓸 부분] ${section.label}`,
     section.guide,
     `이 부분만으로 공백 제외 최소 ${section.minChars.toLocaleString("ko-KR")}자, 목표 ${section.targetMinChars.toLocaleString("ko-KR")}~${section.maxChars.toLocaleString("ko-KR")}자로 쓰세요.`,
@@ -1263,8 +1283,9 @@ async function generateSectionedConsultation(env, input, chart, options = {}) {
       minTokens: tokensRequiredForChars(section.maxChars),
       maxTokens: sectionMaxOutputTokens,
     });
-    const ai = await callGeminiText(env, buildSectionPrompt(input, chart, section, repairLines), {
-      systemPrompt: await resolveSystemPrompt(env),
+    const systemPrompt = await resolveSystemPrompt(env, options.traitPack);
+    const ai = await callGeminiText(env, traitPromptWithinBudget(systemPrompt, (traitLevel) => buildSectionPrompt(input, chart, section, repairLines, { traitPack: options.traitPack, traitLevel })), {
+      systemPrompt,
       taskType: "fortune",
       temperature: modelConfig.temperature ?? options.temperature ?? 0.72,
       maxOutputTokens: modelConfig.maxOutputTokens ?? sectionMaxOutputTokens,
@@ -1353,7 +1374,7 @@ async function generateSectionedConsultation(env, input, chart, options = {}) {
     if (complete && (issues.length || hasRepeatedReportPassage(content))) {
       throw Object.assign(new Error("LLM_QUALITY_CHECK_FAILED"), { code: "LLM_QUALITY_CHECK_FAILED", issues });
     }
-    return { content, complete, sections, attempts, provider: Object.values(sections)[0]?.provider || "", model: Object.values(sections)[0]?.model || "", quality: { charCount: countPaidReportBodyChars(content), minLength, maxLength } };
+    return { content: complete && options.traitPack ? supplementAstrologyTraits(sections, options.traitPack) : content, complete, sections, attempts, provider: Object.values(sections)[0]?.provider || "", model: Object.values(sections)[0]?.model || "", quality: { charCount: countPaidReportBodyChars(content), minLength, maxLength } };
   }
   const results = await Promise.all(ASTROLOGY_SECTIONS.map((section) => runSection(section, [], 0)));
 
@@ -1925,7 +1946,9 @@ async function handleStart(request, env, _routeContext = null, recoveryAuth = nu
     } else {
       const resumeBody = { ...body, idempotencyKey };
       delete resumeBody.accessToken;
-      doc = await AstrologyAiConsultation.create({ ...owner, idempotencyKey, inputHash: normalized.inputHash, birthInfo: normalized.input.birthInfo, topic: normalized.input.topic, userQuestion: normalized.input.userQuestion, accessType: access.accessType, accessSource: nativeTossContext(request) ? "toss" : "", paymentId: clean(access.paymentId, 160), messages: [], status: "generating", generationLease: lease, llmMeta: { resumeBody, sections: {}, attempts: {} } });
+      doc = await AstrologyAiConsultation.create({ ...owner, idempotencyKey, inputHash: normalized.inputHash, birthInfo: normalized.input.birthInfo, topic: normalized.input.topic, userQuestion: normalized.input.userQuestion, accessType: access.accessType, accessSource: nativeTossContext(request) ? "toss" : "", paymentId: clean(access.paymentId, 160), messages: [], status: "generating", generationLease: lease,
+        // 성향 2판은 새 한국어 상담에만 고정한다. 묶음은 차트를 처음 계산할 때 한 번 만든다.
+        llmMeta: { resumeBody, sections: {}, attempts: {}, ...(traitPackOn(env, SERVICE_KEY, storedAiLocale({ llmMeta: { resumeBody } })) ? { traitFirst: TRAIT_FIRST_META_V2 } : {}) } });
       doc = typeof doc.toObject === "function" ? doc.toObject() : doc;
     }
   } catch (error) {
@@ -1952,14 +1975,17 @@ async function handleStart(request, env, _routeContext = null, recoveryAuth = nu
         delete resumeBody.accessToken;
         doc = await saveAstrologyDelivery(locked, { llmMeta: { ...doc.llmMeta, resumeBody } }, sessionId);
       }
-      const basis = await resolveExpertCalculation('astrology', doc.astrologyChart, () => calculateAstrologyChart(env, normalized, request.url), { env, snapshot: doc.llmMeta?.engineFacts, existing: Boolean(existing), input: normalized.input });
+      const traitSource = doc.llmMeta?.traitFirst === TRAIT_FIRST_META_V2 && !doc.llmMeta.traitPack ? collectTraitProfiles() : null;
+      const basis = await resolveExpertCalculation('astrology', doc.astrologyChart, () => calculateAstrologyChart(env, normalized, request.url, traitSource ? { onTraitSource: traitSource.onTraitSource } : {}), { env, snapshot: doc.llmMeta?.engineFacts, existing: Boolean(existing), input: normalized.input });
       const chart = basis.value;
       calculated = true;
-      doc = await saveAstrologyDelivery(locked, { astrologyChart: chart, ...(basis.engineFacts ? { llmMeta: { ...doc.llmMeta, engineFacts: basis.engineFacts } } : {}) }, sessionId);
+      const traitPack = traitSource ? buildTraitPack({ profiles: traitSource.profiles(), chapters: ASTROLOGY_TRAIT_CHAPTERS }) : null;
+      const newMeta = { ...(basis.engineFacts ? { engineFacts: basis.engineFacts } : {}), ...(traitPack ? { answerVoice: TRAIT_PACK_VOICE, traitPack } : {}) };
+      doc = await saveAstrologyDelivery(locked, { astrologyChart: chart, ...(Object.keys(newMeta).length ? { llmMeta: { ...doc.llmMeta, ...newMeta } } : {}) }, sessionId);
       const generated = await runWithAiLocale(storedAiLocale(doc), async () => generateSectionedConsultation(env, normalized.input, chart, {
         minLength: ASTROLOGY_AI_MIN_RESULT_CHARS, maxLength: ASTROLOGY_AI_MAX_RESULT_CHARS,
         sectionMaxOutputTokens: ASTROLOGY_AI_SECTION_MAX_OUTPUT_TOKENS, fallbackToWorkersAI: false,
-        sections: doc.llmMeta?.sections, attempts: doc.llmMeta?.attempts, rawResponses: doc.llmMeta?.rawResponses,
+        sections: doc.llmMeta?.sections, attempts: doc.llmMeta?.attempts, rawResponses: doc.llmMeta?.rawResponses, traitPack: traitPackOf(doc.llmMeta?.traitPack),
         checkpoint: async ({ sections, attempts, rawResponses }) => {
           const content = ASTROLOGY_SECTIONS.map(section => sections[section.key]?.text || "").filter(Boolean).join("\n\n");
           doc = await saveAstrologyDelivery(locked, {
@@ -1971,6 +1997,8 @@ async function handleStart(request, env, _routeContext = null, recoveryAuth = nu
       doc = await saveAstrologyDelivery(locked, {
         status: generated.complete ? "delivery_pending" : "partial",
         llmMeta: { ...doc.llmMeta, provider: generated.provider, model: generated.model, quality: generated.quality },
+        // 보강한 본문은 여기서 한 번 저장한다(묶음이 없으면 위에서 저장한 본문 그대로).
+        ...(generated.complete && traitPackOf(doc.llmMeta?.traitPack) ? { messages: [{ role: "user", content: normalized.input.userQuestion || normalized.input.topic, createdAt: now }, { role: "assistant", content: generated.content, createdAt: now }] } : {}),
       }, sessionId);
       if (!generated.complete) return json({ ...publicSession(doc), retryable: true }, { status: 202 });
     }
@@ -2287,7 +2315,10 @@ export const __astrologyAiTestUtils = {
   calculateAstrologyChart,
   buildAstrologyAnalysisBasis,
   ASTROLOGY_SECTIONS,
+  ASTROLOGY_TRAIT_CHAPTERS,
   buildSectionPrompt,
+  resolveSystemPrompt,
+  supplementAstrologyTraits,
   generateSectionedConsultation,
   sanitizeConsultationText,
   dropClosingInvitation,

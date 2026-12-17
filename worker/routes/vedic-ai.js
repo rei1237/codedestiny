@@ -4,6 +4,10 @@ import { deferStoredGgulDelivery, ggulNativeLeaseMs, ggulNativeTimeoutMs } from 
 import { resolveExpertCalculation } from '../lib/expert-consumer-facts.js';
 import { selectAnswerVoice, PLAIN_ANSWER_VOICE_VERSION } from '../lib/consultation-answer-contract.js';
 import { appendExpertPersona } from '../lib/expert-character-personas.js';
+import { TRAIT_PACK_VOICE, buildTraitPack, traitPackLines, traitPackOf, traitPackOn } from '../lib/consultation-trait-pack.js';
+import { systemTraitProfile } from '../lib/consultation-trait-source.js';
+import { traitAdditions, traitPromptWithinBudget, withOpeningTrait } from '../lib/consultation-trait-start.js';
+import { TRAIT_FIRST_META_V2 } from '../lib/trait-profile/index.js';
 import { jsonSchemaFromExample } from "../lib/json-text-repair.js";
 import { normalizeNarrativeBody } from '../lib/paid-narrative-candidate.js';
 import { salvageTruncatedJsonObject } from '../../lib/llm-text.js';
@@ -894,8 +898,8 @@ async function refundCardPaymentOnFailure(env, auth, access, error) {
 }
 
 // 해석 어휘도 프롬프트 사본에서만 품위를 한국어로 바꾼다. 어휘 모듈의 필터는 영문 값을 쓴다.
-function knowledgeForPrompt(chart) {
-  const knowledge = buildVedicKnowledgeContext(chart);
+function knowledgeForPrompt(chart, symbolsOnly = false) {
+  const knowledge = buildVedicKnowledgeContext(chart, { symbolsOnly });
   return knowledge?.notableGrahas ? { ...knowledge, notableGrahas: withKoreanDignity(knowledge.notableGrahas) } : knowledge;
 }
 
@@ -1076,7 +1080,26 @@ function buildGroupOutputExample(group, score = 0) {
   };
 }
 
-function buildGroupPrompt(input, chart, group, repairLines = []) {
+// 성향 묶음(TRAIT_PROFILE_V2 'vedic-ai', 2026-12-17 2-4b)의 장 배정. 첫 섹션이 사람을 깊게 알아보고, 뒤 섹션은 그 주제의 다른 성향 하나로 연다.
+// 근거 흐름 묶음은 성향 소개 없이 시작한다.
+const VEDIC_TRAIT_CHAPTERS = Object.freeze([
+  { id: "karma_origin" }, { id: "dharma_artha", topic: "work" }, { id: "relationship_soul", topic: "love" }, { id: "dasha_upaya", topic: "decision" },
+]);
+// 다 쓴 상담에 성향이 빠졌으면 저장한 문장을 그 섹션 첫머리에 더한다. 모든 검사 뒤에 부르고, 실패하면 원문 그대로 낸다.
+function supplementVedicTraits(content, traitPack) {
+  try {
+    const parsed = JSON.parse(content);
+    const extras = traitAdditions(traitPack, READING_SECTION_KEYS.map((id) => ({ id, text: parsed.sections?.[id]?.body || "" })));
+    if (!Object.keys(extras).length) return content;
+    for (const [id, extra] of Object.entries(extras)) parsed.sections[id] = { ...parsed.sections[id], body: withOpeningTrait(parsed.sections[id].body, extra) };
+    return JSON.stringify(parsed);
+  } catch {
+    return content;
+  }
+}
+
+function buildGroupPrompt(input, chart, group, repairLines = [], { traitPack = null, traitLevel = 0 } = {}) {
+  const traitLines = traitPackLines(traitPack, group.key, { level: traitLevel, then: "이어서 라그나와 달의 나크샤트라가 그 성향을 어떻게 말하는지로 넘어간다." });
   const canonicalFacts = buildCanonicalFactsLine(chart);
   const sectionKeys = group.sectionKeys || [];
   const otherLabels = READING_SECTION_KEYS
@@ -1099,6 +1122,7 @@ function buildGroupPrompt(input, chart, group, repairLines = []) {
     "섹션별로 반드시 인용해야 할 계산값과 다룰 내용:",
     // 이 그룹이 맡은 섹션의 근거 줄만 싣는다 — 남의 섹션 지시가 들어가면 모델이 그것까지 쓴다.
     ...buildSectionEvidenceLines(chart).filter((line) => sectionKeys.some((key) => line.startsWith(`- ${key} `))),
+    ...traitLines,
     ...(canonicalFacts ? ["", `계산 확정값 (본문에서 이 값과 다르게 서술하는 것을 금지): ${canonicalFacts}`] : []),
     "",
     `이름 또는 닉네임: ${input.birthInfo.name || "없음 — 본문에서는 이름 없이 '당신'으로만 부른다"}`,
@@ -1124,7 +1148,7 @@ function buildGroupPrompt(input, chart, group, repairLines = []) {
     JSON.stringify(compactChartForPrompt(chart)),
     "",
     "전통 조티시 해석 어휘 (계산값에만 적용):",
-    JSON.stringify(knowledgeForPrompt(chart)),
+    JSON.stringify(knowledgeForPrompt(chart, traitLines.length > 0)),
     "",
     // 아래 확정값은 그대로 사용자 화면의 근거 패널로도 나간다. 본문이 그 표를 벗어나지 않게 못 박는다.
     ...buildEvidenceRuleLines(buildVedicAnalysisBasis(chart)),
@@ -1498,8 +1522,9 @@ async function generateVedicGroup(env, input, chart, group, context, repairLines
   // 직전 시도가 MAX_TOKENS 로 잘렸으면 같은 예산 재시도가 또 잘려 환불된다 — 재시도만 2배(≤32768). 기본 예산(원가 예약)은 그대로.
   const tokens = options.truncationRetry ? Math.max(groupBaseTokens, Math.min(32768, groupBaseTokens * 2)) : groupBaseTokens;
   try {
-    const result = await callGeminiJsonWithRetry(env, buildGroupPrompt(input, chart, group, repairLines), {
-      systemPrompt: await appendExpertPersona(env, "yunVedic", await cmsPromptText(env, "vedic-ai", SYSTEM_PROMPT), { domains:["vedic"], locale:options.locale, answerVoice:options.answerVoice }),
+    const systemPrompt = await appendExpertPersona(env, "yunVedic", await cmsPromptText(env, "vedic-ai", SYSTEM_PROMPT), { domains:["vedic"], locale:options.locale, answerVoice:options.answerVoice });
+    const result = await callGeminiJsonWithRetry(env, traitPromptWithinBudget(systemPrompt, (traitLevel) => buildGroupPrompt(input, chart, group, repairLines, { traitPack: options.traitPack, traitLevel })), {
+      systemPrompt,
       taskType: "fortune",
       // 재작성 웨이브는 온도를 낮춰 부른다 — 오버라이드가 있어도 그 관계는 유지한다.
       temperature: repairLines.length
@@ -1637,7 +1662,7 @@ async function generateInitialReading(env, input, chart, context, options = {}) 
     // MIN_INITIAL_READING_CHARS must not be recorded as ok.
     const quality = validateConsultationQuality(content, qualityOptions);
     const first = Object.values(rows)[0];
-    return { content, complete, meta: { provider: first?.provider || "", model: first?.model || "", quality, groups: rows, attempts } };
+    return { content: complete && options.traitPack ? supplementVedicTraits(content, options.traitPack) : content, complete, meta: { provider: first?.provider || "", model: first?.model || "", quality, groups: rows, attempts } };
   }
 
   // 웨이브 1 — 전 그룹 동시 생성. 벽시계는 그룹 시간의 합이 아니라 가장 느린 그룹 하나다.
@@ -1758,7 +1783,9 @@ async function generateConsultation({ request, env, auth, body, normalized, idem
     } else {
       const resumeBody = { ...body, idempotencyKey, locale: normalized.locale };
       delete resumeBody.accessToken;
-      doc = await VedicAiConsultation.create({ ...owner, idempotencyKey, inputHash: normalized.inputHash, birthInfo: normalized.input.birthInfo, topic: normalized.input.topic, userQuestion: normalized.input.userQuestion, locale: normalized.locale, accessType: ["pass", "subscription"].includes(access.accessType) ? access.accessType : "paid", accessSource:nativeTossContext(request)?'toss':'', paymentId: access.paymentId || "", messages: [], status: "generating", generationLease: lease, llmMeta: { resumeBody, groups: {}, attempts: {}, answerVoice:selectAnswerVoice(env) } });
+      doc = await VedicAiConsultation.create({ ...owner, idempotencyKey, inputHash: normalized.inputHash, birthInfo: normalized.input.birthInfo, topic: normalized.input.topic, userQuestion: normalized.input.userQuestion, locale: normalized.locale, accessType: ["pass", "subscription"].includes(access.accessType) ? access.accessType : "paid", accessSource:nativeTossContext(request)?'toss':'', paymentId: access.paymentId || "", messages: [], status: "generating", generationLease: lease, llmMeta: { resumeBody, groups: {}, attempts: {}, answerVoice:selectAnswerVoice(env),
+        // 성향 2판은 새 한국어 상담에만 고정한다. 묶음은 차트를 처음 계산할 때 한 번 만든다.
+        ...(traitPackOn(env, SERVICE_KEY, normalized.locale) ? { traitFirst: TRAIT_FIRST_META_V2 } : {}) } });
       doc = typeof doc.toObject === "function" ? doc.toObject() : doc;
     }
   } catch (error) {
@@ -1782,18 +1809,23 @@ async function generateConsultation({ request, env, auth, body, normalized, idem
       const basis = await resolveExpertCalculation('vedic', doc.llmMeta?.chartSnapshot, () => calculateVedicAiChart(env, normalized.input, { requestUrl: request.url }), { env, snapshot: doc.llmMeta?.engineFacts, existing: Boolean(existing), input: normalized.input });
       const chart = basis.value;
       calculated = true;
+      const traitPack = doc.llmMeta?.traitFirst === TRAIT_FIRST_META_V2 && !doc.llmMeta.chartSnapshot
+        ? buildTraitPack({ profiles: [systemTraitProfile('vedic', chart)], chapters: VEDIC_TRAIT_CHAPTERS }) : null;
       const resumeBody = { ...body, idempotencyKey, locale: doc.locale };
       delete resumeBody.accessToken;
-      doc = await saveVedicDelivery(locked, { llmMeta: { ...doc.llmMeta, resumeBody: doc.llmMeta?.resumeBody || resumeBody, chartSnapshot: chart, ...(basis.engineFacts ? { engineFacts: basis.engineFacts } : {}) } }, sessionId);
+      doc = await saveVedicDelivery(locked, { llmMeta: { ...doc.llmMeta, resumeBody: doc.llmMeta?.resumeBody || resumeBody, chartSnapshot: chart, ...(basis.engineFacts ? { engineFacts: basis.engineFacts } : {}), ...(traitPack ? { answerVoice: TRAIT_PACK_VOICE, traitPack } : {}) } }, sessionId);
       const generated = await generateInitialReading(env, normalized.input, chart, context, {
         answerVoice: Object.hasOwn(doc.llmMeta, 'answerVoice') ? doc.llmMeta.answerVoice : selectAnswerVoice(env) && PLAIN_ANSWER_VOICE_VERSION,
+        traitPack: traitPackOf(doc.llmMeta.traitPack),
         locale: doc.locale, groups: doc.llmMeta.groups, attempts: doc.llmMeta.attempts, rawResponses: doc.llmMeta.rawResponses,
         checkpoint: async ({ groups, attempts, rawResponses }) => {
           const content = mergeVedicGroupPayloads(VEDIC_SECTION_GROUPS.map(group => groups[group.key]).filter(Boolean));
           doc = await saveVedicDelivery(locked, { llmMeta: { ...doc.llmMeta, groups, attempts, rawResponses }, messages: [{ role: "assistant", content, createdAt: now }] }, sessionId);
         },
       });
-      doc = await saveVedicDelivery(locked, { status: generated.complete ? "delivery_pending" : "partial", llmMeta: { ...doc.llmMeta, ...generated.meta } }, sessionId);
+      // 보강한 본문은 여기서 한 번 저장한다(묶음이 없으면 위에서 저장한 본문 그대로).
+      doc = await saveVedicDelivery(locked, { status: generated.complete ? "delivery_pending" : "partial", llmMeta: { ...doc.llmMeta, ...generated.meta },
+        ...(generated.complete && traitPackOf(doc.llmMeta.traitPack) ? { messages: [{ role: "assistant", content: generated.content, createdAt: now }] } : {}) }, sessionId);
       if (!generated.complete) return pendingResponse(doc);
     }
     const recheck = resumeSettlement ? null : await resolveStartAccess({ request, env, auth, body, normalized, idempotencyKey, pricing });
@@ -2120,6 +2152,8 @@ export const __vedicAiTestUtils = {
   MIN_INITIAL_READING_CHARS,
   MAX_INITIAL_READING_CHARS,
   buildGroupPrompt,
+  VEDIC_TRAIT_CHAPTERS,
+  supplementVedicTraits,
   mergeVedicGroupPayloads,
   generateInitialReading,
   buildPaymentPayload,

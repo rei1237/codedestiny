@@ -76,6 +76,7 @@ function fixture(accessType = 'pass') {
     ZiweiDeepReport: model, resolveSourceTransactionId: () => 'original-receipt',
     // 판 1 고정. 판 2 테스트는 실제 worker/lib/ziwei-deep-delivery-v2.js 를 덮어 넣는다.
     ZIWEI_DEEP_DELIVERY_PLAN_VERSION: 2, ziweiDeepDeliveryV2Enabled: () => false, isZiweiDeepPlanV2: () => false,
+    supplementDeepTraits: chapters => chapters, traitStartMeta: () => ({}), ziweiTraitProfileV2: () => null, ZIWEI_DEEP_TRAIT_CHAPTERS: [],
     isZiweiDeepChapterSettled: () => false, ziweiDeepSoftIssues: () => [], ziweiDeepRepairHint: () => '', scrubZiweiDeepBody: body => body, salvageZiweiDeepChapter: () => '',
     startRefundableExecution: async (_env, _owner, receipt, key) => { assert.equal(receipt, 'original-receipt'); assert.equal(key, 'original-paid-key'); starts++; },
     completeRefundableExecution: async () => { assert.equal(doc.status, 'completed'); return true; }, refundExecution: async () => { refunds++; return true; },
@@ -487,6 +488,23 @@ test('판 2: 새 리포트는 판을 고정하고, 시도를 다 쓴 장은 초�
   assert.equal(f.doc.llmMeta.deliveryPlanVersion, 2); assert.equal(f.doc.status, 'completed'); assert.equal(f.refunds, 0);
   assert.equal(f.doc.llmMeta.attempts['chapter3:salvaged'], 1);
   assert.equal(f.doc.chapters.find(ch => ch.id === 'chapter3').provider, 'salvaged');
+});
+test('판 2: 성향 묶음은 시작할 때 한 번 저장하고, 본문에 빠진 성향은 저장한 문장으로 더한다', async () => {
+  const f = await fixtureV2(); const packs = [];
+  const { buildTraitPack } = await import('../../worker/lib/consultation-trait-pack.js');
+  const { ziweiTraitProfileV2 } = await import('../../worker/lib/trait-profile/index.js');
+  const { calculateZiweiAiChart } = await import('../../worker/lib/ziwei-ai-chart.js');
+  const chart = calculateZiweiAiChart({ birthInfo: { name: '', gender: 'female', birthDate: '1990-05-15', birthTime: '10:30', birthTimeUnknown: false, calendarType: 'solar', isLeapMonth: false }, topic: '전체', focusArea: 'overall', userQuestion: '' }, { year: 2026 });
+  const traitPack = buildTraitPack({ profiles: [ziweiTraitProfileV2(chart)], chapters: [{ id: 'chapter0' }, { id: 'chapter3', topic: 'love' }] });
+  Object.assign(f.ctx, await import('../../worker/lib/consultation-trait-start.js'), { traitStartMeta: () => ({ answerVoice: 'answer-voice-v6', traitPack }) });
+  load(f.ctx, 'worker/routes/ziwei-deep-report.js', ['supplementDeepTraits']);
+  f.ctx.generateChapter = async (_env, _chart, _birth, definition, _c, _l, _a, _t, options) => { packs.push(options.traitPack?.version); return { id: definition.id, title: definition.title, body: `● 첫 소제목\n${v2Body(definition.id)}`, chars: 1, provider: 'fixture', ok: true }; };
+  assert.equal((await drive(f)).status, 200);
+  assert.deepEqual([...new Set(packs)], [traitPack.version]);
+  const body = id => f.doc.chapters.find(ch => ch.id === id).body;
+  assert.ok(body('chapter0').startsWith('● 첫 소제목\n먼저 어떤 분인지부터 말할게요.'), body('chapter0').slice(0, 80));
+  assert.ok(body('chapter3').includes(traitPack.rows.chapter3.facts[0].scene[0]));
+  assert.ok(body('chapter1').startsWith('● 첫 소제목\nchapter1의'));
 });
 test('판 2: 초안 없는 장은 구제 예산도 소진한 뒤 건너뛰고, 모든 장이 비면 환불한다', async () => {
   const skip = await fixtureV2();

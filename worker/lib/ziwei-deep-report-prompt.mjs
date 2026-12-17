@@ -22,6 +22,9 @@ import { formatStarWithBrightness } from "./ziwei-ai-chart.js";
 import { ZIWEI_STRENGTH_LEGEND } from "../../lib/ziwei-star-strength.js";
 import { buildZiweiBusinessBasis, formatZiweiBusinessLines } from "./ziwei-derived-signals.js";
 import { expertPersonaText } from "./expert-character-persona-text.js";
+import { TRAIT_PACK_VOICE, traitPackLines, traitPackOf } from "./consultation-trait-lines.js";
+import { appendAnswerVoice } from "./consultation-answer-contract.js";
+import { ziweiTimeFacts, ziweiTimeLines } from "./ziwei-time-facts.js";
 
 export const ZIWEI_DEEP_PDF_META = Object.freeze({
   featureKey: "ziwei-deep-pdf",
@@ -172,6 +175,21 @@ export const ZIWEI_DEEP_CHAPTERS = Object.freeze([
   },
 ]);
 
+/** 성향 묶음(2026-12-17 2-4b)의 장 배정. 1장이 사람을 깊게 알아보고, 뒤 장은 그 장의 주제에 맞는 다른 성향 하나로 연다. 사화 장은 성향 소개 없이 시작한다. */
+export const ZIWEI_DEEP_TRAIT_CHAPTERS = Object.freeze(Object.entries({
+  overview: "", ming: "mind", siblings: "people", spouse: "love", children: "people", wealth: "money", health: "mind", travel: "decision",
+  friends: "people", career: "work", property: "money", fortune: "mind", parents: "people", masterplan: "decision",
+}).map(([id, topic]) => Object.freeze(topic ? { id, topic } : { id })));
+
+// 묶음이 있는 장에서만 바꾸는 예전 지시.
+const TRAIT_SETTLE = [
+  ["2. 과장된 예언·단정(반드시/절대) 대신, 성향과 확률·경향으로 서술하고 스스로 선택할 여지를 남겨라.", "2. 과장된 예언(반드시/절대)은 쓰지 마라. 타고난 성향은 현재형으로 분명히 말하고, 앞일은 스스로 선택할 여지를 남겨라."],
+  ["개인 질문이 있으면 첫 문장에서 그 질문에 직접 답하고, 이어서 타고난 성향과 반복 패턴을 짚는다.", "타고난 성향 근거로 이 사람을 먼저 알아보고, 개인 질문이 있으면 이어서 그 질문에 직접 답한다."],
+  ["● 이런 순간이 있었을 수 있어요", "● 일상에서는 이렇게 나와요"],
+];
+const TRAIT_UNKNOWN_TIME = "- 태어난 시각을 몰라 명궁·신궁과 12궁의 자리는 정오로 놓아 본 배치다. 이 사람의 성격은 [타고난 성향 근거]와 태어난 해의 사화에서만 말하고, 궁은 그 궁이 맡는 삶의 주제와 할 일로 풀어라.";
+const TIME_RULE = "- 출생년 간지와 생년사화는 타고난 패턴이다. 실제 연도와 산출 출처가 제공되지 않은 세운·대한의 연도, 나이 구간, 사건은 생성하지 마라.";
+
 /** 명반 데이터를 프롬프트용 텍스트로 정리 */
 export function formatZiweiChartForPrompt(chart) {
   const c = chart || {};
@@ -286,7 +304,7 @@ function buildBusinessBasisLines(chart, chapter) {
  * @param {object} chapter  ZIWEI_DEEP_CHAPTERS 항목
  * @param {object} [consultation]  { topic, question } — 통합된 전문가 상담 입력(선택)
  * @param {string} [locale]  리포트 생성 언어. 한국어는 무성 페르소나 전체, 그 밖은 영어 스타일 메모를 붙인다.
- * @param {{ planVersion?: number }} [options]  planVersion 2면 판 2 지시(1장 본성·공감, 질문은 1장만). 없으면 판 1 바이트 그대로.
+ * @param {{ planVersion?: number, traitPack?: object|null, traitLevel?: 0|1|2 }} [options]  traitPack 은 시작할 때 저장한 성향 묶음(새 한국어 리포트만). planVersion 2면 판 2 지시(1장 본성·공감, 질문은 1장만). 없으면 판 1 바이트 그대로.
  */
 export function buildZiweiDeepChapterPrompt(chart, birthInfo, chapter, consultation = null, locale = "ko", options = {}) {
   const chartText = formatZiweiChartForPrompt(chart);
@@ -297,7 +315,12 @@ export function buildZiweiDeepChapterPrompt(chart, birthInfo, chapter, consultat
   const opening = chapter.id === "overview";
   const hasQuestion = Boolean(String(consultation?.question || "").trim());
   const consultationLines = v2 ? buildConsultationLinesV2(consultation, opening) : buildConsultationLines(consultation);
-  const firstInstruction = !v2
+  const pack = v2 ? traitPackOf(options?.traitPack) : null;
+  const firstInstruction = pack
+    ? opening
+      ? `- 첫 문단은 [타고난 성향 근거]의 대표 성향으로 이 사람을 알아보는 장면에서 연다. 위로나 별 이름으로 시작하지 마라.${hasQuestion ? " 알아본 뒤 바로 다음 문단에서 개인 질문에 직접, 한 번만 답하라." : ""}`
+      : `- ${pack.rows[chapter.id] ? "배정된 성향 하나를 한두 문장으로 짚고 바로" : "첫 문단은"} 이 장 제목의 질문에 직접 답하라. 궁의 사전 정의로 시작하지 마라. 1장의 성격 소개나 질문의 답을 다시 요약하지 마라.`
+    : !v2
     ? (opening && hasQuestion ? '- 첫 문단의 첫 두 문장은 개인 질문에 직접 답하라. 일반 성격 소개로 답을 미루지 마라.' : '- 첫 문단은 이 장 제목의 질문에 직접 답하라. 궁의 사전 정의로 시작하지 마라.')
     : opening
       ? `- 첫 문단은 명궁 주성으로 본 타고난 본성과, 지금 이 사람이 품고 있을 마음에 공감하는 말로 연다.${hasQuestion ? " 바로 다음 문단에서 개인 질문에 직접, 한 번만 답하라." : ""}`
@@ -315,7 +338,15 @@ export function buildZiweiDeepChapterPrompt(chart, birthInfo, chapter, consultat
     ? `이번 장은 [${chapter.palaceKey}]을 중심 궁으로 삼아, 그 궁의 주성·보좌성·흉성·사화 조합을 정밀하게 해석한다.`
     : "이번 장은 특정 한 궁이 아니라 명반 전체를 가로지르는 주제를 다룬다.";
 
-  return appendQuestionFit([
+  const unknownTime = chart?.uncertainty?.birthTimeUnknown === true;
+  // 시기 근거는 시기를 다루는 마지막 장에, 오행국은 서장에 싣는다. 값은 명반에 이미 있는 계산이다.
+  const traitLines = pack ? [
+    "", ...traitPackLines(pack, chapter.id, { level: options.traitLevel || 0, then: hasQuestion ? "다음 문단에서 질문에 답한다." : "이어서 이 사람의 인생을 관통하는 큰 축으로 넘어간다." }),
+    ...(unknownTime ? [TRAIT_UNKNOWN_TIME] : []),
+    ...(opening && ziweiTimeFacts(chart)?.bureau ? ["", `- ${ziweiTimeFacts(chart).bureau}`] : []),
+    ...(chapter.id === "masterplan" ? ["", ...ziweiTimeLines(chart)] : []),
+  ] : [];
+  const build = () => appendQuestionFit([
     buildZiweiDeepSystemGuide(),
     "",
     `[내담자] ${birthLine}`,
@@ -323,6 +354,7 @@ export function buildZiweiDeepChapterPrompt(chart, birthInfo, chapter, consultat
     "[명반 데이터]",
     chartText,
     ...buildBusinessBasisLines(chart, chapter),
+    ...traitLines,
     "",
     `[이번 장] ${chapter.title}`,
     `[해석 범위] ${chapter.scope}`,
@@ -335,7 +367,7 @@ export function buildZiweiDeepChapterPrompt(chart, birthInfo, chapter, consultat
     '- 당신의 반응과 반복되는 장면, 강점과 부담을 구분하라. 같은 조언을 다른 말로 늘려 분량을 채우지 마라. 행동 제안은 최대 3개이며 무엇을 적거나 조정할지 구체적으로 써라.',
     '- 다음과 같은 관점, 이 항목은 분석, 이를 기반으로, 종합해보면 같은 내부 분석 절차를 결과 문장에 쓰지 마라.',
     '- 무주성은 결핍이나 불행으로 해석하지 마라. 밝기가 약한 별은 환경에 따라 쓰기 까다로운 힘으로 풀고 개선 방향을 제시하라.',
-    '- 출생년 간지와 생년사화는 타고난 패턴이다. 실제 연도와 산출 출처가 제공되지 않은 세운·대한의 연도, 나이 구간, 사건은 생성하지 마라.',
+    TIME_RULE,
     `- 이 장 하나만 작성한다. 다른 장의 내용은 쓰지 않는다.`,
     lengthLine,
     headingLine,
@@ -349,6 +381,8 @@ export function buildZiweiDeepChapterPrompt(chart, birthInfo, chapter, consultat
   ]
     .filter((line) => line !== "")
     .join("\n"), {service:'ziwei-deep-report',question:v2?consultation?.question:'',owner:"overview",locale:locale});
+  if (!pack) return build();
+  return appendAnswerVoice(TRAIT_SETTLE.reduce((text, [from, to]) => text.split(from).join(to), build()), TRAIT_PACK_VOICE, { master: "musung", locale, domains: ["ziwei"] });
 }
 
 /** 리포트 전체 챕터 수 / 목표 분량 요약 (검증·진행률 표시에 사용) */

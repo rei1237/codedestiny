@@ -3,6 +3,10 @@ import { deferStoredGgulDelivery, ggulNativeLeaseMs } from '../lib/ggul-native-d
 import { pinAnswerVoice, selectAnswerVoice } from "../lib/consultation-answer-contract.js";
 import { buildNakshatraBirthEvidence, validNakshatraBirth } from '../lib/nakshatra-birth-evidence.js';
 import { jsonSchemaFromExample } from "../lib/json-text-repair.js";
+import { systemTraitProfile, vedicTraitSource } from '../lib/consultation-trait-source.js';
+import { traitPromptWithinBudget, traitStartMeta } from '../lib/consultation-trait-start.js';
+import { natalMansionFromBirth } from '../lib/natal-mansion.js';
+import { sukuyoTraitProfileV2 } from '../lib/trait-profile/index.js';
 // 나크샤트라 결정판 통합 상담 — 결제·생성 라우트 (두 전통 교차 해석, 9개 장)
 //
 //   POST /api/nakshatra-ai/ensure-access : 이용권 선검사 → 커버 시 accessToken, 미커버 시 402(결제창)
@@ -74,6 +78,9 @@ import {
   mergeConsultationSections,
   extractTopInsights,
   hasForbiddenResultText,
+  NAKSHATRA_TRAIT_CHAPTERS,
+  supplementNakshatraTraits,
+  withoutMansionTraitWords,
 } from "../lib/nakshatra-ai-prompt.js";
 
 import { nativeTossContext } from "../toss/native-context.js";
@@ -682,7 +689,7 @@ function lunarFromInput(input) {
 }
 
 // 🔴 검증 전용 표면. verify:sukuyo-korean-calendar 가 음력 축을 **실제로 실행해** 본다.
-export const __nakshatraAiTestUtils = { normalizeBirthInput, isValidBirthInput, lunarFromInput };
+export const __nakshatraAiTestUtils = { computeNatalFacts, normalizeInput, normalizeBirthInput, isValidBirthInput, lunarFromInput };
 
 async function computeNatalFacts(env, normalized, request) {
   const input = normalized.input.birthInfo;
@@ -696,8 +703,8 @@ async function computeNatalFacts(env, normalized, request) {
   }
   const lunar = lunarFromInput(input);
   const birthUtc = birthUtcFromInput(input);
-  const codex = assembleNatalCodex({ moonLon, birthUtc, lunar, timeUnknown: input.timeUnknown, now: new Date(),
-    ...await buildNakshatraBirthEvidence(env, input, swiss, request.url) });
+  const evidence = await buildNakshatraBirthEvidence(env, input, swiss, request.url);
+  const codex = assembleNatalCodex({ moonLon, birthUtc, lunar, timeUnknown: input.timeUnknown, now: new Date(), ...evidence });
   const { summaryText, evidenceTokens } = buildFactContext(codex, normalized.input.question);
   const identity = {
     sukuyoKo: clean(codex?.dongyang?.nameKo),
@@ -709,7 +716,18 @@ async function computeNatalFacts(env, normalized, request) {
     pada: codex?.india?.pada ?? null,
     lordKo: clean(codex?.india?.lordKo),
   };
-  return { summaryText, evidenceTokens, identity };
+  return { summaryText, evidenceTokens, identity, traitProfiles: () => nakshatraTraitProfiles(input, swiss, evidence) };
+}
+
+// 성향 근거는 방금 계산한 별과 본명숙만 쓴다. 다시 계산하지 않는다.
+function nakshatraTraitProfiles(input, swiss, { moonRange, japaneseSukuyo }) {
+  const pad = (value) => String(value).padStart(2, "0");
+  const mansion = natalMansionFromBirth({ birthDate: `${input.year}-${pad(input.month)}-${pad(input.day)}`, birthTime: `${pad(input.hour)}:${pad(input.minute)}`, birthTimeUnknown: input.timeUnknown === true, timezoneOffset: input.timezone });
+  return [
+    systemTraitProfile("vedic", vedicTraitSource(swiss, { timeUnknown: input.timeUnknown === true, moonRange })),
+    // 화면에 나가는 본명숙과 같은 숙일 때만 쓴다.
+    mansion?.index === japaneseSukuyo.index ? sukuyoTraitProfileV2(mansion) : null,
+  ];
 }
 
 // 챕터 하나 생성 → 섹션 엔트리. 실패해도 body=""로 남겨(전체 실패 방지) 다음 배치에서 재시도한다.
@@ -935,6 +953,8 @@ async function handleStart(request, env, recoveryAuth = null) {
 
   const sessionId = existing?.id || `nakai_${clean(auth.userId).slice(-8)}_${Date.now().toString(36)}`;
   const now = new Date();
+  // 성향 2판은 새 한국어 상담에만 고정한다. 저장한 묶음만 끝까지 읽는다.
+  const traitMeta = traitStartMeta(env, SERVICE_KEY, body.locale, { profile: facts.traitProfiles, chapters: NAKSHATRA_TRAIT_CHAPTERS });
   const seed = {
     id: sessionId,
     userId: auth.userId,
@@ -943,7 +963,7 @@ async function handleStart(request, env, recoveryAuth = null) {
     birthInfo: normalized.input.birthInfo,
     question: normalized.input.question,
     // summaryText 는 /generate 가 매 배치마다 Swiss 계산을 다시 돌리지 않도록 함께 보관한다(내부 전용, 미노출).
-    factSummary: { identity: facts.identity, evidenceTokens: facts.evidenceTokens, summaryText: facts.summaryText },
+    factSummary: { identity: facts.identity, evidenceTokens: facts.evidenceTokens, summaryText: traitMeta.traitPack ? withoutMansionTraitWords(facts.summaryText) : facts.summaryText },
     decks: null,
     sections: [],
     generationProgress: { completed: 0, total: NAKSHATRA_SECTIONS.length, phase: "consultation", lockedAt: null, lockToken: "" },
@@ -954,7 +974,8 @@ async function handleStart(request, env, recoveryAuth = null) {
     messages: [],
     status: "generating",
     generationError: null,
-    llmMeta: { resumeBody: { ...body, accessToken: undefined, idempotencyKey }, attempts: {}, evidenceIds: evidenceIds.filter(Boolean), ...(selectAnswerVoice(env) ? { answerVoice: selectAnswerVoice(env) } : {}) },
+    llmMeta: { resumeBody: { ...body, accessToken: undefined, idempotencyKey }, attempts: {}, evidenceIds: evidenceIds.filter(Boolean), ...(selectAnswerVoice(env) ? { answerVoice: selectAnswerVoice(env) } : {}),
+      ...traitMeta },
   };
   if (existing) {
     await saveNakshatraDelivery({ id: existing.id, userId: auth.userId, status: { $ne: "completed" } }, { ...seed, updatedAt: now }, sessionId);
@@ -1025,7 +1046,7 @@ async function advanceGeneration({ request, env, auth, sessionId, idempotencyKey
         attempts[section.id] = Number(attempts[section.id] || 0) + 1;
       });
       session = await saveNakshatraDelivery(filter, { llmMeta: { ...session.llmMeta, attempts } }, sessionId);
-      const context = { summaryText: session.factSummary?.summaryText, question: session.question, writtenMemory: buildWrittenMemory(readSections(session)), answerVoice: pinAnswerVoice(session.llmMeta || {}, env) };
+      const context = { summaryText: session.factSummary?.summaryText, question: session.question, writtenMemory: buildWrittenMemory(readSections(session)), answerVoice: pinAnswerVoice(session.llmMeta || {}, env), traitPack: session.llmMeta?.traitPack };
       let queue = Promise.resolve();
       const recordGenerationFailure = (sectionId, truncated = false) => {
         const write = queue.catch(() => {}).then(async () => {
@@ -1036,7 +1057,7 @@ async function advanceGeneration({ request, env, auth, sessionId, idempotencyKey
         queue = write; return write;
       };
       const outcomes = await Promise.allSettled(missing.map(async section => {
-        const prompt = buildSectionPrompt(section, context) + (attempts[`${section.id}:lengthRepair`]
+        const prompt = traitPromptWithinBudget("", traitLevel => buildSectionPrompt(section, { ...context, traitLevel })) + (attempts[`${section.id}:lengthRepair`]
           ? `\n[분량 보강] 기존 계산 근거를 유지하고 새로운 생활 장면과 행동 조언을 더해 공백 제외 본문 ${Math.ceil(section.minChars / 0.8)}자 이상의 완결된 JSON으로 작성하세요. 반복으로 채우지 마세요.` : "");
         const row = await runWithAiLocale(storedAiLocale(session), () => generateSectionOnce(env, section, prompt, { store: createLlmCacheStore(env), deterministic: true, ttlSeconds: 2592000,
           minChars: section.minChars, keyExtra: `nakshatra-delivery-v4-${section.id}-r${attempts[section.id]}` }, Boolean(attempts[`${section.id}:truncated`]),
@@ -1067,6 +1088,8 @@ async function advanceGeneration({ request, env, auth, sessionId, idempotencyKey
     }
     if (pickNextBatch(readSections(session), attempts).slice.length) return json(publicSession(session), { status: 202 });
     const completion = buildCompletion(readSections(session), attempts);
+    // 빠진 성향은 모든 검사 뒤에 전달본(decks)에만 더한다. 저장한 장(sections)은 그대로 두어 재개 검사가 달라지지 않는다.
+    completion.decks = supplementNakshatraTraits(completion.decks, session.llmMeta?.traitPack);
     if (session.status !== "delivery_pending") session = await saveNakshatraDelivery(filter, { status: "delivery_pending", decks: completion.decks, totalCharCount: completion.totalCharCount,
       llmMeta: { ...session.llmMeta, provider: completion.provider, model: completion.model, topInsights: completion.topInsights } }, sessionId);
     // 재개 때 이미 한도 거절로 정산(settlement)된 상담은 재확인·차감을 다시 하지 않는다.

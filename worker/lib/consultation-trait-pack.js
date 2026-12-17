@@ -12,7 +12,7 @@ import { traitFormalSpeech, traitPlainSpeech } from './trait-profile/plain-speec
 
 export * from './consultation-trait-lines.js';
 
-const SYSTEM_KO = { saju: '사주', ziwei: '자미두수', western: '서양 점성술', vedic: '베다점', sukuyo: '숙요', tarot: '타로' };
+const SYSTEM_KO = { saju: '사주', ziwei: '자미두수', western: '서양 점성술', vedic: '베다점', sukuyo: '숙요', tarot: '타로', humanDesign: '휴먼 디자인' };
 
 /** 새 상담이 이 묶음을 쓰는지. 한국어이고 상품 스위치(TRAIT_PROFILE_V2)가 켜졌을 때만. */
 export const traitPackOn = (env, id, locale = 'ko') => /^ko(?:-|$)/iu.test(String(locale || 'ko')) && traitProfileV2On(env, id);
