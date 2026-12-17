@@ -27,6 +27,7 @@ import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { build } from "esbuild";
+import { ENGINE_ROLLOUT_FLAGS } from "../worker/lib/engine-rollout.js";
 import { approvalToken, assertLiveAllowed, claimRunState, loadTariff, usdFor, usageTokens, worstCaseUsd, redactKey,
   geminiRequestText, geminiResponseText, GEMINI_INPUT_HARD_LIMIT, LIVE_USD_CEILING } from "./lib/live-run-gate.mjs";
 
@@ -58,7 +59,9 @@ function productionVars() {
   const section = text.split(/^\[vars\]\s*$/m)[1]?.split(/^\[/m)[0] || "";
   return Object.fromEntries([...section.matchAll(/^([A-Z][A-Z0-9_]*)\s*=\s*"([^"]*)"\s*$/gm)].map((m) => [m[1], m[2]]));
 }
-const baseEnv = { ...productionVars(), LLM_DRY_RUN: "false", WORKERS_AI_ENABLED: "false" };
+// 운영 워커는 [vars] 위에 코드 기본 스위치(worker/lib/engine-rollout.js ENGINE_ROLLOUT_FLAGS)를 깔고 돈다(withEngineRollout).
+// 같은 순서로 합쳐야 성향 프로필 2판·answer-voice-v6 같은 새 상담 판이 이 도구에서도 켜진다. [vars] 에 같은 키가 있으면 그 값이 이긴다.
+const baseEnv = { ...ENGINE_ROLLOUT_FLAGS, ...productionVars(), LLM_DRY_RUN: "false", WORKERS_AI_ENABLED: "false" };
 
 // mock 응답: 체크인된 같은 프로필의 표본(lib/consultation/samples/guardian-<mode>.json)을 모델 JSON 모양으로 되돌린다.
 function sampleAnswerText() {
