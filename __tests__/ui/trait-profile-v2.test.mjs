@@ -187,7 +187,7 @@ test('the shared frame accepts another system, drops a same-setting opposite and
 
 test('only the listed products are switched on, both pins are honoured, and the first edition stays byte for byte', () => {
   const env = engineRolloutEnv({});
-  for (const id of ['fusion', 'guardian', 'love-codex', 'neo', 'karma']) assert.equal(selectTraitFirst(env, id), 'v2');
+  for (const id of ['fusion', 'guardian', 'love-codex', 'neo', 'karma', 'tea-house']) assert.equal(selectTraitFirst(env, id), 'v2');
   for (const id of ['heukwol', 'life-book', 'love-secret', 'new-year', 'saju-ai']) { assert.equal(traitProfileV2On(env, id), false); assert.equal(selectTraitFirst(env, id), 'v1'); }
   const on = engineRolloutEnv({ TRAIT_PROFILE_V2: 'karma, new-year' });
   assert.equal(selectTraitFirst(on, 'karma'), 'v2');

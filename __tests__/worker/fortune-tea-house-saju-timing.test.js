@@ -388,6 +388,64 @@ describe("운명 찻집 사주 — 신살 사실 블록(SAJU_SHINSAL_FACTS_V1)",
     expect(other.checkpoint.shinsalFacts).toBeUndefined();
     expect(run.prompts.every(raw => headerCount(raw) === 0)).toBe(true);
   });
+
+  // 성향 묶음(TRAIT_PROFILE_V2 'tea-house', 2026-12-17 2-3a): 새 한국어 사주 상담만 checkpoint 에 묶음과 answer-voice-v6 을 남긴다.
+  describe("성향 묶음(TRAIT_PROFILE_V2)", () => {
+    const ON = { TRAIT_PROFILE_V2: "tea-house", CONSULTATION_ANSWER_VOICE_V1: "true" }, OFF = { ...ON, TRAIT_PROFILE_V2: "" };
+    const systems = () => callGeminiTextMock.mock.calls.map(([, , options]) => options.systemPrompt);
+
+    test("새 상담은 묶음을 한 번 저장해 스위치를 꺼도 그대로 쓰고, 빠진 성향만 완성본에 보탠다", async () => {
+      const run = installMock();
+      const on = await runWaves("saju-trait-pack", wave => (wave === 0 ? ON : OFF));
+      expect(on.response.status).toBe(200);
+      expect(on.checkpoint.answerVoice).toBe("answer-voice-v6");
+      expect(Object.keys(on.checkpoint.traitPacks)).toEqual(["self"]);
+      const { lead } = on.checkpoint.traitPacks.self;
+      const evidence = run.prompts.map(raw => JSON.parse(raw).traitEvidence);
+      expect(evidence.every(lines => lines[0].startsWith("[타고난 성향"))).toBe(true);
+      expect(evidence.filter(lines => lines.some(line => line.startsWith(`- 대표 성향: ${lead}`)))).toHaveLength(1);
+      expect(systems().every(text => text.includes("answer-voice-v6"))).toBe(true);
+      const { saju } = on.response.payload.result;
+      expect(saju.summary.startsWith("먼저 어떤 분인지부터 말할게요.")).toBe(true);
+      expect(saju.summary).toContain(on.checkpoint.parts["saju-summary"].saju.summary);
+      expect(saju.deepSections.map(section => section.title)).toEqual(SECTION_TITLES);
+    });
+
+    test("스위치를 켜기 전에 시작한 상담과 다른 언어 상담은 예전 지시문으로 끝난다", async () => {
+      const run = installMock();
+      const legacy = await runWaves("saju-trait-legacy", wave => (wave === 0 ? OFF : ON));
+      expect(legacy.response.status).toBe(200);
+      expect(legacy.checkpoint).not.toHaveProperty("traitPacks");
+      expect(run.prompts.every(raw => !raw.includes("traitEvidence"))).toBe(true);
+      expect(systems().every(text => !text.includes("answer-voice-v6"))).toBe(true);
+      expect(legacy.response.payload.result.saju.summary).not.toContain("먼저 어떤 분인지부터");
+      const { __fortuneTeaHouseTestUtils: utils } = await import("../../worker/routes/fortune-tea-house.js");
+      const { request, fallback, groups } = legacy.checkpoint;
+      expect(utils.teaSajuTraitMeta(ON, request, fallback, groups, "en")).toEqual({});
+      expect(utils.teaSajuTraitMeta(ON, request, fallback, groups, "ko").traitPacks.self.opening).toBe("saju-summary");
+    });
+
+    test("묶음이 없는 지시문은 기준 커밋과 바이트가 같고, 궁합은 두 사람의 성향을 나눠 싣는다", async () => {
+      jest.useFakeTimers({ now: new Date("2026-12-17T03:00:00Z") });
+      const { __fortuneTeaHouseTestUtils: utils } = await import("../../worker/routes/fortune-tea-house.js");
+      const { createHash } = await import("node:crypto");
+      const saju = (year, month, day, hour) => ({ available: true, title: "명식", summary: "요약", pillars: { year, month, day, hour }, daewoon: [] });
+      const me = saju("경오", "신사", "경진", "신사"), you = saju("무진", "정사", "을해", "신사");
+      const built = (consultationMode, sajuReportVersion) => {
+        const request = utils.normalizeRequest({ attemptId: "a", selectedTeaCupId: "star-black-tea", selectedTeaCupName: "별가루 홍차", selectedTeaCupTopic: "진로", question: "이직해도 될까요?", birthDate: "1990-05-15", birthTime: "10:30", gender: "여성", consultationMode, sajuReportVersion });
+        const fallback = utils.normalizeDraftResult({ consultationMode, saju: me, ...(consultationMode === "saju" ? {} : { sajuCompatibility: { available: true, user: { name: "나", saju: me }, partner: { name: "상대", saju: you } } }) }, request);
+        return { request, fallback, groups: utils.buildTeaCheckpointGroups(request, fallback) };
+      };
+      const hash = ({ request, fallback, groups }) => createHash("sha256").update(groups.map(group => utils.buildUserPrompt(request, fallback, 0, "", group)).join("\n")).digest("hex").slice(0, 16);
+      // 기준 커밋 b4a46ba2e1 에서 잰 값(새 사주 리포트·기존 사주·사주 궁합).
+      expect([hash(built("saju", "saju-specialist-v2")), hash(built("saju")), hash(built("sajuCompatibility"))]).toEqual(["6a37807327969e03", "deab23abc179a38b", "5a98f55d7e67a530"]);
+      const pair = built("sajuCompatibility");
+      const { self, partner } = utils.teaSajuTraitMeta(ON, pair.request, pair.fallback, pair.groups, "ko").traitPacks;
+      expect(self.opening).toBe("saju-summary");
+      expect(pair.groups.find(group => group.key === partner.opening).sectionTitle).toMatch(/^상대방의 사주/);
+      expect(partner.lead).not.toBe(self.lead);
+    });
+  });
 });
 
 describe("운명 찻집 사주 — 액땜 카드(SAJU_REMEDY_FACTS_V1)", () => {
