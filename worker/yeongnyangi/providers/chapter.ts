@@ -56,7 +56,7 @@ import { persona as yeongnyangiPersona, honorificPersona as yeongnyangiHonorific
 import { persona as yeoniPersona } from "../prompts/persona/yeoni";
 import { persona as neoPersona } from "../prompts/persona/neo";
 import { fortuneMaster } from "../prompts/system/fortune-master";
-import { domainRules } from "../prompts/domain/rules";
+import { domainRuleOf } from "../prompts/domain/rules";
 import {buildRecognition, strengthAdvice, RECOGNITION_VERSION} from '../prompts/domain/recognition';
 import {readerEvidence,readerCounsel,readerCounselVersion} from '../prompts/domain/reader-counsel';
 import {buildConsultationQuality} from '../prompts/domain/consultation-quality';
@@ -821,7 +821,7 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
         ...(locale!=='ko'&&input.analysis.contexts.tarot?{tarotVocabulary:tarotReadingVocabulary(input.analysis.contexts.tarot,locale)}:{}),
         tarotMaster: input.analysis.contexts.tarot?buildTarotMasterContract(input.analysis.contexts.tarot,input.analysis.question,input.chapter):undefined,
         tarotDiscipline: tarotChapterDiscipline(input),
-        domain: contexts.map((c) => domainRules[c.domain]),
+        domain: contexts.map(domainRuleOf),
         task: taskRules[input.chapter.theme],
         // New manifests already expose these instructions above. Keep identity and
         // role here without sending focus, section and exclusion text twice.

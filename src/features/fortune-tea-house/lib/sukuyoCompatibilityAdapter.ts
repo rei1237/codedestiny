@@ -70,8 +70,6 @@ const RELATION_GUIDE: Record<string, {
   },
 };
 
-const SUKUYO_STABLE_GROUP_HANJA = new Set(["角", "亢", "氐", "房", "心", "尾", "箕"]);
-const SUKUYO_RISK_GROUP_HANJA = new Set(["奎", "婁", "胃", "昴", "畢", "觜", "參"]);
 const SUKUYO_ELEMENT_CREATE: Record<string, string> = { 목: "화", 화: "토", 토: "금", 금: "수", 수: "목" };
 const SUKUYO_ELEMENT_CONTROL: Record<string, string> = { 목: "토", 토: "수", 수: "화", 화: "금", 금: "목" };
 function cleanText(value: unknown, fallback: string, maxLength = 80) {
@@ -183,13 +181,6 @@ function elementRelation(userElement: string, partnerElement: string) {
   return "보완";
 }
 
-function sukuyoGroup(sukuyo: any) {
-  const han = cleanText(sukuyo?.nameHan || sukuyo?.hanja, "", 8);
-  if (SUKUYO_STABLE_GROUP_HANJA.has(han)) return "안숙";
-  if (SUKUYO_RISK_GROUP_HANJA.has(han)) return "위험숙";
-  return "성숙";
-}
-
 function sukuyoGuardian(sukuyo: any) {
   const direction = cleanText(sukuyo?.direction, "", 12);
   if (direction.includes("동")) return "청룡";
@@ -204,11 +195,6 @@ function sukuyoGuardian(sukuyo: any) {
     return "주작";
   }
   return "청룡";
-}
-
-function sukuyoYinYang(sukuyo: any) {
-  const index = Number(sukuyo?.index);
-  return Number.isFinite(index) && index % 2 === 0 ? "양" : "음";
 }
 
 function sukuyoKeyword(sukuyo: any) {
@@ -291,7 +277,7 @@ function buildScoreSummary(userSukuyo: any, partnerSukuyo: any, compatibility: a
   return normalizeScoreTotal({
     destiny: 15 + boost + (distance === 0 ? 2 : distance <= 4 ? 1 : 0),
     harmony: 15 + (harmonyType === "상생" ? 2 : harmonyType === "동류" ? 1 : harmonyType === "상극" ? -2 : 0),
-    emotion: 15 + (sukuyoYinYang(userSukuyo) !== sukuyoYinYang(partnerSukuyo) ? 1 : 0) + (sukuyoGuardian(userSukuyo) === sukuyoGuardian(partnerSukuyo) ? 1 : 0) - (distance >= 9 ? 1 : 0),
+    emotion: 15 + (sukuyoGuardian(userSukuyo) === sukuyoGuardian(partnerSukuyo) ? 1 : 0) - (distance >= 9 ? 1 : 0),
     growth: 15 + (["안괴", "업태"].includes(relationType) ? 2 : 0) + (chemistry >= 82 ? 1 : 0),
     stability: 15 + (stability >= 82 ? 2 : stability <= 66 ? -2 : 0) - (intensity === "강렬" ? 1 : 0),
   });
@@ -371,9 +357,7 @@ export function buildFortuneTeaSukuyoCompatibility(request: FortuneTeaHouseConsu
           lunarDay: Number(userSukuyo?.lunarDay),
           isLeapMonth: Boolean(userSukuyo?.isLeapMonth),
           source: cleanText(userSukuyo?.source, "korean-calendar-core", 40),
-          group: sukuyoGroup(userSukuyo),
           guardian: sukuyoGuardian(userSukuyo),
-          yinYang: sukuyoYinYang(userSukuyo),
           keyword: sukuyoKeyword(userSukuyo),
         },
         partner: {
@@ -382,9 +366,7 @@ export function buildFortuneTeaSukuyoCompatibility(request: FortuneTeaHouseConsu
           lunarDay: Number(partnerSukuyo?.lunarDay),
           isLeapMonth: Boolean(partnerSukuyo?.isLeapMonth),
           source: cleanText(partnerSukuyo?.source, "korean-calendar-core", 40),
-          group: sukuyoGroup(partnerSukuyo),
           guardian: sukuyoGuardian(partnerSukuyo),
-          yinYang: sukuyoYinYang(partnerSukuyo),
           keyword: sukuyoKeyword(partnerSukuyo),
         },
       },

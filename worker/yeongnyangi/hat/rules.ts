@@ -44,7 +44,7 @@ export function hatEvidence(source:HatSystem,context:DomainContext|Facts):HatEvi
  if(source==='sukuyo'){
   const i=f.personA?.index;
   const affiliations=[2,3,3,2,0,2,2,0,3,0,2,2,4,0,4,3,5,1,4,2,0,1,5,2,1,1,3];
-  if(Number.isInteger(i)&&i>=0&&i<27){const mansion=SUKUYO_MANSIONS[i];add(`본명숙 · ${mansion.nameKo}숙(${mansion.nameHan}) (천문식 27숙)`,[affiliations[i],`${mansion.keywords.join('·')}의 상징`]);}
+  if(Number.isInteger(i)&&i>=0&&i<27){const mansion=SUKUYO_MANSIONS[i];add(`본명숙 · ${mansion.nameKo}숙(${mansion.nameHan}) (${f.personA.rule?'음력 월숙표 27숙':'천문식 27숙'})`,[affiliations[i],`${mansion.keywords.join('·')}의 상징`]);}
  }
  if(source==='human-design'){
   add(`유형 · ${typeLabels[f.type]||f.type}`,typeRules[f.type],2);

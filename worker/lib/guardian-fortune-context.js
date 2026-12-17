@@ -165,6 +165,7 @@ function projectVedic(data) {
 
 function projectSukuyo(data) {
   return {
+    ...(data.traits ? { traits: data.traits } : {}),
     birthMansion: data.birthMansion,
     todayMansion: data.todayMansion,
     emotionalPattern: data.emotionalPattern,

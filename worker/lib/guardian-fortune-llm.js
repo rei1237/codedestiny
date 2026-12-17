@@ -2,6 +2,8 @@ import { callGeminiText } from "./gemini.js";
 import { toAiLocale } from "../../lib/i18n/ai-locale.js";
 import { buildGuardianFortunePrompt } from "./guardian-fortune-prompt.js";
 import { selectAnswerVoice } from "./consultation-answer-contract.js";
+import { RECOGNITION_VOICE } from "./consultation-chart-reading.js";
+import { missingSukuyoTraits } from "./sukuyo-reading-traits.js";
 import { shinsalFactsPinned } from "./engine-rollout.js";
 import { buildShinsalFactsBlock } from "../../lib/saju/shinsal-facts-block.mjs";
 import { GEMINI_INPUT_TOKEN_HARD_LIMIT } from "../../lib/gemini-input-token-limit.mjs";
@@ -143,7 +145,8 @@ function guardianShinsalBlock(context = {}) {
 // 플래그를 비우면 핀이 있어도 꺼진다(킬 스위치). 상한 95%를 넘거나 어떤 실패가 나도 블록만 뺀다.
 // 블록은 저장·해시·핀에 들어가지 않는다 — 호출 때마다 저장된 컨텍스트에서 다시 계산한다.
 function buildGuardianFortuneCallPrompt({ input = {}, context = {}, env = {}, singleAttempt = false, acceptShortDraft = false, repairDraft = "", shinsalFacts } = {}) {
-  const answerVoice = selectAnswerVoice(env);
+  // 성향 근거가 저장된 상담만 "알아봐 주기" 문체로 읽는다. 근거가 없는 컨텍스트는 예전 문체 그대로다.
+  const answerVoice = selectAnswerVoice(env) && context?.sukuyo?.traits ? RECOGNITION_VOICE : selectAnswerVoice(env);
   const withRepair = (built) => singleAttempt && acceptShortDraft && typeof repairDraft === "string" && repairDraft ? {
     ...built,
     userPrompt: `${built.userPrompt}\n\n[저장된 초안 보완]\n${repairDraft}\n위 초안의 계산 근거와 답변 방향을 보존하고, 부족한 해석·반대 조건·행동 조언만 보완한 같은 JSON 필드 전체를 다시 반환해. 결과 본문 합계 ${GUARDIAN_FORTUNE_RESULT_LENGTH.min}자 이상 ${GUARDIAN_FORTUNE_RESULT_LENGTH.max}자 이하를 목표로 하고, 같은 문장 반복이나 context 에 없는 새 계산값으로 분량을 채우지 마.`,
@@ -163,6 +166,14 @@ function buildGuardianFortuneCallPrompt({ input = {}, context = {}, env = {}, si
   } catch {
     return base;
   }
+}
+
+/** 첫 답에 대표 성향이 빠졌으면 innerState 앞에 덧붙인다. 결과를 거절하거나 지우지 않고, 이어지는 대화에서는 되풀이하지 않는다. */
+function withStoredTraits(result, context) {
+  const traits = context?.sukuyo?.traits;
+  if (!traits || (context.recentTurns || []).length) return result;
+  const added = missingSukuyoTraits([result.openingLine, result.innerState, result.coreReading].join("\n"), traits);
+  return added ? { ...result, innerState: `${added}\n\n${result.innerState}` } : result;
 }
 
 export async function generateGuardianFortuneWithRealLLM({
@@ -270,7 +281,7 @@ export async function generateGuardianFortuneWithRealLLM({
   }
 
   emitMetric({ ...baseMetric, success: true, fallbackUsed: false, ...(lengthDraft ? { lengthDraft: true } : {}) }, metricSink);
-  return { result: validated.value, usedFallback: false, deliverable: true, ...(lengthDraft ? { lengthDraft: true } : {}), isMock: Boolean(providerResult.isMock || /mock/i.test(`${providerResult.provider || ''} ${providerResult.model || ''}`)), issues: validated.issues, usage };
+  return { result: withStoredTraits(validated.value, context), usedFallback: false, deliverable: true, ...(lengthDraft ? { lengthDraft: true } : {}), isMock: Boolean(providerResult.isMock || /mock/i.test(`${providerResult.provider || ''} ${providerResult.model || ''}`)), issues: validated.issues, usage };
 }
 
 export async function generateGuardianFortuneWithConfiguredLLM(args = {}) {

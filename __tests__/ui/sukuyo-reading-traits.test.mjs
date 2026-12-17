@@ -61,3 +61,29 @@ test('ten steps apart is a far pair in the traditional ring, and only new consul
     assert.equal(distanceMetrics.tier, shortestDistance <= 4 ? 'near' : shortestDistance <= 8 ? 'middle' : 'far', String(forward));
   }
 });
+
+test('a new 연이 sukuyo talk stores the trait evidence in its context and reads it in the recognition voice', async () => {
+  const { buildGuardianFortuneContext } = await import('../../worker/lib/guardian-fortune-context.js');
+  const { generateGuardianFortuneWithRealLLM } = await import('../../worker/lib/guardian-fortune-llm.js');
+  const guardianInput = { mode: 'yeoni', topic: 'relationship', category: 'sukuyo', locale: 'ko-KR', birthDate: '1990-05-15', hasBirthTime: false, calendarType: 'solar', gender: 'female', targetDate: '2026-12-17', concern: '친구와 멀어진 것 같아요' };
+  const env = { ...ON, TRAIT_PROFILE_V2: 'guardian-sukuyo', ENABLE_GUARDIAN_FORTUNE_REAL_LLM: 'true', ALLOW_REAL_GUARDIAN_FORTUNE_LLM: 'true', ENABLE_GUARDIAN_FORTUNE_API: 'true', GUARDIAN_FORTUNE_LLM_PROVIDER: 'gemini' };
+  const build = async (flags, input = guardianInput) => (await buildGuardianFortuneContext(input, { env: flags })).context;
+  const context = JSON.parse(JSON.stringify(await build(env)));
+  assert.equal(context.sukuyo.birthMansion, '위');
+  const traits = context.sukuyo.traits, scene = traits.personA.headline.scene[0];
+  const said = '이 사람은 새로운 자리에서 먼저 움직이는 힘이 있어요. '.repeat(8).trim();
+  const answer = { title: '친구와의 거리', openingLine: said, innerState: [said, said, said], coreReading: [said, said, said, said], topicAdvice: [said, said, said], cautionPattern: [said], luckyAction: said, evidenceLines: ['본명숙 위숙', '오늘의 숙'], followUpQuestions: ['먼저 연락해도 될까요?', '언제가 좋을까요?', '무슨 말을 할까요?'], premiumCta: { ctaKey: 'relationship', label: '더 보기', reason: '더 깊이 봐요' }, shareText: '오늘의 이야기' };
+  const ask = async (ctx) => {
+    let seen;
+    const out = await generateGuardianFortuneWithRealLLM({ input: guardianInput, context: ctx, env, singleAttempt: true, acceptShortDraft: true, providerCall: async (_env, prompt, options) => { seen = `${options.systemPrompt}\n${prompt}`; return { ok: true, text: JSON.stringify(answer), provider: 'stub', model: 'stub' }; } });
+    return { seen, innerState: out.result.innerState };
+  };
+  const lead = await ask(context);
+  assert.ok(lead.seen.includes(JSON.stringify(scene).slice(1, -1)));
+  assert.ok(lead.innerState.startsWith(scene), '빠진 대표 성향을 덧붙인다');
+  const later = await ask({ ...context, recentTurns: [{ speaker: 'assistant', text: '앞에서 말했어요.' }] });
+  assert.ok(!later.innerState.includes(scene), '이어지는 대화에서 되풀이하지 않는다');
+  // 스위치가 꺼졌거나 한국어가 아니면 예전 모양 그대로다.
+  assert.equal((await build({ ...env, TRAIT_PROFILE_V2: '' })).sukuyo.traits, undefined);
+  assert.equal((await build(env, { ...guardianInput, locale: 'en-US' })).sukuyo.traits, undefined);
+});

@@ -1,3 +1,4 @@
+import type { DomainContext } from "../../fortune/shared/contracts";
 import { ZIWEI_READING_FRAME } from "../../fortune/ziwei/reading-rules";
 
 export const domainRules = {
@@ -12,3 +13,9 @@ export const domainRules = {
   astrology:
     "서양 tropical·Placidus의 실제 계산 자료만 사용한다. 숙요·베다 체계와 섞지 않는다. 태양·달·상승점의 서로 다른 역할을 구분하고 각의 종류와 오브로 관계를 설명한다. 긴장각의 재능과 부담을 함께 다루며, 트랜짓 없는 출생 차트로 미래 사건 날짜를 예측하지 않는다.",
 } as const;
+/** 월숙표로 센 숙이 저장된 상담에서는 산출법 이름을 바꿔 말한다. 저장된 값만 보므로 시작한 상담의 문구는 그대로다. */
+export const mansionRules = (text: string, context: DomainContext) =>
+  context.domain === "sukuyo" && (context.facts.find((fact) => fact.label === "personA")?.value as { rule?: string } | undefined)?.rule
+    ? text.replace(/숙요 천문식 27숙 체계만 사용한다\.|천문식 27숙이다\./u, "숙요 27숙은 태어난 날의 음력 날짜로 월숙표에서 센다. 달의 실제 위치나 태어난 시각으로 설명하지 않는다.")
+    : text;
+export const domainRuleOf = (context: DomainContext) => mansionRules(domainRules[context.domain], context);

@@ -6,6 +6,7 @@ import { natalMansionFromSukuyo, pinNatalMansionRule } from './natal-mansion.js'
 import { pinTraitFirst, sukuyoTraitProfileV2, TRAIT_FIRST_META_V2 } from './trait-profile/index.js';
 import { assignTraitFacts, missingTraitParagraphs, traitProfilePromptLines } from './trait-profile/frame.js';
 import { RECOGNITION_VOICE } from './consultation-chart-reading.js';
+import { getAmbientAiLocale } from './ai-locale-context.js';
 
 /**
  * 상담을 시작할 때 정하는 판. existing 은 저장된 llmMeta(있으면 그 값을 따른다)이고, 새 상담이면 null 이다.
@@ -14,7 +15,9 @@ import { RECOGNITION_VOICE } from './consultation-chart-reading.js';
  */
 export function startSukuyoReading(existing, env, id) {
   const mansionRule = pinNatalMansionRule(existing, env, id);
-  const traits = Boolean(mansionRule) && pinTraitFirst(existing, env, id) === TRAIT_FIRST_META_V2;
+  // 원고가 한국어라 다른 언어로 시작하는 새 상담에는 싣지 않는다(영냥이와 같은 기준). 시작한 상담은 저장된 판을 따른다.
+  const readable = Boolean(existing) || /^ko/i.test(getAmbientAiLocale() || 'ko');
+  const traits = Boolean(mansionRule) && readable && pinTraitFirst(existing, env, id) === TRAIT_FIRST_META_V2;
   return {
     mansionRule, traits,
     meta: existing ? {} : { ...(mansionRule ? { natalMansionRule: mansionRule } : {}), ...(traits ? { traitFirst: TRAIT_FIRST_META_V2, answerVoice: RECOGNITION_VOICE } : {}) },

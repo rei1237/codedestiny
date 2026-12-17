@@ -2,6 +2,7 @@
 import { calculateSukuyoForMoment } from "../../sukuyo-astronomy.js";
 import { selectNatalMansionRule } from "../../natal-mansion.js";
 import { judgeDayFortune } from "../../sukuyo-relation-core.js";
+import { buildSukuyoTraits, startSukuyoReading } from "../../sukuyo-reading-traits.js";
 import { pickExpertFields } from "../expert-evidence.js";
 import { nonEmptyText, text } from "../../guardian-fortune-adapter-utils.js";
 
@@ -66,6 +67,10 @@ export async function buildSukuyoAdapter(input, options = {}) {
     throw error;
   }
 
+  // 새 상담의 타고난 성향 근거(2판). 컨텍스트와 함께 저장돼 재시도와 재개가 같은 근거를 읽는다. 초융합은 자기 근거를 따로 쓴다.
+  const traits = !options.fusionExpert && /^ko/i.test(String(input.locale || "ko")) && startSukuyoReading(null, options.env, "guardian-sukuyo").traits
+    ? buildSukuyoTraits(birthMansion) : null;
+
   const keywords = [
     ...(Array.isArray(birthMansion?.keywords) ? birthMansion.keywords : []),
     ...(Array.isArray(todayMansion?.keywords) ? todayMansion.keywords : []),
@@ -79,6 +84,7 @@ export async function buildSukuyoAdapter(input, options = {}) {
       targetDate: input.targetDate,
       dayFortune: pickExpertFields(judgeDayFortune(birthMansion?.index, todayMansion?.index), ["relationType", "aRole", "bRole", "forwardDistance", "tier", "tierLabel", "advice"]),
     } } : {}),
+    ...(traits?.personA ? { traits } : {}),
     birthMansion: birthLabel,
     todayMansion: todayLabel,
     emotionalPattern: `감정이 움직일 때 표정이나 말투로 분위기를 먼저 조절하려는 흐름${keywordHint}`,

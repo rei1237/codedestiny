@@ -2,8 +2,8 @@ import {
  crossTraitProfileV2,sajuTraitProfileV2,sukuyoTraitProfileV2,tarotTraitProfileV2,vedicTraitProfileV2,westernTraitProfileV2,ziweiTraitProfileV2,
 } from '../../lib/trait-profile/index.js';
 import {assignTraitFacts,findTraitInText,leadFacts,traitChapterParagraphs,traitProfilePromptLines,traitSpeech} from '../../lib/trait-profile/frame.js';
-import {natalMansionLunarTableOn,traitProfileV2On} from '../../lib/engine-rollout.js';
-import {natalMansionFromBirth} from '../../lib/natal-mansion.js';
+import {traitProfileV2On} from '../../lib/engine-rollout.js';
+import {natalMansionFromSukuyo} from '../../lib/natal-mansion.js';
 import {toNatalReadingChart} from '../../lib/astro-basic-deep-report.js';
 import {RECOGNITION_VOICE} from '../../lib/consultation-chart-reading.js';
 import {counselSentences,helpKind,isActionSentence,isWeaknessSentence} from '../../../lib/consultation/weakness-help.mjs';
@@ -62,19 +62,10 @@ function drawnCards(context:DomainContext|undefined){
  return cards.map(card=>({code:String(card.cardId||card.code||''),orientation:String(card.orientation||''),key:String(card.positionKey||card.position||''),position:String(card.positionLabel||card.positionKey||card.position||'')}));
 }
 const westernSource=(facts:Record<string,any>)=>toNatalReadingChart({planets:facts.planets,houseCusps:facts.houseCusps,ascendant:facts.ascendant,midheaven:facts.midheaven},true);
-type Birth={birthDate?:string;birthTime?:string;calendarType?:string;leapMonth?:boolean;birthPlace?:{timezone?:string}};
-/**
- * 본명숙은 아직 달의 실제 위치로 세고, 숙요 원고는 월숙표로 센 숙에 맞춰 썼다. 스위치(NATAL_MANSION_LUNAR_TABLE_V1)가 켜져 있고
- * 두 값이 같은 숙일 때만 원고를 붙인다. 하나라도 아니면 null 이고, 저장된 본명숙의 핵심어만 쓴다.
- */
-function sukuyoProfile(env:unknown,id:string,facts:Record<string,any>,birth?:Birth){
- if(!natalMansionLunarTableOn(env,id)||!birth?.birthDate||(birth.birthPlace?.timezone||'Asia/Seoul')!=='Asia/Seoul')return null;
- const mansion=natalMansionFromBirth({birthDate:birth.birthDate,birthTime:birth.birthTime,birthTimeUnknown:!birth.birthTime,calendarType:birth.calendarType,isLeapMonth:birth.leapMonth});
- const name=String(facts.personA?.nameKo||facts.personA?.name||'');
- return mansion&&name&&mansion.name===name?sukuyoTraitProfileV2(mansion):null;
-}
+/** 숙요 원고는 월숙표로 센 숙에 맞춰 썼다. 저장된 본명숙이 월숙표로 정한 값일 때만 붙고, 아니면 저장된 본명숙의 핵심어만 쓴다. */
+const sukuyoProfile=(facts:Record<string,any>)=>{const mansion=natalMansionFromSukuyo(facts.personA);return mansion?sukuyoTraitProfileV2(mansion):null;};
 /** One system's profile from its stored calculation. Null when the chart cannot carry one. */
-export function domainTraitProfile(domain:DomainId,context:DomainContext|undefined,{env,id='',birth}:{env?:unknown;id?:string;birth?:Birth}={}):Profile|null{
+export function domainTraitProfile(domain:DomainId,context:DomainContext|undefined):Profile|null{
  if(!context)return null;
  try{
   const facts=values(context);
@@ -83,7 +74,7 @@ export function domainTraitProfile(domain:DomainId,context:DomainContext|undefin
   if(domain==='astrology')return westernTraitProfileV2({chart:westernSource(facts)});
   if(domain==='vedic')return vedicTraitProfileV2({planets:facts.planets,lagna:facts.lagna,houses:facts.houses,yogas:facts.yogas,calculationMeta:facts.calculationMeta});
   if(domain==='tarot')return tarotTraitProfileV2({cards:drawnCards(context)});
-  return sukuyoProfile(env,id,facts,birth);
+  return sukuyoProfile(facts);
  }catch{return null;}
 }
 /** 숙요 without trait copy: the stored mansion's own words, as the order has always quoted them. */
@@ -139,7 +130,7 @@ const OPEN:Record<'birth'|'draw',Record<'lead'|'later'|'question',[string,string
 };
 export const traitOpener=(scope:'birth'|'draw',kind:'lead'|'later'|'question',at:number,speech:Speech)=>{const rows=OPEN[scope][kind];return rows[at%rows.length][speech==='hae'?0:1];};
 
-type Input={analysis:MasterAnalysis;manifest:ChapterSpec[];systems:DomainId[];speech:Speech;env?:unknown;id?:string;birth?:Birth};
+type Input={analysis:MasterAnalysis;manifest:ChapterSpec[];systems:DomainId[];speech:Speech};
 const empty=({analysis,systems,speech}:Pick<Input,'analysis'|'systems'|'speech'>):TraitReading=>({version:TRAIT_READING_VERSION,systems:[...systems],speech,topic:questionTopic(analysis),rows:{},head:[],topics:{}});
 /** Placeholder of a spread whose cards are drawn later. */
 export const pendingTraitReading=(input:Pick<Input,'analysis'|'systems'|'speech'>):TraitReading=>({...empty(input),pending:true});
@@ -151,7 +142,7 @@ export const pendingTraitReading=(input:Pick<Input,'analysis'|'systems'|'speech'
 export function buildTraitReading(input:Input):TraitReading|null{
  const {analysis,manifest,systems,speech}=input,contexts=analysis.contexts;
  const profiles=new Map<DomainId,Profile>();
- for(const system of systems){const profile=domainTraitProfile(system,contexts[system],input);if(profile)profiles.set(system,profile);}
+ for(const system of systems){const profile=domainTraitProfile(system,contexts[system]);if(profile)profiles.set(system,profile);}
  const own=[...profiles.values()];
  const main=own.length>1?crossTraitProfileV2(own):own[0];
  const mansion=systems.includes('sukuyo')&&!profiles.has('sukuyo')?mansionLines(contexts.sukuyo):[];

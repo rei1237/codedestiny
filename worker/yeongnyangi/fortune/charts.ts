@@ -206,7 +206,7 @@ export function chartView(c: DomainContext, source = "local"): ChartView {
       ],
     });
   if (source === "local" && ["vedic", "sukuyo", "astrology"].includes(c.domain))
-    source = c.engineFacts?.options?.providerVersion || "Swiss Ephemeris · 기존 서비스의 천문 계산";
+    source = f.personA?.rule ? "음력 월숙표 27숙" : c.engineFacts?.options?.providerVersion || "Swiss Ephemeris · 기존 서비스의 천문 계산";
   // The engine's own marker is never a sentence for the buyer.
   if (source === "local") source = c.domain === "tarot" ? "네가 뽑은 카드 그대로" : "출생 정보로 계산한 명반";
   return {

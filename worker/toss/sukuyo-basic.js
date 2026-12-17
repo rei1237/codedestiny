@@ -6,9 +6,10 @@ import {TossError} from './policy.js';
 export function projectSukuyoPublicReading(natal){
  if(!Number.isFinite(natal?.moonEclipticLongitude)||!Number.isInteger(natal?.index))throw new TossError('SUKUYO_CHART_UNAVAILABLE',503);
  const result=buildSukuyoBasicFree({lunarObj:{moonEclipticLongitude:natal.moonEclipticLongitude,
-  year:natal.lunarYear,month:natal.lunarMonth,day:natal.lunarDay,isLeap:natal.isLeapMonth}});
+  year:natal.lunarYear,month:natal.lunarMonth,day:natal.lunarDay,isLeap:natal.isLeapMonth,
+  ...(natal.rule?{rule:natal.rule,mansionIdx:natal.mansionIdx,lunarTable:natal.lunarTable,weekday:natal.weekday}:{})}});
  if(result.mansionIdx!==natal.index)throw new TossError('SUKUYO_CHART_UNAVAILABLE',503);
- const limitations=['천문식 27숙 개인 분석입니다. 상대 정보 없이 궁합을 추정하지 않습니다.'];
+ const limitations=[natal.rule?'음력 월숙표로 센 27숙 개인 분석입니다. 상대 정보 없이 궁합을 추정하지 않습니다.':'천문식 27숙 개인 분석입니다. 상대 정보 없이 궁합을 추정하지 않습니다.'];
  return {stored:false,timeKnown:natal.birthTimeKnown!==false,engineVersion:natal.astronomyVersion,limitations,...result};
 }
 

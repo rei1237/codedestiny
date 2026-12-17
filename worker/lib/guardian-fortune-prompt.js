@@ -15,6 +15,7 @@ import { sajuTemperamentPromptLines } from './saju-temperament.js';
 import { sajuAuthorityPromptFacts, SAJU_AUTHORITY_PROMPT_RULES } from './saju-authority-consumer.js';
 import { pinnedNatalTraitLines } from './natal-trait-evidence.js';
 import { appendAnswerVoice } from './consultation-answer-contract.js';
+import { sukuyoTraitLines } from './sukuyo-reading-traits.js';
 
 // 2026-12-15 consultation-voice(정본 docs/context/consultation-voice.md): 연이·네오는 고른 체계를 깊이 아는 최고 수준의
 // 전문가로서 1:1로 상담한다. 면책·유보를 끌어내던 "단정하지 않는다" 류 지시는 지웠고, 최소 안전선은 buildGuardianSystemPrompt 의
@@ -135,6 +136,7 @@ function projectAdapter(name, data, traitLines) {
     // 판정 규칙과 타고난 성향 근거를 함께 싣는다. 줄이 없는 옛 컨텍스트는 규칙만이던 지시문 그대로다.
     projected.temperament = [...SAJU_AUTHORITY_PROMPT_RULES, ...pinnedNatalTraitLines(traitLines)];
   } else if (name === 'saju') projected.temperament = sajuTemperamentPromptLines(data);
+  if (name === 'sukuyo' && data.traits) projected.temperament = sukuyoTraitLines(data.traits, { names: ['질문하신 분'] });
   return Object.keys(projected).length ? projected : undefined;
 }
 
