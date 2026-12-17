@@ -234,7 +234,7 @@
       "calendarTypeAria": "Tipo de calendario",
       "birthHourLabel": "Hora de nacimiento",
       "birthMinuteLabel": "Minuto de nacimiento",
-      "birthTimeUnknownAria": "Establezca al mediodía si no sabe su hora de nacimiento",
+      "birthTimeUnknownAria": "Hora de nacimiento desconocida",
       "birthCountryAria": "País de nacimiento",
       "kakaoEventAria": "Crear enlace de evento compartido de Kakao",
       "syncErrorTitle": "No se pudo cargar tu tarjeta de perfil",

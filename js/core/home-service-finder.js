@@ -1050,6 +1050,34 @@
   }
 
   /* ── 마운트 ─────────────────────────────────────────────────── */
+  // 안정 키만 사용한다. 검색·고급 필터를 켜면 전체 분류에서 다시 찾는다.
+  var CONCERN_CHOICES = {
+    love: [
+      ["reunion", "다시 만날 수 있을까요?", ["tarot-reunion", "love-secret-ai", "fortune-tea-house"]],
+      ["feelings", "그 사람의 속마음이 궁금해요", ["tarot-mindscan", "tarot-love-relationship", "fortune-tea-house"]],
+      ["together", "우리 둘은 잘 맞을까요?", ["saju-compatibility", "nakshatra-compat", "mbti-animal-compat", "feature:sukuyo-compatibility-ai", "master-love-codex"]],
+      ["encounter", "새 인연은 어디서 만날까요?", ["href:/saju/destiny-meeting-place", "love-secret-ai"]]
+    ],
+    flow: [
+      ["year", "올해의 흐름을 보고 싶어요", ["new-year-ai", "saju"]],
+      ["life", "인생의 전환점은 언제일까요?", ["life-book-ai", "fusion-fortune", "feature:life-fortune-ai-consultation"]],
+      ["chart", "내 타고난 기질이 궁금해요", ["saju", "ziwei", "astrology", "vedic"]]
+    ],
+    self: [
+      ["personality", "나는 어떤 사람일까요?", ["human-design", "saju-fpti", "psychotest", "animal-totem"]],
+      ["dream", "간밤의 꿈이 궁금해요", ["dream", "dream-psycho-analysis"]],
+      ["rest", "마음을 다독이고 싶어요", ["neville-meditation", "action:openTarotHealingModal", "action:openTarotSelfEsteemModal"]]
+    ],
+    ask: [
+      ["chat", "상황을 이야기하고 싶어요", ["fortune-chat", "neo-consultation"]],
+      ["draw", "카드로 힌트를 얻고 싶어요", ["tarot", "tarot-year-fortune", "tarot-celestial-harmony"]]
+    ],
+    today: [
+      ["daily", "오늘 하루는 어떨까요?", ["daily-fortune", "today-hub"]],
+      ["chance", "가볍게 하나 뽑아볼까요?", ["omikuji", "stonehenge-runes", "tarot-crystal-soul", "tarot-numerology"]]
+    ]
+  };
+
   function pressedValues(root, attr, selector) {
     var out = [];
     var nodes = root.querySelectorAll(selector + "[" + attr + '][aria-pressed="true"]');
@@ -1071,6 +1099,56 @@
     var filterPanel = root.querySelector('.fortune-gateway__filter-panel, [data-cd-filter-panel]');
     var filterCount = root.querySelector('[data-cd-filter-count]');
     var sortSelect = root.querySelector('[data-cd-sort]');
+    var concernRail = null;
+    var concernKey = config.showAll ? root.getAttribute('data-af-concern') : null;
+    function applyConcern(list, current) {
+      var choices = CONCERN_CHOICES[current.category];
+      if (!choices || !Array.isArray(choices) || current.query || current.methods.length || current.buckets.length ||
+          current.purposes.length || current.sort !== 'recommended' || current.region !== 'all' ||
+          !/^ko(?:-|$)/i.test(document.documentElement.lang || 'ko')) {
+        concernKey = null;
+        if (concernRail) concernRail.hidden = true;
+        return list;
+      }
+      var keys = new Set(list.map(catalogueKey));
+      var available = choices.filter(function (choice) { return choice[2].some(function (id) { return keys.has(id); }); });
+      if (!concernRail) {
+        concernRail = document.createElement('div');
+        concernRail.className = 'gk-af__concerns';
+        concernRail.setAttribute('role', 'group');
+        concernRail.setAttribute('aria-label', '고민별로 좁히기');
+        concernRail.addEventListener('click', function (event) {
+          var key = event.target.getAttribute('data-concern-key');
+          if (!key) return;
+          concernKey = key === concernKey ? null : key;
+          render();
+        });
+        panel.parentNode.insertBefore(concernRail, panel);
+      }
+      concernRail.hidden = available.length < 2;
+      var signature = available.map(function (c) { return c[0]; }).join(' ');
+      if (concernRail.dataset.choices !== signature) {
+        concernRail.dataset.choices = signature;
+        concernRail.textContent = '';
+        available.forEach(function (choice) {
+          var button = document.createElement('button');
+          button.type = 'button';
+          button.setAttribute('data-concern-key', choice[0]);
+          button.textContent = choice[1];
+          concernRail.appendChild(button);
+        });
+      }
+      var selected = !concernRail.hidden && available.find(function (c) { return c[0] === concernKey; });
+      if (!selected) concernKey = null;
+      Array.prototype.forEach.call(concernRail.children, function (button) {
+        button.setAttribute('aria-pressed', String(button.dataset.concernKey === concernKey));
+      });
+      if (!selected) return list;
+      current.concern = concernKey;
+      // 질문과 가장 직접적으로 연결된 카드부터 표시한다. 가격순을 고르면 원래 정렬을 따른다.
+      var byKey = new Map(list.map(function (item) { return [catalogueKey(item), item]; }));
+      return selected[2].map(function (id) { return byKey.get(id); }).filter(Boolean);
+    }
     /* 홈(꿀꿀운세)에서는 입력·칩을 고르기 전에는 결과를 깔지 않는다(2026-10-01 홈 개편).
        단독 마운트(테스트·홈 밖)는 기존처럼 기본 목록을 보여 준다.
        모든 운세 화면(showAll)은 아무것도 고르지 않아도 레지스트리 전체를 깐다. */
@@ -1113,6 +1191,7 @@
       }
       /* 아무것도 고르지 않은 상태 = 기본 목록. 필터를 켰다가 모두 끄면 이리로 되돌아온다. */
       var list = active || config.showAll ? sortServices(filterServices(current), current.sort) : DEFAULT_PICKS;
+      if (config.showAll) list = applyConcern(list, current);
       var opts = renderOpts;
       if (config.showAll && !active) {
         /* 기본 보기: 대표 상담·인기 무료를 앞에 두고 나머지는 '전체 보기' 뒤로 접는다. 펼쳐도 같은 순서라
@@ -1368,6 +1447,7 @@
   }
 
   function afApplySaved(root, saved) {
+    if (typeof saved.concern === 'string') root.setAttribute('data-af-concern', saved.concern);
     var input = document.getElementById("cdAllFortunesSearch");
     if (input && typeof saved.query === "string") input.value = saved.query;
     root.setAttribute("data-cd-region", norm(saved.query) ? "all" : regionById(saved.region).id);
@@ -1435,7 +1515,7 @@
       emptyState: afEmptyState,
       onCategoryPick: function (value, event) { afPickCategory(value, event && event.isTrusted !== false); },
       onRender: function (current) {
-        afWrite({ query: current.query, purposes: current.purposes, category: current.category, methods: current.methods, buckets: current.buckets, sort: current.sort, region: current.region,
+        afWrite({ query: current.query, purposes: current.purposes, category: current.category, concern: current.concern || null, methods: current.methods, buckets: current.buckets, sort: current.sort, region: current.region,
           expanded: root.getAttribute("data-cd-af-expanded") === "true" });
         if (afNav.sid) afNav.steps[afNav.pos] = current.category;
       }

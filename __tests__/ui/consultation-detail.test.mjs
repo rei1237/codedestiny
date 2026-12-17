@@ -37,8 +37,12 @@ test('server markup is a labelled carousel whose slides scroll without JS and re
  assert.equal(track.getAttribute('tabindex'),'0','keyboard can reach the scroll area');
  const slides=[...track.children];
  assert.deepEqual(slides.map(s=>[s.getAttribute('role'),s.getAttribute('aria-roledescription'),s.getAttribute('aria-label')]),[['group','slide','1 / 3'],['group','slide','2 / 3'],['group','slide','3 / 3']]);
- // 첫 컷은 LCP 라 높은 우선순위, 나머지 컷은 느린 망에서 빈 칸이 보이지 않게 곧바로 받되 낮은 우선순위다.
- assert.deepEqual(slides.map(s=>s.querySelector('img').getAttribute('loading')),['eager','eager','eager']);
+ // 첫 컷만 즉시 요청하고 다음 두 컷은 브라우저가 미리 받을 수 있게 크기와 URL을 남긴다.
+ assert.deepEqual(slides.map(s=>s.querySelector('img').getAttribute('loading')),['eager','lazy','lazy']);
+ for(const slide of slides) {
+   const img=slide.querySelector('img');
+   assert.ok(img.src && img.width === 720 && img.height === 900);
+ }
  assert.deepEqual(slides.map(s=>s.querySelector('img').getAttribute('fetchpriority')),['high','low','low']);
  // 버튼은 JS 전에는 눌러도 아무 일이 없으니 비활성이고, 크기는 44px 이상(CSS)이다.
  for(const sel of ['[data-carousel-prev]','[data-carousel-next]']){const b=root.querySelector(sel);assert.ok(b.hasAttribute('disabled'),sel);assert.ok(b.getAttribute('aria-label'),sel);}

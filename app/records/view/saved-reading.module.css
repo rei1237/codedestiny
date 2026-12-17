@@ -1,6 +1,6 @@
 .reader { min-width: 0; max-width: 100%; color: inherit; }
 .chapters { min-width: 0; }
-.chapter { max-width: 72ch; margin: 0 auto; padding: 28px 0; border-bottom: 1px solid var(--cd-border); scroll-margin-top: 28px; }
+.chapter { max-width: 72ch; margin: 0 auto; padding: 28px 0; border-bottom: 1px solid var(--cd-border); scroll-margin-top: calc(76px + env(safe-area-inset-top)); }
 /* 액땜 카드 칸: 본문 장(.chapter)과 같은 폭·리듬. 카드가 없으면(옛 기록) :empty 로 접힌다. */
 .remedySlot { max-width: 72ch; margin: 0 auto; padding-top: 28px; }
 .remedySlot:empty { display: none; }
@@ -17,7 +17,33 @@
 .html td, .html th { padding: 10px; border-bottom: 1px solid var(--cd-border); }
 .outline { margin: 24px auto; max-width: 72ch; padding-block: 16px; border-block: 1px solid var(--cd-yehwa-line); }
 .outline summary { min-height: 44px; cursor: pointer; font-weight: 600; display: flex; align-items: center; }
+.outline summary { gap: 6px; }
+.outline summary::-webkit-details-marker { display: none; }
+.outline summary svg { margin-inline-start: auto; }
+.outline[open] summary svg { transform: rotate(180deg); }
 .outline nav { display: grid; gap: 4px; }
+.outline nav a { gap: 8px; overflow-wrap: anywhere; }
+.outline nav a span { font-variant-numeric: tabular-nums; }
+.chapterEnd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+  font-size: .9375rem;
+  font-variant-numeric: tabular-nums;
+}
+.chapterEnd button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 8px;
+  color: inherit;
+  font-weight: 600;
+}
+.chapterEnd button:focus-visible, .outline :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media print { .chapterEnd { display: none; } }
 .outline a { display: flex; align-items: center; min-height: 44px; color: inherit; text-decoration: underline; text-underline-offset: 4px; }
 .notice { padding: 20px 0; line-height: 1.8; color: inherit; }
 .chart { max-width: 700px; margin: 24px auto 32px; padding: 20px; border: 1px solid var(--cd-border); border-radius: var(--cd-r-section); }
@@ -115,4 +141,5 @@
 @media(max-width:720px){.islandArt{height:148px;}}
 
 .codex nav {--cd-text:var(--codex-ink-text);--cd-border:var(--codex-gold);}
+.chapters > svg {color:var(--cd-accent,currentColor);}
 .vedic summary {min-height:44px;display:flex;align-items:center;}

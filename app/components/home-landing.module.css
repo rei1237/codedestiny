@@ -127,7 +127,34 @@
     radial-gradient(1px 1px at 50% 86%, #f6e3b4 99%, transparent), radial-gradient(1.2px 1.2px at 66% 92%, #fff7df 99%, transparent), radial-gradient(1px 1px at 88% 88%, #d9def2 99%, transparent),
     radial-gradient(1.4px 1.4px at 3% 58%, #fff 99%, transparent), radial-gradient(1px 1px at 42% 4%, #f6e3b4 99%, transparent);
 }
-.heroGrid { display: grid; justify-items: center; gap: 22px; }
+.heroGrid { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 18px; }
+.concerns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-block-start: 14px;
+  border-block: 1px solid var(--hl-rule);
+  padding-block: 4px;
+}
+.landing .concerns a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 62px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-size: .875rem;
+  font-weight: 650;
+  line-height: 1.4;
+  color: var(--hl-dawn-ink);
+}
+.concerns svg { color: var(--hl-dawn-muted); }
+.plaque > svg { color: var(--hl-gold-deep); }
+.landing .concerns a:is(:hover, :focus-visible, :active) { background: #f8e5df; }
+.landing .concerns a:focus-visible { outline: 2px solid var(--hl-dawn-muted); outline-offset: -2px; }
+@media (min-width: 660px) { .concerns { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (max-width: 370px) { .hero .plaque { padding: 16px 10px; } .landing .heroTitle { text-wrap: balance; } }
 /* 종이 액자: 펄 종이 + 금빛 이중 헤어라인(바깥 선 1px + 안쪽 선 1px, 사이 4px). */
 .plaque {
   box-sizing: border-box;
@@ -143,7 +170,7 @@
 .eyebrow { max-width: 32em; margin: 0 auto 10px !important; font-size: .8125rem; font-weight: 600; line-height: 1.6; color: var(--hl-dawn-muted); text-wrap: balance; }
 .landing .proof { display: inline-block; padding-block: 10px; margin-block: -10px; color: var(--hl-dawn-ink); font-weight: 700; text-decoration: underline; text-decoration-color: var(--hl-gold); text-underline-offset: .28em; }
 .landing .heroTitle { font-size: clamp(1.625rem, 1.2rem + 1.9vw, 2.625rem); line-height: 1.3; letter-spacing: -0.02em; color: var(--hl-dawn-ink); }
-.heroBody { max-width: 30em; margin: 10px auto 0 !important; font-size: .9375rem; line-height: 1.65; color: var(--hl-dawn-body); text-wrap: pretty; }
+.heroBody { max-width: 30em; margin: 12px auto 0 !important; font-size: .9375rem; line-height: 1.5; color: var(--hl-dawn-body); text-wrap: balance; }
 .heroDraw { display: grid; justify-items: center; gap: 18px; width: 100%; scroll-margin-top: 16px; }
 .disclaimer { box-sizing: border-box; max-width: 36em; padding: 8px 14px; border-radius: 12px; background: var(--hl-paper-face); color: var(--hl-dawn-muted); font-size: .75rem; line-height: 1.6; text-align: center; text-wrap: pretty; }
 
@@ -180,14 +207,14 @@
 .facts li { padding-block: 20px; border-bottom: 1px solid var(--hl-rule); font-size: .9375rem; line-height: 1.75; color: var(--hl-muted); }
 .facts strong { display: block; margin-bottom: 6px; font-family: var(--font-display); font-weight: 400; font-size: 1.1875rem; line-height: 1.5; color: var(--hl-ink); }
 .landing .facts a { display: inline-flex; align-items: center; min-height: 48px; color: var(--hl-ink); font-weight: 700; text-decoration: underline; text-decoration-color: var(--hl-gold-deep); }
-.neoReviews { list-style: none; display: grid; margin-top: 16px !important; }
-.neoReviews li { padding-block: 28px; border-top: 1px solid var(--hl-rule); }
-.neoReviews li:last-child { border-bottom: 1px solid var(--hl-rule); }
 .pull { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.45; color: var(--hl-rose); }
 .pull::before { content: "“"; }
 .pull::after { content: "”"; }
 .bubble { margin-top: 12px !important; font-size: 1rem; line-height: 1.8; color: var(--hl-ink); white-space: pre-line; }
 .meta { margin-top: 12px !important; font-size: .875rem; color: var(--hl-muted); }
+.neoQuote { margin: 12px 0 0; padding-block: 8px; border-bottom: 1px solid var(--hl-rule); }
+.neoQuote summary { min-height: 44px; padding: 10px 0; cursor: pointer; color: var(--hl-gold-deep); font-weight: 600; }
+.neoQuote[open] .pull { display: none; }
 
 /* 4. 후기 두 패널 — 공용 렌더러의 모양을 이 페이지 언어로만 덮는다(styles/public-reviews.css 는 그대로).
    상자 안의 상자를 없애고 편지를 선으로만 나눈다. 1440 에서 두 패널 높이를 맞춘다. */

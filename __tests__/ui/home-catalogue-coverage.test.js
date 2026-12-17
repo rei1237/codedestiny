@@ -24,6 +24,44 @@ async function boot(detach) {
 }
 
 // Independent destinations, not every payment SKU or alternate entry to the same report.
+test('questions narrow an existing category without losing cards, keyboard focus or the search escape', async () => {
+  const dom = await boot(true);
+  try {
+    const {document, CodeDestinyAllFortunes: finder, Event} = dom.window;
+    const root = document.getElementById('cdAllFortunesRoot');
+    const search = document.getElementById('cdAllFortunesSearch');
+    const summary = () => document.getElementById('cdAllFortunesSummary').textContent;
+    for (const category of ['love','flow','self','ask','today']) {
+      assert.ok(finder.select(category), category);
+      const original = summary();
+      const buttons = root.querySelectorAll('[data-concern-key]');
+      assert.ok(buttons.length >= 2, category);
+      for (const button of buttons) {
+        button.focus();
+        button.click();
+        assert.equal(button.getAttribute('aria-pressed'), 'true');
+        assert.equal(document.activeElement, button);
+        assert.notEqual(summary(), original);
+        assert.doesNotMatch(summary(), /\s0개/);
+        button.click();
+        assert.equal(summary(), original);
+      }
+    }
+    finder.select('love');
+    root.querySelector('[data-concern-key="reunion"]').click();
+    assert.equal(document.querySelector('#cdAllFortunesResults [data-cd-service-id]').getAttribute('data-cd-service-id'), 'tarot-reunion');
+    assert.equal(JSON.parse(dom.window.sessionStorage.getItem('cd.allFortunes.v1')).concern, 'reunion');
+    search.value = '궁합';
+    search.dispatchEvent(new Event('input', {bubbles:true}));
+    await new Promise(resolve => setTimeout(resolve, 300));
+    assert.ok(root.querySelector('.gk-af__concerns').hidden);
+    assert.equal(JSON.parse(dom.window.sessionStorage.getItem('cd.allFortunes.v1')).concern, null);
+    assert.doesNotMatch(summary(), /\s0개/);
+    assert.equal(document.getElementById('birthTimeTip').getAttribute('aria-describedby'), 'birthTimeUnknownNote');
+    assert.match(document.getElementById('birthTimeUnknownNote').textContent, /시주를 비워/);
+  } finally { dom.window.close(); }
+});
+
 const experts = [
   ['life-fortune-ai-consultation', 'saju', 'life-fortune-ai'],
   ['sukuyo-compatibility-ai', 'sukuyo', 'sukuyo-compatibility-ai'],

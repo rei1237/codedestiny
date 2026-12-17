@@ -40,11 +40,12 @@ export function renderPublicReviewState(state) {
     return '<li class="cd-public-reviews__letter" data-review-id="' + escape(item.id) + '"><header class="cd-review-feature">' + (item.productImage ? '<img src="' + escape(item.productImage) + '" width="90" height="60" alt="" loading="lazy" decoding="async">' : '') + '<h3>' + escape(item.productName || '상담 후기') + '</h3></header><div class="cd-public-reviews__rating">' + stars(item.rating) + '<time>' + date + '</time></div>' + (item.title ? '<p class="cd-public-reviews__title">' + escape(item.title) + '</p>' : '') + '<p class="cd-public-reviews__body">' + escape(excerpt) + (body.length > excerpt.length ? '…' : '') + '</p>' + (body.length > excerpt.length ? '<details><summary>후기 전문 읽기</summary><p class="cd-public-reviews__body">' + escape(body) + '</p></details>' : '') + '<div class="cd-public-reviews__byline"><strong>' + escape(item.authorName) + '</strong>' + (item.dayPillar ? '<span class="cd-public-reviews__pillar">' + escape(item.dayPillar) + '</span>' : '') + '</div><div class="cd-public-reviews__badges">' + (item.verified ? '<span>구매 인증</span>' : '') + (item.rewarded ? '<span>' + escape(reviewCardRewardLabel('ko')) + '</span>' : '') + '</div>' + (item.productHref ? '<a class="cd-review-destination" href="' + escape(item.productHref) + '" aria-label="' + escape(item.productName) + ' 상담 살펴보기">이 상담 살펴보기 <span aria-hidden="true">→</span></a>' : '') + '</li>';
   }).join('') + '</ol>';
 }
-// 두 홈이 같은 공개 계약을 사용한다. 완료 데이터는 보관하지 않고 탭 복귀 때 다시 읽는다.
+// 탭 복귀 때 승인 상태를 다시 읽되, 화면에서 먼 후기는 가까워질 때까지 미룬다.
 export function mountPublicReviews(host, { service, apiBase = '' }) {
   const content = host.querySelector('[data-review-content]');
   if (!content) return () => {};
   let active, disposed = false, renderedMarkup = '';
+  let near = typeof window.IntersectionObserver !== 'function', pending = true;
   function update(markup) {
     if (markup === renderedMarkup) return;
     const openIds = new Set([...content.querySelectorAll('[data-review-id] details[open]')].map(node => node.closest('[data-review-id]').dataset.reviewId));
@@ -59,7 +60,10 @@ export function mountPublicReviews(host, { service, apiBase = '' }) {
     }
   }
   async function refresh() {
-    active?.abort();
+    // 한 번의 복귀로 visibilitychange와 focus가 연달아 와도 진행 중인 요청을 재사용한다.
+    if (disposed || active) return;
+    pending = !near || document.visibilityState === 'hidden';
+    if (pending) return;
     const controller = new AbortController(); active = controller;
     content.setAttribute('aria-busy', 'true');
     try {
@@ -67,13 +71,39 @@ export function mountPublicReviews(host, { service, apiBase = '' }) {
       if (!disposed && !controller.signal.aborted) update(renderPublicReviewState({ status: 'ready', ...data }));
     } catch {
       if (!disposed && !controller.signal.aborted) update(renderPublicReviewState({ status: 'error' }));
-    } finally { if (active === controller && !disposed) content.removeAttribute('aria-busy'); }
+    } finally {
+      if (active === controller && !disposed) {
+        active = undefined;
+        content.removeAttribute('aria-busy');
+      }
+    }
   }
-  const onReturn = () => { if (document.visibilityState === 'visible') void refresh(); };
+  const observer = near ? null : new window.IntersectionObserver(entries => {
+    near = entries[entries.length - 1].isIntersecting;
+    if (near && pending) void refresh();
+  }, { rootMargin: '480px 0px' });
+  const onReturn = () => {
+    if (document.visibilityState === 'visible') void refresh();
+    else if (active) {
+      // 복귀 후에는 숨기기 전 요청이 새 승인 상태를 덮어쓰지 않도록 한다.
+      active.abort();
+      active = undefined;
+      content.removeAttribute('aria-busy');
+    }
+  };
   const onClick = event => { if (event.target.closest('[data-review-retry]')) void refresh(); };
   const onImageError = event => { if (event.target.matches?.('.cd-review-feature img')) event.target.hidden = true; };
   host.addEventListener('error', onImageError, true);
   host.addEventListener('click', onClick); window.addEventListener('focus', onReturn); document.addEventListener('visibilitychange', onReturn);
-  void refresh();
-  return () => { disposed = true; active?.abort(); host.removeEventListener('error', onImageError, true); host.removeEventListener('click', onClick); window.removeEventListener('focus', onReturn); document.removeEventListener('visibilitychange', onReturn); };
+  if (observer) observer.observe(host);
+  else void refresh();
+  return () => {
+    disposed = true;
+    observer?.disconnect();
+    active?.abort();
+    host.removeEventListener('error', onImageError, true);
+    host.removeEventListener('click', onClick);
+    window.removeEventListener('focus', onReturn);
+    document.removeEventListener('visibilitychange', onReturn);
+  };
 }

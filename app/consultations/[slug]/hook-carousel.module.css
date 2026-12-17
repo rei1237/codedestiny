@@ -1,5 +1,5 @@
 /* 상세 웹툰 훅 캐러셀. 색은 페이지 사설 --dt-* 를 읽는다(story.module.css). 자동 재생·무한 애니메이션 없음. */
-.root{--hc-pad:16px;--hc-gap:16px;position:relative}
+.root{--hc-pad:16px;--hc-gap:16px;position:relative;width:min(100%,488px);margin-inline:auto}
 .track{display:flex;gap:var(--hc-gap);margin:0;padding:0 var(--hc-pad);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--hc-pad);scroll-behavior:smooth;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .track::-webkit-scrollbar{display:none}
 .track:focus-visible{outline:3px solid var(--dt-focus);outline-offset:-3px;border-radius:var(--cd-r-md,16px)}
@@ -7,6 +7,7 @@
 .figure{margin:0}
 .art{position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:var(--cd-r-md,16px);background:var(--dt-line)}
 .art img{display:block;width:100%;height:100%;object-fit:cover}
+.art::after{content:"";position:absolute;inset:5px;border:1px solid color-mix(in srgb,var(--dt-gold) 68%,transparent);border-radius:calc(var(--cd-r-md,16px) - 5px);pointer-events:none}
 .art .bubble{position:absolute;margin:0;max-width:44%;padding:10px 14px;border-radius:20px;background:var(--dt-bubble);color:var(--dt-bubble-ink);
   font:500 clamp(14px,3.9vw,17px)/1.5 var(--font-body);word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;box-shadow:var(--cd-shade-2)}
 /* 꼬리는 말하는 사람 쪽(아래 왼쪽/오른쪽)으로 비스듬히 뻗는다. */
@@ -14,7 +15,7 @@
 .bubble[data-tail='right']::after{left:auto;right:18px;clip-path:polygon(0 0,55% 0,100% 100%)}
 .art .chip{position:absolute;margin:0;padding:5px 12px;border-radius:999px;background:var(--dt-bubble);color:var(--dt-bubble-ink);font:600 14px/1.4 var(--font-body);white-space:nowrap;box-shadow:var(--cd-shade-1)}
 .chip span{color:var(--dt-accent);letter-spacing:-.12em}
-.caption{margin:10px 4px 0;font:400 17px/1.5 var(--font-display);color:var(--dt-heading)}
+.caption{margin:10px 4px 0;text-align:center;font:400 17px/1.5 var(--font-display);color:var(--dt-heading)}
 .controls{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:6px 0 0;visibility:hidden}
 .root[data-ready='true'] .controls{visibility:visible}
 .step{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--dt-line-strong);border-radius:50%;background:transparent;color:var(--dt-ink);font:400 26px/1 var(--font-body);cursor:pointer}
@@ -27,7 +28,7 @@
 .srOnly{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 @media (min-width:720px){
   .root{--hc-pad:24px;--hc-gap:24px}
-  .slide{flex-basis:min(100%,480px)}
+
 }
 @media (prefers-reduced-motion:reduce){
   .track{scroll-behavior:auto}
