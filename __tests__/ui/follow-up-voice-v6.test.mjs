@@ -44,4 +44,9 @@ test('찻집: 저장된 말투가 v6 인 상담만 후속 답을 v6 로 연다',
   assert.match(sukuyoSystem, /answer-voice-v6/u);
   assert.equal(JSON.parse(sukuyoPrompt).traitReminder, undefined);
   assert.doesNotMatch(teaCall(teaDoc('saju', { answerVoice: 'answer-voice-v5' }))[0], /answer-voice-v6/u);
+  // 2-5a 찻집 타로는 묶음을 generationCheckpoint.traitPack 에 둔다. 후속 답은 카드가 비춘 태도로 다시 알려 준다.
+  const tarotPack = buildTraitPack({ profiles: [systemTraitProfile('tarot', { cards: [{ code: 'M00', orientation: 'upright', key: 'today' }] })], chapters: [{ id: 'reading-main' }] });
+  const [tarotSystem, tarotPrompt] = teaCall(teaDoc('tarot', { answerVoice: 'answer-voice-v6', traitPack: tarotPack }));
+  assert.match(tarotSystem, /카드가 비추는 지금의 태도/u);
+  assert.match(JSON.parse(tarotPrompt).traitReminder.join('\n'), /태도/u);
 });

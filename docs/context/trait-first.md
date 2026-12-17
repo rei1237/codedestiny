@@ -115,8 +115,26 @@ updated: 2026-12-17
 - 입력이 상한을 넘으면 성향 줄만 줄인다(0 전부, 1 짧은 사본, 2 이름만). 성향 줄을 다 빼도 넘는 호출은 줄이지 않는다.
 - 부딪히는 예전 지시는 `RECOGNITION_SETTLEMENTS`([consultation-counsel.mjs](../../lib/fortune/consultation-counsel.mjs))에서 v6 표식이 있을 때만 바꾼다. 원문이 바뀌면 `answer-voice-v6.test.mjs`가 잡는다.
 - 후속 질문(2-5b): 카르마와 찻집은 성향 묶음이 저장된 상담에서만 v6로 답하고, 처음 상담에서 알아본 대표 성향 한 줄을 다시 싣는다(`followUpTraitLines`). 묶음이 없는 상담의 후속 질문은 예전 말투 그대로다(`__tests__/ui/follow-up-voice-v6.test.mjs`가 옛 지시문 해시를 들고 있다).
-- 켜지지 않는 경우: 한국어가 아닌 상담, 찻집 타로(찻집 숙요는 아래 2-4a가 맡는다). 생시를 모르면 자미 명반은 근거로 쓰지 않는다. 상품 하나를 끄려면 `TRAIT_PROFILE_V2`에서 그 id만 지운다. 이미 시작한 상담은 저장본으로 끝까지 간다.
+- 켜지지 않는 경우: 한국어가 아닌 상담. 찻집 타로(2-5a)와 찻집 숙요(2-4a)는 아래 절이 맡는다. 생시를 모르면 자미 명반은 근거로 쓰지 않는다. 상품 하나를 끄려면 `TRAIT_PROFILE_V2`에서 그 id만 지운다. 이미 시작한 상담은 저장본으로 끝까지 간다.
 - 검사: `node --test __tests__/ui/consultation-trait-pack.test.mjs __tests__/ui/answer-voice-v6.test.mjs`, `node scripts/run-mock-tests.mjs jest __tests__/worker/{fusion-trait-pack,guardian-trait-pack,master-love-codex-paid-delivery,neo-paid-delivery,karma-chapter-plan-v2,fortune-tea-house-saju-timing}.test.js`. 옛 지시문은 2-3a 직전 소스로 잰 해시를 이 시험들이 들고 있다.
+
+### 타로 상담의 "지금의 태도" 묶음 (2026-12-17 2-5a)
+
+타로는 타고난 성격을 말하지 않는다. '나' 자리 카드가 비추는 지금의 태도로 같은 걸음을 밟는다. 만드는 쪽과 읽는 쪽은 [tarot-trait-reading.js](../../worker/lib/tarot-trait-reading.js) 하나다.
+
+| 상품(스위치 id) | 저장 위치 | 첫 글 |
+|---|---|---|
+| 연애 타로 `love-tarot` | 기록의 `traitPack` | `overview`. 1번 카드가 손님의 자리 |
+| 마인드스캔 `mindscan` | 기록의 `traitPack` | `intro`. 5번 카드가 손님의 자리 |
+| 오라클 4종 `tarot-oracle` | 기록의 `traitPack` | `coreQuestion`. 자리 이름에서 손님의 자리를 찾는다 |
+| 천체의 선율 `celestial-harmony` (웹·토스) | snapshot `traitPack` | `summary` |
+| 찻집 타로 `tea-house-tarot` | 체크포인트 `traitPack` | `reading-main`의 `yeoniReading.intro` |
+
+- 카드 장은 그 카드의 태도를 자리의 뜻(상대·장애·미래·조언)으로 쓴다. 상대 자리는 "카드에 비친 상대"로만 말한다. 상대 자리만 있는 배열은 묶음을 만들지 않고 예전 방식으로 시작한다.
+- 수트·메이저·정역의 치우침은 우연 기준으로 보정한 값(`pack.balance`)만 말한다.
+- 마인드스캔의 애정 신호와 온도는 새 기록부터 뽑은 카드에서 나온다([mindscan-signals.mjs](../../lib/tarot/mindscan-signals.mjs)). 스위치가 꺼졌을 때 시작한 기록은 자리 번호로 정한 옛 값을 그대로 보여 준다.
+- 보강은 화면에 그릴 때(찻집은 완성할 때) 저장한 문장을 앞에 더한다. 거부 조건은 없다.
+- 검사: `node scripts/run-mock-tests.mjs jest __tests__/worker/tarot-consultation-traits.test.js`. 고치기 전 소스(a047540143)로 잰 해시가 들어 있다.
 
 ### 별 체계 상담: 자미·점성·베다·나크샤트라·질문 AI·휴먼 디자인 (2026-12-17 2-4b)
 

@@ -1,6 +1,9 @@
 import { salvageTruncatedJsonObject } from '../../lib/llm-text.js';
 import { PAID_LLM_PARTS_PER_REQUEST } from "./sync-llm-timeout.js";
 import { callGeminiText } from "./gemini.js";
+import { appendAnswerVoice } from './consultation-answer-contract.js';
+import { buildTarotPack, missingTarotTraits, settleTarotPrompt, tarotPackPin, tarotTraitPrompt } from './tarot-trait-reading.js';
+import { TAROT_CARDS } from '../../lib/tarot/tarot-cards.mjs';
 import { runWithAiLocale } from "./ai-locale-context.js";
 import { countPaidReportBodyChars, hasRepeatedReportPassage } from "./paid-report-quality.js";
 
@@ -14,14 +17,31 @@ const present = value => enough(value, 1);
 const PART_IDS = [...Array.from({length:11},(_,i)=>String(i)),"summary"];
 // A usable saved part is final; length remains a generation target.
 const accepted = (delivery, id) => Boolean(delivery.parts?.[id]);
-function pendingParts(delivery) {
-  return PART_IDS.filter(id => !accepted(delivery, id) && (delivery.attempts?.[id] || 0) < 2);
+// 새 상담은 화면 맨 위에 놓이는 종합부터 쓴다.
+const OPENING_FIRST = ['summary', ...PART_IDS.slice(0, -1)];
+function pendingParts(delivery, order = PART_IDS) {
+  return order.filter(id => !accepted(delivery, id) && (delivery.attempts?.[id] || 0) < 2);
 }
 const parse = raw => { try { const value = String(raw || ""); return JSON.parse(value.slice(value.indexOf("{"), value.lastIndexOf("}") + 1)); } catch { return salvageTruncatedJsonObject(String(raw || "")); } };
 const boundedSetting = (value, fallback, min, max) => {
   const number = Number(value);
   return value !== undefined && value !== "" && Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback;
 };
+
+// 카드마다의 태도는 화면에서 앞세우는 칸 하나에서만 말한다.
+const celestialTraitLines = (pack, id) => (pack ? `${tarotTraitPrompt(pack, id)}\n- ${id === 'summary' ? '위 태도는 overallTheme의 첫 문단에서 말하고 바로 지금 가장 뚜렷한 흐름으로 답한다. closingFortune.overall은 그 태도를 한 문장으로만 짚고 오늘의 흐름으로 넘어간다. strongestPlanetSignal과 deepestShadow는 열한 장을 직접 견주어 뜻이 가장 또렷한 자리와 가장 무거운 자리를 고르고 그 카드를 근거로 댄다.' : '위 태도는 archetypeReading에서만 말하고 다른 필드에서 되풀이하지 않는다.'}` : '');
+/**
+ * 새 상담의 지시문과 태도 묶음. 상품이 꺼져 있거나 만들 수 없으면 null — 부르는 쪽은 예전 지시문으로 시작한다. 웹과 토스가 함께 쓴다.
+ * 태양(자아) 카드가 손님의 자리다. 계산처럼 실려 있던 '가장 강한 행성'(늘 태양)과 '가장 깊은 그림자'(늘 화성)는 고정값이라 뺀다.
+ */
+export function pinCelestialTraits(env, reading, prompt, locale = 'ko') {
+  const pack = buildTarotPack(env, 'celestial-harmony', { locale, selfIndex: 0,
+    cards: reading.cards.map(card => ({ code: TAROT_CARDS.find(row => row.nameKo === card.cardNameKo)?.code, orientation: card.orientation, position: card.planetKo, role: 'other' })),
+    chapters: [{ id: 'summary', then: '이어서 열한 장이 함께 말하는 지금 가장 뚜렷한 흐름으로 답한다.' }, ...reading.cards.map((_, card) => ({ id: String(card), card }))] });
+  if (!pack) return null;
+  const pin = tarotPackPin(pack), base = prompt.replace(/\n(?:strongestPlanetSignal|deepestShadow)=[^\n]*/gu, '');
+  return { ...pin, prompt: appendAnswerVoice(settleTarotPrompt(pack, base), pin.answerVoice, { service: 'celestial-harmony', reading: 'tarot', master: 'neutral', locale }) };
+}
 
 export function celestialDeliveryComplete(delivery) {
   return PART_IDS.every(id=>accepted(delivery,id));
@@ -58,7 +78,7 @@ function validateSummary(value) {
 export async function generateCelestialWave(env, snapshot, checkpoint) {
   let delivery = structuredClone(snapshot.delivery || {version:1,parts:{},attempts:{},invalidAttempts:{}});
   delivery.short ||= {};
-  const missing = pendingParts(delivery).slice(0, PAID_LLM_PARTS_PER_REQUEST);
+  const missing = pendingParts(delivery, snapshot.traitPack ? OPENING_FIRST : PART_IDS).slice(0, PAID_LLM_PARTS_PER_REQUEST);
   // The repair flag is saved before the call so a lost response never buys a second repair.
   const drafts = Object.fromEntries(missing.filter(id=>delivery.parts[id]).map(id=>[id,JSON.stringify(delivery.parts[id])]));
   for (const id of missing) {
@@ -75,7 +95,7 @@ export async function generateCelestialWave(env, snapshot, checkpoint) {
       : `이번 호출은 전체 11장 흐름을 종합하는 summary 객체만 출력하세요. cards나 바깥 summary 키는 쓰지 마세요. overallTheme은 본문 공백 제외 1000자 이상, finalOracle 250자 이상, strongestPlanetSignal/deepestShadow/soulLesson/integrationPath 각 60자 이상입니다. insightMatrix의 love/work/money/health와 closingFortune의 love/work/money/health는 각 60자 이상, closingFortune.overall은 250자 이상입니다. planetHighlights/practices/ritualPlan은 각각 3개 이상이며 각 항목 20자 이상입니다. 계산된 행성 배치와 카드 정역방향을 바꾸거나 상대방의 마음을 단정하지 마세요.`;
     let ai;
     const repair=drafts[id] ? `\n[저장된 초안 보완]\n${drafts[id]}\n위 초안의 해석 방향을 보존하고 기준에 못 미친 필드의 근거·반대 조건·행동 조언만 보완한 같은 객체 전체를 다시 출력하세요. 같은 문장 반복이나 새 계산값으로 분량을 채우지 마세요.` : "";
-    const requestPrompt=`${snapshot.prompt}\n\n[이번 호출 범위가 전체 출력 형식보다 우선합니다]\n${instruction}${repair}`;
+    const requestPrompt=`${snapshot.prompt}\n\n[이번 호출 범위가 전체 출력 형식보다 우선합니다]\n${instruction}${celestialTraitLines(snapshot.traitPack, id)}${repair}`;
     try {
       ai=await runWithAiLocale(snapshot.locale||"ko",()=>callGeminiText(env,requestPrompt,{
         model:["CELESTIAL_HARMONY_GEMINI_MODEL", "GEMINI_MODEL", "PREMIUM_GEMINI_MODEL"].map(key=>String(env?.[key]||"").trim()).find(Boolean),
@@ -106,8 +126,18 @@ export async function generateCelestialWave(env, snapshot, checkpoint) {
     || (!celestialDeliveryComplete(delivery) && !pendingParts(delivery).length)};
 }
 
+// 빠진 태도를 화면에서 앞세우는 칸 앞에 더한 사본. 저장된 본문은 고치지 않는다.
+function withCelestialTraits(snapshot) {
+  const state=snapshot.delivery,parts=state.parts;
+  const extras=missingTarotTraits(snapshot.traitPack,Object.fromEntries(Object.entries(parts).map(([id,part])=>[id,strings(part)])),OPENING_FIRST);
+  if(!Object.keys(extras).length)return state;
+  return {...state,parts:Object.fromEntries(Object.entries(parts).map(([id,part])=>{
+    const field=id==="summary"?"overallTheme":"archetypeReading";
+    return [id,extras[id]?{...part,[field]:[extras[id],part[field]].filter(Boolean).join("\n\n")}:part];
+  }))};
+}
 export function celestialReadingFromDelivery(snapshot) {
-  const state=snapshot.delivery;
+  const state=withCelestialTraits(snapshot);
   return {...snapshot.reading,cards:snapshot.reading.cards.map((card,index)=>({...card,...(state.parts[String(index)] || Object.fromEntries(CARD_FIELDS.map(field=>[field,""])))})),
     summary:{...snapshot.reading.summary,...(state.parts.summary||Object.fromEntries(SUMMARY_FIELDS.map(field=>[field,""])))},
     meta:{...snapshot.reading.meta,apiUsed:true,deliveryStatus:celestialDeliveryComplete(state)?"delivery_pending":"partial",completedParts:Object.keys(state.parts),totalParts:12,

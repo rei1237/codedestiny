@@ -13,6 +13,7 @@ import { getAmbientAiLocale } from './ai-locale-context.js';
 import { callGeminiText } from './gemini.js';
 import { createHttpError, json } from './http.js';
 import { buildTarotPositionPin, findTarotProseViolation, TAROT_SHARED_RULE_BLOCK } from '../../lib/tarot/paid-reading-contract.mjs';
+import { buildTarotPack, settleTarotPrompt, supplementTarotParts, tarotPackPin, tarotPositionRole, tarotTraitPrompt } from './tarot-trait-reading.js';
 import { getTarotCardByAnyId } from '../../lib/tarot/tarot-cards.mjs';
 
 // 분량은 가격 대비 목표다(짧아도 완결된 부분은 전달한다). 공통 12부분 5,300자 + 카드 + 짝 400자씩:
@@ -37,9 +38,17 @@ function seedOracle(body, env) {
   const validated = validateOracleConsultationInput(body);
   if (!validated.ok) throw createHttpError(400, '카드 정보를 확인해 주세요.', { reason: validated.reason });
   const input = validated.data;
-  const built = buildOracleConsultationPrompt({ ...input, locale: getAmbientAiLocale() || body.locale || 'ko', env });
-  const answerVoice = selectAnswerVoice(env);
+  const locale = getAmbientAiLocale() || body.locale || 'ko';
+  const built = buildOracleConsultationPrompt({ ...input, locale, env });
+  // 자리 이름은 손님이 고친 글일 수 있다. 이름만으로 모르면 자리 설명에서 상대 자리인지만 본다.
+  const roleOf = card => { const role = tarotPositionRole(card.positionLabel); return role === 'other' && tarotPositionRole(card.positionDescription) === 'partner' ? 'partner' : role; };
+  const pack = buildTarotPack(env, 'tarot-oracle', { locale, reversedRate: 0.35, // 브라우저 덱이 카드를 뒤집는 비율
+    cards: input.cards.map(card => ({ code: card.card.code, orientation: card.orientation, position: card.positionLabel, role: roleOf(card) })),
+    chapters: [{ id: 'coreQuestion' }, { id: 'bigPicture' }, ...input.cards.map((_, card) => ({ id: `card.${card}.0`, card })), { id: 'categoryFocus' }] });
+  const { answerVoice = selectAnswerVoice(env) } = tarotPackPin(pack);
   const tasks = GENERAL.map(([id, currentTitle, minChars]) => {
+    // 새 상담의 첫 글은 해석 기준을 설명하지 않고 사람을 알아보고 질문에 답한다.
+    if (pack && id === 'coreQuestion') return { id, title: '지금의 마음과 질문의 답', minChars: 650, prompt: '지금의 태도를 알아보는 말로 열고 바로 이어 질문에 답한다. 읽는 법이나 해석 기준은 설명하지 않는다.' };
     const title = answerVoice ? currentTitle : (LEGACY_ACTION_TITLES[id] ?? currentTitle);
     return { id, title, prompt: SCOPE[id] ? `${title}: ${SCOPE[id]}` : title, minChars };
   });
@@ -57,15 +66,16 @@ function seedOracle(body, env) {
   const pairs = input.cards.length < 3 ? [] : Array.from({ length: Math.min(3, input.cards.length - 1) }, (_, i) => [0, i + 1]);
   pairs.forEach(([a, b], index) => tasks.push({ id: `synergy.${index}`, title: `${a + 1}번 × ${b + 1}번`,
     prompt: `${a + 1}번과 ${b + 1}번 카드의 관계를 함께 해석한다. 각 카드의 단독 설명을 반복하지 말고 두 카드가 만날 때 달라지는 조건을 설명한다.`, minChars: 400 }));
-  return pinTarotNarrativeSeed({ input, pairs, segments, tasks, ...(answerVoice ? { answerVoice } : {}),
-    systemPrompt: appendAnswerVoice(built.systemPrompt, answerVoice, { service: 'tarot-oracle', question:input.question, owner:'coreQuestion', master: 'neutral', locale: getAmbientAiLocale() || body.locale || 'ko' }),
+  return pinTarotNarrativeSeed({ input, pairs, segments, tasks, ...(answerVoice ? { answerVoice } : {}), ...tarotPackPin(pack),
+    systemPrompt: appendAnswerVoice(settleTarotPrompt(pack, built.systemPrompt), answerVoice, { service: 'tarot-oracle', question:input.question, owner:'coreQuestion', master: 'neutral', locale }),
     // Keep canonical card/topic facts; the old whole-report JSON/short field limits
     // are replaced by the bounded part contract below.
-    prompt: `${built.userPrompt.split('[출력 형식]')[0]}\n${TAROT_SHARED_RULE_BLOCK}` }, env, { ...body, locale: getAmbientAiLocale() || body.locale || 'ko' });
+    prompt: settleTarotPrompt(pack, `${built.userPrompt.split('[출력 형식]')[0]}\n${TAROT_SHARED_RULE_BLOCK}`) }, env, { ...body, locale });
 }
 
 function renderOracle(state) {
-  const text = id => state.parts[id] || '';
+  const parts = supplementTarotParts(state.traitPack, state.parts, state.tasks.map(task => task.id), () => '\n\n');
+  const text = id => parts[id] || '';
   const consultation = Object.fromEntries(GENERAL.filter(([id]) => !id.includes('.')).map(([id]) => [id, text(id)]));
   consultation.timeline = Object.fromEntries(['now', 'near', 'turning'].map(id => [id, text(`timeline.${id}`)]));
   consultation.actions = [0, 1, 2].map(index => text(`action.${index}`)).filter(Boolean);
@@ -79,7 +89,7 @@ function renderOracle(state) {
   return { consultation, source: 'llm', accessVerified: true, requestId: state.body.requestId,
     locale: state.locale, resumeInputs: state.body,
     ...(state.engineFacts ? { engineFacts: state.engineFacts } : {}),
-    sections: state.tasks.filter(task => state.parts[task.id]).map(task => ({ key: task.id, title: task.title, body: state.parts[task.id] })) };
+    sections: state.tasks.filter(task => state.parts[task.id]).map(task => ({ key: task.id, title: task.title, body: text(task.id) })) };
 }
 
 // The paid-intent task seeds a proven intent with the same function.
@@ -107,7 +117,7 @@ export function tarotOracleNarrativeAdapter(env) {
     reportType: 'tarotOracleConsultation', render: renderOracle,
     produce: async (task, state, { finalAttempt = false } = {}) => {
       assertTarotNarrativeSnapshot(state);
-      const ai = await callGeminiText(env, `${state.prompt}\n[이번 부분 ${task.id}] ${task.prompt}${narrativePriorDigest(state, task)}\nJSON {"body":"본문"}만 출력한다. 제목·목차·기호·공백 제외 최소 ${task.minChars}자, 목표 ${Math.ceil(task.minChars * 1.3)}~${Math.ceil(task.minChars * 1.5)}자. 각 문단에 서로 다른 근거, 생활 사례, 반대 조건과 행동 조언을 배분한다. 다른 부분을 반복하지 않는다.`, {
+      const ai = await callGeminiText(env, `${state.prompt}\n[이번 부분 ${task.id}] ${task.prompt}${tarotTraitPrompt(state.traitPack, task.id, state.prompt.length > 45_000)}${narrativePriorDigest(state, task)}\nJSON {"body":"본문"}만 출력한다. 제목·목차·기호·공백 제외 최소 ${task.minChars}자, 목표 ${Math.ceil(task.minChars * 1.3)}~${Math.ceil(task.minChars * 1.5)}자. 각 문단에 서로 다른 근거, 생활 사례, 반대 조건과 행동 조언을 배분한다. 다른 부분을 반복하지 않는다.`, {
         systemPrompt: state.systemPrompt, timeoutMs: 45000, maxOutputTokens: 9500, thinkingBudget: 0,
         temperature: 0.55, fallbackToWorkersAI: false, responseMimeType: 'application/json', responseSchema: NARRATIVE_RESPONSE_SCHEMA,
       });
