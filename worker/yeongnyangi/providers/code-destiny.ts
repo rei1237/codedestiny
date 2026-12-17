@@ -159,7 +159,9 @@ export class CodeDestinyProvider implements LLMProvider {
       // Spend-cap and billing outages travel as the audit detail so the hold alert names the cause.
       const outage='providerCode' in response?String(response.providerCode||''):'';
       console.warn('[yeongnyangi-provider]',JSON.stringify({code:code.replace(/[^A-Za-z0-9_]/g,'').slice(0,80),status:'status' in response?response.status:null,...(outage?{outage}:{})}));
-      throw new FortuneError(/timeout|deadline/i.test(code)?'FORTUNE_PROVIDER_TIMEOUT':'FORTUNE_PROVIDER_FAILED',502,outage||undefined);
+      const failure=new FortuneError(/timeout|deadline/i.test(code)?'FORTUNE_PROVIDER_TIMEOUT':'FORTUNE_PROVIDER_FAILED',502,outage||undefined);
+      // countTokens refused the input before generation; a pinned chapter rebuilds itself smaller (chapter.ts, 2-6b).
+      throw code==='LLM_INPUT_TOKEN_LIMIT_EXCEEDED'?Object.assign(failure,{inputLimitExceeded:true}):failure;
     }
     // The cut text travels with the error: the service delivers it only when every section survives (S9-Y).
     if(response.truncated || /^(MAX_TOKENS|LENGTH)$/i.test(response.finishReason || ''))
