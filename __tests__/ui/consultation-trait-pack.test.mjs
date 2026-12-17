@@ -71,7 +71,7 @@ describe('성향 묶음', () => {
       const plain = traitPlainSpeech(words);
       if (words !== '날의 칠요.' && !/(?:다|라|자|거든)\.$/u.test(plain)) bad.add(`${words} → ${plain}`);
       const formal = traitFormalSpeech(words);
-      if (words !== '날의 칠요.' && !/(?:니다|세요|거든요)\.$/u.test(formal)) bad.add(`${words} → ${formal}`);
+      if (words !== '날의 칠요.' && !/(?:니다|세요)\.$/u.test(formal)) bad.add(`${words} → ${formal}`);
     }
     assert.deepEqual([...bad], []);
     assert.equal(traitPlainSpeech('맡은 일이 생기면 힘들다는 말보다 손이 먼저 나가요.'), '맡은 일이 생기면 힘들다는 말보다 손이 먼저 나간다.');

@@ -55,7 +55,8 @@ export function traitPlainSpeech(sentence) {
 /** 해요체 문장 하나 → 합니다체. 부탁하는 말(…세요)은 합니다체 글에서도 그대로 쓰므로 두고, 모르는 말끝도 그대로 둔다. */
 export function traitFormalSpeech(sentence) {
   const text = String(sentence || ''), tail = text.match(/([.!?]?["'”’]?)$/u)[1], body = tail ? text.slice(0, -tail.length) : text;
-  if (!/요$/u.test(body) || /(?:세요|거든요)$/u.test(body)) return text;
+  if (!/요$/u.test(body) || /세요$/u.test(body)) return text;
+  if (/거든요$/u.test(body)) return text.replace(/거든요(?=[^가-힣]*$)/u, '기 때문입니다');
   for (const [pattern, value] of [[/아니에요$/, '아닙니다'], [/거예요$/, '것입니다'], [/(?:이에요|예요)$/, '입니다']]) if (pattern.test(body)) return `${body.replace(pattern, value)}${tail}`;
   const plain = traitPlainSpeech(body);
   if (!plain.endsWith('다')) return text;
