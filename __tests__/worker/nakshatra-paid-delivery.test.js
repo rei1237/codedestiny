@@ -267,6 +267,49 @@ it('reuses the original nine chapters for an authenticated Toss order and keeps 
 });
 
 // 2026-11-22 D2: 복구 크론의 정체 확정. 낙샤트라는 즉시 환불 서비스라 기존 실패 경로(증빙 해제 → 실행 환불 → 결제 화면 이용권 환불)를 그대로 쓴다.
+describe("trait pack", () => {
+  const send = (env, extra = {}) => route(new Request("https://mock.test/api/nakshatra-ai/start", { method: "POST", headers: { "Content-Type": "application/json", "idempotency-key": body.idempotencyKey }, body: JSON.stringify({ ...body, ...extra }) }), env);
+  const next = () => route(new Request("https://mock.test/api/nakshatra-ai/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sessionId: docs[0].id }) }), {});
+  const ON = { TRAIT_PROFILE_V2: "nakshatra-ai" };
+  beforeEach(() => chart.mockImplementation(async () => ({ ascendantSidereal: 95, planets: { Sun: 30.5, Moon: 268.1, Mars: 324, Mercury: 16, Jupiter: 73, Venus: 352, Saturn: 271 } })));
+
+  it("stores one pack from both stars, finishes on it and supplements only the delivered deck", async () => {
+    await send(ON);
+    const pack = docs[0].llmMeta.traitPack;
+    expect(docs[0].llmMeta).toMatchObject({ answerVoice: "answer-voice-v6", traitFirst: "v2" });
+    expect(pack).toMatchObject({ opening: "dualStarSummary", systems: ["vedic", "sukuyo"] });
+    expect(pack.rows.contrastBetweenSystems.lines[1]).toContain("숙요 · ");
+    expect(docs[0].factSummary.summaryText).not.toMatch(/^- (?:원형|키워드|강점|그림자):/mu);
+    for (let i = 0; i < 4 && docs[0].status !== "completed"; i++) await next();
+    expect(docs[0].status).toBe("completed");
+    expect(docs[0].llmMeta.traitPack).toEqual(pack);
+    for (const [, prompt] of provider.mock.calls) { expect(prompt).toContain("[타고난 성향"); expect(prompt).toContain("answer-voice-v6"); }
+    const [first] = docs[0].decks.consultation;
+    expect(first.body.startsWith("먼저 어떤 분인지부터 말할게요.")).toBe(true);
+    expect(docs[0].sections[0].body).not.toContain("먼저 어떤 분인지부터");
+    expect(JSON.parse(docs[0].messages.at(-1).content)).toEqual(docs[0].decks);
+  });
+
+  it("opens with the mansion when the birth time is unknown and the moon may have changed stars", async () => {
+    chart.mockImplementation(async (_env, input) => ({ planets: { Sun: 30.5, Moon: input.hour === 0 ? 262 : input.hour === 23 ? 275 : 268.1, Mars: 324, Mercury: 16, Jupiter: 73, Venus: 352, Saturn: 271 } }));
+    await send(ON, { birthInfo: { ...body.birthInfo, hour: undefined, minute: undefined, timeUnknown: true } });
+    const text = JSON.stringify(docs[0].llmMeta.traitPack);
+    expect(text).toContain("본명숙"); expect(text).not.toMatch(/라그나|파다|달 [가-힣 ]+ 낙샤트라/u);
+  });
+
+  it("keeps the old prompts without a pack, byte for byte", async () => {
+    for (const [env, extra] of [[{}, {}], [ON, { locale: "en" }]]) {
+      docs = []; await send(env, extra);
+      expect(docs[0].llmMeta.traitPack).toBeUndefined(); expect(docs[0].llmMeta.traitFirst).toBeUndefined();
+    }
+    const { createHash } = await import("node:crypto");
+    const { buildSectionPrompt } = await import("../../worker/lib/nakshatra-ai-prompt.js");
+    const fixture = { summaryText: "【고정 근거】", question: "올해 이직을 해도 될까요? 지금 회사에서 5년째인데 이동 제안이 왔어요.", writtenMemory: "- 앞 장: 결론", answerVoice: "answer-voice-v5", locale: "ko" };
+    // 묶음을 넣기 직전 소스(6f5835ca93)에서 잰 값.
+    expect(createHash("sha256").update(definitions.map((section) => buildSectionPrompt(section, fixture)).join("\n")).digest("hex")).toBe("c9dba48e93118b324ad880e2be0a6b8ad9c8d4e4afd5901613f2b3cdabd4245a");
+  });
+});
+
 describe("settleStuckDelivery", () => {
   const stuckDoc = () => ({ id: docs[0].id, userId: docs[0].userId });
   const quiet = async work => { const warn = jest.spyOn(console, "warn").mockImplementation(() => {}); try { return await work(); } finally { warn.mockRestore(); } };

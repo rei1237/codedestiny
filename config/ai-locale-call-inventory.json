@@ -1018,12 +1018,12 @@
     "file": "worker/routes/nakshatra-ai.js",
     "matches": [
       {
-        "line": 52,
+        "line": 56,
         "kind": "import-or-injected-call",
         "symbol": "../lib/gemini.js"
       },
       {
-        "line": 772,
+        "line": 791,
         "kind": "call",
         "symbol": "callGeminiText"
       }

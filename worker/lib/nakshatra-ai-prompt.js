@@ -8,6 +8,8 @@ import {appendQuestionFit} from './question-fit.js';
 import { answerVoiceBlock } from "./consultation-answer-contract.js";
 import { CHAKRA_REFLECTIONS } from "./nakshatra-life-reading.js";
 import { getNakshatraAttributes } from "../../constants/nakshatra-attributes.js";
+import { traitPackLines } from "./consultation-trait-pack.js";
+import { traitAdditions, withOpeningTrait } from "./consultation-trait-start.js";
 
 export const NAKSHATRA_PERSONA = Object.freeze({
   integrated:
@@ -99,6 +101,29 @@ export const INTEGRATED_SECTIONS = Object.freeze([
 ]);
 
 export const NAKSHATRA_SECTIONS = INTEGRATED_SECTIONS;
+
+// 성향 묶음(TRAIT_PROFILE_V2 'nakshatra-ai', 2026-12-17 2-4b)의 장 배정. 첫 장은 달의 나크샤트라로 사람을 깊게 알아보고,
+// 뒤 장은 그 주제의 다른 성향 하나로 연다. 본명숙의 성향은 두 전통을 견주는 장에서 꺼낸다.
+// 🔴 숙요와 베다는 둘 다 달에서 나오므로 함께 가리켜도 한 근거다(trait-profile/cross-agreement.js TRAIT_LINEAGE).
+export const NAKSHATRA_TRAIT_CHAPTERS = Object.freeze([
+  { id: "dualStarSummary" }, { id: "coreIdentity", topic: "mind", system: "vedic" }, { id: "outerVsInner", topic: "people", system: "vedic" },
+  { id: "loveAndRelationships", topic: "love", system: "vedic" }, { id: "talentAndWork", topic: "work", system: "vedic" },
+  { id: "shadowPattern", topic: "decision", system: "vedic" }, { id: "contrastBetweenSystems", system: "sukuyo" },
+]);
+
+/** 묶음을 쓰는 상담에는 본명숙의 옛 성격 낱말(원형·키워드·강점·그림자)을 싣지 않는다. 같은 숙을 다르게 말하는 근거가 둘이 된다. */
+export const withoutMansionTraitWords = (summaryText) => String(summaryText || "").replace(/^- (?:원형|키워드|강점|그림자): .*\n?/gmu, "");
+
+/** 다 쓴 상담에 성향이 빠졌으면 저장한 문장을 그 장 첫머리에 더한 덱을 준다. 묶음이 없거나 실패하면 받은 덱 그대로다. */
+export function supplementNakshatraTraits(decks, traitPack) {
+  try {
+    const extras = traitAdditions(traitPack, decks.consultation.map(({ id, body }) => ({ id, text: body })));
+    if (!Object.keys(extras).length) return decks;
+    return { ...decks, consultation: decks.consultation.map((row) => (extras[row.id] ? { ...row, body: withOpeningTrait(row.body, extras[row.id]) } : row)) };
+  } catch {
+    return decks;
+  }
+}
 export const NAKSHATRA_PHASE_CONSULTATION = INTEGRATED_SECTIONS;
 export const NAKSHATRA_TOTAL_MIN_CHARS = NAKSHATRA_SECTIONS.reduce((sum, section) => sum + section.minChars, 0);
 
@@ -182,6 +207,7 @@ export function buildWrittenMemory(done, limit = 8) {
 export function buildSectionPrompt(section, ctx) {
   const question = String(ctx?.question || "").trim();
   const memory = String(ctx?.writtenMemory || "").trim();
+  const traits = traitPackLines(ctx?.traitPack, section.id, { level: ctx?.traitLevel || 0, then: "이어서 두 별의 이름과 그 이름이 붙은 까닭으로 넘어간다." });
   const voice = answerVoiceBlock(ctx?.answerVoice ?? null, { master: "neutral", locale: ctx?.locale || "ko" });
   return appendQuestionFit([
     NAKSHATRA_PERSONA.integrated,
@@ -207,6 +233,7 @@ export function buildSectionPrompt(section, ctx) {
     "- 운명·관계·상대 마음을 확정하지 않는다. 의료·법률·투자 판단이나 적중·성공 보장을 하지 않는다.",
     "- 가독성: 소제목은 ###, 목록은 -, 강조는 굵게 표기만 사용한다.",
     ...(section.rules || []).map((rule) => "- 규칙: " + rule),
+    ...(traits.length ? ["", ...traits] : []),
     ...(voice ? ["", voice] : []),
     "",
     "출력은 반드시 아래 JSON 하나만 쓴다. 코드블록·인사말·추가 설명은 금지한다.",

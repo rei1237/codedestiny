@@ -19,12 +19,12 @@ export function traitPromptWithinBudget(systemPrompt, build) {
 /**
  * 새 상담의 llmMeta 에 함께 저장할 값. 스위치가 꺼졌거나 한국어가 아니거나 성향을 만들지 못하면 {} — 예전 방식으로 시작한다.
  * @param {Record<string, any>} env @param {string} id 상품 id(TRAIT_PROFILE_V2) @param {string} locale
- * @param {{profile:()=>(object|null), chapters:object[], speech?:'haeyo'|'hae'|'haera'|'hamnida'}} input
+ * @param {{profile:()=>(object|null|(object|null)[]), chapters:object[], speech?:'haeyo'|'hae'|'haera'|'hamnida'}} input 두 체계를 함께 읽는 상품은 profile 이 배열을 준다
  */
 export function traitStartMeta(env, id, locale, { profile, chapters, speech = 'haeyo' }) {
   try {
     const own = traitPackOn(env, id, locale) ? profile() : null;
-    const traitPack = own && buildTraitPack({ profiles: [own], chapters, speech });
+    const traitPack = own && buildTraitPack({ profiles: [own].flat(), chapters, speech });
     return traitPack ? { answerVoice: TRAIT_PACK_VOICE, traitFirst: TRAIT_FIRST_META_V2, traitPack } : {};
   } catch {
     return {};
