@@ -243,6 +243,14 @@ test.each(['astrology','ziwei','sukuyo','vedic'])('%s expert question freezes it
  expect(await intent.checkPaidNarrativeIntentInput({}, {userId:owner,featureKey,body:{...body,freeBySubscription:false,accessMethod:'PASS'}})).toBe(true);
 });
 
+test('ziwei expert question without a birth time is refused before payment and nothing is stored',async()=>{
+ const featureKey='ziwei_ai_prompt_generator',body={requestId,question:'현재 선택을 어떻게 준비하면 좋을까요?',domain:'career',chartResult:{palace:'명궁',user:{unknownHour:true}}};
+ const response=await register(featureKey,body),payload=await response.json();
+ expect([response.status,payload.reason]).toEqual([422,'BIRTH_TIME_REQUIRED']);expect(payload.message).toContain('시간이 다르면 명반 자체가 모두 달라집니다');
+ expect(docs).toEqual([]);expect(provider).not.toHaveBeenCalled();
+ expect((await register(featureKey,{...body,chartResult:{palace:'명궁',user:{unknownHour:false}}})).status).toBe(200);expect(docs).toHaveLength(1);
+});
+
 test('geomancy admits the documented checkout alias and retains the actual payment key',async()=>{
  const body={requestId,question:'어떤 선택을 준비할까요?',theme:'sultan',cards:{judge:{english:'Fortuna Major',korean:'대길'}}};
  expect((await register('openGeomancyOracle',body)).status).toBe(200);expect(docs[0].featureKey).toBe('geomancy');

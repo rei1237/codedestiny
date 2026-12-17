@@ -180,6 +180,15 @@ updated: 2026-12-17
 
 - 옛 판 보존: 각 상품 시험의 `성향 먼저(2026-12-17 2-5b)` 묶음이 2-5b 직전 소스로 잰 지시문 해시를 들고 있다. `node scripts/run-mock-tests.mjs jest __tests__/worker/{animal-totem-paid-delivery,palm-paid-delivery,pet-paid-delivery,dream-psycho-analysis.route,yoga-paid-delivery}.test.js`.
 
+### 자미두수 생시 필수 (2026-12-17 2-5c, 사용자 결정)
+
+자미두수는 태어난 시간이 정확해야 하며, 시간이 다르면 명반 자체가 모두 달라진다. 문장 정본은 `lib/ziwei/birth-time-requirement.mjs`(셸 `js/saju-engine.js` 는 복사본, 시험이 일치를 본다).
+
+- 자미 단독(AI 상담·심화·질문 AI·궁합·네오 자미 방식): 결제 전 입력·prepare 에서만 생시를 받는다(422 `BIRTH_TIME_REQUIRED`). 결제 뒤 생성·이어받기·결제 복귀·토스 주문은 막지 않는다.
+- 다체계: 교차 일치는 생시 미상 자미를 세지 않는다. 카르마는 새 상담만(`omitUnknownZiwei`) 자미 렌즈를 뺀다. 나침반은 시간이 없으면 자미 어댑터를 쓰지 않는다.
+- 결과 머리 문장은 새 기록의 `birthTimeNotice: ziwei-birth-time-v1`(배달 2판 분기 안) 표식이 있을 때만. 옛 기록은 그대로.
+- 남은 것: 정적 자미 4장·셸 기본 명반·무료 명반의 정오 명반(3-2 reading-edition), 인연의 서. 상세는 handoff results/2-5c.md.
+
 ## 플래그와 고정
 
 - 플래그 `TRAIT_FIRST_SAJU` 는 [engine-rollout.js](../../worker/lib/engine-rollout.js) 의 코드 기본값으로 켠다. `[vars]` 는 텍스트 바인딩 예산이 차서 쓰지 않는다. 같은 이름의 `[vars]` 가 있으면 그 값이 이긴다.

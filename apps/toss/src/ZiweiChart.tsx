@@ -9,6 +9,7 @@ import {Button} from './Button';
 import TossSessionScope from './TossSessionScope';
 import './ziwei-chart.css';
 import {ZiweiDeepDelivery,ZiweiDeepOffer,useZiweiOwner} from './ZiweiDeep';
+import {ZiweiBirthTimeStatement} from '@/app/components/ziwei/ZiweiBirthTimeNotice';
 type Props={loggedIn:boolean;onLogin:()=>void};
 const continuation='toss.ziwei-deep.login';
 
@@ -79,6 +80,7 @@ function ChartForm({owner,onLogin}:{owner:string;onLogin:()=>void}){
   function submit(event:FormEvent){event.preventDefault();calculate(birth);}
   if(!chart)return <section><h1>자미두수 명반</h1><p>태어난 날과 시각을 바탕으로 열두 궁에 놓인 별을 살펴봐요. 국내 출생지를 지원해요.</p>
     <form className="form" onSubmit={submit}><BirthFields title="명반을 세울 출생정보" value={birth} onChange={value=>{setBirth(value);setError('');try{localStorage.setItem(draftKey,JSON.stringify(value));}catch{/* Device storage optional. */}}}/>
+      <ZiweiBirthTimeStatement tone="light"/>
       {error&&<p role="alert">{error}</p>}<Button type="submit" display="block">명반 펼치기</Button></form></section>;
 
   return <section className="ziwei-basic"><h1 tabIndex={-1} ref={title}>나의 자미두수 명반</h1>

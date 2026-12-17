@@ -48,7 +48,8 @@ import { ziweiTraitProfileV2 } from "../lib/trait-profile/index.js";
 import { ziweiTimeLines } from "../lib/ziwei-time-facts.js";
 import { GEMINI_INPUT_TOKEN_HARD_LIMIT } from "../../lib/gemini-input-token-limit.mjs";
 import { readZiweiExecutionSnapshot } from "../lib/ziwei-execution-adapter.js";
-import { resolveZiweiPreparation } from "../lib/ziwei-calculation-preparation.js";
+import { resolveZiweiPreparation, ziweiPreparationExists } from "../lib/ziwei-calculation-preparation.js";
+import { ZIWEI_BIRTH_TIME_NOTICE, ZIWEI_BIRTH_TIME_REQUIRED_MESSAGE, ZIWEI_BIRTH_TIME_REQUIRED_REASON, hasZiweiBirthTimeNotice } from "../../lib/ziwei/birth-time-requirement.mjs";
 import { ZIWEI_STRENGTH_LEGEND } from "../../lib/ziwei-star-strength.js";
 import { basisGroup, basisItem, basisStage, buildAnalysisBasisPayload } from "../lib/analysis-basis-contract.js";
 import {
@@ -535,6 +536,23 @@ function normalizeConsultationInput(body = {}) {
     input: normalized,
     inputHash: sha256(stableJson(normalized)),
   };
+}
+
+// 2026-12-17 자미 단독 상품은 생시 필수. 같은 키로 시작한 상담이나 계산 준비가 없는 새 요청만
+// 결제 전에 돌려보낸다. 결제 뒤 생성(/start·/generate)과 이어받기는 이 검사를 타지 않는다.
+async function unknownBirthTimeBlocked(env, userId, normalized, requestId) {
+  if (normalized?.input?.birthInfo?.birthTimeUnknown !== true || clean(requestId, 180).length < 12) return false;
+  await connectDb(env);
+  const owner = clean(userId), key = clean(requestId, 180);
+  const [doc, prepared] = await Promise.all([
+    withMongoRetry(env, () => ZiweiAiConsultation.findOne({ userId: owner, idempotencyKey: key }).lean()),
+    withMongoRetry(env, () => ziweiPreparationExists(ZiweiCalculationPreparation, owner, key)),
+  ]);
+  return !doc && !prepared;
+}
+
+function birthTimeRequired() {
+  return json({ ok: false, reason: ZIWEI_BIRTH_TIME_REQUIRED_REASON, message: ZIWEI_BIRTH_TIME_REQUIRED_MESSAGE }, { status: 422 });
 }
 
 function invalidInput(message = MESSAGES.invalidInput, status = 422) {
@@ -2672,6 +2690,8 @@ function publicConsultation(doc) {
       completedGroups: Object.keys(doc.llmMeta?.groups || {}),
       // 판 2 상담은 화면이 성향 섹션부터 보이고 차례를 단다. 판 1(값 없음)은 기존 순서 그대로다.
       groupPlanVersion: Number(doc.llmMeta?.groupPlanVersion) === ZIWEI_AI_GROUP_PLAN_VERSION ? ZIWEI_AI_GROUP_PLAN_VERSION : 1,
+      // 결과 첫머리 생시 안내는 2026-12-17 뒤에 시작한 상담만 단다. 옛 상담의 첫머리는 그대로 둔다.
+      ...(hasZiweiBirthTimeNotice(doc.llmMeta?.birthTimeNotice) ? { birthTimeNotice: doc.llmMeta.birthTimeNotice } : {}),
       accessType: clean(doc.accessType),
       status: clean(doc.status),
       birthInfo: doc.birthInfo || {},
@@ -2715,6 +2735,10 @@ async function handleEnsureAccess(request, env, route = "/api/ziwei-ai/prepare")
 
   const auth = await getOptionalUserFromRequest(request, env, { surfaceDbInfraError: true });
   if (!auth) return loginRequired();
+  let birthTimeBlocked = false;
+  try { birthTimeBlocked = await unknownBirthTimeBlocked(env, auth.userId, normalized, idempotencyKey); }
+  catch { return json({ ok: false, retryable: true, reason: "DB_DEGRADED", message: "일시적인 연결 문제가 있어요. 잠시 후 다시 시도해 주세요." }, { status: 503 }); }
+  if (birthTimeBlocked) return birthTimeRequired();
   if (!nativeTossContext(request)) await registerPreparedGgulDelivery(env, { service: 'ziwei-ai', userId: auth.userId, featureKey: FEATURE_KEY, requestId: idempotencyKey, inputHash: normalized.inputHash, body });
 
   try {
@@ -2914,7 +2938,7 @@ async function handleStart(request, env, route = "/api/ziwei-ai/generate", recov
       const remedyCases = remedyPin ? ziweiRemedyCases(initialChart, storedAiLocale({ llmMeta: { resumeBody } })) : null;
       // 성향 묶음(TRAIT_PROFILE_V2 'ziwei-ai'): 새 한국어 상담만 시작할 때 한 번 저장하고 끝까지 그것만 읽는다.
       const traitMeta = ziweiAiDeliveryV2Enabled(env) ? traitStartMeta(env, SERVICE_KEY, storedAiLocale({ llmMeta: { resumeBody } }), { profile: () => ziweiTraitProfileV2(initialChart), chapters: ZIWEI_TRAIT_CHAPTERS }) : {};
-      doc = await ZiweiAiConsultation.create({ ...owner, serviceType: SERVICE_KEY, idempotencyKey, inputHash: normalized.inputHash, birthInfo: normalized.input.birthInfo, topic: normalized.input.topic, userQuestion: normalized.input.userQuestion, accessType: access.accessType, ...(nativeTossContext(request) ? { accessSource: 'toss' } : {}), paymentId: clean(access.paymentId, 160), status: "generating", generationLease: lease, messages: [], llmMeta: { resumeBody, groups: {}, attempts: {}, chartSnapshot: initialChart, ...(ziweiAiDeliveryV2Enabled(env) ? { groupPlanVersion: ZIWEI_AI_GROUP_PLAN_VERSION } : {}), ...(preparationId ? { calculationPreparationId: preparationId } : {}), ...(selectAnswerVoice(env) ? { answerVoice: selectAnswerVoice(env) } : {}), ...(remedyPin ? { remedyFacts: remedyPin } : {}), ...traitMeta }, ...(remedyCases ? { remedyCases } : {}) });
+      doc = await ZiweiAiConsultation.create({ ...owner, serviceType: SERVICE_KEY, idempotencyKey, inputHash: normalized.inputHash, birthInfo: normalized.input.birthInfo, topic: normalized.input.topic, userQuestion: normalized.input.userQuestion, accessType: access.accessType, ...(nativeTossContext(request) ? { accessSource: 'toss' } : {}), paymentId: clean(access.paymentId, 160), status: "generating", generationLease: lease, messages: [], llmMeta: { resumeBody, groups: {}, attempts: {}, chartSnapshot: initialChart, ...(ziweiAiDeliveryV2Enabled(env) ? { groupPlanVersion: ZIWEI_AI_GROUP_PLAN_VERSION, birthTimeNotice: ZIWEI_BIRTH_TIME_NOTICE } : {}), ...(preparationId ? { calculationPreparationId: preparationId } : {}), ...(selectAnswerVoice(env) ? { answerVoice: selectAnswerVoice(env) } : {}), ...(remedyPin ? { remedyFacts: remedyPin } : {}), ...traitMeta }, ...(remedyCases ? { remedyCases } : {}) });
       doc = typeof doc.toObject === "function" ? doc.toObject() : doc;
     }
   } catch (error) {
@@ -3373,6 +3397,12 @@ export function nativeZiweiContract(body) {
 }
 // Persist the same calculation snapshot used by the original web protocol before
 // returning a purchasable intent. No payment or consultation generation occurs.
+// Toss 구매 의도를 만들기 전에 같은 생시 규칙을 본다. 같은 키로 이미 시작한 요청은 통과한다.
+export async function nativeZiweiBirthTimeBlocked(env, auth, body) {
+  const normalized = normalizeConsultationInput(body || {});
+  if (!normalized.ok) return false;
+  return unknownBirthTimeBlocked(env, auth.userId, normalized, clean(body?.idempotencyKey || body?.requestId, 180));
+}
 export async function prepareNativeZiweiCalculation(env, auth, body) {
   const contract = nativeZiweiContract(body);
   const normalized = normalizeConsultationInput(body);

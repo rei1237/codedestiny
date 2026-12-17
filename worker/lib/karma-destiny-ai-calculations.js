@@ -1,3 +1,4 @@
+import { ZIWEI_BIRTH_TIME_STATEMENT } from "../../lib/ziwei/birth-time-requirement.mjs";
 import { solarToLunar } from "../../lib/korean-calendar/index.js";
 import { buildAstroLocalChartJson, normalizeAstroPremiumBirthInput, toSwissChartInputFromBirthInput } from "./astro-premium-generator.js";
 import { calculateLifeBookAiSaju } from "./life-book-ai-saju.js";
@@ -850,7 +851,12 @@ export async function buildKarmaDestinyIntegratedResult(env, birthInfo = {}, opt
   }
 
   // ── 자미두수 — 시간 미상이면 명궁 자체가 어긋나므로 provisional ─────────
-  try {
+  // 2026-12-17 새 상담(omitUnknownZiwei)은 생시를 모르면 자미 렌즈를 빼고 나머지 체계로 푼다.
+  // 표식이 없는 옛 상담은 예전처럼 잠정 명반을 싣는다.
+  if (birthTimeUnknown && options.omitUnknownZiwei === true) {
+    limitations.push({ system: "ziwei", code: "TIME_UNKNOWN", message: `${ZIWEI_BIRTH_TIME_STATEMENT} 출생시간을 모르는 입력이어서 이번 상담에서는 자미두수를 빼고 나머지 체계로 풉니다.` });
+    lenses.ziwei = lensBlock("ziwei", { confidence: "none", omittedFields: ["all"] });
+  } else try {
     const chart = calculateZiweiConsumerChart({ birthInfo }, { env });
     // 시각을 모르면 명반이 정오 가정이라 성향 근거로 쓰지 않는다.
     if (!birthTimeUnknown) onTraitSource?.("ziwei", chart);
