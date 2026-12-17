@@ -25,6 +25,7 @@ export async function buildVedicAdapter(input, options = {}) {
     },
     { requestUrl: options.requestUrl, now: options.now },
   );
+  options.onTraitSource?.('vedic', raw);
 
   const moon = raw?.moon || {};
   const moonNakshatra = raw?.moonNakshatra || {};

@@ -5,7 +5,9 @@ import { appendAnswerVoice, pinAnswerVoice, selectAnswerVoice } from "../lib/con
 import { runWithAiLocale, storedAiLocale } from '../lib/ai-locale-context.js';
 import { sajuTemperamentPromptLines } from '../lib/saju-temperament.js';
 import { selectNatalMansionRule } from '../lib/natal-mansion.js';
-import { sajuTraitFirstLines, selectTraitFirst, traitFirstShadowCheck } from '../lib/trait-profile/index.js';
+import { TRAIT_FIRST_META_V2, sajuTraitFirstLines, selectTraitFirst, traitFirstShadowCheck } from '../lib/trait-profile/index.js';
+import { TRAIT_PACK_VOICE, buildTraitPack, missingTraitText, traitPackLines, traitPackOf, traitPackOn } from '../lib/consultation-trait-pack.js';
+import { collectTraitProfiles } from '../lib/consultation-trait-source.js';
 import { sajuAuthorityOn } from '../lib/saju-authority-consumer.js';
 import { selectShinsalFacts, shinsalFactsPinned } from '../lib/engine-rollout.js';
 import { buildShinsalFactsBlock } from '../../lib/saju/shinsal-facts-block.mjs';
@@ -2194,7 +2196,10 @@ function karmaShinsalBlock(integratedResult) {
 // 장 프롬프트에 신살 블록을 붙인다. 핀(llmMeta.shinsalFacts)이 있는 새 세션만 받는다.
 // 키 없는 옛 문서는 플래그를 켜도 꺼진 채이고, 플래그를 비우면 핀이 있어도 꺼진다(킬 스위치).
 // 블록을 붙여 입력 상한 95%를 넘거나 어떤 실패가 나도 블록만 빼고 원래 프롬프트로 간다.
-function buildKarmaChapterPrompt(env, consultation, definition, context = {}, systemPrompt = "") {
+function buildKarmaChapterPrompt(env, consultation, definition, input = {}, systemPrompt = "") {
+  // 성향 줄은 입력 상한 안에서 가장 자세한 것을 싣는다: 0 전부, 1 짧은 사본, 2 대표 성향의 이름만.
+  const fits = (traitLevel) => estimateKarmaPromptTokens(systemPrompt) + estimateKarmaPromptTokens(buildChapterPrompt(consultation, definition, { ...input, traitLevel })) <= KARMA_SHINSAL_PROMPT_BUDGET;
+  const context = traitPackOf(consultation?.llmMeta?.traitPack) ? { ...input, traitLevel: [0, 1].find(fits) ?? 2 } : input;
   const base = buildChapterPrompt(consultation, definition, context);
   try {
     if (!shinsalFactsPinned(consultation?.llmMeta, env, "karma")) return base;
@@ -2205,6 +2210,42 @@ function buildKarmaChapterPrompt(env, consultation, definition, context = {}, sy
     return estimateKarmaPromptTokens(systemPrompt) + estimateKarmaPromptTokens(withBlock) <= KARMA_SHINSAL_PROMPT_BUDGET ? withBlock : base;
   } catch {
     return base;
+  }
+}
+
+// 성향 묶음(2판, 2026-12-17 2-3a). 새 한국어 상담만 시작할 때 llmMeta.traitPack 을 한 번 저장한다. 없는 상담의 지시문은 한 글자도 바뀌지 않는다.
+// 1장(기질 장)은 여러 체계가 함께 가리키는 성향으로 사람을 알아보고, 뒤 장은 그 장의 주도 렌즈에서 나온 다른 성향 하나를 쓴다.
+// 숙요가 주도하는 인간관계 장은 보조 렌즈인 자미두수의 성향을 쓴다.
+const KARMA_TRAIT_TOPIC = { "사랑": "love", "돈과 일": "money", "재능": "work", "관계": "people", "가족": "people", "내면": "mind", "패턴": "mind" };
+const KARMA_TRAIT_PLAN = Object.freeze([
+  { id: "chapter-00", speech: "hamnida" }, { id: "chapter-01" }, { id: "chapter-02", topic: "mind", system: "saju" }, { id: "chapter-04", topic: "mind", system: "vedic" },
+  { id: "chapter-05", topic: "people", system: "ziwei" }, { id: "chapter-06", topic: "love", system: "western" }, { id: "chapter-07", topic: "money", system: "saju" },
+  { id: "chapter-08", topic: "work", system: "ziwei" }, { id: "chapter-09", topic: "mind", system: "saju" }, { id: "chapter-10", topic: "work", system: "western" }, { id: "chapter-12", topic: "decision" },
+]);
+function karmaTraitPack(topic, profiles) {
+  const asked = Object.entries(KARMA_TRAIT_TOPIC).find(([word]) => clean(topic).includes(word))?.[1] || "decision";
+  return buildTraitPack({ profiles, speech: "hamnida", chapters: KARMA_TRAIT_PLAN.map((chapter) => (chapter.id === KARMA_QUESTION_OWNER_ID ? { ...chapter, topic: asked } : chapter)) });
+}
+function karmaTraitLines(consultation, definition, level = 0) {
+  const pack = traitPackOf(consultation.llmMeta?.traitPack);
+  if (!pack) return [];
+  const lines = traitPackLines(pack, definition.id, { level, then: "질문에 대한 답은 다음 장이 맡으므로, 이 장은 끝에서 그 장으로 다리만 놓는다." });
+  return [...lines, ...(pack.rows[definition.id] ? ["- 성향 근거에 적힌 체계 이름은 이 장의 사용 금지 렌즈에 있어도 그 성향을 말하는 문장에서만 쓴다. 이 장은 그 성향으로 열고, 주도 렌즈의 언어는 그다음부터 쓴다."] : [])];
+}
+// 다 쓴 상담에 성향이 빠졌으면 저장한 문장을 그 장의 첫 문단 앞에 더한다. 모든 검사 뒤에 부르고, 품질 판정이 나빠지면 원문 그대로 낸다.
+function supplementKarmaTraits(chapters, pack, qualityOptions = {}) {
+  if (!traitPackOf(pack)) return chapters;
+  try {
+    const spoken = [];
+    const next = safeArray(chapters).map((chapter) => {
+      const extra = missingTraitText(pack, chapter.id, clean(chapter.content), spoken.join(" "));
+      const row = extra ? { ...chapter, content: `${extra}\n\n${clean(chapter.content)}` } : chapter;
+      spoken.push(clean(row.content));
+      return extra ? { ...row, charCount: countUserVisibleChars(formatChapterContent(row)) } : chapter;
+    });
+    return validatePremiumReportQuality(chapters, qualityOptions).ok && !validatePremiumReportQuality(next, qualityOptions).ok ? chapters : next;
+  } catch {
+    return chapters;
   }
 }
 
@@ -2238,7 +2279,8 @@ function buildChapterPrompt(consultation, definition, context = {}) {
     "[계산 근거 · 다섯 렌즈]",
     buildLensDigest(consultation.integratedResult, definition),
     // 성향 장(chapter-00, 장 구성 판 2)에만 핵심 근거를 덧붙인다. OFF·옛 문서는 빈 배열이라 프롬프트가 바이트 단위로 같다.
-    ...(definition.id === KARMA_DISPOSITION_CHAPTER.id ? sajuTraitFirstLines(lensesForChapter.saju?.data, { traitFirst: consultation.llmMeta?.traitFirst, seed: `${clean(consultation.userId)}|karma-destiny-ai` }) : []),
+    ...karmaTraitLines(consultation, definition, context.traitLevel),
+    ...(definition.id === KARMA_DISPOSITION_CHAPTER.id && !traitPackOf(consultation.llmMeta?.traitPack) ? sajuTraitFirstLines(lensesForChapter.saju?.data, { traitFirst: consultation.llmMeta?.traitFirst, seed: `${clean(consultation.userId)}|karma-destiny-ai` }) : []),
     // 신살 계산값 블록 — buildKarmaChapterPrompt 가 사주 주도 장에만 넘긴다. 없으면 빈 줄이라 걸러져 프롬프트가 바이트 단위로 같다.
     typeof context.shinsalFacts === "string" ? context.shinsalFacts : "",
     buildRelationshipPrompt(consultation.integratedResult?.relationshipAnalysis, definition.id),
@@ -2361,7 +2403,7 @@ async function generateOneChapter(env, consultation, definition, context = {}) {
       return { ok: false, definition, reason: "EMPTY_CHAPTER_CONTENT" };
     }
     // Trait-First shadow 검증: 기록만 한다. 판정·재생성·전달에 쓰지 않는다(게이트 B 설계 제약 4).
-    if (definition.id === KARMA_DISPOSITION_CHAPTER.id && consultation.llmMeta?.traitFirst) {
+    if (definition.id === KARMA_DISPOSITION_CHAPTER.id && consultation.llmMeta?.traitFirst && !traitPackOf(consultation.llmMeta.traitPack)) {
       const shadow = traitFirstShadowCheck(consultation.integratedResult?.lenses?.saju?.data, clean(raw.content), { traitFirst: consultation.llmMeta.traitFirst, seed: `${clean(consultation.userId)}|karma-destiny-ai` });
       if (shadow) logKarmaAi("Trait First Shadow", { sessionId: clean(consultation.id), ok: shadow.ok, issues: shadow.issues, headline: shadow.headline }, shadow.ok ? "info" : "warn");
     }
@@ -2935,8 +2977,10 @@ async function handleStart(request, env, recoveryAuth = null, options = {}) {
 
     savingSeed = false;
     logKarmaAi("LLM Fortune Data Start", safeLogPayload({ route, requestId: idempotencyKey, body, normalized, access: access.accessType, env }));
+    // 처음 시작하는 한국어 상담만 성향 묶음을 만든다. 만들지 못하면 저장하지 않고 예전 방식으로 쓴다.
+    const traitSource = !existing && traitPackOn(env, "karma", storedAiLocale(seed)) ? collectTraitProfiles() : null;
     const integratedResult = (resumable && existing?.integratedResult)
-      || await buildKarmaDestinyIntegratedResult(env, normalized.input.birthInfo, { lensUsageWeights: LENS_USAGE_WEIGHTS, requestUrl: request.url, authorityEnabled: !existing && sajuAuthorityOn(env), mansionRule: existing ? null : selectNatalMansionRule(env, "karma") });
+      || await buildKarmaDestinyIntegratedResult(env, normalized.input.birthInfo, { lensUsageWeights: LENS_USAGE_WEIGHTS, requestUrl: request.url, authorityEnabled: !existing && sajuAuthorityOn(env), mansionRule: existing ? null : selectNatalMansionRule(env, "karma"), ...(traitSource ? { onTraitSource: traitSource.onTraitSource } : {}) });
     if (!resumable || !existing?.integratedResult) {
       integratedResult.relationshipAnalysis = buildRelationshipAnalysis(normalized.input.relationshipContext, integratedResult.lenses);
     }
@@ -2952,7 +2996,9 @@ async function handleStart(request, env, recoveryAuth = null, options = {}) {
     const summaryCards = (resumable && existing?.summaryCards) || buildSummaryCards(integratedResult);
     const lensContribution = integratedResult?.lensContribution
       || computeLensContribution(asObject(integratedResult?.lenses), LENS_USAGE_WEIGHTS);
+    const traitPack = traitSource ? karmaTraitPack(normalized.input.topic, traitSource.profiles()) : null;
     const prepared = await saveKarmaDelivery({ id: sessionId, userId: clean(auth.userId), status: { $ne: "completed" } }, {
+      ...(traitPack ? { llmMeta: { ...seed.llmMeta, answerVoice: TRAIT_PACK_VOICE, traitFirst: TRAIT_FIRST_META_V2, traitPack } } : {}),
       status: "generating", integratedResult, summaryCards, schemaVersion: REPORT_SCHEMA_VERSION, lensContribution,
       lensAvailability: integratedResult?.lensAvailability || null, generationProgress: buildGenerationProgress({ ...seed, integratedResult, summaryCards }), generationError: null,
     }, sessionId);
@@ -3213,7 +3259,7 @@ async function handleGenerateBatch(request, env, recoveryAuth = null) {
         return pending(consultation);
       }
       // 전달 직전 조립 단계 중복 제거 — 앞 장에 이미 나온 문장을 뒤 장에서 걷어낸다. 실패하거나 장이 비면 원문 유지.
-      chapters = dedupeKarmaAssembly(after.chapters);
+      chapters = supplementKarmaTraits(dedupeKarmaAssembly(after.chapters), consultation.llmMeta?.traitPack, qualityOptions);
       const finalQuality = validatePremiumReportQuality(chapters, qualityOptions);
       const createdAt = new Date();
       consultation = await saveKarmaDelivery(filter, { status: "delivery_pending", chapters, ...(after.salvaged ? { llmMeta: { ...consultation.llmMeta, attempts: finalAttempts } } : {}), qualityCheck: finalQuality, totalCharCount: finalQuality.totalCharCount, finalLetter: clean(chapters.find(row => row.id === FINAL_LETTER_CHAPTER_ID)?.content, 14000), messages: [{ role: "user", content: consultation.userQuestion || consultation.topic, createdAt }, { role: "assistant", content: formatChaptersAsConsultationText(chapters), createdAt }] }, consultation.id);
@@ -3581,6 +3627,8 @@ export const __karmaDestinyAiTestUtils = {
   buildLensDigest,
   buildChapterPrompt,
   buildKarmaChapterPrompt,
+  karmaTraitPack,
+  supplementKarmaTraits,
   karmaShinsalBlock,
   estimateKarmaPromptTokens,
   KARMA_SHINSAL_PROMPT_BUDGET,

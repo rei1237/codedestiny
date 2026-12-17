@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import { createHash } from "node:crypto";
 import { jest } from "@jest/globals";
 // 운명의 업 V2(16장) 구성 동작 — 2026-11-08 "분량 부족으로 실패가 나와서 전달이 안되는 일이 없도록"
 const timeoutPolicy = jest.requireActual('../../worker/lib/sync-llm-timeout.js');
@@ -245,6 +246,56 @@ describe("Trait-First (TRAIT_FIRST_SAJU)", () => {
     await startWith({ TRAIT_FIRST_SAJU: "true" });
     expect(docs).toHaveLength(1);
     expect(docs[0].llmMeta).not.toHaveProperty("traitFirst");
+  });
+});
+
+describe("성향 묶음 (TRAIT_PROFILE_V2, id karma)", () => {
+  const pillars = { year: "庚午", month: "辛巳", day: "庚辰", hour: "辛巳" };
+  const ON = { TRAIT_PROFILE_V2: "karma", TRAIT_FIRST_SAJU: "true", CONSULTATION_ANSWER_VOICE_V1: "true" }, OFF = { ...ON, TRAIT_PROFILE_V2: "" };
+  const lens = data => ({ confidence: "full", data });
+  const call = (path, payload, env) => route(new Request(`https://mock.test/api/karma-destiny-ai/${path}`, { method: "POST", headers: { "Content-Type": "application/json", "idempotency-key": "original-paid-request" }, body: JSON.stringify(payload) }), env);
+  const finish = async env => { for (let i = 0; i < 20 && docs[0].status !== "completed"; i++) expect((await call("generate-batch", { sessionId: docs[0].id }, env)).status).not.toBe(503); expect(docs[0].status).toBe("completed"); };
+  beforeEach(() => { chart = jest.fn(async (_env, _birth, options) => { options.onTraitSource?.("saju", { pillars }); return { lenses: { saju: lens({ pillars, dayMaster: "庚" }), ziwei: { confidence: "none" }, vedic: { confidence: "none" }, western: { confidence: "none" }, sukuyo: { confidence: "none" } }, synthesis: {} }; }); });
+
+  it("a new Korean session stores one pack, keeps it after the switch is cleared, and fills missing traits only at delivery", async () => {
+    await call("start", body, ON);
+    const meta = clone(docs[0].llmMeta);
+    expect(meta).toMatchObject({ traitFirst: "v2", answerVoice: "answer-voice-v6", chapterPlanVersion: 2 });
+    await finish(OFF);
+    expect(docs[0].llmMeta.traitPack).toEqual(meta.traitPack);
+    const sent = provider.mock.calls.map(([, prompt, options]) => ({ id: idOf(options), prompt, system: options.systemPrompt }));
+    expect(new Set(sent.map(row => row.id)).size).toBe(16);
+    for (const { prompt, system } of sent) { expect(system).toContain("answer-voice-v6"); expect(prompt).not.toContain("[타고난 성향 핵심 근거]"); }
+    expect(sent.filter(row => row.prompt.includes("- 대표 성향: ")).map(row => row.id)).toEqual(["chapter-00"]);
+    expect(sent.find(row => row.id === "chapter-01").prompt).toContain("다시 설명하지 않는다");
+    const [first] = docs[0].chapters;
+    expect(first.content.startsWith("먼저 어떤 분인지부터 말씀드리겠습니다.")).toBe(true);
+    expect(first.content).not.toMatch(/(?:해|어|아|에)요[.!?]/u);
+    expect(first.content).toMatch(/\n\n\S* ?\S*-00 양자리 라그나와 Ashwini의 계산 근거를 살펴봅니다\. /u);
+    expect(first.content).toContain("41번째 관찰은");
+    expect(utils.supplementKarmaTraits(docs[0].chapters, meta.traitPack)).toEqual(docs[0].chapters);
+    expect(refund).not.toHaveBeenCalled();
+  });
+
+  it("sessions started before the switch, or in another language, stay on the old version", async () => {
+    await call("start", body, OFF);
+    expect(docs[0].llmMeta.traitFirst).toBe("v1");
+    await finish(ON);
+    expect(docs[0].llmMeta).not.toHaveProperty("traitPack");
+    for (const [, prompt, options] of provider.mock.calls) expect(prompt + options.systemPrompt).not.toMatch(/answer-voice-v6|장에서 이미 말한 성향/);
+    expect(docs[0].chapters[0].content).not.toContain("먼저 어떤 분인지부터");
+    docs = [];
+    await call("start", { ...body, locale: "en" }, ON);
+    expect(docs[0].llmMeta).not.toHaveProperty("traitPack");
+    expect(docs[0].llmMeta.traitFirst).toBe("v1");
+  });
+
+  it("prompts without a pack are byte-identical to the ones before the switch existed", () => {
+    // 기준 커밋 b4a46ba2e1 에서 잰 16장 판·15장 판 지시문 전체.
+    const doc = version => ({ userId: "u", locale: "ko", topic: "재능과 사명의 방향", userQuestion: "이직해도 될까요?", birthInfo: { gender: "female", birthDate: "1990-05-15", birthTime: "10:30", calendarType: "solar", birthPlace: { city: "서울", country: "KR", timezone: "Asia/Seoul" } },
+      integratedResult: { lenses: { saju: lens({ pillars, dayMaster: "庚" }), ziwei: lens({ lifePalace: "파군" }), western: lens({ sun: "황소자리" }), vedic: lens({ moonSign: "사수자리" }), sukuyo: lens({ name: "두" }) } }, llmMeta: { chapterPlanVersion: version, traitFirst: "v1", answerVoice: "answer-voice-v5" } });
+    const hash = version => createHash("sha256").update(utils.karmaChaptersForPlan(version).map(def => utils.buildSystemPrompt("initial", "answer-voice-v5", version) + utils.buildKarmaChapterPrompt({}, doc(version), def, {}, "")).join("\n")).digest("hex").slice(0, 16);
+    expect([hash(2), hash(1)]).toEqual(["8033f11348b068d3", "7ac86cd616f1c62e"]);
   });
 });
 

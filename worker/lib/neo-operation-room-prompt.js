@@ -1,6 +1,7 @@
 import {appendQuestionFit} from './question-fit.js';
 import { isChartReadingVoice } from './consultation-chart-reading.js';
 import { answerVoiceBlock } from "./consultation-answer-contract.js";
+import { missingTraitText, traitPackOf, traitPairLines } from "./consultation-trait-lines.js";
 import {CONSULTATION_COUNSEL_GUIDE} from '../../lib/fortune/consultation-counsel.mjs';
 import { dedupeTextList, salvageTruncatedJsonObject, trimToSentenceBoundary } from "../../lib/llm-text.js";
 import { buildBasisFactLines, collectBasisLabels } from "./analysis-basis-contract.js";
@@ -773,8 +774,36 @@ function neoSectionCommonLines(section, ctx) {
     ...neoBasisLines(section, ctx),
     ...otherChapterScopeLines(section),
     ...ziweiPersonalityContextLinesFor(method, ctx.methodSummary),
+    ...neoTraitLines(section, ctx),
     ...answerVoiceLines(ctx.answerVoice, ctx.selectedMethod),
   ];
+}
+
+// 성향 묶음(2판, 2026-12-17 2-3a). 저장된 상담(llmMeta.traitPacks)에만 붙는다. 없는 상담의 지시문은 한 글자도 바뀌지 않는다.
+export const NEO_TRAIT_CHAPTERS = Object.freeze(["opening", "topicStyle", "innateCore", "innateStrength", "repeatedChoice", "misalignedFlow", "bluntTruth"]);
+export const NEO_PARTNER_TRAIT_CHAPTERS = Object.freeze(["compatMutualRead", "compatConflictPattern", "compatRelationStrategy"]);
+function neoTraitLines(section, ctx) {
+  return traitPackOf(ctx.traitPacks?.self) ? ["", ...traitPairLines(ctx.traitPacks, section.id, { later: "'상호 판독' 챕터" })] : [];
+}
+// 다 받은 명령서에 성향이 빠졌으면 저장한 문장을 그 자리 앞에 더한다. 완결 판정이 모두 끝난 뒤에 부르고, 실패하면 원문 그대로다.
+const NEO_TRAIT_FIELDS = Object.freeze({ opening: ["neoOpening"], innateCore: ["innateNature", "description"], innateStrength: ["innateStrength", "description"], topicStyle: ["topicStyle", "description"],
+  repeatedChoice: ["repeatedChoice", "description"], misalignedFlow: ["misalignedFlow", "description"], bluntTruth: ["bluntTruth"] });
+export function supplementNeoTraits(briefing, packs) {
+  if (!briefing || !traitPackOf(packs?.self)) return briefing;
+  const next = { ...briefing };
+  let spoken = "";
+  for (const [id, [field, inner]] of Object.entries(NEO_TRAIT_FIELDS)) {
+    const text = inner ? next[field]?.[inner] : next[field];
+    if (typeof text !== "string" || !text) continue;
+    const add = missingTraitText(packs.self, id, id === "opening" ? `${text}\n${next.frontlineSummary || ""}` : text, spoken);
+    const full = add ? `${add}\n\n${text}` : text;
+    if (add) next[field] = inner ? { ...next[field], [inner]: full } : full;
+    spoken += ` ${full}`;
+  }
+  // 같은 값을 다른 이름으로도 담는 자리는 함께 맞춘다.
+  if (next.repeatedChoice !== briefing.repeatedChoice) next.repeatedPattern = next.repeatedChoice;
+  if (next.misalignedFlow !== briefing.misalignedFlow) next.currentProblem = next.misalignedFlow;
+  return next;
 }
 
 // CONSULTATION_ANSWER_VOICE_V1: ctx.answerVoice 가 없으면 빈 배열 — 기존 프롬프트와 같다. 말씨(해라체)는 페르소나가 정한다.

@@ -6,6 +6,7 @@ import { getSukuyoByIndex, relationFromForwardDistance } from "./sukuyo-premium.
 import { calculateSukuyoForMoment } from "./sukuyo-astronomy.js";
 import { solarBirthDate } from "./birth-solar-date.js";
 import { getSwissVedicPlanets, getSwissWesternChart } from "./swiss-ephemeris.js";
+import { calculateVedicAiChart } from "./vedic-ai-chart.js";
 import { buildVimshottariDasha } from "./vedic-derived-calculations.js";
 import { buildVedicLocalChartJson } from "./vedic-premium-generator.js";
 import { calculateZiweiConsumerChart } from "./ziwei-consumer-chart.js";
@@ -792,11 +793,14 @@ export async function buildKarmaDestinyIntegratedResult(env, birthInfo = {}, opt
   const placeAvailable = hasUsablePlace(birthPlace);
   const age = currentAgeFrom(parseBirthDate(birthInfo.birthDate));
   const lenses = {};
+  // 계산한 원본을 받아 성향 프로필을 만드는 귀. 계산 결과에는 손대지 않는다(새 상담만 넘긴다).
+  const { onTraitSource } = options;
 
   // ── 사주 — 시간 미상이어도 시주만 빠지고 나머지는 온전하다 ──────────────
   try {
     // 새 상담만 승인 판정을 쓴다. 저장 결과는 호출부가 이 함수를 타지 않고 그대로 재사용한다.
     const rawSaju = calculateLifeBookAiSaju(birthInfo);
+    onTraitSource?.("saju", { pillars: { year: rawSaju.yearPillar, month: rawSaju.monthPillar, day: rawSaju.dayPillar, hour: birthTimeUnknown ? "" : rawSaju.hourPillar }, timeUnknown: birthTimeUnknown });
     const calculated = options.authorityEnabled === true ? overlayApprovedLifeBookChart(rawSaju) : rawSaju;
     lenses.saju = lensBlock("saju", {
       confidence: "full",
@@ -847,6 +851,8 @@ export async function buildKarmaDestinyIntegratedResult(env, birthInfo = {}, opt
   // ── 자미두수 — 시간 미상이면 명궁 자체가 어긋나므로 provisional ─────────
   try {
     const chart = calculateZiweiConsumerChart({ birthInfo }, { env });
+    // 시각을 모르면 명반이 정오 가정이라 성향 근거로 쓰지 않는다.
+    if (!birthTimeUnknown) onTraitSource?.("ziwei", chart);
     lenses.ziwei = lensBlock("ziwei", {
       confidence: birthTimeUnknown ? "provisional" : "full",
       data: compactZiwei(chart, { age }),
@@ -892,6 +898,7 @@ export async function buildKarmaDestinyIntegratedResult(env, birthInfo = {}, opt
 
     try {
       const westernChart = await getSwissWesternChart(env, swissInput, { strictSwiss: true, allowFallback: false });
+      onTraitSource?.("western", birthTimeUnknown ? { chart: westernChart, timeUnknown: true } : westernChart);
       const data = compactWestern(
         buildAstroLocalChartJson(astroBirthInput, westernChart, null, { strictPremium: true }),
         { dropAngles: birthTimeUnknown },
@@ -930,6 +937,11 @@ export async function buildKarmaDestinyIntegratedResult(env, birthInfo = {}, opt
         omittedFields: [...angleOmissions, ...(dasha ? [] : ["dashaCurrent", "dashaNext"])],
         patternSummary: data.patternSummary,
       });
+      // 성향 원고는 베다 상담의 차트 모양을 읽는다. 같은 천체력으로 한 번 더 세우고, 실패하면 베다 성향만 빠진다.
+      if (onTraitSource) {
+        const chart = await calculateVedicAiChart(env, { birthInfo }, { requestUrl: options.requestUrl }).catch(() => null);
+        if (chart) onTraitSource("vedic", chart);
+      }
     } catch (error) {
       limitations.push({ system: "vedic", code: clean(error?.code || "VEDIC_CALCULATION_FAILED"), message: clean(error?.message || error, 240) });
       lenses.vedic = lensBlock("vedic", { confidence: "none", omittedFields: ["all"] });

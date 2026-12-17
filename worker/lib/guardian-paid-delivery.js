@@ -5,6 +5,8 @@ import { connectDb } from './db.js';
 import { runPaidNarrativeDelivery } from './paid-narrative-delivery.js';
 import { selectShinsalFacts } from './engine-rollout.js';
 import { natalTraitLines } from './natal-trait-evidence.js';
+import { buildTraitPack, traitPackOn } from './consultation-trait-pack.js';
+import { collectTraitProfiles } from './consultation-trait-source.js';
 import { buildGuardianFortuneContext } from './guardian-fortune-context.js';
 import { generateGuardianFortuneWithConfiguredLLM } from './guardian-fortune-llm.js';
 import { shouldUseRealGuardianFortuneLLM } from './guardian-fortune-llm-policy.js';
@@ -16,18 +18,25 @@ const featureKey = GUARDIAN_FORTUNE_PAID_FEATURE_KEY;
 const executionId = (userId, requestId) => 'paid-narrative:' + createHash('sha256').update(JSON.stringify([String(userId), featureKey, requestId])).digest('hex');
 const unavailable = requestId => ({ ok: false, status: 503, error: 'RESULT_STORAGE_UNAVAILABLE', message: '저장된 상담을 확인하고 있어요. 같은 상담으로 다시 시도해 주세요.', requestId, retryable: true, paymentRetainedForRetry: true });
 
+// 답 하나가 한 번에 나오므로 필드가 장 구실을 한다. innerState 가 사람을 알아보고, coreReading 은 질문 주제에 맞는 다른 성향으로 연다.
+const GUARDIAN_TRAIT_TOPIC = { love: 'love', money_work: 'work', relationship: 'people', mind: 'mind', decision: 'decision', daily: 'decision' };
+const guardianTraitPack = (profiles, { mode, topic }) => buildTraitPack({ profiles, speech: mode === 'neo' ? 'hae' : 'haeyo', chapters: [{ id: 'innerState' }, { id: 'coreReading', topic: GUARDIAN_TRAIT_TOPIC[topic] || 'decision' }] });
+
 export async function seedGuardianPaidNarrative(env, original, userId, contextBuilder = buildGuardianFortuneContext, contextOptions = {}) {
   if (String(env.NODE_ENV).toLowerCase() !== 'test' && !shouldUseRealGuardianFortuneLLM({ env, userId })) throw Object.assign(Error('LLM_NOT_CONFIGURED'), { accessStatus: 503 });
-  const calculated = await contextBuilder(original, { ...contextOptions,
+  const traits = traitPackOn(env, 'guardian', original.locale) ? collectTraitProfiles() : null;
+  const calculated = await contextBuilder(original, { ...contextOptions, ...(traits ? { onTraitSource: traits.onTraitSource } : {}),
     gyeokgukAuthorityV2: original.category === 'saju' && env?.SAJU_GYEOKGUK_AUTHORITY_V2 === 'true',
     calendarAuthorityV2: original.category === 'ziwei' && env?.ZIWEI_CALENDAR_AUTHORITY_V2 === 'true',
     captureEngineFacts: ['ziwei', 'tarot', 'saju'].includes(original.category) && env?.[original.category.toUpperCase() + '_CONSUMER_FACTS_V1'] === 'true' });
   if (!calculated?.ok || calculated.context?.availableSystems?.length !== 1 || calculated.context.availableSystems[0] !== original.category) throw Object.assign(Error('계산 근거를 확인하지 못했어요.'), { accessStatus: 422 });
   const shinsalFacts = original.category === 'saju' ? selectShinsalFacts(env, 'guardian') : null;
+  // 새 한국어 상담의 성향 묶음(2판)과 말투. 묶음이 있으면 1판 근거 줄은 쓰지 않는다.
+  const traitPack = traits ? guardianTraitPack(traits.profiles(), original) : null;
   // 승인 판정 주문의 타고난 성향 근거. 시작할 때 컨텍스트에 줄째 저장해 재시도와 재개가 같은 줄을 읽는다.
   const authority = calculated.context.saju?.sajuAuthority;
-  const traitLines = authority ? natalTraitLines(env, 'guardian', { authority }) : [];
-  return { input: original, context: traitLines.length ? { ...calculated.context, traitLines } : calculated.context, prompt: '', minBodyChars: GUARDIAN_FORTUNE_RESULT_LENGTH.min,
+  const traitLines = !traitPack && authority ? natalTraitLines(env, 'guardian', { authority }) : [];
+  return { input: original, context: traitPack ? { ...calculated.context, traitPack } : traitLines.length ? { ...calculated.context, traitLines } : calculated.context, prompt: '', minBodyChars: GUARDIAN_FORTUNE_RESULT_LENGTH.min,
     tasks: [{ id: 'answer', prompt: '', minChars: GUARDIAN_FORTUNE_RESULT_LENGTH.min }], ...(shinsalFacts ? { shinsalFacts } : {}) };
 }
 

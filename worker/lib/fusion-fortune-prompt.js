@@ -1,4 +1,5 @@
 import { answerVoiceBlock } from "./consultation-answer-contract.js";
+import { traitPackLines, traitPackOf } from "./consultation-trait-lines.js";
 import { isFusionGroupPlanV2, fusionPlan2QuestionOwner } from "./fusion-group-plan.js";
 import { engineFactPrompt } from './engine-fact-snapshot.js';
 import { FUSION_PREMIUM_VERSION, FUSION_DOMAIN_CHAPTERS, FUSION_DEPTH_CHAPTERS, FUSION_NARRATOR_BY_KEY, isPremiumFusion, isDomainFusion, premiumGroupTarget, premiumLengthFor, premiumTargetsFor } from "../../lib/fusion-premium-report.js";
@@ -800,9 +801,9 @@ export function buildFusionSectionPromptPrefix({ context = {}, stage = 1, priorS
  * priorSections 는 2단계 그룹에만 의미가 있다 — 1단계 결과 객체를 넘기면 요약이 서버 컨텍스트 앞에 실린다.
  * @param {{ context?: object, group: object, priorSections?: object, extraInstruction?: string, schemaInPrompt?: boolean }} args
  */
-export function buildFusionSectionGroupPrompt({ context = {}, group, priorSections = null, extraInstruction = "", schemaInPrompt = true, referenceDate = new Date(), shinsalFacts = "" } = {}) {
+export function buildFusionSectionGroupPrompt({ context = {}, group, priorSections = null, extraInstruction = "", schemaInPrompt = true, referenceDate = new Date(), shinsalFacts = "", traitLevel = 0 } = {}) {
   // shinsalFacts: 전문가 판 1단계 사주 그룹 꼬리에만 붙는 신살 사실 블록(fusion-fortune.js 가 핀·플래그·상한을 판정한다).
-  if (context.version === FUSION_EXPERT_VERSION) return buildExpertGroupPrompt(context, group, priorSections, extraInstruction, schemaInPrompt, referenceDate, shinsalFacts);
+  if (context.version === FUSION_EXPERT_VERSION) return buildExpertGroupPrompt(context, group, priorSections, extraInstruction, schemaInPrompt, referenceDate, shinsalFacts, traitLevel);
   const safeContext = projectFusionFortuneContextForPrompt(context);
   const responseSchema = pickSchema(group.keys);
   // 🔴 상한은 스키마 서술자(lengthDirective)와 **같은 함수**에서 나온다 — 두 자리가 다른 천장을
@@ -1104,7 +1105,20 @@ function fusionCouncilV3Schema(geminiSchema, group, context) {
     council.properties.turns.items.properties.speaker.enum = [...COUNCIL_SPEAKERS];
   }
 }
-function buildExpertGroupPrompt(context, group, prior, extraInstruction, schemaInPrompt = true, referenceDate = new Date(), shinsalFacts = "") {
+/**
+ * 성향 묶음(traitPack)이 저장된 새 상담에서 이 묶음이 맡은 장의 성향 줄. 공유 접두사 뒤, 그룹 꼬리에만 둔다.
+ * 서문만 여러 체계가 함께 가리키는 성향을 말하고, 체계 장은 자기 체계에서 나온 성향만 쓴다. 묶음이 없는 상담은 '' 이라 바이트가 그대로다.
+ */
+function fusionTraitLines(context, group, level) {
+  const pack = traitPackOf(context.traitPack);
+  if (!pack) return "";
+  const keys = group.keys.filter((key) => pack.rows[key]);
+  const blocks = (keys.length ? keys : group.keys.slice(0, 1)).map((key) => [...(keys.length > 1 ? [`[${key}에 쓰는 성향]`] : []), ...traitPackLines(pack, key, { level })].join("\n"));
+  if (group.keys.includes("openingMessage") && group.keys.includes("sajuSection")) blocks.push("openingMessage는 이 상담 전체를 여는 자리라 위에 적힌 다른 체계의 이름을 말해도 된다. sajuSection은 사주에서 나온 성향과 근거만 쓰고, openingMessage에서 한 성향 설명을 되풀이하지 않는다.");
+  if (group.keys.includes("executiveSummary")) blocks.push(`executiveSummary 첫 문장은 이 사람의 대표 성향을 한 문장으로만 알아보고 바로 답한다. 대표 성향 ${pack.head.replace(/^- /u, "")}`);
+  return blocks.join("\n\n");
+}
+function buildExpertGroupPrompt(context, group, prior, extraInstruction, schemaInPrompt = true, referenceDate = new Date(), shinsalFacts = "", traitLevel = 0) {
   const safeContext = projectFusionFortuneContextForPrompt(context);
   const prefix = expertPromptPrefix(context, group.stage, prior);
   const premiumLength = premiumLengthFor(context);
@@ -1201,6 +1215,7 @@ function buildExpertGroupPrompt(context, group, prior, extraInstruction, schemaI
     group.id === "saju" && typeof shinsalFacts === "string" && shinsalFacts ? shinsalFacts : "",
     // 화자 지시는 묶음마다 다르므로 공유 접두사(prefix) 뒤, 그룹별 꼬리에만 둔다 — 캐시 접두사가 바이트 그대로 유지된다.
     (() => { const narration = fusionGroupNarration(group, context); return (councilV3 ? fusionCouncilVoiceText : fusionVoiceText)(narration.narrator, narration.keys, context.locale); })(),
+    fusionTraitLines(context, group, traitLevel),
     answerVoiceBlock(context.answerVoice ?? null, { master: fusionGroupNarration(group, context).narrator || "neutral", locale: context.locale }),
     schemaInPrompt ? `응답 JSON 스키마: ${JSON.stringify(responseSchema)}` : "", extraInstruction,
   ].filter(Boolean).join("\n\n");

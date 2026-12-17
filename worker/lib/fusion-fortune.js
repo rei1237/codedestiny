@@ -5,7 +5,7 @@ import {appendQuestionFit} from './question-fit.js';
 import { selectAnswerVoice } from "./consultation-answer-contract.js";
 import { GEMINI_PROSE_MODEL, isGeminiProModel, proFallbackCause, selectGeminiModel } from "../../lib/gemini-model-policy.js";
 import { isUnbilledGeminiFailure } from "../../lib/gemini-provider-errors.mjs";
-import { FUSION_PREMIUM_VERSION, fusionGroupModel, fusionReasoningTask, FUSION_PREMIUM_THINKING, premiumLengthFor, premiumTargetsFor, isDomainFusion, FUSION_DOMAIN_CHAPTERS, FUSION_DOMAIN_KEYS, FUSION_DEPTH_KEYS, premiumFusionBody, normalizeFusionSubchapters, isPremiumFusion, premiumGroupTarget, validFusionConsultationPlan, fusionSubchapters } from "../../lib/fusion-premium-report.js";
+import { FUSION_PREMIUM_VERSION, fusionGroupModel, fusionReasoningTask, FUSION_PREMIUM_THINKING, premiumLengthFor, premiumTargetsFor, isDomainFusion, FUSION_DOMAIN_CHAPTERS, FUSION_NARRATOR_BY_KEY, FUSION_DOMAIN_KEYS, FUSION_DEPTH_KEYS, premiumFusionBody, normalizeFusionSubchapters, isPremiumFusion, premiumGroupTarget, validFusionConsultationPlan, fusionSubchapters } from "../../lib/fusion-premium-report.js";
 import { fusionEvidenceReferences, fusionLocaleLengthScale, fusionExpertEvidenceReady, FUSION_EXPERT_VERSION, validFusionSignals, normalizeFusionSignals, buildFusionEvidenceCrossCheck, fusionInputIdentity, fusionCheckpointMatches } from "./fusion-expert-contract.js";
 import { tokensRequiredForChars } from "./llm-budget.js";
 import { fusionVoiceDrift, fusionCouncilVoiceDrift } from "./expert-character-persona-text.js";
@@ -37,6 +37,8 @@ import {
 import { buildGuardianFortuneContext } from "./guardian-fortune-context.js";
 import { sajuAuthorityOn } from "./saju-authority-consumer.js";
 import { selectShinsalFacts, shinsalFactsPinned } from "./engine-rollout.js";
+import { TRAIT_PACK_VOICE, buildTraitPack, missingTraitText, traitPackOf, traitPackOn } from "./consultation-trait-pack.js";
+import { collectTraitProfiles } from "./consultation-trait-source.js";
 import { natalTraitLines } from "./natal-trait-evidence.js";
 import { buildShinsalFactsBlock } from "../../lib/saju/shinsal-facts-block.mjs";
 import { GEMINI_INPUT_TOKEN_HARD_LIMIT } from "../../lib/gemini-input-token-limit.mjs";
@@ -196,20 +198,74 @@ function fusionSajuShinsalBlock(context = {}, referenceDate = new Date()) {
   }
 }
 
+const fusionPromptTokens = (prompt) => estimateFusionPromptTokens(prompt.systemPrompt) + estimateFusionPromptTokens(prompt.userPrompt) + estimateFusionPromptTokens(JSON.stringify(prompt.geminiSchema || {}));
+// 성향 줄을 얼마나 실을지: 0 전부, 1 짧은 사본, 2 대표 성향의 이름만. 상한 안에서 가장 자세한 것을 고른다.
+// 2단계 묶음은 성향 줄이 없어도 추정치가 상한을 넘는다. 그때는 1판이 접두사에 싣던 성향 줄만큼만 더해, 전보다 길어지지 않게 한다.
+const FUSION_TRAIT_ALLOWANCE_TOKENS = 900;
+function fusionTraitLevel(args) {
+  if (!traitPackOf(args.context?.traitPack)) return 0;
+  const tokens = (context, traitLevel) => fusionPromptTokens(buildFusionSectionGroupPrompt({ ...args, context, schemaInPrompt: false, traitLevel }));
+  const budget = Math.max(FUSION_SHINSAL_PROMPT_BUDGET, tokens({ ...args.context, traitPack: undefined }, 0) + FUSION_TRAIT_ALLOWANCE_TOKENS);
+  return [0, 1].find((level) => tokens(args.context, level) <= budget) ?? 2;
+}
+
+// 성향 묶음이 쓰는 장. 서문이 사람을 먼저 알아보고, 체계 장은 자기 체계에서 나온 성향을, 분야 장은 그 분야의 성향 하나를 쓴다.
+// 숙요 장은 본명숙 산출법이 음력 월숙표로 바뀔 때(2-4) 성향을 붙인다. 지금은 성향 없이 장의 판단만 쓴다.
+const FUSION_TRAIT_CHAPTERS = Object.freeze([
+  { id: "openingMessage" },
+  { id: "sajuSection", system: "saju", deep: true }, { id: "ziweiSection", system: "ziwei" }, { id: "vedicSection", system: "vedic" }, { id: "astrologySection", system: "western" }, { id: "tarotSection", system: "tarot" },
+  { id: "natureSection", topic: "mind" }, { id: "lifeCycleSection", topic: "decision" }, { id: "loveSection", topic: "love" }, { id: "marriageSection", topic: "love" },
+  { id: "wealthSection", topic: "money" }, { id: "careerSection", topic: "work" }, { id: "healthSection", topic: "mind" }, { id: "relationsSection", topic: "people" },
+]);
+/** 새 상담에 저장할 성향 묶음. 이 판이 실제로 쓰는 장에만 배정한다. 만들 수 없으면 null. */
+function fusionTraitPack(context, profiles) {
+  const keys = new Set([1, 2].flatMap((stage) => fusionGroupsForStage(stage, context)).flatMap((group) => group.keys));
+  // 네오의 장은 예전 판에서 해라체, 마스터 회의 판(v3)에서 존댓말이다. 다른 마스터는 모두 존댓말로 쓴다.
+  const neo = isFusionCouncilV3(context) ? "haeyo" : "haera";
+  return buildTraitPack({ profiles, chapters: FUSION_TRAIT_CHAPTERS.filter((chapter) => keys.has(chapter.id)).map((chapter) => (FUSION_NARRATOR_BY_KEY[chapter.id] === "neo" ? { ...chapter, speech: neo } : chapter)) });
+}
+/**
+ * 모든 검사와 교정이 끝난 본문에서 빠진 성향을 채운다. 장의 첫 문단 앞에 이어 붙여 소챕터 범위(start/end)를 지킨다.
+ * 더한 본문이 배달 판정을 통과하지 못하면 더하기 전 본문을 그대로 쓴다.
+ */
+function supplementFusionTraits(result, context, options, requestId = "") {
+  const pack = traitPackOf(context?.traitPack);
+  if (!pack) return result;
+  try {
+    const bodyOf = (key) => String((typeof result[key] === "string" ? result[key] : result[key]?.content) || "");
+    const updates = {}, spoken = [];
+    for (const { id } of FUSION_TRAIT_CHAPTERS) {
+      const body = bodyOf(id);
+      if (!body) continue;
+      const extra = missingTraitText(pack, id, body, spoken.join(" "));
+      const next = extra ? `${extra} ${body}` : body;
+      if (extra) updates[id] = typeof result[id] === "string" ? next : { ...result[id], content: next };
+      spoken.push(next);
+    }
+    if (!Object.keys(updates).length) return result;
+    const supplemented = { ...result, ...updates };
+    if (resolveFusionFortuneDelivery(result, options).deliverable && !resolveFusionFortuneDelivery(supplemented, options).deliverable) return result;
+    console.info("[fusion-trait-supplement]", { requestId: text(requestId, 120), keys: Object.keys(updates) });
+    return supplemented;
+  } catch {
+    return result;
+  }
+}
+
 // 그룹 호출 프롬프트. 전문가 판 1단계 사주 그룹이고, 저장된 컨텍스트에 핀(context.shinsalFacts)이 있고,
 // 플래그에 'fusion' 이 켜진 경우에만 신살 블록을 그룹 꼬리에 붙인다. 다른 그룹·핀 없는 기존 세션은
 // 플래그를 켜도 그대로이고, 플래그를 비우면 핀이 있어도 꺼진다(킬 스위치). 상한 95%를 넘거나 어떤
 // 실패가 나도 블록만 뺀다. 블록은 저장·해시·캐시 접두사에 들어가지 않는다 — 호출 때마다 다시 계산한다.
 function buildFusionGroupCallPrompt({ context = {}, group, priorSections = null, extraInstruction = "", referenceDate = new Date(), env = {} } = {}) {
-  const base = buildFusionSectionGroupPrompt({ context, group, priorSections, extraInstruction, schemaInPrompt: false, referenceDate });
+  const traitLevel = fusionTraitLevel({ context, group, priorSections, extraInstruction, referenceDate });
+  const base = buildFusionSectionGroupPrompt({ context, group, priorSections, extraInstruction, schemaInPrompt: false, referenceDate, traitLevel });
   try {
     if (group?.id !== "saju" || context?.version !== FUSION_EXPERT_VERSION) return base;
     if (!shinsalFactsPinned(context, env, "fusion")) return base;
     const block = fusionSajuShinsalBlock(context, referenceDate);
     if (!block) return base;
-    const withBlock = buildFusionSectionGroupPrompt({ context, group, priorSections, extraInstruction, schemaInPrompt: false, referenceDate, shinsalFacts: block });
-    const tokens = estimateFusionPromptTokens(withBlock.systemPrompt) + estimateFusionPromptTokens(withBlock.userPrompt) + estimateFusionPromptTokens(JSON.stringify(withBlock.geminiSchema || {}));
-    return tokens <= FUSION_SHINSAL_PROMPT_BUDGET ? withBlock : base;
+    const withBlock = buildFusionSectionGroupPrompt({ context, group, priorSections, extraInstruction, schemaInPrompt: false, referenceDate, shinsalFacts: block, traitLevel });
+    return fusionPromptTokens(withBlock) <= FUSION_SHINSAL_PROMPT_BUDGET ? withBlock : base;
   } catch {
     return base;
   }
@@ -1877,7 +1933,7 @@ export async function generateFusionFortuneWithRealLLM({
   }
   // Every group already passed acceptance above; judge the delivery tier on real length so a
   // report that stayed short after its repairs is labelled degraded, not full.
-  const decision = resolveFusionFortuneDelivery(composed, { ...validationOptions, ignoreLength: false });
+  const decision = resolveFusionFortuneDelivery(supplementFusionTraits(composed, context, { ...validationOptions, ignoreLength: false }, requestId), { ...validationOptions, ignoreLength: false });
   return { result: decision.value || composed, deliverable: decision.deliverable, automaticRetryAllowed: false, generationSource: "gemini", providerCalls, ...(modelFallbacks ? { modelFallbacks } : {}), qualityTier: decision.tier, qualityNotice: decision.qualityNotice, qualityIssues: [...(decision.issues || []), ...(collectFusionCrossSectionDuplicates(composed).length ? ["cross_section_duplicate"] : [])], stage: 2 };
 
 }
@@ -2039,7 +2095,9 @@ export async function generateFusionFortuneRequest({ input = {}, loadHistory = l
       priorSnapshot = await onRecoveryRequested(deliveryLease) || priorSnapshot;
     }
     const calculationDate = priorSnapshot?.calculatedAt ? new Date(priorSnapshot.calculatedAt) : priorResult?.expertMeta?.calculatedAt ? new Date(priorResult.expertMeta.calculatedAt) : now;
-    const contextResult = priorSnapshot?.context ? { ok: true, context: priorSnapshot.context } : await contextBuilder(normalized, { now: calculationDate, env, onStage, gyeokgukAuthorityV2: !priorResult && sajuAuthorityOn(env), ...(normalized.contextVersion === 2 ? { tarotSeed: `${userId}:${safeId}` } : {}) });
+    // 새 한국어 상담만 성향 묶음을 만든다. 저장된 계산이나 앞 단계가 있으면 그 상담이 시작한 판 그대로 간다.
+    const traitSource = !priorSnapshot?.context && !priorResult && normalized.contextVersion === 2 && traitPackOn(env, "fusion", normalized.locale) ? collectTraitProfiles() : null;
+    const contextResult = priorSnapshot?.context ? { ok: true, context: priorSnapshot.context } : await contextBuilder(normalized, { now: calculationDate, env, onStage, gyeokgukAuthorityV2: !priorResult && sajuAuthorityOn(env), ...(traitSource ? { onTraitSource: traitSource.onTraitSource } : {}), ...(normalized.contextVersion === 2 ? { tarotSeed: `${userId}:${safeId}` } : {}) });
     if (!contextResult?.ok) throw Object.assign(new Error("context"), { code: FUSION_FORTUNE_ERROR_CODES.CONTEXT_FAILED });
     // 질문 직답 계약 버전은 새 계산 컨텍스트에만 고정한다. 재개는 저장된 컨텍스트의 값(없으면 OFF)을 쓴다.
     if (!priorSnapshot?.context && !priorResult && selectAnswerVoice(env)) contextResult.context = { ...contextResult.context, answerVoice: selectAnswerVoice(env) };
@@ -2052,7 +2110,10 @@ export async function generateFusionFortuneRequest({ input = {}, loadHistory = l
     // 핀은 비공개 스냅샷 컨텍스트에만 남고 입력 식별자·캐시 접두사·프롬프트 투영에는 들어가지 않는다.
     if (!priorSnapshot?.context && !priorResult && contextResult.context?.version === FUSION_EXPERT_VERSION && selectShinsalFacts(env, "fusion")) contextResult.context = { ...contextResult.context, shinsalFacts: selectShinsalFacts(env, "fusion") };
     // 승인 판정 주문의 타고난 성향 근거도 새 계산 컨텍스트에만 줄째 저장한다. 1단계와 2단계, 재시도와 재개가 같은 줄을 읽는다.
-    if (!priorSnapshot?.context && !priorResult && contextResult.context?.systems?.saju?.sajuAuthority) {
+    // 성향 묶음이 있으면 그것이 이 자리를 대신하고, 말투도 "알아봐 주기"(answer-voice-v6)로 고정한다.
+    const traitPack = traitSource ? fusionTraitPack(contextResult.context, traitSource.profiles()) : null;
+    if (traitPack) contextResult.context = { ...contextResult.context, traitPack, answerVoice: TRAIT_PACK_VOICE };
+    if (!traitPack && !priorSnapshot?.context && !priorResult && contextResult.context?.systems?.saju?.sajuAuthority) {
       const traitLines = natalTraitLines(env, "fusion", { authority: contextResult.context.systems.saju.sajuAuthority });
       if (traitLines.length) contextResult.context = { ...contextResult.context, traitLines };
     }

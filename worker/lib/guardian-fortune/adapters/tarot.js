@@ -97,6 +97,7 @@ export function buildTarotAdapter(input, options = {}) {
     reading = null;
   }
 
+  options.onTraitSource?.('tarot', { cards: drawnCards.map(({ card, orientation, positionKey }) => ({ code: card?.code, orientation, key: positionKey })) });
   const outputCards = drawnCards.map(({ card, cardId, orientation, positionKey }, index) => ({
     cardId,
     name: nonEmptyText(card?.nameKo || card?.nameEn, 100) || "타로 카드",

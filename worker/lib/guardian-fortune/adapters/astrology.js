@@ -74,6 +74,7 @@ export async function buildAstrologyAdapter(input, options = {}) {
   };
   const raw = range ? range[0] : await calculate(options.env, payload, { requestUrl: options.requestUrl });
   const later = range ? range[1] : raw;
+  options.onTraitSource?.('astrology', range || !input.hasBirthTime ? { chart: raw, later: range?.[1], timeUnknown: true } : { chart: raw });
   const border = {};
   const signOf = (name) => {
     const first = planetSign(raw, name), last = planetSign(later, name);

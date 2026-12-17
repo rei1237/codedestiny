@@ -784,6 +784,100 @@ describe('natal trait lines on approved-judgment sessions (NATAL_TRAIT_FACTS_V1 
   });
 });
 
+// 성향 묶음(TRAIT_PROFILE_V2 love-codex, 2026-12-17 2-3a): 새 한국어 세션만 2판과 answer-voice-v6 을 쓰고, 시작한 세션은 저장본 그대로 끝난다.
+// 기준 커밋 b4a46ba2e1 에서 잰 개인판·궁합판 20장 지시문 전체.
+const OLD_PROMPTS = ['d73dad46398beeae', '9818f581a9df3c3e'];
+describe('trait packs on new Korean sessions (TRAIT_PROFILE_V2 love-codex)', () => {
+  const ON = { TRAIT_PROFILE_V2: 'love-codex', NATAL_TRAIT_FACTS_V1: 'love-codex', SAJU_GYEOKGUK_AUTHORITY_V2: 'true', TRAIT_FIRST_SAJU: 'true', CONSULTATION_ANSWER_VOICE_V1: 'true' };
+  const birth = { birthDate: '1990-05-15', birthTime: '10:30', gender: 'female', calendarType: 'solar' };
+  const partnerInfo = { birthDate: '1988-05-20', birthTime: '09:00', gender: 'male', calendarType: 'solar' };
+  const mod = () => import('../../worker/routes/master-love-codex.js');
+  async function start(env, key, extra = {}) {
+    const { startCodexSession } = await mod();
+    const original = model.findOneAndUpdate;
+    model.findOneAndUpdate = (filter, update) => {
+      if (!update.$setOnInsert) return original(filter, update);
+      let doc = docs.find(row => String(row._id) === String(filter._id));
+      if (!doc) { doc = { _id: String(filter._id), ...clone(update.$setOnInsert) }; docs.push(doc); }
+      return query(doc);
+    };
+    try {
+      const res = await startCodexSession(new Request('https://mock.test/api/master-love-codex/start', { method: 'POST' }), env, { userId: uid },
+        { birthInfo: birth, idempotencyKey: key, ...extra }, { verify: async () => {}, access: { ok: true, accessType: 'paid', paymentId: `pay-${key}` }, id: 'toss-x', inputHash: 'toss-hash' });
+      expect(res.status).toBe(202);
+      return docs.find(row => row.idempotencyKey === key);
+    } finally { model.findOneAndUpdate = original; }
+  }
+  const call = (chapters, doc, id, meta = doc.deliveryMeta) => mod().then(({ codexChapterPrompt }) => codexChapterPrompt({ modeDef: { mode: doc.mode }, saju: doc.sajuResult, ziweiChart: doc.ziweiChart, partnerSaju: doc.partnerSajuResult,
+    partnerZiweiChart: doc.partnerZiweiChart, compatibility: doc.compatibility || {}, birthInfo: doc.birthInfo, partnerInfo: doc.partnerInfo, chapter: chapters.find(row => row.id === id), memory: [],
+    evidenceContract: { records: [], crossChecks: [], consultation: null }, answerVoice: meta.answerVoice, traitFirst: meta.traitFirst, traitSeed: 'u', traitLines: meta.traitLines, traitPacks: meta.traitPacks }));
+
+  it('start pins the second edition once; a replay, other languages and a switched-off service behave as before', async () => {
+    const solo = (await start(ON, 'pack-solo')).deliveryMeta;
+    expect(solo).toMatchObject({ answerVoice: 'answer-voice-v6', traitFirst: 'v2' });
+    expect(Object.keys(solo.traitPacks)).toEqual(['self']);
+    expect(solo.traitPacks.self.systems).toEqual(['saju', 'ziwei']);
+    expect(solo).not.toHaveProperty('traitLines');
+    expect((await start({ ...ON, TRAIT_PROFILE_V2: '' }, 'pack-solo')).deliveryMeta).toEqual(solo);
+    const off = (await start({ ...ON, TRAIT_PROFILE_V2: '' }, 'pack-off')).deliveryMeta;
+    expect(off).toMatchObject({ answerVoice: 'answer-voice-v5', traitFirst: 'v1' });
+    expect(off).not.toHaveProperty('traitPacks');
+    expect((await start(ON, 'pack-en', { locale: 'en' })).deliveryMeta).not.toHaveProperty('traitPacks');
+    // 정오로 가정한 명반은 성향 근거가 되지 않는다.
+    expect((await start(ON, 'pack-noon', { birthInfo: { ...birth, birthTime: '', birthTimeUnknown: true } })).deliveryMeta.traitPacks.self.systems).toEqual(['saju']);
+  });
+
+  it('the first chapter recognises the person, later chapters use another trait, and a pair book names whose trait it is', async () => {
+    const { MASTER_LOVE_CODEX_CHAPTERS_V2: SOLO } = await import('../../worker/lib/master-love-codex-prompt.mjs');
+    const { MASTER_LOVE_CODEX_COMPAT_CHAPTERS_V2: PAIR } = await import('../../worker/lib/master-love-codex-compat-prompt.mjs');
+    const { settleRecognitionRequest } = await import('../../lib/fortune/consultation-counsel.mjs');
+    const solo = await start(ON, 'pack-lines'), self = solo.deliveryMeta.traitPacks.self;
+    const gate = settleRecognitionRequest({ prompt: await call(SOLO, solo, 'gate') }).prompt;
+    expect(gate).toContain(`대표 성향: ${self.lead}`);
+    expect(gate).toContain('질문에 대한 답은 질문이 배정된 장에서 한다.');
+    expect(gate).not.toContain('성향과 경향으로 서술하고');
+    expect(await call(SOLO, solo, 'attraction')).toContain(`첫 장에서 이미 말한 성향: ${self.lead}.`);
+    expect(await call(SOLO, solo, 'three-years')).toContain('성향 소개 없이 바로 이 장의 판단을 말한다.');
+    const pair = await start(ON, 'pack-pair', { partnerInfo }), { partner } = pair.deliveryMeta.traitPacks;
+    const facing = await call(PAIR, pair, 'facing');
+    expect(facing).toContain('[타고난 성향 근거: 상담자]');
+    expect(facing).toContain('상대의 대표 성향(3장에서 자세히 말하므로');
+    const other = await call(PAIR, pair, 'other');
+    expect(other).toContain('[타고난 성향 근거: 상대]');
+    expect(other).toContain(`대표 성향: ${partner.lead}`);
+    expect(other).not.toContain('지키려던 속마음');
+  });
+
+  it('sessions that started without packs keep every prompt byte', async () => {
+    const { createHash } = await import('node:crypto');
+    const { MASTER_LOVE_CODEX_CHAPTERS_V2: SOLO } = await import('../../worker/lib/master-love-codex-prompt.mjs');
+    const { MASTER_LOVE_CODEX_COMPAT_CHAPTERS_V2: PAIR } = await import('../../worker/lib/master-love-codex-compat-prompt.mjs');
+    const old = { ...ON, TRAIT_PROFILE_V2: '' }, hashes = [];
+    for (const [chapters, extra] of [[SOLO, {}], [PAIR, { partnerInfo }]]) {
+      const doc = await start(old, `pack-old-${hashes.length}`, extra), hash = createHash('sha256');
+      for (const chapter of chapters) hash.update(await call(chapters, doc, chapter.id));
+      hashes.push(hash.digest('hex').slice(0, 16));
+    }
+    expect(hashes).toEqual(OLD_PROMPTS);
+  });
+
+  it('a chapter without its trait gets the stored sentences under the first heading and is not asked again', async () => {
+    const { supplementCodexTraits } = await mod();
+    const { traitPacks } = (await start(ON, 'pack-fill', { partnerInfo })).deliveryMeta;
+    const body = '● 첫 소제목\n이 장의 풀이가 이어집니다.', chapter = { id: 'other', body, content: { body, insight: '핵심' } };
+    const filled = supplementCodexTraits(chapter, traitPacks);
+    expect(filled.body.startsWith('● 첫 소제목\n상대는 이런 사람입니다.')).toBe(true);
+    expect(filled.body.endsWith('이 장의 풀이가 이어집니다.')).toBe(true);
+    expect(filled.content).toEqual({ body: filled.body, insight: '핵심' });
+    expect(supplementCodexTraits(filled, traitPacks)).toBe(filled);
+    expect(supplementCodexTraits(chapter, undefined)).toBe(chapter);
+    Object.assign(docs[0], { chapters: [], status: 'generating', deliveryMeta: { traitPacks, traitFirst: 'v2', answerVoice: 'answer-voice-v6' } });
+    expect((await generate()).status).toBe(202);
+    for (const [, input] of provider.mock.calls) expect(input).toMatchObject({ traitPacks, traitFirst: 'v2', answerVoice: 'answer-voice-v6' });
+    expect(new Set(provider.mock.calls.map(([, input]) => input.chapter.id)).size).toBe(provider.mock.calls.length);
+  });
+});
+
 // 신살 사실 블록(SAJU_SHINSAL_FACTS_V1, 'love-codex'): 시작 때 핀으로 저장하고, 생성은 핀과 플래그가 둘 다 있을 때만 7·11장에 붙인다.
 describe('shinsal facts (SAJU_SHINSAL_FACTS_V1 love-codex)', () => {
   const ON = { SAJU_SHINSAL_FACTS_V1: 'love-codex' };

@@ -7,6 +7,8 @@ import { HONEY_LETTER_COST, TAROT_ALBUM_UNLOCK_COST, isHoneySpendProduct, HONEY_
 import { canonicalTeaSaju, withTeaSajuLongitude } from "../lib/tea-saju-facts.js";
 import { sajuAuthorityOn } from "../lib/saju-authority-consumer.js";
 import { sajuTemperamentPromptLines } from '../lib/saju-temperament.js';
+import { TRAIT_PACK_VOICE, buildTraitPack, missingTraitText, traitPackOf, traitPackOn, traitPairLines } from "../lib/consultation-trait-pack.js";
+import { systemTraitProfile } from "../lib/consultation-trait-source.js";
 import { specialistSections, specialistTarget, specialistRules, isTeaSajuSpecialist, specialistCheckpointGroups, hasSajuHealthPrediction } from "../lib/tea-saju-specialist.js";
 import { buildTeaSajuMonthlyRows } from "../lib/tea-saju-monthly.js";
 import { buildTeaSukuyoMonthlyRhythm } from "../lib/tea-sukuyo-monthly.js";
@@ -4186,6 +4188,52 @@ function fortuneTeaRemedyBlock(remedyCases, group) {
   }
 }
 
+// 성향 묶음(2판, 2026-12-17 2-3a). 새 한국어 사주·사주 궁합 상담의 checkpoint 에만 traitPacks 를 저장한다. 없는 상담은 프롬프트와 문체가 그대로다.
+// 첫 그룹이 사람을 깊게 알아보고, 뒤 그룹은 자기 주제에 맞는 다른 성향 하나를 쓴다. 궁합은 상대의 성향을 상대를 다루는 장에서 쓴다.
+const TEA_SAJU_TRAIT_TOPICS = [[/^타고난 결|^당신의 사주|-patterns$|^emotion$/u, "mind"], [/^잘 풀리는 결|^함께일 때|-joint$/u, "work"], [/^삐걱대는 결|-relations$/u, "people"], [/^관계 처방|-recovery$/u, "love"], [/^질문에 대한 답|-action$/u, "decision"], [/-life$|^reading-main$/u, "asked"]];
+const TEA_PARTNER_TRAIT_TOPICS = [[/^두 사람의 궁합/u, "people"], [/^미리 알아둘/u, "love"]];
+const TEA_ASKED_TOPIC = { love: "love", compatibility: "love", marriage: "love", career: "work", study: "work", wealth: "money", family: "people", health: "mind" };
+function teaSajuTraitMeta(env, request, fallback, groups, locale) {
+  if (!isSajuFamilyMode(request?.consultationMode) || !traitPackOn(env, "tea-house", locale)) return {};
+  try {
+    const asked = TEA_ASKED_TOPIC[resolveQuestionCategory(request).primary] || "decision";
+    const name = (group) => group.sectionTitle || group.key;
+    const plan = (rows, topics) => rows.flatMap((group) => { const hit = topics.find(([pattern]) => pattern.test(name(group))); return hit ? [{ id: group.key, topic: hit[1] === "asked" ? asked : hit[1] }] : []; });
+    const pack = (saju, birthTimeUnknown, chapters, subject = "self") => {
+      const timeUnknown = birthTimeUnknown === true || saju?.birthSummary?.birthTimeUnknown === true;
+      return buildTraitPack({ profiles: [systemTraitProfile("saju", { pillars: fortuneTeaSajuPillarMap(saju, timeUnknown), timeUnknown })], chapters, subject });
+    };
+    const { user, partner } = request.consultationMode === "sajuCompatibility" ? fallback?.sajuCompatibility || {} : {};
+    const self = pack(user?.saju || fallback?.saju, user ? user.birthTimeUnknown : request.birthTimeUnknown, [{ id: groups[0].key }, ...plan(groups.slice(1), TEA_SAJU_TRAIT_TOPICS)]);
+    const about = groups.find((group) => /^상대방의 사주/u.test(name(group)));
+    const other = partner?.saju && about ? pack(partner.saju, partner.birthTimeUnknown, [{ id: about.key }, ...plan(groups, TEA_PARTNER_TRAIT_TOPICS)], "partner") : null;
+    return self ? { answerVoice: TRAIT_PACK_VOICE, traitPacks: { self, ...(other ? { partner: other } : {}) } } : {};
+  } catch {
+    return {};
+  }
+}
+/** 다 쓴 상담에 성향이 빠졌으면 저장한 문장을 그 자리 앞에 더한다. 완결 판정이 모두 끝난 뒤에 부르고, 실패하면 원문 그대로다. */
+function supplementTeaSajuTraits(result, state) {
+  const packs = state?.traitPacks;
+  if (!traitPackOf(packs?.self)) return result;
+  try {
+    let saju = result.saju, yeoniReading = result.yeoniReading, spoken = "";
+    for (const group of state.groups) {
+      const text = teaNarrativeText(state.parts[group.key]);
+      const extra = [packs.self, packs.partner].map((pack) => missingTraitText(pack, group.key, text, spoken)).filter(Boolean).join("\n\n");
+      const title = group.sectionTitle || group.sectionTitles?.[0];
+      spoken += ` ${extra} ${text}`;
+      if (!extra) continue;
+      if (group.paths?.includes("saju.summary")) saju = { ...saju, summary: `${extra}\n\n${saju.summary}` };
+      else if (title) saju = { ...saju, deepSections: saju.deepSections.map((section) => (section.title === title ? { ...section, body: `${extra}\n\n${section.body}` } : section)) };
+      else if (group.paths?.includes("yeoniReading.main")) yeoniReading = { ...yeoniReading, main: `${extra}\n\n${yeoniReading.main}` };
+    }
+    return { ...result, saju, yeoniReading };
+  } catch {
+    return result;
+  }
+}
+
 function buildUserPrompt(request, fallback, attempt = 0, lastQualityError = "", group = null, options = {}) {
   const consultationMode = normalizeConsultationMode(request.consultationMode);
   // 신살 블록은 checkpoint 를 만들 때 핀이 있고 플래그가 켜진 상담에서만 붙는다. 꺼지면 프롬프트 바이트가 그대로다.
@@ -4226,6 +4274,7 @@ function buildUserPrompt(request, fallback, attempt = 0, lastQualityError = "", 
         ? `이전 응답이 품질 검증을 통과하지 못했다. ${describeQualityIssue(lastQualityError)}`
         : undefined,
       sajuFactInput,
+      traitEvidence: options?.traitLines?.length ? options.traitLines : undefined,
       guestReading: consultationMode === "saju" ? buildGuestPrompt(request, fallback.saju.guests || [], sajuFactInput.timingFacts.todayKst) : undefined,
       shinsalFacts: shinsalFacts || undefined,
       remedyFacts: remedyFacts || undefined,
@@ -4548,15 +4597,23 @@ function buildUserPrompt(request, fallback, attempt = 0, lastQualityError = "", 
  * 그룹 하나를 생성한다. **절대 throw 하지 않는다** — 한 그룹의 실패가 나머지를 죽이면
  * 결제한 상담이 통째로 사라진다(love-secret-ai.js 와 같은 계약).
  */
-async function generateFortuneTeaGroup(env, { request, fallback, group, consultationMode, timeoutMs, qualityHint = "", attempt = 0, finalAttempt = false, answerVoice = null, cacheAllowed = true, shinsalFacts = false, remedyCases = null, historyReader = null }) {
+async function generateFortuneTeaGroup(env, { request, fallback, group, consultationMode, timeoutMs, qualityHint = "", attempt = 0, finalAttempt = false, answerVoice = null, cacheAllowed = true, shinsalFacts = false, remedyCases = null, historyReader = null, traitPacks = null }) {
   const fail = (reason, provider = "", model = "") => ({ key: group.key, ok: false, parsed: null, chars: 0, reason, provider, model });
   // 🔴 clampSyncLlmTimeoutMs 는 0/음수를 받으면 상한 85s 로 되돌아간다 — 그 앞에서 막아야 한다.
   if (!(timeoutMs > 0)) return fail("BUDGET_EXHAUSTED");
 
   try {
-    let userPrompt = buildUserPrompt(request, fallback, attempt, qualityHint, group, { shinsalFacts: shinsalFacts === true, remedyCases, familyReading: isChartReadingVoice(answerVoice) });
+    const promptWith = (traitLines = null) => buildUserPrompt(request, fallback, attempt, qualityHint, group, { shinsalFacts: shinsalFacts === true, remedyCases, familyReading: isChartReadingVoice(answerVoice), traitLines });
+    let userPrompt = promptWith();
     const systemPrompt = appendAnswerVoice(buildSystemPrompt(consultationMode), answerVoice, { service:"fortune-tea-house", domains:[consultationMode], question:request.question, owner:"yeoniReading.intro (brief); yeoniReading.main (detail); actionPrescription (actions)", master: "yeoni" });
     const responseSchema = fortuneTeaGroupResponseSchema(group);
+    if (traitPacks && traitPackOf(traitPacks.self)) {
+      // 성향 줄은 예비 모델 상한 안에서 가장 자세한 것을 싣는다: 0 전부, 1 짧은 사본, 2 대표 성향의 이름만.
+      const fits = (text) => workersAiInputTokenUpperBound([{ role: "system", content: systemPrompt + JSON.stringify(responseSchema) }, { role: "user", content: text }]) <= FORTUNE_TEA_SHINSAL_PROMPT_BUDGET;
+      const then = group.paths?.includes("saju.summary") ? "saju.summary 첫 문단을 이렇게 열고, 이어서 바로 질문에 답한다." : undefined;
+      const prompts = [0, 1, 2].map((level) => promptWith(traitPairLines(traitPacks, group.key, { level, then, later: "'상대방의 사주' 장" })));
+      userPrompt = fits(userPrompt) ? prompts.find(fits) || prompts[2] : prompts[0];
+    }
     const baseline = userPrompt;
     let history = historyReader && !finalAttempt ? await historyReader() : null;
     if (history) {
@@ -4811,6 +4868,8 @@ async function generateTeaCheckpoint(request, fallback, env, { auth, resultId, l
         ...(normalizeConsultationMode(request.consultationMode) === 'saju' && selectShinsalFacts(env, 'tea-house') ? { shinsalFacts: selectShinsalFacts(env, 'tea-house') } : {}),
         // 액땜 핀: 같은 새 checkpoint 에만 핀과 케이스를 남긴다. 재시도·재개는 이 저장값만 읽고, 완성 결과의 remedyCases 가 된다.
         ...fortuneTeaRemedyPin(env, request, fallback),
+        // 성향 묶음이 있으면 위의 문체 대신 answer-voice-v6 으로 끝까지 쓴다.
+        ...teaSajuTraitMeta(env, request, fallback, buildTeaCheckpointGroups(request, fallback), getAmbientAiLocale() || 'ko'),
         requestBody: JSON.parse(JSON.stringify(body, (key, value) => /^(?:premiumAccessToken|_premiumAccessToken|accessToken|token|authorization)$/i.test(key) ? undefined : value)), parts: {}, attempts: {}, repairs: [] };
     state.repairs ||= [];
     const pickEligible = () => state.groups.filter(group => teaGroupNeedsWork(state, group) && teaGroupHasAttempts(state, group)).slice(0, PAID_LLM_PARTS_PER_REQUEST);
@@ -4843,7 +4902,7 @@ async function generateTeaCheckpoint(request, fallback, env, { auth, resultId, l
         return [...new Set(errors)];
     };
     const outcomes = await Promise.allSettled(eligible.map(async (group) => {
-        const output = await runWithAiLocale(state.locale, () => generateFortuneTeaGroup(env, { request: state.request, fallback: state.fallback, group, consultationMode: state.request.consultationMode, timeoutMs: 45000, attempt: state.attempts[group.key] - 1, finalAttempt: teaIsFinalAttempt(state.attempts[group.key]), qualityHint: state.qualityError || '', answerVoice: pinAnswerVoice(state, env), cacheAllowed: auth?.tossNative !== true, historyReader: state.lifeHistoryRevision ? teaHistoryReader(env,state,auth,group) : null, shinsalFacts: shinsalFactsPinned(state, env, 'tea-house'), remedyCases: remedyFactsPinned(state, env, 'tea-house') ? state.remedyCases || null : null }));
+        const output = await runWithAiLocale(state.locale, () => generateFortuneTeaGroup(env, { request: state.request, fallback: state.fallback, group, consultationMode: state.request.consultationMode, timeoutMs: 45000, attempt: state.attempts[group.key] - 1, finalAttempt: teaIsFinalAttempt(state.attempts[group.key]), qualityHint: state.qualityError || '', answerVoice: pinAnswerVoice(state, env), cacheAllowed: auth?.tossNative !== true, historyReader: state.lifeHistoryRevision ? teaHistoryReader(env,state,auth,group) : null, shinsalFacts: shinsalFactsPinned(state, env, 'tea-house'), remedyCases: remedyFactsPinned(state, env, 'tea-house') ? state.remedyCases || null : null, traitPacks: state.traitPacks || null }));
         if (!output.ok)
             return;
         // Required provider fields must exist before the deterministic fallback is merged.
@@ -4922,7 +4981,7 @@ async function generateTeaCheckpoint(request, fallback, env, { auth, resultId, l
     if (!isFortuneTeaHouseComplete(state))
         return teaPartialOrExhausted(state, resultId);
     // 액땜 카드는 핀을 남긴 checkpoint 의 저장값만 넘긴다. 플래그를 나중에 꺼도 이미 계산된 카드는 결과에 남는다.
-    return { result: withTeaSukuyoTraits(result, state.request), ...(state.remedyCases && typeof state.remedyCases === 'object' ? { remedyCases: state.remedyCases } : {}), generationMeta: { mode: 'gemini', checkpointVersion: 1, generatedAt: new Date().toISOString(), completedGroups: state.groups.map(group => group.key) } };
+    return { result: withTeaSukuyoTraits(state.traitPacks ? supplementTeaSajuTraits(result, state) : result, state.request), ...(state.remedyCases && typeof state.remedyCases === 'object' ? { remedyCases: state.remedyCases } : {}), generationMeta: { mode: 'gemini', checkpointVersion: 1, generatedAt: new Date().toISOString(), completedGroups: state.groups.map(group => group.key) } };
 }
 
 async function generateConsultResult(request, fallback, env) {
@@ -7244,6 +7303,10 @@ export const __fortuneTeaHouseTestUtils = {
   applyFortuneTeaGroupScope,
   buildFallbackSajuDeepSections,
   buildTeaCheckpointGroups,
+  teaSajuTraitMeta,
+  supplementTeaSajuTraits,
+  generateFortuneTeaGroup,
+  buildSystemPrompt,
   buildFortuneTeaTimingFacts,
   buildSajuFactInput,
   buildUserPrompt,
