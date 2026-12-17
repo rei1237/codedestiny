@@ -133,7 +133,11 @@ var SajuReadingDepth = (() => {
     // 본명숙을 음력 월숙표로 세는 상품 id CSV(worker/lib/natal-mansion.js, 2026-12-17 사용자 승인). 'true' 는 전부. 빈 값이면 모두 달 황경 방식이다.
     // 🔴 상품끼리 다른 숙이 나오지 않게 숙요를 쓰는 모든 상품을 한꺼번에 켜고 끈다. 새 기록에만 고정되고 이미 산 결과는 바뀌지 않는다.
     //    브라우저 계산(js/core/sukuyo-astronomy.js LUNAR_TABLE_ON)도 함께 바꾼다. __tests__/ui/sukuyo-lunar-table.test.mjs 가 두 값을 대조한다.
-    NATAL_MANSION_LUNAR_TABLE_V1: "true"
+    NATAL_MANSION_LUNAR_TABLE_V1: "true",
+    // 영냥이 장 입력을 실측 청구 계수(한글 0.4945·ASCII 0.3801·기타 1.3398)로 세어 45,000 아래로 깎고, Gemini 가 50,000 초과로
+    // 거절하면 같은 장을 더 작게 다시 만든다(worker/yeongnyangi/providers/input-budget.ts, 2026-12-18 2-6b).
+    // 새 주문을 준비할 때만 읽고 판(snapshot.inputBudget)을 고정한다. 끄면 새 주문부터 0.38 예산이고 시작한 주문은 그대로 끝난다.
+    YEONGNYANGI_BILLED_INPUT_BUDGET_V1: "true"
   });
 
   // lib/sha256-text.mjs
