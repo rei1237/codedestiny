@@ -1,5 +1,7 @@
 import '../../../scripts/lib/mock-network-guard.cjs';
 import test from 'node:test';
+import { MAYI_PRICE_KRW } from '../../../lib/toss-mayi-sale.mjs';
+const displayWon = amount => amount.toLocaleString('ko-KR') + '원';
 import assert from 'node:assert/strict';
 
 import {createRequire} from 'node:module';
@@ -11,7 +13,7 @@ async function adapter(available=true,authenticated=false,newPurchases=true,mayi
  const state={orders:[],ack:[],requests:[],reply:()=>({}),failAck:false};
  globalThis.tossRecoveryTest=state;
  const bundle=await build({entryPoints:[path.resolve(import.meta.dirname,'../src/platform.ts')],bundle:true,write:false,format:'cjs',platform:'node',plugins:[{name:'offline-sdk',setup(b){
-  b.onLoad({filter:/toss-mayi-sale\.mjs$/},()=>({contents:'export const MAYI_SALE='+(mayi?'{sku:"mock-mayi",approvedPriceKRW:9999,featureKey:"physiognomy-mayi-deep"}':'null')+';export const isMayiSku=sku=>Boolean(MAYI_SALE&&sku===MAYI_SALE.sku);'}));
+  b.onLoad({filter:/toss-mayi-sale\.mjs$/},()=>({contents:'export const MAYI_SALE='+(mayi?'{sku:"mock-mayi",approvedPriceKRW:'+MAYI_PRICE_KRW+',featureKey:"physiognomy-mayi-deep"}':'null')+';export const isMayiSku=sku=>Boolean(MAYI_SALE&&sku===MAYI_SALE.sku);'}));
   b.onResolve({filter:/^(@apps-in-toss\/web-framework|\.\/release)$/},args=>({path:args.path,namespace:'mock'}));
   b.onLoad({filter:/.*/,namespace:'mock'},args=>({contents:args.path==='./release'?'export const SERVICE_AVAILABLE='+available+';export const NEW_PURCHASES_AVAILABLE='+newPurchases+';':`
    export const Environment={environment:'sandbox'},isMinVersionSupported=versions=>{const s=globalThis.tossRecoveryTest;s.minimumVersions=versions;if(s.versionProbeFailure)throw s.versionProbeFailure;return s.versionSupported!==false;},TossAuth={login:async()=>({authorizationCode:'mock',referrer:'SANDBOX'})},Storage={getItem:async()=>{const s=globalThis.tossRecoveryTest,value=s.stored||null;if(s.getStarted)s.getStarted();if(s.getWait)await s.getWait;return value;},removeItem:async()=>{const s=globalThis.tossRecoveryTest;if(s.removeFailure)throw s.removeFailure;if(s.removeError)throw Error('storage remove failed');if(s.removeStarted)s.removeStarted();if(s.removeWait)await s.removeWait;s.stored=null;},setItem:async(_key,value)=>{const s=globalThis.tossRecoveryTest;if(s.setStarted)s.setStarted();if(s.setWait)await s.setWait;if(s.storageFailure)throw s.storageFailure;if(s.setError||s.failSetFor===value)throw Error('storage unavailable');s.stored=value;}},Share={};
@@ -29,15 +31,15 @@ async function adapter(available=true,authenticated=false,newPurchases=true,mayi
 test('Mayi-only fixture opens the SDK only at its registered price while other sales stay closed',async()=>{
  const fixture=await adapter(true,true,false,true),previous=globalThis.fetch;
  const sku='mock-mayi',requestId='a'.repeat(64);
- const item={sku,featureKey:'physiognomy-mayi-deep',available:true,approvedPriceKRW:9999};
+ const item={sku,featureKey:'physiognomy-mayi-deep',available:true,approvedPriceKRW:MAYI_PRICE_KRW};
  const other={...item,sku:'other',featureKey:'palm-reading-general'};
- fixture.state.productListRows=[{sku,type:'CONSUMABLE',displayAmount:'10,000원'},{sku:'other',type:'CONSUMABLE',displayAmount:'9,999원'}];
+ fixture.state.productListRows=[{sku,type:'CONSUMABLE',displayAmount:displayWon(MAYI_PRICE_KRW + 1)},{sku:'other',type:'CONSUMABLE',displayAmount:displayWon(MAYI_PRICE_KRW)}];
  globalThis.fetch=async url=>new URL(url).pathname.endsWith('/native/catalog')?Response.json({products:[item,other]}):
    Response.json({orderId:'paid',requestId,entitlement:'granted',durable:true});
  try{
   assert.deepEqual(await fixture.nativeSaleProducts(),[]);
-  fixture.state.productListRows[0].displayAmount='9,999원';
-  assert.deepEqual(await fixture.nativeSaleProducts(),[{...item,displayAmount:'9,999원'}]);
+  fixture.state.productListRows[0].displayAmount=displayWon(MAYI_PRICE_KRW);
+  assert.deepEqual(await fixture.nativeSaleProducts(),[{...item,displayAmount:displayWon(MAYI_PRICE_KRW)}]);
   assert.deepEqual(await fixture.saleProducts(),[]);
   await fixture.restore();
   assert.throws(()=>fixture.purchase(other,requestId,()=>{},()=>{}),e=>e.code==='TOSS_PURCHASES_DISABLED');
@@ -631,11 +633,12 @@ test('synchronous SDK product denial stays distinct while the catalog request se
 
 test('new sales across the three catalogs require an unambiguous SKU and the approved won price',async()=>{
  const fixture=await adapter(true,true),previous=globalThis.fetch;
+ const mockPrice=1234;
  const rows=[
-  ['won','1,234원'],['symbol','₩1,234'],['iso','KRW\u00a01234'],
-  ['changed','1,235원'],['foreign','$1,234'],['unknown','모의 표시 가격'],
-  ['no-currency','1234'],['invalid-grouping','12,34원'],['mixed','할인가 1,234원'],
-  ['duplicate','1,234원'],['duplicate','1,235원'],['subscription','1,234원']
+  ['won',displayWon(mockPrice)],['symbol','₩'+mockPrice.toLocaleString('ko-KR')],['iso','KRW\u00a0'+mockPrice],
+  ['changed',displayWon(mockPrice + 1)],['foreign','$1,234'],['unknown','모의 표시 가격'],
+  ['no-currency','1234'],['invalid-grouping','12,34원'],['mixed','할인가 '+displayWon(mockPrice)],
+  ['duplicate',displayWon(mockPrice)],['duplicate',displayWon(mockPrice + 1)],['subscription',displayWon(mockPrice)]
  ];
  fixture.state.productListRows=rows.map(([sku,displayAmount])=>({sku,displayAmount,type:sku==='subscription'?'SUBSCRIPTION':'CONSUMABLE'}));
  const products=[...new Set(rows.map(([sku])=>sku))].map(sku=>({id:sku,sku,featureKey:sku,available:true,approvedPriceKRW:1234}));
