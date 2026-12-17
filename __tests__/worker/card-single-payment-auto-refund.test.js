@@ -57,7 +57,9 @@ beforeAll(async () => {
     cmsPromptModelConfig: jest.fn(async () => ({})),
     cmsPromptText: jest.fn(async () => ""),
   }));
+  const lifeBook = await import("../../worker/lib/life-book-ai-saju.js");
   jest.unstable_mockModule("../../worker/lib/life-book-ai-saju.js", () => ({
+    ...lifeBook,
     calculateLifeBookAiSaju: jest.fn(async () => ({})),
     // astrology-ai → fusion-group-plan → master-love-codex-consultation 이 이름으로 import 한다.
     buildLuckNatalInteractions: jest.fn(() => []),
