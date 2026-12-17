@@ -13,8 +13,8 @@ const ORIENTATION = { upright: '정방향', reversed: '역방향' };
 const STEP_KO = { scene: '장면', misread: '남들이 오해하는 점', need: '지키려던 속마음', strength: '장점', weakness: '약점', help: '도움이 되는 행동' };
 const STEPS = Object.keys(STEP_KO);
 // 자리 이름에서 카드가 누구의 무엇을 말하는지 정한다. 상품이 자리를 정해 둔 배열은 role 을 직접 준다.
-const ROLES = [['partner', /상대|그\s?사람|그이|그녀|partner|other/iu], ['past', /과거|지나온|지난|원인|\bpast\b/iu], ['advice', /조언|처방|열쇠|행동|해야 할|advice/iu],
-  ['block', /장애|가로막|막힌|막는|걸림|방해|문제|약점|그림자|block|obstacle/iu], ['future', /미래|앞으로|다가올|결과|결말|가능성|future|outcome/iu]];
+const ROLES = [['partner', /상대|그\s?사람|그이|그녀|partner|other/iu], ['around', /환경|주변|외부/u], ['past', /과거|지나온|지난|\bpast\b/iu], ['advice', /조언|처방|열쇠|행동|해야 할|advice/iu],
+  ['block', /장애|가로막|막힌|막는|걸림|방해|문제|위험|약점|그림자|block|obstacle/iu], ['future', /미래|앞으로|다가올|결과|결말|가능성|future|outcome/iu]];
 export const tarotPositionRole = (position) => ROLES.find(([, pattern]) => pattern.test(String(position || '')))?.[0] || 'other';
 
 const HOW = '- 쓰는 법: 위 태도의 뜻은 그대로 지키고, 문장은 이 사람의 질문과 처지에 맞게 새로 쓴다. 현재형으로 분명히 말하고 "~했을 수 있다"로 흐리지 않는다. 약점 바로 뒤에는 언제 무엇을 하면 되는지 행동을 잇는다. 타고난 성격이라고 부르지 않는다. 여기에 없는 성격, 지나간 사건·가족사, 다른 사람의 속마음은 지어내지 않는다.';
@@ -22,6 +22,7 @@ const CARD_HOW = {
   self: '- 이 카드의 태도는 첫 글에서 이미 알아봐 주었다. 다시 소개하지 않고 이 카드의 상징과 방향, 이 자리의 질문을 깊게 푼다.',
   partner: '- 상대 자리의 카드다. 위 모습은 "카드에 비친 상대"로만 말하고 상대가 속으로 무엇을 느끼는지 확인된 사실처럼 말하지 않는다. 상담받는 사람의 태도로 바꿔 읽지 않는다. 이어서 상담받는 사람이 할 일을 말한다.',
   past: '- 지나온 자리의 카드다. 어떤 일이 있었다고 지어내지 않고, 카드의 상징이 지금에 남긴 분위기만 말한다.',
+  around: '- 둘레의 사정을 묻는 자리의 카드다. 상담받는 사람의 태도로 읽지 않고, 그 사정 앞에서 무엇을 먼저 챙기면 되는지 말한다.',
   block: '- 막히는 자리의 카드다. 위 태도가 지금 어디서 발목을 잡는지 장면 하나로 짚고 바로 도움이 되는 행동을 잇는다.',
   future: '- 앞으로의 자리의 카드다. 일어날 일을 정해 말하지 않고, 위 태도가 언제 힘이 되고 무엇을 놓치기 쉬운지 말한다.',
   advice: '- 조언 자리의 카드다. 위 장점과 행동을 지금 취할 태도로 분명하게 권한다.',
@@ -63,9 +64,9 @@ export function buildTarotPack(env, id, { locale = 'ko', cards = [], chapters = 
   if (!tarotPackOn(env, id, locale) || !chapters.length) return null;
   try {
     const rows = cards.map((card) => ({ ...card, orientation: card.orientation === 'reversed' ? 'reversed' : 'upright', position: label(card.position), role: card.role || tarotPositionRole(card.position) }));
-    // 상대 자리와 지나온 자리는 손님의 지금 태도가 아니다. 남는 자리가 없을 때만 지나온 자리를 쓴다.
-    const find = (skip) => tarotSelfIndex(rows.map((row) => ({ position: skip.includes(row.role) ? '상대' : row.position })));
-    const now = find(['partner', 'past']), self = Number.isInteger(selfIndex) ? selfIndex : now >= 0 ? now : find(['partner']);
+    // 상대·둘레의 사정·지나온 자리는 손님의 지금 태도가 아니다. 남는 자리가 없을 때만 상대가 아닌 자리를 쓴다.
+    const find = (skip) => { const own = rows.findIndex((row) => !skip.includes(row.role) && /(?:^|\s)(?:나의|내)\s|나 자신|본인|질문자/u.test(row.position)); return own >= 0 ? own : tarotSelfIndex(rows.map((row) => ({ position: skip.includes(row.role) ? '상대' : row.position }))); };
+    const now = find(['partner', 'around', 'past']), self = Number.isInteger(selfIndex) ? selfIndex : now >= 0 ? now : find(['partner']);
     const profile = self < 0 ? null : buildTarotTraitProfileV2({ selfIndex: self, reversedRate, cards: rows.map((row, index) => ({ code: row.code, orientation: row.orientation, position: row.role === 'partner' && index !== self ? '상대' : row.position })) });
     if (!profile) return null;
     const lead = leadFacts(profile), used = new Set(), turns = {};

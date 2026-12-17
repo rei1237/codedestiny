@@ -172,3 +172,30 @@ describe('마인드스캔: 새 상담', () => {
     if (process.env.SHOW_TAROT) console.log(rendered.deliverySections.map(row => `## ${row.title}\n${row.body.split('\n\n')[0]}`).join('\n\n'), JSON.stringify(expected), state.sectionInputs.map(x => `${x.mainCard.nameKo}+${x.subCard.nameKo} ${x.orientation}`), Math.max(...prompts.map(p => p.length)));
   });
 });
+describe('오라클: 새 상담', () => {
+  test('첫 글이 해석 기준 대신 사람을 알아보고, 카드는 자리의 뜻으로 읽는다', async () => {
+    const { state, prompts, rendered } = await run('tarot-oracle', on('tarot-oracle'));
+    const at = id => prompts[state.tasks.findIndex(task => task.id === id)];
+    expect(state.tasks[0]).toMatchObject({ id: 'coreQuestion', title: '지금의 마음과 질문의 답' });
+    expect(at('coreQuestion')).toContain('혼자여도 제 뜻을 지키는 배짱');
+    expect(at('card.0.0').split('[이번 부분')[1]).toContain('이미 알아봐 주었다');
+    expect(at('card.1.0')).toContain('막히는 자리의 카드다');
+    expect(at('card.2.0')).toContain('조언 자리의 카드다');
+    expect(prompts.join()).not.toMatch(/참고용 조언|질문을 해석하는 기준|\[타고난 성향/u);
+    expect(rendered.consultation.coreQuestion.startsWith('카드가 지금의 모습부터 보여 줘요.')).toBe(true);
+    expect(rendered.sections[0].body).toBe(rendered.consultation.coreQuestion);
+    expect(rendered.consultation.positionReadings[1].positionAdvice).toBe(state.parts['card.1.0'].split('\n\n').at(-1));
+  });
+  test('자리 이름이 상대뿐이면 손님의 태도를 지어내지 않고 예전 방식으로 시작한다', async () => {
+    const body = { ...products['tarot-oracle'].body, cards: [{ ...products['tarot-oracle'].body.cards[0], positionLabel: '상대의 속마음' }] };
+    expect((await start('tarot-oracle', on('tarot-oracle'), body)).traitPack).toBeUndefined();
+  });
+  test('나의 태도 자리를 먼저 찾고 주변 환경은 손님의 태도로 읽지 않는다', async () => {
+    const labels = ['현재 상황', '주변 환경', '나의 태도', '과거 영향'], base = products['tarot-oracle'].body;
+    const body = { ...base, cards: ['M01', 'C04', 'S08', 'P09'].map((cardId, i) => ({ index: i + 1, positionLabel: labels[i], orientation: 'upright', cardId })) };
+    const { traitPack } = await start('tarot-oracle', on('tarot-oracle'), body);
+    expect(traitPack.lead).toBe('느슨한 끈에 묶인 마음');
+    expect(Object.fromEntries(Object.entries(traitPack.rows).map(([id, row]) => [id, row.role]))).toMatchObject({ 'card.0.0': 'other', 'card.1.0': 'around', 'card.2.0': 'self', 'card.3.0': 'past' });
+    expect(traitPack.rows['card.1.0'].say + traitPack.rows['card.3.0'].say).toBe('');
+  });
+});
