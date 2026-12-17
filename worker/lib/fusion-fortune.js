@@ -210,10 +210,10 @@ function fusionTraitLevel(args) {
 }
 
 // 성향 묶음이 쓰는 장. 서문이 사람을 먼저 알아보고, 체계 장은 자기 체계에서 나온 성향을, 분야 장은 그 분야의 성향 하나를 쓴다.
-// 숙요 장은 본명숙 산출법이 음력 월숙표로 바뀔 때(2-4) 성향을 붙인다. 지금은 성향 없이 장의 판단만 쓴다.
+// 숙요는 음력 월숙표로 정한 본명숙일 때만 성향이 있다. 교차 일치에서는 베다와 한 근거로 센다.
 const FUSION_TRAIT_CHAPTERS = Object.freeze([
   { id: "openingMessage" },
-  { id: "sajuSection", system: "saju", deep: true }, { id: "ziweiSection", system: "ziwei" }, { id: "vedicSection", system: "vedic" }, { id: "astrologySection", system: "western" }, { id: "tarotSection", system: "tarot" },
+  { id: "sajuSection", system: "saju", deep: true }, { id: "ziweiSection", system: "ziwei" }, { id: "vedicSection", system: "vedic" }, { id: "sukuyoSection", system: "sukuyo" }, { id: "astrologySection", system: "western" }, { id: "tarotSection", system: "tarot" },
   { id: "natureSection", topic: "mind" }, { id: "lifeCycleSection", topic: "decision" }, { id: "loveSection", topic: "love" }, { id: "marriageSection", topic: "love" },
   { id: "wealthSection", topic: "money" }, { id: "careerSection", topic: "work" }, { id: "healthSection", topic: "mind" }, { id: "relationsSection", topic: "people" },
 ]);

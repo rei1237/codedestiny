@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { describe, it } from 'node:test';
 import { TRAIT_PACK_VERSION, buildTraitPack, missingTraitText, traitPackLines, traitPackOf, traitPackOn } from '../../worker/lib/consultation-trait-pack.js';
 import { collectTraitProfiles, systemTraitProfile } from '../../worker/lib/consultation-trait-source.js';
+import { natalMansionFromBirth } from '../../worker/lib/natal-mansion.js';
 import { calculateZiweiAiChart } from '../../worker/lib/ziwei-ai-chart.js';
 import { traitFormalSpeech, traitPlainSpeech } from '../../worker/lib/trait-profile/plain-speech.js';
 
@@ -100,5 +101,18 @@ describe('성향 묶음', () => {
     ear.onTraitSource('vedic', null);
     ear.onTraitSource('astrology', { planets: {} });
     assert.deepEqual(ear.profiles().map((profile) => [profile.system, profile.timeUnknown]), [['saju', true]]);
+  });
+
+  it('숙요는 월숙표로 정한 본명숙만 받고, 베다와 둘뿐이면 일치로 세지 않는다', () => {
+    const mansion = natalMansionFromBirth({ birthDate: '1990-05-15', birthTime: '10:30', calendarType: 'solar' });
+    const ear = collectTraitProfiles();
+    ear.onTraitSource('sukuyo', { index: mansion.index, nameKo: mansion.nameKo });
+    assert.deepEqual(ear.profiles(), []);
+    ear.onTraitSource('sukuyo', { index: mansion.index, rule: mansion.rule, weekday: mansion.weekday, lunarTable: { month: mansion.month, day: mansion.day } });
+    const [sukuyo] = ear.profiles();
+    assert.equal(sukuyo.system, 'sukuyo');
+    const pack = buildTraitPack({ profiles: [sukuyo, { ...sukuyo, system: 'vedic' }], chapters: [{ id: 'first' }, { id: 'own', system: 'sukuyo' }] });
+    assert.doesNotMatch(pack.rows.first.lines.join('\n'), /여러 체계가 함께 가리키는 것/u);
+    assert.match(pack.rows.own.lines.join('\n'), /근거: 숙요 · /u);
   });
 });

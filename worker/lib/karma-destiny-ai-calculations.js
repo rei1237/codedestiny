@@ -834,6 +834,7 @@ export async function buildKarmaDestinyIntegratedResult(env, birthInfo = {}, opt
       }, { ...options, mansionRule: options.mansionRule ?? null })
       : null;
     if (natal) {
+      onTraitSource?.("sukuyo", natal);
       lenses.sukuyo = lensBlock("sukuyo", {
         confidence: "full",
         data: compactSukuyo(natal),

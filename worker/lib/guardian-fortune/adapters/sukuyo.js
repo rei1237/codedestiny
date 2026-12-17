@@ -70,6 +70,7 @@ export async function buildSukuyoAdapter(input, options = {}) {
   // 새 상담의 타고난 성향 근거(2판). 컨텍스트와 함께 저장돼 재시도와 재개가 같은 근거를 읽는다. 초융합은 자기 근거를 따로 쓴다.
   const traits = !options.fusionExpert && /^ko/i.test(String(input.locale || "ko")) && startSukuyoReading(null, options.env, "guardian-sukuyo").traits
     ? buildSukuyoTraits(birthMansion) : null;
+  if (options.fusionExpert) options.onTraitSource?.('sukuyo', birthMansion);
 
   const keywords = [
     ...(Array.isArray(birthMansion?.keywords) ? birthMansion.keywords : []),
