@@ -33,8 +33,8 @@ import { callGeminiText } from "../lib/gemini.js";
 import { followupSolutionPromptLines } from "../lib/followup-solution-prompt.js";
 // 🔴 음력일은 한국 음양력 코어에서만 나온다. lunar-javascript 는 **중국 표준시(CST) 기준 중국 음력**이라
 // 삭이 CST 23시대에 들면 그 달 전체의 음력일이 하루 밀린다 — 실측 2026-08-27 기준 1900~2100 전수
-// 음력 월·일은 화면 표시 메타데이터에만 사용한다. 숙 판정은 출생 장소·시각을
-// UTC/JD로 정규화한 뒤 공통 Swiss 항성 달 황경에서 직접 계산한다.
+// 이 한국 음력 월·일은 화면 표시에만 쓴다. 숙은 공통 코어(sukuyo-astronomy.js)가 월숙표로 정하고,
+// 옛 방식으로 시작한 기록만 달 황경으로 정한다(natal-mansion.js).
 import { ganji as calendarGanji, lunarToSolar, solarToLunar } from "../../lib/korean-calendar/index.js";
 import { createHash, randomUUID } from "node:crypto";
 import { getCurrentUser as webCurrentUser, getOptionalUserFromRequest as webOptionalUser } from "../lib/auth.js";

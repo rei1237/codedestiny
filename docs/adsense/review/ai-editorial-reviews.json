@@ -249,11 +249,11 @@
   {
     "slug": "sukuyo-antai",
     "title": "업태관계(業胎關係) 가이드 — 업·태 방향과 거리 분류 읽는 법",
-    "manuscriptSha256": "ae3b49650529f70a243a7e773d62fea0ed6283f32f89236fcf3788653a26f3cd",
+    "manuscriptSha256": "79b5f8d3d36d2396cae01db431075283803efc4d68dac1629286d081efba70a4",
     "status": "ai-edited",
-    "reviewer": "OpenAI Codex (AI)",
-    "reviewedAt": "2026-09-26",
-    "finding": "관계 코어의 거리 9·18과 업·태 방향을 대조하고 전생·재회·성과 단정을 현실 책임 질문으로 전면 재작성",
+    "reviewer": "Anthropic Claude (AI)",
+    "reviewedAt": "2026-12-17",
+    "finding": "2026-12-17 본명숙 산출법이 음력 월숙표로 바뀌어 계산 설명과 예시를 새 코어와 대조해 고쳤다. 예전 결과와 숙이 다를 수 있음을 적었다. / 이전 검수: 관계 코어의 거리 9·18과 업·태 방향을 대조하고 전생·재회·성과 단정을 현실 책임 질문으로 전면 재작성",
     "limits": "전통적 관계 표지의 설명이며 실제 관계 결과나 과거 생의 증거가 아님",
     "humanReview": "unconfirmed",
     "adsAllowed": false

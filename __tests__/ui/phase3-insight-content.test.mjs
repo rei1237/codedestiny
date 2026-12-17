@@ -141,7 +141,7 @@ test("남은 우선 16편은 검증 근거와 공개 품질 기준을 충족한�
     const article = bySlug(slug);
     assert.ok(article, slug);
     assert.match(article.contentHtml, expectedMarkers[slug], slug);
-    assert.equal(article.updatedAt.slice(0, 10), ["sukuyo-27-mansions", "sukuyo-compatibility-guide", "sukuyo-ankai"].includes(slug) ? "2026-12-17" : "2026-09-26", slug);
+    assert.equal(article.updatedAt.slice(0, 10), ["sukuyo-27-mansions", "sukuyo-compatibility-guide", "sukuyo-ankai", "sukuyo-antai", "nakshatra-what-is"].includes(slug) ? "2026-12-17" : "2026-09-26", slug);
     const bodyChars = stripHtml(article.contentHtml).replace(/\s+/g, "").length;
     assert.ok(bodyChars >= 2500, `${slug}: ${bodyChars}`);
     assert.ok(internalLinks(article.contentHtml).length >= 3, slug);

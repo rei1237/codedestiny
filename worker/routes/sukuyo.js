@@ -3,8 +3,8 @@ import { isFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.m
 import { editionMansionRule, withReadingEdition } from "../lib/reading-edition.js";
 import { FEATURE_KEY_PRICE_TABLE } from "../lib/paid-feature-registry.js";
 import { primeCmsRecords } from "../lib/cms-records.js";
-// 음력 월·일은 화면 표시 메타데이터에만 사용한다. 숙 판정은 출생 장소·시각을
-// UTC/JD로 정규화한 뒤 공통 Swiss 항성 달 황경에서 직접 계산한다.
+// 이 한국 음력 월·일은 화면 표시에만 쓴다. 숙은 공통 코어(sukuyo-astronomy.js)가 월숙표로 정하고,
+// 옛 방식으로 시작한 기록만 달 황경으로 정한다(natal-mansion.js).
 import { lunarToSolar, solarToLunar } from "../../lib/korean-calendar/index.js";
 import { cookieValue, getRoutePath, handleRouteError, json, methodNotAllowed, notFound, readJson } from "../lib/http.js";
 import { getOptionalUserFromRequest, requireAuth, resolvePaidRouteAuth } from "../lib/auth.js";

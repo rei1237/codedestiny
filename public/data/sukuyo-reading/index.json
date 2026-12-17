@@ -21,6 +21,13 @@
     "body": "sukuyo-27-mansions-e82405eb0fb7.json"
   },
   {
+    "slug": "sukuyo-antai",
+    "title": "업태관계(業胎關係) 가이드 — 업·태 방향과 거리 분류 읽는 법",
+    "description": "숙요점에서 업(業)과 태(胎)라는 관계 표지를 어떻게 읽는지, 거리 분류와 방향성을 실제 관계의 대화·경계 질문에 연결해 정리했습니다.",
+    "href": "/insights/sukuyo-antai/",
+    "body": "sukuyo-antai-c05b84839b9f.json"
+  },
+  {
     "slug": "sukuyo-ankai",
     "title": "안괴관계(安壞關係) 가이드 — 안·괴 방향과 거리 분류 읽는 법",
     "description": "숙요점의 안(安)·괴(壞) 관계 표지를 결과 예측이 아닌 대화와 경계의 질문으로 읽는 법을 정리했습니다. 연애·가족·일과 거리 분류의 한계도 함께 설명합니다.",
@@ -82,13 +89,6 @@
     "description": "관계의 질은 큰 이벤트가 아니라 매일 반복되는 작은 행동에서 결정됩니다. 숙요점 관점에서 매일·매주·매월·매년 단위로 관계 리듬을 관리하는 실천 루틴을 정리했습니다.",
     "href": "/insights/sukuyo-day-by-day-rhythm-usage/",
     "body": "sukuyo-day-by-day-rhythm-usage-7c090fe1c3fd.json"
-  },
-  {
-    "slug": "sukuyo-antai",
-    "title": "업태관계(業胎關係) 가이드 — 업·태 방향과 거리 분류 읽는 법",
-    "description": "숙요점에서 업(業)과 태(胎)라는 관계 표지를 어떻게 읽는지, 거리 분류와 방향성을 실제 관계의 대화·경계 질문에 연결해 정리했습니다.",
-    "href": "/insights/sukuyo-antai/",
-    "body": "sukuyo-antai-7465f71274dd.json"
   },
   {
     "slug": "sukuyo-useo",

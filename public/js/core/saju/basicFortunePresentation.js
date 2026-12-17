@@ -145,8 +145,8 @@
       if (data.displayIndex) badges.appendChild(node('span', '', data.displayIndex + ' / 27'));
       // Animal symbols belong in the optional drawer, not the natal facts.
       heroBody.appendChild(badges);
-      heroBody.appendChild(node('p', 'fr-caption', '라히리 항성 달 황경을 27등분한 서비스 기준이에요. 전통 음력 날짜표 방식과 결과가 다를 수 있어요.'));
-      if (window._astroBirth && (window._astroBirth.unknownHour || window._astroBirth.timeDefault)) heroBody.appendChild(node('p', 'fr-caption', '출생 시각 미상으로 정오를 적용했어요. 숙의 경계일에는 실제 출생 시각에 따라 본명숙이 달라질 수 있어요.'));
+      heroBody.appendChild(node('p', 'fr-caption', '본명숙은 태어난 날의 음력 날짜로 정해요. 예전에는 달의 위치로 정했기 때문에 그때 본 숙과 다를 수 있어요.'));
+      if (window._astroBirth && (window._astroBirth.unknownHour || window._astroBirth.timeDefault)) heroBody.appendChild(node('p', 'fr-caption', '태어난 시각을 몰라도 본명숙은 그대로예요. 하루에 숙은 하나이고 자정에 바뀌어요.'));
     }
     var reading = syReadingBody(data.traits, labels, true); reading.id = 'syHouseNatal';
     if (hero) hero.after(reading); else root.appendChild(reading);

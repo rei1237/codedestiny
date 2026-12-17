@@ -2302,7 +2302,7 @@ function __cdEnsureSajuCoreLoaded() {
       /* 숙요 정본(Swiss 항성 달 황경). quantum.js 의 calcSukuyoData 가 이것 없이는 수(宿)를 내지 않는다. */
       '/js/core/sukuyo-astronomy.js?v=build-fd867ce17692',
       '/js/saju-engine-tarot-sukuyo-quantum.js?v=build-6492ad2128b1',
-    '/js/core/saju/basicFortunePresentation.js?v=build-e2ec7579789e',
+    '/js/core/saju/basicFortunePresentation.js?v=build-eb0846102f4c',
     '/js/core/saju/modalProfileState.js?v=build-280786b27129',
     '/js/core/saju/reportDashboard.js?v=build-21e2a9a7819a',
     '/js/saju-engine-continuation.js?v=build-f4d87e14c1c7',
@@ -4512,7 +4512,7 @@ function _dfDeriveZiweiDomain(ziweiRaw) {
 }
 
 /*
- * 숙(宿)은 출생 순간의 Swiss 항성 달 황경으로만 정한다(calcSukuyoData 가 moonEclipticLongitude 없이는
+ * 숙(宿)은 숙요 코어(sukuyo-astronomy.js)가 월숙표로 정한 값만 쓴다(calcSukuyoData 가 moonEclipticLongitude 없이는
  * 수를 내지 않는다). 코어는 WASM 을 기다리는 비동기라서 생년월일시·출생지별로 한 번 계산해 담아 두고,
  * 첫 호출은 null(숙요 없음)로 넘긴 뒤 계산이 끝나면 스튜디오를 다시 그린다. 실패하면 그 출생 정보에
  * 대해선 다시 조르지 않고 숙요 없이 둔다 — 날짜로 숙을 지어내지 않는다.
@@ -9196,7 +9196,7 @@ function __cdEnsureBirthModalDepsLoaded() {
   if (__cdBirthModalDepsLoadPromise) return __cdBirthModalDepsLoadPromise;
   var presentationReady = window.BasicFortunePresentation
     ? Promise.resolve()
-    : __cdLoadScriptOnce('/js/core/saju/basicFortunePresentation.js?v=build-e2ec7579789e');
+    : __cdLoadScriptOnce('/js/core/saju/basicFortunePresentation.js?v=build-eb0846102f4c');
   var tasks = [presentationReady];
   if (
     typeof _ModalProfileState === 'undefined' ||
