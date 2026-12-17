@@ -43,6 +43,7 @@ const stubMap={
  'worker/toss/native-compass.js':"export const prepareCompass=async()=>({paid:false}),readNativeCompass=async()=>Response.json({status:'generating'}),compassLibraryItem=async()=>({state:'PENDING'});",
  'worker/lib/sukuyo-astronomy.js':"export const calculateSukuyoForMoment=async()=>({ok:true});",
  'worker/routes/destiny-compass.js':"export const handleDestinyCompassRoutes=async()=>Response.json({ok:true});",
+ 'worker/toss/native-mayi.js':"export const prepareNativeMayi=async(_env,_auth,input)=>({id:input.requestId,paid:false}),readNativeMayi=async(_env,_auth,id)=>({id}),mayiLibraryItem=async()=>({state:'COMPLETED'});",
  'worker/toss/native-palm.js':"export const prepareNativePalm=async()=>Response.json({paid:false}),readNativePalm=async()=>({saved:true}),palmLibraryItem=async()=>({state:'COMPLETED'});",
  'worker/routes/nakshatra.js':forwardedCalculation('handleNakshatraRoutes')+"export const resolveTodayMoon=async()=>Response.json({ok:true}),resolveNatal=async()=>Response.json({ok:true}),resolveCompat=async()=>Response.json({ok:true});",
  'worker/toss/mansion-reports.js':"export const readOwnedMansionReport=async()=>({ok:true});",
@@ -300,6 +301,17 @@ test('karma routes require release and account, and preserve denied result acces
  mocks.denyAuth=true;try{assert.equal((await request({input:{}},'/native/karma/prepare')).status,401);}finally{mocks.denyAuth=false;}
  const prepared=await request({input:{question:'x'}},'/native/karma/prepare');assert.equal(prepared.status,200);assert.equal(mocks.nativeKarma.at(-1)[1],auth);
  mocks.nativeFailure={code:'ACCESS_DENIED',status:403};try{const denied=await request({},'/canonical/karma-destiny-ai/start');assert.equal(denied.status,403);assert.equal((await denied.json()).error,'ACCESS_DENIED');}finally{mocks.nativeFailure=null;}
+});
+test('Mayi routes require a release and an authenticated session before accepting a report',async()=>{
+ const path='/native/mayi/prepare',input={requestId:'test-id'};
+ assert.equal((await request({input},path,{})).status,503);
+ mocks.denyAuth=true;
+ try{assert.equal((await request({input},path)).status,401);}finally{mocks.denyAuth=false;}
+ assert.deepEqual(await (await request({input},path)).json(),{id:'test-id',paid:false});
+ const id='a'.repeat(64);
+ const read=await handleTossRoutes(new Request('https://code-destiny.com/api/toss/native/mayi/results/'+id,
+  {headers:{Origin:'https://ai-saju-studio.private-apps.tossmini.com'}}),{TOSS_RELEASE_READY:'true'});
+ assert.equal((await read.json()).id,id);
 });
 test('Maya routes enforce release and login, separate reads from generation, and preserve permission errors',async()=>{
  const id='a'.repeat(64),path=`/native/maya/results/${id}`;

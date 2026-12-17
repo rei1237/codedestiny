@@ -1,4 +1,5 @@
 import {tossPromptLibraryScope} from '../../lib/fortune/toss-prompt-library.mjs';
+import {isMayiSku} from '../../lib/toss-mayi-sale.mjs';
 import {NEW_PURCHASES_AVAILABLE} from '../../lib/toss-release.mjs';
 import {CHAT_PRODUCT_IDS} from '../../lib/fortune/chat-products.js';
 import {checkedConsultationInput,consultationSafetyMessages} from './consultation-safety.js';
@@ -36,6 +37,7 @@ async function verifyLibraryOrder(env,auth,purchase){
 }
 
 async function readNativeLibraryItem(env,auth,row){
+  if(row.nativeService==='mayi')return (await import('./native-mayi.js')).mayiLibraryItem(env,auth,row);
   if(row.nativeService==='palm')return (await import('./native-palm.js')).palmLibraryItem(env,auth,row);
   if(row.nativeService==='human-design')return (await import('./native-human-design.js')).nativeHumanDesignLibraryItem(env,auth,row);
   if(row.nativeService==='codex')return (await import('./native-codex.js')).codexLibraryItem(env,auth,row);
@@ -547,6 +549,13 @@ export async function handleTossRoutes(request,env) {
       const {readNativeMaya}=await import('./native-maya.js');
       return reply(await readNativeMaya(env,auth,mayaResult[1],{generate:true}));
     }
+    if(path==='/native/mayi/prepare'&&request.method==='POST'){
+      await limit(env,auth._id,'native-mayi-prepare',6);
+      const {input,orderId}=await bodyOf(request);
+      return reply(await (await import('./native-mayi.js')).prepareNativeMayi(env,auth,input,orderId));
+    }
+    const mayi=path.match(/^\/native\/mayi\/results\/([a-f0-9]{64})$/);
+    if(mayi&&request.method==='GET')return reply(await (await import('./native-mayi.js')).readNativeMayi(env,auth,mayi[1]));
     if(path==='/native/palm/prepare'&&request.method==='POST'){
       await limit(env,auth._id,'native-palm-prepare',6);
       return forwardServiceResponse(await (await import('./native-palm.js')).prepareNativePalm(request,env,auth),headers);
@@ -668,7 +677,7 @@ export async function handleTossRoutes(request,env) {
       if(request.method==='POST')await limit(env,auth._id,'native-heukwol-wave',35);
       return reply(await (await import('./native-heukwol.js')).heukwolWave(env,auth,heukwol[1],request.method==='POST'));
     }
-    const nativeIntent=path.match(/^\/native\/(music|ziwei-deep|compass|guardian|sibyl|tea|yoga|saju-compat|saju-compat-premium|human-design|codex|palm|geomancy|totem-basic|totem-deep|nakshatra|neo|naming|dream|heukwol|fusion|life-book|love-secret|astrology|vedic|ziwei|new-year|karma|maya|sukuyo|relationship|pet)\/intents\/([a-f0-9]{64})$/);
+    const nativeIntent=path.match(/^\/native\/(music|ziwei-deep|compass|guardian|sibyl|tea|yoga|saju-compat|saju-compat-premium|human-design|codex|palm|mayi|geomancy|totem-basic|totem-deep|nakshatra|neo|naming|dream|heukwol|fusion|life-book|love-secret|astrology|vedic|ziwei|new-year|karma|maya|sukuyo|relationship|pet)\/intents\/([a-f0-9]{64})$/);
     if(nativeIntent&&request.method==='GET'){
       const {readNativeTeaIntent}=await import('./native-tea.js');
       return reply(await readNativeTeaIntent(env,auth,nativeIntent[2],nativeIntent[1]));
@@ -902,8 +911,9 @@ export async function handleTossRoutes(request,env) {
       const stored=await TossPurchase.findOne({_id:input.orderId,identityId:auth._id,ownerId:auth.ownerId,environment:auth.environment}).lean();
       // While new sales are closed, only a restore whose partner lookup proves this buyer
       // (purchaserMatched===true) may create the first row, so paid pending orders stay recoverable.
-      const closedRestore=!stored&&!NEW_PURCHASES_AVAILABLE&&path==='/orders/restore';
-      if(!stored&&!NEW_PURCHASES_AVAILABLE&&!closedRestore)throw new TossError('TOSS_PURCHASES_DISABLED',503);
+      const newSale=NEW_PURCHASES_AVAILABLE||isMayiSku(input.sku);
+      const closedRestore=!stored&&!newSale&&path==='/orders/restore';
+      if(!stored&&!newSale&&!closedRestore)throw new TossError('TOSS_PURCHASES_DISABLED',503);
       if(!stored)assertUniqueApprovedSaleSkus();
       // A durable purchase keeps its original product and price after a sale ends.
       const tarotProduct=path==='/orders/restore'&&(stored?(stored.tarotFlowId?{...stored,kind:'tarot-library',approved:true}:null):currentTarotSale(input.sku));

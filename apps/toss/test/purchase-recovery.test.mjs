@@ -7,10 +7,11 @@ import path from 'node:path';
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 const require=createRequire(import.meta.url),Module=require('node:module');const {build}=require('esbuild');
 
-async function adapter(available=true,authenticated=false,newPurchases=true){
+async function adapter(available=true,authenticated=false,newPurchases=true,mayi=false){
  const state={orders:[],ack:[],requests:[],reply:()=>({}),failAck:false};
  globalThis.tossRecoveryTest=state;
  const bundle=await build({entryPoints:[path.resolve(import.meta.dirname,'../src/platform.ts')],bundle:true,write:false,format:'cjs',platform:'node',plugins:[{name:'offline-sdk',setup(b){
+  b.onLoad({filter:/toss-mayi-sale\.mjs$/},()=>({contents:'export const MAYI_SALE='+(mayi?'{sku:"mock-mayi",approvedPriceKRW:9999,featureKey:"physiognomy-mayi-deep"}':'null')+';export const isMayiSku=sku=>Boolean(MAYI_SALE&&sku===MAYI_SALE.sku);'}));
   b.onResolve({filter:/^(@apps-in-toss\/web-framework|\.\/release)$/},args=>({path:args.path,namespace:'mock'}));
   b.onLoad({filter:/.*/,namespace:'mock'},args=>({contents:args.path==='./release'?'export const SERVICE_AVAILABLE='+available+';export const NEW_PURCHASES_AVAILABLE='+newPurchases+';':`
    export const Environment={environment:'sandbox'},isMinVersionSupported=versions=>{const s=globalThis.tossRecoveryTest;s.minimumVersions=versions;if(s.versionProbeFailure)throw s.versionProbeFailure;return s.versionSupported!==false;},TossAuth={login:async()=>({authorizationCode:'mock',referrer:'SANDBOX'})},Storage={getItem:async()=>{const s=globalThis.tossRecoveryTest,value=s.stored||null;if(s.getStarted)s.getStarted();if(s.getWait)await s.getWait;return value;},removeItem:async()=>{const s=globalThis.tossRecoveryTest;if(s.removeFailure)throw s.removeFailure;if(s.removeError)throw Error('storage remove failed');if(s.removeStarted)s.removeStarted();if(s.removeWait)await s.removeWait;s.stored=null;},setItem:async(_key,value)=>{const s=globalThis.tossRecoveryTest;if(s.setStarted)s.setStarted();if(s.setWait)await s.setWait;if(s.storageFailure)throw s.storageFailure;if(s.setError||s.failSetFor===value)throw Error('storage unavailable');s.stored=value;}},Share={};
@@ -24,6 +25,32 @@ async function adapter(available=true,authenticated=false,newPurchases=true){
  const withSession=buy=>(...args)=>{const before=globalThis.fetch;globalThis.fetch=(url,...rest)=>new URL(url).pathname.endsWith('/session')?Promise.resolve(Response.json({authenticated:true})):before(url,...rest);try{return buy(...args);}finally{globalThis.fetch=before;}};
  return {state,paymentRequiresReview:loaded.exports.paymentRequiresReview,saleProducts:loaded.exports.saleProducts,nativeSaleProducts:loaded.exports.nativeSaleProducts,tarotLibraryProducts:loaded.exports.tarotLibraryProducts,restore:loaded.exports.restorePurchases,auto:loaded.exports.recoverAfterAuthentication,purchase:withSession(loaded.exports.purchase),purchaseTarot:withSession(loaded.exports.purchaseTarotLibrary),rawPurchase:loaded.exports.purchase,rawTarot:loaded.exports.purchaseTarotLibrary,login:loaded.exports.login,logout:loaded.exports.logout,unlinkCurrentSession:loaded.exports.unlinkCurrentSession,clearSession:loaded.exports.clearSession,api:loaded.exports.api,canonical:loaded.exports.canonicalResponse,onInvalidated:loaded.exports.onSessionInvalidated,restoreSession:loaded.exports.restoreSession};
 }
+
+test('Mayi-only fixture opens the SDK only at its registered price while other sales stay closed',async()=>{
+ const fixture=await adapter(true,true,false,true),previous=globalThis.fetch;
+ const sku='mock-mayi',requestId='a'.repeat(64);
+ const item={sku,featureKey:'physiognomy-mayi-deep',available:true,approvedPriceKRW:9999};
+ const other={...item,sku:'other',featureKey:'palm-reading-general'};
+ fixture.state.productListRows=[{sku,type:'CONSUMABLE',displayAmount:'10,000원'},{sku:'other',type:'CONSUMABLE',displayAmount:'9,999원'}];
+ globalThis.fetch=async url=>new URL(url).pathname.endsWith('/native/catalog')?Response.json({products:[item,other]}):
+   Response.json({orderId:'paid',requestId,entitlement:'granted',durable:true});
+ try{
+  assert.deepEqual(await fixture.nativeSaleProducts(),[]);
+  fixture.state.productListRows[0].displayAmount='9,999원';
+  assert.deepEqual(await fixture.nativeSaleProducts(),[{...item,displayAmount:'9,999원'}]);
+  assert.deepEqual(await fixture.saleProducts(),[]);
+  await fixture.restore();
+  assert.throws(()=>fixture.purchase(other,requestId,()=>{},()=>{}),e=>e.code==='TOSS_PURCHASES_DISABLED');
+  let granted=false;
+  fixture.purchase(item,requestId,()=>{granted=true;},assert.fail);
+  await tick();
+  assert.equal(fixture.state.purchaseOptions.options.sku,sku);
+  assert.equal(await fixture.state.purchaseOptions.options.processProductGrant({orderId:'paid'}),true);
+  assert.equal(granted,false);
+  fixture.state.purchaseOptions.onEvent({type:'success',data:{orderId:'paid'}});
+  assert.equal(granted,true);
+ }finally{globalThis.fetch=previous;delete globalThis.tossRecoveryTest;}
+});
 
 test('new sales can stay closed while existing purchase recovery remains available',async()=>{
  const fixture=await adapter(true,true,false),previous=globalThis.fetch;

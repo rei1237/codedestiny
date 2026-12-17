@@ -1,6 +1,7 @@
 import {clearFlowerHistory} from '../service/flower-history.mjs';
 import {clearStarHugSession} from '../service/yeon-star-session.mjs';
 import {clearTossPromptLibrary} from '../../../lib/fortune/toss-prompt-library.mjs';
+import {MAYI_SALE,isMayiSku} from '../../../lib/toss-mayi-sale.mjs';
 import {NEW_PURCHASES_AVAILABLE,SERVICE_AVAILABLE} from './release';
 import {Environment,IAP,TossAuth,Storage,Share,isMinVersionSupported} from '@apps-in-toss/web-framework';
 export const APP_NAME='ai-saju-studio';
@@ -220,10 +221,13 @@ export async function saleProducts():Promise<SaleProduct[]>{
   });
 }
 export async function nativeSaleProducts():Promise<NativeSaleProduct[]>{
-  if(!SERVICE_AVAILABLE||!NEW_PURCHASES_AVAILABLE||!isToss())return [];
+  if(!SERVICE_AVAILABLE||(!NEW_PURCHASES_AVAILABLE&&!MAYI_SALE)||!isToss())return [];
   requireProductListSupport();
   const [catalog,items]=await scopedProductCatalog<{products:Omit<NativeSaleProduct,'displayAmount'>[]}>('/native/catalog');
   return catalog.products.flatMap(product=>{
+    if(isMayiSku(product.sku)){
+      if(product.featureKey!==MAYI_SALE?.featureKey||product.approvedPriceKRW!==MAYI_SALE?.approvedPriceKRW)return [];
+    }else if(!NEW_PURCHASES_AVAILABLE)return [];
     const displayAmount=approvedDisplayPrice(items,product);
     return displayAmount&&product.available?[{...product,displayAmount}]:[];
   });
@@ -269,8 +273,9 @@ let paymentInFlight:symbol|null=null;
 let paymentUncertain=false;
 export function paymentRequiresReview(){return paymentUncertain;}
 export function purchase(product:Pick<SaleProduct,'sku'>,requestId:string,onDone:()=>void,onError:(error:unknown)=>void){
+  const saleEnabled=NEW_PURCHASES_AVAILABLE||isMayiSku(product.sku);
   if(!SERVICE_AVAILABLE)throw new ApiError('TOSS_RELEASE_PENDING');
-  if(!NEW_PURCHASES_AVAILABLE)throw new ApiError('TOSS_PURCHASES_DISABLED');
+  if(!saleEnabled)throw new ApiError('TOSS_PURCHASES_DISABLED');
   if(!isToss())throw new ApiError('TOSS_APP_REQUIRED');
   requireRecoveryReady();
   requirePurchaseSupport();
