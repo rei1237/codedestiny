@@ -19019,6 +19019,29 @@ function renderZiwei(p, natal, targetId) {
     return String(raw || '').trim();
   }
 
+  // 2026-12-17 자미 단독 상품(질문 AI·궁합)은 생시 필수. 문장은 lib/ziwei/birth-time-requirement.mjs와 같다(시험이 맞춰 본다).
+  var _ZW_BIRTH_TIME_STATEMENT = '자미두수는 태어난 시간이 정확해야 하며, 시간이 다르면 명반 자체가 모두 달라집니다.';
+  var _ZW_BIRTH_TIME_BLOCK_DETAIL = '태어난 시간을 모르면 명궁과 12궁, 10년마다 바뀌는 대한을 정할 수 없어 이 상담은 진행할 수 없어요. 시간을 확인한 뒤 다시 찾아 주세요.';
+  function _zwBirthTimeUnknownNow() {
+    var birth = window._ziweiBirth || {};
+    var profile = _zwGetPromptProfile();
+    var profileBirth = (profile && profile.birth) ? profile.birth : {};
+    return birth.unknownHour === true || profileBirth.unknownHour === true;
+  }
+  function _zwBirthTimeNoticeHtml(blocked) {
+    var html = '<div class="zw-birth-time-notice" role="' + (blocked ? 'alert' : 'note') + '" ' + (blocked ? 'data-ziwei-birth-time-required' : 'data-ziwei-birth-time-statement') + '="" style="margin:10px 0;padding:11px 13px;border:1px solid rgba(245,217,145,0.45);border-radius:10px;background:rgba(245,217,145,0.10);color:#efe8ff;font-size:0.82rem;line-height:1.6;word-break:keep-all;text-align:left;">'
+      + '<strong style="color:#fff4d6;">' + _ZW_BIRTH_TIME_STATEMENT + '</strong>';
+    if (blocked) {
+      html += '<div style="margin-top:6px;color:#d8cdee;">' + _ZW_BIRTH_TIME_BLOCK_DETAIL + '</div>'
+        + '<div style="margin-top:6px;color:#d8cdee;">태어난 시간 없이도 볼 수 있는 상담</div>'
+        + '<ul style="margin:4px 0 0;padding-left:18px;">'
+        + '<li><a href="/life-book-ai/" style="color:#f5d991;font-weight:700;">인생의 책 (사주)</a> · 태어난 시간 없이도 연·월·일 세 기둥으로 풀어요</li>'
+        + '<li><a href="/astrology-ai/" style="color:#f5d991;font-weight:700;">점성술 전문가 상담</a> · 시간 없이도 태양과 행성의 별자리로 풀어요</li>'
+        + '</ul>';
+    }
+    return html + '</div>';
+  }
+
   function _zwBuildPromptChartResult(pd) {
     var birth = window._ziweiBirth || {};
     var profile = _zwGetPromptProfile();
@@ -19163,6 +19186,7 @@ function renderZiwei(p, natal, targetId) {
       + (window.CodeDestinyConsultationUI ? window.CodeDestinyConsultationUI.entry('ziwei', 'zwConsultationForm') : '')
       + '<details class="fc-form" id="zwConsultationForm"><summary>상담 내용과 질문 입력</summary><div class="fc-form__body">'
       + (window.CodeDestinyConsultationUI ? window.CodeDestinyConsultationUI.formIntro('ziwei', 'zwDeepAiPromptQuestion') : '')
+      + '  <div data-zw-birth-time-slot=""></div>'
       + '  <label for="zwDeepAiPromptDomain">상담 주제</label>'
       + '  <select id="zwDeepAiPromptDomain">' + zwConsultTopics.map(function(topic) { return '<option value="' + topic[0] + '">' + topic[1] + '</option>'; }).join('') + '</select>'
       + '  <button class="fc-domain-example" id="zwDeepAiPromptExample" type="button" aria-controls="zwDeepAiPromptQuestion"></button>'
@@ -19202,6 +19226,9 @@ function renderZiwei(p, natal, targetId) {
     }
 
     var chartResult = _zwBuildPromptChartResult(pd);
+    var zwBirthTimeBlocked = !!(chartResult && chartResult.user && chartResult.user.unknownHour === true);
+    var zwBirthTimeSlot = panel.querySelector('[data-zw-birth-time-slot]');
+    if (zwBirthTimeSlot) zwBirthTimeSlot.innerHTML = _zwBirthTimeNoticeHtml(zwBirthTimeBlocked);
     var questionEl = panel.querySelector('#zwDeepAiPromptQuestion');
     var domainEl = panel.querySelector('#zwDeepAiPromptDomain');
     var exampleEl = panel.querySelector('#zwDeepAiPromptExample');
@@ -19296,6 +19323,13 @@ function renderZiwei(p, natal, targetId) {
         zwRequestEpoch
       ]);
       var zwReuse = zwEvidenceStore.get(zwRequestId);
+      // 생시 미상은 새 결제 전에만 막는다. 이미 확인된 결제(재시도·결제 복귀)는 그대로 잇는다.
+      if (zwBirthTimeBlocked && !zwReuse && !paidEvidence && !paidPayload) {
+        setStatus(_ZW_BIRTH_TIME_STATEMENT + ' 태어난 시간을 넣은 프로필로 다시 열어 주세요.', 'error');
+        return;
+      }
+      // 결과 첫머리 생시 안내는 이번에 새로 시작한 상담에만 단다. 이어받는 옛 결제의 글머리는 그대로 둔다.
+      var zwBirthTimeHead = !zwReuse && !paidEvidence && !paidPayload;
 
       setLoading(true);
       setStatus(zwReuse
@@ -19373,7 +19407,7 @@ function renderZiwei(p, natal, targetId) {
         var bonusPrompt = String(payload.generatedPrompt || payload.prompt || '').trim();
         if (result.ok && payload.ok === true && (resultText || bonusPrompt)) {
           if (resultText && answerEl) {
-            answerEl.innerHTML = (window._cdRenderConsultAnswerHtml
+            answerEl.innerHTML = (zwBirthTimeHead ? _zwBirthTimeNoticeHtml(false) : '') + (window._cdRenderConsultAnswerHtml
               ? window._cdRenderConsultAnswerHtml(resultText)
               : '<p style="color:#ede9fe;white-space:pre-wrap;">' + resultText.replace(/[<>&]/g, '') + '</p>');
             answerEl.style.display = 'block';
@@ -20159,6 +20193,12 @@ function renderZiwei(p, natal, targetId) {
     };
 
     window._runZwCompatibility = function() {
+      // 2026-12-17 자미 단독 상품은 생시 필수. 결제 안내 전에 본인 시간을 확인한다(결제 복귀는 코어를 바로 부른다).
+      if (_zwBirthTimeUnknownNow()) {
+        var zwBlockedOut = document.getElementById('zwCompatResult');
+        if (zwBlockedOut) zwBlockedOut.innerHTML = _zwBirthTimeNoticeHtml(true);
+        return;
+      }
       if (typeof window._cdCoinGatePerUse === 'function') {
         var zwArchiveRequestId = _seNewCompatArchiveRequestId('compat-ziwei-compatibility');
         var zwArchiveProfileId = _sajuPromptResolveProfileId();
@@ -21399,6 +21439,7 @@ function renderZiwei(p, natal, targetId) {
               +'<button type="button" onclick="window._runZwCompatibility()" class="zw-cosmic-btn">궁합 보기</button>'
             +'</div>'
             +'<div id="zwCompatTimeCorrectionInfo" class="fr-report-note">도시 선택 시 진태양시 보정(경도·DST)을 자동 반영합니다.</div>'
+            +_zwBirthTimeNoticeHtml(false)
           +'</div>'
           +'<div id="zwCompatResult" class="fr-compat-output" aria-live="polite">'
             +'아직 상대 정보가 입력되지 않았습니다. 입력 후 <b>궁합 보기</b> 버튼을 눌러 주세요.<br>'

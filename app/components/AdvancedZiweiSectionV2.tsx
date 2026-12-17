@@ -17,6 +17,7 @@ import { MUSUNG_TODAY_SAY } from '../_lib/ziwei-musung-say';
 import { buildQuestionReading } from "../_lib/ziwei-consultation-narrative";
 // 심화 자미두수 PDF (ZIWEI_DEEP_PDF) — 회당 결제 LLM 15챕터 PDF 리포트 패널
 import ZiweiDeepPdfPanel, { type ZiweiDeepBirthInput } from "./ziwei/ZiweiDeepPdfPanel";
+import { ZiweiBirthTimeStatement } from "./ziwei/ZiweiBirthTimeNotice";
 import ZiweiPalaceGrid from "./ziwei/ZiweiPalaceGrid";
 import {
   calculateZiweiChart,
@@ -932,6 +933,7 @@ export default function AdvancedZiweiSectionV2({
                 {copy.leapMonthCheckboxLabel}
               </label>
             </div>
+            {locale === "ko" && <ZiweiBirthTimeStatement className="mt-3" />}
 
             <p className="mt-3 text-xs leading-6 text-amber-100/85">
               {copy.formDisclaimer}
