@@ -23,6 +23,8 @@ import { usePaidDeliveryScope } from "@/app/hooks/usePaidDeliveryScope";
 import { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./ziwei-consultation.module.css";
 import {ZiweiDeepChapters} from "./ZiweiDeepChapters";
+import { ZiweiBirthTimeRequired, ZiweiBirthTimeStatement } from "./ZiweiBirthTimeNotice";
+import { ZIWEI_BIRTH_TIME_REQUIRED_MESSAGE, hasZiweiBirthTimeNotice } from "@/lib/ziwei/birth-time-requirement.mjs";
 import { getPremiumZiweiCopy } from "./_lib/advanced-ziwei-copy";
 import { Download, History, Loader2, Sparkles } from "lucide-react";
 import ExpertCharacterStage from "@/app/components/expert-consulting/ExpertCharacterStage";
@@ -59,7 +61,7 @@ export interface ZiweiDeepBirthInput {
 }
 
 interface ReportChapter { id: string; title: string; body: string; chars: number; ok?: boolean }
-interface DeepReport { label: string; chapters: ReportChapter[]; totalChars: number; generatedAt: string; restored?: boolean; complete?: boolean }
+interface DeepReport { label: string; chapters: ReportChapter[]; totalChars: number; generatedAt: string; restored?: boolean; complete?: boolean; birthTimeNotice?: boolean }
 interface BatchResult { startIndex: number; nextIndex: number; totalChapters: number; done: boolean; chapters: ReportChapter[] }
 interface ReportMeta { label: string; generatedAt: string; minTotalChars: number; chapterCount: number }
 interface StoredReportSummary { id: string; name: string; topic: string; question: string; status: string; createdAt: string }
@@ -159,6 +161,7 @@ type ApiResult = {
   reportMeta?: ReportMeta;
   // 저장본 재열람/멱등 재요청 응답(서버의 publicStoredReport).
   restored?: boolean;
+  birthTimeNotice?: string;
   reportId?: string;
   chapters?: ReportChapter[];
   nextIndex?: number;
@@ -280,7 +283,7 @@ export default function ZiweiDeepPdfPanel({ birth, disabled = false }: Props) {
         if (!data.ok) throw new Error(mapError(data, status));
         failures = 0;
         if (data.chapters?.length) {
-          applyReport(data.chapters, data.reportMeta || null, data.restored, data.done === true && data.saved === true);
+          applyReport(data.chapters, data.reportMeta || null, data.restored, data.done === true && data.saved === true, data.birthTimeNotice);
           setGenProgress({ done: data.chapters.filter(ch => ch.ok !== false).length, total: data.totalChapters || TOTAL_CHAPTERS });
         }
         if (data.done === true && data.saved === true) { pendingGenerationRef.current = null; return true; }
@@ -292,7 +295,7 @@ export default function ZiweiDeepPdfPanel({ birth, disabled = false }: Props) {
     } finally { stop(); }
   }
 
-  function applyReport(chapters: ReportChapter[], meta: ReportMeta | null, restored = false, complete = true) {
+  function applyReport(chapters: ReportChapter[], meta: ReportMeta | null, restored = false, complete = true, birthTimeNotice?: string) {
     setReport({
       label: meta?.label || copy.reasonText,
       generatedAt: meta?.generatedAt || new Date().toISOString(),
@@ -300,6 +303,7 @@ export default function ZiweiDeepPdfPanel({ birth, disabled = false }: Props) {
       chapters,
       restored,
       complete,
+      birthTimeNotice: hasZiweiBirthTimeNotice(birthTimeNotice),
     });
     setPhase("ready");
   }
@@ -341,7 +345,7 @@ export default function ZiweiDeepPdfPanel({ birth, disabled = false }: Props) {
       const data = (await response.json().catch(() => ({}))) as ApiResult;
       if (!isCurrent()) return;
       if (!response.ok || !data.ok) throw new Error(mapError(data, response.status));
-      if (data.chapters?.length) applyReport(data.chapters, data.reportMeta || null, true, data.done === true);
+      if (data.chapters?.length) applyReport(data.chapters, data.reportMeta || null, true, data.done === true, data.birthTimeNotice);
       if (!data.done) await generate(data.idempotencyKey || idempotencyRef.current || createIdempotencyKey(), {}, { resumeReportId: reportId });
     } catch (caught) {
       if (!isCurrent()) return;
@@ -417,6 +421,8 @@ export default function ZiweiDeepPdfPanel({ birth, disabled = false }: Props) {
     }
     const validationMessage = validate();
     if (validationMessage) { setError(validationMessage); return; }
+    // 2026-12-17 자미 단독 상품은 생시 필수. 새 결제 전에만 막는다(위의 이어받기와 결제 복귀는 통과).
+    if (birth.birthTimeUnknown) { setError(ZIWEI_BIRTH_TIME_REQUIRED_MESSAGE); return; }
     busyRef.current = true;
     const idempotencyKey = idempotencyRef.current || createIdempotencyKey();
     idempotencyRef.current = idempotencyKey;
@@ -523,11 +529,17 @@ export default function ZiweiDeepPdfPanel({ birth, disabled = false }: Props) {
               className="w-full resize-none rounded-2xl border border-white/12 bg-black/25 px-4 py-3 text-sm leading-7 text-slate-100 placeholder:text-slate-400/70 focus:border-amber-200/50 focus:outline-none"
             />
 
+            {birth.birthTimeUnknown && !pendingGenerationRef.current
+              ? <ZiweiBirthTimeRequired />
+              : locale === "ko" ? <ZiweiBirthTimeStatement /> : null}
+
+            {/* 생시 미상의 새 주문은 구매 단계를 보이지 않는다. 이미 시작한 생성의 복귀와 지난 보고서 열람은 그대로다. */}
+            {!(birth.birthTimeUnknown && !pendingGenerationRef.current) && (<>
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={() => void handleGenerate()}
-                disabled={busy || disabled}
+                disabled={busy || disabled || (birth.birthTimeUnknown && !pendingGenerationRef.current)}
                 className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-amber-200 via-amber-100 to-sky-200 px-5 py-3 text-sm font-black text-slate-950 shadow-[0_14px_30px_-10px_rgba(250,204,21,.5)] transition disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
@@ -536,6 +548,7 @@ export default function ZiweiDeepPdfPanel({ birth, disabled = false }: Props) {
               <PriceBadge featureKey={FEATURE_KEY} prefix={copy.priceBadgePrefix} />
             </div>
             <p className="text-xs text-slate-300/70">{copy.footnote}</p>
+            </>)}
 
             <div className="border-t border-white/10 pt-3">
               <button
@@ -605,6 +618,7 @@ export default function ZiweiDeepPdfPanel({ birth, disabled = false }: Props) {
 
         {report && (
           <div className="mt-5">
+            {report.birthTimeNotice && locale === "ko" && <ZiweiBirthTimeStatement className="mb-3" />}
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200/25 bg-amber-200/10 px-4 py-3">
               <div>
                 <p className="text-xs font-semibold text-amber-100/80">

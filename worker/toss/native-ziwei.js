@@ -7,7 +7,7 @@ import {assertNativeIntent} from './native-consultation.js';
 import {bindNativeTossRequest} from './native-context.js';
 import {nativeFailureResponse} from './native-failure.js';
 import {nativeIntentId,nativeOwnerFilter,prepareNativeConsultation,verifiedIntent} from './native-tea.js';
-import {nativeZiweiContract,prepareNativeZiweiCalculation,nativeZiweiStoredState,handleZiweiAiRoutes} from '../routes/ziwei-ai.js';
+import {nativeZiweiContract,prepareNativeZiweiCalculation,nativeZiweiStoredState,handleZiweiAiRoutes,nativeZiweiBirthTimeBlocked} from '../routes/ziwei-ai.js';
 
 const ownerFilter=auth=>nativeOwnerFilter(auth,'ziwei');
 export async function prepareNativeZiwei(env,auth,input,orderId){
@@ -15,6 +15,11 @@ export async function prepareNativeZiwei(env,auth,input,orderId){
   try{contract=nativeZiweiContract(input);}
   catch(error){if(error?.status)throw new TossError(error.code||'INVALID_INPUT',error.status);throw error;}
   const frozen={...input,idempotencyKey:contract.requestId};
+  // 2026-12-17 자미 단독 상품은 생시 필수. 결제한 주문을 되찾는 요청(orderId)과 이미 시작한 요청은 통과한다.
+  if(!orderId&&await nativeZiweiBirthTimeBlocked(env,auth,frozen)){
+    const id=await nativeIntentId(auth,contract,'ziwei');
+    if(!await TossNativeConsultation.findOne({_id:id,...ownerFilter(auth)}).lean())throw new TossError('BIRTH_TIME_REQUIRED',422);
+  }
   const intent=await prepareNativeConsultation(env,auth,frozen,orderId,contract,'ziwei');
   try{await prepareNativeZiweiCalculation(env,auth,frozen);}
   catch(error){if(error?.status&&error?.code)throw new TossError(error.code,error.status);throw error;}

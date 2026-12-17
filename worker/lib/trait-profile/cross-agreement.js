@@ -97,7 +97,10 @@ const fill = (line, a, b) => line.replace('{A}와', josa(a, ['과', '와'])).rep
  * @returns {null|object} facts 의 key 는 "체계:원래 key" 이고 system 을 함께 갖는다. agreed: [{axis, label, line, score, lineages, support:string[]}]
  */
 export function buildCrossTraitProfileV2(profiles = []) {
-  const list = (Array.isArray(profiles) ? profiles : []).filter((profile) => profile?.headline && TRAIT_LINEAGE[profile.system]).filter((profile, i, all) => all.findIndex((row) => row.system === profile.system) === i);
+  // 🔴 생시를 모르는 자미 명반은 교차 일치에 넣지 않는다(2026-12-17). 시간이 다르면 명반 자체가 달라진다.
+  // 묶음은 시작할 때 저장되므로 이미 시작한 상담의 글은 바뀌지 않는다.
+  const list = (Array.isArray(profiles) ? profiles : []).filter((profile) => profile?.headline && TRAIT_LINEAGE[profile.system])
+    .filter((profile) => !(profile.system === 'ziwei' && profile.timeUnknown === true)).filter((profile, i, all) => all.findIndex((row) => row.system === profile.system) === i);
   if (!list.length) return null;
   const facts = list.flatMap((profile, order) => profile.facts.map((fact) => ({ ...fact, key: `${profile.system}:${fact.key}`, system: profile.system, lineage: TRAIT_LINEAGE[profile.system], order, agrees: factAgreementAxes(profile.system, fact) })))
     .sort((a, b) => b.weight - a.weight || a.order - b.order);

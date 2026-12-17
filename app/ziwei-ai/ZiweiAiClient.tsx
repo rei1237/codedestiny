@@ -5,6 +5,8 @@ import {tossExpertResultHref} from "@/lib/fortune/toss-expert-result.mjs";
 import dynamic from 'next/dynamic';
 import SavedBirthProfilePicker from "@/app/components/SavedBirthProfilePicker";
 import BirthTimeInput from "@/app/components/BirthTimeInput";
+import { ZiweiBirthTimeRequired, ZiweiBirthTimeStatement } from "@/app/components/ziwei/ZiweiBirthTimeNotice";
+import { ZIWEI_BIRTH_TIME_REQUIRED_MESSAGE, hasZiweiBirthTimeNotice } from "@/lib/ziwei/birth-time-requirement.mjs";
 
 
 import introductionArt from "@/lib/marketing/service-introduction-art.json";
@@ -275,6 +277,7 @@ type Consultation = {
   };
   ziweiChart?: ZiweiChart;
   analysisBasis?: AnalysisBasis | null;
+  birthTimeNotice?: string;
   messages?: ConsultationMessage[];
   // 액땜 카드: 상담 시작 때 저장한 computeRemedyCases 결과(옛 상담에는 없다).
   remedyCases?: unknown;
@@ -347,7 +350,8 @@ const ERROR_TEXT: Record<string, string> = {
   PAYMENT_VERIFY_FAILED: "결제 확인이 완료되지 않았습니다. 결제가 완료되었다면 잠시 후 다시 시도해 주세요.",
   PAYMENT_CANCELLED: "결제가 취소되었습니다. 필요할 때 다시 진행할 수 있습니다.",
   INVALID_INPUT: "자미두수 상담에 필요한 정보가 부족해요. 생년월일, 성별, 출생시간 정보를 다시 확인해 주세요.",
-  BIRTH_TIME_MISSING: "자미두수는 출생시간이 중요해요. 출생시간을 입력하거나 ‘출생시간 모름’을 선택해 주세요.",
+  BIRTH_TIME_MISSING: "자미두수는 출생시간이 중요해요. 출생시간을 입력해 주세요.",
+  BIRTH_TIME_REQUIRED: ZIWEI_BIRTH_TIME_REQUIRED_MESSAGE,
   CUSTOM_QUESTION_REQUIRED: "별궁에 묻고 싶은 질문을 조금 더 구체적으로 적어 주세요.",
   CALCULATION_FAILED: "자미두수 명반 계산 중 문제가 발생했습니다. 입력값을 확인한 뒤 다시 시도해 주세요.",
   SERVER_ERROR: "자미두수 상담을 준비하는 중 문제가 발생했어요. 결제나 이용권은 차감되지 않았습니다.",
@@ -684,7 +688,9 @@ function buildConsultationPayload(form: FormState, requestId: string) {
 
 function validateForm(form: FormState) {
   if (!form.birthDate || !form.gender || !form.calendarType) return ERROR_TEXT.INVALID_INPUT;
-  if (!form.birthTimeUnknown && !form.birthTime) return ERROR_TEXT.BIRTH_TIME_MISSING;
+  // 2026-12-17 자미 단독 상품은 생시 필수. 새 결제 전에만 막고, 결제 뒤 이어받기(usePaidResume)는 이 검사를 타지 않는다.
+  if (form.birthTimeUnknown) return ERROR_TEXT.BIRTH_TIME_REQUIRED;
+  if (!form.birthTime) return ERROR_TEXT.BIRTH_TIME_MISSING;
   if (form.focusArea === "custom" && form.question.trim().length < 2) return ERROR_TEXT.CUSTOM_QUESTION_REQUIRED;
   return "";
 }
@@ -1442,6 +1448,9 @@ export default function ZiweiAiPage({paymentSurface="web",ProfilePicker,TossPric
               </label>
             )}
           </div>
+          {form.birthTimeUnknown && !(consultation?.id && consultation.status !== "completed")
+            ? <ZiweiBirthTimeRequired onUnknownCleared={busy ? undefined : () => update("birthTimeUnknown", false)} />
+            : <ZiweiBirthTimeStatement />}
 
           <label>
             <span>{tossJapanese?.topic || '상담 주제'}</span>
@@ -1465,7 +1474,7 @@ export default function ZiweiAiPage({paymentSurface="web",ProfilePicker,TossPric
           <div className="flex items-center justify-end">
             {paymentSurface === "toss" ? (TossPrice && <TossPrice featureKey="ziwei-ai-consultation" onPrice={price.onPrice}/>) : <PriceBadge featureKey="ziwei-ai-consultation" prefix="상담 이용 가격 " />}
           </div>
-          <button className="primaryBtn" type="submit" disabled={busy || !price.canStart || (paymentSurface === "toss" && tossRecovery !== "none")}>
+          <button className="primaryBtn" type="submit" disabled={busy || !price.canStart || (form.birthTimeUnknown && !(consultation?.id && consultation.status !== "completed")) || (paymentSurface === "toss" && tossRecovery !== "none")}>
             {busy ? <Loader2 className="spin" size={18} /> : <WalletCards size={18} />}
             {busy ? (tossJapanese?.busy || '명반의 별을 읽는 중...') : (tossJapanese?.submit || '별궁 상담 받기')}
           </button>
@@ -1556,6 +1565,7 @@ export default function ZiweiAiPage({paymentSurface="web",ProfilePicker,TossPric
                 </button>
               </div>
 
+              {hasZiweiBirthTimeNotice(consultation.birthTimeNotice) && <ZiweiBirthTimeStatement className="zwBirthTimeHead" />}
               <div ref={resultRef} className="resultDocument" data-ziwei-complete-result="ziwei-ai-complete-result-v20260630">
                 <section className="resultCover" data-ziwei-pdf-section>
                   <span>紫微斗數</span>
@@ -1785,6 +1795,7 @@ export default function ZiweiAiPage({paymentSurface="web",ProfilePicker,TossPric
         .palaceSigil span{position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:999px;background:#fff0b8;box-shadow:0 0 16px rgba(245,217,145,.82);transform:rotate(calc(var(--i,0)*30deg)) translateY(-72px)}
         .palaceSigil span:nth-child(1){--i:0}.palaceSigil span:nth-child(2){--i:1}.palaceSigil span:nth-child(3){--i:2}.palaceSigil span:nth-child(4){--i:3}.palaceSigil span:nth-child(5){--i:4}.palaceSigil span:nth-child(6){--i:5}.palaceSigil span:nth-child(7){--i:6}.palaceSigil span:nth-child(8){--i:7}.palaceSigil span:nth-child(9){--i:8}.palaceSigil span:nth-child(10){--i:9}.palaceSigil span:nth-child(11){--i:10}.palaceSigil span:nth-child(12){--i:11}
         .palaceSigil.isSpinning{animation:ziweiSpin 9s linear infinite}
+        .zwBirthTimeHead{margin:0 0 14px !important}
         .resultToolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;border:1px solid rgba(245,217,145,.24);border-radius:8px;background:linear-gradient(145deg,rgba(245,217,145,.12),rgba(143,167,255,.10));padding:12px}
         .resultToolbar span{display:block;color:#cfc7f8;font-size:12px;font-weight:820}
         .resultToolbar strong{display:block;margin-top:3px;color:#fffaf0;font-family:var(--font-display);font-size:16px;line-height:1.35}

@@ -15,6 +15,7 @@ import { cleanPaidNarrativeBody, paidNarrativeExecutionKey, paidNarrativeInsert,
 import { verifyPerUsePayment } from "./nakshatra-paid-access.js";
 import { isPaidResultRevoked } from "./paid-result-revocation.js";
 import { resolveOracleConsultationTier } from "../../lib/tarot/oracle-consultation-pricing.mjs";
+import { ZIWEI_BIRTH_TIME_REQUIRED_MESSAGE, ZIWEI_BIRTH_TIME_REQUIRED_REASON } from "../../lib/ziwei/birth-time-requirement.mjs";
 
 const RETENTION_MS = 86400000, FIRST_CHECK_MS = 300000, BACKOFF_MS = 600000, MAX_BACKOFF_MS = 21600000;
 const MAX_ERRORS = 3, MAX_PER_TICK = 20, MAX_ACTIVE_PER_USER = 20;
@@ -152,6 +153,10 @@ export async function registerPaidNarrativeIntent(env, { userId, featureKey, bod
   // Admin access is not a purchase: the intent is stored but never promoted.
   const alreadyPaid = proof.proven && proof.source !== "admin";
   if (alreadyPaid && !existing) return reply(409, { ok: false, reason: "ALREADY_PAID" });
+  // 2026-12-17 자미 질문 AI는 생시 필수. 결제 전인 새 의도만 돌려보내고, 이미 등록된 의도와 결제한 요청은 그대로 잇는다.
+  if (!existing && featureKey === "ziwei_ai_prompt_generator" && original.chartResult?.user?.unknownHour === true) {
+    return reply(422, { ok: false, reason: ZIWEI_BIRTH_TIME_REQUIRED_REASON, message: ZIWEI_BIRTH_TIME_REQUIRED_MESSAGE });
+  }
   if (!existing) {
     const active = await withMongoRetry(env, () => ServiceExecutionTransaction.countDocuments({ userId, status: "awaiting_payment",
       timeoutAt: { $gt: new Date(at) }, executionKey: { $ne: intentKey } }));

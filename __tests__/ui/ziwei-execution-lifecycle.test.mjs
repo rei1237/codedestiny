@@ -10,6 +10,7 @@ import * as answerContract from '../../worker/lib/consultation-answer-contract.j
 import * as nativeDelivery from '../../worker/lib/ggul-native-delivery.js';
 import * as preparedDelivery from '../../worker/lib/ggul-prepared-delivery.js';
 import { selectRemedyFacts, remedyFactsPinned } from '../../worker/lib/engine-rollout.js';
+import * as birthTimeRule from '../../lib/ziwei/birth-time-requirement.mjs';
 
 // Execute actual orchestration functions, never import the payment/Swiss route graph.
 const routeFile = 'worker/routes/ziwei-ai.js';
@@ -33,7 +34,7 @@ function setup({ old = false, on = false } = {}) {
   const storageError = () => Object.assign(new Error('storage unavailable'), { code: 'RESULT_STORAGE_UNAVAILABLE' });
   const update = (q, fields) => { const d = state.docs.find(d => matching(d, q)); if (!d) throw storageError(); Object.assign(d, clone(fields)); return clone(d); };
   const context = {
-    ...answerContract, ...nativeDelivery, ...preparedDelivery,
+    ...answerContract, ...nativeDelivery, ...preparedDelivery, ...birthTimeRule,
     structuredClone, createHash, console: { log() {}, warn() {}, error() {} },
     Date: class extends Date { constructor(...args) { super(...(args.length ? args : [epoch])); } static now() { return epoch; } getFullYear() { return state.year; } },
     readJson: async request => clone(request.body), clean: x => String(x || ''),
@@ -112,7 +113,7 @@ function setup({ old = false, on = false } = {}) {
   vm.runInContext(preparationAst.statements.filter(n => !ts.isImportDeclaration(n)).map(n => n.getText(preparationAst).replace(/^export /, '')).join('\n'), context);
   // Exercise the actual route selector with trusted server environment only.
   vm.runInContext('const preparedChartYears = new WeakMap();', context);
-  for (const name of ['preparedZiweiChart', 'preparationFailed', 'handleEnsureAccess', 'handleBasis']) vm.runInContext(functionText(source, name), context);
+  for (const name of ['preparedZiweiChart', 'preparationFailed', 'unknownBirthTimeBlocked', 'birthTimeRequired', 'handleEnsureAccess', 'handleBasis']) vm.runInContext(functionText(source, name), context);
   vm.runInContext(functionText(old ? baseline : source, 'handleStart'), context);
   state.start = (body = requestBody) => context.handleStart({ body }, { ZIWEI_CALENDAR_AUTHORITY_V2: String(state.on), CONSULTATION_ANSWER_VOICE_V1: String(Boolean(state.voice)) });
   state.prepare = (body = requestBody) => context.handleEnsureAccess({ body }, { ZIWEI_CALENDAR_AUTHORITY_V2: String(state.on) });
@@ -311,4 +312,18 @@ test('Toss origin and the selected answer contract are both retained in the firs
   assert.equal(s.created[0].llmMeta.answerVoice, 'answer-voice-v5');
   assert.equal(s.generatedVoice, 'answer-voice-v5');
   assert.equal(s.usage, 0);
+});
+
+test('2026-12-17 unknown birth time is refused before payment for a new key only; a started record still reopens', async () => {
+  const unknown = { ...requestBody, birthInfo: { ...birth, birthTime: '', birthTimeUnknown: true } };
+  const s = setup();
+  const refused = await s.prepare(unknown);
+  assert.equal(refused.status, 422); assert.equal(refused.body.reason, 'BIRTH_TIME_REQUIRED');
+  assert.match(refused.body.message, /시간이 다르면 명반 자체가 모두 달라집니다/);
+  assert.equal(s.preparations.size, 0); assert.equal(s.payments, 0); assert.equal(s.docs.length, 0);
+  s.docs.push({ userId: s.userId, idempotencyKey: unknown.idempotencyKey, inputHash: JSON.stringify(unknown.birthInfo), serviceType: 'ziwei-ai', status: 'completed', llmMeta: {} });
+  const reopened = await s.prepare(unknown);
+  assert.equal(reopened.status, 200); assert.equal(reopened.body.consultation.status, 'completed');
+  const degraded = setup(); degraded.fault = 'read';
+  assert.equal((await degraded.prepare(unknown)).status, 503);
 });
