@@ -6,6 +6,7 @@ import { parseNamingResultCards } from "./naming-result-cards.js";
 import { countPaidReportBodyChars, hasRepeatedReportPassage } from "./paid-report-quality.js";
 import { runWithAiLocale } from "./ai-locale-context.js";
 import { analyzeSoundFlow } from "./naming-sound-elements.js";
+import { namingTraitLines, withNamingTraits } from "./naming-trait-lines.js";
 
 export const NAMING_CHAPTERS = ["작명가의 총평", "사주 풀이와 용신 검증", "이 아이의 작명 원칙", "이름 후보 상세", "세 이름을 나란히 놓고", "최종 추천", "피해야 할 이름", "이름을 올리기 전에"];
 export function namingChaptersText(chapters = {}) {
@@ -74,8 +75,9 @@ export async function generateNamingWave(env, snapshot, checkpoint) {
   let queue = Promise.resolve();
   const results = await Promise.allSettled(wave.map(async chapter => {
     let ai;
+    const traits = namingTraitLines(snapshot.traitReading, chapter.id);
     try {
-      ai = await call(`${snapshot.generatedPrompt}\n\n[이번 호출 범위]\n${chapter.id}장 '${chapter.title}' 하나만 작성하세요. 다른 장이나 이름 카드 블록은 쓰지 마세요. 전체 8장의 기존 목표보다 아래의 장별 최소량이 우선합니다.\n확정된 후보와 추천: ${JSON.stringify(state.candidates)}\n명식/용신과 후보를 수정하지 마세요. 후보별 한자 획수·수리는 제공된 확정 계산이 없으므로 산출하거나 숫자로 단정하지 말고 확인 조건을 설명하세요.\n계산 근거 → 생활에서의 사용 패턴과 구체적 사례 → 반대 조건/주의점 → 현실적인 선택과 행동을 배분하세요. 앞선 다른 장의 설명을 반복하지 마세요.\n본문만 공백·마크다운·제목 제외 최소 2,500자, 목표 3,200~3,700자. 소제목과 짧은 문단으로 작성하세요.\n${drafts[chapter.id] ? `\n[저장된 초안 보완]\n${drafts[chapter.id]}\n위 초안의 근거와 방향을 보존하고 부족한 해석·반대 조건·행동 조언만 보완한 이 장 전체 본문을 다시 쓰세요. 같은 문장 반복이나 새 계산값으로 분량을 채우지 마세요.` : ""}\nJSON만 출력: {"title":"현재 출력 언어로 장 제목", "body":"본문", "evidenceHash":"${snapshot.evidenceHash}"}. 계산 근거 해시를 그대로 돌려주세요.`, String(chapter.id), 9500);
+      ai = await call(`${snapshot.generatedPrompt}\n\n[이번 호출 범위]\n${chapter.id}장 '${chapter.title}' 하나만 작성하세요. 다른 장이나 이름 카드 블록은 쓰지 마세요. 전체 8장의 기존 목표보다 아래의 장별 최소량이 우선합니다.\n확정된 후보와 추천: ${JSON.stringify(state.candidates)}\n명식/용신과 후보를 수정하지 마세요.${traits.length ? `\n${traits.join("\n")}\n` : " "}후보별 한자 획수·수리는 제공된 확정 계산이 없으므로 산출하거나 숫자로 단정하지 말고 확인 조건을 설명하세요.\n계산 근거 → 생활에서의 사용 패턴과 구체적 사례 → 반대 조건/주의점 → 현실적인 선택과 행동을 배분하세요. 앞선 다른 장의 설명을 반복하지 마세요.\n본문만 공백·마크다운·제목 제외 최소 2,500자, 목표 3,200~3,700자. 소제목과 짧은 문단으로 작성하세요.\n${drafts[chapter.id] ? `\n[저장된 초안 보완]\n${drafts[chapter.id]}\n위 초안의 근거와 방향을 보존하고 부족한 해석·반대 조건·행동 조언만 보완한 이 장 전체 본문을 다시 쓰세요. 같은 문장 반복이나 새 계산값으로 분량을 채우지 마세요.` : ""}\nJSON만 출력: {"title":"현재 출력 언어로 장 제목", "body":"본문", "evidenceHash":"${snapshot.evidenceHash}"}. 계산 근거 해시를 그대로 돌려주세요.`, String(chapter.id), 9500);
     } catch { return; }
     const value = usable(ai) ? parseJson(ai.text) : null;
     const save = async () => {
@@ -91,7 +93,7 @@ export async function generateNamingWave(env, snapshot, checkpoint) {
         return;
       }
       if (chapterChars(state.chapters[chapter.id]) >= countPaidReportBodyChars(value.body)) return;
-      state = { ...state, chapters: { ...state.chapters, [chapter.id]: { id: chapter.id, title: String(value.title || chapter.title).replace(/[\r\n#]/g, " ").slice(0, 120), body: value.body } } };
+      state = { ...state, chapters: { ...state.chapters, [chapter.id]: { id: chapter.id, title: String(value.title || chapter.title).replace(/[\r\n#]/g, " ").slice(0, 120), body: withNamingTraits(snapshot.traitReading, chapter.id, value.body, others) } } };
       await persist();
     };
     queue = queue.then(save, save);

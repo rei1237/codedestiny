@@ -4,6 +4,9 @@ import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {createRequire} from 'node:module';
 import path from 'node:path';
+import {createHash} from 'node:crypto';
+import {startNamingReading} from '../../worker/lib/naming-traits.js';
+import {appendAnswerVoice} from '../../worker/lib/consultation-answer-contract.js';
 const require=createRequire(import.meta.url),Module=require('node:module');
 const bundle=await build({stdin:{contents:`
  export * from './worker/naming-engine/service';
@@ -215,4 +218,51 @@ test('프롬프트는 소리오행 생극 방향과 삼재·성씨 오행 규칙
   assert.match(prompt,/초성·중성·종성과는 관계없습니다/);
   assert.match(prompt,/성씨 한자에 오행을 붙이지 마세요/);
   assert.equal(E.relationPhrase('wood','metal'),'상극 금극목');assert.equal(E.relationPhrase('metal','earth'),'상생 토생금');
+});
+
+// 2026-12-17 2-3b: 성향 묶음을 저장한 새 작명첩만 새 지시문과 보강을 쓴다.
+const traitLines={...lines,yearPillar:'丙午',monthPillar:'辛卯',dayPillar:'甲子',hourPillar:'己巳'};
+const traitEnv={TRAIT_PROFILE_V2:'naming-prompt',SAJU_AUTHORITY:'on'};
+async function runWave(engine,generatedPrompt,traitReading){
+  const snapshot={engine,sajuSnapshot:lines,generatedPrompt,evidenceHash:'h1',locale:'ko',delivery:E.initialDeliveryV2(engine),...(traitReading?{traitReading}:{})},prompts=[];
+  for(let n=0;n<9;n++){
+    const wave=await E.generateNamingWaveV2(snapshot,async()=>{},{partsPerRequest:1,chapterTitles:['가','나','다','라','마','바','사','아'],call:async(prompt,part)=>{
+      prompts.push(prompt);
+      return {ok:true,provider:'gemini',text:JSON.stringify(part==='narration'?{names:[{rank:1,meaning:'이 이름은 맑고 단정한 뜻을 품고 있어 부르기 좋습니다.'}]}:{title:'t',body:`${part}장의 서술입니다. ${part}번째로 차분하게 풀어 드립니다.`})};
+    }});
+    snapshot.delivery=wave.state;
+  }
+  return {prompts,chapters:snapshot.delivery.chapters};
+}
+test('성향 묶음이 없는 작명첩의 지시문과 본문은 글자 그대로다',async()=>{
+  const unknown=E.engineView(E.runNamingEngine({surname:{hangul:'김',hanja:['金']},gender:'M',nameLength:2},{tier:'paid',saju:{...needs,timeUnknown:true,jongConditional:true}}));
+  const approved={status:'conditional',gyeokguk:'정관격',strength:'신약',yongshinLabel:'후보 금·토',gisinLabel:'평가하지 않음',promptRules:['규칙 하나','규칙 둘']};
+  const old={yearPillar:'경오',monthPillar:'신사',dayPillar:'갑진',hourPillar:'미상',dayMaster:'갑',monthCommand:'사',fiveElementBalance:'목 2',strengthAnalysis:'신약'};
+  const all=[];
+  for(const engine of [unknown,{...unknown,saju:{...unknown.saju,approved}}]){
+    const {prompts,chapters}=await runWave(engine,E.buildNamingV2Prompt(engine,old,prefs));
+    all.push(...prompts);assert.match(chapters[1].body,/^1장의 서술/);
+  }
+  assert.equal(createHash('sha256').update(all.join('\u0000')).digest('hex'),'46692b0de932e6d61309f079f940ff26d8236331f56d68f71c4f77e119422032');
+});
+test('새 작명첩은 아이의 타고난 결부터 말하고, 빠진 성향은 검사 뒤에 채운다',async()=>{
+  const start=(birthDate,nowMs=Date.UTC(2026,11,17))=>startNamingReading(traitEnv,{birthDate,birthTimeUnknown:false},traitLines,{nowMs});
+  assert.equal(startNamingReading({},{birthDate:'2026-03-14'},traitLines),null);
+  assert.equal(startNamingReading(traitEnv,{birthDate:'2026-03-14'},traitLines,{locale:'en'}),null);
+  assert.equal(startNamingReading(traitEnv,{birthDate:'2026-03-14'},{dayPillar:'계산 실패'}),null,'명식을 못 읽어도 작명은 예전 방식으로 나간다');
+  const child=start('2026-03-14'),grown=start('1995-03-14');
+  assert.equal(child.owner,'child');assert.equal(grown.owner,'grown');
+  const prompt=appendAnswerVoice(E.buildNamingV2Prompt({...view,saju:{...view.saju,timeUnknown:true}},traitLines,prefs,child),child.answerVoice,{service:'naming-prompt',domains:['saju']});
+  assert.ok(prompt.includes('answer-voice-v6'));
+  for(const old of ['밝히세요','이름이 운명을 정한다고','판정 보류이며'])assert.ok(!prompt.includes(old),old);
+  const told=await runWave(view,prompt,child);
+  assert.match(told.prompts[0],/대표 성향: 한창 가지를 뻗는 봄 나무/);
+  assert.match(told.prompts[1],/성향의 주인은 이름을 받을 아이이고/);assert.ok(!told.prompts[1].split('[이번 호출 범위]')[1].includes('상담자'));
+  assert.ok(told.prompts[3].includes('첫 장에서 이미 말한 이 아이의 성향')&&!told.prompts[3].includes('[타고난 성향 근거]'));
+  assert.match(told.chapters[1].body,/^이 아이는 이런 결을 타고났습니다\. 자라면서/);
+  assert.match(told.chapters[1].body,/1장의 서술입니다/);assert.match(told.chapters[2].body,/^이 아이에게는 이런 결도/);
+  for(const id of [3,4,7,8])assert.match(told.chapters[id].body,new RegExp(`^${id}장의 서술`));
+  const adult=await runWave(view,prompt,grown);
+  assert.match(adult.prompts[1],/새 이름을 받을 어른/);assert.match(adult.chapters[1].body,/^먼저 어떤 분인지부터 말씀드리겠습니다/);
+  assert.equal(new Set([1,2,5,6].map((id)=>adult.chapters[id].body.split('\n\n')[0])).size,4);
 });
