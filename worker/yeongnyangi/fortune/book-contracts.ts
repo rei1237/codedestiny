@@ -110,6 +110,8 @@ export interface Signal {
   label: string;
 }
 export interface MasterAnalysis {
+  // Server only (trait-reading.ts): the trait lines pinned when the order was prepared. Never sent to a client.
+  traitReading?: import('./trait-reading').TraitReading;
   consultation?: import('./consultation').Consultation;
   readingMode?: string;
   topicId?:string;

@@ -12,6 +12,7 @@ import {buildFollowupContextInput,compactFollowupHistory,FOLLOWUP_CONTEXT_SAFE_C
 import {blockedFollowupNotice} from './question-followup-copy';
 import {compactFollowupEvidence} from './question-followup-evidence';
 import {buildRecognition} from './prompts/domain/recognition';
+import {traitReadingOf,traitRecognition} from './fortune/trait-reading';
 import {readerEvidence,readerCounsel} from './prompts/domain/reader-counsel';
 import {isChartReadingVoice,chartReadingGuide} from '../lib/consultation-chart-reading.js';
 import {personaPrompt} from './providers/chapter';
@@ -102,18 +103,20 @@ export async function questionConversation(env:any,userId:string,id:string,body:
  if(next===current)return row;
  const snapshot=row.snapshot;
  const locale=readingLocale(snapshot.locale);
+ const traits=traitReadingOf(snapshot.analysis);
  // Preserve each chapter's fact IDs, domain and time scope while collecting its permitted evidence.
  const permitted=Object.values(snapshot.analysis.contexts).flatMap((ctx:any)=>snapshot.manifest.flatMap((chapter:any)=>selectChapterFacts(ctx,chapter,snapshot.analysis.topicId,snapshot.answerVoice)));
- const {facts,focusFactIds}=prioritizeFollowupFacts([...new Map<string,Evidence>(permitted.map((fact:Evidence)=>[JSON.stringify(fact),fact] as const)).values()],topic.intent.primary);
+ const {facts,focusFactIds}=prioritizeFollowupFacts([...new Map<string,Evidence>(permitted.filter((fact:Evidence)=>!traits||fact.label!=='natalProfile').map((fact:Evidence)=>[JSON.stringify(fact),fact] as const)).values()],topic.intent.primary);
  const budget=contract.readingBudget?.followup;
  const budgetGuide=Array.isArray(budget)&&budget.length===2&&budget.every((n:unknown)=>Number.isSafeInteger(n)&&Number(n)>0)?budget:null;
- const {contract:recognitionContract,delivery:recognitionDelivery,...recognition}=buildRecognition(explanationFacts(facts) as Evidence[],Object.keys(snapshot.analysis.contexts),'followup');
- const counsel=readerCounsel(false,false);
+ const {contract:recognitionContract,delivery:recognitionDelivery,...recognition}=traits?traitRecognition(traits,'followup'):buildRecognition(explanationFacts(facts) as Evidence[],Object.keys(snapshot.analysis.contexts),'followup');
+ const counsel=readerCounsel(false,false,Boolean(traits));
  const sajuContext=snapshot.analysis.contexts.saju;
  const payload={question,topic,focusFactIds,contract:snapshot.analysis.consultation,
    ...(sajuContext?.approvedSajuProjection==='candidate-facts-v1'?{approvedSajuRules:sajuContext.approvedSajuRules}:{}),
    readerCounselVersion:counsel.version,
    recognition,
+   ...(traits?{innateTraits:{lines:traits.head,byTopic:traits.topics}}:{}),
    ...(budgetGuide?{answerTargetChars:budgetGuide,answerLengthGuide:'answer의 text+reason+action을 합친 목표 분량이다. 질문에 필요한 새 설명·구체적인 사례·판단 조건으로 채우고 앞선 답변을 반복하지 않는다. 확인·지원·정정 답변은 억지로 늘리지 않는다.'}:{}),
    originalAnswers:row.chapters.filter((_:unknown,index:number)=>index!==row.generationCheckpoint?.historyChapter).map(compactOriginalAnswer),history:compactFollowupHistory(next.exchanges.map(e=>e.reply.usedLifeHistory ? {...e,reply:{...e.reply,text:""}} : e)),evidence:readerEvidence(explanationFacts(facts) as Evidence[])};
  const originalContext=buildFollowupContextInput(payload);

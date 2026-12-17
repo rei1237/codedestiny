@@ -199,9 +199,9 @@ export async function createRequest(env, userId, id, values, options = {}) {
 
 // The buyer's tarot pick is committed once: AWAITING_DRAW -> CREATED with the drawn context.
 // A concurrent or repeated call returns the row that already holds the draw, so cards never change.
-export async function commitTarotDraw(env,userId,requestId,{context,draw}) {
+export async function commitTarotDraw(env,userId,requestId,{context,draw,traitReading=null}) {
   const row=await withMongoRetry(env,()=>YeongnyangiRequest.findOneAndUpdate({_id:requestId,userId:ownerId(userId),state:'AWAITING_DRAW','snapshot.tarotDraw':{$exists:false}},
-    {$set:{state:'CREATED','snapshot.analysis.contexts.tarot':context,'snapshot.tarotDraw':draw}}, {new:true}).lean());
+    {$set:{state:'CREATED','snapshot.analysis.contexts.tarot':context,'snapshot.tarotDraw':draw,...(traitReading?{'snapshot.analysis.traitReading':traitReading}:{})}}, {new:true}).lean());
   if(row)return row;
   const latest=await readRequest(env,userId,requestId);
   if(latest.snapshot?.tarotDraw)return latest;

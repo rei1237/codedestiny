@@ -469,11 +469,11 @@ export function correctDashaSequence(body: ChapterBody, evidence: unknown, level
 const TIMING_LABELS=new Set(['monthlyLuck','yearlyLuck','majorLuck','questionTiming','yearlyTimeline','minorLuck','vimshottariDasha','dasha','transits']);
 const REPAIRABLE_TIMING=new Set(['UNSUPPORTED_PRECISE_TIMING','CHAPTER_MONTH_PILLAR_MISMATCH','CHAPTER_UNGROUNDED_TIMING','CHAPTER_DASHA_SEQUENCE_MISMATCH','CHAPTER_YEAR_LABEL_MISMATCH','CHAPTER_YEARLY_PALACE_MISMATCH']);
 /** Keep the useful prose; unsupported timing becomes an explicit limit on both delivery paths. */
-export function correctTimingEvidence(body:ChapterBody,consultation:Consultation|undefined,evidence:unknown,locale='ko',polite=true):ChapterBody{
+export function correctTimingEvidence(body:ChapterBody,consultation:Consultation|undefined,evidence:unknown,locale='ko',polite=true,limitText=''):ChapterBody{
  if(locale!=='ko'||!consultation)return body;
  try{validatePreciseTiming(body,consultation,evidence);return body;}
  catch(error){if(!(error instanceof FortuneError)||!REPAIRABLE_TIMING.has(error.code))throw error;}
- const limit=polite?'제공된 계산 근거로는 이 시기나 사건을 특정하기 어려워요. 실제 선택은 준비 상태와 생활 조건을 함께 확인해 주세요.':'제공된 계산 근거로는 이 시기나 사건을 특정하기 어려워. 실제 선택은 준비 상태와 생활 조건을 함께 확인해 봐.';
+ const limit=limitText||(polite?'제공된 계산 근거로는 이 시기나 사건을 특정하기 어려워요. 실제 선택은 준비 상태와 생활 조건을 함께 확인해 주세요.':'제공된 계산 근거로는 이 시기나 사건을 특정하기 어려워. 실제 선택은 준비 상태와 생활 조건을 함께 확인해 봐.');
  const fix=(text:string)=>{
   let limited=false;
   return text.split(/(?<=[.!?。？！])\s+|\n/u).map(sentence=>{
