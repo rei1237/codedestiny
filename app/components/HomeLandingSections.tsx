@@ -11,6 +11,7 @@ import { tierNames } from "@/app/yeongnyangi/_lib/concern-pages";
 import { homeDrawText } from "@/lib/marketing/home-draw-copy.mjs";
 import MoonCardDraw, { type MoonDrawCard } from "./MoonCardDraw";
 import styles from "./home-landing.module.css";
+import MoonOrnament from "./MoonOrnament";
 
 // 공용 홈 `/` 웹 랜딩(2026-12-10 사용자 승인 v5). 정적 서버 컴포넌트 — 후기 두 묶음만 하이드레이션 뒤 불러온다.
 // 상품으로 나가는 세 구역(두 세계·리포트·무료)은 data-cd-cross-sell="/" 로 cross_sell_click 을 남긴다(js/core/analytics.js 위임).
@@ -29,12 +30,15 @@ const sample = (id: string) => (RESULT_SAMPLES as unknown as Sample[]).find((ite
 // 첫 화면 윗줄: 정본 문장의 앞부분("…미리 짚은 명리학자")만 쓴다.
 const RECORD_LEAD = trustRecordCopy.full.split(" 박병하")[0];
 
-// 첫 화면 제목: 문구 모듈의 한 문장을 쉼표 뒤에서 두 줄로 나눈다(글꼴이 늦게 와도 줄 수가 같다).
-const HERO_TITLE = homeDrawText("home.hero.title");
-const TITLE_BREAK = HERO_TITLE.indexOf(", ");
-if (TITLE_BREAK < 0) throw new Error(`home hero: no ", " in "${HERO_TITLE}"`);
-const TITLE_LEAD = HERO_TITLE.slice(0, TITLE_BREAK + 1);
-const TITLE_REST = HERO_TITLE.slice(TITLE_BREAK + 2);
+// 꽃정원은 정적 셸이다. 해시 선택은 기존 카탈로그에 맡기고, 앱 전용 진입은 바꾸지 않는다.
+const CONCERN_LINKS = [
+  ["오늘의 운세", "/today/", "M3 18h18M5 21h14M6 15a6 6 0 0 1 12 0M12 3v3M3 7l2 2M21 7l-2 2M1 14h2M21 14h2"],
+  ["연애·궁합", "/ggulggul/#services/love", "M12 21S2 14 2 8.5A5.5 5.5 0 0 1 12 5a5.5 5.5 0 0 1 10 3.5C22 14 12 21 12 21Z"],
+  ["재물·일", "/ggulggul/#services/work", "M3 8h18v12H3zM8 8V4h8v4M3 12l9 2 9-2M12 13v3"],
+  ["인생 흐름", "/ggulggul/#services/flow", "M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2ZM16 8l-2.5 5.5L8 16l2.5-5.5Z"],
+  ["타로", "/tarot/", "M5 2h14v20H5zM12 7l1.5 3.5L17 12l-3.5 1.5L12 17l-1.5-3.5L7 12l3.5-1.5Z"],
+  ["전체 보기", "/ggulggul/#services", "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"],
+] as const;
 
 // 첫 화면 장식(선화): 새벽 쪽 꽃가지·연꽃, 밤 쪽 초승달·금빛 별. 글자 아래(z -1)에만 깐다.
 function Blossom({ x, y, r = 7, rot = 0 }: { x: number; y: number; r?: number; rot?: number }) {
@@ -167,13 +171,22 @@ export default function HomeLandingSections({ drawCards }: { drawCards: MoonDraw
       <HeroDecor />
       <div className={`${styles.wrap} ${styles.heroGrid}`}>
         <div className={styles.plaque}>
-          <p className={styles.eyebrow}>{RECORD_LEAD} <span className={styles.nowrap}><Link className={styles.proof} href={trustRecordCopy.href} prefetch={false}>{trustRecordCopy.link}</Link></span></p>
-          <h1 id="webServiceTitle" tabIndex={-1} className={`${styles.h1} ${styles.heroTitle}`}>{TITLE_LEAD}<br />{TITLE_REST}</h1>
+          <MoonOrnament />
+          <h1 id="webServiceTitle" tabIndex={-1} className={`${styles.h1} ${styles.heroTitle}`}>{homeDrawText("home.hero.title")}</h1>
+          <nav className={styles.concerns} aria-label="고민별 운세 바로가기">
+            {CONCERN_LINKS.map(([label, href, icon]) => <a key={href} href={href}>
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg>
+              {label}
+            </a>)}
+          </nav>
           <p className={styles.heroBody}>{homeDrawText("home.hero.body")}</p>
         </div>
         <div id="home-cards" className={styles.heroDraw}>
           <MoonCardDraw cards={drawCards} />
-          <p className={styles.disclaimer}>{homeDrawText("home.hero.disclaimer")}</p>
+          <div className={styles.disclaimer}>
+            <p className={styles.eyebrow}>{RECORD_LEAD} <span className={styles.nowrap}><Link className={styles.proof} href={trustRecordCopy.href} prefetch={false}>{trustRecordCopy.link}</Link></span></p>
+            <p>{homeDrawText("home.hero.disclaimer")}</p>
+          </div>
         </div>
       </div>
     </section>
@@ -271,13 +284,18 @@ export default function HomeLandingSections({ drawCards }: { drawCards: MoonDraw
         </div>
         <div>
           <h3 className={styles.h3}>네오 1:1 상담 이용자 후기</h3>
-          <ul className={styles.neoReviews}>
-            {NEO_REVIEWS.map(({ review, text }) => <li key={review.id}>
+          {NEO_REVIEWS.map(({ review, text }, index) => {
+            const quote = <>
               {review.highlight && <p className={styles.pull} aria-hidden="true">{review.highlight}</p>}
               <p className={styles.bubble}>{text}</p>
               <p className={styles.meta}>실제 이용자 후기 · 원문 발췌 · 게시 동의 · <time dateTime={review.postedAt}>{postedMonth(review)} 블로그 게시</time></p>
-            </li>)}
-          </ul>
+            </>;
+            return index === 0 ? <blockquote key={review.id} className={styles.neoQuote}>{quote}</blockquote>
+              : <details className={styles.neoQuote} key={review.id}>
+                <summary>{review.highlight || `${postedMonth(review)} 상담 후기`}</summary>
+                {quote}
+              </details>;
+          })}
           <p className={styles.note}>위 후기는 사람이 직접 진행한 네오 1:1 상담에 대한 것이에요. 지금의 마스터 상담은 계산 결과를 바탕으로 AI가 해설하며, 상담사가 결과마다 직접 답하는 방식은 아닙니다. 개인 경험에 따른 후기이며 결과를 보장하지 않습니다.</p>
         </div>
       </div>

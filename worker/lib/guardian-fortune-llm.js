@@ -180,8 +180,11 @@ function buildGuardianFortuneCallPrompt({ input = {}, context = {}, env = {}, si
 function supplementGuardianTraits(result, context = {}) {
   if (!traitPackOf(context?.traitPack)) return result;
   const next = { ...result };
+  // 이미 쓴 다른 글: 첫 답의 나머지 필드 전부. 조언·패턴 필드에서 같은 성향을 말했으면 앞에 다시 붙이지 않는다(2026-12-18 2-6c).
+  const prose = (value) => (Array.isArray(value) ? value.join(" ") : String(value || ""));
   for (const field of ["innerState", "coreReading"]) {
-    const spoken = [next.openingLine, field === "coreReading" ? next.innerState : ""].join(" ");
+    const spoken = ["openingLine", "innerState", "coreReading", "topicAdvice", "cautionPattern", "luckyAction"]
+      .filter((key) => key !== field && !(field === "innerState" && key === "openingLine")).map((key) => prose(next[key])).join(" ");
     const body = field === "innerState" ? `${next.openingLine || ""}\n\n${next.innerState || ""}` : next[field];
     const add = missingTraitText(context.traitPack, field, body, spoken);
     if (add) next[field] = `${add}\n\n${next[field]}`;

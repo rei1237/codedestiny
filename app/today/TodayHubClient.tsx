@@ -1,5 +1,6 @@
 "use client";
 import SavedBirthProfilePicker from "@/app/components/SavedBirthProfilePicker";
+import MoonOrnament from "@/app/components/MoonOrnament";
 
 // 오늘의 운세 전용 화면 — /today 의 실기능부.
 //
@@ -20,12 +21,10 @@ import SavedBirthProfilePicker from "@/app/components/SavedBirthProfilePicker";
 // 서버 렌더 해설(TodaySystemPrimer + TodayReadingGuide)이다 — 아래 카드는 한 글자도 안 센다.
 
 import { tomorrowCopy } from "@/lib/fortune/tomorrow-copy";
-import {FreeQuestionNext} from "@/app/components/QuestionJourney";
 import Link from "next/link";
 import Image from "next/image";
 import styles from "./today-hub.module.css";
 import FortuneScroll from "@/components/fortune/scroll/FortuneScroll";
-import RemedyCaseCards from "@/components/fortune/remedy/RemedyCaseCards";
 import ScrollActions from "@/components/fortune/scroll/ScrollActions";
 import { moodForScore } from "@/app/fortune/[period]/YeoniPortrait";
 import { luckyForCard } from "@/lib/fortune/scroll-lucky.mjs";
@@ -91,6 +90,16 @@ interface HubResponse {
 
 type TodaySystem = "saju" | "sukuyo" | "vedic" | "number";
 type DetailLoadState = "idle" | "loading" | "failed" | "loaded";
+
+// 입력 전에는 추천 질문과 액땜 해설을 다운로드하지 않는다. 연결이 끊겨도 이미 받은 운세는 유지한다.
+const FreeQuestionNext = dynamic(() => import("@/app/components/QuestionJourney")
+  .then(module => module.FreeQuestionNext)
+  .catch(() => function QuestionLinkFallback() { return <a href="/yeongnyangi/">영냥이에게 상담하기</a>; }), { ssr: false });
+const RemedyCaseCards = dynamic(() => import("@/components/fortune/remedy/RemedyCaseCards")
+  .catch(() => ({ default: () => <p role="status">실천 방법을 불러오지 못했어요. 연결 상태를 확인해 주세요.</p> })), {
+  ssr: false,
+  loading: () => <p role="status">실천 방법을 불러오는 중이에요.</p>,
+});
 
 // 연이 오늘의 세 장: 공통 스텝 플로우 판(3c-A1). 롤백은 lib/guided-flow/flags.mjs 를 false 로(원본 DailyTarot 그대로).
 const DailyTarotPanel = GUIDED_DAILY_TAROT_ENABLED
@@ -1474,8 +1483,9 @@ export default function TodayHubClient({ children, dailyTarotCards, weeklyConten
         {/* 결제 안내는 가치 다음에 온다(DESIGN.md §5 Button Tiers) — 무료 설명을 먼저 보여 준다. */}
         {accessError && <p role="alert">{accessError}</p>}
         {!accessGranted && <section className="mt-8 rounded-3xl border border-rose-200/30 bg-rose-200/10 p-6 text-center">
-          <h2 className="text-xl font-black text-rose-50">{period==='tomorrow'?'내일':period==='weekly'?'이번 주':'오늘'}, 어떤 흐름이 궁금하세요?</h2>
-          <p className="mt-3 break-keep text-sm leading-7 text-slate-200">사주 일진·숙요 27수·베다 판창가·수비학에서 오늘의 핵심 신호를 한 번에 확인합니다.</p>
+          <div className="text-amber-200"><MoonOrnament /></div>
+          <h2 className="break-keep text-xl font-black text-rose-50">{period==='tomorrow'?'내일':period==='weekly'?'이번 주':'오늘'}, 어떤 흐름이 궁금하세요?</h2>
+          <p className="mt-3 break-keep text-sm leading-7 text-slate-200">사주·숙요점·베다점·수비학으로 {period==='tomorrow'?'내일':period==='weekly'?'이번 주':'오늘'}의 흐름을 살펴보세요.</p>
           <button type="button" onClick={() => void unlockToday()} data-cd-reading-action="primary" disabled={isPaying} className="mt-5 min-h-12 rounded-full bg-rose-200 px-6 font-black text-rose-950 hover:bg-rose-100 disabled:opacity-60">
             {isPaying ? (free ? freeCopy.checking : "이용권 확인 중") : free ? freeCopy.start : [copy.heroTitle, label].filter(Boolean).join(" · ")}
           </button>

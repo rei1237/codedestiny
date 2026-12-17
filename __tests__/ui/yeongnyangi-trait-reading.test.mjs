@@ -1,6 +1,7 @@
 // 2026-12-17 2-2: 영냥이 28종과 무료 운세의 성향 프로필 2판. 실제 계산과 프롬프트 코드로 돌리고 모델·DB·결제는 부르지 않는다.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {m,env,offEnv,order,request} from '../fixtures/yeongnyangi-trait-harness.mjs';
 
 const paid=m.products.filter(product=>m.traitReadingApplies(env,{productId:product.id,locale:'ko'}));
@@ -82,6 +83,30 @@ test('타로는 카드를 뽑은 뒤에 지금의 태도로 저장하고 타고�
  assert.match(first.lines.join('\n'),/카드가 비추는 지금의 태도/u);assert.match(first.say,/^카드가 지금의 네 모습부터 보여 줘\. /u);
  assert.doesNotMatch(JSON.stringify(reading),/타고난|태어나/u);
  assert.match(rulesOf((await request(drawn)).seen).recognition.contract,/카드로 타고난 성격을 말하지 않는다/u);
+});
+// 2-6d (2026-12-18): 새 타로 주문만 "카드를 성향·기질이라 부르지 않는다" 줄을 준비할 때 고정한다. 그 전에 준비한 주문은 카드를 뒤에 뽑아도 줄이 붙지 않고,
+// 인식 지시는 2-6d 직전 origin/main(1b73d0ec38)에서 잰 해시와 같다.
+test('새 타로 주문은 카드를 지금의 태도로 부르는 줄을 고정하고, 그 전 주문의 인식 지시는 한 글자도 같다',async()=>{
+ const rule=/"성향"·"기질"·"성격"이라고 부르지 않는다/u;
+ const row=await order('tarot_salmon',{kind:'spread',tarotSpreadId:'yn_knot_three'});
+ assert.equal(row.snapshot.analysis.traitReading.stance,m.TAROT_STANCE_VERSION);
+ const drawn=await m.drawTarotSpread(env,'owner',row._id,{picks:[1,2,3]}),reading=drawn.snapshot.analysis.traitReading;
+ assert.equal(reading.stance,m.TAROT_STANCE_VERSION);assert.equal(reading.pending,undefined);
+ assert.match(rulesOf((await request(drawn)).seen).recognition.contract,rule);
+ for(const placement of ['opening','detail','followup'])assert.match(m.traitRecognition(reading,placement).contract,rule);
+ // 2-6d 전에 준비해 카드를 아직 안 뽑은 주문
+ const earlier=await order('tarot_salmon',{kind:'spread',tarotSpreadId:'yn_knot_three'});
+ delete earlier.snapshot.analysis.traitReading.stance;
+ const late=(await m.drawTarotSpread(env,'owner',earlier._id,{picks:[1,2,3]})).snapshot.analysis.traitReading;
+ assert.equal(late.stance,undefined);
+ assert.doesNotMatch(rulesOf((await request(await m.drawTarotSpread(env,'owner',earlier._id,{picks:[1,2,3]}))).seen).recognition.contract,rule);
+ const out={};
+ for(const systems of [['tarot'],['saju'],['astrology','tarot']])for(const placement of ['opening','detail','followup'])for(const head of [['- 대표 태도: x'],[]]){
+  out[`${systems.join('+')}/${placement}/${head.length}`]=createHash('sha256').update(JSON.stringify(m.traitRecognition({systems,head,rows:{}},placement))).digest('hex').slice(0,12);
+ }
+ assert.equal(createHash('sha256').update(JSON.stringify(out)).digest('hex').slice(0,16),'2ab4753ac4a872b1');
+ // 생시·별 체계 주문에는 붙지 않는다.
+ assert.equal((await order('saju_mackerel')).snapshot.analysis.traitReading.stance,undefined);
 });
 
 test('숙요 원고는 월숙표로 정한 본명숙에만 붙고, 옛 방식으로 저장된 상담에는 붙지 않는다',async()=>{

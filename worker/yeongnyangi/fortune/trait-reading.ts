@@ -23,6 +23,9 @@ import {chapterProse} from './speech-register';
  */
 export const TRAIT_READING_VERSION='trait-reading-20261217';
 export const TRAIT_RECOGNITION_VERSION='trait-recognition-20261217';
+/** 2-6d (2026-12-18): a tarot-only order pinned with this value is told not to call a card the buyer's temperament.
+ * The live tarot run said "너의 성실한 성향" and "너는 … 안정감을 얻거든". Orders without it keep their recognition text byte for byte. */
+export const TAROT_STANCE_VERSION='tarot-stance-20261218';
 /** TRAIT_PROFILE_V2 (engine-rollout.js) ids of this service: one per product, and one for the free readings. */
 export const traitProductId=(productId:string)=>`yeongnyangi-${productId.replaceAll('_','-')}`;
 export const TRAIT_FREE_ID='yeongnyangi-free';
@@ -42,6 +45,8 @@ export interface TraitRow {
 }
 export interface TraitReading {
  version:string;kbVersion?:string;systems:string[];speech:Speech;
+ /** TAROT_STANCE_VERSION on tarot-only orders prepared from 2-6d on. */
+ stance?:string;
  /** Tarot spreads are drawn after the order exists; the draw fills the rest in. */
  pending?:boolean;topic:Topic;
  /** The trait that decides the buyer's own question. */
@@ -134,6 +139,9 @@ type Input={analysis:MasterAnalysis;manifest:ChapterSpec[];systems:DomainId[];sp
 const empty=({analysis,systems,speech}:Pick<Input,'analysis'|'systems'|'speech'>):TraitReading=>({version:TRAIT_READING_VERSION,systems:[...systems],speech,topic:questionTopic(analysis),rows:{},head:[],topics:{}});
 /** Placeholder of a spread whose cards are drawn later. */
 export const pendingTraitReading=(input:Pick<Input,'analysis'|'systems'|'speech'>):TraitReading=>({...empty(input),pending:true});
+/** Pins the stance rule on a new tarot-only order (prepare time). The card draw carries it over from the pending reading. */
+export const withTarotStance=(reading:TraitReading):TraitReading=>reading.systems.length&&reading.systems.every(system=>system==='tarot')?{...reading,stance:TAROT_STANCE_VERSION}:reading;
+const TAROT_STANCE_RULE='카드가 비추는 것을 "성향"·"기질"·"성격"이라고 부르지 않는다. "너는 원래 ~한 사람이야", "너의 성실한 성향", "~할 때 비로소 안정감을 얻거든"처럼 늘 그런 사람으로 정하는 문장 대신 "지금 너는 ~하려는 쪽으로 마음이 기울어 있어", "이 카드는 지금 ~하는 태도를 비춰"처럼 지금 이 시기의 태도로 말한다. 일·돈·관계 같은 생활 장에서도 같다.';
 
 /**
  * Trait facts per chapter. The opening chapter takes the leading trait, each later chapter a different fact of its subject,
@@ -239,7 +247,7 @@ export function traitRecognition(reading:TraitReading,placement:'opening'|'detai
   `이름만 바꾸면 누구에게나 맞는 말, 상처나 고생을 미리 있다고 보는 말은 쓰지 않는다. 한 번 말한 ${word}은 다시 설명하지 않고 새 주제에서 달라지는 모습만 말한다.`,
   ...(reading.systems.length>1?['여러 체계가 함께 가리킨다는 말은 첫 장에서 한 번만 한다. 흔치 않은 일치라거나 특별한 운명이라고 부풀리지 않는다.']:[]),
   ...(!draw&&reading.systems.includes('tarot')?['타로 근거는 지금 취하고 있는 태도다. 타고난 성향이라고 말하지 않는다.']:[]),
-  ...(draw?['카드로 타고난 성격을 말하지 않는다.']:[]),
+  ...(draw?['카드로 타고난 성격을 말하지 않는다.',...(reading.stance===TAROT_STANCE_VERSION?[TAROT_STANCE_RULE]:[])]:[]),
   'innateTraits는 sources에 넣지 않는다. 그 바탕이 된 실제 근거의 ID를 넣는다.',
   ...(reading.head.length?[]:['이 상담에는 innateTraits가 없다. 제공된 실제 근거만으로 손님을 알아본다.']),
  ].join('\n'),delivery:placement==='opening'

@@ -163,9 +163,10 @@ const replacements = {
   "worker/yeongnyangi/repository.js": `
 import {AUTOMATIC_CHAPTER_ATTEMPTS,UNBILLED_ATTEMPT_RETURNS} from './chapter-retry-policy.js';
 const s=()=>globalThis.__life;
-export const commitTarotDraw=async(e,u,id,{context,draw})=>{const r=s().row;if(r.snapshot.tarotDraw)return r;
+// Same as repository.js: the draw also stores the trait reading written from the drawn cards (2-6d; the 2-6 tarot live run lost it).
+export const commitTarotDraw=async(e,u,id,{context,draw,traitReading=null})=>{const r=s().row;if(r.snapshot.tarotDraw)return r;
  if(r.state!=='AWAITING_DRAW')throw Object.assign(new Error('draw not available'),{code:'TAROT_DRAW_NOT_AVAILABLE'});
- r.state='CREATED';r.snapshot.analysis.contexts.tarot=context;r.snapshot.tarotDraw=draw;return r;};
+ r.state='CREATED';r.snapshot.analysis.contexts.tarot=context;r.snapshot.tarotDraw=draw;if(traitReading)r.snapshot.analysis.traitReading=traitReading;return r;};
 export const reserveQuestionSkyFollowup=async()=>{throw new Error('unexpected question-sky followup');};
 export const saveAskAnalysis=async()=>{throw new Error('unexpected ask analysis');};
 export const attachPayment=async()=>{throw new Error('no payment in this script');};

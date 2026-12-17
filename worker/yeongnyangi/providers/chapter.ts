@@ -21,7 +21,7 @@ import {readingLocale,readingLanguageInstruction,readingOutputContext,validateRe
 import {spiritEvidence,spiritRules,validateSpiritChapter} from '../fortune/spirit';
 import {readsRequestedPeriod} from '../fortune/consultation-budget';
 import {systemNames} from '../payments/catalog';
-import {CHAPTER_INPUT_TOKEN_TARGET,estimateRequestTokens,fitChapterFacts} from './input-budget';
+import {BILLED_INPUT_TOKEN_TARGET,CHAPTER_INPUT_TOKEN_TARGET,INPUT_BUDGET_VERSION,compactChapterEvidence,estimateBilledRequestTokens,estimateRequestTokens,fitChapterFacts,overInputBudget} from './input-budget';
 import {LIFE_ACCURACY_VERSION} from '../fortune/life-consultation-contract';
 import {lifeAccuracyEvidence} from '../fortune/life-accuracy';
 import {correctLifeAccuracyChapter} from '../../lib/fusion-council-quality.js';
@@ -98,6 +98,8 @@ export interface ChapterRequest {
   voiceStyle?: VoiceStyle;
   /** CONSULTATION_ANSWER_VOICE_V1 pinned in the order snapshot. Absent or null keeps the earlier prompt byte for byte. */
   answerVoice?: string | null;
+  /** INPUT_BUDGET_VERSION pinned in the order snapshot (input-budget.ts). Absent keeps the 0.38 budget byte for byte. */
+  inputBudget?: string;
 }
 export type ChatPersona = "yeoni" | "neo";
 export type VoiceStyle = "banmal" | "honorific";
@@ -582,6 +584,8 @@ export function lifeDepthContract(chapter:ChapterSpec){
 // output <= tokensRequiredForChars(target 3,499)+thinking 1,024 = 8,523 tokens = 29.83 KRW; total 59.31 KRW.
 // 10 calls = 593 KRW <= 600 KRW. Docs: docs/analysis/fusion-council-cost-2026-12.md.
 export const LIFE_CONTINUATION_INPUT_CEILING=39000;
+/** 2-6b: after an input-limit refusal a pinned chapter is rebuilt at these shares of its refused billed estimate. */
+export const INPUT_LIMIT_SHRINK=[.8,.6] as const;
 export const LIFE_CONTINUATION_MAX_PER_ORDER=10;
 export const LIFE_CONTINUATION_MIN_CHARS=300;
 const LIFE_CONTINUATION_SCHEMA={type:'object',required:['content'],properties:{content:{type:'string'}}};
@@ -887,10 +891,13 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
       maxOutputTokens:truncatedRetry(isConciseReading(input.chapter)||hasReadingSections(input.chapter.version)?v5Tokens:questionCount?Math.min(16384,Math.max(baseTokens || 8192,tokensRequiredForChars((input.chapter.targetChars?.[1] || 2000)+questionCount*answerChars))):baseTokens),
     });
     // Near the input target the trait lines give way first: the short copy, then — only if the fact ladder was not enough — the name alone.
-    if(traits&&estimateRequestTokens(buildRequest(facts))>CHAPTER_INPUT_TOKEN_TARGET)traitLevel=1;
-    let fitted=fitChapterFacts(facts,buildRequest);
-    if(traits&&fitted.estimatedTokens>CHAPTER_INPUT_TOKEN_TARGET){traitLevel=2;fitted=fitChapterFacts(facts,buildRequest);}
-    const {request}=fitted;
+    // A pinned order (2-6b) also keeps the billed estimate at or under 45,000: the same steps, then the evidence rows.
+    const billed=input.inputBudget===INPUT_BUDGET_VERSION?BILLED_INPUT_TOKEN_TARGET:undefined;
+    if(traits&&overInputBudget(buildRequest(facts),CHAPTER_INPUT_TOKEN_TARGET,billed))traitLevel=1;
+    let fitted=fitChapterFacts(facts,buildRequest,CHAPTER_INPUT_TOKEN_TARGET,billed);
+    if(traits&&overInputBudget(fitted.request,CHAPTER_INPUT_TOKEN_TARGET,billed)){traitLevel=2;fitted=fitChapterFacts(facts,buildRequest,CHAPTER_INPUT_TOKEN_TARGET,billed);}
+    if(billed!==undefined)fitted=compactChapterEvidence(fitted,buildRequest,billed);
+    let {request}=fitted;
     if(input.continuation){
       const next=lifeContinuationRequest(request,input.continuation);
       // The cost ceiling assumes this input bound; a larger prompt skips the call (service keeps the chapter).
@@ -899,7 +906,22 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
       this.receipt={provider:response.provider,model:response.model};
       return response.result;
     }
-    const response = await this.provider.generate(request);
+    let response;
+    for(let step=0;;step++){
+      try { response = await this.provider.generate(request); break; }
+      catch(error:any) {
+        // Gemini countTokens refused the input before generating (nothing billed). The order rebuilds the same chapter
+        // smaller and sends it again in this attempt; anything else, or a refusal after the last step, fails as before.
+        // 2-6d (2026-12-18, user approval "안전망만 옛 주문에도 켬"): orders without the inputBudget pin get this too. It only
+        // runs after a refusal, so a request that was accepted keeps every byte; the 45,000 pre-cut above stays pinned-only.
+        if(error?.inputLimitExceeded!==true||step>=INPUT_LIMIT_SHRINK.length)throw error;
+        const limit=Math.floor(estimateBilledRequestTokens(request)*INPUT_LIMIT_SHRINK[step]);
+        if(traits)traitLevel=2;
+        fitted=compactChapterEvidence(fitChapterFacts(facts,buildRequest,CHAPTER_INPUT_TOKEN_TARGET,limit),buildRequest,limit);
+        console.warn('[yeongnyangi-input-shrink]',JSON.stringify({chapter:input.chapter.ordinal,step:step+1,limit,billedTokens:estimateBilledRequestTokens(fitted.request),dropped:fitted.dropped}));
+        request=fitted.request;
+      }
+    }
     this.receipt = { provider: response.provider, model: response.model };
     let candidate:any=response.result;
     if(typeof candidate==='string'){try{candidate=JSON.parse(candidate);}catch{/* The existing result validator handles malformed JSON. */}}

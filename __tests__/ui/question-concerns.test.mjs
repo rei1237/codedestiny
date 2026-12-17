@@ -7,7 +7,13 @@ import path from 'node:path';
 import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
 const require=createRequire(import.meta.url),Module=require('node:module');
-const compiled=await build({stdin:{contents:"export * from './lib/fortune/question-journey';export * from './lib/fortune/question-entry';export {default as QuestionJourney} from './app/components/QuestionJourney';",resolveDir:process.cwd(),loader:'tsx'},jsx:'automatic',bundle:true,platform:'node',format:'cjs',write:false,external:['react','react-dom'],plugins:[{name:'ui-mocks',setup(b){b.onLoad({filter:/\.css$/},()=>({contents:'export default new Proxy({},{get:(_,k)=>k})',loader:'js'}));b.onLoad({filter:/lib[\\/]analytics\.ts$/},()=>({contents:'export const trackEvent=(...args)=>globalThis.__events.push(args)',loader:'js'}));}}]});
+const compiled=await build({stdin:{contents:"export * from './lib/fortune/question-journey';export {questionOffer} from './lib/fortune/question-offer';export * from './lib/fortune/question-entry';export {default as QuestionJourney} from './app/components/QuestionJourney';",resolveDir:process.cwd(),loader:'tsx'},jsx:'automatic',bundle:true,platform:'node',format:'cjs',write:false,external:['react','react-dom'],plugins:[{name:'ui-mocks',setup(b){b.onLoad({filter:/\.css$/},()=>({contents:'export default new Proxy({},{get:(_,k)=>k})',loader:'js'}));b.onLoad({filter:/lib[\\/]analytics\.ts$/},()=>({contents:'export const trackEvent=(...args)=>globalThis.__events.push(args)',loader:'js'}));}}]});
+test('browser question suggestions do not bundle the consultation and tarot engines',async()=>{
+ const {metafile}=await build({entryPoints:['lib/fortune/question-journey.ts'],bundle:true,platform:'browser',format:'esm',write:false,metafile:true});
+ const modules=Object.keys(metafile.inputs).map(file=>file.replaceAll('\\','/'));
+ assert.ok(modules.includes('lib/fortune/question-concerns.ts'));
+ assert.deepEqual(modules.filter(file=>/\/(consultation-kinds\.ts|rich-card-meanings\.mjs)$/.test(file)),[]);
+});
 const loaded=new Module(path.resolve('concerns-tests.cjs'));loaded.paths=Module._nodeModulePaths(process.cwd());loaded._compile(compiled.outputFiles[0].text,loaded.id);const m=loaded.exports;
 test('103 unique concerns keep legacy identifiers, valid catalog contracts and searchable categories',()=>{
  assert.equal(m.concernGuides.length,103);assert.equal(new Set(m.concernGuides.map(q=>q.id)).size,103);assert.equal(new Set(m.concernGuides.map(q=>q.question)).size,103);

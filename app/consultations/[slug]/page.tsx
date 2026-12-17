@@ -8,6 +8,7 @@ import ReviewProof from '@/app/components/ReviewProof';
 import {consultationStories,storyBenefits,consultationDetails,detailThemes} from '../stories';
 import {storyMasters,storyOutcomes} from '../story-masters';
 import { readingComics, readingComicArtRevision, readingComicPanelSize } from '@/lib/brand/reading-comics.mjs';
+import featureDetails from '@/lib/marketing/feature-visual-details.generated.json';
 import resultSamples from '@/lib/marketing/result-samples.json';
 import {masterProfiles} from '@/components/fortune/master-profiles';
 import {consultationPriceFacts} from '@/lib/payment/consultation-price-facts';
@@ -17,12 +18,18 @@ import entryStyles from '@/app/_entry/entry-webtoon.module.css';
 import ProductMasterStrip from '@/app/components/ProductMasterStrip';
 import {FLAGSHIP_DETAIL_PREMIUM_ENABLED,FLAGSHIP_PREMIUM_SLUGS} from '@/lib/flagship-premium/flags.mjs';
 import HookCarousel,{type HookSlide} from './HookCarousel';
+import {preparation,storyEdits} from './story-edits.mjs';
 import TargetYear from './TargetYear';
 import {defaultNewYearTargetYear} from '@/lib/fortune/new-year-target-year.mjs';
 import '@/styles/fonts-serif.css';
 import styles from './story.module.css';
+import MoonOrnament from '@/app/components/MoonOrnament';
 import {keepDotRuns} from '@/app/components/keep-dot-runs';
 type Props={params:Promise<{slug:string}>};
+type StoryEdit={cuts:number[];sample?:string;feature?:string};
+const edits:Record<string,StoryEdit>=storyEdits;
+type FeatureExample={title:string;text:string;action?:string};
+const featureItems=featureDetails.items as Record<string,{sample?:FeatureExample}>;
 type Sample={id:string;guide?:{examples:{title:string;text:string}[]}};
 const webtoons: Record<string, (typeof readingComics)[keyof typeof readingComics]> = readingComics;
 const profiles = masterProfiles as unknown as Record<string,{name:string;role:string;portrait:string;portraitSrcSet?:string}>;
@@ -41,7 +48,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
  };
 }
 
-/** 공개 결과 예시(/love-secret-ai/ 에 이미 보이는 가상 프로필 예시)만 쓴다. 유료 결과 원문은 DOM 에 넣지 않는다. */
+/** 공개 결과 예시에서 본문을 가져온다. 유료 결과 원문은 DOM 에 넣지 않는다. */
 function publicPreview(sample:string,shown:number,blurred:number[]){
  const examples=(resultSamples as Sample[]).find(item=>item.id===sample)?.guide?.examples||[];
  const main=examples[shown];
@@ -63,10 +70,21 @@ export default async function ConsultationStory({params}:Props){
  // 가격·이용권 문구는 결제와 같은 등록소에서 읽는다(숫자를 적지 않는다). 서비스 시작 화면과 같은 함수이고, 모르면 null 이라 문구를 그리지 않는다.
  const facts=detail?consultationPriceFacts(service.featureKey):null;
  const masters=storyMasters[slug]||[];
+ const edit=edits[slug];
+ const original=webtoon.panels.map((panel,index)=>({
+  ...panel,src:`/images/story-comics/${slug}/${index+1}.webp?v=${readingComicArtRevision}`,
+ }));
  const slides:HookSlide[]=detail?.hook?.length
   ?detail.hook.map(cut=>({src:cut.src,alt:cut.alt,bubbles:cut.bubbles,...readingComicPanelSize}))
-  :webtoon.panels.map((panel,index)=>({src:`/images/story-comics/${slug}/${index+1}.webp?v=${readingComicArtRevision}`,alt:panel.alt,caption:panel.topic,...readingComicPanelSize}));
- const preview=detail?.preview?publicPreview(detail.preview.sample,detail.preview.shown,detail.preview.blurred):null;
+  :(edit?.cuts||[1,2,4]).map(number=>{
+    const panel=original[number-1];
+    return {src:panel.src,alt:`${panel.alt}. ${panel.speaker}, ${panel.text}`,caption:panel.topic,...readingComicPanelSize};
+  });
+ const sample=detail?.preview||(edit?.sample?{sample:edit.sample,shown:1,blurred:[]}:null);
+ const example=edit?.feature?featureItems[edit.feature]?.sample:null;
+ const preview=sample?publicPreview(sample.sample,sample.shown,sample.blurred):example&&{
+  title:example.title,lead:[example.text,example.action].filter(Boolean).join('\n\n'),hidden:[],
+ };
  // 정본 초상이 넓은 장면 그림인 마스터(신년운세 네오)는 원형 자리에 맞는 상반신 그림을 데이터(readerPortraits)로 따로 받는다.
  const readers=(detail?.readers||[]).map(key=>{const profile=profiles[key],art=detail?.readerPortraits?.[key];return profile&&art?{...profile,portrait:art.src,portraitSrcSet:art.srcSet}:profile;}).filter(Boolean);
  const fill=(text:string)=>text.replace('{name}',service.name).replace('{price}',facts?.price||'').replace('{passTier}',facts?.passTier||'');
@@ -77,19 +95,36 @@ export default async function ConsultationStory({params}:Props){
   style={themeVars?{...themeVars,colorScheme:theme?.scheme} as CSSProperties:undefined}>
   <link rel="stylesheet" href="/styles/service-intro-fonts.css"/>
   {themeCanvas&&<style>{themeCanvas}</style>}
-  <nav className={styles.nav}><a href="/ggulggul/#homeStoryTitle">웹툰 서가</a><a href="/entry-webtoon/#service-guide">이용 안내 웹툰 목차</a><a href={service.href}>상담 바로 가기</a></nav>
+  <nav className={styles.nav}><a href="/ggulggul/#homeStoryTitle">웹툰 서가</a><a href="/entry-webtoon/#service-guide">웹툰 목차</a><a href={service.href}>{slug==='tea'?'상담 고르기':'상담 시작하기'}</a></nav>
   <section id="story" className={styles.hook} aria-labelledby="detail-title">
-   <HookCarousel label={`${service.name} 웹툰`} slides={slides}/>
-   {!detail?.hook&&<details className={styles.transcript}><summary>대사 글로 읽기</summary>
-    {webtoon.panels.map(panel=><p key={panel.text}><strong>{panel.speaker}</strong> {panel.text}</p>)}
-   </details>}
    <header className={styles.hookHead}>
+    <MoonOrnament />
     {/* {targetYear}(신년운세)는 시작 화면 기본 연도와 같은 함수로 채운다. 빌드 연도로 그리고 하이드레이션 뒤 다시 잰다. */}
-    <h1 id="detail-title">{detail?.headline?.includes('{targetYear}')?detail.headline.split('{targetYear}').map((part,index)=>index?<span key={index}><TargetYear initial={defaultNewYearTargetYear()}/>{part}</span>:part):detail?.headline||webtoon.title}</h1>
-    <p className={styles.byline}>{detail?byline:`${service.name} · 서비스 이용 안내 웹툰`}</p>
-    {!detail&&<p className={styles.lead}>{webtoon.summary}</p>}
-    <a href="#detail-receive" className={styles.moreLink}>자세히 보기 <span aria-hidden="true">↓</span></a>
+    <h1 id="detail-title">{detail?.headline?.includes('{targetYear}')?detail.headline.split('{targetYear}').map((part,index)=>index?<span key={index}><TargetYear initial={defaultNewYearTargetYear()}/>{part}</span>:part):keepDotRuns(detail?.headline||webtoon.title)}</h1>
+    <p className={styles.byline}>{byline}</p>
+    <p className={styles.lead}>{storyBenefits[slug].map(benefit=><span key={benefit}>{keepDotRuns(benefit)}</span>)}</p>
+    <p className={styles.prepare}>{(preparation as Record<string,string>)[slug]}</p>
+    <div className={styles.terms}>
+     {detail&&facts?<><strong>{facts.price}</strong>{facts.passTier&&<span>{facts.passTier} 이상 이용권</span>}</>
+      :slug==='tea'?<span>상담 종류별 이용 조건은 선택 화면에서 확인해요.</span>
+      :<><PriceBadge className={styles.priceBadge} featureKey={service.featureKey} prefix={slug==='codex'?'개인판 · ':''}/>
+        {slug==='codex'&&<PriceBadge className={styles.priceBadge} featureKey="master-love-codex-compat" prefix="궁합판 · "/>}</>}
+    </div>
+    <div className={styles.jumps}>
+     <a href="#detail-receive" className={styles.moreLink}>상담 구성</a>
+     {preview&&<a href="#detail-preview" className={styles.moreLink}>결과 예시</a>}
+     <a href="#detail-start" className={styles.moreLink}>이용 안내</a>
+    </div>
    </header>
+   <HookCarousel label={`${service.name} 웹툰`} slides={slides}/>
+   <details className={styles.transcript}>
+    <summary>전체 웹툰과 대사 읽기</summary>
+    <p>{webtoon.summary}</p>
+    {original.map(panel=><figure key={panel.src}>
+     <Image unoptimized src={panel.src} {...readingComicPanelSize} alt={panel.alt} loading="lazy"/>
+     <figcaption><strong>{panel.speaker}</strong> {panel.text}</figcaption>
+    </figure>)}
+   </details>
   </section>
   <section id="detail-receive" className={styles.receive} aria-labelledby="detail-receive-title">
    <h2 id="detail-receive-title" className={styles.sectionTitle}>이 상담에서 받는 것</h2>
@@ -111,15 +146,16 @@ export default async function ConsultationStory({params}:Props){
      {masters.map(master=><div key={master.name} className={styles.master}><Image unoptimized src={master.avatar} width={72} height={72} alt=""/><div><h3>{master.name}</h3><p>{master.role}</p><p className={styles.voice}>{master.line}</p></div></div>)}
      {storyOutcomes[slug].map(([title,body])=><article key={title}><h3>{title}</h3><p>{keepDotRuns(body)}</p></article>)}
     </div>}
-    {preview&&<figure className={styles.preview} aria-labelledby="detail-preview-title">
+    {preview&&<figure id="detail-preview" className={styles.preview} aria-labelledby="detail-preview-title">
      <h2 id="detail-preview-title" className={styles.sectionTitle}>미리 보는 한 페이지</h2>
      <div className={styles.sheet}>
+      <p className={styles.sampleLabel}>가상 사례 · 결과 예시</p>
       <p className={styles.sheetTitle}>{preview.title}</p>
       <p className={styles.sheetLead}>{preview.lead}</p>
-      <div className={styles.sheetBlur} aria-hidden="true">{preview.hidden.map(text=><p key={text}>{text}</p>)}</div>
-      <p className={styles.lock}><span className={styles.lockIcon} aria-hidden="true"/>결제 후 전체가 열려요</p>
+      {preview.hidden.length>0&&<><div className={styles.sheetBlur} aria-hidden="true">{preview.hidden.map(text=><p key={text}>{text}</p>)}</div>
+      <p className={styles.lock}><span className={styles.lockIcon} aria-hidden="true"/>결제 후 전체가 열려요</p></>}
      </div>
-     <figcaption className={styles.note}>가상 프로필로 생성한 결과 예시의 일부예요. 질문과 입력한 정보에 따라 결과가 달라져요.</figcaption>
+     <figcaption className={styles.note}>{detail?'가상 프로필로 생성한 결과 예시의 일부예요. ':'상담 방식을 보여 주는 예문이에요. '}질문과 입력한 정보에 따라 결과가 달라져요.</figcaption>
     </figure>}
     {readers.length>0&&<section className={styles.readers} aria-labelledby="detail-readers-title">
      <h2 id="detail-readers-title" className={styles.sectionTitle}>읽어 주는 사람</h2>

@@ -234,7 +234,7 @@
       "calendarTypeAria": "Calendar type",
       "birthHourLabel": "Birth hour",
       "birthMinuteLabel": "Birth minute",
-      "birthTimeUnknownAria": "Set to noon if you do not know your birth time",
+      "birthTimeUnknownAria": "Birth time unknown",
       "birthCountryAria": "Birth country",
       "kakaoEventAria": "Create Kakao share event link",
       "syncErrorTitle": "Couldn't load your profile card",
