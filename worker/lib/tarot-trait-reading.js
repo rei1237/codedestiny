@@ -43,7 +43,7 @@ const OPEN = {
 const FIRST_PERSON = /(?:^|[\s"'])(?:나|내)(?:만|는|가|게|도|에게|의)?\s/u;
 const label = (position) => String(position || '').replace(/[\s"<>[\]{}]+/gu, ' ').trim();
 const cardName = (code, orientation) => `${getTarotCardByAnyId(code)?.nameKo || code} ${ORIENTATION[orientation]}`;
-const readable = (evidence) => evidence.replace(/\b([MWCSP]\d{2})\b/gu, (code) => getTarotCardByAnyId(code)?.nameKo || code);
+const readable = (evidence) => evidence.replace(/^나 자리 /u, '').replace(/\b([MWCSP]\d{2})\b/gu, (code) => getTarotCardByAnyId(code)?.nameKo || code);
 const stepLines = (fact, steps = STEPS) => steps.filter((step) => fact[step].length).map((step) => `  · ${STEP_KO[step]}: ${fact[step].join(' ')}`);
 const only = (fact, steps) => ({ ...fact, ...Object.fromEntries(STEPS.filter((step) => !steps.includes(step)).map((step) => [step, []])) });
 const stored = (fact) => Object.fromEntries(['key', ...STEPS].map((step) => [step, fact[step]]));

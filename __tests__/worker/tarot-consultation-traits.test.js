@@ -3,6 +3,8 @@
 import { createHash } from 'node:crypto';
 import { jest } from '@jest/globals';
 import { appendLifeEditorial } from '../../worker/lib/consultation-life-editorial.js';
+import { mindscanCardSignal, mindscanSignals } from '../../lib/tarot/mindscan-signals.mjs';
+import { TAROT_CARDS } from '../../lib/tarot/tarot-cards.mjs';
 import { buildCelestialMelodyReading } from '../../lib/tarot/celestial-melody-reading.mjs';
 
 const sha = value => createHash('sha256').update(typeof value === 'string' ? value : JSON.stringify(value)).digest('hex').slice(0, 16);
@@ -75,6 +77,14 @@ describe('묶음이 없는 상담은 고치기 전과 같다', () => {
     const got = [sha(state), sha(prompts), sha(rendered)];
     expect(got).toEqual(BEFORE[`${name}:${label}`]);
   });
+  test('묶음 없이 시작한 상담은 스위치가 켜진 뒤에 이어 써도 같다', async () => {
+    for (const name of ['love-tarot', 'mindscan', 'tarot-oracle']) {
+      calls = [];
+      const state = await start(name, engineRolloutEnv({ TRAIT_PROFILE_V2: '' })), adapter = products[name].adapter(engineRolloutEnv({ TRAIT_PROFILE_V2: 'true' }));
+      for (const task of state.tasks) state.parts[task.id] = (await adapter.produce(task, state)).body;
+      expect([sha(state), sha(calls), sha(adapter.render(state))]).toEqual(BEFORE[`${name}:ROLLOUT`]);
+    }
+  });
 });
 async function runSky(env, snapshot) {
   let state = snapshot;
@@ -129,5 +139,36 @@ describe('연애 타로: 새 상담', () => {
     const body = { ...products['love-tarot'].body, locale: 'en' };
     expect((await start('love-tarot', on('love-tarot'), body)).traitPack).toBeUndefined();
     expect((await start('love-tarot', on('mindscan'))).traitPack).toBeUndefined();
+  });
+});
+describe('마인드스캔: 새 상담', () => {
+  const section = (main, sub, orientation = 'upright') => ({ mainCard: { code: main }, subCard: { code: sub }, orientation });
+  test('78장 모두 정·역의 신호가 있고, 같은 자리라도 카드가 다르면 신호가 다르다', () => {
+    for (const card of TAROT_CARDS) for (const orientation of ['upright', 'reversed']) {
+      const { signal, temperature } = mindscanCardSignal(card.code, orientation);
+      expect(['긍정', '혼란', '방어', '미련', '거리두기', '재접근 가능']).toContain(signal);
+      expect(temperature >= 1 && temperature <= 5).toBe(true);
+    }
+    const warm = mindscanSignals([['C02', 'M19'], ['C10', 'W12'], ['C06', 'C11'], ['M06', 'C01'], ['M17', 'W08']].map(([a, b]) => section(a, b)));
+    const cold = mindscanSignals([['S13', 'S14'], ['C04', 'S10'], ['W07', 'S08'], ['M09', 'M13'], ['M21', 'W10']].map(([a, b]) => section(a, b)));
+    expect(warm.sections.map(row => row.loveSignal)).toEqual(['긍정', '긍정', '미련', '긍정', '재접근 가능']);
+    expect(cold.sections.map(row => row.loveSignal)).toEqual(['방어', '거리두기', '방어', '거리두기', '거리두기']);
+    expect([warm.emotionalTemperature, cold.emotionalTemperature]).toEqual([5, 2]);
+    expect(warm.relationshipStage).not.toBe(cold.relationshipStage);
+    expect(mindscanSignals([section('C01', 'XX')])).toBeNull();
+  });
+  test('첫 글이 사람을 알아보고 답하며, 화면의 신호가 카드에서 나온다', async () => {
+    const { state, prompts, rendered } = await run('mindscan', on('mindscan'));
+    expect([state.tasks[0].id, state.traitPack.opening]).toEqual(['intro', 'intro']);
+    const expected = mindscanSignals(state.sectionInputs);
+    expect(rendered.sections.map(row => [row.loveSignal, row.emotionalTemperature])).toEqual(expected.sections.map(row => [row.loveSignal, row.emotionalTemperature]));
+    expect(rendered.summaryCard.emotionalTemperature).toBe(expected.emotionalTemperature);
+    prompts.slice(1, 6).forEach((prompt, i) => expect(prompt).toContain(`애정 신호 "${expected.sections[i].loveSignal}"`));
+    expect(prompts[2]).toContain('카드에 비친 상대의 모습');
+    expect(prompts[5].split('[이번 부분')[1]).toContain('이미 알아봐 주었다');
+    expect(prompts.join()).not.toMatch(/단정할 수 없는 이유|함께 읽는 기준|\[타고난 성향/u);
+    expect(rendered.intro.startsWith('카드가 지금의 모습부터 보여 줘요.')).toBe(true);
+    expect(rendered.sections[1].caution).toBe(state.parts['section-1'].split('\n\n')[4]);
+    if (process.env.SHOW_TAROT) console.log(rendered.deliverySections.map(row => `## ${row.title}\n${row.body.split('\n\n')[0]}`).join('\n\n'), JSON.stringify(expected), state.sectionInputs.map(x => `${x.mainCard.nameKo}+${x.subCard.nameKo} ${x.orientation}`), Math.max(...prompts.map(p => p.length)));
   });
 });

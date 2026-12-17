@@ -34,7 +34,7 @@ async function seed(env, userId, body, buildBase) {
   const rows = base.reading.positionBreakdown;
   const pack = buildTarotPack(env, 'love-tarot', { locale, selfIndex: 0,
     cards: rows.map((card, index) => ({ code: getTarotCardByAnyId(card.cardId)?.code, orientation: card.orientation, position: card.positionTitle, role: ROLES[index] })),
-    chapters: [{ id: 'overview' }, ...rows.map((_, card) => ({ id: `card-${card}`, card })), { id: 'final' }, { id: 'matrix' }] });
+    chapters: [{ id: 'overview' }, ...rows.map((_, card) => ({ id: `card-${card}`, card })), { id: 'final' }] });
   const { answerVoice = selectAnswerVoice(env) } = tarotPackPin(pack);
   const tasks = base.reading.positionBreakdown.map((card, index) => ({ id: `card-${index}`, title: card.positionTitle, cardIndex: index, paragraphs: 4, minChars: 1250,
     prompt: `${index + 1}번 카드만 정확히 네 문단으로 해설한다. 첫 문단은 카드의 상징·방향·포지션 질문을 연결한 구체적인 생활 장면, 둘째 문단은 관계에서 드러나는 감정의 신호와 반대 조건, 셋째 문단은 ${answerVoice ? '그 마음을 어떻게 전하면 좋을지와 이유' : '사용자가 실행할 조언'}, 넷째 문단은 조심할 조건과 중단·재검토 기준이다. 다른 카드는 이름만 짧게 언급한다.\n${buildTarotPositionPin({ label: card.positionTitle,
