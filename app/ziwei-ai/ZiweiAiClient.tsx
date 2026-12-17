@@ -350,7 +350,7 @@ const ERROR_TEXT: Record<string, string> = {
   PAYMENT_VERIFY_FAILED: "결제 확인이 완료되지 않았습니다. 결제가 완료되었다면 잠시 후 다시 시도해 주세요.",
   PAYMENT_CANCELLED: "결제가 취소되었습니다. 필요할 때 다시 진행할 수 있습니다.",
   INVALID_INPUT: "자미두수 상담에 필요한 정보가 부족해요. 생년월일, 성별, 출생시간 정보를 다시 확인해 주세요.",
-  BIRTH_TIME_MISSING: "자미두수는 출생시간이 중요해요. 출생시간을 입력하거나 ‘출생시간 모름’을 선택해 주세요.",
+  BIRTH_TIME_MISSING: "자미두수는 출생시간이 중요해요. 출생시간을 입력해 주세요.",
   BIRTH_TIME_REQUIRED: ZIWEI_BIRTH_TIME_REQUIRED_MESSAGE,
   CUSTOM_QUESTION_REQUIRED: "별궁에 묻고 싶은 질문을 조금 더 구체적으로 적어 주세요.",
   CALCULATION_FAILED: "자미두수 명반 계산 중 문제가 발생했습니다. 입력값을 확인한 뒤 다시 시도해 주세요.",

@@ -19035,7 +19035,7 @@ function renderZiwei(p, natal, targetId) {
       html += '<div style="margin-top:6px;color:#d8cdee;">' + _ZW_BIRTH_TIME_BLOCK_DETAIL + '</div>'
         + '<div style="margin-top:6px;color:#d8cdee;">태어난 시간 없이도 볼 수 있는 상담</div>'
         + '<ul style="margin:4px 0 0;padding-left:18px;">'
-        + '<li><a href="/life-book-ai/" style="color:#f5d991;font-weight:700;">인생의 책 (사주)</a> · 태어난 시간 없이도 연·월·일 세 기둥으로 풀어요</li>'
+        + '<li><a href="/life-book-ai/" style="color:#f5d991;font-weight:700;">인생의 책 (사주)</a> · 태어난 시간 없이도 연월일 세 기둥으로 풀어요</li>'
         + '<li><a href="/astrology-ai/" style="color:#f5d991;font-weight:700;">점성술 전문가 상담</a> · 시간 없이도 태양과 행성의 별자리로 풀어요</li>'
         + '</ul>';
     }
