@@ -72,7 +72,7 @@ updated: 2026-12-17
 | 고객 문장(정적 화면·보충 문단) | `traitChapterParagraphs(profile, assignment, { speech: 'haeyo' \| 'hae', used })`. `used`는 결과 하나에 하나만 만드는 `new Set()`이고, 모든 장에 같은 것을 넘겨야 "대신"·"사실은"·"장점이에요" 같은 이음말이 되풀이되지 않는다. 해라체는 아직 없다 |
 | 생성된 글에 성향이 빠졌는지 | `findTraitInText(fact, text)`, 빠진 문단은 `missingTraitParagraphs(...)`. 채우는 데만 쓰고 결과를 막는 조건으로 쓰지 않는다 |
 
-**켜고 고정하기.** [engine-rollout.js](../../worker/lib/engine-rollout.js)의 `TRAIT_PROFILE_V2`에 상품 id를 쉼표로 적으면 그 상품의 새 기록만 2판으로 시작한다. 지금은 영냥이 28종(`yeongnyangi-…`)과 무료 운세(`yeongnyangi-free`), 초융합·운명 상담·인연의 서·네오 작전실·카르마·찻집 사주(`fusion`·`guardian`·`love-codex`·`neo`·`karma`·`tea-house`), 숙요 상담 셋(`sukuyo-compatibility-ai`·`tea-house-sukuyo`·`guardian-sukuyo`)이 켜져 있다. 상품 코드는 `pinTraitFirst(existing, env, id)`로 판을 저장하고 이후에는 저장된 값(`'v1'` 또는 `'v2'`)만 읽는다. id를 넘기지 않는 기존 호출은 1판 그대로다. 🔴 `love-secret-ai.js`는 핀이 있으면 결과를 1판 값으로 덮어쓰므로, 2판을 켤 때 그 줄을 함께 고친다.
+**켜고 고정하기.** [engine-rollout.js](../../worker/lib/engine-rollout.js)의 `TRAIT_PROFILE_V2`에 상품 id를 쉼표로 적으면 그 상품의 새 기록만 2판으로 시작한다. 지금은 영냥이 28종(`yeongnyangi-…`)과 무료 운세(`yeongnyangi-free`), 초융합·운명 상담·인연의 서·네오 작전실·카르마·찻집 사주(`fusion`·`guardian`·`love-codex`·`neo`·`karma`·`tea-house`), 숙요 상담 셋(`sukuyo-compatibility-ai`·`tea-house-sukuyo`·`guardian-sukuyo`)이 켜져 있다. 상품 코드는 `pinTraitFirst(existing, env, id)`로 판을 저장하고 이후에는 저장된 값(`'v1'` 또는 `'v2'`)만 읽는다. id를 넘기지 않는 기존 호출은 1판 그대로다. `love-secret-ai.js`는 `loveSecretTraitPin`으로 시작한 판을 그대로 이어 쓴다(2-5b에서 덮어쓰기를 고침). 2판 지시문 자체는 아직 없다.
 
 **검사.** `node --test __tests__/ui/trait-profile-v2.test.mjs __tests__/ui/trait-profile-v2-systems.test.mjs __tests__/ui/trait-profile-v2-sky-cards.test.mjs __tests__/ui/natal-mansion.test.mjs`. 표본은 `node scripts/build-trait-samples.mjs`로 다시 만든다. 무작위 1,500명에서 첫 성향 조합 300가지 이상·한 조합 3% 이하, 같은 자리에서 반대되는 말 0건, 생시를 알 때와 모를 때의 모순 0건을 본다.
 
@@ -114,7 +114,8 @@ updated: 2026-12-17
 - 보강은 모든 검사와 교정이 끝난 뒤 첫 문단 앞에 저장된 문장을 더한다. 거부 조건은 없고 실패하면 본문을 그대로 낸다.
 - 입력이 상한을 넘으면 성향 줄만 줄인다(0 전부, 1 짧은 사본, 2 이름만). 성향 줄을 다 빼도 넘는 호출은 줄이지 않는다.
 - 부딪히는 예전 지시는 `RECOGNITION_SETTLEMENTS`([consultation-counsel.mjs](../../lib/fortune/consultation-counsel.mjs))에서 v6 표식이 있을 때만 바꾼다. 원문이 바뀌면 `answer-voice-v6.test.mjs`가 잡는다.
-- 켜지지 않는 경우: 한국어가 아닌 상담, 찻집 타로(찻집 숙요는 아래 2-4a가 맡는다), 카르마·찻집 후속 질문(예전 말투). 생시를 모르면 자미 명반은 근거로 쓰지 않는다. 상품 하나를 끄려면 `TRAIT_PROFILE_V2`에서 그 id만 지운다. 이미 시작한 상담은 저장본으로 끝까지 간다.
+- 후속 질문(2-5b): 카르마와 찻집은 성향 묶음이 저장된 상담에서만 v6로 답하고, 처음 상담에서 알아본 대표 성향 한 줄을 다시 싣는다(`followUpTraitLines`). 묶음이 없는 상담의 후속 질문은 예전 말투 그대로다(`__tests__/ui/follow-up-voice-v6.test.mjs`가 옛 지시문 해시를 들고 있다).
+- 켜지지 않는 경우: 한국어가 아닌 상담, 찻집 타로(찻집 숙요는 아래 2-4a가 맡는다). 생시를 모르면 자미 명반은 근거로 쓰지 않는다. 상품 하나를 끄려면 `TRAIT_PROFILE_V2`에서 그 id만 지운다. 이미 시작한 상담은 저장본으로 끝까지 간다.
 - 검사: `node --test __tests__/ui/consultation-trait-pack.test.mjs __tests__/ui/answer-voice-v6.test.mjs`, `node scripts/run-mock-tests.mjs jest __tests__/worker/{fusion-trait-pack,guardian-trait-pack,master-love-codex-paid-delivery,neo-paid-delivery,karma-chapter-plan-v2,fortune-tea-house-saju-timing}.test.js`. 옛 지시문은 2-3a 직전 소스로 잰 해시를 이 시험들이 들고 있다.
 
 ### 별 체계 상담: 자미·점성·베다·나크샤트라·질문 AI·휴먼 디자인 (2026-12-17 2-4b)
@@ -145,6 +146,21 @@ updated: 2026-12-17
 - 유료 정적 상품은 [reading-edition.mjs](../../lib/consultation/reading-edition.mjs) 3판부터 월숙표를 쓴다.
 - 새 상담은 안숙·위험숙·성숙 분류를 쓰지 않는다. 관계는 명·업태·영친·우쇠·안괴·성위와 전통 거리(근 1~4, 중 5~9, 원 10~13)로만 말하고 두 사람의 성향을 먼저 말한다.
 - 검사: `node --test __tests__/ui/sukuyo-lunar-table.test.mjs __tests__/ui/sukuyo-mansion-rule-wiring.test.mjs __tests__/ui/sukuyo-reading-traits.test.mjs __tests__/ui/natal-mansion.test.mjs`. 숙을 계산하는 코드가 산출법을 넘기지 않으면 배선 시험이 잡는다.
+- 시간대가 빈 출생(2-5b): 월숙표 판(`mansionRule: lunar-table-v1`)에서만 빈 시간대를 한국 시각으로 읽는다(`localMomentToUtc(..., {blankAsKst})`). 숫자 0·`'UTC'`처럼 적어 준 UTC 는 그대로 UTC 다. 판이 없는 예전 계산은 바뀌지 않는다(`__tests__/ui/sukuyo-blank-timezone.test.mjs`).
+
+### 출생 판 없이 읽는 상담: 토템·손금·반려동물·해몽·요가 (2026-12-17 2-5b)
+
+공통 손잡이는 [recognition-first.js](../../worker/lib/recognition-first.js)다. 새 한국어 상담이 시작할 때 `recognitionVoice(env, id, locale)`로 스위치를 한 번 읽고 `answerVoice: 'answer-voice-v6'`을 기록에 저장한다. 알아보는 근거는 계산된 입력뿐이며 지나간 일을 지어내지 않는다.
+
+| 상품 (스위치 id) | 알아보는 근거 | 어디서 | 판 고정 |
+|---|---|---|---|
+| 애니멀 토템 (`animal-totem`) | 출생 정보를 주면 사주 2판 대표 성향(근거 이름은 뗀다), 없으면 뽑힌 동물 한 마리 | `opening`. 대표 성향이 빠지면 화면에 보일 때 저장한 문장을 앞에 더한다 | 서술 엔진 상태(`answerVoice`·`traitPack`) |
+| 손금 (`palm`) | 이번 사진에서 읽힌 주요 선(detected) | ■ 한 문장 요약·타고난 성향 첫 문장 | 결제 전 한 번 생성해 저장. `interpretation.policy.answerVoice` |
+| 반려동물 사주 (`pet-saju-ai`) | 종·품종·명식의 강한 기운과 부족한 기운(8지표·오늘 운세는 쓰지 않는다) | 리포트 `personality:0`, 궁합 `overview:0` | 서술 엔진 상태 |
+| 정신분석 해몽 (`dream`) | 꿈의 정서(tone)·표지·손님이 적은 마음 | `chapter-1-a` | 서술 엔진 상태 |
+| 요가 코스 (`yoga-guru`) | 손님이 적은 몸 상태. 없으면 예전 지시문 | 첫 Warmup instructions 첫 줄. 코스 JSON 검사 때문에 v6 블록 대신 짧은 규칙만 붙인다 | 서술 엔진 상태 |
+
+- 옛 판 보존: 각 상품 시험의 `성향 먼저(2026-12-17 2-5b)` 묶음이 2-5b 직전 소스로 잰 지시문 해시를 들고 있다. `node scripts/run-mock-tests.mjs jest __tests__/worker/{animal-totem-paid-delivery,palm-paid-delivery,pet-paid-delivery,dream-psycho-analysis.route,yoga-paid-delivery}.test.js`.
 
 ## 플래그와 고정
 

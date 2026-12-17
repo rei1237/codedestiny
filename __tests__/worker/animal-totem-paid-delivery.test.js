@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import { withSettle } from "../fixtures/per-use-settle-mock.mjs";
 import { jest } from '@jest/globals';
+import { createHash } from "node:crypto";
 let route,docs,provider,revoked,userId,fault,lost,external,kind,mode;
 let serial=0;let owner='64b7f2a1c3d4e5f601234567',clone=value=>structuredClone(value);
 const get=(doc,key)=>key.split('.').reduce((value,key)=>value?.[key],doc);
@@ -110,4 +111,32 @@ test('a single-paragraph answer is split at each card and gains a change conditi
 test('an answer that already has paragraphs and a change condition is kept as written',async()=>{
  const written=names=>[...names.map((name,i)=>`${name} 카드는 ${i+1}번째 자리에서 일과 관계의 속도를 다시 맞추라고 말합니다. ${'서로의 역할이 어긋나는 장면을 하나씩 짚어 봅니다'} ${i+1}번째로요.`),'다만 한 주가 지나도 피로가 줄지 않는다면 이 방향은 달라집니다. 그때는 맡은 일의 범위부터 다시 정해 보세요.'].join('\n\n');
  answerWith(written);expect((await start()).status).toBe(200);expect(savedAnswer()).toBe(written(cardNames()));
+});
+
+// 2026-12-17 2-5b: 성향 먼저(answer-voice-v6). 옛 판 해시는 2-5b 직전 소스(f2cfe6ed4a)로 만든 지시문에서 쟀다.
+describe('성향 먼저(2026-12-17 2-5b)',()=>{
+ const sha=value=>createHash('sha256').update(JSON.stringify(value).replace(/[a-f0-9]{64}/g,'H')).digest('hex');
+ const birth={birthDate:'1990-05-15',birthTime:'15:30',gender:'female',calendarType:'solar'};
+ const postIn=(env,body)=>route(new Request('https://mock.test/api/animal-totem/reading',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}),env);
+ const seen=()=>provider.mock.calls.map(([,prompt,options])=>[prompt,options.systemPrompt]);
+ test('스위치가 꺼졌을 때 시작한 기록의 지시문은 바꾸기 전과 글자까지 같다',async()=>{
+  for(const type of ['one','three','five'])for(const withBirth of [false,true]){docs=[];kind=type;await postIn({},{...original(),...(withBirth?{birth}:{})});}
+  expect(provider).toHaveBeenCalledTimes(6);expect(sha(seen())).toBe('80fc31084486b611e5629f54e9a95647de7d1c50c2198de096a7e1e66fd13b75');
+ });
+ const ON={TRAIT_PROFILE_V2:'animal-totem'},V6='[알아봐 주기 상담 계약 answer-voice-v6]';
+ const resumeIn=env=>postIn(env,{mode:kind,resumeResultId:docs[0].executionKey});
+ test('스위치를 켜면 새 상담은 알아봐 주기로 시작하고, 출생 정보를 주면 사주 대표 성향을 근거 이름 없이 싣고 빠지면 채운다',async()=>{
+  await postIn(ON,original());let [prompt,system]=seen()[0];
+  expect(system).toContain(V6);expect(prompt).toContain('[알아봐 주기 근거 — 뽑힌 동물이 비추는 지금의 마음]');expect(prompt).not.toContain('질문을 받아 안는 인사');
+  expect(docs[0].metadata.paidNarrative.answerVoice).toBe('answer-voice-v6');
+  docs=[];provider.mockClear();const response=await postIn(ON,{...original(),birth});[prompt,system]=seen()[0];
+  expect(prompt).toContain('초여름 불 앞에 놓인 쇠');expect(prompt).not.toMatch(/사주|庚|巳/);expect(docs[0].metadata.paidNarrative.traitPack).toBeTruthy();
+  expect((await response.json()).narrative.opening).toContain('손이 먼저 나가요');
+ });
+ test('판은 시작할 때 정해지고 재개할 때 스위치를 다시 읽지 않는다',async()=>{
+  provider.mockImplementationOnce(async()=>({ok:false}));await postIn({},original());provider.mockClear();await resumeIn(ON);
+  expect(seen()[0][1]).not.toContain(V6);
+  docs=[];provider.mockImplementationOnce(async()=>({ok:false}));await postIn(ON,original());provider.mockClear();await resumeIn({});
+  expect(seen()[0][1]).toContain(V6);
+ });
 });

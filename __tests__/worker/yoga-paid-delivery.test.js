@@ -1,5 +1,6 @@
 /** @jest-environment node */
 import { jest } from '@jest/globals';
+import { createHash } from "node:crypto";
 let route,docs,provider,revoked,userId,fault,lost,external,kind,mode;
 let owner='64b7f2a1c3d4e5f601234567',clone=value=>structuredClone(value);
 const get=(doc,key)=>key.split('.').reduce((value,key)=>value?.[key],doc);
@@ -90,4 +91,28 @@ test.each([30,60])('Toss %i-minute original prompt, one delivery, resumed read a
  await expect(nativeYogaLibraryItem({},auth,{...purchase,nativeService:'nakshatra'})).rejects.toMatchObject({code:'RESULT_NOT_FOUND'});
  revoked=true;await expect(state(false)).rejects.toThrow('ORDER_REVOKED');
  expect(provider).toHaveBeenCalledTimes(1);
+});
+
+// 2026-12-17 2-5b: 성향 먼저(answer-voice-v6). 옛 판 해시는 2-5b 직전 소스(f2cfe6ed4a)로 만든 지시문에서 쟀다.
+describe('성향 먼저(2026-12-17 2-5b)',()=>{
+ const sha=value=>createHash('sha256').update(JSON.stringify(value).replace(/[a-f0-9]{64}/g,'H')).digest('hex');
+ const seen=()=>provider.mock.calls.map(([,prompt,options])=>[prompt,options.systemPrompt??null]);
+ const ownState=()=>original();
+ test('스위치가 꺼졌을 때 시작한 기록의 지시문은 바꾸기 전과 글자까지 같다',async()=>{
+  const mood={...ownState(),userPrompt:'수련자의 현재 상태: "어깨가 뭉치고 잠을 설쳤어요"\n\n선택한 코스: 30분 코스'};
+  await start();docs=[];await post(mood);expect(provider).toHaveBeenCalledTimes(2);expect(sha(seen())).toBe('18cf9fb6981d7427bdac773d66e139713aa82a687ddc8c91263e4ea1e7fe7c98');
+ });
+ const ON={TRAIT_PROFILE_V2:'yoga-guru'};
+ const postIn=(env,body)=>route(new Request('https://mock.test/api/yoga-guru',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}),env);
+ const moodBody=()=>({...ownState(),userPrompt:'수련자의 현재 상태: "어깨가 뭉치고 잠을 설쳤어요"\n\n선택한 코스: 30분 코스'});
+ test('스위치를 켜면 몸 상태를 적은 새 코스만 첫 Warmup 에서 그 상태를 알아봐 준다',async()=>{
+  await postIn(ON,moodBody());expect(seen()[0][0]).toContain('[알아봐 주기 근거 — 수련자가 적은 지금의 몸 상태]');expect(seen()[0][0]).toContain('어깨가 뭉치고 잠을 설쳤어요');
+  expect(docs[0].metadata.paidNarrative.answerVoice).toBe('answer-voice-v6');
+  docs=[];provider.mockClear();await postIn(ON,original());expect(seen()[0][0]).not.toContain('[알아봐 주기 근거');expect(docs[0].metadata.paidNarrative).not.toHaveProperty('answerVoice');
+ });
+ test('판은 시작할 때 정해지고 재개할 때 스위치를 다시 읽지 않는다',async()=>{
+  const resumeIn=env=>postIn(env,{resumeResultId:docs[0].executionKey});
+  provider.mockImplementationOnce(async()=>({ok:false}));await postIn({},moodBody());provider.mockClear();await resumeIn(ON);expect(seen()[0][0]).not.toContain('[알아봐 주기 근거');
+  docs=[];provider.mockImplementationOnce(async()=>({ok:false}));await postIn(ON,moodBody());provider.mockClear();await resumeIn({});expect(seen()[0][0]).toContain('[알아봐 주기 근거');
+ });
 });

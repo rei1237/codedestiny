@@ -583,6 +583,8 @@ export async function handlePalmRoutes(request, env, native) {
             policy: {
               imageDirectVisionUsed: usedVision,
               provider: deepConsult?.provider || "",
+              // 2026-12-17 2-5b: 알아봐 주기 먼저(answer-voice-v6)로 쓴 해석에만 남는다.
+              ...(deepConsult?.answerVoice ? { answerVoice: deepConsult.answerVoice } : {}),
             },
           }
         : null,
