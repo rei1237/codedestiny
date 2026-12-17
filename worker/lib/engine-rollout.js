@@ -39,7 +39,7 @@ export const ENGINE_ROLLOUT_FLAGS = Object.freeze({
     'yeongnyangi-fusion-saju-ziwei', 'yeongnyangi-fusion-sukuyo-vedic', 'yeongnyangi-fusion-astrology-tarot', 'yeongnyangi-fusion-all',
     'yeongnyangi-free',
     // 2026-12-17 2-3a: 초융합, 연이·네오 운명 상담, 인연의 서, 네오 작전실, 카르마, 찻집 사주. 새 한국어 상담부터 성향 묶음(worker/lib/consultation-trait-pack.js)을 저장한다.
-    'fusion', 'guardian', 'love-codex',
+    'fusion', 'guardian', 'love-codex', 'neo',
   ].join(','),
   // 본명숙을 음력 월숙표로 세는 상품 id CSV(worker/lib/natal-mansion.js, 2026-12-17 사용자 승인). 'true' 는 전부. 빈 값이면 모두 지금 방식 그대로다.
   // 🔴 상품끼리 다른 숙이 나오지 않게 2-4 에서 숙요를 쓰는 모든 상품을 한꺼번에 켠다. 새 기록에만 고정되고 이미 산 결과는 바뀌지 않는다.

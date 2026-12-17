@@ -119,7 +119,7 @@ for (const mode of ["solo", "compat"]) {
       // 기대 목록의 정본은 세션에 고정된 manifest 이고, 없으면 모드 구성으로 폴백한다.
       expectedChapters: () => chapters, CHAPTER_ATTEMPT_LIMIT: 3,
       saveCodexDelivery: save, resultStorageUnavailable: storageError,
-      hasRepeatedReportPassage: () => false, dedupeChapterAgainst: chapter => chapter,
+      hasRepeatedReportPassage: () => false, dedupeChapterAgainst: chapter => chapter, supplementCodexTraits: chapter => chapter,
       codexChapterFloor, codexChapterRepairFloor, codexDedupedChapterFloor, countPaidReportBodyChars: quality.countPaidReportBodyChars,
       MasterLoveCodexSession: model, CHAPTER_BATCH_SIZE: 3, CHAPTER_CONCURRENCY: 3,
       buildMemory: () => "", runWithConcurrency: (items, _count, fn) => Promise.all(items.map(fn)),

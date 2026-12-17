@@ -32,6 +32,16 @@ export function traitPackLines(pack, id, { level = 0, whose = '', then = '이어
     ...(!isDrawPack(saved) && saved.systems.includes('tarot') ? ['- 타로 근거는 지금 취하고 있는 태도다. 타고난 성향이라고 말하지 않는다.'] : []),
   ];
 }
+/**
+ * 두 사람 상담의 지시문 줄. 상담자와 상대의 묶음을 함께 저장한 상담에 쓴다. 상대 묶음이 없으면 한 사람 상담과 같다.
+ * @param {{self:object, partner?:object}} packs @param {string} id @param {{level?:0|1|2, then?:string, later?:string}} [options] later 는 상대를 자세히 다루는 곳의 이름.
+ */
+export function traitPairLines({ self, partner }, id, { level = 0, then, later = '' } = {}) {
+  if (!traitPackOf(partner)) return traitPackLines(self, id, { level, then });
+  const own = self.rows[id] || !partner.rows[id] ? traitPackLines(self, id, { level, whose: '상담자', then }) : [];
+  return [...own, ...(partner.rows[id] ? traitPackLines(partner, id, { level, whose: '상대' }) : []),
+    ...(id === self.opening ? [`- 상대의 대표 성향(${later}에서 자세히 말하므로 여기서는 한 문장만 짚는다): ${partner.head.replace(/^- /u, '')}`] : [])];
+}
 const isDrawPack = (pack) => pack.systems.every((system) => system === 'tarot');
 
 const letters = (text) => String(text || '').replace(/[^\p{L}\p{N}]/gu, '');

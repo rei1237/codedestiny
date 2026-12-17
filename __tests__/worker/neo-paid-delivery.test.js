@@ -88,7 +88,8 @@ beforeAll(async () => {
   jest.unstable_mockModule("../../worker/lib/nakshatra-paid-access.js", () => ({ settlePerUseAccessDecision: async (_env, args) => ({ allowed: args?.decision?.allowed === true, source: "pass", reason: args?.decision?.allowed ? "" : "PAYMENT_REQUIRED" }) }));
   jest.unstable_mockModule("../../worker/lib/moonstone-spend-proof.js", () => ({ findMoonstoneSpendEvidence: async () => mode === "monthly" ? {} : null }));
   jest.unstable_mockModule("../../worker/lib/gemini.js", () => ({ callGeminiText: (...args) => provider(...args) }));
-  jest.unstable_mockModule("../../worker/lib/life-book-ai-saju.js", () => ({ calculateLifeBookAiSaju: (...args) => chart(...args) }));
+  const lifeBook = await import("../../worker/lib/life-book-ai-saju.js");
+  jest.unstable_mockModule("../../worker/lib/life-book-ai-saju.js", () => ({ ...lifeBook, calculateLifeBookAiSaju: (...args) => chart(...args) }));
   jest.unstable_mockModule("../../worker/lib/payment-refund.js", () => ({ autoRefundSinglePaymentDeliveryFailure: (...args) => refund(...args) }));
   jest.unstable_mockModule("../../worker/lib/service-execution-task.js", () => ({ startServiceExecution: async () => ({}), completeServiceExecution: async () => ({}), failServiceExecution: (...args) => refund(...args) }));
   jest.unstable_mockModule("../../worker/lib/llm-cache-store.js", () => ({ createLlmCacheStore: () => null }));
@@ -651,6 +652,68 @@ describe('S7 shinsal facts block', () => {
  it('copying the whole block into every chapter still delivers the paid consultation', async()=>{
   const {calls}=await run('neo','neo','all');
   expect(calls).toBeGreaterThan(22);
+ });
+});
+
+// 성향 묶음(TRAIT_PROFILE_V2 'neo', 2026-12-17 2-3a): 새 한국어 상담만 처음 계산한 차트에서 묶음을 한 번 저장하고 answer-voice-v6 으로 쓴다.
+describe('trait packs', () => {
+ const sajuChart={yearPillar:'庚午',monthPillar:'辛巳',dayPillar:'庚辰',hourPillar:'辛巳',dayMaster:'庚'};
+ const partner={birthDate:'1988-05-20',birthTime:'09:00',gender:'male',calendarType:'solar'};
+ const ON={TRAIT_PROFILE_V2:'neo',CONSULTATION_ANSWER_VOICE_V1:'true'},OFF={...ON,TRAIT_PROFILE_V2:''};
+ const call=(path,payload,env)=>route(new Request(`https://mock.test/api/neo-operation-room/${path}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)}),env);
+ const finish=async env=>{for(let i=0;i<8&&docs[0].status!=='completed';i++)await call('start',{sessionId:docs[0].id},env);expect(docs[0].status).toBe('completed');};
+ beforeEach(()=>chart.mockImplementation(()=>clone(sajuChart)));
+ it('a new Korean session stores one pack, keeps it when switched off, and fills only missing traits after the final check', async()=>{
+  expect((await call('start',body,ON)).status).toBe(202);
+  const meta=clone(docs[0].llmMeta);
+  expect(meta).toMatchObject({traitFirst:'v2',answerVoice:'answer-voice-v6'});
+  expect(Object.keys(meta.traitPacks)).toEqual(['self']);
+  await finish(OFF);
+  expect(docs[0].llmMeta.traitPacks).toEqual(meta.traitPacks);
+  const sent=provider.mock.calls.map(([,prompt])=>prompt);
+  expect(Object.keys(docs[0].llmMeta.sections)).toHaveLength(14);
+  for(const prompt of sent){expect(prompt).toContain('answer-voice-v6');expect(prompt.split('[타고난 성향').length).toBeGreaterThan(1);}
+  expect(sent.filter(prompt=>prompt.includes(`- 대표 성향: ${meta.traitPacks.self.lead}`))).toHaveLength(1);
+  const {initialBriefing}=docs[0];
+  expect(initialBriefing.neoOpening.startsWith('네 얘기부터 한다.')).toBe(true);
+  expect(initialBriefing.repeatedPattern).toEqual(initialBriefing.repeatedChoice);
+  const {neoRegisterDrift,supplementNeoTraits}=await import('../../worker/lib/neo-operation-room-prompt.js');
+  expect(neoRegisterDrift(utils.neoBody(initialBriefing))).toBe(false);
+  expect(supplementNeoTraits(initialBriefing,meta.traitPacks)).toEqual(initialBriefing);
+  expect((await call('refine',{sessionId:docs[0].id,freeform:'작은 선택부터 바꾸겠습니다.'},ON)).status).toBe(202);
+  for(const [,prompt] of provider.mock.calls.slice(14)){expect(prompt).toContain('answer-voice-v6');expect(prompt).toContain('다시 설명하지 않는다');}
+  expect(refund).not.toHaveBeenCalled();
+ });
+ it('a session started before the switch, or in another language, finishes on the old prompts', async()=>{
+  expect((await call('start',body,OFF)).status).toBe(202);
+  expect(docs[0].llmMeta).not.toHaveProperty('traitFirst');
+  delete docs[0].methodSummary;
+  await finish(ON);
+  expect(docs[0].llmMeta).not.toHaveProperty('traitPacks');
+  const {buildNeoInitialSectionPrompt}=await import('../../worker/lib/neo-operation-room-prompt.js');
+  for(const [,prompt] of provider.mock.calls)expect(prompt).not.toMatch(/answer-voice-v6|첫 장에서 이미 말한 성향/);
+  const ctx={...docs[0],answerVoice:'answer-voice-v5'};
+  for(const section of definitions)expect(provider.mock.calls.some(([,prompt])=>prompt.startsWith(buildNeoInitialSectionPrompt(section,ctx)))).toBe(true);
+  docs=[];
+  await call('start',{...body,locale:'en'},ON);
+  expect(docs[0].llmMeta).not.toHaveProperty('traitFirst');
+ });
+ it('prompts without a pack are byte-identical to the ones before the switch existed', async()=>{
+  // 기준 커밋 b4a46ba2e1 에서 잰 1인 14장·궁합 14장·현실 점검 8장 지시문 전체.
+  const m=await import('../../worker/lib/neo-operation-room-prompt.js'),{createHash}=await import('node:crypto');
+  const frozen={selectedMethod:'saju',topic:'직업 / 이직',intensity:'standard',question:'지금 회사에서 이직해도 될까요?',answerVoice:'answer-voice-v5',birthTimeUnknown:false,methodSummary:{method:'saju',summary:'경금 일간, 편관격',evidenceSummary:'경금 일간, 편관격',dayMaster:'庚'}};
+  const refined={...frozen,realityCheck:{choice:'a',freeform:'작은 선택부터 바꾸겠습니다.'},initialBriefing:{},previousAdviceLog:'',previousRefinements:[]};
+  const hash=(list,build,ctx)=>createHash('sha256').update(list.map(section=>build(section,ctx)).join('\n')).digest('hex').slice(0,16);
+  expect([hash(m.NEO_INITIAL_SECTIONS,m.buildNeoInitialSectionPrompt,frozen),hash(m.neoCompatInitialSections('saju'),m.buildNeoInitialSectionPrompt,frozen),hash(m.NEO_REFINED_SECTIONS,m.buildNeoRefinedSectionPrompt,refined)])
+   .toEqual(['f9b9ed4ae0147bca','dd2bd0d9b1ffb05f','0601b71335b43e5d']);
+ });
+ it('a pair session uses both people and names whose trait it is', async()=>{
+  chart.mockImplementation(info=>clone(info?.gender==='male'?{...sajuChart,yearPillar:'戊辰',monthPillar:'丁巳',dayPillar:'乙亥',hourPillar:'辛巳',dayMaster:'乙'}:sajuChart));
+  await call('start',{...body,topic:'연애 / 재회',partnerBirthInput:partner,partnerBirthInfo:partner},ON);
+  expect(Object.keys(docs[0].llmMeta.traitPacks)).toEqual(['self','partner']);
+  const opening=provider.mock.calls.map(([,prompt])=>prompt).find(prompt=>prompt.includes('[타고난 성향 근거: 상담자]'));
+  expect(opening).toContain("상대의 대표 성향('상호 판독' 챕터에서 자세히 말하므로");
+  expect(docs[0].llmMeta.traitPacks.partner.opening).toBe('compatMutualRead');
  });
 });
 

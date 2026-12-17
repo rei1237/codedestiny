@@ -53,7 +53,9 @@ beforeAll(async () => {
   jest.unstable_mockModule("../../worker/lib/gemini.js", () => ({
     callGeminiText: jest.fn(async () => ({ ok: false, error: "not-called" })),
   }));
+  const lifeBook = await import("../../worker/lib/life-book-ai-saju.js");
   jest.unstable_mockModule("../../worker/lib/life-book-ai-saju.js", () => ({
+    ...lifeBook,
     calculateLifeBookAiSaju: jest.fn(async () => ({})),
   }));
   jest.unstable_mockModule("../../worker/lib/ziwei-ai-chart.js", () => ({
@@ -84,6 +86,9 @@ beforeAll(async () => {
     mergeNeoInitialSections: jest.fn(() => ({})),
     mergeNeoRefinedSections: jest.fn(() => ({})),
     neoRegisterDrift: jest.fn(() => false),
+    NEO_TRAIT_CHAPTERS: [],
+    NEO_PARTNER_TRAIT_CHAPTERS: [],
+    supplementNeoTraits: jest.fn((briefing) => briefing),
   }));
   jest.unstable_mockModule("../../worker/lib/db.js", () => ({
     connectDb: jest.fn(async () => undefined),

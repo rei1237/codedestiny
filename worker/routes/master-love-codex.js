@@ -5,7 +5,7 @@ import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequ
 import { deferStoredGgulDelivery, ggulNativeBudgetMs } from '../lib/ggul-native-delivery.js';
 import { appendAnswerVoice, pinAnswerVoice, selectAnswerVoice } from "../lib/consultation-answer-contract.js";
 import { pinTraitFirst, sajuTraitFirstLines, selectTraitFirst, TRAIT_FIRST_META, TRAIT_FIRST_META_V2, traitFirstShadowCheck } from "../lib/trait-profile/index.js";
-import { TRAIT_PACK_VOICE, buildTraitPack, missingTraitText, traitPackLines, traitPackOf, traitPackOn } from "../lib/consultation-trait-pack.js";
+import { TRAIT_PACK_VOICE, buildTraitPack, missingTraitText, traitPackOf, traitPackOn, traitPairLines } from "../lib/consultation-trait-pack.js";
 import { systemTraitProfile } from "../lib/consultation-trait-source.js";
 import { selectShinsalFacts, shinsalFactsPinned } from "../lib/engine-rollout.js";
 import { natalTraitLines, pinnedNatalTraitLines } from "../lib/natal-trait-evidence.js";
@@ -755,12 +755,7 @@ export function codexSessionTraitPacks(env, { mode = "solo", charts = {}, birthI
   }
 }
 function codexTraitPackLines(packs, chapter, level = 0) {
-  const { self, partner } = packs, id = chapter?.id;
-  if (level > 2) return [];
-  if (!partner) return traitPackLines(self, id, { level, then: CODEX_GATE_NEXT });
-  const own = self.rows[id] || !partner.rows[id] ? traitPackLines(self, id, { level, whose: "상담자", then: CODEX_FACING_NEXT }) : [];
-  return [...own, ...(partner.rows[id] ? traitPackLines(partner, id, { level, whose: "상대" }) : []),
-    ...(id === self.opening ? [`- 상대의 대표 성향(3장에서 자세히 말하므로 이 장에서는 한 문장만 짚는다): ${partner.head.replace(/^- /u, "")}`] : [])];
+  return level > 2 ? [] : traitPairLines(packs, chapter?.id, { level, then: packs.partner ? CODEX_FACING_NEXT : CODEX_GATE_NEXT, later: "3장" });
 }
 // 받은 장에 성향이 빠졌으면 저장한 문장을 첫 소제목 아래에 더한다. 판정이 모두 끝난 뒤라 다시 쓰기로 이어지지 않고, 실패하면 본문은 그대로다.
 export function supplementCodexTraits(chapter, packs, earlier = []) {

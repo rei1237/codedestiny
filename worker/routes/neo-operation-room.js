@@ -46,6 +46,9 @@ import { calculateLifeBookAiSaju } from "../lib/life-book-ai-saju.js";
 import { buildLuckJudgement, buildNatalJudgementFacts } from "../lib/saju-luck-judgement.js";
 import { approvedSajuLabels, lifeBookPillars, overlayApprovedLifeBookChart, sajuAuthorityOn } from "../lib/saju-authority-consumer.js";
 import { selectShinsalFacts, shinsalFactsPinned } from "../lib/engine-rollout.js";
+import { TRAIT_FIRST_META_V2 } from "../lib/trait-profile/index.js";
+import { TRAIT_PACK_VOICE, buildTraitPack, traitPackOf, traitPackOn } from "../lib/consultation-trait-pack.js";
+import { systemTraitProfile } from "../lib/consultation-trait-source.js";
 import { calculateZiweiConsumerChart } from "../lib/ziwei-consumer-chart.js";
 import { describeBrightness, formatStarWithBrightness } from "../lib/ziwei-ai-chart.js";
 import { calculateVedicAiChart } from "../lib/vedic-ai-chart.js";
@@ -80,6 +83,9 @@ import {
   mergeNeoInitialSections,
   mergeNeoRefinedSections,
   neoRegisterDrift,
+  NEO_PARTNER_TRAIT_CHAPTERS,
+  NEO_TRAIT_CHAPTERS,
+  supplementNeoTraits,
 } from "../lib/neo-operation-room-prompt.js";
 
 const SERVICE_KEY = "neo-operation-room";
@@ -947,12 +953,42 @@ function withCompat(summary, input, method, selfChart, partnerChart, engineExtra
   return compat ? { ...summary, compat } : summary;
 }
 
-async function calculateMethodSummary(env, normalized, request) {
+// 성향 묶음(2판, 2026-12-17 2-3a). 새 한국어 상담만 시작할 때 llmMeta.traitFirst 'v2' 를 받고, 처음 계산한 차트에서 묶음을 한 번 만들어 저장한다.
+// 만들지 못하면 저장하지 않는다 — 그 상담은 예전 지시문과 말투로 끝까지 간다.
+const NEO_TRAIT_TOPIC = [[/연애|재회/u, "love"], [/돈|재물/u, "money"], [/직업|이직/u, "work"], [/인간관계/u, "people"], [/멘탈|자기관리|반복|실수/u, "mind"]];
+const NEO_TRAIT_PLAN = { innateCore: "mind", innateStrength: "work", repeatedChoice: "decision", misalignedFlow: "people", bluntTruth: "mind", compatConflictPattern: "people", compatRelationStrategy: "love" };
+function neoTraitMeta(input, self, partner = null) {
+  const method = input.selectedMethod;
+  const profile = (chart, info) => {
+    if (!chart) return null;
+    const timeUnknown = info?.birthTimeUnknown === true;
+    if (method === "saju") return systemTraitProfile(method, { pillars: lifeBookPillars(chart), timeUnknown });
+    // 시각을 모르면 자미 명반은 정오 가정이라 성향 근거로 쓰지 않는다.
+    if (method === "ziwei") return timeUnknown ? null : systemTraitProfile(method, chart);
+    if (method === "astrology") return systemTraitProfile(method, timeUnknown ? { chart: chart.resolved?.swissChart, timeUnknown } : chart.resolved?.swissChart);
+    return systemTraitProfile(method, chart);
+  };
+  try {
+    const topic = NEO_TRAIT_TOPIC.find(([pattern]) => pattern.test(input.topic || ""))?.[1] || "decision";
+    const ids = new Set((partner ? neoCompatInitialSections(method) : NEO_INITIAL_SECTIONS).map(section => section.id));
+    const pack = (chart, info, chapters, subject) => buildTraitPack({ profiles: [profile(chart, info)], speech: "haera", subject,
+      chapters: chapters.filter(id => ids.has(id)).map(id => ({ id, topic: id === "topicStyle" ? topic : NEO_TRAIT_PLAN[id] })) });
+    const own = pack(self, input.birthInfo, NEO_TRAIT_CHAPTERS, "self");
+    const other = partner ? pack(partner, input.partnerBirthInfo, NEO_PARTNER_TRAIT_CHAPTERS, "partner") : null;
+    return own ? { answerVoice: TRAIT_PACK_VOICE, traitPacks: { self: own, ...(other ? { partner: other } : {}) } } : {};
+  } catch {
+    return {};
+  }
+}
+
+// onCharts 는 계산한 원본 차트를 받는 귀다. 계산 결과는 바뀌지 않는다.
+async function calculateMethodSummary(env, normalized, request, onCharts = null) {
   const input = normalized.input;
   const partner = input.partnerBirthInfo || null;
   if (input.selectedMethod === "saju") {
     const selfChart = calculateLifeBookAiSaju(input.birthInfo);
     const partnerChart = partner ? calculateLifeBookAiSaju(partner) : null;
+    onCharts?.(selfChart, partnerChart);
     if (sajuAuthorityOn(env)) {
       const self = approvedSajuLabels(lifeBookPillars(selfChart));
       const approvedSaju = partnerChart ? { self, partner: approvedSajuLabels(lifeBookPillars(partnerChart)) } : null;
@@ -964,6 +1000,7 @@ async function calculateMethodSummary(env, normalized, request) {
     const year = new Date().getFullYear();
     const selfChart = calculateZiweiConsumerChart({ birthInfo: input.birthInfo }, { env, year });
     const partnerChart = partner ? calculateZiweiConsumerChart({ birthInfo: partner }, { env, year }) : null;
+    onCharts?.(selfChart, partnerChart);
     return withCompat(summarizeZiwei(selfChart), input, "ziwei", selfChart, partnerChart);
   }
   if (input.selectedMethod === "vedic") {
@@ -991,6 +1028,7 @@ async function calculateMethodSummary(env, normalized, request) {
       vedicChart(input.birthInfo),
       partner ? vedicChart(partner) : Promise.resolve(null),
     ]);
+    onCharts?.(selfChart, partnerChart);
     return withCompat(summarizeVedic(selfChart), input, "vedic", selfChart, partnerChart, {
       // 아쉬타쿠타는 여기서 계산해 넣는다 — neo-operation-room-compat.js 가 nakshatra-* 를 직접
       // 물면 번들러 밖(가드·테스트)에서 로드되지 않는다. 그 이유는 그 파일 머리말에 적혀 있다.
@@ -1003,6 +1041,7 @@ async function calculateMethodSummary(env, normalized, request) {
       prepareAstroPremiumCalculation(env, { birthInput: astroBirthInput(input.birthInfo) }, { requestUrl: request.url }),
       prepareAstroPremiumCalculation(env, { birthInput: astroBirthInput(partner) }, { requestUrl: request.url }),
     ]);
+    onCharts?.(selfPrepared, partnerPrepared);
     return withCompat(
       summarizeAstrology(selfPrepared),
       input,
@@ -1015,7 +1054,7 @@ async function calculateMethodSummary(env, normalized, request) {
     );
   }
   const birth = input.birthInfo;
-  return summarizeAstrology(await prepareAstroPremiumCalculation(env, {
+  const prepared = await prepareAstroPremiumCalculation(env, {
     birthInput: {
       birthDate: birth.birthDate,
       birthTime: birth.birthTimeUnknown ? "12:00" : birth.birthTime,
@@ -1027,7 +1066,9 @@ async function calculateMethodSummary(env, normalized, request) {
       longitude: birth.longitude,
       location: birth.birthPlace,
     },
-  }, { requestUrl: request.url }));
+  }, { requestUrl: request.url });
+  onCharts?.(prepared);
+  return summarizeAstrology(prepared);
 }
 
 // 🔴 맨 영어 단어 provider/system/prompt 를 여기 두면 안 된다. 2차 명령서의 neoReview 챕터는
@@ -1877,16 +1918,18 @@ async function handleStart(request, env, ctx = null, recoveryAuth = null) {
   if (!existing) {
     try {
       // 판정이 재시도마다 달라지지 않게 새 기록을 만들 때 고정한다. 기존 기록은 아래 false 경로로 예전 값을 유지한다.
+      const traitOn = traitPackOn(env, 'neo', locale);
+      let traitMeta = {};
       const initialZiweiSummary = (normalized.input.selectedMethod === 'ziwei' && env?.ZIWEI_CALENDAR_AUTHORITY_V2 === 'true')
         || (normalized.input.selectedMethod === 'saju' && sajuAuthorityOn(env))
-        ? await calculateMethodSummary(env, normalized, request) : null;
+        ? await calculateMethodSummary(env, normalized, request, (self, partner) => { if (traitOn) traitMeta = neoTraitMeta(normalized.input, self, partner); }) : null;
       const historyProfileId = clean(body.historyProfileId,80);
       const lifePin = !auth.tossNative && normalized.input.selectedMethod === "saju" && !normalized.input.partnerBirthInfo && historyProfileId
         ? await pinConsultationHistory(env,"neo",auth.userId,historyProfileId,loadNeoHistory) : undefined;
       await NeoOperationRoomConsultation.create({ id: sessionId, userId: auth.userId, idempotencyKey, inputHash: normalized.inputHash,
         ...(initialZiweiSummary ? { methodSummary: initialZiweiSummary } : {}),
         ...normalized.input, accessType: access.accessType, paymentId: access.paymentId || "", status: "generating",
-        llmMeta: { locale, resumeBody, sections: {}, attempts: {}, ...(lifePin ? {...lifePin,historyProfileId} : {}), answerVoice: selectAnswerVoice(env), ...(auth.tossNative?{tossNative:true}:{}),
+        llmMeta: { locale, resumeBody, sections: {}, attempts: {}, ...(lifePin ? {...lifePin,historyProfileId} : {}), answerVoice: selectAnswerVoice(env), ...(auth.tossNative?{tossNative:true}:{}), ...(traitOn ? { traitFirst: TRAIT_FIRST_META_V2 } : {}), ...traitMeta,
           // 신살 블록 핀(사주 세션만). 생성·재시도·현실 점검 수정은 shinsalFactsPinned 로 읽는다. 키 없는 옛 세션은 계속 꺼진다.
           ...(normalized.input.selectedMethod === 'saju' && selectShinsalFacts(env, 'neo') ? { shinsalFacts: selectShinsalFacts(env, 'neo') } : {}) } });
       existing = await NeoOperationRoomConsultation.findOne({ id: sessionId, userId: auth.userId }).lean();
@@ -1911,8 +1954,10 @@ async function handleStart(request, env, ctx = null, recoveryAuth = null) {
   const filter = { id: sessionId, userId: auth.userId, "llmMeta.lockToken": lockToken, status: { $ne: "completed" } };
   try {
     if (!doc.methodSummary) {
-      const methodSummary = await calculateMethodSummary({ ...env, ZIWEI_CALENDAR_AUTHORITY_V2: 'false', SAJU_GYEOKGUK_AUTHORITY_V2: 'false' }, normalized, request);
-      doc = await saveNeoDelivery(filter, { methodSummary, llmMeta: { ...doc.llmMeta, resumeBody } }, sessionId);
+      let traitMeta = {};
+      const methodSummary = await calculateMethodSummary({ ...env, ZIWEI_CALENDAR_AUTHORITY_V2: 'false', SAJU_GYEOKGUK_AUTHORITY_V2: 'false' }, normalized, request,
+        (self, partner) => { if (doc.llmMeta?.traitFirst === TRAIT_FIRST_META_V2) traitMeta = neoTraitMeta(normalized.input, self, partner); });
+      doc = await saveNeoDelivery(filter, { methodSummary, llmMeta: { ...doc.llmMeta, resumeBody, ...traitMeta } }, sessionId);
     }
     const sections = doc.methodSummary?.compat ? neoCompatInitialSections(normalized.input.selectedMethod) : NEO_INITIAL_SECTIONS;
     const sectionText = row => neoBody(mergeNeoInitialSections(row ? [row] : [], normalized.input, { ...doc.methodSummary, evidenceSummary: "", summary: "" }));
@@ -1944,7 +1989,7 @@ async function handleStart(request, env, ctx = null, recoveryAuth = null) {
       });
       doc = await saveNeoDelivery(filter, { llmMeta: { ...doc.llmMeta, resumeBody, attempts } }, sessionId);
       await startRefundableExecution(env, auth, access, idempotencyKey, sessionId, pricing);
-      const context = { ...normalized.input, birthTimeUnknown: normalized.input.birthInfo?.birthTimeUnknown === true, methodSummary: doc.methodSummary, answerVoice: pinAnswerVoice(doc.llmMeta, env),
+      const context = { ...normalized.input, birthTimeUnknown: normalized.input.birthInfo?.birthTimeUnknown === true, methodSummary: doc.methodSummary, answerVoice: pinAnswerVoice(doc.llmMeta, env), ...(doc.llmMeta.traitPacks ? { traitPacks: doc.llmMeta.traitPacks } : {}),
         ...(shinsalFactsPinned(doc.llmMeta, env, 'neo') ? { shinsalFacts: true } : {}) };
       let queue = Promise.resolve();
       const outcomes = await Promise.allSettled(selected.map(async section => {
@@ -2003,11 +2048,13 @@ async function handleStart(request, env, ctx = null, recoveryAuth = null) {
       if (failure) throw failure.reason;
     }
     const allRows = Object.values(doc.llmMeta.sections || {});
-    const briefing = mergeNeoInitialSections(allRows, normalized.input, doc.methodSummary);
+    let briefing = mergeNeoInitialSections(allRows, normalized.input, doc.methodSummary);
     if (sections.some(section => !accepted(section))) return pendingNeo(doc);
     if (hasRepeatedReportPassage(neoBody(briefing))) throw Object.assign(new Error(LLM_ERROR_MESSAGE), { code: "LLM_FAILED", noRetry: true });
     // 완결 판정(fail-closed): 필수 챕터·필드가 하나라도 비면 전달하지 않는다.
     if (!isNeoOperationRoomComplete({ ...doc, initialBriefing: briefing })) throw Object.assign(new Error(LLM_ERROR_MESSAGE), { code: "LLM_FAILED", noRetry: true });
+    // 판정이 모두 끝난 뒤에 빠진 성향만 저장한 문장으로 채운다.
+    briefing = supplementNeoTraits(briefing, doc.llmMeta.traitPacks);
     if (doc.status !== "delivery_pending") doc = await saveNeoDelivery(filter, { status: "delivery_pending", initialBriefing: briefing,
       messages: [{ role: "user", content: normalized.input.question, createdAt: new Date() }, { role: "assistant", content: JSON.stringify(briefing), createdAt: new Date() }] }, sessionId);
     try { access = await resolveStartAccess({ request, env, auth, body: resumeBody, normalized, pricing, idempotencyKey }); }
@@ -2156,7 +2203,7 @@ async function handleRefine(request, env) {
     const resumeFailed = previous?.answerHash === normalized.realityCheck.answerHash && doc.refinementStatus === "generation_failed";
     const state = previous?.answerHash === normalized.realityCheck.answerHash
       ? (resumeFailed ? { ...previous, sections: previous.sections || {}, attempts: {} } : previous)
-      : { answerHash: normalized.realityCheck.answerHash, realityCheck: normalized.realityCheck, answerVoice: selectAnswerVoice(env), sections: {}, attempts: {} };
+      : { answerHash: normalized.realityCheck.answerHash, realityCheck: normalized.realityCheck, answerVoice: traitPackOf(doc.llmMeta?.traitPacks?.self) ? TRAIT_PACK_VOICE : selectAnswerVoice(env), sections: {}, attempts: {} };
     const accepted = (section, current) => neoRefinedSectionReady(section, current.sections[section.id], doc,
       true);
     const sectionChars = row => countPaidReportBodyChars(neoBody(mergeNeoRefinedSections(row ? [row] : [], doc)));
@@ -2172,7 +2219,7 @@ async function handleRefine(request, env) {
       doc = await saveNeoDelivery(filter, { refinementStatus: "generating", refinementError: null, llmMeta: { ...doc.llmMeta, refinement: { ...state, attempts } } }, sessionId);
       const context = { selectedMethod: doc.selectedMethod, topic: doc.topic, intensity: doc.intensity, question: doc.question, methodSummary: doc.methodSummary,
         initialBriefing: doc.llmMeta.sections?.repeatedChoice?.usedLifeHistory ? {...doc.initialBriefing,repeatedPattern:undefined} : doc.initialBriefing, realityCheck: state.realityCheck, previousAdviceLog: buildPreviousAdviceLog(doc.initialBriefing),
-        previousRefinements: neoRefinementHistory(doc).map(entry=>entry.usedLifeHistory ? {...entry,order:{...entry.order,thisWeekFirstStep:undefined}} : entry), answerVoice: pinAnswerVoice(state, env),
+        previousRefinements: neoRefinementHistory(doc).map(entry=>entry.usedLifeHistory ? {...entry,order:{...entry.order,thisWeekFirstStep:undefined}} : entry), answerVoice: pinAnswerVoice(state, env), ...(doc.llmMeta.traitPacks ? { traitPacks: doc.llmMeta.traitPacks } : {}),
         // 수정 명령서도 상담 시작 때의 핀을 따른다(플래그를 끄면 다음 챕터부터 블록 없이).
         ...(shinsalFactsPinned(doc.llmMeta, env, 'neo') ? { shinsalFacts: true } : {}) };
       let queue = Promise.resolve();
@@ -2367,7 +2414,7 @@ export const __neoOperationRoomTestUtils = {
   summarizeAstrology,
   refundCardPaymentOnFailure,
   CARD_REFUNDED_MESSAGE,
-  neoBody, neoSectionReady,
+  neoBody, neoSectionReady, calculateMethodSummary, neoTraitMeta,
   NEO_SECTION_ROUND_ATTEMPTS, NEO_SECTION_MAX_ATTEMPTS,
 };
 
