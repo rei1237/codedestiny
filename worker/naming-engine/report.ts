@@ -7,6 +7,7 @@ import { salvageTruncatedJsonObject, trimToSentenceBoundary } from "../../lib/ll
 import { normalizeNarrativeBody } from "../lib/paid-narrative-candidate.js";
 import { dedupeCodexBody } from "../lib/master-love-codex-quality.js";
 import { countPaidReportBodyChars } from "../lib/paid-report-quality.js";
+import { namingReadingOf, namingTraitLines, withNamingTraits } from "../lib/naming-trait-lines.js";
 import { correctText, findViolations, fixNarrativeFacts, relationPhrase, type CheckContext, type Violation } from "./checker";
 import {
   ELEMENT_LABEL, GRADE_LABEL, GRID_LABEL, NARRATION_LETTER_COUNT, narratedCandidates,
@@ -73,9 +74,13 @@ export function initialDeliveryV2(view: EngineView): NamingDeliveryV2 {
   return { version: 2, attempts: {}, invalidAttempts: {}, chapters: {}, candidates: engineCards(view, null), narration: null, drafts: {} };
 }
 
-/** 모든 호출이 공유하는 프롬프트 앞부분. 결과 레코드의 generatedPrompt 로 저장된다. */
-export function buildNamingV2Prompt(view: EngineView, saju: SajuLines & Record<string, any>, prefs: NamingV2Prefs): string {
-  const { useful, caution, derivedSupport, timeUnknown, jongConditional, approved } = view.saju;
+/**
+ * 모든 호출이 공유하는 프롬프트 앞부분. 결과 레코드의 generatedPrompt 로 저장된다.
+ * reading 은 성향 묶음을 저장한 새 작명첩에만 있다(worker/lib/naming-traits.js). 없으면 예전 글자 그대로다.
+ */
+export function buildNamingV2Prompt(view: EngineView, saju: SajuLines & Record<string, any>, prefs: NamingV2Prefs, reading: any = null): string {
+  const { useful, caution, derivedSupport, timeUnknown, jongConditional } = view.saju;
+  const approved: any = reading?.approvedSaju || view.saju.approved;
   const syllables = Array.from(view.surname.hangul);
   const candidates = view.candidates.map((candidate) => {
     const chars = candidate.chars.map((char) => {
@@ -113,11 +118,12 @@ export function buildNamingV2Prompt(view: EngineView, saju: SajuLines & Record<s
     `명식: 년주 ${saju.yearPillar || "미상"} · 월주 ${saju.monthPillar || "미상"} · 일주 ${saju.dayPillar || "미상"} · 시주 ${saju.hourPillar || "미상"}`,
     `일간: ${saju.dayMaster || "미상"} / 월령: ${saju.monthCommand || "미상"} / 오행 분포: ${saju.fiveElementBalance || "미상"}`,
     saju.strengthAnalysis ? `일간의 힘: ${saju.strengthAnalysis}` : "",
-    approved ? `격국: ${approved.gyeokguk} / 일간 강약: ${approved.strength} / 용신: ${approved.yongshinLabel} / 기신: ${approved.gisinLabel}` : "",
+    reading?.approvedSaju ? [["격국", approved.gyeokguk], ["일간 강약", approved.strength], ["힘이 되는 기운", approved.yongshinLabel]].filter(([, value]) => value).map(([name, value]) => `${name}: ${value}`).join(" / ")
+      : approved ? `격국: ${approved.gyeokguk} / 일간 강약: ${approved.strength} / 용신: ${approved.yongshinLabel} / 기신: ${approved.gisinLabel}` : "",
     ...(approved ? approved.promptRules.map((rule) => `해석 규칙: ${rule}`) : []),
     approved ? `작명 계산 기준 오행(이름 글자 선택용, 확정 용신 아님): ${labels(useful)} / 작명 계산 주의 오행: ${caution.length ? labels(caution) : "없음"}${derivedSupport.length ? ` / 기준 오행을 돕는 오행: ${labels(derivedSupport)}` : ""}` : `용신(이름으로 채울 오행): ${labels(useful)} / 주의 오행: ${caution.length ? labels(caution) : "없음"}${derivedSupport.length ? ` / 용신을 돕는 오행: ${labels(derivedSupport)}` : ""}`,
-    timeUnknown ? (approved ? "출생 시간 미상: 격국과 용신은 판정 보류이며, 이름 글자는 세 기둥의 작명 계산 기준으로 골랐다는 점을 밝히세요." : "출생 시간 미상: 시주 없이 세 기둥으로 판단했다는 점을 밝히세요.") : "",
-    !approved && jongConditional ? "종격 가능성이 있어 용신 판단에 조건이 붙는다는 점을 밝히세요." : "",
+    timeUnknown && !reading ? (approved ? "출생 시간 미상: 격국과 용신은 판정 보류이며, 이름 글자는 세 기둥의 작명 계산 기준으로 골랐다는 점을 밝히세요." : "출생 시간 미상: 시주 없이 세 기둥으로 판단했다는 점을 밝히세요.") : "",
+    !approved && !reading && jongConditional ? "종격 가능성이 있어 용신 판단에 조건이 붙는다는 점을 밝히세요." : "",
     "",
     "[작명 엔진 확정 후보 — 순위·한자·획수·수리·오행은 이 표가 정답]",
     ...candidates,
@@ -126,10 +132,10 @@ export function buildNamingV2Prompt(view: EngineView, saju: SajuLines & Record<s
     ...prefLines,
     "",
     "[반드시 지킬 규칙]",
-    consultationLifeEditorial({service:"naming-prompt"}),
+    reading ? "" : consultationLifeEditorial({service:"naming-prompt"}),
     "- 한자·획수·수리 4격·오행 값은 위 표에 있는 것만 쓰세요. 새로 계산하거나 다른 숫자를 쓰지 말고, 표에 없는 한자를 쓰지 마세요.",
     "- 후보를 새로 만들거나 순위를 바꾸지 마세요.",
-    "- 이름이 운명을 정한다고 단정하지 마세요. 성공·재물·건강을 보장하거나 공포를 주는 표현, 다른 이름을 깎아내리는 표현을 쓰지 마세요.",
+    reading ? "- 성공·재물·건강을 보장하거나 공포를 주는 표현, 다른 이름을 깎아내리는 표현은 해명 없이 아예 쓰지 마세요." : "- 이름이 운명을 정한다고 단정하지 마세요. 성공·재물·건강을 보장하거나 공포를 주는 표현, 다른 이름을 깎아내리는 표현을 쓰지 마세요.",
     "- 삼재는 학파마다 해석이 달라 참고 지표로만 다루세요. 삼재는 천격·인격·지격 수리의 끝자리로 정한 오행 세 개의 조합이며 초성·중성·종성과는 관계없습니다.",
     "- 오행의 생극 방향을 뒤집지 마세요. 상생은 목생화·화생토·토생금·금생수·수생목, 상극은 목극토·토극수·수극화·화극금·금극목입니다. 소리오행 관계는 표에 적힌 방향 그대로 쓰세요.",
     "- 한자의 자원오행은 표에 적힌 값만 쓰세요. 성씨 한자의 자원오행은 이 계산에 쓰지 않으므로 성씨 한자에 오행을 붙이지 마세요.",
@@ -147,6 +153,13 @@ const CHAPTER_GUIDES: Record<number, string> = {
   8: "출생신고 전 인명용 한자 조회, 이체 코드 글자 확인, 가족이 소리 내어 불러 보기, 출생 시간 재확인 같은 실무 점검을 안내하세요.",
 };
 
+// 성향 묶음을 저장한 새 작명첩의 장 안내. 여기 없는 장은 위 안내를 그대로 쓴다.
+const TRAIT_CHAPTER_GUIDES: Record<number, string> = {
+  1: "이름을 받을 사람이 어떤 결을 타고났는지 먼저 알아봐 주고, 그 결에 이름이 무엇을 보태는지, 1순위 후보를 왜 앞에 두었는지 소개하세요.",
+  2: "명식·오행 분포·일간의 힘을 풀고, 작명 계산 기준 오행과 주의 오행이 이름 글자 선택에 어떻게 쓰였는지 설명하세요.",
+  6: "1순위 후보를 이 사람의 결과 이어 최종 추천으로 정리하고, 다른 선택을 할 만한 조건도 함께 적으세요.",
+};
+
 function parseJson(text: string): any {
   const source = String(text || "");
   try { return JSON.parse(source.slice(source.indexOf("{"), source.lastIndexOf("}") + 1)); } catch { return salvageTruncatedJsonObject(source); }
@@ -156,12 +169,13 @@ function usable(ai: any): boolean { return Boolean(ai?.ok) && !/mock/i.test(ai.p
 const toldRanks = (view: EngineView) => narratedCandidates(view).map((candidate) => candidate.rank).join(", ");
 
 function narrationPrompt(snapshot: any): string {
+  const traits = namingTraitLines(snapshot.traitReading, "narration");
   return `${snapshot.generatedPrompt}
 
 [이번 호출 범위]
 이번 요청은 후보별 짧은 서술 단계입니다. 8장 본문은 아직 쓰지 마세요.
 순위 ${toldRanks(snapshot.engine)} 후보 각각에 meaning(한자 뜻풀이), sajuSupport(사주 보완 설명), soundFeel(부르는 소리의 느낌)을 항목마다 80~140자로 쓰세요.
-그중 앞의 ${NARRATION_LETTER_COUNT}개 후보에는 부모에게 건네는 짧은 편지 letter 를 150~300자로 쓰세요.
+그중 앞의 ${NARRATION_LETTER_COUNT}개 후보에는 부모에게 건네는 짧은 편지 letter 를 150~300자로 쓰세요.${traits.length ? `\n${traits.join("\n")}\n- 편지는 이 결을 한마디로 짚고 이름에 담은 바람으로 잇습니다. 편지마다 다른 말로 시작하세요.` : ""}
 수치는 위 표의 값만 쓰고, 표에 없는 한자를 쓰지 마세요.
 JSON만 출력: {"names":[{"rank":1,"meaning":"...","sajuSupport":"...","soundFeel":"..."}],"letters":[{"rank":1,"letter":"..."}],"evidenceHash":"${snapshot.evidenceHash}"}. 계산 근거 해시를 그대로 돌려주세요.`;
 }
@@ -170,12 +184,13 @@ function chapterPrompt(snapshot: any, id: number, title: string, draft: { body: 
   const feedback = draft
     ? `\n[이전 초안 교정]\n이전 초안에서 표와 다른 값이나 금지 표현이 발견되었습니다: ${draft.violations.slice(0, 8).map((v) => v.detail).join(", ")}.\n아래 교정본의 방향을 살리되, 표에 없는 한자·숫자와 금지 표현 없이 이 장 전체를 다시 쓰세요.\n${draft.body.slice(0, 4000)}\n`
     : "";
+  const traits = namingTraitLines(snapshot.traitReading, id);
   return `${snapshot.generatedPrompt}
 
 [이번 호출 범위]
 ${id}장 '${title}' 하나만 작성하세요. 다른 장은 쓰지 마세요.
-${id === 2 && snapshot.engine?.saju?.approved ? "명식·오행 분포·일간의 힘을 풀고, 격국과 용신 후보 상태를 그대로 전한 뒤, 작명 계산 기준 오행과 주의 오행이 이름 글자 선택에 어떻게 쓰였는지 설명하세요. 단일 용신이나 단일 기신으로 확정해 쓰지 마세요." : CHAPTER_GUIDES[id] || ""}${id === 4 ? `
-[이번 장 후보] 순위 ${toldRanks(snapshot.engine)}` : ""}
+${traits.length && TRAIT_CHAPTER_GUIDES[id] ? TRAIT_CHAPTER_GUIDES[id] : id === 2 && snapshot.engine?.saju?.approved ? "명식·오행 분포·일간의 힘을 풀고, 격국과 용신 후보 상태를 그대로 전한 뒤, 작명 계산 기준 오행과 주의 오행이 이름 글자 선택에 어떻게 쓰였는지 설명하세요. 단일 용신이나 단일 기신으로 확정해 쓰지 마세요." : CHAPTER_GUIDES[id] || ""}${id === 4 ? `
+[이번 장 후보] 순위 ${toldRanks(snapshot.engine)}` : ""}${traits.length ? `\n${traits.join("\n")}` : ""}
 계산 근거 → 생활에서의 사용 패턴과 구체적 사례 → 반대 조건/주의점 → 현실적인 선택과 행동을 배분하세요. 앞선 다른 장의 설명을 반복하지 마세요.
 본문만 공백·마크다운·제목 제외 최소 2,500자, 목표 3,200~3,700자. 소제목과 짧은 문단으로 작성하세요.
 ${feedback}JSON만 출력: {"title":"현재 출력 언어로 장 제목", "body":"본문", "evidenceHash":"${snapshot.evidenceHash}"}. 계산 근거 해시를 그대로 돌려주세요.`;
@@ -274,6 +289,9 @@ export async function generateNamingWaveV2(snapshot: any, checkpoint: (state: Na
   state.drafts ||= {};
   state.chapters ||= {};
   const persist = () => checkpoint(structuredClone(state));
+  // 성향은 검사·교정이 모두 끝난 장에만 더한다. 빠진 성향 때문에 장을 거부하거나 다시 만들지 않는다.
+  const filled = (id: number, body: string) => namingReadingOf(snapshot.traitReading)
+    ? withNamingTraits(snapshot.traitReading, id, body, Object.entries(state.chapters).filter(([key]) => Number(key) !== id).map(([, chapter]) => chapter.body).join("\n")) : body;
   const titleOf = (id: number) => deps.chapterTitles[id - 1] || `${id}장`;
 
   if (!state.narration) {
@@ -338,7 +356,7 @@ export async function generateNamingWaveV2(snapshot: any, checkpoint: (state: Na
       const rawTitle = String(value.title || title).replace(/[\r\n#]/g, " ").trim().slice(0, 120);
       const chapterTitle = rawTitle && !findViolations(rawTitle, ctx).length ? rawTitle : title;
       if (!corrected.violations.length) {
-        state.chapters = { ...state.chapters, [id]: { id, title: chapterTitle, body: corrected.text, source: "llm" } };
+        state.chapters = { ...state.chapters, [id]: { id, title: chapterTitle, body: filled(id, corrected.text), source: "llm" } };
         delete state.drafts[id];
       } else if ((state.attempts[id] || 0) < MAX_ATTEMPTS) {
         state.drafts = { ...state.drafts, [id]: { body: corrected.text, violations: corrected.violations.slice(0, 20) } };
@@ -346,7 +364,7 @@ export async function generateNamingWaveV2(snapshot: any, checkpoint: (state: Na
         const draft = state.drafts[id]?.body || "";
         const best = countPaidReportBodyChars(draft) > countPaidReportBodyChars(corrected.text) ? draft : corrected.text;
         if (countPaidReportBodyChars(best) >= CHAPTER_MIN_CORRECTED_CHARS) {
-          state.chapters = { ...state.chapters, [id]: { id, title: chapterTitle, body: best, source: "llm-corrected" } };
+          state.chapters = { ...state.chapters, [id]: { id, title: chapterTitle, body: filled(id, best), source: "llm-corrected" } };
           delete state.drafts[id];
         } else {
           state.invalidAttempts[id] = (state.invalidAttempts[id] || 0) + 1;
@@ -366,7 +384,7 @@ export async function generateNamingWaveV2(snapshot: any, checkpoint: (state: Na
     for (let id = 1; id <= CHAPTER_COUNT; id++) {
       const draft = state.drafts[id];
       if (!chapterAccepted(state, id) && draft && countPaidReportBodyChars(draft.body) >= CHAPTER_MIN_CORRECTED_CHARS) {
-        state.chapters = { ...state.chapters, [id]: { id, title: titleOf(id), body: draft.body, source: "llm-corrected" } };
+        state.chapters = { ...state.chapters, [id]: { id, title: titleOf(id), body: filled(id, draft.body), source: "llm-corrected" } };
         delete state.drafts[id];
       }
     }
@@ -374,7 +392,7 @@ export async function generateNamingWaveV2(snapshot: any, checkpoint: (state: Na
       const saju: SajuLines = snapshot.sajuSnapshot || {};
       for (let id = 1; id <= CHAPTER_COUNT; id++) {
         if (chapterAccepted(state, id)) continue;
-        state.chapters = { ...state.chapters, [id]: { id, title: titleOf(id), body: engineChapterBody(id, view, saju, state.narration), source: "engine" } };
+        state.chapters = { ...state.chapters, [id]: { id, title: titleOf(id), body: filled(id, engineChapterBody(id, view, saju, state.narration)), source: "engine" } };
       }
     }
     await persist();

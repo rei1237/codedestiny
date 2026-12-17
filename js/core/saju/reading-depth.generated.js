@@ -93,6 +93,13 @@ var SajuReadingDepth = (() => {
       "neo",
       "karma",
       "tea-house",
+      // 2026-12-17 2-3b: 같은 묶음을 쓰는 사주 궁합.
+      "saju-compat-premium",
+      "saju-compat",
+      "relationship-boundary-test",
+      "naming-prompt",
+      "sibyl-annual",
+      "destiny-compass",
       // 숙요 상담(worker/lib/sukuyo-reading-traits.js). 아래 월숙표 스위치도 켜져 있어야 성향이 실린다.
       "sukuyo-compatibility-ai",
       "tea-house-sukuyo",

@@ -29,13 +29,13 @@ import { EDGE_RESPONSE_DEADLINE_MS, clampSyncLlmTimeoutMs } from "../lib/sync-ll
 import { callGeminiJsonWithRetry } from "../lib/structured-consultation.js";
 import { sajuAuthorityOn } from "../lib/saju-authority-consumer.js";
 import { calculateSajuCompatPremiumFacts, normalizeSajuCompatPremiumInput } from "../lib/saju-compat-premium-facts.js";
+import { sajuCompatPremiumRequest, startSajuCompatPremiumFacts, supplementSajuCompatPremiumTraits } from "../lib/saju-compat-premium-traits.js";
+import { resolveAiLocaleFromRequest } from "../lib/ai-locale-context.js";
 import {
   SAJU_COMPAT_PREMIUM_GROUPS,
   SAJU_COMPAT_PREMIUM_GROUP_MIN_CHARS,
   SAJU_COMPAT_PREMIUM_MAX_OUTPUT_TOKENS,
-  SAJU_COMPAT_PREMIUM_SYSTEM_PROMPT,
   assembleSajuCompatPremiumResult,
-  buildSajuCompatPremiumGroupPrompt,
   buildSajuCompatPremiumResponseSchema,
   isSajuCompatPremiumComplete,
   isSajuCompatPremiumGroupUsable,
@@ -501,12 +501,13 @@ function repairLinesFor(row) {
   });
 }
 
-export async function generateSajuCompatPremiumGroup(env, facts, group, { deadlineAt, finalAttempt, previous }) {
+export async function generateSajuCompatPremiumGroup(env, facts, plannedGroup, { deadlineAt, finalAttempt, previous, written = [] }) {
+  const { group, systemPrompt, prompt } = sajuCompatPremiumRequest(facts, plannedGroup, { repairLines: repairLinesFor(previous) });
   const remaining = deadlineAt - deps.now();
   if (!(remaining > 5000)) return { key: group.key, ok: false, reason: "BUDGET_EXHAUSTED", issues: ["BUDGET_EXHAUSTED"] };
   const timeoutMs = ggulNativeTimeoutMs(remaining - 4000, clampSyncLlmTimeoutMs(remaining - 4000));
-  const call = deps.callLlm(env, buildSajuCompatPremiumGroupPrompt(facts, group, { repairLines: repairLinesFor(previous) }), {
-    systemPrompt: SAJU_COMPAT_PREMIUM_SYSTEM_PROMPT,
+  const call = deps.callLlm(env, prompt, {
+    systemPrompt,
     responseSchema: buildSajuCompatPremiumResponseSchema(group),
     temperature: 0.72,
     attempts: 1,
@@ -533,7 +534,8 @@ export async function generateSajuCompatPremiumGroup(env, facts, group, { deadli
     return { key: group.key, ok: false, reason, issues: [reason], provider, model, at: new Date(deps.now()).toISOString() };
   }
   const parsed = parseSajuCompatPremiumGroupResponse(ai.text, group, { finalAttempt: Boolean(finalAttempt) });
-  return { ...parsed, key: group.key, provider, model, at: new Date(deps.now()).toISOString() };
+  const spoken = written.filter((row) => row?.ok && row.key !== group.key).flatMap((row) => row.sections || []).map((item) => item?.body || "").join("\n");
+  return { ...supplementSajuCompatPremiumTraits(parsed, facts, spoken), key: group.key, provider, model, at: new Date(deps.now()).toISOString() };
 }
 
 function retryMetaFor(doc, code) {
@@ -654,7 +656,9 @@ async function handleStart(request, env, recoveryAuth = null) {
   let facts = existing?.llmMeta?.facts;
   if (!facts) {
     try {
-      facts = calculateSajuCompatPremiumFacts(normalized.input, { nowMs: startedAt, authorityEnabled: Boolean(deps.authorityOn(env)) });
+      // 성향은 처음 시작하는 상담만 만들어 사실과 함께 저장한다. 이미 있는 기록은 저장된 사실만 읽는다.
+      const options = { nowMs: startedAt, authorityEnabled: Boolean(deps.authorityOn(env)) };
+      facts = existing ? calculateSajuCompatPremiumFacts(normalized.input, options) : startSajuCompatPremiumFacts(env, normalized.input, { ...options, locale: resolveAiLocaleFromRequest(request, body) });
     } catch (error) {
       if (!existing) {
         await deps.releaseEvidence(env, { userId: clean(auth.userId), requestId: idempotencyKey, evidenceIds });
@@ -709,7 +713,7 @@ async function handleStart(request, env, recoveryAuth = null) {
       attempts[next.key] = Number(attempts[next.key] || 0) + 1;
       await saveState({ id: sessionId, userId: auth.userId, lockToken, values: { "llmMeta.attempts": attempts } });
       const row = await generateSajuCompatPremiumGroup(env, facts, next, { deadlineAt: startedAt + ggulNativeBudgetMs(LLM_BUDGET_MS),
-        finalAttempt: attempts[next.key] >= GROUP_MAX_ATTEMPTS, previous: groups[next.key] });
+        finalAttempt: attempts[next.key] >= GROUP_MAX_ATTEMPTS, previous: groups[next.key], written: Object.values(groups) });
       groups[next.key] = row;
       await saveState({ id: sessionId, userId: auth.userId, lockToken, values: { [`llmMeta.groups.${next.key}`]: row } });
       if (!usable(next) && attempts[next.key] >= GROUP_MAX_ATTEMPTS) {
