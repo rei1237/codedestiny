@@ -38,6 +38,7 @@ import { settlePerUseAccessDecision, verifyPerUsePayment } from "../lib/nakshatr
 import { getBillingFeaturePricing } from "../lib/billing-feature-registry.js";
 import { calculateMembershipCreditCost } from "../lib/billing-policy.js";
 import { canAccessPaidFeature, PAID_FEATURE_ACCESS_USER_PROJECTION } from "../lib/paid-feature-access.js";
+import { ZIWEI_BIRTH_TIME_NOTICE, ZIWEI_BIRTH_TIME_REQUIRED_MESSAGE, ZIWEI_BIRTH_TIME_REQUIRED_REASON, hasZiweiBirthTimeNotice } from "../../lib/ziwei/birth-time-requirement.mjs";
 import { callGeminiText } from "../lib/gemini.js";
 import { createLlmCacheStore } from "../lib/llm-cache-store.js";
 import { resolveAiLocaleFromRequest } from "../lib/ai-locale-context.js";
@@ -573,6 +574,8 @@ function publicStoredReport(doc) {
     resumeReportId: doc.id,
     idempotencyKey: doc.idempotencyKey,
     birthInfo: doc.birthInfo || null,
+    // 결과 첫머리 생시 안내는 2026-12-17 뒤에 시작한 리포트만 단다.
+    ...(hasZiweiBirthTimeNotice(doc.llmMeta?.birthTimeNotice) ? { birthTimeNotice: doc.llmMeta.birthTimeNotice } : {}),
     consultation: {
       focusArea: clean(doc.focusArea, 40),
       topic: clean(doc.topic, 80),
@@ -649,6 +652,8 @@ async function handlePrepare(request, env) {
       accessToken: await createAccessToken(env, { userId: auth.userId, accessType: "paid", idempotencyKey, inputHash: normalized.inputHash, locale: normalized.locale }),
     });
   }
+  // 2026-12-17 자미 단독 상품은 생시 필수. 결제를 새로 요구할 때만 돌려보낸다. 이미 결제한 키는 위에서 통과한다.
+  if (normalized.birthInfo.birthTimeUnknown) return json({ ok: false, reason: ZIWEI_BIRTH_TIME_REQUIRED_REASON, message: ZIWEI_BIRTH_TIME_REQUIRED_MESSAGE }, { status: 422 });
   return paymentRequired(pricing, idempotencyKey);
 }
 
@@ -817,7 +822,7 @@ export async function runZiweiDeepReportDeliveryBatch(request, env, body, auth, 
         userQuestion: normalized.consultation.question, ziweiChart: chart, chapters: [], status: 'partial', accessType: access.accessType,
         llmMeta: { ...(auth.assertTossReport?{tossInputHash:auth.inputHash,tossOrderId:auth.orderId}:{}),chartSnapshot: chart, resumeBody: { ...body, accessToken: undefined }, checkpoints: {}, attempts: {}, lockedAt: null, lockToken: '',
           // 성향 묶음(TRAIT_PROFILE_V2 'ziwei-deep'): 새 한국어 리포트만 시작할 때 한 번 저장한다.
-          ...(ziweiDeepDeliveryV2Enabled(env) ? { deliveryPlanVersion: ZIWEI_DEEP_DELIVERY_PLAN_VERSION, ...traitStartMeta(env, 'ziwei-deep', normalized.locale, { profile: () => ziweiTraitProfileV2(chart), chapters: ZIWEI_DEEP_TRAIT_CHAPTERS }) } : {}) } }), { retries: 0 });
+          ...(ziweiDeepDeliveryV2Enabled(env) ? { deliveryPlanVersion: ZIWEI_DEEP_DELIVERY_PLAN_VERSION, birthTimeNotice: ZIWEI_BIRTH_TIME_NOTICE, ...traitStartMeta(env, 'ziwei-deep', normalized.locale, { profile: () => ziweiTraitProfileV2(chart), chapters: ZIWEI_DEEP_TRAIT_CHAPTERS }) } : {}) } }), { retries: 0 });
     } catch (error) {
       if (error?.code !== 11000) throw resultStorageUnavailable(reportId);
       const duplicate = await loadStoredReport(env, auth.userId, { idempotencyKey });
