@@ -1,5 +1,5 @@
 import { answerVoiceBlock } from "./consultation-answer-contract.js";
-import { traitPackLines, traitPackOf } from "./consultation-trait-pack.js";
+import { traitPackLines, traitPackOf } from "./consultation-trait-lines.js";
 import { isFusionGroupPlanV2, fusionPlan2QuestionOwner } from "./fusion-group-plan.js";
 import { engineFactPrompt } from './engine-fact-snapshot.js';
 import { FUSION_PREMIUM_VERSION, FUSION_DOMAIN_CHAPTERS, FUSION_DEPTH_CHAPTERS, FUSION_NARRATOR_BY_KEY, isPremiumFusion, isDomainFusion, premiumGroupTarget, premiumLengthFor, premiumTargetsFor } from "../../lib/fusion-premium-report.js";

@@ -289,7 +289,7 @@ test('actual saju handler: new ON request, mock payment/LLM, OFF partial resume,
 test('actual guardian paid seed selects only new saju; stored context resumes OFF and other systems stay unchanged', async () => {
   let seed, saved = null, generated = 0;
   const ctx = vm.createContext({ Request, Response, JSON, featureKey: 'guardian', executionId: () => 'turn', unavailable: () => ({ status: 503 }),
-    connectDb: async () => {}, GUARDIAN_FORTUNE_RESULT_LENGTH: { min: 1 }, selectShinsalFacts, natalTraitLines,
+    connectDb: async () => {}, GUARDIAN_FORTUNE_RESULT_LENGTH: { min: 1 }, selectShinsalFacts, natalTraitLines, traitPackOn: () => false,
     ServiceExecutionTransaction: { findOne: filter => ({ lean: async () => filter.status === 'awaiting_payment' ? null : saved, sort() { return this; } }) },
     guardianNarrativeAdapter: () => ({}),
     runPaidNarrativeDelivery: async (_request, _env, _auth, body, options) => {

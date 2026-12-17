@@ -15,6 +15,7 @@ import { sajuTemperamentPromptLines } from './saju-temperament.js';
 import { sajuAuthorityPromptFacts, SAJU_AUTHORITY_PROMPT_RULES } from './saju-authority-consumer.js';
 import { pinnedNatalTraitLines } from './natal-trait-evidence.js';
 import { appendAnswerVoice } from './consultation-answer-contract.js';
+import { traitPackLines, traitPackOf } from './consultation-trait-lines.js';
 
 // 2026-12-15 consultation-voice(정본 docs/context/consultation-voice.md): 연이·네오는 고른 체계를 깊이 아는 최고 수준의
 // 전문가로서 1:1로 상담한다. 면책·유보를 끌어내던 "단정하지 않는다" 류 지시는 지웠고, 최소 안전선은 buildGuardianSystemPrompt 의
@@ -290,7 +291,7 @@ const GUARDIAN_NO_DISCLAIMER = "결과 본문에 '단정하지 않는다', '참�
 
 /* 시스템 프롬프트 조립. 예전에는 buildGuardianFortunePrompt 안 인라인이라 관리자 화면이 읽을 수 없었다.
    문자열 구성은 그대로이고 함수로 빼기만 했다(동작 불변). */
-function buildGuardianSystemPrompt(mode, answerVoice = null) {
+function buildGuardianSystemPrompt(mode, answerVoice = null, category = '') {
   const prompt = [
     modeSystemPrompt(mode, answerVoice),
     EXPERT_SYSTEM_GUIDANCE,
@@ -301,7 +302,7 @@ function buildGuardianSystemPrompt(mode, answerVoice = null) {
     "연이와 네오는 같은 답을 다른 말투로 바꾸는 수준이 아니다. 연이는 감정의 안전감과 선택지를, 네오는 판단 기준과 실행 순서를 우선한다.",
     "반드시 JSON 하나만 반환하고 Markdown, 코드펜스, 설명 문장은 반환하지 마.",
   ].join(" ");
-  return appendAnswerVoice(prompt, answerVoice, { service: 'guardian-fortune', master: mode });
+  return appendAnswerVoice(prompt, answerVoice, { service: 'guardian-fortune', master: mode, ...(category === 'tarot' ? { domains: [category] } : {}) });
 }
 
 /* 관리자 프롬프트 랩 전용(lib/admin/prompt-lab-registry.mjs 참고).
@@ -334,9 +335,16 @@ export function buildAdminLabPrompt(body = {}, options = {}) {
   };
 }
 
+// 성향 묶음이 있는 새 유료 상담에만 붙는 줄. 답은 한 번에 나오므로 '첫 장'은 innerState, 질문을 푸는 coreReading 은 다른 성향 하나를 쓴다.
+function guardianTraitLines(pack, level) {
+  if (!traitPackOf(pack)) return [];
+  const field = (id, title) => [`[${title}]`, ...traitPackLines(pack, id, { level })].join('\n');
+  return [`${field('innerState', 'innerState에 쓸 성향. openingLine은 이 대표 성향의 장면 한 문장으로 열고 바로 답한다')}\n${field('coreReading', 'coreReading을 여는 성향')}`];
+}
+
 // shinsalFacts: 서버가 계산한 신살 사실 블록 문자열(guardian-fortune-llm.js 가 핀이 있는 유료 사주 턴에만 넘긴다).
 // 빈 값이면 프롬프트는 이전과 바이트 단위로 같다.
-export function buildGuardianFortunePrompt({ input = {}, context = {}, answerVoice = null, shinsalFacts = "" } = {}) {
+export function buildGuardianFortunePrompt({ input = {}, context = {}, answerVoice = null, shinsalFacts = "", traitLevel = 0 } = {}) {
   const inputSummary = context?.inputSummary || {};
   const mode = inputSummary.mode === "neo" || input?.mode === "neo" ? "neo" : "yeoni";
   const topic = GUARDIAN_FORTUNE_TOPICS[inputSummary.topic]
@@ -353,7 +361,8 @@ export function buildGuardianFortunePrompt({ input = {}, context = {}, answerVoi
     error.code = "GUARDIAN_PROMPT_INVALID_CATEGORY";
     throw error;
   }
-  const systemPrompt = appendQuestionFit(buildGuardianSystemPrompt(mode, answerVoice),{service:'guardian-fortune',question:input.concern,includeQuestion:true,owner:'openingLine (brief); topicAdvice (detail)',locale:input.locale});
+  const traits = guardianTraitLines(context?.traitPack, traitLevel);
+  const systemPrompt = appendQuestionFit(buildGuardianSystemPrompt(mode, answerVoice, traits.length ? category : ''),{service:'guardian-fortune',question:input.concern,includeQuestion:true,owner:'openingLine (brief); topicAdvice (detail)',locale:input.locale});
 
   // 🔴 context 에서만 읽는다. input 은 정규화 전 원본이라 개수·길이·민감정보 필터를 안 거쳤다.
   const recentTurns = formatRecentTurns(context?.recentTurns);
@@ -370,10 +379,11 @@ export function buildGuardianFortunePrompt({ input = {}, context = {}, answerVoi
     `전문가 해석 지침: ${TOPIC_EXPERT_INSTRUCTIONS[topic] || TOPIC_EXPERT_INSTRUCTIONS.daily}`,
     `사용자 입력 요약과 계산 근거:\n${formatGuardianFortuneContextForPrompt(context)}`,
     ...(typeof shinsalFacts === "string" && shinsalFacts ? [shinsalFacts] : []),
+    ...traits,
     "첫 문장은 integratedInsight.openingHook이 짚은 계산 근거를 자연스럽게 반영하고, 선택한 단일 체계의 실제 계산 근거를 핵심 해석으로 삼아.",
     "타로는 서버 projection의 카드명, 정/역방향, positionKey, spreadType만 사용하고 새 카드를 만들지 마.",
     "생시가 없으면 시주·라그나·상승궁·하우스·신궁은 쓰지 말고, 출생지가 없으면 하우스·상승궁도 쓰지 마. 빠진 정보를 해명하지 말고 계산된 근거로만 풀어.",
-    `필드별 흐름: openingLine은 질문에 대한 답을 첫 두 문장 안에 분명히 말한다. innerState는 선택한 체계의 계산 근거로 이 사람의 타고난 성향을 먼저 구체적으로 풀이한다(${TEMPERAMENT_ANCHORS[category]}): 첫 문단은 근거가 보여 주는 결, 둘째는 그 결이 이 고민에서 드러나는 장면, 셋째는 그 결이 주는 힘과 지나칠 때 치우치는 쪽. coreReading은 그 성향과 지금의 흐름으로 질문을 풀이한다: 지금의 흐름을 보여 주는 근거, 그 흐름이 이 고민에 닿는 방식, 힘이 실리는 선택과 이유, 속도를 늦출 부분과 이유를 차례로 한 문단씩 쓴다. topicAdvice는 첫 문단에서 그 성향의 약점과 고칠 점을 짚고, 둘째 문단에서 바로 이어 그 약점을 다루는 행동을 언제·무엇을·어떻게 할지까지 말한 뒤 '도움이 돼요'로 맺는다. 셋째는 질문에 대한 실행 순서, 넷째는 잘 가고 있는지 알아볼 신호다. cautionPattern은 첫 문단에서 반복되기 쉬운 패턴과 그 신호를, 둘째 문단에서 그 순간 바로 할 행동과 그것이 왜 도움이 되는지를 쓴다. luckyAction은 오늘 바로 해 볼 행동 하나를 때와 방법까지 쓴다. '도움이 돼요'는 상담 문장으로 말하고(말투에 맞게 '도움이 됩니다'도 된다), 따옴표로 인용하거나 원칙이라고 부르지 않는다.`,
+    `필드별 흐름: openingLine은 질문에 대한 답을 첫 두 문장 안에 분명히 말한다. innerState는 선택한 체계의 계산 근거로 이 사람의 ${traits.length && category === 'tarot' ? '지금 태도를' : '타고난 성향을'} 먼저 구체적으로 풀이한다(${TEMPERAMENT_ANCHORS[category]}): 첫 문단은 근거가 보여 주는 결, 둘째는 그 결이 이 고민에서 드러나는 장면, 셋째는 그 결이 주는 힘과 지나칠 때 치우치는 쪽. coreReading은 그 성향과 지금의 흐름으로 질문을 풀이한다: 지금의 흐름을 보여 주는 근거, 그 흐름이 이 고민에 닿는 방식, 힘이 실리는 선택과 이유, 속도를 늦출 부분과 이유를 차례로 한 문단씩 쓴다. topicAdvice는 첫 문단에서 그 성향의 약점과 고칠 점을 짚고, 둘째 문단에서 바로 이어 그 약점을 다루는 행동을 언제·무엇을·어떻게 할지까지 말한 뒤 '도움이 돼요'로 맺는다. 셋째는 질문에 대한 실행 순서, 넷째는 잘 가고 있는지 알아볼 신호다. cautionPattern은 첫 문단에서 반복되기 쉬운 패턴과 그 신호를, 둘째 문단에서 그 순간 바로 할 행동과 그것이 왜 도움이 되는지를 쓴다. luckyAction은 오늘 바로 해 볼 행동 하나를 때와 방법까지 쓴다. '도움이 돼요'는 상담 문장으로 말하고(말투에 맞게 '도움이 됩니다'도 된다), 따옴표로 인용하거나 원칙이라고 부르지 않는다.`,
     `결과 본문(openingLine·innerState·coreReading·topicAdvice·cautionPattern·luckyAction 합계)은 ${GUARDIAN_FORTUNE_RESULT_LENGTH.min}자 이상 ${GUARDIAN_FORTUNE_RESULT_LENGTH.max}자 이하의 읽기 쉬운 한국어로 작성해. 같은 문장을 늘려 분량을 채우지 말고, 근거와 장면을 더해서 채워.`,
     paragraphPlanLine(/^ko/i.test(String(input?.locale || inputSummary.locale || "ko"))),
     `evidenceLines: 선택한 체계의 실제 계산 근거를 ${GUARDIAN_FORTUNE_LIST_LIMITS.evidenceLines.min}~${GUARDIAN_FORTUNE_LIST_LIMITS.evidenceLines.max}줄로 적어. 각 줄 ${GUARDIAN_FORTUNE_LIST_LIMITS.evidenceLines.maxLength}자 이내이며, context 에 없는 값은 쓰지 않는다.`,

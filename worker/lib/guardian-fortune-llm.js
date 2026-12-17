@@ -3,6 +3,7 @@ import { toAiLocale } from "../../lib/i18n/ai-locale.js";
 import { buildGuardianFortunePrompt } from "./guardian-fortune-prompt.js";
 import { selectAnswerVoice } from "./consultation-answer-contract.js";
 import { shinsalFactsPinned } from "./engine-rollout.js";
+import { TRAIT_PACK_VOICE, missingTraitText, traitPackOf } from "./consultation-trait-lines.js";
 import { buildShinsalFactsBlock } from "../../lib/saju/shinsal-facts-block.mjs";
 import { GEMINI_INPUT_TOKEN_HARD_LIMIT } from "../../lib/gemini-input-token-limit.mjs";
 import {
@@ -143,14 +144,22 @@ function guardianShinsalBlock(context = {}) {
 // 플래그를 비우면 핀이 있어도 꺼진다(킬 스위치). 상한 95%를 넘거나 어떤 실패가 나도 블록만 뺀다.
 // 블록은 저장·해시·핀에 들어가지 않는다 — 호출 때마다 저장된 컨텍스트에서 다시 계산한다.
 function buildGuardianFortuneCallPrompt({ input = {}, context = {}, env = {}, singleAttempt = false, acceptShortDraft = false, repairDraft = "", shinsalFacts } = {}) {
-  const answerVoice = selectAnswerVoice(env);
+  // 성향 묶음이 저장된 상담은 시작할 때의 말투(사람을 먼저 알아봄)로 끝까지 간다. 묶음이 없으면 예전 그대로다.
+  const traits = Boolean(traitPackOf(context?.traitPack));
+  const answerVoice = traits ? TRAIT_PACK_VOICE : selectAnswerVoice(env);
   const withRepair = (built) => singleAttempt && acceptShortDraft && typeof repairDraft === "string" && repairDraft ? {
     ...built,
     userPrompt: `${built.userPrompt}\n\n[저장된 초안 보완]\n${repairDraft}\n위 초안의 계산 근거와 답변 방향을 보존하고, 부족한 해석·반대 조건·행동 조언만 보완한 같은 JSON 필드 전체를 다시 반환해. 결과 본문 합계 ${GUARDIAN_FORTUNE_RESULT_LENGTH.min}자 이상 ${GUARDIAN_FORTUNE_RESULT_LENGTH.max}자 이하를 목표로 하고, 같은 문장 반복이나 context 에 없는 새 계산값으로 분량을 채우지 마.`,
   } : built;
   let base = withRepair(buildGuardianFortunePrompt({ input, context, answerVoice }));
+  const overLimit = () => estimateGuardianPromptTokens(base.systemPrompt) + estimateGuardianPromptTokens(base.userPrompt) > GEMINI_INPUT_TOKEN_HARD_LIMIT;
+  let traitLevel = 0;
+  while (traits && traitLevel < 2 && overLimit()) {
+    traitLevel += 1;
+    base = withRepair(buildGuardianFortunePrompt({ input, context, answerVoice, traitLevel }));
+  }
   // 초안을 되싣는 보완 호출이 입력 상한을 넘을 것 같으면 성향 줄만 뺀다. 상한에 걸리면 답이 나오지 않는다.
-  if (context?.traitLines && estimateGuardianPromptTokens(base.systemPrompt) + estimateGuardianPromptTokens(base.userPrompt) > GEMINI_INPUT_TOKEN_HARD_LIMIT) {
+  if (context?.traitLines && overLimit()) {
     context = { ...context, traitLines: undefined };
     base = withRepair(buildGuardianFortunePrompt({ input, context, answerVoice }));
   }
@@ -158,11 +167,24 @@ function buildGuardianFortuneCallPrompt({ input = {}, context = {}, env = {}, si
     if (!shinsalFactsPinned({ shinsalFacts }, env, "guardian")) return base;
     const block = guardianShinsalBlock(context);
     if (!block) return base;
-    const withBlock = withRepair(buildGuardianFortunePrompt({ input, context, answerVoice, shinsalFacts: block }));
+    const withBlock = withRepair(buildGuardianFortunePrompt({ input, context, answerVoice, traitLevel, shinsalFacts: block }));
     return estimateGuardianPromptTokens(withBlock.systemPrompt) + estimateGuardianPromptTokens(withBlock.userPrompt) <= GUARDIAN_SHINSAL_PROMPT_BUDGET ? withBlock : base;
   } catch {
     return base;
   }
+}
+
+// 다 받은 유료 답에 성향이 빠졌으면 저장한 문장을 해당 필드 앞 문단으로 더한다. 검사가 끝난 뒤라 거부로 이어지지 않고, 실패하면 답은 그대로다.
+function supplementGuardianTraits(result, context = {}) {
+  if (!traitPackOf(context?.traitPack)) return result;
+  const next = { ...result };
+  for (const field of ["innerState", "coreReading"]) {
+    const spoken = [next.openingLine, field === "coreReading" ? next.innerState : ""].join(" ");
+    const body = field === "innerState" ? `${next.openingLine || ""}\n\n${next.innerState || ""}` : next[field];
+    const add = missingTraitText(context.traitPack, field, body, spoken);
+    if (add) next[field] = `${add}\n\n${next[field]}`;
+  }
+  return next;
 }
 
 export async function generateGuardianFortuneWithRealLLM({
@@ -270,7 +292,7 @@ export async function generateGuardianFortuneWithRealLLM({
   }
 
   emitMetric({ ...baseMetric, success: true, fallbackUsed: false, ...(lengthDraft ? { lengthDraft: true } : {}) }, metricSink);
-  return { result: validated.value, usedFallback: false, deliverable: true, ...(lengthDraft ? { lengthDraft: true } : {}), isMock: Boolean(providerResult.isMock || /mock/i.test(`${providerResult.provider || ''} ${providerResult.model || ''}`)), issues: validated.issues, usage };
+  return { result: usablePaid ? supplementGuardianTraits(validated.value, context) : validated.value, usedFallback: false, deliverable: true, ...(lengthDraft ? { lengthDraft: true } : {}), isMock: Boolean(providerResult.isMock || /mock/i.test(`${providerResult.provider || ''} ${providerResult.model || ''}`)), issues: validated.issues, usage };
 }
 
 export async function generateGuardianFortuneWithConfiguredLLM(args = {}) {
@@ -281,4 +303,4 @@ export async function generateGuardianFortuneWithConfiguredLLM(args = {}) {
 }
 
 export { emitMetric as recordGuardianFortuneLLMMetric };
-export const __guardianShinsalTestUtils = Object.freeze({ buildGuardianFortuneCallPrompt, guardianShinsalBlock, estimateGuardianPromptTokens, GUARDIAN_SHINSAL_PROMPT_BUDGET });
+export const __guardianShinsalTestUtils = Object.freeze({ buildGuardianFortuneCallPrompt, guardianShinsalBlock, estimateGuardianPromptTokens, supplementGuardianTraits, GUARDIAN_SHINSAL_PROMPT_BUDGET });

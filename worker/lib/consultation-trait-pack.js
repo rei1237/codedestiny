@@ -4,20 +4,18 @@
 // 🔴 묶음이 곧 판 고정이다. 묶음이 없는 기록은 예전 지시문을 글자 그대로 쓴다.
 // 🔴 순수 모듈이다(DB·LLM 없음). 장을 거부하지 않는다. 빠진 성향은 저장한 문장으로 채우고, 실패하면 본문을 그대로 둔다.
 import { counselSentences } from '../../lib/consultation/weakness-help.mjs';
-import { RECOGNITION_VOICE } from './consultation-chart-reading.js';
+import { TRAIT_PACK_VERSION } from './consultation-trait-lines.js';
 import { traitProfileV2On } from './engine-rollout.js';
 import { crossTraitProfileV2 } from './trait-profile/index.js';
-import { assignTraitFacts, findTraitInText, leadFacts, traitChapterParagraphs, traitProfilePromptLines, traitSpeech } from './trait-profile/frame.js';
+import { assignTraitFacts, leadFacts, traitChapterParagraphs, traitProfilePromptLines, traitSpeech } from './trait-profile/frame.js';
 import { traitPlainSpeech } from './trait-profile/plain-speech.js';
 
-export const TRAIT_PACK_VERSION = 'trait-pack-20261217';
-export const TRAIT_PACK_VOICE = RECOGNITION_VOICE;
+export * from './consultation-trait-lines.js';
+
 const SYSTEM_KO = { saju: '사주', ziwei: '자미두수', western: '서양 점성술', vedic: '베다점', sukuyo: '숙요', tarot: '타로' };
 
 /** 새 상담이 이 묶음을 쓰는지. 한국어이고 상품 스위치(TRAIT_PROFILE_V2)가 켜졌을 때만. */
 export const traitPackOn = (env, id, locale = 'ko') => /^ko(?:-|$)/iu.test(String(locale || 'ko')) && traitProfileV2On(env, id);
-/** 저장된 묶음. 없거나 다른 판이면 null 이고, 그 기록은 예전 지시문으로 끝난다. */
-export const traitPackOf = (pack) => (pack?.version === TRAIT_PACK_VERSION && pack.rows ? pack : null);
 
 const plainEvidence = (text) => String(text).replace('승인 판정 ', '격국 ');
 const tagged = (fact, system) => ({ ...fact, evidence: `${SYSTEM_KO[fact.system || system] || ''} · ${plainEvidence(fact.evidence)}` });
@@ -98,49 +96,5 @@ export function buildTraitPack({ profiles = [], chapters = [], speech = 'haeyo' 
     return JSON.parse(JSON.stringify(pack));
   } catch {
     return null;
-  }
-}
-
-const HOW = '위 성향의 뜻은 그대로 지키고, 문장은 이 사람의 질문과 처지에 맞게 새로 쓴다. 현재형으로 분명히 말하고 "~했을 수 있다"로 흐리지 않는다. 약점 바로 뒤에는 언제 무엇을 하면 되는지 행동을 잇는다. 근거 괄호 속 체계 이름을 바꿔 부르지 않고, 용어는 쉬운 말로 푼다. 여기에 없는 성격, 지나간 사건·가족사, 다른 사람의 속마음은 지어내지 않는다.';
-const HOW_SHORT = HOW.slice(0, HOW.indexOf(' 근거 괄호'));
-const FIRST = '이 글은 위 대표 성향으로 사람을 먼저 알아보는 데서 시작한다. 장면 → 남들이 잘못 보는 점 → 그때 지키려던 마음 → 장점 → 약점과 도움이 되는 행동을 한 흐름으로 쓰고, 이어서 바로 질문에 답한다.';
-/**
- * 장 하나의 지시문 줄. level 0 은 전부, 1 은 짧은 사본, 2 는 첫 장에서 말한 성향의 이름만.
- * @param {object} pack @param {string} id @param {{level?:0|1|2, whose?:string}} [options] whose 는 궁합에서 누구의 성향인지.
- */
-export function traitPackLines(pack, id, { level = 0, whose = '' } = {}) {
-  const saved = traitPackOf(pack);
-  if (!saved) return [];
-  const row = saved.rows[id], lead = id === saved.opening;
-  const told = lead ? [] : [`- 첫 장에서 이미 말한 성향: ${saved.lead}. 다시 설명하지 않는다.${row && level < 2 ? ' 이 장은 위에 배정된 성향 하나를 이 주제의 장면으로 한두 문장 짚은 뒤 바로 판단으로 넘어간다.' : ' 성향 소개 없이 바로 이 장의 판단을 말한다.'}`];
-  if (!row || level === 2) return ['[타고난 성향]', ...(lead ? [`- 대표 성향: ${saved.lead}`] : told)];
-  const lines = level ? row.compact : row.lines;
-  return [
-    whose ? lines[0].replace(']', `: ${whose}]`) : lines[0], ...lines.slice(1),
-    `- 쓰는 법: ${level ? HOW_SHORT : HOW}`,
-    ...(lead ? [`- ${FIRST}`] : told),
-    ...(lead && saved.systems.length > 1 ? ['- 여러 체계가 함께 가리킨다는 말은 이 장에서 한 번만 한다. 드문 일치라거나 특별한 운명이라고 부풀리지 않는다.'] : []),
-    ...(!isDrawPack(saved) && saved.systems.includes('tarot') ? ['- 타로 근거는 지금 취하고 있는 태도다. 타고난 성향이라고 말하지 않는다.'] : []),
-  ];
-}
-const isDrawPack = (pack) => pack.systems.every((system) => system === 'tarot');
-
-const letters = (text) => String(text || '').replace(/[^\p{L}\p{N}]/gu, '');
-/**
- * 다 쓴 장에 성향이 빠졌을 때 앞에 더할 글. 이미 있거나, 앞 장에 나온 문장이거나, 묶음이 없으면 ''.
- * 검사와 교정이 모두 끝난 뒤에 부른다. 이 값으로 장을 거부하거나 다시 만들지 않는다.
- * @param {object} pack @param {string} id @param {string} text 그 장의 본문 @param {string} [spoken] 이 상담에서 이미 쓴 다른 글
- */
-export function missingTraitText(pack, id, text, spoken = '') {
-  try {
-    const row = traitPackOf(pack)?.rows[id];
-    if (!row?.say || !String(text || '').trim()) return '';
-    const found = row.facts.map((fact) => findTraitInText(fact, text));
-    if (row.role === 'lead' ? found[0].present : row.role === 'topic' ? found[0].steps.length > 0 : found.some(({ steps }) => steps.length > 1)) return '';
-    const said = letters(`${spoken} ${text}`);
-    const rows = counselSentences(row.say).map((part) => part.text.trim()).filter((sentence) => sentence && !said.includes(letters(sentence)));
-    return rows.length > 1 ? rows.join(' ') : '';
-  } catch {
-    return '';
   }
 }
