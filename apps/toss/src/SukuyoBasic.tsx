@@ -24,7 +24,7 @@ export function SukuyoBasicResult({result,onOpenAtlas}:{result:SukuyoResult;onOp
  const {canonical,reading}=result;
  return <section className="sukuyo-basic-result" aria-live="polite">
   <img className="sukuyo-master-art" src="/images/master-profiles/hanbi-sukuyo-reading.webp" width="1200" height="800" loading="lazy" alt="달빛 아래 책을 펼쳐 본명숙을 읽는 서한비"/>
-  <h2>당신의 본명숙은 {result.mansion}</h2><p>27숙 중 {canonical.natalSukuyo.displayIndex}번째 자리예요. 태어난 순간 달의 위치를 바탕으로 성향의 흐름을 살펴봅니다.</p>
+  <h2>당신의 본명숙은 {result.mansion}</h2><p>27숙 중 {canonical.natalSukuyo.displayIndex}번째 자리예요. 태어난 날의 숙을 바탕으로 성향의 흐름을 살펴봅니다.</p>
   {result.timeKnown===false&&<p>태어난 시각을 몰라도 본명숙은 그대로예요. 하루에 숙은 하나이고 자정에 바뀌어요.</p>}
   <p>서한비입니다. 달이 머문 자리에서 당신의 성향을 읽어 드릴게요. 강점과 마음이 지치는 순간을 함께 살펴보겠습니다.</p>
   <dl className="daily-basis"><div><dt>방향</dt><dd>{canonical.natalSukuyo.direction}</dd></div><div><dt>속성</dt><dd>{canonical.natalSukuyo.element}</dd></div></dl>
@@ -58,7 +58,7 @@ function SukuyoBasicContent({loggedIn,onLogin,onError,request=api,renderAtlas}:P
   finally{if(current===epoch.current){pending.current=false;setBusy(false);}}
  }
  if(result&&renderAtlas&&atlas!==undefined)return <section>{renderAtlas(atlas,setAtlas)}<Button display="block" variant="weak" onClick={()=>setAtlas(undefined)}>내 본명숙으로 돌아가기</Button></section>;
- return <section><h1>달이 머문 자리, 나의 숙요점</h1><p>태어난 순간의 달이 비추는 기질과 관계의 리듬을 살펴봐요.</p>
+ return <section><h1>달이 머문 자리, 나의 숙요점</h1><p>태어난 날의 숙이 비추는 기질과 관계의 리듬을 살펴봐요. 본명숙은 음력 생일로 정하며, 예전에 본 숙과 다를 수 있어요.</p>
   <p className="muted">기본 풀이는 로그인 없이 볼 수 있어요. 현재 결과는 보관함에 저장되지 않으며 화면을 나가면 사라져요.</p>
   <form className="form" onSubmit={submit}><BirthFields showGender={false} title="본명숙을 살펴볼 출생정보" value={birth} onChange={value=>{epoch.current++;setBirth(value);setResult(null);setIssue('');}} disabled={busy}/><Button type="submit" display="block" loading={busy}>{issue?'다시 계산하기':'본명숙 살펴보기'}</Button></form>
   {busy&&<p role="status">태어난 날의 숙을 읽고 있어요.</p>}{issue&&<p role="alert">{issue}</p>}{result&&<SukuyoBasicResult result={result} onOpenAtlas={renderAtlas?()=>setAtlas(null):undefined}/>}

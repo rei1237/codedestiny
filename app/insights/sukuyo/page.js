@@ -10,7 +10,7 @@ const INSIGHTS_SUKUYO_PAGE_TEXT_TRANSLATIONS = {
     keywords: ["숙요점 뜻", "숙요점 용어", "영친관계", "업태관계", "안괴관계"],
     breadcrumbs: ["꿀꿀운세 홈", "운세 인사이트", "숙요점 인사이트"],
     archiveTitle: "숙요점 궁합과 여섯 가지 관계의 특징",
-    intro: "내 성향이 궁금하면 태어날 때 달이 머문 자리인 본명숙을, 두 사람의 궁합이 궁금하면 두 숙 사이의 간격을 살펴보세요. 같은 숙이라도 누구와 비교하느냐에 따라 관계 이름이 달라집니다.",
+    intro: "내 성향이 궁금하면 태어난 날의 음력 날짜로 찾는 본명숙을, 두 사람의 궁합이 궁금하면 두 숙 사이의 간격을 살펴보세요. 같은 숙이라도 누구와 비교하느냐에 따라 관계 이름이 달라집니다.",
   },
   en: {
     title: "Sukuyo Insights Hub · 27 Mansions and Compatibility Guide | 꿀꿀 운세",

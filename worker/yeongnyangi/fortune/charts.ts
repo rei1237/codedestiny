@@ -201,7 +201,7 @@ export function chartView(c: DomainContext, source = "local"): ChartView {
       label: "계산 차트",
       items: [
         ...(Array.isArray(f.planets) ? f.planets.map((p: any) => [p.name, p]) : Object.entries(f.planets || {}))
-          .map(([name, p]: [string, any]) => ({ label: PLANET_KO[name] || p?.nameKo || name, value: place(p) })),
+          .map(([name, p]: any[]) => ({ label: PLANET_KO[name] || p?.nameKo || name, value: place(p) })),
         ...(f.ascendant ? [{ label: "상승점", value: place(f.ascendant) }] : []),
       ],
     });
