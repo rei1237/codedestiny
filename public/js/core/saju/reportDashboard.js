@@ -864,6 +864,18 @@ function _s4cBuildFrameData() {
   };
 
   var monthTenGod = (monthStem && typeof window.getTenGod === 'function') ? window.getTenGod(dayStem, monthStem) : '';
+  // 4판(한국어, 3-1c): 첫 컷은 대표 성향(일간 × 태어난 달), 둘째 컷의 십성은 태어난 달(월지 본기)로 읽는다 — 운명 구조도·공용 성향 요약과 같은 기준.
+  // 번들이 늦게 오면 받은 뒤 한 번 다시 그린다(js/core/saju/extremeTResult.js cdSajuTemperamentParts). 다른 언어와 4판 전에는 옛 글 그대로다.
+  var temperament = (p.d && p.d.g && typeof window.cdSajuTemperamentParts === 'function')
+    ? window.cdSajuTemperamentParts(p, 'hae', function () {
+      var host = document.getElementById('sajuFourCutResult');
+      if (host && host.querySelector('[data-s4c-capture]')) renderSajuFourCutContent();
+    })
+    : null;
+  if (temperament && monthBranch && typeof window.getTenGod === 'function') {
+    var branchTenGod = window.getTenGod(dayStem, monthBranch);
+    if (branchTenGod && branchTenGod !== '?') monthTenGod = branchTenGod;
+  }
   var monthView = {
     '비견': '일할 땐 AI, 놀 땐 파티피플',
     '겁재': '친해지면 기절하는 반전 매력',
@@ -901,7 +913,7 @@ function _s4cBuildFrameData() {
   var theme = elementTheme[dominant] || elementTheme.earth;
   var monthPillar = (monthStem || '') + (monthBranch || '');
 
-  var frame1Detail = dayDetailMap[dayStem] || '겉보기에는 무난해 보여도 속으로는 기준이 꽤 단단한 편. 친해질수록 의외의 매력이 단계적으로 열리는 타입.';
+  var frame1Detail = (temperament && temperament.open) || dayDetailMap[dayStem] || '겉보기에는 무난해 보여도 속으로는 기준이 꽤 단단한 편. 친해질수록 의외의 매력이 단계적으로 열리는 타입.';
   var frame2Detail = monthDetailMap[monthTenGod] || '처음엔 차분해 보여도 친해지면 텐션이 살아난다. 상황에 맞춰 캐릭터를 바꾸는 반전 매력이 분명한 편.';
   var tgA = tg[0] || { name: '식신', pct: 50, mz: '먹을 생각' };
   var tgB = tg[1] || { name: '정인', pct: 50, mz: '공부 모드' };
@@ -918,7 +930,7 @@ function _s4cBuildFrameData() {
     dominantElement: dominant,
     stickerEmoji: sticker.emoji,
     stickerName: sticker.name,
-    frame1: dayVibe[dayStem] || '오히려 좋아를 실천하는 균형형 인간',
+    frame1: (temperament && temperament.label) || dayVibe[dayStem] || '오히려 좋아를 실천하는 균형형 인간',
     frame2: monthView[monthTenGod] || ('첫인상은 차분한데, ' + monthPillar + ' 포인트에서 반전 터지는 타입'),
     frame3: tg,
     frame4: luckyByElement[luckyElement] || luckyByElement[dominant] || luckyByElement.earth,
@@ -1406,6 +1418,9 @@ function _sajuFunHasRenderableContent(targetEl) {
 }
 
 function renderReportDashboard() {
+  // 극T·테토/에겐·네컷 카드가 대표 성향을 먼저 말하도록 번들을 미리 받는다(한국어만, js/core/saju/extremeTResult.js).
+  // 첫 화면 자산과 겨루지 않게 조금 늦춘다. 실패하면 카드는 옛 글로 그린다.
+  setTimeout(function () { try { if (typeof window.cdSajuTemperamentPreload === 'function') window.cdSajuTemperamentPreload(); } catch (_e) {} }, 1500);
   if (!document.getElementById('relationshipBoundaryTestEntry')) {
     var relationshipEntry = document.createElement('div');
     relationshipEntry.id = 'relationshipBoundaryTestEntry';
