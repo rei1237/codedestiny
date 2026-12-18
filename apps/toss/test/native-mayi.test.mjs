@@ -6,14 +6,23 @@ import {gunzipSync} from 'node:zlib';
 import {build} from 'esbuild';
 import {mayiProduct, MAYI_LISTING, MAYI_SALE, isMayiSku, MAYI_FEATURE, MAYI_PRICE_KRW, MAYI_SUPPLY_KRW} from '../../../lib/toss-mayi-sale.mjs';
 import {nativeProduct} from '../../../worker/toss/native-consultation.js';
+import {approvedNativeTeaProduct, nativeTeaCatalog} from '../../../worker/toss/native-tea.js';
+import {NEW_PURCHASES_AVAILABLE} from '../../../lib/toss-release.mjs';
 import faceReading from '../canonical/face-reading.mjs';
 
-const config={...MAYI_LISTING,approved:true};
-test('registered Mayi SKU matches console evidence but is not a live sale',()=>{
+const config=MAYI_LISTING;
+test('only the registered Mayi SKU is available in the Worker catalog while general sales are closed',()=>{
   assert.equal(MAYI_LISTING.sku,'ait.0000019957.1e361df5.76910b6d05.7555220693');
   assert.equal(MAYI_LISTING.priceEvidence,'https://apps-in-toss.toss.im/workspace/21957/mini-app/ai-saju-studio/in-app-purchase/list?tab=products&inAppProductId=ait.0000019957.1e361df5.76910b6d05.7555220693');
-  assert.equal(MAYI_SALE,null);
-  assert.equal(isMayiSku(MAYI_LISTING.sku),false);
+  assert.equal(NEW_PURCHASES_AVAILABLE,false);
+  assert.equal(isMayiSku(MAYI_LISTING.sku),true);
+  assert.equal(isMayiSku('ait.other.product'),false);
+  assert.equal(approvedNativeTeaProduct(MAYI_LISTING.sku),MAYI_SALE);
+  assert.throws(()=>approvedNativeTeaProduct('ait.other.product'));
+  assert.deepEqual(nativeTeaCatalog().filter(item=>item.available),[{
+    id:'native:mayi:'+MAYI_FEATURE,name:'연이의 마의상법 심층 관상',
+    sku:MAYI_LISTING.sku,featureKey:MAYI_FEATURE,approvedPriceKRW:9999,available:true,
+  }]);
 });
 test('only console-confirmed Mayi SKU at the approved Toss price qualifies',()=>{
   assert.equal(MAYI_SUPPLY_KRW,9090);

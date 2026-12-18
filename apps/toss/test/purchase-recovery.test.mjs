@@ -1,6 +1,6 @@
 import '../../../scripts/lib/mock-network-guard.cjs';
 import test from 'node:test';
-import { MAYI_PRICE_KRW, MAYI_LISTING, mayiProduct } from '../../../lib/toss-mayi-sale.mjs';
+import { MAYI_PRICE_KRW, MAYI_LISTING, MAYI_SALE } from '../../../lib/toss-mayi-sale.mjs';
 const displayWon = amount => amount.toLocaleString('ko-KR') + '원';
 import assert from 'node:assert/strict';
 
@@ -13,7 +13,7 @@ async function adapter(available=true,authenticated=false,newPurchases=true,mayi
  const state={orders:[],ack:[],requests:[],reply:()=>({}),failAck:false};
  globalThis.tossRecoveryTest=state;
  const bundle=await build({entryPoints:[path.resolve(import.meta.dirname,'../src/platform.ts')],bundle:true,write:false,format:'cjs',platform:'node',plugins:[{name:'offline-sdk',setup(b){
-  const simulatedSale=mayi?mayiProduct({...MAYI_LISTING,approved:true}):null;
+  const simulatedSale=mayi?MAYI_SALE:null;
   b.onLoad({filter:/toss-mayi-sale\.mjs$/},()=>({contents:'export const MAYI_SALE='+JSON.stringify(simulatedSale)+';export const isMayiSku=sku=>Boolean(MAYI_SALE&&sku===MAYI_SALE.sku);'}));
   b.onResolve({filter:/^(@apps-in-toss\/web-framework|\.\/release)$/},args=>({path:args.path,namespace:'mock'}));
   b.onLoad({filter:/.*/,namespace:'mock'},args=>({contents:args.path==='./release'?'export const SERVICE_AVAILABLE='+available+';export const NEW_PURCHASES_AVAILABLE='+newPurchases+';':`
