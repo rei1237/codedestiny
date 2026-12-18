@@ -8,6 +8,7 @@ import styles from "../styles/tea-brewing.module.css";
 import { useTeaHouseCopy } from "../lib/teaHouseCopy";
 
 type ScentLoadingSceneProps = {
+  onShowHistory?: () => void;
   question?: string;
   selectedCup?: TeaHouseCup | null;
   consultationMode?: FortuneTeaHouseConsultMode;
@@ -53,12 +54,12 @@ const KO = {
   progressAria: "상담문 생성 진행",
   introduction: "차가 천천히 우러나듯, 당신의 이야기에 어울리는 말을 고르고 있어요.",
   waitingTitle: "당신을 위한 이야기를\n정성껏 준비하고 있어요",
-  delayNotice: "상담문을 조금 더 깊게 엮고 있어요. 내 상담함에서 생성 상태를 다시 확인할 수 있어요.",
-  libraryLink: "내 상담함에서 이어보기",
+  delayNotice: "답변을 준비하는 데 시간이 더 걸리고 있어요. 다시 결제하지 마세요.",
+  libraryLink: "내 상담함 확인하기",
   retryNotice: "흐름이 끊기면 입력 화면에서 같은 질문으로 다시 시도할 수 있어요.",
 };
 
-export default function ScentLoadingScene({ question, consultationMode = "tarot", progress }: ScentLoadingSceneProps) {
+export default function ScentLoadingScene({ onShowHistory, question, consultationMode = "tarot", progress }: ScentLoadingSceneProps) {
   const copy = useTeaHouseCopy("scentLoading", KO);
   const activeProgress = progress || { percent: 5, label: copy.progress.label, message: copy.progress.message, status: "running" };
   const excerpt = Array.from(question?.trim() || "");
@@ -73,7 +74,7 @@ export default function ScentLoadingScene({ question, consultationMode = "tarot"
         <p>{activeProgress.message || copy.title[consultationMode]}</p>
       </div>
       <div className={styles.actions}>
-        <a className={styles.link} href="/fortune-tea-house/?history=1"><BookOpen size={18} aria-hidden />{copy.libraryLink}</a>
+        <button type="button" className={styles.link} onClick={onShowHistory}><BookOpen size={18} aria-hidden />{copy.libraryLink}</button>
         {activeProgress.delayed && <p className={styles.hint}>{copy.delayNotice}</p>}
         {activeProgress.status === "error" && <p className={styles.hint}>{copy.retryNotice}</p>}
       </div>

@@ -597,6 +597,9 @@ export default function FortuneTeaHousePage({paymentSurface = "web",TossPrice}: 
   const [honeyDrops, setHoneyDrops] = useState<FortuneTeaHouseHoneyDropsState | null>(null);
   const [isTarotAlbumOpen, setIsTarotAlbumOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  useEffect(() => {
+    if (stage === "result" || stage === "tarotReveal") setIsHistoryOpen(false);
+  }, [stage]);
   useEffect(() => { if (new URLSearchParams(window.location.search).get("history") === "1") setIsHistoryOpen(true); }, []);
   const [honeyRewardBurstKey, setHoneyRewardBurstKey] = useState(0);
   const [honeyRewardMessage, setHoneyRewardMessage] = useState("");
@@ -648,7 +651,11 @@ export default function FortuneTeaHousePage({paymentSurface = "web",TossPrice}: 
       const response = await authFetch(`/api/fortune-tea-house/pending${recoverResultId ? `?resultId=${encodeURIComponent(recoverResultId)}` : ''}`, { method: "GET", cache: "no-store" }, { retryOn401: false });
       if (response.status !== 202) return;
       const payload = await response.json() as FortuneTeaHouseConsultApiResponse;
-      if (recoveryOwnerRef.current !== owner || submitLockRef.current || !payload.requestPayload) return;
+      if (recoveryOwnerRef.current !== owner || submitLockRef.current) return;
+      if (!payload.requestPayload) {
+        if (payload.status === "generating" && payload.resultId && !submitSucceededRef.current) setIsHistoryOpen(true);
+        return;
+      }
       const requestPayload = payload.requestPayload;
       const input = buildFortuneTeaQuestionInputFromRequestPayload(requestPayload);
       const cup = getTeaHouseCupById(toText(requestPayload.selectedTeaCupId));
@@ -688,7 +695,7 @@ export default function FortuneTeaHousePage({paymentSurface = "web",TossPrice}: 
       unusedPaidAttemptRef.current = saved;
       setSelectedCup(saved.cup);
       setQuestionInput(saved.questionInput);
-      setSubmitError("이전 상담 요청이 남아 있어요. 다시 시작하면 같은 요청으로 전달을 확인해요.");
+      setSubmitError("이전에 접수한 질문이 있어요. 이어서 답변을 확인해 주세요.");
       setStage("questionInput");
     } else {
       if (!previousOwner) {
@@ -1536,6 +1543,7 @@ export default function FortuneTeaHousePage({paymentSurface = "web",TossPrice}: 
     if (stage === "landing") {
       return (
         <FortuneTeaHouseLanding
+          owner={recoveryOwner}
           paymentSurface={paymentSurface}
           hasSeenPrologue={hasSeenEntryPrologue}
           soundControl={soundControl}
@@ -1570,16 +1578,16 @@ export default function FortuneTeaHousePage({paymentSurface = "web",TossPrice}: 
           <div className={styles.storyActions}>
             <TeaHouseButton disabled={isSubmitting || retryBusy} onClick={() => void retryHeldConsultation()}>다시 시도 · 추가 결제·차감 없음</TeaHouseButton>
             <TeaHouseButton variant="ghost" disabled={isSubmitting || retryBusy} onClick={() => void requestHeldConsultationRefund()}>다시 시도 대신 환불 요청</TeaHouseButton>
-            <a href="/fortune-tea-house/?history=1">내 상담함 확인하기</a>
+            <button type="button" className="min-h-11 underline" onClick={() => setIsHistoryOpen(true)}>내 상담함 확인하기</button>
           </div>
         </section> : submitError && unusedPaidAttemptRef.current && <section className={styles.consultErrorCard} role="status">
           <h2>이전 상담을 이어갈 수 있어요</h2>
-          <p>입력한 내용과 원래 요청을 보관했어요. 같은 상담으로 다시 확인해 주세요.</p>
+          <p>질문을 다시 쓰거나 결제하지 마세요. 아래에서 기존 상담을 이어가세요.</p>
           <div className={styles.storyActions}>
             <TeaHouseButton disabled={isSubmitting} onClick={() => { const saved = unusedPaidAttemptRef.current; if (saved) void submitQuestion(saved.questionInput); }}>상담 이어가기</TeaHouseButton>
-            <a href="/fortune-tea-house/?history=1">내 상담함 확인하기</a>
+            <button type="button" className="min-h-11 underline" onClick={() => setIsHistoryOpen(true)}>내 상담함 확인하기</button>
           </div>
-        </section>}{renderSavedSections()}<QuestionInputScene
+        </section>}{renderSavedSections()}{!(submitError && unusedPaidAttemptRef.current) && <QuestionInputScene
           paymentSurface={paymentSurface}
           TossPrice={TossPrice}
           key={`${recoveryOwner}:${questionInput.attemptId || "draft"}`}
@@ -1590,12 +1598,12 @@ export default function FortuneTeaHousePage({paymentSurface = "web",TossPrice}: 
           onSubmit={submitQuestion}
           isSubmitting={isSubmitting}
           submitError={submitError}
-        /></>
+        />}</>
       );
     }
 
     if (stage === "scentLoading") {
-      return <><ScentLoadingScene question={questionInput.question} selectedCup={selectedCup} consultationMode={questionInput.consultationMode} progress={generationProgress} />
+      return <><ScentLoadingScene onShowHistory={() => setIsHistoryOpen(true)} question={questionInput.question} selectedCup={selectedCup} consultationMode={questionInput.consultationMode} progress={generationProgress} />
         {renderSavedSections()}</>;
     }
 
@@ -1690,8 +1698,10 @@ export default function FortuneTeaHousePage({paymentSurface = "web",TossPrice}: 
       {isHistoryOpen ? (
         <Suspense fallback={<TeaHouseHistoryLoadingDialog onClose={() => setIsHistoryOpen(false)} />}>
           <TeaHouseHistoryPanel
+            key={recoveryOwner}
+            paymentSurface={paymentSurface}
             isOpen={isHistoryOpen}
-            onResume={() => { setIsHistoryOpen(false); if (recoveryOwner) void probeFortuneTeaPending(recoveryOwner); }}
+            onResume={() => { setIsHistoryOpen(false); if (!submitLockRef.current && recoveryOwner) void probeFortuneTeaPending(recoveryOwner); }}
             onClose={() => setIsHistoryOpen(false)}
             onSelectResult={(result) => {
               setTeaGreetingDismissed(true);
