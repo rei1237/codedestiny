@@ -11,3 +11,22 @@
 .entrySamples,.entryRefine{text-align:left;margin:16px 0 0;padding:16px;border:1px solid var(--yn-line);border-radius:16px;background:var(--yn-deep)}.entry .entrySamples p,.entry .entryRefine p{margin:0 0 10px;font-size:.92rem;line-height:1.65}.entrySamples ul,.entryRefine ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.entrySamples li button,.entryRefine li button{display:block;width:100%;min-height:44px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--yn-line);background:transparent;color:var(--yn-ivory);font-size:.95rem;line-height:1.6}.entrySamples li button:hover,.entryRefine li button:hover{border-color:var(--yn-gold)}
 .entryBlank{margin:16px 0 0;padding:0;border:0;min-width:0}.entryBlank legend{font-weight:700;margin-bottom:8px;color:var(--yn-ivory)}.entry .entryBlank label{margin:8px 0 0;font-size:.9rem}.entryBlank input{display:block;width:100%;box-sizing:border-box;min-height:44px;margin-top:4px;padding:8px 12px;font-size:16px;color:var(--yn-ivory);background:var(--yn-night);border:1px solid var(--yn-line);border-radius:10px}.entry .entryBlank p{margin:12px 0 8px;color:var(--yn-ivory)}.entryBlank button{min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--yn-gold);background:transparent;color:var(--yn-gold);font-weight:700}
 .entryRefine h2{font-size:1rem;margin:0 0 8px;color:var(--yn-gold)}.entry .entryRefine .entryRefineKeep{margin:10px 0 0;font-size:.85rem}.entry :is(.entryTopics,.entrySamples,.entryBlank,.entryRefine) :is(button,input):focus-visible{outline:2px solid var(--yn-gold);outline-offset:2px}
+/* 2-7: 예시 질문 3개(누르면 입력칸을 채운다). 주제 칩 대신. */
+.entryExamples{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 0}.entryExamples button{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--yn-line);background:var(--yn-deep);color:var(--yn-ivory);font:inherit;font-size:.9rem;line-height:1.4;cursor:pointer}.entryExamples button:hover{border-color:var(--yn-gold)}
+.entry .entryLead{margin:8px 0 12px;font-size:.95rem;line-height:1.6}.entry .entryLead+label{margin-top:16px}
+.entry .entryRefine{margin-top:20px}
+/* 2-7 확인 화면: 요약 3줄 + 받게 될 장 + 선택 칸 1개 */
+.confirmTitle{margin:8px 0 12px;font-family:var(--font-serif);font-size:clamp(1.35rem,4.5vw,1.6rem);line-height:1.4;color:var(--yn-ivory)}
+.summary{display:grid;gap:8px;margin:0 0 16px;padding:0;list-style:none}
+.summary>li{display:grid;grid-template-columns:3.6em minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--yn-deep);border:1px solid var(--yn-line)}
+.summary>li>span{color:var(--yn-gold);font-size:.85rem;font-weight:700}
+.summary>li>p{margin:0;font-size:.95rem;line-height:1.55;color:var(--yn-ivory);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
+.summary>li>button{min-height:44px;min-width:56px;padding:0 10px;border:1px solid var(--yn-line);border-radius:10px;background:transparent;color:var(--yn-ivory);font:inherit;font-size:.85rem;cursor:pointer}
+.summary>li>button[aria-expanded=true]{border-color:var(--yn-gold);color:var(--yn-gold)}
+.summary>li.summaryEdit{display:block;background:transparent;border-style:dashed}
+.gets{margin:0 0 16px}.gets h3{margin:0 0 8px;font-size:1rem;color:var(--yn-ivory)}
+.gets ol{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.gets li{padding:5px 10px;border-radius:999px;background:var(--yn-raised);color:var(--yn-ivory);font-size:.82rem;line-height:1.45}
+.gets li[data-first]{background:var(--yn-gold);color:var(--yn-deep);font-weight:700}
+.optionalHint{display:block;color:var(--yn-muted);font-size:.82rem;font-weight:400}
+.optionalNote{margin:4px 0 0;color:var(--yn-muted);font-size:.88rem}

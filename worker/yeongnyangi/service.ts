@@ -83,6 +83,7 @@ import { deliverChapter } from './providers/delivery';
 import { salvageTruncatedJsonObject } from '../../lib/llm-text.js';
 import { createRequest, commitTarotDraw, readRequest, attachPayment, claimChapter, finishChapter, failChapter, ownerId, saveAskAnalysis, saveChapterDraft, allowedChapterAttempts, holdAutoResumes, userCanRetry, reserveQuestionSkyFollowup } from './repository.js';
 import { hasRequestAccess } from './access-methods.js';
+import { FOLLOWUP_SUGGEST_FLAG, FOLLOWUP_SUGGEST_VERSION, attachFollowUpSuggestions, rawFollowUpSuggestions } from '../../lib/fortune/follow-up-suggestions.mjs';
 
 /**
  * A v7 snapshot stores its timing matrix once at prepare; every later read re-applies it to the stored
@@ -418,12 +419,14 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
   const answerVoice=traitReading?TRAIT_ANSWER_VOICE:selectAnswerVoice(env);
   // 2-6b: new orders pin the billed input budget (providers/input-budget.ts); orders without it keep the 0.38 budget.
   const inputBudget=getEnv(env,'YEONGNYANGI_BILLED_INPUT_BUDGET_V1')==='true'?INPUT_BUDGET_VERSION:undefined;
+  // 2-7: new Korean question orders pin the follow-up suggestion contract (lib/fortune/follow-up-suggestions.mjs); without it the order keeps today's screen.
+  const followUpSuggest=getEnv(env,FOLLOWUP_SUGGEST_FLAG)==='true'&&locale==='ko'&&!body.mode&&!spiritInput?FOLLOWUP_SUGGEST_VERSION:undefined;
   const lifePin = !experience && !persona && !partner && !participants && !kind?.partner && !body.mode && profile.isSelf === true
     ? await pinConsultationHistory(env, "yeongnyangi", userId, body.profileId, loadLifeHistory) : undefined;
   return createRequest(env,userId,id,{profileId:body.profileId,productId:product.id,featureKey:product.cdFeatureKey,
     amountKRW,fingerprint,...(persona?{persona}:{}),
     ...(askEvidence?{generationCheckpoint:{version:'ask-generation-v1',analysisVersion:ASK_ANALYSIS_VERSION,evidence:askEvidence}}:{}),
-    growthAttribution:normalizeGrowthAttribution(body.growthAttribution),snapshot:{...reportPin,...(lifePin || {}),...((questionReport||decision||locale==='ko'&&!persona&&!body.mode&&product.readingKind!=='single')?{questionContract:{version:QUESTION_POLICY_VERSION,followups:consultationBudget(product.fishId).followups,...(hasQuestionTier(manifest)?{questionTier:QUESTION_TIER_VERSION}:{}),...(!persona&&!body.mode?{readingBudget:consultationBudget(product.fishId,manifest[0]?.consultationLayout===FUSION_BOOK_VERSION?undefined:CONSULTATION_BUDGET_VERSION)}:{})}}:{}),deliveryContract:CHAPTER_DELIVERY_VERSION,chapterTimeoutPolicy:CHAPTER_TIMEOUT_POLICY,...(product.fishId==='tuna'?{tunaQualityPolicy:TUNA_QUALITY_POLICY}:{}),...(product.systems.includes("saju")?{natalInput:normalized.saju}:{}),locale,...(persona?{persona}:{}),...(voiceStyle?{voiceStyle}:{}),...(answerVoice?{answerVoice}:{}),...(inputBudget?{inputBudget}:{}),...(!body.mode?{outputContext:readingOutputContext(locale,body)}:{}),product:{...product,priceKRW:amountKRW},analysis,manifest,profileUpdatedAt:profile.updatedAt,...(tarotV2?{tarotConsultation:{version:TAROT_CONSULTATION_VERSION,kind:kind!.id}}:{}),...(tarotV3?{tarotConsultation:{version:TAROT_SPREAD_VERSION,kind:kind!.id},tarotSpread:spreadSnapshot(tarotOrder!.spread),tarotInputs:tarotOrder!.inputs,tarotDeck:commitTarotDeck()}:{}),...(spiritInput?{normalized}: {}),...(v7Timing?{v7Timing}:{})}},tarotV3?{initialState:'AWAITING_DRAW'}:{});
+    growthAttribution:normalizeGrowthAttribution(body.growthAttribution),snapshot:{...reportPin,...(lifePin || {}),...((questionReport||decision||locale==='ko'&&!persona&&!body.mode&&product.readingKind!=='single')?{questionContract:{version:QUESTION_POLICY_VERSION,followups:consultationBudget(product.fishId).followups,...(hasQuestionTier(manifest)?{questionTier:QUESTION_TIER_VERSION}:{}),...(!persona&&!body.mode?{readingBudget:consultationBudget(product.fishId,manifest[0]?.consultationLayout===FUSION_BOOK_VERSION?undefined:CONSULTATION_BUDGET_VERSION)}:{})}}:{}),deliveryContract:CHAPTER_DELIVERY_VERSION,chapterTimeoutPolicy:CHAPTER_TIMEOUT_POLICY,...(product.fishId==='tuna'?{tunaQualityPolicy:TUNA_QUALITY_POLICY}:{}),...(product.systems.includes("saju")?{natalInput:normalized.saju}:{}),locale,...(persona?{persona}:{}),...(voiceStyle?{voiceStyle}:{}),...(answerVoice?{answerVoice}:{}),...(inputBudget?{inputBudget}:{}),...(followUpSuggest?{followUpSuggest}:{}),...(!body.mode?{outputContext:readingOutputContext(locale,body)}:{}),product:{...product,priceKRW:amountKRW},analysis,manifest,profileUpdatedAt:profile.updatedAt,...(tarotV2?{tarotConsultation:{version:TAROT_CONSULTATION_VERSION,kind:kind!.id}}:{}),...(tarotV3?{tarotConsultation:{version:TAROT_SPREAD_VERSION,kind:kind!.id},tarotSpread:spreadSnapshot(tarotOrder!.spread),tarotInputs:tarotOrder!.inputs,tarotDeck:commitTarotDeck()}:{}),...(spiritInput?{normalized}: {}),...(v7Timing?{v7Timing}:{})}},tarotV3?{initialState:'AWAITING_DRAW'}:{});
 }
 
 /** Tuna self-review: one rewrite of a chapter whose local audit finds a problem, inside the remaining lease.
@@ -625,14 +628,14 @@ export async function generateNextChapter(env: Record<string, unknown>, userId: 
         ? row.generationCheckpoint?.followup?.question : undefined;
       if(ordinal===1&&row.snapshot?.questionSkyStage?.version===QUESTION_SKY_TWO_STAGE_VERSION&&!followupQuestion)
         throw new FortuneError('FOLLOWUP_NOT_SUBMITTED',409);
-      const input={deliveryContract:CHAPTER_DELIVERY_VERSION,locale:readingLocale(row.snapshot.locale),outputContext:row.snapshot.outputContext,chapter:row.snapshot.manifest[ordinal],analysis:snapshotAnalysis(row.snapshot),previous:row.chapters,repair,ask,followupQuestion,persona:row.snapshot.persona,voiceStyle:row.snapshot.voiceStyle,answerVoice:row.snapshot.answerVoice??null,tunaQuality:tunaQualityApplies(row.snapshot),...(row.snapshot.inputBudget?{inputBudget:row.snapshot.inputBudget}:{})};
+      const input={deliveryContract:CHAPTER_DELIVERY_VERSION,locale:readingLocale(row.snapshot.locale),outputContext:row.snapshot.outputContext,chapter:row.snapshot.manifest[ordinal],analysis:snapshotAnalysis(row.snapshot),previous:row.chapters,repair,ask,followupQuestion,persona:row.snapshot.persona,voiceStyle:row.snapshot.voiceStyle,answerVoice:row.snapshot.answerVoice??null,tunaQuality:tunaQualityApplies(row.snapshot),...(row.snapshot.inputBudget?{inputBudget:row.snapshot.inputBudget}:{}),...(row.snapshot.followUpSuggest&&getEnv(env,FOLLOWUP_SUGGEST_FLAG)==='true'?{followUpSuggest:row.snapshot.followUpSuggest}:{})};
       if(!input.chapter) throw new FortuneError('INVALID_MANIFEST',500);
       const provider=new StructuredChapterProvider(sharedProvider);
       const natalFacts=input.analysis.contexts?.saju?.facts.find(f=>f.label==='pillars')?.value;
       // A length-only shortfall that passed every other check. The repair after it, or the last attempt,
       // delivers the longest such draft instead of holding the paid order for length (D8, principle 17).
       const kept=row.generationCheckpoint?.shortDrafts?.[ordinal];
-      let generated:unknown,short:any,truncated:FortuneError|undefined;
+      let generated:unknown,short:any,truncated:FortuneError|undefined,firstSuggestions:unknown[]=[];
       try {
         try { generated=await provider.generateChapter(input); }
         catch(error:any) {
@@ -643,6 +646,7 @@ export async function generateNextChapter(env: Record<string, unknown>, userId: 
           generated=salvaged;truncated=error;
         }
         stage='quality';
+        if(input.followUpSuggest)firstSuggestions=rawFollowUpSuggestions(generated);
         try { result=deliverChapter(generated,input); }
         catch(error:any) { if(!error?.shortCandidate)throw truncated||error; short=error.shortCandidate; }
         if(truncated&&result)console.info('[yeongnyangi-generation]',JSON.stringify({requestId,chapter:ordinal,code:'CHAPTER_TRUNCATION_SALVAGED'}));
@@ -674,6 +678,12 @@ export async function generateNextChapter(env: Record<string, unknown>, userId: 
       if(input.tunaQuality&&input.locale==='ko'&&!repair&&!result.shortDelivery&&tunaRewritesUsed(row.chapters)<TUNA_REVIEW_MAX_REWRITES){
         const reviewed=await reviewTunaChapter(env,row,requestId,source,input,result,natalFacts,startedAt);
         if(reviewed){generated=reviewed.raw;result=reviewed.body;draftReceipt=reviewed.receipt;}
+      }
+      // 2-7: the question chapter keeps 3 follow-up suggestions (the model's valid ones, then prepared lines). Never fails the chapter.
+      if(input.followUpSuggest){
+        const raw=rawFollowUpSuggestions(generated);
+        try{result=attachFollowUpSuggestions(result,{followUpSuggestions:raw.length?raw:firstSuggestions},{consultation:input.analysis.consultation,persona:input.persona,voiceStyle:input.voiceStyle});}
+        catch(error){console.warn('[yeongnyangi-followup-suggest]',JSON.stringify({chapter:ordinal,error:String((error as Error)?.message||error).slice(0,120)}));}
       }
       stage='storage';
       if(input.chapter.editorialVersion===LIFE_CONSULTATION_VERSION){

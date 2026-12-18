@@ -63,6 +63,10 @@ export const ENGINE_ROLLOUT_FLAGS = Object.freeze({
   // 거절하면 같은 장을 더 작게 다시 만든다(worker/yeongnyangi/providers/input-budget.ts, 2026-12-18 2-6b).
   // 새 주문을 준비할 때만 읽고 판(snapshot.inputBudget)을 고정한다. 끄면 새 주문부터 0.38 예산이고 시작한 주문은 그대로 끝난다.
   YEONGNYANGI_BILLED_INPUT_BUDGET_V1: 'true',
+  // 영냥이 질문 상담·토스 연이 편지의 이어 묻기 추천 질문 3개(lib/fortune/follow-up-suggestions.mjs, 2026-12-18 2-7). 질문 답 장이
+  // 선택 필드로 0~3개를 내고 모자라면 준비 문장으로 채워 저장한다. 새 한국어 주문을 준비할 때 판(snapshot.followUpSuggest)을 고정하고,
+  // 'false' 로 끄면 새 주문은 고정하지 않고 생성 중인 주문도 추천을 요청하지 않는다. 이미 저장된 추천은 그대로 남는다.
+  YEONGNYANGI_FOLLOWUP_SUGGESTIONS_V1: 'true',
 });
 
 const rolledOut = new WeakMap();

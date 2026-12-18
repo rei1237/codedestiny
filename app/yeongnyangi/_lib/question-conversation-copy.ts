@@ -26,6 +26,8 @@ export function conversationCopy(locale:ReadingLocale='ko',advisor='영냥이'){
   input:advisor+'에게 이어서 묻기',placeholder:'결과에서 궁금했던 부분과 지금 상황을 함께 적어주세요.',scope:'다른 고민도 물어볼 수 있어요. 저장된 상담 근거로 답하기 어렵거나 새 계산이 필요하면 먼저 안내해요. 의미 확인과 정보 보충은 횟수에서 제외해요.',
   send:'질문 보내기',busy:'답변을 정리하고 있어요',retry:'같은 질문 다시 확인하기',waiting:'기존 상담을 살펴보며 답변을 정리하고 있어요.',error:'답변을 확인하지 못했어요. 같은 질문으로 다시 확인해 주세요.',continueError:'새 대화를 준비하지 못했어요. 기존 상담은 그대로 보관되어 있어요.',
   supportBefore:'잘못된 답변의 정정·결제·이용권·결과 열람 문제는 남은 횟수와 관계없이 ',support:'지원 문의',supportAfter:'로 알려 주세요.',
+  // 2-7 이어 묻기 추천: 누르면 그 질문으로 바로 보낸다(추가 질문 1회 사용).
+  quickTitle:advisor+'에게 이어서 묻기',quickLabel:'이번 상담에서 이어 물어볼 질문',quickGo:'바로 묻기',quickHint:'누르면 그 질문으로 바로 답을 받아요 · 추가 질문 1회를 써요',quickOwn:'직접 적어서 묻기',
  };
  const t=labels[locale],common=nativeSymbolicCopy(locale),state=resultStateCopy(locale);
  return {
@@ -35,5 +37,7 @@ export function conversationCopy(locale:ReadingLocale='ko',advisor='영냥이'){
   continueTitle:t.continueThread,continueHint:t.continueHint,continueButton:t.continueThread,continueBusy:common.busy,
   composeTitle:(n:number)=>`${t.title} · ${n}`,composeIntro:'',suggestionsLabel:'',suggestions:[],input:common.question,placeholder:common.questionHint,scope:t.scope,
   send:common.followupSubmit,busy:common.busy,retry:state.retry,waiting:common.busy,error:common.error,continueError:common.error,supportBefore:'',support:t.support,supportAfter:'',
+  // Suggestions are Korean-only (the server never offers them for other locales); the keys keep one shape.
+  quickTitle:t.title,quickLabel:t.title,quickGo:common.followupSubmit,quickHint:'',quickOwn:common.question,
  };
 }

@@ -324,6 +324,7 @@ export default function Consultation({initialQuestion='',sajuOnly=false,inputNot
   const openQuestionCheckout=()=>{if(intakeNotice)return;const category=questionCandidate(question)||intake.decision.category;confirmIntake({...intake,decision:{...intake.decision,category,situation:intake.decision.situation||question.slice(0,600)}});setChatStep('checkout');};
   initialOpen.current=openQuestionCheckout;
   return <>{intakeNotice&&<p role="alert">{intakeNotice}</p>}<QuestionCheckout formatProductPrice={productPrice} allowTypedScope={paymentSurface==='web'&&!sajuOnly} value={intake} open={chatStep==='checkout'} busy={busy||Boolean(intakeNotice)}
+   consultLabel={`${product.name} · ${product.fishName} · ${previewCount}장`} chapters={preview.map(chapter=>chapter.title)}
    guidanceReady={!intakeNotice&&!guest&&!catalogError&&!missing.length&&!plan.missing.length&&!plan.unsupported&&available.some(p=>p.id===productId)}
    onChange={next=>{setQuestion(next.question);setQuestionFish(next.fish);setScopeDraft(next.decision);if(chatStep==='checkout')confirmIntake(next);else setDecision(undefined);}}
    onOpen={openQuestionCheckout}

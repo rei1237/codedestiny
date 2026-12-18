@@ -30,6 +30,9 @@ export function deliverChapter(raw:unknown,input:ChapterRequest):ChapterBody {
     if(contracted)throw new FortuneError('INVALID_CHAPTER');
   }
   if(contracted && (!candidate || candidate.chapterId!==input.chapter.id))throw new FortuneError('CHAPTER_INCOMPLETE');
+  // 2-7: a pinned order's optional follow-up suggestions never reach the body checks. service.ts reads them from the raw reply,
+  // keeps the valid ones and fills the rest (lib/fortune/follow-up-suggestions.mjs), so a bad suggestion cannot fail the chapter.
+  if(input.followUpSuggest&&candidate&&typeof candidate==='object'&&'followUpSuggestions' in candidate){const {followUpSuggestions:_suggested,...rest}=candidate;candidate=rest;}
   // Gemini cannot enforce an empty-string enum. These fields are unused in
   // sectioned books; normalize the new response before duplicate/shape checks.
   if(candidate && Array.isArray(candidate.blocks) && candidate.blocks.length && hasReadingSections(input.chapter.version))

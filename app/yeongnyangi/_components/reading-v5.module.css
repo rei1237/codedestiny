@@ -39,3 +39,32 @@
 .progress i{position:absolute;inset:0 auto 0 0;border-radius:inherit}
 .progressSaved{background:color-mix(in srgb,var(--yn-line) 80%,var(--yn-ivory))}
 .progressAt{min-width:6px;background:var(--yn-gold);box-shadow:2px 0 0 var(--yn-deep)}
+/* 2-7 결과 배치(2026-12-18): 장 제목(h2)이 소절 제목(h3)보다 분명히 크고, 소절 제목은 금색 대신 본문색으로 한 단계 낮춘다. */
+.chapter h2{font-size:clamp(1.5rem,5.4vw,1.85rem);line-height:1.35;margin:.15rem 0 .75rem}
+.chapter h3{font-size:1.0625rem;font-weight:700;color:var(--ink);margin:2.25rem 0 .7rem}
+.chapterNumber{margin:0;font-size:.85rem;color:var(--gold);letter-spacing:.02em}
+/* 목차·장 이동 때 위쪽 고정 막대가 장 제목을 덮지 않게 한다. */
+.chapter{scroll-margin-top:calc(var(--yn-result-return-height,0px) + 5.5rem)}
+/* 핵심 답: 근거·시기·실천은 세 줄까지만 보이고 버튼으로 전체를 연다. 글은 그대로다. */
+.focusDetails[data-clamped=true] dd{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;font-size:.95rem;line-height:1.7}
+.focusDetails[data-clamped=true]>div{display:grid;grid-template-columns:4.6rem minmax(0,1fr);gap:.6rem;align-items:start;padding:.65rem 0}.focusDetails[data-clamped=true] dt{margin:0;font-size:.85rem;line-height:1.6;padding-top:.1rem;word-break:keep-all}
+.focusToggle{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin:.5rem 0 0;padding:.6rem 1rem;border:1px solid var(--yn-line);border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:.95rem;font-weight:600;cursor:pointer}
+.focusToggle:hover{border-color:var(--gold)}
+/* 1장 '나' 미리보기 카드 */
+.me{grid-column:1/-1;max-width:var(--yn-reading-width);box-sizing:border-box;padding:1.1rem 1rem 1rem;border:1px solid var(--yn-line);border-radius:var(--yn-radius,16px);background:linear-gradient(180deg,color-mix(in srgb,var(--yn-violet) 35%,transparent),var(--yn-surface) 60%)}
+.meHead{display:flex;gap:.75rem;align-items:center}
+.meHead img{flex:none;width:56px;height:56px;border-radius:50%;object-fit:cover;border:1px solid var(--gold)}
+.meHead h2{margin:0;font-family:var(--font-reading);font-weight:700;font-size:clamp(1.2rem,4.6vw,1.45rem);line-height:1.35;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+.eyebrow{margin:0 0 .15rem;font-size:.82rem;color:var(--gold);letter-spacing:.02em}
+.meCore{margin:.85rem 0;font-size:var(--type-reading-size);line-height:1.8;word-break:keep-all;overflow-wrap:anywhere}
+.meList{display:grid;gap:.5rem;margin:0;padding:0;list-style:none}
+.meList li{padding:.6rem .75rem;border:1px solid var(--yn-line);border-radius:12px;font-size:.95rem;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+.meLink{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:.85rem;border:1px solid var(--gold);border-radius:12px;font-weight:600;text-decoration:none}
+/* 목차: 장마다 한 줄 요지와 '나'·'질문' 표시 */
+.tocTag{display:inline-block;margin-left:.4rem;padding:.2rem .45rem;border-radius:999px;background:var(--yn-raised);color:var(--gold);font-size:.72rem;font-style:normal;line-height:1;vertical-align:.1em}
+.tocSummary{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;margin-top:.2rem;color:var(--yn-muted);font-size:.8rem;line-height:1.5}
+.navigation nav a[data-tag]{border-left:2px solid var(--gold);padding-left:.6rem}
+/* 근거 소절은 접어 두고 눌러서 연다. */
+.why{margin:1.5rem 0;padding:0 1rem;border:1px solid var(--yn-line);border-radius:12px;background:var(--yn-night)}
+.why>summary{display:flex;align-items:center;min-height:48px;cursor:pointer;color:var(--gold);font-weight:600;line-height:1.5}
+.why[open]>summary{border-bottom:1px solid var(--yn-line)}

@@ -257,7 +257,7 @@ export default function Result({paymentSurface}:{paymentSurface?:"toss"}={}){
  const waitedFor=useRef("");
  useEffect(()=>{if(interpreting && row)waitedFor.current=row.id;},[interpreting,row]);
  const justCompleted=row?.state==="COMPLETED" && row.paid && waitedFor.current===row.id;
- const loading=interpreting||serverWorking?<ReadingLoading stage={row!.manifest.length>0&&row!.chapters.length===row!.manifest.length?'verifying':'generating'} saved={row!.chapters.length} total={row!.manifest.length} product={row!.product} locale={row!.locale} leaveNote={paymentSurface==='toss'?undefined:row!.state==='FORTUNE_FAILED'?stateCopy.serverResume:interpreting?questionMemoCopy(row!.locale).leaveOk:undefined} compact={row!.chapters.length>0} manifest={row!.manifest} timing libraryHref={paymentSurface==='toss'?undefined:`/yeongnyangi/library/?lang=${siteLocale}`}/>:null;
+ const loading=interpreting||serverWorking?<ReadingLoading stage={row!.manifest.length>0&&row!.chapters.length===row!.manifest.length?'verifying':'generating'} saved={row!.chapters.length} total={row!.manifest.length} product={row!.product} locale={row!.locale} leaveNote={paymentSurface==='toss'?undefined:row!.state==='FORTUNE_FAILED'?stateCopy.serverResume:interpreting?questionMemoCopy(row!.locale).leaveOk:undefined} compact={row!.chapters.length>0} manifest={row!.manifest} timing arrived={row!.chapters.length>0&&(row!.locale||'ko')==='ko'&&row!.manifest[0]&&!row!.consultation?.spirit&&!row!.consultation?.questionSky?{saved:row!.chapters.length,href:`#chapter-${row!.manifest[0].id}`,title:row!.manifest[0].title,summary:row!.chapters[0]?.summary}:undefined} libraryHref={paymentSurface==='toss'?undefined:`/yeongnyangi/library/?lang=${siteLocale}`}/>:null;
  if(row?.consultation?.spirit||row?.consultation?.questionSky)return <section className={styles.reader}>
   {row.paid&&row.chapters.length>0&&(paymentSurface==='toss'||(row.locale||'ko')==='ko')&&<p role="note" data-ai-result-note>{YEONGNYANGI_AI_RESULT_NOTE}</p>}
   {row.paid&&row.state!=='REFUNDED'&&row.state!=='COMPLETED'&&<FishReceipt product={row.product} locale={row.locale}/>}
@@ -300,7 +300,6 @@ export default function Result({paymentSurface}:{paymentSurface?:"toss"}={}){
     </div>
    </div>
    {supportLink}
-   {row.paid&&loading&&<OrderReference id={row.id} locale={row.locale}/>}
    {/* The progress card leads; the question follows as a folded memo. Once a chapter is saved the memo moves into the reading's opening (2026-11-23). */}
    {row.state!=='COMPLETED'&&!row.chapters.length&&<QuestionMemo row={row} context/>}
    {!unpaid&&<><FusionBookIntroduction row={row}/><ReadingBook row={row}/><FusionBookExtras row={row}/></>}
@@ -313,6 +312,8 @@ export default function Result({paymentSurface}:{paymentSurface?:"toss"}={}){
   </>}
   {error&&!row&&requestId.current?<RecoveryNotice message={locale==='ko'?error:stateCopy.loadFailed} locale={locale} busy={busy} onRetry={()=>{setError('');setReload(n=>n+1);}}/>:error&&<p role="alert">{locale==='ko'?error:requestId.current?stateCopy.loadFailed:stateCopy.notFound} {stateCopy.paidWarningKnown}</p>}
   {row&&<p>{copy.language}: {readingLanguageNames[row.locale || 'ko']}</p>}
+  {/* 2-7: while the paid reading is written, the order number moves here in small type; the arrived chapters lead. */}
+  {row&&row.paid&&loading&&row.state!=='COMPLETED'&&!row.consultation?.spirit&&!row.consultation?.questionSky&&<OrderReference id={row.id} locale={row.locale} quiet/>}
   {!row&&requestId.current&&<OrderReference id={requestId.current} locale={siteLocale}/>}
   <a className={styles.libraryReport} href={'/yeongnyangi/library/?lang='+siteLocale}>{copy.library}</a>
  </section>;

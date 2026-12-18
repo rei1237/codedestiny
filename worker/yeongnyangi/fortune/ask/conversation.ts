@@ -4,6 +4,7 @@ import {validateReadingClaims} from '../reading-quality';
 import {FortuneError} from '../shared/contracts';
 import {hasRequestAccess} from '../../access-methods.js';
 import {QUESTION_POLICY_VERSION} from './question-policy';
+import {visibleFollowUpSuggestions} from '../../../../lib/fortune/follow-up-suggestions.mjs';
 export type FollowupReply={usedLifeHistory?:true;kind:'answer'|'clarification'|'new_consultation'|'insufficient'|'correction'|'support';text:string;sources:string[]};
 export type Exchange={id:string;question:string;reply:FollowupReply;intentId:string;intent?:{version:string;primary:AskCategory;relation:'same'|'switch'|'needs_new';source:'rules'}};
 type Pending={id:string;question:string;intentId:string;token:string;until:number;attempts:number;recoverAt?:number};
@@ -15,6 +16,12 @@ export type Conversation={revision:number;used:number;closed:boolean;calls:numbe
  lastContinuation?:{id:string;threadId:string}};
 export const empty=():Conversation=>({revision:0,used:0,closed:false,calls:0,exchanges:[],threadId:'thread-0',threadIndex:0});
 const publicExchange=({id,question,reply}:Exchange)=>({id,question,kind:reply.kind,text:reply.text});
+function followUpSuggestions(row:any,c:Conversation,open:boolean):{suggestions?:string[]}{
+ if(!open)return {};
+ const asked=[...c.exchanges,...(c.archivedThreads||[]).flatMap(thread=>thread.exchanges)].map(e=>e.question).concat(c.pending?[c.pending.question]:[]);
+ const list:string[]|undefined=visibleFollowUpSuggestions(row.snapshot,row.chapters,asked);
+ return list?.length?{suggestions:list}:{};
+}
 export function conversationView(row:any){
  const contract=row.snapshot?.questionContract;
  if(contract?.version!==QUESTION_POLICY_VERSION)return undefined;
@@ -26,6 +33,8 @@ export function conversationView(row:any){
   continuation:ready&&c.continuation?{id:c.continuation.id,reason:c.continuation.reason,question:c.continuation.question}:undefined,
   draft:ready&&c.draft?c.draft:undefined,
   ready,pending:ready&&c.pending?{id:c.pending.id,question:c.pending.question,retryAt:c.pending.until}:undefined,
+  // 2-7: pinned orders only. Questions already asked (any thread, or waiting) are not offered again.
+  ...(followUpSuggestions(row,c,ready&&!c.closed&&!c.continuation&&contract.followups>c.used) as {suggestions?:string[]}),
   exchanges:ready?c.exchanges.map(publicExchange):[]};
 }
 export function reserveConversation(c:Conversation|undefined,limit:number,id:string,question:string,now:number,token:string,leaseMs=90000):Conversation{
