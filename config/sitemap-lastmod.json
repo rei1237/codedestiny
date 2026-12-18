@@ -3,7 +3,7 @@
   "note": "사이트맵 lastmod 원장. scripts/lib/sitemap-lastmod.mjs 가 라우트별 소스 서명을 계산해 다시 쓴다. 손으로 고치지 말고 npm run sitemap:generate 로 갱신할 것.",
   "routes": {
     "/": {
-      "signature": "88570533706bcb8e",
+      "signature": "e52b936f97e9656b",
       "lastmod": "2026-12-18"
     },
     "/about/": {
@@ -591,7 +591,7 @@
       "lastmod": "2026-12-17"
     },
     "/en/yeongnyangi/": {
-      "signature": "643b8b36da33ca27",
+      "signature": "7909ab8205afe4db",
       "lastmod": "2026-12-18"
     },
     "/en/ziwei/": {
@@ -1667,7 +1667,7 @@
       "lastmod": "2026-12-17"
     },
     "/ja/yeongnyangi/": {
-      "signature": "643b8b36da33ca27",
+      "signature": "7909ab8205afe4db",
       "lastmod": "2026-12-18"
     },
     "/ja/ziwei/": {
@@ -2579,7 +2579,7 @@
       "lastmod": "2026-12-18"
     },
     "/yeongnyangi/": {
-      "signature": "f64cbc4dda74106d",
+      "signature": "1ebbe36849e67788",
       "lastmod": "2026-12-18"
     },
     "/yeongnyangi/1000-won-fortune/": {
@@ -3059,7 +3059,7 @@
       "lastmod": "2026-12-17"
     },
     "/zh-tw/yeongnyangi/": {
-      "signature": "643b8b36da33ca27",
+      "signature": "7909ab8205afe4db",
       "lastmod": "2026-12-18"
     },
     "/zh-tw/ziwei/": {
@@ -3567,7 +3567,7 @@
       "lastmod": "2026-12-17"
     },
     "/zh/yeongnyangi/": {
-      "signature": "643b8b36da33ca27",
+      "signature": "7909ab8205afe4db",
       "lastmod": "2026-12-18"
     },
     "/zh/ziwei/": {

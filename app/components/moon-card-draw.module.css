@@ -1,4 +1,4 @@
-/* 공용 홈 `/` 첫 화면의 두 장 카드(2026-12-14 「두 세계의 문」). 왼쪽 연이 카드는 새벽 꽃정원 위, 오른쪽 영냥이 카드는 밤 점술방 위에 선다.
+/* 웹 홈의 두 상담. 푸른 밤 정원 위에 꽃빛과 달빛으로 구분한다.
    움직임은 transform·opacity 만 쓴다. 무한 반복 애니메이션은 두지 않는다(첫 등장 한 번, 누른 뒤 연출 한 번).
    변환은 요소마다 하나씩 맡는다: slot=첫 등장, card=선택·물러남·셔플, tilt=기울기·들림, flipper=한 바퀴.
    「카드 속으로」: spinning(260ms) → diving(340ms, portal 이 화면을 덮음) → 이동. 꽃정원 도착색 #fff8f0, 점술방 도착색 --yn-deep. */
@@ -11,15 +11,8 @@
   --md-plum: #2a0f24;
   --md-plum-deep: #1a0a1e;
   --md-navy: #141a3a;
-  /* 새벽 쪽 글자: 크림(#fff6ef 안팎) 위 7:1 이상 */
-  --md-dawn-ink: #3c1830;
-  --md-dawn-rose: #9b1a4c;
-  --md-dawn-paper: #fffdf9;
-  --md-yn-ink: var(--yn-ivory, #f3eee5);
-  --md-yn-gold: var(--yn-gold, #e5c58e);
   --md-ease: cubic-bezier(.22, 1, .36, 1);
-  --md-gap: 16px;
-  --md-w: min(172px, calc((100vw - 56px) / 2));
+  --md-w: min(100%, 36vw, 188px);
   --md-radius: 14px;
   position: relative;
   display: grid;
@@ -28,43 +21,52 @@
   font-family: var(--font-body);
 }
 
-.deck { display: grid; grid-template-columns: repeat(2, var(--md-w)); gap: var(--md-gap); justify-content: center; margin: 0; padding: 0; list-style: none; }
-.slot { --md-dir: calc(1 - 2 * var(--md-i, 0)); display: grid; justify-items: center; align-content: start; gap: 10px; animation: md-land 700ms var(--md-ease) backwards; animation-delay: calc(var(--md-i, 0) * 120ms); }
+.deck { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(12px, 4vw, 48px); width: min(100%, 674px); margin: 0; padding: 0; list-style: none; }
+.slot {
+  --md-dir: calc(1 - 2 * var(--md-i, 0));
+  display: grid;
+  justify-items: center;
+  grid-template-rows: auto 1fr;
+  gap: 12px;
+  animation: md-land 480ms var(--md-ease) backwards;
+  animation-delay: calc(90ms + var(--md-i, 0) * 80ms);
+}
+.yeoni { --md-ink: #501f37; --md-accent: #993457; --md-glow: #ef9bb8; }
+.yn { --md-ink: #192f52; --md-accent: #28476d; --md-glow: #aabfe8; }
 
 /* 캐릭터 한마디: 카드 위 말풍선. 꼬리는 카드 쪽(아래)을 향한다. */
 .bubble {
   position: relative;
+  min-height: 52px;
   box-sizing: border-box;
   display: grid;
   align-items: center;
-  /* 카드 칸보다 조금 넓은 말풍선을 칸 가운데에 둔다(넘친 만큼 양쪽 음수 여백). 경계선을 넘지 않는다. */
-  width: calc(var(--md-w) + var(--md-bubble-extra, 8px));
-  margin-inline: calc(var(--md-bubble-extra, 8px) / -2);
-  min-height: calc(2lh + 16px);
-  margin-block: 0;
-  padding: 8px 12px;
-  border: 1px solid;
+  width: 100%;
+  max-width: 286px;
+  margin: 0;
+  padding: 6px;
+  color: var(--md-ink);
+  border: 1px solid color-mix(in srgb, var(--md-accent) 22%, white);
+  background: color-mix(in srgb, var(--md-glow) 11%, white);
   border-radius: 14px;
   font-size: .8125rem;
   font-weight: 600;
   line-height: 1.45;
   text-align: center;
   text-wrap: balance;
-  animation: md-pop 420ms var(--md-ease) backwards;
-  animation-delay: calc(520ms + var(--md-i, 0) * 120ms);
   transition: opacity 200ms var(--md-ease);
 }
 .bubble::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 10px; height: 10px; border: inherit; border-top: 0; border-left: 0; background: inherit; transform: translateX(-50%) rotate(45deg); }
-.yeoni .bubble { border-color: #e7b3c6; background: var(--md-dawn-paper); color: var(--md-dawn-ink); }
-.yn .bubble { border-color: color-mix(in srgb, var(--md-yn-gold) 55%, transparent); background: var(--yn-surface, #18263a); color: var(--md-yn-ink); }
 .draw:not([data-draw-state="idle"]) .bubble { opacity: 0; }
 
 /* 카드 = 실제 링크. 고르지 않은 카드는 물러난다. */
 .card {
   position: relative;
   display: grid;
+  width: 100%;
+  grid-template-rows: auto 1fr;
   justify-items: center;
-  gap: 10px;
+  gap: 12px;
   color: inherit;
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
@@ -73,10 +75,7 @@
 }
 .card[data-dimmed] { opacity: .3; transform: scale(.96); pointer-events: none; }
 .face { position: relative; display: block; width: var(--md-w); aspect-ratio: 2 / 3; }
-/* 세계마다 다른 빛: 연이 연꽃 분홍, 영냥이 달빛 금. 투명도만 바뀐다. */
-.face::before { content: ""; position: absolute; inset: -16px; border-radius: 30px; background: radial-gradient(closest-side, color-mix(in srgb, var(--md-glow) 46%, transparent), transparent); opacity: 0; transition: opacity 300ms var(--md-ease); pointer-events: none; }
-.yeoni { --md-glow: #f2a9c2; }
-.yn { --md-glow: #e5c58e; }
+.face::before { content: ""; position: absolute; inset: -24px; background: radial-gradient(closest-side, var(--md-glow) 30%, transparent); opacity: 0; transition: opacity 320ms var(--md-ease); pointer-events: none; }
 .card[data-hovered] .face::before, .card:focus-visible .face::before, .card[data-selected] .face::before { opacity: 1; }
 
 .tilt {
@@ -88,14 +87,13 @@
   transform: perspective(900px) translateY(var(--md-lift, 0px)) rotateX(var(--md-rx, 0deg)) rotateY(var(--md-ry, 0deg)) scale(var(--md-scale, 1));
   transition: transform 300ms var(--md-ease);
 }
-.card[data-hovered], .card:focus-visible { --md-lift: -8px; }
+.card[data-hovered], .card:focus-visible { --md-lift: -4px; }
 .card[data-hovered] .tilt { transition-duration: 120ms; }
 .card[data-pressed] { --md-scale: .97; }
 .card[data-selected] { --md-scale: 1.06; --md-lift: -6px; }
-/* 전역 :focus-visible 대신 금빛 3px 를 카드 면에만 그린다. */
+/* 초점은 각 상담의 행동 버튼에 맞춘다. */
 .draw a.card:focus-visible { outline: none; box-shadow: none; }
-.draw a.card:focus-visible .tilt { outline: 3px solid var(--md-champagne); outline-offset: 4px; }
-.yeoni.slot a.card:focus-visible .tilt { outline-color: var(--md-dawn-rose); }
+.draw a.card:focus-visible .action { outline: 3px solid var(--md-accent); outline-offset: 4px; }
 
 /* 앞면(그림)이 위, 뒷면(문양)은 한 바퀴 도는 동안만 스친다. */
 .flipper { position: absolute; inset: 0; display: block; transform-style: preserve-3d; }
@@ -104,6 +102,14 @@
 .front { background: var(--md-plum-deep); box-shadow: 0 0 0 1px color-mix(in srgb, var(--md-gold) 80%, transparent), 0 18px 32px -20px rgb(20 8 24 / .55); }
 .yn .front { background: var(--md-navy); }
 .front picture, .front img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* 원화 상단 달의 가장자리와 작은 별 한 점만 밝힌다. */
+.yn .front::before, .yn .front::after { content: ""; position: absolute; pointer-events: none; opacity: 0; }
+.yn .front::before { inset: 0 0 60%; background: linear-gradient(115deg, transparent 36%, #ffefc38c, transparent 64%); }
+.yn .front::after { top: 8%; right: 14%; width: 10%; aspect-ratio: 1; background: #ffefc3; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
+@media (prefers-reduced-motion: no-preference) {
+  .yn .card:is([data-hovered], :focus-visible) .front::before { animation: md-moon 640ms ease-out; }
+  .yn .card:is([data-hovered], :focus-visible) .front::after { animation: md-star 600ms 220ms ease-in-out; }
+}
 .back { transform: rotateY(180deg); border: 1px solid transparent; }
 .yeoni .back { color: var(--md-champagne); background: radial-gradient(120% 70% at 50% 34%, #43173a 0%, transparent 68%) padding-box, linear-gradient(165deg, var(--md-plum) 0%, var(--md-plum-deep) 100%) padding-box, var(--md-foil) border-box; }
 .yn .back { color: var(--md-silver); background: radial-gradient(120% 70% at 50% 34%, #26315f 0%, transparent 68%) padding-box, linear-gradient(165deg, var(--md-navy) 0%, #0c1029 100%) padding-box, var(--md-silver-foil) border-box; }
@@ -112,35 +118,64 @@
 /* SVG 좌표 단위다. 카드 폭(172px 이상)에 맞춰 1.7배 이상으로 그려져 실제 16px 안팎이다. */
 .seal text { fill: currentColor; font-family: var(--font-display); font-size: 9.5px; }
 
-.label { display: grid; gap: 2px; text-align: center; transition: opacity 200ms var(--md-ease); }
+.label {
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  gap: 4px;
+  width: 100%;
+  box-sizing: border-box;
+  max-width: 290px;
+  padding: 12px 8px 8px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--md-glow) 12%, white);
+  box-shadow: inset 0 0 0 1px #ffe1a8, 0 8px 25px #05163738;
+  color: var(--md-ink);
+  text-align: center;
+  transition: opacity 200ms var(--md-ease);
+}
 /* 한 바퀴 도는 카드 모서리가 이름표에 걸리지 않게, 누른 뒤에는 이름표도 말풍선처럼 걷는다. */
 .draw:not([data-draw-state="idle"]) .label { opacity: 0; }
-.label strong { font-family: var(--font-display); font-size: 1.0625rem; font-weight: 400; line-height: 1.35; }
-.label small { font-size: .875rem; font-weight: 600; line-height: 1.4; font-variant-numeric: tabular-nums; }
-.yeoni .label strong { color: var(--md-dawn-ink); }
-.yeoni .label small { color: var(--md-dawn-rose); }
-.yn .label strong { color: var(--md-yn-ink); }
-.yn .label small { color: var(--md-yn-gold); }
+.label strong { font-family: var(--font-display); font-size: clamp(1.0625rem, 4.8vw, 1.5rem); font-weight: 400; line-height: 1.35; }
+.tagline { text-wrap: balance; font: 600 .875rem/1.5 var(--font-body); }
+.label small { font-size: .875rem; font-weight: 600; line-height: 1.4; font-variant-numeric: tabular-nums; color: var(--md-accent); }
+.action {
+  display: inline-flex;
+  justify-self: center;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: min(100%, 230px);
+  min-height: 46px;
+  margin-top: 4px;
+  border-radius: 12px;
+  background: var(--md-accent);
+  color: white;
+  font: 700 .9375rem/1.4 var(--font-body);
+  box-shadow: 0 6px 14px -8px var(--md-accent);
+}
+.action svg { flex: none; transition: transform 220ms var(--md-ease); }
+.card:is([data-hovered], :focus-visible) .action svg { transform: translateX(3px); }
+.card:active .action { background: var(--md-ink); }
 
-/* 섞어서 뽑기: 두 세계의 경계 위에 놓이므로 양쪽 어디서나 읽히는 종이 알약에 점선 금테. */
+/* 두 상담보다 가볍게 보이는 보조 행동 */
 .random {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  margin-top: 18px;
-  padding: 0 18px;
-  border: 1px dashed var(--md-gold);
-  border-radius: 999px;
-  background: var(--md-dawn-paper);
-  color: var(--md-dawn-ink);
+  margin-top: 8px;
+  padding: 0 12px;
+  border: 0;
+  color: #fff7df;
+  background: #061f51e6;
+  border-radius: 24px;
   font: 600 .875rem/1.2 var(--font-body);
   cursor: pointer;
   transition: opacity 200ms var(--md-ease), transform 200ms var(--md-ease);
 }
 .random svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .random:disabled { cursor: default; }
-.random:focus-visible { outline: 3px solid var(--md-gold); outline-offset: 3px; }
+.random:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .draw:not([data-draw-state="idle"]) .random { opacity: 0; pointer-events: none; }
 .draw[data-draw-state="shuffling"] .card { animation: md-shuffle 640ms var(--md-ease); }
 
@@ -166,8 +201,17 @@
 
 .srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-@keyframes md-land { from { opacity: 0; transform: translateY(-18px); } }
-@keyframes md-pop { from { opacity: 0; transform: translateY(6px) scale(.96); } }
+@keyframes md-land { from { opacity: .5; transform: translateY(10px); } }
+@keyframes md-moon {
+  from { transform: translateX(-70%); }
+  45% { opacity: 1; }
+  to { transform: translateX(70%); }
+}
+@keyframes md-star {
+  from { transform: scale(.4) rotate(-30deg); }
+  45% { opacity: 1; }
+  to { transform: scale(1.1) rotate(30deg); }
+}
 @keyframes md-veil { 0%, 40% { opacity: 0; } 100% { opacity: 1; } }
 @keyframes md-bit {
   0% { opacity: 0; transform: rotate(calc(var(--md-b) * 25.7deg)) translateY(0) rotate(0deg) scale(.5); }
@@ -182,17 +226,26 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .card:hover { --md-lift: -8px; }
+  .card:hover { --md-lift: -4px; }
   .card:hover .face::before { opacity: 1; }
   .draw:not([data-draw-state="idle"]) .card:hover { --md-lift: 0px; }
   .random:hover { transform: translateY(-1px); }
 }
-@media (min-width: 900px) {
-  /* 1440×900 첫 화면 안에 섞어서 뽑기 버튼까지 들어오게 카드 216px, 말풍선은 한 줄. */
-  .draw { --md-gap: 112px; --md-w: 216px; }
-  .draw { --md-bubble-extra: 48px; }
-  .bubble { min-height: calc(1lh + 18px); font-size: .875rem; }
-  .label strong { font-size: 1.1875rem; }
+@media (max-width: 359px) {
+  .action { gap: 2px; font-size: .875rem; }
+}
+@media (min-width: 641px) {
+  .bubble { min-height: 60px; padding: 8px; font-size: .875rem; }
+  .tagline, .action { font-size: 1rem; }
+  .label { gap: 6px; }
+}
+@media (min-width: 960px) {
+  .bubble { min-height: 40px; }
+}
+@media (min-width: 761px) and (max-height: 820px) {
+  .draw { --md-w: clamp(128px, 20vh, 164px); }
+  .card, .slot { gap: 8px; }
+  .label { gap: 3px; }
 }
 
 /* 축소 모션: 등장·기울기·한 바퀴·셔플·덮는 층을 모두 끈다. 컨트롤러는 누르자마자 이동한다. */
@@ -201,5 +254,6 @@
   .tilt, .card[data-selected] .flipper { transform: none !important; transition: none; }
   .card { transition: opacity 150ms ease; }
   .card[data-dimmed] { transform: none; }
+  .draw .card .action svg, .random:hover { transform: none; transition: none; }
   .portal { display: none; }
 }
