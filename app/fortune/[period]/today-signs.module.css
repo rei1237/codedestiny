@@ -34,6 +34,7 @@
   z-index: -1;
   inset: 0;
   background:
+    url("/images/today/embroidered-sky.svg") center top / clamp(446px,100%,720px) auto repeat,
     radial-gradient(ellipse 35% 18rem at 12% 14rem, rgb(249 158 82 / 14%), transparent),
     radial-gradient(ellipse 46% 24rem at 90% 24rem, rgb(247 147 182 / 14%), transparent),
     linear-gradient(180deg, #191326, #2b1931 50%, #191326);
