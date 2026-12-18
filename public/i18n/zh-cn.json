@@ -21714,6 +21714,45 @@
       "tomorrow": "明天的",
       "weekly": "本周的",
       "monthly": "本月的"
+    },
+    "sky": {
+      "angle": {
+        "semisextile": "半六分相（30°）",
+        "sextile": "六分相（60°）",
+        "square": "四分相（90°）",
+        "trine": "三分相（120°）",
+        "quincunx": "梅花相（150°）",
+        "opposition": "对分相（180°）"
+      },
+      "moon": {
+        "semisextile": "月亮的影响较轻，可以慢慢找到今天的节奏。",
+        "sextile": "月亮的相位提示你，主动迈出一步或许会带来机会。",
+        "square": "月亮的相位提示你，情绪容易起伏，回应前不妨稍停片刻。",
+        "trine": "月亮的相位让心情和行动更容易合拍。",
+        "quincunx": "月亮的相位提示你，稍微调整步调有助于减少摩擦。",
+        "opposition": "月亮的相位提示你，别人的反应可能更容易影响你的心情。"
+      },
+      "sun": {
+        "semisextile": "太阳的相位提示你，生日前后适合整理未完的事。",
+        "sextile": "这段时间，太阳的相位有助于把握新机会。",
+        "square": "太阳的相位让责任成为焦点，先看看自己能承担多少。",
+        "trine": "这段时间，太阳的相位有助于增强信心。",
+        "quincunx": "太阳的相位提示你，可以重新调整日常作息。",
+        "opposition": "太阳的相位提示你，留意自己和他人的需求是否平衡。"
+      },
+      "moonBadge": {
+        "sextile": "月亮六分相",
+        "square": "月亮四分相",
+        "trine": "月亮三分相",
+        "opposition": "月亮对分相"
+      },
+      "sunBadge": {
+        "sextile": "六分相",
+        "square": "四分相",
+        "trine": "三分相",
+        "opposition": "对分相"
+      },
+      "noMajor": "无主要相位"
     }
   },
   "fortuneTpl": {
@@ -21727,11 +21766,11 @@
     "animalNeutralBadge": "日辰 {branch}",
     "zodiacSunHome": "今天太阳停在{sign}。太阳在自己的宫位，存在感与主导权都会上来，开了头的事也更有力。这是一年里最适合把自己的话说出来的一段。",
     "zodiacMoonHome": "今天月亮经过{sign}。月亮大约每两三天换一宫，而它进到自己宫位的那天，情绪会变清晰，直觉也准。这是可以相信心往哪边倾的日子。",
-    "zodiacNeutral": "今天太阳停在{sun}，月亮经过{moon}。对{sign}来说，这是外面的气没有强拉的一段，所以照自己的计划推进，比顺流而走的结果更好。",
+    "zodiacNeutral": "太阳位于{sun}，月亮位于{moon}。相对于{sign}，月亮呈{moonAspect}，太阳呈{sunAspect}。{moonReading}{sunReading}",
     "zodiacNeutralNoSun": "对{sign}来说，今天外面的气介入得少。照自己的计划走就好。",
     "zodiacSunHomeBadge": "太阳停留之位",
     "zodiacMoonHomeBadge": "月亮停留之位",
-    "zodiacSunBadge": "太阳 {sun} 区间",
+    "zodiacSunBadge": "太阳在{sun} · {aspect}",
     "zodiacSkyBadge": "今天的天空",
     "dailyNarrative": "{period}日辰是{ilchin}，月亮经过{moon}。下面的分数是这些值与{sign}的气质相遇之处算出来的，算法依据也一并写上。",
     "weeklyNarrative": "本周七天的日辰依次是{ganji}。对{sign}来说，这个排布里有{up}天助气、{down}天相撞。即便同一周，各属相与星座的这张地图也完全不同，所以按下面的逐日表来安排行程会更好。",
@@ -21739,7 +21778,8 @@
     "newMoonFact": "{date} 新月前后——新开的事会得力",
     "fullMoonFact": "{date} 满月前后——适合收成与收拾",
     "zodiacElementBadge": "{sign} · {element}元素区间",
-    "zodiacOtherBadge": "{sign} · 别的宫"
+    "zodiacOtherBadge": "{sign} · 别的宫",
+    "zodiacSunOnly": "太阳位于{sun}，与{sign}呈{sunAspect}。{sunReading}"
   },
   "masterLoveCodex": {
     "prologueScenes": {
