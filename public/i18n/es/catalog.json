@@ -1,0 +1,131 @@
+{
+  "catalog": {
+    "items": {
+      "new-year-2027": {
+        "title": "2027 New Year Fortune",
+        "hook": "When to move and when to rest, month by month",
+        "world": "New Year Reading"
+      },
+      "saju-reading": {
+        "title": "My Saju Reading",
+        "hook": "Your inborn nature and this year's flow",
+        "world": "Yeongnyangi Consultation"
+      },
+      "saju-question": {
+        "title": "Ask Saju About One Worry",
+        "hook": "What your chart says about the worry on your mind",
+        "world": "Yeongnyangi Consultation"
+      },
+      "tarot-three": {
+        "title": "Three-Card Tarot for My Worry (Starter)",
+        "hook": "Where your heart is heading, in three cards",
+        "world": "Fortune Tea House"
+      },
+      "love-now": {
+        "title": "Love Fortune: Your Relationship Now and What's Coming",
+        "hook": "Where your love story stands right now",
+        "world": "Love Secrets"
+      },
+      "love-pattern": {
+        "title": "Why Your Love Patterns Repeat",
+        "hook": "Why the worries stay the same when the person changes",
+        "world": "Master's Book of Bonds"
+      },
+      "compatibility": {
+        "title": "Compatibility for Two",
+        "hook": "What draws you together and where you clash",
+        "world": "Saju Compatibility"
+      },
+      "life-golden-map": {
+        "title": "Map of Your Golden Years",
+        "hook": "The season when your life shines brightest",
+        "world": "Book of Life"
+      },
+      "year-caution": {
+        "title": "When to Be Careful This Year",
+        "hook": "When to be careful, and about what",
+        "world": "Warning of the Black Moon"
+      },
+      "six-arts-fusion": {
+        "title": "Six Divination Arts, One Reading",
+        "hook": "What to follow when readings disagree",
+        "world": "Fusion Deep Reading"
+      },
+      "neo-direct-strategy": {
+        "title": "What to Do Now: A Straight Strategy",
+        "hook": "Your next move, no sugarcoating",
+        "world": "Straight-Talk Strategy Room"
+      },
+      "baby-naming": {
+        "title": "Naming Your Baby",
+        "hook": "Name ideas that suit the birth chart",
+        "world": "Expert Naming Studio"
+      },
+      "yeongnyangi-ziwei-reading": {
+        "title": "Zi Wei Dou Shu Reading"
+      },
+      "yeongnyangi-ziwei-question": {
+        "title": "Ask Zi Wei Dou Shu About One Worry"
+      },
+      "yeongnyangi-sukuyo-reading": {
+        "title": "Sukuyo Reading"
+      },
+      "yeongnyangi-sukuyo-question": {
+        "title": "Ask Sukuyo About One Worry"
+      },
+      "yeongnyangi-vedic-reading": {
+        "title": "Vedic Astrology Reading"
+      },
+      "yeongnyangi-vedic-question": {
+        "title": "Ask Vedic Astrology About One Worry"
+      },
+      "yeongnyangi-astrology-reading": {
+        "title": "Western Astrology Reading"
+      },
+      "yeongnyangi-astrology-question": {
+        "title": "Ask Western Astrology About One Worry"
+      },
+      "yeongnyangi-tarot-reading": {
+        "title": "Yeongnyangi Tarot Reading"
+      },
+      "yeongnyangi-tarot-question": {
+        "title": "Ask Tarot About One Worry"
+      },
+      "tea-house-saju": {
+        "title": "Tea House Saju Consultation"
+      },
+      "tea-house-saju-joint": {
+        "title": "Tea House Saju for Two"
+      },
+      "tea-house-saju-compat": {
+        "title": "Tea House Saju Compatibility"
+      },
+      "tea-house-sukuyo-compat": {
+        "title": "Tea House Sukuyo Compatibility"
+      },
+      "yeoni-chat": {
+        "title": "Chat Consultation with Yeoni"
+      },
+      "love-codex-compat": {
+        "title": "In-Depth Love Compatibility for Two"
+      },
+      "karma-destiny": {
+        "title": "Karma and Destiny Consultation"
+      },
+      "ziwei-deep-pdf": {
+        "title": "Zi Wei Dou Shu In-Depth PDF"
+      },
+      "neo-email": {
+        "title": "Email Consultation with Neo"
+      },
+      "sibyl-dominator": {
+        "title": "Sibyl Dominator"
+      }
+    },
+    "deep": {
+      "sajuDeep": "In-depth reading",
+      "tarotFive": "Go deeper with five cards",
+      "compatPremium": "Premium compatibility"
+    }
+  }
+}
