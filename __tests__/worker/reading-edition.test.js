@@ -124,9 +124,13 @@ test('/api/reading-edition rewrites only what the page sent, and only for the ne
 });
 
 test('every route that renders an editioned product passes through the edition', () => {
-  for (const [file, count] of [['worker/routes/saju-section.js', 2], ['worker/routes/astro-section.js', 2], ['worker/routes/sukuyo.js', 3], ['worker/routes/nakshatra-premium.js', 1]]) {
+  for (const [file, count] of [['worker/routes/saju-section.js', 2], ['worker/routes/astro-section.js', 2], ['worker/routes/sukuyo.js', 3]]) {
     expect([file, readFileSync(file, 'utf8').split('await withReadingEdition(').length - 1]).toEqual([file, count]);
   }
+  // VVIP 통합서는 판을 한 번 정해 본명숙 산출법·문구·4판 제1장에 함께 쓴다(3-3b).
+  const vvip = readFileSync('worker/routes/nakshatra-premium.js', 'utf8');
+  expect(vvip.split('await resolveReadingEdition(request, env, "nakshatra-vvip-codex"').length - 1).toBe(1);
+  expect(vvip.split('readingInEdition("nakshatra-vvip-codex", report, edition)').length - 1).toBe(1);
   for (const [file, key] of [['js/entertain-engine.js', 'TETOGEN_DEEP_REPORT_FEATURE_KEY'], ['js/saju-engine.js', "'ziwei_life_yearly_flow'"], ['vedic-astrology.html', 'VEDIC_BASIC_FEATURE_KEY']]) {
     expect(readFileSync(file, 'utf8')).toContain(`applyReadingEdition(${key}`);
   }

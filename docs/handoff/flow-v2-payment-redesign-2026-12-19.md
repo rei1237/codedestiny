@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-19
-next: STEP 4 구현 — 아래 "STEP 4 계획(보고함)" 대로, 네오 승인 후
+next: STEP 5 1차 멈춤 — 결제 시트 UI 계획 + "결제 실행 파일을 건드려야 하나" 조사·보고(동결 파일 diff 는 네오 "결제 파일 승인" 뒤에만)
 ---
 
 # 결제 동선 개편(FLOW_V2) 인수인계
@@ -140,7 +140,10 @@ STEP 1 파일: `lib/flow-v2/flags.mjs`(FLOW_V2=false), `lib/catalog/product-cata
   - 기존 모순(보고만): `/consultations/<slug>/` 13개는 noindex 인데 generate-sitemap.mjs:104 가 sitemap 에 넣는다.
 - [x] STEP 3b 결정 반영 (2026-12-19 네오: "찻집은 주제를 선택하도록하고 작명은 볼 사람의 프로필을 입력해서 진행하도록해줘 흑월의 경고도 프로필을 입력하거나 기존 프로필로 볼 수 있도록해주고") — 02777abf2f(흑월 인계 소비, 플래그와 무관하게 라이브: 인계가 있을 때만 동작), 5a2dbd51b9(찻잔 칩 6개·미선택 시 CTA 차단·cupId 인계 / 작명 inputs=me "이름을 지을 사람의 정보" / 흑월 seo-landing 인계 경로 /heukwol/). node 115 pass, tsc 0, check:fast exit 0, 브라우저에서 세 상품 모두 다음 페이지 입력 채움 DOM 확인.
   - 남은 점: 흑월은 직접 입력한 프로필을 "새 프로필" 칸에 채우기만 한다(저장 한 번 필요, 비로그인이면 로그인). 저장 프로필을 골라 오면 바로 선택된 상태.
-- [ ] STEP 4 계획(보고함, 네오 승인 전):
+- [x] STEP 4 구현 (2026-12-19 네오 "STEP 4 계획대로 진행해줘") — de3b8614dc(AuthShell.startSocial → app/_lib/social-login-start.ts 공용 헬퍼, 동작 동일, 플래그 무관 라이브; verify-app-no-portone [2-e] 가 헬퍼를 검사), bacfe623f2(FLOW_V2: LoginSheet·login-resume-draft(토큰 22자, session+local, 30분, 1회용)·checkout-auth-gate(guest/expired→login, temporarilyOffline/error/모름→retry)). 테스트 77 pass, tsc 0, check:fast exit 0.
+  - 브라우저(dev, /api/auth 스텁): 시트 순서 카카오→네이버→구글→이메일, next 에 ?lw= 만, Esc 닫기→포커스 복귀·초안 삭제, 새 탭 복귀에서 local 폴백 복원·lw 제거·확인 패널·이동 없음, 무효 토큰 안내, 503 → 재시도(시트 없음). 신규 소셜 가입 finish 경유 ?lw= 보존은 코드 추적으로 확인.
+  - 미검증: Android 커스텀탭 실복귀·Safari·실 OAuth 왕복, 복귀 후 CTA→인계. 네이버 버튼 흰 글자 2.25:1(AuthShell 과 같은 브랜드색 — 유지 여부 네오 결정). paid-flow-gates.yml:211 이 AuthShell 을 감시.
+- [x] (아래는 STEP 4 계획 원문)
   - 판정: useAuthStore(auth-store.ts:1142). 로그인 시트는 authReady && !isAuthenticated && status∈{guest,expired} 때만. temporarilyOffline·error 는 "다시 시도"(503 비로그아웃 처리 auth-store.ts:815-825,918-931 보존).
   - 초안: 새 `app/_lib/login-resume-draft.ts` — feature-session-draft 패턴, 30분 TTL, 무작위 토큰 키에 {catalogId, depth, draft, autoOpen}. 개인정보는 sessionStorage(+같은 TTL localStorage 폴백 — Android WebView 복귀 대비), URL 에는 `?lw=<토큰>` 만. `resume` 쿼리는 story-start.ts:21·InputLogin 과 충돌해 쓰지 않는다. cd_checkout_return_v1·usePaidResume 재사용 안 함.
   - 시트: 새 `app/components/auth/LoginSheet.tsx`("{상품명} 이어서 볼게요"/"결과를 보관함에 저장하려면 로그인이 필요해요", 카카오→네이버→구글(→애플 조건부)→이메일). AuthShell.startSocial(:578-603, CodeDestinyNative.openAuth 포함)을 공용 헬퍼로 추출해 같이 쓴다. 이메일은 `/login/?next=` 로.

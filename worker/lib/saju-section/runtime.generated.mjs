@@ -10549,7 +10549,7 @@ var SukuyoBondReportEngine = (function() {
         + '<p>' + syCanonicalEsc(result.title) + ' · ' + syCanonicalEsc(result.karmicTheme) + '</p>'
         + '</div>'
         + '<div class="sy-past-life-body">'
-        + '<div class="sy-radar-chart-row"><div class="sy-radar-svg-wrap">' + chartHtml + '</div><div class="sy-past-life-score-grid">' + scoreHtml + '</div></div>'
+        + (unlocked ? '<div class="sy-radar-chart-row"><div class="sy-radar-svg-wrap">' + chartHtml + '</div><div class="sy-past-life-score-grid">' + scoreHtml + '</div></div>' : '')
         + '<div class="sy-past-life-section-grid">' + body.join('') + '</div>'
         + '<div class="sy-past-life-one-line">오늘의 한 문장 · ' + syCanonicalEsc(result.oneLine) + '</div>'
         + aiPromptHtml

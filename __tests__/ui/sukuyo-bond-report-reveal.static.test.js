@@ -25,7 +25,8 @@ test('4xx 거절이나 게이트 결제가 없으면 reveal(true) 전에 멈춘�
   const guard = fn.indexOf('if (paymentRejected || !gateResult)');
   assert.ok(guard > 0, '거절 가드가 있다');
   assert.match(fn.slice(guard, fn.indexOf('}', guard)), /return;/);
-  assert.ok(fn.lastIndexOf('reveal(true)') > guard, '열기는 가드 뒤에만 있다');
+  // 4판(3-3b)부터 서버 결과를 함께 넘긴다: reveal(true, serverData).
+  assert.ok(fn.lastIndexOf('reveal(true') > guard, '열기는 가드 뒤에만 있다');
 });
 
 test('공개 미러가 같은 코드를 싣는다', () => {

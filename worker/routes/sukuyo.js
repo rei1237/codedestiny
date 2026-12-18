@@ -1,6 +1,8 @@
 import {buildSukuyoYearlyFortuneResultV2,resolveSukuyoLunarFromProfile,hashSukuyoYearlySeed,scoreSukuyoYearly,formatSukuyoYearlyAnchorDate,relationFromSukuyoYearlyDistance,formatSukuyoBirthDate,normalizeSukuyoGenderLabel,pickSukuyoYearly} from "../lib/sukuyo-yearly.js";
 import { isFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
-import { editionMansionRule, withReadingEdition } from "../lib/reading-edition.js";
+import { editionWithMansionRule, resolveReadingEdition, withReadingEdition } from "../lib/reading-edition.js";
+import { STATIC_JUDGEMENT_EDITION, decideReadingEdition } from "../../lib/consultation/reading-edition.mjs";
+import { sukuyoMansionFromResult, sukuyoTemperament } from "../lib/saju-section/sukuyo-temperament.js";
 import { FEATURE_KEY_PRICE_TABLE } from "../lib/paid-feature-registry.js";
 import { primeCmsRecords } from "../lib/cms-records.js";
 // 이 한국 음력 월·일은 화면 표시에만 쓴다. 숙은 공통 코어(sukuyo-astronomy.js)가 월숙표로 정하고,
@@ -1177,10 +1179,18 @@ function buildPastLifeFollowupPrompt(result = {}) {
     `- 미완의 숙제: ${result.unfinishedTask || ""}`,
     `- 감정 버튼: ${result.emotionalTrigger || ""}`,
     "",
-    "[지표]",
-    `- 전생감 ${scores.pastLifeFeeling ?? "-"}/100, 끌림 ${scores.attraction ?? "-"}/100, 미완의 숙제 ${scores.unfinishedTask ?? "-"}/100`,
-    `- 반복 패턴 ${scores.repeatPattern ?? "-"}/100, 감정 소모 ${scores.emotionalExhaustion ?? "-"}/100, 치유 가능성 ${scores.healingPotential ?? "-"}/100`,
-    "",
+    // 4판은 해시 지표를 싣지 않고, 그 자리에 두 사람의 타고난 결(숙요 성향 원고)을 싣는다. 1~3판은 지표 그대로다.
+    ...(result.scores ? [
+      "[지표]",
+      `- 전생감 ${scores.pastLifeFeeling ?? "-"}/100, 끌림 ${scores.attraction ?? "-"}/100, 미완의 숙제 ${scores.unfinishedTask ?? "-"}/100`,
+      `- 반복 패턴 ${scores.repeatPattern ?? "-"}/100, 감정 소모 ${scores.emotionalExhaustion ?? "-"}/100, 치유 가능성 ${scores.healingPotential ?? "-"}/100`,
+      "",
+    ] : []),
+    ...(result.temperaments?.people?.length ? [
+      "[두 사람의 타고난 결]",
+      ...result.temperaments.people.map((person) => `- ${person.title}: ${person.label} (${person.evidence.join(" · ")})`),
+      "",
+    ] : []),
     "[이어 듣고 싶은 것]",
     "1. 이 인연에서 지금 가장 먼저 다뤄야 할 감정의 매듭을 숙요점 상담가의 말투로 풀어 주세요.",
     "2. 상대에게 건넬 수 있는 부드러운 문장 5개를 관계 목적에 맞게 써 주세요.",
@@ -1195,7 +1205,61 @@ function buildPastLifeFollowupPrompt(result = {}) {
   return lines.join("\n");
 }
 
-function buildSukuyoPastLifeResult({ body, self, partner, selfSukuyo, partnerSukuyo, canonical, userProfileId = "" } = {}) {
+/**
+ * 4판의 두 사람 타고난 결(숙요 성향 프로필 2판 원고). 관계를 말하기 전에 각자 어떤 사람인지 먼저 짚는다.
+ * 월숙표로 정한 숙만 읽는다 — 한쪽이라도 못 읽으면 null 이고, 결과에는 관계 풀이만 나간다(거부하지 않는다).
+ */
+function buildPastLifeTemperaments(selfSukuyo, partnerSukuyo, userName, partnerName) {
+  const used = new Set();
+  const mine = sukuyoTemperament(sukuyoMansionFromResult(selfSukuyo), { compact: true, used });
+  const theirs = sukuyoTemperament(sukuyoMansionFromResult(partnerSukuyo), { compact: true, used });
+  if (!mine || !theirs) return null;
+  const same = mine.profile.headline.key === theirs.profile.headline.key;
+  const person = (temperament, title) => ({ title, label: temperament.label, paragraphs: temperament.paragraphs, evidence: temperament.evidence });
+  return {
+    same,
+    intro: same
+      ? "두 사람은 같은 숙에서 태어났어요. 인연을 읽기 전에, 거울처럼 닮은 바탕부터 짚어 볼게요."
+      : "인연을 읽기 전에, 두 사람이 각자 어떤 결로 태어났는지부터 짚어 볼게요. 서로 다르게 움직이는 이유가 여기서 먼저 보여요.",
+    people: same
+      ? [person(mine, "두 사람의 타고난 결")]
+      : [person(mine, `${userName}님의 타고난 결`), person(theirs, `${partnerName}님의 타고난 결`)],
+  };
+}
+
+/**
+ * 4판(2026-12-19, docs/handoff/innate-temperament-first-2026-12-17.md 3-3b): 두 사람의 타고난 결을 맨 앞에 두고,
+ * 출생 정보 해시로 흔들던 점수 7종(hashPastLifeSeed)은 싣지 않는다. 관계명·거리·방향과 풀이 문장은 1~3판과 같다.
+ * 1~3판(edition 없음 포함)은 글자까지 예전 그대로다.
+ */
+function buildSukuyoPastLifeResult({ body, self, partner, selfSukuyo, partnerSukuyo, canonical, userProfileId = "", edition = null } = {}) {
+  const legacy = buildSukuyoPastLifeResultLegacy({ body, self, partner, selfSukuyo, partnerSukuyo, canonical, userProfileId });
+  if (!(Number(edition) >= STATIC_JUDGEMENT_EDITION)) return legacy;
+  const { scores: _hashedScores, aiFollowupPrompt: _legacyPrompt, ...rest } = legacy;
+  const { userProfileId: profileId, userName, partnerName, user宿, partner宿, relationType, distance, direction, myRole, partnerRole, purpose, title, subtitle, karmicTheme, ...reading } = rest;
+  const result = {
+    userProfileId: profileId,
+    userName,
+    partnerName,
+    user宿,
+    partner宿,
+    relationType,
+    distance,
+    direction,
+    myRole,
+    partnerRole,
+    purpose,
+    title,
+    subtitle,
+    karmicTheme,
+    readingEdition: STATIC_JUDGEMENT_EDITION,
+    temperaments: buildPastLifeTemperaments(selfSukuyo, partnerSukuyo, userName, partnerName),
+    ...reading,
+  };
+  return { ...result, aiFollowupPrompt: buildPastLifeFollowupPrompt(result) };
+}
+
+function buildSukuyoPastLifeResultLegacy({ body, self, partner, selfSukuyo, partnerSukuyo, canonical, userProfileId = "" } = {}) {
   const compatibility = canonical?.compatibility || {};
   const forwardDistance = Number(compatibility.forwardDistance ?? compatibility.distanceMetrics?.forwardDistance ?? 0);
   const relationType = normalizePastLifeRelation(compatibility.relationType, forwardDistance);
@@ -1435,11 +1499,13 @@ async function handleSukuyoPastLifeReading(request, env) {
   let selfSukuyo;
   let partnerSukuyo;
   let canonical;
+  // 무료로 다시 그리는 동안은 산 때의 판을 따른다(판 하나로 숙 산출법과 글을 함께 고른다 — 4판부터 두 사람의 결, 해시 점수 없음).
+  // 새로 사서 저장하는 리딩은 지금 산출법으로 숙을 세고, 판은 아래에서 결제 뒤에 정한다.
+  const freeEdition = isFreeFortuneFeatureKey(SUKYO_PAST_LIFE_FEATURE_KEY)
+    ? await editionWithMansionRule(request, env, SUKYO_PAST_LIFE_FEATURE_KEY, { auth })
+    : null;
   try {
-    // 무료로 다시 그리는 동안은 산 때의 판을 따르고, 새로 사서 저장하는 리딩은 지금 방식으로 정한다.
-    const mansionRule = isFreeFortuneFeatureKey(SUKYO_PAST_LIFE_FEATURE_KEY)
-      ? await editionMansionRule(request, env, SUKYO_PAST_LIFE_FEATURE_KEY, { auth })
-      : selectNatalMansionRule(env, SUKYO_PAST_LIFE_FEATURE_KEY);
+    const mansionRule = freeEdition ? freeEdition.mansionRule : selectNatalMansionRule(env, SUKYO_PAST_LIFE_FEATURE_KEY);
     selfSukuyo = await buildPersonSukuyo(self, env, request.url, mansionRule);
     partnerSukuyo = await buildPersonSukuyo(partner, env, request.url, mansionRule);
     canonical = buildCanonicalSukuyoCompatibility({
@@ -1461,7 +1527,7 @@ async function handleSukuyoPastLifeReading(request, env) {
 
   // Login, owned profile and owner-scoped archive reads above remain mandatory.
   if (isFreeFortuneFeatureKey(SUKYO_PAST_LIFE_FEATURE_KEY)) {
-    const result = buildSukuyoPastLifeResult({ body: { ...body, purpose }, self, partner, selfSukuyo, partnerSukuyo, canonical, userProfileId: profile.profileId });
+    const result = buildSukuyoPastLifeResult({ body: { ...body, purpose }, self, partner, selfSukuyo, partnerSukuyo, canonical, userProfileId: profile.profileId, edition: freeEdition.edition });
     return json({ ok: true, data: await withReadingEdition(request, env, SUKYO_PAST_LIFE_FEATURE_KEY, result, { auth }), source: 'public', reportId: null });
   }
   const access = await requirePremiumReportAccess(env, auth.userId, SUKYO_PAST_LIFE_REPORT_TYPE, {
@@ -1488,6 +1554,8 @@ async function handleSukuyoPastLifeReading(request, env) {
     }, { status: Number(access?.status) || 402 });
   }
 
+  // 저장형: 새로 저장하는 리딩의 판은 이 계정의 구매 기록으로 정하고(withReadingEdition 과 같은 판), 저장본은 위에서 그대로 연다.
+  const edition = await resolveReadingEdition(request, env, SUKYO_PAST_LIFE_FEATURE_KEY, { auth });
   const result = await withReadingEdition(request, env, SUKYO_PAST_LIFE_FEATURE_KEY, buildSukuyoPastLifeResult({
     body: { ...body, purpose },
     self,
@@ -1496,6 +1564,7 @@ async function handleSukuyoPastLifeReading(request, env) {
     partnerSukuyo,
     canonical,
     userProfileId: profile.profileId,
+    edition,
   }), { auth });
   await writeSukuyoPastLifeArchive(env, auth.userId, signature, result, access, body);
   return json({ ok: true, data: result, source: "generated", reportId: `sukuyo-past-life-${signature}` });
@@ -1811,10 +1880,12 @@ async function handleSukuyoYearlyFortune(request, env) {
   const publicReading = isFreeFortuneFeatureKey(SUKYO_YEARLY_FORTUNE_PRODUCT_KEY);
   const unlock = publicReading ? null : await findSukuyoYearlyUnlock({ userId: auth.userId, profile, targetYear, env });
   const unlocked = publicReading || Boolean(unlock?._id);
-  const mansionRule = unlocked
-    ? await editionMansionRule(request, env, SUKYO_YEARLY_FORTUNE_PRODUCT_KEY, { auth })
-    : selectNatalMansionRule(env, SUKYO_YEARLY_FORTUNE_PRODUCT_KEY);
-  const fullResult = await buildSukuyoYearlyFortuneResultV2({ auth, profile, targetYear, env, requestUrl: request.url, mansionRule });
+  // 다시 열 때마다 그리는 상품이라, 연 사람은 산 때의 판(숙 산출법과 계산·글)으로, 잠긴 미리보기는 지금 사면 받을 판으로 그린다.
+  // 4판부터 관계 판정(거리 9·18 = 업태)과 점수·귀인을 계산 사실로 다시 쓴다(worker/lib/sukuyo-yearly.js buildSukuyoYearlyEdition4).
+  const { edition, mansionRule } = unlocked
+    ? await editionWithMansionRule(request, env, SUKYO_YEARLY_FORTUNE_PRODUCT_KEY, { auth })
+    : { edition: decideReadingEdition([Date.now()]), mansionRule: selectNatalMansionRule(env, SUKYO_YEARLY_FORTUNE_PRODUCT_KEY) };
+  const fullResult = await buildSukuyoYearlyFortuneResultV2({ auth, profile, targetYear, env, requestUrl: request.url, mansionRule, edition });
   const reading = unlocked ? await withReadingEdition(request, env, SUKYO_YEARLY_FORTUNE_PRODUCT_KEY, fullResult, { auth }) : null;
   return json({
     ok: true,
@@ -2228,4 +2299,6 @@ export async function handleSukuyoRoutes(request, env = {}, ctx = null) {
 export const sukuyoPastLifeCore=Object.freeze({
  normalizePersonInput,normalizePastLifePartner,normalizePastLifePurpose,
  normalizeProfileCardForSukuyo,
+ // 판별 결과 시험(__tests__/worker/sukuyo-3-3b-editions.test.js)이 라우트 없이 같은 빌더를 부른다.
+ buildSukuyoPastLifeResult,buildPersonSukuyo,
 });

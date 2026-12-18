@@ -21714,6 +21714,45 @@
       "tomorrow": "Tomorrow's",
       "weekly": "This week's",
       "monthly": "This month's"
+    },
+    "sky": {
+      "angle": {
+        "semisextile": "semisextile (30°)",
+        "sextile": "sextile (60°)",
+        "square": "square (90°)",
+        "trine": "trine (120°)",
+        "quincunx": "quincunx (150°)",
+        "opposition": "opposition (180°)"
+      },
+      "moon": {
+        "semisextile": "The Moon makes a subtle connection. Give yourself a little time to settle into the day.",
+        "sextile": "The Moon suggests that taking the first step could open a door.",
+        "square": "The Moon suggests feelings may run high. Pause before replying.",
+        "trine": "The Moon suggests your feelings and actions may fall into step.",
+        "quincunx": "The Moon suggests that a small change of pace could ease a mismatch.",
+        "opposition": "The Moon suggests other people’s reactions may have a stronger effect on your mood."
+      },
+      "sun": {
+        "semisextile": "The Sun favours tidying up loose ends around your birthday season.",
+        "sextile": "The Sun supports new opportunities during this period.",
+        "square": "The Sun brings responsibilities into focus. Check how much you can take on.",
+        "trine": "The Sun supports your confidence during this period.",
+        "quincunx": "The Sun invites you to adjust your daily routine.",
+        "opposition": "The Sun highlights the balance between your needs and those of others."
+      },
+      "moonBadge": {
+        "sextile": "Moon sextile",
+        "square": "Moon square",
+        "trine": "Moon trine",
+        "opposition": "Moon opposition"
+      },
+      "sunBadge": {
+        "sextile": "Sextile",
+        "square": "Square",
+        "trine": "Trine",
+        "opposition": "Opposition"
+      },
+      "noMajor": "No major aspect"
     }
   },
   "fortuneTpl": {
@@ -21727,11 +21766,11 @@
     "animalNeutralBadge": "Day-branch {branch}",
     "zodiacSunHome": "The Sun is resting in {sign} today. With the Sun in your own house, presence and initiative rise, and force gathers behind what you begin. It is the best stretch of the year for putting your own story forward.",
     "zodiacMoonHome": "The Moon passes through {sign} today. The Moon changes house roughly every two or three days, and on the day it enters your own, feeling turns clear and instinct lands well. A day on which you may trust the way your heart leans.",
-    "zodiacNeutral": "Today the Sun rests in {sun} and the Moon passes through {moon}. For {sign} this is a stretch in which no outside force pulls hard, so pushing on with your own plan works out better than riding a current.",
+    "zodiacNeutral": "The Sun is in {sun} and the Moon is in {moon}. Relative to {sign}, the Moon’s aspect is {moonAspect} and the Sun’s is {sunAspect}. {moonReading} {sunReading}",
     "zodiacNeutralNoSun": "For {sign}, today is a day with little interference from outside forces. Move by your own plan.",
     "zodiacSunHomeBadge": "Where the Sun rests",
     "zodiacMoonHomeBadge": "Where the Moon rests",
-    "zodiacSunBadge": "Sun in {sun}",
+    "zodiacSunBadge": "Sun in {sun} · {aspect}",
     "zodiacSkyBadge": "Today's sky",
     "dailyNarrative": "{period} day-ganji is {ilchin}, and the Moon passes through {moon}. The scores below are what you get where those values meet the temperament of {sign}, and the grounds for each are written out alongside.",
     "weeklyNarrative": "This week's seven day-ganji run {ganji}. For {sign} that arrangement lifts the force on {up} of them and collides on {down}. Even within the same week this map differs for every animal sign and zodiac sign, so it is worth arranging your schedule against the day-by-day table below.",
@@ -21739,7 +21778,8 @@
     "newMoonFact": "Around the new moon, {date} — force gathers behind what you newly start",
     "fullMoonFact": "Around the full moon, {date} — suited to bearing fruit and tidying up",
     "zodiacElementBadge": "{sign} · {element} element",
-    "zodiacOtherBadge": "{sign} · another house"
+    "zodiacOtherBadge": "{sign} · another house",
+    "zodiacSunOnly": "The Sun is in {sun}. Its aspect to {sign} is {sunAspect}. {sunReading}"
   },
   "masterLoveCodex": {
     "prologueScenes": {

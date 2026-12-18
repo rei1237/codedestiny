@@ -27,8 +27,11 @@ import { selectNatalMansionRule } from "../lib/natal-mansion.js";
 import { buildNakshatraLordReport } from "../lib/nakshatra-lord-report.js";
 import { buildNakshatraDashaMap } from "../lib/nakshatra-dasha-map.js";
 import { buildNakshatraMuhurta, listMuhurtaPurposes } from "../lib/nakshatra-muhurta.js";
-import { buildNakshatraVvipCodex } from "../lib/nakshatra-vvip-codex.js";
-import { editionMansionRule, withReadingEdition } from "../lib/reading-edition.js";
+import { buildNakshatraVvipCodex, withVvipTemperamentFirst } from "../lib/nakshatra-vvip-codex.js";
+import { resolveReadingEdition } from "../lib/reading-edition.js";
+import { readingInEdition } from "../lib/reading-edition-copy.js";
+import { LUNAR_MANSION_EDITION, STATIC_JUDGEMENT_EDITION } from "../../lib/consultation/reading-edition.mjs";
+import { nakshatraTraitProfile, vvipTemperamentSection } from "../lib/nakshatra-temperament.js";
 import { verifyPerUsePayment, logPerUsePaymentProof } from "../lib/nakshatra-paid-access.js";
 import { calculateLifeBookAiSaju } from "../lib/life-book-ai-saju.js";
 
@@ -150,6 +153,18 @@ async function resolveMoon(env, input, requestUrl) {
   const swiss = await getSwissVedicPlanets(env, input, { requestUrl });
   const moonLon = Number(swiss?.planets?.Moon);
   return Number.isFinite(moonLon) ? moonLon : null;
+}
+
+// 생시 미상이면 그날 0시와 23시 59분의 달 항성 황경. 하루 안에 달이 낙샤트라를 넘는지 가려 성향 근거를 고른다.
+// 못 구하면 null 이고, 성향 프로필은 열두 시간 최대 움직임으로 보수적으로 판정한다(nakshatra-birth-evidence.js 와 같은 값).
+async function vvipMoonRange(env, input, requestUrl) {
+  try {
+    const ends = await Promise.all([0, 23].map((hour) => getSwissVedicPlanets(env, { ...input, hour, minute: hour === 23 ? 59 : 0 }, { requestUrl })));
+    const range = ends.map((chart) => Number(chart?.planets?.Moon));
+    return range.every(Number.isFinite) ? range : null;
+  } catch {
+    return null;
+  }
 }
 
 // 동양 대운(절기 기반)만 뽑아 온다. 성별 미상이면 majorLuck.available === false 로 돌아오고,
@@ -427,12 +442,16 @@ export async function handleVvipCodex(request, env, auth, body) {
     if (proof.proven === false) return json({ ok: false, reason: "PAYMENT_REQUIRED", message: MESSAGES.paymentRequiredPerUse }, { status: 402 });
   }
 
-  const moonLon = await resolveMoon(env, input, request.url);
+  const swiss = await getSwissVedicPlanets(env, input, { requestUrl: request.url });
+  const moonLon = Number.isFinite(Number(swiss?.planets?.Moon)) ? Number(swiss.planets.Moon) : null;
   if (moonLon == null) {
     return json({ ok: false, retryable: true, reason: "SWISS_MOON_UNAVAILABLE", message: MESSAGES.moonUnavailable }, { status: 502 });
   }
 
-  const mansionRule = await editionMansionRule(request, env, "nakshatra-vvip-codex", { auth });
+  // 판은 한 번만 정한다. 본명숙 산출법(3판)과 문구·장 구성(2·4판)이 같은 판을 따른다(editionMansionRule 과 같은 판정).
+  const edition = await resolveReadingEdition(request, env, "nakshatra-vvip-codex", { auth });
+  const natalRule = selectNatalMansionRule(env, "nakshatra-vvip-codex");
+  const mansionRule = natalRule && edition >= LUNAR_MANSION_EDITION ? natalRule : null;
   const sukuyo = sukuyoFromSolarDate(input.year, input.month, input.day, moonLon, mansionRule, input);
   if (!sukuyo) {
     return json({ ok: false, reason: "INVALID_INPUT", message: MESSAGES.invalidInput }, { status: 400 });
@@ -455,7 +474,14 @@ export async function handleVvipCodex(request, env, auth, body) {
     return json({ ok: false, reason: "SERVER_ERROR", message: MESSAGES.failed }, { status: 500 });
   }
 
-  const copy = await withReadingEdition(request, env, "nakshatra-vvip-codex", report, { auth });
+  let copy = readingInEdition("nakshatra-vvip-codex", report, edition);
+  // 4판: 타고난 결(베다 성향 프로필 2판)을 제1장 맨 앞에. 만들지 못하면 옛 다섯 장 그대로 나간다.
+  if (edition >= STATIC_JUDGEMENT_EDITION) {
+    copy = withVvipTemperamentFirst(copy, vvipTemperamentSection(nakshatraTraitProfile(swiss, {
+      timeUnknown: input.timeUnknown,
+      moonRange: input.timeUnknown ? await vvipMoonRange(env, input, request.url) : null,
+    })));
+  }
   return json(
     { ok: true, featureKey: "nakshatra-vvip-codex", report: copy },
     { headers: { "Cache-Control": "no-store" } },
