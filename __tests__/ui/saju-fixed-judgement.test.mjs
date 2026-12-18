@@ -86,3 +86,17 @@ test('the route hands the resolved edition to the renderer', async () => {
   assert.deepEqual(seen, [expected]);
   assert.deepEqual(value, { html: '<p>x</p>' });
 });
+
+test('animal destiny: from edition 4 the born temperament comes with the animal, Korean only', async () => {
+  const { buildTemperamentSummary } = await import('../../lib/saju/temperament-summary.mjs');
+  const { readingInEdition } = await import('../../worker/lib/reading-edition-copy.js');
+  const birth = { calendarDate: '1990-05-15', calType: 'solar', hour: 10, minute: 30, timeKnown: true };
+  const build = (readingEdition, lang = 'ko') => buildSajuSectionHtml({ featureKey: 'animal-destiny-unlock', birth, lang, readingEdition });
+  for (const edition of [undefined, 1, 2, 3]) assert.deepEqual(Object.keys(build(edition)), ['animal']);
+  assert.deepEqual(Object.keys(build(4, 'en')), ['animal']);
+  const fixed = build(4);
+  assert.deepEqual(fixed.temperament, buildTemperamentSummary({ pillars: { year: '庚午', month: '辛巳', day: '庚辰', hour: '辛巳' } }));
+  assert.equal(fixed.temperament.label, '초여름 불 앞에 놓인 쇠');
+  // 2판 문구 규칙은 동물 글에만 입히고 성향 원고는 그대로 둔다.
+  assert.deepEqual(readingInEdition('animal-destiny-unlock', fixed, 4).temperament, fixed.temperament);
+});

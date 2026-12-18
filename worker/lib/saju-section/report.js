@@ -9,6 +9,7 @@ import { buildSecretHouseStep } from "./secret-house.js";
 import { buildAnimalDestinyReading } from "./animal-destiny.js";
 import { approvedDisplaySaju, approvedSajuLabels } from "../saju-authority-consumer.js";
 import { STATIC_JUDGEMENT_EDITION } from "../../../lib/consultation/reading-edition.mjs";
+import { buildTemperamentSummary } from "../../../lib/saju/temperament-summary.mjs";
 
 // 사주 종합(section_summary)·대운 풀이(section_daewun)·퀀텀 명리 엔진(rpt_quantumCard)·
 // 극T 관계 회로(sukuyo-extreme-t-relationship)·숙요 인연 도감(sukuyo-relationship-encyclopedia)·숙요 본성 심화 해석(sukuyo-nature-deep-dive)
@@ -260,7 +261,11 @@ function buildAnimalDestinyHtml(input) {
   }
   const animal = buildAnimalDestinyReading(pillars, timeUnknown);
   if (!animal) throw new SajuSectionInputError("생년월일을 확인해 주세요.", "SAJU_INVALID_BIRTH");
-  return { animal };
+  // 4판부터 동물보다 타고난 성향(일간 × 태어난 달, LLM 상담과 같은 원고)을 먼저 보인다. 한국어만. 계산이 안 되면 동물점만 나간다.
+  // 그 전에 산 사람의 화면은 산 때 그대로 둔다(라우트가 판을 정해 넘긴다).
+  const temperament = Number(input.readingEdition) >= STATIC_JUDGEMENT_EDITION && /^ko\b/i.test(input.lang || "ko")
+    ? buildTemperamentSummary({ pillars, timeUnknown }) : null;
+  return temperament ? { animal, temperament } : { animal };
 }
 
 /**

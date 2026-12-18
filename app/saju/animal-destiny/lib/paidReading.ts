@@ -21,7 +21,11 @@ export type AnimalPaidReading = {
     growthMissions: string[];
   };
   dex: Array<{ stageKey: TwelveStageKey; personality: string; growthMission: string; elementTags?: string[] }>;
+  // 4판부터 서버가 함께 보내는 타고난 성향(일간 × 태어난 달, lib/saju/temperament-summary.mjs). 그 전에 산 사람·한국어 아닌 화면에는 없다.
+  temperament?: AnimalTemperament | null;
 };
+
+export type AnimalTemperament = { label: string; paragraphs: string[] };
 
 export type AnimalPaidState =
   | { status: "idle" | "loading" }
@@ -73,7 +77,9 @@ export async function fetchAnimalPaidReading(input: AnimalDestinyInput): Promise
     return { status: "error" };
   }
   if (res.ok && data.ok === true && data.unlocked === true && data.featureKey === FEATURE_KEY && data.animal) {
-    return { status: "ready", reading: data.animal as AnimalPaidReading };
+    const temperament = data.temperament as AnimalTemperament | undefined;
+    const valid = temperament && typeof temperament.label === "string" && Array.isArray(temperament.paragraphs) && temperament.paragraphs.every((line) => typeof line === "string");
+    return { status: "ready", reading: { ...(data.animal as AnimalPaidReading), temperament: valid ? { label: temperament.label, paragraphs: temperament.paragraphs } : null } };
   }
   if (res.status === 401) return { status: "login" };
   if (res.status === 402 || res.status === 403 || (res.status === 400 && data.requiresProfile)) {

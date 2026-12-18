@@ -256,6 +256,8 @@ const ANIMAL_PLACE = { "고립형 작업만 반복": "혼자만의 작업이 되
 const shadowName = (name) => ANIMAL_SHADOW[name.trim()] || name.trim();
 const ANIMAL = {
   apart: ["dex"],
+  // 4판의 성향 요약(lib/saju/temperament-summary.mjs)은 이미 새 말투로 쓴 원고라 건드리지 않는다.
+  skip: ["temperament"],
   replace: [
     ["이 동물의 가장 큰 매력은 ", "이 동물이 타고난 보물은 "],
     // 요약 칸은 바로 아래 성향·강점·그림자 칸을 그대로 이어 붙인 글이다. 첫 문장만 남긴다.
