@@ -5,7 +5,9 @@ import { readAccountLegacyUnlock, readProfileBirthUnlock } from "../lib/paid-con
 import { getBillingFeaturePricing } from "../lib/billing-feature-registry.js";
 import { toNatalReadingChart, validateBasicDeepInput } from "../lib/astro-basic-deep-report.js";
 import { ASTRO_SECTION_FEATURE_KEYS, buildAstroSectionHtml } from "../lib/astro-section/report.js";
+import { astroSectionTemperament, withAstroTemperament } from "../lib/astro-section/temperament.js";
 import { buildTimeUnknownHtml } from "../lib/astro-section/time-unknown.js";
+import { STATIC_JUDGEMENT_EDITION } from "../../lib/consultation/reading-edition.mjs";
 import { ASTRO_YEARLY_TRANSIT_KEY, buildAstroYearlyHtml } from "../lib/astro-section/yearly.js";
 import { readingInEdition, resolveReadingEdition, withReadingEdition } from "../lib/reading-edition.js";
 import { calculateBasicAstrologyChart, normalizeBasicAstrologyInput } from "./astro.js";
@@ -17,16 +19,23 @@ const degraded = () => json({
 
 // 태어난 시각을 모르는 사람의 심화·별의 방. 새 구매(2판)부터 하우스·상승점·중천점 없이 쓰고, 옛 구매자는 산 글 그대로 본다.
 // 판을 따로 늘리지 않고 아직 내보내지 않은 2판에 넣었다. 두 변경의 시작 시각이 같아 새 판으로 가를 사람이 없다.
+// 4판(STATIC_JUDGEMENT_EDITION, 한국어)부터: 하우스를 Placidus 로 읽고(시각을 알 때), 본문 앞에 "타고난 결"(태양·달·상승 성향)을 먼저 둔다.
+// 그 전 판을 산 사람은 산 때의 홀사인 본문 그대로다. 다른 언어는 지금 글 그대로다(조회도 하지 않는다).
 async function sectionReading(request, env, { featureKey, chart, input, lang, auth = null }) {
-  const result = buildAstroSectionHtml({ featureKey, chart, lang });
-  if (input.timeKnown !== false || !/^ko\b/i.test(lang || "ko")) return withReadingEdition(request, env, featureKey, result, { auth, lang });
+  if (!/^ko\b/i.test(lang || "ko")) return withReadingEdition(request, env, featureKey, buildAstroSectionHtml({ featureKey, chart, lang }), { auth, lang });
   const edition = await resolveReadingEdition(request, env, featureKey, { auth });
+  const fixed = edition >= STATIC_JUDGEMENT_EDITION;
+  const timeKnown = input.timeKnown !== false;
+  const result = buildAstroSectionHtml({ featureKey, chart, lang, houses: fixed && timeKnown ? "placidus" : "whole-sign" });
+  const lead = (value, extra = {}) => (fixed ? { ...value, html: withAstroTemperament(value.html, astroSectionTemperament({ featureKey, chart, timeKnown, ...extra })) } : value);
+  if (timeKnown) return lead(readingInEdition(featureKey, result, edition));
   if (edition < 2) return readingInEdition(featureKey, result, edition);
   const moonSigns = await Promise.all(["00:00", "23:59"].map(async (time) => {
     const { value } = normalizeBasicAstrologyInput({ ...input, time });
     return toNatalReadingChart(await calculateBasicAstrologyChart(value, request, env), false).moon.idx;
   })).catch(() => null);
-  return readingInEdition(featureKey, { ...result, html: buildTimeUnknownHtml({ featureKey, chart, html: result.html, moonSigns }) }, edition);
+  return lead(readingInEdition(featureKey, { ...result, html: buildTimeUnknownHtml({ featureKey, chart, html: result.html, moonSigns }) }, edition),
+    { daySigns: moonSigns ? { Moon: moonSigns } : null });
 }
 
 // 점성술 상담 유료 본문(커리어·재능·관계·과제 심화 분석) 읽기. 결제·해금 쓰기는 하지 않는다.
