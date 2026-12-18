@@ -21714,6 +21714,45 @@
       "tomorrow": "明日の",
       "weekly": "今週の",
       "monthly": "今月の"
+    },
+    "sky": {
+      "angle": {
+        "semisextile": "セミセクスタイル（30°）",
+        "sextile": "セクスタイル（60°）",
+        "square": "スクエア（90°）",
+        "trine": "トライン（120°）",
+        "quincunx": "クインカンクス（150°）",
+        "opposition": "オポジション（180°）"
+      },
+      "moon": {
+        "semisextile": "月の影響は穏やかです。少しずつ一日のリズムを整えてみましょう。",
+        "sextile": "月との角度からは、自分から動くときっかけをつかめそうです。",
+        "square": "月との角度からは、気持ちがぶつかりやすい日です。返事の前にひと呼吸おきましょう。",
+        "trine": "月との角度からは、気持ちと行動がかみ合いやすい日です。",
+        "quincunx": "月との角度からは、少しペースを変えるとすれ違いが和らぎそうです。",
+        "opposition": "月との角度からは、相手の反応に気持ちが左右されやすい日です。"
+      },
+      "sun": {
+        "semisextile": "太陽の動きからは、誕生日の前後にやり残したことを整理する時期と読めます。",
+        "sextile": "この時期は太陽が新しい機会を後押しします。",
+        "square": "太陽が責任の重さに目を向けるよう促します。引き受けられる範囲を確かめましょう。",
+        "trine": "この時期は太陽が自信を後押しします。",
+        "quincunx": "太陽の動きは生活リズムを見直すきっかけになります。",
+        "opposition": "太陽は、自分と相手の希望のバランスに目を向けるよう促します。"
+      },
+      "moonBadge": {
+        "sextile": "月のセクスタイル",
+        "square": "月のスクエア",
+        "trine": "月のトライン",
+        "opposition": "月のオポジション"
+      },
+      "sunBadge": {
+        "sextile": "セクスタイル",
+        "square": "スクエア",
+        "trine": "トライン",
+        "opposition": "オポジション"
+      },
+      "noMajor": "主要なアスペクトなし"
     }
   },
   "fortuneTpl": {
@@ -21727,11 +21766,11 @@
     "animalNeutralBadge": "日辰 {branch}",
     "zodiacSunHome": "今日、太陽は{sign}にとどまっています。自分の宮に太陽がある時期なので存在感と主導権が上がり、始めたことに力が乗ります。一年のうちで自分の話を切り出すのに最も良い区間です。",
     "zodiacMoonHome": "今日、月が{sign}を通ります。月はおよそ二〜三日ごとに宮を移りますが、自分の宮に月が入った日は感情が鮮明になり、直感がよく当たります。心が傾くほうを信じてよい日です。",
-    "zodiacNeutral": "今日、太陽は{sun}にとどまり、月は{moon}を通ります。{sign}にとっては外の気が強く引っ張らない区間なので、流れに乗るより自分の計画どおりに押し進めるほうが結果が良くなります。",
+    "zodiacNeutral": "太陽は{sun}、月は{moon}にあります。{sign}から見ると、月は{moonAspect}、太陽は{sunAspect}です。{moonReading}{sunReading}",
     "zodiacNeutralNoSun": "{sign}にとって今日は、外の気の介入が少ない日です。自分の計画どおりに動いてください。",
     "zodiacSunHomeBadge": "太陽がとどまる座",
     "zodiacMoonHomeBadge": "月がとどまる座",
-    "zodiacSunBadge": "太陽 {sun} 区間",
+    "zodiacSunBadge": "太陽は{sun}・{aspect}",
     "zodiacSkyBadge": "今日の空",
     "dailyNarrative": "{period}日辰は{ilchin}で、月は{moon}を通ります。以下の点数はこれらの値と{sign}の気質が出会う地点を計算した結果で、算出根拠もそのまま併記しています。",
     "weeklyNarrative": "今週七日の日辰は{ganji}と続きます。{sign}にとってこの配置は、{up}日が気を後押しし、{down}日がぶつかる形です。同じ週でも干支・星座ごとにこの地図がまるで違うので、下の曜日別の表を基準に予定を組まれるとよいでしょう。",
@@ -21739,7 +21778,8 @@
     "newMoonFact": "{date} 新月前後——新しく始めることに力が乗ります",
     "fullMoonFact": "{date} 満月前後——結実と整理に向きます",
     "zodiacElementBadge": "{sign}・{element}のエレメント区間",
-    "zodiacOtherBadge": "{sign}・別の宮"
+    "zodiacOtherBadge": "{sign}・別の宮",
+    "zodiacSunOnly": "太陽は{sun}にあります。{sign}から見ると、太陽は{sunAspect}です。{sunReading}"
   },
   "masterLoveCodex": {
     "prologueScenes": {
