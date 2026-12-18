@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-19
-next: 1단계 — 워크트리에서 Toss dev(vite 4317)로 휴먼디자인 차트를 띄워 웹 디자인(한지·먹·금박, 타입명+그래프 첫 화면)이 어디까지 이미 적용됐는지 실측
+next: 5단계 — main 의 verify:profile-card-action-policy 실패(7e28f9956e 가 targetsStaticShellHome 을 lib/navigation/shellHome 으로 옮김)가 고쳐지면 ac594798ba 를 main 에 머지·push. 그 뒤 4단계 토스 빌드(제출은 승인 후)
 ---
 
 # 토스 앱 휴먼디자인에 웹 신규 디자인 적용
@@ -59,9 +59,18 @@ next: 1단계 — 워크트리에서 Toss dev(vite 4317)로 휴먼디자인 차�
   - 번들 크기는 한도 안이다.
 
 ## 단계
-- [ ] 1. 실측: Toss dev 서버(vite 4317)에 합성 차트를 띄우고, 360·440px 첫 화면을 캡처해 visual-checker로 판정한다. 무엇이 이미 적용됐고 무엇이 빠졌는지 표로 남긴다.
-- [ ] 2. 구현: HumanDesignChart.tsx의 마크업 순서와 클래스를 웹에 맞춘다. Toss 전역 클래스 중 톤이 어긋나는 것만 HD 범위 안에서 정리한다. Toss 테스트와 웹 HD 테스트를 돌린 뒤 check:fast → 커밋.
-- [ ] 3. 전후 캡처를 visual-checker로 판정한다(360·440px, reduced-motion 포함).
+- [x] 1. 실측: Toss dev 서버(vite 4317)에 합성 차트를 띄우고, 360·440px 첫 화면을 캡처해 visual-checker로 판정한다. 무엇이 이미 적용됐고 무엇이 빠졌는지 표로 남긴다.
+- [x] 2. 구현: HumanDesignChart.tsx의 마크업 순서와 클래스를 웹에 맞춘다. Toss 전역 클래스 중 톤이 어긋나는 것만 HD 범위 안에서 정리한다. Toss 테스트와 웹 HD 테스트를 돌린 뒤 check:fast → 커밋.
+- [x] 3. 전후 캡처를 visual-checker로 판정한다(360·440px, reduced-motion 포함).
 - [ ] 4. Toss 빌드: Linux 워크플로로 번들을 검증한다. 제출·검수 요청·출시는 사용자 승인 뒤에만 한다. 진행 중인 20261218-24 검토와의 순서도 함께 확인한다.
 - [ ] 5. `check:pre-push` → main push → CI 1회 확인. 웹 공유 CSS가 바뀌었으면 웹 운영 배포 여부를 사용자에게 묻는다.
 - [ ] 6. 정리: 이 문서를 done으로 닫는다. 워크트리를 배수한다. dev 서버(자기 PID만)를 종료하고 `.tmp`를 삭제한다.
+
+## 결과 (2026-12-19)
+- 커밋 `ac594798ba`(워크트리, 미push): HumanDesignChart.tsx 를 웹 `result>chartBoard>coreHead/resultGraph/core(coreGrid)` 구조로, `.muted`→`lede`, 리포트 링크→`jumpChip`(44px), 중복 안내문 제거. 웹 CSS 모듈에 모바일 전용 `chartBoardNoRails`(빈 레일 행 제거, 웹 미사용) 1규칙.
+- 실측(오프라인 mock dev:offline 4329, 캡처 스크립트는 세션 스크래치): 전 — 타입명 첫 화면 밖(360 top 829), `.muted` #805968, 리포트 링크 24px. 후 — 타입명 h2 41/67·svg 103/577 첫 화면 동시, 가로 넘침 0, 44px 미만 0, 대비 타입명 16.55·라벨 7.23·lede 6.64, 보드 하단 여백 17px.
+- LivingGuide 버튼 자홍 #ad315c 는 웹 `--hd-accent` 와 같은 의도 색이라 바꾸지 않았다.
+- 테스트: 토스 HD 19/19, tsc 0, 웹 `__tests__/ui/human-design-*` 22/22.
+- check:fast: paid-gate-suite 의 `verify:profile-card-action-policy` 1건 실패 — merge-base 에서도 실패(다른 세션 커밋 7e28f9956e 원인). 이 변경과 무관.
+- 범위 밖(보고만): 바디그래프 게이트 원 탭 영역 15px(웹 공용 BodyGraph), 오프라인 셸 바깥 흰 여백.
+- 워크트리 `apps/toss/node_modules` 는 루트 체크아웃으로의 정션이다. 배수 전에 해제.
