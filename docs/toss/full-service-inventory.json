@@ -5211,7 +5211,7 @@
         },
         {
           "id": "natal",
-          "title": "명식·12신살",
+          "title": "사주",
           "group": "classic",
           "webEntry": "/ggulggul/?action=cdOneStepFreeSajuEntry&section=sajuCard",
           "policyKey": "saju_natal_reading",
@@ -5276,14 +5276,14 @@
           "id": "ziwei",
           "title": "자미두수",
           "group": "more",
-          "webEntry": "/ggulggul/?action=cdHomeZiweiEntry",
+          "webEntry": "/ziwei/chart/",
           "policyKey": null,
           "freeStart": "ziwei",
           "tossRoute": "/ziwei/chart/"
         },
         {
           "id": "sukuyo",
-          "title": "숙요점",
+          "title": "숙요점성술",
           "group": "more",
           "webEntry": "/ggulggul/?action=cdHomeSukuyoEntry",
           "policyKey": null,
@@ -5292,7 +5292,7 @@
         },
         {
           "id": "vedic",
-          "title": "베다점",
+          "title": "베딕점성술",
           "group": "more",
           "webEntry": "/ggulggul/?action=cdHomeVedicEntry",
           "policyKey": null,
@@ -5301,7 +5301,7 @@
         },
         {
           "id": "astro",
-          "title": "점성술",
+          "title": "서양점성술",
           "group": "more",
           "webEntry": "/ggulggul/?action=cdHomeAstroEntry",
           "policyKey": null,

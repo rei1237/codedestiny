@@ -141,7 +141,7 @@
     "ms": "The Moon passes through {sign} today. The Moon changes house roughly every two or three days, and on the day it enters your own, feeling turns clear and instinct lands well. A day on which you may trust the way your heart leans."
   },
   "fortuneTpl.zodiacNeutral": {
-    "ko": "오늘 태양은 {sun}에 머물고 달은 {moon} 자리를 지납니다. {sign}에게는 외부 기운이 강하게 끌어당기지 않는 구간이라, 흐름을 타기보다 자기 계획대로 밀고 가는 편이 결과가 좋습니다.",
+    "ko": "기준일 태양은 {sun}, 달은 {moon}에 있습니다. {sign}에서 보면 달은 {moonAspect}, 태양은 {sunAspect} 자리입니다. {reading}",
     "en": "Today the Sun rests in {sun} and the Moon passes through {moon}. For {sign} this is a stretch in which no outside force pulls hard, so pushing on with your own plan works out better than riding a current.",
     "ja": "今日、太陽は{sun}にとどまり、月は{moon}を通ります。{sign}にとっては外の気が強く引っ張らない区間なので、流れに乗るより自分の計画どおりに押し進めるほうが結果が良くなります。",
     "zh-CN": "今天太阳停在{sun}，月亮经过{moon}。对{sign}来说，这是外面的气没有强拉的一段，所以照自己的计划推进，比顺流而走的结果更好。",
@@ -197,7 +197,7 @@
     "ms": "Where the Moon rests"
   },
   "fortuneTpl.zodiacSunBadge": {
-    "ko": "태양 {sun} 구간",
+    "ko": "태양 {sun} · {aspect}",
     "en": "Sun in {sun}",
     "ja": "太陽 {sun} 区間",
     "zh-CN": "太阳 {sun} 区间",
