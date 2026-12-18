@@ -114,8 +114,8 @@ async function assertEssentials(page, label) {
       assert.match(await page.locator('#cdhTitle').innerText(), /어떤 이야기/, 'hero introduces the first choice');
       assert.equal(await page.locator('#cdHomeFunnel .gk-cta').count(), 1, `${width}px one gold CTA on the home`);
       assert.equal(await page.locator('.yh-hero-cta').getAttribute('data-action'), 'cdOneStepFreeSajuEntry', `${width}px hero CTA opens the one-step free saju`);
-      // 카테고리: 크롤 가능한 링크 7칸 + 전체 보기 1칸, 한 번 눌러 해당 카테고리 목록이 열린다.
-      assert.deepEqual(await page.locator('.gk-home-cats__tile[data-cd-home-category]').evaluateAll((tiles) => tiles.map((tile) => tile.getAttribute('href'))), HOME_CATEGORIES.map((category) => '#services/' + category.id), `${width}px category tiles link every category`);
+      // 카테고리: 크롤 가능한 링크 7칸 + 전체 보기 1칸, 오늘의 운세는 바로 열고 나머지는 해당 카테고리 목록을 연다.
+      assert.deepEqual(await page.locator('.gk-home-cats__tile[data-cd-home-category]').evaluateAll((tiles) => tiles.map((tile) => tile.getAttribute('href'))), HOME_CATEGORIES.map((category) => category.id === 'today' ? '/today/' : '#services/' + category.id), `${width}px category tiles link every category`);
       assert.equal(await page.locator('.gk-home-cats__all').count(), 1, 'full catalog remains available');
       assert.deepEqual(JSON.parse(await page.locator('#cdHomeCategoryMap').textContent()).categories.map((category) => category.id), HOME_CATEGORIES.map((category) => category.id), `${width}px category map reaches the shell`);
       assert.deepEqual(await page.locator('#cdhStart a.gk-card').evaluateAll((cards) => cards.map((card) => card.dataset.cdServiceId)), HOME_START_IDS, `${width}px free start rail keeps the method order`);

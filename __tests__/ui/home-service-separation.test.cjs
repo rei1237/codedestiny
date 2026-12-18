@@ -26,11 +26,22 @@ test('service home owns discovery, passes, saved results, help and the open film
   assert.equal(doc.querySelector('#cdhMoonlightMv video').autoplay, false);
   assert.equal(doc.querySelectorAll('.yh-featured-grid > article').length, 4);
   assert.equal(doc.querySelectorAll('#cdHomeFunnel .gk-cta').length, 1, 'one gold primary action on the home');
-  assert.equal(doc.querySelectorAll('.gk-home-cats__tile[href^="#services/"]').length, 7, 'seven category shortcuts');
+  assert.equal(doc.querySelectorAll('.gk-home-cats__tile[href^="#services/"]').length, 6, 'six catalog shortcuts');
   for (const card of doc.querySelectorAll('.gk-home-cat .gk-card')) assert.ok(card.tagName === 'A' && card.getAttribute('href'), 'category cards are crawlable links');
   for (const href of ['/records/','/yeongnyangi/library/']) assert.ok(doc.querySelector(`#myGardenRecords a[href="${href}"]`));
   assert.ok(doc.querySelector('#cdAllFortunesSearch'));
   assert.ok(doc.querySelector('[data-yh-guide] img[data-yh-portrait-src="/assets/yeoni/atelier/talking-pig.webp"]:not([src])'));
+});
+test('today opens directly from both home pages and keeps the catalog under see all', () => {
+  const landing = fs.readFileSync('app/components/HomeLandingSections.tsx', 'utf8');
+  assert.ok(landing.includes('["오늘의 운세", "/today/"'));
+  assert.ok(landing.includes('<Link href="/today/" prefetch={false}><span><strong>오늘의 운세</strong>'));
+  for (const selector of ['.gk-home-cats__tile[data-cd-home-category="today"]', '#cdhStart [data-cd-service-id="daily-fortune"]', '#cdhCat-today [data-cd-service-id="today-hub"]']) {
+    const link = doc.querySelector(selector);
+    assert.equal(link.getAttribute('href'), '/today/', selector);
+    assert.equal(link.matches('[data-action],[data-pvw-paid],[data-pvw-free]'), false, selector);
+  }
+  assert.equal(doc.querySelector('#cdhCat-today .gk-section-head__link').getAttribute('href'), '#services/today');
 });
 test('former root section fragments remain reachable through the unchanged legacy bridge', () => {
   for(const id of ['homeSignature','homeServices','homeConcerns','homeExample','homeMethods','homeFaq','homeExplore','home-consultation-methods']) assert.equal(doc.querySelectorAll('#'+id).length, 1, id);
