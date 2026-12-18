@@ -71,6 +71,8 @@ var SajuTemperament = (() => {
     "sukuyo-extreme-t-relationship": ["extreme-t-relationship-circuit"],
     sukyo_yearly_fortune_unlock: [],
     "sukuyo-past-life-reading": [],
+    // 숙요 기본 궁합(회당). 4판부터 두 사람의 타고난 결을 먼저 둔다(3-3). 정밀 확장(premium-sukuyo-compat-extra)은 글이 바뀌지 않아 넣지 않는다.
+    "compat-sukuyo-compatibility": [],
     "nakshatra-vvip-codex": [],
     vedic_basic_reading: []
   });
