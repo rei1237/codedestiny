@@ -652,6 +652,29 @@ describe("ziwei compatibility (per use)", () => {
     expect(sha256(result.html)).toBe(html);
     expect({ correctionMsg: result.correctionMsg, correctedTime: result.correctedTime, userLabel: result.userLabel, partnerLabel: result.partnerLabel, archive: result.archive, llm: result.llm }).toEqual(rest);
   });
+
+  // 판 고정(3-2b1): 저장본 없이 같은 requestId 로 다시 그리므로, 그 결제의 requestId 가 만들어진 때로 판을 정한다.
+  // 무료 공개 기간에는 공개 경로가 본문의 requestId 를 지우고 들어오지만, 판은 원래 requestId 로 정한다.
+  test("the public report keeps the edition of the payment request that opened it", async () => {
+    const nowSpy = jest.spyOn(Date, "now").mockReturnValue(Date.parse("2027-01-05T00:00:00+09:00"));
+    try {
+      const stampAt = (iso) => rid(Date.parse(iso).toString(36) + "k2abcd");
+      const body = (requestId) => ({ featureKey: KEY, requestId, partner: PARTNER, name: "테스트", lang: "ko", gender: "M", birth: { date: "1990-05-15", calType: "solar", hour: 14, minute: 30, timeKnown: true } });
+      const sold = expected();
+      const old = await request(body(stampAt("2026-12-20T10:00:00+09:00")));
+      expect(old.status).toBe(200);
+      expect(old.body.html).toBe(sold.html);
+      expect(old.body.html).not.toContain("data-ziwei-compat-temperament");
+      const freshId = stampAt("2027-01-02T10:00:00+09:00");
+      const fresh = await request(body(freshId));
+      expect(fresh.body.html).toContain('data-ziwei-compat-temperament="v4"');
+      expect(fresh.body.archive).toEqual(sold.archive);
+      expect((await request(body(freshId))).body.html).toBe(fresh.body.html);
+      expect((await request(body(""))).body.html).toBe(fresh.body.html);
+    } finally {
+      nowSpy.mockRestore();
+    }
+  });
 });
 
 describe("rpt_energyCoordCard", () => {

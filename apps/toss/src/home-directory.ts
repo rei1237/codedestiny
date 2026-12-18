@@ -77,12 +77,12 @@ const books:DirectoryItem[]=[
  ]),
  {id:'recipes',title:'사주 요리 웹툰',body:'연이와 영냥이의 오행 요리와 조리 순서'},
  {id:'app/home-widget',title:'연이의 달빛 홈 화면',body:'연이와 영냥이의 그림·꽃말·오늘 운세 미리보기'},
- {id:'consultations/stories',title:'달빛 상담 웹툰 서가',body:'연이와 네오, 흑월의 이야기를 컷으로 읽어요'},
+ {id:'consultations/stories',title:'달빛 상담 웹툰 서가',body:'흑월의 경고부터 연이의 찻집까지, 이야기로 나에게 맞는 상담을 골라요'},
  {id:'music',title:'꿀꿀운세 음악실',body:'곡과 아티스트를 찾아 음악 듣기'},
  {id:'novel',title:'연이의 운명 노벨',body:'꽃돼지 연이와 함께 읽는 연재소설'},
 ];
 const reports:DirectoryItem[]=[
-  {title:"사주 고급 궁합", href:"/saju/compatibility/premium/",body:"두 사람의 원국으로 읽는 끌림·소통과 관계의 흐름"},
+  {title:"사주 고급 궁합", href:"/saju/compatibility/premium/",body:"서로 끌리는 이유와 다툰 뒤 건넬 말을 연이와 함께 찾아봐요"},
   {title:"내 손금 리포트", href:"/palm-reading/"},
   {title:"전문가 동물 관상", href:"/animal/physio/"},
   {title:"전생 관상", href:"/past-life-face/"},
@@ -91,7 +91,7 @@ const reports:DirectoryItem[]=[
   {title:"지오맨시 흙점", href:"/geomancy/"},
   {title:"사주 작명첩", href:"/naming-ai/"},
   {title:"정신분석 해몽", href:"/dream/psycho/"},
-  {title:"흑월의 주의 시기 상담", href:"/heukwol/?consult=1"},
+  {title:"흑월의 주의 시기 상담", href:"/heukwol/?consult=1",body:"흑월의 경고 · 일과 돈, 관계에서 달마다 살펴볼 신호와 대비 방법"},
   {title:"초융합 운세 둘러보기", room:"fusion"},
   {title:"인생의 책 둘러보기", room:"life-book"},
   {title:"인생 총운", href:"/life-book-ai/?mode=lifeFortune",body:"탄생부터 노년까지 긴 흐름을 읽는 사주 리포트"},

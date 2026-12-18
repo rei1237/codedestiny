@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { isIosAppRuntime } from "@/app/_lib/billing-client";
+import { isIosAppRuntime, isMobileAppRuntime } from "@/app/_lib/billing-client";
+import { getPaidFeaturePaymentPolicy } from "@/worker/lib/paid-feature-registry.js";
 import { useServerPrice } from "@/app/hooks/useServerPrice";
 import { consultationPriceFacts } from "@/lib/payment/consultation-price-facts";
 import styles from "./purchase-flow.module.css";
@@ -23,7 +24,7 @@ function usePurchasePrice(featureKey: string) {
   const free = settled && (state.source === "registry" ? state.amountKRW === 0 : !/\d/.test(state.label));
   // 조회가 끝났는데 금액이 없으면 PriceBadge 와 같이 "가격 확인 필요"로 둔다.
   const label = state.label || (state.loading ? "확인 중" : "가격 확인 필요");
-  return { label, passTier: ios || free ? null : facts?.passTier ?? null };
+  return { label, passTier: ios || free || !settled ? null : facts?.passTier ?? null, paid: settled && !free };
 }
 
 /** 카피 덱 #19: 첫 입력 위에서 가격과 이용권 차감을 먼저 보인다. 자리는 처음부터 차지해 레이아웃이 움직이지 않는다. */
@@ -39,19 +40,68 @@ export function PurchasePriceLine({ featureKey, className }: { featureKey: strin
 
 export type PurchaseSummaryRow = { label: string; value: ReactNode };
 
+export function birthSummary(profile: {
+  name?: string; nickname?: string; userName?: string; birthDate: string;
+  calendarType?: string; isLeapMonth?: boolean; birthTime?: string; birthTimeUnknown?: boolean;
+}, includeTime = true) {
+  const calendar = profile.calendarType === "lunar" ? (profile.isLeapMonth ? "음력 윤달" : "음력")
+    : profile.calendarType === "solar" ? "양력" : "";
+  return [
+    profile.name?.trim() || profile.nickname?.trim() || profile.userName?.trim(),
+    profile.birthDate || "생년월일을 입력해 주세요", calendar,
+    includeTime && (profile.birthTimeUnknown ? "시간 모름" : profile.birthTime),
+  ].filter(Boolean).join(" · ");
+}
+
+/** Display only the methods supported by the current product. The checkout still checks the account. */
+function SummaryPrice({ featureKey, label, passTier, paid }: {
+  featureKey: string; label: string; passTier?: string | null; paid: boolean;
+}) {
+  const [web, setWeb] = useState(false);
+  useEffect(() => { setWeb(!isMobileAppRuntime()); }, []);
+  const allowed: string[] = web && paid && consultationPriceFacts(featureKey)
+    ? getPaidFeaturePaymentPolicy(featureKey)?.allowedPaymentMethods || [] : [];
+  const methods = [
+    passTier && (allowed.includes("PASS") || allowed.includes("FAMILY")) && "이용권",
+    allowed.includes("MOONLIGHT_STONE") && "월정석",
+    allowed.includes("DIRECT_KRW") && "단건 결제",
+  ].filter(Boolean);
+  return <>
+    <span className={styles.amount}>{label}</span>
+    {methods.length > 0 && <small>{methods.join(" · ")}</small>}
+    {passTier && <small>{passTier} 이상 이용권이 있으면 남은 한도 안에서 차감돼요</small>}
+    {paid && <small>실제로 쓸 수 있는 방법은 결제 화면에서 확인해 주세요.</small>}
+  </>;
+}
+
+function ServerSummaryPrice({ featureKey }: { featureKey: string }) {
+  const price = usePurchasePrice(featureKey);
+  return <SummaryPrice featureKey={featureKey} {...price} />;
+}
+
+/** Some products already have an authoritative server quote. Do not issue another price lookup. */
+function QuotedSummaryPrice({ featureKey, label }: { featureKey: string; label: string }) {
+  const [ios, setIos] = useState(true);
+  useEffect(() => { setIos(isIosAppRuntime()); }, []);
+  const paid = /[1-9]/.test(label);
+  const passTier = paid && !ios ? consultationPriceFacts(featureKey)?.passTier : null;
+  return <SummaryPrice featureKey={featureKey} label={label} passTier={passTier} paid={paid} />;
+}
+
 /**
  * 카피 덱 #20: 결제 방법을 고르기 전 마지막 확인. 상담·읽어 주는 사람·받는 것·가격·결과 보관.
  * 이용권을 실제로 쓸 수 있는지는 다음 화면(결제 방법 고르기)과 서버가 판정한다.
  */
-export function PurchaseSummary({ featureKey, service, readers, receives, before = [], className }: {
+export function PurchaseSummary({ featureKey, service, readers, receives, before = [], className, priceLabel, compact }: {
   featureKey: string;
   service: string;
   readers: string[];
   receives: string[];
   before?: PurchaseSummaryRow[];
   className?: string;
+  priceLabel?: string;
+  compact?: boolean;
 }) {
-  const { label, passTier } = usePurchasePrice(featureKey);
   const rows: PurchaseSummaryRow[] = [
     { label: "상담", value: service },
     ...(readers.length ? [{ label: "읽어 주는 사람", value: readers.join(" × ") }] : []),
@@ -59,14 +109,11 @@ export function PurchaseSummary({ featureKey, service, readers, receives, before
     ...(receives.length ? [{ label: "받는 것", value: <ul className={styles.receives}>{receives.map((item) => <li key={item}>{item}</li>)}</ul> }] : []),
     {
       label: "가격",
-      value: <>
-        <span className={styles.amount}>{label}</span>
-        {passTier && <small>{passTier} 이상 이용권이 있으면 남은 한도 안에서 차감돼요</small>}
-      </>,
+      value: priceLabel === undefined ? <ServerSummaryPrice featureKey={featureKey} /> : <QuotedSummaryPrice featureKey={featureKey} label={priceLabel} />,
     },
     {
       label: "결과 보관",
-      value: <>
+      value: compact ? <a href="/records/">이미 신청한 상담 확인하기</a> : <>
         나의 기록 보관함에 계속 남아요
         <small>다시 열어도 추가 결제나 차감이 없어요</small>
         <a href="/records/">보관함 보기</a>

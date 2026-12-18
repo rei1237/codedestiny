@@ -24,6 +24,7 @@ test('actual karma-destiny-ai start-screen restore effect resumes on every foreg
     removeEventListener: event => handlers.delete(name + event),
   });
   const opens = [];
+  const historyStates = [];
   let currentOwner = true;
   const lockRef = { current: false };
   const context = {
@@ -31,6 +32,7 @@ test('actual karma-destiny-ai start-screen restore effect resumes on every foreg
     window: { ...surface('window:'), location: { replace: (url) => opens.push(url) } },
     document: { ...surface('document:'), visibilityState: 'visible' },
     captureOwner: () => () => currentOwner,
+    setCheckingHistory: state => historyStates.push(state),
     startLockRef: lockRef,
     authFetch: async () => ({ ok: true, json: async () => ({ sessionId: 'abandoned-karma-session', status: 'generating' }) }),
     encodeURIComponent,
@@ -39,6 +41,7 @@ test('actual karma-destiny-ai start-screen restore effect resumes on every foreg
   const cleanup = vm.runInNewContext(transpiled, context);
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(opens.length, 1, 'mount should resume the abandoned session once');
+  assert.deepEqual(historyStates, [false], 'the initial lookup is complete after the stored session is found');
 
   for (const key of ['window:pageshow', 'window:focus', 'window:online', 'document:visibilitychange']) {
     assert.equal(typeof handlers.get(key), 'function', `${key} handler must be registered`);
@@ -59,8 +62,10 @@ test('actual karma-destiny-ai start-screen restore effect resumes on every foreg
 
   lockRef.current = false;
   currentOwner = false;
+  historyStates.length = 0;
   await handlers.get('window:online')();
   assert.equal(opens.length, 5, 'a stale owner must discard the late response instead of resuming it');
+  assert.deepEqual(historyStates, [], 'a response for a stale owner cannot release the current checkout');
 
   cleanup();
   assert.equal(handlers.size, 0, 'cleanup must remove every listener');

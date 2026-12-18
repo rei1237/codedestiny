@@ -1,4 +1,4 @@
-.story-library{max-width:42rem;margin:auto;background:var(--moon-surface);color:var(--moon-ink);overflow:hidden;border:1px solid var(--moon-line);border-radius:20px}
+.story-library{max-width:42rem;margin:auto;background:var(--moon-surface);color:var(--moon-ink);overflow:clip;word-break:keep-all;overflow-wrap:anywhere}
 .story-library>header{position:relative;padding:24px 18px;background:var(--moon-paper);border-bottom:1px solid var(--moon-line);box-shadow:inset 0 0 0 4px var(--moon-surface),inset 0 0 0 5px var(--moon-line-soft)}
 .story-library>header:after{content:'';position:absolute;right:12px;top:12px;width:42px;height:30px;background:var(--moon-gold);mask:var(--cd-yehwa-mask-branch-corner) center/contain no-repeat;opacity:.3;pointer-events:none}
 .story-library h1{font:600 clamp(1.4rem,6vw,2rem)/1.4 var(--toss-serif);margin:4px 0;text-wrap:balance}
@@ -13,3 +13,65 @@
 .story-afterword{display:grid;gap:6px;width:100%;padding:22px 18px;border:0;border-top:1px solid var(--moon-line);background:var(--moon-paper);color:var(--moon-accent);text-align:left;font:inherit}.story-afterword strong{font:600 1.1rem/1.5 var(--toss-serif)}.story-afterword span{font-size:14px;line-height:1.7}
 .story-library button:focus-visible,.story-library a:focus-visible{outline:3px solid var(--moon-focus);outline-offset:-3px}.story-library button:active{background:var(--moon-paper)}
 @media(hover:hover){.story-index button:hover,.story-afterword:hover{background:var(--moon-paper);text-decoration:underline;text-underline-offset:4px}}
+
+main[class~="page-consultations/stories"]{padding:0 0 var(--safe-bottom)}
+.story-library .story-index img,.story-afterword img{width:clamp(64px,19vw,93px);height:auto;aspect-ratio:3/4;object-fit:cover;object-position:center 26%;border-radius:6px}
+.story-library .story-index img.story-snapshot{aspect-ratio:1/.88;object-position:top}
+.story-library .story-index button{gap:12px}
+.story-library .story-index small{font-size:.9rem}
+.story-afterword{display:flex;align-items:center;gap:18px;background:var(--moon-ink);color:var(--moon-surface)}
+.story-afterword:active,.story-library .story-afterword:hover{background:var(--moon-ink)}
+.story-afterword strong{display:block;font-size:1.35rem;margin-bottom:6px}
+.story-afterword span{line-height:1.6}
+.story-episode:is([data-episode="heukwol"],[data-episode="ziwei"],[data-episode="basic-ziwei"]){
+  --moon-surface:#fffbf6;--moon-paper:#f6efe7;--moon-ink:#331f2d;--moon-accent:#712840;--moon-line:#ad8852;--moon-line-soft:#e4d1ba;--moon-muted:#6f5454
+}
+.story-episode:is([data-episode="love-secret"],[data-episode="tea"],[data-episode="codex"],[data-episode="karma"],[data-episode*="sukuyo"],[data-episode="basic-tarot"],[data-episode="basic-saju"],[data-episode="yeoni-beauty"]){
+  --moon-surface:#fffdfb;--moon-paper:#fcf1eb;--moon-ink:#452631;--moon-accent:#8b3550;--moon-line:#cd9d83;--moon-line-soft:#eed5cb;--moon-muted:#785355
+}
+.story-episode:is([data-episode="neo"],[data-episode="neo-education"],[data-episode="new-year"]){
+  --moon-surface:#fbfdfa;--moon-paper:#edf5f2;--moon-ink:#112f35;--moon-accent:#13565b;--moon-line:#8dada5;--moon-line-soft:#cce1dd;--moon-muted:#4f6869
+}
+.story-library.story-episode>header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:4px 18px;box-shadow:none}
+.story-episode>header::after{display:none}
+.story-episode>header button{flex-shrink:0;font-size:1rem}
+.story-episode>header h1{font-size:1.12rem;text-align:right;letter-spacing:0;max-width:none}
+.story-cover img,.story-cuts img{display:block;width:100%;height:auto;object-fit:cover}
+.story-prologue{background:var(--moon-paper)}
+.story-cover img{max-height:clamp(46svh,100svh - 20rem,63svh);object-position:50% 31%}
+.story-opening{padding:24px 20px 32px;text-align:center}
+.story-opening h2{font:600 clamp(1.33rem,5.4vw,1.8rem)/1.5 var(--toss-serif);margin:0;text-wrap:balance}
+.story-opening p,.story-end p{font-size:1rem;line-height:1.75;margin:12px 0;text-wrap:pretty}
+.story-opening small{display:block;line-height:1.7;font-size:.875rem}
+@media(min-width:600px){
+ .story-prologue{display:grid;grid-template-columns:1fr 1fr;align-items:center}
+ .story-cover img{max-height:none}
+ .story-opening{padding-inline:25px}
+}
+.story-cuts{list-style:none;margin:0;padding:0}
+.story-cuts figure{margin:0;background:var(--moon-surface)}
+.story-cuts figcaption{display:grid;gap:16px;padding:22px clamp(16px,5vw,38px) 35px}
+.story-cuts p{margin:0;text-align:center;font:500 1.06rem/1.85 var(--toss-serif);letter-spacing:-.017em;text-wrap:pretty}
+.story-cuts p[data-speaker]{justify-self:start;max-width:94%;padding:13px 18px 16px;background:var(--moon-paper);border-radius:0 18px 18px 18px;text-align:left;font-family:inherit;font-size:1.03rem;font-weight:400;line-height:1.75}
+.story-cuts p:is([data-speaker$="손님"],[data-speaker="보호자"],[data-speaker="아빠"],[data-speaker="엄마"]){justify-self:end;background:transparent;border:1px solid var(--moon-line-soft);border-radius:18px 0 18px 18px}
+.story-cuts p[data-speaker="흑월"]{background:#37202b;color:#fff6eb}
+.story-cuts p[data-speaker="흑월"] strong{color:#f7d093}
+.story-cuts strong{display:block;margin-bottom:5px;color:var(--moon-accent);font:650 .97rem/1.55 var(--toss-serif)}
+.story-end{display:grid;gap:10px;margin:0 18px 20px;text-align:center}
+.story-episode footer{position:sticky;bottom:0;z-index:2;margin:0;display:grid;grid-template-columns:minmax(0,1fr);background:var(--moon-surface);border-top:1px solid var(--moon-line-soft);padding:10px 16px calc(10px + var(--safe-bottom));text-align:center}
+.story-episode footer a{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;padding:13px 15px;border-radius:12px;font-size:1rem;font-weight:650}
+.story-amount{font-size:.9rem;font-weight:500}
+.story-episode footer:has(.story-new){gap:0}
+.story-episode footer a.story-new{min-height:44px;padding:8px;background:none;border:0;box-shadow:none;color:var(--moon-accent);font-size:.92rem;font-weight:500;text-decoration:underline}
+.story-episode footer a.story-new:focus-visible{outline-color:var(--moon-focus)}
+.story-episode footer a:focus-visible,.story-afterword:focus-visible{outline:3px solid var(--moon-surface);outline-offset:-6px}
+@media(prefers-reduced-motion:no-preference){.story-episode footer a{transition:filter .15s ease-out}.story-episode footer a:active{filter:brightness(.85)}}
+
+.story-episode .story-question { font-weight: 600; text-wrap: balance; }
+.story-episode .story-guide { max-width: 540px; margin: 32px auto; padding: 0 16px; word-break: keep-all; }
+.story-episode .story-guide h2 { font-size: 21px; margin: 0 0 16px; }
+.story-episode .story-guide ol { list-style: none; margin: 0; padding: 0; }
+.story-episode .story-guide li { display: grid; grid-template-columns: 76px minmax(0,1fr); align-items: center; gap: 14px; padding: 16px 0; }
+.story-episode .story-guide img { width: 76px; height: 76px; border-radius: 8px; }
+.story-episode .story-guide strong { font-size: 17px; line-height: 1.5; }
+.story-episode .story-guide p { font-size: 15px; margin: 4px 0 0; line-height: 1.6; }

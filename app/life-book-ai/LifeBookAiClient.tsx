@@ -1,4 +1,5 @@
 "use client";
+import { focusStoryStart } from "@/app/consultations/story-start";
 import MasterRoomScene from "@/app/components/expert-consulting/MasterRoomScene";
 import SavedBirthProfilePicker from "@/app/components/SavedBirthProfilePicker";
 import BirthTimeInput from "@/app/components/BirthTimeInput";
@@ -27,7 +28,7 @@ import CraftedProductDisclosure from "@/app/components/CraftedProductDisclosure"
 import ReviewProof from "@/app/components/ReviewProof";
 import { PAID_DELIVERY_PROMISE } from "@/lib/records/delivery-promise";
 import ProductMasterStrip from "@/app/components/ProductMasterStrip";
-import { PurchasePriceLine, PurchaseSummary } from "@/app/components/purchase-flow/PurchaseFacts";
+import { birthSummary, PurchasePriceLine, PurchaseSummary } from "@/app/components/purchase-flow/PurchaseFacts";
 import { storyBenefits } from "@/lib/brand/consultation-stories.mjs";
 import MasterProfile from "@/components/fortune/MasterProfile";
 import GenerationProgress, { GENERATION_ARCHIVE_STATUS_LABEL, GENERATION_TIME_LONG, GENERATION_TIME_VARIES, LEAVE_SAFE_NOTICE } from "@/components/fortune/GenerationProgress";
@@ -1935,7 +1936,7 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
             <div className={intro.valueSlot}>
               <ExpertValueCards theme="lifeBook" points={[{ title: "타고난 기질", description: "생년월일과 질문을 바탕으로 반복되는 선택의 결을 정리합니다." }, { title: "삶의 장면", description: "일·관계·회복의 흐름을 한 권의 목차처럼 연결해 봅니다." }, { title: "다음 장면", description: "지금 할 수 있는 작고 현실적인 다음 선택을 남깁니다." }]} />
             </div>
-            <form data-moonlit-form="" id="life-book-form" onSubmit={submit} className={intro.bookForm}>
+            <form data-moonlit-form="" ref={focusStoryStart} id="life-book-form" onSubmit={submit} className={intro.bookForm}>
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0 basis-full">
                   <h2 className="mt-1 text-2xl font-normal text-[color:var(--cd-yun-moon-ink)]">{copy.formHeading}</h2>
@@ -2040,6 +2041,7 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
               {paymentSurface !== "toss" && !Price && !paymentNotice && copy === LIFE_BOOK_CLIENT_COPY.ko ? <PurchaseSummary className="mt-4"
                 featureKey={MODE_FEATURE_KEY[form.mode || "lifeBook"]} service={copy.modeOptions[form.mode || "lifeBook"].label}
                 readers={productMasters.lifeBook.map((master) => master.name)}
+                before={[{ label: "상담 대상", value: birthSummary(form) }]}
                 receives={form.mode === "lifeFortune" ? [copy.modeOptions.lifeFortune.desc] : storyBenefits["life-book"]} />
               : <div className="mt-4 flex items-center justify-end">
                 {Price && !recoveringOrder && <Price featureKey={MODE_FEATURE_KEY[form.mode]} onPrice={setTossPrice} />}

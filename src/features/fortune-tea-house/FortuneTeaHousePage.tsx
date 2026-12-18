@@ -1,4 +1,5 @@
 "use client";
+import { isStoryStart } from "@/app/consultations/story-start";
 import { hasPlayingSoundtrack, registerSoundtrack } from '@/lib/soundtrack-session';
 import { readSajuTeaDraft } from "@/js/core/saju/tea-entry.mjs";
 // These light styles are shared by lazy consultation scenes and must be available
@@ -889,6 +890,8 @@ export default function FortuneTeaHousePage({paymentSurface = "web",TossPrice}: 
 
   useEffect(() => {
     setNotice("");
+    // A first visit from the story already focused the method list. Changing scenes still resets the scroll.
+    if (stage === "landing" && isStoryStart("tea")) return;
     if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }

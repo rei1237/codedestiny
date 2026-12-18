@@ -27,10 +27,10 @@ export async function startNativeReport(page,origin,key){
  await enter(page,origin,key);
  if(key==='saju-compat-premium'){
   await page.getByLabel('생년월일',{exact:true}).fill('19900312');
-  await page.getByRole('radio',{name:'여성'}).check();await page.getByRole('checkbox',{name:/태어난 시간을 몰라요/}).check();
+  await page.getByRole('radio',{name:'여성'}).check();await page.getByRole('checkbox',{name:'시간 모름'}).check();
   await page.getByRole('button',{name:'상대 정보 입력하기'}).click();
   await page.getByLabel('생년월일',{exact:true}).fill('19920811');
-  await page.getByRole('radio',{name:'남성'}).check();await page.getByRole('checkbox',{name:/태어난 시간을 몰라요/}).check();
+  await page.getByRole('radio',{name:'남성'}).check();await page.getByRole('checkbox',{name:'시간 모름'}).check();
   await page.getByRole('button',{name:'관계 유형 고르기'}).click();await page.getByLabel('지금 두 사람의 관계').selectOption('reunion');
   await page.getByRole('button',{name:/토스 로그인하고/}).click();await page.getByRole('button',{name:'토스로 로그인하기'}).click();
   await page.getByRole('button',{name:/심층 리포트 열기/}).waitFor();
@@ -66,7 +66,8 @@ export async function startNativeReport(page,origin,key){
    await page.getByRole('button',{name:/1원.*결과 보기/}).click();
   }else if(key==='heukwol'){
    await page.getByRole('button',{name:'새 프로필 만들기'}).click();const form=page.locator('form').filter({has:page.locator('input[name=name]')});
-   await form.locator('input[name=name]').fill('모의 생시');await form.locator('input[name=date]').fill('19900101');await form.getByPlaceholder('08:35').fill('0835');await form.locator('button[type=submit]').click();await form.waitFor({state:'hidden'});
+   await form.locator('input[name=name]').fill('모의 생시');await form.locator('select[name=gender]').selectOption('F');
+   await form.locator('input[name=date]').fill('19900101');await form.getByPlaceholder(/14:30/).fill('0835');await form.locator('button[type=submit]').click();await form.waitFor({state:'hidden'});
    const question='이직을 고민하면서 올해 조심할 일을 알고 싶어요.';
    const questionLabel='어떤 일을 겪었고, 무엇이 걱정되나요?';
    await page.getByLabel(questionLabel).fill(question);

@@ -1,0 +1,131 @@
+{
+  "catalog": {
+    "items": {
+      "new-year-2027": {
+        "title": "2027 신년운세",
+        "hook": "열두 달 중 움직일 때와 쉴 때",
+        "world": "신년운세"
+      },
+      "saju-reading": {
+        "title": "내 사주 풀이",
+        "hook": "타고난 기질과 올해 흐름까지",
+        "world": "영냥이 상담"
+      },
+      "saju-question": {
+        "title": "고민 하나 사주로 물어보기",
+        "hook": "지금 고민에 사주가 주는 답",
+        "world": "영냥이 상담"
+      },
+      "tarot-three": {
+        "title": "내 고민 타로 3장 (입문)",
+        "hook": "카드 세 장으로 보는 지금 마음의 방향",
+        "world": "운명의 찻집"
+      },
+      "love-now": {
+        "title": "연애운: 지금 관계와 다가올 인연",
+        "hook": "우리 연애가 어디쯤 와 있는지",
+        "world": "연애 비책"
+      },
+      "love-pattern": {
+        "title": "반복되는 연애 패턴 풀이",
+        "hook": "사람은 바뀌어도 고민이 비슷한 이유",
+        "world": "마스터 인연의 서"
+      },
+      "compatibility": {
+        "title": "두 사람 궁합",
+        "hook": "서로 끌리는 점과 부딪히는 점",
+        "world": "사주 궁합"
+      },
+      "life-golden-map": {
+        "title": "인생 황금기 지도",
+        "hook": "내 인생이 가장 빛나는 시기",
+        "world": "인생의 책"
+      },
+      "year-caution": {
+        "title": "올해 조심할 때",
+        "hook": "언제, 무엇을 조심하면 좋을지",
+        "world": "흑월의 경고"
+      },
+      "six-arts-fusion": {
+        "title": "6가지 점술 종합 풀이",
+        "hook": "운세마다 말이 다를 때 무엇을 따를지",
+        "world": "초융합 심층 리딩"
+      },
+      "neo-direct-strategy": {
+        "title": "지금 해야 할 일, 직설 전략",
+        "hook": "돌려 말하지 않는 다음 한 수",
+        "world": "팩폭 전략소"
+      },
+      "baby-naming": {
+        "title": "아이 이름 짓기",
+        "hook": "사주에 맞는 이름 후보",
+        "world": "전문가 작명소"
+      },
+      "yeongnyangi-ziwei-reading": {
+        "title": "자미두수 풀이"
+      },
+      "yeongnyangi-ziwei-question": {
+        "title": "고민 하나 자미두수로 물어보기"
+      },
+      "yeongnyangi-sukuyo-reading": {
+        "title": "숙요 풀이"
+      },
+      "yeongnyangi-sukuyo-question": {
+        "title": "고민 하나 숙요로 물어보기"
+      },
+      "yeongnyangi-vedic-reading": {
+        "title": "베딕 점성술 풀이"
+      },
+      "yeongnyangi-vedic-question": {
+        "title": "고민 하나 베딕 점성술로 물어보기"
+      },
+      "yeongnyangi-astrology-reading": {
+        "title": "서양 점성술 풀이"
+      },
+      "yeongnyangi-astrology-question": {
+        "title": "고민 하나 서양 점성술로 물어보기"
+      },
+      "yeongnyangi-tarot-reading": {
+        "title": "영냥이 타로 풀이"
+      },
+      "yeongnyangi-tarot-question": {
+        "title": "고민 하나 타로로 물어보기"
+      },
+      "tea-house-saju": {
+        "title": "찻집 사주 상담"
+      },
+      "tea-house-saju-joint": {
+        "title": "찻집 두 사람 사주 상담"
+      },
+      "tea-house-saju-compat": {
+        "title": "찻집 사주 궁합"
+      },
+      "tea-house-sukuyo-compat": {
+        "title": "찻집 숙요 궁합"
+      },
+      "yeoni-chat": {
+        "title": "연이와 대화 상담"
+      },
+      "love-codex-compat": {
+        "title": "두 사람 연애 궁합 심층"
+      },
+      "karma-destiny": {
+        "title": "업보와 운명 상담"
+      },
+      "ziwei-deep-pdf": {
+        "title": "자미두수 심층 PDF"
+      },
+      "neo-email": {
+        "title": "네오 이메일 상담"
+      },
+      "sibyl-dominator": {
+        "title": "시빌 도미네이터"
+      }
+    },
+    "deep": {
+      "sajuDeep": "심화 풀이",
+      "tarotFive": "카드 5장으로 더 깊게",
+      "compatPremium": "고급 궁합"
+    }
+  }
+}

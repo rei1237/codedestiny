@@ -5,9 +5,12 @@ import {notFound} from 'next/navigation';
 import {RECORD_SERVICES} from '@/lib/records/service-registry';
 import {PriceBadge} from '@/app/components/PriceBadge';
 import ReviewProof from '@/app/components/ReviewProof';
-import {consultationStories,storyBenefits,consultationDetails,detailThemes} from '../stories';
+import {consultationStories,consultationDetails,detailThemes} from '../stories';
 import {storyMasters,storyOutcomes} from '../story-masters';
-import { readingComics, readingComicArtRevision, readingComicPanelSize } from '@/lib/brand/reading-comics.mjs';
+import { masterEpisodes } from '@/lib/brand/master-episodes.mjs';
+import MasterEpisode from '@/app/components/webtoon/MasterEpisode';
+import { fortuneTeaHouseConsultPricing } from '@/src/features/fortune-tea-house/data/consultPricing';
+import { storyStartHref } from '../story-start';
 import featureDetails from '@/lib/marketing/feature-visual-details.generated.json';
 import resultSamples from '@/lib/marketing/result-samples.json';
 import {masterProfiles} from '@/components/fortune/master-profiles';
@@ -17,25 +20,51 @@ import {toCanonicalUrl} from '@/lib/seo/siteSeo';
 import entryStyles from '@/app/_entry/entry-webtoon.module.css';
 import ProductMasterStrip from '@/app/components/ProductMasterStrip';
 import {FLAGSHIP_DETAIL_PREMIUM_ENABLED,FLAGSHIP_PREMIUM_SLUGS} from '@/lib/flagship-premium/flags.mjs';
-import HookCarousel,{type HookSlide} from './HookCarousel';
-import {preparation,storyEdits} from './story-edits.mjs';
+import {preparation,storyEdits,storyPriceKey} from './story-edits.mjs';
 import TargetYear from './TargetYear';
 import {defaultNewYearTargetYear} from '@/lib/fortune/new-year-target-year.mjs';
 import '@/styles/fonts-serif.css';
 import styles from './story.module.css';
-import MoonOrnament from '@/app/components/MoonOrnament';
 import {keepDotRuns} from '@/app/components/keep-dot-runs';
+import {FLOW_V2} from '@/lib/flow-v2/flags.mjs';
+import {getCatalogItem,listHomeCatalog} from '@/lib/catalog/product-catalog';
+import koCatalog from '@/public/i18n/ko/catalog.json';
+import FlowV2ProductScreen from './_flow-v2/FlowV2ProductScreen';
 type Props={params:Promise<{slug:string}>};
-type StoryEdit={cuts:number[];sample?:string;feature?:string};
+type StoryEdit={sample?:string;feature?:string};
 const edits:Record<string,StoryEdit>=storyEdits;
 type FeatureExample={title:string;text:string;action?:string};
 const featureItems=featureDetails.items as Record<string,{sample?:FeatureExample}>;
 type Sample={id:string;guide?:{examples:{title:string;text:string}[]}};
-const webtoons: Record<string, (typeof readingComics)[keyof typeof readingComics]> = readingComics;
+const webtoons = masterEpisodes;
+
+function TeaPriceRange() {
+ const prices = Object.values(fortuneTeaHouseConsultPricing).sort((a, b) => a.amountKRW - b.amountKRW);
+ if (!prices.length || !prices.every(price => price.amountKRW > 0)) return <span>상담별 가격 확인 중</span>;
+ const first = prices[0].label, last = prices[prices.length - 1].label;
+ return <span>상담별 단건 결제 {first === last ? first : first + ' ~ ' + last}</span>;
+}
+
+// Reuse the characters readers just saw, including Yeoni in her lotus pig form.
+const episodePortraits: Record<string,string> = {
+  '무성': webtoons.ziwei.cover.src,
+  '네오': webtoons.neo.cover.src,
+  '연이': webtoons.tea.cover.src,
+  '서한비': webtoons.codex.cover.src,
+  '윤달': webtoons['life-book'].cover.src,
+};
 const profiles = masterProfiles as unknown as Record<string,{name:string;role:string;portrait:string;portraitSrcSet?:string}>;
-export function generateStaticParams(){return Object.keys(consultationStories).map(slug=>({slug}));}
+// FLOW_V2 가 켜졌을 때만 홈 카탈로그 상품 화면(/consultations/<catalogId>/)을 함께 만든다. 꺼져 있으면 이야기 슬러그뿐이다.
+const flowV2Item=(slug:string)=>{const item=FLOW_V2?getCatalogItem(slug):null;return item?.homeVisible&&!consultationStories[slug]?item:null;};
+export function generateStaticParams(){return [...Object.keys(consultationStories),...(FLOW_V2?listHomeCatalog().map(item=>item.id).filter(id=>!consultationStories[id]):[])].map(slug=>({slug}));}
 export async function generateMetadata({params}:Props):Promise<Metadata>{
  const {slug}=await params;
+ const catalogItem=flowV2Item(slug);
+ if(catalogItem){
+  const items=(koCatalog as {catalog:{items:Record<string,{title?:string;hook?:string}>}}).catalog.items;
+  const title=items[catalogItem.id]?.title||catalogItem.id,description=items[catalogItem.id]?.hook||undefined;
+  return {title,description,robots:{index:false,follow:false},alternates:{canonical:toCanonicalUrl(`/consultations/${catalogItem.id}/`)}};
+ }
  const service=RECORD_SERVICES.find(item=>item.id===slug),story=consultationStories[slug],webtoon=webtoons[slug];
  if(!service||!story||!webtoon)return {};
  const title=`${service.name} · 상담 이야기`;
@@ -58,6 +87,8 @@ function publicPreview(sample:string,shown:number,blurred:number[]){
 }
 
 export default async function ConsultationStory({params}:Props){
+ const catalogItem=flowV2Item((await params).slug);
+ if(catalogItem)return <FlowV2ProductScreen catalogId={catalogItem.id}/>;
  const {slug}=await params,story=consultationStories[slug],service=RECORD_SERVICES.find(item=>item.id===slug),webtoon=webtoons[slug];
  if(!story||!service||!webtoon)notFound();
  const detail=consultationDetails[slug];
@@ -68,72 +99,41 @@ export default async function ConsultationStory({params}:Props){
  const themeCanvas=theme&&/^[a-z0-9-]+$/.test(detail?.theme||'')?`html:has(main[data-detail-theme=${detail?.theme}]),html:has(main[data-detail-theme=${detail?.theme}]) body{background:${theme.paper}}`:'';
  const themeVars=theme?Object.fromEntries(Object.entries(theme).filter(([key])=>key!=='scheme').map(([key,value])=>['--dt-'+key.replace(/[A-Z]/g,c=>'-'+c.toLowerCase()),value])):undefined;
  // 가격·이용권 문구는 결제와 같은 등록소에서 읽는다(숫자를 적지 않는다). 서비스 시작 화면과 같은 함수이고, 모르면 null 이라 문구를 그리지 않는다.
- const facts=detail?consultationPriceFacts(service.featureKey):null;
- const masters=storyMasters[slug]||[];
+ const priceKey=storyPriceKey(slug,service.featureKey);
+ const facts=detail?consultationPriceFacts(priceKey):null;
+ const masters=(storyMasters[slug]||[]).map(master => {
+   const avatar=episodePortraits[master.name];
+   return avatar ? {name:master.name,role:master.role,line:master.line,avatar} : master;
+ });
  const edit=edits[slug];
- const original=webtoon.panels.map((panel,index)=>({
-  ...panel,src:`/images/story-comics/${slug}/${index+1}.webp?v=${readingComicArtRevision}`,
- }));
- const slides:HookSlide[]=detail?.hook?.length
-  ?detail.hook.map(cut=>({src:cut.src,alt:cut.alt,bubbles:cut.bubbles,...readingComicPanelSize}))
-  :(edit?.cuts||[1,2,4]).map(number=>{
-    const panel=original[number-1];
-    return {src:panel.src,alt:`${panel.alt}. ${panel.speaker}, ${panel.text}`,caption:panel.topic,...readingComicPanelSize};
-  });
+ const startHref=storyStartHref(slug,service.href);
  const sample=detail?.preview||(edit?.sample?{sample:edit.sample,shown:1,blurred:[]}:null);
  const example=edit?.feature?featureItems[edit.feature]?.sample:null;
  const preview=sample?publicPreview(sample.sample,sample.shown,sample.blurred):example&&{
   title:example.title,lead:[example.text,example.action].filter(Boolean).join('\n\n'),hidden:[],
  };
- // 정본 초상이 넓은 장면 그림인 마스터(신년운세 네오)는 원형 자리에 맞는 상반신 그림을 데이터(readerPortraits)로 따로 받는다.
- const readers=(detail?.readers||[]).map(key=>{const profile=profiles[key],art=detail?.readerPortraits?.[key];return profile&&art?{...profile,portrait:art.src,portraitSrcSet:art.srcSet}:profile;}).filter(Boolean);
+ const readers=(detail?.readers||[]).map(key=>profiles[key]).filter(Boolean);
  const fill=(text:string)=>text.replace('{name}',service.name).replace('{price}',facts?.price||'').replace('{passTier}',facts?.passTier||'');
  const faq=(detail?.faq||[]).filter(item=>!item.a.includes('{passTier}')||facts?.passTier);
- const ctaLabel=detail?.ctaLabel&&facts?fill(detail.ctaLabel):slug==='tea'?'상담 고르기':'상담 시작하기';
- const byline=masters.length?`${service.name} · ${masters.map(master=>master.name).join(' × ')}`:`${service.name} · 서비스 이용 안내 웹툰`;
+ const ctaLabel=slug==='tea'?'상담 고르기':'상담 시작하기';
  return <main className={`${entryStyles.page} ${styles.page}`} lang="ko" data-consultation-story={slug} data-detail-theme={detail?.theme} data-cd-no-trans
   style={themeVars?{...themeVars,colorScheme:theme?.scheme} as CSSProperties:undefined}>
   <link rel="stylesheet" href="/styles/service-intro-fonts.css"/>
   {themeCanvas&&<style>{themeCanvas}</style>}
-  <nav className={styles.nav}><a href="/ggulggul/#homeStoryTitle">웹툰 서가</a><a href="/entry-webtoon/#service-guide">웹툰 목차</a><a href={service.href}>{slug==='tea'?'상담 고르기':'상담 시작하기'}</a></nav>
-  <section id="story" className={styles.hook} aria-labelledby="detail-title">
-   <header className={styles.hookHead}>
-    <MoonOrnament />
-    {/* {targetYear}(신년운세)는 시작 화면 기본 연도와 같은 함수로 채운다. 빌드 연도로 그리고 하이드레이션 뒤 다시 잰다. */}
-    <h1 id="detail-title">{detail?.headline?.includes('{targetYear}')?detail.headline.split('{targetYear}').map((part,index)=>index?<span key={index}><TargetYear initial={defaultNewYearTargetYear()}/>{part}</span>:part):keepDotRuns(detail?.headline||webtoon.title)}</h1>
-    <p className={styles.byline}>{byline}</p>
-    <p className={styles.lead}>{storyBenefits[slug].map(benefit=><span key={benefit}>{keepDotRuns(benefit)}</span>)}</p>
-    <p className={styles.prepare}>{(preparation as Record<string,string>)[slug]}</p>
-    <div className={styles.terms}>
-     {detail&&facts?<><strong>{facts.price}</strong>{facts.passTier&&<span>{facts.passTier} 이상 이용권</span>}</>
-      :slug==='tea'?<span>상담 종류별 이용 조건은 선택 화면에서 확인해요.</span>
-      :<><PriceBadge className={styles.priceBadge} featureKey={service.featureKey} prefix={slug==='codex'?'개인판 · ':''}/>
-        {slug==='codex'&&<PriceBadge className={styles.priceBadge} featureKey="master-love-codex-compat" prefix="궁합판 · "/>}</>}
-    </div>
-    <div className={styles.jumps}>
-     <a href="#detail-receive" className={styles.moreLink}>상담 구성</a>
-     {preview&&<a href="#detail-preview" className={styles.moreLink}>결과 예시</a>}
-     <a href="#detail-start" className={styles.moreLink}>이용 안내</a>
-    </div>
-   </header>
-   <HookCarousel label={`${service.name} 웹툰`} slides={slides}/>
-   <details className={styles.transcript}>
-    <summary>전체 웹툰과 대사 읽기</summary>
-    <p>{webtoon.summary}</p>
-    {original.map(panel=><figure key={panel.src}>
-     <Image unoptimized src={panel.src} {...readingComicPanelSize} alt={panel.alt} loading="lazy"/>
-     <figcaption><strong>{panel.speaker}</strong> {panel.text}</figcaption>
-    </figure>)}
-   </details>
-  </section>
-  <section id="detail-receive" className={styles.receive} aria-labelledby="detail-receive-title">
-   <h2 id="detail-receive-title" className={styles.sectionTitle}>이 상담에서 받는 것</h2>
-   <ol className={styles.steps}>{storyBenefits[slug].map((benefit,index)=><li key={benefit}>
-    <span className={styles.stepNo} aria-hidden="true">{index+1}</span>
-    <div><h3>{benefit}</h3>{detail?.benefitNotes?.[index]&&<p>{detail.benefitNotes[index]}</p>}</div>
-   </li>)}</ol>
-  </section>
-  {/* 시작 막대는 이 묶음 안에서만 화면 아래에 붙는다 — 첫 화면(훅)과 받는 것 목록에는 채운 버튼이 없다. */}
+  <nav className={styles.nav} aria-label="상담 미리보기">
+    <a href="/ggulggul/#homeStoryTitle">웹툰 서가</a>
+    <a href="#detail-receive">상담 구성</a>
+    {preview&&<a href="#detail-preview">결과 예시</a>}
+    <a href="#detail-start">이용 안내</a>
+  </nav>
+  <MasterEpisode id={slug} primary eager prepare={(preparation as Record<string,string>)[slug]} startHref={startHref} action={ctaLabel} price={<>
+    {slug==='new-year'&&<span><TargetYear initial={defaultNewYearTargetYear()}/>년</span>}
+    {slug==='tea'?<TeaPriceRange/>:<>
+      <PriceBadge className={styles.coverPrice} featureKey={priceKey} prefix={slug==='codex'?'개인판 · ':''}/>
+      {slug==='codex'&&<PriceBadge className={styles.coverPrice} featureKey="master-love-codex-compat" prefix="궁합판 · "/>}
+    </>}
+  </>}/>
+  <div>
   <div className={styles.body}>
    <div className={styles.more}>
     {premium&&<div className={styles.premium}>
@@ -161,7 +161,7 @@ export default async function ConsultationStory({params}:Props){
      <h2 id="detail-readers-title" className={styles.sectionTitle}>읽어 주는 사람</h2>
      <ul>{readers.map(reader=><li key={reader.name}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={reader.portrait} srcSet={reader.portraitSrcSet} sizes="120px" width={120} height={144} alt="" loading="lazy" decoding="async"/>
+      <img src={episodePortraits[reader.name] || reader.portrait} srcSet={episodePortraits[reader.name] ? undefined : reader.portraitSrcSet} sizes="120px" width={120} height={144} alt="" loading="lazy" decoding="async"/>
       <p><strong>{reader.name}</strong><span>{reader.role}</span></p>
      </li>)}</ul>
     </section>}
@@ -174,7 +174,7 @@ export default async function ConsultationStory({params}:Props){
      {facts.passTier&&<p className={styles.passLine}>{facts.passTier} 이상 이용권으로도 열 수 있어요</p>}
     </div>:<div className={styles.invitation}>
      <p className={styles.caption}>상담 이용 안내</p><h2 id="detail-start-title">{story.invitation}</h2><p>{keepDotRuns(story.basis)}</p>
-     <div className={styles.price}>{slug==='codex'?'개인판 · ':''}<PriceBadge className={styles.priceBadge} featureKey={service.featureKey}/>{slug==='codex'&&<p>궁합판 · <PriceBadge featureKey="master-love-codex-compat"/></p>}</div>
+     <div className={styles.price}>{slug==='codex'?'개인판 · ':''}{slug==='tea'?<TeaPriceRange/>:<PriceBadge className={styles.priceBadge} featureKey={priceKey}/>}{slug==='codex'&&<p>궁합판 · <PriceBadge featureKey="master-love-codex-compat"/></p>}</div>
      <p className={styles.caption}>상담 화면에서 저장한 프로필을 선택하거나 새로 만들 수 있어요. 이용 조건을 확인한 뒤 상담을 시작합니다.</p>
     </div>}
     {faq.length>0&&<div className={styles.faq}>
@@ -183,7 +183,8 @@ export default async function ConsultationStory({params}:Props){
     </div>}
     <p className={styles.others}><a href="/consultations/">다른 상담 둘러보기</a></p>
    </section>
-   <div className={styles.startBar} data-cd-cross-sell={`/consultations/${slug}/`}><a className={styles.startButton} href={service.href}>{ctaLabel}</a></div>
+   <div className={styles.startBar} data-cd-cross-sell={`/consultations/${slug}/`}><a className={styles.startButton} href={startHref}>{ctaLabel}</a></div>
   </div>
+ </div>
  </main>;
 }

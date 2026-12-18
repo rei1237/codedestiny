@@ -65,10 +65,55 @@ test('other service presentation changes preserve named payment, storage and par
     // 신년 SajuProfilePanel 기준은 새 상담 판의 명식 표기(wording)를 포함한다. 표기가 없는 앞 판 기록은 같은 네 칸을 그린다.
     // 베다 applyProfileSeedToForm·buildPayload 기준은 윤달 생일일 때만 윤달 표시를 옮기고 싣는 줄을 포함한다(그 밖의 요청은 같다).
     // 숙요 TraitCompareTable·CompareSection 기준은 새 결과에 없는 칸(옛 숙 분류·음양)을 그리지 않는 줄을 포함한다(옛 결과는 같은 여섯 칸). SukuyoCompatibilityAiClient 기준은 입력 화면의 본명숙 안내 한 문장을 포함한다.
-    // 결제·저장·파싱 함수 및 그 밖의 기존 해시는 그대로 보존한다.
+    // 베다 resumeSavedConsultation은 확인할 기록과 조회 실패를 표시한다. 기존 pollVedicResult 호출과 오류 전달은 유지한다.
+    // 숙요 loadRecentConsultation은 웹에도 조회 중·해제 상태를 표시한다. SukuyoCompatibilityAiClient는 웹툰에서 두 사람의 입력으로
+    // 연결하고, 로그인 복귀·구매 요약과 기존 상담 확인을 구분한다. 웹은 링크의 cid를 먼저 열고 조회 중 새 결제 버튼을 숨긴다.
+    // 결제 제출·권한 판정·저장·파싱 함수 및 그 밖의 기존 해시는 그대로 보존한다.
     const previous = JSON.parse(fs.readFileSync('__tests__/fixtures/result-presentation-preservation.json', 'utf8')).functions[file];
     const current = functions(fs.readFileSync(file,'utf8'));
     for (const [name, hash] of Object.entries(previous)) if (!allowed.includes(name)) assert.equal(createHash('sha256').update(current[name] || '').digest('hex'), hash, `${file}: ${name}`);
+  }
+});
+
+test('web Vedic and Sukuyo reopen the requested record and continue only the existing pending session', async () => {
+  const load = (file, name, context) => {
+    const ast = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    let source;
+    function visit(node) {
+      if (ts.isFunctionDeclaration(node) && node.name?.text === name) source = node.getText(ast);
+      ts.forEachChild(node, visit);
+    }
+    visit(ast);
+    assert.ok(source, name);
+    vm.runInNewContext(ts.transpile(source, {target: ts.ScriptTarget.ES2022}), context);
+    return context[name];
+  };
+  const id = 'saved/id', calls = [], record = {id, status:'completed'};
+  const vedic = load('app/vedic-ai/VedicAiClient.tsx', 'resumeSavedConsultation', {
+    captureOwner: () => () => true, setPhase() {}, setViewedRecord() {}, setLookupFailed() {},
+    pollVedicResult: async key => { calls.push(['poll', key]); return {consultation:record}; },
+    setConsultation: value => calls.push(['read', value.id]),
+  });
+  assert.equal(await vedic(id), true);
+  assert.deepEqual(calls.splice(0), [['poll', id], ['read', id]]);
+
+  for (const status of [200, 202]) {
+    const lookup = load('app/sukuyo-compatibility-ai/SukuyoCompatibilityAiClient.tsx', 'loadRecentConsultation', {
+      paymentSurface:'web', captureDeliveryScope: () => () => true, submitLockRef:{current:false},
+      setWebRecordId() {}, setCheckingRecord() {}, setError(message) { assert.equal(message, ''); },
+      authFetch: async (url, options) => {
+        calls.push([options?.method || 'GET', url]);
+        return {status, json:async () => ({ok:true, consultation:status === 200 ? record : null, idempotencyKey:'original'})};
+      },
+      setConsultation: value => calls.push(['read', value.id]),
+      rememberConsultationUrl: key => calls.push(['remember', key]),
+      startConsultation: (key, input, resume, args) => calls.push(['resume', key, Object.keys(input), resume, args.resumeSessionId]),
+    });
+    await lookup(id);
+    assert.deepEqual(calls.splice(0), [
+      ['GET', '/api/sukuyo-compatibility-ai/result?id=saved%2Fid'],
+      ...(status === 200 ? [['read', id], ['remember', id]] : [['resume', 'original', [], true, id]]),
+    ]);
   }
 });
 

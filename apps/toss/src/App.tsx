@@ -244,7 +244,7 @@ export default function App({reviewHome,reviewRoute,consultationHref,verifiedRec
     {page==='today'&&<Suspense fallback={<p role="status">오늘의 운세를 열고 있어요.</p>}><TodayPublic loggedIn={loggedIn} onLogin={()=>requireLogin('today')}/></Suspense>}
     {(page==='diary'||page==='diary/calendar'||page==='diary/records'||page==='diary/stats')&&<Suspense fallback={<p role="status">기록을 펼치고 있어요.</p>}><FortuneDiary key={sessionRevision} page={page} onOpen={go}/></Suspense>}
     {page==='app/home-widget'&&<Suspense fallback={<p role="status">그림을 준비하고 있어요.</p>}><WidgetPreview/></Suspense>}
-    {page==='consultations/stories'&&<Suspense fallback={<p role="status">웹툰 서가를 열고 있어요.</p>}><StoryLibrary/></Suspense>}
+    {page==='consultations/stories'&&<Suspense fallback={<p role="status">웹툰 서가를 열고 있어요.</p>}><StoryLibrary key={sessionRevision} loggedIn={loggedIn}/></Suspense>}
     {page==='dream/tarot'&&<Suspense fallback={<p role="status">꿈의 장부를 열고 있어요.</p>}><DreamPrompt/></Suspense>}
     {(page==='saju/sections'||page==='ziwei/sections')&&<Suspense fallback={<p role="status">풀이할 항목을 펼치고 있어요.</p>}><PublicSectionReading key={page} onLogin={()=>requireLogin(page)} kind={page==='saju/sections'?'saju':'ziwei'}/></Suspense>}
     {page==='oracle/sikojen-povailu'&&<Suspense fallback={<p role="status">주석점을 준비하고 있어요.</p>}><TinOracle/></Suspense>}

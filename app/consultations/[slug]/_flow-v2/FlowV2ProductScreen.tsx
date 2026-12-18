@@ -1,0 +1,181 @@
+'use client';
+
+// FLOW_V2 STEP 3 상품 화면: 헤더 → 진행 요약 → 깊이 → 입력 → 고정 CTA → 접힌 안내.
+// lib/flow-v2/flags.mjs FLOW_V2 가 true 일 때만 app/consultations/[slug]/page.tsx 가 이 화면을 렌더한다.
+// CTA 는 결제를 하지 않는다. 입력을 기존 상품 페이지 채널에 넘기고 그 페이지로 이동한다(startCheckout).
+import { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import koCatalog from '@/public/i18n/ko/catalog.json';
+import { useLocale, useT } from '@/lib/i18n/useT';
+import { getCatalogItem, type CatalogDepth, type CatalogItem } from '@/lib/catalog/product-catalog';
+import { resolveDisplayPrice } from '@/lib/catalog/display-price.mjs';
+import { resolvePassApplicability } from '@/lib/catalog/benefit-eligibility.mjs';
+import { CURRENT_PASS_PLANS } from '@/lib/payment/pass-policy.js';
+import { readSubscriptionSnapshotForUser } from '@/app/_lib/billing-client';
+import type { FlowV2Person } from '@/lib/catalog/checkout-adapters';
+import type { AiPrefillSeed } from '@/app/_lib/ai-prefill-seed';
+import SavedBirthProfilePicker from '@/app/components/SavedBirthProfilePicker';
+import { maskBirthDateInput } from '@/lib/birthDateInput';
+import { FLOW_V2_COPY as C, FLOW_V2_QUESTION_EXAMPLES } from './copy';
+import { useCatalogDraft } from './useCatalogDraft';
+import { startCheckout } from './startCheckout';
+import styles from './flow-v2.module.css';
+
+function lookup(source: unknown, key: string | null): string {
+  if (!key) return '';
+  let node: unknown = source;
+  for (const part of key.split('.')) {
+    if (!node || typeof node !== 'object') return '';
+    node = (node as Record<string, unknown>)[part];
+  }
+  return typeof node === 'string' ? node : '';
+}
+
+function useCatalogT() {
+  const locale = useLocale();
+  const translate = useT('catalog');
+  return useCallback((key: string | null) => (!key ? '' : locale === 'ko' ? lookup(koCatalog, key) : translate(key)), [locale, translate]);
+}
+
+const won = (amount: number) => `${amount.toLocaleString('ko-KR')}원`;
+
+function priceOf(item: CatalogItem, depth: CatalogDepth) {
+  return resolveDisplayPrice(item, { channel: 'web', depth }).amountKRW ?? (depth === 'deep' && item.deep ? item.deep.price : item.price);
+}
+
+/** 보유 이용권이 이 깊이의 결제를 전액 덮는지(표시용). 월 잔여를 모르면 0원을 약속하지 않는다(fail-closed). */
+function usePassCovers(item: CatalogItem, depth: CatalogDepth) {
+  const [snapshot, setSnapshot] = useState<ReturnType<typeof readSubscriptionSnapshotForUser>>(null);
+  useEffect(() => setSnapshot(readSubscriptionSnapshotForUser()), []);
+  return useMemo(() => {
+    if (!snapshot || snapshot.state !== 'active' || snapshot.stale) return false;
+    const remaining = snapshot.monthlySpendRemainingCoin;
+    const plan = (CURRENT_PASS_PLANS as Record<string, { monthlyLimitCoin: number } | undefined>)[snapshot.tier];
+    if (!plan || typeof remaining !== 'number' || !Number.isFinite(remaining)) return false;
+    const priceKRW = priceOf(item, depth);
+    const purchase = depth === 'deep' && item.deep?.legacy ? item.deep.legacy : item.legacy;
+    if (snapshot.passLimitCoin && Math.ceil(priceKRW / 100) > snapshot.passLimitCoin) return false;
+    return resolvePassApplicability({
+      featureKey: purchase.productId, priceKRW,
+      pass: { tier: snapshot.tier, usedCoinThisMonth: Math.max(0, plan.monthlyLimitCoin - remaining) },
+    }).applies;
+  }, [snapshot, item, depth]);
+}
+
+function seedToPerson(seed: AiPrefillSeed, card: { id?: string; profileId?: string }): FlowV2Person {
+  return {
+    name: seed.name || '',
+    birthDate: seed.birthDate || '',
+    birthTime: seed.birthTimeUnknown ? '' : seed.birthTime || '',
+    timeUnknown: Boolean(seed.birthTimeUnknown),
+    calendarType: seed.isLeapMonth ? 'lunar_leap' : seed.calendarType === 'lunar' ? 'lunar' : 'solar',
+    gender: seed.gender === 'male' || seed.gender === 'female' ? seed.gender : '',
+    profileId: seed.profileId || card.profileId || card.id || '',
+  };
+}
+
+function PersonFields({ title, person, onChange, withPicker }: {
+  title: string; person: FlowV2Person; onChange: (next: FlowV2Person) => void; withPicker?: boolean;
+}) {
+  const id = useId();
+  const set = (patch: Partial<FlowV2Person>) => onChange({ ...person, ...patch, ...(('profileId' in patch) ? {} : { profileId: '' }) });
+  return <fieldset className={styles.person}>
+    <legend className={styles.blockTitle}>{title}</legend>
+    {withPicker && <SavedBirthProfilePicker label={C.savedProfile} className={styles.picker} onHasProfilesChange={() => {}}
+      onSelect={(seed, card) => onChange(seedToPerson(seed, card))}/>}
+    <label className={styles.field} htmlFor={`${id}-name`}>{C.name}
+      <input id={`${id}-name`} type="text" autoComplete="off" maxLength={20} value={person.name || ''} onChange={(e) => set({ name: e.target.value })}/>
+    </label>
+    <label className={styles.field} htmlFor={`${id}-date`}>{C.birthDate}
+      <input id={`${id}-date`} type="text" inputMode="numeric" autoComplete="bday" placeholder="YYYY-MM-DD" maxLength={10}
+        value={person.birthDate || ''} onChange={(e) => set({ birthDate: maskBirthDateInput(e.target.value) })}/>
+    </label>
+    <div role="radiogroup" aria-label={C.calendar} className={styles.segmentSmall}>
+      {([['solar', C.solar], ['lunar', C.lunar], ['lunar_leap', C.lunarLeap]] as const).map(([value, label]) =>
+        <button key={value} type="button" role="radio" aria-checked={(person.calendarType || 'solar') === value}
+          onClick={() => set({ calendarType: value })}>{label}</button>)}
+    </div>
+    <div className={styles.timeRow}>
+      <label className={styles.field} htmlFor={`${id}-time`}>{C.birthTime}
+        <input id={`${id}-time`} type="time" disabled={person.timeUnknown} value={person.timeUnknown ? '' : person.birthTime || ''}
+          onChange={(e) => set({ birthTime: e.target.value })}/>
+      </label>
+      <label className={styles.check}><input type="checkbox" checked={Boolean(person.timeUnknown)}
+        onChange={(e) => set({ timeUnknown: e.target.checked, ...(e.target.checked ? { birthTime: '' } : {}) })}/>{C.timeUnknown}</label>
+    </div>
+    <p className={styles.groupLabel} id={`${id}-gender`}>{C.gender}</p>
+    <div role="radiogroup" aria-labelledby={`${id}-gender`} className={styles.segmentSmall}>
+      {([['female', C.female], ['male', C.male]] as const).map(([value, label]) =>
+        <button key={value} type="button" role="radio" aria-checked={person.gender === value} onClick={() => set({ gender: value })}>{label}</button>)}
+    </div>
+  </fieldset>;
+}
+
+export default function FlowV2ProductScreen({ catalogId }: { catalogId: string }) {
+  const item = getCatalogItem(catalogId) as CatalogItem;
+  const t = useCatalogT();
+  const { draft, update } = useCatalogDraft(catalogId);
+  const [busy, setBusy] = useState(false);
+  const depth: CatalogDepth = draft.depth === 'deep' && item.deep ? 'deep' : 'base';
+  const price = priceOf(item, depth);
+  const passCovers = usePassCovers(item, depth);
+  const questionId = useId();
+  const narrator = item.narrator ? C.narrators[item.narrator] : item.host ? C.hosts[item.host] : '';
+  const examples = FLOW_V2_QUESTION_EXAMPLES[item.id] || [];
+  const depthLabel = depth === 'deep' && item.deep ? t(item.deep.labelKey) : C.baseLabel;
+
+  return <main className={styles.page} lang="ko" data-flow-v2-product={item.id} data-cd-no-trans>
+    <header className={styles.header}>
+      {t(item.worldNameKey) && <p className={styles.world}>{t(item.worldNameKey)}</p>}
+      <h1 className={styles.title}>{t(item.titleKey)}</h1>
+      {t(item.hookKey) && <p className={styles.hook}>{t(item.hookKey)}</p>}
+      {narrator && <p className={styles.narrator}>{C.narratorPrefix} · {narrator}</p>}
+    </header>
+
+    <section className={styles.card} aria-labelledby="flowv2-delivery">
+      <h2 id="flowv2-delivery" className={styles.blockTitle}>{C.deliveryTitle}</h2>
+      <ul className={styles.summary}>
+        <li>{C.inputsLine[item.inputs]}</li>
+        <li>{depthLabel} · {won(price)}</li>
+        <li>{item.narrator === 'yeongnyangi' ? C.recordsLineYeongnyangi : C.recordsLine}</li>
+      </ul>
+    </section>
+
+    {item.deep && <section className={styles.card} aria-labelledby="flowv2-depth">
+      <h2 id="flowv2-depth" className={styles.blockTitle}>{C.depthLegend}</h2>
+      <div role="radiogroup" aria-labelledby="flowv2-depth" className={styles.segment}>
+        {(['base', 'deep'] as const).map((value) => <button key={value} type="button" role="radio" aria-checked={depth === value}
+          data-flow-v2-depth={value} onClick={() => update({ depth: value })}>
+          <span>{value === 'deep' ? t(item.deep!.labelKey) : C.baseLabel}</span>
+          <strong>{won(priceOf(item, value))}</strong>
+        </button>)}
+      </div>
+    </section>}
+
+    <section className={styles.card}>
+      {item.inputs === 'me+question' && <div className={styles.question}>
+        <label className={styles.blockTitle} htmlFor={questionId}>{C.questionTitle}</label>
+        <textarea id={questionId} rows={3} maxLength={1000} placeholder={C.questionPlaceholder} value={draft.question || ''}
+          onChange={(e) => update({ question: e.target.value })}/>
+        {examples.length > 0 && <div className={styles.chips} role="group" aria-label={C.questionExamples}>
+          {examples.map((text) => <button key={text} type="button" className={styles.chip} onClick={() => update({ question: text })}>{text}</button>)}
+        </div>}
+      </div>}
+      <PersonFields title={C.meTitle} person={draft.me || {}} withPicker onChange={(me) => update({ me })}/>
+      {item.inputs === 'me+partner' && <PersonFields title={C.partnerTitle} person={draft.partner || {}} onChange={(partner) => update({ partner })}/>}
+    </section>
+
+    <section className={styles.below} aria-labelledby="flowv2-faq">
+      <h2 id="flowv2-faq" className={styles.blockTitle}>{C.faqTitle}</h2>
+      {C.faq.map((row) => <details key={row.q} className={styles.faq}><summary>{row.q}</summary><p>{row.a}</p></details>)}
+      <p className={styles.links}><a href={C.refundHref}>{C.refund}</a><a href={C.termsHref}>{C.terms}</a></p>
+    </section>
+
+    <div className={styles.startBar} data-flow-v2-cta>
+      <p className={styles.ctaNote}>{C.ctaNote}</p>
+      <button type="button" className={styles.startButton} disabled={busy} onClick={() => {
+        setBusy(true);
+        startCheckout(item, depth, { me: draft.me, partner: draft.partner, question: draft.question });
+      }}>{busy ? C.ctaBusy : `${passCovers ? C.ctaPass : won(price)} · ${C.ctaSuffix}`}</button>
+    </div>
+  </main>;
+}

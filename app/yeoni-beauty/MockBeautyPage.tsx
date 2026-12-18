@@ -21,7 +21,6 @@ export const metadata: Metadata = {
   referrer: 'no-referrer',
 };
 
-const portrait = '/images/yeoni-beauty/moonlit-beauty-yeoni-v1-720.webp';
 const amount = new Intl.NumberFormat('ko-KR').format(YEONI_BEAUTY_PRODUCT.priceKRW);
 
 // A fictional chart uses the same calculation and copy as a purchased aura edition.
@@ -55,27 +54,11 @@ export function BeautyIntroduction({ children, preview = false, terms }: {
         <span aria-hidden="true">·</span>
         <Link href="/records/" prefetch={false}>내 보관함</Link>
       </nav>
-      <header className={styles.hero}>
-        <div className={styles.heroArt}>
-          <Image src={portrait} alt="달빛 화장대에서 분홍빛 색조 팔레트와 브러시를 든 인간형 연이" width={720} height={480}
-            priority sizes="(max-width: 600px) 85vw, 420px" />
-          <span className={styles.moon} aria-hidden="true" />
-        </div>
-        <div className={styles.heroCopy}>
-          <p className={styles.tag}>연이 · 가상 뷰티 가이드</p>
-          <h1>{YEONI_BEAUTY_PRODUCT.title}</h1>
-          <p className={styles.subtitle}>당신의 아우라는 무슨 색일까요?</p>
-          <p>같은 얼굴인데 셔츠를 갈아입으면 눈빛까지 달라 보일 때가 있어요. 연이와 사주 오행에서 퍼스널 컬러를 골라 옷과 립에 맞춰 보고, 기운에 어울리는 분위기와 성격의 매력을 보여 주는 법, 명식에서 확인한 신살로 나다운 첫인사를 찾아봐요. 집에서 만드는 천연 립밤·바디 바 레시피도 함께 담았어요.</p>
-          <div className={styles.actions}>
-            <a className={styles.primary} href={terms || preview ? "#beauty-order" : "#story"}>{terms || preview ? "내 아우라 스타일 보기" : "웹툰으로 알아보기"}</a>
-            <a className={styles.secondary} href="#beauty-sample">결과 예시 보기</a>
-          </div>
-          {preview ? <p className={styles.previewNote}>모의 미리보기 · 단건 설정 가격 {amount}원 · 실제 청구 없음</p>
-            : !terms ? <p className={styles.previewNote}>새 주문 준비 중 · 기존 주문은 보관함에서 확인해 주세요.</p> : terms.methods.includes('single_purchase') && <p className={styles.previewNote}>단건 결제 {amount}원</p>}
-        </div>
-      </header>
-
-      <ConsultationStory product="yeoni-beauty" />
+      <ConsultationStory product="yeoni-beauty" startHref={terms || preview ? "#beauty-order" : "#beauty-sample"}
+        action={terms || preview ? "내 아우라 스타일 보기" : "결과 예시 보기"}
+        price={preview ? `모의 미리보기 · 단건 설정 가격 ${amount}원 · 실제 청구 없음`
+          : !terms ? '새 주문 준비 중 · 기존 주문은 보관함에서 확인해 주세요.'
+          : terms.methods.includes('single_purchase') ? `단건 결제 ${amount}원` : undefined} />
 
       <section className={styles.sample} id="beauty-sample" aria-labelledby="sample-heading">
         <div className={styles.sectionLead}>

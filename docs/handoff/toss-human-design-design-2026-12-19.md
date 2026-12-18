@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-19
-next: 1단계 — 워크트리에서 Toss dev(vite 4317)로 휴먼디자인 차트를 띄워 웹 디자인(한지·먹·금박, 타입명+그래프 첫 화면)이 어디까지 이미 적용됐는지 실측
+next: 20261218-24 검토가 끝나면(승인·출시 또는 반려 처리 후) 휴먼디자인 포함 main 으로 Linux 제출용 .ait 를 만들어 앱인토스에 등록·검토 요청
 ---
 
 # 토스 앱 휴먼디자인에 웹 신규 디자인 적용
@@ -59,9 +59,28 @@ next: 1단계 — 워크트리에서 Toss dev(vite 4317)로 휴먼디자인 차�
   - 번들 크기는 한도 안이다.
 
 ## 단계
-- [ ] 1. 실측: Toss dev 서버(vite 4317)에 합성 차트를 띄우고, 360·440px 첫 화면을 캡처해 visual-checker로 판정한다. 무엇이 이미 적용됐고 무엇이 빠졌는지 표로 남긴다.
-- [ ] 2. 구현: HumanDesignChart.tsx의 마크업 순서와 클래스를 웹에 맞춘다. Toss 전역 클래스 중 톤이 어긋나는 것만 HD 범위 안에서 정리한다. Toss 테스트와 웹 HD 테스트를 돌린 뒤 check:fast → 커밋.
-- [ ] 3. 전후 캡처를 visual-checker로 판정한다(360·440px, reduced-motion 포함).
+- [x] 1. 실측: Toss dev 서버(vite 4317)에 합성 차트를 띄우고, 360·440px 첫 화면을 캡처해 visual-checker로 판정한다. 무엇이 이미 적용됐고 무엇이 빠졌는지 표로 남긴다.
+- [x] 2. 구현: HumanDesignChart.tsx의 마크업 순서와 클래스를 웹에 맞춘다. Toss 전역 클래스 중 톤이 어긋나는 것만 HD 범위 안에서 정리한다. Toss 테스트와 웹 HD 테스트를 돌린 뒤 check:fast → 커밋.
+- [x] 3. 전후 캡처를 visual-checker로 판정한다(360·440px, reduced-motion 포함).
 - [ ] 4. Toss 빌드: Linux 워크플로로 번들을 검증한다. 제출·검수 요청·출시는 사용자 승인 뒤에만 한다. 진행 중인 20261218-24 검토와의 순서도 함께 확인한다.
-- [ ] 5. `check:pre-push` → main push → CI 1회 확인. 웹 공유 CSS가 바뀌었으면 웹 운영 배포 여부를 사용자에게 묻는다.
-- [ ] 6. 정리: 이 문서를 done으로 닫는다. 워크트리를 배수한다. dev 서버(자기 PID만)를 종료하고 `.tmp`를 삭제한다.
+- [x] 5. `check:pre-push` → main push → CI 1회 확인. 웹 공유 CSS가 바뀌었으면 웹 운영 배포 여부를 사용자에게 묻는다.
+- [x] 6. 정리: 이 문서를 done으로 닫는다. 워크트리를 배수한다. dev 서버(자기 PID만)를 종료하고 `.tmp`를 삭제한다.
+
+## 결과 (2026-12-19)
+- 커밋 `ac594798ba`(워크트리, 미push): HumanDesignChart.tsx 를 웹 `result>chartBoard>coreHead/resultGraph/core(coreGrid)` 구조로, `.muted`→`lede`, 리포트 링크→`jumpChip`(44px), 중복 안내문 제거. 웹 CSS 모듈에 모바일 전용 `chartBoardNoRails`(빈 레일 행 제거, 웹 미사용) 1규칙.
+- 실측(오프라인 mock dev:offline 4329, 캡처 스크립트는 세션 스크래치): 전 — 타입명 첫 화면 밖(360 top 829), `.muted` #805968, 리포트 링크 24px. 후 — 타입명 h2 41/67·svg 103/577 첫 화면 동시, 가로 넘침 0, 44px 미만 0, 대비 타입명 16.55·라벨 7.23·lede 6.64, 보드 하단 여백 17px.
+- LivingGuide 버튼 자홍 #ad315c 는 웹 `--hd-accent` 와 같은 의도 색이라 바꾸지 않았다.
+- 테스트: 토스 HD 19/19, tsc 0, 웹 `__tests__/ui/human-design-*` 22/22.
+- check:fast: paid-gate-suite 의 `verify:profile-card-action-policy` 1건 실패 — merge-base 에서도 실패(다른 세션 커밋 7e28f9956e 원인). 이 변경과 무관.
+- 범위 밖(보고만): 바디그래프 게이트 원 탭 영역 15px(웹 공용 BodyGraph), 오프라인 셸 바깥 흰 여백.
+- 워크트리 `apps/toss/node_modules` 는 루트 체크아웃으로의 정션이다. 배수 전에 해제.
+- 2026-12-19 사용자 승인 "검증기 고치고 push까지 진행해줘": 검증기는 origin/main(b5fac0ccb2)에서 이미 고쳐져 있어 리베이스만 함. check:fast·check:pre-push 통과 후 main push(798da00ee7, 05ee3dd0a3). 번들 검증은 main PR CI 의 Linux Verify portable Toss bundle 단계. 4단계 중 제출·검수 요청은 미승인이라 하지 않음.
+
+## 제출 대기 (2026-12-19 재개)
+- 사용자 승인 원문(2026-12-19): "응 검토 끝나면 제출해줘" — 앞 질문은 "이번 휴먼디자인 변경을 담은 토스 앱 새 빌드를 20261218-24 검토가 끝난 뒤 앱인토스에 제출할까요?". 제출·검토 요청까지 승인됨. 출시(검토 승인 뒤 공개)는 승인 범위에 명시되지 않았으므로 그때 한 번 묻는다.
+- 막힌 이유: 20261218-24(관상 결제, `docs/handoff/yeoni-mayi-toss-2026-12-18.md`)가 검토 중. 결과는 영업일 3~7일 내 이메일. 그 문서의 status·next 를 먼저 읽고, 그 버전의 출시(또는 반려 처리)가 끝난 뒤에만 새 빌드를 등록한다. 두 빌드를 동시에 검토에 올리지 않는다.
+- 제출 절차
+  1. main CI 성공 확인: 이 변경의 코드 커밋 `05ee3dd0a3` PR CI https://github.com/rei1237/codedestiny/actions/runs/50352379817 (2026-12-19 마지막 확인 때 실행 중). 제출 시점의 main 최신 커밋 CI도 성공이어야 한다.
+  2. 제출용 .ait 는 Linux CI 산출물만 쓴다(PR CI `Verify portable Toss bundle`·`Store Toss preview bundle` 단계, `--require-portable`). Windows 로컬 빌드는 제출하지 않는다. 번들 한도 100,000,000바이트 근처(12-18에 100,150,139로 실패 전력).
+  3. 앱인토스 콘솔 앱 출시 화면(https://apps-in-toss.toss.im/workspace/21957/mini-app/ai-saju-studio/app-build)에 등록 → 기기 테스트(QR은 사용자 필요 시 요청) → 검토 요청 → 접수 확인. 실결제 금지.
+  4. 결과를 이 문서와 yeoni-mayi 문서에 적는다.

@@ -4,6 +4,7 @@ import type {TossTeaPriceSelection} from '@/src/features/fortune-tea-house/lib/t
 import SukuyoCompatibilityAiClient from '@/app/sukuyo-compatibility-ai/SukuyoCompatibilityAiClient';
 import TossAstrologyProfilePicker from './TossAstrologyProfilePicker';
 import TossTeaPrice from './TossTeaPrice';
+import {sukuyoFeature} from './story-product-keys.mjs';
 import TossSukuyoRecovery from './TossSukuyoRecovery';
 
 function Profile({onSelect,id}:{onSelect:(seed:AiPrefillSeed)=>void;id:string}){
@@ -11,7 +12,7 @@ function Profile({onSelect,id}:{onSelect:(seed:AiPrefillSeed)=>void;id:string}){
 }
 function Price({onPrice}:{onPrice:(selection:TossTeaPriceSelection|null)=>void}){
  const next=typeof window==='undefined'?'/sukuyo-compatibility-ai/':(()=>{const url=new URL(window.location.href);url.searchParams.set('restoreSukuyoDraft','1');return url.pathname+url.search;})();
- return <TossTeaPrice featureKey="sukuyo-compatibility-ai" onPrice={onPrice} loginNext={next}/>;
+ return <TossTeaPrice featureKey={sukuyoFeature} onPrice={onPrice} loginNext={next}/>;
 }
 export default function TossSukuyoGate(){
  const auth=useAuthStore(),owner=String(auth.user?.id||auth.user?.userId||auth.user?._id||auth.user?.uid||'');

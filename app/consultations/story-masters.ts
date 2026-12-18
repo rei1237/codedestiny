@@ -4,7 +4,7 @@ const solo=(key:keyof typeof masterProfiles)=>{const p=masterProfiles[key];retur
 export const storyMasters:Record<string,{name:string;role:string;avatar:string;line:string}[]>={
  'love-secret':productMasters.love,'new-year':productMasters.newYear,'life-book':productMasters.lifeBook,
  // 네오 프로필 그림은 가로로 넓은 작전실 장면이라 72px 원에서는 얼굴이 안 보인다. 상반신 아바타를 쓴다.
- neo:solo('neo').map(p=>({...p,avatar:productMasters.newYear[0].avatar})),tea:solo('yeoni'),codex:solo('master'),vedic:productMasters.vedic,
+ neo:solo('neo').map(p=>({...p,avatar:productMasters.newYear[0].avatar})),tea:solo('yeoni'),codex:productMasters.fusion.filter(person=>person.name==='서한비'),vedic:productMasters.vedic,
  astrology:productMasters.fusion.filter(p=>p.name==='윤달'),
  ziwei:productMasters.fusion.filter(p=>p.name==='무성'),
  'sukuyo-compat':productMasters.fusion.filter(p=>p.name==='서한비'),
@@ -16,7 +16,7 @@ export const storyOutcomes:Record<string,[string,string][]>={
  'life-book':[['기질이 인물이 되는 첫 장','윤달은 일간·월지·오행·십성의 근거에서 성격과 재능을 읽습니다. 왜 같은 장면에서 마음이 움직이는지 한 사람의 이야기로 풀어냅니다.'],['대운이 바꾸는 삶의 장면','사랑·일·재물·관계를 지나 큰 흐름을 읽되 결말은 정해 두지 않습니다. 다음 장에서 활용할 강점과 바꿀 선택을 남깁니다.']],
  neo:[['선택한 체계로 판세 읽기','네오는 사주·자미두수·베다점·서양 점성술 가운데 고른 체계의 계산 근거부터 짚습니다. 듣기 좋은 말보다 상황을 바꾸는 조건을 찾습니다.'],['브리핑 뒤에 이어지는 현실 점검','실행할 작전을 세우고 현실의 반응을 돌아봅니다. 처음의 판단을 고집하지 않고, 확인한 상황에 맞춰 수정할 방향을 정리합니다.']],
  tea:[['찻잔을 건네는 이유','연이는 답과 근거를 먼저 건네고, 말하지 못한 마음도 듣습니다. 감정과 실제 상황을 나누어 스스로를 탓하는 대신 이해할 자리를 만듭니다.'],['오늘의 고민에 맞는 상담','사주로 삶의 흐름을, 타로로 지금의 선택을, 궁합으로 두 사람의 관계를 살핍니다. 상담 종류를 먼저 고르고 그 방식에 맞는 이야기를 이어갑니다.']],
- codex:[['사랑의 반복을 읽는 마스터','사주와 자미두수에서 인연의 근거를 각각 짚고, 끌리는 이유와 관계에서 부담이 쌓이는 방식을 읽습니다.'],['개인판과 궁합판의 다른 질문','개인판은 나의 인연 패턴을, 궁합판은 두 사람의 관계 흐름을 읽습니다. 스무 장의 상담을 PDF로 보관하며 필요한 장을 다시 펼칠 수 있습니다.']],
+ codex:[['서한비가 짚는 인연의 습관','사주와 자미두수에서 인연의 근거를 각각 짚고, 끌리는 이유와 관계에서 부담이 쌓이는 방식을 읽습니다.'],['개인판과 궁합판의 다른 질문','개인판은 나의 인연 패턴을, 궁합판은 두 사람의 관계 흐름을 읽습니다. 스무 장의 상담을 PDF로 보관하며 필요한 장을 다시 펼칠 수 있습니다.']],
  ziwei:[['무성은 근거부터 보여 줘요','듣기 좋은 위로보다 근거가 먼저예요. 열두 궁의 자리와 주요 별, 사화(별의 기운이 바뀌는 네 가지 흐름)를 짚어 왜 그렇게 읽었는지부터 보여 드려요.'],['강점과 막히는 곳을 함께','별의 배치를 성격·일·돈·관계의 장면으로 풀어요. 막히는 곳도 단정하지 않고, 살려 쓸 강점과 다시 살펴볼 선택을 함께 알려 드려요.']],
  astrology:[['태어난 하늘과 지금의 하늘','윤달은 타고난 기질(출생 차트)과 요즘의 흐름을 나눠서 봐요. 태양·달·상승궁이 각각 무엇을 말하는지부터 쉬운 말로 설명해요.'],['별의 관계를 일상의 장면으로','어려운 용어를 늘어놓지 않아요. 별들의 관계가 감정·표현·관계·일에서 어떻게 드러나는지 생활 속 장면으로 풀어 드려요.']],
  vedic:[['윤달이 읽는 별의 계절','태어날 때 동쪽에 떠오르던 별자리(라그나)와 달의 자리로 기질을 읽고, 다샤로 인생의 큰 시기 흐름을 살펴요. 서양 점성술과는 다른 방식으로 계산해요.'],['편한 방식과 지금 필요한 선택','내가 편하게 느끼는 방식과 지금 시기가 요구하는 선택은 다를 수 있어요. 그 차이를 짚고, 일상에서 무엇을 살펴보면 좋을지 찾아 드려요.']],

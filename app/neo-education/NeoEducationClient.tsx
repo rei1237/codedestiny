@@ -1,11 +1,13 @@
 'use client';
+import { focusStoryStart } from "@/app/consultations/story-start";
+import { focusOrderSection } from "@/app/components/purchase-flow/ExistingOrder";
 import { SAME_DAY_NOTICE } from '@/lib/consultation-delivery.mjs';
 import { useEffect, useState } from 'react';
 import { authFetch } from '@/app/_lib/auth-client';
 import { getAuthState, refreshAuth, useAuthStore } from '@/app/_lib/auth-store';
 import { createNeoEducationIntakeDefaults, getNeoEducationQuestions, NEO_EDUCATION_SCHOOL_STAGES, NEO_EDUCATION_BIRTH_TIME_OPTIONS } from '@/lib/neo-education/intake.mjs';
 import { NEO_EDUCATION_SAMPLE_REPORT, NEO_EDUCATION_SAMPLE_NOTICE } from '@/lib/neo-education/sample.mjs';
-import { canStartNeoEducationPurchase } from '@/lib/neo-education/product.mjs';
+import { canStartNeoEducationPurchase, NEO_EDUCATION_PRODUCT, NEO_EDUCATION_SETTINGS } from '@/lib/neo-education/product.mjs';
 import { NEO_EDUCATION_CONSENT_NOTICE } from '@/lib/neo-education/consent.mjs';
 import type { NeoEducationPaymentMethod, NeoEducationQuote } from './checkout';
 import NeoReportBook from './NeoReportBook';
@@ -49,7 +51,8 @@ export default function NeoEducationClient() {
   const [method, setMethod] = useState<NeoEducationPaymentMethod>('single_purchase');
   const [consentFor, setConsentFor] = useState(''), [consent, setConsent] = useState<ConsentForm>(emptyConsent);
   const saleEnabled = canStartNeoEducationPurchase();
-  const cardOnly = profiles.find(profile => profile.profileId === input.profileId)?.cardOnly === true;
+  const selectedProfile = profiles.find(profile => profile.profileId === input.profileId);
+  const cardOnly = selectedProfile?.cardOnly === true;
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
     const id = query.get('orderId') || '';
@@ -182,11 +185,11 @@ export default function NeoEducationClient() {
   const questions = getNeoEducationQuestions(input.schoolStage) as { instruction: string; groups: Record<Group, readonly Question[]> };
   const groups: Group[] = step === 1 ? ['childExpressions', 'parentObservations'] : ['parentConcerns'];
   return <>
-    <section className={styles.section} id="intake" aria-labelledby="intake-title"><p className={styles.eyebrow}>A LITTLE ABOUT YOUR CHILD</p><h2 id="intake-title">아이를 이해하는 첫 페이지</h2><p>약 1~2분의 선택형 질문입니다. 모르는 내용은 건너뛰세요. 입력하지 않은 내용을 아이의 사실로 추정하지 않습니다.</p>
+    {!initialId && <section className={styles.section} id="intake" ref={focusStoryStart} aria-labelledby="intake-title"><p className={styles.eyebrow}>A LITTLE ABOUT YOUR CHILD</p><h2 id="intake-title">아이를 이해하는 첫 페이지</h2><p>약 1~2분의 선택형 질문입니다. 모르는 내용은 건너뛰세요. 입력하지 않은 내용을 아이의 사실로 추정하지 않습니다.</p>
       <ol className={styles.steps}>{['자녀 프로필', '관심사와 배움', '부모의 질문'].map((label, index) => <li key={label} aria-current={step === index ? 'step' : undefined}><span>{index + 1}</span>{label}</li>)}</ol>
       <div className={styles.intakePanel}>
         {step === 0 ? <><h3>누구의 성장 기록을 펼칠까요?</h3><p>실명 대신 별명으로 구분합니다. 성인 구매자와 자녀의 개인정보 처리 근거는 각각 확인합니다.</p>
-          {!auth.isAuthenticated ? <a className={styles.secondary} href={initialId ? '/login/?next=' + encodeURIComponent('/neo-education/?orderId=' + initialId + (returnPaymentId ? '&paymentId=' + returnPaymentId : '') + '#my-report') : '/login/?next=%2Fneo-education%2F'}>로그인하고 프로필 확인</a> : <button className={styles.secondary} disabled={busy} onClick={() => void loadProfiles()}>내 자녀 프로필 확인</button>}
+          {!auth.isAuthenticated ? <a className={styles.secondary} href="/login/?next=%2Fneo-education%2F%23intake">로그인하고 프로필 확인</a> : <button className={styles.secondary} disabled={busy} onClick={() => void loadProfiles()}>내 자녀 프로필 확인</button>}
           <div className={styles.choices}>{profiles.map(profile => <label key={profile.profileId}><input type="radio" name="child" value={profile.profileId} disabled={!profile.personalizationAllowed} checked={input.profileId === profile.profileId} onChange={() => { setInput({ ...input, profileId: profile.profileId, consentReceiptId: profile.consentReceiptId || '' }); if (profile.cardOnly) setMethod('single_purchase'); }} /><span>{profile.nickname}<small>{profileStatus[profile.status || ''] || '동의 필요'}</small></span></label>)}</div>
           {profiles.some(profile => !profile.personalizationAllowed) && <div className={styles.actions}>{profiles.filter(profile => !profile.personalizationAllowed).map(profile => <button key={profile.profileId} className={styles.secondary} disabled={busy} onClick={() => { setConsentFor(profile.profileId); setConsent({ ...emptyConsent, nickname: profile.nickname.slice(0, 16) }); }}>{profile.nickname} {profile.status === 'awaiting-subject' ? '동의 메일 다시 보내기' : '동의하고 선택하기'}</button>)}</div>}
           {consentFor && <fieldset className={styles.question}><legend>{NEO_EDUCATION_CONSENT_NOTICE.title}</legend>
@@ -204,12 +207,16 @@ export default function NeoEducationClient() {
           <label className={styles.selectLabel}>출생 시간의 확실성<select value={input.birthTimeCertainty} onChange={event => setInput({ ...input, birthTimeCertainty: event.target.value })}>{(NEO_EDUCATION_BIRTH_TIME_OPTIONS as Option[]).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label><p className={styles.small}>시간을 모르거나 대략 알면 확인되지 않은 시주와 시기 판단은 제외합니다.</p>
         </> : <><h3>{step === 1 ? '아이가 즐거워한 순간을 떠올려 보세요' : '어떤 이야기를 함께 살펴볼까요?'}</h3><p>{questions.instruction || '아직 모른다면 건너뛰어도 괜찮습니다.'}</p>{groups.map(group => <div key={group}><p className={styles.groupLabel}>{group === 'childExpressions' ? '아이가 직접 말한 내용' : group === 'parentObservations' ? '부모가 관찰한 내용' : '부모의 질문 · 아이의 희망과 구분해요'}</p>{questions.groups[group].map(question => <fieldset className={styles.question} key={question.id}><legend>{question.label}</legend><div className={styles.choices}>{question.options.map(option => <label key={option.value}><input type="radio" name={`${group}-${question.id}`} checked={input[group][question.id] === option.value} onChange={() => setInput({ ...input, [group]: { ...input[group], [question.id]: option.value } })} /><span>{option.label}</span></label>)}</div></fieldset>)}</div>)}</>}
         <div className={styles.actions}>{step > 0 && <button className={styles.secondary} onClick={() => setStep(step - 1)}>이전</button>}{step < 2 ? <button className={styles.primary} onClick={() => setStep(step + 1)}>다음</button> : <button className={styles.primary} disabled={busy} onClick={() => void prepare()}>입력·동의 상태 확인하기</button>}<a href="#sample">입력 없이 일반 예시 보기</a></div>
-        <p role="status">{busy ? '확인하고 있어요.' : intakeMessage}</p>{step === 2 && <><p>{SAME_DAY_NOTICE}</p><label className={styles.selectLabel}>결제 방식<select value={method} onChange={event => setMethod(event.target.value as NeoEducationPaymentMethod)}><option value="single_purchase">{cardOnly ? '카드 단건 결제' : '단건 결제'}</option>{!cardOnly && <><option value="membership_pass">이용권</option><option value="moonlight_stone">월정석</option></>}</select></label><p className={styles.small}>{cardOnly ? '만 14세 미만 자녀는 법정대리인 명의 카드 결제로 법정대리인 동의를 확인해요(개인정보 보호법 시행령 제17조의2).' : '이용권·월정석 적용 여부와 차감량은 기존 서버 정책으로 확인합니다.'}{!saleEnabled && ' 새 개인화 상담은 판매 준비 중입니다.'}</p><button className={styles.primary} disabled={!saleEnabled || busy || !input.profileId || !input.schoolStage} onClick={() => void checkout()}>{saleEnabled ? '주문 조건 확인하고 결제하기' : '신규 판매 준비 중'}</button></>}
+        <p role="status">{busy ? '확인하고 있어요.' : intakeMessage}</p>{step === 2 && <>
+          <h3>{NEO_EDUCATION_PRODUCT.title}</h3>
+          <p>{selectedProfile?.nickname || selectedProfile?.label || "선택한 자녀"}의 기질과 배움의 환경, 진로를 탐색할 활동을 네오가 짚어 드려요.</p>
+          {saleEnabled && <p>단건 결제 기준 <strong>{NEO_EDUCATION_SETTINGS.priceKRW.toLocaleString("ko-KR")}원</strong></p>}
+          <p>{SAME_DAY_NOTICE}</p><label className={styles.selectLabel}>결제 방식<select value={method} onChange={event => setMethod(event.target.value as NeoEducationPaymentMethod)}><option value="single_purchase">{cardOnly ? '카드 단건 결제' : '단건 결제'}</option>{!cardOnly && <><option value="membership_pass">이용권</option><option value="moonlight_stone">월정석</option></>}</select></label><p className={styles.small}>{cardOnly ? '만 14세 미만 자녀는 법정대리인 명의 카드 결제로 법정대리인 동의를 확인해요(개인정보 보호법 시행령 제17조의2).' : '이용권·월정석 적용 여부와 차감량은 기존 서버 정책으로 확인합니다.'}{!saleEnabled && ' 새 개인화 상담은 판매 준비 중입니다.'}</p><button className={styles.primary} disabled={!saleEnabled || busy || !input.profileId || !input.schoolStage} onClick={() => void checkout()}>{saleEnabled ? '주문 조건 확인하고 결제하기' : '신규 판매 준비 중'}</button></>}
         {input.consentReceiptId && <div className={styles.actions}>{withdrawConfirm ? <><p>동의를 철회하면 개인화 처리와 결과 접근이 중단됩니다. 필요한 거래 기록과 환급 처리는 별도로 확인합니다.</p><button disabled={busy} onClick={() => void revoke()}>동의 철회하기</button><button onClick={() => setWithdrawConfirm(false)}>돌아가기</button></> : <button onClick={() => setWithdrawConfirm(true)}>이 자녀의 동의·권리 관리</button>}</div>}
       </div>
-    </section>
-    <section className={styles.section} id="my-report" aria-labelledby="owned-title"><p className={styles.eyebrow}>YOUR SAVED PAGES</p><h2 id="owned-title">우리 가족의 성장 기록</h2><p>화면을 닫아도 확인된 주문의 생성은 서버에서 이어집니다. 이미 저장된 결과는 다시 생성하지 않습니다.</p>
-      {!auth.isAuthenticated ? <a className={styles.secondary} href="/login/?next=%2Fneo-education%2F">로그인하고 결과 보기</a> : <div className={styles.actions}><button className={styles.primary} disabled={busy} onClick={() => void orderAction(initialId ? 'status' : 'latest', initialId || undefined)}>내 성장 기록 열기</button><button className={styles.secondary} disabled={busy} onClick={() => void orderAction('list')}>자녀별 기록 보기</button><a href="/records/">통합 보관함</a><a href="/points/history/">구매 내역</a></div>}
+    </section>}
+    <section className={styles.section} id="my-report" ref={initialId ? focusOrderSection : undefined} aria-labelledby="owned-title"><p className={styles.eyebrow}>YOUR SAVED PAGES</p><h2 id="owned-title">우리 가족의 성장 기록</h2><p>화면을 닫아도 확인된 주문의 생성은 서버에서 이어집니다. 이미 저장된 결과는 다시 생성하지 않습니다.</p>
+      {!auth.isAuthenticated ? <a className={styles.secondary} href={initialId ? '/login/?next=' + encodeURIComponent('/neo-education/?orderId=' + initialId + (returnPaymentId ? '&paymentId=' + returnPaymentId : '') + '#my-report') : '/login/?next=%2Fneo-education%2F%23my-report'}>로그인하고 결과 보기</a> : <div className={styles.actions}><button className={styles.primary} disabled={busy} onClick={() => void orderAction(initialId ? 'status' : 'latest', initialId || undefined)}>내 성장 기록 열기</button><button className={styles.secondary} disabled={busy} onClick={() => void orderAction('list')}>자녀별 기록 보기</button><a href="/records/">통합 보관함</a><a href="/points/history/">구매 내역</a></div>}
       {orders.length > 0 && <ul className={styles.orderList}>{orders.map(item => <li key={item.orderId}><button disabled={busy} onClick={() => void orderAction('status', item.orderId)}>{item.nickname || '아이'} · {item.createdAt ? new Date(item.createdAt).toLocaleDateString('ko-KR') : '생성일 확인 중'}<span>{statusLabels[item.state] || '상태 확인하기'}</span></button></li>)}</ul>}
       <p role="status">{message || (busy ? '주문을 확인하고 있어요.' : '')}</p>
       {order && <><div className={styles.orderStatus} role="status"><p>{order.nickname || '아이'}의 성장 기록</p>{order.deliveryDueAt && <p>완성본 제공 기한 · {new Date(order.deliveryDueAt).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' })} 자정 전 (한국시간)</p>}<h3>{statusLabels[order.stage] || statusLabels[order.state] || '주문 상태를 확인하고 있어요'}</h3>{pending.includes(order.state) && <img src="/images/neo-education/generating-480.webp" width="480" height="600" alt="별빛 지도를 정리하는 네오" loading="lazy" />}</div>
