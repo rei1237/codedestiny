@@ -37,11 +37,18 @@ export function renderPublicReviewState(state) {
     const body = item.body || item.quickTags.join(' · ') || '별점으로 마음을 남겨주셨어요.';
     const excerpt = Array.from(body).slice(0, 160).join('');
     const date = /^\d{4}-\d{2}-\d{2}/.test(item.displayedAt) ? item.displayedAt.slice(0, 10).replaceAll('-', '.') : '';
-    return '<li class="cd-public-reviews__letter" data-review-id="' + escape(item.id) + '"><header class="cd-review-feature">' + (item.productImage ? '<img src="' + escape(item.productImage) + '" width="90" height="60" alt="" loading="lazy" decoding="async">' : '') + '<h3>' + escape(item.productName || '상담 후기') + '</h3></header><div class="cd-public-reviews__rating">' + stars(item.rating) + '<time>' + date + '</time></div>' + (item.title ? '<p class="cd-public-reviews__title">' + escape(item.title) + '</p>' : '') + '<p class="cd-public-reviews__body">' + escape(excerpt) + (body.length > excerpt.length ? '…' : '') + '</p>' + (body.length > excerpt.length ? '<details><summary>후기 전문 읽기</summary><p class="cd-public-reviews__body">' + escape(body) + '</p></details>' : '') + '<div class="cd-public-reviews__byline"><strong>' + escape(item.authorName) + '</strong>' + (item.dayPillar ? '<span class="cd-public-reviews__pillar">' + escape(item.dayPillar) + '</span>' : '') + '</div><div class="cd-public-reviews__badges">' + (item.verified ? '<span>구매 인증</span>' : '') + (item.rewarded ? '<span>' + escape(reviewCardRewardLabel('ko')) + '</span>' : '') + '</div>' + (item.productHref ? '<a class="cd-review-destination" href="' + escape(item.productHref) + '" aria-label="' + escape(item.productName) + ' 상담 살펴보기">이 상담 살펴보기 <span aria-hidden="true">→</span></a>' : '') + '</li>';
+    const image = (item.productImage ? '<img src="' + escape(item.productImage) + '" width="90" height="60" alt="" loading="lazy" decoding="async">' : '');
+    const name = escape(item.productName || '상담 후기');
+    // 웹 홈에서는 사진과 상담 이름을 한 링크로 묶는다. 목적지는 공개 후기 정본에서 검증한 내부 경로만 쓴다.
+    const linked = state.linkFeature && item.productHref;
+    const feature = linked
+      ? '<h3><a class="cd-review-destination" href="' + escape(item.productHref) + '">' + image + '<span>' + name + '<small>이 상담 살펴보기 <span aria-hidden="true">→</span></small></span></a></h3>'
+      : image + '<h3>' + name + '</h3>';
+    return '<li class="cd-public-reviews__letter" data-review-id="' + escape(item.id) + '"><header class="cd-review-feature">' + feature + '</header><div class="cd-public-reviews__rating">' + stars(item.rating) + '<time>' + date + '</time></div>' + (item.title ? '<p class="cd-public-reviews__title">' + escape(item.title) + '</p>' : '') + '<p class="cd-public-reviews__body">' + escape(excerpt) + (body.length > excerpt.length ? '…' : '') + '</p>' + (body.length > excerpt.length ? '<details><summary>후기 전문 읽기</summary><p class="cd-public-reviews__body">' + escape(body) + '</p></details>' : '') + '<div class="cd-public-reviews__byline"><strong>' + escape(item.authorName) + '</strong>' + (item.dayPillar ? '<span class="cd-public-reviews__pillar">' + escape(item.dayPillar) + '</span>' : '') + '</div><div class="cd-public-reviews__badges">' + (item.verified ? '<span>구매 인증</span>' : '') + (item.rewarded ? '<span>' + escape(reviewCardRewardLabel('ko')) + '</span>' : '') + '</div>' + (!linked && item.productHref ? '<a class="cd-review-destination" href="' + escape(item.productHref) + '" aria-label="' + escape(item.productName) + ' 상담 살펴보기">이 상담 살펴보기 <span aria-hidden="true">→</span></a>' : '') + '</li>';
   }).join('') + '</ol>';
 }
 // 탭 복귀 때 승인 상태를 다시 읽되, 화면에서 먼 후기는 가까워질 때까지 미룬다.
-export function mountPublicReviews(host, { service, apiBase = '' }) {
+export function mountPublicReviews(host, { service, apiBase = '', linkFeature = false }) {
   const content = host.querySelector('[data-review-content]');
   if (!content) return () => {};
   let active, disposed = false, renderedMarkup = '';
@@ -68,7 +75,7 @@ export function mountPublicReviews(host, { service, apiBase = '' }) {
     content.setAttribute('aria-busy', 'true');
     try {
       const data = await loadPublicReviews({ service, apiBase, signal: controller.signal });
-      if (!disposed && !controller.signal.aborted) update(renderPublicReviewState({ status: 'ready', ...data }));
+      if (!disposed && !controller.signal.aborted) update(renderPublicReviewState({ status: 'ready', ...data, linkFeature }));
     } catch {
       if (!disposed && !controller.signal.aborted) update(renderPublicReviewState({ status: 'error' }));
     } finally {

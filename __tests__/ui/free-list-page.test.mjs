@@ -39,7 +39,7 @@ test('/ggulggul/ banner keeps its areas and adds one Korean-only full list link 
     assert.ok(links[0].closest('.cdh-promo__foot'));
   }
   // 기존 영역(대표 카드 6·전체 목록 23·CTA)은 그대로다.
-  assert.equal(banner.querySelectorAll('#cdQuickServices > a').length, 6);
+  assert.equal(banner.querySelectorAll('#cdQuickServices > a').length, 7);
   assert.equal(banner.querySelectorAll('#cdhFreePromoAll [data-cd-free-promo-item]').length, 23);
   assert.ok(banner.querySelector('.cdh-promo__cta'));
   const shell = new JSDOM(read('index.html')).window.document;

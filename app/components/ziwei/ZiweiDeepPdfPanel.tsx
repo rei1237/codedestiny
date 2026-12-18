@@ -530,7 +530,7 @@ export default function ZiweiDeepPdfPanel({ birth, disabled = false, birthTimeGu
             />
 
             {birth.birthTimeUnknown && !pendingGenerationRef.current
-              ? (birthTimeGuideShown ? <p className="text-sm leading-7 text-amber-100/90">태어난 시간을 확인하면 이 보고서를 받을 수 있어요.</p> : <ZiweiBirthTimeRequired />)
+              ? (birthTimeGuideShown ? <p className="text-sm leading-7 text-amber-100/90">{copy.birthTimeHint}</p> : <ZiweiBirthTimeRequired />)
               : locale === "ko" ? <ZiweiBirthTimeStatement /> : null}
 
             {/* 생시 미상의 새 주문은 구매 단계를 보이지 않는다. 이미 시작한 생성의 복귀와 지난 보고서 열람은 그대로다. */}

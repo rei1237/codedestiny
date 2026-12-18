@@ -346,25 +346,72 @@
 /* 카드 뽑기 촉감: 들림 → 달빛 후광 → 포일 한 번 지나감. 누르면 바로 이동(지연 없음). */
 /* 기존 미세 호버(-2px, 위 hover 미디어 블록)보다 뒤·더 구체적으로 두어 카드가 제대로 들린다. */
 
-/* 2026-12-12 「달빛 예화」 톤 통일(웹 홈만, 앱 빌드는 그대로): 크림 바탕·꽃 장식을 걷고 한 장의 달밤으로 잇는다.
-   홈이 읽는 --cd-* 토큰을 이 범위에서만 밤 값으로 바꿔 연화당·TOP5·위젯·푸터가 함께 따라온다. */
+/* 웹 홈에서만 연화당부터 푸터까지 같은 밤하늘과 달빛을 사용한다. */
 .webNight {
-  --cd-bg: #0a0818;
-  --cd-text: #f4eeff;
-  --cd-text-muted: #d6cde3;
-  --cd-surface: #16122a;
-  --cd-border: color-mix(in srgb, var(--cd-yehwa-line) 38%, transparent);
-  --hm-gold-ink: var(--cd-yehwa-champagne);
-  --hm-gold-line: color-mix(in srgb, var(--cd-yehwa-line) 45%, transparent);
-  background: #0a0818;
-  color: #f4eeff;
+  --hm-night: #061944;
+  --hm-sky: #102e60;
+  --hm-ivory: #fff8e8;
+  --hm-mist: #cdddf7;
+  --hm-gold-ink: #ffedcc;
+  --hm-gold-line: rgb(255 237 204 / .32);
+  --hm-moon-gold: var(--hm-gold-ink);
+  --hm-moon-line: var(--hm-gold-line);
+  --hm-reading-width: min(100%, 44rem);
+  --cd-bg: var(--hm-night);
+  --cd-text: var(--hm-ivory);
+  --cd-text-muted: var(--hm-mist);
+  --cd-surface: var(--hm-sky);
+  --cd-border: var(--hm-gold-line);
+  --cd-focus-ring: var(--hm-gold-ink);
+  background: var(--hm-night);
+  color: var(--hm-ivory);
   overflow-x: clip;
 }
 .webNight::before { display: none; }
-/* 헤더: 밤 자주 유리 + 아래 금박 헤어라인(전체 폭). */
-.webNight .brandRow { position: relative; z-index: 3; }
-.webNight .brandRow::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw); background: color-mix(in srgb, #2a0f24 70%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid color-mix(in srgb, #e9c98b 55%, transparent); }
-.webNight .wordmark { color: #f6e3b4; }
+.webNight .brandRow {
+  --cd-text: #fff8e8;
+  --cd-surface: #0b2658;
+  --cd-border: #e6d3ba;
+  --cd-cta-hairline: #d8c193;
+  --cd-cta-primary-bg: #ffedcc;
+  --cd-cta-primary-ink: #12295b;
+  position: relative;
+  z-index: 3;
+  padding-block: 8px;
+  color: var(--cd-text);
+}
+.webNight .brandRow::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(50% - 50vw);
+  background: #061944;
+  border-bottom: 1px solid #cfb98855;
+}
+.webNight .brandMark { width: 36px; height: 36px; }
+.webNight .wordmark { color: var(--hm-gold-ink); }
+.webNight .backToCards { margin-top: 24px; }
+.webNight .backToCards a, .webNight .entryTrust a { color: var(--hm-gold-ink); }
+.webNight .entryTrust { color: var(--hm-mist); margin-bottom: 8px; }
+.webNight :global(.cd-pop5), .webNight .widgetEntry {
+  width: var(--hm-reading-width);
+  max-width: none;
+  margin: 0 auto;
+  border: 1px solid var(--hm-gold-line);
+  border-radius: 20px;
+  background: var(--hm-sky);
+}
+.webNight :global(.cd-pop5) {
+  --pop5-paper: var(--hm-night);
+  --cd-accent-soft: #29518b;
+  --cd-yehwa-line: #d9c397;
+  --cd-yehwa-line-deep: var(--hm-gold-ink);
+  padding: 22px clamp(12px, 4vw, 28px) 16px;
+}
+.webNight :global(.cd-pop5)::before { display: none; }
+.webNight :global(.cd-pop5__title), .webNight .widgetEntry strong { color: var(--hm-gold-ink); }
+.webNight .widgetEntry { padding: 14px clamp(14px, 4vw, 28px); font-size: 1rem; }
+.webNight .widgetEntry:hover { border-color: var(--hm-gold-ink); }
 
 /* 2026-12-15 웹 푸터(앱 제외): 랜딩의 밤 종이 띠와 같은 고정 밤 팔레트(라이트 테마에서도 같다). 위 금빛 이중 헤어라인,
    브랜드 → 세 묶음(두 칸 세로 목록) → 사업자 정보 표 → 고지. 앱은 같은 마크업을 예전처럼 한 줄씩 흘린다. */
@@ -372,12 +419,12 @@
 .business div { display: inline-flex; gap: .35em; }
 .business :is(dt, dd) { margin: 0; }
 .webFooter {
-  --wf-ink: #f6efff;
-  --wf-body: #e4dbee;
-  --wf-muted: #bdb2cf;
-  --wf-gold: #e2c387;
-  --wf-rose: #f2b8c6;
-  --wf-line: rgb(226 195 135 / .3);
+  --wf-ink: var(--hm-ivory);
+  --wf-body: #e5edff;
+  --wf-muted: var(--hm-mist);
+  --wf-gold: var(--hm-gold-ink);
+  --wf-rose: var(--hm-mist);
+  --wf-line: var(--hm-gold-line);
   position: relative;
   isolation: isolate;
   justify-items: stretch;
@@ -389,7 +436,7 @@
   font-size: .875rem;
   text-align: left;
 }
-.webFooter::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw); border-top: 1px solid var(--wf-line); box-shadow: inset 0 4px 0 -3px var(--wf-line); background: #0c0a1b; }
+.webFooter::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw); border-top: 1px solid var(--wf-line); background: var(--hm-night); }
 .footBrand { display: grid; gap: 4px; padding-block: 32px 22px; border-bottom: 1px solid var(--wf-line); }
 .footName { display: flex; align-items: center; gap: 12px; font: 400 1.5rem/1.3 var(--font-display); color: var(--wf-ink); }
 .footSeals { display: inline-flex; gap: 4px; }
@@ -409,7 +456,7 @@
 .webFooter .entryNote { grid-column: 1 / -1; margin: 6px 0 0; }
 .webFooter .footerGroups .entryNote a { color: var(--wf-gold); text-decoration: underline; text-decoration-color: var(--wf-line); text-underline-offset: .3em; }
 .webFooter .businessTitle { margin: 22px 0 4px; font: 400 1.0625rem/1.4 var(--font-display); color: var(--wf-gold); }
-.webFooter .business { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 0 32px; max-width: none; font-size: .875rem; }
+.webFooter .business { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0 32px; max-width: none; font-size: .875rem; }
 .webFooter .business div { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 12px; align-items: baseline; padding-block: 8px; border-bottom: 1px solid rgb(226 195 135 / .14); }
 .webFooter .business dt { color: var(--wf-muted); font-size: .8125rem; }
 .webFooter .business dd { color: var(--wf-body); }
@@ -423,7 +470,6 @@
 }
 .webFooter .business div:last-child { grid-column: 1 / -1; }
 @media (max-width: 699px) {
-  .webFooter .footerGroups :is(a, button) { min-height: 40px; }
   .webFooter .entryNote { grid-column: auto; margin: 0; align-self: center; }
   .webFooter .policyGroup .footerQuiet { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 10px; }
   .webFooter .business div { padding-block: 3px; border-bottom: 0; }
@@ -431,5 +477,22 @@
 @media (min-width: 700px) {
   .footBrand { grid-template-columns: auto 1fr; align-items: baseline; column-gap: 20px; }
   .footBrand .byline { grid-column: 1 / -1; }
-  .webFooter .footerGroups :is(a, button) { min-height: 40px; }
+}
+.webNight .webFooter a.bugReport {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  min-height: 44px;
+  padding-inline: 16px;
+  border-radius: 12px;
+  background: var(--hm-gold-ink);
+  color: var(--hm-night);
+  font-weight: 700;
+  text-decoration: none;
+}
+.webNight .webFooter a.bugReport:hover {
+  background: var(--hm-ivory);
+  color: var(--hm-night);
+  text-decoration: underline;
 }

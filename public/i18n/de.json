@@ -22931,16 +22931,16 @@
   },
   "freePromo": {
     "badge": "3 Monate · Kostenlose Basisdeutungen",
-    "title": "Yeonis Garten kostenloser Deutungen",
+    "title": "Yeonis Mondgarten",
     "until": "Bis {date} · Danach kostenpflichtig geplant",
     "note": "Ausgenommen sind Angebote mit Preisangabe, etwa KI-Beratungen und KI-Deutungen, die Light-Saju- und Zehnjahreszyklus-Deutungen, der Saju-Schutzgeist und die KI-Saju-Partneranalyse.",
-    "cta": "Kostenloses Basis-Manseryeok starten",
+    "cta": "Mein Saju ansehen",
     "share": "Freunden Bescheid sagen, solange es kostenlos ist",
     "shareText": "Kostenlose Basisdeutungen für Manseryeok, Ziwei und Astrologie bis {date}.",
     "copied": "Link kopiert. Füge ihn ein, um ihn an Freunde zu schicken.",
     "copyFailed": "Der Link konnte nicht kopiert werden. Bitte kopiere ihn aus der Adressleiste.",
     "tileBadge": "3 Monate gratis",
-    "bubble": "Entdecken Sie kostenlose Deutungen aus Manseryeok, Tarot und Welttraditionen.",
+    "bubble": "Entdecke Saju, Astrologie und Tarot.",
     "groupFun": "Saju zum Spaß",
     "groupClassic": "Klassisches Saju",
     "groupMore": "Weitere Deutungen",
@@ -22954,7 +22954,7 @@
       "skillTree": "Lebens-Skilltree",
       "bias": "Bias-Schicksal",
       "animal": "Tierdeutung der 12 Phasen",
-      "natal": "Geburtsbild & 12 Shinsal",
+      "natal": "Saju",
       "seasonRhythm": "Jahreszeiten-Rhythmus",
       "compat": "Saju-Partnerschaft",
       "manse": "Manseryeok",
@@ -22969,7 +22969,7 @@
       "promptHub": "Prompt-Generator",
       "brain": "My brain map"
     },
-    "all": "Alle kostenlosen Deutungen",
+    "all": "Alle Deutungen",
     "start": "Jetzt starten",
     "desc": {
       "natal": "Wesen in den vier Säulen",
@@ -23002,7 +23002,8 @@
       "ziwei": "Mein Ziwei-Chart ansehen",
       "sukuyo": "Mein Geburtshaus ansehen",
       "vedic": "Meine Himmelskarte ansehen",
-      "astro": "Mein Geburtshoroskop ansehen"
+      "astro": "Mein Geburtshoroskop ansehen",
+      "manse": "Kalender öffnen"
     },
     "freeBadge": "Free",
     "minutes": "About {n} min"

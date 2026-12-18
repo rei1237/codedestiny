@@ -13,13 +13,12 @@ import MoonCardDraw, { type MoonDrawCard } from "./MoonCardDraw";
 import styles from "./home-landing.module.css";
 import MoonOrnament from "./MoonOrnament";
 
-// 공용 홈 `/` 웹 랜딩(2026-12-10 사용자 승인 v5). 정적 서버 컴포넌트 — 후기 두 묶음만 하이드레이션 뒤 불러온다.
+// 공용 웹 홈. 상담 카드와 후기 이외의 안내는 서버에서 렌더링한다.
 // 상품으로 나가는 세 구역(두 세계·리포트·무료)은 data-cd-cross-sell="/" 로 cross_sell_click 을 남긴다(js/core/analytics.js 위임).
 // 사실은 모두 정본 데이터에서 읽는다. 여기서 숫자·후기·표를 지어내지 않는다.
 //  - 명리학자 기록: lib/marketing/trust-record.mjs (시점만 말한다. '적중'·보장 표현 금지)
 //  - 경력·고지: lib/brand/founder.ts · 네오 1:1 후기: lib/brand/customer-reviews.mjs(동의·노출 확인분만)
 //  - 리포트 목차·예시 문장: lib/marketing/result-samples.json · 영냥이 체계·등급: worker/yeongnyangi/payments/catalog, app/yeongnyangi/_lib/concern-pages
-// 2026-12-10 v2(사용자 피드백 "가독성·별점·고급스러운 랜딩"): 밤/펄 전폭 띠, 글자는 단색 면 위에만, 리포트는 책의 차례처럼.
 
 type Sample = {
   id: string; title: string; href: string; receives: string; kind?: string; excerpts?: string[];
@@ -27,8 +26,7 @@ type Sample = {
 };
 const sample = (id: string) => (RESULT_SAMPLES as unknown as Sample[]).find((item) => item.id === id)!;
 
-// 첫 화면 윗줄: 정본 문장의 앞부분("…미리 짚은 명리학자")만 쓴다.
-const RECORD_LEAD = trustRecordCopy.full.split(" 박병하")[0];
+const RECORD_LEAD = trustRecordCopy.full;
 
 // 꽃정원은 정적 셸이다. 해시 선택은 기존 카탈로그에 맡기고, 앱 전용 진입은 바꾸지 않는다.
 const CONCERN_LINKS = [
@@ -39,50 +37,6 @@ const CONCERN_LINKS = [
   ["타로", "/tarot/", "M5 2h14v20H5zM12 7l1.5 3.5L17 12l-3.5 1.5L12 17l-1.5-3.5L7 12l3.5-1.5Z"],
   ["전체 보기", "/ggulggul/#services", "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"],
 ] as const;
-
-// 첫 화면 장식(선화): 새벽 쪽 꽃가지·연꽃, 밤 쪽 초승달·금빛 별. 글자 아래(z -1)에만 깐다.
-function Blossom({ x, y, r = 7, rot = 0 }: { x: number; y: number; r?: number; rot?: number }) {
-  return <g transform={`translate(${x} ${y}) rotate(${rot})`}>
-    {[0, 72, 144, 216, 288].map((angle) => <ellipse key={angle} cx="0" cy={-r} rx={r * 0.62} ry={r} transform={`rotate(${angle})`} />)}
-    <circle r={r * 0.34} fill="#d9b26a" stroke="none" />
-  </g>;
-}
-function Spark({ x, y, s, o = 1 }: { x: number; y: number; s: number; o?: number }) {
-  const k = s * 0.26;
-  return <path opacity={o} d={`M${x} ${y - s}L${x + k} ${y - k}L${x + s} ${y}L${x + k} ${y + k}L${x} ${y + s}L${x - k} ${y + k}L${x - s} ${y}L${x - k} ${y - k}Z`} />;
-}
-function HeroDecor() {
-  return <span className={styles.heroDecor} aria-hidden="true">
-    <svg className={styles.decoBranch} viewBox="0 0 320 170" focusable="false">
-      <g fill="none" stroke="#b97894" strokeLinecap="round">
-        <path d="M0 26c46 6 88 2 128 22s70 52 112 58c26 4 50-2 72-12" strokeWidth="2" />
-        <path d="M84 33c10-16 26-23 44-25M150 60c-4-18 2-28 16-36M214 96c8 14 22 22 40 24" strokeWidth="1.1" />
-      </g>
-      <g fill="#f8d6e2" stroke="#c98aa4" strokeWidth="1">
-        <Blossom x={128} y={10} rot={14} /><Blossom x={168} y={26} r={6} rot={-22} /><Blossom x={254} y={124} r={8} rot={30} /><Blossom x={62} y={34} r={5} rot={-8} />
-        <ellipse cx="300" cy="92" rx="3.4" ry="5.6" transform="rotate(-30 300 92)" /><ellipse cx="96" cy="22" rx="3" ry="5" transform="rotate(40 96 22)" />
-      </g>
-    </svg>
-    <svg className={styles.decoLotus} viewBox="0 0 260 160" focusable="false">
-      <g fill="#fbe3ec" stroke="#c98aa4" strokeWidth="1.2" strokeLinejoin="round">
-        <path d="M118 116c-26 4-50-4-62-20 24-8 50 2 62 20zM142 116c26 4 50-4 62-20-24-8-50 2-62 20z" />
-        <path d="M120 114c-22-6-38-22-42-44 22 0 40 18 42 44zM140 114c22-6 38-22 42-44-22 0-40 18-42 44z" />
-        <path d="M130 114c-12-22-8-44 0-60 8 16 12 38 0 60z" fill="#f6c9d8" />
-      </g>
-      <path d="M36 140c40-12 148-12 188 0M70 152c30-7 90-7 120 0" fill="none" stroke="#d9b26a" strokeWidth="1.1" strokeLinecap="round" />
-    </svg>
-    <svg className={styles.decoMoon} viewBox="0 0 100 100" focusable="false">
-      <path d="M62 12a40 40 0 1 0 0 76 32 32 0 1 1 0-76z" fill="#e5c58e" />
-      <g fill="#e5c58e"><Spark x={86} y={20} s={6} /><Spark x={18} y={82} s={4} o={0.7} /></g>
-    </svg>
-    <svg className={styles.decoSparks} viewBox="0 0 320 200" focusable="false">
-      <g fill="#e5c58e">
-        <Spark x={40} y={40} s={7} /><Spark x={268} y={30} s={5} o={0.8} /><Spark x={150} y={120} s={9} o={0.9} /><Spark x={296} y={150} s={6} o={0.7} /><Spark x={92} y={178} s={4} o={0.6} />
-        <circle cx="210" cy="80" r="1.6" /><circle cx="118" cy="62" r="1.3" opacity=".7" /><circle cx="236" cy="184" r="1.4" opacity=".8" /><circle cx="20" cy="132" r="1.2" opacity=".6" />
-      </g>
-    </svg>
-  </span>;
-}
 
 // 만든 사람 구역의 네오 1:1 후기 3건. 문장은 말풍선 원문에서 문단 단위로만 고른다(고치거나 합치지 않는다).
 const NEO_REVIEW_PICKS = [
@@ -119,7 +73,12 @@ const RESULT_LABEL = "가상 프로필의 입력·AI 결과 원문 발췌 · 실
 const FISH = ["mackerel", "salmon", "flounder", "tuna"] as const;
 // 비교표의 점술 아이콘(두 곳이 같은 여섯 체계를 다룬다): 이름은 결제 카탈로그 systemNames, 그림은 기존 방법 아이콘.
 const SYSTEMS = (Object.keys(systemNames) as (keyof typeof systemNames)[]).map((key) => ({ key, name: systemNames[key], icon: `/images/home/illustrated/method-${key}-160.webp` }));
-const MASTER_NAMES = productMasters.fusion.map(({ name }) => name).join("·");
+function FortuneIcon({ method }: { method: "astrology" | "zodiac-v1" | "saju" | "today" }) {
+  const src = method === "today" ? "/images/today/yeoni-daily-tea-320.webp" : `/images/home/illustrated/method-${method}-160.webp`;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img className={styles.fortuneIcon} src={src} width={52} height={52} alt="" loading="lazy" decoding="async" />;
+}
+
 const ARCHIVE = {
   records: { href: "/records/", label: "꿀꿀 운세 기록" },
   library: { href: "/yeongnyangi/library/", label: "영냥이 상담 기록" },
@@ -163,31 +122,32 @@ export default function HomeLandingSections({ drawCards }: { drawCards: MoonDraw
   const YN_PRICE = drawCards.find((card) => card.side === "yeongnyangi")?.price;
   const DAWN_PRICE = drawCards.find((card) => card.side === "ggulggul")?.price;
   return <div className={styles.landing}>
-    {/* 1. 첫 화면(2026-12-14 「두 세계의 문」): 왼쪽 새벽 꽃정원 · 오른쪽 밤 점술방. 가운데 종이 액자에 공개 기록 + 근거 링크 → 제목 → 한 줄 설명,
-        그 아래 두 세계의 문(카드) → 고지문. 기록 문구·근거 링크·고지문은 이 한 구역 안에 함께 둔다(따로 옮기지 않는다). */}
+    {/* 1. 제작자, 공개 원문, AI 해설 고지를 상담 선택과 한 구역에 둔다. */}
     <section className={`${styles.band} ${styles.hero}`} aria-labelledby="webServiceTitle">
-      <span className={styles.heroWorlds} aria-hidden="true" />
-      <span className={styles.heroStars} aria-hidden="true" />
-      <HeroDecor />
-      <div className={`${styles.wrap} ${styles.heroGrid}`}>
-        <div className={styles.plaque}>
-          <MoonOrnament />
-          <h1 id="webServiceTitle" tabIndex={-1} className={`${styles.h1} ${styles.heroTitle}`}>{homeDrawText("home.hero.title")}</h1>
-          <nav className={styles.concerns} aria-label="고민별 운세 바로가기">
-            {CONCERN_LINKS.map(([label, href, icon]) => <a key={href} href={href}>
-              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg>
-              {label}
-            </a>)}
-          </nav>
-          <p className={styles.heroBody}>{homeDrawText("home.hero.body")}</p>
-        </div>
-        <div id="home-cards" className={styles.heroDraw}>
-          <MoonCardDraw cards={drawCards} />
-          <div className={styles.disclaimer}>
-            <p className={styles.eyebrow}>{RECORD_LEAD} <span className={styles.nowrap}><Link className={styles.proof} href={trustRecordCopy.href} prefetch={false}>{trustRecordCopy.link}</Link></span></p>
-            <p>{homeDrawText("home.hero.disclaimer")}</p>
+      <div className={styles.garden}>
+        <div className={`${styles.wrap} ${styles.heroGrid}`}>
+          <div className={styles.intro}>
+            <MoonOrnament />
+            <p className={styles.record}>{RECORD_LEAD}</p>
+            <Link className={styles.proof} href={trustRecordCopy.href} prefetch={false}>
+              {trustRecordCopy.publicLink} <span aria-hidden="true">↗</span>
+            </Link>
+            <h1 id="webServiceTitle" tabIndex={-1} className={styles.heroTitle}>{homeDrawText("home.hero.title")}</h1>
+            <p className={styles.heroBody}>{homeDrawText("home.hero.body")}</p>
+          </div>
+          <div id="home-cards" className={styles.heroDraw}>
+            <MoonCardDraw cards={drawCards} />
           </div>
         </div>
+      </div>
+      <div className={`${styles.wrap} ${styles.shortcuts}`}>
+        <p className={styles.disclaimer}>{homeDrawText("home.hero.disclaimer")}</p>
+        <nav className={styles.concerns} aria-label="고민별 운세 바로가기">
+          {CONCERN_LINKS.map(([label, href, icon]) => <a key={href} href={href}>
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg>
+            {label}
+          </a>)}
+        </nav>
       </div>
     </section>
 
@@ -196,8 +156,9 @@ export default function HomeLandingSections({ drawCards }: { drawCards: MoonDraw
       <section className={`${styles.world} ${styles.worldDawn}`} aria-labelledby="homeWideTitle">
         <div className={styles.worldInner}>
           <h2 id="homeWideTitle" className={styles.worldTitle}>연이의 꽃정원</h2>
-          <p className={styles.worldLead}>사주와 여러 운세를 겹쳐, 내 흐름 전체를 <em>넓게</em> 읽어요.</p>
-          <ul className={styles.masterRow} aria-label="장을 맡는 다섯 마스터">
+          <p className={styles.worldLead}>{homeDrawText("home.draw.ggulggul.description")}</p>
+          <p className={styles.worldExample}>초융합 운세에서는 다섯 마스터가 각자의 관점으로 내 이야기를 풀어드려요.</p>
+          <ul className={styles.masterRow} aria-label="초융합 운세를 맡는 다섯 마스터">
             {productMasters.fusion.map(({ name, role, avatar }) => <li key={name}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={avatar} width={56} height={56} alt="" loading="lazy" decoding="async" />
@@ -207,10 +168,11 @@ export default function HomeLandingSections({ drawCards }: { drawCards: MoonDraw
           <a className={styles.more} href="/fusion-fortune/">초융합 운세 구성 보기 <span aria-hidden="true">→</span></a>
         </div>
       </section>
-      <section className={`${styles.world} ${styles.worldNight}`} data-yn-night="" aria-labelledby="homeDeepTitle">
+      <section className={`${styles.world} ${styles.worldNight}`} aria-labelledby="homeDeepTitle">
         <div className={styles.worldInner}>
           <h2 id="homeDeepTitle" className={styles.worldTitle}>영냥이의 점술방</h2>
-          <p className={styles.worldLead}>마음에 걸린 질문 하나를 <em>깊게</em>, 끝까지 읽어요.</p>
+          <p className={styles.worldLead}>{homeDrawText("home.draw.yeongnyangi.description")}</p>
+          <p className={styles.worldExample}>“지금 이직해도 될까요?”라고 물으면, 남을 때와 옮길 때의 득실부터 움직이기 좋은 시기까지 짚어봐요.</p>
           <dl className={styles.tiers}>
             {FISH.map((fish) => <div key={fish}><dt>{packages[fish].name}</dt><dd>{tierNames[fish]}</dd></div>)}
           </dl>
@@ -223,17 +185,49 @@ export default function HomeLandingSections({ drawCards }: { drawCards: MoonDraw
         값은 모두 정본(systemNames·packages·productMasters·카드 가격)에서 읽는다. 좁은 화면은 행 머리를 위로 올린 두 칸 격자라 표 역할을 명시한다. */}
     <section className={styles.compare} data-home-compare="" aria-labelledby="homeCompareTitle">
       <div className={styles.compareSheet}>
-        <h2 id="homeCompareTitle" className={styles.compareTitle}>두 곳은 이렇게 달라요</h2>
-        <p className={styles.compareLead}>다루는 점술은 같고, 풀어 주는 이와 받는 결과가 달라요.</p>
+        <h2 id="homeCompareTitle" className={styles.compareTitle}>어떤 상담이 나에게 더 잘 맞을까요?</h2>
+        <p className={styles.compareLead}>궁금한 주제가 여럿이라면 연이에게, 한 가지 고민이 마음에 남는다면 영냥이에게 물어보세요.</p>
         <table className={styles.compareTable} role="table" aria-labelledby="homeCompareTitle">
           <thead role="rowgroup">
             <tr role="row">
               <td role="cell" aria-hidden="true" />
-              <th role="columnheader" scope="col" className={styles.colDawn}><span className={styles.colHead}><span className={styles.seal} aria-hidden="true">蓮</span>연이의 꽃정원</span></th>
-              <th role="columnheader" scope="col" className={styles.colNight}><span className={styles.colHead}><span className={styles.seal} aria-hidden="true">月</span>영냥이의 점술방</span></th>
+              <th role="columnheader" scope="col" className={styles.colDawn}>
+                <span className={styles.colHead}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/images/home/illustrated/yeoni-book-240.webp" width={80} height={80} alt="" loading="lazy" decoding="async" />
+                  {homeDrawText("home.draw.ggulggul.label")}
+                </span>
+              </th>
+              <th role="columnheader" scope="col" className={styles.colNight}>
+                <span className={styles.colHead}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/images/home/illustrated/yn-wave-240.webp" width={80} height={80} alt="" loading="lazy" decoding="async" />
+                  {homeDrawText("home.draw.yeongnyangi.label")}
+                </span>
+              </th>
             </tr>
           </thead>
           <tbody role="rowgroup">
+            <tr role="row">
+              <th role="rowheader" scope="row">이런 고민이라면</th>
+              <td role="cell" className={styles.cellDawn}>“올해 연애와 돈, 일은 어떻게 풀릴까요?”</td>
+              <td role="cell" className={styles.cellNight}>“지금 회사를 옮겨도 될까요? 제 상황에 맞는 답이 궁금해요.”</td>
+            </tr>
+            <tr role="row">
+              <th role="rowheader" scope="row">상담 방식</th>
+              <td role="cell" className={styles.cellDawn}>다양한 주제의 리포트로 <strong>내 삶의 흐름을 넓게</strong> 살펴봐요.</td>
+              <td role="cell" className={styles.cellNight}>직접 남긴 <strong>질문과 상황을 깊이</strong> 분석해요.</td>
+            </tr>
+            <tr role="row">
+              <th role="rowheader" scope="row">받는 결과</th>
+              <td role="cell" className={styles.cellDawn}>선택한 주제에 맞춘 <strong>한 권의 운세 리포트</strong><small>대표 상담은 PDF로도 저장할 수 있어요.</small></td>
+              <td role="cell" className={styles.cellNight}><strong>질문에 대한 심층 분석과 장별 풀이</strong><small>점술과 상담 등급에 따라 목차가 달라져요.</small></td>
+            </tr>
+            <tr role="row">
+              <th role="rowheader" scope="row">자세히 보는 내용</th>
+              <td role="cell" className={styles.cellDawn}>연애 비책, 신년운세, 인생의 책, 초융합 운세 등</td>
+              <td role="cell" className={styles.cellNight}>타고난 성향, 반복되는 패턴, 선택할 때 따져 볼 점과 실천 방법 등</td>
+            </tr>
             <tr role="row">
               <th role="rowheader" scope="row">다루는 점술</th>
               <td role="cell" colSpan={2}>
@@ -247,23 +241,13 @@ export default function HomeLandingSections({ drawCards }: { drawCards: MoonDraw
               </td>
             </tr>
             <tr role="row">
-              <th role="rowheader" scope="row">풀어 주는 이</th>
-              <td role="cell" className={styles.cellDawn}><strong>다섯 마스터</strong>가 장을 나눠 맡아요<small>{MASTER_NAMES}</small></td>
-              <td role="cell" className={styles.cellNight}><strong>영냥이</strong>가 질문 하나를 따라 읽어요</td>
-            </tr>
-            <tr role="row">
-              <th role="rowheader" scope="row">받는 결과</th>
-              <td role="cell" className={styles.cellDawn}>장마다 나뉜 <strong>한 권의 리포트</strong><small>대표 상담은 PDF로도 저장해요</small></td>
-              <td role="cell" className={styles.cellNight}>질문 주제에 맞춘 <strong>일곱 단계</strong><small>고른 깊이만큼 읽어요</small></td>
-            </tr>
-            <tr role="row">
               <th role="rowheader" scope="row">시작 가격</th>
               <td role="cell" className={styles.cellDawn}><strong>{DAWN_PRICE}</strong><small>오늘의 운세·만세력은 결제 없이</small></td>
               <td role="cell" className={styles.cellNight}><strong>{YN_PRICE}</strong><small>생선 네 등급 · {FISH.map((fish) => packages[fish].name).join("·")}</small></td>
             </tr>
             <tr role="row">
               <th role="rowheader" scope="row">다시 보기</th>
-              <td role="cell" colSpan={2}>두 곳 모두 산 결과는 <strong>추가 결제 없이</strong> 다시 열어요<small><Link href={ARCHIVE.records.href} prefetch={false}>{ARCHIVE.records.label}</Link> · <Link href={ARCHIVE.library.href} prefetch={false}>{ARCHIVE.library.label}</Link></small></td>
+              <td role="cell" colSpan={2}>두 곳 모두 구매한 결과는 <strong>추가 결제 없이</strong> 다시 열어요<small><Link href={ARCHIVE.records.href} prefetch={false}>{ARCHIVE.records.label}</Link> · <Link href={ARCHIVE.library.href} prefetch={false}>{ARCHIVE.library.label}</Link></small></td>
             </tr>
           </tbody>
         </table>
@@ -275,15 +259,23 @@ export default function HomeLandingSections({ drawCards }: { drawCards: MoonDraw
       <div className={`${styles.wrap} ${styles.split}`}>
         <div className={styles.sectionHead}>
           <p className={styles.kicker}>만든 사람</p>
-          <h2 id="homeFounderTitle" className={styles.h2}>10년 현장 상담의 경험을<br />풀이 방식에 담았어요.</h2>
-          <p className={styles.lead}>{founder.detailTrust}</p>
+          <h2 id="homeFounderTitle" className={styles.h2}>운세를 읽어 온 10년,<br />그 경험으로 꿀꿀운세를 만들었습니다.</h2>
+          <p className={styles.lead}>명리학자 박병하(네오)가 현장에서 수많은 고민을 마주하며 쌓아 온 상담 경험을 풀이 방식에 담았습니다.</p>
+          <p className={styles.lead}>같은 이직 고민도 사람마다 망설이는 이유가 달라요. 어떤 일을 할 때 힘이 나는지, 선택의 순간에 어떤 습관이 반복되는지부터 짚어드립니다.</p>
           <ul className={styles.facts}>
-            <li><strong>{trustRecordCopy.full}</strong>{trustStoriesCopy.fine} <Link href={trustRecordCopy.href} prefetch={false}>{trustRecordCopy.link}</Link></li>
-            <li><strong>{founder.credential}</strong>{founder.method}</li>
+            <li><strong>{trustRecordCopy.full}</strong> {trustStoriesCopy.fine} <Link href={trustRecordCopy.href} prefetch={false}>{trustRecordCopy.link}</Link></li>
+            <li>{founder.detailTrust}</li>
           </ul>
         </div>
         <div>
-          <h3 className={styles.h3}>네오 1:1 상담 이용자 후기</h3>
+          <div className={styles.neoHead}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/home/illustrated/neo-human-240.webp" width={68} height={68} alt="" loading="lazy" decoding="async" />
+            <div>
+              <h3 className={styles.h3}>네오 1:1 상담 이용자 후기</h3>
+              <Link href="/about/#author" prefetch={false}>명리학자 박병하 소개 보기 <span aria-hidden="true">→</span></Link>
+            </div>
+          </div>
           {NEO_REVIEWS.map(({ review, text }, index) => {
             const quote = <>
               {review.highlight && <p className={styles.pull} aria-hidden="true">{review.highlight}</p>}
@@ -307,7 +299,7 @@ export default function HomeLandingSections({ drawCards }: { drawCards: MoonDraw
         <div className={styles.sectionHead}>
           <p className={styles.kicker}>이용자 후기</p>
           <h2 id="homeReviewsTitle" className={styles.h2}>먼저 받아 본 분들이<br />남긴 이야기예요.</h2>
-          <p className={styles.lead}>공개를 승인한 이용 후기를 고치지 않고 보여 드려요.</p>
+          <p className={styles.lead}>공개에 동의한 후기만 원문 그대로 소개해요. 궁금한 상담의 사진이나 이름을 누르면 자세한 구성을 볼 수 있어요.</p>
         </div>
         <div className={styles.reviewCols}>
           <div><p className={styles.colLabel}>연이의 꽃정원</p><HomePublicReviews service="ggulggul" /></div>
@@ -321,9 +313,31 @@ export default function HomeLandingSections({ drawCards }: { drawCards: MoonDraw
       <div className={styles.wrap}>
         <div className={styles.sectionHead}>
           <p className={styles.kicker}>운세별 리포트</p>
-          <h2 id="homeReportsTitle" className={styles.h2}>운세마다<br />한 권의 리포트로 받아요.</h2>
-          <p className={styles.lead}>펼쳐 보면 장 구성과 결과 화면의 표·차트, 실제 결과 문장을 미리 볼 수 있어요.</p>
+          <h2 id="homeReportsTitle" className={styles.h2}>결제 전에 리포트 속을<br />먼저 펼쳐보세요.</h2>
+          <p className={styles.lead}>“올해 이직해도 될까요?” 같은 고민도 어떤 상담을 고르느냐에 따라 살펴보는 근거와 조언이 달라져요.</p>
         </div>
+        <table className={styles.reportGuide}>
+          <caption>운세 서비스를 고를 때, 결과에서 어디까지 확인할 수 있는지 비교해 보세요.</caption>
+          <thead><tr><th scope="col">확인할 점</th><th scope="col">꿀꿀운세 리포트에서 보는 내용</th></tr></thead>
+          <tbody>
+            <tr>
+              <th scope="row">여러 풀이가<br />일치할까요?</th>
+              <td><a href={sample("fusion").href}>{sample("fusion").title} <span aria-hidden="true">↗</span></a>
+                <p>여섯 점술의 해석을 나란히 비교해요. 마스터 회의가 담긴 결과에서는 의견이 모이는 부분과 갈리는 부분을 합의표로 볼 수 있어요.</p></td>
+            </tr>
+            <tr>
+              <th scope="row">언제 움직이면<br />좋을까요?</th>
+              <td><a href={sample("new-year").href}>{sample("new-year").title} <span aria-hidden="true">↗</span></a>
+                <p>한 해의 직업운을 1월부터 12월까지 달력으로 살펴보며, 준비에 힘쓸 달과 기회를 살필 달을 구분해 보세요.</p></td>
+            </tr>
+            <tr>
+              <th scope="row">내게 맞는<br />선택은 뭘까요?</th>
+              <td><a href={sample("yn-saju").href}>{sample("yn-saju").title} <span aria-hidden="true">↗</span></a>
+                <p>남을 때와 옮길 때의 득실을 질문에 맞춰 짚어요. 상담별 목차에 따라 내 성향과 반복되는 선택 습관도 장마다 풀어드려요.</p></td>
+            </tr>
+          </tbody>
+        </table>
+        <p className={styles.note}>아래에서 상담 이름을 누르면 목차와 풀이 예시를 볼 수 있어요. 표와 차트는 상담 종류와 결과에 따라 달라져요.</p>
         <div className={styles.reportGroups}>
           <div>
             <h3 className={styles.groupTitle}>연이의 꽃정원 대표 상담</h3>
@@ -339,13 +353,13 @@ export default function HomeLandingSections({ drawCards }: { drawCards: MoonDraw
             <div className={styles.reportList}>
               {YN_REPORTS.map(({ id, charts }) => {
                 const item = sample(id);
-                return <Report key={id} item={item} charts={charts} archive="library" outline={[...item.receives.split(" · "), "질문 주제에 맞춘 일곱 단계(고른 깊이만큼)"]} />;
+                return <Report key={id} item={item} charts={charts} archive="library" outline={[...item.receives.split(" · "), "내 질문에 대한 심층 분석과 선택한 상담의 목차에 따른 장별 풀이"]} />;
               })}
             </div>
           </div>
         </div>
         <div className={styles.archive}>
-          <h3 className={styles.h3}>하나의 리포트로 이어 읽고, 보관함에서 다시 봐요</h3>
+          <h3 className={styles.h3}>다시 읽고 싶은 날엔 보관함에서 만나요</h3>
           <p>구매한 결과는 기간이 지나거나 이용권이 끝나도 추가 결제 없이 다시 열 수 있어요. 대표 상담은 PDF로도 저장할 수 있어요. 회원 탈퇴나 환불 때는 정책에 따라 달라요.</p>
           <p className={styles.archiveLinks}>
             <Link href={ARCHIVE.records.href} prefetch={false}>{ARCHIVE.records.label} <span aria-hidden="true">→</span></Link>
@@ -360,16 +374,30 @@ export default function HomeLandingSections({ drawCards }: { drawCards: MoonDraw
     <section className={`${styles.band} ${styles.paper} ${styles.freeBand}`} aria-labelledby="homeFreeTitle" data-cd-cross-sell="/">
       <div className={`${styles.wrap} ${styles.split}`}>
         <div className={styles.sectionHead}>
-          <p className={styles.kicker}>무료로 먼저</p>
-          <h2 id="homeFreeTitle" className={styles.h2}>결제 없이 먼저<br />써 볼 수 있어요.</h2>
-          <p className={styles.lead}>오늘의 운세와 만세력, 명반부터 가볍게 둘러보세요. 마스터 상담과 영냥이 상담은 유료예요.</p>
+          <h2 id="homeFreeTitle" className={styles.h2}>오늘의 운세를 보고,<br />내일도 미리 만나보세요.</h2>
+          <p className={styles.lead}>사주·숙요점·베다점·수비학, 네 가지 관점으로 오늘 하루를 읽어 보세요. 내일의 운세도 미리 열어 두 날의 흐름을 비교할 수 있어요.</p>
+          <Link className={styles.more} href="/today/?period=tomorrow" prefetch={false}>내일 운세 미리 보기 <span aria-hidden="true">→</span></Link>
+          <p className={styles.lead}>여기서 소개하는 운세와 기본 차트는 결제 없이 볼 수 있어요.</p>
+          <p className={styles.note}>일부 운세는 로그인이 필요해요. 마스터 상담과 영냥이 상담, 별도 프리미엄 리포트는 유료예요.</p>
         </div>
-        <ul className={styles.free}>
-          <li><Link href="/today/" prefetch={false}><span><strong>오늘의 운세</strong><small>하루 한 번 가볍게</small></span><span aria-hidden="true">→</span></Link></li>
-          <li><Link href="/manse/" prefetch={false}><span><strong>무료 만세력</strong><small>내 사주 원국표 보기</small></span><span aria-hidden="true">→</span></Link></li>
-          <li><Link href="/ziwei/chart/" prefetch={false}><span><strong>자미두수 명반</strong><small>12궁 명반 보기</small></span><span aria-hidden="true">→</span></Link></li>
-          <li><Link href="/human-design/" prefetch={false}><span><strong>휴먼 디자인</strong><small>바디그래프 보기</small></span><span aria-hidden="true">→</span></Link></li>
-        </ul>
+        <div>
+          <ul className={styles.free}>
+            <li><Link href="/today/" prefetch={false}><span><strong>오늘의 운세</strong><small>사주부터 수비학까지, 네 가지 풀이로 만나는 오늘</small></span><FortuneIcon method="today" /><span aria-hidden="true">→</span></Link></li>
+            <li><Link href="/fortune/weekly/" prefetch={false}><span><strong>이번 주 운세</strong><small>내 띠나 별자리로 한 주의 흐름 살펴보기</small></span><FortuneIcon method="astrology" /><span aria-hidden="true">→</span></Link></li>
+            <li><Link href="/compatibility/tti/" prefetch={false}><span><strong>띠궁합</strong><small>우리 두 사람의 띠는 어떻게 어울릴까요?</small></span><FortuneIcon method="zodiac-v1" /><span aria-hidden="true">→</span></Link></li>
+            <li><Link href="/manse/" prefetch={false}><span><strong>만세력</strong><small>태어난 날과 시간으로 내 사주 여덟 글자 보기</small></span><FortuneIcon method="saju" /><span aria-hidden="true">→</span></Link></li>
+          </ul>
+          <details className={styles.moreFree}>
+            <summary>운세와 차트 <span>5가지 더 보기</span><span>접기</span></summary>
+            <ul className={styles.free}>
+              <li><Link href="/fortune/monthly/" prefetch={false}><span><strong>이번 달 운세</strong><small>내 띠나 별자리로 한 달의 흐름 읽기</small></span><span aria-hidden="true">→</span></Link></li>
+              <li><Link href="/fortune/son-eomneun-nal/" prefetch={false}><span><strong>손 없는 날 달력</strong><small>이사 날짜를 고를 때 참고하는 날 살펴보기</small></span><span aria-hidden="true">→</span></Link></li>
+              <li><Link href="/fortune/samjae/" prefetch={false}><span><strong>삼재띠 계산표</strong><small>전통에서 삼재로 보는 세 해 확인하기</small></span><span aria-hidden="true">→</span></Link></li>
+              <li><Link href="/ziwei/chart/" prefetch={false}><span><strong>자미두수 명반</strong><small>삶의 열두 영역에 놓인 별의 배치 보기</small></span><span aria-hidden="true">→</span></Link></li>
+              <li><Link href="/human-design/" prefetch={false}><span><strong>휴먼 디자인</strong><small>내 에너지 흐름을 나타내는 바디그래프 보기</small></span><span aria-hidden="true">→</span></Link></li>
+            </ul>
+          </details>
+        </div>
       </div>
     </section>
   </div>;

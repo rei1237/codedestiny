@@ -82,7 +82,7 @@ const CARDS = [
 // 첫 화면 두 장 카드(2026-12-14 「두 세계의 문」). 카드는 첫 화면에 한 번만 그린다. 가격 줄은 위 계산 그대로다.
 const DRAW_CARDS = [
   { side: "ggulggul", href: service.appEntryPath, artBase: `${ART}/root-card-yeoni`, artRev: CARD_ART_REV, price: YEONI_STARTER_LABEL },
-  { side: "yeongnyangi", href: YEONGNYANGI.path, artBase: `${ART}/root-card-yeongnyangi`, artRev: CARD_ART_REV, price: YN_STARTER_LABEL },
+  { side: "yeongnyangi", href: YEONGNYANGI.path, artBase: `${ART}/root-card-yn-joy`, artRev: "", price: YN_STARTER_LABEL },
 ];
 const CARD_ART_SIZES = "(min-width: 800px) 306px, (min-width: 641px) 38vw, 42vw";
 const WEB_CARD_ART_SIZES = "(min-width: 780px) 272px, (min-width: 420px) 42vw, 40vw";
@@ -104,7 +104,7 @@ export default function HomePage() {
     <NativeHomeRoot className={IS_APP_BUILD ? styles.page : `${styles.page} ${styles.webNight}`}>
       <header className={styles.brandRow}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={styles.brandMark} src={IS_APP_BUILD ? "/fuctionassets/%EC%97%B0%EC%9D%B4.webp" : "/images/home/illustrated/yeoni-brand-96.webp"} width={96} height={96} alt="" decoding="async" />
+        <img className={styles.brandMark} src={IS_APP_BUILD ? "/fuctionassets/%EC%97%B0%EC%9D%B4.webp" : "/images/home/illustrated/yeoni-joy-160.webp"} width={96} height={96} alt="" decoding="async" />
         <span className={styles.wordmark}>{service.name}</span>
         <HomeAccountEntry />
       </header>
@@ -204,6 +204,7 @@ export default function HomePage() {
             {!IS_APP_BUILD && <h2>정책과 문의</h2>}
             <NativeHomeNav className={styles.footerNav} aria-label="정책과 문의">
               {FOOTER_LINKS.map(link => <Link prefetch={IS_APP_BUILD ? false : undefined} key={link.href} href={link.href} className={link.strong ? styles.footerStrong : undefined}><NativeHomeDictionaryText translationKey={link.trans}>{link.text}</NativeHomeDictionaryText></Link>)}
+              {!IS_APP_BUILD && <Link className={styles.bugReport} href="/feedback/" prefetch={false}>버그 제보실</Link>}
             </NativeHomeNav>
             {/* 둘째 줄(작게): dist/index.html 도 scripts/verify-adsense-readiness.mjs 의 신뢰 링크 8종 검사 대상이다. */}
             <NativeHomeNav className={`${styles.footerNav} ${styles.footerQuiet}`} aria-label="안내 페이지">

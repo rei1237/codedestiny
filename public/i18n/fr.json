@@ -22931,16 +22931,16 @@
   },
   "freePromo": {
     "badge": "3 mois · Lectures de base gratuites",
-    "title": "Le jardin de lectures gratuites de Yeoni",
+    "title": "Le jardin lunaire de Yeoni",
     "until": "Jusqu’au {date} · Accès payant prévu ensuite",
     "note": "Hors services affichés avec un prix : consultations et lectures IA, lecture Saju légère et cycles de dix ans, gardien Saju, analyse de compatibilité Saju par IA.",
-    "cta": "Commencer le Manseryeok de base gratuit",
+    "cta": "Voir mon Saju",
     "share": "Prévenir un ami tant que c'est gratuit",
     "shareText": "Découvrez les lectures de base gratuites de Manseryeok, Ziwei et astrologie jusqu’au {date}.",
     "copied": "Lien copié. Collez-le pour l'envoyer à un ami.",
     "copyFailed": "Impossible de copier le lien. Copiez-le depuis la barre d'adresse.",
     "tileBadge": "Gratuit 3 mois",
-    "bubble": "Choisissez une lecture gratuite de Manseryeok, tarot ou des traditions du monde.",
+    "bubble": "Explorez vos questions avec le Saju, l’astrologie et le tarot.",
     "groupFun": "Saju ludique",
     "groupClassic": "Saju classique",
     "groupMore": "Autres lectures",
@@ -22954,7 +22954,7 @@
       "skillTree": "Arbre de compétences",
       "bias": "Destin avec ton bias",
       "animal": "Lecture animale en 12 étapes",
-      "natal": "Thème natal et 12 Shinsal",
+      "natal": "Saju",
       "seasonRhythm": "Rythme des saisons",
       "compat": "Compatibilité Saju",
       "manse": "Manseryeok",
@@ -22969,7 +22969,7 @@
       "promptHub": "Générateur de prompts",
       "brain": "My brain map"
     },
-    "all": "Voir toutes les lectures gratuites",
+    "all": "Toutes les lectures",
     "start": "Commencer",
     "desc": {
       "natal": "Votre nature à travers les quatre piliers",
@@ -23002,7 +23002,8 @@
       "ziwei": "Voir mon thème Ziwei",
       "sukuyo": "Voir ma demeure natale",
       "vedic": "Voir ma carte du ciel",
-      "astro": "Voir mon thème natal"
+      "astro": "Voir mon thème natal",
+      "manse": "Ouvrir le calendrier"
     },
     "freeBadge": "Free",
     "minutes": "About {n} min"
