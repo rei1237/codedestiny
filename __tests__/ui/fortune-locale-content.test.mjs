@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { loadTsModule } from "../../scripts/lib/load-ts-module.mjs";
 
@@ -13,6 +14,34 @@ const {
 const { formatFortuneEvidence, resolveFortuneMarked } = loadTsModule("lib/fortune/localized-evidence.ts");
 
 const locales = ["en", "ja", "zh-CN", "zh-TW"];
+
+test("별자리 각과 해설은 한국어 원문을 유지하고 12개 언어에서 사전 키가 모두 해석된다", () => {
+  const { zodiacDayRelation } = loadTsModule("lib/fortune/day-relation.ts");
+  const { resolveKey } = loadTsModule("lib/i18n/dictionary.ts");
+  const profile = SIGN_PROFILES.find(item => item.id === "cancer");
+  const result = zodiacDayRelation(profile, "2026-12-19", "Aries");
+  assert.equal(result.kind, "clash");
+  assert.match(result.badgeI18n.vars.aspect, /^@fortuneVar\.sky\.moonBadge\.square$/);
+  assert.equal(result.detailI18n.vars.moonReading, "@fortuneVar.sky.moon.square");
+  assert.match(resolveFortuneMarked(result.badgeI18n, result.badge, "ko"), /달 사각/);
+  assert.match(resolveFortuneMarked(result.detailI18n, result.detail, "ko"), /사각\(90°\).*달의 사각/);
+  const signs = SIGN_PROFILES.filter(item => item.kind === "zodiac");
+  const samples = signs.flatMap(sign =>
+    ["", ...signs.map(moon => moon.nameEn)].map(moon => zodiacDayRelation(sign, "2026-12-19", moon))
+  );
+  for (const locale of ["ko", ...locales, "vi", "hi", "es", "fr", "de", "nl", "ms"]) {
+    const path = new URL(`../../public/i18n/${locale.toLowerCase()}.json`, import.meta.url);
+    const dictionary = JSON.parse(readFileSync(path, "utf8"));
+    for (const sample of samples) {
+      for (const key of ["badge", "detail"]) {
+        const marker = sample[key + "I18n"];
+        const text = resolveKey(dictionary, marker.key, locale, marker.vars);
+        if (locale === "ko") assert.equal(text, sample[key]);
+        else assert.doesNotMatch(text, /[가-힣{}]|@fortuneVar/, locale);
+      }
+    }
+  }
+});
 const periods = ["today", "tomorrow", "weekly", "monthly"];
 const korean = /[가-힣]/;
 
