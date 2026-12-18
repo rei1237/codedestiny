@@ -21,7 +21,8 @@ export function buildSukuyoTraitProfileV2(mansion) {
     const group = Object.keys(MANSION_CLASSES).find((key) => MANSION_CLASSES[key].includes(han));
     return assembleTraitProfile({ system: 'sukuyo', kbVersion: SUKUYO_TRAIT_KB_V2, dataQuality: { rule: mansion.rule }, candidates: [
       traitFact({ key: `mansion:${han}`, layer: '본명숙', label, weight: 100, axes, place: 'usual', scene, misread, need, root, strength, weakness, help,
-        evidence: `본명숙 ${name}숙(${han}宿), 음력 ${isLeapMonth ? '윤' : ''}${lunarMonth}월 ${lunarDay}일의 월숙표`,
+        // 화면이 정한 숙 번호만 받은 정적 상품(숙요 인연 도감)은 음력 날짜가 없다. 그때는 숙 이름만 근거로 적는다.
+        evidence: Number.isInteger(lunarMonth) ? `본명숙 ${name}숙(${han}宿), 음력 ${isLeapMonth ? '윤' : ''}${lunarMonth}월 ${lunarDay}일의 월숙표` : `본명숙 ${name}숙(${han}宿)`,
         topics: Object.fromEntries(Object.entries(MANSION_TOPICS).map(([topic, rows]) => [topic, { line: rows[index][0], help: rows[index][1] }])) }),
       group && fromPlaceCell(`class:${group}`, '숙 분류', 80, `${name}숙(${han}宿)은 ${group}숙(${CLASS_HAN[group]}宿)`, CLASS_CELLS[group]),
       LUMINARY_CELLS[weekday] && fromPlaceCell(`luminary:${weekday}`, '칠요', 70, `태어난 날의 칠요 ${WEEKDAY[weekday]}(${'日月火水木金土'[weekday]}曜)`, LUMINARY_CELLS[weekday]),

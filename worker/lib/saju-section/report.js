@@ -11,6 +11,7 @@ import { buildAnimalDestinyReading } from "./animal-destiny.js";
 import { approvedDisplaySaju, approvedSajuLabels } from "../saju-authority-consumer.js";
 import { STATIC_JUDGEMENT_EDITION } from "../../../lib/consultation/reading-edition.mjs";
 import { buildTemperamentSummary } from "../../../lib/saju/temperament-summary.mjs";
+import { sukuyoMansionByIndex, sukuyoMansionFromResult, sukuyoNatureDeepDiveHtml, sukuyoPairTemperamentHtml, sukuyoTemperament, sukuyoTemperamentHtml } from "./sukuyo-temperament.js";
 
 // 사주 종합(section_summary)·대운 풀이(section_daewun)·퀀텀 명리 엔진(rpt_quantumCard)·
 // 극T 관계 회로(sukuyo-extreme-t-relationship)·숙요 인연 도감(sukuyo-relationship-encyclopedia)·숙요 본성 심화 해석(sukuyo-nature-deep-dive)
@@ -98,8 +99,10 @@ function buildEncyclopediaHtml(input) {
   const lang = input.lang || "ko";
   const window = { location: { search: "", pathname: "/", hostname: "" }, localStorage: memoryStorage(), cdGetCurrentLanguage: () => lang };
   const rt = createSajuSectionRuntime({ window, document: documentShim(false, { innerHTML: "" }, { area: { innerHTML: "" }, card: { style: {} } }, { css: "", byId: {} }), localStorage: window.localStorage, neo: false, lang, now: input.now instanceof Date ? input.now : new Date() });
+  // 4판(한국어)부터 27숙과의 관계 앞에 내 타고난 결(숙요 성향 원고 한 벌)을 먼저 둔다(3-3). 그 전 판은 산 때 그대로다.
+  const lead = sukuyoFirst(input) ? sukuyoTemperamentHtml(sukuyoTemperament(sukuyoMansionByIndex(idx), { compact: true }), { title: "나의 타고난 결" }) : "";
   return {
-    html: rt.renderSukuyoEncyclopediaPaid({
+    html: lead + rt.renderSukuyoEncyclopediaPaid({
       userName: String(raw.userName || "").slice(0, 40),
       userMansionIdx: idx,
       userMansion: String(raw.userMansion || "").slice(0, 20),
@@ -107,6 +110,8 @@ function buildEncyclopediaHtml(input) {
   };
 }
 
+// 숙요 고정 문구 결과를 성향 먼저 그리는 판(4판, 한국어). 라우트가 판을 정해 readingEdition 으로 넘긴다.
+const sukuyoFirst = (input) => Number(input?.readingEdition) >= STATIC_JUDGEMENT_EDITION && /^ko\b/i.test(input?.lang || "ko");
 // 숙요 본성 심화 해석의 천문 계산 입력. 생년월일·시각은 해금을 확인한 출생 정보(프로필 카드)에서,
 // 출생지(경도·위도·IANA 시간대)는 요청 값에서 가져온다 — 화면이 보낸 본명숙·달 황경은 받지 않는다.
 export function sukuyoNatureMoment(birth = {}, place) {
@@ -151,6 +156,12 @@ const mansionSource = (sukuyo) => {
 function buildNatureDeepDiveHtml(input) {
   const longitude = Number(input.sukuyo?.moonEclipticLongitude);
   if (!Number.isFinite(longitude)) throw new Error("SUKUYO_NATURE_MOON_LONGITUDE_MISSING");
+  // 4판(한국어)부터 두 벌 원고를 섞고 하루 점수를 해시로 만들던 옛 본문 대신, 숙요 성향 원고 한 벌로 쓴 본문을 낸다(3-3).
+  // 월숙표로 정하지 못한 숙(표 밖 날짜)이면 옛 본문이다.
+  if (sukuyoFirst(input)) {
+    const fresh = sukuyoNatureDeepDiveHtml(input.sukuyo);
+    if (fresh) return fresh;
+  }
   const result = sukuyoRuntime(input).renderSukuyoNatureDeepDivePaid(mansionSource(input.sukuyo));
   if (!result || !result.html) throw new Error("SUKUYO_NATURE_RENDER_FAILED");
   return { html: result.html, mansion: result.mansion, mansionIdx: result.mansionIdx };
@@ -168,7 +179,9 @@ function buildSukuyoCompatHtml(input) {
     my: mansionSource(input.sukuyo.mine), partner: mansionSource(input.sukuyo.partner), partnerGender, userGender: input.gender,
   });
   if (!result || !result.html || !result.precisionHtml) throw new Error("SUKUYO_COMPAT_RENDER_FAILED");
-  return result;
+  // 4판(한국어)부터 관계를 말하기 전에 두 사람의 타고난 결을 먼저 둔다(3-3). 정밀 확장(precisionHtml)은 그대로다.
+  if (!sukuyoFirst(input)) return result;
+  return { ...result, html: sukuyoPairTemperamentHtml(sukuyoMansionFromResult(input.sukuyo.mine), sukuyoMansionFromResult(input.sukuyo.partner)) + result.html };
 }
 
 // 에너지 원정 리포트는 브라우저 localStorage 의 두 목록을 읽고 쓴다 — 최근에 보여 준 여행지(화면 중복 방지)와
