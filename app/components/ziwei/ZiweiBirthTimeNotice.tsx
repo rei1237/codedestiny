@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import {
   ZIWEI_BIRTH_TIME_BLOCK_DETAIL,
   ZIWEI_BIRTH_TIME_STATEMENT,
+  ZIWEI_CHART_TIME_UNKNOWN_DETAIL,
   ZIWEI_TIME_FREE_ALTERNATIVES,
 } from "@/lib/ziwei/birth-time-requirement.mjs";
 
@@ -26,13 +27,15 @@ export function ZiweiBirthTimeStatement({ tone = "dark", className }: { tone?: T
   );
 }
 
-/** "출생시간 모름"을 고른 사람에게 진행할 수 없는 이유와 시간 없이 볼 수 있는 상담을 보인다. */
-export function ZiweiBirthTimeRequired({ tone = "dark", className, onUnknownCleared }: { tone?: Tone; className?: string; onUnknownCleared?: () => void }) {
+/** "출생시간 모름"을 고른 사람에게 진행할 수 없는 이유와 시간 없이 볼 수 있는 상담을 보인다.
+ *  variant="chart"는 무료 명반 자리에 정오 명반 대신 싣는 안내다(2026-12-19). */
+export function ZiweiBirthTimeRequired({ tone = "dark", className, onUnknownCleared, variant = "consultation" }: { tone?: Tone; className?: string; onUnknownCleared?: () => void; variant?: "consultation" | "chart" }) {
   const color = PALETTE[tone];
+  const chart = variant === "chart";
   return (
-    <div className={className} role="alert" data-ziwei-birth-time-required="" style={{ ...boxStyle(tone), display: "grid", gap: 8 }}>
+    <div className={className} role={chart ? "note" : "alert"} {...(chart ? { "data-ziwei-chart-time-unknown": "" } : { "data-ziwei-birth-time-required": "" })} style={{ ...boxStyle(tone), display: "grid", gap: 8 }}>
       <strong style={{ color: color.strong, fontSize: 15 }}>{ZIWEI_BIRTH_TIME_STATEMENT}</strong>
-      <span style={{ color: color.muted }}>{ZIWEI_BIRTH_TIME_BLOCK_DETAIL}</span>
+      <span style={{ color: color.muted }}>{chart ? ZIWEI_CHART_TIME_UNKNOWN_DETAIL : ZIWEI_BIRTH_TIME_BLOCK_DETAIL}</span>
       <span style={{ color: color.muted }}>태어난 시간 없이도 볼 수 있는 상담</span>
       <ul style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 6 }}>
         {ZIWEI_TIME_FREE_ALTERNATIVES.map((item) => (

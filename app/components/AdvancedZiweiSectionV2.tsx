@@ -17,7 +17,7 @@ import { MUSUNG_TODAY_SAY } from '../_lib/ziwei-musung-say';
 import { buildQuestionReading } from "../_lib/ziwei-consultation-narrative";
 // 심화 자미두수 PDF (ZIWEI_DEEP_PDF) — 회당 결제 LLM 15챕터 PDF 리포트 패널
 import ZiweiDeepPdfPanel, { type ZiweiDeepBirthInput } from "./ziwei/ZiweiDeepPdfPanel";
-import { ZiweiBirthTimeStatement } from "./ziwei/ZiweiBirthTimeNotice";
+import { ZiweiBirthTimeRequired, ZiweiBirthTimeStatement } from "./ziwei/ZiweiBirthTimeNotice";
 import ZiweiPalaceGrid from "./ziwei/ZiweiPalaceGrid";
 import {
   calculateZiweiChart,
@@ -972,6 +972,33 @@ export default function AdvancedZiweiSectionV2({
 
   if (!chart || !activeChapter) {
     return null;
+  }
+
+  // 2026-12-19 생시 미상(한국어 화면): 정오로 짐작한 명반·풀이를 그리지 않고 안내만 둔다.
+  // 심화 보고서 칸은 지난 보고서 열람과 시작한 생성의 복귀를 맡으므로 그대로 둔다(새 구매는 그 칸이 막는다).
+  if (locale === "ko" && chart.user?.unknownHour) {
+    return (
+      <section className={`${styles.surface} fixed inset-0 z-50 h-[100dvh] overflow-y-auto overscroll-none px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))]`}>
+        <div className={styles.content} data-ziwei-chart-time-unknown-view="">
+          <StagePanel className="mt-6 p-5 sm:p-7">
+            <h2 className="font-display text-2xl font-black text-white">나의 자미두수 명반</h2>
+            <ZiweiBirthTimeRequired
+              variant="chart"
+              className="mt-4"
+              onUnknownCleared={() => {
+                computationEpoch.current += 1;
+                try { sessionStorage.removeItem(RESULT_CACHE_KEY); } catch {}
+                setForm((prev) => ({ ...prev, unknownHour: false }));
+                setChart(null);
+                setChapters({});
+                setStep("form");
+              }}
+            />
+          </StagePanel>
+          <div id="ziwei-result-pdf" className={styles.pdf}><ZiweiDeepPdfPanel key={JSON.stringify(chart.user)} birth={deepPdfBirth} disabled={!chart} birthTimeGuideShown /></div>
+        </div>
+      </section>
+    );
   }
 
   const orbitActivePalaceId: ZiweiPalaceId | undefined =
