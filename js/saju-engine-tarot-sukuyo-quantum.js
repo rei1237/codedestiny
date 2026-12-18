@@ -4561,11 +4561,17 @@ function renderTTest(p, natal, johu, pw) {
   // 극T 결과 문장 생성은 별도 로컬 빌더로 분리하고,
   // 이 함수는 화면 조립과 표시만 담당한다.
   if (typeof buildExtremeTResult === 'function') {
+    // 4판(한국어): 맨 위 이름과 한 줄을 대표 성향(일간 × 태어난 달)으로. 번들이 늦게 오면 받은 뒤 한 번 다시 그린다(js/core/saju/extremeTResult.js).
+    // 해금 본문을 받는 중인 화면은 다시 그리지 않는다 — 서버 본문 배달·보관함 저장이 옛 칸을 잡고 있다.
+    var temperamentParts = typeof window.cdSajuTemperamentParts === 'function'
+      ? window.cdSajuTemperamentParts(p, 'haeyo', function() { if (area.isConnected && area.querySelector('.t-hero-card') && !area.querySelector('[data-sy-extreme-t-slot]')) renderTTest(p, natal, johu, pw); })
+      : null;
     var builtResult = buildExtremeTResult({
       p: p,
       natal: natal,
       johu: johu,
-      pw: pw
+      pw: pw,
+      temperament: temperamentParts
     });
 
     if (builtResult) {
@@ -4580,7 +4586,7 @@ function renderTTest(p, natal, johu, pw) {
       var topSummaryHtmlFromBuilder = '<section class="t-hero-card">'
         + '<div class="t-hero-grid">'
         + '<div class="t-hero-copy"><div class="t-kicker">TYPE PROFILE</div>'
-        + '<div class="t-type-name">' + builtResult.typeName + '</div>'
+        + '<div class="t-type-name">' + (builtResult.profileName || builtResult.typeName) + '</div>'
         + '<div class="t-type-state">' + builtResult.headline + ' · ' + builtResult.stateMessage + '</div></div>'
         + '<div class="t-score-box"><div class="t-score-label">T SCORE</div>'
         + '<div class="t-score-value">' + builtResult.finalScore + '<span class="t-score-unit">점</span></div></div>'

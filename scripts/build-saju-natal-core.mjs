@@ -7,6 +7,8 @@ const bundles=[
   {entry:'lib/saju/natal-core/shinsal/copy.ko.mjs',outfile:'js/core/saju/shinsal-copy.generated.js',globalName:'SajuShinsalCopy',label:'shinsal copy bundle matches lib/saju/natal-core/shinsal/copy.ko.mjs',edit:'lib/saju/natal-core/shinsal/copy.ko.mjs'},
   // 화자 말풍선(연이·영냥이). 워커는 lib/saju/speaker 를 직접 import 하고, 정적 셸은 전역 CdSajuSpeaker 를 쓴다.
   {entry:'lib/saju/speaker/index.mjs',outfile:'js/core/saju/speaker.generated.js',globalName:'CdSajuSpeaker',label:'speaker bundle matches lib/saju/speaker',edit:'lib/saju/speaker/index.mjs'},
+  // 대표 성향(일간 × 태어난 달, 3-1c). 극T·테토/에겐·네컷 카드가 4판 시각 뒤 한국어 화면에서만 지연 로드한다(js/core/saju/extremeTResult.js).
+  {entry:'lib/saju/temperament-shell.mjs',outfile:'js/core/saju/temperament.generated.js',globalName:'SajuTemperament',label:'temperament bundle matches lib/saju/temperament-shell.mjs',edit:'lib/saju/temperament-shell.mjs or lib/saju/temperament-headline.mjs'},
 ];
 for(const bundle of bundles){
   const result=buildSync({entryPoints:[bundle.entry],bundle:true,format:'iife',globalName:bundle.globalName,platform:'browser',target:'es2020',charset:'utf8',write:false});

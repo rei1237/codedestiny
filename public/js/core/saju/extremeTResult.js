@@ -98,6 +98,74 @@
     return "Translation pending";
   }
 
+  /* ── 대표 성향(일간 × 태어난 달, 3-1c) ──────────────────────────────────
+   * 극T·테토/에겐·네컷 카드가 운명 구조도·공용 성향 요약과 같은 대표 성향을 먼저 말하게 한다.
+   * 원고는 lib/saju/temperament-headline.mjs(LLM 상담·/saju/free 와 같은 원고)이고, 셸에는
+   * js/core/saju/temperament.generated.js(전역 SajuTemperament)로 지연 로드한다.
+   * 판: 이 카드들은 저장본 없이 매번 다시 그리는 무료 카드라 시각으로 고른다(4판 startsAt 뒤에만).
+   * 한국어 화면만 바꾸고, 번들이 없거나 실패하면 null 이다(카드는 옛 글로 그대로 나간다). */
+  var TEMPERAMENT_SRC = '/js/core/saju/temperament.generated.js?v=build-eaf56bab6e50';
+  var _temperamentLoad = null;
+  function loadSajuTemperament() {
+    if (w.SajuTemperament) return Promise.resolve(w.SajuTemperament);
+    if (_temperamentLoad) return _temperamentLoad;
+    _temperamentLoad = new Promise(function(resolve, reject) {
+      var doc = w.document;
+      if (!doc || !doc.createElement) { reject(new Error('no document')); return; }
+      var script = doc.createElement('script');
+      script.src = TEMPERAMENT_SRC;
+      script.async = true;
+      script.onload = function() { if (w.SajuTemperament) resolve(w.SajuTemperament); else reject(new Error('SajuTemperament missing')); };
+      script.onerror = function() { reject(new Error('SajuTemperament load failed')); };
+      (doc.head || doc.documentElement).appendChild(script);
+    }).catch(function(error) { _temperamentLoad = null; throw error; });
+    return _temperamentLoad;
+  }
+  function preloadSajuTemperament() {
+    if (_extremeTTextCurrentLang() !== 'ko') return;
+    loadSajuTemperament().catch(function() { /* 옛 글로 그린다 */ });
+  }
+  /**
+   * @param {object} p 사주 기둥(p.d.g 일간, p.m.j 월지)
+   * @param {'haeyo'|'hae'} [speech]
+   * @param {Function} [onReady] 번들이 아직 없을 때, 받은 뒤 4판이면 한 번 부른다(카드를 다시 그리게)
+   * @returns {null | { label: string, evidence: string, scene: string, open: string, strength: string, weakness: string, help: string }}
+   */
+  function sajuTemperamentParts(p, speech, onReady) {
+    if (_extremeTTextCurrentLang() !== 'ko') return null;
+    var dayStem = p && p.d && p.d.g;
+    var monthBranch = p && p.m && p.m.j;
+    if (!dayStem || !monthBranch) return null;
+    var lib = w.SajuTemperament;
+    if (lib) {
+      try {
+        if (!lib.temperamentEditionLive(Date.now())) return null;
+        return lib.buildTemperamentParts({ dayStem: dayStem, monthBranch: monthBranch, speech: speech === 'hae' ? 'hae' : 'haeyo' }) || null;
+      } catch (_) {
+        return null;
+      }
+    }
+    loadSajuTemperament().then(function(loaded) {
+      if (typeof onReady === 'function' && loaded.temperamentEditionLive(Date.now())) onReady();
+    }).catch(function() { /* 옛 글로 둔다 */ });
+    return null;
+  }
+  /** 정해진 자리가 없는 카드(테토/에겐) 맨 위에 붙이는 "타고난 결" 한 칸. 같은 원고의 장면·오해·속마음·뿌리 문단이다. */
+  function sajuTemperamentBlockHtml(parts) {
+    if (!parts || !parts.label || !parts.open) return '';
+    var esc = function(value) {
+      return String(value).replace(/[&<>"']/g, function(ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; });
+    };
+    return '<section class="cd-saju-temperament" data-saju-temperament="1" data-reading-edition-skip style="margin:0 0 14px;padding:14px 16px;border-radius:16px;border:1px solid rgba(251,191,36,.32);background:rgba(15,23,42,.72);color:#f8fafc;text-align:left;word-break:keep-all;overflow-wrap:anywhere;">'
+      + '<div style="font-size:.74rem;font-weight:900;color:#fde68a;letter-spacing:.02em;">타고난 결</div>'
+      + '<div style="margin-top:4px;font-size:1rem;font-weight:900;line-height:1.45;">' + esc(parts.label) + '</div>'
+      + '<p style="margin:8px 0 0;font-size:.86rem;line-height:1.7;color:#e2e8f0;">' + esc(parts.open) + '</p>'
+      + '</section>';
+  }
+  w.cdSajuTemperamentParts = sajuTemperamentParts;
+  w.cdSajuTemperamentPreload = preloadSajuTemperament;
+  w.cdSajuTemperamentBlockHtml = sajuTemperamentBlockHtml;
+
   var EL_NAME_MAP = {
     wood: '목(木)',
     fire: '화(火)',
@@ -305,6 +373,7 @@
 
     var p = input.p || {};
     var natal = input.natal || {};
+    // 이 빌더는 화면 언어와 판을 직접 보지 않는다. 대표 성향 조각(input.temperament)은 그리는 쪽이 cdSajuTemperamentParts 로 받아 넘긴다.
     var johu = input.johu || {};
     var counts = natal.counts || { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
 
@@ -379,15 +448,30 @@
     var toneRisk = finalScore >= 80 ? '상' : (finalScore >= 40 ? '중' : '중하');
     var loveDifficulty = finalScore >= 80 ? '높음' : (finalScore >= 60 ? '중상' : (finalScore >= 20 ? '중간' : '낮음'));
 
+    // 3) 4판(input.temperament, 한국어): 카드 맨 위 이름과 한 줄은 대표 성향(일간 × 태어난 달)이 맡는다.
+    //    T 점수와 구간(말투 온도)은 그대로 두고, 성향의 장점·약점을 각 칸 맨 앞에 한 번씩만 둔다.
+    var temperament = input.temperament && input.temperament.label && input.temperament.scene ? input.temperament : null;
+    var detailParagraphs = band.detailParagraphs(ctx);
+    var bugRows = band.bugRows(ctx);
+    if (temperament) {
+      var openRest = String(temperament.open || '').indexOf(temperament.scene) === 0
+        ? String(temperament.open).slice(temperament.scene.length).trim()
+        : '';
+      detailParagraphs = [[openRest, temperament.strength].filter(Boolean).join(' ')].filter(Boolean).concat(detailParagraphs);
+      if (temperament.weakness) bugRows = [{ title: '타고난 결의 그림자', text: [temperament.weakness, temperament.help].filter(Boolean).join(' ') }].concat(bugRows);
+    }
+
     return {
       finalScore: finalScore,
       tTier: getTierLabel(finalScore),
       typeName: band.typeName,
+      temperament: temperament,
+      profileName: temperament ? temperament.label : band.typeName,
       headline: band.headline,
       stateMessage: band.stateMessage,
-      catchphrase: band.catchphrase(ctx),
-      detailParagraphs: band.detailParagraphs(ctx),
-      bugRows: band.bugRows(ctx),
+      catchphrase: temperament ? temperament.scene : band.catchphrase(ctx),
+      detailParagraphs: detailParagraphs,
+      bugRows: bugRows,
       mission: band.mission,
       summaryTip: band.summaryTip,
       summaryMood: band.summaryMood,
