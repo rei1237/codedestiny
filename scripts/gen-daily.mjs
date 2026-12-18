@@ -1,5 +1,6 @@
 import {TONE_POOLS, ZODIAC_OVERALL_POOL, ZODIAC_PLANET_POOL} from "../lib/fortune/daily-prose.mjs";
 import {dayRotationPick} from "../lib/fortune/daily-pick.mjs";
+import {zodiacDailyReadingKo} from "../lib/fortune/zodiac-sky-reading.mjs";
 /**
  * 매일 운세 생성 (프롬프트 v3) →
  * - fortune/data/daily-YYYY-MM-DD.json
@@ -10,7 +11,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { parseFortuneDate, kstIsoNow } from './lib/fortune-date.mjs';
-import { moonSkyForDate } from './lib/moon-sky.mjs';
+import { moonSkyForDate, sunSignForDate } from './lib/moon-sky.mjs';
 import {
   BRANCH_HANJA,
   STEM_HANJA,
@@ -406,17 +407,29 @@ function mkAnimals() {
   return o;
 }
 
+/**
+ * 🔴 별자리 총평(overall)·하늘 메시지(planet_message)의 한국어는 그날 실제 해·달 자리와
+ * 이 별자리의 각으로 쓴다(lib/fortune/zodiac-sky-reading.mjs, 2026-12-19 3-2b2). 예전에는 날짜 순번으로
+ * 공용 문장("행성의 각이 좁아지는 구간" 등)을 골라 하늘을 보지 않았다. 다른 언어는 기존 풀의 글을
+ * 유지한다(새 고정 문구는 한국어부터). 해·달 자리를 못 구하면 기존 풀 문장을 그대로 쓴다(결과 미전달 금지).
+ */
+function withSkyKo(pooled, kr) {
+  return kr ? { ...pooled, kr } : pooled;
+}
+
 function mkZodiacs() {
   const signs = ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces'];
+  const sunSignId = sunSignForDate(dateStr);
   const o = {};
   signs.forEach((id, i) => {
+    const sky = zodiacDailyReadingKo({ dateStr, signId: id, sunSignId, moonSignId: moonSignEn });
     o[id] = {
       keyword: dayRotationPick(dateStr, `z:${id}|keyword`, KEYWORD_POOL),
       score: { overall: 6 + (i % 4), love: 5 + (i % 5), money: 5 + (i % 5), health: 6 + (i % 4), work: 5 + (i % 5) },
       lucky: { ...dayRotationPick(dateStr, `z:${id}|color`, COLOR_POOL), number: 1 + (i % 9) },
-      planet_message: dayRotationPick(dateStr, `z:${id}|planet`, ZODIAC_PLANET_POOL),
+      planet_message: withSkyKo(dayRotationPick(dateStr, `z:${id}|planet`, ZODIAC_PLANET_POOL), sky?.planet),
       sections: {
-        overall: dayRotationPick(dateStr, `z:${id}|overall`, ZODIAC_OVERALL_POOL),
+        overall: withSkyKo(dayRotationPick(dateStr, `z:${id}|overall`, ZODIAC_OVERALL_POOL), sky?.overall),
         ...toneSections(`z:${id}`)
       },
       cta: [
