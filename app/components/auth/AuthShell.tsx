@@ -20,6 +20,7 @@ import {
 } from "../../_lib/auth-client";
 import { formatKoreanPhoneInput, normalizeKoreanPhoneNumber } from "../../_lib/korean-phone";
 import { resolveAuthReturnPath, sanitizeAuthReturnPath } from "../../_lib/auth-return";
+import { startSocialLogin, type SocialProvider } from "../../_lib/social-login-start";
 import { hydrateAuthSuccessUser, login } from "../../_lib/auth-store";
 import { AUTH_INPUT, AUTH_LABEL } from "./styles";
 import { resolveAuthSpace, type AuthSpace } from "./auth-space";
@@ -27,7 +28,6 @@ import "./auth-space.css";
 import { SHELL_HOME_PATH } from "@/lib/navigation/shellHome";
 
 type AuthMode = "login" | "signup";
-type SocialProvider = "google" | "naver" | "kakao" | "apple";
 type AuthUser = { role?: string; [key: string]: unknown };
 
 /** worker/lib/validation.js 의 MIN_NEW_PASSWORD_LENGTH 와 같은 값이어야 한다(가입·변경 전용). */
@@ -578,29 +578,13 @@ export default function AuthShell({ initialMode }: { initialMode: AuthMode }) {
   const startSocial = (provider: SocialProvider) => {
     if (socialBusy || busy) return;
     setError(""); setSocialBusy(provider);
-    const params = new URLSearchParams({ flow: mode, next: nextPath() });
-    const current = new URLSearchParams(window.location.search);
-    for (const key of ["ref", "rs", "via"]) { const value = current.get(key); if (value) params.set(key, value); }
-    const webStartUrl = `${apiBase}/api/auth/oauth/${provider}/start?${params.toString()}`;
-    const native = (window as unknown as {
-      CodeDestinyNative?: {
-        openAuth?: (input: { provider: SocialProvider; nextPath?: string; flow?: AuthMode }) => Promise<{ ok?: boolean; code?: string; message?: string }>;
-      };
-    }).CodeDestinyNative;
-    if (provider !== "apple" && typeof native?.openAuth === "function") {
-      void native.openAuth({ provider, nextPath: nextPath(), flow: mode }).then((result) => {
-        if (result?.ok !== false) return;
-        // 커스텀탭 플러그인이 없다고 여기서 멈추면 앱에서 소셜 로그인이 통째로 막힌다.
-        // 이 이동은 네이티브가 마지막에 받아 준다 — CodeDestinyNavigationPlugin.shouldOverrideLoad
-        // 이 /api/auth/oauth/ 최상위 이동을 잡아 appRedirect 를 붙인 커스텀탭으로 대신 연다.
-        // 커스텀탭을 못 열면 웹 시작 URL 로 넘긴다. 🔴 넘기기 전에 잠금을 푼다 —
-        // 네이티브 네비게이션 가드가 이 이동을 막으면 화면은 그대로인데 버튼만 영영 잠긴다.
-        if (result?.code === "NATIVE_BROWSER_UNAVAILABLE") { setSocialBusy(null); window.location.assign(webStartUrl); return; }
-        setError(result.message || copy.unavailable); setSocialBusy(null);
-      }).catch(() => { setError(copy.network); setSocialBusy(null); });
-      return;
-    }
-    window.location.assign(webStartUrl);
+    // 네이티브 브릿지 우선·웹 시작 주소 폴백 순서는 공용 헬퍼(app/_lib/social-login-start.ts) 한 곳에 있다 —
+    // 결제 직전 로그인 시트(LoginSheet)도 같은 헬퍼를 쓴다.
+    startSocialLogin({
+      provider, flow: mode, nextPath: nextPath(), apiBase,
+      onRelease: () => setSocialBusy(null),
+      onError: (reason, message) => { setError(reason === "network" ? copy.network : message || copy.unavailable); setSocialBusy(null); },
+    });
   };
 
   const submitEmail = async (event: FormEvent) => {

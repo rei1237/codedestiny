@@ -81,14 +81,17 @@ function extractPlaceholders(value) {
   return [...value.matchAll(/\{[A-Za-z0-9_.-]+\}/g)].map((match) => match[0]).sort();
 }
 
-function findPlaceholderMismatches(baseFlat, localeFlat) {
+// The sky templates are already migrated. Require them even while the rest of ko.json is in progress.
+const requiredSkyKeys = new Set(["fortuneTpl.zodiacNeutral", "fortuneTpl.zodiacSunBadge", "fortuneTpl.zodiacSunOnly"]);
+
+function findPlaceholderMismatches(baseFlat, localeFlat, fileName) {
   const mismatches = [];
   for (const [key, baseValue] of Object.entries(baseFlat)) {
     const basePlaceholders = extractPlaceholders(baseValue);
     if (!basePlaceholders.length) continue;
     // 키 자체가 없는 경우는 missing 검사가 잡는다. 여기서 중복으로 실패시키면
     // 진행 중인 ko.json 이 자리표시자 불일치로 오탐된다.
-    if (!(key in localeFlat)) continue;
+    if (!(key in localeFlat) && !(fileName === MIGRATING_SOURCE_LOCALE && requiredSkyKeys.has(key))) continue;
     const localePlaceholders = extractPlaceholders(localeFlat[key]);
     if (basePlaceholders.join("\u0000") !== localePlaceholders.join("\u0000")) {
       mismatches.push(key);
@@ -143,7 +146,7 @@ for (const fileName of localeFiles) {
   const missing = fileName === MIGRATING_SOURCE_LOCALE ? [] : baseKeys.filter((key) => !(key in flat));
   const extra = keys.filter((key) => !(key in baseFlat));
   const invalid = findInvalidValues(flat);
-  const placeholderMismatches = findPlaceholderMismatches(baseFlat, flat);
+  const placeholderMismatches = findPlaceholderMismatches(baseFlat, flat, fileName);
   const missingNativeKeys = nativeMarkerKeys.filter((key) => typeof valueAtPath(json, key) !== "string");
 
   if (missing.length) failures.push(`${fileName} missing keys: ${missing.slice(0, 20).join(", ")}`);

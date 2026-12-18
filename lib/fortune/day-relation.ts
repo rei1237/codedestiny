@@ -19,7 +19,7 @@ import {
 } from "./zodiac-sky-reading.mjs";
 import type { SignProfile } from "./sign-profiles";
 import { zodiacNameKoFromEn } from "./sign-profiles";
-import { ANIMAL_KEY_BY_BRANCH, BRANCH_KEY, ELEMENT_KEY, SIGN_KEY, TRINE_KEY, ref, type MarkedText } from "./i18n-marker";
+import { ANIMAL_KEY_BY_BRANCH, BRANCH_KEY, SIGN_KEY, TRINE_KEY, ref, type MarkedText } from "./i18n-marker";
 
 /** 띠 → 십이지 지지 */
 const BRANCH_BY_ANIMAL: Record<string, string> = {
@@ -243,7 +243,8 @@ export function zodiacDayRelation(
   moonSignEn: string,
 ): DayRelation | null {
   const sunId = sunSignIdOf(ymd);
-  const moonMatches = String(moonSignEn || "").trim().toLowerCase() === profile.nameEn.toLowerCase();
+  const moonId = normalizeSignId(moonSignEn);
+  const moonMatches = moonId === profile.id;
 
   if (sunId === profile.id) {
     return {
@@ -266,7 +267,8 @@ export function zodiacDayRelation(
   }
 
   const sunProfileName = sunId ? SUN_SIGN_KO[sunId] : null;
-  if (!sunProfileName || !sunId) {
+  const aspects = zodiacSkyAspects(profile.id, sunId, moonId);
+  if (!sunProfileName || !sunId || !aspects.sun) {
     return {
       kind: "neutral",
       badge: "기준일의 하늘",
@@ -279,27 +281,42 @@ export function zodiacDayRelation(
   // 🔴 태양도 달도 내 자리가 아닌 날 — 예전에는 여기서 언제나 "외부 기운이 강하게 끌어당기지 않는
   //    구간"이라고 썼다. 달이 맞은편(대립)이나 사각에 있어도 그랬다(2026-12-19 게자리·달 양자리 실측).
   //    이제 해·달과 이 별자리의 별자리 단위 각을 계산해 판정과 설명을 정한다(zodiac-sky-reading.mjs).
-  //    키(zodiacSunBadge·zodiacNeutral)는 그대로 쓰고 ko 템플릿만 각을 받도록 바꿨다 — 다른 언어는 지금 글을 유지한다.
-  const moonId = normalizeSignId(moonSignEn);
-  const aspects = zodiacSkyAspects(profile.id, sunId, moonId);
-  const moonKo = moonId ? zodiacNameKoFromEn(moonSignEn) : "이동 중";
-  const moonAspect = aspectLabelKo(aspects.moon);
+  //    각과 해설도 별자리 이름처럼 사전 키로 전달해야 언어를 전환할 때 한국어가 섞이지 않는다.
   const sunAspect = aspectLabelKo(aspects.sun);
   const leadBadge = zodiacLeadBadgeKo(aspects);
   const reading = zodiacRelationReadingKo(aspects);
-  return {
+  const sun = ref(SIGN_KEY, sunId, sunProfileName);
+  const sign = ref(SIGN_KEY, profile.id, profile.nameKo);
+  const sunAngle = `@fortuneVar.sky.angle.${aspects.sun.key}`;
+  const sunReading = `@fortuneVar.sky.sun.${aspects.sun.key}`;
+  const aspect = aspects.lead?.aspect
+    ? `@fortuneVar.sky.${aspects.lead.body}Badge.${aspects.lead.aspect.key}`
+    : "@fortuneVar.sky.noMajor";
+  const shared: Pick<DayRelation, "kind" | "badge" | "badgeI18n"> = {
     kind: zodiacLeadKind(aspects),
     badge: `태양 ${sunProfileName} · ${leadBadge}`,
-    badgeI18n: { key: "fortuneTpl.zodiacSunBadge", vars: { sun: ref(SIGN_KEY, sunId, sunProfileName), aspect: leadBadge } },
+    badgeI18n: { key: "fortuneTpl.zodiacSunBadge", vars: { sun, aspect } },
+  };
+  if (!moonId || !aspects.moon) {
+    return {
+      ...shared,
+      detailI18n: { key: "fortuneTpl.zodiacSunOnly", vars: { sun, sign, sunAspect: sunAngle, sunReading } },
+      detail: `기준일 태양은 ${sunProfileName}에 있습니다. ${profile.nameKo}에서 보면 태양은 ${sunAspect} 자리입니다. ${reading}`,
+    };
+  }
+  const moonKo = zodiacNameKoFromEn(moonSignEn);
+  const moonAspect = aspectLabelKo(aspects.moon);
+  return {
+    ...shared,
     detailI18n: {
       key: "fortuneTpl.zodiacNeutral",
       vars: {
-        sun: ref(SIGN_KEY, sunId, sunProfileName),
-        moon: moonId ? ref(SIGN_KEY, moonId, moonKo) : moonKo,
-        sign: ref(SIGN_KEY, profile.id, profile.nameKo),
-        moonAspect,
-        sunAspect,
-        reading,
+        sun, sign,
+        moon: ref(SIGN_KEY, moonId, moonKo),
+        moonAspect: `@fortuneVar.sky.angle.${aspects.moon.key}`,
+        sunAspect: sunAngle,
+        moonReading: `@fortuneVar.sky.moon.${aspects.moon.key}`,
+        sunReading,
       },
     },
     detail: `기준일 태양은 ${sunProfileName}, 달은 ${moonKo}에 있습니다. ${profile.nameKo}에서 보면 달은 ${moonAspect}, 태양은 ${sunAspect} 자리입니다. ${reading}`,

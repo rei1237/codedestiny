@@ -1,0 +1,19 @@
+/* 결제 직전 로그인 시트(FLOW_V2 STEP 4). 360px 우선, 하단 고정 + safe-area. 버튼 색은 AuthShell 소셜 버튼과 같다. */
+.backdrop{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,14,24,.55)}
+.panel{width:100%;max-width:560px;max-height:calc(100dvh - 24px);overflow-y:auto;box-sizing:border-box;padding:20px 16px calc(16px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:#fbf7f1;color:#2b2430;font:400 16px/1.6 var(--font-body,system-ui,sans-serif);word-break:keep-all;box-shadow:0 -8px 32px rgba(0,0,0,.2)}
+.head{display:flex;align-items:flex-start;gap:8px}
+.title{flex:1;margin:0;font-size:20px;line-height:1.4;font-weight:800}
+.close{flex:none;width:44px;height:44px;margin:-8px -8px 0 0;border:0;border-radius:999px;background:transparent;color:#6b6070;font-size:26px;line-height:1;cursor:pointer}
+.sub{margin:6px 0 16px;font-size:15px;color:#6b6070}
+.buttons{display:grid;gap:10px}
+.provider,.email{display:flex;align-items:center;justify-content:center;min-height:52px;padding:10px 16px;border:1.5px solid transparent;border-radius:12px;font:inherit;font-size:16px;font-weight:800;text-decoration:none;cursor:pointer;box-sizing:border-box}
+.provider[data-provider=kakao]{border-color:#e3cb00;background:#FEE500;color:#191919}
+.provider[data-provider=naver]{border-color:#03a94d;background:#03C75A;color:#fff}
+.provider[data-provider=google]{border-color:#d9dce5;background:#fff;color:#252735}
+.provider[data-provider=apple]{border-color:#000;background:#000;color:#fff}
+.provider:disabled{opacity:.55;cursor:progress}
+.email{border-color:#8f8494;background:transparent;color:#2b2430}
+.provider:focus-visible,.email:focus-visible,.close:focus-visible,.note a:focus-visible{outline:3px solid color-mix(in srgb,#b4466b 55%,transparent);outline-offset:2px}
+.error{margin:12px 0 0;font-size:14px;font-weight:700;color:#a3213f}
+.note{margin:12px 0 0;font-size:13px;color:#6b6070}
+.note a{display:inline-flex;align-items:center;min-height:44px;color:#6b6070;text-decoration:underline}
