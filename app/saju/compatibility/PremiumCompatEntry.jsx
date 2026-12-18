@@ -1,33 +1,32 @@
+import DestinyIcon from "@/app/components/icons/DestinyIcon";
+import { CHAPTER_TOTAL, FEATURE_AMOUNT_KRW } from "./premium/_lib/premium-delivery";
 import styles from "./PremiumCompatEntry.module.css";
 
-// /saju/compatibility/ 소개 페이지의 고급 궁합 진입 카드. 결제·입력 화면(noindex)으로만 보낸다.
-export default function PremiumCompatEntry() {
+// 공개 소개와 입력 화면에서 같은 표지와 가격을 쓴다.
+export default function PremiumCompatEntry({ detail = false, paymentLabel = `단건 결제 ${FEATURE_AMOUNT_KRW.toLocaleString("ko-KR")}원` }) {
+  const Title = detail ? "h1" : "strong";
   return (
-    <a className={styles.entry} href="/saju/compatibility/premium/">
+    <header className={styles.entry}>
       <img
-        src="/images/service-introductions/tea-saju-compat-640.webp"
-        srcSet="/images/service-introductions/tea-saju-compat-320.webp 320w, /images/service-introductions/tea-saju-compat-640.webp 640w, /images/service-introductions/tea-saju-compat-960.webp 960w"
-        sizes="(max-width: 600px) 92vw, 336px"
-        width={640}
-        height={427}
-        alt="연이의 사주 궁합 상담 장면"
-        loading="lazy"
+        src="/images/yeoni/compatibility.webp"
+        width={1080}
+        height={720}
+        alt="찻잔 두 개를 앞에 두고 이야기를 기다리는 연이"
+        loading={detail ? "eager" : "lazy"}
         decoding="async"
       />
       <div className={styles.copy}>
-        <span className={styles.eyebrow}>달빛 아래 연이가 쓰는 두 사람의 이야기</span>
-        <strong>사주 고급 궁합</strong>
-        <span className={styles.description}>
-          합과 충, 서로 채워 주는 오행, 상대의 이성 기질 지표와 전생 인연을 근거와 함께 계산하고 네 장의 풀이로 관계의 흐름과 실천을 정리해 드려요.
-        </span>
-        <ul className={styles.features}>
-          <li>합충·오행 카드</li>
-          <li>이성 기질 지표</li>
-          <li>전생 인연</li>
-          <li>보관함 저장</li>
-        </ul>
-        <b>고급 궁합 보기 · 10,000원 <span aria-hidden="true">→</span></b>
+        <Title className={styles.title}>연이의 고급 궁합</Title>
+        <p className={styles.question}>좋아하는데 왜 자꾸 엇갈릴까요?</p>
+        <p className={styles.description}>
+          두 사람의 사주를 보며 서로 끌리는 이유와 다툰 뒤 건넬 말을 함께 찾아봐요.
+        </p>
+        <p className={styles.price}>풀이 {CHAPTER_TOTAL}장{paymentLabel ? ` · ${paymentLabel}` : ""}</p>
+        <a className={styles.start} href={detail ? "#compat-form" : "/saju/compatibility/premium/#compat-form"}>
+          <DestinyIcon name="heart" size={18} variant="filled" />
+          {detail ? "두 사람 정보 입력하기" : "고급 궁합 보기"}
+        </a>
       </div>
-    </a>
+    </header>
   );
 }

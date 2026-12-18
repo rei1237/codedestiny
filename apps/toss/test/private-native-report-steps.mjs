@@ -27,10 +27,10 @@ export async function startNativeReport(page,origin,key){
  await enter(page,origin,key);
  if(key==='saju-compat-premium'){
   await page.getByLabel('생년월일',{exact:true}).fill('19900312');
-  await page.getByRole('radio',{name:'여성'}).check();await page.getByRole('checkbox',{name:/태어난 시간을 몰라요/}).check();
+  await page.getByRole('radio',{name:'여성'}).check();await page.getByRole('checkbox',{name:'시간 모름'}).check();
   await page.getByRole('button',{name:'상대 정보 입력하기'}).click();
   await page.getByLabel('생년월일',{exact:true}).fill('19920811');
-  await page.getByRole('radio',{name:'남성'}).check();await page.getByRole('checkbox',{name:/태어난 시간을 몰라요/}).check();
+  await page.getByRole('radio',{name:'남성'}).check();await page.getByRole('checkbox',{name:'시간 모름'}).check();
   await page.getByRole('button',{name:'관계 유형 고르기'}).click();await page.getByLabel('지금 두 사람의 관계').selectOption('reunion');
   await page.getByRole('button',{name:/토스 로그인하고/}).click();await page.getByRole('button',{name:'토스로 로그인하기'}).click();
   await page.getByRole('button',{name:/심층 리포트 열기/}).waitFor();
