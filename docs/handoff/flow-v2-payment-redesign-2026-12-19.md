@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-19
-next: STEP 2b — 탭 4개·전체 보기 경로·셸 그리드 해외 로케일은 플래그 on 출시 묶음으로 설계 후 구현, 그다음 STEP 3 계획 보고(네오 승인 필요)
+next: STEP 4 지시서 계획 보고부터(로그인 직전 이동·제자리 복귀) — STEP 3 결정 대기 3건(찻잔 주제, 작명 입력 의미, 흑월 초안)도 함께 묻기
 ---
 
 # 결제 동선 개편(FLOW_V2) 인수인계
@@ -118,5 +118,25 @@ STEP 1 파일: `lib/flow-v2/flags.mjs`(FLOW_V2=false), `lib/catalog/product-cata
 - [x] STEP 2a 홈 그리드 — 1a35108b2e. lib/catalog/render-flow-v2-home.mjs + js/core/flow-v2-home.js(칩 필터, role=tablist, 좌우 화살표) + templates/home-funnel.html `{{flowV2Home}}{{categorySections}}` 한 줄 + build-home-funnel.mjs vars.flowV2Home. 플래그 off 면 빈 값(셸 diff 는 캐시버스트 스탬프뿐), __tests__/ui/flow-v2-home.test.mjs 2/2. 플래그 임시 on 360px 실측: 12카드, 연애 칩 2카드, visual-checker 통과(대비 제목 15.4:1, 잘림 없음). 미확인: 페이지 단위 가로 스크롤. 의견: 이미지 없는 카드 3장(사주 2·궁합) 옆 빈 공간.
   - SEO: 플래그 off 라 공개 URL 변화 없음(영향 없음). perf:home 은 플래그 on 출시 묶음에서 측정.
 - [ ] STEP 2b (플래그 on 출시 묶음): 탭 4개(mobile-tabs.ts·index.html 수기 미러·verify:mobile-bottom-nav-sync — 정적 미러는 플래그 분기가 안 되므로 on 전환 커밋에서 함께 바꿈), 전체 보기 `/ggulggul/services/` + 푸터 25링크 이동 + sitemap, 셸 그리드 해외 로케일(셸 런타임은 catalog 네임스페이스를 안 읽음 — 지금 카드는 ko 고정), 카드 href 는 STEP 3 에서 `/consultations/<id>/`. 신뢰 문구 "10년 경력"은 brand-facts 근거 없음(네오=대표 명리학자 박병하 활동명만) → 네오에게 근거 요청. AppChrome 숨김은 /checkout·/yeongnyangi(IMMERSIVE)·/login(AUTH) 이미 적용됨.
-- [ ] STEP 3~8: 네오의 지시서를 받아 계획 보고부터
+- [x] STEP 3 상품 화면 — 901e71ef57 (2026-12-19 네오 "STEP 3 계획대로 진행해줘"). FLOW_V2 on 일 때만 `/consultations/<catalogId>/` 12개 생성(noindex, canonical 자기 자신), 이야기 슬러그 13개는 그대로. 파일: `app/consultations/[slug]/_flow-v2/{FlowV2ProductScreen.tsx,copy.ts,useCatalogDraft.ts,startCheckout.ts,flow-v2.module.css}`, `lib/catalog/checkout-adapters.mjs`(buildCheckoutPlan → href·writes·gaps), 홈 카드 href → `/consultations/<id>/`(linkTo:'legacy' 로 옛 목적지). 테스트 node 54 pass(typed-birth 가드 포함), tsc 0, check:fast exit 0.
+  - 검수(플래그 임시 on, dev 360×780): 3개 화면 200·pageerror 0, 깊이 전환 가격 반영, 초안 sessionStorage `cd:flowv2:draft:<id>`, CTA 는 스크롤·포커스 중에도 뷰포트 안(데스크톱 에뮬레이션 — 실기기 키보드 미검증). visual-checker 결함 수정: 입력 테두리 1.35:1→#8f8494, 성별 보이는 라벨, 깊이 "✓ 선택됨", 칩 44px, 생년월일 달력 피커→숫자 마스크(가드). 미확인: 첫 방문 쿠키 배너+CTA 가 뷰포트 35%, 페이지 하단 빈 네이비 띠.
+  - 0원 표시: usedCoin = 월한도 − monthlySpendRemainingCoin(passLimitCoin 은 1회 상한). 잔여를 모르거나 stale 이면 0원 약속 안 함. 이용권 보유 상태 화면은 미검증.
+  - 인계 갭 표 (prefilled=기존 채널로 채움 / navigate-only=그 페이지에서 재입력):
+
+    | 상품 | 이동 | 본인 | 상대 | 질문 |
+    |---|---|---|---|---|
+    | new-year-2027 | /new-year-ai-consultation/ | prefilled(seo-landing) | – | – |
+    | saju-reading | /yeongnyangi/fortune/?flow=legacy&domain=saju&fish=mackerel\|tuna | 저장 프로필 선택 때만 | – | – |
+    | saju-question | /yeongnyangi/fortune/?flow=question&… | 저장 프로필 선택 때만 | – | prefilled(yeongnyangi:consultation-login-draft) |
+    | tarot-three | /fortune-tea-house/ | 질문과 함께 | – | prefilled(cd_tea_question_draft, 찻잔 star-black-tea 기본) |
+    | love-now / love-pattern / life-golden-map / six-arts-fusion | 각 상품 페이지 | prefilled(seo-landing) | – | – |
+    | compatibility base | /saju/compatibility/ | navigate-only | navigate-only | – |
+    | compatibility deep | /saju/compatibility/premium/ | prefilled(cd:sajuCompatPremium:prefill:v1) | prefilled | – |
+    | year-caution | /heukwol/ | navigate-only | – | – |
+    | neo-direct-strategy | /neo-operation-room/ | navigate-only | – | navigate-only |
+    | baby-naming | /naming-ai/ | prefilled(seo-landing) | navigate-only | – |
+
+  - 네오 결정 필요: ① 찻집 찻잔(주제) 선택을 새 화면에 둘지(지금은 기본 star-black-tea) ② 작명 카탈로그 inputs=me+partner 인데 작명 페이지는 시드를 아이 출생 칸에 채움 — 의미 정리 ③ 흑월 login-wall-draft 재사용 여부(지금 navigate-only). 새 UI 문구는 ko 전용.
+  - 기존 모순(보고만): `/consultations/<slug>/` 13개는 noindex 인데 generate-sitemap.mjs:104 가 sitemap 에 넣는다.
+- [ ] STEP 4~8: 지시서별 계획 보고부터
 - [ ] 끝나면 이 문서 status: done
