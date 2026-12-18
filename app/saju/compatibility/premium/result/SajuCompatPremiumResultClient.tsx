@@ -176,6 +176,7 @@ function StaticCards({ cards }: { cards: Rec }) {
 // 보관함(/records/view/)도 같은 렌더러로 저장 원본을 그린다. saved 면 제목 계층과 바깥 링크만 바꾼다.
 export function SajuCompatPremiumReading({ result, saved = false }: { result: PremiumResult; saved?: boolean }) {
   const cards = rec(result.staticCards);
+  const chapters = list(result.chapters).map(rec);
   const Title = saved ? "h2" : "h1";
   return (
     <article className={styles.result}>
@@ -186,12 +187,21 @@ export function SajuCompatPremiumReading({ result, saved = false }: { result: Pr
         {list(result.keywords).length ? (
           <ul className={styles.keywords}>{list(result.keywords).map(text).filter(Boolean).map((word) => <li key={word}>{word}</li>)}</ul>
         ) : null}
+        {chapters.length ? (
+          <nav className={styles.contents} aria-label="궁합 풀이 목차">
+            {chapters.map((chapter, index) => (
+              <a key={index} href={`#scp-ch-${index}`}>{index + 1}장 {text(chapter.label)}</a>
+            ))}
+          </nav>
+        ) : null}
       </header>
       <StaticCards cards={cards} />
-      {list(result.chapters).map(rec).map((chapter, index) => (
+      {chapters.map((chapter, index) => (
         <section key={text(chapter.key) || index} className={styles.chapter} aria-labelledby={`scp-ch-${index}`}>
-          <p className={styles.cardEyebrow}>{index + 1}장</p>
-          <h2 id={`scp-ch-${index}`} className={styles.chapterTitle}>{text(chapter.label)}</h2>
+          <h2 id={`scp-ch-${index}`} tabIndex={-1} className={styles.chapterTitle}>
+            <span className={styles.cardEyebrow}>{index + 1}장</span>
+            {text(chapter.label)}
+          </h2>
           {list(chapter.sections).map(rec).map((section, sectionIndex) => (
             <div key={sectionIndex} className={styles.section}>
               <h3>{text(section.title)}</h3>

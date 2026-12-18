@@ -24182,18 +24182,12 @@ function _seSajuCompatAppendPremiumCta(resultArea, name, bd, calType, type) {
   var timeNote = timeText ? '' : '<p class="cd-scp-time-note">상대의 태어난 시간을 몰라 정오(12시) 기준으로 계산했어요. 시주(時柱)와 관련된 내용은 가볍게 참고해 주세요.</p>';
   resultArea.insertAdjacentHTML('beforeend', timeNote
     + '<aside class="cd-scp-cta" aria-labelledby="cdScpCtaTitle">'
-    + '<span class="cd-yehwa-sprig cd-yehwa-sprig--tl cd-scp-cta__sprig" aria-hidden="true"></span>'
-    + '<span class="cd-yehwa-sparkle cd-scp-cta__sparkle" aria-hidden="true"></span>'
-    + '<span class="cd-scp-cta__eyebrow">달빛 아래 연이가 쓰는 두 사람의 이야기</span>'
-    + '<h4 id="cdScpCtaTitle" class="cd-scp-cta__title">사주 고급 궁합</h4>'
-    + '<p class="cd-scp-cta__desc">라이트 궁합(3,000원)은 명식 계산으로 바로 보여 드리는 정적 풀이예요. 고급 궁합은 두 사람의 명식을 근거와 함께 다시 계산하고, 연이가 네 장의 풀이로 관계의 흐름과 실천을 정리해 드려요.</p>'
-    + '<ul class="cd-scp-cta__list">'
-    + '<li>관계 총론 · 성향·소통 · 신뢰·이성 기질 · 시기·실천, 네 장의 해석</li>'
-    + '<li>상대의 이성 기질 지표 — 단정하지 않고 명식 근거와 함께 보여 드려요</li>'
-    + '<li>합충·오행 카드, 전생 인연, 보관함 저장</li>'
-    + '</ul>'
+    + '<img class="cd-scp-cta__cover" src="/images/yeoni/compatibility.webp" width="1080" height="720" alt="찻잔 두 개를 준비한 연이" loading="lazy" />'
+    + '<div class="cd-scp-cta__body">'
+    + '<h4 id="cdScpCtaTitle" class="cd-scp-cta__title">연이의 고급 궁합</h4>'
+    + '<p class="cd-scp-cta__desc">어떤 말에 마음이 풀릴까요? 둘이 잘 맞는 점과 대화 습관, 신뢰를 쌓는 법과 앞으로 3년의 흐름을 네 장에 담아 드려요.</p>'
     + '<a class="cd-scp-cta__btn" href="' + _SE_SAJU_COMPAT_PREMIUM_HREF + '" data-cd-scp-prefill>고급 궁합 보기 · 10,000원 <span aria-hidden="true">→</span></a>'
-    + '<p class="cd-scp-cta__fine">결제는 다음 화면에서 내용을 확인한 뒤에 진행돼요. 입력한 두 사람의 정보는 미리 채워 드려요.</p>'
+    + '<p class="cd-scp-cta__fine">두 사람의 정보를 이어서 쓸 수 있어요. 결제 전에 내용을 확인해 주세요.</p></div>'
     + '</aside>');
   var link = resultArea.querySelector('[data-cd-scp-prefill]');
   if (!link) return;

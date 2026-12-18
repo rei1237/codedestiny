@@ -56,8 +56,8 @@ export default function SukuyoCalendarPage() {
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
           <h1 className="text-2xl font-bold sm:text-3xl">27숙 달력 — 날짜마다 바뀌는 달의 자리를 읽는 법</h1>
           <p className="leading-8">
-            숙요점은 태양이 아니라 달을 기준으로 삼는 별자리 체계입니다. 달이 하늘을 한 바퀴 도는 동안 스물일곱 개의
-            자리를 차례로 지나가고, 그날 달이 머무는 자리가 그 하루의 결을 정한다고 봅니다. 이 달력은 날짜를 고르면
+            숙요점은 태양이 아니라 달을 기준으로 삼는 별자리 체계입니다. 달이 하늘을 한 바퀴 도는 길을 스물일곱 개의
+            자리로 나누고, 날마다 월숙표가 정한 자리가 그 하루의 결을 정한다고 봅니다. 이 달력은 날짜를 고르면
             그날의 숙과 함께 어울리는 일, 조심할 일, 관계와 일에서의 조언을 한 화면에 펼쳐 놓습니다.
           </p>
 

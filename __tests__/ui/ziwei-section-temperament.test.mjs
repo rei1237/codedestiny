@@ -15,7 +15,7 @@ const build = (featureKey, { birth, gender }, extra = {}) => buildSajuSectionHtm
 
 test('the four ziwei chapters pick their edition before rendering', () => {
   const route = readFileSync('worker/routes/saju-section.js', 'utf8');
-  assert.match(route, /EDITION_FIRST_READINGS = new Set\(\[\.\.\.FIXED_JUDGEMENT_READINGS, \.\.\.ZIWEI_EDITION_FIRST\]\)/);
+  assert.match(route, /EDITION_FIRST_READINGS = new Set\(\[\.\.\.FIXED_JUDGEMENT_READINGS, \.\.\.ZIWEI_EDITION_FIRST(?:, \.\.\.SUKUYO_EDITION_FIRST)?\]\)/);
   const listed = JSON.parse(/const ZIWEI_EDITION_FIRST = (\[.*?\]);/.exec(route)[1]);
   assert.deepEqual([...listed].sort(), [...ZIWEI_SECTION_FEATURE_KEYS].sort());
   assert.equal((route.match(/EDITION_FIRST_READINGS\.has\(/g) || []).length, 2, 'public and account paths both resolve the edition first');
