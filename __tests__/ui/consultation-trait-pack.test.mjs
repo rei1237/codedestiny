@@ -63,6 +63,17 @@ describe('성향 묶음', () => {
     assert.equal(missingTraitText(pack, 'first', ''), '');
     assert.equal(missingTraitText(pack, 'none', body), '');
   });
+  // 2-6d: 다른 글에서 이미 풀어 쓴 성향은 다시 붙이지 않지만, 스치듯 한 걸음만 나온 성향 때문에 이 장의 문단이 빠지지는 않는다.
+  it('다른 글에 두 걸음 이상 나온 성향만 이미 말한 것으로 본다', () => {
+    const pack = buildTraitPack({ profiles: [saju], chapters });
+    assert.equal(pack.rows.love.role, 'topic');
+    const body = '이직은 조건을 확인한 뒤에 움직이는 편이 낫다.';
+    const once = '동료 사이에서도 말과 행동이 같은 사람에게 열리고, 작은 거짓말 하나에는 오래 닫혀요.';
+    const twice = `${once} 닫힌 일은 이유를 한 문장으로 알려 주고 고칠 기회를 한 번 주세요.`;
+    assert.ok(missingTraitText(pack, 'love', body, once).includes('고칠 기회를 한 번 주세요.'));
+    assert.equal(missingTraitText(pack, 'love', body, twice), '');
+    assert.equal(missingTraitText(pack, 'love', `${body} ${once}`), '');
+  });
 
   it('원고의 모든 해요체 말끝을 해라체와 합니다체로 바꾼다', () => {
     const dir = new URL('../../worker/lib/trait-profile/', import.meta.url);

@@ -49,6 +49,7 @@ const expectedCosts = {
   "sukuyo-relationship-encyclopedia": 50,
   "physiognomy-compatibility": 50,
   "physiognomy-pastlife-compatibility": 50,
+  "physiognomy-mayi-deep": 100,
   "profile-card-manage": 10,
   // 작명(훈민정음 작명소) — 300코인 = 30,000원. 워커 라우트(worker/routes/naming-prompt.js)와
   // 프론트(app/naming-ai/NamingAiClient.tsx)가 이 값을 상수로 들고 있어 정본과 어긋나면
@@ -82,6 +83,8 @@ for (const featureKey of [
 
 assert.match(destinyProfileSource, /_dpResolvePaidGateReasonFeatureKey/, "common paid gate must resolve legacy paid reasons");
 assert.match(physiognomySource, /featureKey:\s*['"]physiognomy-compatibility['"]/, "physiognomy compatibility must pass its canonical featureKey into billing gate");
+assert.match(physiognomySource, /featureKey:\s*['"]physiognomy-mayi-deep['"]/, "Mayi readings must use a separate per-use billing key");
+assert.match(physiognomySource, new RegExp("_cdCoinGatePerUse\\(" + FEATURE_KEY_PRICE_TABLE["physiognomy-mayi-deep"].cost + ", '연이의 마의상법 심층 관상'"), "Mayi gate price must match the registry");
 assert.match(pastLifeFaceSource, /featureKey:\s*['"]physiognomy-pastlife-compatibility['"]/, "past-life physiognomy compatibility must pass its canonical featureKey into billing gate");
 assert.doesNotMatch(physiognomySource, /physiognomy-pastlife-compatibility/, "past-life compatibility gate must live in PastLifeFaceUI.js only (no duplicate gate left in PhysiognomyUI.js)");
 assert.match(destinyProfileSource, /PROFILE_CARD_MANAGE_FEATURE_KEY = 'profile-card-manage'/, "profile cards must use canonical billing key");
@@ -110,6 +113,7 @@ for (const featureKey of [
   "vedic-compatibility-per-use",
   "physiognomy-compatibility",
   "physiognomy-pastlife-compatibility",
+  "physiognomy-mayi-deep",
   "saju_ai_prompt_generator",
   "ziwei_ai_prompt_generator",
   "astrology_ai_prompt_generator",

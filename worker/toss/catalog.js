@@ -1,3 +1,4 @@
+import {MAYI_SALE} from '../../lib/toss-mayi-sale.mjs';
 import {TossError} from './policy.js';
 import {consultationService} from './services.js';
 
@@ -12,7 +13,7 @@ export const APPROVED_TOSS_PRODUCTS = Object.freeze([
   Object.freeze({productId:'saju_tuna',serviceId:'yeongnyangi',sku:'ait.0000019957.dbefe89f.1ddf9cc158.4555586416',supplyPriceKRW:27000,approvedPriceKRW:29700,priceEvidence:'https://apps-in-toss.toss.im/workspace/21957/mini-app/ai-saju-studio/in-app-purchase/list?tab=products&inAppProductId=ait.0000019957.dbefe89f.1ddf9cc158.4555586416',approved:true}),
 ]);
 export const APPROVED_TOSS_TAROT_LIBRARY_PRODUCTS = Object.freeze([]);
-export const APPROVED_TOSS_NATIVE_PRODUCTS = Object.freeze([]);
+export const APPROVED_TOSS_NATIVE_PRODUCTS = Object.freeze(MAYI_SALE ? [MAYI_SALE] : []);
 // New sales must have one unambiguous owner across every registry. Stored
 // purchases are restored from their original receipt, independently of sales.
 export function assertUniqueApprovedSaleSkus(registries=[APPROVED_TOSS_PRODUCTS,APPROVED_TOSS_TAROT_LIBRARY_PRODUCTS,APPROVED_TOSS_NATIVE_PRODUCTS]) {

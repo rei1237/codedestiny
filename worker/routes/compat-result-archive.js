@@ -13,7 +13,7 @@
 //    소비해 증빙을 남긴다(멱등 — 뒤늦은 pass-check 와 두 번 깎이지 않는다). sukuyo-archive.js 와 같다.
 //
 // 궁합이 아닌 브라우저 계산형 회당 결과도 같은 검증·저장을 쓴다:
-// POST /api/result-archive/<destiny-compass-crossroads|destiny-compass-future-sim|destiny-compass-life-voyage>
+// POST /api/result-archive/<destiny-compass-crossroads|destiny-compass-future-sim|destiny-compass-life-voyage|physiognomy-mayi-deep>
 import { FEATURE_KEY_PRICE_TABLE } from "../lib/paid-feature-registry.js";
 import { requireUserFromRequest } from "../lib/auth.js";
 import { connectDb } from "../lib/db.js";
@@ -122,6 +122,15 @@ const describeCompassTimeline = (facts) => ({
 });
 
 export const RESULT_ARCHIVE_FEATURES = Object.freeze({
+  // 사진·좌표 데이터는 저장하지 않는다. 비율을 설명하는 문장을 포함한 상담 글만 남긴다.
+  "physiognomy-mayi-deep": Object.freeze({
+    featureKey: "physiognomy-mayi-deep",
+    reportType: "physiognomy-mayi-deep",
+    title: FEATURE_KEY_PRICE_TABLE["physiognomy-mayi-deep"].reason,
+    facts: {},
+    textOnly: true,
+    describe: () => ({ summary: "", targetName: "", chart: {} }),
+  }),
   "destiny-compass-crossroads": Object.freeze({
     featureKey: "destiny-compass-crossroads",
     reportType: "destiny-compass-crossroads",
@@ -179,7 +188,13 @@ export async function handleCompatResultArchive(request, env, featureSlug, featu
   }
   const facts = normalizeArchiveFacts(body.facts, spec.facts);
   const sections = normalizeArchiveSections(body.sections);
-  if (!Number.isFinite(facts.score) || !sections.length) return fail(400, "RESULT_REQUIRED", "저장할 궁합 결과가 없습니다.");
+  if (spec.textOnly) {
+    if (!sections.length || sections.some(({ title, body }) => /data:image\//i.test(title + body))) {
+      return fail(400, "RESULT_REQUIRED", "사진을 제외한 상담 글을 보내 주세요.");
+    }
+  } else if (!Number.isFinite(facts.score) || !sections.length) {
+    return fail(400, "RESULT_REQUIRED", "저장할 궁합 결과가 없습니다.");
+  }
   const profileId = text(body.profileId, 80);
 
   const proof = await provePerUse(env, spec, {
@@ -209,6 +224,7 @@ export async function handleCompatResultArchive(request, env, featureSlug, featu
   };
 
   const doc = await upsertPaidResultArchive(env, {
+    preserveOriginal: spec.textOnly === true,
     userId: auth.userId,
     executionKey,
     featureKey: spec.featureKey,

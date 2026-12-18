@@ -319,6 +319,13 @@ export const PAID_NON_LLM_DELIVERY_FIXTURES = Object.freeze([
     "function applyOgwanMoleUnlock()",
   ),
   sameSurface(
+    "physiognomy-mayi-deep",
+    "per_use",
+    "PhysiognomyUI.js",
+    "featureKey: 'physiognomy-mayi-deep'",
+    "function applyMayiUnlock(",
+  ),
+  sameSurface(
     "physiognomy-pastlife-compatibility",
     "per_use",
     "PastLifeFaceUI.js",

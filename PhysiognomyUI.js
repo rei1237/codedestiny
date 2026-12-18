@@ -12,7 +12,7 @@ let canvasCtx = null;
 let isAnalyzing = false;
 let analysisComplete = false;
 let landmarksData = null;
-let currentMode = 'camera';
+let currentMode = 'file';
 let selectedPhyGender = null; // 'female' | 'male' | null(자동 감지) — 선택 화면 토글, 새 분석마다 유지(궁합 2인 촬영에도 그대로 적용)
 let _phyFrameCount = 0; // 프레임 스로틀용
 let _phyUploadToken = 0;
@@ -41,11 +41,11 @@ const PHY_MEDIAPIPE_CDN_BASES = [
 ];
 let _phyFaceMeshAssetBase = `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@${PHY_MEDIAPIPE_VERSION.faceMesh}`;
 const PHY_LOADING_STEPS = [
-  '이미지의 윤곽을 정리하는 중입니다.',
-  '이목구비의 균형을 읽고 있습니다.',
-  '얼굴형과 분위기 데이터를 분석 중입니다.',
-  '관상적 특징을 해석으로 변환하고 있습니다.',
-  'Code:Destiny 스타일로 결과를 정리하고 있습니다.'
+  '사진의 윤곽을 살피고 있어요.',
+  '이마와 미간의 위치를 찾고 있어요.',
+  '눈과 코, 입의 간격을 살피고 있어요.',
+  '얼굴의 세 구간을 비교하고 있어요.',
+  '연이가 수첩에 단서를 정리하고 있어요.'
 ];
 
 // ── 랜드마크 앙상블 ──
@@ -280,7 +280,7 @@ styleLink.textContent = `
     50% { top: 100%; }
     100% { top: -15%; }
   }
-  
+
   .privacy-notice {
     background: rgba(15, 23, 42, 0.72);
     border: 1px solid rgba(148, 163, 184, 0.22);
@@ -660,7 +660,7 @@ styleLink.textContent = `
     from { opacity: 0; transform: translateY(30px) scale(0.95); }
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
-  
+
   .animal-badge {
     width: 130px;
     height: 130px;
@@ -753,22 +753,144 @@ styleLink.textContent = `
   }
   .phy-premium-cta:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(16,185,129,0.35); }
   .phy-premium-lock-note { font-size: 0.72rem; color: #64748b; margin-top: 2px; }
+  /* 연이의 관상첩 • 종이 바탕, 먹색 글씨와 인주색 선택 표시 */
+  #physiognomy-app {
+    --ink:#283e39; --seal:#973528; --paper:#fff8e9; --rule:#d6c3a4;
+    --brush:var(--font-serif,'Noto Serif KR','Batang',serif);
+    background:#ede1cb; color:var(--ink);
+  }
+  #physiognomy-app [hidden] { display:none!important }
+  #physiognomy-app .phy-header { padding:0 max(16px,calc(50% - 272px)); background:#213935; box-shadow:none; border-bottom:2px solid #b59761 }
+  #physiognomy-app .phy-title { font:700 16px var(--brush); color:#fff3d9; text-shadow:none }
+  #physiognomy-app .phy-close-btn { width:44px; height:44px; margin-right:-10px }
+  #physiognomy-app .phy-content {
+    padding:0 14px max(30px,env(safe-area-inset-bottom)); word-break:keep-all; overflow-wrap:anywhere;
+    scrollbar-color:#a78e69 #f8ecd7; position:relative;
+    background:linear-gradient(90deg,#e1d0b4,#fbf2e0 max(0px,50% - 300px),#fbf2e0 min(100%,50% + 300px),#e1d0b4);
+  }
+  #physiognomy-app .phy-content > * { flex-shrink:0; box-sizing:border-box }
+  #physiognomy-app :focus-visible { outline:3px solid #ab4a29; outline-offset:2px }
+  #physiognomy-app button { cursor:pointer; font-family:inherit }
+  #physiognomy-app button:disabled { cursor:wait; opacity:.64 }
+  #physiognomy-app .phy-welcome { width:min(100vw,600px); position:relative }
+  .phy-welcome img { display:block; width:100%; height:auto; border-bottom:1px solid #b89965 }
+  #physiognomy-app .phy-welcome h2 {
+    position:absolute; top:47%; left:5%; transform:translateY(-50%); margin:0; padding:0; text-align:left;
+    font:800 clamp(21px,6.1vw,36px)/1.34 var(--brush); letter-spacing:-.045em; color:#2e3934;
+  }
+  #physiognomy-app .phy-ask { display:flex; align-items:center; gap:12px; width:min(100%,530px); text-align:center; color:#654832; font:700 16px/1.45 var(--brush); margin:16px 0 13px }
+  .phy-ask::before,.phy-ask::after { content:''; flex:1; border-top:1px solid #cdb28a }
+  .phy-courses { width:min(100%,530px); display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:0 0 16px }
+  #physiognomy-app .phy-courses button {
+    position:relative; display:flex; flex-direction:column; align-items:center; padding:9px 3px 10px 9px; text-align:center;
+    color:var(--ink); border:1px solid #baa681; border-radius:3px 7px 7px 3px; font-size:clamp(12px,3.35vw,14px); line-height:1.55;
+    background:linear-gradient(90deg,#334e49 0 6px,#e2ce9f 6px 7px,#f9ebd3 7px 100%);
+    box-shadow:0 3px 0 -1px #f6ecd9,0 4px 0 -1px #b69b74,0 6px 9px -5px #85634375;
+  }
+  #physiognomy-app .phy-courses button[aria-pressed=true] { border-color:var(--seal); outline:1px solid var(--seal); background:linear-gradient(90deg,var(--seal) 0 6px,#dfbd90 6px 7px,#fff3dc 7px 100%) }
+  #physiognomy-app .phy-courses button:focus-visible { outline:3px solid var(--ink); outline-offset:4px }
+  .phy-courses button[aria-pressed=true]::after { content:'選'; position:absolute; top:8px; right:7px; line-height:21px; width:21px; font:700 16px/21px var(--brush); transform:rotate(6deg); background:var(--seal); color:#fff9e8; border:1px solid var(--seal); box-shadow:inset 0 0 0 1px #fff5df; border-radius:3px }
+  .phy-courses img { width:clamp(84px,27vw,142px); height:auto; aspect-ratio:1; object-fit:cover; border-radius:50%; mix-blend-mode:multiply }
+  .phy-courses strong { display:block; font:800 clamp(14px,4.15vw,21px)/1.4 var(--brush); letter-spacing:-.04em; margin:7px 0 3px }
+  .phy-courses em { display:block; margin-top:auto; padding-top:5px; font-style:normal; font-weight:700; color:var(--seal) }
+  .phy-single { grid-template-columns:1fr }
+  #physiognomy-app .phy-single button { display:grid; grid-template-columns:42% 1fr; text-align:left; padding:8px 16px }
+  .phy-single img { grid-row:1/4; margin:auto }
+  .phy-sign img { object-fit:cover; object-position:100% center; border-radius:50%; border:1px solid #b89b74 }
+  #physiognomy-app .phy-content > .phy-ask[hidden], #physiognomy-app.phy-compat .phy-ask { display:none }
+  .phy-deep .phy-gender-label, .phy-deep .phy-gender-toggle, .phy-compat .phy-courses,
+  #physiognomy-app.phy-reading .phy-content > :not(#phyMayiPanel),
+  #physiognomy-app.phy-animal-result .phy-content > :not(#phyResult) { display:none!important }
+  #physiognomy-app .input-switch-container { padding:0; background:none; margin-bottom:10px; border:0; border-bottom:1px solid var(--rule); border-radius:0; gap:0; box-shadow:none; width:min(100%,460px) }
+  #physiognomy-app .switch-btn { flex:1; min-height:44px; color:#665941; padding:6px 3px; font-size:14px; border-radius:0 }
+  #physiognomy-app .switch-btn.active { color:var(--seal); background:none; box-shadow:inset 0 -3px var(--seal) }
+  #physiognomy-app .phy-gender-label { color:#726047; font-size:13px; margin:1px 0 0 }
+  #physiognomy-app #videoContainer { flex:none; width:min(56vw,222px); height:auto; aspect-ratio:1; border:2px solid #c7a77e; box-shadow:none }
+  #physiognomy-app.phy-file #videoContainer:not(.has-photo) { display:none }
+  #physiognomy-app.phy-file #phyCanvas { display:none }
+  #physiognomy-app.phy-file #phyImage { width:100%; height:100%; transform:translate(-50%,-50%); object-fit:contain; background:#102725 }
+  #physiognomy-app.phy-file #videoContainer { border-radius:12px }
+  #physiognomy-app #fileUploadContainer { margin:4px auto 8px; width:min(100%,420px) }
+  #physiognomy-app #phyStatus { background:none; color:#584837; border:none; margin:4px auto; padding:4px; line-height:1.55; text-align:center; font-size:14px }
+  #physiognomy-app .privacy-notice { order:3; max-width:408px; padding:12px 0; margin:6px 0; background:transparent; border:0; box-shadow:none; border-top:1px solid var(--rule); border-radius:0; font-size:13px; color:#675847; line-height:1.65 }
+  #physiognomy-app #phyChoose, #physiognomy-app #captureBtn, .phy-buy, .phy-again { width:min(100%,420px); min-height:50px; font-size:16px; font-weight:700; box-shadow:none; border:0; padding:12px; border-radius:10px; color:#fff; background:var(--seal) }
+  #physiognomy-app #phyChoose, #physiognomy-app #captureBtn { color:#fff6e2; background:#23443e; border-radius:6px; font-size:17px; box-shadow:inset 0 0 0 3px #23443e,inset 0 0 0 4px #ba9e6d }
+  #physiognomy-app:has(#videoContainer.has-photo) #phyChoose { box-shadow:none; color:var(--ink); border:1px solid #80908c; background:transparent; font-size:14px; min-height:44px }
+  #physiognomy-app #phyResult, #phyMayiPanel { width:min(100%,540px); margin:4px auto 20px; padding:clamp(14px,4vw,26px); border-radius:12px; background:var(--paper); color:var(--ink); text-align:left; line-height:1.7; box-sizing:border-box }
+  #physiognomy-app #phyResult *, #phyMayiPanel * { box-sizing:border-box }
+  #phyResult .phy-result-guide { border-radius:50%; object-fit:cover; object-position:100% center; margin-bottom:4px }
+  #phyResult .animal-badge { display:none }
+  #phyResult .phy-result-meta { background:none; padding:0; text-align:center; border:0; box-shadow:none }
+  #phyResult .phy-result-kicker, #phyMayiPanel small { font-size:13px; font-weight:700; color:var(--seal) }
+  #phyResult .phy-result-title, #phyMayiPanel h2 { font:700 clamp(20px,5vw,25px)/1.48 var(--brush); color:var(--ink); margin:8px 0 }
+  #phyResult .phy-result-summary { color:#665746 }
+  #phyResult .phy-top3__lead, #phyResult .phy-top3__item { background:#f8ead5; box-shadow:none; border:0; padding:10px }
+  #phyResult .phy-top3__lead { gap:14px }
+  .phy-portrait { display:block; border-radius:8px; width:100%; height:auto; mix-blend-mode:multiply }
+  #phyResult .phy-top3__emoji { width:44% }
+  #phyResult .phy-top3__rest { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #phyResult .phy-top3__item { text-align:center }
+  #phyResult .phy-top3__item img { max-width:106px; margin:auto }
+  #phyResult .phy-top3__rank { color:var(--seal); font-size:12px; letter-spacing:0 }
+  #phyResult .phy-top3__name { color:var(--ink); font:700 20px/1.4 var(--brush) }
+  #phyResult .phy-top3__pct, #phyResult .phy-top3__note { color:#635042; font-size:13px }
+  #phyResult .phy-top3__bar > span { background:#99624e }
+  #phyResult .phy-category-chip { color:var(--ink); border:1px solid var(--rule); background:none; min-height:44px; box-shadow:none; padding:6px 10px; font-size:13px }
+  #phyResult .phy-category-chip.active { color:white; background:var(--ink) }
+  #phyResult .phy-category-nav { margin:16px 0 }
+  #phyMayiPanel { font-size:16px }
+  #phyMayiPanel p { margin:8px 0 14px; line-height:1.78; font-size:inherit; color:inherit }
+  .phy-sign { display:flex; align-items:center; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--rule); margin-bottom:18px }
+  .phy-sign b { font:700 17px/1.5 var(--brush) }
+  #phyMayiPanel h3 { font:700 20px/1.5 var(--brush); margin:5px 0 12px; color:var(--ink) }
+  #phyMayiPanel .phy-ratio-note, #phyMayiTerms p, #phyMayiPanel details, #phyMayiPanel #phyArchiveStatus { color:#685647; font-size:13px }
+  #phyMayiTerms ol { padding-left:22px; margin:20px 0; line-height:2; font-size:15px }
+  #phyMayiPanel .phy-again, #phyArchiveStatus button { color:var(--ink); background:transparent; border:1px solid #ac9d87; margin-top:12px; min-height:44px; border-radius:8px }
+  #phyMayiPanel button.phy-again, #phyMayiBuy { width:100% }
+  .phy-thirds { display:flex; align-items:center; justify-content:center; gap:24px; margin:16px 0 0; padding:12px 0; background:#faecd9; border-radius:8px; color:#725440 }
+  .phy-thirds figcaption { flex:1; max-width:146px; margin-right:10px; font-size:14px; font-variant-numeric:tabular-nums }
+  .phy-thirds figcaption div { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid #d7c0a1 }
+  .phy-topics { display:flex; border-block:1px solid var(--rule); margin:20px 0 }
+  .phy-topics button { flex:1; padding:8px 2px; min-height:46px; background:none; border:0; color:var(--ink); font-weight:700; font-size:15px }
+  .phy-topics button[aria-pressed=true] { color:var(--seal); box-shadow:inset 0 -3px var(--seal) }
+  #phyMayiPanel article b { color:var(--seal); font-size:14px }
+  #phyMayiPanel blockquote { margin:18px 0; border-left:3px solid var(--seal); background:#f8ecd9; color:#69372b; padding:14px }
+  #phyMayiPanel summary { cursor:pointer; padding:12px 0; font-weight:700; font-size:14px }
+  @media (prefers-reduced-motion:reduce) { #physiognomy-app * { animation:none!important; transition:none!important } }
 `;
 document.head.appendChild(styleLink);
 
 const appHtml = `
-  <div id="physiognomy-app">
+  <div id="physiognomy-app" role="dialog" aria-modal="true" aria-label="꽃돼지 연이의 관상 탐정실">
     <div class="phy-header">
-      <div class="phy-title"> 초정밀 안면/귀 관상 AI</div>
-      <button class="phy-close-btn" onclick="closePhysiognomyApp()" style="font-size: 24px;">&times;</button>
+      <div class="phy-title">꽃돼지 연이의 관상실</div>
+      <button class="phy-close-btn" aria-label="관상 닫기" onclick="closePhysiognomyApp()" style="font-size: 24px;">&times;</button>
     </div>
     <div class="phy-content">
-      <div class="input-switch-container">
-        <button class="switch-btn active" id="btnModeCamera" onclick="switchMode('camera')"> 라이브 카메라</button>
-        <button class="switch-btn" id="btnModeFile" onclick="switchMode('file')"> 사진 업로드</button>
+      <div class="phy-welcome">
+        <img src="/images/physiognomy/detective-yeoni.webp" width="1240" height="620" alt="한옥 서재에서 돋보기를 든 꽃돼지 탐정 연이">
+        <h2>연이의<br>관상 탐정실</h2>
       </div>
-
-      <div class="phy-gender-label">성별을 고르면 동물상 판정 정확도가 올라갑니다</div>
+      <p class="phy-ask">어떤 단서를 살펴볼까요?</p>
+      <div class="phy-courses" role="group" aria-label="관상 테스트 선택">
+        <button type="button" id="phyAnimalChoice" aria-pressed="true" onclick="selectPhyCourse('animal')">
+          <img src="/images/physiognomy/animals/tiger.webp" width="160" height="160" alt="">
+          <strong>동물상 테스트</strong>
+          <span>동물 27종 중 나를 닮은<br>세 가지 인상</span>
+          <em>무료로 시작</em>
+        </button>
+        <button type="button" id="phyMayiChoice" aria-pressed="false" onclick="selectPhyCourse('mayi')">
+          <img src="/images/physiognomy/samjeong.webp" width="160" height="160" alt="">
+          <strong>마의상법 심층 관상</strong>
+          <span>기질과 일, 재물과 인연<br>시기별 흐름</span>
+          <em>단건 결제 · <cd-fortune-price feature="physiognomy-mayi-deep">가격 확인 중</cd-fortune-price></em>
+        </button>
+      </div>
+      <div class="input-switch-container" id="phyModeTabs">
+        <button class="switch-btn active" id="btnModeFile" onclick="switchMode('file')">사진 업로드</button>
+        <button class="switch-btn" id="btnModeCamera" onclick="switchMode('camera')">카메라 촬영</button>
+      </div>
+      <div class="phy-gender-label">동물상 비교 기준 선택</div>
       <div class="input-switch-container phy-gender-toggle">
         <button class="switch-btn" id="btnGenderFemale" onclick="selectPhyGender('female')">여성</button>
         <button class="switch-btn" id="btnGenderMale" onclick="selectPhyGender('male')">남성</button>
@@ -782,24 +904,16 @@ const appHtml = `
         <div class="scan-overlay" id="scanOverlay"></div>
         <div class="preview-skeleton" id="previewSkeleton"></div>
       </div>
-      
-      <div id="fileUploadContainer" style="display:none; margin-bottom:15px; width:100%; max-width:320px;">
-        <input type="file" id="phyFileInput" accept="image/*" style="display:none" onchange="handleFileUpload(event)">
-        <button class="action-btn" style="width:100%; padding:12px; font-size:1.1rem; background:linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);" onclick="document.getElementById('phyFileInput').click()">사진 갤러리에서 선택</button>
-      </div>
 
-      <div class="privacy-notice">
-        <div style="margin-bottom:6px; font-weight:800; font-size:0.95rem; color:#f8fafc; display:flex; align-items:center; justify-content:center; gap:5px;">
-          <span style="font-size:1.05rem;"></span> 개인정보 및 초상권 안심 보호
-        </div>
-        본 AI 관상 분석은 사용자의 기기 자체 환경(Client-Side)에서만 안전하게 처리됩니다.<br>
-        <span style="color:#a7f3d0; font-weight:600;">촬영되거나 업로드된 사진은 어떠한 외부 서버로도 전송되지 않으므로</span> 안심하세요.
+      <div id="fileUploadContainer">
+        <input type="file" id="phyFileInput" accept="image/*" style="display:none" onchange="handleFileUpload(event)">
+        <button class="action-btn" id="phyChoose" type="button" onclick="document.getElementById('phyFileInput').click()">정면 사진 선택하기</button>
       </div>
-      
-      <div class="status-text" id="phyStatus">카메라 연동 중...</div>
+      <div class="privacy-notice">본인 또는 동의받은 분의 사진을 사용해 주세요.<br>사진은 이 기기에서만 분석해요.</div>
+      <div class="status-text" role="status" id="phyStatus"></div>
 
       <div class="analysis-stage-card" id="analysisStageCard">
-        <div class="analysis-stage-label">ANALYSIS RITUAL</div>
+        <div class="analysis-stage-label">꽃돼지 연이가 살펴보고 있어요</div>
         <div class="analysis-stage-message" id="analysisStageMessage" aria-live="polite">얼굴형과 분위기 데이터를 분석 중입니다.</div>
         <div class="analysis-stage-progress" id="analysisStageProgress" role="progressbar" aria-label="분석 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="analysis-stage-progress-bar" id="analysisStageProgressBar"></span></div>
         <div class="analysis-stage-sub" id="analysisStageSub"></div>
@@ -808,30 +922,53 @@ const appHtml = `
           <button class="analysis-stage-btn" id="analysisRetryBtn" type="button" style="display:none;" onclick="retryPhysiognomyAnalysis()">재시도</button>
         </div>
       </div>
-      
+
       <button class="action-btn" id="captureBtn" onclick="startCapture()" style="display:none;">
-         초정밀 스캔 시작하기
+         동물상 결과 보기
       </button>
 
+      <section id="phyMayiPanel" hidden>
+        <div class="phy-sign">
+          <img src="/images/physiognomy/detective-yeoni.webp" alt="꽃돼지 탐정 연이" width="80" height="80">
+          <div><small>탐정 연이의 관상 수첩</small><br><b>마의상법 심층 관상</b></div>
+        </div>
+        <div id="phyMayiOffer" hidden>
+          <h2 id="phyMayiHeading"></h2>
+          <p id="phyMayiNotice" role="status"></p>
+          <div id="phyMayiTerms">
+            <ol>
+              <li>명궁 · 선택 앞에서 드러나는 기질</li>
+              <li>관록궁 · 일에서 내 몫을 찾는 법</li>
+              <li>재백궁 · 돈을 쓰고 남기는 기준</li>
+              <li>부부궁 · 가까운 사람에게 마음을 전하는 법</li>
+              <li>삼정 · 초년부터 말년까지의 흐름</li>
+            </ol>
+            <p>사진에서 본 특징과 전통적 상징을 나누어 설명해요. 표정과 각도에 따라 풀이가 달라지며 성격이나 미래를 확정하지 않아요.</p>
+            <p>사진과 얼굴 좌표는 기기에서만 처리해요. 결제 복귀에 필요한 비율은 기기에 임시 보관하고, 구매 후 측정 비율이 담긴 상담 글을 보관함에 저장해요.</p>
+          </div>
+          <button id="phyMayiBuy" class="phy-buy" type="button">결제 방법 확인하기 · <cd-fortune-price feature="physiognomy-mayi-deep">가격 확인 중</cd-fortune-price></button>
+        </div>
+        <div id="phyYeoniReading"></div>
+        <button type="button" class="phy-again" onclick="resetPhysiognomyApp()">다른 사진으로 시작하기</button>
+      </section>
       <div class="result-card" id="phyResult">
         <!-- 메인 이모지 뱃지 -->
         <div class="animal-badge" id="resEmoji"></div>
 
-        <div class="phy-result-meta">
-          <p class="phy-result-kicker">AI PHYSIOGNOMY DOSSIER</p>
+        <div class="phy-result-meta"><img class="phy-result-guide" src="/images/physiognomy/detective-yeoni.webp" width="72" height="72" alt="꽃돼지 탐정 연이">
+          <p class="phy-result-kicker">탐정 연이의 동물 화첩</p>
           <p class="phy-result-title" id="phyResultTitle"></p>
           <p class="phy-result-summary" id="phyResultSummary"></p>
-          <div class="phy-category-nav" id="phyCategoryNav"></div>
+
         </div>
 
         <!-- 동물상 TOP3 — 결과의 첫 화면. 1위 단독 제시가 아니라 세 기운의 배합으로 보여준다. -->
         <div class="phy-top3" id="phyTop3"></div>
+        <div class="phy-category-nav" id="phyCategoryNav"></div>
 
         <!-- 고도화된 Expert Report 컨테이너 -->
         <div data-crafted-static-offer="physiognomy-ogwan-mole-deep" style="width:100%;max-width:540px;margin:16px auto;background:#e7eeea;color:#394e51;border-radius:12px"></div>
       <div id="expertReportContainer"></div>
-
-
 
         <button class="action-btn" style="width: 100%; margin-top: 15px; background: #FEE500; color: #3B1E08; border: none; font-weight: bold; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);" onclick="sharePhysiognomyKakao()">💬 카카오톡으로 관상 결과 공유하기</button>
         <button class="action-btn" id="pastLifeBridgeBtn" style="width: 100%; margin-top: 10px; display:none; background: linear-gradient(135deg, #13102a 0%, #2e2560 100%); color:#f4eeff; border:1px solid rgba(196,181,253,0.46); box-shadow:0 0 30px -8px rgba(156,135,212,0.45); padding:14px 14px 11px; font-size:1.02rem; flex-direction:column; align-items:center; gap:5px;" onclick="openPastLifeFaceFromPhysiognomy()"><span>🌘 이 얼굴의 전생 관상 보기</span><span style="font-size:0.78rem; font-weight:700; background:rgba(232,213,163,0.92); color:#0a0818; border-radius:20px; padding:3px 12px;">무료 · 사진 다시 안 올려도 됩니다</span></button>
@@ -845,10 +982,7 @@ const appHtml = `
 `;
 document.body.insertAdjacentHTML('beforeend', appHtml);
 
-/* 안드로이드 앱에는 CAMERA 권한이 없다(AndroidManifest 는 INTERNET 하나뿐). WebView 의
-   getUserMedia 는 그 권한을 런타임 요청하므로 앱에서는 '라이브 카메라'가 반드시 실패한다 —
-   기본 모드가 카메라라서 관상에 들어오자마자 오류 문구를 보게 된다.
-   앱에서는 탭 자체를 감추고 사진 업로드를 기본으로 둔다. 웹은 그대로다. */
+// 카메라 권한은 촬영을 고를 때만 요청한다.
 function isPhysiognomyAppRuntime() {
   /* 🔴 판별 정본은 js/core/app-context.js 하나다(docs/app-audit/APP_UIUX_SPEC.md §2). */
   try {
@@ -867,24 +1001,35 @@ function isPhysiognomyAppRuntime() {
   }
 }
 
-if (isPhysiognomyAppRuntime()) {
-  currentMode = 'file';
-  const cameraTab = document.getElementById('btnModeCamera');
-  const fileTab = document.getElementById('btnModeFile');
-  const fileUploadContainer = document.getElementById('fileUploadContainer');
-  const videoEl = document.getElementById('phyVideo');
-  const imageEl = document.getElementById('phyImage');
-  if (cameraTab) {
-    cameraTab.style.display = 'none';
-    cameraTab.classList.remove('active');
-  }
-  if (fileTab) fileTab.classList.add('active');
-  // switchMode('file') 의 표시 상태와 같게 맞춘다 — videoContainer 를 통째로 숨기면
-  // 업로드한 사진 미리보기(#phyImage)와 스캔 오버레이까지 사라진다.
-  if (fileUploadContainer) fileUploadContainer.style.display = 'block';
-  if (videoEl) videoEl.style.display = 'none';
-  if (imageEl) imageEl.style.display = 'block';
+
+const phyInToss = !!window.__tossFaceMode;
+function phyCanUseMayi() {
+  return phyInToss ? window.__phyTossMayiAvailable === true : !isPhysiognomyAppRuntime();
 }
+function refreshPhyCourses() {
+  const available = phyCanUseMayi();
+  getEl('phyMayiChoice').hidden = !available;
+  document.querySelector('#physiognomy-app .phy-courses').classList.toggle('phy-single', !available);
+  document.querySelector('#physiognomy-app .phy-ask').textContent = available ? '어떤 단서를 살펴볼까요?' : '어떤 동물을 닮았을까요?';
+  if (phyInToss && phyCanUseMayi()) {
+    document.querySelectorAll('#physiognomy-app cd-fortune-price[feature="physiognomy-mayi-deep"]').forEach(el => {
+      el.textContent = window.__phyTossMayiPrice;
+    });
+    const recovery = window.__phyTossMayiRecovery === true;
+    getEl('phyMayiBuy').firstChild.nodeValue = recovery ? '구매한 상담 열기' : '토스로 결제하기 · ';
+    getEl('phyMayiBuy').querySelector('cd-fortune-price').hidden = recovery;
+    getEl('phyMayiChoice').querySelector('em').firstChild.nodeValue = recovery ? '추가 결제 없음' : '토스 결제 · ';
+    getEl('phyMayiChoice').querySelector('cd-fortune-price').hidden = recovery;
+    getEl('phyMayiTerms').lastElementChild.textContent = (recovery ? '구매한 상담을 추가 결제 없이 열어요. ' : '이 사진 한 장에 대한 상담이에요. ') +
+      '사진과 얼굴 좌표는 기기에서만 처리해요. 구매를 진행하면 측정 비율이 담긴 상담 글을 앱인토스 보관함에 저장해요.';
+  }
+}
+getEl('phyModeTabs').hidden = isPhysiognomyAppRuntime();
+getEl('phyVideo').style.display = 'none';
+getEl('phyImage').style.display = 'block';
+getEl('physiognomy-app').classList.add('phy-file');
+refreshPhyCourses();
+window.addEventListener('phy-toss-ready', refreshPhyCourses);
 
 function getEl(id) {
   return document.getElementById(id);
@@ -1486,7 +1631,7 @@ function createExpertReportSections(result) {
 
     seen.add(sectionNode);
     sections.push({
-      title: normalizeSectionTitle(headingNode.textContent, sections.length),
+      title: normalizeSectionTitle(headingNode.querySelector('div')?.textContent || headingNode.textContent, sections.length),
       body: sectionNode.innerHTML
     });
   });
@@ -1510,7 +1655,220 @@ function createExpertReportSections(result) {
   return sections.slice(0, 12);
 }
 
+// 두 상담은 사진 준비까지만 공유한다. 앱인토스의 격리된 프레임에는 결제 수단이 없다.
+const PHY_MAYI_KEY = 'physiognomy-mayi-deep';
+const PHY_MAYI_STORE = 'cd_mayi_pending:';
+const PHY_MAYI_LABELS = { overview: '기질', work: '직업', money: '재물', love: '인연', life: '시기' };
+let phyCourse = 'animal';
+let phyMayiRequest = '';
+let phyMayiGranted = '';
+
+function selectPhyCourse(course) {
+  if (isAnalyzing || compatMode || (course === 'mayi' && !phyCanUseMayi())) return;
+  phyCourse = course;
+  const deep = course === 'mayi';
+  getEl('phyAnimalChoice').setAttribute('aria-pressed', String(!deep));
+  getEl('phyMayiChoice').setAttribute('aria-pressed', String(deep));
+  getEl('physiognomy-app').classList.toggle('phy-deep', deep);
+  if (landmarksData) getEl('captureBtn').textContent = deep ? '사진 상태 확인하기' : '동물상 결과 보기';
+}
+
+function clearMayiPanel() {
+  phyMayiRequest = '';
+  phyMayiGranted = '';
+  getEl('phyYeoniReading').replaceChildren();
+  getEl('phyMayiPanel').hidden = true;
+  getEl('phyMayiOffer').hidden = true;
+  getEl('phyMayiBuy').onclick = null;
+  getEl('physiognomy-app').classList.remove('phy-reading');
+}
+
+function phyMayiPage() {
+  getEl('physiognomy-app').classList.remove('phy-animal-result');
+  getEl('physiognomy-app').classList.add('phy-reading');
+  getEl('phyMayiPanel').hidden = false;
+  document.querySelector('#physiognomy-app .phy-content').scrollTop = 0;
+  if (camera) camera.stop();
+}
+
+function showMayiOffer(result) {
+  if (!phyCanUseMayi()) {
+    updateStatus('지금은 심층 상담을 열 수 없어요. 다른 풀이를 선택해 주세요.');
+    return;
+  }
+  clearMayiPanel();
+  phyMayiPage();
+  const features = result.extractedFeatures;
+  const ready = result.qualityScore >= 62 && features?.qualityScore >= 62 && window.faceAnalysisEngine.readMayi?.(features);
+  const buy = getEl('phyMayiBuy');
+  getEl('phyMayiOffer').hidden = false;
+  getEl('phyMayiHeading').textContent = ready ? '다섯 가지 풀이를 준비했어요' : '정면 사진으로 다시 볼게요';
+  const notice = getEl('phyMayiNotice');
+  notice.textContent = ready ? '이마에서 턱까지 세 구간과 눈썹 사이, 코의 폭, 눈꼬리의 기울기를 살폈어요.' :
+    '밝은 곳에서 고개를 바로 세우고 이마와 턱이 모두 나오도록 찍어 주세요. 아직 결제되지 않았어요.';
+  getEl('phyMayiTerms').hidden = !ready;
+  buy.disabled = !ready;
+  buy.hidden = !ready;
+  if (!ready) return;
+
+  // 결제 재개에 필요한 비율만 임시 저장한다. 원본 사진, 랜드마크, 동물상 원고는 제외한다.
+  const { samjung, faceRatio, noseFaceWidthRatio, eyeTailOffsetRatio, browGapRatio, qualityScore } = features;
+  const snapshot = { samjung, faceRatio, noseFaceWidthRatio, eyeTailOffsetRatio, browGapRatio, qualityScore };
+  const requestId = PHY_MAYI_KEY + ':' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+  phyMayiRequest = requestId;
+  buy.onclick = () => {
+    if (buy.disabled || phyMayiRequest !== requestId || phyMayiGranted) return;
+    if (phyInToss) {
+      if (!phyCanUseMayi() || typeof window.__phyTossMayiBuy !== 'function') return;
+      buy.disabled = true;
+      const cancel = () => { buy.disabled = false; };
+      try {
+        const order = window.__phyTossMayiBuy(requestId, phyMayiSections(ready),
+          () => applyMayiUnlock(requestId, null, snapshot), cancel);
+        if (order?.catch) order.catch(cancel);
+      } catch { cancel(); }
+      return;
+    }
+    if (typeof window._cdCoinGatePerUse !== 'function') {
+      notice.textContent = '결제창을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
+      return;
+    }
+    const store = phyResumeStore();
+    try {
+      // 이전 결제 시도에서 기한이 지난 비율만 정리한다.
+      for (let i = store.length - 1; i >= 0; i--) {
+        const key = store.key(i);
+        if (!key?.startsWith(PHY_MAYI_STORE)) continue;
+        let at;
+        try { at = JSON.parse(store.getItem(key))?.at; } catch { at = 0; }
+        if (!at || Date.now() - at > PHY_RESUME_SNAPSHOT_TTL_MS) store.removeItem(key);
+      }
+      store.setItem(PHY_MAYI_STORE + requestId, JSON.stringify({ at: Date.now(), snapshot }));
+    } catch {
+      notice.textContent = '결제 후 돌아올 때 필요한 정보를 저장할 수 없어요. 브라우저에서 사이트 저장 공간을 허용해 주세요.';
+      return;
+    }
+    buy.disabled = true;
+    const cancel = () => {
+      if (phyMayiRequest === requestId && !phyMayiGranted) {
+        buy.disabled = false;
+        store.removeItem(PHY_MAYI_STORE + requestId);
+      }
+    };
+    try {
+      const pending = window._cdCoinGatePerUse(100, '연이의 마의상법 심층 관상', function (transactionId, grant) {
+        applyMayiUnlock(requestId, grant, snapshot);
+      }, cancel, {
+        featureKey: 'physiognomy-mayi-deep', serviceKey: 'physiognomy', requestId,
+        resume: { kind: PHY_MAYI_KEY, action: PHY_RESUME_SURFACE_ACTION, args: { requestId } }
+      });
+      if (pending?.catch) pending.catch(cancel);
+    } catch { cancel(); notice.textContent = '결제 내역을 확인한 후 다시 시도해 주세요.'; }
+  };
+}
+
+function applyMayiUnlock(requestId, grant, features) {
+  if (typeof requestId !== 'string' || !requestId.startsWith(PHY_MAYI_KEY + ':')) return false;
+  if (phyMayiGranted === requestId) return true;
+  const store = phyResumeStore();
+  if (!features) {
+    try {
+      const record = JSON.parse(store.getItem(PHY_MAYI_STORE + requestId));
+      if (!record?.at || Date.now() - record.at > PHY_RESUME_SNAPSHOT_TTL_MS) return false;
+      features = record.snapshot;
+    } catch { return false; }
+  }
+  if (!(features?.qualityScore >= 62)) return false;
+  const report = window.faceAnalysisEngine.readMayi(features);
+  if (!report) return false;
+  phyMayiGranted = requestId;
+  phyMayiPage();
+  getEl('phyMayiOffer').hidden = true;
+  getEl('phyMayiBuy').onclick = null;
+  const host = getEl('phyYeoniReading');
+  const thirds = ['upper', 'middle', 'lower'].map(key => features.samjung[key] * 100);
+  const a = Math.round(thirds[0]), b = Math.round(thirds[0] + thirds[1]);
+  const ranges = [a, b - a, 100 - b];
+  host.innerHTML = `
+    <h2></h2><p class="phy-letter"></p>
+    <figure class="phy-thirds">
+      <svg viewBox="0 0 116 126" width="108" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+        <path fill="#fae3c6" d="M16 53Q10 5 57 5T98 55Q98 94 76 112Q57 130 38 112Q16 94 16 53Z"/>
+        <path d="M25 49q11-8 22-2m20 0q11-6 22 2M27 57q9-6 18 0q-9 6-18 0m42 0q9-6 18 0q-9 6-18 0M56 61l-4 16 7 2m-14 14q12 5 24 0"/>
+        <path stroke="#974632" stroke-dasharray="3 3" d="M2 5h112M2 ${5+a*1.15}h112M2 ${5+b*1.15}h112M2 120h112"/>
+      </svg>
+      <figcaption>${['상정 · 이마','중정 · 코','하정 · 턱'].map((label,i) => `<div>${label} <b>${ranges[i]}%</b></div>`).join('')}</figcaption>
+    </figure>
+    <p class="phy-ratio-note"></p>
+    <div class="phy-topics" role="group" aria-label="상담 주제"></div>
+    <article aria-live="polite"><small></small><h3></h3><b>사진에서 찾은 단서</b><p></p><b>마의상법의 뜻</b><p></p><b>연이의 풀이</b><p></p><blockquote></blockquote></article>
+    <details><summary>연이가 참고한 마의상법과 측정 기준</summary>
+      <p>《마의상법》 권1의 삼정·오관·오악과 권5 「상형기색부」의 십이궁을 참고했어요. 원전의 상징을 오늘의 생활에 맞게 풀었어요.</p>
+      <p>그림은 이마 위쪽, 미간, 코 아래, 턱끝의 추정 위치를 이은 길이의 비율이에요. 실제 머리선과 귀 모양은 판단하지 않아요. 강조한 구간은 촬영 방식에 따른 길이 차이를 보정해 골라, 가장 긴 구간과 다를 수 있어요. 눈썹·코·눈매는 서비스의 사진 표본 157건을 비교 기준으로 삼았어요.</p>
+    </details>
+    <p id="phyArchiveStatus" role="status"></p>`;
+  host.querySelector('h2').textContent = report.title;
+  host.querySelector('.phy-letter').textContent = report.summary;
+  host.querySelector('.phy-ratio-note').textContent = report.shape + ' · ' + report.balance + ' (보정 후)';
+  const article = host.querySelector('article');
+  const nav = host.querySelector('.phy-topics');
+  report.topics.forEach(topic => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.phyTopic = topic.key;
+    button.textContent = PHY_MAYI_LABELS[topic.key];
+    button.onclick = () => {
+      for (const tab of nav.children) tab.setAttribute('aria-pressed', String(tab === button));
+      const lines = [topic.place, topic.title, topic.observation, topic.tradition, topic.reading, topic.advice];
+      Array.from(article.querySelectorAll("small,h3,p,blockquote")).forEach((node,i) => { node.textContent = lines[i]; });
+    };
+    nav.append(button);
+  });
+  nav.firstElementChild.click();
+  if (!phyInToss) saveMayiReading(requestId, grant, phyMayiSections(report), getEl('phyArchiveStatus'));
+  return true;
+}
+
+function phyMayiSections(report) {
+  return [{ title: report.title, body: [report.summary, report.shape, report.balance].join('\n') },
+    ...report.topics.map(t => ({ title: t.title, body: [t.place,t.observation,t.tradition,t.reading,t.advice].join('\n\n') }))];
+
+}
+
+async function saveMayiReading(requestId, grant, sections, status) {
+  const payload = grant?.payload || grant || {};
+  const pass = payload.__cdOptimisticPass || payload.__cdPassGateResolved ||
+    [grant?.status, payload.status, payload.data?.accessType, payload.accessType].some(type => ['pass', 'pass_applied', 'membership_pass'].includes(type));
+  status.textContent = '상담 글을 보관함에 저장하고 있어요.';
+  try {
+    const headers = { 'Content-Type': 'application/json' };
+    const token = phyResumeStore()?.getItem('fortune_auth_token');
+    if (token) headers.Authorization = 'Bearer ' + token;
+    const response = await fetch('/api/result-archive/physiognomy-mayi-deep', {
+      method: 'POST', headers, credentials: 'include',
+      body: JSON.stringify({ requestId, accessMethod: pass ? 'pass' : undefined, sections })
+    });
+    if (!response.ok || !(await response.json()).ok) throw Error('ARCHIVE_FAILED');
+    status.textContent = '보관함에 상담 글을 저장했어요.';
+    phyResumeStore()?.removeItem(PHY_MAYI_STORE + requestId);
+  } catch {
+    status.textContent = '상담 글을 저장하지 못했어요. ';
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.textContent = '저장 다시 시도하기';
+    retry.onclick = () => saveMayiReading(requestId, grant, sections, status);
+    status.append(retry);
+  }
+}
+
+function phyAnimalPortrait(item) {
+  const id = item?.animal?.id;
+  if (!/^[a-z]+$/.test(id || '')) return '';
+  return `<img class="phy-portrait" alt="" src="/images/physiognomy/animals/${id}.webp" width="128" height="128">`;
+}
+
 function clearResultMeta() {
+  clearMayiPanel();
   const titleEl = getEl('phyResultTitle');
   const summaryEl = getEl('phyResultSummary');
   const categoryNavEl = getEl('phyCategoryNav');
@@ -1537,6 +1895,7 @@ function clearResultMeta() {
 const PHY_TOP3_CLEAR_GAP = 3; // %p — 이 이상 벌어지면 1위를 뚜렷한 우세로 본다
 
 function hidePhyTop3() {
+  clearMayiPanel();
   const host = getEl('phyTop3');
   if (!host) return;
   host.innerHTML = '';
@@ -1557,7 +1916,7 @@ function renderTop3(result) {
   const gap = top3.length >= 2 ? pctOf(top3[0]) - pctOf(top3[top3.length - 1]) : Infinity;
   const isBlend = Number.isFinite(gap) && gap < PHY_TOP3_CLEAR_GAP;
   const nameOf = (item) => (item && item.animal && item.animal.name) || '-';
-  const emojiOf = (item) => (item && item.animal && item.animal.emoji) || '🐾';
+
 
   const lead = top3[0];
   const rest = top3.slice(1);
@@ -1572,7 +1931,7 @@ function renderTop3(result) {
   const leadEl = document.createElement('div');
   leadEl.className = 'phy-top3__lead';
   leadEl.innerHTML = `
-    <div class="phy-top3__emoji" aria-hidden="true">${emojiOf(lead)}</div>
+    <div class="phy-top3__emoji" aria-hidden="true">${phyAnimalPortrait(lead)}</div>
     <div class="phy-top3__lead-body">
       <p class="phy-top3__rank">${isBlend ? '가장 두드러진 기운' : '주 기운'}</p>
       <p class="phy-top3__name">${nameOf(lead)}</p>
@@ -1586,9 +1945,9 @@ function renderTop3(result) {
     restEl.className = 'phy-top3__rest';
     restEl.innerHTML = rest.map((item, i) => `
       <div class="phy-top3__item">
-        <p class="phy-top3__rank">${i + 2}순위</p>
-        <p class="phy-top3__name">${emojiOf(item)} ${nameOf(item)}</p>
-        <p class="phy-top3__pct">함께 감지된 기운</p>
+        ${phyAnimalPortrait(item)}<p class="phy-top3__rank">${i + 2}순위</p>
+        <p class="phy-top3__name">${nameOf(item)}</p>
+        <p class="phy-top3__pct">함께 보이는 인상</p>
         <div class="phy-top3__bar"><span style="width:${barWidth(item)}%"></span></div>
       </div>`).join('');
     fragment.appendChild(restEl);
@@ -1609,17 +1968,10 @@ function renderTop3(result) {
 function setResultMeta(result, sections) {
   const titleEl = getEl('phyResultTitle');
   const summaryEl = getEl('phyResultSummary');
-  const top3 = Array.isArray(result && result.top3) ? result.top3 : [];
-
-  const titleText = `${result && result.emoji ? `${result.emoji} ` : ''}${result && result.primaryAnimal ? `${result.primaryAnimal} 관상 리포트` : '관상 리포트'}`;
-  // 순위 나열은 아래 TOP3 히어로(renderTop3)가 맡는다. 여기서 되풀이하면 같은 정보가 두 번 나온다.
-  const fallbackText = top3.length ? '' : '카테고리별 세부 해석을 펼쳐서 확인할 수 있습니다.';
-  const confidenceText = result && result.confidence ? `${result.confidence}% 신뢰도` : '';
-  const qualityScore = Number(result && result.qualityScore || 0);
-  const qualityText = qualityScore ? `사진 품질 ${qualityScore}점` : '';
-  const retryText = qualityScore && qualityScore < 62 ? '정면 사진 재시도 권장' : '';
-  const summaryText = [`${sections.length}개 카테고리 분석`, fallbackText, confidenceText, qualityText, retryText].filter(Boolean).join(' · ');
-
+  const titleText = result?.primaryAnimal ? result.primaryAnimal + '에 가장 가까워요' : '내가 닮은 동물상';
+  const summaryText = result?.qualityScore < 62
+    ? '밝은 곳에서 정면으로 다시 찍으면 더 잘 비교할 수 있어요.'
+    : '눈매와 얼굴 비율을 동물 27종과 비교했어요.';
   if (titleEl) titleEl.innerText = titleText;
   if (summaryEl) summaryEl.innerText = summaryText;
   renderTop3(result);
@@ -1794,20 +2146,20 @@ if (phyContentEl && !phyContentEl.dataset.scrollGuardBound) {
 window.sharePhysiognomyKakao = function() {
   const resultEmoji = document.getElementById('resEmoji').innerText || '';
   const resultContent = document.getElementById('expertReportContainer').innerText || '';
-  
+
   if (!resultEmoji && !resultContent) {
     alert("공유할 분석 결과가 없습니다.");
     return;
   }
-  
+
   // 간단하게 요약된 형태의 텍스트로 가공
   let text = "[AI 동물 관상 분석 결과]\n\n";
   text += resultEmoji + "\n\n";
   text += resultContent.substring(0, 300) + (resultContent.length > 300 ? "...\n\n" : "\n\n");
   text += "👉 내 관상도 보러가기: " + window.location.href;
-  
+
   var encoded = encodeURIComponent(text);
-  
+
   // Web Share API가 지원되는 모바일 환경 우선 시도
   if (navigator.share && /mobile/i.test(navigator.userAgent)) {
     navigator.share({
@@ -1817,12 +2169,12 @@ window.sharePhysiognomyKakao = function() {
     }).catch(function(e){  });
     return;
   }
-  
+
   var kakaoUrl = 'kakaotalk://send?text=' + encoded;
   var a = document.createElement('a');
   a.href = kakaoUrl;
   a.click();
-  
+
   // 만약 카카오톡 실행이 안되면 예비용 복사 안내
   setTimeout(function() {
       // 카카오톡 스킴이 응답하지 않을 경우 대비 백폴
@@ -1916,13 +2268,13 @@ function onResults(results) {
         document.getElementById('phyStatus').innerText = "상대방 얼굴이 인식되었습니다! 버튼을 눌러주세요.";
         document.getElementById('captureBtn').innerText = "💕 궁합 분석 시작하기";
       } else {
-        document.getElementById('phyStatus').innerText = "이목구비가 인식되었습니다! 버튼을 눌러주세요.";
-        document.getElementById('captureBtn').innerText = " 초정밀 스캔 시작하기";
+        document.getElementById('phyStatus').innerText = "얼굴을 찾았어요. 이대로 진행할까요?";
+        getEl('captureBtn').textContent = phyCourse === 'mayi' ? '사진 상태 확인하기' : '동물상 결과 보기';
       }
       document.getElementById('captureBtn').style.display = "block";
     }
     landmarksData = results.multiFaceLandmarks[0];
-    
+
     if (!analysisComplete && typeof drawConnectors !== 'undefined') {
         // FACEMESH_TESSELATION은 1300+선 매 프레임 드로우 → 제거(래그 주원인)
         drawConnectors(canvasCtx, landmarksData, FACEMESH_RIGHT_EYE, {color: '#34d399', lineWidth: 2});
@@ -2009,14 +2361,14 @@ async function startMediaPipe() {
     throw err;
   }
 
-  if(currentMode === 'camera') {
+  if (!isPhysiognomyAppRuntime()) {
     camera = createCustomCamera(
       videoElement,
       // isAnalyzing 중에는 라이브 프레임을 보내지 않는다 — 앙상블 패스가 기다리는 onResults 를 가로챈다.
       async () => { if(currentMode === 'camera' && !analysisComplete && !isAnalyzing) { if (++_phyFrameCount % 2 === 0) await faceMesh.send({image: videoElement}); } },
       320, 320
     );
-    await camera.start();
+    if (currentMode === 'camera') await camera.start();
   }
 }
 
@@ -2028,6 +2380,7 @@ window.openPhysiognomyApp = async function() {
   abortRunningAnalysis({ keepStatus: true });
   updateStatus('AI 데이터 기반 관상 모델 로딩 중...');
   resetPhysiognomyApp();
+  refreshPhyCourses();
   try {
     if (!faceMesh) {
       if (!_phyMediaPipeReadyPromise) {
@@ -2066,6 +2419,14 @@ window.closePhysiognomyApp = function() {
 }
 
 window.resetPhysiognomyApp = function(preserveCompat) {
+  const app = getEl('physiognomy-app');
+  const restart = app.classList.contains('phy-reading') || app.classList.contains('phy-animal-result');
+  app.classList.remove('phy-animal-result');
+  app.classList.toggle('phy-compat', !!preserveCompat);
+  getEl('videoContainer').classList.remove('has-photo');
+  getEl('phyChoose').textContent = '정면 사진 선택하기';
+  app.querySelector('.phy-content').scrollTop = 0;
+  if (restart && currentMode === 'camera' && camera) camera.start();
   abortRunningAnalysis({ keepStatus: true });
   _phyUploadToken += 1;
   isAnalyzing = false;
@@ -2088,7 +2449,7 @@ window.resetPhysiognomyApp = function(preserveCompat) {
   showAnalysisStage(false);
   showPreviewSkeleton(false);
   clearPreparedImageResources();
-    
+
   // 궁합 모드일 때는 이미지 초기화 생략 (두 번째 사진 업로드에 영향)
   if (!preserveCompat) {
     const imgEl = document.getElementById('phyImage');
@@ -2105,7 +2466,7 @@ window.resetPhysiognomyApp = function(preserveCompat) {
   } else if(currentMode === 'camera') {
     updateStatus('카메라 정면에서 화면 중앙에 얼굴을 맞춰주세요.');
   } else {
-    updateStatus('관상을 분석할 사진을 선택해주세요.');
+    updateStatus('이마와 턱이 보이는 한 사람의 사진을 골라 주세요.');
   }
 }
 
@@ -2118,19 +2479,20 @@ window.selectPhyGender = function(gender) {
 
 window.switchMode = async function(mode) {
   currentMode = mode;
+  getEl('physiognomy-app').classList.toggle('phy-file', mode === 'file');
   document.getElementById('btnModeCamera').classList.remove('active');
   document.getElementById('btnModeFile').classList.remove('active');
   const isInCompatMode = compatMode && firstAnalysisResult;
   if (mode === 'camera') {
     document.getElementById('btnModeCamera').classList.add('active');
-    document.getElementById('fileUploadContainer').style.display = 'none';      
+    document.getElementById('fileUploadContainer').style.display = 'none';
     document.getElementById('phyVideo').style.display = 'block';
     document.getElementById('phyImage').style.display = 'none';
     resetPhysiognomyApp(isInCompatMode);
     if(camera) camera.start();
   } else {
     document.getElementById('btnModeFile').classList.add('active');
-    document.getElementById('fileUploadContainer').style.display = 'block';     
+    document.getElementById('fileUploadContainer').style.display = 'block';
     document.getElementById('phyVideo').style.display = 'none';
     document.getElementById('phyImage').style.display = 'block';
     resetPhysiognomyApp(isInCompatMode);
@@ -2155,6 +2517,8 @@ window.handleFileUpload = async function(event) {
 
   const isInCompatMode = compatMode && firstAnalysisResult;
   resetPhysiognomyApp(isInCompatMode);
+  getEl('videoContainer').classList.add('has-photo');
+  getEl('phyChoose').textContent = '사진 바꾸기';
   const uploadToken = _phyUploadToken;
   _phyActiveLandmarkToken = uploadToken;
   showPreviewSkeleton(true);
@@ -2173,12 +2537,13 @@ window.handleFileUpload = async function(event) {
       if (uploadToken !== _phyUploadToken) return;
       showPreviewSkeleton(false);
 
+      getEl('videoContainer').scrollIntoView({ block: 'start', behavior: 'instant' });
       if (canvasCtx) {
         canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
         canvasCtx.drawImage(imgEl, 0, 0, canvasElement.width, canvasElement.height);
       }
 
-      updateStatus(preparedImage.optimized ? '이미지를 가볍게 정리한 뒤 관상 포인트를 추출 중입니다...' : '귀와 이목구비의 468개 랜드마크를 추출 중입니다...');
+      updateStatus('이마와 눈, 코, 턱의 위치를 찾고 있어요.');
 
       if (!faceMesh) {
         updateStatus('관상 엔진을 준비하는 중입니다. 잠시만 기다려 주세요...');
@@ -2189,7 +2554,7 @@ window.handleFileUpload = async function(event) {
           updateStatus('관상 엔진 로딩이 지연되고 있습니다. 다시 업로드하면 새로 연결합니다.');
           return;
         }
-        updateStatus(preparedImage.optimized ? '이미지를 가볍게 정리한 뒤 관상 포인트를 추출 중입니다...' : '귀와 이목구비의 468개 랜드마크를 추출 중입니다...');
+        updateStatus('이마와 눈, 코, 턱의 위치를 찾고 있어요.');
       }
 
       try {
@@ -2223,6 +2588,7 @@ window.handleFileUpload = async function(event) {
       updateStatus('이미지를 불러오지 못했습니다. 다른 파일로 다시 시도해 주세요.');
     };
 
+    imgEl.style.display = 'block';
     imgEl.src = preparedImage.dataUrl;
   } catch (err) {
     console.error('이미지 로드 실패:', err);
@@ -2240,7 +2606,7 @@ window.handleFileUpload = async function(event) {
 }
 
 window.startCapture = async function() {
-  if (Date.now() < _phyScrollSuppressUntil) return;
+  if (currentMode === 'camera' && Date.now() < _phyScrollSuppressUntil) return;
   if (isAnalyzing) return;
   if (!landmarksData) {
     alert('얼굴이 제대로 인식되지 않았습니다. 밝은 곳에서 다시 시도해주세요.');
@@ -2262,7 +2628,7 @@ window.startCapture = async function() {
 
   setReducedEffects(true);
   startAnalysisStepFlow();
-  updateStatus('상/중/하정 밸런스 및 이상(귀) 수치 정밀 분석 중...');
+  updateStatus('얼굴의 윤곽과 이목구비를 살피고 있어요.');
 
   const controller = new AbortController();
   _phyAnalysisAbortController = controller;
@@ -2386,8 +2752,12 @@ window.startCapture = async function() {
         compatMode = false;
       }
     } else {
+      if (phyCourse === 'mayi') {
+        showMayiOffer(result);
+        return;
+      }
       firstAnalysisResult = result;
-      updateStatus('초정밀 관상 분석이 100% 완료되었습니다!');
+      updateStatus('동물상 풀이가 준비됐어요.');
       renderResult(result);
     }
   } catch (error) {
@@ -2423,6 +2793,8 @@ window.startCapture = async function() {
 }
 
 function renderResult(result) {
+  getEl('physiognomy-app').classList.add('phy-animal-result');
+  if (camera) camera.stop();
   import('/js/core/saju/crafted-product-details.mjs').then(function(module) {
     document.querySelectorAll('#phyResult [data-crafted-static-offer]').forEach(function(el) { if (el.isConnected) module.mountCraftedStaticOffer(el); });
   });
@@ -2509,6 +2881,10 @@ window.openPastLifeFaceFromPhysiognomy = async function openPastLifeFaceFromPhys
     if (!restorePhyFirstAnalysisResult()) return false;
 
     compatMode = true;
+    getEl('physiognomy-app').classList.remove('phy-animal-result');
+    getEl('physiognomy-app').classList.add('phy-compat');
+    getEl('videoContainer').classList.remove('has-photo');
+    getEl('phyChoose').textContent = '상대방 사진 선택하기';
     _phyUploadToken += 1;
 
     // UI 리셋하되 궁합 상태는 유지
@@ -2586,6 +2962,7 @@ window.openPastLifeFaceFromPhysiognomy = async function openPastLifeFaceFromPhys
     try { entry = window.__cdCheckoutEntry || null; } catch (_phyEntryError) { entry = null; }
     if (!entry || typeof entry.registerPaidResumeHandler !== 'function') return;
     try {
+      entry.registerPaidResumeHandler(PHY_MAYI_KEY, function (resume, grant) { return applyMayiUnlock(resume.args.requestId, grant); });
       entry.registerPaidResumeHandler(PHY_OGWAN_RESUME_KIND, function () { return applyOgwanMoleUnlock(); });
       entry.registerPaidResumeHandler(PHY_COMPAT_RESUME_KIND, function () { return beginPhysiognomyCompatibility(); });
     } catch (_phyRegisterError) { /* 등록 실패는 재개 포기로만 이어진다 */ }

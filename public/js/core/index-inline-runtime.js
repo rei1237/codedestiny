@@ -1914,7 +1914,7 @@ var __cdLazyActionLoaders = {
   openPsychoDreamModal: function() { return __cdLoadScriptOnce('/js/psycho-dream-analyzer-freuds-study.js?v=build-68bad4f37112'); },
   openOlympusOracleModal: function() { return __cdLoadScriptOnce('/js/olympus-oracle.js'); },
   openPastLifeFaceApp: function() {
-    return __cdLoadScriptOnce('/AnalysisEngine.js?v=h27ea0125742b').then(function() {
+    return __cdLoadScriptOnce('/AnalysisEngine.js?v=hfd2d3c16c1ec').then(function() {
       return __cdLoadScriptOnce('/PastLifeFaceUI.js?v=hbd04f6ee6ec5');
     });
   },

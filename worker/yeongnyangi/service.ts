@@ -1,7 +1,7 @@
 import {pinConsultationHistory,readConsultationHistory} from '../lib/consultation-life-history.js';
 import { isChartReadingVoice } from '../lib/consultation-chart-reading.js';
 import { selectAnswerVoice } from '../lib/consultation-answer-contract.js';
-import {TRAIT_ANSWER_VOICE,buildTraitReading,pendingTraitReading,traitProductId,traitReadingApplies,withTraitInstructions} from './fortune/trait-reading';
+import {TRAIT_ANSWER_VOICE,buildTraitReading,pendingTraitReading,traitProductId,traitReadingApplies,withTarotStance,withTraitInstructions} from './fortune/trait-reading';
 import {attachNatalProfile} from './fortune/shared/natal-profile';
 import { SUKUYO_IMD_VERSION } from '../lib/imd-sidereal-profile.js';
 import { engineFactDigest } from '../lib/engine-fact-snapshot.js';
@@ -411,8 +411,10 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
   // 2026-12-17 타고난 성향 먼저: the products switched on in TRAIT_PROFILE_V2 pin their trait lines with the order (fortune/trait-reading.ts).
   // Without a profile the order simply keeps the earlier reading. A spread has no cards yet, so drawTarotSpread fills it in.
   const traitInput={analysis:analysis as any,manifest,systems:product.systems as DomainId[],speech:voiceStyle==='honorific'?'haeyo' as const:'hae' as const};
-  const traitReading=selectAnswerVoice(env)&&traitReadingApplies(env,{productId:product.id,locale,persona,mode:body.mode||spiritInput})
+  // 2-6d: a new tarot-only order also pins the stance rule (cards are the present stance, never a temperament).
+  const builtTraits=selectAnswerVoice(env)&&traitReadingApplies(env,{productId:product.id,locale,persona,mode:body.mode||spiritInput})
     ? tarotV3?pendingTraitReading(traitInput):buildTraitReading(traitInput):null;
+  const traitReading=builtTraits?withTarotStance(builtTraits):null;
   if(traitReading){(analysis as any).traitReading=traitReading;manifest=withTraitInstructions(manifest,product.systems as DomainId[]);}
   const answerVoice=traitReading?TRAIT_ANSWER_VOICE:selectAnswerVoice(env);
   // 2-6b: new orders pin the billed input budget (providers/input-budget.ts); orders without it keep the 0.38 budget.
@@ -506,7 +508,9 @@ export async function drawTarotSpread(env: Record<string, unknown>, userId: stri
   const tarot=domains.tarot.buildContext(pinDomainFacts(attachNatalProfile(tarotSpreadContext(spread,row.snapshot.tarotDeck,picks,row.snapshot.tarotInputs||{}), row.snapshot.tarotInputs || {}, {runtimeEnv:env}), row.snapshot.tarotInputs || {}, {runtimeEnv:env}));
   // The cards decide the stance, so a pinned order writes its trait lines in the same single update as the draw.
   const analysis=row.snapshot.analysis,pinned=analysis.traitReading;
-  const traitReading=pinned?.pending?buildTraitReading({analysis:{...analysis,contexts:{...analysis.contexts,tarot}},manifest:row.snapshot.manifest,systems:['tarot'],speech:pinned.speech})||{...pinned,pending:false}:undefined;
+  const drawn=pinned?.pending?buildTraitReading({analysis:{...analysis,contexts:{...analysis.contexts,tarot}},manifest:row.snapshot.manifest,systems:['tarot'],speech:pinned.speech}):null;
+  // The stance rule is whatever the order pinned when it was prepared (2-6d); an order prepared before keeps none.
+  const traitReading=pinned?.pending?drawn?{...drawn,...(pinned.stance?{stance:pinned.stance}:{})}:{...pinned,pending:false}:undefined;
   return commitTarotDraw(env,userId,requestId,{context:tarot,...(traitReading?{traitReading}:{}),draw:{version:TAROT_DECK_VERSION,method,picks,drawnAt:new Date().toISOString()}});
 }
 

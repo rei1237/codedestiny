@@ -214,4 +214,9 @@ test('repeat policy drops copied sentences before the duplicate check and restat
  const total=m.bodyCharacterCount(restated);
  const floored=m.pruneRestatements(restated,[earlier],{...chapter,minimumChars:total,targetChars:[total*2,total*3]});
  assert.equal(floored.previous,0);assert.equal(floored.kept,1);assert.equal(floored.body,restated);
+ // 2-6c: a kept sentence that answered the dropped one loses its connective.
+ const hinged=structuredClone(good);hinged.blocks[1].paragraphs.push('올해는 일간의 힘을 아껴 쓰면서 관계의 속도를 천천히 맞추는 편이 마음의 부담을 많이 줄여 준다. 하지만 지금은 쉬는 시간을 먼저 정해 두는 쪽이 더 급하다.');
+ const unhinged=m.pruneRestatements(hinged,[earlier],chapter);
+ assert.equal(unhinged.previous,1);
+ assert.ok(unhinged.body.blocks[1].paragraphs.includes('지금은 쉬는 시간을 먼저 정해 두는 쪽이 더 급하다.'));
 });

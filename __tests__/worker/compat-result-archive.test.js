@@ -188,6 +188,35 @@ function saveResult(body, slug = "destiny-compass-crossroads") {
 
 const COMPASS_REQUEST_ID = "destiny-compass-crossroads:1760000000000-abc1234";
 
+test("심층 관상은 본인 결제 1건에 상담 글만 보존하고 재전송으로 원문을 바꾸지 않는다", async () => {
+  const slug = "physiognomy-mayi-deep";
+  const requestId = slug + ":1760000000000-first";
+  const sections = [{ title: "연이의 편지", body: "이번 주에는 한 가지 약속부터 지켜 보세요." }];
+  const body = { requestId, sections, facts: { score: 98, coordinates: [1, 2] }, photo: "example-photo" };
+  expect((await saveResult(body, slug)).status).toBe(200);
+  expect(verifyPerUsePayment.mock.calls[0][1]).toMatchObject({
+    userId: USER_ID, requestId, featureKey: slug, coinPrice: 100, requireExisting: true,
+  });
+  expect((await saveResult({ requestId, sections: [{ title: "수정", body: "다른 사진의 풀이" }] }, slug)).status).toBe(200);
+  expect(store.executions).toHaveLength(1);
+  expect(store.executions[0]).toMatchObject({ featureKey: slug, retentionUntil: null, paymentId: "pay-1" });
+  const { result } = store.executions[0].metadata.archive;
+  expect(result.facts).toEqual({});
+  expect(result.sections).toEqual(sections);
+  expect(JSON.stringify(store.executions)).not.toMatch(/example-photo|coordinates/);
+});
+
+test("심층 관상은 사진, 빈 본문, 결제 증빙이 없는 요청을 저장하지 않는다", async () => {
+  const slug = "physiognomy-mayi-deep";
+  const requestId = slug + ":1760000000000-second";
+  expect((await saveResult({ requestId, sections: [] }, slug)).status).toBe(400);
+  expect((await saveResult({ requestId, sections: [{ body: "data:image/png;base64,test" }] }, slug)).status).toBe(400);
+  expect(verifyPerUsePayment).not.toHaveBeenCalled();
+  verifyPerUsePayment.mockResolvedValueOnce({ proven: false });
+  expect((await saveResult({ requestId, sections: [{ body: "결제하지 않은 결과" }] }, slug)).status).toBe(403);
+  expect(store.executions).toHaveLength(0);
+});
+
 test("운명의 나침반 갈림길은 결제 requestId 를 확인한 뒤 프로필 카드 없이도 저장한다", async () => {
   const response = await saveResult({
     requestId: COMPASS_REQUEST_ID,

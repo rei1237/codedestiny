@@ -1,6 +1,7 @@
 import '../../scripts/lib/mock-network-guard.cjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {build} from 'esbuild';
 import {createRequire} from 'node:module';
 import path from 'node:path';
@@ -155,7 +156,7 @@ test('omakase (fusion_all) personal report: every pinned chapter is at or under 
  assert.deepEqual(over,[]);
 });
 
-test('an input-limit refusal rebuilds a pinned chapter smaller in the same attempt; an unpinned one fails as before',async()=>{
+test('an input-limit refusal rebuilds a pinned chapter smaller in the same attempt, and every step refused fails as before',async()=>{
  const row=await prepare(env,'saju_mackerel','ask','앞으로 5년 일의 흐름과 이직 시기가 궁금해요');
  const chapter=row.snapshot.manifest[0],refusal=()=>Object.assign(new Error('FORTUNE_PROVIDER_FAILED'),{code:'FORTUNE_PROVIDER_FAILED',inputLimitExceeded:true});
  const sent=[];
@@ -169,7 +170,43 @@ test('an input-limit refusal rebuilds a pinned chapter smaller in the same attem
  let calls=0;
  await assert.rejects(new m.StructuredChapterProvider({generate:async()=>{calls++;throw refusal();}}).generateChapter(chapterInput(row,chapter)),e=>e.inputLimitExceeded===true);
  assert.equal(calls,1+m.INPUT_LIMIT_SHRINK.length);
+ // 2-6d: an order without the pin now also steps down after a refusal, then fails with the same error.
  const {inputBudget:_pin,...legacyInput}=chapterInput(row,chapter);calls=0;
  await assert.rejects(new m.StructuredChapterProvider({generate:async()=>{calls++;throw refusal();}}).generateChapter(legacyInput),e=>e.inputLimitExceeded===true);
- assert.equal(calls,1,'an order without the pin is not resent');
+ assert.equal(calls,1+m.INPUT_LIMIT_SHRINK.length,'an order without the pin steps down too');
+});
+
+// 2-6d (2026-12-18, user approval "안전망만 옛 주문에도 켬"): orders prepared without the inputBudget pin (in progress before 2-6b)
+// get the refusal safety net, but not the 45,000 pre-cut, so a request Gemini accepted is sent byte for byte as before.
+const unpinnedFlags={...env,YEONGNYANGI_BILLED_INPUT_BUDGET_V1:''};
+test('an order without the pin: after a refusal the same attempt succeeds with a smaller input',async()=>{
+ const row=await prepare(unpinnedFlags,'saju_mackerel','ask','앞으로 5년 일의 흐름과 이직 시기가 궁금해요');
+ assert.equal(row.snapshot.inputBudget,undefined);
+ const chapter=row.snapshot.manifest[0],sent=[];
+ const refusal=()=>Object.assign(new Error('FORTUNE_PROVIDER_FAILED'),{code:'FORTUNE_PROVIDER_FAILED',inputLimitExceeded:true});
+ const result=await new m.StructuredChapterProvider({generate:async request=>{sent.push(request);if(sent.length===1)throw refusal();return {provider:'mock',model:'fixture',result:'{"ok":true}'};}})
+  .generateChapter(chapterInput(row,chapter));
+ assert.equal(result,'{"ok":true}');
+ assert.equal(sent.length,2);
+ assert.ok(m.estimateBilledRequestTokens(sent[1])<=Math.floor(m.estimateBilledRequestTokens(sent[0])*m.INPUT_LIMIT_SHRINK[0]));
+ assert.equal(sent[1].userQuestion,sent[0].userQuestion,'the question stays');
+ for(const id of ids(sent[1]))assert.ok(ids(sent[0]).includes(id));
+});
+test('an order without the pin and no refusal sends exactly the earlier input',async(t)=>{
+ t.mock.method(globalThis.crypto,'getRandomValues',array=>array.fill(0));
+ t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-18T03:00:00Z')});
+ const out=[];
+ for(const [productId,kind,question] of [['saju_mackerel','ask','앞으로 5년 일의 흐름과 이직 시기가 궁금해요'],['saju_tuna','ask','앞으로 5년 일의 흐름과 이직 시기가 궁금해요']]){
+  const row=await prepare(unpinnedFlags,productId,kind,question);
+  for(const chapter of row.snapshot.manifest){
+   let calls=0;
+   const sent=await new m.StructuredChapterProvider({generate:async request=>{calls++;return {provider:'mock',model:'fixture',result:JSON.stringify(request)};}}).generateChapter(chapterInput(row,chapter));
+   assert.equal(calls,1,`${productId} ${chapter.id}`);
+   out.push(sent);
+  }
+ }
+ const hash=createHash('sha256').update(out.join('\n')).digest('hex').slice(0,16);
+ if(process.env.BUDGET_PRINT==='1')console.log('UNPINNED_HASH '+hash);
+ // Measured with providers/chapter.ts of origin/main 1b73d0ec38 (before 2-6d) on the same fixed clock and random values.
+ assert.equal(hash,'09cd0b3f0011e456');
 });

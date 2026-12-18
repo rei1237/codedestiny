@@ -365,18 +365,18 @@
     "ms": "Snap your palm and it traces your lines, then reads your love, money and work luck"
   },
   "home.svcDesc.physiognomy": {
-    "ko": "얼굴 사진으로 내가 무슨 동물상인지, 인상이 어떤지 알려줘요",
-    "en": "A face photo tells which animal you look like and what impression you give",
-    "ja": "顔写真から、私が何の動物顔か、どんな印象かを教えます",
-    "zh-CN": "用脸部照片告诉你像哪种动物、给人什么印象",
-    "zh-TW": "用臉部照片告訴你像哪種動物、給人什麼印象",
-    "vi": "A face photo tells which animal you look like and what impression you give",
-    "hi": "A face photo tells which animal you look like and what impression you give",
-    "es": "A face photo tells which animal you look like and what impression you give",
-    "fr": "A face photo tells which animal you look like and what impression you give",
-    "de": "A face photo tells which animal you look like and what impression you give",
-    "nl": "A face photo tells which animal you look like and what impression you give",
-    "ms": "A face photo tells which animal you look like and what impression you give"
+    "ko": "동물상 테스트와 마의상법 심층 관상 중 하나를 고르면 꽃돼지 연이가 사진을 보고 풀이해 드려요.",
+    "en": "Choose an animal look-alike test or an in-depth Mayi face reading. Yeoni the flower pig will guide you through your photo.",
+    "ja": "動物顔テストと「麻衣相法」による詳しい人相鑑定から選んでください。花ぶたのヨニが写真を見て解説します。",
+    "zh-CN": "选择动物脸测试或《麻衣相法》深度面相解读，让花猪妍儿为你看照片、讲面相。",
+    "zh-TW": "選擇動物臉測驗或《麻衣相法》深度面相解讀，讓花豬妍兒為你看照片、說面相。",
+    "vi": "Choose an animal look-alike test or an in-depth Mayi face reading. Yeoni the flower pig will guide you through your photo.",
+    "hi": "Choose an animal look-alike test or an in-depth Mayi face reading. Yeoni the flower pig will guide you through your photo.",
+    "es": "Choose an animal look-alike test or an in-depth Mayi face reading. Yeoni the flower pig will guide you through your photo.",
+    "fr": "Choose an animal look-alike test or an in-depth Mayi face reading. Yeoni the flower pig will guide you through your photo.",
+    "de": "Choose an animal look-alike test or an in-depth Mayi face reading. Yeoni the flower pig will guide you through your photo.",
+    "nl": "Choose an animal look-alike test or an in-depth Mayi face reading. Yeoni the flower pig will guide you through your photo.",
+    "ms": "Choose an animal look-alike test or an in-depth Mayi face reading. Yeoni the flower pig will guide you through your photo."
   },
   "home.svcDesc.dream": {
     "ko": "꿈을 적으면 AI에게 물어볼 해몽 질문지를 만들어줘요",

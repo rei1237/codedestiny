@@ -7,7 +7,8 @@ import {
   LIGHT_FORTUNE_UNLOCK_ONLY_KEYS,
   isLightFortuneFeatureKey,
 } from '../../worker/lib/light-fortune-catalog.js';
-import { resolveProduct } from '../../worker/payments/catalog.js';
+import { assertProductSaleOpen, resolveProduct } from '../../worker/payments/catalog.js';
+import { isFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
 
 const inventory = buildPaidDeliveryInventory();
 const kindByKey = new Map(inventory.products.map((product) => [product.featureKey, product.deliveryKind]));
@@ -154,6 +155,20 @@ describe('라이트 운세 정본', () => {
       expect([key, isLightFortuneFeatureKey(key)]).toEqual([key, true]);
     }
     expect(resolveProduct({ featureKey: 'saju-guardian-unlock' }).lightFortune).toBe(true);
+  });
+
+  test('마의상법은 오관·점 행사와 분리한 10,000원 회차 상담이다', () => {
+    const featureKey = 'physiognomy-mayi-deep';
+    const product = resolveProduct({ featureKey });
+    expect(product).toMatchObject({
+      billingType: 'per_use', priceKRW: 10000, priceCoins: 100, lightFortune: false,
+      allowedPaymentMethods: ['PASS', 'DIRECT_KRW', 'MOONLIGHT_STONE'],
+    });
+    expect(() => assertProductSaleOpen(product)).not.toThrow();
+    const duringPromotion = Date.parse('2026-12-18T00:00:00+09:00');
+    expect(isFreeFortuneFeatureKey(featureKey, duringPromotion)).toBe(false);
+    expect(isFreeFortuneFeatureKey('physiognomy-ogwan-mole-deep', duringPromotion)).toBe(true);
+    expect(resolveProduct({ featureKey: 'physiognomy-ogwan-mole-deep' }).priceKRW).toBe(5000);
   });
 
   test('아우라 사진관은 이용권 한도를 차감하는 라이트 운세 예외다', () => {

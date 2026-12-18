@@ -236,6 +236,40 @@
       "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
     },
     {
+      "productId": "physiognomy-mayi-deep",
+      "featureKey": "physiognomy-mayi-deep",
+      "billingType": "per_use",
+      "priceKRW": 10000,
+      "priceCoins": 100,
+      "monthlyCost": 1000,
+      "label": "연이의 마의상법 심층 관상",
+      "passExcluded": false,
+      "directOnly": false,
+      "familyPassOnly": false,
+      "consultationFunded": false,
+      "monthlyExcluded": false,
+      "allowedPaymentMethods": [
+        "PASS",
+        "DIRECT_KRW",
+        "MOONLIGHT_STONE"
+      ],
+      "lightFortune": false,
+      "sources": [
+        "PhysiognomyUI.js",
+        "config/consultation-voice-manifest.json",
+        "lib/records/reading-registry.js",
+        "lib/records/service-registry.js",
+        "public/PhysiognomyUI.js",
+        "worker/lib/light-fortune-catalog.js",
+        "worker/lib/paid-feature-registry.js",
+        "worker/lib/review-product-catalog.js",
+        "worker/routes/compat-result-archive.js",
+        "worker/toss/native-consultation.js",
+        "worker/toss/native-mayi.js"
+      ],
+      "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
+    },
+    {
       "productId": "tarot-year-fortune",
       "featureKey": "tarot-year-fortune",
       "billingType": "per_use",
@@ -8548,7 +8582,7 @@
     },
     {
       "file": "PhysiognomyUI.js",
-      "sha256": "4ed27ad9a6e7493dff7976827d3118d048bb4727fe43972d6afb59e7da84fb16",
+      "sha256": "352ce2c4b4467f12d6a3620bf0ea7692b37153fd643505ce6346f6babd85bcf9",
       "route": null,
       "frontendType": null,
       "features": [
@@ -8561,20 +8595,40 @@
           "line": 79
         },
         {
+          "key": "physiognomy-mayi-deep",
+          "line": 1629
+        },
+        {
+          "key": "physiognomy-mayi-deep",
+          "line": 1717
+        },
+        {
           "key": "physiognomy-ogwan-mole-deep",
-          "line": 1712
+          "line": 2021
         },
         {
           "key": "physiognomy-compatibility",
-          "line": 2573
+          "line": 2904
+        },
+        {
+          "key": "physiognomy-mayi-deep",
+          "line": 864
+        },
+        {
+          "key": "physiognomy-mayi-deep",
+          "line": 927
         },
         {
           "key": "physiognomy-ogwan-mole-deep",
-          "line": 831
+          "line": 948
         },
         {
           "key": "physiognomy-compatibility",
-          "line": 838
+          "line": 955
+        },
+        {
+          "key": "physiognomy-ogwan-mole-deep",
+          "line": 1994
         }
       ],
       "apiPaths": []
@@ -17325,6 +17379,723 @@
       "route": null,
       "frontendType": null,
       "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "config/consultation-voice-manifest.json",
+      "sha256": "ca7cf8f2fdd6ba06c510b657b9927e297e411b1eb21fb4c7effe08663368f07a",
+      "route": null,
+      "frontendType": null,
+      "features": [
+        {
+          "key": "animal-destiny-unlock",
+          "line": 12
+        },
+        {
+          "key": "animal-totem-basic",
+          "line": 13
+        },
+        {
+          "key": "animal-totem-deep",
+          "line": 14
+        },
+        {
+          "key": "astro_basic_deep_pack",
+          "line": 15
+        },
+        {
+          "key": "astro_career_talent_deep",
+          "line": 16
+        },
+        {
+          "key": "astro_growth_shadow_deep",
+          "line": 17
+        },
+        {
+          "key": "astro_monthly_transit",
+          "line": 18
+        },
+        {
+          "key": "astro_relationship_deep",
+          "line": 19
+        },
+        {
+          "key": "astro_stellar_career_room",
+          "line": 20
+        },
+        {
+          "key": "astro_stellar_growth_room",
+          "line": 21
+        },
+        {
+          "key": "astro_stellar_relationship_room",
+          "line": 22
+        },
+        {
+          "key": "astro_stellar_talent_room",
+          "line": 23
+        },
+        {
+          "key": "astro_talent_attraction_deep",
+          "line": 24
+        },
+        {
+          "key": "astro_yearly_transit",
+          "line": 25
+        },
+        {
+          "key": "astrology-ai-consultation",
+          "line": 26
+        },
+        {
+          "key": "astrology_ai_prompt_generator",
+          "line": 27
+        },
+        {
+          "key": "compat-astro-direct-synastry",
+          "line": 28
+        },
+        {
+          "key": "compat-astro-synastry",
+          "line": 29
+        },
+        {
+          "key": "compat-saju-compatibility",
+          "line": 30
+        },
+        {
+          "key": "compat-sukuyo-compatibility",
+          "line": 31
+        },
+        {
+          "key": "compat-ziwei-compatibility",
+          "line": 32
+        },
+        {
+          "key": "cosmic-soul-meditation",
+          "line": 33
+        },
+        {
+          "key": "daily-fortune-reading",
+          "line": 34
+        },
+        {
+          "key": "destiny-bias-analyze",
+          "line": 35
+        },
+        {
+          "key": "destiny-compass-crossroads",
+          "line": 36
+        },
+        {
+          "key": "destiny-compass-deep-report",
+          "line": 37
+        },
+        {
+          "key": "destiny-compass-future-sim",
+          "line": 38
+        },
+        {
+          "key": "destiny-compass-life-voyage",
+          "line": 39
+        },
+        {
+          "key": "destiny_meeting_place",
+          "line": 40
+        },
+        {
+          "key": "dream-prompt-generator",
+          "line": 41
+        },
+        {
+          "key": "dream-psycho-analysis",
+          "line": 42
+        },
+        {
+          "key": "egyptOracle",
+          "line": 43
+        },
+        {
+          "key": "egyptian_oracle_ai_prompt",
+          "line": 44
+        },
+        {
+          "key": "fortune-chat-consultation",
+          "line": 45
+        },
+        {
+          "key": "fortune-chat-question-flounder",
+          "line": 46
+        },
+        {
+          "key": "fortune-chat-question-mackerel",
+          "line": 47
+        },
+        {
+          "key": "fortune-chat-question-salmon",
+          "line": 48
+        },
+        {
+          "key": "fortune-chat-question-tuna",
+          "line": 49
+        },
+        {
+          "key": "fortune-prompt-hub-generate",
+          "line": 50
+        },
+        {
+          "key": "fortune-tea-house-saju-compatibility-consultation",
+          "line": 51
+        },
+        {
+          "key": "fortune-tea-house-saju-consultation",
+          "line": 52
+        },
+        {
+          "key": "fortune-tea-house-saju-joint-consultation",
+          "line": 53
+        },
+        {
+          "key": "fortune-tea-house-sukuyo-compatibility-consultation",
+          "line": 54
+        },
+        {
+          "key": "fortune-tea-house-tarot-consultation",
+          "line": 55
+        },
+        {
+          "key": "fortune-tea-house-tarot-five-consultation",
+          "line": 56
+        },
+        {
+          "key": "fun.quantumLotto.ritualReport",
+          "line": 57
+        },
+        {
+          "key": "fusion-fortune-consultation",
+          "line": 58
+        },
+        {
+          "key": "geomancy",
+          "line": 59
+        },
+        {
+          "key": "heukwol-warning-consultation",
+          "line": 60
+        },
+        {
+          "key": "human-design-chart",
+          "line": 61
+        },
+        {
+          "key": "human-design-report",
+          "line": 62
+        },
+        {
+          "key": "ifa-oracle",
+          "line": 63
+        },
+        {
+          "key": "karma-destiny-ai-consultation",
+          "line": 64
+        },
+        {
+          "key": "life-book-ai-consultation",
+          "line": 65
+        },
+        {
+          "key": "life-fortune-ai-consultation",
+          "line": 66
+        },
+        {
+          "key": "love-code",
+          "line": 67
+        },
+        {
+          "key": "love-secret-ai-consultation",
+          "line": 68
+        },
+        {
+          "key": "master-love-codex",
+          "line": 69
+        },
+        {
+          "key": "master-love-codex-compat",
+          "line": 70
+        },
+        {
+          "key": "maya-prompt-generator",
+          "line": 71
+        },
+        {
+          "key": "mbti-animal-compat",
+          "line": 72
+        },
+        {
+          "key": "nakshatra-ai-consultation",
+          "line": 73
+        },
+        {
+          "key": "nakshatra-basic-reading",
+          "line": 74
+        },
+        {
+          "key": "nakshatra-compat",
+          "line": 75
+        },
+        {
+          "key": "nakshatra-muhurta",
+          "line": 76
+        },
+        {
+          "key": "nakshatra-vvip-codex",
+          "line": 77
+        },
+        {
+          "key": "neo-education-career",
+          "line": 78
+        },
+        {
+          "key": "neo-email-consultation",
+          "line": 79
+        },
+        {
+          "key": "neo-operation-room-consultation",
+          "line": 80
+        },
+        {
+          "key": "neville-meditation",
+          "line": 81
+        },
+        {
+          "key": "new-year-ai-consultation",
+          "line": 82
+        },
+        {
+          "key": "openGeomancyOracle",
+          "line": 83
+        },
+        {
+          "key": "openJuyukModal",
+          "line": 84
+        },
+        {
+          "key": "openKemetModal",
+          "line": 85
+        },
+        {
+          "key": "palm-reading-ai-consult",
+          "line": 86
+        },
+        {
+          "key": "palm-reading-general",
+          "line": 87
+        },
+        {
+          "key": "pet-compatibility-ai",
+          "line": 88
+        },
+        {
+          "key": "pet-saju-ai-consultation",
+          "line": 89
+        },
+        {
+          "key": "physiognomy-compatibility",
+          "line": 90
+        },
+        {
+          "key": "physiognomy-mayi-deep",
+          "line": 91
+        },
+        {
+          "key": "physiognomy-ogwan-mole-deep",
+          "line": 92
+        },
+        {
+          "key": "physiognomy-pastlife-compatibility",
+          "line": 93
+        },
+        {
+          "key": "premium-fpti-report",
+          "line": 94
+        },
+        {
+          "key": "premium-naming-prompt",
+          "line": 95
+        },
+        {
+          "key": "premium-sibyl-dominator",
+          "line": 96
+        },
+        {
+          "key": "premium-sukuyo-compat-extra",
+          "line": 97
+        },
+        {
+          "key": "premiumTarot",
+          "line": 98
+        },
+        {
+          "key": "profile-card-manage",
+          "line": 99
+        },
+        {
+          "key": "psychotest-reading",
+          "line": 100
+        },
+        {
+          "key": "relationship-boundary-test",
+          "line": 101
+        },
+        {
+          "key": "royal-tea-oracle",
+          "line": 102
+        },
+        {
+          "key": "rpt_energyCoordCard",
+          "line": 103
+        },
+        {
+          "key": "rpt_healthReportCard",
+          "line": 104
+        },
+        {
+          "key": "rpt_quantumCard",
+          "line": 105
+        },
+        {
+          "key": "rpt_secretHouseEntryCard",
+          "line": 106
+        },
+        {
+          "key": "rpt_skillTreeCard",
+          "line": 107
+        },
+        {
+          "key": "rpt_specialCharmCard",
+          "line": 108
+        },
+        {
+          "key": "rpt_villainCard",
+          "line": 109
+        },
+        {
+          "key": "saju-compat-light",
+          "line": 110
+        },
+        {
+          "key": "saju-compat-premium",
+          "line": 111
+        },
+        {
+          "key": "saju-guardian-unlock",
+          "line": 112
+        },
+        {
+          "key": "saju_ai_question_prompt",
+          "line": 113
+        },
+        {
+          "key": "stonehenge-runes-ai-prompt",
+          "line": 114
+        },
+        {
+          "key": "stonehenge-runes-deep",
+          "line": 115
+        },
+        {
+          "key": "stonehenge-runes-single",
+          "line": 116
+        },
+        {
+          "key": "stonehenge-runes-triad",
+          "line": 117
+        },
+        {
+          "key": "stonehenge-runes-yearly",
+          "line": 118
+        },
+        {
+          "key": "stonehengeRunes",
+          "line": 119
+        },
+        {
+          "key": "sukuyo-compatibility-ai",
+          "line": 120
+        },
+        {
+          "key": "sukuyo-extreme-t-relationship",
+          "line": 121
+        },
+        {
+          "key": "sukuyo-monthly-fortune",
+          "line": 122
+        },
+        {
+          "key": "sukuyo-nature-deep-dive",
+          "line": 123
+        },
+        {
+          "key": "sukuyo-past-life-reading",
+          "line": 124
+        },
+        {
+          "key": "sukuyo-relationship-encyclopedia",
+          "line": 125
+        },
+        {
+          "key": "sukuyo-symbolic-comparison",
+          "line": 126
+        },
+        {
+          "key": "sukuyo_ai_prompt_generator",
+          "line": 127
+        },
+        {
+          "key": "sukyo_yearly_fortune_unlock",
+          "line": 128
+        },
+        {
+          "key": "tarot-celestial-harmony",
+          "line": 129
+        },
+        {
+          "key": "tarot-crystal-soul-reading",
+          "line": 130
+        },
+        {
+          "key": "tarot-ijik",
+          "line": 131
+        },
+        {
+          "key": "tarot-love-relationship",
+          "line": 132
+        },
+        {
+          "key": "tarot-mindscan",
+          "line": 133
+        },
+        {
+          "key": "tarot-myeongri-three-card",
+          "line": 134
+        },
+        {
+          "key": "tarot-numerology-reading",
+          "line": 135
+        },
+        {
+          "key": "tarot-prompt-maker",
+          "line": 136
+        },
+        {
+          "key": "tarot-prompt-maker-deep",
+          "line": 137
+        },
+        {
+          "key": "tarot-prompt-maker-master",
+          "line": 138
+        },
+        {
+          "key": "tarot-prompt-maker-standard",
+          "line": 139
+        },
+        {
+          "key": "tarot-reunion-reading",
+          "line": 140
+        },
+        {
+          "key": "tarot-year-fortune",
+          "line": 141
+        },
+        {
+          "key": "tetogen_deep_report",
+          "line": 142
+        },
+        {
+          "key": "turtleIChing",
+          "line": 143
+        },
+        {
+          "key": "vedic-ai-consultation",
+          "line": 144
+        },
+        {
+          "key": "vedic-compatibility-per-use",
+          "line": 145
+        },
+        {
+          "key": "vedic_ai_prompt_generator",
+          "line": 146
+        },
+        {
+          "key": "vedic_basic_reading",
+          "line": 147
+        },
+        {
+          "key": "vedic_prashna_prompt",
+          "line": 148
+        },
+        {
+          "key": "yeongnyangi-astrology-flounder",
+          "line": 149
+        },
+        {
+          "key": "yeongnyangi-astrology-mackerel",
+          "line": 150
+        },
+        {
+          "key": "yeongnyangi-astrology-salmon",
+          "line": 151
+        },
+        {
+          "key": "yeongnyangi-astrology-tuna",
+          "line": 152
+        },
+        {
+          "key": "yeongnyangi-fusion-all",
+          "line": 153
+        },
+        {
+          "key": "yeongnyangi-fusion-astrology-tarot",
+          "line": 154
+        },
+        {
+          "key": "yeongnyangi-fusion-saju-ziwei",
+          "line": 155
+        },
+        {
+          "key": "yeongnyangi-fusion-sukuyo-vedic",
+          "line": 156
+        },
+        {
+          "key": "yeongnyangi-saju-flounder",
+          "line": 157
+        },
+        {
+          "key": "yeongnyangi-saju-mackerel",
+          "line": 158
+        },
+        {
+          "key": "yeongnyangi-saju-salmon",
+          "line": 159
+        },
+        {
+          "key": "yeongnyangi-saju-tuna",
+          "line": 160
+        },
+        {
+          "key": "yeongnyangi-sukuyo-flounder",
+          "line": 161
+        },
+        {
+          "key": "yeongnyangi-sukuyo-mackerel",
+          "line": 162
+        },
+        {
+          "key": "yeongnyangi-sukuyo-salmon",
+          "line": 163
+        },
+        {
+          "key": "yeongnyangi-sukuyo-tuna",
+          "line": 164
+        },
+        {
+          "key": "yeongnyangi-tarot-flounder",
+          "line": 165
+        },
+        {
+          "key": "yeongnyangi-tarot-mackerel",
+          "line": 166
+        },
+        {
+          "key": "yeongnyangi-tarot-salmon",
+          "line": 167
+        },
+        {
+          "key": "yeongnyangi-tarot-tuna",
+          "line": 168
+        },
+        {
+          "key": "yeongnyangi-vedic-flounder",
+          "line": 169
+        },
+        {
+          "key": "yeongnyangi-vedic-mackerel",
+          "line": 170
+        },
+        {
+          "key": "yeongnyangi-vedic-salmon",
+          "line": 171
+        },
+        {
+          "key": "yeongnyangi-vedic-tuna",
+          "line": 172
+        },
+        {
+          "key": "yeongnyangi-ziwei-flounder",
+          "line": 173
+        },
+        {
+          "key": "yeongnyangi-ziwei-mackerel",
+          "line": 174
+        },
+        {
+          "key": "yeongnyangi-ziwei-salmon",
+          "line": 175
+        },
+        {
+          "key": "yeongnyangi-ziwei-tuna",
+          "line": 176
+        },
+        {
+          "key": "yeoni-beauty-recipe",
+          "line": 177
+        },
+        {
+          "key": "yoga-guru-per-use",
+          "line": 178
+        },
+        {
+          "key": "ziwei-ai-consultation",
+          "line": 179
+        },
+        {
+          "key": "ziwei-deep-pdf",
+          "line": 180
+        },
+        {
+          "key": "ziwei-island-deep-report",
+          "line": 181
+        },
+        {
+          "key": "ziwei-island-palace-consult",
+          "line": 182
+        },
+        {
+          "key": "ziwei_ai_prompt_generator",
+          "line": 183
+        },
+        {
+          "key": "ziwei_decade_luck",
+          "line": 184
+        },
+        {
+          "key": "ziwei_life_yearly_flow",
+          "line": 185
+        },
+        {
+          "key": "ziwei_love_deep",
+          "line": 186
+        },
+        {
+          "key": "ziwei_symbolic_layer",
+          "line": 187
+        },
+        {
+          "key": "ziwei_twelve_palaces",
+          "line": 188
+        }
+      ],
       "apiPaths": []
     },
     {
@@ -33552,7 +34323,7 @@
     },
     {
       "file": "lib/records/reading-registry.js",
-      "sha256": "a45d5cac0de40ce50a4a8e7e2c223ae0b365389fa6986b7393329d433d2e5299",
+      "sha256": "7e8d772caa503380c155fe8cf0b89cfe55d63ff00d2956e1dfec08b949dff21a",
       "route": null,
       "frontendType": null,
       "features": [
@@ -33609,92 +34380,96 @@
           "line": 49
         },
         {
-          "key": "destiny-compass-crossroads",
+          "key": "physiognomy-mayi-deep",
           "line": 50
         },
         {
-          "key": "destiny-compass-future-sim",
+          "key": "destiny-compass-crossroads",
           "line": 51
         },
         {
-          "key": "destiny-compass-life-voyage",
+          "key": "destiny-compass-future-sim",
           "line": 52
         },
         {
-          "key": "tarot-love-relationship",
-          "line": 54
+          "key": "destiny-compass-life-voyage",
+          "line": 53
         },
         {
-          "key": "tarot-mindscan",
+          "key": "tarot-love-relationship",
           "line": 55
         },
         {
-          "key": "tarot-prompt-maker",
+          "key": "tarot-mindscan",
           "line": 56
         },
         {
-          "key": "tarot-prompt-maker-standard",
+          "key": "tarot-prompt-maker",
           "line": 57
         },
         {
-          "key": "tarot-prompt-maker-deep",
+          "key": "tarot-prompt-maker-standard",
           "line": 58
         },
         {
-          "key": "tarot-prompt-maker-master",
+          "key": "tarot-prompt-maker-deep",
           "line": 59
         },
         {
-          "key": "dream-psycho-analysis",
+          "key": "tarot-prompt-maker-master",
           "line": 60
         },
         {
-          "key": "animal-totem-basic",
+          "key": "dream-psycho-analysis",
           "line": 61
         },
         {
-          "key": "animal-totem-deep",
+          "key": "animal-totem-basic",
           "line": 62
         },
         {
-          "key": "geomancy",
+          "key": "animal-totem-deep",
           "line": 63
         },
         {
-          "key": "yoga-guru-per-use",
+          "key": "geomancy",
           "line": 64
         },
         {
-          "key": "pet-saju-ai-consultation",
+          "key": "yoga-guru-per-use",
           "line": 65
         },
         {
-          "key": "pet-compatibility-ai",
+          "key": "pet-saju-ai-consultation",
           "line": 66
         },
         {
-          "key": "fortune-chat-consultation",
+          "key": "pet-compatibility-ai",
           "line": 67
         },
         {
-          "key": "palm-reading-general",
+          "key": "fortune-chat-consultation",
           "line": 68
         },
         {
-          "key": "tarot-celestial-harmony",
+          "key": "palm-reading-general",
           "line": 69
         },
         {
-          "key": "heukwol-warning-consultation",
+          "key": "tarot-celestial-harmony",
           "line": 70
         },
         {
-          "key": "premium-sibyl-dominator",
+          "key": "heukwol-warning-consultation",
           "line": 71
         },
         {
-          "key": "premium-fpti-report",
+          "key": "premium-sibyl-dominator",
           "line": 72
+        },
+        {
+          "key": "premium-fpti-report",
+          "line": 73
         }
       ],
       "apiPaths": []
@@ -33709,7 +34484,7 @@
     },
     {
       "file": "lib/records/service-registry.js",
-      "sha256": "931f58d5da99d12b860d0e0b29d54a5292e2b726c067c5b4338ced91aa78a2d3",
+      "sha256": "35b2f3ec9f236099c36c5a69ae902fbb6d95fa3236b5e5ea0d47512f6b80260f",
       "route": null,
       "frontendType": null,
       "features": [
@@ -33874,96 +34649,100 @@
           "line": 65
         },
         {
-          "key": "destiny-compass-crossroads",
+          "key": "physiognomy-mayi-deep",
           "line": 66
         },
         {
-          "key": "destiny-compass-future-sim",
+          "key": "destiny-compass-crossroads",
           "line": 67
         },
         {
-          "key": "destiny-compass-life-voyage",
+          "key": "destiny-compass-future-sim",
           "line": 68
         },
         {
-          "key": "vedic_ai_prompt_generator",
+          "key": "destiny-compass-life-voyage",
           "line": 69
         },
         {
-          "key": "tarot-love-relationship",
+          "key": "vedic_ai_prompt_generator",
           "line": 70
         },
         {
-          "key": "tarot-mindscan",
+          "key": "tarot-love-relationship",
           "line": 71
         },
         {
-          "key": "tarot-prompt-maker",
+          "key": "tarot-mindscan",
           "line": 72
         },
         {
-          "key": "tarot-prompt-maker-standard",
+          "key": "tarot-prompt-maker",
           "line": 73
         },
         {
-          "key": "tarot-prompt-maker-deep",
+          "key": "tarot-prompt-maker-standard",
           "line": 74
         },
         {
-          "key": "tarot-prompt-maker-master",
+          "key": "tarot-prompt-maker-deep",
           "line": 75
         },
         {
-          "key": "dream-psycho-analysis",
+          "key": "tarot-prompt-maker-master",
           "line": 76
         },
         {
-          "key": "animal-totem-basic",
+          "key": "dream-psycho-analysis",
           "line": 77
         },
         {
-          "key": "animal-totem-deep",
+          "key": "animal-totem-basic",
           "line": 78
         },
         {
-          "key": "geomancy",
+          "key": "animal-totem-deep",
           "line": 79
         },
         {
-          "key": "yoga-guru-per-use",
+          "key": "geomancy",
           "line": 80
         },
         {
-          "key": "pet-saju-ai-consultation",
+          "key": "yoga-guru-per-use",
           "line": 81
         },
         {
-          "key": "pet-compatibility-ai",
+          "key": "pet-saju-ai-consultation",
           "line": 82
         },
         {
-          "key": "fortune-chat-consultation",
+          "key": "pet-compatibility-ai",
           "line": 83
         },
         {
-          "key": "palm-reading-general",
+          "key": "fortune-chat-consultation",
           "line": 84
         },
         {
-          "key": "tarot-celestial-harmony",
+          "key": "palm-reading-general",
           "line": 85
         },
         {
-          "key": "heukwol-warning-consultation",
+          "key": "tarot-celestial-harmony",
           "line": 86
         },
         {
-          "key": "premium-sibyl-dominator",
+          "key": "heukwol-warning-consultation",
           "line": 87
         },
         {
-          "key": "premium-fpti-report",
+          "key": "premium-sibyl-dominator",
           "line": 88
+        },
+        {
+          "key": "premium-fpti-report",
+          "line": 89
         }
       ],
       "apiPaths": []
@@ -34906,7 +35685,7 @@
     },
     {
       "file": "public/PhysiognomyUI.js",
-      "sha256": "4ed27ad9a6e7493dff7976827d3118d048bb4727fe43972d6afb59e7da84fb16",
+      "sha256": "352ce2c4b4467f12d6a3620bf0ea7692b37153fd643505ce6346f6babd85bcf9",
       "route": null,
       "frontendType": null,
       "features": [
@@ -34919,20 +35698,40 @@
           "line": 79
         },
         {
+          "key": "physiognomy-mayi-deep",
+          "line": 1629
+        },
+        {
+          "key": "physiognomy-mayi-deep",
+          "line": 1717
+        },
+        {
           "key": "physiognomy-ogwan-mole-deep",
-          "line": 1712
+          "line": 2021
         },
         {
           "key": "physiognomy-compatibility",
-          "line": 2573
+          "line": 2904
+        },
+        {
+          "key": "physiognomy-mayi-deep",
+          "line": 864
+        },
+        {
+          "key": "physiognomy-mayi-deep",
+          "line": 927
         },
         {
           "key": "physiognomy-ogwan-mole-deep",
-          "line": 831
+          "line": 948
         },
         {
           "key": "physiognomy-compatibility",
-          "line": 838
+          "line": 955
+        },
+        {
+          "key": "physiognomy-ogwan-mole-deep",
+          "line": 1994
         }
       ],
       "apiPaths": []
@@ -59760,7 +60559,7 @@
     },
     {
       "file": "worker/lib/light-fortune-catalog.js",
-      "sha256": "175e613b7e8b879a54ce051df57b37cc64cc0628345e81ec8e0e3cfdd32f9baa",
+      "sha256": "185005be9b66ed0e26662dec54f4a0f854608fd571ea5c01a4352992b656bedb",
       "route": null,
       "frontendType": null,
       "features": [
@@ -59769,304 +60568,312 @@
           "line": 17
         },
         {
+          "key": "yeoni-beauty-recipe",
+          "line": 18
+        },
+        {
+          "key": "physiognomy-mayi-deep",
+          "line": 19
+        },
+        {
           "key": "sukuyo-symbolic-comparison",
-          "line": 20
-        },
-        {
-          "key": "human-design-chart",
-          "line": 21
-        },
-        {
-          "key": "psychotest-reading",
           "line": 22
         },
         {
-          "key": "palm-reading-ai-consult",
+          "key": "human-design-chart",
           "line": 23
         },
         {
-          "key": "ziwei-island-palace-consult",
+          "key": "psychotest-reading",
           "line": 24
         },
         {
-          "key": "ziwei-island-deep-report",
+          "key": "palm-reading-ai-consult",
           "line": 25
         },
         {
-          "key": "tarot-myeongri-three-card",
+          "key": "ziwei-island-palace-consult",
           "line": 26
         },
         {
-          "key": "profile-card-manage",
+          "key": "ziwei-island-deep-report",
           "line": 27
         },
         {
+          "key": "tarot-myeongri-three-card",
+          "line": 28
+        },
+        {
+          "key": "profile-card-manage",
+          "line": 29
+        },
+        {
           "key": "animal-destiny-unlock",
-          "line": 38
+          "line": 40
         },
         {
           "key": "fun.quantumLotto.ritualReport",
-          "line": 41
+          "line": 43
         },
         {
           "key": "sukuyo-monthly-fortune",
-          "line": 46
+          "line": 48
         },
         {
           "key": "stonehenge-runes-ai-prompt",
-          "line": 51
+          "line": 53
         },
         {
           "key": "physiognomy-compatibility",
-          "line": 58
-        },
-        {
-          "key": "physiognomy-pastlife-compatibility",
-          "line": 59
-        },
-        {
-          "key": "physiognomy-ogwan-mole-deep",
           "line": 60
         },
         {
-          "key": "tarot-year-fortune",
+          "key": "physiognomy-pastlife-compatibility",
           "line": 61
         },
         {
-          "key": "tarot-reunion-reading",
+          "key": "physiognomy-ogwan-mole-deep",
           "line": 62
         },
         {
-          "key": "tarot-crystal-soul-reading",
+          "key": "tarot-year-fortune",
           "line": 63
         },
         {
-          "key": "tarot-numerology-reading",
+          "key": "tarot-reunion-reading",
           "line": 64
         },
         {
-          "key": "maya-prompt-generator",
+          "key": "tarot-crystal-soul-reading",
           "line": 65
         },
         {
-          "key": "tarot-ijik",
+          "key": "tarot-numerology-reading",
           "line": 66
         },
         {
-          "key": "royal-tea-oracle",
+          "key": "maya-prompt-generator",
           "line": 67
         },
         {
-          "key": "ifa-oracle",
+          "key": "tarot-ijik",
           "line": 68
         },
         {
-          "key": "neville-meditation",
+          "key": "royal-tea-oracle",
           "line": 69
         },
         {
-          "key": "cosmic-soul-meditation",
+          "key": "ifa-oracle",
           "line": 70
         },
         {
-          "key": "sukuyo-extreme-t-relationship",
+          "key": "neville-meditation",
           "line": 71
         },
         {
-          "key": "sukuyo-relationship-encyclopedia",
+          "key": "cosmic-soul-meditation",
           "line": 72
         },
         {
-          "key": "sukuyo-nature-deep-dive",
+          "key": "sukuyo-extreme-t-relationship",
           "line": 73
         },
         {
-          "key": "sukuyo-past-life-reading",
+          "key": "sukuyo-relationship-encyclopedia",
           "line": 74
         },
         {
-          "key": "sukyo_yearly_fortune_unlock",
+          "key": "sukuyo-nature-deep-dive",
           "line": 75
         },
         {
-          "key": "compat-astro-synastry",
+          "key": "sukuyo-past-life-reading",
           "line": 76
         },
         {
-          "key": "compat-astro-direct-synastry",
+          "key": "sukyo_yearly_fortune_unlock",
           "line": 77
         },
         {
-          "key": "compat-ziwei-compatibility",
+          "key": "compat-astro-synastry",
           "line": 78
         },
         {
-          "key": "compat-sukuyo-compatibility",
+          "key": "compat-astro-direct-synastry",
           "line": 79
         },
         {
-          "key": "vedic-compatibility-per-use",
+          "key": "compat-ziwei-compatibility",
           "line": 80
         },
         {
-          "key": "nakshatra-compat",
+          "key": "compat-sukuyo-compatibility",
           "line": 81
         },
         {
-          "key": "nakshatra-muhurta",
+          "key": "vedic-compatibility-per-use",
           "line": 82
         },
         {
-          "key": "nakshatra-vvip-codex",
+          "key": "nakshatra-compat",
           "line": 83
         },
         {
-          "key": "destiny-compass-crossroads",
+          "key": "nakshatra-muhurta",
           "line": 84
         },
         {
-          "key": "destiny-compass-life-voyage",
+          "key": "nakshatra-vvip-codex",
           "line": 85
         },
         {
-          "key": "destiny-compass-future-sim",
+          "key": "destiny-compass-crossroads",
           "line": 86
         },
         {
-          "key": "openJuyukModal",
+          "key": "destiny-compass-life-voyage",
           "line": 87
         },
         {
-          "key": "openKemetModal",
+          "key": "destiny-compass-future-sim",
           "line": 88
         },
         {
-          "key": "love-code",
+          "key": "openJuyukModal",
           "line": 89
         },
         {
-          "key": "stonehenge-runes-single",
+          "key": "openKemetModal",
           "line": 90
         },
         {
-          "key": "stonehenge-runes-triad",
+          "key": "love-code",
           "line": 91
         },
         {
-          "key": "stonehenge-runes-deep",
+          "key": "stonehenge-runes-single",
           "line": 92
         },
         {
-          "key": "stonehenge-runes-yearly",
+          "key": "stonehenge-runes-triad",
           "line": 93
         },
         {
-          "key": "daily-fortune-reading",
+          "key": "stonehenge-runes-deep",
           "line": 94
         },
         {
-          "key": "fortune-prompt-hub-generate",
+          "key": "stonehenge-runes-yearly",
           "line": 95
         },
         {
-          "key": "dream-prompt-generator",
+          "key": "daily-fortune-reading",
           "line": 96
         },
         {
-          "key": "mbti-animal-compat",
+          "key": "fortune-prompt-hub-generate",
           "line": 97
         },
         {
-          "key": "nakshatra-basic-reading",
+          "key": "dream-prompt-generator",
           "line": 98
         },
         {
-          "key": "destiny-bias-analyze",
+          "key": "mbti-animal-compat",
           "line": 99
         },
         {
-          "key": "destiny_meeting_place",
+          "key": "nakshatra-basic-reading",
           "line": 100
         },
         {
-          "key": "vedic_prashna_prompt",
+          "key": "destiny-bias-analyze",
           "line": 101
         },
         {
-          "key": "vedic_basic_reading",
+          "key": "destiny_meeting_place",
           "line": 102
         },
         {
-          "key": "astro_career_talent_deep",
+          "key": "vedic_prashna_prompt",
           "line": 103
         },
         {
-          "key": "astro_talent_attraction_deep",
+          "key": "vedic_basic_reading",
           "line": 104
         },
         {
-          "key": "astro_relationship_deep",
+          "key": "astro_career_talent_deep",
           "line": 105
         },
         {
-          "key": "astro_growth_shadow_deep",
+          "key": "astro_talent_attraction_deep",
           "line": 106
         },
         {
-          "key": "astro_stellar_career_room",
+          "key": "astro_relationship_deep",
           "line": 107
         },
         {
-          "key": "astro_stellar_talent_room",
+          "key": "astro_growth_shadow_deep",
           "line": 108
         },
         {
-          "key": "astro_stellar_relationship_room",
+          "key": "astro_stellar_career_room",
           "line": 109
         },
         {
-          "key": "astro_stellar_growth_room",
+          "key": "astro_stellar_talent_room",
           "line": 110
         },
         {
-          "key": "astro_yearly_transit",
+          "key": "astro_stellar_relationship_room",
           "line": 111
         },
         {
-          "key": "ziwei_decade_luck",
+          "key": "astro_stellar_growth_room",
           "line": 112
         },
         {
-          "key": "ziwei_love_deep",
+          "key": "astro_yearly_transit",
           "line": 113
         },
         {
-          "key": "ziwei_twelve_palaces",
+          "key": "ziwei_decade_luck",
           "line": 114
         },
         {
-          "key": "ziwei_symbolic_layer",
+          "key": "ziwei_love_deep",
           "line": 115
         },
         {
-          "key": "ziwei_life_yearly_flow",
+          "key": "ziwei_twelve_palaces",
           "line": 116
         },
         {
-          "key": "premium-fpti-report",
+          "key": "ziwei_symbolic_layer",
           "line": 117
         },
         {
-          "key": "premium-sukuyo-compat-extra",
+          "key": "ziwei_life_yearly_flow",
           "line": 118
         },
         {
-          "key": "saju-guardian-unlock",
+          "key": "premium-fpti-report",
+          "line": 119
+        },
+        {
+          "key": "premium-sukuyo-compat-extra",
           "line": 120
         },
         {
-          "key": "saju-compat-light",
+          "key": "saju-guardian-unlock",
           "line": 122
+        },
+        {
+          "key": "saju-compat-light",
+          "line": 124
         }
       ],
       "apiPaths": []
@@ -60445,7 +61252,7 @@
     },
     {
       "file": "worker/lib/paid-feature-registry.js",
-      "sha256": "db6c803434c10ff03180fac5188ce76d6069a5673b2105526462963cbe414eb6",
+      "sha256": "1d2dc187a8ea09af8619676784631c6ad6aa954e229baa6f7a3d28fcb10baabe",
       "route": null,
       "frontendType": null,
       "features": [
@@ -60454,1743 +61261,1743 @@
           "line": 13
         },
         {
-          "key": "openGeomancyOracle",
-          "line": 57
+          "key": "physiognomy-mayi-deep",
+          "line": 55
         },
         {
-          "key": "openJuyukModal",
+          "key": "openGeomancyOracle",
           "line": 58
         },
         {
-          "key": "openKemetModal",
+          "key": "openJuyukModal",
           "line": 59
         },
         {
-          "key": "turtleIChing",
-          "line": 61
+          "key": "openKemetModal",
+          "line": 60
         },
         {
-          "key": "egyptOracle",
+          "key": "turtleIChing",
           "line": 62
         },
         {
-          "key": "egyptian_oracle_ai_prompt",
+          "key": "egyptOracle",
           "line": 63
         },
         {
-          "key": "geomancy",
+          "key": "egyptian_oracle_ai_prompt",
           "line": 64
         },
         {
-          "key": "stonehengeRunes",
+          "key": "geomancy",
           "line": 65
         },
         {
-          "key": "premiumTarot",
+          "key": "stonehengeRunes",
           "line": 66
         },
         {
-          "key": "tarot-year-fortune",
+          "key": "premiumTarot",
           "line": 67
         },
         {
-          "key": "tarot-love-relationship",
+          "key": "tarot-year-fortune",
           "line": 68
         },
         {
-          "key": "tarot-reunion-reading",
+          "key": "tarot-love-relationship",
           "line": 69
         },
         {
-          "key": "tarot-myeongri-three-card",
+          "key": "tarot-reunion-reading",
           "line": 70
         },
         {
-          "key": "tarot-mindscan",
+          "key": "tarot-myeongri-three-card",
           "line": 71
         },
         {
-          "key": "tarot-celestial-harmony",
+          "key": "tarot-mindscan",
           "line": 72
         },
         {
-          "key": "tarot-crystal-soul-reading",
+          "key": "tarot-celestial-harmony",
           "line": 73
         },
         {
-          "key": "tarot-numerology-reading",
+          "key": "tarot-crystal-soul-reading",
           "line": 74
         },
         {
-          "key": "tarot-prompt-maker",
+          "key": "tarot-numerology-reading",
           "line": 75
         },
         {
-          "key": "tarot-prompt-maker-standard",
+          "key": "tarot-prompt-maker",
           "line": 76
         },
         {
-          "key": "tarot-prompt-maker-deep",
+          "key": "tarot-prompt-maker-standard",
           "line": 77
         },
         {
-          "key": "tarot-prompt-maker-master",
+          "key": "tarot-prompt-maker-deep",
           "line": 78
         },
         {
-          "key": "maya-prompt-generator",
+          "key": "tarot-prompt-maker-master",
           "line": 79
         },
         {
-          "key": "tarot-ijik",
+          "key": "maya-prompt-generator",
           "line": 80
         },
         {
-          "key": "royal-tea-oracle",
+          "key": "tarot-ijik",
           "line": 81
         },
         {
-          "key": "ifa-oracle",
+          "key": "royal-tea-oracle",
           "line": 82
         },
         {
-          "key": "neville-meditation",
+          "key": "ifa-oracle",
           "line": 83
         },
         {
-          "key": "cosmic-soul-meditation",
+          "key": "neville-meditation",
           "line": 84
         },
         {
-          "key": "dream-psycho-analysis",
+          "key": "cosmic-soul-meditation",
           "line": 85
         },
         {
-          "key": "yoga-guru-per-use",
+          "key": "dream-psycho-analysis",
           "line": 86
         },
         {
-          "key": "sukuyo-symbolic-comparison",
+          "key": "yoga-guru-per-use",
           "line": 87
         },
         {
-          "key": "sukuyo-extreme-t-relationship",
+          "key": "sukuyo-symbolic-comparison",
           "line": 88
         },
         {
-          "key": "sukuyo-relationship-encyclopedia",
+          "key": "sukuyo-extreme-t-relationship",
           "line": 89
         },
         {
-          "key": "sukuyo-nature-deep-dive",
+          "key": "sukuyo-relationship-encyclopedia",
           "line": 90
         },
         {
-          "key": "sukuyo-past-life-reading",
+          "key": "sukuyo-nature-deep-dive",
           "line": 91
         },
         {
-          "key": "sukuyo-monthly-fortune",
+          "key": "sukuyo-past-life-reading",
           "line": 92
         },
         {
-          "key": "sukuyo-compatibility-ai",
+          "key": "sukuyo-monthly-fortune",
           "line": 93
         },
         {
-          "key": "astrology-ai-consultation",
+          "key": "sukuyo-compatibility-ai",
           "line": 94
         },
         {
-          "key": "neo-operation-room-consultation",
+          "key": "astrology-ai-consultation",
           "line": 95
         },
         {
-          "key": "heukwol-warning-consultation",
+          "key": "neo-operation-room-consultation",
           "line": 96
         },
         {
-          "key": "sukyo_yearly_fortune_unlock",
+          "key": "heukwol-warning-consultation",
           "line": 97
         },
         {
-          "key": "compat-sukuyo-compatibility",
+          "key": "sukyo_yearly_fortune_unlock",
           "line": 98
         },
         {
-          "key": "vedic-compatibility-per-use",
+          "key": "compat-sukuyo-compatibility",
           "line": 99
         },
         {
-          "key": "stonehenge-runes-single",
+          "key": "vedic-compatibility-per-use",
           "line": 100
         },
         {
-          "key": "stonehenge-runes-triad",
+          "key": "stonehenge-runes-single",
           "line": 101
         },
         {
-          "key": "stonehenge-runes-deep",
+          "key": "stonehenge-runes-triad",
           "line": 102
         },
         {
-          "key": "stonehenge-runes-yearly",
+          "key": "stonehenge-runes-deep",
           "line": 103
         },
         {
-          "key": "stonehenge-runes-ai-prompt",
+          "key": "stonehenge-runes-yearly",
           "line": 104
         },
         {
-          "key": "animal-totem-basic",
+          "key": "stonehenge-runes-ai-prompt",
           "line": 105
         },
         {
-          "key": "animal-totem-deep",
+          "key": "animal-totem-basic",
           "line": 106
         },
         {
-          "key": "animal-destiny-unlock",
+          "key": "animal-totem-deep",
           "line": 107
         },
         {
-          "key": "saju-guardian-unlock",
+          "key": "animal-destiny-unlock",
           "line": 108
         },
         {
-          "key": "daily-fortune-reading",
+          "key": "saju-guardian-unlock",
           "line": 109
         },
         {
-          "key": "fortune-prompt-hub-generate",
+          "key": "daily-fortune-reading",
           "line": 110
         },
         {
-          "key": "dream-prompt-generator",
+          "key": "fortune-prompt-hub-generate",
           "line": 111
         },
         {
-          "key": "psychotest-reading",
+          "key": "dream-prompt-generator",
           "line": 112
         },
         {
-          "key": "mbti-animal-compat",
+          "key": "psychotest-reading",
           "line": 113
         },
         {
-          "key": "nakshatra-basic-reading",
+          "key": "mbti-animal-compat",
           "line": 114
         },
         {
-          "key": "destiny-bias-analyze",
+          "key": "nakshatra-basic-reading",
           "line": 115
         },
         {
-          "key": "destiny_meeting_place",
+          "key": "destiny-bias-analyze",
           "line": 116
         },
         {
-          "key": "palm-reading-general",
+          "key": "destiny_meeting_place",
           "line": 117
         },
         {
-          "key": "palm-reading-ai-consult",
+          "key": "palm-reading-general",
           "line": 118
         },
         {
-          "key": "life-book-ai-consultation",
+          "key": "palm-reading-ai-consult",
           "line": 119
         },
         {
-          "key": "life-fortune-ai-consultation",
+          "key": "life-book-ai-consultation",
           "line": 120
         },
         {
-          "key": "new-year-ai-consultation",
+          "key": "life-fortune-ai-consultation",
           "line": 121
         },
         {
-          "key": "vedic-ai-consultation",
+          "key": "new-year-ai-consultation",
           "line": 122
         },
         {
-          "key": "love-secret-ai-consultation",
+          "key": "vedic-ai-consultation",
           "line": 123
         },
         {
-          "key": "saju-compat-premium",
+          "key": "love-secret-ai-consultation",
           "line": 124
         },
         {
-          "key": "saju-compat-light",
+          "key": "saju-compat-premium",
           "line": 125
         },
         {
-          "key": "relationship-boundary-test",
+          "key": "saju-compat-light",
           "line": 126
         },
         {
-          "key": "master-love-codex",
+          "key": "relationship-boundary-test",
           "line": 127
         },
         {
-          "key": "master-love-codex-compat",
+          "key": "master-love-codex",
           "line": 128
         },
         {
-          "key": "karma-destiny-ai-consultation",
+          "key": "master-love-codex-compat",
           "line": 129
         },
         {
-          "key": "premium-sibyl-dominator",
+          "key": "karma-destiny-ai-consultation",
           "line": 130
         },
         {
-          "key": "ziwei-ai-consultation",
+          "key": "premium-sibyl-dominator",
           "line": 131
         },
         {
-          "key": "ziwei-island-deep-report",
+          "key": "ziwei-ai-consultation",
           "line": 132
         },
         {
-          "key": "ziwei-island-palace-consult",
+          "key": "ziwei-island-deep-report",
           "line": 133
         },
         {
-          "key": "ziwei_decade_luck",
+          "key": "ziwei-island-palace-consult",
           "line": 134
         },
         {
-          "key": "ziwei_love_deep",
+          "key": "ziwei_decade_luck",
           "line": 135
         },
         {
-          "key": "ziwei_twelve_palaces",
+          "key": "ziwei_love_deep",
           "line": 136
         },
         {
-          "key": "ziwei_symbolic_layer",
+          "key": "ziwei_twelve_palaces",
           "line": 137
         },
         {
-          "key": "ziwei_life_yearly_flow",
+          "key": "ziwei_symbolic_layer",
           "line": 138
         },
         {
-          "key": "premium-fpti-report",
+          "key": "ziwei_life_yearly_flow",
           "line": 139
         },
         {
-          "key": "premium-naming-prompt",
+          "key": "premium-fpti-report",
           "line": 140
         },
         {
-          "key": "premium-sukuyo-compat-extra",
-          "line": 142
+          "key": "premium-naming-prompt",
+          "line": 141
         },
         {
-          "key": "profile-card-manage",
+          "key": "premium-sukuyo-compat-extra",
           "line": 143
         },
         {
-          "key": "rpt_specialCharmCard",
+          "key": "profile-card-manage",
           "line": 144
         },
         {
-          "key": "rpt_quantumCard",
+          "key": "rpt_specialCharmCard",
           "line": 145
         },
         {
-          "key": "rpt_healthReportCard",
+          "key": "rpt_quantumCard",
           "line": 146
         },
         {
-          "key": "rpt_skillTreeCard",
+          "key": "rpt_healthReportCard",
           "line": 147
         },
         {
-          "key": "rpt_energyCoordCard",
+          "key": "rpt_skillTreeCard",
           "line": 148
         },
         {
-          "key": "rpt_villainCard",
+          "key": "rpt_energyCoordCard",
           "line": 149
         },
         {
-          "key": "rpt_secretHouseEntryCard",
+          "key": "rpt_villainCard",
           "line": 150
         },
         {
-          "key": "fun.quantumLotto.ritualReport",
+          "key": "rpt_secretHouseEntryCard",
           "line": 151
         },
         {
-          "key": "pet-saju-ai-consultation",
+          "key": "fun.quantumLotto.ritualReport",
           "line": 152
         },
         {
-          "key": "pet-compatibility-ai",
+          "key": "pet-saju-ai-consultation",
           "line": 153
         },
         {
+          "key": "pet-compatibility-ai",
+          "line": 154
+        },
+        {
           "key": "neville-meditation",
-          "line": 177
+          "line": 178
         },
         {
           "key": "cosmic-soul-meditation",
-          "line": 185
+          "line": 186
         },
         {
           "key": "yoga-guru-per-use",
-          "line": 189
+          "line": 190
         },
         {
           "key": "stonehenge-runes-ai-prompt",
-          "line": 193
+          "line": 194
         },
         {
           "key": "vedic-ai-consultation",
-          "line": 243
-        },
-        {
-          "key": "physiognomy-compatibility",
           "line": 244
         },
         {
-          "key": "physiognomy-pastlife-compatibility",
+          "key": "physiognomy-compatibility",
           "line": 245
         },
         {
-          "key": "physiognomy-ogwan-mole-deep",
+          "key": "physiognomy-pastlife-compatibility",
           "line": 246
         },
         {
-          "key": "tarot-year-fortune",
+          "key": "physiognomy-ogwan-mole-deep",
           "line": 247
         },
         {
-          "key": "tarot-love-relationship",
+          "key": "physiognomy-mayi-deep",
           "line": 248
         },
         {
-          "key": "tarot-reunion-reading",
+          "key": "tarot-year-fortune",
           "line": 249
         },
         {
-          "key": "tarot-myeongri-three-card",
+          "key": "tarot-love-relationship",
+          "line": 250
+        },
+        {
+          "key": "tarot-reunion-reading",
           "line": 251
         },
         {
-          "key": "tarot-mindscan",
-          "line": 252
-        },
-        {
-          "key": "tarot-celestial-harmony",
+          "key": "tarot-myeongri-three-card",
           "line": 253
         },
         {
-          "key": "tarot-crystal-soul-reading",
+          "key": "tarot-mindscan",
           "line": 254
         },
         {
-          "key": "tarot-numerology-reading",
+          "key": "tarot-celestial-harmony",
           "line": 255
         },
         {
-          "key": "tarot-prompt-maker",
-          "line": 260
-        },
-        {
-          "key": "tarot-prompt-maker-standard",
-          "line": 261
-        },
-        {
-          "key": "tarot-prompt-maker-deep",
-          "line": 262
-        },
-        {
-          "key": "tarot-prompt-maker-master",
-          "line": 263
-        },
-        {
-          "key": "maya-prompt-generator",
-          "line": 264
-        },
-        {
-          "key": "tarot-ijik",
-          "line": 265
-        },
-        {
-          "key": "royal-tea-oracle",
-          "line": 266
-        },
-        {
-          "key": "ifa-oracle",
-          "line": 267
-        },
-        {
-          "key": "neville-meditation",
-          "line": 268
-        },
-        {
-          "key": "cosmic-soul-meditation",
-          "line": 269
-        },
-        {
-          "key": "dream-psycho-analysis",
-          "line": 270
-        },
-        {
-          "key": "yoga-guru-per-use",
-          "line": 271
-        },
-        {
-          "key": "fortune-tea-house-tarot-consultation",
-          "line": 272
-        },
-        {
-          "key": "fortune-tea-house-tarot-five-consultation",
-          "line": 273
-        },
-        {
-          "key": "fortune-tea-house-saju-consultation",
-          "line": 274
-        },
-        {
-          "key": "fortune-tea-house-saju-joint-consultation",
-          "line": 275
-        },
-        {
-          "key": "fortune-tea-house-saju-compatibility-consultation",
-          "line": 276
-        },
-        {
-          "key": "fortune-tea-house-sukuyo-compatibility-consultation",
-          "line": 277
-        },
-        {
-          "key": "sukuyo-symbolic-comparison",
-          "line": 278
-        },
-        {
-          "key": "sukuyo-extreme-t-relationship",
-          "line": 279
-        },
-        {
-          "key": "sukuyo-relationship-encyclopedia",
-          "line": 280
-        },
-        {
-          "key": "sukuyo-nature-deep-dive",
-          "line": 281
-        },
-        {
-          "key": "sukuyo-past-life-reading",
-          "line": 282
-        },
-        {
-          "key": "sukuyo-monthly-fortune",
-          "line": 283
-        },
-        {
-          "key": "sukuyo-compatibility-ai",
-          "line": 284
-        },
-        {
-          "key": "sukyo_yearly_fortune_unlock",
-          "line": 285
-        },
-        {
-          "key": "compat-astro-synastry",
-          "line": 286
-        },
-        {
-          "key": "compat-astro-direct-synastry",
-          "line": 287
-        },
-        {
-          "key": "compat-ziwei-compatibility",
-          "line": 288
-        },
-        {
-          "key": "compat-saju-compatibility",
-          "line": 291
-        },
-        {
-          "key": "compat-sukuyo-compatibility",
-          "line": 292
-        },
-        {
-          "key": "vedic-compatibility-per-use",
-          "line": 293
-        },
-        {
-          "key": "nakshatra-compat",
-          "line": 294
-        },
-        {
-          "key": "nakshatra-ai-consultation",
-          "line": 295
-        },
-        {
-          "key": "nakshatra-muhurta",
-          "line": 296
-        },
-        {
-          "key": "nakshatra-vvip-codex",
-          "line": 297
-        },
-        {
-          "key": "human-design-chart",
-          "line": 300
-        },
-        {
-          "key": "human-design-report",
-          "line": 303
-        },
-        {
-          "key": "destiny-compass-crossroads",
-          "line": 304
-        },
-        {
-          "key": "destiny-compass-life-voyage",
-          "line": 305
-        },
-        {
-          "key": "destiny-compass-future-sim",
-          "line": 306
-        },
-        {
-          "key": "destiny-compass-deep-report",
-          "line": 307
-        },
-        {
-          "key": "pet-saju-ai-consultation",
-          "line": 308
-        },
-        {
-          "key": "pet-compatibility-ai",
-          "line": 309
-        },
-        {
-          "key": "egyptian_oracle_ai_prompt",
-          "line": 316
-        },
-        {
-          "key": "stonehenge-runes-single",
-          "line": 319
-        },
-        {
-          "key": "stonehenge-runes-triad",
-          "line": 320
-        },
-        {
-          "key": "stonehenge-runes-deep",
-          "line": 321
-        },
-        {
-          "key": "stonehenge-runes-yearly",
-          "line": 322
-        },
-        {
-          "key": "stonehenge-runes-ai-prompt",
-          "line": 323
-        },
-        {
-          "key": "animal-totem-basic",
-          "line": 324
-        },
-        {
-          "key": "animal-totem-deep",
-          "line": 325
-        },
-        {
-          "key": "animal-destiny-unlock",
-          "line": 326
-        },
-        {
-          "key": "saju-guardian-unlock",
-          "line": 327
-        },
-        {
-          "key": "daily-fortune-reading",
-          "line": 328
-        },
-        {
-          "key": "fortune-prompt-hub-generate",
-          "line": 330
-        },
-        {
-          "key": "dream-prompt-generator",
-          "line": 331
-        },
-        {
-          "key": "psychotest-reading",
-          "line": 332
-        },
-        {
-          "key": "mbti-animal-compat",
-          "line": 333
-        },
-        {
-          "key": "nakshatra-basic-reading",
-          "line": 334
-        },
-        {
-          "key": "destiny-bias-analyze",
-          "line": 335
-        },
-        {
-          "key": "palm-reading-general",
-          "line": 341
-        },
-        {
-          "key": "palm-reading-ai-consult",
-          "line": 342
-        },
-        {
-          "key": "life-book-ai-consultation",
-          "line": 343
-        },
-        {
-          "key": "life-fortune-ai-consultation",
-          "line": 345
-        },
-        {
-          "key": "astrology-ai-consultation",
-          "line": 346
-        },
-        {
-          "key": "neo-operation-room-consultation",
-          "line": 347
-        },
-        {
-          "key": "heukwol-warning-consultation",
-          "line": 348
-        },
-        {
-          "key": "neo-email-consultation",
-          "line": 350
-        },
-        {
-          "key": "saju_ai_question_prompt",
-          "line": 351
-        },
-        {
-          "key": "ziwei_ai_prompt_generator",
-          "line": 352
-        },
-        {
-          "key": "astrology_ai_prompt_generator",
-          "line": 353
-        },
-        {
-          "key": "vedic_ai_prompt_generator",
-          "line": 354
-        },
-        {
-          "key": "sukuyo_ai_prompt_generator",
-          "line": 355
-        },
-        {
-          "key": "vedic_prashna_prompt",
-          "line": 356
-        },
-        {
-          "key": "vedic_basic_reading",
-          "line": 360
-        },
-        {
-          "key": "astro_career_talent_deep",
-          "line": 361
-        },
-        {
-          "key": "astro_talent_attraction_deep",
-          "line": 362
-        },
-        {
-          "key": "astro_relationship_deep",
-          "line": 363
-        },
-        {
-          "key": "astro_growth_shadow_deep",
-          "line": 364
-        },
-        {
-          "key": "astro_basic_deep_pack",
-          "line": 365
-        },
-        {
-          "key": "astro_stellar_career_room",
-          "line": 366
-        },
-        {
-          "key": "astro_stellar_talent_room",
-          "line": 367
-        },
-        {
-          "key": "astro_stellar_relationship_room",
-          "line": 368
-        },
-        {
-          "key": "astro_stellar_growth_room",
-          "line": 369
-        },
-        {
-          "key": "astro_monthly_transit",
-          "line": 370
-        },
-        {
-          "key": "astro_yearly_transit",
-          "line": 371
-        },
-        {
-          "key": "new-year-ai-consultation",
-          "line": 372
-        },
-        {
-          "key": "love-secret-ai-consultation",
-          "line": 373
-        },
-        {
-          "key": "saju-compat-premium",
-          "line": 375
-        },
-        {
-          "key": "saju-compat-light",
-          "line": 378
-        },
-        {
-          "key": "love-code",
-          "line": 379
-        },
-        {
-          "key": "relationship-boundary-test",
-          "line": 382
-        },
-        {
-          "key": "master-love-codex",
-          "line": 387
-        },
-        {
-          "key": "master-love-codex-compat",
-          "line": 388
-        },
-        {
-          "key": "ziwei-ai-consultation",
-          "line": 389
-        },
-        {
-          "key": "ziwei-island-palace-consult",
-          "line": 391
-        },
-        {
-          "key": "ziwei-island-deep-report",
-          "line": 393
-        },
-        {
-          "key": "ziwei-deep-pdf",
-          "line": 395
-        },
-        {
-          "key": "karma-destiny-ai-consultation",
-          "line": 396
-        },
-        {
-          "key": "fortune-chat-consultation",
-          "line": 399
-        },
-        {
-          "key": "fusion-fortune-consultation",
-          "line": 407
-        },
-        {
-          "key": "premium-sibyl-dominator",
-          "line": 408
-        },
-        {
-          "key": "ziwei_decade_luck",
-          "line": 409
-        },
-        {
-          "key": "ziwei_love_deep",
-          "line": 410
-        },
-        {
-          "key": "ziwei_twelve_palaces",
-          "line": 411
-        },
-        {
-          "key": "ziwei_symbolic_layer",
-          "line": 412
-        },
-        {
-          "key": "ziwei_life_yearly_flow",
-          "line": 413
-        },
-        {
-          "key": "premium-fpti-report",
-          "line": 414
-        },
-        {
-          "key": "premium-naming-prompt",
-          "line": 416
-        },
-        {
-          "key": "premium-sukuyo-compat-extra",
-          "line": 417
-        },
-        {
-          "key": "profile-card-manage",
-          "line": 420
-        },
-        {
-          "key": "fun.quantumLotto.ritualReport",
-          "line": 430
-        },
-        {
-          "key": "saju-guardian-unlock",
-          "line": 550
-        },
-        {
-          "key": "tetogen_deep_report",
-          "line": 551
-        },
-        {
-          "key": "ziwei_decade_luck",
-          "line": 554
-        },
-        {
-          "key": "ziwei_love_deep",
-          "line": 555
-        },
-        {
-          "key": "ziwei_twelve_palaces",
-          "line": 556
-        },
-        {
-          "key": "ziwei_symbolic_layer",
-          "line": 557
-        },
-        {
-          "key": "ziwei_life_yearly_flow",
-          "line": 558
-        },
-        {
-          "key": "vedic_basic_reading",
-          "line": 561
-        },
-        {
-          "key": "physiognomy-compatibility",
-          "line": 617
-        },
-        {
-          "key": "physiognomy-pastlife-compatibility",
-          "line": 618
-        },
-        {
-          "key": "physiognomy-ogwan-mole-deep",
-          "line": 619
-        },
-        {
-          "key": "tarot-year-fortune",
-          "line": 620
-        },
-        {
-          "key": "tarot-love-relationship",
-          "line": 621
-        },
-        {
-          "key": "tarot-reunion-reading",
-          "line": 622
-        },
-        {
-          "key": "tarot-myeongri-three-card",
-          "line": 623
-        },
-        {
-          "key": "tarot-mindscan",
-          "line": 624
-        },
-        {
-          "key": "tarot-celestial-harmony",
-          "line": 625
-        },
-        {
           "key": "tarot-crystal-soul-reading",
-          "line": 626
+          "line": 256
         },
         {
           "key": "tarot-numerology-reading",
-          "line": 627
+          "line": 257
         },
         {
           "key": "tarot-prompt-maker",
-          "line": 628
+          "line": 262
         },
         {
           "key": "tarot-prompt-maker-standard",
-          "line": 629
+          "line": 263
         },
         {
           "key": "tarot-prompt-maker-deep",
-          "line": 630
+          "line": 264
         },
         {
           "key": "tarot-prompt-maker-master",
-          "line": 631
+          "line": 265
         },
         {
           "key": "maya-prompt-generator",
-          "line": 632
+          "line": 266
         },
         {
           "key": "tarot-ijik",
-          "line": 633
+          "line": 267
         },
         {
           "key": "royal-tea-oracle",
-          "line": 634
+          "line": 268
         },
         {
           "key": "ifa-oracle",
-          "line": 635
+          "line": 269
         },
         {
           "key": "neville-meditation",
-          "line": 636
+          "line": 270
         },
         {
           "key": "cosmic-soul-meditation",
-          "line": 637
+          "line": 271
         },
         {
           "key": "dream-psycho-analysis",
-          "line": 638
+          "line": 272
         },
         {
           "key": "yoga-guru-per-use",
-          "line": 639
+          "line": 273
         },
         {
           "key": "fortune-tea-house-tarot-consultation",
-          "line": 641
+          "line": 274
         },
         {
           "key": "fortune-tea-house-tarot-five-consultation",
-          "line": 642
+          "line": 275
         },
         {
           "key": "fortune-tea-house-saju-consultation",
-          "line": 643
+          "line": 276
         },
         {
           "key": "fortune-tea-house-saju-joint-consultation",
-          "line": 644
+          "line": 277
         },
         {
           "key": "fortune-tea-house-saju-compatibility-consultation",
-          "line": 645
+          "line": 278
         },
         {
           "key": "fortune-tea-house-sukuyo-compatibility-consultation",
-          "line": 646
+          "line": 279
         },
         {
           "key": "sukuyo-symbolic-comparison",
-          "line": 647
+          "line": 280
+        },
+        {
+          "key": "sukuyo-extreme-t-relationship",
+          "line": 281
+        },
+        {
+          "key": "sukuyo-relationship-encyclopedia",
+          "line": 282
+        },
+        {
+          "key": "sukuyo-nature-deep-dive",
+          "line": 283
         },
         {
           "key": "sukuyo-past-life-reading",
-          "line": 648
+          "line": 284
         },
         {
           "key": "sukuyo-monthly-fortune",
-          "line": 649
+          "line": 285
         },
         {
           "key": "sukuyo-compatibility-ai",
-          "line": 650
+          "line": 286
         },
         {
-          "key": "astrology-ai-consultation",
-          "line": 651
-        },
-        {
-          "key": "neo-operation-room-consultation",
-          "line": 652
-        },
-        {
-          "key": "heukwol-warning-consultation",
-          "line": 653
-        },
-        {
-          "key": "neo-email-consultation",
-          "line": 654
+          "key": "sukyo_yearly_fortune_unlock",
+          "line": 287
         },
         {
           "key": "compat-astro-synastry",
-          "line": 655
+          "line": 288
         },
         {
           "key": "compat-astro-direct-synastry",
-          "line": 656
+          "line": 289
         },
         {
           "key": "compat-ziwei-compatibility",
-          "line": 657
+          "line": 290
         },
         {
           "key": "compat-saju-compatibility",
-          "line": 658
+          "line": 293
         },
         {
           "key": "compat-sukuyo-compatibility",
-          "line": 659
+          "line": 294
         },
         {
           "key": "vedic-compatibility-per-use",
-          "line": 660
+          "line": 295
         },
         {
           "key": "nakshatra-compat",
-          "line": 661
+          "line": 296
         },
         {
           "key": "nakshatra-ai-consultation",
-          "line": 662
+          "line": 297
         },
         {
           "key": "nakshatra-muhurta",
-          "line": 663
+          "line": 298
         },
         {
           "key": "nakshatra-vvip-codex",
-          "line": 664
+          "line": 299
         },
         {
           "key": "human-design-chart",
-          "line": 669
+          "line": 302
         },
         {
           "key": "human-design-report",
-          "line": 673
-        },
-        {
-          "key": "openJuyukModal",
-          "line": 674
-        },
-        {
-          "key": "openKemetModal",
-          "line": 675
-        },
-        {
-          "key": "openGeomancyOracle",
-          "line": 676
-        },
-        {
-          "key": "turtleIChing",
-          "line": 677
-        },
-        {
-          "key": "egyptOracle",
-          "line": 678
-        },
-        {
-          "key": "egyptian_oracle_ai_prompt",
-          "line": 679
-        },
-        {
-          "key": "geomancy",
-          "line": 680
-        },
-        {
-          "key": "stonehengeRunes",
-          "line": 681
-        },
-        {
-          "key": "stonehenge-runes-single",
-          "line": 682
-        },
-        {
-          "key": "stonehenge-runes-triad",
-          "line": 683
-        },
-        {
-          "key": "stonehenge-runes-deep",
-          "line": 684
-        },
-        {
-          "key": "stonehenge-runes-yearly",
-          "line": 685
-        },
-        {
-          "key": "stonehenge-runes-ai-prompt",
-          "line": 686
-        },
-        {
-          "key": "animal-totem-basic",
-          "line": 687
-        },
-        {
-          "key": "animal-totem-deep",
-          "line": 688
-        },
-        {
-          "key": "daily-fortune-reading",
-          "line": 689
-        },
-        {
-          "key": "fortune-prompt-hub-generate",
-          "line": 690
-        },
-        {
-          "key": "dream-prompt-generator",
-          "line": 691
-        },
-        {
-          "key": "psychotest-reading",
-          "line": 692
-        },
-        {
-          "key": "mbti-animal-compat",
-          "line": 693
-        },
-        {
-          "key": "nakshatra-basic-reading",
-          "line": 694
-        },
-        {
-          "key": "destiny-bias-analyze",
-          "line": 695
-        },
-        {
-          "key": "destiny_meeting_place",
-          "line": 696
-        },
-        {
-          "key": "love-code",
-          "line": 697
-        },
-        {
-          "key": "relationship-boundary-test",
-          "line": 698
-        },
-        {
-          "key": "fun.quantumLotto.ritualReport",
-          "line": 699
-        },
-        {
-          "key": "premiumTarot",
-          "line": 700
-        },
-        {
-          "key": "palm-reading-general",
-          "line": 701
-        },
-        {
-          "key": "palm-reading-ai-consult",
-          "line": 702
-        },
-        {
-          "key": "saju_ai_question_prompt",
-          "line": 703
-        },
-        {
-          "key": "new-year-ai-consultation",
-          "line": 704
-        },
-        {
-          "key": "vedic-ai-consultation",
-          "line": 705
-        },
-        {
-          "key": "love-secret-ai-consultation",
-          "line": 706
-        },
-        {
-          "key": "saju-compat-premium",
-          "line": 707
-        },
-        {
-          "key": "saju-compat-light",
-          "line": 709
-        },
-        {
-          "key": "master-love-codex",
-          "line": 710
-        },
-        {
-          "key": "master-love-codex-compat",
-          "line": 711
-        },
-        {
-          "key": "life-book-ai-consultation",
-          "line": 712
-        },
-        {
-          "key": "life-fortune-ai-consultation",
-          "line": 713
-        },
-        {
-          "key": "karma-destiny-ai-consultation",
-          "line": 714
-        },
-        {
-          "key": "fortune-chat-consultation",
-          "line": 715
-        },
-        {
-          "key": "fusion-fortune-consultation",
-          "line": 717
-        },
-        {
-          "key": "ziwei-ai-consultation",
-          "line": 718
-        },
-        {
-          "key": "ziwei-island-palace-consult",
-          "line": 719
-        },
-        {
-          "key": "premium-naming-prompt",
-          "line": 720
-        },
-        {
-          "key": "ziwei-deep-pdf",
-          "line": 721
-        },
-        {
-          "key": "ziwei_ai_prompt_generator",
-          "line": 722
-        },
-        {
-          "key": "astrology_ai_prompt_generator",
-          "line": 723
-        },
-        {
-          "key": "vedic_ai_prompt_generator",
-          "line": 724
-        },
-        {
-          "key": "sukuyo_ai_prompt_generator",
-          "line": 725
-        },
-        {
-          "key": "vedic_prashna_prompt",
-          "line": 726
-        },
-        {
-          "key": "astro_monthly_transit",
-          "line": 727
-        },
-        {
-          "key": "premium-sukuyo-compat-extra",
-          "line": 728
+          "line": 305
         },
         {
           "key": "destiny-compass-crossroads",
-          "line": 729
+          "line": 306
         },
         {
           "key": "destiny-compass-life-voyage",
-          "line": 730
+          "line": 307
         },
         {
           "key": "destiny-compass-future-sim",
-          "line": 731
+          "line": 308
         },
         {
           "key": "destiny-compass-deep-report",
-          "line": 733
+          "line": 309
         },
         {
           "key": "pet-saju-ai-consultation",
-          "line": 734
+          "line": 310
         },
         {
           "key": "pet-compatibility-ai",
-          "line": 735
-        },
-        {
-          "key": "profile-card-manage",
-          "line": 736
-        },
-        {
-          "key": "premium-sibyl-dominator",
-          "line": 744
-        },
-        {
-          "key": "animal-destiny-unlock",
-          "line": 748
-        },
-        {
-          "key": "saju-guardian-unlock",
-          "line": 749
-        },
-        {
-          "key": "ziwei-island-deep-report",
-          "line": 752
-        },
-        {
-          "key": "rpt_specialCharmCard",
-          "line": 753
-        },
-        {
-          "key": "rpt_quantumCard",
-          "line": 754
-        },
-        {
-          "key": "rpt_healthReportCard",
-          "line": 755
-        },
-        {
-          "key": "rpt_skillTreeCard",
-          "line": 756
-        },
-        {
-          "key": "rpt_energyCoordCard",
-          "line": 757
-        },
-        {
-          "key": "rpt_villainCard",
-          "line": 758
-        },
-        {
-          "key": "rpt_secretHouseEntryCard",
-          "line": 759
-        },
-        {
-          "key": "astro_career_talent_deep",
-          "line": 760
-        },
-        {
-          "key": "astro_talent_attraction_deep",
-          "line": 761
-        },
-        {
-          "key": "astro_relationship_deep",
-          "line": 762
-        },
-        {
-          "key": "astro_growth_shadow_deep",
-          "line": 763
-        },
-        {
-          "key": "astro_basic_deep_pack",
-          "line": 764
-        },
-        {
-          "key": "astro_stellar_career_room",
-          "line": 765
-        },
-        {
-          "key": "astro_stellar_talent_room",
-          "line": 766
-        },
-        {
-          "key": "astro_stellar_relationship_room",
-          "line": 767
-        },
-        {
-          "key": "astro_stellar_growth_room",
-          "line": 768
-        },
-        {
-          "key": "astro_yearly_transit",
-          "line": 770
-        },
-        {
-          "key": "sukyo_yearly_fortune_unlock",
-          "line": 771
-        },
-        {
-          "key": "sukuyo-relationship-encyclopedia",
-          "line": 772
-        },
-        {
-          "key": "sukuyo-nature-deep-dive",
-          "line": 773
-        },
-        {
-          "key": "sukuyo-extreme-t-relationship",
-          "line": 778
-        },
-        {
-          "key": "premium-fpti-report",
-          "line": 779
-        },
-        {
-          "key": "rpt_specialCharmCard",
-          "line": 803
-        },
-        {
-          "key": "rpt_quantumCard",
-          "line": 804
-        },
-        {
-          "key": "rpt_healthReportCard",
-          "line": 805
-        },
-        {
-          "key": "rpt_skillTreeCard",
-          "line": 806
-        },
-        {
-          "key": "rpt_energyCoordCard",
-          "line": 807
-        },
-        {
-          "key": "rpt_villainCard",
-          "line": 808
-        },
-        {
-          "key": "rpt_secretHouseEntryCard",
-          "line": 809
-        },
-        {
-          "key": "ziwei_decade_luck",
-          "line": 810
-        },
-        {
-          "key": "ziwei_love_deep",
-          "line": 811
-        },
-        {
-          "key": "ziwei_twelve_palaces",
-          "line": 812
-        },
-        {
-          "key": "ziwei_symbolic_layer",
-          "line": 813
-        },
-        {
-          "key": "ziwei_life_yearly_flow",
-          "line": 814
-        },
-        {
-          "key": "ziwei-island-deep-report",
-          "line": 815
-        },
-        {
-          "key": "sukyo_yearly_fortune_unlock",
-          "line": 816
-        },
-        {
-          "key": "sukuyo-relationship-encyclopedia",
-          "line": 817
-        },
-        {
-          "key": "sukuyo-nature-deep-dive",
-          "line": 818
-        },
-        {
-          "key": "sukuyo-extreme-t-relationship",
-          "line": 819
-        },
-        {
-          "key": "vedic_basic_reading",
-          "line": 822
-        },
-        {
-          "key": "astro_career_talent_deep",
-          "line": 823
-        },
-        {
-          "key": "astro_talent_attraction_deep",
-          "line": 824
-        },
-        {
-          "key": "astro_relationship_deep",
-          "line": 825
-        },
-        {
-          "key": "astro_growth_shadow_deep",
-          "line": 826
-        },
-        {
-          "key": "astro_basic_deep_pack",
-          "line": 827
-        },
-        {
-          "key": "astro_stellar_career_room",
-          "line": 828
-        },
-        {
-          "key": "astro_stellar_talent_room",
-          "line": 829
-        },
-        {
-          "key": "astro_stellar_relationship_room",
-          "line": 830
-        },
-        {
-          "key": "astro_stellar_growth_room",
-          "line": 831
-        },
-        {
-          "key": "astro_yearly_transit",
-          "line": 832
-        },
-        {
-          "key": "animal-destiny-unlock",
-          "line": 833
-        },
-        {
-          "key": "saju-guardian-unlock",
-          "line": 834
-        },
-        {
-          "key": "premium-sibyl-dominator",
-          "line": 835
-        },
-        {
-          "key": "premium-fpti-report",
-          "line": 836
-        },
-        {
-          "key": "tetogen_deep_report",
-          "line": 848
-        },
-        {
-          "key": "saju_ai_question_prompt",
-          "line": 919
-        },
-        {
-          "key": "openJuyukModal",
-          "line": 920
-        },
-        {
-          "key": "openKemetModal",
-          "line": 921
-        },
-        {
-          "key": "openGeomancyOracle",
-          "line": 922
-        },
-        {
-          "key": "turtleIChing",
-          "line": 923
-        },
-        {
-          "key": "egyptOracle",
-          "line": 924
+          "line": 311
         },
         {
           "key": "egyptian_oracle_ai_prompt",
-          "line": 925
+          "line": 318
         },
         {
-          "key": "egyptian_oracle_ai_prompt",
-          "line": 926
+          "key": "stonehenge-runes-single",
+          "line": 321
         },
         {
-          "key": "stonehengeRunes",
-          "line": 927
+          "key": "stonehenge-runes-triad",
+          "line": 322
+        },
+        {
+          "key": "stonehenge-runes-deep",
+          "line": 323
+        },
+        {
+          "key": "stonehenge-runes-yearly",
+          "line": 324
+        },
+        {
+          "key": "stonehenge-runes-ai-prompt",
+          "line": 325
         },
         {
           "key": "animal-totem-basic",
-          "line": 928
+          "line": 326
+        },
+        {
+          "key": "animal-totem-deep",
+          "line": 327
+        },
+        {
+          "key": "animal-destiny-unlock",
+          "line": 328
         },
         {
           "key": "saju-guardian-unlock",
-          "line": 929
+          "line": 329
+        },
+        {
+          "key": "daily-fortune-reading",
+          "line": 330
+        },
+        {
+          "key": "fortune-prompt-hub-generate",
+          "line": 332
+        },
+        {
+          "key": "dream-prompt-generator",
+          "line": 333
+        },
+        {
+          "key": "psychotest-reading",
+          "line": 334
+        },
+        {
+          "key": "mbti-animal-compat",
+          "line": 335
+        },
+        {
+          "key": "nakshatra-basic-reading",
+          "line": 336
+        },
+        {
+          "key": "destiny-bias-analyze",
+          "line": 337
+        },
+        {
+          "key": "palm-reading-general",
+          "line": 343
+        },
+        {
+          "key": "palm-reading-ai-consult",
+          "line": 344
+        },
+        {
+          "key": "life-book-ai-consultation",
+          "line": 345
+        },
+        {
+          "key": "life-fortune-ai-consultation",
+          "line": 347
+        },
+        {
+          "key": "astrology-ai-consultation",
+          "line": 348
+        },
+        {
+          "key": "neo-operation-room-consultation",
+          "line": 349
+        },
+        {
+          "key": "heukwol-warning-consultation",
+          "line": 350
+        },
+        {
+          "key": "neo-email-consultation",
+          "line": 352
+        },
+        {
+          "key": "saju_ai_question_prompt",
+          "line": 353
+        },
+        {
+          "key": "ziwei_ai_prompt_generator",
+          "line": 354
+        },
+        {
+          "key": "astrology_ai_prompt_generator",
+          "line": 355
+        },
+        {
+          "key": "vedic_ai_prompt_generator",
+          "line": 356
+        },
+        {
+          "key": "sukuyo_ai_prompt_generator",
+          "line": 357
+        },
+        {
+          "key": "vedic_prashna_prompt",
+          "line": 358
+        },
+        {
+          "key": "vedic_basic_reading",
+          "line": 362
+        },
+        {
+          "key": "astro_career_talent_deep",
+          "line": 363
+        },
+        {
+          "key": "astro_talent_attraction_deep",
+          "line": 364
+        },
+        {
+          "key": "astro_relationship_deep",
+          "line": 365
+        },
+        {
+          "key": "astro_growth_shadow_deep",
+          "line": 366
+        },
+        {
+          "key": "astro_basic_deep_pack",
+          "line": 367
+        },
+        {
+          "key": "astro_stellar_career_room",
+          "line": 368
+        },
+        {
+          "key": "astro_stellar_talent_room",
+          "line": 369
+        },
+        {
+          "key": "astro_stellar_relationship_room",
+          "line": 370
+        },
+        {
+          "key": "astro_stellar_growth_room",
+          "line": 371
+        },
+        {
+          "key": "astro_monthly_transit",
+          "line": 372
+        },
+        {
+          "key": "astro_yearly_transit",
+          "line": 373
+        },
+        {
+          "key": "new-year-ai-consultation",
+          "line": 374
+        },
+        {
+          "key": "love-secret-ai-consultation",
+          "line": 375
+        },
+        {
+          "key": "saju-compat-premium",
+          "line": 377
+        },
+        {
+          "key": "saju-compat-light",
+          "line": 380
+        },
+        {
+          "key": "love-code",
+          "line": 381
+        },
+        {
+          "key": "relationship-boundary-test",
+          "line": 384
+        },
+        {
+          "key": "master-love-codex",
+          "line": 389
+        },
+        {
+          "key": "master-love-codex-compat",
+          "line": 390
+        },
+        {
+          "key": "ziwei-ai-consultation",
+          "line": 391
+        },
+        {
+          "key": "ziwei-island-palace-consult",
+          "line": 393
+        },
+        {
+          "key": "ziwei-island-deep-report",
+          "line": 395
+        },
+        {
+          "key": "ziwei-deep-pdf",
+          "line": 397
+        },
+        {
+          "key": "karma-destiny-ai-consultation",
+          "line": 398
+        },
+        {
+          "key": "fortune-chat-consultation",
+          "line": 401
+        },
+        {
+          "key": "fusion-fortune-consultation",
+          "line": 409
+        },
+        {
+          "key": "premium-sibyl-dominator",
+          "line": 410
+        },
+        {
+          "key": "ziwei_decade_luck",
+          "line": 411
+        },
+        {
+          "key": "ziwei_love_deep",
+          "line": 412
+        },
+        {
+          "key": "ziwei_twelve_palaces",
+          "line": 413
+        },
+        {
+          "key": "ziwei_symbolic_layer",
+          "line": 414
+        },
+        {
+          "key": "ziwei_life_yearly_flow",
+          "line": 415
+        },
+        {
+          "key": "premium-fpti-report",
+          "line": 416
+        },
+        {
+          "key": "premium-naming-prompt",
+          "line": 418
+        },
+        {
+          "key": "premium-sukuyo-compat-extra",
+          "line": 419
+        },
+        {
+          "key": "profile-card-manage",
+          "line": 422
+        },
+        {
+          "key": "fun.quantumLotto.ritualReport",
+          "line": 432
         },
         {
           "key": "saju-guardian-unlock",
-          "line": 930
+          "line": 552
         },
         {
-          "key": "tarot-love-relationship",
-          "line": 931
+          "key": "tetogen_deep_report",
+          "line": 553
         },
         {
-          "key": "tarot-reunion-reading",
-          "line": 932
+          "key": "ziwei_decade_luck",
+          "line": 556
+        },
+        {
+          "key": "ziwei_love_deep",
+          "line": 557
+        },
+        {
+          "key": "ziwei_twelve_palaces",
+          "line": 558
+        },
+        {
+          "key": "ziwei_symbolic_layer",
+          "line": 559
+        },
+        {
+          "key": "ziwei_life_yearly_flow",
+          "line": 560
+        },
+        {
+          "key": "vedic_basic_reading",
+          "line": 563
+        },
+        {
+          "key": "physiognomy-compatibility",
+          "line": 619
+        },
+        {
+          "key": "physiognomy-pastlife-compatibility",
+          "line": 620
+        },
+        {
+          "key": "physiognomy-ogwan-mole-deep",
+          "line": 621
+        },
+        {
+          "key": "physiognomy-mayi-deep",
+          "line": 622
         },
         {
           "key": "tarot-year-fortune",
-          "line": 933
+          "line": 623
+        },
+        {
+          "key": "tarot-love-relationship",
+          "line": 624
+        },
+        {
+          "key": "tarot-reunion-reading",
+          "line": 625
         },
         {
           "key": "tarot-myeongri-three-card",
-          "line": 934
+          "line": 626
         },
         {
           "key": "tarot-mindscan",
-          "line": 935
-        },
-        {
-          "key": "tarot-mindscan",
-          "line": 936
-        },
-        {
-          "key": "tarot-mindscan",
-          "line": 937
+          "line": 627
         },
         {
           "key": "tarot-celestial-harmony",
-          "line": 938
+          "line": 628
         },
         {
           "key": "tarot-crystal-soul-reading",
-          "line": 948
+          "line": 629
         },
         {
-          "key": "tarot-crystal-soul-reading",
-          "line": 949
+          "key": "tarot-numerology-reading",
+          "line": 630
         },
         {
-          "key": "tarot-crystal-soul-reading",
-          "line": 950
+          "key": "tarot-prompt-maker",
+          "line": 631
+        },
+        {
+          "key": "tarot-prompt-maker-standard",
+          "line": 632
+        },
+        {
+          "key": "tarot-prompt-maker-deep",
+          "line": 633
+        },
+        {
+          "key": "tarot-prompt-maker-master",
+          "line": 634
+        },
+        {
+          "key": "maya-prompt-generator",
+          "line": 635
         },
         {
           "key": "tarot-ijik",
-          "line": 951
-        },
-        {
-          "key": "tarot-ijik",
-          "line": 952
+          "line": 636
         },
         {
           "key": "royal-tea-oracle",
-          "line": 953
+          "line": 637
         },
         {
           "key": "ifa-oracle",
-          "line": 954
+          "line": 638
         },
         {
           "key": "neville-meditation",
-          "line": 955
+          "line": 639
         },
         {
           "key": "cosmic-soul-meditation",
-          "line": 956
+          "line": 640
         },
         {
           "key": "dream-psycho-analysis",
-          "line": 957
-        },
-        {
-          "key": "dream-psycho-analysis",
-          "line": 958
+          "line": 641
         },
         {
           "key": "yoga-guru-per-use",
+          "line": 642
+        },
+        {
+          "key": "fortune-tea-house-tarot-consultation",
+          "line": 644
+        },
+        {
+          "key": "fortune-tea-house-tarot-five-consultation",
+          "line": 645
+        },
+        {
+          "key": "fortune-tea-house-saju-consultation",
+          "line": 646
+        },
+        {
+          "key": "fortune-tea-house-saju-joint-consultation",
+          "line": 647
+        },
+        {
+          "key": "fortune-tea-house-saju-compatibility-consultation",
+          "line": 648
+        },
+        {
+          "key": "fortune-tea-house-sukuyo-compatibility-consultation",
+          "line": 649
+        },
+        {
+          "key": "sukuyo-symbolic-comparison",
+          "line": 650
+        },
+        {
+          "key": "sukuyo-past-life-reading",
+          "line": 651
+        },
+        {
+          "key": "sukuyo-monthly-fortune",
+          "line": 652
+        },
+        {
+          "key": "sukuyo-compatibility-ai",
+          "line": 653
+        },
+        {
+          "key": "astrology-ai-consultation",
+          "line": 654
+        },
+        {
+          "key": "neo-operation-room-consultation",
+          "line": 655
+        },
+        {
+          "key": "heukwol-warning-consultation",
+          "line": 656
+        },
+        {
+          "key": "neo-email-consultation",
+          "line": 657
+        },
+        {
+          "key": "compat-astro-synastry",
+          "line": 658
+        },
+        {
+          "key": "compat-astro-direct-synastry",
+          "line": 659
+        },
+        {
+          "key": "compat-ziwei-compatibility",
+          "line": 660
+        },
+        {
+          "key": "compat-saju-compatibility",
+          "line": 661
+        },
+        {
+          "key": "compat-sukuyo-compatibility",
+          "line": 662
+        },
+        {
+          "key": "vedic-compatibility-per-use",
+          "line": 663
+        },
+        {
+          "key": "nakshatra-compat",
+          "line": 664
+        },
+        {
+          "key": "nakshatra-ai-consultation",
+          "line": 665
+        },
+        {
+          "key": "nakshatra-muhurta",
+          "line": 666
+        },
+        {
+          "key": "nakshatra-vvip-codex",
+          "line": 667
+        },
+        {
+          "key": "human-design-chart",
+          "line": 672
+        },
+        {
+          "key": "human-design-report",
+          "line": 676
+        },
+        {
+          "key": "openJuyukModal",
+          "line": 677
+        },
+        {
+          "key": "openKemetModal",
+          "line": 678
+        },
+        {
+          "key": "openGeomancyOracle",
+          "line": 679
+        },
+        {
+          "key": "turtleIChing",
+          "line": 680
+        },
+        {
+          "key": "egyptOracle",
+          "line": 681
+        },
+        {
+          "key": "egyptian_oracle_ai_prompt",
+          "line": 682
+        },
+        {
+          "key": "geomancy",
+          "line": 683
+        },
+        {
+          "key": "stonehengeRunes",
+          "line": 684
+        },
+        {
+          "key": "stonehenge-runes-single",
+          "line": 685
+        },
+        {
+          "key": "stonehenge-runes-triad",
+          "line": 686
+        },
+        {
+          "key": "stonehenge-runes-deep",
+          "line": 687
+        },
+        {
+          "key": "stonehenge-runes-yearly",
+          "line": 688
+        },
+        {
+          "key": "stonehenge-runes-ai-prompt",
+          "line": 689
+        },
+        {
+          "key": "animal-totem-basic",
+          "line": 690
+        },
+        {
+          "key": "animal-totem-deep",
+          "line": 691
+        },
+        {
+          "key": "daily-fortune-reading",
+          "line": 692
+        },
+        {
+          "key": "fortune-prompt-hub-generate",
+          "line": 693
+        },
+        {
+          "key": "dream-prompt-generator",
+          "line": 694
+        },
+        {
+          "key": "psychotest-reading",
+          "line": 695
+        },
+        {
+          "key": "mbti-animal-compat",
+          "line": 696
+        },
+        {
+          "key": "nakshatra-basic-reading",
+          "line": 697
+        },
+        {
+          "key": "destiny-bias-analyze",
+          "line": 698
+        },
+        {
+          "key": "destiny_meeting_place",
+          "line": 699
+        },
+        {
+          "key": "love-code",
+          "line": 700
+        },
+        {
+          "key": "relationship-boundary-test",
+          "line": 701
+        },
+        {
+          "key": "fun.quantumLotto.ritualReport",
+          "line": 702
+        },
+        {
+          "key": "premiumTarot",
+          "line": 703
+        },
+        {
+          "key": "palm-reading-general",
+          "line": 704
+        },
+        {
+          "key": "palm-reading-ai-consult",
+          "line": 705
+        },
+        {
+          "key": "saju_ai_question_prompt",
+          "line": 706
+        },
+        {
+          "key": "new-year-ai-consultation",
+          "line": 707
+        },
+        {
+          "key": "vedic-ai-consultation",
+          "line": 708
+        },
+        {
+          "key": "love-secret-ai-consultation",
+          "line": 709
+        },
+        {
+          "key": "saju-compat-premium",
+          "line": 710
+        },
+        {
+          "key": "saju-compat-light",
+          "line": 712
+        },
+        {
+          "key": "master-love-codex",
+          "line": 713
+        },
+        {
+          "key": "master-love-codex-compat",
+          "line": 714
+        },
+        {
+          "key": "life-book-ai-consultation",
+          "line": 715
+        },
+        {
+          "key": "life-fortune-ai-consultation",
+          "line": 716
+        },
+        {
+          "key": "karma-destiny-ai-consultation",
+          "line": 717
+        },
+        {
+          "key": "fortune-chat-consultation",
+          "line": 718
+        },
+        {
+          "key": "fusion-fortune-consultation",
+          "line": 720
+        },
+        {
+          "key": "ziwei-ai-consultation",
+          "line": 721
+        },
+        {
+          "key": "ziwei-island-palace-consult",
+          "line": 722
+        },
+        {
+          "key": "premium-naming-prompt",
+          "line": 723
+        },
+        {
+          "key": "ziwei-deep-pdf",
+          "line": 724
+        },
+        {
+          "key": "ziwei_ai_prompt_generator",
+          "line": 725
+        },
+        {
+          "key": "astrology_ai_prompt_generator",
+          "line": 726
+        },
+        {
+          "key": "vedic_ai_prompt_generator",
+          "line": 727
+        },
+        {
+          "key": "sukuyo_ai_prompt_generator",
+          "line": 728
+        },
+        {
+          "key": "vedic_prashna_prompt",
+          "line": 729
+        },
+        {
+          "key": "astro_monthly_transit",
+          "line": 730
+        },
+        {
+          "key": "premium-sukuyo-compat-extra",
+          "line": 731
+        },
+        {
+          "key": "destiny-compass-crossroads",
+          "line": 732
+        },
+        {
+          "key": "destiny-compass-life-voyage",
+          "line": 733
+        },
+        {
+          "key": "destiny-compass-future-sim",
+          "line": 734
+        },
+        {
+          "key": "destiny-compass-deep-report",
+          "line": 736
+        },
+        {
+          "key": "pet-saju-ai-consultation",
+          "line": 737
+        },
+        {
+          "key": "pet-compatibility-ai",
+          "line": 738
+        },
+        {
+          "key": "profile-card-manage",
+          "line": 739
+        },
+        {
+          "key": "premium-sibyl-dominator",
+          "line": 747
+        },
+        {
+          "key": "animal-destiny-unlock",
+          "line": 751
+        },
+        {
+          "key": "saju-guardian-unlock",
+          "line": 752
+        },
+        {
+          "key": "ziwei-island-deep-report",
+          "line": 755
+        },
+        {
+          "key": "rpt_specialCharmCard",
+          "line": 756
+        },
+        {
+          "key": "rpt_quantumCard",
+          "line": 757
+        },
+        {
+          "key": "rpt_healthReportCard",
+          "line": 758
+        },
+        {
+          "key": "rpt_skillTreeCard",
+          "line": 759
+        },
+        {
+          "key": "rpt_energyCoordCard",
+          "line": 760
+        },
+        {
+          "key": "rpt_villainCard",
+          "line": 761
+        },
+        {
+          "key": "rpt_secretHouseEntryCard",
+          "line": 762
+        },
+        {
+          "key": "astro_career_talent_deep",
+          "line": 763
+        },
+        {
+          "key": "astro_talent_attraction_deep",
+          "line": 764
+        },
+        {
+          "key": "astro_relationship_deep",
+          "line": 765
+        },
+        {
+          "key": "astro_growth_shadow_deep",
+          "line": 766
+        },
+        {
+          "key": "astro_basic_deep_pack",
+          "line": 767
+        },
+        {
+          "key": "astro_stellar_career_room",
+          "line": 768
+        },
+        {
+          "key": "astro_stellar_talent_room",
+          "line": 769
+        },
+        {
+          "key": "astro_stellar_relationship_room",
+          "line": 770
+        },
+        {
+          "key": "astro_stellar_growth_room",
+          "line": 771
+        },
+        {
+          "key": "astro_yearly_transit",
+          "line": 773
+        },
+        {
+          "key": "sukyo_yearly_fortune_unlock",
+          "line": 774
+        },
+        {
+          "key": "sukuyo-relationship-encyclopedia",
+          "line": 775
+        },
+        {
+          "key": "sukuyo-nature-deep-dive",
+          "line": 776
+        },
+        {
+          "key": "sukuyo-extreme-t-relationship",
+          "line": 781
+        },
+        {
+          "key": "premium-fpti-report",
+          "line": 782
+        },
+        {
+          "key": "rpt_specialCharmCard",
+          "line": 806
+        },
+        {
+          "key": "rpt_quantumCard",
+          "line": 807
+        },
+        {
+          "key": "rpt_healthReportCard",
+          "line": 808
+        },
+        {
+          "key": "rpt_skillTreeCard",
+          "line": 809
+        },
+        {
+          "key": "rpt_energyCoordCard",
+          "line": 810
+        },
+        {
+          "key": "rpt_villainCard",
+          "line": 811
+        },
+        {
+          "key": "rpt_secretHouseEntryCard",
+          "line": 812
+        },
+        {
+          "key": "ziwei_decade_luck",
+          "line": 813
+        },
+        {
+          "key": "ziwei_love_deep",
+          "line": 814
+        },
+        {
+          "key": "ziwei_twelve_palaces",
+          "line": 815
+        },
+        {
+          "key": "ziwei_symbolic_layer",
+          "line": 816
+        },
+        {
+          "key": "ziwei_life_yearly_flow",
+          "line": 817
+        },
+        {
+          "key": "ziwei-island-deep-report",
+          "line": 818
+        },
+        {
+          "key": "sukyo_yearly_fortune_unlock",
+          "line": 819
+        },
+        {
+          "key": "sukuyo-relationship-encyclopedia",
+          "line": 820
+        },
+        {
+          "key": "sukuyo-nature-deep-dive",
+          "line": 821
+        },
+        {
+          "key": "sukuyo-extreme-t-relationship",
+          "line": 822
+        },
+        {
+          "key": "vedic_basic_reading",
+          "line": 825
+        },
+        {
+          "key": "astro_career_talent_deep",
+          "line": 826
+        },
+        {
+          "key": "astro_talent_attraction_deep",
+          "line": 827
+        },
+        {
+          "key": "astro_relationship_deep",
+          "line": 828
+        },
+        {
+          "key": "astro_growth_shadow_deep",
+          "line": 829
+        },
+        {
+          "key": "astro_basic_deep_pack",
+          "line": 830
+        },
+        {
+          "key": "astro_stellar_career_room",
+          "line": 831
+        },
+        {
+          "key": "astro_stellar_talent_room",
+          "line": 832
+        },
+        {
+          "key": "astro_stellar_relationship_room",
+          "line": 833
+        },
+        {
+          "key": "astro_stellar_growth_room",
+          "line": 834
+        },
+        {
+          "key": "astro_yearly_transit",
+          "line": 835
+        },
+        {
+          "key": "animal-destiny-unlock",
+          "line": 836
+        },
+        {
+          "key": "saju-guardian-unlock",
+          "line": 837
+        },
+        {
+          "key": "premium-sibyl-dominator",
+          "line": 838
+        },
+        {
+          "key": "premium-fpti-report",
+          "line": 839
+        },
+        {
+          "key": "tetogen_deep_report",
+          "line": 851
+        },
+        {
+          "key": "saju_ai_question_prompt",
+          "line": 922
+        },
+        {
+          "key": "openJuyukModal",
+          "line": 923
+        },
+        {
+          "key": "openKemetModal",
+          "line": 924
+        },
+        {
+          "key": "openGeomancyOracle",
+          "line": 925
+        },
+        {
+          "key": "turtleIChing",
+          "line": 926
+        },
+        {
+          "key": "egyptOracle",
+          "line": 927
+        },
+        {
+          "key": "egyptian_oracle_ai_prompt",
+          "line": 928
+        },
+        {
+          "key": "egyptian_oracle_ai_prompt",
+          "line": 929
+        },
+        {
+          "key": "stonehengeRunes",
+          "line": 930
+        },
+        {
+          "key": "animal-totem-basic",
+          "line": 931
+        },
+        {
+          "key": "saju-guardian-unlock",
+          "line": 932
+        },
+        {
+          "key": "saju-guardian-unlock",
+          "line": 933
+        },
+        {
+          "key": "tarot-love-relationship",
+          "line": 934
+        },
+        {
+          "key": "tarot-reunion-reading",
+          "line": 935
+        },
+        {
+          "key": "tarot-year-fortune",
+          "line": 936
+        },
+        {
+          "key": "tarot-myeongri-three-card",
+          "line": 937
+        },
+        {
+          "key": "tarot-mindscan",
+          "line": 938
+        },
+        {
+          "key": "tarot-mindscan",
+          "line": 939
+        },
+        {
+          "key": "tarot-mindscan",
+          "line": 940
+        },
+        {
+          "key": "tarot-celestial-harmony",
+          "line": 941
+        },
+        {
+          "key": "tarot-crystal-soul-reading",
+          "line": 951
+        },
+        {
+          "key": "tarot-crystal-soul-reading",
+          "line": 952
+        },
+        {
+          "key": "tarot-crystal-soul-reading",
+          "line": 953
+        },
+        {
+          "key": "tarot-ijik",
+          "line": 954
+        },
+        {
+          "key": "tarot-ijik",
+          "line": 955
+        },
+        {
+          "key": "royal-tea-oracle",
+          "line": 956
+        },
+        {
+          "key": "ifa-oracle",
+          "line": 957
+        },
+        {
+          "key": "neville-meditation",
+          "line": 958
+        },
+        {
+          "key": "cosmic-soul-meditation",
           "line": 959
         },
         {
-          "key": "premium-sibyl-dominator",
+          "key": "dream-psycho-analysis",
           "line": 960
         },
         {
-          "key": "premium-sibyl-dominator",
+          "key": "dream-psycho-analysis",
           "line": 961
         },
         {
-          "key": "premium-sibyl-dominator",
+          "key": "yoga-guru-per-use",
           "line": 962
         },
         {
@@ -62202,95 +63009,95 @@
           "line": 964
         },
         {
-          "key": "ziwei-ai-consultation",
+          "key": "premium-sibyl-dominator",
           "line": 965
         },
         {
-          "key": "ziwei_ai_prompt_generator",
+          "key": "premium-sibyl-dominator",
           "line": 966
         },
         {
-          "key": "karma-destiny-ai-consultation",
+          "key": "premium-sibyl-dominator",
           "line": 967
         },
         {
-          "key": "karma-destiny-ai-consultation",
+          "key": "ziwei-ai-consultation",
           "line": 968
         },
         {
-          "key": "karma-destiny-ai-consultation",
+          "key": "ziwei_ai_prompt_generator",
           "line": 969
         },
         {
-          "key": "premium-fpti-report",
+          "key": "karma-destiny-ai-consultation",
           "line": 970
         },
         {
-          "key": "premium-fpti-report",
+          "key": "karma-destiny-ai-consultation",
           "line": 971
         },
         {
-          "key": "premium-fpti-report",
+          "key": "karma-destiny-ai-consultation",
           "line": 972
         },
         {
-          "key": "tetogen_deep_report",
+          "key": "premium-fpti-report",
           "line": 973
         },
         {
-          "key": "tetogen_deep_report",
+          "key": "premium-fpti-report",
           "line": 974
         },
         {
-          "key": "tetogen_deep_report",
+          "key": "premium-fpti-report",
           "line": 975
         },
         {
-          "key": "astrology-ai-consultation",
+          "key": "tetogen_deep_report",
           "line": 976
         },
         {
-          "key": "neo-operation-room-consultation",
+          "key": "tetogen_deep_report",
           "line": 977
         },
         {
-          "key": "neo-operation-room-consultation",
+          "key": "tetogen_deep_report",
           "line": 978
         },
         {
-          "key": "neo-operation-room-consultation",
+          "key": "astrology-ai-consultation",
           "line": 979
         },
         {
-          "key": "sukuyo-compatibility-ai",
+          "key": "neo-operation-room-consultation",
           "line": 980
         },
         {
-          "key": "sukuyo-extreme-t-relationship",
+          "key": "neo-operation-room-consultation",
           "line": 981
         },
         {
-          "key": "vedic-ai-consultation",
+          "key": "neo-operation-room-consultation",
           "line": 982
         },
         {
-          "key": "vedic-ai-consultation",
+          "key": "sukuyo-compatibility-ai",
           "line": 983
         },
         {
-          "key": "vedic-ai-consultation",
+          "key": "sukuyo-extreme-t-relationship",
           "line": 984
         },
         {
-          "key": "premium-naming-prompt",
+          "key": "vedic-ai-consultation",
           "line": 985
         },
         {
-          "key": "premium-naming-prompt",
+          "key": "vedic-ai-consultation",
           "line": 986
         },
         {
-          "key": "premium-naming-prompt",
+          "key": "vedic-ai-consultation",
           "line": 987
         },
         {
@@ -62312,6 +63119,18 @@
         {
           "key": "premium-naming-prompt",
           "line": 992
+        },
+        {
+          "key": "premium-naming-prompt",
+          "line": 993
+        },
+        {
+          "key": "premium-naming-prompt",
+          "line": 994
+        },
+        {
+          "key": "premium-naming-prompt",
+          "line": 995
         }
       ],
       "apiPaths": []
@@ -62996,7 +63815,7 @@
     },
     {
       "file": "worker/lib/review-product-catalog.js",
-      "sha256": "554a34762b1e280a8cf9f5a82fa25de385ac508b3bd6d8b6f7c32e0e3ad39650",
+      "sha256": "c20f5b80ddc098ce56b3c92b2f235e7211537592fd66634ffecbc8d5965d967f",
       "route": null,
       "frontendType": null,
       "features": [
@@ -63381,200 +64200,204 @@
           "line": 257
         },
         {
-          "key": "palm-reading-general",
-          "line": 266
+          "key": "physiognomy-mayi-deep",
+          "line": 258
         },
         {
-          "key": "palm-reading-ai-consult",
+          "key": "palm-reading-general",
           "line": 267
         },
         {
+          "key": "palm-reading-ai-consult",
+          "line": 268
+        },
+        {
           "key": "premium-naming-prompt",
-          "line": 276
+          "line": 277
         },
         {
           "key": "fortune-tea-house-tarot-consultation",
-          "line": 285
-        },
-        {
-          "key": "fortune-tea-house-tarot-five-consultation",
           "line": 286
         },
         {
-          "key": "fortune-tea-house-saju-consultation",
+          "key": "fortune-tea-house-tarot-five-consultation",
           "line": 287
         },
         {
-          "key": "royal-tea-oracle",
+          "key": "fortune-tea-house-saju-consultation",
           "line": 288
         },
         {
+          "key": "royal-tea-oracle",
+          "line": 289
+        },
+        {
           "key": "fortune-tea-house-saju-joint-consultation",
-          "line": 296
+          "line": 297
         },
         {
           "key": "openJuyukModal",
-          "line": 304
-        },
-        {
-          "key": "openKemetModal",
           "line": 305
         },
         {
-          "key": "openGeomancyOracle",
+          "key": "openKemetModal",
           "line": 306
         },
         {
-          "key": "turtleIChing",
+          "key": "openGeomancyOracle",
           "line": 307
         },
         {
-          "key": "egyptOracle",
+          "key": "turtleIChing",
           "line": 308
         },
         {
-          "key": "egyptian_oracle_ai_prompt",
+          "key": "egyptOracle",
           "line": 309
         },
         {
-          "key": "geomancy",
+          "key": "egyptian_oracle_ai_prompt",
           "line": 310
         },
         {
-          "key": "stonehengeRunes",
+          "key": "geomancy",
           "line": 311
         },
         {
-          "key": "stonehenge-runes-single",
+          "key": "stonehengeRunes",
           "line": 312
         },
         {
-          "key": "stonehenge-runes-triad",
+          "key": "stonehenge-runes-single",
           "line": 313
         },
         {
-          "key": "stonehenge-runes-deep",
+          "key": "stonehenge-runes-triad",
           "line": 314
         },
         {
-          "key": "stonehenge-runes-yearly",
+          "key": "stonehenge-runes-deep",
           "line": 315
         },
         {
-          "key": "stonehenge-runes-ai-prompt",
+          "key": "stonehenge-runes-yearly",
           "line": 316
         },
         {
-          "key": "ifa-oracle",
+          "key": "stonehenge-runes-ai-prompt",
           "line": 317
         },
         {
-          "key": "maya-prompt-generator",
+          "key": "ifa-oracle",
           "line": 318
         },
         {
-          "key": "animal-totem-basic",
+          "key": "maya-prompt-generator",
           "line": 319
         },
         {
-          "key": "animal-totem-deep",
+          "key": "animal-totem-basic",
           "line": 320
         },
         {
+          "key": "animal-totem-deep",
+          "line": 321
+        },
+        {
           "key": "dream-prompt-generator",
-          "line": 323
+          "line": 324
         },
         {
           "key": "premium-fpti-report",
-          "line": 332
-        },
-        {
-          "key": "tetogen_deep_report",
           "line": 333
         },
         {
-          "key": "premium-sibyl-dominator",
+          "key": "tetogen_deep_report",
           "line": 334
         },
         {
-          "key": "psychotest-reading",
+          "key": "premium-sibyl-dominator",
           "line": 335
         },
         {
-          "key": "mbti-animal-compat",
+          "key": "psychotest-reading",
           "line": 336
         },
         {
-          "key": "neville-meditation",
-          "line": 345
+          "key": "mbti-animal-compat",
+          "line": 337
         },
         {
-          "key": "cosmic-soul-meditation",
+          "key": "neville-meditation",
           "line": 346
         },
         {
-          "key": "yoga-guru-per-use",
+          "key": "cosmic-soul-meditation",
           "line": 347
         },
         {
-          "key": "dream-psycho-analysis",
+          "key": "yoga-guru-per-use",
           "line": 348
         },
         {
+          "key": "dream-psycho-analysis",
+          "line": 349
+        },
+        {
           "key": "destiny-bias-analyze",
-          "line": 366
+          "line": 367
         },
         {
           "key": "destiny-compass-crossroads",
-          "line": 375
-        },
-        {
-          "key": "destiny-compass-life-voyage",
           "line": 376
         },
         {
-          "key": "destiny-compass-future-sim",
+          "key": "destiny-compass-life-voyage",
           "line": 377
         },
         {
-          "key": "destiny-compass-deep-report",
+          "key": "destiny-compass-future-sim",
           "line": 378
         },
         {
+          "key": "destiny-compass-deep-report",
+          "line": 379
+        },
+        {
           "key": "fusion-fortune-consultation",
-          "line": 387
+          "line": 388
         },
         {
           "key": "master-love-codex",
-          "line": 391
+          "line": 392
         },
         {
           "key": "master-love-codex",
-          "line": 396
-        },
-        {
-          "key": "master-love-codex-compat",
           "line": 397
         },
         {
-          "key": "pet-saju-ai-consultation",
-          "line": 415
+          "key": "master-love-codex-compat",
+          "line": 398
         },
         {
-          "key": "pet-compatibility-ai",
+          "key": "pet-saju-ai-consultation",
           "line": 416
         },
         {
+          "key": "pet-compatibility-ai",
+          "line": 417
+        },
+        {
           "key": "neo-education-career",
-          "line": 433
+          "line": 434
         },
         {
           "key": "neo-email-consultation",
-          "line": 435
+          "line": 436
         },
         {
           "key": "profile-card-manage",
-          "line": 441
+          "line": 442
         }
       ],
       "apiPaths": []
@@ -65573,7 +66396,7 @@
     },
     {
       "file": "worker/routes/compat-result-archive.js",
-      "sha256": "228486cd354c5c21c0cdd1c8ead049866c879f15929f2d3946a6d98934437a4f",
+      "sha256": "440b843c579abb61548994129de3a2540674740837f7ebfbce338d0ffa7ca3ad",
       "route": null,
       "frontendType": null,
       "features": [
@@ -65602,40 +66425,56 @@
           "line": 101
         },
         {
-          "key": "destiny-compass-crossroads",
-          "line": 125
-        },
-        {
-          "key": "destiny-compass-crossroads",
+          "key": "physiognomy-mayi-deep",
           "line": 126
         },
         {
-          "key": "destiny-compass-crossroads",
+          "key": "physiognomy-mayi-deep",
           "line": 127
         },
         {
-          "key": "destiny-compass-future-sim",
+          "key": "physiognomy-mayi-deep",
+          "line": 128
+        },
+        {
+          "key": "physiognomy-mayi-deep",
+          "line": 129
+        },
+        {
+          "key": "destiny-compass-crossroads",
+          "line": 134
+        },
+        {
+          "key": "destiny-compass-crossroads",
+          "line": 135
+        },
+        {
+          "key": "destiny-compass-crossroads",
           "line": 136
         },
         {
           "key": "destiny-compass-future-sim",
-          "line": 137
+          "line": 145
         },
         {
           "key": "destiny-compass-future-sim",
-          "line": 138
+          "line": 146
+        },
+        {
+          "key": "destiny-compass-future-sim",
+          "line": 147
         },
         {
           "key": "destiny-compass-life-voyage",
-          "line": 143
+          "line": 152
         },
         {
           "key": "destiny-compass-life-voyage",
-          "line": 144
+          "line": 153
         },
         {
           "key": "destiny-compass-life-voyage",
-          "line": 145
+          "line": 154
         }
       ],
       "apiPaths": []
@@ -67160,7 +67999,7 @@
     },
     {
       "file": "worker/toss/native-consultation.js",
-      "sha256": "1d00fc7a0bfa1ce34f03e3c5bdd64670833db064bbab69ee9e953648e6c3e7ff",
+      "sha256": "04fbd3c0c40e5c452e774c14b097e0fb7c8dbb29af90c4629253b0b125afdba2",
       "route": null,
       "frontendType": null,
       "features": [
@@ -67186,6 +68025,10 @@
         },
         {
           "key": "compat-saju-compatibility",
+          "line": 6
+        },
+        {
+          "key": "physiognomy-mayi-deep",
           "line": 6
         },
         {
@@ -67425,6 +68268,19 @@
         {
           "key": "maya-prompt-generator",
           "line": 8
+        }
+      ],
+      "apiPaths": []
+    },
+    {
+      "file": "worker/toss/native-mayi.js",
+      "sha256": "d2c06051c094da8fabf52a53079e99e153512a4e100c6f085d4be36f6fa601e9",
+      "route": null,
+      "frontendType": null,
+      "features": [
+        {
+          "key": "physiognomy-mayi-deep",
+          "line": 7
         }
       ],
       "apiPaths": []
