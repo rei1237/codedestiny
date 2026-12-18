@@ -9,7 +9,7 @@ import { SAJU_BUNDLE_FEATURE_KEY, SAJU_BUNDLE_LABEL, isSajuBundleAliasMember } f
 import { FEATURE_KEY_PRICE_TABLE } from "../lib/paid-feature-registry.js";
 import { logPerUsePaymentProof, verifyPerUsePayment } from "../lib/nakshatra-paid-access.js";
 import { claimRequestBillingEvidence, evidenceClaimErrorBody } from "../lib/billing-evidence-claim.js";
-import { SAJU_SECTION_FEATURE_KEYS, SUKUYO_COMPAT_FEATURE_KEYS, ZIWEI_COMPAT_FEATURE_KEYS, ZIWEI_SECTION_FEATURE_KEYS, SajuSectionInputError, buildSajuSectionHtml, sukuyoNatureMoment } from "../lib/saju-section/report.js";
+import { SAJU_SECTION_FEATURE_KEYS, SUKUYO_COMPAT_FEATURE_KEYS, ZIWEI_COMPAT_FEATURE_KEYS, SajuSectionInputError, buildSajuSectionHtml, sukuyoNatureMoment } from "../lib/saju-section/report.js";
 import { calculateSukuyoForMoment } from "../lib/sukuyo-astronomy.js";
 import { sajuAuthorityOn } from "../lib/saju-authority-consumer.js";
 import { remedyFactsOn, shinsalFactsOn } from "../lib/engine-rollout.js";
@@ -17,7 +17,9 @@ import { editionMansionRule, renderInEdition, withReadingEdition } from "../lib/
 import { FIXED_JUDGEMENT_READINGS } from "../../lib/consultation/reading-edition.mjs";
 // 판을 먼저 정해 렌더러에 넘기는 상품. 사주 카드(FIXED_JUDGEMENT_READINGS)와, 4판부터 생시 미상이면 정오 명반 대신 안내·생시를 알면
 // "타고난 결"을 앞에 두는 자미 정적 4장(3-2). 자미 목록을 lib 쪽에 두지 않는 까닭: 그 파일은 셸 번들(temperament.generated.js)에 묶인다.
-const EDITION_FIRST_READINGS = new Set([...FIXED_JUDGEMENT_READINGS, ...ZIWEI_SECTION_FEATURE_KEYS]);
+// 자미 네 장은 report.js ZIWEI_SECTION_FEATURE_KEYS 와 같다(__tests__/ui/ziwei-section-temperament.test.mjs 가 대조). report.js 를 부분 목으로 대역하는 라우트 시험이 있어 이름으로 가져오지 않는다.
+const ZIWEI_EDITION_FIRST = ["ziwei_decade_luck", "ziwei_twelve_palaces", "ziwei_love_deep", "ziwei_symbolic_layer"];
+const EDITION_FIRST_READINGS = new Set([...FIXED_JUDGEMENT_READINGS, ...ZIWEI_EDITION_FIRST]);
 import { selectNatalMansionRule } from "../lib/natal-mansion.js";
 import { SUKUYO_MANSIONS } from "../lib/sukuyo-premium.js";
 import { applyMansionRule } from "../lib/sukuyo-coordinate.js";
