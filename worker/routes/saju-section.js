@@ -15,12 +15,13 @@ import { sajuAuthorityOn } from "../lib/saju-authority-consumer.js";
 import { remedyFactsOn, shinsalFactsOn } from "../lib/engine-rollout.js";
 import { editionMansionRule, renderInEdition, withReadingEdition } from "../lib/reading-edition.js";
 import { FIXED_JUDGEMENT_READINGS } from "../../lib/consultation/reading-edition.mjs";
+import { compatRequestEdition } from "../lib/compat-request-edition.js";
 // 판을 먼저 정해 렌더러에 넘기는 상품. 사주 카드(FIXED_JUDGEMENT_READINGS)와, 4판부터 생시 미상이면 정오 명반 대신 안내·생시를 알면
 // "타고난 결"을 앞에 두는 자미 정적 4장(3-2). 자미 목록을 lib 쪽에 두지 않는 까닭: 그 파일은 셸 번들(temperament.generated.js)에 묶인다.
 // 자미 네 장은 report.js ZIWEI_SECTION_FEATURE_KEYS 와 같다(__tests__/ui/ziwei-section-temperament.test.mjs 가 대조). report.js 를 부분 목으로 대역하는 라우트 시험이 있어 이름으로 가져오지 않는다.
 const ZIWEI_EDITION_FIRST = ["ziwei_decade_luck", "ziwei_twelve_palaces", "ziwei_love_deep", "ziwei_symbolic_layer"];
-// 숙요 본성 심화·인연 도감·기본 궁합은 4판부터 숙요 성향 원고 한 벌로 타고난 결을 먼저 둔다(3-3, report.js sukuyoFirst).
-const SUKUYO_EDITION_FIRST = ["sukuyo-nature-deep-dive", "sukuyo-relationship-encyclopedia", "compat-sukuyo-compatibility"];
+// 숙요 본성 심화·인연 도감은 4판부터 숙요 성향 원고 한 벌로 타고난 결을 먼저 둔다(3-3, report.js sukuyoFirst). 기본 궁합은 결제 requestId 로 판을 정한다(handleSukuyoCompat).
+const SUKUYO_EDITION_FIRST = ["sukuyo-nature-deep-dive", "sukuyo-relationship-encyclopedia"];
 const EDITION_FIRST_READINGS = new Set([...FIXED_JUDGEMENT_READINGS, ...ZIWEI_EDITION_FIRST, ...SUKUYO_EDITION_FIRST]);
 import { selectNatalMansionRule } from "../lib/natal-mansion.js";
 import { SUKUYO_MANSIONS } from "../lib/sukuyo-premium.js";
@@ -136,7 +137,7 @@ async function encyclopediaInput(request, env, raw, auth = null) {
   return { ...raw, userMansionIdx: moonIdx, userMansion: `${item.nameKo}(${item.nameHan})숙` };
 }
 
-async function handleSukuyoCompat(request, env, auth, body, featureKey) {
+async function handleSukuyoCompat(env, auth, body, featureKey, { editionRequestId = null } = {}) {
   const userId = auth.userId;
   const profileId = String(body?.profileId || "").trim().slice(0, 80);
   const requestId = compatRequestId(featureKey, profileId, body?.requestId);
@@ -171,12 +172,10 @@ async function handleSukuyoCompat(request, env, auth, body, featureKey) {
   }
   // 결제를 쓰기 전에 먼저 그린다 — 순수 계산이라, 여기서 실패하면 이용권 차감·claim 없이 503 이다.
   const lang = typeof body?.lang === "string" ? body.lang.slice(0, 8) : "ko";
-  // 기본 궁합은 판을 먼저 정한다 — 4판부터 두 사람의 타고난 결을 먼저 두고, 그 전에 산 사람은 산 때의 본문 그대로다(3-3).
-  // 정밀 확장은 글이 바뀌지 않아 판을 찾지 않는다. 판 조회는 읽기 전용이고 실패하면 1판(옛 본문)이다.
-  const render = (readingEdition) => buildSajuSectionHtml({ featureKey, birth, gender: userGender, partnerGender: partner.gender, lang, place: body?.place, sukuyo, readingEdition });
-  const report = EDITION_FIRST_READINGS.has(featureKey)
-    ? await renderInEdition(request, env, featureKey, render, { auth: userId ? auth : null, lang })
-    : render(undefined);
+  // 기본 궁합은 그 결제 한 건의 requestId 로 판을 정한다(자미 궁합·시나스트리와 같은 방식, compat-request-edition.js) — 4판부터 두 사람의
+  // 타고난 결을 먼저 두고, 그 전에 시작한 결제는 다시 열어도 그때 본문 그대로다(3-3). 정밀 확장은 글이 바뀌지 않는다.
+  const readingEdition = featureKey === "compat-sukuyo-compatibility" ? compatRequestEdition(editionRequestId === null ? requestId : editionRequestId) : undefined;
+  const report = buildSajuSectionHtml({ featureKey, birth, gender: userGender, partnerGender: partner.gender, lang, place: body?.place, sukuyo, readingEdition });
 
   const denied = await provePerUseCompat(env, {
     userId, featureKey, requestId, profileId, accessMethod: body?.accessMethod, kind: "sukuyo-compat", honeyInput: body.partner,
@@ -199,7 +198,9 @@ async function handleSukuyoCompat(request, env, auth, body, featureKey) {
 // 본문은 결제를 확인하기 전에 먼저 그린다 — 입력 오류는 400, 계산 실패는 503 이고 둘 다 결제·claim 을 건드리지 않는다.
 const ZIWEI_COMPAT_REQUEST_PREFIX = "compat-archive:compat-ziwei-compatibility:";
 
-async function handleZiweiCompat(env, auth, body, featureKey) {
+// 판(3-2b1): 결과를 저장하지 않고 같은 requestId 로 다시 그리는 상품이라, 그 결제의 requestId 가 만들어진 때로 판을 정한다
+// (worker/lib/compat-request-edition.js). 공개 계산은 본문의 requestId 를 지우고 들어오므로 원래 값을 editionRequestId 로 따로 받는다.
+async function handleZiweiCompat(env, auth, body, featureKey, { editionRequestId = null } = {}) {
   const userId = auth.userId;
   const profileId = String(body?.profileId || "").trim().slice(0, 80);
   const rawRequestId = typeof body?.requestId === "string" ? body.requestId.trim() : "";
@@ -217,8 +218,9 @@ async function handleZiweiCompat(env, auth, body, featureKey) {
     return degraded();
   }
   const lang = typeof body?.lang === "string" ? body.lang.slice(0, 8) : "ko";
+  const readingEdition = compatRequestEdition(editionRequestId === null ? requestId : editionRequestId);
   const report = buildSajuSectionHtml({
-    featureKey, birth, gender: gender === "M" ? "M" : "F", name: body?.name, lang, place: body?.place, partner: body?.partner,
+    featureKey, birth, gender: gender === "M" ? "M" : "F", name: body?.name, lang, place: body?.place, partner: body?.partner, readingEdition,
   });
 
   const denied = await provePerUseCompat(env, {
@@ -245,8 +247,8 @@ export async function handleSajuSection(request, env = {}) {
     if (SAJU_SECTION_FEATURE_KEYS.includes(publicKey) && isFreeFortuneFeatureKey(publicKey)) {
       // Ignore saved-profile identifiers: public input calculation must not disclose another account's card.
       const input = { ...publicBody, profileId: '', requestId: '' };
-      if (SUKUYO_COMPAT_FEATURE_KEYS.includes(publicKey)) return await handleSukuyoCompat(request, env, { userId: '' }, input, publicKey);
-      if (ZIWEI_COMPAT_FEATURE_KEYS.includes(publicKey)) return await handleZiweiCompat(env, { userId: '' }, input, publicKey);
+      if (SUKUYO_COMPAT_FEATURE_KEYS.includes(publicKey)) return await handleSukuyoCompat(env, { userId: '' }, input, publicKey, { editionRequestId: typeof publicBody.requestId === 'string' ? publicBody.requestId : '' });
+      if (ZIWEI_COMPAT_FEATURE_KEYS.includes(publicKey)) return await handleZiweiCompat(env, { userId: '' }, input, publicKey, { editionRequestId: typeof publicBody.requestId === 'string' ? publicBody.requestId : '' });
       const birth = bodyBirth(input);
       const sukuyo = publicKey === 'sukuyo-nature-deep-dive'
         ? await calculateSukuyoForMoment(env, sukuyoNatureMoment(birth, input.place), { mansionRule: await editionMansionRule(request, env, publicKey) }) : null;
@@ -275,7 +277,7 @@ export async function handleSajuSection(request, env = {}) {
     if (!SAJU_SECTION_FEATURE_KEYS.includes(featureKey)) return json({
       ok: false, code: "SAJU_INVALID_FEATURE", message: "지원하지 않는 항목입니다.",
     }, { status: 400 });
-    if (SUKUYO_COMPAT_FEATURE_KEYS.includes(featureKey)) return await handleSukuyoCompat(request, env, auth, body, featureKey);
+    if (SUKUYO_COMPAT_FEATURE_KEYS.includes(featureKey)) return await handleSukuyoCompat(env, auth, body, featureKey);
     if (ZIWEI_COMPAT_FEATURE_KEYS.includes(featureKey)) return await handleZiweiCompat(env, auth, body, featureKey);
 
     const profileId = String(body?.profileId || "").trim();

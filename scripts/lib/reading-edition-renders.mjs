@@ -18,15 +18,14 @@ export const PEOPLE = Object.freeze([
 const STEMS = [...'甲乙丙丁戊己庚辛壬癸']; const BRANCHES = [...'子丑寅卯辰巳午未申酉戌亥'];
 
 const SAJU = ['section_summary', 'rpt_quantumCard', 'rpt_energyCoordCard', 'rpt_villainCard', 'rpt_healthReportCard', 'rpt_specialCharmCard', 'rpt_skillTreeCard', 'rpt_secretHouseEntryCard',
-  'ziwei_decade_luck', 'ziwei_twelve_palaces', 'ziwei_love_deep', 'ziwei_symbolic_layer', 'sukuyo-extreme-t-relationship', 'sukuyo-relationship-encyclopedia', 'sukuyo-nature-deep-dive', 'animal-destiny-unlock', 'compat-sukuyo-compatibility'];
+  'ziwei_decade_luck', 'ziwei_twelve_palaces', 'ziwei_love_deep', 'ziwei_symbolic_layer', 'sukuyo-extreme-t-relationship', 'sukuyo-relationship-encyclopedia', 'sukuyo-nature-deep-dive', 'animal-destiny-unlock'];
 
 function saju(featureKey, person) {
   const turn = Math.round(person.moon);
   return buildSajuSectionHtml({
     featureKey, lang: 'ko', now: NOW, name: '지우', gender: person.gender, authorityEnabled: true,
     birth: { calendarDate: person.date, calType: 'solar', hour: person.hour, minute: person.minute, timeKnown: true },
-    // 숙요 기본 궁합은 두 사람의 달 황경을 받는다(상대는 고정한 차이만큼 떨어진 자리).
-    sukuyo: featureKey === 'compat-sukuyo-compatibility' ? { mine: { moonEclipticLongitude: person.moon }, partner: { moonEclipticLongitude: (person.moon + 137) % 360 } } : { moonEclipticLongitude: person.moon }, encyclopedia: { userName: '지우', userMansionIdx: turn % 27 },
+    sukuyo: { moonEclipticLongitude: person.moon }, encyclopedia: { userName: '지우', userMansionIdx: turn % 27 },
     house: { stem: STEMS[turn % 10], branch: BRANCHES[turn % 12], history: [] }, animal: {},
   });
 }

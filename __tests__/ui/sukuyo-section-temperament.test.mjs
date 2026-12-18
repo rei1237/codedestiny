@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { EDITIONED_READINGS, STATIC_JUDGEMENT_EDITION } from '../../lib/consultation/reading-edition.mjs';
+import { CURRENT_READING_EDITION, EDITIONED_READINGS, STATIC_JUDGEMENT_EDITION } from '../../lib/consultation/reading-edition.mjs';
+import { compatRequestEdition } from '../../worker/lib/compat-request-edition.js';
 import { NATAL_MANSION_META, natalMansionFromBirth } from '../../worker/lib/natal-mansion.js';
 import { buildSajuSectionHtml } from '../../worker/lib/saju-section/report.js';
 import { sukuyoMansionByIndex, sukuyoPairTemperamentHtml, sukuyoTemperament } from '../../worker/lib/saju-section/sukuyo-temperament.js';
@@ -105,11 +106,23 @@ test('relationship encyclopedia v4 opens with my own temperament', () => {
   assert.doesNotMatch(one.evidence[0], /음력|undefined/);
 });
 
-test('the route decides the edition first for the three sukuyo products', () => {
+test('the route decides the edition first for the sukuyo products', () => {
   const route = readFileSync(new URL('../../worker/routes/saju-section.js', import.meta.url), 'utf8');
   const list = /const SUKUYO_EDITION_FIRST = \[([^\]]+)\]/.exec(route)?.[1] || '';
   const keys = [...list.matchAll(/"([^"]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(keys, ['sukuyo-nature-deep-dive', 'sukuyo-relationship-encyclopedia', 'compat-sukuyo-compatibility']);
+  assert.deepEqual(keys, ['sukuyo-nature-deep-dive', 'sukuyo-relationship-encyclopedia']);
   for (const key of keys) assert.ok(Object.hasOwn(EDITIONED_READINGS, key), key);
-  assert.match(route, /renderInEdition\(request, env, featureKey, render, \{ auth: userId \? auth : null, lang \}\)/);
+  // 기본 궁합(회당)은 결제 한 건의 requestId 로 판을 정한다(자미 궁합·시나스트리와 같은 방식).
+  assert.match(route, /featureKey === "compat-sukuyo-compatibility" \? compatRequestEdition\(editionRequestId === null \? requestId : editionRequestId\)/);
+});
+
+test('a sukuyo compat payment keeps the edition of the moment it started', () => {
+  const now = Date.parse('2027-01-10T00:00:00+09:00');
+  const id = (iso) => `sukuyo-paid:compat-sukuyo-compatibility|card1|${Date.parse(iso).toString(36)}k3j9x2ab`;
+  assert.equal(compatRequestEdition(id('2027-01-01T00:00:00+09:00'), { now }), CURRENT_READING_EDITION);
+  assert.equal(compatRequestEdition(id('2026-12-10T00:00:00+09:00'), { now }), 1);
+  assert.equal(compatRequestEdition(id('2026-12-18T16:00:00+09:00'), { now }), 3);
+  assert.equal(compatRequestEdition('sukuyo-paid:compat-sukuyo-compatibility|card1', { now }), 1, 'the old fixed id has no time');
+  assert.equal(compatRequestEdition('sukuyo-paid:compat-sukuyo-compatibility|card1|zz', { now }), 1);
+  assert.equal(compatRequestEdition('', { now }), CURRENT_READING_EDITION, 'a public calculation without a payment');
 });

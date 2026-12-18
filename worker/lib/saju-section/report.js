@@ -1,5 +1,5 @@
 import { calculateNatalSaju } from "../../../lib/korean-calendar/index.js";
-import { ziweiSectionChart, ziweiSectionTemperament, ziweiTemperamentHtml, ziweiTimeUnknownSection } from "./ziwei-temperament.js";
+import { withZiweiCompatTemperament, ziweiCompatPartnerChart, ziweiCompatTemperamentHtml, ziweiSectionChart, ziweiSectionTemperament, ziweiTemperamentHtml, ziweiTimeUnknownSection } from "./ziwei-temperament.js";
 import {
   _applyTrueSolarTimeCorrection, analyzeJohu, applyRuntimeYongshinPolicy, calcNatalElement, calcPower, detectJong,
   resolveBirthTimezoneOffset,
@@ -71,6 +71,14 @@ function normalizeZiweiPartner(raw) {
   if (!name || name.length > 80 || /[<>&]/.test(name) || !/^[A-Za-z_/+-]{1,64}$/.test(timezone)
     || !(Math.abs(longitude) <= 180) || !(Math.abs(latitude) <= 90) || !(Math.abs(baseTzOffset) <= 14)) throw invalid();
   return { bDate: date[0], bTime: time[0], city: { name, timezone, longitude, latitude, baseTzOffset } };
+}
+
+// 궁합 상대의 정본 보정 시각(경도·과거 서머타임). 셸 궁합 생성기(paid-ziwei.src.js renderZiweiCompatPaid)와 같은 calculateNatalSaju 호출이다.
+function partnerClock(partner) {
+  return calculateNatalSaju({
+    birthDate: partner.bDate, calendarType: "solar", birthTime: partner.bTime,
+    birthPlace: { name: partner.city.name, longitude: partner.city.longitude, latitude: partner.city.latitude, timezone: partner.city.timezone },
+  }).calculationMeta?.corrected || null;
 }
 
 function documentShim(neo, captured, quantum, cardDom) {
@@ -420,6 +428,16 @@ export function buildSajuSectionHtml(input) {
     // 화면(renderZiwei 안 window._runZwCompatibilityCore)과 같은 내 명반·같은 상대 보정 시각. pair 는 라우트가 결제 1건을 묶는 두 사람의 입력이다.
     const compat = rt.renderZiweiCompatPaid(ziweiPartner);
     if (!compat || !compat.html) throw new SajuSectionInputError("상대 정보 계산 중 오류가 발생했습니다. 입력값을 확인해 주세요.", "SAJU_INVALID_PARTNER");
+    // 4판(한국어, 3-2b1)부터 목차 뒤에 "두 사람의 타고난 결"을 둔다. 그 전 판은 산 때의 리포트 그대로다(점수·보관 사실·AI 입력은 판과 무관하게 같다).
+    if (Number(input.readingEdition) >= STATIC_JUDGEMENT_EDITION && /^ko\b/i.test(input.lang || "ko")) {
+      const partnerTimeDefaulted = ziweiPartner.bTime === "12:00";
+      const section = ziweiCompatTemperamentHtml({
+        meChart: ziweiSectionChart({ clock: zwClock, gender, timeUnknown, calendarDate: birth.calendarDate, calType }),
+        partnerChart: ziweiCompatPartnerChart(ziweiPartner, { gender, timeUnknown: partnerTimeDefaulted, clockOf: partnerClock }),
+        meTimeUnknown: timeUnknown, partnerTimeDefaulted, userLabel: "나", partnerLabel: "상대",
+      });
+      compat.html = withZiweiCompatTemperament(compat.html, section);
+    }
     return { ...compat, pair: { birth: { calendarDate: birth.calendarDate, calType, timeUnknown, hour, minute }, gender, place, partner: ziweiPartner } };
   }
   if (ZIWEI_SECTION_FEATURE_KEYS.includes(featureKey)) {

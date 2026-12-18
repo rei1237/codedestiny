@@ -1,4 +1,5 @@
 import { createAstroSynastryRuntime } from "./synastry-runtime.generated.mjs";
+import { synastryTemperament, withSynastryTemperament } from "./synastry-temperament.js";
 
 // 점성술 시나스트리 궁합 — 회당 결제(50코인) 본문. 본문·점수·프롬프트는 이 서버 사본으로만 만든다.
 export const ASTRO_CELEB_SYNASTRY_FEATURE_KEY = "compat-astro-synastry";
@@ -56,20 +57,51 @@ function finish(out, featureKey) {
   return out;
 }
 
-export function buildAstroCelebSynastry({ chart, celebChart, celeb, lang = "ko" }) {
-  const runtime = createAstroSynastryRuntime({ lang });
-  const out = runtime._astroSynastryCelebBodies({
-    chart: toSynastryChart(chart), celebChart: toSynastryChart(celebChart), name: celeb.name, birth: celeb.birth, hour: celeb.hour,
-  });
-  return finish({ html: out.html, result: out.result }, ASTRO_CELEB_SYNASTRY_FEATURE_KEY);
+// 4판(2026-12-19, 한국어)부터의 차이. temperamentFirst 를 넘기지 않으면 산 때의 본문 그대로다(__tests__/worker/astro-synastry.test.js PARITY).
+//  - 본문 앞에 두 사람의 달·금성·화성 성향("두 사람의 타고난 결", synastry-temperament.js)을 둔다.
+//  - 태어난 시각을 모르는 사람(내 생시 미상, 상대 시각이 입력 기본값 12:00, 시각이 전해지지 않는 유명인)의 방(하우스)은
+//    정오 상승궁으로 정하지 않는다. 점수·방 겹침·안내 문장이 그 사실대로 바뀐다(paid-synastry.src.js honestHouses).
+const temperamentOn = (options, lang) => options?.temperamentFirst === true && /^ko\b/i.test(lang || "ko");
+
+// 유명인의 태어난 시각을 아는지. 본문(paid-synastry.src.js _syCelebTimeExact)과 같은 판정이다.
+function celebTimeKnown(runtime, celeb) {
+  const rec = runtime._astroSynastryCelebFind(String(celeb?.name || ""), String(celeb?.birth || ""));
+  return !!(rec && (rec.timeKnown === true || ((rec.hour != null && rec.minute != null) && (rec.hour !== 12 || rec.minute !== 0))));
 }
 
-export function buildAstroDirectSynastry({ chart, partnerChart, partner, lang = "ko" }) {
+/**
+ * @param {{ chart: object, celebChart: object, celeb: object, lang?: string }} input
+ * @param {{ temperamentFirst?: boolean, myTimeKnown?: boolean }} [options] 4판(한국어)이면 temperamentFirst
+ */
+export function buildAstroCelebSynastry({ chart, celebChart, celeb, lang = "ko" }, options = {}) {
   const runtime = createAstroSynastryRuntime({ lang });
+  const fresh = temperamentOn(options, lang);
+  const myTimeKnown = options.myTimeKnown !== false;
+  const out = runtime._astroSynastryCelebBodies({
+    chart: toSynastryChart(chart), celebChart: toSynastryChart(celebChart), name: celeb.name, birth: celeb.birth, hour: celeb.hour,
+    ...(fresh ? { honestHouses: true, myTimeKnown } : {}),
+  });
+  if (!fresh) return finish({ html: out.html, result: out.result }, ASTRO_CELEB_SYNASTRY_FEATURE_KEY);
+  const temperament = synastryTemperament({ chart, otherChart: celebChart, otherName: celeb.name, myTimeKnown, otherTimeKnown: celebTimeKnown(runtime, celeb) });
+  return finish({ html: withSynastryTemperament(out.html, temperament), result: out.result }, ASTRO_CELEB_SYNASTRY_FEATURE_KEY);
+}
+
+/**
+ * @param {{ chart: object, partnerChart: object, partner: object, lang?: string }} input
+ * @param {{ temperamentFirst?: boolean, myTimeKnown?: boolean, partnerTimeKnown?: boolean }} [options]
+ */
+export function buildAstroDirectSynastry({ chart, partnerChart, partner, lang = "ko" }, options = {}) {
+  const runtime = createAstroSynastryRuntime({ lang });
+  const fresh = temperamentOn(options, lang);
+  const myTimeKnown = options.myTimeKnown !== false;
+  const partnerTimeKnown = options.partnerTimeKnown !== false;
   const out = runtime._astroSynastryDirectBodies({
     chart: toSynastryChart(chart), partnerChart: toSynastryChart(partnerChart),
     nameVal: partner.name, dateVal: partner.date, timeVal: partner.time, genderVal: partner.gender,
     tzVal: partner.tzOffsetHours, latVal: partner.latitude, lonVal: partner.longitude, cityLabelWest: partner.cityLabel,
+    ...(fresh ? { honestHouses: true, myTimeKnown, partnerTimeKnown } : {}),
   });
-  return finish({ html: out.html, result: out.result, llmPayload: out.llmPayload }, ASTRO_DIRECT_SYNASTRY_FEATURE_KEY);
+  if (!fresh) return finish({ html: out.html, result: out.result, llmPayload: out.llmPayload }, ASTRO_DIRECT_SYNASTRY_FEATURE_KEY);
+  const temperament = synastryTemperament({ chart, otherChart: partnerChart, otherName: partner.name, myTimeKnown, otherTimeKnown: partnerTimeKnown });
+  return finish({ html: withSynastryTemperament(out.html, temperament), result: out.result, llmPayload: out.llmPayload }, ASTRO_DIRECT_SYNASTRY_FEATURE_KEY);
 }

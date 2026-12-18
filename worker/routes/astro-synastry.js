@@ -11,6 +11,8 @@ import {
   ASTRO_CELEB_SYNASTRY_FEATURE_KEY, ASTRO_DIRECT_SYNASTRY_FEATURE_KEY, buildAstroCelebSynastry, buildAstroDirectSynastry, findAstroSynastryCeleb,
 } from "../lib/astro-section/synastry.js";
 import { calculateBasicAstrologyChart } from "./astro.js";
+import { compatRequestEdition } from "../lib/compat-request-edition.js";
+import { STATIC_JUDGEMENT_EDITION } from "../../lib/consultation/reading-edition.mjs";
 
 const degraded = () => json({
   ok: false, reason: "TEMPORARY_UNAVAILABLE", retryable: true,
@@ -56,6 +58,8 @@ const two = (n) => String(n).padStart(2, "0");
 
 // 내 출생 순간. 저장 카드가 있으면 그 카드의 (양력) 날짜·시각, 없으면 요청 값. 출생지·시간대는 요청 값이다
 // (화면도 window._astroBirth 의 좌표·시간대로 계산한다). 시각 모름은 화면과 같이 12:00 이다.
+// timeKnown 은 4판 글에만 쓴다(정오 상승궁으로 내 방을 정하지 않는다). 계산할 순간·결제 조합(pair)에는 들어가지 않는다.
+// 화면은 계산 시각을 그대로 두려고 timeKnown:true 를 보내고, 생시 미상 여부는 birthTimeKnown 으로 따로 알린다.
 async function resolveMyMoment(env, userId, featureKey, body) {
   const timezone = finiteIn(body?.timezone, -14, 14);
   const lat = finiteIn(body?.latitude, -90, 90);
@@ -64,6 +68,7 @@ async function resolveMyMoment(env, userId, featureKey, body) {
   const profileId = String(body?.profileId || "").trim().slice(0, 80);
   let date = parseDate(body?.date);
   let time = body?.timeKnown === false ? { hour: 12, minute: 0 } : parseTime(body?.time);
+  let timeKnown = body?.timeKnown !== false && body?.birthTimeKnown !== false;
   if (profileId) {
     let card;
     try {
@@ -74,16 +79,19 @@ async function resolveMyMoment(env, userId, featureKey, body) {
     if (card?.ok && card.birth) {
       date = { year: card.birth.year, month: card.birth.month, day: card.birth.day };
       time = { hour: card.birth.hour, minute: card.birth.minute };
+      timeKnown = card.birth.timeKnown !== false;
     }
   }
   if (!date || !time) return { error: badInput("ASTRO_INVALID_BIRTH_INPUT", "출생 정보를 확인해 주세요.") };
-  return { profileId, moment: { ...date, ...time, timezone, lat, lon } };
+  return { profileId, timeKnown, moment: { ...date, ...time, timezone, lat, lon } };
 }
 
 function directPartner(body) {
   const raw = body?.partner && typeof body.partner === "object" ? body.partner : {};
   const date = parseDate(raw.date);
   const time = parseTime(raw.time || "12:00");
+  // 화면의 시각 칸은 12:00 이 미리 들어 있다. 시각을 안다고 따로 알리지 않은 12:00 은 모르는 시각으로 본다(4판 글에만 쓴다).
+  const timeKnown = raw.timeKnown === true || (raw.timeKnown !== false && Boolean(raw.time) && !(time && time.hour === 12 && time.minute === 0));
   const tz = finiteIn(raw.tzOffsetHours, -14, 14);
   const lat = finiteIn(raw.latitude, -90, 90);
   const lon = finiteIn(raw.longitude, -180, 180);
@@ -95,6 +103,17 @@ function directPartner(body) {
     date: `${date.year}-${two(date.month)}-${two(date.day)}`, time: `${two(time.hour)}:${two(time.minute)}`,
     cityLabel: String(raw.cityLabel == null ? "" : raw.cityLabel).slice(0, 80),
     moment: { ...date, ...time, timezone: tz, lat, lon },
+    timeKnown,
+  };
+}
+
+// 4판(한국어)이면 두 사람 성향을 먼저 두고, 시각을 모르는 사람의 방은 정하지 않는다. 판은 이 결제의 requestId 가 만들어진 때로 정한다
+// (worker/lib/compat-request-edition.js) — 같은 requestId 는 언제 다시 그려도 같은 글이다.
+function synastryOptions(requestId, mine, partner) {
+  return {
+    temperamentFirst: compatRequestEdition(requestId) >= STATIC_JUDGEMENT_EDITION,
+    myTimeKnown: mine.timeKnown !== false,
+    partnerTimeKnown: partner ? partner.timeKnown !== false : true,
   };
 }
 
@@ -120,8 +139,9 @@ export async function handleAstroSynastry(request, env = {}) {
         calculateBasicAstrologyChart(mine.moment, request, env),
         calculateBasicAstrologyChart(isCeleb ? { ...celeb.moment, timezone: celeb.moment.tz } : partner.moment, request, env),
       ]);
-      const report = isCeleb ? buildAstroCelebSynastry({ chart, celebChart: partnerChart, celeb, lang })
-        : buildAstroDirectSynastry({ chart, partnerChart, partner, lang });
+      const options = synastryOptions(typeof publicBody.requestId === 'string' ? publicBody.requestId : '', mine, partner);
+      const report = isCeleb ? buildAstroCelebSynastry({ chart, celebChart: partnerChart, celeb, lang }, options)
+        : buildAstroDirectSynastry({ chart, partnerChart, partner, lang }, options);
       return json({ ok: true, unlocked: true, accessSource: 'public', featureKey: publicKey, html: report.html, result: report.result, ...(isCeleb ? {} : { llmPayload: report.llmPayload }) });
     }
 
@@ -173,9 +193,10 @@ export async function handleAstroSynastry(request, env = {}) {
     // 결제를 쓰기 전에 먼저 그린다 — 여기서 실패하면 이용권 차감·claim 없이 503 이다.
     let report;
     try {
+      const options = synastryOptions(requestId, mine, partner);
       report = isCeleb
-        ? buildAstroCelebSynastry({ chart, celebChart: otherChart, celeb, lang })
-        : buildAstroDirectSynastry({ chart, partnerChart: otherChart, partner, lang });
+        ? buildAstroCelebSynastry({ chart, celebChart: otherChart, celeb, lang }, options)
+        : buildAstroDirectSynastry({ chart, partnerChart: otherChart, partner, lang }, options);
     } catch (error) {
       console.error("[astro-synastry] render failed", error?.message || error);
       return unavailable();
