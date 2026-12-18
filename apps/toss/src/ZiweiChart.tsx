@@ -9,7 +9,7 @@ import {Button} from './Button';
 import TossSessionScope from './TossSessionScope';
 import './ziwei-chart.css';
 import {ZiweiDeepDelivery,ZiweiDeepOffer,useZiweiOwner} from './ZiweiDeep';
-import {ZiweiBirthTimeStatement} from '@/app/components/ziwei/ZiweiBirthTimeNotice';
+import {ZiweiBirthTimeRequired,ZiweiBirthTimeStatement} from '@/app/components/ziwei/ZiweiBirthTimeNotice';
 type Props={loggedIn:boolean;onLogin:()=>void};
 const continuation='toss.ziwei-deep.login';
 
@@ -29,15 +29,18 @@ function ChartForm({owner,onLogin}:{owner:string;onLogin:()=>void}){
   const draftKey='toss.ziwei-deep.birth.'+owner;
   const [birth,setBirth]=useState<ReturnType<typeof emptyBirth>>(()=>{try{return JSON.parse(localStorage.getItem(draftKey)||'null')||emptyBirth();}catch{return emptyBirth();}});
   const [chart,setChart]=useState<ZiweiDeepChart|null>(null);
+  // 2026-12-19 생시 미상이면 정오로 짐작한 명반을 그리지 않고 안내만 보인다.
+  const [timeUnknown,setTimeUnknown]=useState(false);
   const [error,setError]=useState('');
   const title=useRef<HTMLHeadingElement>(null);
+  const shown=Boolean(chart)||timeUnknown;
   useEffect(()=>{
-    if(!chart)return;
+    if(!shown)return;
     title.current?.focus();
-    const back=(event:Event)=>{event.preventDefault();setChart(null);};
+    const back=(event:Event)=>{event.preventDefault();setChart(null);setTimeUnknown(false);};
     window.addEventListener('code-destiny:toss-back',back);
     return ()=>window.removeEventListener('code-destiny:toss-back',back);
-  },[chart]);
+  },[shown]);
 
   function calculate(birth:ReturnType<typeof emptyBirth>){
     setError('');
@@ -53,6 +56,7 @@ function ChartForm({owner,onLogin}:{owner:string;onLogin:()=>void}){
         setError(normalized.errors.map(issue=>issue.message).join(' ')||'출생정보를 다시 확인해 주세요.');
         return;
       }
+      if(birth.unknown){setChart(null);setTimeUnknown(true);return;}
       const result=normalizeZiweiForAdvancedReport(calculateZiweiChart(normalized.input));
       if(!validateAdvancedZiweiResult(result).valid||!validateZiweiChart(result).valid)throw new Error('invalid chart');
       setChart({...result,warnings:[...result.warnings,...normalized.warnings]});
@@ -78,13 +82,16 @@ function ChartForm({owner,onLogin}:{owner:string;onLogin:()=>void}){
     onLogin();
   }
   function submit(event:FormEvent){event.preventDefault();calculate(birth);}
+  if(timeUnknown)return <section className="ziwei-basic"><h1 tabIndex={-1} ref={title}>나의 자미두수 명반</h1>
+    <ZiweiBirthTimeRequired tone="light" variant="chart" className="ziwei-time-guide" onUnknownCleared={()=>{const next={...birth,unknown:false};setBirth(next);try{localStorage.setItem(draftKey,JSON.stringify(next));}catch{/* Device storage optional. */}setTimeUnknown(false);}}/>
+    <Button variant="weak" display="block" onClick={()=>setTimeUnknown(false)}>출생정보 다시 보기</Button>
+  </section>;
   if(!chart)return <section><h1>자미두수 명반</h1><p>태어난 날과 시각을 바탕으로 열두 궁에 놓인 별을 살펴봐요. 국내 출생지를 지원해요.</p>
     <form className="form" onSubmit={submit}><BirthFields title="명반을 세울 출생정보" value={birth} onChange={value=>{setBirth(value);setError('');try{localStorage.setItem(draftKey,JSON.stringify(value));}catch{/* Device storage optional. */}}}/>
       <ZiweiBirthTimeStatement tone="light"/>
       {error&&<p role="alert">{error}</p>}<Button type="submit" display="block">명반 펼치기</Button></form></section>;
 
   return <section className="ziwei-basic"><h1 tabIndex={-1} ref={title}>나의 자미두수 명반</h1>
-    {birth.unknown&&<p className="notice">태어난 시각을 몰라 정오를 기준으로 그린 참고용 명반이에요. 실제 시각에 따라 명궁과 별의 배치가 달라질 수 있어요.</p>}
     <p>한 칸은 삶의 한 영역을 뜻하는 궁이에요. 각 칸에서 궁의 이름과 그곳에 자리한 주요 별을 읽을 수 있어요.</p>
     <ZiweiPalaceGrid className="ziwei-palaces" cells={chart.palaces} branchOf={palace=>palace.earthlyBranch}
       center={style=><div className="ziwei-center" style={style}><strong>{chart.juInfo}</strong><span>명궁 {chart.mingGong}</span></div>}
