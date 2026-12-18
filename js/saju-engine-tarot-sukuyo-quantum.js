@@ -12507,7 +12507,8 @@ function renderSukuyo(p, natal, bazi, lunarObj, canonicalPayload, sourceProfile)
     var months = Array.isArray(item.keyMonths) ? item.keyMonths : [];
     return '<article>'
       + '<strong>' + syCanonicalEsc(item.title || title) + '</strong>'
-      + '<span>' + syCanonicalEsc(item.score || '') + '점</span>'
+      // 4판 연간운(3-3b)은 근거 없는 분야 점수를 싣지 않는다(score: null). 1~3판은 숫자라 예전 그대로 그린다.
+      + (item.score === null ? '' : '<span>' + syCanonicalEsc(item.score || '') + '점</span>')
       + '<p>' + syCanonicalEsc(item.text || '') + '</p>'
       + '<p>' + syCanonicalEsc(item.advice || '') + '</p>'
       + syRenderSukuyoEvidenceList(evidence.concat(months))
