@@ -11,7 +11,8 @@ import { resolveDisplayPrice } from '@/lib/catalog/display-price.mjs';
 import { resolvePassApplicability } from '@/lib/catalog/benefit-eligibility.mjs';
 import { CURRENT_PASS_PLANS } from '@/lib/payment/pass-policy.js';
 import { readSubscriptionSnapshotForUser } from '@/app/_lib/billing-client';
-import type { FlowV2Person } from '@/lib/catalog/checkout-adapters';
+import { needsTeaCup, teaCupId, type FlowV2Person } from '@/lib/catalog/checkout-adapters';
+import { teaHouseCups } from '@/src/features/fortune-tea-house/data/teaCups';
 import type { AiPrefillSeed } from '@/app/_lib/ai-prefill-seed';
 import SavedBirthProfilePicker from '@/app/components/SavedBirthProfilePicker';
 import { maskBirthDateInput } from '@/lib/birthDateInput';
@@ -73,13 +74,14 @@ function seedToPerson(seed: AiPrefillSeed, card: { id?: string; profileId?: stri
   };
 }
 
-function PersonFields({ title, person, onChange, withPicker }: {
-  title: string; person: FlowV2Person; onChange: (next: FlowV2Person) => void; withPicker?: boolean;
+function PersonFields({ title, hint, person, onChange, withPicker }: {
+  title: string; hint?: string; person: FlowV2Person; onChange: (next: FlowV2Person) => void; withPicker?: boolean;
 }) {
   const id = useId();
   const set = (patch: Partial<FlowV2Person>) => onChange({ ...person, ...patch, ...(('profileId' in patch) ? {} : { profileId: '' }) });
   return <fieldset className={styles.person}>
     <legend className={styles.blockTitle}>{title}</legend>
+    {hint && <p className={styles.groupLabel}>{hint}</p>}
     {withPicker && <SavedBirthProfilePicker label={C.savedProfile} className={styles.picker} onHasProfilesChange={() => {}}
       onSelect={(seed, card) => onChange(seedToPerson(seed, card))}/>}
     <label className={styles.field} htmlFor={`${id}-name`}>{C.name}
@@ -122,6 +124,9 @@ export default function FlowV2ProductScreen({ catalogId }: { catalogId: string }
   const narrator = item.narrator ? C.narrators[item.narrator] : item.host ? C.hosts[item.host] : '';
   const examples = FLOW_V2_QUESTION_EXAMPLES[item.id] || [];
   const depthLabel = depth === 'deep' && item.deep ? t(item.deep.labelKey) : C.baseLabel;
+  const teaCup = needsTeaCup(item, depth);
+  const cupId = teaCupId(draft.cupId);
+  const blocked = teaCup && !cupId ? C.ctaNeedTeaCup : '';
 
   return <main className={styles.page} lang="ko" data-flow-v2-product={item.id} data-cd-no-trans>
     <header className={styles.header}>
@@ -134,7 +139,7 @@ export default function FlowV2ProductScreen({ catalogId }: { catalogId: string }
     <section className={styles.card} aria-labelledby="flowv2-delivery">
       <h2 id="flowv2-delivery" className={styles.blockTitle}>{C.deliveryTitle}</h2>
       <ul className={styles.summary}>
-        <li>{C.inputsLine[item.inputs]}</li>
+        <li>{C.inputsLineFor[item.id] || C.inputsLine[item.inputs]}</li>
         <li>{depthLabel} · {won(price)}</li>
         <li>{item.narrator === 'yeongnyangi' ? C.recordsLineYeongnyangi : C.recordsLine}</li>
       </ul>
@@ -152,6 +157,15 @@ export default function FlowV2ProductScreen({ catalogId }: { catalogId: string }
     </section>}
 
     <section className={styles.card}>
+      {teaCup && <div className={styles.question} data-flow-v2-tea-cups>
+        <p className={styles.blockTitle} id="flowv2-tea-cup">{C.teaCupTitle}</p>
+        <p className={styles.groupLabel}>{C.teaCupHint}</p>
+        <div role="radiogroup" aria-labelledby="flowv2-tea-cup" className={styles.chips}>
+          {teaHouseCups.filter((cup) => teaCupId(cup.id)).map((cup) => <button key={cup.id} type="button" role="radio"
+            className={styles.chip} aria-checked={cupId === cup.id} data-tea-cup={cup.id}
+            onClick={() => update({ cupId: cup.id })}>{cup.topic} · {cup.name}</button>)}
+        </div>
+      </div>}
       {item.inputs === 'me+question' && <div className={styles.question}>
         <label className={styles.blockTitle} htmlFor={questionId}>{C.questionTitle}</label>
         <textarea id={questionId} rows={3} maxLength={1000} placeholder={C.questionPlaceholder} value={draft.question || ''}
@@ -160,7 +174,8 @@ export default function FlowV2ProductScreen({ catalogId }: { catalogId: string }
           {examples.map((text) => <button key={text} type="button" className={styles.chip} onClick={() => update({ question: text })}>{text}</button>)}
         </div>}
       </div>}
-      <PersonFields title={C.meTitle} person={draft.me || {}} withPicker onChange={(me) => update({ me })}/>
+      <PersonFields title={C.meTitleFor[item.id] || C.meTitle} hint={C.meHintFor[item.id]} person={draft.me || {}} withPicker
+        onChange={(me) => update({ me })}/>
       {item.inputs === 'me+partner' && <PersonFields title={C.partnerTitle} person={draft.partner || {}} onChange={(partner) => update({ partner })}/>}
     </section>
 
@@ -171,10 +186,11 @@ export default function FlowV2ProductScreen({ catalogId }: { catalogId: string }
     </section>
 
     <div className={styles.startBar} data-flow-v2-cta>
-      <p className={styles.ctaNote}>{C.ctaNote}</p>
-      <button type="button" className={styles.startButton} disabled={busy} onClick={() => {
+      <p className={styles.ctaNote} id="flowv2-cta-note" role={blocked ? 'status' : undefined}>{blocked || C.ctaNote}</p>
+      <button type="button" className={styles.startButton} disabled={busy || Boolean(blocked)} aria-describedby="flowv2-cta-note" onClick={() => {
+        if (blocked) return;
         setBusy(true);
-        startCheckout(item, depth, { me: draft.me, partner: draft.partner, question: draft.question });
+        startCheckout(item, depth, { me: draft.me, partner: draft.partner, question: draft.question, cupId });
       }}>{busy ? C.ctaBusy : `${passCovers ? C.ctaPass : won(price)} · ${C.ctaSuffix}`}</button>
     </div>
   </main>;

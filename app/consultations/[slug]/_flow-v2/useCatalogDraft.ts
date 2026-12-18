@@ -11,7 +11,7 @@ export type CatalogDraftState = FlowV2Draft & { depth: CatalogDepth };
 
 const memory = new Map<string, CatalogDraftState>();
 export const catalogDraftKey = (id: string) => `cd:flowv2:draft:${id}`;
-const EMPTY: CatalogDraftState = { depth: 'base', me: {}, partner: {}, question: '' };
+const EMPTY: CatalogDraftState = { depth: 'base', me: {}, partner: {}, question: '', cupId: '' };
 
 function read(id: string): CatalogDraftState {
   try {
@@ -22,6 +22,7 @@ function read(id: string): CatalogDraftState {
         me: raw.me && typeof raw.me === 'object' ? raw.me : {},
         partner: raw.partner && typeof raw.partner === 'object' ? raw.partner : {},
         question: typeof raw.question === 'string' ? raw.question : '',
+        cupId: typeof raw.cupId === 'string' ? raw.cupId : '',
       };
     }
   } catch { /* 저장소가 막히면 메모리 초안을 쓴다. */ }

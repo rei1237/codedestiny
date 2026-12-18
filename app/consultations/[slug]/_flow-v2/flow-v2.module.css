@@ -34,6 +34,8 @@
 .question textarea{min-height:96px;resize:vertical;line-height:1.6}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{min-height:44px;padding:6px 12px;border:1px solid var(--fv-control);border-radius:999px;background:var(--fv-paper);color:var(--fv-ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.chip[aria-checked=true]{border-color:var(--fv-accent);background:var(--fv-soft);font-weight:700}
+.chip[aria-checked=true]::before{content:"✓ ";color:var(--fv-accent)}
 .below{margin:20px 0 0;padding:0 4px}
 .faq{border-top:1px solid var(--fv-line)}
 .faq summary{min-height:48px;display:flex;align-items:center;font-size:15px;font-weight:700;cursor:pointer}

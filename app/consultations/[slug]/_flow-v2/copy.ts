@@ -14,6 +14,17 @@ export const FLOW_V2_COPY = {
     'me+partner': '두 사람의 생년월일로 풀어요',
     'me+question': '고민 한 줄과 내 정보로 풀어요',
   } as Record<string, string>,
+  /** 상품별로 입력 주인이 본인이 아닐 때(작명: 이름을 지을 사람). */
+  inputsLineFor: {
+    'baby-naming': '이름을 지을 사람의 생년월일로 풀어요',
+  } as Record<string, string>,
+  meTitleFor: {
+    'baby-naming': '이름을 지을 사람의 정보',
+  } as Record<string, string>,
+  meHintFor: {
+    'baby-naming': '이름을 받을 사람(아기·본인·가족)의 프로필을 입력하거나 저장한 프로필에서 골라 주세요',
+    'year-caution': '흑월 상담은 태어난 시각과 성별이 있어야 열두 달을 볼 수 있어요',
+  } as Record<string, string>,
   baseLabel: '기본 풀이',
   recordsLine: '완료된 결과는 내 기록에 남고, 다시 열어도 추가 결제가 없어요',
   recordsLineYeongnyangi: '완료된 결과는 영냥이 보관함에 남고, 다시 열어도 추가 결제가 없어요',
@@ -21,6 +32,8 @@ export const FLOW_V2_COPY = {
   meTitle: '내 정보',
   partnerTitle: '상대 정보',
   questionTitle: '지금 고민',
+  teaCupTitle: '고민 주제(찻잔) 고르기',
+  teaCupHint: '고른 찻잔으로 연이가 찻집에서 바로 이어서 봐 드려요',
   questionPlaceholder: '궁금한 것을 한두 문장으로 적어 주세요',
   questionExamples: '예시로 채우기',
   name: '이름(선택)',
@@ -39,6 +52,7 @@ export const FLOW_V2_COPY = {
   ctaPass: '이용권으로 0원',
   ctaNote: '결제는 다음 화면에서 입력을 확인한 뒤 진행돼요',
   ctaBusy: '이동하는 중…',
+  ctaNeedTeaCup: '고민 주제(찻잔)를 먼저 골라 주세요',
   faqTitle: '자주 묻는 질문',
   faq: [
     { q: '이 화면에서 바로 결제되나요?', a: '아니요. 다음 화면(상담 페이지)에서 입력을 확인한 뒤 결제해요. 이 화면에서는 결제가 일어나지 않아요.' },
