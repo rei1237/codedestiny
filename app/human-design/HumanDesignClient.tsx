@@ -401,18 +401,18 @@ export default function HumanDesignClient({ locale: localeOverride }: { locale?:
           <>
             {reused && <p className={styles.reused}>{pick(UI_TEXT.reusedNotice, locale)}</p>}
 
-            {guide ? <LivingGuide guide={guide} /> : guideState === "locked" ? <GuideLockedNotice locale={locale} /> : null}
             <div className={styles.result}>
               <div className={styles.chartBoard}>
+                {/* 타입명은 속성 패널 밖 머리로 둔다 — 모바일 첫 화면에 타입명과 바디그래프가 함께 보이게(그리드 head→graph). */}
+                <header className={styles.coreHead}>
+                  <Image className={styles.coreMark} src="/icons/app-logo-512.webp" alt="" width={44} height={44} />
+                  <div>
+                    <p className={styles.corePanelTitle}>{pick(UI_TEXT.sectionMyDesign, locale)}</p>
+                    <h1 id="hd-core-heading" className={styles.coreType}>{pick(typeCopy?.name, locale)}</h1>
+                  </div>
+                </header>
                 {/* 참조 차트의 좌측 속성 패널. 결과값과 입력값만 재배치하며 계산 계약은 건드리지 않는다. */}
                 <section className={styles.core} id="hd-my-design" aria-labelledby="hd-core-heading">
-                  <div className={styles.coreHeadingRow}>
-                    <Image className={styles.coreMark} src="/icons/app-logo-512.webp" alt="" width={44} height={44} />
-                    <div>
-                      <p className={styles.corePanelTitle}>{pick(UI_TEXT.sectionMyDesign, locale)}</p>
-                      <h1 id="hd-core-heading" className={styles.coreType}>{pick(typeCopy?.name, locale)}</h1>
-                    </div>
-                  </div>
                   <dl className={styles.birthGrid}>
                     <div>
                       <dt>{pick(UI_TEXT.birthDate, locale)}</dt>
@@ -486,6 +486,9 @@ export default function HumanDesignClient({ locale: localeOverride }: { locale?:
                 </div>
                 <div className={styles.personalityRail}>{activationRail("personality")}</div>
               </div>
+
+              {/* 풀이 안내는 차트 뒤에 둔다. 차트 위에 두면 로그인 사용자의 첫 화면이 글로만 찬다. */}
+              {guide ? <LivingGuide guide={guide} /> : guideState === "locked" ? <GuideLockedNotice locale={locale} /> : null}
 
               <div className={styles.resultFlow}>
 

@@ -67,10 +67,13 @@ export function SavedVedic({ value }: { value:unknown }) {
  if(!Object.keys(chart).length)return null;
  return <section className={styles.chart}><h2>{copy.vedicChart}</h2><SavedFacts value={chart}/>{(chart.bhavas||chart.houses||chart.planets) ? <NorthIndianChart chart={chart}/> : null}{chart.vimshottariDasha || chart.dasha ? <DashaTimeline chart={chart}/> : null}</section>;
 }
-export function SavedHumanDesign({ value }: { value:unknown }) {
- const locale=useLocale(), copy=recordReaderCopy(locale), chart=object(value);
+// 휴먼디자인은 바디그래프가 곧 결과다. 그래프는 본문 위에 펼쳐 두고, 숫자 표(SavedFacts)만 근거 상자로 접는다.
+// 그래프까지 근거 상자에 넣으면 "글만 나온다"는 회귀가 된다(2026-12-18). __tests__/ui/human-design-records-graph.test.mjs
+export function SavedHumanDesignGraph({ value }: { value:unknown }) {
+ const locale=useLocale(), chart=object(value);
  const valid=['activeGates','channels','definedCenters','activations'].every(key=>Array.isArray(chart[key]));
- return <section className={styles.chart}>{valid && <BodyGraph chart={chart as HdChart} locale={locale as HdLocale} selection={null} onSelect={()=>{}} interactive={false} staticRender highContrast/>}<SavedFacts value={chart}/></section>;
+ if(!valid)return null;
+ return <section className={styles.chart} data-saved-hd-graph><BodyGraph chart={chart as HdChart} locale={locale as HdLocale} selection={null} onSelect={()=>{}} interactive={false} staticRender highContrast/></section>;
 }
 export function SavedCards({ value, variant }: { value:unknown; variant:string }) {
  const locale=useLocale(), copy=recordReaderCopy(locale), cards=list(value);

@@ -40,15 +40,18 @@
 .guideLockedLink { display: inline-block; margin-top: .6rem; color: var(--hd-accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .guideLockedLink:focus-visible { outline: 3px solid var(--hd-accent); outline-offset: 3px; }
 .shell {
-  --hd-bg: #fbfaf8;
-  --hd-bg-glow: #fff1f5;
-  --hd-panel: #ffffff;
-  --hd-panel-raised: #fff7f5;
-  --hd-panel-soft: #f7f2f1;
-  --hd-border: #ded9d6;
-  --hd-border-strong: #b55b77;
-  --hd-ink: #2c2026;
-  --hd-ink-dim: #6e5d65;
+  /* 동양×미래(2026-12-18): 한지·먹·금박. 본문 대비 #5f544c/#f8f3e9 = 6.6:1. */
+  --hd-bg: #f8f3e9;
+  --hd-bg-glow: #fbeedd;
+  --hd-panel: #fffdf8;
+  --hd-panel-raised: #fbf5ea;
+  --hd-panel-soft: #f3ecdf;
+  --hd-border: #e2d7c3;
+  --hd-border-strong: #a5782a;
+  --hd-ink: #221c19;
+  --hd-ink-dim: #5f544c;
+  --hd-gold: #a5782a;
+  --hd-grid: rgba(34, 28, 25, 0.045);
   --hd-accent: #ad315c;
   --hd-accent-warm: #805d20;
   --hd-design: #d34b4b;
@@ -60,7 +63,11 @@
   min-height: 100vh;
   min-height: 100dvh;
   padding: 0 1rem calc(3rem + env(safe-area-inset-bottom));
-  background: var(--hd-bg);
+  background:
+    radial-gradient(120% 55% at 50% -8%, var(--hd-bg-glow), transparent 62%),
+    linear-gradient(var(--hd-grid) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--hd-grid) 1px, transparent 1px) 0 0 / 24px 24px,
+    var(--hd-bg);
   color: var(--hd-ink);
   font-family: var(--font-body);
   /* 확대한 차트나 도킹 패널이 가로 스크롤을 만들지 않게 한다. */
@@ -374,18 +381,31 @@ label.label {
 
 .chartBoard {
   display: grid;
+  /* 모바일 첫 화면 = 타입명 + 바디그래프. 바디그래프가 곧 결과다(2026-12-18 "글만 나온다" 회귀). */
   grid-template-areas:
-    "properties"
+    "head"
     "graph"
+    "properties"
     "design"
     "personality";
   gap: 1.25rem;
   min-width: 0;
   padding: 1rem;
-  border: 1px solid var(--hd-border);
+  border: 1px solid color-mix(in srgb, var(--hd-gold) 45%, transparent);
   border-radius: 18px;
   background: var(--hd-panel);
-  box-shadow: 0 18px 42px rgba(70, 39, 52, 0.08);
+  /* 이중 금선: 바깥 테두리 + 5px 안쪽 실선. */
+  box-shadow: inset 0 0 0 5px var(--hd-panel), inset 0 0 0 6px color-mix(in srgb, var(--hd-gold) 22%, transparent), 0 18px 42px rgba(60, 40, 20, 0.08);
+}
+
+.coreHead {
+  grid-area: head;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding-bottom: 0.875rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--hd-gold) 35%, transparent);
 }
 
 .designRail { grid-area: design; min-width: 0; }
@@ -395,8 +415,10 @@ label.label {
   .chartBoard {
     grid-template-columns: minmax(0, 0.92fr) minmax(330px, 1.08fr);
     grid-template-areas:
+      "head graph"
       "properties graph"
       "design personality";
+    align-content: start;
     gap: 1.5rem;
     padding: 1.5rem;
   }
@@ -405,13 +427,21 @@ label.label {
 @media (min-width: 1180px) {
   .chartBoard {
     grid-template-columns: minmax(300px, 1.08fr) minmax(112px, 0.36fr) minmax(330px, 1.16fr) minmax(112px, 0.36fr);
-    grid-template-areas: "properties design graph personality";
+    grid-template-areas:
+      "head design graph personality"
+      "properties design graph personality";
+    grid-template-rows: auto 1fr;
     align-items: center;
     gap: 1.25rem;
     min-height: calc(100dvh - 6.75rem);
     padding: 1.75rem;
   }
 }
+/* 넓은 화면: 속성 패널은 타입명 바로 아래에 붙인다(세로 가운데 정렬이면 제목과 표 사이가 130px 벌어진다). */
+@media (min-width: 1180px) {
+  .core { align-self: start; }
+}
+
 
 .resultGraph {
   --hd-stage-height: min(70dvh, 690px);
@@ -439,12 +469,6 @@ label.label {
   min-width: 0;
 }
 
-.coreHeadingRow {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
 .coreMark {
   width: 44px;
   height: 44px;
@@ -454,9 +478,10 @@ label.label {
 
 .corePanelTitle {
   margin: 0 0 0.125rem;
-  color: var(--hd-ink-dim);
+  color: var(--hd-accent-warm);
   font-size: 0.75rem;
   font-weight: 700;
+  letter-spacing: 0.12em;
 }
 
 .coreType {

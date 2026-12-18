@@ -141,7 +141,11 @@ var SajuReadingDepth = (() => {
     // 영냥이 질문 상담·토스 연이 편지의 이어 묻기 추천 질문 3개(lib/fortune/follow-up-suggestions.mjs, 2026-12-18 2-7). 질문 답 장이
     // 선택 필드로 0~3개를 내고 모자라면 준비 문장으로 채워 저장한다. 새 한국어 주문을 준비할 때 판(snapshot.followUpSuggest)을 고정하고,
     // 'false' 로 끄면 새 주문은 고정하지 않고 생성 중인 주문도 추천을 요청하지 않는다. 이미 저장된 추천은 그대로 남는다.
-    YEONGNYANGI_FOLLOWUP_SUGGESTIONS_V1: "true"
+    YEONGNYANGI_FOLLOWUP_SUGGESTIONS_V1: "true",
+    // 영냥이 단일 체계 질문 상담의 질문 갈래 구성(worker/yeongnyangi/fortune/life-consultation-contract.ts, 2026-12-18 사용자 선택
+    // "질문 중심 7장", "고등어 먼저"). 값은 등급 id CSV, 'true' 는 전부(코드는 지금 고등어만 받는다). 한국어 새 주문을 준비할 때만 읽고
+    // 장 구성은 주문에 저장된다. 비우면 새 주문부터 일·돈·사랑 장 구성으로 돌아가고 시작한 주문은 저장된 구성으로 끝난다.
+    YEONGNYANGI_QUESTION_BRANCHES_V1: "mackerel"
   });
 
   // lib/sha256-text.mjs

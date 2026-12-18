@@ -18,7 +18,7 @@ import { useLocale } from '@/lib/i18n/useT';
 import { recordsCopy } from '@/lib/records/copy';
 import { SavedYoga, SavedGeomancy, SavedTotem, SavedNaming } from './SavedSupplementalReadings';
 import { SavedChapters, SavedText } from './SavedReadingParts';
-import { SavedSaju, SavedZiwei, SavedAstrology, SavedVedic, SavedHumanDesign, SavedCards, SavedFacts } from './SavedCharts';
+import { SavedSaju, SavedZiwei, SavedAstrology, SavedVedic, SavedHumanDesignGraph, SavedCards, SavedFacts } from './SavedCharts';
 import { RelationshipReportHero, RelationshipReportChapters } from '@/app/relationship-boundary-test/RelationshipReportParts';
 import { CompassSavedChapters } from '@/app/destiny-compass/_components/SavedCompassReport';
 import { normalizeReport, type KarmaResult } from '@/app/karma-destiny-ai/result/_lib/report-model';
@@ -131,7 +131,7 @@ export default function SavedServiceReading({source,serviceId,value,status}:{sou
  if(family==='human-design') {
   const chart=row.calculation||object(row.basis).chart||row.chart;
   const reportPdf=serviceId==='human-design'&&!!chart&&list(row.sections).some(s=>!!text(object(s).body));
-  return <div className={styles.reader}>{reportPdf&&<SavedHumanDesignPdfButton row={row} chart={chart} locale={locale}/>}{answerFirst(<SavedHumanDesign value={chart}/>,body)}</div>;
+  return <div className={styles.reader}>{reportPdf&&<SavedHumanDesignPdfButton row={row} chart={chart} locale={locale}/>}{chart?<SavedHumanDesignGraph value={chart}/>:null}{answerFirst(chart?<SavedFacts value={chart}/>:null,body)}</div>; // 바디그래프는 접지 않는다(lib/result-layout.ts 예외)
  }
  if(family==='saju'||family==='pet') return <div className={styles.letter}>{answerFirst(<>{saju?<SavedSaju value={saju}/>:<SavedSaju value={model}/>}<SavedFacts value={object(model.facts)}/></>,body)}</div>;
  if(family==='saju-compat'&&list(object(model.result).chapters).length) return <SajuCompatPremiumReading result={object(model.result)} saved/>;

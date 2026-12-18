@@ -13,23 +13,28 @@
  */
 
 .wrap {
-  --hd-surface: #ffffff;
-  --hd-surface-soft: #f7f4f2;
-  --hd-ink: #2c2026;
-  --hd-ink-dim: #6e5d65;
-  --hd-idle: #d4d0cd;
-  --hd-personality: #222222;
-  --hd-design: #d34b4b;
-  --hd-mixed: #8f3c51;
+  /* 동양×미래(2026-12-18): 한지 바탕, 먹선(퍼스낼리티), 주홍(디자인), 금박 선. 대비는 한지 #fcf8ef 기준 실측 —
+     비활성 배선 3.6:1, 미정의 센터 테두리 4.1:1(이전 1.5·2.1:1 이라 "흐릿한 거미줄"로 읽혔다). */
+  --hd-surface: #fcf8ef;
+  --hd-surface-soft: #f3ecdd;
+  --hd-ink: #221c19;
+  --hd-ink-dim: #5f544c;
+  --hd-idle: #8c8173;
+  --hd-personality: #1d1a18;
+  --hd-design: #c33b2b;
+  --hd-mixed: #7a3442;
+  --hd-gold: #a5782a;
+  --hd-gold-glow: rgba(214, 168, 72, 0.55);
+  --hd-grid: rgba(34, 28, 25, 0.055);
   --hd-defined-core: #efce75;
   --hd-defined-edge: #d8b969;
   --hd-defined-stroke: #73594b;
-  --hd-undefined-core: #ffffff;
-  --hd-undefined-edge: #f8f6f4;
-  --hd-undefined-stroke: #b9b4b0;
+  --hd-undefined-core: #fffdf8;
+  --hd-undefined-edge: #f6efe2;
+  --hd-undefined-stroke: #857867;
   --hd-focus: #ad315c;
-  --hd-panel: #ffffff;
-  --hd-border: #ded9d6;
+  --hd-panel: #fffdf8;
+  --hd-border: #e2d7c3;
 
   margin: 0;
   display: flex;
@@ -51,8 +56,14 @@
   /* 확대 상태에서 도형이 밖으로 새지 않게 잘라 낸다 — 가로 스크롤의 원인을 여기서 끊는다. */
   overflow: hidden;
   border-radius: 10px;
-  background: #ffffff;
-  border: 1px solid #ebe7e4;
+  /* 별자리 판: 중심의 금빛 숨결 + 미세 격자 + 이중 금선(바깥 선과 4px 안쪽 선). */
+  background:
+    radial-gradient(70% 45% at 50% 40%, rgba(214, 168, 72, 0.16), transparent 70%),
+    linear-gradient(var(--hd-grid) 1px, transparent 1px) 0 0 / 18px 18px,
+    linear-gradient(90deg, var(--hd-grid) 1px, transparent 1px) 0 0 / 18px 18px,
+    var(--hd-surface);
+  border: 1px solid color-mix(in srgb, var(--hd-gold) 55%, transparent);
+  box-shadow: inset 0 0 0 4px var(--hd-surface), inset 0 0 0 5px color-mix(in srgb, var(--hd-gold) 28%, transparent);
 }
 
 .svg {
@@ -76,11 +87,11 @@
 }
 
 .grainDot {
-  fill: rgba(173, 49, 92, 0.055);
+  fill: rgba(165, 120, 42, 0.08);
 }
 
 .silhouette {
-  fill: #ebe9e7;
+  fill: #ebe2d0;
   opacity: 0.88;
   pointer-events: none;
 }
@@ -109,8 +120,8 @@
 }
 
 .numbersToggle[aria-pressed="true"] {
-  border-color: #b55b77;
-  background: #fff0f4;
+  border-color: var(--hd-gold);
+  background: color-mix(in srgb, var(--hd-gold) 14%, var(--hd-panel));
   color: var(--hd-ink);
 }
 
@@ -160,13 +171,13 @@
 
 .controlButton:disabled,
 .controlReset:disabled {
-  opacity: 0.4;
+  opacity: 0.66;
   cursor: default;
 }
 
 .controlButton:not(:disabled):hover,
 .controlReset:not(:disabled):hover {
-  background: #fff0f4;
+  background: color-mix(in srgb, var(--hd-gold) 14%, var(--hd-panel));
 }
 
 /* ── 채널 ─────────────────────────────────────────────── */
@@ -201,7 +212,7 @@
    차트 전체가 거미줄로 읽힌다(실측 스크린샷에서 확인). */
 .half.inactive {
   stroke: var(--hd-idle);
-  stroke-width: 2;
+  stroke-width: 1.5;
 }
 
 /* 🔴 drop-shadow 의 currentColor 는 stroke 가 아니라 `color` 를 읽는다. 계층색을 줄 때
@@ -213,6 +224,8 @@
 /* 완성된 채널만 발광한다 — 미완성 반쪽까지 빛나면 완성 여부가 안 읽힌다. */
 .channelComplete .half {
   stroke-width: 6;
+  /* 완성 채널만 별자리처럼 금빛으로 번진다(정지 상태, 루프 없음). */
+  filter: drop-shadow(0 0 3px var(--hd-gold-glow));
 }
 
 .channel.selected .half {
@@ -240,7 +253,7 @@
 .centerDefined {
   stroke: var(--hd-defined-stroke);
   color: var(--hd-defined-stroke);
-  filter: drop-shadow(0 3px 4px rgba(70, 39, 52, 0.12));
+  filter: drop-shadow(0 0 6px var(--hd-gold-glow)) drop-shadow(0 2px 3px rgba(60, 40, 20, 0.12));
 }
 
 .centerUndefined {
