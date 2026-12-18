@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-18
-next: "영냥이 7장 구성 목업(사용자 선택) → 3차(3-1 사주 정적)"
+next: "2-9 질문 갈래: 워크트리 yn-question-chapters 67c94a9d9a 를 check:fast·pre-push 후 push → 3-1(사주 정적, 하위 에이전트)"
 ---
 
 # 타고난 성향 → 공감 → 상담: 전 서비스 적용 (2026-12-17)
@@ -142,6 +142,14 @@ next: "영냥이 7장 구성 목업(사용자 선택) → 3차(3-1 사주 정적
 - [x] **2-6.** (결과: [2-6a 토큰 실측·실호출 준비](innate-temperament-2026-12-17/results/2-6a.md), [2-6b 영냥이 입력 상한 안전망](innate-temperament-2026-12-17/results/2-6b.md), [2-6c 실호출 6건 검수](innate-temperament-2026-12-17/results/2-6c.md), [2-6d 승인 제안 적용](innate-temperament-2026-12-17/results/2-6d.md), 실호출 원문 [2-6-live/](innate-temperament-2026-12-17/results/2-6-live/README.md). 3판 startsAt은 2026-12-18 15:00 KST로 고정했다) (초융합 2단계 입력이 추정 61,780토큰이다. 상한 50,000은 실제 countTokens로 판정하므로 배포 전에 실제 값을 잰다) 실호출 6건(영냥이 경로 3건, 공용 계약 경로 3건) → 본문 전체 전달 → 보정 → 배포
 - [x] **2-8.** 2차 운영 배포 완료(2026-12-18 10:21 KST, run 50196644564, 운영 SHA `59a37259e9`). 사용자 승인 원문(2026-12-18): "응 함께 내보내고 운영 배포 진행해줘" — 1차 뒤 main 에 오른 다른 세션 커밋(Mayi 결제·관상, 화면 개선, 규칙 문서) 포함. 배포 확인: /api/version SHA 일치, 공개 화면 5곳 200, 숙요 달력 2026-12·2027-02 전통 월숙표와 날짜마다 일치, 영냥이 "상담하기" → /yeongnyangi/fortune/ 이동·pageerror 0. 다음: 2-7 push 허용 → 3차. 3판 `startsAt`(`lib/consultation/reading-edition.mjs:13`)은 `2026-12-18T15:00:00+09:00`이다. 배포가 그 시각 뒤에 끝날 것 같으면 시각을 더 뒤로 미룬 뒤 배포한다
 - [x] **2-7 운영 반영.** 2026-12-18 사용자 승인 "운영에 내보내는것까지 진행해줘", "응 그림 재압축하고 운영 배포까지 진행해줘". 토스 펼친 크기 초과(main 100,155,416, 원인 d713c2faac 관상 그림 27장)를 재압축(4c33f5eb59, 745,300→357,686바이트, 384px q62)으로 해소 → 2-7 push 03dace935a → 다른 세션 배포 run 50224630982 로 운영 28337a787a 에 포함. 운영 확인: 그림 바이트 일치, 영냥이 질문 화면 예시 3개·버튼 첫 화면 안·pageerror 0
+
+- [ ] **2-9.** 영냥이 질문 상담 장 구성(2-6c 제안 13). 사용자 선택(2026-12-18, AskUserQuestion 직접 답): "질문 중심 7장 (추천)", "고등어 먼저 (추천)". 다시 묻지 않는다.
+  - 상태: 워크트리 `D:\Development\codedestiny-worktrees\yn-question-chapters-20261218-142217`(브랜치 `wt/yn-question-chapters-20261218-142217`, 기준 3704567362), **로컬 커밋 67c94a9d9a, push 안 함.**
+  - 바꾼 것: `worker/yeongnyangi/fortune/life-consultation.ts` 질문 갈래(BRANCH_TITLES 16종 × 3장: life-scene·life-hinge·life-moves가 일·돈·사랑 장 자리), 장마다 소절 2개(본문 + 접히는 'evidence' "이 장을 읽은 근거"), 장마다 있던 실천 소절은 7장(evidence "이렇게 읽은 근거" + action "먼저 할 일과 확인 기준")으로 모음. 장 수 7(타로 6)·총 분량·가격 그대로. 스위치 `YEONGNYANGI_QUESTION_BRANCHES_V1: 'mackerel'`(worker/lib/engine-rollout.js), 한국어 새 주문만(service.ts), 저장된 manifest 는 그대로라 판 고정은 자연히 된다. 장 표식 `questionBranches: 'question-branches-20261218'`. base-chapters.ts 에 `baseHint`(lens 를 갈래 1장이 맡음). 공개 문구: YeongnyangiGuide.tsx 예시 장 목록·설명, reading-depth-copy.ts ko, LIFE_TIER_SCOPES.mackerel.
+  - 🔴 함정(실측): 장마다 블록 2개 이상(reading-quality.ts:87 block_count)과 출처 달린 'evidence' 블록(providers/chapter.ts:388 CHAPTER_EVIDENCE_INCOMPLETE)이 필수다. 소절 1개 장은 mock 주문이 GENERATION_REVIEW_REQUIRED 로 끝났다. 그래서 장마다 짧은 근거 소절을 남겼다(가드는 완화하지 않음).
+  - 검증: yeongnyangi-*.test.mjs 1001 통과(billed-input 고정 해시 시험은 옛 구성 기준이라 unpinnedFlags 에 새 스위치 '' 추가), life-consultation 새 시험 3건, consultation-budget·consultation-live-run-gate(mock 7/7·rehearse-live) 통과. 첫 check:fast(--base=origin/main)는 위 두 시험만 실패 → 고친 뒤 **전체 check:fast 미재실행**.
+  - 다음: gate.lock 잡고 origin/main 머지 → `npm run sitemap:generate`·`node scripts/audit-ai-locale-calls.mjs --write` → `npm run check:fast -- --base=origin/main` → `npm run check:pre-push` → `git push origin HEAD:main`. 화면 360·390px: /yeongnyangi/ "결제 전에 알아두기" 장 목록, mock 결과 화면(7장 근거·실천). 운영 배포는 별도 승인. 결과는 results/2-9.md.
+  - 범위 밖 보고: 연어 이상 등급은 같은 반복 문제가 남음(사용자가 고등어 먼저 선택). 다른 언어 tierScopes 는 옛 문구 유지(새 구성은 한국어 주문만).
 
 ### 3차 배포 — 고정 문구 결과 전체 (상품마다 계산 → 판 고정 → 성향 먼저)
 - [ ] **3-1.** 사주: 운명 구조도를 기준으로 셸 카드·`/saju/free`·종합 사주의 말을 맞춘다. 건강 카드·인연 장소·오늘의 사주·매력·퀀텀·에너지 카드는 판정을 고친다. 수호령은 글을 새로 쓰고, 동물점은 공용 성향 요약을 먼저 보인다
