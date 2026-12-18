@@ -125,3 +125,35 @@ test('96 Korean FAQs distinguish astrology from animal pillars and match visible
   assert.match(source, /loadWeekRange\(resolvePeriodDate\("today"\)\)/);
   assert.match(source, /loadMonthRange\(resolvePeriodDate\("today"\)\)/);
 });
+
+test('zodiac day relation reads the real Sun/Moon aspect to the sign (3-2b2)', async () => {
+  const { signAspect, zodiacDailyReadingKo } = await import('../../lib/fortune/zodiac-sky-reading.mjs');
+  const profile = id => SIGN_PROFILES.find(p => p.kind === 'zodiac' && p.id === id);
+  // whole-sign aspects
+  assert.equal(signAspect('aries', 'cancer').key, 'square');
+  assert.equal(signAspect('aries', 'libra').key, 'opposition');
+  assert.equal(signAspect('aries', 'leo').key, 'trine');
+  assert.equal(signAspect('taurus', 'cancer').key, 'sextile');
+  assert.equal(signAspect('sagittarius', 'cancer').key, 'quincunx');
+  assert.equal(signAspect('pisces', 'aries').key, 'semisextile');
+  assert.equal(signAspect('aries', 'nowhere'), null);
+  // 2026-12-19 KST noon: Sun in Sagittarius, Moon in Aries (moon-sky.mjs)
+  assert.equal(sunSignIdOf('2026-12-19'), 'sagittarius');
+  const cancer = zodiacDayRelation(profile('cancer'), '2026-12-19', 'Aries');
+  assert.equal(cancer.kind, 'clash');
+  assert.match(cancer.detail, /달은 사각\(90°\), 태양은 퀸컹스\(150°\)/);
+  assert.doesNotMatch(cancer.detail, /끌어당기지 않는/);
+  assert.equal(zodiacDayRelation(profile('libra'), '2026-12-19', 'Aries').kind, 'clash');
+  assert.equal(zodiacDayRelation(profile('leo'), '2026-12-19', 'Aries').kind, 'trine');
+  // only weak aspects from both → neutral; Sun sextile leads when the Moon is weak
+  assert.equal(zodiacDayRelation(profile('libra'), '2026-12-20', 'Taurus').kind, 'trine');
+  assert.equal(zodiacDayRelation(profile('libra'), '2026-12-20', 'Taurus').badge, '태양 궁수자리 · 육각');
+  // generated Korean copy names the real sky and changes between neighbouring days
+  const day1 = zodiacDailyReadingKo({ dateStr: '2026-12-19', signId: 'cancer', sunSignId: 'sagittarius', moonSignId: 'Aries' });
+  const day2 = zodiacDailyReadingKo({ dateStr: '2026-12-20', signId: 'cancer', sunSignId: 'sagittarius', moonSignId: 'Taurus' });
+  assert.match(day1.overall, /사각/);
+  assert.match(day2.overall, /육각/);
+  assert.match(day1.planet, /150도|퀸컹스/);
+  assert.notEqual(day1.planet, day2.planet);
+  assert.equal(zodiacDailyReadingKo({ dateStr: '2026-12-19', signId: 'cancer', sunSignId: null, moonSignId: 'Aries' }), null);
+});
