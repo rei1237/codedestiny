@@ -206,8 +206,9 @@ test("브라우저는 본문을 서버에만 묻는다", () => {
 test("영냥이 귀인 문구와 현실 체크는 문장 역할·테마 토큰을 지킨다", () => {
   const paid = read("worker/lib/saju-section/paid-renderers.src.js");
   assert.match(paid, /var guiinNounByDomNeo=\{/);
-  assert.match(paid, /guiinNounByDomNeo\[domE\].*<\/b>와의 만남/);
-  assert.match(paid, /귀인\('\+\(guiinNounByDomNeo\[domE\]/);
+  // 4판부터 귀인 오행은 용신 기준(guideE, 옛 판은 domE 그대로)이다.
+  assert.match(paid, /guiinNounByDomNeo\[guideE\].*<\/b>와의 만남/);
+  assert.match(paid, /귀인\('\+\(guiinNounByDomNeo\[guideE\]/);
   assert.match(paid, /영냥이의 현실 체크[\s\S]*background:var\(--cd-surface-2\);border-color:var\(--cd-border\)/);
   assert.match(paid, /영냥이가 네 사주에서 본 것[\s\S]*color:var\(--cd-text-muted\)/);
   const realityCheck = paid.slice(paid.indexOf("function generateNeoFactPunch("), paid.indexOf("function getDaewunBranchEvidence("));

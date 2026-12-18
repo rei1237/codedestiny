@@ -10671,6 +10671,74 @@ function _sajuJo(word,withBatchim,withoutBatchim){
   if(batchim<0)return withBatchim+'('+withoutBatchim+')';
   return batchim===0||(batchim===8&&withoutBatchim==='로')?withoutBatchim:withBatchim;
 }
+// ── 4판부터(ctx.fixedJudgement) 종합 사주(section_summary)가 쓰는 판정 ──
+// 주 십성: 글자 수 1위(동률이면 글자 순서)가 아니라 운명 구조도(js/core/saju/destiny-anatomy/engine.js computeSajuBrain)와 같은
+// 위치·통근·월령 가중으로 센다. 가장 무거운 십성 무리를 먼저 고르고, 그 무리 안에서 가장 무거운 십성을 주 십성으로 삼는다.
+// 그래서 주 십성의 무리는 운명 구조도의 1위 엔진과 같다. 시각을 모르면 시주를 세지 않는다.
+var _SUM_GOD_FAMILY={'비견':0,'겁재':0,'식신':1,'상관':1,'편재':2,'정재':2,'편관':3,'정관':3,'편인':4,'정인':4};
+function _summaryGodWeights(p){
+  var dg=p&&p.d&&p.d.g;if(!dg)return null;
+  var keys=['y','m','d','h'].filter(function(k){return p[k]&&p[k].g&&p[k].j&&!(k==='h'&&window.__cdSajuTimeUnknown===true);});
+  var SW={y:0.7,m:1.4,h:1.0},BW={y:0.8,m:2.0,d:1.1,h:0.9},LW=CD_JANGGAN_WEIGHT||{여기:0.35,중기:0.65,정기:1.2};
+  var hidden=keys.map(function(k){return CD_JANGGAN[p[k].j]||[];});
+  var allHidden=[].concat.apply([],hidden);
+  var others=keys.filter(function(k){return k!=='d';}).map(function(k){return p[k].g;});
+  var monthMain=(CD_JANGGAN[p.m&&p.m.j]||[]).slice(-1)[0];
+  var season=monthMain?_SUM_GOD_FAMILY[getTenGod(dg,monthMain)]:null;
+  var gods={},fam=[0,0,0,0,0];
+  function add(god,w){var f=_SUM_GOD_FAMILY[god];if(f==null)return;if(f===season)w*=1.25;gods[god]=(gods[god]||0)+w;fam[f]+=w;}
+  keys.forEach(function(k){
+    if(k==='d')return;
+    var el=(GAN[p[k].g]||{}).e;
+    add(getTenGod(dg,p[k].g),SW[k]*(allHidden.some(function(h){return (GAN[h]||{}).e===el;})?1.2:1));
+  });
+  keys.forEach(function(k,i){
+    var list=hidden[i];if(!list.length)return;
+    var layers=list.map(function(g,idx){return {g:g,w:LW[idx===list.length-1?'정기':(idx===0?'여기':'중기')]||0.35};});
+    var sum=layers.reduce(function(a,l){return a+l.w;},0)||1;
+    layers.forEach(function(l){add(getTenGod(dg,l.g),BW[k]*(l.w/sum)*(others.indexOf(l.g)>=0?1.2:1));});
+  });
+  return {gods:gods,fam:fam,monthGod:monthMain?getTenGod(dg,monthMain):''};
+}
+/** 4판 종합 사주의 십성 순서. 맨 앞이 주 십성이다. 계산할 수 없으면 null. */
+function _summaryGodRank(p){
+  var w=_summaryGodWeights(p);if(!w)return null;
+  var names=Object.keys(w.gods);if(!names.length)return null;
+  var topFam=[0,1,2,3,4].sort(function(a,b){return (w.fam[b]-w.fam[a])||(a-b);})[0];
+  var byWeight=function(a,b){return (w.gods[b]-w.gods[a])||((b===w.monthGod)-(a===w.monthGod));};
+  var lead=names.filter(function(g){return _SUM_GOD_FAMILY[g]===topFam;}).sort(byWeight)[0];
+  return [lead].concat(names.filter(function(g){return g!==lead;}).sort(byWeight));
+}
+/** 4판 종합 사주의 재물·귀인 처방 오행: 이 보고서가 보완 후보로 보이는 용신(승인 판정이 켜져 있으면 승인 후보)을 따른다.
+ *  용신이 보류면 가장 많은 오행을 누르는(극) 오행이다. 옛 판은 가장 많은 오행을 더 권했다. */
+function _summaryGuideElement(pw,domE,tips){
+  var yong=((pw&&pw.yongshin)||[]).filter(function(e){return ['wood','fire','earth','metal','water'].indexOf(e)>=0;});
+  return yong[0]||(tips&&tips.controller)||domE;
+}
+/** 정본 12신살(년지·일지 두 기준의 삼합)로 도화·역마·화개가 앉은 기둥 이름들. 매력 카드(paid-charm.src.js)와 같은 규칙이다. */
+function _summaryTwelveSinsalPos(p,kind,labels){
+  var SAMHAP={'申':0,'子':0,'辰':0,'寅':1,'午':1,'戌':1,'巳':2,'酉':2,'丑':2,'亥':3,'卯':3,'未':3};
+  var MARK={tao:['酉','卯','午','子'],yem:['寅','申','亥','巳'],hwa:['辰','戌','丑','未']}[kind];
+  var marks=[p.y&&p.y.j,p.d&&p.d.j].filter(function(b){return SAMHAP[b]!=null;}).map(function(b){return MARK[SAMHAP[b]];});
+  var branches=[p.y&&p.y.j,p.m&&p.m.j,p.d&&p.d.j,window.__cdSajuTimeUnknown===true?'':(p.h&&p.h.j)];
+  return branches.reduce(function(a,b,i){if(b&&marks.indexOf(b)>=0)a.push(labels[i]);return a;},[]);
+}
+/** 받침에 맞는 조사. '목(木)'처럼 한자를 괄호로 단 말은 괄호 앞 글자로 고른다. */
+function _summaryJo(word,withBatchim,withoutBatchim){return _sajuJo(String(word||'').replace(/\([^()]*\)$/,''),withBatchim,withoutBatchim);}
+// 4판 종합 사주에서 바뀌어 들어가는 말 뒤의 조사를 받침에 맞춘다("겁재이" → "겁재가", "쇠은" → "쇠는", "금(金)가" → "금(金)이").
+// 알려진 말(십성 이름·일간 상징·오행 이름) 바로 뒤의 조사 한 글자만 고치고, 맞는 조사는 그대로 둔다.
+var _SUM_JO_PAIRS={이:['이','가'],가:['이','가'],은:['은','는'],는:['은','는'],을:['을','를'],를:['을','를'],과:['과','와'],와:['과','와']};
+function _summaryFixParticles(html,words){
+  var list=words.filter(function(w){return typeof w==='string'&&/[가-힣)]$/.test(w);}).sort(function(a,b){return b.length-a.length;});
+  if(!list.length)return html;
+  var esc=function(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');};
+  // 받침을 못 고른 옛 꼴 "화(火)으로(로)"도 한 조사로 줄인다.
+  var re=new RegExp('('+list.map(esc).join('|')+')(으로|이|가|은|는|을|를|과|와|로)(?:\\((?:으로|이|가|은|는|을|를|과|와|로)\\))?(?=[\\s,.·…!?\'"”’<)])','g');
+  return html.replace(re,function(all,word,jo){
+    if(jo==='으로'||jo==='로')return word+_summaryJo(word,'으로','로');
+    var pair=_SUM_JO_PAIRS[jo];return word+_summaryJo(word,pair[0],pair[1]);
+  });
+}
 var TS_DEEP_NEO={
   '비견':{nature:'누구의 간섭도 받기 싫어하는 <b>자유로운 영혼</b>이야. 겉으론 조용해 보여도 속엔 "내가 최고"라는 자존심이 꽉 차 있어. 남 밑에서 일하기보다 네 이름을 걸고 하는 일이 잘 어울려.',career:'프리랜서, 전문직, 개인 사업, 예체능 분야 — 조직 생활보다 독립적인 업무에서 빛나는 편이야.',love:'<b>친구 같은 편안한 연애</b>를 좋아해. 너를 구속하거나 집착하는 상대랑은 오래 가기 어려울 수 있어. 서로 사생활을 존중해 주는 쿨한 사람이랑 잘 맞아.',advice:'고집이 너무 세지면 주변 사람이 멀어질 수 있어. 가끔은 "내가 틀릴 수도 있겠다"고 생각해 보는 유연함이 성공의 열쇠야. 동업보다는 혼자 움직이는 쪽이 유리해.'},
   '겁재':{nature:'승부욕이 정말 강한 타입이야. <b>"지면 잠이 안 오는"</b> 성격이거든. 겉으론 웃고 있어도 속으론 상대를 이길 수를 짜고 있어. 리더십이 있고 사람을 모으는 재주가 뛰어나.',career:'스포츠 에이전트, 엔터테인먼트, 투기성 사업, 정치, 영업직에서 두각을 나타내기 쉬워.',love:'<b>드라마틱하고 화려한 연애</b>를 꿈꿔. 경쟁자가 있는 상대의 마음을 얻었을 때 큰 희열을 느끼는 편이야.',advice:'도박이나 무리한 투자는 큰 손실로 이어지기 쉬워. 돈은 들어오는데 나가는 구멍도 커. 자동이체 같은 강제 저축 장치를 하나 만들어 봐.'},
@@ -11043,11 +11111,17 @@ function renderSummary(p,johu,natal){
     var t=getTenGod(dg,c);if(t&&t!=='?')cnt[t]=(cnt[t]||0)+1;
   });
   var dominant=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a];})[0]||'식신';
+  // 4판부터(ctx.fixedJudgement, lib/consultation/reading-edition.mjs STATIC_JUDGEMENT_EDITION): 주 십성·재물/귀인 오행·도화/역마/화개·조사를 고친다.
+  // 그 전에 산 사람(1~3판)의 글은 산 때 그대로다(__tests__/ui/reading-edition.test.mjs 가 1판을 해시로 고정한다).
+  var _fixedSummary=ctx.fixedJudgement===true;
+  var _sumRank=_fixedSummary?_summaryGodRank(p):null;
+  if(_sumRank&&_sumRank[0])dominant=_sumRank[0];
   var deep=TS_DEEP[dominant]||TS_DEEP['식신'];
   var tsInfo=TS_DB[dominant]||TS_DB['식신'];
   var dayNames={wood:'성장하는 나무',fire:'타오르는 불꽃',earth:'포용하는 대지',metal:'단단한 바위',water:'흐르는 강물'};
   var ratStr=Object.keys(natal.ratios).map(function(e){return EL_K[e]+' '+natal.ratios[e].toFixed(0)+'%';}).join(' · ');
   var pw=window.__cdShownPower||G_POWER,jg=G_JONG;
+  var guideE=_fixedSummary?_summaryGuideElement(pw,domE,tips):domE;
   /* body.neo-mode는 지연 로드되는 share.js가 붙이므로, 부트 시 동기 적용되는 html.neo-mode도 함께 본다 */
   var _isNeoSaju=(typeof NEO_MODE!=='undefined'&&NEO_MODE)
     ||(document.documentElement&&document.documentElement.classList.contains('neo-mode'))
@@ -11084,9 +11158,9 @@ function renderSummary(p,johu,natal){
     var powerTxt=(pw&&typeof pw.score==='number')?(Math.round(pw.score)+'점'):'측정값';
     var strengthPending=!!(pw&&pw.strengthPending);
     var strongTxt=strengthPending?'아직 확정하지 않은 강약':(pw&&pw.isStrong)?'신강(身强)':'신약(身弱)';
-    var tsRank=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a];});
+    var tsRank=_sumRank||Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a];});
     var tsSecond=tsRank[1]||'두 번째 십성';
-    var tsList=tsRank.slice(0,3).map(function(t){return t+'('+cnt[t]+')';}).join(' · ')||'십성 분포';
+    var tsList=tsRank.slice(0,3).map(function(t){return _sumRank?t:t+'('+cnt[t]+')';}).join(' · ')||'십성 분포';
     var elOrder=Object.keys(natal.ratios||{}).sort(function(a,b){return natal.ratios[b]-natal.ratios[a];});
     var elTop=EL_KO[elOrder[0]]||EL_KO[domE]||'중심 오행';
     var elLow=EL_KO[elOrder[elOrder.length-1]]||'비어 있는 오행';
@@ -11278,7 +11352,7 @@ function renderSummary(p,johu,natal){
         return depthParagraph('돈이 움직이는 방식',
           (tsMoneyPatternNeo[dominant]||'수입과 지출이 반복되는 패턴부터 봐야 해.')+' '+((monthReading&&monthReading.wealthImpact)||'계절의 압력이 재물 판단 속도에 영향을 줄 수도 있어.')+' 그러니까 큰 기회를 기다리기보다 수입원·고정비·비상 여유를 나눠서 기록해 봐. 그래야 네 재물 흐름을 더 정확하게 볼 수 있어.')+
           depthParagraph('현실적인 수호선',
-            (elMoneyAdviceNeo[domE]||'계약이랑 지출 기록은 꼼꼼히 확인해 봐.')+' 운세는 투자 수익이나 손실을 보장하지 않아. 중요한 금융 결정은 감당할 수 있는 범위와 검증된 정보 안에서 판단해 봐.')+
+            (elMoneyAdviceNeo[guideE]||'계약이랑 지출 기록은 꼼꼼히 확인해 봐.')+' 운세는 투자 수익이나 손실을 보장하지 않아. 중요한 금융 결정은 감당할 수 있는 범위와 검증된 정보 안에서 판단해 봐.')+
           depthParagraph('재성보다 중요한 감당할 힘',
             '재물은 십성에서 재성(財星) 자리로 읽지만, 실제로 쌓이는지를 정하는 건 재성의 개수가 아니라 그걸 감당할 힘이야. '+(strengthPending?'강약 판정을 보류했으니까 작은 규모로 확인하면서 넓혀 가는 쪽이 안전해.':strongTxt+' 판정('+powerTxt+')으로 보면 ')+(strengthPending?'':(pw&&pw.isStrong)?'기회를 잡는 추진력은 충분한 편이라, 관리와 마감 체계를 붙일 때 수익 폭이 커질 수 있어.':'큰 판을 혼자 감당하기보다 검증된 구조 안에서 반복 가능한 수입부터 쌓는 쪽이 안전해.'))+
           depthParagraph('판단이 급해지는 구간',
@@ -11290,7 +11364,7 @@ function renderSummary(p,johu,natal){
       }
       if(key==='guiin'){
         return depthParagraph('도움을 주고받는 방식',
-          '너한테 귀인으로 읽히는 사람은 이런 쪽이야. '+(guiinByDomNeo[domE]||'성장을 돕는 멘토 타입이야.')+' 이런 사람이 귀인인 건 네가 부족해서가 아니라, 혼자서는 반복하기 어려운 시야와 연결을 채워 주기 때문이야. 도움을 받으면서 네가 먼저 나눌 수 있는 경험과 자원도 정리해 두면, 관계가 한쪽으로만 기대는 흐름으로 가지 않아.')+
+          '너한테 귀인으로 읽히는 사람은 이런 쪽이야. '+(guiinByDomNeo[guideE]||'성장을 돕는 멘토 타입이야.')+' 이런 사람이 귀인인 건 네가 부족해서가 아니라, 혼자서는 반복하기 어려운 시야와 연결을 채워 주기 때문이야. 도움을 받으면서 네가 먼저 나눌 수 있는 경험과 자원도 정리해 두면, 관계가 한쪽으로만 기대는 흐름으로 가지 않아.')+
           depthParagraph('귀인 인연을 이어 가는 법',
             '좋은 조언을 들었다면 실행 결과를 짧게라도 공유하고, 상대의 시간과 경계를 존중해 봐. 한 번의 강렬한 만남보다 스터디·프로젝트·커뮤니티처럼 같은 방향의 접점이 반복되는 환경이 실제 귀인 관계를 만들 가능성이 높아.')+
           depthParagraph('얇은 층을 채워 주는 사람',
@@ -11499,7 +11573,7 @@ function renderSummary(p,johu,natal){
       return depthParagraph('돈이 움직이는 방식',
         (tsMoneyPattern[dominant]||'수입과 지출의 반복 패턴')+' '+((monthReading&&monthReading.wealthImpact)||'계절의 압력이 재물 판단의 속도에 영향을 줄 수 있습니다.')+' 따라서 큰 기회를 기다리기보다 수입원·고정비·비상 여유를 나누어 기록할 때 자신의 재물 흐름을 더 정확히 확인할 수 있습니다.')+
         depthParagraph('현실적인 수호선',
-          (elMoneyAdvice[domE]||'계약과 지출 기록을 꼼꼼히 확인하세요.')+' 운세는 투자 수익이나 손실을 보장하지 않으므로, 중요한 금융 결정은 감당 가능한 범위와 검증된 정보 안에서 판단하세요.')+
+          (elMoneyAdvice[guideE]||'계약과 지출 기록을 꼼꼼히 확인하세요.')+' 운세는 투자 수익이나 손실을 보장하지 않으므로, 중요한 금융 결정은 감당 가능한 범위와 검증된 정보 안에서 판단하세요.')+
         depthParagraph('재성보다 중요한 감당할 힘',
           '재물은 십성에서 재성(財星)의 자리로 읽지만, 실제 축적을 결정하는 것은 재성의 개수가 아니라 그것을 감당할 힘입니다. '+(strengthPending?'강약 판정을 보류했으므로 작은 규모로 확인하면서 넓혀 가는 편이 안전합니다.':strongTxt+' 판정('+powerTxt+')에서 보면 ')+(strengthPending?'':(pw&&pw.isStrong)?'기회를 잡는 추진력은 충분한 편이므로 관리와 마감의 체계를 붙일 때 수익의 폭이 커집니다.':'큰 판을 혼자 감당하기보다 검증된 구조 안에서 반복 가능한 수입을 먼저 쌓는 편이 안전합니다.'))+
         depthParagraph('판단이 급해지는 구간',
@@ -11511,7 +11585,7 @@ function renderSummary(p,johu,natal){
     }
     if(key==='guiin'){
       return depthParagraph('도움을 주고받는 방식',
-        (guiinByDom[domE]||'성장을 돕는 멘토')+'가 귀인으로 읽히는 이유는 당신이 부족해서가 아니라, 혼자 반복하기 어려운 시야와 연결을 보완해 주기 때문입니다. 도움을 받는 동시에 자신이 먼저 나눌 수 있는 경험과 자원을 정리하면 관계가 일방향 의존으로 흐르지 않습니다.')+
+        (guiinByDom[guideE]||'성장을 돕는 멘토')+'가 귀인으로 읽히는 이유는 당신이 부족해서가 아니라, 혼자 반복하기 어려운 시야와 연결을 보완해 주기 때문입니다. 도움을 받는 동시에 자신이 먼저 나눌 수 있는 경험과 자원을 정리하면 관계가 일방향 의존으로 흐르지 않습니다.')+
         depthParagraph('귀인 인연을 유지하는 법',
           '좋은 조언을 들었다면 실행 결과를 짧게 공유하고, 상대의 시간과 경계를 존중하세요. 한 번의 강한 만남보다 스터디·프로젝트·커뮤니티처럼 같은 방향의 접점을 반복하는 환경이 실제 귀인 관계를 만들 가능성이 높습니다.')+
         depthParagraph('얇은 층을 채워주는 사람',
@@ -12078,18 +12152,18 @@ function renderSummary(p,johu,natal){
   var _ssJLbl = ['년지','월지','일지','시지'];
   // 도화살: 子午卯酉
   var _ssTao = ['子','午','卯','酉'];
-  var _ssTaoPos = _ssJArr.reduce(function(a,b,i){if(b&&_ssTao.indexOf(b)>=0)a.push(_ssJLbl[i]);return a;},[]);
+  var _ssTaoPos = _fixedSummary ? _summaryTwelveSinsalPos(p,'tao',_ssJLbl) : _ssJArr.reduce(function(a,b,i){if(b&&_ssTao.indexOf(b)>=0)a.push(_ssJLbl[i]);return a;},[]);
   if (_ssTaoPos.length > 0) _sinsalItems.push({ icon:'🌸', name:'도화살(桃花殺)', pos:_ssTaoPos.join(', '), desc:_isNeoSaju?('대인 매력과 주목도를 높여 주는 별이야. '+(_ssTaoPos.indexOf('일지')>=0?'<b>일지 도화</b>는 네 표현력이 강하게 드러나고, ':'')+(_ssTaoPos.indexOf('월지')>=0?'<b>월지 도화</b>는 사회 활동에서 존재감이 커지고, ':'')+(_ssTaoPos.indexOf('년지')>=0?'<b>년지 도화</b>는 바깥에서 알려지는 폭이 넓어지기 쉬워. ':'')+'주목받을수록 관계와 평판을 지키는 기준도 같이 세워 둬.'):('대인 매력과 주목도를 높이는 별입니다. '+(_ssTaoPos.indexOf('일지')>=0?'<b>일지 도화</b>는 개인 표현력이 강하게 드러나고, ':'')+(_ssTaoPos.indexOf('월지')>=0?'<b>월지 도화</b>는 사회 활동에서 존재감이 커지며, ':'')+(_ssTaoPos.indexOf('년지')>=0?'<b>년지 도화</b>는 대외 인지도 확장으로 나타나기 쉽습니다. ':'')+'주목도가 높아질수록 관계·평판 관리 기준을 함께 세우는 것이 중요합니다.') });
   // 홍염살
   var _ssHong = ['甲午','丙寅','丁未','戊辰','庚戌','辛酉','壬子'];
   if (_ssHong.indexOf(_ssDay) >= 0) _sinsalItems.push({ icon:'💋', name:'홍염살(紅艶殺)', pos:'일주 '+_ssDay, desc:_isNeoSaju?('감정 표현의 강도와 카리스마를 높여 주는 별이야. <b>'+_ssDay+' 일주 홍염살</b>은 사람들 사이에서 눈에 띄는 존재감으로 나타나. 표현이 과열되면 오해가 커질 수도 있으니까 말의 세기와 타이밍을 조절해 봐.'):('감정 표현의 강도와 카리스마를 높이는 별입니다. <b>'+_ssDay+' 일주 홍염살</b>은 대인관계에서 집중도 높은 존재감으로 나타나며, 표현이 과열되면 오해가 커질 수 있으니 말의 강도와 타이밍 조절이 중요합니다.') });
   // 역마살
   var _ssYem = ['寅','申','巳','亥'];
-  var _ssYemPos = _ssJArr.reduce(function(a,b,i){if(b&&_ssYem.indexOf(b)>=0)a.push(_ssJLbl[i]);return a;},[]);
+  var _ssYemPos = _fixedSummary ? _summaryTwelveSinsalPos(p,'yem',_ssJLbl) : _ssJArr.reduce(function(a,b,i){if(b&&_ssYem.indexOf(b)>=0)a.push(_ssJLbl[i]);return a;},[]);
   if (_ssYemPos.length > 0) _sinsalItems.push({ icon:'🌪️', name:'역마살(驛馬殺)', pos:_ssYemPos.join(', '), desc:_isNeoSaju?('이동·변화·확장의 별이야. <b>'+_ssYemPos.join(', ')+'에 역마</b>: 움직이고 변화할 때 운이 열리는 편이거든. 연애에서는 자유와 변화를 중요하게 여기고, 이동이 잦은 일이나 해외 활동에서 강점이 살아날 수 있어.'):('이동·변화·확장의 별. <b>'+_ssYemPos.join(', ')+'에 역마</b>: 움직이고 변화할 때 운이 열립니다. 연애에서는 자유와 변화를 중시하며, 이동이 잦은 직업이나 해외 활동에서 강점을 발휘합니다.') });
   // 화개살
   var _ssHwa = ['辰','戌','丑','未'];
-  var _ssHwaPos = _ssJArr.reduce(function(a,b,i){if(b&&_ssHwa.indexOf(b)>=0)a.push(_ssJLbl[i]);return a;},[]);
+  var _ssHwaPos = _fixedSummary ? _summaryTwelveSinsalPos(p,'hwa',_ssJLbl) : _ssJArr.reduce(function(a,b,i){if(b&&_ssHwa.indexOf(b)>=0)a.push(_ssJLbl[i]);return a;},[]);
   if (_ssHwaPos.length > 0) _sinsalItems.push({ icon:'🔮', name:'화개살(華蓋殺)', pos:_ssHwaPos.join(', '), desc:_isNeoSaju?('예술·영성·고독의 별이야. <b>'+_ssHwaPos.join(', ')+'에 화개</b>: 예술적 감각과 깊은 내면 세계를 갖고 있어. 종교·철학·예술 쪽에 끌리기 쉽고, 깊이 있는 대화를 중요하게 여기지.'):('예술·영성·고독의 별. <b>'+_ssHwaPos.join(', ')+'에 화개</b>: 예술적 재능과 깊은 내면 세계를 가집니다. 종교·철학·예술 분야에 끌리며, 영적 교감과 깊이 있는 대화를 중시합니다.') });
   // 괴강살
   var _ssGoe = ['庚辰','庚戌','壬辰','壬戌','戊戌'];
@@ -12174,7 +12248,7 @@ function renderSummary(p,johu,natal){
     (_isNeoSaju?tsMoneyPatternNeo:tsMoneyPattern)[dominant]+'</div>'+
     '<br>'+subHead('오행 기반 재물 개운법','#f57c00')+
     '<div style="font-size:.84rem;line-height:1.78;margin-top:4px">'+
-    ((_isNeoSaju?elMoneyAdviceNeo:elMoneyAdvice)[domE]||(_isNeoSaju?'재물이 들어오는 방향·색상, 가볍게라도 활용해 봐':'재물이 들어오는 방향과 색상을 활용하세요'))+'</div>'+
+    ((_isNeoSaju?elMoneyAdviceNeo:elMoneyAdvice)[guideE]||(_isNeoSaju?'재물이 들어오는 방향·색상, 가볍게라도 활용해 봐':'재물이 들어오는 방향과 색상을 활용하세요'))+'</div>'+
     '<br>'+subHead('투자 원칙','#ef6c00')+
     li(dominant==='식신'||dominant==='정재'?
        ['안정형 — 적금·부동산·배당주 우선','월 소득의 20% 이상 자동이체 저축','급등주·고위험 단기투자 지양']:
@@ -12194,7 +12268,7 @@ function renderSummary(p,johu,natal){
   html+=box('guiin','🤝 ⑪ 귀인(貴人) & 인간관계 지도',
     subHead('귀인의 유형','#1565C0')+
     '<div style="font-size:.84rem;line-height:1.78;margin-top:4px">'+
-    ((_isNeoSaju?guiinByDomNeo:guiinByDom)[domE]||(_isNeoSaju?'네 성장을 돕는 멘토·공동체, 그런 사람들이야':'당신의 성장을 돕는 멘토와 공동체'))+'</div>'+
+    ((_isNeoSaju?guiinByDomNeo:guiinByDom)[guideE]||(_isNeoSaju?'네 성장을 돕는 멘토·공동체, 그런 사람들이야':'당신의 성장을 돕는 멘토와 공동체'))+'</div>'+
     '<br>'+subHead('인간관계 패턴','#1976D2')+
     '<div style="font-size:.84rem;line-height:1.78;margin-top:4px">'+
     (_isNeoSaju?tsRelPatternNeo:tsRelPattern)[dominant]+'</div>'+
@@ -12209,8 +12283,8 @@ function renderSummary(p,johu,natal){
     '<br>'+subHead('귀인을 만나고 지키는 법','#1565C0')+
     '<div style="font-size:.84rem;line-height:1.85">'+
     (_isNeoSaju
-      ?'귀인은 거창한 데서 오지 않아. 네가 진심을 다하는 영역에서 꾸준히 가치를 쌓으면 자연스럽게 나타나. 먼저 네가 누군가의 귀인이 되어야 귀인도 끌어당길 수 있어. <b>'+dominant+'</b> 에너지를 가진 너의 귀인 유형인 <b>'+((guiinNounByDomNeo[domE])||'성장을 돕는 멘토')+'</b>와의 만남, 의도적으로 늘려 봐. 커뮤니티·스터디·업계 행사에 꾸준히 나가면서 네 가치를 먼저 나누는 태도, 그게 제일 좋은 방법이야. 한번 만난 귀인은 정기적으로 안부를 전하면서 이어 가 봐. 안 그러면 그냥 스쳐 지나갈 수도 있거든.'
-      :'귀인은 거창한 곳에서 오지 않습니다. 당신이 진심을 다하는 영역에서, 꾸준히 가치를 쌓을 때 자연스럽게 나타납니다. 먼저 당신 자신이 타인의 귀인이 되어야 귀인을 끌어당길 수 있습니다. <b>'+dominant+'</b> 에너지를 가진 당신의 귀인 유형인 <b>'+(guiinByDom[domE]||'성장을 돕는 멘토')+'</b>와의 만남을 의도적으로 늘리세요. 커뮤니티, 스터디 모임, 업계 행사 등에 꾸준히 참여하면서 자신의 가치를 먼저 나누는 태도가 귀인 인연을 만드는 가장 확실한 방법입니다. 한번 만난 귀인과의 관계는 정기적인 연락과 관심으로 유지해야 합니다.')+'</div>',
+      ?'귀인은 거창한 데서 오지 않아. 네가 진심을 다하는 영역에서 꾸준히 가치를 쌓으면 자연스럽게 나타나. 먼저 네가 누군가의 귀인이 되어야 귀인도 끌어당길 수 있어. <b>'+dominant+'</b> 에너지를 가진 너의 귀인 유형인 <b>'+((guiinNounByDomNeo[guideE])||'성장을 돕는 멘토')+'</b>와의 만남, 의도적으로 늘려 봐. 커뮤니티·스터디·업계 행사에 꾸준히 나가면서 네 가치를 먼저 나누는 태도, 그게 제일 좋은 방법이야. 한번 만난 귀인은 정기적으로 안부를 전하면서 이어 가 봐. 안 그러면 그냥 스쳐 지나갈 수도 있거든.'
+      :'귀인은 거창한 곳에서 오지 않습니다. 당신이 진심을 다하는 영역에서, 꾸준히 가치를 쌓을 때 자연스럽게 나타납니다. 먼저 당신 자신이 타인의 귀인이 되어야 귀인을 끌어당길 수 있습니다. <b>'+dominant+'</b> 에너지를 가진 당신의 귀인 유형인 <b>'+(guiinByDom[guideE]||'성장을 돕는 멘토')+'</b>와의 만남을 의도적으로 늘리세요. 커뮤니티, 스터디 모임, 업계 행사 등에 꾸준히 참여하면서 자신의 가치를 먼저 나누는 태도가 귀인 인연을 만드는 가장 확실한 방법입니다. 한번 만난 귀인과의 관계는 정기적인 연락과 관심으로 유지해야 합니다.')+'</div>',
     '#1565C0','rgba(227,242,253,.7)');
 
   /* ───────────────────────────────
@@ -12225,14 +12299,14 @@ function renderSummary(p,johu,natal){
     '</div>'+
     '<br>'+subHead('생활에서 하나씩 해볼 일곱 가지','#2e7d32')+
     li(_isNeoSaju
-      ?['매일 아침 '+domE+'과 반대 색상의 소품('+tips.ctips.color+') 하나 챙겨 봐',
+      ?['매일 아침 '+(_fixedSummary?EL_K[domE]+_summaryJo(EL_K[domE],'과','와'):domE+'과')+' 반대 색상의 소품('+tips.ctips.color+') 하나 챙겨 봐',
         '정리정돈은 정기적으로 — 물건이 정체되면 운도 같이 정체되기 쉽거든',
         '이름(도장·서명)을 쓰는 계약서랑 중요한 서류는 꼼꼼히 확인해 봐',
         '귀인이 있는 방향('+tips.ctips.place+'), 그 공간을 자주 써 봐',
         '식단에 '+tips.ctips.food+' 더해 봐',
         '주 2회 이상 '+tips.ctips.action+' 활동 해 봐',
         '새로운 배움(책·강의·멘토)에는 꾸준히 투자해 둬']
-      :['매일 아침 '+domE+'과 반대 색상의 소품('+tips.ctips.color+') 하나 착용',
+      :['매일 아침 '+(_fixedSummary?EL_K[domE]+_summaryJo(EL_K[domE],'과','와'):domE+'과')+' 반대 색상의 소품('+tips.ctips.color+') 하나 착용',
        '정기적인 정리정돈 — 물건이 정체되면 운도 정체됩니다',
        '이름(도장·서명)을 쓰는 계약서와 중요 서류 꼼꼼히 확인',
        '귀인이 있는 방향('+tips.ctips.place+') 공간 활성화',
@@ -12250,11 +12324,11 @@ function renderSummary(p,johu,natal){
       ?['강점인 <b>'+dominant+'</b> 에너지, 일이랑 관계에 마음껏 써 봐',
         '약점인 <b>'+EL_K[domE]+'</b> 과잉, 의식해서 다스려 봐',
         '보완 후보 에너지 '+((pw&&pw.yongshin)||[]).map(function(e){return EL_KO[e];}).join('·')+' 꾸준히 생활에 들여 봐',
-        '귀인('+(guiinNounByDomNeo[domE]||'성장을 돕는 멘토')+')과의 인연, 일부러라도 만들어 가 봐']
+        '귀인('+(guiinNounByDomNeo[guideE]||'성장을 돕는 멘토')+')과의 인연, 일부러라도 만들어 가 봐']
       :['강점인 <b>'+dominant+'</b> 에너지를 일과 관계에 최대한 활용하세요',
         '약점인 <b>'+EL_K[domE]+'</b> 과잉을 의식적으로 다스리세요',
         '보완 후보 에너지 '+((pw&&pw.yongshin)||[]).map(function(e){return EL_KO[e];}).join('·')+'를 생활에 꾸준히 흡수하세요',
-        '귀인('+guiinByDom[domE]+')과의 인연을 의도적으로 만들어가세요'])+
+        '귀인('+guiinByDom[guideE]+')과의 인연을 의도적으로 만들어가세요'])+
     subHead((_isNeoSaju?'10년 관점으로 본 커리어 흐름':'10년 관점 커리어 전략'),'#6a1b9a')+
     '<div style="font-size:.84rem;line-height:1.78;margin-top:4px">'+
     (_isNeoSaju?lifeStrategyByTsNeo:lifeStrategyByTs)[dominant]+'</div>'+
@@ -12430,6 +12504,9 @@ function renderSummary(p,johu,natal){
   } catch (_eLastReading) {}
 
   html+='</div>';
+  if(_fixedSummary)html=_summaryFixParticles(html,Object.keys(_SUM_GOD_FAMILY).concat(
+    [ganChar[dg],ganTalent[dg],ganWeakPoint[dg],ganKeyword[dg],ganRel[dg]],
+    Object.keys(EL_KO).map(function(e){return EL_KO[e];}),['오행','강약',health&&health.food,tips&&tips.ctips&&tips.ctips.food,tips&&tips.dtips&&tips.dtips.food]));
   document.getElementById('summaryArea').innerHTML=html;
 }
 /* ─── generateDetailedAdvice: 사주 맞춤 상세 현실 조언 ─── */

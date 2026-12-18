@@ -17,7 +17,7 @@ export const PEOPLE = Object.freeze([
 ]);
 const STEMS = [...'甲乙丙丁戊己庚辛壬癸']; const BRANCHES = [...'子丑寅卯辰巳午未申酉戌亥'];
 
-const SAJU = ['rpt_quantumCard', 'rpt_energyCoordCard', 'rpt_villainCard', 'rpt_healthReportCard', 'rpt_specialCharmCard', 'rpt_skillTreeCard', 'rpt_secretHouseEntryCard',
+const SAJU = ['section_summary', 'rpt_quantumCard', 'rpt_energyCoordCard', 'rpt_villainCard', 'rpt_healthReportCard', 'rpt_specialCharmCard', 'rpt_skillTreeCard', 'rpt_secretHouseEntryCard',
   'ziwei_decade_luck', 'ziwei_twelve_palaces', 'ziwei_love_deep', 'ziwei_symbolic_layer', 'sukuyo-extreme-t-relationship', 'sukuyo-relationship-encyclopedia', 'sukuyo-nature-deep-dive', 'animal-destiny-unlock'];
 
 function saju(featureKey, person) {
