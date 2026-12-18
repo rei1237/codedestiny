@@ -115,12 +115,14 @@ test("허브·랜딩이 내보내는 모든 action 은 디스패처가 잡는다
   );
 });
 
-test("첫 터치 전에도 전생 관상과 MBTI 동물 궁합 딥링크가 필요한 스크립트를 순서대로 불러온다", async () => {
+test("첫 터치 전에도 관상·전생 관상과 MBTI 동물 궁합 딥링크가 필요한 스크립트를 순서대로 불러온다", async () => {
   const requests = [];
   const loaders = vm.runInNewContext(
     objectBody(runtime, "var __cdLazyActionLoaders = {", RUNTIME_REL) + "\n}; __cdLazyActionLoaders",
     { __cdLoadScriptOnce: async (src) => { requests.push(src.split("?")[0]); } },
   );
+  await loaders.openPhysiognomyApp();
+  assert.deepEqual(requests.splice(0), ["/AnalysisEngine.js", "/PhysiognomyUI.js"]);
   await loaders.openPastLifeFaceApp();
   assert.deepEqual(requests.splice(0), ["/AnalysisEngine.js", "/PastLifeFaceUI.js"]);
   await loaders.openMbtiModal();

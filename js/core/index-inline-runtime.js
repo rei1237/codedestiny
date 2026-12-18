@@ -1913,6 +1913,11 @@ var __cdLazyActionLoaders = {
   openDreamModal: function() { return __cdLoadScriptOnce('/js/dream-ledger.js?v=build-cf48ab7e8047'); },
   openPsychoDreamModal: function() { return __cdLoadScriptOnce('/js/psycho-dream-analyzer-freuds-study.js?v=build-68bad4f37112'); },
   openOlympusOracleModal: function() { return __cdLoadScriptOnce('/js/olympus-oracle.js'); },
+  openPhysiognomyApp: function() {
+    return __cdLoadScriptOnce('/AnalysisEngine.js?v=hfd2d3c16c1ec').then(function() {
+      return __cdLoadScriptOnce('/PhysiognomyUI.js?v=h9a2197e4816f');
+    });
+  },
   openPastLifeFaceApp: function() {
     return __cdLoadScriptOnce('/AnalysisEngine.js?v=hfd2d3c16c1ec').then(function() {
       return __cdLoadScriptOnce('/PastLifeFaceUI.js?v=hbd04f6ee6ec5');
