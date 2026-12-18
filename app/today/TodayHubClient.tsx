@@ -25,6 +25,10 @@ import Link from "next/link";
 import Image from "next/image";
 import styles from "./today-hub.module.css";
 import FortuneScroll from "@/components/fortune/scroll/FortuneScroll";
+import DailyStory from "@/components/fortune/scroll/DailyStory";
+import DailyConsultations from "@/components/fortune/scroll/DailyConsultations";
+import { dailyMaster } from "@/lib/fortune/today-master.mjs";
+import { masters, sceneArt } from "@/lib/fortune/today-scenes";
 import ScrollActions from "@/components/fortune/scroll/ScrollActions";
 import { moodForScore } from "@/app/fortune/[period]/YeoniPortrait";
 import { luckyForCard } from "@/lib/fortune/scroll-lucky.mjs";
@@ -193,10 +197,10 @@ const TODAY_HUB_COPY: Partial<Record<LoadingLocale, TodayHubCopy>> = {
   ko: {
     tabLabel: { saju: "사주", sukuyo: "숙요점", vedic: "베다점", number: "수비학" },
     tabBlurb: {
-      saju: "오늘 일진의 천간·지지가 내 일간에 만드는 결",
-      sukuyo: "달이 머무는 27수가 내 본명수에게 갖는 자리",
-      vedic: "실제 달의 시데리얼 위치로 보는 오늘의 판창가",
-      number: "생월·생일과 오늘 날짜를 더한 내 개인일수(Personal Day)",
+      saju: "오늘은 어디에 힘을 쓰면 좋을까요?",
+      sukuyo: "다가갈 때일까요, 잠시 기다릴 때일까요?",
+      vedic: "오늘 달의 위치는 어떤 하루를 가리킬까요?",
+      number: "오늘의 숫자에 담긴 주제는 무엇일까요?",
     },
     navAriaLabel: "오늘의 운세 내비게이션",
     backButtonLabel: "뒤로",
@@ -996,6 +1000,14 @@ function CardPanel({
           </ul>
         )}
       </div>
+      ) : !tomorrow ? (
+        <DailyStory
+          id={`today-scroll-${card.system}`} system={card.system} label={tabLabel} date={dateKey}
+          title={card.headline} anchor={card.anchor} summary={card.body} footnote={card.detail}
+          highlights={card.highlights} lucky={lucky ?? undefined} practice={lucky?.practice}
+          master={dailyMaster(card)} badge={card.tierLabel && card.score != null ? <VerdictBadge card={card} copy={copy} paper /> : null}
+          href={`/today/?tab=${card.system}`}
+        />
       ) : (
       <>
         <FortuneScroll
@@ -1039,7 +1051,7 @@ function CardPanel({
       )}
       <details
         ref={detailsRef}
-        className="rounded-2xl border border-white/15 bg-white/[0.025] p-4"
+        className={locale === "ko" && !tomorrow ? styles.detail : "rounded-2xl border border-white/15 bg-white/[0.025] p-4"}
         onToggle={(event) => {
           if (event.currentTarget.open && !hasSections) onDetailsOpen?.(card.system);
         }}
@@ -1315,9 +1327,30 @@ export default function TodayHubClient({ children, dailyTarotCards, weeklyConten
   const panelCard = panelCardIsGuest && guestCard ? guestCard : data?.systems[active];
   const activeTabKey = TAB_KEYS.find((tab) => tab.key === active) || TAB_KEYS[0];
   const activeTab = { ...activeTabKey, label: copy.tabLabel[activeTabKey.key], blurb: copy.tabBlurb[activeTabKey.key] };
+  const illustrated = locale === "ko" && period === "today";
+  const tarotJump = useRef(false);
+  const tarotLinkRead = useRef(false);
+  useEffect(() => {
+    if (!illustrated || !dailyTarotCards || !accessGranted) return;
+    if (!tarotJump.current && (tarotLinkRead.current || window.location.hash !== "#daily-tarot")) return;
+    const jump = () => {
+      const target = document.getElementById("daily-tarot");
+      if (!target) return false;
+      tarotJump.current = false;
+      tarotLinkRead.current = true;
+      target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "start" });
+      return true;
+    };
+    if (jump()) return;
+    const observer = new MutationObserver(() => { if (jump()) observer.disconnect(); });
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [illustrated, dailyTarotCards, accessGranted]);
 
   return (
-    <main className={`relative min-h-[100dvh] pb-28 text-slate-100 ${locale === "ko" ? styles.page : "bg-[#070A11]"}`}>
+    <main data-edition={illustrated ? active : undefined} className={`relative min-h-[100dvh] pb-28 text-slate-100 ${locale === "ko" ? styles.page : "bg-[#070A11]"}`}>
       <div hidden={locale === "ko"} aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <div className="absolute left-1/2 top-0 h-[600px] w-[1100px] -translate-x-1/2 bg-gradient-to-b from-purple-900/25 via-indigo-900/15 to-transparent opacity-80 blur-3xl" />
         <div className="absolute right-0 top-[500px] h-[600px] w-[600px] rounded-full bg-amber-500/10 blur-3xl" />
@@ -1332,10 +1365,11 @@ export default function TodayHubClient({ children, dailyTarotCards, weeklyConten
         </div>
 
         <header className={locale === "ko" ? styles.hero : "mt-8 text-center sm:mt-12"}>
-          {locale === "ko" && <Image src="/images/fortune-chat/persona/yeoni-greet.webp" alt="반갑게 인사하는 꽃돼지 연이" width={88} height={124} className="mx-auto object-contain" priority />}
+          {illustrated ? <Image src={sceneArt("welcome")} alt="달빛 아래 천문 관측 기구와 매화" width={768} height={512} priority /> :
+            locale === "ko" && <Image src="/images/fortune-chat/persona/yeoni-greet.webp" alt="반갑게 인사하는 꽃돼지 연이" width={88} height={124} className="mx-auto object-contain" priority />}
           <h1 className={locale === "ko" ? styles.title : "mt-5 text-3xl font-black tracking-tight text-white drop-shadow-md sm:text-5xl"}>{locale === "ko" ? tomorrowCopy.title[period] : copy.heroTitle}</h1>
           <p className="mx-auto mt-4 max-w-2xl break-keep text-sm leading-7 text-slate-300 sm:text-base sm:leading-8">
-            {locale === "ko" ? "궁금한 날과 운세를 골라요. 연이와 함께 핵심부터 가볍게 읽어보세요." : copy.heroLead}
+            {illustrated ? "오늘을 읽어 줄 마스터를 골라 보세요." : locale === "ko" ? "궁금한 날과 운세를 골라요. 연이와 함께 핵심부터 가볍게 읽어보세요." : copy.heroLead}
           </p>
 
         </header>
@@ -1361,19 +1395,19 @@ export default function TodayHubClient({ children, dailyTarotCards, weeklyConten
                 aria-selected={selected}
                 aria-controls={`today-panel-${tab.key}`}
                 tabIndex={selected ? 0 : -1}
-                onClick={() => { setActive(tab.key); if (!accessGranted && isFreeFortuneFeatureKey(TODAY_FEATURE_KEY)) void unlockToday(); }}
+                onClick={() => { tarotJump.current = false; setActive(tab.key); if (!accessGranted && isFreeFortuneFeatureKey(TODAY_FEATURE_KEY)) void unlockToday(); }}
                 onKeyDown={moveTab}
                 className={locale === "ko" ? styles.tab : `inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-2 text-sm font-bold transition-colors ${
                   selected ? "border-amber-300 bg-white/[0.08] text-amber-100 shadow-[0_6px_16px_rgba(0,0,0,0.35)]" : "border-transparent text-slate-300 hover:border-white/20"
                 }`}
               >
-                {locale === "ko" ? <Image src={SYSTEM_ART[tab.key].src} alt="" width={160} height={107} sizes="(max-width:600px) 22vw, 170px"/> : <span aria-hidden="true">{tab.emoji}</span>}
-                <span>{copy.tabLabel[tab.key]}</span>
+                {locale === "ko" ? <Image src={illustrated ? sceneArt(tab.key) : SYSTEM_ART[tab.key].src} alt="" width={160} height={107} sizes="(max-width:600px) 44vw, 170px"/> : <span aria-hidden="true">{tab.emoji}</span>}
+                <span>{copy.tabLabel[tab.key]}{illustrated && <small aria-hidden="true">{masters[tab.key]}</small>}</span>
               </button>
             );
           })}
         </div>
-        <p className="mt-2.5 break-keep text-center text-xs leading-6 text-slate-400">{activeTab.blurb}</p>
+        {(!illustrated || accessGranted) && <p className={illustrated ? styles.question : "mt-2.5 break-keep text-center text-xs leading-6 text-slate-400"}>{activeTab.blurb}</p>}
 
         {accessGranted && <>
         <details className={styles.profilePicker}><summary>운세를 볼 프로필 선택</summary><SavedBirthProfilePicker onSelect={choose} /></details>
@@ -1433,7 +1467,7 @@ export default function TodayHubClient({ children, dailyTarotCards, weeklyConten
           ) : data ? (
             <CardPanel
               tomorrow={period === "tomorrow"}
-              dateKey={now ? kstDateKey(now, period === "tomorrow" ? 1 : 0) : ""}
+              dateKey={data.date || (now ? kstDateKey(now, period === "tomorrow" ? 1 : 0) : "")}
               dateLabel={now ? formatKstDate(new Date(now.getTime() + (period === "tomorrow" ? 86400000 : 0))) : ""}
               card={panelCard}
               tabLabel={activeTab.label}
@@ -1447,6 +1481,8 @@ export default function TodayHubClient({ children, dailyTarotCards, weeklyConten
           )}
         </div>
 
+        {illustrated && data && !failed && panelCard && <DailyConsultations system={active}
+          signals={[panelCard.headline, panelCard.body, ...panelCard.highlights, dailyMaster(panelCard)?.insight ?? ""]} />}
         {data&&!failed&&locale==="ko"&&<FreeQuestionNext category={active} source="today_result"/>}
 
         {/* 프로필 유도 — 날짜 기반 값은 이미 위에 나와 있고, 여기서 개인 판정을 권한다. */}
@@ -1482,15 +1518,25 @@ export default function TodayHubClient({ children, dailyTarotCards, weeklyConten
         </section>}
         {/* 결제 안내는 가치 다음에 온다(DESIGN.md §5 Button Tiers) — 무료 설명을 먼저 보여 준다. */}
         {accessError && <p role="alert">{accessError}</p>}
-        {!accessGranted && <section className="mt-8 rounded-3xl border border-rose-200/30 bg-rose-200/10 p-6 text-center">
+        {!accessGranted && <section className={illustrated ? styles.invitation : "mt-8 rounded-3xl border border-rose-200/30 bg-rose-200/10 p-6 text-center"}>
+          {illustrated ? <h2 className={styles.question}>{activeTab.blurb}</h2> : <>
           <div className="text-amber-200"><MoonOrnament /></div>
           <h2 className="break-keep text-xl font-black text-rose-50">{period==='tomorrow'?'내일':period==='weekly'?'이번 주':'오늘'}, 어떤 흐름이 궁금하세요?</h2>
           <p className="mt-3 break-keep text-sm leading-7 text-slate-200">사주·숙요점·베다점·수비학으로 {period==='tomorrow'?'내일':period==='weekly'?'이번 주':'오늘'}의 흐름을 살펴보세요.</p>
-          <button type="button" onClick={() => void unlockToday()} data-cd-reading-action="primary" disabled={isPaying} className="mt-5 min-h-12 rounded-full bg-rose-200 px-6 font-black text-rose-950 hover:bg-rose-100 disabled:opacity-60">
+          </>}
+          <button type="button" onClick={() => { tarotJump.current = false; void unlockToday(); }} data-cd-reading-action="primary" disabled={isPaying} className="mt-5 min-h-12 rounded-full bg-rose-200 px-6 font-black text-rose-950 hover:bg-rose-100 disabled:opacity-60">
             {isPaying ? (free ? freeCopy.checking : "이용권 확인 중") : free ? freeCopy.start : [copy.heroTitle, label].filter(Boolean).join(" · ")}
           </button>
         </section>}
 
+        {illustrated && <nav className={styles.shortcuts} aria-label="다른 오늘의 운세">
+          {dailyTarotCards && <button type="button" disabled={isPaying} onClick={() => {
+            const tarot = document.getElementById("daily-tarot");
+            if (tarot) { tarot.tabIndex = -1; tarot.focus({preventScroll:true}); tarot.scrollIntoView(); }
+            else { tarotJump.current = true; if (!accessGranted) void unlockToday(); }
+          }}><Image src={sceneArt("tarot")} width={72} height={48} alt=""/>오늘의 타로</button>}
+          <Link href="/fortune/today/"><Image src={sceneArt("zodiac")} width={72} height={48} alt=""/>별자리·띠별 운세</Link>
+        </nav>}
         <details className={styles.readingGuide}><summary>운세를 읽는 방법과 자주 묻는 질문</summary>{children}</details>
         <h2 className="mt-16 break-keep text-lg font-extrabold text-white">{copy.deeperHeading}</h2>
         <p className="mt-1 break-keep text-sm leading-7 text-slate-400">

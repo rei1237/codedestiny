@@ -37,6 +37,61 @@
   line-height: 1.5;
   word-break: keep-all;
 }
+
+/* 오늘만 쓰는 판본. 내일·주간과 프로필 선택기의 내부 테마는 유지한다. */
+.page[data-edition] {
+  --day-bg:#201423;--day-card:#352339;--day-line:#906d87;
+  --day-muted:#eddae7;--day-accent:#ffdda9;
+  --fscroll-gold:#d2b795;--fscroll-bubble:#fff9ed;
+  --fscroll-accent:#663447;--fscroll-muted:#614a4d;
+  background:linear-gradient(180deg,#321f37 0,var(--day-bg) 740px);
+}
+.page[data-edition=saju]{--day-accent:#bde3d9}
+.page[data-edition=sukuyo]{--day-accent:#ffc6ca}
+.page[data-edition=number]{--day-accent:#e6d0ff}
+.page[data-edition] .hero{
+  margin:12px 0 14px;display:flex;flex-direction:column;align-items:flex-start;
+  justify-content:center;min-height:clamp(98px,24vw,160px);padding:10px 0;
+  isolation:isolate;border:0;
+}
+.page[data-edition] .hero>img{
+  position:absolute;z-index:-1;inset:0 0 0 auto;height:100%;width:55%;object-fit:cover;
+  mask-image:linear-gradient(90deg,transparent,#000 46%);border-radius:0 20px 20px 0;
+}
+.page[data-edition] .hero>p{max-width:53%;word-break:keep-all;font-size:.9375rem;line-height:1.5}
+.page[data-edition] .periods{padding:3px;margin-bottom:12px}
+.page[data-edition] .periods button{min-height:44px;padding:6px}
+.page[data-edition] .tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+.page[data-edition] .tab{display:flex;flex-direction:column;gap:0;overflow:hidden;position:relative;
+  border-radius:16px;padding:0;background:var(--day-card);color:var(--day-ink);border:1px solid var(--day-line)}
+.page[data-edition] .tab img{width:100%;height:auto;aspect-ratio:1.85;object-position:50% 42%;border-radius:0}
+.page[data-edition] .tab span{display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;font-size:1.0625rem}
+.page[data-edition] .tab small{font:500 .875rem var(--font-body)}
+.page[data-edition] .tab[aria-selected=true]{background:var(--day-accent);border-color:var(--day-accent);color:var(--day-bg);box-shadow:0 0 0 1px var(--day-accent)}
+.page[data-edition] .tab[aria-selected=true]::after{content:"";position:absolute;top:9px;right:9px;width:20px;height:20px;border-radius:50%;background:var(--day-accent)}
+.page[data-edition] .tab[aria-selected=true]::before{content:"";position:absolute;z-index:1;top:13px;right:16px;width:6px;height:10px;border:solid var(--day-bg);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.page[data-edition] .tab:hover{border-color:var(--day-accent)}
+.page[data-edition] .invitation{margin-top:16px;text-align:center}
+.page[data-edition] .invitation button{margin-top:12px;min-width:min(280px,100%);background:#ffdae2;color:#40172c}
+.question{margin:16px 0 0;text-align:center;font-weight:600;font-size:1.0625rem;line-height:1.65;color:var(--day-ink);word-break:keep-all;text-wrap:balance}
+.shortcuts{display:flex;gap:10px;margin:22px 0 0;flex-wrap:wrap}
+.shortcuts :is(button,a){flex:1 0 140px;display:flex;align-items:center;justify-content:center;gap:7px;
+  min-height:56px;color:var(--day-ink);font-size:.9375rem;font-weight:700;word-break:keep-all;
+  border-block:1px solid var(--day-line);text-align:left}
+.shortcuts img{width:44px;height:38px;object-fit:cover;border-radius:8px}
+.shortcuts :is(button,a):hover{color:var(--day-accent)}
+.detail{margin:16px auto;max-width:640px;border:1px solid var(--day-line);border-radius:18px;background:var(--day-card);padding:0 16px 4px}
+.detail[open]{padding-bottom:18px}
+.detail summary{padding:14px 0;font-size:1.0625rem;line-height:1.6}
+.detail>div>section{padding:0;margin:0;border:0;background:none}
+.detail>div>section+section{margin-top:24px;padding-top:22px;border-top:1px solid var(--day-line)}
+.detail>div>section>h3{font-size:1.1875rem;color:var(--day-accent)}
+.detail dd,.detail li{font-size:1.0625rem;line-height:1.8}
+.detail dt,.detail dd span+span{font-size:.9375rem;color:var(--day-muted);line-height:1.7}
+@media(min-width:620px){.page[data-edition] .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.page[data-edition] .tab img{aspect-ratio:1.25}.page[data-edition] .tab span{min-height:46px}}
+@media(max-width:375px){.shortcuts :is(button,a){font-size:.875rem}.shortcuts img{width:32px;height:32px}}
+
 .scrollInvite {
   display: block;
   margin-bottom: 8px;

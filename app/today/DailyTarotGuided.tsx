@@ -5,7 +5,6 @@
 // 🔴 원본(DailyTarot.tsx)과 같은 것: 저장 키 cd:yeoni:daily-three:v1 와 형식, 덱·뽑기·펼치기 라이브러리(daily-three.mjs),
 // 풀이 엔진 입력, daily_tarot_* 이벤트, 결과 아래 공유 카드·다음 질문. 고른 카드는 펼치기 전까지 다시 눌러 취소할 수 있다.
 import {useCallback,useEffect,useMemo,useRef,useState,type CSSProperties} from 'react';
-import {fortuneTeaHouseAssets} from '@/src/features/fortune-tea-house/data/assets';
 import {GuidedFlowShell,GuidedLanding} from '@/app/components/guided-flow/GuidedFlowShell';
 import {type GuidedStep,useGuidedFlow} from '@/app/components/guided-flow/useGuidedFlow';
 import {useGuidedT} from '@/app/components/guided-flow/useGuidedT';
@@ -15,7 +14,9 @@ import {useRitualFx} from './useRitualFx';
 import {historyStateFor,readHistoryState,snapshotKey,stepFromSearch,urlWithStep} from '@/lib/guided-flow/step-controller.mjs';
 import {FreeQuestionNext} from '../components/QuestionJourney';
 import {trackEvent} from '@/lib/analytics';
-import {DAILY_MEANINGS,DAILY_POSITIONS,DAILY_TAROT_KEY,kstDay,newDailyReading,restoreDailyReading,pickDailyCard,revealDailyCard,sharedDailyCards} from '@/lib/tarot/daily-three.mjs';
+import {DAILY_MEANINGS,DAILY_POSITIONS,DAILY_TAROT_KEY,kstDay,newDailyReading,restoreDailyReading,pickDailyCard,revealDailyCard,sharedDailyCards,dailySpread} from '@/lib/tarot/daily-three.mjs';
+import DailyStory from '@/components/fortune/scroll/DailyStory';
+import DailyConsultations from "@/components/fortune/scroll/DailyConsultations";
 import PublicInsightCard from '@/components/fortune/PublicInsightCard';
 import type {DailyTarotCard} from './DailyTarot';
 import {GUIDED_WEBTOON_RESULT_ENABLED} from '@/lib/guided-flow/flags.mjs';
@@ -58,12 +59,23 @@ function stepFor(reading:Reading){
  return reading.revealed===3?'result':reading.picks.length===3?'reveal':'pick';
 }
 
-// 찻집 축소본 → 찻집 원본 → 공개 덱 순서로 넘어간다(원본과 같다).
-function CardImage({card,alt}:{card:DailyTarotCard;alt:string}){
- const sources=[card.thumb,card.image,card.fallback].filter(Boolean);
+// 네트워크가 멈춰도 그 자리에 빈 면을 남기지 않는다. 같은 덱의 축소본·원본과 로컬 공개 덱을 차례로 확인한다.
+function CardImage({card,alt,onReady}:{card:DailyTarotCard;alt:string;onReady?:(src:string)=>void}){
+ const sources=useMemo(()=>Array.from(new Set([card.thumb,card.image,card.fallback].filter(Boolean))),[card]);
  const [index,setIndex]=useState(0);
- // eslint-disable-next-line @next/next/no-img-element
- return <img src={sources[index]} alt={alt} width={480} height={720} decoding="async" onError={()=>setIndex(current=>current<sources.length-1?current+1:current)}/>;
+ const [loaded,setLoaded]=useState(false);
+ const src=sources[index];
+ useEffect(()=>{
+  if(loaded||!src){onReady?.(src||'');return;}
+  const timer=window.setTimeout(()=>setIndex(index+1),1500);
+  return()=>window.clearTimeout(timer);
+ },[index,src,loaded,onReady]);
+ return <>
+  {!loaded?<span className={fan.faceLabel} aria-hidden="true"><span>✦</span>{card.name}</span>:null}
+  {/* eslint-disable-next-line @next/next/no-img-element */}
+  {src?<img key={src} src={src} alt={alt} width={480} height={720} decoding="sync" hidden={!loaded}
+   onLoad={()=>setLoaded(true)} onError={()=>setIndex(index+1)}/>:null}
+ </>;
 }
 
 type Boot={reading:Reading|null;shared:number[]|null;storageOk:boolean};
@@ -104,6 +116,17 @@ export default function DailyTarotGuided({cards}:{cards:DailyTarotCard[]}){
 }
 
 function DailyFlow({cards,boot}:{cards:DailyTarotCard[];boot:Boot}){
+ // 펼칠 때 실제로 불러온 경로를 대기·결과 컷에도 먼저 쓴다. 실패한 주소를 각 단계마다 다시 기다리지 않는다.
+ const [faces,setFaces]=useState<Record<number,string>>({});
+ const rememberFace=useCallback((id:number,src:string)=>{
+  setFaces(previous=>previous[id]===src?previous:{...previous,[id]:src});
+ },[]);
+ const preparedCards=useMemo(()=>cards.map(card=>{
+  const src=faces[card.id];
+  if(src===undefined||src===card.thumb)return card;
+  // 사용 가능한 그림이 없으면 웹툰은 카드 이름·해석과 연이 삽화로 이어진다.
+  return {...card,thumb:src,image:'',fallback:src===card.image?card.fallback:''};
+ }),[cards,faces]);
  const t=useGuidedT();
  const flow=useGuidedFlow({steps:STEPS,featureId:'daily_tarot',surface:'today',flowId:FLOW_ID});
  const {controller,state,step}=flow;
@@ -134,11 +157,11 @@ function DailyFlow({cards,boot}:{cards:DailyTarotCard[];boot:Boot}){
   import('@/js/core/tarot/master-reading.mjs').then(module=>{
    if(cancelled)return;
    const build=module.buildMasterReading as unknown as (input:MasterInput)=>MasterReading;
-   setMaster(build({
+   setMaster({...build({
     cards:ids.map(id=>({code:cards[id].code,reversed:false})),
     category:'daily',surface:'today',positions:DAILY_POSITIONS,
     positionTexts:ids.map((id,index)=>DAILY_MEANINGS[id][index]),
-   }));
+   }), ...dailySpread(ids)});
   }).catch(()=>{if(!cancelled)setMasterFailed(true);});
   return()=>{cancelled=true;};
  },[revealed,selectedKey,cards]);
@@ -190,7 +213,6 @@ function DailyFlow({cards,boot}:{cards:DailyTarotCard[];boot:Boot}){
   shuffle:t('dailyTarot.shuffleTitle'),pick:t('dailyTarot.pickTitle'),reveal:t('dailyTarot.revealTitle'),
   reading:t('dailyTarot.readingTitle'),result:t('dailyTarot.resultTitle'),
  };
- const theme={'--gf-card-back':`url(${fortuneTeaHouseAssets.premium.tarotCardBack})`} as CSSProperties;
 
  const landing=<>
   {shared?<div className={tarot.shared}>
@@ -217,7 +239,7 @@ function DailyFlow({cards,boot}:{cards:DailyTarotCard[];boot:Boot}){
   />
  </>;
 
- return <div style={theme}>
+ return <div className={fan.deckSkin}>
   <GuidedFlowShell
    className={tarot.embedded}
    flow={flow}
@@ -227,9 +249,9 @@ function DailyFlow({cards,boot}:{cards:DailyTarotCard[];boot:Boot}){
    renderStep={current=>{
     if(current.id==='shuffle')return <div className={tarot.deck} aria-hidden="true"><span className={tarot.deckCard}/><span className={tarot.deckCard}/><span className={tarot.deckCard}/></div>;
     if(current.id==='pick'&&reading)return <PickStep reading={reading} onToggle={toggle} reduced={reduced} next={()=>controller.next('auto')} t={t}/>;
-    if(current.id==='reveal'&&reading)return <RevealStep reading={reading} cards={cards} selected={selected} reduced={reduced} revealOne={revealOne} next={()=>controller.next('auto')} clearAnswer={()=>controller.setAnswer('')} t={t}/>;
-    if(current.id==='reading')return <div className={tarot.spread} style={{'--gt-count':3} as CSSProperties} aria-hidden="true">{selected.map(id=><span key={id} className={tarot.slot}><span className={tarot.flip} data-open="true"><span className={tarot.flipInner}><span className={tarot.flipBack}/><span className={tarot.flipFace}><CardImage card={cards[id]} alt=""/></span></span></span></span>)}</div>;
-    if(current.id==='result'&&reading)return <ResultStep reading={reading} cards={cards} selected={selected} master={master} masterFailed={masterFailed} t={t}/>;
+    if(current.id==='reveal'&&reading)return <RevealStep faces={faces} rememberFace={rememberFace} reading={reading} cards={cards} selected={selected} reduced={reduced} revealOne={revealOne} next={()=>controller.next('auto')} clearAnswer={()=>controller.setAnswer('')} t={t}/>;
+    if(current.id==='reading')return <div className={tarot.spread} style={{'--gt-count':3} as CSSProperties} aria-hidden="true">{selected.map(id=><span key={id} className={tarot.slot}><span className={tarot.flip} data-open="true"><span className={tarot.flipInner}><span className={tarot.flipBack}/><span className={tarot.flipFace}><CardImage card={preparedCards[id]} alt=""/></span></span></span></span>)}</div>;
+    if(current.id==='result'&&reading)return <ResultStep reading={reading} cards={preparedCards} selected={selected} master={master} masterFailed={masterFailed} t={t}/>;
     return null;
    }}
   />
@@ -282,7 +304,9 @@ function PickStep({reading,onToggle,reduced,next,t}:{reading:Reading;onToggle:(s
  </>;
 }
 
-function RevealStep({reading,cards,selected,reduced,revealOne,next,clearAnswer,t}:{reading:Reading;cards:DailyTarotCard[];selected:number[];reduced:boolean;revealOne:()=>void;next:()=>void;clearAnswer:()=>void;t:T}){
+function RevealStep({faces,rememberFace,reading,cards,selected,reduced,revealOne,next,clearAnswer,t}:{faces:Record<number,string>;rememberFace:(id:number,src:string)=>void;reading:Reading;cards:DailyTarotCard[];selected:number[];reduced:boolean;revealOne:()=>void;next:()=>void;clearAnswer:()=>void;t:T}){
+ const ready=selected.every(id=>faces[id]!==undefined);
+ const handlers=useMemo(()=>cards.map(card=>(src:string)=>rememberFace(card.id,src)),[cards,rememberFace]);
  const timers=useRef<number[]>([]);
  const clear=()=>{timers.current.forEach(window.clearTimeout);timers.current=[];};
  const revealAll=useCallback((withAuto:boolean)=>{
@@ -293,6 +317,7 @@ function RevealStep({reading,cards,selected,reduced,revealOne,next,clearAnswer,t
  },[revealOne,next]);
  // 들어오면 남은 카드를 차례로 뒤집는다(첫 장 500ms, 350ms 간격, 800ms 뒤집기). 다 열리면 잠깐 보여 준 뒤 넘어간다.
  useEffect(()=>{
+  if(!ready)return;
   const already=reading.revealed;
   if(already>=3)return;
   clearAnswer();
@@ -302,17 +327,17 @@ function RevealStep({reading,cards,selected,reduced,revealOne,next,clearAnswer,t
   timers.current.push(window.setTimeout(next,FIRST_FLIP_MS+(remaining-1)*FLIP_GAP_MS+FLIP_MS+AUTO_MS));
   return clear;
  // eslint-disable-next-line react-hooks/exhaustive-deps
- },[]);
+ },[ready]);
  return <>
   <div className={tarot.spread} style={{'--gt-count':3} as CSSProperties}>
    {DAILY_POSITIONS.map((position:string,index:number)=>{
-    const id=selected[index],open=index<reading.revealed;
+    const id=selected[index],open=index<reading.revealed&&faces[id]!==undefined;
     return <figure key={position} className={tarot.slot}>
      <figcaption className={tarot.slotLabel}>{position}</figcaption>
-     <button type="button" className={tarot.flip} data-open={open} aria-label={open&&id!==undefined?`${position}: ${cards[id].name}`:t('dailyTarot.revealEmpty',{position})} onClick={()=>{if(reading.revealed<3)revealAll(!reduced);}}>
+     <button type="button" className={tarot.flip} data-open={open} aria-busy={!ready} disabled={!ready} aria-label={open&&id!==undefined?`${position}: ${cards[id].name}`:t('dailyTarot.revealEmpty',{position})} onClick={()=>{if(reading.revealed<3)revealAll(!reduced);}}>
       <span className={tarot.flipInner}>
        <span className={tarot.flipBack}/>
-       <span className={tarot.flipFace}>{id!==undefined?<CardImage card={cards[id]} alt=""/>:null}</span>
+       <span className={tarot.flipFace} aria-hidden="true">{id!==undefined?<CardImage card={cards[id]} alt="" onReady={handlers[id]}/>:null}</span>
       </span>
      </button>
      <strong className={tarot.slotName}>{open&&id!==undefined?cards[id].name:''}</strong>
@@ -336,7 +361,9 @@ function ResultStep({reading,cards,selected,master,masterFailed,t}:{reading:Read
   verdict:master?.verdict,synthesis:master?.synthesis??null,close:master?.close,arc:master?.arc,
  }):null,[t,reading.date,selected,cards,rows,master]);
  if(webtoon)return <div className={tarot.result}>
-  <p className={tarot.dateLabel}>{t('dailyTarot.dateLabel',{date:reading.date})}</p>
+  <DailyStory id="today-tarot-story" system="tarot" label="오늘의 타로" date={reading.date}
+    title={DAILY_POSITIONS[2]+' · '+cards[selected[2]].name} card={selected[2]}
+    takeaway={master?.verdict} practice={DAILY_MEANINGS[selected[2]][2]} href="/today/#daily-tarot"/>
   <NarratorWebtoon cuts={webtoon.cuts as WebtoonCut[]} narrator="yeoni" flowId={FLOW_ID} labels={{
    toolbar:t('webtoon.toolbarLabel'),textOnly:t('webtoon.textOnly'),fontSize:t('webtoon.fontSize'),
    fontBase:t('webtoon.fontBase'),fontLarge:t('webtoon.fontLarge'),progress:t('webtoon.progressLabel'),
@@ -377,13 +404,9 @@ function ResultStep({reading,cards,selected,master,masterFailed,t}:{reading:Read
 // 결과 아래 공통(유료 안내·공유 카드·끝맺음·다음 질문). 웹툰 판과 이전 판이 같은 것을 쓴다.
 function ResultTail({reading,cards,selected,t}:{reading:Reading;cards:DailyTarotCard[];selected:number[];t:T}){
  return <>
-  <div className={tarot.paid}>
-   <b>{t('dailyTarot.paidTitle')}</b>
-   <p>{t('dailyTarot.paidBody')}</p>
-   <a className={tarot.paidLink} href="/fortune-tea-house/">{t('dailyTarot.paidLink')}</a>
-  </div>
   <PublicInsightCard brand="daily" source="daily" day={reading.date} choices={selected.map((id,index)=>({id:String(id),label:DAILY_POSITIONS[index]+' · '+cards[id].name,text:DAILY_MEANINGS[id][index]}))}/>
   <p className={tarot.note}>{t('dailyTarot.endingNote')}</p>
+  <DailyConsultations system="tarot" signals={selected.map((id,index)=>DAILY_MEANINGS[id][index])}/>
   <FreeQuestionNext category="tarot" source="daily_tarot_result"/>
  </>;
 }
