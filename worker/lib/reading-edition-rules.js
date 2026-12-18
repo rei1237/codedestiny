@@ -8,7 +8,10 @@ import { SAJU_COPY } from "./reading-edition-rules-saju.js";
 import { PALACE_COPY } from "./reading-edition-rules-palace.js";
 import { SKY_COPY } from "./reading-edition-rules-sky.js";
 import { WEB_COPY } from "./reading-edition-rules-web.js";
+import { GUARDIAN_4 } from "./reading-edition-rules-guardian.js";
 
 export const EDITION_COPY = Object.freeze({
   2: Object.freeze({ ...SAJU_COPY, ...PALACE_COPY, ...SKY_COPY, ...WEB_COPY }),
+  // 4판(고정 판정 판): 수호령 자기소개·수호력·운용법·그림자를 그 사람의 대표 성향으로(3-1b).
+  4: Object.freeze({ "saju-guardian-unlock": GUARDIAN_4 }),
 });

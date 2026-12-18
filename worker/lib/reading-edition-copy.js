@@ -125,11 +125,17 @@ export function readingCopy(featureKey, edition = CURRENT_READING_EDITION) {
 /**
  * @param {string} featureKey
  * @param {any} value 결과 HTML, 글 목록, 또는 글이 든 객체
- * @param {{ replace?: [string|RegExp, string|((...args: string[]) => string)][], html?: [string|RegExp, string][], keep?: RegExp[], again?: Record<string, string|string[]>, fresh?: RegExp, repeats?: 'keep', apart?: string[], skip?: string[] }} [rules]
- *   replace 글자 칸마다 · html 태그를 포함한 전체(서버 렌더 상품만) · keep 그대로 둘 문장(안전 문장) · again 다시 나올 때 쓸 다른 문장 · fresh 이 글자 칸부터 새 화면으로 보고 반복 기억을 비운다 · apart 반복 기억을 따로 쓰는 객체 키(목록이 본문과 겹치는 칸) · skip 건드리지 않을 객체 키
+ * @param {{ replace?: [string|RegExp, string|((...args: string[]) => string)][], html?: [string|RegExp, string][], keep?: RegExp[], again?: Record<string, string|string[]>, fresh?: RegExp, repeats?: 'keep', apart?: string[], skip?: string[], context?: (value: any) => [RegExp|string, any][] }} [rules]
+ *   replace 글자 칸마다 · html 태그를 포함한 전체(서버 렌더 상품만) · keep 그대로 둘 문장(안전 문장) · again 다시 나올 때 쓸 다른 문장 · fresh 이 글자 칸부터 새 화면으로 보고 반복 기억을 비운다 · apart 반복 기억을 따로 쓰는 객체 키(목록이 본문과 겹치는 칸) · skip 건드리지 않을 객체 키 · context 받은 글 전체를 보고 더할 replace 쌍
  */
 export function applyReadingCopy(featureKey, value, rules = readingCopy(featureKey)) {
   if (!rules) return value;
+  // context 는 받은 글에서 그 사람의 명식을 읽어 이 글에만 쓸 바꿈을 앞에 더한다(4판 수호령). 못 읽거나 실패하면 판 공통 규칙만 쓴다.
+  if (typeof rules.context === "function") {
+    let extra = [];
+    try { extra = rules.context(value) || []; } catch { extra = []; }
+    if (extra.length) rules = { ...rules, replace: [...extra, ...(rules.replace || [])] };
+  }
   const walk = (node, rewrite) => {
     if (typeof node === "string") return rewriteHtml(node, rules, rewrite);
     if (Array.isArray(node)) return node.map((item) => walk(item, rewrite));
