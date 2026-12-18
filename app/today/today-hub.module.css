@@ -30,8 +30,11 @@
   --day-bg:#191326;--day-card:#302038;--day-line:#705163;--day-muted:#eeded9;
   --day-ink:#fff8eb;--day-accent:#ffe0a9;--gold:#e8c997;
   --fscroll-gold:#d2b795;--fscroll-bubble:#fff9ed;--fscroll-accent:#663447;--fscroll-muted:#614a4d;
-  background:radial-gradient(ellipse 540px 450px at 30% 15rem,#55304a77,transparent),
-    linear-gradient(180deg,#241a35,#281a2c 650px,#191326 1050px);
+  background:
+    url("/images/today/embroidered-sky.svg") center top / clamp(446px,100%,720px) auto repeat,
+    radial-gradient(ellipse 430px 380px at 0 20rem,#a550604f,transparent),
+    radial-gradient(ellipse 460px 540px at 100% 32rem,#804d9b4a,transparent),
+    linear-gradient(180deg,#211832,#29192d 650px,#191326 1050px);
 }
 .page[data-edition=saju]{--day-accent:#d1f1e5}
 .page[data-edition=sukuyo]{--day-accent:#ffd5d5}
@@ -61,6 +64,12 @@
   font:500 .9375rem/1.5 var(--font-display);text-align:center}
 .choose::before,.choose::after,.browse::before,.browse::after{content:"";height:1px;background:linear-gradient(90deg,transparent,#c59f7288);flex:1}
 .choose::after,.browse::after{transform:scaleX(-1)}
+.choose{margin-block:22px 17px;text-shadow:0 1px 4px #190e23}
+.choose::before,.choose::after{
+  height:9px;
+  background:linear-gradient(90deg,transparent,#dbb781) left center / calc(100% - 12px) 1px no-repeat,
+    radial-gradient(closest-side,#ffe2b2 58%,#dfa66866 66%,transparent 100%) right center / 9px 9px no-repeat;
+}
 .page[data-edition] .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:0}
 .page[data-edition] .tab{display:flex;flex-direction:column;gap:0;overflow:hidden;position:relative;
   border-radius:18px 18px 12px 12px;padding:0;background:#36233e;color:var(--day-ink);border:1px solid #d9b79666;
@@ -93,6 +102,7 @@
 @media(min-width:640px){.page[data-edition] .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.shortcuts :is(a,button){justify-content:center}}
 @media(max-width:374px){.shortcuts :is(button,a){gap:6px;font-size:.85rem}.shortcuts img{width:34px;height:34px}.page[data-edition] .tabs{gap:10px}.page[data-edition] .tab span{font-size:1rem;gap:4px}.otherDay{justify-content:center}}
 @media(prefers-reduced-motion:reduce){.page[data-edition] .tab{transition:none}}
+@media(forced-colors:active){.page[data-edition]{background:Canvas}}
 .detail{margin:16px auto;max-width:640px;border:1px solid var(--day-line);border-radius:18px;background:var(--day-card);padding:0 16px 4px}
 .detail[open]{padding-bottom:18px}
 .detail summary{padding:14px 0;font-size:1.0625rem;line-height:1.6}

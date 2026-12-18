@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 1080" width="480" height="1080" fill="none">
+  <defs>
+    <linearGradient id="mist" x2=".25" y2="1">
+      <stop stop-color="#e499aa" stop-opacity=".17"/>
+      <stop offset="1" stop-color="#a975ca" stop-opacity="0"/>
+    </linearGradient>
+    <path id="star" d="M0-8Q.7-.7 6 0Q.7.7 0 8Q-.7.7-6 0Q-.7-.7 0-8" fill="#ffe1a6"/>
+    <path id="petal" d="M0 0Q-9-5-4-15L0-13L3-17Q9-8 0 0" fill="#ffb7c4" fill-opacity=".72"/>
+    <g id="sprig">
+      <path d="M-4 4Q29-5 46-26L86-47M20-6Q48-10 61-4M49-28L58-52" stroke="#f9c48f" stroke-opacity=".6"/>
+      <g fill="#f4a4bc">
+        <path id="flower" fill-rule="evenodd" d="M0-4C-10-14 10-14 0-4C6-16 17-3 4-1C18-1 8 14 2 3C5 17-10 13-3 3C-14 11-17-5-4-1Q-2-1 0-4Z"/>
+        <use href="#flower" transform="translate(44 -24) rotate(22) scale(.84)"/>
+        <use href="#flower" transform="translate(62 -5) scale(.59)"/>
+        <use href="#flower" transform="translate(84 -46) scale(.52)"/>
+      </g>
+      <path d="M-6-1Q1-4 6 1M-2 5L1-6" stroke="#ffdf9f"/>
+      <circle cx="44" cy="-24" r="2" fill="#ffdf9f"/>
+      <circle cx="58" cy="-52" r="3" fill="#ffaec5"/>
+    </g>
+    <g id="cloud" stroke="#e2b77c" stroke-width="1.1" stroke-opacity=".47" stroke-linecap="round">
+      <path fill="url(#mist)" stroke="none" d="M0 2C27-5 22-32 48-31C63-31 68-20 70-12C123-19 83 28 180 9L181 58H0Z"/>
+      <path d="M-3 2C27-5 22-32 48-31C73-31 80-1 60 4C40 9 34-15 48-18C60-21 64-6 54-7M70-12C123-19 83 28 180 9"/>
+      <path d="M-3 14Q17 11 29-6C31 20 80 28 82 1Q105 29 150 21M-3 26Q16 24 25 15Q52 38 83 19Q100 32 128 33"/>
+    </g>
+    <g id="arc" stroke="#cfb0f6" stroke-width=".8" stroke-opacity=".4">
+      <path d="M-4 80L29 30L82 45L127 12L111 72L82 45"/>
+      <g fill="#ffcf90"><circle cx="29" cy="30" r="2"/><circle cx="111" cy="72" r="1.6"/><circle cx="82" cy="45" r="2.4"/></g>
+      <use href="#star" x="127" y="12"/>
+    </g>
+  </defs>
+  <g opacity=".72">
+    <use href="#arc" transform="translate(95 -7) scale(.78)"/>
+    <use href="#cloud" transform="translate(480 83) scale(-.72 .72)"/>
+    <use href="#cloud" transform="translate(0 327) scale(.89)"/>
+    <use href="#cloud" transform="translate(480 710) scale(-.96 .96)"/>
+    <use href="#cloud" transform="translate(0 973) scale(.7)"/>
+    <use href="#sprig" transform="translate(478 361) scale(-1 1)"/>
+    <use href="#sprig" transform="translate(5 739) scale(.92)"/>
+    <use href="#arc" transform="translate(480 908) scale(-.92 .92)"/>
+    <use href="#petal" transform="translate(382 293) rotate(54) scale(.68)"/>
+    <use href="#petal" transform="translate(116 719) rotate(32) scale(.58)"/>
+    <use href="#petal" transform="translate(450 392) rotate(-42) scale(.51)"/>
+    <use href="#petal" transform="translate(53 800) rotate(-45) scale(.56)"/>
+    <use href="#star" x="69" y="284"/><use href="#star" x="409" y="667"/>
+    <use href="#star" x="115" y="986"/>
+  </g>
+  <g fill="#ffdbac" opacity=".63">
+    <circle cx="16" cy="62" r="1.6"/><circle cx="106" cy="70" r="1"/><circle cx="259" cy="32" r="1.3"/>
+    <circle cx="9" cy="198" r="1.4"/><circle cx="458" cy="216" r="1.1"/><circle cx="110" cy="304" r="1.5"/>
+    <circle cx="361" cy="309" r="1.2"/><circle cx="93" cy="536" r="1.2"/><circle cx="409" cy="564" r="1"/>
+    <circle cx="464" cy="538" r="1.5"/><circle cx="90" cy="662" r="1.6"/><circle cx="462" cy="805" r="1.5"/>
+    <circle cx="425" cy="827" r="1"/><circle cx="76" cy="876" r="1.7"/><circle cx="24" cy="1030" r="1.4"/>
+  </g>
+</svg>
