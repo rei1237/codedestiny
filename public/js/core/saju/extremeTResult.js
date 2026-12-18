@@ -455,7 +455,7 @@
     var bugRows = band.bugRows(ctx);
     if (temperament) {
       var openRest = String(temperament.open || '').indexOf(temperament.scene) === 0
-        ? String(temperament.open).slice(temperament.scene.length).trim()
+        ? String(temperament.open).slice(temperament.scene.length).trim().replace(/^(?:대신|그런데|그래서|하지만)\s+/, '')
         : '';
       detailParagraphs = [[openRest, temperament.strength].filter(Boolean).join(' ')].filter(Boolean).concat(detailParagraphs);
       if (temperament.weakness) bugRows = [{ title: '타고난 결의 그림자', text: [temperament.weakness, temperament.help].filter(Boolean).join(' ') }].concat(bugRows);

@@ -2303,7 +2303,7 @@ function __cdEnsureSajuCoreLoaded() {
     '/js/compat-llm-prompts.js?v=build-f4b380e036d0',
     '/js/core/saju/manse-shinsal.js',
     '/js/saju-engine.js?v=build-5a17b07dc285',
-      '/js/core/saju/extremeTResult.js?v=build-a7e197215c29',
+      '/js/core/saju/extremeTResult.js?v=build-560770995de3',
       /* 숙요 정본(Swiss 항성 달 황경). quantum.js 의 calcSukuyoData 가 이것 없이는 수(宿)를 내지 않는다. */
       '/js/core/sukuyo-astronomy.js?v=build-fd867ce17692',
       '/js/saju-engine-tarot-sukuyo-quantum.js?v=build-cf5cd15db42e',
