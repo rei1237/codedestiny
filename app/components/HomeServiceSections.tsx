@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import Link from "next/link";
+import { targetsStaticShellHome } from "@/lib/navigation/shellHome";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -342,6 +343,7 @@ export default function HomeServiceSections({ variant = "default" }: Props) {
               <Link
                 key={item.href}
                 href={toMainActionHref(item.href)}
+                prefetch={targetsStaticShellHome(toMainActionHref(item.href)) ? false : undefined}
                 className="inline-flex items-center gap-1.5 rounded-full border border-violet-300/35 bg-violet-900/35 px-3 py-1.5 text-xs font-semibold text-violet-100 transition hover:border-cyan-300/45 hover:text-cyan-100"
               >
                 <FeatureSymbol route={item.href} size={14} className="text-violet-100" variant="soft" />
@@ -361,6 +363,7 @@ export default function HomeServiceSections({ variant = "default" }: Props) {
                 <Link
                   key={item.href}
                   href={toMainActionHref(item.href)}
+                  prefetch={targetsStaticShellHome(toMainActionHref(item.href)) ? false : undefined}
                   className="group overflow-hidden rounded-2xl border border-violet-300/20 bg-[linear-gradient(160deg,rgba(39,26,67,0.72),rgba(25,34,64,0.72))] transition hover:-translate-y-0.5 hover:border-cyan-300/45 hover:shadow-[0_10px_24px_rgba(34,211,238,0.15)]"
                 >
                   {item.image ? (

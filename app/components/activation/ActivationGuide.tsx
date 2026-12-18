@@ -53,6 +53,6 @@ export default function ActivationGuide() {
         <aside className={styles.smallGuide}><h2>처음 유료 상담을 이용했다면</h2><p>첫 유료 구매의 상담 결과까지 받으면 월정석 {data.policy.firstPaid.amount.toLocaleString('ko-KR')}개를 한 번 더 드려요. 선물·무료 체험과 이용권·월정석만으로 이용한 상담은 대상이 아니에요. 단건 결제로 받은 첫 상담이 대상이에요.</p><p>후기는 솔직하게 남겨 주세요. 관리자 승인 후 지급해요. {reviewRewardLabel(data.policy.review)}</p></aside>
       </> : !message && <p role="status">연이가 선물을 확인하고 있어요.</p>}
     {message && <div role="status" className={styles.message}><p>{message}</p>{!data && !guest && <button onClick={() => void load()}>다시 확인하기</button>}</div>}
-    <Link className={styles.back} href="/ggulggul/">지금은 운세부터 둘러볼게요</Link>
+    <a className={styles.back} href="/ggulggul/">지금은 운세부터 둘러볼게요</a>
   </main>;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { targetsStaticShellHome } from "@/lib/navigation/shellHome";
 import { usePathname } from "next/navigation";
 import { memo, useCallback, useEffect, useState, type MouseEvent } from "react";
 import { BookOpen, Archive, MessageCircleHeart, Sparkles, UserCircle } from "lucide-react";
@@ -42,20 +43,6 @@ function getNavAriaLabel(locale: LoadingLocale): string {
 }
 
 const ICON_CLASS = "cd-mnav__icon";
-
-/**
- * 홈("/") 을 가리키는 탭(홈·사주·모든 운세)은 클라이언트 라우팅으로 가면 안 된다.
- *
- * "/" 의 실제 화면은 정적 메인 셸이고, `?action=cdOpenAllFortunes` 같은 탭 액션을 집어
- * 화면을 여는 것도 셸 런타임(js/core/index-inline-runtime.js)이다. 그런데 next/link 는
- * 문서를 새로 받지 않고 app/page.js(React 홈)를 렌더해 버려서, 액션을 처리할 코드가
- * 아예 없는 화면에 도착한다 → 탭을 눌러도 아무것도 열리지 않는다.
- * 청크 상태에 따라 Next 가 하드 내비게이션으로 폴백할 때만 우연히 동작해서
- * "몇 번 눌러야 열린다"로 보였다. 그래서 이 탭들은 문서 로드로 확실히 보낸다.
- */
-function targetsStaticShellHome(href: string) {
-  return href === "/" || href.startsWith("/?") || href === "/ggulggul/" || href.startsWith("/ggulggul/?");
-}
 
 // 이동이 시작되지 않는 최악의 경우에도 네비가 영구히 잠기지 않게 하는 안전장치.
 const TAB_PENDING_FAILSAFE_MS = 6000;

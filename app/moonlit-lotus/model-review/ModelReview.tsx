@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useRef, useState, useContext } from "react";
 import {SpacePlatformContext} from "../_lib/space-platform";
 import { Pause, Play, RotateCcw } from "lucide-react";
@@ -101,7 +100,7 @@ export default function ModelReview() {
   const active = session.status === 'running' || session.status === 'paused';
 
   return <main className={styles.page}>
-    <header className={styles.header}><div><h1>연이와 쉬어가는 시간</h1><p>동글동글한 연이와 인사하고, 잠시 마음을 쉬어요.</p></div><Link href="/ggulggul/">꿀꿀 운세로 돌아가기</Link></header>
+    <header className={styles.header}><div><h1>연이와 쉬어가는 시간</h1><p>동글동글한 연이와 인사하고, 잠시 마음을 쉬어요.</p></div><a href="/ggulggul/">꿀꿀 운세로 돌아가기</a></header>
     <nav className={styles.modes} aria-label="연이의 활동">{(Object.entries(MODES) as [Mode, string][]).map(([id, label]) => <button key={id} type="button" aria-pressed={mode === id} onClick={() => chooseMode(id)}>{label}</button>)}</nav>
     <div className={styles.workbench}>
       <section className={styles.stage} aria-label="연이 2D 애니메이션">

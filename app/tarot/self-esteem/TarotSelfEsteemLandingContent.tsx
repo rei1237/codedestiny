@@ -938,13 +938,13 @@ export default function TarotSelfEsteemLandingContent() {
             </div>
 
             <div className="flex flex-col gap-4 sm:flex-row">
-              <Link
+              <a
                 href="/ggulggul/?action=openTarotSelfEsteemModal"
                 className="group relative inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-emerald-400 via-emerald-500 to-teal-500 px-8 py-4 text-base font-extrabold text-white shadow-lg shadow-emerald-500/40 transition duration-300 hover:-translate-y-0.5 hover:shadow-emerald-500/60 active:translate-y-0"
               >
                 <span className="relative z-10">{copy.primaryCta}</span>
                 <span className="absolute inset-0 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 opacity-0 transition group-hover:opacity-100" />
-              </Link>
+              </a>
               <Link
                 href="/"
                 className="inline-flex items-center justify-center rounded-xl border-2 border-slate-300/30 bg-slate-900/40 px-8 py-4 text-base font-bold text-slate-100 transition hover:border-slate-200/50 hover:bg-slate-800/60"
