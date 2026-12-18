@@ -1121,8 +1121,11 @@ function hiddenText(L, j) {
       html += section(jg.isGaJong ? '가종격(假從格)' : '진종격(眞從格)에 가까움', para(jg.isGaJong ? (neo ? '일간을 돕는 글자가 있어도 실제 뿌리로 작용하지 못해서 지배 오행을 따르는 가종(假從) 조건이야.' : '일간을 돕는 글자가 있지만 실제 뿌리로 작용하지 못해 지배 오행을 따르는 가종(假從)의 조건이에요.') : (neo ? '지배 오행을 따르는 흐름이 뚜렷해.' : '지배하는 오행을 따르는 흐름이 뚜렷한 편이에요.')));
     } else {
       var lead = neo ? st + (st === (strong ? '신강' : '신약') ? '' : ' (' + (strong ? '신강' : '신약') + ')') + jo(st, '으로', '로') + ' 읽혀. 억부 점수 ' + pw.score + '점, 기준선 30점에서 ' + Math.abs(pw.score - 30) + '점 ' + (pw.score >= 30 ? '위' : '아래') + '야.' : '억부 점수는 ' + pw.score + '점으로 ' + st + '으로 읽혀요. 신강과 신약을 가르는 기준선은 30점이고, 당신의 ' + dayName + ' 일간은 그 기준선에서 ' + Math.abs(pw.score - 30) + '점 ' + (pw.score >= 30 ? '위' : '아래') + '에 있어요.';
-      var tagline = strong ? (neo ? '유형: 스스로 밀고 나가는 주체형이야.' : '스스로 밀고 나가는 주체형에 가까워요.') : (neo ? '유형: 섬세하게 살피고 함께 가는 공감형이야.' : '섬세하게 살피고 함께 가는 공감형에 가까워요.');
-      html += section(neo ? '영냥이의 진단' : '연이가 읽은 힘의 모양', hero(st, ['억부 ' + pw.score + '점', '기준 30점', strong ? '주체형' : '공감형']) + say(lead + ' ' + tagline, mode, 'read'), 'saju-rich__lead');
+      // 무료 원국 해석(saju_natal_reading)은 강약만으로 '주체형·공감형'을 붙이지 않는다. 같은 명식에 운명 구조도·LLM 상담이 다른 성향을 말해서다.
+      // 대신 공용 성향 요약의 대표 성향 이름(일간 × 태어난 달, lib/saju/temperament-summary.mjs)을 잇는다. 묶음(saju_lifetime_bundle)은 산 글 그대로다.
+      var tLabel = (root && root.__cdTemperamentLabel) || '';
+      var tagline = tLabel ? (neo ? '타고난 결은 ' + tLabel + '. 힘의 크기와 별개로 이 결이 먼저 움직여.' : '타고난 결은 ' + tLabel + jo(tLabel, '이에요', '예요') + '. 힘의 크기와 별개로 이 결이 먼저 움직여요.') : strong ? (neo ? '유형: 스스로 밀고 나가는 주체형이야.' : '스스로 밀고 나가는 주체형에 가까워요.') : (neo ? '유형: 섬세하게 살피고 함께 가는 공감형이야.' : '섬세하게 살피고 함께 가는 공감형에 가까워요.');
+      html += section(neo ? '영냥이의 진단' : '연이가 읽은 힘의 모양', hero(st, ['억부 ' + pw.score + '점', '기준 30점', tLabel ? (strong ? '신강' : '신약') : strong ? '주체형' : '공감형']) + say(lead + ' ' + tagline, mode, 'read'), 'saju-rich__lead');
       html += gaugeHtml;
       var mRow = parts && parts.rows.filter(function (r) { return r.group === 'month'; })[0];
       if (ok) {

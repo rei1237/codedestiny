@@ -466,6 +466,10 @@ export function buildSajuSectionHtml(input) {
     return { html: cardDom.byId.skillTreeSection.innerHTML, css: cardDom.css, rpg: { stem: p.d.g, element: rt.GAN[p.d.g].e } };
   }
   if (featureKey === "saju_lifetime_bundle" || featureKey === "saju_natal_reading") {
+    // 무료 원국 해석만 강약 이름표 대신 공용 성향 요약의 대표 성향 이름을 쓴다(한국어). 묶음은 산 글 그대로다.
+    window.__cdTemperamentLabel = featureKey === "saju_natal_reading" && /^ko\b/i.test(input.lang || "ko")
+      ? buildTemperamentSummary({ pillars: { year: yp.g + yp.j, month: mp.g + mp.j, day: dp.g + dp.j, hour: timeUnknown ? null : hp.g + hp.j }, timeUnknown, compact: true })?.label || ""
+      : "";
     // 묶음: 원국 해석(일주·십성·조후·억부·절기). 계산은 위와 같은 원국·조후·강약·종격이고, 문장은 브라우저가 아니라 여기서만 만든다.
     // 풀이 이름은 이스케이프 전 값을 넘긴다(본문 조립이 칸마다 이스케이프한다).
     const parts = rt.buildNatalReadingParts({

@@ -1128,7 +1128,12 @@ test.each(PUBLIC_KEYS)('public %s matches the original builder using explicit bi
 test('public natal parts equal the old bundle builder but do not include light or daewun',async()=>{
  const result=await request({...INPUT,featureKey:'saju_natal_reading',birth:PUBLIC_BIRTH,gender:'M'});
  const old=buildSajuSectionHtml({...INPUT,featureKey:'saju_lifetime_bundle',birth:CARD_BIRTH,gender:'M'});
- expect(result.body.parts).toEqual(old.parts);expect(result.body.html).toBeUndefined();expect(auth).not.toHaveBeenCalled();expect(connectDb).not.toHaveBeenCalled();expect(findOne).not.toHaveBeenCalled();expect(write).not.toHaveBeenCalled();
+ // 무료 원국 해석만 강약 이름표(주체형·공감형) 대신 공용 성향 요약의 대표 성향 이름을 쓴다(3-1). 나머지 칸은 묶음과 같다.
+ const tag=/(?:타고난 결은|스스로 밀고 나가는 주체형|섬세하게 살피고 함께 가는 공감형|유형: )[^<]*?(?=<\/|$)|주체형|공감형|신강|신약/g;
+ const strip=(parts)=>JSON.parse(JSON.stringify(parts).replace(tag,''));
+ expect(strip(result.body.parts)).toEqual(strip(old.parts));
+ expect(JSON.stringify(result.body.parts)).not.toMatch(/주체형|공감형/);
+ expect(JSON.stringify(result.body.parts)).toMatch(/타고난 결은/);expect(result.body.html).toBeUndefined();expect(auth).not.toHaveBeenCalled();expect(connectDb).not.toHaveBeenCalled();expect(findOne).not.toHaveBeenCalled();expect(write).not.toHaveBeenCalled();
 });
 test.each(['saju_natal_reading','rpt_quantumCard'])('public %s requires explicit valid birth even with a saved profile',async featureKey=>{jest.useFakeTimers({now:new Date('2026-11-11T00:00:00Z')});expect((await request({...INPUT,featureKey})).status).toBe(400);expect(auth).not.toHaveBeenCalled();expect(connectDb).not.toHaveBeenCalled();expect(findOne).not.toHaveBeenCalled();expect(write).not.toHaveBeenCalled();});
 
