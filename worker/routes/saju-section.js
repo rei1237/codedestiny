@@ -9,12 +9,15 @@ import { SAJU_BUNDLE_FEATURE_KEY, SAJU_BUNDLE_LABEL, isSajuBundleAliasMember } f
 import { FEATURE_KEY_PRICE_TABLE } from "../lib/paid-feature-registry.js";
 import { logPerUsePaymentProof, verifyPerUsePayment } from "../lib/nakshatra-paid-access.js";
 import { claimRequestBillingEvidence, evidenceClaimErrorBody } from "../lib/billing-evidence-claim.js";
-import { SAJU_SECTION_FEATURE_KEYS, SUKUYO_COMPAT_FEATURE_KEYS, ZIWEI_COMPAT_FEATURE_KEYS, SajuSectionInputError, buildSajuSectionHtml, sukuyoNatureMoment } from "../lib/saju-section/report.js";
+import { SAJU_SECTION_FEATURE_KEYS, SUKUYO_COMPAT_FEATURE_KEYS, ZIWEI_COMPAT_FEATURE_KEYS, ZIWEI_SECTION_FEATURE_KEYS, SajuSectionInputError, buildSajuSectionHtml, sukuyoNatureMoment } from "../lib/saju-section/report.js";
 import { calculateSukuyoForMoment } from "../lib/sukuyo-astronomy.js";
 import { sajuAuthorityOn } from "../lib/saju-authority-consumer.js";
 import { remedyFactsOn, shinsalFactsOn } from "../lib/engine-rollout.js";
 import { editionMansionRule, renderInEdition, withReadingEdition } from "../lib/reading-edition.js";
 import { FIXED_JUDGEMENT_READINGS } from "../../lib/consultation/reading-edition.mjs";
+// 판을 먼저 정해 렌더러에 넘기는 상품. 사주 카드(FIXED_JUDGEMENT_READINGS)와, 4판부터 생시 미상이면 정오 명반 대신 안내·생시를 알면
+// "타고난 결"을 앞에 두는 자미 정적 4장(3-2). 자미 목록을 lib 쪽에 두지 않는 까닭: 그 파일은 셸 번들(temperament.generated.js)에 묶인다.
+const EDITION_FIRST_READINGS = new Set([...FIXED_JUDGEMENT_READINGS, ...ZIWEI_SECTION_FEATURE_KEYS]);
 import { selectNatalMansionRule } from "../lib/natal-mansion.js";
 import { SUKUYO_MANSIONS } from "../lib/sukuyo-premium.js";
 import { applyMansionRule } from "../lib/sukuyo-coordinate.js";
@@ -241,7 +244,7 @@ export async function handleSajuSection(request, env = {}) {
       if (publicKey === ENCYCLOPEDIA_KEY) input.encyclopedia = await encyclopediaInput(request, env, input.encyclopedia);
       const render = (readingEdition) => buildSajuSectionHtml({ ...input, featureKey: publicKey, birth, sukuyo, gender: input.gender === "M" ? "M" : "F", mode: input.mode === "neo" ? "neo" : "pig", lang: typeof input.lang === "string" ? input.lang.slice(0, 8) : "ko", authorityEnabled: sajuAuthorityOn(env), shinsalEnabled: shinsalFactsOn(env, "natal-static"), remedyEnabled: remedyFactsOn(env, "natal-static"), readingEdition });
       // 무료 공개 기간에도 예전에 산 사람에게는 산 때의 글(1판)과 산 때의 판정을 준다.
-      const copy = FIXED_JUDGEMENT_READINGS.includes(publicKey)
+      const copy = EDITION_FIRST_READINGS.has(publicKey)
         ? await renderInEdition(request, env, publicKey, render, { lang: input.lang })
         : await withReadingEdition(request, env, publicKey, render(undefined), { lang: input.lang });
       return json({ ok: true, unlocked: true, accessSource: 'public', featureKey: publicKey, ...copy });
@@ -341,7 +344,7 @@ export async function handleSajuSection(request, env = {}) {
     const receipt = profileId && SAJU_RECEIPT_FEATURE_KEYS.includes(featureKey)
       ? await readBundleReceipt(auth.userId, access.purchaseEvidence) : null;
     // 판정을 고친 카드는 판을 먼저 정해 계산에 넘긴다. 산 사람은 산 때의 판정과 글 그대로다.
-    const copy = FIXED_JUDGEMENT_READINGS.includes(featureKey)
+    const copy = EDITION_FIRST_READINGS.has(featureKey)
       ? await renderInEdition(request, env, featureKey, render, { auth, lang: body?.lang })
       : await withReadingEdition(request, env, featureKey, render(undefined), { auth, lang: body?.lang });
     return json({ ok: true, unlocked: true, featureKey, ...copy, ...(receipt ? { receipt } : {}) });

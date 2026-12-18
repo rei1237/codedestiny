@@ -1120,7 +1120,8 @@ test.each(PUBLIC_KEYS)('public %s matches the original builder using explicit bi
  const { applyReadingCopy } = await import("../../worker/lib/reading-edition-copy.js");
  // 판정을 고친 카드(4판)는 판까지 렌더러에 넘긴다 — 산 적 없는 방문자는 가장 새 판의 계산을 받는다.
  const { CURRENT_READING_EDITION, FIXED_JUDGEMENT_READINGS } = await import("../../lib/consultation/reading-edition.mjs");
- const readingEdition=FIXED_JUDGEMENT_READINGS.includes(featureKey)?CURRENT_READING_EDITION:undefined;
+ // 자미 정적 4장도 판을 먼저 정한다(3-2: 4판부터 "타고난 결" 먼저, 생시 미상이면 정오 명반 대신 안내).
+ const readingEdition=FIXED_JUDGEMENT_READINGS.includes(featureKey)||ZIWEI_KEYS.includes(featureKey)?CURRENT_READING_EDITION:undefined;
  const expected=applyReadingCopy(featureKey,buildSajuSectionHtml({...input,profileId:'',requestId:'',birth:CARD_BIRTH,readingEdition}));
  for(const key of Object.keys(expected))expect(result.body[key]).toEqual(expected[key]);
  expect(auth).not.toHaveBeenCalled();expect(connectDb).not.toHaveBeenCalled();expect(findOne).not.toHaveBeenCalled();expect(write).not.toHaveBeenCalled();expect(verifyPerUsePayment).not.toHaveBeenCalled();expect(claimRequestBillingEvidence).not.toHaveBeenCalled();

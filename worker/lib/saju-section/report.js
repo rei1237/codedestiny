@@ -1,4 +1,5 @@
 import { calculateNatalSaju } from "../../../lib/korean-calendar/index.js";
+import { ziweiSectionChart, ziweiSectionTemperament, ziweiTemperamentHtml, ziweiTimeUnknownSection } from "./ziwei-temperament.js";
 import {
   _applyTrueSolarTimeCorrection, analyzeJohu, applyRuntimeYongshinPolicy, calcNatalElement, calcPower, detectJong,
   resolveBirthTimezoneOffset,
@@ -409,10 +410,16 @@ export function buildSajuSectionHtml(input) {
     return { ...compat, pair: { birth: { calendarDate: birth.calendarDate, calType, timeUnknown, hour, minute }, gender, place, partner: ziweiPartner } };
   }
   if (ZIWEI_SECTION_FEATURE_KEYS.includes(featureKey)) {
+    // 4판(한국어)부터: 생시를 모르면 정오 명반을 그리지 않고 안내를 보이며, 생시를 알면 "타고난 결"(명궁 주성 성향)을 본문 앞에 둔다(3-2).
+    // 그 전 판을 산 사람은 산 때의 명반·글 그대로다.
+    const temperamentFirst = Number(input.readingEdition) >= STATIC_JUDGEMENT_EDITION && /^ko\b/i.test(input.lang || "ko");
+    const zwChart = temperamentFirst ? ziweiSectionChart({ clock: zwClock, gender, timeUnknown, calendarDate: birth.calendarDate, calType }) : null;
+    if (temperamentFirst && timeUnknown) return ziweiTimeUnknownSection(featureKey, zwChart);
+    const lead = temperamentFirst ? ziweiTemperamentHtml(ziweiSectionTemperament(featureKey, zwChart)) : "";
     // 화면(computeProfileForModal → renderZiwei)과 같은 명반: 진태양시 보정 시각(window._ziweiBirth)·GENDER·CURRENT_AGE.
     const bodies = rt.renderZiweiPaidSections();
-    if (featureKey === "ziwei_decade_luck") return { html: bodies.ziwei_decade_luck.html, decadeHtml: bodies.ziwei_decade_luck.decadeHtml };
-    return { html: bodies[featureKey] };
+    if (featureKey === "ziwei_decade_luck") return { html: lead + bodies.ziwei_decade_luck.html, decadeHtml: bodies.ziwei_decade_luck.decadeHtml };
+    return { html: lead + bodies[featureKey] };
   }
   if (featureKey === "section_summary") {
     // 액땜 장(⑮)은 한국어 요청에서만 — 카드 문구가 한국어뿐이다. 라우트가 env 로만 정한 remedyEnabled 를 읽는다.
