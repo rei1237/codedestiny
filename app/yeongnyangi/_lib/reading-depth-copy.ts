@@ -18,7 +18,7 @@ const copies:Record<ReadingLocale,{sharedTopics:string;approach:string}>={
 };
 // Scope differs by tier; the standard for honest, evidence-grounded interpretation does not.
 const tierScopes:Record<ReadingLocale,[string,string,string,string]>={
- ko:['질문의 답과 기질·일·돈·관계·회복, 지금의 첫 행동.','감정·가족·협력의 경계·배움·생활환경과 선택지 비교까지.','영역 간 충돌, 실제 대화, 감수할 부담과 상황별 대응까지.','장기 성장·자원 관리·관계 합의·회복 실천과 실행 후 재점검까지.'],
+ ko:['기질과 질문의 답, 질문을 세 갈래로 깊게 읽기, 근거 정리와 지금의 첫 행동.','감정·가족·협력의 경계·배움·생활환경과 선택지 비교까지.','영역 간 충돌, 실제 대화, 감수할 부담과 상황별 대응까지.','장기 성장·자원 관리·관계 합의·회복 실천과 실행 후 재점검까지.'],
  en:['Your answer, personal patterns, work, money, relationships, recovery and a first step.','Adds emotional balance, family, boundaries, learning, surroundings and option comparison.','Adds competing priorities, practical conversations, trade-offs and responses to different situations.','Adds long-term growth, resource planning, relationship agreements, recovery habits and review.'],
  ja:['質問の答えと気質・仕事・お金・関係・回復、最初の一歩。','感情・家族・協力の境界・学び・生活環境と選択肢の比較まで。','領域間の葛藤、実際の対話、引き受ける負担と状況別の対応まで。','長期的な成長・資源管理・関係の合意・回復習慣と実行後の見直しまで。'],
  'zh-CN':['问题的答案，以及气质、工作、金钱、关系、恢复与第一步行动。','增加情绪、家庭、合作边界、学习、生活环境和选项比较。','增加领域间的冲突、具体对话、取舍负担和不同情境的应对。','增加长期成长、资源管理、关系协商、恢复习惯与行动后复盘。'],

@@ -85,7 +85,8 @@ export function assignBaseChapters(rows:ChapterSpec[],domain:DomainId|'fusion',k
  const answerIndex=rows.findIndex(r=>r.layoutRole==='answer');
  for(const base of baseChapters(domain,kindId)){
   const candidates=rows.map((r,i)=>({r,i})).filter(({i})=>i!==answerIndex||rows.length===1);
-  const hit=candidates.find(({r})=>base.match.test(`${r.key} ${r.title}`))
+  const hit=candidates.find(({r})=>r.baseHint?.includes(base.id))
+   ||candidates.find(({r})=>base.match.test(`${r.key} ${r.title}`))
    ||candidates.find(({r})=>base.themes.includes(r.theme as Theme))
    ||candidates[candidates.length-1];
   owners.set(hit.i,[...(owners.get(hit.i)||[]),base]);

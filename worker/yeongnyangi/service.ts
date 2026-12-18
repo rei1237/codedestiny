@@ -14,6 +14,7 @@ import {questionSkyReading} from './fortune/question-sky-preparation';
 import {CONSULTATION_BUDGET_VERSION,consultationBudget,fusionPremiumManifest,allocateConsultationBudget,withRequestedPeriodScope} from './fortune/consultation-budget';
 import {QUESTION_POLICY_VERSION,questionDecision,questionTopic,assertQuestionOrder,questionManifest,LONG_QUESTION_BACKGROUND,type QuestionFish} from './fortune/ask/question-policy';
 import {lifeConsultationManifest,withLifeEditorial,withReportQuestion} from './fortune/life-consultation';
+import {QUESTION_BRANCHES_FLAG,questionBranchesOn} from './fortune/life-consultation-contract';
 import {LIFE_CONSULTATION_VERSION,lifeAccuracyEnabled} from './fortune/life-consultation-contract';
 import {lifeAccuracyByChapter} from './fortune/life-accuracy';
 import {withQuestionTier,hasQuestionTier,QUESTION_TIER_VERSION} from './fortune/question-tier';
@@ -343,7 +344,7 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
   // manifest, so earlier paid books keep their chapter identities and budgets.
   const lifePlan=!spiritInput&&!body.mode&&(Boolean(decision)||product.readingKind!=='single');
   if(lifePlan){
-    manifest=lifeConsultationManifest(product,manifest,{accuracy:lifeAccuracyEnabled(env),chartReading:isChartReadingVoice(selectAnswerVoice(env)),decision,question:body.question||'',compact:Boolean(persona),spread:tarotOrder?.spread});
+    manifest=lifeConsultationManifest(product,manifest,{branches:locale==='ko'&&questionBranchesOn(getEnv(env,QUESTION_BRANCHES_FLAG),product.fishId),accuracy:lifeAccuracyEnabled(env),chartReading:isChartReadingVoice(selectAnswerVoice(env)),decision,question:body.question||'',compact:Boolean(persona),spread:tarotOrder?.spread});
     product.chapterCount=manifest.length;product.manifestVersion=READING_V6_VERSION;
   }
   analysis.consultation=createConsultation(body.question || '',analysis.topicId || 'general',clock,manifest,kind?.id==='ask');

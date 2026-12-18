@@ -1,6 +1,8 @@
 import PublicRecordLink from '@/app/components/PublicRecordLink';
 import {questionManifest,QUESTION_POLICY_VERSION} from '@/worker/yeongnyangi/fortune/ask/question-policy';
 import {lifeConsultationManifest} from '@/worker/yeongnyangi/fortune/life-consultation';
+import {questionBranchesOn} from '@/worker/yeongnyangi/fortune/life-consultation-contract';
+import {ENGINE_ROLLOUT_FLAGS} from '@/worker/lib/engine-rollout.js';
 import {single,LOWEST_PRICE,YEONGNYANGI_FAQS} from '@/worker/yeongnyangi/support-knowledge';
 import {fishRows} from '../_lib/fish-value-rows';
 import styles from './yeongnyangi-guide.module.css';
@@ -21,7 +23,8 @@ import {readingSamples} from './yeongnyangi-examples';
 export {LOWEST_PRICE,YEONGNYANGI_FAQS};
 const EXAMPLE_QUESTION='헤어진 뒤 연락이 없어요. 제가 먼저 연락해도 될까요?';
 const exampleDecision={version:QUESTION_POLICY_VERSION,category:'love',target:'self',horizon:'current',period:'',situation:'헤어진 뒤 연락이 끊겼어요',options:'',constraints:'',confirmed:true} as const;
-const mackerelChapters=lifeConsultationManifest(single('saju','mackerel'),questionManifest('saju','mackerel',exampleDecision,undefined,EXAMPLE_QUESTION),{decision:exampleDecision,question:EXAMPLE_QUESTION});
+const mackerelChapters=lifeConsultationManifest(single('saju','mackerel'),questionManifest('saju','mackerel',exampleDecision,undefined,EXAMPLE_QUESTION),{decision:exampleDecision,question:EXAMPLE_QUESTION,
+ branches:questionBranchesOn(ENGINE_ROLLOUT_FLAGS.YEONGNYANGI_QUESTION_BRANCHES_V1,'mackerel')});
 if(mackerelChapters.length!==EXPANDED_CHAPTERS.mackerel)throw new Error(`영냥이 고등어 장 구성이 ${mackerelChapters.length}개다.`);
 
 // 2026-10-28 단순화: 예시·깊은 구성·FAQ는 "결제 전에 알아두기" 한 묶음으로 접어 둔다. 접힌 본문도 서버 HTML에 남아 색인된다.
@@ -59,7 +62,7 @@ export function YeongnyangiBeforeGuide(){
    <h2 id="yn-guide-title">결제 전에 알아두기</h2>
    <details id="yn-mackerel" className={styles.panel}><summary>{LOWEST_PRICE} 고등어 상담의 {EXPANDED_CHAPTERS.mackerel}챕터 구성</summary>
     <p>사주 고등어 상담에 아래 질문을 남겼을 때의 장 제목이에요.</p>
-    <p className={styles.note}>가상 질문: “{EXAMPLE_QUESTION}” · 같은 질문도 현재의 결정과 평소의 생활 패턴을 나누어 살펴봐요. 타로는 타고난 기질 대신 카드에 비친 현재 태도를 읽어요.</p>
+    <p className={styles.note}>가상 질문: “{EXAMPLE_QUESTION}” · 타고난 성향을 먼저 읽고, 질문을 세 갈래로 나누어 깊게 살펴본 뒤 근거와 첫 행동을 마지막 장에 모아요. 타로는 타고난 기질 대신 카드에 비친 현재 태도를 읽어요.</p>
     <ol className={styles.chapters}>{mackerelChapters.map(row=><li key={row.key}>{row.title}</li>)}</ol>
     <p><a href={fishRows[0].href}>사주 고등어 상담 시작하기</a></p>
    </details>

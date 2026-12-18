@@ -178,7 +178,8 @@ test('an input-limit refusal rebuilds a pinned chapter smaller in the same attem
 
 // 2-6d (2026-12-18, user approval "안전망만 옛 주문에도 켬"): orders prepared without the inputBudget pin (in progress before 2-6b)
 // get the refusal safety net, but not the 45,000 pre-cut, so a request Gemini accepted is sent byte for byte as before.
-const unpinnedFlags={...env,YEONGNYANGI_BILLED_INPUT_BUDGET_V1:''};
+// The question-branch layout (2026-12-18) is a separate new-order pin; this fixture keeps the layout the hash was measured on.
+const unpinnedFlags={...env,YEONGNYANGI_BILLED_INPUT_BUDGET_V1:'',YEONGNYANGI_QUESTION_BRANCHES_V1:''};
 test('an order without the pin: after a refusal the same attempt succeeds with a smaller input',async()=>{
  const row=await prepare(unpinnedFlags,'saju_mackerel','ask','앞으로 5년 일의 흐름과 이직 시기가 궁금해요');
  assert.equal(row.snapshot.inputBudget,undefined);
