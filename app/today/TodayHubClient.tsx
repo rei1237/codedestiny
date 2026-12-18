@@ -24,15 +24,11 @@ import { tomorrowCopy } from "@/lib/fortune/tomorrow-copy";
 import Link from "next/link";
 import Image from "next/image";
 import styles from "./today-hub.module.css";
-import FortuneScroll from "@/components/fortune/scroll/FortuneScroll";
 import DailyStory from "@/components/fortune/scroll/DailyStory";
 import DailyConsultations from "@/components/fortune/scroll/DailyConsultations";
-import { dailyMaster } from "@/lib/fortune/today-master.mjs";
+import { dailyMaster, masterEncouragement } from "@/lib/fortune/today-master.mjs";
 import { masters, sceneArt } from "@/lib/fortune/today-scenes";
-import ScrollActions from "@/components/fortune/scroll/ScrollActions";
-import { moodForScore } from "@/app/fortune/[period]/YeoniPortrait";
 import { luckyForCard } from "@/lib/fortune/scroll-lucky.mjs";
-import { yeoniScrollSay } from "@/lib/fortune/yeoni-scroll-say.mjs";
 import type {DailyTarotCard} from "./DailyTarot";
 import dynamic from "next/dynamic";
 import { GUIDED_DAILY_TAROT_ENABLED } from "@/lib/guided-flow/flags.mjs";
@@ -954,7 +950,6 @@ function CardPanel({
   onDetailsOpen,
   tomorrow = false,
   dateKey = "",
-  dateLabel = "",
 }: {
   card: SystemCard | null | undefined;
   tabLabel: string;
@@ -964,9 +959,7 @@ function CardPanel({
   onDetailsOpen?: (system: TodaySystem) => void;
   tomorrow?: boolean;
   dateKey?: string;
-  dateLabel?: string;
 }) {
-  const detailsRef = useRef<HTMLDetailsElement | null>(null);
   if (!card) {
     return (
       <p className="break-keep rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-6 text-sm leading-7 text-slate-300">
@@ -1003,58 +996,19 @@ function CardPanel({
           </ul>
         )}
       </div>
-      ) : !tomorrow ? (
+      ) : (
         <DailyStory
           id={`today-scroll-${card.system}`} system={card.system} label={tabLabel} date={dateKey}
           title={card.headline} anchor={card.anchor} summary={card.body} footnote={card.detail}
           highlights={card.highlights} lucky={lucky ?? undefined} practice={lucky?.practice}
-          master={dailyMaster(card)} badge={card.tierLabel && card.score != null ? <VerdictBadge card={card} copy={copy} paper /> : null}
+          tomorrow={tomorrow} master={dailyMaster(card, {tomorrow})}
+          encouragement={masterEncouragement(card, {tomorrow})} personalized={card.personalized}
+          badge={card.tierLabel && card.score != null ? <VerdictBadge card={card} copy={copy} paper /> : null}
           href={`/today/?tab=${card.system}`}
         />
-      ) : (
-      <>
-        <FortuneScroll
-          id={`today-scroll-${card.system}`}
-          when={tomorrow ? "내일" : "오늘"}
-          eyebrow={[dateLabel, card.anchor].filter(Boolean).join(" · ")}
-          title={card.headline}
-          badge={<VerdictBadge card={card} copy={copy} paper />}
-          summary={<>
-            <span className={styles.scrollInvite}>{tomorrow ? SYSTEM_ART[card.system].invitation.replaceAll("오늘", "내일") : SYSTEM_ART[card.system].invitation}</span>
-            {card.body}
-          </>}
-          lucky={lucky || undefined}
-          practice={lucky?.practice}
-          say={dateKey ? { ...yeoniScrollSay({ dateKey, key: card.system, tomorrow, score: card.score == null ? undefined : card.score / 10 }), mood: moodForScore(card.score == null ? 6 : card.score / 10) } : undefined}
-          footnote={card.detail || undefined}
-        >
-          {card.highlights.length > 0 && (
-            <ul className="flex flex-wrap gap-2">
-              {card.highlights.map((highlight) => (
-                <li key={highlight} className={styles.scrollHighlight}>
-                  {highlight}
-                </li>
-              ))}
-            </ul>
-          )}
-        </FortuneScroll>
-        <ScrollActions
-          targetId={`today-scroll-${card.system}`}
-          fileName={`today-${card.system}-${dateKey || "fortune"}`}
-          shareTitle={copy.shareSheetTitle}
-          shareText={copy.shareSheetText}
-          onDetail={() => {
-            const node = detailsRef.current;
-            if (!node) return;
-            node.open = true;
-            node.scrollIntoView({ behavior: "smooth", block: "start" });
-          }}
-        />
-      </>
       )}
       <details
-        ref={detailsRef}
-        className={locale === "ko" && !tomorrow ? styles.detail : "rounded-2xl border border-white/15 bg-white/[0.025] p-4"}
+        className={locale === "ko" ? styles.detail : "rounded-2xl border border-white/15 bg-white/[0.025] p-4"}
         onToggle={(event) => {
           if (event.currentTarget.open && !hasSections) onDetailsOpen?.(card.system);
         }}
@@ -1330,11 +1284,18 @@ export default function TodayHubClient({ children, dailyTarotCards, weeklyConten
   const panelCard = panelCardIsGuest && guestCard ? guestCard : data?.systems[active];
   const activeTabKey = TAB_KEYS.find((tab) => tab.key === active) || TAB_KEYS[0];
   const activeTab = { ...activeTabKey, label: copy.tabLabel[activeTabKey.key], blurb: copy.tabBlurb[activeTabKey.key] };
-  const illustrated = locale === "ko" && period === "today";
+  const illustrated = locale === "ko" && period !== "weekly";
+  const changePeriod = (next: typeof period) => {
+    if (period === next) return;
+    tarotJump.current = false;
+    setData(null);
+    setGuestCard(null);
+    setPeriod(next);
+  };
   const tarotJump = useRef(false);
   const tarotLinkRead = useRef(false);
   useEffect(() => {
-    if (!illustrated || !dailyTarotCards || !accessGranted) return;
+    if (period !== "today" || !illustrated || !dailyTarotCards || !accessGranted) return;
     if (!tarotJump.current && (tarotLinkRead.current || window.location.hash !== "#daily-tarot")) return;
     const jump = () => {
       const target = document.getElementById("daily-tarot");
@@ -1350,17 +1311,17 @@ export default function TodayHubClient({ children, dailyTarotCards, weeklyConten
     const observer = new MutationObserver(() => { if (jump()) observer.disconnect(); });
     observer.observe(document.body, { childList: true, subtree: true });
     return () => observer.disconnect();
-  }, [illustrated, dailyTarotCards, accessGranted]);
+  }, [period, illustrated, dailyTarotCards, accessGranted]);
 
   return (
-    <main data-edition={illustrated ? active : undefined} className={`relative min-h-[100dvh] pb-28 text-slate-100 ${locale === "ko" ? styles.page : "bg-[#070A11]"}`}>
+    <main data-edition={illustrated ? active : undefined} data-period={period} className={`relative min-h-[100dvh] pb-28 text-slate-100 ${locale === "ko" ? styles.page : "bg-[#070A11]"}`}>
       <div hidden={locale === "ko"} aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <div className="absolute left-1/2 top-0 h-[600px] w-[1100px] -translate-x-1/2 bg-gradient-to-b from-purple-900/25 via-indigo-900/15 to-transparent opacity-80 blur-3xl" />
         <div className="absolute right-0 top-[500px] h-[600px] w-[600px] rounded-full bg-amber-500/10 blur-3xl" />
       </div>
 
       <div className="relative z-10 mx-auto max-w-3xl px-4 pt-[calc(env(safe-area-inset-top,0px)+14px)] sm:px-6">
-        <div className="flex items-center justify-between gap-3">
+        <div className={illustrated ? styles.mast : "flex items-center justify-between gap-3"}>
           <TopNav copy={copy} />
           <p className="break-keep text-right text-xs font-bold leading-5 text-amber-300 sm:text-sm">
             {now ? formatKstDate(new Date(now.getTime() + (period === "tomorrow" ? 86400000 : 0))) : " "}
@@ -1368,21 +1329,21 @@ export default function TodayHubClient({ children, dailyTarotCards, weeklyConten
         </div>
 
         <header className={locale === "ko" ? styles.hero : "mt-8 text-center sm:mt-12"}>
-          {illustrated ? <Image src={sceneArt("welcome")} alt="달빛 아래 천문 관측 기구와 매화" width={768} height={512} priority /> :
+          {illustrated ? <Image src={sceneArt(period === "tomorrow" ? "companions" : "welcome")} alt="" width={768} height={512} priority /> :
             locale === "ko" && <Image src="/images/fortune-chat/persona/yeoni-greet.webp" alt="반갑게 인사하는 꽃돼지 연이" width={88} height={124} className="mx-auto object-contain" priority />}
           <h1 className={locale === "ko" ? styles.title : "mt-5 text-3xl font-black tracking-tight text-white drop-shadow-md sm:text-5xl"}>{locale === "ko" ? tomorrowCopy.title[period] : copy.heroTitle}</h1>
           <p className="mx-auto mt-4 max-w-2xl break-keep text-sm leading-7 text-slate-300 sm:text-base sm:leading-8">
-            {illustrated ? "오늘을 읽어 줄 마스터를 골라 보세요." : locale === "ko" ? "궁금한 날과 운세를 골라요. 연이와 함께 핵심부터 가볍게 읽어보세요." : copy.heroLead}
+            {illustrated ? (period === "tomorrow" ? "미리 챙겨 둘 작은 지혜" : "나에게 건네는 하루의 힌트") : locale === "ko" ? "궁금한 날과 운세를 골라요. 연이와 함께 핵심부터 가볍게 읽어보세요." : copy.heroLead}
           </p>
 
         </header>
 
-        {locale === "ko" && weeklyContent && <div className={styles.periods} aria-label={tomorrowCopy.periodLabel}>
-          {([['today', tomorrowCopy.today], ['tomorrow', tomorrowCopy.tomorrow], ['weekly', tomorrowCopy.weekly]] as const).map(([value, label]) => <button key={value} type="button" aria-pressed={period === value} onClick={() => setPeriod(value)} className={`min-h-12 rounded-full border px-2 py-3 text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-rose-200 ${period === value ? 'border-rose-200 bg-white/[0.08] text-rose-50 shadow-[0_6px_16px_rgba(0,0,0,0.35)]' : 'border-rose-200/40 text-rose-100 hover:border-rose-200/70'}`}>{label}</button>)}
+        {locale === "ko" && <div className={styles.periods} id="daily-periods" aria-label={tomorrowCopy.periodLabel}>
+          {([['today', tomorrowCopy.today], ['tomorrow', tomorrowCopy.tomorrow], ['weekly', tomorrowCopy.weekly]] as const).filter(([value]) => value !== "weekly" || weeklyContent).map(([value, label]) => <button key={value} type="button" aria-pressed={period === value} onClick={() => changePeriod(value)} className={`min-h-12 rounded-full border px-2 py-3 text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-rose-200 ${period === value ? 'border-rose-200 bg-white/[0.08] text-rose-50 shadow-[0_6px_16px_rgba(0,0,0,0.35)]' : 'border-rose-200/40 text-rose-100 hover:border-rose-200/70'}`}>{label}</button>)}
         </div>}
         {accessGranted && locale === "ko" && period === "weekly" && weeklyContent}
         <div data-moonlit-form="" hidden={accessGranted && locale === "ko" && period === "weekly"}>
-        {/* 탭 */}
+        {illustrated && <h2 className={styles.choose}>마스터 선택</h2>}
         <div role="tablist" aria-label={copy.tabsAriaLabel} className={locale === "ko" ? styles.tabs : "mt-8 grid grid-cols-2 gap-2 rounded-2xl sm:grid-cols-4 border border-white/10 bg-white/[0.04] p-1.5"}>
           {TAB_KEYS.map((tab) => {
             const selected = tab.key === active;
@@ -1404,8 +1365,8 @@ export default function TodayHubClient({ children, dailyTarotCards, weeklyConten
                   selected ? "border-amber-300 bg-white/[0.08] text-amber-100 shadow-[0_6px_16px_rgba(0,0,0,0.35)]" : "border-transparent text-slate-300 hover:border-white/20"
                 }`}
               >
-                {locale === "ko" ? <Image src={illustrated ? sceneArt(tab.key) : SYSTEM_ART[tab.key].src} alt="" width={160} height={107} sizes="(max-width:600px) 44vw, 170px"/> : <span aria-hidden="true">{tab.emoji}</span>}
-                <span>{copy.tabLabel[tab.key]}{illustrated && <small aria-hidden="true">{masters[tab.key]}</small>}</span>
+                {locale === "ko" ? <Image src={illustrated ? sceneArt(tab.key) : SYSTEM_ART[tab.key].src} alt="" width={360} height={240} sizes="(max-width:600px) 44vw, 170px"/> : <span aria-hidden="true">{tab.emoji}</span>}
+                <span>{copy.tabLabel[tab.key]}{illustrated && <small>{masters[tab.key]}</small>}</span>
               </button>
             );
           })}
@@ -1471,7 +1432,6 @@ export default function TodayHubClient({ children, dailyTarotCards, weeklyConten
             <CardPanel
               tomorrow={period === "tomorrow"}
               dateKey={data.date || (now ? kstDateKey(now, period === "tomorrow" ? 1 : 0) : "")}
-              dateLabel={now ? formatKstDate(new Date(now.getTime() + (period === "tomorrow" ? 86400000 : 0))) : ""}
               card={panelCard}
               tabLabel={activeTab.label}
               copy={copy}
@@ -1484,17 +1444,25 @@ export default function TodayHubClient({ children, dailyTarotCards, weeklyConten
           )}
         </div>
 
-        {illustrated && data && !failed && panelCard && <DailyConsultations system={active}
-          signals={[panelCard.headline, panelCard.body, ...panelCard.highlights, dailyMaster(panelCard)?.insight ?? ""]} />}
+        {illustrated && data && !failed && panelCard && <button type="button" className={styles.otherDay}
+          onClick={() => {
+            changePeriod(period === "today" ? "tomorrow" : "today");
+            document.getElementById("daily-periods")?.scrollIntoView({block:"start"});
+          }}>
+          <span>{masters[active]}의 {activeTab.label}</span>
+          <strong>{period === "today" ? "내일 운세 미리 보기" : "오늘 운세 다시 보기"} <span aria-hidden="true">→</span></strong>
+        </button>}
+        {illustrated && data && !failed && panelCard && <DailyConsultations system={active} tomorrow={period === "tomorrow"}
+          signals={[panelCard.headline, panelCard.body, ...panelCard.highlights, dailyMaster(panelCard, {tomorrow: period === "tomorrow"})?.insight ?? ""]} />}
         {data&&!failed&&locale==="ko"&&<FreeQuestionNext category={active} source="today_result"/>}
 
         {/* 프로필 유도 — 날짜 기반 값은 이미 위에 나와 있고, 여기서 개인 판정을 권한다. */}
         {data && !personalized && (
           <p className="mt-6 break-keep rounded-2xl border border-rose-300/20 bg-rose-400/10 px-4 py-3 text-sm leading-7 text-rose-50">
             {copy.profileNudgePrefix}<strong className="font-bold">{copy.profileNudgeBold}</strong>{copy.profileNudgeSuffix}{" "}
-            <Link href="/ggulggul/#dpMasterCard" className="font-bold text-rose-200 underline underline-offset-2">
+            <a href="/ggulggul/#dpMasterCard" className="font-bold text-rose-200 underline underline-offset-2">
               {copy.profileCreateLink}
-            </Link>
+            </a>
           </p>
         )}
 
@@ -1513,7 +1481,7 @@ export default function TodayHubClient({ children, dailyTarotCards, weeklyConten
         {locale === "ko" && period === "today" && dailyTarotCards && <DailyTarotPanel cards={dailyTarotCards}/>}
         </>}
         </div>
-        {locale === "ko" && period === "tomorrow" && <section className="mt-8 text-rose-50" aria-labelledby="tomorrow-preparation">
+        {locale === "ko" && period === "tomorrow" && <section className={styles.prepare} aria-labelledby="tomorrow-preparation">
           <h2 id="tomorrow-preparation" className="text-xl font-bold">{tomorrowCopy.preparationTitle}</h2>
           <p className="mt-3 leading-8">{tomorrowCopy.preparation[active]}</p>
           <p className="mt-3 text-sm leading-7 text-rose-200">{tomorrowCopy.preparationNote}</p>
@@ -1532,7 +1500,7 @@ export default function TodayHubClient({ children, dailyTarotCards, weeklyConten
           </button>
         </section>}
 
-        {illustrated && <nav className={styles.shortcuts} aria-label="다른 오늘의 운세">
+        {illustrated && period === "today" && <nav className={styles.shortcuts} aria-label="다른 오늘의 운세">
           {dailyTarotCards && <button type="button" disabled={isPaying} onClick={() => {
             const tarot = document.getElementById("daily-tarot");
             if (tarot) { tarot.tabIndex = -1; tarot.focus({preventScroll:true}); tarot.scrollIntoView(); }
@@ -1541,7 +1509,7 @@ export default function TodayHubClient({ children, dailyTarotCards, weeklyConten
           <Link href="/fortune/today/"><Image src={sceneArt("zodiac")} width={72} height={48} alt=""/>별자리·띠별 운세</Link>
         </nav>}
         <details className={styles.readingGuide}><summary>운세를 읽는 방법과 자주 묻는 질문</summary>{children}</details>
-        <h2 className="mt-16 break-keep text-lg font-extrabold text-white">{copy.deeperHeading}</h2>
+        <h2 className={illustrated ? styles.browse : "mt-16 break-keep text-lg font-extrabold text-white"}>{copy.deeperHeading}</h2>
         <p className="mt-1 break-keep text-sm leading-7 text-slate-400">
           {copy.deeperLead}
         </p>

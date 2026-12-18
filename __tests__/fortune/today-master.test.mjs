@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "@jest/globals";
-import { dailyMaster } from "../../lib/fortune/today-master.mjs";
+import { labelHubPeriod } from "../../lib/fortune/hub-period.mjs";
+import { dailyMaster, masterEncouragement } from "../../lib/fortune/today-master.mjs";
 import { buildTodaySajuPublic } from "../../worker/lib/today-saju-detail.js";
 import { judgeSajuDayFortune } from "../../worker/lib/saju-day-fortune.js";
 import { calculateLifeBookAiSaju } from "../../worker/lib/life-book-ai-saju.js";
@@ -18,6 +19,16 @@ function read(card) {
   assert.ok(answer.insight && answer.action);
   assert.doesNotMatch(answer.insight + answer.action, /PRIVATE|무조건|절대|반드시/);
   assert.equal(answer.mood, card.tier?.endsWith("caution") ? "pause" : card.tier?.endsWith("auspicious") ? "rise" : "steady");
+  const closing = masterEncouragement({ ...card, body:"PRIVATE", sections:[{text:"PRIVATE"}] });
+  assert.ok(closing, card.system);
+  assert.doesNotMatch(closing, /PRIVATE|무조건|절대|반드시|100%/);
+  const tomorrow = labelHubPeriod(card, "tomorrow", "ko");
+  const next = dailyMaster(tomorrow, {tomorrow:true});
+  assert.deepEqual(Object.keys(next), ["insight","action","mood"]);
+  assert.equal(next.insight, answer.insight);
+  assert.equal(next.mood, answer.mood);
+  assert.doesNotMatch(next.action, /오늘|어제/);
+  assert.equal(masterEncouragement(tomorrow, {tomorrow:true}), closing);
   return answer.insight;
 }
 
@@ -73,5 +84,50 @@ test("보편일수와 개인일수, 마스터 넘버를 줄이지 않는다", ()
   assert.equal(results.size,12);
   for (const card of [null, {}, {system:"saju", personalized:false,anchor:"내일의 일진 · 갑자일"}, {system:"number",personalized:false,anchor:"보편일수(Universal Day) · 10"}]) {
     assert.equal(dailyMaster(card),null);
+  }
+});
+
+test("허브 라우트의 한국어 오늘·내일 요약을 공개·개인 카드 모두에서 읽는다", async () => {
+  const { handleFortuneTodayRoutes } = await import("../../worker/routes/fortune-today.js");
+  for (const period of ["today", "tomorrow"]) {
+    const tomorrow = period === "tomorrow";
+    for (const profile of ["", "&birth=1990-05-14&time=09:30&cal=solar&gender=female"]) {
+      const url = "https://code-destiny.com/api/fortune/today-hub?locale=ko&period=" + period + profile;
+      const response = await handleFortuneTodayRoutes(new Request(url), {});
+      assert.equal(response.status, 200);
+      const { systems } = await response.json();
+      for (const system of ["saju", "sukuyo", "vedic", "number"]) {
+        const card = systems[system];
+        // 로컬 환경에서 Swiss WASM이 없으면 베다점은 생성되지 않는다.
+        if (system === "vedic" && !card) {
+          assert.equal(masterEncouragement(card, { tomorrow }), "");
+          continue;
+        }
+        assert.ok(card, system);
+        assert.ok(dailyMaster(card, { tomorrow }), system);
+        assert.ok(masterEncouragement(card, { tomorrow }), system);
+        if (system !== "number" || card.personalized) {
+          assert.equal(dailyMaster(card, { tomorrow: !tomorrow }), null);
+          assert.equal(masterEncouragement(card, { tomorrow: !tomorrow }), "");
+        }
+      }
+    }
+  }
+});
+
+test("날짜·십성·관계 방향·타라 순서가 맞지 않으면 새 말을 덧붙이지 않는다", () => {
+  const opts = { tomorrow:true };
+  const base = { personalized:true, tier:"auspicious" };
+  for (const card of [
+    null, {}, {system:"tarot", personalized:false, anchor:"내일의 일진 · 갑자일"},
+    {...base, system:"saju", anchor:"내일의 일진 · 갑자일", detail:"내 일간 갑(甲) · 오늘 비견"},
+    {...base, system:"sukuyo", anchor:"내일의 수(宿) · 묘(昴)", detail:"내 본명수 대비 영친(栄親)", headline:"오늘은 영(栄)의 자리"},
+    {...base, system:"sukuyo", anchor:"내일의 수(宿) · 묘(昴)", detail:"내 본명수 대비 영친(栄親)", headline:"내일은 우(友)의 자리"},
+    {...base, system:"vedic", anchor:"내일의 달자리 · 로히니 (지배성 달)", detail:"내 본명 별자리에서 2번째 자리", headline:"잔마(生)"},
+    {system:"number", personalized:false, anchor:"개인일수(Personal Day) · 4"},
+    {system:"number", personalized:true, anchor:"개인일수(Personal Day) · 4", headline:"내일 내 수는 8"},
+  ]) {
+    assert.equal(dailyMaster(card, opts), null);
+    assert.equal(masterEncouragement(card, opts), "");
   }
 });

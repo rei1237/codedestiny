@@ -8,6 +8,9 @@ import styles from "./daily-story.module.css";
 
 type Props = {
   system: StorySystem;
+  tomorrow?: boolean;
+  encouragement?: string;
+  personalized?: boolean;
   id: string;
   date: string;
   label: string;
@@ -32,20 +35,22 @@ function SceneArt({ scene, mood, inset = false }: { scene: StorySystem; mood?: M
   if (failed) return null;
   // Same local artwork for the page and the generated PNG. No remote image optimizer.
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={sceneArt(scene,mood)} width={750} height={500} alt={sceneTitles[scene][0]}
+  return <img src={sceneArt(scene,mood)} width={750} height={500} alt={mood ? masters[scene] + "의 운세 삽화" : sceneTitles[scene][0]}
     className={inset ? styles.inset : styles.art} loading={inset ? "lazy" : "eager"}
     onError={() => setFailed(true)} />;
 }
 
 export default function DailyStory({
   id, system, label, date, title, summary, anchor, footnote, highlights, score, master, takeaway, badge,
+  tomorrow = false, encouragement, personalized,
   lucky, practice, href, detailHref, card,
 }: Props) {
   const [large, setLarge] = useState(false);
   const [plain, setPlain] = useState(false);
   const mood: Mood = system !== "number" && (master?.mood === "rise" || master?.mood === "pause")
     ? master.mood : resultMood(system,score,card,lucky?.number,practice);
-  const caption = takeaway || master?.action || (system === "zodiac" || system === "animal" ? "오늘의 키워드 · " + title : sceneTitles[system][1]);
+  const day = tomorrow ? "내일" : "오늘";
+  const caption = takeaway || master?.action || (system === "zodiac" || system === "animal" ? "오늘의 키워드 · " + title : sceneTitles[system][1].replace("오늘", day));
   const context = system === "zodiac" || system === "animal";
   const tarot = system === "tarot";
 
@@ -55,7 +60,7 @@ export default function DailyStory({
       <button type="button" aria-pressed={large} onClick={() => setLarge(!large)}>{large ? "기본 글씨" : "큰 글씨"}</button>
       <a href={"#" + id + "-share"}>공유하기</a>
     </div>
-    <article id={id} aria-label={label + " 오늘의 운세"} data-fortune-scroll className={styles.paper}>
+    <article id={id} aria-label={label + " " + day + "의 운세"} data-fortune-scroll className={styles.paper}>
       <header>
         <p className={styles.byline}>{masters[system]}의 {label} <span>{date.replace(/-/g, ". ")}</span></p>
         <h2>{caption}</h2>
@@ -67,13 +72,13 @@ export default function DailyStory({
           <p>{master.insight}</p>
         </div>}
         {practice && !master && <div className={styles.practice}>
-          <strong>오늘의 작은 실천</strong>
+          <strong>{day}의 작은 실천</strong>
           <p>{practice}</p>
         </div>}
         {!tarot && <section className={styles.reading}>
           {!plain && <SceneArt key={system} scene={system} inset/>}
           <h3>{context ? "오늘의 흐름" : title}</h3>
-          {anchor && <p className={styles.meta}>{anchor}</p>}
+          {anchor && <p className={styles.meta}>{master && <strong>{personalized ? "내 운세의 근거" : "공통 운세의 근거"}<br/></strong>}{anchor}</p>}
           {badge || (context && score != null && <p className={styles.meta}>총운 {score}/10</p>)}
           {summary && <p className={styles.summary}>{summary}</p>}
           {!!highlights?.length && <ul>{highlights.map((line) => <li key={line}>{line}</li>)}</ul>}
@@ -81,20 +86,21 @@ export default function DailyStory({
         </section>}
         {lucky && <section className={styles.clues}>
           <dl>
-            <div><dt>오늘의 색</dt><dd>{lucky.swatch && <i style={{backgroundColor:lucky.swatch}}/>}{lucky.colorKr}</dd></div>
-            <div><dt>오늘의 숫자</dt><dd>{lucky.number}</dd></div>
+            <div><dt>{day}의 색</dt><dd>{lucky.swatch && <i style={{backgroundColor:lucky.swatch}}/>}{lucky.colorKr}</dd></div>
+            <div><dt>{day}의 숫자</dt><dd>{lucky.number}</dd></div>
           </dl>
-          {master && practice && <p className={styles.note}><strong>오늘의 작은 실천</strong><br/>{practice}</p>}
+          {master && practice && <p className={styles.note}><strong>{day}의 작은 실천</strong><br/>{practice}</p>}
           {lucky.why && <p className={styles.note}>{lucky.why}</p>}
         </section>}
         {tarot && <p className={styles.meta}>{title}</p>}
         {detailHref && <a data-html2canvas-ignore="true" className={styles.detail} href={detailHref}>분야별 운세 자세히 보기</a>}
+        {encouragement && <p className={styles.closing}>{encouragement}</p>}
         <p className={styles.signature}>{masters[system]} · 꿀꿀 운세</p>
       </div>
     </article>
     <div className={styles.share} id={id + "-share"}>
-      <DailyShare system={system} date={date} label={masters[system] + ' · ' + label} caption={caption}
-        practice={practice ?? ""} href={href} art={sceneArt(system,mood)}
+      <DailyShare tomorrow={tomorrow} system={system} date={date} label={masters[system] + ' · ' + label} caption={caption}
+        practice={encouragement || practice || ""} href={href} art={sceneArt(system,mood)}
         targetId={tarot ? undefined : id} fileName={id + "-" + date}/>
     </div>
   </div>;

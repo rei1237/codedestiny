@@ -15,10 +15,12 @@ export type DailyShareProps = DailyImage & {
 
 export default function DailyShare(props: DailyShareProps) {
   // A result change must discard the previous preview and its ready-to-share file.
-  return <SharePanel key={JSON.stringify(props)} {...props} />;
+  const adapt = (text: string) => props.tomorrow ? text.replaceAll("오늘", "내일") : text;
+  return <SharePanel key={JSON.stringify(props)} {...props}
+    label={adapt(props.label)} caption={adapt(props.caption)} practice={adapt(props.practice)} />;
 }
 
-function SharePanel({ system, label, date, art, caption, practice, href, targetId, fileName }: DailyShareProps) {
+function SharePanel({ tomorrow = false, system, label, date, art, caption, practice, href, targetId, fileName }: DailyShareProps) {
   const [open, setOpen] = useState(false);
   const [story, setStory] = useState(false);
   const [preview, setPreview] = useState<{ file: File; url: string } | null>(null);
@@ -30,18 +32,20 @@ function SharePanel({ system, label, date, art, caption, practice, href, targetI
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const link = dailyShareUrl(system, href);
-  const base = "today-" + system + "-" + date;
-  const full = useCaptureShare({ targetId: targetId || "", fileName: fileName || base, shareTitle: label, shareText: "" });
+  const day = tomorrow ? "내일" : "오늘";
+  const period = tomorrow ? "tomorrow" : "today";
+  const link = dailyShareUrl(system, href, tomorrow);
+  const base = period + "-" + system + "-" + date;
+  const full = useCaptureShare({ targetId: targetId || "", fileName: tomorrow ? base : fileName || base, shareTitle: label, shareText: "" });
   function record(stage: string) {
-    trackEvent("daily_comic_share", { stage, system, format: story ? "story" : "square" });
+    trackEvent("daily_comic_share", { stage, period, system, format: story ? "story" : "square" });
   }
 
   useEffect(() => {
     if (!open) return;
     let gone = false;
     let url = "";
-    renderDailyImage({ system, label, date, art, caption, practice }, story).then(blob => {
+    renderDailyImage({ tomorrow, system, label, date, art, caption, practice }, story).then(blob => {
       if (gone) return;
       const file = new File([blob], base + (story ? "-story" : "-square") + ".png", { type: "image/png" });
       url = URL.createObjectURL(file);
@@ -49,14 +53,14 @@ function SharePanel({ system, label, date, art, caption, practice, href, targetI
     }).catch(() => {
       if (!gone) {
         setFailed(true);
-        trackEvent("daily_comic_share", { stage: "image_failed", system, format: story ? "story" : "square" });
+        trackEvent("daily_comic_share", { stage: "image_failed", period, system, format: story ? "story" : "square" });
       }
     });
     return () => {
       gone = true;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [open, system, label, date, art, caption, practice, story, base, retry]);
+  }, [open, tomorrow, period, system, label, date, art, caption, practice, story, base, retry]);
 
   function reset() {
     setNotice("");
@@ -85,7 +89,7 @@ function SharePanel({ system, label, date, art, caption, practice, href, targetI
         record("fallback");
         return;
       }
-      await navigator.share({ files, title: "꿀꿀 운세", text: "너의 오늘은 어때? " + link });
+      await navigator.share({ files, title: "꿀꿀 운세", text: "너의 " + day + "은 어때? " + link });
       record("shared");
     } catch (error) {
       if ((error as Error)?.name !== "AbortError") {
@@ -109,7 +113,7 @@ function SharePanel({ system, label, date, art, caption, practice, href, targetI
   return <div className={styles.root}>
     <button ref={trigger} type="button" aria-haspopup="dialog" className={styles.primary}
       onClick={() => { dialog.current?.showModal(); setOpen(true); record("open"); }}>
-      <Share2 size={18} aria-hidden="true" /> 오늘의 한 컷 공유하기
+      <Share2 size={18} aria-hidden="true" /> {day}의 한 컷 공유하기
     </button>
     {targetId && <button type="button" disabled={!!full.busy} onClick={full.save}>
       <Download size={16} aria-hidden="true" />{full.busy ? "저장 준비 중…" : "전체 결과 이미지 저장"}
@@ -117,7 +121,7 @@ function SharePanel({ system, label, date, art, caption, practice, href, targetI
     {full.notice && <p role="status">{full.notice}</p>}
     <dialog ref={dialog} aria-labelledby={titleId} className={styles.dialog}
       onClose={() => { setOpen(false); reset(); trigger.current?.focus(); }}>
-      <header><h3 id={titleId}>오늘의 한 컷</h3>
+      <header><h3 id={titleId}>{day}의 한 컷</h3>
         <button type="button" aria-label="닫기" onClick={() => dialog.current?.close()}><X aria-hidden="true" size={22} /></button>
       </header>
       <div className={styles.formats} role="group" aria-label="이미지 비율">
@@ -134,7 +138,7 @@ function SharePanel({ system, label, date, art, caption, practice, href, targetI
           <button type="button" onClick={() => { reset(); setRetry(value => value + 1); }}>다시 시도하기</button>
         </div> : <p role="status">그림을 준비하고 있어요.</p>}
       </div>
-      <p>그림에는 위 내용만 담겨요. 링크를 열면 친구가 자신의 오늘 운세를 볼 수 있어요.</p>
+      <p>그림에는 위 내용만 담겨요. 링크를 열면 친구가 자신의 {day} 운세를 볼 수 있어요.</p>
       <button type="button" className={styles.primary} disabled={!preview || sending} onClick={share}>
         <Share2 aria-hidden="true" size={18} />{sending ? "공유 중…" : "그림 공유하기"}
       </button>

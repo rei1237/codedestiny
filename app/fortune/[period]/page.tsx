@@ -31,6 +31,7 @@ import YeoniPortrait from "./YeoniPortrait";
 import { getPeriodReading } from "@/lib/fortune/period-readings";
 import tomorrowStyles from "./tomorrow.module.css";
 import todayStyles from "./today-signs.module.css";
+import { sceneArt, sceneTitles } from "@/lib/fortune/today-scenes";
 
 export const dynamicParams = false;
 
@@ -188,80 +189,89 @@ export default function FortunePeriodHubPage({ params }: { params: { period: str
     { name: "오늘의 운세", path: "/today" },
     { name: `${label} 운세`, path: seo.path },
   ]);
+  const breadcrumb = (
+    <nav aria-label="위치" className={`flex flex-wrap items-center gap-1.5 text-xs ${MUTED}`}>
+      <Link href="/" className="inline-flex min-h-11 min-w-11 items-center justify-center hover:underline" data-cd-trans="home.nav.home">홈</Link>
+      <span aria-hidden="true">›</span>
+      <Link href="/today/" className="inline-flex min-h-11 items-center hover:underline">오늘의 운세</Link>
+      <span aria-hidden="true">›</span>
+      <span className={ACCENT}>{period === "today" ? "별자리·띠별 운세" : `${label} 운세`}</span>
+    </nav>
+  );
 
   return (
     <>
       <main className="cd-yeoni-surface min-h-screen bg-[linear-gradient(180deg,#fffaf7_0%,#fff3f8_44%,#fffaf7_100%)] pb-24 text-[#3c1830] dark:bg-[linear-gradient(165deg,#3a0e28_0%,#2e0a20_55%,#24081a_100%)] dark:text-[#fff1f7]">
         <div className={`mx-auto max-w-5xl px-4 pt-8 sm:px-6 sm:pt-12 ${period === "today" ? todayStyles.hub : ""}`}>
-          <nav aria-label="위치" className={`flex flex-wrap items-center gap-1.5 text-xs ${MUTED}`}>
-            <Link href="/" className="inline-flex min-h-11 min-w-11 items-center justify-center hover:underline" data-cd-trans="home.nav.home">홈</Link>
-            <span aria-hidden="true">›</span>
-            <Link href="/today/" className="inline-flex min-h-11 items-center hover:underline">오늘의 운세</Link>
-            <span aria-hidden="true">›</span>
-            <span className={ACCENT}>{label} 운세</span>
-          </nav>
-
-          {period === "tomorrow" ? (
-            <header className={tomorrowStyles.hero}>
-              <h1>{copy.tomorrowHeading}</h1>
-              <p className={tomorrowStyles.date}>{sample.rangeLabel}</p>
-              <p className={tomorrowStyles.lead}>{copy.tomorrowLead}</p>
-              <p className={tomorrowStyles.intro}>{copy.tomorrowIntro}</p>
-            </header>
-          ) : period === "today" ? (
-            <header className={todayStyles.intro}>
-              <h1>별자리와 띠로 보는 오늘의 운세</h1>
-              <p><time dateTime={sample.dateKey}>{sample.rangeLabel}</time> · 생일이나 태어난 해로 내 운세를 찾아보세요.</p>
-              <div className={todayStyles.shortcuts}>
-                <a href="#choose-zodiac">별자리로 찾기</a>
-                <a href="#choose-animal">띠로 찾기</a>
-              </div>
-            </header>
-          ) : (
-          <header className="mt-6 flex items-start gap-4 sm:gap-6">
-            <div className="min-w-0 flex-1">
-              <p className={`text-xs font-bold tracking-wider ${ACCENT}`}>{sample.rangeLabel}</p>
-              <h1 className="mt-3 break-keep text-3xl font-black leading-tight sm:text-4xl">
-                {`${label} 운세`}
-              </h1>
-              <p className={`mt-3 max-w-2xl break-keep text-sm leading-7 ${MUTED}`}>
-                {siteSeo.brandName}에서 보는 {label} 운세입니다. 별자리 12종과 띠 12종을 한자리에 모았습니다.{" "}
-                {isDailyPeriod(hub.period)
-                  ? "날짜가 바뀌면 그날의 일일 운세로 자동 갱신됩니다."
-                  : "기간이 바뀌면 그 구간을 기준으로 다시 계산됩니다."}{" "}
-                일진·월건·절기와 달의 위치를 실제로 계산한 값을 각 기질에 대입해 총운·애정운·재물운·건강운·직장운으로
-                나누고, 점수가 어떤 값에서 나왔는지 근거를 함께 공개합니다. 로그인 없이 무료입니다.
-              </p>
+          {period === "today" ? (
+            <div className={todayStyles.night}>
+              {breadcrumb}
+              <header className={todayStyles.intro}>
+                <h1>별자리와 띠로 보는 <span>오늘의 운세</span></h1>
+                <time dateTime={sample.dateKey}>{sample.rangeLabel}</time>
+                <div className={todayStyles.shortcuts}>
+                  <a href="#choose-zodiac">별자리로 찾기</a>
+                  <a href="#choose-animal">띠로 찾기</a>
+                </div>
+              </header>
+              <nav aria-labelledby="choose-sign-heading" className={todayStyles.spread}>
+                <h2 id="choose-sign-heading" className="sr-only">{copy.chooseSign}</h2>
+                {([
+                  { kind: "zodiac", title: "별자리 운세", hint: copy.chooseZodiac, models: zodiacModels },
+                  { kind: "animal", title: "띠별 운세", hint: copy.chooseAnimal, models: animalModels },
+                ] as const).map(({ kind, title, hint, models }) => (
+                  <section key={kind} id={`choose-${kind}`} className={todayStyles[kind]}>
+                    <header>
+                      <Image unoptimized src={sceneArt(kind)} alt={sceneTitles[kind][0]} width={768} height={512} priority={kind === "zodiac"} />
+                      <div><h3>{title}</h3><p>{hint}</p></div>
+                    </header>
+                    <ul>
+                      {models.map(({ profile }) => (
+                        <li key={profile.id}>
+                          <Link href={`/fortune/today/${profile.id}/`} data-cd-cross-sell="/fortune/today/" data-cd-cta-placement="primary" data-cd-target-service="zodiac">
+                            <strong>{profile.nameKo}</strong>
+                            <span>{profile.rangeLabel}</span>
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                              <path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ))}
+              </nav>
             </div>
-            <YeoniPortrait mood="greet" size={104} priority className="mt-1 hidden sm:block" />
-          </header>
-
-          )}
-          {period === "today" && (
-            <nav aria-labelledby="choose-sign-heading" className={todayStyles.spread}>
-              <h2 id="choose-sign-heading" className="sr-only">{copy.chooseSign}</h2>
-              {([
-                { kind: "zodiac", title: "별자리 운세", hint: copy.chooseZodiac, models: zodiacModels },
-                { kind: "animal", title: "띠별 운세", hint: copy.chooseAnimal, models: animalModels },
-              ] as const).map(({ kind, title, hint, models }) => (
-                <section key={kind} id={`choose-${kind}`} className={todayStyles[kind]}>
-                  <header>
-                    <div><h3>{title}</h3><p>{hint}</p></div>
-                    <Image src={`/images/today/scenes/${kind}.webp`} alt="" width={432} height={288} sizes="(max-width: 480px) 45vw, 250px" priority={kind === "zodiac"} />
-                  </header>
-                  <ul>
-                    {models.map(({ profile }) => (
-                      <li key={profile.id}>
-                        <Link href={`/fortune/today/${profile.id}/`} data-cd-cross-sell="/fortune/today/" data-cd-cta-placement="primary" data-cd-target-service="zodiac">
-                          <strong>{profile.nameKo}</strong>
-                          <span>{profile.rangeLabel}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ))}
-            </nav>
+          ) : (
+            <>
+              {breadcrumb}
+              {period === "tomorrow" ? (
+                <header className={tomorrowStyles.hero}>
+                  <h1>{copy.tomorrowHeading}</h1>
+                  <p className={tomorrowStyles.date}>{sample.rangeLabel}</p>
+                  <p className={tomorrowStyles.lead}>{copy.tomorrowLead}</p>
+                  <p className={tomorrowStyles.intro}>{copy.tomorrowIntro}</p>
+                </header>
+              ) : (
+              <header className="mt-6 flex items-start gap-4 sm:gap-6">
+                <div className="min-w-0 flex-1">
+                  <p className={`text-xs font-bold tracking-wider ${ACCENT}`}>{sample.rangeLabel}</p>
+                  <h1 className="mt-3 break-keep text-3xl font-black leading-tight sm:text-4xl">
+                    {`${label} 운세`}
+                  </h1>
+                  <p className={`mt-3 max-w-2xl break-keep text-sm leading-7 ${MUTED}`}>
+                    {siteSeo.brandName}에서 보는 {label} 운세입니다. 별자리 12종과 띠 12종을 한자리에 모았습니다.{" "}
+                    {isDailyPeriod(hub.period)
+                      ? "날짜가 바뀌면 그날의 일일 운세로 자동 갱신됩니다."
+                      : "기간이 바뀌면 그 구간을 기준으로 다시 계산됩니다."}{" "}
+                    일진·월건·절기와 달의 위치를 실제로 계산한 값을 각 기질에 대입해 총운·애정운·재물운·건강운·직장운으로
+                    나누고, 점수가 어떤 값에서 나왔는지 근거를 함께 공개합니다. 로그인 없이 무료입니다.
+                  </p>
+                </div>
+                <YeoniPortrait mood="greet" size={104} priority className="mt-1 hidden sm:block" />
+              </header>
+              )}
+            </>
           )}
           {period === "today" && (
             <section aria-labelledby="today-reading-choice" className={tomorrowStyles.guide}>
