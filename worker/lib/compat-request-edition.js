@@ -15,8 +15,12 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** requestId 가 만들어진 시각(ms). 읽지 못하면 null. */
 export function compatRequestMintedAt(requestId, now = Date.now()) {
   const text = typeof requestId === "string" ? requestId.trim() : "";
-  const tail = text.slice(text.lastIndexOf(":") + 1);
-  if (!text.startsWith("compat-archive:") || !STAMP.test(tail)) return null;
+  // 숙요 기본 궁합(3-3)은 'sukuyo-paid:<기능>|<카드>|<Date.now() 36진수><난수>'(js/saju-engine-tarot-sukuyo-quantum.js syNewSukuyoPaymentRequestId).
+  // 꼬리가 없는 예전 고정값('sukuyo-paid:<기능>|<카드>')은 시각을 모르는 결제라 옛 판이다.
+  const sukuyo = text.startsWith("sukuyo-paid:");
+  const parts = text.split("|");
+  const tail = sukuyo ? (parts.length >= 3 ? parts[parts.length - 1] : "") : text.slice(text.lastIndexOf(":") + 1);
+  if (!(sukuyo || text.startsWith("compat-archive:")) || !STAMP.test(tail)) return null;
   const time = parseInt(tail.slice(0, 8), 36);
   return Number.isFinite(time) && time >= EARLIEST && time <= now + DAY_MS ? time : null;
 }
