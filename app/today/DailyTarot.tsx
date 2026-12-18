@@ -8,8 +8,6 @@ import {fortuneTeaHouseAssets} from '@/src/features/fortune-tea-house/data/asset
 import {FreeQuestionNext} from '../components/QuestionJourney';
 import {trackEvent} from '@/lib/analytics';
 import {DAILY_MEANINGS,DAILY_POSITIONS,DAILY_TAROT_KEY,kstDay,newDailyReading,restoreDailyReading,pickDailyCard,revealDailyCard,sharedDailyCards,dailySpread} from '@/lib/tarot/daily-three.mjs';
-import DailyStory from '@/components/fortune/scroll/DailyStory';
-import DailyConsultations from "@/components/fortune/scroll/DailyConsultations";
 import styles from './daily-tarot.module.css';
 import PublicInsightCard from '@/components/fortune/PublicInsightCard';
 
@@ -37,7 +35,16 @@ function CardImage({card,alt}:{card:DailyTarotCard;alt:string}){
  return <img src={sources[index]} alt={alt} width={480} height={720} decoding="async" onError={()=>setIndex(current=>current<sources.length-1?current+1:current)}/>;
 }
 
-export default function DailyTarot({cards,tossOwner}:{cards:DailyTarotCard[];tossOwner?:string}) {
+// 토스의 오프라인 번들에는 웹 전용 삽화와 상담 카탈로그를 포함하지 않는다.
+type DailyTarotProps = {
+ cards: DailyTarotCard[];
+ tossOwner?: string;
+ webExtras?: {
+  DailyStory: typeof import('@/components/fortune/scroll/DailyStory').default;
+  DailyConsultations: typeof import('@/components/fortune/scroll/DailyConsultations').default;
+ };
+};
+export default function DailyTarot({cards,tossOwner,webExtras}:DailyTarotProps) {
  const storageKey=tossOwner?'toss:daily-three:'+tossOwner:DAILY_TAROT_KEY;
  const [reading,setReading]=useState<Reading|null>(null);
  const [today,setToday]=useState(''),[ready,setReady]=useState(false),[storageOk,setStorageOk]=useState(true);
@@ -287,7 +294,7 @@ export default function DailyTarot({cards,tossOwner}:{cards:DailyTarotCard[];tos
     </div>}
    </div>
    {showResult&&<div ref={result} tabIndex={-1} className={styles.result+(played?' '+styles.play:'')}>
-    {!tossOwner && <DailyStory id="today-tarot-story" system="tarot" label="오늘의 타로" date={reading.date}
+    {!tossOwner && webExtras && <webExtras.DailyStory id="today-tarot-story" system="tarot" label="오늘의 타로" date={reading.date}
       title={DAILY_POSITIONS[2]+' · '+cards[selected[2]].name} card={selected[2]}
       takeaway={master?.verdict} practice={DAILY_MEANINGS[selected[2]][2]} href="/today/#daily-tarot"/>}
     {master&&<div className={styles.verdict} style={riseIndex(0)}><small>오늘 · 세 장을 모두 읽은 결론</small><p>{master.verdict}</p></div>}
@@ -309,7 +316,7 @@ export default function DailyTarot({cards,tossOwner}:{cards:DailyTarotCard[];tos
      <p>“세 장의 답을 전부 해내려 하지 않아도 돼요. 오늘 마음에 남은 한 가지면 충분해요.”</p><small>꽃돼지 연이</small>
      <p className={styles.note} role="status">종합 풀이를 불러오지 못했어요. 페이지를 새로 열면 다시 읽을 수 있어요.</p>
     </div>}
-    {!tossOwner&&<DailyConsultations system="tarot" signals={selected.map((id,index)=>DAILY_MEANINGS[id][index])}/>}
+    {!tossOwner&&webExtras&&<webExtras.DailyConsultations system="tarot" signals={selected.map((id,index)=>DAILY_MEANINGS[id][index])}/>}
    </div>}
    {showResult&&<footer className={styles.ending}>
     {!tossOwner&&<PublicInsightCard brand="daily" source="daily" day={reading.date} choices={selected.map((id,index)=>({id:String(id),label:DAILY_POSITIONS[index]+' · '+cards[id].name,text:DAILY_MEANINGS[id][index]}))}/>}
