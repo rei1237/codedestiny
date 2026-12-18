@@ -124,3 +124,18 @@ test("VVIP edition 4 with an unknown birth time reads the day's moon range and s
   expect(lead.paragraphs.join(" ")).toContain("태어난 시각을 몰라");
   expect(lead.paragraphs.join(" ")).not.toMatch(/파다\(|라그나 /);
 });
+
+test("nakshatra compat: edition 4 puts both temperaments first, edition 3 is the same result without them", async () => {
+  const body = { a: BIRTH, b: { ...BIRTH, year: 1992, month: 2, day: 3 } };
+  swiss.mockImplementation(async (_env, input) => ({ ...CHART, planets: { ...PLANETS, Moon: input.year === 1992 ? 40.5 : PLANETS.Moon, Sun: input.year === 1992 ? 290.1 : PLANETS.Sun } }));
+  const four = await (await nakshatra.resolveCompat({}, body, { edition: 4 })).json();
+  const three = await (await nakshatra.resolveCompat({}, body, { edition: 3 })).json();
+  expect(three.temperaments).toBeUndefined();
+  const { temperaments, ...rest } = four;
+  expect(JSON.stringify(rest) === JSON.stringify(three)).toBe(true);
+  expect(temperaments.people.map((row) => row.who)).toEqual(["a", "b"]);
+  expect(temperaments.people[0].evidence).toMatch(/^달 .+ 낙샤트라/);
+  // 결제와 묶이지 않은 새 계산은 가장 새 판이다.
+  const free = await (await nakshatra.resolveCompat({}, body, {})).json();
+  expect(free.temperaments).toEqual(temperaments);
+});
