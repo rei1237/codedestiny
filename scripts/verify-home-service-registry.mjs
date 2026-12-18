@@ -327,7 +327,11 @@ for (const { role, sectionIds, label } of PLACEMENTS) {
     const promo = role === "quick" ? FREE_PROMO_FEATURED.find(feature => feature.serviceId === id) : null;
     const collection = role === "quick" && !promo ? item.quickCollection : null;
     const expectedHref = promo ? freePromoItemHref(promo) : role === "quick" && item.quickHref ? item.quickHref : collection ? `#${collection}` : role === "recommended" && item.recommendedHref ? item.recommendedHref : item.href;
-    if (promo && (promo.action || item.action || attrOf(head, "data-action"))) {
+    if (promo?.href) {
+      if (promo.href !== (item.quickHref || item.href) || promo.action || attrOf(head, "data-action")) {
+        fail(`${label} 카드 "${id}": 바로가기 주소가 레지스트리와 다르거나 실행 액션이 섞였다`);
+      }
+    } else if (promo) {
       if (!promo.action || promo.action !== item.action || promo.action !== attrOf(head, "data-action")) {
         fail(`${label} 카드 "${id}": 무료 캠페인·레지스트리·화면 action 이 일치해야 한다`);
       }

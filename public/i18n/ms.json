@@ -22931,16 +22931,16 @@
   },
   "freePromo": {
     "badge": "3 bulan · Bacaan asas percuma",
-    "title": "Taman bacaan percuma Yeoni",
+    "title": "Taman bulan Yeoni",
     "until": "Hingga {date} · Akses berbayar dirancang selepas itu",
     "note": "Tidak termasuk item yang memaparkan harga, seperti konsultasi AI dan bacaan AI, bacaan Saju Ringan dan kitaran sepuluh tahun, penjaga Saju serta analisis keserasian Saju AI.",
-    "cta": "Mulakan Manseryeok asas percuma",
+    "cta": "Lihat Saju saya",
     "share": "Beritahu rakan selagi percuma",
     "shareText": "Terokai bacaan asas Manseryeok, Ziwei dan astrologi percuma hingga {date}.",
     "copied": "Pautan disalin. Tampal untuk dihantar kepada rakan.",
     "copyFailed": "Pautan tidak dapat disalin. Sila salin dari bar alamat.",
     "tileBadge": "Percuma 3 bulan",
-    "bubble": "Pilih bacaan percuma daripada Manseryeok, tarot dan tradisi dunia.",
+    "bubble": "Terokai Saju, astrologi dan tarot.",
     "groupFun": "Kandungan Saju yang seronok",
     "groupClassic": "Saju klasik",
     "groupMore": "Bacaan lain",
@@ -22954,7 +22954,7 @@
       "skillTree": "Pohon kemahiran hidup",
       "bias": "Takdir bias",
       "animal": "Bacaan haiwan 12 peringkat",
-      "natal": "Carta lahir & 12 Shinsal",
+      "natal": "Saju",
       "seasonRhythm": "Irama musim",
       "compat": "Keserasian Saju",
       "manse": "Manseryeok",
@@ -22969,7 +22969,7 @@
       "promptHub": "Penjana prompt",
       "brain": "My brain map"
     },
-    "all": "Lihat semua bacaan percuma",
+    "all": "Semua bacaan",
     "start": "Mulakan sekarang",
     "desc": {
       "natal": "Sifat melalui empat tiang",
@@ -23002,7 +23002,8 @@
       "ziwei": "Lihat carta Ziwei saya",
       "sukuyo": "Lihat rumah bulan kelahiran saya",
       "vedic": "Lihat peta langit saya",
-      "astro": "Lihat carta kelahiran saya"
+      "astro": "Lihat carta kelahiran saya",
+      "manse": "Buka kalendar"
     },
     "freeBadge": "Free",
     "minutes": "About {n} min"

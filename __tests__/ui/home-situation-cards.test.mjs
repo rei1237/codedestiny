@@ -76,13 +76,13 @@ test('situation cards open in My and retain the Korean-only scope', () => {
   const doc = new JSDOM(shell).window.document;
   assert.ok(doc.querySelector('#cdAccountSheet .yh-situations'));
   assert.equal(doc.querySelector('.yh-home .yh-situations'), null);
-  assert.ok(doc.querySelector('#cdAccountSheet #cdhFreePromo'));
+  assert.ok(doc.querySelector('#cdHomeFunnel > #cdhFreePromo'));
   assert.match(read('styles/yehwa-home.css'), /html:not\(\[lang="ko"\]\) \.yh-situations\{display:none\}/);
 });
 
 test('free promo cards name the result instead of a uniform start label', () => {
   const labels = Object.fromEntries(FREE_PROMO_FEATURED.map(item => [item.id, item.cta]));
-  assert.deepEqual(labels, { natal: '내 명식 보기', tarot: '카드 뽑기', ziwei: '내 명반 보기', sukuyo: '본명숙 보기', vedic: '하늘 지도 보기', astro: '출생 차트 보기' });
+  assert.deepEqual(labels, { natal: '내 명식 보기', manse: '만세력 열기', tarot: '카드 뽑기', ziwei: '내 명반 보기', sukuyo: '본명숙 보기', vedic: '하늘 지도 보기', astro: '출생 차트 보기' });
   const authored = JSON.parse(read('i18n/authored/freePromo-01.json'));
   const shell = read('index.html');
   for (const item of FREE_PROMO_FEATURED) {

@@ -22931,16 +22931,16 @@
   },
   "freePromo": {
     "badge": "3 months only · Free basic readings",
-    "title": "Yeoni’s garden of free readings",
+    "title": "Yeoni’s Moonlit Garden",
     "until": "Until {date} · Paid access planned afterwards",
     "note": "Items shown with a price are not included, such as AI consultations and AI readings, the Light Saju and ten-year cycle readings, the Saju guardian, and the AI Saju compatibility analysis.",
-    "cta": "Start free basic Saju",
+    "cta": "Read my Saju",
     "share": "Tell a friend while it's free",
     "shareText": "Explore free basic Saju, Ziwei and astrology readings until {date}.",
     "copied": "Link copied. Paste it to send to a friend.",
     "copyFailed": "Couldn't copy the link. Please copy it from the address bar.",
     "tileBadge": "Free for 3 months",
-    "bubble": "Explore free readings, from Saju and tarot to traditions around the world.",
+    "bubble": "Explore your questions through Saju, astrology and tarot.",
     "groupFun": "Fun Saju picks",
     "groupClassic": "Classic Saju",
     "groupMore": "More readings",
@@ -22954,7 +22954,7 @@
       "skillTree": "Life skill tree",
       "bias": "Bias destiny",
       "animal": "12-stage animal reading",
-      "natal": "Natal chart & 12 Shinsal",
+      "natal": "Saju",
       "seasonRhythm": "Seasonal rhythm",
       "compat": "Saju compatibility",
       "manse": "Manseryeok",
@@ -22969,7 +22969,7 @@
       "promptHub": "Prompt generator",
       "brain": "My brain map"
     },
-    "all": "See all free readings",
+    "all": "All readings",
     "start": "Start reading",
     "desc": {
       "natal": "Read your nature through the four pillars",
@@ -23002,7 +23002,8 @@
       "ziwei": "See my Ziwei chart",
       "sukuyo": "See my birth mansion",
       "vedic": "See my sky map",
-      "astro": "See my birth chart"
+      "astro": "See my birth chart",
+      "manse": "Open calendar"
     },
     "freeBadge": "Free",
     "minutes": "About {n} min"

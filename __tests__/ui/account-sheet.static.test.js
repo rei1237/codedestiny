@@ -89,7 +89,7 @@ test("마이에서 일상과 상담 기록을 기존 서비스 주소로 연다"
       [".my-archive", "/records/"],
       [".my-archive", "/yeongnyangi/library/"],
       [".my-archive", "/fortune-chat/"],
-      [".my-fortune-guide", "/ggulggul/?action=cdHomeTarotEntry"],
+      [".my-fortune-guide", "#cdhFreePromo"],
     ];
     for (const [area, href] of routes) {
       const links = Array.from(my.querySelector(area).querySelectorAll('a[href]'));
