@@ -82,7 +82,9 @@ test('product screen requires a tea cup before the CTA and reads cups from the t
   const screen = read('app/consultations/[slug]/_flow-v2/FlowV2ProductScreen.tsx');
   assert.match(screen, /from '@\/src\/features\/fortune-tea-house\/data\/teaCups'/);
   assert.match(screen, /disabled=\{busy \|\| Boolean\(blocked\)\}/);
-  assert.match(screen, /cupId \}\);/);
+  // STEP 4: CTA 는 로그인 판정 뒤 같은 인계 객체(찻잔 포함)로 startCheckout 을 부른다.
+  assert.match(screen, /const handoff = \{[^}]*cupId \};/);
+  assert.match(screen, /startCheckout\(item, depth, handoff\)/);
 });
 
 test('heukwol consumes the one-shot profile handoff on mount', () => {

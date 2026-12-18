@@ -3,7 +3,9 @@
 // FLOW_V2 STEP 3 상품 화면: 헤더 → 진행 요약 → 깊이 → 입력 → 고정 CTA → 접힌 안내.
 // lib/flow-v2/flags.mjs FLOW_V2 가 true 일 때만 app/consultations/[slug]/page.tsx 가 이 화면을 렌더한다.
 // CTA 는 결제를 하지 않는다. 입력을 기존 상품 페이지 채널에 넘기고 그 페이지로 이동한다(startCheckout).
-import { useCallback, useEffect, useId, useMemo, useState } from 'react';
+// STEP 4: 비로그인이면 CTA 가 초안을 30분 맡기고(URL 엔 ?lw=<토큰>만) 로그인 시트를 연다. 로그인 뒤 이 화면으로
+// 돌아오면 초안을 복원하고 확인 패널만 띄운다 — 이동·결제창은 사용자가 CTA 를 다시 눌러야만 일어난다.
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import koCatalog from '@/public/i18n/ko/catalog.json';
 import { useLocale, useT } from '@/lib/i18n/useT';
 import { getCatalogItem, type CatalogDepth, type CatalogItem } from '@/lib/catalog/product-catalog';
@@ -19,6 +21,10 @@ import { maskBirthDateInput } from '@/lib/birthDateInput';
 import { FLOW_V2_COPY as C, FLOW_V2_QUESTION_EXAMPLES } from './copy';
 import { useCatalogDraft } from './useCatalogDraft';
 import { startCheckout } from './startCheckout';
+import { getAuthState, refreshAuth } from '@/app/_lib/auth-store';
+import { decideCheckoutAuth } from '@/lib/catalog/checkout-auth-gate';
+import { buildResumeNextPath, LOGIN_RESUME_QUERY, saveLoginResumeDraft, takeLoginResumeDraft } from '@/app/_lib/login-resume-draft';
+import LoginSheet from '@/app/components/auth/LoginSheet';
 import styles from './flow-v2.module.css';
 
 function lookup(source: unknown, key: string | null): string {
@@ -115,8 +121,12 @@ function PersonFields({ title, hint, person, onChange, withPicker }: {
 export default function FlowV2ProductScreen({ catalogId }: { catalogId: string }) {
   const item = getCatalogItem(catalogId) as CatalogItem;
   const t = useCatalogT();
-  const { draft, update } = useCatalogDraft(catalogId);
+  const { draft, update, ready } = useCatalogDraft(catalogId);
   const [busy, setBusy] = useState(false);
+  const [sheet, setSheet] = useState<{ nextPath: string; token: string | null } | null>(null);
+  const [authNotice, setAuthNotice] = useState('');
+  const [resume, setResume] = useState<'restored' | 'expired' | null>(null);
+  const ctaRef = useRef<HTMLButtonElement>(null);
   const depth: CatalogDepth = draft.depth === 'deep' && item.deep ? 'deep' : 'base';
   const price = priceOf(item, depth);
   const passCovers = usePassCovers(item, depth);
@@ -127,6 +137,52 @@ export default function FlowV2ProductScreen({ catalogId }: { catalogId: string }
   const teaCup = needsTeaCup(item, depth);
   const cupId = teaCupId(draft.cupId);
   const blocked = teaCup && !cupId ? C.ctaNeedTeaCup : '';
+
+  // 로그인 판정을 미리 데워 둔다(CTA 때 기다림을 줄임). 실패(503 등)는 CTA 에서 '다시 시도'로 다룬다.
+  useEffect(() => { if (!getAuthState().authReady) void refreshAuth({ silent: true }).catch(() => {}); }, []);
+
+  // 로그인에서 돌아온 경우(?lw=): 초안을 한 번만 꺼내 복원하고 토큰을 주소에서 지운다. 자동 이동·결제는 없다.
+  useEffect(() => {
+    if (!ready) return;
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has(LOGIN_RESUME_QUERY)) return;
+    const payload = takeLoginResumeDraft(url.searchParams.get(LOGIN_RESUME_QUERY), item.id);
+    url.searchParams.delete(LOGIN_RESUME_QUERY);
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+    if (payload) {
+      update({ ...payload.draft, depth: payload.depth === 'deep' && item.deep ? 'deep' : 'base' });
+      setResume(payload.autoOpen ? 'restored' : null);
+    } else setResume('expired');
+  }, [ready, item, update]);
+  useEffect(() => { if (resume) ctaRef.current?.focus(); }, [resume]);
+
+  const closeSheet = () => {
+    // 로그인하지 않고 닫으면 맡긴 초안을 바로 버린다(개인정보를 30분 동안 남기지 않게).
+    if (sheet?.token) takeLoginResumeDraft(sheet.token, item.id);
+    setSheet(null);
+  };
+
+  const onStart = async () => {
+    if (blocked || busy) return;
+    setAuthNotice('');
+    let decision = decideCheckoutAuth(getAuthState());
+    if (decision === 'refresh') {
+      setBusy(true);
+      try { await refreshAuth({ silent: true }); } catch { /* temporarilyOffline → retry */ }
+      decision = decideCheckoutAuth(getAuthState());
+      if (decision === 'refresh') decision = 'retry';
+    }
+    const handoff = { me: draft.me, partner: draft.partner, question: draft.question, cupId };
+    if (decision === 'proceed') {
+      setBusy(true);
+      startCheckout(item, depth, handoff);
+      return;
+    }
+    setBusy(false);
+    if (decision === 'retry') { setAuthNotice(C.authRetry); return; }
+    const token = saveLoginResumeDraft(item.id, { depth, draft: handoff });
+    setSheet({ nextPath: (token && buildResumeNextPath(item.id, token)) || `/consultations/${item.id}/`, token });
+  };
 
   return <main className={styles.page} lang="ko" data-flow-v2-product={item.id} data-cd-no-trans>
     <header className={styles.header}>
@@ -186,12 +242,14 @@ export default function FlowV2ProductScreen({ catalogId }: { catalogId: string }
     </section>
 
     <div className={styles.startBar} data-flow-v2-cta>
+      {resume === 'restored' && <div className={styles.resume} role="status" data-flow-v2-resume="restored">
+        <strong>{C.resumeTitle}</strong><p>{C.resumeBody}</p></div>}
+      {resume === 'expired' && <p className={styles.resume} role="status" data-flow-v2-resume="expired">{C.resumeExpired}</p>}
+      {authNotice && <p className={styles.authNotice} role="alert" data-flow-v2-auth-retry>{authNotice}</p>}
       <p className={styles.ctaNote} id="flowv2-cta-note" role={blocked ? 'status' : undefined}>{blocked || C.ctaNote}</p>
-      <button type="button" className={styles.startButton} disabled={busy || Boolean(blocked)} aria-describedby="flowv2-cta-note" onClick={() => {
-        if (blocked) return;
-        setBusy(true);
-        startCheckout(item, depth, { me: draft.me, partner: draft.partner, question: draft.question, cupId });
-      }}>{busy ? C.ctaBusy : `${passCovers ? C.ctaPass : won(price)} · ${C.ctaSuffix}`}</button>
+      <button ref={ctaRef} type="button" className={styles.startButton} disabled={busy || Boolean(blocked)} aria-describedby="flowv2-cta-note"
+        onClick={() => { void onStart(); }}>{busy ? C.ctaBusy : `${passCovers ? C.ctaPass : won(price)} · ${C.ctaSuffix}`}</button>
     </div>
+    <LoginSheet open={Boolean(sheet)} productTitle={t(item.titleKey)} nextPath={sheet?.nextPath || `/consultations/${item.id}/`} onClose={closeSheet}/>
   </main>;
 }
