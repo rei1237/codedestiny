@@ -4,6 +4,9 @@ import { useNakshatraCopy } from "../_lib/copy";
 
 interface CompatItem { key: string; label: string; score: number; scoreRange?: number[]; max: number; note?: string }
 interface PersonSummary { nakshatraKo: string | null; sukuyoKo: string | null; sukuyoHan: string | null }
+// 4판(2026-12-19)부터 새 결과에만 실린다. 저장된 옛 결과에는 없어서 이 칸이 그려지지 않는다.
+interface Temperament { who: "a" | "b" | "both"; layer: string; label: string; evidence: string; paragraphs: string[] }
+const TEMPERAMENT_TITLE = { a: "나의 타고난 결", b: "상대의 타고난 결", both: "두 사람의 타고난 결" } as const;
 
 export interface CompatResult {
   ok: boolean;
@@ -19,6 +22,7 @@ export interface CompatResult {
     roleActionGuide: { meAction: string; otherAction: string; resetLine: string };
   } | null;
   unified: { discussion?: string[]; blendedPct?: number; indiaPct?: number; eastPct?: number; verdict: string; convergence: string; divergence: string };
+  temperaments?: { version: string; same: boolean; intro: string; people: Temperament[] };
 }
 
 function Bar({ label, score, scoreRange, max, note }: { label: string; score: number; scoreRange?: number[]; max: number; note?: string }) {
@@ -53,6 +57,18 @@ export default function CompatResultView({ result, onReset, linkSources = true }
       </header>
 
       {result.uncertainty?.map((item,i)=><p key={i} className="mt-4 text-sm leading-7 text-amber-100">{i+1}번째 입력: {item.note} 가능한 달 구간: {item.possibleNakshatras.join(' · ')}</p>)}
+      {result.temperaments && result.temperaments.people.length > 0 && (
+        <section data-nakshatra-temperament="v4" className="mt-4 rounded-2xl border border-amber-200/25 bg-white/[0.03] p-5 md:p-6">
+          <p className="break-keep text-sm leading-7 text-slate-200">{result.temperaments.intro}</p>
+          {result.temperaments.people.map((row) => (
+            <div key={row.who} className="mt-4 border-t border-white/10 pt-4 first:mt-3">
+              <h3 className="break-keep text-base font-bold text-amber-100">{TEMPERAMENT_TITLE[row.who] || TEMPERAMENT_TITLE.a} · {row.label}</h3>
+              {row.paragraphs.map((text, index) => <p key={index} className="mt-2 break-keep text-sm leading-7 text-slate-100">{text}</p>)}
+              <p className="mt-2 break-keep text-xs leading-6 text-slate-300">근거: {row.evidence}</p>
+            </div>
+          ))}
+        </section>
+      )}
       <section className="mt-4 rounded-2xl border border-rose-300/25 bg-rose-500/[0.06] p-5 md:p-6">
         <h3 className="text-base font-bold text-rose-100">{copy.compatUnifiedTitle.replace(/[⟡◈☯🕉\uFE0F]/gu, "").trim()}</h3>
         <p className="mt-2 break-keep text-sm leading-7 text-slate-100">{unified.convergence}</p>

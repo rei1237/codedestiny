@@ -253,4 +253,30 @@ export function buildNakshatraVvipCodex({ nak, sukuyo, pada = null, dasha, major
   };
 }
 
+/**
+ * 4판(2026-12-19, docs/handoff/innate-temperament-first-2026-12-17.md 3-3b): 타고난 결을 제1장 맨 앞에 세운다.
+ * 제1장은 "타고난 결" 절과 옛 명식 총람 절, 두 절이 된다. 장 수(다섯 장)와 뒤의 네 장은 그대로다.
+ * 판 문구를 입힌 뒤에 부른다(옛 글은 글자까지 그대로). 절이 없거나 제1장이 명식 총람이 아니면 받은 책 그대로.
+ * @param {object} report buildNakshatraVvipCodex 결과(판 문구를 입힌 것)
+ * @param {object|null} section nakshatra-temperament.js vvipTemperamentSection 결과
+ */
+export function withVvipTemperamentFirst(report, section) {
+  const natal = report?.chapters?.[0];
+  if (!section || natal?.id !== "natal" || !Array.isArray(natal.paragraphs)) return report;
+  const { paragraphs, ...head } = natal;
+  const first = {
+    ...head,
+    title: String(natal.title).replace(/명식 총람$/, "타고난 결과 명식 총람"),
+    keyInsight: [section.keyInsight, natal.keyInsight].filter(Boolean).join(" · "),
+    sections: [section, { id: "natal-chart", icon: natal.icon, title: "명식 총람", keyInsight: natal.keyInsight, paragraphs }],
+  };
+  const chapters = [first, ...report.chapters.slice(1)];
+  return {
+    ...report,
+    toc: chapters.map((item) => ({ id: item.id, title: item.title, icon: item.icon })),
+    chapters,
+    charCount: countChars(chapters),
+  };
+}
+
 export const __nakshatraVvipTestUtils = { ROLE_GIST, CHAPTER_ORDER, buildTerrain };
