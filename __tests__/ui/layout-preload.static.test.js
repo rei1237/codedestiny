@@ -57,3 +57,9 @@ test("static shell links use anchors or disable Next prefetch across page templa
   }
   assert.deepEqual(unsafe, []);
 });
+
+test("guide actions skip shell prefetch on both primary and secondary links", () => {
+  const guide = fs.readFileSync(path.join(root, "app/components/GuideCta.jsx"), "utf8");
+  assert.match(guide, /href=\{target\.primary\.href\}\s+prefetch=\{targetsStaticShellHome\(target\.primary\.href\) \? false : undefined\}/);
+  assert.match(guide, /href=\{item\.href\}\s+prefetch=\{targetsStaticShellHome\(item\.href\) \? false : undefined\}/);
+});
