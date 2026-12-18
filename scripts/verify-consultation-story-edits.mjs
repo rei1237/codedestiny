@@ -2,7 +2,9 @@ import './lib/mock-network-guard.cjs';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { consultationStories, consultationDetails, storyBenefits } from '../lib/brand/consultation-stories.mjs';
-import { readingComics } from '../lib/brand/reading-comics.mjs';
+import { masterEpisodes } from '../lib/brand/master-episodes.mjs';
+import { createHash } from 'node:crypto';
+import sharp from 'sharp';
 import { preparation, storyEdits } from '../app/consultations/[slug]/story-edits.mjs';
 
 const samples = JSON.parse(readFileSync(new URL('../lib/marketing/result-samples.json', import.meta.url)));
@@ -13,21 +15,8 @@ for (const slug of slugs) {
   assert.ok(preparation[slug]?.trim(), slug + ' input guidance');
   const detail = consultationDetails[slug];
   const edit = storyEdits[slug];
-  const { panels } = readingComics[slug];
   assert.equal(storyBenefits[slug].length, 3, slug);
-  assert.equal(panels.length, 4, slug);
-  for (const [i, panel] of panels.entries()) {
-    assert.ok(panel.speaker && panel.text && panel.alt, slug);
-    assert.ok(existsSync(new URL(`../public/images/story-comics/${slug}/${i + 1}.webp`, import.meta.url)), slug);
-  }
-  if (detail?.hook) {
-    assert.equal(detail.hook.length, 3, slug);
-    for (const cut of detail.hook) {
-      assert.ok(cut.bubbles?.length && cut.alt && existsSync(new URL(`../public${cut.src}`, import.meta.url)), slug);
-    }
-  } else {
-    assert.ok(edit?.cuts.length === 3 && edit.cuts[0] === 1 && [2, 3].includes(edit.cuts[1]) && edit.cuts[2] === 4, slug);
-  }
+  assert.ok(masterEpisodes[slug], slug + ' vertical edition');
   const sample = detail?.preview?.sample ?? edit?.sample;
   if (sample) {
     assert.equal(sample, slug === 'tea' ? 'yeoni' : slug);
@@ -40,4 +29,37 @@ for (const slug of slugs) {
     assert.deepEqual(item.sample, published.sample, slug);
   }
 }
-console.log(`${slugs.length} consultation stories verified · three scenes, four original panels and a public example each`);
+// Every illustrated beat must be real, unique, legible without rasterized dialogue,
+// and independently addressable. An unfinished export must fail this check.
+const revisions = Object.entries(masterEpisodes);
+assert.equal(revisions.length, 22);
+const fingerprints = new Map();
+let panels = 0;
+for (const [id, episode] of revisions) {
+  const { title, summary, cover, cuts } = episode;
+  const expected = id === 'heukwol' ? 16 :
+    ['love-secret','life-book','new-year','tea','neo','codex','fusion'].includes(id) ? 10 :
+    slugs.includes(id) ? 8 : 6;
+  assert.equal(cuts.length, expected, id);
+  assert.ok(title.trim() && summary.trim(), id);
+  panels += cuts.length;
+  for (const scene of [cover, ...cuts]) {
+    const file = new URL('../public' + scene.src, import.meta.url);
+    assert.ok(existsSync(file) && scene.alt.trim(), scene.src);
+    const bytes = readFileSync(file);
+    const digest = createHash('sha256').update(bytes).digest('hex');
+    assert.ok(!fingerprints.has(digest), scene.src + ' duplicate of ' + fingerprints.get(digest));
+    fingerprints.set(digest, scene.src);
+    const { width, height, format } = await sharp(bytes).metadata();
+    assert.deepEqual([width, height, format], [scene.w, scene.h, 'webp'], scene.src);
+    if (scene !== cover) {
+      assert.ok(scene.lines.length, scene.src);
+      for (const { speaker, text } of scene.lines) {
+        assert.equal(typeof speaker, 'string', scene.src);
+        assert.ok(text.trim() && !/[<>]/.test(text), scene.src);
+      }
+    }
+  }
+}
+assert.equal(panels, 182);
+console.log(`${revisions.length} covers · ${panels} illustrated scenes · ${slugs.length} verified consultation examples`);

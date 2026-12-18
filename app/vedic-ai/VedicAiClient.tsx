@@ -1,4 +1,8 @@
 "use client";
+import { birthSummary, PurchaseSummary } from "@/app/components/purchase-flow/PurchaseFacts";
+import { focusStoryStart } from "@/app/consultations/story-start";
+import { InputLogin, useRestoreInput } from "@/app/components/purchase-flow/InputLogin";
+import { ExistingOrder } from "@/app/components/purchase-flow/ExistingOrder";
 import {useTossExpertPrice} from "@/app/_lib/use-toss-expert-price";
 import type {TossTeaPriceComponent} from "@/src/features/fortune-tea-house/lib/tossPriceSelection";
 import {tossExpertResultHref} from "@/lib/fortune/toss-expert-result.mjs";
@@ -2924,6 +2928,9 @@ export default function VedicAiClient({paymentSurface="web", ProfilePicker, Toss
   const requestLocaleRef = useRef<RuntimeLocale | "">("");
   const pendingAccessRef = useRef<PendingAccess | null>(null);
   const [resumeEpoch, setResumeEpoch] = useState(0);
+  const [viewedRecord, setViewedRecord] = useState("");
+  const [checkingHistory, setCheckingHistory] = useState(paymentSurface !== "toss");
+  const [lookupFailed, setLookupFailed] = useState(false);
   const [tossRecovery, setTossRecovery] = useState<"none"|"checking"|"allowed"|"denied"|"error">(() => paymentSurface === "toss" && typeof window !== "undefined" && Boolean(new URLSearchParams(window.location.search).get("cid")) ? "checking" : "none");
   const tossResumeBusy = useRef(false);
   const tossLastError = useRef<{code:string;message:string}|null>(null);
@@ -2935,6 +2942,10 @@ export default function VedicAiClient({paymentSurface="web", ProfilePicker, Toss
   const submitBusyRef = useRef(false);
   const { seed: profileSeed, seedVersion, reload: reloadProfileSeed } = useAiProfileSeed({enabled:paymentSurface !== "toss"});
   const formTouchedRef = useRef(false);
+  useRestoreInput(paymentSurface !== "toss", FEATURE_KEY, "#vedic-consultation-form", form, restored => {
+    formTouchedRef.current = true;
+    setForm(restored);
+  });
 
   useEffect(() => {
     if(paymentSurface !== "toss" || !tossLastError.current)return;
@@ -2960,11 +2971,16 @@ export default function VedicAiClient({paymentSurface="web", ProfilePicker, Toss
 
   async function resumeSavedConsultation(sessionId: string) {
     const isCurrent = captureOwner();
+    setViewedRecord(sessionId);
+    setLookupFailed(false);
     setPhase("start");
     try {
       const result = await pollVedicResult(sessionId, isCurrent, value => { setConsultation(value); rememberConsultationUrl(value.id); });
       if (isCurrent() && result.consultation) setConsultation(result.consultation);
       return isCurrent() && result.consultation?.status === "completed";
+    } catch (caught) {
+      if (isCurrent()) setLookupFailed(true);
+      throw caught;
     } finally { if (isCurrent()) setPhase("idle"); }
   }
 
@@ -3001,10 +3017,11 @@ export default function VedicAiClient({paymentSurface="web", ProfilePicker, Toss
         const response = await authFetch("/api/vedic-ai/result");
         const data = await response.json();
         if (cancelled || !isCurrent() || !response.ok || submitBusyRef.current) return;
-        const cid = data.pendingSessionId || new URLSearchParams(window.location.search).get("cid");
+        const cid = (window.location?.search && new URLSearchParams(window.location.search).get("cid")) || data.pendingSessionId;
         if (!cid) return;
         await resumeSavedConsultation(cid);
       } catch { /* 원래 서버 기록은 다음 온라인·계정 복귀 때 재개한다. */ }
+      finally { if (!cancelled && isCurrent()) setCheckingHistory(false); }
     };
     void resume();
     window.addEventListener("online", resume);
@@ -3071,6 +3088,8 @@ export default function VedicAiClient({paymentSurface="web", ProfilePicker, Toss
   }
 
   const busy = phase === "access" || phase === "payment" || phase === "start";
+  const savedId = paymentSurface !== "toss" && clientReady
+    ? viewedRecord || consultation?.id || new URLSearchParams(window.location.search).get("cid") : "";
   const validationMessage = validateForm(form, copy);
 
   const phaseText = useMemo(() => {
@@ -3583,7 +3602,12 @@ export default function VedicAiClient({paymentSurface="web", ProfilePicker, Toss
       />
 
       {clientReady && <section className={styles.workspace}>
-        <form data-moonlit-form="" id="vedic-consultation-form" className={styles.formPanel} onSubmit={(event) => { event.preventDefault(); if(price.confirm(event))void (paymentSurface === "toss" ? handleTossSubmit() : handleSubmit()); }}>
+        {savedId ? (
+          <ExistingOrder className={styles.formPanel} completed={consultation?.status === "completed"}
+            writing={!!consultation && busy} needsAttention={lookupFailed} resultId="vedic-answer"
+            onRefresh={!busy ? () => setResumeEpoch(value => value + 1) : undefined} />
+        ) :
+        <form data-moonlit-form="" ref={focusStoryStart} id="vedic-consultation-form" className={styles.formPanel} onSubmit={(event) => { event.preventDefault(); if(price.confirm(event))void (paymentSurface === "toss" ? handleTossSubmit() : handleSubmit()); }}>
           {paymentSurface !== "toss" && !consultation && detectLocale() === "ko" && <CraftedProductDisclosure featureKey="vedic-ai-consultation" />}
           {paymentSurface === "toss" && <p>{tossCopy.ai}</p>}
           <div className={`${styles.panelHeader} flex-wrap`}>
@@ -3676,12 +3700,18 @@ export default function VedicAiClient({paymentSurface="web", ProfilePicker, Toss
             <div className={error ? styles.errorBox : styles.noticeBox}>
               {phaseText && <Loader2 className={styles.spin} size={16} />}
               <span>{error || phaseText || notice}</span>
+              {paymentSurface !== "toss" && error === copy.errorText.LOGIN_REQUIRED &&
+                <InputLogin featureKey={FEATURE_KEY} value={form} />}
               {paymentSurface === "toss" && error === tossCopy.login && <a href={"/login/?next="+encodeURIComponent("/vedic-ai/"+(typeof window !== "undefined" ? window.location.search : ""))}>{tossCopy.loginLink}</a>}
             </div>
           )}
 
+          {checkingHistory ? <p role="status">지난 상담을 확인하고 있어요.</p> : <>
           <div className="flex items-center justify-end">
-            {paymentSurface === "toss" ? TossPrice && <TossPrice featureKey="vedic-ai-consultation" onPrice={price.onPrice}/> : <PriceBadge featureKey="vedic-ai-consultation" prefix={copy.pricePrefix} />}
+            {paymentSurface === "toss" ? TossPrice && <TossPrice featureKey="vedic-ai-consultation" onPrice={price.onPrice}/> : getCurrentLoadingLocale() === "ko" ? (
+              <PurchaseSummary compact featureKey={FEATURE_KEY} service="베다점 상담" readers={["윤달"]}
+                before={[{ label: "상담 대상", value: birthSummary(form) }]} receives={["출생 차트에 담긴 기질과 행성별 시기 해석"]} />
+            ) : <PriceBadge featureKey="vedic-ai-consultation" prefix={copy.pricePrefix} />}
           </div>
           {paymentSurface === "toss" && !consultation && tossRecovery === "allowed" && <button type="button" style={{minHeight:44}} disabled={busy} onClick={()=>void retryTossVedic()}>{tossCopy.resume}</button>}
           {paymentSurface === "toss" && !consultation && (tossRecovery === "denied" || tossRecovery === "error") && <button type="button" style={{minHeight:44}} disabled={busy} onClick={()=>setResumeEpoch(value=>value+1)}>{tossCopy.retryAuthority}</button>}
@@ -3689,9 +3719,10 @@ export default function VedicAiClient({paymentSurface="web", ProfilePicker, Toss
             {busy ? <Loader2 className={styles.spin} size={18} /> : <Moon size={18} />}
             {busy ? phaseText : copy.submitButtonIdle}
           </button>
-        </form>
+          </>}
+        </form>}
 
-        <section className={styles.resultPanel}>
+        <section className={styles.resultPanel} id="vedic-answer">
           {/* 생성 대기 화면은 이용권 확인·결제를 통과한 뒤에만 띄운다.
               확인 단계에 띄우면 "확인도 전에 결과를 만든다"로 읽히고,
               결제 단계에 띄우면 결제창 뒤에 대기 UI가 깔려 결제 흐름을 가린다. */}
@@ -3778,7 +3809,7 @@ export default function VedicAiClient({paymentSurface="web", ProfilePicker, Toss
         </section>
       </section>}
       {consultation?.status === "completed" && !busy && <RecommendationResult service="vedic-ai-consultation" practiceTags={cleanTopics(consultation.messages.filter(message => message.role === "assistant").flatMap(message => reportAdviceTopics(message.content)))}/>}
-      {paymentSurface !== "toss" && clientReady && !consultation && (
+      {paymentSurface !== "toss" && clientReady && !consultation && !savedId && (
         <ExpertStickyCta
           theme="vedic"
           targetId="vedic-consultation-form"

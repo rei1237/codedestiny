@@ -32,7 +32,6 @@
 .page .lead{max-width:28em;margin:12px auto;font-size:16px;line-height:1.65;color:var(--dt-ink);text-wrap:balance}
 .lead > span{display:inline-block;max-width:100%;padding-inline:6px}
 .lead > span+span{border-inline-start:1px solid var(--dt-line)}
-.page .prepare{margin:0 auto 6px;color:var(--dt-muted);font-size:14px;line-height:1.55;text-wrap:balance}
 .terms,.jumps{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 16px}
 .terms{min-height:30px;font-size:15px;color:var(--dt-ink);font-variant-numeric:tabular-nums}
 .terms strong{font-size:18px}
@@ -51,17 +50,10 @@
 
 /* ---------- 2. 받는 것 ---------- */
 .body{position:relative}
-.receive{padding:40px 24px 0;scroll-margin-top:8px}
 .more{padding:0 24px}
 .page .sectionTitle{margin:0 0 18px;text-align:center;font:400 24px/1.45 var(--font-display);color:var(--dt-heading);word-break:keep-all}
 .page .sectionTitle::after{content:"";display:block;width:min(220px,64%);height:12px;margin:8px auto 0;
   background:linear-gradient(var(--dt-gold),var(--dt-gold)) left center/calc(50% - 12px) 1px no-repeat,linear-gradient(var(--dt-gold),var(--dt-gold)) right center/calc(50% - 12px) 1px no-repeat,radial-gradient(circle,var(--dt-gold) 0 3px,transparent 3.5px) center/12px 12px no-repeat}
-.steps{margin:0;padding:0;list-style:none}
-.steps li{display:grid;grid-template-columns:32px 1fr;gap:14px;align-items:start;padding:16px 0;border-bottom:1px solid var(--dt-line)}
-.steps li:first-child{padding-top:4px}
-.stepNo{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--dt-gold-ink);color:var(--dt-on-gold);font:400 17px/1 var(--font-display)}
-.page .steps h3{margin:3px 0 0;font:400 19px/1.45 var(--font-display);color:var(--dt-ink);word-break:keep-all}
-.page .steps p{margin:4px 0 0;font-size:15px;line-height:1.7;color:var(--dt-muted)}
 .reading{padding-top:28px}
 .reading article{padding:24px 0;border-top:1px solid var(--dt-line)}
 .page .reading h3{margin:0;font:400 23px/1.5 var(--font-display);color:var(--dt-heading);word-break:keep-all}
@@ -138,7 +130,6 @@
 
 @media (min-width:720px){
   .page .hookHead{padding-top:20px}
-  .receive{padding-top:56px}
 }
 
 /* 412px에서는 자체 글꼴을 받기 전 맑은 고딕 제목이 한 줄 더 차지했다(찻집). */
@@ -174,3 +165,12 @@
     font-family:"CodeDestinyHan","CodeDestinyBody","Tea Intro Body Malgun",var(--font-body);
   }
 }
+.page .coverPrice { color: inherit; padding: 0; font: inherit; background: transparent; }
+@media (max-width:380px) {
+  .page .nav { gap: 4px; padding-inline: 10px; }
+  .page .nav a { font-size: 13px; }
+  .page .nav a:last-child { padding-inline: 7px; }
+}
+.page .readers img, .page .master img { object-fit: cover; object-position: 50% 23%; }
+.page .nav a { text-decoration: none; }
+.page .nav a:hover { text-decoration: underline; }

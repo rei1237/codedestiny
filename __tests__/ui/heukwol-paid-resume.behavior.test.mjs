@@ -8,14 +8,18 @@ const {act}=React,{Simulate}=require('react-dom/test-utils'),{createRoot}=requir
 const fixtures={
  css:'export default new Proxy({},{get:(_,key)=>key});',
  empty:'export default ()=>null;',
- picker:'import React from "react";export default ({onSelect})=>React.createElement("button",{onClick:()=>onSelect({}, {profileId:"profile"})},"선택");',
+ picker:'import React from "react";export default ({onSelect})=>React.createElement("button",{onClick:()=>onSelect({}, {profileId:"profile",name:"상담자",birthDate:"1990-01-01",gender:"F",birthTime:"00:00"})},"선택");',
  result:'import React from "react";export default ()=>React.createElement("p",null,"저장된 상담 본문");export const HeukwolV3Partial=()=>null;',
  auth:'export const authFetch=(...args)=>globalThis.__heukwolTest.fetch(...args);',
- account:'export const readDestinyProfileAccountId=()=>globalThis.__heukwolTest.account;',
+ account:'export const readDestinyProfileAccountId=()=>globalThis.__heukwolTest.account;export const normalizeDestinyProfileCard=card=>card;export const readCurrentDestinyProfile=()=>null;',
+ store:'export const useServerPrice=()=>({source:"registry"});',
+ summary:'import React from "react";export const PurchaseSummary=({priceLabel,before})=>React.createElement("p",null,priceLabel,before.map(row=>row.value).join(" "));',
  billing:'export const runPaidAccessGate=input=>globalThis.__heukwolTest.gate(input);',
  checkout:'export default {registerPaidResumeHandler:(_,handler)=>globalThis.__heukwolTest.handler=handler,unregisterPaidResumeHandler:()=>{globalThis.__heukwolTest.handler=null;}};',
 };
 const bundled=await build({entryPoints:['app/heukwol/HeukwolClient.tsx'],bundle:true,write:false,jsx:'automatic',format:'cjs',platform:'node',external:['react','react/jsx-runtime'],plugins:[{name:'heukwol-fixtures',setup(b){
+ b.onResolve({filter:/useServerPrice$/},()=>({path:'store',namespace:'fixture'}));
+ b.onResolve({filter:/PurchaseFacts$/},()=>({path:'summary',namespace:'fixture'}));
  for(const [filter,path] of [[/\.module\.css$/,'css'],[/FateWarningEpisode$|ProfileForm$|^next\/image$/,'empty'],[/SavedBirthProfilePicker$/,'picker'],[/Heukwol(V3)?Result$/,'result'],[/auth-client$/,'auth'],[/profile-card-storage$/,'account'],[/billing-client$/,'billing'],[/checkout-entry\.js$/,'checkout']])b.onResolve({filter},()=>({path,namespace:'fixture'}));
  b.onLoad({filter:/.*/,namespace:'fixture'},({path})=>({loader:'js',contents:fixtures[path]}));
 }}]});
@@ -131,6 +135,31 @@ test('unconfirmed receipt stops polling and offers only the original order',asyn
  }finally{await f.close();}
 });
 const resultUrl='https://mock.test/heukwol/?result=heukwol%3Apaid';
+test('opening an existing order hides intake and offers a same-order retry on lookup failure',async()=>{
+ const first=deferred();let reads=0;
+ const f=await fixture({url:resultUrl,respond:url=>url.includes('/result?')?(++reads===1?first.promise:{data:completed}):null});
+ try{
+  assert.match(document.body.textContent,/구매한 상담을 확인하고 있어요/);
+  assert.equal(document.querySelector('textarea'),null);
+  await act(async()=>first.resolve({status:503,data:{message:'연결이 잠시 끊겼어요.'}}));
+  assert.equal(document.querySelector('textarea'),null);
+  assert.doesNotMatch(document.body.textContent,/이용 조건 확인하기/);
+  await act(async()=>button('기존 상담 다시 확인하기').click());
+  assert.match(document.body.textContent,/저장된 상담 본문/);
+  assert.equal(document.activeElement.id,'heukwol-consultation');
+  assert.equal(f.runtime.gateCalls,0);
+  assert.deepEqual(f.calls.map(call=>call.url),Array(2).fill('/api/heukwol/result?id=heukwol%3Apaid'));
+ }finally{await f.close();}
+});
+test('checkout cancellation preserves the chosen subject and question without dispatching a second order',async()=>{
+ const f=await fixture();try{
+  await f.begin();await act(async()=>f.gate.resolve({ok:false}));
+  assert.match(document.body.textContent,/상담자 · 여성 · 양력 · 1990-01-01 · 00:00/);
+  assert.match(document.querySelector('textarea').value,/상담을 이어서/);
+  assert.equal(f.calls.some(call=>call.url.endsWith('/start')),false);
+  assert.equal(f.runtime.gateCalls,1);
+ }finally{await f.close();}
+});
 async function until(check,ms=9000){const end=Date.now()+ms;while(!check()){if(Date.now()>end)throw new Error('timed out: '+document.body.textContent.slice(0,200));await act(async()=>{await new Promise(r=>setTimeout(r,40));});}}
 
 test('a generation paused in a background tab resumes on return with a single loop, however many wake events fire',async()=>{

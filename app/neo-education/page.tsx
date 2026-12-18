@@ -13,19 +13,10 @@ export const metadata: Metadata = {
 export default function NeoEducationPage() {
   return <main className={styles.page} lang="ko" data-cd-no-trans translate="no">
     <header className={styles.navigation}><a href="/ggulggul/" aria-label="꿀꿀운세 홈으로">꿀꿀운세 <span>별빛의 도서관</span></a><a href="#my-report">내 성장 기록</a></header>
-    <section className={styles.hero} aria-labelledby="neo-title">
-      <picture className={styles.heroArt}>
-        <source media="(max-width: 640px)" srcSet="/images/neo-education/card-640.webp" width="640" height="800" />
-        <img src="/images/neo-education/hero-1280.webp" srcSet="/images/neo-education/hero-640.webp 640w, /images/neo-education/hero-1280.webp 1280w, /images/neo-education/hero-1672.webp 1672w" sizes="100vw" width="1672" height="941" alt="별빛 도서관에서 빛나는 책을 펼치는 인간형 네오" fetchPriority="high" />
-      </picture>
-      <div className={styles.heroCopy}><p className={styles.eyebrow}>NEO’S CELESTIAL LIBRARY</p><h1 id="neo-title">네오의<br />별빛 진로 지도</h1><p className={styles.subtitle}>{NEO_EDUCATION_PRODUCT.subtitle}</p>
-        <p className={styles.introduction}>아이마다 빛나는 별은 다릅니다.</p><p>누군가는 깊이 이해하며 성장하고,<br />누군가는 직접 경험하며 자신의 길을 발견합니다.</p><p>아이에게 하나의 미래를 정해 주기보다,<br />더 많은 가능성을 발견할 수 있도록<br className={styles.mobileBreak} /> 함께 지도를 펼쳐 보겠습니다.</p>
-        <div className={styles.actions}><a className={styles.primary} href="#intake">상담 준비하기 <span aria-hidden="true">↗</span></a><a className={styles.secondary} href="#sample">성장 가이드북 미리보기</a></div>
-        <p className={styles.small}>{!canStartNeoEducationPurchase() && '신규 판매 준비 중 · '}단건 결제 {NEO_EDUCATION_SETTINGS.priceKRW.toLocaleString('ko-KR')}원</p>
-      </div>
-    </section>
+    <ConsultationStory product="neo-education" startHref="#intake"
+      price={`${canStartNeoEducationPurchase() ? '' : '신규 판매 준비 중 · '}단건 결제 ${NEO_EDUCATION_SETTINGS.priceKRW.toLocaleString('ko-KR')}원`} />
+    <div className={styles.actions}><a className={styles.secondary} href="#sample">성장 가이드북 미리보기</a></div>
     <section className={styles.promise} aria-label="제공 내용"><span>학업운과 학습 성향</span><span>자미두수 진로 적성</span><span>잘 맞는 환경과 덜 맞는 환경</span><span>전공과 진로 탐색</span><span>시기별 성장 로드맵 · 대운과 대한</span><span>부모의 교육 가이드</span></section>
-    <ConsultationStory product="neo-education" />
     <NeoEducationClient />
     <section className={styles.notice} aria-labelledby="neo-use"><p className={styles.eyebrow}>BEFORE YOU BEGIN</p><h2 id="neo-use">함께 읽어 주세요</h2>
       <p>전통 명리학 해석과 일반적인 학습·진로 정보를 제공하는 생성형 AI 콘텐츠입니다. 네오는 꿀꿀운세의 가상 명리학 안내 캐릭터입니다.</p>

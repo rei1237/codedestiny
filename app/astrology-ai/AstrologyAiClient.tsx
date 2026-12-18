@@ -1,4 +1,7 @@
 "use client";
+import { birthSummary, PurchaseSummary } from "@/app/components/purchase-flow/PurchaseFacts";
+import { focusStoryStart } from "@/app/consultations/story-start";
+import { InputLogin, useRestoreInput } from "@/app/components/purchase-flow/InputLogin";
 import {useTossExpertPrice} from "@/app/_lib/use-toss-expert-price";
 import type {TossTeaPriceComponent} from "@/src/features/fortune-tea-house/lib/tossPriceSelection";
 import {tossExpertResultHref} from "@/lib/fortune/toss-expert-result.mjs";
@@ -1623,6 +1626,7 @@ export default function AstrologyAiClient({paymentSurface = "web", ProfilePicker
   const idempotencyKeyRef = useRef(makeIdempotencyKey());
   const progressTimersRef = useRef<number[]>([]);
   const [resumeEpoch, setResumeEpoch] = useState(0);
+  const [checkingHistory, setCheckingHistory] = useState<boolean | "unavailable">(paymentSurface !== "toss");
   const captureOwner = usePaidDeliveryScope(() => { setConsultation(null); setResultUrl(""); setPhase("idle"); setError(""); setResumeEpoch(value => value + 1); if(paymentSurface === "toss"){setForm(defaultForm());setBasis(null);setNotice("");idempotencyKeyRef.current=makeIdempotencyKey();} });
   useEffect(() => {
     const sameOwner = captureOwner();
@@ -1630,18 +1634,26 @@ export default function AstrologyAiClient({paymentSurface = "web", ProfilePicker
     let checking = false;
     const isHidden = () => document.visibilityState === "hidden";
     const resume = async () => {
-      if (!alive || checking || lockRef.current || isHidden()) return;
+      if (!alive || checking || lockRef.current || isHidden() || !sameOwner()) return;
       checking = true;
+      let failed = false;
+      if (paymentSurface !== "toss") setCheckingHistory(true);
       try {
         const response = await authFetch("/api/astrology-ai/pending");
-        if (!response.ok) return;
+        if (!response.ok) {
+          failed = response.status !== 401;
+          return;
+        }
         const payload = await response.json();
         if (!alive || !sameOwner() || isHidden() || !payload.sessionId || lockRef.current) return;
         const url = resultPath(payload.sessionId);
         setResultUrl(url);
         openResultPage(url);
-      } catch { /* 다음 온라인·계정 복귀 때 서버 기록을 다시 확인한다. */ }
-      finally { checking = false; }
+      } catch { failed = true; }
+      finally {
+        checking = false;
+        if (alive && sameOwner() && paymentSurface !== "toss") setCheckingHistory(failed ? "unavailable" : false);
+      }
     };
     void resume();
     window.addEventListener("online", resume);
@@ -1656,7 +1668,7 @@ export default function AstrologyAiClient({paymentSurface = "web", ProfilePicker
       window.removeEventListener("focus", resume);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resumeEpoch, captureOwner]);
+  }, [resumeEpoch, captureOwner, paymentSurface]);
   const captureLocaleScope = useLocaleRequestScope(() => {
     clearProgressTimers();
     if (phase === "reading") setPhase("idle");
@@ -1665,6 +1677,10 @@ export default function AstrologyAiClient({paymentSurface = "web", ProfilePicker
   });
   const { seed: profileSeed, seedVersion, reload: reloadProfileSeed } = useAiProfileSeed({enabled:paymentSurface !== "toss"});
   const formTouchedRef = useRef(false);
+  useRestoreInput(paymentSurface !== "toss", FEATURE_KEY, "#astrology-ai-form", form, restored => {
+    formTouchedRef.current = true;
+    setForm(restored);
+  });
 
   // 서버에서 프로필 카드가 뒤늦게 도착해도, 사용자가 입력을 시작하기 전이라면 폼에 반영
   useEffect(() => {
@@ -1889,7 +1905,7 @@ export default function AstrologyAiClient({paymentSurface = "web", ProfilePicker
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy || lockRef.current) return;
+    if (busy || lockRef.current || checkingHistory || (paymentSurface !== "toss" && resultUrl)) return;
     console.info("[AstrologyAI] submit started");
     setProgressIndex(0);
     if (!validateForm()) {
@@ -2085,7 +2101,7 @@ export default function AstrologyAiClient({paymentSurface = "web", ProfilePicker
             {clientReady && <>
             {paymentSurface !== "toss" && getCurrentLoadingLocale() === "ko" && <CraftedProductDisclosure featureKey="astrology-ai-consultation" />}
             <ExpertValueCards theme={yunOn ? "yun" : "astrology"} points={[yunOn ? { title: "생시부터 묻는 이유", description: "태어난 분까지 알면 상승궁과 열두 하우스가 또렷해지고, 태양·달과 함께 기질의 중심을 정확히 잡습니다." } : { title: "차트의 중심", description: "태양·달·상승궁이 보여주는 기질과 감정의 리듬을 정리합니다." }, { title: "지금의 하늘", description: "행성과 하우스의 흐름을 현재의 질문과 맞물려 읽습니다." }, { title: "선택의 타이밍", description: "변화를 밀어붙일 때와 숨을 고를 때를 구체적으로 나눠 봅니다." }]} />
-            <form data-moonlit-form="" id="astrology-ai-form" onSubmit={event=>{if(price.confirm(event))void handleSubmit(event);}} className="space-y-5">
+            <form data-moonlit-form="" ref={focusStoryStart} id="astrology-ai-form" onSubmit={event=>{if(price.confirm(event))void handleSubmit(event);}} className="space-y-5">
               <section className={PANEL_CLASS}>
                 <div className="mb-5 flex items-start gap-3">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-[#f5d487]/30 bg-[#f5d487]/10">
@@ -2213,8 +2229,25 @@ export default function AstrologyAiClient({paymentSurface = "web", ProfilePicker
                 <p className="mt-2 text-right text-xs font-semibold text-slate-400">{form.userQuestion.length}/1200</p>
               </section>
 
+              {checkingHistory === "unavailable" ? (
+                <div role="status">
+                  <p>지난 상담을 불러오지 못했어요. 연결을 확인한 뒤 다시 시도해 주세요.</p>
+                  <button type="button" className="min-h-11 underline" onClick={() => setResumeEpoch(value => value + 1)}>기존 주문 다시 확인하기</button>
+                </div>
+              ) : checkingHistory ? <p role="status">지난 상담을 확인하고 있어요.</p>
+              : paymentSurface !== "toss" && resultUrl ? (
+                <div className="flex flex-wrap items-center gap-4">
+                  <a className="inline-flex min-h-12 items-center font-semibold underline underline-offset-4" href={resultUrl}>
+                    {consultation ? "상담 결과 다시 보기" : "작성 중인 상담 이어보기"}
+                  </a>
+                  <button type="button" className="min-h-11" disabled={busy} onClick={reset}>{copy.resetCta}</button>
+                </div>
+              ) : <>
               <div className="flex items-center justify-end">
-                {paymentSurface === "toss" ? TossPrice && <TossPrice featureKey="astrology-ai-consultation" onPrice={price.onPrice}/> : <PriceBadge featureKey="astrology-ai-consultation" prefix={copy.priceLabelPrefix} />}
+                {paymentSurface === "toss" ? TossPrice && <TossPrice featureKey="astrology-ai-consultation" onPrice={price.onPrice}/> : locale === "ko" ? (
+              <PurchaseSummary compact featureKey={FEATURE_KEY} service="서양 점성술 상담" readers={["윤달"]}
+                before={[{ label: "상담 대상", value: birthSummary(form) }]} receives={["출생 차트와 현재 행성의 흐름을 함께 읽은 해석"]} />
+            ) : <PriceBadge featureKey="astrology-ai-consultation" prefix={copy.priceLabelPrefix} />}
               </div>
               <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
                 <button type="submit" disabled={busy || !price.canStart} className="group relative inline-flex min-h-14 items-center justify-center gap-2 overflow-hidden rounded-lg bg-[#f5d487] px-6 text-base font-black text-[#161019] shadow-xl shadow-[#f5d487]/20 transition hover:bg-[#ffe6a8] focus:outline-none focus:ring-2 focus:ring-[#f5d487]/40 disabled:cursor-not-allowed disabled:opacity-60">
@@ -2228,8 +2261,9 @@ export default function AstrologyAiClient({paymentSurface = "web", ProfilePicker
                   {copy.resetCta}
                 </button>
               </div>
+              </>}
             </form>
-            {paymentSurface !== "toss" && <ExpertStickyCta theme={yunOn ? "yun" : "astrology"} targetId="astrology-ai-form" label="별빛 상담 시작" price={<PriceBadge featureKey="astrology-ai-consultation" prefix="상담 이용 가격 " />} />}
+            {paymentSurface !== "toss" && !checkingHistory && !resultUrl && <ExpertStickyCta theme={yunOn ? "yun" : "astrology"} targetId="astrology-ai-form" label="별빛 상담 시작" price={<PriceBadge featureKey="astrology-ai-consultation" prefix="상담 이용 가격 " />} />}
             </>}
           </div>
 
@@ -2323,6 +2357,8 @@ export default function AstrologyAiClient({paymentSurface = "web", ProfilePicker
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                     <p className="leading-6">{error}</p>
                   </div>
+                  {paymentSurface !== "toss" && !resultUrl && error === errorText("LOGIN_REQUIRED") &&
+                    <InputLogin featureKey={FEATURE_KEY} value={form} />}
                   <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
                     {paymentSurface === "toss" && error === errorText("LOGIN_REQUIRED") && <a href="/login/?next=%2Fastrology-ai%2F" className="min-h-11 rounded-lg border border-white/15 px-3 py-3 font-bold text-white">토스로 로그인하기</a>}
                     <button type="submit" disabled={busy || !price.canStart} form="astrology-ai-form" className="min-h-11 rounded-lg bg-rose-100 px-3 font-bold text-rose-950">

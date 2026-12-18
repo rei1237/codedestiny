@@ -1,4 +1,6 @@
 "use client";
+import { focusStoryStart } from "@/app/consultations/story-start";
+import { ExistingOrder } from "@/app/components/purchase-flow/ExistingOrder";
 import MasterRoomScene from "@/app/components/expert-consulting/MasterRoomScene";
 import {useTossExpertPrice} from "@/app/_lib/use-toss-expert-price";
 import type {TossTeaPriceComponent} from "@/src/features/fortune-tea-house/lib/tossPriceSelection";
@@ -37,7 +39,7 @@ import { useAiProfileSeed } from "@/app/hooks/useAiProfileSeed";
 import { useTossConsultationCopy } from "@/app/_lib/toss-consultation-copy";
 import { PriceBadge } from "@/app/components/PriceBadge";
 import { defaultNewYearTargetYear, newYearCurrentYear } from "@/lib/fortune/new-year-target-year.mjs";
-import { PurchasePriceLine, PurchaseSummary } from "@/app/components/purchase-flow/PurchaseFacts";
+import { birthSummary, PurchasePriceLine, PurchaseSummary } from "@/app/components/purchase-flow/PurchaseFacts";
 import { storyBenefits } from "@/lib/brand/consultation-stories.mjs";
 import ProductJourneyLinks, { useProductView } from "@/app/components/ProductJourneyLinks";
 import { ExpertStickyCta } from "@/app/components/expert-consulting/ExpertConsultationFrame";
@@ -1693,6 +1695,8 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
   const [refundRequestNotice, setRefundRequestNotice] = useState("");
   const resumeGenerationRef = useRef<() => void>(() => {});
   const [reloadEpoch, setReloadEpoch] = useState(0);
+  const [viewedSession, setViewedSession] = useState("");
+  const [checkingHistory, setCheckingHistory] = useState(paymentSurface !== "toss");
   const [tossRecovery,setTossRecovery]=useState<'none'|'checking'|'allowed'|'denied'|'error'>(()=>paymentSurface==='toss'&&typeof window!=='undefined'&&Boolean(new URLSearchParams(window.location.search).get('sid'))?'checking':'none');
   const [tossFailureCode,setTossFailureCode]=useState('');
   const tossRevision=useRef(0),tossBusy=useRef(false),tossViewedId=useRef('');
@@ -1993,7 +1997,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
     let cancelled = false;
     const isCurrent = captureDeliveryScope();
     const sid = new URLSearchParams(window.location.search).get("sid");
-    if (sid) void loadSession(sid);
+    if (sid) { setViewedSession(sid); void loadSession(sid); }
     (async () => {
       try {
         const response = await authFetch("/api/new-year-ai/result");
@@ -2001,10 +2005,15 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
         const data = await response.json().catch(() => ({}));
         if (!cancelled && isCurrent()) {
           if (Array.isArray(data?.sessions)) setRecentSessions(data.sessions);
-          if (!sid && data.pendingSessionId) void loadSession(data.pendingSessionId);
+          if (!sid && data.pendingSessionId) {
+            setViewedSession(data.pendingSessionId);
+            void loadSession(data.pendingSessionId);
+          }
         }
       } catch {
         // 목록 조회 실패는 무시
+      } finally {
+        if (!cancelled && isCurrent()) setCheckingHistory(false);
       }
     })();
     return () => {
@@ -2055,6 +2064,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
   }, [status,tossJapanese]);
 
   const isBusy = status === "preparing" || status === "payment" || status === "reading";
+  const viewingOrder = paymentSurface !== "toss" && Boolean(viewedSession || retryOffer || resultSaved);
   const selectedFocusOption = useMemo(
     () => getFocusOption(form.focusArea),
     [form.focusArea],
@@ -2481,8 +2491,12 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
       </section>
 
       <section className="nyai-workspace">
-        {clientReady && (<form data-moonlit-form="" id="new-year-form" className="nyai-form nyai-panel" onSubmit={event=>{if(price.confirm(event))void handleSubmit(event);}}>
-          <fieldset disabled={paymentSurface==='toss'&&(isBusy||tossRecovery!=='none')} style={{border:0,margin:0,padding:0,minWidth:0}}>
+        {clientReady && (<form data-moonlit-form="" ref={focusStoryStart} id="new-year-form" className="nyai-form nyai-panel" onSubmit={event=>{if(price.confirm(event))void handleSubmit(event);}}>
+          {viewingOrder ? (
+            <ExistingOrder completed={status === "ready"} writing={status === "reading"} resultId="new-year-answer"
+              needsAttention={Boolean(error || retryOffer)}
+              onRefresh={!isBusy && !retryOffer && viewedSession && error ? () => void loadSession(viewedSession) : undefined} />
+          ) : <fieldset disabled={paymentSurface==='toss'&&(isBusy||tossRecovery!=='none')} style={{border:0,margin:0,padding:0,minWidth:0}}>
           <div className="nyai-form-title">
             <CalendarDays size={18} />
             <h2>{tossJapanese?.form||'새해 상담에 필요한 정보를 알려주세요'}</h2>
@@ -2619,7 +2633,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
               />
             </label>
           </div>
-          </fieldset>
+          </fieldset>}
           {notice && <p className="nyai-notice">{notice}</p>}
           {error && <p ref={errorRef} role="alert" className="nyai-error">{error}</p>}
           {/* 결제한 상담(sid)이 멈추거나 환불로 닫히면 그 상태를 다시 볼 곳을 한 줄로 둔다. 토스는 아래 자체 링크. */}
@@ -2641,9 +2655,11 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           {paymentSurface==='toss'&&error&&<a href="/records/">{tossJapanese?.records||'기록 보관함 확인하기'}</a>}
           {paymentSurface==='toss'&&tossRecovery==='allowed'&&status==='ready'&&<button type="button" style={{minHeight:44}} disabled={isBusy} onClick={()=>{const url=new URL(window.location.href);url.searchParams.delete('sid');url.searchParams.delete('orderId');window.history.replaceState(null,'',url.toString());tossViewedId.current='';tossRevision.current++;tossBusy.current=false;idempotencyKeyRef.current=createIdempotencyKey();clearTossResult();setError('');setNotice('');setStatus('idle');setTossRecovery('none');}}>{tossJapanese?.newConsultation||'새 상담 시작하기'}</button>}
           {/* D5(카피 덱 #20): 한국어 웹은 결제 전에 무엇을 사는지 한 장으로 확인한다. 가격도 이 안에 있다. */}
+          {!viewingOrder && checkingHistory && <p role="status">지난 상담을 확인하고 있어요.</p>}
+          {!viewingOrder && !checkingHistory && <>
           {paymentSurface!=='toss' && copy === NEW_YEAR_AI_COPY.ko ? <PurchaseSummary featureKey={FEATURE_KEY} service="신년운세" className="nyai-purchase nyai-purchase-summary"
             readers={productMasters.newYear.map((master) => master.name)} receives={storyBenefits["new-year"]}
-            before={[{ label: "상담 연도", value: /^\d{4}$/.test(form.targetYear) ? `${form.targetYear}년` : "연도를 골라 주세요" }, { label: "먼저 볼 분야", value: selectedFocusOption.label }]} />
+            before={[{ label: "상담 대상", value: birthSummary(form) }, { label: "상담 연도", value: /^\d{4}$/.test(form.targetYear) ? `${form.targetYear}년` : "연도를 골라 주세요" }, { label: "먼저 볼 분야", value: selectedFocusOption.label }]} />
           : <div className="flex items-center justify-end">
             {paymentSurface==='toss'?(TossPrice&&<TossPrice featureKey="new-year-ai-consultation" onPrice={price.onPrice}/>):<PriceBadge featureKey="new-year-ai-consultation" prefix="상담 이용 가격 " />}
           </div>}
@@ -2653,11 +2669,12 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
             {isBusy ? <Loader2 size={18} className="nyai-spin" /> : <WalletCards size={18} />}
             <span>{isBusy ? statusText : (tossJapanese?.start||"신년운세 상담 받기")}</span>
           </button>
+          </>}
         </form>)}
         {/* 다른 대표 상담 두 곳과 같은 규칙 — 폼이 아직 아래에 있을 때만, 제출 버튼과 같은 라벨로 뜬다. 폼(.nyai-panel)은 backdrop-filter 라 fixed 기준 상자가 되므로 폼 밖에 둔다. */}
-        {!isBusy && (paymentSurface!=='toss'||tossRecovery==='none') && (clientReady && (<ExpertStickyCta theme="newYear" targetId="new-year-form" label={tossJapanese?.start||"신년운세 상담 받기"} price={paymentSurface==='toss'?null:<PriceBadge featureKey="new-year-ai-consultation" prefix="상담 이용 가격 " />} />))}
+        {!viewingOrder && !isBusy && (paymentSurface!=='toss'||tossRecovery==='none') && (clientReady && (<ExpertStickyCta theme="newYear" targetId="new-year-form" label={tossJapanese?.start||"신년운세 상담 받기"} price={paymentSurface==='toss'?null:<PriceBadge featureKey="new-year-ai-consultation" prefix="상담 이용 가격 " />} />))}
 
-        <section ref={chatRef} className="nyai-chat nyai-panel" data-idle={assistantMessages.length === 0 && status !== "reading" && recentSessions.length === 0 ? "" : undefined} aria-live="polite">
+        <section ref={chatRef} className="nyai-chat nyai-panel" id="new-year-answer" data-idle={assistantMessages.length === 0 && status !== "reading" && recentSessions.length === 0 ? "" : undefined} aria-live="polite">
           <div className="nyai-chat-head">
             <div className="nyai-chat-title">
               <Sparkles size={18} />
@@ -2692,7 +2709,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
                         type="button"
                         key={session.sessionId}
                         className="nyai-recent-item"
-                        onClick={() => void loadSession(session.sessionId)}
+                  onClick={() => { setViewedSession(session.sessionId); void loadSession(session.sessionId); }}
                       >
                         <span>{session.year ? `${session.year}년` : "신년운세"}{session.pillar ? ` ${session.pillar}` : ""}</span>
                         <small>{session.name || "무기명"}</small>

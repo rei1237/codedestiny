@@ -408,6 +408,11 @@ label.label {
   border-bottom: 1px solid color-mix(in srgb, var(--hd-gold) 35%, transparent);
 }
 
+/* 활성값 레일을 보드 밖에서 그리는 화면(토스 앱)용: 모바일에서 빈 design/personality 행의 gap을 없앤다. */
+@media (max-width: 719px) {
+  .chartBoardNoRails { grid-template-areas: "head" "graph" "properties"; }
+}
+
 .designRail { grid-area: design; min-width: 0; }
 .personalityRail { grid-area: personality; min-width: 0; }
 

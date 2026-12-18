@@ -23,7 +23,7 @@ test('actual astrology-ai start-screen pending-check effect resumes on every for
     addEventListener: (event, run) => handlers.set(name + event, run),
     removeEventListener: event => handlers.delete(name + event),
   });
-  const opens = [];
+  const opens = [], states = [];
   let currentOwner = true;
   const lockRef = { current: false };
   const context = {
@@ -33,6 +33,8 @@ test('actual astrology-ai start-screen pending-check effect resumes on every for
     lockRef,
     authFetch: async () => ({ ok: true, json: async () => ({ sessionId: 'abandoned-astrology-session' }) }),
     resultPath: (id) => `/astrology-ai/result?id=${id}`,
+    paymentSurface: 'web',
+    setCheckingHistory: state => states.push(state),
     setResultUrl: () => {},
     openResultPage: (url) => opens.push(url),
   };
@@ -41,10 +43,18 @@ test('actual astrology-ai start-screen pending-check effect resumes on every for
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(opens.length, 1, 'mount should resume the abandoned session once');
 
+  assert.deepEqual(states, [true, false], 'the order check blocks a fresh checkout until it finishes');
   const originalFetch = context.authFetch;
+  context.authFetch = async () => { throw new Error('offline'); };
+  await handlers.get('window:online')();
+  assert.equal(states.at(-1), 'unavailable', 'a lost connection prompts a retry of the order check');
+  context.authFetch = async () => ({ok:false,status:401});
+  await handlers.get('window:focus')();
+  assert.equal(states.at(-1), false, 'a guest can still enter their details');
   let finish, count = 0;
   context.authFetch = () => { count++; return new Promise(resolve => { finish = resolve; }); };
   const first = handlers.get('window:focus')();
+  assert.equal(states.at(-1), true, 'foreground refresh blocks duplicate submission');
   await handlers.get('window:pageshow')();
   await handlers.get('document:visibilitychange')();
   assert.equal(count, 1, 'overlapping foreground events must share one in-flight check');

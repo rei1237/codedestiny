@@ -1,3 +1,5 @@
+import MasterEpisode from '@/app/components/webtoon/MasterEpisode';
+import { masterEpisodes } from '@/lib/brand/master-episodes.mjs';
 import ReadingComic from '@/app/components/webtoon/ReadingComic';
 import { readingComics } from '@/lib/brand/reading-comics.mjs';
 import { quickGuideStories, guideGroups } from '@/lib/brand/service-guide-webtoon.mjs';
@@ -6,7 +8,7 @@ import { RECORD_SERVICES } from '@/lib/records/service-registry';
 import styles from './service-guide.module.css';
 import {keepDotRuns} from '@/app/components/keep-dot-runs';
 
-const webtoons: Record<string, (typeof readingComics)[keyof typeof readingComics]> = readingComics;
+const webtoons: Record<string, {title: string; summary: string}> = { ...readingComics, ...masterEpisodes };
 const stories = consultationStories as Record<string, { basis: string }>;
 
 export default function ServiceGuide() {
@@ -24,9 +26,12 @@ export default function ServiceGuide() {
       <p>나의 기질, 오늘의 흐름, 마음에 걸리는 질문. 궁금한 편을 펼쳐 읽어요.</p>
       {quickGuideStories.map(story => <details key={story.id} className={styles.episode}>
         <summary><span><strong>{webtoons[story.comic].title}</strong><small>{story.name}</small></span><span className={styles.toggle} aria-hidden="true"/></summary>
+        {story.comic in masterEpisodes ? <MasterEpisode id={story.comic} anchor={'guide-story-' + story.id}
+          startHref={story.href} action={story.action}/> : <>
         <p className={styles.episodeLead}>{webtoons[story.comic].summary}</p>
         <ReadingComic id={story.comic as keyof typeof readingComics} />
         <a className={styles.action} href={story.href}>{story.action}<span aria-hidden="true"> →</span></a>
+        </>}
       </details>)}
     </section>
     {guideGroups.map(group => <section key={group.id} id={`guide-${group.id}`} className={styles.group} aria-labelledby={`guide-${group.id}-title`}>

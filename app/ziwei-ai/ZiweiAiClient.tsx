@@ -1,4 +1,8 @@
 "use client";
+import { birthSummary, PurchaseSummary } from "@/app/components/purchase-flow/PurchaseFacts";
+import { focusStoryStart } from "@/app/consultations/story-start";
+import { InputLogin, useRestoreInput } from "@/app/components/purchase-flow/InputLogin";
+import { ExistingOrder } from "@/app/components/purchase-flow/ExistingOrder";
 import {useTossExpertPrice} from "@/app/_lib/use-toss-expert-price";
 import type {TossTeaPriceComponent} from "@/src/features/fortune-tea-house/lib/tossPriceSelection";
 import {tossExpertResultHref} from "@/lib/fortune/toss-expert-result.mjs";
@@ -876,7 +880,14 @@ export default function ZiweiAiPage({paymentSurface="web",ProfilePicker,TossPric
   const resultRef = useRef<HTMLDivElement | null>(null);
   const { seed: profileSeed, seedVersion, reload: reloadProfileSeed } = useAiProfileSeed({enabled:paymentSurface !== "toss"});
   const formTouchedRef = useRef(false);
+  useRestoreInput(paymentSurface !== "toss", FEATURE_KEY, "#ziwei-consultation-form", form, restored => {
+    formTouchedRef.current = true;
+    setForm(restored);
+  });
   const [resumeEpoch, setResumeEpoch] = useState(0);
+  const [viewedRecord, setViewedRecord] = useState("");
+  const [checkingHistory, setCheckingHistory] = useState(paymentSurface !== "toss");
+  const [lookupFailed, setLookupFailed] = useState(false);
   const [tossRecovery,setTossRecovery]=useState<"none"|"checking"|"allowed"|"denied"|"error">(()=>paymentSurface === "toss" && typeof window !== "undefined" && Boolean(new URLSearchParams(window.location.search).get("cid")) ? "checking" : "none");
   const tossRevision=useRef(0),tossSubmitRevision=useRef(0),tossViewedId=useRef(''),tossLastError=useRef<{code:string;message:string}|null>(null);
   const captureOwner = usePaidDeliveryScope(() => {
@@ -971,6 +982,8 @@ export default function ZiweiAiPage({paymentSurface="web",ProfilePicker,TossPric
 
   async function resumeSavedConsultation(id: string) {
     if (busyRef.current) return false;
+    setViewedRecord(id);
+    setLookupFailed(false);
     const isCurrent = captureOwner();
     busyRef.current = true; setPhase("reading"); setError(""); setRetryHold(null); rememberConsultationUrl(id);
     try {
@@ -1019,15 +1032,22 @@ export default function ZiweiAiPage({paymentSurface="web",ProfilePicker,TossPric
         if(cid&&tossRevision.current===readRevision){tossRevision.current++;busyRef.current=false;}
       };
     }
+    const linked = new URLSearchParams(window.location.search).get("cid");
+    if (linked) setViewedRecord(linked);
     (async () => {
       try {
         const response = await authFetch("/api/ziwei-ai/result");
         const data = await response.json().catch(() => ({}));
-        if (cancelled || !isCurrent() || !response.ok) return;
+        if (cancelled || !isCurrent()) return;
+        if (!response.ok) { if (linked) setLookupFailed(true); return; }
         if (Array.isArray(data.consultations)) setRecentList(data.consultations);
         const id = new URLSearchParams(window.location.search).get("cid") || data.pendingSessionId;
         if (id) await resumeSavedConsultation(id);
-      } catch { /* Saved request remains discoverable on the next lifecycle event. */ }
+      } catch {
+        if (!cancelled && isCurrent() && linked) setLookupFailed(true);
+      } finally {
+        if (!cancelled && isCurrent()) setCheckingHistory(false);
+      }
     })();
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1035,6 +1055,7 @@ export default function ZiweiAiPage({paymentSurface="web",ProfilePicker,TossPric
   async function loadRecentConsultation(id: string) { await resumeSavedConsultation(id); }
 
   const busy = phase === "checking" || phase === "payment" || phase === "reading";
+  const viewingOrder = paymentSurface !== "toss" && Boolean(viewedRecord || consultation || retryHold);
   const summary = consultation?.summaryCards || {};
   const palaces = consultation?.ziweiChart?.palaces || [];
   const fourTransformations = consultation?.ziweiChart?.fourTransformations || {};
@@ -1392,7 +1413,12 @@ export default function ZiweiAiPage({paymentSurface="web",ProfilePicker,TossPric
         <ExpertValueCards theme={musungOn ? "musung" : "ziwei"} ariaLabel={tossJapanese ? tossCopy.sectionLabel : undefined} points={tossJapanese ? tossJapanese.cards.map(card=>({...card})) : [musungOn ? { title: "막힌 별부터 판결", description: "명반에서 화기(化忌)가 걸린 궁을 먼저 짚고, 그 자리를 화록(化祿)으로 돌릴 구체적인 행동을 처방합니다." } : { title: "명궁의 기질", description: "명궁과 주요 별이 보여주는 기본 반응과 선택 습관을 살핍니다." }, { title: "12궁의 무대", description: "일·돈·관계처럼 지금 질문이 놓인 삶의 영역을 나눠 읽습니다." }, { title: "별의 전환점", description: "현재 흐름에서 서두를 때와 정리할 때를 현실적인 언어로 짚습니다." }]} />
         {paymentSurface === "toss" && <p>{tossCopy.ai}</p>}
         {tossJapanese && <p>{tossJapanese.resultLanguage}</p>}
-        {clientReady && (<form data-moonlit-form="" id="ziwei-consultation-form" className="consultForm" onSubmit={event=>{if(price.confirm(event))void (paymentSurface === "toss" ? handleTossSubmit(event) : handleSubmit(event));}}>
+        {clientReady && (<form data-moonlit-form="" ref={focusStoryStart} id="ziwei-consultation-form" className="consultForm" onSubmit={event=>{if(price.confirm(event))void (paymentSurface === "toss" ? handleTossSubmit(event) : handleSubmit(event));}}>
+          {viewingOrder ? (
+            <ExistingOrder completed={consultation?.status === "completed"} writing={!!consultation && busy}
+              resultId="ziwei-saved-result" needsAttention={Boolean(error || retryHold || lookupFailed)}
+              onRefresh={viewedRecord && !busy && !retryHold && (error || lookupFailed) ? () => void resumeSavedConsultation(viewedRecord) : undefined} />
+          ) : <>
           <div className="formHeader flex-wrap">
             <div className="flex min-w-0 flex-1 items-center gap-2">
               <Sparkles size={20} />
@@ -1400,6 +1426,9 @@ export default function ZiweiAiPage({paymentSurface="web",ProfilePicker,TossPric
             </div>
             {paymentSurface === "toss" ? (tossRecovery === "none" && ProfilePicker && <ProfilePicker onSelect={loadFormFromProfileCard} />) : <SavedBirthProfilePicker onSelect={loadFormFromProfileCard} />}
           </div>
+          {form.birthTimeUnknown && !(consultation?.id && consultation.status !== "completed")
+            ? <ZiweiBirthTimeRequired onUnknownCleared={busy ? undefined : () => update("birthTimeUnknown", false)} />
+            : <ZiweiBirthTimeStatement />}
 
           <label>
             <span>{tossJapanese?.name || '이름 또는 닉네임'}</span>
@@ -1437,10 +1466,6 @@ export default function ZiweiAiPage({paymentSurface="web",ProfilePicker,TossPric
           </div>
 
           <div className="toggles">
-            <label className="check">
-              <input type="checkbox" checked={form.birthTimeUnknown} onChange={(event) => update("birthTimeUnknown", event.target.checked)} disabled={busy || (paymentSurface === "toss" && tossRecovery !== "none")} />
-              <span>{tossJapanese?.unknown || '출생시간 모름'}</span>
-            </label>
             {form.calendarType === "lunar" && (
               <label className="check">
                 <input type="checkbox" checked={form.isLeapMonth} onChange={(event) => update("isLeapMonth", event.target.checked)} disabled={busy || (paymentSurface === "toss" && tossRecovery !== "none")} />
@@ -1448,10 +1473,6 @@ export default function ZiweiAiPage({paymentSurface="web",ProfilePicker,TossPric
               </label>
             )}
           </div>
-          {form.birthTimeUnknown && !(consultation?.id && consultation.status !== "completed")
-            ? <ZiweiBirthTimeRequired onUnknownCleared={busy ? undefined : () => update("birthTimeUnknown", false)} />
-            : <ZiweiBirthTimeStatement />}
-
           <label>
             <span>{tossJapanese?.topic || '상담 주제'}</span>
             <select value={form.focusArea} onChange={(event) => update("focusArea", event.target.value as FocusArea)} disabled={busy || (paymentSurface === "toss" && tossRecovery !== "none")}>
@@ -1471,18 +1492,26 @@ export default function ZiweiAiPage({paymentSurface="web",ProfilePicker,TossPric
             />
           </label>
 
+          {checkingHistory ? <p role="status">지난 상담을 확인하고 있어요.</p> : <>
           <div className="flex items-center justify-end">
-            {paymentSurface === "toss" ? (TossPrice && <TossPrice featureKey="ziwei-ai-consultation" onPrice={price.onPrice}/>) : <PriceBadge featureKey="ziwei-ai-consultation" prefix="상담 이용 가격 " />}
+            {paymentSurface === "toss" ? (TossPrice && <TossPrice featureKey="ziwei-ai-consultation" onPrice={price.onPrice}/>) : copy === ZIWEI_AI_COPY.ko ? (
+              <PurchaseSummary compact featureKey={FEATURE_KEY} service="자미두수 상담" readers={["무성"]}
+                before={[{ label: "상담 대상", value: birthSummary(form) }]} receives={["열두 궁에 나타난 성향과 일·재물·인연의 흐름"]} />
+            ) : <PriceBadge featureKey="ziwei-ai-consultation" prefix="상담 이용 가격 " />}
           </div>
           <button className="primaryBtn" type="submit" disabled={busy || !price.canStart || (form.birthTimeUnknown && !(consultation?.id && consultation.status !== "completed")) || (paymentSurface === "toss" && tossRecovery !== "none")}>
             {busy ? <Loader2 className="spin" size={18} /> : <WalletCards size={18} />}
             {busy ? (tossJapanese?.busy || '명반의 별을 읽는 중...') : (tossJapanese?.submit || '별궁 상담 받기')}
           </button>
+          </>}
+          </>}
 
           {notice && <p className="notice"><Moon size={16} />{notice}</p>}
           {/* 캐릭터 한 줄은 사실 문구 앞에만 둔다 — 결제·재시도 안내는 그대로. */}
           {error && <ExpertCharacterStage character="musung" mood={musungError.mood} line={musungError.text} placement="inline" />}
           {error && <p className="error" role="alert">{error}</p>}
+          {paymentSurface !== "toss" && !viewingOrder && error === ERROR_TEXT.LOGIN_REQUIRED &&
+            <InputLogin featureKey={FEATURE_KEY} value={form} />}
           {retryHold && paymentSurface !== "toss" && (
             <ExpertRetryPanel
               apiBase="/api/ziwei-ai"
@@ -1498,7 +1527,7 @@ export default function ZiweiAiPage({paymentSurface="web",ProfilePicker,TossPric
           {paymentSurface === "toss" && error && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('cid') && <button type="button" style={{minHeight:44}} disabled={busy} onClick={()=>setResumeEpoch(value=>value+1)}>{tossCopy.retryAuthority}</button>}
           {paymentSurface === "toss" && error && !new URLSearchParams(typeof window !== 'undefined'?window.location.search:'').get('cid') && <a href="/records/">{tossJapanese?.records || '기록 보관함 확인하기'}</a>}
         </form>)}
-        {clientReady && (<ExpertStickyCta theme={musungOn ? "musung" : "ziwei"} targetId={consultation ? "ziwei-saved-result" : "ziwei-consultation-form"} label={consultation ? (tossJapanese?.saved || '저장된 상담 읽기') : (tossJapanese?.open || '별궁 상담 열기')} price={paymentSurface === "toss" ? null : <PriceBadge featureKey="ziwei-ai-consultation" prefix="상담 이용 가격 " />} />)}
+        {clientReady && !viewingOrder && (<ExpertStickyCta theme={musungOn ? "musung" : "ziwei"} targetId={consultation ? "ziwei-saved-result" : "ziwei-consultation-form"} label={consultation ? (tossJapanese?.saved || '저장된 상담 읽기') : (tossJapanese?.open || '별궁 상담 열기')} price={paymentSurface === "toss" ? null : <PriceBadge featureKey="ziwei-ai-consultation" prefix="상담 이용 가격 " />} />)}
 
         <div className="resultPane" id="ziwei-saved-result">
           {paymentSurface === "toss" && consultation?.status === 'completed' && <button type="button" style={{minHeight:44}} onClick={()=>{const url=new URL(window.location.href);url.searchParams.delete('cid');url.searchParams.delete('orderId');window.history.replaceState(null,'',url.toString());tossViewedId.current='';tossRevision.current++;idempotencyRef.current='';setConsultation(null);setTossRecovery('none');setPhase('idle');}}>{tossJapanese?.again || '다시 상담하기'}</button>}

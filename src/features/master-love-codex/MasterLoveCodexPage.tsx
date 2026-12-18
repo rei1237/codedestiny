@@ -13,6 +13,8 @@
  * ═══════════════════════════════════════════════════════════════════════════
  */
 
+import { birthSummary, PurchaseSummary } from "@/app/components/purchase-flow/PurchaseFacts";
+import { isStoryStart } from "@/app/consultations/story-start";
 import {LIFE_CALIBRATION_INPUT_ENABLED} from "@/lib/life-calibration/flags.mjs";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -174,7 +176,7 @@ export default function MasterLoveCodexPage() {
   const locale = useMasterLoveCodexLocale();
   const copy = getMasterLoveCodexCopy(locale);
   const errorText = copy.errorText;
-  const [phase, setPhase] = useState<Phase>("landing");
+  const [phase, setPhase] = useState<Phase>(() => isStoryStart("codex") ? "birth" : "landing");
   const [prologueStage, setPrologueStage] = useState<CodexPrologueStage>(codexPrologueStageOrder[0]);
   const [hasSeenPrologue, setHasSeenPrologue] = useState(false);
   const [prologueChoice, setPrologueChoice] = useState<CodexPrologueChoiceKey | "">("");
@@ -214,6 +216,7 @@ export default function MasterLoveCodexPage() {
   const [storedPurchases, setStoredPurchases] = useState<RecoverablePurchase[]>([]);
   const recoveredPurchaseRef = useRef<RecoverablePurchase | null>(null);
   const [recovering, setRecovering] = useState(false);
+  const [checkingHistory, setCheckingHistory] = useState(true);
   const captureOwner = usePaidDeliveryScope(() => {
     handedOffRef.current = true; busyRef.current = false;
     idempotencyRef.current = ""; sessionIdRef.current = ""; chargedRef.current = false;
@@ -227,6 +230,11 @@ export default function MasterLoveCodexPage() {
     let generation = 0;
     const loadHistory = () => {
       const current = ++generation;
+      setCheckingHistory(true);
+      let remaining = 2;
+      const checked = () => {
+        if (--remaining === 0 && active && current === generation) setCheckingHistory(false);
+      };
       void authFetch("/api/master-love-codex/sessions", { cache: "no-store" })
         .then(async response => {
           if (!response.ok) return;
@@ -235,13 +243,13 @@ export default function MasterLoveCodexPage() {
             setStoredSessions(data.sessions);
             setPendingSessionId(toText(data.pendingSessionId));
           }
-        }).catch(() => { /* Existing purchase is checked again on explicit recovery. */ });
+        }).catch(() => { /* Existing purchase is checked again on explicit recovery. */ }).finally(checked);
       void authFetch("/api/payments/recoveries?featureKeys=master-love-codex,master-love-codex-compat", { cache: "no-store" })
         .then(async response => {
           if (!response.ok) return;
           const data = await response.json();
           if (active && current === generation && Array.isArray(data.orders)) setStoredPurchases(data.orders);
-        }).catch(() => { /* Never turn a failed history request into an unpaid verdict. */ });
+        }).catch(() => { /* Never turn a failed history request into an unpaid verdict. */ }).finally(checked);
     };
     const onAuthChanged = () => {
       setStoredSessions([]);
@@ -701,20 +709,23 @@ export default function MasterLoveCodexPage() {
     />
   );
 
+  const library = (
+    <CodexLibrary
+      sessions={storedSessions}
+      pendingSessionId={pendingSessionId}
+      purchases={storedPurchases}
+      busy={recovering || paymentBusy}
+      error={phase === "landing" ? error : ""}
+      onOpenSession={(sessionId) => { void recoverStoredSession(sessionId); }}
+      onStartPurchase={(purchase) => { void recoverStoredPurchase(purchase); }}
+    />
+  );
   if (phase === "landing") {
     return (
       <>
         {ambience}
         <CodexLanding
-          library={<CodexLibrary
-            sessions={storedSessions}
-            pendingSessionId={pendingSessionId}
-            purchases={storedPurchases}
-            busy={recovering}
-            error={error}
-            onOpenSession={(sessionId) => { void recoverStoredSession(sessionId); }}
-            onStartPurchase={(purchase) => { void recoverStoredPurchase(purchase); }}
-          />}
+          library={library}
           hasSeenPrologue={hasSeenPrologue}
           chapterCount={MASTER_LOVE_CODEX_TOTAL_CHAPTERS}
           onEnter={enterCodex}
@@ -765,6 +776,8 @@ export default function MasterLoveCodexPage() {
     );
   }
 
+  const continuing = Boolean(recoveredPurchaseRef.current);
+  const awaitingOrder = checkingHistory || recovering;
   return (
     <>
       {ambience}
@@ -773,9 +786,16 @@ export default function MasterLoveCodexPage() {
           value={birth}
           onChange={setBirth}
           onSubmit={() => void startCodex()}
-          busy={phase === "checking" || phase === "payment"}
+          busy={recovering || phase === "checking" || phase === "payment"}
+          awaitingOrder={awaitingOrder}
+          continuing={continuing}
           busyLabel={phase === "payment" ? copy.paymentBusyLabel : copy.passCheckBusyLabel}
           error={error}
+          purchaseSummary={locale === "ko" && <PurchaseSummary compact featureKey={activeBilling.featureKey}
+            service={activeMode === "compat" ? "인연의 서 · 궁합판" : "인연의 서 · 개인판"} readers={["서한비"]}
+            receives={[activeMode === "compat" ? "두 사람의 기질과 갈등, 대화하는 방식" : "내가 끌리는 인연과 반복되는 관계 습관"]}
+            before={[{ label: "나", value: birthSummary(birth) },
+              ...(activeMode === "compat" && birth.partner ? [{ label: "상대", value: birthSummary(birth.partner) }] : [])]} />}
           priceSlot={(
             // 상대 정보를 넣으면 궁합 SKU 로 바뀌므로 금액 배지도 함께 바뀐다(리터럴 금지, 서버 가격 조회).
             <PriceBadge
@@ -784,7 +804,16 @@ export default function MasterLoveCodexPage() {
               className="font-bold"
             />
           )}
-          headerSlot={(
+          headerSlot={<>
+            {continuing ? <p role="status">{copy.libraryStatusPurchased} · {copy.libraryContinue}</p>
+              : pendingSessionId || storedPurchases.length ? library
+              : storedSessions.some(session => session.status === "completed") ? (
+                <details className="mb-5">
+                  <summary className="cursor-pointer py-3">{copy.libraryTitle}</summary>
+                  {library}
+                </details>
+              ) : null}
+            {!continuing && (
             // 화면 최상단 — 지금 무슨 상품을 진행 중인지. 같은 SKU 를 따라간다.
             <span className={codexStyles.badge}>
               PREMIUM CONSULTATION
@@ -795,8 +824,9 @@ export default function MasterLoveCodexPage() {
                 className="font-bold"
               />
             </span>
-          )}
-          floatingCta={(
+            )}
+          </>}
+          floatingCta={!awaitingOrder && !continuing && (
             <CodexFloatingCta
               featureKey={activeBilling.featureKey}
               fallbackCoins={activeBilling.cost}

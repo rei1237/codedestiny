@@ -1,5 +1,6 @@
 "use client";
 import { trackEvent } from "@/lib/analytics";
+import { PurchaseSummary } from "@/app/components/purchase-flow/PurchaseFacts";
 import { useEffect, useRef, useState } from "react";
 import { authFetch } from "@/app/_lib/auth-client";
 import { getAuthState } from "@/app/_lib/auth-store";
@@ -84,7 +85,12 @@ export default function TeaConsultConfirmation({paymentSurface="web",TossPrice,i
  }
  return <section className={styles.confirm} aria-labelledby="tea-confirm-title">
   <h2 id="tea-confirm-title">{copy.titleKo}</h2><p>{copy.question}</p><blockquote>{input.question}</blockquote>
-  <p>{copy.scope}</p><p>{copy.price}: <strong>{paymentSurface==="toss"?(recoveryOrder?tossTeaPaymentCopy(locale).pricePending:TossPrice?<TossPrice featureKey={featureKey} onPrice={setTossPrice}/>:tossTeaPaymentCopy(locale).pricePending):getFortuneTeaHouseConsultPriceLabel(input.consultationMode,isTarot?size:undefined,input.sajuReportVersion)}</strong></p><p>{paymentSurface==="toss"?tossTeaPaymentCopy(locale).policy:copy.policy}</p>
+  {paymentSurface==="web" && locale==="ko" ? (
+    <PurchaseSummary compact featureKey={featureKey} service="운명의 찻집"
+      priceLabel={getFortuneTeaHouseConsultPriceLabel(input.consultationMode,isTarot?size:undefined,input.sajuReportVersion)}
+      readers={input.sajuReportVersion==="saju-specialist-v2"?["연이","네오"]:["연이"]} receives={[copy.scope]} />
+  ) : <><p>{copy.scope}</p><p>{copy.price}: <strong>{paymentSurface==="toss"?(recoveryOrder?tossTeaPaymentCopy(locale).pricePending:TossPrice?<TossPrice featureKey={featureKey} onPrice={setTossPrice}/>:tossTeaPaymentCopy(locale).pricePending):getFortuneTeaHouseConsultPriceLabel(input.consultationMode,isTarot?size:undefined,input.sajuReportVersion)}</strong></p></>}
+  <p>{paymentSurface==="toss"?tossTeaPaymentCopy(locale).policy:copy.policy}</p>
   {locale==="ko"&&<CraftedProductDisclosure featureKey={getFortuneTeaHouseConsultFeatureKey(input.consultationMode,isTarot?size:undefined,input.sajuReportVersion)} panelTextOverrides={paymentSurface==="toss"?{"editorial-5":"상담에서 요청하는 정보와 지금 가장 궁금한 질문을 준비해 주세요.\n\n토스 단건 결제는 결제 단계에서 확인해 주세요."}:undefined}/>}
   {!isTarot&&<div><h3>{copy.information}</h3><ul>{people.map((person,index)=>person&&<li key={index}>{[
     "name" in person ? person.name : input.nickname,person.birthDate,
