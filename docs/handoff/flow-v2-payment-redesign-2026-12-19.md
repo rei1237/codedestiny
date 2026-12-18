@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-19
-next: STEP 4 지시서 계획 보고부터(로그인 직전 이동·제자리 복귀) — STEP 3 결정 대기 3건(찻잔 주제, 작명 입력 의미, 흑월 초안)도 함께 묻기
+next: STEP 4 구현 — 아래 "STEP 4 계획(보고함)" 대로, 네오 승인 후
 ---
 
 # 결제 동선 개편(FLOW_V2) 인수인계
@@ -138,5 +138,14 @@ STEP 1 파일: `lib/flow-v2/flags.mjs`(FLOW_V2=false), `lib/catalog/product-cata
 
   - 네오 결정 필요: ① 찻집 찻잔(주제) 선택을 새 화면에 둘지(지금은 기본 star-black-tea) ② 작명 카탈로그 inputs=me+partner 인데 작명 페이지는 시드를 아이 출생 칸에 채움 — 의미 정리 ③ 흑월 login-wall-draft 재사용 여부(지금 navigate-only). 새 UI 문구는 ko 전용.
   - 기존 모순(보고만): `/consultations/<slug>/` 13개는 noindex 인데 generate-sitemap.mjs:104 가 sitemap 에 넣는다.
-- [ ] STEP 4~8: 지시서별 계획 보고부터
+- [x] STEP 3b 결정 반영 (2026-12-19 네오: "찻집은 주제를 선택하도록하고 작명은 볼 사람의 프로필을 입력해서 진행하도록해줘 흑월의 경고도 프로필을 입력하거나 기존 프로필로 볼 수 있도록해주고") — 02777abf2f(흑월 인계 소비, 플래그와 무관하게 라이브: 인계가 있을 때만 동작), 5a2dbd51b9(찻잔 칩 6개·미선택 시 CTA 차단·cupId 인계 / 작명 inputs=me "이름을 지을 사람의 정보" / 흑월 seo-landing 인계 경로 /heukwol/). node 115 pass, tsc 0, check:fast exit 0, 브라우저에서 세 상품 모두 다음 페이지 입력 채움 DOM 확인.
+  - 남은 점: 흑월은 직접 입력한 프로필을 "새 프로필" 칸에 채우기만 한다(저장 한 번 필요, 비로그인이면 로그인). 저장 프로필을 골라 오면 바로 선택된 상태.
+- [ ] STEP 4 계획(보고함, 네오 승인 전):
+  - 판정: useAuthStore(auth-store.ts:1142). 로그인 시트는 authReady && !isAuthenticated && status∈{guest,expired} 때만. temporarilyOffline·error 는 "다시 시도"(503 비로그아웃 처리 auth-store.ts:815-825,918-931 보존).
+  - 초안: 새 `app/_lib/login-resume-draft.ts` — feature-session-draft 패턴, 30분 TTL, 무작위 토큰 키에 {catalogId, depth, draft, autoOpen}. 개인정보는 sessionStorage(+같은 TTL localStorage 폴백 — Android WebView 복귀 대비), URL 에는 `?lw=<토큰>` 만. `resume` 쿼리는 story-start.ts:21·InputLogin 과 충돌해 쓰지 않는다. cd_checkout_return_v1·usePaidResume 재사용 안 함.
+  - 시트: 새 `app/components/auth/LoginSheet.tsx`("{상품명} 이어서 볼게요"/"결과를 보관함에 저장하려면 로그인이 필요해요", 카카오→네이버→구글(→애플 조건부)→이메일). AuthShell.startSocial(:578-603, CodeDestinyNative.openAuth 포함)을 공용 헬퍼로 추출해 같이 쓴다. 이메일은 `/login/?next=` 로.
+  - 복귀: next=`/consultations/<id>/?lw=<토큰>` 은 auth-return.js:5-28·서버 sanitize 통과, Android 딥링크도 경로·쿼리 보존(app-native-bridge.js:884-922, auth.js:1277). 상품 화면이 토큰으로 초안 복원 → URL 에서 토큰 제거(replaceState) → CTA 확인 단계를 자동으로 연다(PG·이동은 사용자 탭 뒤에만).
+  - 약관: 이미 한 화면(AuthShell.tsx:707,:727, 선택 마케팅 :731) — 변경 없음. 프로필 저장 질문은 결제 뒤(STEP 6). 토스 미니앱은 이 화면에 오지 않음 — 변경 없음. 동결 파일 무관.
+  - 검증: 비로그인 → 시트 → (mock) 로그인 → 같은 화면·초안 복원, 토큰 만료(30분+) 시 빈 화면이 아니라 입력 유지 안내, 503 때 시트 대신 재시도, next 오픈 리다이렉트 거부 테스트. 미확인: 앱 신규 소셜 가입 finish 단계 경유 시 next 보존.
+- [ ] STEP 5~8: 지시서별 계획 보고부터
 - [ ] 끝나면 이 문서 status: done
