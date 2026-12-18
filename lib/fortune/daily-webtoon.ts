@@ -14,6 +14,7 @@ import { branchOfAnimal, dayBranchOf, dayStemOf, elementOfStem, ganjiKo, hanjaKo
 import type { ScoreAxis } from "./fortune-score";
 import { getSignProfile, zodiacNameKoFromEn, type SignProfile } from "./sign-profiles";
 import { resolveSlotArt, type DailyWebtoonSlot } from "./daily-webtoon-slots";
+import { zodiacSkyAspects } from "./zodiac-sky-reading.mjs";
 
 export type DailySkyFacts = { ilchin: string; moonSign: string; moonPhase: string };
 
@@ -171,11 +172,20 @@ function skyLine(input: DailyWebtoonInput, dayWord: string): WebtoonLine {
   if (profile.kind === "zodiac") {
     const sunId = sunSignIdOf(dateKey);
     const sunKo = sunId ? getSignProfile(sunId)?.nameKo : null;
+    // 🔴 trine 은 "달이 내 자리"만이 아니다 — 달·태양의 삼각·육각도 trine, 사각·대립은 clash 다
+    //    (zodiac-sky-reading.mjs). 각을 직접 다시 계산해 대사를 고른다.
+    const aspects = zodiacSkyAspects(profile.id, sunId, sky.moonSign);
+    const lead = aspects.lead;
+    const leadBody = lead?.body === "sun" ? "태양" : "달";
     const kindLine = relation?.kind === "same"
       ? `자기 궁에 태양이 든 시기라, ${name}에겐 내 이야기를 꺼내기 가장 좋은 구간이에요.`
-      : relation?.kind === "trine"
+      : aspects.moon?.key === "conjunction"
         ? `달이 ${josa(name, "을", "를")} 지나는 날이라 감정이 선명해져요. 마음이 기우는 쪽을 믿어 보세요.`
-        : `${name}에게는 하늘이 크게 끌어당기지 않는 날이에요. 내 계획표대로 가는 편이 좋아요.`;
+        : lead?.aspect.tone === "flow"
+          ? `${leadBody}이 ${josa(name, "과", "와")} ${lead.aspect.name}(${lead.aspect.degrees}°)으로 이어져요. 먼저 내민 손이 순하게 받아들여지는 배치예요.`
+          : lead?.aspect.tone === "tension"
+            ? `${leadBody}이 ${josa(name, "과", "와")} ${lead.aspect.name}(${lead.aspect.degrees}°)으로 부딪쳐요. 반응하기 전에 한 박자 쉬어 가세요.`
+            : `해도 달도 ${josa(name, "과", "와")} 큰 각을 만들지 않는 날이에요. 내 계획표대로 가는 편이 좋아요.`;
     return say(
       "윤달",
       `${dayWord} 태양은 ${sunKo ? `${sunKo}에 있고` : "제자리를 돌고"}, 달은 ${josa(moonKo, "을", "를")} 지나요. 위상은 ${copula(phaseKo)}.`,
