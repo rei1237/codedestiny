@@ -49,12 +49,20 @@ export async function enqueueGgulDelivery(env, { service, userId, recordId }, op
     const reopened = Math.max(...[row?.llmMeta?.retryable?.reopenedAt, row?.metadata?.retryReopenedAt,
       row?.metadata?.paidNarrativeRetry?.reopenedAt, row?.result?.namingPrompt?.retryable?.reopenedAt,
       row?.deliveryMeta?.retryable?.reopenedAt].map(at => +new Date(at || 0)));
-    // Only a native, server-validated manual reopen can release a held job.
-    // Merely polling an old paid result never grants another provider attempt.
-    if (reopened > +new Date(job.updatedAt) && ggulDeliveryState(row) === 'pending') {
+    // Before the tea adapter persisted its first checkpoint, resume returned 404.
+    // Only an authenticated paid replay restoring that missing input can unstick
+    // the original job. Preserve its deadline and never reset a spent budget.
+    const restoredAt = +new Date(row?.generationCheckpoint?.recoveredAt || 0);
+    const restored = service === 'fortune-tea-house' && job.code === 'DELIVERY_REVIEW_REQUIRED'
+      && restoredAt > +new Date(job.updatedAt) && restoredAt <= +now && +new Date(job.expiresAt) > +now
+      && !job.firstSavedAt && !job.lastProgressAt && !job.completedAt
+      && row?.userId === job.userId && row.resultId === job.recordId && row.status === 'generating'
+      && row.deliveryRequestId && row.generationCheckpoint.requestBody && !row.result
+      && !row.refundedAt && !row.revokedAt && !row.passRefund && !row.llmMeta?.retryable;
+    if ((restored || reopened > +new Date(job.updatedAt)) && ggulDeliveryState(row) === 'pending') {
       const resumed = await withMongoRetry(env, () => model.findOneAndUpdate({ _id, status: 'review_required', updatedAt: job.updatedAt }, {
         $set: { status: 'pending', updatedAt: now, nextAttemptAt: now, queuedUntil: null, leaseUntil: null, leaseToken: '',
-          expiresAt: new Date(reopened + (service === 'paid-narrative' ? 6 : 7) * 86400000), alertedAt: null, code: '' },
+          expiresAt: restored ? job.expiresAt : new Date(reopened + (service === 'paid-narrative' ? 6 : 7) * 86400000), alertedAt: null, code: '' },
       }, { new: true }).lean(), { retries: 0 });
       if (resumed) job = resumed;
     }
