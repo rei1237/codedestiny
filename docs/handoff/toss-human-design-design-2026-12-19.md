@@ -1,7 +1,7 @@
 ---
-status: done
+status: in-progress
 updated: 2026-12-19
-next: 없음 — 코드 반영 완료(main 798da00ee7). 토스 앱 제출·검수 요청은 사용자 별도 승인 시(20261218-24 검토 순서 확인 후)
+next: 20261218-24 검토가 끝나면(승인·출시 또는 반려 처리 후) 휴먼디자인 포함 main 으로 Linux 제출용 .ait 를 만들어 앱인토스에 등록·검토 요청
 ---
 
 # 토스 앱 휴먼디자인에 웹 신규 디자인 적용
@@ -75,3 +75,12 @@ next: 없음 — 코드 반영 완료(main 798da00ee7). 토스 앱 제출·검�
 - 범위 밖(보고만): 바디그래프 게이트 원 탭 영역 15px(웹 공용 BodyGraph), 오프라인 셸 바깥 흰 여백.
 - 워크트리 `apps/toss/node_modules` 는 루트 체크아웃으로의 정션이다. 배수 전에 해제.
 - 2026-12-19 사용자 승인 "검증기 고치고 push까지 진행해줘": 검증기는 origin/main(b5fac0ccb2)에서 이미 고쳐져 있어 리베이스만 함. check:fast·check:pre-push 통과 후 main push(798da00ee7, 05ee3dd0a3). 번들 검증은 main PR CI 의 Linux Verify portable Toss bundle 단계. 4단계 중 제출·검수 요청은 미승인이라 하지 않음.
+
+## 제출 대기 (2026-12-19 재개)
+- 사용자 승인 원문(2026-12-19): "응 검토 끝나면 제출해줘" — 앞 질문은 "이번 휴먼디자인 변경을 담은 토스 앱 새 빌드를 20261218-24 검토가 끝난 뒤 앱인토스에 제출할까요?". 제출·검토 요청까지 승인됨. 출시(검토 승인 뒤 공개)는 승인 범위에 명시되지 않았으므로 그때 한 번 묻는다.
+- 막힌 이유: 20261218-24(관상 결제, `docs/handoff/yeoni-mayi-toss-2026-12-18.md`)가 검토 중. 결과는 영업일 3~7일 내 이메일. 그 문서의 status·next 를 먼저 읽고, 그 버전의 출시(또는 반려 처리)가 끝난 뒤에만 새 빌드를 등록한다. 두 빌드를 동시에 검토에 올리지 않는다.
+- 제출 절차
+  1. main CI 성공 확인: 이 변경의 코드 커밋 `05ee3dd0a3` PR CI https://github.com/rei1237/codedestiny/actions/runs/50352379817 (2026-12-19 마지막 확인 때 실행 중). 제출 시점의 main 최신 커밋 CI도 성공이어야 한다.
+  2. 제출용 .ait 는 Linux CI 산출물만 쓴다(PR CI `Verify portable Toss bundle`·`Store Toss preview bundle` 단계, `--require-portable`). Windows 로컬 빌드는 제출하지 않는다. 번들 한도 100,000,000바이트 근처(12-18에 100,150,139로 실패 전력).
+  3. 앱인토스 콘솔 앱 출시 화면(https://apps-in-toss.toss.im/workspace/21957/mini-app/ai-saju-studio/app-build)에 등록 → 기기 테스트(QR은 사용자 필요 시 요청) → 검토 요청 → 접수 확인. 실결제 금지.
+  4. 결과를 이 문서와 yeoni-mayi 문서에 적는다.
