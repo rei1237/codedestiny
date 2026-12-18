@@ -79,6 +79,8 @@ interface SystemCard {
   sections?: DetailSection[];
   /** 사주 개인 카드의 "보완할 기운"(worker/lib/today-saju-detail.js). 두루마리의 색·숫자가 같은 오행을 쓴다. */
   remedy?: { element: string; how: string; against?: string; from?: string; hourKnown?: boolean };
+  /** 사주 개인 카드의 타고난 결 한 줄(worker/routes/fortune-today.js, 4판 뒤 한국어). */
+  temperament?: { label: string; line: string };
 }
 
 interface HubResponse {
@@ -999,7 +1001,7 @@ function CardPanel({
       ) : (
         <DailyStory
           id={`today-scroll-${card.system}`} system={card.system} label={tabLabel} date={dateKey}
-          title={card.headline} anchor={card.anchor} summary={card.body} footnote={card.detail}
+          title={card.headline} anchor={card.anchor} temperament={card.temperament} summary={card.body} footnote={card.detail}
           highlights={card.highlights} lucky={lucky ?? undefined} practice={lucky?.practice}
           tomorrow={tomorrow} master={dailyMaster(card, {tomorrow})}
           encouragement={masterEncouragement(card, {tomorrow})} personalized={card.personalized}

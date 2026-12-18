@@ -48,6 +48,8 @@ import { getNakshatraAttributes } from "../../constants/nakshatra-attributes.js"
 import { CROSSWALK_OFFSET } from "../../constants/nakshatra-crosswalk.js";
 
 import { hubDay, labelHubPeriod } from "../../lib/fortune/hub-period.mjs";
+import { buildTemperamentParts } from "../../lib/saju/temperament-headline.mjs";
+import { STATIC_JUDGEMENT_EDITION, decideReadingEdition } from "../../lib/consultation/reading-edition.mjs";
 
 
 // 공개 모드(생년 없음) 응답의 엣지 캐시 수명. 아래 Cache-Control: public, max-age=1800 과 같은 값이라
@@ -218,7 +220,13 @@ function withDepth(card, depth, wantDetail) {
   return out;
 }
 
-function buildSaju(input, today, wantDetail, { approvedStrength = false, remedyCase = false, remedyElement = false, favoured = false } = {}) {
+// 오늘 카드 위에 얹는 타고난 결 한 줄(월령 기준 일간, 상담·종합 사주와 같은 원본). 판정은 바꾸지 않는다(3-1b).
+function natalTemperament(natal) {
+  const parts = buildTemperamentParts({ dayStem: String(natal?.dayPillar || "")[0], monthBranch: String(natal?.monthPillar || "")[1] });
+  return parts ? { label: parts.label, line: parts.scene } : null;
+}
+
+function buildSaju(input, today, wantDetail, { approvedStrength = false, remedyCase = false, remedyElement = false, favoured = false, temperament = false } = {}) {
   const dayPillar = todayDayPillar(today);
   if (!input) {
     const publicCard = buildTodaySajuPublic(dayPillar);
@@ -250,6 +258,7 @@ function buildSaju(input, today, wantDetail, { approvedStrength = false, remedyC
   const verdict = judgeSajuDayFortune(natal, dayPillar, { approvedStrength, favoured });
   if (!verdict) return null;
   const depth = buildTodaySajuDetail({ verdict, natal, remedyYear: remedyCase && wantDetail ? today.year : null, favoured });
+  const natalLine = temperament ? natalTemperament(natal) : null;
   return withDepth({
     system: "saju",
     label: "사주",
@@ -263,6 +272,7 @@ function buildSaju(input, today, wantDetail, { approvedStrength = false, remedyC
     personalized: true,
     // 두루마리의 색·숫자가 "보완할 기운"과 같은 오행을 쓰게 하는 근거. 그 화면은 한국어에만 있다(lib/fortune/scroll-lucky.mjs).
     ...(remedyElement && depth.remedy ? { remedy: depth.remedy } : {}),
+    ...(natalLine ? { temperament: natalLine } : {}),
   }, depth, wantDetail);
 }
 
@@ -426,7 +436,8 @@ async function buildTodayHubPayload(request, env, input, wantDetail, onlyNumber 
 // 체계별 실패는 null 로 돌려주고, 모두 실패했는지는 호출부가 판정한다.
 // remedy 는 한국어 허브 화면만 켠다 — 보완할 기운(saju.remedy)은 늘 붙고, 액땜 섹션은 SAJU_REMEDY_FACTS_V1 의 today-saju 가 켜졌을 때 detail=1 개인 응답에만 붙고,
 // 영냥이 자유질문 근거(daily-cross)는 이 옵션을 넘기지 않아 섹션이 들어가지 않는다.
-export async function buildTodayFortunes(env, input, today, { requestUrl, wantDetail = false, remedy = false, hub = false } = {}) {
+// 타고난 결 한 줄(saju.temperament)은 한국어 허브 화면에서 4판(고정 판정 판)이 팔리기 시작한 뒤에만 붙는다(3-1b).
+export async function buildTodayFortunes(env, input, today, { requestUrl, wantDetail = false, remedy = false, hub = false, now = Date.now() } = {}) {
   // 숙요 본명수별 조언 표의 CMS 오버라이드를 judgeDayFortune 호출 전에 채운다.
   // 실패해도 내부에서 삼키고 코드 기본값으로 진행한다(기본 숙요점과 같은 관례).
   await primeCmsRecords(env);
@@ -449,6 +460,7 @@ export async function buildTodayFortunes(env, input, today, { requestUrl, wantDe
       remedyCase: remedy && remedyFactsOn(env, "today-saju"),
       remedyElement: remedy,
       favoured: hub,
+      temperament: hub && remedy && decideReadingEdition([now]) >= STATIC_JUDGEMENT_EDITION,
     });
   } catch (error) {
     console.warn("[today-hub-saju-skip]", String(error?.message || error).slice(0, 200));

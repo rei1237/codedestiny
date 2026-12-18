@@ -19,6 +19,8 @@ type Props = {
   practice?: string;
   lucky?: FortuneScrollProps["lucky"];
   anchor?: string;
+  /** 사주 개인 카드의 타고난 결 한 줄(월령 기준 일간, 종합 사주·상담과 같은 원본). 한국어 허브에만 온다. */
+  temperament?: { label: string; line: string };
   footnote?: string;
   highlights?: string[];
   score?: number | null;
@@ -41,7 +43,7 @@ function SceneArt({ scene, mood, inset = false }: { scene: StorySystem; mood?: M
 }
 
 export default function DailyStory({
-  id, system, label, date, title, summary, anchor, footnote, highlights, score, master, takeaway, badge,
+  id, system, label, date, title, summary, anchor, temperament, footnote, highlights, score, master, takeaway, badge,
   tomorrow = false, encouragement, personalized,
   lucky, practice, href, detailHref, card,
 }: Props) {
@@ -79,6 +81,7 @@ export default function DailyStory({
           {!plain && <SceneArt key={system} scene={system} inset/>}
           <h3>{context ? "오늘의 흐름" : title}</h3>
           {anchor && <p className={styles.meta}>{master && <strong>{personalized ? "내 운세의 근거" : "공통 운세의 근거"}<br/></strong>}{anchor}</p>}
+          {temperament && <p className={styles.meta}><strong>타고난 결 · {temperament.label}</strong><br/>{temperament.line}</p>}
           {badge || (context && score != null && <p className={styles.meta}>총운 {score}/10</p>)}
           {summary && <p className={styles.summary}>{summary}</p>}
           {!!highlights?.length && <ul>{highlights.map((line) => <li key={line}>{line}</li>)}</ul>}
