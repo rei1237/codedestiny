@@ -20,6 +20,11 @@ test("mobile bottom nav does not prefetch the static shell home", () => {
   assert.match(nav, /prefetch=\{IS_APP_BUILD \|\| targetsStaticShellHome\(tab\.href\) \? false : undefined\}/);
 });
 
+test("today profile opens the static shell as a document without an RSC prefetch", () => {
+  const hub = fs.readFileSync(path.join(root, "app/today/TodayHubClient.tsx"), "utf8");
+  assert.match(hub, /<a\s[^>]*href="\/ggulggul\/#dpMasterCard"[^>]*>\s*\{copy\.profileCreateLink\}\s*<\/a>/);
+});
+
 test("CSS retry runs only from actual resource errors", () => {
   assert.match(source, /window\.addEventListener/);
   assert.match(source, /retryCss/);
