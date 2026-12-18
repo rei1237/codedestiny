@@ -176,3 +176,78 @@ test('a held re-submission never releases the payment evidence and records it on
     expect((await f.read()).llmMeta.retryable.evidenceIds).toEqual(kept.length?kept:['pay-1']);
   }
 });
+
+describe('paid tea queue admission', () => {
+  const auth = { userId: 'owner' };
+  const body = { requestId: 'original', nested: { accessToken: 'redact' } };
+  const env = { GGUL_DELIVERY_QUEUE: {} };
+  const read = results => results.findOne({userId:'owner', resultId:'tea'});
+  async function setup() {
+    const results = createStore();
+    await results.updateOne({_id:'row'},{$set:{userId:'owner',resultId:'tea',status:'generating',serviceScope:'tea',
+      generationLock:{token:'lease'},deliveryRequestId:'original',generationRequestHash:'hash',deliveryAccessKey:'order',
+      featureKey:'saju',updatedAt:new Date()}},{upsert:true});
+    const publish = jest.fn(async () => {
+      const row = await read(results);
+      expect(row.generationCheckpoint.requestBody).toEqual({requestId:'original',nested:{}});
+      return true;
+    });
+    const evidence = {ok:true,reason:'BILLING_GATE_PAYMENT',paymentId:'order',claimEvidenceIds:['txn','original']};
+    const context = {
+      Date, URL, structuredClone, honeyCollections:()=>({results}), deferStoredGgulDelivery:publish,
+      getAmbientAiLocale:()=> 'ko', teaStartVoice:()=> 'voice', normalizeConsultationMode:x=>x,
+      selectShinsalFacts:()=>null, fortuneTeaRemedyPin:()=>({}), teaSajuTraitMeta:()=>({}), teaTarotTraitMeta:()=>({}),
+      buildTeaCheckpointGroups:()=>[{key:'summary'}], FORTUNE_TEA_HOUSE_SCOPE:'tea', PAID_FEATURE_ACCESS_USER_PROJECTION:{},
+      getOptionalUserFromRequest:async()=>auth, connectDb:async()=>{}, cleanText:x=>x||'',json:(body,init)=>({body,status:init.status}),
+      FORTUNE_TEA_HOUSE_FEATURE_KEYS:{saju:'saju'},resolveFortuneTeaHouseFeatureKey:()=> 'saju',
+      getBillingFeaturePricing:()=>({ok:true,pricing:{}}), nativeTossContext:()=>null,isFortuneTeaAdminAuth:()=>false,
+      canAccessPaidFeature:async()=>({}),resolveFortuneTeaBillingEvidenceAccess:async()=>evidence,
+      readFortuneTeaRequestId:()=>body.requestId,loadPerUsePaidAccess:async()=>({verifyPerUsePayment:async()=>({
+        proven:true,source:'payment',paymentRef:{merchantUid:'order'},transactionId:'txn'
+      })}),
+    };
+    vm.createContext(context);
+    vm.runInContext(ROUND_HELPERS+'\n'+['initialTeaCheckpoint','saveTeaCheckpoint','deferTeaGeneration','teaCheckpointProgress',
+      'handleFortuneTeaHousePending','verifyFortuneTeaHouseConsultAccess'].map(name=>declaration(name).getText(ast)).join('\n'), context);
+    return {results,publish,context,evidence};
+  }
+  test.each([[false,false],[true,false],[true,true]])('missing=%s trusted=%s saves sanitized input before enqueue', async(missingCheckpoint, trusted)=>{
+    const {results,publish,context}=await setup();
+    const generation={lockToken:'lease',missingCheckpoint};
+    await context.deferTeaGeneration(env,{auth},generation,'tea',{consultationMode:'saju'},{},body,{requireExisting:trusted});
+    expect(publish).toHaveBeenCalledTimes(1);
+    const state=(await read(results)).generationCheckpoint;
+    expect(Boolean(state.recoveredAt)).toBe(missingCheckpoint && trusted);
+    expect(context.teaCheckpointProgress(state,'tea')).toMatchObject({resultId:'tea',totalSections:1,completedCount:0});
+    expect(context.teaCheckpointProgress({},'tea').status).toBe('generating');
+    expect(state.attempts).toEqual({});
+    if (missingCheckpoint && !trusted) {
+      await context.deferTeaGeneration(env,{auth},generation,'tea',{}, {},body,{requireExisting:true});
+      const restored=(await read(results)).generationCheckpoint;
+      expect(restored.recoveredAt).toBeTruthy();
+      expect(restored.awaitingRecoveryProof).toBeUndefined();
+      expect(restored.attempts).toEqual({});
+    }
+  });
+  test('a stale claim cannot enqueue a result without its input', async()=>{
+    const {publish,context}=await setup();
+    await expect(context.deferTeaGeneration(env,{auth},{lockToken:'old'},'tea',{}, {},body)).rejects.toMatchObject({code:'RESULT_STORAGE_UNAVAILABLE'});
+    expect(publish).not.toHaveBeenCalled();
+  });
+  test('an existing order retains its evidence, another order cannot claim it', async()=>{
+    const {context,evidence}=await setup();
+    const check=()=>context.verifyFortuneTeaHouseConsultAccess({},env,body,{},{...auth,requireExisting:true});
+    expect((await check()).accessDecision).toMatchObject({paymentId:'order',claimEvidenceIds:['txn','original']});
+    evidence.paymentId='other';
+    expect((await check()).response.status).toBe(409);
+    evidence.paymentId='order'; evidence.claimEvidenceIds=['unrelated'];
+    expect((await check()).response.status).toBe(409);
+  });
+  test('pending without a checkpoint returns only the original owner’s progress',async()=>{
+    const {context}=await setup();
+    const check=()=>context.handleFortuneTeaHousePending({url:'https://example.test/pending?resultId=tea'},env);
+    expect(await check()).toEqual({status:202,body:{ok:true,status:'generating',resultId:'tea'}});
+    context.getOptionalUserFromRequest=async()=>({userId:'another'});
+    expect((await check()).status).toBe(404);
+  });
+});

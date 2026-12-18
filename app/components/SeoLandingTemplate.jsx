@@ -7,6 +7,7 @@ import { getIntentCopy } from '../../lib/seo/intent-copy.mjs';
 import {FreeQuestionNext} from "./QuestionJourney";
 import { Fragment } from "react";
 import Link from "next/link";
+import { targetsStaticShellHome } from "@/lib/navigation/shellHome";
 import { ArrowRight, BookOpenText, Compass } from "lucide-react";
 import DeferredShareWidget from "./DeferredShareWidget";
 import FreePromoBanner from "./FreePromoBanner";
@@ -286,6 +287,7 @@ export default function SeoLandingTemplate({ page, hero = null, services = null,
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
             <Link
               href={page.ctaHref || "/"}
+              prefetch={targetsStaticShellHome(page.ctaHref || "/") ? false : undefined}
               data-cd-cross-sell={page?.path || ""}
               className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-[var(--cd-r-control,12px)] bg-[var(--cd-primary)] px-7 text-[0.94rem] font-semibold text-[var(--cd-primary-ink)] transition-[background-color,box-shadow,transform] duration-200 ease-out hover:bg-[var(--cd-primary-hover)] hover:shadow-[var(--cd-shadow)] motion-safe:hover:-translate-y-0.5 ${FOCUS_RING}`}
             >

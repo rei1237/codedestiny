@@ -32,3 +32,28 @@ test("CSS retry runs only from actual resource errors", () => {
   assert.doesNotMatch(source, /window\.addEventListener.*load/);
   assert.doesNotMatch(source, /document\.readyState/);
 });
+
+test("shell destinations keep queries and fragments out of the Next prefetch queue", () => {
+  const { targetsStaticShellHome } = require("../../lib/navigation/shellHome.ts");
+  for (const href of ["/", "/?action=cdOpenAllFortunes", "/ggulggul", "/ggulggul/", "/ggulggul/#homeStoryTitle",
+    "/ggulggul/#cdAccountSheetTitle", "/ggulggul/?action=dpOpenList#profile"]) {
+    assert.equal(targetsStaticShellHome(href), true, href);
+  }
+  for (const href of ["/records/", "/today/", "/ggulggul/other/", "/login/?next=/ggulggul/", "#top"]) {
+    assert.equal(targetsStaticShellHome(href), false, href);
+  }
+});
+
+test("static shell links use anchors or disable Next prefetch across page templates", () => {
+  const unsafe = [];
+  for (const file of fs.globSync("{app,components,src}/**/*.{ts,tsx,js,jsx}", { cwd: root })) {
+    const text = fs.readFileSync(path.join(root, file), "utf8");
+    if (!text.includes("next/link") || !text.includes("/ggulggul")) continue;
+    for (const [tag] of text.matchAll(/<Link\b[^>]*>/g)) {
+      if (/\bhref\s*=\s*\{?\s*["'`]\/ggulggul(?=[/?#"'`])/.test(tag) && !/\bprefetch=\{false\}/.test(tag)) {
+        unsafe.push(file);
+      }
+    }
+  }
+  assert.deepEqual(unsafe, []);
+});

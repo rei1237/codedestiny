@@ -33,6 +33,11 @@ export function isShellHomePath(pathname: string | null | undefined) {
   return SHELL_HOME_PATHS.has(String(pathname || ""));
 }
 
+// 정적 셸은 RSC 파일이 없다. 쿼리와 해시는 셸이 문서를 연 뒤에 해석한다.
+export function targetsStaticShellHome(href: string) {
+  return isShellHomePath(href.split(/[?#]/, 1)[0]);
+}
+
 /**
  * 정적 메인 셸 홈으로 문서 로드 이동.
  * 쿼리·해시는 반드시 보존한다 — `/?action=...` 딥링크를 해석하는 주체가 도착지인 셸 런타임이다.

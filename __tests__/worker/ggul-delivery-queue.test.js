@@ -2,9 +2,9 @@ import { jest } from '@jest/globals';
 jest.unstable_mockModule('../../worker/lib/db.js', () => ({ connectDb: async () => {}, withMongoRetry: async (_env, run) => run() }));
 jest.unstable_mockModule('../../worker/lib/ggul-delivery-model.js', () => ({ GgulDeliveryJob: {} }));
 jest.unstable_mockModule('../../worker/lib/ggul-delivery-adapters.js', () => ({
-  GGUL_QUEUE_SERVICES: ['new-year-ai', 'paid-narrative'], readGgulDelivery: jest.fn(async () => ({ status: 'pending' })), resumeGgulDelivery: jest.fn(),
+  GGUL_QUEUE_SERVICES: ['new-year-ai', 'paid-narrative', 'fortune-tea-house'], readGgulDelivery: jest.fn(async () => ({ status: 'pending' })), resumeGgulDelivery: jest.fn(),
   isTossGgulDelivery: async (_env, _job, row) => row.accessSource === 'toss',
-  ggulDeliveryState: row => row?.status || 'missing',
+  ggulDeliveryState: row => row?.status === 'generating' ? 'pending' : row?.status || 'missing',
 }));
 let GGUL_PROVIDER_RETRY_DELAY_SECONDS, enqueueGgulDelivery, consumeGgulDeliveryQueue, consumeGgulDeliveryDeadLetters, dispatchGgulDeliveryOutbox, inGgulDeliveryWorker;
 beforeAll(async () => {
@@ -265,4 +265,36 @@ test.each(['pending','completed','cancelled'])('current dead letter retains the 
   await consumeGgulDeliveryDeadLetters({ messages: [msg] }, env, { model, read: async () => ({ status }) });
   expect(job.status).toBe(status === 'pending' ? 'review_required' : status);
   expect(msg.ack).toHaveBeenCalled();
+});
+
+test('only a newly restored paid tea checkpoint reopens an untouched review job once, within its deadline', async () => {
+  const model = store(), send = jest.fn().mockResolvedValue(undefined), env = { GGUL_DELIVERY_QUEUE: { send } };
+  const ref = { ...reference, service: 'fortune-tea-house' };
+  const now = Date.now();
+  const row = { status: 'generating', resultId: ref.recordId, userId: ref.userId,
+    deliveryRequestId: 'original', generationCheckpoint: { requestBody: {} } };
+  const enqueue = () => enqueueGgulDelivery(env, ref, { model, read: async () => row, now });
+  await enqueue();
+  const job = model.docs[0], deadline = job.expiresAt;
+  Object.assign(job, { status: 'review_required', code: 'DELIVERY_REVIEW_REQUIRED', updatedAt: new Date(now - 1000) });
+  await enqueue();
+  row.generationCheckpoint.recoveredAt = new Date(now - 500);
+  for (const [target, field, value] of [
+    [row, 'userId', 'other'], [row, 'resultId', 'another'], [row, 'revokedAt', new Date()],
+    [job, 'code', 'QUEUE_RETRIES_EXHAUSTED'], [job, 'firstSavedAt', new Date()], [job, 'expiresAt', new Date(now - 1)],
+  ]) {
+    const original = target[field];
+    target[field] = value;
+    await enqueue();
+    expect(job.status).toBe('review_required');
+    target[field] = original;
+  }
+  expect(send).toHaveBeenCalledTimes(1);
+  await enqueue();
+  expect(job.status).toBe('pending');
+  expect(job.expiresAt).toEqual(deadline);
+  Object.assign(job, { status: 'review_required', code: 'DELIVERY_REVIEW_REQUIRED' });
+  await enqueue();
+  expect(job.status).toBe('review_required');
+  expect(send).toHaveBeenCalledTimes(2);
 });

@@ -123,6 +123,9 @@ export async function processPreparedGgulDelivery(env, intentId, options = {}) {
     const response = await runWithAiLocale(intent.locale, () => adapter.startPreparedConsultationOnServer(env, intent));
     const admitted = response && typeof response.clone === 'function' ? await response.clone().json().catch(() => null) : null;
     if (![200, 202].includes(response?.status) || admitted?.ok !== true) throw failure('ADMISSION_PENDING');
+    // A competing request can still fail before persisting its delivery job.
+    // Keep the immutable input eligible for replay until that owner finishes.
+    if (response.status === 202 && admitted.busy === true) return 'busy';
     await withMongoRetry(env, () => model.updateOne(owner, { $set: { state: 'admitted', admittedAt: new Date(), updatedAt: new Date(), code: '', alertPending: false,
       resultRecordId: String(admitted.consultationId || admitted.sessionId || admitted.resultId || '').slice(0, 180) } }), { retries: 0 });
     const confirmed = await withMongoRetry(env, () => model.findById(intentId).lean());
@@ -137,7 +140,15 @@ export async function dispatchPreparedGgulOutbox(env, options = {}) {
   if (!env.GGUL_DELIVERY_QUEUE) return { queued: 0 };
   const model = options.model || GgulPreparedDelivery;
   await (options.connectDb || connectDb)(env);
-  const intents = await withMongoRetry(env, () => model.find({ state: 'awaiting_payment', nextAttemptAt: { $lte: new Date() } }).sort({ nextAttemptAt: 1 }).limit(20).lean());
+  // Filter active publications and workers before the limit. Otherwise the
+  // same first twenty rows can starve every service behind them.
+  const now = new Date();
+  const intents = await withMongoRetry(env, () => model.find({ state: 'awaiting_payment', nextAttemptAt: { $lte: now },
+    $and: [
+      { $or: [{ queuedUntil: null }, { queuedUntil: { $lte: now } }] },
+      { $or: [{ leaseUntil: null }, { leaseUntil: { $lte: now } }] },
+    ],
+  }).sort({ nextAttemptAt: 1 }).limit(20).lean());
   let queued = 0;
   for (const intent of intents) if (await enqueuePreparedGgulPurchase(env, intent, { model })) queued++;
   return { queued };

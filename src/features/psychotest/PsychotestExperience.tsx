@@ -16,7 +16,7 @@ export default function PsychotestExperience({ testId }: { testId?: string }) {
   if (testId) return <main className="psy-experience"><TestPlayer key={testId} testId={testId} onBack={() => window.location.assign("/psychotest/")} /></main>;
   return <main className="psy-experience">
     <div className="psy-gallery">
-      <Link href="/ggulggul/" className="psy-back">← 꿀꿀운세</Link>
+      <a href="/ggulggul/" className="psy-back">← 꿀꿀운세</a>
       <section className="psy-hero">
         <div><h1>나는 어떤<br/><em>장면</em>을 닮았을까.</h1><p>익숙한 나에게서 발견하는 뜻밖의 한 조각.<br/>마음이 가는 테스트를 골라, 가볍게 시작해 보세요.</p><span className="psy-free">{ALL_TESTS.length}가지 심리테스트 · 모두 무료</span></div>
         <Link href="/psychotest/aura/" className="psy-featured"><Image src="/images/psychotest/yeoni-youngyangi-gallery-v1.webp" width={1200} height={800} alt="연이와 영냥이가 함께 카드를 펼치는 심리테스트 방" priority /><div><span>연이 · 영냥이와 함께</span><h2>오늘의 나를 만나는 시간</h2><p>3분의 작은 발견 <span aria-hidden="true">↗</span></p></div></Link>

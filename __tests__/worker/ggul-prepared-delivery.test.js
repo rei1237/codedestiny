@@ -10,9 +10,10 @@ beforeAll(async () => {
   ({ registerPreparedGgulDelivery: register, assertPreparedGgulInput: assertInput, processPreparedGgulDelivery: processIntent,
     enqueuePreparedGgulPurchase: enqueue, hasPreparedGgulPurchase: hasPrepared, markPreparedGgulDeadLetter: markDead, supportsPreparedGgulFeature: supports, listPreparedGgulStatuses: listStatuses } = api);
 });
-const q = value => ({ lean: async () => structuredClone(value), sort() { return this; }, select() { return this; }, limit() { return this; } });
+const q = value => ({ lean: async () => structuredClone(value), sort() { return this; }, select() { return this; }, limit(n) { return q(value.slice(0, n)); } });
 function matches(doc, filter) {
   return Object.entries(filter).every(([key, value]) => {
+    if (key === '$and') return value.every(f => matches(doc, f));
     if (key === '$or') return value.some(f => matches(doc, f));
     if (value && typeof value === 'object' && !(value instanceof Date)) return Object.entries(value).every(([op, arg]) =>
       op === '$ne' ? (arg == null ? doc[key] != null : doc[key] !== arg) : op === '$in' ? arg.includes(doc[key]) : op === '$lte' ? doc[key] != null && +new Date(doc[key]) <= +new Date(arg)
@@ -156,4 +157,28 @@ test('prepared DLQ compare-and-set preserves payment confirmed after the snapsho
   model.updateOne = async (...args) => { row.paidConfirmedAt = new Date(Date.now() + 1000); return update(...args); };
   await markDead(env, intentId, { model, dispatchToken: row.dispatchToken, messageTimestamp: new Date() });
   expect(row.state).toBe('awaiting_payment'); expect(row.alertPending).toBeUndefined();
+});
+
+test('a competing request is not proof of durable admission', async () => {
+  const { model, env, intentId, row } = await setup();
+  const adapter = { startPreparedConsultationOnServer: jest.fn()
+    .mockResolvedValueOnce(Response.json({ ok: true, busy: true, resultId: 'original' }, { status: 202 }))
+    .mockResolvedValueOnce(Response.json({ ok: true, resultId: 'original' }, { status: 202 })) };
+  const options = { model, prove: async () => ({ proven: true, source: 'payment' }), revoked: async () => false, adapter };
+  expect(await processIntent(env, intentId, options)).toBe('busy');
+  expect(row.state).toBe('awaiting_payment');
+  expect(row.leaseUntil).toBeNull();
+  expect(await processIntent(env, intentId, options)).toBe('admitted');
+  expect(row.resultRecordId).toBe('original');
+});
+
+test('active publications and leases cannot crowd out other due purchases', async () => {
+  const { dispatchPreparedGgulOutbox } = await import('../../worker/lib/ggul-prepared-delivery.js');
+  const { model, env, row, send, intentId } = await setup();
+  row.nextAttemptAt = new Date(Date.now() - 5000);
+  const active = new Date(Date.now() + 60000);
+  for (let i = 0; i < 20; i++) model.docs.unshift({ ...row, _id: 'prior-' + i, requestId: 'prior-' + i,
+    ...(i % 2 ? { leaseUntil: active } : { queuedUntil: active }) });
+  expect(await dispatchPreparedGgulOutbox(env, { model })).toEqual({ queued: 1 });
+  expect(send).toHaveBeenCalledWith(expect.objectContaining({ intentId }));
 });
