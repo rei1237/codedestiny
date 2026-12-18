@@ -338,8 +338,11 @@ console.log("\n[2-e] 소셜 로그인/회원가입이 앱에서 네이티브 브
 // (LoginClient/SignupClient 는 7줄짜리 래퍼다). 예전에는 래퍼를 검사해서, 구현이 AuthShell 로
 // 옮겨간 뒤로는 "CodeDestinyNative 없음"이 되어 이 검사가 늘 실패했다 — 늘 실패하는 가드는
 // 아무도 안 보게 되므로 실제 구현 파일을 본다.
+// 2026-12-19 FLOW_V2 STEP 4: 소셜 시작 구현을 app/_lib/social-login-start.ts 로 옮겨 로그인 셸과
+// 결제 직전 로그인 시트가 같이 쓴다. 순서 검사는 헬퍼에서 하고, 두 화면이 헬퍼를 거치는지(직접 OAuth
+// 시작 주소로 이동하지 않는지)를 따로 본다.
 for (const [rel, label] of [
-  ["app/components/auth/AuthShell.tsx", "로그인·회원가입 공용 셸"],
+  ["app/_lib/social-login-start.ts", "소셜 로그인 시작 공용 헬퍼"],
 ]) {
   const source = await fs.readFile(path.join(ROOT, rel), "utf8").catch(() => "");
   if (!source) {
@@ -355,6 +358,19 @@ for (const [rel, label] of [
     nativeBranch !== -1 && (escapeNav === -1 || nativeBranch < escapeNav),
     "앱에서 외부 브라우저로 튕겨 나간다",
   );
+}
+
+for (const [rel, label] of [
+  ["app/components/auth/AuthShell.tsx", "로그인·회원가입 공용 셸"],
+  ["app/components/auth/LoginSheet.tsx", "결제 직전 로그인 시트"],
+]) {
+  const source = await fs.readFile(path.join(ROOT, rel), "utf8").catch(() => "");
+  if (!source) {
+    failures.push(`${rel} 를 읽지 못했다 — 소셜 로그인 이탈을 검증할 수 없다`);
+    continue;
+  }
+  check(`${label}: 소셜 시작을 공용 헬퍼(startSocialLogin)로 한다`, /startSocialLogin\(/.test(source) && source.includes("_lib/social-login-start"), "헬퍼를 거치지 않으면 앱 네이티브 분기가 빠질 수 있다");
+  check(`${label}: OAuth 시작 주소로 직접 이동하지 않는다`, !/\/api\/auth\/oauth\/\$\{[^}]+\}\/start/.test(source), "직접 이동은 앱에서 외부 브라우저로 튕겨 나간다");
 }
 
 // --- 3) dist 산출물 검증 (선택) -----------------------------------------
