@@ -61,3 +61,14 @@ test('결과 글은 흐리지 않고, 한 사람에게 같은 근거를 두 번 
     assert.equal(new Set(said).size, said.length, said.join('\n'));
   }
 });
+
+test('타고난 결 한 줄은 장소 엔진이 읽은 일간·월지로 만들고, 못 읽으면 결과만 나간다(3-1b)', async () => {
+  const { buildTemperamentParts } = await import('../../lib/saju/temperament-headline.mjs');
+  for (const { chart } of rows) {
+    const { natal } = normalizeShinsalChart(chart);
+    const stems = m.meetingChartStems(chart);
+    assert.deepEqual(stems, { dayStem: natal.day.stem, monthBranch: natal.month.branch });
+    assert.ok(buildTemperamentParts(stems)?.scene, JSON.stringify(stems));
+  }
+  assert.equal(m.meetingChartStems({ pillars: {} }), null);
+});

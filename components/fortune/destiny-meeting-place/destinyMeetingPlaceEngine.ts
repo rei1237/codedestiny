@@ -471,6 +471,16 @@ function buildPromptPack(
   };
 }
 
+/** 타고난 결 한 줄(lib/saju/temperament-headline.mjs)에 넘길 일간·월지. 명식을 못 읽으면 null 이다(장소 결과는 그대로 나간다). */
+export function meetingChartStems(sajuResult: SajuEngineResult): { dayStem: string; monthBranch: string } | null {
+  try {
+    const { day, month } = readChart(sajuResult);
+    return day?.stem && month?.branch ? { dayStem: day.stem, monthBranch: month.branch } : null;
+  } catch {
+    return null;
+  }
+}
+
 export function generateDestinyMeetingPlaceResult(sajuResult: SajuEngineResult): DestinyMeetingPlaceResult {
   const profile = deriveMeetingEnergyProfile(sajuResult);
   const primary = ELEMENT_LABEL[profile.primaryElement];

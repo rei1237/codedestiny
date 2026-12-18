@@ -23,6 +23,7 @@ import {
 } from "@/components/fortune/destiny-meeting-place/destinyMeetingPlacePremiumDemo";
 import type { DestinyMeetingPlaceResult as MeetingResult } from "@/components/fortune/destiny-meeting-place/destinyMeetingPlaceTypes";
 import { useDestinyMeetingPlaceCopy } from "../_lib/copy";
+import { STATIC_JUDGEMENT_EDITION, decideReadingEdition } from "@/lib/consultation/reading-edition.mjs";
 
 const FEATURE_KEY = "destiny_meeting_place";
 // 가격은 서버 가격표에서 읽는다(하드코딩하면 인상·인하 때 결제창과 청구액이 조용히 갈라진다).
@@ -77,6 +78,7 @@ export default function DestinyMeetingPlacePage() {
   const { free, label, start: startReading } = useReadingAccess(FEATURE_KEY);
   const [input, setInput] = useState<AnimalDestinyInput>(INITIAL_INPUT);
   const [result, setResult] = useState<MeetingResult | null>(null);
+  const [temperament, setTemperament] = useState<{ label: string; line: string } | null>(null);
   const [meta, setMeta] = useState<AnalysisMeta | null>(null);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -124,11 +126,22 @@ export default function DestinyMeetingPlacePage() {
   }, []);
 
   // 게이트 없는 결과 반영부 — 인페이지 결제 직후와 결제 복귀 재개가 같은 본문을 쓴다.
-  const applyMeetingPlaceResult = useCallback((resolved: AnimalTwelveResolvedResult, { generateDestinyMeetingPlaceResult }: Awaited<ReturnType<typeof loadEngines>>[1]) => {
+  const applyMeetingPlaceResult = useCallback((resolved: AnimalTwelveResolvedResult, { generateDestinyMeetingPlaceResult, meetingChartStems }: Awaited<ReturnType<typeof loadEngines>>[1]) => {
     const sajuResult = resolved.sajuResult;
     if (!sajuResult) return false;
     const root = sajuResult as Record<string, unknown>;
     setResult(generateDestinyMeetingPlaceResult(sajuResult));
+    // 타고난 결 한 줄: 한국어, 4판(고정 판정 판)이 팔리기 시작한 뒤에만. 저장 없이 실행마다 새로 그리는 상품이라 시각으로 판을 고른다.
+    setTemperament(null);
+    const stems = getCurrentLoadingLocale() === "ko" && decideReadingEdition([Date.now()]) >= STATIC_JUDGEMENT_EDITION ? meetingChartStems(sajuResult) : null;
+    if (stems) {
+      import("@/lib/saju/temperament-headline.mjs")
+        .then(({ buildTemperamentParts }) => {
+          const parts = buildTemperamentParts(stems);
+          if (parts) setTemperament({ label: parts.label, line: parts.scene });
+        })
+        .catch(() => {});
+    }
     setMeta({
       dayMaster: getDayMasterLabel(root, copy),
       representativeStage: String(resolved.representativeStage?.labelKo || copy.infoPendingLabel),
@@ -535,7 +548,7 @@ export default function DestinyMeetingPlacePage() {
           </section>
         ) : null}
 
-        {visibleResult ? <DestinyMeetingPlaceResult result={visibleResult} chargedCoins={chargedCoins} /> : null}
+        {visibleResult ? <DestinyMeetingPlaceResult result={visibleResult} chargedCoins={chargedCoins} temperament={result ? temperament : null} /> : null}
       </div>
     </main>
   );

@@ -6,9 +6,13 @@ import { useState, type ReactNode } from "react";
 import { getCurrentLoadingLocale, normalizeLoadingLocale, type LoadingLocale } from "@/constants/loadingMessages";
 import type { DestinyMeetingPlaceResult, DestinyPlaceType } from "./destinyMeetingPlaceTypes";
 
+type Temperament = { label: string; line: string };
+
 type Props = {
   result: DestinyMeetingPlaceResult;
   chargedCoins?: number;
+  /** 타고난 결 한 줄. 한국어에서 4판(고정 판정 판)이 팔리기 시작한 뒤에만 페이지가 넘긴다. */
+  temperament?: Temperament | null;
 };
 
 type PromptPack = NonNullable<DestinyMeetingPlaceResult["promptPack"]>;
@@ -49,6 +53,7 @@ type DestinySummaryCardProps = {
   chips: string[];
   chargedCoins?: number;
   topPlace?: EnrichedPlace;
+  temperament?: Temperament | null;
 };
 
 type TodayPlaceCardProps = {
@@ -664,7 +669,7 @@ function SectionCard({ title, subtitle, icon, index, children }: SectionCardProp
   );
 }
 
-function DestinySummaryCard({ oneLine, chips, chargedCoins, topPlace }: DestinySummaryCardProps) {
+function DestinySummaryCard({ oneLine, chips, chargedCoins, topPlace, temperament }: DestinySummaryCardProps) {
   return (
     <m.section
       variants={fadeUpVariant}
@@ -689,6 +694,7 @@ function DestinySummaryCard({ oneLine, chips, chargedCoins, topPlace }: DestinyS
           </div>
         </div>
         <p className={`max-w-4xl text-lg leading-8 text-[#fff5e8] sm:text-xl sm:leading-9 ${serifClass}`}>{oneLine}</p>
+        {temperament ? <p className="mt-3 max-w-4xl text-sm leading-7 text-[#f4efff]/90"><strong className="font-black text-[#f8dfa6]">타고난 결 · {temperament.label}</strong><br />{temperament.line}</p> : null}
         <div className="mt-5 flex flex-wrap gap-2">
           {chips.map((chip) => (
             <GlassChip key={chip} className="border-[#c4b5fd]/25 bg-[#c4b5fd]/15 text-[#f4efff]">
@@ -863,7 +869,7 @@ function PromptAtelierGrid({ promptPack, selectedPrompt, copiedPromptId, index, 
   );
 }
 
-export default function DestinyMeetingPlaceResult({ result, chargedCoins }: Props) {
+export default function DestinyMeetingPlaceResult({ result, chargedCoins, temperament }: Props) {
   const majorKeywordChips = [result.summary.mainEnergy, result.summary.romanceKeyword, result.summary.placeTheme];
   const promptPack = result.promptPack;
   const [selectedPromptId, setSelectedPromptId] = useState(() => promptPack?.prompts[0]?.id || "");
@@ -905,7 +911,7 @@ export default function DestinyMeetingPlaceResult({ result, chargedCoins }: Prop
   return (
     <div className={`relative isolate space-y-5 overflow-hidden py-1 ${sansClass}`} style={{ wordBreak: "keep-all" }}>
       <div className="pointer-events-none absolute inset-x-[-12%] top-16 -z-10 h-96 rounded-full bg-[radial-gradient(circle_at_22%_42%,rgba(167,139,250,0.18),transparent_34%),radial-gradient(circle_at_72%_58%,rgba(147,197,253,0.14),transparent_32%),radial-gradient(circle_at_50%_92%,rgba(240,171,252,0.12),transparent_36%)] blur-2xl" />
-      <DestinySummaryCard oneLine={result.summary.oneLine} chips={majorKeywordChips} chargedCoins={chargedCoins} topPlace={topPlace} />
+      <DestinySummaryCard oneLine={result.summary.oneLine} chips={majorKeywordChips} chargedCoins={chargedCoins} topPlace={topPlace} temperament={temperament} />
       <TodayPlaceCard place={topPlace} index={1} />
 
       {hasPromptPack && promptPack ? (

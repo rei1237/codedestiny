@@ -490,7 +490,7 @@ let meetingModule;
 export const meetingRuntime = () => (meetingModule ||= (async () => {
   const { build } = await import('esbuild');
   const out = await build({
-    stdin: { contents: "export { generateDestinyMeetingPlaceResult } from './components/fortune/destiny-meeting-place/destinyMeetingPlaceEngine'; export { computeNatalFromInput } from './app/saju/animal-destiny/lib/sajuAdapter';", resolveDir: fileURLToPath(new URL('../../', import.meta.url)), loader: 'ts' },
+    stdin: { contents: "export { generateDestinyMeetingPlaceResult, meetingChartStems } from './components/fortune/destiny-meeting-place/destinyMeetingPlaceEngine'; export { computeNatalFromInput } from './app/saju/animal-destiny/lib/sajuAdapter';", resolveDir: fileURLToPath(new URL('../../', import.meta.url)), loader: 'ts' },
     bundle: true, format: 'esm', platform: 'node', write: false, logLevel: 'silent', tsconfig: fileURLToPath(new URL('../../tsconfig.json', import.meta.url)),
   });
   return import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].contents).toString('base64')}`);
